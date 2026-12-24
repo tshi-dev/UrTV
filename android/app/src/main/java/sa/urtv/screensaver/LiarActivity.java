@@ -65,7 +65,7 @@ public class LiarActivity extends PartyActivity {
     @Override protected String placeFor(int i) { return i < names.length ? names[i] : null; }
     @Override protected void onSwitched(String[] seats) {
         if (seats != null) { names = seats; who = cast(seats.length, true); }
-        if (screen == Screen.DEAL) deal(); else if (screen == Screen.TELL) tellCards(); else if (screen == Screen.VOTE) { sel = 0; voteCards(); } else if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون"));
+        if (screen == Screen.DEAL) deal(); else if (screen == Screen.TELL) tellCards(); else if (screen == Screen.VOTE) { sel = 0; voteCards(); } else if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون"));
     }
 
     // ---- a round
@@ -73,10 +73,10 @@ public class LiarActivity extends PartyActivity {
     private void deal() {
         if (game.phase == LiarGame.Phase.END) { over(); return; }
         dealt = seen = 0; go(Screen.DEAL); if (!onPhones()) { dealNext(); return; }
-        String topic = S.t("الموضوع: %s", game.topic().text(en));
+        String topic = S.p("الموضوع: %s", game.topic().text(en)), three = S.both(() -> tellers());
         for (int i = 0; i < game.players; i++) {
-            if (!game.isTeller(i)) phones.room.hold(i, S.t("%s يحكون، استعدوا للأسئلة", tellers()));
-            else phones.room.card(i, GamePhoneRoom.SECRET, names[i], game.liarIs(i) ? S.t("اكذب: ألّف قصة") : S.t("احكِ قصة حقيقية"), topic, null, null, -1);
+            if (!game.isTeller(i)) phones.room.hold(i, S.p("%s يحكون، استعدوا للأسئلة", three));
+            else phones.room.card(i, GamePhoneRoom.SECRET, names[i], game.liarIs(i) ? S.p("اكذب: ألّف قصة") : S.p("احكِ قصة حقيقية"), topic, null, null, -1);
         }
     }
     private void dealNext() {
@@ -87,22 +87,22 @@ public class LiarActivity extends PartyActivity {
     }
     private String tellers() { List<Integer> v = new ArrayList<>(); for (int t : game.tellers()) v.add(t); return join(v); }
     private void tell() { rang = false; game.startTelling(); tellCards(); go(Screen.TELL); }
-    private void tellCards() { if (onPhones()) for (int i = 0; i < game.players; i++) phones.room.hold(i, game.isTeller(i) ? S.t("احكِ قصتك، وجاوب على الأسئلة") : S.t("اسألوهم: مين يكذب؟")); }
+    private void tellCards() { if (onPhones()) for (int i = 0; i < game.players; i++) phones.room.hold(i, game.isTeller(i) ? S.p("احكِ قصتك، وجاوب على الأسئلة") : S.p("اسألوهم: مين يكذب؟")); }
     private void vote() { game.endTelling(); seen = 0; voteCards(); go(Screen.VOTE); }
     /** every phone gets the same card, the liar's too, so no phone says whose it is; nobody can name themselves */
     private void voteCards() {
         if (!onPhones()) return;
         int[] t = game.tellers(); String[] opts = new String[3]; for (int i = 0; i < 3; i++) opts[i] = names[t[i]];
-        for (int i = 0; i < game.players; i++) { int k = 0; int[] acts = new int[game.isTeller(i) ? 2 : 3]; for (int j = 0; j < 3; j++) if (t[j] != i) acts[k++] = j; phones.room.card(i, GamePhoneRoom.PICK, "", S.t("مين يكذب؟"), "", opts, acts, -1); }
+        for (int i = 0; i < game.players; i++) { int k = 0; int[] acts = new int[game.isTeller(i) ? 2 : 3]; for (int j = 0; j < 3; j++) if (t[j] != i) acts[k++] = j; phones.room.card(i, GamePhoneRoom.PICK, "", S.p("مين يكذب؟"), "", opts, acts, -1); }
     }
     private void reveal() {
         game.reveal(); int l = game.liar(); for (int i = 0; i < game.players; i++) { score.points[i] = game.score[i]; score.last[i] = game.gained[i]; }
         turned(); if (game.caught) play(QuizSound.CHIME);
-        if (onPhones()) for (int i = 0; i < game.players; i++) phoneSay(i, S.t("الكذّاب: %s", names[l]), pointsWord(game.gained[i]), "", null, null, l, game.caught ? GamePeople.LOST : GamePeople.WINK);
+        if (onPhones()) for (int i = 0; i < game.players; i++) { int got = game.gained[i]; phoneSay(i, S.p("الكذّاب: %s", names[l]), S.both(() -> pointsWord(got)), "", null, null, l, game.caught ? GamePeople.LOST : GamePeople.WINK); }
         go(Screen.REVEAL);
     }
     private void onward() { if (screen == Screen.REVEAL) { go(Screen.BOARD); return; } game.next(); deal(); }
-    private void over() { keep(); play(QuizSound.FANFARE); if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون")); go(Screen.END); }
+    private void over() { keep(); play(QuizSound.FANFARE); if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون")); go(Screen.END); }
     @Override protected void onEndRound() { if (game != null) { game.finish(); over(); } }
 
     @Override protected void onTick(long now) {

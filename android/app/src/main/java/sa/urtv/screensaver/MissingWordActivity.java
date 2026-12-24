@@ -59,7 +59,7 @@ public class MissingWordActivity extends GameActivity {
     private void end(boolean whole) {
         String kind = "one." + game.total() + "." + MissingWord.SECONDS[chips.picked("time")] + "." + MissingWord.DECKS[chips.picked("deck")] + (chips.picked("kids") == 1 ? ".kids" : ""); int old = GamePrefs.best(this, id() + "." + kind);
         more = whole && game.score.n == 1 ? bestLine(kind, game.score.points[0], pointsWord(old)) : null;
-        if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون"));
+        if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون"));
         go(Screen.END); play(QuizSound.FANFARE);
     }
 
@@ -68,7 +68,7 @@ public class MissingWordActivity extends GameActivity {
     @Override protected String placeFor(int i) { return i < names.length ? names[i] : null; }
     @Override protected void onSwitched(String[] seats) {
         if (seats != null) { names = seats; who = cast(seats.length, true); }
-        if (game.phase == MissingWord.Engine.Phase.SHOWN) { if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون")); } else ask();   // the statement in hand is asked again
+        if (game.phase == MissingWord.Engine.Phase.SHOWN) { if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون")); } else ask();   // the statement in hand is asked again
     }
 
     private void go(Screen s) { screen = s; sel = 0; redraw(); }
@@ -104,8 +104,8 @@ public class MissingWordActivity extends GameActivity {
         timeUp = false; typed = null; clock.start(MissingWord.SECONDS[chips.picked("time")] * 1000L, System.currentTimeMillis()); go(Screen.ASK);
         if (onPhones() && game.current() != null) {   // the statement goes to the phone of the team whose turn it is; the others wait
             for (int i = 0; i < phones.room.count(); i++) {
-                if (i == game.turn) phones.room.card(i, GamePhoneRoom.TEXT, "", digits(game.current().text(en)).replace(MissingWord.BLANK, "_____"), S.t("اكتبوا الكلمة الناقصة"), new String[]{S.t("الكلمة")}, null, -1);
-                else phones.room.hold(i, S.t("دور %s", names[game.turn]));
+                if (i == game.turn) phones.room.card(i, GamePhoneRoom.TEXT, "", digits(game.current().text(en)).replace(MissingWord.BLANK, "_____"), S.p("اكتبوا الكلمة الناقصة"), new String[]{S.p("الكلمة")}, null, -1);
+                else phones.room.hold(i, S.p("دور %s", phoneName(names[game.turn])));
             }
         }
     }

@@ -71,22 +71,23 @@ public class ForeheadActivity extends PartyActivity {
     }
     private boolean own() { return seat % game.teams == game.team() && phones.room.active() > 1; }
     private String turnLine() { return together() ? S.t("الدور %s من %s", num(game.turn + 1), num(game.turns())) : S.t("دور %s", names[game.team()]); }
+    private String phoneTurn() { return together() ? S.both(() -> turnLine()) : S.p("دور %s", phoneName(names[game.team()])); }
     private void sync() { for (int i = 0; i < game.teams; i++) score.points[i] = game.score[i]; }
 
     private void ready() {
-        seat = playerSeat();
-        for (int i = 0; i < phones.room.count(); i++) if (i != seat) phones.room.hold(i, own() ? turnLine() + ": " + phones.room.name(seat) : turnLine());
-        phones.room.card(seat, GamePhoneRoom.ACT, turnLine(), S.t("حط الجوال على جبينك واضغط جاهز"), "", null, new int[] {GamePhoneRoom.ACT_READY}, -1);
+        seat = playerSeat(); String turn = phoneTurn();
+        for (int i = 0; i < phones.room.count(); i++) if (i != seat) phones.room.hold(i, own() ? turn + ": " + phones.room.name(seat) : turn);
+        phones.room.card(seat, GamePhoneRoom.ACT, turn, S.p("حط الجوال على جبينك واضغط جاهز"), "", null, new int[] {GamePhoneRoom.ACT_READY}, -1);
         turned(); go(Screen.READY);
     }
     private void count() {
-        game.ready(); for (int i = 0; i < phones.room.count(); i++) phones.room.hold(i, i == seat ? S.t("ثبّت الجوال على جبينك") : S.t("استعدوا، الوقت يبدأ"));
+        game.ready(); for (int i = 0; i < phones.room.count(); i++) phones.room.hold(i, i == seat ? S.p("ثبّت الجوال على جبينك") : S.p("استعدوا، الوقت يبدأ"));
         go(Screen.COUNT);
     }
-    private void sendWord() { if (!game.word.isEmpty()) phones.room.card(seat, GamePhoneRoom.TILT, turnLine(), game.word, "", null, new int[] {GamePhoneRoom.ACT_OK, GamePhoneRoom.ACT_SKIP}, -1); }
+    private void sendWord() { if (!game.word.isEmpty()) phones.room.card(seat, GamePhoneRoom.TILT, phoneTurn(), game.word, "", null, new int[] {GamePhoneRoom.ACT_OK, GamePhoneRoom.ACT_SKIP}, -1); }
     private void ended() {
         keep(); sync(); if (together() && game.turn >= game.turns()) more = bestLine("together." + game.turnsEach + "." + game.turnMs / 1000 + "." + chips.picked("kids"), score.points[0], null);   // a game that was cut short is not a result
-        play(QuizSound.FANFARE); if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون")); go(Screen.END);
+        play(QuizSound.FANFARE); if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون")); go(Screen.END);
     }
 
     @Override protected void onPauseChanged(boolean paused, long now) { super.onPauseChanged(paused, now); if (game != null) { if (paused) game.pause(); else game.resume(); } }
@@ -97,8 +98,8 @@ public class ForeheadActivity extends PartyActivity {
         if (screen == Screen.READY) { if (phones.room.replied(seat)) count(); else if (turns.gone(seat, now) && playerSeat() != seat) ready(); return; }
         if (screen != Screen.COUNT && screen != Screen.PLAY) return;
         ForeheadGame.Phase was = game.phase; game.tick();
-        if (was == ForeheadGame.Phase.COUNT && game.phase == ForeheadGame.Phase.PLAY) { sendWord(); for (int i = 0; i < phones.room.count(); i++) if (i != seat) phones.room.hold(i, S.t("وصّفوا الكلمة بدون ما تقولوها")); go(Screen.PLAY); return; }
-        if (game.phase == ForeheadGame.Phase.TURN_END) { sync(); play(QuizSound.CHIME); phones.room.waitAll(S.t("شوفوا التلفزيون")); go(Screen.TURN_END); return; }
+        if (was == ForeheadGame.Phase.COUNT && game.phase == ForeheadGame.Phase.PLAY) { sendWord(); for (int i = 0; i < phones.room.count(); i++) if (i != seat) phones.room.hold(i, S.p("وصّفوا الكلمة بدون ما تقولوها")); go(Screen.PLAY); return; }
+        if (game.phase == ForeheadGame.Phase.TURN_END) { sync(); play(QuizSound.CHIME); phones.room.waitAll(S.p("شوفوا التلفزيون")); go(Screen.TURN_END); return; }
         if (screen != Screen.PLAY) return;
         if (away(seat) && phones.room.active() > 0) { seat = playerSeat(); sendWord(); }   // the turn goes on with another phone
         boolean changed = false;

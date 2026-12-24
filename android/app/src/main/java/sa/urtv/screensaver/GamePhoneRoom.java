@@ -91,12 +91,12 @@ final class GamePhoneRoom implements PhoneRoom {
             .append("\",\"me\":{\"n\":").append(QuizRoom.esc(s.who.name)).append(",\"k\":").append(s.who.color).append(",\"p\":").append(QuizRoom.esc(GamePeople.id(GamePeople.look(s.person, s.tone)))).append("},\"pl\":").append(active());
         if (simple) b.append(",\"sm\":1");
         if (!ground.isEmpty()) b.append(",\"gd\":\"").append(ground).append('"');
-        b.append(",\"card\":{\"id\":").append(s.cardId).append(",\"kind\":").append(QuizRoom.esc(s.kind)).append(",\"title\":").append(QuizRoom.esc(s.title))
-            .append(",\"text\":").append(QuizRoom.esc(s.text)).append(",\"note\":").append(QuizRoom.esc(s.note)).append(",\"self\":").append(s.self).append(",\"opts\":[");
-        for (int i = 0; i < s.opts.length; i++) b.append(i > 0 ? "," : "").append(QuizRoom.esc(s.opts[i]));
+        b.append(",\"card\":{\"id\":").append(s.cardId).append(",\"kind\":").append(QuizRoom.esc(s.kind)).append(",\"title\":").append(QuizRoom.esc(clip(QuizRoom.half(s.title, en))))
+            .append(",\"text\":").append(QuizRoom.esc(clip(QuizRoom.half(s.text, en)))).append(",\"note\":").append(QuizRoom.esc(clip(QuizRoom.half(s.note, en)))).append(",\"self\":").append(s.self).append(",\"opts\":[");
+        for (int i = 0; i < s.opts.length; i++) b.append(i > 0 ? "," : "").append(QuizRoom.esc(QuizRoom.half(s.opts[i], en)));
         b.append("],\"acts\":[");
         for (int i = 0; i < s.acts.length; i++) b.append(i > 0 ? "," : "").append(s.acts[i]);
-        b.append(']'); if (!s.more.isEmpty()) b.append(",\"x\":").append(s.more);
+        b.append(']'); if (!s.more.isEmpty()) b.append(",\"x\":").append(QuizRoom.half(s.more, en));
         return b.append("}}").toString();
     }
 
@@ -236,7 +236,7 @@ final class GamePhoneRoom implements PhoneRoom {
     /** the same with `more`, a JSON object of what this one phone draws besides the words (written by the TV, never by a phone) */
     synchronized int card(int seat, String kind, String title, String text, String note, String[] opts, int[] acts, int self, String more) {
         Seat s = seats.get(seat);
-        s.cardId = ++serial; s.kind = kind; s.title = clip(title); s.text = clip(text); s.note = clip(note);
+        s.cardId = ++serial; s.kind = kind; s.title = title; s.text = text; s.note = note;   // cut to 200 letters when they are read, each language by itself
         s.opts = opts == null ? new String[0] : opts.clone(); s.acts = acts == null ? new int[0] : acts.clone(); s.self = self; s.more = more == null ? "" : more;
         s.inbox.clear(); s.posted.clear(); s.strokes.clear(); s.drawPoints = 0; s.drawRev++; version++;
         return s.cardId;
@@ -325,7 +325,7 @@ final class GamePhoneRoom implements PhoneRoom {
     private static String clip(String s) { return s == null ? "" : s.length() > 200 ? s.substring(0, 200) : s; }
     private String unique(String n) {
         String cand = n; int k = 1;
-        while (taken(cand)) { k++; cand = n + " " + QuizRoom.arabicDigits(k); }
+        while (taken(cand)) { k++; cand = n + " " + (n.charAt(0) < 0x250 ? String.valueOf(k) : QuizRoom.arabicDigits(k)); }   // «Omar 2», «سارة ٢»
         return cand;
     }
     private boolean taken(String n) { for (Seat s : seats) if (s.who.name.equals(n)) return true; return false; }

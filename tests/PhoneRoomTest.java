@@ -20,7 +20,7 @@ public final class PhoneRoomTest {
     static void serve(String pagePath, String peoplePath) throws Exception {
         final byte[] page = Files.readAllBytes(Paths.get(pagePath)), people = peoplePath == null ? null : Files.readAllBytes(Paths.get(peoplePath));
         final GamePhoneRoom r = new GamePhoneRoom("4321", System::currentTimeMillis, new Random(3));
-        QuizServer s = new QuizServer(r, new QuizServer.Assets() { public byte[] page() { return GamePeople.page(page, people, r.simple(), "دومينو"); } public byte[] font(String n) { return null; } }, true);
+        QuizServer s = new QuizServer(r, new QuizServer.Assets() { public byte[] page() { return GamePeople.page(page, people, r.simple(), QuizRoom.both("دومينو", "Dominoes")); } public byte[] font(String n) { return null; } }, true);
         System.setOut(new PrintStream(new FileOutputStream(FileDescriptor.out), true, "UTF-8"));
         System.out.println("PORT " + s.start(InetAddress.getLoopbackAddress())); System.out.flush();
         BufferedReader in = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
@@ -41,6 +41,9 @@ public final class PhoneRoomTest {
                 case "tiles": case "hold": case "say": case "faces": case "picks": {   // `<title>~<text>~<opts,>~<acts,>~<x json>`: the whole-game cards as the TV writes them
                     String[] f = txt.split("~", -1); String[] o = f[2].isEmpty() ? null : f[2].split(","); int[] ac = f[3].isEmpty() ? null : Arrays.stream(f[3].split(",")).mapToInt(Integer::parseInt).toArray();
                     r.card(seat, w[0].equals("tiles") ? GamePhoneRoom.TILES : w[0].equals("hold") ? GamePhoneRoom.HOLD : w[0].equals("say") ? GamePhoneRoom.SAY : w[0].equals("picks") ? GamePhoneRoom.PICK : GamePhoneRoom.VOTE, f[0], f[1], "", o, ac, w[0].equals("faces") ? seat : -1, f[4]); break;
+                }
+                case "both": {   // `<ar>~<en>~<ar>~<en>~<ar>~<en>`: a title, a line and a button in both languages, as S.p writes them
+                    String[] f = txt.split("~", -1); r.card(seat, GamePhoneRoom.SAY, QuizRoom.both(f[0], f[1]), QuizRoom.both(f[2], f[3]), "", new String[] {QuizRoom.both(f[4], f[5])}, new int[] {3}, -1); break;
                 }
                 case "keys": r.card(seat, GamePhoneRoom.KEYS, "", "المحاولة ٢ من ٦", "", null, java.util.stream.IntStream.range(0, 33).toArray(), -1, txt); break;
                 case "more": r.more(seat, txt); break;
@@ -75,6 +78,25 @@ public final class PhoneRoomTest {
         now[0] += 60000;
         check("join: 12 phones at most", "full".equals(full.join("4321", "late", -1, null).error) && full.count() == 12);
 
+        {   // R-799: the phone's language, whatever the TV's is (docs/GAMES-PHONES.md)
+            GamePhoneRoom l = room(); QuizRoom.Player ar = join(l, "سارة"), en = join(l, "Omar"), en2 = join(l, "Omar"); l.start();
+            String turn = QuizRoom.both("دورك يا Omar", "Your turn, Omar"), left = QuizRoom.both("باقي ٣", "3 left");
+            l.card(0, GamePhoneRoom.TILES, turn, "كم عدد الكواكب؟", left, new String[] {QuizRoom.both("سحب", "Draw"), "سارة"}, null, -1, "{\"b\":" + GamePhoneRoom.esc(QuizRoom.both("تمرير", "Pass")) + "}");
+            String a1 = l.stateFor(ar.token, false), e1 = l.stateFor(ar.token, true);
+            check("language: the same card is Arabic on a phone in Arabic and English on one in English: the title, the note, a button, and what is drawn besides the words",
+                a1.contains("\"title\":\"دورك يا Omar\"") && a1.contains("\"note\":\"باقي ٣\"") && a1.contains("\"سحب\"") && a1.contains("\"b\":\"تمرير\"") && !a1.contains("Your turn") && !a1.contains("Draw")
+                && e1.contains("\"title\":\"Your turn, Omar\"") && e1.contains("\"note\":\"3 left\"") && e1.contains("\"Draw\"") && e1.contains("\"b\":\"Pass\"") && !e1.contains("دورك") && !e1.contains("تمرير"));
+            check("language: a question and a name stay as they are in both, and nothing of the two halves' marks reaches a phone", a1.contains("كم عدد الكواكب؟") && e1.contains("كم عدد الكواكب؟") && e1.contains("\"سارة\"") && !(a1 + e1).matches("(?s).*[\uE000-\uE002].*"));
+            check("language: a text inside another one («الدور: %s») takes the same side, and equal halves are plain text", "Role: the guard".equals(QuizRoom.half(QuizRoom.both("الدور: " + QuizRoom.both("الحارس", "the guard"), "Role: " + QuizRoom.both("الحارس", "the guard")), true)) && "Omar".equals(QuizRoom.both("Omar", "Omar")) && QuizRoom.half(null, true) == null);
+            StringBuilder longAr = new StringBuilder(), longEn = new StringBuilder(); for (int i = 0; i < 190; i++) { longAr.append('س'); longEn.append('s'); }
+            l.hold(0, QuizRoom.both(longAr.toString(), longEn.toString()));
+            check("language: a long line is whole in each (200 letters are counted in the phone's own language, not in the two together)", l.stateFor(ar.token, true).contains(longEn) && l.stateFor(ar.token, false).contains(longAr));
+            l.hold(1, QuizRoom.both("تم", "Done")); l.again(1, QuizRoom.both("اكتب رقم فقط", "Numbers only"));
+            check("language: also «again», the card that asks once more", l.stateFor(en.token, true).contains("Numbers only") && l.stateFor(en.token, false).contains("اكتب رقم فقط"));
+            check("names: the number of a repeated name is in the letters of the name («Omar 2»)", l.name(2).equals("Omar 2") && en2 != null);
+            byte[] pg = "x \"@room@\" y".getBytes(StandardCharsets.UTF_8); String two = new String(GamePeople.page(pg, null, false, QuizRoom.both("دومينو", "Dominoes")), StandardCharsets.UTF_8), one = new String(GamePeople.page(pg, null, false, "Link"), StandardCharsets.UTF_8);
+            check("the page: the game's name is there in both languages, once when it is the same", two.contains("\"g\":\"دومينو\",\"e\":\"Dominoes\"") && one.contains("\"g\":\"Link\"}"));
+        }
         {   // the characters (docs/GAMES-LOOK.md): a choice, a taken one, an older phone without one
             GamePhoneRoom c = room(); QuizRoom.Player x = c.join("4321", "A", 2, null, "reem").player;
             check("character: the one that was chosen sits, and the phone is told its own", c.person(0) == GamePeople.index("reem") && c.stateFor(x.token, false).contains("\"p\":\"reem\""));

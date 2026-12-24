@@ -113,6 +113,17 @@ final class QuizRoom implements PhoneRoom {
     /** the fastest right answer of the question that just closed, null when nobody was right */
     synchronized Player fastest() { Player f = null; for (Player p : players) if (Boolean.TRUE.equals(p.lastOk) && (f == null || p.answerMs < f.answerMs)) f = p; return f; }
 
+    /** The two languages of one text: a phone reads its own, whatever the TV's is. The TV writes both halves into the card (S.p, S.both) and the room (GamePhoneRoom.stateFor) gives each phone its half; what is the same in both (a name, a question) is plain text. */
+    private static final char AR = '\uE000', EN = '\uE001', END = '\uE002';   // letters that no keyboard and no content has; cleanName and `field` drop them from what a phone sends
+    static String both(String ar, String en) { String a = half(ar, false), e = half(en, true); return a.equals(e) ? a : AR + a + EN + e + END; }
+    /** what a phone in English (or in Arabic) reads of a text that may hold such parts */
+    static String half(String s, boolean en) {
+        if (s == null || s.indexOf(AR) < 0) return s;
+        StringBuilder b = new StringBuilder(s.length()); int part = 0;
+        for (int i = 0; i < s.length(); i++) { char c = s.charAt(i); if (c == AR) part = 1; else if (c == EN) part = 2; else if (c == END) part = 0; else if (part == 0 || part == (en ? 2 : 1)) b.append(c); }
+        return b.toString();
+    }
+
     /** letters, digits and single spaces only, at most 12 characters, nothing that reads as a link or an address */
     static String cleanName(String raw) {
         if (raw == null) return "";

@@ -56,14 +56,14 @@ public class KhanatActivity extends GameActivity {
 
     @Override protected boolean inPlay() { return screen != Screen.SETUP && screen != Screen.LOBBY && screen != Screen.END; }
     @Override protected void onPauseChanged(boolean paused, long now) { if (paused) clock.pause(now); else clock.resume(now); }
-    @Override protected void onEndRound() { if (game != null) { game.finish(); clock.stop(); go(Screen.END); play(QuizSound.FANFARE); if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون")); } }
+    @Override protected void onEndRound() { if (game != null) { game.finish(); clock.stop(); go(Screen.END); play(QuizSound.FANFARE); if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون")); } }
 
     // the switch keeps the points and the round in hand: every side's place is one phone
     @Override protected int[] goesOnWith(boolean toPhones) { return game == null ? null : new int[] {game.score.n, game.score.n}; }
     @Override protected String placeFor(int i) { return i < names.length ? names[i] : null; }
     @Override protected void onSwitched(String[] seats) {
         if (seats != null) { names = seats; who = cast(seats.length, true); }
-        if (screen == Screen.WRITING) beginWriting(); else if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون"));   // the letter in hand is written again, with its whole time
+        if (screen == Screen.WRITING) beginWriting(); else if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون"));   // the letter in hand is written again, with its whole time
     }
 
     private String boxName(String key) { for (int i = 0; i < BOX_KEYS.length; i++) if (BOX_KEYS[i].equals(key)) return S.tv(BOX_NAMES[i]); return key; }
@@ -82,8 +82,8 @@ public class KhanatActivity extends GameActivity {
     private void sendForms() {
         if (!onPhones()) return;
         String[] labels = new String[game.boxes.length];
-        for (int i = 0; i < labels.length; i++) labels[i] = boxName(game.boxes[i]);
-        for (int i = 0; i < phones.room.count(); i++) phones.room.card(i, GamePhoneRoom.TEXT, "", S.t("كلمة لكل خانة تبدأ بحرف %s", game.letter), "", labels, null, -1);
+        for (int i = 0; i < labels.length; i++) { String box = game.boxes[i]; labels[i] = S.both(() -> boxName(box)); }
+        for (int i = 0; i < phones.room.count(); i++) phones.room.card(i, GamePhoneRoom.TEXT, "", S.p("كلمة لكل خانة تبدأ بحرف %s", game.letter), "", labels, null, -1);
         firstSeat = -1; graceAt = 0;
     }
     /** what the phones typed, into [side][box] (empty where nothing was typed) */
@@ -93,7 +93,7 @@ public class KhanatActivity extends GameActivity {
             String[] t = i < phones.room.count() ? phones.room.typed(i) : null;
             for (int b = 0; b < game.boxes.length; b++) typedAns[i][b] = t == null || b >= t.length ? "" : t[b];
         }
-        phones.room.waitAll(S.t("شوفوا التلفزيون"));
+        phones.room.waitAll(S.p("شوفوا التلفزيون"));
     }
     /** the host's first guess for this box: nothing for an empty answer or one that does not start with the letter, «مكررة» when another player wrote the same word, else «صحيحة»; the host can change any tile */
     private void autoMark() {

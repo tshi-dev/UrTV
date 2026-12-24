@@ -108,15 +108,15 @@ public class OddOneActivity extends GameActivity {
     private boolean onPhones() { return phones != null && phones.room.phase() == GamePhoneRoom.Phase.PLAY; }
     /** who is asked: the next one in the order of the talk */
     private int target() { int[] o = game.order(); int at = game.talkDone() % o.length; return o[(at + 1) % o.length]; }
-    /** what player `p` alone may see: the word, or that they are the one without it */
-    private String secretWord(int p) { OddOneWords.Word w = game.secretFor(p); return w == null ? S.t("أنت اللي مو معنا") : w.text(en); }
+    /** what player `p` alone may see on their phone: the word, or that they are the one without it */
+    private String secretWord(int p) { OddOneWords.Word w = game.secretFor(p); return w == null ? S.p("أنت اللي مو معنا") : w.text(en); }
     /** the owner's word travels with their own cards during the talk, so a finger can show it again */
     private String mine(int p, int shown) { return "{" + phonePerson(shown, GamePeople.CALM) + ",\"my\":{\"t\":" + GamePhoneRoom.esc(secretWord(p)) + "}}"; }
     /** with phones: every player's word goes to their own phone at once, under their finger (the one outside gets «أنت اللي مو معنا» on the very same card: the same colours, sizes and lines, so a glance at a phone tells nothing); the TV waits until they have seen it */
     private void dealToPhones() {
         screen = Screen.SEEN; beeped = false; sel = 0; sent = ""; voted = 0;
         for (int p = 0; p < game.players; p++) {
-            phones.room.card(p, GamePhoneRoom.HOLD, names[p], secretWord(p), S.t("الموضوع: %s", game.topic.name(en)), null, null, -1, "{\"s\":" + GamePhoneRoom.esc(S.t("لا تبيّن!")) + "}");
+            phones.room.card(p, GamePhoneRoom.HOLD, names[p], secretWord(p), S.p("الموضوع: %s", game.topic.name(en)), null, null, -1, "{\"s\":" + GamePhoneRoom.esc(S.p("لا تبيّن!")) + "}");
         }
         redraw();
     }
@@ -129,16 +129,16 @@ public class OddOneActivity extends GameActivity {
     private void sendTalk() {
         int from = game.speaker(), to = target(), host = host(); boolean here = phones.room.connected(from);
         String key = "t" + game.round + ":" + game.talkDone() + ":" + asked + ":" + (here ? -1 : host); if (key.equals(sent)) return; sent = key;
-        String said = asked >= 0 ? S.tv(ASK[asked]) : "";
+        String said = asked >= 0 ? S.both(() -> S.tv(ASK[asked])) : "";
         for (int i = 0; i < game.players; i++) {
             if (i == from) {
                 List<String> o = new ArrayList<>(); List<Integer> a = new ArrayList<>();
-                if (asked < 0) for (int k = 0; k < ASKS; k++) { int q = (game.round * 7 + game.talkDone() * ASKS + k) % ASK.length; o.add(S.tv(ASK[q])); a.add(10 + q); }
-                o.add(S.t("خلصنا")); a.add(DONE);
-                say(i, S.t("اسأل %s", names[to]), asked < 0 ? S.t("بصوت عالي، أو اختر سؤالًا") : said, o, a, to);
+                if (asked < 0) for (int k = 0; k < ASKS; k++) { int q = (game.round * 7 + game.talkDone() * ASKS + k) % ASK.length; o.add(S.both(() -> S.tv(ASK[q]))); a.add(10 + q); }
+                o.add(S.p("خلصنا")); a.add(DONE);
+                say(i, S.p("اسأل %s", names[to]), asked < 0 ? S.p("بصوت عالي، أو اختر سؤالًا") : said, o, a, to);
             } else {
-                List<String> o = new ArrayList<>(); List<Integer> a = new ArrayList<>(); if (!here && i == host) { o.add(S.t("خلصنا")); a.add(DONE); }
-                say(i, i == to ? S.t("السؤال لك من %s", names[from]) : S.t("سؤال من %s إلى %s", names[from], names[to]), !said.isEmpty() ? said : i == to ? S.t("جاوب بصوت عالي") : S.t("اسمعوا الجواب زين"), o, a, from);
+                List<String> o = new ArrayList<>(); List<Integer> a = new ArrayList<>(); if (!here && i == host) { o.add(S.p("خلصنا")); a.add(DONE); }
+                say(i, i == to ? S.p("السؤال لك من %s", names[from]) : S.p("سؤال من %s إلى %s", names[from], names[to]), !said.isEmpty() ? said : i == to ? S.p("جاوب بصوت عالي") : S.p("اسمعوا الجواب زين"), o, a, from);
             }
         }
     }
@@ -161,13 +161,13 @@ public class OddOneActivity extends GameActivity {
         String key = screen + ":" + game.round + ":" + by; if (key.equals(sent)) return; sent = key;   // `by` is in it: when that phone goes, the next one gets the buttons
         for (int i = 0; i < game.players; i++) {
             boolean won = points && (end ? score.rank(i) == 1 && !score.nobody() : game.gained[i] > 0);
-            String head = end ? won ? S.t("أنت الأول") : S.t("مركزك %s", num(score.rank(i))) : screen == Screen.SCORE ? won ? S.t("كسبت نقطة") : S.t("الجولة الجاية لك")
-                : judge ? i == by ? S.t("تخمين %s صح؟", names[game.odd]) : S.t("الكلمة") : screen == Screen.GUESS_ASK ? i == game.odd ? S.t("خمّن الكلمة بصوت عالي") : S.t("التخمين الحين عند %s", names[game.odd])
-                : screen == Screen.ODD ? game.caught() ? S.t("كشفتوا السر") : S.t("ما كشفتوا السر") : game.accused == OddOneGame.NOBODY ? S.t("ما اتفقتوا على أحد") : S.t("اخترتوا %s", names[game.accused]);
-            if (screen == Screen.SCORE && won && game.gained[i] == 2) head = S.t("كسبت نقطتين");
-            String words = points ? S.t("نقاطك: %s", num(score.points[i])) : judge ? game.word.text(en) : screen == Screen.ODD ? S.t("اللي مو معنا: %s", names[game.odd]) : S.t("شوفوا التلفزيون");
+            String head = end ? won ? S.p("أنت الأول") : S.p("مركزك %s", num(score.rank(i))) : screen == Screen.SCORE ? won ? S.p("كسبت نقطة") : S.p("الجولة الجاية لك")
+                : judge ? i == by ? S.p("تخمين %s صح؟", names[game.odd]) : S.p("الكلمة") : screen == Screen.GUESS_ASK ? i == game.odd ? S.p("خمّن الكلمة بصوت عالي") : S.p("التخمين الحين عند %s", names[game.odd])
+                : screen == Screen.ODD ? game.caught() ? S.p("كشفتوا السر") : S.p("ما كشفتوا السر") : game.accused == OddOneGame.NOBODY ? S.p("ما اتفقتوا على أحد") : S.p("اخترتوا %s", names[game.accused]);
+            if (screen == Screen.SCORE && won && game.gained[i] == 2) head = S.p("كسبت نقطتين");
+            String words = points ? S.p("نقاطك: %s", num(score.points[i])) : judge ? game.word.text(en) : screen == Screen.ODD ? S.p("اللي مو معنا: %s", names[game.odd]) : S.p("شوفوا التلفزيون");
             String[] o = null; int[] a = null;
-            if (i == by) { o = judge ? new String[] {S.t("صح"), S.t("غلط")} : new String[] {end ? S.t("العب من جديد") : screen == Screen.ACCUSED ? S.t("اكشف") : screen == Screen.GUESS_ASK ? S.t("اكشف الكلمة") : S.t("كمّل")}; a = judge ? new int[] {GO, NO} : new int[] {GO}; }
+            if (i == by) { o = judge ? new String[] {S.p("صح"), S.p("غلط")} : new String[] {end ? S.p("العب من جديد") : screen == Screen.ACCUSED ? S.p("اكشف") : screen == Screen.GUESS_ASK ? S.p("اكشف الكلمة") : S.p("كمّل")}; a = judge ? new int[] {GO, NO} : new int[] {GO}; }
             int show = points ? i : screen == Screen.ACCUSED ? game.accused : game.odd;
             phoneSay(i, head, words, "", o, a, show, won ? GamePeople.WON : screen == Screen.GUESS_ASK || judge ? GamePeople.THINK : screen == Screen.ODD ? game.caught() ? GamePeople.LOST : GamePeople.WINK : GamePeople.CALM);
         }
@@ -194,7 +194,7 @@ public class OddOneActivity extends GameActivity {
     private void voteOnPhones() {
         StringBuilder w = new StringBuilder(), k = new StringBuilder();   // the picture and the colour of every name on the card
         for (int i = 0; i < game.players; i++) { w.append(i > 0 ? "," : "").append(GamePhoneRoom.esc(GamePeople.id(phones.room.look(i)))); k.append(i > 0 ? "," : "").append(phones.room.color(i)); }
-        for (int i = 0; i < game.players; i++) phones.room.card(i, GamePhoneRoom.VOTE, "", S.t("مين اللي مو معنا؟"), "", names, null, i, "{\"who\":[" + w + "],\"ks\":[" + k + "]}");
+        for (int i = 0; i < game.players; i++) phones.room.card(i, GamePhoneRoom.VOTE, "", S.p("مين اللي مو معنا؟"), "", names, null, i, "{\"who\":[" + w + "],\"ks\":[" + k + "]}");
         voted = 0;
     }
     private boolean phoneVote() { return onPhones(); }
@@ -333,7 +333,7 @@ public class OddOneActivity extends GameActivity {
                 break;
             case GUESS_JUDGE: {
                 ground(); moment(S.t("الكلمة"), game.word.text(en), S.t("تخمين %s صح؟", names[game.odd]), who[game.odd], GamePeople.THINK, names[game.odd]);
-                String[] l = {S.t("صح"), S.t("غلط")}; for (int i = 0; i < 2; i++) root.addView(pill(l[i], 56, sel == i, i == 0), at(460, 126, 88 + i * 480, 816));
+                String[] l = {S.t("صح"), S.t("غلط")}; for (int i = 0; i < 2; i++) root.addView(pill(l[i], 56, sel == i, sel == i), at(460, 126, 88 + i * 480, 816));
                 hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"));
                 break;
             }

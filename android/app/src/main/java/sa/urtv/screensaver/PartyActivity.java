@@ -57,7 +57,7 @@ abstract class PartyActivity extends GameActivity {
     }
     /** the time of a screen as a bar (`x` from the left): it only shows the time, `onTick` says when it is over */
     protected final void time(float x, float w, float y, long total) { if (total > 0) { bar = new TimeBar(w, 18, scene.box(w, 18, x, y), GameLook.soft(GameLook.WORD, 0x66), total); bar.set(Math.max(0, total - age())); } }
-    protected final String join(List<Integer> ps) { StringBuilder b = new StringBuilder(); for (int p : ps) b.append(b.length() > 0 ? en ? ", " : "، " : "").append(names[p]); return b.toString(); }
+    protected final String join(List<Integer> ps) { StringBuilder b = new StringBuilder(); for (int p : ps) b.append(b.length() > 0 ? S.sep() : "").append(names[p]); return b.toString(); }
 
     /**
      * People side by side with their names, the first at the start side of a room `room` wide that begins `x` from the start edge: the characters (`w` wide at most) stand on `y`, the names under

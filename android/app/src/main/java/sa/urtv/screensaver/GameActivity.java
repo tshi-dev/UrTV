@@ -216,9 +216,11 @@ public abstract class GameActivity extends Activity {
     private void showHowTo() {
         GameHowTo.Content c = howtoContent();
         if (c == null) { howtoOpen = false; redraw(); return; }
-        root.removeAllViews(); handCount = null; root.setBackgroundColor(L.paper);
-        howtoView = new GameHowToView(this, c, gameName(), L, scale, rtl, en, latin, display(), font("Thmanyah-Medium"));
-        root.addView(howtoView, new FrameLayout.LayoutParams(-1, -1));
+        root.removeAllViews(); handCount = null; page(S.t("طريقة اللعب"), null);
+        boolean men = peek(160, GameHowToView.BODY_Y); TextView g = text(gameName(), fitLine(gameName(), 46, 460), GameLook.LAMP, true); g.setGravity(Gravity.END); g.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_END); g.setSingleLine(true);
+        root.addView(g, atEnd(470, 70, men ? 460 : 96, 112));
+        howtoView = new GameHowToView(this, c); root.addView(howtoView, new FrameLayout.LayoutParams(-1, -1));
+        hints("▲ ▼", S.t("تصفّح"), S.t("رجوع"), S.t("إغلاق"));
     }
 
     // ---------------------------------------------------------------- the pause card
@@ -252,7 +254,7 @@ public abstract class GameActivity extends Activity {
         if (none) hints("▲ ▼", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد")); else hints("▲ ▼", S.t("الاختيار"), S.t("رجوع"), S.t("متابعة"));
     }
     /** the ground of the kit's own pages (the setup, the pause, the names): the game's colours from the games list, its stars and the sadu band; one flat colour in the simple look. With the title and a small line at the end side (may be null). */
-    private void page(String big, String small) {
+    protected final void page(String big, String small) {
         gameGround();
         root.addView(text(big, fitSize(big, 92, 1080, 130, 1), GameLook.WHITE, true), at(1100, 134, 96, 84));
         if (small != null) { TextView s = text(small, fitLine(small, 42, 520), GameLook.LAMP, true); s.setGravity(Gravity.END); s.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_END); s.setSingleLine(true); root.addView(s, atEnd(540, 64, 96 + titleInset, 112)); }
@@ -271,6 +273,12 @@ public abstract class GameActivity extends Activity {
     private void company(char face) {
         GameArt.Game a = scene.on() ? scene.art().game(lookId()) : null; if (a == null || a.people.isEmpty()) return;
         int n = a.people.size(); scene.man(GamePeople.index((String) a.people.get(1 % n)[0]), face, 90, 470, 250, GameScene.BOB); scene.man(GamePeople.index((String) a.people.get(0)[0]), face, 230, 520, 330, GameScene.BOB);
+    }
+    /** two of the game's own people over a page of rows, sitting behind what begins at `edge`, at the end side; false when nobody sits there (the simple look, a game about the Quran) */
+    protected final boolean peek(float w, float edge) {
+        GameArt.Game a = scene.on() ? scene.art().game(lookId()) : null; if (a == null || a.people.isEmpty()) return false;
+        int n = a.people.size(); for (int i = 1; i >= 0; i--) scene.manBehind(GamePeople.index((String) a.people.get(i % n)[0]), GamePeople.CALM, 110 + (1 - i) * w, edge - w * 1.06f, w, edge, GameScene.BOB);
+        return true;
     }
     private void keyPause(boolean back, boolean ok, int dy) {
         if (back) { if (!none) closePause(); return; }
@@ -387,7 +395,7 @@ public abstract class GameActivity extends Activity {
     }
     protected final Typeface display() { return font("ThmanyahDisplay-Bold"); }
     /** a number in the person's digits */
-    protected final String num(int v) { return DigitsText.convert(String.valueOf(v), latin); }
+    protected final String num(int v) { return DigitsText.convert(String.valueOf(v), latin || S.forEnglish()); }
     /** an Arabic text of the data in the person's digits (the English text is left as it is) */
     protected final String digits(String s) { return en ? s : DigitsText.convert(s, latin); }
     /** the small line of the setup page's title: «جهّز اللعبة»; a game may say something else there («من القارئ؟»: where its verses come from) */
@@ -749,7 +757,7 @@ public abstract class GameActivity extends Activity {
         if (ws > 0) root.addView(centered("▲", 34, GameLook.LAMP, true), at(64, 40, 24, 244));            // more rows above
         if (ws + fit < n) root.addView(centered("▼", 34, GameLook.LAMP, true), at(64, 40, 24, 796));       // more rows below
         root.addView(pill(startLabel, fitLine(startLabel, 52, 540), c.onButton() && c.btn == 0 && !c.help, true), at(666, 122, 96 - 13, 846));
-        if (c.names) root.addView(pill(S.t("الأسماء"), fitLine(S.t("الأسماء"), 46, 380), c.onButton() && c.btn == 1 && !c.help, false), at(480, 122, 96 + 640, 846));
+        if (c.names) root.addView(pill(S.t("الأسماء"), fitLine(S.t("الأسماء"), 46, 380), c.onButton() && c.btn == 1 && !c.help, false), at(480, 122, 776, 846));   // «ابدأ» ends at 749: a gap that stays clear with the ring on either
         if (c.help) hints(S.t("اختيار"), S.t("طريقة اللعب"), "▼", S.t("الإعدادات"), S.t("رجوع"), S.t("الألعاب"));
         else hints("▲ ▼", S.t("السطر"), "◀ ▶", S.t("الاختيار"), S.t("اختيار"), c.onButton() ? (c.btn == 1 ? S.t("الأسماء") : startLabel) : S.t("تأكيد"), S.t("رجوع"), S.t("الألعاب"));
     }
@@ -846,7 +854,7 @@ public abstract class GameActivity extends Activity {
         page(nameKind.equals("players") ? S.t("أسماء اللاعبين") : S.t("أسماء الفرق"), S.t("اكتبوها أنتم"));
         if (namesMode == 2) { drawKeyboard(); return; }
         String[] sug = suggestions();
-        int cols = nameN > 6 ? 2 : 1, per = (nameN + cols - 1) / cols;
+        int cols = nameN > 6 ? 2 : 1, per = (nameN + cols - 1) / cols; if (cols == 1) company(GamePeople.CALM);
         float w = cols == 2 ? 840 : 960;
         for (int i = 0; i < nameN; i++) {
             boolean empty = nameCur[i].isEmpty();
@@ -905,7 +913,7 @@ public abstract class GameActivity extends Activity {
     protected final boolean openPhones() {
         if (phones != null) return true;
         if (QuizActivity.lanAddress() == null) { toast(S.t("ما فيه شبكة. وصّل التلفزيون بالواي فاي")); return false; }
-        phones = PhonePlay.open(this, gameName()); cable = QuizActivity.onCable();
+        S.ready(); phones = PhonePlay.open(this, S.both(() -> gameName())); cable = QuizActivity.onCable();
         if (phones == null) { toast(S.t("ما انفتحت الغرفة")); return false; }
         GameArt.Game a = scene.art().game(lookId()); if (a != null) phones.room.ground(a.top, a.low);
         return true;
@@ -1037,7 +1045,7 @@ public abstract class GameActivity extends Activity {
         float side = full ? 400 : 480, w = full ? 500 : 640;
         FrameLayout qr = new FrameLayout(this); qr.setBackground(round(GameLook.CARD, full ? 36 : 44)); qr.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         FrameLayout.LayoutParams qp = new FrameLayout.LayoutParams(px(side), px(side), Gravity.CENTER_HORIZONTAL | Gravity.TOP); qp.topMargin = px(full ? 38 : 60);
-        qr.addView(new QuizActivity.QrView(this, QrCode.encode(link + (en ? "?l=en" : ""))), qp);
+        qr.addView(new QuizActivity.QrView(this, QrCode.encode(link + (en ? "?tv=en" : ""))), qp);   // for a phone in neither language: an Arabic one reads Arabic also beside an English TV
         inCard(qr, centered(S.t("صوّروا الكود"), fitLine(S.t("صوّروا الكود"), full ? 52 : 72, w - 50), GameLook.WORD, true), full ? 446 : 566, full ? 80 : 112);
         inCard(qr, centered(S.t("أو اكتب العنوان في المتصفح"), fitLine(S.t("أو اكتب العنوان في المتصفح"), full ? 32 : 38, w - 120), GameLook.soft(GameLook.WORD, 0xCC), false), full ? 528 : 684, 56);
         String url = link.replace("http://", "");   // for a phone whose camera reads no code: Latin digits always, the room's number is its end
@@ -1126,6 +1134,14 @@ public abstract class GameActivity extends Activity {
     /** a phone shows words, the picture of `who` (a seat, -1 none) with a face, and the buttons `opts` whose answers are `acts` */
     protected final void phoneSay(int seat, String title, String words, String note, String[] opts, int[] acts, int who, char face) {
         phones.room.card(seat, GamePhoneRoom.SAY, title, words, note, opts, acts, -1, who < 0 ? "" : "{" + phonePerson(who, face) + "}");
+    }
+    /** a number that stands by itself on a phone, in the digits of each language */
+    protected final String phoneNum(int n) { return S.both(() -> num(n)); }
+    /** a name as a phone says it: what people wrote stays as it is, a name the TV gave («الصقور», «لاعب ٢», «كلكم سوا») follows the phone's language */
+    protected final String phoneName(String name) {
+        for (String t : GameScore.TEAMS) if (name.equals(S.tv(t))) return S.both(() -> S.tv(t));
+        for (int i = 1; i <= GameNames.SLOTS; i++) { int k = i; if (name.equals(S.t("لاعب %s", num(k)))) return S.both(() -> S.t("لاعب %s", num(k))); }
+        return name.equals(S.t("كلكم سوا")) ? S.p("كلكم سوا") : name.equals(S.t("نتيجتك")) ? S.p("نتيجتك") : name;
     }
     /** "w", "f", "k" and "gr" of a card: whose picture, with which face, their colour for the simple look, and the page's ground */
     protected final String phonePerson(int seat, char face) { return "\"w\":\"" + GamePeople.id(phones.room.look(seat)) + "\",\"f\":\"" + face + "\",\"k\":" + phones.room.color(seat) + ",\"gr\":\"" + phoneGround() + "\""; }
@@ -1280,9 +1296,9 @@ public abstract class GameActivity extends Activity {
         root.addView(centered(line, fitLine(line, 66, w), GameLook.LAMP, true), at(w, 110, x, 78));
         return new float[] {x, w};
     }
-    /** the buttons of a screen in one row, `sel` with the focus and the first the leading one */
+    /** the answers of a question in one row (which team, right or wrong): saffron and the ring are both on `sel`, so only one looks chosen */
     protected final void pills(String[] labels, int sel, float x, float w, float y) {
-        int n = labels.length; float gap = 20, bw = (w - (n - 1) * gap) / n; for (int i = 0; i < n; i++) root.addView(pill(labels[i], fitLine(labels[i], 48, bw - 70), sel == i, i == 0), at(bw, 120, x + i * (bw + gap), y));
+        int n = labels.length; float gap = 20, bw = (w - (n - 1) * gap) / n; for (int i = 0; i < n; i++) root.addView(pill(labels[i], fitLine(labels[i], 48, bw - 70), sel == i, sel == i), at(bw, 120, x + i * (bw + gap), y));
     }
     /** the end of a game of points: `stage` from its score */
     protected final void finale(GameScore s, String[] names, int[][] who, String more, int sel) {
@@ -1318,9 +1334,10 @@ public abstract class GameActivity extends Activity {
      */
     protected final void moment(String small, String big, String sub, int who, char look, String name) {
         boolean man = scene.on() && who >= 0; float w = man ? 1080 : 1728;
+        float most = 150; if (name != null) { String whole = name.replace(' ', '\u00A0'); big = big.replace(name, whole); most = fitLine(whole, 150, w); if (sub != null) sub = sub.replace(name, whole); }   // a name stays on one line: «لاعب ٤», never its number alone
         if (man) { scene.man(who, look, 150, 210, 560, look == GamePeople.WON ? GameScene.ACT : GameScene.BOB); if (name != null) root.addView(plate(name, 64, true, 540), scene.box(540, 110, 160, 806)); }
         if (small != null) root.addView(text(small, fitLine(small, 60, w), GameLook.LAMP, true), at(w, 92, 96, 190));
-        TextView b = text(big, fitSize(big, 150, w, 380, 2), GameLook.WHITE, true); b.setMaxLines(2); b.setGravity(Gravity.CENTER_VERTICAL); root.addView(b, at(w, 460, 96, 250));   // 40 px over and under the lines: the dots of a last «ي» hang below them
+        TextView b = text(big, fitSize(big, most, w, 380, 2), GameLook.WHITE, true); b.setMaxLines(2); b.setGravity(Gravity.CENTER_VERTICAL); root.addView(b, at(w, 460, 96, 250));   // 40 px over and under the lines: the dots of a last «ي» hang below them
         if (sub != null) { TextView s = text(sub, fitSize(sub, 56, w, 150, 2), GameLook.WHITE, false); s.setMaxLines(2); root.addView(s, at(w, 150, 96, 690)); }
     }
 }
