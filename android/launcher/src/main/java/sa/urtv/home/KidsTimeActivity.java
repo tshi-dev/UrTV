@@ -30,6 +30,8 @@ public class KidsTimeActivity extends MiniPage {
     private View sky;
     private PinPrompt.Before adhan;
 
+    @Override boolean onPhoto() { return true; }   // 4.5: the home's photo stands behind it
+
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -175,7 +177,7 @@ public class KidsTimeActivity extends MiniPage {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setLayoutDirection(Dir.layout());
         box.setPadding(px(32), px(28), px(32), px(30));
-        box.setBackground(GlassPaint.fill(this, look.panel, 14, 0));
+        box.setBackground(GlassPaint.fill(this, panel(), 14, 0));
         part(box, S.t("وش نحسب"), S.t("بس وقت ما يتفرّجون. إذا انطفت الشاشة أو طلعت شاشة التوقف يوقف العدّ"), 0);
         end = part(box, S.t("إذا خلص وقتهم"), "", 22);
         side.addView(box, new LinearLayout.LayoutParams(-1, -2));

@@ -32,7 +32,7 @@ day, home, call, dua, main = read(H / "tilawah/RamadanDay.java"), read(H / "Ifta
 # ---- every place asks the one calendar
 check("Ramadan's day and the day after it are the house's (the countdown, its boxes, the cannon and the settings' page all read this one)",
       "Eid.house(c, fragment, n), Eid.house(c, fragment, n + 1)[1]" in day and "islamic" not in day)
-check("the kept day is read again the moment they answer", '"|" + Eid.said(a) + "|"' in home)
+check("the kept day is read again the moment they answer", 'IftarPlan.kept(ms, tz.getID(), Eid.said(a), cfg.fragment)' in home)
 check("the khatma's Ramadan too, when it is chosen and when it is said later", "EidRule.house(d.toEpochDay(), shift, said)[1]" in call and "KhatmaDays.house(state.goal, shift, said)" in call and "islamic" not in call)
 check("the duas' Hijri day, and their alarm is set again after an answer", "Eid.moved(c, fragment, d)" in dua and "AdhanSync.duas(app)" in read(H / "Eid.java"))
 check("the date in words, in numbers, in English and on «كنبة»", main.count(", moved, ") >= 3 and "Eid.moved(this, cfg.fragment, now)" in main and all("Eid.moved(" in read(H / f) for f in ("HomeMini.java", "KhatmaActivity.java")))
@@ -52,7 +52,7 @@ def cut(a, b, s=page): return s[s.index(a):s.index(b, s.index(a))]
 JS = ("let DAY = 0, SHIFT = 0; const CONFIG = {hijri: 0, taraweeh: ''}, _Q = new URLSearchParams(''), pad = n => String(n).padStart(2, '0'), ar = String, fmtTime = (h, m) => h + ':' + pad(m);\n"
       "const riyadhParts = () => { const [y, mo, d] = dayOf(DAY); return {y, mo, d}; }, khDay = d => d, cdToday = () => DAY * 864e5 + 432e5;\n"
       + cut("const UQ = [", "const hijriOf = d =>") + cut("const dayNo = (y, mo, d)", "// what is drawn, and when, is dist/eid.js").replace("const EID_SAID", "let EID_SAID")
-      + cut("const khAt = ", "const khDay") + cut("function khLast(", "// thirty equal pieces") + cut("const IFT_AFTER =", "function iftarDay(", iftar) + cut("function iftarWords(", "function iftarDraw(", iftar) + r"""
+      + cut("const khAt = ", "const khDay") + cut("function khLast(", "// thirty equal pieces") + cut("const IFT_AFTER =", "function iftarDay(", iftar) + cut("function iftarKhatma(", "function iftarDraw(", iftar) + r"""
 process.stdout.write(JSON.parse(require('fs').readFileSync(0, 'utf8')).map(([n, k, said, goal]) => {
   DAY = n; CONFIG.hijri = k; EID_SAID = said;
   const h = hijriToday(), mid = n * 864e5, f = mid + 18e6, m = mid + 648e5, d = {f: {h: 5, mi: 0}, m: {h: 18, mi: 0}, i: {h: 20, mi: 0}};

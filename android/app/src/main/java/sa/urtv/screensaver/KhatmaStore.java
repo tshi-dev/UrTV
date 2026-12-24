@@ -75,6 +75,12 @@ final class KhatmaStore {
         return f.format(new java.util.Date(t + ZoneFix.offset(new Prefs(c).cityTz(), t)));
     }
 
+    /** the next part nobody has read yet; "" when no khatma runs */
+    static String next(Context c) {
+        int n = KhatmaRule.next(KhatmaRule.parse(sp(c).getString("khatma", "")));
+        return n == 0 ? "" : String.valueOf(n);
+    }
+
     /** the card's word in the page's address, only while there is a khatma: the address is what it was otherwise */
     static String fragment(Context c) {
         String card = KhatmaRule.card(KhatmaRule.parse(sp(c).getString("khatma", "")));

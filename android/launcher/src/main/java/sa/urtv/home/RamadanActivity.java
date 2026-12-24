@@ -41,6 +41,8 @@ public class RamadanActivity extends MiniPage {
     private TextView note;
     private CannonSound boom;
 
+    @Override boolean onPhoto() { return true; }   // 4.5: the home's photo stands behind it
+
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -80,7 +82,9 @@ public class RamadanActivity extends MiniPage {
         small(top);
         note = text("", 28, regular, look.sub);
         note.setLineSpacing(px(8), 1f);
-        root.addView(note, at(SHOT_W, -2, Dir.end(), TITLE_EDGE, top + SHOT_H + 28));
+        note.setBackground(GlassPaint.fill(this, panel(), 14, 0));
+        note.setPadding(px(32), px(24), px(32), px(26));
+        root.addView(note, at(SHOT_W, -2, Dir.end(), TITLE_EDGE, top + SHOT_H + 24));
         draw();
         first.requestFocus();
     }
@@ -95,20 +99,31 @@ public class RamadanActivity extends MiniPage {
         shot.view.setOutlineProvider(new android.view.ViewOutlineProvider() {
             @Override public void getOutline(View v, android.graphics.Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), px(26)); }
         });
-        root.addView(shot.view, at(SHOT_W, SHOT_H, Dir.end(), TITLE_EDGE, top));
+        FrameLayout back = new FrameLayout(this);   // when it is off its picture is faint: over this ground, not over the page's photo
+        back.setBackground(GlassPaint.fill(this, 0xFF10131C, 13, 0));
+        back.addView(shot.view, new FrameLayout.LayoutParams(-1, -1));
+        root.addView(back, at(SHOT_W, SHOT_H, Dir.end(), TITLE_EDGE, top));
     }
 
     /** nothing is guessed: without the city there is no Maghrib to count to */
     private void noCity(int top) {
-        TextView t = text(S.t("اختر مدينتك أول، ويعرف وقت المغرب عندك"), 38, regular, look.text);
-        root.addView(t, at(-1, -2, Dir.start(), TITLE_EDGE, top + 20));
+        TextView t = text(S.t("اختر مدينتك أول، ويعرف وقت المغرب عندك"), 34, regular, look.text);
+        t.setBackground(GlassPaint.fill(this, panel(), 14, 0));
+        t.setPadding(px(32), px(24), px(32), px(26));
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setLayoutDirection(Dir.layout());
+        root.addView(col, at(ROWS_W, -2, Dir.start(), TITLE_EDGE, top));
+        col.addView(t, new LinearLayout.LayoutParams(-1, -2));
         Row r = button(S.t("اختر مدينتك"), () -> {
             Intent i = new Intent(Intent.ACTION_MAIN).setClassName(SAVER, SAVER + ".SettingsActivity").putExtra("pickCity", true);
             if (getPackageManager().resolveActivity(i, 0) == null) i = new Intent(this, InstallSaverActivity.class);
             final Intent go = i;
             Parental.guard(this, Parental.adhanFirst(this), S.t("الإعدادات"), ParentalPolicy.targets(ParentalPolicy.OUR_SETTINGS, null), () -> { startActivity(go); finish(); }, () -> { });   // a page of our settings: asked where they are
         });
-        root.addView(r, at(ROWS_W, ROW_H, Dir.start(), TITLE_EDGE, top + 130 + lower()));
+        LinearLayout.LayoutParams rp = row(ROW_H, 0);
+        rp.topMargin = px(24);
+        col.addView(r, rp);
         r.requestFocus();
         small(top);
         shot.show(IftarPlan.LAST, IftarText.label(IftarPlan.LAST), "", new String[][] {{"", ""}, {"", ""}, {"", ""}});   // its last seconds: no time of day is in them
@@ -158,7 +173,7 @@ public class RamadanActivity extends MiniPage {
         String city = zone == null ? "" : S.tv(zone[0]);
         s.top(IftarText.date(now ? day.day : SAMPLE_DAY, day.month > IftarPlan.RAMADAN ? day.year + 1 : day.year, Digits.latin()), air == null ? city : city + S.sep() + air[0]);
         s.show(phase, IftarText.label(phase), IftarText.line(phase, day.fajrClock, day.maghribClock, cfg.clock24(), Digits.latin()),
-                IftarText.boxes(phase, day.fajrClock, day.maghribClock, day.ishaClock, taraweeh, now ? day.day : SAMPLE_DAY, now && IftarPlan.lastEvening(day.tomorrowsMonth), cfg.clock24(), Digits.latin()));
+                IftarText.boxes(phase, day.fajrClock, day.maghribClock, day.ishaClock, taraweeh, now ? day.day : SAMPLE_DAY, now && IftarPlan.lastEvening(day.tomorrowsMonth), KhatmaCall.next(cfg.fragment), cfg.clock24(), Digits.latin()));
     }
 
     private void draw() {

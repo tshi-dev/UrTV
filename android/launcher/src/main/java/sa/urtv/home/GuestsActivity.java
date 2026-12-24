@@ -24,10 +24,11 @@ import sa.urtv.home.phone.QrView;
  */
 public class GuestsActivity extends MiniPage {
     /** px of 1920 x 1080 */
-    private static final int EDGE = 98, TOP = 220, ROWS_W = 840, SWITCH_H = 112, ROW_H = 78, GAP = 9, SIDE_W = 800, CODE = 220;
+    private static final int EDGE = 98, TOP = 220, ROWS_W = 840, ROW_H = 78, GAP = 9, SIDE_W = 800, CODE = 220;
     private static final int PAPER = 0xFFFBF7EC, INK = 0xFF17150F;
 
     private Row main, tile;
+    private int rowH;   // a row's height: the large font has less room for the seven of them, and the last one is never cut
     private LinearLayout codeCard;
     private QrView qr;
     private TextView codeWords;
@@ -37,12 +38,15 @@ public class GuestsActivity extends MiniPage {
     private boolean typedOpen, typedHidden, passed;
     private final SharedPreferences.OnSharedPreferenceChangeListener changed = (p, k) -> runOnUiThread(this::fresh);   // held here: the listeners are weak
 
+    @Override boolean onPhoto() { return true; }   // 4.5: the home's photo stands behind it
+
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         head(S.t("وضع الضيوف"), S.t("ترحيب لضيوفك، وأشياءك تختفي لين يروحون"));
         kept();
         final int top = TOP + lower();
+        rowH = big > 1.05f ? 70 : ROW_H;
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setLayoutDirection(Dir.layout());
@@ -55,35 +59,34 @@ public class GuestsActivity extends MiniPage {
         scroll.addView(col, new FrameLayout.LayoutParams(-1, -2));
         root.addView(scroll, at(ROWS_W + 48, -1, Dir.start(), EDGE - 24, top));
 
-        main = new Row(36, SWITCH_H);
+        main = new Row(36, rowH + 34);
         main.setOnClickListener(v -> flip());
-        col.addView(main, row(SWITCH_H, 24));
-        TextView net = text(S.t("واي فاي الضيوف"), 26, medium, look.sub);
-        LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(-1, -2);
-        np.setMarginStart(px(26));
+        col.addView(main, row(rowH + 34, 24));
+        TextView net = plate(text(S.t("واي فاي الضيوف"), 26, medium, look.sub));
+        LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(-2, -2);
         np.bottomMargin = px(12);
         col.addView(net, np);
         name = value(S.t("اسم الشبكة"), () -> typedName.isEmpty() ? S.t("اكتبه") : typedName, () -> pin(this::askName));
-        col.addView(name, row(ROW_H, GAP));
+        col.addView(name, row(rowH, GAP));
         password = value(S.t("رقمها السري"), () -> typedOpen ? S.t("بدون") : typedPassword.isEmpty() ? S.t("اكتبه") : "••••••••", () -> pin(() -> { if (typedName.isEmpty()) askName(); else askPassword(); }));
-        col.addView(password, row(ROW_H, GAP));
-        col.addView(button(S.t("اكتبها من جوالك"), () -> pin(() -> startActivity(new Intent(this, PhoneActivity.class).putExtra(PhoneActivity.EXTRA_GUESTS, true)))), row(ROW_H, GAP));
-        open = new Row(30, ROW_H);
+        col.addView(password, row(rowH, GAP));
+        col.addView(button(S.t("اكتبها من جوالك"), () -> pin(() -> startActivity(new Intent(this, PhoneActivity.class).putExtra(PhoneActivity.EXTRA_GUESTS, true)))), row(rowH, GAP));
+        open = new Row(30, rowH);
         open.label.setText(S.t("شبكة بدون رقم سري"));
         open.setOnClickListener(v -> pin(() -> { typedOpen = !typedOpen; if (!typedOpen && typedPassword.isEmpty() && !typedName.isEmpty()) askPassword(); else keep(); }));
-        col.addView(open, row(ROW_H, GAP));
-        hidden = new Row(30, ROW_H);
+        col.addView(open, row(rowH, GAP));
+        hidden = new Row(30, rowH);
         hidden.label.setText(S.t("الشبكة مخفية"));
         hidden.setOnClickListener(v -> pin(() -> { typedHidden = !typedHidden; keep(); }));
-        col.addView(hidden, row(ROW_H, GAP));
+        col.addView(hidden, row(rowH, GAP));
         clear = button(S.t("امسح الشبكة"), () -> pin(this::askClear));
-        col.addView(clear, row(ROW_H, GAP));
+        col.addView(clear, row(rowH, GAP));
         View air = new View(this);
         col.addView(air, row(12, 0));
-        tile = new Row(30, ROW_H);
+        tile = new Row(30, rowH);
         tile.label.setText(S.t("زر وضع الضيوف مع تطبيقاتك"));
         tile.setOnClickListener(v -> pin(this::tile));
-        col.addView(tile, row(ROW_H, GAP));
+        col.addView(tile, row(rowH, GAP));
 
         side(top);
         draw();
@@ -135,7 +138,7 @@ public class GuestsActivity extends MiniPage {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setLayoutDirection(Dir.layout());
         box.setPadding(px(32), px(28), px(32), px(30));
-        box.setBackground(GlassPaint.fill(this, look.panel, 14, 0));
+        box.setBackground(GlassPaint.fill(this, panel(), 14, 0));
         part(box, S.t("يختفي لين يروحون"), S.t("صورك وألبوماتك، المهام، المحفظة، تابع المشاهدة، اسمك، مواعيدك، ورسائل الجوال"), 0);
         part(box, S.t("يبقى مثل ما هو"), S.t("الصلاة والأذان، الأدعية، الطقس، المباريات، التطبيقات والألعاب"), 22);
         if (!large) part(box, S.t("إذا راحوا"), S.t("اضغط الضيوف راحوا، ويرجع كل شي مثل ما كان"), 22);
@@ -230,7 +233,7 @@ public class GuestsActivity extends MiniPage {
     // ---------------------------------------------------------------- pieces
 
     private Row value(final String title, final Now now, final Runnable go) {
-        final Row r = new Row(30, ROW_H);
+        final Row r = new Row(30, rowH);
         r.label.setText(title);
         r.label.setSingleLine(true);
         final TextView v = text("", 28, medium, look.text);
@@ -249,7 +252,7 @@ public class GuestsActivity extends MiniPage {
     }
 
     private Row button(String words, Runnable go) {
-        Row r = new Row(30, ROW_H);
+        Row r = new Row(30, rowH);
         r.bare(words);
         r.setOnClickListener(v -> go.run());
         return r;

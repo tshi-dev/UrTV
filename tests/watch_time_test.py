@@ -89,7 +89,7 @@ check("the page is a view of the home, under the adhan's bar", "homeRoot.addView
 check("a light start draws nothing of it", "boolean light = LightStart.on(), over = !light && WatchTime.over(this);" in main and "long ms = over || light ||" in main)
 check("its way to the home is there, and Home brings the page back", "watchAside = true" in main and main.count("watchAside = false; watchLook(false);") == 2)
 dk = body(main, "private boolean dispatchKey(KeyEvent e)")
-check("an adhan's key and the voice key come before it", dk.index("adhanTakes(e)") < dk.index("VoiceKeys.is(") < dk.index("watchUp() && watch.key(e)"))
+check("an adhan's key and the voice key come before it", dk.index("adhanTakes(e)") < dk.index("VoiceKeys.is(") < dk.index("watchUp() && watch.key(e, above())"))
 check("a held app brings the page, not a question for each press", "if (WatchTime.over(this)) return;" in body(main, "private void keyAppRequested(Intent i)"))
 
 # the kind word

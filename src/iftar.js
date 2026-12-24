@@ -5,7 +5,7 @@
 // adhan are the home app's. A clock that is wrong shows nothing (clockOff).
 const IFT_STAMP = 'IFTAR_BUILD:__BUILD__:';
 const IFT_AFTER = 600000, IFT_FLOOR = Date.UTC(2026, 11, 1);
-let IFT = '', IFT_EL = null, IFT_T = 0, IFT_SAID = '', IFT_KEY = '', IFT_CARD = false;
+let IFT = '', IFT_OF = '', IFT_EL = null, IFT_T = 0, IFT_SAID = '', IFT_KEY = '', IFT_CARD = false;
 function iftarPhase(now, fajr, maghrib, month, lead, suhoor){
   if(month !== 9 || now < IFT_FLOOR || !(fajr > 0) || !(maghrib > fajr)) return '';
   if(suhoor > 0 && now >= fajr - suhoor*60000 && now < fajr) return 'suhoor';
@@ -21,9 +21,11 @@ function iftarDay(now){   // today's two times in ms, and the names' own words; 
   return {f, m, i, date: p.y + '-' + pad(p.mo) + '-' + pad(p.d), fajr: midnight + (f.h*60 + f.mi)*60000, maghrib: midnight + (m.h*60 + m.mi)*60000,
     lead: adhanHidden(ADHAN_BIT.Maghrib) ? 0 : CONFIG.iftar, suhoor: adhanHidden(ADHAN_BIT.Fajr) ? 0 : CONFIG.suhoor};   // a prayer that does not show on the screen has no countdown
 }
+// the next part of the family's khatma nobody has read yet, from the app; 0: none runs, and the box is the day's own part
+function iftarKhatma(){ try{ const n = +window.UrtvNative.khatmaNext(); return n > 0 && n < 31 ? n : 0; }catch(e){ return 0; } }
 function iftarWords(ph, d, h){   // {l, a, b}: over the digits, under them, the three boxes
   const T = x => fmtTime(x.h, x.mi), tomorrow = hijriToday(1).m;
-  const wird = ['ورد اليوم', 'الجزء ' + ar(Math.max(1, Math.min(30, h.d)))];
+  const k = iftarKhatma(), wird = [k ? 'ختمة البيت' : 'ورد اليوم', 'الجزء ' + ar(k || Math.max(1, Math.min(30, h.d)))];
   if(ph === 'suhoor'){
     const m = d.m.h*60 + d.m.mi - d.f.h*60 - d.f.mi;
     return {l: 'باقي على الإمساك', a: 'أذان الفجر ' + T(d.f), b: [['الإفطار', T(d.m)], ['مدة الصيام', ar(Math.floor(m / 60) + ':' + pad(m % 60)) + ' ساعة'], wird]};
@@ -45,7 +47,9 @@ function iftarDraw(){
   IFT_KEY = ph ? d.date + (ph === 'suhoor' ? 's' : '') : '';
   if(ph && (IFT_KEY === IFTAR_SHUT || IFT_KEY === iftarKept())) ph = '';
   if(!ph){ iftarHide(); return; }
-  if(ph !== IFT){
+  const of = [ph, d.fajr, d.maghrib, d.i.h * 60 + d.i.mi].join();   // the day's times may still change in it (the source's own come later than ours): the words follow, as the digits do
+  if(of !== IFT_OF){
+    IFT_OF = of;
     iftarBuild();
     const w = iftarWords(ph, d, h), q = c => IFT_EL.querySelector(c), wx = document.getElementById('wx-temp');
     IFT_EL.className = 'ift ' + ph + (LATIN ? ' lt' : '');
@@ -57,6 +61,7 @@ function iftarDraw(){
     IFT = ph;
     document.documentElement.classList.add('iftar');
     tickAdhanBar();
+    eidTick();   // one full page at a time: the Eid's greeting waits
   }
   const card = !!(REM_NOW || DUA_NOW);   // a card over it had the keys: they are the countdown's again
   if(!card && IFT_CARD !== 'mine'){ remNative('reminderShown', true); IFT_CARD = 'mine'; } else if(card) IFT_CARD = false;
@@ -110,11 +115,12 @@ function iftarFit(){   // a box's words on one line, smaller when they need it (
 }
 function iftarHide(){
   if(!IFT) return;
-  IFT = ''; IFT_CARD = false;
+  IFT = IFT_OF = ''; IFT_CARD = false;
   document.documentElement.classList.remove('iftar');
   IFT_EL.remove(); IFT_EL = null;   // and its photo
   if(!REM_NOW && !DUA_NOW) remNative('reminderShown', false);
   tickAdhanBar();
+  eidTick();   // on the last evening the greeting was waiting for this
 }
 function iftarKept(){ try{ return localStorage.getItem('iftarShut') || ''; }catch(e){ return ''; } }
 // Back closes it for the evening, here and on the home, and the screensaver stays; any other key is the screensaver's own (it ends, as always), and after the adhan it takes the line with it

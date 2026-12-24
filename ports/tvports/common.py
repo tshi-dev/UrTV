@@ -95,7 +95,7 @@ def files(extra=None):
             out["bg/" + src.name] = src.read_bytes()
             html = html.replace(url, "bg/" + src.name)
     # 4.4 «صور ليلية» is a setting of the Android apps only (shell.js does not offer it): its photos are neither packaged nor asked for
-    html, n = re.subn(r"const NIGHTS = \[.*?\n\];", "const NIGHTS = [];", html, count=1, flags=re.S)
+    html, n = re.subn(r"const NIGHTS ?= ?\[.*?\n\];", "const NIGHTS = [];", html, count=1, flags=re.S)
     if n != 1:
         raise SystemExit("dist/tv.html has no list of night photos to take out: was the page changed? ports/tvports/common.py needs updating.")
     head = '<meta charset="utf-8">'

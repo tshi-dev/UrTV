@@ -31,6 +31,8 @@ final class EidHome {
         boolean kids();
         /** the home under it rests ({@code up}), or is itself again */
         void front(boolean up);
+        /** the focus on what is seen */
+        void focus();
         Typeface font(String family);
         ExecutorService io();
     }
@@ -76,7 +78,7 @@ final class EidHome {
         if (near(day, shift)) try { sun = EidTimes.today(a, cfg.placeFragment(), cfg.placeTicket()); } catch (RuntimeException ignored) { }   // the rest of the year nothing is worked out
         now = Eid.now(a, day, minute, sun[1], sun[2], shift);
         if (day != swept && !host.io().isShutdown()) { swept = day; host.io().execute(() -> EidGiftsActivity.forget(a, day)); }   // «العيدية» is its day's only
-        if (now.what == EidRule.NONE) { down(); return; }
+        if (now.what == EidRule.NONE || IftarPlan.clockOff(cfg.fragment)) { down(); return; }   // a wrong clock: no greeting and no question, as on the screensaver
         if (now.what == EidRule.ASK) { down(); question(day); return; }
         boolean quiet = fresh || SystemClock.uptimeMillis() - keyAt > BUSY_MS;
         if (screen == null && !(Eid.greets(a, now) && quiet && host.free(fresh))) { fresh = false; return; }
@@ -84,7 +86,7 @@ final class EidHome {
         if (host.adhan()) { down(); return; }
         EidScreen.Words w = words(a, now, cfg, tz, EidRule.dark(minute, sun[0], sun[1]), now.n == 1 && minute < sun[0]);
         if (screen == null || !screen.key.equals(w.key())) show(w);
-        if (!slot.hasFocus() && a.hasWindowFocus()) screen.focus();   // it is over everything of this window that takes a key
+        if (!slot.hasFocus() && a.hasWindowFocus()) host.focus();   // it is over everything of this window that takes a key
         screen.clock(ClockText.time(c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), cfg.clock24(), Digits.latin()), Digits.of(date(c, tz, EidRule.house(day, shift, Eid.said(a)), cfg)));
     }
 
@@ -194,8 +196,14 @@ final class EidHome {
         slot.removeAllViews();
     }
 
-    /** the adhan is playing: the home itself, and the greeting again at a quiet minute after it */
+    /** the adhan is playing, or a page that goes before it came (OverHome): it steps down, and comes again at a quiet minute after it */
     void hush() { down(); }
+
+    /** the home is itself again: look now, not at the next minute */
+    void again() { if (cfg != null && screen == null) tick(cfg, at, tz); }
+
+    /** any key of the remote, whoever takes it */
+    void pressed() { keyAt = SystemClock.uptimeMillis(); }
 
     void focus() { if (screen != null) screen.focus(); }
 
@@ -215,9 +223,8 @@ final class EidHome {
     // ---------------------------------------------------------------- the home's hands
 
     /** true: the greeting is up and took the key */
-    boolean key(KeyEvent e) {
-        keyAt = SystemClock.uptimeMillis();
-        return screen != null && (keyAt - shownAt < 400 || screen.key(e, doors()));   // a key pressed for the home as the greeting came is nobody's
+    boolean key(KeyEvent e, View above) {
+        return screen != null && (keyAt - shownAt < 400 || screen.key(e, doors(), above));   // a key pressed for the home as the greeting came is nobody's
     }
 
     void close() {

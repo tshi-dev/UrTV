@@ -50,6 +50,12 @@ CASES = [
     ("a year behind (the wrong Gregorian year): off", f"{NET - 365 * 24 * H}|{D}", f"{NET} 1"),
     ("years ahead: off", f"{NET + 3 * 365 * 24 * H}|{D}", f"{NET} 1"),
     ("no date header: not known", f"{NET}|", "-1 -1"),
+    # 4.5 (R-827): the answer goes on with the TV's own count, so a clock that is set after it is right again, for the page and the home
+    ("a year behind, two hours after the answer: still off", f"now|{NET - 365 * 24 * H + 2 * H}|{NET}|5000|{5000 + 2 * H}", "1"),
+    ("the network set the clock a minute after an answer of «off»: right", f"now|{NET + 60_000}|{NET}|5000|65000", "0"),
+    ("right at the answer, then a wrong date by hand: off", f"now|{NET - 40 * 24 * H}|{NET}|5000|65000", "1"),
+    ("no answer yet, or one from before the TV was started again: not known", f"now|{NET}|0|0|65000", "-1"),
+    ("the count is smaller than it was: another start of the TV", f"now|{NET}|{NET}|65000|5000", "-1"),
     ("a header that is not a date: not known", f"{NET}|yesterday", "-1 -1"),
 ]
 with tempfile.TemporaryDirectory() as tmp:

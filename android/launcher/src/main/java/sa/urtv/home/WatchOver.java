@@ -34,7 +34,7 @@ final class WatchOver {
     }
 
     private static final String PHOTO = "night/seX13AzLqls.jpg";
-    private static final int BUTTON = 520, BUTTON_THREE = 460, GAP = 28, TALL = 160, FOOT = 78, WORDS = 1180 /* between the two ends of the arc */, GLASS = 0x7A121316, GLASS_LINE = 0x1FFFFFFF;
+    private static final int BUTTON = 520, BUTTON_THREE = 460, GAP = 28, TALL = 160, FOOT = 78, WORDS = 1180 /* between the two ends of the arc */, UNDER = 890 /* under it, where the title of the end stands: English is long */, GLASS = 0x7A121316, GLASS_LINE = 0x1FFFFFFF;
 
     final FrameLayout view;
     private final Context c;
@@ -76,11 +76,16 @@ final class WatchOver {
         big = ui.text(over ? S.t("القمر نام") : "", 170, ui.display, WatchChip.WHITE);
         big.setIncludeFontPadding(false);
         ui.fit(big, ui.px(WORDS));
+        float wide = big.getPaint().measureText(big.getText().toString());
+        if (over && wide > ui.px(UNDER)) {
+            big.setTextSize(TypedValue.COMPLEX_UNIT_PX, big.getTextSize() * ui.px(UNDER) / wide);
+            big.setPadding(0, ui.px(36), 0, 0);
+        }
         big.setShadowLayer(ui.px(30), 0, ui.px(4), 0x80000000);
         words.addView(big, new LinearLayout.LayoutParams(-2, -2));
         line = ui.text(over ? S.t("خلص وقتنا اليوم، نشوفكم بكرة") : S.t("إذا وصل القمر للأرض نوقف ونكمل بكرة"), 46, ui.regular, 0xCCFFFDF6);
         line.setShadowLayer(ui.px(16), 0, ui.px(2), 0x99000000);
-        ui.fit(line, ui.px(1500));
+        ui.fit(line, ui.px(over ? 1120 : 1500));   // and the moon rests at the end of this line
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
         lp.topMargin = ui.px(over ? 6 : 10);
         words.addView(line, lp);
@@ -146,13 +151,18 @@ final class WatchOver {
 
     void focus() { if (!view.hasFocus()) WatchChip.focus(row[0]); }
 
-    /** the arrows between its buttons; the rest of the remote does nothing here but OK (the volume and the TV's own keys never come to us) */
-    boolean key(KeyEvent e) {
+    /**
+     * the arrows between its buttons; the rest of the remote does nothing here but OK (the volume and the TV's own keys never come to us). {@code above}: the adhan's bar or a dua's card
+     * over it while one plays, null else: ▲ reaches it, so OK stops it, and any arrow comes back
+     */
+    boolean key(KeyEvent e, View above) {
         int dir;
         switch (e.getKeyCode()) {
             case KeyEvent.KEYCODE_DPAD_LEFT: dir = View.FOCUS_LEFT; break;
             case KeyEvent.KEYCODE_DPAD_RIGHT: dir = View.FOCUS_RIGHT; break;
-            case KeyEvent.KEYCODE_DPAD_UP: case KeyEvent.KEYCODE_DPAD_DOWN: case KeyEvent.KEYCODE_MENU: return true;
+            case KeyEvent.KEYCODE_DPAD_UP: if (above != null && e.getAction() == KeyEvent.ACTION_DOWN) above.requestFocus(); return true;
+            case KeyEvent.KEYCODE_DPAD_DOWN: if (e.getAction() == KeyEvent.ACTION_DOWN) focus(); return true;
+            case KeyEvent.KEYCODE_MENU: return true;
             case KeyEvent.KEYCODE_BACK: if (!over && e.getAction() == KeyEvent.ACTION_UP) host.first(); return true;   // on its way: back to the film; at the end it does nothing
             default: return false;
         }

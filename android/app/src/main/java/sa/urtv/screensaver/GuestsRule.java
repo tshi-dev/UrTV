@@ -43,7 +43,7 @@ final class GuestsRule {
         {"national", STAYS, "matches"}, {"week", STAYS, "the card beside the clock"}, {"genres", STAYS, "episodes"}, {"langs", STAYS, "episodes"}, {"shows", STAYS, "episodes"},
         {"minrating", STAYS, "episodes"}, {"photos", STAYS, "how often the photo turns"}, {"place", STAYS, "where one of our photos was taken"}, {"packs", STAYS, "our photo packs"}, {"ours", STAYS, "our photos"},
         {"walldim", STAYS, "look"}, {"nightdim", STAYS, "look"}, {"nightpics", STAYS, "look"}, {"digits", STAYS, "look"}, {"clock", STAYS, "look"}, {"lang", STAYS, "language"},
-        {"versemin", STAYS, "verse"}, {"versekind", STAYS, "verse"}, {"seconds", STAYS, "clock"}, {"clear", STAYS, "look"}, {"lowram", STAYS, "a weak TV"}, {"midram", STAYS, "a weak TV"},
+        {"versemin", STAYS, "verse"}, {"versekind", STAYS, "verse"}, {"seconds", STAYS, "clock"}, {"clockoff", STAYS, "a TV whose clock is far from right"}, {"clear", STAYS, "look"}, {"lowram", STAYS, "a weak TV"}, {"midram", STAYS, "a weak TV"},
         {"backexit", STAYS, "the Back key"}, {"backsaver", STAYS, "the Back key"}, {"backtwice", STAYS, "the Back key"}, {"occasion", STAYS, "occasions"}, {"datenum", STAYS, "date"},
         {"searchpill", STAYS, "a button"}, {"cardstyle", STAYS, "look"}, {"formstyle", STAYS, "look"}, {"csize", STAYS, "look"}, {"ccorner", STAYS, "look"}, {"sidecards", STAYS, "weather and matches"},
         {"off", STAYS, "the parts that are off"}, {"design", STAYS, "look"}, {"bar", STAYS, "look"}, {"barat", STAYS, "look"}, {"wx", STAYS, "weather"}, {"wxmore", STAYS, "weather"},

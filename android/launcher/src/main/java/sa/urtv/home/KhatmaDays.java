@@ -25,6 +25,12 @@ final class KhatmaDays {
         try { return "r" + LocalDate.ofEpochDay(EidRule.lastOfRamadan(LocalDate.parse(goal.substring(1)).toEpochDay(), shift, said)); } catch (java.time.DateTimeException e) { return goal; }
     }
 
+    /** the next part nobody has read yet, from the card's word (KhatmaRule.card), its fifth place; 0 when it says none: no khatma, a finished one, an older settings app */
+    static int next(String word) {
+        String[] f = word == null ? new String[0] : word.split(";", -1);
+        return f.length == 5 && f[4].matches("[1-9]|[12][0-9]|30") ? Integer.parseInt(f[4]) : 0;
+    }
+
     /** the last day of this Ramadan, or of the next one; "" when this TV has no Hijri calendar */
     static String ramadan(LocalDate today, Hijri h) {
         boolean in = false;

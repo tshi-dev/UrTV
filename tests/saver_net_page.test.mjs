@@ -39,14 +39,14 @@ for (const [file, frag] of [['tv.html', ''], ['tv-en.html', ''], ['tv.html', '&s
 }
 for (const [what, f] of [
   ['its script died before anything', made('a.html', 'function boot(){\n', 'function boot(){ throw new Error("x");\n')],
-  ['its script died after its first clock (the time stands still)', made('b.html', '\ntickClock(); tickDates(); tickOccasion(); renderSlot();\n', '\ntickClock(); throw new Error("x");\n')],
+  ['its script died after its first clock (the time stands still)', made('b.html', '\ntickClock();tickDates();tickOccasion();renderSlot();\n', '\ntickClock();throw new Error("x");\n')],
   ['a script this web view cannot read', made('c.html', 'function boot(){\n', 'function boot(){ let 1x;\n')]]) {
   if (!f) continue;
   const p = await open(f);
   check(`${what}: it does not live`, await stays0(p));
   await p.context().close();
 }
-const old = made('d.html', tv.match(/\ntickClock\.n = [^\n]*(?=\n)/)?.[0] || 'no line', '');
+const old = made('d.html', tv.match(/\ntickClock\.n ?= ?[^\n]*(?=\n)/)?.[0] || 'no line', '');
 if (old) { const p = await open(old); check('an older page that does not count its ticks: it lives by its digits', await lives(p)); await p.context().close(); }
 const none = await browser.newPage();
 check('no page at all (it never loaded): it does not live', await none.evaluate(ALIVE) === 0);

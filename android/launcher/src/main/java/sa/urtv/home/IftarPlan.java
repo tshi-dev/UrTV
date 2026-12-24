@@ -34,6 +34,9 @@ public final class IftarPlan {
 
     public static boolean cannonOn(String fragment) { return "1".equals(value(fragment, "cannon")); }
 
+    /** the settings app found the TV's clock far from the network's (its ClockCheck, the word the screensaver's page goes by too): a day and a countdown read off it would be wrong */
+    static boolean clockOff(String fragment) { return "1".equals(value(fragment, "clockoff")); }
+
     /** the mosque's time as the person typed it, "HH:mm"; "" for «بعد العشاء» */
     static String taraweeh(String fragment) { String v = value(fragment, "taraweeh"); return clock(v) ? v : ""; }
 
@@ -77,6 +80,9 @@ public final class IftarPlan {
     public static String key(String date, boolean suhoor) { return date + (suhoor ? "s" : ""); }
 
     static boolean validKey(String k) { return k != null && k.matches("20[0-9]{2}-[01][0-9]-[0-3][0-9]s?"); }
+
+    /** what the day that was read is kept under: this minute. The prayer times of a day may still change in it (the source's own come later than ours, a person moves a prayer), and the adhan moves with them: so does the countdown */
+    static String kept(long now, String zone, long said, String fragment) { return now / MINUTE + "|" + zone + "|" + said + "|" + fragment; }
 
     // ---------------------------------------------------------------- the boxes
 

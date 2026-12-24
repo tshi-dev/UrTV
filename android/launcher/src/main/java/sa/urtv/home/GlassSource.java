@@ -20,11 +20,22 @@ public final class GlassSource {
     private GlassSource() { }
 
     static final String FILE = "glass/backdrop.png";
+    /** 4.5: the same photo as it is, small, for a page that shows it (PageGround) */
+    private static final String PHOTO = "glass/photo.jpg";
+    private static final int PHOTO_W = 960, PHOTO_H = 540;
 
     private static volatile Bitmap cached;   // the one bitmap of this process
     private static long cachedStamp = -1;
 
     static File file(Context c) { return new File(c.getFilesDir(), FILE); }
+
+    static File photo(Context c) { return new File(c.getFilesDir(), PHOTO); }
+
+    /** the photo kept is one of the family's own: not for the eyes of guests */
+    static boolean own(Context c) {
+        String key = prefs(c).getString("glass_key", "");
+        return key.isEmpty() || key.startsWith("own:");   // no key: the photo is being changed, so nobody can say whose it is
+    }
 
     private static SharedPreferences prefs(Context c) { return Dock.prefs(c); }
 
@@ -163,6 +174,18 @@ public final class GlassSource {
         prefs(c).edit().putBoolean("glass_home_light", light).apply();
     }
 
+    /** the photo's middle, as the home fills its screen with it */
+    private static void keep(Context c, Bitmap photo) throws java.io.IOException {
+        Bitmap b = Bitmap.createBitmap(PHOTO_W, PHOTO_H, Bitmap.Config.RGB_565);
+        float k = Math.max(PHOTO_W / (float) photo.getWidth(), PHOTO_H / (float) photo.getHeight()), w = photo.getWidth() * k, h = photo.getHeight() * k;
+        new android.graphics.Canvas(b).drawBitmap(photo, null, new android.graphics.RectF((PHOTO_W - w) / 2, (PHOTO_H - h) / 2, (PHOTO_W + w) / 2, (PHOTO_H + h) / 2),
+                new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG | android.graphics.Paint.DITHER_FLAG));
+        File tmp = new File(photo(c).getPath() + ".tmp");
+        try (FileOutputStream o = new FileOutputStream(tmp)) { b.compress(Bitmap.CompressFormat.JPEG, 85, o); }
+        b.recycle();
+        if (!tmp.renameTo(photo(c))) tmp.delete();
+    }
+
     /**
      * Off the main thread, with the photo the home just showed: the backdrop made again if it is another photo ({@code key}). The
      * photo is scaled down by Android first (to 2x the backdrop), then averaged and blurred by GlassStyle: a few small arrays.
@@ -171,7 +194,7 @@ public final class GlassSource {
         if (photo == null || key == null) return;
         SharedPreferences p = prefs(c);
         File f = file(c);
-        if (key.equals(p.getString("glass_key", null)) && f.isFile()) return;
+        if (key.equals(p.getString("glass_key", null)) && f.isFile() && photo(c).isFile()) return;
         try {
             Bitmap small = Bitmap.createScaledBitmap(photo, GlassStyle.W * 2, GlassStyle.H * 2, true);
             int[] px = new int[GlassStyle.W * 2 * GlassStyle.H * 2];
@@ -187,8 +210,9 @@ public final class GlassSource {
             out.recycle();
             // while the file changes a reader may get either photo: bounds that hold both first (the stronger veil), then this photo's own
             int[] was = bounds(c);
-            p.edit().putInt("glass_hi", channels(b[0], was[0], true)).putInt("glass_lo", channels(b[1], was[1], false)).commit();
+            p.edit().putString("glass_key", "").putInt("glass_hi", channels(b[0], was[0], true)).putInt("glass_lo", channels(b[1], was[1], false)).commit();
             if (!tmp.renameTo(f)) { tmp.delete(); return; }
+            keep(c, photo);
             p.edit().putString("glass_key", key).putInt("glass_hi", b[0]).putInt("glass_lo", b[1]).commit();
         } catch (java.io.IOException | RuntimeException ignored) {
             // no backdrop this time: the screens keep the last one, or the solid colour
