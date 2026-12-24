@@ -45,7 +45,7 @@ public final class RescueActivity extends Activity {
     private static long againAt, aloneAt;
     private final Handler handler = new Handler(Looper.getMainLooper());
 
-    @Override protected void attachBaseContext(Context b) { S.reread(b); super.attachBaseContext(S.wrap(b)); }
+    @Override protected void attachBaseContext(Context b) { S.reread(b); super.attachBaseContext(S.box(b)); }
 
     /** the page of «ريموتي ما يشتغل», from any of our screens */
     public static void open(Context c) {

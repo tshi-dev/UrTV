@@ -32,7 +32,7 @@ import java.util.Set;
 public class InstallSaverActivity extends Activity {
     private static final String TAG = "UrTVSaverInstall", RESULT = "sa.urtv.home.SAVER_INSTALL_RESULT";
 
-    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.wrap(b)); }
+    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.box(b)); }
 
     private TextView state;
     private TextView button;

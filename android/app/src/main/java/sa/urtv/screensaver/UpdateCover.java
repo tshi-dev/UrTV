@@ -51,7 +51,7 @@ public class UpdateCover extends Activity {
         @Override public void onReceive(Context c, Intent i) { end(CoverRule.onClose()); }
     };
 
-    @Override protected void attachBaseContext(Context base) { super.attachBaseContext(S.wrap(base)); }
+    @Override protected void attachBaseContext(Context base) { super.attachBaseContext(S.wrap(ScreenFit.box(base))); }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);

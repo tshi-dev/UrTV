@@ -67,7 +67,7 @@ public class SafeActivity extends Activity {
 
     @Override protected void attachBaseContext(android.content.Context b) {
         S.reread(b);   // the language of now: this process may be older than the last change
-        super.attachBaseContext(S.wrap(b));
+        super.attachBaseContext(S.box(b));
     }
 
     @Override protected void onCreate(Bundle b) { super.onCreate(b); begin(b != null); }

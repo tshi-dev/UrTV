@@ -28,7 +28,7 @@ import sa.urtv.home.phone.QrView;
  */
 public class ReportActivity extends Activity {
     /** «اللغة» (docs/ENGLISH.md): with Arabic the context itself, with English an English one */
-    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.wrap(b)); }
+    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.box(b)); }
 
     @Override
     protected void onCreate(Bundle b) {

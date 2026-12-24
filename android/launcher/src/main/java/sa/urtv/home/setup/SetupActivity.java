@@ -68,7 +68,7 @@ public class SetupActivity extends Activity {
     /** «اللغة» (docs/ENGLISH.md): the done screen's own words in English when it is set (i18n/en/setup.tsv) */
     @Override protected void attachBaseContext(android.content.Context b) {
         S.refresh(b);   // 4.4 (step 88): the screensaver's language now, before the configuration (the page came up in English while the home was Arabic)
-        super.attachBaseContext(S.wrap(b));
+        super.attachBaseContext(S.box(b));
     }
 
     @Override

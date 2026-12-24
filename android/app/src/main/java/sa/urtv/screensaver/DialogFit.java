@@ -29,9 +29,9 @@ final class DialogFit {
         return content <= max ? -2 : max;
     }
 
-    /** the box: as wide as a TV's safe area (90 % of 960 dp), never wider than this screen's own; and never taller than 90 % of the screen */
+    /** the box: as wide as a TV's safe area (90 % of 960 dp), never wider than this screen's own, at least 80 % of a screen of small words; and never taller than 90 % of the screen */
     static final int BOX_W_DP = 864;
-    static int width(int screenW, float density) { return Math.min(Math.round(BOX_W_DP * (density <= 0 ? 1 : density)), screenW - 2 * Math.round(screenW * 0.05f)); }
+    static int width(int screenW, float density) { return Math.min(Math.max(Math.round(BOX_W_DP * (density <= 0 ? 1 : density)), Math.round(screenW * 0.8f)), screenW - 2 * Math.round(screenW * 0.05f)); }
     static int boxHeight(int screenH) { return screenH - 2 * Math.round(screenH * 0.05f); }
 
     /** sp of the big first line (the home's Compact.HERO_SP and TITLE_SP): large for a name or a short question, smaller for a whole sentence */

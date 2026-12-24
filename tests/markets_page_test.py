@@ -95,7 +95,7 @@ check("the look's tokens, no colours of its own but the allocation's and the gre
                                                                                                                          .replace("0xFF166A45", "").replace("0xFFFFFFFF", "").replace("0xFF000000", "")))
 check("no pills: buttons and rows are GlassPaint tiles and rows", "Pill" not in act and "GlassPaint.card(b, look, 14)" in act and "GlassPaint.row(this, look, radius)" in act)
 check("toggle style I for «اقفل محفظتي» (OnOff: the state word first, the three green marks at the start)", "R.drawable.ic_on" in act and "OnOff.wordEnd(value)" in act)
-check("every word through S.t / S.tv (English in i18n/en/home.tsv; tests/i18n_test.py checks each one)", "attachBaseContext(android.content.Context b) { super.attachBaseContext(S.wrap(b)); }" in act)
+check("every word through S.t / S.tv (English in i18n/en/home.tsv; tests/i18n_test.py checks each one)", "attachBaseContext(android.content.Context b) { super.attachBaseContext(S.box(b)); }" in act)
 pads = [int(x) for x in re.findall(r"setPadding\(dp\((\d+)\)", act)]
 check("text never crowds a box: 12 dp or more (24 px at 1080p; the design rule is 16 px) inside every padded box", pads and min(pads) >= 12, sorted(set(pads)))
 

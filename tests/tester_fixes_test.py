@@ -105,7 +105,7 @@ ends = re.findall(r'S\.n\("([^"]+)"\)', act[act.index("static final String[] END
 fixed_ends = [e for e in re.findall(r'"([^"]*[\u0600-\u06FF][^"]*)"', endof) if "(" not in e or e.endswith(")") or "." in e]
 check("E17: the run's fixed end sentences are marked (ENDS) and shown with S.tv", all(e in runner[runner.index("static final String DONE_TEXT"):runner.index("A cut connection said")] for e in ends) and len(ends) == 4 and "line = S.tv(e.text);" in done and "hero(title, digits(line));" in done
       and all(e in setup_tsv for e in ends))
-check("E17: the screen follows «اللغة»: S.wrap, and text starts on the right in Arabic, on the left in English", "super.attachBaseContext(S.wrap(b))" in act and "t.setGravity(Dir.start());" in act)
+check("E17: the screen follows «اللغة»: S.wrap, and text starts on the right in Arabic, on the left in English", "super.attachBaseContext(S.box(b))" in act and "t.setGravity(Dir.start());" in act)
 
 # E14 / E15 / E18: the home in English
 names = text(HOME / "AppNames.java")

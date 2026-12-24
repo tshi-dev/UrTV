@@ -27,7 +27,7 @@ import sa.urtv.home.phone.PrivateScreen;
  * provider only on its own thread.
  */
 public class BackupActivity extends Activity implements PrivateScreen {
-    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.wrap(b)); }
+    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.box(b)); }
 
     static final String EXTRA_PHONE = "from_phone";
 

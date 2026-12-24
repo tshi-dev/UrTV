@@ -27,7 +27,7 @@ import java.util.TreeSet;
  * alias turns itself off and Home goes to it. R-735: UrTV opens it too while it is there but not working and the TV's own home is off (HomeDoor.fallback): then it says so, calmly.
  */
 public class FallbackHomeActivity extends Activity {
-    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(sa.urtv.home.ScreenFit.fit(b)); }   // a TV that says twice its density
+    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(sa.urtv.home.ScreenFit.box(b)); }   // a TV that says twice its density
 
     private LinearLayout col;
     private boolean withUrtv;

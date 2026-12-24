@@ -46,7 +46,7 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
     private View first;
     private long okAt, shownAt;
 
-    @Override protected void attachBaseContext(Context b) { super.attachBaseContext(S.wrap(b)); }
+    @Override protected void attachBaseContext(Context b) { super.attachBaseContext(S.box(b)); }
 
     /** the person picked our home by hand on a TV whose remote was never tried with it (HomeDoor): the trial's page, and its thread */
     static void byHand(final Activity from) {
