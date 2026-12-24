@@ -96,7 +96,7 @@ final class SleepTimer {
     static String status(Context c) {
         int left = minutesLeft(c);
         String last = prefs(c).getString("last", "");
-        return "sleep: " + (left == 0 ? "off" : left + " minutes left") + (WatchTime.over(c) ? " (the children's time is over: until 04:00 or the PIN)" : left > 0 && WatchTime.kids(c) ? " (for the children)" : "")
+        return "sleep: " + (left == 0 ? "off" : left + " minutes left") + (WatchTime.over(c) ? " (the children's time is over: until 04:00, eight hours at most, or the PIN)" : left > 0 && WatchTime.kids(c) ? " (for the children)" : "")
             + " | at the end: " + (Extras.enabled() ? "the screen turns off" : "the sound stops and the screensaver comes up (UrTV Extras is not installed or its service is off: optimize/dock.sh extras-setup)")
             + (last.isEmpty() ? "" : " | last time: " + last);
     }
