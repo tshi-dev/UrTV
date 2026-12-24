@@ -47,12 +47,12 @@ public final class BackupRule {
         "s", "accent appearance appsAlign appsStyle albumFit albumMode albumSize bar barAt cardCorner cardSize cardStyle cd cdMore cdName cityCountry cityLat cityLon cityName cityTz"
             + " cardsPlace clockFace clockSize design digits favBar focusStyle formStyle goldCard glassRows glassSize glowMode greeting_name homeBg homeClock homeExit homeLayout homePacksOn homePanel"
             + " homePanelHidden homePanelMine lang lite look matchApp minRating mkStyle months national nightLine packShares packsOn pageZone panel panel2 partsOff photoMinutes"
-            + " pillsHidden prayerAdj prayerMethod preset presetCombo quoteEvery sceneStay settingsStyle sideCards slot stkChg verseKind wxAt"
+            + " pillsHidden prayerAdj prayerMethod preset presetCombo quoteEvery sceneStay settingsStyle sideCards slot stkChg taraweehAt verseKind wxAt"
             + " events genres langs leagues markets scenePacks shows stocks teams tournamentsOff keyApp_* surfaceFill*",
-        "b", "adhanBar albumDate albumTitle backSaver backTwice clearText clock24 couchOn dateNum duaAdhan fbHideDone greeting hijriShown homeOursOn homeRows homeSame"
+        "b", "adhanBar albumDate albumTitle backSaver backTwice clearText clock24 couchOn dateNum duaAdhan fbHideDone greeting hijriShown iftarCannon homeOursOn homeRows homeSame"
             + " kickoff kickoffEnd kickoffGoal kickoffOver kickoffWhistle listenPill lookSync marketsOn matchBig matchesToday nightDim nightPics occasion oursOn pagesDark photoPlace prayerAdjOn prayerBar"
             + " searchPill seconds sceneByTime sceneByWeather startSeen sunrise tasksPill tournaments uiPanel uiSmooth uiUndo updateBell watchNext wxMore yearStrip",
-        "i", "adhanLead barPercent hijriOffset teamCap wallDim surfacePercent*");
+        "i", "adhanLead barPercent hijriOffset iftarLead suhoorLead teamCap wallDim surfacePercent*");
     private static final Map<String, Character> HOME_KEYS = keys(
         "s", "dock apps_order hidden shown names input_names key_app_*",
         "b", "dock_exact back_saver phone_message phone_message_over_apps");
@@ -411,7 +411,7 @@ public final class BackupRule {
     // the groups the confirm screen names, in this order: [group name, keys (a prefix ends in '*')]
     static final String[][] GROUPS = {
         {S.n("المدينة والموقع"), "cityName cityLat cityLon cityTz cityCountry pageZone"},
-        {S.n("الصلاة والأذان"), "prayerMethod prayerAdj prayerAdjOn adhanBar adhanLead duaAdhan nightLine sunrise prayerBar hijriOffset adhan_* friday_dhuhr iqama_* quiet_* pp_* ps_* pv_* reciter reciter_favs station station_order"},
+        {S.n("الصلاة والأذان"), "prayerMethod prayerAdj prayerAdjOn adhanBar adhanLead iftarLead iftarCannon suhoorLead taraweehAt duaAdhan nightLine sunrise prayerBar hijriOffset adhan_* friday_dhuhr iqama_* quiet_* pp_* ps_* pv_* reciter reciter_favs station station_order"},
         {S.n("المفضلة وترتيب التطبيقات"), "dock dock_exact apps_order hidden shown names input_names favBar"},
         {S.n("أزرار الريموت"), "key_app_* keyApp_* back_saver backSaver backTwice homeExit"},
         {S.n("المباريات والأسواق"), "teams leagues tournaments tournamentsOff teamCap matchApp matchesToday matchBig kickoff* formStyle fbHideDone markets stocks marketsOn mkStyle stkChg goldCard shows events genres langs minRating"},

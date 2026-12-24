@@ -76,6 +76,8 @@ import java.util.Locale;
  * cardstyle = the look of the card beside the clock (Prefs.CARD_STYLES; current is the plain card).
  * sidecards = off|a|b: «كنبة»'s side cards (4.4 beta 4, «b» by default since the owner's pick of 28 Nov 2026: Prefs.SIDE_CARDS_DEFAULT).
  * nightline = «أوقات الليل»: a line under today's prayers, half of the night (mid) or its last third (third), from Maghrib to the next Fajr; off is the default.
+ * iftar = «رمضان في البيت»: the countdown over the screen in the last minutes before Maghrib in Ramadan (15 the default, off, 5 to 30); cannon = its one soft boom before that
+ * adhan (on the default); suhoor = the same before the imsak, when the TV is on (off the default); taraweeh = the mosque's time, or isha.
  * duaadhan = «دعاء الوسيلة»: its card for a few minutes after the adhan, on the screensaver and the home; off is the default, never in kids mode.
  * goldcard = «الذهب بالعيار»: 24, 22, 21 and 18 in the stocks card, with the stocks (with) or alone (only), a gram in the city's currency.
  * matchbig = «تكبير مباراة فريقك»: a followed team's live game big and the card's other games under it; off (the default) shows it alone.
@@ -242,6 +244,8 @@ public class SaverReceiver extends BroadcastReceiver {
             return "error: adhanlead is one of 10 15";
         if (adhanBar != null && !"on".equals(adhanBar) && !"off".equals(adhanBar))
             return "error: adhanbar is one of on off";
+        String iftar = i.getStringExtra("iftar"), cannon = i.getStringExtra("cannon"), suhoor = i.getStringExtra("suhoor"), taraweeh = i.getStringExtra("taraweeh");   // 4.5 «رمضان في البيت»
+        if (IftarSetting.wrong(iftar, cannon, suhoor, taraweeh) != null) return IftarSetting.wrong(iftar, cannon, suhoor, taraweeh);
         String updateChannel = i.getStringExtra("updatechannel");
         if (updateChannel != null && !"latest".equals(updateChannel) && !"next".equals(updateChannel) && !"beta".equals(updateChannel))
             return "error: updatechannel is one of latest beta next";
@@ -622,6 +626,10 @@ public class SaverReceiver extends BroadcastReceiver {
         if (goldCard != null) p.setGoldCard(goldCard);
         if (adhanBar != null) p.setAdhanBar("on".equals(adhanBar));
         if (adhanLead != null) p.setAdhanLead(Integer.parseInt(adhanLead));
+        if (iftar != null) p.setIftarLead(IftarSetting.number(iftar, IftarSetting.LEADS));
+        if (cannon != null) p.setIftarCannon("on".equals(cannon));
+        if (suhoor != null) p.setSuhoorLead(IftarSetting.number(suhoor, IftarSetting.SUHOORS));
+        if (taraweeh != null) p.setTaraweehAt(IftarSetting.taraweeh(taraweeh));
         if (updateChannel != null && !updateChannel.equals(p.updateChannel())) {   // another release now: the number shown as the newest is read again
             p.setUpdateChannel(updateChannel);
             Updater.refreshLatestAsync(c);
@@ -848,6 +856,8 @@ public class SaverReceiver extends BroadcastReceiver {
             + "\nteamcap: " + p.teamCap()
             + "\npagesdark: " + (p.pagesDark() ? "on" : "off")
             + "\nadhanbar: " + (p.adhanBar() ? "on" : "off") + "\nadhanlead: " + p.adhanLead()
+            + "\niftar: " + (p.iftarLead() == 0 ? "off" : String.valueOf(p.iftarLead())) + "\ncannon: " + (p.iftarCannon() ? "on" : "off")
+            + "\nsuhoor: " + (p.suhoorLead() == 0 ? "off" : String.valueOf(p.suhoorLead())) + "\ntaraweeh: " + (p.taraweehAt().isEmpty() ? "isha" : p.taraweehAt())
             + "\nupdatechannel: " + p.updateChannel()
             + "\nyearstrip: " + (p.yearStrip() ? "on" : "off")
             + "\nsunrise: " + (p.sunrise() ? "on" : "off") + "\nprayerbar: " + (p.prayerBar() ? "on" : "off")

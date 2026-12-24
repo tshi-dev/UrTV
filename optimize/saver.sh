@@ -107,6 +107,10 @@
 #   optimize/saver.sh cardstyle glass1             look of the card beside the clock: current dark1 glass1 dark3 glass3 boxes classic
 #   optimize/saver.sh matchbig on                 «تكبير مباراة فريقك»: the live game big and the card's other games under it (off, the default: alone)
 #   optimize/saver.sh nightline mid               «أوقات الليل» under today's prayers: mid («منتصف الليل»), third («الثلث الأخير»), off (default)
+#   optimize/saver.sh iftar 15                    «رمضان في البيت»: the countdown over the screen in the last minutes before Maghrib in Ramadan (off, 5, 10, 15 = the default, 20, 30)
+#   optimize/saver.sh cannon off                  its one soft boom just before that Maghrib adhan (on by default; never without the adhan)
+#   optimize/saver.sh suhoor 30                   the same screen before the imsak, only while the TV is on (off by default; 15, 30, 45, 60)
+#   optimize/saver.sh taraweeh 20:15              the taraweeh's time at their mosque, on that screen (isha = «بعد العشاء», the default)
 #   optimize/saver.sh duaadhan on                 «دعاء الوسيلة»: its card for a few minutes after the adhan (off by default)
 #   optimize/saver.sh goldcard only               «الذهب بالعيار» in the stocks card: with (your stocks), only (gold alone), off (default)
 #   optimize/saver.sh formstyle boxes              «شكل آخر المباريات», a club's last five in the league's table: boxes-letters (default) dots boxes
@@ -347,6 +351,10 @@ case "${1:-}" in
   scenetime)  set1 scenetime "${2:?usage: optimize/saver.sh scenetime on|off}" ;;
   sceneweather) set1 sceneweather "${2:?usage: optimize/saver.sh sceneweather on|off}" ;;
   adhanbar) set1 adhanbar "${2:?usage: optimize/saver.sh adhanbar on|off}" ;;
+  iftar)    set1 iftar "${2:?usage: optimize/saver.sh iftar off|5|10|15|20|30}" ;;   # 4.5 «رمضان في البيت» (15 by default)
+  cannon)   set1 cannon "${2:?usage: optimize/saver.sh cannon on|off}" ;;
+  suhoor)   set1 suhoor "${2:?usage: optimize/saver.sh suhoor off|15|30|45|60}" ;;
+  taraweeh) set1 taraweeh "${2:?usage: optimize/saver.sh taraweeh isha|HH:MM}" ;;
   adhanlead) set1 adhanlead "${2:?usage: optimize/saver.sh adhanlead 10|15}" ;;
   updatechannel) ch="${2:?usage: optimize/saver.sh updatechannel beta|latest|next   (stable is another word for latest; next is testing only)}"; [ "$ch" != stable ] || ch=latest; set1 updatechannel "$ch" ;;
   reciter-fav)
