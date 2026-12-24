@@ -67,7 +67,7 @@ for f in glob.glob(str(SAVER / "*.java")):
     if not f.endswith(("Arabic.java", "PrayerTimes.java")):   # their own services' addresses, not our page's
         for text in re.findall(r'"([^"\n]*)"', code(f)):
             sent |= set(re.findall(r"(?:^|&)([a-z_0-9]+)=" if f.endswith("/Prefs.java") else r"&([a-z_0-9]+)=", text))
-sent -= {"accent", "layout", "name", "language", "apps", "cards"}   # a kept look's own text and the filter of a list, never in an address
+sent -= {"accent", "layout", "name", "language", "apps", "cards", "settings"}   # a kept look's own text and the filter of a list, never in an address
 # what a page is told by the screen that opens it, after the rule, about its box and its colours; and what only a computer's browser, another make's TV or a test types
 OPENER = {"big", "col", "couch", "frost", "hacc", "hero", "hink", "hline", "hpanel", "hsub", "row", "side", "still", "gallery", "event", "live", "matchpage", "pagedark"}
 BROWSER = {"fit", "football", "slots", "tafsir", "team1", "team2", "tvos", "u"}

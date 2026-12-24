@@ -569,6 +569,7 @@ python3 tests/glyph_centre_shots.py   # every letter in the middle of its tile: 
 python3 tests/remote_modes_test.py   # «اللعب بالريموت بس»: the question games in turns, «على الظهر», «واحد يكذب» by hands: the rules on a JVM and the wiring by source
 python3 tests/reciter_test.py   # «من القارئ؟»: its table of verses, the rules on phones and in turns on one remote, the clips' store against a small server, and the respect rules by source (docs/GAMES-QURAN.md)
 python3 tests/who_said_test.py   # «من قالها؟»: the bundled bank whole, how each kind is asked, never the same question before the others, the four places, and the respect rules by source (docs/GAMES-WHO-SAID.md)
+python3 tests/play_pick_test.py   # 4.5 «وش نلعب؟»: which game suits the people in the room (the rule and the games' facts run as they are), its box in the row and its page
 python3 tests/play_modes_test.py   # the owner's rule of 1 Dec 2026: every game on phones, «نلعب بالريموت» only for a game with a remote way, a secret on its player's own phone only (docs/games/PLAY-MODES.md)
 python3 tests/domino_test.py   # «دومينو»: the rules and the computer players on a plain JVM, whole games from seeds (docs/DOMINO.md)
 #

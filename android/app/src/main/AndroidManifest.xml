@@ -122,6 +122,12 @@
             android:name=".QuizGamesActivity"
             android:exported="false"
             android:screenOrientation="landscape" />
+        <!-- 4.5 «وش نلعب؟», from its box in the row of games -->
+        <activity
+            android:name=".PlayPickActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|uiMode" />
         <!-- Takka's page, from its banner in the games list (docs/ADS.md) -->
         <activity
             android:name=".TakkaActivity"

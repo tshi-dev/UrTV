@@ -110,6 +110,14 @@ the hosted set has none and shows no line. `tests/friday_place_test.py` reads th
 No file of their own: the page after a failed home and the light home show a smaller copy of `scenes/saudi/riyadh.jpg` (B.alotaby, CC BY-SA 4.0), the screensaver's plain clock one of
 `night/seX13AzLqls.jpg` (NEOM, Unsplash; `photos/seX13AzLqls.jpg` above). Both are read from the app at half the size or less, with a dark shade drawn over them.
 
+## Behind «وش نلعب؟» (4.5, `android/app/src/main/assets/`)
+
+A copy of the photo of `scenes/saudi/najran.jpg` below, made smaller (960x540) and compressed; the app draws a dark shade over it.
+
+| File | Photo | Photographer | Licence | Source |
+|---|---|---|---|---|
+| `play/najran.jpg` | Mud architecture of Najran, Saudi Arabia | Richard Mortel | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Mud_architecture_of_Najran,_Saudi_Arabia.jpg |
+
 ## The scene home's Saudi pack (4.4: Riyadh in `android/launcher/src/main/assets/scenes/saudi/`, the ten others in urtv-data `scenes/saudi.zip`)
 
 Each photo kept as it is (resized to 1920x1080, cut to the screen's shape where it was another, and compressed); its glass copy and its cut-out are made from it and carry its licence

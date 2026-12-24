@@ -11,6 +11,9 @@ The owner approved one drawing for the games page, the room, «دومينو» an
 - A player with no character (an older phone page, an unknown id) gets the first free one. With the remote, people get theirs by their place, the computer players get the computer and the animals.
 
 ## One layer for everything that is only decoration
+«وش نلعب؟» (4.5) is a box of the row and no game: it has a card, a scene and a sign in `games/art/scenes.js` (`play`), its page is `PlayPickActivity`, and which game it offers is `PlayRule` with three facts of
+each game in `GameRegistry`: `players`, `minutes` and `small`. A new game needs its line in all three (`tests/play_pick_test.py`).
+
 `GameScene` holds the place behind, the characters, the cushions and the small moves. With the simple look on, each of its calls adds nothing; the words, the tiles and the buttons are the screen's own and stay. A game never draws a character or a place around it.
 - Moves stand still when the TV's animations are off, on a weak TV (`Prefs.ramTier`), or with the light mode; they stop in `onPause`. The bitmaps go when the screen closes.
 - Nothing in the layer takes the focus or is read aloud. The games move their own focus by keys: no view is ever told its next focus.

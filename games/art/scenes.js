@@ -34,6 +34,7 @@ const PROPS = {
   maths: block('+', 14, 8, '#FFD15C', -7, 92, 80, 70) + block('×', 128, 2, '#7BD88F', 6, 92, 80, 70) + block('÷', 22, 100, '#5AA9F0', 5, 92, 80, 70) + block('−', 132, 98, '#F2705A', -5, 92, 80, 70),
   logic: '<path d="M120 6C76 6 50 38 50 76C50 108 78 118 84 146H156C162 118 190 108 190 76C190 38 164 6 120 6Z" fill="#FFD15C"/><path d="M100 146 92 88 108 98 120 84 132 98 148 88 140 146" stroke="#A66D12" stroke-width="6" fill="none" stroke-linejoin="round"/><path d="M88 146H152V162H88Z" fill="#C9D1DB"/><path d="M94 166H146L136 184H104Z" fill="#7d848f"/><path d="M20 76H34M206 76H220M44 14 54 24M196 14 186 24" stroke="#FFD15C" stroke-width="8" stroke-linecap="round"/><path d="M72 66Q76 36 104 28" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"/>',
   packs: '<rect x="20" y="86" width="100" height="98" rx="10" fill="#E0A23A"/><path d="M20 104H120" stroke="#A66D12" stroke-width="6"/><path d="M62 86H78V184H62Z" fill="#C8372D"/><rect x="128" y="100" width="92" height="84" rx="10" fill="#5AA9F0"/><path d="M168 100H182V184H168Z" fill="#FBF8F1"/><rect x="66" y="10" width="104" height="72" rx="10" fill="#7BD88F"/><path d="M110 10H126V82H110Z" fill="#FBF8F1"/><path d="M118 10Q92-18 86 0T118 10Q144-18 150 0T118 10Z" fill="#FBF8F1"/>',
+  play: block('', 24, 34, '#5AA9F0', -14, 92, 128) + block('', 124, 34, '#E0A23A', 14, 92, 128) + block('؟', 68, 16, '#FBF8F1', 0, 104, 146, 96),
   other: '<path d="M62 56H178C218 56 236 96 230 146C226 180 196 176 180 142H60C44 176 14 180 10 146C4 96 22 56 62 56Z" fill="#FBF8F1"/><path d="M70 78V122M48 100H92" stroke="#16140F" stroke-width="13" stroke-linecap="round"/><circle cx="160" cy="86" r="10" fill="#C8372D"/><circle cx="186" cy="100" r="10" fill="#1F7A5C"/><circle cx="160" cy="116" r="10" fill="#5AA9F0"/><circle cx="136" cy="100" r="10" fill="#F2A93B"/>',
 };
 /* who sits in the big scene: three of the people, and never the same three twice in a row */
@@ -49,6 +50,7 @@ const GAMES = {
   night: ['#26304D', '#101A3A', '#3A3560', P('jad', 'haya', 'khalid', 't')], draw: ['#2F6DB0', '#173A5E', '#3A7AAE', P('joud', 'saad', 'jamal', 'h')],
   'quran-verse': ['#0E5A45', '#08382B', '#14705A', []], reciter: ['#17715A', '#0B3B30', '#1B7F66', []], 'who-said': ['#A8611C', '#5A2A10', '#9A5A1E', P('saqr', 'reem', 'khalid', 't')], maths: ['#B8432E', '#5A1E12', '#A84A2A', P('aboudi', 'lulwa', 'computer', 'h')],
   logic: ['#6A4AA8', '#2A1C50', '#5A48A0', P('saqr', 'sultan', 'noura', 't')], packs: ['#1F7A5C', '#0C3E2E', '#1F6A5C', P('majed', 'jamal', 'lama', 'h')],
+  play: ['#26304D', '#141A30', '#33406A', P('jaddah', 'khalid', 'qattu', 'h')],   // «وش نلعب؟», no game: the box that offers one
   other: ['#26304D', '#141A30', '#33406A', P('qattu', 'turki', 'computer', 'h')],
 };
 const rays = '<g fill="#ffffff1f"><path d="M160 130-40-60H60ZM160 130 120-60H200ZM160 130 260-60H380ZM160 130 380 40V130ZM160 130 380 220 340 340ZM160 130 200 340H110ZM160 130 20 340-60 280ZM160 130-40 180V80Z"/></g>';
@@ -78,6 +80,7 @@ const SIGNS = {
   maths: ln('M22 38H78M50 10V66M126 14 174 62M174 14 126 62M22 112H78') + '<circle cx="50" cy="86" r="8" fill="#FFFFFF"/><circle cx="50" cy="138" r="8" fill="#FFFFFF"/>' + ln('M124 112H176', K),
   logic: '<path d="M100 0C62 0 40 26 40 58C40 84 62 92 68 112H132C138 92 160 84 160 58C160 26 138 0 100 0Z" fill="#FFFFFF"/>' + R(72, 118, 56, 14, K, 7) + R(80, 136, 40, 12, K, 6),
   packs: R(20, 66, 76, 80, W, 10) + R(104, 66, 76, 80, W, 10) + R(62, 6, 76, 54, K, 10),
+  play: rot(R(18, 16, 76, 112, '#FFFFFF66', 12), -12, 56, 72) + rot(R(106, 16, 76, 112, '#FFFFFF66', 12), 12, 144, 72) + R(54, 0, 92, 146, W, 14) + t('؟', 100, 104, 84, K),
   other: '<path d="M52 26H148C186 26 200 62 196 106C192 138 164 134 150 104H50C36 134 8 138 4 106C0 62 14 26 52 26Z" fill="#FFFFFF"/>' + ln('M56 50V86M38 68H74', K, 11) + '<circle cx="132" cy="58" r="9" fill="#16140F"/><circle cx="154" cy="78" r="9" fill="#16140F"/>',
 };
 /** the Quran's games: no people and no coffee around the mushaf */

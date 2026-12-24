@@ -85,7 +85,7 @@ final class GuestsRule {
         // ---- the screensaver app's pages: the screensaver without the hidden words, the games, the settings
         {"page:YourTvHubActivity", STAYS, "the games' door"}, {"page:SettingsActivity", STAYS, "settings"}, {"page:StartActivity", STAYS, "settings"}, {"page:LookPanelActivity", STAYS, "settings"},
         {"page:PhotoPacksActivity", STAYS, "settings"}, {"page:AppearanceActivity", STAYS, "settings"}, {"page:LeaguesActivity", STAYS, "settings"}, {"page:UpdateCover", STAYS, "updates"},
-        {"page:QuizGamesActivity", STAYS, "games"}, {"page:TakkaActivity", STAYS, "an app's page"}, {"page:GamePacksActivity", STAYS, "games"},
+        {"page:QuizGamesActivity", STAYS, "games"}, {"page:PlayPickActivity", STAYS, "games"}, {"page:TakkaActivity", STAYS, "an app's page"}, {"page:GamePacksActivity", STAYS, "games"},
         {"page:QuizActivity", PARTLY, "a game: the family's kept names are not shown"}, {"page:KhanatActivity", PARTLY, "a game"}, {"page:MissingWordActivity", PARTLY, "a game"},
         {"page:EngineGameActivity", PARTLY, "a game"}, {"page:ForeheadActivity", PARTLY, "a game"}, {"page:AuthorActivity", PARTLY, "a game"}, {"page:ClosestActivity", PARTLY, "a game"},
         {"page:LiarActivity", PARTLY, "a game"}, {"page:EmojiActivity", PARTLY, "a game"}, {"page:LinkActivity", PARTLY, "a game"}, {"page:NightActivity", PARTLY, "a game"},

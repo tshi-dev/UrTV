@@ -36,6 +36,14 @@ final class GamePrefs {
     static boolean simple(Context c) { return sp(c).getBoolean("simple", false); }
     static void setSimple(Context c, boolean on) { sp(c).edit().putBoolean("simple", on).apply(); }
 
+    /** 4.5 «وش نلعب؟»: is its box at the end of the row of games (the settings' row of the same name turns it off and on) */
+    static final boolean PLAY_BOX = true;
+    static boolean playBox(Context c) { return sp(c).getBoolean("playbox", PLAY_BOX); }
+    static void setPlayBox(Context c, boolean on) { sp(c).edit().putBoolean("playbox", on).apply(); }
+    /** the evening's answers and the games it has offered (PlayRule.Evening), "" for none */
+    static String play(Context c) { return sp(c).getString("play", ""); }
+    static void setPlay(Context c, String v) { sp(c).edit().putString("play", v).apply(); }
+
     /** the night look: 0 off (the default), 1 on. There is no automatic state: dark or light, the person chooses (an old «automatic» value reads as off). */
     static final int NIGHT_OFF = 0, NIGHT_ON = 1, PALETTES = 3;
     /** did the person ever switch «ليلي» (on or off) here: if not, the games follow «الإضاءة» (GameLook.of) */
