@@ -474,7 +474,7 @@ public class KhatmaActivity extends MiniPage {
         t.setContentDescription(mine ? words + S.sep() + S.t("مختار") : words);
         Runnable paint = () -> {
             boolean has = t.isFocused();
-            t.setBackground(GlassPaint.fill(this, has ? look.focus : mine ? PageVeil.gilt(look) : mode == EMPTY ? PageVeil.raised(look) : rest(), 11, mine && !has ? gold() : 0));
+            t.setBackground(GlassPaint.fill(this, has ? look.focus : mine ? PageVeil.gilt(look) : mode == EMPTY ? PageVeil.within(look) : rest(), 11, mine && !has ? gold() : 0));
             t.setTextColor(has ? look.onFocus : look.text);
             t.setElevation(has ? px(12) : 0);
         };
