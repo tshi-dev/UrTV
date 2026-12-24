@@ -580,6 +580,8 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 —— وضع الضيوف [الرئيسية وشاشة التوقف]
    إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
    مركز التحكم: guests
+—— ختمة البيت [الرئيسية وشاشة التوقف]
+   مثال للوكيل: optimize/saver.sh home-card khatma  (or `card khatma`)
 —— الرقابة الأبوية [كل التلفزيون]
    مثال للوكيل: optimize/dock.sh pin set 1234  (4 digits; sets or changes it, never printed back)
 —— تصفية المواقع [كل التلفزيون]
