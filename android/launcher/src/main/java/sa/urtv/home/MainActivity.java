@@ -2069,17 +2069,21 @@ public class MainActivity extends Activity {
 
     private static final int NET_ICON = 22, NET_OFFLINE = 0xFFFF6B5E;   // dp; the offline colour
     private int netShown = -1, netInk;   // what the Wi-Fi mark shows now
+    private static final NetSign netSign = new NetSign();   // of the process: a home made again knows what the last one knew (the UI thread only)
+    private static final Handler MAIN = new Handler(android.os.Looper.getMainLooper());
 
     /** C15: the Wi-Fi icon says whether the TV is online (a wired TV counts as online too), with the minute tick */
     private void updateNetIcon() {
         if (netIcon == null) return;
         if (DebugFlags.on(this, "nowifimark")) { netIcon.setVisibility(View.GONE); return; }   // a tester's switch
-        boolean online = false;
-        try {
-            android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
-            android.net.NetworkCapabilities nc = cm == null || cm.getActiveNetwork() == null ? null : cm.getNetworkCapabilities(cm.getActiveNetwork());
-            online = nc != null && nc.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET);
-        } catch (RuntimeException ignored) { }
+        final int net = NetGateAndroid.network(this);
+        long now = SystemClock.elapsedRealtime();
+        boolean online = netSign.online(net != NetGateAndroid.NONE, net == NetGateAndroid.VALIDATED, now);
+        if (netSign.due(System.currentTimeMillis() > IftarPlan.CLOCK_FLOOR, now) && NetGate.allowed(resumed, NetGateAndroid.displayOn(this))) {   // 4.5: the router is on and Android never found the internet on it: asked ourselves (NetSign)
+            netSign.ask(now);
+            final Context app = getApplicationContext();
+            new Thread(() -> { final boolean yes = NetGateAndroid.reaches(app, 6000); MAIN.post(() -> { if (netSign.answer(yes) && front.get() != null) front.get().updateNetIcon(); }); }, "net-sign").start();
+        }
         int ink = online ? palette().soft : NET_OFFLINE;   // the look's secondary ink; red when the TV is off the network
         if (netShown == (online ? 1 : 0) && netInk == ink) return;   // unchanged: nothing is touched, nothing is redrawn (it runs with every tick)
         netShown = online ? 1 : 0; netInk = ink;
