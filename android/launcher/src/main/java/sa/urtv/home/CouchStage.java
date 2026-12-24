@@ -169,6 +169,7 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
     void setTime(CharSequence t) {
         time = t == null ? "" : t.toString();
         if (early != null && !time.isEmpty()) { Bitmap b = early; early = null; wall(b); }
+        plain();
         show.time(time);   // (a scene let go has no clock to make: CouchShow.forget)
         if (wall != null && !time.equals(wall.time)) wallAgain();
     }
@@ -273,6 +274,31 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
                 Runnable then = atOnce;
                 atOnce = null;
                 if (then != null) then.run();
+                if (!t.equals(time)) wallAgain();
+            });
+        });
+    }
+
+    private boolean alone;
+    /** R-765: a light start asks for no photo and no scene, and the clock is made with a picture: here it is made alone, in plain light digits over the look's colour */
+    void alone() { alone = bare == null; plain(); }
+
+    private void plain() {
+        if (!alone || over || wall != null || covers() || time.isEmpty()) return;
+        final int g = ++wallGen;
+        final String t = time;
+        final Picture p = new Picture();
+        p.night = softWords;
+        p.depth = CouchDepth.FRONT;
+        p.time = t;
+        off(() -> {
+            p.art = art(p, t);
+            ui.post(() -> {
+                if (g != wallGen || over || wall != null || p.art == null) return;   // a photo came after all; or no memory for it: the next minute asks again
+                wall = p;
+                wallClock.art(p.art);
+                wallClock.setVisibility(VISIBLE);
+                home.moved();
                 if (!t.equals(time)) wallAgain();
             });
         });
@@ -388,7 +414,7 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
 
     private CouchClock.Art art(Picture p, String t) { return bare != null ? CouchClock.Art.NONE : art(p, t, face, w, h, aside); }
 
-    private static CouchClock.Art art(Picture p, String t, Typeface face, int w, int h, int aside) { return CouchClock.draw(t, face, p.glass, p.pale, p.baked.tint, p.baked.lift, p.depth.top, p.cut, w, h, p.night, aside); }
+    private static CouchClock.Art art(Picture p, String t, Typeface face, int w, int h, int aside) { return CouchClock.draw(t, face, p.glass, p.pale, p.baked == null ? 0 : p.baked.tint, p.baked == null ? 0f : p.baked.lift, p.depth.top, p.cut, w, h, p.night, aside); }
 
     @Override public CouchShow.Shot again(CouchShow.Shot of, String t) {
         CouchClock.Art a = art((Picture) of, t);

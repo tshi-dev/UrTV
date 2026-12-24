@@ -5541,6 +5541,7 @@ public class MainActivity extends Activity {
             stage().night(nightOn);   // R-638: before its first photo, or that one has the day's glass and words
             Drawable d = wallFront.getDrawable();
             if (d instanceof BitmapDrawable && ((BitmapDrawable) d).getBitmap() != null) stage().wall(((BitmapDrawable) d).getBitmap());
+            else if (LightStart.on()) stage().alone();   // R-765: no photo comes
         } else ownLeave(cfg);
         clockBlock.setVisibility(want || wantTv ? View.INVISIBLE : View.VISIBLE);
         if (wantTv) { pillBar.digits(null); pillBar.at(TvosPlan.BAR, TvosPlan.SIDE + TvosPlan.CLOCK_GAP + 90, TvosPlan.TOP); }   // beside its clock: TvosHome says where as the clock's width is known
@@ -5669,7 +5670,7 @@ public class MainActivity extends Activity {
 
     /** «كنبة»'s minute: the scenes (or the home's own photos), the digits, the date and the greeting */
     private void couchMinute(ConfigSnapshot cfg) {
-        boolean on = "scenes".equals(cfg.homeBg);
+        boolean on = "scenes".equals(cfg.homeBg) && !LightStart.on();   // R-715: a light start has no scene
         if (couch != null) couch.stage.setTime(couchFace = AdhanBar.clock(this, cfg, clockNow));
         stage().set(on, cfg.scenePacks, cfg.still ? CouchShow.HOLD : ScenePlan.stay(cfg.sceneStay));
         if (on) { boolean[] m = sceneMood(cfg); stage().mood(cfg.sceneByTime, m[0], cfg.sceneByWeather, m[1]); }
