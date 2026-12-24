@@ -101,4 +101,15 @@ public class Run { public static void main(String[] a) {
               out == "أفق الليل من المغرب إلى الفجر|تتبع مظهر الرئيسية||true|false|false", out)
 else:
     print("NOTE javac not found: CouchText not run here (CI runs it)")
+late = []   # R-698: a view that follows its parent's state must say so BEFORE it is put in (View.setDuplicateParentStateEnabled)
+for p in sorted((ROOT / "android").glob("*/src/main/java/**/*.java")):
+    t = p.read_text(encoding="utf-8")
+    for m in re.finditer(r"\b(\w+)\.setDuplicateParentStateEnabled\(true\)", t):
+        body = t[max(t.rfind("\n    }\n", 0, m.start()), 0):m.start()]
+        if re.search(r"addView\(%s\b" % m.group(1), body) or not re.search(r"\b%s = " % m.group(1), body):
+            late.append(f"{p.name}: {m.group(1)}")
+check("R-698: every view that follows its row's focus is told so before it is put in the row", not late and "if (cs != null) n.setDuplicateParentStateEnabled(true);" in st, late)
+check("R-699: a switch's words lose the English comma too; the rescue's page reads the language each time it opens",
+      's.startsWith("،") || s.startsWith(",")' in (ROOT / "android/app/src/main/java/sa/urtv/screensaver/CouchText.java").read_text(encoding="utf-8")
+      and (ROOT / "android/launcher/src/main/java/sa/urtv/home/setup/RescueActivity.java").read_text(encoding="utf-8").count("S.reread(") == 2)
 sys.exit(1 if failed else 0)

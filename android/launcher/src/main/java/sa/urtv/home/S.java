@@ -55,6 +55,15 @@ public final class S {
         loaded = true;
     }
 
+    /** a screen in a process of its own (the rescue's page): the home's process may have changed the language since this one read it, so the file is read again */
+    @SuppressWarnings("deprecation")
+    public static void reread(Context c) {
+        Context a = c.getApplicationContext() != null ? c.getApplicationContext() : c;
+        app = a;
+        lang = Tr.norm(a.getSharedPreferences(PREFS, Context.MODE_MULTI_PROCESS).getString("lang", Tr.AR));
+        loaded = true;
+    }
+
     /** The person chose a language on the installer's start screen: kept here at once (the next screen is built in it); the screensaver, which holds the setting, is told by SetupLang. */
     public static void set(Context c, String v) {
         init(c);

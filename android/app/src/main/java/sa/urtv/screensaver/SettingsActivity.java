@@ -1913,6 +1913,7 @@ public class SettingsActivity extends Activity {
         n.setTextDirection(Dir.text());
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, -2, 1f);
         tp.setMarginStart(dp(12));
+        if (cs != null) n.setDuplicateParentStateEnabled(true);   // before it is put in: after it Android tells the words nothing of the row's focus (white words on the white row)
         card.addView(n, tp);
         card.setOnClickListener(x -> {
             if (SettingsHub.SEARCH.equals(cat)) { searchSettings(); return; }
@@ -2116,7 +2117,6 @@ public class SettingsActivity extends Activity {
         card.setMinimumHeight(cs.px(CouchStyle.SEC_H));
         card.setPaddingRelative(cs.px(CouchStyle.PAD), 0, cs.px(CouchStyle.PAD), 0);
         card.setBackground(cs.card(0, CouchStyle.SEC_ON, CouchStyle.SEC_RADIUS));
-        n.setDuplicateParentStateEnabled(true);
         n.setTextColor(CouchStyle.ink(CouchStyle.SEC, CouchStyle.WHITE, CouchStyle.INK));
         n.setTextSize(TypedValue.COMPLEX_UNIT_PX, cs.px(CouchStyle.SEC_TEXT));
         n.setTypeface(font(cat.equals(screen) ? "Thmanyah-Medium" : "Thmanyah-Regular"));

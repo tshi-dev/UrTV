@@ -30,7 +30,7 @@ public final class RescueActivity extends Activity {
     private TextView state;
     private final Handler handler = new Handler(Looper.getMainLooper());
 
-    @Override protected void attachBaseContext(Context b) { super.attachBaseContext(S.wrap(b)); }
+    @Override protected void attachBaseContext(Context b) { S.reread(b); super.attachBaseContext(S.wrap(b)); }
 
     /** the page of «ريموتي ما يشتغل», from any of our screens */
     public static void open(Context c) {
@@ -44,6 +44,7 @@ public final class RescueActivity extends Activity {
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); build(); }
 
     private void build() {
+        S.reread(this);   // opened again in a process that stayed: today's language
         handler.removeCallbacksAndMessages(null);
         String why = String.valueOf(getIntent().getStringExtra(WHY));
         LinearLayout words = column(), buttons = column();

@@ -33,7 +33,7 @@ final class CouchText {
     static String after(String v, int wordEnd) {
         if (v == null || wordEnd >= v.length()) return "";
         String s = v.substring(Math.max(0, wordEnd)).trim();
-        while (s.startsWith("·") || s.startsWith("•") || s.startsWith("،") || s.startsWith(":")) s = s.substring(1).trim();
+        while (s.startsWith("·") || s.startsWith("•") || s.startsWith("،") || s.startsWith(",") || s.startsWith(":")) s = s.substring(1).trim();
         if (s.startsWith("(") && s.endsWith(")")) s = s.substring(1, s.length() - 1).trim();
         return s;
     }
