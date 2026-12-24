@@ -56,7 +56,7 @@ final class Guests {
             synchronized (Guests.class) {
                 Bundle b = new Bundle();
                 b.putInt("mask", on(app) ? 1 : 0);
-                try { app.getContentResolver().call(Uri.parse("content://sa.urtv.screensaver.config"), "guests_mask", null, b); } catch (RuntimeException ignored) { }   // not installed, or older: it asks by itself
+                try { Bundle told = !HomePage.providerIsOurs(app) ? null : app.getContentResolver().call(Uri.parse("content://sa.urtv.screensaver.config"), "guests_mask", null, b); } catch (RuntimeException ignored) { }   // not installed, or older: it asks by itself
             }
         }, "guests-tell").start();
     }

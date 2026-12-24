@@ -72,7 +72,7 @@ public final class Eid {
             synchronized (Eid.class) {
                 Bundle b = new Bundle();
                 b.putString("eid", EidNow.words(app));
-                try { app.getContentResolver().call(Uri.parse("content://sa.urtv.screensaver.config"), "eid_mask", null, b); } catch (RuntimeException ignored) { }   // not installed, or older: it asks by itself
+                try { Bundle told = !HomePage.providerIsOurs(app) ? null : app.getContentResolver().call(Uri.parse("content://sa.urtv.screensaver.config"), "eid_mask", null, b); } catch (RuntimeException ignored) { }   // not installed, or older: it asks by itself
             }
         }, "eid-tell").start();
     }

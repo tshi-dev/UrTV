@@ -66,6 +66,12 @@ apps_page = body(safe, "private void apps()")
 check("R-808: the rescue's page lists no app then, only its two ways out, and reads it without writing", "over ? null : row(app, found(app))" in apps_page and "draw(OVER_TITLE, OWN_BODY, new java.util.ArrayList<>(), retry(), settings());" in apps_page and "WatchTime.overKept(app)" in apps_page
       and "keep(" not in body(watch, "static boolean overKept(Context c)") and "edit()" not in body(watch, "static boolean overKept(Context c)") and "MODE_MULTI_PROCESS" in body(watch, "static boolean overKept(Context c)")
       and "family.locked.contains(pkg)" in body(safe, "private static java.util.LinkedHashMap<String, Intent> found(Context c)"))
+check("R-910: in kids mode the rescue's page hides the TV's settings when the time is over too, as before it; so does the owner's lock on them",
+      "tv = over && !owner.kids && !owner.locked.contains(ParentalPolicy.TV_SETTINGS);" in apps_page and "family = !tv;" in apps_page)
+back_exit = body(main, "private boolean backExitTakes(KeyEvent e)")
+check("R-910: beside the moon's page Back is the moon's page, before the guard on leaving asks for three presses",
+      0 < back_exit.find("watch != null && watchAside) return false;") < back_exit.find("BackExit.guards("))
+check("R-910: one look on its way in the last minutes, however often it is asked", main.count("postDelayed(watchTick, 15_000)") == 1 and main.index("removeCallbacks(watchTick)") < main.index("postDelayed(watchTick"))
 check("R-808: the TV's own home is never held back by it", "WatchTime" not in body(safe, "private void own()") + body(safe, "private void launch()") + body(safe, "private void openStock()"))
 apps = body(watch, "static List<String> apps(Context c)")
 check("the add-on's watch holds the apps then, and never a home or the settings", "WatchTime.apps(c)" in dock and "CATEGORY_HOME" in apps and "ACTION_SETTINGS" in apps and "PinWatch.exempt(p)" in apps)

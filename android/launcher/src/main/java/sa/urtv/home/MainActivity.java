@@ -1513,6 +1513,8 @@ public class MainActivity extends Activity {
     private boolean watchAside;   // the home is shown beside the end's page for a while
     private int watchSeen = WatchRule.NONE;   // the last of 15, 5 and 1 the children have seen here
 
+    private final Runnable watchTick = () -> watchLook(false);
+
     private boolean watchUp() { return watch != null && !watchAside; }
 
     /** the page comes, stays or goes, as the time says now: at each change and each minute, and {@code back}: at each return, when the moon on its way may come (once for 15, for 5 and for 1) */
@@ -1545,8 +1547,8 @@ public class MainActivity extends Activity {
         } else if (watchAside) return;
         if (way) {
             watch.left(left, WatchRule.share(ms, WatchTime.copy(this).total));
-            final WatchOver shown = watch;
-            watch.view.postDelayed(() -> { if (watch == shown) watchLook(false); }, 15_000);
+            handler.removeCallbacks(watchTick);   // one look on its way, however often it is asked (R-910)
+            handler.postDelayed(watchTick, 15_000);
         }
         if (came || back || !homeRests) settle(); else focusTop();
     }
@@ -7825,7 +7827,7 @@ public class MainActivity extends Activity {
         int r;
         if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
             String mode = BackExit.fromFragment(ConfigSnapshot.lastFragment(this));   // 4.3.4 follow-up: never a query to the screensaver on a key (the UI thread)
-            if (guests != null && guestsAside) return false;   // «وضع الضيوف»: Back from the apps is the guests' screen
+            if (guests != null && guestsAside || watch != null && watchAside) return false;   // «وضع الضيوف»: Back from the apps is the guests' screen; «وقت المشاهدة»: and from the home the moon's page (R-910)
             boolean scrolled = scroll.getScrollY() > 0 && !dockCards.isEmpty();
             backGuarded = BackExit.guards(mode, isDefaultHome(), scrolled);
             if (!backGuarded) return false;

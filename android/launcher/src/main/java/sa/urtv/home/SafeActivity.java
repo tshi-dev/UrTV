@@ -305,14 +305,15 @@ public class SafeActivity extends Activity {
         HOMES.execute(() -> quiet(() -> { if (left(app) == 0) rest(app); }));   // whichever way this list came: ours rests while it is here, or the two would take turns
         OFF.execute(() -> quiet(() -> {
             final boolean locks = locks(app), over = WatchTime.overKept(app);   // «وقت المشاهدة»: no app then, only what repairs the TV
-            final boolean tv = over && !Parental.state(app).locked.contains(ParentalPolicy.TV_SETTINGS);
+            final ParentalPolicy.State owner = Parental.state(app);
+            final boolean tv = over && !owner.kids && !owner.locked.contains(ParentalPolicy.TV_SETTINGS);
             final List<SafePage.App> row = over ? null : row(app, found(app));
             on(mine, () -> {
                 if (stage != LISTS) return;
                 family = locks;
                 if (over) {
                     String said = String.valueOf(state.getText());
-                    family = !tv;   // the TV's settings stay open while the time is over (WatchTime.locks), but where the owner locked them
+                    family = !tv;   // the TV's settings stay open while the time is over (WatchTime.locks), but where the owner locked them, and never in kids mode (R-910)
                     draw(OVER_TITLE, OWN_BODY, new java.util.ArrayList<>(), retry(), settings());   // no app is on its way: no place is kept for them
                     family = locks;
                     state.setText(said);
