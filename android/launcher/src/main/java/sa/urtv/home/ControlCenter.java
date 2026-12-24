@@ -105,6 +105,7 @@ final class ControlCenter {
     /** 4.3.1 «شكل لوحة التحكم» (ControlShape): «طولي» (the default) or «عريض»; set in «تخصيص», read when the panel opens */
     static final String LAYOUT_WIDE = ControlShape.WIDE, LAYOUT_TALL = ControlShape.TALL;
     private float grow = 1f;   // the tall panel's width with a large font (ControlShape.grow)
+    private int rowW;   // px of one row in it
     private boolean wideNow = true;
     static boolean isWide(String saved) { return ControlShape.isWide(saved); }
 
@@ -171,7 +172,19 @@ final class ControlCenter {
             valueView.setTextSize(VALUE_SP);
             valueView.setText(v);
             valueView.setAutoSizeTextTypeUniformWithConfiguration(VALUE_MIN_SP, VALUE_SP, 1, TypedValue.COMPLEX_UNIT_SP);
+            if (valueView.getParent() != null) valueView.setLayoutParams(room(valueView, v));
         }
+    }
+    /**
+     * R-837: the box of a row's value is as wide as its text in full letters, up to the row's free width, and as high as the row. Wrapped round
+     * the text, the new one was made to fit the box of the one before it: small letters to the end, and dots where even they did not fit.
+     */
+    private static LinearLayout.LayoutParams room(TextView t, String v) {
+        android.text.TextPaint full = new android.text.TextPaint(t.getPaint());
+        full.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, VALUE_SP, t.getResources().getDisplayMetrics()));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Math.min(t.getMaxWidth(), (int) Math.ceil(full.measureText(v)) + 2), -1);
+        lp.setMarginStart(Math.round(8 * t.getResources().getDisplayMetrics().density));
+        return lp;
     }
 
     /** Opens the panel over the home screen; the focus returns to the anchor (the pill) when it closes. */
@@ -292,6 +305,7 @@ final class ControlCenter {
         final int[] sz = ControlShape.size(W, H, wideNow);
         grow = ControlShape.grow(act.getResources().getConfiguration().fontScale, wideNow);
         final int panelW = Math.round(sz[0] * grow), panelH = sz[1];
+        rowW = wideNow ? (panelW - dp(16 + 16 + 8)) / 2 : panelW - dp(16 + 16);
         final boolean rtl = Dir.rtl();
 
         // the popup is the whole screen, clear: the panel slides across it from its own edge, a press outside closes it
@@ -305,7 +319,7 @@ final class ControlCenter {
         GradientDrawable bg = new GradientDrawable();
         bg.setCornerRadius(dp(16));
         bg.setColor(PANEL);
-        bg.setStroke(dp(1), LINE);
+        bg.setStroke(dp(1), GlassStyle.over(LINE, PANEL));   // R-838: a border you see through showed the edge of the weather card behind it as a line along the top
         panel.setBackground(bg);
         body = new FrameLayout(act);
         panel.addView(body, new LinearLayout.LayoutParams(-1, -1));
@@ -803,16 +817,16 @@ final class ControlCenter {
             nlp.setMarginStart(dp(12));
             addView(name, nlp);
             value = text(item.value, VALUE_SP, SUB, "sans-serif");
-            value.setMaxWidth(Math.round(act.getResources().getDisplayMetrics().widthPixels * PANEL_W * 0.30f * grow));   // the line under a title never takes the title's room
+            boolean opens = item.key.equals("tv") || item.key.equals("ours");   // these open another screen: a chevron on the end side
+            int left = rowW - dp(12 + 24 + 12 + 8 + 12) - (opens ? dp(8 + 16) : 0) - (int) Math.ceil(name.getPaint().measureText(item.name));   // R-837: what this title leaves is the value's
+            value.setMaxWidth(Math.max(left, Math.round(act.getResources().getDisplayMetrics().widthPixels * PANEL_W * 0.30f * grow)));   // never the title's room
             value.setGravity(Dir.end() | Gravity.CENTER_VERTICAL);
-            value.setSingleLine(false);   // R-780: two lines, and smaller letters after that («HDMI ARC» with a sound bar's long name), before a word is cut
-            value.setMaxLines(2);
+            value.setSingleLine(false);   // R-780: more lines, and smaller letters after that («HDMI ARC» with a sound bar's long name), before a word is cut
+            value.setMaxLines(3);
             value.setAutoSizeTextTypeUniformWithConfiguration(VALUE_MIN_SP, VALUE_SP, 1, TypedValue.COMPLEX_UNIT_SP);
             item.valueView = value;
-            LayoutParams vlp = new LayoutParams(-2, -2);
-            vlp.setMarginStart(dp(8));
-            if (!item.value.isEmpty()) addView(value, vlp);
-            if (item.key.equals("tv") || item.key.equals("ours")) {   // these open another screen: a chevron on the end side
+            if (!item.value.isEmpty()) addView(value, room(value, item.value));
+            if (opens) {
                 chevron = icon(R.drawable.ic_chevron, 16);
                 chevron.setScaleX(Dir.rtl() ? 1f : -1f);
                 LayoutParams clp = new LayoutParams(dp(16), dp(16));
@@ -1040,7 +1054,7 @@ final class ControlCenter {
         }
         final SpeedTest test = new SpeedTest();
         speed = test;
-        t.setValue(S.t("جاري القياس…"));
+        t.setValue(S.t("جاري القياس"));
         new Thread(() -> {
             String said;
             try {
