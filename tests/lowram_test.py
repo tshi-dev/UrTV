@@ -91,7 +91,7 @@ late = late[:late.index("\n    };\n")] if late.startswith("private final Runnabl
 ask = ma[ma.index("    private void updateClock() {"):]
 ask = ask[:ask.index("\n    }\n")]
 check("R-771: the minute that waits for the screensaver's answer is drawn after a moment from the last one known, never by asking: only in front, and only when the minute moved and nothing drew it",
-      "ClockTick.redraw(true, clockDrawnAt, System.currentTimeMillis())) return;" in late and "!resumed" in late and "ConfigSnapshot known = ConfigSnapshot.known();" in late
+      "ClockTick.redraw(true, clockDrawnAt, System.currentTimeMillis())) return;" in late and "!this.resumed" in late and "ConfigSnapshot known = ConfigSnapshot.known();" in late
       and "updateClock(known != null ? known : ConfigSnapshot.ui(this));" in late and "ConfigSnapshot.read(" not in late)
 check("R-771: …at every tick, before the question is asked", 0 <= tick.find("handler.postDelayed(clockLate, CLOCK_LATE_MS);") < tick.index("clockReads.execute"))
 check("R-771: …and on a return to the home while a question still waits", 0 <= ask.find("if (clockReading) clockLate.run();") < ask.index("if (clockReading) return;"))

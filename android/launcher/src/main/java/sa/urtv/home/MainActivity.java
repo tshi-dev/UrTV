@@ -5516,7 +5516,7 @@ public class MainActivity extends Activity {
      */
     private static final long CLOCK_LATE_MS = 2_000;
     private final Runnable clockLate = () -> {
-        if (isDestroyed() || isFinishing() || !resumed || !ClockTick.redraw(true, clockDrawnAt, System.currentTimeMillis())) return;
+        if (isDestroyed() || isFinishing() || !this.resumed || !ClockTick.redraw(true, clockDrawnAt, System.currentTimeMillis())) return;
         ConfigSnapshot known = ConfigSnapshot.known();
         updateClock(known != null ? known : ConfigSnapshot.ui(this));
     };
