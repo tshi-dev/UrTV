@@ -79,7 +79,7 @@ check("the home's stocks card is a button: its own target, the page's ring, OK o
       "if (stocks && !tvos) addMarket();" in card and 'return "tasks".equals(kind) || "stocks".equals(kind) || "khatma".equals(kind);' in text(HOME / "TvosCards.java") and "setLiveFocus(\" + has + \",'stocks')" in card and "market.setOnClickListener(v -> live.markets())" in card
       and "launch(new Intent(MainActivity.this, MarketsActivity.class))" in text(HOME / "MainActivity.java"))
 check("the page: the stocks card gets the ring and no mic mark (that is the tasks' only); with no kind, both calls still mean «المهام»",
-      "c.kind !== 'tasks' ? c.el.classList.add('tap')" in page and "function setLiveFocus(on, kind = 'tasks')" in page
+      "(c.kind === 'stocks' || !COUCH || HERO) && c.el.classList.add('tap')" in page and "function setLiveFocus(on, kind = 'tasks')" in page
       and "function liveRect(kind = 'tasks')" in page and "html.widget .week.tap.lf{" in page)
 st = text(APP / "SettingsActivity.java")
 check("the settings: «افتح صفحة الأسواق» in «المباريات والأسواق» opens it", 'row("افتح صفحة الأسواق"' in st and '"sa.urtv.home.MarketsActivity"' in st

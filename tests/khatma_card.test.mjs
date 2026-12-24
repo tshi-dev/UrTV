@@ -94,6 +94,7 @@ for (const file of ['tv.html', 'tv-en.html']) for (const [width, height] of [[19
   const r = await open(`widget=1&live=1&row=1&couch=1&u=1&home_panel=khatma&${FAMILY}`, { width: 497, height: 128 });
   const w = JSON.parse(await r.p.evaluate(() => cardWords()));
   check('the card in the small pictures: its words and its ring', JSON.stringify(w) === JSON.stringify([{ k: 'khatma', l: 'ختمة البيت', m: '١٢ من ٣٠', s: ['باقي ١٨ جزء', 'إلى نهاية رمضان'], g: { r: 12, c: 'باقي ١٨ جزء' } }]), JSON.stringify(w));
+  check('«كنبة»: under the focus it has the ring every card has there', /inset/.test(await r.p.evaluate(() => { setLiveFocus(true, 'khatma'); return getComputedStyle(CARDS[0].el).boxShadow; })));
   await r.ctx.close();
   const c = await open(`widget=1&live=1&frost=1&u=1&home_panel=khatma,tasks&tasks=x&${DARK}&${FAMILY}`, { width: 900, height: 420 });
   const f = await c.p.evaluate(() => { setLiveFocus(true, 'khatma'); return [liveRect('khatma').split(',').length, document.querySelectorAll('.week.lf').length, document.querySelectorAll('.week.tap').length]; });
