@@ -44,7 +44,8 @@ await p.evaluate(() => { window.__go = null; window.fetchT = fetchT = () => new 
 await p.clock.setSystemTime(DEC + 3 * 86400000);
 await p.clock.runFor(2 * MIN);
 const moved = await p.evaluate(async () => { const was = PRAYERS_DAY; const T = {}; ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].forEach((k, i) => { T[k] = '0' + (i + 1) + ':11'; });
-  __go({ json: async () => ({ code: 200, data: { timings: T, date: { gregorian: { date: '20-12-2026' } } } }) }); await new Promise(r => queueMicrotask(() => queueMicrotask(r))); await 0; await 0; await 0; return [was, PRAYERS_DAY]; });
+  __go({ json: async () => ({ code: 200, data: { timings: T, date: { gregorian: { date: '20-12-2026' } } } }) }); for (let i = 0; i < 40; i++) await 0;   // the page's own steps after an answer (its clock stands)
+  return [was, PRAYERS_DAY]; });
 check('yesterday\'s answer that comes late is dropped', moved[0].startsWith('23-12-2026') && moved[1] === moved[0], JSON.stringify(moved));
 await p.close();
 
