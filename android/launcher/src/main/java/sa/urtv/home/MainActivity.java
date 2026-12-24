@@ -1059,6 +1059,7 @@ public class MainActivity extends Activity {
         FrameLayout root = new FrameLayout(this);
         glowRoot = root;
         root.setBackgroundColor(GlassSource.look(this).base);   // the look's own solid colour, never black while something loads
+        if (LightStart.on()) root.setBackgroundColor(GlassStyle.of(GlassSource.lookName(this), false).base);   // R-765: no photo comes over it, and the clock and the words are light: the look's dark one, in the light look too
         homeRoot = root;
         // The home is built in code, so it inherits no direction from the window: set it here and
         // the pills, the favourites and the app rows all read from right to left.
