@@ -867,13 +867,13 @@
 النوع	Kind
 الخطف	Steal
 أول حرف ظاهر	First letter shown
-تلميح بنصف النقاط	Hint for half the points
+تلميح: أول حرف	Hint: first letter
 قولوا الكلمة بصوت عالي	Say the word out loud
 دور %s: قولوا الكلمة بصوت عالي	%s to play: say the word out loud
 تلميح	Hint
 خطف %s	Steal: %s
-قلتوا الكلمة؟ الصح بـ %s نقاط	Did you say the word? Right is worth %s points
-جواب %s صح؟ الصح بـ %s نقاط	Is %s's answer right? Right is worth %s points
+قلتوا الكلمة؟ الصح بنقطة	Did you say the word? Right is 1 point
+جواب %s صح؟ الصح بنقطة	Is %s's answer right? Right is 1 point
 
 الشهب	Meteors
 الروّاد	Pioneers
@@ -1487,7 +1487,7 @@
 نكشف الخانات وحدة وحدة: اتفقوا بصوت عالي، وعلّموا على جواب كل فريق بزر اختيار: صحيحة أو مكررة أو بدون. وزر أمثلة يساعدكم.	The boxes open one by one. Agree out loud and mark each team's answer with OK: right, same or none. The Examples button helps you.
 جملة ناقصة كلمة: قولوا الكلمة الصحيحة.	A sentence with a word missing: say the word.
 كل فريق يكتب الكلمة من جواله. الصح ينحسب على طول، وغيره يحكم فيه اللي معه الريموت.	Each team types the word on its phone. A right word counts at once; whoever has the remote judges the rest.
-صح: 10 نقاط، وبعد التلميح 5. الخطف: 5 للفريق اللي خطف.	Right: 10 points, 5 after the hint. Steal: 5 to the team that stole it.
+الجواب الصح بنقطة، حتى بعد التلميح. والغلط ما عليه شيء. والخطف: نقطة للفريق اللي خطف.	A right answer is 1 point, even after the hint. A wrong one costs nothing. Steal: 1 point to the team that stole it.
 بعد آخر سؤال (5 أو 10 أو 15) يفوز الأعلى نقاطًا.	After the last question (5, 10 or 15) the highest score wins.
 اختاروا النوع (حكمة ومثل، معلومة) وعدد الفرق والأسئلة والوقت، ثم اضغطوا ابدأ. وتقدر تلعب لحالك وتكسر رقمك.	Choose the kind (sayings, facts), the number of teams, the questions and the time, then Start. You can also play on your own and beat your best.
 تطلع جملة وفيها فراغ، والفريق اللي عليه الدور يقول الكلمة قبل ما يخلص الوقت.	A sentence comes up with a blank, and the team whose turn it is says the word before the time runs out.

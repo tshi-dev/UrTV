@@ -1,0 +1,23 @@
+#!/usr/bin/env python3
+"""The last points of the games' plan (REGRESSIONS R-925 to R-931): one question for one team is one point, a round can be played with no clock and still ends,
+the characters are chosen with the remote, the five older games have real sounds, and the lines say plainly what happens."""
+import re, sys
+from pathlib import Path
+ROOT = Path(__file__).resolve().parent.parent
+APP = ROOT / "android/app/src/main/java/sa/urtv/screensaver"
+failed = 0
+def check(what, ok, extra=""):
+    global failed
+    print(("PASS " if ok else "FAIL ") + what + ("" if ok else "  -> " + str(extra)))
+    if not ok: failed += 1
+def src(n): return (APP / n).read_text(encoding="utf-8")
+tsv = dict(l.split("\t")[:2] for l in (ROOT / "i18n/en/saver.tsv").read_text(encoding="utf-8").splitlines() if "\t" in l)
+reg, mw, mwa = src("GameRegistry.java"), src("MissingWord.java"), src("MissingWordActivity.java")
+
+# ---- R-925: one point
+how = next(l for l in reg.splitlines() if l.strip().startswith('{"missing-word",'))
+points = re.findall(r'"((?:[^"\\]|\\.)*)"', how)[3]
+check("R-925: the missing word: right is one point, with the hint too, and a steal is one point: one number in the rules, no other", "static final int POINT = 1;" in mw and not re.search(r"\bRIGHT = 10|HINT_COST|worth\(\)", mw + mwa))
+check("R-925: the page of the rules says one point and no 10 or 5, in both languages", points.startswith("الجواب الصح بنقطة") and not re.search(r"\d", points) and "1 point" in tsv[points] and not re.search(r"\b(5|10)\b", tsv[points]), points)
+check("R-925: the hint and the verdict say it on the screen; the results kept at 10 a word are not measured against the new ones", 'S.t("تلميح: أول حرف")' in mwa and "الصح بـ %s" not in mwa and mwa.count("الصح بنقطة") == 2 and 'kind = "point." +' in mwa)
+sys.exit(1 if failed else 0)

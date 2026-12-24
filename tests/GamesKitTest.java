@@ -263,20 +263,20 @@ public class GamesKitTest {
             && new MissingWord.Item("x", "fact", 1, false, new String[]{"a ___", "a ___"}, new String[]{"الفرج", "Relief"}).firstLetter(true).equals("R"));
 
         MissingWord.Engine e = new MissingWord.Engine(2, ten.subList(0, 4), true);
-        check("missing word: the first team is asked the first statement", e.phase == MissingWord.Engine.Phase.ASK && e.turn == 0 && e.index == 0 && e.total() == 4 && e.worth() == 10);
+        check("missing word: the first team is asked the first statement", e.phase == MissingWord.Engine.Phase.ASK && e.turn == 0 && e.index == 0 && e.total() == 4);
         e.judge(MissingWord.Engine.CORRECT);
         check("missing word: no verdict before the word is shown", e.index == 0 && e.score.points[0] == 0);
         e.reveal(); e.judge(MissingWord.Engine.CORRECT);
-        check("missing word: right = 10, then the next team's turn with the next statement", e.score.points[0] == 10 && e.turn == 1 && e.index == 1 && e.lastSide == 0 && e.lastPoints == 10);
-        check("missing word: the hint is once per statement and halves the points", e.hint() && !e.hint() && e.worth() == 5);
+        check("missing word (R-925): right = 1 point, then the next team's turn with the next statement", e.score.points[0] == 1 && e.turn == 1 && e.index == 1 && e.lastSide == 0 && e.lastPoints == 1);
+        check("missing word: the hint is once per statement", e.hint() && !e.hint());
         e.reveal();
         check("missing word: no hint once the word is shown", !e.hint());
         e.judge(MissingWord.Engine.CORRECT);
-        check("missing word: right after the hint = 5; the hint is new for the next statement", e.score.points[1] == 5 && !e.hinted && e.turn == 0);
+        check("missing word (R-925): right after the hint is still 1 point; the hint is new for the next statement", e.score.points[1] == 1 && !e.hinted && e.turn == 0);
         e.reveal(); e.judge(MissingWord.Engine.STOLEN);
-        check("missing word: stolen = 5 to the NEXT team, nothing to the team whose turn it was", e.score.points[1] == 10 && e.score.points[0] == 10 && e.lastSide == 1);
+        check("missing word (R-925): stolen = 1 point to the NEXT team, nothing to the team whose turn it was", e.score.points[1] == 2 && e.score.points[0] == 1 && e.lastSide == 1);
         e.reveal(); e.judge(MissingWord.Engine.WRONG);
-        check("missing word: wrong = 0, and after the last statement the game ends", e.phase == MissingWord.Engine.Phase.END && e.current() == null && e.score.tie() && e.lastSide == -1);
+        check("missing word: wrong = nothing, and after the last statement the game ends", e.phase == MissingWord.Engine.Phase.END && e.current() == null && e.score.points[0] == 1 && e.score.points[1] == 2 && e.lastSide == -1);
         MissingWord.Engine solo = new MissingWord.Engine(1, ten, true);
         solo.reveal(); solo.judge(MissingWord.Engine.STOLEN);
         check("missing word: one team alone: nothing to steal", !solo.canSteal() && solo.score.points[0] == 0 && solo.turn == 0 && solo.index == 1);

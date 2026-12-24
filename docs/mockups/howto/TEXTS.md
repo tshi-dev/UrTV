@@ -36,7 +36,7 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 3. زر تلميح (مرة لكل سؤال) يبيّن أول حرف، وزر اكشف الكلمة يبيّن الجواب. / The Hint button (once a question) shows the first letter, and Show the word shows the answer.
 4. اللي معه الريموت يختار صح أو غلط، ومع الخطف يجرّب فريق ثاني. / Whoever has the remote marks it right or wrong. With steal on, another team tries.
 **بالجوالات** كل فريق يكتب الكلمة من جواله. الصح ينحسب على طول، وغيره يحكم فيه اللي معه الريموت. / Each team types the word on its phone. A right word counts at once; whoever has the remote judges the rest.
-**النقاط** صح: 10 نقاط، وبعد التلميح 5. الخطف: 5 للفريق اللي خطف. / Right: 10 points, 5 after the hint. Steal: 5 to the team that stole it.
+**النقاط** الجواب الصح بنقطة، حتى بعد التلميح. والغلط ما عليه شيء. والخطف: نقطة للفريق اللي خطف. / A right answer is 1 point, even after the hint. A wrong one costs nothing. Steal: 1 point to the team that stole it.
 **النهاية** بعد آخر سؤال (5 أو 10 أو 15) يفوز الأعلى نقاطًا. / After the last question (5, 10 or 15) the highest score wins.
 
 ## 4. واحد مو معنا (The Odd One Out)

@@ -138,11 +138,11 @@ final class MissingWord {
 
     /**
      * One game. A turn: the statement with its blank is shown to the team whose turn it is; it says the word aloud (a hint, once, shows the first letter
-     * and halves the points); OK shows the word, and the host says how it went: right (10, or 5 after the hint), stolen (only with «الخطف» on and two or
-     * more teams: the NEXT team said the right word before the reveal, 5 to it), or wrong (0). Then the next team's turn with the next statement.
+     * and costs nothing); OK shows the word, and the host says how it went: right (one point), stolen (only with «الخطف» on and two or
+     * more teams: the NEXT team said the right word before the reveal, one point to it), or wrong (nothing). One question for one team is one point. Then the next team's turn with the next statement.
      */
     static final class Engine {
-        static final int RIGHT = 10, HINT_COST = 5, STEAL = 5;
+        static final int POINT = 1;
         static final int WRONG = 0, CORRECT = 1, STOLEN = 2;
 
         enum Phase { ASK, SHOWN, END }
@@ -159,8 +159,6 @@ final class MissingWord {
         int total() { return items.size(); }
         boolean canSteal() { return steal; }
         int stealer() { return score.after(turn); }
-        /** what a right answer is worth now */
-        int worth() { return hinted ? RIGHT - HINT_COST : RIGHT; }
 
         /** «تلميح»: once per statement, before the word is shown */
         boolean hint() { if (phase != Phase.ASK || hinted) return false; hinted = true; return true; }
@@ -171,8 +169,8 @@ final class MissingWord {
         void judge(int verdict) {
             if (phase != Phase.SHOWN) return;
             score.newRound(); lastPoints = 0; lastSide = -1;
-            if (verdict == CORRECT) { lastPoints = worth(); lastSide = turn; }
-            else if (verdict == STOLEN && steal) { lastPoints = STEAL; lastSide = stealer(); }
+            if (verdict == CORRECT) { lastPoints = POINT; lastSide = turn; }
+            else if (verdict == STOLEN && steal) { lastPoints = POINT; lastSide = stealer(); }
             if (lastSide >= 0) score.add(lastSide, lastPoints);
             index++; hinted = false; turn = score.after(turn);
             phase = index >= items.size() ? Phase.END : Phase.ASK;

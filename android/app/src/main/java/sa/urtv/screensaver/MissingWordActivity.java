@@ -55,9 +55,9 @@ public class MissingWordActivity extends GameActivity {
     @Override protected int namesCount() { return TEAMS[chips.picked("teams")]; }
     @Override protected void onPauseChanged(boolean paused, long now) { if (paused) clock.pause(now); else clock.resume(now); }
     @Override protected void onEndRound() { if (game != null) { game.finish(); clock.stop(); end(false); } }
-    /** `whole`: every statement was played. One side alone (someone by themselves, or one phone) has its best result kept, for these settings; a round that was cut short is not a result. */
+    /** `whole`: every statement was played. One side alone (someone by themselves, or one phone) has its best result kept, for these settings; a round that was cut short is not a result. ("point.": the results kept when a right word was worth 10 are not measured against these.) */
     private void end(boolean whole) {
-        String kind = "one." + game.total() + "." + MissingWord.SECONDS[chips.picked("time")] + "." + MissingWord.DECKS[chips.picked("deck")] + (chips.picked("kids") == 1 ? ".kids" : ""); int old = GamePrefs.best(this, id() + "." + kind);
+        String kind = "point." + game.total() + "." + MissingWord.SECONDS[chips.picked("time")] + "." + MissingWord.DECKS[chips.picked("deck")] + (chips.picked("kids") == 1 ? ".kids" : ""); int old = GamePrefs.best(this, id() + "." + kind);
         more = whole && game.score.n == 1 ? bestLine(kind, game.score.points[0], pointsWord(old)) : null;
         if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون"));
         go(Screen.END); play(QuizSound.FANFARE);
@@ -186,11 +186,11 @@ public class MissingWordActivity extends GameActivity {
             long total = MissingWord.SECONDS[chips.picked("time")] * 1000L; bar = new TimeBar(w, 18, scene.box(w, 18, 1920 - x - w, 562), GameLook.soft(GameLook.WORD, 0x66), total); bar.set(timeUp ? 0 : clock.leftMs(System.currentTimeMillis()));
             String line = timeUp ? S.t("خلص الوقت") : onPhones() ? S.t("الكلمة تنكتب في جوال %s", team) : S.t("قولوا الكلمة بصوت عالي");
             root.addView(centered(line, fitLine(line, 56, w), timeUp ? GameLook.LAMP : GameLook.WHITE, true), at(w, 90, x, 596));
-            String[] l = {S.t("اكشف الكلمة"), game.hinted ? S.t("أول حرف ظاهر") : S.t("تلميح بنصف النقاط")};
+            String[] l = {S.t("اكشف الكلمة"), game.hinted ? S.t("أول حرف ظاهر") : S.t("تلميح: أول حرف")};
             pills(l, sel, x, w, 712); if (game.hinted) root.getChildAt(root.getChildCount() - 1).setAlpha(.5f);
             hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), sel == 0 ? S.t("اكشف الكلمة") : S.t("تلميح"), S.t("رجوع"), S.t("إيقاف مؤقت"));
         } else {
-            String line = one ? S.t("قلتوا الكلمة؟ الصح بـ %s نقاط", num(game.worth())) : S.t("جواب %s صح؟ الصح بـ %s نقاط", team, num(game.worth()));
+            String line = one ? S.t("قلتوا الكلمة؟ الصح بنقطة") : S.t("جواب %s صح؟ الصح بنقطة", team);
             root.addView(centered(line, fitLine(line, 56, w), GameLook.WHITE, true), at(w, 90, x, typed == null ? 580 : 556));
             if (typed != null) { String t = S.t("جواب %s: %s", team, typed); root.addView(centered(clip(t, 44, w - 40), 44, GameLook.LAMP, false), at(w, 70, x, 636)); }
             pills(game.canSteal() ? new String[]{S.t("صح"), S.t("خطف %s", names[game.stealer()]), S.t("غلط")} : new String[]{S.t("صح"), S.t("غلط")}, sel, x, w, 712);
