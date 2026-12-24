@@ -191,6 +191,9 @@ def ours_in_front(secs=20):
         time.sleep(1)
     time.sleep(4)   # one that came and was taken away again does not count
     f = front()
+    if f.startswith(ours) and STATE.get("factory") and "key" in STATE["factory"]["habit"]:   # Android 11 and older hold this maker's home back for 5 s after Home: it comes now, and ours has to come back over it
+        time.sleep(7)
+        f = front()
     return f.startswith(ours), f
 
 
@@ -450,10 +453,10 @@ def setup(refuse=False):
             went = off_apps() - before
             timer = "timer runs" if "sleep 1500" in out("ps -A -o ARGS 2> /dev/null") else "NO TIMER"
             shot(f"12-{tag}-after-clearing")
-            if refuse:
-                time.sleep(2)
-                refused = to_no()
-        if not refused:
+        if refuse and not refused and timer and trust()[1] == "KEYS_AFTER":   # the page may be under the maker's home for a moment: the person waits for it, and answers nothing else there
+            time.sleep(2)
+            refused = to_no()
+        elif not refused:
             trial_step(done)
         f = front()
         if "SetupActivity" in f or TRIAL in f or trust()[0] == "TRIAL":

@@ -16,6 +16,8 @@ def make():
     t = {"home": pkg, "google home": r.choice(["off", "gone", "off", "on"]), "habit": r.choice(["none", "none", "boot", "boot", "key", "boot key"]),
          "density": r.choice([0, 0, 160, 213, 240, 320]), "no google": r.random() < .35, "no text to speech": r.random() < .4,
          "clock": r.choice(["Asia/Shanghai", "Asia/Riyadh", "GMT", "America/New_York"]), "processes": r.choice([0, 0, 2, 4])}
+    if os.environ.get("CELL_FACTORY") in ("a", "b", "c", "d") and "key" not in t["habit"]:   # the hardest habit, always on Android 8 to 11: those hold such a home back for 5 s after Home (R-705)
+        t["habit"] = "key" if t["habit"] == "none" else t["habit"] + " key"
     o = adb("install", "-r", "-g", f"{APKS}/factory-{n}.apk")[1]
     if "Success" not in o:
         result("0 factory TV", "BROKEN", o[:300])

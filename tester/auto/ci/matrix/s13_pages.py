@@ -39,7 +39,7 @@ def look(name, own=True):
         bad.append(f"{front()} is in front, not ours")
     if blank(s):
         bad.append(f"an empty screen ({s[0]:.0%} black)")
-    marks = [t for n in ns for t in n[:2] if t and MARKS.search(t)]
+    marks = [t for n in ns for t in n[:2] if t and MARKS.search(t) and "ﷺ" not in t]   # a hadith stands as its source has it: its marks say where the Prophet's own words begin
     if marks and not any(k in name for k in KEEPS):
         bad.append("marks are left: " + " / ".join(dict.fromkeys(marks))[:300])
     if ns and not any(n[4] for n in ns):
