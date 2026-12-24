@@ -132,6 +132,22 @@ public final class SaverCardsRun {
     say("kept: «خلّ بطاقاتي» after a design without cards: the cards are there", p.homePanel(), "hourly");
 
     sp.m.clear();
+    p.setPreset("tvos");
+    p.setHomeLayout("classic");
+    p.setHomeClock("glass");
+    p.setPreset("calm");
+    p.setPreset("tvos");
+    say("kept: the layout is the look itself: tvOS chosen again is tvOS, with the other change", p.lookKey() + " " + p.homeLayout() + " " + p.homeClock(), "tvos tvos glass");
+    p.setHomeLayout("classic");
+    say("kept: ...and so does its picture", p.lookOf("couch")[0], "couch");
+    p.chooseLook("tvos", false);
+    say("kept: OK on the look that is on gives its layout back and nothing else goes", p.homeLayout() + " " + p.homeClock(), "tvos glass");
+    sp.m.put("presetMine_couch", "layout=classic\nclock=plain");
+    say("kept: what build 739 kept of a layout is not shown", p.lookOf("couch")[0] + " " + p.lookOf("couch")[2], "couch plain");
+    p.setPreset("couch");
+    say("kept: ...nor used", p.homeLayout() + " " + p.homeClock(), "couch plain");
+
+    sp.m.clear();
     p.setPreset("couch-prayers");
     p.setHomeClock("plain");
     p.setPreset("couch");

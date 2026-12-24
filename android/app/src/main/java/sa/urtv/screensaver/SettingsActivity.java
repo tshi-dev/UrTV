@@ -1647,7 +1647,7 @@ public class SettingsActivity extends Activity {
     /** a mix chosen: applied as a look is, and drawn again here (4.4 beta 2: a look never changes the settings screen; «شكل شاشة الإعدادات» does) */
     private void applyCombo(String key) {
         String style = prefs.settingsStyle();
-        if (!key.equals(prefs.lookKey())) prefs.setCombo(key);   // R-774
+        prefs.chooseLook(key, false);   // R-774
         afterLook(style);
     }
 
@@ -1655,7 +1655,7 @@ public class SettingsActivity extends Activity {
     private void applyPreset(String key) { applyPreset(key, false); }
     private void applyPreset(String key, boolean noCards) {
         String style = prefs.settingsStyle();
-        if (noCards || !key.equals(prefs.lookKey())) prefs.setPreset(key, noCards);   // R-774: OK on the look that is on throws nothing of the person's away
+        prefs.chooseLook(key, noCards);   // R-774: OK on the look that is on throws nothing of the person's away
         simpleNote();
         afterLook(style);
     }

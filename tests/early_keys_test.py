@@ -23,7 +23,7 @@ def body(head):
     return "" if i < 0 else main[i:main.index("\n    }\n", i)]
 
 show, key, go, disp = body("    private void showApps(List<App> all, String[] wanted, int gen) {"), body("    private boolean earlyKey(KeyEvent e) {"), body("    private void earlyGo() {"), body("    private boolean dispatchKey(KeyEvent e) {")
-reset = "if (cardByPkg.isEmpty()) keyedSinceHome = false;"
+reset = "if (cardByPkg.isEmpty() && !walkedEarly) keyedSinceHome = false;"
 check("a key pressed before any app was on the home chose no place: showApps forgets it before it asks for the place to keep, so the first favourite takes the focus",
       reset in show and show.index(reset) < show.index("FocusKeep.keep(keyedSinceHome") < show.index("cardByPkg.clear();"))
 check("…only then: with an app on the home (the row or the grid) the person's place is kept as before", show.count("keyedSinceHome = ") == 1)
@@ -31,6 +31,8 @@ check("the first favourite is where Android itself looks for a first focus, befo
       "dockCards.get(0).setFocusedByDefault(true);" in show and show.index("setFocusedByDefault(true)") < show.index("appsShown = true;"))
 check("the keys wait only while no app has come, not on the bar while it has the focus, not when the apps' list failed",
       "!appsShown && listFails == 0 && !nudgeCard.hasFocus() && !nudgeLater.hasFocus();" in key)
+check("a key that did go through before the apps came (it took too long, the list failed, the bar had the focus) chose a place, and it is kept once",
+      "if (!appsShown && e.getAction() == KeyEvent.ACTION_DOWN && EarlyKeys.walks(e.getKeyCode())) walkedEarly = true;" in key and show.index(reset) < show.index("walkedEarly = false;") < show.index("FocusKeep.keep("))
 early = "if (earlyKey(e)) return true;"
 check("they are asked before anything that acts on a key, after the adhan, a reminder and a card in the hand",
       early in disp and disp.index("if (adhanTakes(e)) return true;") < disp.index("reminder.key(e)") < disp.index("cardKey(e)") < disp.index(early) < disp.index("VoiceKeys.is("))
@@ -48,5 +50,5 @@ with tempfile.TemporaryDirectory() as tmp:
     if r.returncode == 0:
         r = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.EarlyKeysRun"], capture_output=True, text=True)
         print(r.stdout, end="")
-        failed += r.returncode != 0 or r.stdout.count("PASS ") != 11
+        failed += r.returncode != 0 or r.stdout.count("PASS ") != 12
 sys.exit(1 if failed else 0)

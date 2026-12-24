@@ -1375,7 +1375,7 @@ final class Prefs {
     private String remindersParam() {
         List<String> lines = new ArrayList<>();
         for (Task t : tasks())
-            if (Reminders.has(t) && t.where != 2) lines.add(t.id + "|" + Reminders.fireAt(t) + "|" + t.due + "|" + t.repeat + "|" + (t.sound ? 1 : 0) + "|" + t.where + "|" + t.text.replace('|', ' '));
+            if (Reminders.has(t) && t.where != 2) lines.add(t.id + "|" + Reminders.fireAt(t) + "|" + t.due + "|" + t.repeat + "|" + (t.sound ? 1 : 0) + "|" + t.where + ":" + t.before + "|" + t.text.replace('|', ' '));
         return lines.isEmpty() ? "" : "&rem=" + Uri.encode(join(lines, "\n"));
     }
 
@@ -1812,10 +1812,15 @@ final class Prefs {
         if ("tv".equals(at)) return;
         StringBuilder b = new StringBuilder();
         if (!at.equals(next)) {
-            for (String f : changedFields()) b.append(f).append('=').append(presetField(f)).append('\n');
+            for (String f : changedFields()) if (!"layout".equals(f)) b.append(f).append('=').append(presetField(f)).append('\n');   // never the layout: it is the look itself (tvOS came back with the ordinary home)
             if (full != null && !full.equals(settingsStyle())) b.append("settings=").append(settingsStyle()).append('\n');
         }
         if (b.length() == 0) sp.edit().remove(MINE + at).apply(); else sp.edit().putString(MINE + at, b.toString()).apply();
+    }
+    /** OK on a look: the one that is on keeps all the person changed, and gets its own layout back when that was changed (R-774) */
+    void chooseLook(String key, boolean noCards) {
+        if (noCards || !key.equals(lookKey())) { setPreset(key, noCards); return; }
+        for (String line : sp.getString("presetApplied", "").split("\n")) if (line.startsWith("layout=") && changedFields().contains("layout")) { setLookPart("layout", line.substring(7)); return; }
     }
     /** the cards the person had on that look, which come back with it; null: none kept, or it is the look that is on */
     List<String> keptCards(String key) {
@@ -1831,6 +1836,7 @@ final class Prefs {
                 if (!cards) continue;   // the person's answer about the cards is newer
                 sp.edit().remove("homePanelMine").remove("fitNote").apply();   // these are what was on this look: nothing is swapped, no note of it
             }
+            if ("layout".equals(f)) continue;   // kept by build 739 only
             if (!"settings".equals(f)) { setPresetField(f, v); continue; }
             if (!sp.contains("settingsStyleBefore")) sp.edit().putString("settingsStyleBefore", settingsStyle()).apply();
             sp.edit().putString("settingsStyle", v).apply();
@@ -1989,7 +1995,7 @@ final class Prefs {
         if (before != null) for (String line : before.split("\n")) { int eq = line.indexOf('='); if (eq > 0) v.put(line.substring(0, eq), line.substring(eq + 1)); }
         int i = java.util.Arrays.asList(PRESETS).indexOf(key);
         if (i > 0 || (i == 0 && before == null)) for (int k = 0; k < PRESET_FIELDS.length; k++) if (PRESET_VALUES[Math.max(0, i)][k] != null) v.put(PRESET_FIELDS[k], PRESET_VALUES[Math.max(0, i)][k]);
-        if (!key.equals(lookKey())) for (String line : sp.getString(MINE + key, "").split("\n")) { int eq = line.indexOf('='); if (eq > 0) v.put(line.substring(0, eq), line.substring(eq + 1)); }   // R-774
+        if (!key.equals(lookKey())) for (String line : sp.getString(MINE + key, "").split("\n")) { int eq = line.indexOf('='); if (eq > 0 && !line.startsWith("layout=")) v.put(line.substring(0, eq), line.substring(eq + 1)); }   // R-774
         return new String[] {v.get("layout"), v.get("bg"), v.get("clock"), v.get("apps"), v.get("appearance"), v.get("cards")};
     }
 

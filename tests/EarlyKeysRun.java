@@ -37,6 +37,7 @@ public final class EarlyKeysRun {
         k = new EarlyKeys();
         for (int i = 0; i < 200; i++) press(k, left, true, i);
         check("a finger that does not stop: a few steps, never an error", k.steps().length == EarlyKeys.MAX);
+        check("the keys that choose a place: the arrows and every OK, not Back or a volume key", EarlyKeys.walks(up) && EarlyKeys.walks(right) && EarlyKeys.walks(ok) && EarlyKeys.walks(66) && EarlyKeys.walks(160) && EarlyKeys.walks(96) && !EarlyKeys.walks(4) && !EarlyKeys.walks(24));
         System.exit(failed == 0 ? 0 : 1);
     }
 }

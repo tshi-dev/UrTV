@@ -137,7 +137,7 @@ public final class LookPanelActivity extends Activity {
             CouchStyle.focus(v, has, CouchStyle.SEC_SCALE);
             if (has) rest(() -> preview(prefs.lookOf(key)));
         });
-        c.setOnClickListener(v -> { ui.removeCallbacksAndMessages(null); prefs.setPreset(key); previewing = false; build(); });
+        c.setOnClickListener(v -> { ui.removeCallbacksAndMessages(null); prefs.chooseLook(key, false); previewing = false; build(); });
         return c;
     }
 

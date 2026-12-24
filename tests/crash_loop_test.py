@@ -46,7 +46,7 @@ check("SafeActivity and its page: plain views only (no WebView, no provider); th
 check("4.3.5 review F1: SafeActivity never touches our place as the default home (on Android 9 nothing could put it back)", "clearPackagePreferredActivities" not in safe)
 check("4.3.5 review F2: «افتح الشاشة الأصلية» opens a real stock home (StockHome.real); none left: no button, the person's apps instead, and the first button has the focus",
       "StockHome.next(names, gone);" in safe and "page(TITLE, BODY, hasStock() ? new Button[] {stock} : new Button[0]);" in safe
-      and "if (!hasStock) { apps(); return; }" in safe and "want = stop(SafePlan.first(" in look)
+      and "if (!hasStock) { apps(); return; }" in safe and "SafePlan.first(sheet.keys.size(), cells.getChildCount())" in look)
 check("the try after it clears the count (in the rescue's process, with the home's own ended) and starts the home again", "CrashLoopStore.again(app, HomeCare.repair(app));" in safe and "n.slow = new long[0];" in rule and "CrashLoop n = cleared(); n.tryOut = true;" in rule and "MainActivity.class" in safe)
 check("SafeActivity is in the manifest, not exported", 'android:name=".SafeActivity"\n            android:exported="false"' in man)
 words = re.findall(r'S\.n\("([^"]+)"\)', safe)

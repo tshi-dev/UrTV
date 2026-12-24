@@ -193,7 +193,12 @@ public final class AllAppsActivity extends Activity {
             try { got = items(); }
             catch (RuntimeException | LinkageError | OutOfMemoryError e) {   // R-773: thrown out of here it ended the home's process: the page stays and asks again
                 android.util.Log.w("UrTVHome", "all apps: the list failed: " + e.getClass().getName());
-                runOnUiThread(() -> { if (alive && tries++ < TRIES) grid.postDelayed(() -> { if (alive) load(); }, AGAIN_MS); });
+                runOnUiThread(() -> {
+                    if (!alive) return;
+                    if (tries++ < TRIES) { grid.postDelayed(() -> { if (alive) load(); }, AGAIN_MS); return; }
+                    android.widget.Toast.makeText(this, S.t("التلفزيون ما عطانا التطبيقات، جرّب بعد شوي"), android.widget.Toast.LENGTH_LONG).show();   // never an empty page without a word
+                    finish();
+                });
                 return;
             }
             runOnUiThread(() -> {
