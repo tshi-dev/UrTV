@@ -41,7 +41,8 @@ No APK is published, but the TVs already fetch the new page (above). Do not leav
 3. The page itself is wrong, or the fix takes more than a few hours: tell the owner, and with their OK put the page of the last release back on
    master **with a stamp of now**. The old files as they were do not do: an app refuses a page whose stamp is older than its own
    (`PageStamp`; 4.3.8's page on its tag is older than the one in its APK), so the wrong page would stay on the TV. In a worktree of the last
-   `v*` tag: `URTV_BUILD=$(date -u +%Y%m%d%H%M%S) python3 src/build.py`, then commit only its `dist/tv.html` and `dist/tv-en.html` on master
+   `v*` tag: `URTV_BUILD=$(date -u +%Y%m%d%H%M%S) python3 src/build.py`, then commit only its `dist/tv.html` and `dist/tv-en.html` and the parts of
+   its code beside them (`dist/*.js`: an app from 4.5 on takes a page only together with its parts, all of one stamp, R-820) on master
    (`dist/` alone starts no APK build). TVs take it at their next check, within 6 hours of use. The fixed release needs a commit in `src/`
    later than that stamp, and its own `dist/` built after it, or the old page wins in the new app too.
 

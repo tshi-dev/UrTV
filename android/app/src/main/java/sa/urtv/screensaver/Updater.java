@@ -3,9 +3,7 @@ package sa.urtv.screensaver;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -143,12 +141,15 @@ final class Updater {
             if (etag != null && out.isFile()) con.setRequestProperty("If-None-Match", etag);
             int code = con.getResponseCode();
             sp.edit().putLong("lastCheck" + checkSuffix(lang), now).apply();
-            if (code == HttpURLConnection.HTTP_NOT_MODIFIED) return "الصفحة محدثة";
+            if (code == HttpURLConnection.HTTP_NOT_MODIFIED) {
+                mend(c, lang, out);
+                return "الصفحة محدثة";
+            }
             // no English page published yet (before it reaches master): the APK's own is used, which is no failure to show
             if (code == HttpURLConnection.HTTP_NOT_FOUND && !Tr.AR.equals(lang)) return "الصفحة محدثة";
             if (code != HttpURLConnection.HTTP_OK) return "تعذر التحديث (" + code + ")";
 
-            byte[] body = readAll(con.getInputStream());
+            byte[] body = PageParts.all(con.getInputStream());
             String head = new String(body, 0, Math.min(body.length, 4096), "UTF-8");
             String tail = new String(body, Math.max(0, body.length - 4096), Math.min(body.length, 4096), "UTF-8");
             // never swap in a truncated or wrong file
@@ -159,10 +160,10 @@ final class Updater {
 
             File dir = out.getParentFile();
             if (!dir.isDirectory() && !dir.mkdirs()) return "ما انحفظ";
-            File tmp = new File(dir, "page.tmp");
-            FileOutputStream fo = new FileOutputStream(tmp);
-            try { fo.write(body); } finally { fo.close(); }
-            if (!tmp.renameTo(out)) return "ما انحفظ";
+            // R-820: its parts come with it (Ramadan's countdown, the Eid, the matches): one that did not arrive leaves the old page, whole, until the next check
+            java.util.Map<String, byte[]> parts = PageParts.bring(new String(body, "UTF-8"), !Tr.AR.equals(lang), Updater::part);
+            if (parts == null) return "تعذر التحديث";
+            if (!PageParts.keep(out, body, parts)) return "ما انحفظ";
             sp.edit().putString(etagKey(lang), con.getHeaderField("ETag")).apply();
             return "تم التحديث";
         } catch (Exception e) {
@@ -170,6 +171,30 @@ final class Updater {
         } finally {
             if (con != null) con.disconnect();
         }
+    }
+
+    /** one of the page's parts, from the build's own branch as the page is; null when that branch has none */
+    static byte[] part(String file) throws java.io.IOException {
+        HttpURLConnection con = (HttpURLConnection) new URL(PhotoCache.REPO + "dist/" + file).openConnection();
+        try {
+            NetLog.count(String.valueOf(con.getURL()));   // G3: the request log (NetLog)
+            con.setConnectTimeout(15000);
+            con.setReadTimeout(30000);
+            int code = con.getResponseCode();
+            if (code == HttpURLConnection.HTTP_NOT_FOUND) return null;
+            if (code != HttpURLConnection.HTTP_OK) throw new java.io.IOException(String.valueOf(code));
+            return PageParts.all(con.getInputStream());
+        } finally {
+            con.disconnect();
+        }
+    }
+
+    /** the page is the newest but has not all its parts (an older app kept it, or the TV went off in the middle): they are asked for again, while it is the page that is shown */
+    private static void mend(Context c, String lang, File page) {
+        boolean en = !Tr.AR.equals(lang);
+        if (!PageStamp.newer(fileStamp(page), assetStamp(c, lang)) || PageParts.whole(page, en)) return;
+        java.util.Map<String, byte[]> parts = PageParts.bring(PageParts.read(page), en, Updater::part);
+        if (parts != null) PageParts.put(page.getParentFile(), parts);
     }
 
     /**
@@ -261,17 +286,5 @@ final class Updater {
         if (back) out.add(BACK_LINE);
         out.add("طريقة التحديث: اطلب من مساعد الذكاء الاصطناعي يحدّث تلفزيونك، وإعداداتك كلها تبقى.");
         return out.toArray(new String[0]);
-    }
-
-    private static byte[] readAll(InputStream in) throws java.io.IOException {
-        try {
-            ByteArrayOutputStream b = new ByteArrayOutputStream();
-            byte[] buf = new byte[16384];
-            int n;
-            while ((n = in.read(buf)) > 0) b.write(buf, 0, n);
-            return b.toByteArray();
-        } finally {
-            in.close();
-        }
     }
 }

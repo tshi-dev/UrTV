@@ -324,6 +324,7 @@ python3 tests/now_playing_test.py
 python3 tests/now_card_close_test.py   # 4.4 beta 4: Back closes «يُتلى الآن», paused 10 minutes it hides
 python3 tests/digits_text_test.py
 python3 tests/page_stamp_test.py
+python3 tests/page_parts_test.py   # R-820: a page that updated itself brings the parts of its code, all or nothing, from its own build's branch
 python3 tests/greeting_test.py
 python3 tests/greeting_name_test.py
 python3 tests/netgate_test.py
@@ -611,6 +612,7 @@ node tests/guests_page.test.mjs   # 4.5 «وضع الضيوف»: the pages opene
 node tests/guests_phone.test.mjs   # 4.5 «وضع الضيوف»: the phone's page for it: the Wi-Fi goes once and nothing of it stays or comes back, the PIN, both languages
 node tests/friday_place.test.mjs   # 4.5: where a photo was taken, one small line over nothing else; Friday's line in the adhkar card, from Fajr to Maghrib only
 node tests/khatma_card.test.mjs   # 4.5 «ختمة البيت», the card: the counted words, the ring of thirty, names of every kind, a goal gone by never said, every look, Arabic and English
+node tests/guests_doors.test.mjs   # R-813: with guests in the house the pages of the backup and of «صوري» say one kind line on a phone that is connected already
 node tests/khatma_phone.test.mjs   # 4.5 «ختمة البيت», the phone's page: taking, marking and undoing by one press, a part someone was faster to, the TV off, a small phone, both languages
 node tests/countdown_card.test.mjs   # 4.5 «العدّ التنازلي»: the salary and «حساب المواطن» with their weekend rule, several days at once, the nearest one big with its thin line
 node tests/couch_form.test.mjs   # 4.4 «كنبة»: every card in the one low form (#couch=1), nothing cut, Arabic and English
