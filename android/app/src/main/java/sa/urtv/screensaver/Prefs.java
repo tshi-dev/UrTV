@@ -869,18 +869,21 @@ final class Prefs {
     void setSearchPill(boolean v) { sp.edit().putBoolean("searchPill", v).apply(); }
     void setDateNum(boolean v) { sp.edit().putBoolean("dateNum", v).apply(); }
     void setFbHideDone(boolean v) { sp.edit().putBoolean("fbHideDone", v).apply(); }
-    /** 4.4 «تنبيه بداية المباراة»: at a followed club's kick-off a short whistle and a small notice (on, the default); its sound (the whistle or
-     *  «بدون صوت»), a goal and the final whistle (off), and «فوق تطبيق آخر» (off: the home and the screensaver only) */
-    boolean kickoff() { return sp.getBoolean("kickoff", true); }
+    /** 4.4 «تنبيه بداية المباراة»: at a followed club's kick-off a short whistle and a small notice (off until the person says yes, R-932); its sound (the
+     *  whistle or «بدون صوت»), a goal and the final whistle (off), and «فوق تطبيق آخر» (off: the home and the screensaver only). A yes to one of those three
+     *  is a yes to the alert, also one given in a test build where the alert was on by itself */
+    boolean kickoff() { return sp.getBoolean("kickoff", kickoffGoal() || kickoffEnd() || kickoffOver()); }
     void setKickoff(boolean v) { sp.edit().putBoolean("kickoff", v).apply(); }
     boolean kickoffWhistle() { return sp.getBoolean("kickoffWhistle", true); }
-    void setKickoffWhistle(boolean v) { sp.edit().putBoolean("kickoffWhistle", v).apply(); }
+    void setKickoffWhistle(boolean v) { kickoffPart("kickoffWhistle", v); }
     boolean kickoffGoal() { return sp.getBoolean("kickoffGoal", false); }
-    void setKickoffGoal(boolean v) { sp.edit().putBoolean("kickoffGoal", v).apply(); }
+    void setKickoffGoal(boolean v) { kickoffPart("kickoffGoal", v); }
     boolean kickoffEnd() { return sp.getBoolean("kickoffEnd", false); }
-    void setKickoffEnd(boolean v) { sp.edit().putBoolean("kickoffEnd", v).apply(); }
+    void setKickoffEnd(boolean v) { kickoffPart("kickoffEnd", v); }
     boolean kickoffOver() { return sp.getBoolean("kickoffOver", false); }
-    void setKickoffOver(boolean v) { sp.edit().putBoolean("kickoffOver", v).apply(); }
+    void setKickoffOver(boolean v) { kickoffPart("kickoffOver", v); }
+    /** one of the alert's own rows: turned on, the alert is on with it (it does nothing alone); turned off, the alert stays as it is */
+    private void kickoffPart(String key, boolean v) { sp.edit().putBoolean("kickoff", v || kickoff()).putBoolean(key, v).apply(); }
     /** what the launcher reads (the provider's column "kickoff"): "on|whistle|over", e.g. "1|whistle|0" */
     String kickoffColumn() { return (kickoff() ? "1" : "0") + "|" + (kickoffWhistle() ? "whistle" : "none") + "|" + (kickoffOver() ? "1" : "0"); }
     void setBackSaver(boolean v) { sp.edit().putBoolean("backSaver", v).apply(); }
@@ -1095,7 +1098,7 @@ final class Prefs {
             + (tasksPill() && partOff(Parts.TASKS) ? "&taskspill=0" : "")   // the tasks part off hides the button too
             + (partsOff().isEmpty() ? "" : "&off=" + partsOff())   // 4.4 «أجزاء UrTV»: the pages leave out what is off (only when one is)
             + (startSeen() ? "" : "&ask=1")   // 4.4 «ابدأ بـ» not answered yet: the home opens it once
-            + (homeRows() ? "" : "&rows=0")   // 4.4 «صفوف تحت المفضلة» off: only then, so the page's address is as before
+            + rowsPart()   // 4.4 «صفوف تحت المفضلة»: only when it is not the look's own default, so the page's address is as before
             + "&design=" + design() + "&bar=" + bar() + "&barat=" + barAt() + "&wx=" + wxAt()
             + "&adhanbar=" + (adhanBar() ? "1" : "0") + (adhanLead() == 15 ? "&adhanlead=15" : "")
             + "&yearstrip=" + (yearStrip() ? "1" : "0")
@@ -2099,8 +2102,12 @@ final class Prefs {
     void setPagesDark(boolean v) { sp.edit().putBoolean("pagesDark", v).apply(); }
     boolean watchNext() { return sp.getBoolean("watchNext", true); }
     void setWatchNext(boolean v) { sp.edit().putBoolean("watchNext", v).apply(); }
-    /** 4.4 «صفوف تحت المفضلة»: ▼ past the favourites shows rows of the apps by kind (the home's AppKinds); on by default, the home's fragment says «rows=0» only when off */
-    boolean homeRows() { return sp.getBoolean("homeRows", true); }
+    /** 4.4 «صفوف تحت المفضلة»: ▼ past the favourites shows rows of the apps by kind (the home's AppKinds). Until the person chooses it goes by the look: part of «كنبة»
+     *  and «tvOS», off in our first look, where ▼ goes to «كمّل المشاهدة» and the apps as in 4.3 (R-933). The home knows the same default
+     *  (ConfigSnapshot.rowsOn), so the fragment speaks only of another choice */
+    boolean homeRows() { return sp.getBoolean("homeRows", rowsByLook(homeLayout())); }
+    static boolean rowsByLook(String layout) { return "couch".equals(layout) || TVOS_LAYOUT.equals(layout); }
+    String rowsPart() { return homeRows() == rowsByLook(homeLayout()) ? "" : homeRows() ? "&rows=1" : "&rows=0"; }
     void setHomeRows(boolean v) { sp.edit().putBoolean("homeRows", v).apply(); }
     void setUpdateBell(boolean v) { sp.edit().putBoolean("updateBell", v).apply(); }
 

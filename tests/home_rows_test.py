@@ -89,15 +89,15 @@ check("«كمّل المشاهدة» is as it was: its own row, its wiring, its 
       and "loadTvRows();   // what one watched since" in main)
 
 # ---- the setting
-check("the setting: on by default, the fragment says «rows=0» only when off, the home reads it without a query (ConfigSnapshot.known)",
-      'boolean homeRows() { return sp.getBoolean("homeRows", true); }' in prefs and '+ (homeRows() ? "" : "&rows=0")' in prefs
-      and 'boolean rowsOn() { return fragment == null || !java.util.regex.Pattern.compile("(?:^|&)rows=0(?:&|$)").matcher(fragment).find(); }' in snap
+check("the setting: by the look until chosen (R-933, tests/off_until_yes_test.py), the fragment speaks only of another choice, the home reads it without a query (ConfigSnapshot.known)",
+      'boolean homeRows() { return sp.getBoolean("homeRows", rowsByLook(homeLayout())); }' in prefs and "+ rowsPart()" in prefs
+      and "rowsByLook(homeLayout)" in fn(snap, "boolean rowsOn()")
       and "ConfigSnapshot s = ConfigSnapshot.known();" in fn(main, "private boolean kindRowsWanted()"))
 check("off in the settings: the rows go at the next read, the focus handed back", "if (kindRevealed && !cfg.rowsOn()) clearKindRows();" in main)
 check("the settings row «صفوف تحت المفضلة» (SettingsHub ROWS, ORDER, SCOPES), the receiver's homerows, saver.sh homerows, show",
       'row("صفوف تحت المفضلة",' in settings and '{"صفوف تحت المفضلة", LOOK}' in hub and '"كمّل المشاهدة", "صفوف تحت المفضلة", H + "الساعة والنص"' in hub
       and '{"صفوف تحت المفضلة", "home"}' in hub and 'i.getStringExtra("homerows")' in recv and '"\\nhomerows: "' in recv
-      and "homerows) set1 homerows" in read(ROOT / "optimize/saver.sh") and "| صفوف تحت المفضلة | `optimize/saver.sh homerows off`" in read(ROOT / "docs/SETTINGS.md"))
+      and "homerows) set1 homerows" in read(ROOT / "optimize/saver.sh") and "| صفوف تحت المفضلة | `optimize/saver.sh homerows on`" in read(ROOT / "docs/SETTINGS.md"))
 
 print("FAILED: %d" % failed if failed else "all passed")
 sys.exit(1 if failed else 0)

@@ -3149,11 +3149,11 @@ public class MainActivity extends Activity {
     static final String KIND_TAG = "kind-row";
     private boolean kindToldOnce;   // the «not from the tray» log line, once per screen
 
-    /** the setting («صفوف تحت المفضلة», the screensaver's fragment says rows=0 when off), never in «الوضع البسيط» or an edit mode */
+    /** the setting («صفوف تحت المفضلة», ConfigSnapshot.rowsOn; before the first answer: by the look on the screen), never in «الوضع البسيط» or an edit mode */
     private boolean kindRowsWanted() {
         if (kindRowsBox == null || cleanShown || edit != null || appsEdit != null) return false;
         ConfigSnapshot s = ConfigSnapshot.known();   // never a query: this is the key's own thread
-        return s == null || s.rowsOn();
+        return s == null ? couch != null || tv != null : s.rowsOn();
     }
 
     /** ▼ on a favourite, or on the last row of «كمّل المشاهدة»: the rows are built now, so the focus finds them */
