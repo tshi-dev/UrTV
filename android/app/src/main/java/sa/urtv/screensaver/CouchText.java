@@ -35,8 +35,9 @@ final class CouchText {
         for (int len = 0; n < all && (n == 0 || len + v.get(n).length() <= 60); n++) len += v.get(n).length() + sep.length();
         if (n == all) return String.join(sep, v);
         if (n > 1 && n == all - 1) n--;   // «و٢ غيرها», never one name left out alone
-        String more = String.format(java.util.Locale.ROOT, "و%s غيرها", all - n);
-        return String.join(sep, v.subList(0, n)) + sep + more;
+        java.util.List<String> said = new java.util.ArrayList<>(v.subList(0, n));
+        said.add(String.format(java.util.Locale.ROOT, "و%s غيرها", all - n));
+        return String.join(sep, said);
     }
 
     /** the words after the state word: «مفعّل (أفق الليل من المغرب إلى الفجر)» gives «أفق الليل من المغرب إلى الفجر»; nothing when there are none */
