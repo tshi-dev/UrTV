@@ -204,6 +204,7 @@ public class MainActivity extends Activity {
             // a Wi-Fi broadcast redraws only when the minute moved (ClockTick); the settings are read on clockReads first, so the redraw on the
             // UI thread finds them in ConfigSnapshot's 3-second copy and never waits on the screensaver's process (a user report on 4.1: lag)
             if (!ClockTick.redraw(WifiManager.NETWORK_STATE_CHANGED_ACTION.equals(i.getAction()), clockDrawnAt, System.currentTimeMillis())) return;
+            handler.postDelayed(clockLate, CLOCK_LATE_MS);   // R-771
             final Context app = getApplicationContext();
             clockReads.execute(() -> {
                 ConfigSnapshot.read(app);
@@ -5509,6 +5510,17 @@ public class MainActivity extends Activity {
      */
     private boolean clockReading, clockFirstDone;
 
+    /**
+     * R-771: another app that holds the answer (the screensaver's process starting for ever, stuck or frozen by the TV) must not hold the time: when the minute has
+     * moved and nothing was drawn for it, it is drawn from the last answer this process has. The answer that comes later is drawn as always.
+     */
+    private static final long CLOCK_LATE_MS = 2_000;
+    private final Runnable clockLate = () -> {
+        if (isDestroyed() || isFinishing() || !resumed || !ClockTick.redraw(true, clockDrawnAt, System.currentTimeMillis())) return;
+        ConfigSnapshot known = ConfigSnapshot.known();
+        updateClock(known != null ? known : ConfigSnapshot.ui(this));
+    };
+
     private void updateClock() {
         if (!clockFirstDone) {
             clockFirstDone = true;
@@ -5518,6 +5530,7 @@ public class MainActivity extends Activity {
             // 4.4 QA-11: a cold process draws this once from the last real answer kept on disk (marked old, never a query); the read below follows at once
             updateClock(known != null ? known : ConfigSnapshot.ui(this));
         }
+        if (clockReading) clockLate.run();
         if (clockReading) return;
         clockReading = true;
         final android.content.Context app = getApplicationContext();
