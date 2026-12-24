@@ -196,7 +196,7 @@ def ours_in_front(secs=20):
 
 def stays(tag):
     """Home from another app, three times, then after two minutes"""
-    bad = []
+    bad, asked = [], 0
     for n in range(4):
         if n == 3:
             time.sleep(120)
@@ -204,12 +204,16 @@ def stays(tag):
         time.sleep(4)
         go_home()
         ok, f = ours_in_front()
+        if not ok and ".profile.chooser." in f and holder() == HOME and not asked:   # Google TV's «who is watching» in place of its home (as after a start, below): nobody answers it here; one more press has to bring ours
+            asked += 1
+            go_home()
+            ok, f = ours_in_front()
         if not ok:
             bad.append(f"press {n + 1}: {f}")
     look = shot(f"12-{tag.replace(' ', '-').replace(':', '')}")
     if blank(look):
         bad.append(f"{look[0]:.0%} black")
-    result(f"12 {tag}: Home opens UrTV", "FAIL" if bad else "PASS", "; ".join(bad) or f"4 of 4 presses, the last after two minutes; HOME resolves to {resolves()}, held by {holder()}, state {trust()[0]}")
+    result(f"12 {tag}: Home opens UrTV", "FAIL" if bad else "PASS", "; ".join(bad) or f"4 of 4 presses, the last after two minutes{', once after Google TV asked who is watching' if asked else ''}; HOME resolves to {resolves()}, held by {holder()}, state {trust()[0]}")
     return not bad
 
 

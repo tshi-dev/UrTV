@@ -91,12 +91,31 @@ def one(pkg, name, act, extra="", keys=()):
     return True
 
 
+def into():
+    """the settings with their sections at the side open on the section's name: OK goes to its rows"""
+    m = re.search(r'<node [^>]*focused="true"[^>]*bounds="\[(\d+),\d+\]\[(\d+),\d+\]"', out("uiautomator dump /sdcard/f.xml > /dev/null; cat /sdcard/f.xml", 60))
+    w = max([int(v) for v in re.findall(r"\d+", out("wm size").split(":")[-1])[:2]] or [1920])
+    if m and int(m[2]) - int(m[1]) < w * .36:
+        key("DPAD_CENTER", 8)
+        time.sleep(1.2)
+
+
+def rows_now(w):
+    """the words of the column the focus is in: what a question that opens in place of the rows changes"""
+    ns = dump("13-walk")
+    at = [n[2] for n in ns if n[4]]
+    return {n[0] for n in ns if n[0] and abs(n[2] - at[0]) < w * .3} if at else set()
+
+
 def dialogs(section):
     """OK on every row of one section: a question or list that opens over the page is photographed, then Back"""
     if not one(SAVER, f"settings-{section}", ".SettingsActivity", f"--es screen {section} --es hubAt {section}"):
         return
+    into()
     n0, got, last, still = windows(SAVER), 0, "", 0
+    w = max([int(v) for v in re.findall(r"\d+", out("wm size").split(":")[-1])[:2]] or [1920])
     for row in range(26):
+        was = rows_now(w)
         key("DPAD_CENTER", 8)
         time.sleep(1.6)
         if not front().startswith(f"{SAVER}/.SettingsActivity"):
@@ -104,6 +123,7 @@ def dialogs(section):
                 look(f"settings-{section}-{row:02d}-page")
             open_page(SAVER, ".SettingsActivity", f"--es screen {section} --es hubAt {section}")
             time.sleep(2)
+            into()
             for _ in range(row):
                 key("DPAD_DOWN", 8)
         elif windows(SAVER) > n0:
@@ -116,6 +136,13 @@ def dialogs(section):
                 time.sleep(1)
                 if windows(SAVER) <= n0:
                     break
+        elif was and len(was & rows_now(w)) < len(was) * .4:   # the Couch look: the question opens in place of the rows
+            bad, note, _ = look(f"settings-{section}-{row:02d}-in")
+            got += 1
+            if bad or note:
+                result(f"13 settings {section}, row {row}", "FAIL" if bad else "INFO", "; ".join(bad + note))
+            key("BACK", 8)
+            time.sleep(1)
         else:
             key("DPAD_CENTER", 8)   # a switch: as it was
             time.sleep(0.5)
