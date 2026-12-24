@@ -46,11 +46,12 @@ public final class Wide {
         panel.addView(words, new LinearLayout.LayoutParams(dp(a, headDp), -2));
         scroll = new ScrollView(a);
         scroll.setVerticalScrollBarEnabled(false);
+        scroll.setFocusable(false);   // its buttons are the stops; an empty list held a focus nobody saw
         list = new LinearLayout(a);   // its direction is the scroll's: some lists pin the other one (their D-pad ids)
         list.setOrientation(LinearLayout.VERTICAL);
         scroll.addView(list, new FrameLayout.LayoutParams(-1, -2));
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1f);
-        p.setMarginStart(dp(a, 32));
+        if (Dir.rtl()) p.rightMargin = dp(a, 32); else p.leftMargin = dp(a, 32);   // not «start»: that is read in the list's own direction, which some pages turn (English lost the gap)
         panel.addView(scroll, p);
     }
 

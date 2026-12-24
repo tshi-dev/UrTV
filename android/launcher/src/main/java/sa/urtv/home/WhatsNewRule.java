@@ -98,5 +98,8 @@ final class WhatsNewRule {
     }
 
     /** the page's title: «الجديد في ٤.٤» (the TV's digits) */
-    static String title(String version, boolean latin) { return S.n("الجديد في") + " " + DigitsText.convert(version, latin); }
+    static String title(String version, boolean latin) { return title(NEW_IN, version, latin); }
+    static final String NEW_IN = S.n("الجديد في");
+    /** {@code words}: NEW_IN in the person's language */
+    static String title(String words, String version, boolean latin) { return words + " " + DigitsText.convert(version, latin); }
 }

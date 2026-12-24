@@ -77,7 +77,7 @@ check("the box is always as wide as the safe area (Compact.BOX_W_DP) and as low 
       and "words.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));" in box and "colLp" not in srcs["SetupActivity"])
 check("the box's title is fixed above the words, which scroll inside it with a scroll bar that stays, and «⌄» while there is more",
       "title.setTextSize(TypedValue.COMPLEX_UNIT_SP, Compact.TITLE_SP);" in box and "scroll.setScrollbarFadingEnabled(false);" in box and 'more.setText("⌄");' in box
-      and "more.setVisibility(canScrollVertically(1) ? View.VISIBLE : View.INVISIBLE)" in box)
+      and "more.setVisibility(canScrollVertically(1) || isFocused() ? View.VISIBLE : View.INVISIBLE)" in box)
 rs = box[box.index("public boolean dispatchKeyEvent(KeyEvent e)"):box.index("View firstButtonInView()")]
 check("READ BEFORE FOCUS: with the words longer than the box, the reading area takes the focus first; DOWN scrolls them; only at their end does DOWN go to the button",
       "if (scroll.overflows()) { scroll.setFocusable(true); scroll.scrollTo(0, 0); scroll.focusSelf(); }" in box and "else if (button != null) button.requestFocus();" in box
@@ -166,4 +166,9 @@ page_src = text(ROOT / "src/template.html")
 check("R-696: Back and the arrows close the quick view's question with it; the installer names today's button",
       "if(MP.qv){ MP.qv = null; MP.ask = ''; MP.note = '';" in page_src and "if(/^Arrow/.test(k)) MP.ask = MP.note = '';" in page_src and "«جهّز كل شي»" not in text(ROOT / "optimize/install.sh"))
 check("R-696: the last two tries of the PIN are said as they are said", '"الرمز غلط، باقي محاولة وحدة"' in text(HOME / "Parental.java") and '"الرمز غلط، باقي محاولتين"' in text(HOME / "Parental.java"))
+bx, wd = text(HOME / "Box.java"), text(HOME / "Wide.java")
+check("R-697: while the words have the focus the arrow under them is a solid pill, seen to the end of the words; with nothing to press the words let the focus go",
+      "more.setBackground(has ? pill : null);" in bx and "canScrollVertically(1) || isFocused() ? View.VISIBLE" in bx and "else if (!read && now == scroll) scroll.setFocusable(false);" in bx and "scroll.setFocusable(false);" in wd)
+check("R-697: the list keeps its gap from the words in English too (some pages turn the list's own direction)", "if (Dir.rtl()) p.rightMargin = dp(a, 32); else p.leftMargin = dp(a, 32);" in wd)
+check("R-697: the tick of a focused row in a list of many has the row's ink", "t.setCompoundDrawableTintList(focusColors(look.text, look.onFocus));" in text(ROOT / "android/app/src/main/java/sa/urtv/screensaver/SettingsActivity.java"))
 sys.exit(1 if failed else 0)

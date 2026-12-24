@@ -96,12 +96,12 @@ public class ExtrasActivity extends Activity {
         forOverlay = getIntent() != null && "overlay".equals(getIntent().getStringExtra(EXTRA_FOR));
         col.addView(text(lead(getIntent() == null ? null : getIntent().getStringExtra(EXTRA_FOR)), 17, look.text, "Thmanyah-Medium", start), lp(0));
         // two columns (24 Dec 2026, the approved pictures): what comes with it, each beside its icon; then what Android asks, and the buttons
-        col.addView(Wide.item(this, look, R.drawable.ic_home, S.t("زر الرئيسية يرجّعك لتلفزيونك"), S.t("لو فتح التلفزيون شاشته الأصلية (أجهزة Google TV)")), lp(14));
-        col.addView(Wide.item(this, look, R.drawable.ic_phone, S.t("تكتب من جوالك داخل التطبيقات الثانية"), S.t("ومؤقت النوم يطفي الشاشة")), lp(12));
+        col.addView(Wide.item(this, look, R.drawable.ic_home, S.t("زر الرئيسية يرجّعك لتلفزيونك"), S.t("لو فتح التلفزيون شاشته الأصلية (أجهزة Google TV)")), lp(10));
+        col.addView(Wide.item(this, look, R.drawable.ic_phone, S.t("تكتب من جوالك داخل التطبيقات الثانية"), S.t("ومؤقت النوم يطفي الشاشة")), lp(8));
         col.addView(KeyButton.mayFilter() ? Wide.item(this, look, R.drawable.ic_settings, S.t("زر الإعدادات في الريموت يشتغل"), S.t("وأنت تشاهد فيديو HDR"))
-            : Wide.item(this, look, R.drawable.ic_lock, S.t("التطبيق المقفل يطلب الرمز"), S.t("لو فتحه زر في الريموت")), lp(12));
-        col.addView(Wide.item(this, look, R.drawable.ic_bell, S.t("تنبيه المباراة والإقامة"), S.t("يظهر فوق التطبيق اللي تشاهده")), lp(12));
-        col.addView(text(S.t("بعدها نفتح لك تسهيل الاستخدام عشان تشغّلها. تقدر تحذفها متى ما تبي، وتلفزيونك يشتغل بدونها."), 14, look.sub, "Thmanyah-Regular", start), lp(14));
+            : Wide.item(this, look, R.drawable.ic_lock, S.t("التطبيق المقفل يطلب الرمز"), S.t("لو فتحه زر في الريموت")), lp(8));
+        col.addView(Wide.item(this, look, R.drawable.ic_bell, S.t("تنبيه المباراة والإقامة"), S.t("يظهر فوق التطبيق اللي تشاهده")), lp(8));
+        col.addView(text(S.t("بعدها نفتح لك تسهيل الاستخدام عشان تشغّلها. تقدر تحذفها متى ما تبي، وتلفزيونك يشتغل بدونها."), 14, look.sub, "Thmanyah-Regular", start), lp(10));
         LinearLayout side = sa.urtv.home.setup.SideCol.fresh(page);   // it scrolls when large letters make it longer than the screen
         LinearLayout ask = Wide.panel(this, look);
         ask.addView(text(S.t("لو سألك Play Protect اختر تثبيت على أي حال. يسأل لأن الإضافة تستخدم تسهيل الاستخدام عشان تعرف أي تطبيق قدامك، وما تقرأ اللي تكتبه ولا ترسل شيئاً."),

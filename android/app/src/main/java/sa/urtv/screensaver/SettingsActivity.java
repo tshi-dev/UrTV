@@ -4811,7 +4811,10 @@ public class SettingsActivity extends Activity {
             else if (v instanceof android.widget.Button) t.setTextColor(focusColors(look.accent, look.accent));
             else if (!(v instanceof EditText)) t.setTextColor(focusColors(look.text, look.onFocus));   // the focus ink on a focused row
             else t.setTextColor(look.text);
-            if (v instanceof android.widget.CheckedTextView) ((android.widget.CheckedTextView) v).setCheckMarkTintList(focusColors(look.accent, look.onFocus));
+            if (v instanceof android.widget.CheckedTextView) {
+                ((android.widget.CheckedTextView) v).setCheckMarkTintList(focusColors(look.accent, look.onFocus));
+                if (android.os.Build.VERSION.SDK_INT >= 23) t.setCompoundDrawableTintList(focusColors(look.text, look.onFocus));   // the tick of a list of many is drawn beside the words: white on the white focused row
+            }
             if (!raw && !(v instanceof EditText)) {   // the numbers of the dialogs follow the «الأرقام» setting too
                 String was = t.getText().toString(), now = conv(was);
                 if (!now.equals(was)) t.setText(now);

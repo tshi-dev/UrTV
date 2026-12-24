@@ -36,7 +36,7 @@ check("the launcher reads it, and an older screensaver without the column means 
       'getColumnIndex("listen_pill")' in snap and 'listenPill = true' in snap and '"0".equals(cur.getString(l))) listenPill = false' in snap)
 row = settings.split('row("زر تلاوة وأذان"')[1].split("});")[0]
 check("the screensaver's settings have a row for it, and its help line says where the screen opens from when it is hidden",
-      "prefs.listenPill()" in row and "مخفي" in row and "تفتح شاشتها من هنا أو من بطاقة يُتلى الآن" in row, row)
+      "prefs.listenPill()" in row and "مخفي" in row and "تفتح شاشتها من خيار افتح تلاوة وأذان أو من بطاقة يُتلى الآن" in row, row)
 
 # ---- the home screen: out of the row, not just invisible
 apply = main.split("private void applyListenPill(boolean setting) {")[1].split("\n    }\n")[0]

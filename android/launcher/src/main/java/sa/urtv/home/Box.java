@@ -1,8 +1,10 @@
 package sa.urtv.home;
 
 import android.content.Context;
+import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -88,8 +90,21 @@ public final class Box {
         more.setTextColor(hintColor);
         more.setGravity(Gravity.CENTER);
         more.setVisibility(View.INVISIBLE);
-        words.addView(more, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(-2, -2);
+        mp.gravity = Gravity.CENTER_HORIZONTAL;
+        more.setMinWidth(dp(d, 56));
+        words.addView(more, mp);
         scroll.more = more;
+        // while the words have the focus the arrow under them is a solid pill, as a focused button is: the person sees where the D-pad stands
+        final GradientDrawable pill = new GradientDrawable();
+        pill.setCornerRadius(dp(d, 10));
+        pill.setColor(titleColor);
+        final boolean lightInk = Color.red(titleColor) * 3 + Color.green(titleColor) * 6 + Color.blue(titleColor) < 1280;
+        scroll.setOnFocusChangeListener((v, has) -> {
+            more.setBackground(has ? pill : null);
+            more.setTextColor(has ? lightInk ? 0xFFFFFFFF : 0xFF14161A : hintColor);
+            scroll.hint();
+        });
         ViewTreeObserver.OnScrollChangedListener s = scroll::hint;
         scroll.getViewTreeObserver().addOnScrollChangedListener(s);
         scroll.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
@@ -98,6 +113,7 @@ public final class Box {
             View now = page.findFocus();
             if (now != scroll) scroll.setFocusable(read);
             if (!read && (now == scroll || now == null) && scroll.then != null && scroll.then.isShown() && scroll.then.requestFocus()) scroll.setFocusable(false);   // the focus was given to the words before the page was laid out, or fell off a button drawn again (the update's page, 24 Dec 2026)
+            else if (!read && now == scroll) scroll.setFocusable(false);   // nothing to press on this page (it downloads): no focus is better than one nobody sees
         });
     }
 
@@ -186,7 +202,7 @@ public final class Box {
         /** the words are longer than the box */
         public boolean overflows() { return getChildCount() > 0 && getChildAt(0).getHeight() > getHeight() - getPaddingTop() - getPaddingBottom(); }
 
-        void hint() { if (more != null) more.setVisibility(canScrollVertically(1) ? View.VISIBLE : View.INVISIBLE); }
+        void hint() { if (more != null) more.setVisibility(canScrollVertically(1) || isFocused() ? View.VISIBLE : View.INVISIBLE); }
 
         @Override public boolean dispatchKeyEvent(KeyEvent e) {
             if (isFocused() && e.getAction() == KeyEvent.ACTION_DOWN) {
