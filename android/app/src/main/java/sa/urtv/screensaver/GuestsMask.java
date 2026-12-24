@@ -42,12 +42,17 @@ final class GuestsMask {
         app.sendBroadcast(new android.content.Intent(Prefs.CHANGED).setPackage(app.getPackageName()));
     }
 
+    private static boolean homeHere(Context c) {
+        try { c.getPackageManager().getPackageInfo("sa.urtv.home", 0); return true; } catch (android.content.pm.PackageManager.NameNotFoundException e) { return false; }
+    }
+
     /** the home's answer (a query to its process: only on a thread); -1 when it did not answer: as it last said */
     private static int ask(Context c) {
         Cursor q = null;
         try {
             q = c.getContentResolver().query(Uri.parse("content://sa.urtv.home.nowplaying/guests"), null, null, null, null);
-            return q == null || !q.moveToFirst() || q.getColumnIndex("guests") < 0 ? 0 : q.getInt(q.getColumnIndex("guests")) == 1 ? 1 : 0;   // no home here, or an older one: there is no such mode
+            if (q == null) return homeHere(c) ? -1 : 0;   // it is here and cannot answer now (it is being updated, or could not start): as it last said
+            return !q.moveToFirst() || q.getColumnIndex("guests") < 0 ? 0 : q.getInt(q.getColumnIndex("guests")) == 1 ? 1 : 0;   // an older home: there is no such mode
         } catch (RuntimeException e) {
             return -1;
         } finally { if (q != null) q.close(); }

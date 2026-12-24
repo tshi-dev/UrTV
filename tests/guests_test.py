@@ -92,6 +92,15 @@ check("the page opens from our own apps only", "OPEN_CLEAN" in man.split('".Gues
 hub = code(SAVER / "YourTvHubActivity.java")
 check("«نلعب؟» opens the games' list alone: Back from it is the guests' screen, never the hub or the settings", body(hub, "protected void onCreate(").index("QuizGamesActivity.class") < body(hub, "protected void onCreate(").index("CleanMask.state"))
 
+# ---- the second look's five points (24 Dec 2026)
+matches = body(code(HOME / "MatchesActivity.java"), "void openTeams()")
+check("«إعدادات فرقي» on the matches page is a door to our settings too: the PIN first", re.search(r"Parental\.guard\(this, .*ParentalPolicy\.targets\(ParentalPolicy\.OUR_SETTINGS, null\), \(\) -> \{\s*teamsOpened = true;\s*try \{ startActivity\(go\); \}", matches) and matches.count("startActivity(") == 1, matches)
+front = code(HOME / "Front.java")
+check("a page of the family that was left open is closed when it is brought back, not only when it is made", all("guests(a);" in body(front, f"public void {m}(") for m in ("onActivityCreated", "onActivityStarted")) and "GuestsRule.closes(" in body(front, "private static void guests("))
+check("the bar of an adhan and the card of a dua are reached with «up» from the guests' screen, so OK stops them", "dir == View.FOCUS_UP && above != null" in body(screen, "boolean arrow(") and re.search(r"View above = duaCard != null && duaCard\.showing\(\) \? duaCard\.stop : adhanBar\.getVisibility\(\) == View\.VISIBLE && adhanBar\.isFocusable\(\) \? adhanBar : null;\s*return guests\.key\(e\) \|\| guests\.arrow\(e, above\)", main))
+check("a home that is here and does not answer leaves the screensaver as it was, never «off»", "if (q == null) return homeHere(c) ? -1 : 0;" in body(mask, "private static int ask("))
+check("«شبكة بدون رقم سري» pressed by mistake forgets nothing: the password waits beside it, and only a whole one", 'if (open && WifiQr.check(n, p, false) != WifiQr.Check.OK) p = "";' in body(wifi, "static WifiQr.Check save("))
+
 if not shutil.which("javac"):
     print("SKIP guests: no javac here")
     sys.exit(1 if failed else 0)

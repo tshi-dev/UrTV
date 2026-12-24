@@ -124,8 +124,12 @@ public class MatchesActivity extends Activity {
         if (Parental.state(this).kids) return;   // kids mode: the settings are behind the PIN, not here
         // 4.3.2: the second app (it holds the teams and the leagues) is not installed: «ثبّت الجزء الثاني» opens, never nothing; back here the page is made again
         if (getPackageManager().resolveActivity(i, 0) == null) i = new android.content.Intent(this, InstallSaverActivity.class);
-        teamsOpened = true;
-        try { startActivity(i); } catch (RuntimeException e) { teamsOpened = false; }
+        // the teams chooser is a page of our settings, and Back from it is the settings themselves: the family PIN first, where one guards them («قفل الإعدادات», «وضع الضيوف»)
+        final android.content.Intent go = i;
+        Parental.guard(this, Parental.adhanFirst(this), S.t("الإعدادات"), ParentalPolicy.targets(ParentalPolicy.OUR_SETTINGS, null), () -> {
+            teamsOpened = true;
+            try { startActivity(go); } catch (RuntimeException e) { teamsOpened = false; }
+        }, () -> { });
     }
 
     @Override protected void onResume() {

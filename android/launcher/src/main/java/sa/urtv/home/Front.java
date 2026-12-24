@@ -24,14 +24,17 @@ final class Front implements Application.ActivityLifecycleCallbacks {
     /** the page in front (or being made) is the home screen, or the empty door it comes through (R-754: as dark, and nothing was counted there) */
     static boolean home() { Activity a = on != null ? on : making; return a instanceof MainActivity || a instanceof sa.urtv.home.setup.DoorActivity; }
 
+    /** «وضع الضيوف»: a page that is the family's own is never in front, whatever opened it */
+    private static void guests(Activity a) { if (Guests.on(a) && GuestsRule.closes(a.getClass().getName())) a.finish(); }
+
     @Override public void onActivityResumed(Activity a) { on = a; making = null; StuckWatch.ring(); if (a instanceof MainActivity) CrashLoopStore.left(a, false); CrashLoopStore.front(a, a instanceof MainActivity); }
     @Override public void onActivityPaused(Activity a) { if (on == a) on = null; if (a instanceof MainActivity) CrashLoopStore.left(a, true); }   // the next page may have resumed already
     @Override public void onActivityCreated(Activity a, Bundle b) {
         making = a;
         StuckWatch.ring();
-        if (Guests.on(a) && GuestsRule.closes(a.getClass().getName())) a.finish();   // «وضع الضيوف»: a page that is the family's own is never in front, whatever opened it
+        guests(a);
     }
-    @Override public void onActivityStarted(Activity a) { }
+    @Override public void onActivityStarted(Activity a) { guests(a); }   // one that was left open before the guests came, and is brought back in front
     @Override public void onActivityStopped(Activity a) { if (making == a) making = null; }   // covered before it was ever in front: nobody looks at it
     @Override public void onActivitySaveInstanceState(Activity a, Bundle b) { }
     @Override public void onActivityDestroyed(Activity a) { if (on == a) on = null; if (making == a) making = null; }

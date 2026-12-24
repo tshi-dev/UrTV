@@ -195,7 +195,8 @@ final class GuestsScreen {
     /** the keys the home would answer in its own way: the arrows and OK are this screen's views', Menu opens nothing here */
     boolean key(KeyEvent e) { return e.getKeyCode() == KeyEvent.KEYCODE_MENU; }
 
-    boolean arrow(KeyEvent e) {
+    /** {@code above}: the adhan's bar or a dua's card over the screen while one plays, null else: up from the top button reaches it, so OK stops it; any arrow comes back */
+    boolean arrow(KeyEvent e, View above) {
         int dir;
         switch (e.getKeyCode()) {
             case KeyEvent.KEYCODE_DPAD_LEFT: dir = View.FOCUS_LEFT; break;
@@ -210,6 +211,7 @@ final class GuestsScreen {
         int id = dir == View.FOCUS_LEFT ? now.getNextFocusLeftId() : dir == View.FOCUS_RIGHT ? now.getNextFocusRightId() : dir == View.FOCUS_UP ? now.getNextFocusUpId() : now.getNextFocusDownId();
         View to = id == View.NO_ID ? null : view.findViewById(id);
         if (to != null && to != now && to.getVisibility() == View.VISIBLE) to.requestFocus();
+        else if (dir == View.FOCUS_UP && above != null) above.requestFocus();
         return true;
     }
 

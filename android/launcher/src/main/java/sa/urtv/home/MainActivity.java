@@ -7366,7 +7366,8 @@ public class MainActivity extends Activity {
         }
         if (guestsUp()) {   // «وضع الضيوف»: the guests' screen has the arrows, OK and Back only
             if (e.getKeyCode() == KeyEvent.KEYCODE_BACK && backExitTakes(e)) return true;
-            return guests.key(e) || guests.arrow(e) || super.dispatchKeyEvent(e);
+            View above = duaCard != null && duaCard.showing() ? duaCard.stop : adhanBar.getVisibility() == View.VISIBLE && adhanBar.isFocusable() ? adhanBar : null;
+            return guests.key(e) || guests.arrow(e, above) || super.dispatchKeyEvent(e);
         }
         if (edit != null && editKey(e)) return true;   // «تعديل المفضلة»: the keys it uses (FavEdit.owns); the rest go on
         if (appsEdit != null && appsEditKey(e)) return true;   // «تعديل التطبيقات»: the same

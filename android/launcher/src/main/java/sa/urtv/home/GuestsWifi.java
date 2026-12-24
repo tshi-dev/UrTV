@@ -25,8 +25,9 @@ final class GuestsWifi {
 
     /** kept only when it is a network a phone can join; the answer says what is wrong else (nothing is changed then) */
     static WifiQr.Check save(Context c, String name, String password, boolean open, boolean hidden) {
-        String n = name == null ? "" : name.trim(), p = open ? "" : WifiQr.password(password);
+        String n = name == null ? "" : name.trim(), p = WifiQr.password(password);
         WifiQr.Check k = WifiQr.check(n, p, open);
+        if (open && WifiQr.check(n, p, false) != WifiQr.Check.OK) p = "";   // an open network keeps the password it had (the code does not say it): the switch pressed by mistake is pressed again, and nothing is typed anew
         if (k == WifiQr.Check.OK) prefs(c).edit().putString("name", n).putString("password", p).putBoolean("open", open).putBoolean("unseen", hidden).apply();
         return k;
     }
