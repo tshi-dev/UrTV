@@ -5708,10 +5708,30 @@ function reveal(){
 
 // ---- 4.4 R-757 the opening: the app covers this page with a soft picture and the real clock (SaverOpening) until the page says it is finished
 let OPENS = false;   // boot(): the full screensaver, in an app that asks for it
+// R-792: the opening is a soft copy of the last photo, and by now it may be another one's turn: the page begins with the opening's own photo (the app says which), so it only turns
+// sharp; a while later the photo whose turn it is comes in as every photo does, and the app is told, for the next start (a small picture is made of it: at most every ten minutes)
+let OPEN_PHOTO = '', OPEN_KEPT = null;   // null: the page has not said it is finished
+const OPEN_PHOTO_MS = 25000, OPEN_KEEP_MS = 8000, OPEN_KEEP_GAP_MS = 600000;
+function openPhoto(){
+  try{ OPEN_PHOTO = window.UrtvNative.openingPhoto ? String(window.UrtvNative.openingPhoto() || '') : ''; }catch(e){}
+  if(OPEN_PHOTO) setTimeout(() => { OPEN_PHOTO = ''; applyBackground(true); }, OPEN_PHOTO_MS);
+}
+const photoShade = ph => { const veil = document.querySelector('.veil'); return [(1 - (1 - (+ph.style.getPropertyValue('--pdim') || 0)) * (1 - CONFIG.wallDim / 100)).toFixed(2), !!veil && getComputedStyle(veil).display !== 'none']; };
+const photoUrl = ph => (/url\(["']?(.*?)["']?\)$/.exec(ph.style.backgroundImage) || [])[1] || '';
+function openPhotoNext(){   // another photo is on the screen
+  if(OPEN_KEPT === null || !window.UrtvNative.openingNext) return;
+  clearTimeout(openPhotoNext.t);
+  openPhotoNext.t = setTimeout(() => {
+    const ph = document.querySelector('.photo');
+    OPEN_KEPT = Date.now();
+    try{ window.UrtvNative.openingNext(photoUrl(ph), ...photoShade(ph)); }catch(e){}
+  }, Math.max(OPEN_KEEP_MS, OPEN_KEPT + OPEN_KEEP_GAP_MS - Date.now()));
+}
 const OPEN_LAST_MS = 9000, FRESH_MS = 8000;   // no photo at all by then (photoGuard is at 8 s): finished as it is; how long a panel without its data stays away before it says so
 const LOADING = 'جاري التحميل…';
 function openingStart(){
   OPENS = true;
+  openPhoto();
   document.documentElement.classList.add('opens', 'fresh', ...(CONFIG.wxAt === 'off' ? [] : ['wxroom']));
   setTimeout(reveal, OPEN_LAST_MS);
   waitLook();
@@ -5727,15 +5747,15 @@ function waitLook(){
 }
 async function opened(){
   for(let i = 0; !tickClock.n; i++){ if(i > 40) return; await new Promise(r => setTimeout(r, 250)); }   // boot() died before the clock's first tick: never «finished», the app's opening stands and SaverNet makes another page
-  const ph = document.querySelector('.photo'), url = (/url\(["']?(.*?)["']?\)$/.exec(ph.style.backgroundImage) || [])[1] || '', wait = ms => new Promise(r => setTimeout(r, ms));
+  const ph = document.querySelector('.photo'), url = photoUrl(ph), wait = ms => new Promise(r => setTimeout(r, ms));
   try{ if(url){ const i = new Image(); i.src = url; await Promise.race([i.decode(), wait(1500)]); } }catch(e){}
   await Promise.race([new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), wait(300)]);   // a view that is not drawn yet may get no frames
   let clock = '';
   try{ clock = clockPlace(); }catch(e){}
-  const dark = 1 - (1 - (+ph.style.getPropertyValue('--pdim') || 0)) * (1 - CONFIG.wallDim / 100), veil = document.querySelector('.veil');
   document.documentElement.classList.add('in');
   setTimeout(() => document.documentElement.classList.remove('opens', 'in'), 3000);
-  try{ window.UrtvNative.pageReady(clock, url, dark.toFixed(2), !!veil && getComputedStyle(veil).display !== 'none'); }catch(e){}
+  try{ window.UrtvNative.pageReady(clock, url, ...photoShade(ph)); }catch(e){}
+  OPEN_KEPT = 0;
 }
 // where the clock stands, so the app draws the next start's at the same place before this page runs (OpenClock.java reads it): parts of the screen's width (x) and height (the rest).
 // «c» or «r» (centred, or held at its right end), that x, what follows the last digit, the letters; then size, baseline and colour of «ص», the digits and the colon; then every
@@ -5775,14 +5795,14 @@ function showBackground(url, b){
   const ph = document.querySelector('.photo');
   reveal();
   if(!ph) return;
-  const next = "url('" + url + "')";
-  if(ph.style.backgroundImage === next) return;   // same photo: no reload, no new movement
+  if(photoUrl(ph) === url) return;   // same photo: no reload, no new movement (R-792: the style gives its address back in other quote marks, so it was never found the same)
   photoOver(ph);
-  ph.style.backgroundImage = next;
+  ph.style.backgroundImage = "url('" + url + "')";
   ph.style.setProperty('--pdim', (1 - (b.d || 0.95)).toFixed(2));   // --pdim, never --dim: --dim is a COLOUR on :root, and a colour read as an opacity is invalid, which means 1 (a solid black photo)
   ph.classList.remove('settle'); void ph.offsetWidth; ph.classList.add('settle');
   cardBlurLater(url);
   if(CONFIG.design === 'clean' && !CONFIG.widget) sdPhoto();
+  if(OPENS) openPhotoNext();
   const cr = document.getElementById('credit');
   if(cr) cr.textContent = b.c ? 'الصورة: ' + b.c : '';
 }
@@ -5952,10 +5972,12 @@ function applyBackground(force){
       const ours = night ? NIGHTS.map(b => ({url: b.u, b, bundled: true})) : !CONFIG.ours ? [] : set.length ? set.map(b => ({url: PHOTO_BASE + b.f, b})) : mine.length ? BGS.map(b => ({url: b.u, b, bundled: true})) : [];
       pool = ours.concat(mine);
     }
-    if(!pool.length){ showBackground(local.u, local); return; }
+    // R-792: the opening's photo first, while it is still one that may be shown (the app's first start: a bundled one)
+    const first = OPEN_PHOTO && (pool.find(x => x.url === OPEN_PHOTO) || !only && !night && (CONFIG.ours || !pool.length) && BGS.map(b => ({url: b.u, b, bundled: true})).find(x => x.url.endsWith(OPEN_PHOTO)));
+    if(!pool.length){ if(first) showBackground(first.url, first.b); else showBackground(local.u, local); return; }
     // «صورنا» and every pack take turns in a shuffled order, a new one for each round
     const shuf = (a, seed) => { const r = a.slice(); let x = (seed + 1) * 2654435761 >>> 0 || 1; for(let i = r.length - 1; i > 0; i--){ x = (x * 1664525 + 1013904223) >>> 0; const j = x % (i + 1); [r[i], r[j]] = [r[j], r[i]]; } return r; };
-    const pick = (only ? pool : shuf(pool, Math.floor(slot / pool.length)))[slot % pool.length], url = pick.url, b = pick.b;
+    const pick = first || (only ? pool : shuf(pool, Math.floor(slot / pool.length)))[slot % pool.length], url = pick.url, b = pick.b;
     if(mine.includes(pick)){ showOwn(pick, mine, local); return; }
     if(pick.bundled){ showBackground(url, b); return; }
     // First photo: wait briefly for the hosted one (the app serves it from disk at once) so the screen

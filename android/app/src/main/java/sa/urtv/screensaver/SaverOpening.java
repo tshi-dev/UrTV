@@ -33,6 +33,13 @@ final class SaverOpening extends View {
     static final int W = 192, H = 108, SOFT = 3;
     private static final String DIR = "saver_opening", PHOTO = "soft.png", NOTES = "notes";
 
+    /** R-792: the photo of the first start's picture (assets/opening.png), one of the app's own */
+    private static final String FIRST = "/9hWJs7iblh8.jpg";
+    /** R-792: the photo the opening on the screen is a copy of, for the page that begins under it (NowPlayingBridge.openingPhoto); "" when there is none */
+    private static volatile String shown = "";
+
+    static String shown() { return shown; }
+
     /** what a start needs, read on a thread (load) */
     static final class Seen {
         Bitmap soft;
@@ -160,6 +167,7 @@ final class SaverOpening extends View {
     void leave(String said) {
         if (leaving) return;
         leaving = true;
+        shown = "";
         final OpenClock page = OpenClock.parse(said);
         if (clock != null && !clock.dial && page != null && !page.dial) {
             next = page;
@@ -182,17 +190,26 @@ final class SaverOpening extends View {
         catch (Exception e) { return new String[] {"", "", "", ""}; }
     }
 
+    /** the photo's address in the note of the picture that was made («address dark veil», keep) */
+    static String photoOf(String made) {
+        int veil = made.lastIndexOf(' '), dark = veil < 0 ? -1 : made.lastIndexOf(' ', veil - 1);
+        return dark < 0 ? "" : made.substring(0, dark);
+    }
+
     /** on a thread: for the page at this address on a screen of w x h. Nothing in it can stop a start: what cannot be read is left out */
     static Seen load(Context c, String url, int w, int h) {
         Seen s = new Seen();
         s.url = url;
+        shown = "";
         try {
             String[] n = notes(c);
             s.clock = n[0].equals(OpenClock.look(url, w, h)) ? OpenClock.parse(n[1]) : null;
             if (s.clock == null) s.clock = OpenClock.usual(url, w, h);
             File f = new File(dir(c), PHOTO);
             if (f.isFile() && !(n[2].startsWith(PhotoCache.OWN) && OpenClock.value(url, "own").isEmpty())) s.soft = BitmapFactory.decodeFile(f.getPath());
+            String of = s.soft == null ? FIRST : photoOf(n[2]);
             if (s.soft == null) try (InputStream in = c.getAssets().open("opening.png")) { s.soft = BitmapFactory.decodeStream(in); }
+            shown = s.soft == null ? "" : of;
             Prefs p = new Prefs(c);
             s.h24 = p.clock24();
             s.latin = DigitsText.isLatin(p.digits());
@@ -205,9 +222,9 @@ final class SaverOpening extends View {
 
     /**
      * Kept for the next start, on a thread: where the page's clock stands, and the photo on the screen, small and soft, with the page's own shades over it (dark: how much black lies
-     * over the photo; veil: its shade from top to bottom). The same photo as last time is not made again.
+     * over the photo; veil: its shade from top to bottom). The same photo as last time is not made again. No clock said: the last one's stays.
      */
-    static void keep(Context c, String url, int w, int h, String clock, String photo, float dark, boolean veil) {
+    static synchronized void keep(Context c, String url, int w, int h, String clock, String photo, float dark, boolean veil) {
         try {
             String[] was = notes(c);
             String made = photo + " " + dark + " " + veil;

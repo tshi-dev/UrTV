@@ -100,15 +100,16 @@ final class ScreenView {
         // it larger than its boxes, so the left column spilled off screen and moved as the clock and the matches changed.
         s.setTextZoom(100);
         if (android.os.Build.VERSION.SDK_INT >= 23 && screen) s.setOffscreenPreRaster(true);   // draw before it is shown
+        final android.util.DisplayMetrics dm = c.getResources().getDisplayMetrics();
+        final NowPlayingBridge.Ready keep = (clock, photo, dark, veil) -> {   // for the next start's opening
+            Thread t = new Thread(() -> SaverOpening.keep(app, url, dm.widthPixels, dm.heightPixels, clock, photo, dark, veil), "saver-opening");
+            t.setPriority(Thread.MIN_PRIORITY); t.start();
+        };
         if (screen) w.addJavascriptInterface(new NowPlayingBridge(c, (clock, photo, dark, veil) -> w.post(() -> {
             live(w, clock);
             if (w.getParent() == null) return;   // R-760: one that was shown before it said so is kept for the next start too
-            final android.util.DisplayMetrics dm = c.getResources().getDisplayMetrics();
-            w.postDelayed(() -> {   // for the next start's opening; later, when the TV has less to do
-                Thread t = new Thread(() -> SaverOpening.keep(app, url, dm.widthPixels, dm.heightPixels, clock, photo, dark, veil), "saver-opening");
-                t.setPriority(Thread.MIN_PRIORITY); t.start();
-            }, 6_000);
-        })), "UrtvNative");   // the «يُتلى الآن» card, and when the page is ready
+            w.postDelayed(() -> keep.ready(clock, photo, dark, veil), 6_000);   // later, when the TV has less to do
+        }), keep), "UrtvNative");   // the «يُتلى الآن» card, and when the page is ready
         if (screen) w.setWebChromeClient(new WebChromeClient() {
             private boolean logged;
 

@@ -17,16 +17,24 @@ final class NowPlayingBridge {
     interface Ready { void ready(String clock, String photo, float dark, boolean veil); }
 
     private final Context app;
-    private final Ready ready;
+    private final Ready ready, next;
 
-    NowPlayingBridge(Context c, Ready r) { app = c.getApplicationContext(); ready = r; }
+    NowPlayingBridge(Context c, Ready r, Ready n) { app = c.getApplicationContext(); ready = r; next = n; }
 
     /** 4.4 R-757 the page (openingStart, opened) knows by this method that the app covers its start (SaverOpening), and calls it once, when all of it can be seen */
     @JavascriptInterface
-    public void pageReady(String clock, String photo, String dark, boolean veil) {
-        float d;
-        try { d = Float.parseFloat(dark); } catch (RuntimeException e) { d = 0.1f; }
-        ready.ready(clock, photo, d, veil);
+    public void pageReady(String clock, String photo, String dark, boolean veil) { ready.ready(clock, photo, shade(dark), veil); }
+
+    /** 4.4 R-792 the page asks once, at its start: the photo the opening over it is a soft copy of (an address the page gave us, or the end of one of its own), so it begins with the same one; "" none */
+    @JavascriptInterface
+    public String openingPhoto() { return SaverOpening.shown(); }
+
+    /** 4.4 R-792 another photo is on the page: the next start opens with it */
+    @JavascriptInterface
+    public void openingNext(String photo, String dark, boolean veil) { if (photo != null && !photo.isEmpty()) next.ready("", photo, shade(dark), veil); }
+
+    private static float shade(String dark) {
+        try { return Float.parseFloat(dark); } catch (RuntimeException e) { return 0.1f; }
     }
 
     /** An adhan for a prayer is playing in the launcher: {"live":true,"prayer":4,"any":false}; live false otherwise (or the launcher is not there). */
