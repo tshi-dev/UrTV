@@ -15,7 +15,6 @@ import java.util.Map;
 final class KhatmaStore {
     private KhatmaStore() { }
 
-    static final String NOW = "khatma", PAST = "khatmaPast";
     private static final String[] WORDS = {"id", "part", "was", "to", "who", "name", "goal", "share"};
 
     private static SharedPreferences sp(Context c) { return c.getSharedPreferences("settings", Context.MODE_PRIVATE); }
@@ -24,14 +23,14 @@ final class KhatmaStore {
     static Bundle call(final Context c, String how, Bundle in) {
         final SharedPreferences sp = sp(c);
         KhatmaRule.Out o;
-        if (how == null) o = new KhatmaRule.Out(KhatmaRule.SAME, KhatmaRule.parse(sp.getString(NOW, "")), KhatmaRule.past(sp.getString(PAST, "")), 0);
+        if (how == null) o = new KhatmaRule.Out(KhatmaRule.SAME, KhatmaRule.parse(sp.getString("khatma", "")), KhatmaRule.past(sp.getString("khatmaPast", "")), 0);
         else {
             Map<String, String> q = new HashMap<>();
             for (String w : WORDS) if (in != null && in.getString(w) != null) q.put(w, in.getString(w));
             o = KhatmaRule.run(new KhatmaRule.Shelf() {
-                @Override public String state() { return sp.getString(NOW, ""); }
-                @Override public String past() { return sp.getString(PAST, ""); }
-                @Override public boolean keep(String state, String past) { return sp.edit().putString(NOW, state).putString(PAST, past).commit(); }   // on the disk before the person is told
+                @Override public String state() { return sp.getString("khatma", ""); }
+                @Override public String past() { return sp.getString("khatmaPast", ""); }
+                @Override public boolean keep(String state, String past) { return sp.edit().putString("khatma", state).putString("khatmaPast", past).commit(); }   // on the disk before the person is told
             }, how, q, today(c), Long.toString(System.currentTimeMillis(), 36));
             if (o.changed()) c.sendBroadcast(new android.content.Intent(Prefs.CHANGED).setPackage(c.getPackageName()));
         }
@@ -72,7 +71,7 @@ final class KhatmaStore {
 
     /** the card's word in the page's address, only while there is a khatma: the address is what it was otherwise */
     static String fragment(Context c) {
-        String card = KhatmaRule.card(KhatmaRule.parse(sp(c).getString(NOW, "")));
+        String card = KhatmaRule.card(KhatmaRule.parse(sp(c).getString("khatma", "")));
         return card.isEmpty() ? "" : "&khatma=" + Uri.encode(card);
     }
 }
