@@ -1898,7 +1898,13 @@ public class MainActivity extends Activity {
     private volatile int listFails;
     private static final int LIST_TRIES = 10;
     private static final long LIST_AGAIN_MS = 3_000;
-    private final Runnable dockRetry = () -> { if (!isDestroyed() && !isFinishing()) buildApps(); };
+    private final Runnable dockRetry = () -> { if (!isDestroyed() && !isFinishing()) retryApps(); };
+
+    /** R-770: never under a person who is arranging the favourites or the apps (a build drops an order that is not saved, R-635): asked again a little later, until they are done */
+    private void retryApps() {
+        if (edit != null || appsEdit != null) handler.postDelayed(dockRetry, LIST_AGAIN_MS);
+        else buildApps();
+    }
 
     /** 4.5 the last buildApps' row is shown (HomeLook waits for it: a new way of the apps is never seen half built) */
     private int appsShownGen;
