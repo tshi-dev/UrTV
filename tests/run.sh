@@ -603,6 +603,7 @@ node tests/card_title.test.mjs   # 4.4 the owner: a home card's title clear of i
 node tests/photo_mask_page.test.mjs   # 4.4 the phone page «صوري»: a photo with its mask, checked on the phone, previewed, sent after the photo; the page's own CSP
 node tests/photo_full_page.test.mjs   # report 842 (R-560): «صوري» full from the phone says the number (a count, not the space), keeps the ones that arrived, shows the list again
 node tests/reminder_page.test.mjs   # the screensaver's reminder card: its time, «الآن», «تم», the snooze, the keys, the adhan, English
+node tests/new_day_page.test.mjs   # R-767: the TV's date put right while the screensaver is on gives that day's prayer times at once; one retry waits, not a pile
 node tests/tvports_page.test.mjs   # the packaged page with simulated webOS and Tizen keys
 node tests/game_phone_page.test.mjs   # The party games' phone page (assets/quiz/game.html) in a real browser against the REAL room and server (tests/
 python3 tests/game_bundle_test.py   # the games' bundled data and its checks
