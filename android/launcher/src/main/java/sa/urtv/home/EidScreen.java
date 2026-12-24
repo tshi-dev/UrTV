@@ -113,14 +113,17 @@ final class EidScreen {
         words.setLayoutDirection(Dir.layout());
         words.setGravity(Dir.start());
         int room = px(1920 - 2 * EDGE - SIDE - 60);
-        TextView over = text(w.over, 42, medium, look[2]), title = text(w.title, 200, display, look[1]), under = text(w.under, 36, regular, look[3]);
+        TextView over = text(w.over, 42, medium, look[2]), title = text(w.title, 188, display, look[1]), under = text(w.under, 36, regular, look[3]);
         for (TextView t : new TextView[] {over, under}) t.setTextSize(TypedValue.COMPLEX_UNIT_PX, fit(t, t.getText(), room, t.getTextSize()));
-        title.setTextSize(TypedValue.COMPLEX_UNIT_PX, fit(title, w.title, room, px(big > 1.05f ? 172 : 200)));   // the large font leaves it: it is the largest thing there already
+        title.setTextSize(TypedValue.COMPLEX_UNIT_PX, fit(title, w.title, room, px(big > 1.05f ? 168 : 188)));   // the large font leaves it: it is the largest thing there already
         title.setIncludeFontPadding(false);
-        words.addView(over);
-        words.addView(title);
-        words.addView(under);
-        view.addView(words, at(-2, -2, Dir.start() | Gravity.TOP, EDGE, GROUND + (big > 1.05f ? 24 : 36)));
+        title.setPadding(0, 0, 0, px(40));   // the letters that go under the line (م, ي) are whole
+        words.addView(over, new LinearLayout.LayoutParams(-2, -2));   // each as wide as its own words: the column is as wide as the widest
+        words.addView(title, new LinearLayout.LayoutParams(-2, -2));
+        LinearLayout.LayoutParams up = new LinearLayout.LayoutParams(-2, -2);
+        up.topMargin = -px(40);
+        words.addView(under, up);
+        view.addView(words, at(-2, -2, Dir.start() | Gravity.TOP, EDGE, GROUND + (big > 1.05f ? 18 : 28)));
 
         // and beside them what there is to press, with the eve's two times over it
         LinearLayout side = new LinearLayout(c);
@@ -194,12 +197,21 @@ final class EidScreen {
         photos.removeAllViews();
         for (int i = 0; i < b.widths.length; i++) {
             ImageView v = new ImageView(c);
-            v.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            v.setScaleType(ImageView.ScaleType.MATRIX);
             v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             v.setImageBitmap(b.photos.get(i));
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -1, (float) b.widths[i]);
             if (i > 0) p.setMarginStart(px(6));
             photos.addView(v, p);
+            final Bitmap photo = b.photos.get(i);
+            final float low = b.low[i];
+            if (photo != null) v.addOnLayoutChangeListener((x, l, t, r, m, ol, ot, or, om) -> {   // whole across or up and down, never stretched; which part of its height is the photo's own (EidPhotos.low)
+                float w = r - l, h = m - t, k = Math.max(w / photo.getWidth(), h / photo.getHeight());
+                android.graphics.Matrix at = new android.graphics.Matrix();
+                at.setScale(k, k);
+                at.postTranslate((w - photo.getWidth() * k) / 2, (h - photo.getHeight() * k) * low);
+                v.setImageMatrix(at);
+            });
         }
         if (b.widths.length > 1) photos.setBackgroundColor(look[0]);   // the thin lines between them are the ground's
         photos.setAlpha(0f);
@@ -237,6 +249,10 @@ final class EidScreen {
             case KeyEvent.KEYCODE_DPAD_RIGHT: dir = View.FOCUS_RIGHT; break;
             case KeyEvent.KEYCODE_DPAD_UP: dir = View.FOCUS_UP; break;
             case KeyEvent.KEYCODE_DPAD_DOWN: dir = View.FOCUS_DOWN; break;
+            case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER: case KeyEvent.KEYCODE_NUMPAD_ENTER:
+                if (view.findFocus() != null) return false;   // its own button's press
+                focus();   // never a press of something under it
+                return true;
             default: return false;
         }
         if (e.getAction() != KeyEvent.ACTION_DOWN) return true;

@@ -1255,8 +1255,8 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
   html.eidup body>*{visibility:hidden!important}
   html.eidup body>.eid,html.eidup body>.adbar,html.eidup body>.rm,html.eidup body>.dimmer{visibility:visible!important}
   html.eidup .adbar,html.eidup .rm{z-index:9}
-  .eid-band{position:absolute;top:0;left:0;right:0;height:58.9vh;display:flex;background:#2B3550}
-  .eid-band i{display:block;flex:1 1 0;height:100%;background:center/cover no-repeat}
+  .eid-band{position:absolute;top:0;left:0;right:0;height:58.9vh;display:flex;direction:ltr;background:var(--eg)}
+  .eid-band i{display:block;flex:1 1 0;height:100%;background:50% 35%/cover no-repeat}   /* theirs: a head is in the upper half */
   .eid-band i + i{margin-left:.55vh}
   .eid-ground{position:absolute;top:58.5vh;left:0;right:0;bottom:0;background:var(--eg)}
   .eid svg{position:absolute;left:0;top:52.2vh;width:100%;height:6.4vh;display:block}
@@ -1264,17 +1264,15 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
   .eid-say,.eid-now{position:absolute;white-space:nowrap}
   .eid-say{top:61.6vh;right:10.2vh;text-align:right;max-width:112vh}
   .eid-now{bottom:7.2vh;left:10.2vh;text-align:left}
-  html[lang=en] .eid-say{right:auto;left:10.2vh;text-align:left}
-  html[lang=en] .eid-now{left:auto;right:10.2vh;text-align:right}
   .eid-over{font-size:3.9vh;font-weight:500;line-height:1.5;color:var(--ek)}
   .eid-title{font-family:'ThmanyahDisplay','Thmanyah',sans-serif;font-weight:700;font-size:18.1vh;line-height:1.26}
-  html[lang=en] .eid-title{font-size:14.8vh;line-height:1.4}
+  html[lang=en] .eid-title{font-size:12.8vh;line-height:1.5}
   .eid-under,.eid-date,.eid-next{font-size:3.35vh;line-height:1.5;color:var(--es)}
   .eid-under,.eid-over{overflow:hidden;text-overflow:ellipsis}
-  .eid-clock{direction:ltr;font-family:'ThmanyahDisplay','Thmanyah',sans-serif;font-weight:700;font-size:13.9vh;line-height:1.2}
-  .eid-clock small{font-family:'Thmanyah',sans-serif;font-weight:400;font-size:3.7vh;margin-left:1.8vh;color:var(--es)}
+  .eid-clock{font-family:'ThmanyahDisplay','Thmanyah',sans-serif;font-weight:700;font-size:13.9vh;line-height:1.2}
+  .eid-clock small{font-family:'Thmanyah',sans-serif;font-weight:400;font-size:3.7vh;margin-right:1.6vh;color:var(--es)}
   .eid-next b{font-weight:500;color:var(--ek)}
-  .eid-next .pt{display:inline-block;margin:0 .35em}
+  .eid-next .pt{display:inline-block;margin-right:.35em}
   /* ===== 4.4 the screensaver's designs (#design=; the owner approved them: docs/mockups/saver-designs): «معلومات» (info, the default: the page as it
      always was), «نظيفة» (clean: the clock and the day only), «ساعة كبيرة» (big), «لوحة» (frame: the photo as a framed picture), «خط اليوم» (dayline);
      with any of them a centred bar (#bar=) and the weather's place (#wx=). Sizes in vh: the same place on every screen. ===== */
@@ -2713,6 +2711,9 @@ const EID_DAYS = {10: ['أول أيام عيد الفطر', 'ثاني أيام �
 const EID_LOOK = {   // {ground, words, the small line, soft words}
   10: [['#FBF7EC', '#17150F', '#8A5A12', '#5B5545'], ['#0E1220', '#FFFDF6', '#EBC77F', 'rgba(255,253,246,.72)']],
   12: [['#F6EBDD', '#1B120D', '#9B3A22', '#5F4B3E'], ['#17100D', '#FFFDF6', '#E9A566', 'rgba(255,253,246,.72)']]};
+// ours, by the Eid and its day, the eve's first (the home's own choice too: EidPhotos.java); and the evening of its days
+const EID_PHOTOS = {10: ['yUcH008GS6A', 'f5ZB0LHwi0s', 'LAj90eAXOZA', 'XDtzu1D2P8c'], 12: ['0rvKw0fDiHk', 'XDtzu1D2P8c', 't3dlLOhdEzs', 'LAj90eAXOZA', 'f5ZB0LHwi0s'], evening: '9hWJs7iblh8'},
+  EID_LOW = {yUcH008GS6A: 60, '0rvKw0fDiHk': 60, f5ZB0LHwi0s: 8, XDtzu1D2P8c: 55, t3dlLOhdEzs: 92};   // which part of its height the band shows (0 the top, 100 the foot; else the middle)
 const EID_SHOW = 20, EID_ROUND = 30;   // minutes: the greeting, then the usual page until the half hour is over (its cards, and no picture stays on the panel all day)
 let EID_UP = false, EID_TURN = 0, EID_READY = false;
 function eidEdge(e, dark){
@@ -2736,16 +2737,16 @@ function eidTomorrow(){
     return ['Fajr', 'Sunrise'].map(k => { const v = min(DAY_TIMES, k) + min(b, k) - min(a, k); return isNaN(v) ? '' : SD_NAMES[k] + ' ' + fmtTime(Math.floor(v / 60), v % 60); }).filter(Boolean).join(SEP);
   }catch(e){ return ''; }
 }
-function eidBand(el, e, dark){   // their own photos, else the page's photo as it is now
-  const now = (document.querySelector('.photo') || {style: {}}).style.backgroundImage || '', put = (urls, w) => { el.innerHTML = ''; urls.forEach((u, i) => { const d = document.createElement('i'); d.style.flexGrow = w[i]; d.style.backgroundImage = u; el.appendChild(d); }); };
+function eidBand(el, e, dark){   // their own photos, else one of ours
+  const id = e.n && dark ? EID_PHOTOS.evening : EID_PHOTOS[e.eid][e.n], ours = BGS.concat(NIGHTS).find(b => b.u.includes(id + '.')), now = ours ? `url('${ours.u}')` : (document.querySelector('.photo') || {style: {}}).style.backgroundImage || '', put = (urls, w) => { el.innerHTML = ''; urls.forEach((u, i) => { const d = document.createElement('i'); d.style.flexGrow = w[i]; d.style.backgroundImage = u; if(u === now) d.style.backgroundPosition = '50% ' + (EID_LOW[id] || 50) + '%'; el.appendChild(d); }); };
   if(!el.children.length) put([now], [1]);
   const own = ownPhotos().filter((x, k) => !NIGHT_ON || CONFIG.ownDark.includes(k + 1));
-  if(!own.length){ if(el.firstChild.style.backgroundImage !== now) el.firstChild.style.backgroundImage = now; return; }
-  if(el.__turn === EID_TURN) return;
-  el.__turn = EID_TURN;
+  if(el.__turn === EID_TURN + id) return;
+  el.__turn = EID_TURN + id;
+  if(!own.length){ put([now], [1]); return; }
   const band = innerWidth / (innerHeight * .589), got = [], most = Math.min(own.length, CONFIG.lowram ? 3 : 5);
   const next = i => {
-    if(!document.contains(el) || el.__turn !== EID_TURN) return;
+    if(!document.contains(el) || el.__turn !== EID_TURN + id) return;
     if(i < most && eidStrip(got.map(g => g[1]), band).w.length > got.length){
       const im = new Image(), u = own[(EID_TURN * 3 + i) % own.length].url;
       im.onload = () => { got.push([u, im.naturalWidth / im.naturalHeight]); next(i + 1); };
@@ -2754,9 +2755,9 @@ function eidBand(el, e, dark){   // their own photos, else the page's photo as i
       return;
     }
     if(!got.length) return;
-    const s = eidStrip(got.map(g => g[1]), band), ours = (NIGHT_ON || dark ? NIGHTS : BGS), urls = got.slice(0, s.own).map(g => g[0]);
-    if(s.w.length > s.own) urls.push(ours[EID_TURN % ours.length].u);
-    put(urls.map(u => `url('${u}')`), s.w);
+    const s = eidStrip(got.map(g => g[1]), band), urls = got.slice(0, s.own).map(g => `url('${g[0]}')`);
+    if(s.w.length > s.own) urls.push(now);
+    put(urls, s.w);
   };
   next(0);
 }
@@ -2810,7 +2811,7 @@ function eidTick(){
   setText(q('date'), eidDate(n, houseHijri(n)));
   setText(q('clock').firstChild, t.t);
   setText(q('clock').lastChild, t.u);
-  setHTML(q('next'), np && !np.hidden ? '<b>' + esc(sdText('np-t')) + '</b>' : sdNext());
+  setHTML(q('next'), np && !np.hidden ? '<b>' + esc(sdText('np-t')) + '</b>' : !e.n && min >= sdMins('Isha') ? '' : sdNext());   // the eve after Isha: its next prayer is the dawn beside it
 }
 
 // `raw`: the calendar's own month, without «فرق التاريخ الهجري» and without the answer to «العيد بكرة؟»

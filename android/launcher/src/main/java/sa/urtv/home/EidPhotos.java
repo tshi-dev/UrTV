@@ -23,9 +23,15 @@ final class EidPhotos {
     private static final String[] ADHA = {"night/0rvKw0fDiHk.jpg", "wallpapers/XDtzu1D2P8c.jpg", "wallpapers/t3dlLOhdEzs.jpg", "wallpapers/LAj90eAXOZA.jpg", "wallpapers/f5ZB0LHwi0s.jpg"};
     private static final String EVENING = "wallpapers/9hWJs7iblh8.jpg";
 
+    /** which part of a photo's height the band shows, 0 its top, 1 its foot: theirs a little over the middle (a head is in the upper half), ours each as it is best */
+    private static float low(String ours) {
+        return ours == null ? .35f : ours.contains("f5ZB0") ? .08f : ours.contains("t3dlL") ? .92f : ours.contains("XDtzu") ? .55f : ours.startsWith("night/") ? .6f : .5f;
+    }
+
     static final class Band {
         final List<Bitmap> photos = new ArrayList<>();
         double[] widths = new double[0];
+        float[] low = new float[0];
     }
 
     private interface Source { InputStream open() throws IOException; }
@@ -52,8 +58,10 @@ final class EidPhotos {
         }
         int[] own = {0};
         double[] widths = EidRule.strip(java.util.Arrays.copyOf(shapes, used), band, own);
+        b.low = new float[widths.length];
+        java.util.Arrays.fill(b.low, low(null));
         for (int i = 0; i < own[0]; i++) b.photos.add(decode(c, theirs.get(i), (int) Math.round(widths[i] * w), h));
-        if (widths.length > own[0]) { final String name = ours(eid, n, dark); b.photos.add(decode(c, () -> c.getAssets().open(name), (int) Math.round(widths[own[0]] * w), h)); }
+        if (widths.length > own[0]) { final String name = ours(eid, n, dark); b.low[own[0]] = low(name); b.photos.add(decode(c, () -> c.getAssets().open(name), (int) Math.round(widths[own[0]] * w), h)); }
         b.widths = widths;
         return b;
     }
