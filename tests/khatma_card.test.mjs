@@ -33,7 +33,7 @@ async function open(hash, { file = 'tv.html', at = '2026-12-24T09:00:00Z', width
 const kh = s => 'khatma=' + encodeURIComponent(s);
 const FAMILY = kh('12;r2027-03-08;;أبوي~1~12~d,نورة~1~13~t,سارة~1~18~t'), LONG = kh('17;m2026-12-31;;جدتي أم عبدالرحمن وفاطمة~1~27~d,نورة~2~13~t,Abdulrahman Al Mutlaq~1~30~t');
 const words = p => p.evaluate(() => { const t = q => [...document.querySelectorAll(q)].map(e => e.textContent.replace(/\s+/g, ' ').trim()); return {
-  hd: t('.week .hd')[0], v: t('.khb .v')[0], r: t('.khb .r')[0] || '', who: t('.khn .k'), what: t('.khn .v'), gold: [...document.querySelectorAll('.khn .v')].map(e => e.classList.contains('on')),
+  hd: t('.week .hd')[0], v: t('.khb .v')[0], r: t('.khb .r')[0] || '', who: t('.khn .k'), what: t('.khn > :last-child'), gold: [...document.querySelectorAll('.khn > :last-child')].map(e => e.classList.contains('on')),
   ring: document.querySelectorAll('.khb .khr line').length, on: document.querySelectorAll('.khb .khr .on').length }; });
 
 {   // ---- the words
