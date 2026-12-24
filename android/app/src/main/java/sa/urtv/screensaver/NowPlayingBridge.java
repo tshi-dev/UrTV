@@ -198,6 +198,14 @@ final class NowPlayingBridge {
         } catch (Exception ignored) { return null; }
     }
 
+    /** 4.5 «يفتح على طول»: what may open when the TV starts (entries, names) and what is chosen; {@code set}: one of the entries, "" for none, null only to ask. null: no answer. Never on the UI thread. */
+    static android.os.Bundle startApp(Context c, String set) {
+        try {
+            android.os.Bundle b = c.getApplicationContext().getContentResolver().call(Uri.parse("content://sa.urtv.home.nowplaying"), "start_app", set, null);
+            return b == null || b.getStringArray("entries") == null || b.getStringArray("names") == null ? null : b;
+        } catch (Exception ignored) { return null; }
+    }
+
     /** 4.4 «زر الرئيسية يفتح تلفزيونك مباشرة»: the add-on's Home key catch through the launcher ("on", "off" or null to read); null when either did not answer */
     static Boolean homeKey(Context c, String set) {
         try {

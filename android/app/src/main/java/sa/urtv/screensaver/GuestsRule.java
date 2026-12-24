@@ -100,6 +100,7 @@ final class GuestsRule {
         {"row:favourites", STAYS, "the apps"}, {"row:apps", STAYS, "the apps"}, {"row:kinds", STAYS, "the apps by kind"}, {"row:watchnext", HIDDEN, "continue watching"},
         {"row:greeting", PARTLY, "without the name"}, {"row:wallpaper", PARTLY, "our photos, never their own"}, {"row:nowplaying", STAYS, "the surah that plays"},
         {"row:snapshot", HIDDEN, "the home's last picture, drawn at a start"},
+        {"row:onstart", HIDDEN, "nothing opens by itself with guests there, and no box says its name"},
         // ---- the control centre
         {"control:net", STAYS, "settings"}, {"control:bluetooth", STAYS, "settings"}, {"control:sound", STAYS, "sound"}, {"control:adhan", STAYS, "adhan"}, {"control:speed", STAYS, "speed"},
         {"control:sleep", STAYS, "sleep"}, {"control:off", STAYS, "power"}, {"control:black", STAYS, "Quran"}, {"control:mirror", STAYS, "mirroring"}, {"control:saver", STAYS, "the screensaver"},
