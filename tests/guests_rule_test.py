@@ -61,7 +61,7 @@ gone("the cards", set(kinds) | set(panels), cards, "")
 check("the cards that hold something of the family are hidden", {k for k, d in cards.items() if d == "HIDDEN"} >= {"tasks", "stocks", "today", "album"}, cards)
 
 # ---- the words of the address: what the page reads, what our settings send
-reads = set(re.findall(r"_Q\.(?:get|has)\('([a-z_0-9]+)'\)", page))
+reads = set(re.findall(r"_Q\.(?:get|has)\('([a-z_0-9]+)'\)", page + read(ROOT / "src/sports.js") + read(ROOT / "src/eid.js")))   # and the scripts that stand beside the page
 sent = set()
 for f in glob.glob(str(SAVER / "*.java")):
     if not f.endswith(("Arabic.java", "PrayerTimes.java")):   # their own services' addresses, not our page's
