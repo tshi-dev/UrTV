@@ -1230,7 +1230,18 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 رمضان	Ramadan
 بعد ٤٨ يوماً	In 48 days
 ١٤٤٨	1448
-كم باقي على تاريخك أنت	The days left to your own date
+شغّل اللي تبي يعدّ له، والأقرب يطلع كبير	Turn on what to count to. The nearest one shows big
+الراتب	Salary
+يوم الراتب في الشهر	Payday
+حساب المواطن	Citizen Account
+إجازات المدارس	School breaks
+تاريخ يخصّك	Your own date
+أقرب إجازة	The next break
+أقرب مناسبة	The next occasion
+رمضان والعيدين والحج واليوم الوطني	Ramadan, the Eids, Hajj and National Day
+من تقويم وزارة التعليم	From the Ministry of Education's calendar
+لو جا يوم جمعة ينزل الخميس قبله، ولو جا سبت ينزل الأحد بعده	On a Friday it comes the Thursday before, on a Saturday the Sunday after
+بدون شي منها، البطاقة تعدّ لأقرب مناسبة	With none of them, the card counts to the next occasion
 رحلتي	My trip
 إجازتي	My holiday
 زواجي	My wedding
@@ -1240,13 +1251,11 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 موعد مهم	A big day
 اكتب اسم ثاني	Type another name
 حطها على شاشتك	Put it on your screen
-المناسبات بس، بدون تاريخي	Only the occasions, no date of mine
 شيل البطاقة	Remove the card
 بعد يومين	In 2 days
 بعد %s أيام	In %s days
 بعد %s يوماً	In %s days
-أقرب مرة يجي فيها: %s	Next time it comes: %s
-وبعد ما يعدّي، ترجع البطاقة لأقرب مناسبة	Once it passes, the card goes back to the next occasion
+أقرب مرة يجي فيها تاريخك: %s	The next time your date comes: %s
 اسم تاريخك	Your date’s name
 اختيار يفتحها: تاريخك أنت، أو أقرب المناسبات	OK opens it: your own date, or the next occasions
 يناير	January

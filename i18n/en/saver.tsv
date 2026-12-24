@@ -1409,7 +1409,10 @@
 حديث اليوم	Hadith of the day
 حديث اليوم وحده؛ وإذا معه بطاقة آية أو حديث اليوم تصير للآية	The hadith of the day alone; the Verse or hadith of the day card beside it then keeps to the verse
 إجازات المدارس	School breaks
-ما فيه تاريخ محدد. حط تاريخك في بطاقة العدّ التنازلي من بطاقاتك، أو اختر إجازات المدارس لأقرب إجازة.	No date is set. Set yours on the Countdown card in Your cards, or pick School breaks for the next break.
+الراتب	Salary
+حساب المواطن	Citizen Account
+الراتب (يوم %s)	Salary (day %s)
+حساب المواطن (يوم %s)	Citizen Account (day %s)
 مصادر البيانات	Data sources
 من وين تجي البيانات، وترخيص كل مصدر	Where the data comes from, and each source's licence
 الإعداد	Setting
@@ -2041,7 +2044,7 @@ tvOS	tvOS
 صف بطاقات أو بطاقة كبيرة أو على الجنب	A row, one big card, or at the side
 بطاقاتك	Your cards
 اختر مكاناً، ثم بطاقته، بالصورة	Pick a place, then its card, by picture
-كم يوم باقي على تاريخك أنت، ثم أقرب المناسبات: رمضان والعيدين والحج واليوم الوطني	Days left to your own date, then the next occasions: Ramadan, the Eids, Hajj and National Day
+كم يوم باقي على الراتب وحساب المواطن وإجازات المدارس وتاريخك أنت، ثم أقرب المناسبات	Days left to payday, Citizen Account, the school breaks and your own date, then the next occasions
 كم واحد تقدرون تسمّون؟	How many can you name?
 اكتبوا رقمكم في الجوال، وأعلى رقم يسمّي	Type your number on the phone; the highest number names them
 كفاية أرقام	Enough numbers

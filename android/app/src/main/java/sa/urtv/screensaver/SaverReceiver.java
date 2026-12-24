@@ -29,7 +29,7 @@ import java.util.Locale;
  *       [--es leagues 'Saudi-Arabian Pro League,NBA']
  *       [--es prayermethod jafari|gulf|auto]   («طريقة الحساب»: auto = the country's own, gulf = the Gulf method for any place, jafari = Shia Ithna-Ashari)
  *       [--es prayeradj on|off] [--es adj_fajr +2 --es adj_dhuhr 0 --es adj_asr 0 --es adj_maghrib -1 --es adj_isha 0]   («تعديل وقت الصلاة», minutes -20..20)
- *       [--es slot matches|weather|fasting|countdown|markets|none] [--es countdown 2026-12-01|school|clear --es cdname 'رحلة الصيف']
+ *       [--es slot matches|weather|fasting|countdown|markets|none] [--es countdown 2026-12-01|school|clear --es cdname 'رحلة الصيف'] [--es cdmore salary,citizen,school|none]
  *   am broadcast -n sa.urtv.screensaver/.SaverReceiver -a sa.urtv.screensaver.UPDATE
  *   am broadcast -n sa.urtv.screensaver/.SaverReceiver -a sa.urtv.screensaver.TASKS
  *       --es op list | add --es text 'نص' | done --ei n 1 | del --ei n 1 | clear
@@ -70,7 +70,8 @@ import java.util.Locale;
  * clockface = digits (the default) or hands: «شكل الساعة», a dial with hands on the screensaver and in «كنبة».
  * backexit = press (the default, as always), hold or three: «الخروج من تلفزيونك», how Back leaves our home where the TV keeps its own (HomeExit).
  * slot = what the bottom-left slot shows (Prefs.SLOTS). countdown = the date (YYYY-MM-DD) slot=countdown counts down to, or
- * "clear"; cdname = its name (up to 40 characters).
+ * "clear"; cdname = its name (up to 40 characters). cdmore = what the card counts to beside it: salary (the 27th; salary-25 = another day of
+ * the month), citizen (the 10th), school (the next school break); "none" = nothing more.
  * national = auto (as always from now: the quiet green look on National Day, 21-25 September, and Founding Day, 20-24 February) or off.
  * cardstyle = the look of the card beside the clock (Prefs.CARD_STYLES; current is the plain card).
  * sidecards = off|a|b: «كنبة»'s side cards (4.4 beta 4, «b» by default since the owner's pick of 28 Nov 2026: Prefs.SIDE_CARDS_DEFAULT).
@@ -506,6 +507,9 @@ public class SaverReceiver extends BroadcastReceiver {
             return "error: countdown is a date like 2026-12-01, school (the next school break), or clear";
         if (cdName != null && cd == null) return "error: cdname goes with countdown DATE";
         if (cdName != null && cdName.length() > 40) return "error: cdname is at most 40 characters";
+        String cdMore = i.getStringExtra("cdmore");
+        if ("none".equals(cdMore)) cdMore = "";
+        if (cdMore != null && (cdMore = CountdownText.more(cdMore)) == null) return "error: cdmore is none, or salary, salary-25 (a day of the month), citizen and school, each once";
         String idle = i.getStringExtra("idle");
         boolean gtv = Prefs.googleTv(c);   // 4.4 (R-474): Google TV ignores a delay under 6 minutes: raised to 6 (IdleFloor)
         if (idle != null) {
@@ -679,6 +683,7 @@ public class SaverReceiver extends BroadcastReceiver {
             if ("clear".equals(cd)) p.setCountdown("", "");
             else p.setCountdown(cd, cdName == null ? "" : cdName.trim());
         }
+        if (cdMore != null) p.setCountdownMore(cdMore);
         if (genres != null) p.setList("genres", genres);
         if (langs != null) p.setList("langs", langs);
         if (events != null) p.setList("events", events);
@@ -866,7 +871,7 @@ public class SaverReceiver extends BroadcastReceiver {
             + "\nmarkets: " + (p.marketsOn() ? "" : "off ") + Prefs.join(p.markets(), ",") + "\nclocksize: " + p.clockSize() + "\nclockface: " + p.clockFace() + "\nmkstyle: " + p.mkStyle()
             + "\nstocks: " + Prefs.join(p.stocks(), ",") + "\nstkchg: " + p.stkChg()
             + "\nslot: " + p.slot()
-            + "\ncountdown: " + (p.countdownDate().isEmpty() ? "none" : p.countdownDate() + " " + p.countdownName())
+            + "\ncountdown: " + (p.countdownDate().isEmpty() ? "none" : p.countdownDate() + " " + p.countdownName()) + "\ncdmore: " + (p.countdownMore().isEmpty() ? "none" : p.countdownMore())
             + "\nidle: " + idle(Prefs.idleMs(c))
             + "\ngenres: " + Prefs.join(p.list("genres"), ",") + "\nlangs: " + Prefs.join(p.list("langs"), ",")
             + "\nevents: " + Prefs.join(p.list("events"), ",")

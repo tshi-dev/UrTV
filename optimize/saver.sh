@@ -152,6 +152,8 @@
 #   optimize/saver.sh slot fasting                 the bottom-left slot: matches (default; the weather when no team is followed)
 #                                                  weather fasting countdown markets none
 #   optimize/saver.sh countdown 2026-12-01 'رحلة الصيف'    the date and name slot=countdown counts down to ("clear" removes it)
+#   optimize/saver.sh countdown more salary,citizen,school  what the card counts to beside it: the salary (the 27th; salary-25 = the 25th), حساب المواطن (the 10th),
+#                                                  the next school break ("none" = nothing more). A Friday goes to Thursday, a Saturday to Sunday
 #   optimize/saver.sh leagues 'Saudi-Arabian Pro League'   whole leagues, up to 24 (the TV warns once past 8 when the person adds one), by English or Arabic name (دوري روشن السعودي) or a catalogue id (id4719);
 #                                                  every game of every club in them joins the teams' games ("" = none)
 #   optimize/saver.sh events f1,ufc               other sports beside the teams' games: f1 ufc boxing  ("" = none)
@@ -444,11 +446,14 @@ case "${1:-}" in
     set1 stocks "$(IFS=,; echo "$*")" ;;
   slot)     set1 slot "${2:?usage: optimize/saver.sh slot fasting}" ;;
   countdown)
-    [ $# -ge 2 ] && [ $# -le 3 ] || { echo "usage: optimize/saver.sh countdown 2026-12-01 'name' | school | clear"; exit 1; }
-    v=$(quote "$2") || exit 1
-    extra="--es countdown $v"
-    if [ $# -eq 3 ]; then v=$(quote "$3") || exit 1; extra="$extra --es cdname $v"; fi
-    send SET "$extra" ;;
+    [ $# -ge 2 ] && [ $# -le 3 ] || { echo "usage: optimize/saver.sh countdown 2026-12-01 'name' | school | clear | more salary,citizen,school"; exit 1; }
+    if [ "$2" = more ]; then set1 cdmore "${3:?usage: optimize/saver.sh countdown more salary,citizen,school (salary-25 = the 25th) | none}"
+    else
+      v=$(quote "$2") || exit 1
+      extra="--es countdown $v"
+      if [ $# -eq 3 ]; then v=$(quote "$3") || exit 1; extra="$extra --es cdname $v"; fi
+      send SET "$extra"
+    fi ;;
   national) set1 national "${2:?usage: optimize/saver.sh national auto|off}" ;;
   digits)   set1 digits "${2:?usage: optimize/saver.sh digits hindi|latin}" ;;
   hijrioffset)

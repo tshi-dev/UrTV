@@ -726,7 +726,7 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() { prefs.setSeconds(!prefs.seconds()); render(); } });
         row("الخانة اليسرى", Prefs.slotLabel(prefs.slot()), R.drawable.ic_eye,
             new Runnable() { public void run() { pickSlot(); } });
-        if ("countdown".equals(prefs.slot()) || !prefs.countdownDate().isEmpty() || "countdown".equals(prefs.panel()) || prefs.homePanels().contains("countdown"))
+        if ("countdown".equals(prefs.slot()) || !prefs.countdownDate().isEmpty() || !prefs.countdownMore().isEmpty() || "countdown".equals(prefs.panel()) || prefs.homePanels().contains("countdown"))
             row("العدّ التنازلي", countdownLabel(), R.drawable.ic_eye,
                 new Runnable() { public void run() { manageCountdown(); } });
 
@@ -4054,26 +4054,39 @@ public class SettingsActivity extends Activity {
     }
 
     private String countdownLabel() {
-        if (prefs.countdownDate().isEmpty()) return "مو محدد";
-        if (Prefs.SCHOOL.equals(prefs.countdownDate())) return Prefs.SCHOOL_LABEL;
-        String name = prefs.countdownName();
-        return CountdownText.label(prefs.countdownDate(), name);
+        List<String> all = new ArrayList<>();
+        String more = prefs.countdownMore(), date = prefs.countdownDate();
+        if (!date.isEmpty() && !Prefs.SCHOOL.equals(date)) all.add(CountdownText.label(date, prefs.countdownName()));
+        if (CountdownText.salary(more) > 0) all.add("الراتب");
+        if (CountdownText.has(more, "citizen")) all.add("حساب المواطن");
+        if (Prefs.SCHOOL.equals(date) || CountdownText.has(more, "school")) all.add(Prefs.SCHOOL_LABEL);
+        return all.isEmpty() ? "مو محدد" : Prefs.join(all, "، ");
     }
 
-    /** The date is set on the countdown's card in «بطاقاتك» (the home's CountdownActivity) or from the computer (optimize/saver.sh countdown); here it can be cleared. */
+    /** What the card counts to, each on or off, several at once. The own date and another salary day are set on the card itself in «بطاقاتك» (the home's CountdownActivity) or from the computer (optimize/saver.sh countdown). */
     private void manageCountdown() {
-        if (prefs.countdownDate().isEmpty()) {
-            // 4.4: the next school break needs no date from anyone (the official calendar comes with the data); another date, from the computer
-            new Dlg(this).setIcon(R.drawable.ic_clock).setTitle("العدّ التنازلي")
-                .setMessage("ما فيه تاريخ محدد. حط تاريخك في بطاقة العدّ التنازلي من بطاقاتك، أو اختر إجازات المدارس لأقرب إجازة.")
-                .setPositiveButton(Prefs.SCHOOL_LABEL, (d, w) -> { prefs.setCountdown(Prefs.SCHOOL, ""); render(); })
-                .setNegativeButton("إلغاء", null).show();
-            return;
-        }
-        new Dlg(this).setIcon(R.drawable.ic_clock).setTitle("العدّ التنازلي")
-            .setMessage(countdownLabel())
-            .setPositiveButton("مسح", (d, w) -> { prefs.setCountdown("", ""); render(); })
-            .setNegativeButton("إلغاء", null).show();
+        final String more = prefs.countdownMore(), date = prefs.countdownDate();
+        final boolean own = !date.isEmpty() && !Prefs.SCHOOL.equals(date);
+        final int day = CountdownText.salary(more) > 0 ? CountdownText.salary(more) : CountdownText.SALARY;
+        String[] labels = new String[own ? 4 : 3];
+        labels[0] = String.format(java.util.Locale.ROOT, "الراتب (يوم %s)", CountdownText.digits(String.valueOf(day)));
+        labels[1] = String.format(java.util.Locale.ROOT, "حساب المواطن (يوم %s)", CountdownText.digits(String.valueOf(CountdownText.CITIZEN)));
+        labels[2] = Prefs.SCHOOL_LABEL;
+        if (own) labels[3] = CountdownText.label(date, prefs.countdownName());
+        final boolean[] on = {CountdownText.salary(more) > 0, CountdownText.has(more, "citizen"), Prefs.SCHOOL.equals(date) || CountdownText.has(more, "school"), true};
+        new Dlg(this).multi(() -> {
+                boolean kept = Prefs.SCHOOL.equals(date) && on[2];   // cd=school from before stays what it is
+                if (own ? !on[3] : !date.isEmpty() && !kept) prefs.setCountdown("", "");
+                List<String> v = new ArrayList<>();
+                if (on[0]) v.add("salary-" + day);
+                if (on[1]) v.add("citizen");
+                if (on[2] && !kept) v.add("school");
+                prefs.setCountdownMore(CountdownText.more(Prefs.join(v, ",")));
+                render();
+            })
+            .setTitle("العدّ التنازلي")
+            .setMultiChoiceItems(labels, own ? on : java.util.Arrays.copyOf(on, 3), (d, i, checked) -> on[i] = checked)
+            .show();
     }
 
     /** «اللغة» as its row and button say it: the language in use, in its own words; with Arabic, English beside it to be found */

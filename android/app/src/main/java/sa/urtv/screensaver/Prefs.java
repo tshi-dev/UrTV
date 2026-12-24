@@ -454,7 +454,7 @@ final class Prefs {
         {"smart", "تختار لك البطاقة المناسبة للوقت"},
         {"album", "صورك واحدة بعد الأخرى بتلاشٍ ناعم، وتاريخ الصورة تحتها"},
         {"today", "الصلاة القادمة ووقتها، والمباراة القادمة لفرقك، وأول مهمة مفتوحة، والمناسبة القادمة وكم يوم باقي"},
-        {"countdown", "كم يوم باقي على تاريخك أنت، ثم أقرب المناسبات: رمضان والعيدين والحج واليوم الوطني"},
+        {"countdown", "كم يوم باقي على الراتب وحساب المواطن وإجازات المدارس وتاريخك أنت، ثم أقرب المناسبات"},
         {"fasting", "الصوم الجاي: الإثنين والخميس والأيام البيض وعرفة وعاشوراء، وفي رمضان كم باقي على الإفطار والإمساك"},
         {"none", "بدون بطاقة"},
     };
@@ -673,6 +673,9 @@ final class Prefs {
     static final String SCHOOL_LABEL = "إجازات المدارس";
     String countdownName() { return sp.getString("cdName", ""); }
     void setCountdown(String date, String name) { sp.edit().putString("cd", date).putString("cdName", name).apply(); }
+    /** 4.5 what the card counts to beside that date: salary (or salary-25), citizen, school (CountdownText.more); sent as #cdmore= */
+    String countdownMore() { String v = CountdownText.more(sp.getString("cdMore", "")); return v == null ? "" : v; }
+    void setCountdownMore(String v) { sp.edit().putString("cdMore", v).apply(); }
 
     /** the value in use on this TV: "30s" saved on a TV under 2 GB (or moved from one) is 1 minute here (PhotoInterval.read) */
     String photoMinutes() { return PhotoInterval.read(sp.getString("photoMinutes", PhotoInterval.DEFAULT), ramMb(ctx)); }
@@ -1113,6 +1116,7 @@ final class Prefs {
             + "&slot=" + slot()
             + "&cd=" + countdownDate()
             + "&cdname=" + Uri.encode(countdownName())
+            + (countdownMore().isEmpty() ? "" : "&cdmore=" + countdownMore())   // only when chosen: the link is what it was otherwise
             + openTasksParam() + remindersParam()
             + (wallDim() > 0 ? "&walldim=" + wallDim() : "")
             + ownParam()
