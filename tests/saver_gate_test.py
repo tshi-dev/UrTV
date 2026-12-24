@@ -27,5 +27,5 @@ for name in ("ScreenDream.java", "MainActivity.java"):
     check(name + ": createPage hands the page to the gate and looks again at a change that came in during the start", "gate.created(token)" in s and "gate.takeDirty()" in s)
     check(name + ": the rebuild checks the page exists, so a rebuild never runs over a pending start", "web == null) return;" in s)
 sd = (APP / "ScreenDream.java").read_text(encoding="utf-8")
-check("the dream's rebuild is still only when the address differs", "screenUrl(c, false).equals(shownUrl)) return;" in sd)
+check("the dream's rebuild is still only when the address differs", "if (new Prefs(c).stillPage(c, shownUrl)) return;" in sd)
 sys.exit(1 if failed else 0)

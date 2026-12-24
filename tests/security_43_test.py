@@ -60,7 +60,7 @@ rcv = text(SAVER / "SaverReceiver.java")
 check("S5: the update broadcast is finished in a finally; S11: putInt's answer is read", "finally { pending.finish(); }" in rcv and "if (!Settings.System.putInt(" in rcv)
 dream = text(SAVER / "ScreenDream.java")
 check("S6: the dream's page is built again only when the address it is opened with changed; S11: the renderer guards count with elapsedRealtime",
-      "if (new Prefs(c).screenUrl(c, false).equals(shownUrl)) return;" in dream and "currentTimeMillis" not in dream.split("private void gone")[1] and "SystemClock.elapsedRealtime()" in card and "SystemClock.elapsedRealtime()" in text(SAVER / "MainActivity.java"))
+      "if (new Prefs(c).stillPage(c, shownUrl)) return;" in dream and "currentTimeMillis" not in dream.split("private void gone")[1] and "SystemClock.elapsedRealtime()" in card and "SystemClock.elapsedRealtime()" in text(SAVER / "MainActivity.java"))
 cc = text(HOME / "ControlCenter.java")
 check("S8: the network tile reads one WifiInfo and any RuntimeException leaves the panel open", "WifiInfo info = wm == null ? null : wm.getConnectionInfo();" in cc and "catch (RuntimeException e) {   // S8" in cc)
 check("S11: the card's rectangle from the page is ignored when it has NaN, Infinity or an absurd number", "Float.isNaN(f) || Float.isInfinite(f) || Math.abs(f) > 20000f" in card)

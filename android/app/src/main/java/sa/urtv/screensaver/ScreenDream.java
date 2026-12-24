@@ -54,7 +54,7 @@ public class ScreenDream extends DreamService {
     /** S6 (P4): the page is built again only when what it is opened with changed; a setting that does not reach it (the phone's, the home's) left the dream as it was */
     private void rebuildIfChanged(Context c) {
         if (!attached || web == null) return;
-        if (new Prefs(c).screenUrl(c, false).equals(shownUrl)) return;
+        if (new Prefs(c).stillPage(c, shownUrl)) return;
         final String now = new Prefs(c).screenUrl(c, false);
         final String push = PagePush.script(shownUrl, now);   // 4.4 beta 4: the markets line on or off reaches the page as it runs
         if (push != null) {
@@ -207,7 +207,8 @@ public class ScreenDream extends DreamService {
             @Override public void setContent(android.view.View v) { setContentView(v); net.contentSet(); }
             @Override public void noPage(Throwable why) { gate.created(token); net.noPage(why); }
             @Override public WebView createPage() {
-                web = ScreenView.create(ScreenDream.this, ScreenDream.this::gone, start);
+                shownUrl = new Prefs(ScreenDream.this).screenUrl(ScreenDream.this, false);
+                web = ScreenView.create(ScreenDream.this, ScreenDream.this::gone, start);   // R-790: the address the page is made with now, not the start's: a change in between is in the page already
                 gate.created(token);
                 if (gate.takeDirty()) snapHandler.post(() -> rebuildIfChanged(ScreenDream.this));   // a change came in during the start
                 return web;

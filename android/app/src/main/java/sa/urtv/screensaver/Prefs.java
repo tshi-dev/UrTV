@@ -1026,6 +1026,12 @@ final class Prefs {
         return url + "&citynote=1";
     }
 
+    /** R-790: the page opened with this address is still the right one. The city note alone, counted when the page was made, is no change: it goes with the page, or at once when a city is chosen */
+    boolean stillPage(Context c, String shown) {
+        String now = screenUrl(c, false);
+        return now.equals(shown) || !cityChosen() && (now + "&citynote=1").equals(shown);
+    }
+
     /**
      * The page for a preview in the settings: the card alone (#widget=1) with the current settings, but this card in this style.
      * panel= and cardstyle= are taken out of the fragment first: the page reads the first one it finds.
