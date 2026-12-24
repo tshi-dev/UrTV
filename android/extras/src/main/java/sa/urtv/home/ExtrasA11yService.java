@@ -564,24 +564,23 @@ public class ExtrasA11yService extends AccessibilityService {
         for (int ms : HomeWatch.LOOKS_MS) main.postAtTime(() -> lookBrought(null), BROUGHT_LOOK, up + ms);
     }
 
-    /** R-702: is the TV's own home in front though as far as we were told ours is? Ours again. Only the package and the size of the window in front are read. Seen twice, {@link HomeWatch#SURE_MS} apart: the word of a window the person just opened is that late */
+    /** R-702: is the TV's own home in front though as far as we were told ours is? Ours again. Only the package of the window in front is read. Seen twice, {@link HomeWatch#SURE_MS} apart: the word of a window the person just opened is that late */
     private void lookBrought(final String before) {
         if (running != this || !toldOurs || !watchOn(this) || !mayTake() || !screenOn()) return;
         LOOKS.execute(() -> {
             String top = null;
             try {
                 AccessibilityNodeInfo root = getRootInActiveWindow();
-                if (root != null && root.getPackageName() != null) {
-                    android.graphics.Rect r = new android.graphics.Rect();
-                    root.getBoundsInScreen(r);
-                    android.util.DisplayMetrics d = getResources().getDisplayMetrics();
-                    if (HomeWatch.fills(r.width(), r.height(), d.widthPixels, d.heightPixels)) top = root.getPackageName().toString();
-                }
+                if (root != null && root.getPackageName() != null) top = root.getPackageName().toString();
             } catch (RuntimeException ignored) { }
+            if (before != null && before.equals(top)) {   // R-711: about to bring ours: with our home still resumed under it, it is a list of sources or a quick menu of the TV's home, opened on purpose
+                Bundle b = askHome(this, ExtrasWords.HOME_FRONT, null, null);
+                if (b != null && b.getBoolean(ExtrasWords.RESULT)) return;
+            }
             final String seen = top;
             main.post(() -> {
                 if (running != this || !watch.untold(watchOn(this) && mayTake(), oursChosen() || wanted(this), toldOurs, seen, stockPackages, System.currentTimeMillis())) return;
-                if (seen.equals(before)) { if (watch.lookBring(System.currentTimeMillis())) bringOurs(25); }
+                if (seen.equals(before)) { if (watch.lookBring(System.currentTimeMillis())) bringOurs(25); else toldOurs = false; }
                 else if (before == null) main.postAtTime(() -> lookBrought(seen), BROUGHT_LOOK, android.os.SystemClock.uptimeMillis() + HomeWatch.SURE_MS);
             });
         });
@@ -784,7 +783,7 @@ public class ExtrasA11yService extends AccessibilityService {
     }
 
     /** R-629: the person opens the TV's own home from our crash page: the watch leaves it there (HomeWatch.aside) */
-    static void standAside() { ExtrasA11yService s = running; if (s != null) s.main.post(() -> { s.early = false; s.watch.aside(System.currentTimeMillis()); }); }
+    static void standAside() { ExtrasA11yService s = running; if (s != null) s.main.post(() -> { s.early = s.toldOurs = false; s.watch.aside(System.currentTimeMillis()); }); }
 
     static void setWatch(Context c, boolean on) { c.getSharedPreferences("extras", MODE_PRIVATE).edit().putBoolean("watch", on).apply(); }
 

@@ -73,19 +73,23 @@ final class HomeWatch {
      */
     static final int[] LOOKS_MS = {1_500, 4_000, 6_000, 8_500};
     static final int SURE_MS = 400;
-    /** R-711: ours brought by a look so many times in so long is a firmware that pins its home (a person's own presses of Home come 7 s apart at the soonest there): the watch steps aside, as in a fight */
-    static final int LOOK_BRINGS = 6;
-    static final long LOOK_WINDOW_MS = 30_000;
-    private final long[] lookBrings = new long[LOOK_BRINGS - 1];
+    /**
+     * R-711: ours brought by a look so many times in so long is a firmware that pins its home: the watch steps aside, as in a fight. The first pair is a quick one (a person's own
+     * presses of Home come 7 s apart at the soonest there), the second a slow one, which would change the picture every few seconds for ever.
+     */
+    static final int LOOK_BRINGS = 6, LOOK_BRINGS_LONG = 20;
+    static final long LOOK_WINDOW_MS = 30_000, LOOK_WINDOW_LONG_MS = 300_000;
+    private final long[] lookBrings = new long[LOOK_BRINGS_LONG - 1];
 
     /** a look is about to bring ours: may it? */
     boolean lookBring(long now) {
-        int recent = 0, oldest = 0;
+        int recent = 0, all = 0, oldest = 0;
         for (int i = 0; i < lookBrings.length; i++) {
             if (lookBrings[i] > 0 && now - lookBrings[i] < LOOK_WINDOW_MS) recent++;
+            if (lookBrings[i] > 0 && now - lookBrings[i] < LOOK_WINDOW_LONG_MS) all++;
             if (lookBrings[i] < lookBrings[oldest]) oldest = i;
         }
-        if (recent == lookBrings.length) {
+        if (recent >= LOOK_BRINGS - 1 || all >= LOOK_BRINGS_LONG - 1) {
             pausedUntil = now + PAUSE_MS;
             java.util.Arrays.fill(lookBrings, 0);
             return false;
@@ -93,9 +97,6 @@ final class HomeWatch {
         lookBrings[oldest] = now;
         return true;
     }
-
-    /** R-711: a window of {@code w} x {@code h} is a page of the TV's own home; a smaller one is something the person opened over ours (a list of sources, a quick menu), which has no name of its own either */
-    static boolean fills(int w, int h, int screenW, int screenH) { return w >= screenW * 0.9f && h >= screenH * 0.9f; }
 
     /** our home, or the screensaver's welcome over it */
     static boolean ours(String pkg, String cls, String home, String saver) {

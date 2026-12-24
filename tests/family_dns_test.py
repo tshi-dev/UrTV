@@ -84,14 +84,20 @@ check("manifest: the permission is declared and DockReceiver takes FAMILY_DNS",
       "android.permission.WRITE_SECURE_SETTINGS" in (ROOT / "android/launcher/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
       and 'sa.urtv.home.FAMILY_DNS' in (ROOT / "android/launcher/src/main/AndroidManifest.xml").read_text(encoding="utf-8"))
 page = (ROOT / "android/launcher/src/main/java/sa/urtv/home/FamilyDnsActivity.java").read_text(encoding="utf-8")
-hook = (ROOT / "android/launcher/src/main/java/sa/urtv/home/setup/SetupHook.java").read_text(encoding="utf-8")
+sec = (ROOT / "android/launcher/src/main/java/sa/urtv/home/setup/SecureAsk.java").read_text(encoding="utf-8")
 engine = (ROOT / "android/launcher/src/main/java/sa/urtv/home/setup/SetupEngine.java").read_text(encoding="utf-8")
 ask = page[page.index("    private void askPermission() {"):].split("\n    }\n")[0]
-check("R-712: the switch without its permission asks the TV for it over the app's own adb, off the UI thread, and goes on when it came; a TV that refuses, and one whose adb does not answer, are told apart; no computer's command on the page",
-      "canWriteSecure()) { askPermission(); return; }" in page and "new Thread(() -> {" in ask and "SetupHook.askSecure(app)" in ask and "if (can) toggle(); else refresh();" in ask
-      and "yes == null ? NO_WAY : REFUSED" in ask and "dock.sh" not in page.split("public class")[1] and '"pm grant " + c.getPackageName() + " android.permission.WRITE_SECURE_SETTINGS"' in hook)
+check("R-712: the switch without its permission asks the TV for it over the app's own adb, off the UI thread, and goes on when it came; refused, not allowed, no adb and a running setup are told apart; no computer's command on the page",
+      "canWriteSecure()) { askPermission(); return; }" in page and "SecureAsk.start(this," in ask and "canWriteSecure()) toggle();" in ask and all("SecureAsk." + w + ":" in ask for w in ("REFUSED", "NO_ADB", "NOT_ALLOWED", "BUSY"))
+      and "new Thread(() -> {" in sec and "dock.sh" not in page.split("public class")[1] and '"pm grant " + app.getPackageName() + " android.permission.WRITE_SECURE_SETTINGS"' in sec)
+check("R-712: the family PIN comes before the switch, on and off; a filter set from the computer is left alone before anything is asked; the page never stays on «asking» (one state for every page, looked at each second)",
+      'PinGuard.confirm(this, "تصفية المواقع (DNS)", this::toggle, () -> { });' in page and "press(); } });" in page and "toggle(); } });" not in page and "if (nothingToDo()) { refresh(); return; }" in page
+      and "if (sa.urtv.home.setup.SecureAsk.asking()) {" in page and page.count("handler.postDelayed(poll, 1000);") == 2)
+check("R-712: a Cancel ends the wait, the screensaver is held back over the TV's question, and one asks at a time, never while the setup runs",
+      "SetupRunner.CANCEL_GRACE_MS" in sec and "SaverHold.begin(app);" in sec and "SaverHold.end();" in sec and "if (asking) return false;" in sec and "SetupRunner.get().running()) return BUSY;" in sec
+      and "SecureAsk.focus(has);" in page)
 check("R-712: only the person's press gives it (docs/FEATURES.md promises so): the setup never does, and nothing else asks for it",
-      "WRITE_SECURE_SETTINGS" not in engine and sum(p.read_text(encoding="utf-8").count("askSecure(") for p in (ROOT / "android").glob("*/src/main/java/**/*.java")) == 2)
+      "WRITE_SECURE_SETTINGS" not in engine and sum(p.read_text(encoding="utf-8").count("SecureAsk.start(") for p in (ROOT / "android").glob("*/src/main/java/**/*.java")) == 1)
 check("the check fails and the old values cannot go back: RESTORE_FAILED (not REVERTED), our values still on, record and flag kept",
       out[23] == "RESTORE_FAILED hostname/family.adguard-dns.com true true", out[23])
 check("the partial write that cannot be undone: RESTORE_FAILED, record and flag kept", out[24] == "RESTORE_FAILED true true", out[24])

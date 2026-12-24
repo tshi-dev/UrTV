@@ -46,7 +46,7 @@ public class FamilyDnsActivity extends Activity {
         side.setGravity(Gravity.CENTER_VERTICAL);
         state = text("", 17, "Medium", GOLD);
         side.addView(state, right(dp(14)));
-        button = Wide.button(this, look, "", new View.OnClickListener() { public void onClick(View v) { toggle(); } });
+        button = Wide.button(this, look, "", new View.OnClickListener() { public void onClick(View v) { press(); } });
         side.addView(button, right(dp(12)));
         message = text("", 14, "Regular", DIM);
         side.addView(message, right(0));
@@ -61,11 +61,25 @@ public class FamilyDnsActivity extends Activity {
         handler.removeCallbacks(poll);
     }
 
+    /** the TV's question «السماح بتصحيح USB؟» lies over this page while it waits for the answer */
+    @Override public void onWindowFocusChanged(boolean has) { super.onWindowFocusChanged(has); sa.urtv.home.setup.SecureAsk.focus(has); }
+
+    private boolean nothingToDo() {
+        if (!FamilyDnsAndroid.supported(this) || FamilyDnsAndroid.busy() || sa.urtv.home.setup.SecureAsk.asking()) return true;
+        FamilyDns.Status now = FamilyDnsAndroid.status(this);
+        return now.state == FamilyDns.State.ON && "other".equals(now.by);   // set from the computer: no second record
+    }
+
+    /** the family PIN first, where one is set: a child neither turns the filter off nor gives this app the TV's permission */
+    private void press() {
+        if (nothingToDo() || perm == REFUSED) return;
+        PinGuard.confirm(this, "تصفية المواقع (DNS)", this::toggle, () -> { });
+    }
+
     private void toggle() {
-        if (!FamilyDnsAndroid.supported(this) || FamilyDnsAndroid.busy()) return;
+        if (nothingToDo()) { refresh(); return; }
         if (!new FamilyDnsAndroid(this).canWriteSecure()) { askPermission(); return; }
         FamilyDns.Status now = FamilyDnsAndroid.status(this);
-        if (now.state == FamilyDns.State.ON && "other".equals(now.by)) return;   // set from the computer: no second record
         final boolean enable = now.state != FamilyDns.State.ON;
         FamilyDnsAndroid.run(this, enable, new FamilyDnsAndroid.Done() {
             public void done(final FamilyDns.Result r) {
@@ -85,13 +99,14 @@ public class FamilyDnsActivity extends Activity {
             return;
         }
         boolean can = new FamilyDnsAndroid(this).canWriteSecure();
-        if (can && perm != ASKING) perm = UNASKED;
-        if (perm == ASKING) {
+        if (can) perm = UNASKED;
+        if (sa.urtv.home.setup.SecureAsk.asking()) {   // from this page, or from the one before it
             state.setText(S.t("نطلب الإذن من التلفزيون…"));
             onState(false);
             button.setText(S.t("انتظر"));
             button.setAlpha(1f);
             message.setText(S.t("أول مرة بس: إذا سألك التلفزيون عن تصحيح USB اختر السماح."));
+            handler.postDelayed(poll, 1000);
             return;
         }
         if (perm == REFUSED) {
@@ -134,30 +149,31 @@ public class FamilyDnsActivity extends Activity {
         message.setText(can || !last.isEmpty() ? last : S.t("أول مرة بس: إذا سألك التلفزيون عن تصحيح USB اختر السماح."));
     }
 
-    /** R-712: where the permission stands on this page: not asked for, being asked for, refused by the TV, or no way to ask (this app's adb does not answer) */
-    private static final int UNASKED = 0, ASKING = 1, REFUSED = 2, NO_WAY = 3;
+    /** R-712: where the permission stands on this page: not asked for yet, refused by the TV, or no way to ask (this app's adb does not answer) */
+    private static final int UNASKED = 0, REFUSED = 1, NO_WAY = 2;
     private int perm;
 
-    /** the person pressed the switch and the permission is missing: the TV is asked for it, then the press goes on */
+    /** the switch was pressed and the permission is missing: the TV is asked for it, then the press goes on */
     private void askPermission() {
-        if (perm == ASKING || perm == REFUSED) return;
-        if (perm == NO_WAY) {   // its own buttons ask for the family PIN (SetupGate); back here the press is new
+        if (perm == NO_WAY) {   // back here the press is new
             perm = UNASKED;
             startActivity(new android.content.Intent(this, sa.urtv.home.setup.SetupActivity.class));
             return;
         }
-        perm = ASKING;
+        last = "";
+        sa.urtv.home.setup.SecureAsk.start(this, what -> runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            switch (what) {
+                case sa.urtv.home.setup.SecureAsk.REFUSED: perm = REFUSED; break;
+                case sa.urtv.home.setup.SecureAsk.NO_ADB: perm = NO_WAY; break;
+                case sa.urtv.home.setup.SecureAsk.NOT_ALLOWED: last = S.t("ما وصلنا السماح. اضغط مرة ثانية واختر السماح."); break;
+                case sa.urtv.home.setup.SecureAsk.BUSY: last = S.t("إعداد تلفزيونك شغّال الحين. جرّب بعد ما يخلص."); break;
+                default: break;
+            }
+            refresh();
+            if (what == sa.urtv.home.setup.SecureAsk.GIVEN && new FamilyDnsAndroid(this).canWriteSecure()) toggle();
+        }));
         refresh();
-        final android.content.Context app = getApplicationContext();
-        new Thread(() -> {
-            final Boolean yes = sa.urtv.home.setup.SetupHook.askSecure(app);
-            runOnUiThread(() -> {
-                if (isFinishing() || isDestroyed()) return;
-                boolean can = new FamilyDnsAndroid(this).canWriteSecure();
-                perm = can ? UNASKED : yes == null ? NO_WAY : REFUSED;
-                if (can) toggle(); else refresh();
-            });
-        }, "family-dns-permission").start();
     }
 
     private TextView text(String s, float sp, String weight, int color) {

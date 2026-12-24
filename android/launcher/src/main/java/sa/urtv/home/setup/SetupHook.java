@@ -171,19 +171,6 @@ public final class SetupHook {
         }
     }
 
-    /**
-     * R-712: «تصفية المواقع (DNS)» without a computer: the person pressed its switch, so the TV is asked for the permission it needs, over this app's own adb (the TV may ask «السماح
-     * بتصحيح USB؟» first). Only from that press: the setup never gives it (docs/FEATURES.md says so). The undo leaves it: without it a filter that is on could not be turned off here.
-     * Blocks: call it off the UI thread. null: the adb did not answer.
-     */
-    public static Boolean askSecure(Context c) {
-        try (SetupSession s = SetupSession.openAny(c, 60_000, null, new SetupEngine.Out() { @Override public void line(String text) { } })) {
-            return s.run("pm grant " + c.getPackageName() + " android.permission.WRITE_SECURE_SETTINGS").code == 0;
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
     static String journalState(FileStore f) { String j = f.get("home-switch.json"); return j == null ? "" : field(j, "state"); }
 
     static String field(String json, String key) {
