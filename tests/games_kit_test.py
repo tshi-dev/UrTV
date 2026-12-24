@@ -60,7 +60,25 @@ check("Back is the game's to answer with the pause card (متابعة، إنها
       'S.t("متابعة"), S.t("إنهاء الجولة"), S.t("الرئيسية")' in base and "onPauseChanged(true, System.currentTimeMillis());" in base and "if (inPlay() && !pauseCard && hand == 0) openPause();" in base)
 check("the hand-over: pass screen, a 2 s count, the secret alone; Back hides it first; it hides by itself after 20 s and when the app leaves the front",
       "HAND_HIDE_MS = 20000, HAND_COUNT_MS = 2000" in base and 'S.t("عطوا %s الريموت", handName)' in base and 'S.t("الباقين: غطّوا عيونكم")' in base and "if (back) { hand = 1; redraw(); }" in base
-      and "if (now - handAt >= HAND_HIDE_MS) { hand = 1; redraw(); }" in base and "if (hand > 1) { hand = 1; handCount = null; }" in base.split("protected void onPause()")[1][:300])
+      and "if (up - handAt >= HAND_HIDE_MS) { hand = 1; redraw(); }" in base and "if (hand > 1) { hand = 1; handCount = null; }" in base.split("protected void onPause()")[1][:300])
+# R-791: the real step() and keyHand() of the base, with the TV's clock moved while the count of 2 s is on
+def part(head): i = base.index(head); return base[i:base.index("\n    }\n", i) + 7]
+with tempfile.TemporaryDirectory() as tmp:
+    (Path(tmp) / "android/os").mkdir(parents=True)
+    (Path(tmp) / "android/os/SystemClock.java").write_text("package android.os; public class SystemClock { public static long up = 50_000; public static long elapsedRealtime() { return up; } }", encoding="utf-8")
+    (Path(tmp) / "System.java").write_text("package hand; class System { static long wall = 1_790_000_000_000L; static long currentTimeMillis() { return wall; } }", encoding="utf-8")
+    (Path(tmp) / "Hand.java").write_text("""package hand; import android.os.SystemClock;
+class Hand { static final int HAND_HIDE_MS = 20000, HAND_COUNT_MS = 2000;
+  static class Room { int version() { return 0; } } static class Phones { Room room = new Room(); } static class Text { void setText(String s) { } }
+  Phones phones; int phoneSeen, hand = 1; boolean joining, pauseCard, howtoOpen, phoneLobby; String handSecret = "x"; Runnable handDone; long handAt; Text handCount = new Text();
+  void anyPhone(long n) { } void onTick(long n) { } void redraw() { } void openPause() { } String num(int n) { return "" + n; }
+""" + part("private void step() {") + part("private void keyHand(boolean back, boolean ok) {") + """
+  void go(long ms, long clock) { for (long i = 0; i < ms; i += 100) { SystemClock.up += 100; System.wall += 100; step(); if (i == 500) System.wall += clock; } }
+  static String day(long clock) { Hand h = new Hand(); h.keyHand(false, true); String s = "" + h.hand; h.go(1500, clock); s += h.hand; h.go(700, 0); s += h.hand; h.go(18000, clock); s += h.hand; h.go(3000, 0); return s + h.hand; }
+  public static void main(String[] a) { java.lang.System.out.println(day(0) + " " + day(-3_600_000L) + " " + day(3_600_000L)); } }""", encoding="utf-8")
+    c = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, *map(str, Path(tmp).rglob("*.java"))], capture_output=True, text=True)
+    said = subprocess.run(["java", "-cp", tmp, "hand.Hand"], capture_output=True, text=True).stdout.strip() if c.returncode == 0 else c.stderr[-600:]
+check("R-791: the hand-over's 2 seconds and the secret's 20 go by the time since the TV was started: a clock moved back or forward in the middle changes nothing", said == "22331 22331 22331", said)
 check("low-RAM TVs and reduced motion: no animation; a mid TV keeps the small moves and drops the confetti (Prefs.ramTier, the animator scale)",
       "tier = Prefs.ramTier(this);" in base and "ANIMATOR_DURATION_SCALE" in base and "animate = tier != Prefs.RAM_LOW && anim > 0f;" in base and "confetti = animate && tier == Prefs.RAM_NORMAL;" in base)
 check("language, direction and digits follow UrTV's settings (S, Dir, DigitsText); the arrows are turned for Arabic once, in the base", "latin = DigitsText.isLatin(prefs.digits()); en = S.en(); rtl = Dir.rtl();" in base and "if (rtl) dx = -dx;" in base and "root.setLayoutDirection(Dir.layout());" in base)

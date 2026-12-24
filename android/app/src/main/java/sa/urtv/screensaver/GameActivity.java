@@ -51,7 +51,8 @@ public abstract class GameActivity extends Activity {
     private boolean pauseCard; private int pauseSel;
     // the how-to panel («!» on the start screen, the Menu key): drawn over the game, the clocks stopped
     private GameHowToView howtoView; private boolean howtoOpen; private int titleInset;
-    private int hand; private String handName = "", handSecret = "", handNote = ""; private Runnable handDone; private long handAt; private TextView handCount;
+    private int hand; private String handName = "", handSecret = "", handNote = ""; private Runnable handDone; private TextView handCount;
+    private long handAt;   // by the time since the TV was started (R-791): a TV clock that is set back in these seconds never holds the count
 
     private final Runnable loop = new Runnable() {
         @Override public void run() { step(); h.postDelayed(this, 100); }
@@ -137,14 +138,15 @@ public abstract class GameActivity extends Activity {
         if (joining) { if (phones != null && phones.room.version() != phoneSeen) redraw(); return; }
         anyPhone(now);
         if (pauseCard || howtoOpen) return;
+        long up = android.os.SystemClock.elapsedRealtime();
         if (hand == 2) {
-            long left = HAND_COUNT_MS - (now - handAt);
+            long left = HAND_COUNT_MS - (up - handAt);
             if (left <= 0 && handSecret == null) { hand = 0; Runnable d = handDone; handDone = null; if (d != null) d.run(); redraw(); }   // the game's own secret page
-            else if (left <= 0) { hand = 3; handAt = now; redraw(); }
+            else if (left <= 0) { hand = 3; handAt = up; redraw(); }
             else if (handCount != null) handCount.setText(num((int) ((left + 999) / 1000)));
             return;
         }
-        if (hand == 3) { if (now - handAt >= HAND_HIDE_MS) { hand = 1; redraw(); } return; }   // a secret left on the screen hides by itself
+        if (hand == 3) { if (up - handAt >= HAND_HIDE_MS) { hand = 1; redraw(); } return; }   // a secret left on the screen hides by itself
         if (hand == 0) {
             if (phoneLobby && phones != null && phones.room.version() != phoneSeen) redraw();   // someone joined or left: the list is drawn again
             onTick(now);
@@ -371,7 +373,7 @@ public abstract class GameActivity extends Activity {
             else if (ok) { hand = 0; Runnable d = handDone; handDone = null; if (d != null) d.run(); redraw(); }
         } else if (hand == 1) {
             if (back) openPause();
-            else if (ok) { hand = 2; handAt = System.currentTimeMillis(); redraw(); }
+            else if (ok) { hand = 2; handAt = android.os.SystemClock.elapsedRealtime(); redraw(); }
         }
     }
 
