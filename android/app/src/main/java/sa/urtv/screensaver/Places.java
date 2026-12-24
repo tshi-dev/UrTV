@@ -47,7 +47,7 @@ final class Places {
         "TC", "Turks & Caicos Islands", "MF", "St Martin", "SM", "San Marino", "GI", "Gibraltar", "VG", "British Virgin Islands",
         "AX", "Aland Islands", "CK", "Cook Islands", "PW", "Palau", "WF", "Wallis & Futuna", "AI", "Anguilla", "NR", "Nauru", "TV", "Tuvalu",
         "MS", "Montserrat", "BL", "St Barthelemy", "SH", "St Helena", "PM", "St Pierre and Miquelon", "IO", "British Indian Ocean Territory",
-        "FK", "Falkland Islands", "SJ", "Svalbard & Jan Mayen", "NU", "Niue", "NF", "Norfolk Island", "CX", "Christmas Island",
+        "FK", "Falkland Islands", "SJ", "Svalbard & Jan Mayen", "NU", "Niue", "NF", "Norfolk Island",
         "VA", "Vatican City", "CC", "Cocos (Keeling) Islands", "TF", "French Southern Territories", "PN", "Pitcairn Islands",
         "GS", "South Georgia and the South Sandwich Islands",
     };
