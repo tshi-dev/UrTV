@@ -1209,6 +1209,7 @@ public class SettingsActivity extends Activity {
             if (Prefs.PRESETS[i].equals(prefs.preset()) && prefs.presetCombo().isEmpty()) about[k] = String.format(java.util.Locale.ROOT, "الحالي، %s", about[k]);   // the owner: the one on now says so
         }
         final FrameLayout frame = new FrameLayout(this);
+        frame.setTag(WideBox.OWN);   // its own ink: the quiet second lines, and «الحالي» in green (dress() painted them all one colour)
         final LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.HORIZONTAL);
         box.setLayoutDirection(Dir.layout());
@@ -1467,7 +1468,7 @@ public class SettingsActivity extends Activity {
             panel.setOrientation(LinearLayout.VERTICAL);
             panel.setLayoutDirection(Dir.layout());
             panel.setPadding(dp(22), dp(16), dp(22), dp(18));
-            panel.setBackground(GlassPaint.fill(SettingsActivity.this, GlassStyle.over(look.dialog, look.base), 22, look.line));   // the theme family (design review B3): its words are look.text, so the look's own dialog glass, not a fixed dark panel
+            panel.setBackground(GlassPaint.fill(SettingsActivity.this, GlassStyle.over(look.dialog, look.base), 22, 0));   // no line: the window has its own   // the theme family (design review B3): its words are look.text, so the look's own dialog glass, not a fixed dark panel
             TextView h = new TextView(SettingsActivity.this);
             h.setText(conv("تركيبات مقترحة"));
             h.setTextColor(look.text);
@@ -1489,6 +1490,7 @@ public class SettingsActivity extends Activity {
             // 4.4 beta 2 (the owner's test of build 525): every mix reachable, the list scrolls with the focus and says where it is («٢ من ٤»)
             android.widget.HorizontalScrollView strip = new android.widget.HorizontalScrollView(SettingsActivity.this);
             strip.setHorizontalScrollBarEnabled(false);
+            strip.setFocusable(false);   // the focus is on a mix, never on the strip
             strip.setHorizontalFadingEdgeEnabled(true);
             strip.setFadingEdgeLength(dp(40));
             strip.addView(row);
@@ -1566,8 +1568,10 @@ public class SettingsActivity extends Activity {
             panel.post(() -> {
                 int at = 0;   // the focus on the mix on now, else the first
                 for (int i = 0; i < Prefs.COMBOS.length; i++) if (Prefs.COMBOS[i][0].equals(prefs.presetCombo())) at = i;
-                cards.get(at).requestFocus();
-                animate(true, null);
+                final View first = cards.get(at);
+                first.requestFocus();
+                list.setFocusable(false);   // it lies under the mixes: the focus went back to it and no mix was lit (24 Dec 2026)
+                animate(true, () -> { if (!panel.hasFocus()) first.requestFocus(); });
             });
         }
 
@@ -1577,8 +1581,9 @@ public class SettingsActivity extends Activity {
             if (moving) return true;
             shown = false;
             animate(false, () -> {
-                panel.setVisibility(View.INVISIBLE);
+                list.setFocusable(true);
                 list.requestFocus();
+                panel.setVisibility(View.INVISIBLE);
                 list.setSelection(list.getCount() - 2);   // the focus to the look above the tile (the tile is last): it does not open again at once
             });
             return true;
@@ -4797,12 +4802,13 @@ public class SettingsActivity extends Activity {
             sel.addState(new int[] {}, new android.graphics.drawable.ColorDrawable(0));
             d.getListView().setSelector(sel);
         }
+        for (int which : WideBox.BUTTONS) WideBox.button(d.getButton(which), look);   // a window laid out by hand: the same buttons as every box, not Android's own (capitals on Android 11 and older)
         dressView(d.getWindow().getDecorView(), raw);
     }
 
     /** Thmanyah on every text under this view, and on the ones that come later (a list makes its rows when it is shown) */
     private void dressView(View v, final boolean raw) {
-        if (v instanceof LookPage) return;   // a preview of a look: its own colours, its own fonts
+        if (v instanceof LookPage || (v instanceof ViewGroup && v.getTag() == WideBox.OWN)) return;   // a preview of a look, a part that paints itself: its own colours, its own fonts
         if (v instanceof TextView) {
             TextView t = (TextView) v;
             boolean box = v.getTag() == WideBox.OWN;   // the box's own title, words and buttons: only their digits

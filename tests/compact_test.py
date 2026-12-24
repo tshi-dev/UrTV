@@ -171,4 +171,6 @@ check("R-697: while the words have the focus the arrow under them is a solid pil
       "more.setBackground(has ? pill : null);" in bx and "canScrollVertically(1) || isFocused() ? View.VISIBLE" in bx and "else if (!read && now == scroll) scroll.setFocusable(false);" in bx and "scroll.setFocusable(false);" in wd)
 check("R-697: the list keeps its gap from the words in English too (some pages turn the list's own direction)", "if (Dir.rtl()) p.rightMargin = dp(a, 32); else p.leftMargin = dp(a, 32);" in wd)
 check("R-697: the tick of a focused row in a list of many has the row's ink", "t.setCompoundDrawableTintList(focusColors(look.text, look.onFocus));" in text(ROOT / "android/app/src/main/java/sa/urtv/screensaver/SettingsActivity.java"))
+check("R-701: where the focus stands is settled after a layout, when the words get it, and once more when the window has settled",
+      "addOnGlobalLayoutListener(settle::run);" in bx and "if (has) scroll.post(settle);" in bx and "scroll.postDelayed(settle, SETTLE_MS);" in bx and bx.index("settle = () -> {") < bx.index("if (has) scroll.post(settle);"))
 sys.exit(1 if failed else 0)

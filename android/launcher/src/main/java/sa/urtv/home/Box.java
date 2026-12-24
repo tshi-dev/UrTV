@@ -95,6 +95,14 @@ public final class Box {
         more.setMinWidth(dp(d, 56));
         words.addView(more, mp);
         scroll.more = more;
+        settle = () -> {
+            scroll.hint();
+            boolean read = scroll.overflows();   // a stop of the D-pad only while there are words to read: else an unseen focus
+            View now = page.findFocus();
+            if (now != scroll) scroll.setFocusable(read);
+            if (!read && (now == scroll || now == null) && scroll.then != null && scroll.then.isShown() && scroll.then.requestFocus()) scroll.setFocusable(false);   // the focus was given to the words before the page was laid out, or fell off a button drawn again (the update's page, 24 Dec 2026)
+            else if (!read && now == scroll) scroll.setFocusable(false);   // nothing to press on this page (it downloads): no focus is better than one nobody sees
+        };
         // while the words have the focus the arrow under them is a solid pill, as a focused button is: the person sees where the D-pad stands
         final GradientDrawable pill = new GradientDrawable();
         pill.setCornerRadius(dp(d, 10));
@@ -104,17 +112,11 @@ public final class Box {
             more.setBackground(has ? pill : null);
             more.setTextColor(has ? lightInk ? 0xFFFFFFFF : 0xFF14161A : hintColor);
             scroll.hint();
+            if (has) scroll.post(settle);   // the words all show: the button has the focus, however it came here (a page opened again kept it on the words)
         });
         ViewTreeObserver.OnScrollChangedListener s = scroll::hint;
         scroll.getViewTreeObserver().addOnScrollChangedListener(s);
-        scroll.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
-            scroll.hint();
-            boolean read = scroll.overflows();   // a stop of the D-pad only while there are words to read: else an unseen focus
-            View now = page.findFocus();
-            if (now != scroll) scroll.setFocusable(read);
-            if (!read && (now == scroll || now == null) && scroll.then != null && scroll.then.isShown() && scroll.then.requestFocus()) scroll.setFocusable(false);   // the focus was given to the words before the page was laid out, or fell off a button drawn again (the update's page, 24 Dec 2026)
-            else if (!read && now == scroll) scroll.setFocusable(false);   // nothing to press on this page (it downloads): no focus is better than one nobody sees
-        });
+        scroll.getViewTreeObserver().addOnGlobalLayoutListener(settle::run);
     }
 
     public static Box make(Context c, Drawable boxBackground, int titleColor, int hintColor, Typeface titleFace, int direction) {
@@ -169,7 +171,12 @@ public final class Box {
             if (scroll.overflows()) { scroll.setFocusable(true); scroll.scrollTo(0, 0); scroll.focusSelf(); }
             else if (button != null) button.requestFocus();
         });
+        scroll.postDelayed(settle, SETTLE_MS);   // and once more when the window has settled
     }
+
+    private static final int SETTLE_MS = 300;
+    /** where the focus stands after a layout: on the words only while they are longer than the box, else on the page's button; never on something that does not show it */
+    private final Runnable settle;
 
     private static int dp(float d, int v) { return Math.round(v * d); }
 

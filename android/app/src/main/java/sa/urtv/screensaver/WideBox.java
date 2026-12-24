@@ -27,7 +27,7 @@ final class WideBox {
 
     /** a view of the box's own: its font and colours are the box's (SettingsActivity.dressView leaves them) */
     static final Object OWN = new Object();
-    private static final int[] BUTTONS = {AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEUTRAL, AlertDialog.BUTTON_NEGATIVE};
+    static final int[] BUTTONS = {AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEUTRAL, AlertDialog.BUTTON_NEGATIVE};
 
     /** a dialog as it was made, before it shows. panel: it holds a list or a view; list: that is a list, so the buttons stay under the title and the rows keep the height */
     static void lay(AlertDialog d, GlassStyle.Look look, CharSequence title, CharSequence message, int icon, boolean panel, boolean list) {
@@ -137,6 +137,17 @@ final class WideBox {
         t.setTextDirection(Dir.text());
         t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         return t;
+    }
+
+    /** a button of a window laid out by hand (WordsBuilder.whole): the same as the box's own, with room between two */
+    static void button(Button b, GlassStyle.Look look) {
+        if (b == null || b.getTag() == OWN) return;
+        dress(b, look);
+        b.setMinWidth(dp(b.getContext(), 110));
+        if (!(b.getLayoutParams() instanceof ViewGroup.MarginLayoutParams)) return;
+        ViewGroup.MarginLayoutParams p = (ViewGroup.MarginLayoutParams) b.getLayoutParams();
+        p.setMarginEnd(dp(b.getContext(), 10));
+        b.setLayoutParams(p);
     }
 
     private static void dress(Button b, GlassStyle.Look look) {

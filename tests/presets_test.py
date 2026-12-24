@@ -125,4 +125,13 @@ check("c) the pickers sit over a deep dim: the busy page behind does not show th
       st.count("MixFocus.calm(dialog.getWindow());") == 2 and "FLAG_DIM_BEHIND" in mf and "DIM = 0.85f" in mf)
 check("d) a look's or a mix's picture is shown whole, never cropped by the view (FIT_CENTER)",
       "im.setScaleType(ImageView.ScaleType.FIT_CENTER);" in mix and "pic.setScaleType(ImageView.ScaleType.FIT_CENTER);" in pick and "CENTER_CROP" not in mix)
+wide = (APP / "WideBox.java").read_text(encoding="utf-8")
+dv = st[st.index("    private void dressView(View v, final boolean raw) {"):][:400]
+check("R-700: the list under the mixes takes no focus while they are open, and has it again when they close; the strip never holds it",
+      mix.index("first.requestFocus();") < mix.index("list.setFocusable(false);") and "if (!panel.hasFocus()) first.requestFocus();" in mix
+      and mix.index("list.setFocusable(true);") < mix.index("list.requestFocus();") and "strip.setFocusable(false);" in mix)
+check("R-700: the looks' window paints itself: quiet lines, a green «الحالي», one frame", "frame.setTag(WideBox.OWN);" in pick and "(v instanceof ViewGroup && v.getTag() == WideBox.OWN)) return;" in dv
+      and "GlassStyle.over(look.dialog, look.base), 22, 0));" in mix)
+check("R-700: a window laid out by hand has the same buttons as every box", "for (int which : WideBox.BUTTONS) WideBox.button(d.getButton(which), look);" in st
+      and "if (b == null || b.getTag() == OWN) return;" in wide and "b.setAllCaps(false);" in wide)
 sys.exit(1 if failed else 0)
