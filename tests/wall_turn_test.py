@@ -35,6 +35,16 @@ check("nextWallpaper: a stay keeps the index (and writes no new time); a turn mo
       "if (!stay || wallIndex < 0) {" in nxt and "} else wallIndex %= total * 4096;" in nxt
       and 'if (!stay) prefs().edit().putLong("wallpaperAt", System.currentTimeMillis()).apply();' in nxt
       and nxt.index("final boolean stay = wallStay ||") < nxt.index("new Thread("))
+# R-772: an OutOfMemoryError is not an Exception: in these threads it ended the whole home, and in front of the person that counted as a failed start
+night = body("private void nightWallpaper(int gen, boolean stay)")
+def lets_out(b):
+    """the catches after a photo is decoded, downloaded or written that do not hold an OutOfMemoryError"""
+    return [m.group(0) for m in re.finditer(r"catch \(([^)]*)\)", b) if "OutOfMemoryError" not in m.group(1) and re.search(r"decode\(|FileOutputStream", b[b.rindex("try", 0, m.start()):m.start()])]
+check("R-772: no memory for a photo (decoded, downloaded, scaled): the one on the screen stays, by day and by night; nothing leaves the photo's thread",
+      nxt.count("decode(") == 5 and night.count("decode(") == 2 and not lets_out(nxt) and not lets_out(night) and nxt.count("OutOfMemoryError ignored") == 5, lets_out(nxt) + lets_out(night))
+glass = (H / "GlassSource.java").read_text(encoding="utf-8")
+up = glass[glass.index("static void update(Context c, Bitmap photo, String key)"):]
+check("R-772: …nor out of the glass look's copy of it", "catch (java.io.IOException | RuntimeException | OutOfMemoryError ignored)" in up)
 check("the timer itself still moves the photo on", "private final Runnable rotateWallpaper = this::nextWallpaper;" in main)
 
 if not shutil.which("javac"):

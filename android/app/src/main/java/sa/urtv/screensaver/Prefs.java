@@ -1754,7 +1754,7 @@ final class Prefs {
     void setCombo(String key) {
         String[] c = combo(key);
         if (c == null) return;
-        synchronized (LOOK_LOCK) { rememberLook(); comboNow(c, key); }
+        synchronized (LOOK_LOCK) { rememberLook(); keepMine(key); comboNow(c, key); putMine(key, true); }
         lookChanged();
     }
     private void comboNow(String[] c, String key) {
@@ -1787,15 +1787,54 @@ final class Prefs {
         if (!java.util.Arrays.asList(PRESETS).contains(key)) return;
         synchronized (LOOK_LOCK) {
             rememberLook();
+            keepMine(noCards ? "" : key);
             List<String> mine = homePanels();
+            boolean cards = !noCards && (mine.isEmpty() || !fullDesign(key) || keptCards(key) != null);   // «خلّ بطاقاتي داخل التصميم» was the answer: a design they once left without cards does not take them away
             writePreset(key);
             if (noCards && !mine.isEmpty()) {
                 sp.edit().putString("homePanelHidden", join(mine, ",")).remove("homePanelMine").apply();
                 setHomePanels(new ArrayList<String>());
                 sp.edit().putString("presetApplied", presetNow()).apply();
             } else if (!noCards) sp.edit().remove("homePanelHidden").apply();
+            putMine(key, cards);
         }
         lookChanged();
+    }
+    /** the look or the mix that is on, by its key */
+    String lookKey() { return presetCombo().isEmpty() ? preset() : presetCombo(); }
+    private static final String MINE = "presetMine_";   // R-774: + a look's key: what the person changed on it, field=value lines; "settings" is the settings screen's style of a full design
+    /**
+     * R-774: a look is left: what the person changed on it is kept beside it, and comes back when it is chosen again (putMine); a change they took back is not
+     * kept. The very look that is on chosen again ({@code next}): the look as it comes, as before. «شكلك المعتاد» keeps its own (presetBefore).
+     */
+    private void keepMine(String next) {
+        String at = lookKey(), full = FULL_DESIGN_STYLE.get(preset());
+        if ("tv".equals(at)) return;
+        StringBuilder b = new StringBuilder();
+        if (!at.equals(next)) {
+            for (String f : changedFields()) b.append(f).append('=').append(presetField(f)).append('\n');
+            if (full != null && !full.equals(settingsStyle())) b.append("settings=").append(settingsStyle()).append('\n');
+        }
+        if (b.length() == 0) sp.edit().remove(MINE + at).apply(); else sp.edit().putString(MINE + at, b.toString()).apply();
+    }
+    /** the cards the person had on that look, which come back with it; null: none kept, or it is the look that is on */
+    List<String> keptCards(String key) {
+        if (!key.equals(lookKey())) for (String line : sp.getString(MINE + key, "").split("\n")) if (line.startsWith("cards=") && !parseHomePanels(line.substring(6)).isEmpty()) return parseHomePanels(line.substring(6));
+        return null;
+    }
+    /** ...and back over the look just written, after presetApplied: they read as the person's changes, as they did */
+    private void putMine(String key, boolean cards) {
+        for (String line : sp.getString(MINE + key, "").split("\n")) {
+            int eq = line.indexOf('=');
+            String f = eq <= 0 ? "" : line.substring(0, eq), v = line.substring(eq + 1);
+            if ("cards".equals(f)) {
+                if (!cards) continue;   // the person's answer about the cards is newer
+                sp.edit().remove("homePanelMine").remove("fitNote").apply();   // these are what was on this look: nothing is swapped, no note of it
+            }
+            if (!"settings".equals(f)) { setPresetField(f, v); continue; }
+            if (!sp.contains("settingsStyleBefore")) sp.edit().putString("settingsStyleBefore", settingsStyle()).apply();
+            sp.edit().putString("settingsStyle", v).apply();
+        }
     }
     /** the cards hidden by a design «بدون بطاقات», or none */
     List<String> hiddenCards() { return sp.contains("homePanelHidden") ? parseHomePanels(sp.getString("homePanelHidden", "none")) : new ArrayList<String>(); }
@@ -1846,13 +1885,18 @@ final class Prefs {
     /** the rows changed since the look was chosen (their Arabic names), none while it is as chosen */
     List<String> presetChanged() {
         List<String> out = new ArrayList<>();
+        for (String f : changedFields()) out.add(PRESET_FIELD_NAMES[java.util.Arrays.asList(PRESET_FIELDS).indexOf(f)]);
+        return out;
+    }
+    private List<String> changedFields() {
+        List<String> out = new ArrayList<>();
         if ("tv".equals(preset()) && presetCombo().isEmpty()) return out;
         for (String line : sp.getString("presetApplied", "").split("\n")) {
             int eq = line.indexOf('=');
             if (eq <= 0) continue;
             int k = java.util.Arrays.asList(PRESET_FIELDS).indexOf(line.substring(0, eq));
             if (k >= 0 && "cards".equals(PRESET_FIELDS[k]) && !sp.contains("homePanel")) continue;   // «كنبة»'s own cards, not a change of the person's
-            if (k >= 0 && !line.substring(eq + 1).equals(presetField(PRESET_FIELDS[k]))) out.add(PRESET_FIELD_NAMES[k]);
+            if (k >= 0 && !line.substring(eq + 1).equals(presetField(PRESET_FIELDS[k]))) out.add(PRESET_FIELDS[k]);
         }
         return out;
     }
@@ -1925,6 +1969,7 @@ final class Prefs {
             String prev = sp.getString("lookPrev", null);
             if (prev == null) return;
             String now = lookWhole();
+            keepMine("");
             lookPut(prev);
             sp.edit().putString("lookPrev", now).putLong("lookPrevAt", System.currentTimeMillis()).apply();
         }
@@ -1944,6 +1989,7 @@ final class Prefs {
         if (before != null) for (String line : before.split("\n")) { int eq = line.indexOf('='); if (eq > 0) v.put(line.substring(0, eq), line.substring(eq + 1)); }
         int i = java.util.Arrays.asList(PRESETS).indexOf(key);
         if (i > 0 || (i == 0 && before == null)) for (int k = 0; k < PRESET_FIELDS.length; k++) if (PRESET_VALUES[Math.max(0, i)][k] != null) v.put(PRESET_FIELDS[k], PRESET_VALUES[Math.max(0, i)][k]);
+        if (!key.equals(lookKey())) for (String line : sp.getString(MINE + key, "").split("\n")) { int eq = line.indexOf('='); if (eq > 0) v.put(line.substring(0, eq), line.substring(eq + 1)); }   // R-774
         return new String[] {v.get("layout"), v.get("bg"), v.get("clock"), v.get("apps"), v.get("appearance"), v.get("cards")};
     }
 

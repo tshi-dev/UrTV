@@ -16,4 +16,7 @@ final class FocusKeep {
         if (asked != null) return asked;
         return keyedSinceHome ? focusedPkg : null;
     }
+
+    /** R-768: an app whose tile is only in the grid is not given the focus while the home shows no grid (Android gives it to a tile nobody sees); null: the first favourite */
+    static String seen(String pkg, boolean inRow, boolean gridShown) { return inRow || gridShown ? pkg : null; }
 }

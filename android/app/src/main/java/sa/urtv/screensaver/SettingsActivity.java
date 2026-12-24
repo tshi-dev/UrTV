@@ -1362,7 +1362,8 @@ public class SettingsActivity extends Activity {
         List<String> mine = prefs.homePanels();
         List<String[]> swaps = new ArrayList<>();
         String layout = Prefs.PRESET_VALUES[java.util.Arrays.asList(Prefs.PRESETS).indexOf(key)][0];
-        List<String> kept = CardFit.fitted(mine, "tvos".equals(key) ? "tvos" : layout == null ? prefs.homeLayout() : layout, swaps);
+        List<String> own = prefs.keptCards(key);   // R-774: the cards the person had on this look come back with it
+        List<String> kept = own != null ? own : CardFit.fitted(mine, "tvos".equals(key) ? "tvos" : layout == null ? prefs.homeLayout() : layout, swaps);
         StringBuilder keptNames = new StringBuilder();
         for (String c : kept) { if (keptNames.length() > 0) keptNames.append("، "); keptNames.append(Prefs.panelName(c)); }
         String intro = mine.size() == 1 ? "عندك على الرئيسية بطاقة واحدة." : mine.size() == 2 ? "عندك على الرئيسية بطاقتان."
@@ -1646,7 +1647,7 @@ public class SettingsActivity extends Activity {
     /** a mix chosen: applied as a look is, and drawn again here (4.4 beta 2: a look never changes the settings screen; «شكل شاشة الإعدادات» does) */
     private void applyCombo(String key) {
         String style = prefs.settingsStyle();
-        prefs.setCombo(key);
+        if (!key.equals(prefs.lookKey())) prefs.setCombo(key);   // R-774
         afterLook(style);
     }
 
@@ -1654,7 +1655,7 @@ public class SettingsActivity extends Activity {
     private void applyPreset(String key) { applyPreset(key, false); }
     private void applyPreset(String key, boolean noCards) {
         String style = prefs.settingsStyle();
-        prefs.setPreset(key, noCards);
+        if (noCards || !key.equals(prefs.lookKey())) prefs.setPreset(key, noCards);   // R-774: OK on the look that is on throws nothing of the person's away
         simpleNote();
         afterLook(style);
     }

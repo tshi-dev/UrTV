@@ -204,6 +204,7 @@ public class MainActivity extends Activity {
             // a Wi-Fi broadcast redraws only when the minute moved (ClockTick); the settings are read on clockReads first, so the redraw on the
             // UI thread finds them in ConfigSnapshot's 3-second copy and never waits on the screensaver's process (a user report on 4.1: lag)
             if (!ClockTick.redraw(WifiManager.NETWORK_STATE_CHANGED_ACTION.equals(i.getAction()), clockDrawnAt, System.currentTimeMillis())) return;
+            handler.postDelayed(clockLate, CLOCK_LATE_MS);   // R-771
             final Context app = getApplicationContext();
             clockReads.execute(() -> {
                 ConfigSnapshot.read(app);
@@ -600,6 +601,7 @@ public class MainActivity extends Activity {
         if (homeCard.holding()) putCardDown();   // an app comes in front of a card in the hand: it stays where it stands
         cardUp = false;
         upFrom = null; upHeld = false; handler.removeCallbacks(upLate);
+        early.steps();   // R-769: the same for what waited for the favourites
         homeCard.pause();
         if (sideCards != null) sideCards.pause();
         if (reminder != null) reminder.hide();
@@ -1014,6 +1016,7 @@ public class MainActivity extends Activity {
         // Home pressed while already home: jump back to the first dock app.
         if (inputsPopup != null) inputsPopup.dismiss();
         if (control != null) { control.dismiss(); control.forgetLast(); }
+        early.steps();   // what waited is forgotten
         keyedSinceHome = false;   // Home: the first app, not the place the focus had before (onResume and the apps' build would put it back)
         lastFocusedId = View.NO_ID;
         if (!dockCards.isEmpty()) {
@@ -1896,7 +1899,13 @@ public class MainActivity extends Activity {
     private volatile int listFails;
     private static final int LIST_TRIES = 10;
     private static final long LIST_AGAIN_MS = 3_000;
-    private final Runnable dockRetry = () -> { if (!isDestroyed() && !isFinishing()) buildApps(); };
+    private final Runnable dockRetry = () -> { if (!isDestroyed() && !isFinishing()) retryApps(); };
+
+    /** R-770: never under a person who is arranging the favourites or the apps (a build drops an order that is not saved, R-635): asked again a little later, until they are done */
+    private void retryApps() {
+        if (edit != null || appsEdit != null) handler.postDelayed(dockRetry, LIST_AGAIN_MS);
+        else buildApps();
+    }
 
     /** 4.5 the last buildApps' row is shown (HomeLook waits for it: a new way of the apps is never seen half built) */
     private int appsShownGen;
@@ -2240,6 +2249,7 @@ public class MainActivity extends Activity {
         if (again >= 0) { dockRetries++; handler.postDelayed(dockRetry, again); android.util.Log.i("UrTVHome", "favourites: " + dock.size() + " of " + wanted.length + " found, building the row again in " + again + " ms"); }
         // 4.4 (a report: «the focus jumps and another app opens»): the app that has the focus is kept by its package, not by the view's id: every tile
         // gets a new id here, so the old id was never found and the focus fell to the first favourite, where the next OK opened it (FocusKeep)
+        if (cardByPkg.isEmpty()) keyedSinceHome = false;   // R-769: no app was on the home until now: a key pressed meanwhile chose no place (a button of the top row only had Android's first focus)
         String keepPkg = FocusKeep.keep(keyedSinceHome, focusedPkg(), focusPkgAfter);
         cardByPkg.clear();
         List<App> rest = new ArrayList<>(byPkg.values());   // by name, then in the owner's order (inSavedOrder)
@@ -2278,10 +2288,13 @@ public class MainActivity extends Activity {
             Toast.makeText(this, S.t("باقي تطبيقاتك في كل التطبيقات، آخر الصف"), Toast.LENGTH_LONG).show();
         }
         if (!dock.isEmpty()) { title.setText(dock.get(0).label); setGlow(dock.get(0).color); }
+        keepPkg = FocusKeep.seen(keepPkg, cardByPkg.containsKey(keepPkg), homeGrid());   // only the bar's tiles are in cardByPkg here
         focusPkgAfter = keepPkg;   // FocusKeep: the same app gets the focus back once its tile exists (a grid app comes with its row, addGridRows)
         View last = lastFocusedId == View.NO_ID || !keyedSinceHome ? null : findViewById(lastFocusedId);
         if (last != null) last.requestFocus();
         else if (!dockCards.isEmpty() && (keepPkg == null || cardByPkg.containsKey(keepPkg))) dockCards.get(0).requestFocus();
+        if (!dockCards.isEmpty()) dockCards.get(0).setFocusedByDefault(true);   // R-769: where Android itself looks for a first focus (a key while nothing has it), it is this app and not the top row's first button
+        handler.post(() -> earlyGo());   // once the row is laid out
         appsShown = true;
         appsShownGen = gen;   // 4.5 HomeLook: the row asked last is on the screen
         if (entranceDue) { entranceDue = false; playEntrance(); }
@@ -2432,7 +2445,10 @@ public class MainActivity extends Activity {
     private void applyPendingFocus() {
         if (focusPkgAfter == null) return;
         View c = cardByPkg.get(focusPkgAfter);
-        if (c != null) { focusPkgAfter = null; c.requestFocus(); }
+        if (c == null) return;
+        focusPkgAfter = null;
+        if (gridCards.contains(c) && !homeGrid()) c = dockCards.isEmpty() ? null : dockCards.get(0);   // R-768: its tile is in the grid this look does not show
+        if (c != null) c.requestFocus();
     }
 
     /** A 16:9 card with the app's banner; the name shows under it while focused. */
@@ -5089,6 +5105,24 @@ public class MainActivity extends Activity {
         if (to != null) to.requestFocus();
     }
 
+    /** R-769: the arrows and OK while the home starts (EarlyKeys); not on the bar, which may have the focus before the apps come, and not when the apps' list failed */
+    private final EarlyKeys early = new EarlyKeys();
+
+    private boolean earlyKey(KeyEvent e) {
+        boolean waits = nudgeCard != null && !appsShown && listFails == 0 && !nudgeCard.hasFocus() && !nudgeLater.hasFocus();
+        if (!early.take(e.getKeyCode(), e.getAction() == KeyEvent.ACTION_DOWN, e.getRepeatCount(), waits, SystemClock.uptimeMillis())) return false;
+        handler.removeCallbacks(frozenCheck);   // nothing is drawn for it: not a frozen screen
+        return true;
+    }
+
+    /** the favourites are there: left and right that waited walk the row, from its first app */
+    private void earlyGo() {
+        int[] steps = early.steps();
+        if (steps.length == 0 || edit != null || appsEdit != null || !dockRow.hasFocus()) return;
+        keyedSinceHome = true;
+        for (int s : steps) moveFocusSideways(s > 0);
+    }
+
     /** «كنبة» (the other looks stay as 4.3): the page itself never keeps the focus (it took the window's first one when the apps were built before the window was there, and ▲ then went by place, to the top row) */
     private void offScroll() {
         if (couch == null || isDestroyed() || !scroll.isFocused() || dockCards.isEmpty() || edit != null || appsEdit != null) return;
@@ -5476,6 +5510,17 @@ public class MainActivity extends Activity {
      */
     private boolean clockReading, clockFirstDone;
 
+    /**
+     * R-771: another app that holds the answer (the screensaver's process starting for ever, stuck or frozen by the TV) must not hold the time: when the minute has
+     * moved and nothing was drawn for it, it is drawn from the last answer this process has. The answer that comes later is drawn as always.
+     */
+    private static final long CLOCK_LATE_MS = 2_000;
+    private final Runnable clockLate = () -> {
+        if (isDestroyed() || isFinishing() || !this.resumed || !ClockTick.redraw(true, clockDrawnAt, System.currentTimeMillis())) return;
+        ConfigSnapshot known = ConfigSnapshot.known();
+        updateClock(known != null ? known : ConfigSnapshot.ui(this));
+    };
+
     private void updateClock() {
         if (!clockFirstDone) {
             clockFirstDone = true;
@@ -5485,6 +5530,7 @@ public class MainActivity extends Activity {
             // 4.4 QA-11: a cold process draws this once from the last real answer kept on disk (marked old, never a query); the read below follows at once
             updateClock(known != null ? known : ConfigSnapshot.ui(this));
         }
+        if (clockReading) clockLate.run();
         if (clockReading) return;
         clockReading = true;
         final android.content.Context app = getApplicationContext();
@@ -6411,11 +6457,11 @@ public class MainActivity extends Activity {
             String key = null;
             if (idx >= base) {
                 int n = dark[idx - base];
-                try { bm = decode(() -> getContentResolver().openInputStream(OWN.buildUpon().appendPath(String.valueOf(n)).build())); key = "own:" + n + ":" + own[2]; } catch (java.io.IOException | RuntimeException ignored) { }
+                try { bm = decode(() -> getContentResolver().openInputStream(OWN.buildUpon().appendPath(String.valueOf(n)).build())); key = "own:" + n + ":" + own[2]; } catch (java.io.IOException | RuntimeException | OutOfMemoryError ignored) { }
             }
             for (int i = 0; bm == null && i < ours.size(); i++) {
                 String f = ours.get((idx + i) % ours.size());
-                try { bm = decode(() -> getAssets().open(f)); key = "bundled:" + f; } catch (java.io.IOException | RuntimeException ignored) { }
+                try { bm = decode(() -> getAssets().open(f)); key = "bundled:" + f; } catch (java.io.IOException | RuntimeException | OutOfMemoryError ignored) { }
             }
             showWallpaperIfCurrent(bm, gen, key);
             if (gen == wallGen && bm != null) { GlassSource.update(this, bm, key); readGlassBackdrop(); }
@@ -6643,7 +6689,7 @@ public class MainActivity extends Activity {
                 for (java.util.Map.Entry<String, Integer> e : packs.entrySet()) {
                     if (k < e.getValue()) {
                         final Uri photo = HOME_PACK.buildUpon().appendPath(e.getKey()).appendPath(String.valueOf(k + 1)).build();
-                        try { bm = decode(() -> getContentResolver().openInputStream(photo)); packKey = "pack:" + e.getKey() + ":" + (k + 1); } catch (java.io.IOException | RuntimeException ignored) { }
+                        try { bm = decode(() -> getContentResolver().openInputStream(photo)); packKey = "pack:" + e.getKey() + ":" + (k + 1); } catch (java.io.IOException | RuntimeException | OutOfMemoryError ignored) { }
                         break;
                     }
                     k -= e.getValue();
@@ -6652,19 +6698,19 @@ public class MainActivity extends Activity {
                 final Uri photo = OWN.buildUpon().appendPath(String.valueOf(idx - base + 1)).build();
                 try {
                     bm = decode(() -> getContentResolver().openInputStream(photo));
-                } catch (java.io.IOException | RuntimeException ignored) { }
+                } catch (java.io.IOException | RuntimeException | OutOfMemoryError ignored) { }
             } else if (idx >= wallpapers.length && idx - wallpapers.length < remote.length) {
                 f = new java.io.File(getFilesDir(), "photos/" + remote[idx - wallpapers.length]);
                 if (f.isFile()) {
                     final java.io.File kept = f;
-                    try { bm = decode(() -> new java.io.FileInputStream(kept)); } catch (java.io.IOException | RuntimeException ignored) { }
+                    try { bm = decode(() -> new java.io.FileInputStream(kept)); } catch (java.io.IOException | RuntimeException | OutOfMemoryError ignored) { }
                 }
             }
             final boolean needsDownload = f != null && bm == null;
             String key = bm == null ? null : packKey != null ? packKey : idx >= base ? "own:" + (idx - base + 1) + ":" + own[2] : f != null ? "photo:" + f.getName() : null;
             if (bm == null) {
                 try { bm = decode(() -> getAssets().open(fallback)); key = "bundled:" + fallback; }
-                catch (java.io.IOException ignored) { }
+                catch (java.io.IOException | RuntimeException | OutOfMemoryError ignored) { }   // R-772: no memory for a photo now: the one on the screen stays (it ended the whole home)
             }
             showWallpaperIfCurrent(bm, gen, key);
             if (gen == wallGen) GlassSource.update(this, bm, key);   // the glass look's backdrop: made again only for another photo
@@ -6692,7 +6738,7 @@ public class MainActivity extends Activity {
                 showWallpaperIfCurrent(fresh, gen, "photo:" + got.getName());
                 if (gen == wallGen) GlassSource.update(this, fresh, "photo:" + got.getName());
                 if (gen == wallGen) readGlassBackdrop();
-            } catch (java.io.IOException | RuntimeException ignored) { }
+            } catch (java.io.IOException | RuntimeException | OutOfMemoryError ignored) { }
         }).start();
         scheduleWallpaper(WALLPAPER_INTERVAL_MS);
     }
@@ -7215,6 +7261,7 @@ public class MainActivity extends Activity {
         if (reminder != null && reminder.key(e)) return true;   // a reminder's card is up: the first press is the card's
         if (cardKey(e)) return true;   // «كنبة»: a card is in the hand
         if (upEarly(e)) return true;   // «كنبة»: ▲ before the cards are there
+        if (earlyKey(e)) return true;   // R-769: the arrows and OK before the favourites are there
         if (tv != null) homeCard.keyed();   // «tvOS»: a pressed key gives the card another whole turn
         if (VoiceKeys.is(e.getKeyCode())) return super.dispatchKeyEvent(e);   // 4.4 (R-404): the voice / search key is Android's, untouched by everything below
         // the remote's shortcut keys (YouTube, Netflix, Settings, the star): with the stock launcher off nothing else answers them
