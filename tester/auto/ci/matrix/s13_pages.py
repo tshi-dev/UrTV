@@ -129,7 +129,7 @@ def dialogs(section):
     result(f"13 settings {section}: its questions", "INFO", f"{got} photographed")
 
 
-CLUBS = ("136013:Al-Hilal", "136003:Al-Nassr", "136006:Al-Ittihad")
+CLUBS = ("136013:Al-Hilal", "136022:Al-Nassr", "136018:Al-Ittihad")
 
 
 def short_lists():
