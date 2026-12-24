@@ -279,6 +279,10 @@ final class NowPlayingBridge {
     /** 4.5 «رمضان في البيت»: the countdown was closed here for this evening ("2027-02-19"): the home does not bring it again (IftarClosed checks the word) */
     @JavascriptInterface
     public void iftarClosed(String evening) {
+        new Thread(() -> closedOnHome(evening), "iftar-closed").start();   // never on the page's thread: the home may be slow to answer
+    }
+
+    private void closedOnHome(String evening) {
         try { app.getContentResolver().call(Uri.parse("content://sa.urtv.home.nowplaying"), "iftar_closed", evening, null); } catch (RuntimeException ignored) { }
     }
 

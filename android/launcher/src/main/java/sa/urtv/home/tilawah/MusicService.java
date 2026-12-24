@@ -419,6 +419,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         // every entry point may come from startForegroundService(): be foreground within 5 s
         foreground();
 
+        cannonFirst = intent.getBooleanExtra("cannon", false);   // 4.5: only an adhan's own start says it (AdhanReceiver)
         switch (action) {
             case ACTION_PLAY_SURAH: {   // 4.4: a surah heard half way goes on from its place (SurahPlaces); the next surah after an end starts at 0
                 String rid = intent.getStringExtra(EXTRA_RECITER);
@@ -430,7 +431,6 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
                 playRadio(intent.getIntExtra(EXTRA_STATION, 0));
                 break;
             case ACTION_PLAY_ADHAN:
-                cannonFirst = intent.getBooleanExtra("cannon", false);
                 playAdhan(intent.getIntExtra(EXTRA_VOICE, prefs.voice()),
                         intent.getStringExtra("name"), intent.getIntExtra(EXTRA_SECONDS, 0), intent.getIntExtra("prayer", -1));
                 break;
