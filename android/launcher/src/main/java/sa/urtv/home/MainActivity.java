@@ -1469,6 +1469,7 @@ public class MainActivity extends Activity {
     /** the switch, whoever pressed it (this screen, its page, the phone): the other home now when this one is in front, else at the return (otherHome) */
     private final android.content.SharedPreferences.OnSharedPreferenceChangeListener guestsChanged = (p, key) -> handler.post(() -> {
         if (this.resumed && !isDestroyed() && !this.cleanAsked && Guests.on(this) != (guests != null)) { cleanAsked = true; recreate(); }
+        else if (guests != null) guests.photos(Guests.photos(this));
     });
     private final android.content.SharedPreferences.OnSharedPreferenceChangeListener guestsWifiChanged = (p, key) -> { if (guests != null && !clockReads.isShutdown()) guests.load(clockReads, false); };
 
@@ -1503,6 +1504,7 @@ public class MainActivity extends Activity {
             @Override public void apps() { guestsFront(false); }
             @Override public void leave() { guestsGone(); }
             @Override public void wifi() { openGuestsPage(); }
+            @Override public void photos() { launch(new Intent(MainActivity.this, PhoneActivity.class).putExtra(PhoneActivity.EXTRA_SHOW, true)); }   // a guest's own photos, after a yes there (PhoneActivity.guestDoor)
         };
     }
 

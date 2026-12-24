@@ -48,7 +48,7 @@ final class HomeCard {
                     String d = c != null && c.moveToFirst() ? c.getString(c.getColumnIndex("dates")) : "";
                     if (d != null && !d.isEmpty()) {
                         String[] all = d.split(",");
-                        for (int k = 0; k < all.length; k++) if (all[k].matches("[0-9-]{10}")) b.append(k > 0 ? "," : "").append('"').append(all[k]).append('"');
+                        for (int k = 0; k < all.length; k++) b.append(k > 0 ? "," : "").append('"').append(all[k].matches("[0-9-]{10}") ? all[k] : "").append('"');   // a photo whose day nobody knew keeps its place in the list
                     }
                 }
                 return new WebResourceResponse("application/json", "UTF-8", new java.io.ByteArrayInputStream(b.append(']').toString().getBytes(java.nio.charset.StandardCharsets.UTF_8)));

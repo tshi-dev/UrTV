@@ -82,6 +82,8 @@ public interface Actions {
 
     /** 4.3: one photo for «صوري», a JPEG the phone re-encoded (no camera or location data); the screensaver keeps it (Own). */
     default Result photoAdd(byte[] jpeg) { return Result.fail("failed"); }
+    /** 4.5: and the day it was taken (2026-12-24, "" when the phone did not know it), for the album */
+    default Result photoAdd(byte[] jpeg, String taken) { return photoAdd(jpeg); }
     /** 4.4 «صوري»: {"ids":["1:…","2:…"], "count":2, "max":50}; empty when the screensaver app does not answer */
     default Map<String, Object> photos() { return new java.util.LinkedHashMap<>(); }
     /** 4.4: a small JPEG of the picked photo, null when it names none */
@@ -110,6 +112,21 @@ public interface Actions {
     default Result watchOp(Map<String, Object> v) { return Result.fail("failed"); }
     /** 4.5 «ختمة البيت»: what there is now ({@code v} null), or a press on it and what is there after it (KhatmaPhone); {"error": …} when it cannot be had */
     default Map<String, Object> khatma(Map<String, Object> v) { Map<String, Object> m = new java.util.LinkedHashMap<>(); m.put("error", "old"); return m; }
+    /**
+     * 4.5 «اعرضها على التلفزيون»: photo {@code n} (from 0) of {@code total} for the screen, shown and not kept (PhotoShow). {@code phone}: its address, which its session is
+     * bound to; {@code guest}: let in from the guests' screen. ok "first" or "more", else a fixed word its page explains (ShowRule)
+     */
+    default Result showPhoto(String phone, boolean guest, int n, int total, String name, String taken, byte[] jpeg) { return Result.fail("failed"); }
+    /** how it stands for this phone: on, at, got, total, name, keep (may a photo go to the album); why (it may not show now), busy (another phone does) */
+    default Map<String, Object> show(String phone, boolean guest) { return new java.util.LinkedHashMap<>(); }
+    /** its presses (Schema "show"): next, prev, go to {@code n}, end, or keep {@code n} in the album */
+    default Result showOp(String phone, boolean guest, String op, int n) { return Result.fail("failed"); }
+    /** one of the photos this phone sent, for its own page after a reload; null for every other phone */
+    default byte[] showBack(String phone, int n) { return null; }
+    /** a phone's session was ended by somebody: its photos leave the TV; null: every phone's */
+    default void showGone(String phone) { }
+    /** may a guest's phone show its photos now: guests are here, and the family allowed it */
+    default boolean guestsMay() { return false; }
     /** 4.4 «نسخة احتياطية»: the TV's settings as a backup file: {its name, its text}, or null when they could not be read, or one word why not («guests_on») */
     default String[] backup() { return null; }
     /** 4.4: a backup file the phone sent (its text): checked, then shown on the TV for the person to confirm («on_tv»); nothing is written from here */

@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark light">
+<title>اعرض صورك على التلفزيون</title>
+<style>
+/* 4.5 «اعرضها على التلفزيون»: the phone's own page for it (/s). Photos are picked, made small here as on «صوري» (drawn again: nothing of the camera is in them), shown and asked about
+   once, and then they go up one after the other: the first is on the screen at once. The TV keeps none of them; «خلّها عندنا» puts the one on the screen into the album. The TV's QR opens
+   /s#token and pairs as the main page does; a guest let in from the guests' screen may do this and nothing else (PhoneApi.guestPath). */
+:root { --bg:#17181c; --line:rgba(255,253,246,.16); --text:#fffdf6; --dim:#c9c6bd; --go:#fffdf6; --ink:#17150f; --tile:rgba(255,253,246,.07); --bad:#f2c078 }
+:root[data-theme="light"] { --bg:#f6f4ef; --line:#d9d4c8; --text:#1b1f1d; --dim:#545a57; --go:#1b1f1d; --ink:#fffdf6; --tile:#fff; --bad:#8a4f00 }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+@font-face{font-family:'Thmanyah';font-weight:400;font-display:swap;src:url(/fonts/Thmanyah-Regular.woff2) format("woff2")}
+@font-face{font-family:'Thmanyah';font-weight:500;font-display:swap;src:url(/fonts/Thmanyah-Medium.woff2) format("woff2")}
+html,body{margin:0;color:var(--text);background:var(--bg);font:17px/1.5 'Thmanyah',system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+body{max-width:520px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom))}
+h1{font-size:30px;font-weight:500;line-height:1.3;margin:4px 0 12px}
+p{margin:8px 0;color:var(--dim)}
+.hidden{display:none !important}
+button,label.go{display:flex;align-items:center;justify-content:center;width:100%;min-height:76px;padding:8px 16px;border:0;border-radius:24px;background:var(--go);color:var(--ink);font:inherit;font-size:24px;font-weight:500;text-align:center;cursor:pointer}
+button.b{min-height:60px;border-radius:20px;background:var(--tile);color:var(--text);border:1px solid var(--line);font-size:18px}
+button:disabled{opacity:.55}
+.two{display:flex;gap:12px;margin:14px 0}.two button{flex:1;min-width:0}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+input[type=file]:focus-visible+label,button:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+input[type=text]{display:block;width:100%;min-height:56px;margin-top:6px;padding:0 16px;font:inherit;color:var(--text);background:var(--tile);border:1px solid var(--line);border-radius:18px}
+canvas{display:block;width:100%;height:100%;object-fit:cover}
+#big{height:min(calc(100vw - 40px),44vh);max-height:480px;border-radius:22px;overflow:hidden;background:var(--tile)}
+.t{flex:0 0 calc((100% - 24px)/3);height:92px;min-height:0;padding:0;border-radius:14px;overflow:hidden;background:var(--tile);border:3px solid transparent}
+.t[aria-current=true]{border-color:var(--text)}
+#strip{display:flex;gap:12px;overflow-x:auto;margin:16px 0;scrollbar-width:none;position:relative}#strip::-webkit-scrollbar{display:none}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+#grid .t[aria-pressed=false]{opacity:.28}
+#state{color:var(--text);min-height:1.5em}#state.bad{color:var(--bad)}
+a{color:var(--text)}
+</style>
+</head>
+<body>
+<div id="pickP" class="hidden">
+  <h1 id="t1">اعرض صورك على التلفزيون</h1>
+  <p id="t2">تختارها من جوالك وتطلع كبيرة على الشاشة، وما يبقى منها شي في التلفزيون.</p>
+  <input id="pick" type="file" accept="image/*" multiple><label class="go" for="pick" id="t3">اختر الصور</label>
+  <p id="t4">صور بس، إلى ٥٠ صورة. الفيديو ما ينعرض.</p>
+</div>
+<div id="askP" class="hidden">
+  <h1 id="t5">نعرضها على التلفزيون؟</h1>
+  <p id="many"></p>
+  <div class="two"><button id="yes" type="button">إيه</button><button id="no" type="button">لا</button></div>
+  <label for="name"><span id="t6">صور مين؟ يطلع الاسم على الشاشة، أو اتركه فاضي</span><input id="name" type="text" dir="auto" maxlength="20" autocomplete="off" spellcheck="false"></label>
+  <div id="grid"></div>
+</div>
+<div id="liveP" class="hidden">
+  <h1 id="t7">على التلفزيون الحين</h1>
+  <div id="big"><canvas id="bigC" width="720" height="720" role="img"></canvas></div>
+  <div id="strip"></div>
+  <button id="next" type="button">اللي بعدها</button>
+  <div class="two"><button id="keep" class="b" type="button">خلّها عندنا</button><button id="end" class="b" type="button">خلاص</button></div>
+</div>
+<div id="byeP" class="hidden">
+  <h1 id="t8">رجع التلفزيون مثل ما كان</h1>
+  <p id="t9">وما بقى فيه ولا صورة من صورك.</p>
+  <button id="again" type="button">اعرض صور ثانية</button>
+</div>
+<p id="state" role="status"></p>
+<p id="none" class="hidden"><span id="t10">صوّر المربع من التلفزيون، أو ادخل من صفحة الجوال.</span> <a href="/" id="t11">صفحة الجوال</a></p>
+<script nonce="__NONCE__">
+(function () {
+  try { var th = localStorage.getItem('urtvTheme'); if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th); } catch (e) { }
+  var EN = document.documentElement.lang === 'en';
+  var W = EN ? {
+    t1: 'Show your photos on the TV', t2: 'Pick them on your phone and they come up large on the screen. Nothing of them stays on the TV.', t3: 'Pick photos', t4: 'Photos only, up to 50. No videos.',
+    t5: 'Show them on the TV?', t6: 'Whose photos? The name shows on the screen, or leave it empty', t7: 'On the TV now', t8: 'The TV is back as it was', t9: 'And none of your photos is left on it.',
+    t10: 'Scan the code on the TV, or come from the phone page.', t11: 'Phone page', yes: 'Yes', no: 'No', next: 'Next', keep: 'Keep it here', end: 'That\'s all', again: 'Show other photos',
+    small: 'Making them smaller on your phone, {n} of {all}', many: '{n} photos. Tap one to leave it out.', one: 'One photo.', odd: '{n} could not be opened and are left out.', more: 'Only the first 50 were taken.', nophoto: 'No photo here. Pick others.',
+    photo: 'Photo {n} of {all}', up: 'It is coming up on the TV', kept: 'It is in My photos now', photo_full: 'My photos is full. Delete one there first.', photo_refused: 'My photos did not take this one.', photo_camera: 'My photos did not take this one.', guests_on: 'You have guests now. Keep it after they leave.',
+    show_later: 'The TV needs a little rest. Try again later.', show_over: 'The TV time is over for today.', show_kids: 'Kids mode is on. Photos show when it is off.', show_guests: 'You have guests now. Photos show after they leave.',
+    show_scan: 'You have guests now. Scan the code on the guests\' screen and your photos show.', show_left: 'The TV no longer takes photos from guests.', show_busy: 'Another phone is showing its photos. Yours can come after.', show_gone: 'The photos were closed on the TV.',
+    show_off: 'The TV is off. Turn it on and try again.', show_adhan: 'It is the adhan now. Try again after it.', open_home: 'Press Home on the remote first, then try again.', show_full: 'The TV has no room for them. Free some space and try again.', show_refused: 'This photo did not go up. Pick another.',
+    connecting: 'Reaching the TV', waiting: 'Press Allow on the TV with the remote.', denied: 'The TV said no.', ended: 'The request ended. Scan the code again.', timeout: 'Nobody answered on the TV. Scan the code again.', no_session: 'The phone was away for long. Scan the code again.', failed: 'It did not reach the TV. Check the Wi-Fi and try again.',
+    wrong: 'This code is old. Scan the new one.', busy: 'Another phone is waiting for the TV.', locked: 'The TV takes no new phone now.', slow_down: 'A little slower, then try again.', old: 'This TV does not show photos from the phone yet. Update its apps.'
+  } : {
+    small: 'نصغّرها في جوالك، {n} من {all}', many: '{n} صور. اللي ما تبيها اضغطها.', one: 'صورة وحدة.', odd: '{n} ما انفتحت وتركناها.', more: 'أخذنا أول ٥٠ صورة بس.', nophoto: 'ما لقينا صورة هنا. اختر غيرها.',
+    photo: 'صورة {n} من {all}', up: 'طالعة على التلفزيون', kept: 'صارت في ألبوم صوري', photo_full: 'ألبوم صوري مليان. احذف منه صورة أول.', photo_refused: 'ألبوم صوري ما أخذ هالصورة.', photo_camera: 'ألبوم صوري ما أخذ هالصورة.', guests_on: 'عندكم ضيوف الحين. خلّها عندكم بعد ما يروحون.',
+    show_later: 'التلفزيون يبي له راحة شوي. جرّب بعدين.', show_over: 'خلص وقت التلفزيون لليوم.', show_kids: 'وضع الأطفال شغّال. الصور تنعرض إذا انطفى.', show_guests: 'عندكم ضيوف الحين. الصور تنعرض بعد ما يروحون.',
+    show_scan: 'عندكم ضيوف الحين. صوّر المربع من شاشة الضيوف وتنعرض صورك.', show_left: 'التلفزيون ما عاد ياخذ صور من الضيوف.', show_busy: 'جوال ثاني يعرض صوره الحين. دورك بعده.', show_gone: 'الصور انقفلت من التلفزيون.',
+    show_off: 'التلفزيون مطفي. شغّله وجرّب مرة ثانية.', show_adhan: 'الأذان الحين. جرّب بعده.', open_home: 'اضغط زر البيت في الريموت أول، وجرّب مرة ثانية.', show_full: 'ما فيه مكان في التلفزيون. فضّي شوي وجرّب مرة ثانية.', show_refused: 'هالصورة ما طلعت. اختر غيرها.',
+    connecting: 'نوصل للتلفزيون', waiting: 'اضغط سماح على التلفزيون بالريموت.', denied: 'التلفزيون قال لا.', ended: 'انتهى الطلب. صوّر المربع من جديد.', timeout: 'ما أحد رد من التلفزيون. صوّر المربع من جديد.', no_session: 'الجوال غاب كثير. صوّر المربع من جديد.', failed: 'ما وصلت للتلفزيون. شيّك على الواي فاي وجرّب مرة ثانية.',
+    wrong: 'هالمربع قديم. صوّر الجديد.', busy: 'جوال ثاني ينتظر التلفزيون.', locked: 'التلفزيون ما ياخذ جوال جديد الحين.', slow_down: 'شوي شوي، وجرّب مرة ثانية.', old: 'هالتلفزيون ما يعرض صور الجوال للحين. حدّث تطبيقاته.'
+  };
+  var $ = function (id) { return document.getElementById(id); }, MAX = 1920, LIMIT = 900000, MOST = 50;
+  if (EN) { ['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8', 't9', 't10', 't11', 'yes', 'no', 'next', 'keep', 'end', 'again'].forEach(function (k) { $(k).textContent = W[k]; }); document.title = W.t1; }
+  var sess = null, poll = null, page = '', photos = [], at = -1, run = 0, album = true, asking = false;   // run: another number for every show, so what is still on its way for an old one does nothing
+  try { sess = sessionStorage.getItem('urtv'); $('name').value = localStorage.getItem('urtvShowName') || ''; } catch (e) { }
+  function num(n) { return EN ? String(n) : String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function put(t, n, all) { return t.replace('{n}', num(n)).replace('{all}', num(all)); }
+  function say(t, bad) { var s = $('state'); s.textContent = t; s.classList.toggle('bad', !!bad); }
+  function why(j) { say(W[j && j.error] || W.failed, true); }
+  function go(p) { page = p; ['pickP', 'askP', 'liveP', 'byeP'].forEach(function (k) { $(k).classList.toggle('hidden', k !== p + 'P'); }); $('none').classList.add('hidden'); say(''); window.scrollTo(0, 0); }
+  function out(t) { sess = null; try { sessionStorage.removeItem('urtv'); } catch (e) { } run++; go(''); $('none').classList.remove('hidden'); say(t, true); }
+  function call(url, body, head) {
+    var h = head || {}, o = { method: body === undefined ? 'GET' : 'POST', credentials: 'same-origin', headers: h, cache: 'no-store' };
+    if (sess) h['X-UrTV-Session'] = sess;
+    if (body !== undefined) { if (!head) h['Content-Type'] = 'application/json'; o.body = head ? body : JSON.stringify(body); }
+    return fetch(url, o).then(function (r) { return r.json().catch(function () { return { ok: false, error: r.status === 404 ? 'old' : 'failed' }; }); }, function () { return { ok: false, error: 'failed' }; })
+      .then(function (j) { if (j && j.error === 'no_session' && sess) out(W.no_session); return j || { ok: false, error: 'failed' }; });
+  }
+
+  // ---- a photo made small, as on «صوري»: drawn again at 1920 px at most, a new JPEG carries none of the camera's data
+  function shrink(img) {
+    var k = Math.min(1, MAX / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    var q = [0.85, 0.75, 0.65];
+    function enc(i) {
+      return new Promise(function (res) { c.toBlob(res, 'image/jpeg', q[i]); }).then(function (b) { return b && b.size > LIMIT && i + 1 < q.length ? enc(i + 1) : b; });
+    }
+    return enc(0);
+  }
+  /* DAY: the same words in photos.html (tests/show_test.py). The day a photo was taken, from its own Exif (0x9003), and nothing else of it: never the place, the hour or the camera */
+  function takenDay(file) {
+    return file.slice(0, 262144).arrayBuffer().then(function (buf) {
+      var d = new DataView(buf), p = 2;
+      if (d.getUint16(0) !== 0xFFD8) return '';
+      while (d.getUint16(p) !== 0xFFE1 || d.getUint32(p + 4) !== 0x45786966) { if (d.getUint8(p) !== 0xFF || d.getUint8(p + 1) === 0xDA) return ''; p += 2 + d.getUint16(p + 2); }
+      var t = p + 10, le = d.getUint16(t) === 0x4949;
+      function find(dir, tag) { for (var i = 0, n = d.getUint16(dir, le); i < n; i++) if (d.getUint16(dir + 2 + i * 12, le) === tag) return t + d.getUint32(dir + 10 + i * 12, le); return 0; }
+      var sub = find(t + d.getUint32(t + 4, le), 0x8769), at = sub && find(sub, 0x9003), s = '';
+      for (var i = 0; at && i < 10; i++) s += String.fromCharCode(d.getUint8(at + i));
+      return /^\d{4}:\d\d:\d\d$/.test(s) ? s.replace(/:/g, '-') : '';
+    }).catch(function () { return ''; });
+  }
+  /* /DAY */
+  function cover(c, img) {
+    var k = Math.max(c.width / img.width, c.height / img.height), w = img.width * k, h = img.height * k;
+    c.getContext('2d').drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h);
+  }
+  function photo(img, blob, day) {
+    var c = document.createElement('canvas'), b = document.createElement('button');
+    c.width = 240; c.height = 200; cover(c, img);
+    b.type = 'button'; b.className = 't'; b.appendChild(c);
+    if (img.close) img.close();
+    return { blob: blob, day: day, box: b, in: true };
+  }
+
+  // ---- picked: made small here, then shown and asked about once
+  $('pick').onchange = function () {
+    var all = Array.prototype.slice.call(this.files || []), files = all.slice(0, MOST), got = [], odd = 0, my = ++run;
+    this.value = '';
+    if (!files.length) return;
+    (function one(i) {
+      if (my !== run) return;
+      if (i < files.length) {
+        say(put(W.small, i + 1, files.length));
+        Promise.all([createImageBitmap(files[i]), takenDay(files[i])]).then(function (r) {
+          return shrink(r[0]).then(function (b) { if (!b || b.size > LIMIT) throw 0; got.push(photo(r[0], b, r[1])); });
+        }).catch(function () { odd++; }).then(function () { one(i + 1); });
+        return;
+      }
+      if (!got.length) { say(W.nophoto, true); return; }
+      photos = got; go('ask');
+      if (odd || all.length > MOST) say((odd ? put(W.odd, odd) + ' ' : '') + (all.length > MOST ? W.more : ''));
+      var g = $('grid'); g.textContent = '';
+      photos.forEach(function (p) { g.appendChild(p.box); p.box.onclick = function () { p.in = !p.in; count(); }; });
+      count();
+    })(0);
+  };
+  function count() {
+    var n = 0;
+    photos.forEach(function (p, i) { if (p.in) n++; p.box.setAttribute('aria-pressed', p.in); p.box.setAttribute('aria-label', put(W.photo, i + 1, photos.length)); });
+    $('many').textContent = photos.length === 1 ? W.one : put(W.many, n);
+    $('yes').disabled = !n;
+  }
+  $('no').onclick = function () { photos = []; go('pick'); };
+
+  // ---- «إيه»: the first is on the screen at once, the rest follow while it is looked at
+  function send(i, name) {
+    var h = { 'Content-Type': 'image/jpeg', 'X-UrTV-Offset': String(i), 'X-UrTV-Total': String(photos.length), 'X-UrTV-Name': encodeURIComponent(name) };
+    if (photos[i].day) h['X-UrTV-Taken'] = photos[i].day;
+    return call('/api/show', photos[i].blob, h);
+  }
+  $('yes').onclick = function () {
+    var name = $('name').value.trim(), my = ++run;
+    try { localStorage.setItem('urtvShowName', name); } catch (e) { }
+    $('yes').disabled = $('no').disabled = true;
+    photos = photos.filter(function (p) { return p.in; });
+    say(W.up);
+    send(0, name).then(function (j) {
+      $('yes').disabled = $('no').disabled = false;
+      if (my !== run || !sess) return;
+      if (!j.ok) { why(j); $('grid').textContent = ''; photos.forEach(function (p) { $('grid').appendChild(p.box); }); count(); return; }
+      live();
+      (function rest(i, tries) {
+        if (my !== run || i >= photos.length) return;
+        send(i, name).then(function (r) {
+          if (my !== run) return;
+          if (r.ok) rest(i + 1, 0);
+          else if (r.error === 'failed' && tries < 4) setTimeout(function () { rest(i, tries + 1); }, 1500);
+          else if (r.error !== 'show_gone') why(r);
+        });
+      })(1, 0);
+    });
+  };
+
+  // ---- on the TV now: the large one, the small ones to jump to, the next one, the album, the end
+  function live() {
+    var s = $('strip'); s.textContent = ''; at = -1;
+    photos.forEach(function (p, i) { p.box.removeAttribute('aria-pressed'); p.box.setAttribute('aria-label', put(W.photo, i + 1, photos.length)); p.box.onclick = function () { op('go', i); }; s.appendChild(p.box); });
+    go('live'); $('keep').classList.toggle('hidden', !album); stand(0);
+  }
+  function stand(n) {
+    if (n === at || !photos[n]) return;
+    at = n;
+    photos.forEach(function (p, i) { p.box.setAttribute('aria-current', i === n); });
+    var s = $('strip'), b = photos[n].box; s.scrollLeft += b.getBoundingClientRect().left - s.getBoundingClientRect().left - (s.clientWidth - b.offsetWidth) / 2;
+    createImageBitmap(photos[n].blob).then(function (img) { if (at === n) { cover($('bigC'), img); $('bigC').setAttribute('aria-label', put(W.photo, n + 1, photos.length)); } img.close(); }, function () { });
+    say('');
+  }
+  function bye() { run++; photos = []; at = -1; $('strip').textContent = $('grid').textContent = ''; go('bye'); }
+  function op(o, n) {
+    return call('/api/show_op', n === undefined ? { op: o } : { op: o, n: n }).then(function (j) {
+      if (!sess) return;
+      if (j.error === 'show_gone') { bye(); return; }
+      if (!j.ok) { why(j); return; }
+      if (o === 'end') bye(); else if (o === 'keep') say(W.kept); else look();
+    });
+  }
+  $('next').onclick = function () { op('next'); };
+  $('keep').onclick = function () { op('keep', at); };
+  $('end').onclick = function () { op('end'); };
+  $('again').onclick = function () { go('pick'); look(); };
+
+  // ---- how the TV stands: the remote goes on and back too, and ends it
+  function look() {
+    if (!sess || asking) return Promise.resolve();
+    asking = true;
+    var was = page;
+    return call('/api/show').then(function (j) {
+      asking = false;
+      if (!sess || page !== was) return;
+      if (!j.ok) { if (page !== 'live') { go('pick'); why(j); } return; }
+      album = !!j.keep;
+      if (page === 'live') { if (!j.on) bye(); else stand(j.at); return; }
+      if (j.on && page !== 'ask') { back(j); return; }
+      if (!page) go('pick');
+      if (page === 'pick' && (j.why || j.busy)) say(W[j.why || 'show_busy'] || W.failed, true);
+    });
+  }
+  // this page was opened again while its photos are up: they come back from the TV, for this phone only
+  function back(j) {
+    var got = [], my = ++run;
+    (function one(i) {
+      if (my !== run) return;
+      if (i >= j.got) { if (got.length) { photos = got; live(); look(); } else go('pick'); return; }
+      fetch('/api/show_photo/' + i, { credentials: 'same-origin', headers: { 'X-UrTV-Session': sess }, cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.blob(); })
+        .then(function (b) { return createImageBitmap(b).then(function (img) { got.push(photo(img, b, '')); }); }).catch(function () { j.got = 0; }).then(function () { one(i + 1); });
+    })(0);
+  }
+  setInterval(function () { if (page === 'live' && !document.hidden) look(); }, 2500);
+  document.addEventListener('visibilitychange', function () { if (page === 'live' && !document.hidden) look(); });
+
+  // ---- pairing: the TV's QR opens /s#token; the TV asks «سماح»
+  function pairToken(token) {
+    say(W.connecting);
+    call('/api/pair', { token: token }).then(function (j) {
+      if (!j.ok) { why(j); return; }
+      say(W.waiting);
+      var end = Date.now() + 70000;
+      clearInterval(poll);
+      poll = setInterval(function () {
+        if (Date.now() > end) { clearInterval(poll); say(W.timeout, true); return; }
+        call('/api/pair/status', { id: j.id }).then(function (s) {
+          if (!s.ok || s.status === 'waiting') return;
+          clearInterval(poll);
+          if (s.status === 'approved' && s.session) {
+            if (sess) return;
+            sess = s.session;
+            try { sessionStorage.setItem('urtv', sess); } catch (e) { }
+            say(''); look();
+          } else say(s.status === 'denied' ? W.denied : W.ended, true);
+        });
+      }, 1200);
+    });
+  }
+  var m = /^#([0-9a-f]{32})$/.exec(location.hash);
+  if (m) { sess = null; history.replaceState(null, '', '/s'); pairToken(m[1]); }
+  else if (sess) look();
+  else $('none').classList.remove('hidden');
+})();
+</script>
+</body>
+</html>

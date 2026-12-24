@@ -41,6 +41,7 @@ public final class PhoneHost {
                 @Override public String watchHtml() { return onePage(app, "phone/watch.html", actions.lang()); }
                 @Override public String khatmaHtml() { return onePage(app, "phone/khatma.html", actions.lang()); }
                 @Override public String backupHtml() { return onePage(app, "phone/backup.html", actions.lang()); }
+                @Override public String showHtml() { return onePage(app, "phone/show.html", actions.lang()); }
                 @Override public String adbHtml() { return onePage(app, "phone/adb.html", actions.lang()); }
             }, new java.util.function.Predicate<java.net.InetAddress>() {
                 @Override public boolean test(java.net.InetAddress a) { return Guard.privateClient(a); }

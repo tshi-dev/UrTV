@@ -110,7 +110,7 @@ final class PhotoCache {
         return new WebResourceResponse("image/jpeg", null, 404, "Not Found", new java.util.HashMap<String, String>(), new java.io.ByteArrayInputStream(new byte[0]));
     }
 
-    /** dates.json: ["2026-03-14", ...], the day each own photo was added (Own.date), in the list's order; the album card shows it under the photo */
+    /** dates.json: ["2026-03-14", ...], the day each own photo was taken (Own.date; "" when not known), in the list's order; the album card shows it under the photo */
     private static WebResourceResponse ownDates(Context c) {
         StringBuilder b = new StringBuilder("[");
         int n = Own.count(c);

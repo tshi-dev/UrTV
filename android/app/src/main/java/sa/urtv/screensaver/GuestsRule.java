@@ -65,7 +65,7 @@ final class GuestsRule {
         // ---- the home app's pages
         {"page:MainActivity", PARTLY, "the guests' screen; behind it the home without what is hidden here"},
         {"page:TasksActivity", HIDDEN, "tasks"}, {"page:TaskReminderActivity", HIDDEN, "tasks"}, {"page:MarketsActivity", HIDDEN, "their shares and what they hold of them"},
-        {"page:MessageActivity", HIDDEN, "messages and drawings from the phone"}, {"page:PhotoAddActivity", HIDDEN, "their own photos"}, {"page:WatchNextActivity", HIDDEN, "continue watching"},
+        {"page:MessageActivity", HIDDEN, "messages and drawings from the phone"}, {"page:PhotoAddActivity", HIDDEN, "their own photos"}, {"page:ShowActivity", PARTLY, "a guest's own photos from their phone, after a yes on the TV; the family's never (ShowRule.closed)"}, {"page:WatchNextActivity", HIDDEN, "continue watching"},
         {"page:KhatmaActivity", HIDDEN, "the family's names and their parts; from the phone too (KhatmaPhone)"},
         {"page:RamadanActivity", STAYS, "settings"},
         {"page:GuestsActivity", STAYS, "the mode's own page (the family PIN when one is set)"},
@@ -77,7 +77,7 @@ final class GuestsRule {
         {"page:SafeActivity", STAYS, "the way back when the home cannot start"}, {"page:UpdateActivity", STAYS, "updates"}, {"page:ReportActivity", STAYS, "a report"},
         {"page:WhatsNewActivity", STAYS, "news of an update"}, {"page:ExtrasActivity", STAYS, "settings"}, {"page:SuggestedAppsActivity", STAYS, "apps"},
         {"page:InstallPlayerActivity", STAYS, "apps"}, {"page:InstallSaverActivity", STAYS, "apps"}, {"page:IconEditorActivity", STAYS, "settings"}, {"page:DockActivity", STAYS, "settings"},
-        {"page:InputNamesActivity", STAYS, "settings"}, {"page:TeachKeyActivity", STAYS, "settings"}, {"page:FamilyDnsActivity", STAYS, "settings"}, {"page:PhoneActivity", STAYS, "settings"},
+        {"page:InputNamesActivity", STAYS, "settings"}, {"page:TeachKeyActivity", STAYS, "settings"}, {"page:FamilyDnsActivity", STAYS, "settings"}, {"page:PhoneActivity", STAYS, "settings; from the guests' screen only their own photos (guestDoor)"},
         {"page:BackupActivity", STAYS, "settings"}, {"page:CleanActivity", STAYS, "settings"}, {"page:LayoutsActivity", STAYS, "settings"}, {"page:CountdownActivity", STAYS, "settings"}, {"page:EidActivity", STAYS, "settings"}, {"page:EidGiftsActivity", HIDDEN, "what the family wrote for its children"}, {"page:KidsTimeActivity", STAYS, "the parents' page, behind its PIN"}, {"page:WatchTimeActivity", STAYS, "how long the TV stays on (the family PIN for the children's)"},
         {"page:CardsActivity", STAYS, "settings"}, {"page:ParentalActivity", STAYS, "settings"}, {"page:setup.SetupActivity", STAYS, "settings"}, {"page:setup.TrialActivity", STAYS, "settings"},
         {"page:setup.DoorActivity", STAYS, "the TV's own home"}, {"page:setup.RescueActivity", STAYS, "the TV's own home"}, {"page:setup.FallbackHomeActivity", STAYS, "the TV's own home"},

@@ -17,14 +17,17 @@ public final class Sessions {
     public static final class Info {
         public final String id, ip;
         public final long since, lastUsed;
-        Info(String id, String ip, long since, long lastUsed) { this.id = id; this.ip = ip; this.since = since; this.lastUsed = lastUsed; }
+        /** 4.5: let in from the guests' screen: it may show its own photos and nothing else (PhoneApi.session) */
+        public final boolean guest;
+        Info(String id, String ip, long since, long lastUsed, boolean guest) { this.id = id; this.ip = ip; this.since = since; this.lastUsed = lastUsed; this.guest = guest; }
     }
 
     private static final class S {
         final String id, secret, ip;
         final long since;
+        final boolean guest;
         long lastUsed;
-        S(String id, String secret, String ip, long since) { this.id = id; this.secret = secret; this.ip = ip; this.since = since; lastUsed = since; }
+        S(String id, String secret, String ip, long since, boolean guest) { this.id = id; this.secret = secret; this.ip = ip; this.since = since; this.guest = guest; lastUsed = since; }
     }
 
     private final SecureRandom rnd;
@@ -47,10 +50,12 @@ public final class Sessions {
     }
 
     /** A new session and its secret (64 hex digits); null when five phones are already connected. */
-    public synchronized String issue(String ip, long now) {
+    public synchronized String issue(String ip, long now) { return issue(ip, now, false); }
+
+    synchronized String issue(String ip, long now, boolean guest) {
         sweep(now);
         if (all.size() >= MAX_SESSIONS) return null;
-        S s = new S(hex(4), hex(32), ip, now);
+        S s = new S(hex(4), hex(32), ip, now, guest);
         all.add(s);
         return s.secret;
     }
@@ -86,6 +91,27 @@ public final class Sessions {
         return id;
     }
 
+    /** 4.5: is this value a guest's phone's? One that belongs to nobody is told as a guest's: it may do less */
+    synchronized boolean guest(String secret, long now) {
+        sweep(now);
+        boolean guest = true;
+        for (S s : all) if (Pairing.same(s.secret, secret)) guest = s.guest;
+        return guest;
+    }
+
+    /** 4.5: the guests left, or the family no longer lets them: their phones' sessions end; true when there was one */
+    synchronized boolean dropGuests() {
+        boolean any = false;
+        for (int i = all.size() - 1; i >= 0; i--) if (all.get(i).guest) { all.remove(i); any = true; }
+        return any;
+    }
+
+    /** the address of the phone with this id, null when there is none */
+    synchronized String ipOf(String id) {
+        for (S s : all) if (s.id.equals(id)) return s.ip;
+        return null;
+    }
+
     public synchronized boolean revoke(String id) {
         for (int i = 0; i < all.size(); i++) if (all.get(i).id.equals(id)) { all.remove(i); return true; }
         return false;
@@ -99,7 +125,7 @@ public final class Sessions {
     public synchronized List<Info> list(long now) {
         sweep(now);
         List<Info> out = new ArrayList<>();
-        for (S s : all) out.add(new Info(s.id, s.ip, s.since, s.lastUsed));
+        for (S s : all) out.add(new Info(s.id, s.ip, s.since, s.lastUsed, s.guest));
         return out;
     }
 

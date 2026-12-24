@@ -26,7 +26,7 @@ call = call[:call.index('case "phone_state"')]
 check("the provider: only through phone_ (PHONE_SETTINGS, signature), a JPEG of at most 3 MB, no camera data, room, then Own.add (its own checks)",
       'throw new SecurityException("phone control only")' in prov
       and prov.index('throw new SecurityException("phone control only")') < prov.index('case "phone_photo_add"')
-      and "jpeg.length > Own.MAX_BYTES" in call and "Own.cameraData(jpeg)" in call and "Own.count(c) >= Own.max(c)" in call and "Own.add(c, Own.incoming(c))" in call)
+      and "jpeg.length > Own.MAX_BYTES" in call and "Own.cameraData(jpeg)" in call and "Own.count(c) >= Own.max(c)" in call and "Own.add(c, Own.incoming(c), extras.getString(\"taken\", \"\"))" in call)
 srv, api = read(P / "PhoneServer.java"), read(P / "PhoneApi.java")
 check("the server: a body over 4 KB only for POST /api/photo as image/jpeg (at most 1 MB) and, 4.4, a piece of a sound file (at most 512 KB) and a backup file (at most 256 KB), kept as bytes",
       'boolean photo = target.equals(PHOTO_PATH) && "image/jpeg".equals(' in srv and "MAX_PHOTO_BODY = 1_000_000" in srv
@@ -38,7 +38,7 @@ ph = api[api.index("if (r.path.equals(PhoneServer.PHOTO_PATH))"):]
 ph = ph[:ph.index("}\n            if (r.path.equals(PhoneServer.AUDIO_PATH))")]   # 4.4: the sound piece is the next block
 check("the API: the origin checks first, then a session (401 without), then the photo; nothing but the photo, (4.4) its mask, the sound pieces and a backup file take raw bytes",
       api.index("Guard.originOk") < api.index("if (r.path.equals(PhoneServer.PHOTO_PATH))") and "if (secret == null) return json(401, err(\"no_session\"));" in ph
-      and "control.actions().photoAdd(r.raw)" in ph and "control.actions().photoMask(r.raw)" in ph and api.count("r.raw") == 8   # two the sound piece (tests/audio_library_test.py), two the backup (tests/backup_test.py)
+      and "control.actions().photoAdd(r.raw, taken(r))" in ph and "control.actions().photoMask(r.raw)" in ph and api.count("r.raw") == 10   # two the sound piece (tests/audio_library_test.py), two the backup (tests/backup_test.py), two a photo that is only shown (4.5, tests/show_test.py)
       and api.index("Guard.originOk") < api.index("if (r.path.equals(PhoneServer.RESTORE_PATH))")
       and api.index("Guard.originOk") < api.index("if (r.path.equals(PhoneServer.MASK_PATH))"))
 page = read(L / "assets/phone/photos.html")

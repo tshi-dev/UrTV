@@ -24,11 +24,11 @@ import sa.urtv.home.phone.QrView;
  */
 public class GuestsActivity extends MiniPage {
     /** px of 1920 x 1080 */
-    private static final int EDGE = 98, TOP = 220, ROWS_W = 840, ROW_H = 78, GAP = 9, SIDE_W = 800, CODE = 220;
+    private static final int EDGE = 98, TOP = 220, ROWS_W = 840, ROW_H = 72, GAP = 7, SIDE_W = 800, CODE = 220;
     private static final int PAPER = 0xFFFBF7EC, INK = 0xFF17150F;
 
-    private Row main, tile;
-    private int rowH;   // a row's height: the large font has less room for the seven of them, and the last one is never cut
+    private Row main, tile, photos;
+    private int rowH;   // a row's height: the large font has less room for the eight of them, and the last one is never cut
     private LinearLayout codeCard;
     private QrView qr;
     private TextView codeWords;
@@ -46,7 +46,7 @@ public class GuestsActivity extends MiniPage {
         head(S.t("وضع الضيوف"), S.t("ترحيب لضيوفك، وأشياءك تختفي لين يروحون"));
         kept();
         final int top = TOP + lower();
-        rowH = big > 1.05f ? 70 : ROW_H;
+        rowH = big > 1.05f ? 64 : ROW_H;   // 4.5: eight of them now
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setLayoutDirection(Dir.layout());
@@ -81,12 +81,16 @@ public class GuestsActivity extends MiniPage {
         col.addView(hidden, row(rowH, GAP));
         clear = button(S.t("امسح الشبكة"), () -> pin(this::askClear));
         col.addView(clear, row(rowH, GAP));
+        photos = new Row(30, rowH);   // 4.5 «اعرضها على التلفزيون»: off until the family says yes
+        photos.label.setText(S.t("الضيوف يعرضون صورهم من جوالهم"));
+        photos.setOnClickListener(v -> pin(() -> { Guests.photos(this, !Guests.photos(this)); draw(); }));
         View air = new View(this);
         col.addView(air, row(12, 0));
         tile = new Row(30, rowH);
         tile.label.setText(S.t("زر وضع الضيوف مع تطبيقاتك"));
         tile.setOnClickListener(v -> pin(this::tile));
         col.addView(tile, row(rowH, GAP));
+        col.addView(photos, row(rowH, GAP));
 
         side(top);
         draw();
@@ -166,6 +170,7 @@ public class GuestsActivity extends MiniPage {
         hidden.on(typedHidden);
         if (!any && clear.isFocused()) name.requestFocus();
         clear.setVisibility(any ? View.VISIBLE : View.GONE);
+        photos.on(Guests.photos(this));
         tile.on(InputFav.has(Dock.saved(this), InputFav.GUESTS_ID));
         final android.content.Context app = getApplicationContext();
         if (!io.isShutdown()) io.execute(() -> {

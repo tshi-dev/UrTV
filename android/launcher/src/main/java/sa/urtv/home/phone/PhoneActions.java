@@ -366,9 +366,12 @@ final class PhoneActions implements Actions {
         return "photo_deleted".equals(out.getString("result")) ? Result.ok("photo_deleted") : Result.fail("photo_moved");
     }
 
-    @Override public Result photoAdd(byte[] jpeg) {
+    @Override public Result photoAdd(byte[] jpeg) { return photoAdd(jpeg, ""); }
+
+    @Override public Result photoAdd(byte[] jpeg, String taken) {
         Bundle in = new Bundle();
         in.putByteArray("jpeg", jpeg);
+        in.putString("taken", taken);   // 4.5: the day it was taken, "" when the phone did not know it
         Bundle out = saver("phone_photo_add", null, in);
         if (out == null) return Result.fail("failed");
         String r = out.getString("result", "photo_refused"), why = out.getString("why", "");
@@ -478,6 +481,62 @@ final class PhoneActions implements Actions {
         }
         return Result.ok(PhoneDraw.code(v));
     }
+
+    // ---- 4.5 «اعرضها على التلفزيون»: a phone's photos on the screen, never kept (ShowRule decides, PhotoShow holds them, ShowActivity draws them)
+
+    @Override public Result showPhoto(String phone, boolean guest, int n, int total, String name, String taken, byte[] jpeg) {
+        String why = sa.urtv.home.ShowActivity.closed(app, guest);
+        if (why != null) return Result.fail(why);
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (n == 0 && !PhotoShow.TV.on()) {
+            android.os.PowerManager power = (android.os.PowerManager) app.getSystemService(Context.POWER_SERVICE);
+            if (power != null && !power.isInteractive()) return Result.fail("show_off");
+            if (NowPlaying.adhanLive()) return Result.fail("show_adhan");
+            if (Foreground.current() == null && !sa.urtv.home.MessageActivity.overApps(app)) return Result.fail("open_home");   // «فوق التطبيقات» is off: a film stays a film
+        }
+        String r = PhotoShow.TV.put(app.getCacheDir(), phone, guest, n, total, name, taken, jpeg, now);
+        if (r.equals("first") && !sa.urtv.home.ShowActivity.open(app)) { PhotoShow.TV.end(); return Result.fail("open_home"); }
+        return r.equals("first") || r.equals("more") ? Result.ok(r) : Result.fail(r);
+    }
+
+    @Override public Map<String, Object> show(String phone, boolean guest) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        PhotoShow tv = PhotoShow.TV;
+        boolean mine = tv.mine(phone);
+        m.put("on", mine);
+        m.put("busy", !mine && tv.on());
+        if (mine) {
+            m.put("at", (long) tv.at());
+            m.put("got", (long) tv.got());
+            m.put("total", (long) tv.count(android.os.SystemClock.elapsedRealtime()));
+            m.put("name", tv.name());
+        }
+        m.put("keep", !guest);   // the album is the family's
+        String why = sa.urtv.home.ShowActivity.closed(app, guest);
+        if (why != null) m.put("why", why);
+        return m;
+    }
+
+    @Override public Result showOp(String phone, boolean guest, String op, int n) {
+        if (!PhotoShow.TV.mine(phone)) return op.equals("end") ? Result.ok("show_ended") : Result.fail("show_gone");
+        if (op.equals("end")) { PhotoShow.TV.end(); return Result.ok("show_ended"); }
+        String why = sa.urtv.home.ShowActivity.closed(app, guest);
+        if (why != null) return Result.fail(why);
+        if (!op.equals("keep")) { PhotoShow.TV.go(op, n, android.os.SystemClock.elapsedRealtime()); return Result.ok("done"); }
+        if (guest) return Result.fail("guests_on");
+        byte[] jpeg = PhotoShow.TV.read(n);
+        if (jpeg == null) return Result.fail("show_gone");
+        if (!PhotoShow.TV.keeps(n)) return Result.ok("photo_added");
+        Result r = photoAdd(jpeg, PhotoShow.TV.day(n));
+        if (r.ok) PhotoShow.TV.kept(n);
+        return r;
+    }
+
+    @Override public byte[] showBack(String phone, int n) { return PhotoShow.TV.mine(phone) ? PhotoShow.TV.read(n) : null; }
+
+    @Override public void showGone(String phone) { if (phone == null || PhotoShow.TV.mine(phone)) PhotoShow.TV.end(); }
+
+    @Override public boolean guestsMay() { return sa.urtv.home.GuestsNow.photos(app); }
 
     // ---- «محفظتي»: only while the TV is editing it (PortfolioPhone)
 

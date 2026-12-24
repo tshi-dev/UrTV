@@ -574,6 +574,16 @@
             android:launchMode="singleTop"
             android:taskAffinity="sa.urtv.home.message"
             android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen" />
+        <!-- 4.5 «اعرضها على التلفزيون»: a phone's photos, one alone on the screen; it comes only from the phone (PhoneActions.showPhoto) and is in a task of its own, so its end is what was there before -->
+        <activity
+            android:name=".ShowActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:label="اعرضها على التلفزيون"
+            android:launchMode="singleTop"
+            android:taskAffinity="sa.urtv.home.show"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|uiMode|density"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
         <!-- 4.3 UrTV Player's «تحديث» from inside it: sa.urtv.home.action.INSTALL_PLAYER (extra version_code), started for a result by the Player
              with its pinned certificate only (InstallPlayerActivity checks the caller); the same install path as «تطبيقات مقترحة» -->
         <activity
