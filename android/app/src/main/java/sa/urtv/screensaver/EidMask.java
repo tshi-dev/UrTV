@@ -7,12 +7,12 @@ import android.net.Uri;
 
 /**
  * 4.5 «تهنئة العيد» as this app sees it, the same way as «وضع الضيوف» (GuestsMask): the home owns it (its Eid) and this app keeps a copy of the words its page is told (EidNow): off, an Eid
- * that was turned off, and the day they said the Eid is. With no home here, or an older one, there are none: the page follows the calendar.
+ * that was turned off, the day they said the Eid is, and «تكبير العيد» when they want it. With no home here, or an older one, there are none: the page follows the calendar.
  */
 final class EidMask {
     private EidMask() { }
 
-    private static final String KEPT = "eid_words", OFF = "eidoff=\\d{4}-1[02]", SAID = "eidsaid=\\d{4}-\\d{2}-\\d{2}";
+    private static final String KEPT = "eid_words", OFF = "eidoff=\\d{4}-1[02]", SAID = "eidsaid=\\d{4}-\\d{2}-\\d{2}", TAKBEER = "takbeer=1";
     private static final long ASK_MS = 60_000;   // the settings are read many times a minute; the home tells a change by itself
     private static volatile boolean busy;
     private static volatile long asked = -ASK_MS;
@@ -39,8 +39,11 @@ final class EidMask {
     private static String kept(Context app) { return prefs(app).getString(KEPT, ""); }
     private static SharedPreferences prefs(Context app) { return app.getSharedPreferences("hub_seen", Context.MODE_PRIVATE); }
 
-    /** only these three words, in this shape: what comes from another process goes into an address */
-    static boolean valid(String s) { return s != null && s.matches("|eid=0|" + OFF + "|" + SAID + "|" + OFF + "&" + SAID); }
+    /** «تكبير العيد» after the prayers of the Eid (the home's Takbeer): off without the home's word */
+    static boolean takbeer(Context c) { return fragment(c).endsWith(TAKBEER); }
+
+    /** only these words, in this shape: what comes from another process goes into an address */
+    static boolean valid(String s) { return s != null && (s.matches("|eid=0|" + OFF + "|" + SAID + "|" + OFF + "&" + SAID) || s.matches("(eid=0&)?(" + OFF + "&)?(" + SAID + "&)?" + TAKBEER)); }
 
     /** the home's word (its answer, or its own call when something was pressed: ConfigProvider «eid_mask»); null or anything else changes nothing */
     static synchronized void keep(Context app, String words) {

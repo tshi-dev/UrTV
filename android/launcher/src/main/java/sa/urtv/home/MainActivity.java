@@ -182,6 +182,7 @@ public class MainActivity extends Activity {
     private DuaCard duaCard;   // «أذان المغرب بعد ٨ دقائق», over the top edge; while the adhan plays «أذان المغرب · أي زر يوقف الأذان»
     private final AdhanKeys adhanKeys = new AdhanKeys();
     private ReminderCard reminder;   // the card of a task with a time, over the home; the alarm (ReminderReceiver) and a return to the home bring it
+    private TakbeerCard takbeer;   // 4.5 «تكبير العيد»: null until it is first due
     /** 4.4 a followed club's kick-off: the notice on the home's page; with no page (no card), a text notice */
     private final BroadcastReceiver kickoffDue = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
@@ -626,6 +627,7 @@ public class MainActivity extends Activity {
         homeCard.pause();
         if (sideCards != null) sideCards.pause();
         if (reminder != null) reminder.hide();
+        if (takbeer != null) takbeer.hide();
     }
 
     /**
@@ -664,6 +666,7 @@ public class MainActivity extends Activity {
         if (eidUp()) return false;   // the home's last picture is of the home, not of a greeting over it
         if (iftarUp()) return false;   // 4.5: the next cold start does not open on yesterday's iftar
         if (watchUp()) return false;   // nor on the children's moon
+        if (takbeer != null && takbeer.up()) return false;
         boolean back = stage() != null && (scenesOn || !ownSettled()) ? ownSettled() : scenesOn && sceneHome != null ? sceneHome.settled() : wallFront.getDrawable() != null && wallFront.getAlpha() >= 1f;   // the fade is over
         return WallFirstFrame.snapshotSettled(homeLook != null && homeLook.busy() || snapGoing != null && snapGoing.getParent() != null, back, homeCard.settled(), sideCards == null || sideCards.settled(),
                 appsSettled() && simpleDrawn == simpleAsked && prayerDrawn == prayerAsked, ownSettings().equals(drawnWith));
@@ -1486,7 +1489,7 @@ public class MainActivity extends Activity {
     private EidHome.Host eidHost() {
         return new EidHome.Host() {
             @Override public boolean free(boolean came) {   // {@code came}: the home is just coming to the front, its window has no focus yet; later, no focus is a question or a list over it
-                return resumed && OverHome.comes(OverHome.EID, overHome()) && !cleanShown && edit == null && appsEdit == null && !adhan() && !KickoffOverlay.showing() && !sa.urtv.home.setup.SetupHook.setupRunning() && (came || hasWindowFocus());
+                return resumed && OverHome.comes(OverHome.EID, overHome()) && !cleanShown && edit == null && appsEdit == null && !adhan() && (takbeer == null || !takbeer.up()) && !KickoffOverlay.showing() && !sa.urtv.home.setup.SetupHook.setupRunning() && (came || hasWindowFocus());
             }
             @Override public boolean adhan() { return NowPlaying.adhanLive(); }
             @Override public boolean kids() { return Parental.state(MainActivity.this).kids; }
@@ -6513,6 +6516,7 @@ public class MainActivity extends Activity {
         // any key stops the adhan (AdhanKeys) and the focus stays where it was; with «إيقاف الأذان بأي زر» off the bar is focusable (UP reaches it) and OK on it stops it
         adhanBar.setFocusable(words != null && AdhanBar.playing(cfg));
         showDuaAfter(cfg);
+        showTakbeer(cfg);
         if (duaCard != null) duaCard.show(NowPlaying.duaName(), getCurrentFocus());   // 4.4: a dua's card, with the focus on «إيقاف»
         if (homeRests && getCurrentFocus() == null) focusTop();   // the bar or the card that had it went
     }
@@ -6530,6 +6534,26 @@ public class MainActivity extends Activity {
             if (due != null) reminder.dua(due, AdhanBarText.prayer(DuaAfter.prayer(due), d.friday));
         } catch (RuntimeException ignored) { }
         if (due == null) reminder.dua(null, null);
+    }
+
+    /**
+     * 4.5 «تكبير العيد» after the prayer (Takbeer; off by default), once a minute with the clock: over the home, the guests' screen or «الوضع البسيط», never over an adhan, another card, a goal, the
+     * iftar's or the children's page, and it comes only when nobody is in the middle of something. The Eid's greeting steps down for it, as for the adhan, and is back at a quiet minute after it.
+     */
+    private void showTakbeer(ConfigSnapshot cfg) {
+        if (eid == null) return;   // a light start has none
+        final boolean up = takbeer != null && takbeer.up();
+        int top = overHome();
+        boolean may = resumed && top != OverHome.IFTAR && top != OverHome.MOON && !NowPlaying.adhanLive() && !reminder.showing() && !KickoffOverlay.showing()
+                && (up || eid.still() && hasWindowFocus() && edit == null && appsEdit == null && lookPreview == null && snapOverlay == null && !sa.urtv.home.setup.SetupHook.setupRunning());
+        String due = null;
+        if (may) try { due = Takbeer.due(this, cfg); } catch (RuntimeException ignored) { }
+        String words = due == null ? "" : Takbeer.text(this, clockReads, () -> handler.post(() -> { if (lastCfg != null && !isDestroyed()) showTakbeer(lastCfg); }));
+        if (words == null) return;   // it comes when they are read
+        if (words.isEmpty()) { if (up) takbeer.hide(); return; }
+        if (takbeer == null) takbeer = new TakbeerCard(this, homeRoot, homeRoot.indexOfChild(eid.slot) + 1, font("display"), font("medium"));
+        takbeer.show(due, words);
+        if (eidUp()) eid.hush();
     }
 
     /**
@@ -7698,6 +7722,7 @@ public class MainActivity extends Activity {
         // while the adhan plays: OK on its bar stops it, and with «إيقاف الأذان بأي زر» any key does; that press is consumed whole
         if (adhanTakes(e)) return true;
         if (reminder != null && reminder.key(e)) return true;   // a reminder's card is up: the first press is the card's
+        if (takbeer != null && takbeer.key(e)) return true;   // «تكبير العيد»: any key puts it away until the next prayer
         if (iftar != null && iftar.key(e)) return true;   // 4.5: the iftar's screen has the arrows, OK and Back while it is up
         if (cardKey(e)) return true;   // «كنبة»: a card is in the hand
         if (upEarly(e)) return true;   // «كنبة»: ▲ before the cards are there

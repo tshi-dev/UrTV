@@ -1610,6 +1610,7 @@ const CONFIG = {
   weekWindowDays: 7,
   // 4.4 four ideas from people on GitHub, each off until it is chosen
   nightLine: (v => ['mid', 'third'].includes(v) ? v : '')(_Q.get('nline')),   // «منتصف الليل» or «الثلث الأخير» under today's prayers
+  takbeer: _Q.get('takbeer') === '1',   // «تكبير العيد» after the prayer (src/eid.js)
   duaAdhan: _Q.get('duaadhan') === '1' && _Q.get('kids') !== '1',   // «دعاء الوسيلة» after the adhan, never in kids mode
   gold: (v => ['with', 'only'].includes(v) ? v : '')(_Q.get('gold')),   // «الذهب بالعيار» in the stocks card: with the watchlist, or alone
   goldCc: (_Q.has('goldcc') ? _Q.get('goldcc') : 'SA').toUpperCase(),   // the city's country: the gold's currency; empty: a place whose country is not known, in dollars
@@ -1805,7 +1806,7 @@ if (PARTS_OFF.size) {
   if (partGone(CONFIG.panel)) CONFIG.panel = 'none';
   if (partGone(CONFIG.panel2)) CONFIG.panel2 = 'none';
   CONFIG.cards = CONFIG.cards.filter(k => !partGone(k));
-  if (PARTS_OFF.has('prayer')) { CONFIG.iftar = CONFIG.suhoor = 0; CONFIG.adhanBar = false; CONFIG.prayerBar = false; CONFIG.sunrise = false; CONFIG.duaAdhan = false; CONFIG.nightLine = ''; if (CONFIG.bar === 'prayers') CONFIG.bar = 'none'; }
+  if (PARTS_OFF.has('prayer')) { CONFIG.iftar = CONFIG.suhoor = 0; CONFIG.adhanBar = false; CONFIG.prayerBar = false; CONFIG.sunrise = false; CONFIG.duaAdhan = CONFIG.takbeer = false; CONFIG.nightLine = ''; if (CONFIG.bar === 'prayers') CONFIG.bar = 'none'; }
   if (PARTS_OFF.has('weather')) { CONFIG.wxAt = 'off'; CONFIG.wxMore = false; if (CONFIG.bar === 'weather') CONFIG.bar = 'none'; if (CONFIG.slot === 'weather') CONFIG.slot = 'none'; }
   if (PARTS_OFF.has('matches')) { CONFIG.football = false; if (CONFIG.slot === 'matches') CONFIG.slot = 'none'; }
   if (PARTS_OFF.has('markets')) { CONFIG.mkBar = false; if (CONFIG.slot === 'markets') CONFIG.slot = 'none'; }
@@ -2386,7 +2387,7 @@ function adhanLiveText(){
   return (n ? 'أذان ' + n : 'الأذان') + SEP + (ADHAN_LIVE.any ? 'أي زر يوقف الأذان' : 'اختيار: إيقاف الأذان');
 }
 function adhanLiveTick(){
-  if(CONFIG.widget || !(CONFIG.adhanBar || CONFIG.duaAdhan || CONFIG.iftar || CONFIG.suhoor || HANDS) || !(window.UrtvNative && window.UrtvNative.adhan)) return;
+  if(CONFIG.widget || !(CONFIG.adhanBar || CONFIG.duaAdhan || CONFIG.takbeer || CONFIG.iftar || CONFIG.suhoor || HANDS) || !(window.UrtvNative && window.UrtvNative.adhan)) return;
   // asked every 3 s whenever the app answers (a call to the app's provider, about a millisecond)
   let s = null;
   try{ const raw = window.UrtvNative.adhan(); s = raw ? JSON.parse(raw) : null; }catch(e){}
@@ -2395,6 +2396,7 @@ function adhanLiveTick(){
   if(IFTAR) IFTAR.heard();
   const was = ADHAN_LIVE;
   ADHAN_LIVE = s && s.live && typeof s.prayer === 'number' && isFinite(s.prayer) ? {prayer: +s.prayer, any: !!s.any, name: typeof s.name === 'string' ? s.name.slice(0, 60) : ''} : null;
+  if(EID && !was !== !ADHAN_LIVE) eidTick();   // the takbeer is never over an adhan
   if(was && !ADHAN_LIVE && !was.name) DUA_END = {k: was.prayer, at: Date.now()};   // the TV's adhan is over: its dua now
   tickAdhanBar();
   if(HANDS) handsMark(riyadhParts());   // the bead is not for a prayer that does not show
@@ -2469,6 +2471,7 @@ function remDraw(){
   if(!card) return;
   if(!r){ if(REM_NOW){ REM_NOW = null; card.hidden = true; remNative('reminderShown', false); } return; }
   duaHide();   // one card at a time: the task's
+  if(EID) EID.hide();
   if(!REM_NOW || REM_NOW.id !== r.id){
     REM_NOW = r; remFocus(0);
     setText(document.getElementById('rm-t'), r.text);
@@ -2493,6 +2496,7 @@ function remAct(k){   // k: 0 «تم», 1 snooze
 // a key, from the app (the screensaver) or the browser: ok / move / any other puts the card away
 function reminderKey(k){
   if(DUA_NOW){ duaKey(k); return true; }
+  if(EID && EID.up()) return EID.away();   // «تكبير العيد»: any key, until the next prayer
   if(!REM_NOW && IFTAR && IFTAR.up()) return IFTAR.key(k);
   if(!REM_NOW){ remNative('reminderShown', false); return false; }   // no card: the app's mark was a leftover, and the key is its own
   if(k === 'ok') remAct(REM_FOCUS);
@@ -2502,7 +2506,7 @@ function reminderKey(k){
 }
 window.reminderKey = reminderKey;
 document.addEventListener('keydown', e => {
-  if(!REM_NOW && !DUA_NOW || e.altKey || e.ctrlKey || e.metaKey) return;
+  if(!REM_NOW && !DUA_NOW && !(EID && EID.up()) || e.altKey || e.ctrlKey || e.metaKey) return;
   const k = e.key === 'Enter' || e.key === ' ' ? 'ok' : e.key === 'ArrowLeft' || e.key === 'ArrowRight' ? 'move' : 'away';
   if(['Shift','Control','Alt','Meta','CapsLock','Dead'].includes(e.key)) return;
   e.preventDefault(); e.stopImmediatePropagation();
@@ -2699,7 +2703,7 @@ function occasionNow(late){   // `late`: this day's own occasion is over (Ramada
 }
 
 // ---- 4.5 «تهنئة العيد»: the eve and the days of both Eids, over the whole screensaver; the home has the same rule in Java (EidRule.java; tests/eid_rule_test.py runs the two side by
-// side). #eid=0: off; #eidoff=1448-10: turned off for that Eid; #eidsaid=YYYY-MM-DD: what they answered to «العيد بكرة؟», the first of Shawwal in this house.
+// side). #eid=0: off; #eidoff=1448-10: turned off for that Eid; #eidsaid=YYYY-MM-DD: what they answered to «العيد بكرة؟», the first of Shawwal in this house; #takbeer=1: «تكبير العيد».
 const dayNo = (y, mo, d) => Math.floor(Date.UTC(y, mo - 1, d, 12) / 864e5), dayOf = n => { const t = new Date(n * 864e5 + 432e5); return [t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()]; };
 const EID_SAID = (m => m ? dayNo(+m[1], +m[2], +m[3]) : 0)(/^(\d{4})-(\d{2})-(\d{2})$/.exec(_Q.get('eidsaid') || ''));
 // THE ONE FUNCTION for every card: the Hijri {y, m, d} of a day (dayNo) as this house keeps it: Umm al-Qura's, «فرق التاريخ الهجري», and their own word around the Eid (EidRule.house)

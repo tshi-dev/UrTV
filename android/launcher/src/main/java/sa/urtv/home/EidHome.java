@@ -78,6 +78,7 @@ final class EidHome {
         if (near(day, shift)) try { sun = EidTimes.today(a, cfg.placeFragment(), cfg.placeTicket()); } catch (RuntimeException ignored) { }   // the rest of the year nothing is worked out
         now = Eid.now(a, day, minute, sun[1], sun[2], shift);
         if (day != swept && !host.io().isShutdown()) { swept = day; host.io().execute(() -> EidGiftsActivity.forget(a, day)); }   // «العيدية» is its day's only
+        if (now.what == EidRule.NONE && Takbeer.on(a) && !IftarPlan.clockOff(cfg.fragment) && EidRule.now(true, "", day, minute, sun[1], sun[2], shift, Eid.said(a)).what == EidRule.ASK) question(day);   // «تكبير العيد» goes by the answer too, with no greeting here
         if (now.what == EidRule.NONE || IftarPlan.clockOff(cfg.fragment)) { down(); return; }   // a wrong clock: no greeting and no question, as on the screensaver
         if (now.what == EidRule.ASK) { down(); question(day); return; }
         boolean quiet = fresh || SystemClock.uptimeMillis() - keyAt > BUSY_MS;
@@ -204,6 +205,9 @@ final class EidHome {
 
     /** any key of the remote, whoever takes it */
     void pressed() { keyAt = SystemClock.uptimeMillis(); }
+
+    /** nobody has pressed anything for a moment (a small card may come: «تكبير العيد») */
+    boolean still() { return SystemClock.uptimeMillis() - keyAt > 10_000; }
 
     void focus() { if (screen != null) screen.focus(); }
 

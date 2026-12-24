@@ -13,20 +13,22 @@ import java.time.LocalDate;
 import java.util.Calendar;
 
 /**
- * 4.5 «تهنئة العيد» as a page: the switch, the day of the Fitr while it can still be asked (EidRule.choices), and the greeting itself, small beside the rows and whole with OK. Opened by a row
- * of the screensaver's settings (a signature permission); by nothing outside our apps.
+ * 4.5 «تهنئة العيد» as a page: the switch, «تكبير العيد»'s under it (Takbeer), the day of the Fitr while it can still be asked (EidRule.choices), and the greeting itself, small beside the rows
+ * and whole with OK. Opened by two rows of the screensaver's settings (a signature permission); by nothing outside our apps.
  */
 public class EidActivity extends MiniPage {
     /** px of 1920 x 1080 */
-    private static final int EDGE = 98, TOP = 220, ROWS_W = 840, SWITCH_H = 112, ROW_H = 86, GAP = 12, SIDE_W = 800;
+    private static final int EDGE = 98, TOP = 220, ROWS_W = 840, SWITCH_H = 96, SOURCE_H = 108, ROW_H = 80, GAP = 12, SIDE_W = 800, CARD = 4;
+    static final String TAKBEER = "takbeer";   // opened at its row
 
     private ConfigSnapshot cfg;
     private String tz;
     private long day;
     private int shift;
-    private Row main, date;
+    private Row main, date, takbeer;
     private FrameLayout mini;
-    private TextView when;
+    private TextView when, words;
+    private String next = "";
     private EidScreen small, whole;
     private int smallOf = -1;
     private final SharedPreferences.OnSharedPreferenceChangeListener changed = (p, k) -> runOnUiThread(this::draw);   // held here: the listeners are weak
@@ -52,7 +54,15 @@ public class EidActivity extends MiniPage {
         main = new Row(36, SWITCH_H);
         main.label.setText(S.t("تهنئة العيد"));
         main.setOnClickListener(v -> Eid.set(this, !shown()));
-        col.addView(main, row(SWITCH_H, 24));
+        col.addView(main, row(SWITCH_H, GAP));
+        takbeer = new Row(36, SOURCE_H);
+        String name = S.t("تكبير العيد"), from = Digits.of(S.t("الصيغة من فتوى الشيخ ابن باز، رقم %s", "8774"));
+        android.text.SpannableString two = new android.text.SpannableString(name + "\n" + from);
+        two.setSpan(new android.text.style.RelativeSizeSpan(24 / 36f), name.length(), two.length(), 0);
+        takbeer.label.setText(two);
+        takbeer.setOnClickListener(v -> Takbeer.set(this, !Takbeer.on(this)));
+        takbeer.paint = () -> side(takbeer.isFocused());
+        col.addView(takbeer, row(Math.round(SOURCE_H * big), 24));
         final long[] can = EidRule.choices(day, shift);
         if (can != null) {
             date = new Row(30, ROW_H);
@@ -90,7 +100,7 @@ public class EidActivity extends MiniPage {
         box.setPadding(px(32), px(24), px(32), px(26));
         box.setBackground(GlassPaint.fill(this, panel(), 14, 0));
         when = text("", 30, medium, look.text);
-        TextView words = text(S.t("تجي من مغرب ليلة العيد، وصورك فوقها إذا عندك ألبوم. زر واحد يطفيها لهذا العيد"), 26, regular, look.sub);
+        words = text("", 26, regular, look.sub);
         words.setLineSpacing(px(6), 1f);
         box.addView(when);
         box.addView(words);
@@ -99,8 +109,8 @@ public class EidActivity extends MiniPage {
         side.addView(box, bp);
         root.addView(side, at(SIDE_W, -2, Dir.end(), TITLE_EDGE, top));
         draw();
-        small(nearest().eid == EidRule.FITR ? 1 : 2);
-        main.requestFocus();
+        small(first());
+        (getIntent().getBooleanExtra(TAKBEER, false) ? takbeer : main).requestFocus();
         Eid.listen(this, changed, true);
     }
 
@@ -119,13 +129,25 @@ public class EidActivity extends MiniPage {
         return f.first < a.first ? f : a;
     }
 
+    private int first() { return nearest().eid == EidRule.FITR ? 1 : 2; }
+
     private void draw() {
         if (isDestroyed()) return;
         main.on(shown());
+        takbeer.on(Takbeer.on(this));
         if (date != null) date.paint.run();
         EidRule.Now n = nearest();
         String name = n.eid == EidRule.FITR ? S.t("عيد الفطر") : S.t("عيد الأضحى");
-        when.setText(name + S.sep() + named(n.first));
+        next = name + S.sep() + named(n.first);
+        side(takbeer.isFocused());
+    }
+
+    /** the box beside the rows says what the row under the focus is */
+    private void side(boolean ofTakbeer) {
+        when.setText(ofTakbeer ? S.t("بعد الصلاة أيام العيد") : next);
+        words.setText(ofTakbeer ? S.t("بطاقة هادية على الشاشة الرئيسية وصفحة على شاشة التوقف، بدون صوت. من مغرب ليلة الفطر إلى صلاة العيد، ومن فجر عرفة إلى عصر ثالث أيام التشريق")
+                : S.t("تجي من مغرب ليلة العيد، وصورك فوقها إذا عندك ألبوم. زر واحد يطفيها لهذا العيد"));
+        if (ofTakbeer) small(CARD); else if (smallOf == CARD) root.post(() -> { if (smallOf == CARD && !takbeer.isFocused()) small(first()); });   // unless the next row has its own picture
     }
 
     /** «الأربعاء ١٠ مارس» */
@@ -159,16 +181,36 @@ public class EidActivity extends MiniPage {
         if (smallOf == k) return;
         smallOf = k;
         if (small != null) small.close();
+        small = null;
         mini.removeAllViews();
         int w = getResources().getDisplayMetrics().widthPixels, h = getResources().getDisplayMetrics().heightPixels;
         float part = px(SIDE_W) / (float) w;
-        small = make(k, part);
-        small.view.setPivotX(Dir.rtl() ? w : 0);
-        small.view.setPivotY(0);
-        small.view.setScaleX(part);
-        small.view.setScaleY(part);
+        View v = k == CARD ? card() : (small = make(k, part)).view;
+        v.setPivotX(Dir.rtl() ? w : 0);
+        v.setPivotY(0);
+        v.setScaleX(part);
+        v.setScaleY(part);
         FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(w, h, android.view.Gravity.TOP | Dir.start());
-        mini.addView(small.view, p);
+        mini.addView(v, p);
+    }
+
+    /** the card over this TV's own home, drawn in small as the other pages do (HomeMini) */
+    private View card() {
+        final FrameLayout screen = new FrameLayout(this);
+        final android.widget.ImageView home = new android.widget.ImageView(this);
+        home.setScaleType(android.widget.ImageView.ScaleType.FIT_XY);
+        screen.addView(home, new FrameLayout.LayoutParams(-1, -1));
+        final TakbeerCard c = new TakbeerCard(this, screen, 1, Wide.font(this, "ThmanyahDisplay-Bold"), medium);
+        String now = Takbeer.text(this, io, () -> runOnUiThread(() -> c.show("", Takbeer.text(this, io, () -> { }))));
+        if (now != null) c.show("", now);
+        final android.content.Context app = getApplicationContext();
+        io.execute(() -> {
+            try {
+                final android.graphics.Bitmap b = new HomeMini(app, cfg).simple("", null, HomeMini.icons(app, 9, px(CouchPlan.ICON), GlassSource.light(app)), null, "", java.util.Collections.<String>emptySet());
+                runOnUiThread(() -> home.setImageBitmap(b));
+            } catch (RuntimeException | OutOfMemoryError ignored) { }   // no picture on this TV: the card over the page's own ground
+        });
+        return screen;
     }
 
     private void open(int k) {

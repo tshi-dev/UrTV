@@ -695,6 +695,9 @@ public class SettingsActivity extends Activity {
         // 4.5 «تهنئة العيد»: the home's own page (its switch, the day of the Eid, the greeting as it will be)
         row("تهنئة العيد", EidMask.on(this) ? "مفعّل، ليلة العيد وأيامه" : "متوقف، ليلة العيد وأيامه", R.drawable.ic_eid,
             new Runnable() { public void run() { openHomePage("EidActivity"); } });
+        // 4.5 «تكبير العيد»: its switch is on the same page, under the greeting's
+        row("تكبير العيد", EidMask.takbeer(this) ? "مفعّل، بعد الصلاة أيام العيد" : "متوقف، بعد الصلاة أيام العيد", R.drawable.ic_eid,
+            new Runnable() { public void run() { openHomePage("EidActivity", "takbeer"); } });
         // 4.4 «صور ليلية»: dark pictures and soft words from Isha to Fajr, on the home and the screensaver, in place of the dimming (NightPics)
         if (prefs.nightPics()) OwnDark.soon(this, () -> runOnUiThread(() -> { if (!isDestroyed()) render(); }));
         row("صور ليلية", prefs.nightPicsLabel(), R.drawable.ic_eye,
@@ -3679,9 +3682,12 @@ public class SettingsActivity extends Activity {
         return prefs.iftarLead() == 0 ? "متوقف" : prefs.iftarLead() <= 10 ? S.t("عدّ كبير آخر %s دقائق قبل المغرب", prefs.iftarLead()) : S.t("عدّ كبير آخر %s دقيقة قبل المغرب", prefs.iftarLead());
     }
 
-    private void openHomePage(String page) {
+    private void openHomePage(String page) { openHomePage(page, ""); }
+
+    /** {@code row}: where on that page to stand */
+    private void openHomePage(String page, String row) {
         try {
-            startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home." + page));
+            startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home." + page).putExtra(row, true));
         } catch (RuntimeException e) {
             toast("حدّث تطبيق تلفزيونك أو ثبّته أولاً");
         }

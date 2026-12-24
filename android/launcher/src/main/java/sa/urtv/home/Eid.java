@@ -17,7 +17,8 @@ public final class Eid {
 
     static final String PREFS = "eid", ON = "on", OFF = "off", SAID = "said", PART = "part", AT = "at", ASKED = "asked", ASKED_AT = "asked_at", ASKED_DAY = "asked_day";
 
-    private static SharedPreferences prefs(Context c) { return c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
+    /** «تكبير العيد» keeps its switch here too (Takbeer) */
+    static SharedPreferences prefs(Context c) { return c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
 
     static boolean on(Context c) { return prefs(c).getBoolean(ON, true); }
     static String off(Context c) { return prefs(c).getString(OFF, ""); }
@@ -52,6 +53,9 @@ public final class Eid {
 
     static EidRule.Now now(Context c, long day, int minute, int maghrib, int isha, int shift) { return EidRule.now(on(c), off(c), day, minute, maghrib, isha, shift, said(c)); }
 
+    /** this evening is the eve of the Fitr for sure: thirty days are full, or they said so. Whether the greeting is on or not */
+    static boolean sure(Context c, String fragment, long day) { EidRule.Now n = EidRule.now(true, "", day, 1439, 0, 0, HijriShift.fromFragment(fragment), said(c)); return n.what == EidRule.EVE && n.eid == EidRule.FITR; }
+
     static boolean greets(Context c, EidRule.Now n) { SharedPreferences p = prefs(c); return EidRule.greets(n.part(), p.getString(PART, ""), p.getLong(AT, 0), System.currentTimeMillis()); }
     static void aside(Context c, EidRule.Now n) { prefs(c).edit().putString(PART, n.part()).putLong(AT, System.currentTimeMillis()).apply(); }
 
@@ -66,7 +70,7 @@ public final class Eid {
     }
 
     /** the screensaver's copy, told on a thread; each telling says what stands when its turn comes */
-    private static void tell(Context c) {
+    static void tell(Context c) {
         final Context app = c.getApplicationContext();
         new Thread(() -> {
             synchronized (Eid.class) {

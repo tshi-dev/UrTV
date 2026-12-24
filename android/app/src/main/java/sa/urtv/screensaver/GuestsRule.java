@@ -52,7 +52,7 @@ final class GuestsRule {
         {"nline", STAYS, "the night's last third"}, {"gold", STAYS, "the price of gold"}, {"goldcc", STAYS, "the price of gold"}, {"markets", STAYS, "public prices"},
         {"mkstyle", STAYS, "public prices"}, {"mkbar", STAYS, "public prices"}, {"clocksize", STAYS, "look"}, {"clockface", STAYS, "look"}, {"slot", STAYS, "the bottom line; its countdown is an occasion then"},
         {"clean", STAYS, "the simple mode"}, {"kids", STAYS, "kids mode"},
-        {"eid", STAYS, "the Eid is everybody's; the greeting has no name and no photos of theirs then"}, {"eidoff", STAYS, "an Eid whose greeting was turned off"}, {"eidsaid", STAYS, "the day of the Eid"},
+        {"eid", STAYS, "the Eid is everybody's; the greeting has no name and no photos of theirs then"}, {"eidoff", STAYS, "an Eid whose greeting was turned off"}, {"eidsaid", STAYS, "the day of the Eid"}, {"takbeer", STAYS, "the Eid's takbeer after the prayer: everybody's"},
         // what the home adds to the address of its cards
         {"widget", STAYS, "the home's page"},
     };
@@ -110,7 +110,7 @@ final class GuestsRule {
         {"phone:@listen", STAYS, "Quran and adhan"}, {"phone:@parental", STAYS, "the family lock"}, {"phone:@guests", STAYS, "the mode itself"},
         {"phone:screensaver", STAYS, "the screensaver"}, {"phone:sleep_cancel", STAYS, "sleep"}, {"phone:message", HIDDEN, "a message on the TV's screen"}, {"phone:draw", HIDDEN, "a drawing on the TV's screen"},
         // ---- what comes by itself
-        {"notice:ReminderCard", HIDDEN, "a reminder: one line without its words comes instead"}, {"notice:DuaCard", STAYS, "adhkar"}, {"notice:NowCard", STAYS, "the surah that plays"}, {"notice:WatchNotice", STAYS, "how much of the time is left"},
+        {"notice:ReminderCard", HIDDEN, "a reminder: one line without its words comes instead"}, {"notice:DuaCard", STAYS, "adhkar"}, {"notice:TakbeerCard", STAYS, "the Eid's takbeer is everybody's"}, {"notice:NowCard", STAYS, "the surah that plays"}, {"notice:WatchNotice", STAYS, "how much of the time is left"},
         {"notice:AdhanBar", STAYS, "adhan"}, {"notice:KickoffOverlay", STAYS, "matches"}, {"notice:OverlayNotice", STAYS, "matches and the iqama"}, {"notice:HomeNotice", HIDDEN, "for the owner, said later"},
         {"notice:RoleNotice", HIDDEN, "for the owner, said later"}, {"notice:UpdateNotice", HIDDEN, "for the owner, said later"}, {"notice:BetaNotes", HIDDEN, "for the owner, said later"},
         {"notice:IconsNote", HIDDEN, "for the owner, said later"}, {"notice:LiteOffer", HIDDEN, "for the owner, said later"}, {"notice:ZadhmBanner", STAYS, "an app's line"},
