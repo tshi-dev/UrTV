@@ -338,14 +338,14 @@ final class EidEnvelope {
         /** the painted walls of Asir */
         private void asiri() {
             int white = 0xFFFBF7EC, blue = 0xFF1E5C97, green = 0xFF2E7D4F, yellow = 0xFFE8B42E, red = 0xFFC8402F, dark = 0xFF17150F;
-            int[] peaks = {blue, green, red}, small = {blue, yellow, red, green}, large = {red, blue, green};
+            int[] peaks = {blue, green, blue, red}, small = {blue, green, yellow, red}, large = {red, blue, green, blue};   // red and green are never beside each other
             rect(0, 0, 200, 320, white);
             rect(0, 108, 200, 8, dark); rect(0, 116, 200, 12, yellow); rect(0, 133, 200, 8, red);
-            for (int i = 0; i < 6; i++) { three(i * 40 - 20, 185, 40, 40, peaks[i % 3]); three(i * 40 - 9, 185, 18, 18, i % 3 == 1 ? white : yellow); }
+            for (int i = 0; i < 6; i++) { three(i * 40 - 20, 185, 40, 40, peaks[i % 4]); three(i * 40 - 9, 185, 18, 18, i % 4 == 1 ? white : yellow); }
             rect(0, 185, 200, 6, dark);
             for (int i = 0; i < 10; i++) rect(i * 20, 195, 10, 16, small[i % 4]);
             rect(0, 215, 200, 6, dark);
-            for (int i = 0; i < 6; i++) { diamond(i * 40, 246, 20, large[i % 3]); diamond(i * 40, 246, 9, yellow); }
+            for (int i = 0; i < 6; i++) { diamond(i * 40, 246, 20, large[i % 4]); diamond(i * 40, 246, 9, yellow); }
             rect(0, 271, 200, 6, dark); rect(0, 277, 200, 11, green); rect(0, 293, 200, 12, blue); rect(0, 305, 200, 15, yellow);
         }
 

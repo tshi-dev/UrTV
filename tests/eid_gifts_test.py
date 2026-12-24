@@ -106,6 +106,8 @@ check("every envelope is drawn once, off the UI thread, and not again at each fr
 check("no memory for its pictures: a plain envelope, not a crash", page.count("catch (OutOfMemoryError e)") == 2)
 check("they are let go with the page", "opening.end()" in body(page, "protected void onDestroy()") and "e.face = null" in body(page, "protected void onDestroy()") and "removeAllViews();" in body(moment, "void end()"))
 names = re.findall(r'"([^"]+)"', body(paper, "static String name("))
+rows = re.findall(r"(?:peaks|small|large) = \{([^}]*)\}", body(paper, "private void asiri()"))
+check("red and green are never beside each other in a pattern (the owner's rule)", len(rows) == 3 and not [r for r in rows for c in [r.split(", ")] for i in range(len(c)) if {c[i], c[i - 1]} == {"red", "green"}], rows)
 check("eight patterns, each with its own name", len(names) == len(set(names)) == 8 and len(re.findall(r"0xFF[0-9A-F]{6}", re.search(r"BASE = \{([^}]*)\}", paper)[1])) == 8, names)
 check("a long press or Menu writes the grown-up's own words, while they are written", "if (box.hidden) return false; own(this)" in page and "KEYCODE_MENU" in page and "!box.hidden" in body(page, "public boolean onKeyUp("))
 check("new cards are asked about first", ".safe().show()" in body(page, "private void again()"))
