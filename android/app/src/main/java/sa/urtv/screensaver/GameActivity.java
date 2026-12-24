@@ -216,9 +216,11 @@ public abstract class GameActivity extends Activity {
     private void showHowTo() {
         GameHowTo.Content c = howtoContent();
         if (c == null) { howtoOpen = false; redraw(); return; }
-        root.removeAllViews(); handCount = null; root.setBackgroundColor(L.paper);
-        howtoView = new GameHowToView(this, c, gameName(), L, scale, rtl, en, latin, display(), font("Thmanyah-Medium"));
-        root.addView(howtoView, new FrameLayout.LayoutParams(-1, -1));
+        root.removeAllViews(); handCount = null; page(S.t("طريقة اللعب"), null);
+        boolean men = peek(160, GameHowToView.BODY_Y); TextView g = text(gameName(), fitLine(gameName(), 46, 460), GameLook.LAMP, true); g.setGravity(Gravity.END); g.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_END); g.setSingleLine(true);
+        root.addView(g, atEnd(470, 70, men ? 460 : 96, 112));
+        howtoView = new GameHowToView(this, c); root.addView(howtoView, new FrameLayout.LayoutParams(-1, -1));
+        hints("▲ ▼", S.t("تصفّح"), S.t("رجوع"), S.t("إغلاق"));
     }
 
     // ---------------------------------------------------------------- the pause card
@@ -252,7 +254,7 @@ public abstract class GameActivity extends Activity {
         if (none) hints("▲ ▼", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد")); else hints("▲ ▼", S.t("الاختيار"), S.t("رجوع"), S.t("متابعة"));
     }
     /** the ground of the kit's own pages (the setup, the pause, the names): the game's colours from the games list, its stars and the sadu band; one flat colour in the simple look. With the title and a small line at the end side (may be null). */
-    private void page(String big, String small) {
+    protected final void page(String big, String small) {
         gameGround();
         root.addView(text(big, fitSize(big, 92, 1080, 130, 1), GameLook.WHITE, true), at(1100, 134, 96, 84));
         if (small != null) { TextView s = text(small, fitLine(small, 42, 520), GameLook.LAMP, true); s.setGravity(Gravity.END); s.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_END); s.setSingleLine(true); root.addView(s, atEnd(540, 64, 96 + titleInset, 112)); }
@@ -271,6 +273,12 @@ public abstract class GameActivity extends Activity {
     private void company(char face) {
         GameArt.Game a = scene.on() ? scene.art().game(lookId()) : null; if (a == null || a.people.isEmpty()) return;
         int n = a.people.size(); scene.man(GamePeople.index((String) a.people.get(1 % n)[0]), face, 90, 470, 250, GameScene.BOB); scene.man(GamePeople.index((String) a.people.get(0)[0]), face, 230, 520, 330, GameScene.BOB);
+    }
+    /** two of the game's own people over a page of rows, sitting behind what begins at `edge`, at the end side; false when nobody sits there (the simple look, a game about the Quran) */
+    protected final boolean peek(float w, float edge) {
+        GameArt.Game a = scene.on() ? scene.art().game(lookId()) : null; if (a == null || a.people.isEmpty()) return false;
+        int n = a.people.size(); for (int i = 1; i >= 0; i--) scene.manBehind(GamePeople.index((String) a.people.get(i % n)[0]), GamePeople.CALM, 110 + (1 - i) * w, edge - w * 1.06f, w, edge, GameScene.BOB);
+        return true;
     }
     private void keyPause(boolean back, boolean ok, int dy) {
         if (back) { if (!none) closePause(); return; }
@@ -846,7 +854,7 @@ public abstract class GameActivity extends Activity {
         page(nameKind.equals("players") ? S.t("أسماء اللاعبين") : S.t("أسماء الفرق"), S.t("اكتبوها أنتم"));
         if (namesMode == 2) { drawKeyboard(); return; }
         String[] sug = suggestions();
-        int cols = nameN > 6 ? 2 : 1, per = (nameN + cols - 1) / cols;
+        int cols = nameN > 6 ? 2 : 1, per = (nameN + cols - 1) / cols; if (cols == 1) company(GamePeople.CALM);
         float w = cols == 2 ? 840 : 960;
         for (int i = 0; i < nameN; i++) {
             boolean empty = nameCur[i].isEmpty();
