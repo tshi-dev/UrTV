@@ -10,7 +10,7 @@ if(f >= .5 && s > .1 && s < .99) document.querySelector('meta[name=viewport]').c
 </script>
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261224000757">
+<meta name="urtv-build" content="20261224054106">
 <title>شاشة تلفزيونك</title>
 <style>
 @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -1622,6 +1622,7 @@ return x.u ? x.t + ' ' + x.u : x.t;
 function setText(el, v){ if(el.textContent !== v) el.textContent = v; }
 function setHTML(el, h, force){ if(force || el.__h !== h){ el.__h = h; el.innerHTML = h; return true; } return false; }
 function tickClock(){
+tickClock.n = (tickClock.n || 0) + 1; tickClock.at = performance.now();
 const p = riyadhParts();
 const h12 = p.h % 12 === 0 ? 12 : p.h % 12, h24 = CONFIG.clock24;
 const digits = s => [...s].map(ch => '<i>' + ch + '</i>').join('');
