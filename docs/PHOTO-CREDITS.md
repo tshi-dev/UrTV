@@ -228,3 +228,9 @@ looked at before it was picked (`photos/covers/sheet-<id>.jpg` shows a pack as i
 | 15 | [المسجد النبوي الشريف والصورة مأخوذة من الدور الرابع عشر فندق أنوار المدينة موفينبيك](https://commons.wikimedia.org/wiki/File:%D8%A7%D9%84%D9%85%D8%B3%D8%AC%D8%AF_%D8%A7%D9%84%D9%86%D8%A8%D9%88%D9%8A_%D8%A7%D9%84%D8%B4%D8%B1%D9%8A%D9%81_%D9%88%D8%A7%D9%84%D8%B5%D9%88%D8%B1%D8%A9_%D9%85%D8%A3%D8%AE%D9%88%D8%B0%D8%A9_%D9%85%D9%86_%D8%A7%D9%84%D8%AF%D9%88%D8%B1_%D8%A7%D9%84%D8%B1%D8%A7%D8%A8%D8%B9_%D8%B9%D8%B4%D8%B1_%D9%81%D9%86%D8%AF%D9%82_%D8%A3%D9%86%D9%88%D8%A7%D8%B1_%D8%A7%D9%84%D9%85%D8%AF%D9%8A%D9%86%D8%A9_%D9%85%D9%88%D9%81%D9%8A%D9%86%D8%A8%D9%8A%D9%83.jpg) | Imam Khairul Annas | CC BY-SA 4.0 ([licence](https://creativecommons.org/licenses/by-sa/4.0); cropped to 16:9 and resized to 1920×1080) |
 | 16 | [Kaaba -Mecca -Saudi Arabia-1Aug2008](https://commons.wikimedia.org/wiki/File:Kaaba_-Mecca_-Saudi_Arabia-1Aug2008.jpg) | deendotsg | CC BY 2.0 ([licence](https://creativecommons.org/licenses/by/2.0); cropped to 16:9 and resized to 1920×1080) |
 | 17 | [Medium shot of the Green Dome at The Prophet's Mosque (Al Masjid-e-Nabawi)](https://commons.wikimedia.org/wiki/File:Medium_shot_of_the_Green_Dome_at_The_Prophet%27s_Mosque_(Al_Masjid-e-Nabawi).jpg) | TheHadiRahim | CC0 |
+
+## The guests' screen (4.5 «وضع الضيوف»), in the home app: assets/guests
+
+| File | Title | Author | Licence |
+|---|---|---|---|
+| rijal-almaa.webp | [Rijal Almaa village 2021](https://commons.wikimedia.org/wiki/File:Rijal_Almaa_village_2021.jpg) | Richard Mortel | CC BY 2.0 ([licence](https://creativecommons.org/licenses/by/2.0); cropped to 16:9 and resized to 1920×1080) |

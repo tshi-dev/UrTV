@@ -53,6 +53,7 @@ public class CountdownActivity extends MiniPage {
         head(S.t("العدّ التنازلي"), S.t("شغّل اللي تبي يعدّ له، والأقرب يطلع كبير"));
         ConfigSnapshot cfg = ConfigSnapshot.known();
         if (cfg == null) cfg = ConfigSnapshot.ui(this);
+        cfg = cfg.own();   // what is written back is the person's own, whatever the guests' mode hides
         String tz = cfg.cityZone() == null ? java.util.TimeZone.getDefault().getID() : cfg.cityZone()[1];
         Calendar now = ClockZone.at(System.currentTimeMillis(), tz);
         today = LocalDate.of(now.get(Calendar.YEAR), now.get(Calendar.MONTH) + 1, now.get(Calendar.DAY_OF_MONTH));

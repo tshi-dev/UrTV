@@ -32,6 +32,7 @@ public final class PhoneApps {
         {"inputs", "المصادر", ParentalPolicy.INPUTS},
         {"settings", "الإعدادات", ParentalPolicy.TV_SETTINGS},
         {"listen", "تلاوة وأذان", ParentalPolicy.LISTEN},
+        {"guests", "وضع الضيوف", "@guests"},   // 4.5: on at once; off («الضيوف راحوا») asks for the family PIN on the TV when one is set
     };
     /** The favourites are looked up at most this often (the phone asks for every icon); a package or favourites change clears it at once. */
     private static final long APPS_TTL_MS = 5_000, ICON_TTL_MS = 10 * 60_000L;
@@ -127,7 +128,8 @@ public final class PhoneApps {
             String[] tool = null;
             for (String[] t : TOOLS) if (("@" + t[0]).equals(target)) tool = t;
             if (tool == null || Parental.state(app).kids || (tool[0].equals("listen") && !listening(app))) return "not_found";
-            locked = Parental.needsPin(app, tool[2]);
+            if (Guests.on(app) && GuestsRule.hides(GuestsRule.PLACES, "phone:" + target)) return "not_found";   // «وضع الضيوف»: the tasks do not open over the guests
+            locked = Parental.needsPin(app, tool[2]) || tool[0].equals("guests") && Guests.on(app) && Parental.state(app).pinSet;
         } else {
             boolean shown = false;
             for (String[] a : apps(app)) shown |= a[0].equals(target);

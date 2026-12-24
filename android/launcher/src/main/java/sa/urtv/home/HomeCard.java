@@ -614,7 +614,8 @@ final class HomeCard {
                 fit = cfg.cardFit();   // 4.4 beta 2: each slot's decision (CardFit: "", wide, row4, picks, no); an older screensaver has none
             }   // else: the screensaver's settings are out of reach
             SharedPreferences sp = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-            if (frag != null && panel != null) {   // remember what was read, for when it can't be read; P6: written only when it changed, not at every return
+            boolean guests = Guests.on(activity);   // «وضع الضيوف»: what is read is a guest's; it is not remembered, and what is remembered is stripped below
+            if (!guests && frag != null && panel != null) {   // remember what was read, for when it can't be read; P6: written only when it changed, not at every return
                 if (!frag.equals(sp.getString("frag", null)) || !panel.equals(sp.getString("panel", null)) || (layout != null && !layout.equals(sp.getString("layout", null))))
                     sp.edit().putString("frag", frag).putString("panel", panel).putString("layout", layout).apply();
             }
@@ -628,7 +629,9 @@ final class HomeCard {
             String partsFrag = frag != null ? frag : sp.getString("frag", "");
             if (panel != null) panel = HomeCardChoice.withoutParts(panel, partsFrag);
             if ("football".equals(layout) && PartsHome.offIn(partsFrag, "matches")) layout = "classic";
-            String[] choice = HomeCardChoice.pick(frag, panel, sp.getString("frag", null), HomeCardChoice.withoutParts(sp.getString("panel", null), partsFrag));
+            String keptFrag = sp.getString("frag", null), keptPanel = sp.getString("panel", null);
+            if (guests) { keptFrag = GuestsRule.strip(keptFrag); keptPanel = GuestsRule.panels(keptPanel); }
+            String[] choice = HomeCardChoice.pick(frag, panel, keptFrag, HomeCardChoice.withoutParts(keptPanel, partsFrag));
             football = HomeCardChoice.football(layout, choice) && footballHost != null;   // 4.3.4: «بدون» turns the football home's widgets off too
             footballShown = football;   // «أرسل تقرير» says which layout the home had
             prayerTimes = football || HomeCardChoice.hasPrayerTimes(choice);

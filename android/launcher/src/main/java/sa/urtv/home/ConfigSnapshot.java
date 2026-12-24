@@ -137,7 +137,7 @@ final class ConfigSnapshot {
     /** the values that are not the constructor's, in another copy */
     private ConfigSnapshot with(ConfigSnapshot c) {
         c.favBar = favBar; c.tweaks = tweaks; c.pagesDark = pagesDark; c.pillsHidden = pillsHidden; c.matchApp = matchApp; c.cityChosen = cityChosen; c.homeLayout = homeLayout; c.cardsPlace = cardsPlace; c.scenePacks = scenePacks; c.sceneStay = sceneStay; c.sceneByTime = sceneByTime; c.sceneByWeather = sceneByWeather; c.homeBg = homeBg; c.homeClock = homeClock; c.appsStyle = appsStyle; c.glassSize = glassSize; c.glassRows = glassRows; c.appsAlign = appsAlign; c.uiSmooth = uiSmooth; c.homePanel = homePanel; c.homePanels = homePanels; c.layoutSaid = layoutSaid; c.cardFit = cardFit; c.keyApps = keyApps; c.greetingName = greetingName;
-        c.simple = simple; c.still = still; c.weatherLine = weatherLine;
+        c.simple = simple; c.still = still; c.weatherLine = weatherLine; c.whole = whole;
         return c;
     }
 
@@ -184,7 +184,30 @@ final class ConfigSnapshot {
     static void expire() { LAST.expire(); }
 
     /** 4.3.4 QA-1: the last answer this process had, never a query (the UI thread's first draw); null when it has none yet */
-    static ConfigSnapshot known() { return LAST.peek(); }
+    static ConfigSnapshot known() { return Guests.known() ? guests(LAST.peek()) : LAST.peek(); }
+
+    // ---- 4.5 «وضع الضيوف»: every reader of the settings gets them as a guest may see them (GuestsRule); LAST, the copy on disk and the settings themselves stay whole
+    private ConfigSnapshot whole;   // the person's own answer this one was made from; null: it is that
+    private volatile ConfigSnapshot dressed;   // this answer as the guests' one, made once
+
+    /** the person's own answer: for a page that writes a list back (the cards, their places, the countdown), so nothing hidden is lost from it */
+    ConfigSnapshot own() { return whole == null ? this : whole; }
+
+    private static ConfigSnapshot guests(ConfigSnapshot s) {
+        if (s == null || s.whole != null) return s;
+        ConfigSnapshot g = s.dressed;
+        if (g != null) return g;
+        g = s.with(new ConfigSnapshot(GuestsRule.strip(s.fragment), s.greetingOn, s.adhanBarOn, s.listenPillOn, false, s.appearance, false, s.look, s.stale, s.placeTicket));
+        g.homePanel = GuestsRule.panels(s.homePanel);
+        g.homePanels = GuestsRule.panels(s.homePanels);
+        g.greetingName = "";
+        StringBuilder off = new StringBuilder(s.pillsHidden == null ? "" : s.pillsHidden);   // the buttons beside the clock; the tasks' own is in the fragment
+        for (String k : new String[] {"inputs", "center", "markets", "matches", "phone"}) if (GuestsRule.hides(GuestsRule.PLACES, "pill:" + k)) off.append(off.length() > 0 ? "," : "").append(k);
+        g.pillsHidden = off.toString();
+        g.whole = s;
+        s.dressed = g;
+        return g;
+    }
 
     /**
      * 4.4 QA-11 (the TCL freeze's shape): what a screen's onCreate, a return or a key on the UI thread asks for its look, digits and buttons. Never a
@@ -195,7 +218,7 @@ final class ConfigSnapshot {
         ConfigSnapshot k = LAST.peek();
         if (k == null) k = kept(c);
         refreshSoon(c);
-        return k;
+        return Guests.on(c) ? guests(k) : k;
     }
 
     private static final java.util.concurrent.atomic.AtomicBoolean asking = new java.util.concurrent.atomic.AtomicBoolean();
@@ -279,7 +302,9 @@ final class ConfigSnapshot {
 
     private static volatile String keptSig;
 
-    static ConfigSnapshot read(final Context c) {
+    static ConfigSnapshot read(final Context c) { return Guests.on(c) ? guests(readOwn(c)) : readOwn(c); }
+
+    private static ConfigSnapshot readOwn(final Context c) {
         final ConfigSnapshot[] none = {null};
         LastGood.Read<ConfigSnapshot> r = LAST.read(android.os.SystemClock.elapsedRealtime(), SHARE_MS, new LastGood.Query<ConfigSnapshot>() {
             @Override public ConfigSnapshot ask() {

@@ -1,0 +1,63 @@
+package sa.urtv.home;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.net.Uri;
+import android.os.Bundle;
+
+/**
+ * «وضع الضيوف»: one press and the home is the guests' (GuestsScreen), with nothing of the family on it. It is a MASK over the home and the screensaver, as «الوضع البسيط» is: only
+ * this switch is kept (a file of its own), and ConfigSnapshot and the screensaver's address go through GuestsRule while it is on. Not one of the person's settings is written, so
+ * «الضيوف راحوا» is the home as it was, after a restart too. What a guest may see is decided in GuestsRule, nowhere else.
+ */
+final class Guests {
+    private Guests() { }
+
+    static final String PREFS = "guests", ON = "on", SINCE = "since", ASKED = "asked";
+
+    private static volatile Boolean on;   // the file read once for the process: known() is asked at every key and every tick
+
+    private static SharedPreferences prefs(Context c) { return c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
+
+    static boolean on(Context c) {
+        Boolean b = on;
+        if (b == null) on = b = prefs(c).getBoolean(ON, false);
+        return b;
+    }
+
+    /** as this process last knew it, without a Context (ConfigSnapshot.known: by then the file was read) */
+    static boolean known() { Boolean b = on; return b != null && b; }
+
+    static void set(Context c, boolean yes) {
+        on = yes;
+        prefs(c).edit().putBoolean(ON, yes).putLong(SINCE, yes ? System.currentTimeMillis() : 0).putBoolean(ASKED, false).apply();
+        Parental.SESSION.clear();   // what was opened with the PIN before is asked for again
+        PhoneApps.invalidate();   // the phone's page says it at once
+        tell(c);
+    }
+
+    /** «الضيوف راحوا؟» is due now (GuestsRule.asks): once for a mode forgotten until the morning */
+    static boolean asksNow(Context c, java.util.TimeZone tz) {
+        SharedPreferences p = prefs(c);
+        return GuestsRule.asks(on(c), p.getLong(SINCE, 0), p.getBoolean(ASKED, false), System.currentTimeMillis(), tz);
+    }
+
+    static void asked(Context c) { prefs(c).edit().putBoolean(ASKED, true).apply(); }
+
+    /** the home hears the switch at once, whoever pressed it (the listeners are held weakly: the home keeps {@code l} itself) */
+    static void listen(Context c, SharedPreferences.OnSharedPreferenceChangeListener l, boolean yes) {
+        if (yes) prefs(c).registerOnSharedPreferenceChangeListener(l); else prefs(c).unregisterOnSharedPreferenceChangeListener(l);
+    }
+
+    /** the settings app's copy (its GuestsMask), told on a thread: each telling says what stands when its turn comes, so the last one is right */
+    static void tell(Context c) {
+        final Context app = c.getApplicationContext();
+        new Thread(() -> {
+            synchronized (Guests.class) {
+                Bundle b = new Bundle();
+                b.putInt("mask", on(app) ? 1 : 0);
+                try { app.getContentResolver().call(Uri.parse("content://sa.urtv.screensaver.config"), "guests_mask", null, b); } catch (RuntimeException ignored) { }   // not installed, or older: it asks by itself
+            }
+        }, "guests-tell").start();
+    }
+}

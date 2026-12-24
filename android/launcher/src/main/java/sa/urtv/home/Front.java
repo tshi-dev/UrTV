@@ -26,7 +26,11 @@ final class Front implements Application.ActivityLifecycleCallbacks {
 
     @Override public void onActivityResumed(Activity a) { on = a; making = null; StuckWatch.ring(); if (a instanceof MainActivity) CrashLoopStore.left(a, false); CrashLoopStore.front(a, a instanceof MainActivity); }
     @Override public void onActivityPaused(Activity a) { if (on == a) on = null; if (a instanceof MainActivity) CrashLoopStore.left(a, true); }   // the next page may have resumed already
-    @Override public void onActivityCreated(Activity a, Bundle b) { making = a; StuckWatch.ring(); }
+    @Override public void onActivityCreated(Activity a, Bundle b) {
+        making = a;
+        StuckWatch.ring();
+        if (Guests.on(a) && GuestsRule.closes(a.getClass().getName())) a.finish();   // «وضع الضيوف»: a page that is the family's own is never in front, whatever opened it
+    }
     @Override public void onActivityStarted(Activity a) { }
     @Override public void onActivityStopped(Activity a) { if (making == a) making = null; }   // covered before it was ever in front: nobody looks at it
     @Override public void onActivitySaveInstanceState(Activity a, Bundle b) { }

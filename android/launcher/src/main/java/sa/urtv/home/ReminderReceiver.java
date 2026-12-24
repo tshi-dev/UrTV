@@ -52,6 +52,11 @@ public class ReminderReceiver extends BroadcastReceiver {
         }
         if (NowPlaying.adhanLive()) { ReminderScheduler.schedule(c, now + ADHAN_WAIT); return; }   // the card waits for the adhan to end
         int front = AdhanFront.whereNow(c);
+        if (Guests.on(c)) {   // «وضع الضيوف»: that there is one, never its words; it counts as not shown, so its card comes when the guests have left (if its time is not long over)
+            S.init(c);
+            if (front == AdhanFront.AT_HOME || front == AdhanFront.AT_OTHER) Toast.makeText(c.getApplicationContext(), S.t("عندك تذكير، يطلع بعد وضع الضيوف"), Toast.LENGTH_LONG).show();
+            return;
+        }
         if (front == AdhanFront.AT_HOME) c.sendBroadcast(new Intent(SHOW).setPackage(c.getPackageName()));
         else if (front == AdhanFront.AT_OTHER) notice(c, fresh, now);   // one notice, a line for each
         else return;   // the screensaver (DREAM) draws its own card from its page's clock; nothing delivered here

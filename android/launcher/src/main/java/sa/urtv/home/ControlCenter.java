@@ -55,6 +55,9 @@ final class ControlCenter {
         void openSaver();           // the screensaver pill's OK, locked by «@saver»
         void openSaverSettings();   // its long OK
         void openGames();           // 4.3.1 «الألعاب»: the games list of the screensaver app
+        boolean guestsOn();         // 4.5 «وضع الضيوف»: is it on
+        void guests();              // on, or «الضيوف راحوا» (the family PIN first)
+        void openGuests();          // its page, locked by «@urtv»
         String updateLine();        // 4.3.1: the one line when the two apps are not the same build (null: they are); its row opens «تحديث تلفزيوني»
         void openUpdate();
         void openCity();            // 4.3.1 «المدينة»: the screensaver app's city chooser
@@ -78,7 +81,7 @@ final class ControlCenter {
     /** the round toggles, in this order; every other item is a row */
     static final String[] TOGGLES = {"bluetooth", "mirror", "sleep", "off"};
     /** the rows' order before the person moves any; «شاشة التوقف» is unticked until they ask for it (its own pill is on the home) */
-    static final String[] ROWS = {"net", "sound", "speed", "games", "city", "adhan", "tv", "restart", "apps", "saver", "black"};   // 4.3.1: ours before the TV's, the city beside it; 4.3.3: «الأذان والإقامة»; 4.4 #62: the black screen
+    static final String[] ROWS = {"net", "sound", "speed", "games", "guests", "city", "adhan", "tv", "restart", "apps", "saver", "black"};   // 4.3.1: ours before the TV's, the city beside it; 4.3.3: «الأذان والإقامة»; 4.4 #62: the black screen
     /** the order before 4.3.1 (ours after the TV's): saved by anyone who opened the editor, never a choice, so it follows the new default */
     static final String OLD_DEFAULT = "net,sound,speed,tv,ours,saver";
     static final String[] DEFAULT_OFF = {"saver", "apps"};
@@ -259,6 +262,9 @@ final class ControlCenter {
             // matches and settings) was a third, and the games and the matches have their own ways
             tile("settings", S.t("الإعدادات"), S.t("كل الخيارات"), R.drawable.ic_settings, () -> { dismiss(); host.openSettings(); });
         }
+        // 4.5 «وضع الضيوف»: one press; a long OK: its page (the guests' Wi-Fi, its tile in the favourites)
+        Item guests = tile("guests", S.t("وضع الضيوف"), host.guestsOn() ? S.t("شغّال") : S.t("رحّب بضيوفك"), R.drawable.ic_guests, () -> { dismiss(); host.guests(); });
+        guests.hold = () -> { dismiss(); host.openGuests(); };
         String upd = host.updateLine();
         if (upd != null) tile("update", upd, "", R.drawable.ic_update, () -> { dismiss(); host.openUpdate(); });
         tile("tv", S.t("إعدادات الجهاز"), S.t("إعدادات التلفزيون"), R.drawable.ic_settings,

@@ -56,7 +56,13 @@ final class Parental {
     }
 
     static boolean needsPin(Context c, String... targets) {
-        return ParentalPolicy.needsPin(state(c), SESSION, targets);
+        ParentalPolicy.State s = state(c);
+        if (s.pinSet && Guests.on(c)) {   // «وضع الضيوف»: the settings and the network ask for the PIN too, whatever the owner had locked (nothing is written: the lists stay theirs)
+            Set<String> more = new java.util.HashSet<>(s.locked);
+            more.addAll(GuestsRule.locks(targets));
+            s = new ParentalPolicy.State(true, s.kids, more, s.allowed);
+        }
+        return ParentalPolicy.needsPin(s, SESSION, targets);
     }
 
     /** Tell a running home screen to redraw (kids mode changed what it shows). */

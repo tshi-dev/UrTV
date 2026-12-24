@@ -59,7 +59,7 @@ public class CardsActivity extends MiniPage {
         super.onCreate(b);
         under = head(S.t("بطاقاتك"), S.t("اختر مكاناً، ثم اختر بطاقته"), Math.min(big, 1.15f), big > 1f ? 44 : 62);
         ConfigSnapshot k = ConfigSnapshot.known();
-        cfg = k == null ? ConfigSnapshot.ui(this) : k;
+        cfg = (k == null ? ConfigSnapshot.ui(this) : k).own();   // the whole list, whatever the guests' mode hides: this page writes it back
         root.setClipChildren(false);   // the outline round the chosen place, the growth under the focus
         for (int i = 0; i < places.length; i++) {
             final int at = i;
@@ -97,7 +97,7 @@ public class CardsActivity extends MiniPage {
         places[place].requestFocus();
         final Context app = getApplicationContext();
         io.execute(() -> {
-            final ConfigSnapshot now = ConfigSnapshot.read(app);
+            final ConfigSnapshot now = ConfigSnapshot.read(app).own();
             final Map<String, CardWords> w = CardWords.read(app);
             final List<String> kinds = theirs(app);
             runOnUiThread(() -> { if (isDestroyed()) return; words = w; known = kinds; take(now); ask(); });
@@ -180,7 +180,7 @@ public class CardsActivity extends MiniPage {
         final Context app = getApplicationContext();
         io.execute(() -> {   // its new words: the page is asked again with the new date
             CardWords.drop(app, COUNTDOWN);   // the old date's words, on the disk too: hear() reads them back from there
-            final ConfigSnapshot now = ConfigSnapshot.read(app);
+            final ConfigSnapshot now = ConfigSnapshot.read(app).own();
             runOnUiThread(() -> { if (isDestroyed()) return; ui.removeCallbacksAndMessages(null); letGo(); words.remove(COUNTDOWN); take(now); ask(); });
         });
     }
@@ -196,7 +196,7 @@ public class CardsActivity extends MiniPage {
         io.execute(() -> {
             final boolean ok = LayoutsActivity.write(app, "home_panel", said) && (!back || LayoutsActivity.write(app, "cards_place", CouchPlan.ROW));
             ConfigSnapshot.expire();
-            final ConfigSnapshot now = ConfigSnapshot.read(app);
+            final ConfigSnapshot now = ConfigSnapshot.read(app).own();
             runOnUiThread(() -> {
                 if (isDestroyed()) return;
                 if (!ok) Toast.makeText(this, S.t("ما انحفظ. حدّث تطبيق شاشة التوقف وجرّب مرة ثانية"), Toast.LENGTH_LONG).show();
