@@ -169,6 +169,14 @@ final class Prefs {
         return Settings.System.getLong(c.getContentResolver(), Settings.System.SCREEN_OFF_TIMEOUT, -1);
     }
 
+    /** R-937: which screensaver the TV starts (IdleRule.who); readable without any permission, as the delay is */
+    static int saverWho(Context c) {
+        return IdleRule.who(secure(c, "screensaver_enabled"), secure(c, "screensaver_components"), secure(c, "screensaver_default_component"));
+    }
+    private static String secure(Context c, String key) {
+        try { return Settings.Secure.getString(c.getContentResolver(), key); } catch (RuntimeException e) { return null; }   // a TV that keeps it to itself: nothing is claimed
+    }
+
     private final SharedPreferences sp;
     private final Context ctx;
 

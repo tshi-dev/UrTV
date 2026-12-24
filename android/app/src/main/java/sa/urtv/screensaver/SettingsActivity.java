@@ -4282,8 +4282,11 @@ public class SettingsActivity extends Activity {
             try {
                 Settings.System.putInt(getContentResolver(), Settings.System.SCREEN_OFF_TIMEOUT, Integer.parseInt(minutes) * 60000);
                 IdleKeep.keep(this, minutes);   // R-400: put back at boot if the firmware resets it to «never»
-                render();
-                return;
+                if (IdleRule.OFF != Prefs.saverWho(this)) {   // R-937: the TV's screensaver switch is off: only the home can turn it on, below
+                    render();
+                    saidIdle();
+                    return;
+                }
             } catch (SecurityException e) {
                 // the home's adb link below
             }
@@ -4293,13 +4296,22 @@ public class SettingsActivity extends Activity {
             final String r = NowPlayingBridge.setIdle(getApplicationContext(), minutes);
             runOnUiThread(() -> {
                 if (isFinishing()) return;
-                if ("ok".equals(r)) { IdleKeep.keep(getApplicationContext(), minutes); toast("تم"); }
+                if ("ok".equals(r)) { IdleKeep.keep(getApplicationContext(), minutes); toast("تم"); saidIdle(); }
                 else if ("busy".equals(r)) toast("إعداد التلفزيون شغّال الحين، جرّب بعده");
                 else new Dlg(this).setIcon(R.drawable.ic_clock).setTitle("بدء شاشة التوقف بعد").setMessage(IDLE_NO_LINK).setPositiveButton("تم", null).show();
                 render();
             });
         }, "idle-set").start();
     }
+
+    /** R-937: the delay is set, but the TV starts another screensaver after it: said once, with the way */
+    private void saidIdle() {
+        if (IdleRule.OTHER == Prefs.saverWho(this)) new Dlg(this).setIcon(R.drawable.ic_screensaver).setTitle("بدء شاشة التوقف بعد").setMessage(IDLE_OTHER_HOW).setPositiveButton("تم", null).show();
+    }
+
+    /** R-937: another screensaver is chosen in the TV: ours starts only by Back or by hand */
+    static final String IDLE_OTHER = "التلفزيون يشغّل شاشة توقف ثانية";
+    static final String IDLE_OTHER_HOW = "الوقت انضبط، بس التلفزيون مختار شاشة توقف ثانية. عشان تشتغل شاشتنا: شغّل إعداد تلفزيوني من إعدادات الرئيسية.";
 
     /** no adb link from the home: the one line that says how (the setup makes the link; the TV's own settings have no such timer) */
     static final String IDLE_NO_LINK = "نحتاج نضبطها من الرئيسية: شغّل إعداد تلفزيوني من إعدادات الرئيسية مرة ووافق على سؤال تصحيح USB، ثم اختر الوقت هنا من جديد.";
@@ -4309,14 +4321,19 @@ public class SettingsActivity extends Activity {
 
     /** the hub's line under «شاشة التوقف»: when it starts, or that the TV turned it off */
     private String idleSummary() {
-        int k = IdleRule.kind(Prefs.idleMs(this));
-        if (k == IdleRule.UNKNOWN) return "يبدأ حسب التلفزيون";
+        int k = IdleRule.kind(Prefs.idleMs(this)), who = Prefs.saverWho(this);
+        if (who == IdleRule.OFF) k = IdleRule.NEVER;   // R-937: the TV's switch is off, whatever the delay says
         if (k == IdleRule.NEVER) return "ما تشتغل: التلفزيون موقّف شاشة التوقف";
+        if (who == IdleRule.OTHER) return IDLE_OTHER;
+        if (k == IdleRule.UNKNOWN) return "يبدأ حسب التلفزيون";
         return "تبدأ بعد " + idleLabel();
     }
 
     private String idleLabel() {
         long ms = Prefs.idleMs(this);
+        int who = Prefs.saverWho(this);
+        if (who == IdleRule.OFF) return IDLE_NEVER;   // R-937
+        if (who == IdleRule.OTHER && IdleRule.kind(ms) != IdleRule.NEVER) return IDLE_OTHER;
         switch (IdleRule.kind(ms)) {
             case IdleRule.UNKNOWN: return "حسب التلفزيون";
             case IdleRule.NEVER: return IDLE_NEVER;

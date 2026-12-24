@@ -303,6 +303,8 @@
 نحتاج نضبطها من الرئيسية: شغّل إعداد تلفزيوني من إعدادات الرئيسية مرة ووافق على سؤال تصحيح USB، ثم اختر الوقت هنا من جديد.	The home has to set it: run Your TV setup once from the home’s settings and accept the USB debugging question, then choose the time here again.
 أبداً (التلفزيون أوقف شاشة التوقف)	Never (the TV turned the screensaver off)
 ما تشتغل: التلفزيون موقّف شاشة التوقف	Does not start: the TV turned the screensaver off
+التلفزيون يشغّل شاشة توقف ثانية	The TV starts another screensaver
+الوقت انضبط، بس التلفزيون مختار شاشة توقف ثانية. عشان تشتغل شاشتنا: شغّل إعداد تلفزيوني من إعدادات الرئيسية.	The time is set, but another screensaver is chosen in the TV. To use ours: run Your TV setup from the home’s settings.
 حسب التلفزيون	Set by the TV
 %s ثانية	%s sec
 دقيقة واحدة	1 minute
