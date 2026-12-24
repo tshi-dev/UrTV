@@ -233,6 +233,12 @@ public domain under CC0 1.0. Run the script again to make the same file.
 `.github/tools/make_iqama_chime.py` (a soft two-note bell, G5 then E5, numpy and ffmpeg) and dedicated to the public domain under CC0 1.0.
 Run the script again to make the same file.
 
+## The iftar cannon (4.5, not third-party)
+
+`android/launcher/src/main/res/raw/iftar_cannon.ogg` (2.5 s, about 18 KB) is not taken from anywhere: it is synthesised by
+`.github/tools/make_iftar_cannon.py` (a falling low note, filtered noise and one far echo, numpy and ffmpeg) and dedicated to the public domain under CC0 1.0.
+Run the script again to make the same sound.
+
 ## Wireless-debugging pairing (4.4 beta 3, in «إضافات تلفزيونك» only): libadb-android, spake2-android, Conscrypt, BouncyCastle
 
 For Google TV and Chromecast sets that offer only «تصحيح الأخطاء اللاسلكي» (no adb on port 5555), «إعداد تلفزيوني» can pair the TV by wireless debugging, with the six digits typed on
