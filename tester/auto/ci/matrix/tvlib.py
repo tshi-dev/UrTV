@@ -46,6 +46,8 @@ def say(s):
 
 def result(name, verdict, why):
     why = " ".join(str(why).split())
+    if verdict == "FAIL" and adb("get-state", timeout=20)[0] != 0:   # still a FAIL (nothing was proved), but the line says that this cell has to run again
+        why = "THE FAKE TV ITSELF DIED: " + why
     RESULTS.append((name, verdict, why))
     with open(f"{OUT}/results.tsv", "a", encoding="utf-8") as f:
         f.write(f"{name}\t{verdict}\t{why}\n")

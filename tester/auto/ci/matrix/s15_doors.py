@@ -9,14 +9,17 @@ DENIED = r"(Permission|Exported) Denial[^\n]*{}|{}[^\n]*(requires|not exported)[
 
 def denied(action, pkg):
     """the shell says our own word: Android's log must say it was refused"""
-    out("log -t FAKETV door-" + action.split(".")[-1])
+    door = "door-" + action.split(".")[-1]
+    out("log -t FAKETV " + door)
     out(f"am broadcast -a {action} -p {pkg}")
-    time.sleep(3)
-    log = out("logcat -d -t 600", 60)
     a = re.escape(action)
-    log = log[log.rfind("door-" + action.split(".")[-1]):]
-    m = re.search(DENIED.format(a, a), log)
-    return m.group(0)[:160] if m else ""
+    for _ in range(6):   # only the lines that name it: a busy log (Google TV) pushes the last few hundred lines away in seconds
+        time.sleep(3)
+        log = out(f"logcat -d | grep -F -e {door} -e {action} | tail -n 60", 60)
+        m = re.search(DENIED.format(a, a), log[max(0, log.rfind(door)):])
+        if m:
+            return m.group(0)[:160]
+    return ""
 
 
 def web():
