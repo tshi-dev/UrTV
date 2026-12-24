@@ -43,7 +43,8 @@ import java.util.Set;
  * - the Home button on a Google TV (HomeWatch): of the window that comes to the front it reads its package and class only, to bring our home back when
  *   the stock home's HOME screen comes up while our home is the chosen one.
  *
- * The log (UrTVType, RemoteTrace's line, UrTVWatch) has fixed words only: never a text, a package name or anything of the screen.
+ * The log (UrTVType, RemoteTrace's line, UrTVWatch) has fixed words only: never a text, a package name or anything of the screen. Where this service itself stopped or failed
+ * (R-730) it names classes and methods of the code.
  */
 public class ExtrasA11yService extends AccessibilityService {
     private static volatile ExtrasA11yService running;
@@ -273,12 +274,13 @@ public class ExtrasA11yService extends AccessibilityService {
         new Thread(() -> {
             Bundle b = null;
             boolean old = false;
+            final boolean rest = rests();   // R-730: read here, off the main thread, before any yes
             try {
                 android.content.pm.ProviderInfo pi = getPackageManager().resolveContentProvider(ExtrasWords.TRUST_AUTHORITY, 0);
                 if (pi != null && HOME_PKG.equals(pi.packageName)) b = getContentResolver().call(Uri.parse("content://" + ExtrasWords.TRUST_AUTHORITY), ExtrasWords.TRUST, null, null);
                 old = pi == null && olderHome();
             } catch (RuntimeException ignored) { }
-            final boolean older = old, said = older || b != null && b.containsKey(ExtrasWords.TAKE), take = older || said && b.getBoolean(ExtrasWords.TAKE), filter = older || said && b.getBoolean(ExtrasWords.FILTER);
+            final boolean older = old, said = older || b != null && b.containsKey(ExtrasWords.TAKE), take = older || said && b.getBoolean(ExtrasWords.TAKE), filter = !rest && (older || said && b.getBoolean(ExtrasWords.FILTER));
             main.post(() -> {
                 if (running != this || !trust.answer(ask, said, take, filter, android.os.SystemClock.elapsedRealtime())) return;   // too late, or a newer question goes on
                 if (!said) olderOver();
@@ -330,6 +332,7 @@ public class ExtrasA11yService extends AccessibilityService {
         toldFilter = filter;
         if (take) Log.i("UrTVWatch", "our home may be the home");
         else Log.i("UrTVWatch", "our home may not be the home watch and catch off");
+        if (take && !filter) Log.i("UrTVWatch", "key filter rests until the next start");   // R-730: our home never says the one without the other
         filterKeys();
     }
 
@@ -500,55 +503,59 @@ public class ExtrasA11yService extends AccessibilityService {
         if (running != this) return;   // R-500: a locked boot, not started yet (nothing read before the unlock)
         String pkg = e.getPackageName().toString(), cls = e.getClassName() == null ? null : e.getClassName().toString();
         if (system(pkg)) return;   // a volume bar or a system dialog over the app: the app in front did not change
-        boolean keyboard = pinWatch.on() && keyboard(pkg);
-        if (!keyboard) { lastPkg = pkg; early = false; toldOurs = HomeWatch.toldOurs(toldOurs, pkg, cls, HOME_PKG, SAVER_PKG, stockPackages); }
-        String before = prevPkg;   // 4.4 R2g: the app in front before this window (kept in memory only, never logged)
-        if (!stockPackages.contains(pkg)) prevPkg = pkg;
-        long t = System.currentTimeMillis();
-        if (!pkg.equals(HOME_PKG) && !stockPackages.contains(pkg) && HomeWatch.bringAgain(pkg, pressedOver, broughtAt, broughtAgain, t)) {
-            broughtAgain = true;   // the app Home was pressed over put its own screen back right after our bring (YouTube): ours once more, once
-            if (mayTake()) bringOurs(22);
-            return;
-        }
-        if (cls != null && !cls.startsWith("android.") && HomeWatch.ours(pkg, cls, HOME_PKG, SAVER_PKG)) lookLater();   // R-705
-        else if (toldOurs && stockPackages.contains(pkg) && !main.hasMessages(0, BROUGHT_LOOK)) lookLater();   // R-711: a window of the TV's home without a name, long after ours came: the one with the name may be lost
-        boolean front = pkg.equals(HOME_PKG);
-        if (front && cls != null && cls.equals(HOME_PKG + ".MainActivity")) pinWatch.ended(pinWatch.unsure());   // it closed its session as it came up (MainActivity.onResume)
-        if (pinWatch.on() && !pkg.equals(getPackageName())) {   // 4.4: no PIN or no locked app: nothing here
-            if (front) pinWatch.home();
-            else if (!keyboard && pinWatch.window(pkg) == PinWatch.ASK) askPin(pkg);
-        }
-        if (front != homeFront) {
-            homeFront = front;
-            if (android.os.SystemClock.uptimeMillis() - trustAt > TRUST_OLD_MS) askTrust(0);
-            if (!front) keyApps.leftHome(android.os.SystemClock.uptimeMillis(), KeyButton.burstMs());   // Xiaomi: the rest of the press our home answered
-            filterKeys();
-        }
-        if (!stockPackages.contains(pkg)) return;   // any other app's window: nothing read further, nothing logged
-        if (!homeKeyFiltering() && homeKeyActive()) filterKeys();   // beta 2: the catch went off while ours was being installed; on again for the next press
-        if (android.os.SystemClock.uptimeMillis() - roleAskedAt > ROLE_REASK_MS) refreshRole();   // beta 2: the role asked again (a thread), for the next press
-        // 4.4 (step 86 B): every decision on a stock home's window is logged (the stock home's own class only), so a tester sees why. The watch
-        // brings ours while the person's home is ours: Android's default (the role), or the setup's word (WANTED) when the TV took the role back
-        boolean on = watchOn(this) && mayTake(), chosen = oursChosen(), wantedNow = wanted(this), homeScreen = HomeWatch.homeScreen(pkg, cls, stockHomes);
-        long now = System.currentTimeMillis();
-        boolean fight = before == null || before.equals(HOME_PKG);   // 4.4 R2g: the stock home over OUR home is a fight; over another app, the person's press
-        boolean bring = homeScreen && watch.decide(on, pkg, cls, stockHomes, chosen || wantedNow, now, fight);
-        if (trust.ranOut(android.os.SystemClock.elapsedRealtime())) starting = true;   // R-628: it came after a long sleep, before the screen's own word
-        early = starting && homeScreen && !bring && !watch.paused(now);
-        if (!homeScreen && on && (chosen || wantedNow) && !watch.paused(now) && HomeWatch.bringAgain(pkg, pkg, broughtAt, broughtAgain, now)) {
-            broughtAgain = true;   // R-616: the stock home's own notice, put over ours right after our bring (Android TV Home's first-days dialogs): nobody asked for it; once
-            if (bringOurs(22)) return;
-        }
-        watchLog(fight ? 23 : 24);
-        // fixed words only (the log never names a package or a class): which rule matched, then the decision
-        watchLog(stockHomes.contains(pkg + "/" + cls) ? 6 : homeScreen ? 7 : 8);
-        watchLog(chosen ? (wantedNow ? 9 : 10) : (wantedNow ? 11 : 12));
-        watchLog(bring ? 13 : !homeScreen ? 14 : !on ? 15 : !(chosen || wantedNow) ? 16 : watch.paused(now) ? 17 : 18);
-        if (bring && bringOurs(21)) {
-            broughtAt = System.currentTimeMillis();
-            broughtAgain = false;
-            pressedOver = before != null && !before.equals(HOME_PKG) ? before : null;
-            lookLater();
+        try {   // R-730: as onKeyEvent: anything unexpected ends with this window, never with the service
+            boolean keyboard = pinWatch.on() && keyboard(pkg);
+            if (!keyboard) { lastPkg = pkg; early = false; toldOurs = HomeWatch.toldOurs(toldOurs, pkg, cls, HOME_PKG, SAVER_PKG, stockPackages); }
+            String before = prevPkg;   // 4.4 R2g: the app in front before this window (kept in memory only, never logged)
+            if (!stockPackages.contains(pkg)) prevPkg = pkg;
+            long t = System.currentTimeMillis();
+            if (!pkg.equals(HOME_PKG) && !stockPackages.contains(pkg) && HomeWatch.bringAgain(pkg, pressedOver, broughtAt, broughtAgain, t)) {
+                broughtAgain = true;   // the app Home was pressed over put its own screen back right after our bring (YouTube): ours once more, once
+                if (mayTake()) bringOurs(22);
+                return;
+            }
+            if (cls != null && !cls.startsWith("android.") && HomeWatch.ours(pkg, cls, HOME_PKG, SAVER_PKG)) lookLater();   // R-705
+            else if (toldOurs && stockPackages.contains(pkg) && !main.hasMessages(0, BROUGHT_LOOK)) lookLater();   // R-711: a window of the TV's home without a name, long after ours came: the one with the name may be lost
+            boolean front = pkg.equals(HOME_PKG);
+            if (front && cls != null && cls.equals(HOME_PKG + ".MainActivity")) pinWatch.ended(pinWatch.unsure());   // it closed its session as it came up (MainActivity.onResume)
+            if (pinWatch.on() && !pkg.equals(getPackageName())) {   // 4.4: no PIN or no locked app: nothing here
+                if (front) pinWatch.home();
+                else if (!keyboard && pinWatch.window(pkg) == PinWatch.ASK) askPin(pkg);
+            }
+            if (front != homeFront) {
+                homeFront = front;
+                if (android.os.SystemClock.uptimeMillis() - trustAt > TRUST_OLD_MS) askTrust(0);
+                if (!front) keyApps.leftHome(android.os.SystemClock.uptimeMillis(), KeyButton.burstMs());   // Xiaomi: the rest of the press our home answered
+                filterKeys();
+            }
+            if (!stockPackages.contains(pkg)) return;   // any other app's window: nothing read further, nothing logged
+            if (!homeKeyFiltering() && homeKeyActive()) filterKeys();   // beta 2: the catch went off while ours was being installed; on again for the next press
+            if (android.os.SystemClock.uptimeMillis() - roleAskedAt > ROLE_REASK_MS) refreshRole();   // beta 2: the role asked again (a thread), for the next press
+            // 4.4 (step 86 B): every decision on a stock home's window is logged (the stock home's own class only), so a tester sees why. The watch
+            // brings ours while the person's home is ours: Android's default (the role), or the setup's word (WANTED) when the TV took the role back
+            boolean on = watchOn(this) && mayTake(), chosen = oursChosen(), wantedNow = wanted(this), homeScreen = HomeWatch.homeScreen(pkg, cls, stockHomes);
+            long now = System.currentTimeMillis();
+            boolean fight = before == null || before.equals(HOME_PKG);   // 4.4 R2g: the stock home over OUR home is a fight; over another app, the person's press
+            boolean bring = homeScreen && watch.decide(on, pkg, cls, stockHomes, chosen || wantedNow, now, fight);
+            if (trust.ranOut(android.os.SystemClock.elapsedRealtime())) starting = true;   // R-628: it came after a long sleep, before the screen's own word
+            early = starting && homeScreen && !bring && !watch.paused(now);
+            if (!homeScreen && on && (chosen || wantedNow) && !watch.paused(now) && HomeWatch.bringAgain(pkg, pkg, broughtAt, broughtAgain, now)) {
+                broughtAgain = true;   // R-616: the stock home's own notice, put over ours right after our bring (Android TV Home's first-days dialogs): nobody asked for it; once
+                if (bringOurs(22)) return;
+            }
+            watchLog(fight ? 23 : 24);
+            // fixed words only (the log never names a package or a class): which rule matched, then the decision
+            watchLog(stockHomes.contains(pkg + "/" + cls) ? 6 : homeScreen ? 7 : 8);
+            watchLog(chosen ? (wantedNow ? 9 : 10) : (wantedNow ? 11 : 12));
+            watchLog(bring ? 13 : !homeScreen ? 14 : !on ? 15 : !(chosen || wantedNow) ? 16 : watch.paused(now) ? 17 : 18);
+            if (bring && bringOurs(21)) {
+                broughtAt = System.currentTimeMillis();
+                broughtAgain = false;
+                pressedOver = before != null && !before.equals(HOME_PKG) ? before : null;
+                lookLater();
+            }
+        } catch (RuntimeException x) {
+            Log.w("UrTVWatch", "window event error " + x.getClass().getName());   // the class only: a message may name an app
         }
     }
 
@@ -838,6 +845,71 @@ public class ExtrasA11yService extends AccessibilityService {
         try { c.getPackageManager().getPackageInfo(pkg, 0); return true; } catch (PackageManager.NameNotFoundException e) { return false; }
     }
 
+    // ---------------------------------------------------------------- R-730: a frozen add-on ends itself (StuckWatch)
+
+    /** we want the remote's keys: Android asks our main thread about each one */
+    private volatile boolean filtering;
+    private final java.util.concurrent.atomic.AtomicBoolean watching = new java.util.concurrent.atomic.AtomicBoolean();
+    /** the times this process ended itself, with the number of the TV's start (StuckWatch.ended) */
+    static final String ENDS = "stuck_ends";
+    static final long WRITE_MS = 2_000;
+
+    private boolean keysWait() { return running == this && filtering && awake; }
+
+    /** one thread, only while keys go through us: it ends by itself at its next tick */
+    private void watchMain(boolean on) {
+        filtering = on;
+        if (keysWait() && watching.compareAndSet(false, true)) new Thread(this::mainWatched, "extras-stuck").start();
+    }
+
+    private void mainWatched() {
+        final StuckWatch w = new StuckWatch();
+        long last = android.os.SystemClock.uptimeMillis();
+        while (true) {
+            android.os.SystemClock.sleep(StuckWatch.TICK_MS);
+            if (!keysWait()) {
+                watching.set(false);
+                if (!keysWait() || !watching.compareAndSet(false, true)) return;   // the filter came back in between: this thread goes on, or a new one does
+            }
+            long now = android.os.SystemClock.uptimeMillis();
+            int d = w.tick(now - last);
+            last = now;
+            if (d == StuckWatch.ASK) main.post(w::answered);
+            else if (d == StuckWatch.END) endStuck(w);
+        }
+    }
+
+    /** the end is written down first; Android binds an enabled accessibility service again by itself */
+    private void endStuck(StuckWatch w) {
+        Log.w("UrTVWatch", StuckWatch.line(main.getLooper().getThread().getStackTrace()));
+        Boolean written = inTime(() -> {   // the main thread may hang on the storage itself: not waited for without end
+            SharedPreferences sp = getSharedPreferences("extras", MODE_PRIVATE);
+            return sp.edit().putString(ENDS, StuckWatch.ended(sp.getString(ENDS, ""), bootCount(), android.os.SystemClock.elapsedRealtime())).commit();
+        }, WRITE_MS);
+        if (w.silent() && StuckWatch.mayEnd(Boolean.TRUE.equals(written), android.os.SystemClock.elapsedRealtime() - android.os.Process.getStartElapsedRealtime()))
+            android.os.Process.killProcess(android.os.Process.myPid());
+    }
+
+    /** three ends in ten minutes: no key filter in the rest of this start of the TV. Off the main thread */
+    private boolean rests() {
+        try { return StuckWatch.rests(getSharedPreferences("extras", MODE_PRIVATE).getString(ENDS, ""), bootCount(), android.os.SystemClock.elapsedRealtime()); }
+        catch (RuntimeException e) { return false; }
+    }
+
+    /** Android's own number of this start of the TV; -1: it does not say */
+    private long bootCount() {
+        try { return android.provider.Settings.Global.getInt(getContentResolver(), android.provider.Settings.Global.BOOT_COUNT, -1); }
+        catch (RuntimeException e) { return -1; }
+    }
+
+    /** asked on a thread of its own and waited for at most {@code ms}, never on the main thread; null: not in time, or it failed */
+    private static <T> T inTime(java.util.concurrent.Callable<T> ask, long ms) {
+        java.util.concurrent.FutureTask<T> t = new java.util.concurrent.FutureTask<>(ask);
+        new Thread(t, "extras-intime").start();
+        try { return t.get(ms, java.util.concurrent.TimeUnit.MILLISECONDS); }
+        catch (InterruptedException | java.util.concurrent.ExecutionException | java.util.concurrent.TimeoutException e) { return null; }
+    }
+
     // ---------------------------------------------------------------- the remote's Settings key outside our home (SettingsKey)
 
     private void filterKeys() {
@@ -861,6 +933,7 @@ public class ExtrasA11yService extends AccessibilityService {
             AccessibilityServiceInfo info = getServiceInfo();
             if (info == null) return;
             boolean has = (info.flags & AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS) != 0;
+            watchMain(want);   // R-730
             if (has == want) return;
             if (has && held.held(android.os.SystemClock.uptimeMillis())) { main.postDelayed(this::filterKeys, HeldKey.LONGEST_MS); return; }   // the UP of the press we took comes first
             info.flags = want ? info.flags | AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS : info.flags & ~AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
