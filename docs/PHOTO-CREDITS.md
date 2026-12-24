@@ -99,6 +99,11 @@ From [Unsplash](https://unsplash.com), under the [Unsplash License](https://unsp
 | `photos/_Fmibx42BVU.jpg` | YUNUS A KHALIFAH | [unsplash](https://unsplash.com/photos/panoramic-photography-of-desert-during-daytime-_Fmibx42BVU) |
 | `photos/rkRYbmPuhOE.jpg` | Stijn te Strake | [unsplash](https://unsplash.com/photos/birds-eye-photography-of-city-rkRYbmPuhOE) |
 
+## Behind the safe pages (4.4)
+
+No file of their own: the page after a failed home and the light home show a smaller copy of `scenes/saudi/riyadh.jpg` (B.alotaby, CC BY-SA 4.0), the screensaver's plain clock one of
+`night/seX13AzLqls.jpg` (NEOM, Unsplash; `photos/seX13AzLqls.jpg` above). Both are read from the app at half the size or less, with a dark shade drawn over them.
+
 ## The scene home's Saudi pack (4.4: Riyadh in `android/launcher/src/main/assets/scenes/saudi/`, the ten others in urtv-data `scenes/saudi.zip`)
 
 Each photo kept as it is (resized to 1920x1080, cut to the screen's shape where it was another, and compressed); its glass copy and its cut-out are made from it and carry its licence

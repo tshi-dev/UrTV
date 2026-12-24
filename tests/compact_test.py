@@ -131,8 +131,10 @@ for n in ("ParentalActivity", "InputNamesActivity", "DockActivity", "TasksActivi
     check(f"{n}: the wide page with its list beside the words", "Wide.page(this, " in bare[n + ".java"] and "setContentView(page.root);" in bare[n + ".java"])
 for n in ("FamilyDnsActivity", "WatchNextActivity", "BackupActivity", "WhatsNewActivity", "InstallPlayerActivity"):
     check(f"{n}: the one box in the wide look", "Wide.box(this)" in bare[n + ".java"])
-for n in ("UpdateActivity", "InstallSaverActivity", "ExtrasActivity", "TeachKeyActivity", "SafeActivity", "FamilyDnsActivity", "WatchNextActivity", "BackupActivity"):
+for n in ("UpdateActivity", "InstallSaverActivity", "ExtrasActivity", "TeachKeyActivity", "FamilyDnsActivity", "WatchNextActivity", "BackupActivity"):
     check(f"{n}: two columns, what to press beside the words", ".side()" in bare[n + ".java"] or re.search(r"SideCol\.fresh\((page|box)\)", bare[n + ".java"]))
+check("SafeActivity: one wide sheet over its photo (24 Dec 2026), what to press beside the words where there is room, else in a row under them",
+      "page = new SafePage(this)" in bare["SafeActivity.java"] and "beside = natural(title) <= left" in text(HOME / "SafePage.java"))
 for n in ("UpdateActivity", "BetaNotes", "InputNamesActivity", "TeachKeyActivity", "CountdownActivity", "MarketsActivity", "DuaActivity"):
     check(f"{n}: its short question is the low, wide one (Ask)", re.search(r"new (?:sa\.urtv\.home\.)?Ask\(this, |new Ask\(a, ", bare[n + ".java"]))
 check("the short question: its icon before the words, the answers beside them, the first one focused after the words are read, unless another is the safe one",

@@ -68,6 +68,9 @@ public final class HomeCare {
     /** our home's process is ended (CrashLoopStore.again) */
     public static void end(Context c) { Rescue.endHome(c); }
 
+    /** a light home fell and none of ours has lived since: the next light one goes without what this one had more than the clock and the apps, its photo (R-716's file, read as the state is) */
+    public static boolean fell(Context c) { return HomeState.rest(c).rests > 0; }
+
     /** our home's process is there */
     public static boolean homeRuns(Context c) { return Rescue.homeProcess(c) != 0; }
 

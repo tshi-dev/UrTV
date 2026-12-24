@@ -1071,6 +1071,7 @@ public class MainActivity extends Activity {
         FrameLayout backdrop = new FrameLayout(this);
         backdrop.setClipChildren(false);
         if (!DebugFlags.on(this, "nobackdrop") && !((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).isLowRamDevice() && !Ram.tight(this)) backdrop.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        if (LightStart.on()) { final Context app = getApplicationContext(); backdrop.setBackground(PhotoGround.home(this, "home", () -> !sa.urtv.home.setup.HomeCare.fell(app))); }   // one photo of ours, small, after the first picture; none when a light home fell with it
         root.addView(backdrop, new FrameLayout.LayoutParams(-1, -1));
         wallBack = wallpaperLayer();
         wallFront = wallpaperLayer();

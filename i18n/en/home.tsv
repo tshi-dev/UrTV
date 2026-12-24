@@ -948,23 +948,22 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 هذا التحديث نسخة تجريبية: فيها مزايا جديدة وقد تكون فيها أخطاء. تبي تحمّلها؟	This update is a beta: it has new features and may have bugs. Download it?
 حمّل	Download
 هذا التلفزيون ما فيه متصفح النظام، فالصفحة ما تفتح	This TV has no system browser (WebView), so the page cannot open
-لحظة، نرتّب لك الشاشة	One moment, we are fixing your screen
-وقفت الشاشة الرئيسية ونرجّعها الحين. إعداداتك وتطبيقاتك مثل ما هي.	The home screen stopped and is coming back now. Your settings and apps are as they were.
-جاري الترتيب…	Working on it…
-تم، نفتحها لك…	Done, opening it…
-نفتح لك شاشة التلفزيون الأصلية	Opening the TV's own home screen
-تلفزيونك سليم. شاشة UrTV ما فتحت زين هالمرة، وبنجرّبها لك من جديد بعد شوي.	Your TV is fine. The UrTV screen did not open well this time. We will try it again for you in a while.
+لحظة وترجع شاشتك	One moment, your screen is coming back
+نرتّبها لك الحين. تطبيقاتك وإعداداتك مثل ما هي.	We are getting it ready now. Your apps and settings are as they were.
+نوديك لشاشة التلفزيون الأصلية	Taking you to the TV's own home screen
+شاشة UrTV ما فتحت هالمرة، والتلفزيون سليم. نرجع لك لحالنا بعد شوي.	The UrTV screen did not open this time. Your TV is fine. We will be back on our own soon.
 تفتح لحالها بعد %s ثانية	Opens by itself in %s seconds
 تفتح لحالها بعد %s ثواني	Opens by itself in %s seconds
 تفتح لحالها بعد ثانيتين	Opens by itself in 2 seconds
 تفتح لحالها بعد ثانية	Opens by itself in 1 second
-هذي تطبيقاتك	Here are your apps
-اختر اللي تبيه الحين، وبنجرّب شاشة UrTV لك من جديد بعد شوي.	Pick the one you want now. We will try the UrTV screen again for you in a while.
+تطبيقاتك هنا لين ترجع شاشتك	Your apps are here for now
+نجرّبها لك لحالنا بعد شوي.	We will try your screen again on our own soon.
 افتحها الحين	Open it now
-جرّب شاشة UrTV	Try the UrTV screen
-شف إذا فيه تحديث	Look for an update
+جرّب UrTV مرة ثانية	Try UrTV again
+حدّث UrTV	Update UrTV
 ما انفتح التطبيق	The app did not open
 افتح الشاشة الأصلية	Open the TV's home screen
+شاشة التلفزيون الأصلية	The TV's own screen
 ما لقينا شاشة أصلية مفعّلة، افتح الإعدادات من زر الإعدادات في الريموت	No TV home screen is turned on; open Settings with the remote's Settings button
 ما قدرنا نفتح شاشة التلفزيون الأصلية. اضغط زر الإعدادات في الريموت.	We could not open the TV's own home screen. Press the Settings button on the remote.
 تنبيه المباراة والإقامة	The kick-off and iqama alerts
@@ -977,7 +976,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 هالتلفزيون يخفي الإذن، ويتفعّل من الكمبيوتر	This TV hides this permission: turn it on from a computer
 شغّلها	Turn it on
 التنبيه فوق تطبيق آخر صار في إضافات تلفزيونك: شغّلها عشان يبقى يظهر لك	Alerts over other apps now live in UrTV Extras: turn it on to keep seeing them
-نشغّل الشاشة الأصلية…	Turning the TV's own home back on…
+نشغّل شاشة التلفزيون الأصلية…	Turning the TV's own home back on…
 الشاشة الأصلية مطفّية. شغّلها من: الإعدادات ← التطبيقات ← تطبيقات النظام ← %s ← تفعيل، بعدها اضغط زر الرئيسية.	The TV's own home is turned off. Turn it on: Settings → Apps → System apps → %s → Enable, then press Home.
 ابحث عن تطبيق	Search apps
 الصورة	Image

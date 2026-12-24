@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""4.4 (step 100, the owner's TCL G08 on Android 14): the safe page's «افتح الشاشة الأصلية» did nothing where an earlier setup had turned Google TV's home off.
+"""4.4 (step 100, the owner's TCL G08 on Android 14): the safe page's button for the TV's own home did nothing where an earlier setup had turned Google TV's home off.
 Now a known stock home that is off (StockHome.KNOWN, Google's first; never the setup wizard) is turned back on over this app's adb key first, then opened;
 with no key, or a TV that will not turn it on, the way by hand is written on the page. Never a silent press (R2). Source pins and the fake TV
 (tests/SafeStockRun.java). Run: python3 tests/safe_stock_test.py"""
@@ -23,7 +23,7 @@ check("the press: a known stock home that is off is turned on first over our key
       "StockHome.decide(off, stockHome() != null, sa.urtv.home.setup.SetupHook.hasKey(this))" in op and "new Thread(" in op and "SetupHook.enableStock(app, off)" in op
       and "launch(); else none(manual(off));" in op and "case StockHome.MANUAL: if (stockHome() != null) launch(); else none(manual(off)); return;" in op and "default: none(S.tv(NO_STOCK));" in op
       and "private void none(String why) { apps(); say(why); }" in safe and "none(off == null ? S.tv(NO_STOCK) : manual(off));" in safe)
-check("what it did is written on the page itself (and a toast), not only a toast", "state = text(\"\", 16);" in safe and "if (state != null) state.setText(s);" in safe)
+check("what it did is written on the page itself, in the sheet's own line, where it stays (never only a toast)", "state = page.line;" in safe and "private void say(String s) { if (state != null) state.setText(s); }" in safe and "Toast" not in safe)
 la = safe[safe.index("private void launch()"):safe.index("private void say(")]
 prov, ext = (text(ROOT / "android/extras/src/main/java/sa/urtv/home" / n) for n in ("ExtrasCallProvider.java", "ExtrasA11yService.java"))
 check("R-629: the add-on is told to let the TV's own home be before it is opened, on a thread; it is opened anyway, once, when the add-on does not answer",
