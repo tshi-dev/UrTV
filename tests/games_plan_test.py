@@ -39,4 +39,19 @@ stiff = ("من يكملها؟", "أكمل الآية", "باختيار تمام�
 check("R-929: the stiff lines are gone from the games' list, the page of the rules and the phone's page, and from the English table", not [w for w in stiff if w in shown + phone or any(w in k for k in list(tsv) + list(home))], [w for w in stiff if w in shown + phone])
 line = next(k for k in home if k.startswith("الرمز انكتب غلط خمس مرات، "))
 check("R-929: the phone's page still says all of it: five wrong codes, no new phone, the connected one goes on, and what to do", line in phone and all(w in line for w in ("إضافة الجوالات", "الجوال المتصل", "أوقف التحكم وشغّله من جديد")) and "five times" in home[line])
+
+# ---- R-927: the characters with the remote
+import subprocess, tempfile
+with tempfile.TemporaryDirectory() as tmp:
+    c = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, "-sourcepath", str(ROOT / "android/app/src/main/java"), str(APP / "GamePeople.java"), str(ROOT / "tests/GameFacesTest.java")], capture_output=True, text=True)
+    r = subprocess.run(["java", "-cp", tmp, "sa.urtv.screensaver.GameFacesTest"], capture_output=True, text=True) if c.returncode == 0 else c
+    print(r.stdout, end=""); failed += r.stdout.count("FAIL ") if r.stdout.count("PASS ") + r.stdout.count("FAIL ") == 7 else 1
+    if c.returncode: print("FAIL GameFacesTest does not compile", c.stderr[-600:])
+ga, gf, prefs = src("GameActivity.java"), (APP / "GameFaces.java").read_text(encoding="utf-8") if (APP / "GameFaces.java").exists() else "", src("GamePrefs.java")
+check("R-927: the character stands beside the name and is kept with it, slot by slot, on this TV; new names forget it too", 'getString("faces." + kind' in prefs and "nameCur[i] = nameFaces[i] = \"\"; saveNames(); GamePrefs.setFaces(" in ga and "GamePrefs.setFaces(this, nameKind, nameFaces); })" in ga)
+check("R-927: not in the two games about the Quran, and not in the simple look, which draws no people", all("boolean facesOn() { return false; }" in src(n) for n in ("QuranVerseActivity.java", "QuranReciterActivity.java"))
+      and {f.name for f in APP.rglob("*.java") if "boolean facesOn() { return false; }" in f.read_text(encoding="utf-8")} == {"QuranVerseActivity.java", "QuranReciterActivity.java"} and ga.count("facesOn() && scene.on()") == 2 and "!facesOn() ? null" in ga)
+users = [n for n in ("DominoActivity", "OddOneActivity", "LiarActivity", "ChoiceActivity", "EngineGameActivity", "GameTurns") if "chosenFaces(" not in src(n + ".java")]
+check("R-927: every game that asks for names takes the character with the name", not users and "return GamePeople.cast(chosenFaces(" in ga, users)
+check("R-927: the page uses the characters that are there, draws them away from the keys and stops with the screen", "art().person(" in gf and "painter.execute(" in gf and "painter.shutdownNow()" in gf and "onDestroy() { closePhones(); closeFaces();" in ga and not re.search(r"0x[0-9A-F]{6,8}", gf))
 sys.exit(1 if failed else 0)

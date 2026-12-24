@@ -416,6 +416,12 @@ public abstract class GameActivity extends Activity {
     /** a game with names to write says which kind ("teams" or "players") and how many now; the ready screen then has a «الأسماء» button beside «ابدأ» */
     protected String namesKind() { return null; }
     protected int namesCount() { return 0; }
+    /** may a side choose its character beside its name (GameFaces)? Not in a game about the Quran. */
+    protected boolean facesOn() { return true; }
+    /** how many characters a side of `n` has on the remote: one for a player and for five teams or more, three for each of two teams, two for three or four */
+    protected int inSide(int n) { return "players".equals(namesKind()) || n > 4 ? 1 : n <= 2 ? 3 : 2; }
+    /** the choice of `n` sides, slot by slot, for GamePeople.cast: `kind` as for the names; null when this game offers none */
+    protected final String[] chosenFaces(String kind) { return kind == null || !facesOn() ? null : GamePrefs.faces(this, kind); }
 
     /** a view placed on the 1920 x 1080 design: x from the start edge (the right in Arabic), y from the top; a negative width or height fills */
     protected final FrameLayout.LayoutParams at(float w, float hgt, float x, float y) {
@@ -832,12 +838,15 @@ public abstract class GameActivity extends Activity {
     /** 0 closed, 1 the list of names, 2 the keyboard for one name */
     private int namesMode, nameSel, padLang; private String nameKind = "teams"; private String[] nameCur = new String[0]; private String nameText = ""; private GameNames.Pad pad;
     private int nameN;
+    /** the characters beside the names: this kind's choices, whether the focus is on the character and not on the name, and the page that chooses (namesMode 3) */
+    private String[] nameFaces = new String[0]; private boolean onFace; private GameFaces picker;
 
     private void openNames() {
         nameKind = namesKind(); GamePrefs.setNamesAsked(this, nameKind); nameN = Math.max(1, Math.min(GameNames.SLOTS, namesCount()));
         String[] saved = GamePrefs.names(this, nameKind);
         nameCur = new String[nameN];
         for (int i = 0; i < nameN; i++) nameCur[i] = saved[i];
+        nameFaces = GamePrefs.faces(this, nameKind); onFace = false;
         namesMode = 1; nameSel = 0; redraw();
     }
     private void saveNames() {
@@ -850,20 +859,30 @@ public abstract class GameActivity extends Activity {
         for (int i = 0; i < nameN; i++) v[i] = nameKind.equals("players") ? S.t("لاعب %s", num(i + 1)) : S.tv(GameScore.TEAMS[i % GameScore.MAX]);
         return v;
     }
+    private void openFaces() {
+        int[][] men = GamePeople.cast(nameFaces, nameN, inSide(nameN)); String[] with = new String[GamePeople.IDS.length], sug = suggestions();
+        for (int i = 0; i < nameN; i++) { int p = GamePeople.index(nameFaces[i]); if (i != nameSel && p >= 0) with[p] = nameCur[i].isEmpty() ? sug[i] : nameCur[i]; }   // only what somebody chose is taken: the list's own characters give way
+        final int slot = nameSel; picker = new GameFaces(this, nameCur[slot].isEmpty() ? sug[slot] : nameCur[slot], men[slot][0], with, look -> { nameFaces[slot] = GamePeople.id(look); GamePrefs.setFaces(this, nameKind, nameFaces); });
+        namesMode = 3; redraw();
+    }
+    private void closeFaces() { if (picker != null) { picker.close(); picker = null; } }
     private void drawNames() {
+        if (namesMode == 3) { picker.draw(); return; }
         page(nameKind.equals("players") ? S.t("أسماء اللاعبين") : S.t("أسماء الفرق"), S.t("اكتبوها أنتم"));
         if (namesMode == 2) { drawKeyboard(); return; }
+        boolean faces = facesOn() && scene.on(); int[][] men = GamePeople.cast(nameFaces, nameN, inSide(nameN));   // with the characters the name's button makes room in two columns; in one there is room beside it
         String[] sug = suggestions();
         int cols = nameN > 6 ? 2 : 1, per = (nameN + cols - 1) / cols; if (cols == 1) company(GamePeople.CALM);
-        float w = cols == 2 ? 840 : 960;
+        float w = cols == 2 ? 840 : 960, own = faces && cols == 2 ? w - 138 : w;
         for (int i = 0; i < nameN; i++) {
             boolean empty = nameCur[i].isEmpty();
-            TextView f = pill(clip(empty ? sug[i] : nameCur[i], 44, w - 90), 44, nameSel == i, false);
-            if (empty && nameSel != i) f.setAlpha(.6f);   // the suggestion, kept only if nobody writes
-            root.addView(f, at(w, 112, 83 + (i / per) * (w + 10), 226 + (i % per) * 102));
+            TextView f = pill(clip(empty ? sug[i] : nameCur[i], 44, own - 90), 44, nameSel == i && !(faces && onFace), false);
+            if (empty && (nameSel != i || faces && onFace)) f.setAlpha(.6f);   // the suggestion, kept only if nobody writes
+            float x = 83 + (i / per) * (w + 10), y = 226 + (i % per) * 102; root.addView(f, at(own, 112, x, y)); if (!faces) continue;
+            int look = men[i][0]; FrameLayout c = new FrameLayout(this); c.setBackground(rimmed(round(scene.art().back(look), 24), nameSel == i && onFace)); face(c, look, GamePeople.CALM, 0, 23, 84); root.addView(c, at(136, 112, x + own + 2, y));
         }
         root.addView(pill(S.t("أسماء جديدة"), fitLine(S.t("أسماء جديدة"), 46, 540), nameSel == nameN, true), at(640, 116, 83, 850));
-        hints("▲ ▼", S.t("الاختيار"), S.t("اختيار"), nameSel == nameN ? S.t("أسماء جديدة") : S.t("اكتب الاسم"), S.t("رجوع"), S.t("تم"));
+        hints(faces ? "◀ ▶ ▲ ▼" : "▲ ▼", S.t("الاختيار"), S.t("اختيار"), nameSel == nameN ? S.t("أسماء جديدة") : faces && onFace ? S.t("غيّر الشخصية") : S.t("اكتب الاسم"), S.t("رجوع"), S.t("تم"));
     }
     private void drawKeyboard() {
         TextView box = centered(nameText.isEmpty() ? " " : nameText, 84, GameLook.WORD, true); box.setSingleLine(true);
@@ -894,12 +913,15 @@ public abstract class GameActivity extends Activity {
             redraw();
             return;
         }
+        if (namesMode == 3) { if (picker.key(back, ok, dx, dy)) { closeFaces(); namesMode = 1; redraw(); } return; }
         if (back) { namesMode = 0; redraw(); return; }
         if (dy != 0) { nameSel = Math.max(0, Math.min(nameN, nameSel + dy)); redraw(); return; }
-        int per = (nameN + (nameN > 6 ? 2 : 1) - 1) / (nameN > 6 ? 2 : 1);
-        if (dx != 0 && nameN > 6 && nameSel < nameN) { int to = nameSel + (dx > 0 ? per : -per); if (to >= 0 && to < nameN) { nameSel = to; redraw(); } return; }
+        int per = (nameN + (nameN > 6 ? 2 : 1) - 1) / (nameN > 6 ? 2 : 1); boolean faces = facesOn() && scene.on();
+        if (faces && dx != 0 && nameSel < nameN && (dx > 0) != onFace) { onFace = !onFace; redraw(); return; }   // from the name to its character and back; one step more goes to the other column
+        if (dx != 0 && nameN > 6 && nameSel < nameN) { int to = nameSel + (dx > 0 ? per : -per); if (to >= 0 && to < nameN) { nameSel = to; if (faces) onFace = dx < 0; redraw(); } return; }
         if (!ok) return;
-        if (nameSel == nameN) { for (int i = 0; i < nameN; i++) nameCur[i] = ""; saveNames(); redraw(); return; }
+        if (nameSel == nameN) { for (int i = 0; i < nameN; i++) nameCur[i] = nameFaces[i] = ""; saveNames(); GamePrefs.setFaces(this, nameKind, nameFaces); redraw(); return; }
+        if (faces && onFace) { openFaces(); return; }
         padLang = en ? 1 : 0; pad = new GameNames.Pad(padLang == 0); nameText = nameCur[nameSel]; namesMode = 2; redraw();
     }
 
@@ -927,7 +949,7 @@ public abstract class GameActivity extends Activity {
     /** the names of the last round's people, seat by seat, when they are all still here: «العب من جديد» starts with them at once. Null: the room is opened anew. */
     protected final String[] samePeople() { return allHere() ? phones.room.names().toArray(new String[0]) : null; }
     protected final void closePhones() { phoneLobby = joining = false; lobbyBtn = 0; seated.clear(); if (phones != null) { phones.close(); phones = null; } }
-    @Override protected void onDestroy() { closePhones(); if (sounds != null) sounds.close(); if (root != null) root.removeAllViews(); if (scene != null) scene.close(); super.onDestroy(); }
+    @Override protected void onDestroy() { closePhones(); closeFaces(); if (sounds != null) sounds.close(); if (root != null) root.removeAllViews(); if (scene != null) scene.close(); super.onDestroy(); }
 
     /**
      * «ابدأ» in the lobby, for every game: the ones who are in the room at this moment are the players (their names, seat by seat), checked and frozen in one step (GamePhoneRoom.start).
@@ -1104,10 +1126,13 @@ public abstract class GameActivity extends Activity {
     /** a button of the new look: saffron when it leads on, else paper; a white ring with a dark gap says it has the focus */
     protected final TextView pill(String label, float size, boolean focused, boolean lead) {
         TextView v = centered(label, size, GameLook.WORD, true); v.setSingleLine(true); v.setPadding(px(16), 0, px(16), 0);
-        GradientDrawable in = round(lead ? GameLook.GOLD : GameLook.STONE, 24), gap = round(GameLook.WORD, 30), ring = round(GameLook.WHITE, 36);
-        if (focused) { android.graphics.drawable.LayerDrawable d = new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[] {ring, gap, in}); d.setLayerInset(1, px(7), px(7), px(7), px(7)); d.setLayerInset(2, px(13), px(13), px(13), px(13)); v.setBackground(d); }
-        else { android.graphics.drawable.InsetDrawable d = new android.graphics.drawable.InsetDrawable(in, px(13)); v.setBackground(d); v.setPadding(px(16), 0, px(16), 0); }
+        v.setBackground(rimmed(round(lead ? GameLook.GOLD : GameLook.STONE, 24), focused)); if (!focused) v.setPadding(px(16), 0, px(16), 0);
         return v;
+    }
+    /** `in` with room round it, where the white ring and its dark gap stand when it has the focus */
+    protected final android.graphics.drawable.Drawable rimmed(GradientDrawable in, boolean focused) {
+        if (!focused) return new android.graphics.drawable.InsetDrawable(in, px(13));
+        android.graphics.drawable.LayerDrawable d = new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[] {round(GameLook.WHITE, 36), round(GameLook.WORD, 30), in}); d.setLayerInset(1, px(7), px(7), px(7), px(7)); d.setLayerInset(2, px(13), px(13), px(13), px(13)); return d;
     }
 
     /** the screen stands on one of the new look's grounds (a room, the felt): the line of keys is white on it. Off again at every drawing. */
@@ -1277,11 +1302,10 @@ public abstract class GameActivity extends Activity {
         if (full) { android.widget.ImageView i = new android.widget.ImageView(this); i.setImageBitmap(scene.art().person(look, mood, px(h))); i.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER); v = i; } else { v = new View(this); v.setBackground(round(colour, 12)); }
         FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px(w), px(full ? h : 50), Gravity.START | Gravity.CENTER_VERTICAL); p.setMarginStart(px(x)); row.addView(v, p);
     }
-    /** the characters of `n` sides: with phones (`seats`) each side's own; else from the list, three for each of two sides, two for three or four, one for more */
+    /** the characters of `n` sides: with phones (`seats`) each side's own; else the one it chose beside its name and the list's (GamePeople.cast, inSide) */
     protected final int[][] cast(int n, boolean seats) {
-        int each = seats || n > 4 ? 1 : n <= 2 ? 3 : 2; int[][] v = new int[n][each];
-        for (int i = 0; i < n; i++) for (int k = 0; k < each; k++) v[i][k] = seats ? phones.room.look(i) : GamePeople.seat(i * each + k);
-        return v;
+        if (!seats) return GamePeople.cast(chosenFaces(namesKind() != null ? namesKind() : n > 1 ? "teams" : null), n, inSide(n));   // a game that asks no names has the teams' own (teamNames); one side alone has none
+        int[][] v = new int[n][1]; for (int i = 0; i < n; i++) v[i][0] = phones.room.look(i); return v;
     }
     protected final String[] pointLines(GameScore s) { String[] v = new String[s.n]; for (int i = 0; i < v.length; i++) v[i] = pointsWord(s.points[i]); return v; }
     /** the frame of a round's screens: the sides (one side alone: its character at the end side with the points) and the line over the middle; returns {x, width} of the middle, from the start edge */

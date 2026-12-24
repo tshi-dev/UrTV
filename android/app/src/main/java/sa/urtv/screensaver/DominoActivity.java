@@ -82,6 +82,7 @@ public class DominoActivity extends GameActivity {
     private void later(Runnable r, int ms) { ui.removeCallbacksAndMessages(null); pending = r; if (r != null && !paused()) ui.postDelayed(r, ms); }
 
     @Override protected String namesKind() { return "teams"; }
+    @Override protected int inSide(int n) { return 1; }
     @Override protected int namesCount() { return chips.picked("people") + 1; }
 
     // ---------------------------------------------------------------- with phones: every person's hand is on their own phone
@@ -186,7 +187,7 @@ public class DominoActivity extends GameActivity {
         }
         tb = new DominoTable(levels, DominoGame.TARGETS[chips.picked("target")], new Random(), new Random());
         score = new GameScore(n);
-        who = new int[n]; for (int i = 0; i < n; i++) who[i] = phoneNames != null ? phones.room.look(i) : i < people ? GamePeople.seat(i) : GamePeople.bot(i - people);
+        who = GamePeople.table(chosenFaces("teams"), people, n - people); if (phoneNames != null) for (int i = 0; i < n; i++) who[i] = phones.room.look(i);
         freshHands(); goneShown = false; effect(GameSounds.SHUFFLE);
         screen = Screen.PLAY;
         redraw();

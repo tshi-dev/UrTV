@@ -78,6 +78,7 @@ public class QuranReciterActivity extends ChoiceActivity {
     // ---------------------------------------------------------------- the setup
 
     private boolean byPhones() { return !remoteOn(chips); }
+    @Override protected boolean facesOn() { return false; }
     private int remoteSides() { return chips.picked("sides") + 1; }
     @Override protected String setupLine() { return S.t("التلاوات من mp3quran.net"); }
     @Override protected String[] phoneHidden() { return new String[] {"sides"}; }

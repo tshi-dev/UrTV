@@ -24,9 +24,10 @@ abstract class ChoiceActivity extends GameActivity {
     /** the cards on the game's ground */
     protected abstract int dark();
 
+    @Override protected int inSide(int n) { return 3; }
     protected final void sides(int n) {   // the teams of the TV: their names, three characters each
-        String[] t = teamNames(n); names = new String[n]; men = new int[n][]; people = false;
-        for (int i = 0; i < n; i++) { names[i] = team(t[i], true); men[i] = new int[] {GamePeople.seat(i * 3), GamePeople.seat(i * 3 + 1), GamePeople.seat(i * 3 + 2)}; }
+        int[][] own = GamePeople.cast(chosenFaces("teams"), n, 3); String[] t = teamNames(n); names = new String[n]; men = new int[n][]; people = false;
+        for (int i = 0; i < n; i++) { names[i] = team(t[i], true); men[i] = own[i]; }
     }
     protected final void toTurns(TeamTurns t, int over) { turns = t; game = null; before = over; total = over + t.total(); view = new TeamTurnView(this, names, men, dark()); }
     protected final void toPhones(PhoneChoice g) {

@@ -133,7 +133,7 @@ public class KhanatActivity extends GameActivity {
         if (n == 6) boxes[5] = BOX_KEYS[4 + sixth];
         names = phoneNames != null ? phoneNames : solo() ? playerNames(teams) : teamNames(teams);
         game = new KhanatEngine(teams, ROUNDS[chips.picked("rounds")], boxes, data.letters(en, chips.picked("hard") == 1), rnd);
-        who = cast(teams, phoneNames != null); if (phoneNames == null && solo()) for (int i = 0; i < teams; i++) who[i] = new int[] {GamePeople.seat(i)};
+        who = cast(teams, phoneNames != null);
         beginLetter();
     }
     private void beginLetter() { letterAt = System.currentTimeMillis(); settled = !animate; typedAns = new String[0][0]; clock.stop(); go(Screen.LETTER); if (settled) play(QuizSound.CHIME); else effect(GameSounds.FLIP, .5f, 0); }

@@ -15,6 +15,7 @@ public class QuranVerseActivity extends PickActivity {
     static final int WORDS_MOST = 7;
     @Override protected String id() { return "quran-verse"; }
     @Override protected boolean quiet() { return true; }
+    @Override protected boolean facesOn() { return false; }
     @Override protected List<EmojiGame.Puzzle> load() {
         List<EmojiGame.Puzzle> all;
         try (java.io.InputStream in = getAssets().open("shared/verses.json")) { all = QuranItems.verses(MiniJson.parse(new String(Bounded.readAll(in, 4_000_000), java.nio.charset.StandardCharsets.UTF_8))); } catch (Exception e) { all = null; }
