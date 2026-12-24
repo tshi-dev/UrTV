@@ -10,6 +10,7 @@ public final class CrashLoopRun {
                 case "s": s = s.started(Long.parseLong(p[1])); break;
                 case "V": { String[] v = p[1].split(" "); s = s.started(Long.parseLong(v[0]), Long.parseLong(v[1])); break; }
                 case "h": { String[] v = p[1].split(" "); System.out.println(StockHome.real(v[0], v[1]) ? "real" : "not"); break; }
+                case "H": { String[] v = p[1].split(" "); System.out.println(StockHome.next(java.util.Arrays.asList(v[0].split(",")), new java.util.HashSet<>(java.util.Arrays.asList(v).subList(1, v.length)))); break; }   // R-764: "H all,homes gone gone"
                 case "c": s = s.crashed(Long.parseLong(p[1])); break;
                 case "C": s = s.crashed(Long.parseLong(p[1]), true); break;   // R-713: while the home screen was being made
                 case "o": s = s.opened(Long.parseLong(p[1])); break;

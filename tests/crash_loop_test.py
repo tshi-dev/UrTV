@@ -43,7 +43,7 @@ check("SafeActivity: plain views only (no WebView, no provider, no photo)",
       "WebView" not in safe.split("public class SafeActivity")[1] and "getContentResolver" not in safe and "ConfigSnapshot" not in safe and "Bitmap" not in safe)
 check("4.3.5 review F1: SafeActivity never touches our place as the default home (on Android 9 nothing could put it back)", "clearPackagePreferredActivities" not in safe)
 check("4.3.5 review F2: «افتح الشاشة الأصلية» opens a real stock home (StockHome.real); none left: no button, the person's apps instead, and the first button has the focus",
-      "if (!StockHome.real(r.activityInfo.packageName, r.activityInfo.name)) continue;" in safe and "page(TITLE, BODY, hasStock() ? new Button[] {stock} : new Button[0]);" in safe
+      "StockHome.next(names, gone);" in safe and "page(TITLE, BODY, hasStock() ? new Button[] {stock} : new Button[0]);" in safe
       and "if (!hasStock) { apps(); return; }" in safe and "box.focusFirst(first);" in safe)
 check("the try after it clears the count (in the rescue's process, with the home's own ended) and starts the home again", "CrashLoopStore.again(app, HomeCare.repair(app));" in safe and "n.slow = new long[0];" in rule and "CrashLoop n = cleared(); n.tryOut = true;" in rule and "MainActivity.class" in safe)
 check("SafeActivity is in the manifest, not exported", 'android:name=".SafeActivity"\n            android:exported="false"' in man)
@@ -90,6 +90,11 @@ runs = [
     # StockHome (review F2)
     (["h com.tcl.home com.tcl.home.Launcher", "h sa.urtv.home sa.urtv.home.MainActivity", "h com.google.android.tungsten.setupwraith x.Main", "h com.android.tv.settings com.android.tv.settings.FallbackHome", "h com.mediatek.home com.mediatek.home.FallbackHome", "h com.android.settings com.android.settings.FallbackHome"],
      ["real", "not", "not", "not", "not", "not"], "StockHome: a maker's home yes; ours, the setup wizard and the Settings stand-ins no"),
+    (["h com.android.provision com.android.provision.DefaultActivity", "h com.android.sdksetup com.android.sdksetup.DefaultActivity"], ["not", "not"], "R-764: Android's first-run helpers answer Home until they did their one thing: no home of the TV"),
+    (["H com.android.sdksetup/.DefaultActivity,sa.urtv.home/sa.urtv.home.MainActivity,com.maker.stub/com.maker.stub.Home,com.maker.home/com.maker.home.Main",
+      "H com.maker.stub/com.maker.stub.Home,com.maker.home/com.maker.home.Main com.maker.stub/com.maker.stub.Home",
+      "H com.maker.stub/com.maker.stub.Home,com.maker.home/com.maker.home.Main com.maker.stub/com.maker.stub.Home com.maker.home/com.maker.home.Main"],
+     ["com.maker.stub/com.maker.stub.Home", "com.maker.home/com.maker.home.Main", "null"], "R-764: a home of the TV that was opened in vain is not opened again: the next one, and null when none is left"),
 ]
 with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(HOME / "CrashLoop.java"), str(HOME / "StockHome.java"), str(ROOT / "tests/CrashLoopRun.java")], check=True, capture_output=True)

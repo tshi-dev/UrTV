@@ -52,7 +52,7 @@ final class SettingsKey {
 
     /** HOME answerers that are not a stock home: the setup wizard (left on when it owns the Wi-Fi), the settings apps' fallback home */
     static final String[] NOT_A_STOCK_HOME = {
-        "com.google.android.tungsten.setupwraith", "com.android.tv.settings", "com.android.settings",
+        "com.google.android.tungsten.setupwraith", "com.android.tv.settings", "com.android.settings", "com.android.provision", "com.android.sdksetup",   // the last two: Android's first-run helpers (R-764)
     };
 
     /** a Settings press that opened the TV's settings, until its release */

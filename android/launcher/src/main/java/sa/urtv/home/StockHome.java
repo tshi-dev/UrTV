@@ -10,10 +10,23 @@ public final class StockHome {
 
     static final String WRAITH = "com.google.android.tungsten.setupwraith";
 
+    /** R-764: Android's first-run helpers answer Home too until they did their one thing: opened, they turn themselves off and are gone again at once */
+    static final String[] FIRST_RUN = {"com.android.provision", "com.android.sdksetup"};
+
     public static boolean real(String pkg, String cls) {
         if (pkg == null || pkg.isEmpty() || pkg.startsWith("sa.urtv.")) return false;
+        for (String f : FIRST_RUN) if (f.equals(pkg)) return false;
         if (pkg.equals("android") || pkg.equals(WRAITH) || pkg.equals("com.android.settings") || pkg.equals("com.android.tv.settings")) return false;
         return cls == null || !cls.matches("([A-Za-z0-9_.]*\\.)?FallbackHome");
+    }
+
+    /** the first real home of these ("package/class", in Android's order) that was not opened in vain already; null: none is left */
+    static String next(Iterable<String> homes, java.util.Set<String> gone) {
+        for (String h : homes) {
+            int at = h.indexOf('/');
+            if (at > 0 && !gone.contains(h) && real(h.substring(0, at), h.substring(at + 1))) return h;
+        }
+        return null;
     }
 
     /**
