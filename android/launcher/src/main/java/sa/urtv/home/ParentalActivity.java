@@ -85,6 +85,11 @@ public class ParentalActivity extends Activity {
 
     private void open() {
         verified = true;
+        if (getIntent().getBooleanExtra("kids_time", false)) {   // 4.5 the settings' own row for it: the PIN was asked here, and BACK from there goes to the settings
+            everyDay();
+            finish();
+            return;
+        }
         screen.setVisibility(View.VISIBLE);
         render(0, 0);
         // review F153: «للصغار» of «ابدأ بـ» comes here with the PIN just asked: kids mode goes on, as the tile promises (once; the same checks as its own switch)
@@ -153,7 +158,9 @@ public class ParentalActivity extends Activity {
     }
 
     /** 4.5 «وقت الأطفال كل يوم» (KidsTimeActivity): on or off, and OK opens its page */
-    private View day() { return state(WatchTime.day(this).on, v -> startActivity(new android.content.Intent(this, KidsTimeActivity.class))); }
+    private View day() { return state(WatchTime.day(this).on, v -> everyDay()); }
+
+    private void everyDay() { startActivity(new android.content.Intent(this, KidsTimeActivity.class)); }
 
     private static String pillName(String pill) {
         switch (pill) {

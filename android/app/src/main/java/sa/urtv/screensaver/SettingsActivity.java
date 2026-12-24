@@ -1014,6 +1014,9 @@ public class SettingsActivity extends Activity {
         // 4.5 «ختمة البيت»: the home's own page; the parts and the names are kept here (KhatmaStore), and changed there and from the phones
         row("ختمة البيت", "ثلاثين جزء يتقاسمها أهل البيت، من التلفزيون ومن الجوال", R.drawable.ic_khatma,
             new Runnable() { public void run() { openHomePage("KhatmaActivity"); } });
+        // 4.5: behind the family PIN, which «الرقابة الأبوية» asks for before it opens it
+        row("وقت الأطفال كل يوم", "كم يتفرّجون كل يوم، ويمشي وحده", R.drawable.ic_clock,
+            new Runnable() { public void run() { openKidsTime(); } });
         row("الرقابة الأبوية", "رمز يقفل التطبيقات والإعدادات، ووضع الأطفال", R.drawable.ic_lock,
             new Runnable() { public void run() { openParental(); } });
         row("تصفية المواقع", "تفعيل أو إيقاف، ويرجع الإعداد القديم تلقائياً", R.drawable.ic_eye,
@@ -1834,7 +1837,7 @@ public class SettingsActivity extends Activity {
             case "saver": return idleSummary() + S.sep() + Prefs.panelLabel(prefs.panel());
             case "apps": return "المفضلة والمخفية والأزرار";
             case "content": return "الفرق " + arabicNum(prefs.teams().size()) + "، الأسواق " + (prefs.marketsOn() ? arabicNum(prefs.markets().size()) : "مخفية");
-            case "family": return "الرقابة الأبوية والجوالات";
+            case "family": return "البيت والأطفال والجوالات";
             case "lang": return langLabel() + S.sep() + Words.city(prefs.city());
             case "update": return Updater.versionLines(this)[0];
             case "search": return "اكتب كلمة وانتقل إلى الصف";
@@ -2460,7 +2463,7 @@ public class SettingsActivity extends Activity {
             }
             case SettingsHub.CONTENT: return "الفرق " + arabicNum(prefs.teams().size()) + "، الأسواق " + (prefs.marketsOn() ? arabicNum(prefs.markets().size()) : "مخفية");
             case SettingsHub.SAVER: return idleSummary();
-            case SettingsHub.FAMILY: return "الرقابة الأبوية والجوالات";
+            case SettingsHub.FAMILY: return "البيت والأطفال والجوالات";
             case SettingsHub.UPDATE: return Updater.versionLines(this)[0];
             default: return "";
         }
@@ -3448,6 +3451,15 @@ public class SettingsActivity extends Activity {
     private void openParental() {
         try {
             startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.ParentalActivity"));
+        } catch (RuntimeException e) {
+            toast("ثبّت تطبيق تلفزيونك أولاً");
+        }
+    }
+
+    /** «وقت الأطفال كل يوم»: the parental page asks for the PIN, then opens it (an older home stays on the parental page, where its row is) */
+    private void openKidsTime() {
+        try {
+            startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.ParentalActivity").putExtra("kids_time", true));
         } catch (RuntimeException e) {
             toast("ثبّت تطبيق تلفزيونك أولاً");
         }

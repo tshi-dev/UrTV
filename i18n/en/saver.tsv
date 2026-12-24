@@ -137,6 +137,8 @@
 الخانة اليسرى	Left panel
 العدّ التنازلي	Countdown
 ختمة البيت	Family Khatma
+وقت الأطفال كل يوم	Children's time every day
+كم يتفرّجون كل يوم، ويمشي وحده	How long they watch each day, by itself
 كم جزء انقرأ من الثلاثين، ومن عنده أي جزء الحين	How many of the thirty juz are read, and who has which
 الأسواق (أعلى اليسار)	Markets (top left)
 صفحة الأسواق	Markets page
@@ -1569,7 +1571,7 @@ tvOS	tvOS
 الأذان وتنبيهاته، وطريقة حساب المواقيت	The adhan and its alerts, and how the times are worked out
 فرقك ودورياتك، والأسواق، وجديد المسلسلات	Your teams and leagues, the markets and new episodes
 ما يظهر عليها، ومتى تبدأ	What it shows, and when it starts
-الرقابة الأبوية، وتصفية المواقع، والجوالات	Parental controls, safe browsing and the phones
+ختمة البيت، ورمضان، والعيد، والضيوف، والأطفال	Family Khatma, Ramadan, the Eid, guests and children
 الإصدار والتحديث، وإرسال تقرير	The version and the update, and sending a report
 تصميم كامل	Full design
 الرئيسية والتطبيقات والساعة والخلفية وشاشة الإعدادات	The home, the apps, the clock, the background and the settings screen
@@ -1630,7 +1632,7 @@ tvOS	tvOS
 أشكال جاهزة والتخطيط، والألوان والإضاءة، والبطاقات، والساعة، والتطبيقات.	Presets and layout, colours and lighting, cards, the clock and the apps.
 متى تبدأ، وتصميمها، وما بجانب الساعة، وفتحها بزر الرجوع.	When it starts, its design, what is beside the clock, and opening it with Back.
 واجهة التلفزيون، وشريط التطبيقات والمخفية والأقفال، والأزرار السريعة وأزرار الريموت.	The TV's home, the apps bar, hidden apps and locks, the quick buttons and the remote's buttons.
-وضع الضيوف، والرقابة الأبوية، وتصفية المواقع، والجوالات المسموح لها.	Guests mode, parental controls, site filtering and the allowed phones.
+ختمة البيت، ورمضان في البيت، والعيد، ووضع الضيوف، ووقت الأطفال والرقابة الأبوية، والجوالات.	Family Khatma, Ramadan at home, the Eid, guests mode, the children's time and parental controls, and the phones.
 لغة التلفزيون والأرقام والتقويم، والمدينة ومنها الطقس ومواقيت الصلاة.	The TV's language, digits and calendar, and the city, which sets the weather and prayer times.
 الإصدار والتحديث، وإعداد التلفزيون، وإرسال تقرير، والأداء.	Version and updates, TV setup, sending a report, and performance.
 الأذان والمؤذن والتنبيهات والأدعية	The adhan, muezzin, alerts and duas
@@ -1640,7 +1642,7 @@ tvOS	tvOS
 شريط التطبيقات والمخفية، والأزرار	The apps bar, hidden apps and buttons
 اللغة والأرقام، والمدينة والطقس	Language and digits, city and weather
 المفضلة والمخفية والأزرار	Favourites, hidden apps and buttons
-الرقابة الأبوية والجوالات	Parental controls and phones
+البيت والأطفال والجوالات	Home, children and phones
 أضف صوري من الجوال	Add photos from phone
 من صفحة الجوال ادخل صوري، وأضف أو احذف	On the phone page open My photos, then add or delete
 احذف صورة	Delete a photo

@@ -187,7 +187,11 @@ for fn_ in ("openAdhanSettings()", "openDockSettings()", "openInputNames()", "op
 # ---- TV6 row 21: «تحكم من الجوال» must be findable (a tester on 3.145 did not find it and phone control stayed on): a row of «التحكم والجوال», and the search finds it by «جوال»
 check("phone control (4.4 «الجوالات المسموح لها», the owner's name) is a row of «العائلة والأمان», and the search finds it by «جوال», «ريموت» and its old name",
       got.get("الجوالات المسموح لها") == "family" and 'row("الجوالات المسموح لها"' in st and '{"جوال", "الجوالات المسموح لها"}' in hub and '{"ريموت", "الجوالات المسموح لها"}' in hub
-      and '{"تحكم من الجوال", "الجوالات المسموح لها"}' in hub and '{FAMILY, "وضع الضيوف", "ختمة البيت", "الرقابة الأبوية", "تصفية المواقع", "الجوالات المسموح لها"}' in hub)
+      and '{"تحكم من الجوال", "الجوالات المسموح لها"}' in hub and '{FAMILY, "ختمة البيت", "رمضان في البيت", "تهنئة العيد", "وضع الضيوف", "وقت الأطفال كل يوم", "الرقابة الأبوية", "تصفية المواقع", "الجوالات المسموح لها"}' in hub)
+check("4.5: the house's new pages have one home, «العائلة والجوال»: the khatma, Ramadan, the Eid, the guests and the children's time, and none of them is in two sections",
+      all([s for t, s in mapped if t == n] == ["FAMILY"] for n in ("ختمة البيت", "رمضان في البيت", "تهنئة العيد", "وضع الضيوف", "وقت الأطفال كل يوم")), [m for m in mapped if m[0] in ("رمضان في البيت", "تهنئة العيد")])
+check("4.5: the children's time is behind the family PIN from there too: the parental page asks, then opens it",
+      'putExtra("kids_time", true)' in st and 'KidsTimeActivity"' not in st)
 check("its line does not claim it is off (this app cannot see the home's switch): the screen it opens shows the state",
       'row("الجوالات المسموح لها", "متوقف' not in st and 'row("الجوالات المسموح لها", "ربط جوال والتحكم منه"' in st)
 check("opening it never fails silently: no home installed says so, and the target is exported in the home's manifest",
