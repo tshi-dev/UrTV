@@ -600,6 +600,7 @@ public class MainActivity extends Activity {
         if (homeCard.holding()) putCardDown();   // an app comes in front of a card in the hand: it stays where it stands
         cardUp = false;
         upFrom = null; upHeld = false; handler.removeCallbacks(upLate);
+        early.steps();   // R-769: the same for what waited for the favourites
         homeCard.pause();
         if (sideCards != null) sideCards.pause();
         if (reminder != null) reminder.hide();
@@ -1014,6 +1015,7 @@ public class MainActivity extends Activity {
         // Home pressed while already home: jump back to the first dock app.
         if (inputsPopup != null) inputsPopup.dismiss();
         if (control != null) { control.dismiss(); control.forgetLast(); }
+        early.steps();   // what waited is forgotten
         keyedSinceHome = false;   // Home: the first app, not the place the focus had before (onResume and the apps' build would put it back)
         lastFocusedId = View.NO_ID;
         if (!dockCards.isEmpty()) {
@@ -2240,6 +2242,7 @@ public class MainActivity extends Activity {
         if (again >= 0) { dockRetries++; handler.postDelayed(dockRetry, again); android.util.Log.i("UrTVHome", "favourites: " + dock.size() + " of " + wanted.length + " found, building the row again in " + again + " ms"); }
         // 4.4 (a report: «the focus jumps and another app opens»): the app that has the focus is kept by its package, not by the view's id: every tile
         // gets a new id here, so the old id was never found and the focus fell to the first favourite, where the next OK opened it (FocusKeep)
+        if (cardByPkg.isEmpty()) keyedSinceHome = false;   // R-769: no app was on the home until now: a key pressed meanwhile chose no place (a button of the top row only had Android's first focus)
         String keepPkg = FocusKeep.keep(keyedSinceHome, focusedPkg(), focusPkgAfter);
         cardByPkg.clear();
         List<App> rest = new ArrayList<>(byPkg.values());   // by name, then in the owner's order (inSavedOrder)
@@ -2283,6 +2286,8 @@ public class MainActivity extends Activity {
         View last = lastFocusedId == View.NO_ID || !keyedSinceHome ? null : findViewById(lastFocusedId);
         if (last != null) last.requestFocus();
         else if (!dockCards.isEmpty() && (keepPkg == null || cardByPkg.containsKey(keepPkg))) dockCards.get(0).requestFocus();
+        if (!dockCards.isEmpty()) dockCards.get(0).setFocusedByDefault(true);   // R-769: where Android itself looks for a first focus (a key while nothing has it), it is this app and not the top row's first button
+        handler.post(() -> earlyGo());   // once the row is laid out
         appsShown = true;
         appsShownGen = gen;   // 4.5 HomeLook: the row asked last is on the screen
         if (entranceDue) { entranceDue = false; playEntrance(); }
@@ -5093,6 +5098,24 @@ public class MainActivity extends Activity {
         if (to != null) to.requestFocus();
     }
 
+    /** R-769: the arrows and OK while the home starts (EarlyKeys); not on the bar, which may have the focus before the apps come, and not when the apps' list failed */
+    private final EarlyKeys early = new EarlyKeys();
+
+    private boolean earlyKey(KeyEvent e) {
+        boolean waits = nudgeCard != null && !appsShown && listFails == 0 && !nudgeCard.hasFocus() && !nudgeLater.hasFocus();
+        if (!early.take(e.getKeyCode(), e.getAction() == KeyEvent.ACTION_DOWN, e.getRepeatCount(), waits, SystemClock.uptimeMillis())) return false;
+        handler.removeCallbacks(frozenCheck);   // nothing is drawn for it: not a frozen screen
+        return true;
+    }
+
+    /** the favourites are there: left and right that waited walk the row, from its first app */
+    private void earlyGo() {
+        int[] steps = early.steps();
+        if (steps.length == 0 || edit != null || appsEdit != null || !dockRow.hasFocus()) return;
+        keyedSinceHome = true;
+        for (int s : steps) moveFocusSideways(s > 0);
+    }
+
     /** «كنبة» (the other looks stay as 4.3): the page itself never keeps the focus (it took the window's first one when the apps were built before the window was there, and ▲ then went by place, to the top row) */
     private void offScroll() {
         if (couch == null || isDestroyed() || !scroll.isFocused() || dockCards.isEmpty() || edit != null || appsEdit != null) return;
@@ -7219,6 +7242,7 @@ public class MainActivity extends Activity {
         if (reminder != null && reminder.key(e)) return true;   // a reminder's card is up: the first press is the card's
         if (cardKey(e)) return true;   // «كنبة»: a card is in the hand
         if (upEarly(e)) return true;   // «كنبة»: ▲ before the cards are there
+        if (earlyKey(e)) return true;   // R-769: the arrows and OK before the favourites are there
         if (tv != null) homeCard.keyed();   // «tvOS»: a pressed key gives the card another whole turn
         if (VoiceKeys.is(e.getKeyCode())) return super.dispatchKeyEvent(e);   // 4.4 (R-404): the voice / search key is Android's, untouched by everything below
         // the remote's shortcut keys (YouTube, Netflix, Settings, the star): with the stock launcher off nothing else answers them
