@@ -1632,7 +1632,7 @@ tvOS	tvOS
 أشكال جاهزة والتخطيط، والألوان والإضاءة، والبطاقات، والساعة، والتطبيقات.	Presets and layout, colours and lighting, cards, the clock and the apps.
 متى تبدأ، وتصميمها، وما بجانب الساعة، وفتحها بزر الرجوع.	When it starts, its design, what is beside the clock, and opening it with Back.
 واجهة التلفزيون، وشريط التطبيقات والمخفية والأقفال، والأزرار السريعة وأزرار الريموت.	The TV's home, the apps bar, hidden apps and locks, the quick buttons and the remote's buttons.
-ختمة البيت، ورمضان في البيت، والعيد، ووضع الضيوف، ووقت الأطفال والرقابة الأبوية، والجوالات.	Family Khatma, Ramadan at home, the Eid, guests mode, the children's time and parental controls, and the phones.
+ختمة البيت، ورمضان في البيت، والعيد، ووضع الضيوف، وصباح المدرسة، ووقت الأطفال والرقابة الأبوية، والجوالات.	Family Khatma, Ramadan at home, the Eid, guests mode, the school morning, the children's time and parental controls, and the phones.
 لغة التلفزيون والأرقام والتقويم، والمدينة ومنها الطقس ومواقيت الصلاة.	The TV's language, digits and calendar, and the city, which sets the weather and prayer times.
 الإصدار والتحديث، وإعداد التلفزيون، وإرسال تقرير، والأداء.	Version and updates, TV setup, sending a report, and performance.
 الأذان والمؤذن والتنبيهات والأدعية	The adhan, muezzin, alerts and duas
@@ -2184,3 +2184,6 @@ tvOS	tvOS
 اختر مدينتك أول، ويعرف وقت المغرب عندك	Choose your city first, so it knows your Maghrib time
 عدّ كبير آخر %s دقائق قبل المغرب	A big countdown for the last %s minutes before Maghrib
 عدّ كبير آخر %s دقيقة قبل المغرب	A big countdown for the last %s minutes before Maghrib
+صباح المدرسة	School morning
+كم باقي وتطلعون للمدرسة، كبير على شاشتك	The minutes until you leave for school, large on your screen
+مفعّل، كم باقي وتطلعون للمدرسة	On, the minutes until you leave for school

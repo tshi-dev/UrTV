@@ -1014,6 +1014,9 @@ public class SettingsActivity extends Activity {
         // 4.5 «ختمة البيت»: the home's own page; the parts and the names are kept here (KhatmaStore), and changed there and from the phones
         row("ختمة البيت", "ثلاثين جزء يتقاسمها أهل البيت، من التلفزيون ومن الجوال", R.drawable.ic_khatma,
             new Runnable() { public void run() { openHomePage("KhatmaActivity"); } });
+        // 4.5 «صباح المدرسة»: the home's own page; off until it is turned on there, and offered nowhere else
+        row("صباح المدرسة", SchoolMask.on(this) ? "مفعّل، كم باقي وتطلعون للمدرسة" : "كم باقي وتطلعون للمدرسة، كبير على شاشتك", R.drawable.ic_school,
+            new Runnable() { public void run() { openHomePage("SchoolActivity"); } });
         // 4.5: behind the family PIN, which «الرقابة الأبوية» asks for before it opens it
         row("وقت الأطفال كل يوم", "كم يتفرّجون كل يوم، ويمشي وحده", R.drawable.ic_clock,
             new Runnable() { public void run() { openKidsTime(); } });

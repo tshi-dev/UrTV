@@ -70,8 +70,13 @@ public class NowPlayingProvider extends ContentProvider {
             return a;
         }
         if (uri != null && "eid".equals(uri.getLastPathSegment())) {   // 4.5 «العيد» (read only): off, an Eid that was turned off, the day they said it is; the screensaver's copy is its EidMask
-            MatrixCursor a = new MatrixCursor(new String[]{"eid"});
-            a.addRow(new Object[]{sa.urtv.home.EidNow.words(getContext())});
+            MatrixCursor a = new MatrixCursor(new String[]{"eid", "school"});   // «صباح المدرسة»: with it, only that it is on (the screensaver's SchoolMask)
+            a.addRow(new Object[]{sa.urtv.home.EidNow.words(getContext()), sa.urtv.home.SchoolNow.on(getContext()) ? 1 : 0});
+            return a;
+        }
+        if (uri != null && "school".equals(uri.getLastPathSegment())) {   // 4.5 «صباح المدرسة»: what the screensaver's page draws this minute, asked in its minutes only
+            MatrixCursor a = new MatrixCursor(new String[]{"now"});
+            a.addRow(new Object[]{sa.urtv.home.SchoolNow.words(getContext(), uri)});
             return a;
         }
         if (uri != null && "adhan_prayers".equals(uri.getLastPathSegment())) {
@@ -118,6 +123,11 @@ public class NowPlayingProvider extends ContentProvider {
         if ("iftar_closed".equals(method) && getContext() != null   // 4.5 «رمضان في البيت»: Back on the screensaver's countdown (same key only): the home does not bring it again that evening
                 && getContext().checkCallingPermission("sa.urtv.home.READ_NOW_PLAYING") == PackageManager.PERMISSION_GRANTED) {
             sa.urtv.home.IftarClosed.set(getContext(), arg);
+            return new Bundle();
+        }
+        if ("school_press".equals(method) && getContext() != null   // 4.5 «صباح المدرسة»: a press on the screensaver's page (same key only)
+                && getContext().checkCallingPermission("sa.urtv.home.READ_NOW_PLAYING") == PackageManager.PERMISSION_GRANTED) {
+            if (extras != null) sa.urtv.home.SchoolNow.press(getContext(), arg, extras.getLong("day"), extras.getInt("leave"));
             return new Bundle();
         }
         // 4.4 «جرّب التنبيه» in the screensaver's settings (same key only): the kick-off whistle once, never over the adhan

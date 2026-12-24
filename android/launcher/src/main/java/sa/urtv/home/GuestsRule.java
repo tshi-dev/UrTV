@@ -33,6 +33,7 @@ final class GuestsRule {
         {"albummode", HIDDEN, "the album"}, {"albumdate", HIDDEN, "the album"}, {"albumtitle", HIDDEN, "the album"}, {"albumfit", HIDDEN, "the album"}, {"albumsize", HIDDEN, "the album"},
         {"cd", HIDDEN, "their own date"}, {"cdname", HIDDEN, "its name"}, {"cdmore", HIDDEN, "the salary, the citizen account, the school break"},
         {"khatma", HIDDEN, "the family's names and their parts"},
+        {"school", HIDDEN, "the children's morning"},
         {"rows", STAYS, "the apps by kind under the favourites"}, {"ask", HIDDEN, "a question for the owner"}, {"citynote", HIDDEN, "a note for the owner"},
         // the cards
         {"panel", PARTLY, "a hidden card gives its place to the verse"}, {"panel2", PARTLY, "without the hidden cards"}, {"home_panel", PARTLY, "without the hidden cards"},
@@ -68,6 +69,7 @@ final class GuestsRule {
         {"page:MessageActivity", HIDDEN, "messages and drawings from the phone"}, {"page:PhotoAddActivity", HIDDEN, "their own photos"}, {"page:WatchNextActivity", HIDDEN, "continue watching"},
         {"page:KhatmaActivity", HIDDEN, "the family's names and their parts; from the phone too (KhatmaPhone)"},
         {"page:RamadanActivity", STAYS, "settings"},
+        {"page:SchoolActivity", HIDDEN, "the children's days, their names and when the house leaves"},
         {"page:GuestsActivity", STAYS, "the mode's own page (the family PIN when one is set)"},
         {"page:AllAppsActivity", STAYS, "the apps"}, {"page:MatchesActivity", STAYS, "matches"}, {"page:ZadhmActivity", STAYS, "an app's page"},
         {"page:tilawah.MainActivity", STAYS, "Quran and adhan"}, {"page:tilawah.SurahActivity", STAYS, "Quran"}, {"page:tilawah.PlayerActivity", STAYS, "Quran"},

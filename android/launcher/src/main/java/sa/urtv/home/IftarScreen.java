@@ -169,21 +169,22 @@ final class IftarScreen {
         final Context app = c.getApplicationContext();
         final int wide = w;
         io.execute(() -> {
-            final Bitmap b = read(app, wide);
+            final Bitmap b = read(app, PHOTO, wide);
             if (b != null) view.post(() -> { if (!closed) photo.setImageBitmap(b); });
         });
     }
 
-    private static Bitmap read(Context c, int wide) {
+    /** one of our photos for a whole page (SchoolScreen's too): on the caller's thread, smaller on a TV with little memory; null: the page's own colour */
+    static Bitmap read(Context c, String photo, int wide) {
         BitmapFactory.Options o = new BitmapFactory.Options();
         o.inJustDecodeBounds = true;
-        try (InputStream in = c.getAssets().open(PHOTO)) { BitmapFactory.decodeStream(in, null, o); } catch (IOException | RuntimeException e) { return null; }
+        try (InputStream in = c.getAssets().open(photo)) { BitmapFactory.decodeStream(in, null, o); } catch (IOException | RuntimeException e) { return null; }
         boolean tight = Ram.tight(c);
         o.inJustDecodeBounds = false;
         o.inSampleSize = 1;
         while (o.outWidth / (o.inSampleSize * 2) >= (tight ? wide / 2 : wide)) o.inSampleSize *= 2;
         if (tight) o.inPreferredConfig = Bitmap.Config.RGB_565;
-        try (InputStream in = c.getAssets().open(PHOTO)) { return BitmapFactory.decodeStream(in, null, o); }
+        try (InputStream in = c.getAssets().open(photo)) { return BitmapFactory.decodeStream(in, null, o); }
         catch (IOException | RuntimeException | OutOfMemoryError e) { return null; }
     }
 

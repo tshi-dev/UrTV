@@ -517,7 +517,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         resumed = true;
-        if (eid != null) eid.resumed();
+        if (eid != null) { eid.resumed(); school.resumed(); }
         if (CrashLoopStore.lightOver()) { LightStart.set(false); HomeApp.whole(this); }   // R-715: the light time is over: otherHome() below draws the full one
         sa.urtv.home.setup.HomeDoor.resumed(this, () -> resumed);   // 4.4: the rescue came while our home was up
         if (sceneHome != null) sceneHome.start();
@@ -661,7 +661,7 @@ public class MainActivity extends Activity {
     private boolean backShown() { if (stage() != null && scenesOn) return true; return fullPhotoShown || scenesOn && sceneHome != null; }
     /** nothing on the screen is on its way: a picture taken in the middle of a change would stand for the finished home for ten minutes */
     private boolean snapSettled() {
-        if (eidUp()) return false;   // the home's last picture is of the home, not of a greeting over it
+        if (eidUp() || schoolUp()) return false;   // the home's last picture is of the home, not of a greeting over it
         if (iftarUp()) return false;   // 4.5: the next cold start does not open on yesterday's iftar
         if (watchUp()) return false;   // nor on the children's moon
         boolean back = stage() != null && (scenesOn || !ownSettled()) ? ownSettled() : scenesOn && sceneHome != null ? sceneHome.settled() : wallFront.getDrawable() != null && wallFront.getAlpha() >= 1f;   // the fade is over
@@ -971,7 +971,7 @@ public class MainActivity extends Activity {
         CleanMode.listen(this, simpleChanged, false);
         Guests.listen(this, guestsChanged, false);
         if (guests != null) { GuestsWifi.listen(this, guestsWifiChanged, false); guests.close(); }
-        if (eid != null) eid.close();
+        if (eid != null) { eid.close(); school.close(); }
         if (watch != null) watch.close();
         KeyTrace.release();
         unregisterReceiver(dockChanged);
@@ -1045,6 +1045,7 @@ public class MainActivity extends Activity {
         if (iftar != null && !away) iftar.home();   // 4.5: Home pressed at the iftar's screen is the home itself: it is closed for this evening. From an app or the screensaver it is only the way back, and the countdown is still there
         if (guests != null && guestsAside) guestsFront(true);   // «وضع الضيوف»: Home is the guests' screen
         if (eidUp() && !away) eid.aside();   // «العيد»: the same
+        if (schoolUp() && !away) school.aside();   // «صباح المدرسة»: the same
         if (watch != null && watchAside) { watchAside = false; watchLook(false); }   // «وقت المشاهدة»: Home is the moon's page while the time is over
         // Home pressed while already home: jump back to the first dock app.
         if (inputsPopup != null) inputsPopup.dismiss();
@@ -1148,8 +1149,10 @@ public class MainActivity extends Activity {
             root.addView(guests.view, new FrameLayout.LayoutParams(-1, -1));
         }
         if (!LightStart.on()) {   // 4.5 «العيد»: an empty place over both, until there is an Eid (EidHome)
-            eid = new EidHome(this, eidHost());
+            eid = new EidHome(this, pageHost(OverHome.EID));
             root.addView(eid.slot, new FrameLayout.LayoutParams(-1, -1));
+            school = new SchoolHome(this, pageHost(OverHome.SCHOOL));   // «صباح المدرسة»: the same, empty until its minutes
+            root.addView(school.slot, new FrameLayout.LayoutParams(-1, -1));
         }
 
         content = new LinearLayout(this);
@@ -1354,19 +1357,20 @@ public class MainActivity extends Activity {
         return root;
     }
 
-    // ---- 4.5: ONE full page at a time over this home. OverHome says in which order (the children's moon, the guests' screen, the iftar's countdown, the Eid's greeting); each page knows by
+    // ---- 4.5: ONE full page at a time over this home. OverHome says in which order (the children's moon, the guests' screen, the iftar's countdown, the school morning, the Eid's greeting); each page knows by
     // itself when it wants to come. Here the lower ones step down for a higher one and come back by themselves when it has gone, the home rests under whichever is up and is itself again
     // after the last, and the focus is on what is seen. Whoever comes or goes says it here and nowhere else.
     private boolean homeRests, settling;
     private int settledTop = OverHome.HOME;
 
-    private int overHome() { return OverHome.top(watchUp(), guestsUp(), iftarUp(), eidUp()); }
+    private int overHome() { return OverHome.top(watchUp(), guestsUp(), iftarUp(), schoolUp(), eidUp()); }
 
     private void settle() {
         if (settling || scroll == null || isDestroyed()) return;
         settling = true;   // the page that steps down says so here again
         int top = overHome();
         if (iftarUp() && OverHome.comes(top, OverHome.IFTAR)) iftar.hush();
+        if (schoolUp() && OverHome.comes(top, OverHome.SCHOOL)) school.hush();
         if (eidUp() && OverHome.comes(top, OverHome.EID)) eid.hush();
         settling = false;
         if (watch != null) watch.view.setVisibility(watchAside ? View.GONE : View.VISIBLE);
@@ -1379,7 +1383,7 @@ public class MainActivity extends Activity {
         updateHomeNudge(false);
         if (lastCfg != null) updateAdhanBar(lastCfg);
         focusTop();
-        if (gone && eid != null) handler.post(() -> eid.again());   // whoever waited comes now, not at the next minute (the iftar's screen looks by itself each second)
+        if (gone && eid != null) handler.post(() -> { school.again(); eid.again(); });   // whoever waited comes now, not at the next minute (the iftar's screen looks by itself each second)
     }
 
     /** the home under a page: nothing of it runs, is in the hand or takes the focus; and as it was again */
@@ -1417,6 +1421,7 @@ public class MainActivity extends Activity {
         int top = overHome();
         if (top == OverHome.MOON) watch.focus();
         else if (top == OverHome.GUESTS) guests.focus();
+        else if (top == OverHome.SCHOOL) school.focus();
         else if (top == OverHome.EID) eid.focus();
     }
 
@@ -1429,6 +1434,7 @@ public class MainActivity extends Activity {
         if (watchUp()) watchAside = true;
         if (guests != null) guestsAside = true;
         if (iftarUp()) iftar.hush();
+        if (schoolUp()) school.hush();
         if (eidUp()) eid.hush();
         settle();
     }
@@ -1483,10 +1489,16 @@ public class MainActivity extends Activity {
 
     private boolean eidUp() { return eid != null && eid.up(); }
 
-    private EidHome.Host eidHost() {
+    // ---- 4.5 «صباح المدرسة» (SchoolHome, SchoolRule, SchoolScreen): the minutes before they leave on a school day, only when the family turned it on; it comes and goes as the greeting does
+    private SchoolHome school;   // there when eid is
+
+    private boolean schoolUp() { return school != null && school.up(); }
+
+    /** what the home is to one of the two: {@code page} is OverHome's. The simple mode has no greeting; the school's minutes were asked for */
+    private EidHome.Host pageHost(final int page) {
         return new EidHome.Host() {
             @Override public boolean free(boolean came) {   // {@code came}: the home is just coming to the front, its window has no focus yet; later, no focus is a question or a list over it
-                return resumed && OverHome.comes(OverHome.EID, overHome()) && !cleanShown && edit == null && appsEdit == null && !adhan() && !KickoffOverlay.showing() && !sa.urtv.home.setup.SetupHook.setupRunning() && (came || hasWindowFocus());
+                return resumed && OverHome.comes(page, overHome()) && (page != OverHome.EID || !cleanShown) && edit == null && appsEdit == null && !adhan() && !KickoffOverlay.showing() && !sa.urtv.home.setup.SetupHook.setupRunning() && (came || hasWindowFocus());
             }
             @Override public boolean adhan() { return NowPlaying.adhanLive(); }
             @Override public boolean kids() { return Parental.state(MainActivity.this).kids; }
@@ -6390,7 +6402,7 @@ public class MainActivity extends Activity {
             if (guestsUp() && getCurrentFocus() == null) focusTop();
             askGuestsGone(ZoneFix.zone(tz));
         }
-        if (eid != null) eid.tick(cfg, now, tz);
+        if (eid != null) { school.tick(cfg, now); eid.tick(cfg, now, tz); }
         khatmaEnd(cfg);
         if (stage() != null) couchMinute(cfg); else sceneTick(cfg);
         if (photoGlass != null) photoGlass.soft(nightOn ? NightPics.INK : 0);
@@ -6520,6 +6532,7 @@ public class MainActivity extends Activity {
     /** 4.4 «دعاء الوسيلة» for a few minutes after the adhan (DuaAfter; off by default): not in kids mode, not while the adhan or a dua plays, not for a prayer that does not show */
     private void showDuaAfter(ConfigSnapshot cfg) {
         boolean plays = NowPlaying.adhanLive();
+        if (plays && schoolUp()) school.hush();
         if (plays && eidUp()) eid.hush();   // the home itself while the adhan plays, its bar and what stops it
         DuaAfter.heard(plays && NowPlaying.duaName() == null ? NowPlaying.adhanPrayer() : -1, System.currentTimeMillis());
         if (reminder == null) return;
@@ -7686,7 +7699,7 @@ public class MainActivity extends Activity {
         sa.urtv.home.setup.HomeState.startIsFine(this);   // 4.4: a key came: this start of the TV is not a short one (ShortStarts)
         if (!remoteKeyed) { remoteKeyed = true; if (nudgeIsRemote) updateHomeNudge(false); }   // 4.4 (R-594): a key came: the remote lives
         if (e.getAction() == KeyEvent.ACTION_DOWN) keyedSinceHome = true;   // the person has moved: their place is kept from now on
-        if (eid != null) eid.pressed();   // somebody is doing something: the greeting waits for a quiet moment
+        if (eid != null) { eid.pressed(); school.pressed(); }   // somebody is doing something: the greeting waits for a quiet moment
         if (e.getAction() != KeyEvent.ACTION_DOWN || !DebugFlags.on(this, "keytrace")) return dispatchKey(e);
         KeyTrace trace = KeyTrace.begin(this, e);   // debug only: where the time of this key goes (dock.sh debug keytrace on)
         boolean r = dispatchKey(e);
@@ -7744,7 +7757,7 @@ public class MainActivity extends Activity {
             }
             return true;
         }
-        if (eid != null && eid.key(e, above())) return true;   // «العيد»: the greeting's arrows and Back; every other key as it was
+        if (eid != null && (school.key(e, above()) || eid.key(e, above()))) return true;   // «العيد» and «صباح المدرسة»: the greeting's arrows and Back; every other key as it was
         if (guestsUp()) {   // «وضع الضيوف»: the guests' screen has the arrows, OK and Back only
             if (e.getKeyCode() == KeyEvent.KEYCODE_BACK && backExitTakes(e)) return true;
             return guests.key(e) || guests.arrow(e, above()) || super.dispatchKeyEvent(e);

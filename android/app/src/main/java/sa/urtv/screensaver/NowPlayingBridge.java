@@ -47,6 +47,29 @@ final class NowPlayingBridge {
         return GuestsMask.on(app) ? "" : KhatmaStore.next(app);
     }
 
+    private static final ShortAsk<String> SCHOOL = new ShortAsk<>();
+
+    /** 4.5 «صباح المدرسة»: what the home says of this minute (its SchoolNow), "" when it does not answer; {@code asked} is "day=..&min=..", numbers only. Asked by the page once a minute in its minutes */
+    @JavascriptInterface
+    public String school(String asked) {
+        if (asked == null || !asked.matches("[a-z0-9=&.-]{1,120}") || GuestsMask.on(app)) return "";
+        String s = SCHOOL.ask(() -> {
+            try (Cursor q = app.getContentResolver().query(Uri.parse("content://sa.urtv.home.nowplaying/school?" + asked), null, null, null, null)) {
+                return q != null && q.getColumnIndex("now") == 0 && q.moveToFirst() ? q.getString(0) : "";   // an older home answers with another row
+            } catch (RuntimeException e) { return ""; }
+        }, ASK_MS);
+        return s == null ? "" : s;
+    }
+
+    /** a press on that page: gone, today or never (the home checks the word) */
+    @JavascriptInterface
+    public void schoolPress(String what, int day, int leave) {
+        final android.os.Bundle b = new android.os.Bundle();
+        b.putLong("day", day);
+        b.putInt("leave", leave);
+        new Thread(() -> { try { app.getContentResolver().call(Uri.parse("content://sa.urtv.home.nowplaying"), "school_press", what, b); } catch (RuntimeException ignored) { } }, "school-press").start();   // never on the page's thread
+    }
+
     /** An adhan for a prayer is playing in the launcher: {"live":true,"prayer":4,"any":false}; live false otherwise (or the launcher is not there). */
     static JSONObject adhanState(Context c) {
         JSONObject o = new JSONObject();

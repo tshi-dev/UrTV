@@ -55,7 +55,9 @@ final class EidMask {
         try {
             q = c.getContentResolver().query(Uri.parse("content://sa.urtv.home.nowplaying/eid"), null, null, null, null);
             if (q == null) return GuestsMask.homeHere(c) ? null : "";   // it is here and cannot answer now (it is being updated, or could not start): as it last said
-            return !q.moveToFirst() || q.getColumnIndex("eid") < 0 ? "" : q.getString(q.getColumnIndex("eid"));
+            boolean row = q.moveToFirst();
+            SchoolMask.keep(c, row && q.getColumnIndex("school") >= 0 && q.getInt(q.getColumnIndex("school")) == 1);   // «صباح المدرسة» comes with it: one question a minute, not two
+            return !row || q.getColumnIndex("eid") < 0 ? "" : q.getString(q.getColumnIndex("eid"));
         } catch (RuntimeException e) {
             return null;
         } finally { if (q != null) q.close(); }

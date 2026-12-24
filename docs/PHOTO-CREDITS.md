@@ -245,3 +245,9 @@ looked at before it was picked (`photos/covers/sheet-<id>.jpg` shows a pack as i
 | File | Title | Author | Licence |
 |---|---|---|---|
 | rijal-almaa.webp | [Rijal Almaa village 2021](https://commons.wikimedia.org/wiki/File:Rijal_Almaa_village_2021.jpg) | Richard Mortel | CC BY 2.0 ([licence](https://creativecommons.org/licenses/by/2.0); cropped to 16:9 and resized to 1920×1080) |
+
+## The school morning (4.5 «صباح المدرسة»), in both apps: assets/school
+
+| File | Title | Author | Licence |
+|---|---|---|---|
+| school/dunes.jpg | [Sand Dunes sa](https://commons.wikimedia.org/wiki/File:Sand_Dunes_sa.jpg) | Meshari Alawfi | CC BY 4.0 ([licence](https://creativecommons.org/licenses/by/4.0); cropped to 16:9 and resized to 1920×1080) |

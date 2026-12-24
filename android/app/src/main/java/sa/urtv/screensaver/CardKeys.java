@@ -27,7 +27,7 @@ final class CardKeys {
             return true;
         }
         asked = web;
-        web.evaluateJavascript("!!(window.reminderKey&&reminderKey('" + (r == ReminderKeys.OK ? "ok" : r == ReminderKeys.MOVE ? "move" : e.getKeyCode() == KeyEvent.KEYCODE_BACK ? "back" : "away") + "'))", v -> {
+        web.evaluateJavascript("!!(window.reminderKey&&reminderKey('" + (r == ReminderKeys.OK ? "ok" : r == ReminderKeys.MOVE ? "move" : away(e.getKeyCode())) + "'))", v -> {
             if (asked != web) return;   // passed already, or another page's
             asked = null;
             if ("true".equals(v)) return;
@@ -36,4 +36,7 @@ final class CardKeys {
         });
         return true;
     }
+
+    /** the keys that put a card away, by name: «صباح المدرسة» has ▲ ▼ of its own, a card takes them as any other */
+    private static String away(int key) { return key == KeyEvent.KEYCODE_BACK ? "back" : key == KeyEvent.KEYCODE_DPAD_UP ? "up" : key == KeyEvent.KEYCODE_DPAD_DOWN ? "down" : "away"; }
 }
