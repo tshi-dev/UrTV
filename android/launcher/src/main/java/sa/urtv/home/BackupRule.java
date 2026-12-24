@@ -151,7 +151,7 @@ public final class BackupRule {
      * buttons (an empty list would take the other TV's away), nor «ابدأ بـ» already answered: it would be asked again.
      */
     private static boolean mayUnset(String section, String key) {
-        return !DUAS.equals(section) && !TAUGHT.equals(section) && allowed(section).containsKey(key) && !"startSeen".equals(key) && !key.startsWith("khatma");   // a khatma begun after the copy was made is not taken away by it
+        return !DUAS.equals(section) && !TAUGHT.equals(section) && allowed(section).containsKey(key) && !"startSeen".equals(key) && !key.startsWith("khatma");   // names and days are never emptied by a copy (keepsOurs says what else stays)
     }
 
     /** the allowed keys that hold nothing here; a prefix stands for its keys that are not in the file. One that holds a value the file leaves out is not named */
@@ -367,6 +367,7 @@ public final class BackupRule {
             if (TAUGHT.equals(sec.getKey()) && otherModel(now, file)) continue;
             for (Map.Entry<String, Object> e : sec.getValue().entrySet()) {
                 if (TAUGHT.equals(sec.getKey()) && e.getKey().equals("model")) continue;
+                if (SAVER.equals(sec.getKey()) && keepsOurs(e.getKey(), have, sec.getValue())) continue;
                 Object before = have.get(e.getKey());
                 if (!e.getValue().equals(before)) out.add(new Change(sec.getKey(), e.getKey(), before, e.getValue()));
             }
@@ -380,6 +381,26 @@ public final class BackupRule {
             }
         }
         return out;
+    }
+
+    /**
+     * 4.5 «ختمة البيت»: what a copy never takes from this TV: the khatma it has now, running or finished and not ended yet (the copy's comes only when it is that very one and further
+     * on: its changes are numbered), and a day of the ones before it.
+     */
+    private static boolean keepsOurs(String key, Map<String, ?> have, Map<String, Object> file) {
+        if (!key.startsWith("khatma")) return false;
+        if (key.equals("khatmaPast") && !KhatmaRule.past(text(file, key)).startsWith(KhatmaRule.past(text(have, key)))) return true;
+        KhatmaRule.State ours = KhatmaRule.parse(text(have, "khatma")), theirs = KhatmaRule.parse(text(file, "khatma"));
+        return ours.active() && !(theirs.id.equals(ours.id) && theirs.rev > ours.rev);
+    }
+
+    private static String text(Map<String, ?> m, String key) { Object v = m == null ? null : m.get(key); return v instanceof String ? (String) v : ""; }
+
+    /** the file has a khatma, another than the TV's, and the TV's stays: the screen says so */
+    public static boolean khatmaStays(Map<String, Map<String, ?>> now, Read file) {
+        Map<String, Object> f = file.values.get(SAVER);
+        Map<String, ?> have = now == null ? null : now.get(SAVER);
+        return KhatmaRule.parse(text(f, "khatma")).active() && !text(f, "khatma").equals(text(have, "khatma")) && keepsOurs("khatma", have, f);
     }
 
     /** the file has taught buttons of another model of TV (or says none): they are not taken, and the screen says so */

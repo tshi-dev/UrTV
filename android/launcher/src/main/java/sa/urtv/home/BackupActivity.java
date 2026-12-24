@@ -209,11 +209,11 @@ public class BackupActivity extends Activity implements PrivateScreen {
             BackupRule.Read r = BackupRule.decode(text);
             Map<String, Map<String, ?>> here = r.ok() ? Backup.now(this) : null;
             List<BackupRule.Change> changes = r.ok() ? BackupRule.changes(here, r) : null;
-            boolean otherTv = r.ok() && BackupRule.otherModel(here, r);
+            boolean otherTv = r.ok() && BackupRule.otherModel(here, r), khatmaStays = r.ok() && BackupRule.khatmaStays(here, r);
             main.post(() -> {
                 if (done(said)) return;
                 if (!r.ok()) { first(why(r.error)); return; }
-                showChanges(changes, from, r, otherTv, said);
+                showChanges(changes, from, r, otherTv, khatmaStays, said);
             });
         });
     }
@@ -227,7 +227,7 @@ public class BackupActivity extends Activity implements PrivateScreen {
         }
     }
 
-    private void showChanges(List<BackupRule.Change> changes, String from, BackupRule.Read r, boolean otherTv, String said) {
+    private void showChanges(List<BackupRule.Change> changes, String from, BackupRule.Read r, boolean otherTv, boolean khatmaStays, String said) {
         page(S.t("راح يتغيّر"));
         if (said != null) col.addView(text(said, 17, "Medium", GOLD), row(dp(12)));
         // the file's name on its own left-to-right line, its date on its own line in words (never the two in one mixed line)
@@ -237,6 +237,7 @@ public class BackupActivity extends Activity implements PrivateScreen {
         col.addView(source, row(dp(when.isEmpty() ? 16 : 4)));
         if (!when.isEmpty()) col.addView(text(when, 14, "Regular", DIM), row(dp(16)));
         if (otherTv) col.addView(text(S.t("الأزرار اللي علّمتها ما ترجع: هذا تلفزيون من نوع ثاني."), 14, "Regular", DIM), row(dp(16)));
+        if (khatmaStays) col.addView(text(S.t("ختمة البيت تبقى مثل ما هي الحين."), 14, "Regular", DIM), row(dp(16)));
         if (changes.isEmpty()) {
             col.addView(text(S.t("النسخة نفس إعداداتك الحالية، ما فيه شي يتغيّر."), 17, "Regular", TEXT), row(0));
             View back = card(S.t("رجوع"), v -> first(null));
