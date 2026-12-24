@@ -65,6 +65,10 @@ public class SafeActivity extends Activity {
     private int stage, asks, left, next = OWN_S;   // asks: the page changed, what was on its way for the one before is dropped; next: how long the count is when the page is seen again
     private boolean up, front, paused, owed, family = true;   // family: something is behind the PIN (until it is known, yes); owed: ours was not asked for yet, something is over this page
 
+    /** the homes of the TV that were opened from this page and did not stay ("package/class"), and the one opened last */
+    private final java.util.Set<String> gone = new java.util.HashSet<>();
+    private String sent;
+
     @Override protected void attachBaseContext(android.content.Context b) {
         S.reread(b);   // the language of now: this process may be older than the last change
         super.attachBaseContext(S.box(b));
@@ -80,6 +84,7 @@ public class SafeActivity extends Activity {
         Digits.reread(this);
         handler.removeCallbacksAndMessages(null);
         asks++;
+        gone.clear();
         if (getIntent().getBooleanExtra(APPS, false)) { apps(); return; }
         final boolean tried = !again && getIntent().getBooleanExtra(TRIED, false), home = getIntent().getBooleanExtra(HOME, false);
         if (tried) own(); else repairing();
@@ -250,6 +255,7 @@ public class SafeActivity extends Activity {
         stage = LEAVES;
         final ComponentName c = stockHome();
         if (c == null) { none(S.tv(NO_STOCK)); return; }
+        sent = c.getPackageName() + "/" + c.getClassName();
         final int mine = asks;
         final Runnable open = new Runnable() {
             private boolean done;
@@ -257,7 +263,7 @@ public class SafeActivity extends Activity {
                 if (done || mine != asks || isFinishing() || isDestroyed()) return;
                 done = true;
                 try { startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setComponent(c).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
-                catch (RuntimeException e) { none(S.tv(NO_STOCK)); return; }
+                catch (RuntimeException e) { missed(); return; }
                 came(mine, 2);
             }
         };
@@ -272,9 +278,16 @@ public class SafeActivity extends Activity {
         handler.postDelayed(() -> {
             if (!up || mine != asks) return;
             if (!front && waits > 1) { came(mine, waits - 1); return; }
-            String off = disabledStock();
-            none(off == null ? S.tv(NO_STOCK) : manual(off));
+            missed();
         }, STOCK_COMES_MS);
+    }
+
+    /** R-764: that home did not open, or closed itself at once: the TV's next one, and only when none is left the apps and the way by hand */
+    private void missed() {
+        gone.add(sent);
+        if (stockHome() != null) { launch(); return; }
+        String off = disabledStock();
+        none(off == null ? S.tv(NO_STOCK) : manual(off));
     }
 
     /** the TV's own home does not open: the apps are here, with what is to do by hand */
@@ -341,6 +354,7 @@ public class SafeActivity extends Activity {
     private void again() {
         handler.removeCallbacksAndMessages(null);
         final int mine = ++asks;
+        gone.clear();
         repairing();
         final Context app = getApplicationContext();
         HOMES.execute(() -> quiet(() -> { restedAt = 0; CrashLoopStore.again(app, HomeCare.wake(app)); on(mine, this::tryOurs); }));
@@ -430,12 +444,10 @@ public class SafeActivity extends Activity {
 
     private ComponentName stockHome() {
         List<ResolveInfo> homes = getPackageManager().queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0);
-        for (ResolveInfo r : homes) {
-            if (r.activityInfo == null) continue;
-            if (!StockHome.real(r.activityInfo.packageName, r.activityInfo.name)) continue;   // never ours, the setup wizard or a Settings stand-in (as the setup's otherHome)
-            return new ComponentName(r.activityInfo.packageName, r.activityInfo.name);
-        }
-        return null;
+        List<String> names = new java.util.ArrayList<>();
+        for (ResolveInfo r : homes) if (r.activityInfo != null) names.add(r.activityInfo.packageName + "/" + r.activityInfo.name);
+        String n = StockHome.next(names, gone);   // never ours, the setup wizard or a Settings stand-in (as the setup's otherHome), nor one that was opened in vain
+        return n == null ? null : ComponentName.unflattenFromString(n);
     }
 
     private TextView text(String s, int sp) { return PlainLook.text(this, s, sp); }
