@@ -329,8 +329,8 @@ public class DominoActivity extends GameActivity {
             }
             if (b != -1) {
                 String w = b == DominoGame.DRAW ? S.t("سحب") : S.t("تمرير");
-                root.addView(pill(w, 42, true, true), at(380, 86, 88, ROW_Y - 9));
-                TextView why = text(b == DominoGame.DRAW ? S.t("ما عندك حجر يركب، اسحب") : S.t("ما عندك حجر يركب ولا سحب، مرّر"), 38, GameLook.WHITE, false); root.addView(why, at(760, 60, 490, ROW_Y + 6));
+                root.addView(pill(w, 42, true, true), at(380, 86, 770, ROW_Y + 6));   // in the middle under the stones: the reason stands before it, the line of keys ends well before it
+                TextView why = text(b == DominoGame.DRAW ? S.t("ما عندك حجر يركب، اسحب") : S.t("ما عندك حجر يركب ولا سحب، مرّر"), 38, GameLook.WHITE, false); root.addView(oneLine(why, 640), at(650, 60, 96, ROW_Y + 6));
             } else if (said != null) root.addView(text(said, 42, GameLook.WHITE, true), at(1000, 62, 96, ROW_Y + 2));
             root.addView(text(target, 38, GameLook.PALE, false), atEnd(260, 60, 96, ROW_Y + 6));
             if (left != null) root.addView(text(left, 38, GameLook.PALE, false), atEnd(250, 60, 96 + 260 + 24, ROW_Y + 6));

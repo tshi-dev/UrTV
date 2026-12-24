@@ -137,4 +137,7 @@ most = 7 + 14   # two players: seven stones and the whole boneyard
 check("R-835: a stone of the hand is 90 px a half, 180 high (it was 64), up to seventeen of them", m is not None and C["HAND_U"] >= 90 and size(17) == C["HAND_U"], C["HAND_U"])
 check("R-835: the most a hand can hold, 21, still stands whole in one row, and each is bigger than any stone was before", m is not None and size(most) >= 70 and most * size(most) * 9 / 8 <= 1728.01, size(most))
 check("R-835: they stand between the table and the line under them, and touch neither", C["TABLE_Y"] + C["TABLE_H"] <= C["HAND_Y"] and C["HAND_Y"] + 2 * C["HAND_U"] < C["ROW_Y"], C)
+b = re.search(r"at\((\d+), (\d+), (\d+), ROW_Y ([+-]) (\d+)\)\)", dom[dom.index("S.t(\"تمرير\");\n"):]); bw, bh, bx, by = int(b.group(1)), int(b.group(2)), int(b.group(3)), C["ROW_Y"] + int(b.group(4) + b.group(5))
+keys_y = int(re.search(r"root\.addView\(row, at\(-1, 48, hintsAt, (\d+)\)\);", kit).group(1))
+check("R-835: «سحب» and «تمرير» touch neither the stones over them nor the line of keys (which ends before 700), nor the count of stones left at the other end", by >= C["HAND_Y"] + 2 * C["HAND_U"] + 8 and (by + bh + 4 <= keys_y or bx >= 750) and bx + bw <= 1920 - 380 - 250 and by + bh <= 1026, (bx, by, bw, bh, keys_y))
 sys.exit(1 if failed else 0)
