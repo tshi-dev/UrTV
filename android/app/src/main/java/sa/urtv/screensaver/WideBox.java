@@ -122,6 +122,7 @@ final class WideBox {
         final ScrollView s = new ScrollView(c);
         s.setFocusable(false);
         s.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> { boolean more = v.canScrollVertically(1) || v.canScrollVertically(-1); if (v.isFocusable() != more) v.post(() -> v.setFocusable(more)); });
+        s.setOnFocusChangeListener((v, has) -> v.setBackground(has ? GlassPaint.fill(c, 0, 14, look.focus) : null));   // the D-pad is on the words: seen
         s.addView(col, new FrameLayout.LayoutParams(-1, -2));
         return s;
     }

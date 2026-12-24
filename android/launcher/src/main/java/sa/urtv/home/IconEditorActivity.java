@@ -114,7 +114,7 @@ public final class IconEditorActivity extends Activity {
         previewBox.setFocusable(true);
         previewBox.setPadding(dp(14), dp(14), dp(14), dp(14));
         previewBox.setBackground(frame(dp(36)));
-        previewBox.setContentDescription(S.t("المعاينة: اضغط موافق ثم الأسهم لتحريك الصورة"));
+        previewBox.setContentDescription(S.t("المعاينة: اضغط اختيار ثم الأسهم لتحريك الصورة"));
         preview = new ImageView(this);
         previewBox.addView(preview, new FrameLayout.LayoutParams(dp(176), dp(176), Gravity.CENTER));
         previewBox.setOnClickListener(v -> setMoving(!moving));
@@ -123,7 +123,7 @@ public final class IconEditorActivity extends Activity {
         pp.topMargin = dp(20);
         left.addView(previewBox, pp);
         TextView hint = label(12, look.sub);
-        hint.setText(S.t("موافق على المعاينة ثم الأسهم لتحريك الصورة"));
+        hint.setText(S.t("اختيار على المعاينة ثم الأسهم لتحريك الصورة"));
         hint.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(dp(220), -2);
         hp.topMargin = dp(10);
@@ -223,7 +223,7 @@ public final class IconEditorActivity extends Activity {
     private void setMoving(boolean m) {
         moving = m;
         previewBox.setActivated(m);
-        if (m) Toast.makeText(this, S.t("حرّك بالأسهم، وموافق للإنهاء"), Toast.LENGTH_SHORT).show();
+        if (m) Toast.makeText(this, S.t("حرّك بالأسهم، واختيار للإنهاء"), Toast.LENGTH_SHORT).show();
     }
 
     /** the preview drawn again off the main thread; only the newest render shows */

@@ -1320,7 +1320,7 @@ final class SetupEngine {
         String stock = stockHome(was.home);
         if (stock == null) return failed("لم يقل التلفزيون قائمة تطبيقاته، فلم نمسّ الشاشة الرئيسية. جرّب التراجع مرة ثانية.");
         if (!stock.isEmpty()) {
-            if (!homes.back(was, stock, journalHolder(stock), true)) problems.add(triedAgain() ? "لم نتأكد من رجوع الشاشة الرئيسية الأصلية؛ تركنا مفتاح الأمان يعيد المحاولة. إن لم تظهر فاضغط تراجع مرة ثانية."
+            if (!homes.back(was, stock, journalHolder(stock), true)) problems.add(triedAgain() ? "ما تأكدنا أن الشاشة الأصلية رجعت، ونعيد المحاولة وحدنا. إذا ما ظهرت اضغط تراجع مرة ثانية."
                 : "لم نتأكد من رجوع الشاشة الرئيسية الأصلية. إن لم تظهر فاضغط تراجع مرة ثانية.");
         } else {
             problems.add("ما عرفنا الشاشة الرئيسية الأصلية، فاضغط زر الرئيسية؛ وإن لم يفتح شيء فاختر الشاشة من إعدادات التلفزيون (التطبيقات، التطبيقات الافتراضية).");
@@ -1471,7 +1471,7 @@ final class SetupEngine {
         String stock = stockHome(was.home);   // R-620
         if (stock == null) return failed("لم يقل التلفزيون قائمة تطبيقاته، فلم نمسّ شيئاً. اضغط رجّع واجهة المصنع مرة ثانية.");
         if (!stock.isEmpty()) {
-            if (!homes.back(was, stock, journalHolder(stock), true)) problems.add(triedAgain() ? "لم نتأكد من رجوع الشاشة الأصلية؛ تركنا مفتاح الأمان يعيد المحاولة."
+            if (!homes.back(was, stock, journalHolder(stock), true)) problems.add(triedAgain() ? "ما تأكدنا أن الشاشة الأصلية رجعت، ونعيد المحاولة وحدنا."
                 : "لم نتأكد من رجوع الشاشة الأصلية. اضغط رجّع واجهة المصنع مرة ثانية.");
         } else {
             problems.add("ما عرفنا الشاشة الأصلية؛ اضغط زر الرئيسية، وإن لم يفتح شيء فاختر الشاشة من إعدادات التلفزيون.");

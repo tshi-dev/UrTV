@@ -155,9 +155,9 @@ public class CardsActivity extends MiniPage {
         View f = getCurrentFocus();
         Card c = f instanceof Card ? (Card) f : null;
         boolean mine = c != null && c.kind != null && place < shown.size() && c.kind.equals(shown.get(place));
-        foot.setText(c != null && c.at >= 0 ? S.t("موافق يفتح البطاقات، وعلى شاشتك طوّل الضغط على البطاقة وحرّكها")
-                : c != null && COUNTDOWN.equals(c.kind) ? S.t("موافق يفتحها: تاريخك أنت، أو أقرب المناسبات")
-                : mine ? S.t("هذي في مكانها، وموافق يشيلها")
+        foot.setText(c != null && c.at >= 0 ? S.t("اختيار يفتح البطاقات، وعلى شاشتك طوّل الضغط على البطاقة وحرّكها")
+                : c != null && COUNTDOWN.equals(c.kind) ? S.t("اختيار يفتحها: تاريخك أنت، أو أقرب المناسبات")
+                : mine ? S.t("هذي في مكانها، واختيار يشيلها")
                 : c != null && c.example ? S.t("هذا مثال، وعلى شاشتك تطلع بياناتك أنت")
                 : couch() ? S.t("البطاقة تظهر مثل ما بتشوفها على شاشتك") : S.t("هذا كلام البطاقة الآن، وشكلها على شاشتك حسب التخطيط"));
     }

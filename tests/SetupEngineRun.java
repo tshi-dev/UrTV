@@ -540,7 +540,7 @@ public class SetupEngineRun {
             if (how.equals("gaveUp")) m12.put(HomeBook.Tries.FILE, HomeBook.Tries.CAP + "\n");
             SetupEngine e12 = engine(t12, m12, new Dead(), new ArrayList<>());
             SetupEngine.Result r12 = factory ? e12.restoreFactory() : e12.undo();
-            o12 += " " + how + "=" + r12.status + "," + r12.message.contains("مفتاح الأمان");
+            o12 += " " + how + "=" + r12.status + "," + r12.message.contains("ونعيد المحاولة");
         }
         line("O12" + o12);
         // O4: a role that does not move is not called given back. O5: the TV's own home does not come up: the apps come on all the same, and it is tried again

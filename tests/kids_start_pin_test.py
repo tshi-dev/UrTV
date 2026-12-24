@@ -33,8 +33,8 @@ check("with a PIN: the family screen of the launcher gets «start_kids» (it ask
 check("no PIN (or no answer): nothing is applied, the screen stays, a line says why and the launcher's PIN page opens",
       ks.index('prefs.applyStart("kids")') < ks.index("return;", ks.index('prefs.applyStart("kids")')) < ks.index("Toast.makeText") < ks.rindex("sa.urtv.home.ParentalActivity")
       and "finish()" not in ks[ks.index("return;", ks.index('prefs.applyStart("kids")')):], ks)
-check("the line is translated (Words, saver.tsv)", 'S.n("للصغار يحتاج رمزًا: حط الرمز، ثم اختر للصغار مرة ثانية")' in read(APP / "Words.java")
-      and "للصغار يحتاج رمزًا: حط الرمز، ثم اختر للصغار مرة ثانية\t" in read(ROOT / "i18n/en/saver.tsv"))
+check("the line is translated (Words, saver.tsv)", 'S.n("للصغار يحتاج رمزًا: حط الرمز، ثم اختر شكل للصغار مرة ثانية")' in read(APP / "Words.java")
+      and "للصغار يحتاج رمزًا: حط الرمز، ثم اختر شكل للصغار مرة ثانية\t" in read(ROOT / "i18n/en/saver.tsv"))
 ask = bridge[bridge.index("static Boolean pinAsk("):].split("\n    }\n", 1)[0]
 check("pinAsk: null when the launcher did not answer (never false for no answer), reads only the «set» column of .../pin_set",
       "content://sa.urtv.home.nowplaying/pin_set" in ask and ask.count("return null;") == 2 and "return false" not in ask and 'getColumnIndex("set")' in ask, ask)

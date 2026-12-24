@@ -207,7 +207,7 @@ final class Parental {
                             toast(a, tooMany(r.waitMs));
                             cancelled.run();
                         } else {
-                            toast(a, r.triesLeft > 0 && r.triesLeft < PinStore.TRIES ? S.t("الرمز غلط، باقي %s محاولات", Digits.of(String.valueOf(r.triesLeft))) : S.t("الرمز غلط"));
+                            toast(a, r.triesLeft > 0 && r.triesLeft < PinStore.TRIES ? r.triesLeft == 1 ? S.t("الرمز غلط، باقي محاولة وحدة") : r.triesLeft == 2 ? S.t("الرمز غلط، باقي محاولتين") : S.t("الرمز غلط، باقي %s محاولات", Digits.of(String.valueOf(r.triesLeft))) : S.t("الرمز غلط"));
                             ask(a, before, name, targets, allowed, cancelled);
                         }
                     });

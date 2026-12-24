@@ -83,7 +83,7 @@ input{width:100%;min-height:52px;background:var(--tile)}
   var EN = document.documentElement.lang === 'en';
   var LOC = EN ? 'en-US' : 'ar-SA-u-nu-arab';
   var MSG = {
-    portfolio_closed: 'افتح محفظتي على التلفزيون أولًا، ثم أعد المحاولة.', no_session: 'انتهت الجلسة. اختر أسهل من الجوال على التلفزيون وامسح الرمز مرة ثانية.',
+    portfolio_closed: 'افتح محفظتي على التلفزيون أولًا، ثم أعد المحاولة.', no_session: 'انتهت الجلسة. اضغط زر أسهل من الجوال في التلفزيون وامسح الرمز مرة ثانية.',
     unknown_code: 'ما وجدنا هذا الرمز في ملف الأسعار.', full: 'المحفظة ممتلئة.', bad_request: 'تحقق من الأرقام.', slow_down: 'شوي شوي، طلبات كثيرة.',
     failed: 'ما نجح الحفظ.', wrong: 'الرمز غلط أو انتهى.', busy: 'هناك طلب آخر ينتظر موافقة التلفزيون.', locked: 'وقف التحكم: محاولات غلط كثيرة.'
   };
@@ -272,7 +272,7 @@ input{width:100%;min-height:52px;background:var(--tile)}
   var m = /^#([0-9a-f]{32})$/.exec(location.hash);
   if (m) { history.replaceState(null, '', '/m'); pairToken(m[1]); }
   else if (sess) load();
-  else waiting('افتح محفظتي على التلفزيون واختر أسهل من الجوال، ثم امسح الرمز. أو ادخل من صفحة الجوال ثم اختر محفظتي.', false);
+  else waiting('افتح محفظتي على التلفزيون واضغط زر أسهل من الجوال، ثم امسح الرمز. أو ادخل من صفحة الجوال ثم اختر محفظتي.', false);
 })();
 </script>
 </body>

@@ -28,7 +28,7 @@ public class QuietActivity extends RowScreen {
         };
     }
 
-    @Override String hintText() { return S.t("موافق يغيّر، ويمين ويسار للوقت، ورجوع يرجّعك"); }
+    @Override String hintText() { return S.t("اختيار يغيّر، ويمين ويسار للوقت، ورجوع يرجّعك"); }
 
     static String adhanWord(int p) {
         return p == QuietHours.ADHAN_SILENT ? S.t("صامت") : p == QuietHours.ADHAN_FAJR_ONLY ? S.t("الفجر فقط") : S.t("يُسمع");

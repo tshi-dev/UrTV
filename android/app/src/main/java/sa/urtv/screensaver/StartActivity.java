@@ -226,7 +226,7 @@ public class StartActivity extends Activity {
                     finish();
                     return;
                 }
-                android.widget.Toast.makeText(this, conv("للصغار يحتاج رمزًا: حط الرمز، ثم اختر للصغار مرة ثانية"), android.widget.Toast.LENGTH_LONG).show();
+                android.widget.Toast.makeText(this, conv("للصغار يحتاج رمزًا: حط الرمز، ثم اختر شكل للصغار مرة ثانية"), android.widget.Toast.LENGTH_LONG).show();
                 try { startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.ParentalActivity")); }
                 catch (RuntimeException e) { android.widget.Toast.makeText(this, conv("ثبّت تطبيق تلفزيونك أولاً"), android.widget.Toast.LENGTH_LONG).show(); }
             });

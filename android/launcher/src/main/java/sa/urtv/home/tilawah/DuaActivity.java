@@ -33,7 +33,7 @@ public class DuaActivity extends RowScreen {
         };
     }
 
-    @Override String hintText() { return S.t("موافق يفتح ويعدّل، ومطوّل تسمعه الحين"); }
+    @Override String hintText() { return S.t("اختيار يفتح ويعدّل، ومطوّل تسمعه الحين"); }
 
     // ---- a new one: its sound first, then its page
 

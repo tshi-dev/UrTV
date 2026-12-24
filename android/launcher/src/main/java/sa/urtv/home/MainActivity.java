@@ -5072,7 +5072,7 @@ public class MainActivity extends Activity {
             cardsBefore = homeCard.order();
             if (!homeCard.take(v)) { openCards(homeCard.placeOf(v)); return; }
             v.requestFocus();
-            toast(CouchPlan.SIDES.equals(couch.place) ? S.t("فوق وتحت يحرّكها، وموافق يثبتها") : S.t("يمين ويسار يحرّكها، وموافق يثبتها"));
+            toast(CouchPlan.SIDES.equals(couch.place) ? S.t("فوق وتحت يحرّكها، واختيار يثبتها") : S.t("يمين ويسار يحرّكها، واختيار يثبتها"));
         });
     }
 

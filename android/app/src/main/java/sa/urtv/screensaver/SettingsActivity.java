@@ -529,7 +529,7 @@ public class SettingsActivity extends Activity {
         groupCat = null;
         hint.setVisibility(View.GONE);   // the audit: «اختيار يفتح، ورجوع يرجّعك خطوة» on every screen, over the first row (the remote's keys say it)
         if (cs != null) {   // «كنبة» (the approved picture): one line under the rows, over nothing
-            hint.setText(conv(page != null ? "موافق للاختيار، رجوع للصفحة السابقة" : "موافق للتغيير، رجوع للخروج"));
+            hint.setText(conv(page != null ? "اختيار يحدد، رجوع للصفحة السابقة" : "اختيار للتغيير، رجوع للخروج"));
             hint.setTextColor(CouchStyle.DIM);
             hint.setVisibility(View.VISIBLE);
         }
@@ -887,7 +887,7 @@ public class SettingsActivity extends Activity {
         row("افتح تلاوة وأذان", "القرآن والإذاعات ومواقيت الأذان", R.drawable.ic_play,
             new Runnable() { public void run() { openHome("listen"); } });
         // hiding removes only the button; the help line says where the screen opens from then
-        row("زر تلاوة وأذان", prefs.listenPill() ? "ظاهر" : "مخفي، والأذان والتلاوة تعمل، وتفتح شاشتها من هنا أو من بطاقة يُتلى الآن", R.drawable.ic_eye,
+        row("زر تلاوة وأذان", prefs.listenPill() ? "ظاهر" : "مخفي، والأذان والتلاوة تعمل، وتفتح شاشتها من خيار افتح تلاوة وأذان أو من بطاقة يُتلى الآن", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setListenPill(!prefs.listenPill()); render(); } });
         // #52: the other quick buttons of the home can be hidden too; a hidden one only leaves the row (its page opens from elsewhere: the markets and games by the phone, the Control Center by the Quick Settings key)
         row("زر المصادر", prefs.pillHidden("inputs") ? "مخفي، والمصادر تنفتح من زرّها في الريموت ومن مركز التحكم" : "ظاهر", R.drawable.ic_eye,
@@ -3610,7 +3610,7 @@ public class SettingsActivity extends Activity {
         AlertDialog.Builder d = new Dlg(this).setIcon(R.drawable.ic_shield).setTitle("قبل ما تحذف التطبيق…")
             .setMessage(factoryOff
                 ? "واجهة المصنع معطّلة الحين، وUrTV هو الشاشة الرئيسية. إذا حذفت UrTV وهي معطّلة يبقى التلفزيون بلا شاشة رئيسية، وتطلع شاشة سوداء. رجّع واجهة المصنع أولاً، ثم احذف."
-                : "إذا تخلّصت من واجهة المصنع ثم حذفت UrTV، يبقى التلفزيون بلا شاشة رئيسية وتطلع شاشة سوداء. قبل الحذف رجّع واجهة المصنع من هنا، أو اختر تراجع من إعداد تلفزيوني.")
+                : "إذا تخلّصت من واجهة المصنع ثم حذفت UrTV، يبقى التلفزيون بلا شاشة رئيسية وتطلع شاشة سوداء. وإذا كانت معطّلة، رجّعها قبل الحذف من هنا، أو اختر تراجع من إعداد تلفزيوني.")
             .setNegativeButton("إغلاق", null);
         if (factoryOff) d.setPositiveButton("رجّع واجهة المصنع", (x, w) -> openFactory());
         d.show();
@@ -4139,7 +4139,7 @@ public class SettingsActivity extends Activity {
     /** «صوري»: photos only arrive through the owner's assistant; here the owner picks how they show, or removes them all. */
     private void pickOwn() {
         if (Own.count(this) == 0) {
-            toast("أضف صورك أول من خيار أضف صوري من الجوال (حتى ١٠)");
+            toast("أضف صورك أول من خيار أضف صوري من الجوال");
             return;
         }
         String[] items = {"تُضاف إلى صور التطبيق", "صوري فقط", "للألبوم فقط، خارج دوران الصور", "اختر صورة لحذفها", "حذف كل صوري"};
@@ -5013,7 +5013,7 @@ public class SettingsActivity extends Activity {
      * screen runs leftwards; an English one rightwards: Dir.forwardKey), from −20 to +20; OK puts it back to zero. The text changes where it is, so the focus and the scroll stay.
      */
     private void adjRow(final int k) {
-        final View card = row(PrayerAdj.label(k, prefs.prayerAdj()[k]), "يسار +، يمين −، موافق للتصفير", R.drawable.ic_eye, null);
+        final View card = row(PrayerAdj.label(k, prefs.prayerAdj()[k]), "يسار +، يمين −، اختيار للتصفير", R.drawable.ic_eye, null);
         final TextView name = (TextView) card.findViewWithTag("name");
         final Runnable show = new Runnable() { public void run() { name.setText(conv(PrayerAdj.label(k, prefs.prayerAdj()[k]))); } };
         final int[] tapped = {0};   // a finger or a mouse (Professor-uae's idea): a tap on the card's left or right half is that arrow; 0: the click is OK's

@@ -532,6 +532,8 @@ public class SetupActivity extends Activity {
         S.n("نجرّب الريموت معك دقيقتين وتلفزيونك هو الشاشة الرئيسية. إذا ما خلصت التجربة ترجع الشاشة الأصلية وحدها."),
         S.n("رجّعنا الشاشة الأصلية للتلفزيون وتأكدنا منها."),
         S.n("الشاشة الأصلية لم تُرجَّع، افتح إعداد تلفزيوني"),
+        S.n("ما تأكدنا أن الشاشة الأصلية رجعت، ونعيد المحاولة وحدنا. إذا ما ظهرت اضغط تراجع مرة ثانية."),
+        S.n("ما تأكدنا أن الشاشة الأصلية رجعت، ونعيد المحاولة وحدنا."),
         S.n("لم نتأكد من رجوع الشاشة الرئيسية الأصلية. إن لم تظهر فاضغط تراجع مرة ثانية."),
         S.n("لم نتأكد من رجوع الشاشة الأصلية. اضغط رجّع واجهة المصنع مرة ثانية."),
         S.n("حاولنا إرجاع الشاشة الأصلية ولم نتأكد منها بعد؛ سنعيد المحاولة تلقائياً."),
@@ -823,7 +825,7 @@ public class SetupActivity extends Activity {
         if (whole && usbOn()) add(text(S.t("تقدر تطفي تصحيح USB الحين، والطريقة في التفاصيل."), 14, "Regular", DIM), dp(12));
         LinearLayout both = row();
         TextView again = null;
-        if (full && e.bad) {   // its lines say «اضغط ابدأ مرة ثانية»: the button is here
+        if ((full || r.kind() == null) && e.bad) {   // its lines say «اضغط ابدأ مرة ثانية»: the button is here (no kind: the end of a full run read back after the app was closed)
             again = button(S.t("ابدأ"));
             again.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(false); } });
             both.addView(again, share(1.3f, 0));
@@ -880,10 +882,10 @@ public class SetupActivity extends Activity {
         longer.addView(text(digits(S.t("2. اختر إلغاء تراخيص تصحيح USB.")), 14, "Regular", TEXT), right(dp(4)));
         longer.addView(text(digits(S.t("3. أطفئ تصحيح USB. وإذا بغيت التراجع من هنا، شغّله قبل.")), 14, "Regular", TEXT), right(dp(12)));
         longer.addView(text(S.t("إذا احتجت شي:"), 17, "Medium", TEXT), right(dp(4)));
-        if (homeNotice == null) longer.addView(text(digits(S.t("زر الرئيسية ما فتح تلفزيونك؟ انتظر 5 دقائق ترجع الأصلية وحدها، أو اضغط زر التراجع.")), 14, "Regular", TEXT), right(dp(4)));
-        longer.addView(text(S.t("تطبيق تحتاجه صار موقوف؟ زر التراجع يرجّع كل اللي أوقفناه."), 14, "Regular", TEXT), right(dp(4)));
+        if (homeNotice == null) longer.addView(text(digits(S.t("زر الرئيسية ما فتح تلفزيونك؟ انتظر 5 دقائق ترجع الأصلية وحدها، أو اضغط %s.", undo.getText())), 14, "Regular", TEXT), right(dp(4)));
+        longer.addView(text(S.t("تطبيق تحتاجه صار موقوف؟ اضغط %s ويرجع كل اللي أوقفناه.", undo.getText()), 14, "Regular", TEXT), right(dp(4)));
         longer.addView(text(S.t("انقطع الواي فاي؟ اتصل به من إعدادات التلفزيون ← الشبكة."), 14, "Regular", TEXT), right(dp(4)));
-        longer.addView(text(S.t("تبي التلفزيون زي ما كان؟ شغّل تصحيح USB واضغط زر التراجع."), 14, "Regular", TEXT), right(dp(8)));
+        longer.addView(text(S.t("تبي التلفزيون زي ما كان؟ شغّل تصحيح USB واضغط %s.", undo.getText()), 14, "Regular", TEXT), right(dp(8)));
     }
 
     // ---- the buttons --------------------------------------------------------------------------------------------------------------
@@ -956,7 +958,11 @@ public class SetupActivity extends Activity {
             @Override public void run() { runOnUiThread(new Runnable() { @Override public void run() { show(); } }); }
         });
         SetupRunner.get().screenShown();   // the home need not open this screen again
-        if (mode.equals("start") && usbOn() != usbShown) mode = "";   // back from the TV's settings: the page says so
+        if (mode.equals("start") && usbOn() != usbShown) {   // back from the TV's settings: the page says so
+            mode = "";
+            SetupRunner.End e = SetupRunner.get().end();
+            if (!usbShown && e != null && e.text.startsWith("تصحيح USB مطفأ")) dismissed = e;   // it is on now: the line that says it is off goes
+        }
         show();   // a run started before this screen was opened (or while it was closed) is shown as it is now
     }
 

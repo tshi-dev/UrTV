@@ -293,4 +293,8 @@ for l in out.splitlines():
         if p != want:
             diff.append(f"{c}: java {p} python {want}")
 check("Java and Python read the same placeholders", not diff and out.count("\nP\t") + out.startswith("P\t") >= len(cases) - 1, diff[:5] or run.stderr.decode()[-500:])
+# R-695: the remote's OK key has one name in every hint: «اختيار»
+two = [f"{p.name}: {l.split(chr(9))[0][:70]}" for p in sorted((ROOT / "i18n/en").glob("*.tsv")) for l in p.read_text(encoding="utf-8").splitlines()
+       if re.search(r"\bOK\b", l.split("\t")[-1]) and re.search(r"(?<![ء-ي])و?(موافق|حسن[ًا]+)(?![ء-ي])", l.split("\t")[0])]
+check("R-695: no hint calls the OK key «موافق» or «حسنًا»", not two, two[:5])
 sys.exit(1 if failed or run.returncode != 0 or "FAIL" in out else 0)

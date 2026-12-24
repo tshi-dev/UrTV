@@ -97,7 +97,7 @@ public final class Box {
             boolean read = scroll.overflows();   // a stop of the D-pad only while there are words to read: else an unseen focus
             View now = page.findFocus();
             if (now != scroll) scroll.setFocusable(read);
-            if (!read && (now == scroll || now == null) && scroll.then != null && scroll.then.isShown()) scroll.then.requestFocus();   // the focus was given to the words before the page was laid out, or fell off a button drawn again (the update's page, 24 Dec 2026)
+            if (!read && (now == scroll || now == null) && scroll.then != null && scroll.then.isShown() && scroll.then.requestFocus()) scroll.setFocusable(false);   // the focus was given to the words before the page was laid out, or fell off a button drawn again (the update's page, 24 Dec 2026)
         });
     }
 

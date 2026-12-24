@@ -35,7 +35,7 @@ public class IqamaActivity extends RowScreen {
         };
     }
 
-    @Override String hintText() { return S.t("موافق يختار، ويمين ويسار يغيّره وتسمعه، ورجوع يرجّعك"); }
+    @Override String hintText() { return S.t("اختيار يحدد، ويمين ويسار يغيّره وتسمعه، ورجوع يرجّعك"); }
 
     /** the sound's name: «بدون صوت», «نغمة قصيرة», or the sound's own */
     static String soundName(android.content.Context c, String sound) {

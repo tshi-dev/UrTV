@@ -62,8 +62,9 @@ public final class RescueActivity extends Activity {
         } else {
             words.addView(text(S.t("ريموتك ما يشتغل؟"), 30));
             words.addView(text(S.t("نرجّع الشاشة الأصلية للتلفزيون، ويبقى تلفزيونك تطبيق تفتحه من أيقونته."), 17));
-            buttons.addView(back); buttons.addView(button(S.t("إلغاء"), v -> finish()));
-            first = back;
+            Button no = button(S.t("إلغاء"), v -> finish());
+            buttons.addView(back); buttons.addView(no);
+            first = SetupRunner.get().running() ? no : back;   // in the middle of a setup: a stray second OK must not end it
         }
         buttons.addView(button(S.t("إعدادات الشاشة الرئيسية"), v -> settings(Settings.ACTION_HOME_SETTINGS)));
         buttons.addView(button(S.t("إعدادات التلفزيون"), v -> settings(Settings.ACTION_SETTINGS)));
