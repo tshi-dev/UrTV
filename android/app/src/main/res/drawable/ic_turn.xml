@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 4.5 «دور مين؟»: somebody, and the turn that goes round to the next one; drawn here -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M12,7.2 A2.6,2.6 0 1 1 11.99,7.2 Z M7.2,17.2 C7.2,14.6 9.3,13.2 12,13.2 C14.7,13.2 16.8,14.6 16.8,17.2 Z" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:pathData="M3.6,14.4 A8.8,8.8 0 0 1 18.4,5.9" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M21.2,8.6 L16.2,8.3 L19.8,3.6 Z" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:pathData="M20.4,14.4 A8.8,8.8 0 0 1 8.4,20" />
+</vector>

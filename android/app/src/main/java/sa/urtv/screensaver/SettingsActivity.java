@@ -1017,6 +1017,9 @@ public class SettingsActivity extends Activity {
         // 4.5: behind the family PIN, which «الرقابة الأبوية» asks for before it opens it
         row("وقت الأطفال كل يوم", "كم يتفرّجون كل يوم، ويمشي وحده", R.drawable.ic_clock,
             new Runnable() { public void run() { openKidsTime(); } });
+        // 4.5: the home's own page (TurnActivity), a face of its watching time; nothing of it is seen anywhere until names are chosen there
+        row("دور مين؟", "أسماء البيت بالدور، ومين بعده", R.drawable.ic_turn,
+            new Runnable() { public void run() { openHomePage("TurnActivity"); } });
         row("الرقابة الأبوية", "رمز يقفل التطبيقات والإعدادات، ووضع الأطفال", R.drawable.ic_lock,
             new Runnable() { public void run() { openParental(); } });
         row("تصفية المواقع", "تفعيل أو إيقاف، ويرجع الإعداد القديم تلقائياً", R.drawable.ic_eye,

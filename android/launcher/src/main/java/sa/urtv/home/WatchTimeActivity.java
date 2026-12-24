@@ -219,12 +219,13 @@ public class WatchTimeActivity extends Activity {
         fp.setMarginStart(ui.px(-14));   // the switch stands under the first box; its white field reaches a little past it
         panel.addView(foot, fp);
         if (WatchTime.lost(this)) soft(S.t("خلص وقت الأطفال لأن التلفزيون انطفى أكثر من ساعة"));
-        View off = cannot();
+        View off = cannot(), last = turns(off != null ? off : turn);
+        if (off != null && last != null) off.setNextFocusDownId(last.getId());
         WatchChip.row(null, turn, row);
         turn.setNextFocusUpId(row[focus].getId());
         turn.setNextFocusLeftId(turn.getId());
         turn.setNextFocusRightId(turn.getId());
-        turn.setNextFocusDownId(off == null ? turn.getId() : off.getId());
+        turn.setNextFocusDownId((off != null ? off : last != null ? last : turn).getId());
         if (off != null) off.setNextFocusUpId(turn.getId());
         today(foot, turn, row[focus]);
         for (WatchChip w : row) w.setOnFocusChangeListener((v, has) -> { if (has) turn.setNextFocusUpId(v.getId()); });
@@ -273,6 +274,24 @@ public class WatchTimeActivity extends Activity {
         t.setOnClickListener(v -> Parental.guard(this, adhan, "إعدادات التلفزيون", ParentalPolicy.targets(ParentalPolicy.SLEEP_ACCESSIBILITY, null),
                 () -> { try { startActivity(Extras.intent(this, "sleep")); } catch (RuntimeException ignored) { } }, () -> { }));
         return t;
+    }
+
+    /** «دور مين؟» (TurnActivity), a face of this time: the last and the smallest thing here, under all that was here before it. {@code up}: what stands over it. Null for guests, and for the children while nobody takes turns */
+    private View turns(View up) {
+        TurnRule.State t = WatchTime.turn(this);
+        if (over || Guests.on(this) || !t.on && WatchTime.theirs(this)) return null;
+        final TextView w = soft(t.on && (t.runs || t.minutes == 0) ? S.t("الحين دور %s", TurnRule.on(t).name) : S.t("دور مين؟"));
+        w.setBackground(round(WatchChip.FILL, 24));
+        w.setId(View.generateViewId());
+        w.setFocusable(true);
+        w.setClickable(true);
+        w.setNextFocusLeftId(w.getId());
+        w.setNextFocusRightId(w.getId());
+        w.setNextFocusUpId(up.getId());
+        w.setNextFocusDownId(w.getId());
+        w.setOnFocusChangeListener((v, has) -> { v.setBackground(round(has ? WatchChip.WHITE : WatchChip.FILL, 24)); w.setTextColor(has ? WatchChip.INK : WatchChip.SOFT); });
+        w.setOnClickListener(v -> { startActivity(new Intent(this, TurnActivity.class)); finish(); });
+        return w;
     }
 
     /** one soft line under the rest */
@@ -356,7 +375,7 @@ public class WatchTimeActivity extends Activity {
         row[3] = over ? chip(4, S.t("بدون وقت"), S.t("التلفزيون يفتح عادي"), () -> { WatchTime.stop(this); finish(); })
                 : chip(4, S.t("أوقف الوقت"), S.t("التلفزيون ما ينطفي"), () -> parent(() -> { WatchTime.stop(this); finish(); }));
         chips(row);
-        WatchChip.row(null, null, row);
+        WatchChip.row(null, turns(row[1]), row);
         tell();
         WatchChip.focus(row[1]);
     }

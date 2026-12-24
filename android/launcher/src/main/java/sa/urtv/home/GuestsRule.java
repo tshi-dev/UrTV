@@ -67,6 +67,7 @@ final class GuestsRule {
         {"page:TasksActivity", HIDDEN, "tasks"}, {"page:TaskReminderActivity", HIDDEN, "tasks"}, {"page:MarketsActivity", HIDDEN, "their shares and what they hold of them"},
         {"page:MessageActivity", HIDDEN, "messages and drawings from the phone"}, {"page:PhotoAddActivity", HIDDEN, "their own photos"}, {"page:WatchNextActivity", HIDDEN, "continue watching"},
         {"page:KhatmaActivity", HIDDEN, "the family's names and their parts; from the phone too (KhatmaPhone)"},
+        {"page:TurnActivity", HIDDEN, "the family's names, and whose turn it is; the phone does not say it either (WatchPhone)"},
         {"page:RamadanActivity", STAYS, "settings"},
         {"page:GuestsActivity", STAYS, "the mode's own page (the family PIN when one is set)"},
         {"page:AllAppsActivity", STAYS, "the apps"}, {"page:MatchesActivity", STAYS, "matches"}, {"page:ZadhmActivity", STAYS, "an app's page"},
