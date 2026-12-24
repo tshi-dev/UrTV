@@ -317,6 +317,7 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     مثال للوكيل: optimize/saver.sh countdown <YYYY-MM-DD> '<name>'
     مثال للوكيل: optimize/saver.sh slot countdown  (`countdown clear` removes it)
       القيم المقبولة: fasting
+    مثال للوكيل: optimize/saver.sh countdown more salary,citizen,school  (one or more of the three; `none` = none of them; the own date of `countdown <YYYY-MM-DD>` stays beside them)
 ——— شريط السنة تحت الساعة [شاشة التوقف]
     مثال للوكيل: optimize/saver.sh yearstrip on  (`off` = the default)
 ——— المناسبة القادمة [شاشة التوقف]

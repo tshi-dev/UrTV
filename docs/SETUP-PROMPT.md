@@ -460,7 +460,7 @@ optimize/saver.sh clockface <digits or hands>    # ONLY if I asked for a clock w
 optimize/saver.sh mkstyle <arrows or prices>      # ONLY if I asked to see the prices, not just arrows (default arrows: leave it)
 optimize/saver.sh stocks <Tadawul codes and US tickers, e.g. 2222 1120 AAPL>   # ONLY with card stocks: my watchlist, up to 8 (default 2222 1120 7010 2010: leave it)
 optimize/saver.sh slot <matches, weather, fasting, countdown, markets or none>   # ONLY if I asked what the bottom-left slot shows (default matches: leave it; with no team it shows the weather by itself)
-optimize/saver.sh countdown <YYYY-MM-DD> '<name>'   # ONLY if I asked for a countdown (also: slot countdown); "countdown clear" removes it
+optimize/saver.sh countdown <YYYY-MM-DD> '<name>'   # ONLY if I asked for a countdown (also: slot countdown); "countdown clear" removes it; `countdown more salary,citizen,school` = the salary, حساب المواطن and the school breaks beside it
 optimize/dock.sh key <button> <pkg>               # ONLY if I asked a remote button to open another app (`optimize/dock.sh key` lists this remote's buttons; default: as before, leave it); over other apps it needs «إضافات تلفزيونك» (`optimize/dock.sh extras-setup`)
 optimize/dock.sh key learn                        # ONLY if I want a button that list does not have: the TV waits 10 seconds for my press, then I choose on the TV what it opens (`key list`, `key forget CODE:SCAN`)
 # own photos (only if I ask, or say yes to the offer in step 7): optimize/photos.sh add FILE... | list | del N | clear | mode mix|only|album | show
