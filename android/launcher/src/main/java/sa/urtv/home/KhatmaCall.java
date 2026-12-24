@@ -44,7 +44,7 @@ public final class KhatmaCall {
             Got g = new Got(b, HijriShift.fromFragment(cfg == null ? null : cfg.fragment), Eid.said(c));
             if (KhatmaRule.OK.equals(g.word) && how != null) {   // the cards behind, and the TV's page when a phone changed it
                 ConfigSnapshot.expire();
-                c.sendBroadcast(new Intent(HomeCard.CHANGED).setPackage(c.getPackageName()));
+                c.sendBroadcast(new Intent(HomeCard.CHANGED).putExtra(HomeCard.SETTLE, true).setPackage(c.getPackageName()));
             }
             return g;
         } catch (RuntimeException e) { return null; }

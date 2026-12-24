@@ -257,8 +257,14 @@ public class MainActivity extends Activity {
 
     // the cards were changed from the phone while the home screen is in front: follow now, not at the next return
     private final BroadcastReceiver cardsChanged = new BroadcastReceiver() {
-        @Override public void onReceive(Context c, Intent i) { ConfigSnapshot.expire(); if (resumed) { homeCard.refresh(); refreshSideCards(); wireFocus(); } }
+        @Override public void onReceive(Context c, Intent i) {
+            ConfigSnapshot.expire();
+            handler.removeCallbacks(cardsNow);
+            if (i.getBooleanExtra(HomeCard.SETTLE, false)) handler.postDelayed(cardsNow, HomeCard.SETTLE_MS); else cardsNow.run();
+        }
     };
+    private final Runnable cardsNow = this::cardsNow;
+    private void cardsNow() { if (resumed) { homeCard.refresh(); refreshSideCards(); wireFocus(); } }   // not in front: the next return reads it all anyway
 
     // ---------------------------------------------------------------- lifecycle
 
