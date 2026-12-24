@@ -206,7 +206,7 @@ final class CouchClock {
         int[] light = pale ? new int[] {0xFF1B2126, 0xFF2A3238} : new int[] {CouchPlan.alpha(CouchPlan.veil(0, lift), 0xFFFFFF), CouchPlan.alpha(CouchPlan.veil(1, lift), 0xFFF8F8), CouchPlan.alpha(CouchPlan.veil(2, lift), 0xFFF6F1)};
         Shader up = pale ? new LinearGradient(0, top, 0, foot, light, null, Shader.TileMode.CLAMP) : new LinearGradient(0, top, 0, foot, light, CouchPlan.DIGIT_AT, Shader.TileMode.CLAMP);
         if (pale) return up;
-        if (glass == null) return new LinearGradient(0, top, 0, foot, 0xFFD9DCE8, 0xFFFFFFFF, Shader.TileMode.CLAMP);
+        if (glass == null) return new LinearGradient(0, top, 0, foot, LightStart.on() ? 0xFFEBD9E6 : 0xFFD9DCE8, LightStart.on() ? 0xFFFFFAF2 : 0xFFFFFFFF, Shader.TileMode.CLAMP);
         Bitmap small = bright(glass);
         BitmapShader sky = new BitmapShader(small, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
         Matrix m = new Matrix();
