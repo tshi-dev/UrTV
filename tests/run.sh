@@ -458,6 +458,10 @@ python3 tests/adhan_late_test.py   # Hotfix 4.3 «الأذان الساعة 12 �
 python3 tests/clean_update_43_test.py   # a TV that used 4.3's «UrTV النظيف»: every choice of it is there after the update, on and off
 python3 tests/guests_rule_test.py   # 4.5 «وضع الضيوف»: every card, word, page, button, notice and alarm of our apps is decided in GuestsRule; a new one with no decision fails here
 python3 tests/guests_test.py   # 4.5 «وضع الضيوف»: the guests' Wi-Fi leaves the TV in its code only (read back by a decoder), the way back, the PIN
+python3 tests/eid_rule_test.py   # 4.5 «تهنئة العيد»: which day of which Eid it is in this house: the home's rule and the page's side by side over eight years, and the 29th of Ramadan is never announced
+node tests/eid_page.test.mjs   # 4.5 «تهنئة العيد» on the screensaver: the eve from Maghrib, each day by its name, never on the 29th, off by one word, and nothing drawn over the adhan or a reminder
+python3 tests/eid_test.py   # 4.5 «تهنئة العيد»: no network, no setting of the person's written, the name in no address, guests see no name and no photo, nothing it draws runs on, the photos are ours
+python3 tests/eid_gifts_test.py   # 4.5 «العيدية»: the hidden cards are mixed whole, opened once, that day's only; no money, no network, not for guests, and a child's mode opens them but writes none
 python3 tests/friday_place_test.py   # 4.5: a photo's place only when its own title says it; the switch; Friday's line is a plain reminder
 python3 tests/clean_mode_test.py   # 4.4 «الوضع البسيط» (until 4.3 «UrTV النظيف»): a mask over the home; off is the home as it was, for every look; three presses from a fresh TV
 python3 tests/clean_prayer_card_test.py   # the prayer card of «الوضع البسيط» (4.3's «UrTV النظيف») («بطاقة الصلاة»: بدون / سطر تحت التاريخ / بطاقة; «مكان البطاقة»: وسط / تحت الساعة

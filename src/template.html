@@ -2003,6 +2003,7 @@ function tickClock(){
   if(h24) ap.style.display = 'none';   // no ص or م on a 24-hour clock
   else setText(ap, p.h < 12 ? 'ص' : 'م');
   if(CONFIG.yearStrip) renderYearStrip();   // the day may have turned; the clock's width may have changed
+  eidTick();   // 4.5 «تهنئة العيد»
 }
 
 // 4.4 «شكل الساعة: عقارب»: the dial, once; then two attributes a minute, and the bead when the next prayer changes. HandsPlan.java says the same angles for the home
@@ -2065,8 +2066,6 @@ function hijriAt(d){
   const t = Date.UTC(p.y, p.mo - 1, p.d + k, 12);   // noon of the target day: a spring-forward at midnight cannot move it off its day
   return new Date(t - tzOffsetMs(t));
 }
-// the same for a date held as UTC noon of a day
-const hijriUtc = d => CONFIG.hijri ? new Date(d.getTime() + CONFIG.hijri*86400000) : d;
 
 // 4.4 beta 4 (a user: a wrong Gregorian year on the screensaver): the app compares the TV's clock with the network's (ClockCheck); when it is far
 // off, the date line says so instead of a date that is wrong. Nothing changes while it is right or not known (no app, no network yet).
@@ -2630,7 +2629,7 @@ function occasionNow(){
   const now = riyadhParts();
   let val = null, found = {};
   for(let i = 0; i < 400 && !val; i++){
-    const noon = Date.UTC(now.y, now.mo - 1, now.d + i, 12), d = new Date(noon - tzOffsetMs(noon)), h = hijriOf(hijriAt(d));   // the city's noon of each day: steps of 24 hours jump over a day where the clocks change
+    const noon = Date.UTC(now.y, now.mo - 1, now.d + i, 12), d = new Date(noon - tzOffsetMs(noon)), h = houseHijri(dayNo(now.y, now.mo, now.d) + i);   // the city's noon of each day: steps of 24 hours jump over a day where the clocks change
     if(i === 0){
       const o = OCCASIONS.find(o => h.m === o.hm && h.d >= o.hd && h.d < o.hd + o.days);
       if(o){ val = {o, today:true, hy:h.y}; break; }
@@ -2648,8 +2647,30 @@ function occasionNow(){
   return val;
 }
 
-// `raw`: the calendar's own month, without «فرق التاريخ الهجري»
-const hijriMonthNow = raw => hijriOf(raw ? new Date() : hijriAt(new Date())).m;
+// ---- 4.5 «تهنئة العيد»: the eve and the days of both Eids, over the whole screensaver; the home has the same rule in Java (EidRule.java; tests/eid_rule_test.py runs the two side by
+// side). #eid=0: off; #eidoff=1448-10: turned off for that Eid; #eidsaid=YYYY-MM-DD: what they answered to «العيد بكرة؟», the first of Shawwal in this house.
+const dayNo = (y, mo, d) => Math.floor(Date.UTC(y, mo - 1, d, 12) / 864e5), dayOf = n => { const t = new Date(n * 864e5 + 432e5); return [t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()]; };
+const EID_SAID = (m => m ? dayNo(+m[1], +m[2], +m[3]) : 0)(/^(\d{4})-(\d{2})-(\d{2})$/.exec(_Q.get('eidsaid') || ''));
+// THE ONE FUNCTION for every card: the Hijri {y, m, d} of a day (dayNo) as this house keeps it: Umm al-Qura's, «فرق التاريخ الهجري», and their own word around the Eid (EidRule.house)
+function houseHijri(n, shift = CONFIG.hijri, said = EID_SAID){
+  const h = hijriDay(...dayOf(n + shift));
+  if(!said || n < said - 1 || n > said + 3 || h.m !== 9 && h.m !== 10) return h;
+  const k = said - (n - h.d + 1);   // an answer that no longer fits the calendar is not used
+  if(h.m === 9 ? k < 29 || k > 30 : Math.abs(k) > 1) return h;
+  if(n === said - 1) return h.m === 9 ? h : {y: h.y, m: 9, d: 30};
+  return {y: h.y, m: 10, d: n - said + 1};
+}
+// what is drawn, and when, is dist/eid.js (src/eid.js), read only in the days an Eid can be in
+let EID = null, EID_READY = false, EID_HOUR = -1;
+function eidTick(){
+  if(!EID_READY || !PAGE_FULL) return;
+  const p = riyadhParts(), n = dayNo(p.y, p.mo, p.d), h = houseHijri(n);
+  if(EID) EID.tick(p, n);
+  else if((h.m === 9 && h.d > 28 || h.m === 10 && h.d < 4 || h.m === 12 && h.d > 8 && h.d < 14) && EID_HOUR !== p.h){ EID_HOUR = p.h; besideJs('eid', 'EID_BUILD:', () => EID && eidTick()); }   // not there: once more the next hour
+}
+
+// `raw`: the calendar's own month, without «فرق التاريخ الهجري» and without the answer to «العيد بكرة؟»
+const hijriMonthNow = raw => { if(raw) return hijriOf(new Date()).m; const p = riyadhParts(); return houseHijri(dayNo(p.y, p.mo, p.d)).m; };
 function tickOccasion(){
   const elL=document.getElementById('occ-label'),
         elD=document.getElementById('occ-days'),
@@ -3608,7 +3629,7 @@ function fastReasons(hm, hd, wd){
 // the day i days from now: its date (UTC noon), its Hijri day («فرق التاريخ الهجري» in it) and why it is fasted
 function fastAhead(i, now){
   const p = riyadhParts(now), date = new Date(Date.UTC(p.y, p.mo - 1, p.d + i, 12));
-  const u = hijriUtc(date), h = hijriDay(u.getUTCFullYear(), u.getUTCMonth() + 1, u.getUTCDate());
+  const h = houseHijri(dayNo(p.y, p.mo, p.d) + i);   // and the answer to «العيد بكرة؟»: the 30th of a house that said no is a fast
   return {i, date, h, why: fastReasons(h.m, h.d, date.getUTCDay())};
 }
 // The next day to fast from `now`: {key, days (0 = today), day (Hijri), wd, date (UTC noon)}, or null.
@@ -3727,7 +3748,7 @@ function countdownList(){
     const val = [], noon0 = Date.UTC(now.y, now.mo - 1, now.d, 12);
     const all = OCCASIONS.length + (CONFIG.national !== 'off' ? NATIONAL.length : 0);
     for(let i = 0; i < 390 && val.length < all; i++){
-      const noon = noon0 + i * DAY_MS, h = hijriOf(hijriAt(new Date(noon - tzOffsetMs(noon)))), g = new Date(noon);
+      const noon = noon0 + i * DAY_MS, h = houseHijri(dayNo(now.y, now.mo, now.d) + i), g = new Date(noon);
       OCCASIONS.forEach(o => { if(h.m === o.hm && h.d === o.hd && !val.some(x => x.name === o.name)) val.push({name:o.name, n:i, on:noon, hy:o.year ? h.y : 0, moon:true, today:o.today}); });
       if(CONFIG.national !== 'off') NATIONAL.forEach(e => { if(g.getUTCMonth() + 1 === e.mo && g.getUTCDate() === e.d && !val.some(x => x.name === e.short)) val.push({name:e.short, n:i, on:noon, hy:0, moon:false, today:'كل عام والوطن بخير'}); });
     }
@@ -7386,16 +7407,22 @@ function bootMatchPage(){
 let SPORTS = null;
 function loadSportsJs(){
   if(SPORTS || !(CONFIG.matchPage || CONFIG.cards.some(k => SPORT_KINDS.includes(k)) || (CONFIG.teamIds.length && _Q.get('ko') !== '0' && (CONFIG.widget || APP44)))) return;   // 4.5 «المباريات»: the honours
-  const stamp = document.querySelector('meta[name="urtv-build"]').content, f = document.documentElement.lang === 'en' ? 'sports-en.js' : 'sports.js';
+  besideJs('sports', 'SPORTS_BUILD:', () => {
+    if(SPORTS && CONFIG.matchPage){ mpRender(); return; }   // 4.5 the page of «المباريات» uses only its honours part (no card, no alert)
+    if(SPORTS){ renderPanel(false, ...SPORT_KINDS); if(MATCHES_LOADED) SPORTS.load(); }
+  });
+}
+// a script of this very build that stands beside the page: dist/sports.js, dist/eid.js (4.5)
+function besideJs(name, mark, then){
+  const stamp = document.querySelector('meta[name="urtv-build"]').content, f = document.documentElement.lang === 'en' ? name + '-en.js' : name + '.js';
   const urls = [f, 'file:///android_asset/' + f, 'file:///android_asset/web/' + f, 'https://raw.githubusercontent.com/tshi-dev/UrTV/master/dist/' + f];
   const next = i => {
     if(i >= urls.length) return;
     const x = new XMLHttpRequest(), fail = () => next(i + 1);
     x.onload = () => {
-      if(!x.responseText.includes('SPORTS_BUILD:' + stamp + ':')) return fail();   // another build's code: never run against this page
+      if(!x.responseText.includes(mark + stamp + ':')) return fail();   // another build's code: never run against this page
       const sc = document.createElement('script'); sc.textContent = x.responseText; document.head.appendChild(sc);
-      if(SPORTS && CONFIG.matchPage){ mpRender(); return; }   // 4.5 the page of «المباريات» uses only its honours part (no card, no alert)
-      if(SPORTS){ renderPanel(false, ...SPORT_KINDS); if(MATCHES_LOADED) SPORTS.load(); }
+      then();
     };
     x.onerror = x.ontimeout = fail;
     try{ x.open('GET', urls[i]); x.timeout = 8000; x.send(); }catch(e){ fail(); }
@@ -7488,6 +7515,7 @@ function boot(){
   periodic(loadWeather, 30*60*1000);
   cardTimers();
   designInit();   // 4.4 the screensaver's design (info: nothing changes)
+  setTimeout(() => { EID_READY = true; eidTick(); }, OPENS ? 6000 : 1500);   // 4.5 «تهنئة العيد»: over the finished page, never in the app's opening
   loadSchool();   // «إجازات المدارس»: only with #cd=school
   setTimeout(designTick, 2500);   // once the first prayers, weather and slot are in
   setInterval(applyNight, 60*1000);

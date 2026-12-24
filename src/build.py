@@ -660,6 +660,17 @@ def sports_js(stamp, english_page):
     return js if os.environ.get("URTV_JS_COMMENTS") == "keep" else strip_js_comments(js)
 
 
+def eid_js(stamp, english_page):
+    """4.5 dist/eid.js (and eid-en.js): the Eid's greeting, read by the page only in the days an Eid can be in; the same rules as sports.js"""
+    import os
+    js = (ROOT / "src/eid.js").read_text(encoding="utf-8").replace("__BUILD__", stamp)
+    if english_page:
+        js, left = tr.translate(js, tr.load())
+        if left:
+            raise SystemExit("i18n/en/page.tsv has no entry for (src/eid.js): " + " | ".join(left[:10]))
+    return js if os.environ.get("URTV_JS_COMMENTS") == "keep" else strip_js_comments(js)
+
+
 def strip_page_js(html):
     """strip_js_comments on each inline <script> of a page"""
     return re.sub(r"(<script>)(.*?)(</script>)", lambda m: m.group(1) + strip_js_comments(m.group(2)) + m.group(3), html, flags=re.S)
@@ -695,7 +706,7 @@ def main():
         keep = os.environ.get("URTV_JS_COMMENTS") == "keep"
         out.write_text((lambda h: h if keep else strip_page_js(h))(strip_css_comments(page.replace("__BG_SET__", ",\n".join(entries)))), encoding="utf-8")
         print(f"wrote {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out} ({out.stat().st_size / 1e6:.1f} MB)")
-    for name, js in (("sports.js", sports_js(stamp, False)), ("sports-en.js", sports_js(stamp, True))):
+    for name, js in (("sports.js", sports_js(stamp, False)), ("sports-en.js", sports_js(stamp, True)), ("eid.js", eid_js(stamp, False)), ("eid-en.js", eid_js(stamp, True))):
         out = Path(os.environ.get("URTV_DIST") or ROOT / "dist") / name
         out.write_text(js, encoding="utf-8")
         print(f"wrote {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out} ({out.stat().st_size / 1e3:.1f} KB)")

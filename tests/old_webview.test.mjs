@@ -87,7 +87,7 @@ function cssHits(css, where = ''){
   }
   return hits;
 }
-const files = ['dist/tv.html', 'dist/tv-en.html', 'dist/sports.js', 'dist/sports-en.js'];
+const files = ['dist/tv.html', 'dist/tv-en.html', 'dist/sports.js', 'dist/sports-en.js', 'dist/eid.js', 'dist/eid-en.js'];
 for(const f of files){
   const all = read(f), html = f.endsWith('html');
   const sheets = html ? [...all.matchAll(/<style[^>]*>([^]*?)<\/style>/g)].map(m => m[1]) : [...all.matchAll(/st\.textContent = `([^]*?)`/g)].map(m => m[1]);

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 4.5 «تهنئة العيد»: our own drawing, a crescent and the diamond of the Arabic letters' dots -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M11,3a9,9 0,1 0,9.6 11.4a7.2,7.2 0,1 1,-9.6 -11.4zM17.5,4l2.6,2.6l-2.6,2.6l-2.6,-2.6z"/>
+</vector>
