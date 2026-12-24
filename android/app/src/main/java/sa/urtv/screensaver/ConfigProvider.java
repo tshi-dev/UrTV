@@ -48,6 +48,7 @@ import java.util.List;
  *   phone_cities  arg = words           -> cities: the built-in names that match (at most 20)
  *   clean_mask (READ_CONFIG)  extras mask 0|1|2 -> «الوضع البسيط» as the home has it now (CleanMask)
  *   guests_mask (READ_CONFIG)  extras mask 0|1 -> «وضع الضيوف» as the home has it now (GuestsMask)
+ *   eid_mask (READ_CONFIG)  extras eid = the page's words -> «تهنئة العيد» as the home has it now (EidMask)
  *   games_copy (READ_CONFIG) -> copy: the games' settings; phone_games_restore  extras copy -> written (GamesCopy, 4.4 «نسخة احتياطية»)
  *   phone_backup_restore  extras copy (SettingsCopyRule's text) -> written: how many values were written, -1 for none (4.4 «نسخة احتياطية»)
  * Nothing else can be set this way.
@@ -133,6 +134,13 @@ public class ConfigProvider extends ContentProvider {
             if (c == null || c.checkCallingPermission("sa.urtv.screensaver.READ_CONFIG") != android.content.pm.PackageManager.PERMISSION_GRANTED)
                 throw new SecurityException("the home only");
             GuestsMask.keep(c, extras == null ? -1 : extras.getInt("mask", -1));
+            return new Bundle();
+        }
+        if ("eid_mask".equals(method)) {   // 4.5 «تهنئة العيد»: its switch, or the answer to «العيد بكرة؟», in the home: our copy of it now (EidMask)
+            Context c = getContext();
+            if (c == null || c.checkCallingPermission("sa.urtv.screensaver.READ_CONFIG") != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                throw new SecurityException("the home only");
+            EidMask.keep(c, extras == null ? null : extras.getString("eid"));
             return new Bundle();
         }
         if ("counts_on".equals(method)) {   // 4.4 «إحصائية الاستخدام»: where the QR code of Zadhm's page in the home leads (docs/COUNTS.md)

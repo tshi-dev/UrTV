@@ -1106,6 +1106,7 @@ final class Prefs {
             + PrayerMethod.fragment(prayerMethod(), cityCountry(), cityTz())
             + HijriOffset.fragment(hijriOffset())
             + (hijriShown() ? "" : "&nohijri=1")
+            + EidMask.fragment(ctx)   // 4.5 «تهنئة العيد»: off, or the day they said the Eid is (the home's own; nothing is added when there is neither)
             + "&national=" + national()
             + "&markets=" + join(markets(), ",")
             + "&mkstyle=" + mkStyle()

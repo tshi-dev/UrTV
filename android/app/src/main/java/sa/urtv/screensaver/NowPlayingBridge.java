@@ -29,6 +29,10 @@ final class NowPlayingBridge {
         ready.ready(clock, photo, d, veil);
     }
 
+    /** 4.5 «تهنئة العيد»: the name of «اسمك في التحية» for the page's greeting, "" for none or while there are guests; asked here, so it is never in an address */
+    @JavascriptInterface
+    public String eidName() { return GuestsMask.on(app) ? "" : new Prefs(app).greetingName(); }
+
     /** An adhan for a prayer is playing in the launcher: {"live":true,"prayer":4,"any":false}; live false otherwise (or the launcher is not there). */
     static JSONObject adhanState(Context c) {
         JSONObject o = new JSONObject();
