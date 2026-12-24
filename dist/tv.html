@@ -10,7 +10,7 @@ if(f >= .5 && s > .1 && s < .99) document.querySelector('meta[name=viewport]').c
 </script>
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261224083518">
+<meta name="urtv-build" content="20261224110644">
 <title>شاشة تلفزيونك</title>
 <style>
 @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -73,6 +73,7 @@ html.couch li.cf .cfa{flex:1 1 0;min-width:0;display:block;text-align:right}
 html.couch li.cf .cfl{display:block;white-space:nowrap;font-weight:400;font-size:calc(22*var(--u)*var(--cl,1));line-height:1.5;color:var(--hsub,rgba(255,255,255,.8))}
 html.couch li.cf .cfm{display:block;white-space:nowrap;font-weight:500;font-size:calc(var(--cm,34)*var(--u));line-height:1.45;color:var(--hink,#fff)}
 html.couch li.cf .cfm.two{white-space:normal;line-height:1.35}
+html.couch li.cf .cdl{height:calc(6*var(--u));border-radius:calc(3*var(--u));margin:calc(8*var(--u)) 0 0;background:rgba(128,128,128,.4)}html.couch li.cf .cdl b,html.hero li.hf .cdl b{border-radius:inherit;background:var(--fday,#ffd08a)}
 html.couch li.cf .cfm.txt{white-space:normal;font-weight:400;line-height:1.5;padding-top:.2em}   
 html.couch li.cf .cfm span{display:inline!important;overflow:visible!important;white-space:normal!important;max-width:none!important;margin:0!important;padding:0!important}
 html.couch li.cf .cfm.quran{line-height:1.75}html.couch li.cf .cfm.quran .qt{font-family:'UthmanicHafs','Thmanyah',serif;font-size:1.2em}
@@ -126,6 +127,7 @@ html.hero li.hf .hm.quran{line-height:1.75}html.hero li.hf .hm.quran .qt{font-fa
 html.hero li.hf .hm .orn{font-family:'NotoMarks','Noto Naskh Arabic',serif}
 html.hero li.hf .hs{font-weight:400;font-size:calc(var(--hs,30)*var(--u));line-height:1.35;margin-top:calc(12*var(--u));opacity:.86;white-space:nowrap}
 html.hero li.hf .hs.two{white-space:normal}
+html.hero li.hf .cdl{width:calc(520*var(--u));height:calc(8*var(--u));border-radius:calc(4*var(--u));margin:calc(22*var(--u)) 0 0;background:rgba(255,255,255,.3)}
 html.hero li.hf .brk,html.hero li.hf .brk span{overflow-wrap:break-word!important}   
 html.hero li.hf .hs .cfg{display:inline-block;-webkit-margin-start:calc(24*var(--u));margin-inline-start:calc(24*var(--u));vertical-align:middle}html.hero li.hf .cfg svg{display:block;width:calc(160*var(--u));height:calc(40*var(--u));overflow:visible;fill:none;stroke:#6fe39a;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}html.hero li.hf .cfg.dw svg{stroke:#ff9a8f}
 html.hero li.hf .hdot{font-size:0}
@@ -179,8 +181,8 @@ html.hlt .week .ep,html.hlt .week .mwhen,html.hlt .week .dt,html.hlt .week .hc b
 html.hlt .week li{color:var(--hink)}html.hlt .week .past{opacity:.72}
 html.hlt .week .next,html.hlt .week .next .dt,html.hlt .week .next i,html.hlt .week .yt b{color:var(--hacc)!important}
 html.hlt .week .up{color:#166A45!important}html.hlt .week .down{color:#8E2A10!important}
-html.hlt .week .hc i,html.hlt .week .fc .hi,html.hlt .week li.np .t,html.hlt .week li.np .r,html.hlt .week ul.pgrid li:not(.next):not(.past) span,html.hlt .week li.prow .pc:not(.next):not(.past) b,html.hlt .week li.prow .pc:not(.next):not(.past) i,html.hlt .week .mg .mwhen{color:var(--hink)!important}
-html.hlt .week li.src,html.hlt .week li.np .iq,html.hlt .week .fc .lo,html.hlt .week .past *{color:var(--hsub)!important}
+html.hlt .week .hc i,html.hlt .week .fc .hi,html.hlt .week li.np .t,html.hlt .week li.np .r,html.hlt .week ul.pgrid li:not(.next):not(.past) span,html.hlt .week li.prow .pc:not(.next):not(.past) b,html.hlt .week li.prow .pc:not(.next):not(.past) i,html.hlt .week .mg .mwhen,html.hlt .week li.cdb .v,html.hlt .week li.cdr .k,html.hlt .week li.cdr .v{color:var(--hink)!important}
+html.hlt .week li.src,html.hlt .week li.np .iq,html.hlt .week .fc .lo,html.hlt .week .past *,html.hlt .week li.cdb .r,html.hlt .week li.cdr .r{color:var(--hsub)!important}
 html.hlt .week ul.pgrid li.next,html.hlt .week li.prow .pc.next{background:rgba(var(--haccrgb,0,0,0),.14)!important;border-color:var(--hacc)!important}
 html.hlt .week .next *{color:var(--hacc)!important}
 html.widget .week.boxes{padding:1.7vh 1.4vw;padding:max(1.7vh,10px) max(1.4vw,14px)}   
@@ -213,6 +215,8 @@ position:fixed;left:26px;bottom:6px;z-index:4;
 font-size:10px;letter-spacing:.02em;
 color:rgba(246,239,224,.30);pointer-events:none;
 }
+#place{position:fixed;left:3.6vw;bottom:1.1vh;z-index:2;max-width:40vw;overflow:hidden;white-space:nowrap;font-size:1.75vh;line-height:1.5;color:rgba(255,248,232,.78);text-shadow:0 1px 3px rgba(0,0,0,.7);pointer-events:none}
+html.sd-clean #place,html.sd-frame #place{color:#FFF8E8}
 .grain{
 position:fixed;top:0;right:0;bottom:0;left:0;z-index:2;pointer-events:none;opacity:.05;
 background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='.55'/></svg>");
@@ -332,7 +336,7 @@ html.pbx .week li .cd{font-size:.68em;white-space:nowrap}
 html:not(.cso) .week li.prow .pc{gap:.15em}
 html:not(.cso) .week li.prow .pc b{font-weight:400;font-size:.88em;color:#E9E1CE}
 html:not(.cso) .week li.quote.q2,html:not(.cso) .week li.quote.q3,html:not(.cso) .week li.quote.q4{text-align:start}
-html:not(.cso) .week li.adf .c{color:#E2DACA}
+html:not(.cso) .week li.adf .c,html:not(.cso) .week li.adk{color:#E2DACA}
 html:not(.cso) .week li.task::before{width:.62em;height:.62em;background:none;border:2px solid var(--gold-3);box-sizing:border-box}
 html:not(.cso) .week li.task{font-size:calc(1.25vw*var(--z,1));font-size:calc(clamp(15px,1.25vw,24px)*var(--z,1))}
 html:not(.cso) .stage > .week.np{padding:1.2vh 1.6vw}
@@ -389,6 +393,16 @@ html[dir=ltr] .week li.fc .rg i{right:auto;left:var(--s,0);background:linear-gra
 .week li.td .k{font-size:.74em;color:#9C9279;white-space:nowrap}
 .week li.td .v{color:#F6EEDC;min-width:0;line-height:1.35}
 .week li.td .r{font-size:.74em;color:var(--gold-3);white-space:nowrap}
+.week li.cdb{display:block;white-space:normal;padding-top:.1em}
+.week li.cdb > span{display:block;max-width:none;overflow:visible;text-overflow:clip;padding:0;margin:0}
+.week li.cdb .k{font-size:1em;color:var(--gold-3);line-height:1.4}
+.week li.cdb .v{font-size:2.7em;font-weight:500;line-height:1.25;color:#FFF}
+.week li.cdb .r{font-size:1em;color:#CFC6B2;line-height:1.5}
+.week li.cdr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.1em .7em;align-items:baseline;white-space:normal}   
+.week li.cdr > span{max-width:none;overflow:visible;text-overflow:clip;padding:0;margin:0}
+.week li.cdr .k{color:#F6EEDC}.week li.cdr .r{font-size:.78em;color:#CFC6B2;white-space:nowrap}.week li.cdr .v{color:#F6EEDC;white-space:nowrap}
+.cdl{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden;margin:.55em 0 .25em}
+.cdl b{display:block;height:100%;border-radius:2px;background:var(--gold-3,#EBC77F)}
 .week li.past{color:#8F8670}
 .week li.next{color:var(--gold-hi)}
 .week li.next .dt{color:var(--gold-3)}
@@ -439,6 +453,7 @@ font-size:calc(.92vw*var(--z,1));font-size:calc(clamp(11px,.92vw,17px)*var(--z,1
 .week li.adw{border-bottom:none;color:#E6DCC4}   
 .week li.adf{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:.8em;align-items:center;
 border-bottom:none;padding:.6vh 0 0;font-size:calc(.95vw*var(--z,1));font-size:calc(clamp(12px,.95vw,18px)*var(--z,1));color:var(--gold-2)}
+.week li.adk{border-bottom:none;padding:.4vh 0 0;font-size:calc(.95vw*var(--z,1));font-size:calc(clamp(12px,.95vw,18px)*var(--z,1));color:#B9AE96;white-space:nowrap}   
 .week li.adf .s{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-bottom:.3em;margin-bottom:-.3em}
 .week li.adf .c{color:#B9AE96;font-size:.92em;white-space:nowrap}
 .week li.adf .d{justify-self:end;display:flex;gap:.4em}
@@ -1046,7 +1061,7 @@ html.mpage.mpdark,html.mpage.mpdark body{background:#1E2126}
 html.mpdark #mp,html.mpdark #mp-detail{--fi:#EEF0F2;--fs:#C4C9D0;--fgr:#8FE0B4;--fam:#F0B35A;--fring:#8FE0B4;--fln:rgba(255,255,255,.16);--fbg:#2A2E35;--chip:rgba(255,255,255,.08);--rowf:rgba(143,224,180,.2);--dlg:#25292F;--btn:#2A2D33;--pri:#1B8354;--veil:rgba(30,33,38,.7);--shd:rgba(0,0,0,.5);--flo:#FFB3AA;--rln:rgba(255,255,255,.24);--zeb:rgba(255,255,255,.035);--mine:rgba(255,255,255,.08);--fw:#1B8354;--fd:#4A4D53}
 html.lowram *, html.lowram *::before, html.lowram *::after { transition: none !important; }
 html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip .mblock, html.lowram .week li.yr.fill .r { animation: none !important; }
-html.clean .top,html.clean .week,html.clean .p-mid,html.clean .p-match,html.clean .ystrip,html.clean .grain,html.clean .adbar,html.clean #fb,html.clean #mp,html.clean .mkup,html.clean #np{display:none!important}
+html.clean .top,html.clean .week,html.clean .p-mid,html.clean .p-match,html.clean .ystrip,html.clean .grain,html.clean .adbar,html.clean #place,html.clean #fb,html.clean #mp,html.clean .mkup,html.clean #np{display:none!important}
 html.clean:not(.cl2) .p-prayer{display:none!important}
 html.sd-clean .top,html.sd-clean .week,html.sd-clean .bottom,html.sd-clean .bottom-veil,html.sd-clean .top-veil,html.sd-clean .veil,html.sd-clean .grain,html.sd-clean .subline,html.sd-clean .ystrip,html.sd-clean #credit{display:none!important}
 html.sd-clean .clockwrap{position:fixed;left:0;right:0;top:20.4vh;display:flex;justify-content:center;z-index:6;margin:0;padding:0}
@@ -1135,6 +1150,11 @@ html.frost .week li.np .r,html.frost .week li.np .iq{font-size:calc(24*var(--u))
 html.frost .week li.np .r{flex-basis:100%!important;width:auto!important}
 html.frost .week li.np .r.wiq{flex-basis:auto!important;margin-inline-end:calc(10*var(--u))}   
 html.frost .week li.np .pb{display:none!important}   
+html.frost .week li.cdb{padding:0!important}
+html.frost .week li.cdb .k{color:var(--hacc,#E8C27A)!important}
+html.frost .week li.cdb .v,html.frost .week li.cdr .k,html.frost .week li.cdr .v{color:var(--hink,#EEF0F2)!important}
+html.frost .week li.cdb .r,html.frost .week li.cdr .r{color:var(--hsub,#C4C9D0)!important;font-size:.8em;font-size:max(calc(22*var(--u)),.8em)}
+html.frost .week li.cdb .cdl{background:rgba(128,128,128,.4)}
 html.frost .week li.hrs{gap:calc(6*var(--u))!important;padding:calc(4*var(--u)) 0 0!important}
 html.frost .week li.hrs .hc{gap:calc(6*var(--u))!important}
 html.frost .week li.hrs .hc b{font-size:calc(22*var(--u))!important;color:var(--hsub,#C4C9D0)!important}
@@ -1271,6 +1291,7 @@ html.frost #fb .fws b{font-size:calc(var(--u)*22)!important;font-size:max(calc(v
     <span class="frm"></span><span class="dia t"></span><span class="dia b"></span>
     <div class="npl" id="np-l"><span class="npe"><i></i><i></i><i></i></span><span class="npk">يُتلى الآن</span><span class="nps">،</span><b id="np-t"></b><span class="nps" id="np-s">،</span><span class="npw" id="np-w"></span></div>
   </div>
+  <div id="place" dir="auto"></div>
 
 </main>
 
@@ -1300,7 +1321,7 @@ const BGS = [
 {u:"https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/backgrounds/XDtzu1D2P8c.jpg", c:"NEOM · Unsplash", d:0.84},
 {u:"https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/backgrounds/t3dlLOhdEzs.jpg", c:"NEOM · Unsplash", d:0.99},
 {u:"https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/backgrounds/LAj90eAXOZA.jpg", c:"NEOM · Unsplash", d:0.96},
-{u:"https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/backgrounds/f5ZB0LHwi0s.jpg", c:"Hala AlGhanim · Unsplash", d:0.88}
+{u:"https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/backgrounds/f5ZB0LHwi0s.jpg", c:"Hala AlGhanim · Unsplash", d:0.88, p:"برج المملكة، الرياض", pe:"Kingdom Centre, Riyadh"}
 ];
 const NIGHTS = [
 {u:"https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/night/rVC6O_gDE0Q.jpg", c:"NEOM · Unsplash", d:1},
@@ -1366,6 +1387,7 @@ clear: _Q.get('clear') === '1',
 albumFill: _Q.get('albumfit') === 'fill', albumTall: _Q.get('albumsize') === 'tall', albumTitle: _Q.get('albumtitle') !== '0',
 albumDate: _Q.get('albumdate') !== '0',
 wallDim: Math.max(0, Math.min(90, parseInt(_Q.get('walldim'), 10) || 0)),
+place: _Q.get('place') === '1',
 ownMode: _Q.get('ownmode') === 'only' ? 'only' : _Q.get('ownmode') === 'album' ? 'album' : 'mix',
 packs: window.UrtvNative ? (_Q.get('packs') || '').split(',').map(x => x.split(':')).filter(x => /^[a-z][a-z0-9-]{1,30}$/.test(x[0]) && +x[1] >= 1).map(x => [x[0], Math.min(200, Math.floor(+x[1]))]).slice(0, 12) : [],
 ours: _Q.get('ours') !== '0',
@@ -1385,6 +1407,11 @@ slot: (v => ['weather','fasting','countdown','markets','none'].includes(v) ? v :
 cd: (v => /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v + 'T00:00:00Z')) && new Date(v + 'T00:00:00Z').toISOString().slice(0, 10) === v ? v : '')(_Q.get('cd') || ''),
 cdName: (_Q.get('cdname') || '').trim().slice(0, 40),
 cdSchool: _Q.get('cd') === 'school',
+cdMore: (_Q.get('cdmore') || '').split(',').reduce((o, k) => {
+const m = /^(salary|citizen|school)(?:-([1-9]|[12]\d|3[01]))?$/.exec(k);
+if(m) o[m[1]] = m[1] === 'salary' ? +(m[2] || 27) : m[1] === 'citizen' ? 10 : 1;
+return o;
+}, {}),
 occasion: _Q.get('occasion') !== '0',
 nightDim: _Q.get('nightdim') !== '0',
 nightPics: ['1', '2'].includes(_Q.get('nightpics')) ? _Q.get('nightpics') : '',
@@ -3088,15 +3115,20 @@ return day(l, when(d), name(d), !sure ? [OCC_TEXT.expected] : d.i === 0 && fajr 
 }
 const SCHOOL_URL = 'https://raw.githubusercontent.com/tshi-dev/urtv-data/data/calendar/sa-school.json';
 let SCHOOL = null;
-function schoolNext(){
-if(!SCHOOL || !Array.isArray(SCHOOL.breaks)) return;
+function schoolBreak(){
+if(!SCHOOL || !Array.isArray(SCHOOL.breaks)) return null;
 const p = riyadhParts(), today = `${p.y}-${String(p.mo).padStart(2, '0')}-${String(p.d).padStart(2, '0')}`;
 const b = SCHOOL.breaks.filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(x.from) && x.from >= today).sort((x, y) => x.from < y.from ? -1 : 1)[0];
+return b ? {name: String(b.name || '').trim().slice(0, 40), from: b.from} : null;
+}
+function schoolNext(){
+if(!CONFIG.cdSchool || !SCHOOL || !Array.isArray(SCHOOL.breaks)) return;
+const b = schoolBreak();
 CONFIG.cd = b ? b.from : '';
-CONFIG.cdName = b ? String(b.name || '').trim().slice(0, 40) : '';
+CONFIG.cdName = b ? b.name : '';
 }
 async function loadSchool(){
-if(!CONFIG.cdSchool) return;
+if(!CONFIG.cdSchool && !CONFIG.cdMore.school) return;
 try{ const c = JSON.parse(localStorage.getItem('school') || 'null'); if(c && c.at > Date.now() - DAY_MS && c.j){ SCHOOL = c.j; schoolNext(); renderSlot(); renderPanel(false, 'countdown'); return; } }catch(e){}
 try{
 const r = await fetchT(SCHOOL_URL, 15000);
@@ -3113,9 +3145,28 @@ if(!CONFIG.cd) return null;
 const p = riyadhParts(), n = (Date.parse(CONFIG.cd + 'T00:00:00Z') - Date.UTC(p.y, p.mo - 1, p.d)) / 86400000;
 return n >= 0 ? n : null;
 }
+function payDay(y, m, dom){
+const t = Date.UTC(y, m, Math.min(dom, new Date(Date.UTC(y, m + 1, 0)).getUTCDate()), 12), w = new Date(t).getUTCDay();
+return w === 5 ? t - DAY_MS : w === 6 ? t + DAY_MS : t;
+}
+function payNext(dom, today){
+const d = new Date(today), all = [-2, -1, 0, 1, 2].map(i => payDay(d.getUTCFullYear(), d.getUTCMonth() + i, dom)), k = all.findIndex(t => t >= today);
+return {on: all[k], was: all[k - 1]};
+}
+const PAY_NAME = {salary:'الراتب', citizen:'حساب المواطن'};
+const cdToday = () => { const p = riyadhParts(); return Date.UTC(p.y, p.mo - 1, p.d, 12); };
+function cdChosen(){
+const own = countdownDays(), today = cdToday(), out = [], put = (name, on, was) => out.push({name: name || SLOT_LABEL.countdown, given: name, n: Math.round((on - today) / DAY_MS), on, was, hy:0, moon:false, today:'اليوم'});
+if(own !== null) put(CONFIG.cdName, Date.parse(CONFIG.cd + 'T12:00:00Z'));
+const b = CONFIG.cdMore.school && !CONFIG.cdSchool && schoolBreak();
+if(b) put(b.name, Date.parse(b.from + 'T12:00:00Z'));
+Object.keys(PAY_NAME).forEach(k => { if(CONFIG.cdMore[k]){ const q = payNext(CONFIG.cdMore[k], today); put(PAY_NAME[k], q.on, q.was); } });
+return out.sort((x, y) => x.n - y.n);
+}
+const cdDone = x => x.was ? (cdToday() - x.was) / (x.on - x.was) : x.n <= 30 ? 1 - x.n / 30 : null;
 let CD_CACHE = {day:'', val:[]};
 function countdownList(){
-const now = riyadhParts(), day = FMT_DATE.format(new Date()), out = [], own = countdownDays();
+const now = riyadhParts(), day = FMT_DATE.format(new Date()), out = cdChosen();
 if(CD_CACHE.day !== day){
 const val = [], noon0 = Date.UTC(now.y, now.mo - 1, now.d, 12);
 const all = OCCASIONS.length + (CONFIG.national !== 'off' ? NATIONAL.length : 0);
@@ -3126,15 +3177,18 @@ if(CONFIG.national !== 'off') NATIONAL.forEach(e => { if(g.getUTCMonth() + 1 ===
 }
 CD_CACHE = {day, val};
 }
-if(own !== null) out.push({name:CONFIG.cdName || SLOT_LABEL.countdown, n:own, on:Date.parse(CONFIG.cd + 'T12:00:00Z'), hy:0, moon:false, today:'اليوم'});
-return out.concat(CD_CACHE.val.filter(x => !out.length || x.name !== out[0].name));
+return out.concat(CD_CACHE.val.filter(x => !out.some(y => y.name === x.name)));
 }
 const cdWhen = x => x.n === 0 ? x.today : x.n === 1 ? 'غداً' : 'بعد ' + qty(x.n, UNIT.day);
 const cdDate = x => gregFmt({timeZone:'UTC', day:'numeric', month:'long'}).format(new Date(x.on));
-const cdRows = () => countdownList().slice(0, 4).map(x => tdRow(esc(x.name) + (x.hy ? ' ' + ar(x.hy) : ''), cdWhen(x), x.n ? cdDate(x) : ''));
+const cdLong = x => gregFmt({timeZone:'UTC', weekday:'long', day:'numeric', month:'long'}).format(new Date(x.on)).replace('،', '');
+const cdLine = x => { const d = cdDone(x); return d === null ? '' : `<i class="cdl"><b style="width:${Math.round(100 * d)}%"></b></i>`; };
+const cdLabel = x => esc(x.name) + (x.hy ? ' ' + ar(x.hy) : '');
+const cdRows = () => countdownList().slice(0, 4).map((x, i) => OLD_LOOK ? tdRow(cdLabel(x), cdWhen(x), x.n ? cdDate(x) : '')
+: i ? `<li class="cdr"><span class="k">${cdLabel(x)}</span><span class="r">${x.n ? cdDate(x) : ''}</span><span class="v">${cdWhen(x)}</span></li>` : `<li class="cdb"><span class="k">${cdLabel(x)}</span><span class="v">${cdWhen(x)}</span>${x.n ? `<span class="r">${cdLong(x)}${x.moon ? SEP + OCC_TEXT.expected : ''}</span>` : ''}${cdLine(x)}</li>`);
 function slotNow(){
 if(CONFIG.slot === 'none') return 'none';
-if(CONFIG.slot === 'countdown' && countdownDays() !== null) return 'countdown';
+if(CONFIG.slot === 'countdown' && cdChosen().length) return 'countdown';
 if(CONFIG.slot === 'markets') return 'markets';
 return CONFIG.slot === 'fasting' ? 'fasting' : SLOT_MATCHES ? 'matches' : 'weather';
 }
@@ -3168,17 +3222,17 @@ return slotBlock(esc(t.name) + (v.price ? ' <span class="num">' + num(v.price, t
 + (staleMark(v) ? `${v.pct === null ? '' : SEP}<span class="old">${staleMark(v)}</span>` : '')); }).join('');
 }
 if(s === 'countdown'){
-const n = countdownDays(), cd = new Date(CONFIG.cd + 'T12:00:00Z');
+const x = cdChosen()[0], n = x.n, cd = new Date(x.on);
 const days = '<span class="num">' + ar(n) + '</span> <span class="unit">' + unitOf(n, UNIT.day) + '</span>';
-if(OLD_LOOK) return slotBlock(n === 0 ? 'اليوم' : days, CONFIG.cdName ? esc(CONFIG.cdName) : gregFmt({timeZone:'UTC', day:'numeric', month:'long'}).format(cd));
-return slotBlock(n === 0 ? 'اليوم' : n === 1 ? 'غداً' : days, gregFmt({timeZone:'UTC', weekday:'long', day:'numeric', month:'long'}).format(cd).replace('،', ''));
+if(OLD_LOOK) return slotBlock(n === 0 ? 'اليوم' : days, x.given ? esc(x.given) : gregFmt({timeZone:'UTC', day:'numeric', month:'long'}).format(cd));
+return slotBlock(n === 0 ? 'اليوم' : n === 1 ? 'غداً' : days, cdLong(x));
 }
 return null;
 }
 function renderSlot(){
 const s = slotNow();
 if(s === 'none') return;
-setText(document.getElementById('slot-label'), s === 'countdown' && CONFIG.cdName && !OLD_LOOK ? CONFIG.cdName : SLOT_LABEL[s]);
+setText(document.getElementById('slot-label'), s === 'countdown' && !OLD_LOOK ? cdChosen()[0].name : SLOT_LABEL[s]);
 if(s === 'matches'){ renderMatches(); setText(document.getElementById('slot-label'), SLOT_LABEL.matches + (matchesStaleNote() ? SEP + matchesStaleNote() : '')); return; }
 const row = document.getElementById('match-row'), h = slotHTML(s);
 if(h !== null && setHTML(row, h)) fitMatches(row);
@@ -3540,7 +3594,7 @@ return [b.left, b.top, b.width, b.height].map(v => v.toFixed(1)).join(',');
 let FORECAST = [];
 try{ FORECAST = JSON.parse(localStorage.getItem(LS.forecast) || '[]') || []; }catch(e){}
 const PANEL_TITLE = {fasting:'الصيام', countdown:'العدّ التنازلي', album:'ألبوم صوري', today:'يومك', shows:'هذا الأسبوع', prayers:'مواقيت اليوم', nextprayer:'الصلاة القادمة', nextmatch:'مباراة فريقك القادمة', matchday:'مباراة اليوم', livenow:'مباشر الآن', minitable:'جدول الترتيب', nextmatches:'مباريات فرقك القادمة', yesterday:'نتائج أمس', weekend:'نهاية الأسبوع', cuppath:'طريق الكأس', formula:'فورمولا ١', national:'المنتخب', forecast:'الأيام القادمة', hourly:'الساعات القادمة', matches:CONFIG.leagues.length ? 'المباريات' : 'مباريات فرقك', tasks:'المهام', year:'السنة'};
-const LISTS = ['matches', 'stocks', 'tasks', 'shows'];
+const LISTS = ['matches', 'stocks', 'tasks', 'shows', 'countdown'];
 function nextFollowedGame(now){
 const seen = new Set(), all = [];
 const lg = leagueMap();
@@ -3680,7 +3734,7 @@ else if(SPORT_KINDS.includes(P)){ const q = SPORTS ? SPORTS.card(card, P) : {row
 else if(P === 'year') rows = [yearCard(card)];
 else if(P === 'album') rows = [albumCard(card)];
 else if(P === 'today'){ const q = todayCard(); paintHd(hd, q.title); rows = q.rows; }
-else if(P === 'countdown') rows = cdRows();
+else if(P === 'countdown') rows = cdRows().slice(0, card.cap || 4);
 else if(P === 'fasting'){ const q = fastCard(); paintHd(hd, q.l); rows = [tdRow(q.k, q.v, q.r)].concat(q.x.map(x => tdRow(x.k, x.v))); }
 else if(P === 'tasks') rows = CONFIG.tasks.map(t => `<li class="task"><span>${esc(t)}</span></li>`);
 else if(P === 'verse' || P === 'hadith'){ const q = quoteOfDay(card, P === 'hadith' ? 'hadith' : CONFIG.cards.includes('hadith') ? 'verse' : CONFIG.verseKind); paintHd(hd, q.title); rows = q.rows; }
@@ -3910,7 +3964,7 @@ return {l: [stocksTitle(), isGold(k) ? txt(c.hd, '.until') : txt(c.hd, '.until:n
 g: line ? {l: figLine(d.c), u: line.classList.contains('up') ? 1 : 0, c: chg} : null};
 }
 if(P === 'fasting') return fastCard();
-if(P === 'countdown'){ const x = countdownList()[0]; return {l: x.name, m: cdWhen(x), s: !x.n ? [] : x.hy ? [ar(x.hy)] : [cdDate(x), x.moon ? OCC_TEXT.expected : '']}; }
+if(P === 'countdown'){ const x = countdownList()[0]; return {l: x.name, m: cdWhen(x), bar: cdLine(x), s: !x.n ? [] : x.hy ? [ar(x.hy)] : [cdDate(x), x.moon ? OCC_TEXT.expected : '']}; }
 if(P === 'tasks') return {l, m: li.textContent.trim(), s: CONFIG.tasks.length > 1 ? [qty(CONFIG.tasks.length, UNIT.task)] : []};
 if(P === 'shows') return {l, m: txt(li, 'span'), s: [txt(li, '.ep'), txt(li, '.dt')]};
 if(P === 'today'){ const x = c.ul.children[c.page % c.ul.children.length]; return {l: txt(x, '.k'), m: txt(x, '.v').replace(SEP, ' '), s: andSplit(txt(x, '.r'))}; }
@@ -3921,7 +3975,7 @@ if(q && q.textContent.length > 420){ const [a, b] = ADHKAR_HEAD[adhkarWindow() |
 }
 if(li.classList.contains('adw')) return {l: 'أذكار', m: hd, s: dayTime(li.textContent.trim())};
 const q = c.ul.querySelector('.quote');
-if(q) return {l: [hd, txt(c.ul, '.src')].filter(Boolean).join(SEP), t: q.textContent.replace(/\s+/g, ' ').trim(), h: q.innerHTML, q: q.classList.contains('quran')};
+if(q) return {l: [hd, txt(c.ul, '.src'), P === 'adhkar' && kahfDay()].filter(Boolean).join(SEP), n: hd, t: q.textContent.replace(/\s+/g, ' ').trim(), h: q.innerHTML, q: q.classList.contains('quran')};
 const spc = c.ul.querySelector('li.spc');
 if(P === 'minitable' && spc && spc.dataset.at){
 const d = spc.dataset, at = PLACE_TH[d.at - 1] || ar(d.at);
@@ -3935,7 +3989,7 @@ return {l: hd || l, m: b, s: s.length > 2 ? [s[0], s.slice(1).join(' ')] : s.len
 const parts = [...li.children].map(x => x.textContent.trim()).filter(Boolean);
 return {l: hd || l, m: parts[0] || li.textContent.trim(), s: parts.slice(1, 3)};
 }
-const couchFact = (c, f) => f.t ? {l: (c.hd.querySelector('span') || c.hd).textContent.trim(), m: txt(c.ul, '.src') || f.l, s: []} : {l: f.l, m: f.m, short: f.short, s: []};
+const couchFact = (c, f) => f.t ? {l: (c.hd.querySelector('span') || c.hd).textContent.trim(), m: txt(c.ul, '.src') || f.n || f.l, s: []} : {l: f.l, m: f.m, short: f.short, s: []};
 function cardWords(){
 const none = c => c.kind === 'tasks' ? !CONFIG.tasks.length : !!c.ul.querySelector('li.spc') && !c.ul.querySelector('li.spc b');
 return JSON.stringify(CARDS.filter(c => c.eff && c.kind !== 'album' && c.ul).map(c => {
@@ -3957,7 +4011,7 @@ let f;
 try{ f = couchForm(c); }catch(e){ f = {l: PANEL_TITLE[c.eff] || '', m: 'ما فيه بيانات الحين', s: []}; }
 if(BIG) f = CARDS.indexOf(c) ? couchFact(c, f) : Object.assign({}, f, {em: (f.s || []).filter(Boolean).slice(0, 2).join(' '), s: [], g: null});
 const s = (f.s || []).filter(Boolean).slice(0, 2);
-const html = `<li class="cf"><div class="cfa"><div class="cfl" dir="auto">${esc(f.l)}</div><div class="cfm${f.t ? ' txt' : ''}${f.q ? ' quran' : ''}" dir="${f.t ? 'rtl' : 'auto'}">${f.h || esc(f.m)}${f.em && !f.t ? `<em dir="auto">${esc(f.em)}</em>` : ''}</div></div>${f.g || s.length ? `<div class="cfs">${f.g ? couchFig(f.g) : couchSides(s)}</div>` : ''}</li>`;
+const html = `<li class="cf"><div class="cfa"><div class="cfl" dir="auto">${esc(f.l)}</div><div class="cfm${f.t ? ' txt' : ''}${f.q ? ' quran' : ''}" dir="${f.t ? 'rtl' : 'auto'}">${f.h || esc(f.m)}${f.em && !f.t ? `<em dir="auto">${esc(f.em)}</em>` : ''}</div>${f.bar || ''}</div>${f.g || s.length ? `<div class="cfs">${f.g ? couchFig(f.g) : couchSides(s)}</div>` : ''}</li>`;
 if(!setHTML(c.out, html) && c.fitW === wide(c) && c.fitted) break;
 if(!c.el.offsetParent){ c.fitted = false; break; }
 c.fitted = couchFit(c.out.firstElementChild, f);
@@ -4030,7 +4084,7 @@ function heroForm(c){
 const P = c.eff, rows = [...c.ul.children].filter(li => !li.classList.contains('empty'));
 if((P === 'nextprayer' || P === 'prayers' || P === 'prayerrow') && PRAYERS.length){ const f = heroPrayer(); if(P === 'prayers') f.s.push(nightWords()); return f; }
 if(P === 'matches'){ const m = heroMatch(c.kind !== 'nextmatch'); if(m) return m; }
-const f = couchForm(c), out = {l: f.l, m: f.m, t: f.t, h: f.h, q: f.q, short: f.short, s: f.s || [], x: []};
+const f = couchForm(c), out = {l: f.l, m: f.m, t: f.t, h: f.h, q: f.q, short: f.short, s: f.s || [], x: [], bar: f.bar};
 if(P === 'hourly') out.x = nextHours(5);
 else if(P === 'forecast'){
 const days = [...c.ul.querySelectorAll('li.fc')].map(x => ({k: txt(x, 'span'), v: txt(x, '.hi'), lo: txt(x, '.lo')}));
@@ -4040,7 +4094,7 @@ out.x = days.slice(2, 7);
 else if(P === 'countdown'){
 const [x, ...more] = countdownList();
 out.l = x.name + (x.hy ? ' ' + ar(x.hy) : '');
-out.s = x.n ? [gregFmt({timeZone:'UTC', weekday:'long', day:'numeric', month:'long'}).format(new Date(x.on)).replace('،', ''), x.moon ? OCC_TEXT.expected : ''] : [];
+out.s = x.n ? [cdLong(x), x.moon ? OCC_TEXT.expected : ''] : [];
 out.x = more.slice(0, 3).map(y => ({k: y.name, v: cdWhen(y)}));
 }else if(P === 'fasting') out.x = fastCard().x;
 else if(P === 'tasks') out.s = CONFIG.tasks.slice(1, 3);
@@ -4097,7 +4151,7 @@ let f;
 try{ f = heroForm(c); }catch(e){ f = {l: PANEL_TITLE[c.eff] || '', m: 'ما فيه بيانات الحين', s: [], x: []}; }
 const s = f.s.filter(Boolean).join(HDOT), x = f.x.filter(p => p && p.k && p.v).slice(0, 5);
 const html = `<li class="hf"><div class="hl" dir="auto">${heroText(f.l)}</div><div class="hm${f.t ? ' txt' : ''}${f.q ? ' quran' : ''}" dir="${f.t ? 'rtl' : 'auto'}">${f.h || esc(f.m)}</div>`
-+ (s ? `<div class="hs" dir="${hdir(s)}">${heroText(s)}${f.line ? couchFig(Object.assign({}, f.line, {c: ''})) : ''}</div>` : '') + (x.length ? `<div class="hx">${x.map(p => `<div${p.on ? ' class="on"' : ''}><span dir="${hdir(p.k)}">${esc(p.k)}</span><b dir="${hdir(p.v)}">${esc(p.v)}</b></div>`).join('')}</div>` : '') + '</li>';
++ (s ? `<div class="hs" dir="${hdir(s)}">${heroText(s)}${f.line ? couchFig(Object.assign({}, f.line, {c: ''})) : ''}</div>` : '') + (f.bar || '') + (x.length ? `<div class="hx">${x.map(p => `<div${p.on ? ' class="on"' : ''}><span dir="${hdir(p.k)}">${esc(p.k)}</span><b dir="${hdir(p.v)}">${esc(p.v)}</b></div>`).join('')}</div>` : '') + '</li>';
 if(!setHTML(c.out, html) && c.fitW === innerWidth && c.fitted) return;
 if(!c.el.offsetParent){ c.fitted = false; return; }
 c.fitW = innerWidth;
@@ -4673,6 +4727,12 @@ const late = ADHKAR.some(d => d.when === 'night') ? 'night' : 'late';
 if(now >= at('Isha') || now < at('Fajr')) return late;
 return '';
 }
+function kahfDay(){
+if(!DAY_TIMES || !isFriday()) return '';
+const p = riyadhParts(), now = p.h * 60 + p.mi, mins = k => { const [h, mi] = String(DAY_TIMES[k]).split(':').map(Number); return h * 60 + mi; };
+return now >= mins('Fajr') && now < mins('Maghrib') ? 'سورة الكهف يوم الجمعة' : '';
+}
+const kahfRow = () => { const k = kahfDay(); return k ? [`<li class="adk">${k}</li>`] : []; };
 function adhkarNext(card){
 card.ad.t = 0;
 card.ad.i++;
@@ -4687,7 +4747,7 @@ return !DAY_TIMES ? ['أذكار الصباح والمساء', 'في أوقات�
 }
 function adhkarWait(){
 const [title, when] = adhkarNextWindow();
-return {title, hd: `<span>${title}</span>`, rows: [`<li class="adw"><span>${esc(when)}</span></li>`]};
+return {title, hd: `<span>${title}</span>`, rows: [`<li class="adw"><span>${esc(when)}</span></li>`, ...kahfRow()]};
 }
 function adhkarCard(card){
 const ad = card.ad, mode = adhkarWindow(), key = mode || 'between';
@@ -4709,7 +4769,7 @@ title,
 hd: `${ADHKAR_ICON[icon] || ''}<span>${title}</span><span class="until">${esc(until)}</span>`,
 rows: [`<li class="quote${d.quran ? ' quran' : ''}${d.text.length > 560 ? ' q4' : quoteSize(d.text.length)}">${text}</li>`,
 `<li class="adf"><span class="s">${esc(ar(d.virtue ? `${d.virtue.text}${SEP}${d.virtue.source.replace(' · ', ' ')}` : d.source.replace(/ · /g, SEP)))}</span><span class="c">${ADHKAR_COUNT[d.count] || ar(d.count) + ' مرة'}</span>`
-+ `<span class="d">${Array.from({length: dots}, (_, k) => k === on ? '<i class="on"></i>' : '<i></i>').join('')}</span></li>`],
++ `<span class="d">${Array.from({length: dots}, (_, k) => k === on ? '<i class="on"></i>' : '<i></i>').join('')}</span></li>`, ...kahfRow()],
 };
 }
 const WX_CODES = {
@@ -4855,7 +4915,10 @@ const OWN_ONLY = () => CONFIG.own > 0 && CONFIG.ownMode === 'only';
 const ownPhotos = () => Array.from({length: CONFIG.own}, (_, k) => ({url: OWN_BASE + (k + 1) + '.jpg', b: {}}));
 const PACK_BASE = 'https://packs.urtv.invalid/';
 const PACK_CREDITS = {};
-const packPhotos = () => CONFIG.packs.reduce((all, [id, n]) => all.concat(Array.from({length: n}, (_, k) => ({url: PACK_BASE + id + '/' + (k + 1) + '.jpg', b: {get c(){ return (PACK_CREDITS[id] || {})[k + 1] || ''; }}}))), []);
+const packPhotos = () => CONFIG.packs.reduce((all, [id, n]) => all.concat(Array.from({length: n}, (_, k) => ({url: PACK_BASE + id + '/' + (k + 1) + '.jpg', b: {get c(){ return (PACK_CREDITS[id] || {})[k + 1] || ''; }, get p(){ return packPlace(id, k); }}}))), []);
+const PLACE_OF = {r:'الرياض', j:'البلد، جدة', u:'العلا', e:'جبل الفيل، العلا', t:'حي الطريف، الدرعية', a:'أبراج البيت، مكة المكرمة', h:'المسجد الحرام، مكة المكرمة', m:'مكة المكرمة', n:'المسجد النبوي، المدينة المنورة', q:'مسجد قباء، المدينة المنورة', d:'المدينة المنورة'};
+const PACK_PLACES = {'ksa-cities':'rjuta-retjnur', haramain:'nhnhqhdhnhnmqhnhn'};
+const packPlace = (id, k) => PLACE_OF[(PACK_PLACES[id] || '')[k]] || '';
 function loadPackCredits(){
 CONFIG.packs.forEach(([id]) => { fetchT(PACK_BASE + id + '/credits.json', 8000).then(r => r.ok ? r.json() : {}).then(j => { PACK_CREDITS[id] = j || {}; }).catch(() => {}); });
 }
@@ -4951,6 +5014,7 @@ cardBlurLater(url);
 if(CONFIG.design === 'clean' && !CONFIG.widget) sdPhoto();
 const cr = document.getElementById('credit');
 if(cr) cr.textContent = b.c ? 'الصورة: ' + b.c : '';
+setText(document.getElementById('place'), CONFIG.place && !CONFIG.widget ? (document.documentElement.lang === 'en' && b.pe) || b.p || '' : '');
 }
 const CARD_FILTER = {
 dark1:[6,'saturate(140%)'], glass1:[9,'saturate(170%) brightness(.62)'],
