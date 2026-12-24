@@ -90,6 +90,10 @@ check("AFC Elite: the league phase as two groups that never meet, each with its 
 qual = [g(f"q{k}", f"Q{k}", f"W{k}", -80 + k * .01, "1") for k in range(4)]   # UCL's qualifying round «1», in July
 ph2 = sf.cup(west + qual)["phase"]
 check("a qualifying round with the same number (weeks earlier) is not in the league phase", [len(t) for t in ph2["groups"]] == [4] and ph2["md"] == 4, ph2)
+late = [g(f"l{k}", f"L{2 * k}", f"L{2 * k + 1}", -30 + k * .1, "3") for k in range(8)]
+late[0] = dict(late[0], t=ts(-2))   # AFC's third matchday, 2026: one game put off for weeks
+ph3 = sf.cup([g(f"m{r}{k}", f"L{(2 * k + r) % 16}", f"L{(2 * k + 3 * r + 1) % 16}", -60 + 14 * r + k * .1, str(r + 1)) for r in range(2) for k in range(8)] + late)["phase"]
+check("R-914: one game put off for weeks does not drop the rest of its matchday", sum(x["p"] for t in ph3["groups"] for x in t) == 2 * 24, ph3)
 check("the F1 file is carried over by a build that does not ask for it", json.loads((out / "f1/next.json").read_text())["name"] == "Kept GP")
 size = (out / "sports/4668.json").stat().st_size
 check("the file is small", size < 20000, size)

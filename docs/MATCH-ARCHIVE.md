@@ -102,7 +102,13 @@ Finished meetings only, newest first, at most 100, every competition. `h`/`a` th
 ```
 
 Every game of the season, keyed by `idEvent` (or the `d:` key), in kick-off order. `pp`: postponed. `src`: `tsdb` or `openfootball`.
-For tools and for building new derived files; a screen should not read it (it is the large one).
+For tools and for building new derived files, and since 4.4 for one screen: the season's schedule (a league's «المباريات», a club's season,
+the clubs of a season). It reads a season's file only when a person opens that schedule, one per competition, and keeps at most eight in
+memory; no card, home or screensaver may read it (it is the large one).
+
+One club, one id: TheSportsDB has a few clubs twice (`SAME_CLUB` in `match_archive.py`); the second id is written as the first when a game comes in
+and when a stored season is read. A season's file also holds the league's play-offs (rounds 0 and above 60): a table counts the matchdays
+alone, each game once (`honours_study.league_games`).
 
 ## How the store is kept (for maintainers)
 

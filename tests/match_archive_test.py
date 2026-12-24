@@ -424,5 +424,27 @@ for label in ("2026-2027", "2026"):
     hF = json.loads((oF / "health.json").read_text()) if ok else {}
     check(f"F90: a whole build with the duplicates arriving through put() under «{label}»: no «store shrank» stop, one copy each, nothing without result",
           ok and len(store_events(oF)) == 3 and hF["followed"]["4346"]["without_result"] == 0, why or hF.get("problems"))
+# R-912: one club under two ids (Espanyol): the stored games come under one, the copy the backfill wrote of the same game goes, the build does not stop
+twice = {"e1": dict(ma.compact(ev("e1", "133734", "10", ago(9), "2", "1", "FT", lg="4335")), src="tsdb"),
+         "e2": dict(ma.compact(ev("e2", "20", "133734", ago(8), "0", "0", "FT", lg="4335")), src="tsdb")}
+other = dict(twice["e1"], id="", h="138279", hn="RCD Espanyol de Barcelona", src="openfootball")
+twice[ma.key_of(other)] = other
+prevE = Path(tempfile.mkdtemp())
+(prevE / "store/4335").mkdir(parents=True)
+(prevE / "store/4335/2026-2027.json").write_text(json.dumps({"id": "4335", "season": "2026-2027", "league": "Spanish La Liga", "events": twice}))
+try:
+    oE = build(leagues_dir([ev("e3", "138279", "30", ago(7), "1", "0", "FT", lg="4335")], lg="4335"), prevE)
+    sE, why = store_events(oE), ""
+except SystemExit as x:
+    sE, why = {}, str(x)
+ids = {e["h"] for e in sE.values()} | {e["a"] for e in sE.values()}
+check("R-912: a club TheSportsDB has twice is one club, its doubled game one row, and the build goes on", sorted(sE) == ["e1", "e2", "e3"] and "138279" not in ids and "133734" in ids, why or sE)
+tE = {r["id"]: r["p"] for r in json.loads((oE / "sports/4335.json").read_text())["table"]} if sE else {}
+check("R-912: …and the table counts each of its games once", tE.get("133734") == 3 and tE.get("10") == 1, tE)
+ixE = json.loads((oE / "index.json").read_text()) if sE else {"leagues": {}, "teams": {}}
+check("…and the index has it once", "133734" in ixE["teams"] and "138279" not in ixE["teams"], list(ixE["teams"]))
+check("every competition the archive can hold has an Arabic and an English name (a league page showed «#4482»)",
+      all(ma.LEAGUE_AR.get(x) for x in ("4481", "4482", "4483", "4484", "4485", "4490", "4506", "4520", "4720", "5071", "5520", "5649", "5650"))
+      and all(ma.Store().name(x) for x in ("4481", "4482", "4483", "4484", "4485", "4490", "4506", "4720", "5071", "5520", "5650")))
 print("\n%s" % ("ALL PASS" if not failed else f"{failed} FAILED"))
 sys.exit(1 if failed else 0)

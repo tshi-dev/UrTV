@@ -39,6 +39,8 @@ import sports_files   # noqa: E402  (4.4: sports/<league>.json, f1/next.json)
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 TEAMS = ROOT / "assets/shared/teams.json"
+# one club, two ids at TheSportsDB (4.4, found on the season pages): its games came twice, every opponent had two games too many in the table
+SAME_CLUB = {"138279": "133734"}   # «RCD Espanyol de Barcelona» is Espanyol
 NAMES = HERE / "archive_names.json"   # openfootball name -> TheSportsDB id, by hand (the report lists the names not found)
 FINAL = {"FT", "AET", "PEN", "MATCH FINISHED", "AOT", "AP"}
 DUR_H = {"Soccer": 2.5, "Basketball": 3.0, "American Football": 3.75}
@@ -50,7 +52,10 @@ SIZE_CAP = 150_000_000   # over this, health.json says so (a problem, not a red 
 LEAGUE_AR = {"4668": "دوري روشن السعودي", "5627": "دوري يلو", "4328": "الدوري الإنجليزي", "4335": "الدوري الإسباني", "4332": "الدوري الإيطالي",
              "4331": "الدوري الألماني", "4334": "الدوري الفرنسي", "4344": "الدوري البرتغالي", "4337": "الدوري الهولندي", "4339": "الدوري التركي",
              "4829": "الدوري المصري", "4678": "الدوري الإماراتي", "4663": "الدوري القطري", "5056": "دوري نجوم العراق",
-             "4719": "دوري أبطال آسيا للنخبة", "4480": "دوري أبطال أوروبا", "4346": "الدوري الأمريكي", "4387": "NBA", "4391": "NFL"}
+             "4719": "دوري أبطال آسيا للنخبة", "4480": "دوري أبطال أوروبا", "4346": "الدوري الأمريكي", "4387": "NBA", "4391": "NFL",
+             "4520": "الدوري المغربي", "5649": "كأس خادم الحرمين الشريفين", "5650": "كأس السوبر السعودي", "4481": "الدوري الأوروبي",   # the catalogue's names (league_catalogue.py)
+             "5071": "دوري المؤتمر الأوروبي", "4490": "دوري الأمم الأوروبية", "4720": "دوري أبطال أفريقيا", "5520": "تصفيات كأس الأمم الأفريقية",
+             "4482": "كأس الاتحاد الإنجليزي", "4483": "كأس ملك إسبانيا", "4484": "كأس فرنسا", "4485": "كأس ألمانيا", "4506": "كأس إيطاليا"}
 # openfootball's competitions -> TheSportsDB league ids
 OPENFOOTBALL = {"en.1": "4328", "es.1": "4335", "de.1": "4331", "it.1": "4332", "fr.1": "4334", "pt.1": "4344", "nl.1": "4337", "tr.1": "4339",
                 "uefa.cl": "4480", "mls": "4346"}
@@ -114,6 +119,13 @@ def season_of(e):
     return t[:4] if t else "unknown"
 
 
+def one_club(e):
+    """the event with a club's second id (SAME_CLUB) written as its first"""
+    if e.get("h") in SAME_CLUB or e.get("a") in SAME_CLUB:
+        return dict(e, h=SAME_CLUB.get(e["h"], e["h"]), a=SAME_CLUB.get(e["a"], e["a"]))
+    return e
+
+
 class Store:
     def __init__(self):
         self.leagues = {}   # (lg, season) -> {key: event}
@@ -124,10 +136,23 @@ class Store:
         n = 0
         for f in sorted((root / "store").glob("*/*.json")) if (root / "store").is_dir() else []:
             d = json.loads(f.read_text(encoding="utf-8"))   # a broken file is a real breakage: the run fails (red), nothing is pushed
-            self.leagues[(d["id"], d["season"])] = d["events"]
+            self.leagues[(d["id"], d["season"])] = self.one_club_each(d["events"])
             self.meta.setdefault(d["id"], {"en": d.get("league", "")})
             n += len(d["events"])
         return n
+
+    def one_club_each(self, events):
+        """a stored season with every club under one id: a backfilled copy whose game TheSportsDB gave too goes (counted as dropped by the guard)"""
+        if not any(e.get("h") in SAME_CLUB or e.get("a") in SAME_CLUB for e in events.values()):
+            return events
+        out = {}
+        for k, e in events.items():
+            e = one_club(e)
+            out[key_of(e) if k.startswith("d:") else k] = e
+        have = {date_key(e) for e in out.values() if e.get("src") == "tsdb"}
+        kept = {k: e for k, e in out.items() if not (k.startswith("d:") and k in have)}
+        self.merged += len(events) - len(kept)
+        return kept
 
     def put(self, e, league_name=""):
         """Merge one event; returns "new", "updated" or "".
@@ -135,6 +160,7 @@ class Store:
         A TheSportsDB copy of a game the backfill had (same date and teams) replaces it."""
         if not e.get("h") or not e.get("a") or not e.get("t"):
             return ""
+        e = one_club(e)
         lg, season = e["lg"] or "0", season_of(e)
         bucket = self.leagues.setdefault((lg, season), {})
         if league_name and not self.meta.get(lg, {}).get("en"):
@@ -475,7 +501,9 @@ def live(args):
 OF_ZONE = {"en.1": "Europe/London", "pt.1": "Europe/Lisbon", "tr.1": "Europe/Istanbul", "mls": "America/New_York"}   # openfootball's times are local; the rest CET
 LEAGUE_EN = {"4328": "English Premier League", "4335": "Spanish La Liga", "4331": "German Bundesliga", "4332": "Italian Serie A",
              "4334": "French Ligue 1", "4344": "Portuguese Primeira Liga", "4337": "Dutch Eredivisie", "4339": "Turkish Super Lig",
-             "4480": "UEFA Champions League"}
+             "4480": "UEFA Champions League", "4481": "UEFA Europa League", "5071": "UEFA Conference League", "4490": "UEFA Nations League",
+             "4720": "CAF Champions League", "5520": "African Cup of Nations Qualifying", "5650": "Saudi Super Cup", "4482": "FA Cup",
+             "4483": "Copa del Rey", "4484": "Coupe de France", "4485": "DFB-Pokal", "4506": "Coppa Italia"}
 
 
 def clean_name(name):
