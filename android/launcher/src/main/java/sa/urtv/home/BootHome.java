@@ -30,6 +30,7 @@ public final class BootHome {
     /** on the boot receiver's own thread, after DELAY_MS; oursHome and setupBusy from the caller (the setup's files) */
     public static void bring(Context c, boolean oursHome, boolean setupBusy) {
         if (!BootHomeRule.act(on(c), oursHome, setupBusy)) { Log.i(TAG, "boot home: left as the TV booted"); return; }
+        StartApp.brought();   // 4.5: the home that comes now was not asked for by a person
         android.os.Bundle b = ExtrasTrust.call(c, ExtrasWords.GO_HOME, null, null);
         if (b != null && b.getBoolean(ExtrasWords.RESULT, false)) { Log.i(TAG, "boot home: brought through the add-on"); return; }
         try {

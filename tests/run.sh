@@ -267,6 +267,8 @@ python3 tests/task_typed_test.py
 python3 tests/render_gone_test.py
 python3 tests/sleep_boot_test.py
 python3 tests/watch_rule_test.py
+python3 tests/start_rule_test.py   # R-864 to R-867: «يفتح على طول»: once per wake, never by surprise, any button stops it
+python3 tests/net_sign_test.py   # R-869: a cut line is not «online», and a TV that never validates is not «cut»
 python3 tests/watch_time_test.py
 python3 tests/kids_day_test.py   # 4.5 «وقت الأطفال كل يوم»: what counts, the day at 04:00, clocks that are moved, the power button and the plug, the parents' extra time, 400 families in any order
 python3 tests/photo_prep_test.py

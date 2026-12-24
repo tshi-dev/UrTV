@@ -34,10 +34,12 @@ public final class MuteKeep {
             app.registerReceiver(new BroadcastReceiver() {
                 @Override public void onReceive(Context c, Intent i) {
                     String a = i.getAction();
+                    if (Intent.ACTION_SCREEN_ON.equals(a)) StartApp.on(app); else StartApp.off(app);   // 4.5 «يفتح على طول» hears the same sleep and wake
                     if (Intent.ACTION_SCREEN_ON.equals(a)) woke(app, "screen_on");
                     else remember(app, Intent.ACTION_SHUTDOWN.equals(a) ? "shutdown" : "screen_off");
                 }
             }, f);
+            StartApp.started(app);
         }
         try {   // the music stream's mute flips are logged, with who did it (ours() within 3 s: us)
             app.registerReceiver(new BroadcastReceiver() {

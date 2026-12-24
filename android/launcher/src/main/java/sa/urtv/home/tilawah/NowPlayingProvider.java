@@ -19,6 +19,7 @@ import android.os.Bundle;
  * changes it: that button opens the adhan's page through the home, behind its family lock.
  * 4.4: ".../ads", one row (takka, zadhm, playing): where the two ads may stand and whether they may move (docs/ADS.md).
  * 4.5: ".../guests", one row (guests 1 or 0), «وضع الضيوف»: on or off, never its Wi-Fi.
+ * 4.5: ".../start_app", one row (name), what opens by itself when the TV starts («-»: nothing); call("start_app") hands its choices and takes one (StartApp).
  * 4.4: ".../kids", one row (on 1 or 0), kids mode, which the screensaver's page reads (no kick-off notice over it then); and
  * call("kickoff_whistle"), the whistle once for «جرّب التنبيه» (never over the adhan).
  */
@@ -67,6 +68,12 @@ public class NowPlayingProvider extends ContentProvider {
         if (uri != null && "guests".equals(uri.getLastPathSegment())) {   // 4.5 «وضع الضيوف» (read only): the screensaver then hides what is the family's (its GuestsMask)
             MatrixCursor a = new MatrixCursor(new String[]{"guests"});
             a.addRow(new Object[]{sa.urtv.home.GuestsNow.on(getContext()) ? 1 : 0});
+            return a;
+        }
+        if (uri != null && "start_app".equals(uri.getLastPathSegment())) {   // 4.5 «يفتح على طول» (read only): the settings' row says what is chosen
+            String[] now = sa.urtv.home.StartApp.now(getContext());
+            MatrixCursor a = new MatrixCursor(new String[]{"name"});
+            a.addRow(new Object[]{now[0].isEmpty() ? "-" : now[1]});
             return a;
         }
         if (uri != null && "eid".equals(uri.getLastPathSegment())) {   // 4.5 «العيد» (read only): off, an Eid that was turned off, the day they said it is; the screensaver's copy is its EidMask
@@ -168,6 +175,19 @@ public class NowPlayingProvider extends ContentProvider {
                 && getContext().checkCallingPermission("sa.urtv.home.READ_NOW_PLAYING") == PackageManager.PERMISSION_GRANTED) {
             Bundle b = new Bundle();
             b.putString("result", sa.urtv.home.LiteAutoStore.rowLine(getContext()));
+            return b;
+        }
+        // 4.5 «يفتح على طول» in the screensaver's settings (same key only): one of the favourites or "" for none sets it, null only asks; the answer is what may be chosen and what is
+        if ("start_app".equals(method) && getContext() != null
+                && getContext().checkCallingPermission("sa.urtv.home.READ_NOW_PLAYING") == PackageManager.PERMISSION_GRANTED) {
+            if (arg != null) sa.urtv.home.StartApp.set(getContext(), arg);
+            String[][] all = sa.urtv.home.StartApp.choices(getContext());
+            String[] entries = new String[all.length], names = new String[all.length];
+            for (int i = 0; i < all.length; i++) { entries[i] = all[i][0]; names[i] = all[i][1]; }
+            Bundle b = new Bundle();
+            b.putStringArray("entries", entries);
+            b.putStringArray("names", names);
+            b.putString("chosen", sa.urtv.home.StartApp.now(getContext())[0]);
             return b;
         }
         // 4.4 «بدء شاشة التوقف بعد» in the screensaver's settings (same key only): the TV's idle delay over our adb (SetupHook.setIdle), the answer in "result"

@@ -131,6 +131,16 @@ final class InputLabels {
         return state == TvInputManager.INPUT_STATE_CONNECTED_STANDBY ? "standby" : state == TvInputManager.INPUT_STATE_CONNECTED ? "connected" : "disconnected";
     }
 
+    /**
+     * 4.5 «يفتح على طول»: the device behind it sleeps, in the device's own word over CEC. Never the port's word alone: a port the TV knows nothing about may say «standby» with the
+     * device on, so without a device that speaks the answer is no.
+     */
+    static boolean asleep(Context c, TvInputInfo t) {
+        TvInputManager tim = (TvInputManager) c.getSystemService(Context.TV_INPUT_SERVICE);
+        TvInputInfo d = tim == null ? null : cecDevice(c, t);
+        return d != null && stateOf(tim, d.getId()) == TvInputManager.INPUT_STATE_CONNECTED_STANDBY;
+    }
+
     private static int stateOf(TvInputManager tim, String id) {
         try { return tim.getInputState(id); } catch (RuntimeException e) { return TvInputManager.INPUT_STATE_DISCONNECTED; }
     }
