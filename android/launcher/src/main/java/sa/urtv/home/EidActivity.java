@@ -162,11 +162,11 @@ public class EidActivity extends MiniPage {
         int w = getResources().getDisplayMetrics().widthPixels, h = getResources().getDisplayMetrics().heightPixels;
         float part = px(SIDE_W) / (float) w;
         small = make(k, part);
-        small.view.setPivotX(0);
+        small.view.setPivotX(Dir.rtl() ? w : 0);
         small.view.setPivotY(0);
         small.view.setScaleX(part);
         small.view.setScaleY(part);
-        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(w, h, android.view.Gravity.TOP | android.view.Gravity.LEFT);
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(w, h, android.view.Gravity.TOP | Dir.start());
         mini.addView(small.view, p);
     }
 

@@ -96,20 +96,20 @@ final class EidScreen {
         photos = new LinearLayout(c);
         photos.setLayoutDirection(Dir.layout());
         photos.setBackgroundColor(fitr ? 0xFF2B3550 : 0xFF3A241B);   // until they are read, and when none can be
-        view.addView(photos, at(1920, GROUND + 4, Gravity.TOP | Gravity.LEFT, 0, 0));
+        view.addView(photos, at(1920, GROUND + 4, Gravity.TOP | Dir.start(), 0, 0));
         View veil = new View(c);   // the time and the date are read over any photo
         veil.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[] {0xC008090C, 0x6E08090C, 0x0008090C}));
-        view.addView(veil, at(1920, 260, Gravity.TOP | Gravity.LEFT, 0, 0));
+        view.addView(veil, at(1920, 260, Gravity.TOP | Dir.start(), 0, 0));
         View ground = new View(c);
         ground.setBackgroundColor(look[0]);
-        view.addView(ground, at(1920, 1080 - GROUND, Gravity.BOTTOM | Gravity.LEFT, 0, 0));
+        view.addView(ground, at(1920, 1080 - GROUND, Gravity.BOTTOM | Dir.start(), 0, 0));
         int high = fitr ? EidEdge.PARAPET : EidEdge.BAND;
         EidEdge edge = fitr ? new EidEdge(c, false, look[0]) : w.dark ? new EidEdge(c, true, 0xFF5E1F17, 0xFF17100D, 0xFFF6EBDD, 0xFFC8642F) : new EidEdge(c, true, 0xFF8E2F23, 0xFF1B120D, 0xFFF6EBDD, 0xFFD9822B);
-        view.addView(edge, at(1920, high, Gravity.TOP | Gravity.LEFT, 0, GROUND - high + 2));
+        view.addView(edge, at(1920, high, Gravity.TOP | Dir.start(), 0, GROUND - high + 2));
         if (fitr) for (int i = 0; i <= 1920 / EidEdge.POINT; i++) {
             EidEdge.Dot dot = new EidEdge.Dot(c, w.dark ? 0xFFEBC77F : 0xFFC98A2B);
-            FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px(18), px(18), Gravity.TOP | Gravity.LEFT);
-            p.leftMargin = Math.round(i * EidEdge.POINT * screenW / 1920f) - px(9);
+            FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px(18), px(18), Gravity.TOP | Dir.start());
+            p.leftMargin = p.rightMargin = Math.round(i * EidEdge.POINT * screenW / 1920f) - px(9);
             p.topMargin = px(GROUND - 30);
             view.addView(dot, p);
             dots.add(dot);
