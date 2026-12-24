@@ -24,6 +24,7 @@ def done(e):
 
 
 MATCHDAYS = 60   # a league's rounds are 1..60; 0 and TheSportsDB's knockout numbers (125, 150, 160, 170, 180, 200, 400) are its play-offs
+KO_LOW = (1, 16, 32)   # ... and its knockout numbers a matchday can have too: a first round, the last 32, the last 16
 
 
 def round_no(e):
@@ -38,6 +39,10 @@ def league_games(games):
     games = list(games)
     if sum(1 for e in games if 1 <= round_no(e) <= MATCHDAYS) < 0.8 * len(games):
         return games
+    if str(games[0].get("lg")) in TABLE_ONLY:   # MLS's play-offs begin with numbers a matchday has too: by their day, after the last matchday (40 games of 34)
+        last = max(round_no(e) for e in games if round_no(e) <= MATCHDAYS)
+        end = max((e.get("t") or "")[:10] for e in games if round_no(e) == last)
+        games = [e for e in games if not (round_no(e) in KO_LOW and round_no(e) < last and (e.get("t") or "")[:10] > end)]
     out = {}
     for e in sorted(games, key=lambda e: (done(e), str(e.get("id") or ""))):   # of two copies the finished one, then the newer
         if 1 <= round_no(e) <= MATCHDAYS or round_no(e) < 0:

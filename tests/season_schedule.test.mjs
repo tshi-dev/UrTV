@@ -27,6 +27,12 @@ const LIVE = league('4668', '2026-2027', Date.parse('2026-10-02T15:00:00Z')), OL
 // the past season had a play-off after its last round, and one game of round 3 played two months late
 OLD.events.po = game('po', '4668', '2025-2026', '2026-06-01T17:00:00Z', 2, 3, '160', '1', '0');
 Object.values(OLD.events).filter(e => e.r === '3')[0].t = '2025-11-25T15:00:00Z';
+// R-949: a league whose second stage starts again at round 1 (Egypt), and the American one, whose play-offs are numbered 16 and 32 like matchdays
+const TWO = league('4829', '2025-2026', Date.parse('2025-09-05T15:00:00Z')), USA = league('4346', '2025', Date.parse('2025-02-07T15:00:00Z'));
+[1, 2, 3].forEach(r => [0, 1, 2, 3].forEach(k => { TWO.events['z' + r + k] = game('z' + r + k, '4829', '2025-2026', '2026-0' + (2 + r) + '-1' + k + 'T17:00:00Z', k, k + 2 > 5 ? 0 : k + 2, String(r), '1', '0'); }));
+Object.values(USA.events).forEach(e => { e.r = String(+e.r + 24); });
+[['32', '2025-10-20'], ['16', '2025-10-25'], ['16', '2025-11-01'], ['125', '2025-11-08'], ['200', '2025-11-20']].forEach(([r, d], i) => { USA.events['y' + i] = game('y' + i, '4346', '2025', d + 'T17:00:00Z', i, (i + 1) % 6, r, '1', '0'); });
+const OTHER = (id, en, ar, season) => ({ v: 1, id, en, ar, season, updated: 'x', last: [], next: [], table: CL.map((c, i) => row(i, 5, 15 - 2 * i)), seasons: [season], champs: [] });
 const row = (i, p, pts) => ({ id: CL[i][0], n: CL[i][1], ar: CL[i][2], p, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts, f: '' });
 const SPORTS = { v: 1, id: '4668', en: 'Saudi-Arabian Pro League', ar: 'دوري روشن السعودي', season: '2026-2027', updated: 'x', last: [], next: [], table: CL.map((c, i) => row(i, 5, 15 - 2 * i)), seasons: ['2026-2027', '2025-2026'], champs: [] };
 // a cup of knockout rounds alone, over: four, four, two games and the final
@@ -45,7 +51,8 @@ const INDEX = { v: 1, updated: 'x', teams: Object.fromEntries(CL.map(c => [c[0],
   leagues: { '4668': { en: 'Saudi-Arabian Pro League', ar: 'دوري روشن السعودي' }, '4480': { en: 'UEFA Champions League', ar: 'دوري أبطال أوروبا' }, '5649': { en: 'Saudi King Cup', ar: 'كأس خادم الحرمين الشريفين' }, '4481': { en: 'UEFA Europa League', ar: 'الدوري الأوروبي' } } };
 const TEAM = { v: 1, id: '136013', en: 'Al-Hilal', ar: 'الهلال', updated: 'x', last: [], next: [] };
 const ALL = { 'index.json': INDEX, 'sports/4668.json': SPORTS, 'store/4668/2026-2027.json': LIVE, 'store/4668/2025-2026.json': OLD, 'sports/5649.json': SPCUP, 'store/5649/2025-2026.json': CUP,
-  'sports/4480.json': SPUCL, 'store/4480/2026-2027.json': UCL, 'sports/4481.json': SPUEL, 'teams/136013.json': TEAM };
+  'sports/4480.json': SPUCL, 'store/4480/2026-2027.json': UCL, 'sports/4481.json': SPUEL,
+  'sports/4829.json': OTHER('4829', 'Egyptian Premier League', 'الدوري المصري', '2025-2026'), 'store/4829/2025-2026.json': TWO, 'sports/4346.json': OTHER('4346', 'American Major League Soccer', 'الدوري الأمريكي', '2025'), 'store/4346/2025.json': USA, 'teams/136013.json': TEAM };
 
 const browser = await chromium.launch();
 async function open(files, { en = false, width = 1920, height = 1080 } = {}) {
@@ -106,6 +113,19 @@ const look = p => p.evaluate(() => { const T = q => [...document.querySelectorAl
   check('a game played two months late stays in its round', /^الجولة ٣/.test(l.heads[0]) && l.rows.length === 3 && /٢٥ نوفمبر/.test(l.rows[2]), JSON.stringify([l.heads, l.rows]));
   check('the season file is asked once', asked.filter(x => x === 'store/4668/2025-2026.json').length === 1, asked.filter(x => /store/.test(x)).join());
   check('nothing broke', !errors.length, errors.join('|'));
+  await ctx.close();
+}
+{   // a second stage, and play-offs with a matchday's number
+  const { p, ctx, errors } = await open(ALL);
+  await go(p, { k: 'league', id: '4829', tab: 2 });
+  let l = await look(p);
+  check('a second stage has its own rounds after the first one\'s', l.strip.join() === '١,٢,٣,٤,٥,٦,٧,٨,٩,١٠,١,٢,٣' && /^المرحلة الثانية، الجولة ٣/.test(l.heads[0]) && l.rows.length === 4, JSON.stringify([l.strip, l.heads, l.rows.length]));
+  await key(p, 'ArrowUp'); await key(p, 'ArrowRight', 12);
+  l = await look(p);
+  check('the first stage\'s round 1 has only its own games', /^الجولة ١/.test(l.heads[0]) && l.rows.length === 3, JSON.stringify([l.heads, l.rows.length]));
+  await go(p, { k: 'league', id: '4346', tab: 2 });
+  l = await look(p);
+  check('play-offs numbered 16 and 32 are the play-off, not matchdays', l.strip.slice(-4).join() === '٣٤,الملحق,ربع النهائي,النهائي' && l.strip.length === 13 && !errors.length, JSON.stringify(l.strip) + errors.join('|'));
   await ctx.close();
 }
 {   // the clubs of a season, a grid

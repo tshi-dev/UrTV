@@ -488,7 +488,7 @@ function honLastTitle(id, j){
 // the archive has of a league's season, one round at a time, the rounds in one strip under the tabs (◀ ▶ a round before and after); a club's
 // season across all its competitions, one month at a time; the clubs of a league's season, each opening its page. The seasons stay in the side.
 // From the archive's own season files (store/<league>/<season>.json, ~65 kB), one per competition, asked only when a person opens the schedule.
-const SCW = {qual:'التصفيات', play:'الملحق', rest:'أدوار أخرى', span:'من %s إلى %s، %s', one:'%s، %s', group:'مجموعة %s', phase:'مرحلة الدوري', west:'غرب آسيا', east:'شرق آسيا',
+const SCW = {qual:'التصفيات', play:'الملحق', rest:'أدوار أخرى', stage:'المرحلة الثانية، %s', span:'من %s إلى %s، %s', one:'%s، %s', group:'مجموعة %s', phase:'مرحلة الدوري', west:'غرب آسيا', east:'شرق آسيا',
   ptsAt:'المركز %s، %s نقطة'};
 // a knockout's rounds by TheSportsDB's numbers (the CI's KO, .github/tools/sports_files.py)
 const SCH_KO = {'128':'دور الـ١٢٨', '64':'دور الـ٦٤', '32':'دور الـ٣٢', '16':'دور الـ١٦', '125':'ربع النهائي', '150':'نصف النهائي', '160':'المركز الثالث', '200':'النهائي'};
@@ -529,7 +529,14 @@ function schRounds(evs){
   const known = evs.filter(ev => { const n = schNo(ev); return n > 0 && (n <= 60 || SCH_KO[n]); }).length;
   if(!evs.length || known < evs.length / 2) return schMonths(evs);
   const league = evs.some(ev => { const n = schNo(ev); return n > 8 && n <= 60 && !SCH_KO[n]; }), by = new Map(), qual = [], rest = [], out = [];
-  evs.forEach(ev => { const n = schNo(ev); (league ? n > 0 && n <= 60 : n > 0 && (n <= 8 || SCH_KO[n])) ? by.has(n) ? by.get(n).push(ev) : by.set(n, [ev]) : league && SCH_KO[n] && n > 60 ? by.has(n) ? by.get(n).push(ev) : by.set(n, [ev]) : rest.push(ev); });
+  const day = ev => fbDayOf(fbKick(ev)), last = Math.max(...evs.map(schNo).filter(n => n <= 60)), end = evs.filter(ev => schNo(ev) === last).map(day).sort().pop();
+  const late = league ? evs.filter(ev => schNo(ev) > 0 && schNo(ev) < last && day(ev) > end) : [], usa = new Set(), two = new Map();
+  // after the last matchday: MLS's play-offs have numbers a matchday has too (1, 16, 32), and Egypt's second stage starts again at round 1
+  if(late.length && String(late[0].idLeague) === '4346') late.forEach(ev => [1, 16, 32].indexOf(schNo(ev)) >= 0 && usa.add(ev));
+  else if([1, 2].every(n => late.filter(ev => schNo(ev) === n).length > 3)) late.forEach(ev => two.has(schNo(ev)) ? two.get(schNo(ev)).push(ev) : two.set(schNo(ev), [ev]));
+  const second = new Set([].concat(...two.values()));
+  two.forEach((games, n) => out.push({k: 's' + n, t: ar(n), name: fw(SCW.stage, fw(FB_W.round, ar(n))), games, no: last + n}));
+  evs.forEach(ev => { const n = usa.has(ev) ? -1 : schNo(ev); if(second.has(ev)) return; (league ? n > 0 && n <= 60 : n > 0 && (n <= 8 || SCH_KO[n])) ? by.has(n) ? by.get(n).push(ev) : by.set(n, [ev]) : league && SCH_KO[n] && n > 60 ? by.has(n) ? by.get(n).push(ev) : by.set(n, [ev]) : rest.push(ev); });
   by.forEach((games, n) => {
     const cut = !league && n <= 8 ? schCut(games) : 0;
     if(cut) qual.push(...games.splice(0, cut));
