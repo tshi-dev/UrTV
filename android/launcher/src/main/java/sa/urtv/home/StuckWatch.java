@@ -66,6 +66,7 @@ final class StuckWatch {
         Thread w = new Thread(() -> { if (why == StuckRule.NO_START && !home) CrashLoopStore.crash(app); else CrashLoopStore.stuck(app, ago, home); CrashLoopStore.sign(app); }, "stuck-write");   // on a thread of its own: a disk that does not answer must not keep the dead picture up
         w.start();
         w.join(2_000);
+        if (why == StuckRule.NO_START || home && CrashLoopStore.safe(app)) CrashLoopStore.page(app, LightStart.on());   // R-754: straight to the page that says what happens, not to one more dark start
         android.os.Process.killProcess(android.os.Process.myPid());
         Thread.sleep(10_000);
     }

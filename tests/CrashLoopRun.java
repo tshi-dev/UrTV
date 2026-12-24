@@ -25,6 +25,7 @@ public final class CrashLoopRun {
                 case "r": s = s.left(false); break;
                 case "v": s = s.lived(); break;
                 case "u": { String[] v = p[1].split(" "); s = s.stuck(Long.parseLong(v[0]), Long.parseLong(v[1])); break; }
+                case "D": { String[] v = p[1].split(" "); s = s.stuck(Long.parseLong(v[0]), Long.parseLong(v[1]), true); break; }   // R-754: and it never drew
                 case "f": s = s.lastEndWasFine(); break;
                 case "a": s = s.again(Long.parseLong(p[1])); break;
                 case "b": System.out.println(s.bare(Long.parseLong(p[1])) ? "bare" : "whole"); break;

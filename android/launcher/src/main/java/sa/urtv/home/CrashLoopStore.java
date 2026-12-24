@@ -103,19 +103,19 @@ public final class CrashLoopStore {
         CrashLoop s;
         synchronized (LOCK) { s = (state != null ? state : read(app)).crashed(now(), asked); state = s; }
         synchronized (FILE_LOCK) { write(app, s); }
-        if (bareStart && !asked) lastStep(app);
+        if (bareStart && !asked) page(app, true);   // R-713: it died before any screen even without its extras: there is nothing left to leave out
     }
 
     /** this start left the extras out (HomeApp) */
     static volatile boolean bareStart;
 
-    /** R-713: it died before any screen even without its extras: there is nothing left to leave out, so the rescue's page comes (it opens the TV's own home). Only while Android has us in front: a broadcast that woke us shows nobody anything */
-    private static void lastStep(Context app) {
+    /** the rescue's page now, before this process ends: {@code tried}: ours was repaired already, so the TV's own home comes. Only while Android has us in front: a broadcast that woke us shows nobody anything */
+    static void page(Context app, boolean tried) {
         try {
             android.app.ActivityManager.RunningAppProcessInfo me = new android.app.ActivityManager.RunningAppProcessInfo();
             android.app.ActivityManager.getMyMemoryState(me);
             if (me.importance != FOREGROUND || !NetGateAndroid.displayOn(app)) return;
-            app.startActivity(new android.content.Intent(app, SafeActivity.class).putExtra(SafeActivity.TRIED, true).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+            app.startActivity(new android.content.Intent(app, SafeActivity.class).putExtra(SafeActivity.TRIED, tried).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (Throwable ignored) { }
     }
 
@@ -255,7 +255,7 @@ public final class CrashLoopStore {
     static void stuck(Context app, long ago, boolean home) {
         CrashLoop s;
         final long now = now();
-        synchronized (LOCK) { s = state != null ? state : read(app); if (home) s = s.stuck(now - ago, now); state = s; }
+        synchronized (LOCK) { s = state != null ? state : read(app); if (home) s = s.stuck(now - ago, now, !drewMarked); state = s; }
         synchronized (FILE_LOCK) { write(app, s); }
     }
 

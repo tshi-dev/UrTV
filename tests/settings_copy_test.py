@@ -46,7 +46,7 @@ check("F138: a home that does not answer is asked again, and its good copy is no
 check("the home keeps the copy atomically (a temporary file, synced, renamed) and only a real one that differs",
       "if (!worthKeeping(in, read(f))) return;" in home and "o.getFD().sync();" in home and "tmp.renameTo(f)" in home)
 check("the home refreshes it at its start and when it comes in front, at most every 30 minutes",
-      "SaverSettingsCopy.refreshSoon(this);" in app and "SaverSettingsCopy.refreshSoon(this);" in main.split("protected void onStart() {")[1][:300]
+      "SaverSettingsCopy.refreshSoon(app);" in app and "SaverSettingsCopy.refreshSoon(this);" in main.split("protected void onStart() {")[1][:300]
       and "EVERY_MS = 30 * 60_000L" in home)
 check("restored settings reach a dream or a page already up (Prefs.CHANGED)", "new android.content.Intent(Prefs.CHANGED).setPackage(app.getPackageName())" in sc)
 

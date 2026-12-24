@@ -25,7 +25,7 @@ check("F120: the broadcast may reach a stopped rescue app (FLAG_INCLUDE_STOPPED_
       and "setResultCode(android.app.Activity.RESULT_OK)" in recv and "isOrderedBroadcast()" in recv)
 check("F120: «إنقاذ» uses the copy when the home answered nothing or an empty ledger (LedgerKeep.useCopy), not only when it did not answer",
       "boolean fromCopy = LedgerKeep.useCopy(fromHome, LedgerReceiver.read(this));" in act and "RescuePlan.ledger(fromCopy ? LedgerReceiver.read(this) : fromHome)" in act)
-check("the home pushes at each start of its process (HomeApp)", "sa.urtv.home.setup.LedgerPush.maybe(this);" in rd("android/launcher/src/main/java/sa/urtv/home/HomeApp.java"))
+check("the home pushes at each start of its process (HomeApp)", "sa.urtv.home.setup.LedgerPush.maybe(app);" in rd("android/launcher/src/main/java/sa/urtv/home/HomeApp.java"))
 check("the rescue app compiles the same LedgerKeep (shared from the setup's folder)", "'LedgerKeep.java'" in gradle.split("def sharedSetup")[1].split("\n")[0])
 check("«إنقاذ» uses the kept copy only when the home does not answer, and says so",
       "if (fromCopy) said.append(" in act)
