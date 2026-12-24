@@ -882,8 +882,8 @@ public class SetupActivity extends Activity {
     }
 
     private static String leftLine(int n) {
-        return n == 1 ? S.t("فيه شي واحد ما تم، والباقي تمام. زر التراجع يرجّع كل شي.") : n == 2 ? S.t("فيه شيئين ما تمّت، والباقي تمام. زر التراجع يرجّع كل شي.")
-             : S.t("فيه %s أشياء ما تمّت، والباقي تمام. زر التراجع يرجّع كل شي.", String.valueOf(n));
+        return n == 1 ? S.t("فيه شي واحد ما تم، والباقي تمام. تبي ترجّع كل شي؟ اضغط تراجع.") : n == 2 ? S.t("فيه شيئين ما تمّت، والباقي تمام. تبي ترجّع كل شي؟ اضغط تراجع.")
+             : S.t("فيه %s أشياء ما تمّت، والباقي تمام. تبي ترجّع كل شي؟ اضغط تراجع.", String.valueOf(n));
     }
 
     /** beside the result: the home, the screensaver and the apps as they really are now */

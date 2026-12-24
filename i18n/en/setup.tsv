@@ -334,7 +334,7 @@ TCL: الإعدادات ← النظام ← حول ← إصدار نظام Andr
 ما قال لنا التلفزيون وش تطبيقاته، فما غيّرنا شي. جرّب مرة ثانية.	The TV did not list its apps, so we changed nothing. Try again.
 ما قدرنا نحفظ وضع تلفزيونك الحالي، فما غيّرنا شي. اضغط ابدأ مرة ثانية.	We could not save how your TV is now, so we changed nothing. Press Start again.
 صار شي ما توقعناه ووقفنا عنده. اضغط تراجع وجرّب من جديد.	Something unexpected happened and we stopped there. Press Undo and try again.
-فيه شي واحد ما تم، والباقي تمام. زر التراجع يرجّع كل شي.	One thing did not finish, the rest is fine. Undo brings everything back.
-فيه شيئين ما تمّت، والباقي تمام. زر التراجع يرجّع كل شي.	Two things did not finish, the rest is fine. Undo brings everything back.
-فيه %s أشياء ما تمّت، والباقي تمام. زر التراجع يرجّع كل شي.	%s things did not finish, the rest is fine. Undo brings everything back.
+فيه شي واحد ما تم، والباقي تمام. تبي ترجّع كل شي؟ اضغط تراجع.	One thing did not finish, the rest is fine. To bring everything back, press Undo.
+فيه شيئين ما تمّت، والباقي تمام. تبي ترجّع كل شي؟ اضغط تراجع.	Two things did not finish, the rest is fine. To bring everything back, press Undo.
+فيه %s أشياء ما تمّت، والباقي تمام. تبي ترجّع كل شي؟ اضغط تراجع.	%s things did not finish, the rest is fine. To bring everything back, press Undo.
 رجّعنا اللي قدرنا عليه، وفيه شي ما رجع. اضغط تراجع مرة ثانية.	We brought back what we could, but one thing is not back yet. Press Undo again.
