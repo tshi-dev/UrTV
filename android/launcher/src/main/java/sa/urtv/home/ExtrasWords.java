@@ -100,6 +100,8 @@ public final class ExtrasWords {
      * HEAD, LINE, SUB, C1, C2, RTL; answer RESULT true when it was added to the screen), and STATUS also answers CAN_DRAW (the TV lets the add-on draw over apps).
      */
     public static final String NOTICE = "notice", CAN_DRAW = "can_draw", HEAD = "head", LINE = "line", SUB = "sub", C1 = "c1", C2 = "c2", RTL = "rtl";
+    /** beside them: a small moon stands before the words («وقت المشاهدة»); an older add-on shows the words alone */
+    public static final String MOON = "moon";
     // the home's calls (the add-on asks)
     public static final String TYPE_CHECK = "type_check", SETTINGS_PIN = "settings_pin", KEY = "key", LEDGER = "ledger";
     /** «أزرار الريموت» over another app: the family lock's answer for the app a button opens (NEEDS_PIN, HIDDEN) */

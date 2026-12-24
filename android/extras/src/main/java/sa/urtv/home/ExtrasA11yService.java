@@ -1138,6 +1138,14 @@ public class ExtrasA11yService extends AccessibilityService {
         switch (target) {
             case TaughtKeys.NONE: log("taught key=nothing"); return;
             case TaughtKeys.HOME: main.post(() -> { if (mayTake()) bringOurs(21); else openOurs(); }); return;
+            case TaughtKeys.WATCH:   // over the app in front, which stays under it; the home's sheet asks the PIN itself where one is needed
+                try {
+                    startActivity(new Intent().setClassName(HOME_PKG, HOME_PKG + ".WatchTimeActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                    log("taught key=watch");
+                } catch (RuntimeException e) {
+                    log("taught key=failed");
+                }
+                return;
             case TaughtKeys.SETTINGS: case TaughtKeys.CENTER: case TaughtKeys.INPUTS:   // the home opens them, behind its own locks and never in kids mode (MainActivity.openTaught)
                 try {
                     startActivity(new Intent().setClassName(HOME_PKG, HOME_PKG + ".MainActivity").putExtra(ExtrasWords.EXTRA_KEY_TARGET, target).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));

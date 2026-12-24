@@ -99,8 +99,8 @@ check("the screens never ask the add-on themselves: the kept answer, asked again
       and '"extras-status").start();' in ext and "refresh();\n        return known;" in ext)
 # the offer: only when a feature that needs it was asked for
 center, main, phone = text(HOME / "ControlCenter.java"), text(HOME / "MainActivity.java"), text(HOME / "PhoneApps.java")
-check("the offer opens from the four places that need the add-on: «أطفئ الآن» (OK and a long OK), the sleep timer's line, the phone's keys and the phone's typing",
-      center.count('Extras.intent(act, "sleep")') == 2 and 'Extras.intent(this, "sleep")' in main and 'Extras.offerOnce("keys")' in phone and 'Extras.offerOnce("type")' in phone)
+check("the offer opens from the four places that need the add-on: «أطفئ الآن» (OK and a long OK), the line of «وقت المشاهدة» (4.5: it was the sleep timer's), the phone's keys and the phone's typing",
+      center.count('Extras.intent(act, "sleep")') == 2 and 'Extras.intent(this, "sleep")' in text(HOME / "WatchTimeActivity.java") and 'Extras.offerOnce("keys")' in phone and 'Extras.offerOnce("type")' in phone)
 check("the phone's keys and typing offer it at most once in two minutes", "now - lastOffer < 120_000" in ext)
 # 4.4 «أزرار الريموت»: three more, each behind a press of the person: the settings' row «إضافات تلفزيونك», «علّم زر» with the add-on off, and the parental page's button
 # the sixth is the once-only bar for whoever used «فوق تطبيق آخر» on 4.3.x (OverlayOfferRule; tests/overlay_offer_test.py pins its once-flag)

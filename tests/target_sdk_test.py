@@ -66,10 +66,10 @@ check("launcher: SCHEDULE_EXACT_ALARM (Android 12) and USE_EXACT_ALARM (13+): th
 check("launcher: no full-screen-intent permission was added (the update's notification stays the last, quiet try)", "USE_FULL_SCREEN_INTENT" not in lm)
 
 # exact alarms: each place that sets one has the inexact fallback (a TV that takes the permission back)
-for f in ["tilawah/AdhanScheduler.java", "ReminderScheduler.java", "UpdateCarry.java", "setup/SetupDeadman.java", "SleepTimer.java"]:
+for f in ["tilawah/AdhanScheduler.java", "ReminderScheduler.java", "UpdateCarry.java", "setup/SetupDeadman.java", "WatchTime.java"]:   # 4.5: SleepTimer's alarm is WatchTime's, on the time since the start (a clock that is moved does not move it)
     s = text(L + f)
     check(f"{f}: an exact alarm falls back to an inexact one", "setExact" in s and ("canScheduleExactAlarms" in s or "exactAllowed" in s or "catch (SecurityException" in s)
-          and re.search(r"am\.set(AndAllowWhileIdle)?\(AlarmManager\.RTC_WAKEUP", s) is not None)
+          and re.search(r"am\.set(AndAllowWhileIdle)?\(AlarmManager\.(RTC|ELAPSED_REALTIME)_WAKEUP", s) is not None)
 
 setup = text(L + "setup/SetupService.java")
 check("SetupService: startForeground names specialUse on Android 14+", "FOREGROUND_SERVICE_TYPE_SPECIAL_USE" in setup and "SDK_INT >= 34" in setup)

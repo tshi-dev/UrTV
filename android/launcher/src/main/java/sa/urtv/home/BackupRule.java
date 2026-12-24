@@ -26,6 +26,7 @@ import sa.urtv.home.phone.Json;
  * of a newer format is refused whole; a key this version does not know, a value of the wrong type, and anything else in the file are left out (and
  * counted). An ALLOW-LIST, never a deny-list: what is not named below is never written nor taken back. Never in it, on purpose: the parental PIN
  * and locks (the home's "Parental" file is not read at all), the phone sessions, the tasks (private notes), the person's own photos and own adhan,
+ * «وقت المشاهدة» and the children's daily time (they go with the PIN: a restored TV asks the parents again),
  * the update channel and auto-update, positions and times of what played, and no web address of any kind (a value with "://" in it is dropped both
  * ways: nothing of UrTV Player's sources, nothing that would make the TV fetch from an address a file brought).
  */

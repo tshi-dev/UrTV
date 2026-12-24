@@ -91,6 +91,7 @@ final class Dock {
             case TaughtKeys.SETTINGS: return S.t("إعدادات التلفزيون");
             case TaughtKeys.CENTER: return S.tv(ControlText.NAME);
             case TaughtKeys.INPUTS: return S.t("المصادر");
+            case TaughtKeys.WATCH: return S.tv(WatchWords.NAME);
             case TaughtKeys.HOME: return S.t("شاشة UrTV الرئيسية");
             case TaughtKeys.NONE: return S.t("ولا شيء");
             default:
@@ -104,7 +105,14 @@ final class Dock {
         List<TaughtKeys.Key> keys = taught(c);   // read, never the raw line: a button that is refused now is left out
         out.putString(ExtrasWords.TAUGHT, TaughtKeys.line(TaughtKeys.forOlder(keys)));
         out.putString(ExtrasWords.TAUGHT_ALL, TaughtKeys.line(keys));
-        out.putString(ExtrasWords.LOCKS, String.join(",", ParentalPolicy.lockedApps(Parental.state(c))));
+        out.putString(ExtrasWords.LOCKS, String.join(",", ParentalPolicy.lockedApps(Parental.state(c))) + watchOver(c));
+    }
+
+    /** 4.5 «وقت المشاهدة»: while the children's time is over, every app is held beside the locked ones, until 04:00 or the PIN (WatchTime) */
+    private static String watchOver(Context c) {
+        if (!WatchTime.over(c)) return "";
+        String apps = String.join(",", WatchTime.apps(c));
+        return apps.isEmpty() ? "" : "," + apps;
     }
 
     /** the package is on this TV and enabled */

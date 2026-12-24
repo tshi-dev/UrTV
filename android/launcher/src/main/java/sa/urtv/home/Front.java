@@ -10,6 +10,9 @@ final class Front implements Application.ActivityLifecycleCallbacks {
 
     static boolean is() { return on != null; }
 
+    /** the page of ours that is in front now, null when another app is (WatchNotice puts its bar in it) */
+    static Activity now() { return on; }
+
     /** R-714: a page that is being made is watched too, before it is in front (StuckWatch); its number, 0 for none */
     private static volatile Activity making;
 

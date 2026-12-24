@@ -73,7 +73,7 @@ final class GuestsRule {
         {"page:WhatsNewActivity", STAYS, "news of an update"}, {"page:ExtrasActivity", STAYS, "settings"}, {"page:SuggestedAppsActivity", STAYS, "apps"},
         {"page:InstallPlayerActivity", STAYS, "apps"}, {"page:InstallSaverActivity", STAYS, "apps"}, {"page:IconEditorActivity", STAYS, "settings"}, {"page:DockActivity", STAYS, "settings"},
         {"page:InputNamesActivity", STAYS, "settings"}, {"page:TeachKeyActivity", STAYS, "settings"}, {"page:FamilyDnsActivity", STAYS, "settings"}, {"page:PhoneActivity", STAYS, "settings"},
-        {"page:BackupActivity", STAYS, "settings"}, {"page:CleanActivity", STAYS, "settings"}, {"page:LayoutsActivity", STAYS, "settings"}, {"page:CountdownActivity", STAYS, "settings"},
+        {"page:BackupActivity", STAYS, "settings"}, {"page:CleanActivity", STAYS, "settings"}, {"page:LayoutsActivity", STAYS, "settings"}, {"page:CountdownActivity", STAYS, "settings"}, {"page:KidsTimeActivity", STAYS, "the parents' page, behind its PIN"}, {"page:WatchTimeActivity", STAYS, "how long the TV stays on (the family PIN for the children's)"},
         {"page:CardsActivity", STAYS, "settings"}, {"page:ParentalActivity", STAYS, "settings"}, {"page:setup.SetupActivity", STAYS, "settings"}, {"page:setup.TrialActivity", STAYS, "settings"},
         {"page:setup.DoorActivity", STAYS, "the TV's own home"}, {"page:setup.RescueActivity", STAYS, "the TV's own home"}, {"page:setup.FallbackHomeActivity", STAYS, "the TV's own home"},
         {"page:setup.FactoryActivity", STAYS, "settings"},
@@ -105,7 +105,7 @@ final class GuestsRule {
         {"phone:@listen", STAYS, "Quran and adhan"}, {"phone:@parental", STAYS, "the family lock"}, {"phone:@guests", STAYS, "the mode itself"},
         {"phone:screensaver", STAYS, "the screensaver"}, {"phone:sleep_cancel", STAYS, "sleep"}, {"phone:message", HIDDEN, "a message on the TV's screen"}, {"phone:draw", HIDDEN, "a drawing on the TV's screen"},
         // ---- what comes by itself
-        {"notice:ReminderCard", HIDDEN, "a reminder: one line without its words comes instead"}, {"notice:DuaCard", STAYS, "adhkar"}, {"notice:NowCard", STAYS, "the surah that plays"},
+        {"notice:ReminderCard", HIDDEN, "a reminder: one line without its words comes instead"}, {"notice:DuaCard", STAYS, "adhkar"}, {"notice:NowCard", STAYS, "the surah that plays"}, {"notice:WatchNotice", STAYS, "how much of the time is left"},
         {"notice:AdhanBar", STAYS, "adhan"}, {"notice:KickoffOverlay", STAYS, "matches"}, {"notice:OverlayNotice", STAYS, "matches and the iqama"}, {"notice:HomeNotice", HIDDEN, "for the owner, said later"},
         {"notice:RoleNotice", HIDDEN, "for the owner, said later"}, {"notice:UpdateNotice", HIDDEN, "for the owner, said later"}, {"notice:BetaNotes", HIDDEN, "for the owner, said later"},
         {"notice:IconsNote", HIDDEN, "for the owner, said later"}, {"notice:LiteOffer", HIDDEN, "for the owner, said later"}, {"notice:ZadhmBanner", STAYS, "an app's line"},
