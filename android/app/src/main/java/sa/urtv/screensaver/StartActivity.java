@@ -73,7 +73,7 @@ public class StartActivity extends Activity {
         sizes.clear();
         shots.clear();
         if (full) { drawFull(); return; }
-        TextView title = text(more ? "المزيد" : "ابدأ بـ", 34, look.text, "Bold");
+        TextView title = text(more ? "المزيد" : "ابدأ من جديد".equals(getIntent().getStringExtra(SettingsActivity.ROW)) ? "ابدأ من جديد" : "ابدأ بـ", 34, look.text, "Bold");
         page.addView(title);
         TextView sub = text("اختر كيف يبدأ تلفزيونك. تقدر تغيّره بعدين.", 17, look.sub, "Regular");
         page.addView(sub, lp(-2, -2, 4, 0));

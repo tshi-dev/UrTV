@@ -50,7 +50,7 @@ else:
           (v["fresh_install"], v["first_update_to_this"], v["update"], v["second_start"], v["downgrade"]) == ("2", "1", "1", "0", "0"))
     check("a version with no page offers nothing (only remembered); a tester's «again» offers it once", (v["no_page"], v["again"]) == ("2", "1"))
     check("the file of a version, and a patch version falls back to its x.y; nonsense has none", v["files"] == "[whatsnew/4.4.json] [whatsnew/4.4.1.json, whatsnew/4.4.json] []", v["files"])
-    check("the title «الجديد في ٤.٤» in the TV's digits", v["title"] == "الجديد في ٤.٤ / الجديد في 4.4", v["title"])
+    check("the title «الجديد في التحديث ٤.٤», the row's name, in the TV's digits", v["title"] == "الجديد في التحديث ٤.٤ / الجديد في التحديث 4.4", v["title"])
     check("the groups in their order with their titles; English falls back to the Arabic", v["ok"] == "9.9 | جديد: a1 | جديد: a2 | جديد: a3 | تحسّن: b1 | تحسّن: b2 | تحسّن: b3 | انصلح: c1 | انصلح: c2"
           and v["ok_en_falls_back"] == v["ok"], v["ok"])
     check("a file that breaks a rule is not shown at all: fewer than 8 lines, a group with no title, an address, a newer format, not JSON",

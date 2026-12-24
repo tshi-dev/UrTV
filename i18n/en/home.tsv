@@ -146,7 +146,8 @@
 يعمل: باقي %s د	On: %s min left
 ١٥ إلى ٩٠ دقيقة	15 to 90 minutes
 أُلغي، اضغط اختيار للبدء	Cancelled, press OK to start
-جاري القياس…	Measuring…
+جاري القياس	Measuring
+%s وغيرها	%s and more
 تعذّر القياس: تأكد من الشبكة	Couldn’t measure: check the network
 خلّصت مهمة؟ اضغط عليها اختيار. ولمهمة جديدة اكتبها واضغط إضافة، أو اضغط تكلّم وقلها بصوتك. وتقدر تقول: خلصت … أو احذف …	Done with a task? Press OK on it. For a new one, type it and press Add, or press Speak and say it. In Arabic you can also say done or delete
 اكتب المهمة هنا	Type the task here
@@ -247,7 +248,6 @@
 غير معروفة	unknown
 مفعّلة	On
 متوقفة	Off
-تصفية المواقع (DNS)	Site filter (DNS)
 الإعداد القديم يرجع لحاله وقت الفحص بس (٢٠ ثانية). بعدها توقّفها من هنا، حتى بدون إنترنت.	The old setting comes back by itself only during the check (20 seconds). After that you turn it off here, even without internet.
 غير متاح	Not available
 أول مرة بس: إذا سألك التلفزيون عن تصحيح USB اختر السماح.	First time only: if the TV asks about USB debugging, choose Allow.
@@ -1096,7 +1096,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 جديد	New
 تحسّن	Better
 انصلح	Fixed
-الجديد في	What’s new in
+الجديد في التحديث %s	What’s new in %s
 شوف	See
 تحدّث تلفزيونك ✨ شوف وش الجديد	Your TV is updated ✨ see what’s new
 أزرار الريموت (يوتيوب، نتفليكس، الإعدادات) تحتاج إضافات تلفزيونك	The remote’s buttons (YouTube, Netflix, Settings) need UrTV Extras

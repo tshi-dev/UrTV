@@ -206,8 +206,6 @@ public class YourTvHubActivity extends Activity {
         v.setTextColor(look.sub);
         v.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
         v.setTypeface(font("Thmanyah-Regular"));
-        v.setMaxLines(large() ? 1 : 2);
-        v.setEllipsize(android.text.TextUtils.TruncateAt.END);
         v.setTextDirection(Dir.text());
         LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(-2, -2);
         vp.topMargin = dp(large() ? 0 : 6);

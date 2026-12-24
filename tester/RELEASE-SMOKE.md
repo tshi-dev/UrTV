@@ -43,7 +43,7 @@ the same network. Note the build in the report's first line.
 - **S-06 Settings, single press.** Open the screensaver settings and press OK on 5 rows in a row, fast: each opens on the first press.
   The focused row is readable, the list does not slide sideways, dialogs are not see-through, no second line ends with «..», hints and
   footers inside the screen, the month names whole, the version with its build, focus stays on «UrTV النظيف» after it, «صوري» once,
-  «إعداد تلفزيوني» findable, «قبل ما تحذف التطبيق…» there, «بدء شاشة التوقف بعد» says a real time or «أبداً», «تطبيقات مقترحة» and
+  «إعداد تلفزيوني» findable, «قبل ما تحذف التطبيق» there, «بدء شاشة التوقف بعد» says a real time or «أبداً», «تطبيقات مقترحة» and
   the hub inside the screen.
   Rows: R-006, R-090, R-091, R-092, R-137, R-138, R-146, R-147, R-149, R-150, R-235, R-223, R-224, R-248, R-019, R-014, R-215, R-221.
 - **S-07 «تحديث تلفزيوني», focus order and beta.** Down from the top visits every row in order, «تحديث صفحة شاشة التوقف» included

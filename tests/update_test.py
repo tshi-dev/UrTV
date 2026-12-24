@@ -94,7 +94,7 @@ main = text(JAVA / "MainActivity.java")
 check("the launcher opens the screen on start only when a record exists (peek); the screen opens from the settings' row (no longer from the app's options)",
       "showUpdateResult();" in main and "UpdateRecords.peek(" in main and "UpdateActivity.class" in main and 'labels.add(S.t("تحديث تلفزيوني"))' not in main, "")
 saver = text(ROOT / "android/app/src/main/java/sa/urtv/screensaver/SettingsActivity.java")
-check("the screensaver app's settings have a row that opens it, the way «ترتيب التطبيقات المفضلة» opens the launcher",
+check("the screensaver app's settings have a row that opens it, the way «ترتيب المفضلة» opens the launcher",
       'row("تحديث تلفزيوني"' in saver and 'setClassName("sa.urtv.home", "sa.urtv.home.UpdateActivity")' in saver and "openUpdate();" in saver, "")
 check("the phone page knows the new reasons", "cannot:" in text(ROOT / "android/launcher/src/main/assets/phone/index.html") and "failed:" in text(ROOT / "android/launcher/src/main/assets/phone/index.html"), "")
 

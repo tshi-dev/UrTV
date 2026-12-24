@@ -79,7 +79,7 @@ til = JAVA / "tilawah"
 check("the adhan goes through AdhanSettings, for the ADB receiver and for the phone alike", "AdhanSettings." in text(til / "MusicReceiver.java") and "AdhanSettings." in text(til / "PhoneBridge.java"), "")
 voices = re.search(r"COUNT = (\d+)", text(til / "AdhanVoices.java"))
 check("Schema.ADHAN_VOICES is AdhanVoices.COUNT", voices and f"ADHAN_VOICES = {voices.group(1)};" in text(PHONE / "Schema.java"), voices and voices.group(1))
-check("the settings screen of the screensaver opens it like «ترتيب التطبيقات المفضلة»", "sa.urtv.home.PhoneActivity" in text(ROOT / "android/app/src/main/java/sa/urtv/screensaver/SettingsActivity.java"), "")
+check("the settings screen of the screensaver opens it like «ترتيب المفضلة»", "sa.urtv.home.PhoneActivity" in text(ROOT / "android/app/src/main/java/sa/urtv/screensaver/SettingsActivity.java"), "")
 
 # ---- the phone page
 page = text(LAUNCHER / "assets/phone/index.html")

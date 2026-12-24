@@ -29,7 +29,13 @@ output	2,9	TCL 4K TV|HDMI			سماعات التلفزيون	the TV's own model n
 output	9	HDMI			HDMI	plain HDMI is all there is
 output	2,10	TCL 4K TV|			مضخم أو ساوند بار	ARC connected: the speakers are not named
 output	11	   			USB	a blank name is no name
-output	11	Logitech Z407 Speaker System Extra Long Name Here			USB: Logitech Z407 Speaker Sy…	a long name is cut
+output	11	Logitech Z407 Speaker System Extra Long Name Here			Logitech Z407 Speaker	a long name is said alone, in whole words and without dots (R-837)
+output	10	Samsung HW-Q990C Soundbar			Samsung HW-Q990C	a sound bar's long name takes the place of its kind
+output	10	Sonos Arc Ultra Living Room Speaker			Sonos Arc Ultra Living	whole words only
+output	8	WWWWWWWWWWWWWWWWWWWWWWWWWWWWWW			WWWWWWWWWWWWWWWWWWWWWWWW	one endless word is cut at the limit
+output	10,8	Samsung HW-Q990C Soundbar|Bose QuietComfort Ultra			مضخم أو ساوند بار، بلوتوث	two long names: their kinds
+output	10,8,3	Samsung HW-Q990C|JBL Flip 6|			مضخم أو ساوند بار، بلوتوث، سماعة بسلك	three: their kinds
+output	10,8,3,22	Samsung HW-Q990C|JBL Flip 6||Razer Kraken			مضخم أو ساوند بار، بلوتوث، سماعة بسلك وغيرها	more than two lines hold: the first ones, and that there are more
 output	8,22	Buds|Headset X			بلوتوث: Buds، USB: Headset X	two devices, each with its name
 bluetooth	android.settings.BLUETOOTH_SETTINGS,com.google.android.intent.action.CONNECT_INPUT				android.settings.BLUETOOTH_SETTINGS	both resolve: Android's Bluetooth settings first
 bluetooth	com.google.android.intent.action.CONNECT_INPUT				com.google.android.intent.action.CONNECT_INPUT	no Bluetooth settings action: Android TV's accessories action

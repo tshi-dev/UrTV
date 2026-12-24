@@ -43,7 +43,7 @@ with tempfile.TemporaryDirectory() as tmp:
                          check=True, capture_output=True).stdout.decode("utf-8")
 rows = [l.split("\t")[1:] for l in out.splitlines() if l.startswith("row\t")]
 tiles = [l.split("\t")[1:] for l in out.splitlines() if l.startswith("tile\t")]
-RENAMED = {"\u2066UrTV\u2069 النظيف": "الوضع البسيط"}   # 4.4 one simple mode: the row has another name (and is the first of all)
+RENAMED = {"\u2066UrTV\u2069 النظيف": "الوضع البسيط", "قبل ما تحذف التطبيق…": "قبل ما تحذف التطبيق"}   # R-836 no name ends in dots; 4.4 one simple mode: the row has another name (and is the first of all)
 hub = (APP / "SettingsHub.java").read_text(encoding="utf-8")
 lost = [r[0] for r in rows if r[2] == "null" and f'{{"{RENAMED.get(r[0])}", ' not in hub]
 check(f"every one of the hub's {len(rows)} rows is a row of the one form (none lost)", len(rows) >= 140 and not lost, lost)

@@ -3,7 +3,7 @@
 pick whose photo moved or went is refused, never applied to its neighbour. The source checks: the screensaver app's provider lists, shows small and
 deletes behind the phone-only permission; the delete takes the mask with it and refreshes the album and the rotation at once (bumpOwnRev); the
 launcher's /api/photos, /api/photo_thumb/<pick> and /api/photo_del go through the paired phone's session; the /u page shows the photos with «حذف»
-and a confirmation; the TV's «صوري» has «اختر صورة لحذفها» (a grid, then «حذف هذه الصورة؟») and keeps «حذف كل صوري»; the settings search finds
+and a confirmation; the TV's «صوري» has «احذف صورة» (a grid, then «حذف هذه الصورة؟») and keeps «حذف كل صوري»; the settings search finds
 «صوري» and the hidden apps by their aliases (one table for both layouts).   python3 tests/photo_delete_test.py"""
 import re, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -47,8 +47,8 @@ check("the /u page: the photos on the TV with «حذف», a confirmation, then t
 mine = page[page.index("// 4.4: the photos on the TV"):page.index("  $('pick').onchange = function () {")]
 check("the new list builds no HTML from data (elements and textContent only), and the page stays one nonce'd script",
       not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(", mine) and "createElement('img')" in mine and page.count("<script") == 1)
-check("the TV: «اختر صورة لحذفها» beside «حذف كل صوري», a grid, then «حذف هذه الصورة؟» with نعم",
-      '"اختر صورة لحذفها", "حذف كل صوري"' in sett and "pickOwnToDelete()" in sett and 'd.setTitle("حذف هذه الصورة؟");' in sett
+check("the TV: «احذف صورة» beside «حذف كل صوري», a grid, then «حذف هذه الصورة؟» with نعم",
+      '"احذف صورة", "حذف كل صوري"' in sett and "pickOwnToDelete()" in sett and 'd.setTitle("حذف هذه الصورة؟");' in sett
       and 'd.setPositiveButton("نعم"' in sett and "Own.deletePick(this, OwnPick.parse(pick))" in sett and "confirmClearOwn()" in sett)
 check("the TV's grid makes its small pictures off the screen's thread", '"own-thumbs").start();' in sett)
 # 4.4 beta 4 (the findability review): the words go to the rows that do it at once, «احذف صورة» and «التطبيقات المخفية»

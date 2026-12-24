@@ -160,14 +160,20 @@ public class PhoneActivity extends Activity implements PrivateScreen {
         else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }
 
+    /** R-839: the settings open this page from two rows; it has the name of the one pressed */
+    private String name() {
+        String row = getIntent().getStringExtra("row");
+        return "أضف صوري من الجوال".equals(row) ? S.t("أضف صوري من الجوال") : "الجوالات المسموح لها".equals(row) ? S.t("الجوالات المسموح لها") : S.t("تحكم من الجوال");
+    }
+
     private void render() {
         keepAwake(control.isOn());
         col.removeAllViews();
         shownToken = "";
-        if (control.isOn()) col.addView(text(S.t("تحكم من الجوال"), 26, "Medium", TEXT, Dir.start()), right(0));
+        if (control.isOn()) col.addView(text(name(), 26, "Medium", TEXT, Dir.start()), right(0));
         View focus;
         if (!control.isOn()) {
-            LinearLayout[] two = question(R.drawable.ic_phone, S.t("تحكم من الجوال"));
+            LinearLayout[] two = question(R.drawable.ic_phone, name());
             two[0].addView(text(S.t("يشتغل على واي فاي بيتك فقط، ولا يبدأ إلا إذا ضغطت تشغيل. ويوقف وحده بعد آخر جوال."),
                 17, "Regular", DIM, Dir.start()), right(dp(8)));
             two[0].addView(text(S.t("امسح الرمز بكاميرا الجوال، ثم اضغط سماح هنا بالريموت."), 17, "Regular", DIM, Dir.start()), right(0));

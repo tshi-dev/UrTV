@@ -54,8 +54,8 @@ check("that check sees the lines it is for", all(selves(x) for x in ("t.setNextF
 check("the home's large card too: the wiring all looks share leaves it no arrow to itself", "if (tv != null) for (int dir : new int[] {View.FOCUS_LEFT, View.FOCUS_RIGHT, View.FOCUS_UP, View.FOCUS_DOWN}) if (FocusLoop.id(t, dir) == t.getId()) FocusLoop.id(t, dir, View.NO_ID);" in read(LAUNCHER / "MainActivity.java"))
 rows = re.findall(r'new Row\((\S+?), "((?:[^"])*)", SettingsHub\.(\w+), "[^"]*", (true|false), (true|false), "([^"]*)", "([^"]*)"\)', th)
 hubjava = read(APP / "SettingsHub.java")
-check("the approved ten rows in their order and groups, then the three the picture has no place for", [r[1] for r in rows] == ["الوضع البسيط", "الشكل", "البطاقات", "الصور والمناظر", "الصلاة والأذان", "المباريات والأسهم",
-      "التطبيقات", "العائلة والقفل", "الريموت والأزرار", "اللغة والمدينة", "شاشة التوقف", "حول والتحديث", "بحث في الإعدادات"] and [i for i, r in enumerate(rows) if r[3] == "true"] == [1, 4, 7, 10], rows)   # 4.4 the owner: «الوضع البسيط» is the first row of the settings, in a group of its own
+check("the approved ten rows in their order and groups, then the three the picture has no place for", [r[1] for r in rows] == ["الوضع البسيط", "الشكل", "البطاقات", "صوري والخلفيات", "الصلاة والأذان", "المباريات والأسواق",
+      "التطبيقات", "العائلة والجوال", "الريموت والأزرار", "اللغة والموقع", "شاشة التوقف", "حول والتحديث", "بحث في الإعدادات"] and [i for i, r in enumerate(rows) if r[3] == "true"] == [1, 4, 7, 10], rows)   # 4.4 the owner: «الوضع البسيط» is the first row of the settings, in a group of its own
 order = set(re.findall(r"^        \{([A-Z]+),", cut(hubjava, "ORDER = {", "\n    };"), re.M))
 check("every section of the settings has a way in", len(order) >= 8 and order <= {r[2] for r in rows}, order - {r[2] for r in rows})
 check("beside a row: one title and two short lines, each at most 45 letters", all(0 < len(x) <= 45 for r in rows for x in r[5:]), [x for r in rows for x in r[5:] if len(x) > 45])
@@ -75,7 +75,10 @@ check("no file, network or provider work added: TvosStyle is colours and numbers
 check("no «·» or «•» in the tvOS words", not any(d in "".join(re.findall(r'"([^"]*)"', ts + th)) for d in "·•"))
 pic = cut(st, "private void setAssetPicture(", "\n    /**")
 check("the home's own picture is shown again and again: no other picture lets it go (a recycled one drawn again closed the settings), and a slow one that comes late is dropped",
-      "(th == null || !th.isHome(was))) was.recycle();" in pic and pic.index("path.equals(v.getTag())") < pic.index("v.setImageBitmap(got)") and th.count("picture.setTag(null)") == 3)
+      "(th == null || !th.isHome(was))) was.recycle();" in pic and pic.index("path.equals(v.getTag())") < pic.index("v.setImageBitmap(got)") and th.count("picture.setTag(null)") == 2)
+check("R-840: the frame beside a row is never empty: the home's picture on every row, dimmed under the row's white mark where the row changes nothing on the home",
+      "th.home(this::setAssetPicture, prefs.preset());\n        th.mark(r.picture ? 0 : TvosHub.REMOTE.equals(key) ? R.drawable.ic_center : classicIcon(key));" in st and "void icon(" not in th
+      and "picture.setColorFilter(DIM);" in th and "mark.setColorFilter(0xFFFFFFFF);" in th and "picture.clearColorFilter();" in th)
 for f, how in (("StartActivity.java", "S.wrap(ScreenFit.box(b))"), ("LookPanelActivity.java", "S.wrap(b)")):   # R-761: the first one counts in dp
     check(f"{f} knows the language when it is the first screen of its process", f"super.attachBaseContext({how});" in read(APP / f))
 sys.exit(1 if failed else 0)

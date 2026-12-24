@@ -219,7 +219,8 @@ public class SetupActivity extends Activity {
     }
 
     private void buildStart(SetupRunner r) {
-        hero(S.t("خلّنا نجهّز تلفزيونك"), S.t("دقايق قليلة، وتلفزيونك يصير أحلى وأسرع."));
+        String row = getIntent().getStringExtra("row");   // R-839: opened from a row of the settings, it has that row's name; the first time, its welcome
+        hero("إعداد تلفزيوني".equals(row) ? S.t("إعداد تلفزيوني") : "خلّ UrTV هي الشاشة الرئيسية".equals(row) ? S.t("خلّ UrTV هي الشاشة الرئيسية") : S.t("خلّنا نجهّز تلفزيونك"), S.t("دقايق قليلة، وتلفزيونك يصير أحلى وأسرع."));
         TextView lang = langToggle();
         head.addView(lang, new LinearLayout.LayoutParams(-2, -2));
         FileStore files = new FileStore(this);
