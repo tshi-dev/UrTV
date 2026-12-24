@@ -90,7 +90,7 @@ function iftarBuild(){
   .ift-bx p{font-size:2.8vh;color:#EBC77F}.ift-bx b{display:block;font-size:5vh;line-height:1.45;white-space:nowrap}
   .ift.last .ift-n{font-size:37vh}
   .ift.last .ift-bx,.ift.after .ift-bx,.ift.after .ift-l,.ift.after .ift-n,.ift.after .ift-a{display:none}
-  .ift.after .ift-w{display:block}`;
+  .ift.after .ift-w{display:block}html[lang="en"] .ift .ift-w{font-size:9.6vh}`;
     document.head.appendChild(st);
   }
   const el = document.createElement('div'), night = NIGHTS.find(x => x.u.indexOf('uqAUg1zvMXQ') >= 0);

@@ -72,20 +72,20 @@ final class IftarScreen {
         hint.setGravity(Gravity.CENTER);
         hint.setText(S.t("زر الرجوع يقفلها"));
         hint.setVisibility(View.INVISIBLE);
-        view.addView(date, at(-2, Dir.start() | Gravity.TOP, 80));
-        view.addView(place, at(-2, Dir.end() | Gravity.TOP, 80));
-        view.addView(hint, at(-2, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 86));
+        view.addView(date, at(-2, Dir.start() | Gravity.TOP, 72));
+        view.addView(place, at(-2, Dir.end() | Gravity.TOP, 72));
+        view.addView(hint, at(-2, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 79));
 
         label = text(52, medium, GOLD);
         label.setGravity(Gravity.CENTER);
-        view.addView(label, at(-1, Gravity.TOP, big > 1.05f ? 262 : 290));
+        view.addView(label, at(-1, Gravity.TOP, 290 - Math.round(93 * (big - 1f))));   // with the large font the words over and under the digits are taller: they start higher
         digits = new Count(c);
         FrameLayout.LayoutParams dp = at(-1, Gravity.TOP, 350);
         dp.height = px(LAST_SIZE);
         view.addView(digits, dp);
         line = text(42, regular, SOFT);
         line.setGravity(Gravity.CENTER);
-        view.addView(line, at(-1, Gravity.TOP, 734));
+        view.addView(line, at(-1, Gravity.TOP, 734 - Math.round(127 * (big - 1f))));
         words = text(150, display, WHITE);
         words.setGravity(Gravity.CENTER);
         words.setVisibility(View.INVISIBLE);
@@ -99,21 +99,26 @@ final class IftarScreen {
             LinearLayout box = new LinearLayout(c);
             box.setOrientation(LinearLayout.VERTICAL);
             box.setLayoutDirection(Dir.layout());
-            box.setPadding(px(38), px(26), px(38), px(26));
+            box.setGravity(Gravity.CENTER_VERTICAL);
+            box.setPadding(px(38), px(big > 1.05f ? 18 : 24), px(38), px(big > 1.05f ? 4 : 10));   // the font has its own air under its words
             box.setBackground(round(GLASS, GLASS_LINE));
             names[i] = text(30, medium, GOLD);
             values[i] = text(54, medium, WHITE);
+            values[i].setTextSize(TypedValue.COMPLEX_UNIT_PX, px(54) * valueBig());
             for (TextView t : new TextView[] {names[i], values[i]}) t.setMaxLines(1);
             box.addView(names[i], new LinearLayout.LayoutParams(-1, -2));
             box.addView(values[i], new LinearLayout.LayoutParams(-1, -2));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1f);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, 1f);   // the three as tall as the tallest: a smaller word leaves its box as it is
             if (i > 0) lp.setMarginStart(px(GAP));
             foot.addView(box, lp);
             last = box;
         }
         wird = last;
-        view.addView(foot, at(-1, Gravity.BOTTOM, 78));
+        view.addView(foot, at(-1, Gravity.BOTTOM, big > 1.05f ? 60 : 78));
     }
+
+    /** the boxes' large words are large already: the TV's large font makes them a little larger, not all of it, so the digits keep their room */
+    private float valueBig() { return Math.min(big, 1.15f); }
 
     void top(String day, String city) { set(date, day); set(place, city); }
 
@@ -122,13 +127,15 @@ final class IftarScreen {
         boolean after = phase == IftarPlan.AFTER, alone = after || phase == IftarPlan.LAST;
         for (int i = 0; i < 3; i++) {
             set(names[i], boxes[i][0]);
-            if (set(values[i], boxes[i][1])) fit(values[i], (w - px(2 * EDGE + 2 * GAP)) / 3 - px(80), px(54) * big);
+            if (set(values[i], boxes[i][1])) fit(values[i], (w - px(2 * EDGE + 2 * GAP)) / 3 - px(80), px(54) * valueBig());
         }
         wird.setContentDescription(boxes[2][0] + S.sep() + boxes[2][1]);
-        set(after ? words : this.label, label);
+        if (set(after ? words : this.label, label) && after) fit(words, w / 2, px(150));   // a longer line than the Arabic is smaller
         set(this.line, line);
         if (this.phase == phase) return;
         this.phase = phase;
+        this.label.setTranslationY(phase == IftarPlan.LAST ? -px(18) : 0);   // the last seconds are taller, and there is no box under them
+        this.line.setTranslationY(phase == IftarPlan.LAST ? px(127 * (big - 1f)) : 0);
         this.label.setVisibility(after ? View.INVISIBLE : View.VISIBLE);
         digits.setVisibility(after ? View.INVISIBLE : View.VISIBLE);
         this.line.setVisibility(after ? View.INVISIBLE : View.VISIBLE);
@@ -221,7 +228,7 @@ final class IftarScreen {
                 paint.setTextSize(px(dots ? size * 0.63f : size));
                 paint.setColor(dots ? GOLD : WHITE);
                 float wide = dots ? colon : cell;
-                canvas.drawText(now, i, i + 1, x + (wide - paint.measureText(now, i, i + 1)) / 2f, dots ? y - px(size * 0.045f) : y, paint);
+                canvas.drawText(now, i, i + 1, x + (wide - paint.measureText(now, i, i + 1)) / 2f, dots ? y - px(size * 0.185f) : y, paint);
                 x += wide;
             }
         }

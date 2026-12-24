@@ -26,7 +26,7 @@ import sa.urtv.home.tilawah.RamadanDay;
  * once by the settings app's own checks (LayoutsActivity.write). With no city chosen there is nothing to set yet: the page says so and opens the city.
  */
 public class RamadanActivity extends MiniPage {
-    private static final int TOP = 220, ROWS_W = 800, ROW_H = 84, GAP = 10, SHOT_W = 840, SHOT_H = 472;
+    private static final int TOP = 220, ROWS_W = 800, ROW_H = 100, GAP = 12, SHOT_W = 840, SHOT_H = 472;
     private static final int SAMPLE_DAY = 12;
     private static final long KEEP_MS = 500;
 
@@ -78,6 +78,16 @@ public class RamadanActivity extends MiniPage {
         col.addView(night, row(ROW_H, GAP + 18));
         col.addView(button(S.t("شوفها الحين"), this::play), row(ROW_H, 0));
 
+        small(top);
+        note = text("", 28, regular, look.sub);
+        note.setLineSpacing(px(8), 1f);
+        root.addView(note, at(SHOT_W, -2, Dir.end(), TITLE_EDGE, top + SHOT_H + 28));
+        draw();
+        first.requestFocus();
+    }
+
+    /** the screen itself beside the rows, small */
+    private void small(int top) {
         shot = new IftarScreen(this, px(SHOT_W), px(SHOT_H), Wide.font(this, "ThmanyahDisplay-Bold"), medium, regular);
         shot.load(io);
         shot.view.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
@@ -87,11 +97,6 @@ public class RamadanActivity extends MiniPage {
             @Override public void getOutline(View v, android.graphics.Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), px(26)); }
         });
         root.addView(shot.view, at(SHOT_W, SHOT_H, Dir.end(), TITLE_EDGE, top));
-        note = text("", 28, regular, look.sub);
-        note.setLineSpacing(px(8), 1f);
-        root.addView(note, at(SHOT_W, -2, Dir.end(), TITLE_EDGE, top + SHOT_H + 28));
-        draw();
-        first.requestFocus();
     }
 
     /** nothing is guessed: without the city there is no Maghrib to count to */
@@ -106,6 +111,9 @@ public class RamadanActivity extends MiniPage {
         });
         root.addView(r, at(ROWS_W, ROW_H, Dir.start(), TITLE_EDGE, top + 130 + lower()));
         r.requestFocus();
+        small(top);
+        shot.show(IftarPlan.LAST, IftarText.label(IftarPlan.LAST), "", new String[][] {{"", ""}, {"", ""}, {"", ""}});   // its last seconds: no time of day is in them
+        shot.left(27);
     }
     private static final String SAVER = "sa.urtv.screensaver";
 
