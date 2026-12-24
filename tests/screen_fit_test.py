@@ -49,7 +49,7 @@ def boxed(key):
     return bool(re.search(r"(S|ScreenFit)\.box\(b", srcs[key])) if "attachBaseContext(" in srcs[key] else any(boxed(k) for k in kinds if k.split("@") == [kinds.get(key), key.split("@")[1]])
 def game(key): return any(k.split("@")[0] == "GameActivity" or game(k) for k in kinds if k.split("@") == [kinds.get(key), key.split("@")[1]])
 OWN = {"MainActivity": "the home and the screensaver", "ScreenDream": "the screensaver", "DoorActivity": "draws nothing", "MiniPage": "counts in px of the 1920 x 1080 picture", "MatchesActivity": "a web view",
-    "SettingsActivity": "a web view, its words by TextScale", "AppearanceActivity": "its words by TextScale", "GameActivity": "counts in px of the picture", "QuizGamesActivity": "the same", "TakkaActivity": "the same", "BlackScreenActivity": "black"}
+    "SettingsActivity": "a web view, its words by TextScale", "AppearanceActivity": "its words by TextScale", "GameActivity": "counts in px of the picture", "QuizGamesActivity": "the same", "TakkaActivity": "the same", "ZadhmActivity": "the same", "LookPanelActivity": "counts in px of the screen", "BlackScreenActivity": "black"}
 def why(key): n = key.split("@")[0]; return n in OWN and not (n == "MainActivity" and key.endswith("tilawah")) or game(key) or any(why(k) for k in kinds if k.split("@") == [kinds.get(key), key.split("@")[1]])
 left = sorted(k.split("@")[0] for k in all_ if not boxed(k) and not why(k))
 check("every page that counts in dp is fitted both ways", not left, left)

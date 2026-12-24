@@ -300,7 +300,7 @@ public final class IconEditorActivity extends Activity {
             });
             for (int i = 0; i < found.size() && alive; i++) {   // the thumbnails, small, one after another
                 final int at = i;
-                final Bitmap t = decode(found.get(i), dp(72));
+                final Bitmap t = decode(found.get(i), Math.min(dp(72), 160));
                 runOnUiThread(() -> { if (alive && at < strip.getChildCount()) ((ImageView) ((FrameLayout) strip.getChildAt(at)).getChildAt(0)).setImageBitmap(t); });
             }
         });
