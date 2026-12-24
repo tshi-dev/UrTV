@@ -40,6 +40,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 TEAMS = ROOT / "assets/shared/teams.json"
 NAMES = HERE / "archive_names.json"   # openfootball name -> TheSportsDB id, by hand (the report lists the names not found)
+CLUB_AR = HERE / "club_ar.json"   # the Arabic names of the teams teams.json has none for (Wikidata, CC0); it does not ship in the app
 FINAL = {"FT", "AET", "PEN", "MATCH FINISHED", "AOT", "AP"}
 DUR_H = {"Soccer": 2.5, "Basketball": 3.0, "American Football": 3.75}
 LAST, NEXT, H2H_MAX, RESULTS_MAX = 10, 5, 100, 30
@@ -49,7 +50,7 @@ KEEP_SEASONS = 8         # a league keeps its last 8 seasons in the store
 SIZE_CAP = 150_000_000   # over this, health.json says so (a problem, not a red run)
 LEAGUE_AR = {"4668": "دوري روشن السعودي", "5627": "دوري يلو", "4328": "الدوري الإنجليزي", "4335": "الدوري الإسباني", "4332": "الدوري الإيطالي",
              "4331": "الدوري الألماني", "4334": "الدوري الفرنسي", "4344": "الدوري البرتغالي", "4337": "الدوري الهولندي", "4339": "الدوري التركي",
-             "4829": "الدوري المصري", "4678": "الدوري الإماراتي", "4663": "الدوري القطري", "5056": "دوري نجوم العراق",
+             "4829": "الدوري المصري", "4520": "الدوري المغربي", "4678": "الدوري الإماراتي", "4663": "الدوري القطري", "5056": "دوري نجوم العراق",
              "4719": "دوري أبطال آسيا للنخبة", "4480": "دوري أبطال أوروبا", "4346": "الدوري الأمريكي", "4387": "NBA", "4391": "NFL"}
 # openfootball's competitions -> TheSportsDB league ids
 OPENFOOTBALL = {"en.1": "4328", "es.1": "4335", "de.1": "4331", "it.1": "4332", "fr.1": "4334", "pt.1": "4344", "nl.1": "4337", "tr.1": "4339",
@@ -240,6 +241,15 @@ def teams_table():
     return {str(r["id"]): r for r in rows}
 
 
+def with_club_ar(table):
+    """teams_table() and, only for a team with no Arabic name there, the one of club_ar.json"""
+    try:
+        more = json.loads(CLUB_AR.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return table
+    return {**table, **{i: {**table.get(i, {}), "ar": c["ar"]} for i, c in more.items() if not table.get(i, {}).get("ar")}}
+
+
 def game(e):
     """A finished game as h2h and results give it."""
     return {"id": e["id"] or key_of(e), "lg": e["lg"], "s": e["s"], "t": e["t"], "r": e["r"], "h": e["h"], "a": e["a"], "hn": e["hn"],
@@ -255,7 +265,7 @@ def brief(e, team):
 
 
 def derive(store, out, prev, now, stamp):
-    table = teams_table()
+    table = with_club_ar(teams_table())
     per_team, pairs, names = {}, {}, {}
     for e in store.events():
         for side, name in ((e["h"], e["hn"]), (e["a"], e["an"])):
