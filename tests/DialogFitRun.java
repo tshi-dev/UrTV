@@ -39,6 +39,8 @@ public final class DialogFitRun {
                 !DialogFit.downToSave(-1, 16) && !DialogFit.downToSave(-1, 0) && !DialogFit.downToSave(0, 0), "");
         check("the box is as wide as a TV's safe area (864 dp of 960) and never wider than this screen's own; on a screen of small words at least 80 % of it", DialogFit.width(1920, 2f) == 1728 && DialogFit.width(1280, 1.33f) == 1149
                 && DialogFit.width(1280, 2f) == 1152 && DialogFit.width(1920, 1f) == 1536 && DialogFit.width(1920, 1.5f) == 1536 && DialogFit.width(1920, 0) == 1536 && DialogFit.boxHeight(1080) == 972, DialogFit.width(1280, 1.33f) + "");
+        check("a page's column: as before on a usual TV, at least 80 % of a TV of small words, never into its air", DialogFit.wide(1920, 288, 2200) == 1632 && DialogFit.wide(1280, 128, 1463) == 1152
+                && DialogFit.wide(1920, 144, 1100) == 1536 && DialogFit.wide(1920, 216, 1650) == 1650 && DialogFit.wide(960, 240, 1100) == 720, "");
         check("the first line: 30 sp for a name or a short question, 22 for a sentence", DialogFit.titleSp(12) == 30 && DialogFit.titleSp(60) == 22, "");
         String[] two = DialogFit.split("الأول. الثاني\nالثالث"), one = DialogFit.split("حذف كل صوري؟");
         check("a title of two sentences: the first is the big line, the rest under it; one sentence stays whole", "الأول".equals(two[0]) && "الثاني\nالثالث".equals(two[1])

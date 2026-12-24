@@ -63,7 +63,7 @@ public class AppearanceActivity extends Activity {
         scroll.addView(col, new FrameLayout.LayoutParams(-1, -2));
         // the scroll's own viewport ends inside the safe area (a margin, not padding of what scrolls): a row below the first screen is cut at y 1026 and comes in with the focus,
         // it is never drawn out to y 1080 (the tester's step 44: «رجوع» and the last row reached the edge until one more DOWN)
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(Math.min(getResources().getDisplayMetrics().widthPixels - dp(96), dp(1100)), -1);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(DialogFit.wide(getResources().getDisplayMetrics().widthPixels, dp(96), dp(1100)), -1);
         lp.topMargin = safe;
         lp.bottomMargin = safe;
         lp.gravity = Gravity.CENTER_HORIZONTAL;

@@ -37,7 +37,7 @@ public class SuggestedAppsActivity extends Activity {
     private static final String TAG = "UrTVSuggested", RESULT = "sa.urtv.home.SUGGESTED_RESULT";
 
     /** «اللغة» (docs/ENGLISH.md): with Arabic the context itself, with English an English one */
-    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.wrap(b)); }
+    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.box(b)); }
 
     /** SuggestedApps' why lines, marked for «اللغة» here (the catalog is plain Java); S.tv says them */
     static final String[] WHY = {

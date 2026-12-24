@@ -97,7 +97,7 @@ public class YourTvHubActivity extends Activity {
         FrameLayout root = new FrameLayout(this);
         root.setLayoutDirection(Dir.layout());
         look = GlassSource.page(this, root);
-        int width = Math.min(getResources().getDisplayMetrics().widthPixels - dp(144), dp(1100));
+        int width = DialogFit.wide(getResources().getDisplayMetrics().widthPixels, dp(144), dp(1100));
         LinearLayout column = new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
         column.setLayoutDirection(Dir.layout());

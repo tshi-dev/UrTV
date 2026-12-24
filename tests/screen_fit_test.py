@@ -44,6 +44,8 @@ check("none makes its Arabic context from the TV's own again", not raw, raw)
 boxes = {k for k in all_ if re.search(r"\b(Box\.make|Wide\.(page|big|box|column)|WideBox\.question)\b", srcs[k])}
 small = sorted(k.split("@")[0] for k in boxes if not re.search(r"(S|ScreenFit)\.box\(b", srcs[k]))
 check(f"each of the {len(boxes)} box pages is fitted both ways", len(boxes) >= 20 and not small, small)
+narrow = [(k.split("@")[0], l.strip()) for k, s in srcs.items() for l in s.split("\n") if re.search(r"widthPixels - dp\(\d+\), dp\((9|1\d)\d\d\)", l)]
+check("no page of the screensaver stops at a number of dp only", not narrow and "S.box(b)" in text(HOME / "SuggestedAppsActivity.java"), narrow)
 wrong = sorted(k.split("@")[0] for k in all_ if re.search(r"(S|ScreenFit)\.box\(b", srcs[k]) and ".loadUrl(" in srcs[k])
 check("no page with a web view is (its page counts in the TV's own density)", not wrong, wrong)
 check("S.box: the box's fit, then the language as everywhere", "public static Context box(Context base) { return wrap(ScreenFit.box(base)); }" in text(HOME / "S.java"))
