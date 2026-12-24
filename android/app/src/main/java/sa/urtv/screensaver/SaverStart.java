@@ -11,7 +11,8 @@ import android.widget.ImageView;
 /**
  * The start of the screensaver page, the same for the dream (ScreenDream) and for the app's own page (MainActivity): the window gets its content at once (the opening:
  * a soft picture and the real clock, SaverOpening, R-757; where it has no clock to draw, the last picture of the page if it was made in this very minute, SaverSnapshot), the
- * first frame is drawn, and only AFTER it the WebView is created (0.8 to 2.7 s on a cold start, all on the main thread),
+ * first frame is drawn, and only AFTER it the WebView is created (0.8 to 2.7 s on a cold start, all on the main thread; R-763: after the second one: drawing is done on a thread
+ * of Android's own, and the second frame waits there until the first is on the screen; on a slow TV the WebView's start took the processor from it and the screen stayed dark 1 to 2 s more),
  * put under them; they fade when the page says it is finished. One log line each (tag UrTVSaver, «snapshot: ...») says what was found, when the first frame was
  * drawn, how long the view took and when the page was live.
  */
@@ -57,15 +58,31 @@ final class SaverStart {
         android.util.Log.i("UrTVSaver", "snapshot: " + why + (last != null ? ", decoded " + last.getWidth() + "x" + last.getHeight() : "") + ", ready at " + (android.os.SystemClock.elapsedRealtime() - t0) + " ms");
         host.setContent(box);
         if (afterContent != null) afterContent.run();
+        final Runnable once = new Runnable() {
+            private boolean done;
+            @Override public void run() { if (done) return; done = true; addPage(host, box, cover, coverOn, t0); }
+        };
         box.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+            private int frames;
             @Override public boolean onPreDraw() {
+                if (++frames == 1) {
+                    android.util.Log.i("UrTVSaver", "snapshot: first frame (" + (coverOn ? "the picture" : opening.hasClock() ? "the opening, with its clock" : "the opening") + ") at " + (android.os.SystemClock.elapsedRealtime() - t0) + " ms; the page's view is created next");
+                    box.post(opening::invalidate);
+                    box.postDelayed(once, SECOND_FRAME_MS);
+                    return true;
+                }
                 box.getViewTreeObserver().removeOnPreDrawListener(this);
-                android.util.Log.i("UrTVSaver", "snapshot: first frame (" + (coverOn ? "the picture" : opening.hasClock() ? "the opening, with its clock" : "the opening") + ") at " + (android.os.SystemClock.elapsedRealtime() - t0) + " ms; the page's view is created next");
-                box.post(() -> addPage(host, box, cover, coverOn, t0));   // after the frame, not before it
+                box.post(() -> {   // after the second frame, not before it
+                    android.util.Log.i("UrTVSaver", "snapshot: that frame is on the screen at " + (android.os.SystemClock.elapsedRealtime() - t0) + " ms");
+                    once.run();
+                });
                 return true;
             }
         });
     }
+
+    /** a window that draws no second frame (it is on its way out, or hidden) does not keep the page waiting */
+    private static final long SECOND_FRAME_MS = 1_500;
 
     private static void addPage(final Host host, final FrameLayout box, final ImageView cover, final boolean coverOn, final long t0) {
         if (!host.alive()) return;

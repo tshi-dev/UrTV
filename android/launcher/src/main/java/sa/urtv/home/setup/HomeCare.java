@@ -32,7 +32,6 @@ public final class HomeCare {
         HomeRest r = HomeState.rest(c);
         long light = r.repaired(System.currentTimeMillis());
         HomeStateProvider.write(c, r);
-        Rescue.endHome(c);   // R-749: one that Android started while the storage was busy still has the old count in its memory
         return light;
     }
 
@@ -65,6 +64,9 @@ public final class HomeCare {
         long now = System.currentTimeMillis();
         return r.resting(now) ? r.until - now : 0;
     }
+
+    /** our home's process is ended (CrashLoopStore.again) */
+    public static void end(Context c) { Rescue.endHome(c); }
 
     /** our home's process is there */
     public static boolean homeRuns(Context c) { return Rescue.homeProcess(c) != 0; }
