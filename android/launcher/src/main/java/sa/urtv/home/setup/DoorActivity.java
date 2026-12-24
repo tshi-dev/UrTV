@@ -16,6 +16,8 @@ public final class DoorActivity extends Activity {
     static final String MARKED = "marked";
 
     private final Handler handler = new Handler(Looper.getMainLooper());
+    /** when the TV's own home covered this page last (PassRule.passed) */
+    private static volatile long came = -1;
     private boolean front, passing;
     private int asks;
 
@@ -34,7 +36,7 @@ public final class DoorActivity extends Activity {
             int d = l.decide(true);
             if (d == PassRule.PASS) {
                 FileStore f = new FileStore(app);
-                String line = PassRule.passed(f.get(HomeDoor.TRIES), marked, SystemClock.elapsedRealtime());
+                String line = PassRule.passed(f.get(HomeDoor.TRIES), marked, SystemClock.elapsedRealtime(), came);
                 try { f.put(HomeDoor.TRIES, line); } catch (java.io.IOException ignored) { }
                 if (PassRule.broken(line)) d = PassRule.PAGE;
             }
@@ -71,7 +73,7 @@ public final class DoorActivity extends Activity {
     @Override protected void onPause() { front = false; super.onPause(); }
 
     /** something covers this page: the TV's own home came */
-    @Override protected void onStop() { super.onStop(); if (passing) { passing = false; finish(); } }
+    @Override protected void onStop() { super.onStop(); if (passing) { came = SystemClock.elapsedRealtime(); passing = false; finish(); } }
 
     private void page(String why) {
         passing = false;

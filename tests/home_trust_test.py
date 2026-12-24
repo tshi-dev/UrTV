@@ -63,6 +63,9 @@ check("Home pressed twice at a cold start: a home that drew nothing and is closi
 check("the UI thread reads nothing for it: only what is kept in memory", not re.search(r"FileStore|HomeState\.|getPackageManager|read\(", re.search(r"static boolean handled\(.*?\n    }\n", code(read(SETUP / "HomeDoor.java")), re.S).group(0)) and "HomeDoor.warm(" in read(HOME / "HomeApp.java")
       and "new Thread(" in code(read(SETUP / "DoorActivity.java")).split("private void ask()")[1][:600], "")
 check("... in onNewIntent and in onResume", "if (sa.urtv.home.setup.HomeDoor.handled(this, intent)) return;" in ni and "HomeDoor.resumed(this, () -> resumed);" in main[main.index("protected void onResume()"):][:600] and "handled(a, a.getIntent());" in read(SETUP / "HomeDoor.java").split("void resumed(")[1][:700])
+da = code(read(SETUP / "DoorActivity.java"))
+check("R-738: the door writes down when the TV's own home covered it, and a round that was called broken ends", "came = SystemClock.elapsedRealtime(); passing = false; finish();" in da and "marked, SystemClock.elapsedRealtime(), came)" in da
+      and "PassRule.broken(f.get(TRIES), SystemClock.elapsedRealtime())" in read(SETUP / "HomeDoor.java") and "new FileStore(app).drop(HomeDoor.TRIES);" in read(SETUP / "RescueActivity.java"))
 door = code(read(SETUP / "HomeDoor.java"))
 check("the pass-through needs no adb and turns nothing on or off", not re.search(r"SetupSession|AdbClient|setComponentEnabledSetting", door) and "setComponent(stock)" in door)
 
@@ -127,6 +130,6 @@ with tempfile.TemporaryDirectory() as tmp:
     out += subprocess.run(["java", "-cp", tmp, "sa.urtv.home.setup.TimeLimitRun"], capture_output=True).stdout.decode("utf-8").splitlines()
 print("\n".join(out))
 failed += sum(not l.startswith("PASS ") for l in out)
-check("every rule ran", len(out) == 57, len(out))
+check("every rule ran", len(out) == 63, len(out))
 print("ALL PASS" if not failed else f"{failed} FAILED")
 sys.exit(1 if failed else 0)

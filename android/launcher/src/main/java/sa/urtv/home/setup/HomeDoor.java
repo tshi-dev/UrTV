@@ -68,7 +68,7 @@ public final class HomeDoor {
             l.held = HomeState.held(c);
             if (f.get(HomeTrust.FILE) == null && !"1".equals(t.get("wait"))) HomeState.settle(c);   // Android says now who Home is
             if (!l.t.mayAnswer() || l.held) {
-                l.broken = PassRule.broken(f.get(TRIES));
+                l.broken = PassRule.broken(f.get(TRIES), SystemClock.elapsedRealtime());
                 l.stock = stock(c);
                 HomeTrust raw = HomeTrust.parse(f.get(HomeTrust.FILE));
                 if (l.t.state == HomeTrust.State.FAILED && !l.t.owed() && raw.state == HomeTrust.State.TRIAL) HomeState.due(c, raw.get("id"));   // a trial nobody finished: the rescue says so
