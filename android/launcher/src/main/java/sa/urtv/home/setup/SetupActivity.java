@@ -845,7 +845,8 @@ public class SetupActivity extends Activity {
         both.addView(undo, share(1, dp(12)));
         add(both, dp(8));
         if (full || whole) facts(steps, files);
-        detailsButton(S.t("التفاصيل والتقرير"), new Runnable() { public void run() { doneDetails(full || whole, steps, files, elapsedText(SetupRunner.get(), true)); } });
+        readReport(files);
+        detailsButton(S.t("التفاصيل والتقرير"), new Runnable() { public void run() { doneDetails(full || whole, steps, elapsedText(SetupRunner.get(), true)); } });
         page.focusFirst(again != null ? again : ok);
         say("", GOLD);
     }
@@ -867,9 +868,19 @@ public class SetupActivity extends Activity {
         SideCol.fresh(page).addView(p, right(0));
     }
 
-    private void doneDetails(boolean full, List<SetupRunner.Step> steps, FileStore files, String took) {
-        String report = full ? files.get(SetupReport.FILE) : null;
-        String url = report == null || report.isEmpty() ? null : SetupRunner.shareUrl(report);
+    /** the last report's address for its code: read from the disk when the result's page is built, on a thread, long before «التفاصيل والتقرير» is pressed */
+    private volatile String reportUrl;
+
+    private void readReport(final FileStore files) {
+        reportUrl = null;
+        new Thread(new Runnable() { @Override public void run() {
+            String report = files.get(SetupReport.FILE);
+            if (report != null && !report.isEmpty()) reportUrl = SetupRunner.shareUrl(report);
+        } }, "setup-report").start();
+    }
+
+    private void doneDetails(boolean full, List<SetupRunner.Step> steps, String took) {
+        String url = full ? reportUrl : null;
         if (url != null) {
             // the owner: «too big and dense». The packed report (SetupReport.pack) needs a far smaller code; it sits in a white card (its quiet zone), its words beside it
             LinearLayout words = column();
