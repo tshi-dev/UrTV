@@ -48,7 +48,7 @@ public final class PhotoAddActivity extends Activity {
     private TextView note;
     private boolean alive;
 
-    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.wrap(b)); }   // «اللغة»
+    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.box(b)); }   // «اللغة»
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);

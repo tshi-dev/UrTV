@@ -44,6 +44,15 @@ check("none makes its Arabic context from the TV's own again", not raw, raw)
 boxes = {k for k in all_ if re.search(r"\b(Box\.make|Wide\.(page|big|box|column)|WideBox\.question)\b", srcs[k])}
 small = sorted(k.split("@")[0] for k in boxes if not re.search(r"(S|ScreenFit)\.box\(b", srcs[k]))
 check(f"each of the {len(boxes)} box pages is fitted both ways", len(boxes) >= 20 and not small, small)
+# R-761: every other page that counts in dp too (its words were half the size on such a TV): who is not, and why
+def boxed(key):
+    return bool(re.search(r"(S|ScreenFit)\.box\(b", srcs[key])) if "attachBaseContext(" in srcs[key] else any(boxed(k) for k in kinds if k.split("@") == [kinds.get(key), key.split("@")[1]])
+def game(key): return any(k.split("@")[0] == "GameActivity" or game(k) for k in kinds if k.split("@") == [kinds.get(key), key.split("@")[1]])
+OWN = {"MainActivity": "the home and the screensaver", "ScreenDream": "the screensaver", "DoorActivity": "draws nothing", "MiniPage": "counts in px of the 1920 x 1080 picture", "MatchesActivity": "a web view",
+    "SettingsActivity": "a web view, its words by TextScale", "AppearanceActivity": "its words by TextScale", "GameActivity": "counts in px of the picture", "QuizGamesActivity": "the same", "TakkaActivity": "the same", "BlackScreenActivity": "black"}
+def why(key): n = key.split("@")[0]; return n in OWN and not (n == "MainActivity" and key.endswith("tilawah")) or game(key) or any(why(k) for k in kinds if k.split("@") == [kinds.get(key), key.split("@")[1]])
+left = sorted(k.split("@")[0] for k in all_ if not boxed(k) and not why(k))
+check("every page that counts in dp is fitted both ways", not left, left)
 narrow = [(k.split("@")[0], l.strip()) for k, s in srcs.items() for l in s.split("\n") if re.search(r"widthPixels - dp\(\d+\), dp\((9|1\d)\d\d\)", l)]
 check("no page of the screensaver stops at a number of dp only", not narrow and "S.box(b)" in text(HOME / "SuggestedAppsActivity.java"), narrow)
 wrong = sorted(k.split("@")[0] for k in all_ if re.search(r"(S|ScreenFit)\.box\(b", srcs[k]) and ".loadUrl(" in srcs[k])

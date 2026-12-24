@@ -64,7 +64,7 @@ public class MessageActivity extends Activity {
     public static boolean overApps(Context c) { return prefs(c).getBoolean("phone_message_over_apps", true); }
     static void setOverApps(Context c, boolean on) { prefs(c).edit().putBoolean("phone_message_over_apps", on).apply(); }
 
-    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.wrap(b)); }
+    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.box(b)); }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);

@@ -80,7 +80,7 @@ public final class IconEditorActivity extends Activity {
     private volatile boolean alive = true;
     private String pendingSource;
 
-    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.wrap(b)); }
+    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.box(b)); }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);

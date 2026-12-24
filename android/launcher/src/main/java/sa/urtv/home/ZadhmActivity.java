@@ -27,7 +27,7 @@ public class ZadhmActivity extends Activity {
     private int asked;   // the newest question only: a slow answer from before the switch changes nothing
     private AdKit.Move move; private boolean played, front; private final Runnable begin = this::begin;
 
-    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.wrap(b)); }
+    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.box(b)); }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);

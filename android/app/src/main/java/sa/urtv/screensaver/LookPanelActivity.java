@@ -31,7 +31,7 @@ import java.util.List;
  * still picture (HomeLook), a cut in «الوضع الخفيف». couch-tv's compact rows and colours (CouchStyle), no pills, Arabic first.
  */
 public final class LookPanelActivity extends Activity {
-    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.wrap(b)); }   // a TV that says twice its density
+    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.wrap(ScreenFit.box(b))); }   // as large on a TV that says a low density (R-761)
 
     static final String PREVIEW = "sa.urtv.home.LOOK_PREVIEW", PANEL = "sa.urtv.home.LOOK_PANEL";
     /** the focus rests this long on a choice before the home shows it (a passing focus shows nothing) */

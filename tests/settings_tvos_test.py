@@ -77,5 +77,5 @@ pic = cut(st, "private void setAssetPicture(", "\n    /**")
 check("the home's own picture is shown again and again: no other picture lets it go (a recycled one drawn again closed the settings), and a slow one that comes late is dropped",
       "(th == null || !th.isHome(was))) was.recycle();" in pic and pic.index("path.equals(v.getTag())") < pic.index("v.setImageBitmap(got)") and th.count("picture.setTag(null)") == 3)
 for f in ("StartActivity.java", "LookPanelActivity.java"):
-    check(f"{f} knows the language when it is the first screen of its process", "super.attachBaseContext(S.wrap(b));" in read(APP / f))
+    check(f"{f} knows the language when it is the first screen of its process", "super.attachBaseContext(S.wrap(ScreenFit.box(b)));" in read(APP / f))   # R-761: and as large on a TV that says a low density
 sys.exit(1 if failed else 0)

@@ -16,7 +16,7 @@ import sa.urtv.home.R;
 /** The 114 surahs of one reciter, six columns, made for the remote's arrows. A surah the reciter has no recording of (reciters.json «missing», 4.3.3) keeps its place, dimmed, «غير متوفرة». */
 public class SurahActivity extends Activity {
     /** «اللغة» (docs/ENGLISH.md): with Arabic the context itself, with English an English one */
-    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(sa.urtv.home.S.wrap(b)); }
+    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(sa.urtv.home.S.box(b)); }
 
 
     private Catalog cat;
