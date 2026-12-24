@@ -159,7 +159,8 @@ check("R-693: the rescue may ask about Google TV's home, the homes and the apps 
       all(x in rm[rm.index("<queries>"):rm.index("</queries>")] for x in ("com.google.android.apps.tv.launcherx", "category.HOME", "category.LAUNCHER", "category.LEANBACK_LAUNCHER")))
 check("R-693: the rescue's answer is in sight: the long ways close and the page goes to it", "all.setVisibility(View.GONE);\n            state.post(() -> state.requestRectangleOnScreen(" in ra)
 lr = text(HOME / "setup/RescueActivity.java")
-check("R-694: while a setup runs, «إلغاء» has the focus on the rescue's page: a stray OK never ends the setup", "first = SetupRunner.get().running() ? no : back;" in lr)
+check("R-694: while a setup runs, «إلغاء» has the focus on the rescue's page: a stray OK never ends the setup", "first = getIntent().getBooleanExtra(BUSY, false) ? no : back;" in lr and ".putExtra(BUSY, SetupRunner.get().running());" in lr
+      and 'android:process=":rescue"' in text(ROOT / "android/launcher/src/main/AndroidManifest.xml").split('".setup.RescueActivity"')[1][:400])   # its page is in another process: there SetupRunner knows of no run
 check("R-694: a stopped setup read back from the disk (no kind) has «ابدأ» too; the details say the button by the name it has; «USB is off» goes once it is on",
       "if ((full || r.kind() == null) && e.bad) {" in sa and sa.count("undo.getText())") == 3 and "زر التراجع" not in sa and "if (!usbShown && e != null && e.text.startsWith(" in sa)
 page_src = text(ROOT / "src/template.html")
@@ -173,4 +174,6 @@ check("R-697: the list keeps its gap from the words in English too (some pages t
 check("R-697: the tick of a focused row in a list of many has the row's ink", "t.setCompoundDrawableTintList(focusColors(look.text, look.onFocus));" in text(ROOT / "android/app/src/main/java/sa/urtv/screensaver/SettingsActivity.java"))
 check("R-701: where the focus stands is settled after a layout, when the words get it, and once more when the window has settled",
       "addOnGlobalLayoutListener(settle::run);" in bx and "if (has) scroll.post(settle);" in bx and "scroll.postDelayed(settle, SETTLE_MS);" in bx and bx.index("settle = () -> {") < bx.index("if (has) scroll.post(settle);"))
+check("R-704: the arrow of the focused row on the audio pages points on in English too",
+      all(re.search(r"\w+\.setVisibility\(View\.VISIBLE\); \w+\.setScaleX\(sa\.urtv\.home\.Dir\.rtl\(\) \? 1f : -1f\);", text(HOME / "tilawah" / f)) for f in ("AdhanActivity.java", "RowScreen.java", "MainActivity.java")))
 sys.exit(1 if failed else 0)

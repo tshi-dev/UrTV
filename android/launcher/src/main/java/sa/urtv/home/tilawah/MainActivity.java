@@ -389,7 +389,7 @@ public class MainActivity extends Activity {
         view.setBackgroundResource(R.drawable.row_selected);
         view.setSelected(true);   // its words in the focus ink (res/color)
         View cursor = view.findViewById(R.id.cursor);
-        if (cursor != null) cursor.setVisibility(View.VISIBLE);
+        if (cursor != null) { cursor.setVisibility(View.VISIBLE); cursor.setScaleX(sa.urtv.home.Dir.rtl() ? 1f : -1f); }   // it is drawn for Arabic; in English it points the other way
         lastSelected = view;
     }
 

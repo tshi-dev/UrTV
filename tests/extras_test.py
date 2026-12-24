@@ -144,8 +144,8 @@ check("4.4: dock.sh extras-setup reads Android's Bound services after writing th
 check("4.4 review F9: the offer asks the add-on on a thread when it resumes and looks again on the UI thread when it answers (not only the kept answer)",
       "protected void onResume() {" in act and 'new Thread(() -> { Extras.askNow(); runOnUiThread(() -> { if (!isFinishing() && !isDestroyed()) refresh(); }); }, "extras-offer").start();' in act.split("protected void onResume() {")[1].split("}\n\n")[0] + "}")
 svc = (ROOT / "android/extras/src/main/java/sa/urtv/home/ExtrasA11yService.java").read_text(encoding="utf-8")
-look = svc[svc.index("    private void lookBrought() {"):].split("\n    }\n")[0]
-check("R-702: after a bring the front is looked at again, off the screen's thread, only its package; a look brings no new looks, and none is left when the screen goes off or the service ends",
-      "for (int ms : HomeWatch.LOOKS_MS) main.postAtTime(this::lookBrought, BROUGHT_LOOK," in svc and "LOOKS.execute(" in look and "watch.untold(" in look and "BROUGHT_LOOK" not in look
+look = svc[svc.index("    private void lookBrought(final String before) {"):].split("\n    }\n")[0]
+check("R-702: after a bring the front is looked at again, off the screen's thread, only its package; it is seen twice before ours comes, and no look is left when the screen goes off or the service ends",
+      "for (int ms : HomeWatch.LOOKS_MS) main.postAtTime(() -> lookBrought(null), BROUGHT_LOOK," in svc and "LOOKS.execute(" in look and "watch.untold(" in look and "if (seen.equals(before)) bringOurs(25);" in look and "else if (before == null) main.postAtTime(() -> lookBrought(seen), BROUGHT_LOOK," in look
       and "getText" not in look and svc.count("main.removeCallbacksAndMessages(BROUGHT_LOOK);") == 3)
 sys.exit(1 if failed else 0)

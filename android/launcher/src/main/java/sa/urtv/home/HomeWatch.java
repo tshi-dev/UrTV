@@ -71,6 +71,7 @@ final class HomeWatch {
      * the maker's came over it, and our own late word hid that: nothing brought ours back. So the front is looked at again these times after a bring.
      */
     static final int[] LOOKS_MS = {1_500, 4_000, 8_000};
+    static final int SURE_MS = 400;
 
     /** the look found {@code top} in front though the last window we were told of ({@code told}) is ours: the TV's home nobody told us about; never while the person asked for it */
     boolean untold(boolean on, boolean oursChosen, String told, String ours, String top, Set<String> stockPackages, long now) {

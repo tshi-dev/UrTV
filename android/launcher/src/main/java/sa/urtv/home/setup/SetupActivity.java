@@ -779,6 +779,7 @@ public class SetupActivity extends Activity {
         S.n("ما قال لنا التلفزيون وش هو، فما غيّرنا شي. انتظر دقيقة وجرّب مرة ثانية."),
         S.n("ما قال لنا التلفزيون وش تطبيقاته، فما غيّرنا شي. جرّب مرة ثانية."),
         S.n("ما قدرنا نحفظ وضع تلفزيونك الحالي، فما غيّرنا شي. اضغط ابدأ مرة ثانية."),
+        S.n("صار شي ما توقعناه ووقفنا عنده. اضغط تراجع وجرّب من جديد."),   // SetupRunner's own fault, on the same page
     };
 
     /** The ends SetupRunner.endOf says in fixed words, marked for the table (the done screen shows them with S.tv; tests/tester_fixes_test.py). */
@@ -840,9 +841,11 @@ public class SetupActivity extends Activity {
         LinearLayout both = row();
         TextView again = null;
         if ((full || r.kind() == null) && e.bad) {   // its lines say «اضغط ابدأ مرة ثانية»: the button is here (no kind: the end of a full run read back after the app was closed)
-            final boolean noTv = !getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK);   // R-703: starting again ends the same way there; Android's own choice of a home works
+            boolean phones = false;
+            for (SetupRunner.Step s : steps) phones |= SetupEngine.NOT_A_TV.equals(s.reason);
+            final boolean noTv = phones;   // R-703: starting again ends the same way there; Android's own choice of a home works
             again = button(noTv ? S.t("إعدادات الشاشة الرئيسية") : S.t("ابدأ"));
-            again.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { if (noTv) homeSettings(); else go(false); } });
+            again.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { if (noTv) SetupGate.guard(SetupActivity.this, () -> homeSettings(), () -> { }); else go(false); } });
             both.addView(again, share(noTv ? 2 : 1.3f, 0));
         }
         final TextView ok = button(whole ? S.t("يلا نبدأ") : S.t("تم"));

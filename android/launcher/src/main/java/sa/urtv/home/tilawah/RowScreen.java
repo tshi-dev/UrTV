@@ -170,7 +170,7 @@ abstract class RowScreen extends Activity {
         v.setBackgroundResource(R.drawable.row_selected);
         v.setSelected(true);
         View c = v.findViewById(R.id.cursor);
-        if (c != null) c.setVisibility(View.VISIBLE);
+        if (c != null) { c.setVisibility(View.VISIBLE); c.setScaleX(sa.urtv.home.Dir.rtl() ? 1f : -1f); }   // it is drawn for Arabic; in English it points the other way
         lastSelected = v;
     }
 
