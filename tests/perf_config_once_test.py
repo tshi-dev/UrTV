@@ -24,7 +24,7 @@ check("the return drops the copy first, before anything reads; so does «the car
       all(w not in res.split("ConfigSnapshot.expire();")[0] for w in ("updateClock(", "homeCard.refresh(", "refreshSideCards(", "buildApps(", "ConfigSnapshot.")) and "updateClock();" in res.split("ConfigSnapshot.expire();")[1] and "{ ConfigSnapshot.expire(); if (resumed) { homeCard.refresh(); refreshSideCards();" in main)
 made = re.search(r"private static ConfigSnapshot query\(Context c\) \{(.*?)\n    \}\n", snap, re.S)[1]
 for f, col in (("homePanel", "cur.getString(1)"), ("homePanels", 'getColumnIndex("home_panels")'), ("layoutSaid", 'getColumnIndex("home_layout")'), ("cardFit", 'getColumnIndex("card_fit")')):
-    check(f"{f}: read from its column, and in every copy of the snapshot (3)", col in made and f"made.{f} = {f};" in made and snap.count(f"c.{f} = {f};") == 3)
+    check(f"{f}: read from its column, and in every copy of the snapshot (2: asStale and with)", col in made and f"made.{f} = {f};" in made and snap.count(f"c.{f} = {f};") == 2)
 if shutil.which("javac"):
     with tempfile.TemporaryDirectory() as tmp:
         r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(H / "LastGood.java"), str(ROOT / "tests/PerfConfigRun.java")], capture_output=True, text=True)

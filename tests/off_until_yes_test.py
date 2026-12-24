@@ -38,12 +38,13 @@ else:
     java = """
 import java.util.*;
 public class Yes {
-  static class Sp { Map<String, Object> m = new HashMap<>();
+  interface SharedPreferences { interface Editor { Editor putBoolean(String k, boolean v); void apply(); } }
+  static class Sp implements SharedPreferences.Editor { Map<String, Object> m = new HashMap<>();
     boolean getBoolean(String k, boolean d) { return m.containsKey(k) ? (Boolean) m.get(k) : d; }
-    Sp edit() { return this; } Sp putBoolean(String k, boolean v) { m.put(k, v); return this; } void apply() { } }
+    Sp edit() { return this; } public Sp putBoolean(String k, boolean v) { m.put(k, v); return this; } public void apply() { } }
   static class Saver { Sp sp = new Sp(); String layout = "classic"; String homeLayout() { return layout; } static final String TVOS_LAYOUT = "tvos";
 """ + take(prefs, "boolean kickoff()", "void setKickoff(", "boolean kickoffWhistle()", "void setKickoffWhistle(", "boolean kickoffGoal()", "void setKickoffGoal(", "boolean kickoffEnd()",
-           "void setKickoffEnd(", "boolean kickoffOver()", "void setKickoffOver(", "private void kickoffPart(", "String kickoffColumn()", "boolean homeRows()", "static boolean rowsByLook(",
+           "void setKickoffEnd(", "boolean kickoffOver()", "void setKickoffOver(", "private SharedPreferences.Editor withKickoff(", "String kickoffColumn()", "boolean homeRows()", "static boolean rowsByLook(",
            "String rowsPart()", "void setHomeRows(") + """
   }
   static class Home { String fragment, homeLayout = "classic"; Home(String f, String l) { fragment = f; homeLayout = l; }

@@ -875,15 +875,15 @@ final class Prefs {
     boolean kickoff() { return sp.getBoolean("kickoff", kickoffGoal() || kickoffEnd() || kickoffOver()); }
     void setKickoff(boolean v) { sp.edit().putBoolean("kickoff", v).apply(); }
     boolean kickoffWhistle() { return sp.getBoolean("kickoffWhistle", true); }
-    void setKickoffWhistle(boolean v) { kickoffPart("kickoffWhistle", v); }
+    void setKickoffWhistle(boolean v) { withKickoff(v).putBoolean("kickoffWhistle", v).apply(); }
     boolean kickoffGoal() { return sp.getBoolean("kickoffGoal", false); }
-    void setKickoffGoal(boolean v) { kickoffPart("kickoffGoal", v); }
+    void setKickoffGoal(boolean v) { withKickoff(v).putBoolean("kickoffGoal", v).apply(); }
     boolean kickoffEnd() { return sp.getBoolean("kickoffEnd", false); }
-    void setKickoffEnd(boolean v) { kickoffPart("kickoffEnd", v); }
+    void setKickoffEnd(boolean v) { withKickoff(v).putBoolean("kickoffEnd", v).apply(); }
     boolean kickoffOver() { return sp.getBoolean("kickoffOver", false); }
-    void setKickoffOver(boolean v) { kickoffPart("kickoffOver", v); }
+    void setKickoffOver(boolean v) { withKickoff(v).putBoolean("kickoffOver", v).apply(); }
     /** one of the alert's own rows: turned on, the alert is on with it (it does nothing alone); turned off, the alert stays as it is */
-    private void kickoffPart(String key, boolean v) { sp.edit().putBoolean("kickoff", v || kickoff()).putBoolean(key, v).apply(); }
+    private SharedPreferences.Editor withKickoff(boolean v) { return sp.edit().putBoolean("kickoff", v || kickoff()); }
     /** what the launcher reads (the provider's column "kickoff"): "on|whistle|over", e.g. "1|whistle|0" */
     String kickoffColumn() { return (kickoff() ? "1" : "0") + "|" + (kickoffWhistle() ? "whistle" : "none") + "|" + (kickoffOver() ? "1" : "0"); }
     void setBackSaver(boolean v) { sp.edit().putBoolean("backSaver", v).apply(); }
