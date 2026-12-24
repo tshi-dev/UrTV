@@ -20,9 +20,10 @@ def broken(line):
 
 
 def watch(name, secs, done):
-    """nobody touches the TV for so long, or until done(what is in front) held for 12 s: the story, and the longest time without a picture"""
+    """nobody touches the TV for so long, or until done(what is in front) held for 12 s: the story, and the longest time without a picture. Where Android shows the app from before ours
+    (Android 8 and 9 do, when ours ends under it) that is a picture too: the person looks at it for 15 s and presses Home, as anybody would, and the story says so"""
     t0 = time.monotonic()
-    story, dark, longest, since, seen = [], None, 0.0, None, set()
+    story, dark, longest, since, seen, other, presses = [], None, 0.0, None, set(), None, 0
     while time.monotonic() - t0 < secs:
         f, now = front(), look()
         black = blank(now) if now else None
@@ -40,6 +41,14 @@ def watch(name, secs, done):
             if n not in seen and t - story[-1][0] > 1.5:
                 seen.add(n)
                 shot(f"14-{name}-page-{n}")
+        if done(f) or black or f.startswith(HOME + "/") or presses >= 5:
+            other = None
+        else:
+            other = t if other is None else other
+            if t - other > 15:
+                go_home()
+                presses, other = presses + 1, None
+                story.append((t, "the person presses Home"))
         if done(f) and not black:
             since = t if since is None else since
             if t - since > 12:
@@ -96,12 +105,13 @@ def start_dream():
     return "preview"
 
 
-def resting(name, secs, say, why, dark, before=None, unless=None):
+def resting(name, secs, say, why, dark, before=None, unless=None, all_said=False):
     """the screensaver comes and nobody presses anything: the longest time with nothing on it, what our net said, then one key: it goes"""
     out("logcat -c -b main")
     if before:
         before()
-    out("logcat -c -b main")
+    if not all_said:
+        out("logcat -c -b main")
     kind = start_dream()
     t0, since, longest, pictures = time.monotonic(), 0.0, 0.0, 0
     while time.monotonic() - t0 < secs:
@@ -122,7 +132,7 @@ def resting(name, secs, say, why, dark, before=None, unless=None):
     key("DPAD_LEFT")
     time.sleep(4)
     off = not dreaming() if kind == "dream" else not front().startswith(SAVER + "/.MainActivity")
-    ok = longest <= dark and any(say in x for x in said) and (off or not on)
+    ok = longest <= dark and any(re.search(say, x) for x in said) and (off or not on)
     if unless and not ok and re.search(unless, log):
         result(f"14 {name}", "SKIP", f"it could not be broken on this image ({unless}); longest with nothing on the screen {longest:.0f} s")
         return kind
@@ -185,7 +195,7 @@ def savers():
 
     if not WAYS:
         result("14 screensaver, it crashes at every start", "INFO", "this image starts no dream from the shell: only its preview could be looked at, which does not count its starts")
-    elif resting("screensaver, it crashes at every start", 25, "starts in a row with no picture", "the plain clock at the third start", 10, dies) != "dream":
+    elif resting("screensaver, it crashes at every start", 25, "starts in a row with no picture|the app's own page from now on", "the plain clock at the third start, or before it the app's own page (a quick TV has it up between two crashes: a good start)", 10, dies, all_said=True) != "dream":
         result("14 screensaver, it crashes at every start", "INFO", "the dream did not start this time")
     out(f"run-as {SAVER} rm -f files/saver_net files/web/tv.html; am force-stop {SAVER}")
     opening("the first start ever", True)
@@ -215,6 +225,8 @@ def opening(name, first):
         took.append(f"{t:.1f}{'' if good else ' nothing' if ours else ' not up'}")
         if good and up is None:
             up = t
+        if ours and not good and up is not None and up < 0.5 and n < 3:   # the first look was the app under it, before the screensaver's window came: not our picture
+            up = None
         if not good and up is not None:
             gone = max(gone, t)
         time.sleep(0.3)
@@ -257,7 +269,9 @@ def run():
     saver("--es start same")
     out(f"am force-stop {SAVER}")   # its settings answer opened a screen of its own under the home on Android 8: it came up when ours went
     kept = first
-    if own_home:
+    if own_home:   # the setup's last word (SetupEngine.confirmOurs): the person's home is ours. Without it the add-on's watch is off beside this TV's home, as it should be
+        result("14 the setup's word", "INFO", out(f"am broadcast -n {HOME}/.DockReceiver -a {HOME}.HOME_WANTED --es mode on")[-160:])
+        time.sleep(3)
         out("am start -a android.settings.SETTINGS")
         time.sleep(4)
         go_home()
@@ -273,7 +287,7 @@ def run():
     case("crash at every start", "crash create always", 180, own, where, 25)
     dump("14-crash-at-every-start-end")
     # ours rests now; the fault is gone
-    out(f"run-as {HOME} rm -f files/break.txt")
+    out(f"run-as {HOME} rm -f files/break.txt; am kill {HOME}")   # a process that waits behind had read the file at its start
     go_home()
     time.sleep(8)
     f = front()
