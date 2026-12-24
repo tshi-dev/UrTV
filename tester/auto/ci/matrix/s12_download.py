@@ -561,6 +561,8 @@ def site_filter():
     result("12 the site filter from the TV alone", "PASS" if ok and on and mode() == was else "INFO" if ok and mode() == was else "FAIL",
            f"pressed {pressed}; the permission before {had}, now {ok}; on {on}; the TV's setting {was} -> {mode()}; its words: {' / '.join(words)[-200:]}")
     go_home()
+    ours_in_front(20)
+    time.sleep(6)   # a person opens the next app when our home is there: opened in the same instant as Home is pressed, ours comes over it
 
 
 def run():
