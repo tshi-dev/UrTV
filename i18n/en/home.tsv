@@ -418,6 +418,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 ووضع الأطفال مفعّل	kids mode on
 ووضع الأطفال متوقف	kids mode off
 اضغط مطوّلاً للخيارات	Hold OK for options
+اضغط مطوّلاً على أي جزء وتطلع خياراته	Hold OK on a juz for its options
 إعدادات الأذان	Adhan settings
 للخروج من تلفزيونك اضغط رجوع ثلاث مرات	To leave Your TV, press Back three times
 للخروج من تلفزيونك اضغط رجوع مطوّلًا	To leave Your TV, hold Back
@@ -1452,6 +1453,8 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 إذا خلص اضغطوا عليه	Press it when it is read
 إلى %s	by %s
 إلى متى	Finish by
+خيارات الختمة	Khatma options
+موعد هادي لكم كلكم، وتقدرون تغيّرونه أي وقت	A calm date for all of you, and you can change it any time
 إلى نهاية رمضان	by the end of Ramadan
 إنهاء الختمة	End this khatma
 ابدأوا ختمة	Start a khatma
@@ -1479,7 +1482,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 باقي %s جزء	%s juz left
 باقي جزء واحد	1 juz left
 باقي جزأين	2 juz left
-بدون موعد	no date
+بدون موعد	No date
 تمّت ختمة البيت	Your family khatma is complete
 تنهون هذه الختمة؟	End this khatma?
 ثلاثين جزء، وكل واحد من أهل البيت ياخذ له جزء	Thirty juz, shared by the whole family
@@ -1502,7 +1505,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 من جوالكم	From your phone
 من سورة %1$s، الآية %2$s	starts at Surah %1$s, verse %2$s
 مين معكم؟ تقدرون تضيفونهم بعدين	Who is reading? You can add names later too
-نهاية رمضان	end of Ramadan
+نهاية رمضان	End of Ramadan
 هذا الاسم انشال قبل شوي	That name was just taken out
 وإذا خلص، ضغطة ثانية	When it is read, press again
 والباقي يبان على الشاشة للكل	Everyone sees on the screen what is left

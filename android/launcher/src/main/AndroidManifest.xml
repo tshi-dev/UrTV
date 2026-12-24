@@ -684,7 +684,7 @@
             android:label="وقت المشاهدة"
             android:launchMode="singleTop"
             android:taskAffinity="sa.urtv.home.watch"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen" />
+            android:theme="@style/Sheet.Translucent" />
         <!-- its alarm: a kind word, the end, the new day (ours only); the screen goes off through «إضافات تلفزيونك» when it is on (Extras.sleepNow) -->
         <receiver android:name=".SleepReceiver" android:exported="false" />
         <!-- 4.3.3: no accessibility service in the home any more (Play Protect blocked the home for them, «بيانات حساسة»). They are in the optional add-on

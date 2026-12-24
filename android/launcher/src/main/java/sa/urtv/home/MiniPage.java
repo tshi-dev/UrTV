@@ -40,8 +40,34 @@ abstract class MiniPage extends Activity {
         medium = HomeMini.font(this, "Medium");
         big = Math.max(1f, Math.min(1.3f, getResources().getConfiguration().fontScale));
         root = new FrameLayout(this);
-        look = GlassSource.page(this, root);
+        if (onPhoto()) {
+            look = GlassSource.look(this);
+            root.setBackground(ground = new PageGround(this, look));
+            ground.words(titled());
+        } else look = GlassSource.page(this, root);
         setContentView(root);
+    }
+
+    /** 4.5: the home's photo behind the page (PageGround), clearly there; null: the page as it was. What is not under the title stands in a box then ({@link #rest}, {@link #plate}) */
+    PageGround ground;
+
+    boolean onPhoto() { return false; }
+
+    /** the title and its line end here, a share of the height */
+    float titled() { return (200 + lower()) / 1080f; }
+
+    /** the fill of a row at rest */
+    int rest() { return ground != null ? PageVeil.box(look) : look.light ? 0x1414161A : 0x16FFFFFF; }
+
+    /** the fill of a box of words */
+    int panel() { return ground != null ? PageVeil.box(look) : look.panel; }
+
+    /** a few quiet words that stand by themselves: over a photo they have a small ground of their own */
+    TextView plate(TextView t) {
+        if (ground == null) return t;
+        t.setBackground(GlassPaint.fill(this, panel(), 11, 0));
+        t.setPadding(px(22), px(8), px(22), px(10));
+        return t;
     }
 
     @Override protected void onUserLeaveHint() {
@@ -116,6 +142,11 @@ abstract class MiniPage extends Activity {
             dress(false);
         }
 
+        private boolean within;
+
+        /** it stands inside a box over a photo: a step lighter than that box */
+        void within() { within = ground != null; dress(isFocused()); }
+
         /** a button: words and nothing at the end */
         void bare(String words) { sw.setVisibility(GONE); label.setText(words); setContentDescription(words); }
 
@@ -129,7 +160,7 @@ abstract class MiniPage extends Activity {
         }
 
         private void dress(boolean has) {
-            setBackground(GlassPaint.fill(MiniPage.this, has ? look.focus : look.light ? 0x1414161A : 0x16FFFFFF, 11, 0));
+            setBackground(GlassPaint.fill(MiniPage.this, has ? look.focus : within ? PageVeil.raised(look) : rest(), 11, 0));
             label.setTextColor(has ? look.onFocus : look.text);
             sw.off = (has ? look.onFocus : look.text) & 0xFFFFFF | 0x47000000;
             sw.invalidate();

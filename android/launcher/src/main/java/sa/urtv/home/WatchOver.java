@@ -75,12 +75,12 @@ final class WatchOver {
         if (!over) words.addView(head, new LinearLayout.LayoutParams(-2, -2));
         big = ui.text(over ? S.t("القمر نام") : "", 170, ui.display, WatchChip.WHITE);
         big.setIncludeFontPadding(false);
-        ui.fit(big, ui.px(WORDS));
+        ui.fit(big, ui.px(over ? 1000 : WORDS));   // the arc comes down beside this one: the English words are long, and never on it
         big.setShadowLayer(ui.px(30), 0, ui.px(4), 0x80000000);
         words.addView(big, new LinearLayout.LayoutParams(-2, -2));
         line = ui.text(over ? S.t("خلص وقتنا اليوم، نشوفكم بكرة") : S.t("إذا وصل القمر للأرض نوقف ونكمل بكرة"), 46, ui.regular, 0xCCFFFDF6);
         line.setShadowLayer(ui.px(16), 0, ui.px(2), 0x99000000);
-        ui.fit(line, ui.px(1500));
+        ui.fit(line, ui.px(over ? 1120 : 1500));   // and the moon rests at the end of this line
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
         lp.topMargin = ui.px(over ? 6 : 10);
         words.addView(line, lp);

@@ -19,7 +19,6 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -34,7 +33,7 @@ import java.util.Map;
  */
 public class KhatmaActivity extends MiniPage {
     /** px of 1920 x 1080 */
-    private static final int EDGE = 98, TOP = 206, CHIP_H = 68, GRID = 300, TILE_W = 180, TILE_H = 128, GAP = 14, COLS = 6, PANEL_W = 530, ROW_H = 58, ROW_GAP = 8, WIDE = 1920 - 2 * EDGE;
+    private static final int EDGE = 98, TOP = 206, CHIP_H = 68, GRID = 300, TILE_W = 160, TILE_H = 158, TILE_LARGE = 146, GAP = 14, COLS = 10, WIDE = 1920 - 2 * EDGE, FOOT_H = 176, WORDS_W = 400, BUTTON_H = 92;
     /** «نهاية الشهر», «نهاية رمضان» as they go through the arrows */
     private static final String MONTH = "month", RAMADAN = "ramadan";
     private static final char EMPTY = 'e', GRID_MODE = 'g', WHOLE = 'w', MISSING = 'm';
@@ -60,7 +59,7 @@ public class KhatmaActivity extends MiniPage {
     private LinearLayout chips;
     private Ring ring;
     private TextView left, until;
-    private Row undo, listen, share, goal;
+    private Row undo, listen, more;
     /** the part the focus was on last: what «تراجع» and «اسمعوا» are beside */
     private int at;
 
@@ -71,6 +70,8 @@ public class KhatmaActivity extends MiniPage {
     private final BroadcastReceiver changed = new BroadcastReceiver() {   // a phone changed it (KhatmaCall says so to the home and to this page)
         @Override public void onReceive(Context c, Intent i) { if (waiting == 0) send(null); }
     };
+
+    @Override boolean onPhoto() { return true; }   // 4.5: the home's photo stands behind it
 
     @Override
     protected void onCreate(Bundle b) {
@@ -85,7 +86,6 @@ public class KhatmaActivity extends MiniPage {
         final Context app = getApplicationContext();
         final boolean listens = getResources().getBoolean(R.bool.show_listening);
         io.execute(() -> {
-            GlassSource.backdrop(app);   // read here, before the first answer: whole() draws on it
             final String month = KhatmaCall.goal(app, MONTH), ramadan = KhatmaCall.goal(app, RAMADAN);
             final String[] names = new String[KhatmaRule.PARTS + 1];
             for (int i = 1; i < names.length; i++) names[i] = sa.urtv.home.tilawah.SurahActivity.surah(S.wrap(app), KhatmaRule.surah(i));
@@ -227,20 +227,32 @@ public class KhatmaActivity extends MiniPage {
         left.setText(state.whole() ? S.t("تمّت ختمة البيت") : KhatmaCall.left(KhatmaRule.PARTS - state.done()));
         until.setText(KhatmaCall.until(this, state));
         until.setVisibility(until.length() == 0 ? View.GONE : View.VISIBLE);
-        boolean some = undo.isFocused() && back == null || share.isFocused() && !shares();
+        boolean some = undo.isFocused() && back == null;
         undo.setVisibility(back == null ? View.GONE : View.VISIBLE);
-        share.setVisibility(shares() ? View.VISIBLE : View.GONE);
-        share.bare(state.count(KhatmaRule.FREE) == KhatmaRule.PARTS ? S.t("وزّعوا الأجزاء على الأسماء") : S.t("وزّعوا الباقي على الأسماء"));
         listen.setVisibility(listening ? View.VISIBLE : View.GONE);
         beside();
-        goal.paint.run();
         if (some) tiles[at].requestFocus();
         hint(getCurrentFocus());
     }
 
     private boolean shares() { return !state.people.isEmpty() && state.count(KhatmaRule.FREE) > 0; }
 
-    private void beside() { if (listen != null) listen.bare(S.t("اسمعوا الجزء %s", KhatmaCall.digits(at))); }
+    /** the box under the parts follows the part the focus was on last, and ▲ from it goes back to that part */
+    private void beside() {
+        if (listen == null) return;
+        listen.bare(S.t("اسمعوا الجزء %s", KhatmaCall.digits(at)));
+        Row start = null, end = null;
+        for (Row r : new Row[] {listen, undo, more}) {
+            if (tiles[at] != null) r.setNextFocusUpId(tiles[at].getId());
+            r.setNextFocusLeftId(View.NO_ID);
+            r.setNextFocusRightId(View.NO_ID);
+            if (r.getVisibility() != View.VISIBLE) continue;
+            if (start == null) start = r;
+            end = r;
+        }
+        if (Dir.rtl()) { start.setNextFocusRightId(start.getId()); end.setNextFocusLeftId(end.getId()); }   // ◀ ▶ stay in the box
+        else { start.setNextFocusLeftId(start.getId()); end.setNextFocusRightId(end.getId()); }
+    }
 
     private void show(char next) {
         if (mode == next) return;
@@ -250,8 +262,9 @@ public class KhatmaActivity extends MiniPage {
         ((View) sub.getParent()).setVisibility(next == WHOLE ? View.INVISIBLE : View.VISIBLE);   // that page says it itself, in its middle
         chips = null;
         java.util.Arrays.fill(tiles, null);
-        listen = undo = share = goal = null;
+        listen = undo = more = null;
         sub.setText("");
+        ground.words(next == WHOLE ? 1f : titled());   // the page of the end has its words on the photo itself
         if (next == GRID_MODE) grid();
         else if (next == EMPTY) empty();
         else if (next == WHOLE) whole();
@@ -278,24 +291,28 @@ public class KhatmaActivity extends MiniPage {
         Row go = new Row(42, 156);
         go.bare(S.t("ابدأوا ختمة"));
         go.setOnClickListener(v -> { back = null; at = 0; send("start"); });
-        col.addView(go, row(156, 40));
-        col.addView(small(S.t("مين معكم؟ تقدرون تضيفونهم بعدين")), under(16));
-        HorizontalScrollView s = strip();
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
-        p.setMarginStart(-px(20));
-        p.setMarginEnd(-px(20));
-        p.bottomMargin = px(40);
-        col.addView(s, p);
-        col.addView(button(S.t("ابدأوها من الجوال"), this::phone), row(92, 30));
+        col.addView(go, row(156, 24));
+        LinearLayout who = new LinearLayout(this);
+        who.setOrientation(LinearLayout.VERTICAL);
+        who.setLayoutDirection(Dir.layout());
+        who.setPadding(px(6), px(22), px(6), px(20));
+        who.setBackground(GlassPaint.fill(this, panel(), 14, 0));
+        LinearLayout.LayoutParams wp = under(12);
+        wp.setMarginStart(px(20));
+        wp.setMarginEnd(px(20));
+        who.addView(small(S.t("مين معكم؟ تقدرون تضيفونهم بعدين")), wp);
+        who.addView(strip(), new LinearLayout.LayoutParams(-1, -2));
+        col.addView(who, under(24));
+        col.addView(button(S.t("ابدأوها من الجوال"), this::phone), row(92, 24));
         String earlier = KhatmaCall.earlier(this, past);
-        if (!earlier.isEmpty()) col.addView(small(earlier), under(0));
+        if (!earlier.isEmpty()) col.addView(plate(small(earlier)), new LinearLayout.LayoutParams(-2, -2));
         body.addView(col, at(860 + 48, -2, Dir.start(), EDGE - 24, top - 4));
 
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER);
         box.setPadding(px(40), px(36), px(40), px(36));
-        box.setBackground(GlassPaint.fill(this, look.panel, 14, 0));
+        box.setBackground(GlassPaint.fill(this, panel(), 14, 0));
         LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(px(330), px(330));
         rp.bottomMargin = px(34);
         box.addView(new Ring(false), rp);
@@ -317,71 +334,51 @@ public class KhatmaActivity extends MiniPage {
         return 1;
     }
 
+    /** ten parts in a row, three rows over the whole width, and one wide box under them: how much is left, and two or three buttons */
     private void grid() {
-        final int low = lower();
+        final int low = lower(), tall = big > 1.05f ? TILE_LARGE : TILE_H;
         if (at == 0) at = next();
+        body.addView(small(S.t("اضغط مطوّلاً على أي جزء وتطلع خياراته")), at(-2, -2, Dir.end(), TITLE_EDGE, 80));
         HorizontalScrollView s = strip();
         body.addView(s, at(WIDE + 40, -2, Dir.start(), EDGE - 20, TOP + low - 6));
         for (int i = 1; i <= KhatmaRule.PARTS; i++) {
             tiles[i] = new Tile(i);
-            body.addView(tiles[i], at(TILE_W, TILE_H, Dir.start(), EDGE + (i - 1) % COLS * (TILE_W + GAP), GRID + low + (i - 1) / COLS * (TILE_H + GAP)));
+            body.addView(tiles[i], at(TILE_W, tall, Dir.start(), EDGE + Math.round((i - 1) % COLS * (WIDE + GAP) / (float) COLS), GRID + low + (i - 1) / COLS * (tall + GAP)));
         }
-        if (big < 1.05f) body.addView(small(S.t("اضغط مطوّلاً للخيارات")), at(-2, -2, Dir.start(), EDGE + 6, GRID + 5 * (TILE_H + GAP) + 2));
 
         LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
         box.setLayoutDirection(Dir.layout());
-        box.setPadding(px(26), px(24), px(26), px(24));
+        box.setGravity(Gravity.CENTER_VERTICAL);
+        box.setPadding(px(30), 0, px(30), 0);
+        box.setBackground(GlassPaint.fill(this, panel(), 14, 0));
         box.setClipToPadding(false);
-        LinearLayout top = new LinearLayout(this);
-        top.setLayoutDirection(Dir.layout());
-        top.setGravity(Gravity.CENTER_VERTICAL);
         ring = new Ring(true);
-        top.addView(ring, new LinearLayout.LayoutParams(px(212), px(212)));
+        box.addView(ring, new LinearLayout.LayoutParams(px(136), px(136)));
         LinearLayout words = new LinearLayout(this);
         words.setOrientation(LinearLayout.VERTICAL);
         words.setLayoutDirection(Dir.layout());
-        left = text("", 36, medium, look.text);
+        left = text("", 38, medium, look.text);
         until = text("", 26, regular, look.sub);
         words.addView(left);
         words.addView(until);
-        LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(0, -2, 1f);
-        wp.setMarginStart(px(24));
-        top.addView(words, wp);
-        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-1, -2, 1f);   // the room the rows leave
-        tp.bottomMargin = px(20);
-        box.addView(top, tp);
-        undo = side(S.t("تراجع"), this::undo);
+        LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(px(WORDS_W), -2);
+        wp.setMarginStart(px(26));
+        box.addView(words, wp);
         listen = side("", this::listen);
-        share = side("", () -> { change("share", "id", state.id); shared(state); draw(); });
-        goal = new Row(28, ROW_H);
-        choice(goal, PANEL_W - 52, S.t("إلى متى"), this::goals, this::goalNow, this::setGoal, this::goalName);
-        box.addView(undo, row(ROW_H, ROW_GAP));
-        box.addView(share, row(ROW_H, ROW_GAP));
-        box.addView(listen, row(ROW_H, ROW_GAP));
-        box.addView(goal, row(ROW_H, ROW_GAP));
-        box.addView(side(S.t("من جوالكم"), this::phone), row(ROW_H, ROW_GAP));
-        box.addView(side(S.t("إنهاء الختمة"), this::askStop), row(ROW_H, 0));
-        ScrollView scroll = new ScrollView(this);
-        scroll.setVerticalScrollBarEnabled(false);
-        scroll.setFocusable(false);
-        scroll.setFillViewport(true);
-        scroll.addView(box, new FrameLayout.LayoutParams(-1, -2));
-        scroll.setBackground(GlassPaint.fill(this, look.panel, 14, 0));
-        scroll.setClipToOutline(true);
-        body.addView(scroll, at(PANEL_W, 5 * TILE_H + 4 * GAP, Dir.end(), EDGE, GRID + low));
+        undo = side(S.t("تراجع"), this::undo);
+        more = side(S.t("خيارات الختمة"), this::more);
+        for (Row r : new Row[] {listen, undo, more}) {   // two or three of them share the room: wide, whichever are there
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, px(BUTTON_H), 1f);
+            p.setMarginStart(px(18));
+            box.addView(r, p);
+        }
+        body.addView(box, at(WIDE, FOOT_H, Dir.start(), EDGE, GRID + low + 3 * tall + 2 * GAP + 22));
         first(tiles[at]);
     }
 
     /** the thirtieth part: a calm page, its day, and one press for a new one */
     private void whole() {
         if (!state.seen) send("seen", "id", state.id);
-        android.graphics.Bitmap home = GlassSource.backdropKnown();
-        if (home != null) {   // the home's own photo under only the veil its words need: this page is not a list, so not the slate of the others
-            View photo = new View(this);
-            photo.setBackground(GlassPaint.page(this, home, look, GlassSource.scrim(this, look)));
-            body.addView(photo, new FrameLayout.LayoutParams(-1, -1));
-        }
         int y = 130;
         Ring r = new Ring(false);
         r.set(KhatmaRule.PARTS);
@@ -443,7 +440,7 @@ public class KhatmaActivity extends MiniPage {
             final boolean mine = mode == GRID_MODE && p.id == me();
             chip(KhatmaCall.name(state, p.id), "p" + p.id, mine, () -> { if (mode == GRID_MODE && p.id != me()) { chosen = p.id; chips(); hint(getCurrentFocus()); } else askEdit(p); });
         }
-        if (mode == EMPTY) for (final String k : known) if (state.people.size() < KhatmaRule.PEOPLE && !there(k)) chip("+ " + k, "k" + k, false, () -> send("name", "name", k));
+        if (mode == EMPTY) for (final String k : known) if (state.people.size() < KhatmaRule.PEOPLE && !there(k)) chip("+ " + k, "k" + k, false, () -> { if (waiting == 0) send("name", "name", k); });   // a quick double press is one name
         if (state.people.size() < KhatmaRule.PEOPLE) chip(S.t("+ اسم"), "+", false, this::askName);
         if (tag == null) return;
         View to = chips.findViewWithTag(tag);
@@ -468,7 +465,7 @@ public class KhatmaActivity extends MiniPage {
         t.setContentDescription(mine ? words + S.sep() + S.t("مختار") : words);
         Runnable paint = () -> {
             boolean has = t.isFocused();
-            t.setBackground(GlassPaint.fill(this, has ? look.focus : mine ? soft() : look.light ? 0x1414161A : 0x16FFFFFF, 11, mine && !has ? gold() : 0));
+            t.setBackground(GlassPaint.fill(this, has ? look.focus : mine ? PageVeil.gilt(look) : mode == EMPTY ? PageVeil.raised(look) : rest(), 11, mine && !has ? gold() : 0));
             t.setTextColor(has ? look.onFocus : look.text);
             t.setElevation(has ? px(12) : 0);
         };
@@ -503,7 +500,13 @@ public class KhatmaActivity extends MiniPage {
 
     // ---------------------------------------------------------------- the rows beside the parts
 
-    private String[] goals() { return ramadanGoal.isEmpty() ? new String[] {"", MONTH} : new String[] {"", MONTH, RAMADAN}; }
+    private String[] goals() {
+        java.util.List<String> all = new java.util.ArrayList<>();
+        all.add("");
+        if (!goalName(MONTH).isEmpty()) all.add(MONTH);   // a TV whose clock is years off has no month to say
+        if (!ramadanGoal.isEmpty()) all.add(RAMADAN);
+        return all.toArray(new String[0]);
+    }
 
     private String goalNow() {
         char g = KhatmaRule.ahead(state, KhatmaCall.today(this).toString());
@@ -516,6 +519,26 @@ public class KhatmaActivity extends MiniPage {
         if (kind.equals(RAMADAN)) return S.t("نهاية رمضان");
         if (kind.equals(MONTH)) return KhatmaCall.day(this, state.goal.startsWith("m") ? state.goal.substring(1) : monthGoal.isEmpty() ? "" : monthGoal.substring(1), false);
         return S.t("بدون موعد");
+    }
+
+    /** what is asked for rarely, behind one button */
+    private void more() {
+        Ask q = new Ask(this, R.drawable.ic_khatma, S.t("خيارات الختمة"), KhatmaCall.until(this, state));
+        q.answer(S.t("إلى متى"), () -> { root.post(() -> askGoal()); return true; });
+        if (shares()) q.answer(state.count(KhatmaRule.FREE) == KhatmaRule.PARTS ? S.t("وزّعوا الأجزاء على الأسماء") : S.t("وزّعوا الباقي على الأسماء"),
+                () -> { change("share", "id", state.id); shared(state); draw(); return true; });
+        q.answer(S.t("من جوالكم"), () -> { phone(); return true; });
+        q.answer(S.t("إنهاء الختمة"), () -> { root.post(() -> askStop()); return true; }).warn();
+        q.answer(S.t("رجوع"), null).show();
+    }
+
+    private void askGoal() {
+        Ask q = new Ask(this, R.drawable.ic_khatma, S.t("إلى متى"), S.t("موعد هادي لكم كلكم، وتقدرون تغيّرونه أي وقت"));
+        for (final String kind : goals()) {
+            q.answer(goalName(kind), () -> { setGoal(kind); return true; });
+            if (kind.equals(goalNow())) q.safe();
+        }
+        q.show();
     }
 
     private void askStop() {
@@ -590,8 +613,7 @@ public class KhatmaActivity extends MiniPage {
 
     // ---------------------------------------------------------------- pieces
 
-    private int gold() { return look.light ? 0xFF965600 : 0xFFEBC77F; }
-    private int soft() { return gold() & 0xFFFFFF | (look.light ? 0x2E000000 : 0x33000000); }
+    private int gold() { return PageVeil.gold(look); }
 
     private Row button(String words, final Runnable go) {
         Row r = new Row(32, 88);
@@ -601,8 +623,10 @@ public class KhatmaActivity extends MiniPage {
     }
 
     private Row side(String words, final Runnable go) {
-        Row r = new Row(28, ROW_H);
+        Row r = new Row(30, BUTTON_H);
         r.bare(words);
+        r.label.setGravity(Gravity.CENTER);
+        r.within();
         r.setOnClickListener(v -> go.run());
         return r;
     }
@@ -694,7 +718,7 @@ public class KhatmaActivity extends MiniPage {
 
         private void dress() {
             boolean has = isFocused();
-            setBackground(GlassPaint.fill(KhatmaActivity.this, has ? look.focus : how == KhatmaRule.DONE ? soft() : look.light ? (how == KhatmaRule.TAKEN ? 0x2414161A : 0x0F14161A) : how == KhatmaRule.TAKEN ? 0x2EFFFFFF : 0x12FFFFFF, 11, 0));
+            setBackground(GlassPaint.fill(KhatmaActivity.this, has ? look.focus : how == KhatmaRule.DONE ? PageVeil.gilt(look) : how == KhatmaRule.TAKEN ? PageVeil.raised(look) : PageVeil.box(look), 11, 0));
             setElevation(has ? px(14) : 0);
             invalidate();
         }

@@ -59,7 +59,9 @@ check("and it can be turned round by one press", '"was", to, "to", was' in part 
 sorry = method(page, "private String sorry(")
 check("a press that came second is told who has the part, and the fresh list is drawn", "KhatmaRule.LATE" in sorry and "صار مع" in sorry and "state = g.state" in method(page, "private void answered("))
 check("starting is one press, on the empty page and on the page of the end", page.count('send("start")') == 2 and 'S.t("ابدأوا ختمة")' in page and 'S.t("ابدأوا ختمة جديدة")' in page)
-check("only what cannot be taken back asks first: ending a khatma, taking a name away", ".safe()" in method(page, "private void askStop()") and page.count("new Ask(") == 4)
+check("only what cannot be taken back asks first: ending a khatma, taking a name away", ".safe()" in method(page, "private void askStop()") and "askStop()" in method(page, "private void more()")
+      and page.count("new Ask(") == 6 and page.count(".warn()") == 3)   # a name, a name again, a part's choices, the khatma's choices, until when, ending it
+check("taking a known name twice by a quick double press is one name", '{ if (waiting == 0) send("name", "name", k); }' in page)
 check("a press too many after the last part starts nothing", "< 900) return" in page and "first(see)" in method(page, "private void whole()"))
 check("nothing of it waits on the UI thread", not re.search(r"^(?!.*io\.execute).*KhatmaCall\.ask\(", method(page, "protected void onCreate"), re.M) and page.count("KhatmaCall.ask(") == 1 and "io.execute(" in method(page, "private void send("))
 check("no animation and no sound in it", not re.search(r"ObjectAnimator|ValueAnimator|\.animate\(|postInvalidateOnAnimation|MediaPlayer|SoundPool|UiSound", page) and not re.search(r"@keyframes|animation:|<audio|new Audio", web))
@@ -74,9 +76,8 @@ for what, word in {"the home is in front": "!resumed", "the simple look": "clean
     check(f"the page of the end does not come by itself: {what}", word in end, end)
 check("it comes once, and what was seen is kept", "khatmaSaid" in end and 'send("seen", "id", state.id)' in method(page, "private void whole()"))
 
-whole = method(page, "private void whole()")
-check("it stands on the home's own photo, under the veil its words need; read off the UI thread before the first answer", "GlassSource.scrim(this, look)" in whole and "backdropKnown()" in whole and "GlassSource.backdrop(" not in whole
-      and re.search(r"io\.execute\(\(\) -> \{\s*GlassSource\.backdrop\(app\);", method(page, "protected void onCreate")))
+check("it stands on the home's own photo, under the veil its words need, as they are on the photo itself (tests/page_photo_test.py)", "ground.words(next == WHOLE ? 1f : titled());" in method(page, "private void show(char next)")
+      and "GlassSource.backdrop" not in page and "decode" not in page)
 
 # ---- the family's own
 check("no log, no report, no file and no network of its own", not any(re.search(r"\bLog\.|printStackTrace|HttpURLConnection|FileOutputStream|https?://", s) for s in ours))

@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- «وقت المشاهدة», see-through over what is in front: its boxes show their focus themselves, so Android's own green line around them stays away (R-830) -->
+    <style name="Sheet.Translucent" parent="@android:style/Theme.Translucent.NoTitleBar.Fullscreen">
+        <item name="android:defaultFocusHighlightEnabled">false</item>
+    </style>
+
     <style name="Home" parent="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
         <item name="android:windowBackground">@android:color/black</item>
         <item name="android:colorBackground">@android:color/black</item>

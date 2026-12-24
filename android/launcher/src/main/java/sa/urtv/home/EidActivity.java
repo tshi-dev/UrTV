@@ -31,6 +31,8 @@ public class EidActivity extends MiniPage {
     private int smallOf = -1;
     private final SharedPreferences.OnSharedPreferenceChangeListener changed = (p, k) -> runOnUiThread(this::draw);   // held here: the listeners are weak
 
+    @Override boolean onPhoto() { return true; }   // 4.5: the home's photo stands behind it
+
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -59,9 +61,8 @@ public class EidActivity extends MiniPage {
                     v -> v.isEmpty() ? S.t("حسب التقويم") : named(Long.parseLong(v)));
             col.addView(date, row(ROW_H, 24));
         }
-        TextView see = text(S.t("شوفها من الحين"), 26, medium, look.sub);
-        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, -2);
-        sp.setMarginStart(px(26));
+        TextView see = plate(text(S.t("شوفها من الحين"), 26, medium, look.sub));
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-2, -2);
         sp.bottomMargin = px(12);
         col.addView(see, sp);
         String[] names = {S.t("ليلة العيد"), S.t("عيد الفطر"), S.t("عيد الأضحى"), S.t("أيام التشريق")};
@@ -79,7 +80,7 @@ public class EidActivity extends MiniPage {
         side.setLayoutDirection(Dir.layout());
         mini = new FrameLayout(this);
         mini.setClipToOutline(true);
-        mini.setBackground(GlassPaint.fill(this, look.panel, 14, 0));
+        mini.setBackground(GlassPaint.fill(this, panel(), 14, 0));
         mini.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
         mini.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         side.addView(mini, new LinearLayout.LayoutParams(-1, px(SIDE_W * 9f / 16)));
@@ -87,7 +88,7 @@ public class EidActivity extends MiniPage {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setLayoutDirection(Dir.layout());
         box.setPadding(px(32), px(24), px(32), px(26));
-        box.setBackground(GlassPaint.fill(this, look.panel, 14, 0));
+        box.setBackground(GlassPaint.fill(this, panel(), 14, 0));
         when = text("", 30, medium, look.text);
         TextView words = text(S.t("تجي من مغرب ليلة العيد، وصورك فوقها إذا عندك ألبوم. زر واحد يطفيها لهذا العيد"), 26, regular, look.sub);
         words.setLineSpacing(px(6), 1f);

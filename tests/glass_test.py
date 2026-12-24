@@ -39,7 +39,7 @@ css = [str(p.relative_to(ROOT)) for p in pages if re.search(r"backdrop-filter\s*
 check("the phone page has no live blur either (backdrop-filter, filter: blur)", not css, css)
 blurs = [str(p.relative_to(ROOT)) for p, s in java.items() if "GlassStyle.blur(" in s and p.name not in ("GlassSource.java", "CouchGlass.java", "CouchStage.java", "TvosHome.java", "SaverOpening.java")]   # «كنبة» and «tvOS» blur their picture once, when it is read (LAYOUT.md §10, §11; tests/tvos_plan_test.py); every other look and screen: GlassSource
 check("the backdrop is blurred in one place only: GlassSource.update, once per photo", not blurs and "GlassStyle.blur(" in source
-      and 'if (key.equals(p.getString("glass_key", null)) && f.isFile()) return;' in source, blurs)
+      and 'if (key.equals(p.getString("glass_key", null)) && f.isFile() && photo(c).isFile()) return;' in source, blurs)
 opening = next(s for p, s in java.items() if p.name == "SaverOpening.java")
 check("the screensaver's opening (R-757) blurs its small copy once per photo, on a thread, never while it is drawn", opening.count("GlassStyle.blur(") == 1 and "static final int W = 192, H = 108" in opening
       and opening.index("if (!made.equals(was[2])") < opening.index("soft(c, photo, dark, veil);") and opening.count("soft(c, photo") == 1 and "Thread(() -> SaverOpening.keep(" in next(s for p, s in java.items() if p.name == "ScreenView.java"))
