@@ -7,7 +7,6 @@ import android.graphics.Outline;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
-import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -126,9 +125,8 @@ final class TvosHub {
         TextView v = text(value, regular, VALUE, 0);
         v.setTextColor(ink(true));
         v.setDuplicateParentStateEnabled(true);
-        v.setSingleLine(true);
-        v.setEllipsize(TextUtils.TruncateAt.END);
-        v.setMaxWidth(px(LIST * 0.5f));
+        v.setMaxWidth(px(LIST * 0.5f));   // a longer one wraps and the row grows (R-836)
+        v.setPadding(0, px(8), 0, px(8));
         LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(-2, -2);
         vp.setMarginStart(px(20));
         card.addView(v, vp);

@@ -102,7 +102,7 @@
 مخفية، كم باقي على رمضان والأعياد	Hidden, days to Ramadan and Eid
 رجّع الشكل السابق	Previous look
 المظهر على الرئيسية	Looks on the home screen
-الأشكال الجاهزة والتخطيط والخلفية والساعة وشكل التطبيقات، تراها على الرئيسية قبل ما تختار	Looks, layout, background, clock and app style, seen on the home screen before you choose
+الأشكال الجاهزة والتخطيط والخلفية والساعة وشكل التطبيقات، تراها على الرئيسية قبل ما تختار	Looks, layout, background, clock and apps, seen on the home before you choose
 وقّف على الشكل وتشوفه على الرئيسية. اختيار يثبّته، ورجوع يلغيه	Stop on a look to see it on the home. OK keeps it, Back undoes it
 كل جزء وحده	Each part on its own
 اختيار يثبّت، ورجوع يرجّع الشكل المحفوظ	OK keeps it, Back puts the saved look back
@@ -159,7 +159,7 @@
 افتح تلاوة وأذان	Open Quran and Adhan
 القرآن والإذاعات ومواقيت الأذان	Quran, radio, and adhan times
 زر تلاوة وأذان	Quran and Adhan button
-مخفي، والأذان والتلاوة تعمل، وتفتح شاشتها من خيار افتح تلاوة وأذان أو من بطاقة يُتلى الآن	Hidden, Adhan and Quran still play; open their screen with Open Quran and Adhan or from the Now Playing card
+مخفي، والأذان والتلاوة تعمل، وتفتح شاشتها من خيار افتح تلاوة وأذان أو من بطاقة يُتلى الآن	Hidden; Adhan and Quran still play. Open them from the Open Quran and Adhan row
 زر المهام	Tasks button
 مخفي، والمهام تبقى في بطاقتها وفي الجوال	Hidden, Tasks stay in the Tasks card and on the phone
 الرجوع يفتح شاشة التوقف	Back starts screensaver
@@ -196,10 +196,10 @@
 التطبيق	App
 التحديث التلقائي للصفحة	Auto-update the page
 تحديث صفحة شاشة التوقف	Update screensaver page
-ينزّل أحدث صفحة للشاشة فقط، ولتحديث التطبيقين ادخل تحديث تلفزيوني في نفس القسم	Gets the latest page only. To update the apps, open Update Your TV in this section
+صفحة الشاشة فقط، ولتحديث التطبيقين ادخل تحديث تلفزيوني	The page only. To update the apps, open Update Your TV
 النسخ التجريبية	Beta versions
 أرسل ملاحظة عن النسخة التجريبية	Send a note about the beta
-رمز QR يفتح صفحة الإرسال في جوالك، وتكتب ملاحظتك هناك	A QR code opens the send page on your phone, and you type your note there
+رمز QR يفتح صفحة الإرسال في جوالك، وتكتب ملاحظتك هناك	A QR code opens the send page on your phone; type your note there
 بترجع للنسخة العادية لما توصل لنفس الرقم أو أعلى	It goes back to the normal version once that reaches the same number or higher
 البطاقة الأولى	First card
 البطاقة الثانية	Second card
@@ -219,7 +219,7 @@
 مخفية	Hidden
 # ---- the place pickers
 بحث عن مدينة أو قرية	Search for a city or town
-ابحث على الإنترنت…	Search the internet…
+ابحث على الإنترنت	Search the internet
 المنطقة	Region
 بحث	Search
 اسم المدينة أو القرية	City or town name
@@ -247,7 +247,6 @@
 تعذّر تحميل هذا الدوري، جرّب البحث عن الفريق	Couldn’t load this league. Try searching for the team
 لو ما اخترت: الكل	none picked: all
 الدوريات كاملة (حتى %s، لو ما اخترت: بدون)	Whole leagues (up to %s, none picked: none)
-كل الدوريات…	All leagues…
 كل الدوريات	All leagues
 الأشهر	The best known
 كل الدول	All countries
@@ -975,7 +974,7 @@
 إعداد تلفزيوني	Your TV setup
 شغّل الإعداد من جديد، أو رجّع اللي غيّره	Run the setup again, or undo its changes
 تغيير المدينة	Change city
-قبل ما تحذف التطبيق…	Before you delete the app…
+قبل ما تحذف التطبيق	Before you delete the app
 واجهة المصنع معطّلة الحين: رجّعها قبل ما تحذف UrTV	The factory interface is off now: turn it back on before deleting UrTV
 اقرأ هذا قبل ما تحذف UrTV من التلفزيون	Read this before you delete UrTV from the TV
 واجهة المصنع معطّلة الحين، وUrTV هو الشاشة الرئيسية. إذا حذفت UrTV وهي معطّلة يبقى التلفزيون بلا شاشة رئيسية، وتطلع شاشة سوداء. رجّع واجهة المصنع أولاً، ثم احذف.	The factory interface is off now and UrTV is the home screen. If you delete UrTV while it is off, the TV is left with no home screen and shows a black screen. Bring back the factory interface first, then delete.
@@ -1078,7 +1077,7 @@
 الآفاق	Horizons
 لو ما اخترت: آفاق السعودية	none picked: Saudi horizons
 مسح الملفات المؤقتة	Clear temporary files
-الصور والبيانات المؤقتة للتطبيقين؛ الإعدادات وصورك والحزم تبقى	Both apps' temporary pictures and data; the settings, your photos and the packs stay
+الصور والبيانات المؤقتة للتطبيقين؛ الإعدادات وصورك والحزم تبقى	Clears temporary files only; your settings and photos stay
 امسح	Clear
 تم	Done
 تُمسح %s ميغابايت من الصور والبيانات المؤقتة، وتنزل من جديد وقت الحاجة. الإعدادات وصورك وحزم الصور والمشاهد وصوت الأذان تبقى.	%s MB of temporary pictures and data will be cleared; they download again when needed. The settings, your photos, the photo and scene packs and the adhan sound stay.
@@ -1602,6 +1601,7 @@ tvOS	tvOS
 صوت فقط	Sound only
 شاشة فقط	Screen only
 %s مختلفة	%s different
+و%s غيرها	%s more
 الفجر	Fajr
 الظهر	Dhuhr
 العصر	Asr
@@ -1653,7 +1653,7 @@ tvOS	tvOS
 أنعم	Softer
 الألوان والإضاءة	Colours and lighting
 أضف من فلاشة أو التنزيلات	Add from USB or Downloads
-صور من فلاشة USB أو من التنزيلات تُضاف إلى صوري	Photos from a USB stick or from Downloads are added to My photos
+صور من فلاشة USB أو من التنزيلات تُضاف إلى صوري	Photos from a USB stick or Downloads go into My photos
 ريموت	Remote
 جوالات	Phones
 ريموت أو جوالات	Remote or phones

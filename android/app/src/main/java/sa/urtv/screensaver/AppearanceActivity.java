@@ -422,8 +422,6 @@ public class AppearanceActivity extends Activity {
         mark.setVisibility(on ? View.VISIBLE : View.GONE);
         head.addView(mark, new LinearLayout.LayoutParams(dp(7), dp(22)));
         TextView n = text(name, 16, "Medium", look.text);
-        n.setSingleLine(true);
-        n.setEllipsize(android.text.TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(0, -2, 1f);
         if (on) np.setMarginStart(dp(8));
         head.addView(n, np);

@@ -27,7 +27,7 @@ side_ms = re.search(r"SIDE_MS = (\d+)", st)
 print(f"NUMBERS a focus move in the side list, before: a whole render ({total} rows); after: none until the focus rests {side_ms.group(1) if side_ms else '?'} ms")
 check("a row of another section is not built: its action is kept (the search runs it) and row() gives one shared view, never added",
       "if (onClick != null) actions.put(FocusKey.key(label), onClick);\n        if (!on(cat)) return offscreen();" in rowfn
-      and rowfn.index("if (!on(cat)) return offscreen();") < rowfn.index("new LinearLayout(this);", rowfn.index("actions.put")) and 'n.setTag("name");' in st)
+      and rowfn.index("if (!on(cat)) return offscreen();") < rowfn.index("new TextView(this);", rowfn.index("actions.put")) and "new RowText(this, name, " in rowfn and 'n.setTag("name");' in st)
 check("the side list opens a section once the focus rests on its item, so holding the arrow builds nothing on the way",
       "side.removeCallbacks(sideOpen);" in st and "side.postDelayed(sideOpen, SIDE_MS);" in st and "static final long SIDE_MS = 120;" in st)
 paint = st[st.index("    private void paintState(TextView v"):].split("\n    }\n")[0]

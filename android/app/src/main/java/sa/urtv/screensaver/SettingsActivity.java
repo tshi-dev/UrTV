@@ -786,9 +786,9 @@ public class SettingsActivity extends Activity {
         final Runnable factoryGo = new Runnable() { public void run() { openFactory(); } };
         if (factoryOn) row("رجّع واجهة المصنع", "مفعّل واجهة المصنع معطّلة، وبضغطة ترجع", R.drawable.ic_eye, factoryGo);
         else row("تخلّص من واجهة المصنع", "عطّل واجهة المصنع وخلّ UrTV هو الأساس، وبضغطة ترجع", R.drawable.ic_eye, factoryGo);
-        // 4.3.2 «قبل ما تحذف التطبيق…»: «تخلّص من واجهة المصنع» turns the TV's own home off; deleting UrTV after it left a black screen (no home at all). The row says so and
+        // 4.3.2 «قبل ما تحذف التطبيق»: «تخلّص من واجهة المصنع» turns the TV's own home off; deleting UrTV after it left a black screen (no home at all). The row says so and
         // where the undo is, and opens «رجّع واجهة المصنع» from its own button.
-        row("قبل ما تحذف التطبيق…", factoryOn ? "واجهة المصنع معطّلة الحين: رجّعها قبل ما تحذف UrTV" : "اقرأ هذا قبل ما تحذف UrTV من التلفزيون", R.drawable.ic_eye,
+        row("قبل ما تحذف التطبيق", factoryOn ? "واجهة المصنع معطّلة الحين: رجّعها قبل ما تحذف UrTV" : "اقرأ هذا قبل ما تحذف UrTV من التلفزيون", R.drawable.ic_eye,
             new Runnable() { public void run() { uninstallWarning(factoryOn); } });
         // «المظهر»: one page for everything about the look of both apps (AppearanceActivity), each choice with its picture
         // 4.3.3 «الواجهة»: the home as it was (the default), the football home, or «الآفاق» (a scene with the glass clock behind its scenery); and the scene packs
@@ -1056,7 +1056,7 @@ public class SettingsActivity extends Activity {
         // a switch that flips with one OK sat right under the «تحديث تلفزيوني» action (the tester flipped it by mistake): a clear gap of 32 above it
         if (autoRow != null && autoRow.getLayoutParams() instanceof android.view.ViewGroup.MarginLayoutParams) ((android.view.ViewGroup.MarginLayoutParams) autoRow.getLayoutParams()).topMargin += dp(32);
         // the page only, never the apps: people took it for the app update (rows 421, 441), so its line points to «تحديث تلفزيوني»
-        View last = row("تحديث صفحة شاشة التوقف", "ينزّل أحدث صفحة للشاشة فقط، ولتحديث التطبيقين ادخل تحديث تلفزيوني في نفس القسم", R.drawable.ic_sync, new Runnable() { public void run() { updateNow(); } });
+        View last = row("تحديث صفحة شاشة التوقف", "صفحة الشاشة فقط، ولتحديث التطبيقين ادخل تحديث تلفزيوني", R.drawable.ic_sync, new Runnable() { public void run() { updateNow(); } });
         if (last.getParent() == list) { TextView ver = note(last, Updater.versionLines(this)); ver.setFocusable(true); ver.setClickable(true); ver.setOnClickListener(v -> versionTap()); }
         // «النسخ التجريبية» (4.3.3): the beta release first, off by default. Off again never downgrades: the newer build stays until the normal one reaches its number
         row("النسخ التجريبية", prefs.betaOn() ? "مفعّل، تجيك التحديثات قبل الكل، وفيها أخطاء أحيانًا" : "متوقف، تحديثات قبل الكل، وفيها أخطاء أحيانًا", R.drawable.ic_sync, new Runnable() { public void run() { toggleBeta(); } });
@@ -2171,11 +2171,11 @@ public class SettingsActivity extends Activity {
     private CharSequence tx(String s) { return noConv ? Words.of(s) : conv(s); }
 
     /**
-     * One row in couch-tv's look: the name (its line under it when there is one), and at its far end the value, the toggle's ring (green with a
+     * One row in couch-tv's look: the name, and at its far end the value (a long one under the name: RowText), the toggle's ring (green with a
      * tick when on), a choice's tick or a link's chevron; a thumbnail at its start for a scene pack. White with dark words when focused, x1.02.
      * mark: 0 none, or CouchStyle.Mark's kind.
      */
-    private LinearLayout couchCard(CharSequence label, CharSequence sub, CharSequence value, int mark, String thumb, String tag) {
+    private LinearLayout couchCard(CharSequence label, CharSequence value, int mark, String thumb, String tag) {
         final LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
@@ -2210,9 +2210,6 @@ public class SettingsActivity extends Activity {
             tl.setMarginEnd(gap);
             card.addView(th, tl);
         }
-        LinearLayout texts = new LinearLayout(this);
-        texts.setOrientation(LinearLayout.VERTICAL);
-        texts.setDuplicateParentStateEnabled(true);
         TextView name = new TextView(this);
         name.setTag("name");   // adjRow changes it in place
         name.setText(label);
@@ -2221,35 +2218,19 @@ public class SettingsActivity extends Activity {
         name.setTextSize(TypedValue.COMPLEX_UNIT_PX, cs.px(CouchStyle.ROW_TEXT));
         name.setTypeface(font("Thmanyah-Regular"));
         name.setTextDirection(Dir.text());
-        texts.addView(name);
-        if (sub != null && sub.length() > 0) {
-            TextView sm = new TextView(this);
-            sm.setText(sub);
-            sm.setDuplicateParentStateEnabled(true);
-            sm.setTextColor(CouchStyle.ink(CouchStyle.SUB, CouchStyle.SUB, CouchStyle.INK_SUB));
-            sm.setTextSize(TypedValue.COMPLEX_UNIT_PX, cs.px(CouchStyle.ROW_SUB));
-            sm.setTypeface(font("Thmanyah-Regular"));
-            sm.setTextDirection(Dir.text());
-            sm.setMaxLines(2);
-            sm.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            texts.addView(sm);
-        }
-        card.addView(texts, new LinearLayout.LayoutParams(0, -2, 1f));
+        TextView v = null;
         if (value != null && value.length() > 0) {
-            TextView v = new TextView(this);
+            v = new TextView(this);
             v.setText(value);
             v.setDuplicateParentStateEnabled(true);
             v.setTextColor(CouchStyle.ink(CouchStyle.VALUE, CouchStyle.VALUE, CouchStyle.INK_SUB));
             v.setTextSize(TypedValue.COMPLEX_UNIT_PX, cs.px(CouchStyle.ROW_VALUE));
             v.setTypeface(font("Thmanyah-Regular"));
-            v.setMaxWidth(Math.round((pageWidth - sideWidth) * 0.48f));
-            v.setMaxLines(2);   // a long value wraps at the far end (tester S7), the row stays one size
-            v.setEllipsize(android.text.TextUtils.TruncateAt.END);
             v.setTextDirection(Dir.text());
-            LinearLayout.LayoutParams vl = new LinearLayout.LayoutParams(-2, -2);
-            vl.setMarginStart(gap);
-            card.addView(v, vl);
         }
+        RowText texts = new RowText(this, name, v, gap, Math.round((pageWidth - sideWidth) * 0.48f));   // a long value wraps at the far end (tester S7), a longer one under the name
+        texts.setDuplicateParentStateEnabled(true);
+        card.addView(texts, new LinearLayout.LayoutParams(0, -2, 1f));
         if (mark != 0) {
             CouchStyle.Mark m = new CouchStyle.Mark(this, mark, Dir.rtl());
             int size = mark == CouchStyle.Mark.RING_ON || mark == CouchStyle.Mark.RING_OFF ? cs.px(CouchStyle.BOX) : cs.px(CouchStyle.MARK);
@@ -2275,7 +2256,7 @@ public class SettingsActivity extends Activity {
         if (mark == 0 && !CouchText.short_(val) && onClick != null) mark = CouchStyle.Mark.CHEVRON;
         String where = SettingsHub.scopeWords(key);   // 4.4 the owner: where the row shows, after its value
         String shown = CouchText.rowValue(value, state >= 0, where, s -> String.valueOf(tx(s)), S.sep());
-        final LinearLayout card = couchCard(rowTitle != null ? rowTitle : tx(label), null, shown, mark, null, key);
+        final LinearLayout card = couchCard(rowTitle != null ? rowTitle : tx(label), shown, mark, null, key);
         if (onClick != null) card.setOnClickListener(v -> { launchedRow = key; onClick.run(); });
         return card;
     }
@@ -2316,7 +2297,7 @@ public class SettingsActivity extends Activity {
             final int k = i;
             int mark = p.checks != null ? (p.checks[i] ? CouchStyle.Mark.RING_ON : CouchStyle.Mark.RING_OFF)
                 : p.one != null ? (i == p.checked ? CouchStyle.Mark.TICK : 0) : CouchStyle.Mark.CHEVRON;
-            LinearLayout card = couchCard(p.labels[i], null, null, mark, p.thumbs != null && i < p.thumbs.length ? p.thumbs[i] : null, "page:" + i);
+            LinearLayout card = couchCard(p.labels[i], null, mark, p.thumbs != null && i < p.thumbs.length ? p.thumbs[i] : null, "page:" + i);
             card.setOnClickListener(v -> {
                 if (p.checks != null) {   // a tick list: each one flips where it is, saved by Back
                     p.checks[k] = !p.checks[k];
@@ -2401,7 +2382,7 @@ public class SettingsActivity extends Activity {
         List<String[]> found = Parts.withLocked(SettingsHub.search(q), prefs.partsOff());
         for (int i = 0; i < Math.min(found.size(), 12); i++) {
             final String[] r = found.get(i);
-            LinearLayout card = couchCard(tx(r[0]), null, tx(Parts.locked(r) ? Parts.LOCKED : SettingsHub.name(r[1])), CouchStyle.Mark.CHEVRON, null, "found:" + r[0]);
+            LinearLayout card = couchCard(tx(r[0]), tx(Parts.locked(r) ? Parts.LOCKED : SettingsHub.name(r[1])), CouchStyle.Mark.CHEVRON, null, "found:" + r[0]);
             card.setOnClickListener(v -> { if (Parts.locked(r)) { pickParts(); return; } searchIn = null; openFound(r); });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
             lp.bottomMargin = cs.px(CouchStyle.ROW_GAP);
@@ -2840,7 +2821,7 @@ public class SettingsActivity extends Activity {
                     boolean online = country < 0 || Location.searchable(country);
                     String[] rows = new String[n + (online ? 1 : 0)];
                     for (int i = 0; i < n; i++) rows[i] = placeRow(found.get(i).row);
-                    if (online) rows[n] = "ابحث على الإنترنت…";
+                    if (online) rows[n] = "ابحث على الإنترنت";
                     new Dlg(this).setTitle("اختر المكان").setItems(rows, (d, i) -> {
                         if (i >= n) { searchOnline(country, q); return; }
                         String[] c = found.get(i).row;
@@ -3173,7 +3154,7 @@ public class SettingsActivity extends Activity {
     private String leaguesLabel() {
         List<String> out = new ArrayList<>();
         for (String s : prefs.leagues()) out.add(leagueLabel(s));
-        return out.isEmpty() ? "بدون" : Prefs.join(out, "، ");
+        return out.isEmpty() ? "بدون" : CouchText.names(out, "، ");
     }
 
     /** A built-in league's Arabic, a catalogue one's name in the setting's language (CatalogueLeagues). */
@@ -3183,7 +3164,7 @@ public class SettingsActivity extends Activity {
     }
 
     /**
-     * The built-in leagues, then the catalogue ones already picked (to unpick them here too); «كل الدوريات…» opens the catalogue
+     * The built-in leagues, then the catalogue ones already picked (to unpick them here too); «كل الدوريات» opens the catalogue
      * (CatalogueLeagues: read from the internet only now). Up to Prefs.MAX_LEAGUES in all (tickLeague).
      */
     private void pickLeagues() {
@@ -3199,7 +3180,7 @@ public class SettingsActivity extends Activity {
                 prefs.setList("leagues", v);
                 render();
             })
-            .setNeutralButton("كل الدوريات…", (d, w) -> { prefs.setList("leagues", ticked(keys, on)); render(); openCatalogue(); })   // what is ticked is kept
+            .setNeutralButton("كل الدوريات", (d, w) -> { prefs.setList("leagues", ticked(keys, on)); render(); openCatalogue(); })   // what is ticked is kept
             .setTitle("الدوريات كاملة (لو ما اخترت: بدون)")
             .setMultiChoiceItems(labels.toArray(new String[0]), on, (d, i, checked) -> { if (checked) tickLeague((AlertDialog) d, on, i, 0); })
             .show();
@@ -3625,7 +3606,7 @@ public class SettingsActivity extends Activity {
 
     /** 4.3.2: why UrTV is not deleted while the TV's own home is off, and how to undo it (the screen opens from «رجّع واجهة المصنع» too). */
     private void uninstallWarning(boolean factoryOff) {
-        AlertDialog.Builder d = new Dlg(this).setIcon(R.drawable.ic_shield).setTitle("قبل ما تحذف التطبيق…")
+        AlertDialog.Builder d = new Dlg(this).setIcon(R.drawable.ic_shield).setTitle("قبل ما تحذف التطبيق")
             .setMessage(factoryOff
                 ? "واجهة المصنع معطّلة الحين، وUrTV هو الشاشة الرئيسية. إذا حذفت UrTV وهي معطّلة يبقى التلفزيون بلا شاشة رئيسية، وتطلع شاشة سوداء. رجّع واجهة المصنع أولاً، ثم احذف."
                 : "إذا تخلّصت من واجهة المصنع ثم حذفت UrTV، يبقى التلفزيون بلا شاشة رئيسية وتطلع شاشة سوداء. وإذا كانت معطّلة، رجّعها قبل الحذف من هنا، أو اختر تراجع من إعداد تلفزيوني.")
@@ -3907,7 +3888,7 @@ public class SettingsActivity extends Activity {
     private String stocksLabel() {
         List<String> out = new ArrayList<>();
         for (String k : prefs.stocks()) out.add(Stocks.label(k, S.en()));   // «أرامكو 2222»: the code and the company it is
-        return Prefs.join(out, S.en() ? ", " : "، ");
+        return CouchText.names(out, S.en() ? ", " : "، ");
     }
 
     /** Codes (2222 = أرامكو, also ٢٢٢٢), company names (الراجحي) and US tickers (AAPL), separated by spaces or commas (Stocks). */
@@ -4372,7 +4353,7 @@ public class SettingsActivity extends Activity {
     private String teamsLabel() {
         List<String> names = new ArrayList<>();
         for (String t : prefs.teams()) names.add(teamName(t));
-        return names.isEmpty() ? "لا شيء" : Prefs.join(names, "، ");
+        return names.isEmpty() ? "لا شيء" : CouchText.names(names, "، ");
     }
 
     /** A followed team ("id|Arabic name") as shown: its Arabic name, or with «اللغة» English the English one of our list (data, not the table). */
@@ -4396,13 +4377,13 @@ public class SettingsActivity extends Activity {
         if (v.isEmpty()) return "لا شيء";
         List<String> names = new ArrayList<>();
         for (String s : v) names.add(s.split("\\|", 2)[1]);
-        return Prefs.join(names, "، ");
+        return CouchText.names(names, "، ");
     }
 
     private static String labels(String[][] options, List<String> picked, String none) {
         List<String> out = new ArrayList<>();
         for (String[] o : options) if (picked.contains(o[0])) out.add(o[1]);
-        return out.isEmpty() ? none : Prefs.join(out, "، ");
+        return out.isEmpty() ? none : CouchText.names(out, "، ");
     }
 
     // ---------- small UI helpers ----------
@@ -5112,22 +5093,13 @@ public class SettingsActivity extends Activity {
         card.addView(ic, ip);
 
         // one line, one size (the owner, build 413): the name at the start, the value at the far end (a long one wraps there, tester S7), then
-        // where the row shows (4.4 the owner) after it in the same line
-        LinearLayout texts = new LinearLayout(this);
-        texts.setOrientation(LinearLayout.HORIZONTAL);
-        texts.setGravity(Gravity.CENTER_VERTICAL);
+        // where the row shows (4.4 the owner) after it in the same line; more than two lines go under the name (RowText)
         final TextView name = new TextView(this);
         name.setTag("name");   // adjRow changes it in place
         name.setText(rowTitle != null ? rowTitle : noConv ? Words.of(label) : conv(label));
         name.setTextColor(look.text);
         name.setTextSize(TypedValue.COMPLEX_UNIT_SP, ROW_SP);
         name.setTypeface(font("Thmanyah-Medium"));
-        name.setSingleLine(true);
-        name.setEllipsize(android.text.TextUtils.TruncateAt.END);   // only past 60 % of the pane, which no row's name reaches
-        name.setMaxWidth(Math.round((pageWidth - sideWidth) * 0.6f));
-        // the audit (the owner: «ما تخلي شيء صعب»): the name kept its weight and the value up to half the pane, so names were cut («الفرق المتابع…»,
-        // «تحديث تلفزي…»); now the name is whole and the value wraps beside it in what is left
-        texts.addView(name, new LinearLayout.LayoutParams(-2, -2));
         String where = SettingsHub.scopeWords(FocusKey.key(label));   // 4.4 the owner: where the row shows (the home, the screensaver, both, the whole TV)
         String full = CouchText.rowValue(value, false, where, s -> noConv ? Words.of(s) : conv(s), S.sep());   // each part into the language, then joined
         final TextView val = new TextView(this);
@@ -5137,16 +5109,11 @@ public class SettingsActivity extends Activity {
             val.setTextColor(look.sub);
             val.setTextSize(TypedValue.COMPLEX_UNIT_SP, ROW_SP);
             val.setTypeface(font("Thmanyah-Regular"));
-            val.setMaxLines(2);   // a long line wraps to a second one instead of being cut with «..» (tester S7); only a third is cut
-            val.setEllipsize(android.text.TextUtils.TruncateAt.END);
             val.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
-            LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(0, -2, 1f);
-            vp.setMarginStart(dp(16));
-            texts.addView(val, vp);
         }
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, -2, 1f);
         tp.setMarginStart(dp(14));
-        card.addView(texts, tp);
+        card.addView(new RowText(this, name, full == null ? null : val, dp(16), 0), tp);
         final TextView chevron = new TextView(this);
         chevron.setText("›");   // shown mirrored (‹) in the RTL row
         chevron.setTextColor(look.sub);
@@ -5201,7 +5168,7 @@ public class SettingsActivity extends Activity {
         if (off.isEmpty()) return "كلها مفعّلة";
         List<String> names = new ArrayList<>();
         for (String[] p : Parts.ALL) if (Parts.off(off, p[0])) names.add(p[1]);
-        return String.format(Parts.off(off, Parts.PRAYER) ? "متوقف: %s، والأذان ما يشتغل" : "متوقف: %s", Prefs.join(names, "، "));
+        return String.format(Parts.off(off, Parts.PRAYER) ? "متوقف: %s، والأذان ما يشتغل" : "متوقف: %s", CouchText.names(names, "، "));
     }
 
     /** «أجزاء UrTV»: each part ticked while on; OK keeps the list. A part off disappears everywhere, its own settings kept for when it is back. */

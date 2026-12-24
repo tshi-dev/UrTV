@@ -266,8 +266,6 @@ public class ParentalActivity extends Activity {
             r.addView(c, p);
         }
         TextView name = text(label, 16, "Medium", TEXT);
-        name.setSingleLine(true);
-        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(0, -2, 1f);
         np.setMarginStart(dp(12));
         r.addView(name, np);

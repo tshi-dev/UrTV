@@ -27,7 +27,9 @@ def text(p):
 # S7: the settings row's second line wraps to two lines instead of «..»
 settings = text(APP / "SettingsActivity.java")
 row = settings.split("private View row(String label, String value, int icon, final Runnable onClick) {")[1].split("card.setOnFocusChangeListener")[0]
-check("S7: a row's value wraps to a second line (max 2), only a third is cut", "val.setMaxLines(2);" in row and "val.setSingleLine(true);" not in row)
+row_text = text(APP / "RowText.java")
+check("S7: a row's value wraps to a second line; one with more goes under the name, and no line is cut (R-836)", "new RowText(this, name, " in row and "static final int BESIDE = 2;" in row_text
+      and "under = value.getLineCount() > BESIDE;" in row_text and "val.setMaxLines(" not in row and "val.setSingleLine(true);" not in row and "setEllipsize" not in row + row_text)
 
 # B5/B6: the mute and our accessibility entry carried over our own update
 carry = text(HOME / "UpdateCarry.java")
