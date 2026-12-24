@@ -63,7 +63,6 @@ public class SafeActivity extends Activity {
     private TextView state;   // the page's line
     private int stage, asks, left, from, next = OWN_S;   // asks: the page changed, what was on its way for the one before is dropped; next: how long the count is when the page is seen again
     private boolean up, front, paused, owed, family = true;   // family: something is behind the PIN (until it is known, yes); owed: ours was not asked for yet, something is over this page
-    private boolean photo = true;   // the photo is behind the page: not after a light home fell (it may have fallen by its own)
 
     /** the homes of the TV that were opened from this page and did not stay ("package/class"), and the one opened last */
     private final java.util.Set<String> gone = new java.util.HashSet<>();
@@ -74,11 +73,9 @@ public class SafeActivity extends Activity {
         super.attachBaseContext(S.box(b));
     }
 
-    @Override protected void onCreate(Bundle b) { super.onCreate(b); photo = b == null || b.getBoolean("photo", true); begin(b != null); }
+    @Override protected void onCreate(Bundle b) { super.onCreate(b); begin(b != null); }
 
-    @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); b.putBoolean("photo", photo); }
-
-    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); photo = true; begin(false); }
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); begin(false); }
 
     /** {@code again}: Android made this page again after it had ended its process: what failed then is counted already */
     private void begin(boolean again) {
@@ -88,7 +85,6 @@ public class SafeActivity extends Activity {
         asks++;
         if (page == null || !page.lang.equals(S.lang())) setContentView(page = new SafePage(this));
         gone.clear();
-        if (getIntent().getBooleanExtra(TRIED, false)) photo = false;
         if (getIntent().getBooleanExtra(APPS, false)) { apps(); return; }
         final boolean tried = !again && getIntent().getBooleanExtra(TRIED, false), home = getIntent().getBooleanExtra(HOME, false);
         if (tried) own(); else repairing();
@@ -144,7 +140,6 @@ public class SafeActivity extends Activity {
     /** ours did not come: the TV's own home, and ours rests */
     private void fallen() {
         if (!up) { waits(); return; }
-        photo = false;
         own();
         rests();
     }
@@ -412,7 +407,6 @@ public class SafeActivity extends Activity {
     private void list(List<SafePage.App> apps) { draw(APPS_TITLE, APPS_BODY, apps, retry(), update(), settings()); }
 
     private void draw(String title, String body, List<SafePage.App> apps, Button... buttons) {
-        page.photo(photo);
         state = page.line;
         page.set(stage == REPAIRS ? SafePage.WORKS : stage == LISTS ? SafePage.LISTS : SafePage.COUNTS, S.tv(title), S.tv(body), apps, this::app, buttons);
     }

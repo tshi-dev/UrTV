@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """4.4 the safe pages as approved in pictures (24 Dec 2026): the page after a failed home, the light home and the screensaver's plain clock stand over a photo of ours, not a grey box on
 black. The rule of that photo: it comes with the app, one small copy, read on a thread after the page's first picture; whatever fails while it is read leaves the page's own colours and the
-page as it was; after a light home fell (its photo may have been why) the next page and the next light home have none. That runs on a JVM with a made-up Android
+page as it was; after a light home fell the next light home has none, and the page after it has none when the light home ended with its photo. That runs on a JVM with a made-up Android
 (tests/SafeLookStubs.txt), as do the page's measures, its row of apps (0, 3, 40) and where the D-pad goes (SafePlan); the wiring is read from the source. Needs javac.
 
     python3 tests/safe_look_test.py
@@ -39,17 +39,11 @@ for sig, words in (("private void read() {", "catch (OutOfMemoryError | RuntimeE
     check(f"{sig.split('(')[0].split()[-1]}(): whatever fails there ends there", words in body(ground, sig))
 
 # ---- who has it
-check("the page after a failed home, the light home and the plain clock: one PhotoGround each, with a mark of its own", 'PhotoGround.dusk(c, "safe", null)' in page and 'PhotoGround.home(this, "home", ' in main and 'PhotoGround.night(c, "saver", null)' in clock
-      and sum(s.count("PhotoGround.") for s in (page, main, clock)) == 3)
+check("the page after a failed home, the light home and the plain clock: one PhotoGround each, with a mark of its own", 'PhotoGround.dusk(c, "safe", () -> !PhotoGround.left(app, "home"))' in page and 'PhotoGround.home(this, "home", ' in main and 'PhotoGround.night(c, "saver", null)' in clock
+      and sum(s.count("PhotoGround.") for s in (page, main, clock)) == 4)
 check("the home has it only when it is the light one, and not when a light home fell and none has lived since", re.search(r"if \(LightStart\.on\(\)\) \{ final Context app = getApplicationContext\(\); backdrop\.setBackground\(PhotoGround\.home\(this, \"home\", \(\) -> !sa\.urtv\.home\.setup\.HomeCare\.fell\(app\)\)\); \}", main)
       and "return HomeState.rest(c).rests > 0;" in care)
-begin, fallen = body(safe, "private void begin(boolean again) {"), body(safe, "private void fallen() {")
-check("the page after the light home fell has no photo: when the home itself says so (tried), and when it fell or never came while this page waited under it",
-      begin.index("if (getIntent().getBooleanExtra(TRIED, false)) photo = false;") < begin.index("if (tried) own(); else repairing();") and begin.index("photo = false;") < begin.index("apps(); return;")
-      and fallen.index("photo = false;") < fallen.index("own();"))
-draw = body(safe, "private void draw(")
-check("...it is told before the page is drawn, and also after Android made the page again", draw.index("page.photo(photo);") < draw.index("page.set(") and 'photo = b == null || b.getBoolean("photo", true);' in safe and 'b.putBoolean("photo", photo);' in safe)
-check("a new failure, after a home that lived, has it again", "setIntent(i); photo = true; begin(false);" in safe)
+check("the page after a light home that fell has its photo too (the owner: every page has one), unless that home ended with its own; the page itself decides nothing about it", "photo" not in re.sub(r"/\*.*?\*/|//[^\n]*", "", safe, flags=re.S))
 check("nobody sees the screensaver's clock any more: its photo is let go", "ground.setVisible(false, false); super.onDetachedFromWindow();" in clock)
 
 # ---- the page
@@ -92,7 +86,7 @@ with tempfile.TemporaryDirectory() as tmp:
         if r.stderr: print(r.stderr[-1500:])
         failed += r.stdout.count("FAIL ") + (r.returncode != 0)
         got = r.stdout.count("PASS ") + r.stdout.count("FAIL ")
-        want = len(re.findall(r"^ +check\(", text(ROOT / "tests/SafeLookRun.java"), re.M)) + 5 + 3   # the loops: six photos that cannot be read, four marks
+        want = len(re.findall(r"^ +check\(", text(ROOT / "tests/SafeLookRun.java"), re.M)) + 5 + 3 + 2   # the loops: six photos that cannot be read, four marks, three of the light home's
         check("every check ran", want > 40 and got == want, (got, want))
 print("FAILED" if failed else "all passed")
 sys.exit(1 if failed else 0)

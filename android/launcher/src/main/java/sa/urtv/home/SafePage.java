@@ -82,7 +82,8 @@ final class SafePage extends ViewGroup {
         regular = PlainLook.face(c, "Regular");
         medium = PlainLook.face(c, "Medium");
         setLayoutDirection(Dir.layout());
-        ground = PhotoGround.dusk(c, "safe", null);
+        final Context app = c.getApplicationContext();
+        ground = PhotoGround.dusk(c, "safe", () -> !PhotoGround.left(app, "home"));   // a light home that ended with its photo: the colours alone here
         setBackground(ground);
         face = new Face(c);
         addView(face);
@@ -126,9 +127,6 @@ final class SafePage extends ViewGroup {
         t.setPadding(0, 0, 0, px(SafePlan.TAIL));   // the font's lowest letters (ي at the end of a line) reach under its own line
         return t;
     }
-
-    /** false: no photo from now on, the ground's colours alone (what fell last may have fallen by it) */
-    void photo(boolean wanted) { ground.photo(wanted); }
 
     /** a button as the picture has it, for {@link #set} */
     Button button(String s, View.OnClickListener l) {

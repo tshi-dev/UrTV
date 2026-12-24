@@ -101,21 +101,15 @@ public final class SafeLookRun {
         check("a storage that takes no mark: the colours, never a photo without one", !g.hasPhoto() && AssetManager.opened == 0 && colours(draw(g)), g.hasPhoto());
         C.files = C.files.getParentFile();
 
-        g = fresh("ok", null);
-        g.photo(false);
-        draw(g); turn();
-        check("a page that wants no photo (a light home fell): nothing is read at all", AssetManager.opened == 0 && colours(draw(g)), AssetManager.opened);
-        g.photo(true);
-        draw(g);
-        g.photo(false);
-        turn();
-        check("...nor when it says so right after its first picture", AssetManager.opened == 0 && !g.hasPhoto(), AssetManager.opened);
-        g.photo(true);
-        draw(g); turn();
-        check("...and has it again when it is asked to", g.hasPhoto(), "none");
-        over();
-        g.photo(false);
-        check("a page that had one and wants none lets it go at once", !g.hasPhoto() && colours(draw(g)), g.hasPhoto());
+        check("nobody's photo ended anything: left() says no", !PhotoGround.left(C, "home"), "yes");
+        File home = new File(C.files, "photo-home");
+        for (String[] m : new String[][] {{"440 40", "yes"}, {"439 40", "no"}, {"", "no"}}) {
+            Files.write(home.toPath(), m[0].getBytes("US-ASCII"));
+            g = fresh("ok", () -> !PhotoGround.left(C, "home"));
+            draw(g); turn(); over();
+            check("the light home's mark «" + m[0] + "»: this page goes without a photo only when this version's home ended with its own", g.hasPhoto() == m[1].equals("no") && home.isFile(), g.hasPhoto());
+        }
+        home.delete();
 
         g = fresh("ok", null);
         BitmapFactory.meanwhile = () -> { };

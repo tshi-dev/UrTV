@@ -56,8 +56,8 @@ final class PhotoGround extends Drawable {
     private final RectF to = new RectF();
     private Bitmap photo;
     private long since;
-    private int asks;   // the page went, or wants no photo any more: what is on its way for the one before is dropped
-    private boolean asked, bare;
+    private int asks;   // the page went: what is on its way for the one before is dropped
+    private boolean asked;
     private float dx, dy, more = 1f;
 
     /** {@code mark}: a file's name of this page's own (two processes never share one) */
@@ -75,8 +75,10 @@ final class PhotoGround extends Drawable {
 
     static PhotoGround night(Context c, String mark, May may) { return new PhotoGround(c, NIGHT, NIGHT_COLORS, NIGHT_SHADE, NIGHT_AT, mark, may); }
 
-    /** false: no photo on this page from now on, the colours alone */
-    void photo(boolean wanted) { if (bare == !wanted) return; bare = !wanted; drop(); }
+    /** another page's photo ({@code mark}) ended its process, or stood there for less than two seconds when that ended: this version's */
+    static boolean left(Context c, String mark) {
+        try { File f = new File(c.getFilesDir(), "photo-" + mark); return f.isFile() && text(f).startsWith(BuildConfig.VERSION_CODE + " "); } catch (IOException | RuntimeException e) { return true; }
+    }
 
     boolean hasPhoto() { return photo != null; }
 
@@ -100,7 +102,7 @@ final class PhotoGround extends Drawable {
             if (in < 1f) ui.post(again);
         }
         canvas.drawRect(b, shade);
-        if (!asked && !bare) { asked = true; final int mine = asks; ui.post(new Runnable() { @Override public void run() { if (mine == asks) read(); } }); }   // after this picture
+        if (!asked) { asked = true; final int mine = asks; ui.post(new Runnable() { @Override public void run() { if (mine == asks) read(); } }); }   // after this picture
     }
 
     private final Runnable again = new Runnable() { @Override public void run() { invalidateSelf(); } };
@@ -126,7 +128,7 @@ final class PhotoGround extends Drawable {
             write(f, now);
             final Bitmap b = small(c, asset);
             if (b == null) return;
-            ui.post(new Runnable() { @Override public void run() { if (mine != asks || bare) return; photo = b; since = SystemClock.uptimeMillis(); invalidateSelf(); } });
+            ui.post(new Runnable() { @Override public void run() { if (mine != asks) return; photo = b; since = SystemClock.uptimeMillis(); invalidateSelf(); } });
             SystemClock.sleep(PROVEN_MS);
         } catch (IOException | RuntimeException | LinkageError | OutOfMemoryError e) { said(e); }
         finally { if (m != null) m.delete(); }
