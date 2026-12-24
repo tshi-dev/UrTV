@@ -4,47 +4,47 @@
   "ar": {
     "new": [
       "الوضع البسيط: ضغطة وحدة وتصير شاشتك ساعة وتاريخ وتطبيقاتك وبس",
-      "ألعاب جديدة للعائلة، تلعبونها بالريموت أو بجوالاتكم",
+      "١٣ لعبة جديدة للعائلة، تلعبونها بالريموت أو بجوالاتكم",
+      "شكلين جديدين لشاشتك تختارهم متى ما بغيت: كنبة وtvOS، وشكلك الحالي باقي مثل ما هو",
       "نسخة احتياطية: احفظ إعداداتك في ملف أو في جوالك، ورجّعها متى ما بغيت",
       "صفوف تحت المفضلة: انزل تحت المفضلة وتلقى تطبيقاتك مرتّبة حسب نوعها",
-      "لكل صلاة أذانها وصوتها، ولو تبي من ملف عندك",
+      "لكل صلاة أذانها وصوتها، ولو تبي من ملف عندك، ورجع الحساب الجعفري",
       "صفحة النادي وجدول الدوري كامل، والمباراة الحية عليها علامة مباشر",
-      "إحصائية الاستخدام: نحسب كم انلعبت الألعاب بدون أي شي عنك، وتطفيها من الإعدادات"
+      "نحسب كم انلعبت الألعاب وانفتحت بطاقتا تكّة وزادهم، بدون شي عنك. تطفيها من الإعدادات"
     ],
     "better": [
-      "الرجوع للرئيسية أسرع وبدون رمشة",
+      "لو تعطّل شي ما توقف على شاشة سودا: UrTV يصلّح نفسه أو يفتح شاشة تلفزيونك",
+      "شاشة التوقف تفتح بهدوء، والرجوع للرئيسية أسرع وبدون رمشة",
       "التلاوة والإذاعة ما تتقطع، وأخف على التلفزيون",
-      "تتابع أكثر من ٤٠ فريق، والبحث يفهم ألقاب الأندية",
-      "تنبيه قبل الأذان يصير ١٥ دقيقة لو تبي، ورجع الحساب الجعفري"
+      "إطفاء الشاشة بالمؤقت والكتابة من الجوال صاروا في إضافات تلفزيونك، ركّبها مرة وحدة"
     ],
     "fixed": [
       "إعداداتك ما تضيع بعد التحديث أو إعادة تثبيت شاشة التوقف",
-      "المدينة ما ترجع الرياض بعد انقطاع الكهرباء",
-      "زر الرئيسية في ريموتات شاومي وTCL يفتح تلفزيونك",
-      "الأذان والتذكيرات تشتغل بعد إعادة تشغيل التلفزيون"
+      "بعد انقطاع الكهرباء: المدينة ما ترجع الرياض، والأذان والتذكيرات تشتغل",
+      "زر الرئيسية في ريموتات شاومي وTCL يفتح تلفزيونك"
     ]
   },
   "en": {
     "new": [
       "Simple mode: one press, and the screen is a clock, the date and your apps",
-      "New family games, played with the remote or with your phones",
+      "13 new family games, played with the remote or with your phones",
+      "Two new looks to choose when you like, Couch and tvOS; yours stays as it is",
       "Backup: save your settings to a file or your phone, and restore them any time",
       "Rows under the favorites: go down past them to find your apps by kind",
-      "Each prayer has its own adhan and volume, also from a file of yours",
+      "Each prayer has its own adhan and volume, also from a file; the Jafari method is back",
       "The club page and the full league table, with Live on games in play",
-      "Usage count: how often games are played, nothing about you; off in the settings"
+      "We count games played and the Takka and Zadhm cards, nothing on you; off in settings"
     ],
     "better": [
-      "Back to the home is faster, with no flicker",
+      "If something breaks you never stay on a black screen: UrTV repairs itself",
+      "The screensaver opens calmly, and Back to the home is faster, with no flicker",
       "The Quran and the radio no longer cut out, and are lighter on the TV",
-      "Follow more than 40 teams; the search knows the clubs' nicknames",
-      "Alert before the adhan can be 15 minutes, and the Jafari method is back"
+      "The timer's screen-off and typing by phone are in UrTV Extras now: install it once"
     ],
     "fixed": [
       "Your settings stay after an update or a reinstall of the screensaver",
-      "The city no longer goes back to Riyadh after a power cut",
-      "The Home button on Xiaomi and TCL remotes opens your TV",
-      "The adhan and the reminders work after the TV restarts"
+      "After a power cut: your city stays, and the adhan and the reminders work",
+      "The Home button on Xiaomi and TCL remotes opens your TV"
     ]
   }
 }

@@ -6,6 +6,7 @@ import datetime as dt
 import importlib.util
 import json
 import re
+import subprocess
 import sys
 import tempfile
 import urllib.error
@@ -361,6 +362,13 @@ check("Archive mirror: its own timer, off the quarter hours, not behind the fixt
 check("Archive mirror: one writer of data-archive with League fixtures' archive job", "group: data-archive" in wf3 and "group: data-archive" in wf2)
 check("Archive mirror: copies urtv-data unchanged, then the count check and the one issue", "tshi-dev/urtv-data data" in wf3
       and "archive_health.py --issue" in wf3 and not re.search(r"uses: actions/\w+@v\d", wf3) and "ubuntu-24.04" in wf3)
+keep = next((l.strip().split("   #")[0] for l in wf3.splitlines() if "prev/f1" in l), "")
+def copied(theirs):   # the very line of the job, in a folder of its own
+    with tempfile.TemporaryDirectory() as d:
+        for f in ["prev/f1/next.json"] + ["out/f1/next.json"] * theirs: Path(d, f).parent.mkdir(parents=True, exist_ok=True); Path(d, f).write_text(f[:4])
+        Path(d, "out").mkdir(exist_ok=True); subprocess.run(["bash", "-ec", keep], cwd=d, check=True); return Path(d, "out/f1/next.json").read_text()
+check("R-782: Archive mirror: the Formula 1 file, made here once a day, stays through each copy; one from urtv-data wins",
+      keep and wf3.index('cp -r "$t/football/archive/." out/') < wf3.index("prev/f1") < wf3.index("diff -rq prev out") and copied(0) == "prev" and copied(1) == "out/", keep)
 doc = (ROOT / "docs/MATCH-ARCHIVE.md").read_text()
 check("docs/MATCH-ARCHIVE.md describes every file a client reads", all(x in doc for x in ("index.json", "teams/&lt;teamId&gt;.json",
       "h2h/&lt;lowId&gt;-&lt;highId&gt;.json", "results/&lt;leagueId&gt;.json", "store/&lt;leagueId&gt;/&lt;season&gt;.json")))

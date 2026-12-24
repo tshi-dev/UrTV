@@ -2,19 +2,21 @@
 
 The owner's rule (17 Nov 2026, after 4.3.4): **every new update is validated so nothing comes back.** Nothing reaches `master` (and so
 `apk-latest`, which every installed TV updates from) until all six steps hold, **in this order, on the exact commit that will be merged**.
-The release branch is `work/rel-<version>`; its tip sha is «the sha» below. A change after a step starts the steps again from step 1 (step 3
+The release branch is `test/<version>-…` (a push to `work/**` also starts `stations-check` and `league-catalogue`, which write live data);
+its tip sha is «the sha» below. A change after a step starts the steps again from step 1 (step 3
 only for the changed files, see «A fix after the review»). The review file and the games' lines of step 5 are commits too: the last run of
 steps 1 and 2 is on the sha that holds them, and **both are green on exactly that sha before master moves**.
 
 **Why before, not after:** the page does not wait for the APKs. A TV with 4.3.8 (and any later one with «التحديث التلقائي» on) fetches
 `master/dist/tv.html` or `tv-en.html` by itself (`Updater.URL_PAGE`, `PhotoCache.REPO`), so the new page reaches it the moment master moves,
 also when a gate then fails and no APK comes out. So the page of a release must work inside the app of the release before it: what that app has
-no switch for is not shown there (`APP44` in src/template.html; `tests/sports_cards.test.mjs`).
+no switch for is not shown there (`APP44` in src/template.html; `tests/sports_cards.test.mjs`). The apps follow about 90 minutes later, when
+the checks on master are through; push nothing else to master in that time.
 
 | # | Step | Who | Evidence | Stops the release when |
 |---|---|---|---|---|
-| 1 | **Checks green on the sha** | CI | `checks.yml` on the release branch push: `tests/run.sh` (about 15 min) | any failure |
-| 2 | **Regressions group green** | CI, or `bash tests/run.sh regressions` | `regressions.yml` run by hand on the branch (Actions → «Regressions gate» → ref = the sha, **«release» ticked**: also `review_gate.py` and no ready game «pending», as the publish asks; these two stay red until steps 3 and 5 are in the sha): every guard of `docs/dev/REGRESSIONS.md`, the gate's rules, the API surface diff in the run's summary | a failed guard; a new UI-thread path to a cross-process call |
+| 1 | **Checks green on the sha** | CI | `checks.yml` on the release branch: `tests/run.sh` (about 90 min on GitHub) | any failure |
+| 2 | **Regressions group green** | CI, or `bash tests/run.sh regressions` | `regressions.yml` run by hand on the branch (Actions → «Regressions gate» → ref = the sha; GitHub offers it only once the file is on master, so for 4.4 it is `ATTRIBUTION_STRICT=1 GAMES_RELEASE_STRICT=1 bash tests/run.sh regressions`, `python3 .github/tools/review_gate.py` and `python3 .github/tools/api_surface_diff.py` on a computer; **«release» ticked**: also `review_gate.py` and no ready game «pending», as the publish asks; these two stay red until steps 3 and 5 are in the sha): every guard of `docs/dev/REGRESSIONS.md`, the gate's rules, the API surface diff in the run's summary | a failed guard; a new UI-thread path to a cross-process call |
 | 3 | **Independent review, no blocker/high open** | a fresh reviewer (below) | `docs/dev/reviews/<version>.md`, `python3 .github/tools/review_gate.py` PASS | a blocker or high finding open, or accepted without the owner |
 | 4 | **Tester: RELEASE-SMOKE PASS** | the supervisor, through the tester | `tester/RELEASE-SMOKE.md` on the `apk-next` build of the sha, the report's S-01…S-19 lines | any FAIL |
 | 5 | **Owner OK** | the owner | their «OK» on the summary (steps 1–4, the API diff's new lines, the review's counts), and per new game: its line in `tests/regressions/games_released.txt` moves from «pending» to the version | no OK; a ready game «pending» and not held back (GameRegistry.HELD, the release switch) stops the publish (`games_release_test.py`) |
@@ -46,6 +48,16 @@ No APK is published, but the TVs already fetch the new page (above). Do not leav
    later than that stamp, and its own `dist/` built after it, or the old page wins in the new app too.
 
 Never move or delete `apk-latest`, a tag or a published file for this.
+
+## The release is out and it is bad
+
+Android never goes back to a lower build, so a TV that has the new apps is helped only by a higher one. In this order, each with the owner's OK:
+
+1. **Stop new installs:** put the four assets of `apk-latest` back to the release before (`gh release upload apk-latest --clobber` with the APKs of
+   its `v*` release and a `version.txt` with its build). TVs that have not updated stay where they are; nothing is deleted.
+2. **The page, if it is the page:** the old one again with a stamp of now (above, point 3).
+3. **A hotfix as a higher build:** steps 1 to 6 for the fix alone; about 90 minutes of checks on the branch and 90 on master.
+4. **A TV that is stuck:** the rescue app by the code 8042301 in Downloader (docs/RESCUE.md).
 
 ## After the publish: the beta channel
 

@@ -79,7 +79,7 @@
 - **شاشة التوقف:** الساعة والهجري ومواقيت الصلاة والإقامة، ومبارياتك، والطقس، والأسواق، وصور سعودية أو صورك.
 - **تلاوة وأذان:** ٤٢ قارئاً، والإذاعات، والأذان بتوقيت أم القرى (٢١ أذاناً).
 - **«تلفزيونك»:** افتح التطبيق وتدخل الأسواق أو المباريات أو الألعاب أو الإعدادات بضغطة.
-- **ثماني ألعاب عائلية:** «الأسرع» من الجوالات، وسبع بريموت واحد: خمس خانات، الكلمة المفقودة، واحد مو معنا، بدون كلام، خلية الحروف، خمّن الكلمة، ودومينو.
+- **٢١ لعبة عائلية:** بالريموت أو بالجوالات: الأسرع، خمس خانات، الكلمة المفقودة، واحد مو معنا، بدون كلام، خلية الحروف، خمّن الكلمة، دومينو، على جبيني، من كاتبها؟، أقرب رقم، واحد يكذب، اقرأ الإيموجي، اربط الكلمات، الذيب بيننا، ارسم وخمّن، كمّل الآية، من القارئ؟، من قالها؟، سباق الحساب، وألغاز المنطق.
 - **المباريات:** من بطاقة المباراة «شاهد المباراة» يفتح UrTV Player عليها، ودوريات أكثر.
 - **الوضع البسيط:** ساعة وتطبيقاتك، وبس. تختار وش يبقى معها (الصلاة القادمة، الطقس، مباراة فريقك)، وبضغطة ترجع شاشتك مثل ما كانت.
 - **توحيد المظهر:** الأزرار والبطاقات وشريط التطبيقات بمادة وحدة في كل شكل.
@@ -127,9 +127,9 @@ The full steps for each way, with pictures, are in [the Arabic guide above](#ا�
 - **Screensaver:** clock, Hijri date, prayer times and iqama, your teams' matches, weather, markets, over Saudi landscapes or your own photos.
 - **«تلاوة وأذان»:** 42 reciters, live Quran radio, the five adhans at Umm al-Qura times (21 recordings). More: [docs/TILAWAH.md](docs/TILAWAH.md).
 - **«تلفزيونك» (Your TV):** open the app and go into Markets, Matches, Games or Settings in one press.
-- **Eight family games:** «The Fastest» from the phones, and seven with one remote: Five Boxes, Missing Word, Odd One Out, Without Words, Letter Hive, Word Guess and Dominoes.
+- **21 family games**, with the remote or with phones: quizzes, five boxes, the missing word, odd one out, charades, the letter hive, a word game, dominoes, drawing, a wolf among us, who said it, who is the reciter, quick sums, riddles and more.
 - **Matches:** «Watch the match» from a match's card opens UrTV Player on it, with more leagues.
-- **Clean UrTV:** the essentials only on the home and the screensaver, with the next-prayer line or a prayer card; one press brings everything back.
+- **Simple mode:** a clock and your apps, nothing more; you choose what stays with them (the next prayer, the weather, your team's match), and one press brings everything back.
 - **One look:** the buttons, the cards and the apps bar share one material in every look.
 - **Get rid of the factory interface:** turn it off (never delete it) with two confirmations and one press to undo; some TVs do not show the debugging question to our app, and UrTV works without it.
 - **Before you delete UrTV:** if you turned on «Get rid of the factory interface», bring it back first (Settings → Home screen → «Bring back the factory interface», or «TV setup» then «Undo») or the TV is left with no home screen and shows a black screen. The settings row «قبل ما تحذف التطبيق…» (Before you delete the app…) says so and has the button.
