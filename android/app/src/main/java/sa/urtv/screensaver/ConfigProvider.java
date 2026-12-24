@@ -362,7 +362,7 @@ public class ConfigProvider extends ContentProvider {
         String lang = "tv-en.html".equals(name) ? Tr.EN : "tv.html".equals(name) ? Tr.AR : null;
         if (lang == null || !new Prefs(c).autoUpdate()) return null;
         File f = Updater.pageFile(c, lang);
-        if (!f.isFile() || !PageStamp.newer(Updater.fileStamp(f), Updater.assetStamp(c, lang))) return null;
+        if (!f.isFile() || SaverNet.bad(c, f) || !PageStamp.newer(Updater.fileStamp(f), Updater.assetStamp(c, lang))) return null;
         return f;
     }
 

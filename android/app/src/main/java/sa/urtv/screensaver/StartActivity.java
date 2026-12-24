@@ -42,8 +42,14 @@ public class StartActivity extends Activity {
     private final List<View> shots = new ArrayList<>();
     private final java.util.Map<String, Typeface> fonts = new java.util.HashMap<>();
 
+    /** R-722: our home opens this page by itself, in front of it: stuck, it would hold the TV until a key; the app ends and the home is there */
+    private final MainWatch watch = new MainWatch(() -> { });
+    @Override protected void onStart() { super.onStart(); watch.start(); }
+    @Override protected void onStop() { watch.stop(); super.onStop(); }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        watch.start();
         getWindow().setWindowAnimations(0);
         prefs = new Prefs(this);
         welcome = getIntent().getBooleanExtra(EXTRA_WELCOME, false);

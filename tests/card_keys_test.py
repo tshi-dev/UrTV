@@ -69,8 +69,8 @@ else:
 
 dream, preview = ((APP / f).read_text(encoding="utf-8") for f in ("ScreenDream.java", "MainActivity.java"))
 part = lambda s, a: s.split(a)[1].split("\n    }\n")[0]
-check("the screensaver and the preview both give their keys through CardKeys", all("cardKeys.took(e, web, " in part(s, "public boolean dispatchKeyEvent(KeyEvent e) {") for s in (dream, preview)))
-check("a key the page did not take ends the screensaver as any key, and closes the preview", "if (attached) super.dispatchKeyEvent(key);" in dream and "cardKeys.took(e, web, this::finish)" in preview)
+check("the screensaver and the preview both give their keys through CardKeys", all("cardKeys.took(e, net.covered() ? null : web, " in part(s, "public boolean dispatchKeyEvent(KeyEvent e) {") for s in (dream, preview)))
+check("a key the page did not take ends the screensaver as any key, and closes the preview", "if (attached) super.dispatchKeyEvent(key);" in dream and "cardKeys.took(e, net.covered() ? null : web, this::finish)" in preview)
 check("each new page starts with no card", all("NowPlayingBridge.clearCard();" in s.split(a)[1].split("SaverStart.begin(")[0] for s, a in ((dream, "private void show(final boolean start) {"), (preview, "private void show() {"))))
 check("the preview clears the mark as it goes (onStop, or onDestroy without one)", all("NowPlayingBridge.clearCard();" in part(preview, a) for a in ("protected void onStop() {", "protected void onDestroy() {")))
 sys.exit(1 if failed else 0)

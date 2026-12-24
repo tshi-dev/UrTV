@@ -1930,6 +1930,7 @@ function setText(el, v){ if(el.textContent !== v) el.textContent = v; }
 function setHTML(el, h, force){ if(force || el.__h !== h){ el.__h = h; el.innerHTML = h; return true; } return false; }
 
 function tickClock(){
+  tickClock.n = (tickClock.n || 0) + 1; tickClock.at = performance.now();   // the app asks for these two: a clock that ticks by itself is a page that lives (SaverNet.ALIVE, 4.4 and up: keep them)
   const p = riyadhParts();
   const h12 = p.h % 12 === 0 ? 12 : p.h % 12, h24 = CONFIG.clock24;
   // one box per digit: browsers ignore letter-spacing on Arabic digits, and ٤ reaches into the next digit

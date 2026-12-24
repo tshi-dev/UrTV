@@ -24,8 +24,11 @@ final class ScreenView {
     /** start: the dream's own start (it counts toward the first-run note's three); false for the preview and a renderer's re-creation */
     static WebView create(final Context c, Gone gone, boolean start) { return build(c, new Prefs(c).screenUrl(c, start), true, gone); }
 
-    /** For the settings' pickers: the page drawn live for one card (url from Prefs.previewUrl), nothing else started. */
-    static WebView createPreview(final Context c, String url, Gone gone) { return build(c, url, false, gone); }
+    /** For the settings' pickers: the page drawn live for one card (url from Prefs.previewUrl), nothing else started. null: this TV has no WebView now (R-720), the picker works without its picture. */
+    static WebView createPreview(final Context c, String url, Gone gone) {
+        try { return build(c, url, false, gone); }
+        catch (RuntimeException | LinkageError e) { android.util.Log.w("UrTVSaver", "preview: no web view (" + e.getClass().getSimpleName() + ")"); return null; }
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     @SuppressWarnings("deprecation")
@@ -103,11 +106,11 @@ final class ScreenView {
             final WebView late = w;
             w.postDelayed(new Runnable() { @Override public void run() { late.setAlpha(1f); } }, 1500);   // never stays hidden
         }
-        if (screen) {
+        if (screen) try {   // none of these three may cost the page (R-720)
             UpdateJob.schedule(c);
             Updater.checkIfDue(c);   // the page and version check, at most every 6 hours, here and not on a timer
             Counts.sendIfDue(c);
-        }
+        } catch (RuntimeException e) { android.util.Log.w("UrTVSaver", "page: " + e.getClass().getSimpleName()); }
         return w;
     }
 

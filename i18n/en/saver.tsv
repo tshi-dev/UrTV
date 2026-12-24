@@ -388,6 +388,15 @@
 %s أكتوبر %s	%s October %s
 %s نوفمبر %s	%s November %s
 %s ديسمبر %s	%s December %s
+ص	AM
+م	PM
+الأحد، %s	Sunday, %s
+الاثنين، %s	Monday, %s
+الثلاثاء، %s	Tuesday, %s
+الأربعاء، %s	Wednesday, %s
+الخميس، %s	Thursday, %s
+الجمعة، %s	Friday, %s
+السبت، %s	Saturday, %s
 # ---- Prefs labels
 دوري روشن السعودي	Saudi Pro League
 دوري يلو (الدرجة الأولى)	Saudi First Division (Yelo)
