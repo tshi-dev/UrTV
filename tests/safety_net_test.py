@@ -29,7 +29,7 @@ check("R-713: the home tells when it leaves the front, only in its first minute,
 ex = part(store, "private static void exits(Context app) {", "/** MainActivity.onCreate")
 check("R-713: Android 11 and newer: a crash outside Java and «not answering» count as the low-memory kill does; closed by the person or an update takes back what was concluded; a Java crash is not counted twice",
       all(w in ex for w in ("REASON_CRASH_NATIVE", "REASON_ANR", "REASON_USER_REQUESTED", "REASON_USER_STOPPED", "CrashLoop::lastEndWasFine")) and "REASON_CRASH |" not in ex and "REASON_CRASH;" not in ex)
-check("R-713: the home counts from the first line of its screen", "CrashLoopStore.asked = true;" in main and main.index("CrashLoopStore.asked = true;") < main.index("super.onCreate(b);") and ".crashed(now(), asked);" in store)
+check("R-713: the home counts from the first line of its screen", "CrashLoopStore.asked = true;" in main and main.index("CrashLoopStore.asked = true;") < main.index("super.onCreate(b);") and ".crashed(now(), asked && !passed);" in store)
 check("R-713: a start step that throws anything (also an Error) is held on its own; after three deaths before any screen the home starts without its extras, but with its watch and its focus guard",
       "catch (RuntimeException e) { startStep(" not in app and app.index("StuckWatch.start(this)") < app.index("FocusGuard.start(this)") < app.index("if (CrashLoopStore.bare(this))") < app.index("        parts(this);") and "MuteKeep.start(app)" in part(app, "private static void parts(Application app) {", "\n    }\n"))
 
@@ -43,6 +43,14 @@ check("R-714: what it logs is class and method names, never a message or a value
 check("R-715: a light home loads no last picture, no photo and no scene, makes no web card, and draws the settings' button and the network", "if (!LightStart.on() && guests == null) showSnapshot();" in main and "if (wallFront == null || LightStart.on() || guests != null) return;" in main
       and "if (scenesOn || LightStart.on()) return;" in main and "if (LightStart.on() && cfg != null) return cfg.simple(false, false);" in main and "CleanKeep.SETTINGS, CleanKeep.WIFI" in clean
       and "if (cleanShown && homeCard != null) homeCard.hide(true);" in main)
+stage = text(HOME / "CouchStage.java")
+plain = part(stage, "private void plain() {", "\n    }")
+check("R-765: a light home has its clock: made alone, with no photo and no scene (no glass, nothing baked), asked for as the look is built and again at every minute until it is there; a photo that comes takes its place",
+      "else if (LightStart.on()) stage().alone();" in main and 'boolean on = "scenes".equals(cfg.homeBg) && !LightStart.on();' in main
+      and "if (!alone || over || wall != null || covers() || time.isEmpty()) return;" in plain and "wall = p;" in plain and "wallClock.setVisibility(VISIBLE);" in plain and "photo(" not in plain and "bake(" not in plain
+      and plain.index("wall != null || p.art == null) return;") < plain.index("wall = p;") and "        plain();\n        show.time(time);" in stage
+      and "p.baked == null ? 0 : p.baked.tint, p.baked == null ? 0f : p.baked.lift" in stage and "alone = bare == null; plain();" in stage
+      and "alone = false;" in part(stage, "void wall(final Bitmap photo) {", "io.execute(") and "if (LightStart.on()) root.setBackgroundColor(GlassStyle.of(GlassSource.lookName(this), false).base);" in main)
 check("R-715: nothing the person chose is written over: the mask is only read, and the switch's own page and the settings app read the person's", "return LightStart.on() || on(c);" in clean and "edit" not in light and "CleanMode.shown(" not in text(HOME / "CleanActivity.java") + text(HOME / "SimpleNow.java"))
 check("R-715: the full home comes back by itself at a return, after the light time", "if (CrashLoopStore.lightOver()) { LightStart.set(false); HomeApp.whole(this); }" in main and main.index("CrashLoopStore.lightOver()") < main.index("clockFirstDone && !cleanAsked && otherHome(chosenLayout)"))
 
@@ -53,6 +61,9 @@ check("R-716: the page lives in the rescue's process, in a task of its own under
 check("R-716: no press is needed: repaired, tried, and the TV's own home after OWN_S seconds", "on(mine, this::tryOurs);" in safe and "if (left <= 0) { openStock(); return; }" in safe and "count(OWN_S);" in safe and "static final int OWN_S = 15" in safe)
 check("R-716: it stays under the home it tried: a home that falls uncovers it, one that never came is given up", "handler.postDelayed(this::fallen, HOME_COMES_MS);" in safe and "if (fell) fallen(); else finish();" in safe and "postDelayed(this::finish, UNDER_MS)" in safe)
 check("R-716: a TV's own home that does not come leaves the person's apps, never this page alone; ours is tried again when its rest is over", "if (!up || mine != asks) return;" in safe and "if (!front && waits > 1) { came(mine, waits - 1); return; }" in safe and "none(off == null ? S.tv(NO_STOCK) : manual(off));" in safe and "if (wait == 0) again();" in safe)
+check("R-764: a home of the TV that did not open, or closed itself at once, is followed by the TV's next one before the apps are shown; a new round begins with all of them",
+      "gone.add(sent);\n        if (stockHome() != null) { launch(); return; }" in part(safe, "private void missed() {", "\n    }") and "catch (RuntimeException e) { missed(); return; }\n                came(mine, 2);" in safe
+      and "missed();\n        }, STOCK_COMES_MS);" in safe and 'sent = c.getPackageName() + "/" + c.getClassName();' in part(safe, "private void launch() {", "\n    }") and safe.count("gone.clear();") == 2)
 check("R-716: the family's lock holds on this page: only the apps that need no PIN, no settings and no update", "!ParentalPolicy.visible(family, pkg) || family.pinSet && family.locked.contains(pkg)" in safe and safe.count("return family ? null : button(") == 2 and "family = true;" in safe)
 cl = part(care, "private static void clean(Context c) {", "private static void caches(")
 check("R-716: the repair deletes only what is made again: caches and the kept copy of the photo; never the settings, the setup's files, or through a link", "getCacheDir()" in cl and "wall-small.webp" in cl and "shared_prefs" not in care and "databases" not in care and "FileStore" not in cl
@@ -89,7 +100,15 @@ check("R-719: the end of the rest is told to the add-on, which does not ask agai
 # ---- R-718: the TV's home stays ours when our process fails
 check("R-749: the page made again by Android long after, under a home that is well: it goes, nothing of ours is ended; a home that came back while the storage was cleaned is ended once more, its count is old",
       safe.index("if (again && HomeCare.homeRuns(app) && !CrashLoopStore.failed(app)) { on(mine, this::finish); return; }") < safe.index("HomeCare.plan(app, home, tried)")
-      and part(care, "public static long repair(Context c) {", "\n    }\n").count("Rescue.endHome(c);") == 2)
+      and part(care, "public static long repair(Context c) {", "\n    }\n").count("Rescue.endHome(c);") == 1)
+check("R-762: a start that only passed Home on is not the home's failed try: a death in it counts as one before any screen; the next home that opens counts again",
+      ".crashed(now(), asked && !passed);" in store and "if (bareStart && !asked) page(app, true);" in store and "passed = false;" in part(store, "static void opened(Context c) {", "\n    }\n")
+      and main.index("CrashLoopStore.passed = true;") > main.index("if (sa.urtv.home.setup.HomeDoor.handled(this, getIntent())) {") and main.index("CrashLoopStore.passed = true;") < main.index("CrashLoopStore.opened(this);"))
+ag = part(store, "static void again(Context c, long lightMs) {", "\n    }\n")
+check("R-762: …and so after every repair, rest and «try ours»: the new count is written, a home that came back meanwhile is ended, and what it wrote is written over; nobody else writes that count",
+      ag.count("write(c, fresh);") == 2 and ag.index("write(c, fresh);") < ag.index("HomeCare.end(c);") < ag.rindex("write(c, fresh);")
+      and all(f"CrashLoopStore.again(app, HomeCare.{w}(app))" in safe for w in ("repair", "wake")) and "long light = HomeCare.rest(app);\n        CrashLoopStore.again(app, light);" in safe and store.count(".again(clock(") == 1
+      and "public static void end(Context c) { Rescue.endHome(c); }" in care)
 check("R-752: turning the TV's own home on again has an end: the way by hand is said after STEP_MS", "handler.postDelayed(() -> { if (mine == asks) none(manual(off)); }, STEP_MS);" in part(safe, "private void openStock() {", "\n    }\n"))
 check("R-718: our process ends itself after the count (Android takes the TV's home away from an app that «crashed»), signed for Android 11 and newer, and the page that failed is closed first",
       store.index("if (Front.homeFalls()) crash(app);") < store.index("try { sign(app); }") < store.index("killProcess(android.os.Process.myPid())") < store.index("prev.uncaughtException(t, e)") and "setProcessStateSummary(new byte[] {FAILED})" in store
@@ -100,6 +119,11 @@ la = part(main, "private List<App> loadApps(String[] wanted, int gen) {", "\n   
 check("R-717: an app whose picture cannot be read has its letter; the others are as they were", "catch (RuntimeException | LinkageError | OutOfMemoryError e) {" in la and "app = lettered(ri, given);" in la and "if (app != null) out.add(app);" in la)
 ba = part(main, "private void buildApps() {", "\n    }\n")
 check("R-717: a list that failed is asked again a few times, never thrown out of the loader's thread", "if (gen == appsGen && listFails++ < LIST_TRIES) handler.postDelayed(dockRetry, LIST_AGAIN_MS);" in ba)
+aa = text(HOME / "AllAppsActivity.java")
+ld = part(aa, "    private void load() {", "\n    }\n")
+check("R-773: the page of all apps does the same: its list that failed is asked again a few times and the page stays; nothing leaves the page's thread",
+      "try { got = items(); }" in ld and "catch (RuntimeException | LinkageError | OutOfMemoryError e) {" in ld and "if (tries++ < TRIES) { grid.postDelayed(() -> { if (alive) load(); }, AGAIN_MS); return; }" in ld and "finish();" in ld
+      and ld.index("try { got = items(); }") < ld.index("return;") < ld.index("all.addAll(got);") and "Dock.catalogue(" not in ld and "Dock.catalogue(this)" in part(aa, "private List<Item> items() {", "\n    }\n"))
 sc = part(main, "private void refreshSideCards() {", "\n    }\n")
 check("R-717: a screensaver that does not answer does not keep the row of apps empty: its settings are read on another thread than the apps", "tvLoader.execute(() -> {" in sc and "\n        loader.execute" not in sc)
 

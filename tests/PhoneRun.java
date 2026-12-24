@@ -81,6 +81,8 @@ public final class PhoneRun {
         @Override public Result launch(String target) { calls.add("launch:" + target); return target.equals("@tasks") ? Result.ok("pin_on_tv") : Result.ok("opened"); }
         @Override public Result adhanStop() { calls.add("adhan_stop"); return Result.ok("done"); }
         @Override public Result doOp(String op) { calls.add("do:" + op); return Result.ok("done"); }
+        @Override public Result photoDelete(String id) { calls.add("photo_del:" + id); return Result.ok("deleted"); }
+        @Override public Result audioOp(String op, Long id, String as) { calls.add("audio:" + op + ":" + id + ":" + as); return Result.ok("saved"); }
         @Override public Map<String, Object> family() {
             calls.add("family");
             Map<String, Object> m = new LinkedHashMap<>();
@@ -673,7 +675,17 @@ public final class PhoneRun {
         Pairing s = new Pairing(rnd);
         Pairing.Offer late = s.offer(t);
         s.redeem(late.token, false, t + Pairing.TTL_MS + 1);
-        check("a token that came late counts as a wrong try", s.wrongTries() == 1, "" + s.wrongTries());
+        check("R-786: a token that came late is wrong, and counts for nothing (nothing is on show to guess)", s.redeem(late.token, false, t + Pairing.TTL_MS + 2) == Pairing.Result.WRONG && s.wrongTries() == 0, "" + s.wrongTries());
+        Pairing none = new Pairing(rnd);
+        for (int i = 0; i < 20; i++) none.redeem("000000", true, t);   // before any code
+        Pairing.Offer spent = none.offer(t);
+        none.redeem(spent.token, false, t + 1);
+        for (int i = 0; i < 20; i++) none.redeem("000000", true, t + 2);   // the code was used
+        none.offer(t + 3);
+        none.withdraw();
+        for (int i = 0; i < 20; i++) none.redeem("000000", true, t + 4);   // the screen was left
+        Pairing.Offer fresh = none.offer(t + 5);
+        check("R-786: wrong codes while no code is on show never lock the pairing: the next code on the TV works", !none.locked() && fresh != null && none.redeem(fresh.code, true, t + 6) == Pairing.Result.OK, "" + none.wrongTries());
         check("Pairing.same is false for null and for a different length", !Pairing.same(null, "a") && !Pairing.same("a", null) && !Pairing.same("a", "ab") && Pairing.same("ab", "ab"), "");
         Set<String> seen = new HashSet<>();
         Pairing u = new Pairing(rnd);
@@ -1136,6 +1148,33 @@ public final class PhoneRun {
         check("five wrong PINs end that phone's session (it was the only one, so the server stops too)", last == 401 && refusedConnection(e.port) && e.ctl.phones().isEmpty(), "" + last);
         e.ctl.stop("owner");
 
+        // R-788: deleting a photo or a sound, or making a sound the adhan, asks for the PIN like the other changes; without a PIN set nothing is asked
+        for (boolean locked : new boolean[] {true, false}) {
+            e = started();
+            final boolean on = locked;
+            e.ctl.setPinGate(new PinGate() {
+                @Override public boolean required() { return on; }
+                @Override public boolean verify(String pin) { return pin.equals("1234"); }
+            });
+            sess = pair(e);
+            String[][] asks = {{"/api/photo_del", "{\"id\":\"3:1763300000000\"", "photo_del:3:1763300000000"}, {"/api/audio", "{\"op\":\"delete\",\"id\":3", "audio:delete:3:null"}, {"/api/audio", "{\"op\":\"use\",\"id\":3,\"as\":\"own\"", "audio:use:3:own"}};
+            for (String[] q : asks) {
+                e.actions.calls.clear();
+                Reply bare = authed(e, "POST", q[0], q[1] + "}", sess);
+                if (!on) {
+                    check("R-788: no PIN is set: " + q[2] + " goes through as before", bare.status == 200 && e.actions.calls.equals(Arrays.asList(q[2])), bare.body);
+                    continue;
+                }
+                boolean asked = bare.status == 403 && "pin_required".equals(bare.json().get("error")) && e.actions.calls.isEmpty();
+                Reply no = authed(e, "POST", q[0], q[1] + ",\"pin\":\"9999\"}", sess);
+                boolean turnedAway = no.status == 403 && "pin_wrong".equals(no.json().get("error")) && e.actions.calls.isEmpty();
+                Reply yes = authed(e, "POST", q[0], q[1] + ",\"pin\":\"1234\"}", sess);
+                check("R-788: " + q[2] + " needs the family PIN: asked for, a wrong one refused, the right one goes through", asked && turnedAway && yes.status == 200 && e.actions.calls.equals(Arrays.asList(q[2])), bare.body + no.body + yes.body);
+            }
+            check("R-788: looking at them asks nothing", authed(e, "GET", "/api/photos", null, sess).status == 200 && authed(e, "GET", "/api/audio", null, sess).status == 200, "");
+            e.ctl.stop("owner");
+        }
+
         // the PIN hook is off by default
         e = started();
         sess = pair(e);
@@ -1157,6 +1196,20 @@ public final class PhoneRun {
         boolean stopped = false;
         for (int i = 0; i < 60 && !stopped; i++) { stopped = !e.ctl.isOn(); if (!stopped) Thread.sleep(50); }
         check("five wrong codes stop the server", lastStatus == 403 && stopped && "locked".equals(e.ctl.lastStop()) && refusedConnection(e.port), lastStatus + " " + e.ctl.lastStop());
+
+        // R-786: with a phone connected, wrong codes from another device on the Wi-Fi lock the pairing and leave that phone alone
+        e = started();
+        sess = pair(e);
+        Pairing.Offer shown = e.ctl.offer();
+        for (int i = 0; i < 6; i++) lastStatus = send(e, "POST", "/api/pair", "{\"code\":\"" + (shown.code.equals("000000") ? "111111" : "000000") + "\"}").status;
+        Thread.sleep(600);   // the stop came 300 ms after the fifth
+        check("R-786: five wrong codes do not switch the connected phone off", lastStatus == 403 && e.ctl.isOn() && e.ctl.phones().size() == 1, lastStatus + " " + e.ctl.lastStop());
+        check("R-786: it goes on as before", e.ctl.isOn() && authed(e, "POST", "/api/key", "{\"key\":\"up\"}", sess).status == 200, "");
+        check("R-786: and no new phone is taken: no code is shown, also the right one is refused", e.ctl.pairingLocked() && e.ctl.offer() == null
+            && send(e, "POST", "/api/pair", "{\"code\":\"" + shown.code + "\"}").status == 403 && e.ctl.pending() == null, "");
+        authed(e, "POST", "/api/logout", "{}", sess);
+        check("R-786: when that phone leaves, control stops as always; the next start takes phones again", !e.ctl.isOn() && "ended".equals(e.ctl.lastStop()) && e.ctl.start(LOOP) == PhoneControl.Start.OK && !e.ctl.pairingLocked() && e.ctl.offer() != null, e.ctl.lastStop());
+        e.ctl.stop("owner");
 
         // a client outside the private ranges gets no answer at all
         Env p = env(new Predicate<InetAddress>() { @Override public boolean test(InetAddress a) { return Guard.privateClient(a); } });

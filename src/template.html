@@ -2287,6 +2287,16 @@ function computePrayers(forDay){
 }
 
 let PRAYERS_DAY = '';   // DD-MM-YYYY|api or |calc: the day and source of the times
+// another day, at midnight or because the TV's clock was set right (R-767: the times of the wrong date stayed up to half an hour): its own times at once,
+// computed here; the network's answer follows at this TV's minute (later)
+function prayersNewDay(){
+  const p = riyadhParts(), want = `${pad(p.d)}-${pad(p.mo)}-${p.y}`;
+  if(!PRAYERS.length || PRAYERS_DAY.slice(0, 10) === want) return;
+  const [d, m, y] = PRAYERS_DAY.slice(0, 10).split('-');
+  if(Date.UTC(p.y, p.mo - 1, p.d) - Date.UTC(y, m - 1, d) === 86400000) return;   // an ordinary midnight: a minute's difference, the answer comes soon
+  try{ buildPrayers(computePrayers()); PRAYERS_DAY = want + '|calc'; }catch(_){ return; }
+  tickPrayer(); renderPanel(false, 'prayers', 'adhkar', 'prayerrow', 'nextprayer', 'fasting');
+}
 async function loadPrayers(){
   const p = riyadhParts(), want = `${pad(p.d)}-${pad(p.mo)}-${p.y}`;
   const url = `https://api.aladhan.com/v1/timings/${want}`
@@ -2304,7 +2314,8 @@ async function loadPrayers(){
   try{
     if(CONFIG.prayerMethod >= 100) throw 0;   // not an Aladhan method: computed only
     const r = await fetchT(url, 12000);
-    const t = checkedTimings(await r.json(), want);
+    const t = checkedTimings(await r.json(), want), n = riyadhParts();
+    if(`${pad(n.d)}-${pad(n.mo)}-${n.y}` !== want) return;   // the day turned while it was asked: the new day has its own (prayersNewDay)
     if(!t) throw 0;
     buildPrayers(t);
     PRAYERS_DAY = want + '|api';
@@ -2414,19 +2425,33 @@ function tickAdhanBar(){
 }
 
 // ---- «المهام» with a time: the card at the time asked
-// reminders as #rem= (one per line: id|card time|appointment|repeat|chime|where|text, epoch milliseconds)
+// reminders as #rem= (one per line: id|card time|appointment|repeat|chime|where:minutes before|text, epoch milliseconds)
 // «تم» marks the task done and «ذكّرني بعد ١٠ دقائق» asks again then, both through window.UrtvNative
 // away); any other key puts the card away until the appointment changes. It waits while the adhan plays. The app takes the keys while the card is up
 // (reminderKey) so the first press goes to the card and the screensaver stays.
 const REM_GRACE = 30*60000, REM_SNOOZE = 10;
 const REMS = (_Q.get('rem') || '').split('\n').map(l => {
   const p = l.split('|');
-  return p.length < 7 ? null : {id: +p[0], fire: +p[1], due: +p[2], snd: p[4] === '1', text: p.slice(6).join('|').trim().slice(0, 60), shut: false, chimed: false};
+  return p.length < 7 ? null : {id: +p[0], fire: +p[1], due: +p[2], days: p[3] === '1' ? 1 : p[3] === '2' ? 7 : 0, ahead: /:\d+$/.test(p[5]) ? p[5].split(':')[1]*60000 : Math.max(0, p[2] - p[1]), snd: p[4] === '1', text: p.slice(6).join('|').trim().slice(0, 60), shut: false, chimed: false};
 }).filter(r => r && r.id > 0 && isFinite(r.fire) && isFinite(r.due) && r.text).slice(0, 12);
 let REM_NOW = null, REM_FOCUS = 0;
 function remNative(fn, ...a){ try{ if(window.UrtvNative && window.UrtvNative[fn]) window.UrtvNative[fn](...a); }catch(e){} }
+// a repeating one that was answered, or is over, waits for its next day (R-766: a screensaver that stays on for days showed it once); by the wall clock of
+// the city, as the app does it (Reminders.advance)
+function remRoll(now){
+  const mins = ms => { const h = FMT_HM.format(new Date(ms)).split(':'); return h[0]*60 + +h[1]; };
+  REMS.forEach(r => {
+    if(!r.days || !r.done && now < Math.max(r.due, r.fire) + REM_GRACE) return;
+    const step = r.days*86400000, at = r.at == null ? r.at = mins(r.due) : r.at, past = Math.max(now, r.due);
+    let d = r.due + Math.max(0, Math.floor((past - r.due) / step) - 1)*step;
+    while(d <= past) d += step;
+    d += ((at - mins(d) + 2160) % 1440 - 720)*60000;   // a summer-time change in between: the same hour (r.at: the first one, also after a night that has no such hour)
+    r.due = d; r.fire = d - r.ahead; r.shut = r.done = r.chimed = false;
+  });
+}
 function remCurrent(now){
   if(CONFIG.widget || ADHAN_LIVE) return null;
+  remRoll(now);
   return REMS.filter(r => !r.shut && r.fire <= now && now < Math.max(r.due, r.fire) + REM_GRACE).sort((a, b) => a.due - b.due)[0] || null;
 }
 function remSub(r, now){
@@ -2457,7 +2482,11 @@ function remDraw(){
 function remAct(k){   // k: 0 «تم», 1 snooze
   const r = REM_NOW;
   if(!r) return;
-  if(k === 0){ r.shut = true; remNative('reminderDone', r.id); }
+  if(k === 0){
+    r.shut = r.done = true; remNative('reminderDone', r.id);
+    const i = r.days ? -1 : CONFIG.tasks.findIndex(t => t.replace(/\|/g, ' ').trim().slice(0, 60) === r.text);
+    if(i >= 0){ CONFIG.tasks.splice(i, 1); renderPanel(false, 'tasks', 'today'); }   // done: off the card «المهام» too
+  }
   else { r.fire = Date.now() + REM_SNOOZE*60000; remNative('reminderSnooze', r.id, REM_SNOOZE); }
   remDraw();
 }
@@ -2767,7 +2796,7 @@ let MATCH_OK_AT = 0, MATCH_FAIL_AT = 0;   // when a refresh last answered, and w
 // 4.4 beta 4 (a user: «تعذّر التحديث» on the screensaver, then the data came): a first load that gets no answer is asked again soon, and the
 // card keeps «جاري التحميل…» until that retry also failed (FIRST_FAILS_SHOWN tries in all); a TV just woken often has no network for some seconds
 const FIRST_FAILS_SHOWN = 2, firstRetryMs = n => n < FIRST_FAILS_SHOWN ? Math.min(15000, CONFIG.retryMs) : CONFIG.retryMs;
-let MATCH_FAILS = 0, WEEK_FAILS = 0;   // the first load's tries that got no answer (back to 0 once one answers)
+let MATCH_FAILS = 0, WEEK_FAILS = 0, MATCH_T = 0, WEEK_T = 0;   // FAILS: the first load's tries that got no answer (back to 0 once one answers); T: the one retry that waits (each run used to leave one more)
 try{ MATCH_OK_AT = +localStorage.getItem(LS.matches) || 0; }catch(e){}
 
 // ---------- politeness: one request at a time, a pause between, one run of a loader at a time, a per-TV offset ----------
@@ -3565,7 +3594,8 @@ const loadMatches = guarded('matches', async function(){
   try{ localStorage.setItem('archTeams', JSON.stringify(Object.fromEntries(CONFIG.teamIds.filter(i => ARCH_T[i]).map(i => [i, ARCH_T[i]])))); }catch(e){}
   if(!answered && (CONFIG.teamIds.length || CONFIG.leagues.length)){   // no answer: keep what is shown, and say so when there is nothing else
     MATCH_FAIL_AT = Date.now();
-    if(!MATCHES_LOADED) setTimeout(loadMatches, firstRetryMs(++MATCH_FAILS));   // a first load that failed tries again soon, then the normal period
+    clearTimeout(MATCH_T);
+    if(!MATCHES_LOADED) MATCH_T = setTimeout(loadMatches, firstRetryMs(++MATCH_FAILS));   // a first load that failed tries again soon, then the normal period
     renderMatches(); renderPanel(false, 'matches'); renderSlot();
     return;
   }
@@ -4119,7 +4149,8 @@ const loadWeek = guarded('week', async function(){
   const whole = answered > 0 && failed === 0;
   if(!whole && !(answered > 0 && !WEEK_POOL.length && out.length)){
     WEEK_FAIL_AT = Date.now();
-    if(!WEEK_OK_AT) setTimeout(loadWeek, firstRetryMs(++WEEK_FAILS));   // a first load that failed tries again soon
+    clearTimeout(WEEK_T);
+    if(!WEEK_OK_AT) WEEK_T = setTimeout(loadWeek, firstRetryMs(++WEEK_FAILS));   // a first load that failed tries again soon
     renderPanel(false, 'shows');
     return;
   }
@@ -5820,10 +5851,30 @@ function reveal(){
 
 // ---- 4.4 R-757 the opening: the app covers this page with a soft picture and the real clock (SaverOpening) until the page says it is finished
 let OPENS = false;   // boot(): the full screensaver, in an app that asks for it
+// R-792: the opening is a soft copy of the last photo, and by now it may be another one's turn: the page begins with the opening's own photo (the app says which), so it only turns
+// sharp; a while later the photo whose turn it is comes in as every photo does, and the app is told, for the next start (a small picture is made of it: at most every ten minutes)
+let OPEN_PHOTO = '', OPEN_KEPT = null;   // null: the page has not said it is finished
+const OPEN_PHOTO_MS = 25000, OPEN_KEEP_MS = 8000, OPEN_KEEP_GAP_MS = 600000;
+function openPhoto(){
+  try{ OPEN_PHOTO = window.UrtvNative.openingPhoto ? String(window.UrtvNative.openingPhoto() || '') : ''; }catch(e){}
+  if(OPEN_PHOTO) setTimeout(() => { OPEN_PHOTO = ''; applyBackground(true); }, OPEN_PHOTO_MS);
+}
+const photoShade = ph => { const veil = document.querySelector('.veil'); return [(1 - (1 - (+ph.style.getPropertyValue('--pdim') || 0)) * (1 - CONFIG.wallDim / 100)).toFixed(2), !!veil && getComputedStyle(veil).display !== 'none']; };
+const photoUrl = ph => (/url\(["']?(.*?)["']?\)$/.exec(ph.style.backgroundImage) || [])[1] || '';
+function openPhotoNext(){   // another photo is on the screen
+  if(OPEN_KEPT === null || !window.UrtvNative.openingNext) return;
+  clearTimeout(openPhotoNext.t);
+  openPhotoNext.t = setTimeout(() => {
+    const ph = document.querySelector('.photo');
+    OPEN_KEPT = Date.now();
+    try{ window.UrtvNative.openingNext(photoUrl(ph), ...photoShade(ph)); }catch(e){}
+  }, Math.max(OPEN_KEEP_MS, OPEN_KEPT + OPEN_KEEP_GAP_MS - Date.now()));
+}
 const OPEN_LAST_MS = 9000, FRESH_MS = 8000;   // no photo at all by then (photoGuard is at 8 s): finished as it is; how long a panel without its data stays away before it says so
 const LOADING = 'جاري التحميل…';
 function openingStart(){
   OPENS = true;
+  openPhoto();
   document.documentElement.classList.add('opens', 'fresh', ...(CONFIG.wxAt === 'off' ? [] : ['wxroom']));
   setTimeout(reveal, OPEN_LAST_MS);
   waitLook();
@@ -5839,15 +5890,15 @@ function waitLook(){
 }
 async function opened(){
   for(let i = 0; !tickClock.n; i++){ if(i > 40) return; await new Promise(r => setTimeout(r, 250)); }   // boot() died before the clock's first tick: never «finished», the app's opening stands and SaverNet makes another page
-  const ph = document.querySelector('.photo'), url = (/url\(["']?(.*?)["']?\)$/.exec(ph.style.backgroundImage) || [])[1] || '', wait = ms => new Promise(r => setTimeout(r, ms));
+  const ph = document.querySelector('.photo'), url = photoUrl(ph), wait = ms => new Promise(r => setTimeout(r, ms));
   try{ if(url){ const i = new Image(); i.src = url; await Promise.race([i.decode(), wait(1500)]); } }catch(e){}
   await Promise.race([new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), wait(300)]);   // a view that is not drawn yet may get no frames
   let clock = '';
   try{ clock = clockPlace(); }catch(e){}
-  const dark = 1 - (1 - (+ph.style.getPropertyValue('--pdim') || 0)) * (1 - CONFIG.wallDim / 100), veil = document.querySelector('.veil');
   document.documentElement.classList.add('in');
   setTimeout(() => document.documentElement.classList.remove('opens', 'in'), 3000);
-  try{ window.UrtvNative.pageReady(clock, url, dark.toFixed(2), !!veil && getComputedStyle(veil).display !== 'none'); }catch(e){}
+  try{ window.UrtvNative.pageReady(clock, url, ...photoShade(ph)); }catch(e){}
+  OPEN_KEPT = 0;
 }
 // where the clock stands, so the app draws the next start's at the same place before this page runs (OpenClock.java reads it): parts of the screen's width (x) and height (the rest).
 // «c» or «r» (centred, or held at its right end), that x, what follows the last digit, the letters; then size, baseline and colour of «ص», the digits and the colon; then every
@@ -5887,14 +5938,14 @@ function showBackground(url, b){
   const ph = document.querySelector('.photo');
   reveal();
   if(!ph) return;
-  const next = "url('" + url + "')";
-  if(ph.style.backgroundImage === next) return;   // same photo: no reload, no new movement
+  if(photoUrl(ph) === url) return;   // same photo: no reload, no new movement (R-792: the style gives its address back in other quote marks, so it was never found the same)
   photoOver(ph);
-  ph.style.backgroundImage = next;
+  ph.style.backgroundImage = "url('" + url + "')";
   ph.style.setProperty('--pdim', (1 - (b.d || 0.95)).toFixed(2));   // --pdim, never --dim: --dim is a COLOUR on :root, and a colour read as an opacity is invalid, which means 1 (a solid black photo)
   ph.classList.remove('settle'); void ph.offsetWidth; ph.classList.add('settle');
   cardBlurLater(url);
   if(CONFIG.design === 'clean' && !CONFIG.widget) sdPhoto();
+  if(OPENS) openPhotoNext();
   const cr = document.getElementById('credit');
   if(cr) cr.textContent = b.c ? 'الصورة: ' + b.c : '';
   setText(document.getElementById('place'), CONFIG.place && !CONFIG.widget ? (document.documentElement.lang === 'en' && b.pe) || b.p || '' : '');
@@ -6065,10 +6116,12 @@ function applyBackground(force){
       const ours = night ? NIGHTS.map(b => ({url: b.u, b, bundled: true})) : !CONFIG.ours ? [] : set.length ? set.map(b => ({url: PHOTO_BASE + b.f, b})) : mine.length ? BGS.map(b => ({url: b.u, b, bundled: true})) : [];
       pool = ours.concat(mine);
     }
-    if(!pool.length){ showBackground(local.u, local); return; }
+    // R-792: the opening's photo first, while it is still one that may be shown (the app's first start: a bundled one)
+    const first = OPEN_PHOTO && (pool.find(x => x.url === OPEN_PHOTO) || !only && !night && (CONFIG.ours || !pool.length) && BGS.map(b => ({url: b.u, b, bundled: true})).find(x => x.url.endsWith(OPEN_PHOTO)));
+    if(!pool.length){ if(first) showBackground(first.url, first.b); else showBackground(local.u, local); return; }
     // «صورنا» and every pack take turns in a shuffled order, a new one for each round
     const shuf = (a, seed) => { const r = a.slice(); let x = (seed + 1) * 2654435761 >>> 0 || 1; for(let i = r.length - 1; i > 0; i--){ x = (x * 1664525 + 1013904223) >>> 0; const j = x % (i + 1); [r[i], r[j]] = [r[j], r[i]]; } return r; };
-    const pick = (only ? pool : shuf(pool, Math.floor(slot / pool.length)))[slot % pool.length], url = pick.url, b = pick.b;
+    const pick = first || (only ? pool : shuf(pool, Math.floor(slot / pool.length)))[slot % pool.length], url = pick.url, b = pick.b;
     if(mine.includes(pick)){ showOwn(pick, mine, local); return; }
     if(pick.bundled){ showBackground(url, b); return; }
     // First photo: wait briefly for the hosted one (the app serves it from disk at once) so the screen
@@ -7572,7 +7625,7 @@ function boot(){
   setInterval(()=>{
     const d = FMT_DATE.format(new Date());
     if(d !== lastDay){
-      lastDay = d; tickDates(); tickOccasion(); renderPanel(false); schoolNext();   // a break that began today: the next one
+      lastDay = d; prayersNewDay(); tickDates(); tickOccasion(); renderPanel(false); schoolNext();   // a break that began today: the next one
       later(() => { loadPhotoIndex().then(() => applyBackground(true)); loadPrayers(); if(NEEDS_MATCHES) loadMatches(); if(USES('shows')) loadWeek(); loadWeather(); });   // each TV at its own minute
     }
   }, 60*1000);
@@ -7632,7 +7685,7 @@ function bootWidget(){
   if(USES('countdown')) loadSchool();   // «إجازات المدارس»: only with #cd=school
   cardTimers();
   let lastDay = riyadhDayNumber();
-  setInterval(() => { if(riyadhDayNumber() !== lastDay){ lastDay = riyadhDayNumber(); schoolNext(); renderPanel(false); if(USES('prayers') || USES('prayerrow') || USES('adhkar')) later(loadPrayers); } }, 60*1000);
+  setInterval(() => { if(riyadhDayNumber() !== lastDay){ lastDay = riyadhDayNumber(); prayersNewDay(); schoolNext(); renderPanel(false); if(USES('prayers') || USES('prayerrow') || USES('adhkar')) later(loadPrayers); } }, 60*1000);
   reveal();
 }
 

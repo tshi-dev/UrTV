@@ -9,6 +9,12 @@
     <!-- 4.4 review F134: NO SYSTEM_ALERT_WINDOW here: declaring it on every TV is what Play Protect blocked in 4.3.4 (R-274, «sensitive data»). GitHub #42 (the TCL 65C7K whose
          screensaver only runs while this app may draw over apps) moves to 4.5, gated on a Play Protect scan of the signed APK on a Google TV; OverlayNeed stays dormant (ENABLED = false) -->
 
+    <!-- R-784: what this app tells itself on Android 12 and older (InternalReceivers): declared and held by this app alone, so no other app can send it -->
+    <permission
+        android:name="sa.urtv.screensaver.INTERNAL"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="sa.urtv.screensaver.INTERNAL" />
+
     <!-- the launcher (same signing key) reads the settings for its home-screen card -->
     <permission
         android:name="sa.urtv.screensaver.READ_CONFIG"

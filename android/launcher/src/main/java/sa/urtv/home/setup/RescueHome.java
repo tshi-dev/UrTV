@@ -22,7 +22,7 @@ final class RescueHome {
 
     /** HOME answerers that are not a stock home (the same as SettingsKey.NOT_A_STOCK_HOME, and Settings' FallbackHome) */
     static final String[] NOT_A_STOCK_HOME = {
-        "com.google.android.tungsten.setupwraith", "com.android.tv.settings", "com.android.settings",
+        "com.google.android.tungsten.setupwraith", "com.android.tv.settings", "com.android.settings", "com.android.provision", "com.android.sdksetup",   // the last two: Android's first-run helpers (R-764)
     };
 
     static final String NEED = "تعطيل واجهة المصنع يحتاج تطبيق إنقاذ تلفزيونك مثبّتاً أولاً، حتى لا تبقى الشاشة سوداء لو حُذف UrTV يوماً. ثبّته من إعداد تلفزيوني ثم ارجع هنا. ما تغيّر شيء.";

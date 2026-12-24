@@ -129,7 +129,7 @@ public class TaskReminderActivity extends Activity {
 
     /** the task's text and reminder from the screensaver app's list (io thread); null when it is gone or the app is too old for reminders */
     private static Loaded fetch(android.content.Context app, long id) {
-        try (android.database.Cursor c = app.getContentResolver().query(TASKS, null, null, null, null)) {
+        try (android.database.Cursor c = !HomePage.providerIsOurs(app) ? null : app.getContentResolver().query(TASKS, null, null, null, null)) {
             if (c == null || c.getColumnIndex("due") < 0) return null;
             while (c.moveToNext()) {
                 if (c.getLong(c.getColumnIndexOrThrow("id")) != id) continue;

@@ -131,8 +131,10 @@ for n in ("ParentalActivity", "InputNamesActivity", "DockActivity", "TasksActivi
     check(f"{n}: the wide page with its list beside the words", "Wide.page(this, " in bare[n + ".java"] and "setContentView(page.root);" in bare[n + ".java"])
 for n in ("FamilyDnsActivity", "WatchNextActivity", "BackupActivity", "WhatsNewActivity", "InstallPlayerActivity"):
     check(f"{n}: the one box in the wide look", "Wide.box(this)" in bare[n + ".java"])
-for n in ("UpdateActivity", "InstallSaverActivity", "ExtrasActivity", "TeachKeyActivity", "SafeActivity", "FamilyDnsActivity", "WatchNextActivity", "BackupActivity"):
+for n in ("UpdateActivity", "InstallSaverActivity", "ExtrasActivity", "TeachKeyActivity", "FamilyDnsActivity", "WatchNextActivity", "BackupActivity"):
     check(f"{n}: two columns, what to press beside the words", ".side()" in bare[n + ".java"] or re.search(r"SideCol\.fresh\((page|box)\)", bare[n + ".java"]))
+check("SafeActivity: one wide sheet over its photo (24 Dec 2026), what to press beside the words where there is room, else in a row under them",
+      "page = new SafePage(this)" in bare["SafeActivity.java"] and "beside = natural(title) <= left" in text(HOME / "SafePage.java"))
 for n in ("UpdateActivity", "BetaNotes", "InputNamesActivity", "TeachKeyActivity", "CountdownActivity", "MarketsActivity", "DuaActivity"):
     check(f"{n}: its short question is the low, wide one (Ask)", re.search(r"new (?:sa\.urtv\.home\.)?Ask\(this, |new Ask\(a, ", bare[n + ".java"]))
 check("the short question: its icon before the words, the answers beside them, the first one focused after the words are read, unless another is the safe one",
@@ -187,7 +189,7 @@ check("R-709: the numbers in the pickers, the leagues' count and the sounds' siz
 pre = sa[sa.index("    private void pickWithPreview("):][:2600]
 check("R-710: with large letters nothing is cut in the middle: the wide page's two columns and the looks beside their preview fade at the edge, the code leaves room for its words, a value of the control centre takes two lines in a taller row",
       wd.count("soft(words);") == 1 and wd.count("soft(scroll);") == 1 and "s.setVerticalFadingEdgeEnabled(true);" in wd and "lv.setVerticalFadingEdgeEnabled(true);" in pre
-      and "fontScale > 1.15f && code.size <= 125 ? 200 : 260" in rp and "value.setSingleLine(false); value.setMaxLines(2);" in cc and cc.count("rowHigh())") == 2)
+      and "fontScale > 1.15f && code.size <= 125 ? 200 : 260" in rp and "value.setSingleLine(false);" in cc and "value.setMaxLines(2);" in cc and cc.count("rowHigh())") == 2)
 check("R-711: a refused file's words have the chosen digits too, and the control centre's lines that may shrink are looked at in their width",
       "toast(sa.urtv.home.Digits.of(AudioStore.refusal(this, a.why)" in au and "t.setSingleLine(false); t.setMaxLines(1);" in cc and cc.count("fits(name);") == 2 and cc.count("fits(note);") == 1)
 sys.exit(1 if failed else 0)

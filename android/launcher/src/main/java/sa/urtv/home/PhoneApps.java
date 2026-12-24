@@ -43,6 +43,9 @@ public final class PhoneApps {
 
     private PhoneApps() { }
 
+    /** R-789: the app that answers the screensaver's name is ours (HomePage): asked before it is handed a photo, a task or a setting, or believed. On a TV without our screensaver any app can take that name */
+    public static boolean saverIsOurs(Context c) { return HomePage.providerIsOurs(c); }
+
     private static boolean listening(Context c) { return c.getResources().getBoolean(R.bool.show_listening); }
 
     /** The cards of the home screen were saved from the phone: the home in front shows them now (HomeCard.CHANGED). */

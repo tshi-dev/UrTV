@@ -120,8 +120,9 @@ public final class Schema {
                 return c;
             }
             case "audio": {   // 4.4 «صوتياتي»: {"op":"use","id":3,"as":"own"} or {"op":"delete","id":3}
-                Clean c = only(body, "op", "id", "as");
+                Clean c = only(body, "op", "id", "as", "pin");
                 if (!c.ok()) return c;
+                if (!pin(body)) return no("bad pin");
                 if (!"use".equals(body.get("op")) && !"delete".equals(body.get("op"))) return no("bad op");
                 if (!range(body.get("id"), 1, 1_000_000)) return no("bad id");
                 if ("use".equals(body.get("op")) != body.containsKey("as")) return no("as goes with use");
@@ -129,8 +130,9 @@ public final class Schema {
                 return c;
             }
             case "photodel": {   // 4.4 «صوري»: {"id":"3:1763300000000"}, a pick of one photo (OwnPick in the screensaver app)
-                Clean c = only(body, "id");
+                Clean c = only(body, "id", "pin");
                 if (!c.ok()) return c;
+                if (!pin(body)) return no("bad pin");
                 if (!photoPick(body.get("id"))) return no("bad id");
                 return c;
             }

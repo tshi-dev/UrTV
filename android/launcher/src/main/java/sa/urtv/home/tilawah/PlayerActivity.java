@@ -28,7 +28,7 @@ import sa.urtv.home.R;
  */
 public class PlayerActivity extends Activity {
     /** «اللغة» (docs/ENGLISH.md): with Arabic the context itself, with English an English one */
-    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(sa.urtv.home.S.wrap(b)); }
+    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(sa.urtv.home.S.box(b)); }
 
 
     private final Handler handler = new Handler(Looper.getMainLooper());

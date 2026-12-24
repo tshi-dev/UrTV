@@ -4,18 +4,26 @@ package sa.urtv.home;
  * The master PIN and its wrong tries, over any small key-value store (Parental gives it the SharedPreferences; the test a map). Only the
  * PBKDF2 record is kept (PinCrypto). Five wrong tries in a row lock it for 1 minute, the next five for 5, the next five and every five
  * after for 15; a right PIN starts over. While it is locked a try is turned away without being looked at, so guessing during the wait
- * learns nothing. The wait is measured on the TV's clock: a clock set back is capped at the longest wait. No Android in here.
+ * learns nothing. No Android in here.
+ *
+ * <p>R-787: {@code now} is the time since the TV was started (elapsedRealtime), never its clock: whoever holds the remote can move that one, and the
+ * wait was over at once. That time begins at 0 with each start, so a wait from an earlier start ({@link Backing#start}) counts from the
+ * beginning of this one: a restart never ends it early and never makes it longer than it was. R-795: a wait that is over is written down as
+ * over ({@link #settle}), so the next start of the TV does not begin it again.
  */
 public final class PinStore {
     public interface Backing {
         String get(String key);
         void put(String key, String value);
         void remove(String key);
+        /** which start of the TV this is (Android's BOOT_COUNT); "" when it is not known. Asked only when there is a wrong try */
+        default String start() { return ""; }
     }
 
     public static final int TRIES = 5;
     static final long[] WAIT_MS = {60_000L, 5 * 60_000L, 15 * 60_000L};
-    private static final String RECORD = "pin", LOCK = "pinlock";   // LOCK is "wrong tries in a row,unlock time" in one value
+    private static final String RECORD = "pin", LOCK = "pinlock";   // LOCK is "wrong tries in a row,when the last one was,in which start of the TV" in one value, and ",done" once its wait is over
+    private static final String DONE = "done";
 
     public static final int OK = 0, WRONG = 1, LOCKED = 2, NOT_SET = 3;
 
@@ -48,13 +56,24 @@ public final class PinStore {
 
     /** How long until a PIN is looked at again, 0 when it is now. */
     public synchronized long waitLeft(long now) {
-        long until = state()[1];
-        if (until <= now) return 0;
-        return Math.min(until - now, WAIT_MS[WAIT_MS.length - 1]);
+        String[] p = lock();
+        long wait = waitFor(fails());
+        if (wait == 0 || over(p)) return 0;
+        boolean thisStart = p.length > 2 && p[2].equals(store.start()) && number(p[1]) <= now;   // two parts: an older version's, by the TV's clock: as from an earlier start
+        return Math.max(0, wait - (thisStart ? now - number(p[1]) : now));
     }
 
+    /** R-795: the wait of the wrong tries so far is over: written down once, so another start of the TV does not count it again. Writes to the disk */
+    public synchronized void settle(long now) {
+        String[] p = lock();
+        if (waitFor(fails()) == 0 || over(p) || waitLeft(now) > 0) return;
+        store.put(LOCK, p[0] + "," + (p.length > 1 ? p[1] : "0") + "," + (p.length > 2 ? p[2] : "") + "," + DONE);
+    }
+
+    private static boolean over(String[] p) { return p.length > 3 && DONE.equals(p[3]); }
+
     /** Wrong tries in a row so far. */
-    public synchronized int fails() { return (int) state()[0]; }
+    public synchronized int fails() { return (int) Math.min(number(lock()[0]), Integer.MAX_VALUE - 1); }
 
     public synchronized Result verify(String pin, long now) {
         String record = store.get(RECORD);
@@ -102,9 +121,9 @@ public final class PinStore {
             store.remove(LOCK);
             return new Result(OK, 0, TRIES);
         }
-        int fails = (int) state()[0] + 1;
+        int fails = fails() + 1;
         long lock = waitFor(fails);
-        store.put(LOCK, fails + "," + (lock > 0 ? now + lock : 0));
+        store.put(LOCK, fails + "," + now + "," + store.start());
         return new Result(WRONG, lock, lock > 0 ? 0 : TRIES - fails % TRIES);
     }
 
@@ -114,14 +133,13 @@ public final class PinStore {
         return WAIT_MS[Math.min(fails / TRIES, WAIT_MS.length) - 1];
     }
 
-    private long[] state() {
+    private String[] lock() {
         String s = store.get(LOCK);
-        if (s == null) return new long[] {0, 0};
-        try {
-            String[] p = s.split(",");
-            return new long[] {Math.max(0, Long.parseLong(p[0])), Math.max(0, Long.parseLong(p[1]))};
-        } catch (RuntimeException e) {
-            return new long[] {0, 0};
-        }
+        return s == null ? new String[] {"0"} : s.split(",", -1);
+    }
+
+    /** a kept number; anything else is 0 */
+    private static long number(String s) {
+        try { return Math.max(0, Long.parseLong(s)); } catch (NumberFormatException e) { return 0; }
     }
 }

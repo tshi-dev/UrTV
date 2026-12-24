@@ -37,6 +37,7 @@ public final class DebugBreak extends ContentProvider implements Application.Act
     private File file() { return new File(getContext().getFilesDir(), "break.txt"); }
 
     private void act() {
+        if (!file().exists()) return;   // the fault was taken away while this process waited behind another home
         if ("full".equals(who) && LightStart.on()) return;
         if ("once".equals(who) && !file().delete()) return;
         android.util.Log.w("UrTVBreak", what + " now, on purpose");

@@ -48,7 +48,7 @@ public final class PhotoAddActivity extends Activity {
     private TextView note;
     private boolean alive;
 
-    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.wrap(b)); }   // «اللغة»
+    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.box(b)); }   // «اللغة»
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -132,7 +132,7 @@ public final class PhotoAddActivity extends Activity {
                 if (jpeg == null) throw new IllegalStateException("unreadable");
                 Bundle in = new Bundle();
                 in.putByteArray("jpeg", jpeg);
-                Bundle res = getContentResolver().call(SAVER, "phone_photo_add", null, in);
+                Bundle res = !HomePage.providerIsOurs(this) ? null : getContentResolver().call(SAVER, "phone_photo_add", null, in);
                 if (res == null) msg = saverInstalled() ? S.t("ما قدرنا نضيف هذه الصورة") : S.t("ثبّت أو حدّث تطبيق شاشة تلفزيونك أولاً");   // review F132: «install it» only when it is not installed
                 else if ("photo_added".equals(res.getString("result"))) msg = S.t("أضيفت إلى صوري ✓");
                 else msg = "full".equals(res.getString("why")) ? S.t("صوري ممتلئة: احذف بعضها أولاً") : S.t("ما قدرنا نضيف هذه الصورة");

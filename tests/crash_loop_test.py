@@ -29,7 +29,7 @@ check("the process's start is counted first in HomeApp (before anything that cou
 dies = store.split("Thread.setDefaultUncaughtExceptionHandler((t, e) -> {")[1].split("\n        });")[0]
 count = store.split("static void crash(Context app) {")[1].split("\n    }\n")[0]
 check("a crash is written at once (synced) before the process is taken down",
-      ".crashed(now(), asked); state = s; }" in count and "synchronized (FILE_LOCK) { write(app, s); }" in count and "o.getFD().sync();" in store
+      ".crashed(now(), asked && !passed); state = s; }" in count and "synchronized (FILE_LOCK) { write(app, s); }" in count and "o.getFD().sync();" in store
       and dies.index("crash(app);") < dies.index("killProcess(") < dies.index("prev.uncaughtException(t, e)"))
 mc = main.split("protected void onCreate(Bundle b) {\n        CrashLoopStore.asked = true;   // R-713\n        super.onCreate(b);")[1]
 check("MainActivity asks first (R-713: before the door too, a home that dies on its way through it was never seen): in safe mode it opens SafeActivity and finishes, building nothing; a page that does not open leaves the home",
@@ -39,12 +39,14 @@ check("…and its onDestroy then undoes nothing it did not do", "if (safeRedirec
 check("the home screen marks its opening after the safe check, and its first frame (once, then the listener goes)",
       mc.index("CrashLoopStore.opened(this);") > mc.index("CrashLoopStore.safe(this)") and "addOnDrawListener(firstDraw)" in mc
       and "CrashLoopStore.drew(MainActivity.this);" in main and "removeOnDrawListener(self)" in main and "if (drewMarked) return;" in store)
-check("SafeActivity: plain views only (no WebView, no provider, no photo)",
-      "WebView" not in safe.split("public class SafeActivity")[1] and "getContentResolver" not in safe and "ConfigSnapshot" not in safe and "Bitmap" not in safe)
+look = (HOME / "SafePage.java").read_text(encoding="utf-8")
+check("SafeActivity and its page: plain views only (no WebView, no provider); the one photo behind it is ours and packed (PhotoGround, tests/safe_look_test.py), never the home's own scenes or the person's",
+      "WebView" not in safe.split("public class SafeActivity")[1] and "WebView" not in look and all("getContentResolver" not in s and "ConfigSnapshot" not in s and not re.search(r"SceneStage|CouchStage|Wallpaper|\bScenes\b", s) for s in (safe, look))
+      and "Bitmap" not in safe and "setBackground(ground);" in look and "PhotoGround.dusk(" in look)
 check("4.3.5 review F1: SafeActivity never touches our place as the default home (on Android 9 nothing could put it back)", "clearPackagePreferredActivities" not in safe)
 check("4.3.5 review F2: «افتح الشاشة الأصلية» opens a real stock home (StockHome.real); none left: no button, the person's apps instead, and the first button has the focus",
-      "if (!StockHome.real(r.activityInfo.packageName, r.activityInfo.name)) continue;" in safe and "page(TITLE, BODY, hasStock() ? new Button[] {stock} : new Button[0]);" in safe
-      and "if (!hasStock) { apps(); return; }" in safe and "box.focusFirst(first);" in safe)
+      "StockHome.next(names, gone);" in safe and "page(TITLE, BODY, hasStock() ? new Button[] {stock} : new Button[0]);" in safe
+      and "if (!hasStock) { apps(); return; }" in safe and "SafePlan.first(sheet.keys.size(), cells.getChildCount())" in look)
 check("the try after it clears the count (in the rescue's process, with the home's own ended) and starts the home again", "CrashLoopStore.again(app, HomeCare.repair(app));" in safe and "n.slow = new long[0];" in rule and "CrashLoop n = cleared(); n.tryOut = true;" in rule and "MainActivity.class" in safe)
 check("SafeActivity is in the manifest, not exported", 'android:name=".SafeActivity"\n            android:exported="false"' in man)
 words = re.findall(r'S\.n\("([^"]+)"\)', safe)
@@ -90,6 +92,11 @@ runs = [
     # StockHome (review F2)
     (["h com.tcl.home com.tcl.home.Launcher", "h sa.urtv.home sa.urtv.home.MainActivity", "h com.google.android.tungsten.setupwraith x.Main", "h com.android.tv.settings com.android.tv.settings.FallbackHome", "h com.mediatek.home com.mediatek.home.FallbackHome", "h com.android.settings com.android.settings.FallbackHome"],
      ["real", "not", "not", "not", "not", "not"], "StockHome: a maker's home yes; ours, the setup wizard and the Settings stand-ins no"),
+    (["h com.android.provision com.android.provision.DefaultActivity", "h com.android.sdksetup com.android.sdksetup.DefaultActivity"], ["not", "not"], "R-764: Android's first-run helpers answer Home until they did their one thing: no home of the TV"),
+    (["H com.android.sdksetup/.DefaultActivity,sa.urtv.home/sa.urtv.home.MainActivity,com.maker.stub/com.maker.stub.Home,com.maker.home/com.maker.home.Main",
+      "H com.maker.stub/com.maker.stub.Home,com.maker.home/com.maker.home.Main com.maker.stub/com.maker.stub.Home",
+      "H com.maker.stub/com.maker.stub.Home,com.maker.home/com.maker.home.Main com.maker.stub/com.maker.stub.Home com.maker.home/com.maker.home.Main"],
+     ["com.maker.stub/com.maker.stub.Home", "com.maker.home/com.maker.home.Main", "null"], "R-764: a home of the TV that was opened in vain is not opened again: the next one, and null when none is left"),
 ]
 with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(HOME / "CrashLoop.java"), str(HOME / "StockHome.java"), str(ROOT / "tests/CrashLoopRun.java")], check=True, capture_output=True)

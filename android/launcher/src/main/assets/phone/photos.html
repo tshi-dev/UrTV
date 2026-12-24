@@ -81,7 +81,7 @@ button.main{background:var(--acc);color:var(--ink);border:0}button.sec{backgroun
     sending: 'Sending {n} of {all}…', done: '{n} photos are on the TV ✓', full: 'The TV holds as many photos as it can. Delete some on the TV first.',
     full_n: 'My photos on this TV: {max} photos at most: the limit is how many, not the space. Delete some in the list below first.',
     camera: 'This photo still had its camera data and was not sent.', refused: 'The TV did not take a photo.', failed: 'Not sent: check the Wi-Fi and try again.', no_session: 'The session ended.',
-    onTv: 'On the TV: {n} of {max}', del: 'Delete', ask: 'Delete this photo from the TV?', deleted: 'Deleted from the TV ✓', moved: 'The photos changed on the TV: the list is fresh now, try again.', guests: 'You have guests now. Your photos are here again when they leave.',
+    onTv: 'On the TV: {n} of {max}', del: 'Delete', ask: 'Delete this photo from the TV?', deleted: 'Deleted from the TV ✓', pin: 'The family PIN (4 digits):', pin_wrong: 'Wrong PIN. The family PIN (4 digits):', kept: 'Nothing was deleted.', moved: 'The photos changed on the TV: the list is fresh now, try again.', guests: 'You have guests now. Your photos are here again when they leave.',
     m1: 'The clock behind your photo (optional)', m2: 'With the glass clock behind the photo, the buildings, mountains or people in your photo can stand in front of the digits. It needs a mask: a black-and-white image the size of the photo, white for what stands in front of the clock, black for the sky.',
     m3: 'A photo with its mask', m4: 'Photo', m5: 'Mask', m6: 'Pick the mask', m7: 'How do I make the mask?', m8: 'The guide has a ready sentence to copy into an AI tool.',
     m9: 'You make the mask with the AI tool you choose, such as ChatGPT, Gemini or Claude. Your photo goes to that tool, not to us. This page sends nothing anywhere but to your TV.',
@@ -96,7 +96,7 @@ button.main{background:var(--acc);color:var(--ink);border:0}button.sec{backgroun
     sending: 'يرسل {n} من {all}…', done: 'وصلت {n} صور للتلفزيون ✓', full: 'التلفزيون فيه أكثر عدد يقدر عليه من الصور. احذف بعضها من التلفزيون أولاً.',
     full_n: 'ألبوم صوري على هذا التلفزيون ياخذ {max} صورة بالأكثر: الحد لعدد الصور مو للمساحة. احذف بعضها من القائمة تحت أولاً.',
     camera: 'هذه الصورة فيها بيانات الكاميرا، فما أرسلناها.', refused: 'التلفزيون ما قبل صورة.', failed: 'ما انرسلت: تأكد من الواي فاي وجرّب مرة ثانية.', no_session: 'انتهت الجلسة.',
-    onTv: 'على التلفزيون: {n} من {max}', del: 'حذف', ask: 'تحذف هذه الصورة من التلفزيون؟', deleted: 'انحذفت من التلفزيون ✓', moved: 'تغيّرت الصور على التلفزيون: حدّثنا القائمة، جرّب مرة ثانية.', guests: 'عندكم ضيوف الحين. صوركم ترجع هنا إذا راحوا.',
+    onTv: 'على التلفزيون: {n} من {max}', del: 'حذف', ask: 'تحذف هذه الصورة من التلفزيون؟', deleted: 'انحذفت من التلفزيون ✓', pin: 'رمز الرقابة الأبوية (٤ أرقام):', pin_wrong: 'الرمز غلط. رمز الرقابة الأبوية (٤ أرقام):', kept: 'ما حذفنا شيء.', moved: 'تغيّرت الصور على التلفزيون: حدّثنا القائمة، جرّب مرة ثانية.', guests: 'عندكم ضيوف الحين. صوركم ترجع هنا إذا راحوا.',
     k_shape: 'نفس شكل الصورة', k_tones: 'أبيض وأسود', k_size: '١ م.ب بالأكثر',
     x_shape: 'القناع مو بنفس شكل الصورة: اطلب من الأداة نفس المقاس بالضبط.', x_tones: 'فيه رمادي أو ألوان كثير: اطلب أبيض وأسود فقط، بدون رمادي.', x_size: 'القناع أكبر من ١ م.ب: اطلب PNG أصغر.',
     x_bad: 'هذا الملف مو صورة.', preview: 'كذا بتطلع على التلفزيون:', m_done: 'وصلت الصورة وقناعها للتلفزيون ✓', m_late: 'وصلت الصورة، لكن القناع تأخر: أرسلهما مرة ثانية مع بعض.',
@@ -254,10 +254,26 @@ button.main{background:var(--acc);color:var(--ink);border:0}button.sec{backgroun
       $('onTv').classList.toggle('hidden', ids.length === 0 && !j.guests);
     }).catch(function () { });
   }
+  // the family PIN of the TV (R-788), asked only when the TV wants it; kept in this page once typed, so the next one does not ask again
+  var pinVal = '';
+  function askPin(wrong) {
+    var t = wrong ? W.pin_wrong : W.pin, p;
+    while ((p = window.prompt(t)) !== null) {
+      p = p.replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).trim();
+      if (/^[0-9]{4}$/.test(p)) return p;
+      t = W.pin_wrong;
+    }
+    return '';
+  }
   function tvDel(id) {
-    fetch('/api/photo_del', { method: 'POST', credentials: 'same-origin', headers: tvHdr({ 'Content-Type': 'application/json' }), body: JSON.stringify({ id: id }), cache: 'no-store' })
+    fetch('/api/photo_del', { method: 'POST', credentials: 'same-origin', headers: tvHdr({ 'Content-Type': 'application/json' }), body: JSON.stringify(pinVal ? { id: id, pin: pinVal } : { id: id }), cache: 'no-store' })
       .then(function (r) { return r.json(); }, function () { return { ok: false, error: 'failed' }; }).catch(function () { return { ok: false, error: 'failed' }; })
       .then(function (j) {
+        if (j && (j.error === 'pin_required' || j.error === 'pin_wrong')) {
+          pinVal = askPin(j.error === 'pin_wrong');
+          if (pinVal) tvDel(id); else $('state').textContent = W.kept;
+          return;
+        }
         $('state').textContent = j && j.ok ? W.deleted : j && j.error === 'photo_moved' ? W.moved : j && j.error === 'guests_on' ? W.guests : j && j.error === 'no_session' ? W.no_session : W.failed;
         tvList();
       });

@@ -59,7 +59,8 @@ with tempfile.TemporaryDirectory() as w:
     out = w / "out"; out.mkdir()
     files = [str(p) for p in SRC.rglob("*.java")] + [str(stub / "R.java"), str(stub / "BuildConfig.java")]
     res = subprocess.run(["javac", "-encoding", "UTF-8", "-proc:none", "-Xmaxerrs", "5000", "-cp", str(jar), "-d", str(out)] + files, capture_output=True, text=True)
-errors = re.findall(r"^(\S+\.java):(\d+): error: (.*)$", res.stderr, re.M)
+errors = re.findall(r"^(.+?\.java):(\d+): error: (.*)$", res.stderr, re.M)   # a folder may have a space in its name (R-794: with \S no line matched there, and nothing was looked at)
+check(f"javac's answer was read: every error it counts is one of the lines looked at, and the home does use newer APIs ({len(errors)})", len(errors) > 0 and f"\n{len(errors)} error" in res.stderr, res.stderr[-300:])
 other = [f"{Path(f).name}:{l}: {m}" for f, l, m in errors if m != "cannot find symbol"]
 check("against Android 9 the home has no error but a symbol Android 9 lacks", not other, other[:5])
 unguarded = []

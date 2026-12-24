@@ -105,6 +105,11 @@ The line on the screensaver comes from the photo list only: `p` (Arabic) and `pe
 `src/template.html`. A place is written only when the photo's own title says it (here: the Kingdom Centre in Riyadh, Hisma desert); a photographer's name is not a place, so most of
 the hosted set has none and shows no line. `tests/friday_place_test.py` reads the two together.
 
+## Behind the safe pages (4.4)
+
+No file of their own: the page after a failed home and the light home show a smaller copy of `scenes/saudi/riyadh.jpg` (B.alotaby, CC BY-SA 4.0), the screensaver's plain clock one of
+`night/seX13AzLqls.jpg` (NEOM, Unsplash; `photos/seX13AzLqls.jpg` above). Both are read from the app at half the size or less, with a dark shade drawn over them.
+
 ## The scene home's Saudi pack (4.4: Riyadh in `android/launcher/src/main/assets/scenes/saudi/`, the ten others in urtv-data `scenes/saudi.zip`)
 
 Each photo kept as it is (resized to 1920x1080, cut to the screen's shape where it was another, and compressed); its glass copy and its cut-out are made from it and carry its licence

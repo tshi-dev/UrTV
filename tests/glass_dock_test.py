@@ -94,8 +94,8 @@ check("«كل التطبيقات» in rows: ◀ ▶ by FavBar.glassSideStep, ▲
       "FavBar.glassSideStep(index, row.getChildCount()" in main and "FavBar.glassUpDown(i, n, dockRow.rows(), false)" in main and "allAppsCard.setNextFocusUpId(topId);" in main)
 
 # ---- «كل التطبيقات» and the editor
-check("«كل التطبيقات»: the home's list (catalogue, kids mode's allowed apps, the given names), a search, five columns; the app opens through its own tile (the family lock asks there)",
-      "Dock.catalogue(this)" in allapps and "ParentalPolicy.visible(family" in allapps and "AppNames.label(" in allapps and "static final int COLS = 5;" in allapps
+check("«كل التطبيقات»: the home's list (catalogue, kids mode's allowed apps, the given names), a search, seven columns (R-778); the app opens through its own tile (the family lock asks there)",
+      "Dock.catalogue(this)" in allapps and "ParentalPolicy.visible(family" in allapps and "AppNames.label(" in allapps and "static final int COLS = 7" in allapps
       and "new EditText(this)" in allapps and "c.performClick();" in main and "data.getStringExtra(AllAppsActivity.PKG)" in main)
 check("the editor: storage, USB or the app's own icon; «تلقائي» and 13 colours; square, rounded, circle; zoom and move; a preview; «حفظ» and «إلغاء»",
       all(w in editor for w in ('"من التخزين"', '"من USB"', '"الأيقونة الأصلية"', '"تلقائي"', '"مربع"', '"مربع بحواف دائرية"', '"دائرة"', '"تكبير"', '"تصغير"', '"حفظ"', '"إلغاء"'))

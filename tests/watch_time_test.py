@@ -63,7 +63,7 @@ check("R-805: «المباريات» opens an app, the Player or our apps page t
       and "() -> MatchApp.open(a, setting, facts)" in bridge and bridge.count("new String[] {pkg}") == 2)
 safe = src("SafeActivity.java")
 apps_page = body(safe, "private void apps()")
-check("R-808: the rescue's page lists no app then, only its two ways out, and reads it without writing", "over ? null : found(app)" in apps_page and "page(OVER_TITLE, OVER_BODY, retry(), settings());" in apps_page and "WatchTime.overKept(app)" in apps_page
+check("R-808: the rescue's page lists no app then, only its two ways out, and reads it without writing", "over ? null : row(app, found(app))" in apps_page and "draw(OVER_TITLE, OWN_BODY, new java.util.ArrayList<>(), retry(), settings());" in apps_page and "WatchTime.overKept(app)" in apps_page
       and "keep(" not in body(watch, "static boolean overKept(Context c)") and "edit()" not in body(watch, "static boolean overKept(Context c)") and "MODE_MULTI_PROCESS" in body(watch, "static boolean overKept(Context c)")
       and "family.locked.contains(pkg)" in body(safe, "private static java.util.LinkedHashMap<String, Intent> found(Context c)"))
 check("R-808: the TV's own home is never held back by it", "WatchTime" not in body(safe, "private void own()") + body(safe, "private void launch()") + body(safe, "private void openStock()"))

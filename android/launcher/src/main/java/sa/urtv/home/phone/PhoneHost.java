@@ -28,7 +28,7 @@ public final class PhoneHost {
             final PhoneActions actions = new PhoneActions(app);
             PhoneServer.LOG = line -> android.util.Log.i("UrTVPhone", line);   // the path and the browser family of each request, never an address
             control = new PhoneControl(new PhoneServer.DefaultBinder(), new PhoneControl.Clock() {
-                @Override public long now() { return System.currentTimeMillis(); }
+                @Override public long now() { return android.os.SystemClock.elapsedRealtime(); }   // R-787: never the TV's clock: put back, it made a session and the code live longer
             }, actions, new PhoneControl.Page() {
                 @Override public String html() { sa.urtv.home.S.init(app); return page(app, actions.lang()); }
                 @Override public byte[] font(String name) { return fontAsset(app, name); }

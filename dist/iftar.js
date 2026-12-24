@@ -1,6 +1,6 @@
-const IFT_STAMP='IFTAR_BUILD:20261224170805:';
+const IFT_STAMP='IFTAR_BUILD:20261224201205:';
 const IFT_AFTER=600000,IFT_FLOOR=Date.UTC(2026,11,1);
-let IFT='',IFT_EL=null,IFT_T=0,IFT_SAID='',IFT_KEY='',IFT_CARD=false;
+let IFT='',IFT_OF='',IFT_EL=null,IFT_T=0,IFT_SAID='',IFT_KEY='',IFT_CARD=false;
 function iftarPhase(now,fajr,maghrib,month,lead,suhoor){
 if(month!==9||now<IFT_FLOOR||!(fajr>0)||!(maghrib>fajr))return'';
 if(suhoor>0&&now>=fajr - suhoor*60000&&now<fajr)return'suhoor';
@@ -16,9 +16,10 @@ if(!f||!m||!i)return null;
 return{f,m,i,date:p.y +'-'+ pad(p.mo)+'-'+ pad(p.d),fajr:midnight +(f.h*60 + f.mi)*60000,maghrib:midnight +(m.h*60 + m.mi)*60000,
 lead:adhanHidden(ADHAN_BIT.Maghrib)?0:CONFIG.iftar,suhoor:adhanHidden(ADHAN_BIT.Fajr)?0:CONFIG.suhoor};
 }
+function iftarKhatma(){try{const n=+window.UrtvNative.khatmaNext();return n>0&&n<31?n:0;}catch(e){return 0;}}
 function iftarWords(ph,d,h){
-const T=x=>fmtTime(x.h,x.mi),tomorrow=hijriOf(hijriAt(new Date(Date.now()+ 86400000))).m;
-const wird=['ورد اليوم','الجزء '+ ar(Math.max(1,Math.min(30,h.d)))];
+const T=x=>fmtTime(x.h,x.mi),tomorrow=hijriToday(1).m;
+const k=iftarKhatma(),wird=[k?'ختمة البيت':'ورد اليوم','الجزء '+ ar(k||Math.max(1,Math.min(30,h.d)))];
 if(ph==='suhoor'){
 const m=d.m.h*60 + d.m.mi - d.f.h*60 - d.f.mi;
 return{l:'باقي على الإمساك',a:'أذان الفجر '+ T(d.f),b:[['الإفطار',T(d.m)],['مدة الصيام',ar(Math.floor(m / 60)+':'+ pad(m%60))+' ساعة'],wird]};
@@ -34,13 +35,15 @@ const now=Date.now(),d=iftarDay(now);
 let ph='',h=null;
 if(d){
 ph=iftarPhase(now,d.fajr,d.maghrib,9,d.lead,d.suhoor);
-if(ph){h=hijriOf(hijriAt(new Date(now)));if(h.m!==9||clockOff())ph='';}
+if(ph){h=hijriToday();if(h.m!==9||clockOff())ph='';}
 if(!ph)for(const s of[d.lead&&d.maghrib - d.lead*60000,d.suhoor&&d.fajr - d.suhoor*60000])if(s>now&&s - now<16000)IFT_T=setTimeout(iftarDraw,s - now + 20);
 }
 IFT_KEY=ph?d.date +(ph==='suhoor'?'s':''):'';
 if(ph&&(IFT_KEY===IFTAR_SHUT||IFT_KEY===iftarKept()))ph='';
 if(!ph){iftarHide();return;}
-if(ph!==IFT){
+const of=[ph,d.fajr,d.maghrib,d.i.h*60 + d.i.mi].join();
+if(of!==IFT_OF){
+IFT_OF=of;
 iftarBuild();
 const w=iftarWords(ph,d,h),q=c=>IFT_EL.querySelector(c),wx=document.getElementById('wx-temp');
 IFT_EL.className='ift '+ ph +(LATIN?' lt':'');
@@ -52,6 +55,7 @@ iftarFit();
 IFT=ph;
 document.documentElement.classList.add('iftar');
 tickAdhanBar();
+eidTick();
 }
 const card=!!(REM_NOW||DUA_NOW);
 if(!card&&IFT_CARD!=='mine'){remNative('reminderShown',true);IFT_CARD='mine';}else if(card)IFT_CARD=false;
@@ -104,11 +108,12 @@ IFT_EL.querySelectorAll('.ift-bx b').forEach(b=>{b.style.fontSize='';const r=b.c
 }
 function iftarHide(){
 if(!IFT)return;
-IFT='';IFT_CARD=false;
+IFT=IFT_OF='';IFT_CARD=false;
 document.documentElement.classList.remove('iftar');
 IFT_EL.remove();IFT_EL=null;
 if(!REM_NOW&&!DUA_NOW)remNative('reminderShown',false);
 tickAdhanBar();
+eidTick();
 }
 function iftarKept(){try{return localStorage.getItem('iftarShut')||'';}catch(e){return'';}}
 function iftarKey(k){

@@ -19,6 +19,14 @@ check("the PIN is hashed with PBKDF2 and a random salt, with a slow round count"
 check("the hash is compared in constant time", "MessageDigest.isEqual" in crypto)
 check("nothing in the PIN files prints or logs the PIN", not any(w in (crypto + store) for w in ("System.out", "Log.", "printStackTrace")))
 check("a wait of 1, 5 and 15 minutes after every five wrong tries", "{60_000L, 5 * 60_000L, 15 * 60_000L}" in store and "TRIES = 5" in store)
+par, act, host = ((HOME / f).read_text(encoding="utf-8") for f in ("Parental.java", "PhoneActivity.java", "phone/PhoneHost.java"))
+check("R-787: the wait, the phone's session and the code are counted by the time since the TV was started, never by its clock (the remote can move that one)",
+      not any("currentTimeMillis" in s for s in (par, act, host)) and par.count("SystemClock.elapsedRealtime()") == 6 and "PinStoreGate(Parental.pin(this), android.os.SystemClock::elapsedRealtime)" in act
+      and "public long now() { return android.os.SystemClock.elapsedRealtime(); }" in host and "(o.expiresAt - android.os.SystemClock.elapsedRealtime())" in act)
+check("R-787: and which start it is comes from Android (BOOT_COUNT)", "Settings.Global.getInt(app.getContentResolver(), Settings.Global.BOOT_COUNT, 0)" in par)
+late = par.split("private static void settleLater(PinStore s) {")[1].split("\n    }\n")[0]
+check("R-795: a wait's end is looked at by itself, whoever's tries began it (the remote's or the phone's), also one from before this process; on the worker thread, never in the rescue's process",
+      par.count("settleLater(store);") == 2 and "WORK.execute(() -> s.settle(SystemClock.elapsedRealtime())), wait)" in late and "HomeApp.rescue()) return;" in late)
 if not shutil.which("javac"):
     print("SKIP pin store: no javac here")
     sys.exit(1 if failed else 0)

@@ -10,7 +10,7 @@ if(f>=.5&&s>.1&&s<.99)document.querySelector('meta[name=viewport]').content='wid
 </script>
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261224170805">
+<meta name="urtv-build" content="20261224201205">
 <title>شاشة تلفزيونك</title>
 <style>
 @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -1749,13 +1749,6 @@ if(Math.abs(diff)<=2)return Object.assign({},e,{today:diff===0,n:p.y - e.since})
 }
 return null;
 }
-function hijriAt(d){
-const k=CONFIG.hijri;
-if(!k)return d;
-const p=riyadhParts(d);
-const t=Date.UTC(p.y,p.mo - 1,p.d + k,12);
-return new Date(t - tzOffsetMs(t));
-}
 const CLOCK_OFF='ساعة التلفزيون غير مضبوطة';
 function clockOff(){try{return!!(window.UrtvNative&&window.UrtvNative.clockOff&&String(window.UrtvNative.clockOff())==='1');}catch(e){return false;}}
 function clockOffLine(){
@@ -1772,7 +1765,7 @@ document.documentElement.classList.toggle('nat',!!nat);
 nl.hidden=!nat;
 if(nat)setText(nl,nat.name +' '+ ar(nat.n)+ nat.unit);
 try{
-const t=hijriOf(hijriAt(now)),en=typeof HIJRI_EN!=='undefined';
+const t=hijriToday(),en=typeof HIJRI_EN!=='undefined';
 setText(document.getElementById('hijri'),FMT_WEEKDAY.format(now)+(en?', ':'، ')+ ar(t.d)+' '+(en?HIJRI_EN:HIJRI_MONTHS)[t.m - 1]+' '+ ar(t.y)+(en?' AH':' هـ'));
 }catch(e){}
 try{
@@ -1781,10 +1774,10 @@ timeZone:CONFIG.timezone,weekday:'long',day:'numeric',month:'long',year:'numeric
 }).format(now));
 }catch(e){}
 if(CONFIG.dateNum)try{
-const n=(c,d)=>{if(c!=='gregory'){const t=hijriOf(d);return ar(('0'+ t.d).slice(-2)+'/'+('0'+ t.m).slice(-2)+'/'+ t.y);}const p=new Intl.DateTimeFormat('en-u-ca-'+ c +'-nu-latn',{timeZone:CONFIG.timezone,day:'2-digit',month:'2-digit',year:'numeric'})
+const n=(c,d)=>{if(c!=='gregory'){const t=hijriToday();return ar(('0'+ t.d).slice(-2)+'/'+('0'+ t.m).slice(-2)+'/'+ t.y);}const p=new Intl.DateTimeFormat('en-u-ca-'+ c +'-nu-latn',{timeZone:CONFIG.timezone,day:'2-digit',month:'2-digit',year:'numeric'})
 .formatToParts(d).reduce((a,x)=>(a[x.type]=x.value,a),{});return ar(p.day +'/'+ p.month +'/'+ parseInt(p.year));};
 const wd=new Intl.DateTimeFormat(GREG,{timeZone:CONFIG.timezone,weekday:'long'}).format(now)+'، ';
-setText(document.getElementById('hijri'),wd + n('islamic-umalqura',hijriAt(now))+' هـ');
+setText(document.getElementById('hijri'),wd + n('hijri')+' هـ');
 setText(document.getElementById('greg'),wd + n('gregory',now));
 }catch(e){}
 clockOffLine();
@@ -1946,6 +1939,14 @@ const at=(h,d)=>hm(h + d/60);
 return{Fajr:hm(fajr),Sunrise:at(sunrise,tSun),Dhuhr:at(dhuhr,tDhr),Asr:at(asr,tAsr),Maghrib:abs(magM),Isha:abs(ishaM)};
 }
 let PRAYERS_DAY='';
+function prayersNewDay(){
+const p=riyadhParts(),want=`${pad(p.d)}-${pad(p.mo)}-${p.y}`;
+if(!PRAYERS.length||PRAYERS_DAY.slice(0,10)===want)return;
+const[d,m,y]=PRAYERS_DAY.slice(0,10).split('-');
+if(Date.UTC(p.y,p.mo - 1,p.d)- Date.UTC(y,m - 1,d)===86400000)return;
+try{buildPrayers(computePrayers());PRAYERS_DAY=want +'|calc';}catch(_){return;}
+tickPrayer();renderPanel(false,'prayers','adhkar','prayerrow','nextprayer','fasting');
+}
 async function loadPrayers(){
 const p=riyadhParts(),want=`${pad(p.d)}-${pad(p.mo)}-${p.y}`;
 const url=`https://api.aladhan.com/v1/timings/${want}`
@@ -1960,7 +1961,8 @@ tickPrayer();renderPanel(false,'prayers','adhkar','prayerrow','nextprayer','fast
 try{
 if(CONFIG.prayerMethod>=100)throw 0;
 const r=await fetchT(url,12000);
-const t=checkedTimings(await r.json(),want);
+const t=checkedTimings(await r.json(),want),n=riyadhParts();
+if(`${pad(n.d)}-${pad(n.mo)}-${n.y}`!==want)return;
 if(!t)throw 0;
 buildPrayers(t);
 PRAYERS_DAY=want +'|api';
@@ -2059,12 +2061,24 @@ if(t!==AD_SAID){AD_SAID=t;tickPrayer();}
 const REM_GRACE=30*60000,REM_SNOOZE=10;
 const REMS=(_Q.get('rem')||'').split('\n').map(l=>{
 const p=l.split('|');
-return p.length<7?null:{id:+p[0],fire:+p[1],due:+p[2],snd:p[4]==='1',text:p.slice(6).join('|').trim().slice(0,60),shut:false,chimed:false};
+return p.length<7?null:{id:+p[0],fire:+p[1],due:+p[2],days:p[3]==='1'?1:p[3]==='2'?7:0,ahead:/:\d+$/.test(p[5])?p[5].split(':')[1]*60000:Math.max(0,p[2]- p[1]),snd:p[4]==='1',text:p.slice(6).join('|').trim().slice(0,60),shut:false,chimed:false};
 }).filter(r=>r&&r.id>0&&isFinite(r.fire)&&isFinite(r.due)&&r.text).slice(0,12);
 let REM_NOW=null,REM_FOCUS=0;
 function remNative(fn,...a){try{if(window.UrtvNative&&window.UrtvNative[fn])window.UrtvNative[fn](...a);}catch(e){}}
+function remRoll(now){
+const mins=ms=>{const h=FMT_HM.format(new Date(ms)).split(':');return h[0]*60 + +h[1];};
+REMS.forEach(r=>{
+if(!r.days||!r.done&&now<Math.max(r.due,r.fire)+ REM_GRACE)return;
+const step=r.days*86400000,at=r.at==null?r.at=mins(r.due):r.at,past=Math.max(now,r.due);
+let d=r.due + Math.max(0,Math.floor((past - r.due)/ step)- 1)*step;
+while(d<=past)d +=step;
+d +=((at - mins(d)+ 2160)%1440 - 720)*60000;
+r.due=d;r.fire=d - r.ahead;r.shut=r.done=r.chimed=false;
+});
+}
 function remCurrent(now){
 if(CONFIG.widget||ADHAN_LIVE)return null;
+remRoll(now);
 return REMS.filter(r=>!r.shut&&r.fire<=now&&now<Math.max(r.due,r.fire)+ REM_GRACE).sort((a,b)=>a.due - b.due)[0]||null;
 }
 function remSub(r,now){
@@ -2095,7 +2109,11 @@ setText(document.getElementById('rm-s'),remSub(r,now));
 function remAct(k){
 const r=REM_NOW;
 if(!r)return;
-if(k===0){r.shut=true;remNative('reminderDone',r.id);}
+if(k===0){
+r.shut=r.done=true;remNative('reminderDone',r.id);
+const i=r.days?-1:CONFIG.tasks.findIndex(t=>t.replace(/\|/g,' ').trim().slice(0,60)===r.text);
+if(i>=0){CONFIG.tasks.splice(i,1);renderPanel(false,'tasks','today');}
+}
 else{r.fire=Date.now()+ REM_SNOOZE*60000;remNative('reminderSnooze',r.id,REM_SNOOZE);}
 remDraw();
 }
@@ -2121,7 +2139,7 @@ document.getElementById('rm-sz').onclick=()=>remAct(1);
 let IFTAR=null,IFTAR_ASKED=0,IFTAR_SHUT='';
 function iftarTick(){
 if(IFTAR)return IFTAR.tick();
-if(Math.abs(Date.now()- IFTAR_ASKED)<300000||hijriOf(hijriAt(new Date())).m!==9)return;
+if(Math.abs(Date.now()- IFTAR_ASKED)<300000||hijriToday().m!==9)return;
 IFTAR_ASKED=Date.now();
 loadPart('iftar',()=>{if(IFTAR)IFTAR.tick();});
 }
@@ -2256,12 +2274,12 @@ const OCCASIONS=[
 ];
 const OCC_TEXT={unit:'يوم',expected:'متوقّع'};
 let OCC_CACHE={day:'',val:null};
-function occasionNow(){
-const dayKey=FMT_DATE.format(new Date());
+function occasionNow(late){
+const dayKey=FMT_DATE.format(new Date())+(late||'');
 if(OCC_CACHE.day===dayKey)return OCC_CACHE.val;
 const now=riyadhParts();
 let val=null,found={};
-for(let i=0;i<400&&!val;i++){
+for(let i=late?1:0;i<400&&!val;i++){
 const noon=Date.UTC(now.y,now.mo - 1,now.d + i,12),d=new Date(noon - tzOffsetMs(noon)),h=houseHijri(dayNo(now.y,now.mo,now.d)+ i);
 if(i===0){
 const o=OCCASIONS.find(o=>h.m===o.hm&&h.d>=o.hd&&h.d<o.hd + o.days);
@@ -2289,6 +2307,7 @@ if(h.m===9?k<29||k>30:Math.abs(k)>1)return h;
 if(n===said - 1)return h.m===9?h:{y:h.y,m:9,d:30};
 return{y:h.y,m:10,d:n - said + 1};
 }
+const hijriToday=(add=0)=>{const p=riyadhParts();return houseHijri(dayNo(p.y,p.mo,p.d)+ add);};
 let EID=null,EID_READY=false,EID_HOUR=-1;
 function eidTick(){
 if(!EID_READY||!PAGE_FULL)return;
@@ -2296,7 +2315,7 @@ const p=riyadhParts(),n=dayNo(p.y,p.mo,p.d),h=houseHijri(n);
 if(EID)EID.tick(p,n);
 else if((h.m===9&&h.d>28||h.m===10&&h.d<4||h.m===12&&h.d>8&&h.d<14)&&EID_HOUR!==p.h){EID_HOUR=p.h;loadPart('eid',()=>EID&&eidTick());}
 }
-const hijriMonthNow=raw=>{if(raw)return hijriOf(new Date()).m;const p=riyadhParts();return houseHijri(dayNo(p.y,p.mo,p.d)).m;};
+const hijriMonthNow=raw=>raw?hijriOf(new Date()).m:hijriToday().m;
 function tickOccasion(){
 const elL=document.getElementById('occ-label'),
 elD=document.getElementById('occ-days'),
@@ -2308,9 +2327,9 @@ setHTML(elD,'<span class="txt">كل عام والوطن بخير</span>');
 setText(elS,'');
 return;
 }
-if(hijriMonthNow()===9&&PRAYERS.length){
-const rp=riyadhParts();
-const mins=rp.h*60 + rp.mi + rp.s/60;
+const rp=riyadhParts(),mins=rp.h*60 + rp.mi + rp.s/60,sunset=PRAYERS.find(p=>p.key==='Maghrib'),fast=hijriMonthNow()===9&&!!sunset;
+const late=fast&&hijriToday(1).m!==9&&mins>=sunset.h*60 + sunset.mi;
+if(fast&&!late){
 const fajr=PRAYERS.find(p=>p.key==='Fajr');
 const maghrib=PRAYERS.find(p=>p.key==='Maghrib');
 const fajrM=fajr.h*60 + fajr.mi,maghribM=maghrib.h*60 + maghrib.mi;
@@ -2325,7 +2344,7 @@ setHTML(elD,at.t +(at.u?' <span class="unit">'+ at.u +'</span>':''));
 setHTML(elS,'بعد <b>'+ humanRemaining(Math.max(0,Math.round((targetM - mins)*60)))+'</b>');
 return;
 }
-const oc=occasionNow();
+const oc=occasionNow(late);
 if(!oc){setText(elL,'');setText(elD,'—');setText(elS,'');return;}
 const o=oc.o;
 setText(elL,o.name +(o.year?' '+ ar(oc.hy):''));
@@ -2336,7 +2355,7 @@ return;
 }
 setHTML(elD,ar(oc.days)+' <span class="unit">'+ unitOf(oc.days,UNIT.day)+'</span>');
 setHTML(elS,esc(gregFmt({timeZone:'UTC',weekday:'long',day:'numeric',month:'long'})
-.format(new Date(Date.UTC(oc.y,oc.mo-1,oc.d,12))).replace('،','')+ SEP + OCC_TEXT.expected)
+.format(new Date(Date.UTC(oc.y,oc.mo-1,oc.d,12))).replace('،','')+(dayNo(oc.y,oc.mo,oc.d)===EID_SAID?'':SEP + OCC_TEXT.expected))
 +(o.note?'<div class="note">'+ esc(o.note)+'</div>':''));
 }
 const TEAM_AR={"Al-Hilal":"الهلال","Al-Hazem":"الحزم","Al-Nassr":"النصر","Al-Ittihad":"الاتحاد","Al-Ahli":"الأهلي","Al-Shabab":"الشباب","Al-Taawoun":"التعاون","Al-Ettifaq":"الاتفاق","Al-Fateh":"الفتح","Al-Riyadh":"الرياض","Damac":"ضمك","Al-Khaleej":"الخليج","Al-Fayha":"الفيحاء","Al-Okhdood":"الأخدود","Al-Qadsiah":"القادسية","Al-Kholood":"الخلود","Neom":"نيوم","Al-Najma":"النجمة","Saudi Arabia":"السعودية","Al-Wehda":"الوحدة","Al-Raed":"الرائد","Abha":"أبها","Al-Taee":"الطائي","Al-Orobah":"العروبة","Al-Wahda":"الوحدة","Al-Batin":"الباطن","Al-Faisaly":"الفيصلي","Al-Adalah":"العدالة","Al-Jabalain":"الجبلين","Al-Ain":"العين","Al-Hazm":"الحزم","Al-Tai":"الطائي","Ohod":"أحد","Al-Jandal":"الجندل","Al-Arabi":"العربي","Real Madrid":"ريال مدريد","Barcelona":"برشلونة","Atletico Madrid":"أتلتيكو مدريد","Manchester City":"مانشستر سيتي","Manchester United":"مانشستر يونايتد","Liverpool":"ليفربول","Arsenal":"آرسنال","Chelsea":"تشيلسي","Tottenham Hotspur":"توتنهام","Newcastle United":"نيوكاسل","Bayern Munich":"بايرن ميونخ","Borussia Dortmund":"دورتموند","Paris SG":"باريس سان جيرمان","Juventus":"يوفنتوس","AC Milan":"ميلان","Inter Milan":"إنتر ميلان","Al Ahly":"الأهلي المصري","Zamalek":"الزمالك","Real Sociedad":"ريال سوسيداد","Sevilla":"إشبيلية","Valencia":"فالنسيا","Villarreal":"فياريال","Athletic Bilbao":"أتلتيك بلباو","Real Betis":"ريال بيتيس","Girona":"جيرونا","Aston Villa":"أستون فيلا","West Ham United":"وست هام","Everton":"إيفرتون","Brighton and Hove Albion":"برايتون","Leicester City":"ليستر سيتي","Nottingham Forest":"نوتنغهام فورست","Wolverhampton Wanderers":"وولفرهامبتون","Crystal Palace":"كريستال بالاس","Fulham":"فولهام","Brentford":"برينتفورد","Bournemouth":"بورنموث","Bayer Leverkusen":"باير ليفركوزن","RB Leipzig":"لايبزيغ","Eintracht Frankfurt":"آينتراخت فرانكفورت","VfB Stuttgart":"شتوتغارت","Borussia Monchengladbach":"بوروسيا مونشنغلادباخ","Schalke 04":"شالكه","Napoli":"نابولي","AS Roma":"روما","Lazio":"لاتسيو","Atalanta":"أتالانتا","Fiorentina":"فيورنتينا","Marseille":"مارسيليا","Lyon":"ليون","Monaco":"موناكو","Lille":"ليل","Nice":"نيس","Benfica":"بنفيكا","Porto":"بورتو","Sporting CP":"سبورتينغ لشبونة","Ajax":"أياكس","PSV Eindhoven":"آيندهوفن","Feyenoord":"فينورد","Galatasaray":"غلطة سراي","Fenerbahce":"فنربخشة","Besiktas":"بشكتاش","Trabzonspor":"طرابزون سبور","Celtic":"سلتيك","Rangers":"رينجرز","Inter Miami":"إنتر ميامي","LA Galaxy":"لوس أنجلوس جالاكسي","Al Ain":"العين","Shabab Al-Ahli":"شباب الأهلي","Al Wahda":"الوحدة الإماراتي","Al Jazira":"الجزيرة","Sharjah":"الشارقة","Al Wasl":"الوصل","Al Sadd":"السد","Al Duhail":"الدحيل","Al Rayyan":"الريان","Al Gharafa":"الغرافة","Al Arabi":"العربي","Al Kuwait":"الكويت","Al Qadsia":"القادسية الكويتي","Pyramids":"بيراميدز","Wydad Casablanca":"الوداد","Raja Casablanca":"الرجاء","Esperance":"الترجي","Al Faisaly":"الفيصلي الأردني","Al Wehdat":"الوحدات","Al Shorta":"الشرطة","Al Zawraa":"الزوراء","Persepolis":"برسبوليس","Esteghlal":"استقلال","Ulsan HD":"أولسان","Urawa Red Diamonds":"أوراوا","Japan":"اليابان","South Korea":"كوريا الجنوبية","Australia":"أستراليا","Iran":"إيران","Iraq":"العراق","Qatar":"قطر","United Arab Emirates":"الإمارات","Kuwait":"الكويت","Bahrain":"البحرين","Oman":"عُمان","Jordan":"الأردن","Syria":"سوريا","Lebanon":"لبنان","Palestine":"فلسطين","Yemen":"اليمن","Egypt":"مصر","Morocco":"المغرب","Algeria":"الجزائر","Tunisia":"تونس","China":"الصين","Uzbekistan":"أوزبكستان","Indonesia":"إندونيسيا","Al-Anwar":"الأنوار","Al-Bukiryah":"البكيرية","Al-Jel":"الجيل","Al-Jeel":"الجيل","Al-Najma Unaizah":"النجمة","Al-Akhdoud":"الأخدود","Al-Zulfi":"الزلفي","Jeddah":"جدة","Al-Ula":"العلا","Al-Diriyah":"الدرعية","Al-Safa":"الصفا","Al-Jubail":"الجبيل","Hajer":"هجر","Al-Qaisumah":"القيصومة","Al-Kawkab":"الكوكب","Al-Sahel":"الساحل","Al-Washm":"الوشم","Al-Nahda":"النهضة","Al-Taawon":"التعاون","Damac FC":"ضمك","Al-Riyadh SC":"الرياض","Al-Khaleej Saihat":"الخليج","Al-Fayha FC":"الفيحاء","Al-Ittihad Jeddah":"الاتحاد","Al-Ahli Jeddah":"الأهلي","Al-Ahli Saudi":"الأهلي","Al-Nassr Riyadh":"النصر","Al-Shabab Riyadh":"الشباب","Al-Ettifaq Dammam":"الاتفاق","Al-Qadisiyah":"القادسية","Ittihad FC":"الاتحاد","Al-Ittihad Club (Jeddah)":"الاتحاد","Al-Ittihad Club Saudi Arabia":"الاتحاد","Al-Ittihad Football Club":"الاتحاد","Al Ittihad FC":"الاتحاد","Ohod Club":"أحد","Ohod Saudi Football Club":"أحد","Ohob Club":"أحد","Ohud Medina":"أحد","Al Ahli Jeddah":"الأهلي","Al Ahli Saudi FC":"الأهلي","Al Ahli FC":"الأهلي","Al-Ahli Saudi FC":"الأهلي","Al Ahli Saudi":"الأهلي","Al Ahli Jeddah FC":"الأهلي","Al Ahli Football Club":"الأهلي","Al Ahli Sports Club":"الأهلي","Al-Wehda FC":"الوحدة","Al Wehda FC":"الوحدة","Al-Khaleej FC":"الخليج","Al-Khaleej Club of Saihat":"الخليج","Khaleej FC":"الخليج","Ettifaq Dammam":"الاتفاق","Al-Ettifaq Club":"الاتفاق","Ettifaq FC":"الاتفاق","Al-Ettifaq FC":"الاتفاق","Al Shabab":"الشباب","Al Shabab Club":"الشباب","Al Shabab FC":"الشباب","Al-Shabab Football Club":"الشباب","Al Tuhami Club":"التهامي","Al-Safa Club":"الصفا","Al Safa FC":"الصفا","Al-Nahda Club (Saudi Arabia)":"النهضة","Hajer FC":"هجر","Hajer Club":"هجر","Al-Feiha FC":"الفيحاء","Al-Fayha Club":"الفيحاء","Al-Ansar FC (Saudi Arabia)":"الأنصار","Al-Ansar":"الأنصار","Al Raed S.FC":"الرائد","Al-Ra'ed":"الرائد","Al-Raed FC":"الرائد","Al Nassr Football Club":"النصر","Al-Nassr F.C.":"النصر","Al Nassr":"النصر","Al-Nassr FC":"النصر","Al Nassr FC":"النصر","Al-Taawoun FC":"التعاون","Al-Taawon FC":"التعاون","Al Taawoun FC":"التعاون","Al-Hedaya Club":"الهداية","Al-Majd Club":"المجد","Al-Hilal Saudi Club":"الهلال","Al Hilal":"الهلال","Al Hilal SC":"الهلال","Al Hilal SFC":"الهلال","Al-Hilal SFC":"الهلال","Al Hilal Saudi Club":"الهلال","Al-Hilal SC":"الهلال","Al-Hazem FC":"الحزم","Al Hazem SC":"الحزم","Al Fateh SC":"الفتح","Al-Arabi SC (Saudi Arabia)":"العربي","Al-Jabalain Club":"الجبلين","Al Jabalain":"الجبلين","Al-Watani":"الوطني","Al-Watani Club":"الوطني","Al-Najma SC (Saudi Arabia)":"النجمة","Bisha FC":"بيشة","Al-Tai FC":"الطائي","Al-Bukiryah FC":"البكيرية","Al-Sharq Club":"الشرق","Sharq COD":"الشرق","Munief SC":"منيف","Al-Shoalah":"الشعلة","Al-Shoulla FC":"الشعلة","Al-Salam Saudi Club":"السلام","Al-Omran Club":"العمران","Category:Al-Omran Club players":"العمران","Baish Club":"بيش","Tuwaiq Club":"طويق","Al-Badaya Club":"البدائع","Neom SC":"نيوم","Neom Sports Club":"نيوم","Al-Suqoor Club":"نيوم","Al Jubail Club":"الجبيل","Al-Jubail Club":"الجبيل","Abha Club":"أبها","Radwa Club":"رضوى","Al-Jazira Club":"الجزيرة","Al-Washm Club":"الوشم","AlQadsiah":"القادسية","Al-Qadsiah FC":"القادسية","Qadsiah FC":"القادسية","Al-Qadsiah Saudi Club of Kings":"القادسية","Al-Qadsiah SC":"القادسية","Qadsiah SC":"القادسية","Al Qadsiah FC":"القادسية","Al-Qadsiah Saudi Club":"القادسية","AlQadsiah SC":"القادسية","Jeddah Club":"جدة","Al-Ibtisam Club":"الابتسام","Heraa FC":"حراء","Okaz Club":"عكاظ","Al-Alameen Club":"العلمين","Al-Kawkab FC":"الكوكب","Al Kawkab Football Club":"الكوكب","Al Kawkab FC":"الكوكب","Al-Zulfi FC":"الزلفي","Al-Qaisumah FC":"القيصومة","Al-Kholood Club":"الخلود","Al-Yarmuk Club (Saudi Arabia)":"اليرموك","Mudhar Club":"مضر","Al-Noor FC":"النور","Al-Ard Club":"العرض","Al-Hamadah Club":"الحمادة","Al-Taqadom FC":"التقدم","Damac Club":"ضمك","Al-Anwar Club":"الأنوار","Al-Thoqbah Club":"الثقبة","Al-Amjad F.C.":"الأمجاد","Al-Qala Club":"القلعة","Al-Jewaa Club":"الجواء","Sajir Club":"ساجر","Sajer FC":"ساجر","Al-Houra FC":"الحوراء","Al-Houra Club":"الحوراء","Al-Zayton Club":"الزيتون","Al-Orobah F.C.":"العروبة","Al-Orobah FC":"العروبة","Al-Mujazzal Club":"المجزل","Al-Qurayat Club":"القريات","Al-Lewaa Club":"اللواء","Wej Sports Club":"وج","Weg SC":"وج","Wej SC":"وج","Al-Hait Club":"الحائط","Al Hait Club":"الحائط","Al Dera'a FC":"الدرع","Al-Dera'a FC":"الدرع","Sudair Club":"سدير","Al-Diriyah Club":"الدرعية","Diriyah Club":"الدرعية","Al-Hada Club":"الهدى","Al-Jeel Club":"الجيل","Al-Rawdhah Club":"الروضة","Al-Rawdah Club":"الروضة","Al-Nojoom FC":"النجوم","Al-Waad FC":"الوعد","Arar FC":"عرعر","Arar F.C.":"عرعر","Al-Areen Club":"العرين","Hetten FC":"حطين","Al Okhdood":"الأخدود","Al-Okhdood Club":"الأخدود","Al Okhdood Club":"الأخدود","Sharurah Club":"شرورة","Al Bahah Club":"الباحة","Al-Jandal SC":"الجندل","Al Jandal Club":"الجندل","Afif FC":"عفيف","Al-Tasamoh FC":"القنفذة","Al-Tasamoh FC (Saudi)":"القنفذة","Al-Khaldi Club":"الخالدي","Al-Mehmal Club":"المحمل","Al-Qarah FC (Saudi)":"القارة","Al-Qarah FC":"القارة","Al-Muzahimiyyah Club":"المزاحمية","Al-Muzahmiyya Club":"المزاحمية","Al-Tadamon Club":"التضامن","Najd FC":"نجد","Al-Sarawat FC":"السروات","Al-Qotah Club (Saudi)":"الغوطة","Al-Gottah FC":"الغوطة","Al-Sir Club":"السر","Qaryat Al-Ulya Club":"قرية العليا","Artawi Al-Raqas Club":"الأرطاوي","Al-Muheet SC":"المحيط","Al-Waseel Club":"الوصيل","Al-Tobad Club":"التوباد","Al-Wadi Al-Akhdar Club":"الوادي","Al Oyoon FC":"العيون","Al-Ain FC (Saudi Arabia)":"العين","Al-Ain FC":"العين","Kumait FC":"كميت","Al Entsar FC":"الانتصار","Al-Entesar Club":"الانتصار","Jubbah Club":"جبة","Jubbah FC":"جبة","Al-Aghar Club":"الأغر","Mossdah FC":"مصدة","Al-Khuwaildiyah FC":"الخويلدية","Al-Ghazwa Club":"الغزوة","Al Ghazwah FC":"الغزوة","Al-Sadd FC":"السد","Al-Sadd FC (Saudi Arabia)":"السد","Thahlan Club":"ثهلان","Al Batin FC":"الباطن","Al-Sahel FC":"الساحل","Al-Sahel SC (Saudi Arabia)":"الساحل","Ras Tanura SC":"رأس تنورة","Al-Asyah FC":"الأسياح","Jerash FC":"جرش","Jarash Club":"جرش","Al-Shaheed FC":"الشهيد","Al Selmiyah Club":"السلمية","Al-Rayyan Club":"الريان","Al-Rayyan Club (Saudi Arabia)":"الريان","Al-Hejaz Club":"الحجاز","Al Hejaz Club":"الحجاز","Al-Taraf Club":"الطرف","Najran S.FC":"نجران","Najran Sport Club":"نجران","Najran SC":"نجران","Al-Sawari Club":"الصواري","Al-Helaliah FC":"الهلالية","Feid SC":"فيد","Al-Ula FC":"العلا","Al-Ula Club":"العلا","Al-Bateen SC":"البطين","Al-Taraji Club":"الترجي","Al-Shurooq Club":"الشروق","Al-Fursan Club":"الفرسان","Al-Sahari Club":"الصحاري","Sdoos Club":"سدوس","Ushaiger Club":"أشيقر","Al-Khabra Club":"الخبراء","Duba Club":"ضباء","Al-Maseef SC":"المصيف","Al-Qous FC":"القوس","Al-Qaws Club":"القوس","Al-Nairyah Club":"النعيرية","Al-Adalh FC":"العدالة","Al Adalah Club":"العدالة","Al-Saqer FC":"الصقر","Al-Saqr Club":"الصقر","Qafar Club":"قفار","Tayma Club":"تيماء","Al-Entelaq FC":"الانطلاق","Al-Lith Club":"الليث","Al-Farouk Club":"الفاروق","Al-Dahab Club":"الذهب","Almaa Club":"ألمع","Tabarjal SC":"طبرجل","Al-Qwarah Club":"القوارة","Al-Watan FC":"الوطن","Sameera FC":"سميراء","Al-Fao Club":"الفاو","Qilwah Club":"قلوة","Haql Club":"حقل","Khaybar SC":"خيبر","Hubuna SC":"حبونا","Al-Bajadiyah FC":"البجادية","Al-Ashaa Club":"بقيق","Al-Aqeeq FC":"النخل","Dhamk":"ضمك","Al-Arabi Al-Saudi":"العربي","Mallorca":"مايوركا","Cremonese":"كريمونيزي","Genoa":"جنوى","Lecce":"ليتشي","Sassuolo":"ساسولو","Freiburg":"فرايبورغ","Hoffenheim":"هوفنهايم","Stuttgart":"شتوتغارت","Angers":"أنجيه","Auxerre":"أوكسير","Brest":"بريست","Le Havre":"لوهافر","Lens":"لانس","Nantes":"نانت","Rennes":"رين","Strasbourg":"ستراسبورغ","AVS":"آفس","Estoril Praia":"إستوريل","Tondela":"تونديلا","Excelsior":"إكسلسيور","Groningen":"خرونينغن","Heerenveen":"هيرنفين","Willem II":"فيليم الثاني","Amed":"آمد","Gaziantep":"غازي عنتاب","Göztepe":"غوزتبه","Konyaspor":"قونيا سبور","Rizespor":"ريزه سبور","Çorum":"تشوروم","Al-Mokawloon al-Arab":"المقاولون العرب","National Bank of Egypt":"البنك الأهلي المصري","Petrojet":"بتروجت","Smouha":"سموحة","Tala'ea El Gaish":"طلائع الجيش","Ajman":"عجمان","Al Bataeh":"البطائح","Al Nasr":"النصر الإماراتي","Dibba Al-Fujairah":"دبا الفجيرة","Hatta":"حتا","Khorfakkan":"خورفكان","Al-Ahli Doha":"الأهلي القطري","Al-Shahaniya":"الشحانية","Atlanta Hawks":"أتلانتا هوكس","Boston Celtics":"بوسطن سلتيكس","Brooklyn Nets":"بروكلين نتس","Charlotte Hornets":"شارلوت هورنتس","Chicago Bulls":"شيكاغو بولز","Cleveland Cavaliers":"كليفلاند كافالييرز","Dallas Mavericks":"دالاس مافريكس","Denver Nuggets":"دنفر ناغتس","Detroit Pistons":"ديترويت بيستونز","Golden State Warriors":"غولدن ستيت ووريورز","Houston Rockets":"هيوستن روكتس","Indiana Pacers":"إنديانا بيسرز","Los Angeles Clippers":"لوس أنجلوس كليبرز","Los Angeles Lakers":"لوس أنجلوس ليكرز","Memphis Grizzlies":"ممفيس غريزليز","Miami Heat":"ميامي هيت","Milwaukee Bucks":"ميلووكي باكس","Minnesota Timberwolves":"مينيسوتا تيمبروولفز","New Orleans Pelicans":"نيو أورليانز بيليكانز","New York Knicks":"نيويورك نيكس","Oklahoma City Thunder":"أوكلاهوما سيتي ثاندر","Orlando Magic":"أورلاندو ماجيك","Philadelphia 76ers":"فيلادلفيا سفنتي سيكسرز","Phoenix Suns":"فينيكس صنز","Portland Trail Blazers":"بورتلاند تريل بليزرز","Sacramento Kings":"ساكرامنتو كينغز","San Antonio Spurs":"سان أنتونيو سبيرز","Toronto Raptors":"تورونتو رابتورز","Utah Jazz":"يوتا جاز","Washington Wizards":"واشنطن ويزاردز","Arizona Cardinals":"أريزونا كاردينالز","Atlanta Falcons":"أتلانتا فالكونز","Baltimore Ravens":"بالتيمور رافنز","Buffalo Bills":"بافالو بيلز","Carolina Panthers":"كارولاينا بانثرز","Chicago Bears":"شيكاغو بيرز","Cincinnati Bengals":"سينسيناتي بنغلز","Cleveland Browns":"كليفلاند براونز","Dallas Cowboys":"دالاس كاوبويز","Denver Broncos":"دنفر برونكوس","Detroit Lions":"ديترويت لايونز","Green Bay Packers":"غرين باي باكرز","Houston Texans":"هيوستن تكسانز","Indianapolis Colts":"إنديانابوليس كولتس","Jacksonville Jaguars":"جاكسونفيل جاغوارز","Kansas City Chiefs":"كانساس سيتي تشيفز","Las Vegas Raiders":"لاس فيغاس رايدرز","Los Angeles Chargers":"لوس أنجلوس تشارجرز","Los Angeles Rams":"لوس أنجلوس رامز","Miami Dolphins":"ميامي دولفينز","Minnesota Vikings":"مينيسوتا فايكينغز","New England Patriots":"نيو إنجلاند باتريوتس","New Orleans Saints":"نيو أورليانز سينتس","New York Giants":"نيويورك جاينتس","New York Jets":"نيويورك جتس","Philadelphia Eagles":"فيلادلفيا إيغلز","Pittsburgh Steelers":"بيتسبرغ ستيلرز","San Francisco 49ers":"سان فرانسيسكو فورتي ناينرز","Seattle Seahawks":"سياتل سي هوكس","Tampa Bay Buccaneers":"تامبا باي بوكانيرز","Tennessee Titans":"تينيسي تايتنز","Washington Commanders":"واشنطن كوماندرز","LA Clippers":"لوس أنجلوس كليبرز","LA Lakers":"لوس أنجلوس ليكرز","LA Chargers":"لوس أنجلوس تشارجرز","LA Rams":"لوس أنجلوس رامز"};
@@ -2356,7 +2375,7 @@ localStorage.setItem('teamData',JSON.stringify({at:Date.now(),m:k(MATCHES),r:k(R
 let MATCH_RETRIED=false;
 let MATCH_OK_AT=0,MATCH_FAIL_AT=0;
 const FIRST_FAILS_SHOWN=2,firstRetryMs=n=>n<FIRST_FAILS_SHOWN?Math.min(15000,CONFIG.retryMs):CONFIG.retryMs;
-let MATCH_FAILS=0,WEEK_FAILS=0;
+let MATCH_FAILS=0,WEEK_FAILS=0,MATCH_T=0,WEEK_T=0;
 try{MATCH_OK_AT=+localStorage.getItem(LS.matches)||0;}catch(e){}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const BUSY={};
@@ -3039,7 +3058,8 @@ answered +=(await arch).reduce((a,b)=>a + b,0);
 try{localStorage.setItem('archTeams',JSON.stringify(Object.fromEntries(CONFIG.teamIds.filter(i=>ARCH_T[i]).map(i=>[i,ARCH_T[i]]))));}catch(e){}
 if(!answered&&(CONFIG.teamIds.length||CONFIG.leagues.length)){
 MATCH_FAIL_AT=Date.now();
-if(!MATCHES_LOADED)setTimeout(loadMatches,firstRetryMs(++MATCH_FAILS));
+clearTimeout(MATCH_T);
+if(!MATCHES_LOADED)MATCH_T=setTimeout(loadMatches,firstRetryMs(++MATCH_FAILS));
 renderMatches();renderPanel(false,'matches');renderSlot();
 return;
 }
@@ -3232,7 +3252,8 @@ const cdRows=()=>countdownList().slice(0,4).map((x,i)=>OLD_LOOK?tdRow(cdLabel(x)
 const khLeft=n=>(n===1?'باقي جزء واحد':n===2?'باقي جزأين':n>2&&n<11?'باقي %s أجزاء':'باقي %s جزء').replace('%s',ar(n));
 const khAt=d=>Date.parse(d +'T12:00:00Z');
 const khDay=d=>khAt(d)?gregFmt({timeZone:'UTC',day:'numeric',month:'long'}).format(khAt(d)):'';
-const khGoal=(g,d)=>khAt(d)>=cdToday()?g[0]==='r'?'إلى نهاية رمضان':'إلى %s'.replace('%s',khDay(d)):'';
+function khLast(n){for(let k=0;k<=4;k++)for(const d of k?[n - k,n + k]:[n])if(houseHijri(d).m===9&&houseHijri(d + 1).m===10)return d;return n;}
+const khGoal=(g,d)=>(g[0]==='r'&&khAt(d)?khLast(Math.floor(khAt(d)/ 864e5))*864e5 + 432e5:khAt(d))>=cdToday()?g[0]==='r'?'إلى نهاية رمضان':'إلى %s'.replace('%s',khDay(d)):'';
 const khRing=n=>`<svg class="khr" viewBox="-105 -105 210 210">${'x'.repeat(30).replace(/x/g,(_,i)=>`<line y1="-72" y2="-98" transform="rotate(${12*i})"${i<n?' class="on"':''}/>`)}</svg>`;
 function khWords(){
 const k=CONFIG.khatma||{};
@@ -3512,7 +3533,8 @@ add(s,e,false);
 const whole=answered>0&&failed===0;
 if(!whole&&!(answered>0&&!WEEK_POOL.length&&out.length)){
 WEEK_FAIL_AT=Date.now();
-if(!WEEK_OK_AT)setTimeout(loadWeek,firstRetryMs(++WEEK_FAILS));
+clearTimeout(WEEK_T);
+if(!WEEK_OK_AT)WEEK_T=setTimeout(loadWeek,firstRetryMs(++WEEK_FAILS));
 renderPanel(false,'shows');
 return;
 }
@@ -5007,10 +5029,28 @@ Promise.race([fonts,new Promise(r=>setTimeout(r,OPENS?3000:800))])
 .then(()=>{document.documentElement.classList.add('ready');if(OPENS)opened();});
 }
 let OPENS=false;
+let OPEN_PHOTO='',OPEN_KEPT=null;
+const OPEN_PHOTO_MS=25000,OPEN_KEEP_MS=8000,OPEN_KEEP_GAP_MS=600000;
+function openPhoto(){
+try{OPEN_PHOTO=window.UrtvNative.openingPhoto?String(window.UrtvNative.openingPhoto()||''):'';}catch(e){}
+if(OPEN_PHOTO)setTimeout(()=>{OPEN_PHOTO='';applyBackground(true);},OPEN_PHOTO_MS);
+}
+const photoShade=ph=>{const veil=document.querySelector('.veil');return[(1 -(1 -(+ph.style.getPropertyValue('--pdim')||0))*(1 - CONFIG.wallDim / 100)).toFixed(2),!!veil&&getComputedStyle(veil).display!=='none'];};
+const photoUrl=ph=>(/url\(["']?(.*?)["']?\)$/.exec(ph.style.backgroundImage)||[])[1]||'';
+function openPhotoNext(){
+if(OPEN_KEPT===null||!window.UrtvNative.openingNext)return;
+clearTimeout(openPhotoNext.t);
+openPhotoNext.t=setTimeout(()=>{
+const ph=document.querySelector('.photo');
+OPEN_KEPT=Date.now();
+try{window.UrtvNative.openingNext(photoUrl(ph),...photoShade(ph));}catch(e){}
+},Math.max(OPEN_KEEP_MS,OPEN_KEPT + OPEN_KEEP_GAP_MS - Date.now()));
+}
 const OPEN_LAST_MS=9000,FRESH_MS=8000;
 const LOADING='جاري التحميل…';
 function openingStart(){
 OPENS=true;
+openPhoto();
 document.documentElement.classList.add('opens','fresh',...(CONFIG.wxAt==='off'?[]:['wxroom']));
 setTimeout(reveal,OPEN_LAST_MS);
 waitLook();
@@ -5025,15 +5065,15 @@ document.querySelectorAll('.markets .mk').forEach(e=>e.classList.toggle('wait',!
 }
 async function opened(){
 for(let i=0;!tickClock.n;i++){if(i>40)return;await new Promise(r=>setTimeout(r,250));}
-const ph=document.querySelector('.photo'),url=(/url\(["']?(.*?)["']?\)$/.exec(ph.style.backgroundImage)||[])[1]||'',wait=ms=>new Promise(r=>setTimeout(r,ms));
+const ph=document.querySelector('.photo'),url=photoUrl(ph),wait=ms=>new Promise(r=>setTimeout(r,ms));
 try{if(url){const i=new Image();i.src=url;await Promise.race([i.decode(),wait(1500)]);}}catch(e){}
 await Promise.race([new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))),wait(300)]);
 let clock='';
 try{clock=clockPlace();}catch(e){}
-const dark=1 -(1 -(+ph.style.getPropertyValue('--pdim')||0))*(1 - CONFIG.wallDim / 100),veil=document.querySelector('.veil');
 document.documentElement.classList.add('in');
 setTimeout(()=>document.documentElement.classList.remove('opens','in'),3000);
-try{window.UrtvNative.pageReady(clock,url,dark.toFixed(2),!!veil&&getComputedStyle(veil).display!=='none');}catch(e){}
+try{window.UrtvNative.pageReady(clock,url,...photoShade(ph));}catch(e){}
+OPEN_KEPT=0;
 }
 function clockPlace(){
 const W=innerWidth,H=innerHeight,box=e=>e.getBoundingClientRect(),f=v=>(+v.toFixed(5)).toString(),el=q=>document.querySelector(q);
@@ -5067,14 +5107,14 @@ function showBackground(url,b){
 const ph=document.querySelector('.photo');
 reveal();
 if(!ph)return;
-const next="url('"+ url +"')";
-if(ph.style.backgroundImage===next)return;
+if(photoUrl(ph)===url)return;
 photoOver(ph);
-ph.style.backgroundImage=next;
+ph.style.backgroundImage="url('"+ url +"')";
 ph.style.setProperty('--pdim',(1 -(b.d||0.95)).toFixed(2));
 ph.classList.remove('settle');void ph.offsetWidth;ph.classList.add('settle');
 cardBlurLater(url);
 if(CONFIG.design==='clean'&&!CONFIG.widget)sdPhoto();
+if(OPENS)openPhotoNext();
 const cr=document.getElementById('credit');
 if(cr)cr.textContent=b.c?'الصورة: '+ b.c:'';
 setText(document.getElementById('place'),CONFIG.place&&!CONFIG.widget?(document.documentElement.lang==='en'&&b.pe)||b.p||'':'');
@@ -5224,9 +5264,10 @@ if(!only){
 const ours=night?NIGHTS.map(b=>({url:b.u,b,bundled:true})):!CONFIG.ours?[]:set.length?set.map(b=>({url:PHOTO_BASE + b.f,b})):mine.length?BGS.map(b=>({url:b.u,b,bundled:true})):[];
 pool=ours.concat(mine);
 }
-if(!pool.length){showBackground(local.u,local);return;}
+const first=OPEN_PHOTO&&(pool.find(x=>x.url===OPEN_PHOTO)||!only&&!night&&(CONFIG.ours||!pool.length)&&BGS.map(b=>({url:b.u,b,bundled:true})).find(x=>x.url.endsWith(OPEN_PHOTO)));
+if(!pool.length){if(first)showBackground(first.url,first.b);else showBackground(local.u,local);return;}
 const shuf=(a,seed)=>{const r=a.slice();let x=(seed + 1)*2654435761>>>0||1;for(let i=r.length - 1;i>0;i--){x=(x*1664525 + 1013904223)>>>0;const j=x%(i + 1);[r[i],r[j]]=[r[j],r[i]];}return r;};
-const pick=(only?pool:shuf(pool,Math.floor(slot / pool.length)))[slot%pool.length],url=pick.url,b=pick.b;
+const pick=first||(only?pool:shuf(pool,Math.floor(slot / pool.length)))[slot%pool.length],url=pick.url,b=pick.b;
 if(mine.includes(pick)){showOwn(pick,mine,local);return;}
 if(pick.bundled){showBackground(url,b);return;}
 let done=false;
@@ -6602,7 +6643,7 @@ let lastDay=FMT_DATE.format(new Date());
 setInterval(()=>{
 const d=FMT_DATE.format(new Date());
 if(d!==lastDay){
-lastDay=d;tickDates();tickOccasion();renderPanel(false);schoolNext();
+lastDay=d;prayersNewDay();tickDates();tickOccasion();renderPanel(false);schoolNext();
 later(()=>{loadPhotoIndex().then(()=>applyBackground(true));loadPrayers();if(NEEDS_MATCHES)loadMatches();if(USES('shows'))loadWeek();loadWeather();});
 }
 },60*1000);
@@ -6655,7 +6696,7 @@ if(USES('verse'))loadTafsir();
 if(USES('countdown'))loadSchool();
 cardTimers();
 let lastDay=riyadhDayNumber();
-setInterval(()=>{if(riyadhDayNumber()!==lastDay){lastDay=riyadhDayNumber();schoolNext();renderPanel(false);if(USES('prayers')||USES('prayerrow')||USES('adhkar'))later(loadPrayers);}},60*1000);
+setInterval(()=>{if(riyadhDayNumber()!==lastDay){lastDay=riyadhDayNumber();prayersNewDay();schoolNext();renderPanel(false);if(USES('prayers')||USES('prayerrow')||USES('adhkar'))later(loadPrayers);}},60*1000);
 reveal();
 }
 document.addEventListener('keydown',e=>{

@@ -72,6 +72,11 @@
         android:protectionLevel="signature" />
     <!-- held too: the screensaver sends LOOK_CHANGED to the home only if the home holds it (without it Android drops it: the home waited for the minute) -->
     <uses-permission android:name="sa.urtv.home.LOOK" />
+    <!-- R-784: what this app tells itself on Android 12 and older (InternalReceivers): declared and held by this app alone, so no other app can send it -->
+    <permission
+        android:name="sa.urtv.home.INTERNAL"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="sa.urtv.home.INTERNAL" />
 
     <!-- «تحديث تلفزيوني»: only our two apps (same signing key) may open the update screen -->
     <permission

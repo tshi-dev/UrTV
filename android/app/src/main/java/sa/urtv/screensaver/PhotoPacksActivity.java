@@ -31,7 +31,7 @@ import java.util.Set;
 public class PhotoPacksActivity extends Activity {
     @Override
     protected void attachBaseContext(android.content.Context base) {
-        android.content.Context en = S.wrap(base);
+        android.content.Context en = S.wrap(ScreenFit.box(base));
         if (S.en()) { super.attachBaseContext(en); return; }
         android.content.res.Configuration c = new android.content.res.Configuration(en.getResources().getConfiguration());
         c.setLocale(new java.util.Locale("ar"));

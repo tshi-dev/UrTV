@@ -86,6 +86,16 @@ check("the clock's tick: the minute guard for Wi-Fi broadcasts, the settings rea
       "ClockTick.redraw(WifiManager.NETWORK_STATE_CHANGED_ACTION.equals(i.getAction()), clockDrawnAt, System.currentTimeMillis())" in tick
       and tick.index("clockReads.execute") < tick.index("ConfigSnapshot.read(app)") < tick.index("runOnUiThread") < tick.index("updateClock();")
       and "if (isDestroyed() || !resumed) return;" in tick and "clockDrawnAt = ms;" in ma and "clockReads.shutdownNow();" in ma)
+# R-771: the read above has no end when the other app hangs, and one reader waits behind the other (LastGood's lock)
+late = ma[ma.find("private final Runnable clockLate = () -> {"):]
+late = late[:late.index("\n    };\n")] if late.startswith("private final Runnable") else ""
+ask = ma[ma.index("    private void updateClock() {"):]
+ask = ask[:ask.index("\n    }\n")]
+check("R-771: the minute that waits for the screensaver's answer is drawn after a moment from the last one known, never by asking: only in front, and only when the minute moved and nothing drew it",
+      "ClockTick.redraw(true, clockDrawnAt, System.currentTimeMillis())) return;" in late and "!this.resumed" in late and "ConfigSnapshot known = ConfigSnapshot.known();" in late
+      and "updateClock(known != null ? known : ConfigSnapshot.ui(this));" in late and "ConfigSnapshot.read(" not in late)
+check("R-771: …at every tick, before the question is asked", 0 <= tick.find("handler.postDelayed(clockLate, CLOCK_LATE_MS);") < tick.index("clockReads.execute"))
+check("R-771: …and on a return to the home while a question still waits", 0 <= ask.find("if (clockReading) clockLate.run();") < ask.index("if (clockReading) return;"))
 trim = ma[ma.index("public void onTrimMemory(int level)"):ma.index("private boolean wallTrimmed;")]
 check("onTrimMemory (hotfix 4.3): only when the system really asks, with another app in front (Ram.trimNow: LOW from UI_HIDDEN, MID from MODERATE, NORMAL never): the card page and both photos let go, a stand-in always kept; onResume shows a photo at once",
       "if (resumed || !Ram.trimNow(Ram.memory(this), level)) return;" in trim and "homeCard.destroy();" in trim and "thinWallpaper();" in trim and "wallFront.setImageBitmap(thumb)" in ma and "v.setImageDrawable(null);   // both photos" in ma

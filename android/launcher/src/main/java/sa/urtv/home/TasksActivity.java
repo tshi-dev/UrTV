@@ -180,7 +180,7 @@ public class TasksActivity extends Activity implements sa.urtv.home.phone.TextTa
     /** the provider's list: a cross-process query, only ever on the io thread */
     private static Tasks fetch(android.content.Context app) {
         Tasks r = new Tasks();
-        try (Cursor c = app.getContentResolver().query(TASKS, null, null, null, null)) {
+        try (Cursor c = !HomePage.providerIsOurs(app) ? null : app.getContentResolver().query(TASKS, null, null, null, null)) {
             if (c == null) return r;
             while (c.moveToNext()) {
                 r.texts.add(c.getString(1));
@@ -332,7 +332,7 @@ public class TasksActivity extends Activity implements sa.urtv.home.phone.TextTa
                 if (kind == ADD) {
                     ContentValues v = new ContentValues();
                     v.put("t", t);
-                    ok = app.getContentResolver().insert(TASKS, v) != null;
+                    ok = HomePage.providerIsOurs(app) && app.getContentResolver().insert(TASKS, v) != null;
                 } else {
                     boolean open = kind == DONE;
                     Tasks cur = id > 0 ? null : fetch(app);

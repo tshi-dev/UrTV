@@ -214,8 +214,8 @@ public final class GlassSource {
             if (!tmp.renameTo(f)) { tmp.delete(); return; }
             keep(c, photo);
             p.edit().putString("glass_key", key).putInt("glass_hi", b[0]).putInt("glass_lo", b[1]).commit();
-        } catch (java.io.IOException | RuntimeException ignored) {
-            // no backdrop this time: the screens keep the last one, or the solid colour
+        } catch (java.io.IOException | RuntimeException | OutOfMemoryError ignored) {
+            // no backdrop this time (R-772: also when the memory is short): the screens keep the last one, or the solid colour
         }
     }
 }

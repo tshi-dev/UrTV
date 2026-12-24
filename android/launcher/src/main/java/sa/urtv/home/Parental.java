@@ -4,6 +4,10 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.provider.Settings;
 import android.widget.Toast;
 
 import sa.urtv.home.tilawah.NowPlaying;
@@ -41,13 +45,29 @@ final class Parental {
     static synchronized PinStore pin(Context c) {
         if (store == null) {
             SharedPreferences p = prefs(c);
+            Context app = c.getApplicationContext();
             store = new PinStore(new PinStore.Backing() {
                 @Override public String get(String key) { return p.getString(key, null); }
-                @Override public void put(String key, String value) { p.edit().putString(key, value).commit(); }
+                @Override public void put(String key, String value) {
+                    p.edit().putString(key, value).commit();
+                    settleLater(store);
+                }
                 @Override public void remove(String key) { p.edit().remove(key).commit(); }
+                @Override public String start() {
+                    try { return String.valueOf(Settings.Global.getInt(app.getContentResolver(), Settings.Global.BOOT_COUNT, 0)); }
+                    catch (RuntimeException e) { return ""; }
+                }
             });
+            settleLater(store);   // a wait from before this process (or this start of the TV)
         }
         return store;
+    }
+
+    /** R-795: looks again when the wait after wrong tries (the remote's or the phone's) is over, and writes that down (PinStore.settle): turned off and on after it, the TV does not begin the wait again */
+    private static void settleLater(PinStore s) {
+        long wait = s.waitLeft(SystemClock.elapsedRealtime());
+        if (wait == 0 && s.fails() < PinStore.TRIES || HomeApp.rescue()) return;   // the rescue's process only reads the family's file (reread)
+        new Handler(Looper.getMainLooper()).postDelayed(() -> WORK.execute(() -> s.settle(SystemClock.elapsedRealtime())), wait);
     }
 
     static ParentalPolicy.State state(Context c) {
@@ -148,7 +168,7 @@ final class Parental {
     static String status(Context c) {
         ParentalPolicy.State s = state(c);
         PinStore store = pin(c);
-        long wait = store.waitLeft(System.currentTimeMillis());
+        long wait = store.waitLeft(SystemClock.elapsedRealtime());
         return "pin: " + (s.pinSet ? "set" : "not set")
                 + "\nlocked: " + ParentalPolicy.lockedLine(s)
                 + "\nkids mode: " + (s.kids ? "on" : "off") + (s.allowed.isEmpty() ? "" : " (" + s.allowed.size() + " apps allowed" + (s.pinSet ? "" : ", kept, nothing asks while there is no PIN") + ")")
@@ -189,7 +209,7 @@ final class Parental {
     }
 
     private static void ask(Activity a, PinPrompt.Before before, String name, String[] targets, Runnable allowed, Runnable cancelled) {
-        long wait = pin(a).waitLeft(System.currentTimeMillis());
+        long wait = pin(a).waitLeft(SystemClock.elapsedRealtime());
         if (wait > 0) {
             toast(a, tooMany(wait));
             cancelled.run();
@@ -203,13 +223,13 @@ final class Parental {
         // look answered after it closed is still a try, and the entry it gives up is settled once
         PinGate gate = new PinGate(pin(a), recovery);
         PinPrompt.Probe probe = !longer ? null : (four, answer) -> WORK.execute(() -> {
-            boolean right = gate.look(four, System.currentTimeMillis());
+            boolean right = gate.look(four, SystemClock.elapsedRealtime());
             a.runOnUiThread(() -> answer.accept(right));
         });
         PinPrompt.ask(a, S.t("أدخل الرمز"), name == null || name.isEmpty() ? S.t("هذا مقفل، يحتاج الرمز") : S.t("%s مقفل، يحتاج الرمز", S.tv(name)), before,
                 PinRecovery.LONGEST, probe, code ->
                 WORK.execute(() -> {
-                    PinStore.Result r = gate.submit(code, System.currentTimeMillis());
+                    PinStore.Result r = gate.submit(code, SystemClock.elapsedRealtime());
                     a.runOnUiThread(() -> {
                         if (a.isFinishing() || a.isDestroyed()) return;
                         if (r.kind == PinGate.RECOVER) {

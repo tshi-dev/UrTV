@@ -101,7 +101,7 @@ public final class CrashLoopStore {
     /** the process ends by a crash, or by StuckWatch before any page: counted and written now, on the caller's thread */
     static void crash(Context app) {
         CrashLoop s;
-        synchronized (LOCK) { s = (state != null ? state : read(app)).crashed(now(), asked); state = s; }
+        synchronized (LOCK) { s = (state != null ? state : read(app)).crashed(now(), asked && !passed); state = s; }
         synchronized (FILE_LOCK) { write(app, s); }
         if (bareStart && !asked) page(app, true);   // R-713: it died before any screen even without its extras: there is nothing left to leave out
     }
@@ -171,7 +171,7 @@ public final class CrashLoopStore {
                 first = false;
                 if (k == null) continue;
                 final long now = now(), at = now - Math.max(0, System.currentTimeMillis() - k[0]);
-                final byte[] page = e.getProcessStateSummary();   // front(): null where it was never told
+                final byte[] page = android.os.Build.VERSION.SDK_INT >= 30 ? e.getProcessStateSummary() : null;   // front(): null where it was never told
                 final boolean front = k[1] <= FOREGROUND && (page == null || page.length != 1 || page[0] != 0);
                 android.util.Log.i("UrTVCrash", (k[2] == android.app.ApplicationExitInfo.REASON_LOW_MEMORY ? "low-memory kill" : "ended, reason " + k[2]) + ", importance " + k[1]);
                 step(app, s -> s.lowMemoryKill(at, front, now));
@@ -183,6 +183,7 @@ public final class CrashLoopStore {
 
     /** R-713: the person closed the app, a permission was changed, an app was updated: nothing of ours failed */
     private static boolean fine(int reason) {
+        if (android.os.Build.VERSION.SDK_INT < 30) return false;
         return reason == android.app.ApplicationExitInfo.REASON_USER_REQUESTED || reason == android.app.ApplicationExitInfo.REASON_USER_STOPPED || reason == android.app.ApplicationExitInfo.REASON_PERMISSION_CHANGE
             || reason == 15 || reason == 16;   // PACKAGE_STATE_CHANGE, PACKAGE_UPDATED (Android 14's)
     }
@@ -208,6 +209,7 @@ public final class CrashLoopStore {
     /** the home screen opened (MainActivity.onCreate, not in safe mode): it must draw within CrashLoop.FRAME_MS */
     static void opened(Context c) {
         drewMarked = false;   // a second home screen in this process (the activity made again) is judged on its own first frame (4.4 review F8)
+        passed = false;
         final long now = now();
         step(c, s -> s.opened(now));
     }
@@ -231,6 +233,9 @@ public final class CrashLoopStore {
 
     /** the home screen was asked for in this process: from the first line of MainActivity.onCreate */
     static volatile boolean asked;
+
+    /** R-762: and it only passed the press on (HomeDoor: ours rests, or may not be the home): nothing of the home was made, so a death here is not the home's, nor the failed try after a repair */
+    static volatile boolean passed;
 
     static boolean suspect() { CrashLoop s = state; return s != null && s.suspect(now()); }
 
@@ -270,9 +275,17 @@ public final class CrashLoopStore {
         return s.baseFor(sa.urtv.home.setup.HomeState.boot(c), System.currentTimeMillis(), on) + on;
     }
 
-    /** R-715: the rescue's process, with the home's own ended: nothing counted, the next start is the one try after the repair, light for {@code lightMs} */
+    /**
+     * R-715: the rescue's process: nothing counted, the next start is the one try after the repair, light for {@code lightMs}. R-762: a home that came back meanwhile (Android starts it for the
+     * add-on's question, or its page again) has the old count in its memory: it would show the page of the failed home when our icon opens it. It is ended, and what it may have written is written over
+     */
     static void again(Context c, long lightMs) {
-        synchronized (FILE_LOCK) { CrashLoop s = read(c); write(c, s.again(clock(c, s) + lightMs)); }
+        synchronized (FILE_LOCK) {
+            CrashLoop s = read(c), fresh = s.again(clock(c, s) + lightMs);
+            write(c, fresh);
+            sa.urtv.home.setup.HomeCare.end(c);
+            write(c, fresh);
+        }
     }
 
     /** R-715: the light time is over and this home lived: the full one is drawn at this return (MainActivity) */

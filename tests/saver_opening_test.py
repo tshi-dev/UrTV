@@ -28,7 +28,13 @@ show = body(start, "private static void show(")
 check("the opening is in the window's first frame, before the page is made; a picture of the last start stands over it only when it has no clock of its own",
       show.index("box.addView(opening") < show.index("host.setContent(box);") < show.index("addPage(") and "coverOn = last != null && !opening.hasClock();" in show)
 check("what it reads is read on a thread", "SaverOpening.load(" in body(start, "static void begin(") and "SaverOpening.load(" not in show and "SaverOpening.keep(" in view.split("new Thread(() ->")[1][:80])
+check("R-792: the page is told whose soft copy the opening is, only while it is up, and the first start's picture is one of the app's own photos",
+      "String openingPhoto() { return SaverOpening.shown(); }" in bridge and 'shown = "";' in body(opening, "void leave(") and 'shown = s.soft == null ? "" : of;' in opening
+      and (ROOT / ("assets/backgrounds" + re.search(r'FIRST = "([^"]+)"', opening)[1])).is_file())
 check("the page is made under it", "box.addView(page, 0," in start)
+check("R-763: the page is made after the second frame (the first one is on the screen then), once, and a window that draws no second one does not keep it waiting",
+      show.index("if (++frames == 1) {") < show.index("box.post(opening::invalidate);") < show.index("box.postDelayed(once, SECOND_FRAME_MS);") < show.index("removeOnPreDrawListener(this);") < show.index("once.run();")
+      and "if (done) return; done = true; addPage(" in show and "SECOND_FRAME_MS = 1_500" in start)
 build = body(view, "private static WebView build(")
 check("the page is hidden until it is finished: nothing shows it because it was loaded, or after a second and a half", "w.setAlpha(0f)" in build and "setAlpha(1f)" not in build and "onPageFinished" not in build and view.count("setAlpha(1f)") == 1)
 check("one that never says so is shown once its clock ticks (12 s on, after the page's own last word; on a slow TV counted from the page's own start, R-760)",
@@ -41,7 +47,7 @@ check("the page finds the app's part by its method, and the method only hands on
 check("a late page: the opening's clock stands, not the plain one on black; with no page at all the plain clock comes over it (it moves, nothing burns in)",
       "if (!stands) cover();" in body(net, "private void judge()") and "o.hasClock()" in body(net, "private void judge()") and "SaverOpening" not in body(net, "private void cover()") + body(net, "void plain()") + body(net, "void noPage("))
 check("its clock turns with the minute", "60_000 - System.currentTimeMillis() % 60_000" in body(opening, "private void turn()") and "onDetachedFromWindow() { removeCallbacks(minute);" in opening)
-load, keep = body(opening, "static Seen load("), body(opening, "static void keep(")
+load, keep = body(opening, "static Seen load("), body(opening, "static synchronized void keep(")
 check("nothing it reads or writes can stop a start", "catch (Exception | OutOfMemoryError e)" in load and "catch (Exception | OutOfMemoryError e)" in keep)
 check("without the letters it shows the picture alone, never the TV's own digits", "if (s.face == null) s.clock = null;" in load)
 check("the person's own photo, taken out of the screensaver: its soft copy is not shown any more", 'n[2].startsWith(PhotoCache.OWN) && OpenClock.value(url, "own").isEmpty()' in load)

@@ -23,8 +23,11 @@ main = (H / "MainActivity.java").read_text(encoding="utf-8")
 show = main.split("private void showApps(")[1].split("emptied(dockRow, grid);")[0]
 check("showApps counts the chosen favourites it found and builds the row again soon when some are missing, before the dock is topped up to the minimum",
       "DockRetry.next(dockRetries, wanted.length, dock.size())" in show and "handler.postDelayed(dockRetry, again)" in show and show.index("DockRetry.next") < show.index("AppsEdit.topUp"))
-check("the retry is a plain buildApps() (the saved list is never written by it), skipped once the home is gone", "private final Runnable dockRetry = () -> { if (!isDestroyed() && !isFinishing()) buildApps(); };" in main
+check("the retry is a plain buildApps() (the saved list is never written by it), skipped once the home is gone", "private final Runnable dockRetry = () -> { if (!isDestroyed() && !isFinishing()) retryApps(); };" in main and "        else buildApps();\n" in main
       and "dockApps = installed.toArray" not in show)
+again = main.split("private void retryApps() {")[-1].split("\n    }\n")[0]
+check("R-770: a retry never comes under a person who is arranging the favourites or the apps (a build ends both modes, nothing saved): it waits and asks again until they are done",
+      again.lstrip().startswith("if (edit != null || appsEdit != null) handler.postDelayed(dockRetry, LIST_AGAIN_MS);\n"))
 check("the retries are counted per start of the home (a cold start), logged under UrTVHome", "private int dockRetries;" in main and 'favourites: " + dock.size() + " of " + wanted.length + " found' in main)
 check("a row with no app at all leaves the focus on a button of the top row, never nowhere", "if (dockCards.isEmpty() && getCurrentFocus() == null) { View pill = upPill(); if (pill != null) pill.requestFocus(); }" in main)
 gone = main.split("private void emptied(")[1].split("\n    }\n")[0]

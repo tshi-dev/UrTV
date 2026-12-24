@@ -1,4 +1,4 @@
-const EID_STAMP='EID_BUILD:20261224170805:';
+const EID_STAMP='EID_BUILD:20261224201205:';
 const EID_ON=_Q.get('eid')!=='0',EID_OFF=_Q.get('eidoff')||'';
 (()=>{
 const st=document.createElement('style');
@@ -108,7 +108,7 @@ return gregFmt({timeZone:'UTC',weekday:'long',day:'numeric',month:'long'}).forma
 }
 function eidDraw(p,n){
 const min=p.h*60 + p.mi,set=sdMins('Maghrib'),rise=sdMins('Sunrise');
-const e=CONFIG.occasion&&!_Q.get('clean')&&!clockOff()&&min%EID_ROUND<EID_SHOW?eidAt(n,min,set==null?-1:set):null;
+const e=!(IFTAR&&IFTAR.up())&&CONFIG.occasion&&!_Q.get('clean')&&!clockOff()&&min%EID_ROUND<EID_SHOW?eidAt(n,min,set==null?-1:set):null;
 let el=document.querySelector('body > .eid');
 if(!e){
 if(!EID_UP)return;

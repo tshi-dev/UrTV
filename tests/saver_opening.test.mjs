@@ -15,7 +15,7 @@ let failed = 0;
 const check = (name, ok, detail = '') => { console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : '  -> ' + detail)); if (!ok) failed++; };
 const browser = await chromium.launch({ args: ['--allow-file-access-from-files'], ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}) });
 const BASE = 'city=x&lat=24.6877&lon=46.7219&tz=Asia/Riyadh&formstyle=letters';
-const open = async (frag = '', { at = null, bridge = true, photos = true, weather = 0, dies = false, file = 'tv.html', w = 1920, h = 1080 } = {}) => {
+const open = async (frag = '', { at = null, bridge = true, photos = true, weather = 0, dies = false, file = 'tv.html', w = 1920, h = 1080, of = null, hosted = null } = {}) => {
   const ctx = await browser.newContext({ viewport: { width: w, height: h } });
   await ctx.route(/^https?:/, async r => {
     if (weather && r.request().url().includes('api.open-meteo')) {
@@ -24,6 +24,7 @@ const open = async (frag = '', { at = null, bridge = true, photos = true, weathe
       return r.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/json', body: JSON.stringify({ current: { temperature_2m: 21, weather_code: 1, is_day: 1, relative_humidity_2m: 30, wind_speed_10m: 9 }, daily: { time: [d], temperature_2m_max: [25], temperature_2m_min: [12] } }) });
     }
     const rel = r.request().url().split('/master/')[1] || '';
+    if (hosted && /^photos\/h\d\.jpg$/.test(rel)) return r.fulfill({ path: path.join(ROOT, 'assets/backgrounds/LAj90eAXOZA.jpg'), headers: { 'Access-Control-Allow-Origin': '*' } });
     return /^assets\/(fonts|night|backgrounds)\//.test(rel) && (photos || rel.startsWith('assets/fonts/')) ? r.fulfill({ path: path.join(ROOT, rel), headers: { 'Access-Control-Allow-Origin': '*' } }) : r.abort();
   });
   await ctx.addInitScript(b => {
@@ -38,6 +39,14 @@ const open = async (frag = '', { at = null, bridge = true, photos = true, weathe
   const p = await ctx.newPage();
   if (!dies) p.on('pageerror', e => check('no script error ' + frag, false, e.message));
   if (at) await p.clock.setFixedTime(at);
+  if (of !== null) await p.addInitScript(([of, hosted]) => {   // R-792: the app says whose soft copy its opening is; the page's 25 s are 5 here (after the clock: it brings timers of its own)
+    window.UrtvNative.openingPhoto = () => of;
+    window.UrtvNative.openingNext = (...a) => { (window.NEXT = window.NEXT || []).push(a); };
+    window.ON = [];
+    setInterval(() => { const e = document.querySelector('.photo'), u = e && e.style.backgroundImage; if (u && window.ON[window.ON.length - 1] !== u) window.ON.push(u); }, 20);
+    const later = window.setTimeout; window.setTimeout = (f, ms, ...a) => later(f, ms === 25000 ? 5000 : ms, ...a);
+    if (hosted) localStorage.setItem('photoIndex', JSON.stringify(hosted.map(f => ({ f, d: .9 }))));
+  }, [of, hosted]);
   await p.goto('file://' + path.join(ROOT, 'dist', file) + '#' + BASE + frag);
   return p;
 };
@@ -83,6 +92,21 @@ for (const frag of ['', '&wxmore=1', '&clocksize=small']) { // the weather comes
   const p = await open('', { photos: false }), s = await said(p);
   check('no photo at all: the page still says it is ready, within 10 s', s[0][0].startsWith('c,') && (await p.evaluate(() => window.THEN.at)) < 11000, JSON.stringify(s[0]));
   await p.context().close();
+}
+{ // R-792: the opening is a soft copy of the last photo; the page begins with that photo and turns to the one whose turn it is later
+  const turn = async o => { const p = await open('', o), s = await said(p), first = await p.evaluate(() => window.ON.slice()); await p.waitForTimeout(5500); const all = await p.evaluate(() => window.ON.slice()); await p.waitForTimeout(8500); const next = await p.evaluate(() => window.NEXT || []); await p.context().close(); return { s, first, all, next }; };
+  const names = a => a.map(u => (/([\w-]+)\.jpg/.exec(u) || [])[1]).join(' '), at = new Date('2026-12-24T10:10:00+03:00'), PH = 'https://raw.githubusercontent.com/tshi-dev/UrTV/master/photos/', set = ['h1.jpg', 'h2.jpg', 'h3.jpg', 'h4.jpg', 'h5.jpg'];
+  const own = await turn({ at, of: '', hosted: set }), due = names(own.first), other = set.map(f => f.slice(0, 2)).find(f => f !== due);
+  check('no photo said by the app: the one whose turn it is, and no other after it', /^h\d$/.test(due) && names(own.all) === due && !own.next.length, [names(own.all), own.next.length].join());
+  const a = await turn({ at, of: PH + other + '.jpg', hosted: set });
+  check('the page begins with the opening\'s own photo, and only later turns to the one whose turn it is', names(a.first) === other && names(a.all) === other + ' ' + due, names(a.all));
+  check('then the app is told, for the next start: the photo, how dark, its shade', a.next.length === 1 && a.next[0][0] === PH + due + '.jpg' && a.next[0][1] === a.s[0][2] && a.next[0][2] === true, JSON.stringify(a.next));
+  const b = await turn({ at, of: PH + due + '.jpg', hosted: set });
+  check('the same photo\'s turn still: nothing changes, nothing is made again', names(b.all) === due && !b.next.length, names(b.all));
+  const c = await turn({ at, of: '/9hWJs7iblh8.jpg', hosted: set });
+  check('the very first start: the app\'s own picture turns sharp, with no download before it', names(c.first) === '9hWJs7iblh8' && names(c.all) === '9hWJs7iblh8 ' + due, names(c.all));
+  const d = await turn({ at, of: 'https://own.urtv.invalid/3.jpg', hosted: set });
+  check('a photo that is not among the shown ones any more is not brought back', names(d.all) === due, names(d.all));
 }
 for (const [what, bridge] of [['in a browser', false], ['in an app before this one', 'old']]) {
   const p = await open('', { bridge });

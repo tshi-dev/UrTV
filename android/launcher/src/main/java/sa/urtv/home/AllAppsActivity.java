@@ -33,20 +33,22 @@ import java.util.concurrent.Executors;
 
 /**
  * 4.5 «زجاجي»: «كل التطبيقات» as a frosted-glass window over the home (docs/mockups/glass/glass-all-apps.png): its count, a search field (a
- * rectangle with small corners) and every app in five columns, the focused one in a light frame. The list is the home's (Dock.catalogue,
+ * rectangle with small corners) beside its title and every app in seven columns, the focused one in a light frame. The list is the home's (Dock.catalogue,
  * kids mode's allowed apps only, the names the owner gave); every icon is read and drawn off the main thread. OK on an app gives it back to
  * the home, which opens it through its own tile (the family lock asks there, as for any app). Back closes the window.
  */
 public final class AllAppsActivity extends Activity {
     static final String PKG = "pkg", LOOK = "look", LIGHT = "light";
     private boolean light;
-    static final int COLS = 5;
+    static final int COLS = 7, GAP = 8;   // GAP: dp between two apps
 
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final List<Item> all = new ArrayList<>(), shown = new ArrayList<>();
     private Adapter adapter;
     private TextView count;
     private GridView grid;
+    private LinearLayout panel, head;
+    private int nameLines = 1;   // two when a name of the list does not fit its column in one: the same for every app, so the rows are level
     private GlassStyle.Look look;
     private Typeface medium;
     private volatile boolean alive = true;
@@ -57,7 +59,7 @@ public final class AllAppsActivity extends Activity {
         volatile android.graphics.drawable.Drawable icon;
     }
 
-    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.wrap(b)); }
+    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.box(b)); }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -77,19 +79,18 @@ public final class AllAppsActivity extends Activity {
             runOnUiThread(() -> { if (alive && photo != null) root.setBackground(GlassPaint.page(this, photo, pageLook, veil)); });
         });
 
-        LinearLayout panel = new LinearLayout(this);
+        panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setLayoutDirection(Dir.layout());
-        int pad = dp(28);
-        panel.setPadding(pad, dp(24), pad, dp(12));
+        panel.setPadding(dp(28), dp(20), dp(28), 0);   // its foot: fit()
         GradientDrawable glass = new GradientDrawable();
         glass.setCornerRadius(dp(28));
         glass.setColor(light ? 0x8CFFFFFF : 0x2EFFFFFF);
         glass.setStroke(Math.max(1, dp(1)), light ? look.line : 0x4DFFFFFF);   // the theme family: a white line vanishes on the light glass
         panel.setBackground(glass);
-        root.addView(panel, new FrameLayout.LayoutParams(Math.round(dm.widthPixels * 0.78f), Math.round(dm.heightPixels * 0.86f), Gravity.CENTER));
+        root.addView(panel, new FrameLayout.LayoutParams(Box.width(this), -2, Gravity.CENTER));   // R-778: as wide as the other wide boxes, as low as what it shows (fit)
 
-        LinearLayout head = new LinearLayout(this);
+        head = new LinearLayout(this);
         head.setOrientation(LinearLayout.HORIZONTAL);
         head.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = label(22, look.text);
@@ -99,9 +100,9 @@ public final class AllAppsActivity extends Activity {
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-2, -2);
         cp.setMarginStart(dp(12));
         head.addView(count, cp);
-        panel.addView(head, new LinearLayout.LayoutParams(-1, -2));
 
         EditText search = new EditText(this);
+        search.setId(View.generateViewId());
         search.setSingleLine(true);
         search.setHint(S.t("ابحث عن تطبيق"));
         search.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
@@ -109,7 +110,7 @@ public final class AllAppsActivity extends Activity {
         search.setTextColor(look.text);
         search.setHintTextColor(look.sub);
         search.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
-        search.setTextDirection(View.TEXT_DIRECTION_LOCALE);
+        search.setTextDirection(Dir.rtl() ? View.TEXT_DIRECTION_RTL : View.TEXT_DIRECTION_LTR);   // the app's language, not the TV's: beside the title the hint begins where the field does
         search.setPadding(dp(14), dp(8), dp(14), dp(8));
         search.setBackground(field());
         search.addTextChangedListener(new TextWatcher() {
@@ -117,17 +118,20 @@ public final class AllAppsActivity extends Activity {
             @Override public void onTextChanged(CharSequence s, int a, int c, int d) { }
             @Override public void afterTextChanged(Editable s) { filter(s.toString()); }
         });
-        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, -2);
-        sp.topMargin = dp(14);
-        sp.bottomMargin = dp(14);
-        panel.addView(search, sp);
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(0, -2, 1f);
+        sp.setMarginStart(dp(32));
+        head.addView(search, sp);   // on the title's own line: the room under it is the apps', and ▲ from the first row is the field
+        LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(-1, -2);
+        hp.bottomMargin = dp(10);
+        panel.addView(head, hp);
 
         grid = new GridView(this);
         grid.setNumColumns(COLS);
         grid.setLayoutDirection(Dir.layout());
         grid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
-        grid.setVerticalSpacing(dp(10));
-        grid.setHorizontalSpacing(dp(10));
+        grid.setVerticalSpacing(dp(GAP));
+        grid.setHorizontalSpacing(dp(GAP));
+        grid.setNextFocusUpId(search.getId());
         grid.setSelector(new android.graphics.drawable.ColorDrawable(0));   // the item draws its own frame
         grid.setDrawSelectorOnTop(false);
         grid.setClipToPadding(false);
@@ -141,19 +145,8 @@ public final class AllAppsActivity extends Activity {
             setResult(RESULT_OK, new Intent().putExtra(PKG, shown.get(pos).pkg));
             finish();
         });
-        panel.addView(grid, new LinearLayout.LayoutParams(-1, 0, 1f));
-        // 4.4 beta 4 (the grid cut at the top): once a row is laid out, the grid keeps whole rows of the room it has (GridFit); the rest stays below it
-        grid.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
-            @Override public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
-                if (grid.getChildCount() == 0) return;
-                grid.removeOnLayoutChangeListener(this);
-                int room = b - t, h = GridFit.height(room, grid.getChildAt(0).getHeight(), dp(10), grid.getPaddingTop(), grid.getPaddingBottom());
-                if (h >= room) return;
-                LinearLayout.LayoutParams gp = (LinearLayout.LayoutParams) grid.getLayoutParams();
-                gp.height = h; gp.weight = 0; gp.bottomMargin = room - h;
-                grid.setLayoutParams(gp);
-            }
-        });
+        panel.addView(grid, new LinearLayout.LayoutParams(-1, 0));
+        fit(Integer.MAX_VALUE);
         setContentView(root);
         // the keyboard only when the person goes to the search (the emulator: it opened with the window, and Back closed only it)
         getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
@@ -162,27 +155,71 @@ public final class AllAppsActivity extends Activity {
         load();
     }
 
+    /** the apps of the list with their names, by name */
+    private List<Item> items() {
+        Map<String, String> given = AppNames.given(this);
+        ParentalPolicy.State family = Parental.state(this);
+        List<Item> got = new ArrayList<>();
+        for (ResolveInfo ri : Dock.catalogue(this)) {
+            if (!ParentalPolicy.visible(family, ri.activityInfo.packageName)) continue;
+            Item it = new Item();
+            it.pkg = ri.activityInfo.packageName;
+            it.ri = ri;
+            it.label = AppNames.label(this, ri, given);
+            it.folded = it.label.toLowerCase(Locale.ROOT);
+            got.add(it);
+        }
+        Collections.sort(got, (x, y) -> x.label.compareToIgnoreCase(y.label));
+        return got;
+    }
+
+    /** R-773: how often and how soon the list is asked again after the TV's package manager failed (the home's own numbers, R-717) */
+    private static final int TRIES = 10;
+    private static final long AGAIN_MS = 3_000;
+    private int tries;
+
+    /**
+     * The grid's height and the sheet's with it (R-778): whole rows, the next one looking in from under the sheet's edge while there are more than the screen holds (GridFit); all of
+     * them, and the sheet as low as they are, when they fit. By every app there is, not by what the search leaves: the sheet stands still while the person types.
+     */
+    private void fit(int apps) {
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        View cell = cell();
+        cell.measure(View.MeasureSpec.makeMeasureSpec(cellWidth(), View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED);
+        head.measure(View.MeasureSpec.makeMeasureSpec(Box.width(this) - panel.getPaddingLeft() - panel.getPaddingRight(), View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED);
+        int room = dm.heightPixels - 2 * Math.round(dm.heightPixels * 0.05f) - panel.getPaddingTop() - head.getMeasuredHeight() - dp(10), rim = dp(6), foot = dp(14);
+        int[] g = GridFit.sheet(room, cell.getMeasuredHeight(), dp(GAP), rim, foot, apps / COLS + (apps % COLS == 0 ? 0 : 1));
+        grid.setPadding(rim, rim, rim, g[1]);
+        ViewGroup.LayoutParams p = grid.getLayoutParams();
+        if (p.height != g[0]) { p.height = g[0]; grid.setLayoutParams(p); }
+    }
+
+    private int cellWidth() { return (Box.width(this) - panel.getPaddingLeft() - panel.getPaddingRight() - 2 * dp(6) - (COLS - 1) * dp(GAP)) / COLS; }
+
     /** the list off the main thread, the names first (it shows at once), then the icons a few at a time */
     private void load() {
         worker.execute(() -> {
             PackageManager pm = getPackageManager();
-            Map<String, String> given = AppNames.given(this);
-            ParentalPolicy.State family = Parental.state(this);
-            List<Item> got = new ArrayList<>();
-            for (ResolveInfo ri : Dock.catalogue(this)) {
-                if (!ParentalPolicy.visible(family, ri.activityInfo.packageName)) continue;
-                Item it = new Item();
-                it.pkg = ri.activityInfo.packageName;
-                it.ri = ri;
-                it.label = AppNames.label(this, ri, given);
-                it.folded = it.label.toLowerCase(Locale.ROOT);
-                got.add(it);
+            final List<Item> got;
+            try { got = items(); }
+            catch (RuntimeException | LinkageError | OutOfMemoryError e) {   // R-773: thrown out of here it ended the home's process: the page stays and asks again
+                android.util.Log.w("UrTVHome", "all apps: the list failed: " + e.getClass().getName());
+                runOnUiThread(() -> {
+                    if (!alive) return;
+                    if (tries++ < TRIES) { grid.postDelayed(() -> { if (alive) load(); }, AGAIN_MS); return; }
+                    android.widget.Toast.makeText(this, S.t("التلفزيون ما عطانا التطبيقات، جرّب بعد شوي"), android.widget.Toast.LENGTH_LONG).show();   // never an empty page without a word
+                    finish();
+                });
+                return;
             }
-            Collections.sort(got, (x, y) -> x.label.compareToIgnoreCase(y.label));
             runOnUiThread(() -> {
                 if (!alive) return;
                 all.clear();
                 all.addAll(got);
+                android.text.TextPaint p = label(13, look.text).getPaint();
+                nameLines = 1;
+                for (Item it : got) if (p.measureText(it.label) > cellWidth() - 2 * dp(SIDE)) nameLines = 2;
+                fit(got.size());
                 filter(null);
                 grid.post(() -> { if (alive && !shown.isEmpty()) { grid.setSelection(0); grid.requestFocus(); } });   // the first app has the focus once there is one (an empty grid could not take it)
             });
@@ -216,29 +253,37 @@ public final class AllAppsActivity extends Activity {
         @Override public long getItemId(int i) { return i; }
         @Override public View getView(int i, View v, ViewGroup parent) {
             LinearLayout cell = (LinearLayout) v;
-            if (cell == null) {
-                cell = new LinearLayout(AllAppsActivity.this);
-                cell.setOrientation(LinearLayout.VERTICAL);
-                cell.setGravity(Gravity.CENTER_HORIZONTAL);
-                cell.setPadding(dp(8), dp(12), dp(8), dp(10));
-                cell.setBackground(frame());
-                ImageView img = new ImageView(AllAppsActivity.this);
-                img.setScaleType(ImageView.ScaleType.FIT_CENTER);
-                cell.addView(img, new LinearLayout.LayoutParams(dp(64), dp(64)));
-                TextView name = label(13, look.text);
-                name.setSingleLine(true);
-                name.setEllipsize(android.text.TextUtils.TruncateAt.END);
-                name.setGravity(Gravity.CENTER);
-                LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(-1, -2);
-                np.topMargin = dp(8);
-                cell.addView(name, np);
-            }
+            if (cell == null) cell = cell();
             Item it = shown.get(i);
             ((ImageView) cell.getChildAt(0)).setImageDrawable(it.icon);
             ((TextView) cell.getChildAt(1)).setText(it.label);
             cell.setContentDescription(it.label);
             return cell;
         }
+    }
+
+    private static final int SIDE = 6;   // dp between an app's name and its frame
+
+    /** one app's place: its icon and its name under it, one line or two (nameLines) */
+    private LinearLayout cell() {
+        LinearLayout cell = new LinearLayout(this);
+        cell.setOrientation(LinearLayout.VERTICAL);
+        cell.setGravity(Gravity.CENTER_HORIZONTAL);
+        cell.setPadding(dp(SIDE), dp(10), dp(SIDE), dp(6));
+        cell.setBackground(frame());
+        ImageView img = new ImageView(this);
+        img.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        cell.addView(img, new LinearLayout.LayoutParams(dp(56), dp(56)));
+        TextView name = label(13, look.text);
+        name.setLines(nameLines);
+        name.setIncludeFontPadding(false);
+        name.setPadding(0, 0, 0, dp(3));   // the dots of a last ي
+        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        name.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(-1, -2);
+        np.topMargin = dp(6);
+        cell.addView(name, np);
+        return cell;
     }
 
     /** the focused app: a light frame (no fill change of the icon), nothing at rest */
