@@ -21,7 +21,7 @@ RUN = """public final class SideLate {
     static final class SideCards { boolean shown; int asked; SideCards(Object... a) { } int ask() { return ++asked; } void answered(int n) { } String read() { return "u"; } void drop() { shown = false; } void show(String u) { shown = true; } }
     static final class HomeCard { String glassed(String u) { return u; } void fit() { } int stripTop() { return 0; } }
     static final class Loader { Runnable r; boolean isShutdown() { return false; } void execute(Runnable x) { r = x; } }
-    SideCards sideCards; HomeCard homeCard = new HomeCard(); Loader loader = new Loader(); Object couch; Object stage() { return couch; } boolean cleanShown, resumed = true;
+    SideCards sideCards; HomeCard homeCard = new HomeCard(); Loader tvLoader = new Loader(); Object couch; Object stage() { return couch; } boolean cleanShown, resumed = true;
     boolean isFinishing() { return false; } boolean isDestroyed() { return false; } void runOnUiThread(Runnable r) { r.run(); }
     @METHOD@
     public static void main(String[] a) {
@@ -30,7 +30,7 @@ RUN = """public final class SideLate {
             h.refreshSideCards();
             if (k == 1) h.couch = "couch";
             if (k == 2) h.cleanShown = true;
-            h.loader.r.run();
+            h.tvLoader.r.run();
             System.out.print(h.sideCards.shown + " ");
         }
     }

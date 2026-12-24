@@ -1084,17 +1084,29 @@ final class SetupRunner {
                     if (journal != null && journal.contains("\"state\": \"restored\"")) reason = reason.substring(0, Math.max(0, pending))
                             + "رجّعنا الشاشة السابقة وتأكدنا أن تلفزيونك مو الشاشة الرئيسية. افتح تلفزيونك من صف التطبيقات.";
                 }
-                String whole = tr.apply(reason);   // 4.4: a reason said in fixed words as one text (the add-on's watch, HomeKeep, WizardHome)
-                if (!whole.equals(reason)) return whole;
-                StringBuilder text = new StringBuilder();
-                for (String sentence : reason.split("(?<=\\.) ")) {
-                    if (text.length() > 0) text.append(' ');
-                    text.append(tr.apply(sentence));
-                }
-                return text.toString();
+                return said(reason, tr);
             }
         }
         return "";
+    }
+
+    /** a step's reason in the person's language: as one text where the table has it whole (the add-on's watch, HomeKeep, WizardHome), else sentence by sentence */
+    static String said(String reason, java.util.function.Function<String, String> tr) {
+        String whole = tr.apply(reason);
+        if (!whole.equals(reason)) return whole;
+        StringBuilder text = new StringBuilder();
+        for (String sentence : reason.split("(?<=\\.) ")) {
+            if (text.length() > 0) text.append(' ');
+            text.append(tr.apply(sentence));
+        }
+        return text.toString();
+    }
+
+    /** the steps that did not finish, the gates aside: what the result page counts and names */
+    static List<Step> left(List<Step> steps) {
+        List<Step> out = new ArrayList<>();
+        for (Step s : steps) if (!gate(s.id) && (s.state == State.FAILED || s.state == State.SKIPPED)) out.add(s);
+        return out;
     }
 
     /** the ends with nothing left to say: the whole setup, the whole undo */
@@ -1123,7 +1135,8 @@ final class SetupRunner {
         if (failed == 0 && skipped == 0) {
             return new End(DONE_TEXT, false);
         }
-        return new End("انتهى الإعداد مع " + failed + " خطوة لم تتم و" + skipped + " تُركت" + because(steps) + " زر التراجع يرجّع كل شيء.", failed > 0);
+        // R-746: kept for the report and for a page opened later; the result page itself says it from the steps, in the person's language (SetupActivity.leftLine)
+        return new End("خلصنا، وفيه أشياء ما تمّت" + because(steps) + " زر التراجع يرجّع كل شيء.", failed > 0);
     }
 
     /**
