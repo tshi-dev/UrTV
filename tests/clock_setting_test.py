@@ -36,7 +36,7 @@ check("the pref the row sets is the one the receiver sets and the fragment carri
       and 'p.setClock24("on".equals(clock24))' in (APP / "SaverReceiver.java").read_text(encoding="utf-8"))
 check("the fragment goes to the screensaver's page (dashboardUrl), the settings' previews (previewUrl) and the home (ConfigProvider)",
       'String dashboardUrl(Context c) { return pageBase(c) + "#" + fragment(); }' in prefs and "String frag = fragment()" in prefs
-      and "c.addRow(new Object[] {p.fragment()," in (APP / "ConfigProvider.java").read_text(encoding="utf-8"))
+      and "c.addRow(new Object[] {p.fragment() + ClockCheck.fragment(getContext())," in (APP / "ConfigProvider.java").read_text(encoding="utf-8"))
 home_main = (HOME / "MainActivity.java").read_text(encoding="utf-8")
 card = (HOME / "HomeCard.java").read_text(encoding="utf-8")
 check("the home follows it: its clock reads it at every tick, the cards load a fresh page when the fragment changed, the Java screens' times through Digits",

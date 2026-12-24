@@ -5363,6 +5363,7 @@ public class MainActivity extends Activity {
     private final Runnable upLate = this::upGo;
 
     private boolean upEarly(KeyEvent e) {
+        if (homeRests) return false;   // a full page is over the home: ▲ is that page's
         boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
         if (e.getKeyCode() != KeyEvent.KEYCODE_DPAD_UP) { if (down) { upFrom = null; handler.removeCallbacks(upLate); } return false; }
         if (!down) { boolean ours = upHeld; upHeld = false; return ours; }
@@ -7507,7 +7508,7 @@ public class MainActivity extends Activity {
         if (reminder != null && reminder.key(e)) return true;   // a reminder's card is up: the first press is the card's
         if (iftar != null && iftar.key(e)) return true;   // 4.5: the iftar's screen has the arrows, OK and Back while it is up
         if (cardKey(e)) return true;   // «كنبة»: a card is in the hand
-        if (!homeRests && upEarly(e)) return true;   // «كنبة»: ▲ before the cards are there
+        if (upEarly(e)) return true;   // «كنبة»: ▲ before the cards are there
         if (tv != null) homeCard.keyed();   // «tvOS»: a pressed key gives the card another whole turn
         if (VoiceKeys.is(e.getKeyCode())) return super.dispatchKeyEvent(e);   // 4.4 (R-404): the voice / search key is Android's, untouched by everything below
         // the remote's shortcut keys (YouTube, Netflix, Settings, the star): with the stock launcher off nothing else answers them
