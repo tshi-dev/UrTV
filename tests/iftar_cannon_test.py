@@ -39,8 +39,9 @@ else:
 
 # ---- the service around it
 fire = svc[svc.index("private boolean fireCannon("):]; fire = fire[:fire.index("\n    }\n")]
+sound = read(H / "tilawah/CannonSound.java")
 check("the adhan is put on the clock before the cannon is asked for its sound", 0 < cannon.index("if (!clock.in(next, ms))") < cannon.index("try { s.start(); }"))
-check("the player never blocks and is never waited for: its own thread prepares it, no completion listener", "p.prepareAsync();" in fire and "prepare();" not in fire and "OnCompletion" not in fire)
+check("the player never blocks and is never waited for: its own thread prepares it, no completion listener", "new CannonSound(this)" in fire and "p.prepareAsync();" in sound and "prepare();" not in sound and "OnCompletion" not in sound)
 check("volume 0, or somebody else holds the sound: no cannon, the adhan starts at once", "audio.getStreamVolume(AudioManager.STREAM_MUSIC) == 0 || !requestFocus()) return false;" in fire
       and "if (withCannon && fireCannon(() -> startAdhan(voice, previewSeconds))) return;\n        startAdhan(voice, previewSeconds);" in svc)
 check("the adhan's own volume is set before it: the cannon is at the adhan's level, never above", 0 < svc.index("        adhanVolumeUp();\n        boolean comeBack") < svc.index("if (withCannon && fireCannon("))

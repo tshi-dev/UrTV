@@ -697,23 +697,10 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
 
     /** False: no cannon now, the adhan starts at once (volume 0, somebody else holds the sound, no player for the file). True: the adhan starts IftarPlan.CANNON_MS from now. */
     private boolean fireCannon(Runnable adhan) {
-        final MediaPlayer p;
         try {
             if (audio == null || audio.getStreamVolume(AudioManager.STREAM_MUSIC) == 0 || !requestFocus()) return false;
-            p = new MediaPlayer();
-        } catch (RuntimeException | LinkageError e) { return false; }
-        if (!cannon.fire(new IftarCannon.Sound() {
-            @Override public void start() throws Exception {
-                p.setAudioAttributes(MEDIA_ATTRS);
-                try (android.content.res.AssetFileDescriptor f = getResources().openRawResourceFd(sa.urtv.home.R.raw.iftar_cannon)) {
-                    p.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength());
-                }
-                p.setOnPreparedListener(MediaPlayer::start);
-                p.setOnErrorListener((m, what, extra) -> true);   // silent: the adhan has its own time
-                p.prepareAsync();
-            }
-            @Override public void stop() { p.release(); }
-        }, adhan, sa.urtv.home.IftarPlan.CANNON_MS)) return false;
+            if (!cannon.fire(new CannonSound(this), adhan, sa.urtv.home.IftarPlan.CANNON_MS)) return false;
+        } catch (RuntimeException | LinkageError e) { cannon.drop(); return false; }
         Log.i("UrTVAdhan", "iftar cannon");
         buffering = true;   // the adhan is on its way: nothing of ours starts over it (carryAdhanActive)
         updateSession();

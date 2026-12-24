@@ -2,8 +2,6 @@ package sa.urtv.home;
 
 import android.content.Context;
 import android.content.Intent;
-import android.media.AudioAttributes;
-import android.media.MediaPlayer;
 import android.os.Bundle;
 import android.os.Handler;
 import android.view.Gravity;
@@ -17,6 +15,7 @@ import android.widget.Toast;
 import java.util.ArrayList;
 import java.util.List;
 
+import sa.urtv.home.tilawah.CannonSound;
 import sa.urtv.home.tilawah.NowPlaying;
 import sa.urtv.home.tilawah.RamadanDay;
 
@@ -40,7 +39,7 @@ public class RamadanActivity extends MiniPage {
     private String taraweeh;
     private IftarScreen shot, full;
     private TextView note;
-    private MediaPlayer boom;
+    private CannonSound boom;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -206,19 +205,11 @@ public class RamadanActivity extends MiniPage {
     private void boom() {
         quiet();
         if (NowPlaying.adhanLive()) return;
-        final MediaPlayer p = new MediaPlayer();
-        boom = p;
-        try (android.content.res.AssetFileDescriptor f = getResources().openRawResourceFd(R.raw.iftar_cannon)) {
-            p.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
-            p.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength());
-            p.setOnPreparedListener(MediaPlayer::start);
-            p.setOnErrorListener((m, what, extra) -> true);
-            p.prepareAsync();
-        } catch (java.io.IOException | RuntimeException e) { quiet(); }
+        try { boom = new CannonSound(this); boom.start(); } catch (Exception e) { quiet(); }   // no player: the picture alone
     }
 
     private void quiet() {
-        if (boom != null) try { boom.release(); } catch (RuntimeException ignored) { }
+        if (boom != null) try { boom.stop(); } catch (RuntimeException ignored) { }
         boom = null;
     }
 
