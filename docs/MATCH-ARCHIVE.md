@@ -32,7 +32,8 @@ Ids are TheSportsDB's (`idTeam`, `idLeague`), the same as `assets/shared/teams.j
   A file that exists may still have empty lists (`"last": []`, `"next": []`): same empty state for that list.
 - **Strings, not numbers**: ids, scores (`"2"`) and rounds are strings, as TheSportsDB gives them. A score is `null` when not known.
 - **Times** (`t`): UTC, `YYYY-MM-DDTHH:MM:SSZ`. Show them in the city's zone (ZoneFix on the TV).
-- **Names**: `en` from TheSportsDB or teams.json; `ar` from teams.json (empty when there is none: fall back to `en`). The Arabic name
+- **Names**: `en` from TheSportsDB or teams.json; `ar` from teams.json, and for a team it has none for from
+  `.github/tools/club_ar.json` (Wikidata's Arabic names, CC0); empty when neither has one: fall back to `en`. The Arabic name
   of the other team in a game comes from `index.json` (`teams[id].ar`), else the game's own English name.
 
 ## Freshness and caching

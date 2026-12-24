@@ -42,6 +42,7 @@ TEAMS = ROOT / "assets/shared/teams.json"
 # one club, two ids at TheSportsDB (4.4, found on the season pages): its games came twice, every opponent had two games too many in the table
 SAME_CLUB = {"138279": "133734"}   # «RCD Espanyol de Barcelona» is Espanyol
 NAMES = HERE / "archive_names.json"   # openfootball name -> TheSportsDB id, by hand (the report lists the names not found)
+CLUB_AR = HERE / "club_ar.json"   # the Arabic names of the teams teams.json has none for (Wikidata, CC0); it does not ship in the app
 FINAL = {"FT", "AET", "PEN", "MATCH FINISHED", "AOT", "AP"}
 DUR_H = {"Soccer": 2.5, "Basketball": 3.0, "American Football": 3.75}
 LAST, NEXT, H2H_MAX, RESULTS_MAX = 10, 5, 100, 30
@@ -266,6 +267,15 @@ def teams_table():
     return {str(r["id"]): r for r in rows}
 
 
+def with_club_ar(table):
+    """teams_table() and, only for a team with no Arabic name there, the one of club_ar.json"""
+    try:
+        more = json.loads(CLUB_AR.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return table
+    return {**table, **{i: {**table.get(i, {}), "ar": c["ar"]} for i, c in more.items() if not table.get(i, {}).get("ar")}}
+
+
 def game(e):
     """A finished game as h2h and results give it."""
     return {"id": e["id"] or key_of(e), "lg": e["lg"], "s": e["s"], "t": e["t"], "r": e["r"], "h": e["h"], "a": e["a"], "hn": e["hn"],
@@ -281,7 +291,7 @@ def brief(e, team):
 
 
 def derive(store, out, prev, now, stamp):
-    table = teams_table()
+    table = with_club_ar(teams_table())
     per_team, pairs, names = {}, {}, {}
     for e in store.events():
         for side, name in ((e["h"], e["hn"]), (e["a"], e["an"])):

@@ -262,6 +262,7 @@ check("history's games land in the store and its files are kept", len([e for e i
       and (oH / "history.json").is_file() and (oH / "history-report.json").is_file())
 check("history: results/4668.json, the Saudi league's last results", len(json.loads((oH / "results" / "4668.json").read_text())["results"]) == 30)
 table = {("Al-1", "Al-2"): ("1", "0"), ("Al-2", "Al-1"): ("2", "2")}
+real_teams_table = ma.teams_table   # back again for the club names below
 ma.teams_table = lambda: {}
 ma.wiki_results = lambda title: (table, None)
 games = json.loads(first.read_text())["events"]
@@ -446,5 +447,42 @@ check("…and the index has it once", "133734" in ixE["teams"] and "138279" not 
 check("every competition the archive can hold has an Arabic and an English name (a league page showed «#4482»)",
       all(ma.LEAGUE_AR.get(x) for x in ("4481", "4482", "4483", "4484", "4485", "4490", "4506", "4520", "4720", "5071", "5520", "5649", "5650"))
       and all(ma.Store().name(x) for x in ("4481", "4482", "4483", "4484", "4485", "4490", "4506", "4720", "5071", "5520", "5650")))
+# 4.4 the Arabic names of the teams teams.json has none for (.github/tools/club_ar.json, Wikidata CC0): the file, and where a name of it lands
+club_text = (ROOT / ".github/tools/club_ar.json").read_text(encoding="utf-8")
+club_ar = json.loads(club_text)
+check("club_ar.json: ids in number order, one team per line", list(club_ar) == sorted(club_ar, key=int) and len(club_text.splitlines()) == len(club_ar) + 2)
+word = "[\u0621-\u063a\u0641-\u064a]+"   # Arabic letters only: no digit, bracket, dash or quote mark
+wrong = {i: c for i, c in club_ar.items() if set(c) != {"ar", "en", "q"} or not re.fullmatch(f"{word}( {word})*", c["ar"])
+         or not re.fullmatch(r"Q[1-9]\d*", c["q"]) or not c["en"].strip()}
+check("club_ar.json: every team has an Arabic name, an English one and its Wikidata item", club_ar and not wrong, wrong)
+check("club_ar.json: no Wikidata item twice", len({c["q"] for c in club_ar.values()}) == len(club_ar))
+# the archive's own names of a few of them (index.json, 24 Dec 2026)
+ARCHIVE_EN = {"133642": "Rangers", "133970": "SV Salzburg", "134033": "Olimpija Ljubljana", "136402": "Wydad Casablanca", "136404": "Raja Casablanca",
+              "136475": "DR Congo", "136480": "Congo", "137425": "RS Berkane", "139016": "Al-Shorta SC", "139094": "Al-Hilal Omdurman",
+              "139529": "Al-Faisaly SC", "140375": "Al-Zawraa", "140405": "Al-Ain", "141296": "Al-Quwa Al-Jawiya"}
+check("club_ar.json: a team's en is the archive's name of that id", {i: club_ar.get(i, {}).get("en") for i in ARCHIVE_EN} == ARCHIVE_EN,
+      {i: club_ar.get(i, {}).get("en") for i in ARCHIVE_EN})
+ma.teams_table = real_teams_table
+reviewed = ma.teams_table()
+check("club_ar.json: only teams teams.json has no Arabic name for", len(reviewed) > 300 and not [i for i in club_ar if reviewed.get(i, {}).get("ar")])
+oN = build(leagues_dir([ev("n1", "140375", "141296", past, "2", "0", "FT", lg="5056"), ev("n2", "140375", "999999", future, lg="5056")], lg="5056"), empty)
+iN = json.loads((oN / "index.json").read_text())["teams"]
+check("a team without a teams.json name gets it in index.json", iN["140375"]["ar"] == "الزوراء" and iN["141296"]["ar"] == "القوة الجوية", iN)
+check("its English name stays the game's own", iN["140375"]["en"] == "T140375", iN["140375"])
+check("a team in neither file keeps an empty ar", iN["999999"]["ar"] == "", iN["999999"])
+check("and in teams/<id>.json", json.loads((oN / "teams/140375.json").read_text())["ar"] == "الزوراء")
+check("and in the league's table", {r["id"]: r["ar"] for r in json.loads((oN / "sports/5056.json").read_text())["table"]}
+      == {"140375": "الزوراء", "141296": "القوة الجوية"})
+keep_file = ma.CLUB_AR
+ma.CLUB_AR = Path(tempfile.mkdtemp()) / "club_ar.json"
+ma.CLUB_AR.write_text(json.dumps({"136013": {"ar": "اسم آخر", "en": "Al-Hilal", "q": "Q1"}}), encoding="utf-8")
+oR = build(leagues_dir([ev("r1", "136013", "140375", past, "1", "0", "FT", lg="4668")], lg="4668"), empty)
+check("a reviewed name of teams.json always wins", json.loads((oR / "index.json").read_text())["teams"]["136013"]["ar"] == "الهلال"
+      and json.loads((oR / "teams/136013.json").read_text())["ar"] == "الهلال"
+      and {r["id"]: r["ar"] for r in json.loads((oR / "sports/4668.json").read_text())["table"]}.get("136013") == "الهلال")
+ma.CLUB_AR.write_text("{not json", encoding="utf-8")
+check("a broken club_ar.json leaves the reviewed names, never stops the run", ma.with_club_ar(reviewed) == reviewed)
+ma.CLUB_AR = keep_file
+check("the Moroccan league has its Arabic name", ma.LEAGUE_AR.get("4520") == "الدوري المغربي")
 print("\n%s" % ("ALL PASS" if not failed else f"{failed} FAILED"))
 sys.exit(1 if failed else 0)
