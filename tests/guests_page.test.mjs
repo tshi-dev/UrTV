@@ -24,7 +24,7 @@ try {
 if (process.env.SHOTS) mkdirSync(process.env.SHOTS, { recursive: true });
 const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 const PLACE = 'city=الرياض&lat=24.7136&lon=46.6753&tz=Asia/Riyadh&gap=0&teams=136013', TASKS = encodeURIComponent('موعد الأسنان\nنشتري حليب'), WORDS = /الأسنان|حليب|زواجي|عائلتنا|الراتب|حساب المواطن|2222|أرامكو|المهام/;
-const FAMILY = `&tasks=${TASKS}&rem=${encodeURIComponent('1767250800000|موعد الأسنان')}&taskspill=1&stocks=2222,1120&cd=2027-03-01&cdname=زواجي&cdmore=pay27,ca10&own=4&ownmode=album&albumtitle=عائلتنا&albumdate=1`;
+const FAMILY = `&tasks=${TASKS}&rem=${encodeURIComponent('1767250800000|موعد الأسنان')}&taskspill=1&stocks=2222,1120&cd=2027-03-01&cdname=زواجي&cdmore=salary-25,citizen&own=4&ownmode=album&albumtitle=عائلتنا&albumdate=1`;
 async function open(hash, { width = 1920, height = 1080, shot = '' } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, timezoneId: 'Asia/Riyadh' }), asked = [];
   await ctx.route(/^https?:/, r => {

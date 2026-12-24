@@ -130,14 +130,14 @@ with tempfile.TemporaryDirectory() as tmp:
         assert len(out) == len(lines), (len(out), len(lines))
         return out
     full = ("file:///android_asset/tv.html#city=الرياض&lat=24.7&panel=tasks&panel2=album&home_panel=matches,stocks,today,verse&tasks=حليب|موعد%20الأسنان&rem=1|x&stocks=2222,1120&stkchg=v&own=3&ownmode=only"
-            "&owndark=1&albummode=1&albumdate=1&albumtitle=العائلة&albumfit=1&albumsize=l&cd=2027-03-01&cdname=زواجي&cdmore=pay27,ca10,school&teams=136013&markets=1&gold=1&off=x&taskspill=1&lang=ar&unknownword=secret")
+            "&owndark=1&albummode=1&albumdate=1&albumtitle=العائلة&albumfit=1&albumsize=l&cd=2027-03-01&cdname=زواجي&cdmore=salary-25,citizen,school&teams=136013&markets=1&gold=1&off=x&taskspill=1&lang=ar&unknownword=secret")
     out = run(["strip\t" + b64(full), "strip\t" + b64("panel=today&panel2=stocks&home_panel=tasks,album"), "strip\t" + b64("panel=prayers&home_panel=matches,verse&city=x"),
                "strip\t" + b64(""), "panels\t" + b64("tasks,stocks"), "panels\t" + b64("prayers,tasks,matches"), "panels\t" + b64("newcard,verse"), "panels\t" + b64("none")])
     s = un(out[0])
     check("a whole address keeps its page and loses every word of the family", s.startswith("file:///android_asset/tv.html#city=الرياض&lat=24.7&panel=verse&panel2=none&home_panel=matches,verse&teams=136013") and "gold=1" in s, s)
     left = {p.split("=")[0] for p in s.split("#", 1)[1].split("&")}
     check("none of the hidden words is left", not (left & {k for k, d in keys.items() if d == "HIDDEN"} - {"taskspill"}), left)
-    check("nothing of what they held is left", not re.search("حليب|الأسنان|2222|زواجي|العائلة|pay27|2027", s), s)
+    check("nothing of what they held is left", not re.search("حليب|الأسنان|2222|زواجي|العائلة|salary|2027", s), s)
     check("the tasks' button is said to be off, once", s.count("taskspill=") == 1 and s.endswith("taskspill=0"), s)
     check("a word nobody decided is left out, never shown", "unknownword" not in s and "secret" not in s, s)
     check("a hidden card beside the clock gives its place to the verse; the others leave their lists", un(out[1]) == "panel=verse&panel2=none&home_panel=none&taskspill=0", un(out[1]))
