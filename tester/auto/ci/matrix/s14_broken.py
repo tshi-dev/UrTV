@@ -230,13 +230,14 @@ def opening(name, first):
         if not good and up is not None:
             gone = max(gone, t)
         time.sleep(0.3)
+    said = re.findall(r"snapshot: (?:first frame[^\n]*? at|that frame is on the screen at) (\d+) ms", out("logcat -d -b main -s UrTVSaver:I"))[-2:]
     # the pictures themselves: a film of one more start (its recorder slows a fake TV down, so nothing is judged by it)
     out(f"input keyevent DPAD_LEFT; sleep 2; am force-stop {SAVER}; input keyevent WAKEUP; am start -a android.settings.SETTINGS; sleep 2; rm -f /sdcard/o.mp4; screenrecord --time-limit 12 /sdcard/o.mp4 & sleep 5; {how}; wait", 90)
     adb("pull", "/sdcard/o.mp4", f"{OUT}/shots/{slug}.mp4")
     key("DPAD_LEFT")
     time.sleep(3)
     result(f"14 screensaver opens, {name}", "PASS" if up is not None and up <= 5 and not gone else "FAIL", f"a picture after {'none' if up is None else f'{up:.1f} s'} (at most 5, a look takes a second here); "
-           + ("it stayed" if not gone else f"nothing on the screen again at {gone:.1f} s") + "; looks at: " + ", ".join(took)[:300])
+           + ("it stayed" if not gone else f"nothing on the screen again at {gone:.1f} s") + f"; our own words: drawn and on the screen {' and '.join(said) or '?'} ms after our start" + "; looks at: " + ", ".join(took)[:300])
 
 
 def old_web_view():
