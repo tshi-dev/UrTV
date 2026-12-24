@@ -42,5 +42,5 @@ with tempfile.TemporaryDirectory() as tmp:
     if r.returncode == 0:
         r = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.FocusKeepRun"], capture_output=True, text=True)
         print(r.stdout, end="")
-        failed += r.returncode != 0 or r.stdout.count("PASS ") != 4
+        failed += r.returncode != 0 or r.stdout.count("PASS ") != 6
 sys.exit(1 if failed else 0)

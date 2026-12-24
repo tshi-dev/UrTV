@@ -2278,6 +2278,7 @@ public class MainActivity extends Activity {
             Toast.makeText(this, S.t("باقي تطبيقاتك في كل التطبيقات، آخر الصف"), Toast.LENGTH_LONG).show();
         }
         if (!dock.isEmpty()) { title.setText(dock.get(0).label); setGlow(dock.get(0).color); }
+        keepPkg = FocusKeep.seen(keepPkg, cardByPkg.containsKey(keepPkg), homeGrid());   // only the bar's tiles are in cardByPkg here
         focusPkgAfter = keepPkg;   // FocusKeep: the same app gets the focus back once its tile exists (a grid app comes with its row, addGridRows)
         View last = lastFocusedId == View.NO_ID || !keyedSinceHome ? null : findViewById(lastFocusedId);
         if (last != null) last.requestFocus();
@@ -2432,7 +2433,10 @@ public class MainActivity extends Activity {
     private void applyPendingFocus() {
         if (focusPkgAfter == null) return;
         View c = cardByPkg.get(focusPkgAfter);
-        if (c != null) { focusPkgAfter = null; c.requestFocus(); }
+        if (c == null) return;
+        focusPkgAfter = null;
+        if (gridCards.contains(c) && !homeGrid()) c = dockCards.isEmpty() ? null : dockCards.get(0);   // R-768: its tile is in the grid this look does not show
+        if (c != null) c.requestFocus();
     }
 
     /** A 16:9 card with the app's banner; the name shows under it while focused. */
