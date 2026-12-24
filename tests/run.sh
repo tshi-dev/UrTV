@@ -459,6 +459,7 @@ python3 tests/clean_update_43_test.py   # a TV that used 4.3's «UrTV النظي
 python3 tests/guests_rule_test.py   # 4.5 «وضع الضيوف»: every card, word, page, button, notice and alarm of our apps is decided in GuestsRule; a new one with no decision fails here
 python3 tests/khatma_rule_test.py   # 4.5 «ختمة البيت»: its whole rule run as it is: parts, two phones on one part, sharing out, names, the goal, the end once
 python3 tests/khatma_days_test.py   # 4.5 «ختمة البيت»: the days a goal can be: the end of the month, the end of Ramadan, from any day of the year
+python3 tests/khatma_page_test.py   # 4.5 «ختمة البيت», the page and its doors: one press for each step, the second press said kindly, the end once and over nothing, hidden from guests, words that blame nobody
 python3 tests/guests_test.py   # 4.5 «وضع الضيوف»: the guests' Wi-Fi leaves the TV in its code only (read back by a decoder), the way back, the PIN
 python3 tests/friday_place_test.py   # 4.5: a photo's place only when its own title says it; the switch; Friday's line is a plain reminder
 python3 tests/clean_mode_test.py   # 4.4 «الوضع البسيط» (until 4.3 «UrTV النظيف»): a mask over the home; off is the home as it was, for every look; three presses from a fresh TV
