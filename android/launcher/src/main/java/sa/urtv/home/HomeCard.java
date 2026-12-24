@@ -81,7 +81,8 @@ final class HomeCard {
     /** changed(): the focus targets are other views now (or none): the home wires its ways to them again. turned(): «كنبة», another card has its turn. lost(): «tvOS», the card in focus is no longer one to stand on. */
     interface Live { void focus(View target, boolean has); void open(); default void markets() { } default void changed() { } /** the settings were read and what they ask for is on the screen (or there is no card) */ default void landed() { } default void turned() { } default void lost() { }
         /** «كنبة» and «tvOS» (4.4): OK on a card that opens nothing of its own (its place in «بطاقاتك»); OK held on any card (it is taken in the hand) */
-        default void place(int at) { } default void hold(View target) { } }
+        default void place(int at) { } default void hold(View target) { }
+        /** 4.5 OK on «ختمة البيت»: its page */ default void khatma() { } }
 
     private final Activity activity;
     private final ViewGroup parent;
@@ -237,6 +238,8 @@ final class HomeCard {
     private void addSpots() {
         for (final String k : kinds) {
             if ("tasks".equals(k) || "stocks".equals(k)) continue;
+            final boolean khatma = "khatma".equals(k);
+            if (!couch && !khatma) continue;   // the usual home: only the cards with a page of their own take the focus
             final Spot s = new Spot();
             s.kind = k;
             s.view = new View(activity);
@@ -248,13 +251,13 @@ final class HomeCard {
                 if (has) placeSpots();
                 live.focus(v, has);
             });
-            s.view.setOnClickListener(v -> live.place(kinds.indexOf(k)));
-            s.view.setOnLongClickListener(v -> { live.hold(v); return true; });
+            s.view.setOnClickListener(v -> { if (khatma) live.khatma(); else live.place(kinds.indexOf(k)); });
+            if (couch) s.view.setOnLongClickListener(v -> { live.hold(v); return true; });
             s.at = new FrameLayout.LayoutParams(params);
             parent.addView(s.view, s.at);
             spots.add(s);
         }
-        for (View v : new View[] {target, market}) if (v != null) v.setOnLongClickListener(x -> { live.hold(x); return true; });
+        if (couch) for (View v : new View[] {target, market}) if (v != null) v.setOnLongClickListener(x -> { live.hold(x); return true; });
     }
 
     private void placeSpots() { if (web != null) for (Spot s : spots) place(s.view, s.at, "liveRect('" + s.kind + "')"); }
@@ -647,7 +650,7 @@ final class HomeCard {
             stocksFirst = HomeCardChoice.stocksFirst(choice);
             tasksAt = HomeCardChoice.place(choice, "tasks");
             stocksAt = HomeCardChoice.place(choice, "stocks");
-            kinds = (couch || tvos) && choice != null ? CardsPlan.list(choice[1]) : java.util.Collections.<String>emptyList();
+            kinds = (couch || tvos || HomeCardChoice.place(choice, "khatma") >= 0) && choice != null ? CardsPlan.list(choice[1]) : java.util.Collections.<String>emptyList();
             if (CouchPlan.NONE.equals(place)) { cards = 0; tasks = stocks = false; return null; }   // «بلا بطاقات»: no page is made; the cards chosen are kept in the settings
             String u = HomePage.fresh(activity, HomeCardChoice.liveUrl(choice));   // the screensaver's newer page when it has one
             if (tvos && u != null && u.contains("#")) return u + heroQuery(activity);
@@ -836,7 +839,7 @@ final class HomeCard {
         if (tvos && around != null) {
             hero = new TvosCards(activity, parent, web, params.leftMargin, params.topMargin, around, new TvosCards.Home() {
                 @Override public void focus(View t, boolean has) { live.focus(t, has); }
-                @Override public void open(String kind) { if ("stocks".equals(kind)) live.markets(); else live.open(); }
+                @Override public void open(String kind) { if ("stocks".equals(kind)) live.markets(); else if ("khatma".equals(kind)) live.khatma(); else live.open(); }
                 @Override public void changed() { live.changed(); }
                 @Override public void lost() { live.lost(); }
                 @Override public void hold(String card) { live.place(Math.max(0, kinds.indexOf(card))); }
@@ -845,7 +848,7 @@ final class HomeCard {
         }
         if (tasks && !tvos) addTarget();
         if (stocks && !tvos) addMarket();
-        if (couch) addSpots();
+        if (!tvos && !football) addSpots();
         if (couch && again >= 0 && !targets().isEmpty()) { java.util.List<View> l = targets(); l.get(Math.min(again, l.size() - 1)).requestFocus(); }
         again = -1;
         turn = 0;

@@ -97,12 +97,12 @@ final class HomeCardChoice {
     }
 
     /**
-     * The cards' page as the launcher opens it: url(), and live=1 added when «المهام» or the stocks card is among the cards (the page then
+     * The cards' page as the launcher opens it: url(), and live=1 added when «المهام», the stocks card or «ختمة البيت» is among the cards (the page then
      * draws their ring, and «المهام»'s mic mark).
      */
     static String liveUrl(String[] choice) {
         String u = url(choice);
-        return u != null && (hasTasks(choice) || hasStocks(choice)) ? u + "&live=1" : u;
+        return u != null && (hasTasks(choice) || hasStocks(choice) || place(choice, "khatma") >= 0) ? u + "&live=1" : u;
     }
 
     /**

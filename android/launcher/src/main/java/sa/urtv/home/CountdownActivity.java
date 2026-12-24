@@ -176,7 +176,8 @@ public class CountdownActivity extends MiniPage {
         return out;
     }
 
-    private String month(int m) { return S.en() ? S.tv(MONTHS[m - 1]) : MonthNames.of(MONTHS[m - 1], levant); }
+    private String month(int m) { return month(m, levant); }
+    static String month(int m, boolean levant) { return S.en() ? S.tv(MONTHS[m - 1]) : MonthNames.of(MONTHS[m - 1], levant); }
 
     /** one day the card counts to; {@code on} null: the school break, whose day the home reads from the ministry's calendar */
     private static final class Line {

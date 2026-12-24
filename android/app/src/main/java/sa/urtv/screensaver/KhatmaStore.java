@@ -40,7 +40,25 @@ final class KhatmaStore {
         out.putInt("who", o.who);
         out.putString("state", o.state.text());
         out.putString("past", o.past);
+        if (how == null) out.putStringArray("known", known(c, o.state));
         return out;
+    }
+
+    /** the names this TV knows already (the greeting's, the players' of the games) and the khatma has not: offered for its first names, never put in by themselves */
+    private static String[] known(Context c, KhatmaRule.State s) {
+        java.util.LinkedHashSet<String> out = new java.util.LinkedHashSet<>();
+        if (GuestsMask.on(c)) return new String[0];
+        java.util.List<String> all = new java.util.ArrayList<>();
+        all.add(new Prefs(c).greetingName());
+        all.addAll(java.util.Arrays.asList(GamePrefs.names(c, "players")));
+        for (String n : all) {
+            n = KhatmaRule.clean(n);
+            boolean there = n.isEmpty();
+            for (KhatmaRule.Person p : s.people) there |= p.name.equalsIgnoreCase(n);
+            for (String o : out) there |= o.equalsIgnoreCase(n);
+            if (!there && out.size() < KhatmaRule.PEOPLE) out.add(n);
+        }
+        return out.toArray(new String[0]);
     }
 
     /** the day in the TV's city; "-" while the clock is not right (a TV that has just started without the network) */

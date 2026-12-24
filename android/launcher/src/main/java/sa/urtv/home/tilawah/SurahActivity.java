@@ -19,6 +19,21 @@ public class SurahActivity extends Activity {
     @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(sa.urtv.home.S.wrap(b)); }
 
 
+    /** 4.5 «ختمة البيت»: the surah the focus starts on */
+    private static final String EXTRA_SURAH = "surah";
+
+    /** the surahs of the person's own reciter (the first one before any was chosen), with the focus on this one: where a part of the family's khatma begins */
+    public static Intent at(Context c, int surah) {
+        Catalog all = Catalog.get(c);
+        String mine = new Prefs(c).reciter();
+        int index = 0;
+        for (int i = 0; i < all.reciters.size(); i++) if (all.reciters.get(i).id.equals(mine)) index = i;
+        return new Intent(c, SurahActivity.class).putExtra("reciter", index).putExtra(EXTRA_SURAH, surah);
+    }
+
+    /** a surah's name in the TV's language; reads the app's own list the first time: not on the UI thread */
+    public static String surah(Context c, int n) { return Catalog.get(c).surahName(n); }
+
     private Catalog cat;
     private Catalog.Reciter reciter;
     private GridView grid;
@@ -57,7 +72,9 @@ public class SurahActivity extends Activity {
         });
 
         Prefs prefs = new Prefs(this);
-        if (prefs.source() == Prefs.SOURCE_SURAH && reciter.id.equals(prefs.reciter())) {
+        int asked = getIntent().getIntExtra(EXTRA_SURAH, 0);
+        if (asked >= 1 && asked <= SurahSet.LAST) grid.post(() -> grid.setSelection(asked - 1));
+        else if (prefs.source() == Prefs.SOURCE_SURAH && reciter.id.equals(prefs.reciter())) {
             int last = Math.max(0, prefs.surah() - 1);
             grid.post(() -> grid.setSelection(last));
         }

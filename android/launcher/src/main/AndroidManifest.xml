@@ -464,6 +464,16 @@
             android:screenOrientation="landscape"
             android:theme="@android:style/Theme.Material.NoActionBar" />
 
+        <!-- 4.5 «ختمة البيت»: the family's thirty parts; exported only for the screensaver's settings, behind the same signature permission -->
+        <activity
+            android:name=".KhatmaActivity"
+            android:exported="true"
+            android:permission="sa.urtv.home.OPEN_CLEAN"
+            android:excludeFromRecents="true"
+            android:label="ختمة البيت"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
         <!-- «ترتيب الشاشة»: where the cards are, by picture; a row of the screensaver's settings, behind the same signature permission -->
         <activity
             android:name=".LayoutsActivity"
