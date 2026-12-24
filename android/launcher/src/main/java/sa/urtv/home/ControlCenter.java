@@ -394,6 +394,9 @@ final class ControlCenter {
     /** a round toggle's height: its circle, and its one or two lines as tall as the TV's letters (76 and 92 dp at the usual size) */
     private int toggleHigh(boolean two) { return dp(56) + Math.round(dp(two ? 36 : 20) * Math.max(1f, act.getResources().getConfiguration().fontScale)); }
 
+    /** a row's height: 48 dp, and with large letters as much taller as they are (its value takes two lines then) */
+    private int rowHigh() { return Math.round(dp(48) * Math.max(1f, Math.min(1.35f, act.getResources().getConfiguration().fontScale))); }
+
     /** «أطفئ الآن» while the sleep service is off: its round toggle says so under the name */
     private static boolean needsOn(Item it) { return it != null && it.key.equals("off") && !Extras.enabled(); }
 
@@ -466,7 +469,7 @@ final class ControlCenter {
                 if (rowCells.size() % 2 == 0) {
                     LinearLayout line = new LinearLayout(act);
                     line.setOrientation(LinearLayout.HORIZONTAL);
-                    LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(-1, dp(48));
+                    LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(-1, rowHigh());
                     if (!rowCells.isEmpty()) llp.topMargin = dp(4);
                     list.addView(line, llp);
                 }
@@ -475,7 +478,7 @@ final class ControlCenter {
                 if (rowCells.size() % 2 == 1) clp.setMarginStart(dp(8));
                 line.addView(c, clp);
             } else {
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(48));
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, rowHigh());
                 if (!rowCells.isEmpty()) lp.topMargin = dp(4);
                 list.addView(c, lp);
             }
@@ -765,6 +768,7 @@ final class ControlCenter {
                 TextView note = text(S.t("يحتاج تفعيل"), 11, ACCENT, "sans-serif");
                 note.setGravity(Gravity.CENTER);
                 note.setPadding(dp(2), 0, dp(2), 0);
+                note.setAutoSizeTextTypeUniformWithConfiguration(8, 11, 1, TypedValue.COMPLEX_UNIT_SP);
                 addView(note, new LayoutParams(-1, -2));
             }
             circle.setShape(GradientDrawable.OVAL);
@@ -784,6 +788,7 @@ final class ControlCenter {
             value = text(item.value, 13, SUB, "sans-serif");
             value.setMaxWidth(Math.round(act.getResources().getDisplayMetrics().widthPixels * PANEL_W * 0.30f * grow));   // the line under a title never takes the title's room
             value.setGravity(Dir.end() | Gravity.CENTER_VERTICAL);
+            if (act.getResources().getConfiguration().fontScale > 1.15f) { value.setSingleLine(false); value.setMaxLines(2); }   // large letters: two lines before a word is cut
             item.valueView = value;
             LayoutParams vlp = new LayoutParams(-2, -2);
             vlp.setMarginStart(dp(8));

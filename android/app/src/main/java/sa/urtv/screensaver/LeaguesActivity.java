@@ -193,7 +193,7 @@ public class LeaguesActivity extends Activity {
     }
 
     private void showCount() {
-        countView.setText(S.t("اخترت %s من %s", String.valueOf(chosenNow.size()), String.valueOf(Prefs.MAX_LEAGUES)));   // 4.4 of the ceiling (24); past 8 the warning says the rest
+        countView.setText(conv(S.t("اخترت %s من %s", String.valueOf(chosenNow.size()), String.valueOf(Prefs.MAX_LEAGUES))));   // 4.4 of the ceiling (24); past 8 the warning says the rest
     }
 
     private WordsBuilder dialog() { return new WordsBuilder(this, look); }

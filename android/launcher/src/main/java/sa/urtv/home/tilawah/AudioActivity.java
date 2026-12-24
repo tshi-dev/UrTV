@@ -54,7 +54,7 @@ public class AudioActivity extends RowScreen {
                         () -> toast(S.t("افتح صفحة الجوال من زر الجوال في الشاشة الرئيسية، ثم صوتياتي، واختر الملف"))));
                 List<AudioStore.Item> items = AudioStore.list(AudioActivity.this);
                 boolean big = AudioStore.big(AudioActivity.this);
-                out.add(Row.head(S.t("الملفات: %1$s من %2$s", AudioRules.size(AudioStore.used(AudioActivity.this)), AudioRules.size(AudioRules.totalMax(big)))));
+                out.add(Row.head(S.t("الملفات: %1$s من %2$s", size(AudioStore.used(AudioActivity.this)), size(AudioRules.totalMax(big)))));
                 for (AudioStore.Item it : items) {
                     Row r = Row.of(it.name, line(it), () -> { if (pick) hand(it); else openItem(it); });
                     r.onLong(() -> listen(it));
@@ -63,8 +63,8 @@ public class AudioActivity extends RowScreen {
                 if (items.isEmpty()) out.add(Row.of(S.t("لا ملفات بعد"), S.t("أضف من الفلاشة أو من الجوال"), null));
                 if (!pick) {
                     out.add(Row.head(S.t("السعة")));
-                    out.add(Row.of(S.t("سعة أكبر"), big ? S.t("مفعّل: %1$s للملف و%2$s للكل", AudioRules.size(AudioRules.BIG_FILE_MAX), AudioRules.size(AudioRules.BIG_TOTAL_MAX))
-                            : S.t("متوقف: %1$s للملف و%2$s للكل", AudioRules.size(AudioRules.FILE_MAX), AudioRules.size(AudioRules.TOTAL_MAX)), AudioActivity.this::toggleBig));
+                    out.add(Row.of(S.t("سعة أكبر"), big ? S.t("مفعّل: %1$s للملف و%2$s للكل", size(AudioRules.BIG_FILE_MAX), size(AudioRules.BIG_TOTAL_MAX))
+                            : S.t("متوقف: %1$s للملف و%2$s للكل", size(AudioRules.FILE_MAX), size(AudioRules.TOTAL_MAX)), AudioActivity.this::toggleBig));
                 }
             }
         };
@@ -76,7 +76,7 @@ public class AudioActivity extends RowScreen {
         String use = AudioUse.of(this, it.id);
         String what = "own".equals(use) ? S.t("أذاني الخاص") : "own_fajr".equals(use) ? S.t("أذان الفجر الخاص") : "iqama".equals(use) ? S.t("صوت الإقامة") : "";
         String len = AudioText.length(it.ms);
-        return what.isEmpty() ? S.t("%1$s، %2$s", AudioRules.size(it.bytes), len) : S.t("%1$s، %2$s، %3$s", AudioRules.size(it.bytes), len, what);
+        return what.isEmpty() ? S.t("%1$s، %2$s", size(it.bytes), len) : S.t("%1$s، %2$s، %3$s", size(it.bytes), len, what);
     }
 
     // ---- one file
@@ -150,7 +150,7 @@ public class AudioActivity extends RowScreen {
             return;
         }
         ask(S.t("سعة أكبر"), S.t("انتبه: الملفات الكبيرة تاخذ من مساحة التلفزيون. وإذا امتلت ممكن تبطّئ التطبيقات أو يوقف تحديثها. فعّلها بس إذا فيه مساحة فاضية تكفي."), true,
-                new String[]{S.t("فعّل: %1$s للملف و%2$s للكل", AudioRules.size(AudioRules.BIG_FILE_MAX), AudioRules.size(AudioRules.BIG_TOTAL_MAX)), S.t("إلغاء")},
+                new String[]{S.t("فعّل: %1$s للملف و%2$s للكل", size(AudioRules.BIG_FILE_MAX), size(AudioRules.BIG_TOTAL_MAX)), S.t("إلغاء")},
                 new Runnable[]{() -> { AudioStore.setBig(this, true); refresh(); }, null});
     }
 
@@ -184,8 +184,8 @@ public class AudioActivity extends RowScreen {
                 }
                 for (File f : all) {
                     if (!f.isFile() || !AudioRules.listed(f.getName())) continue;
-                    if (f.length() > max) out.add(new Row(false, false, f.getName(), S.t("أكبر من %s: لا يُنسخ", AudioRules.size(max))));
-                    else out.add(Row.of(f.getName(), AudioRules.size(f.length()), () -> copy(f)));
+                    if (f.length() > max) out.add(new Row(false, false, f.getName(), S.t("أكبر من %s: لا يُنسخ", size(max))));
+                    else out.add(Row.of(f.getName(), size(f.length()), () -> copy(f)));
                     shown++;
                 }
                 if (shown == 0) out.add(Row.of(S.t("لا ملفات صوتية هنا"), S.t("mp3 أو m4a أو ogg أو wav"), null));
@@ -262,4 +262,7 @@ public class AudioActivity extends RowScreen {
         if (code != ASK_READ) return;
         if (mayRead()) openUsb(); else toast(S.t("بدون إذن قراءة الملفات ما نقدر نشوف الفلاشة. تقدر تضيف من الجوال"));
     }
+
+    /** a size with the digits of «الأرقام», no «.0» */
+    private static String size(long bytes) { return sa.urtv.home.Digits.of(AudioRules.size(bytes).replace(".0 MB", " MB")); }
 }
