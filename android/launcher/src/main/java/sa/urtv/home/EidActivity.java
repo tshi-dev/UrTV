@@ -61,6 +61,8 @@ public class EidActivity extends MiniPage {
                     v -> v.isEmpty() ? S.t("حسب التقويم") : named(Long.parseLong(v)));
             col.addView(date, row(ROW_H, 24));
         }
+        final boolean gifts = !Guests.on(this) && (!Parental.state(this).kids || EidGiftsActivity.hidden(this));   // what the greeting asks for its own button (EidHome)
+        final int rowH = gifts && can != null && big > 1.05f ? 74 : ROW_H;   // the last row whole, with the large font too
         TextView see = plate(text(S.t("شوفها من الحين"), 26, medium, look.sub));
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-2, -2);
         sp.bottomMargin = px(12);
@@ -72,7 +74,16 @@ public class EidActivity extends MiniPage {
             r.bare(names[i]);
             r.setOnClickListener(v -> open(k));
             r.paint = () -> { if (r.isFocused()) small(k); };
-            col.addView(r, row(ROW_H, GAP));
+            col.addView(r, row(rowH, GAP));
+        }
+        if (gifts) {   // «العيدية» itself, not a look at it: what is written is there until the day is over
+            Row r = new Row(30, rowH);
+            r.label.setText(S.t("العيدية"));
+            r.setContentDescription(S.t("العيدية") + S.sep() + S.t("للصغار، بس للوناسة"));
+            r.end(text(S.t("للصغار، بس للوناسة"), 26, regular, look.sub));
+            r.paint = () -> ((TextView) r.getChildAt(r.getChildCount() - 1)).setTextColor(r.isFocused() ? look.onFocus : look.sub);
+            r.setOnClickListener(v -> gifts());
+            col.addView(r, row(rowH, GAP));
         }
 
         LinearLayout side = new LinearLayout(this);
@@ -126,6 +137,17 @@ public class EidActivity extends MiniPage {
         EidRule.Now n = nearest();
         String name = n.eid == EidRule.FITR ? S.t("عيد الفطر") : S.t("عيد الأضحى");
         when.setText(name + S.sep() + named(n.first));
+    }
+
+    /** the Eid that is here and its day, else the next one's first; by day or by night as the greeting is */
+    private void gifts() {
+        EidRule.Now n = nearest();
+        int k = (int) Math.max(1, day - n.first + 1);
+        Calendar c = ClockZone.at(System.currentTimeMillis(), tz);
+        int minute = c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE);
+        int[] sun = {-1, -1, -1};
+        try { sun = sa.urtv.home.tilawah.EidTimes.today(this, cfg.placeFragment(), cfg.placeTicket()); } catch (RuntimeException ignored) { }
+        EidGiftsActivity.open(this, new EidRule.Now(EidRule.DAY, n.eid, n.year, k, n.first), EidRule.dark(minute, sun[0], sun[1]), Parental.state(this).kids);
     }
 
     /** «الأربعاء ١٠ مارس» */

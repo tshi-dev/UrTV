@@ -1,7 +1,6 @@
 package sa.urtv.home;
 
 import android.content.Context;
-import android.graphics.Bitmap;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
@@ -218,21 +217,11 @@ final class EidScreen {
         photos.removeAllViews();
         for (int i = 0; i < b.widths.length; i++) {
             ImageView v = new ImageView(c);
-            v.setScaleType(ImageView.ScaleType.MATRIX);
             v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            v.setImageBitmap(b.photos.get(i));
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -1, (float) b.widths[i]);
             if (i > 0) p.setMarginStart(px(6));
             photos.addView(v, p);
-            final Bitmap photo = b.photos.get(i);
-            final float low = b.low[i];
-            if (photo != null) v.addOnLayoutChangeListener((x, l, t, r, m, ol, ot, or, om) -> {   // whole across or up and down, never stretched; which part of its height is the photo's own (EidPhotos.low)
-                float w = r - l, h = m - t, k = Math.max(w / photo.getWidth(), h / photo.getHeight());
-                android.graphics.Matrix at = new android.graphics.Matrix();
-                at.setScale(k, k);
-                at.postTranslate((w - photo.getWidth() * k) / 2, (h - photo.getHeight() * k) * low);
-                v.setImageMatrix(at);
-            });
+            EidPhotos.place(v, b.photos.get(i), b.low[i]);
         }
         if (b.widths.length > 1) photos.setBackgroundColor(look[0]);   // the thin lines between them are the ground's
         photos.setAlpha(0f);
