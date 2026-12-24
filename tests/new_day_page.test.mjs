@@ -40,7 +40,7 @@ await p.close();
 
 // asked before midnight, answered after a date that moved meanwhile: the answer of the old day is not put over the new day's times
 p = await open(DEC, '');
-await p.evaluate(() => { window.__go = null; window.fetchT = fetchT = () => new Promise(r => { window.__go = r; }); loadPrayers(); });
+await p.evaluate(() => { window.__go = null; fetchT = u => window.__go || !/aladhan/.test(u) ? Promise.reject(new Error('no network')) : new Promise(r => { window.__go = r; }); loadPrayers(); });
 await p.clock.setSystemTime(DEC + 3 * 86400000);
 await p.clock.runFor(2 * MIN);
 const moved = await p.evaluate(async () => { const was = PRAYERS_DAY; const T = {}; ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].forEach((k, i) => { T[k] = '0' + (i + 1) + ':11'; });
