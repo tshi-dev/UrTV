@@ -152,6 +152,8 @@ final class ControlCenter {
         return away < SOUND_FAIL_MS || (away < SOUND_SLOW_FAIL_MS && quickBefore >= 1);
     }
 
+    private static final int VALUE_SP = 13, VALUE_MIN_SP = 9;   // a row's value: its letters, and how small they may get before a word is cut (R-780)
+
     /** one thing the panel can show: a round toggle or a row */
     private static final class Item {
         final String key, name;
@@ -161,7 +163,15 @@ final class ControlCenter {
         TextView valueView;   // while it is on the screen
         Item(String key, String name, String value, int icon) { this.key = key; this.name = name; this.value = value; this.icon = icon; }
         boolean toggle() { return Arrays.asList(TOGGLES).contains(key); }
-        void setValue(String v) { value = v; if (valueView != null) valueView.setText(v); }
+        void setValue(String v) {
+            value = v;
+            if (valueView == null) return;
+            // R-797: a wrap-content line that once shrank for a long name keeps the small letters for every shorter text after it: each new text starts from the full size
+            valueView.setAutoSizeTextTypeWithDefaults(TextView.AUTO_SIZE_TEXT_TYPE_NONE);
+            valueView.setTextSize(VALUE_SP);
+            valueView.setText(v);
+            valueView.setAutoSizeTextTypeUniformWithConfiguration(VALUE_MIN_SP, VALUE_SP, 1, TypedValue.COMPLEX_UNIT_SP);
+        }
     }
 
     /** Opens the panel over the home screen; the focus returns to the anchor (the pill) when it closes. */
@@ -792,12 +802,12 @@ final class ControlCenter {
             LayoutParams nlp = new LayoutParams(0, -1, 1f);
             nlp.setMarginStart(dp(12));
             addView(name, nlp);
-            value = text(item.value, 13, SUB, "sans-serif");
+            value = text(item.value, VALUE_SP, SUB, "sans-serif");
             value.setMaxWidth(Math.round(act.getResources().getDisplayMetrics().widthPixels * PANEL_W * 0.30f * grow));   // the line under a title never takes the title's room
             value.setGravity(Dir.end() | Gravity.CENTER_VERTICAL);
             value.setSingleLine(false);   // R-780: two lines, and smaller letters after that («HDMI ARC» with a sound bar's long name), before a word is cut
             value.setMaxLines(2);
-            value.setAutoSizeTextTypeUniformWithConfiguration(9, 13, 1, TypedValue.COMPLEX_UNIT_SP);
+            value.setAutoSizeTextTypeUniformWithConfiguration(VALUE_MIN_SP, VALUE_SP, 1, TypedValue.COMPLEX_UNIT_SP);
             item.valueView = value;
             LayoutParams vlp = new LayoutParams(-2, -2);
             vlp.setMarginStart(dp(8));

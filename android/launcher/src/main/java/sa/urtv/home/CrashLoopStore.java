@@ -171,7 +171,7 @@ public final class CrashLoopStore {
                 first = false;
                 if (k == null) continue;
                 final long now = now(), at = now - Math.max(0, System.currentTimeMillis() - k[0]);
-                final byte[] page = e.getProcessStateSummary();   // front(): null where it was never told
+                final byte[] page = android.os.Build.VERSION.SDK_INT >= 30 ? e.getProcessStateSummary() : null;   // front(): null where it was never told
                 final boolean front = k[1] <= FOREGROUND && (page == null || page.length != 1 || page[0] != 0);
                 android.util.Log.i("UrTVCrash", (k[2] == android.app.ApplicationExitInfo.REASON_LOW_MEMORY ? "low-memory kill" : "ended, reason " + k[2]) + ", importance " + k[1]);
                 step(app, s -> s.lowMemoryKill(at, front, now));
@@ -183,6 +183,7 @@ public final class CrashLoopStore {
 
     /** R-713: the person closed the app, a permission was changed, an app was updated: nothing of ours failed */
     private static boolean fine(int reason) {
+        if (android.os.Build.VERSION.SDK_INT < 30) return false;
         return reason == android.app.ApplicationExitInfo.REASON_USER_REQUESTED || reason == android.app.ApplicationExitInfo.REASON_USER_STOPPED || reason == android.app.ApplicationExitInfo.REASON_PERMISSION_CHANGE
             || reason == 15 || reason == 16;   // PACKAGE_STATE_CHANGE, PACKAGE_UPDATED (Android 14's)
     }

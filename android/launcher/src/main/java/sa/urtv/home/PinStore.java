@@ -8,7 +8,8 @@ package sa.urtv.home;
  *
  * <p>R-787: {@code now} is the time since the TV was started (elapsedRealtime), never its clock: whoever holds the remote can move that one, and the
  * wait was over at once. That time begins at 0 with each start, so a wait from an earlier start ({@link Backing#start}) counts from the
- * beginning of this one: a restart never ends it early and never makes it longer than it was.
+ * beginning of this one: a restart never ends it early and never makes it longer than it was. R-795: a wait that is over is written down as
+ * over ({@link #settle}), so the next start of the TV does not begin it again.
  */
 public final class PinStore {
     public interface Backing {
@@ -21,7 +22,8 @@ public final class PinStore {
 
     public static final int TRIES = 5;
     static final long[] WAIT_MS = {60_000L, 5 * 60_000L, 15 * 60_000L};
-    private static final String RECORD = "pin", LOCK = "pinlock";   // LOCK is "wrong tries in a row,when the last one was,in which start of the TV" in one value
+    private static final String RECORD = "pin", LOCK = "pinlock";   // LOCK is "wrong tries in a row,when the last one was,in which start of the TV" in one value, and ",done" once its wait is over
+    private static final String DONE = "done";
 
     public static final int OK = 0, WRONG = 1, LOCKED = 2, NOT_SET = 3;
 
@@ -56,10 +58,19 @@ public final class PinStore {
     public synchronized long waitLeft(long now) {
         String[] p = lock();
         long wait = waitFor(fails());
-        if (wait == 0) return 0;
+        if (wait == 0 || over(p)) return 0;
         boolean thisStart = p.length > 2 && p[2].equals(store.start()) && number(p[1]) <= now;   // two parts: an older version's, by the TV's clock: as from an earlier start
         return Math.max(0, wait - (thisStart ? now - number(p[1]) : now));
     }
+
+    /** R-795: the wait of the wrong tries so far is over: written down once, so another start of the TV does not count it again. Writes to the disk */
+    public synchronized void settle(long now) {
+        String[] p = lock();
+        if (waitFor(fails()) == 0 || over(p) || waitLeft(now) > 0) return;
+        store.put(LOCK, p[0] + "," + (p.length > 1 ? p[1] : "0") + "," + (p.length > 2 ? p[2] : "") + "," + DONE);
+    }
+
+    private static boolean over(String[] p) { return p.length > 3 && DONE.equals(p[3]); }
 
     /** Wrong tries in a row so far. */
     public synchronized int fails() { return (int) Math.min(number(lock()[0]), Integer.MAX_VALUE - 1); }
