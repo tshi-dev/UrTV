@@ -127,7 +127,7 @@ final class PhoneApi implements PhoneServer.Handler {
                 case "/api/khatma": return khatma(null);   // 4.5 «ختمة البيت»: who has which part
                 case "/api/backup": {   // 4.4 «نسخة احتياطية»: the TV's settings as the file the phone saves (no secret is in it: BackupRule)
                     String[] b = control.actions().backup();
-                    if (b == null) return json(503, err("failed"));
+                    if (b == null || b.length < 2) return b == null ? json(503, err("failed")) : json(200, err(b[0]));   // one word: why not (guests_on)
                     Map<String, Object> out = new LinkedHashMap<>();
                     out.put("name", b[0]);
                     out.put("backup", b[1]);

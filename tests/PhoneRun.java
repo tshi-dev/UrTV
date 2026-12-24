@@ -91,6 +91,9 @@ public final class PhoneRun {
         @Override public Map<String, Object> update(String op) { calls.add("update:" + op); Map<String, Object> m = new LinkedHashMap<>(); m.put("status", "idle"); return m; }
         /** 4.5 «وضع الضيوف»: what the TV keeps (GuestsWifi) and what it says (GuestsNow: on or off, and that there is one) */
         String[] net;
+        /** R-813: guests are there: PhoneActions gives the copy's name and text, or the one word why not */
+        boolean visitors;
+        @Override public String[] backup() { return visitors ? new String[] {"guests_on"} : new String[] {"urtv-backup-1.json", "the khatma's names"}; }
         @Override public Map<String, Object> guests() { Map<String, Object> m = new LinkedHashMap<>(); m.put("on", false); m.put("wifi", net != null); return m; }
         @Override public Result guestsWifi(String name, String password, boolean open, boolean hidden) {
             calls.add("guestsWifi");
@@ -281,6 +284,12 @@ public final class PhoneRun {
         StringBuilder let = new StringBuilder();
         for (String b : bad) if (authed(e, "POST", "/api/guests", b, sess).status == 200) let.append(b);
         check("guests: a wrong request does nothing", let.length() == 0 && e.actions.calls.isEmpty(), let.toString());
+        Reply copy = authed(e, "GET", "/api/backup", null, sess);
+        e.actions.visitors = true;
+        Reply hidden = authed(e, "GET", "/api/backup", null, sess);
+        e.actions.visitors = false;
+        check("guests: the copy is there for the phone, and while they are in the house it gets one word instead (R-813)", copy.body.contains("the khatma's names")
+            && Boolean.FALSE.equals(hidden.json().get("ok")) && "guests_on".equals(hidden.json().get("error")) && !hidden.body.contains("names"), hidden.status + " " + hidden.body);
         check("guests: forgotten again", "cleared".equals(authed(e, "POST", "/api/guests", "{\"op\":\"clear\"}", sess).json().get("result")) && e.actions.net == null, "");
         e.ctl.setPinGate(new PinGate() {
             @Override public boolean required() { return true; }
