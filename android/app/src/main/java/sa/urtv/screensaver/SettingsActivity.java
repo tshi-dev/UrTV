@@ -1368,6 +1368,7 @@ public class SettingsActivity extends Activity {
     /** a short question: its line, then the choices each with its plain line under it; OK picks, Back cancels (nothing changes) */
     private void pickOneWithLines(String title, String line, final String[] labels, final String[] subs, final OnChoice then) {
         final LinearLayout box = new LinearLayout(this);
+        box.setTag(WideBox.OWN);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setLayoutDirection(Dir.layout());
         box.setPadding(dp(16), dp(4), dp(16), dp(8));
@@ -3717,6 +3718,7 @@ public class SettingsActivity extends Activity {
                                  final Url urlFor, final Pick onPick) {
         final int previewW = 480, viewH = 300, pad = 22;   // dp: the page is laid out in a box like the home screen's, 480 wide
         final LinearLayout box = new LinearLayout(this);
+        box.setTag(WideBox.OWN);   // its own ink (the reason of a choice shown off is warm)
         box.setOrientation(LinearLayout.HORIZONTAL);
         box.setLayoutDirection(Dir.layout());
         box.setPadding(dp(12), dp(4), dp(12), dp(4));
@@ -4808,7 +4810,8 @@ public class SettingsActivity extends Activity {
 
     /** Thmanyah on every text under this view, and on the ones that come later (a list makes its rows when it is shown) */
     private void dressView(View v, final boolean raw) {
-        if (v instanceof LookPage || (v instanceof ViewGroup && v.getTag() == WideBox.OWN)) return;   // a preview of a look, a part that paints itself: its own colours, its own fonts
+        if (v instanceof LookPage) return;   // a preview of a look: its own colours, its own fonts
+        if (v instanceof ViewGroup && v.getTag() == WideBox.OWN) return;   // and a part that paints itself
         if (v instanceof TextView) {
             TextView t = (TextView) v;
             boolean box = v.getTag() == WideBox.OWN;   // the box's own title, words and buttons: only their digits

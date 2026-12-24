@@ -130,7 +130,7 @@ dv = st[st.index("    private void dressView(View v, final boolean raw) {"):][:4
 check("R-700: the list under the mixes takes no focus while they are open, and has it again when they close; the strip never holds it",
       mix.index("first.requestFocus();") < mix.index("list.setFocusable(false);") and "if (!panel.hasFocus()) first.requestFocus();" in mix
       and mix.index("list.setFocusable(true);") < mix.index("list.requestFocus();") and "strip.setFocusable(false);" in mix)
-check("R-700: the looks' window paints itself: quiet lines, a green «الحالي», one frame", "frame.setTag(WideBox.OWN);" in pick and "(v instanceof ViewGroup && v.getTag() == WideBox.OWN)) return;" in dv
+check("R-700: the looks' window paints itself: quiet lines, a green «الحالي», one frame", "frame.setTag(WideBox.OWN);" in pick and st.count(".setTag(WideBox.OWN);") == 3 and "if (v instanceof ViewGroup && v.getTag() == WideBox.OWN) return;" in dv
       and "GlassStyle.over(look.dialog, look.base), 22, 0));" in mix)
 check("R-700: a window laid out by hand has the same buttons as every box", "for (int which : WideBox.BUTTONS) WideBox.button(d.getButton(which), look);" in st
       and "if (b == null || b.getTag() == OWN) return;" in wide and "b.setAllCaps(false);" in wide)
