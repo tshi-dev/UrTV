@@ -392,7 +392,7 @@ const honSeasons = sp => ((sp && Array.isArray(sp.seasons) && sp.seasons) || [])
 // the side's seasons: ▲ ▼ walk them, OK (or ◀) chooses one, the current one is marked
 function honPins(v, list, chosen){
   if(list.length < 2) return [];
-  return list.map((x, i) => ({key: 'season' + x, side: honSeasonName(x), mark: i ? '' : HW.nowS, sel: x === chosen, games: [],
+  return list.map((x, i) => ({key: 'season' + x, side: honSeasonName(x), mark: i || Date.now() > Date.UTC(+x.slice(-4), x.length > 4 ? 7 : 12, 1) ? '' : HW.nowS, sel: x === chosen, games: [],
     pick: () => { v.season = x; MP.zone = 'rows'; MP.r = 0; mpRender(); }}));
 }
 function honTable(v, id){

@@ -32,7 +32,7 @@ const SPORTS = { v: 1, id: '4668', en: 'Saudi-Arabian Pro League', ar: 'دوري
 // a cup of knockout rounds alone, over: four, four, two games and the final
 const CUP = { v: 1, id: '5649', season: '2025-2026', updated: 'x', events: {} };
 [['16', '2025-09-22', 4], ['125', '2025-11-28', 4], ['150', '2026-03-18', 2], ['200', '2026-05-08', 1]].forEach(([r, d, n]) => { for (let k = 0; k < n; k++) CUP.events[r + k] = game('c' + r + k, '5649', '2025-2026', d + 'T1' + k + ':00:00Z', k % 3, k < 3 ? 3 + k : 1, r, '1', '0'); });
-const SPCUP = { v: 1, id: '5649', en: 'Saudi King Cup', ar: 'كأس خادم الحرمين الشريفين', season: '2025-2026', updated: 'x', table: [], seasons: ['2025-2026'], champs: [], cup: { rounds: [{ r: '200', ar: 'النهائي', games: [], ties: [] }] } };
+const SPCUP = { v: 1, id: '5649', en: 'Saudi King Cup', ar: 'كأس خادم الحرمين الشريفين', season: '2025-2026', updated: 'x', table: [], seasons: ['2025-2026', '2024-2025'], champs: [], cup: { rounds: [{ r: '200', ar: 'النهائي', games: [], ties: [] }] } };
 // a cup's league phase, whole; and one the archive holds only some games of
 const phase = p => ({ groups: [CL.map((c, i) => row(i, p[i], 12 - i))], md: 4, of: 8 });
 const SPUCL = { v: 1, id: '4480', en: 'UEFA Champions League', ar: 'دوري أبطال أوروبا', season: '2026-2027', updated: 'x', table: [], seasons: ['2026-2027'], champs: [], cup: { phase: phase([4, 4, 4, 4, 3, 4]) } };
@@ -148,6 +148,7 @@ const look = p => p.evaluate(() => { const T = q => [...document.querySelectorAl
   let l = await look(p);
   check('a cup of knockout rounds alone has no table tab and opens on its games', l.tabs === 'النتائج,المباريات,الأندية' && l.strip.join() === 'دور الـ١٦,ربع النهائي,نصف النهائي,النهائي', JSON.stringify([l.tabs, l.strip]));
   check('a final is one game: the rounds before it follow, so the page tells the road to it', l.heads.length === 3 && /^النهائي/.test(l.heads[0]) && /^نصف النهائي/.test(l.heads[1]) && l.rows.length === 7, JSON.stringify(l.heads));
+  check('a cup whose newest season is over does not call it the current one', !l.side.some(x => /الحالي/.test(x)), JSON.stringify(l.side));
   check('the cup\'s Arabic name from the archive', l.title.includes('كأس خادم الحرمين الشريفين'), l.title);
   await go(p, { k: 'league', id: '4480' });
   l = await look(p);
