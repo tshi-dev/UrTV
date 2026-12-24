@@ -106,6 +106,15 @@ public class OddOneActivity extends GameActivity {
     private static final int ASKS = 3, DONE = 9, GO = 1, NO = 2;
     private int asked = -1; private String sent = "";   // the ready question that was picked (-1: none, asked aloud), and what the phones show now
     private boolean onPhones() { return phones != null && phones.room.phase() == GamePhoneRoom.Phase.PLAY; }
+    // the switch keeps the names, the points and the round. To the phones: until the vote is closed the round gets a new word, for nobody knows whose phone holds which word of before.
+    @Override protected int[] goesOnWith(boolean toPhones) { return game == null || !inPlay() ? null : new int[] {game.players, game.players}; }
+    @Override protected String placeFor(int i) { return i < names.length ? names[i] : null; }
+    private boolean voting() { return game.phase == OddOneGame.Phase.DEAL || game.phase == OddOneGame.Phase.TALK || game.phase == OddOneGame.Phase.VOTE; }
+    @Override protected String switchNote(boolean toPhones) { return toPhones && goesOnWith(true) != null && voting() ? S.t("بنفس النقاط، وكلمة جديدة") : super.switchNote(toPhones); }
+    @Override protected void onSwitched(String[] seats) {
+        sent = ""; sel = 0; if (seats != null) { names = seats; for (int i = 0; i < who.length; i++) who[i] = phones.room.look(i); }
+        if (seats != null && voting()) { game.again(); deal(); } else if (game.phase == OddOneGame.Phase.DEAL) { game.redealAll(); deal(); }   // to the remote: the same word goes round, for not everyone may have seen it
+    }
     /** who is asked: the next one in the order of the talk */
     private int target() { int[] o = game.order(); int at = game.talkDone() % o.length; return o[(at + 1) % o.length]; }
     /** what player `p` alone may see on their phone: the word, or that they are the one without it */
