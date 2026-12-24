@@ -333,7 +333,7 @@ public class OddOneActivity extends GameActivity {
                 break;
             case GUESS_JUDGE: {
                 ground(); moment(S.t("الكلمة"), game.word.text(en), S.t("تخمين %s صح؟", names[game.odd]), who[game.odd], GamePeople.THINK, names[game.odd]);
-                String[] l = {S.t("صح"), S.t("غلط")}; for (int i = 0; i < 2; i++) root.addView(pill(l[i], 56, sel == i, i == 0), at(460, 126, 88 + i * 480, 816));
+                String[] l = {S.t("صح"), S.t("غلط")}; for (int i = 0; i < 2; i++) root.addView(pill(l[i], 56, sel == i, sel == i), at(460, 126, 88 + i * 480, 816));
                 hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"));
                 break;
             }

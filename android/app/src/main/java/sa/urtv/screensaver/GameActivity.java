@@ -757,7 +757,7 @@ public abstract class GameActivity extends Activity {
         if (ws > 0) root.addView(centered("▲", 34, GameLook.LAMP, true), at(64, 40, 24, 244));            // more rows above
         if (ws + fit < n) root.addView(centered("▼", 34, GameLook.LAMP, true), at(64, 40, 24, 796));       // more rows below
         root.addView(pill(startLabel, fitLine(startLabel, 52, 540), c.onButton() && c.btn == 0 && !c.help, true), at(666, 122, 96 - 13, 846));
-        if (c.names) root.addView(pill(S.t("الأسماء"), fitLine(S.t("الأسماء"), 46, 380), c.onButton() && c.btn == 1 && !c.help, false), at(480, 122, 96 + 640, 846));
+        if (c.names) root.addView(pill(S.t("الأسماء"), fitLine(S.t("الأسماء"), 46, 380), c.onButton() && c.btn == 1 && !c.help, false), at(480, 122, 776, 846));   // «ابدأ» ends at 749: a gap that stays clear with the ring on either
         if (c.help) hints(S.t("اختيار"), S.t("طريقة اللعب"), "▼", S.t("الإعدادات"), S.t("رجوع"), S.t("الألعاب"));
         else hints("▲ ▼", S.t("السطر"), "◀ ▶", S.t("الاختيار"), S.t("اختيار"), c.onButton() ? (c.btn == 1 ? S.t("الأسماء") : startLabel) : S.t("تأكيد"), S.t("رجوع"), S.t("الألعاب"));
     }
@@ -1288,9 +1288,9 @@ public abstract class GameActivity extends Activity {
         root.addView(centered(line, fitLine(line, 66, w), GameLook.LAMP, true), at(w, 110, x, 78));
         return new float[] {x, w};
     }
-    /** the buttons of a screen in one row, `sel` with the focus and the first the leading one */
+    /** the answers of a question in one row (which team, right or wrong): saffron and the ring are both on `sel`, so only one looks chosen */
     protected final void pills(String[] labels, int sel, float x, float w, float y) {
-        int n = labels.length; float gap = 20, bw = (w - (n - 1) * gap) / n; for (int i = 0; i < n; i++) root.addView(pill(labels[i], fitLine(labels[i], 48, bw - 70), sel == i, i == 0), at(bw, 120, x + i * (bw + gap), y));
+        int n = labels.length; float gap = 20, bw = (w - (n - 1) * gap) / n; for (int i = 0; i < n; i++) root.addView(pill(labels[i], fitLine(labels[i], 48, bw - 70), sel == i, sel == i), at(bw, 120, x + i * (bw + gap), y));
     }
     /** the end of a game of points: `stage` from its score */
     protected final void finale(GameScore s, String[] names, int[][] who, String more, int sel) {
@@ -1326,9 +1326,10 @@ public abstract class GameActivity extends Activity {
      */
     protected final void moment(String small, String big, String sub, int who, char look, String name) {
         boolean man = scene.on() && who >= 0; float w = man ? 1080 : 1728;
+        float most = 150; if (name != null) { String whole = name.replace(' ', '\u00A0'); big = big.replace(name, whole); most = fitLine(whole, 150, w); if (sub != null) sub = sub.replace(name, whole); }   // a name stays on one line: «لاعب ٤», never its number alone
         if (man) { scene.man(who, look, 150, 210, 560, look == GamePeople.WON ? GameScene.ACT : GameScene.BOB); if (name != null) root.addView(plate(name, 64, true, 540), scene.box(540, 110, 160, 806)); }
         if (small != null) root.addView(text(small, fitLine(small, 60, w), GameLook.LAMP, true), at(w, 92, 96, 190));
-        TextView b = text(big, fitSize(big, 150, w, 380, 2), GameLook.WHITE, true); b.setMaxLines(2); b.setGravity(Gravity.CENTER_VERTICAL); root.addView(b, at(w, 460, 96, 250));   // 40 px over and under the lines: the dots of a last «ي» hang below them
+        TextView b = text(big, fitSize(big, most, w, 380, 2), GameLook.WHITE, true); b.setMaxLines(2); b.setGravity(Gravity.CENTER_VERTICAL); root.addView(b, at(w, 460, 96, 250));   // 40 px over and under the lines: the dots of a last «ي» hang below them
         if (sub != null) { TextView s = text(sub, fitSize(sub, 56, w, 150, 2), GameLook.WHITE, false); s.setMaxLines(2); root.addView(s, at(w, 150, 96, 690)); }
     }
 }

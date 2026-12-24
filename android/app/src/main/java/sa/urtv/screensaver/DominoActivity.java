@@ -366,7 +366,7 @@ public class DominoActivity extends GameActivity {
                 else if (ok) nextRound();
                 return;
             case END: {
-                if (back) { closePhones(); screen = Screen.SETUP; redraw(); return; }
+                if (back) { finish(); return; }
                 if (!ok && dx == 0) return;
                 int v = keyButtons(endSel, 3, ok, dx);
                 if (v >= 0) { if (v != endSel) { endSel = v; redraw(); } return; }

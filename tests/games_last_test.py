@@ -38,4 +38,46 @@ one = [g for g in games if re.search(r"setBackgroundColor\(", code(raw(g)))]
 check("R-798: no game paints a plain ground of its own", not one, one)
 check("R-798: the names' list has the game's people beside it, like the setup page it opens from", "company(GamePeople.CALM)" in body(kit, "private void drawNames()"))
 
+# ---- R-831: only the button with the focus looks chosen
+rows = body(kit, "protected final void pills(")
+check("R-831: a row of answers has saffron and the ring on one button (the kit's row: «خلية الحروف», «الكلمة المفقودة»)", "sel == i, sel == i)" in rows and "i == 0" not in rows, rows)
+judge = body(code(raw("OddOneActivity")), "case GUESS_JUDGE: {")
+check("R-831: «تخمين ... صح؟» in «واحد مو معنا» too", "sel == i, sel == i)" in judge, judge[:300])
+hive = code(raw("LetterHiveActivity")); card = body(hive, "private void teamCard(")
+panel = num(re.search(r"PANEL_W = (\d+)", hive).group(1)); inner = [num(x) for x in re.search(r"float in = scene\.on\(\) \? (\d+) : (\d+), w = PANEL_W - in - (\d+);", card).groups()]
+place = re.search(r"f\.addView\(wy, tileAt\((.*?), 54, (.*?), 142\)\)", card)
+ends = [eval(place.group(2), {"in_": i}) + eval(place.group(1), {"w": panel - i - inner[2]}) for i in inner[:2]] if "in" not in place.group(2) else [eval(re.sub(r"\bin\b", "in_", place.group(2)), {"in_": i}) + eval(place.group(1), {"w": panel - i - inner[2]}) for i in inner[:2]]
+check("R-831: a team's line «من اليمين إلى اليسار» keeps 30 px from its box's edge, in both looks", all(panel - e >= 30 for e in ends), [panel - e for e in ends])
+
+# ---- R-832: a name is never cut in two lines
+mo = body(kit, "protected final void moment(")
+check("R-832: the big line and the line under it keep a name whole («لاعب ٤»): its spaces do not break, and a long one is made smaller before it is wider than the line",
+      "name.replace(' ', '\\u00A0')" in mo and "big = big.replace(name, whole)" in mo and "sub = sub.replace(name, whole)" in mo and "fitLine(whole, 150, w)" in mo and "fitSize(big, most, w, 380, 2)" in mo, mo[:400])
+odd = code(raw("OddOneActivity"))
+calls = re.findall(r"moment\((.*)\);", odd)
+check("R-832: every moment that says a player's name gives the name to it", calls and all(re.search(r"names\[game\.\w+\]\s*$", c) for c in calls if "names[" in c), calls)
+
+# ---- R-833: «ابدأ» and «الأسماء»
+setup = body(kit, "protected final void setup(GameChips c")
+s = re.search(r"startLabel, 52, 540\).*?at\((\d+), 122, ([\d +-]+), 846\)", setup); n = re.search(r'fitLine\(S\.t\("الأسماء"\).*?at\((\d+), 122, ([\d +-]+), 846\)', setup)
+gap = num(n.group(2)) - num(s.group(2)) - num(s.group(1))   # between the two boxes; the ring of the focus fills its box, so this is what stays clear with the focus on either
+check("R-833: «ابدأ» and «الأسماء» stand at least 24 px apart also with the focus ring on one of them, on the one setup page of every game", gap >= 24, gap)
+check("R-833: and the names' button still ends before the people beside the rows", num(n.group(2)) + num(n.group(1)) <= 1340)
+
+# ---- R-834: Back on the end page
+bad = []
+def ends_with_finish(name, block):
+    m = re.search(r"if \(back\) (\{.*?\}|[^;]*;)", block, flags=re.S)
+    if not m or not re.fullmatch(r"\{?\s*finish\(\);?\s*(return;)?\s*\}?", m.group(1).strip()): bad.append((name, m.group(1) if m else "no Back"))
+shared = 0
+for g in games:   # the keys of an end page are the ones that end in its three buttons (again, the settings, out); the `if (back)` just before them is Back
+    c = code(raw(g))
+    if g in ("GamePacksActivity", "PartyActivity", "ChoiceActivity", "QuizActivity"): continue
+    if re.search(r"keyEnd\(back, ok, dx, this::start", c): shared += 1; continue
+    at = [m.start() for m in re.finditer(r"finish\(\);", c) if "Screen.SETUP" in c[m.start() - 170:m.start()] and "if (back)" in c[max(0, m.start() - 700):m.start()]]
+    if not at: bad.append((g, "its end page's keys were not found")); continue
+    before = c[max(0, at[-1] - 700):at[-1]]; ends_with_finish(g, before[before.rindex("if (back)"):])
+for g in ("PartyActivity", "QuizActivity"): ends_with_finish(g, body(code(raw(g)), "void keyEnd("))
+check("R-834: Back on the end page is one rule in every game: it goes to the games («تغيير الإعدادات» on the page is the way to the setup)", not bad and shared >= 6, (bad, shared))
+
 sys.exit(1 if failed else 0)

@@ -233,9 +233,9 @@ public class LetterHiveActivity extends GameActivity {
         float h = 222; int ink = on ? GameLook.WORD : GameLook.WHITE; FrameLayout f = cell(on ? L.sides[t] : GameLook.soft(GameLook.WORD, 0x80), on, 32); f.setLayoutDirection(Dir.layout());
         if (scene.on()) face(f, who[t][0], on ? won ? GamePeople.WON : GamePeople.THINK : GamePeople.CALM, L.sides[t], 14, 150);
         else { View c = new View(this); c.setBackground(round(L.sides[t], 14)); f.addView(c, tileAt(72, 72, 34, 74)); }
-        float in = scene.on() ? 178 : 126, w = PANEL_W - in - 24; TextView nm = nameIn(names[t], 50, w, ink); f.addView(nm, tileAt(w, 74, in, 18));
+        float in = scene.on() ? 172 : 126, w = PANEL_W - in - 36; TextView nm = nameIn(names[t], 50, w, ink); f.addView(nm, tileAt(w, 74, in, 18));
         String way = t == 0 ? S.t("من اليمين إلى اليسار") : S.t("من الأعلى إلى الأسفل"), got = S.t("الحروف: %s", num(cells(t)));
-        f.addView(centered(got, fitLine(got, 38, w), ink, false), tileAt(w, 54, in, 90)); TextView wy = centered(way, fitLine(way, 34, w), ink, true); wy.setSingleLine(true); f.addView(wy, tileAt(w + 16, 54, in - 8, 142));
+        f.addView(centered(got, fitLine(got, 38, w), ink, false), tileAt(w, 54, in, 90)); TextView wy = centered(way, fitLine(way, 34, w), ink, true); wy.setSingleLine(true); f.addView(wy, tileAt(w, 54, in, 142));
         if (!on) { View c = new View(this); c.setBackground(round(L.sides[t], 6)); f.addView(c, tileAt(PANEL_W - 80, 10, 40, h - 28)); }
         f.setContentDescription(names[t] + ", " + got + ", " + way); root.addView(f, at(PANEL_W, h, x, y));
     }

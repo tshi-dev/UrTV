@@ -53,6 +53,8 @@ Everything is placed on the **1920 x 1080 design**, scaled to the screen; the sa
 | rank rows | `board(score, names, withLast)`: the place as a big numeral (saffron for first), «+10», the total; shared places; rows of 128 up to 5 sides, 80 up to 8, 64 for 9 and 10 |
 | the end | `podium(score, names, sel)`: «خلصت اللعبة», the winner / a tie / nobody, the buttons `endLabels()` (العب من جديد، تغيير الإعدادات، خروج), three blocks (512 / 400 / 300), confetti |
 | buttons | `button(label, focused)`, `buttons(labels, sel, w, y)`, `keyButtons(sel, n, ok, d)` (the new focus, or `-1 - index` when OK chose) |
+| the answers of a question | `pills(labels, sel, x, w, y)`: which team, right or wrong. Saffron and the ring are both on `sel`, so only one looks chosen. (On the setup, the pause and the end the leading button stays saffron and the ring says where the focus is) |
+| Back on the end page | goes to the games in every game (`finish()`); «تغيير الإعدادات» on the page is the way to the setup |
 | the bottom line | `hints("▲ ▼", "السطر", …)`: pairs of key and what it does, so every screen says its next key in words |
 | quick setup | `setup(chips, startLabel)` draws up to seven rows and the start button; `keySetup(chips, back, ok, dx, dy)` returns true when OK is pressed on the button; `soundChip(chips)` adds «الصوت»; `remembered(chips)` loads last time's |
 | the hand-over | `handOver(name, secret, note, done)`: «سلّموا الريموت إلى …» and «الباقين: غطّوا عيونكم», OK, a 2 s count, the secret alone, OK hides it and runs `done`. Back hides it first; it hides by itself after 20 s and when the app leaves the front; `cancelHandOver()` drops it («إنهاء الجولة» on the pause card does) |
