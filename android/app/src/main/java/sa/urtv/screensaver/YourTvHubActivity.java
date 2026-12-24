@@ -84,6 +84,11 @@ public class YourTvHubActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        if (GAMES_READY && getIntent().getBooleanExtra("guests", false) && "games".equals(getIntent().getStringExtra("open"))) {   // «نلعب؟» on the guests' screen: the games' list alone, so Back is that screen again and never the hub or the settings
+            startActivity(new Intent(this, QuizGamesActivity.class));
+            finish();
+            return;
+        }
         if (CleanMask.state(this) != CleanMask.OFF) {   // «الوضع البسيط»: straight on our settings, no windows
             startActivity(new Intent(this, SettingsActivity.class));
             finish();

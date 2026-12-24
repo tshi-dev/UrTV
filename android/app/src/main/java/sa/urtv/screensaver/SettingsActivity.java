@@ -1002,6 +1002,9 @@ public class SettingsActivity extends Activity {
         row("مصادر البيانات", "من وين تجي البيانات، وترخيص كل مصدر", R.drawable.ic_report, new Runnable() { public void run() { showSources(); } });
 
         // «الرقابة الأبوية» (docs/UX-REVIEW.md): the home's own page (the PIN, the locked apps, kids mode); it asks for the PIN itself
+        // 4.5 «وضع الضيوف»: the home's own page (its switch, the guests' Wi-Fi); it asks for the PIN itself
+        row("وضع الضيوف", GuestsMask.on(this) ? "مفعّل، وأشياءك مخفية لين يروحون" : "ترحيب لضيوفك، وأشياءك تختفي لين يروحون", R.drawable.ic_guests,
+            new Runnable() { public void run() { openHomePage("GuestsActivity"); } });
         row("الرقابة الأبوية", "رمز يقفل التطبيقات والإعدادات، ووضع الأطفال", R.drawable.ic_lock,
             new Runnable() { public void run() { openParental(); } });
         row("تصفية المواقع", "تفعيل أو إيقاف، ويرجع الإعداد القديم تلقائياً", R.drawable.ic_eye,

@@ -1626,7 +1626,7 @@ tvOS	tvOS
 أشكال جاهزة والتخطيط، والألوان والإضاءة، والبطاقات، والساعة، والتطبيقات.	Presets and layout, colours and lighting, cards, the clock and the apps.
 متى تبدأ، وتصميمها، وما بجانب الساعة، وفتحها بزر الرجوع.	When it starts, its design, what is beside the clock, and opening it with Back.
 واجهة التلفزيون، وشريط التطبيقات والمخفية والأقفال، والأزرار السريعة وأزرار الريموت.	The TV's home, the apps bar, hidden apps and locks, the quick buttons and the remote's buttons.
-الرقابة الأبوية، وتصفية المواقع للعائلة، والجوالات المسموح لها.	Parental controls, family site filtering and the allowed phones.
+وضع الضيوف، والرقابة الأبوية، وتصفية المواقع، والجوالات المسموح لها.	Guests mode, parental controls, site filtering and the allowed phones.
 لغة التلفزيون والأرقام والتقويم، والمدينة ومنها الطقس ومواقيت الصلاة.	The TV's language, digits and calendar, and the city, which sets the weather and prayer times.
 الإصدار والتحديث، وإعداد التلفزيون، وإرسال تقرير، والأداء.	Version and updates, TV setup, sending a report, and performance.
 الأذان والمؤذن والتنبيهات والأدعية	The adhan, muezzin, alerts and duas
@@ -2167,3 +2167,6 @@ tvOS	tvOS
 أو ارفع الحد من خيار حد الفرق	Or raise the limit in Teams limit
 حطّينا %s لأنها تناسب هذا الشكل أكثر	Now showing %s: it suits this look better
 %s مكان %s	%s instead of %s
+وضع الضيوف	Guests mode
+مفعّل، وأشياءك مخفية لين يروحون	On. Your things are away until they leave
+ترحيب لضيوفك، وأشياءك تختفي لين يروحون	A welcome for your guests, and your things stay away until they leave
