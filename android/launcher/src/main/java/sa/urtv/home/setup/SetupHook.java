@@ -226,6 +226,7 @@ public final class SetupHook {
      * The person's chosen home is ours (HOME_WANTED) and the switch is done, but Android's default home is not ours any more: the TV took the role back
      * by itself. Given back ONCE over this app's own adb (the key is kept), on a background thread; a second loss is logged and left (it may be the
      * person's own choice in the TV's settings; «تراجع» or «إعداد تلفزيوني» from there). At most one try every ten minutes while adb does not answer.
+     * R-737: a loss that follows a crash of ours ({@link #lostByCrash}) has one time of its own per version; when that does not bring it back, the home says the way once (RoleNotice).
      */
     public static void reapplyIfLost(Context c) {
         try {
@@ -234,8 +235,11 @@ public final class SetupHook {
             if (!"1".equals(trim(store.get(SetupEngine.HOME_WANTED))) || !HomeState.mayTake(app) || stockBackOffered(app) || SetupRecovery.pending(app) || SetupRunner.get().running() || oursIsDefault(app)) return;
             if (neverOurs(app)) return;
             if (leftToThem(app)) return;
-            if (!trim(store.get(SetupEngine.HOME_REAPPLIED)).isEmpty()) {
+            final boolean crash = crashTook(app), more = sa.urtv.home.RoleBootRule.crashBack(crash, trim(store.get(CRASH_BACK)), sa.urtv.home.BuildConfig.VERSION_CODE);
+            final String once = trim(store.get(SetupEngine.HOME_REAPPLIED));
+            if (!once.isEmpty() && !more) {
                 if (reapplyTried == 0) { reapplyTried = 1; android.util.Log.i(TAG, "home role: lost again after one re-apply; left as it is"); }
+                if (crash) homeLost(app);
                 return;
             }
             long now = System.currentTimeMillis();
@@ -246,14 +250,49 @@ public final class SetupHook {
                     try (SetupSession s = SetupSession.openAny(app, 0, null, new SetupEngine.Out() { @Override public void line(String text) { } })) {
                         boolean ok = s.engine.reapplyHomeRole(() -> !leftToThem(app));
                         android.util.Log.i(TAG, "home role: the TV took it back; re-applied once: " + (ok ? "ours again" : "not ours"));
+                        if (more && !once.equals(trim(store.get(SetupEngine.HOME_REAPPLIED)))) {   // the crash's own time was used, not the one of the person's switch
+                            store.put(CRASH_BACK, sa.urtv.home.BuildConfig.VERSION_CODE + "\n");
+                            store.put(SetupEngine.HOME_REAPPLIED, once);
+                        }
+                        if (ok && sa.urtv.home.RoleBootRule.PENDING.equals(trim(store.get(ROLE_NOTICE)))) store.put(ROLE_NOTICE, "");
+                        if (!ok && crash && "1".equals(trim(store.get(SetupEngine.HOME_WANTED)))) homeLost(app);
                     } catch (Exception e) {
                         android.util.Log.i(TAG, "home role: the TV took it back; re-apply waits (adb did not answer)");
+                        if (crash) homeLost(app);
                     }
                 }
             }, "home-reapply").start();
         } catch (RuntimeException ignored) {
             // the home screen comes first
         }
+    }
+
+    /** the version of ours whose crash cost Home and got it back once (RoleBootRule.crashBack) */
+    static final String CRASH_BACK = "home-crash-back.txt";
+    private static volatile boolean died;
+
+    /**
+     * R-737: our home died, and it was counted (CrashLoop). Called in the process that starts after it, once it is known; never throws, reads nothing here. Where Android 8 or 9 took Home
+     * from us for it, it is given back over adb ({@link #reapplyIfLost}); where Home is still ours, or the person chose another one, nothing happens.
+     */
+    public static void lostByCrash(Context c) {
+        try {
+            died = true;
+            final Context app = c.getApplicationContext();
+            LOOKS.execute(() -> { try { reapplyIfLost(app); } catch (RuntimeException ignored) { } });
+        } catch (RuntimeException ignored) { }
+    }
+
+    /** after a death of ours nobody's choice for Home is written in Android's own list: Android itself took it (RoleBootRule.crashTook) */
+    @SuppressWarnings("deprecation")
+    private static boolean crashTook(Context app) {
+        if (!died || android.os.Build.VERSION.SDK_INT >= 29) return false;
+        boolean chosen = false;
+        java.util.List<android.content.IntentFilter> what = new java.util.ArrayList<>();
+        java.util.List<android.content.ComponentName> who = new java.util.ArrayList<>();
+        try { app.getPackageManager().getPreferredActivities(what, who, null); } catch (RuntimeException e) { return false; }
+        for (int i = 0; i < what.size() && i < who.size(); i++) chosen |= what.get(i).hasCategory(android.content.Intent.CATEGORY_HOME) && !app.getPackageName().equals(who.get(i).getPackageName());
+        return sa.urtv.home.RoleBootRule.crashTook(true, android.os.Build.VERSION.SDK_INT, chosen);
     }
 
     private static volatile Boolean toldWatch;
@@ -331,6 +370,7 @@ public final class SetupHook {
                 .addCategory(android.content.Intent.CATEGORY_HOME), android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
             if (ri == null || ri.activityInfo == null || "android".equals(ri.activityInfo.packageName)) return sa.urtv.home.RoleBootRule.NOBODY;   // the chooser: nobody chose yet
             boolean system = (ri.activityInfo.applicationInfo.flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0;
+            if (system && crashTook(app)) return sa.urtv.home.RoleBootRule.TV;
             int in = PROOF.stay();
             int who = sa.urtv.home.RoleBootRule.took(ri.activityInfo.packageName, ri.activityInfo.name, app.getPackageName(), system, PROOF.holds(), PROOF.neverLeft() ? trim(new FileStore(app).get(OURS_SEEN)) : "", HomeState.boot(app),
                 android.os.SystemClock.elapsedRealtime());
