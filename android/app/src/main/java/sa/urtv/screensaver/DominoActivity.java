@@ -33,8 +33,8 @@ public class DominoActivity extends GameActivity {
     static final String[] LEVELS = {S.n("سهل"), S.n("وسط"), S.n("صعب")};
     /** a computer player waits this long before it moves, and its tile slides this long: 600 ms together */
     static final int BOT_MS = 350, MOVE_MS = 250, SETTLE_MS = 900;
-    /** the 1920 x 1080 design with the remote alone: the people and their plates, the table, the hand (a half tile is 64), the button row, the keys */
-    static final int PLATE_Y = 194, PLATE_H = 88, TABLE_Y = 284, TABLE_H = 480, HAND_Y = 768, HAND_U = 64, ROW_Y = 902, UNIT = 132;
+    /** the 1920 x 1080 design with the remote alone: the people and their plates, the table, the hand (a half tile is 90, less only when more than 17 stones are held), the button row, the keys */
+    static final int PLATE_Y = 194, PLATE_H = 88, TABLE_Y = 284, TABLE_H = 440, HAND_Y = 730, HAND_U = 90, ROW_Y = 914, UNIT = 132;
     /** the table when the hands are on the phones: lower and with bigger tiles in the simple look, under the people and their plates in the full one */
     static final int PHONE_Y = 520, PHONE_H = 440, PHONE_UNIT = 140, SIMPLE_Y = 196, SIMPLE_H = 560, SIMPLE_UNIT = 160;
     static final int PLAIN = 0, FOCUSED = 1, DIM = 2;
@@ -294,16 +294,16 @@ public class DominoActivity extends GameActivity {
                 return;
             }
             if (shown < 0) {
-                if (st == DominoTable.State.BOT) root.addView(white(S.t("يلعب %s", names[turn]), 56, true), at(1728, 128, 96, HAND_Y));
+                if (st == DominoTable.State.BOT) root.addView(white(S.t("يلعب %s", names[turn]), 56, true), at(1728, 2 * HAND_U, 96, HAND_Y));
                 return;
             }
             List<Tile> h = tb.game.hand(shown);
             boolean mine = st == DominoTable.State.TURN || st == DominoTable.State.CHOOSE_END;
-            float step = Math.min(HAND_U + 16, 1728f / Math.max(1, h.size())), x0 = 96 + (1728 - (h.size() * step - (step - HAND_U))) / 2;
+            float step = Math.min(HAND_U * 9 / 8f, 1728f / Math.max(1, h.size())), u = step * 8 / 9, x0 = 96 + (1728 - (h.size() * step - (step - u))) / 2;   // as big as the row allows: 17 stones stand whole at the full size, and 21 (seven and the whole boneyard) still do, smaller
             for (int i = 0; i < h.size(); i++) {
                 TileView v = new TileView(DominoActivity.this);
-                v.set(h.get(i).low, h.get(i).high, true, px(HAND_U), mine ? (i == tb.focus() ? FOCUSED : tb.fits(i) ? PLAIN : DIM) : PLAIN);
-                root.addView(v, at(HAND_U, 2 * HAND_U, x0 + i * step, HAND_Y));
+                v.set(h.get(i).low, h.get(i).high, true, px(u), mine ? (i == tb.focus() ? FOCUSED : tb.fits(i) ? PLAIN : DIM) : PLAIN);
+                root.addView(v, at(u, 2 * u, x0 + i * step, HAND_Y + HAND_U - u));
                 handTiles.add(v);
             }
         } });
@@ -329,7 +329,7 @@ public class DominoActivity extends GameActivity {
             }
             if (b != -1) {
                 String w = b == DominoGame.DRAW ? S.t("سحب") : S.t("تمرير");
-                root.addView(pill(w, 42, true, true), at(380, 94, 88, ROW_Y - 14));
+                root.addView(pill(w, 42, true, true), at(380, 86, 88, ROW_Y - 9));
                 TextView why = text(b == DominoGame.DRAW ? S.t("ما عندك حجر يركب، اسحب") : S.t("ما عندك حجر يركب ولا سحب، مرّر"), 38, GameLook.WHITE, false); root.addView(why, at(760, 60, 490, ROW_Y + 6));
             } else if (said != null) root.addView(text(said, 42, GameLook.WHITE, true), at(1000, 62, 96, ROW_Y + 2));
             root.addView(text(target, 38, GameLook.PALE, false), atEnd(260, 60, 96, ROW_Y + 6));

@@ -80,4 +80,12 @@ for g in games:   # the keys of an end page are the ones that end in its three b
 for g in ("PartyActivity", "QuizActivity"): ends_with_finish(g, body(code(raw(g)), "void keyEnd("))
 check("R-834: Back on the end page is one rule in every game: it goes to the games («تغيير الإعدادات» on the page is the way to the setup)", not bad and shared >= 6, (bad, shared))
 
+# ---- R-835: the stones of a hand on the TV (one remote)
+dom = code(raw("DominoActivity")); C = {k: int(v) for k, v in re.findall(r"\b([A-Z_]+) = (\d+)", dom)}
+m = re.search(r"float step = Math\.min\(HAND_U \* 9 / 8f, 1728f / Math\.max\(1, h\.size\(\)\)\), u = step \* 8 / 9", dom)
+size = lambda k: min(C["HAND_U"] * 9 / 8, 1728 / k) * 8 / 9
+most = 7 + 14   # two players: seven stones and the whole boneyard
+check("R-835: a stone of the hand is 90 px a half, 180 high (it was 64), up to seventeen of them", m is not None and C["HAND_U"] >= 90 and size(17) == C["HAND_U"], C["HAND_U"])
+check("R-835: the most a hand can hold, 21, still stands whole in one row, and each is bigger than any stone was before", m is not None and size(most) >= 70 and most * size(most) * 9 / 8 <= 1728.01, size(most))
+check("R-835: they stand between the table and the line under them, and touch neither", C["TABLE_Y"] + C["TABLE_H"] <= C["HAND_Y"] and C["HAND_Y"] + 2 * C["HAND_U"] < C["ROW_Y"], C)
 sys.exit(1 if failed else 0)
