@@ -9,11 +9,9 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
-import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.widget.Button;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.util.List;
@@ -23,7 +21,8 @@ import sa.urtv.home.setup.SideCol;
 
 /**
  * 4.3.5 (R7): what the home opens instead of its screen after it died twice right after starting (CrashLoop). Nothing here can fail the way the
- * home did: plain views, no WebView, no other app's data, no photo. Our place as the default home is never touched (4.3.5 review F1: on Android 9 nothing could put it
+ * home did: plain views (SafePage), no WebView, nothing that another app has to answer; the photo behind it is one of ours, comes after the page and never holds it (PhotoGround), and right after
+ * a light home fell there is none. Our place as the default home is never touched (4.3.5 review F1: on Android 9 nothing could put it
  * back, and the setup wizard would take the Home key).
  *
  * R-716 (24 Dec 2026, the owner: «it will not be a blank screen: it goes back to the original, or recovers by itself, or says how»): it lives in the rescue's process, so what ends the home
@@ -32,18 +31,17 @@ import sa.urtv.home.setup.SideCol;
  * when its rest is over.
  */
 public class SafeActivity extends Activity {
-    static final String TITLE = S.n("لحظة، نرتّب لك الشاشة"),
-            BODY = S.n("وقفت الشاشة الرئيسية ونرجّعها الحين. إعداداتك وتطبيقاتك مثل ما هي."),
-            WORKING = S.n("جاري الترتيب…"), OPENING = S.n("تم، نفتحها لك…"),
-            OWN_TITLE = S.n("نفتح لك شاشة التلفزيون الأصلية"),
-            OWN_BODY = S.n("تلفزيونك سليم. شاشة UrTV ما فتحت زين هالمرة، وبنجرّبها لك من جديد بعد شوي."),
+    static final String TITLE = S.n("لحظة وترجع شاشتك"),
+            BODY = S.n("نرتّبها لك الحين. تطبيقاتك وإعداداتك مثل ما هي."),
+            OWN_TITLE = S.n("نوديك لشاشة التلفزيون الأصلية"),
+            OWN_BODY = S.n("شاشة UrTV ما فتحت هالمرة، والتلفزيون سليم. نرجع لك لحالنا بعد شوي."),
             SOON = S.n("تفتح لحالها بعد %s ثانية"), SOONER = S.n("تفتح لحالها بعد %s ثواني"), TWO = S.n("تفتح لحالها بعد ثانيتين"), ONE = S.n("تفتح لحالها بعد ثانية"),
-            APPS_TITLE = S.n("هذي تطبيقاتك"),
-            APPS_BODY = S.n("اختر اللي تبيه الحين، وبنجرّب شاشة UrTV لك من جديد بعد شوي."),
-            NOW = S.n("افتحها الحين"), STOCK = S.n("افتح الشاشة الأصلية"), RETRY = S.n("جرّب شاشة UrTV"), UPDATE = S.n("شف إذا فيه تحديث"), SETTINGS = S.n("إعدادات التلفزيون"),
+            APPS_TITLE = S.n("تطبيقاتك هنا لين ترجع شاشتك"),
+            APPS_BODY = S.n("نجرّبها لك لحالنا بعد شوي."),
+            NOW = S.n("افتحها الحين"), STOCK = S.n("شاشة التلفزيون الأصلية"), RETRY = S.n("جرّب UrTV مرة ثانية"), UPDATE = S.n("حدّث UrTV"), SETTINGS = S.n("إعدادات التلفزيون"),
             NO_STOCK = S.n("ما قدرنا نفتح شاشة التلفزيون الأصلية. اضغط زر الإعدادات في الريموت."),
             NO_APP = S.n("ما انفتح التطبيق"), NO_SETTINGS = S.n("ما انفتحت إعدادات التلفزيون"),
-            ENABLING = S.n("نشغّل الشاشة الأصلية…"),
+            ENABLING = S.n("نشغّل شاشة التلفزيون الأصلية…"),
             MANUAL = S.n("الشاشة الأصلية مطفّية. شغّلها من: الإعدادات ← التطبيقات ← تطبيقات النظام ← %s ← تفعيل، بعدها اضغط زر الرئيسية.");
     /** MainActivity: it failed on the try after a repair; a press of Home reached it. DoorActivity: ours rests and this TV has no other home */
     public static final String TRIED = "tried", HOME = "home", APPS = "apps";
@@ -61,9 +59,11 @@ public class SafeActivity extends Activity {
     private static final int REPAIRS = 1, TRIES = 2, COUNTS = 3, LEAVES = 4, LISTS = 5;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private TextView state;
-    private int stage, asks, left, next = OWN_S;   // asks: the page changed, what was on its way for the one before is dropped; next: how long the count is when the page is seen again
+    private SafePage page;
+    private TextView state;   // the page's line
+    private int stage, asks, left, from, next = OWN_S;   // asks: the page changed, what was on its way for the one before is dropped; next: how long the count is when the page is seen again
     private boolean up, front, paused, owed, family = true;   // family: something is behind the PIN (until it is known, yes); owed: ours was not asked for yet, something is over this page
+    private boolean photo = true;   // the photo is behind the page: not after a light home fell (it may have fallen by its own)
 
     /** the homes of the TV that were opened from this page and did not stay ("package/class"), and the one opened last */
     private final java.util.Set<String> gone = new java.util.HashSet<>();
@@ -74,9 +74,11 @@ public class SafeActivity extends Activity {
         super.attachBaseContext(S.box(b));
     }
 
-    @Override protected void onCreate(Bundle b) { super.onCreate(b); begin(b != null); }
+    @Override protected void onCreate(Bundle b) { super.onCreate(b); photo = b == null || b.getBoolean("photo", true); begin(b != null); }
 
-    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); begin(false); }
+    @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); b.putBoolean("photo", photo); }
+
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); photo = true; begin(false); }
 
     /** {@code again}: Android made this page again after it had ended its process: what failed then is counted already */
     private void begin(boolean again) {
@@ -84,7 +86,9 @@ public class SafeActivity extends Activity {
         Digits.reread(this);
         handler.removeCallbacksAndMessages(null);
         asks++;
+        if (page == null || !page.lang.equals(S.lang())) setContentView(page = new SafePage(this));
         gone.clear();
+        if (getIntent().getBooleanExtra(TRIED, false)) photo = false;
         if (getIntent().getBooleanExtra(APPS, false)) { apps(); return; }
         final boolean tried = !again && getIntent().getBooleanExtra(TRIED, false), home = getIntent().getBooleanExtra(HOME, false);
         if (tried) own(); else repairing();
@@ -106,7 +110,6 @@ public class SafeActivity extends Activity {
         stage = REPAIRS;
         Button stock = button(S.tv(STOCK), v -> { own(); rests(); openStock(); });
         page(TITLE, BODY, hasStock() ? new Button[] {stock} : new Button[0]);
-        state.setText(S.tv(WORKING));
         handler.postDelayed(this::fallen, STEP_MS);
     }
 
@@ -126,7 +129,6 @@ public class SafeActivity extends Activity {
         handler.removeCallbacksAndMessages(null);
         stage = TRIES;
         owed = paused = false;
-        state.setText(S.tv(OPENING));
         try { startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)); } catch (RuntimeException e) { fallen(); return; }
         handler.postDelayed(this::fallen, HOME_COMES_MS);
     }
@@ -142,6 +144,7 @@ public class SafeActivity extends Activity {
     /** ours did not come: the TV's own home, and ours rests */
     private void fallen() {
         if (!up) { waits(); return; }
+        photo = false;
         own();
         rests();
     }
@@ -215,7 +218,7 @@ public class SafeActivity extends Activity {
     }
 
     private void count(int from) {
-        left = from;
+        left = this.from = from;
         handler.removeCallbacksAndMessages(null);
         tick();
     }
@@ -223,7 +226,7 @@ public class SafeActivity extends Activity {
     private void tick() {
         if (stage != COUNTS) return;
         if (left <= 0) { openStock(); return; }
-        state.setText(left > OWN_S ? "" : Digits.of(String.format(S.tv(left > 10 ? SOON : left > 2 ? SOONER : left == 2 ? TWO : ONE), left)));
+        page.count(left, from, Digits.of(String.format(S.tv(left > 10 ? SOON : left > 2 ? SOONER : left == 2 ? TWO : ONE), left)));   // the ring; the words are for who hears the page
         left--;
         handler.postDelayed(this::tick, 1_000);
     }
@@ -233,6 +236,7 @@ public class SafeActivity extends Activity {
         handler.removeCallbacksAndMessages(null);
         final int mine = ++asks;
         stage = LEAVES;
+        page.count(0, 0, "");
         final String off = disabledStock();
         switch (StockHome.decide(off, stockHome() != null, sa.urtv.home.setup.SetupHook.hasKey(this))) {
             case StockHome.ENABLE:
@@ -299,22 +303,18 @@ public class SafeActivity extends Activity {
         stage = LISTS;
         handler.removeCallbacksAndMessages(null);
         final int mine = ++asks;
-        page(APPS_TITLE, APPS_BODY, retry(), update(), settings());
+        list(null);   // the apps are being read: their place is kept
         handler.postDelayed(this::rested, HOME_COMES_MS);
         final Context app = getApplicationContext();
         HOMES.execute(() -> quiet(() -> { if (left(app) == 0) rest(app); }));   // whichever way this list came: ours rests while it is here, or the two would take turns
         OFF.execute(() -> quiet(() -> {
-            final java.util.LinkedHashMap<String, Intent> all = found(app);
+            final List<SafePage.App> row = row(app, found(app));
             final boolean locks = locks(app);
             on(mine, () -> {
                 if (stage != LISTS) return;
                 family = locks;
-                Button[] b = new Button[all.size() + 3];
-                int n = 0;
-                for (final java.util.Map.Entry<String, Intent> e : all.entrySet()) b[n++] = button(e.getKey(), v -> { try { startActivity(e.getValue()); } catch (RuntimeException gone) { say(S.tv(NO_APP)); } });
-                b[n++] = retry(); b[n++] = update(); b[n] = settings();
                 String said = String.valueOf(state.getText());
-                page(APPS_TITLE, APPS_BODY, b);
+                list(row);
                 state.setText(said);
             });
         }));
@@ -344,6 +344,17 @@ public class SafeActivity extends Activity {
                 }
             }
         } catch (RuntimeException ignored) { }
+        return out;
+    }
+
+    /** in the home's own order: the favourites, then the others by their names */
+    private static List<SafePage.App> row(Context c, java.util.Map<String, Intent> all) {
+        List<SafePage.App> out = new java.util.ArrayList<>();
+        for (java.util.Map.Entry<String, Intent> e : all.entrySet()) out.add(new SafePage.App(e.getKey(), e.getValue().getComponent().getPackageName(), e.getValue()));
+        try {
+            final List<String> first = Dock.saved(c);
+            java.util.Collections.sort(out, (x, y) -> { int a = first.indexOf(x.pkg), b = first.indexOf(y.pkg); return a >= 0 && b >= 0 ? a - b : a >= 0 ? -1 : b >= 0 ? 1 : x.name.compareToIgnoreCase(y.name); });
+        } catch (RuntimeException ignored) { }   // as they were found
         return out;
     }
 
@@ -391,36 +402,22 @@ public class SafeActivity extends Activity {
 
     private void on(final int mine, final Runnable r) { runOnUiThread(() -> { if (mine == asks && !isFinishing() && !isDestroyed()) r.run(); }); }
 
-    private void say(String s) {
-        if (state != null) state.setText(s);
-        android.widget.Toast.makeText(this, s, android.widget.Toast.LENGTH_LONG).show();
+    /** what could not be opened and what to do by hand: in the sheet's own line, where it stays (no toast over it) */
+    private void say(String s) { if (state != null) state.setText(s); }
+
+    // ---------------------------------------------------------------- the page (SafePage: the approved pictures of 24 Dec 2026)
+
+    private void page(String title, String body, Button... buttons) { draw(title, body, null, buttons); }
+
+    private void list(List<SafePage.App> apps) { draw(APPS_TITLE, APPS_BODY, apps, retry(), update(), settings()); }
+
+    private void draw(String title, String body, List<SafePage.App> apps, Button... buttons) {
+        page.photo(photo);
+        state = page.line;
+        page.set(stage == REPAIRS ? SafePage.WORKS : stage == LISTS ? SafePage.LISTS : SafePage.COUNTS, S.tv(title), S.tv(body), apps, this::app, buttons);
     }
 
-    // ---------------------------------------------------------------- the page: the one wide box (24 Dec 2026), what happened, and what to press beside it
-
-    private void page(String title, String body, Button... buttons) {
-        Box box = Box.make(this, PlainLook.panel(this), android.graphics.Color.WHITE, android.graphics.Color.WHITE, PlainLook.face(this, "Medium"), Dir.layout());
-        box.page.setBackgroundColor(PlainLook.PAGE);
-        box.title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, Compact.HERO_SP);
-        box.title.setText(S.tv(title));
-        TextView words = text(S.tv(body), 17);
-        words.setGravity(Dir.start());
-        box.content.addView(words);
-        state = text("", 16);   // what happens now, said here (never a silent press)
-        state.setGravity(Dir.start());
-        box.content.addView(state);
-        LinearLayout col = null;
-        Button first = null;
-        for (Button x : buttons) {
-            if (x == null) continue;
-            if (col == null) { col = SideCol.fresh(box); col.setGravity(Gravity.CENTER_VERTICAL); first = x; }
-            x.setMinWidth(0); x.setMinimumWidth(0);   // as wide as their column
-            ((LinearLayout.LayoutParams) x.getLayoutParams()).width = -1;
-            col.addView(x);
-        }
-        setContentView(box.page);
-        box.focusFirst(first);
-    }
+    private void app(View v) { try { startActivity(((SafePage.App) v.getTag()).open); } catch (RuntimeException gone) { say(S.tv(NO_APP)); } }
 
     private boolean hasStock() { return stockHome() != null || disabledStock() != null; }
 
@@ -450,7 +447,5 @@ public class SafeActivity extends Activity {
         return n == null ? null : ComponentName.unflattenFromString(n);
     }
 
-    private TextView text(String s, int sp) { return PlainLook.text(this, s, sp); }
-
-    private Button button(String s, View.OnClickListener l) { Button b = PlainLook.button(this, s); b.setOnClickListener(l); return b; }
+    private Button button(String s, View.OnClickListener l) { return page.button(s, l); }
 }
