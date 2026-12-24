@@ -54,6 +54,11 @@ public final class RamadanDay {
         return new int[] {h.get(android.icu.util.Calendar.EXTENDED_YEAR), h.get(android.icu.util.Calendar.MONTH) + 1, h.get(android.icu.util.Calendar.DAY_OF_MONTH)};
     }
 
+    /** is the Maghrib adhan heard on this TV (the settings' page says when the cannon has nothing to go with) */
+    public static boolean maghribSounds(Context c) {
+        try { Prefs p = new Prefs(c); return p.adhanOn() && PrayerScreen.sound(p.prayerState(PrayerTimes.MAGHRIB)); } catch (RuntimeException e) { return false; }
+    }
+
     /** the cannon goes before this adhan (IftarPlan.cannon); the evening is kept first, on the disk, so nothing after it can bring a second one. Anything wrong here is no cannon, never no adhan. */
     static boolean cannon(Context c, Prefs prefs, boolean plays, int prayer, long due, long now) {
         if (!plays || prayer != PrayerTimes.MAGHRIB) return false;

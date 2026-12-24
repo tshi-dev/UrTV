@@ -74,8 +74,8 @@ public class NowPlayingProvider extends ContentProvider {
             Prefs pr = new Prefs(getContext());
             StringBuilder st = new StringBuilder();
             for (int p : PrayerScreen.IDS) st.append(pr.prayerState(p));
-            MatrixCursor a = new MatrixCursor(new String[]{"states", "hide"});
-            a.addRow(new Object[]{st.toString(), pr.hideMask()});
+            MatrixCursor a = new MatrixCursor(new String[]{"states", "hide", "iftar_off"});   // 4.5: and the evening whose iftar countdown was closed on the home
+            a.addRow(new Object[]{st.toString(), pr.hideMask(), sa.urtv.home.IftarClosed.get(getContext())});
             return a;
         }
         if (uri != null && "adhan_voice".equals(uri.getLastPathSegment())) {
@@ -109,6 +109,11 @@ public class NowPlayingProvider extends ContentProvider {
         if ("stop_adhan".equals(method) && getContext() != null
                 && getContext().checkCallingPermission("sa.urtv.home.READ_NOW_PLAYING") == PackageManager.PERMISSION_GRANTED) {
             if (MusicService.adhanLive()) MusicService.stopAdhan(getContext());
+        }
+        if ("iftar_closed".equals(method) && getContext() != null   // 4.5 «رمضان في البيت»: Back on the screensaver's countdown (same key only): the home does not bring it again that evening
+                && getContext().checkCallingPermission("sa.urtv.home.READ_NOW_PLAYING") == PackageManager.PERMISSION_GRANTED) {
+            sa.urtv.home.IftarClosed.set(getContext(), arg);
+            return new Bundle();
         }
         // 4.4 «جرّب التنبيه» in the screensaver's settings (same key only): the kick-off whistle once, never over the adhan
         if ("kickoff_whistle".equals(method) && getContext() != null

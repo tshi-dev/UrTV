@@ -19,6 +19,13 @@ public class SurahActivity extends Activity {
     @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(sa.urtv.home.S.wrap(b)); }
 
 
+    /** 4.5 «ورد اليوم» (the iftar's screen): this page at a surah, with the reciter of last time, else the first; the main page when there is none */
+    public static Intent at(android.content.Context c, int surah) {
+        Catalog cat = Catalog.get(c);
+        int i = Math.max(0, cat.reciterIndex(new Prefs(c).reciter()));
+        return i >= cat.reciters.size() ? new Intent(c, MainActivity.class) : new Intent(c, SurahActivity.class).putExtra("reciter", i).putExtra("surah", surah);
+    }
+
     private Catalog cat;
     private Catalog.Reciter reciter;
     private GridView grid;
@@ -61,6 +68,8 @@ public class SurahActivity extends Activity {
             int last = Math.max(0, prefs.surah() - 1);
             grid.post(() -> grid.setSelection(last));
         }
+        int asked = getIntent().getIntExtra("surah", 0);   // 4.5: opened at a surah
+        if (asked >= 1 && asked <= SurahSet.LAST) grid.post(() -> grid.setSelection(asked - 1));
         grid.post(() -> grid.requestFocus());
     }
 
