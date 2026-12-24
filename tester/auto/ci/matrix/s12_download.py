@@ -550,6 +550,10 @@ def site_filter():
         if mode() == "hostname" and any(first((w,)) in ("turn protection off", "إيقاف الحماية") for w in words) or any("couldn\u2019t" in w.lower() or "internet stopped" in w.lower() or "ما قدرنا" in w or "فرجّعنا" in w or "ما يسمح" in w for w in words):
             break
     shot("12-site-filter")
+    if int(out("getprop ro.build.version.sdk").strip() or 0) < 28:   # Android 8 has no private DNS: the page says so, and nothing is asked or changed
+        said = any("غير مدعومة" in w or "not supported" in w.lower() for w in words)
+        result("12 the site filter from the TV alone", "PASS" if said and not pressed and given() == had and mode() == was else "FAIL", f"this Android has none; its page says so {said}")
+        return
     on, ok = mode() == "hostname", given()
     if on:
         press(("turn protection off", "إيقاف الحماية"), 4)
