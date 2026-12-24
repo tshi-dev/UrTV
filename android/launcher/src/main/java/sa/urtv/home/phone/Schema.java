@@ -25,7 +25,9 @@ public final class Schema {
     public static final int[] SLEEP_MINUTES = {0, 15, 30, 60, 90};
     public static final int[] SAVER_IDLE = {1, 2, 5, 10, 15, 30};
     public static final String[] DO_OPS = {"screensaver", "sleep_cancel"};
-    public static final String[] TOOLS = {"@tasks", "@saver", "@inputs", "@settings", "@listen", "@parental"};   // 4.4 beta 3: «@parental», kids mode's way out (its screen asks the PIN on the TV)
+    public static final String[] TOOLS = {"@tasks", "@saver", "@inputs", "@settings", "@listen", "@parental", "@guests"};   // 4.4 beta 3: «@parental», kids mode's way out (its screen asks the PIN on the TV)
+    /** «واي فاي الضيوف»: the longest name of a network (its own rule, in bytes, is WifiQr's) */
+    public static final int MAX_WIFI = 32;
     /** «محفظتي»: the buys of one holding (Holdings.MAX_BUYS), each a quantity and a price, Western digits and «.» */
     public static final int MAX_BUYS = 20;
     public static final String BUY = "\\d{1,9}(\\.\\d{1,4})?:\\d{1,9}(\\.\\d{1,4})?";
@@ -126,6 +128,17 @@ public final class Schema {
                 Clean c = only(body, "id");
                 if (!c.ok()) return c;
                 if (!photoPick(body.get("id"))) return no("bad id");
+                return c;
+            }
+            case "guests": {   // 4.5 «وضع الضيوف»: its Wi-Fi, {"op":"wifi","name":"…","password":"…","open":false,"hidden":false} or {"op":"clear"}; kept on the TV, never logged, never sent back
+                Clean c = only(body, "op", "name", "password", "open", "hidden", "pin");
+                if (!c.ok()) return c;
+                if (!pin(body)) return no("bad pin");
+                if ("clear".equals(body.get("op"))) return body.containsKey("name") || body.containsKey("password") ? no("clear is alone") : c;
+                if (!"wifi".equals(body.get("op"))) return no("bad op");
+                if (!plainText(body.get("name"), MAX_WIFI, true)) return no("bad name");
+                if (body.containsKey("password") && !(body.get("password") instanceof String && ((String) body.get("password")).length() <= 2 * MAX_WIFI)) return no("bad password");
+                for (String k : new String[] {"open", "hidden"}) if (body.containsKey(k) && !(body.get(k) instanceof Boolean)) return no("bad " + k);
                 return c;
             }
             case "message": {   // 4.3 #53: a short message for the TV's screen (up to 200 characters, a few lines)

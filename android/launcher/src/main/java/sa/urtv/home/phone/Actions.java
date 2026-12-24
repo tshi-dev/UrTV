@@ -100,6 +100,10 @@ public interface Actions {
 
     /** 4.4 beta 3, wireless debugging: the six digits from the phone page (only while the TV's factory page armed it): "pairing", else "not_armed", "busy", "bad_code" or "no_addon". */
     default Result adbPair(String code) { return Result.fail("not_armed"); }
+    /** 4.5 «وضع الضيوف»: {"on": …, "wifi": …}: is it on, and is there a Wi-Fi for the guests; never its name or password */
+    default Map<String, Object> guests() { return new java.util.LinkedHashMap<>(); }
+    /** the guests' Wi-Fi typed on the phone, kept on the TV: ok "saved", else a fixed word for what is wrong; null name: forget it (ok "cleared") */
+    default Result guestsWifi(String name, String password, boolean open, boolean hidden) { return Result.fail("failed"); }
     /** 4.4 «نسخة احتياطية»: the TV's settings as a backup file: {its name, its text}, or null when they could not be read */
     default String[] backup() { return null; }
     /** 4.4: a backup file the phone sent (its text): checked, then shown on the TV for the person to confirm («on_tv»); nothing is written from here */

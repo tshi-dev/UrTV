@@ -7,15 +7,14 @@
 <meta name="color-scheme" content="dark light">
 <title>Phone control</title>
 <style>
-/* GlassStyle's words over the TV's photo */
-:root { --bg:#1e2126; --card:rgba(42,46,53,.86); --line:rgba(255,255,255,.09); --gold:#d6af6b; --gt:#e2c084; --text:#eef0f2; --dim:#c4c9d0; --red:#ffc2b3; --ink:#1e2126; --tile:rgba(255,255,255,.07); --bar:#15191a; --veil:#070e0b; --glow:rgba(214,175,107,.16); --on:#54c08a; --y:"On"; --n:"Off"; --va:var(--vd,.95); }
-:root[data-theme="light"] { --bg:#ecedef; --card:rgba(255,255,255,.9); --line:rgba(80,60,20,.13); --gold:#8d6220; --gt:#7a5418; --text:#14161a; --dim:#3a3e46; --red:#8e2a10; --ink:#ffffff; --tile:rgba(141,98,32,.1); --bar:#fdfbf7; --veil:#f4f0e8; --glow:rgba(169,120,44,.12); --on:#1b8354; --va:var(--vl,.95); }
-:root[data-look="graphite"] { --bg:#121314; --card:rgba(32,33,36,.9); --line:rgba(255,255,255,.08); --gold:#f0a64a; --gt:#f0a64a; --text:#f2f0ec; --dim:#b9b6b0; --red:#ffb4a0; --ink:#1a1206; --tile:rgba(32,33,36,.9); --bar:#1e1f22; --veil:#121314; --va:var(--vd,.95); }
-:root[data-look="graphite"][data-theme="light"] { --bg:#f3f1ee; --card:rgba(255,255,255,.95); --line:rgba(28,27,26,.12); --gold:#8a4f00; --gt:#8a4f00; --text:#1c1b1a; --dim:#55514b; --red:#8e2a10; --ink:#ffffff; --tile:rgba(255,255,255,.95); --bar:#ffffff; --veil:#f3f1ee; --va:var(--vl,.95); }
-:root[data-look="navy"] { --bg:#0b1630; --card:rgba(20,34,71,.85); --line:rgba(224,186,116,.12); --gold:#e0ba74; --gt:#e0ba74; --text:#f3eee2; --dim:#b7bfd0; --red:#ffc2b3; --ink:#0b1630; --tile:rgba(20,34,71,.85); --bar:#101d3d; --veil:#0b1630; --va:var(--vd,.95); }
-:root[data-look="navy"][data-theme="light"] { --bg:#eef1f7; --card:rgba(255,255,255,.95); --line:rgba(20,33,61,.12); --gold:#14213d; --gt:#6e5017; --text:#14213d; --dim:#46516b; --red:#8e2a10; --ink:#ffffff; --tile:rgba(255,255,255,.95); --bar:#ffffff; --veil:#eef1f7; --va:var(--vl,.95); }
-:root[data-look="clean"] { --bg:#121314; --card:rgba(32,33,36,.9); --line:rgba(255,255,255,.08); --gold:#f0a64a; --gt:#f0a64a; --text:#f2f0ec; --dim:#b9b6b0; --red:#ffb4a0; --ink:#1a1206; --tile:rgba(32,33,36,.9); --bar:#1e1f22; --veil:#121314; --va:var(--vd,.95); }
-:root[data-look="clean"][data-theme="light"] { --bg:#ecece8; --card:rgba(255,255,255,.98); --line:rgba(20,24,30,.08); --gold:#0b5e51; --gt:#0b5e51; --text:#1b1d21; --dim:#50555e; --red:#8e2a10; --ink:#ffffff; --tile:rgba(255,255,255,.98); --bar:#ffffff; --veil:#f4f4f1; --va:var(--vl,.95); }
+:root {--bg:#1e2126;--card:rgba(42,46,53,.86);--line:rgba(255,255,255,.09);--gold:#d6af6b;--gt:#e2c084;--text:#eef0f2;--dim:#c4c9d0;--red:#ffc2b3;--ink:#1e2126;--tile:rgba(255,255,255,.07);--bar:#15191a;--veil:#070e0b;--glow:rgba(214,175,107,.16);--on:#54c08a; --y:"On"; --n:"Off";--va:var(--vd,.95)}
+:root[data-theme="light"] {--bg:#ecedef;--card:rgba(255,255,255,.9);--line:rgba(80,60,20,.13);--gold:#8d6220;--gt:#7a5418;--text:#14161a;--dim:#3a3e46;--red:#8e2a10;--ink:#ffffff;--tile:rgba(141,98,32,.1);--bar:#fdfbf7;--veil:#f4f0e8;--glow:rgba(169,120,44,.12);--on:#1b8354;--va:var(--vl,.95)}
+:root[data-look="graphite"] {--bg:#121314;--card:rgba(32,33,36,.9);--line:rgba(255,255,255,.08);--gold:#f0a64a;--gt:#f0a64a;--text:#f2f0ec;--dim:#b9b6b0;--red:#ffb4a0;--ink:#1a1206;--tile:rgba(32,33,36,.9);--bar:#1e1f22;--veil:#121314;--va:var(--vd,.95)}
+:root[data-look="graphite"][data-theme="light"] {--bg:#f3f1ee;--card:rgba(255,255,255,.95);--line:rgba(28,27,26,.12);--gold:#8a4f00;--gt:#8a4f00;--text:#1c1b1a;--dim:#55514b;--red:#8e2a10;--ink:#ffffff;--tile:rgba(255,255,255,.95);--bar:#fff;--veil:#f3f1ee;--va:var(--vl,.95)}
+:root[data-look="navy"] {--bg:#0b1630;--card:rgba(20,34,71,.85);--line:rgba(224,186,116,.12);--gold:#e0ba74;--gt:#e0ba74;--text:#f3eee2;--dim:#b7bfd0;--red:#ffc2b3;--ink:#0b1630;--tile:rgba(20,34,71,.85);--bar:#101d3d;--veil:#0b1630;--va:var(--vd,.95)}
+:root[data-look="navy"][data-theme="light"] {--bg:#eef1f7;--card:rgba(255,255,255,.95);--line:rgba(20,33,61,.12);--gold:#14213d;--gt:#6e5017;--text:#14213d;--dim:#46516b;--red:#8e2a10;--ink:#ffffff;--tile:rgba(255,255,255,.95);--bar:#fff;--veil:#eef1f7;--va:var(--vl,.95)}
+:root[data-look="clean"] {--bg:#121314;--card:rgba(32,33,36,.9);--line:rgba(255,255,255,.08);--gold:#f0a64a;--gt:#f0a64a;--text:#f2f0ec;--dim:#b9b6b0;--red:#ffb4a0;--ink:#1a1206;--tile:rgba(32,33,36,.9);--bar:#1e1f22;--veil:#121314;--va:var(--vd,.95)}
+:root[data-look="clean"][data-theme="light"] {--bg:#ecece8;--card:rgba(255,255,255,.98);--line:rgba(20,24,30,.08);--gold:#0b5e51;--gt:#0b5e51;--text:#1b1d21;--dim:#50555e;--red:#8e2a10;--ink:#ffffff;--tile:rgba(255,255,255,.98);--bar:#fff;--veil:#f4f4f1;--va:var(--vl,.95)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 @font-face{font-family:'Thmanyah';font-weight:400;font-display:swap;src:url(/fonts/Thmanyah-Regular.woff2) format("woff2")}
 @font-face{font-family:'Thmanyah';font-weight:500 900;font-display:swap;src:url(/fonts/Thmanyah-Medium.woff2) format("woff2")}
@@ -43,7 +42,7 @@ button.red{color:var(--red);border-color:var(--red);background:none}
 .wide{width:100%;margin:8px 0}
 input,select{width:100%;min-height:52px}
 select{appearance:none;-webkit-appearance:none;padding-right:34px;background:var(--tile) linear-gradient(135deg,transparent 50%,var(--dim) 50%) calc(100% - 14px) 50%/7px 7px no-repeat}
-/* on/off, the owner's choice I (notes/settings-proto): no switch; when on, three DGA-green triangles and the word --y; else --n. Still the checkbox */
+/* on/off: three green triangles and --y when on, else --n (notes/settings-proto) */
 input[type=checkbox]{appearance:none;-webkit-appearance:none;width:104px;height:48px;min-height:48px;flex:0 0 104px;padding:0;margin:0;border:0;border-radius:0;background:none;position:relative;cursor:pointer;font:inherit}
 input[type=checkbox]::before{content:"";position:absolute;top:9px;inset-inline-start:0;width:10px;height:30px;background:var(--on);clip-path:polygon(100% 0,0 17%,100% 33%,0 50%,100% 67%,0 83%,100% 100%);visibility:hidden}
 input[type=checkbox]::after{content:var(--n);position:absolute;inset-inline-start:20px;line-height:48px;color:var(--dim)}
@@ -195,6 +194,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 <div class="ch"><span class="ic" data-i="msg"></span><h2>On the screen</h2></div>
 <input id="msgT" dir="auto" maxlength="200" placeholder="Write a message for the TV" aria-label="Message for the TV">
 <button id="msgGo" class="gold wide" data-i="send">Show it on the TV</button>
+<button id="gst" class="wide" data-i="cup">Guests mode</button>
 <a class="rw" href="/d" data-i="pen" aria-label="Draw"><b>Draw<small>Draw with your finger</small></b></a>
 <a class="rw" href="/u" data-i="img" aria-label="My photos"><b>My photos<small>Wallpapers and photos</small></b></a>
 <a class="rw" id="aRw" href="/y" data-i="bell"><b>Adhan for each prayer<small>Sound and screen</small></b></a>
@@ -244,6 +244,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 <div class="hd"><h2 class="h">Quick settings</h2></div>
 <div class="row q"><button id="theme" data-i="sun">Light mode</button><button id="lang" class="hidden" data-i="globe" lang="ar">العربية</button></div>
 <a class="rw" href="/m" data-i="wallet"><b>My portfolio</b></a>
+<a class="rw" href="/g" data-i="wifi"><b>Guest Wi-Fi</b></a>
 <div class="card">
 <div class="ch"><span class="ic" data-i="pin"></span><div><h2>City</h2><p id="cityNow"></p></div></div>
 <div class="row"><input id="cityQ" placeholder="Search for a city" maxlength="30" aria-label="City"><button id="cityGo" style="flex:0 0 90px">Search</button></div>
@@ -317,6 +318,8 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 <g id="ico-img"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M4 18l5-5 4 4 3-3 4 4"/></g>
 <g id="ico-wallet"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14.5h2"/></g>
 <g id="ico-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></g>
+<g id="ico-cup"><path d="M7 9h8v6l-2 3H9l-2-3zM15 10h2.5a2 2 0 0 1 0 4H15M9 3v3M13 3v3"/></g>
+<g id="ico-wifi"><path d="M4 10.5a12 12 0 0 1 16 0M7 14a7.5 7.5 0 0 1 10 0M12 18h.1"/></g>
 <g id="ico-globe"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></g>
 <g id="ico-listen"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13"/></g>
 </svg>
@@ -420,7 +423,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 		clearTimeout(toast.t); toast.t = setTimeout(function () { m.classList.add('hidden'); }, 3500);
 	}
 	function digits(s) { return String(s).replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 0x660; }).replace(/[۰-۹]/g, function (d) { return d.charCodeAt(0) - 0x6f0; }); }
-	// P7: shown numbers in Arabic-Indic digits as on the TV; fields and [data-latin] stay
+	// shown numbers in Arabic digits, as on the TV
 	function indic(r) { if (document.documentElement.lang !== 'ar' || !r) return; var w = document.createTreeWalker(r, 4), n, e;
 		while ((n = w.nextNode())) { e = n.parentNode; if (/[0-9]/.test(n.nodeValue) && !(e.closest && e.closest('input,textarea,script,[data-latin]'))) n.nodeValue = n.nodeValue.replace(/[0-9]/g, function (d) { return String.fromCharCode(1632 + +d); }); } }
 	(function () { var a = $('app'), q; if (a && window.MutationObserver) { new MutationObserver(function () { if (!q) { q = 1; requestAnimationFrame(function () { q = 0; indic(a); }); } }).observe(a, { childList: true, subtree: true, characterData: true }); indic(a); } })();
@@ -778,6 +781,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 		});
 	}
 	$('kidsOut').onclick = function () { launch('@parental'); };
+	$('gst').onclick = function () { launch('@guests'); };
 	function launch(target) {
 		api('/api/launch', { target: target }).then(function (j) { say(j); });
 	}
@@ -823,7 +827,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 	function upText(u) {
 		if (!u) return;
 		var t = UP[u.status] || '';
-		if (u.status === 'error') { var g = u.reason === 'cannot' || u.reason === 'failed', w = UPWHY[u.why] || UPWHY[u.detail]; if (!g) t += ' ' + (UPWHY[u.reason] || ''); if (w && w !== UPWHY[u.reason]) t += ' ' + w + (u.detail === 'download' && u.why ? ' (' + u.why + ')' : ''); if (g) t += ' ' + (/space|storage/.test(u.why + u.detail) ? 'Remove an app you do not use and try again.' : /network|download|unreadable|exception|nothing|record/.test(u.why + u.detail) ? 'Try again in a while.' : UPWHY[u.reason]); }   // R-745: the AI line only where trying again is no use
+		if (u.status === 'error') { var g = u.reason === 'cannot' || u.reason === 'failed', w = UPWHY[u.why] || UPWHY[u.detail]; if (!g) t += ' ' + (UPWHY[u.reason] || ''); if (w && w !== UPWHY[u.reason]) t += ' ' + w + (u.detail === 'download' && u.why ? ' (' + u.why + ')' : ''); if (g) t += ' ' + (/space|storage/.test(u.why + u.detail) ? 'Remove an app you do not use and try again.' : /network|download|unreadable|exception|nothing|record/.test(u.why + u.detail) ? 'Try again in a while.' : UPWHY[u.reason]); }
 		if ((u.status === 'available' || u.status === 'found') && u.build) t += ' (' + (u.version || 'build ' + u.build) + ')';
 		$('upState').textContent = t;
 		$('upGo').classList.toggle('hidden', u.status !== 'available' && u.status !== 'found');

@@ -406,7 +406,22 @@ final class PhoneActions implements Actions {
         return "ok".equals(r) ? Result.ok("pairing") : Result.fail(r);
     }
 
+    // 4.5 «وضع الضيوف»: its Wi-Fi from the phone, kept on the TV (GuestsWifi); the phone is told that there is one, never which
+    @Override public Map<String, Object> guests() {
+        Map<String, Object> m = new java.util.LinkedHashMap<>();
+        m.put("on", sa.urtv.home.GuestsNow.on(app));
+        m.put("wifi", sa.urtv.home.GuestsNow.wifi(app));
+        return m;
+    }
+
+    @Override public Result guestsWifi(String name, String password, boolean open, boolean hidden) {
+        if (name == null) { sa.urtv.home.GuestsNow.clearWifi(app); return Result.ok("cleared"); }
+        String r = sa.urtv.home.GuestsNow.saveWifi(app, name, password, open, hidden);
+        return "ok".equals(r) ? Result.ok("saved") : Result.fail(r);
+    }
+
     @Override public Result message(String text) {
+        if (sa.urtv.home.GuestsNow.on(app)) return Result.fail("message_off");   // «وضع الضيوف»: nothing from the family's phones over the guests' screen
         boolean ours = Foreground.current() != null;   // our home, one of our screens, or a message already shown
         PhoneMessage.Verdict v = MESSAGES.decide(text, sa.urtv.home.MessageActivity.on(app), sa.urtv.home.MessageActivity.overApps(app), ours, android.os.SystemClock.elapsedRealtime());
         if (v != PhoneMessage.Verdict.SHOW) return Result.fail(PhoneMessage.code(v));
@@ -423,6 +438,7 @@ final class PhoneActions implements Actions {
     // ---- 4.3 #53 «ارسم»: live strokes over the TV's screen (PhoneDraw decides and holds them, MessageActivity draws them)
 
     @Override public Result draw(List<?> strokes, boolean clear) {
+        if (sa.urtv.home.GuestsNow.on(app)) return Result.fail("message_off");
         boolean ours = Foreground.current() != null;
         PhoneDraw.Verdict v = PhoneDraw.TV.decide(sa.urtv.home.MessageActivity.on(app), sa.urtv.home.MessageActivity.overApps(app), ours, android.os.SystemClock.elapsedRealtime());
         if (v != PhoneDraw.Verdict.SHOW) return Result.fail(PhoneDraw.code(v));
