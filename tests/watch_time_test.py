@@ -78,7 +78,7 @@ check("and the sheet offers the way to it", 'Extras.intent(this, "sleep")' in sh
 
 # the end
 look = body(watch, "private static void look(final Context app, final Runnable end, boolean idle)")
-check("a dark screen: nothing is said and nothing turned off", look.count("awake(app)") == 4)
+check("a dark screen: nothing is said and nothing turned off", look.count("awake(app)") == 5 and "if (t.now != null && awake(app)) WatchNotice.turn(" in look)   # the fifth: the end of a turn («دور مين؟»)
 check("the end is the same way as «أطفئ الآن»", "SleepTimer.fire(app, end)" in look and "String done = turnOff(c, end);" in timer)
 page = body(watch, "private static void page(Context app)")
 check("the film is asked to pause, never an adhan, and the volume is not touched", "KEYCODE_MEDIA_PAUSE" in page and "adhanLive()" in page and "setStreamVolume" not in watch)

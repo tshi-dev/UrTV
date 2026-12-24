@@ -22,7 +22,7 @@ def code(n):
 
 
 ground, veil, mini, glass = code("PageGround.java"), code("PageVeil.java"), code("MiniPage.java"), code("GlassSource.java")
-pages = {n: code(n + ".java") for n in ("KhatmaActivity", "KidsTimeActivity", "EidActivity", "RamadanActivity", "GuestsActivity")}
+pages = {n: code(n + ".java") for n in ("KhatmaActivity", "KidsTimeActivity", "EidActivity", "RamadanActivity", "GuestsActivity", "TurnActivity")}
 
 # ---- which pages, and what stands on them
 for n, s in pages.items():

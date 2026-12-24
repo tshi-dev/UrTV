@@ -4,6 +4,7 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.net.Uri;
@@ -20,11 +21,11 @@ import java.util.List;
 final class TurnArt {
     private TurnArt() { }
 
-    /** a character is drawn in a box this wide and high, for a width of 200 (GameArt.BOX_W, BOX_H) */
-    private static final float BOX_W = 220, BOX_H = 230;
+    /** a character is drawn in a box this wide and high, for a width of 200 (GameArt.BOX_W, BOX_H); here it stands on the page, so the white line under its foot is not shown */
+    private static final float BOX_W = 220, BOX_H = 230, SEEN = 222;
     static final char CALM = 'n', HAPPY = 'h';
 
-    static int high(int w) { return Math.round(w * BOX_H / BOX_W); }
+    static int high(int w) { return Math.round(w * SEEN / BOX_W); }
 
     /** a character in a box {@code w} px wide; null when it cannot be had. Never on the UI thread */
     static Bitmap picture(Context c, int look, char face, int w) {
@@ -54,6 +55,7 @@ final class TurnArt {
     static final class Face extends View {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         private final RectF to = new RectF();
+        private final Rect from = new Rect();
         private final Typeface face;
         private Bitmap picture;
         private String letter = "";
@@ -76,10 +78,12 @@ final class TurnArt {
         @Override protected void onDraw(Canvas g) {
             int w = getWidth(), h = getHeight();
             if (picture != null) {
-                float k = Math.min(w / (float) picture.getWidth(), h / (float) picture.getHeight()), pw = picture.getWidth() * k, ph = picture.getHeight() * k;
+                int foot = Math.round(picture.getHeight() * SEEN / BOX_H);
+                float k = Math.min(w / (float) picture.getWidth(), h / (float) foot), pw = picture.getWidth() * k, ph = foot * k;
+                from.set(0, 0, picture.getWidth(), foot);
                 to.set((w - pw) / 2, h - ph, (w + pw) / 2, h);   // it stands on the box's foot
                 p.setColor(0xFF000000);
-                g.drawBitmap(picture, null, to, p);
+                g.drawBitmap(picture, from, to, p);
                 return;
             }
             if (waits) return;

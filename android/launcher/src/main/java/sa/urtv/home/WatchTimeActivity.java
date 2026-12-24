@@ -143,6 +143,7 @@ public class WatchTimeActivity extends Activity {
         d.setStroke(1, LINE);
         panel.setBackground(d);
         panel.setPadding(ui.px(56), ui.px(46), ui.px(56), ui.px(44));
+        panel.setClipToPadding(false);   // the white of a line under the focus begins a little before the boxes
         LinearLayout head = new LinearLayout(this);
         head.setLayoutDirection(Dir.layout());
         head.setGravity(Gravity.CENTER_VERTICAL);
@@ -282,6 +283,9 @@ public class WatchTimeActivity extends Activity {
         if (over || Guests.on(this) || !t.on && WatchTime.theirs(this)) return null;
         final TextView w = soft(t.on && (t.runs || t.minutes == 0) ? S.t("الحين دور %s", TurnRule.on(t).name) : S.t("دور مين؟"));
         w.setBackground(round(WatchChip.FILL, 24));
+        LinearLayout.LayoutParams p = (LinearLayout.LayoutParams) w.getLayoutParams();
+        p.setMarginStart(0);   // a box, so it stands in line with those above it
+        p.topMargin = ui.px(20);
         w.setId(View.generateViewId());
         w.setFocusable(true);
         w.setClickable(true);

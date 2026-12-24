@@ -270,6 +270,7 @@ python3 tests/watch_rule_test.py
 python3 tests/watch_time_test.py
 python3 tests/kids_day_test.py   # 4.5 «وقت الأطفال كل يوم»: what counts, the day at 04:00, clocks that are moved, the power button and the plug, the parents' extra time, 400 families in any order
 python3 tests/turn_rule_test.py   # 4.5 «دور مين؟»: whose turn, what counts, beside the watching time and never longer than it, an hour with nobody, the plug, a moved clock, 400 families
+python3 tests/turn_page_test.py   # 4.5 «دور مين؟»: one timer and one alarm, off until the names are written, the PIN, guests, the soft sound, its words
 python3 tests/photo_prep_test.py
 python3 tests/photos_sh_test.py
 python3 tests/music_adhan_own_test.py

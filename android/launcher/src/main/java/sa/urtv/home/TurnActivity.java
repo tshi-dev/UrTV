@@ -32,7 +32,7 @@ import java.util.function.Consumer;
  */
 public class TurnActivity extends MiniPage {
     static final String NAME = S.n("دور مين؟");
-    private static final int EDGE = 110, WIDE = 1920 - 2 * EDGE, GAP = 22, FOOT = 862, FOOT_H = 140, FIRST = 1110, FACE = 640, SMALL = 112, COLS = 8;
+    private static final int EDGE = 110, WIDE = 1920 - 2 * EDGE, GAP = 22, FOOT = 862, FOOT_H = 140, FIRST = 1110, FACE = 640, SMALL = 112, COLS = 8, PAD = 34;
     private static final char MAIN = 'm', HOUSE = 'h', LOOKS = 'l';
 
     private final LruCache<String, Bitmap> art = new LruCache<String, Bitmap>(8 << 20) {
@@ -96,7 +96,7 @@ public class TurnActivity extends MiniPage {
     }
 
     @Override public void onBackPressed() {
-        if (at == LOOKS) house("p" + picks);
+        if (at == LOOKS) house(then);
         else if (at == HOUSE && WatchTime.turn(this).on) main();
         else if (choosing >= 0) { choosing = -1; tell(); }
         else super.onBackPressed();
@@ -171,6 +171,10 @@ public class TurnActivity extends MiniPage {
         left.setVisibility(left.length() == 0 ? View.GONE : View.VISIBLE);
         float room = px(WIDE - FACE - 90);
         shrink(name, px(200), room);
+        android.graphics.Paint.FontMetrics tall = name.getPaint().getFontMetrics();
+        LinearLayout.LayoutParams np = (LinearLayout.LayoutParams) name.getLayoutParams();   // the letters of this face stand in a line much taller than they are
+        np.topMargin = np.bottomMargin = -Math.max(0, Math.round((tall.bottom - tall.top - name.getTextSize() * 1.25f) / 2));
+        name.setLayoutParams(np);
         shrink(left, px(56) * big, room);
         after.setText(S.t("بعدين %s", then.name));
         next.setContentDescription(after.getText() + S.sep() + S.t("الأسماء والوقت"));
@@ -217,7 +221,7 @@ public class TurnActivity extends MiniPage {
 
     // ---------------------------------------------------------------- who is in the house, and how long a turn is
 
-    /** {@code tag}: the box that has the focus; null: the names, or the start when there are enough */
+    /** {@code tag}: the box that has the focus (NEXT: the next name to add); null: the names, or the start when there are enough */
     private void house(String tag) {
         face(HOUSE);
         title(S.t("مين في البيت؟"), S.t("من اثنين إلى ستة، ولكل واحد شخصية"));
@@ -225,24 +229,34 @@ public class TurnActivity extends MiniPage {
         List<Box> cells = new ArrayList<>();
         for (int i = 0; i < people.size(); i++) {
             final int k = i;
-            cells.add(person(people.get(i), "p" + i, people.get(i).name, 1f, () -> edit(k)));
+            cells.add(person(people.get(i), "p" + i, () -> edit(k)));
         }
+        String add = null;   // the first box that adds somebody: a name this TV has already, else a new one
         for (final TurnRule.Person p : known) if (cells.size() < TurnRule.MOST - 1 && TurnRule.find(people, p.name) < 0) {
-            final TurnRule.Person fresh = new TurnRule.Person(p.name, TurnRule.free(people, p.look));
-            cells.add(person(fresh, "k" + p.name, "+ " + p.name, 0.6f, () -> add(fresh)));
+            cells.add(button("k" + p.name, "+ " + p.name, 40, () -> add(p)));
+            if (add == null) add = "k" + p.name;
         }
-        if (people.size() < TurnRule.MOST) cells.add(button("+", people.isEmpty() ? S.t("+ أول اسم") : S.t("+ اسم"), 40, this::askName));
+        if (people.size() < TurnRule.MOST) {
+            Box fresh = button("+", cells.isEmpty() ? S.t("+ أول اسم") : S.t("+ اسم"), cells.isEmpty() ? 48 : 40, this::askName);
+            if (cells.isEmpty()) {   // nobody yet: the one box over the whole width says what to do
+                fresh.setOrientation(LinearLayout.VERTICAL);
+                fresh.addView(fresh.say(S.t("اكتبوه مثل ما تنادونه في البيت"), 30, regular, false), new LinearLayout.LayoutParams(-2, -2));
+            }
+            cells.add(fresh);
+            if (add == null) add = "+";
+        }
+        if (NEXT.equals(tag)) tag = add == null ? "go" : add;
 
         int top = 226 + lower();
         List<Box[]> rows = new ArrayList<>();
         int half = cells.size() <= 3 ? cells.size() : (cells.size() + 1) / 2;
         Box[] one = cells.subList(0, half).toArray(new Box[0]), two = cells.subList(half, cells.size()).toArray(new Box[0]);
         rows.add(one);
-        line(one, top, two.length == 0 ? 362 : 170);
-        if (two.length > 0) { rows.add(two); line(two, top + 170 + GAP, 170); }
+        line(one, top, two.length == 0 ? 340 : 159);
+        if (two.length > 0) { rows.add(two); line(two, top + 159 + GAP, 159); }
 
         TextView how = text(S.t("كم الدور الواحد؟"), 32, medium, look.text);
-        body.addView(plate(how), at(-2, -2, Dir.start(), EDGE, top + 362 + 26));
+        body.addView(plate(how), at(-2, -2, Dir.start(), EDGE, top + 340 + 18));
         Box[] times = new Box[TurnRule.LENGTHS.length];
         for (int i = 0; i < times.length; i++) {
             final int m = TurnRule.LENGTHS[i];
@@ -250,7 +264,7 @@ public class TurnActivity extends MiniPage {
             if (m == minutes) times[i].chosen();
         }
         rows.add(times);
-        line(times, top + 362 + 26 + 60 + (int) (14 * big), 110);
+        line(times, top + 340 + 46 + Math.round(62 * big), 110);
 
         Box start = button("go", on ? S.t("نرجع للدور") : enough ? S.t("يلا نبدأ") : people.isEmpty() ? S.t("اكتبوا اسمين ونبدأ") : S.t("اسم ثاني ونبدأ"), 44, () -> {
             if (!enough) { askName(); return; }
@@ -279,6 +293,7 @@ public class TurnActivity extends MiniPage {
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -1, 1f);
             if (i > 0) p.setMarginStart(px(GAP));
             l.addView(boxes[i], p);
+            shrink(boxes[i].first, boxes[i].first.getTextSize(), px((WIDE - GAP * (boxes.length - 1)) / (float) boxes.length - 2 * PAD - (boxes[i].getChildAt(0) instanceof TurnArt.Face ? 130 + 26 : 0)) - 2);
         }
         body.addView(l, at(WIDE, h, Dir.start(), EDGE, top));
     }
@@ -306,16 +321,15 @@ public class TurnActivity extends MiniPage {
         return b;
     }
 
-    private Box person(TurnRule.Person p, String tag, String words, float alpha, final Runnable press) {
+    private Box person(TurnRule.Person p, String tag, final Runnable press) {
         Box b = new Box();
         b.setTag(tag);
         TurnArt.Face f = new TurnArt.Face(this, medium);
-        f.setAlpha(alpha);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px(130), px(TurnArt.high(130)));
         lp.setMarginEnd(px(26));
         b.addView(f, lp);
-        b.addView(b.say(words, 42, medium, true), new LinearLayout.LayoutParams(0, -2, 1f));
-        b.setContentDescription(words);
+        b.addView(b.say(p.name, 42, medium, true), new LinearLayout.LayoutParams(0, -2, 1f));
+        b.setContentDescription(p.name);
         b.setOnClickListener(v -> press.run());
         picture(f, p, TurnArt.CALM, 130);
         return b;
@@ -328,15 +342,16 @@ public class TurnActivity extends MiniPage {
         WatchTime.turn(this, (t, n, now) -> TurnRule.house(t, n, now, all, m));
     }
 
+    /** somebody new, with the character the games draw for that seat or the first one nobody has; the next press says which one is theirs */
     private void add(TurnRule.Person p) {
-        if (people.size() >= TurnRule.MOST || TurnRule.find(people, p.name) >= 0) return;   // a quick double press is one name
-        people.add(p);
+        if (people.size() >= TurnRule.MOST || TurnRule.find(people, p.name) >= 0) return;
+        people.add(new TurnRule.Person(p.name, TurnRule.free(people, p.look)));
         keep();
-        house(people.size() == TurnRule.MOST ? null : "+");
+        looks(people.size() - 1, NEXT);
     }
 
     private void askName() {
-        type("", S.t("اسم جديد"), S.t("اكتبوه مثل ما تنادونه في البيت"), S.t("أضيفوه"), -1, n -> add(new TurnRule.Person(n, TurnRule.free(people, people.size()))));
+        type("", S.t("اسم جديد"), S.t("اكتبوه مثل ما تنادونه في البيت"), S.t("أضيفوه"), -1, n -> add(new TurnRule.Person(n, people.size())));
     }
 
     private void rename(final int i) {
@@ -359,7 +374,7 @@ public class TurnActivity extends MiniPage {
 
     private void edit(final int i) {
         new Ask(this, R.drawable.ic_turn, people.get(i).name, null)
-                .answer(S.t("غيّروا الشخصية"), () -> { looks(i); return true; })
+                .answer(S.t("غيّروا الشخصية"), () -> { looks(i, "p" + i); return true; })
                 .answer(S.t("غيّروا الاسم"), () -> { root.post(() -> rename(i)); return true; })
                 .answer(S.t("شيلوا الاسم"), () -> { people.remove(i); keep(); house(i < people.size() ? "p" + i : null); return true; }).warn()
                 .answer(S.t("رجوع"), null).show();
@@ -375,12 +390,14 @@ public class TurnActivity extends MiniPage {
 
     // ---------------------------------------------------------------- one of our characters for a name
 
-    private int picks;
+    /** where the focus goes after it: the person, or the next name to add */
+    private String then;
+    private static final String NEXT = "next";
 
-    private void looks(final int i) {
+    private void looks(final int i, final String then) {
         face(LOOKS);
-        picks = i;
-        title(S.t("شخصية %s", people.get(i).name), S.t("اختاروا اللي تشبهه في البيت"));
+        this.then = then;
+        title(S.t("شخصية %s", people.get(i).name), S.t("اختاروا الشخصية الأقرب"));
         int top = 226 + lower(), h = (1002 - top - 3 * GAP) / 4;
         List<Box[]> rows = new ArrayList<>();
         for (int r = 0; r < TurnRule.LOOKS / COLS; r++) {
@@ -391,11 +408,12 @@ public class TurnActivity extends MiniPage {
                 b.setTag("l" + k);
                 b.setGravity(Gravity.CENTER);
                 b.setPadding(0, 0, 0, 0);
+                b.first = b.say("", 20, regular, true);
                 TurnArt.Face f = new TurnArt.Face(this, medium);
                 b.addView(f, new LinearLayout.LayoutParams(px(144), px(TurnArt.high(144))));
                 b.setContentDescription(S.t("شخصية %s", WatchWords.n(k + 1)));
                 if (people.get(i).look == k) b.chosen();
-                b.setOnClickListener(v -> { TurnRule.look(people, i, k); keep(); house("p" + i); });
+                b.setOnClickListener(v -> { TurnRule.look(people, i, k); keep(); house(then); });
                 picture(f, new TurnRule.Person(WatchWords.n(k + 1), k), TurnArt.CALM, 144);
             }
             rows.add(row);
@@ -444,7 +462,7 @@ public class TurnActivity extends MiniPage {
             super(TurnActivity.this);
             setLayoutDirection(Dir.layout());
             setGravity(Gravity.CENTER_VERTICAL);
-            setPadding(px(34), 0, px(34), 0);
+            setPadding(px(PAD), 0, px(PAD), 0);
             setFocusable(true);
             setClickable(true);
             setId(View.generateViewId());
@@ -466,7 +484,7 @@ public class TurnActivity extends MiniPage {
         void chosen() { chosen = true; setSelected(true); setContentDescription(getContentDescription() + S.sep() + S.t("مختار")); dress(isFocused()); }
 
         private void dress(boolean has) {
-            setBackground(GlassPaint.fill(TurnActivity.this, has ? look.focus : rest(), 14, chosen ? look.accent : has ? look.ring : 0));
+            setBackground(GlassPaint.fill(TurnActivity.this, has ? look.focus : chosen && ground != null ? PageVeil.raised(look) : rest(), 14, chosen ? look.accent : has ? look.ring : 0));
             if (first != null) first.setTextColor(has ? look.onFocus : chosen ? look.accent : look.text);
             for (TextView t : soft) t.setTextColor(has ? look.onFocusSub : look.sub);
             setElevation(has ? px(16) : 0);
