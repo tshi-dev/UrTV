@@ -176,7 +176,7 @@ public class PhoneActivity extends Activity implements PrivateScreen {
             LinearLayout[] two = question(R.drawable.ic_phone, name());
             two[0].addView(text(S.t("يشتغل على واي فاي بيتك فقط، ولا يبدأ إلا إذا ضغطت تشغيل. ويوقف وحده بعد آخر جوال."),
                 17, "Regular", DIM, Dir.start()), right(dp(8)));
-            two[0].addView(text(S.t("امسح الرمز بكاميرا الجوال، ثم اضغط سماح هنا بالريموت."), 17, "Regular", DIM, Dir.start()), right(0));
+            two[0].addView(text(S.t("اضغط تشغيل ويطلع لك رمز: امسحه بكاميرا الجوال، ثم اضغط سماح هنا."), 17, "Regular", DIM, Dir.start()), right(0));
             String why = control.lastStop();
             if (!why.isEmpty()) two[1].addView(text(stopText(why), 14, "Medium", GOLD, Dir.start()), right(dp(14)));
             focus = button(S.t("تشغيل"), GOLD, new View.OnClickListener() {

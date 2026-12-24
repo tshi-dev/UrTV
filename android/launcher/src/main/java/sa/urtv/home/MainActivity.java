@@ -1850,11 +1850,7 @@ public class MainActivity extends Activity {
                     return new long[] {d.fajr, d.dhuhr, d.asr, d.maghrib, d.isha, d.friday ? 1 : 0};
                 } catch (RuntimeException e) { return null; }
             }
-            @Override public String clock(long ms) {
-                String[] zone = lastCfg == null ? null : lastCfg.cityZone();
-                Calendar at = ClockZone.at(ms, zone == null ? java.util.TimeZone.getDefault().getID() : zone[1]);
-                return ClockText.time(at.get(Calendar.HOUR_OF_DAY), at.get(Calendar.MINUTE), Digits.clock24(), Digits.latin());
-            }
+            @Override public String clock(long ms) { return cityClock(ms); }
             @Override public Typeface font(String family) { return MainActivity.this.font(family); }
         };
     }
@@ -5447,8 +5443,10 @@ public class MainActivity extends Activity {
         list.setBackground(GlassPaint.fill(this, opaque(homeGlass().dialog), 16, homeGlass().line));   // the glass of a dialog
         PopupWindow pw = new PopupWindow(FocusGuard.box(list), dp(220), -2, true);
         List<TextView> rows = new ArrayList<>();
-        for (int m : SleepTimer.MINUTES) rows.add(inputRow(S.t("%s دقيقة", arabicDigits(String.valueOf(m))), () -> SleepTimer.start(this, m)));
-        if (SleepTimer.minutesLeft(this) > 0) rows.add(inputRow(S.t("إلغاء"), () -> SleepTimer.start(this, 0)));
+        // R-841 (his TV, 25 Dec 2026): the list says how long is left while the timer runs, and a choice says at what hour the TV goes to sleep
+        int left = SleepTimer.minutesLeft(this);
+        if (left > 0) rows.add(inputRow(S.t("إلغاء المؤقت، باقي %s د", arabicDigits(String.valueOf(left))), () -> { SleepTimer.start(this, 0); Toast.makeText(this, S.t("وقفنا مؤقت النوم"), Toast.LENGTH_SHORT).show(); }));
+        for (int m : SleepTimer.MINUTES) rows.add(inputRow(S.t("%s دقيقة", arabicDigits(String.valueOf(m))), () -> { SleepTimer.start(this, m); sleepSaid(); }));
         if (!Extras.enabled()) {   // without «إضافات تلفزيونك» the end only stops the sound and brings the screensaver: say so, and offer it (4.3.3)
             rows.add(inputRow(S.t("إطفاء الشاشة يحتاج إضافات تلفزيونك"), () -> launchGuarded(ParentalPolicy.SLEEP_ACCESSIBILITY, Extras.intent(this, "sleep"), "إعدادات التلفزيون")));
         }
@@ -5468,6 +5466,21 @@ public class MainActivity extends Activity {
         pw.setOnDismissListener(() -> anchor.requestFocus());
         pw.showAsDropDown(anchor, 0, dp(8), Gravity.END);   // from the pill's left edge towards the right: the pill (the «مركز التحكم» one) is near the left edge of the screen
         rows.get(0).requestFocus();
+    }
+
+    /** a moment as the city's clock on this home shows it (12 or 24 hours, the person's digits) */
+    private String cityClock(long ms) {
+        String[] zone = lastCfg == null ? null : lastCfg.cityZone();
+        Calendar at = ClockZone.at(ms, zone == null ? java.util.TimeZone.getDefault().getID() : zone[1]);
+        return ClockText.time(at.get(Calendar.HOUR_OF_DAY), at.get(Calendar.MINUTE), Digits.clock24(), Digits.latin());
+    }
+
+    /** the hour the timer ends, said once it is chosen: the TV turns off with «إضافات تلفزيونك», else the sound stops and the screensaver comes */
+    private void sleepSaid() {
+        long at = SleepTimer.endsAt(this);
+        if (at == 0) return;   // no alarm service on this TV: nothing was set, so nothing is promised
+        String hour = cityClock(at);
+        Toast.makeText(this, Extras.enabled() ? S.t("التلفزيون بيطفي الساعة %s", hour) : S.t("الصوت بيوقف وتطلع شاشة التوقف الساعة %s", hour), Toast.LENGTH_LONG).show();
     }
 
     /** «مركز التحكم»'s pill is gold while the timer runs (its tile says how long is left). */

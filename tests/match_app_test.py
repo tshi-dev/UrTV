@@ -52,6 +52,9 @@ check("the Player is started for a result from the activity, never with NEW_TASK
       "static boolean open(Activity c," in ma and "c.startActivityForResult(i, REQUEST)" in ma and "addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)" not in ma)
 check("the page's bridge hands «شاهد المباراة» to the activity's UI thread", "new Bridge(getApplicationContext(), this)" in mact
       and "a.runOnUiThread(" in mact and "MatchApp.open(a, setting, facts)" in mact)
+check("R-783: the matches page lies on the home's photo as every page of ours, not on a plain dark screen: the glass under a see-through web view, the page told so",
+      "web.setBackgroundColor(Color.TRANSPARENT)" in mact and mact.index("GlassSource.pageFor(this, root);") < mact.index("root.addView(web,") < mact.index("setContentView(root)")
+      and '+ "&pageglass=1"' in mact and "html.mpage.mpglass,html.mpage.mpglass body{background:transparent}" in tpl and "_Q.get('pageglass') === '1'" in tpl)
 if not shutil.which("javac"):
     print("SKIP the facts' run: no javac")
 else:

@@ -934,7 +934,7 @@ public class SettingsActivity extends Activity {
         // only the buttons this TV's remote was read to send (RemoteButtons); then the ones the person taught, and «علّم زر جديد», on every TV
         // the add-on first: without it most TVs keep these buttons from any app (the quiet, permanent way to it; the home's hint comes once)
         row("إضافات تلفزيونك", extrasOn() ? "شغّالة" : keysNeedExtras() ? "يوتيوب ونتفليكس والإعدادات في الريموت تحتاجها. اضغط لتشغيلها" : "عشان التطبيق المقفل يطلب الرمز من أي زر. اضغط لتشغيلها", R.drawable.ic_settings,
-            new Runnable() { public void run() { openHome("extras"); } });
+            new Runnable() { public void run() { if (extrasOn()) toast("شغّالة. تطفيها من إعدادات التلفزيون، تسهيل الاستخدام"); else openHome("extras"); } });   // R-842: on already: said here, the person stays in the settings
         for (final RemoteButtons.Button k : RemoteButtons.buttons(Prefs.remoteTv())) {
             row(k.title, keyAppLabel(k.id), R.drawable.ic_play, new Runnable() { public void run() { pickKeyApp(k.id, k.title); } });
         }
