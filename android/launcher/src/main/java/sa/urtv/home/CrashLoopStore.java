@@ -270,9 +270,17 @@ public final class CrashLoopStore {
         return s.baseFor(sa.urtv.home.setup.HomeState.boot(c), System.currentTimeMillis(), on) + on;
     }
 
-    /** R-715: the rescue's process, with the home's own ended: nothing counted, the next start is the one try after the repair, light for {@code lightMs} */
+    /**
+     * R-715: the rescue's process: nothing counted, the next start is the one try after the repair, light for {@code lightMs}. R-762: a home that came back meanwhile (Android starts it for the
+     * add-on's question, or its page again) has the old count in its memory: it would show the page of the failed home when our icon opens it. It is ended, and what it may have written is written over
+     */
     static void again(Context c, long lightMs) {
-        synchronized (FILE_LOCK) { CrashLoop s = read(c); write(c, s.again(clock(c, s) + lightMs)); }
+        synchronized (FILE_LOCK) {
+            CrashLoop s = read(c), fresh = s.again(clock(c, s) + lightMs);
+            write(c, fresh);
+            sa.urtv.home.setup.HomeCare.end(c);
+            write(c, fresh);
+        }
     }
 
     /** R-715: the light time is over and this home lived: the full one is drawn at this return (MainActivity) */

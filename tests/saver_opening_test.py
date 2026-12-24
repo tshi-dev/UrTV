@@ -29,6 +29,9 @@ check("the opening is in the window's first frame, before the page is made; a pi
       show.index("box.addView(opening") < show.index("host.setContent(box);") < show.index("addPage(") and "coverOn = last != null && !opening.hasClock();" in show)
 check("what it reads is read on a thread", "SaverOpening.load(" in body(start, "static void begin(") and "SaverOpening.load(" not in show and "SaverOpening.keep(" in view.split("new Thread(() ->")[1][:80])
 check("the page is made under it", "box.addView(page, 0," in start)
+check("R-763: the page is made after the second frame (the first one is on the screen then), once, and a window that draws no second one does not keep it waiting",
+      show.index("if (++frames == 1) {") < show.index("box.post(opening::invalidate);") < show.index("box.postDelayed(once, SECOND_FRAME_MS);") < show.index("removeOnPreDrawListener(this);") < show.index("once.run();")
+      and "if (done) return; done = true; addPage(" in show and "SECOND_FRAME_MS = 1_500" in start)
 build = body(view, "private static WebView build(")
 check("the page is hidden until it is finished: nothing shows it because it was loaded, or after a second and a half", "w.setAlpha(0f)" in build and "setAlpha(1f)" not in build and "onPageFinished" not in build and view.count("setAlpha(1f)") == 1)
 check("one that never says so is shown once its clock ticks (12 s on, after the page's own last word; on a slow TV counted from the page's own start, R-760)",
