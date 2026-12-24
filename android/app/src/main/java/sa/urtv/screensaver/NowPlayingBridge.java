@@ -35,7 +35,9 @@ final class NowPlayingBridge {
 
     /** 4.5 the iftar's countdown: the next part of the family's khatma nobody has read yet, "" with none or while there are guests; asked here, so a press on a part does not change the page's address */
     @JavascriptInterface
-    public String khatmaNext() { return GuestsMask.on(app) ? "" : KhatmaStore.next(app); }
+    public String khatmaNext() {
+        return GuestsMask.on(app) ? "" : KhatmaStore.next(app);
+    }
 
     /** An adhan for a prayer is playing in the launcher: {"live":true,"prayer":4,"any":false}; live false otherwise (or the launcher is not there). */
     static JSONObject adhanState(Context c) {
