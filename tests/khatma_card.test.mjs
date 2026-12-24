@@ -63,12 +63,16 @@ const cut = p => p.evaluate(() => [...document.querySelectorAll('.week')].filter
   const g = document.createRange(); g.selectNodeContents(e); const q = e.tagName === 'svg' ? e.getBoundingClientRect() : g.getBoundingClientRect(); return q.width && (q.left < b.left - 1 || q.right > b.right + 1 || q.bottom > b.bottom + 1.5 || q.top < b.top - 1.5 || getComputedStyle(e).textOverflow === 'ellipsis' && e.scrollWidth > e.clientWidth + 1); }).map(e => (e.className.baseVal === undefined ? e.className : 'svg') + ':' + e.textContent.trim()); }));
 const crossed = p => p.evaluate(() => { const s = [...document.querySelectorAll('.khr,.cfg.rg svg')].find(e => e.getBoundingClientRect().width); if (!s) return ['no ring']; const a = s.getBoundingClientRect(); return [...document.querySelectorAll('.week span,.cfl,.cfm,.cfg i,.hl,.hm,.hs,.hx b,.hx span')].filter(e => {
   if (!e.offsetParent || !e.textContent.trim() || e.querySelector('span')) return false; const g = document.createRange(); g.selectNodeContents(e); const q = g.getBoundingClientRect(); return q.left < a.right - 1 && q.right > a.left + 1 && q.top < a.bottom - 1 && q.bottom > a.top + 1; }).map(e => e.textContent); });
+// seen by an eye: the card and all it stands in are painted (a page that has not faded in yet is laid out, and nothing would be cut in it)
+const seen = p => p.waitForFunction(() => { let e = [...document.querySelectorAll('.khr,.cfg.rg svg')].find(x => x.getBoundingClientRect().width); if (!e) return false;
+  for (; e; e = e.parentElement) { const c = getComputedStyle(e); if (+c.opacity < .5 || c.visibility === 'hidden') return false; } return true; }, null, { timeout: 15000 }).then(() => true, () => false);
 const LIGHT = 'hpanel=rgba(255,255,255,0.62)&hline=rgba(20,22,26,0.12)&hink=rgba(20,22,26,1)&hsub=rgba(58,62,70,1)&hacc=rgba(150,86,0,1)', DARK = 'hpanel=rgba(18,19,22,0.62)&hline=rgba(255,255,255,0.12)';
 for (const file of ['tv.html', 'tv-en.html']) for (const [width, height] of [[1920, 1080], [1280, 720]]) {
   const ar = file === 'tv.html', tag = `${ar ? 'ar' : 'en'}-${height}`, u = height / 1080;
   const good = async (what, h, o, bg) => {
     const { p, ctx, errors } = await open(h, Object.assign({ file }, o));
     if (bg) await p.evaluate(c => { document.documentElement.style.background = c; }, bg);
+    check(`${tag} ${what}: it is there to be seen`, await seen(p));
     check(`${tag} ${what}: nothing cut, nothing over the ring, no errors`, !errors.length && !(await cut(p)).length && !(await crossed(p)).length, JSON.stringify([errors, await cut(p), await crossed(p)]));
     check(`${tag} ${what}: still, no animation`, await p.evaluate(() => !document.getAnimations().some(a => a.effect && a.effect.target && a.effect.target.closest('.khr,.rg'))));
     await shot(p, `card-${what.replace(/\W+/g, '-')}-${tag}`);
