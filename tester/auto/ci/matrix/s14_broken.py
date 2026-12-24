@@ -78,20 +78,25 @@ def dreaming():
     return any(n not in ("null", "") for n in names)
 
 
+WAYS = ["am start -n com.android.systemui/.Somnambulator", "cmd dreams start-dreaming", "su 0 cmd dreams start-dreaming"]
+
+
 def start_dream():
     """the TV's own way; an image that has none of them: our preview, the same window without its count of starts"""
     out("input keyevent WAKEUP")
-    for how in ("am start -n com.android.systemui/.Somnambulator", "cmd dreams start-dreaming"):
+    for how in list(WAYS):
         out(how)
         for _ in range(4):
             time.sleep(1)
             if dreaming():
+                WAYS[:] = [how]   # the way this image knows: the next start loses no time with the others
                 return "dream"
+    WAYS.clear()
     out(f"am start -n {SAVER}/.MainActivity")
     return "preview"
 
 
-def resting(name, secs, say, why, dark, before=None):
+def resting(name, secs, say, why, dark, before=None, unless=None):
     """the screensaver comes and nobody presses anything: the longest time with nothing on it, what our net said, then one key: it goes"""
     out("logcat -c -b main")
     if before:
@@ -111,12 +116,16 @@ def resting(name, secs, say, why, dark, before=None):
             since = t if since is None else since
             longest = max(longest, t - since)
         time.sleep(1)
-    said = [x.strip() for x in re.findall(r"UrTVSaver\s*:\s*(net: .{0,70})", out("logcat -d -b main -s UrTVSaver:*"))]
+    log = out("logcat -d -b main -s UrTVSaver:*")
+    said = [x.strip() for x in re.findall(r"UrTVSaver\s*:\s*(net: .{0,70})", log)]
     on = dreaming() if kind == "dream" else SAVER in front()
     key("DPAD_LEFT")
     time.sleep(4)
     off = not dreaming() if kind == "dream" else not front().startswith(SAVER + "/.MainActivity")
     ok = longest <= dark and any(say in x for x in said) and (off or not on)
+    if unless and not ok and re.search(unless, log):
+        result(f"14 {name}", "SKIP", f"it could not be broken on this image ({unless}); longest with nothing on the screen {longest:.0f} s")
+        return kind
     result(f"14 {name}", "PASS" if ok else "FAIL", f"wanted: {why}. {kind}; longest with nothing on the screen {longest:.0f} s (at most {dark}); on at the end {on}, one key ends it {off}; log: {'; '.join(said)[:400] or 'nothing'}")
     return kind
 
@@ -141,7 +150,7 @@ def savers():
         if old_web_view():
             result("14 screensaver, no web view", "SKIP", "this image names none")
         else:
-            resting("screensaver, no web view", 30, "could not be made", "the plain clock at once", 8, no_web)
+            resting("screensaver, no web view", 30, "could not be made", "the plain clock at once", 8, no_web, "the page's view created")
     finally:
         for p in off:
             out(f"pm enable {p}")
@@ -163,9 +172,10 @@ def savers():
     else:
         resting("screensaver, a broken page", 95, "never came up", "the plain clock in 16 seconds, then our own page", 22, dead_page)
     out(f"run-as {SAVER} rm -f files/web/tv.html; am force-stop {SAVER}")
-    # it dies at every start: the third one is the plain clock
+    # it dies at every start, before its picture was there (a page that never lives, or a quick TV is done in two seconds and the start is a good one): the third one is the plain clock
 
     def dies():
+        dead_page()
         for _ in range(2):
             if start_dream() != "dream":
                 return
@@ -173,9 +183,48 @@ def savers():
             out(f"am crash {SAVER}")
             time.sleep(5)
 
-    if resting("screensaver, it crashes at every start", 25, "starts in a row with no picture", "the plain clock at the third start", 10, dies) != "dream":
-        result("14 screensaver, it crashes at every start", "INFO", "this image starts no dream from the shell: only its preview was looked at, which does not count its starts")
-    out(f"run-as {SAVER} rm -f files/saver_net")
+    if not WAYS:
+        result("14 screensaver, it crashes at every start", "INFO", "this image starts no dream from the shell: only its preview could be looked at, which does not count its starts")
+    elif resting("screensaver, it crashes at every start", 25, "starts in a row with no picture", "the plain clock at the third start", 10, dies) != "dream":
+        result("14 screensaver, it crashes at every start", "INFO", "the dream did not start this time")
+    out(f"run-as {SAVER} rm -f files/saver_net files/web/tv.html; am force-stop {SAVER}")
+    opening("the first start ever", True)
+    opening("the next start", False)
+
+
+def opening(name, first):
+    """R-757: the screensaver whole again: how soon is there a picture, and does it stay? The first start ever has the app's own soft picture, the next one the last photo's"""
+    if first:
+        out(f"run-as {SAVER} rm -rf cache/saver_opening")
+    out(f"am force-stop {SAVER}; input keyevent WAKEUP; am start -a android.settings.SETTINGS")
+    time.sleep(3)
+    how = WAYS[0] if WAYS else f"am start -n {SAVER}/.MainActivity"
+    slug = "14-opening-" + ("first" if first else "next")
+    t0 = time.monotonic()
+    out(how)
+    up, gone, took = None, 0.0, []
+    while time.monotonic() - t0 < 16:
+        t = time.monotonic() - t0
+        n = len(took)
+        if n in (0, 1, 2, 4, 7, 11):
+            now = shot(f"{slug}-{n:02d}")
+        else:
+            now = look(12)
+        ours = (dreaming() if WAYS else SAVER in front())
+        good = bool(now and ours and now[0] < 0.995 and now[1] >= 6)
+        took.append(f"{t:.1f}{'' if good else ' nothing' if ours else ' not up'}")
+        if good and up is None:
+            up = t
+        if not good and up is not None:
+            gone = max(gone, t)
+        time.sleep(0.3)
+    # the pictures themselves: a film of one more start (its recorder slows a fake TV down, so nothing is judged by it)
+    out(f"input keyevent DPAD_LEFT; sleep 2; am force-stop {SAVER}; input keyevent WAKEUP; am start -a android.settings.SETTINGS; sleep 2; rm -f /sdcard/o.mp4; screenrecord --time-limit 12 /sdcard/o.mp4 & sleep 5; {how}; wait", 90)
+    adb("pull", "/sdcard/o.mp4", f"{OUT}/shots/{slug}.mp4")
+    key("DPAD_LEFT")
+    time.sleep(3)
+    result(f"14 screensaver opens, {name}", "PASS" if up is not None and up <= 5 and not gone else "FAIL", f"a picture after {'none' if up is None else f'{up:.1f} s'} (at most 5, a look takes a second here); "
+           + ("it stayed" if not gone else f"nothing on the screen again at {gone:.1f} s") + "; looks at: " + ", ".join(took)[:300])
 
 
 def old_web_view():
@@ -183,13 +232,21 @@ def old_web_view():
 
 
 def run():
-    for apk in ("app-debug.apk", "launcher-debug.apk"):
+    out("am start -W -a android.settings.SETTINGS", 60)   # before UrTV is there: does this image answer the Home key at all (s1_fresh)?
+    time.sleep(4)
+    key("HOME")
+    time.sleep(4)
+    STATE["home_key"] = "settings/" not in front()
+    own_home = os.environ.get("CELL_FACTORY") == "own"
+    for apk in ("app-debug.apk", "launcher-debug.apk") + (("extras-debug.apk",) if own_home else ()):
         ok, o = install(apk)
         if not ok:
             result("14 install", "FAIL", f"{apk}: {o}")
             return
     stock = [p for p in others() if "setupwraith" not in p]
-    if os.environ.get("CELL_FACTORY") == "own":   # the TV's own home stays on beside ours, as the setup leaves it on many TVs
+    if own_home:   # the TV's own home stays on beside ours, as the setup leaves it on many TVs: the person passed the remote's trial and turned our add-on on, which brings ours back at Home
+        out(f"run-as {HOME} sh -c 'mkdir -p files/setup; printf \"state=PASSED\\nend=1\\n\" > files/setup/home-trial.txt'")
+        out("settings put secure enabled_accessibility_services sa.urtv.extras/sa.urtv.home.ExtrasA11yService; settings put secure accessibility_enabled 1")
         out(f"cmd role add-role-holder --user 0 android.app.role.HOME {HOME}; cmd package set-home-activity --user 0 {HOME_ACT}")
     else:
         make_default()
@@ -198,10 +255,20 @@ def run():
     result("14 the TV", "INFO", f"HOME resolves to {resolves()}; its own home {'is on: ' + ', '.join(stock) if stock else 'is off'}")
     open_home(15)
     saver("--es start same")
+    out(f"am force-stop {SAVER}")   # its settings answer opened a screen of its own under the home on Android 8: it came up when ours went
+    kept = first
+    if own_home:
+        out("am start -a android.settings.SETTINGS")
+        time.sleep(4)
+        go_home()
+        time.sleep(10)
+        kept = front() == MAIN
+        result("14 ours is kept at the Home key beside the TV's own home", "PASS" if kept else "FAIL", f"{front()} is in front; the state: " + out(f"run-as {HOME} cat files/setup/home-trial.txt"))
+        open_home(8)
     own = lambda f: any(f.startswith(p + "/") for p in stock) if stock else f == SAFE
     where = "the TV's own home by itself" if stock else "the page with the person's apps"
     ours = lambda f: f == MAIN
-    back = ours if first else lambda f: ours(f) or own(f)   # where Android itself puts the TV's own home first, that one is a good picture too
+    back = ours if kept else lambda f: ours(f) or own(f)   # where nothing brings ours back, the TV's own home is a good picture too
     case("crash, only the full home", "crash create full", 120, back, "ours again by itself, the light one", 25)
     case("crash at every start", "crash create always", 180, own, where, 25)
     dump("14-crash-at-every-start-end")
@@ -221,7 +288,7 @@ def run():
     r = watch("home-after-it-lived", 40, back)
     result("14 Home is ours again after it lived a minute", "PASS" if r["took"] is not None else "FAIL", r["story"])
     case("ended outside Java, at every start", "native 2000 always", 200, own, where, 25)
-    case("frozen before its first picture, at every start", "freeze create always", 330, own, where, 65)
+    case("frozen before its first picture, at every start", "freeze create always", 330, own, where, 50)
     case("frozen later, once", "freeze 15000 once", 120, lambda f: back(f) and "UrTVBreak" in out("logcat -d -b main -s UrTVBreak:W"), "ours started again by itself", 40)
     case("a part that crashes with the process", "crash process always", 150, back, "ours without its extras", 40)
     broken("")
