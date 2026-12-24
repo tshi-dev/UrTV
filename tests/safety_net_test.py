@@ -43,6 +43,13 @@ check("R-714: what it logs is class and method names, never a message or a value
 check("R-715: a light home loads no last picture, no photo and no scene, makes no web card, and draws the settings' button and the network", "if (!LightStart.on()) showSnapshot();" in main and "if (wallFront == null || LightStart.on()) return;" in main
       and "if (scenesOn || LightStart.on()) return;" in main and "if (LightStart.on() && cfg != null) return cfg.simple(false, false);" in main and "CleanKeep.SETTINGS, CleanKeep.WIFI" in clean
       and "if (cleanShown && homeCard != null) homeCard.hide(true);" in main)
+stage = text(HOME / "CouchStage.java")
+plain = part(stage, "private void plain() {", "\n    }")
+check("R-765: a light home has its clock: made alone, with no photo and no scene (no glass, nothing baked), asked for as the look is built and again at every minute until it is there; a photo that comes takes its place",
+      "else if (LightStart.on()) stage().alone();" in main and 'boolean on = "scenes".equals(cfg.homeBg) && !LightStart.on();' in main
+      and "if (!alone || over || wall != null || covers() || time.isEmpty()) return;" in plain and "wall = p;" in plain and "wallClock.setVisibility(VISIBLE);" in plain and "photo(" not in plain and "bake(" not in plain
+      and plain.index("wall != null || p.art == null) return;") < plain.index("wall = p;") and "        plain();\n        show.time(time);" in stage
+      and "p.baked == null ? 0 : p.baked.tint, p.baked == null ? 0f : p.baked.lift" in stage and "alone = bare == null; plain();" in stage)
 check("R-715: nothing the person chose is written over: the mask is only read, and the switch's own page and the settings app read the person's", "return LightStart.on() || on(c);" in clean and "edit" not in light and "CleanMode.shown(" not in text(HOME / "CleanActivity.java") + text(HOME / "SimpleNow.java"))
 check("R-715: the full home comes back by itself at a return, after the light time", "if (CrashLoopStore.lightOver()) { LightStart.set(false); HomeApp.whole(this); }" in main and main.index("CrashLoopStore.lightOver()") < main.index("clockFirstDone && !cleanAsked && otherHome(chosenLayout)"))
 
