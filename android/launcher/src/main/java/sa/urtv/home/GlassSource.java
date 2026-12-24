@@ -210,7 +210,7 @@ public final class GlassSource {
             out.recycle();
             // while the file changes a reader may get either photo: bounds that hold both first (the stronger veil), then this photo's own
             int[] was = bounds(c);
-            p.edit().remove("glass_key").putInt("glass_hi", channels(b[0], was[0], true)).putInt("glass_lo", channels(b[1], was[1], false)).commit();
+            p.edit().putString("glass_key", "").putInt("glass_hi", channels(b[0], was[0], true)).putInt("glass_lo", channels(b[1], was[1], false)).commit();
             if (!tmp.renameTo(f)) { tmp.delete(); return; }
             keep(c, photo);
             p.edit().putString("glass_key", key).putInt("glass_hi", b[0]).putInt("glass_lo", b[1]).commit();
