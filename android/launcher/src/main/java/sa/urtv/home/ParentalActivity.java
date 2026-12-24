@@ -50,7 +50,7 @@ public class ParentalActivity extends Activity {
         Wide page = Wide.page(this, 232);   // what it is, and its rows beside it (24 Dec 2026)
         glass(page.root);   // the glass look: the home's photo, small and blurred once, under its veil
         ScrollView scroll = page.scroll;
-        page.say(S.t("الرقابة الأبوية"), S.t("قفل عائلي على اللي تفتحه من شاشة تلفزيونك، مو قفل كامل للتلفزيون."));
+        page.say("قفل التطبيقات".equals(getIntent().getStringExtra("row")) ? S.t("قفل التطبيقات") : S.t("الرقابة الأبوية"), S.t("قفل عائلي على اللي تفتحه من شاشة تلفزيونك، مو قفل كامل للتلفزيون."));
         list = page.list;
         // the D-pad ids of these rows are left-to-right: pinned, so a TV set to Arabic does not mirror the rows under them. English is the
         // mirror of the Arabic screen: the same rows laid out right to left, their margins at the start and their ◀▶ ids swapped (wire)

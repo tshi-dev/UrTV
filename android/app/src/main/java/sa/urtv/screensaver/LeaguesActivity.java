@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 4.3.1 «اختر دورياتك»: the leagues of the matches and the cards on one screen, no nested pages. The search field on top, then the sections «البطولات الكبرى» (the switch, and its
+ * 4.3.1 «الدوريات كاملة»: the leagues of the matches and the cards on one screen, no nested pages. The search field on top, then the sections «البطولات الكبرى» (the switch, and its
  * tournaments as ticks the person can untick one by one), «السعودية», «أوروبا», «آسيا وأفريقيا», «العالم»; each row is a tick and the Arabic name; the count of the chosen leagues
  * (up to Prefs.MAX_LEAGUES, past Prefs.SOFT_LEAGUES after one warning) is in the header. Without a search a section shows the built-in leagues and the catalogue's best-known ones (top), with a search all of the catalogue.
  * The same settings as before (Prefs.leagues, Prefs.tournaments, Prefs.tournamentsOff); the big tournaments' list is assets/shared/tournaments.json.
@@ -91,7 +91,7 @@ public class LeaguesActivity extends Activity {
         lp.gravity = Gravity.CENTER_HORIZONTAL;
         root.addView(scroll, lp);
         setContentView(root);
-        col.addView(text(S.t("اختر دورياتك"), 28, "Medium", look.text), line(dp(4)));
+        col.addView(text(S.t("الدوريات كاملة"), 28, "Medium", look.text), line(dp(4)));
         countView = text("", 16, "Regular", look.sub);
         col.addView(countView, line(dp(12)));
         search = new EditText(this);

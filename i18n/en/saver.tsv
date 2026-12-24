@@ -32,7 +32,7 @@
 المباريات والأسواق	Matches & markets
 ما تعرضه البطاقات: فرقك ودورياتك، والأسواق، والأسهم.	What the cards show: your teams and leagues, markets, and stocks.
 التطبيقات والمفضلة	Apps & favorites
-ترتيب التطبيقات المفضلة وتعديلها، وترتيب كل التطبيقات، وأسماء مصادر التلفزيون مثل PS5.	Order and edit your favorites, arrange all apps, and rename TV inputs like PS5.
+ترتيب المفضلة وتعديلها، وترتيب كل التطبيقات، وأسماء مصادر التلفزيون مثل PS5.	Order and edit your favorites, arrange all apps, and rename TV inputs like PS5.
 جديد المسلسلات	New episodes
 ما تعرضه بطاقة المسلسلات: التصنيفات واللغات والمسلسلات المختارة.	What the shows card shows: genres, languages, and picked shows.
 الرقابة الأبوية	Parental controls
@@ -145,6 +145,7 @@
 الأسواق	Markets
 عرض الأسواق	Markets style
 بجانب الساعة	Beside the clock
+المحتوى بجانب الساعة	Content beside the clock
 المحتوى	Content
 بطاقة ثانية	Second card
 شكل البطاقة	Card style
@@ -167,7 +168,7 @@
 الخروج من تلفزيونك	Leaving Your TV
 جرس التحديثات	Updates bell
 ظاهر عند وجود تحديثات للتطبيقات	Shown when app updates are waiting
-ترتيب التطبيقات المفضلة	Order favorites
+ترتيب المفضلة	Arrange favorites
 قائمة ترتّب فيها المفضلة بالأسهم	Arrange your favorites with the arrows
 كمّل المشاهدة	Continue watching
 أسماء المصادر	Input names
@@ -220,7 +221,6 @@
 # ---- the place pickers
 بحث عن مدينة أو قرية	Search for a city or town
 ابحث على الإنترنت	Search the internet
-المنطقة	Region
 بحث	Search
 اسم المدينة أو القرية	City or town name
 ما فيه نتائج	No results
@@ -962,7 +962,6 @@
 تخلّص من واجهة المصنع	Drop the factory home
 مفعّل واجهة المصنع معطّلة، وبضغطة ترجع	On, the factory interface is off; one press brings it back
 عطّل واجهة المصنع وخلّ UrTV هو الأساس، وبضغطة ترجع	Turn off the factory interface and make UrTV the base; one press brings it back
-اختر دورياتك	Choose your leagues
 ابحث عن دوري أو بطولة	Search a league or tournament
 البطولات الكبرى	Big tournaments
 كل البطولات الكبرى	All the big tournaments
@@ -1185,7 +1184,6 @@
 المباريات في الليل، خافتة	The matches at night, dimmed
 شكلك المعتاد + الساعة الزجاجية	Your usual look + the glass clock
 اختياراتك، والساعة خلف الصورة	Your own choices, the clock behind the photo
-اختر صورة لحذفها	Pick a photo to delete
 الصورة تغيّرت أو حُذفت من الجوال، افتح القائمة مرة ثانية	The photo changed or was deleted from the phone; open the list again
 حذف هذه الصورة؟	Delete this photo?
 صورة	Photo
@@ -1570,7 +1568,7 @@ tvOS	tvOS
 عندك على الرئيسية بطاقة واحدة.	You have one card on the home.
 عندك على الرئيسية بطاقتان.	You have two cards on the home.
 خلّ بطاقاتي داخل التصميم	Keep my cards in the design
-الساعة والتطبيقات بس. بطاقاتك محفوظة، وترجّعها من المظهر	The clock and the apps only. Your cards are kept; bring them back from Appearance
+الساعة والتطبيقات بس. بطاقاتك محفوظة، وترجّعها من الشكل	The clock and the apps only. Your cards are kept; bring them back from Look
 عندك على الرئيسية %s بطاقات.	You have %s cards on the home.
 بطاقة %s ما تناسب %s، فبنحط مكانها %s.	The %s card does not fit %s, so %s takes its place.
 %s بدون بطاقات	%s without cards
@@ -1860,7 +1858,6 @@ tvOS	tvOS
 تشوف التغيير هنا قبل ما تعتمده.	You see the change here before you keep it.
 اختر وش يظهر على الرئيسية.	Choose what shows on the home.
 المباراة المباشرة والصلاة القريبة تجي أول.	A live match and a prayer that is near come first.
-الصور والمناظر	Photos and scenes
 صورك أو مناظر السعودية ورا الرئيسية.	Your photos or scenes of Saudi Arabia behind the home.
 وصور شاشة التوقف من هنا.	The screensaver's photos are here too.
 الوضع البسيط	Simple mode
@@ -1868,18 +1865,15 @@ tvOS	tvOS
 وبضغطة ترجع شاشتك مثل ما كانت.	One press brings your screen back as it was.
 الأذان والمؤذن والتنبيهات.	The adhan, its voice and the reminders.
 ومواقيت مدينتك وطريقة حسابها.	Your city's times and how they are worked out.
-المباريات والأسهم	Matches and stocks
 فرقك ودورياتك وأسهمك.	Your teams, leagues and stocks.
 وتنبيه بداية المباراة والأهداف.	Alerts for kick-off and goals.
 المفضلة وترتيبها، والتطبيقات المخفية.	Your favourites and their order, and hidden apps.
 وقفل التطبيقات اللي تبيها.	Lock the apps you choose.
-العائلة والقفل	Family and lock
 رمز يقفل التطبيقات والإعدادات.	A PIN that locks apps and settings.
 ووضع الأطفال، والجوالات المسموح لها.	Kids mode, and the phones allowed.
 الريموت والأزرار	Remote and buttons
 الأزرار السريعة فوق الرئيسية.	The quick buttons on the home.
 وأزرار الريموت وش تفتح.	What the remote's buttons open.
-اللغة والمدينة	Language and city
 العربية أو الإنجليزية، والأرقام.	Arabic or English, and the digits.
 ومدينتك للطقس ومواقيت الصلاة.	Your city, for the weather and prayer times.
 متى تبدأ، وتصميمها.	When it starts, and its design.

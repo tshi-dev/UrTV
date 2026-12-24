@@ -122,7 +122,7 @@ public class AppearanceActivity extends Activity {
 
     /** «المظهر»: one place for the look of both apps; each category is a tile with a picture of what is chosen now */
     private void renderMain() {
-        col.addView(text(w("المظهر"), 28, "Medium", look.text), line(dp(8)));
+        col.addView(text(w("الألوان والإضاءة"), 28, "Medium", look.text), line(dp(8)));
         col.addView(text(w("كل شي يخص شكل التلفزيون في مكان واحد، وتشوفه قبل ما تختاره."), 16, "Regular", look.sub), line(dp(24)));
         boolean light = "light".equals(prefs.appearance());
         List<View> cells = new ArrayList<>();
@@ -149,7 +149,7 @@ public class AppearanceActivity extends Activity {
     private void renderSub() {
         String title = "";
         for (String[] c : CATS) if (c[0].equals(sub)) title = c[1];
-        col.addView(text(w("المظهر") + " ‹ " + w(title), 28, "Medium", look.text), line(dp(24)));
+        col.addView(text(w("الألوان والإضاءة") + " ‹ " + w(title), 28, "Medium", look.text), line(dp(24)));
         boolean light = "light".equals(prefs.appearance());
         List<View> cells = new ArrayList<>();
         switch (sub) {

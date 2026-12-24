@@ -42,18 +42,19 @@ final class TvosHub {
 
     static final String CARDS = "cards", CLEAN = "clean", REMOTE = "remote";
 
-    /** the approved groups; after them the three sections the picture has no place for, so nothing of the settings is without a way in */
+    /** the approved groups; after them the three sections the picture has no place for, so nothing of the settings is without a way in; a row that opens a
+     *  whole section has the section's own name (R-839), and one that opens a part of it names the screen it opens (SettingsActivity.tvosHead) */
     static final Row[] ROWS = {
         new Row(CLEAN, "الوضع البسيط", SettingsHub.SIMPLE, "", false, true, "ساعة وتطبيقاتك، وبس.", "وبضغطة ترجع شاشتك مثل ما كانت."),   // the first of all (4.4, one simple mode)
         new Row(SettingsHub.LOOK, "الشكل", SettingsHub.LOOK, "", true, true, "غيّر شكل الرئيسية والبطاقات والمناظر.", "تشوف التغيير هنا قبل ما تعتمده."),
         new Row(CARDS, "البطاقات", SettingsHub.LOOK, "البطاقة الأولى", false, true, "اختر وش يظهر على الرئيسية.", "المباراة المباشرة والصلاة القريبة تجي أول."),
-        new Row(SettingsHub.PHOTOS, "الصور والمناظر", SettingsHub.PHOTOS, "", false, true, "صورك أو مناظر السعودية ورا الرئيسية.", "وصور شاشة التوقف من هنا."),
+        new Row(SettingsHub.PHOTOS, "صوري والخلفيات", SettingsHub.PHOTOS, "", false, true, "صورك أو مناظر السعودية ورا الرئيسية.", "وصور شاشة التوقف من هنا."),
         new Row(SettingsHub.PRAY, "الصلاة والأذان", SettingsHub.PRAY, "", true, true, "الأذان والمؤذن والتنبيهات.", "ومواقيت مدينتك وطريقة حسابها."),
-        new Row(SettingsHub.CONTENT, "المباريات والأسهم", SettingsHub.CONTENT, "", false, true, "فرقك ودورياتك وأسهمك.", "وتنبيه بداية المباراة والأهداف."),
+        new Row(SettingsHub.CONTENT, "المباريات والأسواق", SettingsHub.CONTENT, "", false, true, "فرقك ودورياتك وأسهمك.", "وتنبيه بداية المباراة والأهداف."),
         new Row(SettingsHub.APPS, "التطبيقات", SettingsHub.APPS, "", false, true, "المفضلة وترتيبها، والتطبيقات المخفية.", "وقفل التطبيقات اللي تبيها."),
-        new Row(SettingsHub.FAMILY, "العائلة والقفل", SettingsHub.FAMILY, "", true, false, "رمز يقفل التطبيقات والإعدادات.", "ووضع الأطفال، والجوالات المسموح لها."),
+        new Row(SettingsHub.FAMILY, "العائلة والجوال", SettingsHub.FAMILY, "", true, false, "رمز يقفل التطبيقات والإعدادات.", "ووضع الأطفال، والجوالات المسموح لها."),
         new Row(REMOTE, "الريموت والأزرار", SettingsHub.APPS, "مركز التحكم", false, false, "الأزرار السريعة فوق الرئيسية.", "وأزرار الريموت وش تفتح."),
-        new Row(SettingsHub.LANG, "اللغة والمدينة", SettingsHub.LANG, "", false, false, "العربية أو الإنجليزية، والأرقام.", "ومدينتك للطقس ومواقيت الصلاة."),
+        new Row(SettingsHub.LANG, "اللغة والموقع", SettingsHub.LANG, "", false, false, "العربية أو الإنجليزية، والأرقام.", "ومدينتك للطقس ومواقيت الصلاة."),
         new Row(SettingsHub.SAVER, "شاشة التوقف", SettingsHub.SAVER, "", true, false, "متى تبدأ، وتصميمها.", "ووش يظهر بجانب الساعة."),
         new Row(SettingsHub.UPDATE, "حول والتحديث", SettingsHub.UPDATE, "", false, false, "الإصدار والتحديث والنسخة الاحتياطية.", "وإرسال تقرير."),
         new Row(SettingsHub.SEARCH, "بحث في الإعدادات", SettingsHub.SEARCH, "", false, false, "اكتب كلمة، مثل: صوت، لون، مدينة.", "وتوصل للصف على طول."),

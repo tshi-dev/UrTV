@@ -91,7 +91,7 @@ check("the buttons that do one thing at once are «الوضع البسيط» and
 check("every other category has rows of its own (no empty screen), a screen of buttons none",
       all(by.get(k) for k in C if k not in direct),
       {k: len(by.get(k, [])) for k in C})
-want = {"الأذان": "pray", "تنبيه قبل الأذان": "pray", "أسماء المصادر": "apps", "ترتيب التطبيقات المفضلة": "apps", "تعديل المفضلة": "apps",
+want = {"الأذان": "pray", "تنبيه قبل الأذان": "pray", "أسماء المصادر": "apps", "ترتيب المفضلة": "apps", "تعديل المفضلة": "apps",
         "تحديث تلفزيوني": "update", "تحديث صفحة شاشة التوقف": "update", "التحديث التلقائي للصفحة": "update", "أرسل تقرير": "update", "الجوالات المسموح لها": "family",
         "مركز التحكم": "apps", "الرقابة الأبوية": "family", "تصفية المواقع": "family", "الدولة": "lang", "المدينة": "lang", "اللغة": "lang", "نظام الساعة": "lang",
         "التحية والطقس": "lang", "الرطوبة والرياح": "lang",
@@ -180,8 +180,8 @@ check("a header is drawn by arrange, from SettingsHub.ORDER, and only above a ro
       and render.index('row("معاينة الشاشة"') < render.index("arrange();") < render.index("restoreFocus(want, wasIndex, scrollY);"))
 check("the version lines show under «تحديث صفحة شاشة التوقف» only where that row is", "if (last.getParent() == list) { TextView ver = note(last, Updater.versionLines(this));" in render)
 check("the rows are found again by their tag after a rebuild (the focus stays on the row)", "if (all.contains(v)) return v;" in st)
-for fn_ in ("openAdhanSettings()", "openDockSettings()", "openInputNames()", "openDockEdit()", "openUpdate()", "openPhoneControl()", "openFamilyDns()",
-            "pickCity()", "updateNow()", 'openHome("center")', 'openHome("listen")', "openReport()", "AppearanceActivity.class"):
+for fn_ in ("openAdhanSettings()", "openDockSettings()", "openInputNames()", "openDockEdit()", "openUpdate()", 'openPhoneControl("الجوالات المسموح لها")', "openFamilyDns()",
+            "pickCity()", "updateNow()", 'openHome("center")', 'openHome("listen")', 'openReport("أرسل تقرير")', "AppearanceActivity.class"):
     check(f"the row's own action is kept: {fn_}", fn_ in render)
 
 # ---- TV6 row 21: «تحكم من الجوال» must be findable (a tester on 3.145 did not find it and phone control stayed on): a row of «التحكم والجوال», and the search finds it by «جوال»
@@ -191,11 +191,11 @@ check("phone control (4.4 «الجوالات المسموح لها», the owner'
 check("its line does not claim it is off (this app cannot see the home's switch): the screen it opens shows the state",
       'row("الجوالات المسموح لها", "متوقف' not in st and 'row("الجوالات المسموح لها", "ربط جوال والتحكم منه"' in st)
 check("opening it never fails silently: no home installed says so, and the target is exported in the home's manifest",
-      "ثبّت تطبيق تلفزيونك أولاً" in st[st.index("private void openPhoneControl()"):].split("\n    }\n")[0]
+      "ثبّت تطبيق تلفزيونك أولاً" in st[st.index("private void openPhoneControl(String row)"):].split("\n    }\n")[0]
       and re.search(r'<activity\s+android:name="\.PhoneActivity"\s+android:exported="true"', (ROOT / "android/launcher/src/main/AndroidManifest.xml").read_text(encoding="utf-8")) is not None)
 check("«أرسل تقرير» opens the home's ReportActivity (exported), and says so when the home is missing or older",
       re.search(r'<activity\s+android:name="\.ReportActivity"\s+android:exported="true"', (ROOT / "android/launcher/src/main/AndroidManifest.xml").read_text(encoding="utf-8")) is not None
-      and 'setClassName("sa.urtv.home", "sa.urtv.home.ReportActivity")' in st and "حدّث تطبيق تلفزيونك أو ثبّته أولاً" in st[st.index("private void openReport()"):].split("\n    }\n")[0])
+      and 'setClassName("sa.urtv.home", "sa.urtv.home.ReportActivity")' in st and "حدّث تطبيق تلفزيونك أو ثبّته أولاً" in st[st.index("private void openReport(String row)"):].split("\n    }\n")[0])
 # ---- the TV test of 3.145: after going down and up again the header stayed hidden; once, two screens were drawn over each other
 top = st[st.index("private void topWhenFirst(View v)"):].split("\n    }\n")[0]
 check("the first row brings the page back to its very top (the section's name and line show again), after the scroll view's own move",

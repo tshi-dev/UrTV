@@ -603,7 +603,7 @@ public class SettingsActivity extends Activity {
         row("تطبيق المباريات", matchAppLabel(), R.drawable.ic_play, new Runnable() { public void run() { pickMatchApp(); } });
 
         row("الدوريات كاملة", leaguesLabel(), R.drawable.ic_trophy,
-            new Runnable() { public void run() { startActivity(new Intent(SettingsActivity.this, LeaguesActivity.class)); } });   // 4.3.1 «اختر دورياتك»: one screen (the older dialogs below stay for saver.sh's sake)
+            new Runnable() { public void run() { startActivity(new Intent(SettingsActivity.this, LeaguesActivity.class)); } });   // 4.3.1 one screen (the older dialogs below stay for saver.sh's sake)
         // «بطاقة المباريات لليوم فقط»: the «المباريات» card (beside the clock, on the home) shows only the games of the city's day; off by default
         row("بطاقة المباريات لليوم فقط", prefs.matchesToday() ? "مفعّل، كل مباراة في يومها" : "متوقف، أقرب مباريات الأسبوع", R.drawable.ic_trophy,
             new Runnable() { public void run() { prefs.setMatchesToday(!prefs.matchesToday()); render(); } });
@@ -773,9 +773,9 @@ public class SettingsActivity extends Activity {
         // «خلّ UrTV هي الشاشة الرئيسية»: not the Home yet, OK opens «إعداد تلفزيوني» (the launcher's, the one place the switch is done); the Home already, it says so
         final boolean isHome = isOurHome();
         row("خلّ UrTV هي الشاشة الرئيسية", isHome ? "✓ UrTV هو الشاشة الرئيسية" : "اضغط وخلّص إعداد تلفزيوني (دقيقتين)", R.drawable.ic_eye,
-            new Runnable() { public void run() { if (!isHome) openSetup(); } });
+            new Runnable() { public void run() { if (!isHome) openSetup("خلّ UrTV هي الشاشة الرئيسية"); } });
         // «إعداد تلفزيوني» (4.3.1): always there, even when UrTV is already the home, to run «جهّز كل شي» again (after a system update) or «تراجع»
-        row("إعداد تلفزيوني", "شغّل الإعداد من جديد، أو رجّع اللي غيّره", R.drawable.ic_eye, new Runnable() { public void run() { openSetup(); } });
+        row("إعداد تلفزيوني", "شغّل الإعداد من جديد، أو رجّع اللي غيّره", R.drawable.ic_eye, new Runnable() { public void run() { openSetup("إعداد تلفزيوني"); } });
         // 4.4 (R-594): the TV's own home back, with a mouse too; the page asks first (the home's RescueActivity, opened through its setup screen)
         row("ريموتي ما يشتغل", "رجّع شاشة التلفزيون الأصلية", R.drawable.ic_settings, new Runnable() { public void run() { openDeadRemote(); } });
         // 4.4 «نسخة احتياطية»: every setting of both apps to a file on the TV or to the phone, and back (the home's BackupActivity)
@@ -805,7 +805,7 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() { prefs.restorePreviousLook(); render(); } });
         row("أشكال جاهزة", prefs.presetLabel(), R.drawable.ic_eye, new Runnable() { public void run() { pickPreset(); } });
         // 4.4 «ابدأ بـ» and «أجزاء UrTV» (the owner, docs/mockups/start-presets/): the starts again, and each part on or off
-        row("ابدأ من جديد", startLabel(), R.drawable.ic_eye, new Runnable() { public void run() { startActivity(new Intent(SettingsActivity.this, StartActivity.class)); } });
+        row("ابدأ من جديد", startLabel(), R.drawable.ic_eye, new Runnable() { public void run() { startActivity(new Intent(SettingsActivity.this, StartActivity.class).putExtra(ROW, "ابدأ من جديد")); } });
         row("أجزاء UrTV", partsLabel(), R.drawable.ic_eye, new Runnable() { public void run() { pickParts(); } });
         // 4.4 beta 2 «شكل شاشة الإعدادات» (the owner): the settings' own style, in both screens at the same place, so one can always go back
         row("شكل شاشة الإعدادات", Prefs.settingsStyleLabel(prefs.settingsStyle()), R.drawable.ic_eye, new Runnable() { public void run() {
@@ -949,7 +949,7 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() { prefs.setUpdateBell(!prefs.updateBell()); render(); } });
         row("تطبيقات في الشريط", Prefs.favBarLabel(prefs.favBar()), R.drawable.ic_star,
             new Runnable() { public void run() { pickFavBar(); } });
-        row("ترتيب التطبيقات المفضلة", "قائمة ترتّب فيها المفضلة بالأسهم", R.drawable.ic_star,
+        row("ترتيب المفضلة", "قائمة ترتّب فيها المفضلة بالأسهم", R.drawable.ic_star,
             new Runnable() { public void run() { openDockSettings(); } });
         // 4.3 «تطبيقات مقترحة»: SmartTube, TV Bro and VLC, each with why and its install (the home app's screen)
         row("تطبيقات مقترحة", "تطبيقات نرشّحها، وتثبّتها من هنا", R.drawable.ic_star,
@@ -971,7 +971,7 @@ public class SettingsActivity extends Activity {
         // first in «الجوال والتحديث» (TV6 row 21: a tester did not find it, and phone control stayed on). This app cannot see the home's
         // switch, so the line never says «متوقف»: the screen it opens shows the real state, with «إيقاف التحكم من الجوال» on it
         row("الجوالات المسموح لها", "ربط جوال والتحكم منه", R.drawable.ic_settings,
-            new Runnable() { public void run() { openPhoneControl(); } });
+            new Runnable() { public void run() { openPhoneControl("الجوالات المسموح لها"); } });
         // «كل التطبيقات»: the home screen's «تعديل التطبيقات», or the order by name again (what is hidden stays hidden)
         row("ترتيب كل التطبيقات", "تحريكها وإخفاؤها وإرجاع المخفية، أو الرجوع للترتيب الأصلي", R.drawable.ic_star,
             new Runnable() { public void run() { pickAppsOrder(); } });
@@ -981,7 +981,7 @@ public class SettingsActivity extends Activity {
         // what an app's options box does (a long OK or Menu on the app, docs/UX-REVIEW.md) is here too: move, hide and the favourites
         // above, the locks and the app's details here
         row("قفل التطبيقات", "اختر التطبيقات التي تطلب الرمز", R.drawable.ic_lock,
-            new Runnable() { public void run() { openParental(); } });
+            new Runnable() { public void run() { openParental("قفل التطبيقات"); } });
         row("تفاصيل التطبيقات", "قائمة التلفزيون: التخزين والأذونات والحذف", R.drawable.ic_settings,
             new Runnable() { public void run() { openAppDetails(); } });
         row("تحديث تلفزيوني", "تحديث التطبيقين: يعرض الإصدار ويتحقق من التحديث", R.drawable.ic_sync,
@@ -997,13 +997,13 @@ public class SettingsActivity extends Activity {
         row("مسح الملفات المؤقتة", "الصور والبيانات المؤقتة للتطبيقين؛ الإعدادات وصورك والحزم تبقى", R.drawable.ic_sync,
             new Runnable() { public void run() { clearCaches(); } });
         row("أرسل تقرير", "رمز QR يفتح صفحة الإرسال في جوالك", R.drawable.ic_settings,
-            new Runnable() { public void run() { openReport(); } });
+            new Runnable() { public void run() { openReport("أرسل تقرير"); } });
         // 4.4 «مصادر البيانات»: where the data comes from, once, here (Sources); on the cards a source is a tiny dim line at most
         row("مصادر البيانات", "من وين تجي البيانات، وترخيص كل مصدر", R.drawable.ic_report, new Runnable() { public void run() { showSources(); } });
 
         // «الرقابة الأبوية» (docs/UX-REVIEW.md): the home's own page (the PIN, the locked apps, kids mode); it asks for the PIN itself
         row("الرقابة الأبوية", "رمز يقفل التطبيقات والإعدادات، ووضع الأطفال", R.drawable.ic_lock,
-            new Runnable() { public void run() { openParental(); } });
+            new Runnable() { public void run() { openParental("الرقابة الأبوية"); } });
         row("تصفية المواقع", "تفعيل أو إيقاف، ويرجع الإعداد القديم تلقائياً", R.drawable.ic_eye,
             new Runnable() { public void run() { openFamilyDns(); } });
         // «اللغة» (docs/ENGLISH.md): العربية, the default, or English; a button of «المزيد» that opens its two choices at once
@@ -1037,7 +1037,7 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() { startActivity(new Intent(SettingsActivity.this, PhotoPacksActivity.class)); } });
         // 4.4 beta 4 (the findability review: deleting a photo took ~41 presses, adding one was never said): «صوري والخلفيات» opens with them
         row("أضف صوري من الجوال", "من صفحة الجوال ادخل صوري، وأضف أو احذف", R.drawable.ic_phone,
-            new Runnable() { public void run() { openPhoneControl(); } });
+            new Runnable() { public void run() { openPhoneControl("أضف صوري من الجوال"); } });
         row("احذف صورة", Own.count(this) == 0 ? null : "اختر من صورك", R.drawable.ic_eye,
             new Runnable() { public void run() { if (Own.count(SettingsActivity.this) == 0) toast("ما فيه صور بعد: أضفها من الجوال"); else pickOwnToDelete(); } });
         row("صوري (" + arabicNum(Own.count(this)) + "/" + arabicNum(Own.max(this)) + ")", ownLabel(), R.drawable.ic_eye,
@@ -1062,7 +1062,7 @@ public class SettingsActivity extends Activity {
         row("النسخ التجريبية", prefs.betaOn() ? "مفعّل، تجيك التحديثات قبل الكل، وفيها أخطاء أحيانًا" : "متوقف، تحديثات قبل الكل، وفيها أخطاء أحيانًا", R.drawable.ic_sync, new Runnable() { public void run() { toggleBeta(); } });
         // only while it is on: the report screen (its QR code carries «channel: beta» and the versions), the person types their words on the phone page
         if (prefs.betaOn()) row("أرسل ملاحظة عن النسخة التجريبية", "رمز QR يفتح صفحة الإرسال في جوالك، وتكتب ملاحظتك هناك", R.drawable.ic_settings,
-            new Runnable() { public void run() { openReport(); } });
+            new Runnable() { public void run() { openReport("أرسل ملاحظة عن النسخة التجريبية"); } });
         row("إحصائية الاستخدام", Counts.on(this) ? "مفعّل، كم مرة انلعبت كل لعبة وانفتح الإعلان، بدون أي شي عنك" : "متوقف، ما ينرسل شي", R.drawable.ic_settings,
             new Runnable() { public void run() { Counts.setOn(SettingsActivity.this, !Counts.on(SettingsActivity.this)); render(); } });
         arrange();   // the rows in their section's order, with its headers
@@ -1371,7 +1371,7 @@ public class SettingsActivity extends Activity {
         for (String[] w : swaps)
             intro += " " + String.format(java.util.Locale.ROOT, "بطاقة %s ما تناسب %s، فبنحط مكانها %s.", Prefs.panelName(w[0]), name, Prefs.panelName(w[1]));
         final String[] labels = {"خلّ بطاقاتي داخل التصميم", String.format(java.util.Locale.ROOT, "%s بدون بطاقات", name)};
-        final String[] subs = {String.format(java.util.Locale.ROOT, "%s، على %s", keptNames, name), "الساعة والتطبيقات بس. بطاقاتك محفوظة، وترجّعها من المظهر"};
+        final String[] subs = {String.format(java.util.Locale.ROOT, "%s، على %s", keptNames, name), "الساعة والتطبيقات بس. بطاقاتك محفوظة، وترجّعها من الشكل"};
         pickOneWithLines(String.format(java.util.Locale.ROOT, "%s: وش تبي مع بطاقاتك؟", name), intro, labels, subs, i -> applyPreset(key, i == 1));
     }
 
@@ -1992,7 +1992,8 @@ public class SettingsActivity extends Activity {
     /** the screen's name over its rows («الإعدادات» on the first), and the preview beside them: the home as it is now, a title and two short lines */
     private void tvosHead() {
         if (screen != null) looksOpen = false;
-        list.addView(th.title(Words.of(screen != null ? SettingsHub.name(screen) : looksOpen ? "الشكل" : "الإعدادات")), new LinearLayout.LayoutParams(-1, -2));
+        final TvosHub.Row at = tvosHere();   // R-839: the screen has the name of the row that opened it («البطاقات» and «الشكل» open one section)
+        list.addView(th.title(Words.of(at != null ? at.name : screen != null ? SettingsHub.name(screen) : looksOpen ? "الشكل" : "الإعدادات")), new LinearLayout.LayoutParams(-1, -2));
         side.removeAllViews();
         sideItems.clear();
         sideBox.setVisibility(View.VISIBLE);
@@ -2013,7 +2014,13 @@ public class SettingsActivity extends Activity {
                 if (b != null) runOnUiThread(() -> { if (isDestroyed() || isFinishing() || homeAt != since) return; th.keep(b); if (tvShown != null) tvosShow(tvShown); });
             });
         }
-        if (screen != null) { TvosHub.Row at = tvRow == null ? null : TvosHub.of(tvRow); tvosShow(at != null && at.section.equals(screen) ? tvRow : screen); }
+        if (at != null) tvosShow(at.key);
+    }
+
+    /** the row of the first screen this one belongs to: the one that opened it, else the section's own; null on the first screen */
+    private TvosHub.Row tvosHere() {
+        TvosHub.Row at = screen == null || tvRow == null ? null : TvosHub.of(tvRow);
+        return at != null && at.section.equals(screen) ? at : screen == null ? null : TvosHub.of(screen);
     }
 
     private String tvShown;
@@ -2782,7 +2789,7 @@ public class SettingsActivity extends Activity {
         String[] labels = new String[regions.length + 1];
         labels[0] = "بحث عن مدينة أو قرية";
         for (int i = 0; i < regions.length; i++) labels[i + 1] = regions[i].name + "  (" + DigitsText.convert(String.valueOf(regions[i].cities.length), latinDigits) + ")";   // the counts in the digits of the setting
-        new Dlg(this).setTitle(country < 0 ? "المنطقة" : Location.COUNTRIES[country][1])
+        new Dlg(this).setTitle(country < 0 ? "المدينة" : Location.COUNTRIES[country][1])
             .setItems(labels, (d, i) -> { if (i == 0) searchCity(country); else pickCityIn(regions[i - 1], country); })
             .show();
     }
@@ -3373,13 +3380,16 @@ public class SettingsActivity extends Activity {
     }
 
     /** «إعداد تلفزيوني» is the launcher's screen; the home switch is its step, so the run is the full setup (nothing here touches the TV's settings) */
-    private void openSetup() { openSetup(false); }
+    private void openSetup(String row) { openSetup(row, false); }
 
-    private void openDeadRemote() { openSetup(true); }
+    private void openDeadRemote() { openSetup("ريموتي ما يشتغل", true); }
 
-    private void openSetup(boolean deadRemote) {
+    /** R-839: a page more than one row opens is told which one it was ({@link #ROW}), and has that row's name over it */
+    static final String ROW = "row";
+
+    private void openSetup(String row, boolean deadRemote) {
         try {
-            startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.setup.SetupActivity").putExtra("deadRemote", deadRemote));
+            startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.setup.SetupActivity").putExtra("deadRemote", deadRemote).putExtra(ROW, row));
         } catch (SecurityException | ActivityNotFoundException e) {
             toast("ثبّت تطبيق تلفزيونك أولاً");
         } catch (RuntimeException e) {
@@ -3387,7 +3397,7 @@ public class SettingsActivity extends Activity {
         }
     }
 
-    /** «تصفية المواقع (DNS)» lives in the launcher too: it holds the permission to write the Private DNS setting. */
+    /** «تصفية المواقع» lives in the launcher too: it holds the permission to write the Private DNS setting. */
     private void openFamilyDns() {
         try {
             startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.FamilyDnsActivity"));
@@ -3413,9 +3423,9 @@ public class SettingsActivity extends Activity {
     }
 
     /** «الرقابة الأبوية» lives in the launcher (it keeps the PIN); its page asks for the PIN itself once one is set. */
-    private void openParental() {
+    private void openParental(String row) {
         try {
-            startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.ParentalActivity"));
+            startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.ParentalActivity").putExtra(ROW, row));
         } catch (RuntimeException e) {
             toast("ثبّت تطبيق تلفزيونك أولاً");
         }
@@ -3588,9 +3598,9 @@ public class SettingsActivity extends Activity {
     /** megabytes with one decimal, «12.5» (conv gives the digits the setting asks for) */
     static String megabytes(long bytes) { return String.format(java.util.Locale.ROOT, "%.1f", Math.max(0, bytes) / (1024.0 * 1024.0)); }
 
-    private void openReport() {
+    private void openReport(String row) {
         try {
-            startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.ReportActivity"));
+            startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.ReportActivity").putExtra(ROW, row));
         } catch (RuntimeException e) {   // not installed, or an older home without the screen
             toast("حدّث تطبيق تلفزيونك أو ثبّته أولاً");
         }
@@ -3637,9 +3647,9 @@ public class SettingsActivity extends Activity {
     }
 
     /** «تحكم من الجوال» lives in the launcher (it holds the server and the pairing screen). */
-    private void openPhoneControl() {
+    private void openPhoneControl(String row) {
         try {
-            startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.PhoneActivity"));
+            startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.PhoneActivity").putExtra(ROW, row));
         } catch (RuntimeException e) {
             toast("ثبّت تطبيق تلفزيونك أولاً");
         }
@@ -3674,7 +3684,7 @@ public class SettingsActivity extends Activity {
             off[i] = !CardFit.fits(values[i], cardLook, bg) && !values[i].equals(current);   // the card shown now stays choosable (it is there already)
             if (!why.isEmpty()) about[i] = off[i] ? why : why + "، " + about[i];
         }
-        pickWithPreview(home ? HOME_CARD_NAMES[place] : "بجانب الساعة", values, labels, about, off, sel,
+        pickWithPreview(home ? HOME_CARD_NAMES[place] : "المحتوى بجانب الساعة", values, labels, about, off, sel,
             v -> prefs.previewUrl(this, v, prefs.cardStyle()),
             v -> { if (home) prefs.setHomePanelAt(place, v); else prefs.setPanel(v); });
     }
@@ -4145,7 +4155,7 @@ public class SettingsActivity extends Activity {
             toast("أضف صورك أول من خيار أضف صوري من الجوال");
             return;
         }
-        String[] items = {"تُضاف إلى صور التطبيق", "صوري فقط", "للألبوم فقط، خارج دوران الصور", "اختر صورة لحذفها", "حذف كل صوري"};
+        String[] items = {"تُضاف إلى صور التطبيق", "صوري فقط", "للألبوم فقط، خارج دوران الصور", "احذف صورة", "حذف كل صوري"};
         new Dlg(this).setTitle("صوري")
             .setSingleChoiceItems(items, Own.ONLY.equals(Own.mode(this)) ? 1 : Own.ALBUM.equals(Own.mode(this)) ? 2 : 0, (d, i) -> {
                 d.dismiss();
@@ -4159,7 +4169,7 @@ public class SettingsActivity extends Activity {
     }
 
     /**
-     * 4.4 «اختر صورة لحذفها»: the photos as a grid of small pictures (made off the screen's thread, at most OWN_THUMB px), OK on one asks
+     * 4.4 «احذف صورة»: the photos as a grid of small pictures (made off the screen's thread, at most OWN_THUMB px), OK on one asks
      * «حذف هذه الصورة؟». The pick is the photo's number and file time (OwnPick), so a photo the phone deleted meanwhile is never mistaken.
      */
     private void pickOwnToDelete() {
@@ -4209,12 +4219,12 @@ public class SettingsActivity extends Activity {
             if (dlg[0] != null) dlg[0].dismiss();
             confirmDeleteOne(picks[i], thumbs[i]);
         });
-        dlg[0] = new Dlg(this).setTitle("اختر صورة لحذفها").setView(grid).setNegativeButton("إلغاء", null).create();
+        dlg[0] = new Dlg(this).setTitle("احذف صورة").setView(grid).setNegativeButton("إلغاء", null).create();
         dlg[0].setOnShowListener(x -> { dress(dlg[0]); grid.requestFocus(); grid.setSelection(0); });
         dlg[0].show();
     }
 
-    /** the small pictures of «اختر صورة لحذفها»: their long side, in pixels */
+    /** the small pictures of «احذف صورة»: their long side, in pixels */
     static final int OWN_THUMB = 240;
 
     private void confirmDeleteOne(String pick, android.graphics.Bitmap thumb) {

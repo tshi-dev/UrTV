@@ -357,7 +357,7 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     مثال للوكيل: optimize/saver.sh favbar 7
       القيم المقبولة: 5|6|7|8|9|10|all
     صفحة الجوال: fav_bar
-——— ترتيب التطبيقات المفضلة [الرئيسية]
+——— ترتيب المفضلة [الرئيسية]
     مثال للوكيل: optimize/dock.sh apps
     مثال للوكيل: optimize/dock.sh set <pkg> …
     مثال للوكيل: optimize/dock.sh show
