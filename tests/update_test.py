@@ -84,7 +84,7 @@ check("the update screen warns about different installed builds outside an activ
 check("the screen is in the manifest, exported like the other settings screens", re.search(r'android:name="\.UpdateActivity"\s+(?:android:launchMode="singleTop"\s+)?android:exported="true"', manifest) is not None, "")
 check("the screen shows the installed version and the button «تحقق من التحديث»", "UpdateText.installed(" in act and "UpdateText.CHECK" in act, "")
 check("every branch has its sentence: up to date, offline, available, permission, blocked, failed, done",
-      all(w in act for w in ["UpdateText.upToDate(", "UpdateText.OFFLINE", "UpdateText.available(", "UpdateText.NEED_PERMISSION", "UpdateText.AI_MESSAGE", "UpdateText.NOT_DONE", "UpdateText.done("]), "")
+      all(w in act for w in ["UpdateText.upToDate(", "UpdateText.OFFLINE", "UpdateText.found(", "UpdateText.NEED_PERMISSION", "UpdateText.AI_MESSAGE", "UpdateText.NOT_DONE", "UpdateText.done("]), "")
 check("the permission button opens the system screen, and if it can't be opened the message about the AI assistant follows",
       "openPermissionScreen(" in act and "permissionScreenFailed()" in act, "")
 check("the repository address is small (14 sp: 4.4 the one secondary style), under the message", re.search(r'UpdateText\.REPO,? ?[^;]*14,', act.replace('"⁦" + ', "").replace(' + "⁩"', "")) is not None, "")

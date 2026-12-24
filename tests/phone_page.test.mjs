@@ -413,7 +413,7 @@ await T('settings', async () => {
   await q.selectOption('#aVoice', '1'); await q.locator('#aOn').click(); await until(() => posts(N, '/api/set').length >= 4);
   check('adhan voice and on/off post their keys', posts(N, '/api/set').slice(2).some(r => r.body.adhan_voice === 1) && posts(N, '/api/set').slice(2).some(r => r.body.adhan_on === false));
   await q.click('#upCheck'); await q.waitForSelector('#upGo:not(.hidden)');
-  check('update: check, then «ثبّت» appears with the status word', posts(N, '/api/update')[0].body.op === 'check' && (await q.textContent('#upState')).includes('فيه تحديث جديد') && L(await q.textContent('#upState')).includes('42'));
+  check('update: check, then «ثبّت» appears with the status word (R-947: no version named, its name is not known yet)', posts(N, '/api/update')[0].body.op === 'check' && (await q.textContent('#upState')).includes('فيه تحديث جديد') && !/\d/.test(L(await q.textContent('#upState'))));
   await q.click('#upGo'); await until(() => posts(N, '/api/update').length === 2);
   check('update install posts op install', posts(N, '/api/update')[1].body.op === 'install');
   N.cfg.update = { ok: true, status: 'error', reason: 'offline' }; await q.click('#upCheck'); await sleep(300);

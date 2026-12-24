@@ -362,6 +362,10 @@
 الإصدار المثبّت %s	Installed version %s
 تلفزيونك محدّث: %s	Your TV is up to date: %s
 فيه تحديث جديد	There is a new update
+فيه نسخة أحدث من اللي عندك	A newer version than yours is ready
+باقي ما تحدّث: %s	Still to update: %s
+تلفزيونك على آخر نسخة، وهذا بس يلحقها. إعداداتك تبقى مثل ما هي.	Your TV has the newest version; this one only catches up. Your settings stay as they are.
+تطبيق الإنقاذ	The rescue app
 حدّث الحين	Update now
 بعدين	Later
 تم التحديث ✓ %s	Updated ✓ %s
