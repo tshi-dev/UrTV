@@ -166,7 +166,7 @@ public final class Schema {
                 if (body.containsKey("part") && !range(body.get("part"), 1, 30)) return no("bad part");
                 for (String k : new String[] {"was", "to"}) if (body.containsKey(k) && !(body.get(k) instanceof String && ((String) body.get(k)).matches("f|[td]\\d{1,9}"))) return no("bad " + k);
                 for (String k : new String[] {"who", "share"}) if (body.containsKey(k) && !range(body.get(k), 1, 999_999_999)) return no("bad " + k);
-                if (body.containsKey("name") && !plainText(body.get("name"), 80, true)) return no("bad name");
+                if (body.containsKey("name") && !plainText(body.get("name"), 80, true, true)) return no("bad name");   // a sign newer than this Android is let through: KhatmaRule.clean leaves it out
                 if (body.containsKey("goal") && !Arrays.asList("", "month", "ramadan").contains(body.get("goal"))) return no("bad goal");
                 List<String> own = "part".equals(op) ? Arrays.asList("id", "part", "was", "to") : "name".equals(op) ? Arrays.asList("name") : "rename".equals(op) ? Arrays.asList("who", "name")
                     : "drop".equals(op) ? Arrays.asList("who") : "unshare".equals(op) ? Arrays.asList("id", "share") : "goal".equals(op) ? Arrays.asList("id", "goal") : "start".equals(op) ? Arrays.<String>asList() : Arrays.asList("id");
@@ -310,7 +310,9 @@ public final class Schema {
     }
 
     /** Typed text: any character but controls, unpaired surrogates and the invisible direction overrides that could hide what is typed. */
-    public static boolean plainText(Object v, int max, boolean oneLine) {
+    public static boolean plainText(Object v, int max, boolean oneLine) { return plainText(v, max, oneLine, false); }
+
+    static boolean plainText(Object v, int max, boolean oneLine, boolean unknown) {
         if (!(v instanceof String)) return false;
         String s = (String) v;
         int n = s.codePointCount(0, s.length());
@@ -319,7 +321,7 @@ public final class Schema {
             int cp = s.codePointAt(i);
             i += Character.charCount(cp);
             int t = Character.getType(cp);
-            if (t == Character.CONTROL || t == Character.SURROGATE || t == Character.UNASSIGNED || t == Character.PRIVATE_USE) return false;
+            if (t == Character.CONTROL || t == Character.SURROGATE || t == Character.UNASSIGNED && !unknown || t == Character.PRIVATE_USE) return false;
             if (cp >= 0x202a && cp <= 0x202e || cp >= 0x2066 && cp <= 0x2069) return false;
             if (oneLine && (cp == 0x2028 || cp == 0x2029)) return false;
         }

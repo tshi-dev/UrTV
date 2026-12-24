@@ -49,12 +49,14 @@ async function boot(T, { en = false, w = 390, h = 844, scheme = 'dark', session 
     if (u.pathname.startsWith('/fonts/') && process.env.FONTS_DIR) return r.fulfill({ path: path.join(process.env.FONTS_DIR, path.basename(u.pathname)) }).catch(() => r.abort());
     if (!u.pathname.startsWith('/api/') || T.off) return r.abort();
     if (u.pathname === '/api/pair') return json({ ok: true, id: 'x' });
-    if (u.pathname === '/api/pair/status') return json({ ok: true, status: 'approved', session: 's1' });
-    if (r.request().headers()['x-urtv-session'] !== 's1') return json({ ok: false, error: 'no_session' });
+    if (u.pathname === '/api/pair/status') return json(T.pairing || { ok: true, status: 'approved', session: 's1' });
+    if (r.request().headers()['x-urtv-session'] !== 's1' || T.gone) { S.refused = (S.refused || 0) + 1; return json({ ok: false, error: 'no_session' }); }
     if (T.guests) return json({ ok: false, error: 'guests_on' });
     if (body === null) return json(T.look());
     const b = JSON.parse(body); S.posts.push(b);
-    return json(T.press(b));
+    const said = T.press(b);
+    if (T.slow) await new Promise(f => setTimeout(f, T.slow));   // a weak Wi-Fi
+    return json(said);
   });
   const p = S.p = await ctx.newPage();
   p.on('pageerror', e => S.errors.push(e.message));
@@ -143,6 +145,35 @@ for (const en of [false, true]) {
   check('the TV’s code pairs and opens the khatma, and is gone from the address', await S.p.isVisible('#grid') && !S.p.url().includes('#')); await S.ctx.close();
   S = await boot(tv(FAMILY), { session: false });
   check('no session: one line that says where the code is', await S.p.isVisible('#none') && !await S.p.isVisible('#app')); await S.ctx.close();
+}
+// ---- what the review of 24 December found on this page (R-814 to R-817)
+for (const en of [false, true]) {
+  const l = en ? 'en' : 'ar', names = en ? ['Salem', 'Noura'] : ['سالم', 'نورة'];
+  let S = await boot(tv(names, undefined, { pairing: { ok: true, status: 'full' } }), { en, session: false, hash: '#' + 'a'.repeat(32) }); await S.p.waitForTimeout(1500);
+  check(`${l}: the TV said yes and holds five phones already: the page says that, not that the request ended (R-814)`, /عدد الجوالات المتصلة وصل حدّه|Too many phones are connected/.test(await text(S, 'state')), await text(S, 'state')); await S.ctx.close();
+
+  S = await boot(tv(names, undefined, { guests: true }), { en });
+  check(`${l}: opened while the guests are here: the line, and no khatma`, !await S.p.isVisible('#app') && /guests|ضيوف/.test(await text(S, 'state')));
+  S.T.guests = false; await S.p.waitForSelector('#grid', { state: 'visible', timeout: 7000 }).catch(() => { });
+  check(`${l}: they left: the khatma is there by itself, and the line is gone (R-815)`, await S.p.isVisible('#grid') && await text(S, 'state') === '', await text(S, 'state')); await S.ctx.close();
+
+  const T = tv([], undefined, { active: false, id: '', known: names, slow: 350 }); S = await boot(T, { en });
+  await S.p.locator('#names button').nth(1).dblclick(); await S.p.waitForTimeout(900);
+  check(`${l}: a quick double press on a ready name puts it in once (R-816)`, T.people.length === 1 && T.people[0].name === names[1] && await S.p.locator('#names button').count() === 3, JSON.stringify(T.people));
+  T.slow = 0; await S.p.locator('#names button').nth(1).click(); await rest(S);
+  check(`${l}: … and the next one goes in as before`, T.people.length === 2, JSON.stringify(T.people));
+  await S.p.click('#names button:last-child'); await S.p.fill('#name', '');
+  await S.p.locator('#name').pressSequentially('Abdulrahman Al Abdulaziz Al Mutlaq');
+  check(`${l}: the name's box takes what the TV keeps, twenty four letters (R-817)`, await S.p.inputValue('#name') === 'Abdulrahman Al Abdulaziz', await S.p.inputValue('#name'));
+  await S.p.fill('#name', "$& a$`b$'"); await S.p.click('#nameGo'); await rest(S);
+  check(`${l}: a name with a dollar sign in it is said as it is`, (await text(S, 'state')).includes("$& a$`b$'"), await text(S, 'state'));
+  check(`${l}: no script error in any of it`, S.errors.length === 0, S.errors.join()); await S.ctx.close();
+}
+{   // a page of yesterday, its session over, and the TV's code read again: the old session's answer never writes over the waiting
+  const S = await boot(tv(FAMILY, undefined, { gone: true, pairing: { ok: true, status: 'waiting' } }), { hash: '#' + 'a'.repeat(32) }); await S.p.waitForTimeout(6000);
+  check('while the TV is asked, the page only waits (R-815)', !await S.p.isVisible('#none') && /ننتظر/.test(await text(S, 'state')) && !S.refused, await text(S, 'state') + ' ' + S.refused);
+  S.T.gone = false; S.T.pairing = null; await S.p.waitForTimeout(1600);
+  check('… and the yes opens the khatma', await S.p.isVisible('#grid')); await S.ctx.close();
 }
 await browser.close();
 console.log('khatma phone page:', failed ? failed + ' FAILED' : 'all good');

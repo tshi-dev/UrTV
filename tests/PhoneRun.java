@@ -385,6 +385,11 @@ public final class PhoneRun {
         StringBuilder let = new StringBuilder();
         for (String x : bad) if (authed(e, "POST", url, x, one).status == 200) let.append(x);
         check("khatma: a wrong request does nothing", let.length() == 0 && before.equals(String.valueOf(e.actions.khatma(null))), let.toString());
+        Reply unseen = authed(e, "POST", url, "{\"op\":\"name\",\"name\":\"ريم \uD83E\uDEFF\"}", one);   // a sign newer than this TV's Android (nobody's yet)
+        List<?> people = (List<?>) unseen.json().get("people");
+        check("khatma: a name with a sign this TV does not know goes in without the sign (R-817)", unseen.status == 200 && "ok".equals(unseen.json().get("word")) && people.size() == 3
+            && "ريم".equals(((java.util.Map<?, ?>) people.get(2)).get("name")), unseen.status + " " + unseen.body);
+        authed(e, "POST", url, "{\"op\":\"drop\",\"who\":3}", one);
         e.ctl.setPinGate(new PinGate() {
             @Override public boolean required() { return true; }
             @Override public boolean verify(String pin) { return false; }
