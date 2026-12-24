@@ -189,7 +189,7 @@ final class TvosHub {
     // ---------------------------------------------------------------- the preview
 
     private FrameLayout frame;
-    private ImageView picture;
+    private ImageView picture, mark;
     private TextView head, lines;
     private Bitmap home;   // the home as it was last seen (its own picture, GlassProvider); null: none
     private String shown = "";
@@ -211,8 +211,12 @@ final class TvosHub {
         });
         if (!still) frame.setElevation(px(14));
         picture = new ImageView(c);
+        picture.setScaleType(ImageView.ScaleType.CENTER_CROP);
         picture.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         frame.addView(picture, new FrameLayout.LayoutParams(-1, -1));
+        mark = new ImageView(c);
+        mark.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        frame.addView(mark, new FrameLayout.LayoutParams(px(ICON), px(ICON), Gravity.CENTER));
         side.addView(frame, new LinearLayout.LayoutParams(px(PREVIEW), px(PREVIEW * 9f / 16f)));
         head = text("", medium, HEAD, CouchStyle.TEXT);
         head.setGravity(Gravity.CENTER);
@@ -229,35 +233,30 @@ final class TvosHub {
 
     void words(CharSequence title, CharSequence about) { if (head == null) return; head.setText(title); lines.setText(about); }
 
-    /** a section with no picture of its own: its mark, large, on the same glass */
-    void icon(int res) {
-        if (picture == null) return;
-        shown = "icon";
-        picture.setTag(null);
-        android.graphics.drawable.Drawable d = c.getDrawable(res).mutate();
-        d.setTint(CouchStyle.TEXT);
-        int air = px((PREVIEW * 9f / 16f - ICON) / 2f);
-        picture.setPadding(air, air, air, air);
-        picture.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        picture.setImageDrawable(d);
-    }
-
     interface Asset { void into(ImageView v, String path); }
+
+    /** a row that changes nothing on the home (its lock, the remote, the language): the home stays in the frame, dimmed, with the row's mark over it (R-840:
+     *  the mark alone left the frame looking empty); 0: the picture as it is */
+    void mark(int res) {
+        if (mark == null) return;
+        if (res == 0) { mark.setImageDrawable(null); picture.clearColorFilter(); return; }
+        mark.setImageResource(res);
+        mark.setColorFilter(0xFFFFFFFF);
+        picture.setColorFilter(DIM);
+    }
+    private static final int DIM = 0x8C000000;   // the mark is white in the light look too: it stands on the picture
 
     /** the home as it is: its own last picture, or, before there is one (or after the look changed), the ready look's */
     void home(Asset assets, String preset) {
-        if (home != null) { fill(); if (!"home".equals(shown)) { shown = "home"; picture.setTag(null); picture.setImageBitmap(home); } }
+        if (home != null) { if (!"home".equals(shown)) { shown = "home"; picture.setTag(null); picture.setImageBitmap(home); } }
         else asset(assets, preset);
     }
 
     void asset(Asset assets, String preset) {
         if (picture == null || preset.equals(shown)) return;
-        fill();
         shown = preset;
         assets.into(picture, "presets/" + preset + ".jpg");
     }
-
-    private void fill() { picture.setPadding(0, 0, 0, 0); picture.setScaleType(ImageView.ScaleType.CENTER_CROP); }
 
     void keep(Bitmap b) { home = b; }
     void forget() { shown = ""; if (picture != null) { picture.setTag(null); picture.setImageDrawable(null); } }

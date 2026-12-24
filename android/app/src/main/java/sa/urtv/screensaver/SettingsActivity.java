@@ -2031,7 +2031,8 @@ public class SettingsActivity extends Activity {
         if (r == null) return;
         tvShown = key;
         th.words(Words.of(r.name), Words.of(r.one) + "\n" + Words.of(r.two));
-        if (r.picture) th.home(this::setAssetPicture, prefs.preset()); else th.icon(TvosHub.REMOTE.equals(key) ? R.drawable.ic_settings : classicIcon(key));
+        th.home(this::setAssetPicture, prefs.preset());
+        th.mark(r.picture ? 0 : TvosHub.REMOTE.equals(key) ? R.drawable.ic_center : classicIcon(key));
     }
 
     /** what is set now, short, at the row's far end */

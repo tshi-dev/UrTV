@@ -75,7 +75,10 @@ check("no file, network or provider work added: TvosStyle is colours and numbers
 check("no «·» or «•» in the tvOS words", not any(d in "".join(re.findall(r'"([^"]*)"', ts + th)) for d in "·•"))
 pic = cut(st, "private void setAssetPicture(", "\n    /**")
 check("the home's own picture is shown again and again: no other picture lets it go (a recycled one drawn again closed the settings), and a slow one that comes late is dropped",
-      "(th == null || !th.isHome(was))) was.recycle();" in pic and pic.index("path.equals(v.getTag())") < pic.index("v.setImageBitmap(got)") and th.count("picture.setTag(null)") == 3)
+      "(th == null || !th.isHome(was))) was.recycle();" in pic and pic.index("path.equals(v.getTag())") < pic.index("v.setImageBitmap(got)") and th.count("picture.setTag(null)") == 2)
+check("R-840: the frame beside a row is never empty: the home's picture on every row, dimmed under the row's white mark where the row changes nothing on the home",
+      "th.home(this::setAssetPicture, prefs.preset());\n        th.mark(r.picture ? 0 : TvosHub.REMOTE.equals(key) ? R.drawable.ic_center : classicIcon(key));" in st and "void icon(" not in th
+      and "picture.setColorFilter(DIM);" in th and "mark.setColorFilter(0xFFFFFFFF);" in th and "picture.clearColorFilter();" in th)
 for f, how in (("StartActivity.java", "S.wrap(ScreenFit.box(b))"), ("LookPanelActivity.java", "S.wrap(b)")):   # R-761: the first one counts in dp
     check(f"{f} knows the language when it is the first screen of its process", f"super.attachBaseContext({how});" in read(APP / f))
 sys.exit(1 if failed else 0)
