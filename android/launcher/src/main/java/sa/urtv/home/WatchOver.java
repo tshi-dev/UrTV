@@ -34,7 +34,7 @@ final class WatchOver {
     }
 
     private static final String PHOTO = "night/seX13AzLqls.jpg";
-    private static final int BUTTON = 520, BUTTON_THREE = 460, GAP = 28, TALL = 160, FOOT = 78, WORDS = 1180 /* between the two ends of the arc */, GLASS = 0x7A121316, GLASS_LINE = 0x1FFFFFFF;
+    private static final int BUTTON = 520, BUTTON_THREE = 460, GAP = 28, TALL = 160, FOOT = 78, WORDS = 1180 /* between the two ends of the arc */, UNDER = 890 /* under it, where the title of the end stands: English is long */, GLASS = 0x7A121316, GLASS_LINE = 0x1FFFFFFF;
 
     final FrameLayout view;
     private final Context c;
@@ -75,7 +75,12 @@ final class WatchOver {
         if (!over) words.addView(head, new LinearLayout.LayoutParams(-2, -2));
         big = ui.text(over ? S.t("القمر نام") : "", 170, ui.display, WatchChip.WHITE);
         big.setIncludeFontPadding(false);
-        ui.fit(big, ui.px(over ? 1000 : WORDS));   // the arc comes down beside this one: the English words are long, and never on it
+        ui.fit(big, ui.px(WORDS));
+        float wide = big.getPaint().measureText(big.getText().toString());
+        if (over && wide > ui.px(UNDER)) {
+            big.setTextSize(TypedValue.COMPLEX_UNIT_PX, big.getTextSize() * ui.px(UNDER) / wide);
+            big.setPadding(0, ui.px(36), 0, 0);
+        }
         big.setShadowLayer(ui.px(30), 0, ui.px(4), 0x80000000);
         words.addView(big, new LinearLayout.LayoutParams(-2, -2));
         line = ui.text(over ? S.t("خلص وقتنا اليوم، نشوفكم بكرة") : S.t("إذا وصل القمر للأرض نوقف ونكمل بكرة"), 46, ui.regular, 0xCCFFFDF6);

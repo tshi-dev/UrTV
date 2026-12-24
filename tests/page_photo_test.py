@@ -63,7 +63,7 @@ check("the watching time's sheet: its white box is the focus, with no green line
 check("the guests' page: in the large font too its last row stands whole on the screen", "rowH = big > 1.05f ? 70 : ROW_H;" in pages["GuestsActivity"] and "row(ROW_H" not in pages["GuestsActivity"])
 
 moon = code("WatchOver.java")
-check("the moon's page: its words end before the arc and the moon at its foot, in English and the large font too", "ui.fit(big, ui.px(over ? 1000 : WORDS));" in moon and "ui.fit(line, ui.px(over ? 1120 : 1500));" in moon)
+check("the moon's page: its words end before the arc and the moon at its foot, in English and the large font too", "UNDER = 890" in moon and "if (over && wide > ui.px(UNDER)) {" in moon and "ui.fit(line, ui.px(over ? 1120 : 1500));" in moon)
 
 # ---- the words read
 d = tempfile.mkdtemp()
