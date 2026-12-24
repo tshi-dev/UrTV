@@ -12,6 +12,11 @@
 | ٤. آيفون | آيفون على نفس الواي فاي (أبطأ) |
 | ٥. أي كمبيوتر فيه Chrome | كيبل USB، ويشتغل على قليل من التلفزيونات |
 
+**وقبلها، التلفزيون يساعدك بنفسه (من 4.4):**
+
+- انطفأ التلفزيون كذا مرة بعد ما اشتغل بشوي؟ تطلع لك صفحة فيها الحل. وإذا ما ضغطت شيء، تفتح الشاشة الأصلية وحدها بعد ٣٠ ثانية، وإعداداتك ما تتغير.
+- طفيت الشاشة الأصلية من إعداد تلفزيوني، وUrTV ما يفتح؟ تطبيق إنقاذ تلفزيونك يطلع لك صفحة فيها تطبيقاتك كلها، تفتحها من هناك لين يرجع UrTV.
+
 ## ١. من التلفزيون وحده (الريموت فقط)
 
 1. **الإعدادات ← التطبيقات ← التطبيقات الافتراضية ← الشاشة الرئيسية** (واسمه في بعض التلفزيونات تطبيق الصفحة الرئيسية) واختر الشاشة الأصلية (Google TV أو Android TV Home). بعض التلفزيونات ما فيها هذا الخيار: كمّل للخطوة ٢.
@@ -72,7 +77,11 @@ pm enable com.google.android.apps.tv.launcherx; pm enable com.google.android.tvl
 
 ## English
 
-Your TV can go back to how it was. Its own home and its setup wizard stay on (since 4.3.2). If something looks odd, for example Home opens nothing or the TV keeps restarting, use one of these routes, easiest first:
+Your TV can go back to how it was. Its own home and its setup wizard stay on (since 4.3.2).
+
+**First, the TV helps by itself (since 4.4).** If it went off a few times soon after it started, a page shows the way out; when nobody presses anything, the TV's own home opens by itself after 30 seconds and no setting changes. If our setup turned the TV's own home off and UrTV does not open, the rescue app shows a page with all your apps until UrTV is back.
+
+If something looks odd, for example Home opens nothing or the TV keeps restarting, use one of these routes, easiest first:
 
 1. **The TV alone (remote only).** Settings → Apps → Default apps → Home app → the stock home (Google TV / Android TV Home); not every TV has it. If the stock home was turned off: Settings → Apps → See all apps → Show system apps → Google TV Home (or Android TV Home) → Enable; the same for the setup wizard. Press Home.
 2. **On the TV: إنقاذ تلفزيونك (UrTV Rescue), no phone.** Remote's Settings key → Apps → Downloader → Open; in Downloader enter **8042301** (or the whole link: `https://github.com/tshi-dev/UrTV/releases/download/apk-latest/urtv-rescue.apk`), install, open, press رجّع التلفزيون كما كان. When the TV asks about USB debugging, choose Always allow. It turns on what our setup turned off, the stock home and the setup wizard, gives Home back to the stock home and turns إضافات تلفزيونك off. Nothing is removed. The screensaver stays ours (the owner, 4.4): the rescue says so and where to change it (the TV's Settings, Screen saver). Needs USB debugging on.
