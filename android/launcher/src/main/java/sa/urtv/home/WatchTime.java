@@ -217,7 +217,14 @@ final class WatchTime {
     /** The alarm, a start of the TV, a clock that was set: on a thread of its own. {@code end} (may be null) runs when all of it is done. */
     static void look(Context c, final Runnable end) {
         final Context app = c.getApplicationContext();
-        new Thread(() -> look(app, end, true), "watch-look").start();
+        new Thread(() -> {
+            try {
+                look(app, end, true);
+            } catch (RuntimeException e) {   // it looks every minute: whatever a TV refuses must never take the home down
+                android.util.Log.w("UrTVWatch", "look: " + e.getClass().getSimpleName());
+                if (end != null) end.run();
+            }
+        }, "watch-look").start();
     }
 
     /** What is due is done, and the next look is planned. */

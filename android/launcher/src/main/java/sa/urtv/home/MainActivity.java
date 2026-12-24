@@ -5455,7 +5455,9 @@ public class MainActivity extends Activity {
     }
 
     /** «وقت المشاهدة» (4.5; «مؤقت النوم» before it): the one sheet at the bottom: how long, more of it, or an end to it */
-    private void showWatch() { launch(new Intent(this, WatchTimeActivity.class)); }
+    private void showWatch() {
+        launch(new Intent(this, WatchTimeActivity.class));
+    }
 
     /** «مركز التحكم»'s pill is gold while the timer runs (its tile says how long is left). */
     private void updateSleepPill() {

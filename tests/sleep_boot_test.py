@@ -20,12 +20,14 @@ watch, rule = (HOME / "WatchTime.java").read_text(encoding="utf-8"), (HOME / "Wa
 check("the end is read through SleepWindow, with the time since boot", "WatchTime.left(c)" in timer and "SleepWindow.running(" in rule and "SystemClock.elapsedRealtime()" in watch)
 check("a timer saved before a restart is forgotten at boot, and nothing is started", "static void forgetAfterBoot" in timer
       and "setExact" not in timer[timer.index("static void forgetAfterBoot"):timer.index("static int minutesLeft")])
+boot = (HOME / "SleepBootReceiver.java").read_text(encoding="utf-8")
 app = ET.parse(ROOT / "android/launcher/src/main/AndroidManifest.xml").getroot().find("application")
 rec = next((r for r in app.findall("receiver") if r.get(A + "name") == ".SleepBootReceiver"), None)
 actions = set() if rec is None else {a.get(A + "name") for a in rec.find("intent-filter").findall("action")}
 check("manifest: the boot receiver exists, is for the system/shell only and hears the boot", rec is not None
       and rec.get(A + "permission") == "android.permission.DUMP" and "android.intent.action.BOOT_COMPLETED" in actions, actions)
-check("the boot receiver calls forgetAfterBoot", "SleepTimer.forgetAfterBoot(c)" in (HOME / "SleepBootReceiver.java").read_text(encoding="utf-8"))
+check("the boot receiver calls forgetAfterBoot", "SleepTimer.forgetAfterBoot(c, " in boot)
+check("the look is on a thread: the receiver holds the process until it is done (it may be all the process was started for)", "goAsync()" in boot and boot.count("pr.finish()") == 2)
 
 recv = (HOME / "SleepReceiver.java").read_text(encoding="utf-8")
 check("4.4 review F6: the alarm's receiver holds goAsync() and finishes it when the thread that asks the add-on ends (on every path)",

@@ -39,7 +39,7 @@ final class SleepTimer {
     }
 
     /** The TV has started again: no alarm survived it. A grown-ups' time is forgotten and never begins late; the children's goes on (WatchRule), its alarm set again. */
-    static void forgetAfterBoot(Context c) { WatchTime.look(c, null); }
+    static void forgetAfterBoot(Context c, Runnable end) { WatchTime.look(c, end); }
 
     /** whole minutes left, rounded up; 0 when none */
     static int minutesLeft(Context c) { return WatchRule.minutes(WatchTime.left(c)); }
