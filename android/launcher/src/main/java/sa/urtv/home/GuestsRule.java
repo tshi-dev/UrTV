@@ -50,6 +50,7 @@ final class GuestsRule {
         {"nline", STAYS, "the night's last third"}, {"gold", STAYS, "the price of gold"}, {"goldcc", STAYS, "the price of gold"}, {"markets", STAYS, "public prices"},
         {"mkstyle", STAYS, "public prices"}, {"mkbar", STAYS, "public prices"}, {"clocksize", STAYS, "look"}, {"clockface", STAYS, "look"}, {"slot", STAYS, "the bottom line; its countdown is an occasion then"},
         {"clean", STAYS, "the simple mode"}, {"kids", STAYS, "kids mode"},
+        {"eid", STAYS, "the Eid is everybody's; the greeting has no name and no photos of theirs then"}, {"eidoff", STAYS, "an Eid whose greeting was turned off"}, {"eidsaid", STAYS, "the day of the Eid"},
         // what the home adds to the address of its cards
         {"widget", STAYS, "the home's page"},
     };
@@ -73,7 +74,7 @@ final class GuestsRule {
         {"page:WhatsNewActivity", STAYS, "news of an update"}, {"page:ExtrasActivity", STAYS, "settings"}, {"page:SuggestedAppsActivity", STAYS, "apps"},
         {"page:InstallPlayerActivity", STAYS, "apps"}, {"page:InstallSaverActivity", STAYS, "apps"}, {"page:IconEditorActivity", STAYS, "settings"}, {"page:DockActivity", STAYS, "settings"},
         {"page:InputNamesActivity", STAYS, "settings"}, {"page:TeachKeyActivity", STAYS, "settings"}, {"page:FamilyDnsActivity", STAYS, "settings"}, {"page:PhoneActivity", STAYS, "settings"},
-        {"page:BackupActivity", STAYS, "settings"}, {"page:CleanActivity", STAYS, "settings"}, {"page:LayoutsActivity", STAYS, "settings"}, {"page:CountdownActivity", STAYS, "settings"},
+        {"page:BackupActivity", STAYS, "settings"}, {"page:CleanActivity", STAYS, "settings"}, {"page:LayoutsActivity", STAYS, "settings"}, {"page:CountdownActivity", STAYS, "settings"}, {"page:EidActivity", STAYS, "settings"},
         {"page:CardsActivity", STAYS, "settings"}, {"page:ParentalActivity", STAYS, "settings"}, {"page:setup.SetupActivity", STAYS, "settings"}, {"page:setup.TrialActivity", STAYS, "settings"},
         {"page:setup.DoorActivity", STAYS, "the TV's own home"}, {"page:setup.RescueActivity", STAYS, "the TV's own home"}, {"page:setup.FallbackHomeActivity", STAYS, "the TV's own home"},
         {"page:setup.FactoryActivity", STAYS, "settings"},

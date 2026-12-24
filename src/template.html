@@ -1247,6 +1247,34 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
   /* «الوضع البسيط» (#clean=1 the photo and the clock; =2 and the next-prayer line): a mask, the rest of the page is as it was */
   html.clean .top,html.clean .week,html.clean .p-mid,html.clean .p-match,html.clean .ystrip,html.clean .grain,html.clean .adbar,html.clean #place,html.clean #fb,html.clean #mp,html.clean .mkup,html.clean #np{display:none!important}
   html.clean:not(.cl2) .p-prayer{display:none!important}
+  /* 4.5 «تهنئة العيد» (docs/FEATURES.md; the home has the same one, EidScreen): the photos wide and clear, a Najdi parapet (Fitr) or a Sadu weave (Adha) under them, and the words on
+     plain ground. A layer of its own over the whole page, made when it first comes; what may come over the page (the adhan's bar, a reminder, the dua, the dimming) stays over it. */
+  .eid{position:fixed;top:0;right:0;bottom:0;left:0;z-index:8;background:var(--eg);color:var(--ew);opacity:0;transition:opacity .8s ease}
+  .eid.on{opacity:1}
+  html.lowram .eid{transition:none}
+  html.eidup body>*{visibility:hidden!important}
+  html.eidup body>.eid,html.eidup body>.adbar,html.eidup body>.rm,html.eidup body>.dimmer{visibility:visible!important}
+  html.eidup .adbar,html.eidup .rm{z-index:9}
+  .eid-band{position:absolute;top:0;left:0;right:0;height:58.9vh;display:flex;background:#2B3550}
+  .eid-band i{display:block;flex:1 1 0;height:100%;background:center/cover no-repeat}
+  .eid-band i + i{margin-left:.55vh}
+  .eid-ground{position:absolute;top:58.5vh;left:0;right:0;bottom:0;background:var(--eg)}
+  .eid svg{position:absolute;left:0;top:52.2vh;width:100%;height:6.4vh;display:block}
+  .eid-in{position:absolute;top:0;right:0;bottom:0;left:0}
+  .eid-say,.eid-now{position:absolute;white-space:nowrap}
+  .eid-say{top:61.6vh;right:10.2vh;text-align:right;max-width:112vh}
+  .eid-now{bottom:7.2vh;left:10.2vh;text-align:left}
+  html[lang=en] .eid-say{right:auto;left:10.2vh;text-align:left}
+  html[lang=en] .eid-now{left:auto;right:10.2vh;text-align:right}
+  .eid-over{font-size:3.9vh;font-weight:500;line-height:1.5;color:var(--ek)}
+  .eid-title{font-family:'ThmanyahDisplay','Thmanyah',sans-serif;font-weight:700;font-size:18.1vh;line-height:1.26}
+  html[lang=en] .eid-title{font-size:14.8vh;line-height:1.4}
+  .eid-under,.eid-date,.eid-next{font-size:3.35vh;line-height:1.5;color:var(--es)}
+  .eid-under,.eid-over{overflow:hidden;text-overflow:ellipsis}
+  .eid-clock{direction:ltr;font-family:'ThmanyahDisplay','Thmanyah',sans-serif;font-weight:700;font-size:13.9vh;line-height:1.2}
+  .eid-clock small{font-family:'Thmanyah',sans-serif;font-weight:400;font-size:3.7vh;margin-left:1.8vh;color:var(--es)}
+  .eid-next b{font-weight:500;color:var(--ek)}
+  .eid-next .pt{display:inline-block;margin:0 .35em}
   /* ===== 4.4 the screensaver's designs (#design=; the owner approved them: docs/mockups/saver-designs): «معلومات» (info, the default: the page as it
      always was), «نظيفة» (clean: the clock and the day only), «ساعة كبيرة» (big), «لوحة» (frame: the photo as a framed picture), «خط اليوم» (dayline);
      with any of them a centred bar (#bar=) and the weather's place (#wx=). Sizes in vh: the same place on every screen. ===== */
@@ -2003,6 +2031,7 @@ function tickClock(){
   if(h24) ap.style.display = 'none';   // no ص or م on a 24-hour clock
   else setText(ap, p.h < 12 ? 'ص' : 'م');
   if(CONFIG.yearStrip) renderYearStrip();   // the day may have turned; the clock's width may have changed
+  eidTick();   // 4.5 «تهنئة العيد»
 }
 
 // 4.4 «شكل الساعة: عقارب»: the dial, once; then two attributes a minute, and the bead when the next prayer changes. HandsPlan.java says the same angles for the home
@@ -2630,7 +2659,7 @@ function occasionNow(){
   const now = riyadhParts();
   let val = null, found = {};
   for(let i = 0; i < 400 && !val; i++){
-    const noon = Date.UTC(now.y, now.mo - 1, now.d + i, 12), d = new Date(noon - tzOffsetMs(noon)), h = hijriOf(hijriAt(d));   // the city's noon of each day: steps of 24 hours jump over a day where the clocks change
+    const noon = Date.UTC(now.y, now.mo - 1, now.d + i, 12), d = new Date(noon - tzOffsetMs(noon)), h = houseHijri(dayNo(now.y, now.mo, now.d) + i);   // the city's noon of each day: steps of 24 hours jump over a day where the clocks change
     if(i === 0){
       const o = OCCASIONS.find(o => h.m === o.hm && h.d >= o.hd && h.d < o.hd + o.days);
       if(o){ val = {o, today:true, hy:h.y}; break; }
@@ -2648,8 +2677,144 @@ function occasionNow(){
   return val;
 }
 
-// `raw`: the calendar's own month, without «فرق التاريخ الهجري»
-const hijriMonthNow = raw => hijriOf(raw ? new Date() : hijriAt(new Date())).m;
+// ---- 4.5 «تهنئة العيد»: the eve and the days of both Eids, over the whole screensaver; the home has the same rule in Java (EidRule.java; tests/eid_rule_test.py runs the two side by
+// side). #eid=0: off; #eidoff=1448-10: turned off for that Eid; #eidsaid=YYYY-MM-DD: what they answered to «العيد بكرة؟», the first of Shawwal in this house.
+const dayNo = (y, mo, d) => Math.floor(Date.UTC(y, mo - 1, d, 12) / 864e5), dayOf = n => { const t = new Date(n * 864e5 + 432e5); return [t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()]; };
+const EID_ON = _Q.get('eid') !== '0', EID_OFF = _Q.get('eidoff') || '';
+const EID_SAID = (m => m ? dayNo(+m[1], +m[2], +m[3]) : 0)(/^(\d{4})-(\d{2})-(\d{2})$/.exec(_Q.get('eidsaid') || ''));
+// THE ONE FUNCTION for every card: the Hijri {y, m, d} of a day (dayNo) as this house keeps it: Umm al-Qura's, «فرق التاريخ الهجري», and their own word around the Eid (EidRule.house)
+function houseHijri(n, shift = CONFIG.hijri, said = EID_SAID){
+  const h = hijriDay(...dayOf(n + shift));
+  if(!said || n < said - 1 || n > said + 3 || h.m !== 9 && h.m !== 10) return h;
+  const k = said - (n - h.d + 1);   // an answer that no longer fits the calendar is not used
+  if(h.m === 9 ? k < 29 || k > 30 : Math.abs(k) > 1) return h;
+  if(n === said - 1) return h.m === 9 ? h : {y: h.y, m: 9, d: 30};
+  return {y: h.y, m: 10, d: n - said + 1};
+}
+// {eid: 10 | 12, y, n: which day of it (0 the eve, from Maghrib), first}, or null. The 29th of Ramadan is never the eve by itself: nobody knows yet
+function eidAt(n, min, maghrib, on = EID_ON, off = EID_OFF, shift = CONFIG.hijri, said = EID_SAID){
+  if(!on) return null;
+  const h = houseHijri(n, shift, said), eve = maghrib >= 0 && min >= maghrib;
+  const r = h.m === 10 && h.d <= 3 ? {eid: 10, n: h.d} : h.m === 12 && h.d >= 10 && h.d <= 13 ? {eid: 12, n: h.d - 9}
+    : eve && h.m === 12 && h.d === 9 ? {eid: 12, n: 0} : eve && h.m === 9 && (h.d >= 30 || h.d === 29 && said === n + 1) ? {eid: 10, n: 0} : null;
+  if(!r || h.y + '-' + r.eid === off) return null;
+  r.y = h.y; r.first = n - r.n + 1;
+  return r;
+}
+// their photos side by side, each as wide as its own shape (EidRule.strip): shares of 1; the last one is a photo of ours when theirs do not fill the band
+function eidStrip(shapes, band){
+  const fit = x => Math.max(.5, Math.min(2.2, x));
+  let sum = 0, k = 0;
+  while(k < shapes.length && k < 5 && sum < band * .85) sum += fit(shapes[k++]);
+  const fill = sum < band * .85, all = fill ? band : sum, w = shapes.slice(0, k).map(x => fit(x) / all);
+  return {own: k, w: fill ? w.concat(1 - sum / all) : w};
+}
+const EID_DAYS = {10: ['أول أيام عيد الفطر', 'ثاني أيام عيد الفطر', 'ثالث أيام عيد الفطر'], 12: ['أول أيام عيد الأضحى', 'أول أيام التشريق', 'ثاني أيام التشريق', 'ثالث أيام التشريق']};
+const EID_LOOK = {   // {ground, words, the small line, soft words}
+  10: [['#FBF7EC', '#17150F', '#8A5A12', '#5B5545'], ['#0E1220', '#FFFDF6', '#EBC77F', 'rgba(255,253,246,.72)']],
+  12: [['#F6EBDD', '#1B120D', '#9B3A22', '#5F4B3E'], ['#17100D', '#FFFDF6', '#E9A566', 'rgba(255,253,246,.72)']]};
+const EID_SHOW = 20, EID_ROUND = 30;   // minutes: the greeting, then the usual page until the half hour is over (its cards, and no picture stays on the panel all day)
+let EID_UP = false, EID_TURN = 0, EID_READY = false;
+function eidEdge(e, dark){
+  let s = '';
+  const dia = (x, y, r, c) => `<path fill="${c}" d="M${x} ${y - r}l${r} ${r}l${-r} ${r}l${-r} ${-r}z"/>`, box = (y, h, c) => `<rect y="${y}" width="1920" height="${h}" fill="${c}"/>`;
+  if(e === 10){
+    const g = EID_LOOK[10][dark ? 1 : 0][0], dot = dark ? '#EBC77F' : '#C98A2B';
+    for(let x = 0; x <= 1920; x += 96) s += `<path fill="${g}" d="M${x - 48} 70v-22h12v-16h12v-16h12v-16h24v16h12v16h12v16h12v22z"/>` + (x < 1920 ? dia(x + 48, 34, 9, dot) : '');
+  } else {
+    const [cloth, deep, light, bright] = dark ? ['#5E1F17', '#17100D', '#F6EBDD', '#C8642F'] : ['#8E2F23', '#1B120D', '#F6EBDD', '#D9822B'];
+    s = box(0, 70, cloth) + box(0, 5, deep) + box(8, 3, light) + box(57, 3, light) + box(63, 7, deep);
+    for(let i = 0; i < 40; i++) s += `<path fill="${i % 2 ? deep : bright}" d="M${i * 48} 54l24 -38l24 38z"/>` + dia(i * 48 + 24, 43, 6, light) + dia(i * 48 + 48, 23, 5, light);
+  }
+  return `<svg viewBox="0 0 1920 69" preserveAspectRatio="none" aria-hidden="true">${s}</svg>`;
+}
+// the dawn and the sunrise of tomorrow: today's as the page has them (a source's, or their own minutes), moved by what the sums say the two days differ
+function eidTomorrow(){
+  try{
+    const p = riyadhParts(), x = new Date(Date.UTC(p.y, p.mo - 1, p.d + 1)), min = (t, k) => { const [h, m] = String(t[k]).split(':').map(Number); return h * 60 + m; };
+    const a = computePrayers({y: p.y, mo: p.mo, d: p.d}), b = computePrayers({y: x.getUTCFullYear(), mo: x.getUTCMonth() + 1, d: x.getUTCDate()});
+    return ['Fajr', 'Sunrise'].map(k => { const v = min(DAY_TIMES, k) + min(b, k) - min(a, k); return isNaN(v) ? '' : SD_NAMES[k] + ' ' + fmtTime(Math.floor(v / 60), v % 60); }).filter(Boolean).join(SEP);
+  }catch(e){ return ''; }
+}
+function eidBand(el, e, dark){   // their own photos, else the page's photo as it is now
+  const now = (document.querySelector('.photo') || {style: {}}).style.backgroundImage || '', put = (urls, w) => { el.innerHTML = ''; urls.forEach((u, i) => { const d = document.createElement('i'); d.style.flexGrow = w[i]; d.style.backgroundImage = u; el.appendChild(d); }); };
+  if(!el.children.length) put([now], [1]);
+  const own = ownPhotos().filter((x, k) => !NIGHT_ON || CONFIG.ownDark.includes(k + 1));
+  if(!own.length){ if(el.firstChild.style.backgroundImage !== now) el.firstChild.style.backgroundImage = now; return; }
+  if(el.__turn === EID_TURN) return;
+  el.__turn = EID_TURN;
+  const band = innerWidth / (innerHeight * .589), got = [], most = Math.min(own.length, CONFIG.lowram ? 3 : 5);
+  const next = i => {
+    if(!document.contains(el) || el.__turn !== EID_TURN) return;
+    if(i < most && eidStrip(got.map(g => g[1]), band).w.length > got.length){
+      const im = new Image(), u = own[(EID_TURN * 3 + i) % own.length].url;
+      im.onload = () => { got.push([u, im.naturalWidth / im.naturalHeight]); next(i + 1); };
+      im.onerror = () => next(i + 1);
+      im.src = u;
+      return;
+    }
+    if(!got.length) return;
+    const s = eidStrip(got.map(g => g[1]), band), ours = (NIGHT_ON || dark ? NIGHTS : BGS), urls = got.slice(0, s.own).map(g => g[0]);
+    if(s.w.length > s.own) urls.push(ours[EID_TURN % ours.length].u);
+    put(urls.map(u => `url('${u}')`), s.w);
+  };
+  next(0);
+}
+function eidDate(n, h){
+  const [y, mo, d] = dayOf(n);
+  return gregFmt({timeZone:'UTC', weekday:'long', day:'numeric', month:'long'}).format(new Date(Date.UTC(y, mo - 1, d, 12))).replace('،', '')
+    + (CONFIG.noHijri ? '' : SEP + ar(h.d) + ' ' + (typeof HIJRI_EN !== 'undefined' ? HIJRI_EN : HIJRI_MONTHS)[h.m - 1]);
+}
+function eidTick(){
+  if(!EID_READY || !PAGE_FULL) return;
+  const p = riyadhParts(), n = dayNo(p.y, p.mo, p.d), min = p.h * 60 + p.mi, set = sdMins('Maghrib'), rise = sdMins('Sunrise');
+  const e = CONFIG.occasion && !_Q.get('clean') && !clockOff() && min % EID_ROUND < EID_SHOW ? eidAt(n, min, set == null ? -1 : set) : null;
+  let el = document.querySelector('body > .eid');
+  if(!e){
+    if(!EID_UP) return;
+    EID_UP = false;
+    document.documentElement.classList.remove('eidup');
+    if(el){ el.classList.remove('on'); setTimeout(() => el.remove(), CONFIG.lowram ? 0 : 900); }
+    return;
+  }
+  const dark = !e.n || min < (rise == null ? 360 : rise) || min >= (set == null ? 1080 : set), key = e.eid + (dark ? 'd' : 'l');
+  if(!EID_UP || !el){
+    if(el) el.remove();
+    el = document.createElement('div');
+    el.className = 'eid';
+    el.innerHTML = '<div class="eid-band"></div><div class="eid-ground"></div><div class="eid-in"><div class="eid-say"><div class="eid-over"></div><div class="eid-title"></div><div class="eid-under"></div></div>'
+      + '<div class="eid-now"><div class="eid-date"></div><div class="eid-clock"><span></span><small></small></div><div class="eid-next"></div></div></div>';
+    document.body.appendChild(el);
+    EID_UP = true; EID_TURN++;
+    void el.offsetWidth;
+    el.classList.add('on');
+    setTimeout(() => { if(EID_UP) document.documentElement.classList.add('eidup'); }, CONFIG.lowram ? 0 : 850);   // what is under it is not drawn at all then
+  }
+  const q = c => el.querySelector('.eid-' + c);
+  if(el.__key !== key){
+    el.__key = key;
+    ['--eg', '--ew', '--ek', '--es'].forEach((v, i) => el.style.setProperty(v, EID_LOOK[e.eid][dark ? 1 : 0][i]));
+    const old = el.querySelector('svg');
+    if(old) old.remove();
+    q('ground').insertAdjacentHTML('afterend', eidEdge(e.eid, dark));
+  }
+  eidBand(q('band'), e, dark);
+  let who = '';
+  try{ who = window.UrtvNative && window.UrtvNative.eidName ? String(window.UrtvNative.eidName() || '').trim() : ''; }catch(x){}   // «اسمك في التحية»; the app says none while there are guests
+  const wish = 'كل عام وأنتم بخير' + (who ? SEP + '\u2068' + who + '\u2069' : '');
+  setText(q('over'), e.n ? EID_DAYS[e.eid][e.n - 1] + (e.n === 1 && rise != null && min < rise ? SEP + 'الشروق' + ' ' + fmtTime(Math.floor(rise / 60), rise % 60) : '')
+    : (e.eid === 10 ? 'عيد الفطر' : 'عيد الأضحى') + SEP + eidDate(n + 1, {m: e.eid, d: e.eid === 10 ? 1 : 10}));
+  setText(q('title'), e.n ? 'عيدكم مبارك' : 'بكرة العيد');
+  setText(q('under'), e.n ? wish : eidTomorrow() || wish);
+  const t = timeParts(p.h, p.mi), np = document.getElementById('np');
+  setText(q('date'), eidDate(n, houseHijri(n)));
+  setText(q('clock').firstChild, t.t);
+  setText(q('clock').lastChild, t.u);
+  setHTML(q('next'), np && !np.hidden ? '<b>' + esc(sdText('np-t')) + '</b>' : sdNext());
+}
+
+// `raw`: the calendar's own month, without «فرق التاريخ الهجري» and without the answer to «العيد بكرة؟»
+const hijriMonthNow = raw => { if(raw) return hijriOf(new Date()).m; const p = riyadhParts(); return houseHijri(dayNo(p.y, p.mo, p.d)).m; };
 function tickOccasion(){
   const elL=document.getElementById('occ-label'),
         elD=document.getElementById('occ-days'),
@@ -5698,6 +5863,8 @@ function pixelShift(){
   const [dx,dy] = SHIFT_SEQ[shiftTick];
   const st = document.querySelector('.stage');
   if(st) st.style.transform = `translate(${dx}px,${dy}px)`;
+  const eid = document.querySelector('.eid-in');
+  if(eid) eid.style.transform = `translate(${dx}px,${dy}px)`;
   if(HANDS && !HANDS.box.closest('.stage')) HANDS.box.style.transform = `translate(${dx}px,${dy}px)`;   // the designs that take the clock out of the stage
 }
 
@@ -7488,6 +7655,7 @@ function boot(){
   periodic(loadWeather, 30*60*1000);
   cardTimers();
   designInit();   // 4.4 the screensaver's design (info: nothing changes)
+  setTimeout(() => { EID_READY = true; eidTick(); }, OPENS ? 6000 : 1500);   // 4.5 «تهنئة العيد»: over the finished page, never in the app's opening
   loadSchool();   // «إجازات المدارس»: only with #cd=school
   setTimeout(designTick, 2500);   // once the first prayers, weather and slot are in
   setInterval(applyNight, 60*1000);
