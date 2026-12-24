@@ -269,7 +269,7 @@ public class MatchesActivity extends Activity {
             v.put("snd", (int) r[3]);
             v.put("wh", (int) r[4]);
             try {
-                boolean ok = c.getContentResolver().insert(TASKS, v) != null;
+                boolean ok = HomePage.providerIsOurs(c) && c.getContentResolver().insert(TASKS, v) != null;
                 if (ok) ReminderScheduler.schedule(c);   // the home's card and the alarm, as a task with a time from the phone
                 return ok;
             } catch (RuntimeException e) {

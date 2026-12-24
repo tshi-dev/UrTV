@@ -128,6 +128,7 @@ python3 tests/home_nudge_test.py   # «خلّ تلفزيونك يفتح على U
 python3 tests/look_tweaks_test.py   # «اللون والتحكم»: accents, tray strength, wallpaper dimming, focus style
 python3 tests/photo_dim_test.py   # 4.4: the photo's darkness is --pdim, never the colour --dim (an opacity read from a colour is 1: a solid black photo)
 python3 tests/security_43_test.py   # 4.3 security and speed round
+python3 tests/provider_ours_test.py   # R-789: photos, tasks and settings go only to our own screensaver app
 python3 tests/appearance_test.py   # the look and backgrounds page
 python3 tests/sync_look_test.py   # 4.3 «توحيد المظهر»: one material for the home's upper buttons, cards and apps bar in every look; off, each on its own
 python3 tests/home_packs_test.py   # photo packs on the home, shuffled

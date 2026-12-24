@@ -38,7 +38,7 @@ public final class UpdateChannel {
     }
 
     private static String ask(Context c) {
-        try (Cursor cur = c.getContentResolver().query(Uri.parse("content://sa.urtv.screensaver.config"), null, null, null, null)) {
+        try (Cursor cur = !sa.urtv.home.PhoneApps.saverIsOurs(c) ? null : c.getContentResolver().query(Uri.parse("content://sa.urtv.screensaver.config"), null, null, null, null)) {
             if (cur != null && cur.moveToFirst()) {
                 int i = cur.getColumnIndex("update_channel");
                 if (i >= 0) {

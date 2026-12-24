@@ -314,7 +314,7 @@ final class ConfigSnapshot {
         String homeBg = "photos", homeClock = "plain", appsStyle = "frame", glassSize = "100", glassRows = "1", appsAlign = "center";
         boolean uiSmooth = false;
         String homePanel = null, homePanels = null, layoutSaid = null, cardFit = null;
-        try (Cursor cur = c.getContentResolver().query(URI, null, null, null, null)) {
+        try (Cursor cur = !HomePage.providerIsOurs(c) ? null : c.getContentResolver().query(URI, null, null, null, null)) {
             if (cur != null && cur.moveToFirst()) {
                 fragment = cur.getString(0);
                 homePanel = cur.getColumnCount() > 1 ? cur.getString(1) : null;

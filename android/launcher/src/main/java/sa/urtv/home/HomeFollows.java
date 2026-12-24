@@ -46,7 +46,7 @@ final class HomeFollows {
         List<String> teams = list(c, "teams"), leagues = list(c, "leagues");
         if (teams.isEmpty() && leagues.isEmpty()) return;
         String frag = null;
-        try (Cursor cur = c.getContentResolver().query(CONFIG, null, null, null, null)) {
+        try (Cursor cur = !HomePage.providerIsOurs(c) ? null : c.getContentResolver().query(CONFIG, null, null, null, null)) {
             if (cur != null && cur.moveToFirst()) frag = cur.getString(0);
         } catch (RuntimeException e) { return; }
         if (frag == null) return;   // missing, or signed with another key: kept here
@@ -69,7 +69,7 @@ final class HomeFollows {
     /** the screensaver's answer: null when it is missing or older (the method is not there), else its "ok" */
     static Boolean call(Context c, String method, String arg) {
         try {
-            Bundle out = c.getContentResolver().call(CONFIG, method, arg, null);
+            Bundle out = !HomePage.providerIsOurs(c) ? null : c.getContentResolver().call(CONFIG, method, arg, null);
             return out == null || !out.containsKey("ok") ? null : out.getBoolean("ok");
         } catch (RuntimeException e) {
             return null;
