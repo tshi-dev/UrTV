@@ -53,7 +53,7 @@ check("no backup, report or other page takes them", not takers, takers)
 check("it reads that day's cards only", "EidGifts.read(prefs(this).getString(KEPT, \"\"), day)" in page and "today() != day" in body(page, "protected void onResume()"))
 forget = body(page, "static void forget(")
 check("the home takes the cards of another day away, once a day and off the UI thread", "remove(KEPT)" in forget and re.search(r"day != swept.*swept = day;.*io\(\)\.execute\(\(\) -> EidGiftsActivity\.forget\(a, day\)\)", home) is not None, forget)
-check("and does it before it looks whether it is an Eid at all", home.index("EidGiftsActivity.forget") < home.index("if (now.what == EidRule.NONE)"))
+check("and does it before it looks whether it is an Eid at all", home.index("EidGiftsActivity.forget") < home.index("if (now.what == EidRule.NONE "))
 
 # ---- who
 manifest = (ROOT / "android/launcher/src/main/AndroidManifest.xml").read_text(encoding="utf-8")

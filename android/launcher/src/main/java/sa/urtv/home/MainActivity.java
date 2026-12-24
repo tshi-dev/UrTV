@@ -482,8 +482,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onStop() {
         shown = false;
-        away = true;
         if (homeLook != null) homeLook.finishNow();   // a cover still up when the screen was left: the change is complete, nothing to fade
+        away = true;
         if (guests != null && guestsAside) guestsFront(true);   // back from an app: the guests' screen again
         watchAside = false;   // and the moon's page (its look is at the return)
         if (watch != null || guests != null) settle();
