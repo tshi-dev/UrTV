@@ -42,7 +42,7 @@ final class GuestsMask {
         app.sendBroadcast(new android.content.Intent(Prefs.CHANGED).setPackage(app.getPackageName()));
     }
 
-    private static boolean homeHere(Context c) {
+    static boolean homeHere(Context c) {
         try { c.getPackageManager().getPackageInfo("sa.urtv.home", 0); return true; } catch (android.content.pm.PackageManager.NameNotFoundException e) { return false; }
     }
 

@@ -1,0 +1,102 @@
+// tests/eid_test.py writes these files beside EidMask.java and GuestsMask.java as they are: only as much Android as the two ask for, and a home that answers, is away or is not installed.
+=== android/content/Context.java
+package android.content;
+public class Context {
+    public static final int MODE_PRIVATE = 0;
+    public Context getApplicationContext() { return this; }
+    public SharedPreferences getSharedPreferences(String n, int m) { return SharedPreferences.ONE; }
+    public void sendBroadcast(Intent i) { }
+    public String getPackageName() { return "sa.urtv.screensaver"; }
+    public android.content.pm.PackageManager getPackageManager() { return new android.content.pm.PackageManager(); }
+    public ContentResolver getContentResolver() { return new ContentResolver(); }
+}
+=== android/content/Intent.java
+package android.content;
+public class Intent { public Intent(String a) { } public Intent setPackage(String p) { return this; } }
+=== android/content/SharedPreferences.java
+package android.content;
+public class SharedPreferences {
+    static final SharedPreferences ONE = new SharedPreferences();
+    private final java.util.Map<String, Object> m = new java.util.concurrent.ConcurrentHashMap<>();
+    public String getString(String k, String d) { Object v = m.get(k); return v == null ? d : (String) v; }
+    public int getInt(String k, int d) { Object v = m.get(k); return v == null ? d : (Integer) v; }
+    public Editor edit() { return new Editor(); }
+    public class Editor { public Editor putString(String k, String v) { m.put(k, v); return this; } public Editor putInt(String k, int v) { m.put(k, v); return this; } public void apply() { } }
+}
+=== android/content/ContentResolver.java
+package android.content;
+public class ContentResolver {
+    /** 0 the home answers {@link #words}; 1 no provider now (it is being updated, or could not start); 2 it is not on this TV; 3 an older home: no such column; 4 it fails */
+    public static volatile int home;
+    public static volatile String words = "";
+    public static volatile int asks;
+    public android.database.Cursor query(android.net.Uri u, String[] a, String b, String[] c, String d) {
+        try {
+            if (home == 4) throw new SecurityException("no");
+            return home == 1 || home == 2 ? null : new android.database.Cursor(home == 3 ? null : words);
+        } finally { asks++; }
+    }
+}
+=== android/content/pm/PackageManager.java
+package android.content.pm;
+public class PackageManager {
+    public static class NameNotFoundException extends Exception { }
+    public Object getPackageInfo(String p, int f) throws NameNotFoundException { if (android.content.ContentResolver.home == 2) throw new NameNotFoundException(); return this; }
+}
+=== android/database/Cursor.java
+package android.database;
+public class Cursor {
+    private final String v;
+    public Cursor(String v) { this.v = v; }
+    public boolean moveToFirst() { return true; }
+    public int getColumnIndex(String c) { return v == null ? -1 : 0; }
+    public String getString(int i) { return v; }
+    public int getInt(int i) { return Integer.parseInt(v); }
+    public void close() { }
+}
+=== android/net/Uri.java
+package android.net;
+public class Uri { public static Uri parse(String s) { return new Uri(); } }
+=== android/os/SystemClock.java
+package android.os;
+public class SystemClock { public static volatile long now = 1_000_000; public static long elapsedRealtime() { return now; } }
+=== sa/urtv/screensaver/Prefs.java
+package sa.urtv.screensaver;
+class Prefs { static final String CHANGED = "c"; }
+=== sa/urtv/screensaver/EidMaskRun.java
+package sa.urtv.screensaver;
+import android.content.ContentResolver;
+public class EidMaskRun {
+    /** the page's words a minute later, when the home has been asked again and its answer is kept */
+    static String later(int home, String words) throws Exception {
+        android.content.Context c = new android.content.Context();
+        ContentResolver.home = home; ContentResolver.words = words;
+        android.os.SystemClock.now += 61_000;
+        int was = ContentResolver.asks;
+        EidMask.fragment(c);
+        for (int i = 0; i < 400 && ContentResolver.asks == was; i++) Thread.sleep(5);
+        Thread.sleep(60);
+        return EidMask.fragment(c);
+    }
+    static String guests(int home, String words) throws Exception {
+        android.content.Context c = new android.content.Context();
+        ContentResolver.home = home; ContentResolver.words = words;
+        int was = ContentResolver.asks;
+        GuestsMask.on(c);
+        for (int i = 0; i < 400 && ContentResolver.asks == was; i++) Thread.sleep(5);
+        Thread.sleep(60);
+        return String.valueOf(GuestsMask.on(c));
+    }
+    public static void main(String[] a) throws Exception {
+        String said = "eidoff=1448-10&eidsaid=2027-03-10";
+        System.out.println("said\t" + later(0, said));
+        System.out.println("away\t" + later(1, ""));
+        System.out.println("fails\t" + later(4, ""));
+        System.out.println("changed\t" + later(0, "eid=0"));
+        System.out.println("away2\t" + later(1, ""));
+        System.out.println("older\t" + later(3, ""));
+        later(0, said);
+        System.out.println("gone\t" + later(2, ""));
+        System.out.println("guests\t" + guests(0, "1") + guests(1, "0") + guests(2, "0"));
+    }
+}
