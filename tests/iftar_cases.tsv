@@ -1,0 +1,38 @@
+# now (the city's, UTC+3)	fajr	maghrib	hijri month	lead	suhoor	expected	note   (4.5 «رمضان في البيت»: IftarPlan.java and template.html iftarPhase on the same cases; - for no time or nothing up)
+2027-02-19 17:33:59	05:09	17:49	9	15	0	-	one second before the 15 minutes: nothing
+2027-02-19 17:34:00	05:09	17:49	9	15	0	iftar 15:00	the 15 minutes begin
+2027-02-19 17:44:47.5	05:09	17:49	9	15	0	iftar 04:13	a started second is whole
+2027-02-19 17:48:00	05:09	17:49	9	15	0	iftar 01:00	a minute is still written in full
+2027-02-19 17:48:00.4	05:09	17:49	9	15	0	iftar 01:00	the same second
+2027-02-19 17:48:01	05:09	17:49	9	15	0	last 59	the last minute: the seconds alone
+2027-02-19 17:48:59.9	05:09	17:49	9	15	0	last 1	never 0 before the adhan
+2027-02-19 17:49:00	05:09	17:49	9	15	0	after	Maghrib
+2027-02-19 17:51:00	05:09	17:49	9	15	0	after	a TV turned on two minutes after Maghrib: the calm line, no countdown
+2027-02-19 17:58:59	05:09	17:49	9	15	0	after	the calm line's last second
+2027-02-19 17:59:00	05:09	17:49	9	15	0	-	ten minutes after: the TV is as it was
+2027-02-19 17:44:00	05:09	17:49	9	5	0	iftar 05:00	5 minutes
+2027-02-19 17:43:59	05:09	17:49	9	5	0	-	5 minutes: not a second before
+2027-02-19 17:19:00	05:09	17:49	9	30	0	iftar 30:00	30 minutes
+2027-02-19 17:44:00	05:09	17:49	9	0	0	-	off
+2027-02-19 17:50:00	05:09	17:49	9	0	0	-	off: no line after it either
+2027-02-19 12:00:00	05:09	17:49	9	15	30	-	noon
+2027-02-07 17:44:00	05:09	17:49	8	15	30	-	the night before day 1 has no iftar (still Shaaban)
+2027-02-08 17:44:00	05:09	17:49	9	15	0	iftar 05:00	the first evening, 1 Ramadan
+2027-03-08 17:55:00	04:52	18:01	9	15	0	iftar 06:00	the last evening of 29 days
+2027-03-09 17:55:00	04:51	18:01	10	15	30	-	the day after 29: Shawwal, nothing
+2030-02-03 17:35:00	05:12	17:40	9	15	0	iftar 05:00	the last evening of 30 days
+2030-02-04 17:35:00	05:12	17:40	10	15	30	-	the day after 30: nothing
+2031-06-20 18:35:00	03:33	18:45	9	15	0	iftar 10:00	a summer's times
+2031-06-20 17:49:00	03:33	18:45	9	15	0	-	the winter's minute in summer: nothing
+2027-02-19 04:39:00	05:09	17:49	9	15	30	suhoor 30:00	suhoor: the 30 minutes begin
+2027-02-19 04:38:59	05:09	17:49	9	15	30	-	not a second before
+2027-02-19 05:08:30	05:09	17:49	9	15	30	suhoor 00:30	suhoor: its last minute stays minutes and seconds
+2027-02-19 05:09:00	05:09	17:49	9	15	30	-	Fajr: nothing after it
+2027-02-19 04:39:00	05:09	17:49	9	15	0	-	suhoor is off as a rule
+2027-02-19 04:39:00	05:09	17:49	9	0	30	suhoor 30:00	suhoor without the iftar's
+2027-02-08 04:39:00	05:09	17:49	9	15	30	suhoor 30:00	the first night's end is the first suhoor
+1970-01-01 17:44:00	05:09	17:49	9	15	30	-	a clock that was never set (1970)
+2024-03-15 17:44:00	05:09	17:49	9	15	30	-	a clock of the factory's year, even in its Ramadan
+2027-02-19 17:44:00	05:09	-	9	15	30	-	no times: nothing
+2027-02-19 17:44:00	-	17:49	9	15	30	-	no Fajr: nothing
+2027-02-19 17:44:00	17:49	05:09	9	15	30	-	times that cannot be: nothing
