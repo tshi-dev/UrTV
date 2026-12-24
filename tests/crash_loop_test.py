@@ -29,7 +29,7 @@ check("the process's start is counted first in HomeApp (before anything that cou
 dies = store.split("Thread.setDefaultUncaughtExceptionHandler((t, e) -> {")[1].split("\n        });")[0]
 count = store.split("static void crash(Context app) {")[1].split("\n    }\n")[0]
 check("a crash is written at once (synced) before the process is taken down",
-      ".crashed(now(), asked); state = s; }" in count and "synchronized (FILE_LOCK) { write(app, s); }" in count and "o.getFD().sync();" in store
+      ".crashed(now(), asked && !passed); state = s; }" in count and "synchronized (FILE_LOCK) { write(app, s); }" in count and "o.getFD().sync();" in store
       and dies.index("crash(app);") < dies.index("killProcess(") < dies.index("prev.uncaughtException(t, e)"))
 mc = main.split("protected void onCreate(Bundle b) {\n        CrashLoopStore.asked = true;   // R-713\n        super.onCreate(b);")[1]
 check("MainActivity asks first (R-713: before the door too, a home that dies on its way through it was never seen): in safe mode it opens SafeActivity and finishes, building nothing; a page that does not open leaves the home",

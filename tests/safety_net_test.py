@@ -29,7 +29,7 @@ check("R-713: the home tells when it leaves the front, only in its first minute,
 ex = part(store, "private static void exits(Context app) {", "/** MainActivity.onCreate")
 check("R-713: Android 11 and newer: a crash outside Java and «not answering» count as the low-memory kill does; closed by the person or an update takes back what was concluded; a Java crash is not counted twice",
       all(w in ex for w in ("REASON_CRASH_NATIVE", "REASON_ANR", "REASON_USER_REQUESTED", "REASON_USER_STOPPED", "CrashLoop::lastEndWasFine")) and "REASON_CRASH |" not in ex and "REASON_CRASH;" not in ex)
-check("R-713: the home counts from the first line of its screen", "CrashLoopStore.asked = true;" in main and main.index("CrashLoopStore.asked = true;") < main.index("super.onCreate(b);") and ".crashed(now(), asked);" in store)
+check("R-713: the home counts from the first line of its screen", "CrashLoopStore.asked = true;" in main and main.index("CrashLoopStore.asked = true;") < main.index("super.onCreate(b);") and ".crashed(now(), asked && !passed);" in store)
 check("R-713: a start step that throws anything (also an Error) is held on its own; after three deaths before any screen the home starts without its extras, but with its watch and its focus guard",
       "catch (RuntimeException e) { startStep(" not in app and app.index("StuckWatch.start(this)") < app.index("FocusGuard.start(this)") < app.index("if (CrashLoopStore.bare(this))") < app.index("        parts(this);") and "MuteKeep.start(app)" in part(app, "private static void parts(Application app) {", "\n    }\n"))
 
@@ -90,6 +90,9 @@ check("R-719: the end of the rest is told to the add-on, which does not ask agai
 check("R-749: the page made again by Android long after, under a home that is well: it goes, nothing of ours is ended; a home that came back while the storage was cleaned is ended once more, its count is old",
       safe.index("if (again && HomeCare.homeRuns(app) && !CrashLoopStore.failed(app)) { on(mine, this::finish); return; }") < safe.index("HomeCare.plan(app, home, tried)")
       and part(care, "public static long repair(Context c) {", "\n    }\n").count("Rescue.endHome(c);") == 1)
+check("R-762: a start that only passed Home on is not the home's failed try: a death in it counts as one before any screen; the next home that opens counts again",
+      ".crashed(now(), asked && !passed);" in store and "if (bareStart && !asked) page(app, true);" in store and "passed = false;" in part(store, "static void opened(Context c) {", "\n    }\n")
+      and main.index("CrashLoopStore.passed = true;") > main.index("if (sa.urtv.home.setup.HomeDoor.handled(this, getIntent())) {") and main.index("CrashLoopStore.passed = true;") < main.index("CrashLoopStore.opened(this);"))
 ag = part(store, "static void again(Context c, long lightMs) {", "\n    }\n")
 check("R-762: …and so after every repair, rest and «try ours»: the new count is written, a home that came back meanwhile is ended, and what it wrote is written over; nobody else writes that count",
       ag.count("write(c, fresh);") == 2 and ag.index("write(c, fresh);") < ag.index("HomeCare.end(c);") < ag.rindex("write(c, fresh);")

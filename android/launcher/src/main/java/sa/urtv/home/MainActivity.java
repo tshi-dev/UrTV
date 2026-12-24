@@ -275,6 +275,7 @@ public class MainActivity extends Activity {
         }
         if (sa.urtv.home.setup.HomeDoor.handled(this, getIntent())) {   // 4.4: our home may not be this TV's home now (HomeTrust): the TV's own was opened, nothing is drawn here
             safeRedirect = true;
+            CrashLoopStore.passed = true;   // R-762
             finish();
             return;
         }
