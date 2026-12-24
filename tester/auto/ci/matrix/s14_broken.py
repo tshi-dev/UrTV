@@ -252,6 +252,22 @@ def old_web_view():
     return not re.search(r"Current WebView package[^:]*: \(([\w.]+)", out("dumpsys webviewupdate"))
 
 
+def clock_there():
+    """the light home's big digits: near-white in the middle of the screen, where nothing else of it is (R-765); the share of it in percent"""
+    raw = subprocess.run(["adb", "exec-out", "screencap"], capture_output=True, timeout=60).stdout
+    if len(raw) < 20:
+        return -1.0
+    w, h = struct.unpack("<II", raw[:8])
+    head = len(raw) - w * h * 4
+    n = white = 0
+    for y in range(int(h * .15), int(h * .6), 6):
+        for x in range(int(w * .3), int(w * .7), 6):
+            at = head + (y * w + x) * 4
+            n += 1
+            white += min(raw[at], raw[at + 1], raw[at + 2]) > 225
+    return 100 * white / max(n, 1)
+
+
 def run():
     if "com.android.sdksetup" in others():   # a TV at home had its first run: this image's helper for it answers Home until it ran once, then turns itself off
         out("am start -W -n com.android.sdksetup/.DefaultActivity", 30)
@@ -297,6 +313,9 @@ def run():
     ours = lambda f: f == MAIN
     back = ours if kept else lambda f: ours(f) or own(f)   # where nothing brings ours back, the TV's own home is a good picture too
     case("crash, only the full home", "crash create full", 120, back, "ours again by itself, the light one", 25)
+    if front() == MAIN:
+        there = clock_there()
+        result("14 the light home has its clock", "PASS" if there > 1 else "FAIL", f"near-white in the middle: {there:.1f} percent")
     case("crash at every start", "crash create always", 180, own, where, 25)
     dump("14-crash-at-every-start-end")
     device("after-every-start")
