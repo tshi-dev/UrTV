@@ -57,7 +57,7 @@ check("R-632: an older home (no such provider in the installed app, ours, turned
       and "p.applicationInfo.enabled" in ask and "own.equals(SignDigest.of(this, HOME_PKG))" in ask and "MATCH_DISABLED_COMPONENTS" in ask and "if (olderYes) { starting = true; olderOver(); trusted(); }" in svc)
 check("R-610: the TV's own home that came before our home's first word is looked at again when the word comes, once, and only while it is still in front",
       "if (said) { if (early && mayTake() && watchOn(this) && (wanted(this) || oursChosen())) bringOurs(21); starting = early = false; }" in svc and "early = starting && homeScreen && !bring && !watch.paused(now);" in svc
-      and "if (!keyboard) { lastPkg = pkg; early = false; }" in svc and "starting = true;" in svc.split("void onServiceConnected()")[1][:1600])
+      and "if (!keyboard) { lastPkg = pkg; early = false; toldOurs = HomeWatch.toldOurs(" in svc and "starting = true;" in svc.split("void onServiceConnected()")[1][:1600])
 words, ext, bridge, act = text(HOME / "ExtrasWords.java"), text(HOME / "Extras.java"), text(HOME / "ExtrasBridge.java"), text(HOME / "ExtrasActivity.java")
 gradle = text(ROOT / "android/extras/build.gradle")
 
@@ -146,6 +146,11 @@ check("4.4 review F9: the offer asks the add-on on a thread when it resumes and 
 svc = (ROOT / "android/extras/src/main/java/sa/urtv/home/ExtrasA11yService.java").read_text(encoding="utf-8")
 look = svc[svc.index("    private void lookBrought(final String before) {"):].split("\n    }\n")[0]
 check("R-702: after a bring the front is looked at again, off the screen's thread, only its package; it is seen twice before ours comes, and no look is left when the screen goes off or the service ends",
-      "for (int ms : HomeWatch.LOOKS_MS) main.postAtTime(() -> lookBrought(null), BROUGHT_LOOK," in svc and "LOOKS.execute(" in look and "watch.untold(" in look and "if (seen.equals(before)) bringOurs(25);" in look and "else if (before == null) main.postAtTime(() -> lookBrought(seen), BROUGHT_LOOK," in look
+      "for (int ms : HomeWatch.LOOKS_MS) main.postAtTime(() -> lookBrought(null), BROUGHT_LOOK," in svc and "LOOKS.execute(" in look and "watch.untold(" in look and "if (seen.equals(before)) { if (bringOurs(25)) lookedAt =" in look and "else if (before == null) main.postAtTime(() -> lookBrought(seen), BROUGHT_LOOK," in look
       and "getText" not in look and svc.count("main.removeCallbacksAndMessages(BROUGHT_LOOK);") == 3)
+event = svc[svc.index("    @Override public void onAccessibilityEvent("):].split("\n    }\n")[0]
+later = svc[svc.index("    private void lookLater() {"):].split("\n    }\n")[0]
+check("R-705: every coming of our home (by Android's Home too) starts the looks, not only our own bring; ours that came by a look starts none for a while, and a TV without a home of its own is never looked at",
+      "HomeWatch.ours(pkg, cls, HOME_PKG, SAVER_PKG)) lookLater();" in event and event.count("lookLater();") == 2 and "toldOurs = HomeWatch.toldOurs(toldOurs, pkg, cls," in event
+      and "stockPackages.isEmpty() || lookedAt > 0 && up - lookedAt < HomeWatch.LOOK_REST_MS" in later and "if (running != this || !toldOurs || !watchOn(this) || !mayTake() || !screenOn()) return;" in look)
 sys.exit(1 if failed else 0)
