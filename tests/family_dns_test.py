@@ -91,10 +91,10 @@ check("R-712: the switch without its permission asks the TV for it over the app'
       "canWriteSecure()) { askPermission(); return; }" in page and "SecureAsk.start(this," in ask and "canWriteSecure()) toggle();" in ask and all("SecureAsk." + w + ":" in ask for w in ("REFUSED", "NO_ADB", "NOT_ALLOWED", "BUSY"))
       and "new Thread(() -> {" in sec and "dock.sh" not in page.split("public class")[1] and '"pm grant " + app.getPackageName() + " android.permission.WRITE_SECURE_SETTINGS"' in sec)
 check("R-712: the family PIN comes before the switch, on and off; a filter set from the computer is left alone before anything is asked; the page never stays on «asking» (one state for every page, looked at each second)",
-      'PinGuard.confirm(this, "تصفية المواقع (DNS)", this::toggle, () -> { });' in page and "press(); } });" in page and "toggle(); } });" not in page and "if (nothingToDo()) { refresh(); return; }" in page
+      'PinGuard.confirm(this, "تصفية المواقع (DNS)", this::toggle, () -> { });' in page and "press(); } });" in page and "toggle(); } });" not in page and "if (nothingToDo()) { refresh(); return; }" in page and "if (perm == NO_WAY) { askPermission(); return; }" in page
       and "if (sa.urtv.home.setup.SecureAsk.asking()) {" in page and page.count("handler.postDelayed(poll, 1000);") == 2)
 check("R-712: a Cancel ends the wait, the screensaver is held back over the TV's question, and one asks at a time, never while the setup runs",
-      "SetupRunner.CANCEL_GRACE_MS" in sec and "SaverHold.begin(app);" in sec and "SaverHold.end();" in sec and "if (asking) return false;" in sec and "SetupRunner.get().running()) return BUSY;" in sec
+      "SetupRunner.CANCEL_GRACE_MS" in sec and "SecureAsk.waiting(); SaverHold.begin(app);" in sec and "SecureAsk.cancelled() || SetupRunner.get().running();" in sec and "SaverHold.end();" in sec and "if (asking) return false;" in sec and "SetupRunner.get().running()) return BUSY;" in sec
       and "SecureAsk.focus(has);" in page)
 check("R-712: only the person's press gives it (docs/FEATURES.md promises so): the setup never does, and nothing else asks for it",
       "WRITE_SECURE_SETTINGS" not in engine and sum(p.read_text(encoding="utf-8").count("SecureAsk.start(") for p in (ROOT / "android").glob("*/src/main/java/**/*.java")) == 1)

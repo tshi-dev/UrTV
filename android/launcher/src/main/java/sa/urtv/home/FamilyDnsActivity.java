@@ -73,6 +73,7 @@ public class FamilyDnsActivity extends Activity {
     /** the family PIN first, where one is set: a child neither turns the filter off nor gives this app the TV's permission */
     private void press() {
         if (nothingToDo() || perm == REFUSED) return;
+        if (perm == NO_WAY) { askPermission(); return; }   // only opens «إعداد تلفزيوني», which asks for the PIN itself
         PinGuard.confirm(this, "تصفية المواقع (DNS)", this::toggle, () -> { });
     }
 

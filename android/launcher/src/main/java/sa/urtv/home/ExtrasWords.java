@@ -66,7 +66,7 @@ public final class ExtrasWords {
      * home to heal it now (A11yHeal, after its settle, on a thread); answers at once.
      */
     public static final String HEAL = "heal";
-    /** R-711: is our home the page with the keys to the TV now (resumed)? A window of the TV's own home over it is then no page, but something the person opened */
+    /** R-711: is a page of our home's app the resumed one now? A window of the TV's own home over it is then no page, but something the person opened */
     public static final String HOME_FRONT = "home_front";
     public static final String HOME_ROLE = "home_role", ROLE_OURS = "ours", ROLE_NOT = "not", ROLE_UNKNOWN = "unknown";
     /**

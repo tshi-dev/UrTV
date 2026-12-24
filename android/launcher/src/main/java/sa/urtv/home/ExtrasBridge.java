@@ -70,7 +70,7 @@ public class ExtrasBridge extends ContentProvider {
                 out.putString(ExtrasWords.RESULT, Extras.homeRole(c));
                 break;
             case ExtrasWords.HOME_FRONT:
-                out.putBoolean(ExtrasWords.RESULT, MainActivity.inFront());
+                out.putBoolean(ExtrasWords.RESULT, Front.is());
                 break;
             case ExtrasWords.HEAL:   // beta 2: the add-on was just replaced; its service bound again by the home's heal (the call returns at once)
                 A11yHeal.healSoon(c, "fix-addon-replaced");

@@ -59,8 +59,8 @@ public final class SecureAsk {
     private static int ask(final Context app) {
         if (SetupRunner.get().running()) return BUSY;
         try (SetupSession s = SetupSession.openAny(app, 60_000, new AdbClient.Approval() {
-            @Override public void waiting() { SaverHold.begin(app); SecureAsk.waiting(); }   // no screensaver over the TV's question
-            @Override public boolean cancelled() { return SecureAsk.cancelled(); }
+            @Override public void waiting() { SecureAsk.waiting(); SaverHold.begin(app); }   // (first the time: the hold writes to the disk) no screensaver over the TV's question
+            @Override public boolean cancelled() { return SecureAsk.cancelled() || SetupRunner.get().running(); }   // the setup was started meanwhile: it has the TV's question now
         }, line -> { })) {
             return s.run("pm grant " + app.getPackageName() + " android.permission.WRITE_SECURE_SETTINGS").code == 0 ? GIVEN : REFUSED;
         } catch (Exception e) {

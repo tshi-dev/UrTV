@@ -7113,8 +7113,6 @@ public class MainActivity extends Activity {
     /** the home in front (onResume to onPause), for keyFromService */
     private static java.lang.ref.WeakReference<MainActivity> front = new java.lang.ref.WeakReference<>(null);
 
-    static boolean inFront() { MainActivity a = front.get(); return a != null && a.resumed && !a.isDestroyed(); }
-
     /** TypeService saw the Settings key while this home is in front, on a TV whose system keeps it from us (SettingsKey.TO_HOME): our key path */
     static void keyFromService(KeyEvent e) {
         MainActivity a = front.get();
