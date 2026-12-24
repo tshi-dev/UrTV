@@ -66,6 +66,8 @@ public class KhatmaActivity extends MiniPage {
     /** the last press of this visit, turned round */
     private String[] back;
     private int waiting;
+    /** the ended khatma and the name taken out that one press still brings back */
+    private KhatmaRule.Gone gone = new KhatmaRule.Gone();
 
     private final BroadcastReceiver changed = new BroadcastReceiver() {   // a phone changed it (KhatmaCall says so to the home and to this page)
         @Override public void onReceive(Context c, Intent i) { if (waiting == 0) send(null); }
@@ -142,8 +144,10 @@ public class KhatmaActivity extends MiniPage {
         if (how != null && !g.ok()) { back = null; toast(sorry(g, words)); }
         if (KhatmaRule.OK.equals(g.word) && "name".equals(how)) chosen = g.who;
         if (KhatmaRule.OK.equals(g.word) && "share".equals(how)) shared(g.state);
+        if (KhatmaRule.OK.equals(g.word) && "drop".equals(how)) back = new String[] {"undrop", "who", value(words, "who")};
         if (waiting > 0) return;   // more of ours is on its way: the last answer has it all
         state = g.state;
+        gone = g.gone;
         past = g.past;
         if (how == null) known = g.known;
         draw();
@@ -292,6 +296,8 @@ public class KhatmaActivity extends MiniPage {
         go.bare(S.t("ابدأوا ختمة"));
         go.setOnClickListener(v -> { back = null; at = 0; send("start"); });
         col.addView(go, row(156, 24));
+        final String ended = gone.khatma(state);
+        if (!ended.isEmpty()) col.addView(button(S.t("رجّعوا الختمة اللي أنهيتوها"), () -> { if (waiting == 0) send("unstop", "id", ended); }), row(92, 24));
         LinearLayout who = new LinearLayout(this);
         who.setOrientation(LinearLayout.VERTICAL);
         who.setLayoutDirection(Dir.layout());
@@ -430,6 +436,8 @@ public class KhatmaActivity extends MiniPage {
         StringBuilder key = new StringBuilder().append(mode).append(me());
         for (KhatmaRule.Person p : state.people) key.append('|').append(p.id).append(p.name);
         if (mode == EMPTY) for (String k : known) key.append("|+").append(k);
+        final KhatmaRule.Person out = state.people.size() < KhatmaRule.PEOPLE && !(mode == GRID_MODE && back != null && back[0].equals("undrop")) ? gone.name(state) : null;   // «تراجع» is there for it
+        if (out != null) key.append("|-").append(out.name);
         if (chips.getChildCount() > 0 && chipsAre.contentEquals(key)) return;
         chipsAre = key.toString();
         View was = chips.getFocusedChild();
@@ -441,6 +449,7 @@ public class KhatmaActivity extends MiniPage {
             chip(KhatmaCall.name(state, p.id), "p" + p.id, mine, () -> { if (mode == GRID_MODE && p.id != me()) { chosen = p.id; chips(); hint(getCurrentFocus()); } else askEdit(p); });
         }
         if (mode == EMPTY) for (final String k : known) if (state.people.size() < KhatmaRule.PEOPLE && !there(k)) chip("+ " + k, "k" + k, false, () -> { if (waiting == 0) send("name", "name", k); });   // a quick double press is one name
+        if (out != null) chip(S.t("رجّعوا %s", out.name), "back", false, () -> { if (waiting == 0) send("undrop", "who", String.valueOf(out.id)); });
         if (state.people.size() < KhatmaRule.PEOPLE) chip(S.t("+ اسم"), "+", false, this::askName);
         if (tag == null) return;
         View to = chips.findViewWithTag(tag);
@@ -480,6 +489,7 @@ public class KhatmaActivity extends MiniPage {
     private void askName() {
         Ask q = new Ask(this, R.drawable.ic_khatma, S.t("اسم جديد"), S.t("اكتبوه مثل ما تنادونه في البيت"));
         final EditText f = q.field("", S.t("الاسم"));
+        f.setFilters(new android.text.InputFilter[] {new android.text.InputFilter.LengthFilter(KhatmaRule.NAME)});
         q.answer(S.t("أضيفوه"), () -> {
             if (KhatmaRule.clean(f.getText().toString()).isEmpty()) { toast(S.t("اكتبوا الاسم أول")); return false; }
             send("name", "name", f.getText().toString());
@@ -491,6 +501,7 @@ public class KhatmaActivity extends MiniPage {
         final String who = String.valueOf(p.id);
         Ask q = new Ask(this, R.drawable.ic_khatma, KhatmaCall.name(state, p.id), S.t("إذا انشال الاسم، أجزاؤه اللي ما خلصت ترجع فاضية"));
         final EditText f = q.field(p.name, S.t("الاسم"));
+        f.setFilters(new android.text.InputFilter[] {new android.text.InputFilter.LengthFilter(KhatmaRule.NAME)});
         q.answer(S.t("احفظ"), () -> {
             if (KhatmaRule.clean(f.getText().toString()).isEmpty()) { toast(S.t("اكتبوا الاسم أول")); return false; }
             change("rename", "who", who, "name", f.getText().toString());
@@ -593,7 +604,7 @@ public class KhatmaActivity extends MiniPage {
             else what = S.t("خلص، وضغطة ترجّعه مثل ما كان");
             said = S.t("الجزء %s", KhatmaCall.digits(n)) + " " + begins(n) + ". " + what;
         } else if (v != null && chips.indexOfChild(v) >= 0) {
-            said = "+".equals(v.getTag()) ? S.t("أضيفوا أسماء أهل البيت") : v.isSelected() ? S.t("الأجزاء اللي تختارونها تصير لهذا الاسم. ضغطة ثانية تغيّره أو تشيله") : S.t("اضغطوا على الاسم، وبعده على أجزائه");
+            said = "+".equals(v.getTag()) ? S.t("أضيفوا أسماء أهل البيت") : "back".equals(v.getTag()) ? S.t("يرجع الاسم ومعه أجزاؤه") : v.isSelected() ? S.t("الأجزاء اللي تختارونها تصير لهذا الاسم. ضغطة ثانية تغيّره أو تشيله") : S.t("اضغطوا على الاسم، وبعده على أجزائه");
         } else if (v != null) return;
         sub.setText(said);
     }
