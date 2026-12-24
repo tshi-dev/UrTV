@@ -316,7 +316,7 @@ def run():
     case("ended outside Java, at every start", "native 2000 always", 200, own, where, 25)
     case("frozen before its first picture, at every start", "freeze create always", 330, own, where, 50)
     if own_home:   # the case before leaves ours resting, and then the TV's own home is what Home opens: here ours was well for a while first (our icon opens it, it lives its minute, the rest is over)
-        broken("")
+        out(f"run-as {HOME} rm -f files/break.txt")   # only the fault: the end of the rest is the home's own, or the add-on would not hear of it
         out(f"am force-stop {HOME}; am start -n {HOME_ACT}")
         time.sleep(80)
     case("frozen later, once", "freeze 15000 once", 120, lambda f: back(f) and "UrTVBreak" in out("logcat -d -b main -s UrTVBreak:W"), "ours started again by itself", 40)
