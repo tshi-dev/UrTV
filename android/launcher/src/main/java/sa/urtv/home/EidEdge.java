@@ -8,7 +8,7 @@ import android.view.View;
 
 /**
  * What stands between the photos and the greeting (EidScreen): for the Fitr the parapet of a Najdi mud house, step by step to its points; for the Adha a woven Sadu band. Drawn by hand
- * from plain shapes, once: no picture, no blur, nothing that moves. The page draws the same one (src/template.html, eidEdge).
+ * from plain shapes, once: no picture, no blur, nothing that moves. The page draws the same one (src/eid.js, eidEdge).
  */
 final class EidEdge extends View {
     /** px of 1920: one point of the parapet, one triangle of the weave; how high each stands over the ground's line */

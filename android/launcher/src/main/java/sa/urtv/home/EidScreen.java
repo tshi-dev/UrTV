@@ -42,7 +42,7 @@ final class EidScreen {
         String key() { return eid + "|" + n + "|" + dark + "|" + over + "|" + title + "|" + under + "|" + dawn + "|" + sunrise; }
     }
 
-    static final int EDGE = 110, FOOT = 78, GROUND = 632, SIDE = 700, GAP = 20;
+    static final int EDGE = 110, GROUND = 632, SIDE = 700;
     private static final int WHITE = 0xFFFFFDF6, SOFT = 0xB8FFFDF6, INK = 0xFF17150F, INK_SOFT = 0xFF5B5545;
     /** {ground, words, the small line, soft words, a box, its line, the focus, words on it, soft words on it} */
     private static final int[] FITR_DAY = {0xFFFBF7EC, INK, 0xFF8A5A12, INK_SOFT, 0xFFF1EAD7, 0x1217150F, INK, WHITE, SOFT}, FITR_NIGHT = {0xFF0E1220, WHITE, 0xFFEBC77F, SOFT, 0x14FFFFFF, 0x1FFFFFFF, WHITE, INK, INK_SOFT},
@@ -51,7 +51,8 @@ final class EidScreen {
     final FrameLayout view;
     private final Context c;
     private final Typeface display, medium, regular;
-    private final float big;   // the TV's large font, 1 to 1.3
+    private final float big, k;   // the TV's large font, 1 to 1.3; and as much of it as two rows beside the words have room for
+    private final int gap, foot;
     private final int screenH, screenW;
     private final int[] look;
     private final TextView time, day;
@@ -70,6 +71,10 @@ final class EidScreen {
         this.regular = regular;
         key = w.key();
         big = Math.max(1f, Math.min(1.3f, c.getResources().getConfiguration().fontScale));
+        final boolean large = big > 1.05f;
+        k = Math.min(big, 1.19f);
+        gap = large ? 14 : 20;
+        foot = large ? 64 : 78;
         screenH = c.getResources().getDisplayMetrics().heightPixels;
         screenW = c.getResources().getDisplayMetrics().widthPixels;
         final boolean fitr = w.eid == EidRule.FITR;
@@ -111,7 +116,7 @@ final class EidScreen {
         LinearLayout words = new LinearLayout(c);
         words.setOrientation(LinearLayout.VERTICAL);
         words.setLayoutDirection(Dir.layout());
-        words.setGravity(Dir.start());
+        words.setGravity(Dir.start() | Gravity.CENTER_VERTICAL);
         int room = px(1920 - 2 * EDGE - SIDE - 60);
         TextView over = text(w.over, 42, medium, look[2]), title = text(w.title, 188, display, look[1]), under = text(w.under, 36, regular, look[3]);
         for (TextView t : new TextView[] {over, under}) t.setTextSize(TypedValue.COMPLEX_UNIT_PX, fit(t, t.getText(), room, t.getTextSize()));
@@ -123,24 +128,28 @@ final class EidScreen {
         LinearLayout.LayoutParams up = new LinearLayout.LayoutParams(-2, -2);
         up.topMargin = -px(40);
         words.addView(under, up);
-        view.addView(words, at(-2, -2, Dir.start() | Gravity.TOP, EDGE, GROUND + (big > 1.05f ? 18 : 28)));
+        FrameLayout.LayoutParams wp = at(-2, 1080 - GROUND - 40, Dir.start() | Gravity.BOTTOM, EDGE, 32);   // in the middle of the ground, whatever their language's height
+        view.addView(words, wp);
 
         // and beside them what there is to press, with the eve's two times over it
         LinearLayout side = new LinearLayout(c);
         side.setOrientation(LinearLayout.VERTICAL);
         side.setLayoutDirection(Dir.layout());
-        if (w.dawn != null || w.sunrise != null) {
+        final boolean times = w.dawn != null || w.sunrise != null;
+        final int half = (SIDE - gap) / 2 - 72, all = SIDE - 72, pad = times ? large ? 8 : 15 : large ? 12 : 20;
+        if (times) {
             LinearLayout r = row(side);
-            if (w.dawn != null) box(r, card(S.t("الفجر"), w.dawn));
-            if (w.sunrise != null) box(r, card(S.t("الشروق"), w.sunrise));
+            if (w.dawn != null) box(r, card(S.t("الفجر"), w.dawn, half, pad));
+            if (w.sunrise != null) box(r, card(S.t("الشروق"), w.sunrise, half, pad));
         }
-        first = new Button(S.t("التطبيقات"), S.t("شاشتك مثل ما هي"), v -> host.apps());
+        final int room1 = times && stop ? half : all;
+        first = new Button(S.t("التطبيقات"), S.t("شاشتك مثل ما هي"), room1, pad, v -> host.apps());
         List<View> main = new ArrayList<>();
         main.add(first);
-        if (stop) main.add(new Button(S.t("أوقف تهنئة العيد"), S.t("وترجع العيد الجاي"), v -> host.stop()));
-        if (w.dawn != null || w.sunrise != null || main.size() == 1) buttons(side, main);
+        if (stop) main.add(new Button(S.t("أوقف تهنئة العيد"), S.t("وترجع العيد الجاي"), room1, pad, v -> host.stop()));
+        if (times || main.size() == 1) buttons(side, main);
         else for (View b : main) buttons(side, java.util.Collections.singletonList(b));   // two calm rows on the days
-        view.addView(side, at(SIDE, -2, Dir.end() | Gravity.BOTTOM, EDGE, FOOT));
+        view.addView(side, at(SIDE, -2, Dir.end() | Gravity.BOTTOM, EDGE, foot));
         wire();
     }
 
@@ -149,14 +158,14 @@ final class EidScreen {
         r.setLayoutDirection(Dir.layout());
         r.setBaselineAligned(false);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
-        if (side.getChildCount() > 0) p.topMargin = px(GAP);
+        if (side.getChildCount() > 0) p.topMargin = px(gap);
         side.addView(r, p);
         return r;
     }
 
     private void box(LinearLayout r, View v) {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -1, 1f);
-        if (r.getChildCount() > 0) p.setMarginStart(px(GAP));
+        if (r.getChildCount() > 0) p.setMarginStart(px(gap));
         r.addView(v, p);
     }
 
@@ -266,15 +275,16 @@ final class EidScreen {
 
     // ---------------------------------------------------------------- pieces
 
-    private View card(String name, String value) {
+    private View card(String name, String value, int room, int pad) {
         LinearLayout b = new LinearLayout(c);
         b.setOrientation(LinearLayout.VERTICAL);
         b.setLayoutDirection(Dir.layout());
-        b.setPadding(px(34), px(18), px(34), px(18));
+        b.setPadding(px(34), px(pad), px(34), px(pad));
         b.setBackground(round(look[4], look[5]));
-        b.addView(text(name, 30, medium, look[2]));
-        TextView v = text(value, 50, medium, look[1]);
-        v.setTextSize(TypedValue.COMPLEX_UNIT_PX, fit(v, value, px((SIDE - GAP) / 2 - 72), px(50) * big));
+        TextView n = text(name, 30, medium, look[2]), v = text(value, 50, medium, look[1]);
+        n.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(30) * k);
+        v.setTextSize(TypedValue.COMPLEX_UNIT_PX, fit(v, value, px(room), px(50) * k));
+        b.addView(n);
         b.addView(v);
         b.setContentDescription(name + ": " + value);
         return b;
@@ -284,7 +294,7 @@ final class EidScreen {
     private final class Button extends LinearLayout {
         private final TextView title, line;
 
-        Button(String name, String words, OnClickListener go) {
+        Button(String name, String words, int room, int pad, OnClickListener go) {
             super(c);
             setOrientation(VERTICAL);
             setLayoutDirection(Dir.layout());
@@ -292,11 +302,11 @@ final class EidScreen {
             setFocusable(true);
             setClickable(true);
             setOnClickListener(go);
-            setPadding(px(34), px(20), px(34), px(20));
+            setPadding(px(34), px(pad), px(34), px(pad));
             title = text(name, 40, medium, look[1]);
             line = text(words, 28, regular, look[3]);
-            title.setTextSize(TypedValue.COMPLEX_UNIT_PX, fit(title, name, px((SIDE - GAP) / 2 - 70), px(40) * big));   // one line each, whatever the font and the language
-            line.setTextSize(TypedValue.COMPLEX_UNIT_PX, fit(line, words, px((SIDE - GAP) / 2 - 70), px(28) * big));
+            title.setTextSize(TypedValue.COMPLEX_UNIT_PX, fit(title, name, px(room), px(40) * k));   // one line each, whatever the font and the language
+            line.setTextSize(TypedValue.COMPLEX_UNIT_PX, fit(line, words, px(room), px(28) * k));
             addView(title);
             addView(line);
             setContentDescription(name + S.sep() + words);

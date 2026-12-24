@@ -1352,6 +1352,7 @@ public class MainActivity extends Activity {
             if (homeCard != null) homeCard.hide(true);
             if (sideCards != null) sideCards.drop();
             guests.focus();
+            if (eidUp()) eid.focus();
             return;
         }
         if (!was) return;
@@ -1373,7 +1374,7 @@ public class MainActivity extends Activity {
     /** no card's page runs under the greeting; the guests' screen, when it is on, is what stands under it */
     private void eidFront(boolean up) {
         updateHomeNudge(false);
-        if (guestsUp()) { if (!up) guests.focus(); return; }
+        if (guestsUp()) { guests.view.setDescendantFocusability(up ? ViewGroup.FOCUS_BLOCK_DESCENDANTS : ViewGroup.FOCUS_BEFORE_DESCENDANTS); if (!up) guests.focus(); return; }
         if (up) {
             if (scroll.getDescendantFocusability() != ViewGroup.FOCUS_BLOCK_DESCENDANTS) scrollFocus = scroll.getDescendantFocusability();
             scroll.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);

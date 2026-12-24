@@ -83,6 +83,7 @@ final class EidHome {
         if (host.adhan()) { down(); return; }
         EidScreen.Words w = words(a, now, cfg, tz, EidRule.dark(minute, sun[0], sun[1]), now.n == 1 && minute < sun[0]);
         if (screen == null || !screen.key.equals(w.key())) show(w);
+        if (!slot.hasFocus() && a.hasWindowFocus()) screen.focus();   // it is over everything of this window that takes a key
         screen.clock(ClockText.time(c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), cfg.clock24(), Digits.latin()), Digits.of(date(c, tz, EidRule.house(day, shift, Eid.said(a)), cfg)));
     }
 

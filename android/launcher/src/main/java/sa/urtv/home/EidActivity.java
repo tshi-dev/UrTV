@@ -18,7 +18,7 @@ import java.util.Calendar;
  */
 public class EidActivity extends MiniPage {
     /** px of 1920 x 1080 */
-    private static final int EDGE = 98, TOP = 220, ROWS_W = 840, SWITCH_H = 112, ROW_H = 78, GAP = 9, SIDE_W = 800;
+    private static final int EDGE = 98, TOP = 220, ROWS_W = 840, SWITCH_H = 112, ROW_H = 86, GAP = 12, SIDE_W = 800;
 
     private ConfigSnapshot cfg;
     private String tz;
