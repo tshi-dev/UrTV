@@ -253,6 +253,9 @@ def old_web_view():
 
 
 def run():
+    if "com.android.sdksetup" in others():   # a TV at home had its first run: this image's helper for it answers Home until it ran once, then turns itself off
+        out("am start -W -n com.android.sdksetup/.DefaultActivity", 30)
+        time.sleep(5)
     out("am start -W -a android.settings.SETTINGS", 60)   # before UrTV is there: does this image answer the Home key at all (s1_fresh)?
     time.sleep(4)
     key("HOME")

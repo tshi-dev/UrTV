@@ -119,10 +119,10 @@ jobs:
       matrix:
         include:
           - {api: 28, target: android-tv, ram: 1024, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '14', app: new, gpu: swiftshader_indirect, factory: 'own'}
-#          - {api: 30, target: android-tv, ram: 2048, screen: tv_720p, lang: ar, font: '1.3', cores: 2, only: '14', app: new, gpu: swiftshader_indirect, factory: 'own'}
-#          - {api: 33, target: android-tv, ram: 2048, screen: tv_1080p, lang: en, font: '1.0', cores: 2, only: '14', app: new, gpu: swiftshader_indirect, factory: 'own'}
-#          - {api: 31, target: android-tv, ram: 2048, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '14', app: new, gpu: swiftshader_indirect, factory: 'own'}
-#          - {api: 26, target: android-tv, ram: 1024, screen: tv_720p, lang: ar, font: '1.0', cores: 2, only: '14', app: new, gpu: swiftshader_indirect, factory: 'own'}
+          - {api: 30, target: android-tv, ram: 2048, screen: tv_720p, lang: ar, font: '1.3', cores: 2, only: '14', app: new, gpu: swiftshader_indirect, factory: 'own'}
+          - {api: 33, target: android-tv, ram: 2048, screen: tv_1080p, lang: en, font: '1.0', cores: 2, only: '14', app: new, gpu: swiftshader_indirect, factory: 'own'}
+          - {api: 31, target: android-tv, ram: 2048, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '14', app: new, gpu: swiftshader_indirect, factory: 'own'}
+          - {api: 26, target: android-tv, ram: 1024, screen: tv_720p, lang: ar, font: '1.0', cores: 2, only: '14', app: new, gpu: swiftshader_indirect, factory: 'own'}
     env:
       CELL: api${{ matrix.api }}-${{ matrix.target }}-${{ matrix.ram }}-${{ matrix.screen }}-${{ matrix.lang }}-font${{ matrix.font }}-${{ matrix.cores }}c-${{ matrix.app }}-${{ matrix.gpu }}-${{ matrix.only }}${{ matrix.factory && '-factory-' }}${{ matrix.factory }}
       CELL_LANG: ${{ matrix.lang }}
