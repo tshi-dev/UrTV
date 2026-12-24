@@ -162,23 +162,40 @@ public final class AllAppsActivity extends Activity {
         load();
     }
 
+    /** the apps of the list with their names, by name */
+    private List<Item> items() {
+        Map<String, String> given = AppNames.given(this);
+        ParentalPolicy.State family = Parental.state(this);
+        List<Item> got = new ArrayList<>();
+        for (ResolveInfo ri : Dock.catalogue(this)) {
+            if (!ParentalPolicy.visible(family, ri.activityInfo.packageName)) continue;
+            Item it = new Item();
+            it.pkg = ri.activityInfo.packageName;
+            it.ri = ri;
+            it.label = AppNames.label(this, ri, given);
+            it.folded = it.label.toLowerCase(Locale.ROOT);
+            got.add(it);
+        }
+        Collections.sort(got, (x, y) -> x.label.compareToIgnoreCase(y.label));
+        return got;
+    }
+
+    /** R-773: how often and how soon the list is asked again after the TV's package manager failed (the home's own numbers, R-717) */
+    private static final int TRIES = 10;
+    private static final long AGAIN_MS = 3_000;
+    private int tries;
+
     /** the list off the main thread, the names first (it shows at once), then the icons a few at a time */
     private void load() {
         worker.execute(() -> {
             PackageManager pm = getPackageManager();
-            Map<String, String> given = AppNames.given(this);
-            ParentalPolicy.State family = Parental.state(this);
-            List<Item> got = new ArrayList<>();
-            for (ResolveInfo ri : Dock.catalogue(this)) {
-                if (!ParentalPolicy.visible(family, ri.activityInfo.packageName)) continue;
-                Item it = new Item();
-                it.pkg = ri.activityInfo.packageName;
-                it.ri = ri;
-                it.label = AppNames.label(this, ri, given);
-                it.folded = it.label.toLowerCase(Locale.ROOT);
-                got.add(it);
+            final List<Item> got;
+            try { got = items(); }
+            catch (RuntimeException | LinkageError | OutOfMemoryError e) {   // R-773: thrown out of here it ended the home's process: the page stays and asks again
+                android.util.Log.w("UrTVHome", "all apps: the list failed: " + e.getClass().getName());
+                runOnUiThread(() -> { if (alive && tries++ < TRIES) grid.postDelayed(() -> { if (alive) load(); }, AGAIN_MS); });
+                return;
             }
-            Collections.sort(got, (x, y) -> x.label.compareToIgnoreCase(y.label));
             runOnUiThread(() -> {
                 if (!alive) return;
                 all.clear();
