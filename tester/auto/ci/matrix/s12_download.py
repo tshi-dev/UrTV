@@ -466,15 +466,15 @@ def setup(refuse=False):
             if len(n[0]) > 12 and n[0] not in said:
                 said.append(n[0])
         w = [first(n) for n in ns]
+        if not start and any(x in n[0] for n in ns for x in NOTHING_DONE):   # before «ابدأ» is looked for: that page has one too
+            end = "the setup itself said no before any change: " + " / ".join(said)[:300]
+            break
         plan = any(p in n[0].lower() for n in ns for p in PLAN) or any(x in w for x in ("start", "ابدأ")) and not any(x.lower() in w for x in box)   # the start page's own button says «ابدأ» too: there the box stands over it
         if not start and plan:
             shot(f"12-{tag}-plan")
             start = press(("start", "ابدأ"))
         elif start and any(x.lower() in w for x in ("done",) + said_as(*DONE)):
             end = "finished"
-            break
-        elif not start and any(x in n[0] for n in ns for x in NOTHING_DONE):
-            end = "the setup itself said no before any change: " + " / ".join(said)[:300]
             break
     shot(f"12-{tag}-end")
     with open(f"{OUT}/{tag}-said.txt", "w", encoding="utf-8") as x:
