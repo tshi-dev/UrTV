@@ -341,6 +341,7 @@ final class PhoneActions implements Actions {
 
     @Override public Map<String, Object> photos() {
         Map<String, Object> m = new LinkedHashMap<>();
+        if (sa.urtv.home.GuestsNow.on(app)) { m.put("ids", new ArrayList<>()); m.put("guests", true); return m; }   // R-813: the family's photos stay away from the guests' phones too
         Bundle out = saver("phone_photo_list", null, null);
         if (out == null) return m;
         List<Object> ids = new ArrayList<>();
@@ -353,11 +354,13 @@ final class PhoneActions implements Actions {
     }
 
     @Override public byte[] photoThumb(String id) {
+        if (sa.urtv.home.GuestsNow.on(app)) return null;
         Bundle out = saver("phone_photo_thumb", id, null);
         return out == null ? null : out.getByteArray("jpeg");
     }
 
     @Override public Result photoDelete(String id) {
+        if (sa.urtv.home.GuestsNow.on(app)) return Result.fail("guests_on");
         Bundle out = saver("phone_photo_del", id, null);
         if (out == null) return Result.fail("failed");
         return "photo_deleted".equals(out.getString("result")) ? Result.ok("photo_deleted") : Result.fail("photo_moved");
@@ -390,11 +393,13 @@ final class PhoneActions implements Actions {
 
     // 4.4 «نسخة احتياطية» (sa.urtv.home.Backup): the file for the phone to save, and a file from it shown on the TV to confirm
     @Override public String[] backup() {
+        if (sa.urtv.home.GuestsNow.on(app)) return new String[] {"guests_on"};   // R-813: the names in the khatma, the greeting and the portfolio's shares are in it
         String text = sa.urtv.home.Backup.file(app);
         return text == null ? null : new String[] {sa.urtv.home.Backup.newName(), text};
     }
 
     @Override public Result restore(String text) {
+        if (sa.urtv.home.GuestsNow.on(app)) return Result.fail("guests_on");
         // Android 10+ opens no screen from behind another app, and says nothing: asked before our screen is up, so the phone is told what to do then
         boolean seen = android.os.Build.VERSION.SDK_INT < 29 || Foreground.current() != null;
         String why = sa.urtv.home.Backup.fromPhone(app, text);

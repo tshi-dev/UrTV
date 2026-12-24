@@ -87,7 +87,7 @@ if not shutil.which("javac"):
 else:
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(ROOT / "tests/i18n_home_stub/S.java"), str(HOME / "Tr.java"), str(HOME / "DigitsText.java"),
-                        str(HOME / "phone/Json.java"), str(HOME / "BackupRule.java"), str(ROOT / "tests/BackupRun.java")], check=True)
+                        str(HOME / "phone/Json.java"), str(HOME / "KhatmaRule.java"), str(HOME / "BackupRule.java"), str(ROOT / "tests/BackupRun.java")], check=True)
         j = ["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", tmp]
         out = subprocess.run(j + ["sa.urtv.home.BackupRun", tmp + "/copy.txt", tmp + "/gone.txt"], check=True, capture_output=True).stdout.decode("utf-8")
         v = dict(l.split(" = ", 1) for l in out.splitlines() if " = " in l)
@@ -147,6 +147,16 @@ else:
           v["none_left_out"] == "true" and v["older_file"] == "true [home] false", (v["none_left_out"], v["older_file"]))
     check("a dua with the person's own sound keeps it only for a file of the same name here", v["dua_sounds"] == "a:7,a:7,[],q:afasy:18", v["dua_sounds"])
 
+    # 4.5 «ختمة البيت»: a copy is older than the TV nearly always, and after the first khatma it holds one, or the names of one
+    k = {n: v["khatma_" + n] for n in ("between", "earlier", "same_older", "same_further", "none_here", "ended_here", "finished_here", "same", "old_app")}
+    check("a copy made between two khatmas does not take the one that runs now, nor the days of the finished ones", k["between"] == "[look] false", k["between"])
+    check("... nor a copy made during an earlier one, and the page says that the TV's stays", k["earlier"] == "[look] true", k["earlier"])
+    check("... nor a copy of this very one when less of it was read, and it says so too", k["same_older"] == "[look] true", k["same_older"])
+    check("a finished one whose end is on the TV stays as well", k["finished_here"] == "[look] true", k["finished_here"])
+    check("the same one, further on in the copy, comes back (a TV put back to an older day)", k["same_further"] == "[khatma, look] false", k["same_further"])
+    check("a TV with no khatma gets the copy's whole: a new TV, or one after its end; a finished day of its own never goes", (k["none_here"], k["ended_here"]) == ("[khatma, khatmaPast, look] false", "[khatma, look] false"), (k["none_here"], k["ended_here"]))
+    check("nothing is said where nothing was left out", (k["same"], k["old_app"]) == ("[look] false", "[look] false"), (k["same"], k["old_app"]))
+
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(APP / "GamesCopy.java"), str(ROOT / "tests/GamesCopyRun.java")], check=True)
         r = subprocess.run(["java", "-cp", tmp, "sa.urtv.screensaver.GamesCopyRun"], capture_output=True, text=True)
@@ -164,6 +174,7 @@ check("the taught buttons and the duas come back through their own checks", "Tau
 check("«راح يتغيّر» first, always: the file is read and compared on the worker, nothing is written before «رجّعها»; the focus starts on «إلغاء»",
       "here = r.ok() ? Backup.now(this)" in fn(screen, "private void confirm(") and "BackupRule.changes(here, r)" in fn(screen, "private void confirm(") and "side.addView(no, row(0));\n        box.focusFirst(no);" in screen
       and "Backup.restore(this, changes)" in fn(screen, "private void apply(") and screen.count("Backup.restore(") == 1)
+check("the khatma that stays is said in one short line on «راح يتغيّر»", "BackupRule.khatmaStays(here, r)" in fn(screen, "private void confirm(") and 'if (khatmaStays) col.addView(text(S.t("ختمة البيت تبقى مثل ما هي الحين."), 14' in fn(screen, "private void showChanges("))
 check("«راح يتغيّر»: the file's name on its own left-to-right line, the date on its own line", "source.setTextDirection(View.TEXT_DIRECTION_LTR);" in screen
       and "BackupRule.madeLine(r.made, Digits.latin())" in screen and "S.sep() + Digits.of(r.made)" not in screen)
 check("a PrivateScreen (a phone's remote keys never reach it: no phone presses «رجّعها» for itself), behind «قفل الإعدادات», nothing left on the screen when it goes",

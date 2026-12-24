@@ -57,6 +57,13 @@ tools = [str(p.relative_to(ROOT)) for d in ("optimize", "share", ".github/tools"
 check("no tool on the computer reads it", not tools, tools)
 check("the two apps say on or off to each other, nothing of the network", 'new MatrixCursor(new String[]{"guests"})' in code(HOME / "tilawah/NowPlayingProvider.java") and "GuestsNow.on(getContext()) ? 1 : 0" in code(HOME / "tilawah/NowPlayingProvider.java") and "wifi" not in guests.lower() and "wifi" not in code(SAVER / "GuestsMask.java").lower())
 acts = code(HOME / "phone/PhoneActions.java")
+# R-813: the family's own things have a second door on a phone that is connected already: the copy (/b) and the photos (/u)
+for head, no in (("public String[] backup()", 'return new String[] {"guests_on"};'), ("public Result restore(String text)", 'return Result.fail("guests_on");'),
+                 ("public byte[] photoThumb(String id)", "return null;"), ("public Result photoDelete(String id)", 'return Result.fail("guests_on");')):
+    check(f"guests in the house: {head.split('(')[0].split()[-1]} says so before it reads or asks anything", re.sub(r"\s+", " ", body(acts, head)[body(acts, head).index("{") + 1:]).strip().startswith("if (sa.urtv.home.GuestsNow.on(app)) " + no), body(acts, head)[:200])
+ph = body(acts, "public Map<String, Object> photos()")
+check("guests in the house: the photos' list is empty and says why, before the screensaver is asked", 0 < ph.find("if (sa.urtv.home.GuestsNow.on(app))") < ph.index("saver(")
+      and re.search(r'GuestsNow\.on\(app\)\) \{ m\.put\("ids", new ArrayList<>\(\)\); m\.put\("guests", true\); return m; \}', ph), ph[:300])
 check("the phone's page is told on or off and whether there is a network, never which", re.sub(r"\s+", "", body(acts, "public Map<String, Object> guests()")).count("m.put(") == 2 and "GuestsNow.on(app)" in body(acts, "public Map<String, Object> guests()") and "GuestsNow.wifi(app)" in body(acts, "public Map<String, Object> guests()")
       and "GuestsWifi.has(c)" in body(now, "public static boolean wifi(") and not re.search(r"GuestsWifi\.(name|password|code)\(", now), "")
 check("a password typed on the TV is not learned by its keyboard", "TYPE_TEXT_VARIATION_VISIBLE_PASSWORD" in page and "TYPE_TEXT_FLAG_NO_SUGGESTIONS" in page)

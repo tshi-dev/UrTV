@@ -1033,7 +1033,7 @@ final class Prefs {
      * cards never show it.
      */
     String screenUrl(Context c, boolean start) {
-        String url = dashboardUrl(c) + CleanMask.fragment(CleanMask.state(c))   // «الوضع البسيط»: the page shows the photo and the clock only
+        String url = PagePush.screen(dashboardUrl(c) + CleanMask.fragment(CleanMask.state(c)))   // «الوضع البسيط»: the page shows the photo and the clock only
             + ((kickoff() || duaAdhan()) && NowPlayingBridge.kidsOn(c) ? "&kids=1" : "");   // 4.4 kids mode: no kick-off notice over the screensaver
         if (GuestsMask.on(c)) return GuestsRule.strip(url);   // 4.5 «وضع الضيوف»: the same page, with nothing of the family in its address, and no note for the owner
         if (!cityNoteDue()) return url;

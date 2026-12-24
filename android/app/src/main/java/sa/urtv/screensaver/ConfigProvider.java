@@ -359,6 +359,7 @@ public class ConfigProvider extends ContentProvider {
         }
         if (seg.size() == 2 && "page".equals(seg.get(0)) && "r".equals(mode)) {   // the home card's page (the launcher's HomePage)
             File f = sharedPage(c, seg.get(1));
+            if (f == null) f = sharedPart(c, seg.get(1));
             if (f == null) throw new FileNotFoundException();
             return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY);
         }
@@ -382,6 +383,12 @@ public class ConfigProvider extends ContentProvider {
         File f = Updater.pageFile(c, lang);
         if (!f.isFile() || SaverNet.bad(c, f) || !PageStamp.newer(Updater.fileStamp(f), Updater.assetStamp(c, lang))) return null;
         return f;
+    }
+
+    /** .../page/eid.js: a part of that page's code (PageParts), only with the page itself: it is of the same build and lies beside it */
+    static File sharedPart(Context c, String name) {
+        File page = PageParts.file(name) ? sharedPage(c, Tr.pageName(name.endsWith("-en.js") ? Tr.EN : Tr.AR)) : null, f = page == null ? null : new File(page.getParentFile(), name);
+        return f != null && f.isFile() ? f : null;
     }
 
     private static boolean isTasks(Uri uri) {

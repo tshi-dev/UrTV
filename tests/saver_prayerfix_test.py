@@ -21,5 +21,5 @@ load = (APP / "ContentFile.java").read_text(encoding="utf-8").split("synchronize
 check("F2: no loop: Kept.load keeps the value when the file's time and size did not move", "if (t == at && n == size) return;" in load)
 check("F2: the receivers (dream, preview) rebuild only when the address differs",
       "screenUrl(c, false).equals(shownUrl)) return;" in (APP / "ScreenDream.java").read_text(encoding="utf-8")
-      and "screenUrl(this, false).equals(shownUrl)) return;" in (APP / "MainActivity.java").read_text(encoding="utf-8"))
+      and re.search(r"now = new Prefs\(this\)\.screenUrl\(this, false\);[^;]*;[^;]*;[^;]*\n\s*if \(now\.equals\(shownUrl\)\) return;", (APP / "MainActivity.java").read_text(encoding="utf-8")) is not None)   # R-812: read once, the khatma's wait asks it first
 sys.exit(1 if failed else 0)

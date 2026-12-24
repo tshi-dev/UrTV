@@ -54,7 +54,8 @@ final class EidMask {
         Cursor q = null;
         try {
             q = c.getContentResolver().query(Uri.parse("content://sa.urtv.home.nowplaying/eid"), null, null, null, null);
-            return q == null || !q.moveToFirst() || q.getColumnIndex("eid") < 0 ? "" : q.getString(q.getColumnIndex("eid"));
+            if (q == null) return GuestsMask.homeHere(c) ? null : "";   // it is here and cannot answer now (it is being updated, or could not start): as it last said
+            return !q.moveToFirst() || q.getColumnIndex("eid") < 0 ? "" : q.getString(q.getColumnIndex("eid"));
         } catch (RuntimeException e) {
             return null;
         } finally { if (q != null) q.close(); }

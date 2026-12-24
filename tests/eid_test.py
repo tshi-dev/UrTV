@@ -3,7 +3,10 @@
 person's settings, their name is in no address, a guest sees no name and no photo of theirs, what one app tells the other is three words in one shape, nothing it draws runs on, it is never
 over an adhan, a light start has none of it, and its photos are this app's own with their credit.   Run: python3 tests/eid_test.py"""
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -103,5 +106,24 @@ manifest = read(ROOT / "android/launcher/src/main/AndroidManifest.xml")
 entry = manifest[manifest.index('android:name=".EidActivity"'):][:420]
 check("its settings page opens for our apps only", 'android:permission="sa.urtv.home.OPEN_CLEAN"' in entry.split("/>")[0], entry)
 check("the switch is a row of the settings", '"تهنئة العيد"' in code(SAVER / "SettingsActivity.java") and 'openHomePage("EidActivity")' in code(SAVER / "SettingsActivity.java"))
+
+# ---- R-819: the screensaver's copy of the home's words, run as it is, while the home answers, is away, fails, is an older one, and is not on this TV
+if shutil.which("javac"):
+    with tempfile.TemporaryDirectory() as tmp:
+        files = []
+        for part in read(ROOT / "tests/EidMaskRun.txt").split("\n=== ")[1:]:
+            name, text = part.split("\n", 1)
+            files.append(Path(tmp, name))
+            files[-1].parent.mkdir(parents=True, exist_ok=True)
+            files[-1].write_text(text, encoding="utf-8")
+        subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(SAVER / "EidMask.java"), str(SAVER / "GuestsMask.java"), *map(str, files)], check=True)
+        got = dict(l.split("\t") for l in subprocess.run(["java", "-cp", tmp, "sa.urtv.screensaver.EidMaskRun"], capture_output=True, encoding="utf-8", check=True, timeout=120).stdout.splitlines())
+    said = "&eidoff=1448-10&eidsaid=2027-03-10"
+    check("the family's answer is kept as the home says it, and followed when it changes", got["said"] == said and got["changed"] == "&eid=0", got)
+    check("a home that is being updated or cannot answer now: the last answer stays, the greeting does not come back", got["away"] == said and got["fails"] == said and got["away2"] == "&eid=0", got)
+    check("an older home, or none on this TV: there is no such answer, the page follows the calendar", got["older"] == "" and got["gone"] == "", got)
+    check("the guests' switch keeps to the same rule", got["guests"] == "truetruefalse", got)
+else:
+    print("SKIP the screensaver's copy of the words: no javac here")
 
 sys.exit(1 if failed else 0)

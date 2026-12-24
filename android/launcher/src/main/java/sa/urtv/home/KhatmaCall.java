@@ -20,6 +20,8 @@ public final class KhatmaCall {
         /** a new name's number */
         final int who;
         final KhatmaRule.State state;
+        /** what one press still brings back: an ended khatma, a name taken out (nothing, from a settings app that does not know it) */
+        final KhatmaRule.Gone gone;
         /** names this TV already knows (the greeting's, the games'), for the first names of a khatma */
         final String[] known;
         Got(Bundle b, int shift, long said) {
@@ -28,6 +30,7 @@ public final class KhatmaCall {
             who = b.getInt("who");
             state = KhatmaRule.parse(b.getString("state"));
             state.goal = KhatmaDays.house(state.goal, shift, said);
+            gone = KhatmaRule.gone(b.getString("gone"));
             known = b.getStringArray("known") == null ? new String[0] : b.getStringArray("known");
         }
         boolean ok() { return word.equals(KhatmaRule.OK) || word.equals(KhatmaRule.SAME); }
@@ -44,7 +47,7 @@ public final class KhatmaCall {
             Got g = new Got(b, HijriShift.fromFragment(cfg == null ? null : cfg.fragment), Eid.said(c));
             if (KhatmaRule.OK.equals(g.word) && how != null) {   // the cards behind, and the TV's page when a phone changed it
                 ConfigSnapshot.expire();
-                c.sendBroadcast(new Intent(HomeCard.CHANGED).setPackage(c.getPackageName()));
+                c.sendBroadcast(new Intent(HomeCard.CHANGED).putExtra(HomeCard.SETTLE, true).setPackage(c.getPackageName()));
             }
             return g;
         } catch (RuntimeException e) { return null; }

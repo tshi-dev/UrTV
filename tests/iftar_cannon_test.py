@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """4.5 «مدفع الإفطار»: the sound itself (res/raw/iftar_cannon.ogg, made from nothing by .github/tools/make_iftar_cannon.py), measured: short, never loud, no sudden
 crack, ends in silence before the adhan; then the service: the adhan is on the clock before the cannon is asked for, and every way the adhan ends takes the cannon with
-it. The parts that measure need ffmpeg, else SKIP.   Run: python3 tests/iftar_cannon_test.py"""
-import array, math, re, shutil, subprocess, sys
+it; and its own play, pause and toggle, run while the cannon sounds. The parts that measure need ffmpeg, else SKIP.   Run: python3 tests/iftar_cannon_test.py"""
+import array, math, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -51,6 +51,17 @@ def body(head):
 for head in ("private void playAdhan(int wanted", "private void leaveAdhan()", "private void finishAdhan()", "public void onDestroy()"):
     check("the cannon ends with the adhan: " + head.split("(")[0].split()[-1], "cannon.drop();" in body(head))
 check("... and with every stop", "cannon.drop();" in svc[svc.index("adhanVolumeBack();\n        resumeAfterAdhan = false;\n        wish.stop();"):][:200])
+if shutil.which("javac"):
+    parts = [body(h) + "\n    }\n" for h in ("private boolean fireCannon(Runnable adhan)", "    void toggle()", "    void pause()", "    void resume()", "private void resumeLastInternal()", "private void releasePlayer()")]
+    with tempfile.TemporaryDirectory() as tmp:
+        run = Path(tmp) / "CannonKeysRun.java"
+        run.write_text(read(ROOT / "tests/CannonKeysRun.txt").replace("/*SERVICE*/", "\n".join(parts).replace("(RuntimeException ignored)", "(Exception ignored)")).replace("louder.release()", "louder.close()"), encoding="utf-8")
+        subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(H / "IftarPlan.java"), str(H / "tilawah/IftarCannon.java"), str(H / "tilawah/PlayIntent.java"), str(run)], check=True)
+        out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.tilawah.CannonKeysRun"], check=True, capture_output=True, encoding="utf-8").stdout
+    print(out, end="")
+    failed += out.count("FAIL ") + (out.count("PASS ") + out.count("FAIL ") != 12)
+else:
+    print("SKIP the keys during the cannon: no javac here")
 check("the receiver asks RamadanDay only for an adhan that plays, and the adhan is started whatever it says",
       "boolean cannon = RamadanDay.cannon(context, prefs, play, prayer, due, now);" in rec and "if (play) MusicService.adhan(context, voice, null, 0, prayer, cannon);" in rec)
 day = read(H / "tilawah/RamadanDay.java")

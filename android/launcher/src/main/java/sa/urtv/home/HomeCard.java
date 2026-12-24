@@ -72,6 +72,9 @@ final class HomeCard {
 
     /** Sent inside the app when the cards were changed from the phone: the home screen in front follows at once. */
     static final String CHANGED = "sa.urtv.home.CARDS_CHANGED";
+    /** 4.5 «ختمة البيت»: with CHANGED, a change that comes in presses one after another (parts taken and read, on phones too): the cards follow this long after the last one, not at each */
+    static final String SETTLE = "settle";
+    static final long SETTLE_MS = 4_000;
 
     /** The box in pixels, {width, height}, for that many cards; asked again whenever the screen is laid out. */
     /** {width, height} of the box for that many cards; with {@code row} (4.4 «التخطيط: كنبة») {width, height, its distance from the screen's bottom} of the strip above the tray */

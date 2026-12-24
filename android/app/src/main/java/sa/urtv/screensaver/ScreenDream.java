@@ -54,8 +54,10 @@ public class ScreenDream extends DreamService {
     /** S6 (P4): the page is built again only when what it is opened with changed; a setting that does not reach it (the phone's, the home's) left the dream as it was */
     private void rebuildIfChanged(Context c) {
         if (!attached || web == null) return;
+        snapHandler.removeCallbacks(settled);
         if (new Prefs(c).screenUrl(c, false).equals(shownUrl)) return;
         final String now = new Prefs(c).screenUrl(c, false);
+        if (!waited && PagePush.khatmaOnly(shownUrl, now)) { snapHandler.postDelayed(settled, PagePush.SETTLE_MS); return; }
         final String push = PagePush.script(shownUrl, now);   // 4.4 beta 4: the markets line on or off reaches the page as it runs
         if (push != null) {
             final WebView w = web;
@@ -65,6 +67,10 @@ public class ScreenDream extends DreamService {
         }
         rebuild();
     }
+
+    /** 4.5 «ختمة البيت»: nobody has pressed on a part for PagePush.SETTLE_MS: now the page that shows it is built again */
+    private boolean waited;
+    private final Runnable settled = () -> { waited = true; rebuildIfChanged(this); waited = false; };
 
     private void rebuild() {
         if (!attached || web == null) return;
@@ -248,6 +254,7 @@ public class ScreenDream extends DreamService {
         snapHandler.removeCallbacks(adhanWatch);
         snapHandler.removeCallbacks(snapTick);   // (the picture the next start draws first was taken while the page showed: SaverSnapshot.capture)
         snapHandler.removeCallbacks(cpuTick);
+        snapHandler.removeCallbacks(settled);
         ScreenView.release(web);
         web = null;
         super.onDetachedFromWindow();

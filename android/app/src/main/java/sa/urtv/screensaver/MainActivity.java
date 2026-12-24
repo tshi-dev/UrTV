@@ -37,9 +37,16 @@ public class MainActivity extends Activity {
     };
     private final StartGate gate = new StartGate();
 
+    /** 4.5 «ختمة البيت»: as the dream's: after the last press on a part, not at each one */
+    private boolean waited;
+    private final Runnable settled = () -> { waited = true; rebuild(); waited = false; };
+
     private void rebuild() {
         if (!alive || web == null) return;
-        if (new Prefs(this).screenUrl(this, false).equals(shownUrl)) return;   // as the dream (S6): a change the page is not opened with leaves it as it is (the late prayer correction, kids mode, are in the address)
+        snapHandler.removeCallbacks(settled);
+        final String now = new Prefs(this).screenUrl(this, false);
+        if (!waited && PagePush.khatmaOnly(shownUrl, now)) { snapHandler.postDelayed(settled, PagePush.SETTLE_MS); return; }
+        if (now.equals(shownUrl)) return;   // as the dream (S6): a change the page is not opened with leaves it as it is (the late prayer correction, kids mode, are in the address)
         WebView old = web;
         web = null;
         ScreenView.release(old);

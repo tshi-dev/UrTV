@@ -146,6 +146,56 @@ with tempfile.TemporaryDirectory() as tmp:
         bad += "f" in state.parts or sum(got) != free or any(got[i] and now[i] - 1 > min(now) for i in range(k))
     check("sixty khatmas half way, shared out: always even", bad == 0, bad)
 
+    # ---- the way back of the two presses that take something away (R-818): the khatma that was ended last and the name that was taken out last, until a new khatma starts
+    def reading():   # four names, eight parts taken and four read, one of them with nobody's name
+        fresh(["أبوي", "نورة", "سارة", "علي"])
+        for i in range(1, 13): part(i, "f", f"t{(i - 1) % 4 + 1}")
+        for i in (1, 2, 5, 6): part(i, state.parts[i - 1], "d" + state.parts[i - 1][1:])
+        part(30, "f", "d0")
+        do("goal", id=state.id, goal="m2026-12-31")
+    same = lambda a, b: (a.id, a.on, a.goal, a.people, a.parts) == (b.id, b.on, b.goal, b.people, b.parts)
+    reading(); was = state
+    check("an ended khatma comes back by one press, every part and every name as it was", do("stop", id=was.id) == "ok" and state.id == "" and do("unstop", id=was.id) == "ok" and same(state, was) and state.rev > was.rev, state.text)
+    check("pressed twice, or on a second phone, it is no fault; one that is not the last is told", do("unstop", id=was.id) == "same" and do("unstop", id="zz") == "old" and same(state, was))
+    do("stop", id=was.id); do("name", name="ريم"); do("rename", who=1, name="بابا")
+    check("names that were added or changed meanwhile stay", do("unstop", id=was.id) == "ok" and state.parts == was.parts and [x for _, x in state.people] == ["بابا", "نورة", "سارة", "علي", "ريم"], state.people)
+    reading(); was = state
+    do("drop", who=2)
+    check("a name that was taken out comes back to its place by one press, with what it had taken and what it had read", state.parts[1] == "d0" and state.parts[9] == "f" and do("undrop", who=2) == "ok" and same(state, was) and who == 2, state.text)
+    check("… pressed twice, or a name that is not the last one", do("undrop", who=2) == "same" and do("undrop", who=99) == "old" and same(state, was))
+    do("drop", who=2); part(10, "f", "t1"); part(2, "d0", "f"); part(2, "f", "d0")
+    check("what somebody pressed meanwhile is theirs: only what nobody touched comes back with the name", do("undrop", who=2) == "ok" and state.parts[9] == "t1" and state.parts[1] == "d0" and state.parts[5] == "d2", state.parts)
+    do("drop", who=2); do("drop", who=3)
+    check("one name: the last", do("undrop", who=2) == "old" and do("undrop", who=3) == "ok")
+    reading(); was = state
+    do("drop", who=2); do("stop", id=was.id)
+    check("a name out, then the khatma ended: both come back, the khatma first", do("unstop", id=was.id) == "ok" and state.parts[9] == "f" and do("undrop", who=2) == "ok" and same(state, was), state.text)
+    do("drop", who=2); do("stop", id=was.id)
+    check("… and the name first", do("undrop", who=2) == "ok" and do("unstop", id=was.id) == "ok" and same(state, was), state.text)
+    do("stop", id=was.id); do("rename", who=2, name="نورة الكبيرة"); do("drop", who=2)
+    check("the khatma ended, then a name out: the khatma without it, its parts free, and with the name they are its own again", do("unstop", id=was.id) == "ok" and state.parts[9] == "f" and state.parts[1] == "d0"
+          and do("undrop", who=2) == "ok" and state.parts == was.parts and [x for _, x in state.people] == ["أبوي", "نورة الكبيرة", "سارة", "علي"], state.text)
+    do("stop", id=was.id); do("drop", who=2)
+    check("… and the name first", do("undrop", who=2) == "ok" and do("unstop", id=was.id) == "ok" and state.parts == was.parts, state.text)
+    do("drop", who=4); do("stop", id=was.id)
+    check("a new khatma starts: neither comes back", do("start", fresh="k2") == "ok" and do("unstop", id=was.id) == "old" and do("undrop", who=4) == "old" and state.id == "k2" and len(state.people) == 3)
+    fresh([f"n{i}" for i in range(12)]); do("drop", who=5); do("name", name="new")
+    check("no room for it any more: told so", do("undrop", who=5) == "full" and len(state.people) == 12)
+    fresh(["a"])
+    for i in range(1, 31): part(i, "f", "d1")
+    do("seen", id=state.id); was, days = state, past
+    check("a finished one that was put away comes back whole with its day, and that day is not counted twice", do("stop", id=was.id) == "ok" and past == DAY and do("unstop", id=was.id) == "ok" and same(state, was) and state.seen and past == days == "", past)
+    do("stop", id=was.id)
+    check("what can come back is said only while it can: the ended khatma", ask("back") == was.id + "\t")
+    ask("set", b64("1|x9|||1|0|1|0||" + ",".join(["f"] * 30)), b64(""), "keep")
+    check("a copy that was restored put another khatma there: the ended one does not come over it", do("unstop", id=was.id) == "old" and state.id == "x9" and ask("back") == "\t")
+    fresh(["أ/ب~ج", "ب"]); do("drop", who=1); name = ask("back")
+    do("undrop", who=1)
+    check("… and the name, with the text's own signs in it", name == "\t1:" + b64("أ/ب~ج") and ask("back") == "\t" and un(ask("clean", b64("أ/ب~ج"))) == "أ/ب~ج" and len(state.people) == 2, name)
+    for t in ("x", "/", "//", "k|/77~", "1|k|/77~1|", was.text + "/77~" + was.text):
+        ask("gone", b64(t))
+        check(f"a broken note of what went away harms nothing: {t[:12]}", do("undrop", who=77) == "old" and ask("back").endswith("\t") and do("name", name="b") in ("ok", "full"))
+
     # ---- the goal
     fresh(["a"])
     check("a goal, and none again", do("goal", id=state.id, goal="r2027-03-09") == "ok" and state.goal == "r2027-03-09" and do("goal", id=state.id, goal="") == "ok" and state.goal == "")

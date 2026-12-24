@@ -62,9 +62,19 @@ final class HomePage {
                 return null;
             }
             if (!theirs.equals(fileStamp(tmp)) || !tmp.renameTo(want)) { tmp.delete(); return null; }   // changed while read: next time
+            parts(c, want, name);
         }
         clean(dir, prefix, want);
         return want;
+    }
+
+    /** the page's parts (the matches' among them), from where the page came: without one it asks for it elsewhere, as before (R-820) */
+    private static void parts(Context c, File page, String name) {
+        java.util.Map<String, byte[]> got = PageParts.bring(PageParts.read(page), name.equals("tv-en.html"), f -> {
+            try (InputStream in = c.getContentResolver().openInputStream(Uri.parse(PAGE + f))) { return in == null ? null : PageParts.all(in); }
+            catch (Exception e) { return null; }
+        });
+        if (got != null) PageParts.put(page.getParentFile(), got);
     }
 
     /** the app that answers sa.urtv.screensaver.config is sa.urtv.screensaver and is signed with the key this home is signed with */

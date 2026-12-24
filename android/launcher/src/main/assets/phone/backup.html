@@ -53,14 +53,16 @@ a{color:var(--acc)}
     open_home: 'Another app is on the TV. If the changes do not show there, press Home on the remote and send the backup again.',
     no_session: 'The session ended. Scan the code again.', pin: 'The family PIN (4 digits):', not_backup: 'This file is not a backup of your TV.', newer: 'This backup is from a newer version: update the TV apps first.',
     empty: 'The backup is empty.', too_big: 'The file is too big to be a backup.', big: 'The file is too big to be a backup.', failed: 'It did not work: check the Wi-Fi and try again.',
-    wrong: 'The code is wrong or expired.', busy: 'Another phone is waiting for the TV.', locked: 'Phone control stopped after too many wrong tries.', slow_down: 'Too many requests, slow down.', old: 'This TV has not got backups: update its apps.'
+    wrong: 'The code is wrong or expired.', busy: 'Another phone is waiting for the TV.', locked: 'Phone control stopped after too many wrong tries.', slow_down: 'Too many requests, slow down.', old: 'This TV has not got backups: update its apps.',
+    guests_on: 'You have guests now. Save or restore when they leave.'
   } : {
     connecting: 'جاري الاتصال بالتلفزيون…', waiting: 'ننتظر موافقتك: اضغط سماح بالريموت.', denied: 'رفض التلفزيون الطلب.', ended: 'انتهى الطلب.', timeout: 'خلص الوقت.',
     reading: 'جاري قراءة إعدادات التلفزيون…', saved: 'نزلت ✓ احتفظ بالملف في مكان آمن.', sending: 'جاري الإرسال…', on_tv: 'شوف التلفزيون: يعرض لك وش راح يتغيّر. اختر رجّعها بالريموت.',
     open_home: 'التلفزيون على تطبيق ثاني. إذا ما طلعت لك التغييرات عليه، اضغط زر الرئيسية بالريموت وأرسل النسخة مرة ثانية.',
     no_session: 'انتهت الجلسة. امسح الرمز من جديد.', pin: 'رمز الرقابة الأبوية (٤ أرقام):', not_backup: 'هذا الملف مو نسخة احتياطية من تلفزيونك.', newer: 'هذي النسخة من إصدار أحدث: حدّث تطبيقات التلفزيون أول.',
     empty: 'النسخة فاضية.', too_big: 'الملف كبير، وما هو نسخة من تلفزيونك.', big: 'الملف كبير، وما هو نسخة من تلفزيونك.', failed: 'ما نجح: تأكد من الواي فاي وجرّب مرة ثانية.',
-    wrong: 'الرمز غلط أو انتهى.', busy: 'فيه جوال ثاني ينتظر موافقة التلفزيون.', locked: 'وقف التحكم: محاولات غلط كثيرة.', slow_down: 'شوي شوي، طلبات كثيرة.', old: 'هذا التلفزيون ما عنده النسخ الاحتياطية: حدّث تطبيقاته.'
+    wrong: 'الرمز غلط أو انتهى.', busy: 'فيه جوال ثاني ينتظر موافقة التلفزيون.', locked: 'وقف التحكم: محاولات غلط كثيرة.', slow_down: 'شوي شوي، طلبات كثيرة.', old: 'هذا التلفزيون ما عنده النسخ الاحتياطية: حدّث تطبيقاته.',
+    guests_on: 'عندكم ضيوف الحين. احفظ النسخة أو رجّعها إذا راحوا.'
   };
   var $ = function (id) { return document.getElementById(id); };
   if (EN) ['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8', 't9', 'down'].forEach(function (k) { $(k).textContent = W[k]; });

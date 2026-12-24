@@ -35,6 +35,18 @@ public final class KhatmaJson {
         return m;
     }
 
+    /** what one press still brings back, until a new khatma starts: {@code ended} its number, {@code out} the name taken out */
+    static Map<String, Object> back(Map<String, Object> m, KhatmaRule.State s, KhatmaRule.Gone gone) {
+        if (!gone.khatma(s).isEmpty()) m.put("ended", gone.khatma(s));
+        KhatmaRule.Person p = gone.name(s);
+        if (p == null) return m;
+        Map<String, Object> one = new LinkedHashMap<>();
+        one.put("id", p.id);
+        one.put("name", p.name);
+        m.put("out", one);
+        return m;
+    }
+
     /** a request that Schema let through, as the words KhatmaRule.change reads */
     static Map<String, String> words(Map<String, Object> v) {
         Map<String, String> q = new LinkedHashMap<>();

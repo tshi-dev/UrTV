@@ -108,6 +108,38 @@ public final class BackupRun {
         put("odd_adhan", odd.values.get(BackupRule.ADHAN) + " " + BackupRule.decode("{\"urtv_backup\":1,\"adhan\":{\"iqama_sound\":[\"s\",\"chime\"],\"station\":[\"i\",\"3\"]}}").values.get(BackupRule.ADHAN));
     }
 
+    /** 4.5: a khatma's text: its id, how many of its parts are read, its number of the last change */
+    static String khatma(String id, int read, int rev) {
+        StringBuilder b = new StringBuilder("1|" + id + "|||" + rev + "|0|3|0|1:أبوي,2:نورة|");
+        for (int i = 1; i <= 30; i++) b.append(i > 1 ? "," : "").append(i <= read ? "d1." + i : "f");
+        return b.toString();
+    }
+
+    /** what a copy with this khatma (null: a copy that knows none) and these finished days changes on a TV with that one: the keys, then whether the page says that the TV's stays */
+    static String back(String tv, String tvPast, String copy, String copyPast) {
+        Map<String, Map<String, ?>> then = new LinkedHashMap<>(), now = new LinkedHashMap<>();
+        then.put(BackupRule.SAVER, copy == null ? map("look", "glass") : map("look", "glass", "khatma", copy, "khatmaPast", copyPast));
+        now.put(BackupRule.SAVER, tv == null ? map("look", "couch") : map("look", "couch", "khatma", tv, "khatmaPast", tvPast));
+        BackupRule.Read r = BackupRule.decode(BackupRule.encode(then, "", ""));
+        List<String> keys = new ArrayList<>();
+        for (BackupRule.Change c : BackupRule.changes(now, r)) keys.add(c.key + (c.after == null ? "-" : ""));
+        return keys + " " + BackupRule.khatmaStays(now, r);
+    }
+
+    /** B1: an older copy and the khatma that is running now */
+    static void khatmas() {
+        String run = khatma("new", 25, 40);
+        put("khatma_between", back(run, "2026-12-01", khatma("", 0, 30), ""));
+        put("khatma_earlier", back(run, "2026-12-01", khatma("old", 3, 12), ""));
+        put("khatma_same_older", back(run, "2026-12-01", khatma("new", 3, 12), "2026-12-01"));
+        put("khatma_same_further", back(khatma("new", 3, 12), "2026-12-01", run, "2026-12-01"));
+        put("khatma_none_here", back(null, null, run, "2026-12-01"));
+        put("khatma_ended_here", back(khatma("", 0, 50), "2026-12-01", khatma("old", 3, 12), ""));
+        put("khatma_finished_here", back(khatma("new", 30, 45).replace("|new||", "|new|2026-12-20|"), "2026-12-01", khatma("old", 3, 12), ""));
+        put("khatma_same", back(run, "2026-12-01", run, "2026-12-01"));
+        put("khatma_old_app", back(run, "2026-12-01", null, null));
+    }
+
     static Map<String, Object> map(Object... kv) {
         Map<String, Object> m = new LinkedHashMap<>();
         for (int i = 0; i + 1 < kv.length; i += 2) m.put((String) kv[i], kv[i + 1]);
@@ -210,6 +242,7 @@ public final class BackupRun {
         put("made_bad", "[" + BackupRule.madeLine("yesterday", false) + BackupRule.madeLine("2026-13-01 10:00", false) + "]");
 
         later(all);
+        khatmas();
         unset(args.length > 1 ? args[1] : null);
 
         // the screensaver's copy format, both ways
