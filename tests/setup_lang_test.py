@@ -36,7 +36,7 @@ if shutil.which("javac"):
         name, src = part.split("\n", 1)
         (tmp / name).parent.mkdir(parents=True, exist_ok=True)
         (tmp / name).write_text(src, encoding="utf-8")
-    r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", str(tmp), *map(str, sorted(tmp.rglob("*.java"))), str(HOME / "S.java"), str(HOME / "Tr.java"), str(ROOT / "tests/LangToldRun.java")], capture_output=True, text=True)
+    r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", str(tmp), *map(str, sorted(tmp.rglob("*.java"))), *(str(HOME / f"{n}.java") for n in ("S", "Tr", "Digits", "DigitsText")), str(ROOT / "tests/LangToldRun.java")], capture_output=True, text=True)
     out = subprocess.run(["java", "-cp", str(tmp), "sa.urtv.home.LangToldRun"], capture_output=True, text=True, timeout=60, encoding="utf-8").stdout if r.returncode == 0 else r.stderr
     for line in out.splitlines():
         if line.startswith(("PASS ", "FAIL ")):

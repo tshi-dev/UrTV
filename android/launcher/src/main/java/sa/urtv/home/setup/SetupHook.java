@@ -593,6 +593,7 @@ public final class SetupHook {
 
     /** 4.4 review A2-F1: the person pressed the bar to take the TV's own home: our wish for the home goes too (reapplyIfLost and the add-on's watch would undo the rescue), and the add-on is told at once */
     public static void stockTaken(Context c) {
+        HomeState.answered(c);
         clearStockBackOffer(c);
         try { new FileStore(c).put(SetupEngine.HOME_WANTED, ""); } catch (Exception ignored) { }
         tellWatchNow(c);

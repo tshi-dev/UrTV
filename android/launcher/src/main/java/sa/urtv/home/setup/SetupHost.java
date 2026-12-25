@@ -46,6 +46,7 @@ final class SetupHost implements SetupRunner.Host {
     @Override public void spawn(Runnable job) { SetupService.run(app, job); }
 
     @Override public void finished() {
+        HomeState.answered(app);
         SetupSession.keepKey(app);
         SetupHook.tellWatchNow(app);   // 4.4 (step 88): after every end the add-on hears HOME_WANTED as it is now (set by a confirmed switch, cleared by «تراجع»)
     }

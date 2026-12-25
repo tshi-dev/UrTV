@@ -81,6 +81,9 @@ public final class S {
      */
     private static volatile String untold;
 
+    /** the screensaver has not heard the person's choice, or only just now: what it says of the language, and of the numbers that go with it, is old */
+    static boolean unheard() { return untold != null || setAt != 0 && android.os.SystemClock.elapsedRealtime() - setAt < 10_000; }
+
     /** the screensaver was told v, or is there and refused it: from here on its word counts again (an answer it gave a moment before does not) */
     public static void told(Context c, String v) {
         if (!Tr.norm(v).equals(untold)) return;   // another choice since

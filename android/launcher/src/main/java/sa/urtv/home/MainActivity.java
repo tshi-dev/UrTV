@@ -3765,13 +3765,13 @@ public class MainActivity extends Activity {
         clockReads.execute(() -> {
             android.content.SharedPreferences np = app.getSharedPreferences(NUDGE_PREFS, MODE_PRIVATE);
             if (HomeNudgeRule.offer(isDefaultHome(), sa.urtv.home.setup.HomeState.untried(app), np.getInt("home_offer", 0), np.getLong("later_until", 0)))
-                runOnUiThread(() -> { if (resumed && !isDestroyed() && !isFinishing()) { homeDue = true; updateHomeNudge(true); } });
+                runOnUiThread(() -> { if (resumed && !isDestroyed() && !isFinishing()) { homeDue = true; updateHomeNudge(!keyedSinceHome); } });   // it comes late on a slow TV: it takes no focus from someone who is moving already
         });
     }
 
     /** one visit that shows it is counted as it comes on the screen */
     private boolean homeAsk(boolean barBusy, boolean kids, boolean quiet) {
-        boolean ask = homeDue && !barBusy && !kids && !quiet && !KickoffOverlay.showing() && !sa.urtv.home.setup.SetupHold.on();
+        boolean ask = homeDue && !barBusy && !kids && !quiet && !whatsNewOnScreen && noticeOnScreen == null && !KickoffOverlay.showing() && !sa.urtv.home.setup.SetupHold.on();
         if (ask && !homeOnScreen) { homeOnScreen = true; homeOffered(false); }
         return ask;
     }
