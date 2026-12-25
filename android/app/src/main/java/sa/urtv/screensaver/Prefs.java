@@ -1871,6 +1871,10 @@ final class Prefs {
     }
     /** a full-design look («كنبة», «tvOS»): it asks about the cards and changes the settings screen too */
     static boolean fullDesign(String key) { return FULL_DESIGN_STYLE.containsKey(key); }
+    /** a full-design look on a TV where no home card was ever chosen has the three approved ones: «كنبة»'s row, and tvOS's one large card at a time (R-1014: a new TV's tvOS had none) */
+    private boolean firstCards(String key, List<String> now) {
+        return fullDesign(key) && now.isEmpty() && (sp.contains("presetBefore") ? sp.getBoolean("homePanelNever", false) : !sp.contains("homePanel"));
+    }
     /** the look written, every field of it, under LOOK_LOCK (the caller's): the home never reads it half done */
     private void writePreset(String key) {
         int i = java.util.Arrays.asList(PRESETS).indexOf(key);
@@ -1880,6 +1884,7 @@ final class Prefs {
         if ("tv".equals(key)) {
             if (before != null) presetPut(before);
             else for (int k = 0; k < PRESET_FIELDS.length; k++) setPresetField(PRESET_FIELDS[k], PRESET_VALUES[0][k]);
+            if (sp.getBoolean("homePanelNever", false) && homePanels().isEmpty()) sp.edit().remove("homePanel").apply();   // still none ever chosen: the next full design starts with its cards too (R-1014)
             sp.edit().remove("preset").remove("presetBefore").remove("presetApplied").remove("presetCombo").putBoolean("couchOn", false).remove("couchBefore").remove("homePanelHidden").apply();
             String sb = sp.getString("settingsStyleBefore", null);   // the settings screen the person had before a full-design look
             if (sb != null) sp.edit().putString("settingsStyle", sb).remove("settingsStyleBefore").apply();
@@ -1889,7 +1894,7 @@ final class Prefs {
         if (before == null) { before = presetNow(); sp.edit().putString("presetBefore", before).apply(); }   // the person's own, kept once
         else presetPut(before);                                                                                // back to them, then the look
         for (int k = 0; k < PRESET_FIELDS.length; k++) setPresetField(PRESET_FIELDS[k], PRESET_VALUES[i][k]);
-        if ("couch".equals(key) && homePanels().isEmpty() && sp.getBoolean("homePanelNever", false)) setPresetField("cards", COUCH_CARDS);   // its row is never empty at first
+        if (firstCards(key, homePanels())) setPresetField("cards", COUCH_CARDS);
         sp.edit().putString("preset", key).putString("presetApplied", presetNow()).putBoolean("couchOn", "couch".equals(key)).remove("couchBefore").apply();
         String full = FULL_DESIGN_STYLE.get(key);   // the owner (4.4 beta 2): a full-design look changes the settings screen too; the other looks never do
         if (full != null && !full.equals(settingsStyle())) {
@@ -2013,6 +2018,7 @@ final class Prefs {
         int i = java.util.Arrays.asList(PRESETS).indexOf(key);
         if (i > 0 || (i == 0 && before == null)) for (int k = 0; k < PRESET_FIELDS.length; k++) if (PRESET_VALUES[Math.max(0, i)][k] != null) v.put(PRESET_FIELDS[k], PRESET_VALUES[Math.max(0, i)][k]);
         if (!key.equals(lookKey())) for (String line : sp.getString(MINE + key, "").split("\n")) { int eq = line.indexOf('='); if (eq > 0 && !line.startsWith("layout=")) v.put(line.substring(0, eq), line.substring(eq + 1)); }   // R-774
+        if (!key.equals(lookKey()) && firstCards(key, parseHomePanels(v.get("cards")))) v.put("cards", COUCH_CARDS);
         return new String[] {v.get("layout"), v.get("bg"), v.get("clock"), v.get("apps"), v.get("appearance"), v.get("cards")};
     }
 

@@ -81,6 +81,20 @@ public final class SaverCardsRun {
     p.setPreset("sport");
     p.setPreset("couch");
     say("couch after another look: the approved row again", String.join(",", p.homePanels()), three);
+    // R-1014: the walk through a new TV's pages (fake TVs, round 37): the tvOS home had its photo and no card, and its settings said «البطاقات: بدون»
+    sp.m.clear();
+    say("tvos: its preview shows the cards it comes with", p.lookOf("tvos")[5], three);
+    p.setPreset("tvos");
+    say("tvos on a new TV: the same three, one at a time", String.join(",", p.homePanels()), three);
+    p.setPreset("tv");
+    say("...and none on the usual look again", p.homePanels(), new ArrayList<String>());
+    p.setPreset("couch"); p.setPreset("tv"); p.setPreset("tvos");
+    say("...tried after «كنبة» and the usual look: still its cards", String.join(",", p.homePanels()), three);
+    sp.m.clear();
+    p.setHomePanels(new ArrayList<String>());
+    say("tvos: «بدون» chosen before: the preview has none", p.lookOf("tvos")[5], "none");
+    p.setPreset("tvos");
+    say("tvos: «بدون» chosen before stays without cards", p.homePanels(), new ArrayList<String>());
   }
 
   static String look(Prefs p) { return p.preset() + " " + p.homeLayout() + " " + p.homeClock() + " " + p.appsStyle() + " " + p.homePanel() + " " + p.settingsStyle(); }
@@ -101,7 +115,7 @@ public final class SaverCardsRun {
     p.setPreset("tv");
     say("kept: the usual look has none of them (the settings screen is the person's own choice, as before)", look(p), usual.replace("buttons", "tvos"));
     p.setPreset("tvos");
-    say("kept: nor has another look", look(p), "tvos tvos plain glass none tvos");
+    say("kept: nor has another look", look(p), "tvos tvos plain glass nextprayer,nextmatch,hourly tvos");
     String[] seen = p.lookOf("couch");
     p.setPreset("couch");
     say("kept: chosen again, the changes are back", look(p), mine);
