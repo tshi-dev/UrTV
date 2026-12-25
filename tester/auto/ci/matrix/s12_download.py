@@ -401,8 +401,9 @@ def old_web():
 
 
 def to_no():
-    """«ريموتي ما يشتغل», with a mouse as such a person would"""
-    ns = [n for n in nodes() if n[0].strip() in ("ريموتي ما يشتغل", words("ريموتي ما يشتغل"))]
+    """«رجّع الشاشة الأصلية» on the trial's page («ريموتي ما يشتغل» before 25 December), with a mouse"""
+    names = ("ريموتي ما يشتغل", "رجّع الشاشة الأصلية")
+    ns = [n for n in nodes() if n[0].strip() in names + tuple(words(x) for x in names)]
     if ns:
         tap(ns[0])
     return bool(ns)
@@ -465,7 +466,7 @@ def setup(refuse=False):
             shot(f"12-{tag}-after-clearing")
         if refuse and not refused and timer and trust()[1] == "KEYS_AFTER":   # the page may be under the maker's home for a moment: the person waits for it, and answers nothing else there
             time.sleep(2)
-            refused = to_no()
+            refused = STATE["dead"]() if STATE.get("dead") else to_no()   # s17: nothing at all is pressed
         elif not refused:
             trial_step(done)
         f = front()
@@ -535,6 +536,9 @@ def setup(refuse=False):
         result("12 factory TV: UrTV did not become the home, and the TV is as it was", "PASS" if fine else "FAIL", f"Home opens {f}, still off {sorted(left) or 'none'}, state {state}; UrTV opens as an app: {out(f'am start -W -n {HOME_ACT}', 90) and ours_in_front()[1]}")
     if ok:
         press(("done",) + said_as(*DONE), 3)
+        if STATE.get("dead_later"):
+            STATE["dead_later"]()
+            return
         stays("setup")
         restart("setup, restart")
         stays("setup after a restart")
