@@ -271,7 +271,7 @@ const TOUR = { updated: '2026-11-04T03:00:00Z', names: { '4490': 'دوري ال�
 }
 {
   const { p, ctx } = await open('city=الرياض&lat=24.7136&lon=46.6753&tz=Asia/Riyadh&teams=136013&matchpage=1&tour=1&tourx=4490', { rows: ROWS, height: 1080, tour: TOUR });
-  await p.waitForSelector('#mp-list section[data-g="more"] .mpg', { timeout: 15000 }).catch(() => {});
+  await p.waitForSelector('#mp-list section[data-g="more"] .mpg', { state: 'attached', timeout: 15000 }).catch(() => {});
   const heads = await p.$$eval('#mp-list h2', h => h.map(x => x.textContent));
   const left = await p.$$eval('#mp-list section[data-g="more"] .mpg', r => r.length);
   check('tournaments: one unticked one by one (tourx) is left out, the others stay', left === 1, left);
