@@ -79,6 +79,9 @@ public final class PhoneUpdater {
         return m;
     }
 
+    /** nobody has asked yet, or the last answer was «nothing newer» (this process may be days old): the page asks by itself when it opens; an error or a found update stays as it is */
+    public static synchronized boolean unasked() { return state.equals("idle") || state.equals("uptodate"); }
+
     /** The screen showing the update wants to hear about changes (any thread); null to stop. */
     public static synchronized void setListener(Runnable r) { listener = r; }
 
