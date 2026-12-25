@@ -1,0 +1,429 @@
+# What Chrome learned after version 58 (Android 8.0's first WebView): kind, version, names. 999: never in Chrome. «old» are the CSS properties 58 has.
+# Made from MDN browser-compat-data 8.1.14 (CC0). Read by tests/old_webview.test.mjs.
+js	59	getPhotoCapabilities getWriter grabFrame navigationPreload pipeThrough pipeTo preloadResponse sample svgimageelement_as_source_image takePhoto
+js	60	allow allowPaymentRequest display expirationTime first-contentful-paint first-paint formData getTargetRanges inputType remove_duplicates supportedContentEncodings user_interaction
+js	61	a b c connection context csp d downlink downlinkMax e effectiveType estimate f flipX flipY fromFloat32Array fromFloat64Array fromMatrix fromPoint fromQuad fromRect getAttributeNames getBounds getPhotoSettings inverse invertSelf is2D isIdentity m11 m12 m13 m14 m21 m22 m23 m24 m31 m32 m33 m34 m41 m42 m43 m44 matrixTransform multiply multiplySelf nextHopProtocol noModule nonce p1 p2 p3 p4 pageLeft pageTop preMultiplySelf rotateAxisAngle rotateAxisAngleSelf rotateFromVector rotateFromVectorSelf rotateSelf rtt scale3d scale3dSelf scaleSelf setMatrixValue skewX skewXSelf skewY skewYSelf toFloat32Array toFloat64Array transformPoint translateSelf usb visualViewport w
+js	62	dotAll permission_accelerometer permission_background-sync timeOrigin
+js	63	PluralRules asyncIterator constraint deviceMemory finally webdriver
+js	64	cache contentRect permission_camera permission_clipboard-read permission_clipboard-write permission_microphone
+js	65	addModule assignedElements decoding paintWorklet registerPaint saveData serverTiming
+js	66	Hz aborted attributeStyleMap audioWorklet clipboard cm computedStyleMap decodingInfo deg dpcm dpi dppx em ex fr grad in inputMode json_superset kHz keepalive mediaCapabilities mm ms number pc percent permission_payment-handler pt px rad readText rem s signal transferFromImageBitmap trimEnd trimStart turn vh vmax vmin vw writeText
+js	67	activated asIntN asUintN builtin_element_support getBigInt64 getBigUint64 getCapabilities getClientExtensionResults hasReading isUserVerifyingPlatformAuthenticatorAvailable populateMatrix quaternion rawId readable setBigInt64 setBigUint64 writable
+js	68	addPath and compareExchange countReset exchange getTransform isLockFree keyboard notify or playEffect store updateViaCache upgrade vibrationActuator wait wasDiscarded xor
+js	69	anticipatedRemoval convertToBlob disablePictureInPicture exitPictureInPicture flat flatMap getLayoutMap isHistoryNavigation locks pictureInPictureElement pictureInPictureEnabled pictureInPictureWindow requestPictureInPicture toggleAttribute transferControlToOffscreen transferToImageBitmap
+js	70	changeType paymentManager
+js	71	RelativeTimeFormat exitFullscreen fullscreen fullscreenElement fullscreenEnabled permission_persistent-storage requestFullscreen timeLog
+js	72	ListFormat databases getDisplayMedia hasBeenActive isActive resultingClientId userActivation
+js	73	adoptedStyleSheets fromEntries imageSizes imageSrcset mediaSession part scaleNonUniform supportedEntryTypes touched
+js	74	Locale allowedFeatures allowsFeature backgroundFetch baseName blockedURL calendar caseFirst collation delay documentURL downloadTotal downloaded encodeInto failureReason featurePolicy features fetch getAllowlistForFeature getIds hourCycle isVisible maximize minimize numberingSystem numeric recordsAvailable region responseReady script startMessages trackVisibility updateUI uploadTotal uploaded
+js	75	effect finish getComputedTiming getTiming playState playsInline updateTiming
+js	76	allSettled commit formatRange formatRangeToParts getType pending processingEnd processingStart requestSubmit type_image-png type_text-plain updatePlaybackRate
+js	77	actualBoundingBoxAscent actualBoundingBoxDescent actualBoundingBoxLeft actualBoundingBoxRight attachInternals element elementTiming enterKeyHint getPredictedEvents hadRecentInput lastInputTime loadTime loading renderTime serializable_object setFormValue setValidity
+js	78	registerProperty
+js	79	xr
+js	80	ecmascript_modules getInstalledRelatedApps getVideoPlaybackQuality periodicSync permission_periodic-background-sync
+js	81	DisplayNames ariaAtomic ariaAutoComplete ariaBusy ariaChecked ariaColCount ariaColIndex ariaColSpan ariaCurrent ariaDisabled ariaExpanded ariaHasPopup ariaHidden ariaKeyShortcuts ariaLabel ariaLevel ariaLive ariaModal ariaMultiLine ariaMultiSelectable ariaOrientation ariaPlaceholder ariaPosInSet ariaPressed ariaReadOnly ariaRelevant ariaRequired ariaRoleDescription ariaRowCount ariaRowIndex ariaRowSpan ariaSelected ariaSort ariaValueMax ariaValueMin ariaValueNow ariaValueText clearAppBadge hrefTranslate setAppBadge submitter
+js	83	ariaDescription cancelVideoFrameCallback code_param_enforces_trusted_types detect durability getSupportedFormats requestVideoFrameCallback
+js	84	ariaSetSize blockSize borderBoxSize commitStyles composite contentBoxSize currentRect deref devicePixelContentBoxSize finished getAnimations getKeyframes inlineSize node permission_screen-wake-lock previousRect remove_filling_animation setKeyframes sources timeline timelineTime wakeLock
+js	85	any errors eventCounts replaceAll
+js	86	altitudeAngle azimuthAngle fragmentDirective getAsFileSystemHandle getDirectory handled preservesPitch replaceChildren showDirectoryPicker showOpenFilePicker showSaveFilePicker slotAssignment type_text-html
+js	87	Segmenter Segments ascentOverride changed containing cookieStore cookies deleted descentOverride fontBoundingBoxAscent fontBoundingBoxDescent isInputPending lineGapOverride released scheduling segment transferable waitAsync
+js	89	audioBitrateMode byobRequest canShare hid measureUserAgentSpecificMemory respond respondWithNewView serial share
+js	90	brands getHighEntropyValues hasIndices mobile originAgentCluster states userAgentData
+js	91	getManagedConfiguration managed
+js	92	at colorSpace randomUUID sizeAdjust
+js	93	cause hasOwn
+js	94	animated boundingRect completed copyTo frameCount hide ink overlaysContent pdfViewerEnabled permission_idle-detection postTask presentationArea previousPriority priority repetitionCount requestPresenter sampleInterval screenState selectedTrack setPriority stopped tracks updateInkTrailStartPoint userState virtualKeyboard virtualKeyboardPolicy
+js	96	interactionId
+js	97	createBidirectionalStream createUnidirectionalStream datagrams findLast findLastIndex incomingBidirectionalStreams incomingHighWaterMark incomingMaxAge incomingUnidirectionalStreams maxDatagramSize outgoingHighWaterMark outgoingMaxAge streamErrorCode
+js	98	authenticatorAttachment
+js	99	createConicGradient fontKerning fontStretch fontVariantCaps isContextLost key_parameter_calendar key_parameter_collation key_parameter_currency key_parameter_numberingSystem key_parameter_timeZone key_parameter_unit letterSpacing roundRect showPicker supportedValuesOf textRendering wordSpacing
+js	100	currentScreen getScreenDetails isExtended isInternal screens throwIfAborted
+js	101	encodingInfo
+js	102	ariaInvalid downloadRequest fetchPriority hashChange inert launchQueue navigationType setCaptureHandleConfig setConsumer userInitiated
+js	103	fullName permission_local-fonts postscriptName queryLocalFonts role
+js	104	cropTo fromElement type_web
+js	105	blocking canIntercept checkVisibility cqb cqh cqi cqmax cqmin cqw getTitlebarAreaRect highlights intercept titlebarAreaRect windowControlsOverlay
+js	106	selectRange
+js	107	ariaBrailleLabel ariaBrailleRoleDescription renderBlockingStatus
+js	108	activationStart dvb dvh dvi dvmax dvmin dvw isConditionalMediationAvailable lvb lvh lvi lvmax lvmin lvw prerendering skipped svb svh svi svmax svmin svw token vb vi
+js	109	byob_readers responseStatus setFocusBehavior symbol_as_keys
+js	110	credentialless targetURL toReversed toSorted toSpliced with
+js	111	grow growable isWellFormed maxByteLength permission_window-management resizable resize shadowRootMode skipTransition startViewTransition toWellFormed updateCallbackDone
+js	112	unicodeSets
+js	113	getSetCookie gpu permission_top-level-storage-access
+js	114	detached hidePopover isRawJSON newState oldState popover popoverTargetAction popoverTargetElement rawJSON showPopover togglePopover transfer transferToFixedLength
+js	115	firstInterimResponseStart subject
+js	116	criticalCHRestart documentPictureInPicture getUserInfo requestWindow
+js	117	deliveryType drop getName groupBy hasPrivateToken hasRedemptionRecord privateToken setPrivateToken take toArray
+js	118	alphabeticBaseline cap hangingBaseline hasUAVisualTransition ic ideographicBaseline lh rcap rch rex ric rlh
+js	119	hasStorageAccess permission_storage-access requestStorageAccess requestStorageAccessFor withResolvers
+js	120	canParse isAutoSelected login scrollMargin setStatus
+js	121	attachedElements cancelWatchAvailability characterBounds characterBoundsRangeStart disableRemotePlayback editContext fromAsync getTextFormats rangeEnd rangeStart remote underlineStyle underlineThickness updateCharacterBounds updateControlBounds updateRangeEnd updateRangeStart updateSelection updateSelectionBounds updateText watchAvailability
+js	122	adAuctionHeaders caches difference expires hasRegExpGroups indexedDB intersection isDisjointFrom isSubsetOf isSupersetOf setExpires storageBuckets symmetricDifference union
+js	123	addRoutes blockingDuration executionStart extension_packed_4x8_integer_dot_product extension_pointer_composite_access extension_unrestricted_pointer_parameters firstUIEventTimestamp forcedStyleAndLayoutDuration invoker invokerType pauseDuration renderStart shadowRootDelegatesFocus sourceCharPosition sourceFunctionName sourceURL styleAndLayoutStart windowAttribution
+js	124	@@asyncIterator activation clonable closeCode extension_readonly_and_readwrite_storage_textures opened parseHTMLUnsafe setHTMLUnsafe shadowRootClonable type_image_svg_xml writingSuggestions
+js	125	BroadcastChannel SharedWorker attributionSrc dispose getHTML hasUnpartitionedCookieAccess knownSources notRestoredReasons reasons serializable setAttributionReporting shadowRootSerializable
+js	126	browsingTopics config deprecatedReplaceInURN destroy effects fence getNestedConfigs reportEvent requestClose setReportEventDataForAutomaticBeacons sharedStorage sharedStorageWritable viewTransition
+js	127	asyncDispose chapterInfo queryFeatureSupport
+js	128	adAuctionComponents ariaColIndexText ariaRowIndexText canLoadAdAuctionFencedFrame caretPositionFromPoint clearOriginJoinedAdInterestGroups createAuctionNonce currentCSSZoom deprecatedRunAdAuctionEnforcesKAnonymity firstDayOfWeek getClientRect joinAdInterestGroup leaveAdInterestGroup offsetNode persistentDeviceId protectedAudience runAdAuction try updateAdInterestGroups
+js	129	DurationFormat parseCreationOptionsFromJSON parseRequestOptionsFromJSON snapTargetBlock snapTargetInline yield
+js	130	getCalendars getCollations getHourCycles getNumberingSystems getTextInfo getTimeZones getWeekInfo
+js	131	duplex
+js	132	bytes devicePosture getInterestGroupAdAuctionData restrictTo signalAllAcceptedCredentials signalCurrentUserDetails signalUnknownCredential
+js	133	finalResponseHeadersStart getClientCapabilities moveBefore overallProgress
+js	134	adopt closedBy disposeAsync disposed isError move suppressed use
+js	135	addTeardown ariaActiveDescendantElement ariaControlsElements ariaDescribedByElements ariaDetailsElements ariaErrorMessageElements ariaFlowToElements ariaLabelledByElements command commandForElement f16round fetchLater first getFloat16 inspect last setFloat16 sourceElement switchMap takeUntil when
+js	136	configURL decreaseZoomLevel forwardWheel getSupportedZoomLevels increaseZoomLevel permission_captured-surface-control resetZoomLevel zoomLevel
+js	137	getComposedRanges pixelFormat
+js	138	availability expectedContextLanguages expectedInputLanguages inputQuota measureInputUsage newSubscription oldSubscription outputLanguage quota requested segments sharedContext sourceLanguage summarize summarizeStreaming targetLanguage translateStreaming viewport
+js	140	fromBase64 fromHex highlightsFromPoint setFromBase64 setFromHex toBase64 toHex variationSettings workerCacheLookupStart workerFinalSourceType workerMatchedSourceType workerRouterEvaluationStart
+js	141	ariaNotify getAllRecords userAgentAllowsProtocol
+js	142	activeViewTransition interestForElement permission_local-network-access targetAddressSpace
+js	143	contentEncoding
+js	144	Duration Instant Now PlainDate PlainDateTime PlainMonthDay PlainTime PlainYearMonth ZonedDateTime autolocate changeId extension_subgroup_id extension_uniform_buffer_standard_layout initialPermissionStatus interactionCount invalidReason isValid permissionStatus toTemporalInstant watch
+js	145	confidence crashReport extension_subgroup_uniformity getOrInsert getOrInsertComputed initialize isSameOrigin isSameSite opaque paintTime permission_local-network permission_loopback-network presentationTime randomizedTriggerRate
+js	146	activationRangeEnd activationRangeStart activeRangeEnd activeRangeStart allowAttribute allowElement customElementRegistry extension_texture_and_sampler_let parseHTML ranges removeElement removeUnsafe replaceElementWithChildren setComments setDataAttributes setHTML shadowRootCustomElementRegistry
+js	147	local_network_access sumPrecise transitionRoot
+js	148	browser contextUsage contextWindow extension_linear_indexing measureContextUsage promptStreaming
+js	149	pseudo variants
+js	150	allowProcessingInstruction doc_html extension_immediate_address_space focusGroup focusGroupStart isReloadNavigation removeProcessingInstruction
+js	151	animation ariaActionsElements getLargestInteractionContentfulPaint incomingMaxBufferedDatagrams largestContentfulPaint momentum navigationId outgoingMaxBufferedDatagrams setConstraints textStream
+js	152	cpuPerformance referenceTarget shadowRootReferenceTarget shadowRootSlotAssignment
+js	153	autocorrect extension_buffer_view extension_texture_formats_tier1 renderQuantumSize zip zipKeyed
+js	154	extension_swizzle_assignment requestResize
+js	155	decapsulateBits decapsulateKey encapsulateBits encapsulateKey getPublicKey
+js	157	afterHTML afterHTMLUnsafe appendHTML appendHTMLUnsafe beforeHTML beforeHTMLUnsafe captureElementImage changedElements clearElementGeometry drawElementImage getElementImageDefaultSize getElementTransform prependHTML prependHTMLUnsafe reliability replaceWithHTML replaceWithHTMLUnsafe requestPaint responseHeaders streamAfterHTML streamAfterHTMLUnsafe streamAppendHTML streamAppendHTMLUnsafe streamBeforeHTML streamBeforeHTMLUnsafe streamHTML streamHTMLUnsafe streamPrependHTML streamPrependHTMLUnsafe streamReplaceWithHTML streamReplaceWithHTMLUnsafe supportsReliableOnly updateElementGeometry
+js	158	anticipatedConcurrentIncomingBidirectionalStreams anticipatedConcurrentIncomingUnidirectionalStreams draining forcedLayoutDuration forcedStyleDuration install layoutDuration manifest manifestId permission_web-app-installation styleDuration workerFinalRouterSource workerMatchedRouterSource
+js	159	congestionControl createSendGroup createWritable exportKeyingMaterial getStats globalPrivacyControl sendGroup sendOrder setJavascriptURLs
+js	161	convertPointFromNode convertQuadFromNode convertRectFromNode getBoxQuads
+global	59	ImageCapture WritableStream WritableStreamDefaultController WritableStreamDefaultWriter origin
+global	60	InputEvent PerformancePaintTiming StaticRange
+global	61	DOMMatrix DOMMatrixReadOnly DOMPoint DOMPointReadOnly DOMQuad DOMRect DOMRectList DOMRectReadOnly NetworkInformation VisualViewport
+global	62	HTMLDataElement HTMLTimeElement
+global	63	AsyncGenerator AsyncGeneratorFunction AsyncIterator Intl.PluralRules OverconstrainedError
+global	64	ResizeObserver ResizeObserverEntry
+global	65	PaintRenderingContext2D PaintSize PaintWorkletGlobalScope PerformanceServerTiming Worklet WorkletGlobalScope
+global	66	AbortController AbortSignal Clipboard ImageBitmapRenderingContext MediaCapabilities StylePropertyMap StylePropertyMapReadOnly
+global	67	AbsoluteOrientationSensor Accelerometer BigInt BigInt64Array BigUint64Array Gyroscope LinearAccelerationSensor OrientationSensor PublicKeyCredential RelativeOrientationSensor Sensor SensorErrorEvent TransformStream TransformStreamDefaultController
+global	68	Atomics GamepadHapticActuator Keyboard SharedArrayBuffer
+global	69	DeprecationReportBody InterventionReportBody KeyboardLayoutMap Lock LockManager OffscreenCanvas OffscreenCanvasRenderingContext2D PictureInPictureWindow Report ReportBody ReportingObserver
+global	70	AbortPaymentEvent CanMakePaymentEvent
+global	71	Intl.RelativeTimeFormat TextDecoderStream TextEncoderStream globalThis queueMicrotask
+global	72	Intl.ListFormat UserActivation
+global	74	BackgroundFetchEvent BackgroundFetchManager BackgroundFetchRecord BackgroundFetchRegistration BackgroundFetchUpdateUIEvent CSPViolationReportBody FeaturePolicy Intl.Locale
+global	75	Animation AnimationEffect KeyframeEffect
+global	76	ClipboardItem PerformanceEventTiming
+global	77	ElementInternals FormDataEvent LargestContentfulPaint LayoutShift PerformanceElementTiming
+global	79	GeolocationCoordinates GeolocationPosition GeolocationPositionError
+global	80	CompressionStream DecompressionStream PeriodicSyncEvent PeriodicSyncManager
+global	81	FragmentDirective Intl.DisplayNames SubmitEvent
+global	83	BarcodeDetector TrustedHTML TrustedScript TrustedScriptURL trustedTypes
+global	84	AnimationPlaybackEvent AnimationTimeline DocumentTimeline FinalizationRegistry LayoutShiftAttribution ResizeObserverSize WakeLock WakeLockSentinel WeakRef
+global	85	AggregateError EventCounts PictureInPictureEvent
+global	87	ExtendableCookieChangeEvent Intl.Segmenter Intl.Segments Scheduling crossOriginIsolated
+global	89	ReadableByteStreamController ReadableStreamBYOBReader ReadableStreamBYOBRequest
+global	90	AbstractRange CustomStateSet NavigatorUAData
+global	91	GravitySensor NavigatorManagedData
+global	93	OTPCredential
+global	94	DelegatedInkTrailPresenter EncodedAudioChunk EncodedVideoChunk IdleDetector ImageDecoder ImageTrack ImageTrackList Ink Profiler Scheduler TaskController TaskPriorityChangeEvent TaskSignal VirtualKeyboard scheduler
+global	95	EyeDropper URLPattern reportError
+global	97	WebTransport WebTransportBidirectionalStream WebTransportDatagramDuplexStream WebTransportError
+global	98	structuredClone
+global	99	CanvasFilter Intl.supportedValuesOf
+global	100	ScreenDetailed ScreenDetails
+global	102	LaunchParams LaunchQueue NavigateEvent
+global	103	FontData
+global	104	BrowserCaptureMediaStreamTrack CropTarget
+global	105	Highlight HighlightRegistry WindowControlsOverlay WindowControlsOverlayGeometryChangeEvent
+global	108	ContentVisibilityAutoStateChangeEvent IdentityCredential
+global	109	CaptureController MathMLElement
+global	111	ViewTransition
+global	114	ToggleEvent
+global	115	ScrollTimeline ViewTimeline VisibilityStateEntry WGSLLanguageFeatures
+global	116	DocumentPictureInPicture DocumentPictureInPictureEvent IdentityProvider
+global	120	IdentityCredentialError NavigatorLogin
+global	121	CharacterBoundsUpdateEvent EditContext RemotePlayback TextFormat TextFormatUpdateEvent TextUpdateEvent
+global	122	NV_shader_noperspective_interpolation StorageBucket StorageBucketManager
+global	123	PageRevealEvent PerformanceLongAnimationFrameTiming PerformanceScriptTiming
+global	124	PageSwapEvent WebSocketError WebSocketStream
+global	125	NotRestoredReasonDetails NotRestoredReasons PressureObserver PressureRecord StorageAccessHandle ViewTransitionTypeSet
+global	126	CloseWatcher Fence HTMLFencedFrameElement
+global	127	ChapterInformation ProtectedAudience
+global	128	CaretPosition
+global	129	Intl.DurationFormat SnapEvent
+global	132	DevicePosture RestrictionTarget
+global	134	AsyncDisposableStack DisposableStack SuppressedError
+global	135	CommandEvent FetchLaterResult Float16Array HTMLSelectedContentElement Observable Subscriber
+global	138	CreateMonitor LanguageDetector PushSubscriptionChangeEvent QuotaExceededError Summarizer Translator Viewport
+global	141	DigitalCredential IDBRecord
+global	142	InterestEvent
+global	144	ClipboardChangeEvent HTMLGeolocationElement Temporal
+global	145	CrashReportContext Origin PerformanceTimingConfidence
+global	146	AnimationTrigger Sanitizer TimelineTrigger TimelineTriggerRange TimelineTriggerRangeList
+global	148	LanguageModel
+global	151	HTMLUserMediaElement InteractionContentfulPaint PerformanceSoftNavigation
+global	152	NodeRange PermissionsPolicy
+global	153	HTMLCameraElement HTMLMicrophoneElement
+global	157	CanvasPaintEvent ElementGeometryUpdateEvent ElementImage TrustedHTMLParserOptions
+global	158	HTMLInstallElement InstallResultEvent
+global	159	WebTransportDatagramsWritable WebTransportReceiveStream WebTransportSendGroup WebTransportSendStream
+global	999	AmbientLightSensor AutofillEvent BufferedChangeEvent ContactAddress ContactsManager ContentIndex ContentIndexEvent DataCue Directory DirectoryEntrySync DirectoryReaderSync EntrySync FaceDetector FileEntrySync GamepadPose GestureEvent HMDVRDevice HTMLModelElement HandwritingStroke InternalError LanguageModelToolCall LanguageModelToolError LanguageModelToolSuccess Magnetometer ManagedMediaSource ManagedSourceBuffer MathMLAnchorElement MediaController MediaRecorderErrorEvent MerchantValidationEvent MouseScrollEvent NDEFMessage NDEFReader NDEFReadingEvent NDEFRecord OverscrollEvent PerformanceContainerTiming PositionSensorVRDevice PreferenceManager PreferenceObject TextDetector TimeEvent VRDisplay VRDisplayCapabilities VRDisplayEvent VREyeParameters VRFieldOfView VRFrameData VRPose VRStageParameters VTTRegion WorkletPerformance
+prop	59	place-content place-items place-self
+prop	60	font-stretch
+prop	61	scroll-behavior
+prop	62	font-variation-settings
+prop	63	font-variant-east-asian overscroll-behavior overscroll-behavior-x overscroll-behavior-y
+prop	64	text-decoration-skip-ink transform-box
+prop	69	border-block-end border-block-end-color border-block-end-style border-block-end-width border-block-start border-block-start-color border-block-start-style border-block-start-width border-inline-end border-inline-end-color border-inline-end-style border-inline-end-width border-inline-start border-inline-start-color border-inline-start-style border-inline-start-width margin-block-end margin-block-start margin-inline-end margin-inline-start padding-block-end padding-block-start padding-inline-end padding-inline-start scroll-margin scroll-margin-block scroll-margin-block-end scroll-margin-block-start scroll-margin-bottom scroll-margin-inline scroll-margin-inline-end scroll-margin-inline-start scroll-margin-left scroll-margin-right scroll-margin-top scroll-padding scroll-padding-block scroll-padding-block-end scroll-padding-block-start scroll-padding-bottom scroll-padding-inline scroll-padding-inline-end scroll-padding-inline-start scroll-padding-left scroll-padding-right scroll-padding-top scroll-snap-align scroll-snap-type
+prop	75	scroll-snap-stop
+prop	76	backdrop-filter
+prop	77	overscroll-behavior-block overscroll-behavior-inline
+prop	79	font-optical-sizing
+prop	80	speak
+prop	81	color-scheme image-orientation
+prop	83	contain-intrinsic-size
+prop	84	appearance ruby-position
+prop	85	content-visibility counter-set page
+prop	87	border-block border-block-color border-block-style border-block-width border-inline border-inline-color border-inline-style border-inline-width inset inset-block inset-block-end inset-block-start inset-inline inset-inline-end inset-inline-start margin-block margin-inline padding-block padding-inline text-decoration-thickness text-underline-offset
+prop	88	aspect-ratio
+prop	89	border-end-end-radius border-end-start-radius border-start-end-radius border-start-start-radius forced-color-adjust
+prop	90	overflow-clip-margin
+prop	93	accent-color
+prop	94	scrollbar-gutter
+prop	95	contain-intrinsic-block-size contain-intrinsic-height contain-intrinsic-inline-size contain-intrinsic-width
+prop	97	font-synthesis font-synthesis-small-caps font-synthesis-style font-synthesis-weight
+prop	99	text-emphasis text-emphasis-color text-emphasis-position text-emphasis-style
+prop	101	font-palette
+prop	104	object-view-box rotate scale translate
+prop	105	container container-name container-type
+prop	106	hyphenate-character
+prop	109	hyphenate-limit-chars math-depth math-shift math-style
+prop	110	initial-letter
+prop	111	baseline-source font-variant-alternates view-transition-name
+prop	112	animation-composition
+prop	114	text-wrap white-space-collapse
+prop	115	animation-range animation-range-end animation-range-start animation-timeline scroll-timeline scroll-timeline-axis scroll-timeline-name view-timeline view-timeline-axis view-timeline-inset view-timeline-name
+prop	116	offset-anchor offset-position timeline-scope
+prop	117	font-variant-position overlay transition-behavior
+prop	120	mask-clip mask-composite mask-image mask-mode mask-origin mask-position mask-repeat mask-size
+prop	121	scrollbar-color scrollbar-width
+prop	123	field-sizing text-spacing-trim
+prop	125	anchor-name position-anchor position-try position-try-order position-visibility view-transition-class
+prop	127	font-size-adjust
+prop	128	position-try-fallbacks ruby-align
+prop	129	interpolate-size position-area
+prop	130	box-decoration-break text-wrap-mode text-wrap-style
+prop	131	anchor-scope font-variant-emoji
+prop	133	scroll-initial-target text-box text-box-edge text-box-trim
+prop	135	interactivity overflow-block overflow-inline scroll-marker-group
+prop	136	dynamic-range-limit print-color-adjust
+prop	137	reading-flow reading-order
+prop	139	corner-block-end-shape corner-block-start-shape corner-bottom-left-shape corner-bottom-right-shape corner-bottom-shape corner-end-end-shape corner-end-start-shape corner-inline-end-shape corner-inline-start-shape corner-left-shape corner-right-shape corner-shape corner-start-end-shape corner-start-start-shape corner-top-left-shape corner-top-right-shape corner-top-shape
+prop	140	caret-animation scroll-target-group text-autospace view-transition-group
+prop	142	interest-delay interest-delay-end interest-delay-start
+prop	143	font-language-override
+prop	144	caret-shape
+prop	145	column-height column-wrap text-justify
+prop	146	animation-trigger timeline-trigger timeline-trigger-activation-range timeline-trigger-activation-range-end timeline-trigger-activation-range-start timeline-trigger-active-range timeline-trigger-active-range-end timeline-trigger-active-range-start timeline-trigger-name timeline-trigger-source trigger-scope
+prop	147	border-shape view-transition-scope
+prop	149	column-rule-break column-rule-inset column-rule-inset-cap column-rule-inset-cap-end column-rule-inset-cap-start column-rule-inset-end column-rule-inset-junction column-rule-inset-junction-end column-rule-inset-junction-start column-rule-inset-start column-rule-visibility-items row-rule row-rule-break row-rule-color row-rule-inset row-rule-inset-cap row-rule-inset-cap-end row-rule-inset-cap-start row-rule-inset-end row-rule-inset-junction row-rule-inset-junction-end row-rule-inset-junction-start row-rule-inset-start row-rule-style row-rule-visibility-items row-rule-width rule rule-break rule-color rule-inset rule-inset-cap rule-inset-end rule-inset-junction rule-inset-start rule-overlap rule-style rule-visibility-items rule-width
+prop	150	flex-line-count text-fit
+prop	151	ruby-overhang
+prop	152	window-drag
+prop	153	scroll-axis-lock
+prop	154	frame-sizing
+prop	155	margin-trim
+prop	157	text-decoration-inset
+prop	160	corner corner-block-end corner-block-start corner-bottom corner-bottom-left corner-bottom-right corner-end-end corner-end-start corner-inline-end corner-inline-start corner-left corner-right corner-start-end corner-start-start corner-top corner-top-left corner-top-right
+prop	999	-moz-float-edge -moz-force-broken-image-icon -moz-orient -moz-user-input -webkit-cursor-visibility -webkit-mask-source-type -webkit-text-zoom -webkit-touch-callout block-ellipsis border-block-end-radius border-block-start-radius border-bottom-radius border-inline-end-radius border-inline-start-radius border-left-radius border-right-radius border-top-radius box-align box-direction box-flex box-flex-group box-lines box-ordinal-group box-orient box-pack color-adjust continue fit-tolerance font-smooth font-synthesis-position font-width glyph-orientation-vertical hanging-punctuation hyphenate-limit-lines ime-mode line-clamp link-parameters mask-border mask-border-outset mask-border-repeat mask-border-slice mask-border-source mask-border-width max-lines max-size min-size overscroll-container-type path-length size speak-as stroke-color text-autospace-size text-decoration-skip-spaces user-modify white-space-trim wrap-inside
+value	59	align-content:first-baseline align-items:first-baseline align-self:first-baseline place-content:baseline place-content:center place-content:context-flex place-content:context-grid place-content:flex-end place-content:flex-start place-content:normal place-content:stretch place-items:baseline place-items:center place-items:context-flex place-items:context-grid place-items:flex-end place-items:flex-start place-items:normal place-items:stretch place-self:auto place-self:baseline place-self:center place-self:context-flex place-self:context-grid place-self:flex-end place-self:flex-start place-self:normal place-self:stretch
+value	60	align-content:space-around align-content:space-between align-content:space-evenly font-stretch:condensed font-stretch:expanded font-stretch:extra-condensed font-stretch:extra-expanded font-stretch:normal font-stretch:semi-condensed font-stretch:semi-expanded font-stretch:ultra-condensed font-stretch:ultra-expanded font:font-width-keyword-values justify-content:space-around justify-content:space-between justify-content:space-evenly place-content:space-around place-content:space-between place-content:space-evenly
+value	61	offset:none scroll-behavior:auto scroll-behavior:smooth
+value	62	font-stretch:percentage font-style:oblique-angle font-variation-settings:normal font-weight:number text-emphasis-position:left text-emphasis-position:right
+value	63	font-variant-east-asian:full-width font-variant-east-asian:jis04 font-variant-east-asian:jis78 font-variant-east-asian:jis83 font-variant-east-asian:jis90 font-variant-east-asian:normal font-variant-east-asian:proportional-width font-variant-east-asian:ruby font-variant-east-asian:simplified font-variant-east-asian:traditional font-variant:full-width font-variant:jis04 font-variant:jis78 font-variant:jis83 font-variant:jis90 font-variant:proportional-width font-variant:ruby font-variant:simplified font-variant:traditional overscroll-behavior-x:auto overscroll-behavior-x:contain overscroll-behavior-x:none overscroll-behavior-y:auto overscroll-behavior-y:contain overscroll-behavior-y:none overscroll-behavior:auto overscroll-behavior:contain overscroll-behavior:none
+value	64	offset-path:path text-decoration-skip-ink:auto text-decoration-skip-ink:none transform-box:fill-box transform-box:view-box
+value	65	display:contents
+value	66	column-gap:grid-context gap:grid-context gap:multicol-context row-gap:grid-context
+value	68	cursor:grab cursor:grabbing overflow:multiple-keywords
+value	69	border-block-end-color:currentColor border-block-end-color:transparent border-block-end-style:dashed border-block-end-style:dotted border-block-end-style:double border-block-end-style:groove border-block-end-style:hidden border-block-end-style:inset border-block-end-style:none border-block-end-style:outset border-block-end-style:ridge border-block-end-style:solid border-block-end-width:medium border-block-end-width:thick border-block-end-width:thin border-block-end:currentColor border-block-end:dashed border-block-end:dotted border-block-end:double border-block-end:groove border-block-end:hidden border-block-end:inset border-block-end:medium border-block-end:none border-block-end:outset border-block-end:ridge border-block-end:solid border-block-end:thick border-block-end:thin border-block-end:transparent border-block-start-color:currentColor border-block-start-color:transparent border-block-start-style:dashed border-block-start-style:dotted border-block-start-style:double border-block-start-style:groove border-block-start-style:hidden border-block-start-style:inset border-block-start-style:none border-block-start-style:outset border-block-start-style:ridge border-block-start-style:solid border-block-start-width:medium border-block-start-width:thick border-block-start-width:thin border-block-start:currentColor border-block-start:dashed border-block-start:dotted border-block-start:double border-block-start:groove border-block-start:hidden border-block-start:inset border-block-start:medium border-block-start:none border-block-start:outset border-block-start:ridge border-block-start:solid border-block-start:thick border-block-start:thin border-block-start:transparent border-inline-end-color:currentColor border-inline-end-color:transparent border-inline-end-style:dashed border-inline-end-style:dotted border-inline-end-style:double border-inline-end-style:groove border-inline-end-style:hidden border-inline-end-style:inset border-inline-end-style:none border-inline-end-style:outset border-inline-end-style:ridge border-inline-end-style:solid border-inline-end-width:medium border-inline-end-width:thick border-inline-end-width:thin border-inline-end:currentColor border-inline-end:dashed border-inline-end:dotted border-inline-end:double border-inline-end:groove border-inline-end:hidden border-inline-end:inset border-inline-end:medium border-inline-end:none border-inline-end:outset border-inline-end:ridge border-inline-end:solid border-inline-end:thick border-inline-end:thin border-inline-end:transparent border-inline-start-color:currentColor border-inline-start-color:transparent border-inline-start-style:dashed border-inline-start-style:dotted border-inline-start-style:double border-inline-start-style:groove border-inline-start-style:hidden border-inline-start-style:inset border-inline-start-style:none border-inline-start-style:outset border-inline-start-style:ridge border-inline-start-style:solid border-inline-start-width:medium border-inline-start-width:thick border-inline-start-width:thin border-inline-start:currentColor border-inline-start:dashed border-inline-start:dotted border-inline-start:double border-inline-start:groove border-inline-start:hidden border-inline-start:inset border-inline-start:medium border-inline-start:none border-inline-start:outset border-inline-start:ridge border-inline-start:solid border-inline-start:thick border-inline-start:thin border-inline-start:transparent margin-block-end:auto margin-block-start:auto margin-inline-end:auto margin-inline-start:auto scroll-padding-block-end:auto scroll-padding-block-start:auto scroll-padding-block:auto scroll-padding-inline-end:auto scroll-padding-inline-start:auto scroll-padding-inline:auto scroll-padding:auto scroll-snap-align:center scroll-snap-align:end scroll-snap-align:none scroll-snap-align:start scroll-snap-type:block scroll-snap-type:both scroll-snap-type:inline scroll-snap-type:none scroll-snap-type:x scroll-snap-type:y
+value	71	text-underline-position:left text-underline-position:right
+value	75	scroll-snap-stop:always scroll-snap-stop:normal
+value	76	backdrop-filter:none white-space:break-spaces
+value	77	animation-timing-function:jump content:alt-text overscroll-behavior-block:auto overscroll-behavior-block:contain overscroll-behavior-block:none overscroll-behavior-inline:auto overscroll-behavior-inline:contain overscroll-behavior-inline:none transition-timing-function:jump
+value	78	opacity:percentages scroll-padding-bottom:auto scroll-padding-left:auto scroll-padding-right:auto scroll-padding-top:auto shape-image-threshold:percentages
+value	79	font-optical-sizing:auto font-optical-sizing:none font-size:xxx-large list-style-type:string
+value	80	offset-path:none overflow-wrap:anywhere
+value	81	color-scheme:dark color-scheme:light color-scheme:normal color-scheme:only image-orientation:from-image image-orientation:none
+value	83	appearance:auto line-break:anywhere
+value	84	column-gap:flex-context gap:flex-context row-gap:flex-context ruby-position:over ruby-position:under
+value	85	content-visibility:auto content-visibility:hidden content-visibility:visible counter-set:list-item counter-set:none page:auto
+value	87	border-block-color:currentColor border-block-color:transparent border-block-style:dashed border-block-style:dotted border-block-style:double border-block-style:groove border-block-style:hidden border-block-style:inset border-block-style:none border-block-style:outset border-block-style:ridge border-block-style:solid border-block-width:medium border-block-width:thick border-block-width:thin border-block:currentColor border-block:dashed border-block:dotted border-block:double border-block:groove border-block:hidden border-block:inset border-block:medium border-block:none border-block:outset border-block:ridge border-block:solid border-block:thick border-block:thin border-block:transparent border-inline-color:currentColor border-inline-color:transparent border-inline-style:dashed border-inline-style:dotted border-inline-style:double border-inline-style:groove border-inline-style:hidden border-inline-style:inset border-inline-style:none border-inline-style:outset border-inline-style:ridge border-inline-style:solid border-inline-width:medium border-inline-width:thick border-inline-width:thin border-inline:currentColor border-inline:dashed border-inline:dotted border-inline:double border-inline:groove border-inline:hidden border-inline:inset border-inline:medium border-inline:none border-inline:outset border-inline:ridge border-inline:solid border-inline:thick border-inline:thin border-inline:transparent hyphens:language-armenian hyphens:language-assamese hyphens:language-basque hyphens:language-belarusian hyphens:language-bengali hyphens:language-bulgarian hyphens:language-croatian hyphens:language-cyrillic-mongolian hyphens:language-danish hyphens:language-estonian hyphens:language-ethiopic-script-und hyphens:language-french hyphens:language-german-reformed-orthography hyphens:language-german-swiss-orthography hyphens:language-german-traditional-orthography hyphens:language-gujarati hyphens:language-hindi hyphens:language-hungarian hyphens:language-irish hyphens:language-kannada hyphens:language-latin hyphens:language-malayalam hyphens:language-marathi hyphens:language-norwegian-nn hyphens:language-norwegian-no hyphens:language-old-slavonic hyphens:language-oriya hyphens:language-portuguese hyphens:language-punjabi hyphens:language-slovenian hyphens:language-spanish hyphens:language-tamil hyphens:language-telugu hyphens:language-turkmen hyphens:language-welsh inset-block-end:auto inset-block-start:auto inset-block:auto inset-inline-end:auto inset-inline-start:auto inset-inline:auto inset:auto margin-block:auto margin-inline:auto quotes:auto text-decoration-thickness:auto text-decoration-thickness:from-font text-decoration-thickness:percentage text-decoration:auto text-decoration:from-font text-decoration:includes-thickness text-underline-offset:auto text-underline-offset:percentage text-underline-position:from-font
+value	88	aspect-ratio:auto clip-path:path
+value	89	filter:svg-elements forced-color-adjust:auto forced-color-adjust:none list-style-type:disclosure-closed list-style-type:disclosure-open
+value	90	overflow-x:clip overflow-y:clip overflow:clip
+value	91	list-style-type:cjk-decimal list-style-type:ethiopic-numeric list-style-type:japanese-formal list-style-type:japanese-informal list-style-type:tamil
+value	92	writing-mode:vertical-oriented-table-cells
+value	93	accent-color:auto accent-color:currentColor accent-color:transparent align-content:end align-content:start align-items:self-end align-items:self-start align-self:end align-self:self-end align-self:self-start align-self:start justify-content:end justify-content:left justify-content:right justify-content:start justify-items:self-end justify-items:self-start place-content:end place-content:start place-items:end place-items:self-end place-items:self-start place-items:start place-self:end place-self:self-end place-self:self-start place-self:start
+value	94	flex-basis:content flex-basis:fit-content flex-basis:max-content flex-basis:min-content flex:content flex:fit-content flex:max-content flex:min-content scrollbar-gutter:auto scrollbar-gutter:stable
+value	97	font-synthesis-small-caps:auto font-synthesis-small-caps:none font-synthesis-style:auto font-synthesis-style:none font-synthesis-weight:auto font-synthesis-weight:none font-synthesis:none font-synthesis:small-caps font-synthesis:style font-synthesis:weight
+value	98	contain-intrinsic-block-size:none contain-intrinsic-height:none contain-intrinsic-inline-size:none contain-intrinsic-size:none contain-intrinsic-width:none
+value	99	text-emphasis-position:over text-emphasis-position:under text-emphasis-style:circle text-emphasis-style:dot text-emphasis-style:double-circle text-emphasis-style:filled text-emphasis-style:none text-emphasis-style:open text-emphasis-style:sesame text-emphasis-style:triangle
+value	100	mix-blend-mode:plus-lighter
+value	101	font-palette:dark font-palette:light font-palette:normal
+value	104	object-view-box:none overflow-clip-margin:border-box overflow-clip-margin:content-box overflow-clip-margin:padding-box rotate:none rotate:x-y-z-angle scale:none translate:none
+value	105	contain:inline-size container-name:none container-type:inline-size container-type:normal container-type:size container:inline-size container:none container:scroll-state container:size
+value	106	forced-color-adjust:preserve-parent-color
+value	107	grid-template-columns:animation grid-template-rows:animation
+value	108	align-items:last-baseline align-self:last-baseline overflow-x:replaced-elements overflow-y:replaced-elements overflow:replaced-elements
+value	109	container:normal display:math font-family:math font-size:math hyphenate-limit-chars:auto math-depth:auto-add math-shift:compact math-shift:normal math-style:compact math-style:normal text-transform:math-auto
+value	110	font-variant:sub font-variant:super initial-letter:normal
+value	111	baseline-source:auto baseline-source:first baseline-source:last font-variant-alternates:annotation font-variant-alternates:character-variant font-variant-alternates:historical-forms font-variant-alternates:normal font-variant-alternates:ornaments font-variant-alternates:styleset font-variant-alternates:stylistic font-variant-alternates:swash font-variant:historical-forms view-transition-name:none
+value	112	animation-composition:accumulate animation-composition:add animation-composition:replace hyphens:language-afrikaans hyphens:language-albanian hyphens:language-amharic hyphens:language-czech hyphens:language-dutch hyphens:language-ethiopic-script-mul hyphens:language-galician hyphens:language-georgian hyphens:language-italian hyphens:language-latvian hyphens:language-lithuanian hyphens:language-modern-greek hyphens:language-russian hyphens:language-slovak hyphens:language-swedish hyphens:language-ukrainian
+value	113	background-image:image-set content:image-set
+value	114	text-wrap:balance text-wrap:nowrap text-wrap:wrap white-space-collapse:break-spaces white-space-collapse:collapse white-space-collapse:preserve white-space-collapse:preserve-breaks white-space:collapse white-space:preserve white-space:preserve-breaks white-space:shorthand-values white-space:wrap
+value	115	align-content:safe align-content:unsafe align-items:safe align-items:unsafe align-self:safe align-self:unsafe animation-duration:auto animation-range-end:normal animation-range-start:normal animation-range:normal animation-timeline:auto animation-timeline:none animation-timeline:scroll animation-timeline:view animation:animation-timeline-included display:multi-keyword-values justify-content:safe justify-content:unsafe scroll-timeline-axis:block scroll-timeline-axis:inline scroll-timeline-axis:x scroll-timeline-axis:y scroll-timeline-name:none scroll-timeline:none view-timeline-axis:block view-timeline-axis:inline view-timeline-axis:x view-timeline-axis:y view-timeline-inset:auto view-timeline-name:none view-timeline:none
+value	116	content-visibility:is-animatable display:is-animatable offset-anchor:auto offset-anchor:bottom offset-anchor:center offset-anchor:left offset-anchor:right offset-anchor:top offset-path:basic-shape offset-path:border-box offset-path:content-box offset-path:fill-box offset-path:padding-box offset-path:ray offset-path:stroke-box offset-path:url offset-path:view-box offset-position:auto offset-position:bottom offset-position:center offset-position:left offset-position:normal offset-position:right offset-position:top offset:auto offset:border-box offset:bottom offset:center offset:content-box offset:fill-box offset:left offset:normal offset:padding-box offset:right offset:stroke-box offset:top offset:view-box timeline-scope:none
+value	117	contain-intrinsic-size:auto-none font-variant-position:normal font-variant-position:sub font-variant-position:super grid-template-columns:subgrid grid-template-rows:subgrid overlay:auto overlay:none text-wrap:pretty transition-behavior:allow-discrete transition-behavior:normal transition-behavior:transitionable-content-visibility transition-behavior:transitionable-display transition:transition-behavior
+value	118	clear:inline-end clear:inline-start float:inline-end float:inline-start resize:block resize:inline transform-box:border-box transform-box:content-box transform-box:stroke-box
+value	119	clip-path:border-box clip-path:content-box clip-path:fill-box clip-path:margin-box clip-path:padding-box clip-path:stroke-box clip-path:view-box word-break:auto-phrase writing-mode:vertical-oriented-form-controls
+value	120	background:text mask-clip:border-box mask-clip:content-box mask-clip:fill-box mask-clip:no-clip mask-clip:padding-box mask-clip:stroke-box mask-clip:view-box mask-composite:add mask-composite:exclude mask-composite:intersect mask-composite:subtract mask-mode:alpha mask-mode:luminance mask-mode:match-source mask-origin:border-box mask-origin:content-box mask-origin:fill-box mask-origin:padding-box mask-origin:stroke-box mask-origin:view-box mask:add mask:alpha mask:border-box mask:content-box mask:exclude mask:fill-box mask:intersect mask:luminance mask:match-source mask:no-clip mask:padding-box mask:stroke-box mask:subtract mask:view-box
+value	121	display:ruby display:ruby-text font-palette:animation-computed font-palette:palette-mix-function scrollbar-color:auto scrollbar-width:auto scrollbar-width:none scrollbar-width:thin text-decoration-line:grammar-error text-decoration-line:spelling-error text-decoration:grammar-error text-decoration:spelling-error
+value	122	align-self:context-position-absolute justify-self:context-position-absolute place-self:context-position-absolute
+value	123	align-content:context-block align-content:context-multicol field-sizing:content field-sizing:fixed text-spacing-trim:normal text-spacing-trim:space-all text-spacing-trim:space-first text-spacing-trim:trim-start
+value	124	direction:vertical-slider-direction
+value	125	align-items:anchor-center align-self:anchor-center anchor-name:none block-size:anchor-size bottom:anchor height:anchor-size inline-size:anchor-size inset-block-end:anchor inset-block-start:anchor inset-block:anchor inset-inline-end:anchor inset-inline-start:anchor inset-inline:anchor inset:anchor justify-items:anchor-center justify-self:anchor-center left:anchor max-block-size:anchor-size max-height:anchor-size max-inline-size:anchor-size max-width:anchor-size min-block-size:anchor-size min-height:anchor-size min-inline-size:anchor-size min-width:anchor-size place-items:anchor-center place-self:anchor-center position-anchor:auto position-area:disables-auto-margins-and-insets position-try-fallbacks:position-area position-try-order:most-block-size position-try-order:most-height position-try-order:most-inline-size position-try-order:most-width position-try-order:normal position-try:flip-block position-try:flip-inline position-try:flip-start position-try:none position-visibility:always position-visibility:anchors-visible position-visibility:no-overflow right:anchor top:anchor view-transition-class:none width:anchor-size
+value	127	font-size-adjust:from-font font-size-adjust:none font-size-adjust:two-values
+value	128	position-try-fallbacks:flip-block position-try-fallbacks:flip-inline position-try-fallbacks:flip-start position-try-fallbacks:none ruby-align:center ruby-align:space-around ruby-align:space-between ruby-align:start
+value	129	container-type:weak-containment interpolate-size:allow-keywords interpolate-size:numeric-only position-area:block-end position-area:block-start position-area:bottom position-area:center position-area:end position-area:inline-end position-area:inline-start position-area:left position-area:none position-area:right position-area:self-block-end position-area:self-block-start position-area:self-end position-area:self-inline-end position-area:self-inline-start position-area:self-start position-area:span-all position-area:span-block-end position-area:span-block-start position-area:span-bottom position-area:span-end position-area:span-inline-end position-area:span-inline-start position-area:span-left position-area:span-right position-area:span-self-block-end position-area:span-self-block-start position-area:span-self-end position-area:span-self-inline-end position-area:span-self-inline-start position-area:span-self-start position-area:span-start position-area:span-top position-area:span-x-end position-area:span-x-start position-area:span-y-end position-area:span-y-start position-area:start position-area:top position-area:x-end position-area:x-start position-area:y-end position-area:y-start position-try-fallbacks:block-end position-try-fallbacks:block-start position-try-fallbacks:bottom position-try-fallbacks:center position-try-fallbacks:end position-try-fallbacks:inline-end position-try-fallbacks:inline-start position-try-fallbacks:left position-try-fallbacks:right position-try-fallbacks:self-block-end position-try-fallbacks:self-block-start position-try-fallbacks:self-end position-try-fallbacks:self-inline-end position-try-fallbacks:self-inline-start position-try-fallbacks:self-start position-try-fallbacks:span-all position-try-fallbacks:span-block-end position-try-fallbacks:span-block-start position-try-fallbacks:span-bottom position-try-fallbacks:span-end position-try-fallbacks:span-inline-end position-try-fallbacks:span-inline-start position-try-fallbacks:span-left position-try-fallbacks:span-right position-try-fallbacks:span-self-block-end position-try-fallbacks:span-self-block-start position-try-fallbacks:span-self-end position-try-fallbacks:span-self-inline-end position-try-fallbacks:span-self-inline-start position-try-fallbacks:span-self-start position-try-fallbacks:span-start position-try-fallbacks:span-top position-try-fallbacks:span-x-end position-try-fallbacks:span-x-start position-try-fallbacks:span-y-end position-try-fallbacks:span-y-start position-try-fallbacks:start position-try-fallbacks:top position-try-fallbacks:x-end position-try-fallbacks:x-start position-try-fallbacks:y-end position-try-fallbacks:y-start position-try:block-end position-try:block-start position-try:bottom position-try:center position-try:end position-try:inline-end position-try:inline-start position-try:left position-try:right position-try:self-block-end position-try:self-block-start position-try:self-end position-try:self-inline-end position-try:self-inline-start position-try:self-start position-try:span-all position-try:span-block-end position-try:span-block-start position-try:span-bottom position-try:span-end position-try:span-inline-end position-try:span-inline-start position-try:span-left position-try:span-right position-try:span-self-block-end position-try:span-self-block-start position-try:span-self-end position-try:span-self-inline-end position-try:span-self-inline-start position-try:span-self-start position-try:span-start position-try:span-top position-try:span-x-end position-try:span-x-start position-try:span-y-end position-try:span-y-start position-try:start position-try:top position-try:x-end position-try:x-start position-try:y-end position-try:y-start
+value	130	justify-items:context-block justify-self:context-block text-wrap-mode:nowrap text-wrap-mode:wrap text-wrap-style:auto text-wrap-style:balance text-wrap-style:pretty text-wrap-style:stable text-wrap:auto text-wrap:stable
+value	131	anchor-scope:all anchor-scope:none font-variant-emoji:emoji font-variant-emoji:normal font-variant-emoji:text font-variant-emoji:unicode font-variant:emoji font-variant:text font-variant:unicode
+value	132	bottom:anchor-size inset-block-end:anchor-size inset-block-start:anchor-size inset-block:anchor-size inset-inline-end:anchor-size inset-inline-start:anchor-size inset-inline:anchor-size inset:anchor-size left:anchor-size margin-block-end:anchor-size margin-block-start:anchor-size margin-block:anchor-size margin-bottom:anchor-size margin-inline-end:anchor-size margin-inline-start:anchor-size margin-inline:anchor-size margin-left:anchor-size margin-right:anchor-size margin-top:anchor-size margin:anchor-size right:anchor-size top:anchor-size writing-mode:sideways-lr writing-mode:sideways-rl
+value	133	container-type:scroll-state scroll-initial-target:nearest scroll-initial-target:none text-box-edge:alphabetic text-box-edge:auto text-box-edge:cap text-box-edge:ex text-box-edge:text text-box-trim:none text-box-trim:trim-both text-box-trim:trim-end text-box-trim:trim-start text-box:alphabetic text-box:auto text-box:cap text-box:context-block text-box:ex text-box:none text-box:normal text-box:text text-box:trim-both text-box:trim-end text-box:trim-start
+value	135	appearance:base-select interactivity:auto interactivity:inert overflow-block:auto overflow-block:clip overflow-block:hidden overflow-block:overlay overflow-block:scroll overflow-block:visible overflow-inline:auto overflow-inline:clip overflow-inline:hidden overflow-inline:overlay overflow-inline:scroll overflow-inline:visible scroll-marker-group:after scroll-marker-group:before scroll-marker-group:none
+value	136	dynamic-range-limit:constrained dynamic-range-limit:dynamic-range-limit-mix-values dynamic-range-limit:no-limit dynamic-range-limit:standard print-color-adjust:economy print-color-adjust:exact
+value	137	reading-flow:flex-flow reading-flow:flex-visual reading-flow:grid-columns reading-flow:grid-order reading-flow:grid-rows reading-flow:normal reading-flow:source-order view-transition-name:match-element
+value	138	block-size:stretch flex-basis:stretch flex:stretch height:stretch inline-size:stretch max-block-size:stretch max-height:stretch max-inline-size:stretch max-width:stretch min-block-size:stretch min-height:stretch min-inline-size:stretch min-width:stretch width:stretch
+value	139	corner-block-end-shape:bevel corner-block-end-shape:notch corner-block-end-shape:round corner-block-end-shape:scoop corner-block-end-shape:square corner-block-end-shape:squircle corner-block-start-shape:bevel corner-block-start-shape:notch corner-block-start-shape:round corner-block-start-shape:scoop corner-block-start-shape:square corner-block-start-shape:squircle corner-bottom-left-shape:bevel corner-bottom-left-shape:notch corner-bottom-left-shape:round corner-bottom-left-shape:scoop corner-bottom-left-shape:square corner-bottom-left-shape:squircle corner-bottom-right-shape:bevel corner-bottom-right-shape:notch corner-bottom-right-shape:round corner-bottom-right-shape:scoop corner-bottom-right-shape:square corner-bottom-right-shape:squircle corner-bottom-shape:bevel corner-bottom-shape:notch corner-bottom-shape:round corner-bottom-shape:scoop corner-bottom-shape:square corner-bottom-shape:squircle corner-end-end-shape:bevel corner-end-end-shape:notch corner-end-end-shape:round corner-end-end-shape:scoop corner-end-end-shape:square corner-end-end-shape:squircle corner-end-start-shape:bevel corner-end-start-shape:notch corner-end-start-shape:round corner-end-start-shape:scoop corner-end-start-shape:square corner-end-start-shape:squircle corner-inline-end-shape:bevel corner-inline-end-shape:notch corner-inline-end-shape:round corner-inline-end-shape:scoop corner-inline-end-shape:square corner-inline-end-shape:squircle corner-inline-start-shape:bevel corner-inline-start-shape:notch corner-inline-start-shape:round corner-inline-start-shape:scoop corner-inline-start-shape:square corner-inline-start-shape:squircle corner-left-shape:bevel corner-left-shape:notch corner-left-shape:round corner-left-shape:scoop corner-left-shape:square corner-left-shape:squircle corner-right-shape:bevel corner-right-shape:notch corner-right-shape:round corner-right-shape:scoop corner-right-shape:square corner-right-shape:squircle corner-shape:bevel corner-shape:notch corner-shape:round corner-shape:scoop corner-shape:square corner-shape:squircle corner-start-end-shape:bevel corner-start-end-shape:notch corner-start-end-shape:round corner-start-end-shape:scoop corner-start-end-shape:square corner-start-end-shape:squircle corner-start-start-shape:bevel corner-start-start-shape:notch corner-start-start-shape:round corner-start-start-shape:scoop corner-start-start-shape:square corner-start-start-shape:squircle corner-top-left-shape:bevel corner-top-left-shape:notch corner-top-left-shape:round corner-top-left-shape:scoop corner-top-left-shape:square corner-top-left-shape:squircle corner-top-right-shape:bevel corner-top-right-shape:notch corner-top-right-shape:round corner-top-right-shape:scoop corner-top-right-shape:square corner-top-right-shape:squircle corner-top-shape:bevel corner-top-shape:notch corner-top-shape:round corner-top-shape:scoop corner-top-shape:square corner-top-shape:squircle
+value	140	caret-animation:auto caret-animation:manual scroll-target-group:auto scroll-target-group:none text-autospace:no-autospace text-autospace:normal view-transition-group:contain view-transition-group:nearest view-transition-group:normal
+value	142	interest-delay-end:normal interest-delay-start:normal interest-delay:normal
+value	143	container-type:anchored font-language-override:normal position-area:self-x-end position-area:self-x-start position-area:self-y-end position-area:self-y-start position-area:span-self-x-end position-area:span-self-x-start position-area:span-self-y-end position-area:span-self-y-start position-try-fallbacks:self-x-end position-try-fallbacks:self-x-start position-try-fallbacks:self-y-end position-try-fallbacks:self-y-start position-try-fallbacks:span-self-x-end position-try-fallbacks:span-self-x-start position-try-fallbacks:span-self-y-end position-try-fallbacks:span-self-y-start position-try:self-x-end position-try:self-x-start position-try:self-y-end position-try:self-y-start position-try:span-self-x-end position-try:span-self-x-start position-try:span-self-y-end position-try:span-self-y-start
+value	144	anchor-name:position-after-layout background-position-x:side-relative-values background-position-y:side-relative-values caret-shape:auto caret-shape:bar caret-shape:block caret-shape:underscore position-anchor:none position-try-fallbacks:flip-x position-try-fallbacks:flip-y position-try:flip-x position-try:flip-y
+value	145	column-height:auto column-wrap:auto column-wrap:nowrap column-wrap:wrap columns:column-height letter-spacing:percentages text-justify:auto text-justify:inter-character text-justify:inter-word text-justify:none word-spacing:percentages
+value	146	animation-trigger:none text-indent:each-line text-indent:hanging timeline-trigger-activation-range-end:normal timeline-trigger-activation-range-start:normal timeline-trigger-activation-range:normal timeline-trigger-active-range-end:auto timeline-trigger-active-range-end:normal timeline-trigger-active-range-start:auto timeline-trigger-active-range-start:normal timeline-trigger-active-range:auto timeline-trigger-active-range:normal timeline-trigger-name:none timeline-trigger-source:auto timeline-trigger-source:none timeline-trigger:auto timeline-trigger:none timeline-trigger:normal trigger-scope:all trigger-scope:none
+value	147	border-shape:none view-transition-scope:all view-transition-scope:none
+value	148	container-name:name-only-queries container-type:name-only-queries container:name-only-queries image-rendering:crisp-edges text-decoration-skip-ink:all
+value	149	column-rule-break:intersection column-rule-break:none column-rule-break:normal column-rule-color:multiple-colors column-rule-color:repeat column-rule-inset-cap-end:overlap-join column-rule-inset-cap-start:overlap-join column-rule-inset-cap:overlap-join column-rule-inset-end:overlap-join column-rule-inset-junction-end:overlap-join column-rule-inset-junction-start:overlap-join column-rule-inset-junction:overlap-join column-rule-inset-start:overlap-join column-rule-inset:overlap-join column-rule-visibility-items:all column-rule-visibility-items:around column-rule-visibility-items:between column-rule-visibility-items:normal row-rule-break:intersection row-rule-break:none row-rule-break:normal row-rule-color:currentColor row-rule-color:transparent row-rule-inset-cap-end:overlap-join row-rule-inset-cap-start:overlap-join row-rule-inset-cap:overlap-join row-rule-inset-end:overlap-join row-rule-inset-junction-end:overlap-join row-rule-inset-junction-start:overlap-join row-rule-inset-junction:overlap-join row-rule-inset-start:overlap-join row-rule-inset:overlap-join row-rule-style:dashed row-rule-style:dotted row-rule-style:double row-rule-style:groove row-rule-style:hidden row-rule-style:inset row-rule-style:none row-rule-style:outset row-rule-style:ridge row-rule-style:solid row-rule-visibility-items:all row-rule-visibility-items:around row-rule-visibility-items:between row-rule-visibility-items:normal row-rule-width:medium row-rule-width:thick row-rule-width:thin row-rule:currentColor row-rule:dashed row-rule:dotted row-rule:double row-rule:groove row-rule:hidden row-rule:inset row-rule:medium row-rule:none row-rule:outset row-rule:ridge row-rule:solid row-rule:thick row-rule:thin row-rule:transparent rule-break:intersection rule-break:none rule-break:normal rule-color:currentColor rule-color:transparent rule-inset-cap:overlap-join rule-inset-end:overlap-join rule-inset-junction:overlap-join rule-inset-start:overlap-join rule-inset:overlap-join rule-overlap:column-over-row rule-overlap:row-over-column rule-style:dashed rule-style:dotted rule-style:double rule-style:groove rule-style:hidden rule-style:inset rule-style:none rule-style:outset rule-style:ridge rule-style:solid rule-visibility-items:all rule-visibility-items:around rule-visibility-items:between rule-visibility-items:normal rule-width:medium rule-width:thick rule-width:thin rule:currentColor rule:dashed rule:dotted rule:double rule:groove rule:hidden rule:inset rule:medium rule:none rule:outset rule:ridge rule:solid rule:thick rule:thin rule:transparent shape-outside:path shape-outside:rect shape-outside:xywh
+value	150	background-clip:border-area background:border-area flex-flow:balance flex-wrap:balance overscroll-behavior-block:chain overscroll-behavior-inline:chain overscroll-behavior-x:chain overscroll-behavior-y:chain overscroll-behavior:chain text-fit:consistent text-fit:grow text-fit:none text-fit:per-line text-fit:per-line-all text-fit:percentage text-fit:shrink zoom:is-animatable
+value	151	position-anchor:normal ruby-overhang:auto ruby-overhang:none ruby-overhang:spaces
+value	152	window-drag:move window-drag:none
+value	153	scroll-axis-lock:auto scroll-axis-lock:none
+value	154	frame-sizing:auto frame-sizing:content-block-size frame-sizing:content-height frame-sizing:content-inline-size frame-sizing:content-width
+value	155	align-content:flow-end align-content:flow-start justify-content:flow-end justify-content:flow-start list-style-type:symbols list-style:symbols margin-trim:block margin-trim:block-end margin-trim:block-start margin-trim:context-multicol margin-trim:none place-content:flow-end place-content:flow-start
+value	156	scroll-snap-type:pair
+value	157	position-visibility:anchor-valid position-visibility:anchor-visible text-decoration-inset:auto
+value	158	align-items:flow-end align-items:flow-start align-self:flow-end align-self:flow-start justify-items:flow-end justify-items:flow-start justify-self:flow-end justify-self:flow-start place-items:flow-end place-items:flow-start place-self:flow-end place-self:flow-start
+value	160	corner-block-end:bevel corner-block-end:notch corner-block-end:round corner-block-end:scoop corner-block-end:square corner-block-end:squircle corner-block-start:bevel corner-block-start:notch corner-block-start:round corner-block-start:scoop corner-block-start:square corner-block-start:squircle corner-bottom-left:bevel corner-bottom-left:notch corner-bottom-left:round corner-bottom-left:scoop corner-bottom-left:square corner-bottom-left:squircle corner-bottom-right:bevel corner-bottom-right:notch corner-bottom-right:round corner-bottom-right:scoop corner-bottom-right:square corner-bottom-right:squircle corner-bottom:bevel corner-bottom:notch corner-bottom:round corner-bottom:scoop corner-bottom:square corner-bottom:squircle corner-end-end:bevel corner-end-end:notch corner-end-end:round corner-end-end:scoop corner-end-end:square corner-end-end:squircle corner-end-start:bevel corner-end-start:notch corner-end-start:round corner-end-start:scoop corner-end-start:square corner-end-start:squircle corner-inline-end:bevel corner-inline-end:notch corner-inline-end:round corner-inline-end:scoop corner-inline-end:square corner-inline-end:squircle corner-inline-start:bevel corner-inline-start:notch corner-inline-start:round corner-inline-start:scoop corner-inline-start:square corner-inline-start:squircle corner-left:bevel corner-left:notch corner-left:round corner-left:scoop corner-left:square corner-left:squircle corner-right:bevel corner-right:notch corner-right:round corner-right:scoop corner-right:square corner-right:squircle corner-start-end:bevel corner-start-end:notch corner-start-end:round corner-start-end:scoop corner-start-end:square corner-start-end:squircle corner-start-start:bevel corner-start-start:notch corner-start-start:round corner-start-start:scoop corner-start-start:square corner-start-start:squircle corner-top-left:bevel corner-top-left:notch corner-top-left:round corner-top-left:scoop corner-top-left:square corner-top-left:squircle corner-top-right:bevel corner-top-right:notch corner-top-right:round corner-top-right:scoop corner-top-right:square corner-top-right:squircle corner-top:bevel corner-top:notch corner-top:round corner-top:scoop corner-top:square corner-top:squircle corner:bevel corner:notch corner:round corner:scoop corner:square corner:squircle
+value	999	-moz-orient:block -moz-orient:inline -moz-user-input:auto -moz-user-input:none align-content:last-baseline alignment-baseline:text-bottom alignment-baseline:text-top background-blend-mode:plus-lighter background-image:element background-position-x:x-end background-position-x:x-start background-position-y:y-end background-position-y:y-start background-position:x-end background-position:x-start background-position:y-end background-position:y-start background:x-end background:x-start background:y-end background:y-start baseline-shift:bottom baseline-shift:center baseline-shift:top block-ellipsis:ellipsis block-ellipsis:no-ellipsis block-size:fit-content-function break-after:always break-before:always caption-side:bottom-outside caption-side:top-outside caption-side:writing-mode-relative-values clip-path:half-border-box color-adjust:economy color-adjust:exact color-interpolation:linearGradient continue:-webkit-legacy continue:collapse continue:discard continue:normal counter-reset:reset-does-not-affect-siblings counter-reset:reversed display:grid-lanes display:inline-grid-lanes display:ruby-base display:ruby-base-container display:ruby-text-container dominant-baseline:text-bottom dominant-baseline:text-top fit-tolerance:infinite fit-tolerance:normal font-family:ui-monospace font-family:ui-rounded font-family:ui-sans-serif font-family:ui-serif font-synthesis-position:auto font-synthesis-position:none font-synthesis-style:oblique-only font-synthesis:position font-width:condensed font-width:expanded font-width:extra-condensed font-width:extra-expanded font-width:normal font-width:percentage font-width:semi-condensed font-width:semi-expanded font-width:ultra-condensed font-width:ultra-expanded hanging-punctuation:allow-end hanging-punctuation:first hanging-punctuation:force-end hanging-punctuation:last hanging-punctuation:none height:fit-content-function hyphenate-limit-lines:no-limit hyphens:language-bosnian hyphens:language-catalan hyphens:language-esperanto hyphens:language-finnish hyphens:language-icelandic hyphens:language-interlingua hyphens:language-kurmanji hyphens:language-mongolian hyphens:language-polish hyphens:language-turkish hyphens:language-upper-sorbian image-rendering:optimizeQuality image-rendering:optimizeSpeed image-rendering:smooth inline-size:fit-content-function line-clamp:ellipsis line-clamp:height-based-clamping line-clamp:no-ellipsis line-clamp:none line-clamp:string link-parameters:none margin-trim:inline margin-trim:inline-end margin-trim:inline-start mask-origin:border mask-origin:content mask-origin:padding mask-position:x-end mask-position:x-start mask-position:y-end mask-position:y-start mask:x-end mask:x-start mask:y-end mask:y-start max-block-size:fit-content-function max-height:fit-content-function max-inline-size:fit-content-function max-lines:auto max-size:fit-content max-size:max-content max-size:min-content max-size:none max-size:stretch max-width:fit-content-function min-block-size:fit-content-function min-height:fit-content-function min-inline-size:fit-content-function min-size:auto min-size:fit-content min-size:max-content min-size:min-content min-size:stretch min-width:fit-content-function mix-blend-mode:plus-darker object-position:x-end object-position:x-start object-position:y-end object-position:y-start offset-anchor:x-end offset-anchor:x-start offset-anchor:y-end offset-anchor:y-start offset-path:margin-box offset-position:x-end offset-position:x-start offset-position:y-end offset-position:y-start offset:margin-box offset:x-end offset:x-start offset:y-end offset:y-start outline-offset:inset overscroll-container-type:auto overscroll-container-type:none overscroll-container-type:overlay overscroll-container-type:push path-length:none perspective-origin:x-end perspective-origin:x-start perspective-origin:y-end perspective-origin:y-start position-visibility:anchors-valid quotes:match-parent ruby-position:alternate ruby-position:inter-character shape-outside:half-border-box size:auto size:fit-content size:max-content size:min-content size:stretch speak-as:digits speak-as:literal-punctuation speak-as:no-punctuation speak-as:normal speak-as:spell-out stroke-color:currentColor stroke-color:transparent tab-size:is-animatable text-align-last:match-parent text-align:match-parent text-autospace:auto text-autospace:ideograph-alpha text-autospace:ideograph-numeric text-autospace:insert text-box-edge:ideographic text-box-edge:ideographic-ink text-box-trim:inline-elements text-box:context-inline text-box:ideographic text-box:ideographic-ink text-decoration-skip-spaces:all text-decoration-skip-spaces:end text-decoration-skip-spaces:none text-decoration-skip-spaces:start text-decoration-skip:auto text-decoration-skip:none text-emphasis-position:auto text-overflow:string text-overflow:two-value-syntax text-transform:dutch-ij-digraph text-transform:full-size-kana text-transform:full-width timeline-scope:all transition:gradients-can-animate vertical-align:alphabetic vertical-align:center vertical-align:central vertical-align:first vertical-align:hanging vertical-align:ideographic vertical-align:last vertical-align:mathematical white-space-collapse:preserve-spaces white-space-trim:discard-after white-space-trim:discard-before white-space-trim:discard-inner white-space-trim:none white-space:discard-after white-space:discard-before white-space:discard-inner white-space:none white-space:preserve-spaces white-space:svg-elements width:fit-content-function wrap-inside:auto wrap-inside:avoid
+pseudo	60	focus-within
+pseudo	65	any-link
+pseudo	71	fullscreen
+pseudo	73	part
+pseudo	83	xr-overlay
+pseudo	86	focus-visible marker
+pseudo	88	is where
+pseudo	89	file-selector-button target-text
+pseudo	90	state
+pseudo	105	has highlight modal
+pseudo	109	view-transition view-transition-group view-transition-image-pair view-transition-new view-transition-old
+pseudo	110	autofill picture-in-picture
+pseudo	112	nesting
+pseudo	114	open popover-open
+pseudo	119	user-invalid user-valid
+pseudo	120	dir
+pseudo	121	grammar-error spelling-error
+pseudo	125	active-view-transition active-view-transition-type
+pseudo	131	details-content
+pseudo	133	checkmark picker-icon
+pseudo	135	column picker scroll-button scroll-marker scroll-marker-group target-current
+pseudo	140	view-transition-group-children
+pseudo	142	interest-source interest-target target-after target-before
+pseudo	144	search-text
+pseudo	149	interest-button
+pseudo	156	navigation-source
+pseudo	158	buffering muted paused playing seeking stalled volume-locked
+pseudo	999	-moz-color-swatch -moz-first-node -moz-last-node -moz-list-bullet -moz-list-number -moz-meter-bar -moz-only-whitespace -moz-progress-bar -moz-range-progress -moz-range-thumb -moz-range-track -moz-window-inactive field-content has-slotted heading headingfunction overscroll-backdrop overscroll-closed overscroll-open
+at	66	media/calc media/media-query-values
+at	74	media/prefers-reduced-motion
+at	76	media/prefers-color-scheme
+at	85	property
+at	89	media/forced-colors
+at	91	counter-style
+at	96	media/prefers-contrast
+at	98	media/dynamic-range
+at	99	layer
+at	101	font-palette-values
+at	104	media/or-syntax media/range-syntax media/scan
+at	105	container
+at	111	font-feature-values
+at	113	media/overflow-block media/overflow-inline media/update
+at	117	starting-style
+at	118	media/prefers-reduced-transparency scope
+at	120	media/scripting
+at	125	position-try
+at	126	view-transition
+at	132	media/device-posture
+at	138	media/horizontal-viewport-segments media/vertical-viewport-segments
+at	139	function
+at	999	apply contents custom-media document media/-moz-device-pixel-ratio media/display-state media/inverted-colors media/prefers-bold-text media/prefers-reduced-data media/resizable media/video-dynamic-range mixin private
+type	62	alpha_hexadecimal_notation
+type	63	Q
+type	65	alpha_parameter paint space_separated_parameters
+type	66	float_values
+type	68	x
+type	69	conic-gradient env repeating-conic-gradient safe-area-inset-bottom safe-area-inset-left safe-area-inset-right safe-area-inset-top
+type	71	doubleposition
+type	77	jump
+type	79	clamp max min
+type	84	revert
+type	88	clip-path
+type	90	clip
+type	92	titlebar-area-height titlebar-area-width titlebar-area-x titlebar-area-y
+type	94	keyboard-inset-bottom keyboard-inset-height keyboard-inset-left keyboard-inset-right keyboard-inset-top keyboard-inset-width
+type	97	none
+type	99	NaN calc-keyword infinity revert-layer
+type	101	buttonborder hwb
+type	102	mark marktext
+type	105	container_query_length_units
+type	106	ic
+type	108	vb vi viewport_percentage_units_dynamic viewport_percentage_units_large viewport_percentage_units_small
+type	109	lh pi
+type	110	e
+type	111	acos asin atan atan2 color-mix cos hue_interpolation_method interpolation_color_space lab lch mixed_type_parameters oklab oklch rch requires_color_interpolation_method rex ric rlh sin tan
+type	113	image-set linear-function
+type	116	ray size xywh
+type	118	cap rcap
+type	119	color_component relative_syntax timeline-range-name
+type	120	exp hypot log pow sqrt
+type	123	light-dark
+type	125	anchor anchor-size is_animatable mod round
+type	129	calc-size
+type	131	from_currentcolor
+type	132	inset_margin
+type	133	alphabetic custom-ident declaration-value fallback ident text text-edge type_function
+type	135	single_color_stop
+type	136	dynamic-range-limit-mix raw-string
+type	137	if style
+type	138	abs preferred-text-scale progress sibling-count sibling-index sign viewport-segment-bottom viewport-segment-height viewport-segment-left viewport-segment-right viewport-segment-top viewport-segment-width
+type	139	bevel corner-shape-value dashed-function notch scoop square squircle superellipse type
+type	140	typed_division_produces_unitless_number
+type	142	range_syntax
+type	144	colorSpace_parameter_accepts_display-p3-linear_value
+type	147	contrast-color scroll
+type	148	revert-rule
+type	149	accentcolor accentcolortext
+type	150	cross-origin image_value integrity referrer-policy
+type	152	alpha
+type	156	auto dashed-ident element-scoped fixed property-index-scoped property-scoped random step
+type	999	-moz-image-rect attr-name_accepts_namespaces calc-mix closest-corner cross-fade element farthest-corner filter ideographic ideographic-ink nested_references no-clamp number_value param random-item variadic_color_arguments
+old	58	-webkit-app-region -webkit-border-before -webkit-border-horizontal-spacing -webkit-border-vertical-spacing -webkit-box-reflect -webkit-column-axis -webkit-column-break-after -webkit-column-break-before -webkit-column-break-inside -webkit-column-progression -webkit-hyphenate-limit-after -webkit-hyphenate-limit-before -webkit-line-align -webkit-line-box-contain -webkit-line-grid -webkit-line-snap -webkit-locale -webkit-logical-height -webkit-logical-width -webkit-mask-box-image -webkit-mask-composite -webkit-mask-position-x -webkit-mask-position-y -webkit-max-logical-height -webkit-max-logical-width -webkit-min-logical-height -webkit-min-logical-width -webkit-nbsp-mode -webkit-perspective-origin-x -webkit-perspective-origin-y -webkit-rtl-ordering -webkit-tap-highlight-color -webkit-text-combine -webkit-text-decorations-in-effect -webkit-text-fill-color -webkit-text-security -webkit-text-stroke -webkit-text-stroke-color -webkit-text-stroke-width -webkit-transform-origin-x -webkit-transform-origin-y -webkit-transform-origin-z -webkit-user-drag align-content align-items align-self alignment-baseline all animation animation-delay animation-direction animation-duration animation-fill-mode animation-iteration-count animation-name animation-play-state animation-timing-function backface-visibility background background-attachment background-blend-mode background-clip background-color background-image background-origin background-position background-position-x background-position-y background-repeat background-size baseline-shift block-size border border-bottom border-bottom-color border-bottom-left-radius border-bottom-right-radius border-bottom-style border-bottom-width border-collapse border-color border-image border-image-outset border-image-repeat border-image-slice border-image-source border-image-width border-left border-left-color border-left-style border-left-width border-radius border-right border-right-color border-right-style border-right-width border-spacing border-style border-top border-top-color border-top-left-radius border-top-right-radius border-top-style border-top-width border-width bottom box-shadow box-sizing break-after break-before break-inside buffered-rendering caption-side caret-color clear clip clip-path clip-rule color color-interpolation color-interpolation-filters color-rendering column-count column-fill column-gap column-rule column-rule-color column-rule-style column-rule-width column-span column-width columns contain content counter-increment counter-reset cursor custom-property cx cy d direction display dominant-baseline empty-cells fill fill-opacity fill-rule filter flex flex-basis flex-direction flex-flow flex-grow flex-shrink flex-wrap float flood-color flood-opacity font font-family font-feature-settings font-kerning font-size font-style font-variant font-variant-caps font-variant-ligatures font-variant-numeric font-weight gap grid grid-area grid-auto-columns grid-auto-flow grid-auto-rows grid-column grid-column-end grid-column-start grid-row grid-row-end grid-row-start grid-template grid-template-areas grid-template-columns grid-template-rows height hyphens image-rendering inline-size isolation justify-content justify-items justify-self left letter-spacing lighting-color line-break line-height list-style list-style-image list-style-position list-style-type margin margin-bottom margin-left margin-right margin-top marker marker-end marker-mid marker-start mask mask-type max-block-size max-height max-inline-size max-width min-block-size min-height min-inline-size min-width mix-blend-mode object-fit object-position offset offset-distance offset-path offset-rotate opacity order orphans outline outline-color outline-offset outline-style outline-width overflow overflow-anchor overflow-wrap overflow-x overflow-y padding padding-bottom padding-left padding-right padding-top page-break-after page-break-before page-break-inside paint-order perspective perspective-origin pointer-events position quotes r resize right row-gap rx ry shape-image-threshold shape-margin shape-outside shape-rendering stop-color stop-opacity stroke stroke-dasharray stroke-dashoffset stroke-linecap stroke-linejoin stroke-miterlimit stroke-opacity stroke-width tab-size table-layout text-align text-align-last text-anchor text-combine-upright text-decoration text-decoration-color text-decoration-line text-decoration-skip text-decoration-style text-indent text-orientation text-overflow text-rendering text-shadow text-size-adjust text-transform text-underline-position top touch-action transform transform-origin transform-style transition transition-delay transition-duration transition-property transition-timing-function unicode-bidi user-select vector-effect vertical-align visibility white-space widows width will-change word-break word-spacing writing-mode x y z-index zoom

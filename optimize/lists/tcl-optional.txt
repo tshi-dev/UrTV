@@ -1,0 +1,30 @@
+# TCL Google TV / Android TV: optional. Each line removes something SOMEONE might use.
+# Ask the household about every group, comment out what they keep, then apply.
+# Apply: optimize/disable.sh optimize/lists/tcl-optional.txt     Undo: optimize/restore.sh <same file>
+
+# TCL content tabs and channels (the "TCL" tab and TCL Channel app)
+com.tcl.channelplus
+com.tcl.waterfall.overseas
+com.tcl.dashboard
+com.tcl.t_solo
+
+# TCL extras
+com.tcl.gamebar                        # game bar overlay
+com.tcl.guard                          # the remote's Guard (cleaner) button opens only this, on TCL C05/G05
+com.tcl.interactive
+com.tcl.MultiScreenInteraction_TV      # T-Cast (AirPlay and Chromecast stay on)
+com.tcl.UpdatePeripheral               # accessory firmware updates
+
+# Google apps
+com.google.android.videos              # Google TV / Play Movies
+com.google.android.youtube.tvmusic     # YouTube Music
+com.android.dreams.basic               # basic screensaver (keep if شاشة تلفزيونك is not used)
+
+# Region leftovers seen on imported sets (only present on some)
+uk.co.freeview.bbc_sounds
+com.hungama.movies.tv
+tv.airtel.xstream.tvapp
+com.internet.tvbrowser
+
+# Games (4.4: off by default no more; a person who plays and saves games keeps them)
+com.google.android.play.games          # Google Play Games (games and their saves)

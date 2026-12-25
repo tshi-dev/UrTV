@@ -1,0 +1,195 @@
+# op	arg1	arg2	expected   (times in ms: 60000 = a minute)
+new			-
+isset			false
+verify	1234	0	NOT_SET
+set	1234		ok
+isset			true
+plain	1234		false
+peek			pin
+verify	1234	0	OK
+# four wrong tries count down, the fifth locks for one minute
+verify	1111	1000	WRONG left=4 wait=0
+verify	2222	2000	WRONG left=3 wait=0
+verify	3333	3000	WRONG left=2 wait=0
+verify	4444	4000	WRONG left=1 wait=0
+fails			4
+verify	5555	5000	WRONG left=0 wait=60000
+fails			5
+# locked: even the right PIN is turned away and not looked at, and the wait runs down
+verify	1234	35000	LOCKED wait=30000
+wait	35000		30000
+verify	1234	64999	LOCKED wait=1
+fails			5
+# the wait over: the right PIN opens and the count starts over
+verify	1234	65000	OK
+fails			0
+peek			pin
+# the next five (counted from a right PIN) lock for one minute again, not five
+verify	0000	100000	WRONG left=4 wait=0
+verify	0000	101000	WRONG left=3 wait=0
+verify	0000	102000	WRONG left=2 wait=0
+verify	0000	103000	WRONG left=1 wait=0
+verify	0000	104000	WRONG left=0 wait=60000
+# five more after the minute: five minutes; then fifteen; then fifteen again
+verify	1234	164000	OK
+# (a right PIN above started over; now the climb without one)
+new			-
+set	1234		ok
+verify	9999	1000	WRONG left=4 wait=0
+verify	9999	2000	WRONG left=3 wait=0
+verify	9999	3000	WRONG left=2 wait=0
+verify	9999	4000	WRONG left=1 wait=0
+verify	9999	5000	WRONG left=0 wait=60000
+fails			5
+verify	1234	64999	LOCKED wait=1
+verify	9999	66000	WRONG left=4 wait=0
+verify	9999	67000	WRONG left=3 wait=0
+verify	9999	68000	WRONG left=2 wait=0
+verify	9999	69000	WRONG left=1 wait=0
+verify	9999	70000	WRONG left=0 wait=300000
+fails			10
+verify	1234	369999	LOCKED wait=1
+verify	9999	371000	WRONG left=4 wait=0
+verify	9999	372000	WRONG left=3 wait=0
+verify	9999	373000	WRONG left=2 wait=0
+verify	9999	374000	WRONG left=1 wait=0
+verify	9999	375000	WRONG left=0 wait=900000
+fails			15
+verify	1234	1274999	LOCKED wait=1
+verify	9999	1276000	WRONG left=4 wait=0
+verify	9999	1277000	WRONG left=3 wait=0
+verify	9999	1278000	WRONG left=2 wait=0
+verify	9999	1279000	WRONG left=1 wait=0
+verify	9999	1280000	WRONG left=0 wait=900000
+fails			20
+verify	1234	2179999	LOCKED wait=1
+verify	9999	2181000	WRONG left=4 wait=0
+verify	9999	2182000	WRONG left=3 wait=0
+verify	9999	2183000	WRONG left=2 wait=0
+verify	9999	2184000	WRONG left=1 wait=0
+verify	9999	2185000	WRONG left=0 wait=900000
+fails			25
+verify	1234	3084999	LOCKED wait=1
+# a right PIN in the middle starts the climb over
+new			-
+set	1234		ok
+verify	9999	1000	WRONG left=4 wait=0
+verify	9999	2000	WRONG left=3 wait=0
+verify	9999	3000	WRONG left=2 wait=0
+verify	9999	4000	WRONG left=1 wait=0
+verify	1234	5000	OK
+verify	9999	6000	WRONG left=4 wait=0
+verify	9999	7000	WRONG left=3 wait=0
+verify	9999	8000	WRONG left=2 wait=0
+verify	9999	9000	WRONG left=1 wait=0
+verify	9999	10000	WRONG left=0 wait=60000
+# setting a new PIN clears the tries; clearing removes the PIN and the tries
+verify	9999	70000	WRONG left=4 wait=0
+set	4321		ok
+fails			0
+verify	1234	70001	WRONG left=4 wait=0
+verify	4321	70002	OK
+clear			ok
+isset			false
+peek			
+verify	4321	70003	NOT_SET
+# only 4 digits are a PIN
+new			-
+set	4321		ok
+verify	432	1	WRONG left=4 wait=0
+clear			ok
+set	4321		ok
+verify	43210	1	WRONG left=4 wait=0
+clear			ok
+set	4321		ok
+verify	abcd	1	WRONG left=4 wait=0
+clear			ok
+set	4321		ok
+verify		1	WRONG left=4 wait=0
+clear			ok
+set	4321		ok
+verify	43 1	1	WRONG left=4 wait=0
+clear			ok
+set	4321		ok
+verify	٤٣٢١	1	WRONG left=4 wait=0
+clear			ok
+set	4321		ok
+# a broken lock value is read as no tries
+corrupt			ok
+fails			0
+verify	4321	2	OK
+# R-787: NOW is the time since the TV was started. A wait that began in an earlier start counts from the beginning of this one: not over at once, never longer than it was
+new			-
+boot	1		-
+set	4321		ok
+verify	0000	360000000	WRONG left=4 wait=0
+verify	0000	360000001	WRONG left=3 wait=0
+verify	0000	360000002	WRONG left=2 wait=0
+verify	0000	360000003	WRONG left=1 wait=0
+verify	0000	360000004	WRONG left=0 wait=60000
+wait	360030004		30000
+boot	2		-
+wait	0		60000
+verify	4321	20000	LOCKED wait=40000
+wait	59999		1
+# once this start has lasted as long as the wait, it is over for good, also when it has lasted as long as the earlier one had when the lock was made
+wait	60000		0
+wait	360000004		0
+wait	360000010		0
+verify	0000	61000	WRONG left=4 wait=0
+verify	0000	62000	WRONG left=3 wait=0
+verify	0000	63000	WRONG left=2 wait=0
+verify	0000	64000	WRONG left=1 wait=0
+verify	0000	65000	WRONG left=0 wait=300000
+# started again early in the wait: the same wait from the beginning, however often
+boot	3		-
+wait	30000		270000
+boot	4		-
+wait	30000		270000
+wait	70000		230000
+wait	300000		0
+verify	4321	300000	OK
+fails			0
+# R-795: a wait that is over is written down as over: turned off and on after it, the TV does not begin it again; before its end nothing is written
+new			-
+set	1234		ok
+settle	5		none
+verify	1111	1000	WRONG left=4 wait=0
+settle	900000		1,1000,4
+verify	2222	2000	WRONG left=3 wait=0
+verify	3333	3000	WRONG left=2 wait=0
+verify	4444	4000	WRONG left=1 wait=0
+verify	5555	5000	WRONG left=0 wait=60000
+settle	64999		5,5000,4
+settle	65000		5,5000,4,done
+settle	65001		5,5000,4,done
+boot	5		-
+wait	10		0
+fails			5
+# the count goes on from there: the next five lock for five minutes, and a wait that ran out after a restart is written down too
+verify	1111	1000	WRONG left=4 wait=0
+verify	1111	2000	WRONG left=3 wait=0
+verify	1111	3000	WRONG left=2 wait=0
+verify	1111	4000	WRONG left=1 wait=0
+verify	1111	5000	WRONG left=0 wait=300000
+boot	6		-
+settle	299999		10,5000,5
+settle	300000		10,5000,5,done
+boot	7		-
+wait	0		0
+verify	1234	100	OK
+fails			0
+# an older version's record is settled the same way
+old	10000	5	50000
+settle	60000		5,1766600000000,,done
+boot	8		-
+wait	0		0
+# the record of an older version (it ended by the TV's clock): counted from this start too, so never endless
+old	1000	5	59000
+old	61000	5	0
+old	10000	15	890000
+old	900000	15	0
+old	900000	7	0
+fails			7
+# two records of one PIN differ (salted), each checks, another PIN does not
+same	1234	1235	true
