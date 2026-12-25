@@ -185,7 +185,10 @@ def short_lists():
 def football():
     """the matches pages with the remote's keys (R-952): the day, a league with its five words, a club with its four, a game; the archive's files come from the network"""
     fwd = "DPAD_RIGHT" if LANG == "en" else "DPAD_LEFT"
-    saver("--es teams '%s'" % ",".join(CLUBS[:2]))
+    said = saver("--es teams '%s' --es leagues 'Saudi-Arabian Pro League'" % ",".join(CLUBS[:2]))
+    result("13 football: the leagues followed", "INFO", " ".join(said.split())[:300])
+    go_home()
+    time.sleep(6)
     p = pid(HOME)
 
     def press(*keys, wait=1.2):
@@ -198,8 +201,14 @@ def football():
         bad, note, _ = look("foot-" + name)
         result(f"13 football {name}", "FAIL" if bad else "PASS", "; ".join(bad + note) or "fine")
 
-    if open_page(HOME, ".MatchesActivity"):
-        result("13 football", "FAIL", "the matches page did not come")
+    no = open_page(HOME, ".MatchesActivity")
+    if no:   # once more, and what the system said the first time
+        result("13 football: the first try", "INFO", f"{front()}; {no}")
+        time.sleep(5)
+        no = open_page(HOME, ".MatchesActivity")
+    if no:
+        result("13 football", "FAIL", "the matches page did not come: " + no)
+        shot("13-foot-gone")
         return
     shoot("day", 20)
     press("DPAD_UP")
