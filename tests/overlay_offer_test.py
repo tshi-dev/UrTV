@@ -78,7 +78,7 @@ check("R-564: the bar's words, the offer screen's lead, and their English",
 cl = read(ROOT / "CHANGELOG.md")
 sec = cl[cl.index("## 4.4"):cl.index("## 4.3.5")]
 check("the 4.4 changelog says whoever used «فوق تطبيق آخر» must turn «إضافات تلفزيونك» on again, and where, in Arabic then English",
-      "خيار فوق تطبيق آخر صار في إضافات تلفزيونك" in sec and "لازم يشغّل إضافات تلفزيونك من جديد" in sec and "الإعدادات ← المحتوى ← تنبيه بداية المباراة ← فوق تطبيق آخر" in sec
+      "خيار فوق تطبيق آخر صار في إضافات تلفزيونك" in sec and "لازم يشغّل إضافات تلفزيونك من جديد" in sec and "الإعدادات ← المباريات والأسواق ← تنبيه بداية المباراة ← فوق تطبيق آخر" in sec
       and "must turn on إضافات تلفزيونك again" in sec)
 
 print("ALL PASS" if failed == 0 else f"{failed} FAILED")

@@ -130,6 +130,8 @@ python3 tests/radio_policy_test.py   # 4.3: every station through ExoPlayer, joi
 python3 tests/update_ui_test.py   # the update screen: card, steps, bar, one button
 python3 tests/album_card_test.py   # «ألبوم صوري»: the card of the own photos (page, saver, home)
 python3 tests/home_nudge_test.py   # «خلّ تلفزيونك يفتح على UrTV»: the card while we are not the Home
+python3 tests/home_words_test.py   # R-979: the words at the top of the home over a photo as light (or as dark) as they are
+python3 tests/last_pages_test.py   # R-982 to R-988: the last look at the pages (report code, letters, markets, sizes, ticks, no thin lines, factory step, gear)
 python3 tests/look_tweaks_test.py   # «اللون والتحكم»: accents, tray strength, wallpaper dimming, focus style
 python3 tests/photo_dim_test.py   # 4.4: the photo's darkness is --pdim, never the colour --dim (an opacity read from a colour is 1: a solid black photo)
 python3 tests/security_43_test.py   # 4.3 security and speed round
@@ -540,6 +542,7 @@ python3 tests/api26_compile_test.py   # 4.3.6: the home against Android 8.0 (its
 node tests/i18n_page_test.mjs   # dist/tv-en.html in a browser: left to right, no Arabic in its own words on any card
 #
 # English phase 3 (the home app): its new tests go right under this line
+python3 tests/last_words_test.py   # 4.4: a text names the button by its own word, «no internet» only when there is none, plain words, one language on a page
 python3 tests/i18n_home_test.py   # the home's words: none left behind, Arabic byte for byte (tests/i18n_home_cases.tsv), English with no Arabic, Dir, the Quran's names
 #
 # English phase 4 (the phone page): its new tests go right under this line
@@ -602,6 +605,7 @@ node tests/football_page.test.mjs   # the football home's widgets and «المب
 node tests/sports_cards.test.mjs   # 4.4 «الرياضة»: the sports cards (dist/sports.js) on the home, the couch row and the screensaver, the takeover, only the page's own build
 node tests/many_follows.test.mjs   # 4.4 40 clubs and 24 leagues in the page: the extra ones asked every 2nd load, files 4 at a time, the bar built once a minute, the warning's two OKs, «فرقي» at 720p
 node tests/sports_hist.test.mjs   # 4.4 the league page's table from the archive first (TheSportsDB's after it, a plain line when neither), the club page's all-time meetings
+node tests/football_truth.test.mjs   # R-957 to R-965 the football pages say nothing false: a knockout's round by its name, a game left half way has no result, hours not set yet, the NBA's part table, a club's last title from every competition
 node tests/club_page.test.mjs   # 4.4 beta 5 the club page (mockup 6): tabs, its place and latest title, the last five as tiles, the next game, the table round it; nothing the files do not say
 node tests/season_schedule.test.mjs   # 4.4 the season's schedule: every round of a league, past seasons, a club's months, the clubs' grid, cups (R-911 to R-915)
 node tests/league_table.test.mjs   # 4.4 beta 5 the league's full table (phase a): movement, zones, form styles, focused mode, live toggle, sizes at 720p and 540p

@@ -34,9 +34,10 @@ public class ReportActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         Digits.init(this);
-        Wide page = Wide.page(this, 276);
+        Wide page = Wide.page(this, HEAD);
         GlassStyle.Look look = GlassSource.behindBox(this, page.root);
         page.say("أرسل ملاحظة عن النسخة التجريبية".equals(getIntent().getStringExtra("row")) ? S.t("أرسل ملاحظة عن النسخة التجريبية") : S.tv(Report.TITLE), S.tv(Report.HOW));
+        if (getResources().getConfiguration().fontScale > 1.15f) ((TextView) page.head.getChildAt(1)).setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);   // large letters: still larger than the usual ones, and the code keeps its size
         ScrollView scroll = page.scroll;
         scroll.setLayoutDirection(Dir.layout());
         LinearLayout col = page.list;
@@ -81,7 +82,7 @@ public class ReportActivity extends Activity {
                 QrView qr = new QrView(this);
                 QrCode code = QrCode.encodeLarge(url);
                 qr.setCode(code);
-                int side = dp(getResources().getConfiguration().fontScale > 1.15f && code.size <= 125 ? 200 : 260);   // large letters: room for the words under it, still read from the sofa (a long report's small squares keep the wide code)
+                int side = Report.side(code.size, roomForCode(page));   // R-982: as large as the page allows, its words under it whole
                 qrBox.addView(qr, new LinearLayout.LayoutParams(side, side));
             }
         };
@@ -117,6 +118,22 @@ public class ReportActivity extends Activity {
             final String line = sa.urtv.home.setup.HomeState.reportLine(app);
             runOnUiThread(() -> { trial = line; if (!loading && !isDestroyed()) refresh[0].run(); });
         }, "report-trial").start();
+    }
+
+    /** the code's column (dp), and the most the code itself takes of it */
+    private static final int HEAD = 336, MOST = 304;
+
+    /** the height left for the code between the title and the words under it, both as they are now (any language, any letter size) */
+    private int roomForCode(Wide page) {
+        int wide = View.MeasureSpec.makeMeasureSpec(dp(HEAD), View.MeasureSpec.EXACTLY), free = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
+        int high = Math.round(getResources().getDisplayMetrics().heightPixels * 0.9f) - page.box.getPaddingTop() - page.box.getPaddingBottom() - dp(8 + 6 + 2);
+        for (int i = 0; i < page.head.getChildCount(); i++) {
+            View v = page.head.getChildAt(i);
+            if (!(v instanceof TextView)) continue;
+            v.measure(wide, free);
+            high -= v.getMeasuredHeight();
+        }
+        return Math.min(dp(MOST), Math.max(dp(200), high));
     }
 
     private boolean loading = true;

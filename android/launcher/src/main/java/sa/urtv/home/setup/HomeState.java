@@ -50,6 +50,8 @@ public final class HomeState {
     }
 
     /** our home may take Home and keep it (never throws; not readable = no) */
+    /** nothing was ever tried here: an app and a screensaver beside the TV's own home (R-1018); not while Android does not say yet who Home is */
+    public static boolean untried(Context c) { try { HomeTrust t = read(c); return t.state == HomeTrust.State.NONE && !"1".equals(t.get("wait")); } catch (RuntimeException e) { return false; } }
     public static boolean mayTake(Context c) { try { return read(c).mayTake(); } catch (RuntimeException e) { return false; } }
 
     /** the line of the problem report (HomeTrust.reportLine), also after a rescue with no adb */

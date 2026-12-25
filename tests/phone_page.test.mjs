@@ -278,7 +278,7 @@ await T('note', async () => {
   const own = await mk({}), a = await mk({ foreground: 'other' }), b = await mk({ foreground: 'other', keys_everywhere: false, dpad_everywhere: false });
   const c = await mk({ foreground: 'other', keys_everywhere: true, dpad_everywhere: false });
   check('no note while our screen is in front', !own.shown);
-  check('other app + a service on that reaches everything: the short note', a.shown && a.t === 'الأسهم والاختيار والرجوع والرئيسية تعمل في التطبيق الذي أمامك' && !a.warn, a.t);
+  check('other app + a service on that reaches everything: the short note', a.shown && a.t === 'الأسهم والاختيار والرجوع والرئيسية تشتغل في التطبيق اللي قدامك' && !a.warn, a.t);
   check('other app, service on but the arrows not reaching it (before Android 13, no typing/remote service): Back and Home, and what the arrows need', c.shown && c.t.includes('الرجوع والرئيسية تعمل في كل التطبيقات') && c.t.includes('أندرويد ١٣') && c.t.includes('إضافات تلفزيونك') && !c.warn, c.t);
   check('other app, no service: the warning with the service\'s name and where to turn it on', b.shown && b.t.includes('فعّل إضافات تلفزيونك') && b.t.includes('تسهيل الاستخدام') && b.warn, b.t);
   const S = await boot({ state: OLD({ foreground: 'other' }) });
@@ -308,7 +308,7 @@ await T('apps', async () => {
   await p.fill('#appQ', 'يوتيوب');
   check('search filters by name', (await p.locator('#grid .app').count()) === 1 && (await p.textContent('#grid .app')).includes('يوتيوب'));
   await p.fill('#appQ', 'zzz');
-  check('search with no match says so', (await p.locator('#grid .app').count()) === 0 && (await p.textContent('#grid')).includes('لا توجد'));
+  check('search with no match says so', (await p.locator('#grid .app').count()) === 0 && (await p.textContent('#grid')).includes('ما فيه نتيجة'));
   await p.fill('#appQ', '');
   await p.click('[data-pkg="com.a.one"]'); await until(() => posts(S, '/api/launch').length);
   check('launching posts /api/launch {target: package}', posts(S, '/api/launch')[0].body.target === 'com.a.one' && Object.keys(posts(S, '/api/launch')[0].body).length === 1);
@@ -607,8 +607,10 @@ for (const fonts of ['stub', 'missing']) await T(`fonts ${fonts}`, async () => {
 // ---- on/off: the owner's choice I (notes/settings-proto/v5-toggle-I.png): no switch; on = three DGA-green triangles and «مفعّل» in green,
 // off = «متوقف» in the dim colour and no triangles; still the real checkboxes, 48 px to tap
 for (const scheme of ['dark', 'light']) await T(`switches ${scheme}`, async () => {
-  const tv = { short: false };   // what the TV says; the page draws the switches from it
-  const S = await boot({ w: 390, h: 844, scheme, state: () => NEW({ adhan: { on: true, voice: 1, fajr_voice: 2, short: tv.short, stopkey: true, volume: 60 } }) });
+  let S = null;
+  // what the TV says; the page draws the switches from it. Like the real TV it keeps the value before it answers /api/set
+  const tv = { get short() { return S !== null && posts(S, '/api/set').some(r => r.body && r.body.adhan_short === true); } };
+  S = await boot({ w: 390, h: 844, scheme, state: () => NEW({ adhan: { on: true, voice: 1, fajr_voice: 2, short: tv.short, stopkey: true, volume: 60 } }) });
   const { p } = S;
   await tab(S, 'settings');
   if (scheme === 'light') await p.click('#theme');
@@ -633,7 +635,7 @@ for (const scheme of ['dark', 'light']) await T(`switches ${scheme}`, async () =
   const sets = posts(S, '/api/set').length;
   await p.locator('#aShort').click();
   const sent = await until(() => posts(S, '/api/set').length > sets && posts(S, '/api/set').pop().body.adhan_short === true);
-  tv.short = true; await sleep(1200);
+  await sleep(1200);
   const tapped = await look('aShort');
   check(`switches ${theme}: a tap sends the change, and it turns on: the triangles and «مفعّل»`, sent && tapped.checked && tapped.mark === 'visible' && tapped.word === '"مفعّل"',
     JSON.stringify(tapped) + JSON.stringify(posts(S, '/api/set').map(r => r.body)));

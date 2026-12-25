@@ -21,7 +21,7 @@
 مخرج صوت خارجي	External audio out
 بلوتوث	Bluetooth
 مضخم أو ساوند بار	Amplifier or soundbar
-لا يُعرف	Unknown
+مو معروف	Unknown
 ، 	, 
 شاشة التوقف، مطوّلًا: الإعدادات	Screensaver, hold OK: settings
 مؤقت النوم	Sleep timer
@@ -39,6 +39,7 @@
 اختيار: إيقاف الأذان	OK stops the adhan
 أي زر يوقف الأذان	Any button stops the adhan
 الجمعة	Jumuah
+الجمعة %s	Friday %s
 الأذان	Adhan
 أذان %s	%s adhan
 دقيقتين	2 min
@@ -84,7 +85,7 @@
 المخفية	Hidden
 اختر تطبيقًا لتحريكه، × للحذف، رجوع للإنهاء	Pick an app to move it, × to remove, Back when done
 أرسل تقرير	Send a report
-امسح الرمز بكاميرا الجوال وتفتح لك صفحة فيها هذا التقرير. اكتب فيها المشكلة بكلماتك، ولا يوصلنا شيء إلا إذا ضغطت أرسل.	Scan the code with your phone’s camera: it opens a page with this report. Describe the problem there in your own words. Nothing reaches us unless you press Send.
+امسح الرمز بكاميرا الجوال، واكتب المشكلة بكلماتك في الصفحة اللي تفتح. وما يوصلنا شي إلا إذا ضغطت أرسل.	Scan the code with your phone’s camera and describe the problem on the page that opens. Nothing reaches us unless you press Send.
 وش في التقرير:	What’s in the report:
 رجوع للإعدادات	Back to settings
 المهام	Tasks
@@ -106,7 +107,7 @@
 تعديل التطبيقات	Edit apps
 كل تطبيقاتك في المفضلة	All your apps are in Favorites
 المفضلة ممتلئة (%s تطبيقات): احذف واحدًا منها أولاً من تعديل المفضلة	Favorites are full (%s apps): remove one from Edit favorites first
-أُضيف إلى المفضلة: %s	Added to Favorites: %s
+انضاف للمفضلة: %s	Added to Favorites: %s
 قائمة التطبيق	App menu
 المفضلة لا تقل عن %s	At least %s favorites
 الرقابة الأبوية	Parental controls
@@ -128,7 +129,7 @@
 الرمزين مو مثل بعض، ما تغيّر شي	The PINs don’t match, nothing changed
 %s ثانية	%s sec
 محاولات كثيرة، انتظر %s	Too many tries, wait %s
-يُفتح تلقائياً بعد الرقم الرابع\nاستخدم أرقام الريموت أو الأسهم	Opens by itself after the fourth digit\nUse the remote’s number keys or the arrows
+ينفتح لحاله بعد الرقم الرابع\nاستخدم أرقام الريموت أو الأسهم	Opens by itself after the fourth digit\nUse the remote’s number keys or the arrows
 مسح	Clear
 حذف	Delete
 أطفئ الآن	Turn off now
@@ -145,7 +146,7 @@
 ابدأها الآن	Start it now
 يعمل: باقي %s د	On: %s min left
 ١٥ إلى ٩٠ دقيقة	15 to 90 minutes
-أُلغي، اضغط اختيار للبدء	Canceled, press OK to start
+وقف القياس، اضغط اختيار ونبدأ	Canceled, press OK to start
 جاري القياس	Measuring
 %s وغيرها	%s and more
 تعذّر القياس: تأكد من الشبكة	Couldn’t measure: check the network
@@ -161,9 +162,9 @@
 أحذف %s؟	Delete %s?
 هذي المهمة منجزة	This task is already done
 تم: %s	Done: %s
-حُذفت: %s	Deleted: %s
+انحذفت: %s	Deleted: %s
 اكتب المهمة أولاً	Type the task first
-أُضيفت: %s	Added: %s
+انضافت: %s	Added: %s
 ما أضفت المهمة: القائمة ممتلئة (%s) أو النص فاضي	Not added: the list is full (%s) or the text is empty
 تعذّر التعديل، افتح المهام من جديد	Couldn’t change it, open Tasks again
 الإدخال بالصوت ما يشتغل على هالتلفزيون. اكتب المهمة في الخانة	Voice input doesn’t work on this TV. Type the task in the box
@@ -177,7 +178,7 @@
 قفل عائلي على اللي تفتحه من شاشة تلفزيونك، مو قفل كامل للتلفزيون.	A family lock on what the Your TV home screen opens, not a lock on the whole TV.
 إيقاف الرقابة الأبوية	Turn off parental controls
 إيقاف	Off
-أُوقفت الرقابة الأبوية	Parental controls are off
+وقفت الرقابة الأبوية	Parental controls are off
 قفل الإعدادات	Lock settings
 مقفل	Locked
 مفتوح	Open
@@ -192,13 +193,13 @@
 الخروج من وضع الأطفال	Leave kids mode
 اسمح للأطفال بتطبيق واحد على الأقل أول	Allow at least one app for kids first
 ترتيب المفضلة	Arrange favorites
-اختيار على تطبيق لتحريكه بالأسهم (أعلى/أسفل) ثم اختيار لتثبيته. من %s إلى %s تطبيقات.	Press OK on an app, move it with the arrows (up/down), then OK to drop it. %s to %s apps.
+اختيار على تطبيق لتحريكه بالأسهم (أعلى/أسفل) ثم اختيار لتثبيته. وأكثر شي %s تطبيقات.	Press OK on an app, move it with the arrows (up/down), then OK to drop it. Up to %s apps.
 المفضلة %s من %s	Favorites: %s of %s
 إضافة تطبيق	Add an app
 الترتيب الافتراضي	Default order
 رجعت المفضلة للترتيب الافتراضي	Favorites are back in the default order
 إزالة	Remove
-أُضيف %s	Added %s
+انضاف %s	Added %s
 أسماء المصادر	Input names
 اضغط اختيار على أي مصدر وسمّه مثل ما تبي، مثل PS5. لو تركت الاسم فاضي يرجع اسم التلفزيون. ومن نفس المكان تضيفه للمفضلة أو تشيله.	Press OK on an input and name it as you like, for example PS5. Leave the name empty to bring back the TV’s name. There you can also add it to the favorites or take it off.
 تلفزيونك ما عطانا أسماء مداخله	Your TV gave us no input names
@@ -209,7 +210,7 @@
 تم حفظ الاسم	Name saved
 تحكم من الجوال	Phone control
 يشتغل على شبكة بيتك فقط، ولا يبدأ إلا إذا ضغطت تشغيل. ويوقف وحده بعد آخر جوال.	It works on your home network only, and starts only when you press Turn on. It stops by itself after the last phone.
-اضغط تشغيل ويطلع لك رمز: امسحه بكاميرا الجوال، ثم اضغط سماح هنا.	Press Start and a code appears: scan it with your phone’s camera, then press Allow here.
+اضغط تشغيل ويطلع لك رمز: امسحه بكاميرا الجوال، ثم اضغط سماح هنا.	Press Turn on and a code appears: scan it with your phone’s camera, then press Allow here.
 تشغيل	Turn on
 جوال جديد يطلب التحكم	A new phone asks for control
 العنوان: %s. اضغط سماح فقط إذا كان هذا جوالك.	Address: %s. Press Allow only if this is your phone.
@@ -222,10 +223,10 @@
 أو امسح الرمز بكاميرا الجوال	Or scan the code with your phone’s camera
 الجوالات المتصلة	Connected phones
 ما فيه جوال متصل.	No phone is connected.
-أُلغي اتصال الجوال	Phone disconnected
+انفصل الجوال	Phone disconnected
 جوال %s، %s	Phone %s, %s
 إيقاف التحكم من الجوال	Turn off phone control
-الجلسة تنتهي بعد %s دقيقة بلا استخدام أو %s ساعات كحد أقصى، ولا يُحفظ شيء بعد إعادة التشغيل.	A session ends after %s minutes unused, or %s hours at most, and nothing is kept after a restart.
+الجلسة تنتهي بعد %s دقيقة بدون استخدام، أو %s ساعات بالكثير، وما ينحفظ شي بعد إعادة التشغيل.	A session ends after %s minutes unused, or %s hours at most, and nothing is kept after a restart.
 ينتهي هذا الرمز بعد %s ويتجدد وحده، ويصلح لجوال واحد مرة واحدة.	This code ends in %s and renews itself; it works once, for one phone.
 وصّل التلفزيون بشبكة البيت أول، بالواي فاي أو بالكيبل	Connect the TV to your home network first, by Wi-Fi or cable
 ما اشتغل، جرّب مرة ثانية	It didn’t start, try again
@@ -379,9 +380,9 @@
 احذف تطبيق ما تستخدمه وجرّب مرة ثانية.	Remove an app you do not use and try again.
 جرّب مرة ثانية. وإذا تكرر، طفّ التلفزيون من الفيش وشغّله وجرّب.	Try again. If it happens again, unplug the TV, plug it back in, and try.
 الملف لا يطابق توقيع التطبيق	The file doesn’t match the app’s signature
-الملف ليس للتطبيق المطلوب	The file isn’t for the expected app
+الملف مو للتطبيق المطلوب	The file isn’t for the expected app
 تعذّرت قراءة الملف	The file couldn’t be read
-الملف ليس أحدث من المثبّت	The file isn’t newer than the installed app
+الملف مو أحدث من المثبّت	The file isn’t newer than the installed app
 تعذّر فتح شاشة السماح بالتثبيت	Couldn’t open the install permission screen
 صار خطأ وقت التحديث	Something went wrong during the update
 ما وصلت ملفات للتحديث	No update files arrived
@@ -401,12 +402,12 @@
 افتح القفل	Unlock
 أضف للمفضلة	Add to favorites
 شيله من المفضلة	Remove from favorites
-أُخفي. ترجّعه من التطبيقات المخفية في الإعدادات	Hidden. Bring it back from Hidden apps in the settings
+اختفى. ترجّعه من التطبيقات المخفية في الإعدادات	Hidden. Bring it back from Hidden apps in the settings
 ما فيه تطبيقات مخفية	No hidden apps
 فُتح القفل	Unlocked
 قُفل، ويطلب الرمز	Locked: it asks for the PIN
 الرقابة الأبوية متوقفة	Parental controls are off
-حط رمز من أربعة أرقام، واختر وش يتقفل. بدون رمز ما يتقفل شيء، والشاشة الرئيسية مثل ما هي.	Set a four-digit PIN, then choose what to lock. Without a PIN nothing is locked and the home screen stays as it is.
+حط رمز من أربعة أرقام، واختر وش يتقفل. بدون رمز ما يتقفل شي، والشاشة الرئيسية مثل ما هي.	Set a four-digit PIN, then choose what to lock. Without a PIN nothing is locked and the home screen stays as it is.
 وش يتقفل؟	What gets locked?
 فعّل الرقابة الأبوية	Turn on parental controls
 الرقابة الأبوية مفعّلة	Parental controls are on
@@ -445,7 +446,7 @@
 شاشة التوقف والرئيسية	Screensaver and home
 شاشة التوقف فقط	Screensaver only
 الرئيسية فقط	Home only
-◀ ▶ تغيّر القيمة، واختيار يتقدم بها. التغييرات تُحفظ فوراً.	◀ ▶ change the value, OK steps it on. Changes are saved at once.
+◀ ▶ تغيّر القيمة، واختيار يتقدم بها. والتغييرات تنحفظ على طول.	◀ ▶ change the value, OK steps it on. Changes are saved at once.
 تم	Done
 الساعة %s	At %s
 ، الآن	, now
@@ -470,9 +471,9 @@
 %s س و%s د	%s h %s min
 %s د	%s min
 اتجاه السوق	Market direction
-أكبر %s شركة	Largest %s companies
+أكبر %s شركة	Top %s stocks
 %s مرتفعة	%s up
-%s دون تغيير	%s unchanged
+%s ثابتة	%s flat
 %s منخفضة	%s down
 الجلسة	Session
 الأحد إلى الخميس	Sunday to Thursday
@@ -512,7 +513,7 @@
 الربح	Gain
 الأسهم الأمريكية بالدولار، والمجموع بالريال على سعر الربط %s	US stocks in dollars; the total in riyals at the %s peg
 %s، بالدولار	%s, in dollars
-تبقى في هذا التلفزيون فقط، ولا تُرسل في أي تقرير ولا تنتقل مع الإعدادات	Kept on this TV only: never in a report, never moved with the settings
+تبقى في هذا التلفزيون بس، وما تنرسل في أي تقرير ولا تنتقل مع الإعدادات	Kept on this TV only: never in a report, never moved with the settings
 مؤشر السوق الرئيسية، تداول	Main market index, Tadawul
 %s، تداول، ر.س	%s, Tadawul, SAR
 الافتتاح	Open
@@ -532,14 +533,14 @@
 تم الحفظ	Saved
 خلّ في الشريط سوق واحد على الأقل	Keep at least one market in the bar
 الشريط ممتلئ: %s أسواق. أخفِ واحدًا أولًا	The bar is full: %s markets. Hide one first
-ما حُفظ: حدّث تطبيق شاشة تلفزيونك	Not saved: update the UrTV screensaver app
+ما انحفظ: حدّث تطبيق شاشة تلفزيونك	Not saved: update the UrTV screensaver app
 أسهم أكبر %s شركة في تداول. لو تبي سهم أمريكي أو رمز ثاني، أضفه من الجوال.	The largest %s companies on Tadawul. For a US stock or another code, add it from the phone.
 أسهل من الجوال	Easier from the phone
 %s، ر.س	%s, SAR
 احفظ	Save
 اكتب الكمية ومتوسط التكلفة	Type the quantity and the average cost
 المحفظة ممتلئة: %s سهمًا	The portfolio is full: %s stocks
-ما حُفظ	Not saved
+ما انحفظ	Couldn’t save
 ما قدرنا نفتح التحكم من الجوال	Could not open Phone control
 اقفل محفظتي	Lock my portfolio
 مفعّل، تسأل عن الرقم السري قبل فتحها	On, asks for the PIN before it opens
@@ -548,7 +549,7 @@
 احذف المحفظة	Delete the portfolio
 كل الأسهم وعمليات الشراء، من هذا التلفزيون	Every stock and buy, from this TV
 تحذف المحفظة كلها من هالتلفزيون؟ ما ترجع بعدها.	Delete the whole portfolio from this TV? It cannot come back.
-حُذفت المحفظة	Portfolio deleted
+انحذفت المحفظة	Portfolio deleted
 %s م سهم	%s M shares
 أسبوع	Week
 شهر	Month
@@ -560,6 +561,8 @@
 عادي	Normal
 مباشر، المصدر: %s	Live, Source: %s
 متأخرة ~%s د	~%s min delayed
+متأخرة	Delayed
+%s ك.ب	%s KB
 صرف العملات	Currency exchange
 الأسعار مقابل الريال السعودي	Rates against the Saudi riyal
 مربوط بالدولار	Pegged to the dollar
@@ -612,6 +615,8 @@
 روبل روسي	Russian ruble
 راند جنوب أفريقي	South African rand
 آخر تحديث %s	Updated %s
+أمس %s	yesterday %s
+قبل أكثر من أسبوع	over a week ago
 تم التحديث. اضغط وترجع للشاشة الرئيسية.	The update is done. Press to go back to the home screen.
 اكتب الكمية	Type the quantity
 اكتب متوسط التكلفة	Type the average cost
@@ -620,7 +625,7 @@
 المباريات	Matches
 %s كحد أقصى	%s at most
 المفضلون	Favorites
-اسمح بالإشعارات ليظهر ما يُتلى في إشعارات التلفزيون. وإن رفضت، تبقى التلاوة كما هي.	Allow notifications to see what is playing in the TV’s notifications. If you say no, playback works the same.
+اسمح بالإشعارات عشان يطلع اسم السورة والقارئ في إشعارات التلفزيون. وإذا رفضت، تبقى التلاوة مثل ما هي.	Allow notifications to see what is playing in the TV’s notifications. If you say no, playback works the same.
 السوق الأمريكي مفتوح	US market open
 %s، نيويورك	%s, New York
 ناسداك	Nasdaq
@@ -643,12 +648,14 @@
 ينزّل…	Downloading…
 ما لقينا نسخة تناسب هذا التلفزيون	No version fits this TV
 ما قدرنا ننزّله. جرّب مرة ثانية	Could not download it. Try again
-الملف ليس هذا التطبيق، فما ثبّتناه	The file is not this app, so it was not installed
+الملف مو لهذا التطبيق، فما ثبّتناه	The file is not this app, so it was not installed
 ما قدرنا نثبّته. جرّب مرة ثانية	Could not install it. Try again
-يوتيوب بلا إعلانات، مصمَّم للريموت	YouTube without ads, made for the remote
+يوتيوب بدون إعلانات، مصمَّم للريموت	YouTube without ads, made for the remote
 متصفح إنترنت يشتغل بالريموت	A web browser you use with the remote
 يشغّل الفيديو والصوت من ذاكرة USB ومن الشبكة	Plays video and audio from a USB stick and from the network
 خلّ تلفزيونك يفتح على UrTV	Make your TV open on UrTV
+تبي تلفزيونك يفتح على UrTV؟	Open your TV on UrTV?
+إيه، خلّه	Yes, do it
 لاحقاً	Later
 تخصيص	Customize
 اختر ما يظهر ورتّبه بالأسهم	Pick what shows and move it with the arrows
@@ -705,7 +712,7 @@
 هذا البث ما يشتغل على هالتلفزيون	This stream doesn’t play on this TV
 توقف البث بعد %s محاولات	The stream stopped after %s tries
 نحاول نرجّع البث…	We are trying to bring the stream back…
-نحاول نرجّع البث… لا يوجد إنترنت	We are trying to bring the stream back… no internet
+نحاول نرجّع البث… ما فيه إنترنت	We are trying to bring the stream back… no internet
 نحاول نرجّع البث… المحطة لا تردّ	We are trying to bring the stream back… the station is not answering
 نحاول نرجّع البث… البث يتقطّع	We are trying to bring the stream back… the stream keeps cutting
 متجر لتطبيقات التلفزيون المفتوحة المصدر، يثبّتها من صفحاتها على GitHub. التطبيق مو من عندنا وما جرّبناه بأنفسنا، واللي يثبّته على مسؤوليتك.	A store of open-source TV apps; it installs them from their GitHub pages. It is not our app and we haven’t tested it ourselves. What it installs is at your own risk.
@@ -725,17 +732,17 @@
 الإعدادات والمدينة والفرق وشاشة التوقف في الجزء الثاني من UrTV، وهو غير مثبّت على هذا التلفزيون.	Settings, the city, teams and the screensaver are in the second part of UrTV, which is not installed on this TV.
 نزّل وثبّت	Download and install
 جرّب مرة ثانية	Try again
-وافق على التثبيت في الشاشة التي ظهرت	Agree to the install on the screen that appeared
+وافق على التثبيت في الشاشة اللي ظهرت	Agree to the install on the screen that appeared
 أو من تطبيق Downloader: اكتب الكود	Or in the Downloader app: type the code
 تم التثبيت. افتح الإعدادات من جديد	Installed. Open the settings again
-اسمح لـ UrTV بالتثبيت في الشاشة التي ظهرت، ثم ارجع	Allow UrTV to install on the screen that appeared, then come back
+اسمح لـ UrTV بالتثبيت في الشاشة اللي ظهرت، ثم ارجع	Allow UrTV to install on the screen that appeared, then come back
 يثبّت…	Installing…
-الملف ليس موقّعًا بمفتاح UrTV، فما ثبّتناه	The file is not signed with UrTV’s key, so it was not installed
-الملف ليس الجزء الثاني من UrTV، فما ثبّتناه	The file is not the second part of UrTV, so it was not installed
+الملف مو موقّع بمفتاح UrTV، فما ثبّتناه	The file is not signed with UrTV’s key, so it was not installed
+الملف مو الجزء الثاني من UrTV، فما ثبّتناه	The file is not the second part of UrTV, so it was not installed
 الأذان والإقامة	Adhan and iqama
 اضغط اختيار لتسمع المؤذن	Press OK to hear the muezzin
 %s %s، الإقامة %s	%s %s, iqama %s
-يُسمع الآن	Playing now
+شغّال الآن	Playing now
 بحث	Search
 غير متوفرة	Not available
 هذه السورة غير متوفرة بصوت هذا القارئ	This reciter has no recording of this surah
@@ -753,7 +760,7 @@
 بعدها نفتح لك تسهيل الاستخدام عشان تشغّلها. تقدر تحذفها متى ما تبي، وتلفزيونك يشتغل بدونها.	Then we open Accessibility for you to turn it on. You can remove it any time; UrTV works without it.
 ثبّت الإضافة	Install the add-on
 شغّلها من تسهيل الاستخدام	Turn it on in Accessibility
-لو سألك Play Protect اختر تثبيت على أي حال. يسأل لأن الإضافة تستخدم تسهيل الاستخدام عشان تعرف أي تطبيق قدامك، وما تقرأ اللي تكتبه ولا ترسل شيئاً.	If Play Protect asks, choose Install anyway. It asks because the add-on uses Accessibility to know which app is in front; it does not read what you type and sends nothing.
+لو سألك Play Protect اختر تثبيت على أي حال. يسأل لأن الإضافة تستخدم تسهيل الاستخدام عشان تعرف أي تطبيق قدامك، وما تقرأ اللي تكتبه ولا ترسل شي.	If Play Protect asks, choose Install anyway. It asks because the add-on uses Accessibility to know which app is in front; it does not read what you type and sends nothing.
 فعّل إضافات تلفزيونك	Turn on UrTV Extras
 إطفاء الشاشة يحتاج إضافات تلفزيونك	Turning the screen off needs UrTV Extras
 ما قدرنا نثبّتها. جرّب مرة ثانية	We could not install it. Try again
@@ -776,10 +783,11 @@
 صوتياتي	My sounds
 اختر الصوت	Choose the sound
 أدعية وتذكيرات وأذانك الخاص، محفوظة في التلفزيون	Duas, reminders and your own adhan, kept on the TV
-يُنسخ الملف إلى التلفزيون ولا يُشغَّل من الفلاشة	The file is copied to the TV, never played from the stick
+ننسخ الملف للتلفزيون، وما نشغّله من الفلاشة	The file is copied to the TV, never played from the stick
 من الجوال	From the phone
 صفحة الجوال، ثم صوتياتي	The phone page, then My sounds
 افتح صفحة الجوال من زر الجوال في الشاشة الرئيسية، ثم صوتياتي، واختر الملف	Open the phone page from the Phone button on the home screen, then My sounds, and pick the file
+الملفات	Files
 الملفات: %1$s من %2$s	Files: %1$s of %2$s
 لا ملفات بعد	No files yet
 أضف من الفلاشة أو من الجوال	Add from a stick or from the phone
@@ -795,7 +803,7 @@
 استمع	Listen
 أول ١٥ ثانية	The first 15 seconds
 استخدمه لأذاني الخاص	Use it as my adhan
-لكل الصلوات، والفجر إن لم يكن له تسجيل	For every prayer, and Fajr unless it has its own
+لكل الصلوات، والفجر إذا ما له تسجيل	For every prayer, and Fajr unless it has its own
 استخدمه لأذان الفجر الخاص	Use it as my Fajr adhan
 للفجر فقط	For Fajr only
 أوقف استخدامه للأذان	Stop using it for the adhan
@@ -807,14 +815,14 @@
 تعذّر نسخ الملف	Couldn’t copy the file
 رجع الأذان لمؤذنه	The adhan is back to its muezzin
 صار أذانك ✓	It is your adhan now ✓
-هذا ليس ملفًا صوتيًا يشتغل على التلفزيون	This is not a sound the TV can play
+هذا مو ملف صوت يشتغل على التلفزيون	This is not a sound the TV can play
 احذف بعض الملفات أولًا: المحفوظ أكبر من السعة العادية	Delete some files first: what is kept is over the usual room
 انتبه: الملفات الكبيرة تاخذ من مساحة التلفزيون. وإذا امتلت ممكن تبطّئ التطبيقات أو يوقف تحديثها. فعّلها بس إذا فيه مساحة فاضية تكفي.	Note: big files take the TV’s own storage. When it fills up, apps can slow down or stop updating. Turn this on only if there is enough free space.
 فعّل: %1$s للملف و%2$s للكل	Turn on: %1$s a file and %2$s in all
 ما وجدنا فلاشة: ركّبها في التلفزيون وانتظر ثواني	No stick found: plug it into the TV and wait a few seconds
 اختر الفلاشة	Choose the stick
 مجلد	Folder
-أكبر من %s: لا يُنسخ	Bigger than %s: not copied
+أكبر من %s: ما ننسخه	Bigger than %s: not copied
 لا ملفات صوتية هنا	No sound files here
 mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 ينسخ %s…	Copying %s…
@@ -830,9 +838,9 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 الملف فارغ	The file is empty
 اختيار يحدد، ومطوّل خيارات أكثر، ورجوع يرجّعك	OK chooses, hold for more, Back goes back
 الأدعية والتذكيرات	Duas and reminders
-أصوات تختارها تُشغَّل في وقتها، مثل الأذان	Sounds you pick, played at their time like the adhan
+أصوات تختارها وتشتغل في وقتها، مثل الأذان	Sounds you pick, played at their time like the adhan
 %s مفعّلة	%s on
-تُشغَّل فوق الرئيسية وشاشة التوقف، وتوقف التلاوة ثم تعيدها	They play over the home and the screensaver, pausing the recitation and bringing it back
+تشتغل فوق الرئيسية وشاشة التوقف، وتوقف التلاوة وترجّعها بعدها	They play over the home and the screensaver, pausing the recitation and bringing it back
 إضافة دعاء أو تذكير	Add a dua or reminder
 صوت من صوتياتي	A sound from My sounds
 اختيار يفتح ويعدّل، ومطوّل تسمعه الحين	OK opens and edits, hold to listen now
@@ -844,7 +852,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 مستوى الصوت	Volume
 فوق تطبيق آخر يشغّل صوتًا	Over another app’s sound
 نعم: يوقفه ويشتغل	Yes: it pauses it and plays
-لا: إذا كان تطبيق آخر يشغّل صوتًا يُترك	No: when another app plays sound, it is left alone
+لا: إذا فيه تطبيق ثاني يشغّل صوت، نخليه	No: when another app plays sound, it is left alone
 استمع الآن	Listen now
 الملف يبقى في صوتياتي	The file stays in My sounds
 كل سنة	Every year
@@ -858,7 +866,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 الشهر	Month
 يتكرر كل سنة	Every year
 يمين ويسار يغيّران اليوم والشهر	Left and right change the day and the month
-متى يُشغَّل؟	When does it play?
+متى يشتغل؟	When does it play?
 في ساعة محددة	At a set time
 قبل صلاة	Before a prayer
 بعد صلاة	After a prayer
@@ -903,7 +911,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 الأذان فيها	The adhan in them
 اختيار يغيّر، ويمين ويسار للوقت، ورجوع يرجّعك	OK changes it, left and right set the time, Back goes back
 الفجر فقط	Fajr only
-يُسمع	Heard
+مسموع	Heard
 من %1$s إلى %2$s	%1$s to %2$s
 سورة الكهف يوم الجمعة	Surah Al-Kahf on Friday
 جاهز: قارئ من التلاوة، الجمعة بعد الفجر بساعة	Ready: a reciter of Tilawah, Friday an hour after Fajr
@@ -912,7 +920,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 يبدأ بهدوء	Starts gently
 مفعّل: يرتفع الصوت في ثلاث ثوانٍ	On: the sound rises in three seconds
 أذان الجمعة	Friday adhan
-مفعّل: الظهر يُسمع يوم الجمعة ولو كان صامتًا	On: Dhuhr is heard on Friday even when silent
+مفعّل: الظهر ينسمع يوم الجمعة حتى لو كان صامت	On: Dhuhr is heard on Friday even when silent
 إضافات تلفزيونك مفعّلة لكن التلفزيون ما شغّلها: أطفئها وشغّلها من جديد من تسهيل الاستخدام	UrTV Extras is on but the TV is not running it: turn it off and on again in Accessibility
 شغّلنا إضافات تلفزيونك من جديد	We started UrTV Extras again
 أصلحها	Fix it
@@ -933,7 +941,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 مثل العام (%s)	Like the general one (%s)
 مثل العام	Like the general one
 مثل صوت التلفزيون	Like the TV’s volume
-من أعلى صوت التلفزيون، ويعود صوت التلفزيون كما كان بعد الأذان	Of the TV’s highest volume; the TV’s volume comes back after the adhan
+من أعلى صوت التلفزيون، وبعد الأذان يرجع صوت التلفزيون مثل ما كان	Of the TV’s highest volume; the TV’s volume comes back after the adhan
 %s، مع تنبيه	%s, with a notice
 الفجر بعد ٢٥ دقيقة من الأذان، والمغرب بعد ١٠، والبقية بعد ٢٠، ولا إقامة لظهر الجمعة	Fajr 25 minutes after the adhan, Maghrib 10, the others 20; no iqama for Friday’s Dhuhr
 بدون صوت	No sound
@@ -1026,11 +1034,11 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 صوت وشاشة	Sound and screen
 صوت فقط	Sound only
 شاشة فقط	Screen only
-لا شيء	None
+ولا شي	None
 كلها صوت وشاشة	All with sound and screen
 %s مختلفة	%s different
 الأذان لكل صلاة	Adhan for each prayer
-لكل صلاة: صوتها وظهورها على الشاشة (الشريط والتنبيه)، كلٌّ على حدة	For each prayer: its sound and whether it shows on the screen (the bar and the notice), apart
+لكل صلاة: صوتها وظهورها على الشاشة (الشريط والتنبيه)، كل شي لحاله	For each prayer: its sound and whether it shows on the screen (the bar and the notice), apart
 الحالي	Current
 أضف من فلاشة أو التنزيلات	Add from USB or Downloads
 التنزيلات	Downloads
@@ -1110,7 +1118,6 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 شغّل الإضافة	Turn on the add-on
 زر %s	Button %s
 شاشة UrTV الرئيسية	UrTV’s home screen
-ولا شيء	Nothing
 علّم زر جديد	Teach a new button
 عشان الزر يشتغل وأنت داخل أي تطبيق نحتاج إضافات تلفزيونك. بدونها يشتغل على شاشة UrTV الرئيسية بس، وفيه أزرار ما توصلنا.	For the button to work inside any app we need UrTV Extras. Without it, it works on UrTV’s home screen only, and some buttons never reach us.
 كمّل بدونها	Go on without it
@@ -1118,14 +1125,14 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 اضغط الزر اللي تبيه في الريموت	Press the button you want on the remote
 زر الرجوع يلغي.	The Back button cancels.
 ما وصلنا الزر	The button did not reach us
-تلفزيونك ما يوصّل هذا الزر للتطبيقات، فما نقدر نغيّره. وما تغيّر أي شيء.	Your TV does not pass this button to apps, so we cannot change it. Nothing was changed.
-هذا الزر ما وصل شاشة UrTV. ممكن يوصل مع إضافات تلفزيونك إذا كانت شغّالة. وما تغيّر أي شيء.	This button did not reach UrTV’s screen. It may with UrTV Extras turned on. Nothing was changed.
-تلفزيونك ما يوصّل هذا الزر لشاشة UrTV، فما نقدر نغيّره. وما تغيّر أي شيء.	Your TV does not pass this button to UrTV’s screen, so we cannot change it. Nothing was changed.
-إضافات تلفزيونك ما تقدر تسمع أزرار الريموت الحين، فما عرفنا الزر. إذا فيه ماوس أو يد ألعاب موصّلة بالتلفزيون افصلها وجرّب مرة ثانية. وما تغيّر أي شيء.	UrTV Extras cannot hear the remote’s buttons right now, so we could not tell which button it was. If a mouse or a gamepad is connected to the TV, unplug it and try again. Nothing was changed.
+تلفزيونك ما يوصّل هذا الزر للتطبيقات، فما نقدر نغيّره. وما تغيّر أي شي.	Your TV does not pass this button to apps, so we cannot change it. Nothing was changed.
+هذا الزر ما وصل شاشة UrTV. ممكن يوصل مع إضافات تلفزيونك إذا كانت شغّالة. وما تغيّر أي شي.	This button did not reach UrTV’s screen. It may with UrTV Extras turned on. Nothing was changed.
+تلفزيونك ما يوصّل هذا الزر لشاشة UrTV، فما نقدر نغيّره. وما تغيّر أي شي.	Your TV does not pass this button to UrTV’s screen, so we cannot change it. Nothing was changed.
+إضافات تلفزيونك ما تقدر تسمع أزرار الريموت الحين، فما عرفنا الزر. إذا فيه ماوس أو يد ألعاب موصّلة بالتلفزيون افصلها وجرّب مرة ثانية. وما تغيّر أي شي.	UrTV Extras cannot hear the remote’s buttons right now, so we could not tell which button it was. If a mouse or a gamepad is connected to the TV, unplug it and try again. Nothing was changed.
 الحين يشتغل على الشاشة الرئيسية فقط.	Right now it works on the home screen only.
 هذا الزر موجود باسمه في أزرار الريموت، غيّره من هناك.	This button is already in Remote buttons by its name: change it there.
 وصل الزر. وش يفتح؟	Got it. What should it open?
-ما يفتح شيء.	It opens nothing.
+ما يفتح شي.	It opens nothing.
 يفتح: %s	It opens: %s
 جرّبه الآن	Try it now
 غيّر وش يفتح	Change what it opens
@@ -1144,7 +1151,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 صف بطاقات	A row of cards
 بطاقة كبيرة	One big card
 بطاقات على الجنب	Cards at the side
-بلا بطاقات	No cards
+بدون بطاقات	No cards
 اضغط اختيار على الشكل اللي يعجبك	Press OK on the one you like
 هذي الترتيبات لشكل كنبة، وإذا اخترت واحد يصير شكل شاشتك	These belong to the Couch look; choosing one makes it your screen’s look
 شاشتك الآن	Your screen now
@@ -1214,7 +1221,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 اليوم ١٨٠ من ٣٦٥	Day 180 of 365
 ٤٩٪	49%
 البطاقات موقفة من أجزاء UrTV، وتظهر إذا شغّلتها	Cards are off in UrTV’s parts, and show once you turn them on
-شاشتك الآن بلا بطاقات، وإذا اخترت بطاقة ترجع	Your screen has no cards now. Pick one and they come back
+شاشتك الآن بدون بطاقات، وإذا اخترت بطاقة ترجع	Your screen has no cards now. Pick one and they come back
 اختر مكاناً، ثم اختر بطاقته. الأول هو البطاقة الكبيرة	Pick a place, then its card. The first is the big card
 اختيار يفتح البطاقات، وعلى شاشتك طوّل الضغط على البطاقة وحرّكها	OK goes to the cards. On your screen, hold OK on a card to move it
 هذي في مكانها، واختيار يشيلها	This one is in its place. OK takes it out
@@ -1232,7 +1239,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 غدًا صيام الاثنين	Tomorrow: Monday fast
 ٥:١٠	5:10
 رمضان	Ramadan
-بعد ٤٨ يوماً	In 48 days
+بعد ٤٨ يوم	In 48 days
 ١٤٤٨	1448
 كم باقي على تاريخك أنت	The days left to your own date
 رحلتي	My trip
@@ -1248,7 +1255,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 شيل البطاقة	Remove the card
 بعد يومين	In 2 days
 بعد %s أيام	In %s days
-بعد %s يوماً	In %s days
+بعد %s يوم	In %s days
 أقرب مرة يجي فيها: %s	Next time it comes: %s
 وبعد ما يعدّي، ترجع البطاقة لأقرب مناسبة	Once it passes, the card goes back to the next occasion
 اسم تاريخك	Your date’s name

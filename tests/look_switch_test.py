@@ -116,7 +116,7 @@ check("the home: the preview laid over every read of the saved look and over the
       "if (lookPreview != null && cfg != null) cfg = cfg.withLook(" in main and "homeCard.preview(p[0], p[5]);" in main
       and re.search(r"private void lookChangedNow\(\) \{\s*lookPreview = null;", main) and "void preview(String layout, String cards)" in card)
 check("the home moves aside while the panel is open (one transform of its root, Motion's curve, a cut when light) and back when it closes, with the saved look",
-      "root.animate().scaleX(s).scaleY(s).setDuration(Motion.MS).setInterpolator(Motion.ease())" in main and "if (Ram.low(this)) { root.setScaleX(s); root.setScaleY(s); return; }" in main
+      "root.animate().scaleX(s).scaleY(s).setDuration(Motion.MS).setInterpolator(Motion.ease())" in main and "if (Ram.low(this)) { root.setScaleX(s); root.setScaleY(s); whole.run(); return; }" in main
       and 'aside(i.getBooleanExtra("open", false)); if (!i.getBooleanExtra("open", false)) previewEnd();' in main)
 check("its receiver asks for the same permission", "registerReceiver(lookPanel, pf2, LOOK_PERMISSION, null, Context.RECEIVER_EXPORTED)" in main and "unregisterReceiver(lookPanel)" in main)
 check("the settings open it from the first row of «المظهر» («المظهر على الرئيسية»)", 'row("المظهر على الرئيسية"' in st and "LookPanelActivity.open(SettingsActivity.this)" in st)
@@ -130,10 +130,10 @@ check("each switch gates its item: the settings screen's style, the panel's row 
       and "if (ctx == null || (!uiSmooth() && !appearanceMoved())) return;" in lc)
 check("…but a change of «الإضاءة» is told to the home at once with the switch off (rc8: appearanceMoved compares what was last told, never told = dark)",
       "private boolean appearanceMoved()" in prefs and 'sp.getString("appearanceTold", "dark")' in prefs and "if (now.equals(told)) return false;" in prefs and "return true;" in prefs.split("private boolean appearanceMoved()")[1].split("}")[0])
-check("…and on the home, the new cards' page waits for its first frame only with «تبديل الشكل بلا وميض» on (the provider's ui_smooth; an older screensaver: off)",
+check("…and on the home, the new cards' page waits for its first frame only with «تبديل الشكل بدون وميض» on (the provider's ui_smooth; an older screensaver: off)",
       '"ui_smooth"' in provider and 'p.uiSmooth() ? "1" : "0"' in provider and "k != null && k.uiSmooth" in au and 'cur.getColumnIndex("ui_smooth")' in snap)
 check("the four switches are rows of «المظهر» with a command each (saver.sh settingsstyle buttons|couch; lookpanelrow, lookundo, smoothlook on|off)",
-      all(f'row("{n}"' in st for n in ("شكل شاشة الإعدادات", "لوحة المظهر على الرئيسية", "زر رجّع الشكل السابق", "تبديل الشكل بلا وميض"))
+      all(f'row("{n}"' in st for n in ("شكل شاشة الإعدادات", "لوحة المظهر على الرئيسية", "زر رجّع الشكل السابق", "تبديل الشكل بدون وميض"))
       and all(f"  {c})" in (ROOT / "optimize/saver.sh").read_text(encoding="utf-8") for c in ("settingsstyle", "lookpanelrow", "lookundo", "smoothlook")))
 
 # ---- LastGood.expire on a JVM: the next read asks again; the answer is kept for peek

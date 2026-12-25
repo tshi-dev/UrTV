@@ -36,7 +36,7 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 3. زر تلميح (مرة لكل سؤال) يبيّن أول حرف، وزر اكشف الكلمة يبيّن الجواب. / The Hint button (once a question) shows the first letter, and Show the word shows the answer.
 4. اللي معه الريموت يختار صح أو غلط، ومع الخطف يجرّب فريق ثاني. / Whoever has the remote marks it right or wrong. With steal on, another team tries.
 **بالجوالات** كل فريق يكتب الكلمة من جواله. الصح ينحسب على طول، وغيره يحكم فيه اللي معه الريموت. / Each team types the word on its phone. A right word counts at once; whoever has the remote judges the rest.
-**النقاط** الجواب الصح بنقطة، حتى بعد التلميح. والغلط ما عليه شيء. والخطف: نقطة للفريق اللي خطف. / A right answer is 1 point, even after the hint. A wrong one costs nothing. Steal: 1 point to the team that stole it.
+**النقاط** الجواب الصح بنقطة، حتى بعد التلميح. والغلط ما عليه شي. والخطف: نقطة للفريق اللي خطف. / A right answer is 1 point, even after the hint. A wrong one costs nothing. Steal: 1 point to the team that stole it.
 **النهاية** بعد آخر سؤال (5 أو 10 أو 15) يفوز الأعلى نقاطًا. / After the last question (5, 10 or 15) the highest score wins.
 
 ## 4. واحد مو معنا (The Odd One Out)
@@ -102,7 +102,7 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 2. بريموت واحد: اللي يخمّن يعطي ظهره للتلفزيون، والكلمة على الشاشة للباقين. / One remote: the one who guesses turns their back to the TV, and the word is on the screen for the others.
 3. زر اختيار = صح والكلمة اللي بعدها. ◀ = تخطّي. / OK = right and the next word. ◀ = skip.
 **بالجوالات** حط الجوال على جبينك واضغط جاهز. نزّله: صح. ارفعه: تخطّي. ويكفي جوال واحد. / Hold the phone to your forehead and press Ready. Tilt it down: right. Tilt it up: skip. One phone is enough.
-**النقاط** نقطة لكل كلمة صح. التخطّي ما يخصم شيء. / A point for each right word. Skipping costs nothing.
+**النقاط** نقطة لكل كلمة صح. التخطّي ما يخصم شي. / A point for each right word. Skipping costs nothing.
 **النهاية** بعد آخر دور يفوز الأعلى. وإذا لعبتوا كلكم سوا، التلفزيون يحفظ أفضل نتيجة لكم. / After the last turn the highest score wins. Playing all together, the TV keeps your best result.
 
 ## 10. من كاتبها؟ (Who Wrote It?)
@@ -143,7 +143,7 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 2. بريموت واحد السؤال لفريق واحد بالدور: زر اختيار يحدد الجواب، ومرة ثانية يؤكده. / With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it.
 3. مثال: 🍚🍗 = كبسة. / Example: 🍚🍗 = Kabsa.
 **بالجوالات** كل واحد يختار الجواب من أربعة في جواله، ويكفي جوال واحد. / Everyone picks the answer from four on their phone; one phone is enough.
-**النقاط** بريموت واحد: نقطة لكل جواب صح. بالجوالات: الأول 3، الثاني 2، والباقي 1. الخطأ ما يخصم شيء. / One remote: a point for each right answer. Phones: 3 for the first, 2 for the second, 1 for the rest. A wrong answer costs nothing.
+**النقاط** بريموت واحد: نقطة لكل جواب صح. بالجوالات: الأول 3، الثاني 2، والباقي 1. الغلط ما يخصم شي. / One remote: a point for each right answer. Phones: 3 for the first, 2 for the second, 1 for the rest. A wrong answer costs nothing.
 **النهاية** بعد آخر سؤال يفوز الأعلى. وإذا تعادلوا بالريموت، سؤال زيادة لكل واحد. ولحالك: التلفزيون يحفظ أفضل نتيجة لك. / After the last question the highest score wins. A tie on the remote: one more question each. On your own: the TV keeps your best result.
 
 ## 14. اربط الكلمات (Link the Words)
@@ -184,7 +184,7 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 2. بريموت واحد السؤال لفريق واحد بالدور: زر اختيار يحدد الجواب، ومرة ثانية يؤكده. / With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it.
 3. بعد كل سؤال يظهر اسم السورة ورقم الآية. وهذه اللعبة بدون أي صوت. / After each question the surah's name and the verse number show. This game has no sound at all.
 **بالجوالات** كل واحد يختار الجواب من أربعة في جواله، ويكفي جوال واحد. / Everyone picks the answer from four on their phone; one phone is enough.
-**النقاط** بريموت واحد: نقطة لكل جواب صح. بالجوالات: الأول 3، الثاني 2، والباقي 1. الخطأ ما يخصم شيء. / One remote: a point for each right answer. Phones: 3 for the first, 2 for the second, 1 for the rest. A wrong answer costs nothing.
+**النقاط** بريموت واحد: نقطة لكل جواب صح. بالجوالات: الأول 3، الثاني 2، والباقي 1. الغلط ما يخصم شي. / One remote: a point for each right answer. Phones: 3 for the first, 2 for the second, 1 for the rest. A wrong answer costs nothing.
 **النهاية** بعد آخر سؤال يفوز الأعلى. وإذا تعادلوا بالريموت، سؤال زيادة لكل واحد. ولحالك: التلفزيون يحفظ أفضل نتيجة لك. / After the last question the highest score wins. A tie on the remote: one more question each. On your own: the TV keeps your best result.
 
 ## 18. من القارئ؟ (Name the Reciter): one remote or phones
@@ -218,7 +218,7 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 2. بريموت واحد السؤال لفريق واحد بالدور: زر اختيار يحدد الجواب، ومرة ثانية يؤكده. / With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it.
 3. اختاروا المستوى (سهل، متوسط، صعب) والوقت، أو العبوا بدون وقت. / Pick the level (easy, medium, hard) and the time, or play with no time.
 **بالجوالات** كل واحد يكتب الجواب بلوحة الأرقام في جواله، ويكفي جوال واحد. / Everyone types the answer on the number pad of their phone; one phone is enough.
-**النقاط** بريموت واحد: نقطة لكل جواب صح. بالجوالات: الأول 3، الثاني 2، والباقي 1. الخطأ ما يخصم شيء. / One remote: a point for each right answer. Phones: 3 for the first, 2 for the second, 1 for the rest. A wrong answer costs nothing.
+**النقاط** بريموت واحد: نقطة لكل جواب صح. بالجوالات: الأول 3، الثاني 2، والباقي 1. الغلط ما يخصم شي. / One remote: a point for each right answer. Phones: 3 for the first, 2 for the second, 1 for the rest. A wrong answer costs nothing.
 **النهاية** بعد آخر سؤال يفوز الأعلى. وإذا تعادلوا بالريموت، سؤال زيادة لكل واحد. ولحالك: التلفزيون يحفظ أفضل نتيجة لك. / After the last question the highest score wins. A tie on the remote: one more question each. On your own: the TV keeps your best result.
 
 ## 21. ألغاز المنطق (Logic Puzzles)
@@ -228,5 +228,5 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 2. بريموت واحد السؤال لفريق واحد بالدور: زر اختيار يحدد الجواب، ومرة ثانية يؤكده. / With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it.
 3. الألغاز: من الأطول أو الأقصر، العدد التالي، العدد المختلف، والأعمار. / Puzzles: who is tallest or shortest, the next number, the odd number out, and ages.
 **بالجوالات** كل واحد يختار الجواب من أربعة في جواله، ويكفي جوال واحد. / Everyone picks the answer from four on their phone; one phone is enough.
-**النقاط** بريموت واحد: نقطة لكل جواب صح. بالجوالات: الأول 3، الثاني 2، والباقي 1. الخطأ ما يخصم شيء. / One remote: a point for each right answer. Phones: 3 for the first, 2 for the second, 1 for the rest. A wrong answer costs nothing.
+**النقاط** بريموت واحد: نقطة لكل جواب صح. بالجوالات: الأول 3، الثاني 2، والباقي 1. الغلط ما يخصم شي. / One remote: a point for each right answer. Phones: 3 for the first, 2 for the second, 1 for the rest. A wrong answer costs nothing.
 **النهاية** بعد آخر سؤال يفوز الأعلى. وإذا تعادلوا بالريموت، سؤال زيادة لكل واحد. ولحالك: التلفزيون يحفظ أفضل نتيجة لك. / After the last question the highest score wins. A tie on the remote: one more question each. On your own: the TV keeps your best result.

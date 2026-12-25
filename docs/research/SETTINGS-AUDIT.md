@@ -162,7 +162,7 @@ Branch `work/44b4-settings-ia`, read-only. Ground truth: `SettingsHub.java` (whe
 | 91 | Opens whole «المظهر» hub (look, accent, light, sync, cards, photos, density) | وضع الألوان | الإعدادات ← المظهر والخلفيات ← وضع الألوان | الإعدادات ← المظهر ← [أشكال جاهزة والتخطيط] وضع الألوان | 20 | 2 | vague: hides seven sub-screens inside | remote + agent |
 | 92 | Enable look panel row | لوحة المظهر على الرئيسية | الإعدادات ← المظهر والخلفيات ← لوحة المظهر على الرئيسية | الإعدادات ← المظهر ← [أشكال جاهزة والتخطيط] لوحة المظهر على الرئيسية | 21 | 2 | vague: meta-setting, confusing twin | remote + agent |
 | 93 | Show undo-look row | زر رجّع الشكل السابق | الإعدادات ← المظهر والخلفيات ← زر رجّع الشكل السابق | الإعدادات ← المظهر ← [أشكال جاهزة والتخطيط] زر رجّع الشكل السابق | 22 | 2 | vague: meta-setting about a row | remote + agent |
-| 94 | Smooth look switching | تبديل الشكل بلا وميض | الإعدادات ← المظهر والخلفيات ← تبديل الشكل بلا وميض | الإعدادات ← المظهر ← [أشكال جاهزة والتخطيط] تبديل الشكل بلا وميض | 23 | 2 | jargon: technical rendering detail | remote + agent |
+| 94 | Smooth look switching | تبديل الشكل بدون وميض | الإعدادات ← المظهر والخلفيات ← تبديل الشكل بدون وميض | الإعدادات ← المظهر ← [أشكال جاهزة والتخطيط] تبديل الشكل بدون وميض | 23 | 2 | jargon: technical rendering detail | remote + agent |
 
 ### Control centre (direct) — «مركز التحكم»
 
@@ -399,9 +399,9 @@ The control centre opens from the home's «مركز التحكم» pill (or a sh
 - **Why it is hard:**
   1. Photos are under **«البطاقات»** (cards), then «شاشة التوقف», under the header **«التوقيت»** (timing). Yet the photos also show on the home.
   2. The row is 30th in one flat list of 31, which takes ~29 DOWN presses.
-  3. The label «صوري (٣/١٠)» with the value «تُضاف إلى صور التطبيق» reads as a mode setting. OK opens a **single-choice radio list** of display modes, and delete is the 4th item in it. Nothing on the row says "add" or "delete".
+  3. The label «صوري (٣/١٠)» with the value «تنضاف إلى صور التطبيق» reads as a mode setting. OK opens a **single-choice radio list** of display modes, and delete is the 4th item in it. Nothing on the row says "add" or "delete".
   4. The row just above, «صور شاشة التوقف» (the photo packs), is the natural wrong turn. «وضع الألوان ← الخلفية والصور» also shows «صوري» tiles, but has no delete.
-  5. With no photos, the row says «لا توجد صور، يضيفها مساعدك الذكي», and OK toasts «اطلب من مساعدك الذكي إضافة صورك». The TV never mentions the phone page. The phone's «صوري» page can add photos **and** has a «حذف» button under each one, which is the easy way.
+  5. With no photos, the row says «ما فيه صور، يضيفها مساعدك الذكي», and OK toasts «اطلب من مساعدك الذكي إضافة صورك». The TV never mentions the phone page. The phone's «صوري» page can add photos **and** has a «حذف» button under each one, which is the easy way.
   6. Search works only if the person thinks of it. The aliases «حذف الصور» and «حذف صوره» lead to «صوري». But search is the last button (8 presses to open) and needs the on-screen keyboard, and it opens the row, not the delete grid.
 
 ## D. Entry points to «الإعدادات» (from the home, before the counts above start)

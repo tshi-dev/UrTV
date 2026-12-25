@@ -25,7 +25,7 @@ Worst first. Each area keeps its own numbering.
 | 1 | Settings, «أزرار» and tvOS | Row names cut («الفرق المتابع…»، «تحديث تلفزي…»، «خلّ UrTV ه…»): the name had a weight of 1, the value up to half the pane | The name is whole; the value wraps beside it in what is left |
 | 2 | Settings, every screen and style | «اختيار يفتح، ورجوع يرجّعك خطوة» fixed at the top, on every screen, over the first row | Gone; the remote's keys say it |
 | 3 | Settings, «أزرار» hub | Two titles: «تلفزيونك» over «الإعدادات» | One: «الإعدادات», or the section's name |
-| 4 | Settings, «صوري والخلفيات» | No photos said twice, in two wordings («احذف صورة: ما فيه صور بعد» and «صوري: لا توجد صور، أضفها من الجوال») | Said once, by «صوري» |
+| 4 | Settings, «صوري والخلفيات» | No photos said twice, in two wordings («احذف صورة: ما فيه صور بعد» and «صوري: ما فيه صور، أضفها من الجوال») | Said once, by «صوري» |
 | 5 | Games, the phones' room | The room's code twice side by side (Arabic digits in the saffron box, Latin in the middle) | Once, in Latin digits (the Arabic zero reads as a dot) |
 | 6 | تلاوة وأذان, «الأذان» | The time to the next prayer twice: on the switch and on the prayer's own row | Once, on the prayer's row; the switch says مفعّل or متوقف |
 | 7 | تلاوة وأذان, the surah grid | The main screen's hint, «يمين/يسار بين الأقسام…», on a screen with no sections | Its own: «اختيار يشغّل السورة، رجوع للقرّاء» |

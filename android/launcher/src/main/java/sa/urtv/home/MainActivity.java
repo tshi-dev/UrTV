@@ -432,9 +432,18 @@ public class MainActivity extends Activity {
         root.setPivotX(Dir.rtl() ? root.getWidth() - edge : edge);
         root.setPivotY(root.getHeight() / 2f);
         root.animate().cancel();
-        if (Ram.low(this)) { root.setScaleX(s); root.setScaleY(s); return; }
-        root.animate().scaleX(s).scaleY(s).setDuration(Motion.MS).setInterpolator(Motion.ease()).start();
+        // R-981: round the smaller home stands its own photo, blurred, in the light or the dark of now (it was the bare black window); the window's own ground comes back once the home covers it again
+        final View window = getWindow().getDecorView();
+        if (open && asideGround == null) { asideGround = new android.graphics.drawable.Drawable[] {window.getBackground()}; GlassSource.behindBox(this, window); }
+        Runnable whole = () -> {
+            if (!open && asideGround != null) { window.setBackground(asideGround[0]); asideGround = null; }
+            if (!open) { nudgeFitOf = null; keepNudgeClear(); }   // R-1016: a notice measured on the smaller home is measured again
+        };
+        if (Ram.low(this)) { root.setScaleX(s); root.setScaleY(s); whole.run(); return; }
+        root.animate().scaleX(s).scaleY(s).setDuration(Motion.MS).setInterpolator(Motion.ease()).withEndAction(whole).start();
     }
+    /** the window's own ground while the panel is open (null: closed); one place, as the ground itself may be none */
+    private android.graphics.drawable.Drawable[] asideGround;
     /** the panel is 700 of 1920 at the start side's other end; the home, scaled, keeps 40 px (of 1920) from its own edge */
     static final float ASIDE_SCALE = 0.6146f, ASIDE_MARGIN = 40f / 1920f;
 
@@ -511,6 +520,7 @@ public class MainActivity extends Activity {
         if (resumeAt == 0) resumeAt = SystemClock.elapsedRealtime();
         firstFrameWallpaper();   // (a return that did not restart: the photo may have been let go by onTrimMemory)
         if (backLayer != null) backLayer.came();
+        AfterFrame.run(getWindow().getDecorView(), this::checkHomeOffer);   // R-1018: a TV that opens on its own home is asked once
         AfterFrame.run(getWindow().getDecorView(), this::checkLiteOffer);   // 4.4: «الوضع الخفيف» is offered to a weak TV, never turned on by itself
         handler.postDelayed(snapTick, HomeSnapshot.IDLE_MS);
         if (sa.urtv.home.setup.SetupReopen.take(this)) {   // show a displaced setup or offer to continue an interrupted one
@@ -583,6 +593,7 @@ public class MainActivity extends Activity {
             if (android.os.SystemClock.elapsedRealtime() - overlayShownAt >= 4000) { overlayDue = false; markOverlayOffered(); }
             overlayOnScreen = false;
         }
+        homeDue = homeOnScreen = false;   // R-1018: asked again at the next return, three visits in all
         noticeOnScreen = null;   // 4.3.3: a notice was seen on this visit; it does not come back
         if (couch != null) couch.stop();
         if (tv != null) tv.stop();
@@ -1396,6 +1407,7 @@ public class MainActivity extends Activity {
         for (TextView t : new TextView[]{greeting, weatherLine, date, zoneLine, prayerLine}) t.setGravity(Dir.start());
         header.addView(left, new FrameLayout.LayoutParams(-2, -2, Dir.start() | Gravity.TOP));
         clockBlock = left;
+        left.addOnLayoutChangeListener((nv, n1, n2, n3, n4, n5, n6, n7, n8) -> shadeWords(350));   // R-979: a line came or went
 
         final PillBar right = new PillBar(this);   // the top row: one bar behind its buttons (design/43)
         pillBar = right;
@@ -3594,16 +3606,17 @@ public class MainActivity extends Activity {
 
     /**
      * The compact strip sits on the top row: right after the row of round buttons (on its end side), its middle on the row's middle, NUDGE_CLEAR_PX
-     * from it, at most NUDGE_MAX of the screen wide (a longer notice wraps to two lines), and never over the weather line or the clock beside it.
+     * from it, at most NUDGE_MAX of the screen wide (a longer notice wraps to two lines), and never over the greeting, the weather line or the clock beside it, nor
+     * over the buttons: what does not fit between them is said shorter (NudgeFit).
      */
-    private final int[] nudgeBeside = new int[10], nudgeBesideNow = new int[10];
+    private final int[] nudgeBeside = new int[14], nudgeBesideNow = new int[14];
 
     /** R-969: the row moves without a new layout too (the home coming in, «tvOS»'s larger button, the page's scroll): the strip goes with it, looked at before each picture while it is shown */
     private void nudgeFollows() {
         if (nudge == null || couch != null || nudge.getVisibility() != View.VISIBLE) return;
         int[] at = new int[2];
         int i = 0;
-        for (View v : new View[] {pillBar, tv != null ? tv.pill : weatherLine}) {
+        for (View v : new View[] {pillBar, tv != null ? tv.pill : weatherLine, tv != null ? null : (View) greeting.getParent()}) {
             if (v != null) v.getLocationInWindow(at); else at[0] = at[1] = 0;
             nudgeBesideNow[i++] = at[0];
             nudgeBesideNow[i++] = at[1];
@@ -3617,42 +3630,64 @@ public class MainActivity extends Activity {
         keepNudgeClear();
     }
 
+    private int nudgeFit = NudgeFit.WHOLE;   // R-978: how the strip fits on the row now, kept while the same words are up (nudgeFitOf)
+    private String nudgeFitOf;
+
     private void keepNudgeClear() {
         if (nudge == null || couch != null) return;   // «كنبة»: a card of the row (CouchHome)
         if (nudge.getTranslationX() != 0f) nudge.setTranslationX(0f);
         if (nudge.getTranslationY() != 0f) nudge.setTranslationY(0f);
         if (nudge.getVisibility() != View.VISIBLE || nudge.getWidth() == 0) return;
-        int screenW = getResources().getDisplayMetrics().widthPixels;
-        int askMax = Math.max(dp(120), Math.round(screenW * NUDGE_MAX) - (nudge.getWidth() - nudgeAsk.getWidth()));
+        int screenW = getResources().getDisplayMetrics().widthPixels, gap = Math.round(NUDGE_CLEAR_PX * screenW / 1920f);
+        float[] bar = pillBar == null || pillBar.getVisibility() != View.VISIBLE || pillBar.getWidth() == 0 ? null : across(pillBar);
+        float[] words = null;   // the greeting and the weather line; «tvOS»: its own temperature stands there
+        for (View v : tv != null ? new View[] {tv.pill} : new View[] {weatherLine, (View) greeting.getParent()}) {
+            if (v == null || v.getVisibility() != View.VISIBLE || v.getWidth() == 0) continue;
+            float[] w = across(v);
+            words = words == null ? w : new float[] {Math.min(words[0], w[0]), Math.max(words[1], w[1])};
+        }
+        boolean has = nudgeAsk.length() > 0;   // every notice has words; without them the strip is its buttons
+        int buttons = nudge.getWidth() - (nudgeAsk.getVisibility() == View.VISIBLE ? nudgeAsk.getWidth() : 0), askMax = Math.max(dp(120), Math.round(screenW * NUDGE_MAX) - buttons);
+        if (bar != null && has) {
+            float line = nudgeAsk.getPaint().measureText(nudgeAsk.getText().toString()) + nudgeAsk.getPaddingLeft() + nudgeAsk.getPaddingRight() + 1;
+            String of = nudgeAsk.getText() + "|" + nudgeCard.getText() + (tv != null ? "|tv" : "");
+            if (!of.equals(nudgeFitOf)) { nudgeFitOf = of; nudgeFit = NudgeFit.WHOLE; }
+            nudgeFit = NudgeFit.pick(nudgeFit, NudgeFit.room(bar, words, screenW, bar(HomeGrid.EDGE), gap), buttons + Math.min(line, askMax), line, buttons, nudgeIsCity || nudgeIsUpdate || nudgeIsStock || nudgeIsResume);
+            if (nudgeFit == NudgeFit.SHORT) askMax = Math.min(askMax, Math.round(line * NudgeFit.HALF));
+            int seen = nudgeFit == NudgeFit.BUTTONS ? View.GONE : View.VISIBLE;
+            if (nudgeAsk.getVisibility() != seen) { nudgeAsk.setVisibility(seen); return; }   // laid out again, then placed
+        }
         if (nudgeAsk.getVisibility() == View.VISIBLE && nudgeAsk.getMaxWidth() != askMax) { nudgeAsk.setMaxWidth(askMax); nudge.requestLayout(); return; }   // laid out again, then placed
         int[] n = new int[2];
         nudge.getLocationInWindow(n);
-        int gap = Math.round(NUDGE_CLEAR_PX * screenW / 1920f);
         float dx = 0f, dy = 0f;
-        if (pillBar != null && pillBar.getVisibility() == View.VISIBLE && pillBar.getWidth() > 0) {
+        if (bar != null) {
             int[] b = new int[2];
             pillBar.getLocationInWindow(b);
-            float barW = pillBar.getWidth() * pillBar.getScaleX(), barH = pillBar.getHeight() * pillBar.getScaleY();   // «tvOS» draws it larger than it is laid out
-            boolean barLeft = b[0] + barW / 2 < screenW / 2f;
-            dx = barLeft ? b[0] + barW + gap - n[0] : b[0] - gap - (n[0] + nudge.getWidth());
-            dy = b[1] + barH / 2f - (n[1] + nudge.getHeight() / 2f);
-        }
-        View words = tv != null ? tv.pill : weatherLine;   // «tvOS»: its own temperature stands there
-        if (words != null && words.getVisibility() == View.VISIBLE && words.getWidth() > 0) {   // never over the weather line (nor the clock block it heads)
-            int[] w = new int[2];
-            words.getLocationInWindow(w);
-            float left = n[0] + dx, right = left + nudge.getWidth();
-            if (w[0] + words.getWidth() / 2 > right - nudge.getWidth() / 2f) dx += Math.min(0f, w[0] - gap - right);
-            else dx += Math.max(0f, w[0] + words.getWidth() + gap - left);
+            float barH = pillBar.getHeight() * pillBar.getScaleY();   // «tvOS» draws it larger than it is laid out
+            boolean barLeft = (bar[0] + bar[1]) / 2 < screenW / 2f, under = nudgeFit == NudgeFit.UNDER;
+            dx = barLeft ? (under ? bar[0] : bar[1] + gap) - n[0] : (under ? bar[1] : bar[0] - gap) - (n[0] + nudge.getWidth());
+            dy = under ? b[1] + barH + gap - n[1] : b[1] + barH / 2f - (n[1] + nudge.getHeight() / 2f);
+        } else if (words != null) {   // no buttons (kids mode hid them): only never over the weather line
+            float left = n[0], right = left + nudge.getWidth();
+            if ((words[0] + words[1]) / 2 > (left + right) / 2) dx = Math.min(0f, words[0] - gap - right); else dx = Math.max(0f, words[1] + gap - left);
         }
         if (dx != 0f) nudge.setTranslationX(dx);
         if (dy != 0f) nudge.setTranslationY(dy);
+    }
+
+    /** a view's left and right on the screen, as it is drawn */
+    private static float[] across(View v) {
+        int[] at = new int[2];
+        v.getLocationInWindow(at);
+        return new float[] {at[0], at[0] + v.getWidth() * v.getScaleX()};
     }
 
     /** «لاحقاً» (or Back on the bar): hidden for 7 days, then 30 after a second press, then never; the number of presses is kept */
     private void snoozeNudge() {
         if (nudgeIsNotice) { if (!noticeFixed) dismissNotice(); return; }   // 4.3.3: Back on a notice is «تم»
         if (nudgeIsDoctor) { DoctorOfferStore.dismiss(this, BuildConfig.VERSION_CODE); doctorCodeShown = false; updateHomeNudge(false); return; }   // 4.3.7: «لاحقاً» = never again for this build
+        if (nudgeIsHome) { homeDue = homeOnScreen = false; homeOffered(true); updateHomeNudge(false); return; }   // R-1018 «لا» (or Back on it)
         if (nudgeIsLite) { liteAnswer(false); return; }   // «مو الحين»: never asked again (Back on it too)
         if (nudgeIsWhatsNew) { whatsNewAnswered(); return; }   // 4.4 «لاحقاً»: never again for this build; the settings' row stays the way in
         android.content.SharedPreferences sp = getSharedPreferences(NUDGE_PREFS, MODE_PRIVATE);
@@ -3720,6 +3755,35 @@ public class MainActivity extends Activity {
     }
 
     private boolean whatsNewOnScreen;
+
+    private boolean nudgeIsHome, homeDue, homeOnScreen;   // R-1018: the bar asks whether the TV should open on UrTV (HomeNudgeRule.offer)
+
+    /** R-1018: decided on a thread at each return */
+    private void checkHomeOffer() {
+        if (!resumed || homeDue) return;
+        final Context app = getApplicationContext();
+        clockReads.execute(() -> {
+            android.content.SharedPreferences np = app.getSharedPreferences(NUDGE_PREFS, MODE_PRIVATE);
+            if (HomeNudgeRule.offer(isDefaultHome(), sa.urtv.home.setup.HomeState.untried(app), np.getInt("home_offer", 0), np.getLong("later_until", 0)))
+                runOnUiThread(() -> { if (resumed && !isDestroyed() && !isFinishing()) { homeDue = true; updateHomeNudge(true); } });
+        });
+    }
+
+    /** one visit that shows it is counted as it comes on the screen */
+    private boolean homeAsk(boolean barBusy, boolean kids, boolean quiet) {
+        boolean ask = homeDue && !barBusy && !kids && !quiet && !KickoffOverlay.showing() && !sa.urtv.home.setup.SetupHold.on();
+        if (ask && !homeOnScreen) { homeOnScreen = true; homeOffered(false); }
+        return ask;
+    }
+
+    /** «لا»: never again; the settings' row «خلّ UrTV هي الشاشة الرئيسية» stays the way in */
+    private void homeOffered(final boolean refused) {
+        final Context app = getApplicationContext();
+        clockReads.execute(() -> {
+            android.content.SharedPreferences np = app.getSharedPreferences(NUDGE_PREFS, MODE_PRIVATE);
+            np.edit().putInt("home_offer", refused ? HomeNudgeRule.REFUSED : np.getInt("home_offer", 0) + 1).apply();
+        });
+    }
 
     // 4.4 «الوضع الخفيف» offered to a TV that looks weak (LiteOffer): decided on a thread at each return, at most twice ever, never the focus
     private boolean nudgeIsLite, liteDue, liteOnScreen;
@@ -3975,8 +4039,9 @@ public class MainActivity extends Activity {
         DoctorOfferRule.Flag doctorOn = DoctorOfferRule.fromDoc(doctorFlag.value());
         boolean askDoctor = !askStock && !askUpdate && !askExtras && !askOverlay && !askResume && !askCity && !quiet && !cleanShown
             && DoctorOfferRule.show(doctorOn, isInstalled(DoctorOfferRule.PKG), DoctorOfferStore.updated(this), kids, DoctorOfferStore.dismissed(this), BuildConfig.VERSION_CODE);
-        // 4.4: no bar asks to make UrTV the home any more (it is not pushed: the settings' row «خلّ UrTV هي الشاشة الرئيسية» is the way in for whoever wants it)
         boolean show = askStock || askUpdate || askExtras || askOverlay || askResume || askCity || askDoctor;
+        boolean askHome = homeAsk(show, kids, quiet);   // R-1018: open on UrTV? Once, after what is wrong and the city; then the settings' row «خلّ UrTV هي الشاشة الرئيسية» is the way in
+        show |= askHome;
         boolean askWhatsNew = whatsNewAsk(show, kids, quiet);   // 4.4 «الجديد في التحديث»
         show |= askWhatsNew;   // never two at once: the stock home back, the update, the add-on, then the city, then the doctor
         boolean askLite = liteAsk(show, kids, quiet);   // 4.4 «الوضع الخفيف»
@@ -3993,20 +4058,22 @@ public class MainActivity extends Activity {
         nudgeIsDoctor = askDoctor;
         nudgeIsWhatsNew = askWhatsNew;
         nudgeIsLite = askLite;
-        nudgeLater.setText(askLite ? S.tv(LiteOfferStore.NO) : S.t("لاحقاً"));
+        nudgeIsHome = askHome;
+        nudgeLater.setText(askHome ? S.t("لا") : askLite ? S.tv(LiteOfferStore.NO) : S.t("لاحقاً"));
         if (!askDoctor) doctorCodeShown = false;
         nudgeIsNotice = notice != null;
         noticeFixed = notice != null && !notice.dismissible;
-        nudgeCard.setText(notice != null ? S.t("تم") : askStock ? S.t("رجّع الواجهة الأصلية") : askResume ? (sa.urtv.home.tilawah.MusicService.cutOffWasRadio(this) ? S.t("كمّل الإذاعة") : S.t("كمّل التلاوة")) : askUpdate ? S.t("حدّث الآن") : askExtras ? S.t("أصلحها") : askOverlay ? S.t("شغّلها") : askDoctor ? S.t("ثبّته") : askWhatsNew ? S.t("شوف") : askLite ? S.tv(LiteOfferStore.YES) : askCity ? S.t("اختر المدينة") : S.t("خلّ تلفزيونك يفتح على UrTV"));
+        nudgeCard.setText(notice != null ? S.t("تم") : askHome ? S.t("إيه، خلّه") : askStock ? S.t("رجّع الواجهة الأصلية") : askResume ? (sa.urtv.home.tilawah.MusicService.cutOffWasRadio(this) ? S.t("كمّل الإذاعة") : S.t("كمّل التلاوة")) : askUpdate ? S.t("حدّث الآن") : askExtras ? S.t("أصلحها") : askOverlay ? S.t("شغّلها") : askDoctor ? S.t("ثبّته") : askWhatsNew ? S.t("شوف") : askLite ? S.tv(LiteOfferStore.YES) : askCity ? S.t("اختر المدينة") : S.t("خلّ تلفزيونك يفتح على UrTV"));
         if (notice != null) nudgeAsk.setText(notice.text(S.en()));
         else if (nudgeIsRemote) nudgeAsk.setText(S.t("ريموتك ما يشتغل؟"));
         else if (askStock) nudgeAsk.setText(S.t("تلفزيونك ما فتح بعد آخر تشغيلين للتلفزيون"));
         else if (askResume) nudgeAsk.setText(sa.urtv.home.tilawah.MusicService.cutOffWasRadio(this) ? S.t("وقفت الإذاعة") : S.t("وقفت التلاوة"));
         else if (askDoctor) nudgeAsk.setText(doctorCodeShown ? S.t("افتح Downloader واكتب الرمز") + " " + doctorOn.code : S.t("ساعدنا نحسّن UrTV، ثبّت فحص تلفزيونك، مجاني"));
+        else if (askHome) nudgeAsk.setText(S.t("تبي تلفزيونك يفتح على UrTV؟"));
         else if (askLite) nudgeAsk.setText(S.tv(LiteOfferStore.ASK));
         else if (askWhatsNew) nudgeAsk.setText(S.t("تحدّث تلفزيونك ✨ شوف وش الجديد"));
         else if (askUpdate) nudgeAsk.setText(card.line); else if (askExtras) nudgeAsk.setText(S.tv(ExtrasActivity.STUCK_FIX)); else if (askOverlay) nudgeAsk.setText(overlayForKey ? S.t("أزرار الريموت (يوتيوب، نتفليكس، الإعدادات) تحتاج إضافات تلفزيونك") : S.t("التنبيه فوق تطبيق آخر صار في إضافات تلفزيونك: شغّلها عشان يبقى يظهر لك")); else if (askCity) nudgeAsk.setText(S.tv(CITY_ASK));
-        nudgeAsk.setVisibility(askStock || askUpdate || askExtras || askOverlay || askResume || askWhatsNew || askLite || askCity || askDoctor || notice != null ? View.VISIBLE : View.GONE);
+        nudgeAsk.setVisibility(askStock || askUpdate || askExtras || askOverlay || askResume || askWhatsNew || askLite || askHome || askCity || askDoctor || notice != null ? View.VISIBLE : View.GONE);
         nudgeCard.setVisibility(noticeFixed ? View.GONE : View.VISIBLE);
         nudgeLater.setVisibility(notice != null ? View.GONE : View.VISIBLE);
         if (couch != null) { nudge.setBackground(null); couch.noticeWords(nudgeAsk, nudgeCard, nudgeLater); }
@@ -4523,7 +4590,7 @@ public class MainActivity extends Activity {
         dockRow.addView(added, endFirst != null && endFirst.getParent() == dockRow ? dockRow.indexOfChild(endFirst) : dockRow.getChildCount());   // before «كل التطبيقات» of «زجاجي»
         nightTiles();
         for (int i = 0; i < dockRow.getChildCount(); i++) dockRow.getChildAt(i).setLayoutParams(dockCell(i, dockRow.getChildCount()));
-        Say.make(this, S.t("أُضيف إلى المفضلة: %s", app.label), Toast.LENGTH_SHORT).show();
+        Say.make(this, S.t("انضاف للمفضلة: %s", app.label), Toast.LENGTH_SHORT).show();
     }
 
     /** «المخفية»: the hidden apps by name; one chosen comes back where the saved grid will show it. */
@@ -4739,7 +4806,7 @@ public class MainActivity extends Activity {
                 if (inDock && dock.size() <= MIN_DOCK) { toast(S.t("المفضلة لا تقل عن %s", arabicDigits(String.valueOf(MIN_DOCK)))); return; }
                 if (inDock) { dock.remove(pkg); saveDock(dock, dock.isEmpty() ? null : dock.get(Math.max(0, i - 1))); }
                 Dock.hideOrShow(this, Collections.singletonList(pkg), true);   // back from «تعديل التطبيقات» ← «المخفية»
-                toast(S.t("أُخفي. ترجّعه من التطبيقات المخفية في الإعدادات"));   // 4.3.4: the old line named a button the menu does not have
+                toast(S.t("اختفى. ترجّعه من التطبيقات المخفية في الإعدادات"));   // 4.3.4: the old line named a button the menu does not have
             };
         }
         ParentalPolicy.State family = Parental.state(this);
@@ -5084,7 +5151,7 @@ public class MainActivity extends Activity {
         gear.setPadding(pad, pad, pad, pad);
         card.addView(gear, new FrameLayout.LayoutParams(-1, -1));
         card.setOnClickListener(v -> openSettingsScreen());
-        if (couch != null) { bg.setColor(CouchPlan.tile(couch.light())); gear.setColorFilter(CouchPlan.ink(couch.light())); gear.setPadding(bar(32), bar(32), bar(32), bar(32)); }
+        if (couch != null) { bg.setColor(CouchPlan.tile(couch.light(), simpleApps > 0)); gear.setColorFilter(CouchPlan.ink(couch.light())); gear.setPadding(bar(32), bar(32), bar(32), bar(32)); }
         card.setOnFocusChangeListener((v, has) -> {
             if (couch != null) { couchFocus(v, has); return; }
             scaleTo(v, has ? FavBar.ZOOM_SCALE : 1f);
@@ -5579,6 +5646,28 @@ public class MainActivity extends Activity {
         }
         if (tv != null) { if (scrim.getBackground() != tv.shade) scrim.setBackground(tv.shade); return; }
         scrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, Look.scrim(palette().scrim, bigClockOn)));
+        shadeWords(350);
+    }
+
+    /** R-979: the words at the top over a photo as light as they are (or, in the light look, as dark): the veil a little stronger behind them, as much as this photo asks for (WordsShade) */
+    private final WordsShade wordsShade = new WordsShade();
+
+    private void shadeWords(long ms) {
+        if (scrim == null || clockBlock == null) return;
+        if (scrim.getForeground() != wordsShade) scrim.setForeground(wordsShade);
+        Drawable d = wallFront.getDrawable();
+        if (stage() != null || bigClockOn || scenesOn || !(d instanceof BitmapDrawable) || clockBlock.getWidth() == 0) { wordsShade.none(); return; }   // the other looks measure their own; the big glass clock wants its band thin (paintScrim)
+        List<WordsPlan.Line> lines = new ArrayList<>();
+        float k = 1920f / getResources().getDisplayMetrics().widthPixels;
+        int[] at = new int[2], page = new int[2];
+        hero.getLocationInWindow(page);   // the home's first screen, wherever the page is scrolled to now
+        for (TextView t : new TextView[] {greeting, weatherLine, clock, ampm, date, zoneLine, prayerLine}) {
+            if (t.getVisibility() != View.VISIBLE || !(t.getParent() instanceof View) || t.getWidth() == 0 || t.length() == 0) continue;
+            t.getLocationInWindow(at);
+            int l = Math.round((at[0] - page[0]) * k), top = Math.round((at[1] - page[1]) * k), air = Math.round(t.getHeight() * k / 6f);
+            lines.add(new WordsPlan.Line(l, top + air, l + Math.round(t.getWidth() * k), top + Math.round(t.getHeight() * k) - air, t.getCurrentTextColor(), t == clock ? WordsPlan.DIGITS : WordsPlan.WORDS));
+        }
+        wordsShade.ask(handler, ((BitmapDrawable) d).getBitmap(), lines.toArray(new WordsPlan.Line[0]), palette().scrim, GlassStyle.dimPercent() / 100f, Motion.move(this) == 0 ? 0 : ms);
     }
 
     private boolean relightOwed;
@@ -5598,6 +5687,7 @@ public class MainActivity extends Activity {
         if (light == lightNow && key.equals(paletteLook)) return;
         applyGlowMode();
         boolean lightTurned = light != lightNow;
+        if (asideGround != null) GlassSource.behindBox(this, getWindow().getDecorView());   // R-981: a look kept in the panel may turn the light of what stands round the smaller home too
         lightNow = light;
         paletteLook = key;
         Look.Palette p = palette();
@@ -5626,6 +5716,7 @@ public class MainActivity extends Activity {
         glassBar.light(light);   // 4.5 «زجاجي»: the bar's tint follows the home's light
         trayRingColor = m.ring; trayRingPx = m.ringWidth;
         if (wallDimView != null) wallDimView.setAlpha(GlassStyle.dimPercent() / 100f);
+        shadeWords(350);
         for (View c : dockCards) { GradientDrawable r = ringByCard.get(c); if (r != null) r.setStroke(trayRingW(), trayRing()); }
         if (homeCard != null) { homeCard.look(lookNow); homeCard.light(light); if (stage() != null) homeCard.light(cardsLight); if (resumed) homeCard.refresh(); }   // the cards' page takes the new material now (its address changed), not at the next return   // the football home's widgets: the same light or dark glass
         updateNetIcon();   // its colour is the look's secondary ink
@@ -5680,7 +5771,10 @@ public class MainActivity extends Activity {
             return;
         }
         boolean football = homeCard != null && homeCard.isFootball();
+        // R-989: «صورة فقط» says «ولا تحية»: with the big glass clock (new in 4.4) and «التحية والطقس» off, no greeting stands either; the plain clock keeps its short one, as always
+        boolean alone = lastCfg != null && !lastCfg.greetingOn && "glass".equals(lastCfg.homeClock);
         greeting.setVisibility(football ? View.GONE : View.VISIBLE);
+        if (alone) greeting.setVisibility(View.GONE);
         if (football) weatherLine.setVisibility(View.GONE);
     }
 
@@ -5934,7 +6028,7 @@ public class MainActivity extends Activity {
             if (sceneFrom != null) { sceneHome.stand(sceneFrom); sceneFrom = null; }
             sceneHome.backdrop(new SceneHome.Backdrop() {   // 4.4 beta 4: no scene draws: the wall photos instead of a black home
                 @Override public void blank() { sceneBlank = true; scenesOn = false; wallBack.setVisibility(View.VISIBLE); wallFront.setVisibility(View.VISIBLE); nextWallpaper(); }
-                @Override public void drawn() { sceneBlank = false; scenesOn = true; handler.removeCallbacks(rotateWallpaper); wallGen++; for (ImageView w : new ImageView[] {wallBack, wallFront}) { w.setImageDrawable(null); w.setVisibility(View.INVISIBLE); } }
+                @Override public void drawn() { sceneBlank = false; scenesOn = true; wordsShade.none(); handler.removeCallbacks(rotateWallpaper); wallGen++; for (ImageView w : new ImageView[] {wallBack, wallFront}) { w.setImageDrawable(null); w.setVisibility(View.INVISIBLE); } }
             });
             sceneBackdrop.addView(sceneHome, sceneBackdrop.indexOfChild(wallFront) + 1, new FrameLayout.LayoutParams(-1, -1));
         }
@@ -5952,6 +6046,7 @@ public class MainActivity extends Activity {
         if (on != scenesOn && !sceneBlank) {   // (blank: the wall photos stand in until a scene draws)
             scenesOn = on;
             if (on) {   // the ordinary photos let go: no rotation, a photo on its way is not shown, the two layers emptied
+                wordsShade.none();   // and what the last one asked for behind the words (R-1016)
                 handler.removeCallbacks(rotateWallpaper);
                 wallGen++;
                 for (ImageView w : new ImageView[] {wallBack, wallFront}) w.setImageDrawable(null);
@@ -6961,6 +7056,7 @@ public class MainActivity extends Activity {
             // release the previous photo: the view this fade was above, not whichever is behind by now (a newer photo may have swapped them)
             if (old != wallFront && old != shown) old.setImageDrawable(null);
         }).start();
+        shadeWords(nightQuick ? 0 : firstWallpaper ? 600 : 2000);   // R-979: turns with the photo
         firstWallpaper = false;
         if (stage() == null) nightReady();   // (a look with its own stage: when its picture is whole)
         if (stage() != null && stage().covers()) { shown.animate().cancel(); shown.setAlpha(1f); old.setImageDrawable(null); }   // «كنبة»: a scene is over it and fades out itself: never two half pictures over black

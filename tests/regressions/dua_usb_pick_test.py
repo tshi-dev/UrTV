@@ -25,7 +25,7 @@ check("the dua takes the picked file's id as its sound («a:<id>»)",
       'data.getIntExtra("id", -1)' in dua and 'edit.sound = "a:" + it.id' in dua)
 check("«صوتياتي» reads pick mode from its intent", "getBooleanExtra(EXTRA_PICK, false)" in audio)
 # the USB row is added before the pick-only branch, so pick mode shows it too
-usb_row = audio.find('S.t("أضف من فلاشة أو التنزيلات"), S.t("يُنسخ الملف إلى التلفزيون')
+usb_row = audio.find('S.t("أضف من فلاشة أو التنزيلات"), S.t("ننسخ الملف للتلفزيون')
 not_pick = audio.find("if (!pick) {")
 check("the «أضف من فلاشة أو التنزيلات» row is shown in pick mode as well (not inside «if (!pick)»)",
       usb_row != -1 and (not_pick == -1 or usb_row < not_pick))

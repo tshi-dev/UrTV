@@ -69,7 +69,7 @@ input{width:100%;min-height:52px;background:var(--tile)}
     <div class="card sum"><div><span>المجموع</span><b id="total">—</b></div><div><span>المتوسط المحسوب</span><b id="avg" class="num">—</b></div></div>
     <button id="save" class="main">احفظ في التلفزيون</button>
   </div>
-  <div class="lock"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>تُحفظ في التلفزيون فقط، ولا تبقى في الجوال بعد الحفظ. لا تُرسل في أي تقرير ولا تنتقل مع الإعدادات.</span></div>
+  <div class="lock"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>تنحفظ في التلفزيون بس، وما تبقى في الجوال بعد الحفظ. وما تنرسل في أي تقرير ولا تنتقل مع الإعدادات.</span></div>
 </div>
 <div id="msg" class="hidden" role="status"></div>
 <script nonce="__NONCE__">
@@ -261,7 +261,7 @@ input{width:100%;min-height:52px;background:var(--tile)}
   };
   function done(j) {
     if (!j.ok) { toast(MSG[j.error] || MSG.failed); if (j.error === 'portfolio_closed' || j.error === 'no_session') load(); return; }
-    toast('حُفظ في التلفزيون.');
+    toast('انحفظ في التلفزيون.');
     pick = null; $('q').value = ''; $('form').classList.add('hidden'); $('buys').textContent = ''; $('addT').textContent = 'أضف إلى محفظتي';
     load();   // the list again from the TV; the form keeps nothing
   }

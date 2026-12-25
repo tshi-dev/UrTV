@@ -79,9 +79,36 @@ def season_now(store, lg, now):
     return best or (seasons[0] if seasons else None)
 
 
-def table(games, names, split=False):
+# R-939 the leagues that part clubs level on points by the games between them before the goal difference (read off sixty final tables on Wikipedia), once those
+# games are all played; France by them only when the goal difference is level too. Every other league: goal difference, goals.
+MEETINGS_FIRST = {"4332", "4335", "4339", "4344", "4520", "4668", "4678", "5627"}
+MEETINGS_AFTER_GD = {"4334"}
+
+
+def level(rows, games):
+    """the order of clubs level on points: rows sorted by goal difference as they come; by their own games against each other when all are played"""
+    lg = str(games[0].get("lg") or "") if games else ""
+    if lg not in MEETINGS_FIRST | MEETINGS_AFTER_GD:
+        return rows
+    tie = (lambda r: r["pts"]) if lg in MEETINGS_FIRST else (lambda r: (r["pts"], r["gf"] - r["ga"]))
+    out, i = [], 0
+    while i < len(rows):
+        part = [r for r in rows[i:] if tie(r) == tie(rows[i])]
+        i += len(part)
+        ids = {r["id"] for r in part}
+        own = [e for e in games if _done(e) and e["h"] in ids and e["a"] in ids]
+        if len(part) > 1 and len({(e["h"], e["a"]) for e in own}) == len(part) * (len(part) - 1):
+            away = {x: sum(_num(e["as"]) for e in own if e["a"] == x) if lg in MEETINGS_AFTER_GD else 0 for x in ids}
+            t = {r["id"]: (-r["pts"], -(r["gf"] - r["ga"]), -away[r["id"]]) for r in table([dict(e, lg="") for e in own], {})}
+            part.sort(key=lambda r: t[r["id"]])   # still level: as they came
+        out += part
+    return out
+
+
+def table(games, names, split=False, minus=None):
     """[{id, n, ar, p, w, d, l, gf, ga, pts, f}] from the finished games of a season, in order. 4.4 split: each row also has hm and aw, its
-    home games' and away games' counts [p, w, d, l, gf, ga, pts] (the league page's «على أرضه» / «خارج أرضه»)"""
+    home games' and away games' counts [p, w, d, l, gf, ga, pts] (the league page's «على أرضه» / «خارج أرضه»). minus {club id: points taken away}
+    (league_points.json): out of pts, and said in the row's ded"""
     rows = {}
     for e in sorted((g for g in games if _done(g)), key=lambda g: g["t"]):
         hs, as_ = _num(e["hs"]), _num(e["as"])
@@ -97,28 +124,118 @@ def table(games, names, split=False):
     if split:
         for r in rows.values():
             r.setdefault("hm", [0] * 7); r.setdefault("aw", [0] * 7)
-    return sorted(rows.values(), key=lambda r: (-r["pts"], -(r["gf"] - r["ga"]), -r["gf"], r["n"]))
+    for club, n in (minus or {}).items():
+        if club in rows:
+            rows[club]["pts"] -= n
+            rows[club]["ded"] = n
+    return level(sorted(rows.values(), key=lambda r: (-r["pts"], -(r["gf"] - r["ga"]), -r["gf"], r["n"])), games)
 
 
-def movement(games, names):
+def movement(games, names, minus=None):
     """4.4 beta 5 (league page phase a): {club id: places moved} since the highest finished round, from the table without that round's games
     (a postponed game counts in its own round). Up is positive. Empty when a finished game's round is not a number or the round is the first;
     a club with no row before it has none."""
     done = [g for g in games if _done(g)]
     rounds = [str(g.get("r") or "").strip() for g in done]
-    if not done or not all(r.isdigit() for r in rounds):
+    if not done or not all(r.isdigit() for r in rounds) or second_stage(games):   # its rounds start again at 1: no «last round» to compare with
         return {}
     top = max(int(r) for r in rounds)
     before = [g for g in done if int(str(g["r"]).strip()) != top]
     if not before:
         return {}
-    was = {r["id"]: i for i, r in enumerate(table(before, names))}
-    return {r["id"]: was[r["id"]] - i for i, r in enumerate(table(games, names)) if r["id"] in was}
+    was = {r["id"]: i for i, r in enumerate(table(before, names, minus=minus))}
+    return {r["id"]: was[r["id"]] - i for i, r in enumerate(table(games, names, minus=minus)) if r["id"] in was}
 
 
-def movement_for(games, names, is_cup):
+def movement_for(games, names, is_cup, minus=None):
     """a cup's file has no movement"""
-    return {} if is_cup else movement(games, names)
+    return {} if is_cup else movement(games, names, minus)
+
+
+def football(games):
+    """R-918: the NBA and the NFL have no table here: the archive holds a part of their games, and they do not count 3 points a win"""
+    return all((e.get("sp") or "Soccer") == "Soccer" for e in games)
+
+
+def second_stage(games):
+    """{club id: 0 for the upper group, 1 for the lower…} when a league parts in two after its first stage (Egypt since 2024-25: the rounds start again at
+    1 and each half plays its own), else {}. The lower group's first stands under the upper one's last, whatever their points."""
+    seen, second = set(), []
+    for e in sorted(games, key=lambda e: e["t"]):
+        ks = {(e["h"], e.get("r")), (e["a"], e.get("r"))}
+        if ks & seen and str(e.get("r") or "").isdigit():
+            second.append(e)
+        seen |= ks
+    clubs = {x for e in games for x in (e["h"], e["a"])}
+    n = {x: 0 for x in clubs}
+    for e in second:
+        n[e["h"]] += 1; n[e["a"]] += 1
+    parts = [{x for e in g for x in (e["h"], e["a"])} for g in _groups(second)]
+    if len(parts) < 2 or min(len(g) for g in parts) < 5 or min(n.values()) < 3 or sum(len(g) for g in parts) != len(clubs):
+        return {}
+    ids = {id(e) for e in second}
+    first = {r["id"]: r["pts"] for r in table([e for e in games if id(e) not in ids], {})}
+    parts.sort(key=lambda g: -sum(first.get(x, 0) for x in g) / len(g))
+    return {x: i for i, g in enumerate(parts) for x in g}
+
+
+# how many clubs a season had whose games the source lacks for one of them altogether (each other club is then two games short, as if nothing were missing)
+CLUBS = {("4829", "2023-2024"): 18,   # Baladiyat El Mahalla: https://en.wikipedia.org/wiki/2023%E2%80%9324_Egyptian_Premier_League
+         ("4334", "2021-2022"): 20}   # Saint-Étienne (a name the backfill does not find): https://en.wikipedia.org/wiki/2021%E2%80%9322_Ligue_1
+
+
+def whole(games, now):
+    """R-931: can a finished league season's games give its final table? Not when its clubs' numbers of games lie more than 2 apart (games missing, or
+    under another club), nor when two clubs meet more often than the season has them meet. A season still played, and one whose clubs do not all meet
+    equally often by its rules (MLS), is not judged."""
+    ts = [_t(e) for e in games if _t(e)]
+    if not ts or now - max(ts) < honours_study.RECENT or (games[0].get("lg") or "") in honours_study.TABLE_ONLY:
+        return True
+    clubs = {x for e in games for x in (e["h"], e["a"])}
+    if len(clubs) < CLUBS.get((games[0].get("lg"), games[0].get("s")), 0):
+        return False
+    halves, n, met = second_stage(games), dict.fromkeys(clubs, 0), {}   # a club with no result at all counts too
+    for e in games:
+        if _done(e):
+            n[e["h"]] = n.get(e["h"], 0) + 1; n[e["a"]] = n.get(e["a"], 0) + 1
+            k = frozenset((e["h"], e["a"]))
+            met[k] = met.get(k, 0) + 1
+    if not any(n.values()):
+        return True
+    for half in set(halves.values()) or {None}:
+        ps = [p for x, p in n.items() if half is None or halves.get(x) == half]
+        if max(ps) - min(ps) > 2:
+            return False
+    times = list(met.values())
+    usual = max(k for k in set(times) if 10 * times.count(k) >= len(times))   # how often two clubs of this league meet: what at least a tenth of its pairs do
+    return max(times) <= usual
+
+
+def league_rows(lg, season, games, names, now, split=False, cup_=False):
+    """the table a season's file gives: none for another sport or a season the archive does not have whole, the points taken away out, a league that
+    parted in two half by half"""
+    if not football(games):
+        return []
+    if cup_:
+        return table(games, names, split)
+    counted = honours_study.league_games(games)   # 4.4 a league's table without its play-offs
+    if not whole(counted, now):
+        return []
+    rows, halves = table(counted, names, split, points_off(lg, season)), second_stage(counted)
+    rows.sort(key=lambda r: halves.get(r["id"], 0))   # the order within a half stays
+    if lg in MEETINGS_FIRST:   # two clubs level at the edge of going down play one more game for the place (Italy, 2022-23)
+        inside = {id(e) for e in counted}
+        extra = {}
+        for e in games:
+            if id(e) not in inside and _done(e):
+                extra.setdefault(frozenset((e["h"], e["a"])), []).append(e)
+        for i in range(len(rows) - 1):
+            es = extra.get(frozenset((rows[i]["id"], rows[i + 1]["id"])), [])
+            if rows[i]["pts"] == rows[i + 1]["pts"] and len(es) == 1 and es[0]["hs"] != es[0]["as"]:
+                won = es[0]["h"] if _num(es[0]["hs"]) > _num(es[0]["as"]) else es[0]["a"]
+                if won == rows[i + 1]["id"]:
+                    rows[i], rows[i + 1] = rows[i + 1], rows[i]
+    return rows
 
 
 TOURNAMENTS_FILE = Path(__file__).resolve().parents[2] / "assets/shared/tournaments.json"
@@ -174,6 +291,27 @@ def load_zones():
                 if not str(x.get("src") or "").startswith("https://"):
                     raise ValueError(f"zones {lg} {season}: {x} has no source")
     return z
+
+
+POINTS_FILE = Path(__file__).resolve().parent / "league_points.json"
+
+
+def check_points(points):
+    """the hand-kept list of points a federation took from a club: {league: {season: [{club, en, points, src}]}}; ValueError on a row that is wrong"""
+    for lg, by_season in points.items():
+        for season, rows in by_season.items():
+            for x in rows:
+                if not (str(x.get("club") or "").isdigit() and type(x.get("points")) is int and 0 < x["points"] < 60 and str(x.get("src") or "").startswith("https://")):
+                    raise ValueError(f"points {lg} {season}: {x}")
+            if len({x["club"] for x in rows}) != len(rows):
+                raise ValueError(f"points {lg} {season}: a club twice")
+    return points
+
+
+def points_off(lg, season):
+    """{club id: points taken away} of a league's season; each row was read on the page its src names"""
+    rows = check_points(json.loads(POINTS_FILE.read_text(encoding="utf-8"))).get(lg, {}).get(season, []) if POINTS_FILE.exists() else []
+    return {x["club"]: x["points"] for x in rows}
 
 
 PHASE_MAX = 8   # a cup's league or group phase: TheSportsDB's rounds 1..8 (UCL's and AFC's league phase 8, the old group stages 6)
@@ -235,6 +373,8 @@ def cup(games, names=None):
     the knockout rounds in the order they are played, each named (a 16-game «160», or a two-legged «32» of 8 ties, is the play-off), its ties
     with their aggregate; the league or group phase as each group's table, how many matchdays are played and how many there are"""
     names = names or {}
+    if not football(games):
+        return None
     rs = {str(e.get("r") or "") for e in games}
     if any(r.isdigit() and PHASE_MAX < int(r) < 400 and r not in KO for r in rs):
         return None   # a league's matchdays (9, 10, 11…): its «16» and «32» are matchdays, not knockout rounds
@@ -258,10 +398,13 @@ def cup(games, names=None):
             rounds.append({"r": r, "ar": ar, "games": [_game(e) for e in sorted(es, key=lambda e: e["t"])], "ties": ties})
         body["rounds"] = rounds
     if phase:
-        groups = [table(g, names) for g in _groups(phase)]
+        groups = [g for g in (table(g, names) for g in _groups(phase)) if g]
         played = [int(e["r"]) for e in phase if _done(e)]
-        body["phase"] = {"groups": sorted((g for g in groups if g), key=lambda g: -len(g)), "md": max(played) if played else 0,
-                         "of": max(int(e["r"]) for e in phase)}
+        md, ps = max(played) if played else 0, [min(r["p"], max(played) - 1) for g in groups for r in g]
+        # R-931: groups in pieces (two clubs beside others, or half of the games before this matchday not there) are no groups: the archive has only
+        # some of the games (the Europa League's, a cup's first rounds). The page shows a table only from a fuller one still (schGroups)
+        if not (len(groups) > 1 and min(len(g) for g in groups) < 3 or len(ps) > 2 and sum(ps) < .5 * len(ps) * (md - 1)):
+            body["phase"] = {"groups": sorted(groups, key=lambda g: -len(g)), "md": md, "of": max(int(e["r"]) for e in phase)}
     return body or None
 
 
@@ -272,8 +415,9 @@ def seasons_of(store, lg):
 
 def champ_of(store, lg, season, now, names):
     """{"s", "id", "n", "ar", and "pts" "gap" (a league) or "score" "legs" (a cup), "vs" "vn" "var"} when the archive is sure, else None"""
-    c = honours_study.champion(lg, list(store.leagues[(lg, season)].values()), now)
-    if c.get("state") != "champion":
+    games = list(store.leagues[(lg, season)].values())
+    c = honours_study.champion(lg, games, now)
+    if c.get("state") != "champion" or (lg not in honours_study.CUPS and not whole(honours_study.league_games(games), now)):
         return None
     out = {"s": season, "id": c["id"], "n": c.get("name") or "", "ar": names.get(c["id"], {}).get("ar", ""), "vs": c.get("vs") or "",
            "vn": c.get("vn") or "", "var": names.get(c.get("vs") or "", {}).get("ar", "")}
@@ -286,12 +430,12 @@ def champ_of(store, lg, season, now, names):
 def season_file(store, lg, season, now, stamp, names, ar=""):
     """a past season: its final table (a cup: its rounds), every result newest first, its champion when the archive is sure"""
     games = list(store.leagues[(lg, season)].values())
-    done = sorted((e for e in games if _done(e) and not e.get("pp")), key=lambda e: e["t"], reverse=True)
+    done = sorted((e for e in games if _done(e) and not e.get("pp")), key=lambda e: (e["t"], e["h"]), reverse=True)
     c = cup(games, names)
     body = {"v": V, "id": lg, "en": store.name(lg), "ar": ar, "season": season, "updated": stamp,
-            "table": table(games if is_cup(lg, c) else honours_study.league_games(games), names), "results": [_game(e) for e in done]}
-    if c:
-        body["cup"] = c
+            "table": league_rows(lg, season, games, names, now, cup_=is_cup(lg, c)), "results": [_game(e) for e in done]}
+    if c or lg in cup_ids():   # a cup says so, even with no round or group to show
+        body["cup"] = c or {}
     ch = champ_of(store, lg, season, now, names)
     if ch:
         body["champ"] = ch
@@ -307,9 +451,8 @@ def league_file(store, lg, now, stamp, names, ar="", zones=None):
     last = sorted((e for e in games if _done(e) and lo <= (_t(e) or lo - dt.timedelta(1)) <= now), key=lambda e: e["t"], reverse=True)
     nxt = sorted((e for e in games if not _done(e) and not e.get("pp") and now - dt.timedelta(hours=3) <= (_t(e) or lo) <= hi), key=lambda e: e["t"])
     c = cup(games, names)
-    counted = games if is_cup(lg, c) else honours_study.league_games(games)   # 4.4 a league's table without its play-offs
-    rows = table(counted, names, split=True)
-    mv = movement_for(counted, names, is_cup(lg, c))
+    rows = league_rows(lg, season, games, names, now, split=True, cup_=is_cup(lg, c))
+    mv = movement_for(honours_study.league_games(games), names, is_cup(lg, c) or not rows, points_off(lg, season))
     for r in rows:
         if r["id"] in mv:
             r["mv"] = mv[r["id"]]
@@ -318,8 +461,8 @@ def league_file(store, lg, now, stamp, names, ar="", zones=None):
     zs = ((load_zones() if zones is None else zones).get(lg) or {}).get(season)
     if zs and max(z["to"] for z in zs) <= len(rows):   # a table still short of the league's clubs (a season's first days, a club with no game yet): no zones,
         body["zones"] = zs                               # never a build stopped for every league (the list itself is checked when it is read)
-    if c:
-        body["cup"] = c
+    if c or lg in cup_ids():
+        body["cup"] = c or {}
     body["seasons"] = seasons_of(store, lg)
     body["champs"] = [ch for ch in (champ_of(store, lg, x, now, names) for x in body["seasons"]) if ch]
     return body

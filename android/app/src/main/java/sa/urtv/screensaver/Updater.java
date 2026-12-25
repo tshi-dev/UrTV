@@ -166,7 +166,7 @@ final class Updater {
             sp.edit().putString(etagKey(lang), con.getHeaderField("ETag")).apply();
             return "تم التحديث";
         } catch (Exception e) {
-            return "ما فيه اتصال";
+            return "ما قدرنا نوصل، جرّب مرة ثانية";
         } finally {
             if (con != null) con.disconnect();
         }
@@ -252,8 +252,8 @@ final class Updater {
     static String[] versionLines(Context c) {
         int mine = BuildConfig.VERSION_CODE;   // the build; the name is the VERSION file's («4.0»), never taken apart
         int newest = Versions.buildOf(new Prefs(c).latestVersion());   // version.txt is "3.<build>": the build is what grows
-        String available = newest < 0 ? "لم يُفحص بعد"
-            : newest <= mine ? "لا يوجد أحدث" : arabic(Versions.display(BuildConfig.MARKETING, newest));
+        String available = newest < 0 ? "ما فحصنا للحين"
+            : newest <= mine ? "ما فيه أحدث" : arabic(Versions.display(BuildConfig.MARKETING, newest));
         boolean back = newest >= 0 && newest < mine && !"next".equals(new Prefs(c).updateChannel());   // a beta newer than the normal build: never downgraded
         java.util.ArrayList<String> out = new java.util.ArrayList<>();
         out.add("الإصدار الحالي: " + arabic(Versions.withBuild(BuildConfig.MARKETING, mine)));   // «٤٫٢ (١٧٤)»: the name, then the build

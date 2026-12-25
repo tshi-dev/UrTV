@@ -80,7 +80,7 @@ public final class PhoneBridge {
             PrayerTimes.Next n = PrayerTimes.nextAlarm(c);
             if (n != null) {
                 Map<String, Object> m = new LinkedHashMap<>();
-                m.put("prayer", sa.urtv.home.S.tv(n.name()));
+                m.put("prayer", sa.urtv.home.S.tv(n.shown()));
                 m.put("in_seconds", Math.max(0L, (n.at - System.currentTimeMillis()) / 1000));
                 out.put("next_adhan", m);
             }

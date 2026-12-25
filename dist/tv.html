@@ -10,7 +10,7 @@ if(f >= .5 && s > .1 && s < .99) document.querySelector('meta[name=viewport]').c
 </script>
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261225044308">
+<meta name="urtv-build" content="20261225091832">
 <title>شاشة تلفزيونك</title>
 <style>
 @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -918,31 +918,33 @@ html.mpd #mp,html.mpage [hidden]{display:none!important}
 #mp .mpsrc{margin:.06rem 0 .1rem;font-size:.26rem;color:var(--fs)}   
 #mp .fnone,#mp-list .fnone{height:auto;min-height:3.4rem;font-size:.36rem}
 .srcl{white-space:nowrap}
-#mp.mo:after{content:'\25BC';position:absolute;bottom:.1rem;left:0;right:0;text-align:center;font-size:.18rem;line-height:1.2;color:var(--fl)}   
+#mp.mo:after{content:'\25BC';position:absolute;bottom:.1rem;left:0;right:0;text-align:center;font-size:.24rem;line-height:1;color:var(--fs)}   
 #mp.tb{padding-top:.36rem;padding-bottom:.3rem}
 #mp.tb #mp-list{margin-top:.1rem;display:flex;flex-direction:column;background:var(--fbg);border-radius:.3rem;padding:.1rem .18rem}
 #mp.tb section{flex:1 0 auto;display:flex;flex-direction:column}
 #mp.tb h2{padding:.1rem .24rem 0;margin:0}
 #mp-list ul.mpt{flex:1 0 auto;flex-direction:column;flex-wrap:nowrap;margin:0}
-.mpt li{display:flex;align-items:center;flex:1 0 var(--tr,.36rem);max-height:.56rem;padding:0 .24rem;border-radius:.14rem;font-size:.27rem;line-height:1.1;white-space:nowrap}
-.mpt li.th{flex:none;height:.4rem;font-size:.24rem;color:var(--fl)}
+.mpt li{display:flex;align-items:center;flex:1 0 var(--tr,.7rem);max-height:.86rem;padding:0 .24rem;border-radius:.2rem;font-size:.36rem;line-height:1.1;white-space:nowrap}
+.mpt li.th{flex:none;height:.5rem;font-size:.26rem;color:var(--fl)}
+.one .mpt li.th{position:sticky;top:0}
 .mpt li.gp{margin-top:.13rem}
-.mpt .rk{width:.5rem;color:var(--fl)}
-.mpt .mv{width:.5rem;font-size:.24rem}
-.mpt .bd{width:.34rem;height:.34rem;margin-block:-.04rem;margin-inline-end:.18rem}
+.mpt .rk{width:.62rem;color:var(--fl)}
+.mpt .mv{width:.56rem;font-size:.26rem}
+.mpt .bd{width:.5rem;height:.5rem;margin-inline-end:.24rem}
 .mpt .bd img{width:100%;height:100%;display:block}
 .mpt .nm{flex:1;min-width:0;display:flex;align-items:baseline}
-.mpt .nm small{font-size:.24rem;font-weight:400;color:var(--fs);margin-inline-start:.16rem}
+.mpt .nm small{font-size:.26rem;font-weight:400;color:var(--fs);margin-inline-start:.16rem}
 .mpt .mine .nm,.mpt .mine .pt,.mpt li.sl{font-weight:500}
-.mpt .c,.mpt .pt{width:1rem;text-align:center;color:var(--fs)}
-.mpt .pt{color:inherit;font-weight:500;font-size:.31rem}
-.mpt .th .c,.mpt .th .pt{color:inherit;font-weight:400;font-size:.24rem}
-.mpt .fo{width:2.3rem;display:flex;justify-content:center;align-items:center}
+.mpt .c,.mpt .pt{width:.82rem;text-align:center;color:var(--fs);font-size:.34rem}
+.mpt .pt{color:inherit;font-weight:500;font-size:.42rem}
+.mpt .th .c,.mpt .th .pt{color:inherit;font-weight:400;font-size:.26rem}
+.mpt .fo{width:2.5rem;display:flex;justify-content:center;align-items:center}
 .mpt .mv.up,.mpr.w{color:var(--fw)}
 .mpt .mv.dn,.mpt .pt.ptl,.mpr.l{color:var(--flo)}
 .mpr.d{color:var(--fl)}
 .mpt.sh li:not(.sl){color:var(--fl)}
-.mpt.sh .c,.mpt.sh .fo{display:none}   
+.mpt .nm.ln{font-size:.29rem}
+.mpt.sh .c,.mpt.sh .fo,.mpt.sh .nm small:not(.mpl){display:none}   
 .mpt.sh li{padding-inline-end:8.5rem}
 #mp.qv #mp-days,#mp.qv #mp-btns{visibility:hidden}
 .mpt.nga .gfa,.mpt.f3 .fo i:nth-child(n+4){display:none}
@@ -952,6 +954,8 @@ html.mpd #mp,html.mpage [hidden]{display:none!important}
 .fdot.w,.fbox.w{background:var(--fw)}
 .fdot.d,.fbox.d{background:var(--fd)}
 .fdot.l,.fbox.l{background:var(--flo)}
+.mpt .fdot,.mpt .fbox{width:.2rem;height:.2rem}
+.mpt .fbox.fbl{width:.38rem;height:.38rem;font-size:.26rem}
 .fbox.fbl{display:inline-flex;align-items:center;justify-content:center;width:.32rem;height:.32rem;border-radius:.07rem;color:#fff;font-size:.24rem;font-weight:500}
 .fbl.w{background:#1B7A4D}.fbl.d{background:#5A606A}.fbl.l{background:#B3261E}
 #mp-qv{position:fixed;top:.36rem;bottom:.3rem;left:.96rem;width:8.2rem;padding:.44rem;border-radius:.32rem;background:var(--dlg);color:var(--fi);font-size:.28rem;overflow:hidden}
@@ -2302,7 +2306,7 @@ const go = () => { clearTimeout(t); return on || (on = run()); };
 return go;
 };
 const later = fn => setTimeout(fn, JITTER_MS);
-const fmtAgo = ms => { const p = riyadhParts(new Date(ms)); return 'آخر تحديث ' + fmtTime(p.h, p.mi); };
+const fmtAgo = ms => { const p = riyadhParts(new Date(ms)), d = cityToday(ms); return 'آخر تحديث ' + (d === cityToday() ? '' : fbDayWord(d) + ' ') + fmtTime(p.h, p.mi); };
 const AR_NAMES = (()=>{ try{ return JSON.parse(localStorage.getItem('arNames') || '{}'); }catch(e){ return {}; } })();
 const AR_PENDING = new Set();
 const AR_FAIL = (()=>{ try{ return JSON.parse(localStorage.getItem('arFail') || '{}') || {}; }catch(e){ return {}; } })();
@@ -2400,7 +2404,7 @@ return new Date(s.endsWith('Z') ? s : s+'Z');
 const FINAL = ['FT','AET','PEN','MATCH FINISHED'];
 const CALLED_OFF = /^(MATCH\s+)?(CANC|POSTP|PST|POST$|ABAN|ABD|SUSP|INT$|INTERR|WO$|W\.O|WALK|AWD|AWARD)/i;
 const calledOff = ev => !!ev && (CALLED_OFF.test(String(ev.strStatus || '').trim()) || /^y/i.test(String(ev.strPostponed || '')));
-const offWord = ev => /^(MATCH\s+)?(CANC|AWD|AWARD|WO$|W\.O|WALK)/i.test(String(ev.strStatus || '').trim()) ? 'أُلغيت' : /^(MATCH\s+)?(ABAN|ABD|SUSP|INT)/i.test(String(ev.strStatus || '').trim()) ? 'توقفت' : 'تأجلت';
+const offWord = ev => /^(MATCH\s+)?(CANC|AWD|AWARD|WO$|W\.O|WALK)/i.test(String(ev.strStatus || '').trim()) ? 'ألغيت' : /^(MATCH\s+)?(ABAN|ABD|SUSP|INT)/i.test(String(ev.strStatus || '').trim()) ? 'توقفت' : 'تأجلت';
 const timeTbd = ev => /^(TBD|TIME TO BE DEFINED)$/i.test(String(ev.strStatus || '').trim());
 const DUR_H = {Soccer:2.5, Basketball:3, 'American Football':3.75};
 const durMs = ev => (DUR_H[ev.strSport] || 2.5) * 3600000;
@@ -2445,6 +2449,7 @@ let lost = false;
 return c.p = fetchData(u, 12000).then(r => r.ok ? r.json() : r.status === 404 ? null : (lost = true, c.j)).catch(() => (lost = true, c.j)).then(j => {
 c.j = j && typeof j === 'object' && (j.v === 1 || !u.startsWith(ARCH_BASE)) ? j : null;
 c.at = Date.now() - (lost ? 14 * 60000 : 0); c.p = null;
+if(c.j && c.j.table && /\/sports\/(4387|4391)[./]/.test(u)) c.j.table = [];
 if(c.j && u === ARCH_BASE + 'index.json' && c.j.leagues) Object.entries(c.j.leagues).forEach(([id, l]) => { if(l && l.ar && !CONFIG.leagueNames[id]) CONFIG.leagueNames[id] = plNm(l).slice(0, 60); });
 return c.j;
 });
@@ -5425,11 +5430,11 @@ cTabs:'النادي|المباريات|النتائج|البطولات|المو�
 placeN:'المركز %s', inLg:'%s في %s', lastTitle:'آخر بطولة: %s %s', nextGame:'المباراة القادمة', last5:'آخر خمس مباريات',
 tCols:'النادي|لعب|فاز|تعادل|خسر|له|عليه|الفارق|نقاط|آخر خمس', fWords:'فوز|تعادل|خسارة', fSay:'آخر خمس مباريات: %s', qvLine:'المركز %s، %s، لعب %s', qvCounts:'فاز %s، تعادل %s، خسر %s، له %s، عليه %s', qvPage:'صفحة النادي', qvH2h:'المواجهات', qvOn:'أضف لفرقي', qvOff:'شيل من فرقي',
 qvHint:'أعلى وأسفل: النادي الذي فوقه وتحته، رجوع: الجدول', tAll:'الكل', tLive:'مع المباريات الجارية', tHome:'على أرضه', tAway:'خارج أرضه',
-zones:{acle:'دوري أبطال آسيا للنخبة', acl2:'دوري أبطال آسيا %s', ucl:'دوري أبطال أوروبا', uel:'الدوري الأوروبي', uecl:'دوري المؤتمر الأوروبي', po:'الملحق', down:'منطقة الهبوط'},
+zones:{acle:'دوري أبطال آسيا للنخبة', acl2:'دوري أبطال آسيا %s', ucl:'دوري أبطال أوروبا', uel:'الدوري الأوروبي', uecl:'دوري المؤتمر الأوروبي', po:'الملحق', down:'منطقة الهبوط'}, qual:'التصفيات', ded:'انخصم منه %s', tbd:'الساعة لاحقًا',
 myLeagues:'دورياتي', add:'أضف دوريًا أو فريقًا', manage:'إعدادات فرقي', noTeams:'ما تتابع فريقًا بعد', noLeagues:'ما تتابع دوريًا بعد', allLands:'كل الدول',
 lgTeams:'فرق هذا الدوري', lgOpen:'الترتيب والنتائج', followedL:'انضاف %s لدورياتك', unfollowedL:'شلنا %s من دورياتك', on:'متابَع', find:'ابحث عن فريق', found:'نتائج البحث', typeName:'اكتب اسم الفريق', full:'وصلت للحد: ٨ دوريات', fullL:'الحد ٢٤ دوري عشان يبقى التلفزيون سريع. شيل دوري وأضف غيره', fullT:'الحد ٤٠ فريق عشان يبقى التلفزيون سريع. شيل فريق وأضف غيره', fullT20:'وصلت للحد: ٢٠ فريقًا',
 warnL:'أكثر من ٨ ممكن يبطّئ التلفزيون إذا كان ضعيف. زر اختيار مرة ثانية يضيف، ورجوع يلغي', warnT:'أكثر من ٢٠ ممكن يبطّئ التلفزيون إذا كان ضعيف. زر اختيار مرة ثانية يضيف، ورجوع يلغي', choose:'اختر دوريًا',
-h2hSum:'%s: %s %s فوز، %s تعادل، %s %s', h2h1:'آخر مواجهة', h2h2:'آخر مواجهتين', h2hN:'آخر %s مواجهات',
+h2hW:'فاز %s %s', h2hW1:'فاز %s', h2hD:'تعادل %s', h2hD1:'انتهت بالتعادل', h2h1:'آخر مواجهة', h2h2:'آخر مواجهتين', h2hN:'آخر %s مواجهات',
 marks:'فتخ',
 last:'آخر النتائج', h2h:'المواجهات مع %s', see:'صفحة %s', loading:'جاري التحميل…', noData:'ما فيه شي هنا', followT:'تابع %s', unfollowT:'ألغِ متابعة %s',
 };
@@ -5468,9 +5473,10 @@ const FB_DUR = 110 * 60000;
 const fbKick = ev => toDate(ev).getTime();
 const fbFollowed = id => CONFIG.teamIds.includes(String(id || ''));
 const fbMine = ev => fbFollowed(ev.idHomeTeam) || fbFollowed(ev.idAwayTeam);
-const fbDone = (ev, now) => FINAL.includes((ev.strStatus || '').toUpperCase()) || now >= fbKick(ev) + durMs(ev);
+const fbDone = (ev, now) => (FINAL.includes((ev.strStatus || '').toUpperCase()) && fbKick(ev) < now + DAY_MS) || now >= fbKick(ev) + durMs(ev);
 const fbLive = (ev, now) => now >= fbKick(ev) && !fbDone(ev, now) && !timeTbd(ev);
-const fbScored = ev => ev.intHomeScore != null && ev.intAwayScore != null && ev.intHomeScore !== '' && ev.intAwayScore !== '';
+const fbStuck = ev => /^(1H|HT|2H|BT|LIVE|OT|Q[1-4])$/i.test(ev.strStatus || '') && Date.now() > fbKick(ev) + durMs(ev) + 5400000;
+const fbScored = ev => ev.intHomeScore != null && ev.intAwayScore != null && ev.intHomeScore !== '' && ev.intAwayScore !== '' && !fbStuck(ev);
 function fbGames(){
 return matchEvents().filter(ev => ev && ev.idEvent && !isNaN(fbKick(ev)) && !calledOff(ev))
 .sort((a, b) => (fbMine(b) - fbMine(a)) || fbKick(a) - fbKick(b));
@@ -5521,7 +5527,15 @@ const id = ev['id' + side + 'Team'];
 return `<span class="ftm${fbFollowed(id) ? ' me' : ''}">${crestImg(ev, side) || '<span class="crgap"></span>'}<span class="nm">${esc(nbName(fbNm(ev, side)))}</span></span>`;
 };
 const fbMarkChip = ev => { const m = markOf(ev); return m ? `<span class="fmk">${esc(m.mark)}</span>` : ''; };
-const fbRoundNo = ev => +ev.intRound > 0 && leagueName(ev) ? fw(FB_W.round, ar(+ev.intRound)) : '';
+const SCH_KO = {'128':'دور الـ١٢٨', '64':'دور الـ٦٤', '32':'دور الـ٣٢', '16':'دور الـ١٦', '125':'ربع النهائي', '150':'نصف النهائي', '160':'المركز الثالث', '200':'النهائي'};
+const fbRoundNo = ev => {
+const n = +ev.intRound, lg = leagueName(ev), all = String(ev.strLeague || '') + ' ' + lg;
+if(!(n > 0) || !lg) return '';
+if(n === 400) return FB_W.qual;
+if(n === 170 || n === 180 || (n === 160 && !/\bcup\b|nations|كأس/i.test(all))) return FB_W.zones.po;
+if(n > 50 || ((n === 16 || n === 32) && /\bcup\b|champions league|copa|coupe|coppa|pokal|europa|conference|كأس|أبطال/i.test(all))) return SCH_KO[n] || '';
+return fw(FB_W.round, ar(n));
+};
 const fbRound = ev => fbIso(leagueName(ev)) + (fbRoundNo(ev) ? ' ' + fbRoundNo(ev) : '');
  
 const fbRoundHtml = ev => esc(fbIso(leagueName(ev))) + (fbRoundNo(ev) ? ' <small class="rd">' + esc(fbRoundNo(ev)) + '</small>' : '');
@@ -5827,7 +5841,7 @@ return `<ul class="mpt${one ? ' sh' : ''}"><li class="th"><span class="rk"></spa
 + cols.slice(1, 9).map((c, i) => `<span class="${i === 7 ? 'pt' : 'c'}${i === 4 || i === 5 ? ' gfa' : ''}">${esc(c)}</span>`).join('') + `<span class="fo">${esc(cols[9])}</span></li>`
 + g.games.map((x, j) => {
 const r = x.tr, n = j + 1, z = t.zones.find(z => z.from === n), gd = (+r.gf || 0) - (+r.ga || 0), mv = +r.mv || 0;
-const small = t.champ === r.id ? t.champW : r.lv ? '' : z ? zl(z.k) : '';
+const small = r.lv ? '' : [t.champ === r.id ? t.champW : z ? zl(z.k) : '', r.ded > 0 && (g.view === 'all') ? fw(FB_W.ded, mpPts(r.ded)) : ''].filter(Boolean).join('، ');
 return `<li class="tr${j && (z || t.zones.some(z => z.to === n - 1)) ? ' gp' : ''}${fbFollowed(r.id) ? ' mine' : ''}${one && start + j === MP.r ? ' sl' : ''}${mpSel(start + j)}" data-r="${start + j}"><span class="rk">${ar(n)}</span>`
 + (moved ? `<span class="mv ${mv > 0 ? 'up' : 'dn'}">${mv > 0 ? '+' + ar(mv) : mv ? '−' + ar(-mv) : ''}</span>` : '') + `<span class="bd">${mpCr(r.id)}</span><span class="nm"><span>${esc(x.t)}</span>`
 + (r.lv ? `<small class="mpl"><i class="fld"></i>${FB_W.live} ${esc(r.lv)}</small>` : '') + (small ? `<small>${esc(small)}</small>` : '') + '</span>'
@@ -5837,21 +5851,25 @@ return `<li class="tr${j && (z || t.zones.some(z => z.to === n - 1)) ? ' gp' : '
 }
 function mptFit(){
 document.querySelectorAll('#mp-list ul.mpt').forEach(u => {
-u.classList.remove('nga', 'f3');
+u.classList.remove('nga', 'f3'); u.querySelectorAll('.nm.ln').forEach(n => n.classList.remove('ln'));
 const tight = () => [...u.querySelectorAll('li.tr .nm')].some(n => n.clientWidth < n.scrollWidth);
 if(tight()) u.classList.add('nga');
 if(tight()) u.classList.add('f3');
+u.querySelectorAll('li.tr .nm').forEach(n => { if(n.clientWidth < n.scrollWidth) n.classList.add('ln'); });
 });
 const L = document.getElementById('mp-list'), U = L.querySelectorAll('ul.mpt'), rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
 for(let G = L.querySelectorAll('.pg-g p'), i = G.length - 1; i > 0 && L.scrollHeight > L.clientHeight; i--) G[i].remove();
 if(U.length !== 1) return;
 U[0].style.removeProperty('--tr');
-const n = U[0].children.length - 1, over = L.scrollHeight - L.clientHeight, h = .36 - Math.max(0, over) / rem / n - .001;
-if(over > 0 && h > .29) U[0].style.setProperty('--tr', h.toFixed(3) + 'rem');
+if(L.scrollHeight <= L.clientHeight) return;
+const room = (L.clientHeight - (U[0].getBoundingClientRect().top - L.getBoundingClientRect().top + L.scrollTop) - U[0].firstChild.offsetHeight) / rem - .15;
+U[0].style.setProperty('--tr', Math.max(.7, room / Math.max(1, Math.floor(room / .7))).toFixed(3) + 'rem');
 }
 function h2hLine(ev){
 const h = String(ev.idHomeTeam), a = String(ev.idAwayTeam), r = h2hOf(h, a);
-return r ? fw(FB_W.h2hSum, r.n === 1 ? FB_W.h2h1 : r.n === 2 ? FB_W.h2h2 : fw(FB_W.h2hN, ar(r.n)), fbNm(ev, 'Home'), ar(r.a), ar(r.d), fbNm(ev, 'Away'), ar(r.b)) : '';
+if(!r) return '';
+const one = r.n === 1, won = (s, n) => !n ? '' : one ? fw(FB_W.h2hW1, fbNm(ev, s)) : fw(FB_W.h2hW, fbNm(ev, s), ar(n));
+return (one ? FB_W.h2h1 : r.n === 2 ? FB_W.h2h2 : fw(FB_W.h2hN, ar(r.n))) + ': ' + [won('Home', r.a), !r.d ? '' : one ? FB_W.h2hD1 : fw(FB_W.h2hD, ar(r.d)), won('Away', r.b)].filter(Boolean).join('، ');
 }
 function archWant(path){
 const c = ARCH_C[archUrl(path)];
@@ -5954,10 +5972,24 @@ setHTML(L, V.draw ? V.draw(now) : groups.length ? groups.map(g => `<section data
 + (g.foot ? `<div class="mpsrc">${esc(g.foot)}</div>` : '') + '</section>').join('') : `<div class="fnone">${esc(V.empty || FB_W.noData)}</div>`);
 MP.zone = z;
 fillCrests(root);
-mptFit(); mpFit(); mpScroll(L);
+mpTop(); mptFit(); mpFit(); mpSmall(L.querySelectorAll('.mtm .nm,.mpg b,.pg-5 span,.pg-k strong,.pg-b .tm,.pg-x .o')); mpScroll(L);
 const q = E('mp-q');
 if(q){ if(at === 'days' && document.activeElement !== q){ q.value = MP.q || ''; q.focus(); } else if(at !== 'days') q.blur(); }
 mpQvRender();
+}
+function mpSmall(all){
+[...all].map(x => { if(x.style.fontSize) x.style.fontSize = ''; return x; }).filter(x => x.scrollWidth > x.clientWidth + 1)
+.forEach(x => { for(let k = 0; k < 6 && x.scrollWidth > x.clientWidth + 1; k++) x.style.fontSize = parseFloat(getComputedStyle(x).fontSize) * .92 + 'px'; });
+const p = [...all].filter(x => x.parentNode.tagName === 'P'), s = p.map(x => parseFloat(x.style.fontSize)).filter(Boolean);
+if(s.length) p.forEach(x => { x.style.fontSize = Math.min(...s) + 'px'; });
+}
+function mpTop(){
+const h = document.getElementById('mp-h'), u = document.getElementById('mp-days'), bx = document.getElementById('mp-btns');
+h.style.fontSize = '';
+const hits = () => { const a = h.firstChild && (r => { r.selectNodeContents(h); return r.getBoundingClientRect(); })(document.createRange()); if(!a) return false;
+const w = [...u.children].reduce((n, x) => n + x.offsetWidth, 0), over = r => r.width && a.left < r.right + 12 && r.left < a.right + 12 && a.top < r.bottom && r.top < a.bottom;
+return w > u.clientWidth || (!bx.hidden && [...bx.querySelectorAll('button')].some(b => over(b.getBoundingClientRect()))); };
+for(let k = 0; k < 9 && hits(); k++) h.style.fontSize = parseFloat(getComputedStyle(h).fontSize) * .92 + 'px';
 }
 function mpFit(){
 document.querySelectorAll('#mp-btns.st span').forEach((s, i) => {
@@ -5975,21 +6007,24 @@ all.forEach((x, i) => { x.hidden = i < last && (i < a || i >= b); });
 }
 function mpScroll(L){
 L.style.paddingBottom = '';
-const top = L.getBoundingClientRect().top, h = L.clientHeight, els = [...L.querySelectorAll('[data-r],h2,.mpsrc,.fnone')];
+const top = L.getBoundingClientRect().top, h = L.clientHeight, ths = L.querySelectorAll('.th'), th = ths.length === 1 && ths[0], els = [...L.querySelectorAll('[data-r],h2,.mpsrc,.fnone' + (th ? '' : ',.th'))], hd = x => x.tagName === 'H2' || x.className === 'th';
+L.classList.toggle('one', !!th);
 els.forEach(x => { if(x.style.visibility) x.style.visibility = ''; });
 const more_ = on => L.parentNode.classList.toggle('mo', on);
 if(L.scrollHeight <= h + 1){ L.scrollTop = 0; return more_(false); }
-const y = x => { const r = x.getBoundingClientRect(); return [r.top - top + L.scrollTop, r.bottom - top + L.scrollTop]; }, th = L.querySelector('.th'), pin = th ? th.offsetHeight : 0;
+const y = x => { const r = x.getBoundingClientRect(); return [r.top - top + L.scrollTop, r.bottom - top + L.scrollTop]; }, pin = th ? th.offsetHeight + (parseFloat(getComputedStyle(L).paddingTop) || 0) : 0;
 const at = els.map(x => [x].concat(y(x))), f = L.querySelector('[data-r].f') || L.querySelector('[data-r].sl'), lines = [];
-at.forEach(([x, a]) => { const l = lines[lines.length - 1]; if(x.className === 'mpsrc') return; if(l && l.h){ if(x.tagName !== 'H2') l.h = 0; return; } if(!l || a - l.y > 4) lines.push({y: a, h: x.tagName === 'H2'}); });
+at.forEach(([x, a]) => { const l = lines[lines.length - 1]; if(x.className === 'mpsrc') return; if(l && l.h){ if(!hd(x)) l.h = 0; return; } if(!l || a - l.y > 4) lines.push({y: a, h: hd(x)}); });
 let s = Math.max(0, lines.findIndex(l => Math.abs(l.y - pin - L.scrollTop) < 6));
-if(f){ const [a, b] = y(f), i = Math.max(0, lines.length - 1 - lines.slice().reverse().findIndex(l => l.y <= a + 2)); s = Math.min(s, i); while(s < i && b - lines[s].y + pin > h) s++; }
+if(f){ const [a, b] = y(f), i = Math.max(0, lines.length - 1 - lines.slice().reverse().findIndex(l => l.y <= a + 2)), nx = th && lines[i + 1], low_ = nx ? nx.y + b - a : b;
+s = Math.min(s, th ? Math.max(0, i - 1) : i); while(s < i && low_ - (s ? lines[s].y - pin : 0) > h) s++; }
 else s = 0;
 const want = s ? lines[s].y - pin : 0, more = want + h - L.scrollHeight;
 if(more > 0) L.style.paddingBottom = more + 'px';
 L.scrollTop = want;
 let low = false;
-at.forEach(([x, a, b], i) => { const next = x.tagName === 'H2' && at[i + 1], end = next ? next[2] : b, out = end > want + h + 2; if(a < want + (s ? pin : 0) - 2 || out) x.style.visibility = 'hidden'; if(out && x.dataset.r) low = true; });
+at.forEach(([x, a, b], i) => { let n = i; while(hd(at[n][0]) && at[n + 1]) n++;
+const end = at[n][2], out = end > want + h + 2; if(a < want + (s ? pin : 0) - 2 || out) x.style.visibility = 'hidden'; if(out && x.dataset.r) low = true; });
 more_(low);
 }
 function mpLine(ev){
@@ -6047,6 +6082,7 @@ setHTML(el, `<div class="mdm">${big('Home')}<div class="mdk">${mid}</div>${big('
 + `<div class="mdl">${done || calledOff(ev) || timeTbd(ev) ? '' : `<div class="mdp"><h2>${FB_W.withPrayer} <small>${esc(live ? '' : fbSentence(ev))}</small></h2>${mpLine(ev)}</div>`}${X.low || (meet ? `<div class="mdv">${esc(meet)}</div>` : '')}</div>`);
 el.hidden = false;
 fillCrests(el);
+mpSmall(el.querySelectorAll('.pg-l p span,.mdt b,.pg-l .n'));
 mpFixLine(el);
 const over = () => el.scrollHeight > el.clientHeight, last = el.querySelectorAll('.pg-l p');
 el.classList.remove('sm'); if(over()) el.classList.add('sm');
@@ -6108,10 +6144,10 @@ teams = ((j && j.teams) || []).filter(t => t && /^\d+$/.test(String(t.idTeam))).
 teams.sort((a, b) => a[1].localeCompare(b[1], 'ar'));
 if(name) MP_SAID['l' + v.id] = name;
 teams.forEach(([id, n]) => { if(n) MP_SAID['t' + id] = n; });
-return {title: name, tabs: [], btns: [mpFollowBtn(v, name), {t: FB_W.lgOpen, act: () => mpGo({k: 'league', id: v.id})}],
+return {title: name, tabs: [], btns: mpFollowBtn(v, name).concat({t: FB_W.lgOpen, act: () => mpGo({k: 'league', id: v.id})}),
 groups: [{key: 'teams', name: FB_W.lgTeams, games: teams.map(([id, n]) => mpItem(n, fbFollowed(id) ? FB_W.on : '', () => mpGo({k: 'club', id}), id)), none: wait ? FB_W.loading : FB_W.noData}]};
 };
-const mpFollowBtn = (v, name) => ({t: fw(lgFollowed(v.id) ? FB_W.unfollowT : FB_W.followT, name), act: () => mpFollowLeague(v)});
+const mpFollowBtn = (v, name) => window.UrtvMatches && window.UrtvMatches.followLeague ? [{t: fw(lgFollowed(v.id) ? FB_W.unfollowT : FB_W.followT, name), act: () => mpFollowLeague(v)}] : [];
 MP_VIEWS.find = () => {
 const ix = archWant('index.json'), q = String(MP.q || '').trim().toLowerCase();
 const hits = q && ix && ix.teams ? Object.entries(ix.teams).filter(([, t]) => t && (String(t.ar || '').includes(q) || String(t.en || '').toLowerCase().includes(q))).slice(0, 40) : [];

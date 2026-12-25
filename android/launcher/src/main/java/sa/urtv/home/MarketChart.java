@@ -126,7 +126,10 @@ final class MarketChart extends View {
             p.setStrokeWidth(Math.max(1, d));
             p.setColor(dim);
             p.setPathEffect(new DashPathEffect(new float[] {4 * d, 4 * d}, 0));
-            c.drawLine(0, y, w, y, p);
+            Path close = new Path();   // R-984: as a path: on Android 8 a dash is not drawn on drawLine (the words under the chart say «الخط المتقطع»)
+            close.moveTo(0, y);
+            close.lineTo(w, y);
+            c.drawPath(close, p);
             p.setPathEffect(null);
         }
         p.setStyle(Paint.Style.STROKE);

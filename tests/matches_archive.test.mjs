@@ -337,7 +337,7 @@ const zone = (p, z, i = 0) => p.evaluate(([z, i]) => { MP.zone = z; if (z === 'r
   const c = await p.evaluate(() => { const k = CARDS[0]; return { kind: k.kind, eff: k.eff, hd: k.hd.textContent, rows: [...k.ul.children].map(li => li.className + '|' + li.textContent) }; });
   check('next match: the card is there with its title', c.kind === 'nextmatch' && c.hd === 'مباراة فريقك القادمة', JSON.stringify(c));
   check('next match: one game, the soonest of the followed teams (not the later one), as a row of the games\' card', c.rows.length === 2 && c.rows[0].startsWith('mg|') && /الهلال/.test(c.rows[0]) && !/القادسية/.test(c.rows[0]), JSON.stringify(c.rows));
-  check('next match: under it the two clubs\' last meetings', /^h2l\|آخر مواجهتين: الهلال ٢ فوز، ٠ تعادل، .+ ٠$/.test(c.rows[1]), c.rows[1]);
+  check('next match: under it the two clubs\' last meetings', /^h2l\|آخر مواجهتين: فاز الهلال ٢$/.test(c.rows[1]), c.rows[1]);
   check('next match: no script error', !errors.length, errors.join(' | '));
   await ctx.close();
 }
@@ -372,7 +372,7 @@ const zone = (p, z, i = 0) => p.evaluate(([z, i]) => { MP.zone = z; if (z === 'r
   check('without sports.js: a league: its table, its results and its games are the words', (await words(p)) === 'جدول الترتيب,النتائج,المباريات' && (await p.$$eval('#mp-list li', l => l.length)) === 2, await words(p));
   await p.evaluate(() => { mpBack(); mpBack(); mpOpen(fbGames().find(e => e.idEvent === '11')); });
   await p.waitForTimeout(300);
-  check('without sports.js: a game: the meetings in one line', /^آخر مواجهتين: الهلال ٢ فوز/.test(await p.textContent('#mp-detail .mdv')) && !errors.length, errors.join(' | '));
+  check('without sports.js: a game: the meetings in one line', /^آخر مواجهتين: فاز الهلال ٢/.test(await p.textContent('#mp-detail .mdv')) && !errors.length, errors.join(' | '));
   await ctx.close();
 }
 await browser.close();

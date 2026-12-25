@@ -28,7 +28,7 @@ check("the page changes nothing before its button is pressed", 'button(S.t("رج
 check("... and lives in the rescue's own process, closed to other apps", re.search(r'\.setup\.RescueActivity"\s+android:exported="false"[^>]*android:process=":rescue"', man) is not None)
 wait = page[page.index("private void waitAlone()"):page.index("private void rescue()")]
 check("R-736: three short starts and nobody presses anything: after thirty seconds the TV's own home opens by itself, and the page says so with the seconds; the first focus is the same as before",
-      "ALONE_S = 30, AGAIN_S = 10" in page and "if (aloneAt == 0) return ALONE_S;" in page and "return alone < ALONE_TIMES ? AGAIN_S : 0;" in page and 'S.t("إذا ما ضغطت شيء، تفتح الشاشة الأصلية بعد %s ثانية", n)' in page
+      "ALONE_S = 30, AGAIN_S = 10" in page and "if (aloneAt == 0) return ALONE_S;" in page and "return alone < ALONE_TIMES ? AGAIN_S : 0;" in page and 'S.t("إذا ما ضغطت شي، تفتح الشاشة الأصلية بعد %s ثانية", n)' in page
       and "handler.postDelayed(tick, 1_000);" in page and "if (left > 0) count(); else openAlone();" in page and "buttons.addView(ours); buttons.addView(back);\n            first = ours;" in page)
 some = page[page.index("private void somebody()"):page.index("private int patience()")]
 check("R-736: ... any key, touch or mouse move ends the wait, and so does another screen over the page", "somebody();\n        HomeState.startIsFine(this);" in page and "dispatchTouchEvent(MotionEvent e) { somebody();" in page

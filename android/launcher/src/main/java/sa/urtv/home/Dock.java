@@ -92,7 +92,7 @@ final class Dock {
             case TaughtKeys.CENTER: return S.tv(ControlText.NAME);
             case TaughtKeys.INPUTS: return S.t("المصادر");
             case TaughtKeys.HOME: return S.t("شاشة UrTV الرئيسية");
-            case TaughtKeys.NONE: return S.t("ولا شيء");
+            case TaughtKeys.NONE: return S.t("ولا شي");
             default:
                 try { return String.valueOf(c.getPackageManager().getApplicationLabel(c.getPackageManager().getApplicationInfo(target, 0))); }
                 catch (PackageManager.NameNotFoundException e) { return target; }

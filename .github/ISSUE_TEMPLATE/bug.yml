@@ -28,7 +28,7 @@ body:
     id: version
     attributes:
       label: "UrTV version · إصدار تلفزيونك"
-      description: "«الإصدار الحالي» in «تحديث تلفزيوني», e.g. 4.3.2 (332) · يطلع في «تحديث تلفزيوني»"
+      description: "«الإصدار الحالي» in «تحديث تلفزيوني», e.g. 4.4 · يطلع في «تحديث تلفزيوني»"
     validations:
       required: true
   - type: textarea

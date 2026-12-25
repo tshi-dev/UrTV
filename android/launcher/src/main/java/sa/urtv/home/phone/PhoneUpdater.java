@@ -164,7 +164,7 @@ public final class PhoneUpdater {
         releaseBase = base;
         int newest = UpdateRules.buildOf(ver.text);
         synchronized (PhoneUpdater.class) { if (newest > 0) build = newest; }
-        UpdateFlow.Verdict v = UpdateFlow.versionRead(ver.reached, ver.code, newest, UpdateRules.BETA_BASE.equals(base));   // no apk-beta release yet: nothing newer, not «cannot»
+        UpdateFlow.Verdict v = UpdateFlow.versionRead(ver.reached || validated(c), ver.code, newest, UpdateRules.BETA_BASE.equals(base));   // no apk-beta release yet: nothing newer, not «cannot»
         if (v.result == UpdateFlow.Result.UP_TO_DATE) { set("uptodate", "", ""); return; }
         if (v.result == UpdateFlow.Result.OFFLINE) { set("error", "offline", ""); return; }
         if (v.result == UpdateFlow.Result.CANNOT) { cannot(v.reason); return; }
@@ -470,6 +470,15 @@ public final class PhoneUpdater {
     public static void permissionScreenFailed() { cannot("permission_screen"); }
 
     /** Wi-Fi or Ethernet with internet, not mobile data and not nothing. */
+    /** R-991: Android itself reached the internet on the network in use: a release that does not answer then is not «no internet» */
+    private static boolean validated(Context c) {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE);
+            NetworkCapabilities nc = cm.getNetworkCapabilities(cm.getActiveNetwork());
+            return nc != null && nc.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+        } catch (RuntimeException e) { return false; }
+    }
+
     private static boolean wifiOrEthernet(Context c) {
         try {
             ConnectivityManager cm = (ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE);

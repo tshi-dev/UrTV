@@ -108,13 +108,13 @@ public class PhotoPacksActivity extends Activity {
             }
             grid.addView(row, new LinearLayout.LayoutParams(-1, -2));
         }
-        if (loaded && packs.isEmpty()) grid.addView(text(w("لا توجد مجموعات للتنزيل الآن."), 16, "Regular", look.sub), line(dp(16)));
+        if (loaded && packs.isEmpty()) grid.addView(text(w("ما فيه مجموعات للتنزيل الآن."), 16, "Regular", look.sub), line(dp(16)));
         if (!loaded) grid.addView(text(w("جاري التحميل…"), 16, "Regular", look.sub), line(dp(16)));
 
         LinearLayout foot = new LinearLayout(this);
         foot.setLayoutDirection(Dir.layout());
         foot.setGravity(Gravity.CENTER_VERTICAL);
-        TextView note = text(w("بلا أشخاص، ومصدر كل صورة ورخصتها في حقوق الصور."), 14, "Regular", look.sub);
+        TextView note = text(w("بدون أشخاص، ومصدر كل صورة ورخصتها في حقوق الصور."), 14, "Regular", look.sub);
         foot.addView(note, new LinearLayout.LayoutParams(0, -2, 1f));
         free = text(conv(w("المساحة الفاضية: %s", freeText())), 14, "Regular", look.sub);
         foot.addView(free, new LinearLayout.LayoutParams(-2, -2));
@@ -194,7 +194,7 @@ public class PhotoPacksActivity extends Activity {
         body.addView(text(meta, 14, "Regular", look.sub), line(dp(4)));
         body.addView(text(source, 14, "Regular", look.sub), line(0));
         // «بلا أشخاص» on each card (haramain: the mosques' own people are not in the picture's front, so «في الواجهة»)
-        body.addView(text(w(p != null && "haramain".equals(p.id) ? "بدون أشخاص قريبين" : "بلا أشخاص"), 14, "Regular", look.sub), line(dp(4)));
+        body.addView(text(w(p != null && "haramain".equals(p.id) ? "بدون أشخاص قريبين" : "بدون أشخاص"), 14, "Regular", look.sub), line(dp(4)));
         card.addView(body, new LinearLayout.LayoutParams(-1, -2));
         GlassPaint.card(card, look, 14);
         return card;

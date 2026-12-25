@@ -278,7 +278,7 @@ public class PhoneActivity extends Activity implements PrivateScreen {
             View cancel = button(S.t("إلغاء"), RED, new View.OnClickListener() {
                 @Override public void onClick(View v) {
                     control.revoke(s.id);
-                    toast(S.t("أُلغي اتصال الجوال"));
+                    toast(S.t("انفصل الجوال"));
                 }
             });
             row.addView(cancel, new LinearLayout.LayoutParams(dp(110), dp(46)));
@@ -299,7 +299,7 @@ public class PhoneActivity extends Activity implements PrivateScreen {
         sp.topMargin = below == col ? dp(18) : dp(4);
         below.addView(stop, sp);
         if (focus == null) focus = stop;
-        col.addView(text(S.t("الجلسة تنتهي بعد %s دقيقة بلا استخدام أو %s ساعات كحد أقصى، ولا يُحفظ شيء بعد إعادة التشغيل.", Digits.of("30"), Digits.of("4")), 12, "Regular", DIM, Dir.start()), right(dp(6)));
+        col.addView(text(S.t("الجلسة تنتهي بعد %s دقيقة بدون استخدام، أو %s ساعات بالكثير، وما ينحفظ شي بعد إعادة التشغيل.", Digits.of("30"), Digits.of("4")), 12, "Regular", DIM, Dir.start()), right(dp(6)));
         return focus;
     }
 

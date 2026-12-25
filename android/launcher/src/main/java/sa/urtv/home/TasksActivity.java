@@ -287,7 +287,7 @@ public class TasksActivity extends Activity implements sa.urtv.home.phone.TextTa
     /** id is the task the person pointed at (0 when it is not known: found again by its text, the first open one) */
     private void markDone(String t, long id) { change(DONE, t, id, S.t("تم: %s", t), this::failed); }
 
-    private void delete(String t, long id) { change(DELETE, t, id, S.t("حُذفت: %s", t), this::failed); }
+    private void delete(String t, long id) { change(DELETE, t, id, S.t("انحذفت: %s", t), this::failed); }
 
     /** Text typed on the phone («تحكم من الجوال») becomes a task, like a spoken one. */
     @Override public boolean acceptText(String t) {
@@ -314,7 +314,7 @@ public class TasksActivity extends Activity implements sa.urtv.home.phone.TextTa
     private boolean add(String t) {
         if (texts.size() >= MAX_TASKS) { toast(S.t("%s مهمة كحد أقصى", ar(MAX_TASKS))); return false; }   // said on the screen (a toast alone was not seen on the TV, step 27)
         // the insert is on the io thread; a refused one (full list, empty text) says so when the provider answers and puts the words back in the field
-        change(ADD, t, 0, S.t("أُضيفت: %s", t),
+        change(ADD, t, 0, S.t("انضافت: %s", t),
                 () -> { toast(S.t("ما أضفت المهمة: القائمة ممتلئة (%s) أو النص فاضي", ar(MAX_TASKS))); if (field.getText().length() == 0) field.setText(t); });
         return true;
     }

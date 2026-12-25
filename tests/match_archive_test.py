@@ -503,5 +503,80 @@ ma.CLUB_AR.write_text("{not json", encoding="utf-8")
 check("a broken club_ar.json leaves the reviewed names, never stops the run", ma.with_club_ar(reviewed) == reviewed)
 ma.CLUB_AR = keep_file
 check("the Moroccan league has its Arabic name", ma.LEAGUE_AR.get("4520") == "الدوري المغربي")
+# R-919 a game the source stopped telling about: the word it stopped at, and what the files say of it
+def froze(i, st, hs="2", as_="1", hours=30, h="10", a="20", **k):
+    return dict(ev(i, h, a, (now - dt.timedelta(hours=hours)).strftime("%Y-%m-%dT%H:%M:%S"), hs, as_, st, lg="4483"), intRound="32", **k)
+words = {"z1": ("", "FT"), "z2": ("ET", "AET"), "z3": ("P", "PEN"), "z4": ("AWD", "FT"), "z5": ("Q3", "Q3"), "z6": ("1H", "1H"), "z7": ("2H", "2H"), "z8": ("HT", "HT"), "z9": ("ABD", "ABD")}
+oZ = build(leagues_dir([froze(i, st, hours=30 + 24 * k, h=str(100 + k), a=str(200 + k)) for k, (i, (st, _)) in enumerate(words.items())]
+                       + [froze("y1", "", hours=5, h="300", a="301"), froze("y2", "AWD", "0", "0", h="302", a="303")], lg="4483"), empty)
+sZ = store_events(oZ)
+check("R-919: over 6 hours old with a score, no word, ET, P or an award is a result; a game stopped in the middle keeps the source's word", {i: sZ[i]["st"] for i in words} == {i: w for i, (_, w) in words.items()}
+      and sZ["z3"]["was"] == "P" and "was" not in sZ["z5"], {i: sZ[i]["st"] for i in words})
+check("R-919: …a game of five hours ago is left as it is, and a level award is no result", sZ["y1"]["st"] == "" and sZ["y2"]["st"] == "AWD")
+last_ = lambda o, t: [x["id"] for x in json.loads((o / f"teams/{t}.json").read_text())["last"]]
+check("R-919: a cup game with no word is its club's last result, one stopped at Q3 is not", last_(oZ, "100") == ["z1"] and last_(oZ, "102") == ["z3"] and last_(oZ, "104") == [])
+check("R-919: health.json names the stopped ones, the newest first", json.loads((oZ / "health.json").read_text())["stopped"] == ["z5", "z6", "z7", "z8"])
+oZ2 = build(leagues_dir([froze("z3", "P", hours=78, h="102", a="202")], lg="4483"), oZ)
+check("R-919: the next run changes nothing", store_events(oZ2) == sZ and json.loads((oZ2 / "health.json").read_text())["updated_events"] == 0, json.loads((oZ2 / "health.json").read_text())["updated_events"])
+oZ3 = build(leagues_dir([froze("z2", "ET", "3", "1", hours=54, h="101", a="201"), froze("z3", "FT", "3", "3", hours=78, h="102", a="202")], lg="4483"), oZ)
+check("R-919: a newer copy still lands, a later score of extra time and the source's last word", store_events(oZ3)["z2"]["hs"] == "3" and store_events(oZ3)["z3"]["st"] == "FT" and "was" not in store_events(oZ3)["z3"])
+lateg = (now - dt.timedelta(hours=100)).strftime("%Y-%m-%dT%H:%M:%S")
+oQ = build(leagues_dir([ev("q1", "1", "2", lateg), ev("q2", "3", "4", lateg, "9", "8", "Q1"), ev("q3", "5", "6", lateg, "1", "0", "FT"), ev("q4", "7", "8", lateg, st="CANC"),
+                        ev("q5", "9", "10", on, "1", "0", "1H"), ev("q6", "11", "12", ended, "1", "1", "P"), ev("q7", "13", "14", lateg, "1", "1", "P")]), empty)
+calls.clear()
+keep_ti = sys.modules.get("team_ids")
+sys.modules["team_ids"] = SimpleNamespace(API="x/", STATS={"thesportsdb": 0}, fetch=lambda url, pause=0: calls.append(url) or {"events": [
+    ev(url.split("=")[-1], "3", "4", lateg, "110", "101", "FT")] if url.endswith("q2") else []})
+patch = note.parent / "again.json"
+ma.again(SimpleNamespace(prev=str(oQ), out=str(patch)))
+check("R-919: every past game without its end is asked by its id, those with a score first; not a finished, called-off or running one, nor one that ended with an old word (R-1015)", [c.split("=")[-1] for c in calls] == ["q2", "q1"], calls)
+oQ2 = build(leagues_dir([]), oQ, live=str(patch))
+check("R-919: …and its end lands through build --live", store_events(oQ2)["q2"]["hs"] == "110" and last_(oQ2, "3") == ["q2"] and json.loads((oQ2 / "health.json").read_text())["stopped"] == [])
+many = ma.Store()
+many.leagues = {("1", "2"): {str(i): {"id": str(i), "lg": "1", "s": "2", "t": lateg + "Z", "h": "1", "a": "2", "hs": None, "as": None, "st": "NS"} for i in range(100)}}
+many.write(note.parent / "many", note.parent / "none", "x")
+calls.clear()
+ma.again(SimpleNamespace(prev=str(note.parent / "many"), out=str(patch)))
+check("R-919: at most AGAIN_MAX requests a run", len(calls) == ma.AGAIN_MAX, len(calls))
+sys.modules.pop("team_ids") if keep_ti is None else sys.modules.update(team_ids=keep_ti)
+
+# R-938 one game under two ids with its clubs the other way round
+d1, d2 = "2026-11-12T15:00:00", "2026-04-19T15:00:00"
+oT = build(leagues_dir([ev("51", "1", "2", d1, "1", "4", "FT"), ev("52", "2", "1", d1, "1", "4", "FT"), ev("53", "1", "2", d2, "1", "1", "FT"), ev("54", "3", "4", d1, "1", "0", "FT"),
+                        ev("55", "4", "3", d1), ev("56", "5", "6", d1, "1", "0", "FT"), ev("57", "5", "6", d2, "1", "0", "FT")]), empty)
+check("R-938: one copy stays: the one whose home side is not the other game's too, or the finished one", sorted(store_events(oT)) == ["52", "53", "54", "56", "57"], sorted(store_events(oT)))
+oT2 = build(leagues_dir([ev("51", "1", "2", d1, "1", "4", "FT")]), oT)
+check("R-938: the copy the source sends again goes again, and the build does not stop", sorted(store_events(oT2)) == ["52", "53", "54", "56", "57"])
+
+# R-941 games the source has wrong, by hand
+fx = json.loads((ROOT / ".github/tools/archive_fixes.json").read_text(encoding="utf-8"))
+check("R-941: every hand-corrected game says why and where it was read", fx and ma.fixes() == fx and all(x["why"] and i.isdigit() and x["lg"] and x["s"] for i, x in fx.items()))
+keep_fixes = ma.FIXES
+ma.FIXES = note.parent / "fixes.json"
+ma.FIXES.write_text(json.dumps({"61": {"set": {"a": "9", "an": "T9"}, "src": "https://a"}, "62": {"set": {"hs": "0", "as": "3"}, "src": "https://a"}}))
+prevX = build(leagues_dir([ev("61", "1", "2", d1, "1", "0", "FT"), ev("62", "3", "4", d1, "2", "1", "FT")]), empty)
+check("R-941: a corrected game comes in corrected: another club, an awarded score", (store_events(prevX)["61"]["a"], store_events(prevX)["62"]["as"]) == ("9", "3") and last_(prevX, "9") == ["61"] and not (prevX / "teams/2.json").exists())
+again_ = build(leagues_dir([ev("62", "3", "4", d1, "2", "1", "FT")]), prevX)
+check("R-941: …and the source's old copy does not undo it", store_events(again_)["62"]["as"] == "3" and json.loads((again_ / "health.json").read_text())["updated_events"] == 0)
+for bad_ in ({"set": {"t": "x"}, "src": "https://a"}, {"set": {"hs": "1"}}, {"src": "https://a"}):
+    ma.FIXES.write_text(json.dumps({"1": bad_}))
+    try:
+        ma.fixes(); ok = False
+    except ValueError:
+        ok = True
+    check(f"R-941: a wrong correction is refused: {bad_}", ok)
+ma.FIXES = keep_fixes
+
+# R-944 two clubs called «العروبة», and names that were written by sound
+check("R-944: the Emirates' club has its country, the Saudi one its name alone", club_ar["142320"]["ar"] == "العروبة الإماراتي" and reviewed["149111"]["ar"] == "العروبة")
+import name_ar   # noqa: E402
+ours_ = {**{i: r["ar"] for i, r in reviewed.items() if r.get("ar")}, **{i: c["ar"] for i, c in club_ar.items()}}
+check("R-944: no other club has the name of one added now, and each name says the club's", all(name_ar.club(club_ar[i]["en"], club_ar[i]["ar"]) == club_ar[i]["ar"] and list(ours_.values()).count(club_ar[i]["ar"]) == 1
+      for i in ("135977", "136857", "137790", "137792", "137897", "138025", "138086", "138241", "138822", "138823", "138827", "139503", "140353", "142515", "144250", "147035", "147036", "147562", "147875",
+                "150225", "150488", "152523", "153208", "142320")))
+# 4.4 the goals' files are made by another tool: a build carries them over
+(prevX / "goals/4328").mkdir(parents=True)
+(prevX / "goals/4328/2026-2027.json").write_text('{"v":1}')
+check("a build carries goals/ over as it is", (build(leagues_dir([]), prevX) / "goals/4328/2026-2027.json").read_text() == '{"v":1}')
 print("\n%s" % ("ALL PASS" if not failed else f"{failed} FAILED"))
 sys.exit(1 if failed else 0)

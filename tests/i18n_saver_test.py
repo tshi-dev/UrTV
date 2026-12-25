@@ -165,7 +165,7 @@ CASES = [  # what the screen builds, and its English (the digits are turned afte
     ("الإمارات", "UAE"),          # the table first (the prayer method's name), then the places
     ("السودان", "Sudan"),
     ("الجزائر", "Algeria"),       # a name alone is the country; the city row asks Places.city
-    ("الإصدار الحالي: ٤٫٣\nالإصدار المتاح: لا يوجد أحدث", "Current version: ٤٫٣\nAvailable version: None newer"),   # note(): lines under each other
+    ("الإصدار الحالي: ٤٫٣\nالإصدار المتاح: ما فيه أحدث", "Current version: ٤٫٣\nAvailable version: None newer"),   # note(): lines under each other
 ]
 CITY_ROW = re.search(r'\{"الجزائر", "([\d.\-]+)", "([\d.\-]+)"', src("Cities.java"))
 PLACES = [("country\tPS", "Palestine"), ("country\tSA", "Saudi Arabia"), ("country\tAE", "United Arab Emirates"),

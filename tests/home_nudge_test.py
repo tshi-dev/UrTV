@@ -29,10 +29,23 @@ if shutil.which("javac") and shutil.which("java"):
                     print(line)
                     failed += line.startswith("FAIL ")
             check("every rule ran", "ALL PASS" in out, out[-200:])
+if shutil.which("javac") and shutil.which("java"):   # R-978: the strip between the open row and the weather
+    with tempfile.TemporaryDirectory() as tmp:
+        r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(HOME / "NudgeFit.java"), str(ROOT / "tests/NudgeFitRun.java")], capture_output=True, text=True)
+        out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.NudgeFitRun"], capture_output=True, text=True).stdout if r.returncode == 0 else ""
+        for line in out.splitlines():
+            if line.startswith(("PASS ", "FAIL ")):
+                print(line)
+                failed += line.startswith("FAIL ")
+        check("R-978: every case of the strip's room ran", "ALL PASS" in out, r.stderr + out[-200:])
 main = (HOME / "MainActivity.java").read_text(encoding="utf-8")
 tsv = (ROOT / "i18n/en/home.tsv").read_text(encoding="utf-8")
-check("4.4: the bar is built and asked from onResume, but it NEVER asks to make UrTV the home any more (not pushed; the settings' row stays the way in); «لاحقاً» still snoozes what it shows",
-      "buildHomeNudge(root);" in main and "updateHomeNudge(true);" in main and "HomeNudgeRule.show(isDefaultHome()" not in main and "isDefaultHome(), kids" not in main
+check("4.4: the bar is built and asked from onResume; it asks once whether the TV should open on UrTV (R-1018: most TVs come from 4.3.8), after what is wrong and the city, and switches nothing by itself; «لاحقاً» still snoozes what it shows",
+      "buildHomeNudge(root);" in main and "updateHomeNudge(true);" in main and "HomeNudgeRule.show(isDefaultHome()" not in main and "this::checkHomeOffer" in main
+      and "boolean askHome = homeAsk(show, kids, quiet);" in main and main.index("|| askCity || askDoctor;") < main.index("boolean askHome = homeAsk(") < main.index("boolean askWhatsNew = whatsNewAsk(")
+      and "if (nudgeIsHome) { homeDue = homeOnScreen = false; homeOffered(true); updateHomeNudge(false); return; }" in main
+      and "clockReads.execute(() -> {" in main.split("private void checkHomeOffer()", 1)[1][:300]
+      and 't.state == HomeTrust.State.NONE && !"1".equals(t.get("wait"))' in (HOME / "setup/HomeState.java").read_text(encoding="utf-8")
       and "sa.urtv.home.setup.SetupActivity.class" in main.split("private void buildHomeNudge", 1)[1][:2700] and "HomeNudgeRule.laterUntil(System.currentTimeMillis(), presses)" in main)
 check("its words are in the English table, and the bar is ONE short line in the top-centre slot (it never covers a card: the first version was a two-line card with a button under it)",
       all(w in tsv for w in ("خلّ تلفزيونك يفتح على UrTV\t", "لاحقاً\t")) and "lp(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, dp(30), 0, 0));" in main.split("private void buildHomeNudge", 1)[1][:6000]
@@ -88,6 +101,10 @@ check("R-969: the strip goes with the top row before each picture, and is away w
       and "wireNudge();" in main.split("private void nudgeAway(int y)", 1)[1][:500])
 check("R-971: back on the screen the strip is placed again (its numbers forgotten), whatever moved while it was away",
       "java.util.Arrays.fill(nudgeBeside, -1);" in main.split("private void nudgeAway(int y)", 1)[1][:600])
+clear = main.split("private void keepNudgeClear()", 1)[1].split("\n    }\n", 1)[0]
+check("R-978: the strip takes the way that fits between the open row and the greeting, the weather or «tvOS»'s temperature, and is never pushed back over the buttons; the same words keep the way they took",
+      "NudgeFit.pick(nudgeFit, NudgeFit.room(bar, words, screenW" in clear and "new View[] {tv.pill} : new View[] {weatherLine, (View) greeting.getParent()}" in clear and "if (!of.equals(nudgeFitOf)) { nudgeFitOf = of; nudgeFit = NudgeFit.WHOLE; }" in clear
+      and "} else if (words != null) {" in clear and "nudgeFit == NudgeFit.UNDER" in clear)
 check("R-969: its colours are the home's of now each time it shows (it stayed dark on a home that had turned light)", "        else if (show) {   // each time" in main and "couchLeft" not in main)
 check("R-969: the microphone stands beside its word: the button is as wide as the two", "new LinearLayout.LayoutParams(-2, dp(40));" in L_("TasksActivity.java") and "t.setPaddingRelative(dp(22), 0, dp(26), 0);" in L_("TasksActivity.java"))
 paints = [L_("GlassPaint.java"), A_("GlassPaint.java")]

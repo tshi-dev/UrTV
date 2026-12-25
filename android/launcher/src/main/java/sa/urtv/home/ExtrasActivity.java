@@ -104,7 +104,7 @@ public class ExtrasActivity extends Activity {
         col.addView(text(S.t("بعدها نفتح لك تسهيل الاستخدام عشان تشغّلها. تقدر تحذفها متى ما تبي، وتلفزيونك يشتغل بدونها."), 14, look.sub, "Thmanyah-Regular", start), lp(10));
         LinearLayout side = sa.urtv.home.setup.SideCol.fresh(page);   // it scrolls when large letters make it longer than the screen
         LinearLayout ask = Wide.panel(this, look);
-        ask.addView(text(S.t("لو سألك Play Protect اختر تثبيت على أي حال. يسأل لأن الإضافة تستخدم تسهيل الاستخدام عشان تعرف أي تطبيق قدامك، وما تقرأ اللي تكتبه ولا ترسل شيئاً."),
+        ask.addView(text(S.t("لو سألك Play Protect اختر تثبيت على أي حال. يسأل لأن الإضافة تستخدم تسهيل الاستخدام عشان تعرف أي تطبيق قدامك، وما تقرأ اللي تكتبه ولا ترسل شي."),
             14, look.text, "Thmanyah-Regular", start));
         side.addView(ask, lp(0));
         state = text("", 17, look.accent, "Thmanyah-Regular", start);
@@ -214,7 +214,7 @@ public class ExtrasActivity extends Activity {
     private void install() {
         if (!canInstall()) {
             askedSource = true;
-            say(S.t("اسمح لـ UrTV بالتثبيت في الشاشة التي ظهرت، ثم ارجع"));
+            say(S.t("اسمح لـ UrTV بالتثبيت في الشاشة اللي ظهرت، ثم ارجع"));
             try { startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()))); return; }
             catch (RuntimeException e) { askedSource = false; }
         }
@@ -235,7 +235,7 @@ public class ExtrasActivity extends Activity {
                     if (sigs != null) for (android.content.pm.Signature s : sigs) signers.add(SuggestedApps.hex(java.security.MessageDigest.getInstance("SHA-256").digest(s.toByteArray())));
                 }
                 String no = SaverInstallRule.verify(ExtrasWords.PACKAGE, info == null ? null : info.packageName, MirrorInstall.signers(getPackageManager(), getPackageName()), signers);
-                if (no != null) { f.delete(); working = false; say("other_key".equals(no) ? S.t("الملف ليس موقّعًا بمفتاح UrTV، فما ثبّتناه") : S.t("الملف ما هو من إضافات تلفزيونك، فما ثبّتناه")); return; }
+                if (no != null) { f.delete(); working = false; say("other_key".equals(no) ? S.t("الملف مو موقّع بمفتاح UrTV، فما ثبّتناه") : S.t("الملف ما هو من إضافات تلفزيونك، فما ثبّتناه")); return; }
                 say(S.t("يثبّت…"));
                 MirrorInstall.commit(this, f, ExtrasWords.PACKAGE, RESULT);
             } catch (Exception e) {

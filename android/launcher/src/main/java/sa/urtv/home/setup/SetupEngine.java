@@ -715,7 +715,7 @@ final class SetupEngine {
 
     private Result homeSwitch(boolean trial) throws IOException {
         Set<String> pk = packages("pm list packages");
-        if (pk == null) return failed("لم يقل التلفزيون قائمة تطبيقاته، فما بدّلنا الشاشة الرئيسية." + CHECK_HOME);
+        if (pk == null) return failed("التلفزيون ما عطانا قائمة تطبيقاته، فما بدّلنا الشاشة الرئيسية." + CHECK_HOME);
         String res = resolveHome(), stock = ownHome(pk, res);
         if (stock == null) return skipped("ما عرفنا ما الشاشة الرئيسية الأصلية لهذا التلفزيون، فتركناها كما هي." + CHECK_HOME);
         String stockPkg = stock.substring(0, stock.indexOf('/'));
@@ -760,7 +760,7 @@ final class SetupEngine {
         String holder = roleHolder();
         if (holder.equals(SELF) || holder.isEmpty()) holder = journalHolder(stock);
         if (holder.isEmpty()) {
-            if (res.isEmpty()) return failed("لم نعرف أي تطبيق هو الشاشة الرئيسية الآن، فما بدّلناها." + CHECK_HOME);
+            if (res.isEmpty()) return failed("ما عرفنا أي تطبيق هو الشاشة الرئيسية الآن، فما بدّلناها." + CHECK_HOME);
             String pkg = res.contains("/") ? res.substring(0, res.indexOf('/')) : "";
             holder = pkg.equals(stockPkg) ? pkg : "";   // only the stock home counts as «before»; anything else: a restore goes to the stock home
         }
@@ -833,7 +833,7 @@ final class SetupEngine {
         if (!wok) {
             String a = store.get(WIFI_ASK);
             store.put(WIFI_ASK, (a == null ? "" : a) + "wifi-changed " + stamp + "\n");   // the next run keeps the wizard on, as before, never this order again
-            return abort(stock, stockPkg, holder, "الواي فاي ما بقي كما كان بعد إيقاف وسيط الإعداد، فأوقفنا التبديل.", false, " إن انقطع الواي فاي فاتصل به من إعدادات التلفزيون ← الشبكة.");
+            return abort(stock, stockPkg, holder, "الواي فاي ما بقي كما كان بعد إيقاف وسيط الإعداد، فأوقفنا التبديل.", false, " إذا انقطع الواي فاي اتصل به من إعدادات التلفزيون ← الشبكة.");
         }
         journalStep("home_start");
         String started = text("am start -W -a android.intent.action.MAIN -c android.intent.category.HOME -n " + q(HOME_ACTIVITY));
@@ -1128,7 +1128,7 @@ final class SetupEngine {
             sh.run("input keyevent KEYCODE_HOME");
             ok = verifyHome();
         }
-        if (!ok) return abort(stock, stockPkg, holder, "الشاشة الرئيسية لم تفتح تلفزيونك." + wifiNote, false);
+        if (!ok) return abort(stock, stockPkg, holder, "الشاشة الرئيسية ما فتحت تلفزيونك." + wifiNote, false);
         confirmOurs();   // done: a later run starts afresh (install.sh removes wifi-ask.txt here)
         if (!KEEP_STOCK_ON) for (String h : SetupLists.HOME_HELPERS) if (pk.contains(h)) sh.run("pm disable-user --user 0 " + h);   // only now: the stock home's helpers are dead weight
         if (safeOrder) out.line("وسيط الإعداد موقوف، والواي فاي بقي متصلاً وشبكته محفوظة (تأكدنا بعد إيقاف الوسيط وقبل إيقاف الشاشة الأصلية).");
@@ -1207,9 +1207,9 @@ final class SetupEngine {
             return done("سجّلنا أن تلفزيونك صار الشاشة الرئيسية بعد تبديل انقطع (لم نفحص الشاشة بعد). اضغط زر الرئيسية للتأكد.");
         }
         String stock = COMPONENT.matcher(journal("stock")).matches() ? stockHome(res) : "";
-        if (stock == null) return failed("حاولنا إرجاع الشاشة الأصلية ولم نتأكد منها بعد؛ سنعيد المحاولة تلقائياً.");
+        if (stock == null) return failed("حاولنا نرجّع الشاشة الأصلية وما تأكدنا منها للحين، وبنحاول مرة ثانية لحالنا.");
         if (stock.isEmpty()) return failed("سجل التبديل ناقص، فاضغط تراجع.");
-        if (!homes.back(was, stock, journalHolder(stock), false)) return failed("حاولنا إرجاع الشاشة الأصلية ولم نتأكد منها بعد؛ سنعيد المحاولة تلقائياً.");
+        if (!homes.back(was, stock, journalHolder(stock), false)) return failed("حاولنا نرجّع الشاشة الأصلية وما تأكدنا منها للحين، وبنحاول مرة ثانية لحالنا.");
         return done("كان تبديل الشاشة الرئيسية قد انقطع؛ رجّعنا الشاشة الأصلية وتأكدنا منها.");
     }
 
@@ -1289,7 +1289,7 @@ final class SetupEngine {
         String stock = stockHome();
         if (stock.isEmpty()) return failed("ما عرفنا الشاشة الرئيسية الأصلية لهذا التلفزيون. افتح إعدادات التلفزيون، التطبيقات، ثم التطبيقات الافتراضية.");
         boolean home = homes.back(was, stock, journalHolder(stock), true);
-        String notYet = homes.stockShut ? STOCK_NOT_SEEN : "حاولنا إرجاع الشاشة الأصلية ولم نتأكد منها بعد؛ سنعيد المحاولة تلقائياً.";
+        String notYet = homes.stockShut ? STOCK_NOT_SEEN : "حاولنا نرجّع الشاشة الأصلية وما تأكدنا منها للحين، وبنحاول مرة ثانية لحالنا.";
         if (!home && !was.trust.same(trust())) return failed(notYet);
         // the apps come on whether Home was read back or not: the remote, or the TV's own home, may be waiting for one of them
         List<String> ledger = turnedOff(store);
@@ -1297,7 +1297,7 @@ final class SetupEngine {
         Set<String> off = ledger.isEmpty() ? new HashSet<>() : packages("pm list packages -d");
         if (off != null) for (String p : ledger) if (off.contains(p)) sh.run("pm enable --user 0 " + p);
         if (off != null && !ledger.isEmpty()) off = packages("pm list packages -d");
-        if (off == null) return failed("حاولنا إرجاع الشاشة الأصلية ولم نتأكد منها بعد؛ سنعيد المحاولة تلقائياً.");
+        if (off == null) return failed("حاولنا نرجّع الشاشة الأصلية وما تأكدنا منها للحين، وبنحاول مرة ثانية لحالنا.");
         if (!home) return failed(notYet);
         if (!was.trust.same(trust())) return skipped(NOT_OWED);   // another try paid it, and the list may be a new setup's
         ledger.retainAll(off);
@@ -1324,7 +1324,7 @@ final class SetupEngine {
         if (stock == null) return failed("لم يقل التلفزيون قائمة تطبيقاته، فلم نمسّ الشاشة الرئيسية. جرّب التراجع مرة ثانية.");
         if (!stock.isEmpty()) {
             if (!homes.back(was, stock, journalHolder(stock), true)) problems.add(triedAgain() ? "ما تأكدنا أن الشاشة الأصلية رجعت، ونعيد المحاولة وحدنا. إذا ما ظهرت اضغط تراجع مرة ثانية."
-                : "لم نتأكد من رجوع الشاشة الرئيسية الأصلية. إن لم تظهر فاضغط تراجع مرة ثانية.");
+                : "ما تأكدنا من رجوع الشاشة الرئيسية الأصلية. إذا ما ظهرت اضغط تراجع مرة ثانية.");
         } else {
             problems.add("ما عرفنا الشاشة الرئيسية الأصلية، فاضغط زر الرئيسية؛ وإن لم يفتح شيء فاختر الشاشة من إعدادات التلفزيون (التطبيقات، التطبيقات الافتراضية).");
         }
@@ -1475,7 +1475,7 @@ final class SetupEngine {
         if (stock == null) return failed("لم يقل التلفزيون قائمة تطبيقاته، فلم نمسّ شيئاً. اضغط رجّع واجهة المصنع مرة ثانية.");
         if (!stock.isEmpty()) {
             if (!homes.back(was, stock, journalHolder(stock), true)) problems.add(triedAgain() ? "ما تأكدنا أن الشاشة الأصلية رجعت، ونعيد المحاولة وحدنا."
-                : "لم نتأكد من رجوع الشاشة الأصلية. اضغط رجّع واجهة المصنع مرة ثانية.");
+                : "ما تأكدنا من رجوع الشاشة الأصلية. اضغط رجّع واجهة المصنع مرة ثانية.");
         } else {
             problems.add("ما عرفنا الشاشة الأصلية؛ اضغط زر الرئيسية، وإن لم يفتح شيء فاختر الشاشة من إعدادات التلفزيون.");
         }

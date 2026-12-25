@@ -8,7 +8,7 @@ final class PrayerSummary {
     private PrayerSummary() { }
 
     private static final String[] NAMES = {"الفجر", "الظهر", "العصر", "المغرب", "العشاء"};
-    private static final String[] WORDS = {"صوت وشاشة", "صوت فقط", "شاشة فقط", "لا شيء"};
+    private static final String[] WORDS = {"صوت وشاشة", "صوت فقط", "شاشة فقط", "ولا شي"};
 
     /** the value, or null when the home has not said (not five digits) */
     static String of(String st, java.util.function.IntFunction<String> num) {

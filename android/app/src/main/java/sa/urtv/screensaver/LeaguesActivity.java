@@ -282,6 +282,8 @@ public class LeaguesActivity extends Activity {
         v.setPadding(dp(16), dp(10), dp(16), dp(10));
         TextView tick = text("", 22, "Medium", look.text);
         tick.setGravity(Gravity.CENTER);
+        tick.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 22);   // R-985: the tick is a drawing in a box of a fixed size, not a word: with large letters it hung out of the foot of its box
+        tick.setIncludeFontPadding(false);
         drawTick(tick, on);
         v.addView(tick, new LinearLayout.LayoutParams(dp(36), dp(36)));
         TextView n = text(name, 20, "Medium", look.text);
@@ -314,8 +316,7 @@ public class LeaguesActivity extends Activity {
         tick.setTextColor(on ? look.base : look.text);
         GradientDrawable g = new GradientDrawable();
         g.setCornerRadius(dp(8));
-        g.setStroke(dp(3), look.sub);
-        if (on) g.setColor(look.accent);
+        g.setColor(on ? look.accent : 0x66808890);   // a filled box, never an outline; this grey is seen on the row and on its focus block, dark and light
         tick.setBackground(g);
     }
 

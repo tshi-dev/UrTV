@@ -224,7 +224,7 @@ final class ControlText {
             String n = outputLabel(t, products != null && i < products.length ? products[i] : null);
             if (n != null) { seen.add(n); kinds.add(outputName(t)); }
         }
-        if (seen.isEmpty()) return S.t("لا يُعرف");
+        if (seen.isEmpty()) return S.t("مو معروف");
         String all = String.join(S.t("، "), seen);
         if (seen.size() == 1 || all.length() <= LINES_MAX) return all;
         String said = "";   // R-837: several with long names: their kinds, as many as the two lines hold
