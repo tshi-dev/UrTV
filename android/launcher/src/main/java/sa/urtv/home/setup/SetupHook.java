@@ -171,6 +171,16 @@ public final class SetupHook {
         }
     }
 
+    /** the same, with Home left as it is (R-1035: nobody pressed anything). Off the UI thread */
+    static boolean enableStockHomeStays(Context c, String pkg) {
+        if (!AdbKeys.exists(c)) return false;
+        try (SetupSession s = SetupSession.openAny(c, 0, null, new SetupEngine.Out() { @Override public void line(String text) { } })) {
+            return s.engine.stockOnHomeStays(pkg, sa.urtv.home.StockHome.known());
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     static String journalState(FileStore f) { String j = f.get("home-switch.json"); return j == null ? "" : field(j, "state"); }
 
     static String field(String json, String key) {

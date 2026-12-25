@@ -23,7 +23,13 @@ final class Rescue {
 
     /** R-1035: the give-back over the TV's adb that runs now; null: none. A second press must not begin it again: each beginning ends the one before (HomeSwitch: the state it was started for is gone) */
     private static volatile Object working;
-    static boolean working() { return working != null; }
+    private static volatile long workingAt;
+    private static volatile boolean asking;
+    /** longer than any give-back takes; one that hangs in another app's process must not hold the button for ever */
+    private static final long WORKS_MS = 180_000;
+    static boolean working() { return working != null && SystemClock.elapsedRealtime() - workingAt < WORKS_MS; }
+    /** ... and it may bring the TV's own question */
+    static boolean asking() { return asking && working(); }
 
     /** R-1035: how long the next give-back may wait for «السماح» on the TV's own question; 0: it never asks. Set only by a person's press on RescueActivity (the same process) */
     static volatile int askMs;
@@ -59,6 +65,8 @@ final class Rescue {
         final int ask = askMs;
         askMs = 0;
         final Object mine = new Object();
+        workingAt = SystemClock.elapsedRealtime();
+        asking = ask > 0;
         working = mine;
         final Thread adb = thread("rescue-adb", new Runnable() { @Override public void run() {
             try {

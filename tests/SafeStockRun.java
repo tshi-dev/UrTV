@@ -20,6 +20,14 @@ public final class SafeStockRun {
         // the TV will not turn it on: said (false), so the page shows the way by hand
         SetupEngineRun.FakeTv t2 = SetupEngineRun.tv(); t2.off.add(LX); t2.stuck.add(LX);
         System.out.println("STUCK " + StockEnable.run(t2, LX, sa.urtv.home.StockHome.known()));
+        // R-1035: with nobody there: Home stays whose it was
+        StringBuilder st = new StringBuilder("STAYS");
+        for (int i = 0; i < 3; i++) {
+            SetupEngineRun.FakeTv h = SetupEngineRun.tv(); h.off.add(h.stockPkg); h.roleHolder = i == 2 ? "com.persons.home" : "sa.urtv.home"; h.forgetsHome = i == 1; if (i == 1) h.sdk = "28";
+            boolean ok = SetupEngineRun.engine(h, new SetupEngineRun.Mem(), new SetupEngineRun.Dead(), new java.util.ArrayList<>()).stockOnHomeStays(h.stockPkg, sa.urtv.home.StockHome.known());
+            st.append(i == 0 ? " " : " / ").append(ok).append(i == 2 ? "" : " " + h.home()).append(" given=").append(h.count("cmd package set-home-activity"));
+        }
+        System.out.println(st);
         // never the setup wizard, never a package that is not a known stock home
         SetupEngineRun.FakeTv t3 = SetupEngineRun.tv(); t3.off.add(StockEnable.WRAITH); t3.off.add("com.tcl.bi");
         System.out.println("NEVER " + StockEnable.run(t3, StockEnable.WRAITH, sa.urtv.home.StockHome.known()) + " " + StockEnable.run(t3, "com.tcl.bi", sa.urtv.home.StockHome.known()) + " cmds=" + t3.count("pm enable"));

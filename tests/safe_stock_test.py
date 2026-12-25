@@ -52,6 +52,8 @@ check("decide(): a known one off: turn on (key) or the way by hand (no key), eve
       got.get("DECIDE") == "DECIDE 1 2 0 3", got.get("DECIDE"))
 check("the owner's TCL G08 (launcherx off): turned back on, and the TV says so", got.get("ENABLE") == "ENABLE true off=false cmds=1", (got.get("ENABLE"), out.stderr[-500:]))
 check("a TV that will not turn it on: false (the page then shows the way by hand)", got.get("STUCK") == "STUCK false", got.get("STUCK"))
+check("R-1035: turned on with nobody there: Home stays ours; where Android forgot the chosen home (8 and 9) it is given to ours again; a TV whose home was not ours keeps what it had",
+      got.get("STAYS") == "STAYS true sa.urtv.home/.MainActivity given=0 / true sa.urtv.home/.MainActivity given=1 / true given=0", (got.get("STAYS"), out.stderr[-500:]))
 check("never the setup wizard, never an app that is not a stock home: nothing sent", got.get("NEVER") == "NEVER false false cmds=0", got.get("NEVER"))
 print("FAILED" if failed else "all passed")
 sys.exit(1 if failed else 0)
