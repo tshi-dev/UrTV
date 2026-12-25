@@ -15,10 +15,11 @@ def said():
 
 def later():
     """after the setup's last page: one key, then none"""
-    ok, f = dl.ours_in_front()
+    saver("--es start same")   # the welcome after a setup was gone through
+    open_home(10)
     key("DPAD_DOWN")
     time.sleep(6)
-    told, page, words_ = [], 0, []
+    told, page, words_, straight = [], 0, [], ""
     for n in range(1, 7):
         adb("reboot")
         if wait_boot() is None:
@@ -33,6 +34,12 @@ def later():
             if "RescueActivity" in f:
                 page = n
                 break
+            if n > 1 and time.monotonic() - t > 30 and not f.startswith("sa.urtv.") and f != "none" and dl.trust()[0] == "PASSED" and "Setup" not in f:   # the TV starts its own home and nothing of ours comes over it
+                time.sleep(20)
+                f = front()
+                if not f.startswith("sa.urtv."):
+                    page, straight = n, f
+                    break
             if f.startswith(HOME + "/.MainActivity"):
                 came = came or time.monotonic()
                 if time.monotonic() - came > 32:
@@ -40,12 +47,12 @@ def later():
             time.sleep(1)
         shot(f"17-start-{n}")
         if page:
-            words_ = [x[0] for x in dl.nodes() if x[0]]
+            words_ = [] if straight else [x[0] for x in dl.nodes() if x[0]]
             break
         told.append((said() or [""])[0])
         shot(f"17-start-{n}-words")
     left = len([x for x in told if x])
-    result("17 the power is cut, no key ever: our home says how often more", "PASS" if page == 4 and left == 2 and not told[0] else "FAIL", f"the page came at start {page or 'none'}; said at the starts before: {told}")
+    result("17 the power is cut, no key ever: our home says how often more", "PASS" if page == 4 and left == 2 and not told[0] else "FAIL", f"at start {page or 'none'} {straight or 'our page'} came; said at the starts before: {told}")
     if not page:
         return
     t = time.monotonic()
@@ -56,14 +63,24 @@ def later():
     good = not f.startswith(HOME) and not front().startswith(HOME)
     look = shot("17-own-home")
     result("17 ... and then the TV's own home opens by itself", "PASS" if good and not blank(look) else "FAIL", f"after {took:.0f} s {f}, then {front()}; the page said {' / '.join(words_)[:300]}")
-    go_home()   # somebody presses Home after all: ours is still the home, and the page asks again before anything
+    go_home()   # somebody presses Home after all
     time.sleep(6)
     f = front()
     shot("17-home-again")
-    key("DPAD_CENTER")
+    out(f"am start -W -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER -n {HOME_ACT}", 60)   # the remote lives again: UrTV opened from its tile, one key, and the next start is ours again
     time.sleep(8)
-    g = front()
-    result("17 ... and a remote that lives again opens ours", "PASS" if "RescueActivity" in f and g.startswith(HOME + "/.MainActivity") and not said() else "INFO", f"Home opened {f}; OK there opened {g}; HOME resolves to {resolves()}, state {dl.trust()[0]}")
+    key("DPAD_DOWN")
+    time.sleep(5)
+    adb("reboot")
+    if wait_boot() is None:
+        return
+    if STATE.get("bridge"):
+        adbbridge.up()
+    ok, g = dl.ours_in_front(90)
+    time.sleep(28)
+    shot("17-lives-again")
+    words2 = said()
+    result("17 ... and with a remote that lives again the next start is ours, with no such words", "PASS" if ok and not words2 else "FAIL", f"Home opened {f} before; after one key on UrTV and a restart {g}, said {words2}, state {dl.trust()[0]}")
 
 
 def nothing():
