@@ -46,7 +46,7 @@ psb = psb[:psb.index("\n    }\n")]
 rf = eng[eng.index("Result restoreFactory()"):]
 ms = eng[eng.index("Result migrateStockHome()"):eng.index("Result migrateStockNoJournal()")]
 check("every place that turns the stock home back on disarms the alias right after (the put-back, the one-press restore, the migrations)",
-      psb.index('e.run("pm enable " + stockPkg);') < psb.index("e.run(RescueHome.DISARM);") and "sh.run(RescueHome.DISARM); }" in rf
+      psb.index('e.run("pm enable " + p);') < psb.index("e.run(RescueHome.DISARM);") and "sh.run(RescueHome.DISARM); }" in rf
       and "sh.run(RescueHome.DISARM);" in ms and "sh.run(RescueHome.DISARM);" in eng[eng.index("Result migrateStockNoJournal()"):eng.index("// ---- 4.4: the Home key")])
 rs = text(ROOT / "optimize/restore.sh")
 check("the PC's restore (and reset, through it) disarms the alias right after the stock home is back",

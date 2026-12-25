@@ -147,7 +147,7 @@ public class SetupActivity extends Activity {
 
     /** «ريموتي ما يشتغل»: in the trial it ends the trial (the TV's own home comes back); else the rescue's page, which asks first */
     private void deadRemote() {
-        if (HomeTrial.LIVE.live()) { HomeTrial.LIVE.no(); return; }
+        if (HomeTrial.LIVE.stage() != HomeTrial.Stage.NONE) { HomeTrial.LIVE.no(); return; }   // (said already, and being put back: nothing more to ask)
         // with a family PIN set, the PIN first: the page gives the TV's own home and settings back (a child could leave kids mode with it)
         SetupGate.guard(this, () -> RescueActivity.open(this), () -> { });
     }

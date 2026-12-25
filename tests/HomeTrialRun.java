@@ -264,12 +264,14 @@ public final class HomeTrialRun {
      * ours; «السماح» without «دائماً»: no other connection could put it right. {@code covers}: how many looks find our page there although nobody asks for it any more (it was on its way)
      */
     static final class Covered extends World {
-        int covers, starts; boolean askedBack;
+        int covers, starts, ended; boolean askedBack, cutNow;
         Covered(SetupEngineRun.FakeTv tv, int covers) { super(Kind.FINE, Cut.NONE, 0, tv, new Disk(HomeTrust.State.NONE)); this.covers = covers; oneConnection = true; }
         private boolean giving() { return trust().state == HomeTrust.State.FAILED; }
         @Override SetupEngine.Shell shell() {
             final SetupEngine.Shell to = super.shell();
             return cmd -> {
+                if (giving() && cutNow) throw new IOException("Connection reset");
+                if (giving() && cmd.equals("pm enable " + tv.stockPkg) && !tv.off.contains(tv.stockPkg)) ended++;   // Android ends the TV's own home, which is in front
                 if (giving() && cmd.startsWith("am start -a android.intent.action.MAIN -c android.intent.category.HOME")) starts++;
                 if (giving() && cmd.startsWith("dumpsys activity activities")) {
                     askedBack |= runner.takeReopen(store);   // our home was in front for a moment: does it open the setup's page again?
@@ -309,17 +311,19 @@ public final class HomeTrialRun {
         w.store.put("home-switch.json", "{\n  \"state\": \"done\",\n  \"stock\": \"" + tv.stockPkg + "/.home.HomeActivity\",\n  \"role_holder_before\": \"" + tv.stockPkg + "\"\n}\n");
         return w;
     }
-    static String covered(int covers) {
+    static String covered(int covers, boolean cut) {
         SetupEngineRun.FakeTv tv = SetupEngineRun.tv(); tv.roleHolder = tv.stockPkg;
-        Covered w = new Covered(tv, covers); w.mouseSaysNo = true;
+        Covered w = new Covered(tv, covers); w.mouseSaysNo = true; w.cutNow = cut;
         w.run();
-        return w.result.status + " " + w.trust().get("why") + " role=" + (tv.roleHolder.equals(tv.stockPkg) ? "stock" : tv.roleHolder) + " owed=" + w.trust().owed() + " starts=" + w.starts + " page=" + w.runner.takeReopen(w.store) + " live=" + w.trial.live();
+        String page = " page=" + w.runner.takeReopen(w.store) + " live=" + w.trial.live() + " next=" + (w.trial.takeHand() && w.trial.live());   // a trial after it has its page
+        if (cut) return "error=" + w.error + page;
+        return w.result.status + " " + w.trust().get("why") + " role=" + (tv.roleHolder.equals(tv.stockPkg) ? "stock" : tv.roleHolder) + " owed=" + w.trust().owed() + " starts=" + w.starts + " ended=" + w.ended + page;
     }
     static boolean oursHolds(World w) { return w.tv.home().startsWith("sa.urtv.home/"); }
 
     /** what Codex's review of the first round asked for: one writer, late words, the rescue killed, a debt that stays, a pick by hand */
     static void more() {
-        line("COVERED " + covered(0) + " / " + covered(2) + " / " + covered(9));
+        line("COVERED " + covered(0, false) + " / " + covered(2, false) + " / " + covered(9, false) + " / " + covered(0, true));
         // an alarm of a trial that passed, and of an older one while a new one lives
         World p = world(Kind.FINE, Cut.NONE, 0); p.run();
         String passed = p.trust().get("id"), before = p.store.get(HomeTrust.FILE); int cmds = p.tv.log.size();
