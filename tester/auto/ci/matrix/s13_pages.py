@@ -158,7 +158,7 @@ def dialogs(section):
         last = now
         if still >= 2:
             break
-    result(f"13 settings {section}: its questions", "INFO", f"{got} photographed")
+    result(f"13 settings {section}: its questions", "INFO", f"{got} photographed; memory: screensaver {pss(SAVER)} MB")
 
 
 CLUBS = ("136013:Al-Hilal", "136022:Al-Nassr", "136018:Al-Ittihad")
@@ -315,6 +315,11 @@ def run():
                 result(f"13 settings {s}", "SKIP", "no time left")
                 continue
             dialogs(s)
+        out(f"am start -W -n {HOME_ACT}", 60)   # does it give back what forty minutes of questions took? (165 to 177 MB in the rounds 35 to 37)
+        time.sleep(20)
+        out(f"am send-trim-memory {SAVER} COMPLETE")
+        time.sleep(5)
+        result("13 after the questions", "INFO", f"memory: screensaver {pss(SAVER)} MB behind the home, the memory asked back")
     words = sorted({t for v in SEEN.values() for t in v})
     with open(f"{OUT}/words.txt", "w", encoding="utf-8") as f:
         f.write("\n".join(words))
