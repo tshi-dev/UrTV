@@ -1940,7 +1940,11 @@ const LEVANT_MONTHS = {'يناير':'كانون الثاني', 'فبراير':'�
   'يوليو':'تموز', 'أغسطس':'آب', 'سبتمبر':'أيلول', 'أكتوبر':'تشرين الأول', 'نوفمبر':'تشرين الثاني', 'ديسمبر':'كانون الأول'};
 const LEVANT_RE = new RegExp(Object.keys(LEVANT_MONTHS).join('|'), 'g');
 const gm = s => CONFIG.months === 'levant' ? String(s).replace(LEVANT_RE, m => LEVANT_MONTHS[m]) : s;
-const gregFmt = opts => { const f = new Intl.DateTimeFormat(GREG, opts); return {format: d => gm(f.format(d))}; };   // a Gregorian date with a month name
+// R-942 one of each, kept: a formatter holds about 32 KB outside the script's own memory, which the browser does not count, so it is in no hurry to give it back. One made at every
+// tick (36 a minute) was the screensaver's 1.1 MB a minute on a real TV. No «new Intl.» in anything that runs more than once
+const DTF = {};
+const dtf = (loc, opts) => { const k = loc + JSON.stringify(opts); return DTF[k] || (DTF[k] = new Intl.DateTimeFormat(loc, opts)); };
+const gregFmt = opts => { const f = dtf(GREG, opts); return {format: d => gm(f.format(d))}; };   // a Gregorian date with a month name
 const FMT_DAY_MONTH = gregFmt({timeZone:CONFIG.timezone,weekday:'long',day:'numeric',month:'long'});   // «السبت ٢٤ أكتوبر»
 const FMT_WEEKDAY = new Intl.DateTimeFormat(GREG,{timeZone:CONFIG.timezone,weekday:'long'});
 const hmParts = d => FMT_HM.formatToParts(d).reduce((a,x)=>(a[x.type]=x.value,a),{});
@@ -2084,9 +2088,9 @@ function tickDates(){
     }).format(now));
   }catch(e){}
   if(CONFIG.dateNum) try{
-    const n = (c, d) => { if(c !== 'gregory'){ const t = hijriOf(d); return ar(('0' + t.d).slice(-2) + '/' + ('0' + t.m).slice(-2) + '/' + t.y); } const p = new Intl.DateTimeFormat('en-u-ca-' + c + '-nu-latn', {timeZone: CONFIG.timezone, day:'2-digit', month:'2-digit', year:'numeric'})
+    const n = (c, d) => { if(c !== 'gregory'){ const t = hijriOf(d); return ar(('0' + t.d).slice(-2) + '/' + ('0' + t.m).slice(-2) + '/' + t.y); } const p = dtf('en-u-ca-' + c + '-nu-latn', {timeZone: CONFIG.timezone, day:'2-digit', month:'2-digit', year:'numeric'})
       .formatToParts(d).reduce((a, x) => (a[x.type] = x.value, a), {}); return ar(p.day + '/' + p.month + '/' + parseInt(p.year)); };
-    const wd = new Intl.DateTimeFormat(GREG, {timeZone: CONFIG.timezone, weekday:'long'}).format(now) + '، ';
+    const wd = dtf(GREG, {timeZone: CONFIG.timezone, weekday:'long'}).format(now) + '، ';
     setText(document.getElementById('hijri'), wd + n('islamic-umalqura', hijriAt(now)) + ' هـ');
     setText(document.getElementById('greg'), wd + n('gregory', now));
   }catch(e){}
@@ -2343,7 +2347,8 @@ function shortRemaining(ms){
 }
 
 function isFriday(){
-  return new Intl.DateTimeFormat('en-US',{timeZone:CONFIG.timezone,weekday:'short'}).format(new Date()) === 'Fri';
+  const p = riyadhParts();   // R-942: asked every 3 s by the adhan's bar
+  return new Date(Date.UTC(p.y, p.mo - 1, p.d)).getUTCDay() === 5;
 }
 function prayerName(x){ return x.key === 'Dhuhr' && isFriday() ? 'الجمعة' : x.name; }
 
@@ -3739,7 +3744,7 @@ function slotNow(){
 }
 const slotBlock = (big, sub, when) => `<div class="mblock"><div class="big"><span>${big}</span></div>`
   + (sub ? `<div class="sub${when ? ' when' : ''}">${sub}</div>` : '') + '</div>';
-const dayName = d => new Intl.DateTimeFormat(GREG, {timeZone:'UTC', weekday:'long'}).format(d);
+const dayName = d => dtf(GREG, {timeZone:'UTC', weekday:'long'}).format(d);
 
 // the HTML for a slot; null = nothing to say, keep what was shown last
 function slotHTML(s){
@@ -4073,7 +4078,7 @@ function renderWeekPage(card, animate){
     rows.push(WEEK_POOL[(start + i) % WEEK_POOL.length]);
   }
   setHTML(ul, rows.map(o=>{
-    const dt = o.date ? new Intl.DateTimeFormat(GREG,{timeZone:CONFIG.timezone,weekday:'short'}).format(new Date(o.date+'T12:00:00Z')) : '';
+    const dt = o.date ? dtf(GREG,{timeZone:CONFIG.timezone,weekday:'short'}).format(new Date(o.date+'T12:00:00Z')) : '';
     return `<li><span>${esc(o.name)}</span>`
          + (o.ep?`<span class="ep">${ar(o.ep)}</span>`:'')
          + (o.rating ? `<span class="rt">${ar(o.rating.toFixed(1)).replace('.', LATIN ? '.' : '٫')}</span>` : '')
@@ -5000,7 +5005,7 @@ function forecastRows(){
   const lo = Math.min(...days.map(d => d.lo)), span = Math.max(1, Math.max(...days.map(d => d.hi)) - lo);   // the bar's scale: the days shown
   return days.map(d => {
     const day = d.date === today ? 'اليوم' : d.date === tomorrow ? 'غداً'
-      : new Intl.DateTimeFormat(GREG, {timeZone:'UTC', weekday:'long'}).format(new Date(d.date + 'T12:00:00Z'));
+      : dayName(new Date(d.date + 'T12:00:00Z'));
     const a = (d.lo - lo) / span * 100, b = (d.hi - d.lo) / span * 100;
     return `<li class="fc"><span>${day}</span><span class="wxi">${wxIcon(d.code, false)}</span><span class="ep">${WX_CODES[d.code] || ''}</span>`
          + `<span class="lo">${ar(Math.round(d.lo))}°</span><span class="rg"><i style="--s:${a.toFixed(0)}%;width:${b.toFixed(0)}%"></i></span><span class="hi">${ar(Math.round(d.hi))}°</span></li>`;
