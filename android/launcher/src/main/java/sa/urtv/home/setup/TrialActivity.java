@@ -100,7 +100,7 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
         int s = HomeTrial.LIVE.secondsLeft();
         String left = s <= 0 ? "" : s / 60 + ":" + (s % 60 < 10 ? "0" : "") + s % 60;
         clock.setText(left.isEmpty() ? "" : digits(shown == HomeTrial.Stage.ASK ? S.t("ننتظرك %s", left) : shown == HomeTrial.Stage.WAIT || shown == HomeTrial.Stage.WORKING ? S.t("باقي %s", left)
-            : S.t("ما خلصت التجربة؟ عادي، شاشتك ترجع زي ما كانت وحدها بعد %s", left)));
+            : S.t("ريموتك ما يشتغل؟ لا تضغط شي، شاشتك الأصلية ترجع وحدها بعد %s", left)));
         if (more == null) return;
         boolean can = HomeTrial.LIVE.moreLeft();
         more.setVisibility(can ? View.VISIBLE : View.GONE);
@@ -166,11 +166,11 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
                 col.addView(text(S.t("لحظة…"), 30));
                 break;
         }
-        clock = text("", 14);
+        clock = text("", 17);   // R-1022: what a dead remote needs to know is as big as the rest
         col.addView(clock);
         if (s != HomeTrial.Stage.ASK && s != HomeTrial.Stage.WORKING) {
             more = button(S.t("أبي وقت أكثر"), v -> { HomeTrial.LIVE.more(); time(); });
-            Button dead = button(S.t("ريموتي ما يشتغل"), v -> {
+            Button dead = button(S.t("رجّع الشاشة الأصلية"), v -> {   // R-1022: named for what it does; the one with a dead remote presses nothing
                 long now = SystemClock.uptimeMillis();
                 if (now - okAt < OK_CLICK_MS && now - shownAt < STRAY_MS) return;   // keys still on their way from the squares, on a page that just came: not a word of the person's (a mouse always counts)
                 HomeTrial.LIVE.no();
@@ -182,7 +182,7 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
                 grid.setNextFocusDownId(MORE);   // one arrow too many under the squares: the harmless button first
                 more.setNextFocusUpId(SQUARES); dead.setNextFocusUpId(SQUARES);   // and the squares again from both
             }
-            if (first == null) {   // «اضغط زر الرئيسية» and «انتظر دقيقة»: an OK too many must not press «ريموتي ما يشتغل», so the words hold the focus and the buttons are one arrow away
+            if (first == null) {   // «اضغط زر الرئيسية» and «انتظر دقيقة»: an OK too many must not press «رجّع الشاشة الأصلية», so the words hold the focus and the buttons are one arrow away
                 first = col.getChildAt(0);
                 first.setFocusable(true);
                 first.setFocusableInTouchMode(true);

@@ -778,7 +778,7 @@ public class SettingsActivity extends Activity {
         // «إعداد تلفزيوني» (4.3.1): always there, even when UrTV is already the home, to run «جهّز كل شي» again (after a system update) or «تراجع»
         row("إعداد تلفزيوني", "شغّل الإعداد من جديد، أو رجّع اللي غيّره", R.drawable.ic_eye, new Runnable() { public void run() { openSetup("إعداد تلفزيوني"); } });
         // 4.4 (R-594): the TV's own home back, with a mouse too; the page asks first (the home's RescueActivity, opened through its setup screen)
-        row("ريموتي ما يشتغل", "رجّع شاشة التلفزيون الأصلية", R.drawable.ic_settings, new Runnable() { public void run() { openDeadRemote(); } });
+        row("رجّع شاشة التلفزيون الأصلية", "لو ما ناسبك ريموتك مع تلفزيونك", R.drawable.ic_settings, new Runnable() { public void run() { openDeadRemote(); } });
         // 4.4 «نسخة احتياطية»: every setting of both apps to a file on the TV or to the phone, and back (the home's BackupActivity)
         row("نسخة احتياطية", "احفظ إعداداتك في ملف أو في جوالك، ورجّعها", R.drawable.ic_settings, new Runnable() { public void run() { openBackup(); } });
         // «تخلّص من واجهة المصنع»: who the TV's home screen is (the launcher's FactoryActivity: the checks, two confirmations, the PIN); «رجّع واجهة المصنع» while it is on
@@ -3382,7 +3382,7 @@ public class SettingsActivity extends Activity {
     /** «إعداد تلفزيوني» is the launcher's screen; the home switch is its step, so the run is the full setup (nothing here touches the TV's settings) */
     private void openSetup(String row) { openSetup(row, false); }
 
-    private void openDeadRemote() { openSetup("ريموتي ما يشتغل", true); }
+    private void openDeadRemote() { openSetup("رجّع شاشة التلفزيون الأصلية", true); }
 
     /** R-839: a page more than one row opens is told which one it was ({@link #ROW}), and has that row's name over it */
     static final String ROW = "row";
