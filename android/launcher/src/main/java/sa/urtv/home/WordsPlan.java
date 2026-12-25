@@ -76,5 +76,12 @@ final class WordsPlan {
         return out;
     }
 
+    /**
+     * R-1026: the thin bar at the top edge before the adhan: its gold lay on the photo alone, so its pale words vanished over a pale photo and in the light look. It has a soft shade of its
+     * own under the gold (dark; cream in the light look), and with the focus, while the adhan plays, it is solid gold with dark words.
+     */
+    static int strip(boolean light, boolean held) { return held ? 0xE6DCB86F : TvosPlan.over(light ? 0xB3FFF9EC : 0xB80F0E14, 0x57DCB86F); }
+    static int stripInk(boolean light, boolean held) { return held || light ? 0xFF1A1408 : 0xFFFFE9B8; }
+
     private static int clamp(int v, int most) { return Math.max(0, Math.min(most, v)); }
 }

@@ -1135,12 +1135,8 @@ public class MainActivity extends Activity {
         adhanBar = text(12, "sans-serif-medium", 0xFFFFE9B8);
         adhanBar.setGravity(Gravity.CENTER);
         adhanBar.setMaxLines(1);   // «إقامة العشاء بعد ١٣ دقيقة» is the longest: one line, even at 960×540
-        adhanBar.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0x00DCB86F, 0x57DCB86F, 0x57DCB86F, 0x00DCB86F}));
-        adhanBar.setOnFocusChangeListener((v, focused) -> {   // the bar is focusable only while the adhan plays: it lights up when OK would stop it
-            v.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                    focused ? new int[]{0x00DCB86F, 0xB3DCB86F, 0xB3DCB86F, 0x00DCB86F} : new int[]{0x00DCB86F, 0x57DCB86F, 0x57DCB86F, 0x00DCB86F}));
-            ((TextView) v).setTextColor(focused ? 0xFFFFFFFF : 0xFFFFE9B8);
-        });
+        adhanBar.setOnFocusChangeListener((v, focused) -> paintAdhanBar());   // the bar is focusable only while the adhan plays: it lights up when OK would stop it
+        paintAdhanBar();
         adhanBar.setVisibility(View.GONE);
         root.addView(adhanBar, new FrameLayout.LayoutParams(-1, dp(26), Gravity.TOP));
         duaCard = new DuaCard(this);
@@ -5741,6 +5737,7 @@ public class MainActivity extends Activity {
         for (View c : dockCards) { GradientDrawable r = ringByCard.get(c); if (r != null) r.setStroke(trayRingW(), trayRing()); }
         if (homeCard != null) { homeCard.look(lookNow); homeCard.light(light); if (stage() != null) homeCard.light(cardsLight); if (resumed) homeCard.refresh(); }   // the cards' page takes the new material now (its address changed), not at the next return   // the football home's widgets: the same light or dark glass
         updateNetIcon();   // its colour is the look's secondary ink
+        paintAdhanBar();
     }
 
     // ---------------------------------------------------------------- «الوضع البسيط» (CleanMode)
@@ -6370,6 +6367,13 @@ public class MainActivity extends Activity {
         updateSleepPill();
         applyClean();   // «الوضع البسيط» (a mask over what the settings above just applied)
         drawnWith = ownSettings();
+    }
+
+    /** R-1026: the bar's gold and its words as the look and the focus want them (WordsPlan.strip): its words read over any photo */
+    private void paintAdhanBar() {
+        int mid = WordsPlan.strip(lightNow, adhanBar.isFocused());
+        adhanBar.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{mid & 0xFFFFFF, mid, mid, mid & 0xFFFFFF}));
+        adhanBar.setTextColor(WordsPlan.stripInk(lightNow, adhanBar.isFocused()));
     }
 
     /** Once a minute with the clock: the bar before the adhan shows in the last 10 minutes, and until the iqama. */

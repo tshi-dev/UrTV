@@ -130,7 +130,7 @@ html.hero li.hf .brk,html.hero li.hf .brk span{overflow-wrap:break-word!importan
 html.hero li.hf .hs .cfg{display:inline-block;-webkit-margin-start:calc(24*var(--u));margin-inline-start:calc(24*var(--u));vertical-align:middle}html.hero li.hf .cfg svg{display:block;width:calc(160*var(--u));height:calc(40*var(--u));overflow:visible;fill:none;stroke:#6fe39a;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}html.hero li.hf .cfg.dw svg{stroke:#ff9a8f}
 html.hero li.hf .hdot{font-size:0}
 html.hero li.hf .hdot::before{content:'';display:inline-block;width:calc(5*var(--u));height:calc(5*var(--u));margin:0 calc(9*var(--u));border-radius:50%;background:currentColor;vertical-align:calc(8*var(--u))}
-html.hero li.hf .hx{display:flex;margin-top:calc(18*var(--u));width:max-content}
+html.hero li.hf .hx{display:flex;align-items:flex-end;margin-top:calc(18*var(--u));width:max-content}
 html.hero li.hf .hx > div{flex:0 0 auto;-webkit-margin-start:calc(44*var(--u));margin-inline-start:calc(44*var(--u));opacity:.9;text-align:start}
 html.hero li.hf .hx.near > div{-webkit-margin-start:calc(30*var(--u));margin-inline-start:calc(30*var(--u))}
 html.hero li.hf .hx > div:first-child{-webkit-margin-start:0;margin-inline-start:0}   
@@ -138,8 +138,7 @@ html.hero li.hf .hx span,html.hero li.hf .hx b{overflow:visible!important;text-o
 html.hero .mid .week.stocks{padding:0!important}
 html.hero li.hf .hx span{display:block;font-weight:400;font-size:calc(24*var(--u));line-height:1.25;white-space:nowrap}
 html.hero li.hf .hx b{display:block;font-weight:500;font-size:calc(30*var(--u));line-height:1.25;margin-top:calc(4*var(--u));white-space:nowrap}
-html.hero li.hf .hx .on{opacity:1}
-html.hero li.hf .hx .on b{padding-bottom:calc(6*var(--u));border-bottom:calc(3*var(--u)) solid #fff}
+html.hero li.hf .hx.pick > div{opacity:.8}html.hero li.hf .hx.pick b{font-weight:400}html.hero li.hf .hx.pick .on{opacity:1}html.hero li.hf .hx.pick .on b{font-weight:500;font-size:calc(34*var(--u));margin-top:calc(-1*var(--u))}
 html.hero .week.cfalb > .hd{display:block!important;font-weight:500;font-size:calc(28*var(--u));line-height:1.35;color:#fff;opacity:.88;padding:0!important;margin:0 0 calc(14*var(--u))!important;text-align:start}
 html.hero .week.cfalb > ul{width:calc(560*var(--u));height:calc(315*var(--u))!important}
 html.hero .week.cfalb li.alb{position:static!important;display:block!important;width:100%;height:100%!important;padding:0!important;margin:0!important;border:0!important;background:none!important}
@@ -732,7 +731,7 @@ background:#25292F;color:#EEF0F2;border:1px solid rgba(255,255,255,.16);border-r
 .du-h{display:flex;align-items:baseline;gap:.83vw;gap:clamp(8px,.83vw,16px)}.du-h .rm-t{font-size:1.35em}#du-s{flex:1}   
 .du-x{margin-top:.2em;font-size:1.42em;line-height:1.9;text-wrap:pretty}
 html.nt body{--sand:#C9C1B4;--dim:#B8B0A3;--gold:#C9C1B4;--gold-2:#C9C1B4;--gold-3:#C9C1B4;--gold-hi:#C9C1B4;--gold-rgb:201,193,180;--hink:#C9C1B4;--hsub:#B8B0A3;--hacc:#C9C1B4;--haccrgb:201,193,180}
-html.nt.hero .week li.hf,html.nt.hero .week.cfalb > .hd{color:#C9C1B4!important}html.nt.hero li.hf .hx .on b{border-bottom-color:#C9C1B4}
+html.nt.hero .week li.hf,html.nt.hero .week.cfalb > .hd{color:#C9C1B4!important}
 html.nt body .clock,html.nt body .clock .d,html.nt body .m span:not(.delta),html.nt body .subline,html.nt body .subline span,html.nt body #wx-temp,html.nt body .quote,html.nt body .quote .qt,html.nt body .src,html.nt body .big,html.nt body .big .num,html.nt body #prayer-count .sub,html.nt body #prayer-count b{color:#C9C1B4}
 html.nt[class*="sd-"] .clock,html.nt .sd-line,html.nt .sd-line .n,html.nt .sd-line .n b,html.nt .sd-big-d,html.nt .sd-fdate,html.nt .sd-verse,html.nt .sd-verse .o,html.nt .sd-verse .s,html.nt .sd-dl .p,html.nt .sd-dl .p i,html.nt .sd-dl .p.next b,html.nt .sd-dl .p.next i,html.nt .sd-dl .right,
 html.nt .sd-bar,html.nt .sd-bar .c b,html.nt .sd-bar .one .k,html.nt .sd-bar .one .r,html.nt .sd-wx,html.nt .sd-wx span{color:#C9C1B4}
@@ -4099,7 +4098,7 @@ let f;
 try{ f = heroForm(c); }catch(e){ f = {l: PANEL_TITLE[c.eff] || '', m: 'No data right now', s: [], x: []}; }
 const s = f.s.filter(Boolean).join(HDOT), x = f.x.filter(p => p && p.k && p.v).slice(0, 5);
 const html = `<li class="hf"><div class="hl" dir="auto">${heroText(f.l)}</div><div class="hm${f.t ? ' txt' : ''}${f.q ? ' quran' : ''}" dir="${f.t ? 'rtl' : 'auto'}">${f.h || esc(f.m)}</div>`
-+ (s ? `<div class="hs" dir="${hdir(s)}">${heroText(s)}${f.line ? couchFig(Object.assign({}, f.line, {c: ''})) : ''}</div>` : '') + (x.length ? `<div class="hx">${x.map(p => `<div${p.on ? ' class="on"' : ''}><span dir="${hdir(p.k)}">${esc(p.k)}</span><b dir="${hdir(p.v)}">${esc(p.v)}</b></div>`).join('')}</div>` : '') + '</li>';
++ (s ? `<div class="hs" dir="${hdir(s)}">${heroText(s)}${f.line ? couchFig(Object.assign({}, f.line, {c: ''})) : ''}</div>` : '') + (x.length ? `<div class="hx${x.some(p => p.on) ? ' pick' : ''}">${x.map(p => `<div${p.on ? ' class="on"' : ''}><span dir="${hdir(p.k)}">${esc(p.k)}</span><b dir="${hdir(p.v)}">${esc(p.v)}</b></div>`).join('')}</div>` : '') + '</li>';
 if(!setHTML(c.out, html) && c.fitW === innerWidth && c.fitted) return;
 if(!c.el.offsetParent){ c.fitted = false; return; }
 c.fitW = innerWidth;

@@ -46,6 +46,7 @@ check("snow or foam finer than the small copy still counts: the words are measur
 check("one even fade, never a spot: from the start side it only gets lighter along every line, and down every column it is darkest at the top and the foot", all(v[4] == 0 for v in shade.values()), {k: v for k, v in shade.items() if v[4]})
 check("no edge to see: no step of more than 3 of 255 from one point to the next (8 px), either way", all(v[3] <= 3 for v in shade.values()), {k: v for k, v in shade.items() if v[3] > 3})
 check("the temperature on its glass: 4.5 to 1 over any grey, and nothing under it where it reads", all(float(r[2]) >= 4.5 for r in get("pill")) and float(get("pill")[0][1]) == 0, get("pill"))
+check("R-1024: the large card with the focus: its white words read on the glass under them, in the light look too (they were white on white)", len(get("held")) == 14 and all(float(r[2]) >= 4 for r in get("held")), get("held"))
 
 ok = True
 for n, at, rtl, *d in get("dots"):
@@ -66,6 +67,8 @@ check("no timer while a key was just pressed, the card has the focus, the home i
       and "if (!gone && front && animations && n > 1 && !target.hasFocus()) ui.postDelayed(turning, TvosPlan.TURN_MS);" in cards and "homeCard.keyed()" in main)
 hide = cut(cards, "private void hide()", "    }\n")
 check("a card that goes takes no focus with it, and its arrows lead nowhere (Android 8.0 goes round for ever)", hide.index("target.hasFocus()") < hide.index("HomeCard.pointNowhere(target);") < hide.index("View.GONE") < hide.index("home.lost()"))
+check("R-1025: no line under the one that counts (the prayer that is next, the game after): it is bigger and brighter than its neighbors",
+      "html.hero li.hf .hx.pick .on b{font-weight:500;font-size:calc(34*var(--u))" in page and "border-bottom" not in "".join(l for l in page.splitlines() if ".hx.pick" in l or ".hx .on" in l))
 gone = cut(cards, "void remove()", "    }\n")
 check("the same when the page goes or the look changes", gone.index("target.hasFocus()") < gone.index("HomeCard.pointNowhere(target);") < gone.index("parent.removeView(target)") < gone.index("home.lost()"))
 check("an answer of the page after it is gone, or an older one, does nothing", "if (!gone && g == asked) said(v);" in cards)
