@@ -211,9 +211,7 @@ public final class SetupHook {
 
     /** R-1001: the end page's facts as they are now; reads files and asks Android, so never on the UI thread */
     static EndFacts endFacts(Context c) {
-        String list = null;
-        try { list = android.provider.Settings.Secure.getString(c.getContentResolver(), android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES); } catch (RuntimeException ignored) { }
-        return new EndFacts(oursIsDefault(c), oursWanted(c), extrasBound(c), sa.urtv.home.Extras.installed(c), WatchList.has(list, sa.urtv.home.ExtrasWords.SERVICE), stillOff(c));
+        return new EndFacts(oursIsDefault(c), oursWanted(c), extrasBound(c), sa.urtv.home.Extras.installed(c), sa.urtv.home.A11yHeal.listed(c), stillOff(c));
     }
 
     /** how many of the apps we turned off are off now: our list may still name one that is back on (seen after a give-back on Android 9); one this app may not see counts as the list says */

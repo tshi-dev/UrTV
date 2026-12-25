@@ -27,7 +27,7 @@ check("R-1001: the end page reads its facts on a thread, never with the page", "
 check("R-1001: the page's first sentence and its home row ask more than Android's name for Home", "SetupHook.oursIsDefault(this) || SetupHook.oursWanted(this)" in act and "f.ours(missed)" in end and "oursIsDefault" not in end)
 check("R-1001: looked at again while the page is in front, and at once when it comes back", "left > 0 ? 1000 : 5000" in end and "!resumedNow" in end and "if (endLook != null) endLook.run();" in body(act, "@Override protected void onResume() {")
       and "RESULT_RECHECK = 10;" in act and "endLook = null;" in body(act, "private void clear() {"))
-check("R-1001: the apps' row is one of them (the rescue may have given all back)", "apps.setText(f.off == 0 ?" in end and "stillOff(c)" in body(hook, "static EndFacts endFacts(Context c) {") and "getApplicationInfo(p, 0).enabled) n++;" in body(hook, "private static int stillOff(Context c) {"))
+check("R-1001: the apps' row is one of them (the rescue may have given all back)", "apps.setText(f.off == 0 ?" in end and "stillOff(c)" in body(hook, "static EndFacts endFacts(Context c) {") and "A11yHeal.listed(c)" in body(hook, "static EndFacts endFacts(Context c) {") and "getApplicationInfo(p, 0).enabled) n++;" in body(hook, "private static int stillOff(Context c) {"))
 check("R-1001: «كل شي اشتغل» never stands beside an add-on that stopped", 'fine.setText(stopped && (ours || f.wanted) ? S.t("باقي شي واحد: ' in end and ": fineWords);" in end)
 check("R-1002: one floor for the WebView: the setup's, the computer's and the page's own test say 58", "MIN_WEBVIEW = 58" in eng and re.search(r"^MIN_WEBVIEW = 58$", (ROOT / "optimize/precheck.py").read_text(encoding="utf-8"), re.M)
       and "chrome58.tsv" in (ROOT / "tests/old_webview.test.mjs").read_text(encoding="utf-8"))
@@ -76,8 +76,7 @@ for key, want, words in (
         ("no-addon", "true/false", "no add-on on the TV: nothing said of it"),
         ("webview", "true false false", "R-1002: «waiting for an update» only for the reason that asks for one, not for a TV that did not say its version"),
         ("back", "0", "it came back: the count starts again"),
-        ("ends", "fine/true/0 fine/false/1 bad/false/2 bad/false/2 fine/false/2 fine/false/1", "R-1004: only the ticked apps failed: the setup is done, with a word about them; any other step that failed stays «ما خلصنا»"),
-        ("list", "true false false false true true", "the list of services is read whether Android wrote a name long or short")):
+        ("ends", "fine/true/0 fine/false/1 bad/false/2 bad/false/2 fine/false/2 fine/false/1", "R-1004: only the ticked apps failed: the setup is done, with a word about them; any other step that failed stays «ما خلصنا»")):
     check(words, g.get(key) == want, g.get(key, run.stderr[-600:]))
 print("\nall end page checks passed" if not failed else f"\n{failed} failed")
 sys.exit(1 if failed else 0)

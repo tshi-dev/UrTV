@@ -3,7 +3,7 @@ package sa.urtv.home.setup;
 import java.util.ArrayList;
 import java.util.List;
 
-/** tests/setup_end_test.py: what the setup's end page says, on a plain JVM (EndFacts, SetupRunner.endOf, WatchList.has). */
+/** tests/setup_end_test.py: what the setup's end page says, on a plain JVM (EndFacts, SetupRunner.endOf). */
 public final class EndFactsRun {
     private static EndFacts f(boolean named, boolean wanted, boolean bound, boolean extras, boolean on) { return new EndFacts(named, wanted, bound, extras, on, 0); }
 
@@ -34,7 +34,5 @@ public final class EndFactsRun {
         System.out.println("webview " + SetupEngine.asksWebView(a[0]) + " " + SetupEngine.asksWebView(a[1]) + " " + SetupEngine.asksWebView(null));   // the engine's own two reasons
         SetupRunner.State ok = SetupRunner.State.DONE, no = SetupRunner.State.FAILED, left = SetupRunner.State.SKIPPED;
         System.out.println("ends " + end(ok, ok, ok) + " " + end(ok, no, ok) + " " + end(no, no, ok) + " " + end(ok, no, no) + " " + end(ok, no, left) + " " + end(ok, left, ok));
-        String s = "sa.urtv.extras/sa.urtv.home.ExtrasA11yService", other = "a.b/.C";
-        System.out.println("list " + WatchList.has(other + ":" + s, s) + " " + WatchList.has(other, s) + " " + WatchList.has(null, s) + " " + WatchList.has("null", s) + " " + WatchList.has("a.b/a.b.C", other) + " " + WatchList.has("a.b/.C:x.y/.Z", "x.y/x.y.Z"));
     }
 }
