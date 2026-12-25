@@ -26,7 +26,7 @@ public class EngineGameActivity extends PartyActivity {
 
     @Override protected String lastId() { String g = getIntent() == null ? null : getIntent().getStringExtra("game"); return g == null ? null : "e:" + g; }   // the hub lists it as «e:game» (QuizGamesActivity): the focus finds it again
     @Override protected String id() { String g = getIntent() == null ? null : getIntent().getStringExtra("game"); return "e-" + (g == null ? "none" : g); }
-    @Override protected String gameName() { return def == null ? "" : def.name.get(en); }
+    @Override protected String gameName() { return def == null ? "" : def.name.get(S.en()); }   // asked twice for the phones, once in each language
     @Override protected boolean inPlay() { return screen == Screen.ASK || screen == Screen.REVEAL || screen == Screen.BOARD; }
 
     @Override protected void onCreate(Bundle b) {
