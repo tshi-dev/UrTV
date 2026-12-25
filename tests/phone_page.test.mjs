@@ -607,8 +607,10 @@ for (const fonts of ['stub', 'missing']) await T(`fonts ${fonts}`, async () => {
 // ---- on/off: the owner's choice I (notes/settings-proto/v5-toggle-I.png): no switch; on = three DGA-green triangles and «مفعّل» in green,
 // off = «متوقف» in the dim colour and no triangles; still the real checkboxes, 48 px to tap
 for (const scheme of ['dark', 'light']) await T(`switches ${scheme}`, async () => {
-  const tv = { short: false };   // what the TV says; the page draws the switches from it
-  const S = await boot({ w: 390, h: 844, scheme, state: () => NEW({ adhan: { on: true, voice: 1, fajr_voice: 2, short: tv.short, stopkey: true, volume: 60 } }) });
+  let S = null;
+  // what the TV says; the page draws the switches from it. Like the real TV it keeps the value before it answers /api/set
+  const tv = { get short() { return S !== null && posts(S, '/api/set').some(r => r.body && r.body.adhan_short === true); } };
+  S = await boot({ w: 390, h: 844, scheme, state: () => NEW({ adhan: { on: true, voice: 1, fajr_voice: 2, short: tv.short, stopkey: true, volume: 60 } }) });
   const { p } = S;
   await tab(S, 'settings');
   if (scheme === 'light') await p.click('#theme');
@@ -633,7 +635,7 @@ for (const scheme of ['dark', 'light']) await T(`switches ${scheme}`, async () =
   const sets = posts(S, '/api/set').length;
   await p.locator('#aShort').click();
   const sent = await until(() => posts(S, '/api/set').length > sets && posts(S, '/api/set').pop().body.adhan_short === true);
-  tv.short = true; await sleep(1200);
+  await sleep(1200);
   const tapped = await look('aShort');
   check(`switches ${theme}: a tap sends the change, and it turns on: the triangles and «مفعّل»`, sent && tapped.checked && tapped.mark === 'visible' && tapped.word === '"مفعّل"',
     JSON.stringify(tapped) + JSON.stringify(posts(S, '/api/set').map(r => r.body)));
