@@ -14,7 +14,7 @@ import java.util.Calendar;
 /**
  * The glass look's backdrop for this app's screens (the settings): the home app makes it once per photo and lends it through its
  * GlassProvider (signature permission sa.urtv.home.READ_GLASS). Read once per photo into one bitmap for the whole process; an
- * older home app, or none yet, gives the look's solid colour.
+ * older home app, or none yet: Riyadh in the evening, which comes with this app (R-980: such a page stood on a plain colour).
  */
 final class GlassSource {
     private GlassSource() { }
@@ -54,8 +54,8 @@ final class GlassSource {
         }
         long had;
         synchronized (GlassSource.class) {
-            if (ok) { scrimDark = sd; scrimLight = sl; homeLight = hl; bounded = hasBounds; if (hasBounds) { hi = hHi; lo = hLo; } }
-            had = cachedStamp;
+            if (ok) { scrimDark = sd; scrimLight = sl; homeLight = hl; if (stamp != 0) { bounded = hasBounds; if (hasBounds) { hi = hHi; lo = hLo; } } }
+            had = cached == null ? -1 : cachedStamp;
         }
         if (stamp == had) return;
         Bitmap bm = null;
@@ -64,9 +64,23 @@ final class GlassSource {
                 bm = in == null ? null : BitmapFactory.decodeStream(in);
             } catch (java.io.IOException | RuntimeException ignored) { }
         }
+        int[] own = null;
+        if (bm == null) try {   // none of the home's: ours, made as the home makes its own
+            Bitmap small = PhotoGround.small(c, PhotoGround.DUSK);
+            if (small != null) {
+                int w = GlassStyle.W * 2, h = GlassStyle.H * 2;
+                int[] px = new int[w * h];
+                Bitmap.createScaledBitmap(small, w, h, true).getPixels(px, 0, w, 0, 0, w, h);
+                px = GlassStyle.blur(GlassStyle.downscale(px, w, h), GlassStyle.W, GlassStyle.H);
+                own = GlassStyle.bounds(px);
+                bm = Bitmap.createBitmap(px, GlassStyle.W, GlassStyle.H, Bitmap.Config.ARGB_8888);
+                stamp = 0;
+            }
+        } catch (java.io.IOException | RuntimeException | OutOfMemoryError e) { /* the look's solid colour */ }
         synchronized (GlassSource.class) {
             cached = bm;
             cachedStamp = bm == null ? 0 : stamp;
+            if (own != null) { bounded = true; hi = own[0]; lo = own[1]; }
         }
     }
 

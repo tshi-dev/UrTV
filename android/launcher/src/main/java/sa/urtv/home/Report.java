@@ -88,6 +88,12 @@ public final class Report {
         return null;
     }
 
+    /** R-982: the side of a code of so many squares in this room: each square the same whole number of pixels, with no idle white round it (it filled 60 % of its place on a 720 lines TV) */
+    static int side(int squares, int room) {
+        int n = squares + 8;   // the four empty squares a code needs on each side
+        return room >= n ? room / n * n : room;
+    }
+
     /** Python's urllib.parse.quote(text): UTF-8, everything but letters, digits, _ . - ~ and / as %XX (upper case). */
     public static String quote(String text) {
         StringBuilder b = new StringBuilder();

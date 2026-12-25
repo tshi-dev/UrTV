@@ -28,7 +28,7 @@ import java.util.List;
  * whole and live. The looks (أشكال جاهزة) and the parts (التخطيط، الخلفية، الساعة، شكل التطبيقات) are here; the focus resting ⅓ s on one shows it
  * on the home (LOOK_PREVIEW), OK keeps it (Prefs, then LOOK_CHANGED), Back puts the saved look back. The owner's protections: nothing is saved
  * before OK; Back always ends the preview (and so does leaving this screen any way at all, onStop); the home shows each change behind its own
- * still picture (HomeLook), a cut in «الوضع الخفيف». couch-tv's compact rows and colours (CouchStyle), no pills, Arabic first.
+ * still picture (HomeLook), a cut in «الوضع الخفيف». R-981: it is light in a light home, and the home's photo is behind it and behind the home. couch-tv's compact rows and colours (CouchStyle), no pills, Arabic first.
  */
 public final class LookPanelActivity extends Activity {
     @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.wrap(b)); }   // a TV that says twice its density
@@ -41,6 +41,7 @@ public final class LookPanelActivity extends Activity {
 
     private Prefs prefs;
     private CouchStyle cs;
+    private ScrollView scroll;
     private LinearLayout list;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private Runnable pending;
@@ -68,9 +69,9 @@ public final class LookPanelActivity extends Activity {
         cs = new CouchStyle(this);
         getWindow().setBackgroundDrawableResource(android.R.color.transparent);
         FrameLayout root = new FrameLayout(this);
+        root.setLayoutDirection(Dir.layout());   // R-981: the page is built in code, so it says its direction itself (the rows ran from the left in Arabic)
         int width = getResources().getDisplayMetrics().widthPixels;
-        ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(Motion.lite(this) ? CouchStyle.VEIL_LITE : CouchStyle.VEIL);
+        scroll = new ScrollView(this);
         scroll.setVerticalScrollBarEnabled(false);
         list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
@@ -91,6 +92,8 @@ public final class LookPanelActivity extends Activity {
     // ---- the rows
 
     private void build() {
+        CouchStyle.apply(GlassSource.light(this));   // R-981: light in a light home; asked again at each build, as a look kept here may bring its own light
+        scroll.setBackgroundColor(Motion.lite(this) ? CouchStyle.VEIL_LITE : CouchStyle.SHEET);   // the settings' own veil: the home's photo, which the home shows behind itself (MainActivity.aside), is seen in it
         list.removeAllViews();
         list.addView(text("المظهر على الرئيسية", CouchStyle.TITLE, CouchStyle.WHITE, true));
         list.addView(text("وقّف على الشكل وتشوفه على الرئيسية. اختيار يثبّته، ورجوع يلغيه", CouchStyle.HINT, CouchStyle.SUB, false));
@@ -107,6 +110,11 @@ public final class LookPanelActivity extends Activity {
             lp.setMargins(cs.px(0.375f), cs.px(0.375f), cs.px(0.375f), cs.px(0.375f));
             line.addView(c, lp);
             cards.add(c);
+        }
+        for (int i = Prefs.PRESETS.length; i % 3 != 0; i++) {   // R-981: the last row keeps the others' size (one look alone was stretched over the whole width, its picture cut to a strip)
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, 1, 1f);
+            lp.setMargins(cs.px(0.375f), 0, cs.px(0.375f), 0);
+            line.addView(new View(this), lp);
         }
         list.addView(head("كل جزء وحده"));
         for (int k = 0; k < PARTS.length; k++) {
@@ -281,7 +289,7 @@ public final class LookPanelActivity extends Activity {
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, cs.px(size));
         if (color != 0) t.setTextColor(color);
         if (bold) t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        t.setTextDirection(View.TEXT_DIRECTION_LOCALE);
+        t.setTextDirection(Dir.text());
         return t;
     }
 

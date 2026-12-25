@@ -15,5 +15,8 @@ public final class SettingsReportRun {
         java.util.List<String> longer = new java.util.ArrayList<>(l);
         longer.add("Extras: " + big);
         System.out.println("cut " + Report.url(longer).equals(Report.url(l)));
+        StringBuilder sides = new StringBuilder("sides");   // squares, room -> side: 720 lines, 1080 lines, a long report, no room at all
+        for (int[] q : new int[][] {{85, 381}, {81, 405}, {85, 608}, {117, 405}, {177, 100}}) sides.append(' ').append(Report.side(q[0], q[1]));
+        System.out.println(sides);
     }
 }

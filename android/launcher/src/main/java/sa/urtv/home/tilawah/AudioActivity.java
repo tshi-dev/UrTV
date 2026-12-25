@@ -54,7 +54,7 @@ public class AudioActivity extends RowScreen {
                         () -> toast(S.t("افتح صفحة الجوال من زر الجوال في الشاشة الرئيسية، ثم صوتياتي، واختر الملف"))));
                 List<AudioStore.Item> items = AudioStore.list(AudioActivity.this);
                 boolean big = AudioStore.big(AudioActivity.this);
-                out.add(Row.head(S.t("الملفات: %1$s من %2$s", size(AudioStore.used(AudioActivity.this)), size(AudioRules.totalMax(big)))));
+                out.add(Row.head(items.isEmpty() ? S.t("الملفات") : S.t("الملفات: %1$s من %2$s", size(AudioStore.used(AudioActivity.this)), size(AudioRules.totalMax(big)))));
                 for (AudioStore.Item it : items) {
                     Row r = Row.of(it.name, line(it), () -> { if (pick) hand(it); else openItem(it); });
                     r.onLong(() -> listen(it));
@@ -264,5 +264,7 @@ public class AudioActivity extends RowScreen {
     }
 
     /** a size with the digits of «الأرقام», no «.0» */
-    private static String size(long bytes) { return sa.urtv.home.Digits.of(AudioRules.size(bytes).replace(".0 MB", " MB")); }
+    private static String size(long bytes) { return AudioStore.unit(digits(bytes)); }
+
+    private static String digits(long bytes) { return sa.urtv.home.Digits.of(AudioRules.size(bytes).replace(".0 MB", " MB")); }
 }

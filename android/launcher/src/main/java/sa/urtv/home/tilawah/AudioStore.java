@@ -206,12 +206,18 @@ final class AudioStore {
         }
     }
 
+    /** R-985: a size with its unit as the other pages write it: «١٢ م.ب», «٤ ك.ب»; in English MB and KB */
+    static String unit(String size) {
+        int at = size.lastIndexOf(' ');
+        return size.endsWith(" MB") ? sa.urtv.home.S.t("%s م.ب", size.substring(0, at)) : size.endsWith(" KB") ? sa.urtv.home.S.t("%s ك.ب", size.substring(0, at)) : size;
+    }
+
     /** the words a refusal is said in, on the TV and on the phone */
     static String refusal(Context c, String why) {
         boolean big = big(c);
         switch (why) {
-            case "too_big": return sa.urtv.home.S.t("الملف أكبر من %s", AudioRules.size(AudioRules.fileMax(big)));
-            case "full": return sa.urtv.home.S.t("ما بقي مكان: الحد لكل الصوتيات %s", AudioRules.size(AudioRules.totalMax(big)));
+            case "too_big": return sa.urtv.home.S.t("الملف أكبر من %s", unit(AudioRules.size(AudioRules.fileMax(big)).replace(".0 MB", " MB")));
+            case "full": return sa.urtv.home.S.t("ما بقي مكان: الحد لكل الصوتيات %s", unit(AudioRules.size(AudioRules.totalMax(big)).replace(".0 MB", " MB")));
             case "too_many": return sa.urtv.home.S.t("وصلت الحد: %s ملفًا", String.valueOf(AudioRules.MAX_FILES));
             case "format": return sa.urtv.home.S.t("هذا مو ملف صوت يشتغل على التلفزيون");
             case "empty": return sa.urtv.home.S.t("الملف فارغ");

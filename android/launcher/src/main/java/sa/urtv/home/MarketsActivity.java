@@ -109,15 +109,18 @@ public class MarketsActivity extends Activity {
     private void paintLive() {
         for (int i = 0; i < liveButtons.size(); i++) {
             TextView t = liveButtons.get(i);
-            boolean chosen = (i == 0) == liveOn;
-            t.setTextColor(t.hasFocus() ? look.onFocus : chosen ? ACCENT : DIM);
+            boolean chosen = (i == 0) == liveOn, late = i == 0 && liveOn && !liveNow();
+            if (i == 0) t.setText(late ? S.t("متأخرة") : S.t("مباشر"));   // R-984: one truth with the line under it: chosen, and the prices are late (the exchange is closed, no internet): the word is not «مباشر», nor green
+            t.setTextColor(t.hasFocus() ? look.onFocus : late ? TEXT : chosen ? ACCENT : DIM);
             t.setBackground(t.hasFocus() ? GlassPaint.focused(this, look, 12) : new ColorDrawable(0));
             android.graphics.drawable.Drawable on = chosen ? getDrawable(R.drawable.ic_on).mutate() : null;
-            if (on != null) { on.setBounds(0, 0, dp(7), dp(22)); on.setTint(t.hasFocus() ? look.onFocus : ACCENT); }
+            if (on != null) { on.setBounds(0, 0, dp(7), dp(22)); on.setTint(t.hasFocus() ? look.onFocus : late ? TEXT : ACCENT); }
             t.setCompoundDrawablesRelative(on, null, null, null);
             t.setCompoundDrawablePadding(dp(8));
         }
     }
+
+    private boolean liveNow() { return liveOn && MarketData.liveFresh(liveOkAt, System.currentTimeMillis()); }
 
     /** live mode keeps the screen awake while the page is in front (our screensaver started over it after 45 s of no key, step 27) */
     private void keepAwake() {
@@ -432,11 +435,14 @@ public class MarketsActivity extends Activity {
             String at = stamp(k);
             s.append(live ? S.t("آخر تحديث %s", at) + S.sep() + S.t("مباشر") : liveOn ? S.t("آخر تحديث %s، أسعار متأخرة", at) : S.t("آخر تحديث %s", at) + S.sep() + S.t("غير مباشرة"));
         }
+        if (live != liveNamed) { liveNamed = live; paintLive(); }
         String shown = s.toString();
         if (!shown.equals(lastHeader)) { lastHeader = shown; state.setText(s); }   // a live tick that says the same draws nothing (the minute of «آخر تحديث» is all that changes)
     }
 
     private String lastHeader;
+    /** the switch says «مباشر» as the line does */
+    private boolean liveNamed;
 
     /** Tadawul's trading days, Sunday to Thursday (MarketData.nextOpen is always one of them) */
     private static final String[] DAYS = {S.n("الأحد"), S.n("الاثنين"), S.n("الثلاثاء"), S.n("الأربعاء"), S.n("الخميس")};

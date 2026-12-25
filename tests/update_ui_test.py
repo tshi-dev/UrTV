@@ -25,7 +25,7 @@ def text(p):
 ua, pu = text(HOME / "UpdateActivity.java"), text(HOME / "phone/PhoneUpdater.java")
 check("the card: a solid surface of the look's dialog fill, the one box of the setup and install screens (4.4: Box, the same size always, in the 5 % safe area)",
       "GlassPaint.fill(this, GlassStyle.over(look.dialog, look.base), 22, look.line)" in ua and "box = Box.make(this," in ua and "setContentView(box.page);" in ua)
-check("the steps «تنزيل · تحقق · تثبيت · تم» are a line and four dots (a custom view), laid out the way the language reads, with no pill",
+check("the steps «تنزيل · تحقق · تثبيت · تم» are four dots (a custom view), laid out the way the language reads, with no pill",
       'S.t("تنزيل"), S.t("تحقق"), S.t("تثبيت"), S.t("تم")' in ua and "private final class Stepper extends View" in ua and "boolean rtl = Dir.rtl();" in ua and "setBackground" not in ua.split("class Stepper")[1].split("// ----")[0])
 check("the bar: an 8 dp track with the share in the accent colour, «٤٥٪ · ١٢٫٦ من ٢٨٫٠ م.ب» under it; nothing when the size is unknown",
       "new CalmBar(this, look.line, GOLD)" in ua and 'S.t("%s من %s م.ب"' in ua and "if (total <= 0) return;" in ua)

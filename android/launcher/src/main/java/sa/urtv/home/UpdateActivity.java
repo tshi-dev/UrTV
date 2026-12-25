@@ -371,7 +371,7 @@ public class UpdateActivity extends Activity {
 
     private long[] progress() { return preview == null ? PhoneUpdater.progress() : new long[] {12_600_000L, 28_000_000L, 0}; }
 
-    /** «تنزيل · تحقق · تثبيت · تم»: where the update is. at: the step in progress (0 to 3), 4: all done, -1: none begun. A line and four dots, no pills. */
+    /** «تنزيل · تحقق · تثبيت · تم»: where the update is. at: the step in progress (0 to 3), 4: all done, -1: none begun. Four dots, no line between them (R-986). */
     private void steps(int at) {
         String[] names = {S.t("تنزيل"), S.t("تحقق"), S.t("تثبيت"), S.t("تم")};
         col.addView(new Stepper(names, at), right(dp(24)));
@@ -391,7 +391,7 @@ public class UpdateActivity extends Activity {
         col.addView(t, right(0));
     }
 
-    /** the four steps: dots on one line, the labels under them, laid out the way the language reads */
+    /** the four steps: a full light for what is done and for the step now (larger), a dim one for what is left; the labels under them, laid out the way the language reads */
     private final class Stepper extends View {
         private final String[] names;
         private final int at;
@@ -415,29 +415,12 @@ public class UpdateActivity extends Activity {
             int n = names.length;
             float col = getWidth() / (float) n, y = dp(8), dot = dp(5);
             boolean rtl = Dir.rtl();
-            float first = col / 2, last = getWidth() - col / 2;
-            paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeWidth(dp(2));
-            paint.setColor(look.line);
-            c.drawLine(first, y, last, y, paint);   // the rail
-            if (at > 0) {   // and the part of it that has been travelled, from the first dot to the one in progress
-                float reach = Math.min(at, n - 1) * col;
-                paint.setColor(GOLD);
-                if (rtl) c.drawLine(last, y, last - reach, y, paint);
-                else c.drawLine(first, y, first + reach, y, paint);
-            }
             for (int i = 0; i < n; i++) {
                 float x = rtl ? getWidth() - (i + 0.5f) * col : (i + 0.5f) * col;
                 boolean done = i < at, now = i == at;
                 paint.setStyle(Paint.Style.FILL);
-                paint.setColor(GlassStyle.over(look.dialog, look.base));
-                c.drawCircle(x, y, dot + dp(3), paint);   // the rail does not run through a dot
-                paint.setColor(done || now ? GOLD : look.line);
-                c.drawCircle(x, y, now ? dot + dp(1) : dot, paint);
-                if (!done && !now) {
-                    paint.setColor(GlassStyle.over(look.dialog, look.base));
-                    c.drawCircle(x, y, dot - dp(2), paint);
-                }
+                paint.setColor(done || now ? GOLD : (DIM & 0x00FFFFFF) | 0x4D000000);
+                c.drawCircle(x, y, now ? dot + dp(3) : dot, paint);
                 paint.setStyle(Paint.Style.FILL);
                 paint.setTextAlign(Paint.Align.CENTER);
                 paint.setTextSize(android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, 14, getResources().getDisplayMetrics()));
