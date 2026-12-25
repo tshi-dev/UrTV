@@ -5114,7 +5114,7 @@ public class MainActivity extends Activity {
         gear.setPadding(pad, pad, pad, pad);
         card.addView(gear, new FrameLayout.LayoutParams(-1, -1));
         card.setOnClickListener(v -> openSettingsScreen());
-        if (couch != null) { bg.setColor(CouchPlan.tile(couch.light())); gear.setColorFilter(CouchPlan.ink(couch.light())); gear.setPadding(bar(32), bar(32), bar(32), bar(32)); }
+        if (couch != null) { bg.setColor(CouchPlan.tile(couch.light(), simpleApps > 0)); gear.setColorFilter(CouchPlan.ink(couch.light())); gear.setPadding(bar(32), bar(32), bar(32), bar(32)); }
         card.setOnFocusChangeListener((v, has) -> {
             if (couch != null) { couchFocus(v, has); return; }
             scaleTo(v, has ? FavBar.ZOOM_SCALE : 1f);

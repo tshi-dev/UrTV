@@ -55,6 +55,7 @@ check("the link is share.py's page with the lines after the #, quoted as share.p
 odd = next(l[4:] for l in out if l.startswith("odd "))
 check("odd values are cut to letters, digits, dots and dashes (no new line, no field of another kind), «?» for none",
       odd == "Versions: home 4.0betarm-rf, screensaver ? | Device: Android 11TVme, API 30 | WebView: ?", odd)
+check("R-982: the code takes the room it has in whole pixels, with no idle white round it (4 pixels a square on a 720 lines TV, 6 on 1080)", "sides 372 356 558 375 100" in out, [l for l in out if l.startswith("sides")])
 check("a report too long for the QR code drops its last lines until it fits", "cut true" in out)
 topic = next(l[6:] for l in out if l.startswith("topic ")).split("|")
 check("a report says what it is about and the screen's state (look, light or dark, layout) and the exception class names of the home's own log: three more lines, each one share.py allows",

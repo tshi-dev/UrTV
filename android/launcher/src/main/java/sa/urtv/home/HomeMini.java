@@ -292,7 +292,7 @@ final class HomeMini {
                 r.inset(-grow, -grow);
                 r.offset(0, -CouchPlan.LIFT * K);
             }
-            if (i >= gear) gear(g, r, i == gear); else icon(g, icons.get(i), r, i == 0);
+            if (i >= gear) gear(g, r, i == gear, !tray); else icon(g, icons.get(i), r, i == 0);
         }
     }
 
@@ -315,9 +315,9 @@ final class HomeMini {
         g.drawRoundRect(new RectF(r.left + in, r.top + in, r.right - in, r.bottom - in), radius - in, radius - in, p);
     }
 
-    private void gear(Canvas g, RectF r, boolean settings) {
+    private void gear(Canvas g, RectF r, boolean settings, boolean bare) {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setColor(CouchPlan.tile(pale));
+        p.setColor(CouchPlan.tile(pale, bare));
         g.drawRoundRect(r, CouchPlan.ICON_RADIUS * K, CouchPlan.ICON_RADIUS * K, p);
         if (!settings) {   // three dots
             p.setColor(CouchPlan.ink(pale));

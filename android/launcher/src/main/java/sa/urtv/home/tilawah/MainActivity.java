@@ -501,7 +501,7 @@ public class MainActivity extends Activity {
         letters.removeAllViews();
         for (int i = 0; i < alphabet.length; i++) {
             final int which = i;
-            TextView t = new TextView(this);
+            TextView t = new Letter(this);
             t.setText(alphabet[i]);
             t.setTypeface(Ui.font(this, "Thmanyah-Medium.otf"));
             t.setTextSize(16);   // 16 sp at least (11 was unreadable on a TV, step 28); the letters no reciter starts with are not drawn, so the lit ones have the room
@@ -518,6 +518,25 @@ public class MainActivity extends Activity {
             letterViews[i] = t;
         }
         paintLetters();
+    }
+
+    /**
+     * R-983: one letter of the column, drawn by its own ink in the middle of its share of the height, so nothing of it is cut: a line of text is taller than its letter, and with large letters
+     * on a 720 lines TV twelve lines did not fit (every letter lost its foot, ب its dot). A letter whose ink is taller than its share is drawn smaller, never cut.
+     */
+    private static final class Letter extends TextView {
+        private final android.graphics.Rect ink = new android.graphics.Rect();
+        Letter(android.content.Context c) { super(c); }
+        @Override protected void onDraw(android.graphics.Canvas c) {
+            String s = getText().toString();
+            android.text.TextPaint p = new android.text.TextPaint(getPaint());
+            p.setColor(getCurrentTextColor());
+            p.setTextAlign(android.graphics.Paint.Align.CENTER);
+            p.getTextBounds(s, 0, s.length(), ink);
+            float room = getHeight() * 0.9f;
+            if (ink.height() > room && room > 0) { p.setTextSize(p.getTextSize() * room / ink.height()); p.getTextBounds(s, 0, s.length(), ink); }
+            c.drawText(s, getWidth() / 2f, getHeight() / 2f - ink.exactCenterY(), p);
+        }
     }
 
     /** lit letters: those a reciter's name starts with; the others are dimmed and cannot take the focus (the D-pad skips them) */

@@ -560,6 +560,8 @@
 عادي	Normal
 مباشر، المصدر: %s	Live, Source: %s
 متأخرة ~%s د	~%s min delayed
+متأخرة	Delayed
+%s ك.ب	%s KB
 صرف العملات	Currency exchange
 الأسعار مقابل الريال السعودي	Rates against the Saudi riyal
 مربوط بالدولار	Pegged to the dollar
@@ -780,6 +782,7 @@
 من الجوال	From the phone
 صفحة الجوال، ثم صوتياتي	The phone page, then My sounds
 افتح صفحة الجوال من زر الجوال في الشاشة الرئيسية، ثم صوتياتي، واختر الملف	Open the phone page from the Phone button on the home screen, then My sounds, and pick the file
+الملفات	Files
 الملفات: %1$s من %2$s	Files: %1$s of %2$s
 لا ملفات بعد	No files yet
 أضف من الفلاشة أو من الجوال	Add from a stick or from the phone

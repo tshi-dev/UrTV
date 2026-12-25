@@ -54,7 +54,7 @@ public class FactoryActivity extends Activity {
         look = GlassSource.look(this);
         box = sa.urtv.home.Box.make(this, GlassPaint.fill(this, GlassStyle.over(look.dialog, look.base), 22, look.line), look.text, look.sub, null, Dir.layout());
         GlassSource.behindBox(this, box.page);
-        box.title.setTextSize(TypedValue.COMPLEX_UNIT_SP, sa.urtv.home.Compact.HERO_SP);   // the pages 480 to 485: a big first line, the words, and the buttons beside them
+        sa.urtv.home.Wide.big(box);   // R-988: the title in the other pages' own font (it was the system's, thin)
         col = box.content;
         setContentView(box.page);
         if (new FileStore(this).get(SetupEngine.FACTORY) != null && new FileStore(this).get(SetupEngine.FACTORY).startsWith("on")) showOn();
@@ -402,7 +402,7 @@ public class FactoryActivity extends Activity {
 
     private TextView button(String label, View.OnClickListener click) {
         TextView t = text(label, 17, "Medium", look.text);
-        t.setGravity(Gravity.CENTER_VERTICAL | Dir.start());
+        t.setGravity(Gravity.CENTER);   // as every button beside a page's words
         t.setPadding(dp(20), dp(8), dp(20), dp(8));
         t.setMinHeight(dp(sa.urtv.home.Compact.BUTTON_DP));   // 4.4 compact: 44 dp
         t.setFocusable(true);
