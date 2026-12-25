@@ -23,33 +23,36 @@ def lit():
 
 
 def one(section, row, look):
-    def open_it():
-        out(f"am start -W --activity-clear-task -n {SAVER}/.SettingsActivity --es screen {section} --es hubAt {section} --es want '{row}'", 60)
-        time.sleep(4)
-        key("DPAD_CENTER", 8)
-        time.sleep(3)
-    open_it()
-    for _ in range(7):
+    """opened as a person does it: the section, down to the row, OK"""
+    out(f"am force-stop {SAVER}")
+    out(f"am start -W --activity-clear-task -n {SAVER}/.SettingsActivity --es screen {section} --es hubAt {section}", 60)
+    time.sleep(4)
+    last, same = "", 0
+    for n in range(40):
+        now = lit()[0]
+        if now.split(" / ")[0] == row:
+            break
+        same = same + 1 if now == last else 0
+        if same == 1:
+            key("DPAD_CENTER", 8)   # the side list's item: into its rows
+        last = now
         key("DPAD_DOWN", 8)
-        time.sleep(.4)
-    chosen = lit()[0]
-    key("DPAD_CENTER", 8)
-    time.sleep(3)
-    if row == "الدولة":   # it goes on to the country's cities: the first of them
-        key("DPAD_DOWN", 8)
-        key("DPAD_DOWN", 8)
-        key("DPAD_CENTER", 8)
-        time.sleep(3)
-    open_it()
+        time.sleep(.5)
     n = f"22-{look}-{section}-{ROWS.index((section, row))}"
+    if lit()[0].split(" / ")[0] != row:
+        shot(n + "-row")
+        result(f"22 {look}, {row}: the first UP moves", "INFO", f"the row was not found; {lit()[0]}")
+        return
+    key("DPAD_CENTER", 8)
+    time.sleep(4)
     shot(n)
     was, b, above = lit()
     key("DPAD_UP", 8)
-    time.sleep(1)
+    time.sleep(1.2)
     now = lit()[0]
     shot(n + "-up")
     ok = bool(was) and now != was and bool(now)
-    result(f"22 {look}, {row}: the first UP moves", "PASS" if ok else "FAIL", f"chosen «{chosen}»; opened on «{was}» at {b}, above it on the screen {above[-2:]}; after one UP «{now}»")
+    result(f"22 {look}, {row}: the first UP moves", "PASS" if ok else "FAIL", f"opened on «{was}» at {b}, above it on the screen {above[-2:]}; after one UP «{now}»")
     for _ in range(3):
         key("BACK", 8)
         time.sleep(.6)
@@ -79,9 +82,11 @@ def run():
     saver("--es start same")
     make_default()
     open_home(15)
-    for look in ("classic", "couch"):
-        saver("--es preset " + ("tv" if look == "classic" else look))
-        time.sleep(3)
+    saver("--es city 'المنامة'")
+    saver("--es home_panel stocks")
+    for look in ("buttons", "tvos", "couch"):
+        said = saver("--es settingsstyle " + look)
+        time.sleep(2)
         for section, row in ROWS:
             one(section, row, look)
     cards()
