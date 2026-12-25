@@ -188,6 +188,7 @@ final class Prefs {
         sp = c.getSharedPreferences("settings", Context.MODE_PRIVATE);
         boolean lost = !sp.contains("cityName") && CityKeep.restore(c, sp);   // R-403: a settings file that came back without its city (a power cut on a TCL A11) gets the kept one
         if (lost || sp.getAll().size() <= 1 || SettingsCopy.pending(c)) SettingsCopy.restoreSoon(c, sp.getAll().keySet(), lost);   // 4.4: a fresh install, or a settings file the TV lost (F137: its city was gone, the kept one is there), takes back the home's copy of the settings, once, on a thread
+        if (!lost) CityKeep.followSoon(c, sp);   // R-1029: a city chosen before 4.4 is kept too
         if (!sp.contains("tournaments")) sp.edit().putBoolean("tournaments", sp.getAll().isEmpty()).apply();   // 4.3.1 «البطولات الكبرى»: on for a new install (nothing saved yet), off for one that already had settings
         GlassStyle.setTweaks(tweaks());
         if (ZoneFix.logger == null) ZoneFix.logger = line -> android.util.Log.i("UrTVZone", line);

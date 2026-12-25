@@ -76,6 +76,36 @@ public final class CityKeepRun {
         o.getSharedPreferences("settings", 0).edit().putString("cityName", "جدة").apply();
         check("(the fake disk) an apply() is lost by a power cut", !new Ctx(old).getSharedPreferences("settings", 0).contains("cityName"));
 
+        // R-1029: 4.3.8 with a city chosen, then 4.4 over it: nothing was kept until the city was chosen again
+        Disk upd = new Disk();
+        Ctx u = new Ctx(upd);
+        u.getSharedPreferences("settings", 0).edit().putString("cityName", "المنامة").putString("cityLat", "26.2285").putString("cityLon", "50.5860")
+            .putString("cityTz", "Asia/Bahrain").commit();   // no country: saved before 4.1
+        CityKeep.newProcess();
+        CityKeep.follow(u, u.getSharedPreferences("settings", 0));
+        upd.files.remove("settings");
+        Ctx u2 = new Ctx(upd);
+        SharedPreferences us = u2.getSharedPreferences("settings", 0);
+        check("a city chosen before 4.4 is kept at the first start, and comes back when the settings are lost", CityKeep.restore(u2, us)
+              && "المنامة".equals(us.getString("cityName", "الرياض")) && "Asia/Bahrain".equals(us.getString("cityTz", "")) && "".equals(us.getString("cityCountry", "x")));
+        us.edit().putString("cityName", "لندن").putString("cityLat", "51.5085").putString("cityLon", "-0.1257").putString("cityTz", "Europe/London").putString("cityCountry", "GB").commit();
+        CityKeep.follow(u2, us);
+        check("...once in a process", "المنامة".equals(u2.getSharedPreferences("city_keep", 0).getString("cityName", "")));
+        CityKeep.newProcess();
+        CityKeep.follow(u2, us);
+        check("...and a city that came another way (a backup) replaces an older kept one at the next start", "لندن".equals(u2.getSharedPreferences("city_keep", 0).getString("cityName", ""))
+              && "GB".equals(u2.getSharedPreferences("city_keep", 0).getString("cityCountry", "")));
+        CityKeep.newProcess();
+        Disk bare = new Disk();
+        Ctx b = new Ctx(bare);
+        b.getSharedPreferences("city_keep", 0).edit().putString("cityName", "جدة").commit();
+        CityKeep.follow(b, b.getSharedPreferences("settings", 0));
+        check("...settings without a city never empty the kept one", "جدة".equals(b.getSharedPreferences("city_keep", 0).getString("cityName", "")));
+        CityKeep.newProcess();
+        CityKeep.forget(u2);
+        CityKeep.follow(u2, us);
+        check("...and a copy still on its way does not bring back a city being forgotten", !u2.getSharedPreferences("city_keep", 0).contains("cityName"));
+
         Disk none = new Disk();
         Ctx n = new Ctx(none);
         check("nothing kept, nothing restored (a new TV keeps Riyadh as the default)", !CityKeep.restore(n, n.getSharedPreferences("settings", 0)));
