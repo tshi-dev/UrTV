@@ -5,6 +5,7 @@ a TV goes through. After each of it four places must say the same: the screensav
 import os
 import re
 import time
+import s13_pages
 from tvlib import *
 
 WANT = {}   # name, latitude, longitude, zone, method of the city chosen last
@@ -166,6 +167,23 @@ def run():
         if not restart(f"{c[0]} chosen, and the TV restarts at once"):
             return
     shot("19-riyadh")
+    # R-1031: another authority's calculation and the Hanafi Asr, chosen by hand: the alarm is set for them, they stay after a restart, and automatic brings the country's own back
+    want("لاهور", 31.5580, 74.3507, "Asia/Karachi", 1003)
+    said = saver("--es city 'لاهور' --es prayermethod 3 --es asr hanafi")
+    if said.startswith("error"):
+        result("19 the Hanafi Asr and another calculation in Lahore", "FAIL", said)
+    elif restart("Lahore with the World League's calculation and the Hanafi Asr, and a restart"):
+        out(f"am start -W -n {SAVER}/.MainActivity")
+        time.sleep(15)
+        shot("19-lahore-saver")
+        go_home()
+        time.sleep(4)
+        shot("19-lahore-home")
+        s13_pages.dialogs("pray")   # the list of every calculation, and «وقت العصر», as a person opens them
+        go_home()
+        WANT["method"] = 1
+        saver("--es prayermethod auto --es asr standard")
+        check("automatic again, and the usual Asr")
     # the power itself: no goodbye to anything, two seconds after the choice
     if "root" not in adb("root", timeout=30)[1].replace("cannot run as root", "") or out("id -u").strip() != "0":
         result("19 the power is cut two seconds after the choice", "INFO", "this image does not let the test cut the power")
@@ -188,6 +206,6 @@ def restart_off():
     check("a restart with the screensaver still off", 60, ("settings", "home", "alarm"))
     shot("19-saver-off")
     out(f"pm enable {SAVER}")
-    time.sleep(5)
+    time.sleep(20)   # Android writes this down ten seconds later, and the next restart is a hard one: three of the first four TVs came up with the screensaver still off
     go_home()
     return check("the screensaver switched on again")
