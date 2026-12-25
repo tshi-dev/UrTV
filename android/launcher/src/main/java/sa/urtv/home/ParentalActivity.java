@@ -103,7 +103,7 @@ public class ParentalActivity extends Activity {
 
         // the card and its two buttons (docs/UX-REVIEW.md): off, «فعّل الرقابة الأبوية» and «وش يتقفل؟»; on, «التطبيقات المقفلة» and «غيّر الرمز»
         if (!s.pinSet) {
-            list.addView(card(S.t("الرقابة الأبوية متوقفة"), S.t("حط رمز من أربعة أرقام، واختر وش يتقفل. بدون رمز ما يتقفل شيء، والشاشة الرئيسية مثل ما هي.")), cardParams());
+            list.addView(card(S.t("الرقابة الأبوية متوقفة"), S.t("حط رمز من أربعة أرقام، واختر وش يتقفل. بدون رمز ما يتقفل شي، والشاشة الرئيسية مثل ما هي.")), cardParams());
             View what = button(S.t("وش يتقفل؟"), v -> explain());
             View start = primary(button(S.t("فعّل الرقابة الأبوية"), v -> choosePin(false)));
             list.addView(buttons(what, start), rowParams());
@@ -126,7 +126,7 @@ public class ParentalActivity extends Activity {
         list.addView(text(S.t("يظهر في الشاشة الرئيسية التطبيقات اللي سمحت بها للأطفال فقط، والخروج منه يحتاج الرمز."), 14, "Regular", DIM), right(dp(8)));
         list.addView(row(S.t("إيقاف الرقابة الأبوية"), null, button(S.t("إيقاف"), v -> Parental.confirm(this, adhan, "إيقاف الرقابة الأبوية", () -> {
             Parental.turnOff(this);
-            toast(S.t("أُوقفت الرقابة الأبوية"));
+            toast(S.t("وقفت الرقابة الأبوية"));
             render(0, 0);
         }, () -> { }))), rowParams());
 

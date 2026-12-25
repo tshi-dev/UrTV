@@ -13,7 +13,7 @@ final class SetupRecovery {
 
     private static final HomeBook.Tries TRIES = new HomeBook.Tries();
 
-    static final String GAVE_UP_NOTICE = "الشاشة الأصلية لم تُرجَّع، افتح إعداد تلفزيوني";
+    static final String GAVE_UP_NOTICE = "الشاشة الأصلية ما رجعت، افتح إعداد تلفزيوني";
 
     /** True after the automatic attempts ran out: the person is told, at every start of the home and in the setup screen, until it is dealt with. */
     static boolean gaveUp(Context c) { return HomeBook.Tries.written(new FileStore(c)) >= HomeBook.Tries.CAP; }

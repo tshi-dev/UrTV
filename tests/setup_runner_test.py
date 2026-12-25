@@ -116,7 +116,7 @@ check("R5e (4.4, step 88): no dialog came (nothing covered the setup screen for 
 check("R5g (4.4): the end sentence names the steps that did not finish, with their reason (no «التفاصيل فوق»)",
       got.get("R5g") == "R5g : الشاشة الرئيسية (ما قدرنا)؛ TV Bro و SmartTube.", got.get("R5g"))
 check("R5h (R-746): the end that is not whole: everyday words, no counts of steps; the page names the ones left, each reason in the person's language sentence by sentence",
-      got.get("R5h") == "R5h خلصنا، وفيه أشياء ما تمّت: الشاشة الرئيسية (ما قدرنا)؛ TV Bro و SmartTube. زر التراجع يرجّع كل شيء. | 2 | We could not. جرّب.", got.get("R5h"))
+      got.get("R5h") == "R5h خلصنا، وفيه أشياء ما تمّت: الشاشة الرئيسية (ما قدرنا)؛ TV Bro و SmartTube. زر التراجع يرجّع كل شي. | 2 | We could not. جرّب.", got.get("R5h"))
 page = (ROOT / "android/launcher/src/main/java/sa/urtv/home/setup/SetupActivity.java").read_text(encoding="utf-8")
 check("R-746: the result page counts from the steps and in «اللغة», never repeats the home's own words, and says the add-on is off only where our home is the home; read again while the page shows",
       "if (count) line = undone ?" in page and 'if (!home.isEmpty() && "home".equals(s.id)) continue;' in page and "bound || ours && (extras || failed) ? View.VISIBLE" in page

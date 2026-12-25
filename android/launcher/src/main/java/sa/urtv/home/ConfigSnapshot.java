@@ -56,7 +56,7 @@ final class ConfigSnapshot {
     static boolean rowsByLook(String layout) { return "couch".equals(layout) || "tvos".equals(layout); }
     /** 4.4 «ابدأ بـ» was answered on this TV: the fragment says «&ask=1» until it is (an older screensaver says nothing: no welcome then) */
     boolean startSeen() { return fragment == null || !java.util.regex.Pattern.compile("(?:^|&)ask=1(?:&|$)").matcher(fragment).find(); }
-    /** 4.4 beta 2 «تبديل الشكل بلا وميض» (the screensaver's switch, off by default; an older screensaver says nothing: off) */
+    /** 4.4 beta 2 «تبديل الشكل بدون وميض» (the screensaver's switch, off by default; an older screensaver says nothing: off) */
     boolean uiSmooth;
     boolean sceneByTime, sceneByWeather;   // «الأفق يتبع الوقت», «الأفق يتبع الطقس»: off unless the screensaver says on
     /** «أزرار الريموت»: "youtube=PKG,netflix=,prime=" from the screensaver's settings; null = an older screensaver said nothing */

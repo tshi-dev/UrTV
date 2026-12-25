@@ -317,5 +317,10 @@ public final class MarketsRun {
         check("a live answer's closes replace the file's day line: the open and range are today's session", nq.open() == 341.57 && nq.low() == 341.0 && nq.high() == 341.9 && nq.t == tue1530utc && old.open() != 341.57, nq.open());
         check("an index the file does not keep comes from the live line alone", withL.quotes.get("^GSPC") != null && withL.quotes.get("^GSPC").p == 6800 && fileD.quotes.get("^GSPC") == null, "");
         check("parseLive keeps the answer's closes", MarketData.parseLive("{\"spark\":{\"result\":[{\"symbol\":\"AAPL\",\"response\":[{\"meta\":{\"regularMarketPrice\":2.5,\"chartPreviousClose\":2},\"timestamp\":[1,2],\"indicators\":{\"quote\":[{\"close\":[2.1,2.5]}]}}]}]}}").get("AAPL").c.length == 2, "");
+        java.util.TimeZone rh = java.util.TimeZone.getTimeZone("Asia/Riyadh"), ny = java.util.TimeZone.getTimeZone("America/New_York");
+        long morning = MarketData.time("2026-12-25T06:00:00+00:00"), night = MarketData.time("2026-12-24T19:01:00+00:00");   // 9:00 on Friday, 10:01 PM the evening before
+        check("R-993: 10:01 PM read at 9 in the morning is yesterday's, by the date and not by 24 hours", MarketData.daysAgo(night, morning, rh) == 1 && MarketData.daysAgo(morning, morning + 3600_000L, rh) == 0
+            && MarketData.daysAgo(night - 7 * 86_400_000L, morning, rh) == 8 && MarketData.daysAgo(morning + 60_000L, morning, rh) == 0, MarketData.daysAgo(night, morning, rh));
+        check("R-993: the night the clocks change is one day too", MarketData.daysAgo(MarketData.time("2026-11-01T03:00:00+00:00"), MarketData.time("2026-11-02T04:30:00+00:00"), ny) == 1, "");
         check("names of the US indices", "S&P 500".equals(MarketData.name("^GSPC")) && "ناسداك".equals(MarketData.name("^IXIC")) && "داو جونز".equals(MarketData.name("^DJI")), "");    }
 }

@@ -278,7 +278,7 @@ await T('note', async () => {
   const own = await mk({}), a = await mk({ foreground: 'other' }), b = await mk({ foreground: 'other', keys_everywhere: false, dpad_everywhere: false });
   const c = await mk({ foreground: 'other', keys_everywhere: true, dpad_everywhere: false });
   check('no note while our screen is in front', !own.shown);
-  check('other app + a service on that reaches everything: the short note', a.shown && a.t === 'الأسهم والاختيار والرجوع والرئيسية تعمل في التطبيق الذي أمامك' && !a.warn, a.t);
+  check('other app + a service on that reaches everything: the short note', a.shown && a.t === 'الأسهم والاختيار والرجوع والرئيسية تشتغل في التطبيق اللي قدامك' && !a.warn, a.t);
   check('other app, service on but the arrows not reaching it (before Android 13, no typing/remote service): Back and Home, and what the arrows need', c.shown && c.t.includes('الرجوع والرئيسية تعمل في كل التطبيقات') && c.t.includes('أندرويد ١٣') && c.t.includes('إضافات تلفزيونك') && !c.warn, c.t);
   check('other app, no service: the warning with the service\'s name and where to turn it on', b.shown && b.t.includes('فعّل إضافات تلفزيونك') && b.t.includes('تسهيل الاستخدام') && b.warn, b.t);
   const S = await boot({ state: OLD({ foreground: 'other' }) });
@@ -308,7 +308,7 @@ await T('apps', async () => {
   await p.fill('#appQ', 'يوتيوب');
   check('search filters by name', (await p.locator('#grid .app').count()) === 1 && (await p.textContent('#grid .app')).includes('يوتيوب'));
   await p.fill('#appQ', 'zzz');
-  check('search with no match says so', (await p.locator('#grid .app').count()) === 0 && (await p.textContent('#grid')).includes('لا توجد'));
+  check('search with no match says so', (await p.locator('#grid .app').count()) === 0 && (await p.textContent('#grid')).includes('ما فيه نتيجة'));
   await p.fill('#appQ', '');
   await p.click('[data-pkg="com.a.one"]'); await until(() => posts(S, '/api/launch').length);
   check('launching posts /api/launch {target: package}', posts(S, '/api/launch')[0].body.target === 'com.a.one' && Object.keys(posts(S, '/api/launch')[0].body).length === 1);

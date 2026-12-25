@@ -59,7 +59,7 @@ public final class NowPlaying {
         try {
             PrayerTimes.Next n = PrayerTimes.next(c);
             if (n == null) return "";
-            return sa.urtv.home.S.t("الصلاة القادمة: %s %s، %s", sa.urtv.home.S.tv(n.name()), PrayerTimes.clockText(n.clock), PrayerTimes.remaining(n.at - System.currentTimeMillis()));
+            return sa.urtv.home.S.t("الصلاة القادمة: %s %s، %s", sa.urtv.home.S.tv(n.shown()), PrayerTimes.clockText(n.clock), PrayerTimes.remaining(n.at - System.currentTimeMillis()));
         } catch (RuntimeException e) { return ""; }
     }
 
@@ -67,7 +67,7 @@ public final class NowPlaying {
     public static String nextPrayer(Context c) {
         try {
             PrayerTimes.Next n = PrayerTimes.next(c);
-            return n == null ? null : sa.urtv.home.S.tv(n.name()) + " " + PrayerTimes.faceText(n.clock);
+            return n == null ? null : sa.urtv.home.S.tv(n.shown()) + " " + PrayerTimes.faceText(n.clock);
         } catch (RuntimeException e) { return null; }
     }
 
@@ -76,7 +76,7 @@ public final class NowPlaying {
         try {
             Place p = Place.kept(c);
             PrayerTimes.Next n = p == null ? null : PrayerTimes.next(c, p);
-            return n == null ? null : sa.urtv.home.S.tv(n.name()) + " " + PrayerTimes.faceText(n.clock);
+            return n == null ? null : sa.urtv.home.S.tv(n.shown()) + " " + PrayerTimes.faceText(n.clock);
         } catch (RuntimeException e) { return null; }
     }
 

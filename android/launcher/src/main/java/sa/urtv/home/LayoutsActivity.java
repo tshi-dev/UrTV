@@ -32,7 +32,7 @@ public class LayoutsActivity extends MiniPage {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         under = head(S.t("ترتيب الشاشة"), S.t("اضغط اختيار على الشكل اللي يعجبك"), Math.min(big, 1.15f), big > 1f ? 44 : 62);   // the four pictures fill the page: its title grows less than the rest
-        String[] names = {S.t("صف بطاقات"), S.t("بطاقة كبيرة"), S.t("بطاقات على الجنب"), S.t("بلا بطاقات")};
+        String[] names = {S.t("صف بطاقات"), S.t("بطاقة كبيرة"), S.t("بطاقات على الجنب"), S.t("بدون بطاقات")};
         int left = (1920 - 2 * CELL_W - GAP_X) / 2;
         for (int i = 0; i < cells.length; i++) {
             cells[i] = new Cell(CouchPlan.PLACES[i], names[i]);

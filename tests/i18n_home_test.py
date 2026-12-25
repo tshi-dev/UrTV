@@ -139,7 +139,7 @@ check(f"UpdateActivity marks every one of UpdateText's and UpdateOrder's {len(up
       sorted(marked) == sorted(upd_words), sorted(set(upd_words) ^ set(marked))[:5])
 bridge = (HOME / "tilawah/PhoneBridge.java").read_text(encoding="utf-8")
 check("the phone page gets the prayers' names in «اللغة» (the surahs, reciters and muezzins come from Catalog and Adhan, English with English)",
-      'm.put("prayer", sa.urtv.home.S.tv(n.name()));' in bridge and "sa.urtv.home.S.tv(PrayerTimes.NAMES[p])" in bridge and "sa.urtv.home.S.init(c);" in bridge)
+      'm.put("prayer", sa.urtv.home.S.tv(n.shown()));' in bridge and "sa.urtv.home.S.tv(PrayerTimes.NAMES[p])" in bridge and "sa.urtv.home.S.init(c);" in bridge)
 
 # ---- 4. the Quran's names
 Q = ROOT / "android/launcher/src/main/assets/quran"

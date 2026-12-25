@@ -266,7 +266,7 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 ——— زر رجّع الشكل السابق [الرئيسية وشاشة التوقف]
     مثال للوكيل: optimize/saver.sh lookundo on  (or `off`)
       القيم المقبولة: on|off
-——— تبديل الشكل بلا وميض [الرئيسية]
+——— تبديل الشكل بدون وميض [الرئيسية]
     مثال للوكيل: optimize/saver.sh smoothlook on  (or `off`)
       القيم المقبولة: on|off
 — شاشة التوقف

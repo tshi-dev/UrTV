@@ -390,15 +390,15 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 		typed: 'انكتب النص.', task: 'انضاف النص كمهمة.', copied: 'نسخنا النص على التلفزيون (ما فيه خانة كتابة مفتوحة في شاشاتنا).',
 		opened: 'فُتح على التلفزيون', pin_on_tv: 'اكتب الرقم السري على التلفزيون', nothing: 'ما فيه أذان الحين.',
 		typed_other: 'تمت الكتابة في التطبيق', searched: 'فتحنا البحث في التطبيق بكلماتك', copied_other: 'التطبيق اللي قدامك ما فيه خانة نقدر نكتب فيها. نسخنا النص على التلفزيون، وألصقه من داخل التطبيق لو تقدر.', typed_other_nosearch: 'تمت الكتابة، والبحث يحتاج أندرويد ١١ أو أحدث',
-		saved: 'تم الحفظ.', sent: 'أُرسل.', done: ''
+		saved: 'تم الحفظ.', sent: 'انرسل.', done: ''
 	};
 	var UP = {
 		idle: '', checking: 'جاري الفحص…', uptodate: 'تلفزيونك محدّث.', available: 'فيه تحديث جديد.', found: 'فيه تحديث جديد. اضغط ثبّت وينزّله التلفزيون ويفحصه.', downloading: 'ننزّله ونتأكد من توقيعه…',
 		waiting_owner: 'أكّد التثبيت على التلفزيون بالريموت.', done: 'تم التحديث.', error: 'تعذّر التحديث.'
 	};
 	var UPWHY = {
-		offline: 'ما فيه إنترنت، أو الملف مو موجود.', other_key: 'انرفض: توقيع الملف غير توقيع التطبيق المثبّت.', other_app: 'رُفض: الملف ليس للتطبيق المطلوب.',
-		unsigned: 'انرفض: الملف أو التطبيق ما له توقيع نقارنه.', unreadable: 'رُفض: تعذّرت قراءة الملف.', need_permission: 'اسمح لتطبيق تلفزيونك بالتثبيت من إعدادات التلفزيون وجرّب مرة ثانية.',
+		offline: 'ما فيه إنترنت، أو الملف مو موجود.', other_key: 'انرفض: توقيع الملف غير توقيع التطبيق المثبّت.', other_app: 'انرفض: الملف مو للتطبيق المطلوب.',
+		unsigned: 'انرفض: الملف أو التطبيق ما له توقيع نقارنه.', unreadable: 'انرفض: ما قدرنا نقرأ الملف.', need_permission: 'اسمح لتطبيق تلفزيونك بالتثبيت من إعدادات التلفزيون وجرّب مرة ثانية.',
 		cannot: 'التحديث من التلفزيون ما يشتغل على هذا الجهاز. اطلب من مساعد الذكاء الاصطناعي على جهازك: حدّث تلفزيوني (github.com/tshi-dev/UrTV)', failed: 'ما تم التحديث. اطلب من مساعد الذكاء الاصطناعي على جهازك: حدّث تلفزيوني (github.com/tshi-dev/UrTV)',
 		declined: 'ألغيت التثبيت على التلفزيون.', installer: 'رفض مثبّت أندرويد الملف.', storage: 'المساحة ما تكفي.', download: 'تعذّر تنزيل ملف التحديث.', exception: 'صار خطأ وقت التحديث.',
 		network: 'التلفزيون غير متصل بالواي فاي أو الإيثرنت.', space: 'المساحة ما تكفي.', blocked: 'نظام التلفزيون يمنع التثبيت.', invalid: 'رفض مثبّت أندرويد الملف.',
@@ -567,7 +567,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 		var p = s.player || {};
 		if (!p.playing || p.source === 'none') return '';
 		if (p.source === 'radio') return 'إذاعة القرآن الكريم';
-		if (p.source === 'adhan') return 'الأذان يُرفع';
+		if (p.source === 'adhan') return 'الأذان شغّال';
 		var n = p.surah && s.surahs ? s.surahs[p.surah - 1] : '', r = recName(s, p.reciter);
 		return (n ? 'سورة ' + n : 'تلاوة') + (r ? '، ' + r : '');
 	}
@@ -579,7 +579,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 		var fn = $('foreNote'), fore = s.foreground === 'other';
 		fn.classList.toggle('hidden', !fore); fn.classList.toggle('warn', fore && (!s.keys_everywhere || !!s.a11y_stuck));
 		$('svcNote').classList.toggle('hidden', !!s.a11y_stuck || !(svcOff || (fore && s.typing_service === false)));
-		fn.textContent = s.a11y_stuck ? STK : s.dpad_everywhere ? 'الأسهم والاختيار والرجوع والرئيسية تعمل في التطبيق الذي أمامك'
+		fn.textContent = s.a11y_stuck ? STK : s.dpad_everywhere ? 'الأسهم والاختيار والرجوع والرئيسية تشتغل في التطبيق اللي قدامك'
 			: s.keys_everywhere ? 'الرجوع والرئيسية تعمل في كل التطبيقات؛ الأسهم والاختيار تحتاج أندرويد ١٣ أو خدمة إضافات تلفزيونك'
 			: 'فيه تطبيق ثاني على الشاشة. فعّل إضافات تلفزيونك (الإعدادات ← تسهيل الاستخدام) عشان تشتغل فيه الأسهم والاختيار والرجوع والرئيسية. الصوت وتشغيل/إيقاف تشتغل دايم.';
 		var lab = live ? 'الأذان الآن' + (s.adhan_prayer ? ': ' + s.adhan_prayer : '') : playLabel(s);
@@ -589,7 +589,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 		$('adhanStop1').classList.toggle('hidden', !live); $('adhanStop2').classList.toggle('hidden', !live);
 		var pl = playLabel(s), sur = p.surah && s.surahs ? s.surahs[p.surah - 1] : '', rn = p.source === 'surah' ? recName(s, p.reciter) : '';
 		$('npL').textContent = live ? 'الأذان' : pl ? 'يُتلى الآن على التلفزيون' : 'التلاوة';
-		$('npT').textContent = live ? lab : p.source === 'radio' && pl ? pl : sur ? 'سورة ' + sur : 'لا شيء يُشغَّل';
+		$('npT').textContent = live ? lab : p.source === 'radio' && pl ? pl : sur ? 'سورة ' + sur : 'ما فيه شي شغّال';
 		$('playerNow').textContent = live ? 'على التلفزيون الآن' : pl ? (rn ? rn + '، ' : '') + 'يعمل' : sur ? 'متوقف مؤقتًا' : 'اختر القارئ والسورة ثم اضغط تشغيل.';
 		var hasP = typeof p.position_s === 'number' && p.duration_s > 0;
 		$('prog').classList.toggle('hidden', !hasP);
@@ -680,7 +680,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 		api('/api/cities', { q: q }).then(function (j) {
 			var box = $('cityRes'); box.textContent = '';
 			if (!j.ok) { say(j); return; }
-			if (!j.cities.length) { box.textContent = 'لا توجد نتيجة.'; return; }
+			if (!j.cities.length) { box.textContent = 'ما فيه نتيجة.'; return; }
 			j.cities.forEach(function (name) {
 				var b = el('button', '', name);
 				b.onclick = function () { set({ city: name }).then(function () { box.textContent = ''; }); };
@@ -801,7 +801,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 			b.onclick = function () { launch(a.pkg); };
 			g.appendChild(b);
 		});
-		if (apps && !g.children.length) g.appendChild(el('p', '', 'لا توجد نتيجة.'));
+		if (apps && !g.children.length) g.appendChild(el('p', '', 'ما فيه نتيجة.'));
 	}
 	function drawTools(list) {
 		var box = $('tools'); box.textContent = '';
