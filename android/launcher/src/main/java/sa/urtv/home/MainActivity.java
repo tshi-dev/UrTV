@@ -432,9 +432,16 @@ public class MainActivity extends Activity {
         root.setPivotX(Dir.rtl() ? root.getWidth() - edge : edge);
         root.setPivotY(root.getHeight() / 2f);
         root.animate().cancel();
+        // R-981: round the smaller home stands its own photo, blurred, in the light or the dark of now (it was the bare black window); the window's own ground comes back once the home covers it again
+        final View window = getWindow().getDecorView();
+        if (open && asideGround == null) { asideGround = new android.graphics.drawable.Drawable[] {window.getBackground()}; GlassSource.behindBox(this, window); }
+        Runnable whole = () -> { if (!open && asideGround != null) { window.setBackground(asideGround[0]); asideGround = null; } };
+        if (Ram.low(this)) whole.run();
         if (Ram.low(this)) { root.setScaleX(s); root.setScaleY(s); return; }
-        root.animate().scaleX(s).scaleY(s).setDuration(Motion.MS).setInterpolator(Motion.ease()).start();
+        root.animate().scaleX(s).scaleY(s).setDuration(Motion.MS).setInterpolator(Motion.ease()).withEndAction(whole).start();
     }
+    /** the window's own ground while the panel is open (null: closed); one place, as the ground itself may be none */
+    private android.graphics.drawable.Drawable[] asideGround;
     /** the panel is 700 of 1920 at the start side's other end; the home, scaled, keeps 40 px (of 1920) from its own edge */
     static final float ASIDE_SCALE = 0.6146f, ASIDE_MARGIN = 40f / 1920f;
 
@@ -5643,6 +5650,7 @@ public class MainActivity extends Activity {
         if (light == lightNow && key.equals(paletteLook)) return;
         applyGlowMode();
         boolean lightTurned = light != lightNow;
+        if (asideGround != null) GlassSource.behindBox(this, getWindow().getDecorView());   // R-981: a look kept in the panel may turn the light of what stands round the smaller home too
         lightNow = light;
         paletteLook = key;
         Look.Palette p = palette();
