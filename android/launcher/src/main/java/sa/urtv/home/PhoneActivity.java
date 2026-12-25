@@ -36,7 +36,9 @@ public class PhoneActivity extends Activity implements PrivateScreen {
     /** «اللغة» (docs/ENGLISH.md): with Arabic the context itself, with English an English one */
     @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.box(b)); }
 
-    private int GOLD, INK, TEXT, DIM, RED;   // from the glass look (glass(), before anything is drawn)
+    private int GOLD, INK, TEXT, DIM, RED;   // from the glass look (colours(), before anything is drawn)
+    private View ground;   // the page, with the photo behind it: 1 for one question in its box, 2 for words on the photo itself
+    private int photo;
     private GlassStyle.Look look;
     /** from «محفظتي» («أسهل من الجوال»): the QR and the address open the phone's portfolio page (/m), which pairs the same way */
     static final String EXTRA_PORTFOLIO = "portfolio";
@@ -69,7 +71,9 @@ public class PhoneActivity extends Activity implements PrivateScreen {
         control.setOnSessionEnd(Portfolio::closeEditing);   // a phone revoked, logged out or control stopped: «محفظتي»'s window closes
         control.setPinGate(new sa.urtv.home.phone.PinStoreGate(Parental.pin(this), android.os.SystemClock::elapsedRealtime));   // with a family PIN, the phone's changes ask for it (same lockout as the TV's keypad)
         ScrollView scroll = new ScrollView(this);
-        glass(scroll);   // the glass look: the home's photo, small and blurred once, under its veil
+        ground = scroll;
+        look = GlassSource.look(this);   // the glass look; its photo comes with what the page shows (render)
+        colours();
         scroll.setVerticalScrollBarEnabled(false);
         FrameLayout frame = new FrameLayout(this);
         scroll.addView(frame);
@@ -168,6 +172,10 @@ public class PhoneActivity extends Activity implements PrivateScreen {
 
     private void render() {
         keepAwake(control.isOn());
+        if (photo != (control.isOn() ? 2 : 1)) {   // one question in its box, or words on the photo itself
+            photo = control.isOn() ? 2 : 1;
+            if (photo == 1) GlassSource.behindBox(this, ground); else GlassSource.page(this, ground);
+        }
         col.removeAllViews();
         shownToken = "";
         if (control.isOn()) col.addView(text(name(), 26, "Medium", TEXT, Dir.start()), right(0));
@@ -405,9 +413,8 @@ public class PhoneActivity extends Activity implements PrivateScreen {
 
     private int dp(float v) { return Math.round(v * getResources().getDisplayMetrics().density); }
 
-    /** The glass look on this page (GlassSource: the home's photo under its veil, or the look's solid colour), and this screen's colours from it. */
-    private void glass(View page) {
-        look = GlassSource.page(this, page);
+    /** this screen's colours from the look of now */
+    private void colours() {
         GOLD = look.accent; INK = look.onFocus; TEXT = look.text; DIM = look.sub; RED = look.warn;
     }
 }

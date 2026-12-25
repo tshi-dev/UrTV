@@ -131,9 +131,10 @@ check("B3: «ابدأ بـ», «كل التطبيقات», the icon editor and �
 # ---- rc7 (the tester's rc5 round): a page in the soft dark is the slate, not the photo's tint; the games follow «الإضاءة» until the person chose
 gsl, gsa = text(HOME / "GlassSource.java"), text(SAVER / "GlassSource.java")
 cs, ts = text(SAVER / "CouchStyle.java"), text(SAVER / "TvosStyle.java")
-check("a page in the soft dark takes at least a 0.92 veil over the photo (the slate shows, 14,17,18 was the photo), in both apps",
-      "l.base == 0xFF1E2126 ? Math.max(s, 0.92f) : s" in gsl and "GlassPaint.page(a, known, l, pageScrim(a, l))" in gsl
-      and "l.base == SLATE ? Math.max(s, SLATE_VEIL) : s" in gsa and "SLATE_VEIL = 0.92f" in gsa)
+check("a page in the soft dark takes at least three quarters of the slate over the photo (14,17,18 was the photo; page_ground_test measures the rest), in both apps",
+      "l.base == 0xFF1E2126 ? Math.max(s, SeenVeil.least(l, b[0], b[1])) : s" in gsl and gsl.count("paint(a, root, l, pageScrim(a, l), false);") == 2
+      and "l.base == SLATE ? Math.max(s, bounded ? SeenVeil.least(l, hi, lo) : SeenVeil.MOST) : s" in gsa
+      and all("LEAST = 0.75f, MOST = 0.92f;" in text(d / "SeenVeil.java") for d in (HOME, SAVER)))
 check("the settings' couch and tvOS veils are the slate (#1E2126), not black",
       "VEIL = 0xE61E2126, VEIL_LITE = 0xFF1E2126" in cs and "VEIL" not in ts and "if (cs == null && ts == null || root == null) return 0;" in text(SAVER / "SettingsActivity.java"))   # LAYOUT.md §11: «tvOS» has «كنبة»'s veil, not one of its own
 check("settings in light (the owner, 1 Dec): the couch style swaps to THEME.md's light tokens (page #ECEDEF, words #14161A, rows white 62 %, focus an ink fill with white words) and the tvOS style takes the glass look's light side",

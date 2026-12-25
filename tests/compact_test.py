@@ -124,7 +124,7 @@ check("R-690: whole with large letters: the keypad's «إلغاء», the parenta
       and cc.count("toggleHigh(needsOn(it))") == 2 and "getConfiguration().fontScale" in cc)
 check("R-690: the bar on the home waits while the favourites are arranged (it lay over that mode's own line), and comes back after",
       "if (edit != null) { nudge.setVisibility(View.GONE); return; }" in home and home.index("edit = new FavEdit(row") < home.index("updateHomeNudge(false);   // the bar waits") and "updateHomeNudge(false);   // what the bar had to say comes back" in home)
-check("R-689: the update's page says which version is offered", "UpdateText.offered(newest, S::tv)" in up)
+check("R-689, R-947: the update's page says which parts have an update, and why when the version is the same", "UpdateText.found(apps, S::tv)" in up and "UpdateText.foundWhy(" in up)
 check("the wide page: one box as wide as the safe area, what it is beside its list, and the list scrolls inside",
       "new FrameLayout.LayoutParams(Box.width(a), -2, Gravity.CENTER)" in wide and "panel.addView(words, new LinearLayout.LayoutParams(dp(a, headDp), -2));" in wide and "panel.addView(scroll, p);" in wide)
 for n in ("ParentalActivity", "InputNamesActivity", "DockActivity", "TasksActivity", "TaskReminderActivity", "ReportActivity"):

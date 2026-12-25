@@ -79,7 +79,7 @@ public final class Wide {
         GlassStyle.Look look = GlassSource.look(a);
         Box b = Box.make(a, face(a, look), look.text, look.sub, null, Dir.layout());
         big(b);
-        GlassSource.page(a, b.page);
+        GlassSource.behindBox(a, b.page);
         return b;
     }
 
