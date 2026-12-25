@@ -19,7 +19,7 @@ check("page: twelve months, January to December", len(page) == 12 and page[0][0]
 check("page: only #months=levant turns them on", "months: _Q.get('months') === 'levant' ? 'levant' : 'default'," in tpl
       and "const gm = s => CONFIG.months === 'levant' ?" in tpl)
 check("page: every Gregorian month name goes through gregFmt (no Gregorian formatter with a month left outside it)",
-      not re.search(r"new Intl\.DateTimeFormat\(GREG,\s*\{[^}]*month:", tpl), re.findall(r"new Intl\.DateTimeFormat\(GREG,\s*\{[^}]*month:[^}]*\}", tpl))
+      not re.search(r"(?:new Intl\.DateTimeFormat|dtf)\(GREG,\s*\{[^}]*month:", tpl), re.findall(r"(?:new Intl\.DateTimeFormat|dtf)\(GREG,\s*\{[^}]*month:[^}]*\}", tpl))
 main = (HOME / "MainActivity.java").read_text(encoding="utf-8")
 check("home: the date line goes through MonthNames with the screensaver's setting",
       "MonthNames.of(GregDate.line(gregFormat.format(now.getTime()), gregYear.format(now.getTime())), MonthNames.levant(cfg.fragment))" in main)

@@ -1650,6 +1650,8 @@ const LEVANT_MONTHS = {'January':'January', 'February':'February', 'March':'Marc
 'July':'July', 'August':'August', 'September':'September', 'October':'October', 'November':'November', 'December':'December'};
 const LEVANT_RE = new RegExp(Object.keys(LEVANT_MONTHS).join('|'), 'g');
 const gm = s => CONFIG.months === 'levant' ? String(s).replace(LEVANT_RE, m => LEVANT_MONTHS[m]) : s;
+const DTF = {};
+const dtf = (loc, opts) => { const k = loc + JSON.stringify(opts); return DTF[k] || (DTF[k] = new Intl.DateTimeFormat(loc, opts)); };
 const gregFmt = opts => ({format: d => enDate(d, opts)});
 const FMT_DAY_MONTH = gregFmt({timeZone:CONFIG.timezone,weekday:'long',day:'numeric',month:'long'});
 const FMT_WEEKDAY = gregFmt({timeZone:CONFIG.timezone,weekday:'long'});
@@ -1775,7 +1777,7 @@ timeZone: CONFIG.timezone, weekday:'long', day:'numeric', month:'long', year:'nu
 }).format(now));
 }catch(e){}
 if(CONFIG.dateNum) try{
-const n = (c, d) => { if(c !== 'gregory'){ const t = hijriOf(d); return ar(('0' + t.d).slice(-2) + '/' + ('0' + t.m).slice(-2) + '/' + t.y); } const p = new Intl.DateTimeFormat('en-u-ca-' + c + '-nu-latn', {timeZone: CONFIG.timezone, day:'2-digit', month:'2-digit', year:'numeric'})
+const n = (c, d) => { if(c !== 'gregory'){ const t = hijriOf(d); return ar(('0' + t.d).slice(-2) + '/' + ('0' + t.m).slice(-2) + '/' + t.y); } const p = dtf('en-u-ca-' + c + '-nu-latn', {timeZone: CONFIG.timezone, day:'2-digit', month:'2-digit', year:'numeric'})
 .formatToParts(d).reduce((a, x) => (a[x.type] = x.value, a), {}); return ar(p.day + '/' + p.month + '/' + parseInt(p.year)); };
 const wd = EN_DAYS[enDay(now, CONFIG.timezone).wd] + ', ';
 setText(document.getElementById('hijri'), wd + n('islamic-umalqura', hijriAt(now)) + ' AH');
@@ -1996,7 +1998,8 @@ if(!out.length) out.push(qty(Math.max(1, Math.ceil(ms/60000)), UNIT.min));
 return out.join(', ');
 }
 function isFriday(){
-return new Intl.DateTimeFormat('en-US',{timeZone:CONFIG.timezone,weekday:'short'}).format(new Date()) === 'Fri';
+const p = riyadhParts();
+return new Date(Date.UTC(p.y, p.mo - 1, p.d)).getUTCDay() === 5;
 }
 function prayerName(x){ return x.key === 'Dhuhr' && isFriday() ? 'Jumuah' : x.name; }
 const untilAdhan = leftMin => humanRemaining(Math.max(60, Math.round(leftMin * 60)));
@@ -4306,7 +4309,7 @@ if(!days.some(d => d.date === today)) return [];
 const lo = Math.min(...days.map(d => d.lo)), span = Math.max(1, Math.max(...days.map(d => d.hi)) - lo);
 return days.map(d => {
 const day = d.date === today ? 'Today' : d.date === tomorrow ? 'Tomorrow'
-: enDate(new Date(d.date + 'T12:00:00Z'), {timeZone:'UTC', weekday:'long'});
+: dayName(new Date(d.date + 'T12:00:00Z'));
 const a = (d.lo - lo) / span * 100, b = (d.hi - d.lo) / span * 100;
 return `<li class="fc"><span>${day}</span><span class="wxi">${wxIcon(d.code, false)}</span><span class="ep">${WX_CODES[d.code] || ''}</span>`
 + `<span class="lo">${ar(Math.round(d.lo))}°</span><span class="rg"><i style="--s:${a.toFixed(0)}%;width:${b.toFixed(0)}%"></i></span><span class="hi">${ar(Math.round(d.hi))}°</span></li>`;

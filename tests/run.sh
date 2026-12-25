@@ -576,6 +576,7 @@ node tests/hijri_crosscheck_page.mjs
 node tests/page.test.mjs
 node tests/old_webview_page.test.mjs   # 4.4 Android 8 to 10: the page without AbortController, inset-inline, clamp and a right Hijri Intl; a failed load asked again soon
 node tests/saver_opening.test.mjs   # R-757: the page's side of the opening, and the clock's place (OpenClock) against the page's own
+node tests/saver_memory.test.mjs   # R-942: a night of the screensaver's page in seconds: no node, listener, timer or formatter more after the first hour
 node tests/saver_net_page.test.mjs   # R-721: does the page live, what the app asks it every few seconds
 node tests/mkbar_push.test.mjs   # 4.4 beta 4: «شريط الأسواق» on or off reaches the running page
 node tests/clock_off.test.mjs   # 4.4 beta 4: a TV clock far off: «ساعة التلفزيون غير مضبوطة» instead of a wrong date

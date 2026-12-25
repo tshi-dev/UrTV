@@ -348,22 +348,20 @@ function enDate(d, o){
   const date = [dm, o.year ? ar(p.y) : ''].filter(Boolean).join(' ');
   return wd && date ? wd + (o.year ? ', ' : ' ') + date : wd || date;
 }""", 1),
-    ("const gregFmt = opts => { const f = new Intl.DateTimeFormat(GREG, opts); return {format: d => gm(f.format(d))}; };",
+    ("const gregFmt = opts => { const f = dtf(GREG, opts); return {format: d => gm(f.format(d))}; };",
      "const gregFmt = opts => ({format: d => enDate(d, opts)});", 1),
     ("const FMT_WEEKDAY = new Intl.DateTimeFormat(GREG,{timeZone:CONFIG.timezone,weekday:'long'});",
      "const FMT_WEEKDAY = gregFmt({timeZone:CONFIG.timezone,weekday:'long'});", 1),
-    ("const dayName = d => new Intl.DateTimeFormat(GREG, {timeZone:'UTC', weekday:'long'}).format(d);",
+    ("const dayName = d => dtf(GREG, {timeZone:'UTC', weekday:'long'}).format(d);",
      "const dayName = d => enDate(d, {timeZone:'UTC', weekday:'long'});", 1),
-    ("new Intl.DateTimeFormat(GREG,{timeZone:CONFIG.timezone,weekday:'short'}).format(new Date(o.date+'T12:00:00Z'))",
+    ("dtf(GREG,{timeZone:CONFIG.timezone,weekday:'short'}).format(new Date(o.date+'T12:00:00Z'))",
      "enDate(new Date(o.date+'T12:00:00Z'), {timeZone:CONFIG.timezone, weekday:'short'})", 1),
-    ("new Intl.DateTimeFormat(GREG, {timeZone:'UTC', weekday:'long'}).format(new Date(d.date + 'T12:00:00Z'))",
-     "enDate(new Date(d.date + 'T12:00:00Z'), {timeZone:'UTC', weekday:'long'})", 1),
     ("new Intl.NumberFormat('ar-SA-u-nu-' + NU,", "new Intl.NumberFormat('en-US-u-nu-' + NU,", 1),
     ("const arDigits = s => String(s).replace(/[0-9]/g, d => AR[+d]);", "const arDigits = s => ar(s);", 1),
     # #digits=hindi still gives Arabic-Indic digits (the table makes ٠…٩ of the code 0…9: here they are not literals it sees)
     ("const AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];", "const AR = [" + ",".join(f"'\\u{0x660 + k:04x}'" for k in range(10)) + "];", 1),
     # «التاريخ بالأرقام» (#datenum=1): the weekday's comma and the Hijri mark in English
-    ("const wd = new Intl.DateTimeFormat(GREG, {timeZone: CONFIG.timezone, weekday:'long'}).format(now) + '، ';\n    setText(document.getElementById('hijri'), wd + n('islamic-umalqura', hijriAt(now)) + ' هـ');",
+    ("const wd = dtf(GREG, {timeZone: CONFIG.timezone, weekday:'long'}).format(now) + '، ';\n    setText(document.getElementById('hijri'), wd + n('islamic-umalqura', hijriAt(now)) + ' هـ');",
      "const wd = EN_DAYS[enDay(now, CONFIG.timezone).wd] + ', ';\n    setText(document.getElementById('hijri'), wd + n('islamic-umalqura', hijriAt(now)) + ' AH');", 1),
     ("if(nat) setText(nl, nat.name + ' ' + ar(nat.n) + nat.unit);", "if(nat) setText(nl, nat.name + ' · ' + ar(nat.n) + ' years');", 1),
     # one day, 2 days; «2 hours, 15 min» (the parts are joined with ' و ' → ', ', which the code also splits on)
