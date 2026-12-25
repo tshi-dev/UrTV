@@ -97,6 +97,9 @@ public final class HomeWatchRun {
         check("R-705: the first empty frame of the TV's own home, over ours, says nothing yet; over an app it does not make ours the one in front; its page with a name does",
               HomeWatch.toldOurs(true, lx, "android.widget.FrameLayout", own, saver, pk) && HomeWatch.toldOurs(true, lx, null, own, saver, pk) && !HomeWatch.toldOurs(false, lx, "android.widget.FrameLayout", own, saver, pk)
               && !HomeWatch.toldOurs(true, lx, lx + ".apps.YourAppsActivity", own, saver, pk));
+        check("R-1038: the TV's start: a nameless window of its own home, then the look finds it in front: ours comes; Google TV's «who is watching» has a name and stays",
+              u.untold(true, true, HomeWatch.toldOurs(true, lx, "android.widget.FrameLayout", own, saver, pk), lx, pk, 5_000)
+              && !u.untold(true, true, HomeWatch.toldOurs(true, lx, lx + ".profile.chooser.ProfileChooserActivity", own, saver, pk), lx, pk, 5_000));
         int late = 0;
         for (int ms : HomeWatch.LOOKS_MS) if (ms >= 5_500) late++;
         check("R-705: Android 11 and older hold a maker's home back for 5 s after Home: two looks come after that", late >= 2 && HomeWatch.LOOKS_MS[0] <= 1_500);

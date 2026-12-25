@@ -121,6 +121,7 @@ public class ExtrasA11yService extends AccessibilityService {
         trust.off();
         starting = true;
         early = false;
+        toldOurs = android.os.SystemClock.elapsedRealtime() < TV_START_MS;   // R-1038
         toldTake = toldFilter = false;
         askTrust(0);   // 4.4: until our home's word came, the key filter, the watch and the catch are off
         awake = screenOn();
@@ -564,8 +565,13 @@ public class ExtrasA11yService extends AccessibilityService {
     }
 
     private static final Object BROUGHT_LOOK = new Object();
-    /** R-705: as far as we were told ours is in front ({@link HomeWatch#toldOurs}) */
+    /**
+     * R-705: as far as we were told ours is in front ({@link HomeWatch#toldOurs}). R-1038: at the TV's own start that is where ours belongs: when its own home came up before we could listen, all
+     * we may be told is a window of it without a name, and that starts the looks (R-711). A page of it with a name (Google TV's «who is watching») ends that, as ever.
+     */
     private boolean toldOurs;
+    /** we are started this soon after the TV: its own start brought us */
+    private static final long TV_START_MS = 180_000;
 
     /** R-702, R-705: ours came to the front, by us or by Android: is it still there a moment later? */
     private void lookLater() {
