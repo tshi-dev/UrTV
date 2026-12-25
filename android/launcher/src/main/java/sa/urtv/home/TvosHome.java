@@ -241,11 +241,11 @@ final class TvosHome implements TvosCards.Around {
 
     /** this look's glass: white over the blurred photo, with as much dark under it as the words on it need */
     private static final class Skin implements CouchGlass.Skin {
-        @Override public int fill(int kind, int tint, boolean light) { return TvosPlan.fill(kind, light); }
-        @Override public int flat(int kind, int tint, boolean light) { return TvosPlan.flat(kind, light); }
+        @Override public int fill(int kind, int tint, boolean light) { return TvosPlan.fill(kind, TvosPlan.light(kind, light)); }
+        @Override public int flat(int kind, int tint, boolean light) { return TvosPlan.flat(kind, TvosPlan.light(kind, light)); }
         @Override public int line(boolean light) { return TvosPlan.line(light); }
         @Override public int under(CouchGlass.Baked b, int kind, boolean light, float[] box) {
-            if (light || kind == TvosPlan.TRAY || b.soft == null) return 0;   // dark words on the light glass read by themselves; the tray has no words
+            if (TvosPlan.light(kind, light) || kind == TvosPlan.TRAY || b.soft == null) return 0;   // dark words on the light glass read by themselves; the tray has no words
             float a = TvosPlan.under(b.soft, GlassStyle.W, GlassStyle.H, box, b.blur == null ? TvosPlan.flat(kind, false) : TvosPlan.fill(kind, false), kind == TvosPlan.ROUND ? 1f : kind == TvosPlan.PILL ? 0.8f : 0.86f,
                     (kind == TvosPlan.ROUND ? TvosPlan.MARK_ASK : TvosPlan.WORDS_ASK) * (b.night ? CouchPlan.NIGHT_ASK : 1f));
             return a <= 0f ? 0 : CouchPlan.alpha(a, TvosPlan.TINT);

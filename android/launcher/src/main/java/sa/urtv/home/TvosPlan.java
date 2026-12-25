@@ -134,6 +134,9 @@ final class TvosPlan {
 
     static final int CARD = CouchPlan.CARD, TRAY = CouchPlan.TRAY, ROUND = CouchPlan.ROUND, PILL = 3;
 
+    /** R-1024: the words of the one large card are the page's own, white over the photo in the light too: the glass that comes under them with the focus stays the dark look's */
+    static boolean light(int kind, boolean light) { return light && kind != CARD; }
+
     /** white over the blurred photo; light: the same picture with whiter glass and dark words on it */
     static int fill(int kind, boolean light) { return light ? kind == TRAY ? 0x73FFFFFF : 0xC7FFFFFF : 0x29FFFFFF; }
     /** a weak TV: no picture behind it, so a flat tint */
@@ -197,6 +200,12 @@ final class TvosPlan {
 
     /** may the card change by itself now: more than one, the home in front, Android's animations on, no focus on it, and nobody pressed a key for as long as a turn */
     static boolean turns(int cards, boolean front, boolean animations, boolean focused, long sinceKey) { return cards > 1 && front && animations && !focused && sinceKey >= TURN_MS; }
+
+    /** two see-through colours laid on each other as one (ARGB) */
+    static int over(int under, int over) {
+        float u = (under >>> 24) / 255f, o = (over >>> 24) / 255f, a = o + u * (1 - o);
+        return a <= 0f ? 0 : Math.round(a * 255) << 24 | mix(under & 0xFFFFFF, over & 0xFFFFFF, o / a);
+    }
 
     static int mix(int under, int over, float a) {
         return Math.round(((under >> 16) & 255) * (1 - a) + ((over >> 16) & 255) * a) << 16 | Math.round(((under >> 8) & 255) * (1 - a) + ((over >> 8) & 255) * a) << 8 | Math.round((under & 255) * (1 - a) + (over & 255) * a);

@@ -10,7 +10,7 @@ public final class TvosPlanRun {
 
     /** what a card can have on the photo, in the page's own places, mirrored in English: a label, the strong line (short, and as wide as the place), the line under it, five columns */
     private static TvosPlan.Line[] words(boolean rtl, boolean wide) {
-        float[][] b = {{0, 322, 180, 352, 0.88f}, {0, 368, wide ? 1000 : 440, 450, 1f}, {0, 476, wide ? 620 : 320, 504, 0.86f}, {0, 542, wide ? 1000 : 456, 566, 0.9f}, {0, 574, wide ? 1000 : 456, 606, 0.9f}};
+        float[][] b = {{0, 322, 180, 352, 0.88f}, {0, 368, wide ? 1000 : 440, 450, 1f}, {0, 476, wide ? 620 : 320, 504, 0.86f}, {0, 542, wide ? 1000 : 456, 566, 0.8f}, {0, 574, wide ? 1000 : 456, 606, 0.9f}};
         TvosPlan.Line[] out = new TvosPlan.Line[b.length + 2];
         for (int i = 0; i < b.length; i++) out[i] = line(b[i][0] + TvosPlan.SIDE, b[i][1], b[i][2] + TvosPlan.SIDE, b[i][3], b[i][4], TvosPlan.WORDS_ASK, rtl);
         out[b.length] = line(1920 - TvosPlan.SIDE - 80, 78, 1920 - TvosPlan.SIDE, 106, 1f, TvosPlan.WORDS_ASK, rtl);   // the clock
@@ -60,6 +60,13 @@ public final class TvosPlanRun {
             float[] box = {TvosPlan.SIDE, TvosPlan.TOP, TvosPlan.SIDE + 264, TvosPlan.TOP + TvosPlan.BAR};   // the temperature's glass
             float u = TvosPlan.under(px, W, H, box, TvosPlan.fill(TvosPlan.PILL, false), 0.8f, TvosPlan.WORDS_ASK);
             int on = TvosPlan.mix(TvosPlan.mix(g * 0x010101, TvosPlan.TINT, u), 0xFFFFFF, (TvosPlan.fill(TvosPlan.PILL, false) >>> 24) / 255f);
+            for (int l = 0; l < 2; l++) {   // R-1024: the large card with the focus, in the dark and in the light look: the page's white words on the glass that comes under them
+                float[] card = {TvosPlan.SIDE - 32, TvosPlan.CARD_TOP - 22, TvosPlan.SIDE + 660, TvosPlan.CARD_TOP + 312};
+                boolean light = TvosPlan.light(TvosPlan.CARD, l == 1);
+                int fill = TvosPlan.fill(TvosPlan.CARD, light);
+                float w = light ? 0f : TvosPlan.under(px, W, H, card, fill, 0.86f, TvosPlan.WORDS_ASK);
+                System.out.println(String.format(Locale.ROOT, "held\t%d\t%d\t%.2f", g, l, TvosPlan.reads(TvosPlan.mix(TvosPlan.mix(g * 0x010101, TvosPlan.TINT, w), 0xFFFFFF, (fill >>> 24) / 255f), 0.8f)));
+            }
             System.out.println(String.format(Locale.ROOT, "pill\t%d\t%.2f\t%.2f", g, u, TvosPlan.reads(on, 0.8f)));
         }
         for (int n = 1; n <= 3; n++) for (int at = 0; at < n; at++) for (int rtl = 0; rtl < 2; rtl++) {

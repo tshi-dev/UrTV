@@ -26,7 +26,10 @@ check("showApps reads the focused app (by package) before it empties the bar and
 check("showApps gives it back by package (focusPkgAfter, applyPendingFocus after the bar is built)",
       "focusPkgAfter = keepPkg;" in show and show.index("focusPkgAfter = keepPkg;") < show.index("applyPendingFocus();"))
 check("the first favourite takes the focus only when no app is kept, or the kept one is in the bar (no jump to the bar for a grid app)",
-      "else if (!dockCards.isEmpty() && (keepPkg == null || cardByPkg.containsKey(keepPkg))) dockCards.get(0).requestFocus();" in show)
+      "else if (!onBar && !dockCards.isEmpty() && (keepPkg == null || cardByPkg.containsKey(keepPkg))) dockCards.get(0).requestFocus();" in show)
+check("R-1023: a question in the bar that has the focus keeps it while the row is built again (read before the row is emptied)",
+      "boolean onBar = FocusKeep.bar(nudgeCard != null && (nudgeCard.hasFocus() || nudgeLater.hasFocus()), nudgeIsHome, !cardByPkg.isEmpty());" in show
+      and show.index("FocusKeep.bar(") < show.index("cardByPkg.clear();"))
 grid = main[main.index("    private void addGridRows("):]
 grid = grid[:grid.index("\n    }\n")]
 check("a grid app gets the focus back with its row; a kept app that is gone gives the first favourite, never no focus",
@@ -42,5 +45,5 @@ with tempfile.TemporaryDirectory() as tmp:
     if r.returncode == 0:
         r = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.FocusKeepRun"], capture_output=True, text=True)
         print(r.stdout, end="")
-        failed += r.returncode != 0 or r.stdout.count("PASS ") != 6
+        failed += r.returncode != 0 or r.stdout.count("PASS ") != 9
 sys.exit(1 if failed else 0)

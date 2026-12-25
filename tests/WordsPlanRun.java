@@ -35,6 +35,16 @@ public class WordsPlanRun {
             ok(of + ": soft: no step the eye takes for an edge (" + step + ")", step <= 4);
             ok(of + ": the other side of the photo is left alone", far <= 12);
         }
+        for (int m = 0; m < 4; m++) {   // R-1026: the bar before the adhan
+            boolean light = (m & 1) != 0, held = (m & 2) != 0;
+            float least = 99f;
+            for (String look : new String[] {"gulf", "glass", "sand"}) for (int g = 0; g < 256; g += 5) {
+                int[] veil = Look.of(look, light).scrim;
+                int under = TvosPlan.mix(g << 16 | g << 8 | g, veil[0] & 0xFFFFFF, WordsPlan.veil(veil, 0.01f)), bar = WordsPlan.strip(light, held);
+                least = Math.min(least, CouchPlan.contrast(CouchPlan.lum(TvosPlan.mix(under, bar & 0xFFFFFF, (bar >>> 24) / 255f)), CouchPlan.lum(WordsPlan.stripInk(light, held) & 0xFFFFFF)));
+            }
+            ok("the bar before the adhan reads over every photo" + (light ? ", light" : ", dark") + (held ? ", with the focus" : "") + " (" + String.format(java.util.Locale.ROOT, "%.1f", least) + ")", least >= WordsPlan.WORDS);
+        }
         Look.Palette d = Look.of("gulf", false);
         int[] half = flat(0x202020); for (int i = 0; i < half.length; i++) if (i % WordsPlan.W < WordsPlan.W / 2) half[i] = 0xFFFFFF;
         ok("a light half with no words on it asks for nothing", WordsPlan.shade(half, new WordsPlan.Line[] {new WordsPlan.Line(1346, 340, 1790, 372, d.soft, WordsPlan.WORDS)}, d.scrim, 0f) == null);
