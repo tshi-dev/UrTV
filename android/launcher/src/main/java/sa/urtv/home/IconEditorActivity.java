@@ -223,7 +223,7 @@ public final class IconEditorActivity extends Activity {
     private void setMoving(boolean m) {
         moving = m;
         previewBox.setActivated(m);
-        if (m) Toast.makeText(this, S.t("حرّك بالأسهم، واختيار للإنهاء"), Toast.LENGTH_SHORT).show();
+        if (m) Say.make(this, S.t("حرّك بالأسهم، واختيار للإنهاء"), Toast.LENGTH_SHORT).show();
     }
 
     /** the preview drawn again off the main thread; only the newest render shows */
@@ -247,7 +247,7 @@ public final class IconEditorActivity extends Activity {
         own = true;
         zoom = 1f; dx = 0; dy = 0; colour = 0; shape = GlassArt.ROUNDED;
         render();
-        Toast.makeText(this, S.t("رجعت الأيقونة الأصلية، اضغط حفظ"), Toast.LENGTH_SHORT).show();
+        Say.make(this, S.t("رجعت الأيقونة الأصلية، اضغط حفظ"), Toast.LENGTH_SHORT).show();
     }
 
     private void save() {
@@ -264,7 +264,7 @@ public final class IconEditorActivity extends Activity {
             final boolean done = ok;
             runOnUiThread(() -> {
                 if (!alive) { if (done) sendBroadcast(new android.content.Intent(Dock.CHANGED).setPackage(getPackageName())); return; }   // left before it ended: the bar takes the icon now
-                if (!done) { Toast.makeText(this, S.t("ما انحفظت الأيقونة"), Toast.LENGTH_SHORT).show(); return; }
+                if (!done) { Say.make(this, S.t("ما انحفظت الأيقونة"), Toast.LENGTH_SHORT).show(); return; }
                 setResult(RESULT_OK);
                 finish();
             });
@@ -350,7 +350,7 @@ public final class IconEditorActivity extends Activity {
             Bitmap b = decode(f, 512);
             runOnUiThread(() -> {
                 if (!alive) return;
-                if (b == null) { Toast.makeText(this, S.t("ما قدرنا نقرأ الصورة"), Toast.LENGTH_SHORT).show(); return; }
+                if (b == null) { Say.make(this, S.t("ما قدرنا نقرأ الصورة"), Toast.LENGTH_SHORT).show(); return; }
                 image = b; own = false; zoom = 1f; dx = 0; dy = 0;
                 render();
             });

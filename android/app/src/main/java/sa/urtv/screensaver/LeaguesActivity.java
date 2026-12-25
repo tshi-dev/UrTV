@@ -348,7 +348,7 @@ public class LeaguesActivity extends Activity {
         return p;
     }
 
-    private void toast(String s) { Toast.makeText(this, conv(s), Toast.LENGTH_SHORT).show(); }
+    private void toast(String s) { Say.make(this, conv(s), Toast.LENGTH_SHORT).show(); }
 
     private Typeface font(String name) {
         Typeface tf = fonts.get(name);

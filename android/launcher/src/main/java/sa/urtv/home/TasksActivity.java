@@ -552,7 +552,7 @@ public class TasksActivity extends Activity implements sa.urtv.home.phone.TextTa
     /** a toast, and the same words on the page itself under the buttons: some TVs draw no toast over this screen */
     private void toast(String s) {
         if (status != null) status.setText(s);
-        Toast.makeText(this, s, Toast.LENGTH_SHORT).show();
+        Say.make(this, s, Toast.LENGTH_SHORT).show();
     }
 
     private int dp(float v) { return Math.round(v * getResources().getDisplayMetrics().density); }

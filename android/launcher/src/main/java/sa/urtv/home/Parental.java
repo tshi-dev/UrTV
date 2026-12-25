@@ -266,5 +266,5 @@ final class Parental {
         return S.t("محاولات كثيرة، انتظر %s", t);
     }
 
-    static void toast(Context c, String s) { Toast.makeText(c, s, Toast.LENGTH_LONG).show(); }
+    static void toast(Context c, String s) { Say.make(c, s, Toast.LENGTH_LONG).show(); }
 }

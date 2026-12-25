@@ -2040,7 +2040,7 @@ public class MainActivity extends Activity {
                 if (t.getType() == TvInputInfo.TYPE_TUNER) openLiveTv(); else openPassthroughInput(t);
                 return;
             }
-            Toast.makeText(this, S.t("التلفزيون ما عاد يعرض هذا المصدر"), Toast.LENGTH_SHORT).show();
+            Say.make(this, S.t("التلفزيون ما عاد يعرض هذا المصدر"), Toast.LENGTH_SHORT).show();
         });
     }
 
@@ -2287,7 +2287,7 @@ public class MainActivity extends Activity {
         wireFocus();
         if (simpleApps == 0 && IconsNote.due(Dock.prefs(this).getBoolean(IconsNote.KEY, false), resumed && !isFinishing(), homeGrid(), rest.size())) {   // report 847: once, where the other apps went
             Dock.prefs(this).edit().putBoolean(IconsNote.KEY, true).apply();
-            Toast.makeText(this, S.t("باقي تطبيقاتك في كل التطبيقات، آخر الصف"), Toast.LENGTH_LONG).show();
+            Say.make(this, S.t("باقي تطبيقاتك في كل التطبيقات، آخر الصف"), Toast.LENGTH_LONG).show();
         }
         if (!dock.isEmpty()) { title.setText(dock.get(0).label); setGlow(dock.get(0).color); }
         keepPkg = FocusKeep.seen(keepPkg, cardByPkg.containsKey(keepPkg), homeGrid());   // only the bar's tiles are in cardByPkg here
@@ -3551,8 +3551,8 @@ public class MainActivity extends Activity {
             }
             if (nudgeIsOverlay) { launchGuarded(ParentalPolicy.PILL_TV_SETTINGS, Extras.intent(this, overlayForKey ? "settingskey" : "overlay"), "إضافات تلفزيونك"); overlayAfterOffer(); return; }   // 4.4: the add-on's own offer for «فوق تطبيق آخر»; the bar is done either way
             if (nudgeIsExtras) {   // 4.4: we heal it where we may write the list; else the TV's accessibility settings, behind the sleep lock
-                if (A11yHeal.canHeal(this)) { A11yHeal.check(getApplicationContext(), "fix-nudge"); android.widget.Toast.makeText(this, S.t("شغّلنا إضافات تلفزيونك من جديد"), android.widget.Toast.LENGTH_LONG).show(); handler.postDelayed(() -> updateHomeNudge(false), 4000); return; }
-                android.widget.Toast.makeText(this, S.tv(ExtrasActivity.STUCK_FIX), android.widget.Toast.LENGTH_LONG).show();
+                if (A11yHeal.canHeal(this)) { A11yHeal.check(getApplicationContext(), "fix-nudge"); Say.make(this, S.t("شغّلنا إضافات تلفزيونك من جديد"), android.widget.Toast.LENGTH_LONG).show(); handler.postDelayed(() -> updateHomeNudge(false), 4000); return; }
+                Say.make(this, S.tv(ExtrasActivity.STUCK_FIX), android.widget.Toast.LENGTH_LONG).show();
                 launchGuarded(ParentalPolicy.SLEEP_ACCESSIBILITY, new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS), "إعدادات التلفزيون");
                 return;
             }
@@ -4095,14 +4095,14 @@ public class MainActivity extends Activity {
      */
     private boolean kidsNoEdit() {
         if (AppsEdit.allowed(Parental.state(this).kids)) return false;
-        Toast.makeText(this, S.t("ما فيه تعديل في وضع الأطفال"), Toast.LENGTH_SHORT).show();
+        Say.make(this, S.t("ما فيه تعديل في وضع الأطفال"), Toast.LENGTH_SHORT).show();
         return true;
     }
 
     /** «الوضع البسيط» shows a few of the apps: an order is made on the whole row, not on them */
     private boolean simpleNoEdit() {
         if (simpleApps == 0) return false;
-        Toast.makeText(this, S.t("أطفئ الوضع البسيط أول، ثم رتّب تطبيقاتك"), Toast.LENGTH_LONG).show();
+        Say.make(this, S.t("أطفئ الوضع البسيط أول، ثم رتّب تطبيقاتك"), Toast.LENGTH_LONG).show();
         return true;
     }
 
@@ -4203,7 +4203,7 @@ public class MainActivity extends Activity {
                 leaveEdit();
                 return;
             case FavEdit.TOO_FEW:
-                Toast.makeText(this, S.t("المفضلة لا تقل عن %s تطبيقات", arabicDigits(String.valueOf(MIN_DOCK))), Toast.LENGTH_SHORT).show();
+                Say.make(this, S.t("المفضلة لا تقل عن %s تطبيقات", arabicDigits(String.valueOf(MIN_DOCK))), Toast.LENGTH_SHORT).show();
                 break;
             case FavEdit.REMOVED:
                 handler.removeCallbacks(undoExpiry);
@@ -4313,7 +4313,7 @@ public class MainActivity extends Activity {
             if (kidsNoEdit()) return true;
             guarded(ParentalPolicy.MENU_ARRANGE, null, S.t("ترتيب كل التطبيقات"), () -> {
                 Dock.resetAppsOrder(this);   // its broadcast builds the grid again, by name
-                Toast.makeText(this, S.t("رجع ترتيب كل التطبيقات للأصل (حسب الاسم)"), Toast.LENGTH_SHORT).show();
+                Say.make(this, S.t("رجع ترتيب كل التطبيقات للأصل (حسب الاسم)"), Toast.LENGTH_SHORT).show();
             });
             return true;
         }
@@ -4357,11 +4357,11 @@ public class MainActivity extends Activity {
         boolean toHidden = wantHiddenList;
         wantHiddenList = false;
         if (toHidden && hiddenFound.isEmpty()) {
-            Toast.makeText(this, S.t("ما فيه تطبيقات مخفية"), Toast.LENGTH_SHORT).show();
+            Say.make(this, S.t("ما فيه تطبيقات مخفية"), Toast.LENGTH_SHORT).show();
             return;
         }
         if (order.isEmpty() && hiddenFound.isEmpty()) {
-            Toast.makeText(this, S.t("كل تطبيقاتك في المفضلة"), Toast.LENGTH_SHORT).show();
+            Say.make(this, S.t("كل تطبيقاتك في المفضلة"), Toast.LENGTH_SHORT).show();
             return;
         }
         int focus = toHidden ? order.size() : pkg != null ? order.indexOf(pkg) : -1;   // order.size(): «المخفية» (AppsEdit)
@@ -4462,7 +4462,7 @@ public class MainActivity extends Activity {
                 handler.postDelayed(appsUndoExpiry, FavEdit.UNDO_MS + 50);
                 break;
             case AppsEdit.FAVOURITES_FULL:
-                Toast.makeText(this, S.t("المفضلة ممتلئة (%s تطبيقات): احذف واحدًا منها أولاً من تعديل المفضلة", arabicDigits(String.valueOf(MAX_DOCK))), Toast.LENGTH_LONG).show();
+                Say.make(this, S.t("المفضلة ممتلئة (%s تطبيقات): احذف واحدًا منها أولاً من تعديل المفضلة", arabicDigits(String.valueOf(MAX_DOCK))), Toast.LENGTH_LONG).show();
                 break;
             case AppsEdit.TO_FAVOURITES: {
                 List<String> to = e.toFavourites();
@@ -4490,7 +4490,7 @@ public class MainActivity extends Activity {
         dockRow.addView(added, endFirst != null && endFirst.getParent() == dockRow ? dockRow.indexOfChild(endFirst) : dockRow.getChildCount());   // before «كل التطبيقات» of «زجاجي»
         nightTiles();
         for (int i = 0; i < dockRow.getChildCount(); i++) dockRow.getChildAt(i).setLayoutParams(dockCell(i, dockRow.getChildCount()));
-        Toast.makeText(this, S.t("أُضيف إلى المفضلة: %s", app.label), Toast.LENGTH_SHORT).show();
+        Say.make(this, S.t("أُضيف إلى المفضلة: %s", app.label), Toast.LENGTH_SHORT).show();
     }
 
     /** «المخفية»: the hidden apps by name; one chosen comes back where the saved grid will show it. */
@@ -5312,7 +5312,7 @@ public class MainActivity extends Activity {
         }, "cards-order").start();
     }
 
-    private void toast(String text) { Toast.makeText(this, text, Toast.LENGTH_SHORT).show(); }
+    private void toast(String text) { Say.make(this, text, Toast.LENGTH_SHORT).show(); }
 
     /** Small focusable popup in the same style as the Inputs menu. */
     private void showMenu(View anchor, List<String> labels, List<Runnable> actions) {
@@ -5445,7 +5445,7 @@ public class MainActivity extends Activity {
         List<TextView> rows = new ArrayList<>();
         // R-841 (his TV, 25 Dec 2026): the list says how long is left while the timer runs, and a choice says at what hour the TV goes to sleep
         int left = SleepTimer.minutesLeft(this);
-        if (left > 0) rows.add(inputRow(S.t("إلغاء المؤقت، باقي %s د", arabicDigits(String.valueOf(left))), () -> { SleepTimer.start(this, 0); Toast.makeText(this, S.t("وقفنا مؤقت النوم"), Toast.LENGTH_SHORT).show(); }));
+        if (left > 0) rows.add(inputRow(S.t("إلغاء المؤقت، باقي %s د", arabicDigits(String.valueOf(left))), () -> { SleepTimer.start(this, 0); Say.make(this, S.t("وقفنا مؤقت النوم"), Toast.LENGTH_SHORT).show(); }));
         for (int m : SleepTimer.MINUTES) rows.add(inputRow(S.t("%s دقيقة", arabicDigits(String.valueOf(m))), () -> { SleepTimer.start(this, m); sleepSaid(); }));
         if (!Extras.enabled()) {   // without «إضافات تلفزيونك» the end only stops the sound and brings the screensaver: say so, and offer it (4.3.3)
             rows.add(inputRow(S.t("إطفاء الشاشة يحتاج إضافات تلفزيونك"), () -> launchGuarded(ParentalPolicy.SLEEP_ACCESSIBILITY, Extras.intent(this, "sleep"), "إعدادات التلفزيون")));
@@ -5480,7 +5480,7 @@ public class MainActivity extends Activity {
         long at = SleepTimer.endsAt(this);
         if (at == 0) return;   // no alarm service on this TV: nothing was set, so nothing is promised
         String hour = cityClock(at);
-        Toast.makeText(this, Extras.enabled() ? S.t("التلفزيون بيطفي الساعة %s", hour) : S.t("الصوت بيوقف وتطلع شاشة التوقف الساعة %s", hour), Toast.LENGTH_LONG).show();
+        Say.make(this, Extras.enabled() ? S.t("التلفزيون بيطفي الساعة %s", hour) : S.t("الصوت بيوقف وتطلع شاشة التوقف الساعة %s", hour), Toast.LENGTH_LONG).show();
     }
 
     /** «مركز التحكم»'s pill is gold while the timer runs (its tile says how long is left). */
@@ -7543,7 +7543,7 @@ public class MainActivity extends Activity {
         }
         if (r == BackExit.LEAVE) finish();
         else if (r == BackExit.HINT)
-            Toast.makeText(this, BackExit.THREE.equals(backExit.mode()) ? S.t("للخروج من تلفزيونك اضغط رجوع ثلاث مرات")
+            Say.make(this, BackExit.THREE.equals(backExit.mode()) ? S.t("للخروج من تلفزيونك اضغط رجوع ثلاث مرات")
                     : S.t("للخروج من تلفزيونك اضغط رجوع مطوّلًا"), Toast.LENGTH_SHORT).show();
         return true;
     }

@@ -247,13 +247,13 @@ public class YourTvHubActivity extends Activity {
                 case "matches": startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.MatchesActivity")); break;
                 case "games":
                     if (GAMES_READY) { startActivity(new Intent(this, QuizGamesActivity.class)); break; }
-                    Toast.makeText(this, Words.of("قريبًا"), Toast.LENGTH_SHORT).show();
+                    Say.make(this, Words.of("قريبًا"), Toast.LENGTH_SHORT).show();
                     return false;
                 default: startActivity(new Intent(this, SettingsActivity.class));
             }
             return true;
         } catch (RuntimeException e) {   // the home app missing or older: the window says so, the hub stays
-            Toast.makeText(this, Words.of("ما انفتح"), Toast.LENGTH_SHORT).show();
+            Say.make(this, Words.of("ما انفتح"), Toast.LENGTH_SHORT).show();
             return false;
         }
     }

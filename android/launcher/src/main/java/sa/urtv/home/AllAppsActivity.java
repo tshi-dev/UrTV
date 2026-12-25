@@ -207,7 +207,7 @@ public final class AllAppsActivity extends Activity {
                 runOnUiThread(() -> {
                     if (!alive) return;
                     if (tries++ < TRIES) { grid.postDelayed(() -> { if (alive) load(); }, AGAIN_MS); return; }
-                    android.widget.Toast.makeText(this, S.t("التلفزيون ما عطانا التطبيقات، جرّب بعد شوي"), android.widget.Toast.LENGTH_LONG).show();   // never an empty page without a word
+                    Say.make(this, S.t("التلفزيون ما عطانا التطبيقات، جرّب بعد شوي"), android.widget.Toast.LENGTH_LONG).show();   // never an empty page without a word
                     finish();
                 });
                 return;

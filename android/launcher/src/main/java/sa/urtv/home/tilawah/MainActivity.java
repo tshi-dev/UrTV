@@ -272,7 +272,7 @@ public class MainActivity extends Activity {
                 // this app does not take the link: the next one
             }
         }
-        android.widget.Toast.makeText(this, Ui.str(this, R.string.haram_live_none), android.widget.Toast.LENGTH_LONG).show();
+        sa.urtv.home.Say.make(this, Ui.str(this, R.string.haram_live_none), android.widget.Toast.LENGTH_LONG).show();
     }
 
     /** The tab changes what the list holds; the selected row becomes the first one of that section. */

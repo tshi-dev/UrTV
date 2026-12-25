@@ -128,7 +128,7 @@ abstract class RowScreen extends Activity {
         });
     }
 
-    void toast(String text) { android.widget.Toast.makeText(this, text, android.widget.Toast.LENGTH_LONG).show(); }
+    void toast(String text) { sa.urtv.home.Say.make(this, text, android.widget.Toast.LENGTH_LONG).show(); }
 
     /** the page's line stands beside its title when it fits there in one line, else under it across the page (it was squeezed into a thin column beside a long English title) */
     private void placeLine() {

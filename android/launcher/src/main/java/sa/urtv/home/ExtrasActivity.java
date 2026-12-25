@@ -164,7 +164,7 @@ public class ExtrasActivity extends Activity {
         if (!Extras.installed(this)) { button.setText(S.t("ثبّت الإضافة")); if (forOverlay) tell(S.t("التنبيه فوق تطبيق آخر يحتاج إضافات تلفزيونك، وهي غير مثبّتة")); return; }
         if (forOverlay) {   // the notice needs the add-on's «الظهور فوق التطبيقات», not its accessibility service
             if (canDraw) {
-                android.widget.Toast.makeText(this, S.t("التنبيه فوق تطبيق آخر جاهز"), android.widget.Toast.LENGTH_LONG).show();
+                Say.make(this, S.t("التنبيه فوق تطبيق آخر جاهز"), android.widget.Toast.LENGTH_LONG).show();
                 finish();
                 return;
             }
@@ -173,7 +173,7 @@ public class ExtrasActivity extends Activity {
             return;
         }
         if (Extras.enabled()) {
-            android.widget.Toast.makeText(this, S.t("إضافات تلفزيونك شغّالة"), android.widget.Toast.LENGTH_LONG).show();
+            Say.make(this, S.t("إضافات تلفزيونك شغّالة"), android.widget.Toast.LENGTH_LONG).show();
             finish();
             return;
         }
@@ -194,7 +194,7 @@ public class ExtrasActivity extends Activity {
         try {
             sentToSettings = true;
             startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
-            android.widget.Toast.makeText(this, S.t("فعّل إضافات تلفزيونك"), android.widget.Toast.LENGTH_LONG).show();
+            Say.make(this, S.t("فعّل إضافات تلفزيونك"), android.widget.Toast.LENGTH_LONG).show();
         } catch (RuntimeException e) {
             say(S.t("افتح إعدادات التلفزيون ← تسهيل الاستخدام، وشغّل إضافات تلفزيونك"));
         }

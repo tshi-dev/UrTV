@@ -199,7 +199,7 @@ public class CardsActivity extends MiniPage {
             final ConfigSnapshot now = ConfigSnapshot.read(app);
             runOnUiThread(() -> {
                 if (isDestroyed()) return;
-                if (!ok) Toast.makeText(this, S.t("ما انحفظ. حدّث تطبيق شاشة التوقف وجرّب مرة ثانية"), Toast.LENGTH_LONG).show();
+                if (!ok) Say.make(this, S.t("ما انحفظ. حدّث تطبيق شاشة التوقف وجرّب مرة ثانية"), Toast.LENGTH_LONG).show();
                 if (!ok || shown == next) take(now);   // (a later press is on its way: its own answer comes)
             });
         });

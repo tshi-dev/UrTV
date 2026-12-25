@@ -194,14 +194,14 @@ public class StartActivity extends Activity {
     /** another start chosen while the simple mode is on: it is kept, and seen once the mode is off, so its page comes with the words for it (the family PIN is asked there) */
     private boolean simpleOn(String key) {
         if ("same".equals(key) || CleanMask.state(this) == CleanMask.OFF) return false;
-        android.widget.Toast.makeText(this, conv("انحفظ. يظهر على شاشتك لما تطفّي الوضع البسيط"), android.widget.Toast.LENGTH_LONG).show();
+        Say.make(this, conv("انحفظ. يظهر على شاشتك لما تطفّي الوضع البسيط"), android.widget.Toast.LENGTH_LONG).show();
         return true;
     }
 
     /** the switch, what stays and the picture of the home: the launcher's page (CleanActivity) */
     private void simplePage() {
         try { startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.CleanActivity")); }
-        catch (RuntimeException e) { android.widget.Toast.makeText(this, conv("حدّث تطبيق تلفزيونك أو ثبّته أولاً"), android.widget.Toast.LENGTH_LONG).show(); }
+        catch (RuntimeException e) { Say.make(this, conv("حدّث تطبيق تلفزيونك أو ثبّته أولاً"), android.widget.Toast.LENGTH_LONG).show(); }
     }
 
     private void choose(String key) {
@@ -232,9 +232,9 @@ public class StartActivity extends Activity {
                     finish();
                     return;
                 }
-                android.widget.Toast.makeText(this, conv("للصغار يحتاج رمزًا: حط الرمز، ثم اختر شكل للصغار مرة ثانية"), android.widget.Toast.LENGTH_LONG).show();
+                Say.make(this, conv("للصغار يحتاج رمزًا: حط الرمز، ثم اختر شكل للصغار مرة ثانية"), android.widget.Toast.LENGTH_LONG).show();
                 try { startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.ParentalActivity")); }
-                catch (RuntimeException e) { android.widget.Toast.makeText(this, conv("ثبّت تطبيق تلفزيونك أولاً"), android.widget.Toast.LENGTH_LONG).show(); }
+                catch (RuntimeException e) { Say.make(this, conv("ثبّت تطبيق تلفزيونك أولاً"), android.widget.Toast.LENGTH_LONG).show(); }
             });
         }, "kids-pin").start();
     }

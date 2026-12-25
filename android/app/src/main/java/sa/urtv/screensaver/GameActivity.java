@@ -401,7 +401,7 @@ public abstract class GameActivity extends Activity {
     /** the small line of the setup page's title: «جهّز اللعبة»; a game may say something else there («من القارئ؟»: where its verses come from) */
     protected String setupLine() { return S.t("جهّز اللعبة"); }
     protected String gameName() { GameRegistry.Game g = GameRegistry.byId(id()); return g == null ? "" : S.tv(g.name); }
-    protected final void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_SHORT).show(); }
+    protected final void toast(String s) { Say.make(this, s, Toast.LENGTH_SHORT).show(); }
     /** one of the existing tones (QuizSound.TICK, CHIME, LOW, FANFARE), when the sound chip is on and neither the Quran, the radio nor an adhan plays (GameSounds) */
     protected final void play(int which) { if (sounds != null) sounds.tone(sound, which); }
     private GameSounds sounds;

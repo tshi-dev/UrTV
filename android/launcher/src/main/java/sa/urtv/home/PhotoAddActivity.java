@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
@@ -47,6 +46,7 @@ public final class PhotoAddActivity extends Activity {
     private BaseAdapter adapter;
     private TextView note;
     private boolean alive;
+    private GlassStyle.Look look;
 
     @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.box(b)); }   // «اللغة»
 
@@ -56,16 +56,18 @@ public final class PhotoAddActivity extends Activity {
         alive = true;
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.parseColor("#1e2126"));
+        look = GlassSource.page(this, root);   // R-951: the home's photo and the look of now, as every page has
         root.setPadding(dp(48), dp(32), dp(48), dp(24));
         TextView title = new TextView(this);
         title.setText(S.t("أضف من فلاشة أو التنزيلات"));
-        title.setTextColor(Color.WHITE);
+        title.setTextColor(look.text);
         title.setTextSize(28);
+        title.setTypeface(Wide.font(this, "Thmanyah-Medium"));
         root.addView(title);
         note = new TextView(this);
-        note.setTextColor(Color.parseColor("#dadce0"));
+        note.setTextColor(look.sub);
         note.setTextSize(16);
+        note.setTypeface(Wide.font(this, "Thmanyah-Regular"));
         note.setPadding(0, dp(8), 0, dp(16));
         root.addView(note);
         GridView grid = new GridView(this);
@@ -73,9 +75,10 @@ public final class PhotoAddActivity extends Activity {
         grid.setHorizontalSpacing(dp(10));
         grid.setVerticalSpacing(dp(10));
         GradientDrawable sel = new GradientDrawable();   // the focus: a frame round the photo
-        sel.setCornerRadius(dp(10));
-        sel.setStroke(dp(4), Color.parseColor("#54c08a"));
+        sel.setCornerRadius(dp(14));
+        sel.setStroke(dp(4), look.focus | 0xFF000000);
         grid.setSelector(sel);
+        grid.setDrawSelectorOnTop(true);   // seen over the photo
         adapter = new Thumbs();
         grid.setAdapter(adapter);
         grid.setOnItemClickListener((p, v, position, id) -> add(files.get(position)));
@@ -124,7 +127,7 @@ public final class PhotoAddActivity extends Activity {
 
     /** the photo at screen size as a JPEG (a re-encoded picture has no camera data), handed to the screensaver app's own «صوري» store */
     private void add(File f) {
-        Toast.makeText(this, S.t("يضيف %s…", f.getName()), Toast.LENGTH_SHORT).show();
+        Say.make(this, S.t("يضيف %s…", f.getName()), Toast.LENGTH_SHORT).show();
         worker.execute(() -> {
             String msg;
             try {
@@ -140,7 +143,7 @@ public final class PhotoAddActivity extends Activity {
                 msg = S.t("ما قدرنا نقرأ الصورة");
             }
             final String shown = msg;
-            runOnUiThread(() -> { if (alive) Toast.makeText(this, shown, Toast.LENGTH_SHORT).show(); });
+            runOnUiThread(() -> { if (alive) Say.make(this, shown, Toast.LENGTH_SHORT).show(); });
         });
     }
 
@@ -186,9 +189,11 @@ public final class PhotoAddActivity extends Activity {
             if (box.getChildCount() == 0) {
                 box.setPadding(dp(4), dp(4), dp(4), dp(4));
                 GradientDrawable g = new GradientDrawable();
-                g.setCornerRadius(dp(10));
-                g.setStroke(dp(2), Color.parseColor("#33ffffff"));
+                g.setCornerRadius(dp(14));
+                g.setColor(look.panel);
+                g.setStroke(Math.max(1, dp(1)), look.line);
                 box.setBackground(g);
+                box.setClipToOutline(true);   // the photo has the card's round corners
                 img = new ImageView(PhotoAddActivity.this);
                 img.setScaleType(ImageView.ScaleType.CENTER_CROP);
                 box.addView(img, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(SIDE), Gravity.CENTER));
