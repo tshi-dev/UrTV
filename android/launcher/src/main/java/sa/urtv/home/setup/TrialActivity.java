@@ -57,8 +57,8 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
         from.startActivity(new Intent(from, TrialActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
     }
 
-    /** the trial of the TV's own remote goes on */
-    public static boolean live() { return HomeTrial.LIVE.live(); }
+    /** the trial of the TV's own remote goes on, or the TV's own home is being put back after it (PhoneActions: no key of a phone meanwhile) */
+    public static boolean live() { return HomeTrial.LIVE.stage() != HomeTrial.Stage.NONE; }
 
     static void open(Activity a) {
         try { a.startActivity(new Intent(a, TrialActivity.class).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)); } catch (RuntimeException ignored) { }
