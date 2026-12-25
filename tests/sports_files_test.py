@@ -235,4 +235,96 @@ check("CI checks the real Jolpica when the F1 code changes, and writes nothing (
 wf = (ROOT / ".github/workflows/league-fixtures.yml").read_text(encoding="utf-8")
 check("the workflow asks for F1 after the build, before the push, and a failure never fails the run",
       wf.index("match_archive.py build") < wf.index("sports_files.py f1 --prev prev --out out || echo") < wf.index("Push to data-archive"))
+# R-918 the NBA and the NFL: no table, place or points (the archive has a part of their games, and they do not count 3 points a win)
+def files(lg, games, season="2025-2026", at=None, prev_=None):
+    """a league's file of one season: (the season as the running one, the same as a past one)"""
+    s_ = ma.Store()
+    s_.leagues = {(lg, season): {e["id"]: dict(e, lg=lg, s=season, t=e["t"].rstrip("Z") + "Z") for e in games}}
+    s_.settle(at or now)
+    return sf.league_file(s_, lg, at or now, "x", {}, zones={}), sf.season_file(s_, lg, season, at or now, "x", {}), s_
+nba = [dict(g(f"b{k}", f"{k % 4}", f"{(k + 1) % 4}", -30 + k, "0", "101", "99"), sp="Basketball") for k in range(8)]
+nfl = [dict(g(f"n{k}", f"{k % 4}", f"{(k + 1) % 4}", -30 + k, str(k + 1), "21", "7"), sp="American Football") for k in range(8)]
+for name, lg, gs in (("the NBA", "4387", nba), ("the NFL", "4391", nfl)):
+    f_, p_, _ = files(lg, gs)
+    check(f"R-918: {name} has no table and no cup's groups, its games stay", f_["table"] == [] and p_["table"] == [] and "cup" not in f_ and "cup" not in p_ and not f_["champs"]
+          and len(p_["results"]) == 8, (f_["table"], p_.get("cup")))
+
+# R-930 the Saudi Super Cup: the source gives its three games round 0
+sup = [g("s1", "1", "2", -30, "0", "0", "2"), g("s2", "3", "4", -29, "0", "2", "0"), g("s3", "2", "3", -26, "0", "1", "3")]
+f_, p_, _ = files("5650", sup, "2026")
+check("R-930: a super cup is a cup, its last game the final, the final's winner its champion", [(r["r"], len(r["games"])) for r in f_["cup"]["rounds"]] == [("150", 2), ("200", 1)]
+      and [(c["id"], c["score"], c["vs"]) for c in f_["champs"]] == [("3", [3, 1], "2")] and p_["champ"]["id"] == "3", (f_["cup"], f_["champs"]))
+f_, _, _ = files("5650", sup[:2], "2026")
+check("R-930: before the final its two games are the semi-finals, no champion", [r["r"] for r in f_["cup"]["rounds"]] == ["150"] and f_["champs"] == [], f_["cup"])
+check("R-930: with one game known nothing is said about its round", files("5650", sup[:1], "2026")[0]["cup"] == {})
+
+# R-931 a season the archive does not have whole gives no final table and no champion; one still played is not judged
+def league(clubs, start=-400, lg="4520"):
+    ps = [(h, a) for h in clubs for a in clubs if h != a]
+    return [dict(g(f"{lg}{h}{a}", h, a, start + 2 * i, str(i // (len(clubs) // 2) + 1), "2" if h < a else "0", "0" if h < a else "1"), lg=lg) for i, (h, a) in enumerate(ps)]
+six = league(list("123456"))
+f_, p_, _ = files("4520", six)
+check("R-931: a whole season keeps its table", len(p_["table"]) == 6 and len(f_["table"]) == 6, p_["table"])
+gone = [e for e in six if not (e["h"] == "6" and e["a"] in "123")]
+check("R-931: a club three games short: no final table, no champion, the results stay", files("4520", gone)[1]["table"] == [] and "champ" not in files("4520", gone)[1]
+      and len(files("4520", gone)[1]["results"]) == 27, files("4520", gone)[1]["table"])
+thrice = six + [dict(six[0], id="again", t=ts(-300))]
+check("R-931: two clubs who meet three times where all others meet twice: no final table", files("4520", thrice)[1]["table"] == [])
+check("R-931: …while the season is still played its table stays", len(files("4520", [dict(e, t=ts(-20 + i * .5)) for i, e in enumerate(gone)])[0]["table"]) == 6)
+check("R-931: MLS's clubs do not all meet equally often: not judged", len(files("4346", thrice, "2025")[1]["table"]) == 6)
+check("R-931: a cup in pieces (three clubs here, two there) has no groups, and still says it is a cup",
+      files("4481", [g("e1", "1", "2", -9, "5"), g("e2", "2", "3", -9, "6"), g("e3", "4", "5", -9, "6")])[0]["cup"] == {})
+few = [g(f"f{k}", str(k), str(k + 1), -9, "6") for k in range(4)]
+check("R-931: …nor one group with most of its games missing", files("4481", few)[0]["cup"] == {})
+check("R-931: a season the source lacks a whole club of is known by hand", all(n > 10 and s_ < "2024-2025" for (_, s_), n in sf.CLUBS.items()))
+
+# R-939 clubs level on points: by the games between them where the league says so, once they are all played
+lv = [dict(g("l1", "1", "2", -90, "1", "1", "0"), lg="x"), g("l2", "2", "1", -80, "2", "0", "0"), g("l3", "2", "3", -70, "3", "5", "0"), g("l4", "3", "1", -60, "4", "1", "0")]
+order = lambda lg, gs: [r["id"] for r in sf.table([dict(e, lg=lg) for e in gs], {})]
+check("R-939: Spain, Italy, the Saudi league: their own games come before the goal difference (1 and 2 level on 4, 2 has the better difference)",
+      order("4335", lv) == order("4332", lv) == order("4668", lv) == ["1", "2", "3"], order("4335", lv))
+check("R-939: England, Germany: the goal difference", order("4328", lv) == order("4331", lv) == ["2", "1", "3"], order("4328", lv))
+check("R-939: before both of their games are played, the goal difference everywhere", order("4335", lv[:1] + [dict(lv[2]), g("l5", "3", "1", -50, "5", "1", "0")])[0] == "2")
+fr = [g("m1", "1", "2", -90, "1", "2", "3"), g("m2", "2", "1", -80, "2", "1", "2"), g("m3", "1", "3", -70, "3", "4", "4")]
+fr += [g("m4", "2", "3", -60, "4", "0", "0")]
+check("R-939: France: level on the difference too, the goals scored away between them", order("4334", fr)[:2] == ["2", "1"] and order("4328", fr)[:2] == ["1", "2"], order("4334", fr))
+deal = league(list("123456"), lg="4332")
+for e in deal:   # 5 and 6 level on everything between them
+    e["hs"], e["as"] = ("0", "0") if {e["h"], e["a"]} == {"5", "6"} else (e["hs"], e["as"])
+pair = [r["id"] for r in files("4332", deal)[1]["table"]]
+low = [x for x in pair if x in "56"]
+tie = [r["pts"] for r in files("4332", deal)[1]["table"] if r["id"] in "56"]
+extra = dict(g("play", low[1], low[0], -300, "0", "3", "1"), lg="4332")
+got_ = [r["id"] for r in files("4332", deal + [extra])[1]["table"] if r["id"] in "56"]
+check("R-939: two clubs level on points who played one more game for the place: its winner stands first", tie[0] == tie[1] and got_ == low[::-1], (tie, low, got_))
+
+# R-940 points taken away, a list kept by hand
+pts = json.loads((ROOT / ".github/tools/league_points.json").read_text(encoding="utf-8"))
+check("R-940: every row of league_points.json has its club, points and an https source", sf.check_points(pts) is pts and pts["4332"]["2022-2023"][0]["points"] == 10)
+for bad_ in ({"club": "1", "points": 3}, {"club": "x", "points": 3, "src": "https://a"}, {"club": "1", "points": -3, "src": "https://a"}, {"club": "1", "points": True, "src": "https://a"}):
+    check(f"R-940: a wrong row is refused: {bad_}", _raises(lambda: sf.check_points({"1": {"2": [bad_]}})))
+eng = league(["1", "2", "3", "133615"], lg="4328")
+f_, p_, _ = files("4328", eng, "2023-2024")
+free = {r["id"]: r["pts"] for r in files("4328", eng, "2022-2023")[1]["table"]}
+row = next(r for r in p_["table"] if r["id"] == "133615")
+check("R-940: the points are out of the club's total, the row says how many, the order follows", row["pts"] == free["133615"] - 8 and row["ded"] == 8 and [r["id"] for r in p_["table"]] == ["1", "2", "133615", "3"]
+      and all("ded" not in r for r in p_["table"] if r["id"] != "133615"), p_["table"])
+
+# R-943 Egypt since 2024-25: after one round the league parts in two, and the lower half's first is under the upper half's last
+ten = [str(x) for x in range(1, 11)]
+one = [g(f"o{h}{a}", h, a, -300 + i, str(i // 5 + 1), "1" if int(h) < int(a) else "0", "0" if int(h) < int(a) else "1") for i, (h, a) in
+       enumerate((h, a) for i_, h in enumerate(ten) for a in ten[i_ + 1:])]
+rnd = {}
+for i, e in enumerate(one):
+    e["r"] = str(next(r for r in range(1, 60) if not rnd.get((r, e["h"])) and not rnd.get((r, e["a"])))); rnd[(int(e["r"]), e["h"])] = rnd[(int(e["r"]), e["a"])] = 1
+two_ = []
+for half, base in ((ten[:5], 0), (ten[5:], 1)):
+    seen_ = {}
+    for i, (h, a) in enumerate((h, a) for i_, h in enumerate(half) for a in half[i_ + 1:]):
+        r_ = next(r for r in range(1, 60) if not seen_.get((r, h)) and not seen_.get((r, a))); seen_[(r_, h)] = seen_[(r_, a)] = 1
+        two_.append(g(f"t{h}{a}", h, a, -200 + i, str(r_), "1" if base else "0", "0"))
+parted = [dict(e, lg="4829") for e in one + two_]
+t_ = files("4829", parted)[1]["table"]
+check("R-943: the halves in their order, though the lower one's first has more points than the upper one's last", {r["id"] for r in t_[:5]} == set(ten[:5]) and t_[5]["pts"] > t_[4]["pts"], [(r["id"], r["pts"]) for r in t_])
+check("R-943: a league of one stage has no halves", sf.second_stage(six) == {} and sf.movement(parted, {}) == {})
 sys.exit(1 if failed else 0)
