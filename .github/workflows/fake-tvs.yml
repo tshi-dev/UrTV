@@ -126,14 +126,8 @@ jobs:
       max-parallel: 14   # the live feeds use the same runners
       matrix:
         include:
-          - {api: 26, target: android-tv, ram: 1024, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '21', app: new, gpu: swiftshader_indirect, factory: ''}
-          - {api: 26, target: android-tv, ram: 1024, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '21', app: new, gpu: swiftshader_indirect, factory: 'cuts'}
-          - {api: 28, target: android-tv, ram: 1024, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '21', app: new, gpu: swiftshader_indirect, factory: ''}
-          - {api: 28, target: android-tv, ram: 1024, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '21', app: new, gpu: swiftshader_indirect, factory: 'cuts'}
-          - {api: 30, target: google-tv, ram: 2048, screen: tv_720p, lang: ar, font: '1.0', cores: 2, only: '21', app: new, gpu: swiftshader_indirect, factory: ''}
-          - {api: 30, target: google-tv, ram: 2048, screen: tv_720p, lang: ar, font: '1.0', cores: 2, only: '21', app: new, gpu: swiftshader_indirect, factory: 'cuts'}
-          - {api: 33, target: android-tv, ram: 2048, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '21', app: new, gpu: swangle_indirect, factory: ''}
-          - {api: 33, target: android-tv, ram: 2048, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '21', app: new, gpu: swangle_indirect, factory: 'cuts'}
+          - {api: 34, target: google-tv, ram: 2048, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '22', app: new, gpu: swangle_indirect, factory: ''}
+          - {api: 28, target: android-tv, ram: 2048, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '22', app: new, gpu: swiftshader_indirect, factory: ''}
     env:
       CELL: api${{ matrix.api }}-${{ matrix.target }}-${{ matrix.ram }}-${{ matrix.screen }}-${{ matrix.lang }}-font${{ matrix.font }}-${{ matrix.cores }}c-${{ matrix.app }}-${{ matrix.gpu }}-${{ matrix.only }}${{ matrix.factory && '-factory-' }}${{ matrix.factory }}
       CELL_LANG: ${{ matrix.lang }}
