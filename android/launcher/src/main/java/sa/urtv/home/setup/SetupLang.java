@@ -14,7 +14,7 @@ import sa.urtv.home.Tr;
  * holds the setting (Prefs.setLang through SaverReceiver.set, reached by the same provider call the phone page uses, PHONE_SETTINGS); this app
  * keeps it too at once, so the next screen is built in it. Arabic is the default of everything: nothing here reads the TV's own language.
  */
-final class SetupLang {
+public final class SetupLang {
     private SetupLang() { }
 
     private static final Uri SAVER = Uri.parse("content://sa.urtv.screensaver.config");
@@ -33,6 +33,11 @@ final class SetupLang {
         }
     }
 
+    /** the screensaver is on this TV (one that refuses the call is an older one: then its own word counts, as before) */
+    private static boolean here(Context c) {
+        try { c.getPackageManager().getPackageInfo("sa.urtv.screensaver", 0); return true; } catch (android.content.pm.PackageManager.NameNotFoundException | RuntimeException e) { return false; }
+    }
+
     /** A button pressed: kept, saved for the system, and the screen built again in it. */
     static void choose(Activity a, String lang) {
         String v = Tr.norm(lang);
@@ -41,7 +46,20 @@ final class SetupLang {
         // 4.4 QA-12: the screensaver is told on a thread, not by a call on the press; the choice is already kept here (S.set), and the screen built
         // again in it does not ask the screensaver for the language for 10 s after the person's own choice (S.refresh)
         final Context app = a.getApplicationContext();
-        new Thread(() -> save(app, v), "setup-lang").start();
+        tell(app, v);
         a.recreate();
+    }
+
+    private static final java.util.concurrent.atomic.AtomicBoolean telling = new java.util.concurrent.atomic.AtomicBoolean();
+
+    /** R-1008: tells the screensaver on a thread; while it is not on the TV yet the choice waits here (S.untold) and is told when it first answers */
+    public static void tell(Context c, final String v) {
+        final Context app = c.getApplicationContext() != null ? c.getApplicationContext() : c;
+        if (!telling.compareAndSet(false, true)) return;
+        try {
+            new Thread(() -> {
+                try { if (save(app, v) || here(app)) S.told(app, v); } finally { telling.set(false); }
+            }, "setup-lang").start();
+        } catch (RuntimeException e) { telling.set(false); }
     }
 }

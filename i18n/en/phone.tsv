@@ -127,8 +127,8 @@
 انرفض: الملف أو التطبيق ما له توقيع نقارنه.	Refused: the file or the app has no signature to compare.
 انرفض: ما قدرنا نقرأ الملف.	Refused: the file can’t be read.
 اسمح لتطبيق تلفزيونك بالتثبيت من إعدادات التلفزيون وجرّب مرة ثانية.	Allow Your TV to install apps in the TV’s settings, then try again.
-التحديث من التلفزيون ما يشتغل على هذا الجهاز. اطلب من مساعد الذكاء الاصطناعي على جهازك: حدّث تلفزيوني (github.com/tshi-dev/UrTV)	Updating from the TV doesn’t work on this device. Ask the AI assistant on your computer: update my TV (github.com/tshi-dev/UrTV)
-ما تم التحديث. اطلب من مساعد الذكاء الاصطناعي على جهازك: حدّث تلفزيوني (github.com/tshi-dev/UrTV)	The update didn’t finish. Ask the AI assistant on your computer: update my TV (github.com/tshi-dev/UrTV)
+التحديث من هنا ما مشى على هذا التلفزيون. افتح تطبيق Downloader على التلفزيون، اكتب 9378345 وثبّت.	The update didn’t work from here on this TV. Open the Downloader app on the TV, type 9378345 and install.
+ما تم التحديث. افتح تطبيق Downloader على التلفزيون، اكتب 9378345 وثبّت.	The update didn’t finish. Open the Downloader app on the TV, type 9378345 and install.
 ألغيت التثبيت على التلفزيون.	You canceled the install on the TV.
 رفض مثبّت أندرويد الملف.	Android’s installer refused the file.
 المساحة ما تكفي.	Not enough storage.

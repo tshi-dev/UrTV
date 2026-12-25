@@ -205,7 +205,7 @@ public final class UpdateRun {
         check("not completed: «ما تم التحديث», and the step", "ما تم التحديث".equals(UpdateText.NOT_DONE) && UpdateText.failedStep(UpdateOrder.label(UpdateOrder.LAUNCHER)).contains("الواجهة")
             && !UpdateOrder.label(UpdateOrder.SAVER).equals(UpdateOrder.label(UpdateOrder.LAUNCHER)), "");
         check("the message for a TV that can't update itself is exactly the three lines",
-            "التحديث من التلفزيون ما يشتغل على هذا الجهاز.\nاطلب من مساعد الذكاء الاصطناعي على جهازك:\nحدّث تلفزيوني".equals(UpdateText.AI_MESSAGE), UpdateText.AI_MESSAGE);
+            "التحديث من هنا ما مشى على هذا التلفزيون.\nافتح تطبيق Downloader، اكتب 9378345 وثبّت.\nإعداداتك تبقى مثل ما هي.".equals(UpdateText.AI_MESSAGE), UpdateText.AI_MESSAGE);
         check("and the repository address under it", "github.com/tshi-dev/UrTV".equals(UpdateText.REPO), "");
         check("the screen's name and button", "تحديث تلفزيوني".equals(UpdateText.TITLE) && "تحقق من التحديث".equals(UpdateText.CHECK), "");
         check("the installed version line carries the version", bare(UpdateText.installed("3.51")).endsWith("3.51"), "");
