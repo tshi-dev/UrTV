@@ -226,6 +226,8 @@ def run():
     began = time.monotonic()
     if part in ("all", "pages"):
         for name, act, extra in HOMES:
+            if name == "crash":
+                continue
             one(HOME, name, act, extra)
             key("BACK", 8)
         for name, act, extra in SAVERS:
@@ -239,6 +241,8 @@ def run():
             out(f"am force-stop {SAVER}")
         short_lists()
         styles()
+        one(HOME, *next(h for h in HOMES if h[0] == "crash"))   # last: after it the home is the light one for an hour (R-715), and the three looks were photographed as that one
+        key("BACK", 8)
     if part in ("all", "questions"):
         for s in SECTIONS:
             if time.monotonic() - began > 55 * 60:
