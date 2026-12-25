@@ -10,7 +10,7 @@ if(f >= .5 && s > .1 && s < .99) document.querySelector('meta[name=viewport]').c
 </script>
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261225091832">
+<meta name="urtv-build" content="20261225110445">
 <title>شاشة تلفزيونك</title>
 <style>
 @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -2404,7 +2404,7 @@ return new Date(s.endsWith('Z') ? s : s+'Z');
 const FINAL = ['FT','AET','PEN','MATCH FINISHED'];
 const CALLED_OFF = /^(MATCH\s+)?(CANC|POSTP|PST|POST$|ABAN|ABD|SUSP|INT$|INTERR|WO$|W\.O|WALK|AWD|AWARD)/i;
 const calledOff = ev => !!ev && (CALLED_OFF.test(String(ev.strStatus || '').trim()) || /^y/i.test(String(ev.strPostponed || '')));
-const offWord = ev => /^(MATCH\s+)?(CANC|AWD|AWARD|WO$|W\.O|WALK)/i.test(String(ev.strStatus || '').trim()) ? 'ألغيت' : /^(MATCH\s+)?(ABAN|ABD|SUSP|INT)/i.test(String(ev.strStatus || '').trim()) ? 'توقفت' : 'تأجلت';
+const offWord = ev => /^(MATCH\s+)?(CANC|AWD|AWARD|WO$|W\.O|WALK)/i.test(String(ev.strStatus || '').trim()) ? 'أُلغيت' : /^(MATCH\s+)?(ABAN|ABD|SUSP|INT)/i.test(String(ev.strStatus || '').trim()) ? 'توقفت' : 'تأجلت';
 const timeTbd = ev => /^(TBD|TIME TO BE DEFINED)$/i.test(String(ev.strStatus || '').trim());
 const DUR_H = {Soccer:2.5, Basketball:3, 'American Football':3.75};
 const durMs = ev => (DUR_H[ev.strSport] || 2.5) * 3600000;

@@ -84,7 +84,7 @@ check("the update screen warns about different installed builds outside an activ
 check("the screen is in the manifest, exported like the other settings screens", re.search(r'android:name="\.UpdateActivity"\s+(?:android:launchMode="singleTop"\s+)?android:exported="true"', manifest) is not None, "")
 check("the screen shows the installed version and the button «تحقق من التحديث»", "UpdateText.installed(" in act and "UpdateText.CHECK" in act, "")
 check("the page asks by itself when it opens, only when nobody asked yet or the last answer was «nothing newer», never over a record, a found update or an error (R-1019)",
-      "else if (b == null && preview == null && PhoneUpdater.unasked()) PhoneUpdater.check(this);" in act
+      "else asks = b == null && preview == null;" in act and "if (asks && PhoneUpdater.unasked()) PhoneUpdater.check(this);\n        asks = false;" in act
       and 'unasked() { return state.equals("idle") || state.equals("uptodate"); }' in upd)
 check("half an update (R-1020): before the first question the page says Android asks about each app; a finished one goes home by itself, only while it is in front",
       act.count("UpdateText.ASKS") == 1 and act.index("UpdateText.ASKS") < act.index('S.t("حدّث الحين")') and "col.postDelayed(home, 6000)" in act.split("private View renderRecord")[1].split("private View renderState")[0]

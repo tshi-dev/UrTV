@@ -55,6 +55,10 @@ public final class PairGuardRun {
         p("cmd_injected", PairGuard.allowed("pm disable-user --user 0 com.tcl.logkit; rm -rf /sdcard"));
         p("cmd_subst", PairGuard.allowed("pm disable-user --user 0 $(id)"));
         p("cmd_newline", PairGuard.allowed("pm list packages\nrm -rf /sdcard"));
+        String put = "settings put secure enabled_accessibility_services '", ours = "sa.urtv.extras/sa.urtv.home.ExtrasA11yService";
+        p("cmd_services", PairGuard.allowed(put + ours + "'") && PairGuard.allowed(put + "com.example.keys/.Svc:" + ours + "'") && PairGuard.allowed(put + "com.example.keys/.Svc:com.other.reader/com.other.reader.Talk:" + ours + "'")
+            && PairGuard.allowed(put + "com.example.keys/.Main$Svc:" + ours + "'"));
+        p("cmd_services_injected", PairGuard.allowed(put + "a.b/.C:$(id):" + ours + "'") || PairGuard.allowed(put + "a.b/.C'; id; '" + ours + "'") || PairGuard.allowed(put + "a.b/.C: " + ours + "'") || PairGuard.allowed("settings put secure other 'a.b/.C$D'") || PairGuard.allowed(put + ours + "' x") || PairGuard.allowed("pm disable-user --user 0 com.a.b:com.c.d"));
         p("cmd_null", PairGuard.allowed(null));
         p("shape", PairGuard.shape("pm disable-user --user 0 com.tcl.logkit") + "|" + PairGuard.shape("for p in a.b c.d e.f; do x; done"));
     }
