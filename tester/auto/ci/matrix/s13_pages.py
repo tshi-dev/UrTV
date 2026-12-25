@@ -182,6 +182,58 @@ def short_lists():
         key("BACK", 8)
 
 
+def football():
+    """the matches pages with the remote's keys (R-952): the day, a league with its five words, a club with its four, a game; the archive's files come from the network"""
+    fwd = "DPAD_RIGHT" if LANG == "en" else "DPAD_LEFT"
+    saver("--es teams '%s'" % ",".join(CLUBS[:2]))
+    p = pid(HOME)
+
+    def press(*keys, wait=1.2):
+        for k in keys:
+            key(k, 8)
+            time.sleep(wait)
+
+    def shoot(name, wait=4):
+        time.sleep(wait)
+        bad, note, _ = look("foot-" + name)
+        result(f"13 football {name}", "FAIL" if bad else "PASS", "; ".join(bad + note) or "fine")
+
+    if open_page(HOME, ".MatchesActivity"):
+        result("13 football", "FAIL", "the matches page did not come")
+        return
+    shoot("day", 20)
+    press("DPAD_UP")
+    shoot("day-wheel", 1)
+    press("DPAD_UP", "DPAD_UP", fwd, "DPAD_CENTER")
+    shoot("league", 8)
+    for name in ("round", "table", "clubs", "seasons"):
+        press("DPAD_UP", "DPAD_UP", "DPAD_UP", fwd, "DPAD_CENTER")
+        shoot(name)
+        if name == "table":
+            press("DPAD_DOWN", "DPAD_DOWN", "DPAD_CENTER")
+            shoot("table-quick", 2)
+            press("BACK")
+        if name == "seasons":
+            press("DPAD_DOWN", fwd, "DPAD_CENTER")
+            shoot("past-season", 6)
+            press("BACK")
+    press("BACK", "BACK", "BACK")
+    open_page(HOME, ".MatchesActivity")
+    time.sleep(12)
+    press("DPAD_CENTER")
+    shoot("game")
+    press("BACK")
+    press("DPAD_UP", "DPAD_UP", "DPAD_UP", fwd, fwd, "DPAD_CENTER")   # «فرقي», then the first club
+    shoot("mine")
+    press("DPAD_DOWN", "DPAD_DOWN", "DPAD_CENTER")
+    shoot("club", 6)
+    for name in ("club-month", "club-titles", "club-meetings"):
+        press("DPAD_UP", "DPAD_UP", "DPAD_UP", fwd, "DPAD_CENTER")
+        shoot(name)
+    if p and pid(HOME) != p:
+        result("13 football", "FAIL", "the home's process ended on the way")
+
+
 def styles():
     """the three looks of the home and the settings in each (the owner, 25 December 2026: every page in our design)"""
     for name, how in (("couch", "--es preset couch"), ("tvos", "--es preset tvos"), ("classic", "--es preset tv")):
@@ -240,6 +292,7 @@ def run():
             look(act + "-back", own=False)
             out(f"am force-stop {SAVER}")
         short_lists()
+        football()
         styles()
         one(HOME, *next(h for h in HOMES if h[0] == "crash"))   # last: after it the home is the light one for an hour (R-715), and the three looks were photographed as that one
         key("BACK", 8)
