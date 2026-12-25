@@ -42,7 +42,7 @@ public class UpdateActivity extends Activity {
         S.n("تحديث تلفزيوني"),
         S.n("تحقق من التحديث"),
         S.n("ما فيه اتصال بالإنترنت"),
-        S.n("التحديث من التلفزيون ما يشتغل على هذا الجهاز.\nاطلب من مساعد الذكاء الاصطناعي على جهازك:\nحدّث تلفزيوني"),
+        S.n("التحديث من هنا ما مشى على هذا التلفزيون.\nافتح تطبيق Downloader، اكتب 9378345 وثبّت.\nإعداداتك تبقى مثل ما هي."),
         S.n("لازم تسمح لتطبيق تلفزيونك بتثبيت التحديثات."),
         S.n("فتح شاشة السماح"),
         S.n("جاري التحقق…"),
@@ -52,7 +52,7 @@ public class UpdateActivity extends Activity {
         S.n("ما تم التحديث"),
         S.n("ألغيت التثبيت."),
         S.n("الإصدار المثبّت %s"),
-        S.n("تلفزيونك محدّث: %s"), S.n("فيه نسخة أحدث من اللي عندك"), S.n("باقي ما تحدّث: %s"),
+        S.n("تلفزيونك محدّث: %s"), S.n("فيه نسخة أحدث من اللي عندك"), S.n("أندرويد بيسألك عن كل تطبيق. وافق كل مرة وانتظر لين ترجع الشاشة."), S.n("باقي ما تحدّث: %s"),
         S.n("تلفزيونك على آخر نسخة، وهذا بس يلحقها. إعداداتك تبقى مثل ما هي."),
         S.n("شاشة التوقف"), S.n("إضافات تلفزيونك"), S.n("تطبيق الإنقاذ"), S.n("الشاشة الرئيسية"),
         S.n("فيه تحديث جديد"),
@@ -136,7 +136,10 @@ public class UpdateActivity extends Activity {
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         PhoneUpdater.setVisible(false);
         PhoneUpdater.setListener(null);
+        col.removeCallbacks(home);
     }
+
+    private final Runnable home = this::toHome;
 
     // ---------------------------------------------------------------- screen
 
@@ -204,6 +207,8 @@ public class UpdateActivity extends Activity {
         if (result.kind == UpdateRecords.Kind.SUCCESS) {
             steps(4);
             title(UpdateText.done(Digits.of(UpdateText.versionOf(BuildConfig.MARKETING, result.target)), S::tv), GOLD);
+            col.removeCallbacks(home);
+            col.postDelayed(home, 6000);   // R-1020: nothing to answer here, so nobody has to press: the home comes by itself
             return doneButton();
         } else {
             title(S.tv(UpdateText.NOT_DONE), RED);
@@ -244,7 +249,8 @@ public class UpdateActivity extends Activity {
                 String apps = null;
                 if (st.containsKey("behind")) for (String pkg : ((String) st.get("behind")).split(",")) apps = (apps == null ? "" : apps + S.t("، ")) + S.tv(UpdateOrder.name(pkg));
                 title(UpdateText.found(apps, S::tv), TEXT);
-                col.addView(text(UpdateText.foundWhy(apps, S::tv), 17, "Regular", DIM, Dir.start()), right(dp(16)));
+                col.addView(text(UpdateText.foundWhy(apps, S::tv), 17, "Regular", DIM, Dir.start()), right(dp(8)));
+                col.addView(text(S.tv(UpdateText.ASKS), 17, "Medium", TEXT, Dir.start()), right(dp(16)));   // R-1020: half an update is someone who left after the first question
                 View go = button(S.t("حدّث الحين"), GOLD, new View.OnClickListener() {
                     @Override public void onClick(View v) {
                         if (PhoneUpdater.betaQuestion()) { askBeta(); return; }   // 4.3.4: a beta build asks first (BETA_TITLE)

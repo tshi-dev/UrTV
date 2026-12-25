@@ -4,6 +4,7 @@ Newest first. `next` is where changes land first; a release is what was tested t
 
 ## 4.4
 
+- **كيف تحدّث:** اضغط تحديث جديد في شاشتك، ثم تحقق، ثم حدّث (زر 4.3.8 يكتب 4.3.8، هذا هو). أندرويد بيسألك مرتين، مرة لكل تطبيق: اختر تحديث في الثنتين وانتظر لين ترجع الشاشة. وإذا تحدّث واحد بس: افتح تطبيق Downloader، اكتب 9378345 وثبّت. (To update: press the new update on your home, check, then update; 4.3.8 writes 4.3.8 on that button, it is the right one. Android asks twice, once for each app: choose Update both times and wait until your home comes back. If only one was updated, open Downloader, type 9378345 and install.)
 - **الأهم في 4.4:** UrTV يصير شاشتك الرئيسية بعد ما تجرّب ريموتك، ولو تعطّل شي ما توقف على شاشة سودا. (The main things: UrTV becomes your home screen after a trial of your remote, and a fault never leaves you on a black screen.)
 - **٢١ لعبة للعائلة، منها ١٣ جديدة:** بالريموت أو بالجوالات، وكل جوال بلغته. (21 family games, 13 of them new, with the remote or with phones, each phone in its own language.)
 - **شكلين جديدين تختارهم:** كنبة وtvOS، وشكل 4.3 باقي مثل ما هو. (Two new looks to choose, Couch and tvOS; the look of 4.3 stays as it is.)

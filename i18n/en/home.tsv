@@ -351,7 +351,7 @@
 تحجب المواقع غير المناسبة للعائلة على كل التلفزيون. قبل التفعيل نتأكد أن الخدمة تشتغل، وإذا وقف الإنترنت نرجّع الإعداد القديم تلقائياً.	Blocks sites not suitable for the family on the whole TV. Before turning it on we check that the service works, and if the internet stops we bring back the old setting by itself.
 تحقق من التحديث	Check for updates
 ما فيه اتصال بالإنترنت	No internet connection
-التحديث من التلفزيون ما يشتغل على هذا الجهاز.\nاطلب من مساعد الذكاء الاصطناعي على جهازك:\nحدّث تلفزيوني	Updating from the TV doesn’t work on this device.\nAsk the AI assistant on your computer:\nUpdate Your TV
+التحديث من هنا ما مشى على هذا التلفزيون.\nافتح تطبيق Downloader، اكتب 9378345 وثبّت.\nإعداداتك تبقى مثل ما هي.	The update didn’t work from here on this TV.\nOpen the Downloader app, type 9378345 and install.\nYour settings stay as they are.
 لازم تسمح لتطبيق تلفزيونك بتثبيت التحديثات.	Allow the Your TV app to install updates.
 فتح شاشة السماح	Open the permission screen
 جاري التحقق…	Checking…
@@ -364,6 +364,7 @@
 تلفزيونك محدّث: %s	Your TV is up to date: %s
 فيه تحديث جديد	There is a new update
 فيه نسخة أحدث من اللي عندك	A newer version than yours is ready
+أندرويد بيسألك عن كل تطبيق. وافق كل مرة وانتظر لين ترجع الشاشة.	Android asks about each app. Agree every time and wait until the screen comes back.
 باقي ما تحدّث: %s	Still to update: %s
 تلفزيونك على آخر نسخة، وهذا بس يلحقها. إعداداتك تبقى مثل ما هي.	Your TV has the newest version; this one only catches up. Your settings stay as they are.
 تطبيق الإنقاذ	The rescue app
