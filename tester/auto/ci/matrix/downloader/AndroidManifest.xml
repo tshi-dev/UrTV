@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the fake TVs' «Downloader»: an app on the TV fetches an APK over HTTP and hands it to the TV's own installer, as a person's Downloader does. Built and used in CI only. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ci.urtv.downloader" android:versionCode="1" android:versionName="1">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="33" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <application android:label="CI Downloader" android:usesCleartextTraffic="true">
+        <activity android:name=".Main" android:exported="true" android:launchMode="singleTask" />
+        <provider android:name=".Files" android:authorities="ci.urtv.downloader.files" android:exported="false" android:grantUriPermissions="true" />
+    </application>
+</manifest>

@@ -1,0 +1,135 @@
+//// android/content/Context.java
+package android.content;
+public class Context {
+    public android.content.res.AssetManager assets = new android.content.res.AssetManager();
+    public java.io.File files = new java.io.File(System.getProperty("files"));
+    public Context getApplicationContext() { return this; }
+    public android.content.res.AssetManager getAssets() { return assets; }
+    public java.io.File getFilesDir() { return files; }
+}
+//// android/content/res/AssetManager.java
+package android.content.res;
+public class AssetManager {
+    public static volatile int opened;
+    public static volatile String last;
+    public java.io.InputStream open(String name) throws java.io.IOException {
+        opened++; last = name;
+        if (android.graphics.BitmapFactory.how.equals("missing")) throw new java.io.FileNotFoundException(name);
+        return new java.io.FileInputStream(System.getProperty("assets") + "/" + name);
+    }
+}
+//// android/graphics/Bitmap.java
+package android.graphics;
+public final class Bitmap {
+    public enum Config { RGB_565, ARGB_8888 }
+    public final int w, h; public final Config config;
+    public Bitmap(int w, int h, Config c) { this.w = w; this.h = h; config = c; }
+    public int getWidth() { return w; }
+    public int getHeight() { return h; }
+}
+//// android/graphics/BitmapFactory.java
+package android.graphics;
+public final class BitmapFactory {
+    /** what the next photo does: ok, missing (no such file), broken (no picture in it), half (its size is read, the picture is not), memory, runtime, library */
+    public static volatile String how = "ok", thread = "";
+    public static volatile Bitmap made;
+    public static volatile Runnable meanwhile;
+    public static final class Options { public boolean inJustDecodeBounds, inScaled = true; public int outWidth = -1, outHeight = -1, inSampleSize = 1; public Bitmap.Config inPreferredConfig = Bitmap.Config.ARGB_8888; }
+    public static Bitmap decodeStream(java.io.InputStream in, Rect pad, Options o) {
+        thread = Thread.currentThread().getName();
+        try {
+            java.util.Iterator<javax.imageio.ImageReader> all = how.equals("broken") ? java.util.Collections.<javax.imageio.ImageReader>emptyList().iterator() : javax.imageio.ImageIO.getImageReadersByFormatName("jpeg");
+            if (!all.hasNext()) return null;
+            javax.imageio.ImageReader i = all.next();   // the real photo's own size; its pixels are nobody's matter here
+            i.setInput(javax.imageio.ImageIO.createImageInputStream(in));
+            int w = i.getWidth(0), h = i.getHeight(0);
+            if (o.inJustDecodeBounds) { o.outWidth = w; o.outHeight = h; return null; }
+            if (meanwhile != null) meanwhile.run();
+            switch (how) {
+                case "half": return null;
+                case "memory": throw new OutOfMemoryError("a photo");
+                case "runtime": throw new IllegalArgumentException("a photo");
+                case "library": throw new UnsatisfiedLinkError("a photo");
+                default: return made = new Bitmap(w / o.inSampleSize, h / o.inSampleSize, o.inPreferredConfig);
+            }
+        } catch (java.io.IOException e) { return null; }
+    }
+}
+//// android/graphics/Canvas.java
+package android.graphics;
+public final class Canvas {
+    public int photos; public final java.util.List<Paint> grounds = new java.util.ArrayList<>(); public RectF at;
+    public void drawRect(Rect r, Paint p) { grounds.add(p); }
+    public void drawBitmap(Bitmap b, Rect from, RectF to, Paint p) { if (b == null) throw new NullPointerException(); photos++; at = to; }
+    public void save() { }
+    public void restore() { }
+    public void clipRect(Rect r) { }
+}
+//// android/graphics/ColorFilter.java
+package android.graphics;
+public class ColorFilter { }
+//// android/graphics/Shader.java
+package android.graphics;
+public class Shader { public enum TileMode { CLAMP } }
+//// android/graphics/LinearGradient.java
+package android.graphics;
+public final class LinearGradient extends Shader {
+    public final int[] colors;
+    public LinearGradient(float a, float b, float c, float d, int[] colors, float[] at, TileMode m) { if (at != null && at.length != colors.length) throw new IllegalArgumentException(); this.colors = colors; }
+}
+//// android/graphics/Paint.java
+package android.graphics;
+public class Paint { public static final int DITHER_FLAG = 4, FILTER_BITMAP_FLAG = 2; public int alpha = 255; public Shader shader; public Paint(int f) { } public void setAlpha(int a) { alpha = a; } public void setShader(Shader s) { shader = s; } }
+//// android/graphics/PixelFormat.java
+package android.graphics;
+public final class PixelFormat { public static final int OPAQUE = -1; }
+//// android/graphics/Rect.java
+package android.graphics;
+public final class Rect { public int left, top, right, bottom; public Rect(int l, int t, int r, int b) { left = l; top = t; right = r; bottom = b; } public int width() { return right - left; } public int height() { return bottom - top; } }
+//// android/graphics/RectF.java
+package android.graphics;
+public final class RectF { public float left, top, right, bottom; public void set(float l, float t, float r, float b) { left = l; top = t; right = r; bottom = b; } }
+//// android/graphics/drawable/Drawable.java
+package android.graphics.drawable;
+public abstract class Drawable {
+    private android.graphics.Rect b = new android.graphics.Rect(0, 0, 0, 0); private boolean seen = true;
+    public volatile int again;
+    public final android.graphics.Rect getBounds() { return b; }
+    public final void setBounds(int l, int t, int r, int bo) { b = new android.graphics.Rect(l, t, r, bo); onBoundsChange(b); }
+    protected void onBoundsChange(android.graphics.Rect r) { }
+    public void invalidateSelf() { again++; }
+    public boolean setVisible(boolean v, boolean restart) { boolean c = v != seen; seen = v; return c; }
+    public abstract void draw(android.graphics.Canvas c);
+    public abstract void setAlpha(int a);
+    public abstract void setColorFilter(android.graphics.ColorFilter f);
+    public abstract int getOpacity();
+}
+//// android/os/Looper.java
+package android.os;
+public final class Looper { public static Looper getMainLooper() { return new Looper(); } }
+//// android/os/Handler.java
+package android.os;
+public final class Handler {
+    /** what waits for the main thread: the test is the main thread (SafeLookRun.turn) */
+    public static final java.util.concurrent.LinkedBlockingDeque<Runnable> WAITS = new java.util.concurrent.LinkedBlockingDeque<>();
+    public Handler(Looper l) { }
+    public boolean post(Runnable r) { WAITS.add(r); return true; }
+    public void removeCallbacks(Runnable r) { while (WAITS.remove(r)) { } }
+}
+//// android/os/SystemClock.java
+package android.os;
+public final class SystemClock {
+    public static volatile long now = 1_000; public static volatile long slept;
+    public static final java.util.concurrent.Semaphore GO = new java.util.concurrent.Semaphore(0);
+    public static long uptimeMillis() { return now; }
+    public static void sleep(long ms) { slept = ms; GO.acquireUninterruptibly(); }
+}
+//// android/os/Process.java
+package android.os;
+public final class Process { public static volatile int pid = 41; public static int myPid() { return pid; } }
+//// android/util/Log.java
+package android.util;
+public final class Log { public static volatile String last = ""; public static int w(String t, String m) { last = m; return 0; } }
+//// sa/urtv/home/BuildConfig.java
+package sa.urtv.home;
+public final class BuildConfig { public static final int VERSION_CODE = Integer.getInteger("version", 440); }

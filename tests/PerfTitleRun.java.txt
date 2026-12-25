@@ -1,0 +1,35 @@
+package sa.urtv.home;
+
+/** Filled by tests/perf_focus_test.py with the home's own fadeTitle and nameSet: counts what a walk along the favourites starts. */
+public final class PerfTitleRun {
+    static int fades, texts; static float last = 1f;
+    static final class Motion { static final long MS = 200; static Object ease() { return null; } }
+    static final class Anim {
+        float to;
+        Anim alpha(float a) { to = a; return this; }
+        Anim setDuration(long ms) { return this; }
+        Anim setInterpolator(Object i) { return this; }
+        void start() { fades++; last = to; }
+    }
+    static final class Title {
+        String text = "";
+        Anim animate() { return new Anim(); }
+        CharSequence getText() { return text; }
+        void setText(String s) { texts++; text = s; }
+    }
+    final Title title = new Title();
+@CODE@
+    void favourite(String n) { nameSet(n); fadeTitle(1f); }
+    void grid() { fadeTitle(0f); }
+    static void say(String w) { System.out.println(w + " " + fades + " " + texts + " " + (int) last); fades = texts = 0; }
+    public static void main(String[] a) {
+        PerfTitleRun r = new PerfTitleRun();
+        for (int i = 0; i < 10; i++) r.favourite("app" + i);
+        say("ten-favourites");
+        r.favourite("app9"); say("the-same-again");
+        r.grid(); r.grid(); r.grid(); say("into-the-grid");
+        r.favourite("app9"); say("back-to-it");
+        r.favourite("app1"); say("the-next");
+        if (!r.title.text.equals("app1")) System.out.println("wrong-name 1 1 1");
+    }
+}
