@@ -71,6 +71,11 @@ sl = [l[9:] for l in run.stdout.splitlines() if l.startswith("SLOWLOOK ")]
 check("a slow look before a command over the add-on: looked again under a new mark that covers the command to its last moment; always slow: nothing is sent", sl == ["1 cut sent=true covered=true mark=true", "99 STOPPED sent=false covered=false mark=false"], sl)
 check("the mark's time: an old mark, not yet, over, the TV started again since, not readable", g("SETTLED") == "true false true true true", g("SETTLED"))
 check("the add-on takes no command the home has given up on (an older home sends no time)", g("PAIRLATE") == "false false true" and "ExtrasWords.pairLate(extras.getLong(ExtrasWords.PAIR_AT)" in (ROOT / "android/extras/src/main/java/sa/urtv/home/ExtrasCallProvider.java").read_text(encoding="utf-8"), g("PAIRLATE"))
+cov = g("COVERED").split(" / ")
+check("R-1033: the remote is dead, and our home comes to the front while the TV's own home is put back: neither the trial's page nor the setup's comes over it, it is seen, and Home is the TV's own (with «السماح» for one connection only)",
+      cov[0] == "FAILED keys_after_home role=stock owed=false starts=1 page=true live=false", g("COVERED"))
+check("... a page of ours that was on its way: the TV's own home is opened again until it is seen", cov[1:2] == ["FAILED keys_after_home role=stock owed=false starts=3 page=true live=false"], g("COVERED"))
+check("... never seen at all: ours stays (no TV without a home that works), and the debt stays open", cov[2:] == ["FAILED keys_after_home role=sa.urtv.home owed=true starts=4 page=true live=false"], g("COVERED"))
 check("a slow person passes", g("SLOW") == "DONE ours", g("SLOW"))
 check("... and one who needs the extra time, given once", g("MORE") == "DONE again=false ours", g("MORE"))
 check("nobody there: no switch, nothing changed", g("AWAY") == "SKIPPED true armed=0 changes=0 NONE stock", g("AWAY"))
