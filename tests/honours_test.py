@@ -272,6 +272,17 @@ check("…report.json written", "left_out" in json.loads((tmp / "out/report.json
 check("…Wikidata through its API, never the query service (it refuses a busy client for many minutes)", not any("query.wikidata.org" in u for u in asked) and any("haswbstatement" in u for u in asked))
 check("…a user agent that names the project, as Wikimedia asks", "github.com/tshi-dev/UrTV" in h.UA)
 
+# ---- R-1013
+NM = {"136404": ("Raja Casablanca", "الرجاء"), "136403": ("FAR Rabat", "الجيش الملكي"), "136402": ("Wydad AC", "الوداد")}
+two = lambda en, ar: {"en": {"E": "{{x\n| champions = [[%s]]\n}}" % en}, "ar": {"A": "{{x\n| البطل = [[%s]]\n}}" % ar}}
+raja = [item("Q1", "2023-08-01", "2024-05-30", [], en="E", ar="A")]
+b3, _ = h.champions("4520", raja, {"seasons": ["2023-2024"], "champs": [{"s": "2023-2024", "id": "136404", "n": "Raja Casablanca", "ar": "الرجاء"}]}, LAB, two("Raja CA", "الجيش الملكي"), NM)
+check("R-1013: the results and the English article agree: the Arabic article's champion of last year does not take the title away", [(r["s"], r["id"], r["ar"]) for r in b3["seasons"]] == [("2023-2024", "136404", "الرجاء")], b3)
+b3, _ = h.champions("4520", [item("Q1", "2020-08-01", "2021-05-30", [], en="E", ar="A")], None, LAB, two("Wydad AC", "الرجاء الرياضي"), NM)
+check("R-1013: a season settled by hand says its club", [(r["s"], r["id"], r["ar"]) for r in b3["seasons"]] == [("2020-2021", "136402", "الوداد")], b3)
+sc8, _ = h.scorers("4668", [SI[0]], ARCH, LAB, {"en": {"2023–24 Saudi Pro League": EN.replace("Cristiano Ronaldo", "Mbaye Diagne")}, "ar": {}}, {}, {}, {})
+check("R-1013: a top scorer whose Arabic name no source has gets it from our small list", [x["ar"] for e in sc8["seasons"].values() for x in e["top"]] == ["مباي دياني"], sc8)
+
 # ---- the workflow
 wf = (ROOT / ".github/workflows/honours.yml").read_text(encoding="utf-8")
 check("the workflow: weekly, by hand, its actions pinned to a commit", "schedule:" in wf and "workflow_dispatch" in wf

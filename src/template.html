@@ -6305,7 +6305,7 @@ const FB_W = {
   placeN:'المركز %s', inLg:'%s في %s', lastTitle:'آخر بطولة: %s %s', nextGame:'المباراة القادمة', last5:'آخر خمس مباريات',
   tCols:'النادي|لعب|فاز|تعادل|خسر|له|عليه|الفارق|نقاط|آخر خمس', fWords:'فوز|تعادل|خسارة', fSay:'آخر خمس مباريات: %s', qvLine:'المركز %s، %s، لعب %s', qvCounts:'فاز %s، تعادل %s، خسر %s، له %s، عليه %s', qvPage:'صفحة النادي', qvH2h:'المواجهات', qvOn:'أضف لفرقي', qvOff:'شيل من فرقي',
   qvHint:'أعلى وأسفل: النادي الذي فوقه وتحته، رجوع: الجدول', tAll:'الكل', tLive:'مع المباريات الجارية', tHome:'على أرضه', tAway:'خارج أرضه',
-  zones:{acle:'دوري أبطال آسيا للنخبة', acl2:'دوري أبطال آسيا %s', ucl:'دوري أبطال أوروبا', uel:'الدوري الأوروبي', uecl:'دوري المؤتمر الأوروبي', po:'الملحق', down:'منطقة الهبوط'}, qual:'التصفيات', tbd:'الساعة لاحقًا',
+  zones:{acle:'دوري أبطال آسيا للنخبة', acl2:'دوري أبطال آسيا %s', ucl:'دوري أبطال أوروبا', uel:'الدوري الأوروبي', uecl:'دوري المؤتمر الأوروبي', po:'الملحق', down:'منطقة الهبوط'}, qual:'التصفيات', ded:'انخصم منه %s', tbd:'الساعة لاحقًا',
   myLeagues:'دورياتي', add:'أضف دوريًا أو فريقًا', manage:'إعدادات فرقي', noTeams:'ما تتابع فريقًا بعد', noLeagues:'ما تتابع دوريًا بعد', allLands:'كل الدول',
   lgTeams:'فرق هذا الدوري', lgOpen:'الترتيب والنتائج', followedL:'انضاف %s لدورياتك', unfollowedL:'شلنا %s من دورياتك', on:'متابَع', find:'ابحث عن فريق', found:'نتائج البحث', typeName:'اكتب اسم الفريق', full:'وصلت للحد: ٨ دوريات', fullL:'الحد ٢٤ دوري عشان يبقى التلفزيون سريع. شيل دوري وأضف غيره', fullT:'الحد ٤٠ فريق عشان يبقى التلفزيون سريع. شيل فريق وأضف غيره', fullT20:'وصلت للحد: ٢٠ فريقًا',
   warnL:'أكثر من ٨ ممكن يبطّئ التلفزيون إذا كان ضعيف. زر اختيار مرة ثانية يضيف، ورجوع يلغي', warnT:'أكثر من ٢٠ ممكن يبطّئ التلفزيون إذا كان ضعيف. زر اختيار مرة ثانية يضيف، ورجوع يلغي', choose:'اختر دوريًا',
@@ -6353,7 +6353,8 @@ const FB_DUR = 110 * 60000;   // a football game with its half-time
 const fbKick = ev => toDate(ev).getTime();
 const fbFollowed = id => CONFIG.teamIds.includes(String(id || ''));
 const fbMine = ev => fbFollowed(ev.idHomeTeam) || fbFollowed(ev.idAwayTeam);
-const fbDone = (ev, now) => FINAL.includes((ev.strStatus || '').toUpperCase()) || now >= fbKick(ev) + durMs(ev);
+// R-1010 the source's «finished» on a game months ahead is not believed: its page said a game of May was over in December
+const fbDone = (ev, now) => (FINAL.includes((ev.strStatus || '').toUpperCase()) && fbKick(ev) < now + DAY_MS) || now >= fbKick(ev) + durMs(ev);
 const fbLive = (ev, now) => now >= fbKick(ev) && !fbDone(ev, now) && !timeTbd(ev);
 // R-959 a game the source left half way («2H», «Q1» an hour and a half after its longest end) has no result: that score is not its last one
 const fbStuck = ev => /^(1H|HT|2H|BT|LIVE|OT|Q[1-4])$/i.test(ev.strStatus || '') && Date.now() > fbKick(ev) + durMs(ev) + 5400000;
@@ -6765,7 +6766,7 @@ function mptHtml(g, start){
     + cols.slice(1, 9).map((c, i) => `<span class="${i === 7 ? 'pt' : 'c'}${i === 4 || i === 5 ? ' gfa' : ''}">${esc(c)}</span>`).join('') + `<span class="fo">${esc(cols[9])}</span></li>`
     + g.games.map((x, j) => {
       const r = x.tr, n = j + 1, z = t.zones.find(z => z.from === n), gd = (+r.gf || 0) - (+r.ga || 0), mv = +r.mv || 0;
-      const small = t.champ === r.id ? t.champW : r.lv ? '' : z ? zl(z.k) : '';
+      const small = r.lv ? '' : [t.champ === r.id ? t.champW : z ? zl(z.k) : '', r.ded > 0 && (g.view === 'all') ? fw(FB_W.ded, mpPts(r.ded)) : ''].filter(Boolean).join('، ');   // R-1012 ded: points the league took away, so the row adds up
       return `<li class="tr${j && (z || t.zones.some(z => z.to === n - 1)) ? ' gp' : ''}${fbFollowed(r.id) ? ' mine' : ''}${one && start + j === MP.r ? ' sl' : ''}${mpSel(start + j)}" data-r="${start + j}"><span class="rk">${ar(n)}</span>`
         + (moved ? `<span class="mv ${mv > 0 ? 'up' : 'dn'}">${mv > 0 ? '+' + ar(mv) : mv ? '−' + ar(-mv) : ''}</span>` : '') + `<span class="bd">${mpCr(r.id)}</span><span class="nm"><span>${esc(x.t)}</span>`
         + (r.lv ? `<small class="mpl"><i class="fld"></i>${FB_W.live} ${esc(r.lv)}</small>` : '') + (small ? `<small>${esc(small)}</small>` : '') + '</span>'
@@ -7087,10 +7088,11 @@ MP_VIEWS.lteams = v => {
   teams.sort((a, b) => a[1].localeCompare(b[1], 'ar'));
   if(name) MP_SAID['l' + v.id] = name;
   teams.forEach(([id, n]) => { if(n) MP_SAID['t' + id] = n; });
-  return {title: name, tabs: [], btns: [mpFollowBtn(v, name), {t: FB_W.lgOpen, act: () => mpGo({k: 'league', id: v.id})}],
+  return {title: name, tabs: [], btns: mpFollowBtn(v, name).concat({t: FB_W.lgOpen, act: () => mpGo({k: 'league', id: v.id})}),
     groups: [{key: 'teams', name: FB_W.lgTeams, games: teams.map(([id, n]) => mpItem(n, fbFollowed(id) ? FB_W.on : '', () => mpGo({k: 'club', id}), id)), none: wait ? FB_W.loading : FB_W.noData}]};
 };
-const mpFollowBtn = (v, name) => ({t: fw(lgFollowed(v.id) ? FB_W.unfollowT : FB_W.followT, name), act: () => mpFollowLeague(v)});
+// R-1011 4.3.8 opens this page too and cannot follow a league from it: no button there, never one that always fails
+const mpFollowBtn = (v, name) => window.UrtvMatches && window.UrtvMatches.followLeague ? [{t: fw(lgFollowed(v.id) ? FB_W.unfollowT : FB_W.followT, name), act: () => mpFollowLeague(v)}] : [];
 // «ابحث عن فريق»: a field on top; the archive's clubs whose Arabic or English name has the words
 MP_VIEWS.find = () => {
   const ix = archWant('index.json'), q = String(MP.q || '').trim().toLowerCase();

@@ -10,7 +10,7 @@ if(f >= .5 && s > .1 && s < .99) document.querySelector('meta[name=viewport]').c
 </script>
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261225070225">
+<meta name="urtv-build" content="20261225075611">
 <title>شاشة تلفزيونك</title>
 <style>
 @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -5430,7 +5430,7 @@ cTabs:'النادي|المباريات|النتائج|البطولات|المو�
 placeN:'المركز %s', inLg:'%s في %s', lastTitle:'آخر بطولة: %s %s', nextGame:'المباراة القادمة', last5:'آخر خمس مباريات',
 tCols:'النادي|لعب|فاز|تعادل|خسر|له|عليه|الفارق|نقاط|آخر خمس', fWords:'فوز|تعادل|خسارة', fSay:'آخر خمس مباريات: %s', qvLine:'المركز %s، %s، لعب %s', qvCounts:'فاز %s، تعادل %s، خسر %s، له %s، عليه %s', qvPage:'صفحة النادي', qvH2h:'المواجهات', qvOn:'أضف لفرقي', qvOff:'شيل من فرقي',
 qvHint:'أعلى وأسفل: النادي الذي فوقه وتحته، رجوع: الجدول', tAll:'الكل', tLive:'مع المباريات الجارية', tHome:'على أرضه', tAway:'خارج أرضه',
-zones:{acle:'دوري أبطال آسيا للنخبة', acl2:'دوري أبطال آسيا %s', ucl:'دوري أبطال أوروبا', uel:'الدوري الأوروبي', uecl:'دوري المؤتمر الأوروبي', po:'الملحق', down:'منطقة الهبوط'}, qual:'التصفيات', tbd:'الساعة لاحقًا',
+zones:{acle:'دوري أبطال آسيا للنخبة', acl2:'دوري أبطال آسيا %s', ucl:'دوري أبطال أوروبا', uel:'الدوري الأوروبي', uecl:'دوري المؤتمر الأوروبي', po:'الملحق', down:'منطقة الهبوط'}, qual:'التصفيات', ded:'انخصم منه %s', tbd:'الساعة لاحقًا',
 myLeagues:'دورياتي', add:'أضف دوريًا أو فريقًا', manage:'إعدادات فرقي', noTeams:'ما تتابع فريقًا بعد', noLeagues:'ما تتابع دوريًا بعد', allLands:'كل الدول',
 lgTeams:'فرق هذا الدوري', lgOpen:'الترتيب والنتائج', followedL:'انضاف %s لدورياتك', unfollowedL:'شلنا %s من دورياتك', on:'متابَع', find:'ابحث عن فريق', found:'نتائج البحث', typeName:'اكتب اسم الفريق', full:'وصلت للحد: ٨ دوريات', fullL:'الحد ٢٤ دوري عشان يبقى التلفزيون سريع. شيل دوري وأضف غيره', fullT:'الحد ٤٠ فريق عشان يبقى التلفزيون سريع. شيل فريق وأضف غيره', fullT20:'وصلت للحد: ٢٠ فريقًا',
 warnL:'أكثر من ٨ ممكن يبطّئ التلفزيون إذا كان ضعيف. زر اختيار مرة ثانية يضيف، ورجوع يلغي', warnT:'أكثر من ٢٠ ممكن يبطّئ التلفزيون إذا كان ضعيف. زر اختيار مرة ثانية يضيف، ورجوع يلغي', choose:'اختر دوريًا',
@@ -5473,7 +5473,7 @@ const FB_DUR = 110 * 60000;
 const fbKick = ev => toDate(ev).getTime();
 const fbFollowed = id => CONFIG.teamIds.includes(String(id || ''));
 const fbMine = ev => fbFollowed(ev.idHomeTeam) || fbFollowed(ev.idAwayTeam);
-const fbDone = (ev, now) => FINAL.includes((ev.strStatus || '').toUpperCase()) || now >= fbKick(ev) + durMs(ev);
+const fbDone = (ev, now) => (FINAL.includes((ev.strStatus || '').toUpperCase()) && fbKick(ev) < now + DAY_MS) || now >= fbKick(ev) + durMs(ev);
 const fbLive = (ev, now) => now >= fbKick(ev) && !fbDone(ev, now) && !timeTbd(ev);
 const fbStuck = ev => /^(1H|HT|2H|BT|LIVE|OT|Q[1-4])$/i.test(ev.strStatus || '') && Date.now() > fbKick(ev) + durMs(ev) + 5400000;
 const fbScored = ev => ev.intHomeScore != null && ev.intAwayScore != null && ev.intHomeScore !== '' && ev.intAwayScore !== '' && !fbStuck(ev);
@@ -5841,7 +5841,7 @@ return `<ul class="mpt${one ? ' sh' : ''}"><li class="th"><span class="rk"></spa
 + cols.slice(1, 9).map((c, i) => `<span class="${i === 7 ? 'pt' : 'c'}${i === 4 || i === 5 ? ' gfa' : ''}">${esc(c)}</span>`).join('') + `<span class="fo">${esc(cols[9])}</span></li>`
 + g.games.map((x, j) => {
 const r = x.tr, n = j + 1, z = t.zones.find(z => z.from === n), gd = (+r.gf || 0) - (+r.ga || 0), mv = +r.mv || 0;
-const small = t.champ === r.id ? t.champW : r.lv ? '' : z ? zl(z.k) : '';
+const small = r.lv ? '' : [t.champ === r.id ? t.champW : z ? zl(z.k) : '', r.ded > 0 && (g.view === 'all') ? fw(FB_W.ded, mpPts(r.ded)) : ''].filter(Boolean).join('، ');
 return `<li class="tr${j && (z || t.zones.some(z => z.to === n - 1)) ? ' gp' : ''}${fbFollowed(r.id) ? ' mine' : ''}${one && start + j === MP.r ? ' sl' : ''}${mpSel(start + j)}" data-r="${start + j}"><span class="rk">${ar(n)}</span>`
 + (moved ? `<span class="mv ${mv > 0 ? 'up' : 'dn'}">${mv > 0 ? '+' + ar(mv) : mv ? '−' + ar(-mv) : ''}</span>` : '') + `<span class="bd">${mpCr(r.id)}</span><span class="nm"><span>${esc(x.t)}</span>`
 + (r.lv ? `<small class="mpl"><i class="fld"></i>${FB_W.live} ${esc(r.lv)}</small>` : '') + (small ? `<small>${esc(small)}</small>` : '') + '</span>'
@@ -6144,10 +6144,10 @@ teams = ((j && j.teams) || []).filter(t => t && /^\d+$/.test(String(t.idTeam))).
 teams.sort((a, b) => a[1].localeCompare(b[1], 'ar'));
 if(name) MP_SAID['l' + v.id] = name;
 teams.forEach(([id, n]) => { if(n) MP_SAID['t' + id] = n; });
-return {title: name, tabs: [], btns: [mpFollowBtn(v, name), {t: FB_W.lgOpen, act: () => mpGo({k: 'league', id: v.id})}],
+return {title: name, tabs: [], btns: mpFollowBtn(v, name).concat({t: FB_W.lgOpen, act: () => mpGo({k: 'league', id: v.id})}),
 groups: [{key: 'teams', name: FB_W.lgTeams, games: teams.map(([id, n]) => mpItem(n, fbFollowed(id) ? FB_W.on : '', () => mpGo({k: 'club', id}), id)), none: wait ? FB_W.loading : FB_W.noData}]};
 };
-const mpFollowBtn = (v, name) => ({t: fw(lgFollowed(v.id) ? FB_W.unfollowT : FB_W.followT, name), act: () => mpFollowLeague(v)});
+const mpFollowBtn = (v, name) => window.UrtvMatches && window.UrtvMatches.followLeague ? [{t: fw(lgFollowed(v.id) ? FB_W.unfollowT : FB_W.followT, name), act: () => mpFollowLeague(v)}] : [];
 MP_VIEWS.find = () => {
 const ix = archWant('index.json'), q = String(MP.q || '').trim().toLowerCase();
 const hits = q && ix && ix.teams ? Object.entries(ix.teams).filter(([, t]) => t && (String(t.ar || '').includes(q) || String(t.en || '').toLowerCase().includes(q))).slice(0, 40) : [];

@@ -413,15 +413,11 @@ def seasons_of(store, lg):
     return sorted({s for (l, s) in store.leagues if l == lg}, reverse=True)
 
 
-SUPER_CUPS = {"5650"}   # the Saudi Super Cup: match_archive.py names its rounds (the source gives all three games round 0)
-CUP_RULES = "5649"      # honours_study.champion goes by the league's id: a super cup's champion by the King's Cup's rule, the winner of the final
-
-
 def champ_of(store, lg, season, now, names):
     """{"s", "id", "n", "ar", and "pts" "gap" (a league) or "score" "legs" (a cup), "vs" "vn" "var"} when the archive is sure, else None"""
     games = list(store.leagues[(lg, season)].values())
-    c = honours_study.champion(CUP_RULES if lg in SUPER_CUPS else lg, games, now)
-    if c.get("state") != "champion" or (lg not in honours_study.CUPS | SUPER_CUPS and not whole(honours_study.league_games(games), now)):
+    c = honours_study.champion(lg, games, now)
+    if c.get("state") != "champion" or (lg not in honours_study.CUPS and not whole(honours_study.league_games(games), now)):
         return None
     out = {"s": season, "id": c["id"], "n": c.get("name") or "", "ar": names.get(c["id"], {}).get("ar", ""), "vs": c.get("vs") or "",
            "vn": c.get("vn") or "", "var": names.get(c.get("vs") or "", {}).get("ar", "")}

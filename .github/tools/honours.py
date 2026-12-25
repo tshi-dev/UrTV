@@ -54,6 +54,7 @@ CHAMP_FIELD = {"ar": r"البطل(?:_آخر)?|الفائز|حامل اللقب",
 LISTS = json.loads((Path(__file__).parent / "honours_lists.json").read_text(encoding="utf-8"))
 # titles the federations took away and gave to no one: Marseille's of 1993, Juventus's of 2005 (Wikipedia's lists of the French and the Italian champions)
 STRUCK = {("4334", "1992-1993"), ("4332", "2004-2005")}
+SETTLED = {("4520", "2020-2021"): "136402"}   # the Arabic article names the champion of the season before; Wydad won it (the English article, the league's own table)
 # a champion's name on Wikidata that is no name of its club in our archive: by the English label, or the league and the Arabic one
 ALIAS = {"Olympique Lyonnais": "133713", "Stade Rennais F.C.": "133719", "FC Sochaux-Montbéliard": "133708", "Nottingham Forest F.C.": "133720",
          "Raja CA": "136404", "Raja Club Athletic": "136404", "Wydad Athletic Club": "136402", "KACM": "136407", "MC Oujda": "136416", "Maccabi Tel Aviv F.C.": "134315",
@@ -478,11 +479,15 @@ def champions(lg, items, archive, lab, wp, names, by_item=None):
         en = [x for x in e["en"] if x]
         bad = next(((a, b) for i, a in enumerate(en) for b in en[i + 1:] if not same_club(a, b)), None)
         arn = [x for x in e["ar"] if x]
-        if len(en) < len(e["src"]):   # every source with its English name: those are compared, a club has more than one Arabic name
+        # every source with its English name: those are compared, a club has more than one Arabic name; the results and the English article together
+        # are sure, one Arabic article that names last year's champion does not undo them (R-1013, Raja's title of 2023-24)
+        if len(en) < len(e["src"]) and not ("archive" in e["src"] and len(en) > 1):
             bad = bad or next(((a, b) for i, a in enumerate(arn) for b in arn[i + 1:] if not ar_same(a, b)), None)
         cid0 = unique_id(en, names) if en and arn and not e["wd"] else None   # one item's two labels are one club's
         if cid0 and "archive" not in e["src"] and names[cid0][1] and not ar_same(names[cid0][1], arn[0]) and any(ar_same(n[1], arn[0]) for c0, n in names.items() if c0 != cid0):
             bad = bad or (en[0], arn[0])   # the English article names one club, the Arabic one another
+        if bad and (lg, s) in SETTLED:
+            bad, en, arn = None, [x for x in en if club_id([x], [], names, lg) == SETTLED[(lg, s)]] or en[:1], []
         if bad:
             report.append({"lg": lg, "s": s, "why": "sources disagree", "names": list(bad), "src": e["src"]})
             complete = False
@@ -569,6 +574,14 @@ def unique_id(en_names, names):
 
 
 # ---- a league's top scorers
+# R-1013 top scorers whose one name the sources leave out (an Arabic page then showed Latin letters, an English page Arabic ones)
+SCORER_NAMES = {"Mbaye Diagne": "مباي دياني", "Kike García": "كيكي غارسيا", "Esteban Lepaul": "إستيبان لوبول", "Pizzi": "بيتزي",
+                "Carnejy Antoine": "كارنيجي أنطوان", "Ibrahim Diomandé": "إبراهيم ديومانديه", "Karim Benzema": "كريم بنزيما",
+                "Kylian Mbappé": "كيليان مبابي", "Wissam Ben Yedder": "وسام بن يدر", "Ludovic Blas": "لودوفيتش بلاس",
+                "Arkadiusz Milik": "أركاديوش ميليك", "Soufiane Benjdida": "سفيان بنجديدة", "Mabululu": "مابولولو",
+                "Wessam Abou Ali": "وسام أبو علي", "Emam Ashour": "إمام عاشور", "Ahmed Yasser Rayan": "أحمد ياسر ريان"}
+
+
 def scorers(lg, items, archive, lab, wp, ar_of_title, names=None, season_clubs=None):
     """(the league's scorers file body, report lines): the last SCORER_SEASONS seasons that have begun. 4.4: a lone top scorer's club
     («team», the archive's id) when the English season article names one club after him and it is exactly one club of that season's table in
@@ -619,7 +632,8 @@ def scorers(lg, items, archive, lab, wp, ar_of_title, names=None, season_clubs=N
              **{x["en"]: x["ar"] for e in seasons.values() for x in e["top"] if x["en"] and x["ar"]}}
     for e in seasons.values():
         for x in e["top"]:
-            x["ar"] = x["ar"] or known.get(x["en"], "")   # the same player, named in another season or league
+            x["ar"] = x["ar"] or known.get(x["en"], "") or SCORER_NAMES.get(x["en"], "")   # the same player, named in another season or league
+            x["en"] = x["en"] or next((en for en, ar in SCORER_NAMES.items() if ar == x["ar"]), "")
     return {"v": V, "id": lg, "lic": "CC BY-SA 4.0", "seasons": seasons}, report
 
 

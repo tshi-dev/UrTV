@@ -82,6 +82,14 @@ async function open(size = [1920, 1080], page = 'dist/tv.html') {
   await go({ k: 'league', id: '4387' }); await p.waitForTimeout(500);
   const nba = await p.evaluate(() => [[...document.querySelectorAll('#mp-days li')].map(x => x.textContent).join(), document.querySelectorAll('.pg-t li').length].join('|'));
   check('the NBA has no table (the archive holds a part of its games)', !/الترتيب/.test(nba) && /\|0$/.test(nba), nba);
+  const may = await p.evaluate(now => { const ev = (d, s) => ({ idHomeTeam: '1', idAwayTeam: '2', strTimestamp: new Date(now + d * 86400000).toISOString().slice(0, 19), strStatus: s, intHomeScore: '1', intAwayScore: '0' });
+    return [ev(200, 'FT'), ev(-1, 'FT'), ev(.1, 'FT'), ev(200, 'NS')].map(x => fbDone(x, now)).join(); }, NOW);
+  check('R-1010: a game months ahead that the source calls finished is still to come', may === 'false,true,true,false', may);
+  const fol = await p.evaluate(() => { const was = window.UrtvMatches, n = x => { window.UrtvMatches = x; return mpFollowBtn({ id: '4668' }, 'x').length; }, r = [n(undefined), n({ follow() {} }), n({ followLeague() {} })].join(); window.UrtvMatches = was; return r; });
+  check('R-1011: an app that cannot follow a league from the page (4.3.8) gets no button for it', fol === '0,0,1', fol);
+  const ded = await p.evaluate(() => { const r = (id, ded) => ({ id, n: 'C' + id, ar: 'نادي ' + id, p: 38, w: 22, d: 6, l: 10, gf: 56, ga: 33, pts: 72 - (ded || 0), f: 'wwllw', ...(ded ? { ded } : {}) });
+    const box = document.createElement('div'); box.innerHTML = mptHtml(mptGroup({ id: '4332', rows: [r('1'), r('2', 10)], past: 1 }), 0); return [...box.querySelectorAll('li.tr .nm')].map(x => x.textContent.replace(/[\u2060\u200e]/g, '')).join('|'); });
+  check('R-1012: points the league took away are said beside the club, so its row adds up', ded === 'نادي 1|نادي 2انخصم منه ١٠ نقاط', ded);
   check('no script error', !errors.length, errors.join(' | '));
   await ctx.close();
 }
