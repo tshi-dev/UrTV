@@ -2265,6 +2265,7 @@ public class MainActivity extends Activity {
         if (cardByPkg.isEmpty() && !walkedEarly) keyedSinceHome = false;   // R-769: no app was on the home until now: a key pressed meanwhile chose no place (a button of the top row only had Android's first focus)
         walkedEarly = false;
         String keepPkg = FocusKeep.keep(keyedSinceHome, focusedPkg(), focusPkgAfter);
+        boolean onBar = FocusKeep.bar(nudgeCard != null && (nudgeCard.hasFocus() || nudgeLater.hasFocus()), nudgeIsHome, !cardByPkg.isEmpty());
         cardByPkg.clear();
         List<App> rest = new ArrayList<>(byPkg.values());   // by name, then in the owner's order (inSavedOrder)
         Collections.sort(rest, (x, y) -> x.label.compareToIgnoreCase(y.label));
@@ -2307,7 +2308,7 @@ public class MainActivity extends Activity {
         focusPkgAfter = keepPkg;   // FocusKeep: the same app gets the focus back once its tile exists (a grid app comes with its row, addGridRows)
         View last = lastFocusedId == View.NO_ID || !keyedSinceHome ? null : findViewById(lastFocusedId);
         if (last != null) last.requestFocus();
-        else if (!dockCards.isEmpty() && (keepPkg == null || cardByPkg.containsKey(keepPkg))) dockCards.get(0).requestFocus();
+        else if (!onBar && !dockCards.isEmpty() && (keepPkg == null || cardByPkg.containsKey(keepPkg))) dockCards.get(0).requestFocus();
         if (!dockCards.isEmpty()) dockCards.get(0).setFocusedByDefault(true);   // R-769: where Android itself looks for a first focus (a key while nothing has it), it is this app and not the top row's first button
         handler.post(() -> earlyGo());   // once the row is laid out
         appsShown = true;
