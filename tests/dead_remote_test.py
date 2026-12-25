@@ -27,7 +27,7 @@ check("R-1022: the setup: a dead remote can press nothing, so the button is ther
       and "words.addView(foot," in create and "foot.addView(t," in setup and shown.index("clear();") < shown.index("buildPlan(r)") and setup.count("foot.removeAllViews()") == 1 and "foot.setVisibility" not in setup)
 check("R-1022: ... the first page says it before anything is changed, and the trial says it with the time that is left, as big as its other words",
       'S.t("بضغطة، ولو ما اشتغل ريموتك ترجع وحدها")' in setup and 'S.t("ريموتك ما يشتغل؟ لا تضغط شي، شاشتك الأصلية ترجع وحدها بعد %s", left)' in trial and 'clock = text("", 17);' in trial)
-check("... in the trial it ends the trial, else it opens the page that asks", "if (HomeTrial.LIVE.live()) { HomeTrial.LIVE.no(); return; }" in setup and "SetupGate.guard(this, () -> RescueActivity.open(this), () -> { });" in setup)
+check("... in the trial it ends the trial, else it opens the page that asks", "if (HomeTrial.LIVE.stage() != HomeTrial.Stage.NONE) { HomeTrial.LIVE.no(); return; }" in setup and "SetupGate.guard(this, () -> RescueActivity.open(this), () -> { });" in setup)
 check("the settings' row is named for what it does (R-1022) and opens it through the setup screen", 'row("رجّع شاشة التلفزيون الأصلية", "لو ما ناسبك ريموتك مع تلفزيونك"' in saver and 'putExtra("deadRemote", deadRemote)' in saver and setup.count('getBooleanExtra("deadRemote", false)') == 2)
 rescue = page[page.index("private void rescue()"):]
 check("the page changes nothing before its button is pressed", 'button(S.t("رجّع الشاشة الأصلية"), v -> rescue())' in page and page.count("HomeState.fail") == 1 and "HomeState.failByPerson(" in rescue)
