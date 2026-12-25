@@ -66,8 +66,8 @@
 المدينة	City
 طريقة الحساب	Calculation method
 تعديل وقت الصلاة	Adjust prayer times
-مفعّل، لكل صلاة دقائقها من −٢٠ إلى +٢٠ (الشروق ثابت)	On, Minutes per prayer, −20 to +20 (sunrise stays)
-متوقف، الأوقات كما تُحسب	Off, Times as calculated
+مفعّل، لكل صلاة دقائقها من −٢٠ إلى +٢٠ (الشروق ثابت)	On, minutes per prayer, −20 to +20 (sunrise stays)
+متوقف، الأوقات كما تُحسب	Off, times as calculated
 فيه تصحيح معلن لأوقات اليوم، وتعديلك لأي صلاة هو اللي يمشي	There is a published correction for today's times; your own change to a prayer always wins
 المباريات	Matches
 الفرق المتابعة	Followed teams
@@ -94,7 +94,7 @@
 تنبيه قبل الأذان	Adhan alert
 الشروق بعد الفجر	Sunrise after Fajr
 شريط الوقت بين الصلاتين	Prayer progress bar
-مفعّل، خط رفيع تحت الصلاة الجاية يمتلي لين يجي وقتها	On, A thin line under the next prayer fills until its time
+مفعّل، خط رفيع تحت الصلاة الجاية يمتلي لين يجي وقتها	On, a thin line under the next prayer fills until its time
 الرطوبة والرياح	Humidity & wind
 أسماء الأشهر الميلادية	Gregorian month names
 شريط السنة تحت الساعة	Year strip under the clock
@@ -125,13 +125,13 @@
 مفعّل من ٨ مساءً إلى ٥ الفجر، صورك الغامقة وصورنا	On from 8 PM to 5 AM, your dark photos and ours
 الصور الليلية تعمل بدله	Night pictures work in its place
 تعتيم الليل	Night dimming
-متوقف، نفس الإضاءة طول الليل	Off, Same brightness all night
+متوقف، نفس الإضاءة طول الليل	Off, same brightness all night
 المناسبات الوطنية	National days
 حجم الساعة	Clock size
 شكل الساعة	Clock face
 أرقام	Digits
 عقارب	Hands
-الصوم الجاي: الإثنين والخميس والأيام البيض وعرفة وعاشوراء، وفي رمضان كم باقي على الإفطار والإمساك	The next fast: Monday, Thursday, the White Days, Arafah and Ashura; in Ramadan, the time left to iftar and imsak
+الصوم الجاي: الاثنين والخميس والأيام البيض وعرفة وعاشوراء، وفي رمضان كم باقي على الإفطار والإمساك	The next fast: Monday, Thursday, the White Days, Arafah and Ashura; in Ramadan, the time left to iftar and imsak
 نظام الساعة	Clock format
 إظهار الثواني	Show seconds
 الخانة اليسرى	Left panel
@@ -141,7 +141,7 @@
 تاسي وقائمتك والذهب والعملات، ومحفظتك	TASI, your list, gold, currencies and your portfolio
 حدّث تطبيق تلفزيونك عشان تطلع صفحة الأسواق	Update the Your TV app to get the markets page
 شريط الأسواق	Markets bar
-مخفي، يبقى طقس اليوم فقط	Hidden, Today’s weather only
+مخفي، يبقى طقس اليوم فقط	Hidden, today’s weather only
 الأسواق	Markets
 عرض الأسواق	Markets style
 بجانب الساعة	Beside the clock
@@ -162,7 +162,7 @@
 زر تلاوة وأذان	Quran and Adhan button
 مخفي، والأذان والتلاوة تعمل، وتفتح شاشتها من خيار افتح تلاوة وأذان أو من بطاقة يُتلى الآن	Hidden; Adhan and Quran still play. Open them from the Open Quran and Adhan row
 زر المهام	Tasks button
-مخفي، والمهام تبقى في بطاقتها وفي الجوال	Hidden, Tasks stay in the Tasks card and on the phone
+مخفي، والمهام تبقى في بطاقتها وفي الجوال	Hidden, tasks stay in the Tasks card and on the phone
 الرجوع يفتح شاشة التوقف	Back starts screensaver
 رجوع مرتين يفتح شاشة التوقف	Back twice starts screensaver
 الخروج من تلفزيونك	Leaving Your TV
@@ -290,7 +290,7 @@
 تمام	OK
 مسح	Clear
 # ---- photos and timing
-لا توجد صور، يضيفها مساعدك الذكي	No photos, Your AI assistant adds them
+لا توجد صور، يضيفها مساعدك الذكي	No photos, your AI assistant adds them
 صوري فقط	My photos only
 تُضاف إلى صور التطبيق	Mixed with the app’s photos
 اطلب من مساعدك الذكي إضافة صورك (حتى ١٠)	Ask your AI assistant to add your photos (up to 10)
@@ -578,7 +578,7 @@
 زر البحث	Search button
 الأيام والدوريات، وفرقك أولاً	Days and leagues, your teams first
 تطبيقات في الشريط	Apps in the bar
-كل المفضلة	All favourites
+كل المفضلة	All favorites
 صفحات الأسهم والمباريات داكنة	Dark stocks & matches pages
 مفعّل، بالمظهر الداكن دائمًا	On, always dark
 متوقف، تتبع مظهر الرئيسية	Off, follows the home's look
@@ -1036,7 +1036,7 @@
 التحديث وحول	Update & about
 بحث في الإعدادات	Search the settings
 الشكل والألوان والإضاءة، والخلفية والصور، وشكل الساعة والبطاقات، والنص الأوضح وتوهّج التطبيق.	The look, colours and light, the background and photos, the clock and the cards, clearer text and the app glow.
-بطاقاتها وأزرارها، والتطبيقات المفضلة وترتيبها، وواجهة المصنع، والوضع البسيط.	Its cards and buttons, the favourite apps and their order, the factory interface, and Simple mode.
+بطاقاتها وأزرارها، والتطبيقات المفضلة وترتيبها، وواجهة المصنع، والوضع البسيط.	Its cards and buttons, the favorite apps and their order, the factory interface, and Simple mode.
 ما يظهر على شاشة التوقف: الساعة والبطاقة بجانبها، ومتى تبدأ.	What the screensaver shows: the clock, the card beside it, and when it starts.
 الأذان وتنبيهاته، وطريقة حساب المواقيت، وشاشة التلاوة.	The adhan and its alerts, how prayer times are worked out, and the recitation screen.
 ما تعرضه البطاقات: فرقك ودورياتك، والأسواق والأسهم، وجديد المسلسلات.	What the cards show: your teams and leagues, the markets and stocks, and new series.
@@ -1178,7 +1178,7 @@
 مخصّص (%s، وتغيّر: %s)	Custom (%s, changed: %s)
 مخصّص (%s، وتغيّر أكثر من صف)	Custom (%s, more than one row changed)
 زر المصادر	Sources button
-مخفي، والمصادر تنفتح من زرّها في الريموت ومن مركز التحكم	Hidden, sources open from the remote's input key and from the control centre
+مخفي، والمصادر تنفتح من زرّها في الريموت ومن مركز التحكم	Hidden, sources open from the remote's input key and from the control center
 تركيبات مقترحة	Suggested mixes
 شكل جاهز مع تغيير أو اثنين	A ready look with a change or two
 كل واحدة شكل جاهز مع تغيير أو اثنين؛ اختيارها يضبطها كلها	Each is a ready look with a change or two; choosing it sets it all
@@ -1398,7 +1398,7 @@
 
 # ---- 4.4 the screensaver designs
 تصميم شاشة التوقف	Screensaver design
-الشريط في الوسط	Centre bar
+الشريط في الوسط	Center bar
 مكان الشريط	Bar position
 مكان الطقس	Weather position
 معلومات	Info
@@ -1476,7 +1476,7 @@
 اكتب الرمز	Type the code
 # ---- «طريقة اللعب»: the games' how-to panel (the texts are docs/mockups/howto/TEXTS.md)
 الكل يجاوب من جواله، والأسرع والأدق ياخذ نقاط أكثر.	Everyone answers on their own phone; the fastest right answers score most.
-كل واحد يجاوب من جواله، والأسرع ياخذ أكثر. وبريموت واحد السؤال لفريق واحد بالدور: زر اختيار يحدد الجواب، ومرة ثانية يأكده، والصح بنقطة.	Everyone answers on their own phone and the fastest gets the most. With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it, and a right one is a point.
+كل واحد يجاوب من جواله، والأسرع ياخذ أكثر. وبريموت واحد السؤال لفريق واحد بالدور: زر اختيار يحدد الجواب، ومرة ثانية يؤكده، والصح بنقطة.	Everyone answers on their own phone and the fastest gets the most. With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it, and a right one is a point.
 الجواب الصح 500، ومعه لين 500 حسب الوقت الباقي. ثلاث إجابات صح ورا بعض: +50، والرابعة +100، والخامسة وما بعدها +150. الغلط أو بدون جواب: صفر.	A right answer is 500, plus up to 500 for the time left. Three right in a row: +50, the fourth +100, the fifth and on +150. Wrong or no answer: 0.
 بعد آخر سؤال يطلع أول ثلاثة (▼ للقائمة كاملة)، وبعدها تلعبون من جديد أو تغيّرون الإعدادات أو تطلعون.	After the last question the top three show (▼ for the full list). Then play again, change the settings or leave.
 اختاروا الفئة والمستوى وعدد الأسئلة بالأسهم وزر اختيار، ثم افتحوا الغرفة.	Pick the category, level and number of questions, then open the room.
@@ -1565,7 +1565,7 @@ tvOS	tvOS
 لغة التلفزيون، والأرقام، والتقويم، ونظام الساعة	The TV's language, the digits, the calendar and the clock
 المدينة، ومنها الطقس ومواقيت الصلاة	The city, and from it the weather and the prayer times
 الأشكال الجاهزة، والتخطيط، والخلفية، والساعة، والتطبيقات	The ready looks, the layout, the background, the clock and the apps
-أزرار الشاشة الرئيسية ومركز التحكم	The home screen's buttons and the control centre
+أزرار الشاشة الرئيسية ومركز التحكم	The home screen's buttons and the control center
 الأذان وتنبيهاته، وطريقة حساب المواقيت	The adhan and its alerts, and how the times are worked out
 فرقك ودورياتك، والأسواق، وجديد المسلسلات	Your teams and leagues, the markets and new episodes
 ما يظهر عليها، ومتى تبدأ	What it shows, and when it starts
@@ -1640,7 +1640,7 @@ tvOS	tvOS
 متى تبدأ، وما يظهر عليها	When it starts, and what it shows
 شريط التطبيقات والمخفية، والأزرار	The apps bar, hidden apps and buttons
 اللغة والأرقام، والمدينة والطقس	Language and digits, city and weather
-المفضلة والمخفية والأزرار	Favourites, hidden apps and buttons
+المفضلة والمخفية والأزرار	Favorites, hidden apps and buttons
 الرقابة الأبوية والجوالات	Parental controls and phones
 أضف صوري من الجوال	Add photos from phone
 من صفحة الجوال ادخل صوري، وأضف أو احذف	On the phone page open My photos, then add or delete
@@ -1681,7 +1681,7 @@ tvOS	tvOS
 الأدعية والتذكيرات	Duas and reminders
 أدعية وتذكيرات بوقتها، بصوتك أو بصوتنا	Duas and reminders at their time, with your sound or ours
 صوتياتي	My sounds
-أدعيتك وأذاني من ملفاتك	Your duas and your adhan, from your files
+أدعيتك وأذانك من ملفاتك	Your duas and your adhan, from your files
 جديد من الجوال: %s	New from the phone: %s
 خيارات أخرى للشكل	More look options
 أذاني من ملف	My adhan from a file
@@ -1746,7 +1746,7 @@ tvOS	tvOS
 مفعّل، آخر ١٠ دقائق قبل الأذان	On, the last 10 minutes before the adhan
 مفعّل، كل ٦ ساعات	On, every 6 hours
 مفعّل، لكنه يحتاج إضافات تلفزيونك	On, but it needs UrTV Extras
-مفعّل، اللي ما خلّصته، تحت المفضلة	On, what you haven't finished, under the favourites
+مفعّل، اللي ما خلّصته، تحت المفضلة	On, what you haven't finished, under the favorites
 مفعّل، كل مباراة في يومها	On, each game on its own day
 مفعّل، نقاط السنة واليوم يلمع	On, the year's dots with today lit
 مفعّل، يحتاج السماح مرة واحدة: اختيار	On, it needs your OK once: press OK
@@ -1797,8 +1797,8 @@ tvOS	tvOS
 ثابت في شكل كنبة	fixed in the Couch look
 ثابت في شكل tvOS	fixed in the tvOS look
 # 4.4 «صفوف تحت المفضلة» and «نسخة احتياطية» (the settings rows; the screens are the home's: i18n/en/home.tsv)
-صفوف تحت المفضلة	Rows under the favourites
-مفعّل، تظهر لما تنزل تحت المفضلة	On, shown when you go down past the favourites
+صفوف تحت المفضلة	Rows under the favorites
+مفعّل، تظهر لما تنزل تحت المفضلة	On, shown when you go down past the favorites
 ريموتي ما يشتغل	My remote does not work
 رجّع شاشة التلفزيون الأصلية	Bring back the TV's own home
 نسخة احتياطية	Backup
@@ -1877,7 +1877,7 @@ tvOS	tvOS
 ومواقيت مدينتك وطريقة حسابها.	Your city's times and how they are worked out.
 فرقك ودورياتك وأسهمك.	Your teams, leagues and stocks.
 وتنبيه بداية المباراة والأهداف.	Alerts for kick-off and goals.
-المفضلة وترتيبها، والتطبيقات المخفية.	Your favourites and their order, and hidden apps.
+المفضلة وترتيبها، والتطبيقات المخفية.	Your favorites and their order, and hidden apps.
 وقفل التطبيقات اللي تبيها.	Lock the apps you choose.
 رمز يقفل التطبيقات والإعدادات.	A PIN that locks apps and settings.
 ووضع الأطفال، والجوالات المسموح لها.	Kids mode, and the phones allowed.
@@ -1945,7 +1945,7 @@ tvOS	tvOS
 بريموت واحد: نقطة لكل جواب صح. بالجوالات: الأول 3، الثاني 2، والباقي 1. الخطأ ما يخصم شيء.	One remote: a point for each right answer. Phones: 3 for the first, 2 for the second, 1 for the rest. A wrong answer costs nothing.
 بعد آخر سؤال يفوز الأعلى. وإذا تعادلوا بالريموت، سؤال زيادة لكل واحد. ولحالك: التلفزيون يحفظ أفضل نتيجة لك.	After the last question the highest score wins. A tie on the remote: one more question each. On your own: the TV keeps your best result.
 اختاروا ريموت واحد أو جوالات، ومن يلعب: لحالي أو فرق أو أفراد.	Pick one remote or phones, and who plays: on your own, teams or individuals.
-بريموت واحد السؤال لفريق واحد بالدور: زر اختيار يحدد الجواب، ومرة ثانية يأكده.	With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it.
+بريموت واحد السؤال لفريق واحد بالدور: زر اختيار يحدد الجواب، ومرة ثانية يؤكده.	With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it.
 اختاروا المستوى (سهل، متوسط، صعب) والوقت، أو العبوا بدون وقت.	Pick the level (easy, medium, hard) and the time, or play with no time.
 كل واحد يختار الجواب من أربعة في جواله، ويكفي جوال واحد.	Everyone picks the answer from four on their phone; one phone is enough.
 الألغاز: من الأطول أو الأقصر، العدد التالي، العدد المختلف، والأعمار.	Puzzles: who is tallest or shortest, the next number, the odd number out, and ages.
@@ -2062,7 +2062,7 @@ tvOS	tvOS
 اختاروا الجوالات أو الريموت، وفريقين أو كل واحد لحاله، ثم اضغطوا ابدأ. واللي لحاله يلعب ويحفظ أفضل نتيجة له.	Pick phones or the remote, two teams or each alone, then start. Someone alone plays for their own best result.
 أول مرة يسألكم التلفزيون قبل ما ينزّل 100 مقطع. ما ينزل شي إلا إذا وافقتوا.	The first time, the TV asks before it downloads 100 clips. Nothing comes unless you agree.
 الآية تنسمع لآخرها، والجواب ما يطلع إلا بعدها. وزر نعيدها يعيدها مرة وحدة.	The verse is heard to its end, and the answer comes only after it. The Again button plays it once more.
-بالريموت كل مقطع لفريق: زر اختيار مرة يعلّم الجواب، ومرة ثانية يأكده.	On the remote each clip is one team's: OK marks the answer, a second OK confirms it.
+بالريموت كل مقطع لفريق: زر اختيار مرة يعلّم الجواب، ومرة ثانية يؤكده.	On the remote each clip is one team's: OK marks the answer, a second OK confirms it.
 بعد الجواب يطلع اسم القارئ والسورة ورقم الآية.	The answer shows the reciter, the surah and the verse number.
 من القارئ؟	The Reciter
 اسمعوا آية كاملة واعرفوا القارئ	Hear a whole verse and name its reciter
@@ -2110,6 +2110,7 @@ tvOS	tvOS
 سمعتوا المقاطع كلها	You've heard every clip
 تبون %s مقطع جديد؟	Want %s new clips?
 باقي %s مقطع في المستوى الصعب، من الإعدادات	%s clips are left in the hard level, from the settings
+باقي %s مقاطع في المستوى الصعب، من الإعدادات	%s clips are left in the hard level, from the settings
 المقاطع القديمة تنحذف، والجديدة تاخذ مكانها	The old clips are deleted and the new ones take their place
 يعني ما تزيد المساحة على التلفزيون	So they take no more room on the TV
 نزّل الجديدة	Get the new ones
@@ -2121,6 +2122,7 @@ tvOS	tvOS
 انقطع النت، وإذا رجع نمشي من نفس المكان	The internet dropped. It goes on from where it stopped
 التنزيل واقف	The download is stopped
 تبدأ اللعبة أول ما يجهز %s مقطع	The game starts when %s clips are ready
+تبدأ اللعبة أول ما تجهز %s مقاطع	The game starts when %s clips are ready
 %s من %s ميجا	%s of %s MB
 رجوع للإعدادات	Back to settings
 نزّل الباقي	Go on downloading
@@ -2132,7 +2134,7 @@ tvOS	tvOS
 بعد آخر سؤال يفوز الأعلى. بالريموت وعند التعادل: سؤال زيادة لكل فريق متعادل.	After the last question the highest wins. On the remote a draw gives each tied team one more question.
 بعدها اختاروا وش تبون: كلمات سعودية، شعر، أمثال، من العالم، أو خلطة من كل شي.	Then choose what you want: Saudi sayings, poetry, proverbs, the world, or a mix of everything.
 الكلمة تطلع على التلفزيون، والأسماء الأربعة على الجوالات. والمثل نسأل عن أول من يقال إنه قاله.	The words show on the TV and the four names on the phones. For a proverb we ask who is said to have said it first.
-بالريموت كل سؤال لفريق: زر اختيار مرة يعلّم الجواب، ومرة ثانية يأكده.	On the remote each question is one team's: OK marks the answer, a second OK confirms it.
+بالريموت كل سؤال لفريق: زر اختيار مرة يعلّم الجواب، ومرة ثانية يؤكده.	On the remote each question is one team's: OK marks the answer, a second OK confirms it.
 بعد الجواب يطلع الاسم الصحيح ومعلومة قصيرة عن الكلمة.	The answer shows the right name and a short line about the words.
 خلطة	A mix
 من كل شي	A bit of everything

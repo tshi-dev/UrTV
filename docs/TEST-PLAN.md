@@ -322,9 +322,9 @@ Builds: `adb shell dumpsys package sa.urtv.home | grep versionCode` (and sa.urtv
 
 | ID | Do | Expect |
 |---|---|---|
-| U1 | Install this branch's home and an OLDER screensaver (e.g. apk-latest's, if older), open the home | The top bar: «في تحديث لـ شاشة التوقف» with «حدّث الآن» and «لاحقاً»; the «تحديث» pill in the top row. OK opens «تحديث تلفزيوني» |
+| U1 | Install this branch's home and an OLDER screensaver (e.g. apk-latest's, if older), open the home | The top bar: «فيه تحديث لـ شاشة التوقف» with «حدّث الآن» and «لاحقاً»; the «تحديث» pill in the top row. OK opens «تحديث تلفزيوني» |
 | U2 | Back to the home again (no update done) | The card does not come back (one-time); the pill stays |
-| U3 | All three apps the same build, apk-latest newer (or `optimize/saver.sh updatechannel next` with a newer apk-next) | Within 6 h of the last check (or at the next start of the home after it): «في تحديث لـ الشاشة الرئيسية وشاشة التوقف وإضافات تلفزيونك» (the add-on only if installed) |
+| U3 | All three apps the same build, apk-latest newer (or `optimize/saver.sh updatechannel next` with a newer apk-next) | Within 6 h of the last check (or at the next start of the home after it): «فيه تحديث لـ الشاشة الرئيسية وشاشة التوقف وإضافات تلفزيونك» (the add-on only if installed) |
 | U4 | Play a surah («تلاوة») and wait for U1/U3's condition, or start the adhan preview | No card while it plays; it appears on the next return to the home after |
 | U5 | Kids mode on | No card, no pill |
 | U6 | Wi-Fi off, open the home | Nothing said, no error |

@@ -587,7 +587,7 @@ public class MainActivity extends Activity {
         if (couch != null) couch.stop();
         if (tv != null) tv.stop();
         if (sceneHome != null) sceneHome.stop();   // no timer and no fade while another screen is in front
-        updateCardOnScreen = -1;   // 4.4: the same for the card «في تحديث لـ …»
+        updateCardOnScreen = -1;   // 4.4: the same for the card «فيه تحديث لـ …»
         UpdateCarry.homeShown = false;   // a slow photo check that answers now must not start the 10-minute rotation again
         sa.urtv.home.tilawah.AdhanFront.home(false);
         remoteKeys.reset();   // a shortcut key opened an app: its release went there, not here
@@ -3736,7 +3736,7 @@ public class MainActivity extends Activity {
     private final ContentFile.Kept doctorFlag = new ContentFile.Kept(DoctorOfferStore.NAME);   // 4.4 (QA-10): the flag's file, loaded off the UI thread
     private boolean nudgeIsResume;    // the bar offers «كمّل الإذاعة» / «كمّل التلاوة»: the sound was cut off with the home's process (ResumeOffer)
     private boolean nudgeIsCity;      // the bar is asking for the city (CityAskRule), not for «إعداد تلفزيوني»
-    private boolean nudgeIsUpdate;    // 4.4: the bar is the card «في تحديث لـ …» (UpdateNotice.card); OK opens «تحديث تلفزيوني»
+    private boolean nudgeIsUpdate;    // 4.4: the bar is the card «فيه تحديث لـ …» (UpdateNotice.card); OK opens «تحديث تلفزيوني»
     private boolean nudgeIsRemote;    // 4.4 (R-594): the bar offers the TV's own home to a person who has only a mouse
     private static boolean remoteKeyed;    // a key came to our home in this process
     private static long mouseAt;           // the first mouse move on it (elapsedRealtime)
@@ -3918,7 +3918,7 @@ public class MainActivity extends Activity {
         long nowMs = System.currentTimeMillis();
         boolean kids = Parental.state(this).kids;
         String mismatch = kids ? null : buildMismatchLine();
-        // 4.4: «في تحديث لـ …», always on: any of our apps behind another or the person's channel (UpdateNotice), once (again for a newer build or after 3 days), never
+        // 4.4: «فيه تحديث لـ …», always on: any of our apps behind another or the person's channel (UpdateNotice), once (again for a newer build or after 3 days), never
         // in kids mode, never over our recitation or the adhan
         boolean quiet = sa.urtv.home.tilawah.MusicService.carryOurPlaying() || sa.urtv.home.tilawah.NowPlaying.adhanLive();
         // 4.4: after two bad boots of ours in a row (SetupBootReceiver.homeGuard) «رجّع الواجهة الأصلية» comes first, before anything else the bar has to say

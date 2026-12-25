@@ -893,7 +893,7 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() { openHome("ownadhan"); } });
         row("الأدعية والتذكيرات", duasValue(), R.drawable.ic_settings,
             new Runnable() { public void run() { openHome("duas"); } });
-        row("صوتياتي", "أدعيتك وأذاني من ملفاتك", R.drawable.ic_settings,
+        row("صوتياتي", "أدعيتك وأذانك من ملفاتك", R.drawable.ic_settings,
             new Runnable() { public void run() { openHome("sounds"); } });
         // «تلاوة وأذان» itself, through the home (behind its family lock), as its button there opens it
         row("افتح تلاوة وأذان", "القرآن والإذاعات ومواقيت الأذان", R.drawable.ic_play,

@@ -40,7 +40,7 @@ public class FamilyDnsActivity extends Activity {
         glass(page.page);   // the glass look: the home's photo, small and blurred once, under its veil
         page.title.setText(S.t("تصفية المواقع"));
         page.content.addView(text(S.t("تحجب المواقع غير المناسبة للعائلة على كل التلفزيون. قبل التفعيل نتأكد أن الخدمة تشتغل، وإذا وقف الإنترنت نرجّع الإعداد القديم تلقائياً."), 17, "Regular", DIM), right(dp(14)));
-        hint = text(S.t("الإعداد القديم يرجع لحاله وقت الفحص بس (٢٠ ثانية). بعدها توقّفها من هنا، حتى بدون إنترنت."), 14, "Regular", DIM);
+        hint = text(S.t("الإعداد القديم يرجع لحاله وقت الفحص بس (٢٠ ثانية). بعدها توقّفه من هنا، حتى بدون إنترنت."), 14, "Regular", DIM);
         page.content.addView(hint, right(0));
         LinearLayout side = page.side();
         side.setGravity(Gravity.CENTER_VERTICAL);

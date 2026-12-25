@@ -111,7 +111,7 @@ await T('english page', async () => {
   await tab(S, 'settings');
   check('parental controls: «On», «Kids mode: Off», «Locked: 2 apps, 1 TV button»', (await p.textContent('#famPin')) === 'Parental controls: On' && (await p.textContent('#famKids')) === 'Kids mode: Off'
     && (await p.textContent('#famLocked')) === 'Locked: 2 apps, 1 TV button', await p.textContent('#famLocked'));
-  check('the update: «An update is available. Press Install … (4.1)», «Your TV version: 4.0»', (await p.textContent('#upState')).endsWith('(4.1)') && (await p.textContent('#ver')) === 'Your TV version: 4.0', await p.textContent('#upState'));
+  check('the update: «An update is available. Press Install …» with no number beside it (R-947: it named the version the TV has already), «Your TV version: 4.0»', (await p.textContent('#upState')) === 'An update is available. Press Install and the TV downloads and checks it.' && (await p.textContent('#ver')) === 'Your TV version: 4.0', await p.textContent('#upState'));
   check('on/off reads «On»/«Off»', (await p.evaluate(() => getComputedStyle(document.querySelector('#aOn'), '::after').content)) === '"On"');
   check('no script error', !S.errors.length, S.errors.join(' | '));
   await S.ctx.close();

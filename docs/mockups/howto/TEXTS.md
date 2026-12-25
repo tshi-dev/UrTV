@@ -13,7 +13,7 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 2. كل لاعب يمسح الرمز أو يفتح العنوان في جواله ويكتب اسمه. / Each player scans the code or opens the address on their phone and types a name.
 3. اضغطوا ابدأ. بالجوالات لكل سؤال 20 ثانية، وبالريموت تختارون الوقت. وتقدر تلعب لحالك وتكسر رقمك. / Start. On phones each question has 20 seconds; with the remote you choose the time. You can also play alone and beat your own best.
 4. اضغط الجواب في جوالك، وأول ضغطة هي اللي تنحسب. إذا جاوب الكل يخلص السؤال بدري. / Tap the answer on your phone; the first tap is the one that counts. When everyone has answered, the question ends early.
-**بالجوالات** كل واحد يجاوب من جواله، والأسرع ياخذ أكثر. وبريموت واحد السؤال لفريق واحد بالدور: زر اختيار يحدد الجواب، ومرة ثانية يأكده، والصح بنقطة. / Everyone answers on their own phone and the fastest gets the most. With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it, and a right one is a point.
+**بالجوالات** كل واحد يجاوب من جواله، والأسرع ياخذ أكثر. وبريموت واحد السؤال لفريق واحد بالدور: زر اختيار يحدد الجواب، ومرة ثانية يؤكده، والصح بنقطة. / Everyone answers on their own phone and the fastest gets the most. With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it, and a right one is a point.
 **النقاط** الجواب الصح 500، ومعه لين 500 حسب الوقت الباقي. ثلاث إجابات صح ورا بعض: +50، والرابعة +100، والخامسة وما بعدها +150. الغلط أو بدون جواب: صفر. / A right answer is 500, plus up to 500 for the time left. Three right in a row: +50, the fourth +100, the fifth and on +150. Wrong or no answer: 0.
 **النهاية** بعد آخر سؤال يطلع أول ثلاثة (▼ للقائمة كاملة)، وبعدها تلعبون من جديد أو تغيّرون الإعدادات أو تطلعون. / After the last question the top three show (▼ for the full list). Then play again, change the settings or leave.
 
@@ -119,7 +119,7 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 **الهدف** سؤال جوابه رقم: جيبوا أقرب رقم له. / The answer is a number: get the nearest one to it.
 **كيف تلعب**
 1. اختاروا ريموت واحد أو جوالات، ومن يلعب: لحالي أو فرق أو أفراد. / Pick one remote or phones, and who plays: on your own, teams or individuals.
-2. بريموت واحد السؤال لفريق واحد بالدور: زر اختيار يحدد الجواب، ومرة ثانية يأكده. / With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it.
+2. بريموت واحد السؤال لفريق واحد بالدور: زر اختيار يحدد الجواب، ومرة ثانية يؤكده. / With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it.
 3. بعد كل سؤال يظهر الرقم الصحيح. ولحالك بالجوال: نقطة إذا كان رقمك قريب. / After each question the right number shows. On your own with a phone: a point when your number is near.
 **بالجوالات** كل واحد يكتب رقمه في جواله، ويكفي جوال واحد. / Everyone types their number on their phone; one phone is enough.
 **النقاط** بريموت واحد: نقطة لأقرب رقم من الأربعة. بالجوالات: الأقرب 3 (5 إذا كان بالضبط)، ثم 2، ثم 1. / One remote: a point for the nearest of the four numbers. Phones: 3 for the nearest (5 if it is exact), then 2, then 1.
@@ -140,7 +140,7 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 **الهدف** اعرف الكلمة اللي يدل عليها سطر الإيموجي قبل الباقين. / Work out the word that the line of emoji stands for.
 **كيف تلعب**
 1. اختاروا ريموت واحد أو جوالات، ومن يلعب: لحالي أو فرق أو أفراد. / Pick one remote or phones, and who plays: on your own, teams or individuals.
-2. بريموت واحد السؤال لفريق واحد بالدور: زر اختيار يحدد الجواب، ومرة ثانية يأكده. / With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it.
+2. بريموت واحد السؤال لفريق واحد بالدور: زر اختيار يحدد الجواب، ومرة ثانية يؤكده. / With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it.
 3. مثال: 🍚🍗 = كبسة. / Example: 🍚🍗 = Kabsa.
 **بالجوالات** كل واحد يختار الجواب من أربعة في جواله، ويكفي جوال واحد. / Everyone picks the answer from four on their phone; one phone is enough.
 **النقاط** بريموت واحد: نقطة لكل جواب صح. بالجوالات: الأول 3، الثاني 2، والباقي 1. الخطأ ما يخصم شيء. / One remote: a point for each right answer. Phones: 3 for the first, 2 for the second, 1 for the rest. A wrong answer costs nothing.
@@ -181,7 +181,7 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 **الهدف** تطلع لكم آية، واختاروا تكملتها من أربعة. / A verse comes up, and you pick its ending from four.
 **كيف تلعب**
 1. اختاروا ريموت واحد أو جوالات، ومن يلعب: لحالي أو فرق أو أفراد. / Pick one remote or phones, and who plays: on your own, teams or individuals.
-2. بريموت واحد السؤال لفريق واحد بالدور: زر اختيار يحدد الجواب، ومرة ثانية يأكده. / With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it.
+2. بريموت واحد السؤال لفريق واحد بالدور: زر اختيار يحدد الجواب، ومرة ثانية يؤكده. / With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it.
 3. بعد كل سؤال يظهر اسم السورة ورقم الآية. وهذه اللعبة بدون أي صوت. / After each question the surah's name and the verse number show. This game has no sound at all.
 **بالجوالات** كل واحد يختار الجواب من أربعة في جواله، ويكفي جوال واحد. / Everyone picks the answer from four on their phone; one phone is enough.
 **النقاط** بريموت واحد: نقطة لكل جواب صح. بالجوالات: الأول 3، الثاني 2، والباقي 1. الخطأ ما يخصم شيء. / One remote: a point for each right answer. Phones: 3 for the first, 2 for the second, 1 for the rest. A wrong answer costs nothing.
@@ -193,7 +193,7 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 1. اختاروا الجوالات أو الريموت، وفريقين أو كل واحد لحاله، ثم اضغطوا ابدأ. واللي لحاله يلعب ويحفظ أفضل نتيجة له. / Pick phones or the remote, two teams or each alone, then start. Someone alone plays for their own best result.
 2. أول مرة يسألكم التلفزيون قبل ما ينزّل 100 مقطع. ما ينزل شي إلا إذا وافقتوا. / The first time, the TV asks before it downloads 100 clips. Nothing comes unless you agree.
 3. الآية تنسمع لآخرها، والجواب ما يطلع إلا بعدها. وزر نعيدها يعيدها مرة وحدة. / The verse is heard to its end, and the answer comes only after it. The Again button plays it once more.
-4. بالريموت كل مقطع لفريق: زر اختيار مرة يعلّم الجواب، ومرة ثانية يأكده. / On the remote each clip is one team's: OK marks the answer, a second OK confirms it.
+4. بالريموت كل مقطع لفريق: زر اختيار مرة يعلّم الجواب، ومرة ثانية يؤكده. / On the remote each clip is one team's: OK marks the answer, a second OK confirms it.
 5. بعد الجواب يطلع اسم القارئ والسورة ورقم الآية. / The answer shows the reciter, the surah and the verse number.
 **بالجوالات** كل واحد يختار من جواله، لحاله أو مع فريقه. جواب الفريق هو اختيار أغلبه. / Everyone picks on their own phone, alone or with a team. A team's answer is what most of it picked.
 **النقاط** كل واحد لحاله: أول صح 3، الثاني 2، والباقي 1. الفرق: نقطة لكل فريق صح. الخطأ ما ينقص شي. / Each alone: first right 3, second 2, the rest 1. Teams: a point for each right team. A wrong answer takes nothing.
@@ -205,7 +205,7 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 1. اختاروا الجوالات أو الريموت، وفريقين أو كل واحد لحاله، ثم اضغطوا ابدأ. واللي لحاله يلعب ويحفظ أفضل نتيجة له. / Pick phones or the remote, two teams or each alone, then start. Someone alone plays for their own best result.
 2. بعدها اختاروا وش تبون: كلمات سعودية، شعر، أمثال، من العالم، أو خلطة من كل شي. / Then choose what you want: Saudi sayings, poetry, proverbs, the world, or a mix of everything.
 3. الكلمة تطلع على التلفزيون، والأسماء الأربعة على الجوالات. والمثل نسأل عن أول من يقال إنه قاله. / The words show on the TV and the four names on the phones. For a proverb we ask who is said to have said it first.
-4. بالريموت كل سؤال لفريق: زر اختيار مرة يعلّم الجواب، ومرة ثانية يأكده. / On the remote each question is one team's: OK marks the answer, a second OK confirms it.
+4. بالريموت كل سؤال لفريق: زر اختيار مرة يعلّم الجواب، ومرة ثانية يؤكده. / On the remote each question is one team's: OK marks the answer, a second OK confirms it.
 5. بعد الجواب يطلع الاسم الصحيح ومعلومة قصيرة عن الكلمة. / The answer shows the right name and a short line about the words.
 **بالجوالات** كل واحد يختار من جواله، لحاله أو مع فريقه. جواب الفريق هو اختيار أغلبه. / Everyone picks on their own phone, alone or with a team. A team's answer is what most of it picked.
 **النقاط** كل واحد لحاله: أول صح 3، الثاني 2، والباقي 1. الفرق: نقطة لكل فريق صح. الخطأ ما ينقص شي. / Each alone: first right 3, second 2, the rest 1. Teams: a point for each right team. A wrong answer takes nothing.
@@ -215,7 +215,7 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 **الهدف** احسب المسألة قبل الباقين. / Work out the sum before the others.
 **كيف تلعب**
 1. اختاروا ريموت واحد أو جوالات، ومن يلعب: لحالي أو فرق أو أفراد. / Pick one remote or phones, and who plays: on your own, teams or individuals.
-2. بريموت واحد السؤال لفريق واحد بالدور: زر اختيار يحدد الجواب، ومرة ثانية يأكده. / With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it.
+2. بريموت واحد السؤال لفريق واحد بالدور: زر اختيار يحدد الجواب، ومرة ثانية يؤكده. / With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it.
 3. اختاروا المستوى (سهل، متوسط، صعب) والوقت، أو العبوا بدون وقت. / Pick the level (easy, medium, hard) and the time, or play with no time.
 **بالجوالات** كل واحد يكتب الجواب بلوحة الأرقام في جواله، ويكفي جوال واحد. / Everyone types the answer on the number pad of their phone; one phone is enough.
 **النقاط** بريموت واحد: نقطة لكل جواب صح. بالجوالات: الأول 3، الثاني 2، والباقي 1. الخطأ ما يخصم شيء. / One remote: a point for each right answer. Phones: 3 for the first, 2 for the second, 1 for the rest. A wrong answer costs nothing.
@@ -225,7 +225,7 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 **الهدف** فكّروا وحلّوا اللغز قبل الباقين. / Think and solve the puzzle before the others.
 **كيف تلعب**
 1. اختاروا ريموت واحد أو جوالات، ومن يلعب: لحالي أو فرق أو أفراد. / Pick one remote or phones, and who plays: on your own, teams or individuals.
-2. بريموت واحد السؤال لفريق واحد بالدور: زر اختيار يحدد الجواب، ومرة ثانية يأكده. / With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it.
+2. بريموت واحد السؤال لفريق واحد بالدور: زر اختيار يحدد الجواب، ومرة ثانية يؤكده. / With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it.
 3. الألغاز: من الأطول أو الأقصر، العدد التالي، العدد المختلف، والأعمار. / Puzzles: who is tallest or shortest, the next number, the odd number out, and ages.
 **بالجوالات** كل واحد يختار الجواب من أربعة في جواله، ويكفي جوال واحد. / Everyone picks the answer from four on their phone; one phone is enough.
 **النقاط** بريموت واحد: نقطة لكل جواب صح. بالجوالات: الأول 3، الثاني 2، والباقي 1. الخطأ ما يخصم شيء. / One remote: a point for each right answer. Phones: 3 for the first, 2 for the second, 1 for the rest. A wrong answer costs nothing.
