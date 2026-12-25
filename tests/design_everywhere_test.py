@@ -68,4 +68,11 @@ small = {f.name: text(f) for f in PH.glob("*.html") if not f.name.startswith("in
 bad = [n for n, s in small.items() if "--acc:#d6af6b" not in s or "--acc:#8d6220" not in s or "--bg:#ecedef" not in s or re.search("--acc:#(54c08a|166a45)|#f6f4ef", s)]
 check("the phone's small pages have the main page's colours (gold on slate, light by the switch), not the old green", len(small) >= 8 and "--gold:#d6af6b" in main and "--gold:#8d6220" in main and not bad, bad)
 
+SA = (ROOT / "android/app/src/main/java/sa/urtv/screensaver/SettingsActivity.java").read_text(encoding="utf-8")
+WB = (ROOT / "android/app/src/main/java/sa/urtv/screensaver/WideBox.java").read_text(encoding="utf-8")
+check("R-1039: a list opens on its chosen row with the end of the one above it (never under the edge's fade), so the first UP moves the focus: the pickers with a preview, and every plain list of the settings",
+      SA.count("WideBox.at(lv, ") == 3 and not re.search(r"\blv\.setSelection\((?!0\))", SA)
+      and "if (list && d.getListView() != null) at(d.getListView(), d.getListView().getCheckedItemPosition());" in WB
+      and "list.setSelectionFromTop(position, position == 0 ? 0 : Math.max(list.getVerticalFadingEdgeLength(), dp(list.getContext(), 40)));" in WB)
+
 sys.exit(1 if failed else 0)

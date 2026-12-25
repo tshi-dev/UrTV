@@ -1307,7 +1307,7 @@ public class SettingsActivity extends Activity {
             MixFocus.calm(dialog.getWindow());   // the owner: a quiet backdrop, the settings page behind does not show through
             onlyPhoto(true);
             lv.requestFocus();
-            lv.setSelection(prefs.presetCombo().isEmpty() ? nowAt : mixAt);
+            WideBox.at(lv, prefs.presetCombo().isEmpty() ? nowAt : mixAt);
             update.run();
         });
         dialog.setOnDismissListener(d -> { onlyPhoto(false); pic.setImageDrawable(null); mixes.release(); });
@@ -3852,7 +3852,7 @@ public class SettingsActivity extends Activity {
             MixFocus.calm(dialog.getWindow());   // the owner: a quiet backdrop, the settings page behind does not show through
             onlyPhoto(true);
             lv.requestFocus();
-            lv.setSelection(Math.max(0, selected));
+            WideBox.at(lv, selected);
             handler.postDelayed(update, 50);
         });
         dialog.setOnDismissListener(d -> {   // nothing of the preview outlives the picker
@@ -4659,7 +4659,7 @@ public class SettingsActivity extends Activity {
             dress(dialog);
             int at = Math.max(0, java.util.Arrays.asList(values).indexOf(current));
             lv.requestFocus();
-            lv.setSelection(at);
+            WideBox.at(lv, at);
             show.run();
         });
         dialog.show();

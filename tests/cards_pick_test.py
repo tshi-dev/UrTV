@@ -70,7 +70,7 @@ check("the page is not loaded again for an order it already has; one that was no
 check("the family lock and kids mode hold here as on an app's long OK", main.count("if (cleanShown || Parental.state(this).kids) return;") == 2 and cut(main, "private void openCards(", "private java.util").count("ParentalPolicy.MENU") == 1 and "guarded(ParentalPolicy.MENU, null" in cut(main, "private void holdCard(", "/** the keys while"))
 check("a focus target that goes points nowhere (Android 8.0 follows it for ever)", "pointNowhere(s.view); parent.removeView(s.view);" in card)
 check("«tvOS»: OK held on the large card is its place, by the person's own card and not by what it shows", "home.hold(card)" in tv and 'j.optString("c", kind)' in tv and "c: HERO_AT.kind" in src)
-check("the ring round the card in focus is drawn on «كنبة» (seen: a stronger rule of the older rows hid it)", "html.couch.widget .mid .week.lf{box-shadow:inset" in src)
+check("the ring round the card in focus is drawn on «كنبة» (seen: a stronger rule of the older rows hid it)", "html.couch.widget .mid .week.week.lf{box-shadow:inset" in src)
 face, words = r(HOME / "CardFace.java"), act
 fig = cut(src, "function couchFig(g){", "const couchSides")
 check("a card's small picture is drawn by the same numbers on the home and in the pictures of it: the arc, the line, the colours",
