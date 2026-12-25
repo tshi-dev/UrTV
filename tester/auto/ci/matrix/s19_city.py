@@ -181,6 +181,11 @@ def run():
         shot("19-lahore-home")
         s13_pages.dialogs("pray")   # the list of every calculation, and «وقت العصر», as a person opens them
         go_home()
+        time.sleep(4)
+        if "RescueActivity" in front():   # nine quick restarts in a row: the home asks first, as it should, and nobody else sets the alarm while it asks. A person presses its first button
+            key(23)
+            time.sleep(8)
+        say("in front: " + front())
         WANT["method"] = 1
         saver("--es prayermethod auto --es asr standard")
         check("automatic again, and the usual Asr")
