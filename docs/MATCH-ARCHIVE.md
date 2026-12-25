@@ -52,11 +52,11 @@ Ids are TheSportsDB's (`idTeam`, `idLeague`), the same as `assets/shared/teams.j
 
 ```json
 {"v": 1, "updated": "2026-11-13T15:02:10Z",
- "teams":   {"133612": {"en": "Manchester United", "ar": "مانشستر يونايتد", "leagues": ["4328", "4480"]}},
+ "teams":   {"133612": {"en": "Manchester United", "ar": "مانشستر يونايتد", "leagues": ["4328", "4480"], "b": "xzqdr11517660252.png"}},
  "leagues": {"4328": {"en": "English Premier League", "ar": "الدوري الإنجليزي"}}}
 ```
 
-`leagues` of a team: every league id it has a game in (in the archive). A team or league missing from `index.json` has no files.
+`leagues` of a team: every league id it has a game in (in the archive). `b` (4.4, when known): the file name of its crest at TheSportsDB, under `https://r2.thesportsdb.com/images/media/team/badge/`; add `/tiny` or `/small` for a small copy. A team or league missing from `index.json` has no files.
 
 ### teams/&lt;teamId&gt;.json
 

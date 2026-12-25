@@ -413,6 +413,8 @@ const qty = (n, u) => `${ar(n)} ${unitOf(n, u)}`;""", 1),
     ("m: `اليوم ${ar(y.day)} من ${ar(y.total)}`", "m: `Day ${ar(y.day)} of ${ar(y.total)}`", 1),
     ("\">بعد ${left}</span>`", "\">in ${left}</span>`", 1),
     ("`${prayerName(n)} بعد ${shortHM(", "`${prayerName(n)} in ${shortHM(", 1),
+    # «Surah Aal-Imran · verse 145» (SURAH_EN, below)
+    ("esc(v.surah) + SEP + 'الآية' + ' ' + ar(v.ayah)", "esc(surahEn(v.surah)) + SEP + 'verse ' + ar(v.ayah)", 2),
     ("return m < 1 ? 'الآن' : m < 60 ? 'قبل ' + ar(m) + ' د' : 'قبل ' + ar(Math.floor(m / 60)) + ' س';",
      "return m < 1 ? 'now' : m < 60 ? ar(m) + ' min ago' : ar(Math.floor(m / 60)) + ' h ago';", 1),
 ]
@@ -451,7 +453,9 @@ def english(template, table=None):
     out, left = tr.translate(html, tr.load() if table is None else table)
     if left:
         raise SystemExit("i18n/en/page.tsv has no entry for: " + " | ".join(left[:10]))
-    return out
+    names = json.loads((ROOT / "android/launcher/src/main/assets/quran/surahs.json").read_text(encoding="utf-8"))["surahs"]
+    return out.replace("const HIJRI_EN = ", "const SURAH_EN = " + json.dumps({x["name"]: x["en"] for x in names}, ensure_ascii=False, separators=(",", ":"))
+                       + ";\nconst surahEn = s => { const n = String(s || '').replace(/\\u0640/g, '').replace(/^\\S+ /, ''); return SURAH_EN[n] ? 'Surah ' + SURAH_EN[n] : s; };\nconst HIJRI_EN = ", 1)
 
 
 def us_short_en(clubs):

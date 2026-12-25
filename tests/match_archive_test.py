@@ -103,6 +103,18 @@ check("h2h ids ordered by number, not text", (o8 / "h2h" / "10-30.json").is_file
 idx = json.loads((o8 / "index.json").read_text())
 check("index.json lists the teams and the league", "10" in idx["teams"] and "4328" in idx["leagues"], idx)
 
+# R-973 the crest's file name stands in the index: the hand file, over it what the last index had, over it the league files; an odd address never
+CR = "https://r2.thesportsdb.com/images/media/team/badge/"
+old_hand, ma.CLUB_BADGES = ma.CLUB_BADGES, Path(tempfile.mkdtemp()) / "club_badges.json"
+ma.CLUB_BADGES.write_text(json.dumps({"10": "hand10.png", "30": "hand30.png", "777": "nobody.png"}))
+oc = build(leagues_dir([{**ev("1", "10", "20", past, "3", "1", "FT"), "strHomeTeamBadge": CR + "feed10.png", "strAwayTeamBadge": "https://elsewhere.example/x.png"}]), o8)
+tc = json.loads((oc / "index.json").read_text())["teams"]
+check("the index gives a club's crest file: the feed's first, else the hand file's; an address that is not TheSportsDB's never",
+      tc["10"].get("b") == "feed10.png" and tc["30"].get("b") == "hand30.png" and "b" not in tc["20"] and "777" not in tc, tc)
+ma.CLUB_BADGES.write_text("{}")
+check("a crest once known stays when the league files no longer show the club", json.loads((build(leagues_dir([]), oc) / "index.json").read_text())["teams"]["10"].get("b") == "feed10.png")
+ma.CLUB_BADGES = old_hand
+
 res = json.loads((o8 / "results" / "4328.json").read_text())
 check("results/<league>.json: the finished games, newest first", [g["id"] for g in res["results"]] == ["1", "99"] and res["v"] == 1, res)
 check("results games carry names and scores", res["results"][0]["hn"] == "T10" and res["results"][0]["hs"] == "3")

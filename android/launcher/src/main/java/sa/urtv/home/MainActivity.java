@@ -3939,6 +3939,7 @@ public class MainActivity extends Activity {
         int want = nudgeBelow(y) ? View.INVISIBLE : View.VISIBLE;
         if (nudge.getVisibility() == want) return;
         nudge.setVisibility(want);
+        java.util.Arrays.fill(nudgeBeside, -1);   // R-971 back on the screen it is placed again, whatever moved while it was away
         wireNudge();   // hidden: the top row's UP leads nowhere; back: to the strip
     }
 

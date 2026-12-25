@@ -10,7 +10,7 @@ if(f >= .5 && s > .1 && s < .99) document.querySelector('meta[name=viewport]').c
 </script>
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261225013142">
+<meta name="urtv-build" content="20261225040827">
 <title>Your TV Screen</title>
 <style>
 @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -985,6 +985,7 @@ html.mpd #mp,html.mpage [hidden]{display:none!important}
 .mdl h2 small{font-size:.26rem;font-weight:400;color:var(--fs);margin-inline-start:.14rem}
 .mdp{display:flex;flex-direction:column}
 .mpline{position:relative;height:1.2rem;margin:auto .75rem;top:.3rem}
+.mdp h2{margin-bottom:.34rem}   
 .mpline:before{content:'';position:absolute;top:0;right:0;left:0;height:.16rem;border-radius:.08rem;background:var(--fsf)}
 .mpbar{position:absolute;top:0;height:.16rem;border-radius:.08rem;background:var(--fi)}
 .mpp{position:absolute;top:-.02rem;transform:translateX(50%);display:flex;flex-direction:column;align-items:center}
@@ -1569,6 +1570,8 @@ const dm = o.day ? ar(p.d) + (o.month ? ' ' + EN_MONTHS[p.m - 1] : '') : o.month
 const date = [dm, o.year ? ar(p.y) : ''].filter(Boolean).join(' ');
 return wd && date ? wd + (o.year ? ', ' : ' ') + date : wd || date;
 }
+const SURAH_EN = {"الفاتحة":"Al-Fatihah","البقرة":"Al-Baqarah","آل عمران":"Aal-Imran","النساء":"An-Nisa","المائدة":"Al-Maidah","الأنعام":"Al-Anam","الأعراف":"Al-Araf","الأنفال":"Al-Anfal","التوبة":"At-Tawbah","يونس":"Yunus","هود":"Hud","يوسف":"Yusuf","الرعد":"Ar-Rad","إبراهيم":"Ibrahim","الحجر":"Al-Hijr","النحل":"An-Nahl","الإسراء":"Al-Isra","الكهف":"Al-Kahf","مريم":"Maryam","طه":"Taha","الأنبياء":"Al-Anbiya","الحج":"Al-Hajj","المؤمنون":"Al-Muminun","النور":"An-Nur","الفرقان":"Al-Furqan","الشعراء":"Ash-Shuara","النمل":"An-Naml","القصص":"Al-Qasas","العنكبوت":"Al-Ankabut","الروم":"Ar-Rum","لقمان":"Luqman","السجدة":"As-Sajdah","الأحزاب":"Al-Ahzab","سبإ":"Saba","فاطر":"Fatir","يس":"Ya-Sin","الصافات":"As-Saffat","ص":"Sad","الزمر":"Az-Zumar","غافر":"Ghafir","فصلت":"Fussilat","الشورى":"Ash-Shura","الزخرف":"Az-Zukhruf","الدخان":"Ad-Dukhan","الجاثية":"Al-Jathiyah","الأحقاف":"Al-Ahqaf","محمد":"Muhammad","الفتح":"Al-Fath","الحجرات":"Al-Hujurat","ق":"Qaf","الذاريات":"Adh-Dhariyat","الطور":"At-Tur","النجم":"An-Najm","القمر":"Al-Qamar","الرحمن":"Ar-Rahman","الواقعة":"Al-Waqiah","الحديد":"Al-Hadid","المجادلة":"Al-Mujadilah","الحشر":"Al-Hashr","الممتحنة":"Al-Mumtahanah","الصف":"As-Saff","الجمعة":"Al-Jumuah","المنافقون":"Al-Munafiqun","التغابن":"At-Taghabun","الطلاق":"At-Talaq","التحريم":"At-Tahrim","الملك":"Al-Mulk","القلم":"Al-Qalam","الحاقة":"Al-Haqqah","المعارج":"Al-Maarij","نوح":"Nuh","الجن":"Al-Jinn","المزمل":"Al-Muzzammil","المدثر":"Al-Muddaththir","القيامة":"Al-Qiyamah","الإنسان":"Al-Insan","المرسلات":"Al-Mursalat","النبإ":"An-Naba","النازعات":"An-Naziat","عبس":"Abasa","التكوير":"At-Takwir","الانفطار":"Al-Infitar","المطففين":"Al-Mutaffifin","الانشقاق":"Al-Inshiqaq","البروج":"Al-Buruj","الطارق":"At-Tariq","الأعلى":"Al-Ala","الغاشية":"Al-Ghashiyah","الفجر":"Al-Fajr","البلد":"Al-Balad","الشمس":"Ash-Shams","الليل":"Al-Layl","الضحى":"Ad-Duha","الشرح":"Ash-Sharh","التين":"At-Tin","العلق":"Al-Alaq","القدر":"Al-Qadr","البينة":"Al-Bayyinah","الزلزلة":"Az-Zalzalah","العاديات":"Al-Adiyat","القارعة":"Al-Qariah","التكاثر":"At-Takathur","العصر":"Al-Asr","الهمزة":"Al-Humazah","الفيل":"Al-Fil","قريش":"Quraysh","الماعون":"Al-Maun","الكوثر":"Al-Kawthar","الكافرون":"Al-Kafirun","النصر":"An-Nasr","المسد":"Al-Masad","الإخلاص":"Al-Ikhlas","الفلق":"Al-Falaq","الناس":"An-Nas"};
+const surahEn = s => { const n = String(s || '').replace(/\u0640/g, '').replace(/^\S+ /, ''); return SURAH_EN[n] ? 'Surah ' + SURAH_EN[n] : s; };
 const HIJRI_EN = ["Muharram","Safar","Rabi al-Awwal","Rabi al-Thani","Jumada al-Awwal","Jumada al-Thani","Rajab","Shaban","Ramadan","Shawwal","Dhul Qadah","Dhul Hijjah"];
 const AR = ['\u0660','\u0661','\u0662','\u0663','\u0664','\u0665','\u0666','\u0667','\u0668','\u0669'];
 const ar = s => LATIN ? String(s) : String(s).replace(/[0-9]/g, d => AR[+d]);
@@ -2448,9 +2451,10 @@ function archLoad(path){
 const u = archUrl(path), c = ARCH_C[u] || (ARCH_C[u] = {at: 0});
 if(c.p) return c.p;
 if(Date.now() - c.at < 15 * 60000) return Promise.resolve(c.j);
-return c.p = fetchData(u, 12000).then(r => r.ok ? r.json() : r.status === 404 ? null : c.j).catch(() => c.j).then(j => {
+let lost = false;
+return c.p = fetchData(u, 12000).then(r => r.ok ? r.json() : r.status === 404 ? null : (lost = true, c.j)).catch(() => (lost = true, c.j)).then(j => {
 c.j = j && typeof j === 'object' && (j.v === 1 || !u.startsWith(ARCH_BASE)) ? j : null;
-c.at = Date.now(); c.p = null;
+c.at = Date.now() - (lost ? 14 * 60000 : 0); c.p = null;
 if(c.j && u === ARCH_BASE + 'index.json' && c.j.leagues) Object.entries(c.j.leagues).forEach(([id, l]) => { if(l && l.ar && !CONFIG.leagueNames[id]) CONFIG.leagueNames[id] = plNm(l).slice(0, 60); });
 return c.j;
 });
@@ -4271,11 +4275,16 @@ if(!k) return '';
 return k.d ? `<img class="cr" data-t="${c.id}" alt="">`
 : `<img class="cr" data-t="${c.id}" src="${esc(k.u)}" width="${CREST_PX}" height="${CREST_PX}" loading="lazy" alt="">`;
 };
+const IDX_CREST = 'https://r2.thesportsdb.com/images/media/team/badge/';
+function crestSrc(id, big){
+const c = CRESTS[id], ix = c ? null : ARCH_C[ARCH_BASE + 'index.json'], t = ix && ix.j && ix.j.teams && ix.j.teams[id];
+return c ? c.d || c.u : t && /^[\w-]+\.png$/.test(t.b || '') ? IDX_CREST + t.b + (big ? '/small' : '/tiny') : '';
+}
 function fillCrests(root){
 root.querySelectorAll('img.cr').forEach(i => {
-const c = CRESTS[i.dataset.t], src = c && (c.d || c.u);
+const src = crestSrc(i.dataset.t, i.dataset.b);
 if(!src) return;
-if(!c.d) i.onerror = () => i.remove();
+if(!/^data:/.test(src)) i.onerror = () => i.remove();
 if(i.getAttribute('src') !== src){ i.decoding = 'sync'; i.src = src; }
 });
 }
@@ -4630,7 +4639,7 @@ quotes();
 const n = quoteTurn(), half = kind === 'both' ? Math.floor(n / 2) : n;
 if(VERSES.length && (kind === 'verse' || (kind === 'both' && n % 2 === 0))){
 const v = pickShort(VERSES, half, x => x.text.length, card);
-return {title:CONFIG.verseMin ? 'A verse' : 'Verse of the day', rows:[`<li class="quote quran${v.text.length > 330 ? ' q4' : quoteSize(v.text.length)}"><span class="orn">﴿</span><span class="qt">${esc(v.text)}</span><span class="orn">﴾</span></li>`, '<li class="src">' + esc(v.surah) + SEP + 'verse' + ' ' + ar(v.ayah) + '</li>']
+return {title:CONFIG.verseMin ? 'A verse' : 'Verse of the day', rows:[`<li class="quote quran${v.text.length > 330 ? ' q4' : quoteSize(v.text.length)}"><span class="orn">﴿</span><span class="qt">${esc(v.text)}</span><span class="orn">﴾</span></li>`, '<li class="src">' + esc(surahEn(v.surah)) + SEP + 'verse ' + ar(v.ayah) + '</li>']
 .concat(CONFIG.tafsir && tafsirOf(v) ? [OLD_LOOK ? `<li class="tafsir"><span class="tk">${TAFSIR_NAME}</span><span class="tt">${esc(tafsirOf(v))}</span><span class="tp"></span></li>`
 : `<li class="tafsir"><span class="tt">${esc(tafsirOf(v))}</span><span class="tp"></span><span class="tk under">${tafsirSource(v)}</span></li>`] : [])};
 }
@@ -5295,7 +5304,7 @@ sdNode('sd-vig');
 setHTML(sdNode('sd-fdate'), esc(sdDay()));
 quotes();
 const v = VERSES.length ? VERSES[riyadhDayNumber() % VERSES.length] : null;
-if(v && v.text.length < 90) setHTML(sdNode('sd-verse'), '<div class="q"><span class="o">﴿</span>' + esc(v.text) + '<span class="o">﴾</span></div><div class="s">' + esc(v.surah) + SEP + 'verse' + ' ' + ar(v.ayah) + '</div>');
+if(v && v.text.length < 90) setHTML(sdNode('sd-verse'), '<div class="q"><span class="o">﴿</span>' + esc(v.text) + '<span class="o">﴾</span></div><div class="s">' + esc(surahEn(v.surah)) + SEP + 'verse ' + ar(v.ayah) + '</div>');
 } else if(d === 'dayline' && DAY_TIMES){
 const p = riyadhParts(), now = p.h * 60 + p.mi, a = sdMins('Fajr') - 30, b = sdMins('Isha') + 30, x = t => Math.max(0, Math.min(100, (t - a) / (b - a) * 100));
 const nk = Object.keys(SD_NAMES).find(k => k !== 'Sunrise' && sdMins(k) > now);
@@ -5445,7 +5454,7 @@ const FB_LEAGUE_ORDER = Object.keys(FB_LEAGUES);
 const LEAGUE_BY_NAME = {'international friendlies':'International friendlies', 'friendlies':'Friendlies', 'club friendlies':'Club friendlies', 'uefa nations league':'UEFA Nations League',
 'afc asian cup':'AFC Asian Cup', 'fifa world cup':'FIFA World Cup', 'world cup qualifying':'World Cup qualifiers', 'fifa world cup qualifying':'World Cup qualifiers', 'afc asian cup qualifying':'Asian Cup qualifiers', 'arab cup':'Arab Cup',
 'gulf cup':'Gulf Cup', 'saudi king cup':'King’s Cup', 'saudi pro league':'Roshn League', 'king\'s cup':'King’s Cup', 'saudi super cup':'Saudi Super Cup', 'concacaf nations league':'CONCACAF Nations League'};
-const fbIso = t => /[\u0600-\u06FF]/.test(t) || !/[A-Za-z]/.test(t) ? t : '\u2066' + t + '\u2069';
+const fbIso = t => /[\u0600-\u06FF]/.test(t) || !/[A-Za-z]/.test(t) ? t : '\u200E' + t + '\u200E';
 const leagueName = ev => FB_LEAGUES[String(ev.idLeague || '')] || CONFIG.leagueNames[String(ev.idLeague || '')] || LEAGUE_BY_NAME[String(ev.strLeague || '').trim().toLowerCase()] || String(ev.strLeague || '');
 const STADIUM_AR = {'prince faisal bin fahd stadium':'Prince Faisal bin Fahd Stadium', 'king fahd international stadium':'King Fahd International Stadium', 'king abdullah sports city':'King Abdullah Sports City', 'king abdullah sport city':'King Abdullah Sports City',
 'king abdullah sports city stadium':'King Abdullah Sports City', 'mrsool park':'Mrsool Park', 'al-awwal park':'Al-Awwal Park', 'kingdom arena':'Kingdom Arena', 'prince abdullah al faisal stadium':'Prince Abdullah Al-Faisal Stadium',
@@ -5703,13 +5712,15 @@ reveal();
 const MP = {day: '', picked: false, zone: 'rows', d: 0, b: 0, btns: null, r: 0, detail: null, btn: 0, rows: [], tabs: [], days: [], note: '', view: null, stack: [], saved: null, js: 0};
 function lgName(id){
 const n = FB_LEAGUES[id] || CONFIG.leagueNames[id], ix = n ? null : archWant('index.json'), l = ix && ix.leagues && ix.leagues[id];
-return n || (l && lgNm(l.ar, id, l.en)) || (ix === undefined ? '' : '#' + id);
+return n || (l && lgNm(l.ar, id, l.en)) || MP_SAID['l' + id] || (ix === undefined ? '' : '#' + id);
 }
+const MP_SAID = {};
 const mpPg = () => SPORTS && SPORTS.pg;
 const mpZone = () => MP.zone === 'rows' && !MP.rows.length ? MP.btns ? 'btns' : 'days' : MP.zone === 'btns' && !MP.btns ? 'days' : MP.zone;
 const mpSel = i => i === MP.r && MP.zone === 'rows' && !MP.qv ? ' f' : '';
 const mpDW = d => d === fbDayAdd(cityToday(), 1) ? FB_W.bukra : fbDayWord(d);
 const mpDM = ms => FMT_SCH.format(new Date(ms)).replace(',', '');
+const mpDMY = ms => mpDM(ms) + (Math.abs(ms - Date.now()) > 200 * DAY_MS ? ' ' + ar(fbDayOf(ms).slice(0, 4)) : '');
 const mpDayName = d => { const n = Math.abs(Date.parse(d) - Date.parse(cityToday())) / DAY_MS, t = Date.parse(d + 'T12:00:00Z'); return n <= 1 ? mpDW(d) : n > 200 ? FMT_DM.format(new Date(t)) + ' ' + ar(d.slice(0, 4)) : mpDM(t); };
 const mpClk = ms => esc(fbClock(ms)).replace(/ (\S+)$/, ' <small>$1</small>');
 const mpLeft = ms => { const n = Math.round((Date.parse(fbDayOf(ms)) - Date.parse(cityToday())) / DAY_MS), m = Math.max(1, Math.round((ms - Date.now()) / 60000));
@@ -5718,7 +5729,7 @@ const mpLive = (ev, now) => `<span class="mpl"><i class="fld"></i><b>${FB_W.live
 const mpState = (ev, now) => calledOff(ev) ? esc(offWord(ev)) : fbLive(ev, now) ? mpLive(ev, now) : fbDone(ev, now) ? FB_W.ended : timeTbd(ev) ? '' : mpClk(fbKick(ev));
 const mpN = (n, w) => { const r = n % 100; return fw(w.split('|')[n === 1 ? 0 : n === 2 ? 1 : r > 2 && r < 11 ? 2 : 3], ar(n)); };
 const mpPts = n => mpN(+n || 0, FB_W.ptsW);
-const mpCr = (id, big) => CRESTS_ON && CRESTS[id] ? `<img class="cr" data-t="${esc(id)}"${big ? ' data-b="1"' : ''} alt="">` : '';
+const mpCr = (id, big) => CRESTS_ON && crestSrc(id) ? `<img class="cr" data-t="${esc(id)}"${big ? ' data-b="1"' : ''} alt="">` : '';
 const mpBadge = id => { const g = fbGames().find(ev => String(ev.idLeague) === String(id) && /^https:\/\/[a-z0-9.-]+\.thesportsdb\.com\/[^"<>\s]+$/i.test(ev.strLeagueBadge || '')); return g ? `<img class="cr" src="${esc(g.strLeagueBadge)}/small" alt="" onerror="this.remove()">` : ''; };
 function mpTm(ev, side, now){
 const o = side === 'Home' ? 'Away' : 'Home', id = String(ev['id' + side + 'Team']), n = nbName(fbNm(ev, side)), c = mpCr(id), done = fbDone(ev, now);
@@ -5731,8 +5742,8 @@ const a = how > 1 ? esc(mpDayName(d)) : how ? fbRoundHtml(ev) : m, foot = [how =
 return `<li class="mpg${mpSel(i)}" data-r="${i}"><div class="mpw"><span>${a}</span><i class="mpk">${how === 1 && d !== MP.day && !fbLive(ev, now) ? esc(mpDayName(d)) + ' ' : ''}${mpState(ev, now)}</i></div>${mpTm(ev, 'Home', now)}${mpTm(ev, 'Away', now)}`
 + (foot.length ? `<div class="mpn">${foot.map(x => `<span>${x}</span>`).join('')}</div>` : '') + '</li>';
 }
-const mpItem = (t, sub, act, cr) => ({it: 1, idEvent: '', t, sub: sub || '', act, cr});
-const mpItemRow = (x, i) => `<li class="mpg mpi${mpSel(i)}" data-r="${i}">${x.cr ? mpCr(x.cr) : ''}<div><b>${esc(x.t)}</b>${x.sub ? `<i>${esc(x.sub)}</i>` : ''}</div></li>`;
+const mpItem = (t, sub, act, cr, badge) => ({it: 1, idEvent: '', t, sub: sub || '', act, cr, badge});
+const mpItemRow = (x, i) => `<li class="mpg mpi${mpSel(i)}" data-r="${i}">${x.cr ? mpCr(x.cr) : x.badge || ''}<div><b>${esc(x.t)}</b>${x.sub ? `<i>${esc(x.sub)}</i>` : ''}</div></li>`;
 function mpWords(mine){
 const t = cityToday();
 return [{t: FB_W.tday, on: !mine, again: mine || MP.day !== t, act: () => { if(mine) return mpBack(); MP.day = t; MP.picked = true; MP.r = 0; mpRender(); }}]
@@ -6038,7 +6049,7 @@ const live = fbLive(ev, now) && !calledOff(ev), done = fbDone(ev, now), sc = (li
 const big = s => { const id = String(ev['id' + s + 'Team']), n = nbName(fbNm(ev, s)), p = mpPlace(ev, id); return `<div class="mdt">${mpCr(id, 1)}<b${n.length > 13 ? ' class="ln"' : ''}>${esc(n)}</b>${p ? `<span class="rk">${esc(p)}</span>` : ''}${/^\d+$/.test(id) ? formMarks(formOf(id)) : ''}</div>`; };
 const facts = [ev.strVenue ? venueName(ev.strVenue) : '', !done && m ? m.detail : ''].filter(Boolean).map(esc).join(SEP), meet = X.low ? '' : h2hLine(ev);
 const mid = `<div>${fbRoundHtml(ev)}</div><b class="mpk">${sc ? ar(+ev.intHomeScore) + ' - ' + ar(+ev.intAwayScore) : calledOff(ev) ? esc(offWord(ev)) : done ? FB_W.ended : timeTbd(ev) ? esc(mpDW(fbDayOf(k))) : mpClk(k)}</b>`
-+ `<div>${live ? mpLive(ev, now) : (done && sc ? FB_W.ended + SEP : '') + esc(mpDM(k)) + (done || calledOff(ev) ? '' : SEP + esc(mpLeft(k)))}</div>${facts ? `<div>${facts}</div>` : ''}${X.goals || ''}`;
++ `<div>${live ? mpLive(ev, now) : (done && sc ? FB_W.ended + SEP : '') + esc(mpDMY(k)) + (done || calledOff(ev) ? '' : SEP + esc(mpLeft(k)))}</div>${facts ? `<div>${facts}</div>` : ''}${X.goals || ''}`;
 const btns = mpActs(ev, now);
 MP.btn = Math.max(0, Math.min(MP.btn, btns.length - 1));
 setHTML(el, `<div class="mdm">${big('Home')}<div class="mdk">${mid}</div>${big('Away')}</div>`
@@ -6084,13 +6095,13 @@ const host = window.UrtvMatches, btns = [{t: FB_W.add, act: () => mpGo({k: 'pick
 if(host && host.openTeams) btns.push({t: FB_W.manage, act: () => { try{ host.openTeams(); }catch(e){} }});
 return {title: FB_W.teams, tabs: mpWords(true), btns, groups: [
 {key: 'teams', name: FB_W.yours, games: CONFIG.teamIds.map(id => mpItem(teamNameOf(id), '', () => mpGo({k: 'club', id}), id)), none: FB_W.noTeams},
-{key: 'leagues', name: FB_W.myLeagues, games: mpLeagueIds().map(id => mpItem(lgName(id), '', () => mpGo({k: 'league', id}))), none: FB_W.noLeagues}]};
+{key: 'leagues', name: FB_W.myLeagues, games: mpLeagueIds().map(id => mpItem(lgName(id), '', () => mpGo({k: 'league', id}), '', mpBadge(id))), none: FB_W.noLeagues}]};
 };
 const catRows = () => { const c = archWant(CATALOGUE); return {c, rows: ((c && c.leagues) || []).filter(r => r && /^\d{1,6}$/.test(String(r.id)))}; };
 const lgFollowed = id => mpLeagueIds().includes(String(id));
 MP_VIEWS.pick = v => {
 const {c, rows} = catRows(), lands = new Map([['', {name: FB_W.allLands, rows: rows.filter(r => r.top).concat(rows.filter(r => !r.top))}]]);
-rows.forEach(r => { const k = r.country || '-'; if(!lands.has(k)) lands.set(k, {name: r.country_ar || r.country || '—', rows: []}); lands.get(k).rows.push(r); });
+rows.forEach(r => { const k = r.country || '-'; if(!lands.has(k)) lands.set(k, {name: plNm({ar: r.country_ar, en: r.country}) || '—', rows: []}); lands.get(k).rows.push(r); });
 const all = [...lands.values()], at = Math.min(v.c || 0, all.length - 1);
 return {title: FB_W.choose, tabs: [{t: FB_W.find, act: () => mpGo({k: 'find'})}], empty: c === undefined ? FB_W.loading : FB_W.failed, strip: at, btns: rows.length ? all.map((l, i) => ({t: l.name, act: () => { v.c = i; MP.r = 0; mpRender(); }})) : null,
 groups: rows.length ? [{key: 'c' + at, name: '', games: all[at].rows.map(r => mpItem(plNm(r), lgFollowed(r.id) ? FB_W.on : at ? '' : plNm({ar: r.country_ar, en: r.country}), () => mpGo({k: 'lteams', id: String(r.id), ar: r.ar || '', en: r.en || ''})))}] : []};
@@ -6105,6 +6116,8 @@ wait = j === undefined;
 teams = ((j && j.teams) || []).filter(t => t && /^\d+$/.test(String(t.idTeam))).map(t => [String(t.idTeam), teamAr(t.strTeam, String(t.idTeam))]);
 }
 teams.sort((a, b) => a[1].localeCompare(b[1], 'ar'));
+if(name) MP_SAID['l' + v.id] = name;
+teams.forEach(([id, n]) => { if(n) MP_SAID['t' + id] = n; });
 return {title: name, tabs: [], btns: [mpFollowBtn(v, name), {t: FB_W.lgOpen, act: () => mpGo({k: 'league', id: v.id})}],
 groups: [{key: 'teams', name: FB_W.lgTeams, games: teams.map(([id, n]) => mpItem(n, fbFollowed(id) ? FB_W.on : '', () => mpGo({k: 'club', id}), id)), none: wait ? FB_W.loading : FB_W.noData}]};
 };
@@ -6148,7 +6161,7 @@ id = String(id);
 const ix = archWant('index.json'), t = (j && String(j.id) === id && j) || (ix && ix.teams && ix.teams[id]);
 if(t) return clubNm(t.ar, t.en, id);
 const ev = fbGames().find(e => String(e.idHomeTeam) === id || String(e.idAwayTeam) === id);
-return ev ? teamAr(ev[String(ev.idHomeTeam) === id ? 'strHomeTeam' : 'strAwayTeam'], id) : (teamAr('', id) || '#' + id);
+return ev ? teamAr(ev[String(ev.idHomeTeam) === id ? 'strHomeTeam' : 'strAwayTeam'], id) : (teamAr('', id) || MP_SAID['t' + id] || '#' + id);
 }
 const teamEnOf = id => { const ix = archWant('index.json'), t = ix && ix.teams && ix.teams[id]; return t ? String(t.en || '') : ''; };
 function mpFollowTeam(id){

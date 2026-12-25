@@ -124,5 +124,6 @@ def words(name):
 
 
 def same_club(a, b):
-    """our name and Wikidata's label of a club (or its men's team, Wikidata names either) share a distinctive word"""
-    return bool(words(a) & words(b))
+    """our name and Wikidata's label of a club (or its men's team, Wikidata names either) share a distinctive word, or are one name with none
+    («Sporting CP»: its own two rows were a disagreement, R-970)"""
+    return bool(words(a) & words(b)) or bool(a) and a.strip().lower() == (b or "").strip().lower()

@@ -87,6 +87,9 @@ const ARABIC = /[؀-ۿ]/g;
     r.dates < r.markets && r.prayer < r.match, JSON.stringify(r));
   check('a followed team\'s game under way, big: the English names, «Live · 67\'»', /Al-Hilal 2 - 1 Al-Nassr/.test(r.games) && /Live · 67'/.test(r.games), r.games);
   check('the Arabic content keeps right to left in its card', r.quoteDir === 'rtl', r.quoteDir);
+  const surahs = JSON.parse(readFileSync(path.join(ROOT, 'dist/quotes.json'), 'utf8')).verses.map(v => v.surah);   // R-970 «Surah Aal-Imran · verse 145»
+  const sur = await p.evaluate(list => [list.filter(s => !/^Surah [A-Z][A-Za-z-]+$/.test(surahEn(s))), quoteOfDay({}, 'verse').rows[1].replace(/<[^>]*>/g, ''), surahEn('سورة آل عمران')], surahs);
+  check(`a verse's source in English: «Surah Aal-Imran · verse 145» (${surahs.length} verses)`, surahs.length > 100 && !sur[0].length && /^Surah [A-Z][A-Za-z-]+ · verse \d+$/.test(sur[1]) && sur[2] === 'Surah Aal-Imran', JSON.stringify(sur));
   const t = await ownText(p);
   check('no Arabic in the page\'s own words', !ARABIC.test(t), (t.match(/[^ ]*[؀-ۿ][^ ]*/g) || []).slice(0, 8).join(' | '));
   check('no Arabic-Indic digit with Latin digits', !/[٠-٩]/.test(t), t.slice(0, 200));
