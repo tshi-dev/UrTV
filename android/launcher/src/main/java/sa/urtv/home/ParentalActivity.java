@@ -241,7 +241,7 @@ public class ParentalActivity extends Activity {
         // words in the green that reads on what is under them; off: plain words
         GradientDrawable bg = focused ? GlassPaint.focused(this, look, 14) : GlassPaint.panel(this, look, 14);
         t.setBackground(bg);
-        int green = OnOff.green(focused ? look.focus : look.light ? 0xFFFFFFFF : 0xFF000000);
+        int green = focused ? OnOff.green(look.focus) : OnOff.onPhoto(look.light);
         Drawable mark = null;
         if (on) {
             mark = getDrawable(R.drawable.ic_on).mutate();

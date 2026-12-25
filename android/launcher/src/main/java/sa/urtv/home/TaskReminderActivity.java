@@ -176,7 +176,7 @@ public class TaskReminderActivity extends Activity {
     private void draw() {
         boolean latin = Digits.latin();
         values[0].setText(edit.on ? S.t("مفعّل") : S.t("متوقف"));
-        values[0].setTextColor(edit.on ? OnOff.green(look.light ? 0xFFFFFFFF : 0xFF000000) : DIM);
+        values[0].setTextColor(edit.on ? OnOff.onPhoto(look.light) : DIM);
         values[1].setText(day(latin));
         values[2].setText(ClockText.time(field(java.util.Calendar.HOUR_OF_DAY), field(java.util.Calendar.MINUTE), Digits.clock24(), latin));
         values[3].setText(edit.before == 0 ? S.t("في وقت الموعد") : AdhanBarText.minutes(edit.before, latin));

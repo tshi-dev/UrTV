@@ -19,6 +19,9 @@ final class OnOff {
     /** DGA sa-flag 600 (the primary) and 400: green ink on a light fill, and on a dark one */
     static final int GREEN_ON_LIGHT = 0xFF1B8354, GREEN_ON_DARK = 0xFF54C08A;
 
+    /** R-1017: the same word straight on the home's photo (a page that is the whole screen), in the light look: sa-flag 800, 4.5 to 1 and more where 600 fell to 2.75 */
+    static int onPhoto(boolean light) { return light ? 0xFF14573A : GREEN_ON_DARK; }
+
     /** 1 when the value says on, 0 off, -1 when it is not an on/off value: by its first word. */
     static int state(String value) {
         if (value == null) return -1;

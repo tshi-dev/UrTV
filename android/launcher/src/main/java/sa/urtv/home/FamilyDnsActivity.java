@@ -200,7 +200,7 @@ public class FamilyDnsActivity extends Activity {
     /** The state line drawn as every on/off one (OnOff): on, the three green triangles at its start and the line in green; else in the accent, as before. */
     private void onState(boolean on) {
         android.graphics.drawable.Drawable mark = null;
-        int green = OnOff.green(look.light ? 0xFFFFFFFF : 0xFF000000);
+        int green = OnOff.onPhoto(look.light);
         if (on) {
             mark = getDrawable(R.drawable.ic_on).mutate();
             mark.setTint(green);
