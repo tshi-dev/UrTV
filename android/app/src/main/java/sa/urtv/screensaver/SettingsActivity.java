@@ -3852,7 +3852,7 @@ public class SettingsActivity extends Activity {
             MixFocus.calm(dialog.getWindow());   // the owner: a quiet backdrop, the settings page behind does not show through
             onlyPhoto(true);
             lv.requestFocus();
-            WideBox.at(lv, selected);
+            WideBox.at(lv, Math.max(0, selected));
             handler.postDelayed(update, 50);
         });
         dialog.setOnDismissListener(d -> {   // nothing of the preview outlives the picker
