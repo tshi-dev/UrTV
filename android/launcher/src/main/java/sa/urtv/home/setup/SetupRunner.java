@@ -1136,7 +1136,7 @@ final class SetupRunner {
             return new End(DONE_TEXT, false);
         }
         // R-746: kept for the report and for a page opened later; the result page itself says it from the steps, in the person's language (SetupActivity.leftLine)
-        return new End("خلصنا، وفيه أشياء ما تمّت" + because(steps) + " زر التراجع يرجّع كل شيء.", failed > 0);
+        return new End("خلصنا، وفيه أشياء ما تمّت" + because(steps) + " زر التراجع يرجّع كل شي.", failed > 0);
     }
 
     /**
@@ -1164,18 +1164,18 @@ final class SetupRunner {
     static String cutText(String m, SetupEngine.Store store) {
         String f = friendly(m);
         if (!f.equals(CUT)) return f;
-        if (switching(store)) return "انقطع الاتصال بالتلفزيون أثناء تبديل الشاشة الرئيسية. مفتاح الأمان يرجّع الشاشة الأصلية وحده خلال 5 دقائق؛ إن لم ترجع فاضغط تراجع. وبعدها اضغط ابدأ ونمشي من وين وقفنا.";
+        if (switching(store)) return "انقطع الاتصال بالتلفزيون أثناء تبديل الشاشة الرئيسية. مفتاح الأمان يرجّع الشاشة الأصلية وحده خلال 5 دقائق. إذا ما رجعت اضغط تراجع. وبعدها اضغط ابدأ ونمشي من وين وقفنا.";
         return "انقطع الاتصال بالتلفزيون، والشاشة الرئيسية كما هي (ما كنا في منتصف تبديلها). اضغط ابدأ ونمشي من وين وقفنا.";
     }
 
     /** 4.4 (the owner's words): «إلغاء» on the prompt; nothing changed, and the screen offers «جهّز كل شي» again */
     /** 4.4 (step 88, the owner's words): the TV's dialog never came; after a restart it comes at once */
-    static final String NO_DIALOG_TEXT = "ما ظهرت رسالة السماح؟ أعد تشغيل التلفزيون ثم اضغط ابدأ مرة ثانية. ما تغيّر شيء في التلفزيون.";
-    static final String CANCELLED_TEXT = "ضغطت إلغاء. اضغط ابدأ مرة ثانية واختر السماح دائماً. ما تغيّر شيء في التلفزيون.";
+    static final String NO_DIALOG_TEXT = "ما ظهرت رسالة السماح؟ أعد تشغيل التلفزيون ثم اضغط ابدأ مرة ثانية. ما تغيّر شي في التلفزيون.";
+    static final String CANCELLED_TEXT = "ضغطت إلغاء. اضغط ابدأ مرة ثانية واختر السماح دائماً. ما تغيّر شي في التلفزيون.";
     /** no answer to the prompt in time (it may never have shown) */
-    static final String NOT_ACCEPTED_TEXT = "ما وصلنا ردّ على سؤال السماح بتصحيح USB. اضغط ابدأ مرة ثانية واختر السماح دائماً. إذا ما ظهرت الرسالة أصلاً: أعد تشغيل التلفزيون ثم جرّب. ما تغيّر شيء في التلفزيون.";   // a prompt left unanswered (e.g. under the screensaver) blocks every later one until adbd restarts: TV test, 30 Oct
+    static final String NOT_ACCEPTED_TEXT = "ما وصلنا ردّ على سؤال السماح بتصحيح USB. اضغط ابدأ مرة ثانية واختر السماح دائماً. إذا ما ظهرت الرسالة أصلاً: أعد تشغيل التلفزيون ثم جرّب. ما تغيّر شي في التلفزيون.";   // a prompt left unanswered (e.g. under the screensaver) blocks every later one until adbd restarts: TV test, 30 Oct
 
-    static final String CUT = "انقطع الاتصال بالتلفزيون. إن كنت في منتصف تبديل الشاشة الرئيسية فسترجع الأصلية وحدها بعد 5 دقائق. جرّب مرة ثانية.";
+    static final String CUT = "انقطع الاتصال بالتلفزيون. إذا كنا في نص تبديل الشاشة الرئيسية ترجع الأصلية وحدها بعد 5 دقائق. جرّب مرة ثانية.";
 
     /** What a connection error means for the person. */
     static String friendly(String m) {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""4.4's last round of words (R-990 to R-995): what the eyes found on the fake TVs' pictures of 25 December 2026.
+"""4.4's last round of words (R-990 to R-996): what the eyes found on the fake TVs' pictures of 25 December 2026.
 1. A text that says «press X» uses X's own words, in English too («Press Start», and the button said «Turn on»).
 2. «No internet» is said only when there is none (UpdateFlow on a JVM, and what PhoneUpdater gives it).
 3. Nothing false or empty: «0.0 MB will be cleared», «5 to 10 apps» over four, «Medium» for the middle, Dhuhr on a Friday, a time without its day.
@@ -99,6 +99,14 @@ check("R-994: the language changing while a page of «تلاوة» opens makes i
 for f in ("SurahActivity", "MainActivity", "PlayerActivity"):
     s = read(H / f"tilawah/{f}.java")
     check(f"R-994: {f} notes its language before it asks the screensaver", 0 < s.find("Ui.oneLanguage(this);") < s.find("Digits.init(this);") < s.find("Catalog.get(this)"))
+
+# ---- 6. what the setup says when the TV's question is cancelled, never comes, or the connection is cut (S.tv looks the whole text up)
+run = read(H / "setup/SetupRunner.java")
+part = run[run.index("static String cutText("):run.index("/** For the tests: a fresh runner state")]
+ends = [x for x in re.findall(r'(?:return|TEXT =|CUT =) ?"((?:[^"\\]|\\.)*)"', part) if re.search("[\u0621-\u064a]", x)]
+known, marked = {a for a, _ in tables["setup"]}, read(H / "setup/SetupActivity.java")
+bare = [x for x in ends if x not in known or f'S.n("{x}")' not in marked]
+check(f"R-996: the {len(ends)} ends of a cancelled, unanswered or cut connection have their English", len(ends) >= 9 and not bare, bare[:3])
 
 print("ALL PASS" if not failed else f"{failed} FAILED")
 sys.exit(1 if failed else 0)
