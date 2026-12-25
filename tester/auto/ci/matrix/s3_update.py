@@ -74,3 +74,61 @@ def run():
     open_home(10)
     shot("3-after-update-home")
     judge("3 remote, 20 keys, after the update", walk(20))
+    beside()
+
+
+def beside():
+    """R-1018: 4.3.8 on a TV that kept its own home (most people only installed it), then the new build: the Home key stays the TV's, and UrTV asks once whether the TV should open on it"""
+    for p in STATE.get("off", []):
+        out(f"pm enable --user 0 {p}")
+    out(f"pm uninstall {HOME}")
+    out(f"pm uninstall {SAVER}")
+    time.sleep(3)
+    for apk in ("old-app-debug.apk", "old-launcher-debug.apk"):
+        install(apk, "-g")
+    icon = f"am start -W -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER -n {HOME_ACT}"
+    out(icon, 90)
+    time.sleep(8)
+    saver(f"--es city '{RIYADH}' --es lang {LANG}")
+    was = resolves()
+    if was.startswith(HOME + "/"):
+        result("3b an update beside the TV's own home", "SKIP", f"this TV has no home but ours: {was}")
+        return
+    for apk in ("app-debug.apk", "launcher-debug.apk"):
+        ok, o = install(apk)
+        if not ok:
+            result("3b an update beside the TV's own home", "FAIL", f"{apk}: {o}")
+            return
+    time.sleep(5)
+    go_home()
+    time.sleep(6)
+    theirs = front()
+    saver("--es start same")
+    ask, yes, no = (words(w) for w in ("تبي تلفزيونك يفتح على UrTV؟", "إيه، خلّه", "لا"))
+
+    def asked(name):
+        out(icon, 90)
+        time.sleep(12)
+        shot(name)
+        ns = dump(name)
+        return any(ask == n[0] for n in ns), [n for n in ns if n[0] in (yes, no)], ns
+    there, buttons, ns = asked("3b-asked")
+    held = [n[0] for n in ns if n[4]]
+    key("DPAD_CENTER")   # the first answer has the focus: one press opens the setup
+    time.sleep(6)
+    opened = front()
+    shot("3b-yes")
+    key("BACK")
+    time.sleep(3)
+    go_home()
+    time.sleep(4)
+    again, _, ns = asked("3b-asked-again")
+    if again:
+        key("BACK")   # on the bar: «لا»
+        time.sleep(3)
+    go_home()
+    time.sleep(4)
+    third, _, _ = asked("3b-after-no")
+    good = there and len(buttons) == 2 and "Setup" in opened and not third and not theirs.startswith(HOME + "/") and resolves() == was
+    result("3b an update beside the TV's own home", "PASS" if good else "FAIL",
+           f"Home after the update: {theirs}; asked {there} (focus on {held}), yes opens {opened}, the second visit asks {again}, after no {third}; HOME still {resolves()}")
