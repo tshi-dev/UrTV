@@ -1118,7 +1118,7 @@
   .mpt .mv.dn,.mpt .pt.ptl,.mpr.l{color:var(--flo)}
   .mpr.d{color:var(--fl)}
   .mpt.sh li:not(.sl){color:var(--fl)}
-  .mpt .nm.ln{font-size:.29rem}
+  .mpt .nm.ln{font-size:.29rem}.mpt .nm.lx small:not(.mpl){display:none}
   .mpt.sh .c,.mpt.sh .fo,.mpt.sh .nm small:not(.mpl){display:none}   /* the quick view stands where they were: the places, the names and the points stay beside it */
   .mpt.sh li{padding-inline-end:8.5rem}
   #mp.qv #mp-days,#mp.qv #mp-btns{visibility:hidden}
@@ -6777,11 +6777,11 @@ function mptHtml(g, start){
 // a table wider than its block (a long name, the large font, a small screen): «له / عليه» go first, then the form shows its last 3; a name still too long is written smaller
 function mptFit(){
   document.querySelectorAll('#mp-list ul.mpt').forEach(u => {
-    u.classList.remove('nga', 'f3'); u.querySelectorAll('.nm.ln').forEach(n => n.classList.remove('ln'));
+    u.classList.remove('nga', 'f3'); u.querySelectorAll('.nm.ln').forEach(n => n.classList.remove('ln', 'lx'));
     const tight = () => [...u.querySelectorAll('li.tr .nm')].some(n => n.clientWidth < n.scrollWidth);
     if(tight()) u.classList.add('nga');
     if(tight()) u.classList.add('f3');
-    u.querySelectorAll('li.tr .nm').forEach(n => { if(n.clientWidth < n.scrollWidth) n.classList.add('ln'); });
+    for(const c of ['ln', 'lx']) u.querySelectorAll('li.tr .nm').forEach(n => { if(n.clientWidth < n.scrollWidth) n.classList.add(c); });   // smaller, and at the last the name alone
   });
   // R-977 (the owner, 25 December 2026: «no need to show all the 18 at once»): the rows are large, and whole rows fill the block
   const L = document.getElementById('mp-list'), U = L.querySelectorAll('ul.mpt'), rem = parseFloat(getComputedStyle(document.documentElement).fontSize);

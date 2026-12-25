@@ -216,6 +216,14 @@ for (const [w, h] of [[1920, 1080], [1280, 720], [960, 540]]) for (const style o
   check('a very long name: «له / عليه» go first, the name whole', r[0] && r[1] === 'none' && r[2], JSON.stringify(r));
   await ctx.close();
 }
+{   // a name that fills the row even then (a wider font than ours, very large letters): the words beside it go, never the name's end. Letters are added until that step is reached, whatever the font
+  const { p, ctx } = await open('teams=' + ID(0));
+  const r = await p.evaluate(() => { const n = document.querySelectorAll('ul.mpt li.tr .nm')[3], t = n.querySelector('span'); t.textContent = 'نادي الاسم الطويل'; if (!n.querySelector('small')) n.insertAdjacentHTML('beforeend', '<small>آسيا للنخبة</small>');
+    for (let i = 0; i < 60 && !n.classList.contains('lx'); i++) { t.textContent += 'م'; mptFit(); }
+    return [n.scrollWidth <= n.clientWidth + 1, n.className, getComputedStyle(n.querySelector('small')).display, t.textContent.length]; });
+  check('a name that needs the whole row has it: the words beside it go, it is not cut', r[0] && /lx/.test(r[1]) && r[2] === 'none', JSON.stringify(r));
+  await ctx.close();
+}
 {   // a past season (4.5 honours, the side's seasons) on the same rows: no movement, «البطل» after the champion
   const { p, ctx, errors } = await open('teams=' + ID(0));
   await p.waitForFunction(() => typeof SPORTS !== 'undefined' && SPORTS && SPORTS.hon, null, { timeout: 8000 }).catch(() => {});

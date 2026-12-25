@@ -55,12 +55,18 @@ check("the home: mouse moves and clicks are seen, a key of any kind ends it", "d
       and "if (!remoteKeyed) { remoteKeyed = true;" in main[main.index("public boolean dispatchKeyEvent(KeyEvent e)"):][:900])
 check("... only where our home may be the TV's home, and never by itself: the bar asks, its button opens the page", "HomeState.mayTake(app)" in main[main.index("private void mouseUsed("):][:1400]
       and "nudgeIsRemote = (remoteAsk || cutWords) && !remoteKeyed;" in nudge and "if (nudgeIsRemote) { SetupGate.guard(this, () -> sa.urtv.home.setup.RescueActivity.open(this), () -> { }); return; }" in main)
-cuts, left = main[main.index("private void checkCuts()"):][:1100], hs[hs.index("public static int cutsLeft("):][:700]
+cuts, left = main[main.index("private void checkCuts()"):][:1100], hs[hs.index("public static int cutsLeft("):][:800]
 check("R-1022: a start after a power cut with no key for twenty seconds: the bar says how the TV's own home comes without one; words only, never the focus, looked up on a thread, gone at the first key",
-      "if (remoteKeyed || cutsSeen) return;" in cuts and "HomeNudgeRule.MOUSE_ONLY_MS" in cuts and "new Thread(" in cuts and "updateHomeNudge(false)" in cuts and "checkCuts();" in main[main.index("protected void onResume()"):][:1800]
-      and "boolean cutWords = remoteCuts > 0 && !remoteAsk && !remoteKeyed;" in nudge and "|| cutWords;" in nudge and "notice != null || cutWords ? View.GONE" in nudge and "if (nudgeIsRemote) updateHomeNudge(false);" in main)
-check("R-1022: ... only where our home is the TV's home, in its first ten minutes, and not while the page itself is here", "elapsedRealtime() >= ShortStarts.LONG_ENOUGH_MS || !mayTake(c) || heldStart(c)) return 0;" in left
+      "if (remoteKeyed || cutsSeen || cutsAsked) return;" in cuts and "HomeNudgeRule.MOUSE_ONLY_MS" in cuts and "new Thread(" in cuts and "updateHomeNudge(false)" in cuts and "checkCuts();" in main[main.index("protected void onResume()"):][:1800]
+      and "boolean cutWords = remoteCuts > 0 && !remoteAsk && !remoteKeyed && !kids && upMs < sa.urtv.home.setup.HomeState.CUTS_MS;" in nudge and "|| cutWords;" in nudge and "notice != null || cutWords ? View.GONE" in nudge and "if (nudgeIsRemote) updateHomeNudge(false);" in main)
+check("R-1022: ... only where our home is the TV's home, in its first ten minutes, and not while the page itself is here", "elapsedRealtime() >= CUTS_MS || !mayTake(c) || heldStart(c) || HomeDoor.stock(c) == null) return 0;" in left and "CUTS_MS = ShortStarts.LONG_ENOUGH_MS;" in hs
       and "number(f, ShortStarts.OK_FILE) != now.boot ? now.left() : 0" in left)
+check("R-1028: the line goes when the ten minutes are over (the count began again: its number would be wrong), and a home built again looks again",
+      "handler.removeCallbacks(cutsOver);" in nudge and "if (cutWords) handler.postDelayed(cutsOver, sa.urtv.home.setup.HomeState.CUTS_MS - upMs + 500);" in nudge
+      and "cutsOver = () -> { if (this.nudgeIsRemote && this.resumed && !isDestroyed()) updateHomeNudge(false); };" in main and "private boolean cutsAsked;" in main
+      and cuts.index("cutsAsked = false;") < cuts.index("|| !resumed) return;") < cuts.index("cutsSeen = true;"))
+check("R-1028: a bar that loses its buttons gives the focus to the first app, before they go",
+      0 < nudge.index("if (noticeFixed && (nudgeCard.hasFocus() || nudgeLater.hasFocus()) && !dockCards.isEmpty()) dockCards.get(0).requestFocus();") < nudge.index("nudgeCard.setVisibility(noticeFixed"))
 check("a phone's keys never reach the trial's page, nor its Home", "implements sa.urtv.home.phone.PrivateScreen" in trial and phone.index('if (a instanceof PrivateScreen) return Result.fail("private_screen")') < phone.index("a.dispatchKeyEvent(")
       and 'if (sa.urtv.home.setup.TrialActivity.live()) return Result.fail("private_screen");' in phone[phone.index('case "home":'):][:200])
 sys.exit(1 if failed else 0)

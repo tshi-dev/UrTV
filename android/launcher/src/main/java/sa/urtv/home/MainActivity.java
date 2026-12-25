@@ -2303,7 +2303,7 @@ public class MainActivity extends Activity {
         keepPkg = FocusKeep.seen(keepPkg, cardByPkg.containsKey(keepPkg), homeGrid());   // only the bar's tiles are in cardByPkg here
         focusPkgAfter = keepPkg;   // FocusKeep: the same app gets the focus back once its tile exists (a grid app comes with its row, addGridRows)
         View last = lastFocusedId == View.NO_ID || !keyedSinceHome ? null : findViewById(lastFocusedId);
-        if (last != null) last.requestFocus();
+        if (last != null && !onBar) last.requestFocus();
         else if (!onBar && !dockCards.isEmpty() && (keepPkg == null || cardByPkg.containsKey(keepPkg))) dockCards.get(0).requestFocus();
         if (!dockCards.isEmpty()) dockCards.get(0).setFocusedByDefault(true);   // R-769: where Android itself looks for a first focus (a key while nothing has it), it is this app and not the top row's first button
         handler.post(() -> earlyGo());   // once the row is laid out
@@ -3828,14 +3828,17 @@ public class MainActivity extends Activity {
     private static boolean remoteAsk;
     private static int remoteCuts;         // R-1022: how often more the power has to go before the TV's own home comes by itself; 0: the mouse asks, or nobody
     private static boolean cutsSeen;       // looked at in this process
+    private boolean cutsAsked;             // this page's look is on its way
+    private final Runnable cutsOver = () -> { if (this.nudgeIsRemote && this.resumed && !isDestroyed()) updateHomeNudge(false); };   // R-1028: the count began again (ten minutes on): the line goes
 
     /** R-1022 (the owner: a dead remote presses no button): the power was just cut and still no key comes: the bar says how the TV's own home comes without one. Words only, gone at the first key */
     private void checkCuts() {
-        if (remoteKeyed || cutsSeen) return;
-        cutsSeen = true;
+        if (remoteKeyed || cutsSeen || cutsAsked) return;
+        cutsAsked = true;
         handler.postDelayed(() -> {
-            if (remoteKeyed) return;
-            if (!resumed) { cutsSeen = false; return; }   // they left: the next visit looks again
+            cutsAsked = false;
+            if (remoteKeyed || !resumed) return;   // they left: the next visit looks again
+            cutsSeen = true;
             final Context app = getApplicationContext();
             new Thread(() -> {
                 int left = sa.urtv.home.setup.HomeState.cutsLeft(app);
@@ -4036,7 +4039,10 @@ public class MainActivity extends Activity {
         boolean quiet = sa.urtv.home.tilawah.MusicService.carryOurPlaying() || sa.urtv.home.tilawah.NowPlaying.adhanLive();
         // 4.4: after two bad boots of ours in a row (SetupBootReceiver.homeGuard) «رجّع الواجهة الأصلية» comes first, before anything else the bar has to say
         boolean askStock = sa.urtv.home.setup.SetupHook.stockBackOffered(this);
-        boolean cutWords = remoteCuts > 0 && !remoteAsk && !remoteKeyed;   // R-1022: with a mouse its buttons are the better way
+        long upMs = SystemClock.elapsedRealtime();
+        boolean cutWords = remoteCuts > 0 && !remoteAsk && !remoteKeyed && !kids && upMs < sa.urtv.home.setup.HomeState.CUTS_MS;   // R-1022: with a mouse its buttons are the better way
+        handler.removeCallbacks(cutsOver);
+        if (cutWords) handler.postDelayed(cutsOver, sa.urtv.home.setup.HomeState.CUTS_MS - upMs + 500);
         nudgeIsRemote = (remoteAsk || cutWords) && !remoteKeyed;   // 4.4 (R-594): a mouse, and no key ever: the same bar and place, its own words and page
         askStock |= nudgeIsRemote;
         UpdateNotice.Card card = kids || quiet || askStock ? null : UpdateNotice.card(this, updateCardOnScreen, nowMs);
@@ -4091,6 +4097,7 @@ public class MainActivity extends Activity {
         else if (askWhatsNew) nudgeAsk.setText(S.t("تحدّث تلفزيونك ✨ شوف وش الجديد"));
         else if (askUpdate) nudgeAsk.setText(card.line); else if (askExtras) nudgeAsk.setText(S.tv(ExtrasActivity.STUCK_FIX)); else if (askOverlay) nudgeAsk.setText(overlayForKey ? S.t("أزرار الريموت (يوتيوب، نتفليكس، الإعدادات) تحتاج إضافات تلفزيونك") : S.t("التنبيه فوق تطبيق آخر صار في إضافات تلفزيونك: شغّلها عشان يبقى يظهر لك")); else if (askCity) nudgeAsk.setText(S.tv(CITY_ASK));
         nudgeAsk.setVisibility(askStock || askUpdate || askExtras || askOverlay || askResume || askWhatsNew || askLite || askHome || askCity || askDoctor || notice != null ? View.VISIBLE : View.GONE);
+        if (noticeFixed && (nudgeCard.hasFocus() || nudgeLater.hasFocus()) && !dockCards.isEmpty()) dockCards.get(0).requestFocus();   // R-1028: its buttons go: the focus goes to the first app
         nudgeCard.setVisibility(noticeFixed ? View.GONE : View.VISIBLE);
         nudgeLater.setVisibility(notice != null || cutWords ? View.GONE : View.VISIBLE);
         if (couch != null) { nudge.setBackground(null); couch.noticeWords(nudgeAsk, nudgeCard, nudgeLater); }
