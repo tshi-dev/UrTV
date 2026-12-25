@@ -74,6 +74,7 @@ import java.util.Locale;
  * national = auto (as always from now: the quiet green look on National Day, 21-25 September, and Founding Day, 20-24 February) or off.
  * cardstyle = the look of the card beside the clock (Prefs.CARD_STYLES; current is the plain card).
  * sidecards = off|a|b: «كنبة»'s side cards (4.4 beta 4, «b» by default since the owner's pick of 28 Nov 2026: Prefs.SIDE_CARDS_DEFAULT).
+ * asr = «وقت العصر»: standard (the majority, the default) or hanafi.
  * nightline = «أوقات الليل»: a line under today's prayers, half of the night (mid) or its last third (third), from Maghrib to the next Fajr; off is the default.
  * duaadhan = «دعاء الوسيلة»: its card for a few minutes after the adhan, on the screensaver and the home; off is the default, never in kids mode.
  * goldcard = «الذهب بالعيار»: 24, 22, 21 and 18 in the stocks card, with the stocks (with) or alone (only), a gram in the city's currency.
@@ -249,7 +250,9 @@ public class SaverReceiver extends BroadcastReceiver {
             return "error: prayeradj is one of on off";
         String prayerMethod = i.getStringExtra("prayermethod");
         if (prayerMethod != null && PrayerMethod.parse(prayerMethod) == null)
-            return "error: prayermethod is one of jafari gulf auto";
+            return "error: prayermethod is one of " + String.join(" ", PrayerMethod.CHOICES);
+        String asr = i.getStringExtra("asr");
+        if (asr != null && !isChoice(Prefs.ASR, asr)) return "error: asr is one of " + choices(Prefs.ASR);
         int[] adj = null;   // «تعديل وقت الصلاة»: each given prayer is a whole number of minutes, −20..20; the rest stay
         for (int k = 0; k < PrayerAdj.COUNT; k++) {
             String v = i.getStringExtra("adj_" + PrayerAdj.KEYS[k]);
@@ -643,6 +646,7 @@ public class SaverReceiver extends BroadcastReceiver {
         if (hijriLine != null) p.setHijriShown("on".equals(hijriLine));
         if (searchPill != null) p.setSearchPill("on".equals(searchPill));
         if (prayerMethod != null) p.setPrayerMethod(PrayerMethod.parse(prayerMethod));
+        if (asr != null) p.setAsr(asr);
         if (adj != null) p.setPrayerAdj(adj);
         if (hijriOffset != null) p.setHijriOffset(hijriOffset);
         if (prayerAdj != null) p.setPrayerAdjOn("on".equals(prayerAdj));
@@ -847,7 +851,7 @@ public class SaverReceiver extends BroadcastReceiver {
             + "\nversekind: " + p.verseKind() + "\nseconds: " + (p.seconds() ? "on" : "off") + "\nbackexit: " + p.homeExit()
             + "\noccasion: " + (p.occasion() ? "on" : "off") + "\nnightdim: " + (p.nightDim() ? "on" : "off") + "\nnightpics: " + (p.nightPics() ? "on" : "off") + "\ntaskspill: " + (p.tasksPill() ? "on" : "off")
             + "\nbacksaver: " + (p.backSaver() ? "on" : "off") + "\nbacktwice: " + (p.backTwice() ? "on" : "off") + "\nfbhide: " + (p.fbHideDone() ? "on" : "off") + "\nkickoff: " + (!p.kickoff() ? "off" : p.kickoffWhistle() ? "on (whistle)" : "on (silent)") + "\nkickoffgoal: " + (p.kickoffGoal() ? "on" : "off") + "\nkickoffend: " + (p.kickoffEnd() ? "on" : "off") + "\nkickoffover: " + (p.kickoffOver() ? "on" : "off") + "\ndatenum: " + (p.dateNum() ? "on" : "off") + "\nsearchpill: " + (p.searchPill() ? "on" : "off")
-            + "\nprayermethod: " + p.prayerMethod()
+            + "\nprayermethod: " + p.prayerMethod() + "\nasr: " + p.asr()
             + "\nprayeradj: " + (p.prayerAdjOn() ? "on" : "off") + " " + PrayerAdj.describe(p.prayerAdj())
             + "\nhijrioffset: " + HijriOffset.describe(p.hijriOffset())
             + "\nhijriline: " + (p.hijriShown() ? "on" : "off")

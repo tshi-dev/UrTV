@@ -197,7 +197,7 @@ prayers = text(TILAWAH / "PrayerTimes.java") + text(TILAWAH / "PrayerMath.java")
 check("Umm al-Qura: Fajr at 18.5°", "18.5" in prayers)
 check("Umm al-Qura: Isha 90 minutes after Maghrib", "90" in prayers and "120" in prayers)
 check("Ramadan uses the Umm al-Qura calendar", "islamic-umalqura" in prayers)
-check("Aladhan is the online source, asked for the place's method (4 for Umm al-Qura)", "api.aladhan.com" in prayers and "&method=\" + place.method" in prayers)
+check("Aladhan is the online source, asked for the place's method (4 for Umm al-Qura)", "api.aladhan.com" in prayers and "&method=\" + PrayerMath.base(place.method) + (PrayerMath.hanafi(place.method) ? \"&school=1\" : \"\")" in prayers)
 
 adhan = text(TILAWAH / "Adhan.java")
 check("21 adhan voices", "VOICES = AdhanVoices.COUNT" in adhan and "COUNT = 21" in text(TILAWAH / "AdhanVoices.java"))

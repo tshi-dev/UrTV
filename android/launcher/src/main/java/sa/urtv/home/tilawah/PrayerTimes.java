@@ -240,7 +240,7 @@ final class PrayerTimes {
         try {
             String url = "https://api.aladhan.com/v1/timings/" + PrayerMath.aladhanDate(day.getTimeInMillis(), place.tz)
                     + "?latitude=" + place.lat + "&longitude=" + place.lng
-                    + "&latitudeAdjustmentMethod=3&method=" + place.method + "&timezonestring=" + URLEncoder.encode(place.tz, "UTF-8");
+                    + "&latitudeAdjustmentMethod=3&method=" + PrayerMath.base(place.method) + (PrayerMath.hanafi(place.method) ? "&school=1" : "") + "&timezonestring=" + URLEncoder.encode(place.tz, "UTF-8");
             HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
             sa.urtv.home.NetLog.count(String.valueOf(con.getURL()));   // G3: the request log (NetLog)
             con.setConnectTimeout(6000);

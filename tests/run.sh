@@ -16,6 +16,7 @@ python3 tests/prayer_crosscheck_world_test.py
 python3 tests/prayer_cache_zone_test.py   # 4.4 beta 4: the kept prayer times are the zone's
 python3 tests/hijri_crosscheck_test.py
 python3 tests/prayer_method_test.py
+python3 tests/asr_hanafi_test.py
 python3 tests/place_choice_test.py
 python3 tests/prayer_adj_test.py
 python3 tests/hijri_offset_test.py
@@ -576,6 +577,7 @@ python3 tests/domino_test.py   # «دومينو»: the rules and the computer pl
 python3 tests/tvports_test.py   # BETA LG/Samsung packages: manifests, files, sizes (docs/LG-SAMSUNG.md)
 python3 tests/games_board_test.py   # «خلية الحروف» and «خمّن الكلمة»: both engines on a plain JVM against the bundled data
 node tests/prayer_crosscheck_page.mjs
+node tests/asr_hanafi_page.mjs
 node tests/prayer_crosscheck_world_page.mjs
 node tests/hijri_crosscheck_page.mjs
 node tests/page.test.mjs

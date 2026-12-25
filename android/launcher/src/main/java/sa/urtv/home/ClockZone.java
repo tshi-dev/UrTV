@@ -93,6 +93,7 @@ final class ClockZone {
             case "21": return "حساب المغرب";
             case "23": return "حساب الأردن";
             case "100": return "حساب عُمان";
+            case "101": return "حساب ليبيا";
             default: break;
         }
         if (tz == null) return "";

@@ -1697,6 +1697,7 @@ if(MP_MORE) CONFIG.leagues = CONFIG.leagues.concat(MP_TOP);
 const RESOLVED_METHOD = [1,2,3,4,5,8,9,10,11,12,13,14,15,16,17,18,19,20,21,23,100,101].includes(+_Q.get('pm')) ? +_Q.get('pm') : null;
 CONFIG.prayerMethod = _Q.get('pm') === 'jafari' ? 0 : _Q.get('pm') === 'gulf' ? 8
   : RESOLVED_METHOD !== null ? RESOLVED_METHOD : ({'Asia/Kuwait':9, 'Asia/Qatar':10, 'Asia/Dubai':16, 'Asia/Bahrain':8, 'Asia/Muscat':100, 'Africa/Cairo':5, 'Asia/Amman':23, 'Asia/Damascus':5, 'Asia/Beirut':5, 'Asia/Gaza':5, 'Asia/Hebron':5, 'Asia/Jerusalem':5, 'Africa/Casablanca':21, 'Africa/El_Aaiun':21, 'Africa/Algiers':19, 'Africa/Tunis':18, 'Africa/Tripoli':101})[CONFIG.timezone] || 4;
+CONFIG.asrShadow = _Q.get('asr') === '2' && CONFIG.prayerMethod !== 0 ? 2 : 1;   // R-1031 «وقت العصر»: the Hanafi Asr (#asr=2), as PrayerMath.HANAFI
 // the calculation's name under the clock, none for Umm al-Qura (ClockZone.calendar says the same on the home screen)
 const CAL_LABEL = {0:'الحساب الجعفري',1:'جامعة العلوم الإسلامية بكراتشي',2:'الجمعية الإسلامية لأمريكا الشمالية',3:'رابطة العالم الإسلامي',11:'المجلس الإسلامي السنغافوري',12:'اتحاد المنظمات الإسلامية في فرنسا',13:'رئاسة الشؤون الدينية التركية',14:'الإدارة الدينية لمسلمي روسيا',15:'لجنة رصد الهلال العالمية',17:'إدارة التنمية الإسلامية الماليزية',20:'وزارة الشؤون الدينية الإندونيسية', 8:'حساب الخليج', 100:'حساب عُمان', 9:'حساب الكويت', 10:'حساب قطر', 16:'حساب الإمارات', 5:'حساب الهيئة المصرية', 23:'حساب الأردن', 21:'حساب المغرب', 19:'حساب الجزائر', 18:'حساب تونس', 101:'حساب ليبيا'};
 const clockSubText = () => 'بتوقيت ' + CONFIG.city + (CAL_LABEL[CONFIG.prayerMethod] ? SEP + CAL_LABEL[CONFIG.prayerMethod] : '');
@@ -2170,7 +2171,7 @@ function computePrayers(forDay){
   };
   const asrTime = t => {
     const d = sun(t/24).decl;
-    const a = -deg(Math.atan(1/(1 + Math.tan(rad(Math.abs(lat - d))))));
+    const a = -deg(Math.atan(1/(CONFIG.asrShadow + Math.tan(rad(Math.abs(lat - d))))));
     return angleTime(a, t, false);
   };
   const noonShift = 24*Math.floor((noon(12)+tz-lng/15)/24);
@@ -2227,11 +2228,11 @@ async function loadPrayers(){
   const p = riyadhParts(), want = `${pad(p.d)}-${pad(p.mo)}-${p.y}`;
   const url = `https://api.aladhan.com/v1/timings/${want}`
             + `?latitude=${CONFIG.latitude}&longitude=${CONFIG.longitude}`
-            + `&method=${CONFIG.prayerMethod}&latitudeAdjustmentMethod=3&timezonestring=${encodeURIComponent(CONFIG.timezone)}`;
+            + `&method=${CONFIG.prayerMethod}${CONFIG.asrShadow === 2 ? '&school=1' : ''}&latitudeAdjustmentMethod=3&timezonestring=${encodeURIComponent(CONFIG.timezone)}`;
   // today's answer, kept: the next start shows the same minutes, not the computed ones. 4.4 beta 4 (Maghrib about 2 h off for a place of one's
   // own in another zone): Aladhan writes the times in the zone it was asked for, so the zone is in the key; a place whose zone was corrected
   // (or saved before it had one) never takes the times of its old zone.
-  const PT = 'ptimes:' + CONFIG.latitude + ',' + CONFIG.longitude + ',' + CONFIG.prayerMethod + ',' + CONFIG.timezone;
+  const PT = 'ptimes:' + CONFIG.latitude + ',' + CONFIG.longitude + ',' + CONFIG.prayerMethod + ',' + CONFIG.timezone + (CONFIG.asrShadow === 2 ? ',h' : '');
   if(!PRAYERS.length) try{
     let kept = null; try{ kept = JSON.parse(localStorage.getItem(PT) || 'null'); }catch(_){}
     if(kept && kept.d === want){ buildPrayers(kept.t); PRAYERS_DAY = want + '|api'; } else { buildPrayers(computePrayers()); PRAYERS_DAY = want + '|calc'; }   // else computed: not «—»

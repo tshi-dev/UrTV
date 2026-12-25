@@ -7,15 +7,17 @@ final class PlaceFragment {
     final double lat, lng;
     final String tz, pm;
     final int[] adj;
+    /** «وقت العصر»: the Hanafi one (asr=2) */
+    final boolean hanafi;
 
-    private PlaceFragment(double lat, double lng, String tz, int[] adj, String pm) {
-        this.lat = lat; this.lng = lng; this.tz = tz; this.adj = adj; this.pm = pm;
+    private PlaceFragment(double lat, double lng, String tz, int[] adj, String pm, boolean hanafi) {
+        this.lat = lat; this.lng = lng; this.tz = tz; this.adj = adj; this.pm = pm; this.hanafi = hanafi;
     }
 
     static PlaceFragment parse(String fragment) {
         if (fragment == null) return null;
         try {
-            String lat = null, lon = null, tz = null, pm = null;
+            String lat = null, lon = null, tz = null, pm = null, asr = null;
             for (String part : fragment.split("&")) {
                 int eq = part.indexOf('=');
                 if (eq < 0) continue;
@@ -24,9 +26,10 @@ final class PlaceFragment {
                 else if ("lon".equals(key)) lon = value;
                 else if ("tz".equals(key)) tz = value;
                 else if ("pm".equals(key)) pm = value;
+                else if ("asr".equals(key)) asr = value;
             }
             if (lat == null || lon == null) return null;
-            return new PlaceFragment(number(lat, 24.6877), number(lon, 46.7219), orDefault(tz, "Asia/Riyadh"), PrayerAdjust.fromFragment(fragment), pm);
+            return new PlaceFragment(number(lat, 24.6877), number(lon, 46.7219), orDefault(tz, "Asia/Riyadh"), PrayerAdjust.fromFragment(fragment), pm, "2".equals(asr));
         } catch (Exception e) {
             return null;
         }

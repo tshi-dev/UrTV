@@ -33,6 +33,7 @@ CHOICES = {
     "أوقات الليل": ("NIGHT_LINES", None, "nightLine"),
     "الذهب بالعيار": ("GOLD_CARDS", None, "goldCard"),
     "شكل آخر المباريات": ("FORM_STYLES", None, "formStyle"),
+    "وقت العصر": ("ASR", None, "asr"),
     "حجم البطاقات": ("CARD_SIZES", "CARD_SIZE_NAMES", "cardSize"),
     "زوايا البطاقات": ("CARD_CORNERS", "CARD_CORNER_NAMES", "cardCorner"),
     "حجم الساعة": ("CLOCK_SIZES", None, "clockSize"),

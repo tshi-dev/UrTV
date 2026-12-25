@@ -156,6 +156,9 @@
 #                                                  every game of every club in them joins the teams' games ("" = none)
 #   optimize/saver.sh events f1,ufc               other sports beside the teams' games: f1 ufc boxing  ("" = none)
 #   optimize/saver.sh prayermethod jafari|gulf|auto  «طريقة الحساب»: auto (the default) = the city's country's own, gulf = the Gulf method (Fajr 19.5°, Isha 90 min) for any place, jafari = Shia Ithna-Ashari (Leva, Qum)
+#   optimize/saver.sh prayermethod 5               any other authority's calculation for any city, by its number: 4 Umm al-Qura, 3 Muslim World League, 5 Egypt, 9 Kuwait, 10 Qatar, 16 UAE,
+#                                                  100 Oman, 23 Jordan, 21 Morocco, 19 Algeria, 18 Tunisia, 101 Libya, 13 Turkey, 1 Karachi, 20 Indonesia, 17 Malaysia, 11 Singapore, 2 North America, 12 France, 14 Russia, 15 Moonsighting
+#   optimize/saver.sh asr standard|hanafi          «وقت العصر»: standard (the majority, the default), hanafi = when a thing's shadow is twice as long as the thing
 #   optimize/saver.sh prayeradj on|off             «تعديل وقت الصلاة» (off by default): each prayer moved by its own whole minutes, -20..20
 #   optimize/saver.sh prayeradj fajr +2 maghrib -1   the minutes of fajr dhuhr asr maghrib isha (the others stay); sunrise is never moved
 #   optimize/saver.sh export > settings.json       the settings to move to a second TV (city, prayer method, cards, markets, teams, adhan…;
@@ -515,12 +518,17 @@ case "${1:-}" in
   prayermethod)
     shift
     case "${1:-}" in
-      jafari|gulf|auto) [ $# -eq 1 ] || { echo "usage: optimize/saver.sh prayermethod jafari|gulf|auto"; exit 1; } ;;
-      *) echo "usage: optimize/saver.sh prayermethod jafari|gulf|auto   (auto = the city's country's own method)"; exit 1 ;;
+      jafari|gulf|auto|4|3|5|9|10|16|100|23|21|19|18|101|13|1|20|17|11|2|12|14|15) [ $# -eq 1 ] || { echo "usage: optimize/saver.sh prayermethod jafari|gulf|auto|NUMBER"; exit 1; } ;;
+      *) echo "usage: optimize/saver.sh prayermethod jafari|gulf|auto|NUMBER   (auto = the city's country's own method; the numbers are at the top of this file)"; exit 1 ;;
     esac
     rc=0; send SET "--es prayermethod $1" || rc=$?
     # the home app's adhan alarm was set for the old times: set it again now (no launcher, no harm)
     [ "$rc" != 0 ] || "$PY" -I optimize/tv.py "am broadcast -n sa.urtv.home/.tilawah.MusicReceiver -a sa.urtv.home.ADHAN_RESCHEDULE" > /dev/null 2>&1 || true
+    exit "$rc" ;;
+  asr)
+    case "${2:-}" in standard|hanafi) ;; *) echo "usage: optimize/saver.sh asr standard|hanafi"; exit 1 ;; esac
+    rc=0; send SET "--es asr $2" || rc=$?
+    [ "$rc" != 0 ] || "$PY" -I optimize/tv.py "am broadcast -n sa.urtv.home/.tilawah.MusicReceiver -a sa.urtv.home.ADHAN_RESCHEDULE" > /dev/null 2>&1 || true   # as after prayermethod
     exit "$rc" ;;
   prayeradj)
     shift

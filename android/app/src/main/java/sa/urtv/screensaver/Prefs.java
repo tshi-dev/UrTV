@@ -273,8 +273,12 @@ final class Prefs {
     }
 
     /** «طريقة الحساب»: auto resolves the saved country to a numeric #pm; explicit legacy choices retain their existing values. */
-    String prayerMethod() { String v = sp.getString("prayerMethod", "auto"); return PrayerMethod.JAFARI.equals(v) ? PrayerMethod.JAFARI : PrayerMethod.GULF.equals(v) ? PrayerMethod.GULF : PrayerMethod.AUTO; }
+    String prayerMethod() { String v = PrayerMethod.parse(sp.getString("prayerMethod", "auto")); return v == null ? PrayerMethod.AUTO : v; }
     void setPrayerMethod(String v) { sp.edit().putString("prayerMethod", v).apply(); }
+    /** R-1031 «وقت العصر»: when a thing's shadow is as long as the thing (the majority, and every calculation), or twice as long (the Hanafi school). The majority's until the person says so */
+    static final String[][] ASR = {{"standard", "جمهور العلماء"}, {"hanafi", "المذهب الحنفي"}};
+    String asr() { return "hanafi".equals(sp.getString("asr", "standard")) ? "hanafi" : "standard"; }
+    void setAsr(String v) { sp.edit().putString("asr", v).apply(); }
 
     /** 4.4 the clubs: 20 as before without a word, then one warning once (FollowLimit), at most 40 (the person may raise it: teamCap) */
     static final int SOFT_TEAMS = FollowLimit.SOFT_TEAMS, MAX_TEAMS = FollowLimit.MAX_TEAMS;
@@ -1117,7 +1121,7 @@ final class Prefs {
             + (sunrise() ? "&sunrise=1" : "") + (prayerBar() ? "&prayerbar=1" : "") + (wxMore() ? "&wxmore=1" : "")
             + ("levant".equals(months()) ? "&months=levant" : "")
             + prayerAdjFragment()   // 4.3.3: the person's own minutes, and a published correction where they set none (PrayerFix)
-            + PrayerMethod.fragment(prayerMethod(), cityCountry(), cityTz())
+            + PrayerMethod.fragment(prayerMethod(), cityCountry(), cityTz()) + PrayerMethod.asrFragment(asr(), prayerMethod())
             + HijriOffset.fragment(hijriOffset())
             + (hijriShown() ? "" : "&nohijri=1")
             + "&national=" + national()
