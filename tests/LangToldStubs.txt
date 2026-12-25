@@ -14,9 +14,11 @@ package android.content;
 public class SharedPreferences {
     private final java.util.Map<String, String> m = new java.util.HashMap<>();
     public String getString(String k, String d) { return m.getOrDefault(k, d); }
+    public boolean getBoolean(String k, boolean d) { return m.containsKey(k) ? "true".equals(m.get(k)) : d; }
     public Editor edit() { return new Editor(); }
     public class Editor {
         public Editor putString(String k, String v) { m.put(k, v); return this; }
+        public Editor putBoolean(String k, boolean v) { m.put(k, "" + v); return this; }
         public Editor remove(String k) { m.remove(k); return this; }
         public void apply() { }
     }
@@ -39,7 +41,10 @@ public class ConfigSnapshot {
     static ConfigSnapshot answer; String fragment = "x"; boolean stale; private final String l;
     ConfigSnapshot(String l) { this.l = l; }
     static ConfigSnapshot read(android.content.Context c) { return answer; }
+    static ConfigSnapshot ui(android.content.Context c) { return answer; }
     String lang() { return l; }
+    boolean latin() { return "en".equals(l); }   // never chosen: it goes with the language
+    boolean clock24() { return false; }
 }
 === sa/urtv/home/ScreenFit.java
 package sa.urtv.home;
