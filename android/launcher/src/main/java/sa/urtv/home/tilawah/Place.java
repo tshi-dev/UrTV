@@ -18,14 +18,14 @@ final class Place {
     final String tz;
     /** «تعديل وقت الصلاة»: minutes added to the five prayers (see PrayerAdjust); zeros unless the settings say so */
     final int[] adj;
-    /** the calculation (PrayerMath.Method id): the city's country's (4.3 A4: an old {@code pm=jafari} is that too), told by its zone */
+    /** the calculation (PrayerMath.Method id, with {@link PrayerMath#HANAFI} on top for the Hanafi Asr): the city's country's (4.3 A4: an old {@code pm=jafari} is that too), told by its zone */
     final int method;
 
     /** the values of res/values/config.xml (nothing was ever read): the alarm set from it is marked in the identity, so any real place differs */
     final boolean bundled;
 
-    private Place(double lat, double lng, String tz, int[] adj, String pm, boolean bundled) {
-        this.lat = lat; this.lng = lng; this.tz = tz; this.adj = adj; this.method = PrayerMath.methodFor(tz, pm); this.bundled = bundled;
+    private Place(double lat, double lng, String tz, int[] adj, String pm, boolean hanafi, boolean bundled) {
+        this.lat = lat; this.lng = lng; this.tz = tz; this.adj = adj; this.method = PrayerMath.withAsr(PrayerMath.methodFor(tz, pm), hanafi); this.bundled = bundled;
     }
 
     /** What an alarm set from this place is recorded as (AdhanScheduler.schedule): "" for the bundled place, else the place, adjustments and method. */
@@ -64,19 +64,19 @@ final class Place {
             android.util.Log.i("UrTVAdhan", "place read failed: the last good place is used");
         if (pick.fragment == null) return bundled(c);
         PlaceFragment f = PlaceFragment.parse(pick.fragment);
-        return new Place(f.lat, f.lng, f.tz, f.adj, f.pm, false);
+        return new Place(f.lat, f.lng, f.tz, f.adj, f.pm, f.hanafi, false);
     }
 
     /** the last good place this app kept, and nobody is asked (the page after a failed home); null when none was ever read */
     static Place kept(Context c) {
         PlaceFragment f = PlaceFragment.parse(store(c).load());
-        return f == null ? null : new Place(f.lat, f.lng, f.tz, f.adj, f.pm, false);
+        return f == null ? null : new Place(f.lat, f.lng, f.tz, f.adj, f.pm, f.hanafi, false);
     }
 
     private static Place bundled(Context c) {
         return new Place(number(c.getString(R.string.latitude), 24.6877),
                 number(c.getString(R.string.longitude), 46.7219),
-                orDefault(c.getString(R.string.timezone), "Asia/Riyadh"), new int[PrayerAdjust.COUNT], null, true);
+                orDefault(c.getString(R.string.timezone), "Asia/Riyadh"), new int[PrayerAdjust.COUNT], null, false, true);
     }
 
     private static double number(String s, double fallback) {

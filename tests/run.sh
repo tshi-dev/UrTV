@@ -16,6 +16,7 @@ python3 tests/prayer_crosscheck_world_test.py
 python3 tests/prayer_cache_zone_test.py   # 4.4 beta 4: the kept prayer times are the zone's
 python3 tests/hijri_crosscheck_test.py
 python3 tests/prayer_method_test.py
+python3 tests/asr_hanafi_test.py
 python3 tests/place_choice_test.py
 python3 tests/prayer_adj_test.py
 python3 tests/hijri_offset_test.py
@@ -576,6 +577,7 @@ python3 tests/domino_test.py   # «دومينو»: the rules and the computer pl
 python3 tests/tvports_test.py   # BETA LG/Samsung packages: manifests, files, sizes (docs/LG-SAMSUNG.md)
 python3 tests/games_board_test.py   # «خلية الحروف» and «خمّن الكلمة»: both engines on a plain JVM against the bundled data
 node tests/prayer_crosscheck_page.mjs
+node tests/asr_hanafi_page.mjs
 node tests/prayer_crosscheck_world_page.mjs
 node tests/hijri_crosscheck_page.mjs
 node tests/page.test.mjs
@@ -593,6 +595,7 @@ node tests/pack_fallback.test.mjs   # 4.4 beta 3: a pack or «صوري» photo t
 node tests/tafsir.test.mjs   # «التفسير الميسر» (#tafsir=1): every verse of the deck has its tafsir, whole, in pages of three lines at most, never «…»
 node tests/saver_designs.test.mjs   # 4.4 the screensaver's designs (the owner approved them): each shows what it should; a prayer's name and time never touch
 node tests/night_pics_page.test.mjs   # 4.4 «صور ليلية» on the page: Isha, Fajr, the first frame, never with the dimming
+node tests/clear_first.test.mjs   # R-1030: a card of the home is clear from the page's first byte, never a dark box on a slow TV
 node tests/screen_fit_page.test.mjs   # 4.4 the page of a TV that says twice its density: every box where the usual TV has it
 node tests/lone_card_fit.test.mjs   # 4.4 the owner: a lone card on the launcher is fitted to its box, never a row cut at the bottom
 node tests/saver_depth.test.mjs   # 4.4 «نظيفة» with depth on the screensaver: the photo's own cut-out, never off its pixels, never over unreadable digits

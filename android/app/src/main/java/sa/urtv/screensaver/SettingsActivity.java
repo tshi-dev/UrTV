@@ -583,6 +583,8 @@ public class SettingsActivity extends Activity {
 
         row("طريقة الحساب", PrayerMethod.label(prefs.prayerMethod(), prefs.cityCountry(), prefs.cityTz()), R.drawable.ic_place,
             new Runnable() { public void run() { pickPrayerMethod(); } });
+        if (!PrayerMethod.JAFARI.equals(prefs.prayerMethod())) row("وقت العصر", labelOf(Prefs.ASR, prefs.asr()), R.drawable.ic_place,   // the Ja'fari calculation has one Asr
+            new Runnable() { public void run() { pickChoice("وقت العصر", Prefs.ASR, prefs.asr(), v -> prefs.setAsr(v)); } });
         row("تعديل وقت الصلاة", prefs.prayerAdjOn() ? "مفعّل، لكل صلاة دقائقها من −٢٠ إلى +٢٠ (الشروق ثابت)" : "متوقف، الأوقات مثل ما نحسبها", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setPrayerAdjOn(!prefs.prayerAdjOn()); render(); } });
         if (prefs.prayerAdjOn()) for (int k = 0; k < PrayerAdj.COUNT; k++) adjRow(k);
@@ -4108,10 +4110,11 @@ public class SettingsActivity extends Activity {
     }
 
     private void pickPrayerMethod() {
-        final String[] values = {PrayerMethod.AUTO, PrayerMethod.GULF, PrayerMethod.JAFARI};
-        String[] labels = {PrayerMethod.label(PrayerMethod.AUTO, prefs.cityCountry(), prefs.cityTz()), PrayerMethod.label(PrayerMethod.GULF, prefs.cityCountry(), prefs.cityTz()), PrayerMethod.label(PrayerMethod.JAFARI, prefs.cityCountry(), prefs.cityTz())};
+        final String[] values = PrayerMethod.CHOICES;
+        String[] labels = new String[values.length];
+        for (int i = 0; i < values.length; i++) labels[i] = PrayerMethod.label(values[i], prefs.cityCountry(), prefs.cityTz());
         new Dlg(this).raw().setTitle("طريقة الحساب")
-            .setSingleChoiceItems(labels, PrayerMethod.JAFARI.equals(prefs.prayerMethod()) ? 2 : PrayerMethod.GULF.equals(prefs.prayerMethod()) ? 1 : 0,
+            .setSingleChoiceItems(labels, Math.max(0, java.util.Arrays.asList(values).indexOf(prefs.prayerMethod())),
                 (d, i) -> { prefs.setPrayerMethod(values[i]); d.dismiss(); render(); })
             .show();
     }

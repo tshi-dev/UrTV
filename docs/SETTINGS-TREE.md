@@ -63,6 +63,13 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 —— المواقيت
 ——— طريقة الحساب [كل التلفزيون]
     مثال للوكيل: optimize/saver.sh prayermethod jafari
+——— وقت العصر [كل التلفزيون]
+    الخيارات: جمهور العلماء / المذهب الحنفي
+    الأصل: جمهور العلماء
+    مثال للوكيل: optimize/saver.sh asr hanafi
+      القيم المقبولة: standard|hanafi
+    مثال للوكيل: optimize/saver.sh asr standard
+      القيم المقبولة: standard|hanafi
 ——— تعديل وقت الصلاة [كل التلفزيون]
     مثال للوكيل: optimize/saver.sh prayeradj fajr +2 maghrib -1 …  (fajr dhuhr asr maghrib isha, whole minutes from -20 to +20, the others stay)
     مثال للوكيل: optimize/saver.sh prayeradj on

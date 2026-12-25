@@ -79,6 +79,7 @@ final class SettingsCopy {
                     else if (x instanceof Set) { @SuppressWarnings("unchecked") Set<String> s = (Set<String>) x; e.putStringSet(v.getKey(), s); }
                 }
                 if (!e.commit()) return;
+                CityKeep.again(app, sp);
                 android.util.Log.i("UrTVSaver", "settings restored from the home's copy: " + vals.size() + " values");
                 app.sendBroadcast(new android.content.Intent(Prefs.CHANGED).setPackage(app.getPackageName()));   // a dream or a page already up starts over with them
             } catch (RuntimeException | InterruptedException ignored) {   // refused: the defaults stay
@@ -128,6 +129,7 @@ final class SettingsCopy {
         if (removed && !c.getSharedPreferences("hub_seen", Context.MODE_PRIVATE).edit().putBoolean(TRIED, true).commit()) return -1;
         if (vals.containsKey("cityName") && vals.get("cityName") == null && !CityKeep.forget(c)) return -1;
         if (!e.commit()) return -1;
+        CityKeep.again(c, sp);
         android.util.Log.i("UrTVSaver", "settings restored from a backup: " + n + " values");
         c.sendBroadcast(new android.content.Intent(Prefs.CHANGED).setPackage(c.getPackageName()));   // a dream or a page already up starts over with them
         return n;

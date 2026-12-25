@@ -16,6 +16,10 @@ public class PrayerFixRun {
         p("LASTDAY", PrayerFix.forDay(d, "sa", "جدة", "2027-03-09"));
         p("OTHER", PrayerFix.forDay(d, "AE", "دبي", "2027-02-11"));
         p("CLAMP", PrayerFix.forDay(d, "KW", "الكويت", "2027-05-01"));
+        int[] both = {-2, 0, 3, 0, 5};
+        p("AUTO", PrayerFix.forChoice(both, false, false));
+        p("BYHAND", PrayerFix.forChoice(both, true, false));
+        p("HANAFI", PrayerFix.forChoice(both, false, true));
         p("NODOC", PrayerFix.forDay(null, "SA", "جدة", "2027-02-11"));
         p("BADDOC", PrayerFix.forDay(MiniJson.parse("{\"v\":1,\"adjustments\":7}"), "SA", "جدة", "2027-02-11"));
         int[] own = {0, 0, 0, 0, 2}, fix = {-2, 0, 0, 0, 5};

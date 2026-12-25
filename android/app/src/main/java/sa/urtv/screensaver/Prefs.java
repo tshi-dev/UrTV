@@ -188,6 +188,7 @@ final class Prefs {
         sp = c.getSharedPreferences("settings", Context.MODE_PRIVATE);
         boolean lost = !sp.contains("cityName") && CityKeep.restore(c, sp);   // R-403: a settings file that came back without its city (a power cut on a TCL A11) gets the kept one
         if (lost || sp.getAll().size() <= 1 || SettingsCopy.pending(c)) SettingsCopy.restoreSoon(c, sp.getAll().keySet(), lost);   // 4.4: a fresh install, or a settings file the TV lost (F137: its city was gone, the kept one is there), takes back the home's copy of the settings, once, on a thread
+        if (!lost) CityKeep.followSoon(c, sp);   // R-1029: a city chosen before 4.4 is kept too
         if (!sp.contains("tournaments")) sp.edit().putBoolean("tournaments", sp.getAll().isEmpty()).apply();   // 4.3.1 «البطولات الكبرى»: on for a new install (nothing saved yet), off for one that already had settings
         GlassStyle.setTweaks(tweaks());
         if (ZoneFix.logger == null) ZoneFix.logger = line -> android.util.Log.i("UrTVZone", line);
@@ -272,8 +273,12 @@ final class Prefs {
     }
 
     /** «طريقة الحساب»: auto resolves the saved country to a numeric #pm; explicit legacy choices retain their existing values. */
-    String prayerMethod() { String v = sp.getString("prayerMethod", "auto"); return PrayerMethod.JAFARI.equals(v) ? PrayerMethod.JAFARI : PrayerMethod.GULF.equals(v) ? PrayerMethod.GULF : PrayerMethod.AUTO; }
+    String prayerMethod() { String v = PrayerMethod.parse(sp.getString("prayerMethod", "auto")); return v == null ? PrayerMethod.AUTO : v; }
     void setPrayerMethod(String v) { sp.edit().putString("prayerMethod", v).apply(); }
+    /** R-1031 «وقت العصر»: when a thing's shadow is as long as the thing (the majority, and every calculation), or twice as long (the Hanafi school). The majority's until the person says so */
+    static final String[][] ASR = {{"standard", "جمهور العلماء"}, {"hanafi", "المذهب الحنفي"}};
+    String asr() { return "hanafi".equals(sp.getString("asr", "standard")) ? "hanafi" : "standard"; }
+    void setAsr(String v) { sp.edit().putString("asr", v).apply(); }
 
     /** 4.4 the clubs: 20 as before without a word, then one warning once (FollowLimit), at most 40 (the person may raise it: teamCap) */
     static final int SOFT_TEAMS = FollowLimit.SOFT_TEAMS, MAX_TEAMS = FollowLimit.MAX_TEAMS;
@@ -997,7 +1002,8 @@ final class Prefs {
         java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT);
         f.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
         long t0 = System.currentTimeMillis();
-        return PrayerFix.forDay(PRAYER_FIX.value(), cityCountry(), city()[0], f.format(new java.util.Date(t0 + ZoneFix.offset(cityTz(), t0))));
+        return PrayerFix.forChoice(PrayerFix.forDay(PRAYER_FIX.value(), cityCountry(), city()[0], f.format(new java.util.Date(t0 + ZoneFix.offset(cityTz(), t0)))),
+            !PrayerMethod.AUTO.equals(prayerMethod()), "hanafi".equals(asr()));
     }
 
     /** the adj= of the fragment: the person's own minutes where set, the published correction elsewhere; nothing when both are none */
@@ -1116,7 +1122,7 @@ final class Prefs {
             + (sunrise() ? "&sunrise=1" : "") + (prayerBar() ? "&prayerbar=1" : "") + (wxMore() ? "&wxmore=1" : "")
             + ("levant".equals(months()) ? "&months=levant" : "")
             + prayerAdjFragment()   // 4.3.3: the person's own minutes, and a published correction where they set none (PrayerFix)
-            + PrayerMethod.fragment(prayerMethod(), cityCountry(), cityTz())
+            + PrayerMethod.fragment(prayerMethod(), cityCountry(), cityTz()) + PrayerMethod.asrFragment(asr(), prayerMethod())
             + HijriOffset.fragment(hijriOffset())
             + (hijriShown() ? "" : "&nohijri=1")
             + "&national=" + national()

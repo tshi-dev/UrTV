@@ -10,6 +10,17 @@ package sa.urtv.screensaver;
 final class PrayerMethod {
     static final String AUTO = "auto", JAFARI = "jafari", GULF = "gulf";
     /**
+     * R-1031 «طريقة الحساب» by hand: «تلقائي», then every calculation the page and the home know, by its number (Aladhan's id; 100 Oman and 101 Libya are
+     * ours), the ones most of our cities use first. A person far from home, or whose mosque follows another authority, picks it whatever the city. The Gulf's
+     * and the Ja'fari one keep the words they were saved with.
+     */
+    static final String[] CHOICES = {AUTO, "4", "3", "5", GULF, "9", "10", "16", "100", "23", "21", "19", "18", "101", "13", "1", "20", "17", "11", "2", "12", "14", "15", JAFARI};
+
+    private static boolean chosen(String v) { return v != null && !AUTO.equals(v) && java.util.Arrays.asList(CHOICES).contains(v); }
+
+    /** the fragment's word for «وقت العصر» (Prefs.ASR): nothing for the majority's, nor with the Ja'fari calculation, which has one Asr */
+    static String asrFragment(String asr, String saved) { return "hanafi".equals(asr) && !JAFARI.equals(saved) ? "&asr=2" : ""; }
+    /**
      * The app's listed countries offered by the search. Search results from any valid country code are accepted.
      * Palestine ("PS") is left out on purpose: GeoNames may put a place of East Jerusalem or Bethlehem in Asia/Jerusalem, which
      * would silently get Umm al-Qura; the cities of the list carry Asia/Hebron or Asia/Gaza and do get the right one.
@@ -24,20 +35,21 @@ final class PrayerMethod {
 
     private PrayerMethod() { }
 
-    /** "jafari" or "auto"; null when it is neither (a typo from the shell). */
+    /** one of CHOICES; null when it is none of them (a typo from the shell). */
     static String parse(String s) {
         if (s == null) return null;
         String v = s.trim().toLowerCase(java.util.Locale.ROOT);
-        return AUTO.equals(v) || JAFARI.equals(v) || GULF.equals(v) ? v : null;
+        if ("8".equals(v)) return GULF;
+        return java.util.Arrays.asList(CHOICES).contains(v) ? v : null;
     }
 
     /** What goes in the settings fragment: nothing for «تلقائي» (the page is then as it was). */
-    static String fragment(String saved) { return JAFARI.equals(saved) ? "&pm=jafari" : GULF.equals(saved) ? "&pm=gulf" : ""; }
+    static String fragment(String saved) { return chosen(saved) ? "&pm=" + saved : ""; }
 
     /** Automatic selection is resolved here, by country, and sent to both renderers.
      * The page needs no country table, and a shared zone cannot change the method. */
     static String fragment(String saved, String country, String tz) {
-        return AUTO.equals(saved) || saved == null ? "&pm=" + methodId(country, tz) : fragment(saved);
+        return chosen(saved) ? fragment(saved) : "&pm=" + methodId(country, tz);
     }
 
     static int methodId(String country, String tz) {
@@ -73,13 +85,13 @@ final class PrayerMethod {
     }
 
     static String label(String saved, String tz) {
-        return JAFARI.equals(saved) ? "جعفري (شيعة)" : GULF.equals(saved) ? "الخليج" : "تلقائي، " + authority(tz);
+        return JAFARI.equals(saved) ? "جعفري (شيعة)" : GULF.equals(saved) ? "الخليج" : chosen(saved) ? authority(Integer.parseInt(saved)) : "تلقائي، " + authority(tz);
     }
 
     static String authority(String country, String tz) { return authority(methodId(country, tz)); }
 
     static String label(String saved, String country, String tz) {
-        return JAFARI.equals(saved) || GULF.equals(saved) ? label(saved, tz) : "تلقائي، " + authority(country, tz);
+        return chosen(saved) ? label(saved, tz) : "تلقائي، " + authority(country, tz);
     }
 
     static String authority(int method) {
