@@ -94,7 +94,7 @@ check(f"the start: all {len(games) - 1 + len(asked)} games take their players fr
 check("the lobby shows and counts who is here: a phone that left is neither drawn nor counted", "phones.room.sitting()" in ga.split("void drawPhoneLobby")[1][:900] and "phones.room.look(s), phoneColour(s)" in ga and "here = in.size()" in ga)
 dom = src("DominoActivity.java"); tick = dom.split("protected void onTick")[1][:900]
 check("domino: the new hands go out before any answer is read, and a tap counts only for the card of this turn, round and game",
-      tick.index("sendHands()") < tick.index("fromPhone()") and "phones.room.reply(p, handCards[p])" in dom and "handCards[i] = phones.room.card(" in dom and dom.count("freshHands();") == 2 and "phones.room.reply(resultHost, resultCard)" in dom and 'g.round() + ":" + (on ? g.events().size() : 0)' in dom)
+      tick.index("sendHands()") < tick.index("fromPhone()") and "phones.room.reply(p, handCards[p])" in dom and "handCards[i] = phones.room.card(" in dom and dom.count("freshHands();") == 3 and "phones.room.reply(resultHost, resultCard)" in dom and 'g.round() + ":" + (on ? g.events().size() : 0)' in dom)
 check("odd-one: who has the buttons is part of what is sent, so when the judge's phone goes the next judge gets them, and the answer is read from that card",
       'String key = screen + ":" + game.round + ":" + by;' in odd and "int by = judge ? judge() : host();" in odd and "phones.room.reply(momentBy, momentCard)" in odd)
 kh = src("KhanatActivity.java")

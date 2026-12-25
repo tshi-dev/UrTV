@@ -71,7 +71,7 @@ with tempfile.TemporaryDirectory() as tmp:
 class Hand { static final int HAND_HIDE_MS = 20000, HAND_COUNT_MS = 2000;
   static class Room { int version() { return 0; } } static class Phones { Room room = new Room(); } static class Text { void setText(String s) { } }
   Phones phones; int phoneSeen, hand = 1; boolean joining, pauseCard, howtoOpen, phoneLobby; String handSecret = "x"; Runnable handDone; long handAt; Text handCount = new Text();
-  void anyPhone(long n) { } void onTick(long n) { } void redraw() { } void openPause() { } String num(int n) { return "" + n; }
+  void anyPhone(long n) { } void onTick(long n) { } boolean joinChanged() { return false; } void redraw() { } void openPause() { } String num(int n) { return "" + n; }
 """ + part("private void step() {") + part("private void keyHand(boolean back, boolean ok) {") + """
   void go(long ms, long clock) { for (long i = 0; i < ms; i += 100) { SystemClock.up += 100; System.wall += 100; step(); if (i == 500) System.wall += clock; } }
   static String day(long clock) { Hand h = new Hand(); h.keyHand(false, true); String s = "" + h.hand; h.go(1500, clock); s += h.hand; h.go(700, 0); s += h.hand; h.go(18000, clock); s += h.hand; h.go(3000, 0); return s + h.hand; }
