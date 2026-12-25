@@ -194,13 +194,13 @@ def whole(games, now):
     clubs = {x for e in games for x in (e["h"], e["a"])}
     if len(clubs) < CLUBS.get((games[0].get("lg"), games[0].get("s")), 0):
         return False
-    halves, n, met = second_stage(games), {}, {}
+    halves, n, met = second_stage(games), dict.fromkeys(clubs, 0), {}   # a club with no result at all counts too
     for e in games:
         if _done(e):
             n[e["h"]] = n.get(e["h"], 0) + 1; n[e["a"]] = n.get(e["a"], 0) + 1
             k = frozenset((e["h"], e["a"]))
             met[k] = met.get(k, 0) + 1
-    if not n:
+    if not any(n.values()):
         return True
     for half in set(halves.values()) or {None}:
         ps = [p for x, p in n.items() if half is None or halves.get(x) == half]

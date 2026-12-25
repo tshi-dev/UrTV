@@ -528,8 +528,8 @@ def build(args):
             if r:
                 counts[r] += 1
     ahead = store.not_yet(now)   # said in health.json, not one of its problems: a problem opens an issue, and this mends itself
-    stopped = store.settle(now)
     dropped = store.prune(now) + store.dedupe() + store.twins() + store.merged   # 4.4 (#70, F90) every copy removed, by put() or dedupe(), counts as dropped
+    stopped = store.settle(now)   # after the copies are out: a super cup's three games are its rounds
     after = store.total()
     if after < before - dropped:   # the store only grows (a season past KEEP_SEASONS aside): anything else is a bug, and nothing is pushed
         raise SystemExit(f"the store shrank from {before} to {after} events: not pushed")
@@ -607,6 +607,7 @@ def again(args):
     now = now_utc()
     store = Store()
     store.load(Path(args.prev))
+    store.settle(now)   # a game that ended without the source's word is not asked again on every run
     past = [(kickoff_t(e), e) for e in store.events() if e.get("id") and stage(e) != 3 and (e.get("st") or "").upper() not in {"CANC", "ABD", "AWD"}]
     past = [x for x in past if x[0] and now - x[0] > dt.timedelta(hours=AGAIN_H)]
     want = [e["id"] for _, e in sorted(past, key=lambda x: (scored(x[1]), x[0]), reverse=True)][:AGAIN_MAX]

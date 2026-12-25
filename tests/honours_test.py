@@ -283,6 +283,15 @@ check("R-1013: a season settled by hand says its club", [(r["s"], r["id"], r["ar
 sc8, _ = h.scorers("4668", [SI[0]], ARCH, LAB, {"en": {"2023–24 Saudi Pro League": EN.replace("Cristiano Ronaldo", "Mbaye Diagne")}, "ar": {}}, {}, {}, {})
 check("R-1013: a top scorer whose Arabic name no source has gets it from our small list", [x["ar"] for e in sc8["seasons"].values() for x in e["top"]] == ["مباي دياني"], sc8)
 
+# ---- R-1015
+h.LISTS["4668"] = LEAGUE_LIST
+wl = LEAGUE_LIST; s0 = next(iter(wl["seasons"])); y0 = int(s0[:4])
+b4, r4 = h.champions("4668", [item("Q1", f"{y0}-08-01", f"{y0 + 1}-05-30", [], en="E", ar="A")], None, LAB, two(wl["seasons"][s0][0], "نادي آخر"), NAMES)
+check("R-1015: the whole list names the champion, one article with another club does not hold that season", s0 in [r["s"] for r in b4["seasons"]] and s0 not in (b4.get("held") or []), (s0, b4.get("held")))
+h.LISTS.pop("4668")
+got4, lands4 = h.ids_by_item([{"lg": "4346", "win": ["QF"]}], {"QF": {"en": "Olympique Lyonnais", "ar": ""}}, {"4346": {"1": ("Miami", "ميامي")}})
+check("R-1015: a name known everywhere says no land", got4 == {"QF": "133713"} and not lands4, (got4, lands4))
+
 # ---- the workflow
 wf = (ROOT / ".github/workflows/honours.yml").read_text(encoding="utf-8")
 check("the workflow: weekly, by hand, its actions pinned to a commit", "schedule:" in wf and "workflow_dispatch" in wf

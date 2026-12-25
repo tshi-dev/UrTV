@@ -529,8 +529,7 @@ sys.modules["team_ids"] = SimpleNamespace(API="x/", STATS={"thesportsdb": 0}, fe
     ev(url.split("=")[-1], "3", "4", lateg, "110", "101", "FT")] if url.endswith("q2") else []})
 patch = note.parent / "again.json"
 ma.again(SimpleNamespace(prev=str(oQ), out=str(patch)))
-check("R-919: every past game without its end is asked by its id, those with a score first; not a finished, called-off or running one", [c.split("=")[-1] for c in calls][2:] == ["q1"]
-      and {c.split("=")[-1] for c in calls[:2]} == {"q2", "q7"}, calls)
+check("R-919: every past game without its end is asked by its id, those with a score first; not a finished, called-off or running one, nor one that ended with an old word (R-1015)", [c.split("=")[-1] for c in calls] == ["q2", "q1"], calls)
 oQ2 = build(leagues_dir([]), oQ, live=str(patch))
 check("R-919: …and its end lands through build --live", store_events(oQ2)["q2"]["hs"] == "110" and last_(oQ2, "3") == ["q2"] and json.loads((oQ2 / "health.json").read_text())["stopped"] == [])
 many = ma.Store()

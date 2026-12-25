@@ -445,7 +445,7 @@ function schStore(id, season){   // the season's games in the page's own shape: 
   if(!j.evs) j.evs = Object.keys(j.events).map(k => { const g = j.events[k], ev = archEv(Object.assign({}, g, {id: g.id || k})); if(ev){ if(g.sp) ev.strSport = g.sp; if(g.pp) ev.strPostponed = 'yes'; } return ev; }).filter(Boolean);
   if(!j.far){ j.far = 1; const by = {};   // R-958 a far round whose games all stand at one moment has no hours yet (the source's «21:00» for ten rounds of the Saudi league): its days alone
     j.evs.forEach(ev => { if(+ev.intRound > 0 && fbKick(ev) > Date.now() + 21 * DAY_MS) (by[ev.intRound] = by[ev.intRound] || []).push(ev); });
-    Object.values(by).filter(g => g.length > 4 && g.every(ev => fbKick(ev) === fbKick(g[0]))).forEach(g => g.forEach(ev => { ev.strStatus = 'TBD'; })); }
+    Object.values(by).filter(g => g.length > 4 && g.every(ev => fbKick(ev) === fbKick(g[0]))).forEach(g => g.forEach(ev => { if(!calledOff(ev)) ev.strStatus = 'TBD'; })); }
   const own = new Map(fbGames().map(ev => [String(ev.idEvent), ev]));   // the page's own copy of a game is the newer one (a live minute, a score just in)
   const one = new Map();   // a game the source lists twice on its day: one row, the finished copy
   j.evs.forEach(e => { const ev = own.get(e.idEvent) || e, k = evKey(ev), o = one.get(k); if(!o || !fbScored(o) || fbScored(ev)) one.set(k, ev); });

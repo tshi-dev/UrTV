@@ -377,7 +377,7 @@ def ids_by_item(items, lab, names_of):
             cid = w in lab and club_id([lab[w]["en"]], [lab[w]["ar"]], names_of.get(it["lg"], {}), it["lg"])
             if cid:
                 got.setdefault(w, set()).add(cid)
-                if it["lg"] not in WORLD:
+                if it["lg"] not in WORLD and cid in names_of.get(it["lg"], {}):   # a name of ALIAS is known everywhere: that says no land
                     lands.setdefault(w, set()).add(KIN.get(it["lg"], it["lg"]))
     return {w: next(iter(s)) for w, s in got.items() if len(s) == 1}, lands
 
@@ -470,6 +470,8 @@ def champions(lg, items, archive, lab, wp, names, by_item=None):
                 if e["src"]:
                     report.append({"lg": lg, "s": s, "why": "the whole list names another club", "names": e["en"][:1] + [en]})
                 e.update(src=["wikipedia"], en=[en], ar=[arn], wd=None, split=False, url=[whole["url"]], id=cid, arch=None if e.get("arch", {}).get("id") != cid else e.get("arch"))
+            else:
+                e.update(en=[en], ar=[arn], split=False)   # one source with last year's name does not hold a season the list has
     out, complete = [], True
     for s, e in sorted(seasons.items(), key=lambda kv: (year_of(kv[0]), kv[0]), reverse=True):
         if (lg, s) in STRUCK:
