@@ -93,19 +93,37 @@ def by_mouse():
     return good
 
 
-def let_in():
-    """our key among those the TV knows, written again when a start lost it"""
+def written():
+    """our key among those the TV knows, where this image lets the computer be root"""
     subprocess.run(["adb", "root"], capture_output=True, timeout=60)
     adb("wait-for-device", timeout=60)
-    key_ = open("/tmp/urtvkey.pub").read().split()[0]
-    lost = key_[:60] not in out("cat /data/misc/adb/adb_keys 2> /dev/null")
-    if lost:
-        adb("push", "/tmp/urtvkey.pub", "/data/local/tmp/adb_keys")
-        out("(echo; cat /data/local/tmp/adb_keys; echo) >> /data/misc/adb/adb_keys; chown system:shell /data/misc/adb/adb_keys; chmod 640 /data/misc/adb/adb_keys; rm /data/local/tmp/adb*key*")
+    adb("push", "/tmp/urtvkey.pub", "/data/local/tmp/adb_keys")
+    out("(echo; cat /data/local/tmp/adb_keys; echo) >> /data/misc/adb/adb_keys; chown system:shell /data/misc/adb/adb_keys; chmod 640 /data/misc/adb/adb_keys; rm /data/local/tmp/adb*key*")
+    there = open("/tmp/urtvkey.pub").read()[:60] in out("cat /data/misc/adb/adb_keys 2> /dev/null")
     subprocess.run(["adb", "unroot"], capture_output=True, timeout=60)
     time.sleep(6)
     adb("wait-for-device", timeout=60)
-    return lost
+    return there
+
+
+def asked():
+    """an image as closed as a shop's TV: a second adb of this machine comes with the app's key, the TV asks, «always allow» is pressed: what the person did in 4.3.8's setup"""
+    subprocess.run("rm -rf /tmp/urtvadb; mkdir -p /tmp/urtvadb/.android; cp /tmp/urtvkey /tmp/urtvadb/.android/adbkey; cp /tmp/urtvkey.pub /tmp/urtvadb/.android/adbkey.pub", shell=True)
+    env = dict(os.environ, HOME="/tmp/urtvadb", ADB_LOCAL_TRANSPORT_MAX_PORT="5553", ADB_USB="0", ANDROID_ADB_SERVER_PORT="5038")
+    env.pop("ADB_VENDOR_KEYS", None)
+    other = lambda *a: subprocess.run(["adb", *a], env=env, capture_output=True, text=True, timeout=60).stdout
+    adb("forward", "tcp:5599", "tcp:5555")
+    other("connect", "127.0.0.1:5599")
+    said = ""
+    for _ in range(15):
+        time.sleep(2)
+        said = other("devices").replace("List of devices attached", "").strip()
+        if said.endswith("device"):
+            break
+        d.prompts()
+    other("kill-server")
+    adb("forward", "--remove", "tcp:5599")
+    return " ".join(said.split())
 
 
 def known_key():
@@ -118,8 +136,7 @@ def known_key():
     out("chmod 644 /data/local/tmp/adbkey /data/local/tmp/adbkey.pub")
     for n in ("adbkey", "adbkey.pub"):
         out(f"run-as {HOME} sh -c 'mkdir -p files; cat /data/local/tmp/{n} > files/{n}'")
-    let_in()
-    STATE["each_start"] = let_in   # Android 13 keeps a list of its own (a key its question let in is there: seen, it is known after a restart) and forgot the line we wrote
+    said += "; written" if written() else "" if STATE.get("bridge") else f"; the TV was asked: {asked()}"
     if STATE.get("bridge"):
         import adbbridge
         adbbridge.up()

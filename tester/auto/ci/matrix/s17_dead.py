@@ -19,15 +19,13 @@ def later(off=False):
     open_home(10)
     key("DPAD_DOWN")
     time.sleep(6)
-    told, page, words_, straight, lost = [], 0, [], "", []
+    told, page, words_, straight = [], 0, [], ""
     for n in range(1, 7):
         adb("reboot")
         if wait_boot() is None:
             result("17 the power is cut, no key ever", "SKIP", "the emulator did not come back: the machine, not the app")
             return
         out("logcat -G 8M")
-        if STATE.get("each_start"):
-            lost.append(STATE["each_start"]())
         if STATE.get("bridge"):
             adbbridge.up()
         t, came = time.monotonic(), None
@@ -54,7 +52,7 @@ def later(off=False):
         told.append((said() or [""])[0])
         shot(f"17-start-{n}-words")
     left = len([x for x in told if x])
-    result("17 the power is cut, no key ever: our home says how often more", "PASS" if page == 4 and left == (0 if off else 2) and not told[0] else "FAIL", f"at start {page or 'none'} {straight or 'our page'} came; said at the starts before: {told}{f'; the key we wrote was lost at the starts: {lost}' if lost else ''}")
+    result("17 the power is cut, no key ever: our home says how often more", "PASS" if page == 4 and left == (0 if off else 2) and not told[0] else "FAIL", f"at start {page or 'none'} {straight or 'our page'} came; said at the starts before: {told}")
     if not page:
         return
     t = time.monotonic()
