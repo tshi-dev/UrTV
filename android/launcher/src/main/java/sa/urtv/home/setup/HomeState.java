@@ -49,9 +49,14 @@ public final class HomeState {
         } catch (RuntimeException e) { return HomeTrust.Holder.UNKNOWN; }
     }
 
-    /** our home may take Home and keep it (never throws; not readable = no) */
     /** nothing was ever tried here: an app and a screensaver beside the TV's own home (R-1018); not while Android does not say yet who Home is */
     public static boolean untried(Context c) { try { HomeTrust t = read(c); return t.state == HomeTrust.State.NONE && !"1".equals(t.get("wait")); } catch (RuntimeException e) { return false; } }
+    /** R-1018: the person went through the setup, its undo or the way back to the TV's own home: that is their answer, the home does not ask about it again (the settings' row stays) */
+    public static void answered(Context c) {
+        try { c.getApplicationContext().getSharedPreferences("home_nudge", Context.MODE_PRIVATE).edit().putInt("home_offer", 99).apply(); } catch (RuntimeException ignored) { }   // HomeNudgeRule.REFUSED
+    }
+
+    /** our home may take Home and keep it (never throws; not readable = no) */
     public static boolean mayTake(Context c) { try { return read(c).mayTake(); } catch (RuntimeException e) { return false; } }
 
     /** the line of the problem report (HomeTrust.reportLine), also after a rescue with no adb */

@@ -29,6 +29,9 @@ public final class PairGuard {
         return s;
     }
 
+    /** the list of services once more, whole: a service that is a class inside a class has a «$» in its name (WatchList.SAFE), which says nothing to a shell inside single quotes */
+    private static final String SERVICES = "settings put secure enabled_accessibility_services '[A-Za-z0-9_.$/:]+'";
+
     private static volatile Set<String> shapes;
 
     private static Set<String> shapes() {
@@ -39,7 +42,7 @@ public final class PairGuard {
 
     /** the command is one of the setup's own (by shape); anything else is refused */
     public static boolean allowed(String command) {
-        return command != null && command.indexOf('\n') < 0 && command.indexOf('\0') < 0 && shapes().contains(shape(command));
+        return command != null && command.indexOf('\n') < 0 && command.indexOf('\0') < 0 && (shapes().contains(shape(command)) || command.matches(SERVICES));
     }
 
     /**

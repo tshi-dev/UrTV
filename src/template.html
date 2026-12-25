@@ -2839,7 +2839,7 @@ const FINAL = ['FT','AET','PEN','MATCH FINISHED'];
 const CALLED_OFF = /^(MATCH\s+)?(CANC|POSTP|PST|POST$|ABAN|ABD|SUSP|INT$|INTERR|WO$|W\.O|WALK|AWD|AWARD)/i;
 const calledOff = ev => !!ev && (CALLED_OFF.test(String(ev.strStatus || '').trim()) || /^y/i.test(String(ev.strPostponed || '')));
 // the word on a called-off game in a followed team's card
-const offWord = ev => /^(MATCH\s+)?(CANC|AWD|AWARD|WO$|W\.O|WALK)/i.test(String(ev.strStatus || '').trim()) ? 'ألغيت' : /^(MATCH\s+)?(ABAN|ABD|SUSP|INT)/i.test(String(ev.strStatus || '').trim()) ? 'توقفت' : 'تأجلت';
+const offWord = ev => /^(MATCH\s+)?(CANC|AWD|AWARD|WO$|W\.O|WALK)/i.test(String(ev.strStatus || '').trim()) ? 'أُلغيت' : /^(MATCH\s+)?(ABAN|ABD|SUSP|INT)/i.test(String(ev.strStatus || '').trim()) ? 'توقفت' : 'تأجلت';
 // the time is not set yet («TBD»): a date, never a game under way
 const timeTbd = ev => /^(TBD|TIME TO BE DEFINED)$/i.test(String(ev.strStatus || '').trim());
 // how long a game lasts, by sport, before it counts as over without a final status

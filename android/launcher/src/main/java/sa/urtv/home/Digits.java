@@ -31,7 +31,7 @@ public final class Digits {
     @SuppressWarnings("deprecation")
     public static void reread(Context c) {
         SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_MULTI_PROCESS);
-        latin = sp.getBoolean("latin", false);
+        latin = sp.getBoolean("latin", S.en());
         clock24 = sp.getBoolean("clock24", false);
     }
 

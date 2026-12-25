@@ -42,7 +42,7 @@ public final class Wide {
             boolean more = v.canScrollVertically(1) || v.canScrollVertically(-1);
             if (v.isFocusable() != more) v.post(() -> v.setFocusable(more));
         });
-        words.setOnFocusChangeListener((v, has) -> v.setBackground(has ? GlassPaint.fill(a, 0, Theme.RADIUS_BUTTON_DP, look.focus) : null));   // the D-pad is on the words: seen
+        words.setOnFocusChangeListener((v, has) -> v.setBackground(has ? GlassPaint.fill(a, look.panel, Theme.RADIUS_BUTTON_DP, look.focus) : null));   // the D-pad is on the words: seen
         words.addView(head, new FrameLayout.LayoutParams(-1, -2));
         panel.addView(words, new LinearLayout.LayoutParams(dp(a, headDp), -2));
         scroll = new ScrollView(a);
