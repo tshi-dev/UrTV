@@ -1,0 +1,50 @@
+{
+  "v": 1,
+  "version": "4.4",
+  "ar": {
+    "new": [
+      "الوضع البسيط: ضغطة وحدة وتصير شاشتك ساعة وتاريخ وتطبيقاتك وبس",
+      "١٣ لعبة جديدة للعائلة، تلعبونها بالريموت أو بجوالاتكم",
+      "شكلين جديدين لشاشتك تختارهم متى ما بغيت: كنبة وtvOS، وشكلك الحالي باقي مثل ما هو",
+      "نسخة احتياطية: احفظ إعداداتك في ملف أو في جوالك، ورجّعها متى ما بغيت",
+      "صفوف تحت المفضلة: تطبيقاتك مرتّبة حسب نوعها، شغّلها من الإعدادات متى ما بغيت",
+      "لكل صلاة أذانها وصوتها، ولو تبي من ملف عندك، ورجع الحساب الجعفري",
+      "كل دوري وكل نادي بموسمه كامل: الجولات والجدول والأبطال، والمباراة الحية عليها مباشر",
+      "نحسب كم انلعبت الألعاب وانفتحت بطاقتا تكّة وزادهم، بدون شي عنك. تطفيها من الإعدادات"
+    ],
+    "better": [
+      "لو تعطّل شي ما توقف على شاشة سودا: UrTV يصلّح نفسه أو يفتح شاشة تلفزيونك",
+      "شاشة التوقف تفتح بهدوء، والرجوع للرئيسية أسرع وبدون رمشة",
+      "التلاوة والإذاعة ما تتقطع، وأخف على التلفزيون",
+      "إطفاء الشاشة بالمؤقت والكتابة من الجوال صاروا في إضافات تلفزيونك، ركّبها مرة وحدة"
+    ],
+    "fixed": [
+      "إعداداتك ما تضيع بعد التحديث أو إعادة تثبيت شاشة التوقف",
+      "بعد انقطاع الكهرباء: المدينة ما ترجع الرياض، والأذان والتذكيرات تشتغل",
+      "زر الرئيسية في ريموتات شاومي وTCL يفتح تلفزيونك"
+    ]
+  },
+  "en": {
+    "new": [
+      "Simple mode: one press, and the screen is a clock, the date and your apps",
+      "13 new family games, played with the remote or with your phones",
+      "Two new looks to choose when you like, Couch and tvOS; yours stays as it is",
+      "Backup: save your settings to a file or your phone, and restore them any time",
+      "Rows under the favorites: your apps by kind; turn them on in settings when you like",
+      "Each prayer has its own adhan and volume, also from a file; the Jafari method is back",
+      "Every league and club with its whole season: rounds, table, champions, and Live games",
+      "We count games played and the Takka and Zadhm cards, nothing on you; off in settings"
+    ],
+    "better": [
+      "If something breaks you never stay on a black screen: UrTV repairs itself",
+      "The screensaver opens calmly, and Back to the home is faster, with no flicker",
+      "The Quran and the radio no longer cut out, and are lighter on the TV",
+      "The timer’s screen-off and typing by phone are in UrTV Extras now: install it once"
+    ],
+    "fixed": [
+      "Your settings stay after an update or a reinstall of the screensaver",
+      "After a power cut: your city stays, and the adhan and the reminders work",
+      "The Home button on Xiaomi and TCL remotes opens your TV"
+    ]
+  }
+}

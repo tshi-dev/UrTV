@@ -1,0 +1,214 @@
+package sa.urtv.home.setup;
+
+import android.app.Activity;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.util.Base64;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * «إنقاذ تلفزيونك» (UrTV Rescue, 4.4): one screen, one big button «رجّع التلفزيون كما كان». Over the TV's own adb (127.0.0.1:5555, «تصحيح USB» on; the TV asks once
+ * «السماح بتصحيح USB؟»), it turns back on what our setup turned off (the home's ledger where the home still answers, and in any case the TV's own homes, the setup wizard
+ * and the stock home's helpers), gives Home to the stock home, takes «إضافات تلفزيونك» out of the accessibility list, and says what it did (RescuePlan decides).
+ * Nothing is removed or turned off. Works with no home at all: it is opened from the TV's apps list or from Downloader.
+ */
+public class RescueActivity extends Activity {
+    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(sa.urtv.home.ScreenFit.box(b)); }   // a TV that says twice its density
+
+    private TextView state, button, all;
+    /** where the build number is, per brand (the same lines as SetupActivity.DEV_HELP; tests/dev_help_test.py holds them equal) */
+    static final String[] DEV_HELP = {
+        "خيارات المطوّر ما تفتح؟ اضغط سبع مرات على رقم الإصدار، ومكانه حسب التلفزيون:",
+        "TCL: الإعدادات ← النظام ← حول ← إصدار نظام Android TV (الأقدم: تفضيلات الجهاز ← حول ← Build)",
+        "شاومي: الإعدادات ← تفضيلات الجهاز ← حول ← Build (بنظام Google TV: النظام ← حول ← إصدار نظام Android TV)",
+        "سوني: الإعدادات ← النظام ← حول ← إصدار نظام Android TV (الأقدم: تفضيلات الجهاز ← حول ← Build)",
+        "سكاي ورث: الإعدادات ← تفضيلات الجهاز ← حول ← Build (بنظام Google TV: النظام ← حول ← إصدار نظام Android TV)",
+        "بعدها تلقى خيارات المطوّر تحت النظام أو تفضيلات الجهاز، وفيها تصحيح USB.",
+    };
+    private volatile boolean working;
+
+    private TextView text(String s, int sp, int color, boolean bold) {
+        TextView t = new TextView(this);
+        t.setText(s);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+        t.setTextColor(color);
+        t.setGravity(Gravity.RIGHT);
+        t.setLineSpacing(0, 1.25f);
+        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+        return t;
+    }
+
+    private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
+
+    /** the theme family's colours (docs/design/THEME.md): the default, the soft dark */
+    static final sa.urtv.home.Theme.Colors T = sa.urtv.home.Theme.of(sa.urtv.home.Theme.DEFAULT_LIGHT);
+
+    /** a button of the theme family: the glass at rest, the solid focus fill and its ink while focused (as the home's GlassPaint.card) */
+    static void themed(TextView b) {
+        float d = b.getResources().getDisplayMetrics().density;
+        GradientDrawable g = new GradientDrawable();
+        g.setCornerRadius(Math.round(sa.urtv.home.Theme.RADIUS_BUTTON_DP * d));
+        g.setColor(T.button);
+        b.setBackground(g);
+        b.setTextColor(T.text);
+        b.setOnFocusChangeListener((v, has) -> {
+            g.setColor(has ? T.focus : T.button);
+            b.setTextColor(has ? T.onFocus : T.text);
+        });
+    }
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        // 4.4 (the owner: «ONE BOX for everything»): the same box as UrTV's setup (sa.urtv.home.Box, copied in), its words read before the button
+        GradientDrawable face = new GradientDrawable();
+        face.setColor(T.box);   // the theme family (docs/design/THEME.md): the soft dark, as every app by default; the rescue has no switch of its own
+        face.setCornerRadius(dp(sa.urtv.home.Theme.RADIUS_BOX_DP));
+        sa.urtv.home.Box page = sa.urtv.home.Box.make(this, face, T.text, T.sub, Typeface.DEFAULT_BOLD, View.LAYOUT_DIRECTION_RTL);
+        page.page.setBackgroundColor(T.page);
+        page.title.setTextSize(TypedValue.COMPLEX_UNIT_SP, sa.urtv.home.Compact.HERO_SP);
+        page.title.setText("إنقاذ تلفزيونك");
+        LinearLayout col = page.content;
+        col.addView(text("يرجّع التلفزيون كما كان قبل UrTV: يشغّل الشاشة الأصلية ووسيط الإعداد وكل ما أوقفه إعدادنا، ويرجّع زر الرئيسية للشاشة الأصلية، ويطفي إضافات تلفزيونك. ما يحذف شيئاً.", 17, T.text, false));
+        state = text("", 17, T.text, false);
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, -2);
+        sp.topMargin = dp(12);
+        col.addView(state, sp);
+        all = text("يحتاج تصحيح USB مفعّلاً (الإعدادات ← تفضيلات الجهاز ← حول ← اضغط Build سبع مرات ← خيارات المطوّر ← تصحيح USB). لما يسألك التلفزيون عن السماح بتصحيح USB اختر السماح دائماً.\n" + String.join("\n", DEV_HELP), 14, T.sub, false);   // 4.4: where the build number is, per brand (the setup screen has the same lines)
+        all.setVisibility(View.GONE);
+        col.addView(all, sp);
+        // beside them (the approved pictures 480 to 485): what is needed first, for this TV alone (DevWay), and the one big button
+        LinearLayout side = SideCol.fresh(page);
+        GradientDrawable panel = new GradientDrawable();
+        panel.setColor(T.button);
+        panel.setCornerRadius(dp(18));
+        LinearLayout need = new LinearLayout(this);
+        need.setOrientation(LinearLayout.VERTICAL);
+        need.setPadding(dp(16), dp(12), dp(16), dp(12));
+        need.setBackground(panel);
+        String maker = DevWay.maker(Build.MANUFACTURER, Build.BRAND);
+        need.addView(text("يحتاج تصحيح USB" + (maker.isEmpty() ? "" : " في تلفزيونك " + maker), 17, T.text, true));
+        String[] steps = DevWay.steps(maker, Build.VERSION.SDK_INT, googleTv());
+        for (int i = 0; i < steps.length; i++) need.addView(text((i + 1) + ". " + steps[i], 14, T.sub, false));
+        need.addView(text("إذا سألك التلفزيون اختر السماح دائماً.", 14, T.sub, false));
+        TextView ways = button("ما لقيتها؟ كل الطرق", 14);
+        ways.setOnClickListener(v -> { all.setVisibility(all.getVisibility() == View.GONE ? View.VISIBLE : View.GONE); page.scroll.scrollTo(0, 0); page.focusFirst(ways); });
+        LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(-1, -2);
+        wp.topMargin = dp(8);
+        need.addView(ways, wp);
+        side.addView(need);
+        button = button("رجّع التلفزيون كما كان", 17);
+        button.setOnClickListener(v -> start());
+        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-1, -2);
+        bp.topMargin = dp(12);
+        side.addView(button, bp);
+        setContentView(page.page);
+        page.focusFirst(button);
+    }
+
+    private TextView button(String s, int sp) {
+        TextView b = text(s, sp, T.text, true);
+        b.setGravity(Gravity.CENTER);
+        b.setMinHeight(dp(sa.urtv.home.Compact.BUTTON_DP));   // 4.4 compact: 44 dp
+        b.setPadding(dp(12), dp(8), dp(12), dp(8));
+        b.setFocusable(true);
+        b.setClickable(true);
+        themed(b);
+        return b;
+    }
+
+    /** Google TV's own home is on this TV: its settings have the new menu */
+    private boolean googleTv() {
+        try { getPackageManager().getPackageInfo(RescuePlan.LAUNCHERX, 0); return true; }
+        catch (android.content.pm.PackageManager.NameNotFoundException | RuntimeException e) { return false; }
+    }
+
+    /** the answer to the press, in sight: the long ways are closed and the words start at their top */
+    private void say(final String s) {
+        runOnUiThread(() -> {
+            state.setText(s);
+            all.setVisibility(View.GONE);
+            state.post(() -> state.requestRectangleOnScreen(new android.graphics.Rect(0, 0, state.getWidth(), state.getHeight())));
+        });
+    }
+
+    private void start() {
+        if (working) return;
+        working = true;
+        say("نتصل بالتلفزيون…");
+        new Thread(this::rescue, "rescue").start();
+    }
+
+    private void rescue() {
+        AdbClient adb = null;
+        try {
+            adb = AdbClient.connect("127.0.0.1", 5555, AdbKeys.load(this), Build.VERSION.SDK_INT, 180_000,
+                () -> say("اختر السماح دائماً في رسالة التلفزيون عن تصحيح USB"), bytes -> Base64.encodeToString(bytes, Base64.NO_WRAP));
+            Set<String> installed = RescuePlan.packages(adb.run("pm list packages; echo END_OF_LIST").output);
+            Set<String> off = RescuePlan.packages(adb.run("pm list packages -d; echo END_OF_LIST").output);
+            if (installed == null || off == null) { say("التلفزيون ما قال قائمة تطبيقاته، فما غيّرنا شيئاً. اضغط الزر مرة ثانية."); return; }
+            String fromHome = homeLedger();
+            boolean fromCopy = LedgerKeep.useCopy(fromHome, LedgerReceiver.read(this));   // the home is gone, did not answer, or answered an empty ledger (a reinstall wiped its data): the copy it sent earlier
+            List<String> ledger = RescuePlan.ledger(fromCopy ? LedgerReceiver.read(this) : fromHome);
+            String a11y = lastLine(adb.run("settings get secure enabled_accessibility_services").output);
+            RescuePlan.Plan p = RescuePlan.plan(installed, off, ledger, a11y);
+            for (String c : p.commands) adb.run(c);
+            Set<String> after = RescuePlan.packages(adb.run("pm list packages -d; echo END_OF_LIST").output);
+            StringBuilder said = new StringBuilder("تم.\n");
+            int back = 0;
+            for (String e : p.enabled) if (after == null || !after.contains(e)) back++;
+            said.append(p.enabled.isEmpty() ? "ما كان شيء من تطبيقات التلفزيون موقوفاً.\n" : "شغّلنا " + back + " من " + p.enabled.size() + " تطبيقاً كان موقوفاً.\n");
+            said.append(p.home.isEmpty() ? "ما عرفنا الشاشة الأصلية: اختر الشاشة الرئيسية من إعدادات التلفزيون ← التطبيقات.\n" : "زر الرئيسية يفتح الشاشة الأصلية الآن.\n");
+            if (p.a11yChanged) said.append("أطفأنا إضافات تلفزيونك.\n");
+            if (RescuePlan.keepsOurSaver(lastLine(adb.run("settings get secure screensaver_components").output))) said.append(RescuePlan.SAVER_KEPT).append('\n');   // 4.4 (R-471): kept, said
+            if (!p.home.isEmpty()) {   // 4.4 (R7): the stock home has Home again: the fallback home steps aside (two homes would ask the person which one)
+                try {
+                    getPackageManager().setComponentEnabledSetting(new android.content.ComponentName(this, RescueHome.ALIAS_CLASS),
+                        android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED, android.content.pm.PackageManager.DONT_KILL_APP);
+                } catch (RuntimeException ignored) { }
+            }
+            if (fromCopy) said.append("(استخدمنا النسخة المحفوظة من قائمة ما أوقفه الإعداد، لأن تطبيق تلفزيونك ما ردّ.)\n");
+            if (ledger == null) said.append("(ما ردّ تطبيق تلفزيونك، فشغّلنا ما نعرفه من تطبيقات التلفزيون الأساسية. لو بقي تطبيق موقوفاً شغّله من إعدادات التلفزيون ← التطبيقات.)\n");
+            said.append("اضغط زر الرئيسية في الريموت.");
+            say(said.toString());
+        } catch (IOException e) {
+            String m = e.getMessage() == null ? "" : e.getMessage();
+            if (m.startsWith("debugging is off")) say("تصحيح USB مطفأ. فعّله (الإعدادات ← تفضيلات الجهاز ← خيارات المطوّر ← تصحيح USB) ثم اضغط الزر مرة ثانية.");
+            else if (m.contains("permission was not accepted")) say("ما قُبلت رسالة السماح بتصحيح USB. اضغط الزر مرة ثانية واختر السماح دائماً.");
+            else if (m.contains("TLS")) say("هذا التلفزيون يطلب التصحيح اللاسلكي؛ فعّل تصحيح USB العادي ثم اضغط الزر مرة ثانية.");
+            else say("انقطع الاتصال بالتلفزيون. اضغط الزر مرة ثانية.");
+        } catch (RuntimeException e) {
+            say("ما ضبطت معنا هالمرة، وما غيّرنا شي بعدها. اضغط الزر مرة ثانية.");
+        } finally {
+            if (adb != null) adb.close();
+            working = false;
+        }
+    }
+
+    /** what our setup turned off, asked of the home (our key only); null when the home is gone or did not answer */
+    private String homeLedger() {
+        try {
+            Bundle b = getContentResolver().call(Uri.parse("content://" + sa.urtv.home.ExtrasWords.HOME_AUTHORITY), sa.urtv.home.ExtrasWords.LEDGER, null, null);
+            return b == null ? null : b.getString(sa.urtv.home.ExtrasWords.RESULT);
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    private static String lastLine(String s) {
+        String last = "";
+        for (String l : s.replace("\r", "").split("\n")) if (!l.trim().isEmpty()) last = l.trim();
+        return last;
+    }
+}
