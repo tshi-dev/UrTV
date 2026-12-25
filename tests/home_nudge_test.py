@@ -45,6 +45,7 @@ check("4.4: the bar is built and asked from onResume; it asks once whether the T
       and "boolean askHome = homeAsk(show, kids, quiet);" in main and main.index("|| askCity || askDoctor;") < main.index("boolean askHome = homeAsk(") < main.index("boolean askWhatsNew = whatsNewAsk(")
       and "if (nudgeIsHome) { homeDue = homeOnScreen = false; homeOffered(true); updateHomeNudge(false); return; }" in main
       and "clockReads.execute(() -> {" in main.split("private void checkHomeOffer()", 1)[1][:300]
+      and 't.state == HomeTrust.State.NONE && !"1".equals(t.get("wait"))' in (HOME / "setup/HomeState.java").read_text(encoding="utf-8")
       and "sa.urtv.home.setup.SetupActivity.class" in main.split("private void buildHomeNudge", 1)[1][:2700] and "HomeNudgeRule.laterUntil(System.currentTimeMillis(), presses)" in main)
 check("its words are in the English table, and the bar is ONE short line in the top-centre slot (it never covers a card: the first version was a two-line card with a button under it)",
       all(w in tsv for w in ("خلّ تلفزيونك يفتح على UrTV\t", "لاحقاً\t")) and "lp(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, dp(30), 0, 0));" in main.split("private void buildHomeNudge", 1)[1][:6000]
