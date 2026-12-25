@@ -29,6 +29,15 @@ final class WatchList {
         return b.toString();
     }
 
+    /** {@code svc} stands in the list, written long or short (Android itself writes it short: pkg/.Name) */
+    static boolean has(String list, String svc) {
+        if (list == null) return false;
+        for (String e : list.trim().split(":")) if (full(e.trim()).equals(full(svc))) return true;
+        return false;
+    }
+
+    private static String full(String e) { int at = e.indexOf("/."); return at < 0 ? e : e.substring(0, at + 1) + e.substring(0, at) + e.substring(at + 1); }
+
     /** a «key=value» line of the record */
     static String field(String record, String key) {
         if (record == null) return "";

@@ -47,7 +47,7 @@ check("R-673: the plan's page itself says what is special about this TV (the Wi-
       and plan.index("boolean clears = p.tested || p.trial;") < plan.index("!clears ? ") and 'detailsButton(S.t("التفاصيل كاملة")' in plan)
 done = act[act.index("private void buildDone("):act.index("// ---- the buttons")]
 check("R-674: the end says how the home, the screensaver and the apps really are; a good ending only when every step is done; the help lines and the report stay behind the details button",
-      "SetupRunner.DONE_TEXT.equals(e.text)" in done and "homeLines(roleLine, watchLine," in done and 'stateOf(steps, "screensaver")' in done and "SetupEngine.ledgerNames(files.get(SetupCommunity.LEDGER)).size()" in done
+      "SetupRunner.DONE_TEXT.equals(e.text)" in done and "endLook = new EndLook(" in done and '"screensaver".equals(s.id)) saver = s;' in done and "apps.setText(f.off == 0 ?" in act
       and done.index('detailsButton(S.t("التفاصيل والتقرير")') < done.index('S.t("إذا احتجت شي:")') and 'button(whole ? S.t("رجّعه زي ما كان") : S.t("تراجع"))' in done)
 check("the counts follow the person's digits setting (the screens' DigitsText)", "DigitsText.convert(s, Digits.latin())" in act)
 check("the 20 s notice is the owner's wording", 'PROMPT_LATE = "ما ظهرت الرسالة؟ أعد تشغيل التلفزيون وافتح إعداد تلفزيوني واضغط ابدأ وخلك عند التلفزيون"' in runner)
@@ -119,8 +119,8 @@ check("R5h (R-746): the end that is not whole: everyday words, no counts of step
       got.get("R5h") == "R5h خلصنا، وفيه أشياء ما تمّت: الشاشة الرئيسية (ما قدرنا)؛ TV Bro و SmartTube. زر التراجع يرجّع كل شيء. | 2 | We could not. جرّب.", got.get("R5h"))
 page = (ROOT / "android/launcher/src/main/java/sa/urtv/home/setup/SetupActivity.java").read_text(encoding="utf-8")
 check("R-746: the result page counts from the steps and in «اللغة», never repeats the home's own words, and says the add-on is off only where our home is the home; read again while the page shows",
-      "if (count) line = undone ?" in page and 'if (!home.isEmpty() && "home".equals(s.id)) continue;' in page and "bound || ours && (extras || failed) ? View.VISIBLE" in page
-      and "left > 0 ? 1000 : 5000" in page and "isAttachedToWindow()" in page)
+      "if (count) line = undone ?" in page and 'if (!home.isEmpty() && "home".equals(s.id)) continue;' in page and "stopped && (ours || f.wanted) ? S.t(" in page and "watch.setVisibility(w.isEmpty() ? View.GONE : View.VISIBLE);" in page
+      and "left > 0 ? 1000 : 5000" in page and "endLook != this || !resumedNow" in page)
 check("R5d (4.4): the prompt counts as «إلغاء» only once the screen saw it close AND no answer came for 6 s; nothing while it was never seen closing or no prompt waits",
       got.get("R5d") == "R5d false false false true false", got.get("R5d"))
 check("R6: the undo is one step through the same runner, with its old sentence", got.get("R6") == "R6 undo:DONE com.google.android.apps.tv.launcherx true", got.get("R6"))

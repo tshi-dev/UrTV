@@ -51,6 +51,8 @@ final class SetupTweaks {
 
     /** Our two apps, compiled ahead of time by apply (journaled as compiled_<package>), back to «as installed» by restore. */
     static final String[] OURS = {"sa.urtv.home", "sa.urtv.screensaver"};
+    /** one of OURS in the person's words (R-1005: the page showed the package's name) */
+    private static String named(String p) { return p.equals(OURS[1]) ? "شاشة التوقف" : "تلفزيونك"; }
 
     /**
      * tweaks.sh's compile step (Android 7 / SDK 24 and newer): a sideloaded app runs on the JIT until Android's idle job compiles it. Only an app on
@@ -79,9 +81,9 @@ final class SetupTweaks {
             boolean ok = false, still = false;
             for (String l : r.split("\n")) { if (l.equals("Success")) ok = true; if (l.equals("Still")) still = true; }
             if (ok || still) jset("compiled_" + p, whole ? "speed" : "speed-profile");   // «Still» too: it ends later, and the undo must know
-            if (!ok && still) out.line("التلفزيون يخلّص تجهيز " + p + " بنفسه.");
-            else if (ok) out.line("جهّزنا " + p + " مسبقاً ليفتح أسرع.");
-            else out.line("ما جهّزنا " + p + " مسبقاً (التلفزيون لم يقبل)؛ أندرويد يجهّزه لاحقاً بنفسه.");
+            if (!ok && still) out.line("التلفزيون يخلّص تجهيز " + named(p) + " بنفسه.");
+            else if (ok) out.line("جهّزنا " + named(p) + " عشان الفتح يصير أسرع.");
+            else out.line("ما قدرنا نجهّز " + named(p) + " الحين، والتلفزيون يكمّل التجهيز بنفسه بعدين.");
         }
     }
 
@@ -90,7 +92,7 @@ final class SetupTweaks {
         for (String p : OURS) {
             if (jget("compiled_" + p).isEmpty()) continue;
             tv.text("cmd package compile --reset " + p + " 2>&1");
-            out.line("أرجعنا " + p + " كما ثُبّت.");
+            out.line("رجّعنا تجهيز " + named(p) + " زي ما كان.");
         }
     }
 

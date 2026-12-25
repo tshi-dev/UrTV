@@ -1124,15 +1124,17 @@ final class SetupRunner {
             return new End(ok ? UNDONE_TEXT : "انتهى الرجوع مع ملاحظات" + because(steps), false);
         }
         int failed = 0, skipped = 0;
+        boolean apps = false;   // R-1004: only the apps the person ticked did not come: the TV is set up
         for (Step s : steps) {
             if (gate(s.id)) {
                 if (s.state != State.DONE) return new End("توقّفنا قبل أي تغيير.", true);
                 continue;
             }
-            if (s.state == State.FAILED) failed++;
+            if (s.state == State.FAILED && "extras".equals(s.id)) apps = true;
+            else if (s.state == State.FAILED) failed++;
             else if (s.state == State.SKIPPED) skipped++;
         }
-        if (failed == 0 && skipped == 0) {
+        if (failed == 0 && skipped == 0 && !apps) {
             return new End(DONE_TEXT, false);
         }
         // R-746: kept for the report and for a page opened later; the result page itself says it from the steps, in the person's language (SetupActivity.leftLine)

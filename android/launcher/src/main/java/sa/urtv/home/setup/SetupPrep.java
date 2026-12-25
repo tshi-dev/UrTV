@@ -185,7 +185,7 @@ final class SetupPrep {
      * owner's TCL (Android 14) TclAppBoot also checks ASSOC_START: without it our receivers were blocked after an update (the adhan, A11yHeal).
      */
     SetupEngine.Result autostart() throws IOException {
-        if (!isTcl()) return done("ليس تلفزيون TCL: لا حاجة لإذن التشغيل التلقائي.");
+        if (!isTcl()) return done("تلفزيونك ما يحتاج إذن التشغيل التلقائي.");
         List<String> present = new ArrayList<>();
         for (String p : OURS) if (tv.installed(p)) present.add(p);
         String saved = store.get(AUTOSTART);

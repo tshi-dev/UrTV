@@ -383,7 +383,9 @@ public class SetupActivity extends Activity {
                 boolean on = !have && picks.contains(a.id);
                 row.setCompoundDrawablesRelativeWithIntrinsicBounds(new TickBox(on, look.accent, look.sub, look.light ? 0xFFFFFFFF : 0xFF14161A), null, null, null);
                 if (android.os.Build.VERSION.SDK_INT >= 30) row.setStateDescription(on ? S.t("معلّم") : S.t("غير معلّم"));
-                summary.setText(digits(S.t("%s تطبيقات مختارة", String.valueOf(chosenCount(picks, haveIds)))));   // 4.4 (step 88): an app already on the TV is not «chosen» (it said 2 with both boxes empty)
+                int n = chosenCount(picks, haveIds);
+                summary.setText(digits(S.t("%s تطبيقات مختارة", String.valueOf(n))));   // 4.4 (step 88): an app already on the TV is not «chosen» (it said 2 with both boxes empty)
+                summary.setVisibility(n == 0 ? View.GONE : View.VISIBLE);   // R-1005: «٠» looked like a dot; the boxes say it already
             } };
             paint.run();
             row.setOnClickListener(new View.OnClickListener() {
@@ -420,21 +422,51 @@ public class SetupActivity extends Activity {
 
     static final int RESULT_RECHECK = 10;
 
-    /** the result page's Home row, as it is now; again in a second while either is not yet fine and {@code left} seconds remain, then every five seconds while the page shows (R-746: the add-on can start late, and the line stayed wrong). {@code failed}: the home step did not finish (its words are on the page) */
-    private void homeLines(final TextView roleLine, final TextView watchLine, final boolean failed, final int left) {
-        if (isFinishing() || isDestroyed()) return;
-        boolean ours = SetupHook.oursIsDefault(this), bound = extrasBound(), extras = sa.urtv.home.Extras.installed(this);
-        roleLine.setText(!ours ? S.t("الشاشة الأصلية للتلفزيون") : failed ? S.t("ما خلص تبديلها") : S.t("تلفزيونك"));
-        watchLine.setText(bound ? S.t("إضافات تلفزيونك شغّالة، وهي اللي ترجّعك لتلفزيونك من زر الرئيسية") : extras ? S.t("إضافات تلفزيونك مثبّتة لكنها ما هي شغّالة") : failed ? S.t("إضافات تلفزيونك ما هي مثبّتة") : "");
-        watchLine.setVisibility(bound || ours && (extras || failed) ? View.VISIBLE : View.GONE);   // the TV's own home is the home: the add-on has nothing to do there
-        watchLine.setTextColor(bound || !ours ? DIM : GOLD);
-        if ((ours && bound) || !extras || left < RESULT_RECHECK && !watchLine.isAttachedToWindow()) return;
-        watchLine.postDelayed(new Runnable() { public void run() { homeLines(roleLine, watchLine, failed, left - 1); } }, left > 0 ? 1000 : 5000);
-    }
+    /** the result page's rows that can change while it shows (R-746, R-1001): null on every other page */
+    private EndLook endLook;
 
-    /** «إضافات تلفزيونك» is running now: Android's list of running accessibility services has it (read only) */
-    private boolean extrasBound() {
-        return SetupHook.extrasBound(this);
+    /**
+     * The home, the add-on and the apps as they are now (EndFacts), never as they were when the page was built: once a second for RESULT_RECHECK looks, then every five seconds while the
+     * page is in front, and at once when it comes back (the rescue may have given everything back meanwhile). The facts are read on a thread.
+     */
+    private final class EndLook implements Runnable {
+        private final TextView role = text(" ", 14, "Regular", DIM), watch = text("", 14, "Regular", DIM), apps = text(" ", 17, "Medium", TEXT), appsLine = text(" ", 14, "Regular", DIM);
+        /** the home step did not finish (its words are on the page) */
+        private final boolean failed;
+        /** the page's line «كل شي اشتغل», which must not stand beside an add-on that stopped; null on a page that does not say it */
+        private final TextView fine;
+        private final String fineWords;
+        private int left = RESULT_RECHECK, missed;
+        private boolean reading;
+
+        EndLook(boolean failed, TextView fine) { this.failed = failed; this.fine = fine; fineWords = fine == null ? "" : fine.getText().toString(); }
+
+        @Override public void run() {
+            role.removeCallbacks(this);
+            if (endLook != this || !resumedNow || reading || isFinishing() || isDestroyed()) return;   // not in front: onResume looks again
+            reading = true;
+            final android.content.Context app = getApplicationContext();
+            new Thread(new Runnable() { @Override public void run() {
+                final EndFacts f = SetupHook.endFacts(app);
+                runOnUiThread(new Runnable() { @Override public void run() { reading = false; if (endLook == EndLook.this) show(f); } });
+            } }, "end-facts").start();
+        }
+
+        private void show(EndFacts f) {
+            missed = f.missed(missed);
+            boolean ours = f.ours(missed), stopped = f.stopped(missed);
+            role.setText(!ours ? S.t("الشاشة الأصلية للتلفزيون") : failed ? S.t("ما خلص تبديلها") : S.t("تلفزيونك"));
+            String w = f.bound && ours ? S.t("إضافات تلفزيونك شغّالة، وهي اللي ترجّعك لتلفزيونك من زر الرئيسية") : stopped && (ours || f.wanted) ? S.t("إضافات تلفزيونك مثبّتة لكنها ما هي شغّالة")
+                : ours && failed && !f.extras ? S.t("إضافات تلفزيونك ما هي مثبّتة") : "";   // the TV's own home is the home by the person's wish: the add-on has nothing to do there
+            watch.setText(w);
+            watch.setVisibility(w.isEmpty() ? View.GONE : View.VISIBLE);
+            watch.setTextColor(f.bound ? DIM : GOLD);
+            if (fine != null) fine.setText(stopped && (ours || f.wanted) ? S.t("باقي شي واحد: إضافات تلفزيونك وقفت. أعد تشغيل التلفزيون وترجع تشتغل.") : fineWords);
+            apps.setText(f.off == 0 ? S.t("تطبيقات تلفزيونك") : digits(appsAreOff(f.off)));
+            appsLine.setText(f.off == 0 ? S.t("ما أوقفنا منها شي") : S.t("ترجع متى ما بغيت"));
+            if (left > 0) left--;
+            role.postDelayed(this, left > 0 ? 1000 : 5000);
+        }
     }
 
     /** the boxes that are ticked: picked AND not already on the TV (those show an empty box and are left) */
@@ -817,7 +849,7 @@ public class SetupActivity extends Activity {
         final List<SetupRunner.Step> steps = r.steps();
         final FileStore files = new FileStore(this);
         final boolean whole = !e.bad && SetupRunner.DONE_TEXT.equals(e.text), good = whole || undone && SetupRunner.UNDONE_TEXT.equals(e.text);
-        final boolean ours = SetupHook.oursIsDefault(this);
+        final boolean ours = SetupHook.oursIsDefault(this) || SetupHook.oursWanted(this);   // R-1001: Android 8 and 9 and a Google TV name their own home also when Home opens ours
         String title, line;
         if (whole) {
             title = S.t("تلفزيونك جاهز");
@@ -832,7 +864,7 @@ public class SetupActivity extends Activity {
         if (count) line = undone ? S.t("رجّعنا اللي قدرنا عليه، وفيه شي ما رجع. اضغط تراجع مرة ثانية.") : leftLine(left.size());
         android.widget.ImageView badge = icon(good ? sa.urtv.home.R.drawable.ic_check : sa.urtv.home.R.drawable.ic_info, 56, good);
         over.addView(badge, new LinearLayout.LayoutParams(dp(56), dp(56)));
-        hero(title, digits(line));
+        final TextView said = hero(title, digits(line));
         if (!good) for (SetupRunner.Step s : steps) if (SetupRunner.gate(s.id) && s.state == SetupRunner.State.FAILED && !s.reason.isEmpty()) add(text(digits(S.tv(s.reason)), 14, "Regular", DIM), dp(12));   // it stopped before any change: why
         String home = full ? SetupRunner.homeNotice(steps, files, TR) : "";
         if (!home.isEmpty()) {
@@ -874,8 +906,14 @@ public class SetupActivity extends Activity {
         undo.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(true); } });
         both.addView(undo, share(1, dp(12)));
         add(both, dp(8));
-        if (full || whole) facts(steps, files);
+        if (full || whole) facts(steps, whole ? said : null);
         readReport(files);
+        if (full && stateOf(steps, "extras") == SetupRunner.State.FAILED) {   // R-1004: the apps that did not come have a page of their own, with a button each
+            TextView apps = under(S.t("جرّب التطبيقات مرة ثانية"));
+            apps.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+                SetupGate.guard(SetupActivity.this, () -> startActivity(new android.content.Intent(SetupActivity.this, sa.urtv.home.SuggestedAppsActivity.class)), () -> { });
+            } });
+        }
         detailsButton(S.t("التفاصيل والتقرير"), new Runnable() { public void run() { doneDetails(full || whole, steps, elapsedText(SetupRunner.get(), true)); } });
         page.focusFirst(again != null ? again : ok);
         say("", GOLD);
@@ -887,19 +925,18 @@ public class SetupActivity extends Activity {
     }
 
     /** beside the result: the home, the screensaver and the apps as they really are now */
-    private void facts(List<SetupRunner.Step> steps, FileStore files) {
+    private void facts(List<SetupRunner.Step> steps, TextView fine) {
         LinearLayout p = column();
         p.setPadding(dp(16), dp(16), dp(16), dp(4));
         p.setBackground(sa.urtv.home.GlassPaint.panel(this, look, 18));
-        final TextView roleLine = text("", 14, "Regular", DIM), watchLine = text("", 14, "Regular", DIM);
-        p.addView(fact(sa.urtv.home.R.drawable.ln_home, S.t("الشاشة الرئيسية"), roleLine, watchLine), right(dp(12)));
-        // 4.4 (build 413, T1): read right after the run it said «الشاشة الأصلية» while all was fine a moment later:
-        // read again once a second for up to RESULT_RECHECK seconds, until the add-on is bound and ours is the default home
-        homeLines(roleLine, watchLine, stateOf(steps, "home") == SetupRunner.State.FAILED, RESULT_RECHECK);
-        SetupRunner.State saver = stateOf(steps, "screensaver");
-        if (saver != null) p.addView(fact(sa.urtv.home.R.drawable.ln_moon, S.t("شاشة التوقف"), saver == SetupRunner.State.DONE ? S.t("شغّالة") : S.t("ما اشتغلت، وتقدر تختارها من إعدادات التلفزيون")), right(dp(12)));
-        int off = SetupEngine.ledgerNames(files.get(SetupCommunity.LEDGER)).size();
-        p.addView(fact(sa.urtv.home.R.drawable.ln_fast, off == 0 ? S.t("تطبيقات تلفزيونك") : digits(appsAreOff(off)), off == 0 ? S.t("ما أوقفنا منها شي") : S.t("ترجع متى ما بغيت")), right(dp(12)));
+        endLook = new EndLook(stateOf(steps, "home") == SetupRunner.State.FAILED, fine);
+        p.addView(fact(sa.urtv.home.R.drawable.ln_home, S.t("الشاشة الرئيسية"), endLook.role, endLook.watch), right(dp(12)));
+        SetupRunner.Step saver = null;
+        for (SetupRunner.Step s : steps) if ("screensaver".equals(s.id)) saver = s;
+        if (saver != null) p.addView(fact(sa.urtv.home.R.drawable.ln_moon, S.t("شاشة التوقف"), saver.state == SetupRunner.State.DONE ? S.t("شغّالة")
+            : saver.reason != null && saver.reason.contains("WebView") ? S.t("تنتظر تحديث Android System WebView من متجر Play") : S.t("ما اشتغلت، وتقدر تختارها من إعدادات التلفزيون")), right(dp(12)));   // R-1002: one reason, the same as beside it
+        p.addView(fact(sa.urtv.home.R.drawable.ln_fast, endLook.apps, endLook.appsLine), right(dp(12)));
+        endLook.run();
         SideCol.fresh(page).addView(p, right(0));
     }
 
@@ -1010,6 +1047,7 @@ public class SetupActivity extends Activity {
             if (!usbShown && e != null && e.text.startsWith("تصحيح USB مطفأ")) dismissed = e;   // it is on now: the line that says it is off goes
         }
         show();   // a run started before this screen was opened (or while it was closed) is shown as it is now
+        if (endLook != null) endLook.run();   // the result page came back: its rows as they are now
     }
 
     /**
@@ -1061,6 +1099,7 @@ public class SetupActivity extends Activity {
         body.setVisibility(View.VISIBLE);
         longerBy = null;
         offers = null;
+        endLook = null;
         note = null;
         foot.removeAllViews();
         TextView dead = under(S.t("ريموتي ما يشتغل"));   // 4.4 (R-594): on every page of the setup, for a mouse too
@@ -1068,9 +1107,11 @@ public class SetupActivity extends Activity {
     }
 
     /** the page's big first line and the short one under it */
-    private void hero(String title, String line) {
+    private TextView hero(String title, String line) {
         page.title.setText(title);
-        if (!line.isEmpty()) add(text(line, 17, "Regular", DIM), dp(16));
+        TextView t = text(line, 17, "Regular", DIM);
+        if (!line.isEmpty()) add(t, dp(16));
+        return t;
     }
 
     /** a quiet button in the row under the words */
@@ -1137,12 +1178,13 @@ public class SetupActivity extends Activity {
     private View fact(int res, String big, String small) { return fact(res, big, text(small, 14, "Regular", DIM)); }
 
     /** an icon and what it says: a few words, and a shorter line or two under them */
-    private View fact(int res, String big, TextView... small) {
+    private View fact(int res, String big, TextView... small) { return fact(res, text(big, 17, "Medium", TEXT), small); }
+    private View fact(int res, TextView big, TextView... small) {
         LinearLayout r = row();
         r.setGravity(Gravity.CENTER_VERTICAL);
         r.addView(icon(res, 40, false), new LinearLayout.LayoutParams(dp(40), dp(40)));
         LinearLayout words = column();
-        words.addView(text(big, 17, "Medium", TEXT), right(0));
+        words.addView(big, right(0));
         for (TextView t : small) words.addView(t, right(0));
         r.addView(words, share(1, dp(16)));
         return r;
