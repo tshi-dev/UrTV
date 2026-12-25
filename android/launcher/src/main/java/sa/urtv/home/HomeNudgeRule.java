@@ -28,6 +28,15 @@ final class HomeNudgeRule {
     /** @param mouseAt when the first mouse move came (0: none)   @param keyed a key came to our home since it opened   @param refused «لاحقاً» was pressed on this offer */
     static boolean remoteDead(long mouseAt, boolean keyed, boolean refused, long now) { return mouseAt > 0 && !keyed && !refused && now - mouseAt >= MOUSE_ONLY_MS; }
 
+    /**
+     * R-1018 (the owner, 25 Dec 2026): most TVs come from 4.3.8, and one whose Home key still goes to its own home is asked once, on the same bar: open on UrTV? Nothing is switched by itself:
+     * «إيه» opens «إعداد تلفزيوني», which tries the remote first and gives the TV's home back alone. «لا» is for good, and so was a third «لاحقاً» in 4.3. Unanswered, the bar comes on three visits.
+     */
+    static final int OFFERS = 3, REFUSED = 99;
+
+    /** @param offered how many visits showed it, or {@link #REFUSED}   @param laterUntil the wait 4.3's «لاحقاً» left   @param untried no trial of our home was ever begun here (HomeTrust NONE) */
+    static boolean offer(boolean isDefaultHome, boolean untried, int offered, long laterUntil) { return !isDefaultHome && untried && offered >= 0 && offered < OFFERS && laterUntil != NEVER; }
+
     /** the first press */
     static long laterUntil(long now) { return laterUntil(now, 0); }
 }

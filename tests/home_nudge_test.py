@@ -40,8 +40,11 @@ if shutil.which("javac") and shutil.which("java"):   # R-978: the strip between 
         check("R-978: every case of the strip's room ran", "ALL PASS" in out, r.stderr + out[-200:])
 main = (HOME / "MainActivity.java").read_text(encoding="utf-8")
 tsv = (ROOT / "i18n/en/home.tsv").read_text(encoding="utf-8")
-check("4.4: the bar is built and asked from onResume, but it NEVER asks to make UrTV the home any more (not pushed; the settings' row stays the way in); «لاحقاً» still snoozes what it shows",
-      "buildHomeNudge(root);" in main and "updateHomeNudge(true);" in main and "HomeNudgeRule.show(isDefaultHome()" not in main and "isDefaultHome(), kids" not in main
+check("4.4: the bar is built and asked from onResume; it asks once whether the TV should open on UrTV (R-1018: most TVs come from 4.3.8), after what is wrong and the city, and switches nothing by itself; «لاحقاً» still snoozes what it shows",
+      "buildHomeNudge(root);" in main and "updateHomeNudge(true);" in main and "HomeNudgeRule.show(isDefaultHome()" not in main and "this::checkHomeOffer" in main
+      and "boolean askHome = homeAsk(show, kids, quiet);" in main and main.index("|| askCity || askDoctor;") < main.index("boolean askHome = homeAsk(") < main.index("boolean askWhatsNew = whatsNewAsk(")
+      and "if (nudgeIsHome) { homeDue = homeOnScreen = false; homeOffered(true); updateHomeNudge(false); return; }" in main
+      and "clockReads.execute(() -> {" in main.split("private void checkHomeOffer()", 1)[1][:300]
       and "sa.urtv.home.setup.SetupActivity.class" in main.split("private void buildHomeNudge", 1)[1][:2700] and "HomeNudgeRule.laterUntil(System.currentTimeMillis(), presses)" in main)
 check("its words are in the English table, and the bar is ONE short line in the top-centre slot (it never covers a card: the first version was a two-line card with a button under it)",
       all(w in tsv for w in ("خلّ تلفزيونك يفتح على UrTV\t", "لاحقاً\t")) and "lp(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, dp(30), 0, 0));" in main.split("private void buildHomeNudge", 1)[1][:6000]
