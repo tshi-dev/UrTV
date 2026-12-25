@@ -31,7 +31,7 @@ public final class Digits {
     @SuppressWarnings("deprecation")
     public static void reread(Context c) {
         SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_MULTI_PROCESS);
-        latin = sp.getBoolean("latin", false);
+        latin = sp.getBoolean("latin", S.en());
         clock24 = sp.getBoolean("clock24", false);
     }
 
@@ -39,7 +39,7 @@ public final class Digits {
     static void remember(Context c, ConfigSnapshot snap) {
         S.remember(c, snap);   // «اللغة» travels the same road (docs/ENGLISH.md)
         if (snap == null || snap.fragment == null) return;   // the screensaver is missing: what was known stays
-        boolean now = snap.latin(), now24 = snap.clock24();
+        boolean now = S.unheard() ? latin : snap.latin(), now24 = snap.clock24();   // R-1008: «١ of ٤» in the trial of a TV just set to English
         if (now == latin && now24 == clock24) return;
         latin = now;
         clock24 = now24;

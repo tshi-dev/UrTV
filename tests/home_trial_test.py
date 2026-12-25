@@ -23,7 +23,7 @@ code = lambda s: re.sub(r"/\*.*?\*/|//[^\n]*", "", s, flags=re.S)
 trial, act, runner, host = code(read("HomeTrial.java")), code(read("TrialActivity.java")), code(read("SetupRunner.java")), code(read("SetupHost.java"))
 check("the trial sends no key and never opens a screen by adb while the remote is asked", "keyevent" not in trial and "keyevent" not in act)
 check("a mouse cannot do a square: they take keys, and the start needs OK", "setOnClickListener" not in act.split("class Grid")[1].split("private int dp")[0] and "SystemClock.uptimeMillis() - okAt < OK_CLICK_MS" in act and "HomeTrial.LIVE.byMouse()" in act)
-check("every stage after the switch has the way out for a mouse", re.search(r'S\.t\("ريموتي ما يشتغل"\), v -> \{\s*long now = SystemClock\.uptimeMillis\(\);\s*if \(now - okAt < OK_CLICK_MS && now - shownAt < STRAY_MS\) return;[^\n]*\n\s*HomeTrial\.LIVE\.no\(\);', act) is not None)   # the one press that does not count is a key's (okAt), never a mouse's
+check("every stage after the switch has the way out for a mouse", re.search(r'S\.t\("رجّع الشاشة الأصلية"\), v -> \{\s*long now = SystemClock\.uptimeMillis\(\);\s*if \(now - okAt < OK_CLICK_MS && now - shownAt < STRAY_MS\) return;[^\n]*\n\s*HomeTrial\.LIVE\.no\(\);', act) is not None)   # the one press that does not count is a key's (okAt), never a mouse's
 check("the screensaver does not start over it", "PowerManager.SCREEN_BRIGHT_WAKE_LOCK" in read("SetupService.java"))   # the setup's service holds the screen for the whole run (fix7_test: no window flag of its own)
 check("every new user is offered the trial in the setup (the owner, 22 Dec 2026), or a downloaded UrTV never becomes the home; a TV of home-keep.txt is answered before it", "public boolean trialOffered(boolean tested) { return true; }" in host
       and "p.trial = !may && c.host.trialOffered(p.tested) && !c.engine.keepsOwnHome();" in runner and trial.index("c.engine.home()") < trial.index("h.trialOffered("))
@@ -97,7 +97,7 @@ check("passed, but the adb was gone before the timer was taken back: the apps ar
 check("a list that failed is not written as done, and the next setup does not say its apps are off", g("HALF").endswith("saidOff=false") and "safe" not in g("HALF").split()[0], g("HALF"))
 check("adb lost in the middle of the first list: the person is told to keep «تصحيح USB» on, every time", g("OWED").startswith("true "), g("OWED"))
 act = code(read("TrialActivity.java"))
-check("a stray OK of the squares does not say «ريموتي ما يشتغل» on the page after them; a mouse always does", "if (now - okAt < OK_CLICK_MS && now - shownAt < STRAY_MS) return;" in act and "HomeTrial.LIVE.no();" in act.split("STRAY_MS) return;")[1][:60], act.count("STRAY_MS"))
+check("a stray OK of the squares does not press «رجّع الشاشة الأصلية» on the page after them; a mouse always does", "if (now - okAt < OK_CLICK_MS && now - shownAt < STRAY_MS) return;" in act and "HomeTrial.LIVE.no();" in act.split("STRAY_MS) return;")[1][:60], act.count("STRAY_MS"))
 check("«السماح» without «دائماً»: the setup's own connection gives all back, and nothing stays owed (R-618)", g("ONCE") == "FAILED owed=false alarm=false off=0", g("ONCE"))
 check("the person gave the TV its own home back by hand after adb was gone: nothing owed, and the switch's record is closed too (R-620)", g("HAND").startswith("true "), g("HAND"))
 check("a TV that does not take the timer: no app goes off", g("NO_TIMER") == "DONE off=0 ours", g("NO_TIMER"))
@@ -130,7 +130,7 @@ check("the first OK after a mouse starts the trial, it is not spent on leaving t
 hook = code(read("SetupHook.java"))
 check("a Google TV that names its own home while ours holds the role: ours is the home, the wish for it stays after a passed trial",
       "ROLE_OURS.equals(sa.urtv.home.Extras.homeRole(c))) return true;" in hook[hook.index("static boolean oursIsDefault"):][:220])
-check("an OK too many while it asks for Home, or waits, does not say «ريموتي ما يشتغل»", "first = dead" not in act and "first = col.getChildAt(0);" in act)
+check("an OK too many while it asks for Home, or waits, does not press «رجّع الشاشة الأصلية»", "first = dead" not in act and "first = col.getChildAt(0);" in act)
 check("the page is back in front: the ten seconds of «another home came» start again", "HomeTrial.LIVE.back();" in act[act.index("void onResume()"):][:120] and "void back() { awayFor = -1; }" in trial)
 check("an arrow too many at the squares' edge stays there; under them the harmless button comes first",
       "if (!squares.move(way) && way == HomeTrial.Squares.DOWN) return super.dispatchKeyEvent(e);" in act and "grid.setNextFocusDownId(MORE);" in act and "more.setId(MORE);" in act)

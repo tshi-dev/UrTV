@@ -231,7 +231,7 @@ TCL: الإعدادات ← النظام ← حول ← إصدار نظام Andr
 تلفزيون أخف	A lighter TV
 نوقف التطبيقات الزايدة	We switch off the apps you don’t need
 ترجع متى ما بغيت	Go back anytime
-كل شي يرجع زي ما كان بضغطة	One press puts everything back as it was
+بضغطة، ولو ما اشتغل ريموتك ترجع وحدها	One press, or by itself if your remote doesn’t work
 جاهزين	All set
 تصحيح USB شغّال. إذا سألك التلفزيون عنه اختر السماح دائماً.	USB debugging is on. If the TV asks about it, choose Always allow.
 قبلها خطوة وحدة	One step first
@@ -310,7 +310,7 @@ TCL: الإعدادات ← النظام ← حول ← إصدار نظام Andr
 خلّصنا، وتركنا كم شي	Done, with a few things left as they were
 تقدر تطفي تصحيح USB الحين، والطريقة في التفاصيل.	You can turn off USB debugging now. The details show how.
 يلا نبدأ	Let’s start
-رجّعه زي ما كان	Put it back as it was
+رجّعه زي ما كان	Put it back
 التفاصيل والتقرير	Details and report
 ما اشتغلت، وتقدر تختارها من إعدادات التلفزيون	It isn’t on yet. You can choose it in the TV’s settings
 تنتظر تحديث Android System WebView من متجر Play	Waiting for an update of Android System WebView from the Play Store
@@ -330,7 +330,7 @@ TCL: الإعدادات ← النظام ← حول ← إصدار نظام Andr
 انقطع الواي فاي؟ اتصل به من إعدادات التلفزيون ← الشبكة.	Lost the Wi-Fi? Join it again in the TV’s settings → Network.
 تبي التلفزيون زي ما كان؟ شغّل تصحيح USB واضغط %s.	Want the TV as it was? Turn on USB debugging and press %s.
 ننتظرك %s	We’ll wait for you: %s
-ما خلصت التجربة؟ عادي، شاشتك ترجع زي ما كانت وحدها بعد %s	Didn’t get to the end? That’s fine, your own home comes back by itself in %s
+ريموتك ما يشتغل؟ لا تضغط شي، شاشتك الأصلية ترجع وحدها بعد %s	Remote not working? Don’t press anything, the TV’s own home comes back by itself in %s
 نجرّب ريموتك سوا	Let’s try your remote together
 اخترت تلفزيونك شاشة رئيسية. جرّب الريموت معه أول: الأسهم وزر اختيار وزر الرئيسية.	You chose UrTV as your home screen. Try the remote with it first: the arrows, OK and Home.
 بنخلي تلفزيونك الشاشة الرئيسية كم دقيقة، وتجرّب الريموت معه: الأسهم وزر اختيار وزر الرئيسية.	UrTV will be the home screen for a few minutes while you try the remote with it: the arrows, OK and Home.

@@ -123,6 +123,7 @@ public final class PairCommandShapes {
         "settings put global window_animation_scale N.N",
         "settings put secure accessibility_enabled N",
         "settings put secure enabled_accessibility_services 'P'",
+        "settings put secure enabled_accessibility_services 'P:P'",
         "settings put secure screensaver_components 'P$Inner'",
         "settings put secure screensaver_components 'P'",
         "settings put secure screensaver_default_component 'P'",

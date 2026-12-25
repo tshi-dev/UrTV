@@ -40,6 +40,14 @@ if shutil.which("javac") and shutil.which("java"):   # R-978: the strip between 
         check("R-978: every case of the strip's room ran", "ALL PASS" in out, r.stderr + out[-200:])
 main = (HOME / "MainActivity.java").read_text(encoding="utf-8")
 tsv = (ROOT / "i18n/en/home.tsv").read_text(encoding="utf-8")
+HS = Path(__file__).resolve().parents[1] / "android/launcher/src/main/java/sa/urtv/home"
+_host, _hook, _state, _main = ((HS / f).read_text(encoding="utf-8") for f in ("setup/SetupHost.java", "setup/SetupHook.java", "setup/HomeState.java", "MainActivity.java"))
+check("R-1018: whoever went through the setup, its undo or the way back to the TV's own home has answered: the bar does not ask again",
+      "HomeState.answered(app);" in _host.split("public void finished() {")[1][:80] and "HomeState.answered(c);" in _hook.split("public static void stockTaken(Context c) {")[1][:80]
+      and 'getSharedPreferences("home_nudge", Context.MODE_PRIVATE).edit().putInt("home_offer", 99)' in _state and 'NUDGE_PREFS = "home_nudge"' in _main
+      and "REFUSED = 99;" in (HS / "HomeNudgeRule.java").read_text(encoding="utf-8"))
+check("R-1018: it never takes the place of a notice already on the screen, nor the focus of someone who is moving",
+      "&& !whatsNewOnScreen && noticeOnScreen == null &&" in _main.split("private boolean homeAsk(")[1][:300] and "homeDue = true; updateHomeNudge(!keyedSinceHome);" in _main)
 check("4.4: the bar is built and asked from onResume; it asks once whether the TV should open on UrTV (R-1018: most TVs come from 4.3.8), after what is wrong and the city, and switches nothing by itself; «لاحقاً» still snoozes what it shows",
       "buildHomeNudge(root);" in main and "updateHomeNudge(true);" in main and "HomeNudgeRule.show(isDefaultHome()" not in main and "this::checkHomeOffer" in main
       and "boolean askHome = homeAsk(show, kids, quiet);" in main and main.index("|| askCity || askDoctor;") < main.index("boolean askHome = homeAsk(") < main.index("boolean askWhatsNew = whatsNewAsk(")
@@ -68,7 +76,7 @@ check("settings: «خلّ UrTV هي الشاشة الرئيسية» opens the la
       'row("خلّ UrTV هي الشاشة الرئيسية", isHome ? "✓ UrTV هو الشاشة الرئيسية"' in saver and '"sa.urtv.home.setup.SetupActivity"' in saver and "if (!isHome) openSetup(\"خلّ UrTV هي الشاشة الرئيسية\");" in saver
       and "android.intent.category.HOME" in (ROOT / "android/app/src/main/AndroidManifest.xml").read_text(encoding="utf-8"))
 # ---- 4.3.1 the city question: the same bar, one at a time
-tail = main.split("private void updateHomeNudge", 1)[1][:4600]
+tail = main.split("private void updateHomeNudge", 1)[1][:4900]
 cc = (HOME / "ControlCenter.java").read_text(encoding="utf-8")
 if shutil.which("javac") and shutil.which("java"):
     with tempfile.TemporaryDirectory() as tmp:

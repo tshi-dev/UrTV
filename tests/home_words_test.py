@@ -40,6 +40,8 @@ check("the photo is read on a thread, small, and a late answer for another photo
 check("R-1016: the photo is known again, never held: a trim that lets the home's photos go lets this one go too; and a scene has nothing of it over it, at once",
       "private java.lang.ref.WeakReference<Bitmap> photo" in shade and "photo == this.photo.get()" in shade and "private Bitmap photo" not in shade
       and main.count("scenesOn = true; wordsShade.none();") == 1 and "wordsShade.none();   // and what the last one asked for" in main)
+check("R-1026: the bar before the adhan is painted by those sums, again with the look and with the focus", main.count("paintAdhanBar();") == 2 and "adhanBar.setOnFocusChangeListener((v, focused) -> paintAdhanBar());" in main
+      and "paintAdhanBar();" in main.split("private void applyLook(boolean light)", 1)[1].split("\n    }\n", 1)[0])
 aside = main.split("private void aside(boolean open)", 1)[1].split("\n    }\n", 1)[0]
 check("R-1016: a notice measured while the home was small beside the look panel is measured again once it is whole", "if (!open) { nudgeFitOf = null; keepNudgeClear(); }" in aside and aside.index("root.setScaleY(s); whole.run(); return;") > 0)
 market = (HOME / "MarketsActivity.java").read_text(encoding="utf-8")
