@@ -48,6 +48,13 @@ final class PrayerFix {
         return out;
     }
 
+    /** R-1031: a correction is made for the country's own calculation: with another one chosen by hand it says nothing, and its Asr is not the Hanafi one */
+    static int[] forChoice(int[] fix, boolean byHand, boolean hanafi) {
+        if (byHand) return new int[PrayerAdj.COUNT];
+        if (hanafi) { fix = fix.clone(); fix[2] = 0; }
+        return fix;
+    }
+
     /** what goes to the page and the home: the person's own minutes where they set one (the setting on, not 0), the correction elsewhere */
     static int[] combine(boolean ownOn, int[] own, int[] fix) {
         int[] out = new int[PrayerAdj.COUNT];

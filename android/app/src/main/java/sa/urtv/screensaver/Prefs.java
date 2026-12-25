@@ -1002,7 +1002,8 @@ final class Prefs {
         java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT);
         f.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
         long t0 = System.currentTimeMillis();
-        return PrayerFix.forDay(PRAYER_FIX.value(), cityCountry(), city()[0], f.format(new java.util.Date(t0 + ZoneFix.offset(cityTz(), t0))));
+        return PrayerFix.forChoice(PrayerFix.forDay(PRAYER_FIX.value(), cityCountry(), city()[0], f.format(new java.util.Date(t0 + ZoneFix.offset(cityTz(), t0)))),
+            !PrayerMethod.AUTO.equals(prayerMethod()), "hanafi".equals(asr()));
     }
 
     /** the adj= of the fragment: the person's own minutes where set, the published correction elsewhere; nothing when both are none */

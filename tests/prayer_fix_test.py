@@ -46,6 +46,8 @@ else:
             check("another country: nothing", out.get("OTHER") == "[0, 0, 0, 0, 0]", out)
             check("held to 20, the sunrise never moved, half minutes not applied", out.get("CLAMP") == "[0, 0, 0, 20, 0]", out)
             check("no file or a broken one: nothing", out.get("NODOC") == "[0, 0, 0, 0, 0]" and out.get("BADDOC") == "[0, 0, 0, 0, 0]", out)
+            check("a correction is for the country's own calculation: not with another one chosen, and its Asr not with the Hanafi one", out.get("AUTO") == "[-2, 0, 3, 0, 5]"
+                  and out.get("BYHAND") == "[0, 0, 0, 0, 0]" and out.get("HANAFI") == "[-2, 0, 0, 0, 5]", out)
             check("the person's own minutes win for their prayer; the correction for the others", out.get("OWNON") == "[-2, 0, 0, 0, 2]", out)
             check("the setting off: the correction alone", out.get("OWNOFF") == "[-2, 0, 0, 0, 5]", out)
             check("the screen names only the corrections really applied", "الفجر" in out.get("APPLIEDON", "") and "العشاء" not in out.get("APPLIEDON", "")

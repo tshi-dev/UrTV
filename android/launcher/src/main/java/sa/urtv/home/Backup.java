@@ -130,7 +130,7 @@ public final class Backup {
         c.sendBroadcast(new Intent(Dock.CHANGED).setPackage(c.getPackageName()));   // the favourites, the order, the hidden apps
         c.sendBroadcast(new Intent(MainActivity.LOOK_CHANGED).setPackage(c.getPackageName()), MainActivity.LOOK_PERMISSION);   // the look, at once
         if (!home.isEmpty() || !taught.isEmpty()) Dock.tellExtras(c);   // the remote's buttons, to the add-on
-        if (!adhan.isEmpty() || saver.containsKey("cityName") || saver.containsKey("prayerMethod")) sa.urtv.home.tilawah.AdhanSync.reschedule(c);
+        if (!adhan.isEmpty() || saver.containsKey("cityName") || saver.containsKey("prayerMethod") || saver.containsKey("asr")) sa.urtv.home.tilawah.AdhanSync.reschedule(c);
         return left;
     }
 
