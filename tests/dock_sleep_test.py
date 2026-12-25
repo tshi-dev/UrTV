@@ -17,10 +17,10 @@ with open(fake, "w") as f:
 os.chmod(fake, 0o755)
 
 failed = 0
-def run(*args, gets="null", dump="", noextras="", dump_after=""):
+def run(*args, gets="null", gets2="null", dump="", noextras="", dump_after=""):
     open(log, "w").close()
     if os.path.exists(log + ".d"): os.remove(log + ".d")
-    r = subprocess.run(["bash", dock, *args], capture_output=True, text=True, env={**os.environ, "PY": fake, "SENT": log, "GETS": gets, "DUMP": dump, "NOEXTRAS": noextras, "DUMP_AFTER": dump_after, "URTV_RUN_DIR": os.path.join(tmp, "run")})
+    r = subprocess.run(["bash", dock, *args], capture_output=True, text=True, env={**os.environ, "PY": fake, "SENT": log, "GETS": gets, "GETS2": gets2, "DUMP": dump, "NOEXTRAS": noextras, "DUMP_AFTER": dump_after, "URTV_RUN_DIR": os.path.join(tmp, "run")})
     sent = open(log, encoding="utf-8").read().strip().split("\n")
     if sent and sent[0] == "pm list packages sa.urtv.extras": sent = sent[1:]   # 4.3.3: first, is «إضافات تلفزيونك» installed
     return r.returncode, r.stdout + r.stderr, sent
@@ -55,6 +55,9 @@ for cmd in ("extras-setup", "sleep-setup", "type-setup"):
 rc, out, sent = run("extras-setup", gets="")
 check("extras-setup: an empty answer (the TV did not say) is NOT «no service on»: stops with a !! line, nothing is put",
       rc == 1 and "!! enabled_accessibility_services: the TV did not say" in out and not any("settings put" in x for x in sent), (out, sent))
+rc, out, sent = run("extras-setup", gets="", gets2="0")
+check("extras-setup (R-1000): an empty list over an answered switch (Android 8 and 9, after an app with such a service was removed), asked twice: none is on, ours is turned on",
+      rc == 0 and sent[0] == sent[1] and sent[2] == "settings put secure enabled_accessibility_services '" + SVC + "'" and "did not say" not in out, (out, sent))
 rc, out, sent = run("extras-setup", gets="com.other/com.other.Svc")
 check("extras-setup: another accessibility service is kept, ours added after it",
       rc == 0 and sent[1] == "settings put secure enabled_accessibility_services 'com.other/com.other.Svc:" + SVC + "'", sent)

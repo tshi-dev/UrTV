@@ -43,6 +43,8 @@ public class SetupEngineRun {
         boolean makerNamesService;  // a maker's Android that writes the component; plain Android (every fake Google TV) writes only the label
         int refuseBinds;            // 4.4: how many times the TV refuses to bind «إضافات تلفزيونك» (a TCL's TclAppBoot); a put of the list with it is one try
         int extrasListPuts;
+        int emptyLists;   // R-1000: the list's question gets an empty answer this many times
+        boolean muteSettings;   // ... and every «settings get» says nothing at all
         // the Wi-Fi (read only by the setup): connected, how many networks are saved; lost when the wizard goes off (wifiGoesWithWizard)
         boolean wifiConnected = true, wifiGoesWithWizard, homeNotInFront, wifiSilent;
         int savedNetworks = 1;
@@ -200,6 +202,8 @@ public class SetupEngineRun {
             if (c.startsWith("appops get sa.urtv.home REQUEST_INSTALL_PACKAGES")) return appops.containsKey("REQUEST_INSTALL_PACKAGES") ? "REQUEST_INSTALL_PACKAGES: " + appops.get("REQUEST_INSTALL_PACKAGES") + "\n" : "No operations.\n";
             if (c.startsWith("appops set sa.urtv.home REQUEST_INSTALL_PACKAGES ")) { if (!appopRefused) appops.put("REQUEST_INSTALL_PACKAGES", c.substring(c.lastIndexOf(' ') + 1)); return ""; }
             if (c.startsWith("dumpsys webviewupdate")) return webview + "\n";
+            if (muteSettings && c.startsWith("settings get ")) return "\n";
+            if (c.equals("settings get secure enabled_accessibility_services") && emptyLists > 0) { emptyLists--; return "\n"; }
             if (c.startsWith("settings get ")) { String[] w = c.split(" "); return settings.getOrDefault(w[2] + "/" + w[3], "null") + "\n"; }
             if (c.startsWith("settings put ")) { String[] w = c.split(" "); settings.put(w[2] + "/" + w[3], w[4].replace("'", "")); if (c.contains("ExtrasA11yService")) extrasListPuts++; return ""; }
             if (c.startsWith("dumpsys accessibility")) return extrasBound() ? (makerNamesService ? "  Bound services:{Service[label=x, component=ComponentInfo{sa.urtv.extras/sa.urtv.home.ExtrasA11yService}]}\n" : "     Bound services:{Service[label=إضافات تلفزيونك, feedbackType[FEEDBACK_GENERIC], capabilities=1, eventTypes=TYPE_WINDOW_STATE_CHANGED, notificationTimeout=0, requestA11yBtn=false]}\n") : "  Bound services:{}\n";
@@ -716,6 +720,17 @@ public class SetupEngineRun {
         Set<String> xh = Collections.singleton("com.xgimi.home");
         line("PV " + HomeKeep.listed(kv, base, null) + " " + HomeKeep.listed(kv, hu, null) + " " + HomeKeep.listed(kv, rp, null) + " " + HomeKeep.listed(kv, vi, null) + " " + HomeKeep.listed(kv, v3, null)
             + " " + HomeKeep.listed(kv, base, xh) + " " + HomeKeep.listed(kv, bo, null) + " " + HomeKeep.listed(kv, new String[] {"", "", "", "", "", "", "", ""}, Collections.<String>emptySet()));
+        // R-1000: Android 8 and 9 leave an EMPTY list («», not «null») where an app with an accessibility service was removed: that is «none». Never read so when the TV did not say
+        final String A11Y = "secure/enabled_accessibility_services", OURS = sa.urtv.home.ExtrasWords.SERVICE;
+        FakeTv e8 = tv(); e8.installed.add("sa.urtv.extras"); e8.settings.put(A11Y, ""); e8.settings.put("secure/accessibility_enabled", "0"); Mem me8 = new Mem();
+        SetupEngine.Result r8 = engine(e8, me8, new Dead(), new ArrayList<>()).enableWatch();
+        line("E8 " + r8.status + " " + OURS.equals(e8.settings.get(A11Y)) + " " + e8.settings.get("secure/accessibility_enabled"));
+        FakeTv o8 = tv(); o8.installed.add("sa.urtv.extras"); o8.settings.put(A11Y, "com.example.keys/.Svc:" + OURS); o8.settings.put("secure/accessibility_enabled", "1"); o8.emptyLists = 2;
+        engine(o8, new Mem(), new Dead(), new ArrayList<>()).undo();   // read as «none», the undo would leave ours on
+        line("E8o " + o8.settings.get(A11Y));
+        FakeTv m8 = tv(); m8.installed.add("sa.urtv.extras"); m8.settings.put(A11Y, "com.example.keys/.Svc"); m8.muteSettings = true;
+        SetupEngine.Result mute8 = engine(m8, new Mem(), new Dead(), new ArrayList<>()).enableWatch();
+        line("E8m " + mute8.status + " " + m8.settings.get(A11Y) + " puts=" + (m8.count("settings put") + m8.count("settings delete")));
         line("S7 owns=" + se7.wizardOwnsWifi() + " refusal=" + (fo7.refusal == null ? "none" : "yes") + " wizardInPlan=" + fo7.packages.contains(WR) + " wizardOff=" + s7.off.contains(WR));
     }
 }
