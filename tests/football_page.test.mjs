@@ -452,7 +452,7 @@ const TOUR = { updated: '2026-11-04T03:00:00Z', names: { '4490': 'دوري ال�
   const liveLine = await p.evaluate(() => { const ev = { ...MP.detail, idEvent: 'x', strStatus: '2H', strProgress: '67', intHomeScore: '1', intAwayScore: '0', dateEvent: MP.detail.dateEvent, strTimestamp: new Date(Date.now() - 67 * 60000).toISOString().slice(0, 19) };
     const keep = MP.detail; MP.detail = ev; mpDetailRender(); const t = document.querySelector('#mp-detail .mdk').textContent + document.querySelector('#mp-detail .mdp h2').textContent; MP.detail = keep; mpDetailRender(); return t; });
   check('matches page: a live game reads its minute, and its prayers\' line does not say «تبدأ بعد…»', /الدقيقة/.test(liveLine) && !/تبدأ/.test(liveLine), liveLine);
-  check('matches page: a Latin club name is kept whole at its hyphen (non-breaking hyphen)', await p.evaluate(() => nbName('Shabab Al-Ahli Dubai') === 'Shabab Al\u2011Ahli Dubai' && nbName('Al-Hilal') === 'Al\u2011Hilal' && nbName('الأهلي') === 'الأهلي'));
+  check('matches page: a Latin club name is kept whole at its hyphen (a word joiner after the font\'s own hyphen)', await p.evaluate(() => nbName('Shabab Al-Ahli Dubai') === 'Shabab Al-\u2060Ahli Dubai' && nbName('Al-Hilal') === 'Al-\u2060Hilal' && nbName('الأهلي') === 'الأهلي'));
   // «شاهد على ثمانية»: only with a verified row for the competition AND the broadcaster's app installed; first, ringed by default; OK opens the app and adds nothing else
   const watchCase = async (installed, ev) => p.evaluate(([installed, ev]) => {
     window.__open = []; window.__rem = undefined; window.__fol = undefined; window.__unf = undefined;
