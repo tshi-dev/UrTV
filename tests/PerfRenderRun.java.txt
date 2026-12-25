@@ -1,0 +1,37 @@
+package sa.urtv.screensaver;
+
+import java.util.ArrayDeque;
+
+/** Filled by tests/perf_settings_test.py with SettingsActivity's own renderSoon and the first lines of its render: the builds of the list counted. */
+public final class PerfRenderRun {
+    static final class Root {
+        final ArrayDeque<Runnable> frame = new ArrayDeque<>();
+        void postOnAnimation(Runnable r) { frame.add(r); }
+        void removeCallbacks(Runnable r) { frame.remove(r); }
+        void nextFrame() { while (!frame.isEmpty()) frame.poll().run(); }
+    }
+    static final class android { static final class os { static final class SystemClock { static long now; static long uptimeMillis() { return now; } } } }
+    final Root root = new Root();
+    boolean gone; int builds;
+    boolean isFinishing() { return gone; }
+    boolean isDestroyed() { return gone; }
+@CODE@
+    private void render() {
+@HEAD@
+        builds++;
+    }
+    void say(String k) { System.out.println(k + "=" + builds); builds = 0; }
+    public static void main(String[] a) {
+        PerfRenderRun s = new PerfRenderRun();
+        for (int i = 0; i < 6; i++) s.renderSoon();
+        s.say("before-the-frame"); s.root.nextFrame(); s.say("six-answers");
+        s.renderSoon(); s.root.nextFrame(); s.say("a-later-answer");
+        s.render(); s.say("a-press"); s.root.nextFrame(); s.say("a-press-then");
+        s.renderSoon(); s.render(); s.root.nextFrame(); s.say("a-press-over-a-waiting-answer");
+        s.okHold.key(OkHold.CENTER, OkHold.DOWN, 0); s.renderSoon(); s.root.nextFrame(); s.say("while-ok-is-held");
+        if (s.okHold.key(OkHold.CENTER, OkHold.UP, 50)) s.render();
+        s.say("at-its-release");
+        s.renderSoon(); s.root.nextFrame(); s.say("and-after");
+        s.renderSoon(); s.gone = true; s.root.nextFrame(); s.say("closed-meanwhile");
+    }
+}

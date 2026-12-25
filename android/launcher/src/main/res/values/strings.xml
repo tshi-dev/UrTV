@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">تلاوة وأذان</string>
+    <string name="tagline">القرآن الكريم</string>
+    <string name="reciters">القرّاء</string>
+    <string name="stations">الإذاعات</string>
+    <string name="continue_listening">متابعة التلاوة</string>
+    <string name="continue_detail">سورة %1$s — %2$s</string>
+    <string name="surah_count">%1$s سورة</string>
+    <string name="choose_surah">اختر سورة</string>
+    <string name="live">بث مباشر</string>
+    <string name="haram_live">البث المباشر من الحرم</string>
+    <string name="haram_live_detail">يفتح صفحة القناة الرسمية في تطبيقها أو المتصفح</string>
+    <string name="haram_live_none">ما في تطبيق يفتح الرابط على هذا التلفزيون</string>
+    <string name="now_playing">يُتلى الآن</string>
+    <string name="buffering">جاري التحميل…</string>
+    <string name="no_connection">تعذر الاتصال</string>
+    <string name="retrying">انقطع البث، جاري إعادة المحاولة…</string>
+    <string name="sleep_timer">مؤقت النوم</string>
+    <string name="sleep_hint">سيتوقف الصوت بهدوء</string>
+    <string name="sleep_off">إيقاف المؤقت</string>
+    <string name="sleep_30">٣٠ دقيقة</string>
+    <string name="sleep_60">٦٠ دقيقة</string>
+    <string name="sleep_90">٩٠ دقيقة</string>
+    <string name="stop_now">إيقاف التشغيل الآن</string>
+    <string name="sleep_left">يتوقف بعد %1$s دقيقة</string>
+    <string name="hint_main">يمين/يسار بين الأقسام، اختيار للفتح، رجوع للواجهة</string>
+    <string name="hint_surah">اختيار يشغّل السورة، رجوع للقرّاء</string>
+    <string name="hint_player">اختيار: تشغيل/إيقاف، يمين/يسار: ١٠ ثوانٍ، أسفل مؤقت النوم، رجوع للقائمة</string>
+    <string name="hint_adhan">اختيار: إيقاف/تشغيل، أسفل مؤقت النوم، رجوع للقائمة</string>
+    <string name="back">رجوع</string>
+    <string name="stop">إيقاف</string>
+    <string name="play_pause">تشغيل أو إيقاف</string>
+    <string name="previous">السابق</string>
+    <string name="next">التالي</string>
+    <string name="sleep_icon">مؤقت النوم</string>
+    <string name="channel_name">التشغيل</string>
+
+    <!-- the adhan section -->
+    <string name="adhan">الأذان</string>
+    <string name="adhan_auto">الأذان التلقائي</string>
+    <string name="adhan_on">مفعّل</string>
+    <string name="adhan_off">متوقف</string>
+    <string name="adhan_voice">المؤذن</string>
+    <string name="adhan_voices">اختر المؤذن</string>
+    <string name="adhan_fajr_voice">مؤذن الفجر</string>
+    <string name="adhan_fajr_voices">اختر مؤذن الفجر</string>
+    <string name="adhan_short">أذان مختصر</string>
+    <string name="adhan_short_on">مفعّل، يتوقف بعد دقيقة</string>
+    <string name="adhan_short_off">متوقف، الأذان كاملًا</string>
+    <string name="adhan_takbir">تكبير فقط</string>
+    <string name="adhan_stopkey">إيقاف الأذان بأي زر</string>
+    <string name="adhan_stopkey_on">مفعّل، أي زر يوقف الأذان (ما عدا الصوت والطاقة)</string>
+    <string name="adhan_stopkey_off">متوقف، اضغط اختيار على شريط الأذان ويوقف</string>
+    <string name="adhan_saver_only">الأذان على شاشة التوقف فقط</string>
+    <string name="adhan_notice">تنبيه عند الأذان</string>
+    <string name="adhan_saver_at">شاشة التوقف وقت الأذان</string>
+    <string name="adhan_volume">صوت الأذان</string>
+    <string name="adhan_exact_title">قد يتأخر الأذان دقائق</string>
+    <string name="adhan_exact_detail">فعّل المنبّهات الدقيقة، اختيار يفتح الإعداد</string>
+    <string name="adhan_chosen">%1$s، الصوت المختار</string>
+    <string name="adhan_hint">اختيار يحفظه وتسمعه ١٢ ثانية، ورجوع يرجّعك. التسجيلات من أرشيف الإنترنت، ملكية عامة</string>
+</resources>

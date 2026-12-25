@@ -1,0 +1,252 @@
+package sa.urtv.screensaver;
+
+import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.TextView;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+
+/**
+ * Plays any game of GameDef (docs/GAME-ENGINE.md): one screen for every game of the engine, opened by the hub with the game's id. It draws the building blocks (choose, true or false, odd one
+ * out, order, type a word, fill the blank, match pairs, closest number, draw and guess, buzz, vote) with the kit's blocks and the phone cards of GamePhoneRoom, and keeps the rules in GameEngine
+ * (no Android). The phones are the players; the TV reads only the game it was opened for, from memory (GameReleaseStore.def), and a game that is not on closes the screen. Nothing is kept
+ * but the chips and the numbers of the items played (so they wait next time).
+ */
+public class EngineGameActivity extends PartyActivity {
+    private enum Screen { SETUP, LOBBY, ASK, REVEAL, BOARD, END }
+    static final long REVEAL_MS = 9_000, BOARD_MS = 6_000;
+    private static final String[] TABS_AR = {"أ", "ب", "ج", "د", "هـ", "و"}, TABS_EN = {"A", "B", "C", "D", "E", "F"};
+    private Screen screen = Screen.SETUP;
+    private GameDef.Def def; private GameEngine eng; private String[] sideNames = new String[0]; private int[] sideWho = new int[0];
+    private int teams; private List<int[]> strokes = new ArrayList<>(); private int strokeRev = -1; private boolean hinted;
+
+    @Override protected String lastId() { String g = getIntent() == null ? null : getIntent().getStringExtra("game"); return g == null ? null : "e:" + g; }   // the hub lists it as «e:game» (QuizGamesActivity): the focus finds it again
+    @Override protected String id() { String g = getIntent() == null ? null : getIntent().getStringExtra("game"); return "e-" + (g == null ? "none" : g); }
+    @Override protected String gameName() { return def == null ? "" : def.name.get(S.en()); }   // asked twice for the phones, once in each language
+    @Override protected boolean inPlay() { return screen == Screen.ASK || screen == Screen.REVEAL || screen == Screen.BOARD; }
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        def = GameReleaseStore.def(getIntent().getStringExtra("game"));
+        if (def == null) { finish(); return; }   // not on (or not a game the engine can run): there is nothing to show
+        chips = new GameChips();
+        if (def.teams) {
+            String[] t = {S.tv(ON_OFF[0]), num(2), num(3), num(4)};
+            chips.add("teams", S.t("الفرق"), t, 0);
+        }
+        remembered(soundChip(chips));
+    }
+    private void go(Screen s) { screen = s; mark(); redraw(); }
+    private String tab(int i) { return (en ? TABS_EN : TABS_AR)[i % 6]; }
+    private String q() { return eng.item().q.get(en); }
+
+    private void start() {
+        keep(); eng = null;
+        if (def.items.isEmpty()) { closePhones(); toast(S.t("قريبًا")); go(Screen.SETUP); return; }
+        String[] same = samePeople(); if (same != null) { begin(same); return; }   // «العب من جديد»
+        closePhones(); if (!openPhones()) { go(Screen.SETUP); return; }
+        phoneLobby = true; go(Screen.LOBBY);
+    }
+    private void startWithPhones() {
+        String[] in = takeSeats(def.minPlayers, def.maxPlayers, S.t("اللعبة تاخذ لاعبين أقل")); if (in != null) begin(in);
+    }
+    private void begin(String[] in) {
+        int n = in.length;
+        teams = def.teams && chips.get("teams") != null ? chips.picked("teams") == 0 ? 0 : chips.picked("teams") + 1 : 0;
+        if (teams > n) teams = 0;
+        names = in; who = cast(n, true);
+        try { eng = new GameEngine(def, def.items, n, teams, rnd, new HashSet<>(recent())); } catch (IllegalArgumentException e) { toast(S.t("قريبًا")); closePhones(); screen = Screen.SETUP; redraw(); return; }
+        sideNames = def.score.equals("bank") ? new String[] {S.t("الفريق كله")} : teams > 0 ? teamNames(teams) : names;
+        score = new GameScore(eng.sides); sideWho = GamePeople.table(teams > 0 ? chosenFaces("teams") : null, eng.sides, 0); if (eng.sides == n) for (int i = 0; i < n; i++) sideWho[i] = who[i][0];
+        toAsk();
+    }
+    private List<Integer> recent() { List<Integer> r = new ArrayList<>(); for (String s : GamePrefs.recent(this, id())) { try { r.add(Integer.parseInt(s)); } catch (NumberFormatException ignored) { } } return r; }
+    private void keep() { if (eng != null) { List<String> r = new ArrayList<>(); for (int i : eng.usedItems()) r.add(String.valueOf(i)); Collections.reverse(r); GamePrefs.remember(this, id(), r); } }
+    private void sync() { for (int i = 0; i < eng.sides; i++) { score.last[i] = eng.score[i] - score.points[i]; score.points[i] = eng.score[i]; } }
+    @Override protected void onPause() { super.onPause(); keep(); }
+
+    // ---------------------------------------------------------------- a round: what each phone is shown
+
+    private void toAsk() {
+        if (eng.phase == GameEngine.Phase.END) { toEnd(); return; }
+        strokes = new ArrayList<>(); strokeRev = -1; hinted = false;
+        GameDef.Item it = eng.item(); String[] opts;
+        for (int p = 0; p < eng.players; p++) {
+            switch (it.t) {
+                case "choose": case "odd": opts = new String[it.o.size()]; for (int i = 0; i < opts.length; i++) opts[i] = it.o.get(i).get(en); phones.room.card(p, GamePhoneRoom.PICK, "", q(), "", opts, range(opts.length), -1); break;
+                case "tf": phones.room.card(p, GamePhoneRoom.PICK, "", q(), "", new String[] {S.p("صح"), S.p("غلط")}, range(2), -1); break;
+                case "order": opts = new String[it.o.size()]; for (int k = 0; k < opts.length; k++) opts[k] = it.o.get(eng.shown()[k]).get(en); phones.room.card(p, GamePhoneRoom.ORDER, "", q(), S.p("من الأول إلى الأخير"), opts, null, -1); break;
+                case "pairs": {
+                    int n = it.pairs.size(); opts = new String[n]; StringBuilder left = new StringBuilder();
+                    for (int k = 0; k < n; k++) { opts[k] = it.pairs.get(eng.shown()[k])[1].get(en); left.append(k > 0 ? S.both(() -> S.sep()) : "").append(phoneNum(k + 1)).append(" ").append(it.pairs.get(k)[0].get(en)); }
+                    phones.room.card(p, GamePhoneRoom.ORDER, "", q(), S.p("اضغط ما يناسب كل واحد بالترتيب: %s", left.toString()), opts, null, -1); break;
+                }
+                case "word": case "blank": phones.room.card(p, GamePhoneRoom.TEXT, "", q(), "", new String[] {S.p("إجابتك")}, null, -1); break;
+                case "closest": phones.room.card(p, GamePhoneRoom.TEXT, "", q(), "", new String[] {it.unit.isEmpty() ? S.p("رقم") : it.unit}, null, 1); break;
+                case "draw":
+                    if (p == eng.drawer()) phones.room.card(p, GamePhoneRoom.DRAW, S.p("ارسم"), it.word.get(en), S.p("لا تكتب حروفًا ولا أرقامًا"), null, null, -1);
+                    else phones.room.card(p, GamePhoneRoom.TEXT, names[eng.drawer()], S.p("خمّن الرسمة"), "", new String[] {S.p("تخمينك")}, null, -1);
+                    break;
+                case "buzz": phones.room.card(p, GamePhoneRoom.ACT, "", q(), "", null, new int[] {GamePhoneRoom.ACT_BUZZ}, -1); break;
+                default: { int[] acts = new int[eng.players - 1]; int k = 0; for (int j = 0; j < eng.players; j++) if (j != p) acts[k++] = j; phones.room.card(p, GamePhoneRoom.PICK, "", q(), S.p("اختر اللاعب الأنسب"), names, acts, -1); }
+            }
+        }
+        turned(); go(Screen.ASK);
+    }
+    private static int[] range(int n) { int[] r = new int[n]; for (int i = 0; i < n; i++) r[i] = i; return r; }
+
+    private void toReveal() { if (eng.item().t.equals("draw")) strokes = phones.room.strokes(eng.drawer()); eng.reveal(); boolean any = false; for (int p = 0; p < eng.players; p++) any |= eng.rightOf(p); shown(any); }
+    private void shown(boolean right) { sync(); if (right) play(QuizSound.CHIME); phones.room.waitAll(S.p("شوفوا التلفزيون")); go(Screen.REVEAL); }
+    private void onward() { if (screen == Screen.REVEAL) { go(Screen.BOARD); return; } eng.next(); if (eng.phase == GameEngine.Phase.ASK) toAsk(); else toEnd(); }
+    private void toEnd() { keep(); play(QuizSound.FANFARE); if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون")); go(Screen.END); }
+    @Override protected void onEndRound() { if (eng != null) { eng.finish(); sync(); toEnd(); } }
+
+    // ---------------------------------------------------------------- what the phones send
+
+    private static int[] ints(String s) { String[] v = s.split(","); int[] r = new int[v.length]; for (int i = 0; i < v.length; i++) r[i] = Integer.parseInt(v[i].trim()); return r; }
+
+    @Override protected void onTick(long now) {
+        if (eng == null || !onPhones()) return;
+        long age = age(), total = eng.def.seconds * 1000L;
+        if (screen == Screen.ASK) {
+            GameDef.Item it = eng.item(); boolean changed = false;
+            if (it.t.equals("buzz")) {
+                if (eng.buzzer < 0) for (int p = 0; p < eng.players; p++) if (phones.room.reply(p) >= 0) { if (eng.buzz(p, age)) { speaker(p); changed = true; break; } }
+                if (age >= total && eng.buzzer < 0) { toReveal(); return; }
+                if (changed) redraw();
+            } else {
+                for (int p = 0; p < eng.players; p++) {
+                    if (eng.hasAnswered(p)) continue;
+                    Object a = null; String[] t = null;
+                    switch (it.t) {
+                        case "choose": case "odd": { int r = phones.room.reply(p); if (r >= 0) a = r; break; }
+                        case "tf": { int r = phones.room.reply(p); if (r >= 0) a = r == 0; break; }
+                        case "vote": { int r = phones.room.reply(p); if (r >= 0) a = r; break; }
+                        case "word": case "blank": case "draw": { t = p == eng.drawer() && it.t.equals("draw") ? null : phones.room.typed(p); if (t != null) a = t[0]; break; }
+                        case "closest": { t = phones.room.typed(p); if (t != null) { double v = GameEngine.parseNumber(t[0]); if (!Double.isNaN(v)) a = v; } break; }
+                        default: { t = phones.room.typed(p); if (t != null) try { a = ints(t[0]); } catch (RuntimeException e) { a = null; } }   // order and pairs
+                    }
+                    if (a != null && eng.answer(p, a, age)) { came(); changed = true; }
+                    else if (t != null) phones.room.again(p, it.t.equals("closest") ? S.p("اكتب رقم فقط") : "");   // not an answer: the phone writes again
+                }
+                if (it.t.equals("draw")) {
+                    int d = eng.drawer(), rev = phones.room.drawRev(d);
+                    if (rev != strokeRev) { strokeRev = rev; strokes = phones.room.strokes(d); if (board != null) board.set(strokes); }
+                }
+                boolean all = true; for (int p = 0; p < eng.players; p++) all &= eng.hasAnswered(p) || away(p) || it.t.equals("draw") && p == eng.drawer();   // a phone that left is not waited for
+                if (eng.allAnswered() || all || age >= total) { toReveal(); return; }
+                if (!hinted && clue(it)) { hinted = true; changed = true; }
+                if (changed) redraw();
+            }
+            if (bar != null) bar.set(Math.max(0, total - age));
+        } else if (screen == Screen.REVEAL && age >= REVEAL_MS || screen == Screen.BOARD && age >= BOARD_MS) onward();
+    }
+
+    /** the phone that pressed first speaks; the others wait, the host calls it right or wrong */
+    private void speaker(int p) {
+        for (int i = 0; i < eng.players; i++) phones.room.hold(i, i == p ? S.p("جاوب بصوت عالي") : S.p("الجواب عند %s", names[p]));
+        came();
+    }
+    private void judge(boolean ok) {
+        eng.judgeBuzz(ok);
+        if (eng.phase == GameEngine.Phase.REVEAL) { shown(ok); return; }
+        for (int i = 0; i < eng.players; i++) { if (eng.lockedOut(i)) phones.room.hold(i, S.p("جاوبت غلط، انتظر الباقين")); else phones.room.card(i, GamePhoneRoom.ACT, "", q(), "", null, new int[] {GamePhoneRoom.ACT_BUZZ}, -1); }
+        redraw();
+    }
+
+    @Override protected void onKey(boolean back, boolean ok, int dx, int dy) {
+        switch (screen) {
+            case SETUP: if (keySetup(chips, back, ok, dx, dy)) start(); return;
+            case LOBBY: if (back) { closePhones(); go(Screen.SETUP); } else if (ok) startWithPhones(); return;
+            case ASK:
+                if (back) { openPause(); return; }
+                if (eng.item().t.equals("buzz") && eng.buzzer >= 0) { if (ok) judge(true); else if (dy > 0) judge(false); return; }
+                if (ok) toReveal();
+                return;
+            case END: keyEnd(back, ok, dx, this::start, () -> { eng = null; go(Screen.SETUP); }); return;
+            default: if (back) openPause(); else if (ok) onward();
+        }
+    }
+
+    // ---------------------------------------------------------------- the screens
+
+    @Override protected void draw() {
+        bar = null; board = null;
+        switch (screen) {
+            case SETUP: setup(chips, S.t("افتح الغرفة")); break;
+            case LOBBY: drawPhoneLobby(def.minPlayers, def.maxPlayers); break;
+            case ASK: drawRound(false); break;
+            case REVEAL: drawRound(true); break;
+            case BOARD:
+                gameGround(); scores(S.t("الترتيب"), S.t("السؤال %s من %s", num(eng.index + 1), num(eng.total())), score, sideNames, sideWho, true, -1);
+                hints(S.t("اختيار"), eng.index + 1 >= eng.total() ? S.t("النتيجة النهائية") : S.t("السؤال الجاي"), S.t("رجوع"), S.t("إيقاف مؤقت")); break;
+            default: { int[][] w = new int[sideWho.length][]; for (int i = 0; i < w.length; i++) w[i] = new int[] {sideWho[i]}; finale(score, sideNames, w, null, sel); }
+        }
+    }
+    /** half of the time is over and the item has a clue */
+    private boolean clue(GameDef.Item it) { return eng.def.hints && it.hint != null && !it.t.equals("buzz") && age() > eng.def.seconds * 500L; }
+
+    /** a line on top (which question, then who was right), the question on its card with the time under it, the answers, and the players in a row when there is room */
+    private void drawRound(boolean reveal) {
+        GameDef.Item it = eng.item(); boolean buzz = it.t.equals("buzz"), spoke = buzz && eng.buzzer >= 0 && !reveal; int n = it.o == null ? 0 : it.o.size();
+        String meta = S.t("السؤال %s من %s", num(eng.index + 1), num(eng.total()));
+        if (it.t.equals("draw")) drawing(it, reveal); else {
+            gameGround(); String big = reveal ? result(it) : clue(it) ? S.t("تلميح: %s", it.hint.get(en)) : meta;
+            root.addView(text(big, fitLine(big, 48, reveal ? 1728 : 1180), GameLook.LAMP, true), at(reveal ? 1728 : 1180, 70, 96, 70));
+            if (!reveal && !buzz) { String s = it.t.equals("vote") ? S.t("صوّت %s من %s", num(eng.answeredCount()), num(eng.players)) : S.t("أجاب %s من %s", num(eng.answeredCount()), num(eng.players)); TextView t = text(s, fitLine(s, 44, 520), GameLook.WHITE, false); t.setGravity(Gravity.CENTER_VERTICAL | Gravity.END); t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_END); t.setSingleLine(true); root.addView(t, atEnd(530, 70, 96, 70)); }
+            String words = it.t.equals("blank") ? fill(q(), reveal, it) : q(); root.addView(card(words, 78, GameLook.CARD, 1728, 246, 2), at(1728, 246, 96, 146));
+            if (!reveal) time(96, 1728, 404, eng.def.seconds * 1000L);
+            switch (it.t) {
+                case "choose": case "odd": { String[] o = new String[n]; for (int i = 0; i < n; i++) o[i] = it.o.get(i).get(en); stamps(o, it.a, reveal); break; }
+                case "tf": stamps(new String[] {S.t("صح"), S.t("غلط")}, it.tf ? 0 : 1, reveal); n = 2; break;
+                case "order": case "pairs": list(it, reveal); n = it.t.equals("pairs") ? it.pairs.size() : n; break;
+                case "vote": if (reveal) { String[] v = new String[eng.players]; for (int i = 0; i < v.length; i++) v[i] = num(eng.votesFor(i)); people(all(), 96, 1728, 800, 300, GamePeople.CALM, p -> eng.topVoted().contains(p), null, v); } break;
+                case "buzz": if (spoke) { middleLine(S.t("جاوب صح؟"), 440); people(new int[] {eng.buzzer}, 96, 1728, 846, 300, GamePeople.THINK, p -> true, null, null); } else if (!reveal) middleLine(S.t("اضغطوا زر أنا في جوالاتكم، وأسرعكم يجاوب"), 540); else if (!it.answers.isEmpty()) answerCard(it.answers.get(0)); break;
+                default:   // word, blank, closest
+                    if (reveal) answerCard(it.t.equals("closest") ? digits(trim(it.num)) + (it.unit.isEmpty() ? "" : " " + it.unit) : it.answers.get(0)); else middleLine(it.t.equals("closest") ? S.t("اكتبوا الرقم من جوالاتكم") : S.t("اكتبوا الإجابة من جوالاتكم"), 540);
+            }
+            boolean room = n != 3 && n < 5 && !spoke && !(reveal && it.t.equals("vote"));   // three rows of answers leave no room for the people
+            if (room) row(p -> reveal ? eng.rightOf(p) : buzz ? !eng.lockedOut(p) : eng.hasAnswered(p));
+        }
+        hints(S.t("اختيار"), reveal ? S.t("الترتيب") : spoke ? S.t("صح") : S.t("كفاية، نشوف النتيجة"), spoke ? "▼" : S.t("رجوع"), spoke ? S.t("غلط") : S.t("إيقاف مؤقت"));
+    }
+    /** the statement of a blank: the dashed box, or the answer in its place once revealed */
+    private String fill(String s, boolean reveal, GameDef.Item it) { return reveal ? s.replace("___", it.answers.get(0)) : s; }
+    private void middleLine(String s, float y) { root.addView(centered(s, fitLine(s, 62, 1728), GameLook.WHITE, true), at(1728, 100, 96, y)); }
+    private void answerCard(String s) { root.addView(card(s, 120, GameLook.GOLD, 1728, 230, 1), at(1728, 230, 96, 470)); }
+
+    /** the answers: while asking all plain; revealed the right one saffron and the others pale */
+    private void stamps(String[] o, int right, boolean reveal) {
+        for (int i = 0; i < o.length; i++) {
+            float[] r = EngineLayout.rect(i, o.length);
+            root.addView(choice(tab(i), digits(o[i]), !reveal ? STAMP : i == right ? STAMP_RIGHT : STAMP_WRONG, r[2], r[3]), at(r[2], r[3], r[0], r[1]));
+        }
+    }
+    /** an order or a pairs item: the things as they were shown, numbered, and once revealed in the right order */
+    private void list(GameDef.Item it, boolean reveal) {
+        int n = it.t.equals("order") ? it.o.size() : it.pairs.size(); int[] sh = eng.shown();
+        for (int k = 0; k < n; k++) {
+            String s;
+            if (it.t.equals("order")) s = it.o.get(reveal ? k : sh[k]).get(en);
+            else s = reveal ? it.pairs.get(k)[0].get(en) + "  =  " + it.pairs.get(k)[1].get(en) : it.pairs.get(k)[0].get(en) + "      " + it.pairs.get(sh[k])[1].get(en);
+            float[] r = EngineLayout.rect(k, n);
+            root.addView(choice(it.t.equals("order") && !reveal ? tab(k) : num(k + 1), digits(s), STAMP, r[2], r[3]), at(r[2], r[3], r[0], r[1]));
+        }
+    }
+    private static String trim(double v) { return v == Math.rint(v) && Math.abs(v) < 1e15 ? String.valueOf((long) v) : String.valueOf(v); }
+    private void drawing(GameDef.Item it, boolean reveal) {
+        int d = eng.drawer(); paper(strokes);
+        if (reveal) { line(result(it), 48, GameLook.LAMP, 92, 80); root.addView(card(it.word.get(en), 110, GameLook.GOLD, ROOM, 230, 2), at(ROOM, 230, LEFT, 176)); }
+        else { line(S.t("الرسم عند %s", names[d]), 62, GameLook.LAMP, 78, 92); line(S.t("خمّنوا من جوالاتكم"), 42, GameLook.WHITE, 158, 64); people(new int[] {d}, LEFT, ROOM, scene.on() ? 470 : 330, 250, GamePeople.CALM, null, null, null); time(1004, ROOM, 922, eng.def.seconds * 1000L); }
+        guessers(d, p -> reveal ? eng.rightOf(p) : eng.hasAnswered(p), null);
+    }
+    /** after the round: who was right */
+    private String result(GameDef.Item it) {
+        List<Integer> r = new ArrayList<>(); for (int p = 0; p < eng.players; p++) if (eng.rightOf(p)) r.add(p);
+        return it.t.equals("vote") ? (eng.topVoted().isEmpty() ? S.t("ما أحد صوّت") : S.t("الأكثر: %s", names[eng.topVoted().get(0)])) : r.isEmpty() ? S.t("ما أحد جاوب صح") : S.t("جاوب صح: %s", join(r));
+    }
+}
