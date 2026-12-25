@@ -123,9 +123,9 @@ check("B2: a league table row's focus has a 6 px bar in the focus green at its s
       and "html[dir=ltr] .mpt li.f::before{right:auto;left:0}" in tpl)
 start, allapps, icons = text(SAVER / "StartActivity.java"), text(HOME / "AllAppsActivity.java"), text(HOME / "IconEditorActivity.java")
 settings = text(SAVER / "SettingsActivity.java")
-check("B3: «ابدأ بـ», «كل التطبيقات», the icon editor and «تركيبات مقترحة» take the look's panel, line and focus, not white on a light page",
+check("B3: «ابدأ بـ», «كل التطبيقات», the icon editor and «تركيبات مقترحة» take the look's panel and focus, not white on a light page",
       "0x14FFFFFF" not in start and "0x26FFFFFF" not in start and "bg.setColor(look.panel);" in start
-      and "0xE6FFFFFF" not in allapps and "on.setStroke(Math.max(2, dp(2)), look.focus);" in allapps
+      and "0xE6FFFFFF" not in allapps and allapps.count("on.setColor(look.focus);") == 2 and allapps.count("setTextColor(ink(") == 2
       and not re.search(r"0x(24|26|40|4D|E6)FFFFFF", icons) and "0xF2161210" not in settings)
 
 # ---- rc7 (the tester's rc5 round): a page in the soft dark is the slate, not the photo's tint; the games follow «الإضاءة» until the person chose

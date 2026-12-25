@@ -60,7 +60,7 @@ final class PinPrompt {
         root.setGravity(Gravity.CENTER_VERTICAL);
         root.setPadding(dp(a, 28), dp(a, 28), dp(a, 28), dp(a, 28));
         PinUi.look(a);   // the glass look of now
-        root.setBackground(PinUi.panel(a, PinUi.BG, PinUi.LINE));
+        root.setBackground(PinUi.panel(a, PinUi.BG, 0));
         LinearLayout keypad = new LinearLayout(a);
         keypad.setOrientation(LinearLayout.VERTICAL);
         keypad.setClipChildren(false);

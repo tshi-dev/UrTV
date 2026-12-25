@@ -407,8 +407,7 @@ public final class IconEditorActivity extends Activity {
         } else fill = new View(this);
         GradientDrawable g = new GradientDrawable();
         g.setCornerRadius(dp(6));
-        g.setColor(c == 0 ? look.panel : c);   // the theme family (design review B3): the look's panel and line, seen in light too
-        g.setStroke(Math.max(1, dp(1)), look.line);
+        g.setColor(c == 0 ? GlassStyle.lit(look.panel, look.line) : c);   // the theme family (design review B3): the look's panel, seen in light too
         fill.setBackground(g);
         box.addView(fill, new FrameLayout.LayoutParams(dp(c == 0 ? 64 : 40), dp(40)));
         box.setOnClickListener(v -> { colour = c; render(); });
@@ -425,8 +424,7 @@ public final class IconEditorActivity extends Activity {
         t.setMinHeight(dp(44));
         GradientDrawable rest = new GradientDrawable(), on = new GradientDrawable();
         rest.setCornerRadius(dp(8));
-        rest.setColor(look.panel);   // the theme family (design review B3): 14 % white vanished on the light look
-        rest.setStroke(Math.max(1, dp(1)), look.line);
+        rest.setColor(GlassStyle.lit(look.panel, look.line));   // the theme family (design review B3): 14 % white vanished on the light look
         on.setCornerRadius(dp(8));
         on.setColor(look.focus);
         StateListDrawable s = new StateListDrawable();
@@ -438,13 +436,13 @@ public final class IconEditorActivity extends Activity {
         return t;
     }
 
-    /** a light frame while focused (and while the preview moves the image: activated) */
+    /** the focus: the look's solid block behind the picture or the colour (and in the accent while the preview moves the image: activated) */
     private StateListDrawable frame(int radius) {
         GradientDrawable on = new GradientDrawable(), act = new GradientDrawable();
         on.setCornerRadius(radius);
-        on.setStroke(Math.max(2, dp(3)), look.focus);   // the look's focus colour: ink in light, white in dark
+        on.setColor(look.focus);   // the look's focus colour: ink in light, white in dark
         act.setCornerRadius(radius);
-        act.setStroke(Math.max(2, dp(3)), look.accent);
+        act.setColor(look.accent);
         StateListDrawable s = new StateListDrawable();
         s.addState(new int[] {android.R.attr.state_activated}, act);
         s.addState(new int[] {android.R.attr.state_focused}, on);

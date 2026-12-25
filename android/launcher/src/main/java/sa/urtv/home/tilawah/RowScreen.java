@@ -135,7 +135,7 @@ abstract class RowScreen extends Activity {
         android.widget.LinearLayout head = (android.widget.LinearLayout) title.getParent();
         android.util.DisplayMetrics m = getResources().getDisplayMetrics();
         int gap = Math.round(20 * m.density), sides = ((View) head.getParent()).getPaddingLeft() + ((View) head.getParent()).getPaddingRight();
-        boolean beside = title.getPaint().measureText(title.getText().toString()) + gap + tagline.getPaint().measureText(tagline.getText().toString()) + 2 * m.density <= m.widthPixels - sides;
+        boolean beside = title.getPaint().measureText(title.getText().toString()) + gap + android.text.Layout.getDesiredWidth(tagline.getText(), tagline.getPaint()) + 2 * m.density <= m.widthPixels - sides;
         head.setOrientation(beside ? android.widget.LinearLayout.HORIZONTAL : android.widget.LinearLayout.VERTICAL);
         android.widget.LinearLayout.LayoutParams lp = (android.widget.LinearLayout.LayoutParams) tagline.getLayoutParams();
         lp.setMarginStart(beside ? gap : 0);
@@ -145,7 +145,7 @@ abstract class RowScreen extends Activity {
     private void show(int focus) {
         Page p = pages.get(pages.size() - 1);
         title.setText(p.title());
-        tagline.setText(p.tagline());
+        tagline.setText(LevelBar.drawn(p.tagline()));
         placeLine();
         hint.setText(hintText());
         rows.clear();
@@ -211,7 +211,7 @@ abstract class RowScreen extends Activity {
             LayoutInflater inf = LayoutInflater.from(parent.getContext());
             if (row.header) {
                 TextView h = (TextView) (convert != null ? convert : inf.inflate(R.layout.item_header, parent, false));
-                h.setText(Ui.line(row.title));
+                h.setText(LevelBar.drawn(Ui.line(row.title)));
                 h.setSingleLine(false);
                 h.setTypeface(Ui.font(RowScreen.this, "Thmanyah-Medium.otf"));
                 if (row.warn) h.setTextColor(WARN); else h.setTextColor(getColorStateList(R.color.gold));
@@ -220,8 +220,8 @@ abstract class RowScreen extends Activity {
             View v = convert != null ? convert : inf.inflate(R.layout.item_row, parent, false);
             reset(v);
             TextView name = v.findViewById(R.id.name), detail = v.findViewById(R.id.detail);
-            name.setText(Ui.line(row.title));
-            detail.setText(Ui.line(row.detail == null ? "" : row.detail));
+            name.setText(LevelBar.drawn(Ui.line(row.title)));
+            detail.setText(LevelBar.drawn(Ui.line(row.detail == null ? "" : row.detail)));
             detail.setVisibility(row.detail == null || row.detail.isEmpty() ? View.GONE : View.VISIBLE);
             name.setTypeface(Ui.font(RowScreen.this, "Thmanyah-Medium.otf"));
             detail.setTypeface(Ui.font(RowScreen.this, "Thmanyah-Light.otf"));

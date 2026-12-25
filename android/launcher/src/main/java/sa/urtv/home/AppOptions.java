@@ -64,7 +64,6 @@ final class AppOptions {
         GradientDrawable bg = new GradientDrawable();
         bg.setCornerRadius(px(BOX_RADIUS, d));
         bg.setColor(dialog);
-        bg.setStroke(Math.max(1, px(0.5f, d)), l.line);
         box.setBackground(bg);
 
         final PopupWindow[] pw = new PopupWindow[1];

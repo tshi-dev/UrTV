@@ -243,8 +243,8 @@ check("R-837: the value's box is measured for the new text in full letters, neve
       "if (valueView.getParent() != null) valueView.setLayoutParams(room(valueView, v));" in setv and "addView(value, room(value, item.value));" in cc
       and "full.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, VALUE_SP," in cc and "Math.min(t.getMaxWidth(), (int) Math.ceil(full.measureText(v)) + 2), -1)" in cc
       and "value.setMaxWidth(Math.max(left, " in cc and 'S.t("جاري القياس")' in cc and "…" not in text.split("static String outputLabel(")[1].split("private static boolean hasSpeaker")[0])
-check("R-838: the panel's border is solid: what stands behind its edge (the tvOS look's weather card) does not show in it as a line",
-      "bg.setStroke(dp(1), GlassStyle.over(LINE, PANEL));" in cc and "setStroke(dp(1), LINE)" not in cc)
+check("R-838, R-968: the panel has no border at all (what stood behind its edge, the tvOS look's weather card, showed in it as a line), and no line between its rows",
+      "bg.setStroke(" not in cc and not re.search(r"\bLINE\b", cc) and cc.count(".setStroke(") == 3)
 main_src = (ROOT / "android/launcher/src/main/java/sa/urtv/home/MainActivity.java").read_text(encoding="utf-8")
 check("the tray's scroll does no avoidable work per step: the name row's fade starts only when it changes, the Wi-Fi mark is touched only when it changes",
       "if (nameShown != inBar || (!inBar && nameRow.getAlpha() > 0f && !nameHiding)) {" in main_src and "if (netShown == (online ? 1 : 0) && netInk == ink) return;" in main_src)

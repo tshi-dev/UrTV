@@ -10,8 +10,8 @@
 /* 4.4 «نسخة احتياطية» from the phone: its own small page. «نزّل النسخة» saves the TV's settings as a file on the phone (/api/backup); «رجّع نسخة»
    sends a file back (/api/restore, raw bytes) and the TV shows what changes for the person to confirm with the remote: nothing is written from here.
    The QR of «نسخة احتياطية» on the TV opens /b#token and pairs as the main page does; a phone already paired comes with its session. */
-:root { --bg:#1e2126; --card:rgba(42,46,53,.92); --line:rgba(255,255,255,.12); --acc:#d6af6b; --text:#eef0f2; --dim:#c4c9d0; --ink:#1e2126; --bad:#ff8a80 }
-:root[data-theme="light"] { --bg:#ecedef; --card:#fff; --line:rgba(80,60,20,.13); --acc:#8d6220; --text:#14161a; --dim:#3a3e46; --ink:#fff; --bad:#b3261e }
+:root { --bg:#1e2126; --tile:rgba(255,255,255,.1); --card:rgba(42,46,53,.92); --acc:#d6af6b; --text:#eef0f2; --dim:#c4c9d0; --ink:#1e2126; --bad:#ff8a80 }
+:root[data-theme="light"] { --bg:#ecedef; --tile:rgba(20,22,26,.07); --card:#fff; --acc:#8d6220; --text:#14161a; --dim:#3a3e46; --ink:#fff; --bad:#b3261e }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 @font-face{font-family:'Thmanyah';font-weight:400;font-display:swap;src:url(/fonts/Thmanyah-Regular.woff2) format("woff2")}
 html,body{margin:0;color:var(--text);background:var(--bg);font:16px/1.45 'Thmanyah',system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
@@ -19,10 +19,10 @@ body{max-width:560px;margin:0 auto;padding:24px 16px calc(32px + env(safe-area-i
 h1{font-size:24px;margin:16px 0 4px}
 p{margin:8px 0;color:var(--dim);font-size:14px}
 .hidden{display:none !important}
-.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:14px 0}
+.box{background:var(--card);border-radius:18px;padding:14px 16px;margin:14px 0}
 .box b{display:block;font-size:17px;margin-bottom:4px}
 button.main,label.main{display:block;width:100%;text-align:center;min-height:56px;line-height:56px;background:var(--acc);color:var(--ink);font:inherit;font-weight:700;border:0;border-radius:16px;margin:12px 0 4px;cursor:pointer}
-label.alt{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+label.alt{background:var(--tile);color:var(--acc)}
 input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 #state{font-weight:700;color:var(--text);min-height:1.5em}
 #state.bad{color:var(--bad)}

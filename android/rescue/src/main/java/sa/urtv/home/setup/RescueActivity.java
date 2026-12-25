@@ -55,18 +55,16 @@ public class RescueActivity extends Activity {
     /** the theme family's colours (docs/design/THEME.md): the default, the soft dark */
     static final sa.urtv.home.Theme.Colors T = sa.urtv.home.Theme.of(sa.urtv.home.Theme.DEFAULT_LIGHT);
 
-    /** a button of the theme family: the glass at rest with its hairline, the solid focus fill and its ink while focused (as the home's GlassPaint.card) */
+    /** a button of the theme family: the glass at rest, the solid focus fill and its ink while focused (as the home's GlassPaint.card) */
     static void themed(TextView b) {
         float d = b.getResources().getDisplayMetrics().density;
         GradientDrawable g = new GradientDrawable();
         g.setCornerRadius(Math.round(sa.urtv.home.Theme.RADIUS_BUTTON_DP * d));
         g.setColor(T.button);
-        g.setStroke(Math.max(1, Math.round(d)), T.line);
         b.setBackground(g);
         b.setTextColor(T.text);
         b.setOnFocusChangeListener((v, has) -> {
             g.setColor(has ? T.focus : T.button);
-            g.setStroke(Math.max(1, Math.round(d)), has ? T.focus : T.line);
             b.setTextColor(has ? T.onFocus : T.text);
         });
     }
@@ -76,7 +74,6 @@ public class RescueActivity extends Activity {
         // 4.4 (the owner: «ONE BOX for everything»): the same box as UrTV's setup (sa.urtv.home.Box, copied in), its words read before the button
         GradientDrawable face = new GradientDrawable();
         face.setColor(T.box);   // the theme family (docs/design/THEME.md): the soft dark, as every app by default; the rescue has no switch of its own
-        face.setStroke(Math.max(1, dp(1)), T.line);
         face.setCornerRadius(dp(sa.urtv.home.Theme.RADIUS_BOX_DP));
         sa.urtv.home.Box page = sa.urtv.home.Box.make(this, face, T.text, T.sub, Typeface.DEFAULT_BOLD, View.LAYOUT_DIRECTION_RTL);
         page.page.setBackgroundColor(T.page);

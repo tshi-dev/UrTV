@@ -10,9 +10,9 @@
 /* 4.3 «صوري» from the phone: its own page (the main phone page keeps its 64 KB). Each photo is drawn again on the phone at 1920 px at most and
    sent as a new JPEG: the camera's data (where and when it was taken) is not in it, and the TV refuses a file that still has it. Only a phone
    the owner allowed (the session of the main page) can send one. «اللغة» English: the TV sends <html lang="en"> and the words below switch. */
-:root { --bg:#1e2126; --card:rgba(42,46,53,.92); --line:rgba(255,255,255,.1); --acc:#d6af6b; --text:#eef0f2; --dim:#c4c9d0; --ink:#1e2126; --tile:rgba(255,255,255,.07) }
+:root { --bg:#1e2126; --card:rgba(42,46,53,.92); --acc:#d6af6b; --text:#eef0f2; --dim:#c4c9d0; --ink:#1e2126; --tile:rgba(255,255,255,.1) }
 /* the theme family (docs/design/THEME.md): the soft dark whatever the phone is set to; light only by the person's switch (urtvTheme) */
-:root[data-theme="light"] { --bg:#ecedef; --card:#fff; --line:rgba(80,60,20,.13); --acc:#8d6220; --text:#14161a; --dim:#3a3e46; --ink:#fff; --tile:#fff }
+:root[data-theme="light"] { --bg:#ecedef; --card:#fff; --acc:#8d6220; --text:#14161a; --dim:#3a3e46; --ink:#fff; --tile:rgba(20,22,26,.07) }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 @font-face{font-family:'Thmanyah';font-weight:400;font-display:swap;src:url(/fonts/Thmanyah-Regular.woff2) format("woff2")}
 html,body{margin:0;color:var(--text);background:var(--bg);font:16px/1.45 'Thmanyah',system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
@@ -25,12 +25,12 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 #state{font-weight:700;color:var(--text);min-height:1.5em}
 a{color:var(--acc)}
 /* 4.4 a photo with its mask (docs/OWN-PHOTO-MASK.md): the clock behind the person's own photo */
-.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-top:18px}
+.box{background:var(--card);border-radius:18px;padding:14px 16px;margin-top:18px}
 .box h2{font-size:18px;margin:0 0 4px}
-label.sec{display:block;text-align:center;min-height:50px;line-height:50px;border:1.5px solid var(--acc);color:var(--acc);font-weight:700;border-radius:16px;margin:12px 0 6px;cursor:pointer}
+label.sec{display:block;text-align:center;min-height:50px;line-height:50px;background:var(--tile);color:var(--acc);font-weight:700;border-radius:16px;margin:12px 0 6px;cursor:pointer}
 button.sec,button.main{display:block;width:100%;font:inherit;font-weight:700;border-radius:16px;min-height:50px;margin:10px 0 4px;cursor:pointer}
-button.main{background:var(--acc);color:var(--ink);border:0}button.sec{background:none;color:var(--acc);border:1.5px solid var(--acc)}
-.note{font-size:13px;border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+button.main{background:var(--acc);color:var(--ink);border:0}button.sec{background:var(--tile);color:var(--acc);border:0}
+.note{font-size:13px;margin-top:12px;padding-top:10px}
 .pair{display:flex;gap:10px;margin:12px 0}.pair div{flex:1;min-width:0}.pair canvas{width:100%;border-radius:10px;display:block;background:#000}
 .pair small{display:block;text-align:center;font-size:13px;color:var(--dim)}
 #mchecks p{margin:4px 0}.ok::before{content:'✓ ';color:var(--acc);font-weight:700}.bad{color:#e0645a}.bad::before{content:'✗ ';font-weight:700}
@@ -38,8 +38,8 @@ button.main{background:var(--acc);color:var(--ink);border:0}button.sec{backgroun
 /* 4.4: the photos already on the TV, each with «حذف» */
 #onTv h2{font-size:18px;margin:24px 0 8px}
 #grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.ph{background:var(--tile);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
-.ph img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--line)}
+.ph{background:var(--tile);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.ph img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--tile)}
 .ph button{min-height:40px;border:0;background:transparent;color:#d9534f;font:inherit;font-size:14px;cursor:pointer}
 </style>
 </head>

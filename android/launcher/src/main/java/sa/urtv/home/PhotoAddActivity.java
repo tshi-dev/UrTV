@@ -190,8 +190,7 @@ public final class PhotoAddActivity extends Activity {
                 box.setPadding(dp(4), dp(4), dp(4), dp(4));
                 GradientDrawable g = new GradientDrawable();
                 g.setCornerRadius(dp(14));
-                g.setColor(look.panel);
-                g.setStroke(Math.max(1, dp(1)), look.line);
+                g.setColor(GlassStyle.lit(look.panel, look.line));
                 box.setBackground(g);
                 box.setClipToOutline(true);   // the photo has the card's round corners
                 img = new ImageView(PhotoAddActivity.this);

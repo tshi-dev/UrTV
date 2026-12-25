@@ -423,7 +423,7 @@ public class CardsActivity extends MiniPage {
 
         void dress() {
             boolean has = hasFocus();
-            android.graphics.drawable.GradientDrawable d = GlassPaint.fill(CardsActivity.this, has ? look.focus : look.panel, 0, at == tab && !has ? look.sub : 0);
+            android.graphics.drawable.GradientDrawable d = GlassPaint.fill(CardsActivity.this, has ? look.focus : at == tab ? GlassStyle.chosen(look) : look.panel, 0, 0);
             d.setCornerRadius(px(24));
             setBackground(d);
             setTextColor(has ? look.onFocus : at == tab ? look.text : look.sub);

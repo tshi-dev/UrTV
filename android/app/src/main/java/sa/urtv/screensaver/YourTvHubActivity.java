@@ -204,7 +204,7 @@ public class YourTvHubActivity extends Activity {
         v.setText(Words.of(live(w[0])));
         if ("matches".equals(w[0])) nextMatchLine(v);
         v.setTextColor(look.sub);
-        v.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+        v.setTextSize(TypedValue.COMPLEX_UNIT_SP, large() ? 15 : 18);
         v.setTypeface(font("Thmanyah-Regular"));
         v.setTextDirection(Dir.text());
         LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(-2, -2);

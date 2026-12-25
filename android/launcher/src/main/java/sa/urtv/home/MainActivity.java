@@ -1148,7 +1148,7 @@ public class MainActivity extends Activity {
             @Override public void focus(View target, boolean has) {   // «المهام» on the card takes the focus like a pill
                 if (has) { lastFocusedId = target.getId(); glideTo(0); fadeGlow(1f); }
             }
-            @Override public void open() {   // OK: the list, with the focus on «🎤 تكلّم» so one more OK starts the voice adding
+            @Override public void open() {   // OK: the list, with the focus on «تكلّم» so one more OK starts the voice adding
                 launchGuarded(ParentalPolicy.CARD_TASKS, new Intent(MainActivity.this, TasksActivity.class).putExtra(TasksActivity.EXTRA_MIC, true), S.t("المهام"));
             }
             @Override public void markets() {   // OK on the stocks card: «الأسواق» («محفظتي» there has its own lock)
@@ -5072,13 +5072,13 @@ public class MainActivity extends Activity {
 
     /** «تغيير الأيقونة» (IconEditorActivity); the bar is made again when it saved */
     private void editIcon(String pkg) {
-        try { startActivityForResult(new Intent(this, IconEditorActivity.class).putExtra(IconEditorActivity.PKG, pkg).putExtra(IconEditorActivity.LOOK, lookNow).putExtra(IconEditorActivity.LIGHT, lightNow), REQ_ICON); }
+        try { startActivityForResult(new Intent(this, IconEditorActivity.class).putExtra(IconEditorActivity.PKG, pkg).putExtra(IconEditorActivity.LOOK, lookNow).putExtra(IconEditorActivity.LIGHT, lightNow || ownLight()), REQ_ICON); }
         catch (RuntimeException e) { android.util.Log.w("UrTVHome", "icon editor", e); }
     }
 
     /** the glass window of every app (AllAppsActivity); the app chosen there opens here, through its own tile (the family lock, kids mode, the same launch) */
     private void openAllApps() {
-        try { startActivityForResult(new Intent(this, AllAppsActivity.class).putExtra(AllAppsActivity.LOOK, lookNow).putExtra(AllAppsActivity.LIGHT, lightNow), REQ_ALL_APPS); }
+        try { startActivityForResult(new Intent(this, AllAppsActivity.class).putExtra(AllAppsActivity.LOOK, lookNow).putExtra(AllAppsActivity.LIGHT, lightNow || ownLight()), REQ_ALL_APPS); }
         catch (RuntimeException e) { android.util.Log.w("UrTVHome", "all apps", e); }
     }
 

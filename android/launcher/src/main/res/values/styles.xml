@@ -24,6 +24,8 @@
         <item name="gWarn">#FFC2B3</item>
         <item name="gPanel">#8C2A2E35</item>
         <item name="gLine">#29FFFFFF</item>
+        <item name="gTile">#95474B51</item>
+        <item name="gChosen">#3DFFFFFF</item>
         <item name="gDialogSolid">#25292F</item>
         <item name="gFocus">#F2EEF0F2</item>
         <item name="gOnFocus">#1E2126</item>
@@ -38,6 +40,8 @@
         <item name="gWarn">#FFC2B3</item>
         <item name="gPanel">#8C2A2E35</item>
         <item name="gLine">#29FFFFFF</item>
+        <item name="gTile">#95474B51</item>
+        <item name="gChosen">#3DFFFFFF</item>
         <item name="gDialogSolid">#25292F</item>
         <item name="gFocus">#F2EEF0F2</item>
         <item name="gOnFocus">#1E2126</item>
@@ -52,6 +56,8 @@
         <item name="gWarn">#8E2A10</item>
         <item name="gPanel">#9EFFFFFF</item>
         <item name="gLine">#1F14161A</item>
+        <item name="gTile">#A4E9E9E9</item>
+        <item name="gChosen">#3314161A</item>
         <item name="gDialogSolid">#FCFCFD</item>
         <item name="gFocus">#F214161A</item>
         <item name="gOnFocus">#FFFFFF</item>
@@ -66,6 +72,8 @@
         <item name="gWarn">#FFB4A0</item>
         <item name="gPanel">#E6202124</item>
         <item name="gLine">#14FFFFFF</item>
+        <item name="gTile">#E72A2B2D</item>
+        <item name="gChosen">#3DFFFFFF</item>
         <item name="gDialogSolid">#1E1F22</item>
         <item name="gFocus">#FFF0A64A</item>
         <item name="gOnFocus">#1A1206</item>
@@ -80,6 +88,8 @@
         <item name="gWarn">#8E2A10</item>
         <item name="gPanel">#F2FFFFFF</item>
         <item name="gLine">#1F1C1B1A</item>
+        <item name="gTile">#F3F1F0F0</item>
+        <item name="gChosen">#3314161A</item>
         <item name="gDialogSolid">#FFFFFF</item>
         <item name="gFocus">#FF8A4F00</item>
         <item name="gOnFocus">#FFFFFF</item>
@@ -94,6 +104,8 @@
         <item name="gWarn">#FFC2B3</item>
         <item name="gPanel">#D9142247</item>
         <item name="gLine">#1FE0BA74</item>
+        <item name="gTile">#DB222D4A</item>
+        <item name="gChosen">#3DFFFFFF</item>
         <item name="gDialogSolid">#101D3D</item>
         <item name="gFocus">#FFE0BA74</item>
         <item name="gOnFocus">#0B1630</item>
@@ -108,6 +120,8 @@
         <item name="gWarn">#8E2A10</item>
         <item name="gPanel">#F2FFFFFF</item>
         <item name="gLine">#1F14213D</item>
+        <item name="gTile">#F3F0F1F3</item>
+        <item name="gChosen">#3314161A</item>
         <item name="gDialogSolid">#FFFFFF</item>
         <item name="gFocus">#FF14213D</item>
         <item name="gOnFocus">#FFFFFF</item>
@@ -122,6 +136,8 @@
         <item name="gWarn">#FFB4A0</item>
         <item name="gPanel">#E6202124</item>
         <item name="gLine">#14FFFFFF</item>
+        <item name="gTile">#E72A2B2D</item>
+        <item name="gChosen">#3DFFFFFF</item>
         <item name="gDialogSolid">#1E1F22</item>
         <item name="gFocus">#FFF0A64A</item>
         <item name="gOnFocus">#1A1206</item>
@@ -136,6 +152,8 @@
         <item name="gWarn">#8E2A10</item>
         <item name="gPanel">#FAFFFFFF</item>
         <item name="gLine">#1414181E</item>
+        <item name="gTile">#FAF6F6F6</item>
+        <item name="gChosen">#3314161A</item>
         <item name="gDialogSolid">#FFFFFF</item>
         <item name="gFocus">#FF0B5E51</item>
         <item name="gOnFocus">#FFFFFF</item>
@@ -150,6 +168,8 @@
         <item name="gWarn">#FFB4A0</item>
         <item name="gPanel">#E61E2420</item>
         <item name="gLine">#1AFFFFFF</item>
+        <item name="gTile">#E72B302D</item>
+        <item name="gChosen">#3DFFFFFF</item>
         <item name="gDialogSolid">#1E2420</item>
         <item name="gFocus">#FF1F3A2C</item>
         <item name="gOnFocus">#F2F1EC</item>
@@ -164,6 +184,8 @@
         <item name="gWarn">#8E2A10</item>
         <item name="gPanel">#E6FFFFFF</item>
         <item name="gLine">#FFE3DFD5</item>
+        <item name="gTile">#F3F0EEE9</item>
+        <item name="gChosen">#3314161A</item>
         <item name="gDialogSolid">#FFFFFF</item>
         <item name="gFocus">#FFEEF6F1</item>
         <item name="gOnFocus">#1B1F1D</item>

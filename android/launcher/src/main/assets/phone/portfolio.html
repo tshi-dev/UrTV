@@ -9,9 +9,9 @@
 <style>
 /* «محفظتي» on the phone (docs/PROPOSALS-NOV2.md §7, notes/proposals/markets-portfolio-add-phone.png): its own page, so the main phone page keeps
    its 64 KB. The holdings come from the TV (/api/portfolio) only to a paired phone, only while the TV is editing them; nothing is kept here. */
-:root { --bg:#1e2126; --card:rgba(42,46,53,.92); --line:rgba(255,255,255,.1); --acc:#d6af6b; --on:#54c08a; --text:#eef0f2; --dim:#c4c9d0; --red:#ffc2b3; --ink:#1e2126; --tile:rgba(255,255,255,.07); --sel:rgba(214,175,107,.16) }
+:root { --bg:#1e2126; --card:rgba(42,46,53,.92); --acc:#d6af6b; --on:#54c08a; --text:#eef0f2; --dim:#c4c9d0; --red:#ffc2b3; --ink:#1e2126; --tile:rgba(255,255,255,.1); --sel:rgba(214,175,107,.16) }
 /* the theme family (docs/design/THEME.md): the soft dark whatever the phone is set to; light only by the person's switch (urtvTheme) */
-:root[data-theme="light"] { --bg:#ecedef; --card:#fff; --line:rgba(80,60,20,.13); --acc:#8d6220; --on:#1b8354; --text:#14161a; --dim:#3a3e46; --red:#8e2a10; --ink:#fff; --tile:#fff; --sel:rgba(141,98,32,.1) }
+:root[data-theme="light"] { --bg:#ecedef; --card:#fff; --acc:#8d6220; --on:#1b8354; --text:#14161a; --dim:#3a3e46; --red:#8e2a10; --ink:#fff; --tile:rgba(20,22,26,.07); --sel:rgba(141,98,32,.1) }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 @font-face{font-family:'Thmanyah';font-weight:400;font-display:swap;src:url(/fonts/Thmanyah-Regular.woff2) format("woff2")}
 @font-face{font-family:'Thmanyah';font-weight:500 900;font-display:swap;src:url(/fonts/Thmanyah-Medium.woff2) format("woff2")}
@@ -21,31 +21,29 @@ h1{font-size:24px;margin:16px 0 16px}
 h2{font-size:17px;margin:0 0 8px}
 p{margin:8px 0;color:var(--dim);font-size:14px}
 .hidden{display:none !important}
-button,input{font:inherit;color:var(--text);background:var(--tile);border:1px solid var(--line);border-radius:16px;padding:10px 16px}
+button,input{font:inherit;color:var(--text);background:var(--tile);border:0;border-radius:16px;padding:10px 16px}
 button{cursor:pointer;min-height:48px;touch-action:manipulation}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-button.main{width:100%;min-height:56px;background:var(--acc);border-color:var(--acc);color:var(--ink);font-weight:700;margin:16px 0 8px}
+button.main{width:100%;min-height:56px;background:var(--acc);color:var(--ink);font-weight:700;margin:16px 0 8px}
 button.lnk{background:none;border:0;color:var(--acc);padding:8px 0;min-height:40px}
 button.del{background:none;border:0;color:var(--dim);min-width:40px;padding:8px}
 input{width:100%;min-height:52px;background:var(--tile)}
 .num{direction:ltr;text-align:right}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:16px 0}
-.list{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:8px 0;overflow:hidden}
-.list button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:16px;border:0;border-radius:0;border-bottom:1px solid var(--line);background:none;text-align:start;padding:12px 16px}
-.list button:last-child{border-bottom:0}
+.card{background:var(--card);border-radius:18px;padding:16px;margin:16px 0}
+.list{background:var(--card);border-radius:18px;margin:8px 0;overflow:hidden}
+.list button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:16px;border:0;border-radius:0;background:none;text-align:start;padding:12px 16px}
 .list button.on{background:var(--sel);color:var(--acc);font-weight:700}
 .list small{color:var(--dim);font-weight:400;font-size:13px}
-.seg{display:flex;gap:0;border:1px solid var(--line);border-radius:16px;padding:4px;background:var(--card);margin:16px 0}
+.seg{display:flex;gap:0;border-radius:16px;padding:4px;background:var(--card);margin:16px 0}
 .seg button{flex:1;border:0;background:none;min-height:44px}
-.seg button.on{background:var(--sel);color:var(--acc);border:1.5px solid var(--acc);font-weight:700}
+.seg button.on{background:var(--sel);color:var(--acc);font-weight:700}
 .hd,.buy{display:grid;grid-template-columns:1fr 1fr 40px;gap:8px;align-items:center}
-.hd{color:var(--dim);font-size:13px;padding:0 4px 8px;border-bottom:1px solid var(--line)}
-.buy{padding:8px 0;border-bottom:1px solid var(--line)}
+.hd{color:var(--dim);font-size:13px;padding:0 4px 8px;}
+.buy{padding:8px 0;}
 .sum{display:flex;justify-content:space-between;gap:16px}
 .sum b{display:block;font-size:20px}
 .sum span{color:var(--dim);font-size:13px}
-.hold{display:flex;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
-.hold:last-child{border-bottom:0}
+.hold{display:flex;align-items:center;gap:8px;padding:12px 0;}
 .hold div{flex:1;min-width:0}
 .hold small{display:block;color:var(--dim);font-size:13px}
 .lock{display:flex;gap:8px;color:var(--dim);font-size:13px;margin:8px 0}
