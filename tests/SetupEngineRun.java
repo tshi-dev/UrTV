@@ -682,15 +682,15 @@ public class SetupEngineRun {
         // 4.3.3 (A17): the wizard owns the saved Wi-Fi: nothing says so on the start screen, and «تخلّص من واجهة المصنع» is offered (the wizard is never turned off)
         FakeTv s7 = factoryTv(); s7.wizardAnswersHome = true; s7.wizardOwnsWifi = true; SetupEngine se7 = engine(s7, factoryMem(), new Dead(), new ArrayList<>());
         SetupEngine.FactoryOffer fo7 = se7.factoryOffer();
-        // R-560: a TCL Percee OTT box (home-keep.txt): the switch is never made; where ours holds Home already, the stock home gets it back; another device on 8.0 is switched
+        // R-560: a TV of home-keep.txt: the switch is never made; where ours holds Home already, it stays; another device is switched; R-1034: the TCL Percee OTT box too, after a trial that passed (its trial: HomeTrialRun, PERCEE)
         boolean keptStock = SetupEngine.KEEP_STOCK_ON; SetupEngine.KEEP_STOCK_ON = true;   // the switch every build makes
-        FakeTv pk = tv(); pk.sdk = "26"; pk.device = "tcl_eu"; pk.buildId = "OTT1.180130.001"; Dead pd = new Dead();
+        FakeTv pk = tv(); pk.device = "R3_GTV"; Dead pd = new Dead();
         SetupEngine.Result pr = engine(pk, new Mem(), pd, new ArrayList<>()).home();
         line("PK " + pr.status + " " + pr.message.equals(HomeKeep.LINE) + " home=" + pk.home() + " armed=" + pd.armed + " off=" + pk.off.contains("com.google.android.apps.tv.launcherx"));
-        FakeTv pb = tv(); pb.sdk = "26"; pb.device = "tcl_eu"; pb.buildId = "OTT1.180130.001"; pb.roleHolder = "sa.urtv.home";
+        FakeTv pb = tv(); pb.device = "R3_GTV"; pb.roleHolder = "sa.urtv.home";
         SetupEngine.Result pbr = engine(pb, new Mem(), new Dead(), new ArrayList<>()).home();
         line("PB " + pbr.status + " home=" + pb.home());
-        FakeTv po = tv(); po.sdk = "26"; po.device = "other_eu"; po.buildId = "OTT1.180130.001";
+        FakeTv po = tv(); po.sdk = "26"; po.device = "tcl_eu"; po.buildId = "OTT1.180130.001";
         SetupEngine.Result por = engine(po, new Mem(), new Dead(), new ArrayList<>()).home();
         line("PO " + por.status + " home=" + po.home());
         // T3: a CVTE board that starts its home before the first unlock, and a set whose own home is on the list: no switch; and the factory step refuses there too

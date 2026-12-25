@@ -28,13 +28,16 @@ final class SetupRecovery {
     }
 
     /** One attempt. Returns the engine's result, or null when there was nothing to do or the TV did not answer. */
-    static SetupEngine.Result attempt(Context c, SetupEngine.Out out) {
+    static SetupEngine.Result attempt(Context c, SetupEngine.Out out) { return attempt(c, 0, out); }
+
+    /** {@code approvalMs}: how long to wait for «السماح» where the TV does not know our key: only for a person who is there (Rescue.askMs); 0: no question */
+    static SetupEngine.Result attempt(Context c, int approvalMs, SetupEngine.Out out) {
         FileStore store = new FileStore(c);
         if (!pending(c)) { new SetupDeadman(c).disarm(); return null; }
         HomeSwitch.Seen was = new HomeSwitch.Seen(store.trust(), "");
         int wait = TRIES.next(store, was.trust.get("id"));
         if (wait >= 0) new SetupDeadman(c).arm(wait); else new SetupDeadman(c).disarm();    // the next try is set before this one starts
-        try (SetupSession s = SetupSession.openAny(c, 0, null, out)) {
+        try (SetupSession s = SetupSession.openAny(c, approvalMs, null, out)) {
             SetupEngine.Result r = was.trust.mayTake() ? s.engine.recoverIfCutOff() : s.engine.rescueBack(was);
             if (r != null && r.status == SetupEngine.Status.DONE) HomeState.paid(c);
             if (r != null && !pending(c)) {

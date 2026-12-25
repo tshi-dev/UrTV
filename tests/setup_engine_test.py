@@ -244,15 +244,15 @@ check("the switch's code: KEEP_STOCK_ON leaves the wizard, the stock home and th
       and "Result factoryOff() throws IOException" in src)
 check("the migration runs at a start of the home when nothing is being recovered, behind the files' own check, on a background thread, and tells the person with a toast",
       "if (!SetupRecovery.pending(app)) { migrate(app); return; }" in hook and "StockMigration.due(" in hook and 'new Thread(' in hook and "Toast.makeText(app, StockMigration.NOTICE" in hook)
-# R-560: the TCL Percee OTT box keeps its own home (optimize/lists/home-keep.txt)
-check("PK (R-560): a TV of home-keep.txt (tcl_eu, Android 8.0, OTT1 firmware) is never switched: skipped with the one line, the stock home stays Home, no safety switch, nothing off",
+# R-560: a TV of optimize/lists/home-keep.txt keeps its own home; R-1034: the TCL Percee OTT box is tried like every other
+check("PK (R-560): a TV of home-keep.txt is never switched: skipped with the one line, the stock home stays Home, no safety switch, nothing off",
       got.get("PK") == "PK SKIPPED true home=com.google.android.apps.tv.launcherx/.home.HomeActivity armed=0 off=false", got.get("PK"))
 check("PB (R-560, 4.4): on such a TV where ours already holds Home and works, it stays so: Home is never handed to a home nobody has seen open",
       got.get("PB") == "PB DONE home=sa.urtv.home/.MainActivity", got.get("PB"))
-check("PO (R-560): another device on the same Android 8.0 and firmware prefix is switched as before",
+check("PO (R-1034): the TCL Percee OTT box (tcl_eu, Android 8.0, OTT1) is switched like every other TV whose remote proved itself",
       (got.get("PO") or "").startswith("PO DONE home=sa.urtv.home/"), got.get("PO"))
-check("PR (R-560): the rule matches the device, the SDK and the build id's start, all three; malformed entries and blanks never match; the shipped list has the Percee",
-      got.get("PR") == "PR true false false false false false false true", got.get("PR"))
+check("PR (R-560): the rule matches the device, the SDK and the build id's start, all three; malformed entries and blanks never match; the shipped list has the Percee no more (R-1034)",
+      got.get("PR") == "PR true false false false false false false false", got.get("PR"))
 check("PC (T3): a CVTE board with ro.CVT_EN_COMMON_HOME_INTENT=1 and a set whose own home is on the list are never switched, not one change sent; the factory step refuses there too and its home stays on",
       got.get("PC") == "PC SKIPPED armed=0 SKIPPED factory=FAILED true off=false changes=0", got.get("PC"))
 check("PV (T3): the key=value entries: maker, model start, two keys joined, a package on the TV, the board; an unknown key, an empty value and a silent TV never match",

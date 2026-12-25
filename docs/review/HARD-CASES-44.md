@@ -176,6 +176,11 @@ A second user (1 Dec) got the remote back with a clean reinstall, the screensave
 the screensaver's provider (`LastGood`'s lock, and `DuaScheduler` from `AdhanSync`); both fixed (R-560). The script also records both apps' versions
 and signers and times the provider.
 
+**4.4, 25 December (R-1034).** The box is off `optimize/lists/home-keep.txt`. It went on the list on 2 December, before two things existed: the repair of
+our own freeze on Android 8.0 (`FocusLoop`: UP could hold the home's main thread for ever, on that version only; on an emulator 8 of 16 rounds froze
+before and none of 16 after), which fits both rows, and the remote's trial, which gives TCL's home back by itself where the remote stops on ours. Not
+proven on the box itself: the trial there is the proof.
+
 **Commands for a tester or the reporter.** Run them in this order, once before the install, once after the freeze, and keep each output in its own
 file. Everything here only reads, except the `pm enable` lines, and those turn on only what the ledger says our setup turned off.
 

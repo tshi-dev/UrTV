@@ -490,6 +490,13 @@ public final class HomeTrialRun {
         line("NOSTOCK " + ns.result.status + " " + ns.result.message.equals(HomeTrial.NO_STOCK) + " armed=" + ns.armed + " changes=" + ns.tv.count("cmd role add"));
         World keep = world(Kind.FINE, Cut.NONE, 0); keep.tv.props.put("ro.CVT_EN_COMMON_HOME_INTENT", "1"); keep.run();
         line("KEEPS " + keep.result.status + " " + keep.result.message.equals(HomeKeep.LINE) + " armed=" + keep.armed + " changes=" + keep.tv.count("cmd role add"));
+        // R-1034: the TCL Percee OTT box (Android 8.0) is off home-keep.txt: tried like any TV; a remote that dies there on our home, at once, at Home or later: TCL's home by itself
+        StringBuilder pc = new StringBuilder("PERCEE");
+        for (Kind k : new Kind[] {Kind.FINE, Kind.K1_HELPER, Kind.K3_AFTER_HOME, Kind.K5_HANG}) {
+            World p = world(k, Cut.NONE, 0); p.tv.sdk = "26"; p.tv.device = "tcl_eu"; p.tv.buildId = "OTT1.180130.001"; p.run(); p.after();
+            pc.append(' ').append(k).append('=').append(p.result.status).append(',').append(p.armed > 0 ? "tried" : "never").append(',').append(p.end());
+        }
+        line(pc.toString());
         // a failed trial, then a new one that is fine
         World again = world(Kind.FINE, Cut.POWER, 60); again.run(); again.after(); String e1 = again.end();
         World second = new World(Kind.FINE, Cut.NONE, 0, again.tv, again.store); second.boot = again.boot; second.run(); second.after();
