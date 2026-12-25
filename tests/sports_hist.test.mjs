@@ -34,6 +34,8 @@ async function open(hash, files) {
     const u = r.request().url();
     asked.push(u);
     const ok = j => r.fulfill({ json: j, headers: { 'Access-Control-Allow-Origin': '*' } });
+    const js = /\/master\/dist\/(sports(?:-en)?\.js)$/.exec(u);   // the pages' drawing is in dist/sports.js (the test's browser reads no file: XHR, the TV's WebView does)
+    if (js) return r.fulfill({ path: path.join(ROOT, 'dist', js[1]), headers: { 'Access-Control-Allow-Origin': '*' } });
     const a = /\/(?:data-archive|football\/archive)\/(.+)$/.exec(u);
     if (a && files[a[1]] !== undefined) return files[a[1]] === null ? r.fulfill({ status: 404, body: '' }) : ok(files[a[1]]);
     if (a) return r.fulfill({ status: 404, body: '' });
@@ -55,7 +57,7 @@ const groupsText = p => p.evaluate(() => document.getElementById('mp').innerText
 
 {   // (a) the archive's table first: its order, the Arabic names, points and games played; TheSportsDB is not asked
   const { p, ctx, errors, asked } = await open('teams=136013', { 'sports/4668.json': SPORTS, 'results/4668.json': { v: 1, id: '4668', results: [] } });
-  await p.evaluate(() => mpGo({ k: 'league', id: '4668' }));
+  await p.evaluate(() => mpGo({ k: 'league', id: '4668', tab: 0 }));
   await p.waitForTimeout(800);
   const r = await rows(p);
   check('(a) the league table from the archive\'s own file: in order, Arabic names, points and games played', !errors.length && /^١ الهلال ١٠ .* ٢٦ ف ت خ$/.test(r[0] || '')   // the form after the points: ف ت خ in boxes is the default now (4.4, the owner), the fixture's last three results
@@ -67,7 +69,7 @@ const groupsText = p => p.evaluate(() => document.getElementById('mp').innerText
 }
 {   // (a) no archive file for the league (before master publishes it, or a league it does not hold): TheSportsDB's, as before
   const { p, ctx, errors } = await open('teams=133604', { 'sports/4328.json': null, 'results/4328.json': { v: 1, id: '4328', results: [{ id: 'r1', lg: '4328', s: '2026-2027', t: iso(NOW - 86400000), r: '11', h: '133604', a: '133610', hn: 'Arsenal', an: 'Chelsea', hs: '1', as: '0', st: 'FT' }] } });
-  await p.evaluate(() => mpGo({ k: 'league', id: '4328' }));
+  await p.evaluate(() => mpGo({ k: 'league', id: '4328', tab: 0 }));
   await p.waitForTimeout(1200);
   const r = await rows(p);
   check('(a) no archive table: TheSportsDB\'s table of the season, as before', !errors.length && /^١\./.test(r[0] || '') && /٣٠ نقطة/.test(r[0] || '') && r.length === 2, JSON.stringify(r) + errors.join('|'));
@@ -75,25 +77,27 @@ const groupsText = p => p.evaluate(() => document.getElementById('mp').innerText
 }
 {   // (c) neither has a table: one plain line for this league, not an empty tab
   const { p, ctx, errors } = await open('teams=136013', { 'sports/5649.json': null, 'results/5649.json': { v: 1, id: '5649', results: [{ id: 'k1', lg: '5649', s: '2025-2026', t: iso(NOW - 86400000), r: '32', h: '1', a: '2', hn: 'A', an: 'B', hs: '1', as: '0', st: 'FT' }] } });
-  await p.evaluate(() => mpGo({ k: 'league', id: '5649' }));
+  await p.evaluate(() => mpGo({ k: 'league', id: '5649', tab: 0 }));
   await p.waitForTimeout(1200);
   const t = await groupsText(p);
   check('(c) neither source has a table: «الترتيب غير متاح لهذا الدوري»', !errors.length && t.includes('الترتيب غير متاح لهذا الدوري'), t.slice(0, 300) + errors.join('|'));
   await ctx.close();
 }
-{   // (b) the club page: the all-time count from every stored meeting, 10 meetings, then all of them after «كل المواجهات»
+{   // (b) the club page: the all-time count from every stored meeting, then all of them
   const { p, ctx, errors } = await open('teams=136013', { 'teams/136013.json': TEAM, 'h2h/136013-136014.json': { v: 1, pair: '136013-136014', meetings: MEET } });
   await p.evaluate(() => mpGo({ k: 'club', id: '136013', vs: '136014' }));
   await p.waitForTimeout(1000);
   await p.evaluate(() => { MP.view.tab = 4; mpRender(); });   // 4.4 beta 5: the meetings are the club page's «المواجهات» tab
+  await p.waitForTimeout(400);
   const t = await groupsText(p);
   const other = await p.evaluate(() => teamNameOf('136014'));   // the page's own name for the other club
-  check('(b) the all-time count from the club\'s side: «الهلال ١٥ فوز، ٩ تعادل، <the other> ١٠», in ٣٤ meetings', !errors.length && t.includes('الهلال ١٥ فوز، ٩ تعادل، ' + other + ' ١٠') && t.includes('في ٣٤ مواجهة'), other + ' :: ' + t.slice(0, 400) + errors.join('|'));
-  const n10 = await p.evaluate(() => MP.rows.filter(x => !x.it && String(x.idEvent).startsWith('m')).length);
-  check('(b) ten meetings first, and «كل المواجهات (٣٤)» under them', n10 === 10 && t.includes('كل المواجهات (٣٤)'), n10);
-  const n = await p.evaluate(() => { const i = MP.rows.findIndex(x => x.it && /كل المواجهات/.test(x.t)); MP.zone = 'rows'; MP.r = i; MP.rows[i].act(); return MP.rows.filter(x => !x.it && String(x.idEvent).startsWith('m')).length; });
+  check('(b) the all-time count from the club\'s side, every stored meeting (34) in numbers: ١٥ won, ٩ drawn, ١٠ the other\'s', !errors.length && t.includes('١٥ فاز الهلال ٩ تعادل ١٠ فاز ' + other), other + ' :: ' + t.slice(0, 400) + errors.join('|'));
+  const n = await p.evaluate(() => MP.rows.filter(x => x.idEvent && String(x.idEvent).startsWith('m')).length);
+  check('(b) all 34 meetings are cards under the numbers, none behind a line of its own', n === 34, n);
+  await p.evaluate(() => { MP.zone = 'rows'; MP.r = 33; mpRender(); });
+  const lastSeen = await p.evaluate(() => { const f = document.querySelector('#mp-list .f'), L = document.getElementById('mp-list').getBoundingClientRect(), b = f && f.getBoundingClientRect(); return !!b && +f.dataset.r === 33 && b.top >= L.top - 1 && b.bottom <= L.bottom + 1; });
+  check('(b) the oldest of them comes into sight whole', lastSeen);
   const t2 = await groupsText(p);
-  check('(b) OK on it: all 34, and the line is gone', n === 34 && !t2.includes('كل المواجهات ('), n);
   check('(b) no «·» in the new lines', !/[·•]/.test(t2), '');
   await ctx.close();
 }

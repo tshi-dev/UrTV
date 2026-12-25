@@ -64,8 +64,8 @@ Every text keeps 4.5:1 against what it stands on (GlassStyle.MIN_CONTRAST, `test
 
 The focus is a **solid fill** in `focus` with the words in `onFocus` (the home's own way, `GlassPaint.card`). Where a ring is drawn (a look's
 «شكل التركيز» frame or glow, the phone page's keyboard focus) it is **3 px** (`Theme.FOCUS_RING_PX`; the phone pages' `outline: 3px solid`).
-Where the owner's rule says «scale and shadow, never an outline» (the league table's rows), the focus also has a **6 px bar** in the focus green at
-the row's start edge, at least 3:1 against both neighbours (design review B2). No other focus colour (the old blue `#7FB2FF` ring of the rescue
+On the matches pages too (R-952): a card, a table's row or a button in focus is the solid block, with no bar at its edge, no underline and no
+outline. No other focus colour (the old blue `#7FB2FF` ring of the rescue
 and add-on screens is gone).
 
 ## 5. Type

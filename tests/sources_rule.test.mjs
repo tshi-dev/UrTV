@@ -21,7 +21,7 @@ const measure = () => {
   const pairs = [['#wx-src', '.wxsub'], ['#mk-up', '.mk']];
   for (const [s, by] of pairs) { const e = document.querySelector(s), b = document.querySelector(by);
     if (e && b && shown(e) && e.textContent.trim()) out.push({ what: s, k: fs(e) / fs(b), o: own(e), text: e.textContent }); }
-  document.querySelectorAll('.srcl').forEach(e => { if (shown(e)) out.push({ what: '.srcl in #' + (e.parentElement.id || e.parentElement.className), k: fs(e) / fs(e.parentElement), o: +getComputedStyle(e).opacity, text: e.textContent }); });
+  document.querySelectorAll('.srcl').forEach(e => { if (shown(e)) out.push({ what: '.srcl in #' + (e.closest('[id]') || e.parentElement).id, k: fs(e) / fs(e.parentElement), o: +getComputedStyle(e).opacity, text: e.textContent }); });
   const loose = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n; (n = walk.nextNode());) {
     if (!/Open-Meteo|TheSportsDB|Yahoo|TVmaze|QuranEnc|Unsplash/.test(n.nodeValue)) continue;
@@ -54,7 +54,7 @@ for (const [w, h] of [[1920, 1080], [960, 540]]) {
   await ctx.route(/^https?:/, r => r.abort());
   const p = await ctx.newPage(); const errors = []; p.on('pageerror', e => errors.push(e.message));
   await p.goto('file://' + path.join(ROOT, 'dist/tv.html') + '#gap=0&matchpage=1&teams=136013');
-  await p.waitForSelector('#mp-age', { timeout: 15000 }).catch(() => errors.push('no matches page'));
+  await p.waitForSelector('#mp-age .srcl', { timeout: 15000 }).catch(() => errors.push('no matches page'));
   await p.evaluate(() => mpRender());
   const r = await p.evaluate(measure);
   const s = r.out.filter(x => /mp-age/.test(x.what));

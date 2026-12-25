@@ -77,7 +77,7 @@ check("home H1: the football widgets start under the clock column's lowest drawn
 check("home H2: under a tall header the football weather card's padding is less, so its last row stays inside it",
       "document.documentElement.classList.toggle('fb-short', FB.top > 280);" in tpl and "html.fb-short #fb-wx .fbc{padding-block:calc(var(--u)*10)}" in tpl)
 check("home H11: the focused football widget grows with a shadow, no ring",
-      ".fbw.f .fbc{transform:scale(1.03);" in tpl and "inset 0 0 0 calc(var(--u)*3) var(--fring),0 18px 36px" not in tpl.split(".fbw.f .fbc{")[1].split("}")[0])
+      ".fbw.f .fbc{transform:scale(1.03);" in tpl and "inset" not in tpl.split(".fbw.f .fbc{")[1].split("}")[0] and "box-shadow" not in tpl.split(".fcd.sel{")[1].split("}")[0])
 check("home H5: with today's prayer times on the screen (a prayer card, or the football home), «الغروب» is not said beside «المغرب»",
       "static boolean hasPrayerTimes(String[] choice)" in choice and '"prayers".equals(k) || "prayerrow".equals(k) || "nextprayer".equals(k)' in choice
       and "prayerTimes = football || HomeCardChoice.hasPrayerTimes(choice);" in card

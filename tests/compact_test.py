@@ -167,7 +167,7 @@ check("R-694: a stopped setup read back from the disk (no kind) has «ابدأ»
       "if ((full || r.kind() == null) && e.bad) {" in sa and sa.count("undo.getText())") == 3 and "زر التراجع" not in sa and "if (!usbShown && e != null && e.text.startsWith(" in sa)
 page_src = text(ROOT / "src/template.html")
 check("R-696: Back and the arrows close the quick view's question with it; the installer names today's button",
-      "if(MP.qv){ MP.qv = null; MP.ask = ''; MP.note = '';" in page_src and "if(/^Arrow/.test(k)) MP.ask = MP.note = '';" in page_src and "«جهّز كل شي»" not in text(ROOT / "optimize/install.sh"))
+      "function mpBack(){" in page_src and page_src.split("function mpBack(){")[1].split("if(MP.qv){ MP.qv = null;")[0].count("MP.ask = MP.note = '';") == 1 and "if(arrow) MP.ask = MP.note = '';" in page_src and "arrow = /^Arrow/.test(k)" in page_src and "«جهّز كل شي»" not in text(ROOT / "optimize/install.sh"))
 check("R-696: the last two tries of the PIN are said as they are said", '"الرمز غلط، باقي محاولة وحدة"' in text(HOME / "Parental.java") and '"الرمز غلط، باقي محاولتين"' in text(HOME / "Parental.java"))
 bx, wd = text(HOME / "Box.java"), text(HOME / "Wide.java")
 check("R-697: while the words have the focus the arrow under them is a solid pill, seen to the end of the words; with nothing to press the words let the focus go",

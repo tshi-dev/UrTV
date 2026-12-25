@@ -118,9 +118,8 @@ check("no page of ours follows the phone's own dark mode (the phone pages, the p
 
 # ---- the design review (docs/design/REVIEW-44.md on work/design-review): B2 and B3
 tpl = text(ROOT / "src/template.html")
-check("B2: a league table row's focus has a 6 px bar in the focus green at its start edge (the fill alone was 1.22:1 in light), still no outline or border",
-      ".mpt li.f::before{content:'';position:absolute;top:0;bottom:0;right:0;width:calc(var(--u)*6);background:var(--fring)}" in tpl
-      and "html[dir=ltr] .mpt li.f::before{right:auto;left:0}" in tpl)
+check("B2: a focused row of the league's table is a solid block of the other look's ground with its ink (R-952), no bar, outline or border",
+      "html.mpage .f{background:var(--sol)!important;color:var(--fi)!important}" in tpl and "--sol:#EEF0F2" in tpl and "--sol:#14161A" in tpl and ".mpt li.f" not in tpl)
 start, allapps, icons = text(SAVER / "StartActivity.java"), text(HOME / "AllAppsActivity.java"), text(HOME / "IconEditorActivity.java")
 settings = text(SAVER / "SettingsActivity.java")
 check("B3: «ابدأ بـ», «كل التطبيقات», the icon editor and «تركيبات مقترحة» take the look's panel and focus, not white on a light page",

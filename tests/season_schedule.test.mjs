@@ -1,6 +1,6 @@
-// 4.4 the season's schedule (docs/MATCH-ARCHIVE.md «store»): every round of a league's season in one strip under the tabs, a past season, a
+// 4.4 the season's schedule (docs/MATCH-ARCHIVE.md «store»): every round of a league's season in one wheel under the words, a past season, a
 // club's whole season by month, the clubs of a season as a grid, a cup's rounds and phase tables; offline in a real browser, with the remote's
-// keys. The season files are read only when a person opens a schedule, and at most eight stay in memory. (R-911 to R-915)
+// keys. The season files are read only when a person opens a league or a schedule, and at most eight stay in memory. (R-911 to R-915; the wheel: R-952)
 //   node tests/season_schedule.test.mjs
 import { chromium } from 'playwright';
 import { fileURLToPath } from 'node:url';
@@ -73,33 +73,37 @@ async function open(files, { en = false, width = 1920, height = 1080 } = {}) {
 }
 const go = async (p, v) => { await p.evaluate(x => mpGo(x), v); await p.waitForTimeout(900); };
 const key = async (p, k, n = 1) => { for (let i = 0; i < n; i++) { await p.keyboard.press(k); await p.waitForTimeout(70); } await p.waitForTimeout(250); };
-const look = p => p.evaluate(() => { const T = q => [...document.querySelectorAll(q)].map(x => x.innerText.replace(/\s+/g, ' ').trim()), b = document.getElementById('mp-btns');
-  return { tabs: T('#mp-days li').join(), strip: b.hidden ? [] : [...b.children].map(x => x.innerText.trim()), on: [...b.children].findIndex(x => x.classList.contains('on')), now: [...b.children].findIndex(x => x.classList.contains('nw')),
-    played: [...b.children].filter(x => x.classList.contains('pl')).length, heads: T('#mp-list h2'), rows: T('#mp-list li.mpg'), f: [...document.querySelectorAll('#mp-list li.mpg')].findIndex(x => x.classList.contains('f')), side: T('#mp-side li'), zone: MP.zone,
-    ring: document.querySelectorAll('#mp .f').length, title: (document.querySelector('#mp h1') || {}).innerText || '', cut: [...document.querySelectorAll('#mp-list .mpg .nm, #mp-list .mpw span, #mp-list .mpw b, #mp-list .rl')].filter(x => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== 'inline').length }; });
+// strip: every part of the season the wheel turns over; shown: the ones on the screen; on: the chosen one, now: the one being played
+const look = p => p.evaluate(() => { const T = q => [...document.querySelectorAll(q)].map(x => x.innerText.replace(/\s+/g, ' ').trim()), b = document.getElementById('mp-btns'), wheel = !b.hidden && b.classList.contains('st');
+  return { tabs: T('#mp-days li').join(), strip: wheel ? MP.btns.map(x => x.t) : [], shown: wheel ? T('#mp-btns button') : [], big: wheel ? T('#mp-btns button.on').join() : '', on: wheel ? MP.strip : -1, now: wheel ? MP.btns.findIndex(x => /nw/.test(x.cls || '')) : -1,
+    heads: T('#mp-list h2'), rows: T('#mp-list li.mpg'), f: [...document.querySelectorAll('#mp-list li.mpg')].findIndex(x => x.classList.contains('f')), sub: T('#mp-age').join(), zone: MP.zone,
+    ring: document.querySelectorAll('#mp .f').length, title: (document.querySelector('#mp h1') || {}).innerText || '', cards: T('#mp-list .pg-k > div'),
+    cut: [...document.querySelectorAll('#mp-list .mpg .nm, #mp-list .mpg .mpw span, #mp-list .pg-k strong, #mp-list .pg-k .l, #mp-btns button')].filter(x => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== 'inline').length }; });
 
 {   // the league: its rounds
   const { p, ctx, errors, asked } = await open(ALL);
-  check('no season file is asked before a schedule is opened', !asked.some(x => x.startsWith('store/')), asked.join());
+  check('no season file is asked before a league or a schedule is opened', !asked.some(x => x.startsWith('store/')), asked.join());
   await go(p, { k: 'league', id: '4668' });
-  check('…nor by the league\'s table', !asked.some(x => x.startsWith('store/')), asked.join());
-  check('the tabs: the table, the results, the games and the clubs of the season', (await look(p)).tabs === 'جدول الترتيب,النتائج,المباريات,الأندية', (await look(p)).tabs);
+  check('a league\'s home asks only the season under way, once', asked.filter(x => x.startsWith('store/')).join() === 'store/4668/2026-2027.json', asked.join());
+  check('the words: its home, its games, the table, the clubs and the seasons', (await look(p)).tabs === 'الرئيسية,المباريات,الترتيب,الأندية,المواسم', (await look(p)).tabs);
   await go(p, { k: 'league', id: '4668', tab: 2 });
   let l = await look(p);
-  check('every round of the season in the strip, by number', l.strip.join() === '١,٢,٣,٤,٥,٦,٧,٨,٩,١٠', l.strip.join());
-  check('it opens on the round being played (the 6th), the five before it muted', l.on === 5 && l.now === 5 && l.played === 5, JSON.stringify([l.on, l.now, l.played]));
+  check('every round of the season in the wheel, by number', l.strip.join() === '١,٢,٣,٤,٥,٦,٧,٨,٩,١٠', l.strip.join());
+  check('it opens on the round being played (the 6th), large in the middle, three beside it at each side', l.on === 5 && l.now === 5 && l.big === 'الجولة ٦' && l.shown.join() === '٣,٤,٥,الجولة ٦,٧,٨,٩', JSON.stringify([l.on, l.now, l.big, l.shown]));
+  const mid = await p.evaluate(() => { const r = document.querySelector('#mp-btns .on').getBoundingClientRect(); return Math.abs((r.left + r.right) / 2 - innerWidth / 2); });
+  check('…in the very middle of the screen', mid < 3, mid);
   check('a club the page does not carry has its Arabic name from the archive\'s index', l.rows.some(x => /نادي (واحد|اثنين|ثلاثة|أربعة)/.test(x)) && !/كلوب/.test(l.rows.join()), JSON.stringify(l.rows));
-  check('the round\'s own games with the day, the date and the hour', l.heads.length === 1 && /^الجولة ٦ الجمعة ٦ نوفمبر، ٣ مباريات$/.test(l.heads[0]) && l.rows.length === 3 && /^الجمعة ٦ نوفمبر/.test(l.rows[0]) && /٦:٠٠ م/.test(l.rows[0]), JSON.stringify([l.heads, l.rows]));
-  check('one ring on the screen, on the first game', l.ring === 1 && l.f === 0 && l.zone === 'rows', JSON.stringify([l.ring, l.f, l.zone]));
+  check('the round\'s own games with the day, the date and the hour', l.rows.length === 3 && /^الجمعة ٦ نوفمبر/.test(l.rows[0]) && /٦:٠٠ م/.test(l.rows[0]), JSON.stringify([l.heads, l.rows]));
+  check('one focus on the screen, on the first game', l.ring === 1 && l.f === 0 && l.zone === 'rows', JSON.stringify([l.ring, l.f, l.zone]));
   await key(p, 'ArrowUp');
   await key(p, 'ArrowLeft');
   l = await look(p);
-  check('▲ then ◀: the next round at once, the ring stays on the strip', l.on === 6 && l.zone === 'btns' && /^الجولة ٧/.test(l.heads[0]) && l.ring === 1, JSON.stringify([l.on, l.zone, l.heads, l.ring]));
+  check('▲ then ◀: the next round at once, the focus stays on the wheel', l.on === 6 && l.zone === 'btns' && l.big === 'الجولة ٧' && l.ring === 1, JSON.stringify([l.on, l.zone, l.big, l.ring]));
   await key(p, 'ArrowRight', 3);
   l = await look(p);
-  check('▶ three times: a round that is over, with its results and no broadcaster', l.on === 3 && /^الجولة ٤/.test(l.heads[0]) && l.rows.every(x => /٢ - ١/.test(x) && !/ثمانية/.test(x)), JSON.stringify(l.rows));
+  check('▶ three times: a round that is over, with its results and no broadcaster', l.on === 3 && l.big === 'الجولة ٤' && l.rows.every(x => /انتهت .+ ٢ .+ ١$/.test(x) && !/ثمانية/.test(x)), JSON.stringify(l.rows));
   await key(p, 'Enter');
-  check('OK on the strip goes to its games', (await look(p)).zone === 'rows', (await look(p)).zone);
+  check('OK on the wheel goes to its games', (await look(p)).zone === 'rows', (await look(p)).zone);
   await key(p, 'ArrowUp'); await key(p, 'ArrowRight', 9);
   check('the first round is the end: no wrap, nothing breaks', (await look(p)).on === 0 && !errors.length, errors.join('|'));
   await p.evaluate(() => { MP.stack = MP.stack; mpRender(); });
@@ -110,7 +114,7 @@ const look = p => p.evaluate(() => { const T = q => [...document.querySelectorAl
   check('a past season: its rounds and its play-off, opened on the last', l.strip.length === 11 && l.strip[10] === 'الملحق' && l.on === 10 && l.now === -1 && l.rows.length === 1, JSON.stringify([l.strip, l.on, l.now, l.rows]));
   await key(p, 'ArrowUp'); await key(p, 'ArrowRight', 8);
   l = await look(p);
-  check('a game played two months late stays in its round', /^الجولة ٣/.test(l.heads[0]) && l.rows.length === 3 && /٢٥ نوفمبر/.test(l.rows[2]), JSON.stringify([l.heads, l.rows]));
+  check('a game played two months late stays in its round', l.big === 'الجولة ٣' && l.rows.length === 3 && /٢٥ نوفمبر/.test(l.rows[2]), JSON.stringify([l.big, l.rows]));
   check('the season file is asked once', asked.filter(x => x === 'store/4668/2025-2026.json').length === 1, asked.filter(x => /store/.test(x)).join());
   check('nothing broke', !errors.length, errors.join('|'));
   await ctx.close();
@@ -119,10 +123,10 @@ const look = p => p.evaluate(() => { const T = q => [...document.querySelectorAl
   const { p, ctx, errors } = await open(ALL);
   await go(p, { k: 'league', id: '4829', tab: 2 });
   let l = await look(p);
-  check('a second stage has its own rounds after the first one\'s', l.strip.join() === '١,٢,٣,٤,٥,٦,٧,٨,٩,١٠,١,٢,٣' && /^المرحلة الثانية، الجولة ٣/.test(l.heads[0]) && l.rows.length === 4, JSON.stringify([l.strip, l.heads, l.rows.length]));
+  check('a second stage has its own rounds after the first one\'s', l.strip.join() === '١,٢,٣,٤,٥,٦,٧,٨,٩,١٠,١,٢,٣' && l.big === 'المرحلة الثانية، الجولة ٣' && l.rows.length === 4, JSON.stringify([l.strip, l.big, l.rows.length]));
   await key(p, 'ArrowUp'); await key(p, 'ArrowRight', 12);
   l = await look(p);
-  check('the first stage\'s round 1 has only its own games', /^الجولة ١/.test(l.heads[0]) && l.rows.length === 3, JSON.stringify([l.heads, l.rows.length]));
+  check('the first stage\'s round 1 has only its own games', l.big === 'الجولة ١' && l.rows.length === 3, JSON.stringify([l.big, l.rows.length]));
   await go(p, { k: 'league', id: '4346', tab: 2 });
   l = await look(p);
   check('play-offs numbered 16 and 32 are the play-off, not matchdays', l.strip.slice(-4).join() === '٣٤,الملحق,ربع النهائي,النهائي' && l.strip.length === 13 && !errors.length, JSON.stringify(l.strip) + errors.join('|'));
@@ -133,7 +137,7 @@ const look = p => p.evaluate(() => { const T = q => [...document.querySelectorAl
   await go(p, { k: 'league', id: '4668', tab: 5 });
   let l = await look(p);
   check('the season\'s clubs, by name, each with its place and points', l.rows.length === 6 && l.rows.some(x => x === 'الهلال المركز ١، ١٥ نقطة'), JSON.stringify(l.rows));
-  const box = await p.evaluate(() => [...document.querySelectorAll('#mp-list .grd li')].map(x => { const r = x.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; }));
+  const box = await p.evaluate(() => [...document.querySelectorAll('#mp-list li.mpg')].map(x => { const r = x.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; }));
   check('three in a row', new Set(box.slice(0, 3).map(x => x[1])).size === 1 && new Set(box.slice(0, 3).map(x => x[0])).size === 3 && box[3][1] > box[0][1], JSON.stringify(box));
   await key(p, 'ArrowLeft'); await key(p, 'ArrowDown');
   l = await look(p);
@@ -146,39 +150,45 @@ const look = p => p.evaluate(() => { const T = q => [...document.querySelectorAl
   await p.evaluate(() => mpBack()); await p.waitForTimeout(400);
   await key(p, 'ArrowDown'); await key(p, 'ArrowLeft'); await key(p, 'Enter'); await p.evaluate(() => mpBack()); await p.waitForTimeout(400);
   l = await look(p);
-  check('Back returns to the clubs, the ring where it was', l.rows.length === 6 && l.f === 4 && !errors.length, JSON.stringify([l.rows.length, l.f]) + errors.join('|'));
+  check('Back returns to the clubs, the focus where it was', l.rows.length === 6 && l.f === 4 && !errors.length, JSON.stringify([l.rows.length, l.f]) + errors.join('|'));
   await ctx.close();
 }
 {   // a club's season, all its competitions by month
   const { p, ctx, errors } = await open(ALL);
   await go(p, { k: 'club', id: '136013', tab: 1 });
   let l = await look(p);
-  check('the club\'s months, from the first game to the last, the one under way chosen', l.strip.join() === 'يوليو,سبتمبر,أكتوبر,نوفمبر,ديسمبر' && l.strip[l.on] === 'نوفمبر', JSON.stringify([l.strip, l.on]));
-  check('its league and its cup together in the order they are played, each named with its round', l.rows.length >= 4 && l.rows.some(x => /أبطال أوروبا الجولة ٤/.test(x)) && l.rows.some(x => /دوري روشن الجولة ٦/.test(x)) && l.rows.every(x => /الهلال/.test(x)), JSON.stringify(l.rows));
-  check('the seasons in the side', /^٢٠٢٦-٢٠٢٧/.test(l.side[0]) && l.side[1] === '٢٠٢٥-٢٠٢٦', JSON.stringify(l.side));
+  check('the club\'s months, from the first game to the last, the one under way chosen, the season before at the wheel\'s start', l.strip.join() === '٢٠٢٥-٢٠٢٦,يوليو,سبتمبر,أكتوبر,نوفمبر,ديسمبر' && l.big === 'نوفمبر', JSON.stringify([l.strip, l.on]));
+  check('its league and its cup together in the order they are played, a card each with the day, the other club, home or away, the hour and the round', l.cards.length >= 4 && l.cards.some(x => /أبطال أوروبا الجولة ٤/.test(x)) && l.cards.some(x => /دوري روشن الجولة ٦/.test(x)) && l.cards.every(x => /أرضه/.test(x) && !/الهلال/.test(x)), JSON.stringify(l.cards));
+  check('the season under the club\'s name', /مباريات موسم ٢٠٢٦-٢٠٢٧/.test(l.sub), l.sub);
   check('no name, date or round is cut', l.cut === 0, l.cut);
   await go(p, { k: 'club', id: '136013', tab: 1, season: '2025-2026' });
   l = await look(p);
-  check('a past season of the club', l.rows.length > 0 && l.rows.every(x => /٢ - ١/.test(x) && /دوري روشن/.test(x)) && !errors.length, JSON.stringify(l.rows) + errors.join('|'));
+  check('a past season of the club: the scores from its side, won or lost', l.cards.length > 0 && l.cards.every(x => (/٢ - ١ فاز/.test(x) || /١ - ٢ خسر/.test(x)) && /دوري روشن/.test(x)) && !errors.length, JSON.stringify(l.cards) + errors.join('|'));
+  check('…and the season after it at the wheel\'s end', l.strip[l.strip.length - 1] === '٢٠٢٦-٢٠٢٧', l.strip.join());
+  await key(p, 'ArrowUp'); await key(p, 'ArrowLeft', 14); l = await look(p);
+  check('◀ past the last month goes into the next season, its first month', /٢٠٢٦-٢٠٢٧/.test(l.sub) && l.zone === 'btns' && !errors.length, JSON.stringify([l.sub, l.big, l.zone]));
   await ctx.close();
 }
 {   // cups
   const { p, ctx, errors } = await open(ALL);
   await go(p, { k: 'league', id: '5649' });
   let l = await look(p);
-  check('a cup of knockout rounds alone has no table tab and opens on its games', l.tabs === 'النتائج,المباريات,الأندية' && l.strip.join() === 'دور الـ١٦,ربع النهائي,نصف النهائي,النهائي', JSON.stringify([l.tabs, l.strip]));
-  check('a final is one game: the rounds before it follow, so the page tells the road to it', l.heads.length === 3 && /^النهائي/.test(l.heads[0]) && /^نصف النهائي/.test(l.heads[1]) && l.rows.length === 7, JSON.stringify(l.heads));
-  check('a cup whose newest season is over does not call it the current one', !l.side.some(x => /الحالي/.test(x)), JSON.stringify(l.side));
-  check('the cup\'s Arabic name from the archive', l.title.includes('كأس خادم الحرمين الشريفين'), l.title);
-  await go(p, { k: 'league', id: '4480' });
+  check('a cup of knockout rounds alone has no table word; its home shows the final it ended with', l.tabs === 'الرئيسية,المباريات,الأندية,المواسم' && await p.evaluate(() => /آخر مباراة/.test(document.querySelector('.pg-b').innerText)), l.tabs);
+  await go(p, { k: 'league', id: '5649', tab: 2 });
   l = await look(p);
-  check('a cup\'s league phase as a table', /مرحلة الدوري/.test(l.heads.join()) && await p.evaluate(() => document.querySelectorAll('#mp ul.mpt li.tr').length) === 6, JSON.stringify(l.heads));
+  check('its rounds in the wheel', l.strip.join() === 'دور الـ١٦,ربع النهائي,نصف النهائي,النهائي', JSON.stringify([l.tabs, l.strip]));
+  check('a final is one game: the rounds before it follow, so the page tells the road to it', l.big === 'النهائي' && l.heads.length === 2 && /^نصف النهائي/.test(l.heads[0]) && l.rows.length === 7, JSON.stringify(l.heads));
+  check('a cup whose newest season is over does not call it the current one', !/هذا الموسم/.test(await p.evaluate(() => { MP.view.tab = 7; mpRender(); return document.getElementById('mp').innerText; })), '');
+  check('the cup\'s Arabic name from the archive', l.title.includes('كأس خادم الحرمين الشريفين'), l.title);
+  await go(p, { k: 'league', id: '4480', tab: 0 });
+  l = await look(p);
+  check('a cup\'s league phase as a table', /الترتيب/.test(l.tabs) && await p.evaluate(() => document.querySelectorAll('#mp ul.mpt li.tr').length) === 6, JSON.stringify(l.heads));
   await go(p, { k: 'league', id: '4480', tab: 2 });
   l = await look(p);
-  check('July\'s qualifying round «1» is not matchday 1', l.strip.join() === 'التصفيات,١,٢,٣,٤' && l.on === 4, JSON.stringify([l.strip, l.on]));
+  check('July\'s qualifying round «1» is not matchday 1', l.strip.join() === 'التصفيات,١,٢,٣,٤' && l.big === 'الجولة ٤' && l.on === 4, JSON.stringify([l.strip, l.on]));
   await go(p, { k: 'league', id: '4481' });
   l = await look(p);
-  check('a cup the archive has only some games of shows no table (never a wrong one)', !/جدول/.test(l.tabs) && !(await p.evaluate(() => document.querySelectorAll('#mp ul.mpt li.tr').length)), l.tabs);
+  check('a cup the archive has only some games of shows no table (never a wrong one)', await p.evaluate(() => { MP.view.tab = 0; mpRender(); return !document.querySelectorAll('#mp ul.mpt li.tr').length; }) && !(await p.evaluate(() => document.querySelectorAll('#mp ul.mpt li.tr').length)), l.tabs);
   check('nothing broke', !errors.length, errors.join('|'));
   await ctx.close();
 }
@@ -187,7 +197,7 @@ const look = p => p.evaluate(() => { const T = q => [...document.querySelectorAl
   const { p, ctx, errors } = await open(files);
   await go(p, { k: 'league', id: '4668', tab: 2 });
   let l = await look(p);
-  check('no season file: the page as before, no strip, no error', !l.strip.length && l.heads.length === 1 && !errors.length, JSON.stringify(l.heads) + errors.join('|'));
+  check('no season file: the games of the coming days by round, no wheel, no error', !l.strip.length && !errors.length && /^ما فيه شي هنا$|الجولة/.test(await p.evaluate(() => document.getElementById('mp-list').innerText)), JSON.stringify(l.heads) + errors.join('|'));
   const n = await p.evaluate(async () => { for (let i = 0; i < 14; i++) { ARCH_C[ARCH_BASE + 'store/1/' + (2000 + i) + '.json'] = { j: { events: {} }, at: i, p: null }; } mpGo({ k: 'league', id: '4668', tab: 2, season: '2025-2026' }); await new Promise(r => setTimeout(r, 600)); return Object.keys(ARCH_C).filter(k => /\/store\//.test(k)).length; });
   check('at most eight season files stay in memory', n <= 8, n);
   await ctx.close();
@@ -197,7 +207,7 @@ const look = p => p.evaluate(() => { const T = q => [...document.querySelectorAl
   const ar = async () => p.evaluate(() => (document.getElementById('mp').innerText.match(/[\u0600-\u06FF]+/g) || []).join());
   await go(p, { k: 'league', id: '4668', tab: 2 });
   let l = await look(p);
-  check('English: the rounds and the games with no Arabic', l.strip.join() === '1,2,3,4,5,6,7,8,9,10' && /^Round 6 Fri 6 November, 3 matches$/.test(l.heads[0]) && !(await ar()), JSON.stringify(l.heads) + await ar());
+  check('English: the rounds and the games with no Arabic', l.strip.join() === '1,2,3,4,5,6,7,8,9,10' && l.big === 'Round 6' && !(await ar()), JSON.stringify(l.heads) + await ar());
   await go(p, { k: 'club', id: '136013', tab: 1 });
   check('English: the club\'s name and season in English', (await look(p)).title.includes('Al-Hilal') && !(await ar()), (await look(p)).title + await ar());
   await go(p, { k: 'league', id: '5649' });
@@ -216,7 +226,7 @@ for (const [w, h] of [[1280, 720], [960, 540]]) {
   const { p, ctx, errors } = await open(ALL, { width: w, height: h });
   await go(p, { k: 'league', id: '4668', tab: 2 });
   const l = await look(p), over = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
-  check(w + ' wide: the whole strip and nothing cut or outside', l.strip.length === 10 && !l.cut && !over && !errors.length, JSON.stringify([l.strip.length, l.cut, over]) + errors.join('|'));
+  check(w + ' wide: the wheel with its six neighbours and nothing cut or outside', l.shown.length === 7 && !l.cut && !over && !errors.length, JSON.stringify([l.shown, l.cut, over]) + errors.join('|'));
   await ctx.close();
 }
 await browser.close();
