@@ -12,7 +12,7 @@ import java.util.function.Predicate;
 
 /**
  * «تحكم من الجوال», the owner's switch. Off is the whole state of an app that has not been asked: no socket, no thread, nothing listening.
- * start() (the owner pressing «تشغيل») opens the server on the Wi-Fi address and a random high port; stop() closes it and forgets every
+ * start() (the owner pressing «تشغيل») opens the server on the TV's address on the home network (Wi-Fi or cable) and a random high port; stop() closes it and forgets every
  * pairing offer and session. It stops by itself when the last phone's session ends, when nobody paired within 15 minutes, and when the pairing
  * is locked by five wrong tries with no phone connected (with one, only the pairing stays locked). Nothing is written to disk. No Android in it: the Binder, Actions and Page come in from outside.
  */
@@ -38,7 +38,7 @@ public final class PhoneControl {
         default String backupHtml() { return null; }   // 4.4 «نسخة احتياطية»
     }
 
-    public enum Start { OK, NO_WIFI, FAILED, ALREADY_ON }
+    public enum Start { OK, NO_NETWORK, FAILED, ALREADY_ON }
 
     public static final long PENDING_MS = 60_000, START_WINDOW_MS = 15 * 60_000L, TICK_MS = 5_000;
     private static final int PORT_LOW = 49152, PORT_HIGH = 65535;
@@ -98,19 +98,19 @@ public final class PhoneControl {
     /** Why it last stopped: "", "owner", "ended" (the last phone left), "unused", "locked", "restart". */
     public synchronized String lastStop() { return lastStop; }
 
-    /** Turns it on, listening on this IPv4 address (the Wi-Fi one). */
-    public Start start(byte[] wifi) {
+    /** Turns it on, listening on this IPv4 address (Guard.homeAddress: Wi-Fi or cable). */
+    public Start start(byte[] home) {
         synchronized (this) {
             if (server != null) return Start.ALREADY_ON;
-            if (wifi == null || wifi.length != 4) return Start.NO_WIFI;
+            if (home == null || home.length != 4) return Start.NO_NETWORK;
             PhoneServer s = null;
             InetAddress addr;
             try {
-                addr = InetAddress.getByAddress(wifi);
+                addr = InetAddress.getByAddress(home);
             } catch (IOException e) {
-                return Start.NO_WIFI;
+                return Start.NO_NETWORK;
             }
-            ip = Guard.text(wifi);
+            ip = Guard.text(home);
             for (int attempt = 0; attempt < 20 && s == null; attempt++) {
                 int p = PORT_LOW + rnd.nextInt(PORT_HIGH - PORT_LOW + 1);
                 try {

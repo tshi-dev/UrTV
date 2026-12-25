@@ -595,6 +595,21 @@ public class SettingsActivity extends Activity {
         row("مباريات اليوم", "الأيام والدوريات، وفرقك أولاً", R.drawable.ic_trophy, new Runnable() { public void run() { openMatches(); } });
         row("الفرق المتابعة (" + arabicNum(prefs.teams().size()) + (prefs.teamCap() == 0 ? "" : "/" + arabicNum(prefs.teamCap())) + ")", teamsLabel(),
             R.drawable.ic_trophy, new Runnable() { public void run() { manageTeams(); } });
+        // 4.4 «تنبيه بداية المباراة» (the home app plays the whistle and draws the notice; this app keeps the choices): right under the clubs it is for,
+        // off until the person says yes (R-932). While it is off its own rows say so too, and a yes to one of them turns it on
+        final boolean ko = prefs.kickoff();
+        row("تنبيه بداية المباراة", ko ? "مفعّل لفرقك" : "متوقف", R.drawable.ic_trophy,
+            new Runnable() { public void run() { prefs.setKickoff(!prefs.kickoff()); render(); } });
+        row("صوت التنبيه", ko && prefs.kickoffWhistle() ? "مفعّل" : "متوقف", R.drawable.ic_trophy,
+            new Runnable() { public void run() { prefs.setKickoffWhistle(!(prefs.kickoff() && prefs.kickoffWhistle())); render(); } });
+        row("عند الهدف", ko && prefs.kickoffGoal() ? "مفعّل" : "متوقف", R.drawable.ic_trophy,
+            new Runnable() { public void run() { prefs.setKickoffGoal(!(prefs.kickoff() && prefs.kickoffGoal())); render(); } });
+        row("صافرة النهاية", ko && prefs.kickoffEnd() ? "مفعّل" : "متوقف", R.drawable.ic_trophy,
+            new Runnable() { public void run() { prefs.setKickoffEnd(!(prefs.kickoff() && prefs.kickoffEnd())); render(); } });
+        row("فوق تطبيق آخر", ko && prefs.kickoffOver() ? (Boolean.FALSE.equals(extrasHere) ? "مفعّل، لكنه يحتاج إضافات تلفزيونك" : extrasHere == null ? "مفعّل" : "مفعّل لو سمحت للإضافة بالظهور فوق التطبيقات") : "متوقف", R.drawable.ic_trophy,
+            new Runnable() { public void run() { prefs.setKickoffOver(!(prefs.kickoff() && prefs.kickoffOver())); render(); if (prefs.kickoffOver()) askOverlay(); } });
+        row("جرّب التنبيه", "يظهر الآن بفريقين للتجربة", R.drawable.ic_trophy,
+            new Runnable() { public void run() { KickoffTry.show(SettingsActivity.this, prefs.kickoffWhistle()); } });
         // 4.4 the owner (R-472): the clubs' ceiling, 40 by default; raised to 80 or none only after the warning (FollowLimit.TEAM_CAP_WARNING)
         row("حد الفرق", FollowLimit.teamCapName(prefs.teamCap()) + (prefs.teamCap() == FollowLimit.MAX_TEAMS ? "، الأصل" : ""), R.drawable.ic_trophy,
             new Runnable() { public void run() { pickTeamCap(); } });
@@ -616,20 +631,6 @@ public class SettingsActivity extends Activity {
 
         row("رياضات أخرى", labels(Prefs.EVENTS, prefs.list("events"), "بدون"), R.drawable.ic_trophy,
             new Runnable() { public void run() { pickMany("events", "رياضات أخرى", Prefs.EVENTS, "لو ما اخترت: بدون"); } });
-
-        // 4.4 «تنبيه بداية المباراة» (the home app plays the whistle and draws the notice; this app keeps the choices)
-        row("تنبيه بداية المباراة", prefs.kickoff() ? "مفعّل لفرقك" : "متوقف", R.drawable.ic_trophy,
-            new Runnable() { public void run() { prefs.setKickoff(!prefs.kickoff()); render(); } });
-        row("صوت التنبيه", prefs.kickoffWhistle() ? "مفعّل" : "متوقف", R.drawable.ic_trophy,
-            new Runnable() { public void run() { prefs.setKickoffWhistle(!prefs.kickoffWhistle()); render(); } });
-        row("عند الهدف", prefs.kickoffGoal() ? "مفعّل" : "متوقف", R.drawable.ic_trophy,
-            new Runnable() { public void run() { prefs.setKickoffGoal(!prefs.kickoffGoal()); render(); } });
-        row("صافرة النهاية", prefs.kickoffEnd() ? "مفعّل" : "متوقف", R.drawable.ic_trophy,
-            new Runnable() { public void run() { prefs.setKickoffEnd(!prefs.kickoffEnd()); render(); } });
-        row("فوق تطبيق آخر", prefs.kickoffOver() ? (Boolean.FALSE.equals(extrasHere) ? "مفعّل، لكنه يحتاج إضافات تلفزيونك" : extrasHere == null ? "مفعّل" : "مفعّل لو سمحت للإضافة بالظهور فوق التطبيقات") : "متوقف", R.drawable.ic_trophy,
-            new Runnable() { public void run() { prefs.setKickoffOver(!prefs.kickoffOver()); render(); if (prefs.kickoffOver()) askOverlay(); } });
-        row("جرّب التنبيه", "يظهر الآن بفريقين للتجربة", R.drawable.ic_trophy,
-            new Runnable() { public void run() { KickoffTry.show(SettingsActivity.this, prefs.kickoffWhistle()); } });
 
         header("العرض");
         noConv = true;
@@ -4281,8 +4282,11 @@ public class SettingsActivity extends Activity {
             try {
                 Settings.System.putInt(getContentResolver(), Settings.System.SCREEN_OFF_TIMEOUT, Integer.parseInt(minutes) * 60000);
                 IdleKeep.keep(this, minutes);   // R-400: put back at boot if the firmware resets it to «never»
-                render();
-                return;
+                if (IdleRule.OFF != Prefs.saverWho(this)) {   // R-937: the TV's screensaver switch is off: only the home can turn it on, below
+                    render();
+                    saidIdle();
+                    return;
+                }
             } catch (SecurityException e) {
                 // the home's adb link below
             }
@@ -4292,13 +4296,22 @@ public class SettingsActivity extends Activity {
             final String r = NowPlayingBridge.setIdle(getApplicationContext(), minutes);
             runOnUiThread(() -> {
                 if (isFinishing()) return;
-                if ("ok".equals(r)) { IdleKeep.keep(getApplicationContext(), minutes); toast("تم"); }
+                if ("ok".equals(r)) { IdleKeep.keep(getApplicationContext(), minutes); toast("تم"); saidIdle(); }
                 else if ("busy".equals(r)) toast("إعداد التلفزيون شغّال الحين، جرّب بعده");
                 else new Dlg(this).setIcon(R.drawable.ic_clock).setTitle("بدء شاشة التوقف بعد").setMessage(IDLE_NO_LINK).setPositiveButton("تم", null).show();
                 render();
             });
         }, "idle-set").start();
     }
+
+    /** R-937: the delay is set, but the TV starts another screensaver after it: said once, with the way */
+    private void saidIdle() {
+        if (IdleRule.OTHER == Prefs.saverWho(this)) new Dlg(this).setIcon(R.drawable.ic_screensaver).setTitle("بدء شاشة التوقف بعد").setMessage(IDLE_OTHER_HOW).setPositiveButton("تم", null).show();
+    }
+
+    /** R-937: another screensaver is chosen in the TV: ours starts only by Back or by hand */
+    static final String IDLE_OTHER = "التلفزيون يشغّل شاشة توقف ثانية";
+    static final String IDLE_OTHER_HOW = "الوقت انضبط، بس التلفزيون مختار شاشة توقف ثانية. عشان تشتغل شاشتنا: شغّل إعداد تلفزيوني من إعدادات الرئيسية.";
 
     /** no adb link from the home: the one line that says how (the setup makes the link; the TV's own settings have no such timer) */
     static final String IDLE_NO_LINK = "نحتاج نضبطها من الرئيسية: شغّل إعداد تلفزيوني من إعدادات الرئيسية مرة ووافق على سؤال تصحيح USB، ثم اختر الوقت هنا من جديد.";
@@ -4308,14 +4321,19 @@ public class SettingsActivity extends Activity {
 
     /** the hub's line under «شاشة التوقف»: when it starts, or that the TV turned it off */
     private String idleSummary() {
-        int k = IdleRule.kind(Prefs.idleMs(this));
-        if (k == IdleRule.UNKNOWN) return "يبدأ حسب التلفزيون";
+        int k = IdleRule.kind(Prefs.idleMs(this)), who = Prefs.saverWho(this);
+        if (who == IdleRule.OFF) k = IdleRule.NEVER;   // R-937: the TV's switch is off, whatever the delay says
         if (k == IdleRule.NEVER) return "ما تشتغل: التلفزيون موقّف شاشة التوقف";
+        if (who == IdleRule.OTHER) return IDLE_OTHER;
+        if (k == IdleRule.UNKNOWN) return "يبدأ حسب التلفزيون";
         return "تبدأ بعد " + idleLabel();
     }
 
     private String idleLabel() {
         long ms = Prefs.idleMs(this);
+        int who = Prefs.saverWho(this);
+        if (who == IdleRule.OFF) return IDLE_NEVER;   // R-937
+        if (who == IdleRule.OTHER && IdleRule.kind(ms) != IdleRule.NEVER) return IDLE_OTHER;
         switch (IdleRule.kind(ms)) {
             case IdleRule.UNKNOWN: return "حسب التلفزيون";
             case IdleRule.NEVER: return IDLE_NEVER;

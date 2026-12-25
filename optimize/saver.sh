@@ -23,8 +23,8 @@
 #                                                  any-key stop, the «يُتلى الآن» card and the Quran stay; the screen opens from the app menu (long OK on an app) or the card
 #   optimize/saver.sh watchnext off                home screen: «كمّل المشاهدة» under the favourites: on (default) or off. It shows once the home app may
 #                                                  read the TV's Watch Next list (the owner allows it once from the settings row)
-#   optimize/saver.sh homerows off                 home screen: «صفوف تحت المفضلة», the apps by kind (video, sports, kids…) that ▼ past the favourites
-#                                                  shows: on (default) or off. Built only when ▼ is pressed there; ▲ goes back to the favourites
+#   optimize/saver.sh homerows on                  home screen: «صفوف تحت المفضلة», the apps by kind (video, sports, kids…) that ▼ past the favourites
+#                                                  shows: on or off; until chosen, on in «كنبة» and «tvOS», off in the first look. Built only when ▼ is pressed there; ▲ goes back to the favourites
 #   optimize/saver.sh updatebell off               home screen: the «جرس التحديثات» bell: on (default) or off. It shows only while the Play Store has app updates waiting;
 #                                                  off removes only the bell
 #   optimize/saver.sh pillshidden markets,matches   home screen: hide quick buttons at the top (markets, matches, center, phone, inputs; a comma list), or none (default)
@@ -86,7 +86,7 @@
 #   optimize/saver.sh hijri off                   the Gregorian date alone, with no Hijri line, on the screensaver, the home's cards and the home (on = the default)
 #   optimize/saver.sh datenum on                  the dates as day/month/year, Hijri and Gregorian, on the screensaver and the home (off = the default: in words); the digits stay `digits`
 #   optimize/saver.sh fbhide on                   the football home: hide the games that ended (off = the default: they show with their score)
-#   optimize/saver.sh kickoff off                 4.4 the kick-off alert of the followed clubs (on = the default; silent = no whistle, whistle = with it)
+#   optimize/saver.sh kickoff on                  4.4 the kick-off alert of the followed clubs (off = the default; on = with the whistle, silent = without)
 #   optimize/saver.sh kickoffgoal on              …a goal's score in the corner too (off = the default); kickoffend on: the final score
 #   optimize/saver.sh kickoffover on              …over another app too (off = the default; needs the add-on «إضافات تلفزيونك» (optimize/install.sh addon) with its «الظهور فوق التطبيقات»: optimize/dock.sh overlay on)
 #   optimize/saver.sh taskspill off                home screen: the «المهام» button: on (default) or off. Off removes only the button: the tasks stay, in the «المهام» card and on the phone

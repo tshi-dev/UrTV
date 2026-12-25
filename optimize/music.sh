@@ -135,7 +135,7 @@ Usage: optimize/music.sh <command> [arguments]
   adhan notice on | off   a 5-second notice with the prayer's name at its time (default off)
   adhan takbir on | off   only the opening takbir plays, then a fade (default off; turns short off)
   adhan prayer <fajr|dhuhr|asr|maghrib|isha> <general|silent|own|own_fajr|1-21>   «أذان كل صلاة»: that prayer's sound (default general)
-  adhan friday on | off   «أذان الجمعة»: a Dhuhr set silent is heard on Fridays (default on)
+  adhan friday on | off   «أذان الجمعة»: a Dhuhr set silent is heard on Fridays (default off)
   adhan quiet off | <HH:MM> <HH:MM> [heard|fajr|silent]   «ساعات الهدوء»: no dua or reminder then; the adhan in it (default heard)
   adhan stopkey on | off  any key stops the adhan while it plays (default on; off: only OK on the adhan bar)
   adhan stop              stop the adhan that is playing

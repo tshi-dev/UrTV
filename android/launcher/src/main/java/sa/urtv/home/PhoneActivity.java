@@ -182,7 +182,7 @@ public class PhoneActivity extends Activity implements PrivateScreen {
         View focus;
         if (!control.isOn()) {
             LinearLayout[] two = question(R.drawable.ic_phone, name());
-            two[0].addView(text(S.t("يشتغل على واي فاي بيتك فقط، ولا يبدأ إلا إذا ضغطت تشغيل. ويوقف وحده بعد آخر جوال."),
+            two[0].addView(text(S.t("يشتغل على شبكة بيتك فقط، ولا يبدأ إلا إذا ضغطت تشغيل. ويوقف وحده بعد آخر جوال."),
                 17, "Regular", DIM, Dir.start()), right(dp(8)));
             two[0].addView(text(S.t("اضغط تشغيل ويطلع لك رمز: امسحه بكاميرا الجوال، ثم اضغط سماح هنا."), 17, "Regular", DIM, Dir.start()), right(0));
             String why = control.lastStop();
@@ -315,9 +315,21 @@ public class PhoneActivity extends Activity implements PrivateScreen {
         }
     }
 
+    private boolean turning;   // «تشغيل» was pressed and the address is being read
+
+    /** the address first, on a thread (the system is asked which network is the TV's own), then control, unless the person left meanwhile */
     private void turnOn() {
-        PhoneControl.Start r = PhoneHost.turnOn(this);
-        if (r == PhoneControl.Start.NO_WIFI) toast(S.t("وصّل الواي فاي أول: هذا ما يشتغل إلا على الواي فاي"));
+        if (turning) return;
+        turning = true;
+        new Thread(() -> {
+            final byte[] at = PhoneHost.address(this);
+            runOnUiThread(() -> { turning = false; if (!left && !isFinishing() && !isDestroyed()) turnOn(at); });
+        }, "phone-address").start();
+    }
+
+    private void turnOn(byte[] address) {
+        PhoneControl.Start r = PhoneHost.turnOn(this, address);
+        if (r == PhoneControl.Start.NO_NETWORK) toast(S.t("وصّل التلفزيون بشبكة البيت أول، بالواي فاي أو بالكيبل"));
         else if (r == PhoneControl.Start.FAILED) toast(S.t("ما اشتغل، جرّب مرة ثانية"));
         render();
     }

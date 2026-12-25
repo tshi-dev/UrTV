@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""4.4 touch «أذان الجمعة»: a Dhuhr set silent in «أذان كل صلاة» is heard on Fridays (on by default; it changes nothing unless Dhuhr is silent).
+"""4.4 touch «أذان الجمعة»: a Dhuhr set silent in «أذان كل صلاة» is heard on Fridays (off by default, R-934; it changes nothing unless Dhuhr is silent).
 PrayerSound run for real; the source checks: Friday in the city's own time, music.sh and docs/SETTINGS.md.   python3 tests/friday_dhuhr_test.py"""
 import subprocess, sys, tempfile, shutil
 from pathlib import Path
@@ -12,7 +12,7 @@ def check(name, ok, detail=""):
     print(("PASS " if ok else "FAIL ") + name + ("" if ok else "  -> " + str(detail)))
     failed += not ok
 prefs = (T / "Prefs.java").read_text(encoding="utf-8")
-check("on by default", 'sp.getBoolean("friday_dhuhr", true)' in prefs)
+check("R-934: off until the person says yes: a silent Dhuhr stays silent on Fridays too", 'sp.getBoolean("friday_dhuhr", false)' in prefs)
 check("Friday is the city's own day", "sa.urtv.home.ZoneFix.zone(Place.get(c).tz)" in prefs[prefs.index("int playFor("):] and "java.util.Calendar.FRIDAY" in prefs)
 check("music.sh adhan friday, its status, docs/SETTINGS.md", '"sa.urtv.home.FRIDAY_DHUHR"' in (T / "MusicReceiver.java").read_text(encoding="utf-8")
       and "adhan friday on | off" in (ROOT / "optimize/music.sh").read_text(encoding="utf-8") and "| the Friday adhan (4.4) | أذان الجمعة |" in (ROOT / "docs/SETTINGS.md").read_text(encoding="utf-8"))

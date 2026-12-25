@@ -559,6 +559,9 @@ public final class PhoneRun {
         check("what the TV lists about a session never holds its value", !leaks, "");
     }
 
+    /** the last number of the address Guard picks, 0 for none */
+    static int at(List<Guard.Candidate> all, String route, boolean wired) { byte[] a = Guard.homeAddress(all, route, wired); return a == null ? 0 : a[3] & 0xff; }
+
     static void guards() throws Exception {
         check("Host must be exactly address:port", Guard.hostOk("h:50000", "h", 50000) && !Guard.hostOk("h", "h", 50000) && !Guard.hostOk("h:50001", "h", 50000)
             && !Guard.hostOk("evil.example:50000", "h", 50000) && !Guard.hostOk(null, "h", 50000) && !Guard.hostOk("h:50000.evil.example", "h", 50000), "");
@@ -577,15 +580,28 @@ public final class PhoneRun {
         InetAddress v6 = InetAddress.getByAddress(new byte[] {(byte) 0xfd, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1});
         check("an IPv6 client is refused", !Guard.privateClient(v6), "");
         List<Guard.Candidate> c = new ArrayList<>();
-        c.add(new Guard.Candidate("eth0", ip(192, 168, 1, 5), true));
         c.add(new Guard.Candidate("wlan0", ip(8, 8, 4, 4), true));
-        check("only the Wi-Fi interface counts, and only with a private address", Guard.wifiAddress(c) == null, "");
+        c.add(new Guard.Candidate("eth0", ip(100, 64, 1, 5), true));
+        check("only a private address counts, on Wi-Fi and on the cable, also when it is the default network", at(c, "wlan0", false) == 0 && at(c, "eth0", true) == 0, "");
         c.add(new Guard.Candidate("wlan0", ip(192, 168, 1, 77), false));
-        check("a Wi-Fi interface that is down is not used", Guard.wifiAddress(c) == null, "");
-        c.add(new Guard.Candidate("wlan0", ip(10, 1, 2, 3), true));
-        byte[] w = Guard.wifiAddress(c);
-        check("the Wi-Fi address is the private IPv4 of the up wlan interface", w != null && w[0] == 10 && w.length == 4, "");
-        check("no wildcard address is ever chosen", Guard.wifiAddress(Arrays.asList(new Guard.Candidate("wlan0", ip(0, 0, 0, 0), true))) == null, "");
+        c.add(new Guard.Candidate("eth0", ip(192, 168, 1, 78), false));
+        check("a link that is down is not used", at(c, "wlan0", false) == 0 && at(c, "eth0", true) == 0, "");
+        Guard.Candidate wifi = new Guard.Candidate("wlan0", ip(192, 168, 1, 11), true), cable = new Guard.Candidate("eth0", ip(192, 168, 1, 22), true),
+            vpn = new Guard.Candidate("tun0", ip(10, 8, 0, 33), true);
+        check("Wi-Fi only: its address, as always, with or without the default network known", at(Arrays.asList(wifi), "wlan0", false) == 11 && at(Arrays.asList(wifi), null, false) == 11, "");
+        check("R-935 (#68): a cable only: its address", at(Arrays.asList(cable), "eth0", true) == 22 && at(Arrays.asList(cable), null, false) == 22, "");
+        check("R-935: both up: the one the TV goes out by, whichever is listed first; not known: Wi-Fi, as always", at(Arrays.asList(wifi, cable), "eth0", true) == 22
+            && at(Arrays.asList(cable, wifi), "wlan0", false) == 11 && at(Arrays.asList(cable, wifi), null, false) == 11, "");
+        check("R-935: a VPN's address is never given, over Wi-Fi, over a cable or alone", at(Arrays.asList(vpn, wifi), "tun0", false) == 11 && at(Arrays.asList(vpn, cable), null, false) == 22
+            && at(Arrays.asList(vpn), "tun0", true) == 0, "");
+        boolean out = true;
+        for (String n : new String[] {"rmnet_data0", "ccmni0", "ppp0", "p2p-wlan0-0", "p2p0", "tun0", "wg0", "v4-rmnet0", "lo", "eth0.85"})
+            out &= at(Arrays.asList(new Guard.Candidate(n, ip(192, 168, 7, 9), true)), null, false) == 0;
+        check("R-935: a mobile link, a dial-up, Wi-Fi Direct, a VPN and an IPTV line on the cable are never the home network", out
+            && at(Arrays.asList(new Guard.Candidate("ppp0", ip(10, 0, 0, 9), true)), "ppp0", true) == 0, "");
+        check("R-935: a box that calls its cable by another name: taken when the system says it is the TV's wired network, else not",
+            at(Arrays.asList(new Guard.Candidate("enp1s0", ip(192, 168, 1, 44), true)), "enp1s0", true) == 44 && at(Arrays.asList(new Guard.Candidate("enp1s0", ip(192, 168, 1, 44), true)), "enp1s0", false) == 0, "");
+        check("no wildcard address is ever chosen", at(Arrays.asList(new Guard.Candidate("wlan0", ip(0, 0, 0, 0), true)), "wlan0", false) == 0, "");
         Guard.Rate rate = new Guard.Rate(3, 1000);
         check("rate limit: three per second per client", rate.allow("a", 0) && rate.allow("a", 1) && rate.allow("a", 2) && !rate.allow("a", 3) && rate.allow("b", 3) && rate.allow("a", 1001), "");
     }
@@ -752,8 +768,8 @@ public final class PhoneRun {
         e.ctl.stop("owner");
         check("feature off: the controller answers and nothing opens a ServerSocket", quiet && e.binder.binds.get() == 0, "binds " + e.binder.binds.get());
         check("feature off: no thread of ours exists", liveThreads() == 0, "" + liveThreads());
-        check("turning it on with no Wi-Fi address opens nothing", e.ctl.start(null) == PhoneControl.Start.NO_WIFI && e.binder.binds.get() == 0 && !e.ctl.isOn(), "");
-        check("a bad address length opens nothing", e.ctl.start(new byte[] {1, 2}) == PhoneControl.Start.NO_WIFI && e.binder.binds.get() == 0, "");
+        check("turning it on with no address on the home network opens nothing", e.ctl.start(null) == PhoneControl.Start.NO_NETWORK && e.binder.binds.get() == 0 && !e.ctl.isOn(), "");
+        check("a bad address length opens nothing", e.ctl.start(new byte[] {1, 2}) == PhoneControl.Start.NO_NETWORK && e.binder.binds.get() == 0, "");
         e.ctl.start(LOOP);
         check("on: exactly one socket, bound to the address given (never the wildcard)", e.binder.binds.get() == 1 && Arrays.equals(e.binder.asked.get(0).getAddress(), LOOP) && !e.binder.asked.get(0).isAnyLocalAddress(), "");
         check("on: the port is a random high one", e.ctl.port() >= 49152 && e.ctl.port() <= 65535, "" + e.ctl.port());
