@@ -29,7 +29,8 @@ final class SetupEngine {
     static final String ROLE_HOLDERS = "cmd role get-role-holders --user 0 android.app.role.HOME 2> /dev/null";
     static final Pattern PKG = Pattern.compile("[A-Za-z0-9_.]+");
     static final Pattern COMPONENT = Pattern.compile("[A-Za-z0-9_.]+/[A-Za-z0-9_.$]+");
-    static final int MIN_WEBVIEW = 80, SAFETY_SECONDS = 300;
+    /** R-1002: the page is kept whole on Chrome 58, what the first Android 8 brings (tests/old_webview.test.mjs; seen on fake TVs with 58, 61 and 66), and SaverNet stands behind it. Until 4.4 this was 80; optimize/precheck.py says the same number */
+    static final int MIN_WEBVIEW = 58, SAFETY_SECONDS = 300;
     /** install.sh's wifi-ask.txt: the person was asked once to forget the Wi-Fi and join it again («wifi-changed» added when the safe order saw it change). */
     static final String WIFI_ASK = "wifi-ask.txt";
 
@@ -397,7 +398,7 @@ final class SetupEngine {
         if (!pk.contains(SAVER)) return skipped("شاشة التوقف غير مثبّتة بعد: ثبّتها من تحديث تلفزيوني ثم أعد الإعداد. ما غيّرنا شيئاً.");
         int web = webviewMajor(text("dumpsys webviewupdate"));
         if (web < 0) return skipped("لم يقل التلفزيون نسخة WebView، فتركنا شاشة التوقف كما هي (النسخة القديمة لا تشغّلها). جرّب مرة ثانية.");
-        if (web < MIN_WEBVIEW) return skipped("نسخة WebView في التلفزيون قديمة (" + web + ") وشاشة التوقف تحتاج 80 أو أحدث. حدّث Android System WebView من متجر Play ثم أعد الإعداد.");
+        if (web < MIN_WEBVIEW) return skipped("نسخة WebView في التلفزيون قديمة (" + web + ") وشاشة التوقف تحتاج " + MIN_WEBVIEW + " أو أحدث. حدّث Android System WebView من متجر Play ثم أعد الإعداد.");
         // what the TV had, once, before anything is changed (null = it was never set)
         String savedBefore = store.get("screensaver-before.txt");
         if (savedBefore == null || savedBefore.trim().isEmpty()) {

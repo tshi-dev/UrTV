@@ -391,10 +391,12 @@ public class SetupEngineRun {
         SetupEngine.Result re = ee.home();
         line("E " + re.status + " " + te.roleHolder + " stockOff=" + te.off.contains(te.stockPkg) + " state=" + ee.journal("state") + " disarmed=" + de2.disarmed);
         // F: the WebView is too old, or unknown: the screensaver is left alone
-        FakeTv tf = tv(); tf.webview = "Current WebView package (name, version): (com.google.android.webview, 66.0.3359.158)"; Mem mf = new Mem();
+        FakeTv tf = tv(); tf.webview = "Current WebView package (name, version): (com.google.android.webview, 53.0.2785.124)"; Mem mf = new Mem();
         SetupEngine.Result rf = engine(tf, mf, new Dead(), new ArrayList<>()).screensaver();
         FakeTv tg = tv(); tg.webview = ""; SetupEngine.Result rg = engine(tg, new Mem(), new Dead(), new ArrayList<>()).screensaver();
         FakeTv th = tv(); th.installed.remove("sa.urtv.screensaver"); SetupEngine.Result rh = engine(th, new Mem(), new Dead(), new ArrayList<>()).screensaver();
+        FakeTv t58 = tv(); t58.webview = "Current WebView package (name, version): (com.android.webview, 58.0.3029.125)";
+        line("F58 " + engine(t58, new Mem(), new Dead(), new ArrayList<>()).screensaver().status);   // R-1002: the first Android 8 brings 58, and the page is whole there
         line("F " + rf.status + " " + rg.status + " " + rh.status + " puts=" + (tf.count("settings put") + tg.count("settings put") + th.count("settings put")));
         // G: the wizard answers Home and owns the saved Wi-Fi: it is left on
         FakeTv tw = tv(); tw.wizardAnswersHome = true; tw.wizardOwnsWifi = true;

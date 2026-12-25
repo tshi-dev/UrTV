@@ -56,6 +56,7 @@ check("C: a TV that answers nothing: no step counts as done, and not one change 
 check("D: Home does not open ours: the stock home and the role are back, the setup app is not left off, the switch is disarmed, the journal says restored",
       got.get("D") == "D FAILED com.google.android.apps.tv.launcherx stockOff=false wizOff=false armed=1 disarmed=1 state=restored", got.get("D"))
 check("E: a TV that answers «illegal» to disabling its own home: skipped, put back as it was", got.get("E") == "E SKIPPED com.google.android.apps.tv.launcherx stockOff=false state=restored disarmed=1", got.get("E"))
+check("F58 (R-1002): WebView 58, what the first Android 8 brings, takes our screensaver", got.get("F58") == "F58 DONE", got.get("F58"))
 check("F: WebView too old, unknown, or no screensaver installed: skipped, not one setting written", got.get("F") == "F SKIPPED SKIPPED SKIPPED puts=0", got.get("F"))
 check("G6: a TCL whose wizard has the cast provider too (tester 4.2) is not a Google cast device: the wizard off as before; the rule: Google, or a Google codename, and the provider",
       got.get("G6") == "G6 wizardDisabled=1 rule=truefalsetruefalse", got.get("G6"))

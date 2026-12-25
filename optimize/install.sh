@@ -393,14 +393,14 @@ fi
 
 if [ "$what" = saver ] || [ "$what" = all ]; then
   push_install urtv-screensaver.apk sa.urtv.screensaver
-  # a WebView older than 80 cannot run the page: the TV keeps its own screensaver (ours is installed, not selected) until
+  # a WebView older than 58 cannot run the page: the TV keeps its own screensaver (ours is installed, not selected) until
   # the person updates «Android System WebView»; precheck.sh held exits 4 then, and 5 (or a failure) when the TV did not say: unknown holds too
   held=0; held_rc=0; PY="$PY" optimize/precheck.sh held > /dev/null 2>&1 || held_rc=$?
   if [ "$held_rc" = 4 ]; then held=1; elif [ "$held_rc" != 0 ]; then held=2; fi
   if [ "$held" = 2 ]; then
-    echo "!! The screensaver is installed but this run did NOT switch it on (what the TV had selected is untouched): the TV did not say which «Android System WebView» it has, and an old one (older than 80) would not run the page. Run optimize/install.sh saver again; if it says this again, check the WebView in the TV's Play Store (optimize/precheck.sh webview-store opens it)."
+    echo "!! The screensaver is installed but this run did NOT switch it on (what the TV had selected is untouched): the TV did not say which «Android System WebView» it has, and an old one (older than 58) would not run the page. Run optimize/install.sh saver again; if it says this again, check the WebView in the TV's Play Store (optimize/precheck.sh webview-store opens it)."
   elif [ "$held" = 1 ]; then
-    echo "!! The screensaver is installed but NOT switched on: this TV's WebView is older than 80 and the page would not run, so the TV keeps its own screensaver. Update «Android System WebView» in the Play Store (optimize/precheck.sh webview-store opens it), then run optimize/install.sh saver again."
+    echo "!! The screensaver is installed but NOT switched on: this TV's WebView is older than 58 and the page would not run, so the TV keeps its own screensaver. Update «Android System WebView» in the Play Store (optimize/precheck.sh webview-store opens it), then run optimize/install.sh saver again."
   else
     printf '%s\n' \
       "settings put secure screensaver_enabled 1" \
