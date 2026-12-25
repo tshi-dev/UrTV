@@ -278,7 +278,7 @@ def get_all(tag, new="", only_home=False):
         if ok and new == "next-" and on_tv(pkg)[1] <= was:
             ok, why = False, f"installed, but the version is still {on_tv(pkg)[1]}"
         if not ok:
-            result(f"12 {tag}: downloaded and installed on the TV", "FAIL", f"{new}{apk}: the installer did not finish: {why}")
+            result(f"12 {tag}: downloaded and installed on the TV", "FAIL", f"{new}{apk}: the installer did not finish: {why}; the TV reaches this machine: {bool(out(f'echo GET / | toybox nc -w 4 10.0.2.2 {PORT} | head -c 9', 15).strip())}, online {online()}")
             return False
     how = " ".join(out(f"dumpsys package {HOME} | grep -iE 'installerPackageName|installInitiat|packageSource|versionCode'").split())
     result(f"12 {tag}: downloaded and installed on the TV", "FAIL" if "installerPackageName=null" in how.replace(" ", "") else "PASS", how[:300])
