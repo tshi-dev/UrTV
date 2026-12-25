@@ -179,7 +179,7 @@ TCL: الإعدادات ← النظام ← حول ← إصدار نظام Andr
 رجّع الشاشة الأصلية	Bring back the TV’s own home
 افتح تلفزيونك	Open UrTV
 انطفأ التلفزيون كذا مرة بعد ما اشتغل بشوي	The TV went off a few times soon after it started
-إذا الريموت ما يشتغل مع تلفزيونك، رجّع الشاشة الأصلية من هنا. إعداداتك ما تتغير إلا إذا ضغطت.	If the remote does not work with UrTV, bring back the TV’s own home from here. Your settings do not change unless you press it.
+إذا الريموت ما يشتغل مع تلفزيونك، رجّع الشاشة الأصلية من هنا. إعداداتك تبقى مثل ما هي.	If the remote does not work with UrTV, bring back the TV’s own home from here. Your settings stay as they are.
 إذا ما ضغطت شي، تفتح الشاشة الأصلية بعد %s ثانية	If you press nothing, the TV’s own home opens in %s seconds
 إذا ما ضغطت شي، تفتح الشاشة الأصلية بعد %s ثواني	If you press nothing, the TV’s own home opens in %s seconds
 نفتح الشاشة الأصلية…	Opening the TV’s own home…
@@ -191,6 +191,7 @@ TCL: الإعدادات ← النظام ← حول ← إصدار نظام Andr
 نرجّع الشاشة الأصلية…	Bringing back the TV’s own home…
 إذا ما ظهرت الشاشة الأصلية، اضغط إعدادات الشاشة الرئيسية واخترها.	If the TV’s own home did not appear, press Home screen settings and choose it.
 نشغّل الشاشة الأصلية، وتاخذ دقيقة تقريباً. لو سألك التلفزيون عن تصحيح USB، اضغط السماح.	Turning the TV’s own home back on. This takes about a minute. If the TV asks about USB debugging, press Allow.
+ما قدرنا نشغّلها من هنا. افتح إعدادات التلفزيون، بعدها التطبيقات، واختر %s، واضغط تفعيل. بعدها ارجع لهذي الصفحة واضغط رجّع الشاشة الأصلية.	We could not turn it on from here. Open the TV’s settings, then Apps, choose %s and press Enable. Then come back to this page and press Bring back the TV’s own home.
 ما انفتحت إعدادات التلفزيون	The TV’s settings did not open
 إذا ما اشتغل الريموت أو ما خلصت التجربة، ترجع الشاشة الأصلية وحدها. خلّك قدام التلفزيون.	If the remote doesn’t work or the trial doesn’t get to its end, the TV’s own home comes back by itself. Stay in front of the TV.
 ابدأ التجربة (اضغط اختيار من الريموت)	Start the test (press OK on the remote)

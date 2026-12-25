@@ -41,18 +41,24 @@ check("R-736: ... any key, touch or mouse move ends the wait, and so does anothe
       and "a != MotionEvent.ACTION_HOVER_ENTER && a != MotionEvent.ACTION_HOVER_EXIT) somebody();" in page and "left = 0;" in some and "handler.removeCallbacks(tick);" in some and "here = true;" in some
       and "front = false; left = 0; handler.removeCallbacks(tick);" in page and "if (front && !here && left == 0 && mine.equals(why)" in wait)
 check("R-736: ... for this start only: nothing is switched and no failure is written; the add-on stands aside first; with no home of the TV and no fallback the page stays",
-      re.search(r"Rescue\.aside\(app\);\s*Rescue\.openStock\(app\);", wait) and wait.index("noOther = HomeDoor.other(app) == null;") < wait.index("if (!noOther || shut != null && AdbKeys.exists(app)) runOnUiThread(") < wait.index("left = s;") and "HomeState.fail" not in wait and "SetupRecovery" not in wait and "HOME_WANTED" not in wait)
+      re.search(r"Rescue\.aside\(app\);\s*Rescue\.openStock\(app\);", wait) and wait.index("none = HomeDoor.other(app) == null;") < wait.index("if (!none || off != null) runOnUiThread(") < wait.index("left = s;") and "HomeState.fail" not in wait and "SetupRecovery" not in wait and "HOME_WANTED" not in wait)
 check("R-736: the page of a home that did not open tries it once more after ten seconds, not again and again", "SystemClock.elapsedRealtime() - againAt > AGAIN_REST_MS) ? AGAIN_S : 0" in page and "} else againAt = SystemClock.elapsedRealtime();" in wait)
-res, rec = read(L / "setup/Rescue.java"), read(L / "setup/SetupRecovery.java")
-check("R-1035: ... where an earlier setup turned the TV's own home off and nobody comes: it is turned on over our own key, then opened; without a key, or where that fails, the page stays and never counts seconds it cannot keep",
-      "if (off != null && SetupHook.enableStock(app, off)) Rescue.openStock(app);" in wait and "if (!noOther) state.setText(left <= 2" in wait and "HomeDoor.stock(app) == null ? sa.urtv.home.SafeActivity.disabledStock(app) : null" in wait
-      and "if (!AdbKeys.exists(c)) return false;" in read(L / "setup/SetupHook.java"))
-check("R-1035: a second press while the give-back works does not begin it again (each beginning ends the one before: pressed every few seconds it never came to its end)",
-      rescue.index("if (Rescue.working()) Rescue.openStock(app);") < rescue.index("else { Rescue.askMs = off == null ? 0 : ASK_MS; HomeState.failByPerson(app); Rescue.askMs = 0; }")
-      and "working = mine;" in res and "finally { if (working == mine) working = null; }" in res and res.index("working = mine;") < res.index('thread("rescue-adb"'))
-check("R-1035: only that press may bring the TV's own question about adb, once; the alarms and the TV's start never do", res.count("askMs = 0;") == 1 and "SetupRecovery.attempt(app, ask, " in res
-      and "return attempt(c, 0, out);" in rec and "openAny(c, approvalMs, null, out)" in rec and page.count("Rescue.askMs = off") == 1 and "HomeState.failByPerson(app); Rescue.askMs = 0;" in page)
-check("R-1035: ... and the page says what goes on, and the way by hand when it did not work", "if (off == null) after(); else state.setText(sa.urtv.home.SafeActivity.manual(this, off));" in rescue and "handler.postDelayed(after, LOOK_MS);" in rescue)
+res, rec, eng, hook = (read(L / f"setup/{n}.java") for n in ("Rescue", "SetupRecovery", "SetupEngine", "SetupHook"))
+alone = wait[wait.index("private void openAlone()"):]
+check("R-1035: ... where an earlier setup turned the TV's own home off, there is no other to open and nobody comes: it is turned on over our own key first, and only then ours is held back and it is opened; not turned on: the page stays, and it counts no seconds it cannot keep",
+      "final String off = none && AdbKeys.exists(app) ? shut(app) : null;" in wait and "if (shut == null) state.setText(left <= 2" in wait
+      and alone.index("if (off != null && !SetupHook.enableStockHomeStays(app, off)) return;") < alone.index("HomeState.nobodyCame(app)") < alone.index("Rescue.openStock(app);") and "HomeDoor.stock(app) != null) return null;" in wait)
+stays = eng[eng.index("boolean stockOnHomeStays("):][:420]
+check("R-1035: ... and Home stays whose it was: Android 8 and 9 forget the chosen home when a new one appears, and would ask with a chooser no dead remote can answer",
+      stays.index("boolean ours = ") < stays.index("StockEnable.run(sh, pkg, known)") < stays.index('if (ours && !resolveHome().startsWith(SELF + "/")) giveUs(seen(pkg));') and "s.engine.stockOnHomeStays(pkg, sa.urtv.home.StockHome.known())" in hook)
+check("R-1035: a second press while the give-back works does not begin it again (each beginning ends the one before: pressed every few seconds it never came to its end); one that hangs holds the button for three minutes at most",
+      rescue.index("if (works) Rescue.openStock(app);") < rescue.index("else try { Rescue.askMs = off == null ? 0 : ASK_MS; HomeState.failByPerson(app); } finally { Rescue.askMs = 0; }")
+      and "synchronized (RescueActivity.class)" in rescue and "finally { if (working == mine) working = null; }" in res and res.index("working = mine;") < res.index('thread("rescue-adb"')
+      and "elapsedRealtime() - workingAt < WORKS_MS" in res and "WORKS_MS = 180_000" in res)
+check("R-1035: only a person's press may bring the TV's own question about adb, once; the alarms and the TV's start never do, and they open nothing over it", res.count("askMs = 0;") == 1 and "SetupRecovery.attempt(app, ask, " in res
+      and "return attempt(c, 0, out);" in rec and "openAny(c, approvalMs, null, out)" in rec and page.count("Rescue.askMs = off") == 1 and "&& !Rescue.working()) Rescue.openStockOnce(app);" in read(L / "setup/SetupRevertReceiver.java"))
+check("R-1035: ... the page says what goes on, and when it did not work the way by hand, that ends on this page (a dead remote has no Home key)",
+      "ارجع لهذي الصفحة واضغط رجّع الشاشة الأصلية." in rescue and rescue.index("if (Rescue.working()) {") < rescue.index("if (more) { more = false; rescue(); return; }") < rescue.index("ما قدرنا نشغّلها من هنا."))
 hs = read(L / "setup/HomeState.java")
 check("R-736: ten minutes of the TV's own home after that say nothing about our home's remote: only a key makes that start a good one, so the next dead start has the page at once",
       "if (starts) HomeState.nobodyCame(app);" in wait and "fine(c, false); } }, Math.max(" in hs and "startIsFine(final Context c) { fine(c, true); }" in hs and "boolean good = key || !alone(app); if (good) " in hs and "okWritten = good ? b : -2;" in hs)

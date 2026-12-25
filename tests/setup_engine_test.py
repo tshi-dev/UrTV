@@ -87,6 +87,8 @@ check("O6: Google's home is there but off, and the maker's home answers Home: th
 check("O7: ours chosen by hand on such a TV: the maker's home comes back; the Google home and the wizard its maker turned off stay off (R-620)", got.get("O7") == "O7 DONE role=com.maker.desk googleOff=true wizardOff=true", got.get("O7"))
 check("O7b: Google TV's home off by the maker and Android TV's in use: the one in use, before and while ours is Home; one OUR list turned off is still the TV's own",
       got.get("O7b") == "O7b com.google.android.tvlauncher/.home.HomeActivity com.google.android.tvlauncher/.home.HomeActivity byUs=com.google.android.apps.tv.launcherx/.home.HomeActivity", got.get("O7b"))
+check("O7c (R-1035): Google TV's home turned off by an old setup from a computer, nothing written down here, and only first-run helpers answer Home: the rescue turns Google's on and gives it Home",
+      got.get("O7c") == "O7c com.google.android.apps.tv.launcherx/.home.HomeActivity DONE home=com.google.android.apps.tv.launcherx/.home.HomeActivity off=false", got.get("O7c"))
 check("O8: «تراجع» with a HOME role that does not leave us is not called done; a role nobody holds is not read as the next one's (R-620)", got.get("O8") == "O8 FAILED role=sa.urtv.home noHolder=[]", got.get("O8"))
 check("O9: a TV whose maker turned Google's home off, set up by 4.3.8 (its journal says Google's): the rescue, a cut switch, «تراجع» and «رجّع واجهة المصنع» give the maker's home back and Google's stays off (R-622)",
       got.get("O9") == "O9 " + " ".join(f"{w}=DONE,com.maker.desk,true" for w in ("rescue", "cut", "undo", "factory", "holder")), got.get("O9"))

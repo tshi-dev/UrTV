@@ -232,18 +232,18 @@ public class SafeActivity extends Activity {
         final int mine = ++asks;
         stage = LEAVES;
         page.count(0, 0, "");
-        final String off = disabledStock(this);
+        final String off = disabledStock();
         switch (StockHome.decide(off, stockHome() != null, sa.urtv.home.setup.SetupHook.hasKey(this))) {
             case StockHome.ENABLE:
                 say(S.tv(ENABLING));
                 final Context app = getApplicationContext();
                 new Thread(() -> {
                     boolean on = sa.urtv.home.setup.SetupHook.enableStock(app, off);
-                    on(mine, () -> { if (on && stockHome() != null) launch(); else none(manual(this, off)); });
+                    on(mine, () -> { if (on && stockHome() != null) launch(); else none(manual(off)); });
                 }, "safe-stock").start();
-                handler.postDelayed(() -> { if (mine == asks) none(manual(this, off)); }, STEP_MS);   // R-752: the TV's adb may keep it waiting for minutes: the way by hand meanwhile
+                handler.postDelayed(() -> { if (mine == asks) none(manual(off)); }, STEP_MS);   // R-752: the TV's adb may keep it waiting for minutes: the way by hand meanwhile
                 return;
-            case StockHome.MANUAL: if (stockHome() != null) launch(); else none(manual(this, off)); return;   // another home answers: it may be a stand-in that opens nothing, then the way by hand comes
+            case StockHome.MANUAL: if (stockHome() != null) launch(); else none(manual(off)); return;   // another home answers: it may be a stand-in that opens nothing, then the way by hand comes
             case StockHome.OPEN: launch(); return;
             default: none(S.tv(NO_STOCK));
         }
@@ -285,8 +285,8 @@ public class SafeActivity extends Activity {
     private void missed() {
         gone.add(sent);
         if (stockHome() != null) { launch(); return; }
-        String off = disabledStock(this);
-        none(off == null ? S.tv(NO_STOCK) : manual(this, off));
+        String off = disabledStock();
+        none(off == null ? S.tv(NO_STOCK) : manual(off));
     }
 
     /** the TV's own home does not open: the apps are here, with what is to do by hand */
@@ -413,15 +413,22 @@ public class SafeActivity extends Activity {
 
     private void app(View v) { try { startActivity(((SafePage.App) v.getTag()).open); } catch (RuntimeException gone) { say(S.tv(NO_APP)); } }
 
-    private boolean hasStock() { return stockHome() != null || disabledStock(this) != null; }
+    private boolean hasStock() { return stockHome() != null || disabledStock() != null; }
 
-    public static String manual(Context c, String pkg) {
+    private String manual(String pkg) {
+        return String.format(S.tv(MANUAL), label(this, pkg));
+    }
+
+    /** an app's name as the TV's settings show it, also of one that is off */
+    public static String label(Context c, String pkg) {
         String label = null;
         try { label = String.valueOf(c.getPackageManager().getApplicationLabel(c.getPackageManager().getApplicationInfo(pkg, android.content.pm.PackageManager.MATCH_DISABLED_COMPONENTS))); } catch (Exception ignored) { }
-        return String.format(S.tv(MANUAL), label == null || label.trim().isEmpty() ? "Google TV Home" : label.trim());
+        return label == null || label.trim().isEmpty() ? "Google TV Home" : label.trim();
     }
 
     /** a known stock home (StockHome.KNOWN) that is installed but turned off; null when none */
+    private String disabledStock() { return disabledStock(this); }
+
     public static String disabledStock(Context c) {
         java.util.Set<String> off = new java.util.HashSet<>();
         for (String k : StockHome.KNOWN) {
