@@ -405,7 +405,7 @@ final class Prefs {
         {"matches", "مباريات فرقك القادمة"}, {"nextmatch", "مباراة فريقك القادمة"}, {"matchday", "مباراة اليوم"}, {"livenow", "مباشر الآن"}, {"minitable", "جدول الترتيب"}, {"nextmatches", "مباراة كل فريق القادمة"}, {"yesterday", "نتائج أمس"}, {"weekend", "نهاية الأسبوع"}, {"cuppath", "طريق الكأس"}, {"formula", "فورمولا ١"}, {"national", "المنتخب السعودي"}, {"verse", "آية أو حديث اليوم"}, {"hadith", "حديث اليوم"}, {"wisdom", "حكمة اليوم"},
         {"adhkar", "أذكار الصباح والمساء"}, {"stocks", "الأسهم"}, {"tasks", "المهام"}, {"year", "السنة"},
         {"smart", "البطاقة الذكية"}, {"today", "يومك"}, {"album", "ألبوم صوري"}, {"countdown", "العدّ التنازلي"}, {"fasting", "الصيام"},
-        {"none", "لا شيء"},
+        {"none", "ولا شي"},
     };
 
     /** a card's name (PANELS), or its key */
@@ -646,7 +646,7 @@ final class Prefs {
 
     /** 4.4 «ترتيب الشاشة» (the owner's «yes» on four pictures, 22 Dec): where «كنبة»'s cards are; the home's CouchPlan.PLACES. Another look keeps its own place for them */
     static final String[] CARDS_PLACES = {"row", "one", "side", "none"};
-    static final String[] CARDS_PLACE_NAMES = {"صف بطاقات", "بطاقة كبيرة", "بطاقات على الجنب", "بلا بطاقات"};
+    static final String[] CARDS_PLACE_NAMES = {"صف بطاقات", "بطاقة كبيرة", "بطاقات على الجنب", "بدون بطاقات"};
     String cardsPlace() { String v = sp.getString("cardsPlace", CARDS_PLACES[0]); return java.util.Arrays.asList(CARDS_PLACES).contains(v) ? v : CARDS_PLACES[0]; }
     void setCardsPlace(String v) { if (java.util.Arrays.asList(CARDS_PLACES).contains(v)) sp.edit().putString("cardsPlace", v).apply(); }
     static String cardsPlaceLabel(String v) { return CARDS_PLACE_NAMES[Math.max(0, java.util.Arrays.asList(CARDS_PLACES).indexOf(v))]; }
@@ -1675,7 +1675,7 @@ final class Prefs {
     /** «زر رجّع الشكل السابق»: the first row of «المظهر» after a change of the look */
     boolean uiUndo() { return sp.getBoolean("uiUndo", false); }
     void setUiUndo(boolean on) { sp.edit().putBoolean("uiUndo", on).apply(); }
-    /** «تبديل الشكل بلا وميض»: the home told at once (LOOK_CHANGED) and applying a look whole behind its still picture; off: as in 4.4 (the next return or minute) */
+    /** «تبديل الشكل بدون وميض»: the home told at once (LOOK_CHANGED) and applying a look whole behind its still picture; off: as in 4.4 (the next return or minute) */
     boolean uiSmooth() { return sp.getBoolean("uiSmooth", false); }
     void setUiSmooth(boolean on) { sp.edit().putBoolean("uiSmooth", on).apply(); }
     static final boolean PRESETS_REPLACE_COUCH = true;    // «أشكال جاهزة» replaces the «شكل كنبة» switch («كنبة» is the Couch look)
@@ -1686,7 +1686,7 @@ final class Prefs {
         "اختياراتك كما كانت قبل أي شكل، والتطبيقات مربعات ملونة",
         "تخطيط كنبة، الآفاق، ساعة زجاجية خلف الصورة، التطبيقات أيقونات، داكن",
         "تصميم tvOS كامل: بطاقة كبيرة وحدة فوق صورتك تتبدل لحالها، وتطبيقات عريضة، وإعدادات tvOS",
-        CLEAN_HIDES_BUTTONS ? "الصورة والساعة الزجاجية فقط، بلا بطاقات ولا تحية ولا أزرار" : "الصورة والساعة الزجاجية فقط، بلا بطاقات ولا تحية",
+        CLEAN_HIDES_BUTTONS ? "الصورة والساعة الزجاجية بس، بدون بطاقات ولا تحية ولا أزرار" : "الصورة والساعة الزجاجية بس، بدون بطاقات ولا تحية",
         "ساعة زجاجية، والصلوات الست في صف، ومواقيت اليوم في شاشة التوقف",
         "تخطيط كرة القدم، مباشر الآن ومباريات فرقك والترتيب، داكن",
         "الصورة معتّمة، ساعة كبيرة، الصلاة القادمة فقط، داكن مع تعتيم الليل"};
@@ -2026,7 +2026,7 @@ final class Prefs {
 
     /** the home reads the look now (its LOOK_CHANGED receiver); an older home, or none, simply reads it at its next minute as before */
     void lookChanged() {
-        // 4.4 beta 2: only with «تبديل الشكل بلا وميض» on; off, the home reads at its next return or minute, as in 4.4; but a change of «الإضاءة»
+        // 4.4 beta 2: only with «تبديل الشكل بدون وميض» on; off, the home reads at its next return or minute, as in 4.4; but a change of «الإضاءة»
         // (light or dark) is told at once whatever that switch says (rc8: the tester saw every screen stay dark after `saver.sh appearance light`)
         if (ctx == null || (!uiSmooth() && !appearanceMoved())) return;
         java.util.Map<String, ?> now = sp.getAll();   // before the signal: a setting written meanwhile is told again

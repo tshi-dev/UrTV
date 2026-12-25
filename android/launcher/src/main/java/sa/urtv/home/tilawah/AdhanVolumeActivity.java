@@ -20,7 +20,7 @@ public class AdhanVolumeActivity extends RowScreen {
     @Override Page first() {
         return new Page() {
             @Override public String title() { return S.t("مستوى صوت الأذان"); }
-            @Override public String tagline() { return S.t("من أعلى صوت التلفزيون، ويعود صوت التلفزيون كما كان بعد الأذان"); }
+            @Override public String tagline() { return S.t("من أعلى صوت التلفزيون، وبعد الأذان يرجع صوت التلفزيون مثل ما كان"); }
             @Override public void rows(List<Row> out) {
                 out.add(Row.of(S.t("لكل الصلوات"), MainActivity.volumeText(prefs.adhanVolumeLevel()), () -> choose(-1)).onStep(d -> {
                     prefs.setAdhanVolumeLevel(AdhanLevel.step(prefs.adhanVolumeLevel(), d));

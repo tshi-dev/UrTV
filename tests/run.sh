@@ -540,6 +540,7 @@ python3 tests/api26_compile_test.py   # 4.3.6: the home against Android 8.0 (its
 node tests/i18n_page_test.mjs   # dist/tv-en.html in a browser: left to right, no Arabic in its own words on any card
 #
 # English phase 3 (the home app): its new tests go right under this line
+python3 tests/last_words_test.py   # 4.4: a text names the button by its own word, «no internet» only when there is none, plain words, one language on a page
 python3 tests/i18n_home_test.py   # the home's words: none left behind, Arabic byte for byte (tests/i18n_home_cases.tsv), English with no Arabic, Dir, the Quran's names
 #
 # English phase 4 (the phone page): its new tests go right under this line

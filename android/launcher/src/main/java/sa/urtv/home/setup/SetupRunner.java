@@ -188,7 +188,7 @@ final class SetupRunner {
         + "ما ظهر خيار انسَ الشبكة أو ما رضي (مجرّبة على شاومي)؟ اتصل أول بنقطة اتصال من جوالك، بعدها انسَ شبكة البيت وارجع اتصل بها من الإعدادات. "
         + "بعدها ارجع هنا واضغط كمّل. "
         + "ما تبي؟ اضغط كمّل بدونها، ونمشي والوسيط شغّال.";
-    static final String NOT_STARTED = "ما بدأنا الإعداد، وما تغيّر شيء في التلفزيون.";
+    static final String NOT_STARTED = "ما بدأنا الإعداد، وما تغيّر شي في التلفزيون.";
 
     static final String STATE_FILE = "runner.txt";
     static final int RING = 400;
@@ -395,20 +395,20 @@ final class SetupRunner {
         boolean clears = p.tested || p.trial;
         if (!clears) l.add(tr.apply(HomeKeep.NOT_TESTED));
         else if (p.safe < 0) l.add(tr.apply("نوقف تطبيقات القائمة الآمنة (إعلانات وتتبّع وعروض)، ونسجّلها لنرجعها بزر واحد."));
-        else if (p.safe == 0) l.add(tr.apply("القائمة الآمنة: لا شيء منها شغّال في هذا التلفزيون."));
+        else if (p.safe == 0) l.add(tr.apply("القائمة الآمنة: ما فيه شي منها شغّال في هذا التلفزيون."));
         else l.add(String.format(java.util.Locale.ROOT, tr.apply("نوقف %s تطبيقاً من القائمة الآمنة (إعلانات وتتبّع وعروض)، ونسجّلها لنرجعها بزر واحد."), p.safe));
-        if (clears) l.add(tr.apply("نطابق قائمة المجتمع لطراز تلفزيونك إن وُجدت، ونترك المشكوك فيه شغّال. بدون إنترنت نتركها."));
+        if (clears) l.add(tr.apply("نطابق قائمة المجتمع لطراز تلفزيونك إذا لقيناها، ونترك المشكوك فيه شغّال. بدون إنترنت نتركها."));
         if (p.trial && p.safe != 0) l.add(tr.apply("بعد إيقافها نتأكد من الريموت مرة ثانية، وإذا ما خلصت التجربة نرجعها كلها وحدنا."));
         l.add(tr.apply("نسرّع التلفزيون: حركات أقصر، ومتجر Play لا يعمل في الخلفية."));
-        l.add(tr.apply(p.saverInstalled ? "نحدّث شاشة التوقف إن وُجدت نسخة أحدث، ونفعّلها."
+        l.add(tr.apply(p.saverInstalled ? "نحدّث شاشة التوقف إذا فيه نسخة أحدث، ونفعّلها."
             : "نثبّت شاشة التوقف من إصداراتنا (بعد التأكد أنها موقّعة بمفتاحنا)، ونفعّلها."));
         if (p.tcl) l.add(tr.apply("نسمح لتطبيقاتنا بالعمل عند تشغيل التلفزيون (الأذان ومؤقت النوم بعد إعادة التشغيل)."));
         if (p.homeOurs) l.add(tr.apply("تلفزيونك هو الشاشة الرئيسية أصلاً."));
         else if (p.stays) l.add(tr.apply(STAYS));
         else if (p.trial) l.add(tr.apply(TRIAL));
-        else l.add(tr.apply("نجعل تلفزيونك الشاشة الرئيسية. إن ما اشتغلت خلال 5 دقائق ترجع الأصلية وحدها.")
+        else l.add(tr.apply("نخلي تلفزيونك هي الشاشة الرئيسية. إذا ما اشتغلت خلال 5 دقائق ترجع الأصلية وحدها.")
             + (p.wifiAsk ? " " + tr.apply("وقبلها نطلب منك نسيان شبكة الواي فاي والاتصال بها من جديد (هذا التلفزيون يحفظها باسم وسيط الإعداد).") : ""));
-        l.add(tr.apply("نكتب تقريراً بلا أي معلومة شخصية، وتقدر ترسله برمز QR إن أردت."));
+        l.add(tr.apply("نكتب تقرير بدون أي معلومة شخصية، وتقدر ترسله برمز QR إذا حبيت."));
         return l;
     }
 
@@ -417,7 +417,7 @@ final class SetupRunner {
 
     static String extrasLine(Preview p, java.util.function.UnaryOperator<String> tr) {
         if (p != null && p.tvbro && p.smarttube) return tr.apply("TV Bro و SmartTube مثبّتان من قبل: نتركهما.");
-        return tr.apply("ثبّت أيضاً TV Bro (متصفح) و SmartTube (يوتيوب بلا إعلانات)");
+        return tr.apply("ثبّت أيضاً TV Bro (متصفح) و SmartTube (يوتيوب بدون إعلانات)");
     }
 
     /** The precheck, then what the run would change, then the person's «ابدأ» (or not): nothing is changed before it. */
@@ -965,7 +965,7 @@ final class SetupRunner {
                 if (cur == null || cur.state != State.PENDING) continue;    // finished before a restart (runner.txt)
                 if (resumeAt != null && d.id.equals(resumeAt[0]) && "started".equals(resumeAt[1]) && !d.repeatable) {
                     // cut off in the middle, and not a step to run twice by itself: said, and left to the person
-                    String why = "انقطعت هذه الخطوة (أُعيد تشغيل التلفزيون أو أُغلق التطبيق) فما أعدناها وحدها. اضغط ابدأ ونرجع لها.";
+                    String why = "انقطعت هذه الخطوة (التلفزيون اشتغل من جديد أو التطبيق تقفّل) فما أعدناها وحدها. اضغط ابدأ ونرجع لها.";
                     line(why);
                     set(d.id, State.FAILED, why, host);
                     writeState(host.store(), o, d.id, "done");
@@ -1110,7 +1110,7 @@ final class SetupRunner {
     }
 
     /** the ends with nothing left to say: the whole setup, the whole undo */
-    static final String DONE_TEXT = "انتهى الإعداد. اضغط زر الرئيسية في الريموت. ثم أطفئ تصحيح USB من خيارات المطوّر واختر إلغاء تراخيص تصحيح USB إن لم تحتجهما (التراجع من هنا يحتاجهما).",
+    static final String DONE_TEXT = "انتهى الإعداد. اضغط زر الرئيسية في الريموت. ثم أطفئ تصحيح USB من خيارات المطوّر واختر إلغاء تراخيص تصحيح USB إذا ما تحتاجها (التراجع من هنا يحتاجها).",
         UNDONE_TEXT = "تم الرجوع. أطفئ تصحيح USB من خيارات المطوّر، واختر إلغاء تراخيص تصحيح USB لتنظيف التلفزيون.";
 
     /** The sentence at the end, exactly the one the setup screen always showed. */

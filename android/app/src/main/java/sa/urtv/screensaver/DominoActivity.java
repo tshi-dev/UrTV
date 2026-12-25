@@ -30,7 +30,7 @@ import sa.urtv.screensaver.games.domino.Tile;
  */
 public class DominoActivity extends GameActivity {
     enum Screen { SETUP, LOBBY, PLAY, ROUND, END }
-    static final String[] LEVELS = {S.n("سهل"), S.n("وسط"), S.n("صعب")};
+    static final String[] LEVELS = {S.n("سهل"), S.n("متوسط"), S.n("صعب")};
     /** a computer player waits this long before it moves, and its tile slides this long: 600 ms together */
     static final int BOT_MS = 350, MOVE_MS = 250, SETTLE_MS = 900;
     /** the 1920 x 1080 design with the remote alone: the people and their plates, the table, the hand (a half tile is 90, less only when more than 17 stones are held), the button row, the keys */

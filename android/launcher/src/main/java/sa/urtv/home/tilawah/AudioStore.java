@@ -213,7 +213,7 @@ final class AudioStore {
             case "too_big": return sa.urtv.home.S.t("الملف أكبر من %s", AudioRules.size(AudioRules.fileMax(big)));
             case "full": return sa.urtv.home.S.t("ما بقي مكان: الحد لكل الصوتيات %s", AudioRules.size(AudioRules.totalMax(big)));
             case "too_many": return sa.urtv.home.S.t("وصلت الحد: %s ملفًا", String.valueOf(AudioRules.MAX_FILES));
-            case "format": return sa.urtv.home.S.t("هذا ليس ملفًا صوتيًا يشتغل على التلفزيون");
+            case "format": return sa.urtv.home.S.t("هذا مو ملف صوت يشتغل على التلفزيون");
             case "empty": return sa.urtv.home.S.t("الملف فارغ");
             default: return sa.urtv.home.S.t("تعذّر نسخ الملف");
         }

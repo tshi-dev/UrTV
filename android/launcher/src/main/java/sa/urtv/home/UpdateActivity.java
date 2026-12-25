@@ -64,9 +64,9 @@ public class UpdateActivity extends Activity {
         S.n("وصّله بالإنترنت وجرّب مرة ثانية."), S.n("جرّب مرة ثانية بعد شوي."), S.n("احذف تطبيق ما تستخدمه وجرّب مرة ثانية."), S.n("جرّب مرة ثانية. وإذا تكرر، طفّ التلفزيون من الفيش وشغّله وجرّب."),
         S.n("المساحة ما تكفي على التلفزيون"),
         S.n("الملف لا يطابق توقيع التطبيق"),
-        S.n("الملف ليس للتطبيق المطلوب"),
+        S.n("الملف مو للتطبيق المطلوب"),
         S.n("تعذّرت قراءة الملف"),
-        S.n("الملف ليس أحدث من المثبّت"),
+        S.n("الملف مو أحدث من المثبّت"),
         S.n("تعذّر فتح شاشة السماح بالتثبيت"),
         S.n("صار خطأ وقت التحديث"),
         S.n("ما وصلت ملفات للتحديث"),
@@ -144,7 +144,7 @@ public class UpdateActivity extends Activity {
         box.noSide();
         title(S.tv(UpdateText.TITLE), TEXT);
         box.scroll.scrollTo(0, 0);
-        col.addView(text(UpdateText.installed(PhoneUpdater.installedName(this), S::tv), 17, "Regular", DIM, Dir.start()), right(dp(16)));
+        col.addView(text(UpdateText.installed(Digits.of(PhoneUpdater.installedName(this)), S::tv), 17, "Regular", DIM, Dir.start()), right(dp(16)));
         if (!PhoneUpdater.isBusy() && UpdateOrder.buildsDiffer(UpdateRules.baseFor(UpdateChannel.cached()), BuildConfig.VERSION_CODE,
                 PhoneUpdater.installedCode(this, UpdateOrder.SAVER), PhoneUpdater.installedCode(this, UpdateOrder.RESCUE), PhoneUpdater.installedCode(this, UpdateOrder.EXTRAS))) {
             col.addView(text(S.t("تطبيقات تلفزيونك على إصدارات مختلفة"), 14, "Regular", GOLD, Dir.start()), right(dp(16)));
@@ -202,7 +202,7 @@ public class UpdateActivity extends Activity {
     private View renderRecord() {
         if (result.kind == UpdateRecords.Kind.SUCCESS) {
             steps(4);
-            title(UpdateText.done(UpdateText.versionOf(BuildConfig.MARKETING, result.target), S::tv), GOLD);
+            title(UpdateText.done(Digits.of(UpdateText.versionOf(BuildConfig.MARKETING, result.target)), S::tv), GOLD);
             return doneButton();
         } else {
             title(S.tv(UpdateText.NOT_DONE), RED);
@@ -218,7 +218,7 @@ public class UpdateActivity extends Activity {
         String why = st.containsKey("reason") ? (String) st.get("reason") : "";
         String detail = st.containsKey("detail") ? (String) st.get("detail") : "";
         Object b = st.get("build");
-        String newest = UpdateText.versionOf(BuildConfig.MARKETING, b == null ? 0 : ((Long) b).intValue());
+        String newest = Digits.of(UpdateText.versionOf(BuildConfig.MARKETING, b == null ? 0 : ((Long) b).intValue()));
         switch (s) {
             case "checking":
                 title(S.tv(UpdateText.WORKING), GOLD);
@@ -231,7 +231,7 @@ public class UpdateActivity extends Activity {
                 return null;
             }
             case "uptodate":
-                title(UpdateText.upToDate(PhoneUpdater.installedName(this), S::tv), GOLD);
+                title(UpdateText.upToDate(Digits.of(PhoneUpdater.installedName(this)), S::tv), GOLD);
                 return checkButton();
             case "found":       // the phone page only read version.txt: pressing downloads, checks, then installs
             case "available": {

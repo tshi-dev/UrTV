@@ -23,7 +23,7 @@ final class OverlayNeed {
     static final String WHY = "عشان تشتغل شاشة التوقف بعد كل تشغيل";
     static final String HOW = "فعّل الظهور فوق التطبيقات لـUrTV";
     static final String ROW = "إذن شاشة التوقف";
-    static final String HIDDEN = "التلفزيون يخفي هذا الإذن، يُعطى من الكمبيوتر";
+    static final String HIDDEN = "التلفزيون يخفي هذا الإذن، تعطيه من الكمبيوتر";
 
     /** the count of quick ends in a row after one more end of the dream (shownMs: how long it was on; keyed: a key ended it; own: we ended it) */
     static int afterDream(int before, long shownMs, boolean keyed, boolean own) {

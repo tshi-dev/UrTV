@@ -41,7 +41,7 @@ public class SuggestedAppsActivity extends Activity {
 
     /** SuggestedApps' why lines, marked for «اللغة» here (the catalog is plain Java); S.tv says them */
     static final String[] WHY = {
-        S.n("يوتيوب بلا إعلانات، مصمَّم للريموت"), S.n("متصفح إنترنت يشتغل بالريموت"), S.n("يشغّل الفيديو والصوت من ذاكرة USB ومن الشبكة"),
+        S.n("يوتيوب بدون إعلانات، مصمَّم للريموت"), S.n("متصفح إنترنت يشتغل بالريموت"), S.n("يشغّل الفيديو والصوت من ذاكرة USB ومن الشبكة"),
         S.n("متجر لتطبيقات التلفزيون المفتوحة المصدر، يثبّتها من صفحاتها على GitHub. التطبيق مو من عندنا وما جرّبناه بأنفسنا، واللي يثبّته على مسؤوليتك."),
         S.n("مشغّل الفيديو والقوائم من UrTV نفسه"),
         S.n("فحص تلفزيونك"), S.n("يفحص تلفزيونك ويقول لك وش فيه، مجاني"),   // 4.3.7: its name (the only Arabic one) and its line
@@ -182,7 +182,7 @@ public class SuggestedAppsActivity extends Activity {
             String sha = MirrorInstall.download(url, f);
             if (sha == null) return S.t("ما قدرنا ننزّله. جرّب مرة ثانية");
             PackageInfo info = getPackageManager().getPackageArchiveInfo(f.getAbsolutePath(), 0);
-            if (info == null || !a.pkg.equals(info.packageName)) return S.t("الملف ليس هذا التطبيق، فما ثبّتناه");
+            if (info == null || !a.pkg.equals(info.packageName)) return S.t("الملف مو لهذا التطبيق، فما ثبّتناه");
             MirrorInstall.commit(this, f, a.pkg, RESULT);
             return null;
         } catch (Exception e) {

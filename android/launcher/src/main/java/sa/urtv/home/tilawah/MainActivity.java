@@ -61,6 +61,7 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle state) {
         setTheme(Ui.theme(this));   // «المظهر»: the look and the light of now, before anything is drawn
         super.onCreate(state);
+        Ui.oneLanguage(this);
         sa.urtv.home.Digits.init(this);   // the screensaver's «الأرقام» setting
         setContentView(R.layout.activity_main);
         Ui.localize(this);   // «اللغة»: English reads left to right, the layout's words in English
@@ -640,7 +641,7 @@ public class MainActivity extends Activity {
                 int duasOn = 0;
                 for (DuaStore.Dua d : DuaStore.list(MainActivity.this)) if (d.on) duasOn++;
                 rows.add(new Row(false, KIND_DUAS, sa.urtv.home.S.t("الأدعية والتذكيرات"),
-                        duasOn == 0 ? sa.urtv.home.S.t("أصوات تختارها تُشغَّل في وقتها، مثل الأذان") : sa.urtv.home.S.t("%s مفعّلة", Ui.arabic(duasOn)), -1));
+                        duasOn == 0 ? sa.urtv.home.S.t("أصوات تختارها وتشتغل في وقتها، مثل الأذان") : sa.urtv.home.S.t("%s مفعّلة", Ui.arabic(duasOn)), -1));
                 // 4.4 «ساعات الهدوء»: no dua at night; the adhan in it as the person chose
                 rows.add(new Row(false, KIND_QUIET, sa.urtv.home.S.t("ساعات الهدوء"), QuietActivity.summary(prefs), -1));
                 rows.add(new Row(false, KIND_IQAMA, sa.urtv.home.S.t("الإقامة"), IqamaActivity.summary(MainActivity.this, prefs), -1));   // 4.4: a sound and a notice at the iqama

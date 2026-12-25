@@ -44,7 +44,7 @@ public class InstallSaverActivity extends Activity {
             if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {   // Android's own install screen: handed over
                 Intent screen = i.getParcelableExtra(Intent.EXTRA_INTENT);
                 try {
-                    if (screen != null) { startActivity(screen.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); say(S.t("وافق على التثبيت في الشاشة التي ظهرت")); return; }
+                    if (screen != null) { startActivity(screen.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); say(S.t("وافق على التثبيت في الشاشة اللي ظهرت")); return; }
                 } catch (RuntimeException e) { Log.w(TAG, "confirm: " + e.getClass().getSimpleName()); }
                 failed(S.t("ما قدرنا نثبّته. جرّب مرة ثانية"));
                 return;
@@ -128,7 +128,7 @@ public class InstallSaverActivity extends Activity {
         if (working) return;
         if (!canInstall()) {   // Android asks the person once to allow this app to install: the screen of that setting, then back here
             askedSource = true;
-            say(S.t("اسمح لـ UrTV بالتثبيت في الشاشة التي ظهرت، ثم ارجع"));
+            say(S.t("اسمح لـ UrTV بالتثبيت في الشاشة اللي ظهرت، ثم ارجع"));
             try { startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()))); return; }
             catch (RuntimeException e) { askedSource = false; /* the installer's own screen asks instead */ }
         }

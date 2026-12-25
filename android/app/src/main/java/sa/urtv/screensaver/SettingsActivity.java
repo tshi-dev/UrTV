@@ -583,7 +583,7 @@ public class SettingsActivity extends Activity {
 
         row("طريقة الحساب", PrayerMethod.label(prefs.prayerMethod(), prefs.cityCountry(), prefs.cityTz()), R.drawable.ic_place,
             new Runnable() { public void run() { pickPrayerMethod(); } });
-        row("تعديل وقت الصلاة", prefs.prayerAdjOn() ? "مفعّل، لكل صلاة دقائقها من −٢٠ إلى +٢٠ (الشروق ثابت)" : "متوقف، الأوقات كما تُحسب", R.drawable.ic_eye,
+        row("تعديل وقت الصلاة", prefs.prayerAdjOn() ? "مفعّل، لكل صلاة دقائقها من −٢٠ إلى +٢٠ (الشروق ثابت)" : "متوقف، الأوقات مثل ما نحسبها", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setPrayerAdjOn(!prefs.prayerAdjOn()); render(); } });
         if (prefs.prayerAdjOn()) for (int k = 0; k < PrayerAdj.COUNT; k++) adjRow(k);
         String fixed = PrayerFix.applied(prefs.prayerAdjOn(), prefs.prayerAdj(), prefs.prayerFixKnown(() -> { if (!isFinishing() && !isDestroyed()) renderSoon(); }));   // 4.3.3: never silent
@@ -673,7 +673,7 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() { prefs.setAlbumDate(!prefs.albumDate()); render(); } });
         row("عنوان ألبوم صوري", prefs.albumTitle() ? "ظاهر فوق الصورة" : "مخفي", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setAlbumTitle(!prefs.albumTitle()); render(); } });
-        row("شكل صورة ألبوم صوري", "fill".equals(prefs.albumFit()) ? "تعبّي البطاقة ويبان أعلاها" : "كاملة بلا قص", R.drawable.ic_eye,
+        row("شكل صورة ألبوم صوري", "fill".equals(prefs.albumFit()) ? "تعبّي البطاقة ويبان أعلاها" : "كاملة بدون قص", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setAlbumFit("fill".equals(prefs.albumFit()) ? "fit" : "fill"); render(); } });
         row("حجم ألبوم صوري", "tall".equals(prefs.albumSize()) ? "طويل بضعف الارتفاع" : "عادي", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setAlbumSize("tall".equals(prefs.albumSize()) ? "normal" : "tall"); render(); } });
@@ -861,7 +861,7 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() { prefs.setUiPanel(!prefs.uiPanel()); render(); } });
         row("زر رجّع الشكل السابق", prefs.uiUndo() ? "مفعّل، أول صف بعد تغيير الشكل" : "متوقف", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setUiUndo(!prefs.uiUndo()); render(); } });
-        row("تبديل الشكل بلا وميض", prefs.uiSmooth() ? "مفعّل، الرئيسية تتغير مرة وحدة بتلاشٍ قصير" : "متوقف، كما كان", R.drawable.ic_eye,
+        row("تبديل الشكل بدون وميض", prefs.uiSmooth() ? "مفعّل، الرئيسية تتغير مرة وحدة بتلاشٍ قصير" : "متوقف، كما كان", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setUiSmooth(!prefs.uiSmooth()); render(); } });
         // 4.4 «بطاقاتك»: the places and the cards by picture (the home's page: CardsActivity); the three rows under it are the same choice as a list
         row("بطاقاتك", "اختر مكاناً، ثم بطاقته، بالصورة", R.drawable.ic_eye, new Runnable() { public void run() {
@@ -899,7 +899,7 @@ public class SettingsActivity extends Activity {
         row("افتح تلاوة وأذان", "القرآن والإذاعات ومواقيت الأذان", R.drawable.ic_play,
             new Runnable() { public void run() { openHome("listen"); } });
         // hiding removes only the button; the help line says where the screen opens from then
-        row("زر تلاوة وأذان", prefs.listenPill() ? "ظاهر" : "مخفي، والأذان والتلاوة تعمل، وتفتح شاشتها من خيار افتح تلاوة وأذان أو من بطاقة يُتلى الآن", R.drawable.ic_eye,
+        row("زر تلاوة وأذان", prefs.listenPill() ? "ظاهر" : "مخفي، والأذان والتلاوة شغّالة، وتفتح شاشتها من خيار افتح تلاوة وأذان أو من بطاقة يُتلى الآن", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setListenPill(!prefs.listenPill()); render(); } });
         // #52: the other quick buttons of the home can be hidden too; a hidden one only leaves the row (its page opens from elsewhere: the markets and games by the phone, the Control Center by the Quick Settings key)
         row("زر المصادر", prefs.pillHidden("inputs") ? "مخفي، والمصادر تنفتح من زرّها في الريموت ومن مركز التحكم" : "ظاهر", R.drawable.ic_eye,
@@ -981,7 +981,7 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() { openAppsOrder(false, true); } });
         // what an app's options box does (a long OK or Menu on the app, docs/UX-REVIEW.md) is here too: move, hide and the favourites
         // above, the locks and the app's details here
-        row("قفل التطبيقات", "اختر التطبيقات التي تطلب الرمز", R.drawable.ic_lock,
+        row("قفل التطبيقات", "اختر التطبيقات اللي تطلب الرمز", R.drawable.ic_lock,
             new Runnable() { public void run() { openParental("قفل التطبيقات"); } });
         row("تفاصيل التطبيقات", "قائمة التلفزيون: التخزين والأذونات والحذف", R.drawable.ic_settings,
             new Runnable() { public void run() { openAppDetails(); } });
@@ -1044,7 +1044,7 @@ public class SettingsActivity extends Activity {
         row("صوري (" + arabicNum(Own.count(this)) + "/" + arabicNum(Own.max(this)) + ")", ownLabel(), R.drawable.ic_eye,
             new Runnable() { public void run() { pickOwn(); } });
         // 4.4 beta 4: the photos of a USB stick or of Downloads, picked in the home (which holds the read permission; this app has none) and handed to «صوري»
-        row("أضف من فلاشة أو التنزيلات", "صور من فلاشة USB أو من التنزيلات تُضاف إلى صوري", R.drawable.ic_eye,
+        row("أضف من فلاشة أو التنزيلات", "صور من فلاشة USB أو من التنزيلات تنضاف إلى صوري", R.drawable.ic_eye,
             new Runnable() { public void run() { openHome("photos"); } });
         row("بدء شاشة التوقف بعد", idleLabel(), R.drawable.ic_screensaver,
             new Runnable() { public void run() { pickIdle(); } });
@@ -3227,7 +3227,7 @@ public class SettingsActivity extends Activity {
                 if (cancelled[0] || isFinishing()) return;
                 wait.dismiss();
                 List<String[]> rows = catalogueRows(got);
-                if (rows.isEmpty()) { catalogueBusy = false; toast("ما فيه اتصال"); return; }
+                if (rows.isEmpty()) { catalogueBusy = false; toast("ما قدرنا نوصل، جرّب مرة ثانية"); return; }
                 catalogueGroups(rows);
             });
         }, "catalogue").start();
@@ -3341,7 +3341,7 @@ public class SettingsActivity extends Activity {
                 prefs.setList("shows", v);
                 render();
             })
-            .setTitle(cur.isEmpty() ? "لا توجد مسلسلات مختارة" : "المسلسلات المختارة (شيل الصح للحذف)")
+            .setTitle(cur.isEmpty() ? "ما اخترت مسلسلات" : "المسلسلات المختارة (شيل الصح للحذف)")
             .setNeutralButton("إضافة مسلسل", (d, w) -> searchShow());
         if (!cur.isEmpty()) b.setMultiChoiceItems(labels, keep, (d, i, checked) -> keep[i] = checked);
         b.show();
@@ -3367,7 +3367,7 @@ public class SettingsActivity extends Activity {
                     List<String> v = prefs.shows();
                     v.add(ids[i] + "|" + names[i]);
                     prefs.setList("shows", v);
-                    toast("تمت إضافة " + names[i]);
+                    toast("انضاف " + names[i]);
                     render();
                 }).show();
         }));
@@ -3583,11 +3583,15 @@ public class SettingsActivity extends Activity {
             runOnUiThread(() -> {
                 if (isFinishing()) return;
                 final long all = mine + Math.max(0, home);
+                if (megabytes(all).equals("0.0")) {   // R-992: «0.0 MB will be cleared» asked about nothing
+                    new Dlg(this).setIcon(R.drawable.ic_trash).setTitle("مسح الملفات المؤقتة").setMessage("ما فيه ملفات مؤقتة الآن.").setPositiveButton("تم", null).show();
+                    return;
+                }
                 new Dlg(this).setIcon(R.drawable.ic_trash).setTitle("مسح الملفات المؤقتة")
-                    .setMessage(conv("تُمسح " + megabytes(all) + " ميغابايت من الصور والبيانات المؤقتة، وتنزل من جديد وقت الحاجة. الإعدادات وصورك وحزم الصور والمشاهد وصوت الأذان تبقى."))
+                    .setMessage(conv("بنمسح " + megabytes(all) + " ميغابايت من الصور والبيانات المؤقتة، وتنزل من جديد وقت الحاجة. الإعدادات وصورك وحزم الصور والمشاهد وصوت الأذان تبقى."))
                     .setPositiveButton("امسح", (d, w) -> new Thread(() -> {
                         final long freed = CacheSweep.clear(ownCaches()) + Math.max(0, homeCache("clear_cache"));
-                        runOnUiThread(() -> { if (!isFinishing()) new Dlg(this).setIcon(R.drawable.ic_trash).setTitle("مسح الملفات المؤقتة").setMessage(conv("مُسح " + megabytes(freed) + " ميغابايت.")).setPositiveButton("تم", null).show(); });
+                        runOnUiThread(() -> { if (!isFinishing()) new Dlg(this).setIcon(R.drawable.ic_trash).setTitle("مسح الملفات المؤقتة").setMessage(conv("تم مسح " + megabytes(freed) + " ميغابايت.")).setPositiveButton("تم", null).show(); });
                     }).start())
                     .setNegativeButton("إلغاء", null)
                     .show();
@@ -3618,8 +3622,8 @@ public class SettingsActivity extends Activity {
     private void uninstallWarning(boolean factoryOff) {
         AlertDialog.Builder d = new Dlg(this).setIcon(R.drawable.ic_shield).setTitle("قبل ما تحذف التطبيق")
             .setMessage(factoryOff
-                ? "واجهة المصنع معطّلة الحين، وUrTV هو الشاشة الرئيسية. إذا حذفت UrTV وهي معطّلة يبقى التلفزيون بلا شاشة رئيسية، وتطلع شاشة سوداء. رجّع واجهة المصنع أولاً، ثم احذف."
-                : "إذا تخلّصت من واجهة المصنع ثم حذفت UrTV، يبقى التلفزيون بلا شاشة رئيسية وتطلع شاشة سوداء. وإذا كانت معطّلة، رجّعها قبل الحذف من هنا، أو اختر تراجع من إعداد تلفزيوني.")
+                ? "واجهة المصنع معطّلة الحين، وUrTV هو الشاشة الرئيسية. إذا حذفت UrTV وهي معطّلة يبقى التلفزيون بدون شاشة رئيسية، وتطلع شاشة سوداء. رجّع واجهة المصنع أولاً، ثم احذف."
+                : "إذا تخلّصت من واجهة المصنع ثم حذفت UrTV، يبقى التلفزيون بدون شاشة رئيسية وتطلع شاشة سوداء. وإذا كانت معطّلة، رجّعها قبل الحذف من هنا، أو اختر تراجع من إعداد تلفزيوني.")
             .setNegativeButton("إغلاق", null);
         if (factoryOff) d.setPositiveButton("رجّع واجهة المصنع", (x, w) -> openFactory());
         d.show();
@@ -4147,8 +4151,8 @@ public class SettingsActivity extends Activity {
     }
 
     private String ownLabel() {
-        if (Own.count(this) == 0) return "لا توجد صور، أضفها من الجوال";
-        return Own.ONLY.equals(Own.mode(this)) ? "صوري فقط" : Own.ALBUM.equals(Own.mode(this)) ? "للألبوم فقط" : "تُضاف إلى صور التطبيق";
+        if (Own.count(this) == 0) return "ما فيه صور، أضفها من الجوال";
+        return Own.ONLY.equals(Own.mode(this)) ? "صوري فقط" : Own.ALBUM.equals(Own.mode(this)) ? "للألبوم فقط" : "تنضاف إلى صور التطبيق";
     }
 
     /** «صوري»: photos only arrive through the owner's assistant; here the owner picks how they show, or removes them all. */
@@ -4157,7 +4161,7 @@ public class SettingsActivity extends Activity {
             toast("أضف صورك أول من خيار أضف صوري من الجوال");
             return;
         }
-        String[] items = {"تُضاف إلى صور التطبيق", "صوري فقط", "للألبوم فقط، خارج دوران الصور", "احذف صورة", "حذف كل صوري"};
+        String[] items = {"تنضاف إلى صور التطبيق", "صوري فقط", "للألبوم فقط، خارج دوران الصور", "احذف صورة", "حذف كل صوري"};
         new Dlg(this).setTitle("صوري")
             .setSingleChoiceItems(items, Own.ONLY.equals(Own.mode(this)) ? 1 : Own.ALBUM.equals(Own.mode(this)) ? 2 : 0, (d, i) -> {
                 d.dismiss();
@@ -4240,7 +4244,7 @@ public class SettingsActivity extends Activity {
             d.setView(v);
         }
         d.setPositiveButton("نعم", (x, w) -> {
-            if (!Own.deletePick(this, OwnPick.parse(pick))) toast("الصورة تغيّرت أو حُذفت من الجوال، افتح القائمة مرة ثانية");
+            if (!Own.deletePick(this, OwnPick.parse(pick))) toast("الصورة تغيّرت أو انحذفت من الجوال، افتح القائمة مرة ثانية");
             render();
         });
         d.setNegativeButton("إلغاء", null);
@@ -4382,7 +4386,7 @@ public class SettingsActivity extends Activity {
     private String teamsLabel() {
         List<String> names = new ArrayList<>();
         for (String t : prefs.teams()) names.add(teamName(t));
-        return names.isEmpty() ? "لا شيء" : CouchText.names(names, "، ");
+        return names.isEmpty() ? "ولا شي" : CouchText.names(names, "، ");
     }
 
     /** A followed team ("id|Arabic name") as shown: its Arabic name, or with «اللغة» English the English one of our list (data, not the table). */
@@ -4403,7 +4407,7 @@ public class SettingsActivity extends Activity {
 
     private String showsLabel() {
         List<String> v = prefs.shows();
-        if (v.isEmpty()) return "لا شيء";
+        if (v.isEmpty()) return "ولا شي";
         List<String> names = new ArrayList<>();
         for (String s : v) names.add(s.split("\\|", 2)[1]);
         return CouchText.names(names, "، ");
@@ -4443,7 +4447,7 @@ public class SettingsActivity extends Activity {
     private String matchAppLabel() {
         String v = prefs.matchApp();
         if (Prefs.MATCH_NONE.equals(v)) return "بدون";
-        if (Prefs.MATCH_AUTO.equals(v)) return "تلقائي (UrTV Player إن كان مثبّتاً)";
+        if (Prefs.MATCH_AUTO.equals(v)) return "تلقائي (UrTV Player إذا كان مثبّت)";
         try { return String.valueOf(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(v, 0))); }
         catch (Exception e) { return v; }
     }
@@ -4505,7 +4509,7 @@ public class SettingsActivity extends Activity {
 
     private void pickMatchApp() {
         final java.util.List<String> values = new java.util.ArrayList<>(java.util.Arrays.asList(Prefs.MATCH_AUTO, Prefs.MATCH_NONE));
-        final java.util.List<String> labels = new java.util.ArrayList<>(java.util.Arrays.asList("تلقائي (UrTV Player إن كان مثبّتاً)", "بدون"));
+        final java.util.List<String> labels = new java.util.ArrayList<>(java.util.Arrays.asList("تلقائي (UrTV Player إذا كان مثبّت)", "بدون"));
         android.content.pm.PackageManager pm = getPackageManager();
         java.util.TreeMap<String, String> apps = new java.util.TreeMap<>();
         for (String cat : new String[] {android.content.Intent.CATEGORY_LEANBACK_LAUNCHER, android.content.Intent.CATEGORY_LAUNCHER}) {
@@ -5286,7 +5290,7 @@ public class SettingsActivity extends Activity {
             final String result = body;
             runOnUiThread(() -> {
                 if (isFinishing()) return;
-                if (result == null) { toast("ما فيه اتصال"); return; }
+                if (result == null) { toast("ما قدرنا نوصل، جرّب مرة ثانية"); return; }
                 try { then.got(result); } catch (Exception e) { toast("تعذرت قراءة النتائج"); }
             });
         }).start();

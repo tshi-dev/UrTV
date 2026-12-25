@@ -51,6 +51,6 @@ final class SaverInstallRule {
 
     /** the words under the button for a verdict of {@link #verify} */
     static String refusal(String why) {
-        return "other_key".equals(why) ? S.t("الملف ليس موقّعًا بمفتاح UrTV، فما ثبّتناه") : S.t("الملف ليس الجزء الثاني من UrTV، فما ثبّتناه");
+        return "other_key".equals(why) ? S.t("الملف مو موقّع بمفتاح UrTV، فما ثبّتناه") : S.t("الملف مو الجزء الثاني من UrTV، فما ثبّتناه");
     }
 }

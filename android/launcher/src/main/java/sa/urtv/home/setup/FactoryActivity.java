@@ -71,9 +71,9 @@ public class FactoryActivity extends Activity {
         col.removeAllViews();
         page(S.t("تخلّص من واجهة المصنع"), look.text);
         col.addView(text(S.t("هذي الخطوة تعطّل (ما تحذف) تطبيقات واجهة المصنع في تلفزيونك، ويصير UrTV هو الأساس."), 17, "Regular", look.sub), lp(dp(8)));
-        col.addView(text(S.t("أول شيء نفحص التلفزيون ونعرض لك بالضبط وش بيتعطّل، وما نغيّر شيء قبل ما تتأكد مرتين."), 17, "Regular", look.sub), lp(dp(8)));
+        col.addView(text(S.t("أول شي نفحص التلفزيون ونعرض لك بالضبط وش بيتعطّل، وما نغيّر شي قبل ما تتأكد مرتين."), 17, "Regular", look.sub), lp(dp(8)));
         col.addView(text(S.t("قد يظهر على الشاشة سؤال السماح بتصحيح USB: اضغط سماح."), 17, "Regular", look.sub), lp(dp(8)));
-        col.addView(text(S.t("وتقدر ترجّع كل شيء بضغطة وحدة."), 17, "Regular", look.sub), lp(dp(16)));
+        col.addView(text(S.t("وتقدر ترجّع كل شي بضغطة وحدة."), 17, "Regular", look.sub), lp(dp(16)));
         LinearLayout row = row();
         View back = button(S.t("رجوع"), v -> finish());
         row.addView(back, bw(false));
@@ -268,7 +268,7 @@ public class FactoryActivity extends Activity {
     private String whyNot(String why) {
         if (why.contains("debugging is off")) return S.t("تصحيح USB مطفأ في هذا التلفزيون، وهذه الخطوة تحتاجه (وتحتاجه الاستعادة). فعّله من إعدادات المطوّرين ثم جرّب.");
         if (why.contains("not accepted") || why.isEmpty())
-            return S.t("هذا التلفزيون ما عرض سؤال السماح بتصحيح USB لتطبيقنا، فما نقدر نسوّي هذه الخطوة منه. ما غيّرنا شيئًا، وUrTV يشتغل ممتاز بدونها. وإن كان جهاز آخر موصول بالتلفزيون عبر adb فافصله وجرّب.");
+            return S.t("هذا التلفزيون ما عرض سؤال السماح بتصحيح USB لتطبيقنا، فما نقدر نسوّي هذه الخطوة منه. ما غيّرنا شي، وUrTV يشتغل ممتاز بدونها. وإذا فيه جهاز ثاني موصول بالتلفزيون عبر adb افصله وجرّب.");
         if (why.contains("did not respond")) return S.t("التلفزيون ما ردّ على اتصال التصحيح. أطفئ تصحيح USB وشغّله من إعدادات المطوّرين ثم جرّب.");
         if (why.contains("rejected")) return S.t("التلفزيون ما وافق على طلبنا هالمرة. من إعدادات المطوّرين اختر إلغاء تصريحات تصحيح USB ثم جرّب من جديد.");
         return S.t("ما قدرنا نكلّم التلفزيون: تأكد من تفعيل تصحيح USB، وافصل أي كمبيوتر موصول بالتلفزيون عبر adb، ثم جرّب.");
@@ -283,7 +283,7 @@ public class FactoryActivity extends Activity {
     private void plan() {
         col.removeAllViews();
         page(S.t("تخلّص من واجهة المصنع"), look.text);
-        col.addView(text(S.t("تعطيل لا حذف: ما يُحذف شيء، وكل ما نعطّله يرجع بضغطة وحدة."), 17, "Medium", look.accent), lp(dp(12)));
+        col.addView(text(S.t("نعطّل وما نحذف: ما ينحذف شي، وكل ما نعطّله يرجع بضغطة وحدة."), 17, "Medium", look.accent), lp(dp(12)));
         col.addView(text(S.t("هذا اللي بنعطّله في هذا التلفزيون بالضبط:"), 17, "Regular", look.sub), lp(dp(8)));
         col.addView(text(names(offer.packages), 17, "Regular", look.text), lp(dp(12)));
         col.addView(text(S.t("يبقى محميًّا ولا نلمسه: الواي فاي والبلوتوث والصوت والبث (Chromecast وAirPlay) ومداخل HDMI ولوحات المفاتيح وكل ما في قائمة الخصائص المحمية."), 17, "Regular", look.sub), lp(dp(12)));
@@ -308,7 +308,7 @@ public class FactoryActivity extends Activity {
     }
 
     private void run() {
-        message(S.t("نعطّل واجهة المصنع…"), S.t("لا تطفئ التلفزيون. الشاشة الأصلية سترجع وحدها لو ما نجح شيء."), null);
+        message(S.t("نعطّل واجهة المصنع…"), S.t("لا تطفئ التلفزيون. الشاشة الأصلية ترجع وحدها لو ما نجح شي."), null);
         busy = true;
         new Thread(() -> {
             SetupEngine.Result r;
@@ -370,7 +370,7 @@ public class FactoryActivity extends Activity {
             try { label = String.valueOf(pm.getApplicationLabel(pm.getApplicationInfo(p, PackageManager.MATCH_DISABLED_COMPONENTS))); } catch (Exception ignored) { }
             b.append(b.length() > 0 ? "\n" : "").append(label.equals(p) ? p : label + "  (" + p + ")");
         }
-        return b.length() == 0 ? S.t("لا شيء يحتاج تعطيل") : b.toString();
+        return b.length() == 0 ? S.t("ما فيه شي يحتاج تعطيل") : b.toString();
     }
 
     private void message(String title, String body, String[] buttons) {

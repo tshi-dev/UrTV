@@ -147,6 +147,6 @@ check("the games follow «الإضاءة» (rc8): light = THEME.md's light page 
       and "static boolean chose(Context c)" in gp and "GlassSource.light(c) ? NIGHT_OFF : NIGHT_ON" in gp)
 
 pf = text(SAVER / "Prefs.java")
-check("a change of «الإضاءة» is told to the home at once, whatever «تبديل الشكل بلا وميض» says (rc8: the screens stayed dark until a force-stop)",
+check("a change of «الإضاءة» is told to the home at once, whatever «تبديل الشكل بدون وميض» says (rc8: the screens stayed dark until a force-stop)",
       "if (ctx == null || (!uiSmooth() && !appearanceMoved())) return;" in pf and 'sp.getString("appearanceTold", "dark")' in pf and "private boolean appearanceMoved()" in pf)
 sys.exit(1 if failed else 0)

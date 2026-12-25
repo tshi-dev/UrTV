@@ -41,7 +41,7 @@ home = (ROOT / "android/launcher/src/main/java/sa/urtv/home/ParentalActivity.jav
 phone = (ROOT / "android/launcher/src/main/assets/phone/index.html").read_text(encoding="utf-8")
 check("approved: settings sentences in Saudi speech",
       '"ما قدرنا نحمّل القائمة، جرّب تدوّر على الفريق"' in java and '"ما تشتغل: التلفزيون موقّف شاشة التوقف"' in java)
-check("approved: «يتقفل», never «ينقفل»", "واختر وش يتقفل. بدون رمز ما يتقفل شيء" in home
+check("approved: «يتقفل», never «ينقفل»", "واختر وش يتقفل. بدون رمز ما يتقفل شي" in home
       and not any("ينقفل" in p.read_text(encoding="utf-8", errors="ignore") for p in (ROOT / "android").rglob("*.java")))
 check("approved: the phone page's messages", "'شوي شوي، طلبات كثيرة.'" in phone and "'ما فيه أذان الحين.'" in phone)
 check("the guide is there and names the check", "ar_style.py" in (ROOT / "docs/STYLE-AR.md").read_text(encoding="utf-8"))
