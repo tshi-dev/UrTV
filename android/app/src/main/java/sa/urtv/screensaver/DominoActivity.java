@@ -111,7 +111,7 @@ public class DominoActivity extends GameActivity {
     @Override protected int[] goesOnWith(boolean toPhones) { return tb == null || !inPlay() ? null : new int[] {tb.people(), tb.people()}; }
     @Override protected String placeFor(int i) { return tb != null && i < tb.people() ? names[i] : null; }
     private boolean dealsAgain(boolean toPhones) { return !toPhones && tb.people() > 1 && screen == Screen.PLAY && tb.game.phase() == DominoGame.Phase.PLAY; }
-    @Override protected String switchNote(boolean toPhones) { return goesOnWith(toPhones) != null && dealsAgain(toPhones) ? S.t("بنفس النقاط، ونوزّع الأحجار من جديد") : super.switchNote(toPhones); }
+    @Override protected String switchNote(boolean toPhones) { return goesOnWith(toPhones) != null && dealsAgain(toPhones) ? S.t("بنفس النقاط، وأحجار جديدة") : super.switchNote(toPhones); }
     @Override protected void onSwitched(String[] seats) {
         freshHands(); goneShown = false;
         if (seats != null) for (int i = 0; i < seats.length; i++) { names[i] = seats[i]; who[i] = phones.room.look(i); }
