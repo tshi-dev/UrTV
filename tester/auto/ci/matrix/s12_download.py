@@ -516,6 +516,12 @@ def setup(refuse=False):
         ok = refused and state == "FAILED" and went and not left and not front().startswith(HOME) and holder() != HOME
         result("12 refuse: the remote «does not work» after the apps went off: everything comes back", "PASS" if ok else "INFO" if not refused and state == "FAILED" and not left and not front().startswith(HOME) else "FAIL",   # INFO: the trial ended before the apps, and the TV is as it was
                f"said so {refused}; {state} {step} {why}; {len(went)} apps were off, still off: {sorted(left) or 'none'}; {timer}; Home opens {front()}, held by {holder()}; on now and off before us: {sorted(before - off_apps()) or 'none'}")
+        for n in range(9):   # this branch only: does it come right by itself, and when
+            result("12 refuse, later", "INFO", f"{n * 20} s: {trust()[:3]}, held by {holder()}, HOME resolves to {resolves()}, in front {front()}")
+            time.sleep(20)
+        go_home()
+        time.sleep(6)
+        result("12 refuse, Home once more", "INFO", f"{front()}, held by {holder()}")
         return
     ok = state == "PASSED"
     no = os.environ.get("CELL_FACTORY") == "box" and end.startswith("the setup itself") and not left   # a box that is no Android TV: UrTV is an app there, and the home of whoever picks it in Android's own question
@@ -599,7 +605,11 @@ def run():
     try:
         if os.environ.get("BY_HAND"):
             by_hand()
-        setup()
-        setup(refuse=True)
+        if os.environ.get("ONLY_REFUSE"):
+            for _ in range(3):
+                setup(refuse=True)
+        else:
+            setup()
+            setup(refuse=True)
     finally:
         web.shutdown()

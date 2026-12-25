@@ -126,10 +126,14 @@ jobs:
       max-parallel: 14   # the live feeds use the same runners
       matrix:
         include:
-          - {api: 28, target: android-tv, ram: 1024, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '19', app: new, gpu: swiftshader_indirect, factory: ''}
-          - {api: 30, target: android-tv, ram: 2048, screen: tv_720p, lang: ar, font: '1.0', cores: 2, only: '19', app: new, gpu: swiftshader_indirect, factory: ''}
-          - {api: 33, target: android-tv, ram: 2048, screen: tv_1080p, lang: en, font: '1.0', cores: 2, only: '19', app: new, gpu: swangle_indirect, factory: ''}
-          - {api: 34, target: google-tv, ram: 2048, screen: tv_720p, lang: ar, font: '1.0', cores: 2, only: '19', app: new, gpu: swiftshader_indirect, factory: ''}
+          - {api: 31, target: android-tv, ram: 1536, screen: tv_720p, lang: ar, font: '1.0', cores: 2, only: '12', app: new, gpu: swiftshader_indirect, factory: 'e1', seed: '51809618293-api31-android-tv-1536-tv_720p-ar-font1.0-2c-new-swiftshader_indirect-12-factory-e', refuse: ''}
+          - {api: 31, target: android-tv, ram: 1536, screen: tv_720p, lang: ar, font: '1.0', cores: 2, only: '12', app: new, gpu: swiftshader_indirect, factory: 'e2', seed: '51809618293-api31-android-tv-1536-tv_720p-ar-font1.0-2c-new-swiftshader_indirect-12-factory-e', refuse: ''}
+          - {api: 31, target: android-tv, ram: 1536, screen: tv_720p, lang: ar, font: '1.0', cores: 2, only: '12', app: new, gpu: swiftshader_indirect, factory: 'e3', seed: '51809618293-api31-android-tv-1536-tv_720p-ar-font1.0-2c-new-swiftshader_indirect-12-factory-e', refuse: '1'}
+          - {api: 31, target: android-tv, ram: 1536, screen: tv_720p, lang: ar, font: '1.0', cores: 2, only: '12', app: new, gpu: swiftshader_indirect, factory: 'e4', seed: '51809618293-api31-android-tv-1536-tv_720p-ar-font1.0-2c-new-swiftshader_indirect-12-factory-e', refuse: '1'}
+          - {api: 31, target: android-tv, ram: 1536, screen: tv_720p, lang: ar, font: '1.0', cores: 2, only: '12', app: new, gpu: swiftshader_indirect, factory: 'e5', seed: '', refuse: '1'}
+          - {api: 33, target: android-tv, ram: 2048, screen: tv_720p, lang: ar, font: '1.0', cores: 2, only: '12', app: new, gpu: swiftshader_indirect, factory: 'f1', seed: '51809618293-api31-android-tv-1536-tv_720p-ar-font1.0-2c-new-swiftshader_indirect-12-factory-e', refuse: '1'}
+          - {api: 34, target: android-tv, ram: 2048, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '12', app: new, gpu: swangle_indirect, factory: '', seed: '', refuse: ''}
+          - {api: 34, target: android-tv, ram: 2048, screen: tv_720p, lang: ar, font: '1.0', cores: 2, only: '12', app: new, gpu: swangle_indirect, factory: '', seed: '', refuse: ''}
     env:
       CELL: api${{ matrix.api }}-${{ matrix.target }}-${{ matrix.ram }}-${{ matrix.screen }}-${{ matrix.lang }}-font${{ matrix.font }}-${{ matrix.cores }}c-${{ matrix.app }}-${{ matrix.gpu }}-${{ matrix.only }}${{ matrix.factory && '-factory-' }}${{ matrix.factory }}
       CELL_LANG: ${{ matrix.lang }}
@@ -137,6 +141,8 @@ jobs:
       CELL_ONLY: ${{ matrix.only }}
       CELL_FACTORY: ${{ matrix.factory }}
       CELL_BUILD: ${{ matrix.app }}
+      CELL_SEED: ${{ matrix.seed }}
+      ONLY_REFUSE: ${{ matrix.refuse }}
       OUT: matrix-out
       APKS: apks
       PYTHONUTF8: '1'

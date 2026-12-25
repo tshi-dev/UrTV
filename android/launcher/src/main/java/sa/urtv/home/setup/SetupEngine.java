@@ -160,7 +160,16 @@ final class SetupEngine {
 
     // ---- the TV's answers -----------------------------------------------------------------------------------------------------------
 
-    private String text(String command) throws IOException { return sh.run(command).output.replace("\r", ""); }
+    private String text(String command) throws IOException { return logged(command).output.replace("\r", ""); }
+    /** this test branch only: every command and what the TV said, in the log */
+    private AdbClient.Result logged(String command) throws IOException {
+        long t = System.nanoTime();
+        try {
+            AdbClient.Result r = sh.run(command);
+            if (!command.startsWith("pm list")) android.util.Log.i("UrTVGive", (System.nanoTime() - t) / 1000000 + " ms " + command + " => " + r.code + " " + r.output.replace('\n', '|').substring(0, Math.min(300, r.output.length())));
+            return r;
+        } catch (IOException e) { android.util.Log.i("UrTVGive", command + " => " + e); throw e; }
+    }
 
     /** `pm list packages …` with an end marker; null (the TV did not say) when the marker is missing or «android» is not in it. */
     Set<String> packages(String command) throws IOException {
@@ -457,7 +466,7 @@ final class SetupEngine {
     /** who holds Home changes only there */
     private final HomeSwitch homes;
     private HomeSwitch.Seen seen(String home) { return new HomeSwitch.Seen(trust(), home); }
-    AdbClient.Result run(String command) throws IOException { return sh.run(command); }
+    AdbClient.Result run(String command) throws IOException { return logged(command); }
     void sleep(int ms) throws IOException { sleeper.sleep(ms); }
 
     /** Home is given to ours, on what the caller saw. STOPPED: ours may not be the home (any more), or somebody chose another; what was sent already is given back where ours may not stay */
@@ -1307,7 +1316,9 @@ final class SetupEngine {
         if (was.trust.mayAnswer() || !was.trust.same(trust())) return skipped(NOT_OWED);
         String stock = stockHome();
         if (stock.isEmpty()) return failed("ما عرفنا الشاشة الرئيسية الأصلية لهذا التلفزيون. افتح إعدادات التلفزيون، التطبيقات، ثم التطبيقات الافتراضية.");
+        android.util.Log.i("UrTVGive", "rescueBack stock " + stock + " holder " + journalHolder(stock));
         boolean home = homes.back(was, stock, journalHolder(stock), true);
+        android.util.Log.i("UrTVGive", "rescueBack home " + home + " shut " + homes.stockShut);
         String notYet = homes.stockShut ? STOCK_NOT_SEEN : "حاولنا نرجّع الشاشة الأصلية وما تأكدنا منها للحين، وبنحاول مرة ثانية لحالنا.";
         if (!home && !was.trust.same(trust())) return failed(notYet);
         // the apps come on whether Home was read back or not: the remote, or the TV's own home, may be waiting for one of them
