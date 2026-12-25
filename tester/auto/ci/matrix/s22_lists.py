@@ -2,9 +2,10 @@
 cards: UP from the apps, and the card in focus is another picture than at rest (R-1040, the stocks card had no ring). Only where CELL_ONLY names it."""
 import re
 import time
+import s13_pages
 from tvlib import *
 
-ROWS = (("lang", "الدولة"), ("look", "البطاقة الأولى"), ("lang", "طريقة الحساب"))
+ROWS = (("lang", "الدولة"), ("look", "البطاقة الأولى"), ("pray", "طريقة الحساب"))
 
 
 def lit():
@@ -27,6 +28,8 @@ def one(section, row, look):
     out(f"am force-stop {SAVER}")
     out(f"am start -W --activity-clear-task -n {SAVER}/.SettingsActivity --es screen {section} --es hubAt {section}", 60)
     time.sleep(4)
+    if look == "couch":
+        s13_pages.into()
     last, same = "", 0
     for n in range(40):
         now = lit()[0]
