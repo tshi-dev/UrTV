@@ -66,6 +66,8 @@ def windows(pkg):
 
 
 def open_page(pkg, act, extra=""):
+    if act in (".AllAppsActivity", ".IconEditorActivity") and "light" in os.environ.get("CELL_FACTORY", ""):
+        extra += " --ez light true"   # our home says it to these two as it opens them
     said = out(f"am start -W --activity-clear-task -n {pkg}/{act} {extra}", 60)
     for _ in range(10):
         if front().startswith(pkg + "/") and front().split("/")[1].endswith(act.split(".")[-1]):
