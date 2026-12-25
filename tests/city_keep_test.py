@@ -21,6 +21,8 @@ check("setCity forces the settings to the disk (an empty commit) and keeps the s
 ctor = prefs.split("    Prefs(Context c) {")[1].split("\n    }\n")[0]
 check("the first Prefs of a start puts a lost city back, right after the file is opened (before anything reads it)",
       '!sp.contains("cityName") && CityKeep.restore(c, sp);' in ctor and ctor.index("CityKeep.restore") < ctor.index('sp.contains("tournaments")'))
+check("R-1029: a city chosen before 4.4 is kept too: every start follows the settings, after a lost city was put back",
+      "if (!lost) CityKeep.followSoon(c, sp);" in ctor and ctor.index("CityKeep.restore") < ctor.index("CityKeep.followSoon"))
 
 STUBS = {
     "android/content/SharedPreferences.java": "package android.content;\npublic interface SharedPreferences {\n  boolean contains(String k);\n  String getString(String k, String d);\n"
