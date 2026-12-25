@@ -1,0 +1,45 @@
+name: Probe 44
+# Android 8 and 9: an accessibility service whose app was removed while it ran and then installed again is never started. What brings it back? Reads only, publishes nothing.
+on:
+  push:
+    branches: ['test/44-probe-*']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [26, 28]
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: The released apps
+        run: mkdir apks && gh release download apk-next -R "$GITHUB_REPOSITORY" -D apks -p 'urtv-extras.apk' -p 'urtv-home.apk' -p 'urtv-screensaver.apk' && ls -l apks
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          ram-size: 1024M
+          cores: 2
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: python3 probe.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: probe-api${{ matrix.api }}
+          path: out
+          retention-days: 7
