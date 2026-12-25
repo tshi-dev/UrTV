@@ -171,6 +171,7 @@ public class QuizActivity extends GameActivity {
         QuizRoom r = last; List<QuizRoom.Player> ps = lastPlayers; last = null; lastPlayers = new ArrayList<>(); int over = lastOver, n; int[] points;
         if (r.teams > 0) { n = r.teams; points = r.teamScore.clone(); }
         else {
+            for (int i = ps.size() - 1; i >= 0 && ps.size() > QuizRoom.MAX_PLAYERS; i--) if (ps.get(i).left) ps.remove(i);   // twelve sides at most: who left goes first
             team = false; n = ps.size(); points = new int[n]; String[] nm = new String[n]; int[][] w = new int[n][]; seatColours = new int[n]; int[] k = new int[n];
             for (int i = 0; i < n; i++) { QuizRoom.Player p = ps.get(i); nm[i] = p.name; w[i] = new int[] {look(p)}; points[i] = p.score; seatColours[i] = colour(p); if (i < had.length) k[i] = had[i]; }
             raw = nm; who = w; had = k; if (n == 1) had[0] = over;
