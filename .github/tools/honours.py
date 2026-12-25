@@ -34,6 +34,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from honours_study import same_club, season_keys, words   # noqa: E402
 import name_ar   # noqa: E402
+import team_ids   # noqa: E402  (our own list of Arabic names)
 
 V = 1
 UA = "UrTV-honours/1.0 (https://github.com/tshi-dev/UrTV; weekly, a few hundred requests)"
@@ -45,7 +46,9 @@ LEAGUES = {"4328": "Q9448", "4331": "Q82595", "4332": "Q15804", "4334": "Q13394"
            "4663": "Q60681", "4668": "Q255633", "4678": "Q5334350", "4719": "Q193041", "4829": "Q680619", "5056": "Q248512", "5627": "Q2656109",
            "5649": "Q1187210"}
 WDAPI = "https://www.wikidata.org/w/api.php"
-NO_CHAMPION = re.compile(r"^(?:n/?a|none|no title.*|not awarded.*|abandoned.*|cancel.*|-+|–|—)$|إلغاء|ألغي|لم يكتمل|بدون بطل", re.I)
+OURS, SAUDI = None, {"4668", "5627", "5649"}
+BLANK = re.compile(r"^(?:n/?a|none|tb[ad]|-+|–|—)$", re.I)   # an infobox nobody filled: it says nothing against the other article
+NO_CHAMPION = re.compile(r"^(?:no title.*|not awarded.*|abandoned.*|cancel.*)$|إلغاء|ألغي|لم يكتمل|بدون بطل", re.I)
 CHAMP_FIELD = {"ar": r"البطل|الفائز|حامل اللقب", "en": r"champions?|winners?"}
 SCORER_FIELD = {"ar": r"هداف الدوري|هداف البطولة|هداف المسابقة|أفضل هداف|الهداف|الهدافون",
                 "en": r"league[ _]topscorers?|top[ _]goal[ _]?scorers?|top[ _]?scorers?|topscorer"}
@@ -346,6 +349,17 @@ def year_of(s):
     return int(s[:4]) if re.match(r"\d{4}", s or "") else 0
 
 
+def ours(en, lg):
+    """a club's name in our own list (assets/shared/teams-ar.json): for a champion no source names in Arabic («Al-Riyadh», named by its article alone)"""
+    global OURS
+    if OURS is None:
+        try:
+            OURS = team_ids.curated()
+        except OSError:   # the list is not beside the tools: the Latin name, as before
+            OURS = ({}, {})
+    return OURS[0 if lg in SAUDI else 1].get(team_ids.team_key(en), "")
+
+
 # ---- a league's champions
 def champions(lg, items, archive, lab, wp, names):
     """(the league's champions file body, its report lines). items: its Wikidata seasons; archive: its sports/<id>.json (or None);
@@ -365,7 +379,7 @@ def champions(lg, items, archive, lab, wp, names):
             undated = True   # which one is right is not known: the list is not called complete
             continue
         src, en, arn, wd = [], [], [], None
-        none = split = False   # split: one article says no champion, the other names a club
+        none = blank = split = False   # split: one article says no champion, the other names a club
         wins = [w for w in it["win"] if w in lab]
         if len(wins) > 1 and all(same_club(lab[w]["en"], lab[wins[0]]["en"]) for w in wins[1:]):
             wins = wins[:1]   # one club said twice (Paris Saint-Germain the club and its football section)
@@ -375,14 +389,16 @@ def champions(lg, items, archive, lab, wp, names):
         elif len(wins) != 1 and season_over(it):   # a season under way has no champion, whatever its article's infobox says
             for wiki in ("en", "ar"):
                 v = champion_value(field(wp.get(wiki, {}).get(it[wiki]), CHAMP_FIELD[wiki])[1]) if it[wiki] else ""
-                if NO_CHAMPION.search(v):
+                if BLANK.search(v):
+                    blank = True
+                elif NO_CHAMPION.search(v):
                     none = True
                 elif v and (wiki == "en" or re.search("[ء-ي]", v)):
                     src.append("wikipedia-" + wiki)
                     (en if wiki == "en" else arn).append(v if wiki == "en" else ar_club(v))
             if none and src:   # stopped, says one article; the other names who led that day: no champion is said, and it is no void year either
                 split, src, en, arn = en + arn, [], [], []
-            elif none:
+            elif not src and (none or blank):
                 void.add(year_of(s))
         seasons[s] = {"s": s, "start": it["start"], "src": src, "en": [x for x in en if x], "ar": [x for x in arn if x], "wd": wd, "item": True, "split": split, "q": it["q"],
                       "url": [f"https://{w}.wikipedia.org/wiki/" + urllib.parse.quote(it[w].replace(" ", "_")) for w in ("ar", "en") if it[w]]}
@@ -412,7 +428,7 @@ def champions(lg, items, archive, lab, wp, names):
             continue
         c = e.get("arch")
         cid = c["id"] if c else unique_id(en, names)
-        row = {"s": s, "en": en[0] if en else "", "ar": (c or {}).get("ar") or (names.get(cid, ("", ""))[1] if cid else "") or (ar_club(arn[0]) if arn else ""),
+        row = {"s": s, "en": en[0] if en else "", "ar": (c or {}).get("ar") or (names.get(cid, ("", ""))[1] if cid else "") or (ar_club(arn[0]) if arn else "") or (ours(en[0], lg) if en else ""),
                "src": "+".join(sorted(set(x.split("-")[0] for x in e["src"])))}
         if cid:
             row["id"] = cid

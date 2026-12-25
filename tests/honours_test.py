@@ -131,6 +131,9 @@ check("a season stopped with no title: no row with those words, and the list is 
 b2, r2 = h.champions("4668", stop, {"seasons": ["2021-2022"], "champs": []}, LAB, {"en": {"E19": "{{x\n| champions = Abandoned, no title awarded\n}}"}, "ar": {"A19": "{{x\n| البطل = [[نادي الهلال|الهلال]]\n}}"}}, NAMES)
 check("one article says no title was given, the other names who led: nobody is said to be champion, the season is held and the list is not whole",
       [r["s"] for r in b2["seasons"]] == ["2020-2021", "2018-2019"] and not b2["complete"] and b2.get("held") == ["2019-2020"], (b2, r2))
+b2, r2 = h.champions("4668", stop, {"seasons": ["2021-2022"], "champs": []}, LAB, {"en": {"E19": "{{x\n| champions = [[Al-Riyadh SC|Al-Riyadh]]\n}}"}, "ar": {"A19": "{{x\n| البطل = -\n}}"}}, NAMES)
+check("an infobox nobody filled says nothing against the other article; a champion only an English article names has our own Arabic name",
+      [(r["s"], r["ar"]) for r in b2["seasons"]][1] == ("2019-2020", "الرياض") and b2["complete"], (b2, r2))
 half = [item("Q20", "2020-08-01", "2021-05-30", [], en="E20", ar="A20")]
 b2, r2 = h.champions("4668", half, None, LAB, {"en": {"E20": "{{x\n| champions = [[Al Hilal SFC|Al-Hilal]]\n}}"}, "ar": {"A20": "{{x\n| البطل = [[نادي الاتحاد|الاتحاد]]\n}}"}}, NAMES)
 check("the English article names one club and the Arabic one another: left out, held", not b2["seasons"] and b2.get("held") == ["2020-2021"], (b2, r2))
