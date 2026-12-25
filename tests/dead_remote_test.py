@@ -63,10 +63,11 @@ check("R-1022: ... only where our home is the TV's home, in its first ten minute
       and "number(f, ShortStarts.OK_FILE) != now.boot ? now.left() : 0" in left)
 check("R-1028: the line goes when the ten minutes are over (the count began again: its number would be wrong), and a home built again looks again",
       "handler.removeCallbacks(cutsOver);" in nudge and "if (cutWords) handler.postDelayed(cutsOver, sa.urtv.home.setup.HomeState.CUTS_MS - upMs + 500);" in nudge
-      and "cutsOver = () -> { if (this.nudgeIsRemote && this.resumed && !isDestroyed()) updateHomeNudge(false); };" in main and "private boolean cutsAsked;" in main
+      and "cutsOver = () -> { if (this.nudgeIsRemote && this.resumed && !isDestroyed()) updateHomeNudge(false); };" in main and "private boolean cutsAsked;" in main and "if (nudgeIsRemote) updateHomeNudge(false);" in cuts[:cuts.index("cutsAsked")]
+      and "handler.removeCallbacks(cutsOver);" in main[main.index("protected void onDestroy()"):][:400]
       and cuts.index("cutsAsked = false;") < cuts.index("|| !resumed) return;") < cuts.index("cutsSeen = true;"))
 check("R-1028: a bar that loses its buttons gives the focus to the first app, before they go",
-      0 < nudge.index("if (noticeFixed && (nudgeCard.hasFocus() || nudgeLater.hasFocus()) && !dockCards.isEmpty()) dockCards.get(0).requestFocus();") < nudge.index("nudgeCard.setVisibility(noticeFixed"))
+      0 < nudge.index("if ((noticeFixed && nudgeCard.hasFocus() || (notice != null || cutWords) && nudgeLater.hasFocus()) && !dockCards.isEmpty()) dockCards.get(0).requestFocus();") < nudge.index("nudgeCard.setVisibility(noticeFixed"))
 check("a phone's keys never reach the trial's page, nor its Home", "implements sa.urtv.home.phone.PrivateScreen" in trial and phone.index('if (a instanceof PrivateScreen) return Result.fail("private_screen")') < phone.index("a.dispatchKeyEvent(")
       and 'if (sa.urtv.home.setup.TrialActivity.live()) return Result.fail("private_screen");' in phone[phone.index('case "home":'):][:200])
 sys.exit(1 if failed else 0)
