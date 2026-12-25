@@ -83,7 +83,7 @@ cmd() {
     appops) shift; appops "$@" ;;
     package) case "$2" in
                resolve-activity) echo "priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false"; echo "${HOME_NOW:-com.google.android.apps.tv.launcherx/.home.HomeActivity}" ;;
-               compile) change "cmd package ${*:2}"; if [ "${COMPILE_SLOW:-}" = yes ] && [ "$3" != --reset ]; then exec sleep 20; fi; if [ "${COMPILE_FAIL:-}" = yes ]; then echo "Failure: dex2oat failed"; else echo Success; fi ;;
+               compile) change "cmd package ${*:2}"; if [ "${COMPILE_SLOW:-}" = yes ] && [ "$3" != --reset ]; then command sleep 20 & exec sleep 20; fi; if [ "${COMPILE_FAIL:-}" = yes ]; then echo "Failure: dex2oat failed"; else echo Success; fi ;;
                query-activities)   # SETTINGS_ACTS answer android.settings.SETTINGS, TV_ACTS a channel/input VIEW or SETUP_INPUTS (NO_SETTINGS=yes: none)
                  case "$*" in
                    *android.settings.SETTINGS*) [ "${NO_SETTINGS:-}" = yes ] && return 0; printf '%s\n' ${SETTINGS_ACTS:-com.android.tv.settings/.MainSettings} | sed 's/^/    /' ;;
@@ -124,7 +124,7 @@ Total RAM: 2,030,000K (status normal)
 }
 # what measure.sh and the app read: the TV's own /proc/meminfo, processes, CPU and boot (files of the fake TV, not this computer's)
 grep() { if [ "${!#}" = /proc/meminfo ]; then command grep "${@:1:$#-1}" "$S/meminfo"; else command grep "$@"; fi; }
-cat() { if [ "${1:-}" = /proc/sys/kernel/random/boot_id ]; then echo "${BOOT_ID:-boot-1}"; else command cat "$@"; fi; }
+cat() { [ $# -gt 0 ] || exec cat; if [ "${1:-}" = /proc/sys/kernel/random/boot_id ]; then echo "${BOOT_ID:-boot-1}"; else command cat "$@"; fi; }
 ps() { seq 1 "${PROCS:-300}"; }
 top() { echo "Tasks: 300 total"; echo "400%cpu  10%user   0%nice   8%sys 350%idle   0%iow"; }
 df() { echo "Filesystem 1K-blocks Used Available Use% Mounted on"; echo "/dev/block/dm-5 ${DF_TOTAL:-16777216} 4194304 ${DF_AVAIL:-12582912} 25% /data"; }

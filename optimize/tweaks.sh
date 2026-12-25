@@ -219,13 +219,14 @@ done
 # Our two apps, compiled ahead of time (Android 7 / SDK 24 and newer; the same commands as SetupTweaks.java). Only an app that
 # is on the TV, and only a «Success» (or a compile still going, below) is journaled; anything else is said and left to Android's own idle job (nothing to put back).
 # The whole app can take minutes, and a command silent for 60 s is cut off (tv.py): a dot is printed every 5 s meanwhile, and after 90 s only the
-# waiting ends («Still»): the TV's package service goes on by itself.
+# waiting ends («Still»): the TV's package service goes on by itself. It holds the command's own output open until then, so that goes through
+# «cat» and never straight to us: else the line stays silent after «Still» and is cut off (R-1037).
 if [ "$1" = apply ]; then
   if [ "$SDK" -lt 24 ]; then echo "Our apps: not compiled ahead of time (cmd package compile needs Android 7; this TV is SDK $SDK_SAY)"
   else
     for p in $OURS; do
       "$PY" -I optimize/tv.py "pm list packages $p" 2> /dev/null | tr -d '\r' | grep -x "package:$p" > /dev/null || continue
-      if [ "$room" = yes ]; then m=speed; c="cmd package compile -m speed -f $p 2>&1 & p=\$!; n=0; while kill -0 \$p 2> /dev/null; do n=\$((n+1)); [ \$n -le 18 ] || { kill \$p; echo Still; break; }; echo .; sleep 5; done; wait \$p"
+      if [ "$room" = yes ]; then m=speed; c="cmd package compile -m speed -f $p 2>&1 < /dev/null | cat & p=\$!; n=0; while kill -0 \$p 2> /dev/null; do n=\$((n+1)); [ \$n -le 18 ] || { kill \$p; echo Still; p=; break; }; echo .; sleep 5; done; [ -z \"\$p\" ] || wait \$p"
       else m=speed-profile; c="cmd package compile -m speed-profile -f $p 2>&1"; fi
       r=$("$PY" -I optimize/tv.py "$c" 2> /dev/null | tr -d '\r') || r=""
       if grep -qx Success <<< "$r"; then jset "compiled_$p" "$m"; echo "Compiled ahead of time: $p"
