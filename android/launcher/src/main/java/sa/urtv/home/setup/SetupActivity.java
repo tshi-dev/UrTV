@@ -82,12 +82,11 @@ public class SetupActivity extends Activity {
         // cut off) and «جهّز كل شي» sat at the bottom edge.
         // 4.4 (the owner: «ONE BOX for everything»): the same box as every setup, update, install and rescue screen (sa.urtv.home.Box): one size always,
         // the title fixed at its top, the page under it scrolling inside with a scroll bar and «⌄»; long words are read before the focus goes to a button
-        FrameLayout probe = new FrameLayout(this);
-        glass(probe);   // the glass look's colours (the home's photo under its veil)
+        glass(null);   // the glass look's colours, before the box is made with them
         int sw = getResources().getDisplayMetrics().widthPixels;
         screenW = sw;
         page = sa.urtv.home.Box.make(this, sa.urtv.home.GlassPaint.fill(this, sa.urtv.home.GlassStyle.over(look.dialog, look.base), 22, look.line), TEXT, DIM, typeface("Medium"), Dir.layout());
-        page.page.setBackground(probe.getBackground());
+        glass(page.page);   // the home's photo behind it, Riyadh on a new TV
         setTitle(S.t("إعداد تلفزيوني"));
         this.col = page.box;
         page.title.setTextSize(TypedValue.COMPLEX_UNIT_SP, sa.urtv.home.Compact.HERO_SP);
@@ -1261,7 +1260,7 @@ public class SetupActivity extends Activity {
 
     /** The glass look on this page (GlassSource: the home's photo under its veil, or the look's solid colour), and this screen's colours from it. */
     private void glass(View page) {
-        look = sa.urtv.home.GlassSource.page(this, page);
+        look = page == null ? sa.urtv.home.GlassSource.look(this) : sa.urtv.home.GlassSource.behindBox(this, page);
         GOLD = look.accent; INK = look.onFocus; TEXT = look.text; DIM = look.sub; RED = look.warn;
     }
 }

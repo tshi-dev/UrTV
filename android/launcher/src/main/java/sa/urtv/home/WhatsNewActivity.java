@@ -33,7 +33,7 @@ public class WhatsNewActivity extends Activity {
         super.onCreate(b);
         Digits.init(this);
         box = Wide.box(this);   // the home's look, light or dark, on this page; ▲ ▼ scroll its words: nothing in it is to be pressed
-        GlassStyle.Look look = GlassSource.page(this, box.page);
+        GlassStyle.Look look = GlassSource.look(this);
         GOLD = look.accent; TEXT = look.text;
         box.box.setVisibility(android.view.View.INVISIBLE);   // until the file is read
         setContentView(box.page);

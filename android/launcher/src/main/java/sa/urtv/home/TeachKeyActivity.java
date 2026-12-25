@@ -66,7 +66,7 @@ public class TeachKeyActivity extends Activity {
         adhan = Parental.adhanFirst(this);
         look = GlassSource.look(this);
         box = Box.make(this, GlassPaint.fill(this, GlassStyle.over(look.dialog, look.base), Theme.RADIUS_BOX_DP, look.line), look.text, look.sub, font("Thmanyah-Medium"), Dir.layout());
-        box.page.setBackgroundColor((look.base & 0x00FFFFFF) | 0xF0000000);
+        GlassSource.behindBox(this, box.page);
         Wide.big(box);
         setContentView(box.page);
         TaughtKeys.Key k = asked(getIntent());

@@ -100,10 +100,9 @@ public class UpdateActivity extends Activity {
         Digits.init(this);
         if (BuildConfig.DEBUG) preview = getIntent().getStringExtra("preview");
         // 4.4 (the owner: «ONE BOX for everything»): the same box as the setup and install screens (Box): one size, the title fixed, the rest scrolls inside
-        FrameLayout probe = new FrameLayout(this);
-        glass(probe);   // the glass look: the home's photo, small and blurred once, under its veil
+        glass(null);   // the glass look's colours, before the box is made with them
         box = Box.make(this, GlassPaint.fill(this, GlassStyle.over(look.dialog, look.base), 22, look.line), TEXT, DIM, face("Medium"), Dir.layout());
-        box.page.setBackground(probe.getBackground());
+        glass(box.page);   // the home's photo behind it
         box.title.setText(S.tv(UpdateText.TITLE));
         Wide.big(box);   // what is going on, in one big line; the buttons beside it (24 Dec 2026)
         col = box.content;
@@ -490,7 +489,7 @@ public class UpdateActivity extends Activity {
 
     /** The glass look on this page (GlassSource: the home's photo under its veil, or the look's solid colour), and this screen's colours from it. */
     private void glass(View page) {
-        look = GlassSource.page(this, page);
+        look = page == null ? GlassSource.look(this) : GlassSource.behindBox(this, page);
         GOLD = look.accent; INK = look.onFocus; TEXT = look.text; DIM = look.sub; RED = look.warn;
     }
 }
