@@ -1,5 +1,6 @@
 package sa.urtv.home.setup;
 
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -30,5 +31,15 @@ public final class SideCol {
         s.addView(in, new ViewGroup.LayoutParams(-1, -2));
         side.addView(s, new LinearLayout.LayoutParams(-1, -2));
         return in;
+    }
+
+    /** R-1006: the button the page is for stands UNDER what scrolls (in = fresh()'s column), always whole: with a larger font the rest scrolls above it */
+    public static void foot(LinearLayout in, View button) {
+        View s = (View) in.getParent();
+        LinearLayout side = (LinearLayout) s.getParent();
+        s.setLayoutParams(new LinearLayout.LayoutParams(-1, -2, 1f));   // as tall as what is in it, and it alone gives way when the column is too short
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+        p.topMargin = Math.round(8 * side.getResources().getDisplayMetrics().density);
+        side.addView(button, p);
     }
 }

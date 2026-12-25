@@ -40,6 +40,10 @@ check("R-1004: the apps that did not come can be tried again, behind the family'
 check("R-1005: no package name and no word about another maker's TV on the progress page; «٠» chosen apps is not said",
       'out.line("جهّزنا " + p' not in (D / "SetupTweaks.java").read_text(encoding="utf-8") and "ليس تلفزيون TCL" not in (D / "SetupPrep.java").read_text(encoding="utf-8") and "summary.setVisibility(n == 0 ? View.GONE : View.VISIBLE);" in act)
 
+side = (D / "SideCol.java").read_text(encoding="utf-8")
+check("R-1006: the plan's «ابدأ» and «إلغاء» stand under what scrolls, whole at any font; the scroll alone gives way", "SideCol.foot(side, both);" in act and "side.addView(both" not in act
+      and "s.setLayoutParams(new LinearLayout.LayoutParams(-1, -2, 1f));" in side and "side.addView(button, p);" in side)
+
 if not shutil.which("javac"):
     print("SKIP the facts on a JVM: no javac here")
     sys.exit(1 if failed else 0)

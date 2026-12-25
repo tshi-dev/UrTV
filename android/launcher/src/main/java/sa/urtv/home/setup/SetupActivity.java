@@ -406,7 +406,7 @@ public class SetupActivity extends Activity {
         TextView no = button(S.t("إلغاء"));
         no.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { SetupRunner.get().cancel(); } });
         both.addView(no, share(1, dp(12)));
-        side.addView(both, right(0));
+        SideCol.foot(side, both);
         page.focusFirst(begin);
         say("", GOLD);
     }
@@ -486,7 +486,7 @@ public class SetupActivity extends Activity {
         p.setPadding(dp(12), dp(8), dp(12), dp(8));
         p.setBackground(sa.urtv.home.GlassPaint.panel(this, look, 18));
         p.addView(qrBeside(words, RescueInfo.DOC_URL, sa.urtv.home.Compact.QR_DP), right(0));
-        side.addView(p, right(dp(12)));
+        side.addView(p, right(dp(4)));
     }
 
     /** the three steps to «إنقاذ تلفزيونك», and a photo of them asked for */
