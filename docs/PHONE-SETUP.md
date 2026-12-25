@@ -157,7 +157,3 @@ optimize/run.sh
 - **Not tested:** a real iSH (no registry or device here): the `apk add` names above come from Alpine's package index and were not run on iSH; `py3-cryptography` has to exist for 32-bit x86 in the Alpine
   that iSH uses (if `apk` cannot find it, `optimize/setup.sh` stops with a clear line, and the answer is path 1); `android-tools` (the `adb` program, needed only for Wireless-debugging pairing) may be missing for iSH.
 - **If something does not work on iSH, use path 1:** it needs no other device at all, and the TV does the work itself.
-
-### The TV test this path still needs
-
-See the work branch's report (work/phone-setup): a from-scratch run on a TCL after `optimize/reset.sh`, with only `urtv-home.apk` installed.
