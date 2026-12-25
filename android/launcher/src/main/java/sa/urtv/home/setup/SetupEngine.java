@@ -1254,10 +1254,10 @@ final class SetupEngine {
         return seen;
     }
 
-    /** a home that is on is opened (by its component when that is known) and seen in front */
+    /** a home that is on is opened (by its component when that is known) and seen in front; opened again when something else is there (R-1033) */
     boolean opens(String pkg, String component) throws IOException {
-        sh.run("am start -a android.intent.action.MAIN -c android.intent.category.HOME " + (component.startsWith(pkg + "/") ? "-n " + q(component) : "-p " + pkg));
         for (int i = 0; i < 4; i++) {
+            sh.run("am start -a android.intent.action.MAIN -c android.intent.category.HOME " + (component.startsWith(pkg + "/") ? "-n " + q(component) : "-p " + pkg));
             sleeper.sleep(2500);
             if (text("dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | head -n 1").contains(" " + pkg + "/")) return true;
         }
