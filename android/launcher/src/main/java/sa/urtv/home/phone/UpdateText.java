@@ -31,7 +31,8 @@ public final class UpdateText {
     private static String isolate(String s) { return "⁧" + s + "⁩"; }
 
     /** The sentences with the version in them (and the failed step's): the Arabic templates, one %s each (Tr.format, as «اللغة» writes them). */
-    public static final String INSTALLED = "الإصدار المثبّت %s", UP_TO_DATE = "تلفزيونك محدّث: %s", AVAILABLE = "فيه تحديث جديد", OFFERED = "الإصدار المتاح: %s",
+    public static final String INSTALLED = "الإصدار المثبّت %s", UP_TO_DATE = "تلفزيونك محدّث: %s", AVAILABLE = "فيه تحديث جديد", OFFERED = "فيه نسخة أحدث من اللي عندك",
+            BEHIND = "باقي ما تحدّث: %s", BEHIND_WHY = "تلفزيونك على آخر نسخة، وهذا بس يلحقها. إعداداتك تبقى مثل ما هي.",
             DONE = "تم التحديث ✓ %s", FAILED_STEP = "الخطوة: %s";
 
     /**
@@ -49,7 +50,10 @@ public final class UpdateText {
 
     public static String available() { return available(ARABIC); }
     public static String available(Say say) { return say.t(AVAILABLE); }
-    public static String offered(String version, Say say) { return say.t(OFFERED, isolate(version)); }
+    /** R-947: version.txt has only the build, so the new version's name is not known before it is here: it is never called by this one's name («4.4 is
+     *  installed, 4.4 is available»). apps: what is behind when the home itself is not (UpdateOrder.name), null when the home is. */
+    public static String found(String apps, Say say) { return apps == null ? say.t(AVAILABLE) : say.t(BEHIND, apps); }
+    public static String foundWhy(String apps, Say say) { return say.t(apps == null ? OFFERED : BEHIND_WHY); }
 
     public static String done(String version) { return done(version, ARABIC); }
     public static String done(String version, Say say) { return say.t(DONE, isolate(version)); }

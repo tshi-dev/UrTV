@@ -204,7 +204,7 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     مثال للوكيل: optimize/saver.sh watchnext off  (`on`, the default)
       القيم المقبولة: on|off
 ——— صفوف تحت المفضلة [الرئيسية]
-    مثال للوكيل: optimize/saver.sh homerows off  (`on`, the default)
+    مثال للوكيل: optimize/saver.sh homerows on
       القيم المقبولة: on|off
 —— الساعة والنص
 ——— الساعة [الرئيسية]
@@ -341,7 +341,7 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
 ——— رجّع واجهة المصنع [كل التلفزيون]
     إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
-——— قبل ما تحذف التطبيق… [كل التلفزيون]
+——— قبل ما تحذف التطبيق [كل التلفزيون]
     إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
 ——— الخروج من تلفزيونك [كل التلفزيون]
     مثال للوكيل: optimize/saver.sh backexit hold  (a long Back, about a second, leaves)
@@ -357,7 +357,7 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     مثال للوكيل: optimize/saver.sh favbar 7
       القيم المقبولة: 5|6|7|8|9|10|all
     صفحة الجوال: fav_bar
-——— ترتيب التطبيقات المفضلة [الرئيسية]
+——— ترتيب المفضلة [الرئيسية]
     مثال للوكيل: optimize/dock.sh apps
     مثال للوكيل: optimize/dock.sh set <pkg> …
     مثال للوكيل: optimize/dock.sh show
@@ -484,6 +484,27 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     مثال للوكيل: optimize/saver.sh teams <id:Name> …
     مثال للوكيل: optimize/saver.sh teams none  (`teams ""` does the same)
     مثال للوكيل: optimize/saver.sh teams 136013:Al-Hilal
+——— تنبيه بداية المباراة [الرئيسية وشاشة التوقف]
+    مثال للوكيل: optimize/saver.sh kickoff on
+      القيم المقبولة: on|off|silent|whistle
+——— صوت التنبيه [الرئيسية وشاشة التوقف]
+    مثال للوكيل: optimize/saver.sh kickoff silent  (no sound)
+      القيم المقبولة: on|off|silent|whistle
+    مثال للوكيل: optimize/saver.sh kickoff whistle  (the short whistle, which comes with the alert)
+      القيم المقبولة: on|off|silent|whistle
+——— عند الهدف [الرئيسية وشاشة التوقف]
+    مثال للوكيل: optimize/saver.sh kickoffgoal on  (`off`, the default)
+      القيم المقبولة: on|off
+——— صافرة النهاية [الرئيسية وشاشة التوقف]
+    مثال للوكيل: optimize/saver.sh kickoffend on  (`off`, the default)
+      القيم المقبولة: on|off
+——— فوق تطبيق آخر [كل التلفزيون]
+    مثال للوكيل: optimize/saver.sh kickoffover on  (`off`, the default)
+      القيم المقبولة: on|off
+    مثال للوكيل: optimize/install.sh addon
+    مثال للوكيل: optimize/dock.sh overlay on
+——— جرّب التنبيه [الرئيسية وشاشة التوقف]
+    إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
 ——— حد الفرق [الرئيسية وشاشة التوقف]
     مثال للوكيل: optimize/saver.sh teamcap 80  (`40` the default, `0` no limit; only when the person asked, after telling them it can slow the TV down; `saver.sh show` says `teamcap:`)
 ——— تطبيق المباريات [الرئيسية]
@@ -512,27 +533,6 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 ——— إخفاء المباريات المنتهية [الرئيسية]
     مثال للوكيل: optimize/saver.sh fbhide on  (`off`, the default: an ended game stays with its score)
       القيم المقبولة: on|off
-——— تنبيه بداية المباراة [الرئيسية وشاشة التوقف]
-    مثال للوكيل: optimize/saver.sh kickoff off  (`on`, the default; `silent` = on with no sound, `whistle` = on with the short whistle)
-      القيم المقبولة: on|off|silent|whistle
-——— صوت التنبيه [الرئيسية وشاشة التوقف]
-    مثال للوكيل: optimize/saver.sh kickoff silent  (no sound)
-      القيم المقبولة: on|off|silent|whistle
-    مثال للوكيل: optimize/saver.sh kickoff whistle  (the short whistle, the default)
-      القيم المقبولة: on|off|silent|whistle
-——— عند الهدف [الرئيسية وشاشة التوقف]
-    مثال للوكيل: optimize/saver.sh kickoffgoal on  (`off`, the default)
-      القيم المقبولة: on|off
-——— صافرة النهاية [الرئيسية وشاشة التوقف]
-    مثال للوكيل: optimize/saver.sh kickoffend on  (`off`, the default)
-      القيم المقبولة: on|off
-——— فوق تطبيق آخر [كل التلفزيون]
-    مثال للوكيل: optimize/saver.sh kickoffover on  (`off`, the default)
-      القيم المقبولة: on|off
-    مثال للوكيل: optimize/install.sh addon
-    مثال للوكيل: optimize/dock.sh overlay on
-——— جرّب التنبيه [الرئيسية وشاشة التوقف]
-    إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
 —— صفحة الأسواق
 ——— افتح صفحة الأسواق [الرئيسية]
     إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)

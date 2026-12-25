@@ -12,7 +12,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /**
- * «تصفية المواقع (DNS)»: one switch, with the remote. On sets Android's Private DNS to AdGuard Family after checking the service can
+ * «تصفية المواقع»: one switch, with the remote. On sets Android's Private DNS to AdGuard Family after checking the service can
  * be reached. The old setting goes back by itself only during the 20-second check after switching on (if Private DNS does not
  * validate or the internet stops); after that the person turns it off from the row, and it works offline (see FamilyDns). Without
  * the permission the press asks the TV for it first, over this app's own adb (R-712: no computer; given only when the person asks for it, never by the setup); on Android below 9 (API 28) it says it is unsupported;
@@ -38,7 +38,7 @@ public class FamilyDnsActivity extends Activity {
         super.onCreate(b);
         Box page = Wide.box(this);   // what it does, and beside it how it is now with its one button (24 Dec 2026)
         glass(page.page);   // the glass look: the home's photo, small and blurred once, under its veil
-        page.title.setText(S.t("تصفية المواقع (DNS)"));
+        page.title.setText(S.t("تصفية المواقع"));
         page.content.addView(text(S.t("تحجب المواقع غير المناسبة للعائلة على كل التلفزيون. قبل التفعيل نتأكد أن الخدمة تشتغل، وإذا وقف الإنترنت نرجّع الإعداد القديم تلقائياً."), 17, "Regular", DIM), right(dp(14)));
         hint = text(S.t("الإعداد القديم يرجع لحاله وقت الفحص بس (٢٠ ثانية). بعدها توقّفها من هنا، حتى بدون إنترنت."), 14, "Regular", DIM);
         page.content.addView(hint, right(0));
@@ -74,7 +74,7 @@ public class FamilyDnsActivity extends Activity {
     private void press() {
         if (nothingToDo() || perm == REFUSED) return;
         if (perm == NO_WAY) { askPermission(); return; }   // only opens «إعداد تلفزيوني», which asks for the PIN itself
-        PinGuard.confirm(this, "تصفية المواقع (DNS)", this::toggle, () -> { });
+        PinGuard.confirm(this, "تصفية المواقع", this::toggle, () -> { });
     }
 
     private void toggle() {
@@ -214,7 +214,7 @@ public class FamilyDnsActivity extends Activity {
 
     /** The glass look on this page (GlassSource: the home's photo under its veil, or the look's solid colour), and this screen's colours from it. */
     private void glass(View page) {
-        look = GlassSource.page(this, page);
+        look = GlassSource.behindBox(this, page);
         GOLD = look.accent; INK = look.onFocus; TEXT = look.text; DIM = look.sub;
     }
 }

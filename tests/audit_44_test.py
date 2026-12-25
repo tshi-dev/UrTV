@@ -19,9 +19,10 @@ main, card, choice, greet = read(HOME / "MainActivity.java"), read(HOME / "HomeC
 til, page, tpl = read(HOME / "tilawah/MainActivity.java"), read(ROOT / "android/launcher/src/main/assets/phone/index.html"), read(ROOT / "src/template.html")
 
 # ---- settings
-check("settings: a row's name is whole (it takes what it needs, up to 60 % of the pane) and the value wraps beside it in the rest",
-      "texts.addView(name, new LinearLayout.LayoutParams(-2, -2));" in sa and "name.setMaxWidth(Math.round((pageWidth - sideWidth) * 0.6f));" in sa
-      and "val.setMaxWidth(" not in sa and "LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(0, -2, 1f);" in sa)
+row_text = read(APP / "RowText.java")   # R-836: nothing of a row is cut (tests/settings_rows_whole_test.py)
+check("settings: a row's name is whole (it takes what it needs) and the value wraps beside it in the rest, or under it over the whole width",
+      "new RowText(this, name, full == null ? null : val, dp(16), 0)" in sa and "name.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.AT_MOST), any);" in row_text
+      and "int left = w - gap - name.getMeasuredWidth();" in row_text and "val.setMaxWidth(" not in sa and "name.setMaxWidth(" not in sa)
 check("settings: no hint over the first row on every screen", "hint.setVisibility(View.GONE);" in sa and 'hint.setText(Words.of("اختيار يفتح' not in sa)
 check("settings: the buttons hub has one title", 'title.setText(Words.of(screen == null ? "الإعدادات" : SettingsHub.name(screen)));' in sa and 'Words.of("تلفزيونك")' not in sa)
 check("settings: no photos is said once (by «صوري»), not again by «احذف صورة»", 'row("احذف صورة", Own.count(this) == 0 ? null : "اختر من صورك",' in sa)

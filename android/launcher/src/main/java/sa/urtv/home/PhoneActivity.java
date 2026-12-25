@@ -36,7 +36,9 @@ public class PhoneActivity extends Activity implements PrivateScreen {
     /** «اللغة» (docs/ENGLISH.md): with Arabic the context itself, with English an English one */
     @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.box(b)); }
 
-    private int GOLD, INK, TEXT, DIM, RED;   // from the glass look (glass(), before anything is drawn)
+    private int GOLD, INK, TEXT, DIM, RED;   // from the glass look (colours(), before anything is drawn)
+    private View ground;   // the page, with the photo behind it: 1 for one question in its box, 2 for words on the photo itself
+    private int photo;
     private GlassStyle.Look look;
     /** from «محفظتي» («أسهل من الجوال»): the QR and the address open the phone's portfolio page (/m), which pairs the same way */
     static final String EXTRA_PORTFOLIO = "portfolio";
@@ -69,7 +71,9 @@ public class PhoneActivity extends Activity implements PrivateScreen {
         control.setOnSessionEnd(Portfolio::closeEditing);   // a phone revoked, logged out or control stopped: «محفظتي»'s window closes
         control.setPinGate(new sa.urtv.home.phone.PinStoreGate(Parental.pin(this), android.os.SystemClock::elapsedRealtime));   // with a family PIN, the phone's changes ask for it (same lockout as the TV's keypad)
         ScrollView scroll = new ScrollView(this);
-        glass(scroll);   // the glass look: the home's photo, small and blurred once, under its veil
+        ground = scroll;
+        look = GlassSource.look(this);   // the glass look; its photo comes with what the page shows (render)
+        colours();
         scroll.setVerticalScrollBarEnabled(false);
         FrameLayout frame = new FrameLayout(this);
         scroll.addView(frame);
@@ -160,17 +164,27 @@ public class PhoneActivity extends Activity implements PrivateScreen {
         else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }
 
+    /** R-839: the settings open this page from two rows; it has the name of the one pressed */
+    private String name() {
+        String row = getIntent().getStringExtra("row");
+        return "أضف صوري من الجوال".equals(row) ? S.t("أضف صوري من الجوال") : "الجوالات المسموح لها".equals(row) ? S.t("الجوالات المسموح لها") : S.t("تحكم من الجوال");
+    }
+
     private void render() {
         keepAwake(control.isOn());
+        if (photo != (control.isOn() ? 2 : 1)) {   // one question in its box, or words on the photo itself
+            photo = control.isOn() ? 2 : 1;
+            if (photo == 1) GlassSource.behindBox(this, ground); else GlassSource.page(this, ground);
+        }
         col.removeAllViews();
         shownToken = "";
-        if (control.isOn()) col.addView(text(S.t("تحكم من الجوال"), 26, "Medium", TEXT, Dir.start()), right(0));
+        if (control.isOn()) col.addView(text(name(), 26, "Medium", TEXT, Dir.start()), right(0));
         View focus;
         if (!control.isOn()) {
-            LinearLayout[] two = question(R.drawable.ic_phone, S.t("تحكم من الجوال"));
-            two[0].addView(text(S.t("يشتغل على واي فاي بيتك فقط، ولا يبدأ إلا إذا ضغطت تشغيل. ويوقف وحده بعد آخر جوال."),
+            LinearLayout[] two = question(R.drawable.ic_phone, name());
+            two[0].addView(text(S.t("يشتغل على شبكة بيتك فقط، ولا يبدأ إلا إذا ضغطت تشغيل. ويوقف وحده بعد آخر جوال."),
                 17, "Regular", DIM, Dir.start()), right(dp(8)));
-            two[0].addView(text(S.t("امسح الرمز بكاميرا الجوال، ثم اضغط سماح هنا بالريموت."), 17, "Regular", DIM, Dir.start()), right(0));
+            two[0].addView(text(S.t("اضغط تشغيل ويطلع لك رمز: امسحه بكاميرا الجوال، ثم اضغط سماح هنا."), 17, "Regular", DIM, Dir.start()), right(0));
             String why = control.lastStop();
             if (!why.isEmpty()) two[1].addView(text(stopText(why), 14, "Medium", GOLD, Dir.start()), right(dp(14)));
             focus = button(S.t("تشغيل"), GOLD, new View.OnClickListener() {
@@ -213,7 +227,7 @@ public class PhoneActivity extends Activity implements PrivateScreen {
         } else {
             Pairing.Offer o = control.offer();
             if (o == null) {
-                col.addView(text(control.pairingLocked() ? S.t("الرمز انكتب غلط خمس مرات، فما نستقبل جوال جديد الآن. الجوال المتصل يكمل عادي. إذا تبي تضيف جوال، أوقف التحكم وشغّله من جديد.")
+                col.addView(text(control.pairingLocked() ? S.t("الرمز انكتب غلط خمس مرات، ووقّفنا إضافة الجوالات. الجوال المتصل شغّال مثل ما هو. تبي تضيف جوال؟ أوقف التحكم وشغّله من جديد.")
                         : control.lastStop().isEmpty() ? S.t("ما فيه رمز جاهز.") : stopText(control.lastStop()), 16, "Medium", GOLD, Dir.start()), right(dp(14)));
             } else {
                 // one page, two columns (the owner, on the TV test: no scrolling, the address and the code stand out): on the right the
@@ -301,9 +315,21 @@ public class PhoneActivity extends Activity implements PrivateScreen {
         }
     }
 
+    private boolean turning;   // «تشغيل» was pressed and the address is being read
+
+    /** the address first, on a thread (the system is asked which network is the TV's own), then control, unless the person left meanwhile */
     private void turnOn() {
-        PhoneControl.Start r = PhoneHost.turnOn(this);
-        if (r == PhoneControl.Start.NO_WIFI) toast(S.t("وصّل الواي فاي أول: هذا ما يشتغل إلا على الواي فاي"));
+        if (turning) return;
+        turning = true;
+        new Thread(() -> {
+            final byte[] at = PhoneHost.address(this);
+            runOnUiThread(() -> { turning = false; if (!left && !isFinishing() && !isDestroyed()) turnOn(at); });
+        }, "phone-address").start();
+    }
+
+    private void turnOn(byte[] address) {
+        PhoneControl.Start r = PhoneHost.turnOn(this, address);
+        if (r == PhoneControl.Start.NO_NETWORK) toast(S.t("وصّل التلفزيون بشبكة البيت أول، بالواي فاي أو بالكيبل"));
         else if (r == PhoneControl.Start.FAILED) toast(S.t("ما اشتغل، جرّب مرة ثانية"));
         render();
     }
@@ -399,9 +425,8 @@ public class PhoneActivity extends Activity implements PrivateScreen {
 
     private int dp(float v) { return Math.round(v * getResources().getDisplayMetrics().density); }
 
-    /** The glass look on this page (GlassSource: the home's photo under its veil, or the look's solid colour), and this screen's colours from it. */
-    private void glass(View page) {
-        look = GlassSource.page(this, page);
+    /** this screen's colours from the look of now */
+    private void colours() {
         GOLD = look.accent; INK = look.onFocus; TEXT = look.text; DIM = look.sub; RED = look.warn;
     }
 }

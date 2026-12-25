@@ -43,7 +43,7 @@ the same network. Note the build in the report's first line.
 - **S-06 Settings, single press.** Open the screensaver settings and press OK on 5 rows in a row, fast: each opens on the first press.
   The focused row is readable, the list does not slide sideways, dialogs are not see-through, no second line ends with «..», hints and
   footers inside the screen, the month names whole, the version with its build, focus stays on «UrTV النظيف» after it, «صوري» once,
-  «إعداد تلفزيوني» findable, «قبل ما تحذف التطبيق…» there, «بدء شاشة التوقف بعد» says a real time or «أبداً», «تطبيقات مقترحة» and
+  «إعداد تلفزيوني» findable, «قبل ما تحذف التطبيق» there, «بدء شاشة التوقف بعد» says a real time or «أبداً», «تطبيقات مقترحة» and
   the hub inside the screen.
   Rows: R-006, R-090, R-091, R-092, R-137, R-138, R-146, R-147, R-149, R-150, R-235, R-223, R-224, R-248, R-019, R-014, R-215, R-221.
 - **S-07 «تحديث تلفزيوني», focus order and beta.** Down from the top visits every row in order, «تحديث صفحة شاشة التوقف» included
@@ -172,3 +172,4 @@ S-02 FAIL the favourites showed five apps after Home (R-030)
 - **S-63 YouTube comes back after the adhan (R-549).** Play a YouTube video (or a live Quran channel there) with sound on the TV, then `optimize/music.sh adhan now`. The video pauses by itself when the adhan starts and plays again on its own within 3 s of the adhan ending (the same for Shahid and other players); `adb shell dumpsys audio | grep -i "focus"` shows no focus held by sa.urtv.home after it. Then play a surah from «تلاوة وأذان», run `music.sh adhan now`: the surah comes back after the adhan as before (R-543 of 4.3.3). YouTube must NOT stay stopped for good.
 - **S-64 Apps moved to «كل التطبيقات» are named once (R-552).** Choose the look «كنبة» (or «كنبة» in «ابدأ بـ»): back on the home, a note says «باقي تطبيقاتك في «كل التطبيقات» آخر الصف» once; «كل التطبيقات» at the row's end lists every app. Go back to «شكلك المعتاد» and to «كنبة» again: no second note.
 - **S-65 The Doctor's after-restart check on a TCL (R-568).** With «فحص تلفزيونك» installed, restart the TV (`optimize/venv/bin/python -I optimize/tv.py --reboot`); about 25 s after boot `adb logcat -d -s UrTVDoctorPoke` shows «after boot: the Doctor asked» (or «the Doctor's receiver asked»), and the Doctor's after-restart check runs without the person opening it. Without the Doctor installed the log has no such line.
+- **S-66 The settings say when our screensaver cannot start by itself (R-937).** Choose another screensaver in the TV's own settings, then open «شاشة التوقف» in ours: «بدء شاشة التوقف بعد» says «التلفزيون يشغّل شاشة توقف ثانية», and choosing a time says how to get ours. Turn the TV's screensaver off: the row says «أبداً». Put ours back: the minutes again.

@@ -184,7 +184,6 @@ public class PhotoPacksActivity extends Activity {
         mark.setVisibility(active ? View.VISIBLE : View.INVISIBLE);
         head.addView(mark, new LinearLayout.LayoutParams(dp(9), dp(28)));
         TextView n = text(name, 20, "Medium", look.text);
-        n.setSingleLine(true);
         LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(0, -2, 1f);
         np.setMarginStart(dp(8));
         head.addView(n, np);

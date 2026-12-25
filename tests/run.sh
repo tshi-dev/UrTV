@@ -47,6 +47,7 @@ python3 tests/stock_kept_test.py   # 4.3.3: the computer's home switch keeps the
 python3 tests/cast_test.py   # «البث من الجوال»: a Chromecast keeps its setup wizard (the cast credentials); dock.sh cast on|off|status
 python3 tests/step52_test.py   # the tester's step 52 findings in the source: the saver's first frame, the debug switches, the top row's layout, the dark patch, the clean row
 python3 tests/party_games_test.py   # «واحد مو معنا» and «بدون كلام / وصّف»: the rules on a plain JVM, the bundled word files
+python3 tests/back_layer_test.py   # R-775: the home's backdrop as one ready picture, on a TV of the MID tier only while the home is in front
 python3 tests/ram_tier_test.py   # the three memory tiers (LOW under 2000 MB, MID under 2600, NORMAL), one rule per app, the test switch
 python3 tests/night_pics_test.py   # 4.4 «صور ليلية»: the rule, the photos' light, the wiring
 python3 tests/lite_offer_test.py   # 4.4: «الوضع الخفيف» never on by itself: one small message on the home offers it, twice at most, never after an answer
@@ -71,8 +72,11 @@ python3 tests/tafsir_timer_test.py   # 4.4 review: a redraw of another card does
 python3 tests/motion_test.py   # 4.4 the same easing everywhere (Motion: 200 ms, couch-tv's curve; a fade with «الوضع الخفيف»)
 python3 tests/sweep_test.py   # 4.4 the consistency sweep: what it fixed stays fixed
 python3 tests/theme_family_test.py   # the theme family (docs/design/THEME.md): one soft dark by default everywhere (the owner, 1 Dec), one box, one token set
+python3 tests/page_ground_test.py   # R-950: the photo of the home is seen behind every page of ours, and every word on it reads (measured on a JVM)
 python3 tests/separators_test.py   # 4.4 no «·» or «•» on a screen, in either language (S.sep)
 python3 tests/settings_couch_test.py   # 4.4 «كنبة»: the settings in couch-tv's style (its numbers, row kinds, pages, search, thumbnails), every registry row, Arabic mirrored
+python3 tests/settings_rows_whole_test.py   # R-836 no row of a settings page ends in dots: each row's words measured with the app's font, both languages, large letters
+python3 tests/settings_one_name_test.py   # R-839 a page has the name of the row that opens it, in both apps; the search still finds the other word
 python3 tests/settings_one_form_test.py   # 4.5 one settings form for every look (Prefs.ONE_FORM): every row and tile of the 4.3.2 hub listed with its new place
 python3 tests/look_switch_test.py   # 4.5 a look applied whole: one write and signal, HomeLook's cover and one fade (a cut when light), undo on failure, no black card, focus kept, «رجّع الشكل السابق»
 
@@ -365,6 +369,8 @@ python3 tests/spring_test.py
 python3 tests/look_test.py
 python3 tests/tv_rows_test.py
 python3 tests/home_rows_test.py   # 4.4 «صفوف تحت المفضلة»: the apps by kind under the favourites, built only on ▼, ▲ back, the focus kept, the setting
+python3 tests/off_until_yes_test.py   # 4.4 the owner: new things are off until a yes (the kick-off alert, the rows in the first look, the Friday adhan): R-932 to R-934
+python3 tests/config_kept_test.py   # R-936: a home that starts while the screensaver app cannot answer draws the whole kept answer, never five favourites and the defaults
 python3 tests/whatsnew_test.py   # 4.4 «الجديد في التحديث»: the page per version, one offer after an update (never on a fresh install or a second start), every version from 4.4 has its page
 python3 tests/backup_test.py   # 4.4 «نسخة احتياطية»: both apps' settings to a file or the phone and back through «راح يتغيّر»; an allow-list of the stored types, no secret, no address
 python3 tests/adhan_reply_test.py
@@ -545,7 +551,9 @@ node tests/quiz_e2e.test.mjs   # «الأسرع»: two phones against the real r
 python3 tests/games_data_test.py   # the games' data: the forms, the limits, the bundled starters
 python3 tests/howto_test.py   # «طريقة اللعب»: the small «!» on a start screen and the panel behind it, the texts of the 19 games (rules on a plain JVM, the three places a text lives, the Android side by its source)
 python3 tests/games_kit_test.py   # the games' kit, the registry and the list, «خمس خانات» and «الكلمة المفقودة» (their rules on a plain JVM)
+python3 tests/games_plan_test.py   # the last points of the games' plan: one point, no clock, characters by the remote, sounds, plain lines (R-925 to R-931)
 python3 tests/games_fixes_test.py   # the tester's ten game bugs of build 629: the tile and setup words, «ابدأ», the Domino backs, the hex letters, «بدون كلام»'s cover, «ه» and the letter names, «خمّن الكلمة», the how-to, the room page, the setup rows
+python3 tests/games_last_test.py   # the last faults of the games before 4.4 (R-798, R-799, R-831 to R-835): the packs and the how-to in the games' look, the phones' language, one chosen button, whole names, the setup's two buttons, Back on the end page, the stones of a hand
 python3 tests/counts_test.py   # «إحصائية الاستخدام»: sums only, one place that sends, once a day, the switch asked everywhere
 python3 tests/touch_test.py   # a finger or a mouse where only the remote's keys worked; nothing new takes the focus
 python3 tests/game_sounds_test.py   # the games' sounds: small files, each one's source written down, the switch, and never over the Quran, the radio or the adhan
@@ -590,6 +598,7 @@ node tests/sports_cards.test.mjs   # 4.4 «الرياضة»: the sports cards (d
 node tests/many_follows.test.mjs   # 4.4 40 clubs and 24 leagues in the page: the extra ones asked every 2nd load, files 4 at a time, the bar built once a minute, the warning's two OKs, «فرقي» at 720p
 node tests/sports_hist.test.mjs   # 4.4 the league page's table from the archive first (TheSportsDB's after it, a plain line when neither), the club page's all-time meetings
 node tests/club_page.test.mjs   # 4.4 beta 5 the club page (mockup 6): tabs, its place and latest title, the last five as tiles, the next game, the table round it; nothing the files do not say
+node tests/season_schedule.test.mjs   # 4.4 the season's schedule: every round of a league, past seasons, a club's months, the clubs' grid, cups (R-911 to R-915)
 node tests/league_table.test.mjs   # 4.4 beta 5 the league's full table (phase a): movement, zones, form styles, focused mode, live toggle, sizes at 720p and 540p
 node tests/honours.test.mjs   # 4.5 the league page's seasons, «الأبطال», «الهدّافون» with their source, the club page's titles (docs/HONOURS-STUDY.md)
 node tests/sport_tops.test.mjs   # «رياضي»: SPORTS.tops(n), the top of every followed league from the files the TV has, never invented

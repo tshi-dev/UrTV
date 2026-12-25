@@ -190,7 +190,8 @@ final class ControlText {
 
     /**
      * One output as the tile says it: its kind, then the product name the device reports («بلوتوث: JBL Flip») when it has a real one.
-     * A blank name, or one that only repeats the kind («HDMI», «USB») or is the TV's own model (the speakers report it), is left out.
+     * A blank name, or one that only repeats the kind («HDMI», «USB») or is the TV's own model (the speakers report it), is left out. A long
+     * name is said alone, and only in whole words (R-837): with its kind before it, it shrank to small letters and still ended in dots.
      */
     static String outputLabel(int type, String product) {
         String kind = outputName(type);
@@ -200,9 +201,12 @@ final class ControlText {
         String lower = p.toLowerCase(Locale.ROOT);
         if (p.isEmpty() || lower.equals("hdmi") || lower.equals("usb") || lower.equals("bluetooth") || lower.equals("hdmi arc")
                 || lower.equals("hdmi earc") || lower.equals("unknown") || kind.startsWith(p)) return kind;
-        if (p.length() > 24) p = p.substring(0, 24).trim() + "…";
-        return (type == HDMI_ARC || type == HDMI_EARC ? "HDMI ARC" : kind) + ": " + p;   // R-780: a sound bar that says its name needs no word more, and the line fits
+        if (p.length() > LINE_MAX) { int cut = p.lastIndexOf(' ', LINE_MAX); p = p.substring(0, cut > 0 ? cut : LINE_MAX).trim(); }
+        String said = (type == HDMI_ARC || type == HDMI_EARC ? "HDMI ARC" : kind) + ": " + p;   // R-780: a sound bar that says its name needs no word more, and the line fits
+        return said.length() <= LINE_MAX ? said : p;
     }
+    /** the letters one output may have in the panel's narrow row (two lines of it) */
+    private static final int LINE_MAX = 24, LINES_MAX = 37;   // and all of them together
 
     /**
      * What the tile shows: the outputs the TV reports that have a name, each once, with its product name; the TV's own speakers only
@@ -212,15 +216,24 @@ final class ControlText {
     static String outputs(int[] types, String[] products) {
         boolean ext = false;
         for (int t : types) if (external(t)) ext = true;
-        java.util.Set<String> seen = new java.util.LinkedHashSet<>();
+        java.util.Set<String> seen = new java.util.LinkedHashSet<>(), kinds = new java.util.LinkedHashSet<>();
         for (int i = 0; i < types.length; i++) {
             int t = types[i];
             if (ext && !external(t)) continue;
             if (!ext && t == HDMI && hasSpeaker(types)) continue;
             String n = outputLabel(t, products != null && i < products.length ? products[i] : null);
-            if (n != null) seen.add(n);
+            if (n != null) { seen.add(n); kinds.add(outputName(t)); }
         }
-        return seen.isEmpty() ? S.t("لا يُعرف") : String.join(S.t("، "), seen);
+        if (seen.isEmpty()) return S.t("لا يُعرف");
+        String all = String.join(S.t("، "), seen);
+        if (seen.size() == 1 || all.length() <= LINES_MAX) return all;
+        String said = "";   // R-837: several with long names: their kinds, as many as the two lines hold
+        for (String k : kinds) {
+            String next = said.isEmpty() ? k : said + S.t("، ") + k;
+            if (next.length() > LINES_MAX) return S.t("%s وغيرها", said);
+            said = next;
+        }
+        return said;
     }
 
     private static boolean hasSpeaker(int[] types) {

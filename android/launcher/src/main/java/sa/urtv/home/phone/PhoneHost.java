@@ -56,9 +56,12 @@ public final class PhoneHost {
     /** The screen showing the state wants to hear about changes (called from any thread); null to stop. */
     public static void setUi(Runnable r) { ui = r; }
 
-    /** The owner's «تشغيل». */
-    public static PhoneControl.Start turnOn(Activity a) {
-        PhoneControl.Start r = get(a).start(PhoneNet.wifi());
+    /** Where the phones reach this TV: its address on the home network, null with none. Asks the system: not on the UI thread. */
+    public static byte[] address(Context c) { return PhoneNet.home(c.getApplicationContext()); }
+
+    /** The owner's «تشغيل», on this address (address()). */
+    public static PhoneControl.Start turnOn(Activity a, byte[] address) {
+        PhoneControl.Start r = get(a).start(address);
         if (r == PhoneControl.Start.OK) Foreground.track((Application) a.getApplicationContext(), a);
         return r;
     }

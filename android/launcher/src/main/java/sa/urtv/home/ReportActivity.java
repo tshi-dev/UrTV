@@ -35,8 +35,8 @@ public class ReportActivity extends Activity {
         super.onCreate(b);
         Digits.init(this);
         Wide page = Wide.page(this, 276);
-        GlassStyle.Look look = GlassSource.page(this, page.root);
-        page.say(S.tv(Report.TITLE), S.tv(Report.HOW));
+        GlassStyle.Look look = GlassSource.behindBox(this, page.root);
+        page.say("أرسل ملاحظة عن النسخة التجريبية".equals(getIntent().getStringExtra("row")) ? S.t("أرسل ملاحظة عن النسخة التجريبية") : S.tv(Report.TITLE), S.tv(Report.HOW));
         ScrollView scroll = page.scroll;
         scroll.setLayoutDirection(Dir.layout());
         LinearLayout col = page.list;

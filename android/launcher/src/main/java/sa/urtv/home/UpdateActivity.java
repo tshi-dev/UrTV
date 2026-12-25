@@ -52,7 +52,9 @@ public class UpdateActivity extends Activity {
         S.n("ما تم التحديث"),
         S.n("ألغيت التثبيت."),
         S.n("الإصدار المثبّت %s"),
-        S.n("تلفزيونك محدّث: %s"), S.n("الإصدار المتاح: %s"),
+        S.n("تلفزيونك محدّث: %s"), S.n("فيه نسخة أحدث من اللي عندك"), S.n("باقي ما تحدّث: %s"),
+        S.n("تلفزيونك على آخر نسخة، وهذا بس يلحقها. إعداداتك تبقى مثل ما هي."),
+        S.n("شاشة التوقف"), S.n("إضافات تلفزيونك"), S.n("تطبيق الإنقاذ"), S.n("الشاشة الرئيسية"),
         S.n("فيه تحديث جديد"),
         S.n("تم التحديث ✓ %s"),
         S.n("الخطوة: %s"),
@@ -98,10 +100,9 @@ public class UpdateActivity extends Activity {
         Digits.init(this);
         if (BuildConfig.DEBUG) preview = getIntent().getStringExtra("preview");
         // 4.4 (the owner: «ONE BOX for everything»): the same box as the setup and install screens (Box): one size, the title fixed, the rest scrolls inside
-        FrameLayout probe = new FrameLayout(this);
-        glass(probe);   // the glass look: the home's photo, small and blurred once, under its veil
+        glass(null);   // the glass look's colours, before the box is made with them
         box = Box.make(this, GlassPaint.fill(this, GlassStyle.over(look.dialog, look.base), 22, look.line), TEXT, DIM, face("Medium"), Dir.layout());
-        box.page.setBackground(probe.getBackground());
+        glass(box.page);   // the home's photo behind it
         box.title.setText(S.tv(UpdateText.TITLE));
         Wide.big(box);   // what is going on, in one big line; the buttons beside it (24 Dec 2026)
         col = box.content;
@@ -239,8 +240,10 @@ public class UpdateActivity extends Activity {
                     getIntent().removeExtra("ask_beta");
                     if (PhoneUpdater.betaQuestion()) col.post(new Runnable() { @Override public void run() { askBeta(); } });
                 }
-                title(UpdateText.available(S::tv), TEXT);
-                if (b != null) col.addView(text(UpdateText.offered(newest, S::tv), 17, "Regular", DIM, Dir.start()), right(dp(16)));
+                String apps = null;
+                if (st.containsKey("behind")) for (String pkg : ((String) st.get("behind")).split(",")) apps = (apps == null ? "" : apps + S.t("، ")) + S.tv(UpdateOrder.name(pkg));
+                title(UpdateText.found(apps, S::tv), TEXT);
+                col.addView(text(UpdateText.foundWhy(apps, S::tv), 17, "Regular", DIM, Dir.start()), right(dp(16)));
                 View go = button(S.t("حدّث الحين"), GOLD, new View.OnClickListener() {
                     @Override public void onClick(View v) {
                         if (PhoneUpdater.betaQuestion()) { askBeta(); return; }   // 4.3.4: a beta build asks first (BETA_TITLE)
@@ -486,7 +489,7 @@ public class UpdateActivity extends Activity {
 
     /** The glass look on this page (GlassSource: the home's photo under its veil, or the look's solid colour), and this screen's colours from it. */
     private void glass(View page) {
-        look = GlassSource.page(this, page);
+        look = page == null ? GlassSource.look(this) : GlassSource.behindBox(this, page);
         GOLD = look.accent; INK = look.onFocus; TEXT = look.text; DIM = look.sub; RED = look.warn;
     }
 }

@@ -43,12 +43,12 @@ check("the phone page: a tilt card with tilt down = right, up = skip, the two bu
       "c.kind === 'tilt'" in page and "z <= -7" in page and "z >= 7" in page and "requestPermission" in page and "case ACT: case TILT:" in room)
 au = src("AuthorActivity.java")
 check("author: the prompts come from the bundled bank (GameBundles), nothing repeats on this TV; the answers are typed on the phones (a text card); the vote is the same pick card on every phone, the writer's too, and never offers your own name",
-      'GameBundles.load(this, "author")' in au and "GamePrefs.remember(this, id(), r)" in au and "GamePhoneRoom.TEXT" in au and "GamePhoneRoom.PICK" in au and "if (j != i) acts[k++] = j;" in au and "shownWriter" not in au and 'S.t("الإجابة لك؟ اختر أي اسم، وما ينحسب")' in au)
+      'GameBundles.load(this, "author")' in au and "GamePrefs.remember(this, id(), r)" in au and "GamePhoneRoom.TEXT" in au and "GamePhoneRoom.PICK" in au and "if (j != i) acts[k++] = j;" in au and "shownWriter" not in au and 'S.p("الإجابة لك؟ اختر أي اسم، وما ينحسب")' in au)
 check("the bundled banks are bundles, not plain text: assets/games/author.gb has no readable Arabic and no JSON",
       all(("سمك".encode() not in (ROOT / "assets/games" / f).read_bytes()) and (ROOT / "assets/games" / f).read_bytes()[:3] == b"GB1" for f in ("author.gb",)))
 cl = src("ClosestActivity.java")
 check("closest: the items come from the bundled bank, nothing repeats on this TV; the guesses are typed on the phones in a number card (a number pad) and read by the rules' own number parser; with one remote the nearest of four numbers is picked",
-      'GameBundles.load(this, "closest")' in cl and "GamePrefs.remember(this, id(), r)" in cl and "GamePhoneRoom.TEXT" in cl and "unit.isEmpty() ? S.t(\"رقم\") : unit}, null, 1)" in cl and "game.give(p, -1, t[0], now)" in cl and "ClosestGame.options(it.value, rnd)" in cl and "ClosestGame.nearest(o, it.value)" in cl and "inputmode', 'numeric'" in page)
+      'GameBundles.load(this, "closest")' in cl and "GamePrefs.remember(this, id(), r)" in cl and "GamePhoneRoom.TEXT" in cl and "unit.isEmpty() ? S.p(\"رقم\") : unit}, null, 1)" in cl and "game.give(p, -1, t[0], now)" in cl and "ClosestGame.options(it.value, rnd)" in cl and "ClosestGame.nearest(o, it.value)" in cl and "inputmode', 'numeric'" in page)
 check("the bundled closest bank is a bundle (no readable Arabic, no JSON)", (ROOT / "assets/games/closest.gb").read_bytes()[:3] == b"GB1" and "مساحة".encode() not in (ROOT / "assets/games/closest.gb").read_bytes())
 li = src("LiarActivity.java")
 check("liar: the roles go only to the tellers' own phones (a secret card), the others hear the three names; the vote is the same pick card on every phone, never offering yourself; nothing on the TV names the liar before the reveal; nothing repeats on this TV",

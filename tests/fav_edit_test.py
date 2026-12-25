@@ -49,7 +49,7 @@ check("the app's options: «انقل» on a favourite is «تعديل المفض
       "beginEdit(pkg)" in main.split("private void showAppMenuNow")[1].split("AppOptions.show(")[0] and "ترتيب المفضلة…" not in main)
 others = [p.name for p in HOME.glob("*.java") if p.name not in ("DockActivity.java",) and re.search(r"\bDockActivity\b", src(p).replace("`am start -n sa.urtv.home/.DockActivity`", ""))]
 check("no launcher code starts DockActivity (only the manifest and the settings reach it)", not [n for n in others if re.search(r"DockActivity\.class|\.DockActivity\"", src(HOME / n))], others)
-check("the settings' «ترتيب التطبيقات المفضلة» opens the old arrange screen", "sa.urtv.home.DockActivity" in settings and 'row("ترتيب التطبيقات المفضلة"' in settings)
+check("the settings' «ترتيب المفضلة» opens the old arrange screen", "sa.urtv.home.DockActivity" in settings and 'row("ترتيب المفضلة"' in settings)
 check("the settings have «تعديل المفضلة», which asks the home screen for the mode", 'row("تعديل المفضلة"' in settings and '"edit_favourites"' in settings and 'EXTRA_EDIT = "edit_favourites"' in main)
 check("nothing else in the app starts DockActivity (the screensaver app's only way in is the settings row)",
       len(re.findall(r"sa\.urtv\.home\.DockActivity", "".join(src(p) for p in APP.glob("*.java")))) == 1)

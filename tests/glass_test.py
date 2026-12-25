@@ -57,10 +57,10 @@ late = [str(p.relative_to(ROOT)) for p, s in java.items() if re.search(r"(GlassP
 check("no screen sets a focus listener after GlassPaint.card (it would replace the one that paints the words)", not late, late)
 check("the screens draw that same bitmap, never a copy", "new BitmapDrawable(c.getResources(), backdrop);   // the same bitmap, not a copy" in paint
       and "createBitmap" not in paint and "copy(" not in paint)
-users = sorted(p.name for p, s in java.items() if "GlassSource.page(" in s or "GlassSource.page(" in s.replace("sa.urtv.home.GlassSource.page(", "GlassSource.page("))
+users = sorted(p.name for p, s in java.items() if re.search(r"GlassSource\.(page|behindBox)\(", s))   # R-950: behindBox, the page of the one box
 want = ["DockActivity.java", "FamilyDnsActivity.java", "InputNamesActivity.java", "ParentalActivity.java", "PhoneActivity.java", "SettingsActivity.java",
         "SetupActivity.java", "TasksActivity.java", "UpdateActivity.java", "WatchNextActivity.java"]
-check("every screen of ours draws its page with GlassSource.page", all(w in users for w in want), sorted(set(want) - set(users)))
+check("every screen of ours draws its page with GlassSource (page, or behindBox for the page of the one box)", all(w in users for w in want), sorted(set(want) - set(users)))
 old = [str(p.relative_to(ROOT)) for p, s in java.items() if "0xFF0A2016, 0xFF04120C, 0xFF020806" in s]
 check("no screen keeps the old dark green page", not old, old)
 cc = read(HOME / "ControlCenter.java")

@@ -304,7 +304,7 @@ public class BackupActivity extends Activity implements PrivateScreen {
     private int dp(float v) { return Math.round(v * getResources().getDisplayMetrics().density); }
 
     private void glass(View page) {
-        look = GlassSource.page(this, page);
+        look = GlassSource.behindBox(this, page);
         GOLD = look.accent; TEXT = look.text; DIM = look.sub; RED = look.warn;
     }
 }

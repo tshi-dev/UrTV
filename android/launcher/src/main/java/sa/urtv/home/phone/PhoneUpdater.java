@@ -62,6 +62,7 @@ public final class PhoneUpdater {
     private static String installing = "";                              // the package whose session is open now
     private static Intent confirm;                                        // the installer's confirm screen, until its answer
     private static boolean confirmShown, visible;
+    private static String behind = "";   // R-947: the home is current and these of our apps are not (packages, with commas); «» when the home itself is behind
     private static Runnable listener;
 
     private PhoneUpdater() { }
@@ -73,7 +74,8 @@ public final class PhoneUpdater {
         if (!shown[1].isEmpty()) m.put("reason", shown[1]);
         if (!detail.isEmpty()) m.put("detail", detail);
         if (!why.isEmpty()) m.put("why", why);
-        if (build > 0) { m.put("build", (long) build); m.put("version", UpdateText.versionOf(BuildConfig.MARKETING, build)); }
+        if (build > 0) m.put("build", (long) build);
+        if (!behind.isEmpty()) m.put("behind", behind);
         return m;
     }
 
@@ -166,7 +168,10 @@ public final class PhoneUpdater {
         if (v.result == UpdateFlow.Result.UP_TO_DATE) { set("uptodate", "", ""); return; }
         if (v.result == UpdateFlow.Result.OFFLINE) { set("error", "offline", ""); return; }
         if (v.result == UpdateFlow.Result.CANNOT) { cannot(v.reason); return; }
-        v = UpdateFlow.first(newest, lowestInstalled(c, missingOptional(c, base)), canInstall(c));   // R-288: an add-on whose file this release lacks cannot keep «a newer build» on
+        Set<String> gone = missingOptional(c, base);
+        String late = installedCode(c, UpdateOrder.LAUNCHER) < newest ? "" : late(c, newest, gone);
+        synchronized (PhoneUpdater.class) { behind = late; }
+        v = UpdateFlow.first(newest, lowestInstalled(c, gone), canInstall(c));   // R-288: an add-on whose file this release lacks cannot keep «a newer build» on
         switch (v.result) {
             case OFFLINE: set("error", "offline", ""); return;
             case UP_TO_DATE: set("uptodate", "", ""); return;
@@ -540,6 +545,13 @@ public final class PhoneUpdater {
     public static String installedName(Context c) { return UpdateText.versionOf(BuildConfig.MARKETING, BuildConfig.VERSION_CODE); }
 
     /** The lowest build among our apps that are installed and count: the TV is up to date only when all of them are (an optional one whose file the release lacks does not count, R-288). */
+    /** our installed apps older than the release (UpdateOrder.pending), without those it has no file for */
+    private static String late(Context c, long newest, Set<String> missing) {
+        Map<String, Long> have = new LinkedHashMap<>();
+        for (String[] apk : UpdateRules.APKS) if (installedCode(c, apk[0]) >= 0 && !missing.contains(apk[0])) have.put(apk[0], installedCode(c, apk[0]));
+        return android.text.TextUtils.join(",", UpdateOrder.pending(have, newest));
+    }
+
     private static long lowestInstalled(Context c, Set<String> missing) {
         Map<String, Long> have = new LinkedHashMap<>();
         for (String[] apk : UpdateRules.APKS) have.put(apk[0], installedCode(c, apk[0]));

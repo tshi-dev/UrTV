@@ -26,9 +26,9 @@ V = 1
 LAST_DAYS, NEXT_DAYS, FORM = 2, 7, 5
 FINAL = {"FT", "AET", "PEN", "MATCH FINISHED", "AOT", "AP"}
 # TheSportsDB's round numbers of a knockout stage (a league's rounds are 1..38): their Arabic names
-KO = {"32": "دور الـ٣٢", "16": "دور الـ١٦", "125": "ربع النهائي", "150": "نصف النهائي", "160": "المركز الثالث", "200": "النهائي",
+KO = {"128": "دور الـ١٢٨", "64": "دور الـ٦٤", "32": "دور الـ٣٢", "16": "دور الـ١٦", "125": "ربع النهائي", "150": "نصف النهائي", "160": "المركز الثالث", "200": "النهائي",
       "170": "الملحق", "180": "نهائي الملحق"}
-KO_ORDER = ["32", "16", "125", "150", "160", "200"]
+KO_ORDER = ["128", "64", "32", "16", "125", "150", "160", "200"]
 F1_URL = "https://api.jolpi.ca/ergast/f1/current/next.json"
 F1_FIRST = "https://api.jolpi.ca/ergast/f1/{season}/1.json"   # after the last race of a season: the next season's first
 F1_EVERY = dt.timedelta(hours=20)
@@ -211,17 +211,21 @@ def _groups(phase):
 
 def _last_cluster(phase, gap=dt.timedelta(days=14)):
     """each matchday's own games: TheSportsDB numbers the qualifying rounds 1, 2, 3 too (UCL's July and August), weeks before the matchday of
-    that number; a matchday's games are a few days apart, so a round's games are cut where two are more than 14 days apart and the last part kept"""
+    that number; a matchday's games are a few days apart, so a round's games are cut where two are more than 14 days apart, and the last part that
+    is a real part of the round (a fifth of its games) starts it: one game put off for weeks (AFC's third matchday, 2026) no longer drops the rest"""
     by = {}
     for e in phase:
         by.setdefault(e["r"], []).append(e)
     out = []
     for es in by.values():
         es = sorted((e for e in es if _t(e)), key=_t)
-        start = 0
-        for i in range(1, len(es)):
+        start, end = 0, len(es)
+        for i in range(len(es) - 1, 0, -1):
             if _t(es[i]) - _t(es[i - 1]) > gap:
-                start = i
+                if 5 * (end - i) >= len(es):
+                    start = i
+                    break
+                end = i
         out += es[start:]
     return out
 
@@ -283,9 +287,9 @@ def season_file(store, lg, season, now, stamp, names, ar=""):
     """a past season: its final table (a cup: its rounds), every result newest first, its champion when the archive is sure"""
     games = list(store.leagues[(lg, season)].values())
     done = sorted((e for e in games if _done(e) and not e.get("pp")), key=lambda e: e["t"], reverse=True)
-    body = {"v": V, "id": lg, "en": store.name(lg), "ar": ar, "season": season, "updated": stamp, "table": table(games, names),
-            "results": [_game(e) for e in done]}
     c = cup(games, names)
+    body = {"v": V, "id": lg, "en": store.name(lg), "ar": ar, "season": season, "updated": stamp,
+            "table": table(games if is_cup(lg, c) else honours_study.league_games(games), names), "results": [_game(e) for e in done]}
     if c:
         body["cup"] = c
     ch = champ_of(store, lg, season, now, names)
@@ -302,9 +306,10 @@ def league_file(store, lg, now, stamp, names, ar="", zones=None):
     lo, hi = now - dt.timedelta(days=LAST_DAYS), now + dt.timedelta(days=NEXT_DAYS)
     last = sorted((e for e in games if _done(e) and lo <= (_t(e) or lo - dt.timedelta(1)) <= now), key=lambda e: e["t"], reverse=True)
     nxt = sorted((e for e in games if not _done(e) and not e.get("pp") and now - dt.timedelta(hours=3) <= (_t(e) or lo) <= hi), key=lambda e: e["t"])
-    rows = table(games, names, split=True)
     c = cup(games, names)
-    mv = movement_for(games, names, is_cup(lg, c))
+    counted = games if is_cup(lg, c) else honours_study.league_games(games)   # 4.4 a league's table without its play-offs
+    rows = table(counted, names, split=True)
+    mv = movement_for(counted, names, is_cup(lg, c))
     for r in rows:
         if r["id"] in mv:
             r["mv"] = mv[r["id"]]

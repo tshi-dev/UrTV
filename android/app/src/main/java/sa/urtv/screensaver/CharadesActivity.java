@@ -31,6 +31,7 @@ public class CharadesActivity extends GameActivity {
     private CharadesWords.Word pushed; private boolean pushedSkip, pushedFoul;   // what the actor's phone shows now
 
     @Override protected String id() { return "charades"; }
+    @Override protected String[] effects() { return new String[] {GameSounds.FLIP, GameSounds.TAP}; }
     @Override protected String lookId() { return countId(); }
     @Override protected String countId() { return behind ? "forehead" : id(); }
     @Override protected String gameName() { return behind ? S.tv(GameRegistry.byId("forehead").name) : super.gameName(); }
@@ -112,6 +113,7 @@ public class CharadesActivity extends GameActivity {
         final CharadesGame g = game; final int turn = g.turn, sudden = g.sudden, team = g.team;
         g.ready();
         if (g.phase == CharadesGame.Phase.END) { end(); return; }
+        effect(GameSounds.FLIP, .5f, 0);   // a new turn, a new word
         if (onPhones()) { passes++; toActor(actorSeat()); return; }
         handOver(together() ? S.t("اللي عليه الدور") : names[team], g.word.text(en), S.t("الوقت يبدأ لما تخفي الكلمة"), () -> {
             if (g != game || g.turn != turn || g.sudden != sudden || g.team != team || (g.phase != CharadesGame.Phase.PASS && g.phase != CharadesGame.Phase.PLAY)) return;   // ended from the pause card meanwhile
@@ -127,8 +129,8 @@ public class CharadesActivity extends GameActivity {
     /** with phones: the word goes to the actor's phone alone (the turns go round the phones); the clock starts when the actor says they have it */
     private void toActor(int seat) {
         actor = seat;
-        phones.room.waitAll(S.t("شوفوا التلفزيون"));
-        phones.room.card(actor, GamePhoneRoom.SECRET, S.t("الكلمة لك وحدك"), game.word.text(en), S.t("الوقت يبدأ لما تضغط شفتها"), null, null, -1);
+        phones.room.waitAll(S.p("شوفوا التلفزيون"));
+        phones.room.card(actor, GamePhoneRoom.SECRET, S.p("الكلمة لك وحدك"), game.word.text(en), S.p("الوقت يبدأ لما تضغط شفتها"), null, null, -1);
         pushed = null; screen = Screen.ACTOR; redraw();
     }
     private void actorReady() {
@@ -141,7 +143,7 @@ public class CharadesActivity extends GameActivity {
         pushed = game.word; pushedSkip = game.canSkip(); pushedFoul = game.canFoul();
         List<Integer> a = new ArrayList<>(); a.add(GamePhoneRoom.ACT_OK); if (pushedSkip) a.add(GamePhoneRoom.ACT_SKIP); if (pushedFoul) a.add(GamePhoneRoom.ACT_FOUL);
         int[] acts = new int[a.size()]; for (int i = 0; i < acts.length; i++) acts[i] = a.get(i);
-        phones.room.card(actor, GamePhoneRoom.ACT, game.describe ? S.t("وصّفها بدون ما تقولها") : S.t("مثّلها بدون كلام"), game.word.text(en), "", null, acts, -1);
+        phones.room.card(actor, GamePhoneRoom.ACT, game.describe ? S.p("وصّفها بدون ما تقولها") : S.p("مثّلها بدون كلام"), game.word.text(en), "", null, acts, -1);
     }
     /** what the actor pressed on the phone, in order; the word that comes next is hidden on the TV at once */
     private void phoneActions() {
@@ -149,7 +151,7 @@ public class CharadesActivity extends GameActivity {
         for (int a : phones.room.take(actor)) {
             if (game.phase != CharadesGame.Phase.PLAY) break;
             if (a == GamePhoneRoom.ACT_OK) { if (game.correct()) { changed = true; play(QuizSound.CHIME); if (game.phase == CharadesGame.Phase.PLAY) game.hide(); } }
-            else if (a == GamePhoneRoom.ACT_SKIP) { if (game.skip()) { changed = true; game.hide(); } }
+            else if (a == GamePhoneRoom.ACT_SKIP) { if (game.skip()) { changed = true; effect(GameSounds.FLIP, .5f, 0); game.hide(); } }
             else if (a == GamePhoneRoom.ACT_FOUL) { if (game.foul()) { changed = true; play(QuizSound.LOW); } }
         }
         if (game.deckReshuffled()) toast(S.t("خلصت الكلمات، نعيدها من جديد"));
@@ -160,9 +162,9 @@ public class CharadesActivity extends GameActivity {
     private void end() {
         keep(); sync();
         if (together() && game.turn >= game.turns) more = bestLine("together." + (behind ? 2 : chips.picked("mode")) + "." + game.seconds + "." + chips.picked("age"), score.points[0], null);   // a game that was cut short is not a result
-        if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون")); screen = Screen.END; sel = 0; play(QuizSound.FANFARE); redraw();
+        if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون")); screen = Screen.END; sel = 0; play(QuizSound.FANFARE); redraw();
     }
-    private void turnEnded() { sync(); screen = Screen.TURN_END; if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون")); }
+    private void turnEnded() { sync(); screen = Screen.TURN_END; if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون")); }
 
     @Override protected void onPauseChanged(boolean paused, long now) { if (game != null) { if (paused) game.pause(); else game.resume(); if (!paused && screen == Screen.ACTOR && game.clockRunning()) game.pause(); } }   // the clock waits while the actor reads the word on their phone
     /** the turn ends with what it has, also before its clock has started; on the turn's own result the game ends */
@@ -172,7 +174,7 @@ public class CharadesActivity extends GameActivity {
     @Override protected int[] goesOnWith(boolean toPhones) { return game == null || behind ? null : new int[] {2, GamePhoneRoom.MAX_PLAYERS}; }
     @Override protected void onSwitched(String[] seats) {
         game.coverNext = !onPhones(); passes = 0; if (onPhones()) turns = new PhoneTurn(phones.room);
-        if (screen == Screen.TURN_END) { if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون")); return; }
+        if (screen == Screen.TURN_END) { if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون")); return; }
         game.resume(); if (!game.clockRunning()) { pass(); return; }   // the turn had not begun: from the hand-over
         screen = Screen.PLAY; if (!onPhones()) return;
         if (game.covered()) game.uncover(); game.hide(); game.pause(); passes++; toActor(actorSeat());   // the clock waits until the actor has read the word
@@ -180,7 +182,7 @@ public class CharadesActivity extends GameActivity {
 
     private int seconds() { return (int) ((game.leftMs() + 999) / 1000); }
     @Override protected void onTick(long now) {
-        if (screen == Screen.ACTOR && phones != null && phones.room.replied(actor)) { actorReady(); return; }
+        if (screen == Screen.ACTOR && phones != null && phones.room.replied(actor)) { effect(GameSounds.TAP, .4f, 0); actorReady(); return; }
         if (onPhones() && (screen == Screen.ACTOR && turns.gone(actor, now) || screen == Screen.PLAY && phones.room.left(actor)) && game.phase != CharadesGame.Phase.TURN_END) {   // another phone acts; one that only sleeps in the middle of the acting keeps the word, and the remote marks
             int s = actorSeat(); if (s != actor) { game.pause(); toActor(s); return; }
         }
@@ -289,19 +291,19 @@ public class CharadesActivity extends GameActivity {
         boolean left = dx == (rtl ? 1 : -1);   // the arrow that points left on the remote, in both languages
         if (game.behind && game.phase == CharadesGame.Phase.PLAY) {   // the word stays on the TV: OK is «صح» (the next word at once), left is «تخطّي»
             if (ok) { if (!game.correct()) return; play(QuizSound.CHIME); if (game.phase == CharadesGame.Phase.TURN_END) turnEnded(); }
-            else if (left) { if (!game.skip()) return; }
+            else if (left) { if (!game.skip()) return; effect(GameSounds.FLIP, .5f, 0); }
             else return;
             redraw(); return;
         }
         if (game.wordVisible()) {
-            if (ok) game.hide(); else if (left) game.skip(); else return;
+            if (ok) game.hide(); else if (left) { if (game.skip()) effect(GameSounds.FLIP, .5f, 0); } else return;
         } else if (game.covered()) {
-            if (ok || dy < 0) game.uncover(); else return;   // the new word shows only when the actor asks
+            if (ok || dy < 0) { if (game.uncover()) effect(GameSounds.FLIP, .5f, 0); } else return;   // the new word shows only when the actor asks
         } else if (ok) {
             if (!game.correct()) return;
             play(QuizSound.CHIME);
             if (game.phase == CharadesGame.Phase.TURN_END) turnEnded();
-        } else if (left) { if (!game.skip()) return; }
+        } else if (left) { if (!game.skip()) return; effect(GameSounds.FLIP, .5f, 0); }
         else if (dy < 0) { if (onPhones()) return; game.peek(); }   // the word is on the actor's phone, never again on the TV
         else if (dy > 0) { if (!game.foul()) return; play(QuizSound.LOW); }
         else return;

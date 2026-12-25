@@ -72,7 +72,7 @@ public class InstallSaverActivity extends Activity {
         // the theme family (docs/design/THEME.md): the look of now, the soft dark unless the person switched, as the setup's and the update's box
         GlassStyle.Look look = GlassSource.look(this);
         Box box = Box.make(this, GlassPaint.fill(this, GlassStyle.over(look.dialog, look.base), Theme.RADIUS_BOX_DP, look.line), look.text, look.sub, font("Thmanyah-Medium"), Dir.layout());
-        box.page.setBackgroundColor((look.base & 0x00FFFFFF) | 0xF0000000);
+        GlassSource.behindBox(this, box.page);
         box.title.setText(S.t("ثبّت الجزء الثاني"));
         Wide.big(box);
         // two columns (24 Dec 2026, the approved pictures): what is missing and how it goes, then the button and the other way beside them

@@ -1042,6 +1042,24 @@
   #mp-btns button{display:flex;align-items:center;justify-content:center;font:inherit;font-size:calc(var(--u)*26);color:var(--fi);background:var(--btn);border:1px solid var(--fln);border-radius:calc(var(--u)*16);padding:calc(var(--u)*14) calc(var(--u)*36);outline:none;white-space:nowrap}
   #mp-btns button.pri{background:var(--pri);color:#fff;border-color:var(--pri)}
   #mp-btns button.f{box-shadow:0 0 0 calc(var(--u)*5) var(--fring)}
+  /* 4.4 the season's strip: plain numbers in one row, the played ones muted, the current one bold, the chosen one green with the page's line */
+  #mp-btns.st{gap:0;overflow:hidden;margin-top:calc(var(--u)*12);padding:calc(var(--u)*4)}
+  #mp-btns.st button{flex:1 0 auto;min-width:calc(var(--u)*46);padding:calc(var(--u)*8) calc(var(--u)*6);background:transparent;border:0;border-bottom:calc(var(--u)*4) solid transparent;border-radius:calc(var(--u)*10)}
+  #mp-btns.st button.pl{color:var(--fs)}
+  #mp-btns.st button.nw{font-weight:700;color:var(--fi)}
+  #mp-btns.st button.on{color:var(--fgr);font-weight:700;border-bottom-color:var(--fgr)}
+  #mp-btns.st button.f{box-shadow:inset 0 0 0 calc(var(--u)*3) var(--fring);background:var(--rowf)}
+  #mp-list .grd ul{display:flex;flex-wrap:wrap}
+  .grd .mpi{width:33.33%;display:block;border-top:0;min-height:calc(var(--u)*92);padding-top:calc(var(--u)*12);padding-bottom:calc(var(--u)*12)}
+  .grd .mpi i{display:block;margin-top:calc(var(--u)*2)}
+  .grd .mpi .cr{vertical-align:middle;margin-inline-end:calc(var(--u)*14)}
+  .sch h2 .rd{font-weight:400;opacity:1;color:var(--fs)}
+  .sch .mpg{grid-template-columns:calc(var(--u)*420) minmax(0,1fr) auto minmax(0,1fr) var(--zw);min-height:calc(var(--u)*60);padding-top:calc(var(--u)*8);padding-bottom:calc(var(--u)*8)}
+  .sch.pa .mpg{grid-template-columns:calc(var(--u)*300) minmax(0,1fr) auto minmax(0,1fr) var(--zw);--zw:calc(var(--u)*60)}
+  .sch.cl .mpg{--zw:calc(var(--u)*330)}
+  .sch .mpw{display:flex;align-items:baseline;justify-content:space-between;padding-inline-end:calc(var(--u)*24)}
+  .sch .mpw b{font-weight:500}
+  .sch .rl{color:var(--fs);font-size:calc(var(--u)*24);line-height:1.2}
   .mpb{flex:1;min-height:0;display:flex;gap:calc(var(--u)*32);margin-top:calc(var(--u)*32)}
   #mp-side{list-style:none;flex:none;width:calc(var(--u)*360);align-self:flex-start;background:var(--fbg);border:1px solid var(--fln);border-radius:calc(var(--u)*24);padding:calc(var(--u)*16)}
   #mp-side:empty{display:none}
@@ -1222,6 +1240,7 @@
   .mdn{min-height:calc(var(--u)*36);margin-top:calc(var(--u)*16);text-align:center;color:var(--fgr);font-size:calc(var(--u)*24)}
   /* the dark look (#pagedark=1): GlassStyle.DARK's colours, same sizes and rings */
   html.mpage.mpdark,html.mpage.mpdark body{background:#1E2126}
+  html.mpage.mpglass,html.mpage.mpglass body{background:transparent}   /* R-783 the app has the home's photo behind the page */
   html.mpdark #mp,html.mpdark #mp-detail{--fi:#EEF0F2;--fs:#C4C9D0;--fgr:#8FE0B4;--fam:#F0B35A;--fring:#8FE0B4;--fln:rgba(255,255,255,.16);--fbg:#2A2E35;--chip:rgba(255,255,255,.08);--rowf:rgba(143,224,180,.2);--dlg:#25292F;--btn:#2A2D33;--pri:#1B8354;--veil:rgba(30,33,38,.7);--shd:rgba(0,0,0,.5);--flo:#FFB3AA;--rln:rgba(255,255,255,.24);--zeb:rgba(255,255,255,.035);--mine:rgba(255,255,255,.08);--fw:#1B8354;--fd:#4A4D53}
 /* #lowram=1 (a weak TV): no transitions, the moves happen at once */
 html.lowram *, html.lowram *::before, html.lowram *::after { transition: none !important; }
@@ -2934,7 +2953,7 @@ function archLoad(path){
   return c.p = fetchData(u, 12000).then(r => r.ok ? r.json() : r.status === 404 ? null : c.j).catch(() => c.j).then(j => {
     c.j = j && typeof j === 'object' && (j.v === 1 || !u.startsWith(ARCH_BASE)) ? j : null;   // a failed ask keeps the copy it had
     c.at = Date.now(); c.p = null;
-    if(c.j && u === ARCH_BASE + 'index.json' && c.j.leagues) Object.entries(c.j.leagues).forEach(([id, l]) => { if(l && l.ar && !CONFIG.leagueNames[id]) CONFIG.leagueNames[id] = String(l.ar).slice(0, 60); });
+    if(c.j && u === ARCH_BASE + 'index.json' && c.j.leagues) Object.entries(c.j.leagues).forEach(([id, l]) => { if(l && l.ar && !CONFIG.leagueNames[id]) CONFIG.leagueNames[id] = plNm(l).slice(0, 60); });
     return c.j;
   });
 }
@@ -6330,7 +6349,7 @@ const FB_W = {
   am1:'ودقيقة', am2:'ودقيقتين', amFew:'و%s دقائق', amMany:'و%s دقيقة', taskText:'مباراة %s، تبدأ %s',
   table:'جدول الترتيب', results:'النتائج', noTable:'الترتيب غير متاح الآن', noTableL:'الترتيب غير متاح لهذا الدوري', pts:'%s نقطة', played:'لعب %s',
   h2hAll:'%s %s فوز، %s تعادل، %s %s', h2hIn:'في %s مواجهة', h2hMore:'كل المواجهات (%s)',
-  champs:'الأبطال', scorers:'الهدّافون',
+  champs:'الأبطال', scorers:'الهدّافون', clubs:'الأندية',
   cTabs:'النادي|المباريات|النتائج|البطولات|المواجهات', places:'الأول|الثاني|الثالث|الرابع|الخامس|السادس|السابع|الثامن|التاسع|العاشر|الحادي عشر|الثاني عشر|الثالث عشر|الرابع عشر|الخامس عشر|السادس عشر|السابع عشر|الثامن عشر|التاسع عشر|العشرون',
   placeN:'المركز %s', standing:'%s في %s، %s نقطة من %s مباراة', lastTitle:'آخر بطولة: %s %s', inTable:'في الترتيب', nextGame:'المباراة القادمة', last5:'آخر خمس مباريات',
   tCols:'النادي|لعب|فاز|تعادل|خسر|له|عليه|الفارق|نقاط|آخر خمس مباريات', fWords:'فوز|تعادل|خسارة', fSay:'آخر خمس مباريات: %s', qvLine:'المركز %s، %s نقطة، لعب %s', qvCounts:'فاز %s، تعادل %s، خسر %s، له %s، عليه %s', qvPage:'صفحة النادي', qvH2h:'المواجهات', qvOn:'أضف لفرقي', qvOff:'شيل من فرقي',
@@ -6345,6 +6364,7 @@ const FB_W = {
 };
 const fw = (s, ...a) => { let i = 0; return String(s).replace(/%(\d)\$s|%s|%%/g, (m, n) => m === '%%' ? '%' : String(n ? a[+n - 1] : a[i++])); };
 const FB_EN = document.documentElement.lang === 'en';
+const FMT_SCH = gregFmt({timeZone:CONFIG.timezone, weekday:FB_EN ? 'short' : 'long', day:'numeric', month:'long'});   // a season row's day
 // the leagues of Prefs.LEAGUES by TheSportsDB's id
 const FB_LEAGUES = {'4668':'دوري روشن', '5627':'دوري يلو', '4328':'الدوري الإنجليزي', '4335':'الدوري الإسباني', '4332':'الدوري الإيطالي',
   '4331':'الدوري الألماني', '4334':'الدوري الفرنسي', '4344':'الدوري البرتغالي', '4337':'الدوري الهولندي', '4339':'الدوري التركي',
@@ -6433,9 +6453,12 @@ function fbSentence(ev){
 const fbStatus = (ev, now) => fbLive(ev, now) ? liveStatus(ev, fbClock(fbKick(ev))) : '';
 const fbMid = (ev, now) => (fbLive(ev, now) || fbDone(ev, now)) && fbScored(ev)
   ? `<b class="fsc">${ar(+ev.intHomeScore)} - ${ar(+ev.intAwayScore)}</b>` : `<i class="fx">${fbDone(ev, now) ? '' : FB_W.vs}</i>`;   // over with no score yet: «انتهت», no × (the score is asked for every 10 min)
+// a club's name on a game: the bundled one, else the archive's index (4.4: its Arabic for the clubs the page does not carry), else as before
+const fbNm = (ev, side) => { const id = ev['id' + side + 'Team'], c = ARCH_C[ARCH_BASE + 'index.json'], t = c && c.j && c.j.teams && c.j.teams[id];
+  return t && t.ar && !TEAM_BY_ID[id] ? clubNm(t.ar, t.en, id) : teamAr(ev['str' + side + 'Team'], id); };
 const fbTeam = (ev, side) => {
   const id = ev['id' + side + 'Team'];
-  return `<span class="ftm${fbFollowed(id) ? ' me' : ''}">${crestImg(ev, side) || '<span class="crgap"></span>'}<span class="nm">${esc(nbName(teamAr(ev['str' + side + 'Team'], id)))}</span></span>`;
+  return `<span class="ftm${fbFollowed(id) ? ' me' : ''}">${crestImg(ev, side) || '<span class="crgap"></span>'}<span class="nm">${esc(nbName(fbNm(ev, side)))}</span></span>`;
 };
 const fbMarkChip = ev => { const m = markOf(ev); return m ? `<span class="fmk">${esc(m.mark)}</span>` : ''; };
 const fbRoundNo = ev => +ev.intRound > 0 && leagueName(ev) ? fw(FB_W.round, ar(+ev.intRound)) : '';   // no round 0, none when unknown
@@ -6507,7 +6530,7 @@ function fbPrayersHtml(){
 // [time column at the start] [home: crest + name, hugging the ×] [×, 32 px each side] [away
 const fbTeamLine = (ev, side) => {
   const id = ev['id' + side + 'Team'];
-  const cr = crestImg(ev, side) || '<span class="crgap"></span>', nm = `<span class="nm">${esc(nbName(teamAr(ev['str' + side + 'Team'], id)))}</span>`;
+  const cr = crestImg(ev, side) || '<span class="crgap"></span>', nm = `<span class="nm">${esc(nbName(fbNm(ev, side)))}</span>`;
   return `<span class="ftm mlt ${side === 'Home' ? 'mlh' : 'mla'}${fbFollowed(id) ? ' me' : ''}">${side === 'Home' ? cr + nm : nm + cr}</span>`;
 };
 const fbMatchLine = (ev, now, cls, attrs, whenHtml, noteHtml, markHtml) =>
@@ -6632,21 +6655,21 @@ const MP = {day: '', picked: false, zone: 'rows', d: 1, b: 0, btns: null, l: 0, 
 // 4.3.3 the followed leagues pinned on top of the side list: OK opens the league (its table, its results, its games)
 const mpPins = () => mpLeagueIds().map(id => ({key: 'pin' + id, side: lgName(id), games: [], pin: id}));
 function lgName(id){
-  const ix = ARCH_C[ARCH_BASE + 'index.json'], l = ix && ix.j && ix.j.leagues && ix.j.leagues[id];
-  return FB_LEAGUES[id] || CONFIG.leagueNames[id] || (l && (l.ar || l.en)) || '#' + id;
+  const n = FB_LEAGUES[id] || CONFIG.leagueNames[id], ix = n ? null : archWant('index.json'), l = ix && ix.leagues && ix.leagues[id];
+  return n || (l && lgNm(l.ar, id, l.en)) || (ix === undefined ? '' : '#' + id);
 }
 function mpLeagueView(v){
   const id = String(v.id), now = Date.now(), groups = [];
   // 4.5 the side's seasons, a past season, «الأبطال» and «الهدّافون»: the honours part of dist/sports.js (SPORTS.hon), loaded beside the page.
   // A tab is there only when its data is (never an empty tab): «الأبطال» 3 and «الهدّافون» 4 keep their numbers when shown
   const H = SPORTS && SPORTS.hon, has = H ? H.has(id) : {};
-  const keys = [0, 1, 2].concat(has.champs ? [3] : [], has.scorers ? [4] : []), tab = keys.includes(v.tab || 0) ? v.tab || 0 : 0;
-  const tabs = keys.map(k => ({t: [FB_W.table, FB_W.results, FB_W.title, FB_W.champs, FB_W.scorers][k], k, on: k === tab, act: () => {
+  const keys = (has.knock ? [1, 2] : [0, 1, 2]).concat(has.champs ? [3] : [], has.scorers ? [4] : [], has.clubs ? [5] : []), tab = keys.includes(v.tab || 0) ? v.tab || 0 : has.knock ? 2 : 0;
+  const tabs = keys.map(k => ({t: [FB_W.table, FB_W.results, FB_W.title, FB_W.champs, FB_W.scorers, FB_W.clubs][k], k, on: k === tab, act: () => {
     if(k === tab && k === 0 && MP.rows.length){ MP.zone = 'rows'; MP.fx = 1; return mpRender(); }   // 4.4 beta 5 OK on «جدول الترتيب»: the table alone
-    v.tab = k; MP.l = MP.r = 0; MP.fx = 0; mpRender(); }}));
+    v.tab = k; v.fseen = 0; MP.l = MP.r = 0; MP.fx = 0; mpRender(); }}));
   const hv = H ? H.league(v, id, tab) : {pins: []};
   const pins = hv.pins || [];
-  if(hv.groups) return {title: lgName(id), tabs, pins, groups: hv.groups, fx: hv.groups.some(g => g.table) ? 1 : 0};
+  if(hv.groups) return {title: lgName(id), tabs, pins, groups: hv.groups, fx: hv.groups.some(g => g.table) ? 1 : 0, btns: hv.btns, strip: hv.strip, focus: hv.focus, cols: hv.cols};
   const res = tab < 2 ? archWant('results/' + id + '.json') : null;
   if(tab === 1){
     const by = new Map();
@@ -6683,6 +6706,7 @@ function mpLeagueView(v){
 // 4.5 the names a file has in both languages: the page's own first (English: the English one; build.py EN_CODE)
 const clubNm = (a, en, id) => a || teamAr(en, id);
 const plNm = x => x.ar || x.en || '';
+const lgNm = (a, id, en) => a || leagueName({idLeague: id, strLeague: en});   // as clubNm, a competition's
 // 4.3.3 the followed leagues' ids (a built-in one by its file's games, else by the archive's index)
 const mpLeagueIds = () => [...new Set(CONFIG.ownLeagues.map(n => catId(n) || lgIdOf(n)).filter(Boolean))];
 const LG_IDS = {};   // a league followed from the page: its token -> its id (before its file or the index say)
@@ -6858,6 +6882,11 @@ function mpMore(shown){
   return fbGames().filter(ev => !fbMine(ev) && rank(ev) >= 0 && !shown.has(String(ev.idLeague || ev.strLeague || '')) && days.includes(fbDayOf(fbKick(ev)))).sort((a, b) => (rank(a) - rank(b)) || fbKick(a) - fbKick(b)).slice(0, MP_MORE_MAX);
 }
 function mpRow(ev, now, i, withDay){
+  if(withDay > 2){   // 4.4 a season's row: the day and the hour in words, a club's with its competition and round
+    const k = fbKick(ev), w = calledOff(ev) ? offWord(ev) : fbDone(ev, now) || timeTbd(ev) ? '' : fbClock(k);
+    return fbMatchLine(ev, now, 'mpg' + (i === MP.r && MP.zone === 'rows' && !MP.detail ? ' f' : ''), ` data-r="${i}"`,
+      fbLive(ev, now) && !calledOff(ev) ? fbWhen(ev, now) : `<span>${esc(FMT_SCH.format(new Date(k)).replace('،', ''))}</span><b>${esc(w)}</b>`, '', withDay === 3 ? `<span class="rl">${esc(fbRound(ev))}</span>` : fbDone(ev, now) ? '' : fbMarkChip(ev));   // the broadcaster's mark is this season's: never on a game that is over
+  }
   const c = withDay !== 2 && fbClash(ev), d = fbDayOf(fbKick(ev));
   return fbMatchLine(ev, now, 'mpg' + (i === MP.r && MP.zone === 'rows' && !MP.detail ? ' f' : ''), ` data-r="${i}"`, withDay === 2 && fbDone(ev, now) ? mpDayName(d) : fbLive(ev, now) || fbDone(ev, now) ? fbWhen(ev, now) : (withDay ? fbDayWord(d) + ' ' : '') + fbClock(fbKick(ev)),
     c ? `<span class="fnote">${esc(fbNote(c))}</span>` : '', fbMarkChip(ev));
@@ -6865,7 +6894,7 @@ function mpRow(ev, now, i, withDay){
 const mpDayName = d => Math.abs(Date.parse(d) - Date.parse(cityToday())) <= DAY_MS ? fbDayWord(d) : FMT_DM.format(new Date(d + 'T12:00:00Z'));
 // a row of a view that is not a game (a team, a league, a place in the table): its name, a small note, what OK does
 const mpItem = (t, sub, act) => ({it: 1, idEvent: '', t, sub: sub || '', act});
-const mpItemRow = (x, i) => `<li class="mpg mpi${i === MP.r && MP.zone === 'rows' && !MP.detail ? ' f' : ''}" data-r="${i}"><span>${esc(x.t)}</span><i>${esc(x.sub)}</i></li>`;
+const mpItemRow = (x, i) => `<li class="mpg mpi${i === MP.r && MP.zone === 'rows' && !MP.detail ? ' f' : ''}" data-r="${i}"><span>${x.cr && CRESTS_ON && CRESTS[x.cr] ? `<img class="cr" data-t="${esc(x.cr)}" alt="">` : ''}${esc(x.t)}</span><i>${esc(x.sub)}</i></li>`;
 function mpAge(){
   const at = Math.max(MATCH_OK_AT || 0, ...Object.values(LEAGUE_DATA).map(d => Date.parse(d && d.updated) || 0));
   const src = '<span class="srcl">TheSportsDB</span>';   // the source tiny (the rule of «مصادر البيانات»), how old the games are as it was
@@ -6881,6 +6910,7 @@ function mpRender(){
   if(!document.getElementById('mp')) return;
   const now = Date.now(), t = cityToday(now), V = MP.view ? mpView(MP.view) : null;
   MP.days = [-1, 0, 1, 2, 3, 4, 5].map(n => fbDayAdd(t, n));
+  MP.strip = V && V.strip != null ? V.strip : null; if(MP.strip != null) MP.b = MP.strip;   // 4.4 the season's rounds or months: the ring is on the chosen one
   MP.tabs = V ? V.tabs : null; MP.only = !!(V && V.only); MP.btns = V && V.btns && V.btns.length ? V.btns : null; MP.b = Math.max(0, Math.min(MP.b || 0, (MP.btns ? MP.btns.length : 1) - 1)); if(!MP.btns && MP.zone === 'btns') MP.zone = 'days';
   if(!V && !MP.picked){   // the day the widget shows (fbHome): today's games, else the next day that has games, in the city's zone
     let day = t;
@@ -6895,7 +6925,7 @@ function mpRender(){
   if(!V && MP.zone !== 'leagues' && groups.length){ let n = 0; MP.leagues.forEach((g, i) => { if(!g.pin && MP.r >= n) MP.l = i; n += g.games.length; }); }   // the side's lit row: the focused game's league, not a pin
   MP.l = Math.max(0, Math.min(MP.l, MP.leagues.length - 1));
   const shown = MP.only ? groups.slice(MP.l, MP.l + 1) : groups;   // a view of lists (the chooser): the side's chosen one alone
-  MP.rows = []; shown.forEach(g => g.games.forEach(ev => MP.rows.push(ev)));
+  MP.rows = []; shown.forEach(g => g.games.forEach(ev => MP.rows.push(ev))); MP.cols = V && V.cols || 1;
   if(V && V.focus != null && MP.view && !MP.view.fseen){ MP.view.fseen = 1; MP.r = V.focus; }   // 4.4 beta 5 a table opens on the followed club, else its first
   MP.r = Math.max(0, Math.min(MP.r, MP.rows.length - 1));
   if(!(V && V.fx && MP.zone === 'rows' && !MP.detail)) MP.fx = 0;
@@ -6909,16 +6939,16 @@ function mpRender(){
     const word = i < 3 ? fbDayWord(d) : FMT_WEEKDAY.format(new Date(d + 'T12:00:00Z')) + ' ' + ar(+d.slice(8));
     return `<li class="${d === MP.day ? 'on' : ''}${ring(i)}">${word}</li>`;
   }).join(''));
-  const bx = document.getElementById('mp-btns'); bx.hidden = !MP.btns;   // 4.4 the club page's buttons, under the tabs: one ring, on the one the remote is on
-  setHTML(bx, MP.btns ? MP.btns.map((b, i) => `<button type="button" tabindex="-1" class="${b.pri ? 'pri' : ''}${MP.zone === 'btns' && i === MP.b ? ' f' : ''}" data-b="${i}">${esc(b.t)}</button>`).join('') : '');
+  const bx = document.getElementById('mp-btns'); bx.hidden = !MP.btns; bx.classList.toggle('st', MP.strip != null);   // 4.4 the club page's buttons, under the tabs: one ring, on the one the remote is on
+  setHTML(bx, MP.btns ? MP.btns.map((b, i) => `<button type="button" tabindex="-1" class="${b.pri ? 'pri' : b.cls || ''}${MP.zone === 'btns' && i === MP.b ? ' f' : ''}" data-b="${i}">${esc(b.t)}</button>`).join('') : '');
   setHTML(document.getElementById('mp-side'), MP.leagues.map((g, i) =>
     `<li class="${(g.pick ? g.sel : i === MP.l) ? 'on' : ''}${g.pin ? ' pin' : ''}${MP.zone === 'leagues' && i === MP.l ? ' f' : ''}"><span>${esc(g.side || g.name)}</span><i>${g.pin ? fbGlyph('star') : g.pick ? esc(g.mark || '') : ar(g.count != null ? g.count : g.games.length)}</i></li>`).join(''));
   let n = 0;
   // 4.4 beta 2 (the owner, build 570: «it freezes»): a long list (the chooser's 800 leagues) is drawn around the focus only, MP_WIN rows each side;
   // each row keeps its number (data-r), so the focus and the keys are the same as with the whole list
   const lo = MP.rows.length > MP_WIN * 2 + 20 ? Math.max(0, Math.min(MP.r - MP_WIN, MP.rows.length - MP_WIN * 2)) : 0, hi = lo ? lo + MP_WIN * 2 : MP.rows.length > MP_WIN * 2 + 20 ? MP_WIN * 2 : MP.rows.length;
-  const rowAt = (ev, i, g) => i < lo || i >= hi ? '' : ev.it ? mpItemRow(ev, i) : mpRow(ev, now, i, g.dated ? 2 : g.more);
-  setHTML(document.getElementById('mp-list'), shown.length ? shown.map(g => `<section data-g="${esc(g.key)}"><h2>${g.nameHtml || esc(g.name)}</h2>`
+  const rowAt = (ev, i, g) => i < lo || i >= hi ? '' : ev.it ? mpItemRow(ev, i) : mpRow(ev, now, i, g.dated ? Math.max(2, g.dated) : g.more);
+  setHTML(document.getElementById('mp-list'), shown.length ? shown.map(g => `<section data-g="${esc(g.key)}"${g.cls ? ` class="${g.cls}"` : ''}><h2>${g.nameHtml || esc(g.name)}</h2>`
     + (g.html || '') + (g.games.length ? g.table ? mptHtml(g, (n += g.games.length) - g.games.length) : '<ul>' + g.games.map(ev => rowAt(ev, n++, g)).join('') + '</ul>' : '')
     + (g.loading ? `<div class="fnone">${esc(matchesEmptyText())}</div>` : '') + (g.none && !g.games.length ? `<div class="fnone">${esc(g.none)}</div>` : '')
     + (g.foot ? `<div class="mpsrc">${esc(g.foot)}</div>` : '') + '</section>').join('')   // 4.5 a list's source (the honours)
@@ -6928,6 +6958,7 @@ function mpRender(){
   const f = MP.zone === 'leagues' ? !MP.only && document.querySelectorAll('#mp-list section')[MP.l - pins.length] : document.querySelector('#mp-list li.f');
   if(f) f.scrollIntoView({block: MP.zone === 'leagues' ? 'start' : 'nearest'});
   const sf = document.querySelector('#mp-side li.on'); if(sf) sf.scrollIntoView({block: 'nearest'});
+  const st = MP.strip != null && bx.children[MP.strip]; if(st) bx.scrollLeft += st.getBoundingClientRect().left + st.offsetWidth / 2 - bx.getBoundingClientRect().left - bx.offsetWidth / 2;   // a strip wider than the page: the chosen one in the middle
   const q = document.getElementById('mp-q');
   if(q){ if(MP.zone === 'days' && document.activeElement !== q){ q.value = MP.q || ''; q.focus(); } else if(MP.zone !== 'days') q.blur(); }
   if(MP.detail) mpDetailRender();
@@ -6972,7 +7003,7 @@ const mdfLine = (rk, fm) => rk || fm ? `<div class="mdf">${rk}${fm}</div>` : '';
 const mpHasClub = ev => /^\d+$/.test(String(ev.idHomeTeam)) && /^\d+$/.test(String(ev.idAwayTeam)) ? 1 : 0;   // 4.3.3 the two clubs' page: their games and their meetings
 function mpDetailRender(){
   const ev = MP.detail, now = Date.now(), m = markOf(ev), k = fbKick(ev);
-  const big = side => { const c = crestOf(ev, side), id = ev['id' + side + 'Team']; return `<div class="mdt">${c ? `<img class="mdc" src="${esc(c.u)}" alt="">` : '<span class="mdc"></span>'}<b>${esc(nbName(teamAr(ev['str' + side + 'Team'], id)))}</b>`
+  const big = side => { const c = crestOf(ev, side), id = ev['id' + side + 'Team']; return `<div class="mdt">${c ? `<img class="mdc" src="${esc(c.u)}" alt="">` : '<span class="mdc"></span>'}<b>${esc(nbName(fbNm(ev, side)))}</b>`
     + mdfLine(rankOf(ev, id) ? `<small class="rk">${fw(FB_W.rank, ar(rankOf(ev, id)))}</small>` : '', /^\d+$/.test(String(id)) ? formHtml(formOf(id)) : '') + '</div>'; };   // 4.3.3 its place in the league's table and its form under the name
   const mid = (fbLive(ev, now) || fbDone(ev, now)) && fbScored(ev) ? `<b>${ar(+ev.intHomeScore)} - ${ar(+ev.intAwayScore)}</b><i>${fbWhen(ev, now)}</i>`
     : `<b>${fbClock(k)}</b><i>${fbDayWord(fbDayOf(k))}</i>`;
@@ -7034,7 +7065,7 @@ const catRows = () => { const c = archWant(CATALOGUE); return {c, rows: ((c && c
 const lgFollowed = id => mpLeagueIds().includes(String(id));
 MP_VIEWS.pick = () => {
   const {c, rows} = catRows(), lands = new Map();
-  const item = (r, land) => mpItem(r.ar || r.en, lgFollowed(r.id) ? FB_W.on : land ? (r.country_ar || r.country || '') : '', () => mpGo({k: 'lteams', id: String(r.id), ar: r.ar || '', en: r.en || ''}));
+  const item = (r, land) => mpItem(plNm(r), lgFollowed(r.id) ? FB_W.on : land ? plNm({ar: r.country_ar, en: r.country}) : '', () => mpGo({k: 'lteams', id: String(r.id), ar: r.ar || '', en: r.en || ''}));
   rows.forEach(r => { const k = r.country || ''; if(!lands.has(k)) lands.set(k, {name: r.country_ar || r.country || '—', rows: []}); lands.get(k).rows.push(r); });
   const all = rows.filter(r => r.top).concat(rows.filter(r => !r.top));
   return {title: FB_W.choose, only: 1, tabs: [{t: FB_W.find, act: () => mpGo({k: 'find'})}], empty: c === undefined ? FB_W.loading : FB_W.failed,
@@ -7042,8 +7073,8 @@ MP_VIEWS.pick = () => {
 };
 // «فرق هذا الدوري»: the clubs the archive has in it (else TheSportsDB's list of the league), each opens its page; «تابع» the whole league
 MP_VIEWS.lteams = v => {
-  const ix = archWant('index.json'), name = v.ar || v.en || lgName(v.id);
-  let teams = ix && ix.teams ? Object.entries(ix.teams).filter(([, t]) => t && (t.leagues || []).map(String).includes(v.id)).map(([id, t]) => [id, t.ar || teamAr(t.en, id)]) : [];
+  const ix = archWant('index.json'), name = plNm(v) || lgName(v.id);
+  let teams = ix && ix.teams ? Object.entries(ix.teams).filter(([, t]) => t && (t.leagues || []).map(String).includes(v.id)).map(([id, t]) => [id, clubNm(t.ar, t.en, id)]) : [];
   let wait = ix === undefined;
   if(!teams.length && ix !== undefined && v.en){
     const j = archWant(`https://www.thesportsdb.com/api/v1/json/${CONFIG.sportsKey}/search_all_teams.php?l=${encodeURIComponent(v.en)}`);
@@ -7059,7 +7090,7 @@ MP_VIEWS.lteams = v => {
 MP_VIEWS.find = () => {
   const ix = archWant('index.json'), q = String(MP.q || '').trim().toLowerCase();
   const hits = q && ix && ix.teams ? Object.entries(ix.teams).filter(([, t]) => t && (String(t.ar || '').includes(q) || String(t.en || '').toLowerCase().includes(q))).slice(0, 40) : [];
-  return {title: FB_W.find, tabs: [{input: 1, t: ''}], groups: [{key: 'found', name: FB_W.found, games: hits.map(([id, t]) => mpItem(t.ar || teamAr(t.en, id), fbFollowed(id) ? FB_W.on : '', () => mpGo({k: 'club', id}))),
+  return {title: FB_W.find, tabs: [{input: 1, t: ''}], groups: [{key: 'found', name: FB_W.found, games: hits.map(([id, t]) => mpItem(clubNm(t.ar, t.en, id), fbFollowed(id) ? FB_W.on : '', () => mpGo({k: 'club', id}))),
     none: !q ? FB_W.typeName : ix === undefined ? FB_W.loading : FB_W.noData}]};
 };
 // 4.4 one more league or club (the screensaver's FollowLimit, through the app): 'go'; 'stop' (the ceiling, or the one warning shown now:
@@ -7078,7 +7109,7 @@ function mpGate(kind, key){
 }
 // a league followed or unfollowed from the page: a second OK confirms; the screensaver's list, or the home's while it cannot take it
 function mpFollowLeague(v){
-  const host = window.UrtvMatches, id = String(v.id), on = lgFollowed(id), name = v.ar || v.en || lgName(id);
+  const host = window.UrtvMatches, id = String(v.id), on = lgFollowed(id), name = plNm(v) || lgName(id);
   const token = FB_LEAGUES[id] && /^[A-Za-z0-9 \-]{2,40}$/.test(v.en || '') ? v.en : 'id' + id;   // a built-in league: its own file
   if(!on){ const g = mpGate('leagues', 'l' + id); if(g === 'stop') return mpRender(); if(g === 'warned') MP.ask = 'l' + id; }   // 4.4 the warning's second OK confirms too
   if(MP.ask !== 'l' + id){ MP.ask = 'l' + id; MP.note = FB_W.sure; return mpRender(); }
@@ -7088,7 +7119,7 @@ function mpFollowLeague(v){
   if(ok){
     const same = n => n === token || n === 'id' + id || (catId(n) || lgIdOf(n)) === id;
     if(on){ CONFIG.ownLeagues = CONFIG.ownLeagues.filter(n => !same(n)); CONFIG.leagues = CONFIG.leagues.filter(n => !same(n)); }
-    else { LG_IDS[token] = id; CONFIG.ownLeagues.push(token); if(!CONFIG.leagues.includes(token)) CONFIG.leagues.push(token); if(v.ar) CONFIG.leagueNames[id] = String(v.ar).slice(0, 60); }
+    else { LG_IDS[token] = id; CONFIG.ownLeagues.push(token); if(!CONFIG.leagues.includes(token)) CONFIG.leagues.push(token); if(v.ar) CONFIG.leagueNames[id] = plNm(v).slice(0, 60); }
     mpReload();
   }
   MP.note = ok ? fw(on ? FB_W.unfollowedL : FB_W.followedL, name) : FB_W.failed;
@@ -7098,7 +7129,7 @@ function mpFollowLeague(v){
 function teamNameOf(id, j){
   id = String(id);
   const ix = archWant('index.json'), t = (j && String(j.id) === id && j) || (ix && ix.teams && ix.teams[id]);
-  if(t) return t.ar || teamAr(t.en, id);
+  if(t) return clubNm(t.ar, t.en, id);
   const ev = fbGames().find(e => String(e.idHomeTeam) === id || String(e.idAwayTeam) === id);
   return ev ? teamAr(ev[String(ev.idHomeTeam) === id ? 'strHomeTeam' : 'strAwayTeam'], id) : (teamAr('', id) || '#' + id);
 }
@@ -7202,7 +7233,7 @@ function mpClubView(v){
   }
   const hon = SPORTS && SPORTS.hon ? SPORTS.hon.club(id, j) : [];   // 4.5 its titles (dist/sports.js)
   const keys = [0, 1, 2].concat(hon.length ? [3] : [], h2hG ? [4] : []), tab = keys.includes(v.tab || 0) ? v.tab || 0 : 0;
-  const tabs = keys.map(k => ({t: FB_W.cTabs.split('|')[k], k, on: k === tab, act: () => { v.tab = k; MP.l = MP.r = 0; mpRender(); }}));
+  const tabs = keys.map(k => ({t: FB_W.cTabs.split('|')[k], k, on: k === tab, act: () => { v.tab = k; v.fseen = 0; MP.l = MP.r = 0; mpRender(); }}));
   // 4.4 the two actions are buttons under the tabs (#mp-btns), not tabs: «تابع» (the club) and «صفحة الخصم»; the tabs stay for the page's sections
   const btns = [{t: fw(fbFollowed(id) ? FB_W.unfollowT : FB_W.followT, name), pri: 1, act: () => mpFollowTeam(id)}];
   if(v.vs) btns.push({t: fw(FB_W.see, teamNameOf(vs)), act: () => { MP.view = {k: 'club', id: vs, vs: id}; MP.zone = 'rows'; MP.d = MP.l = MP.r = MP.b = 0; MP.note = MP.ask = ''; mpRender(); }});
@@ -7211,6 +7242,8 @@ function mpClubView(v){
   const sub = [L ? fw(FB_W.standing, L.i < pl.length ? pl[L.i] : fw(FB_W.placeN, ar(L.i + 1)), lgName(L.lg), ar(+L.rows[L.i].pts || 0), ar(+L.rows[L.i].p || 0)) : '',
     t ? fw(FB_W.lastTitle, lgName(t.lg), ar(t.s)) : ''].filter(Boolean).map(esc).join('، ');
   let groups, focus = null;
+  const sch = tab === 1 && SPORTS && SPORTS.sch ? SPORTS.sch.club(v, id) : null;   // 4.4 its whole season by month (dist/sports.js); without the archive, the coming games as before
+  if(sch) return {title: name, tabs, sub, pins: sch.pins, btns: sch.btns, strip: sch.strip, groups: sch.groups, focus: sch.focus};
   if(tab === 1) groups = byRound;
   else if(tab === 2) groups = [lastG];
   else if(tab === 3) groups = hon;
@@ -7305,9 +7338,11 @@ function mpKey(e){
     else if(ok){ const x = MP.tabs[MP.d]; e.preventDefault(); if(x && x.act) x.act(); return; }
     else if(k !== 'ArrowUp') return;
   } else if(MP.zone === 'btns'){   // 4.4 the club page's buttons: ◀ ▶ walk them, OK does one, ▲ the tabs, ▼ the list
+    if(MP.strip != null && (k === fwd || k === back)){ const n = MP.b + (k === fwd ? 1 : -1); e.preventDefault(); if(MP.btns[n]) MP.btns[n].act(); return; }   // 4.4 a round (a month) before and after, at once
     if(k === fwd) MP.b = Math.min(MP.btns.length - 1, MP.b + 1); else if(k === back) MP.b = Math.max(0, MP.b - 1);
     else if(k === 'ArrowUp') MP.zone = 'days';
     else if(k === 'ArrowDown') MP.zone = MP.rows.length ? 'rows' : MP.leagues.length ? 'leagues' : 'btns';
+    else if(ok && MP.strip != null) MP.zone = MP.rows.length ? 'rows' : 'btns';
     else if(ok){ const x = MP.btns[MP.b]; e.preventDefault(); if(x && x.act) x.act(); return; }
     else return;
     if(MP.zone === 'rows') MP.fx = 1;
@@ -7328,8 +7363,11 @@ function mpKey(e){
     if(MP.only) MP.r = 0;
     else if(MP.zone === 'leagues' || k === fwd || ok){ let n = 0; for(let i = 0; i < MP.l; i++) n += MP.leagues[i].games.length; MP.r = n; }
   } else {
-    if(k === 'ArrowDown') MP.r = Math.min(MP.rows.length - 1, MP.r + 1);
-    else if(k === 'ArrowUp'){ if(MP.r) MP.r--; else MP.zone = MP.btns ? 'btns' : 'days'; }
+    const c = MP.cols || 1;   // 4.4 the clubs are a grid: ▲ ▼ a line, ◀ ▶ a club; at the side's edge, the seasons
+    if(k === 'ArrowDown') MP.r = Math.min(MP.rows.length - 1, MP.r + c);
+    else if(k === 'ArrowUp'){ if(MP.r >= c) MP.r -= c; else MP.zone = MP.btns ? 'btns' : 'days'; }
+    else if(k === fwd && c > 1) MP.r = Math.min(MP.rows.length - 1, MP.r + 1);
+    else if(k === back && MP.r % c) MP.r--;
     else if(k === back){ if(MP.leagues.length) MP.zone = 'leagues'; }
     else if(ok){ const x = MP.rows[MP.r]; e.preventDefault(); if(x && x.it){ if(x.act) x.act(); } else if(x) mpOpen(x); return; }
     else return;
@@ -7341,6 +7379,7 @@ function mpKey(e){
 function bootMatchPage(){
   document.documentElement.classList.add('mpage');
   document.documentElement.classList.toggle('mpdark', !!CONFIG.pageDark);
+  document.documentElement.classList.toggle('mpglass', _Q.get('pageglass') === '1');
   document.body.insertAdjacentHTML('beforeend', `<div id="mp"><header><h1 id="mp-h">${FB_W.title}</h1><span id="mp-age"></span>${window.UrtvMatches && window.UrtvMatches.openTeams ? `<button id="mp-teams" type="button" tabindex="-1">${FB_W.teams}</button>` : ''}</header>`
     + '<ul id="mp-days"></ul><div id="mp-btns" hidden></div><div class="mpb"><ul id="mp-side"></ul><div id="mp-list"></div></div></div><div id="mp-detail" hidden></div><div id="mp-qv" hidden></div>');
   document.documentElement.style.setProperty('--u', (innerWidth / 1920) + 'px');

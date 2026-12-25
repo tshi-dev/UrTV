@@ -84,7 +84,7 @@ check("the update screen warns about different installed builds outside an activ
 check("the screen is in the manifest, exported like the other settings screens", re.search(r'android:name="\.UpdateActivity"\s+(?:android:launchMode="singleTop"\s+)?android:exported="true"', manifest) is not None, "")
 check("the screen shows the installed version and the button «تحقق من التحديث»", "UpdateText.installed(" in act and "UpdateText.CHECK" in act, "")
 check("every branch has its sentence: up to date, offline, available, permission, blocked, failed, done",
-      all(w in act for w in ["UpdateText.upToDate(", "UpdateText.OFFLINE", "UpdateText.available(", "UpdateText.NEED_PERMISSION", "UpdateText.AI_MESSAGE", "UpdateText.NOT_DONE", "UpdateText.done("]), "")
+      all(w in act for w in ["UpdateText.upToDate(", "UpdateText.OFFLINE", "UpdateText.found(", "UpdateText.NEED_PERMISSION", "UpdateText.AI_MESSAGE", "UpdateText.NOT_DONE", "UpdateText.done("]), "")
 check("the permission button opens the system screen, and if it can't be opened the message about the AI assistant follows",
       "openPermissionScreen(" in act and "permissionScreenFailed()" in act, "")
 check("the repository address is small (14 sp: 4.4 the one secondary style), under the message", re.search(r'UpdateText\.REPO,? ?[^;]*14,', act.replace('"⁦" + ', "").replace(' + "⁩"', "")) is not None, "")
@@ -94,7 +94,7 @@ main = text(JAVA / "MainActivity.java")
 check("the launcher opens the screen on start only when a record exists (peek); the screen opens from the settings' row (no longer from the app's options)",
       "showUpdateResult();" in main and "UpdateRecords.peek(" in main and "UpdateActivity.class" in main and 'labels.add(S.t("تحديث تلفزيوني"))' not in main, "")
 saver = text(ROOT / "android/app/src/main/java/sa/urtv/screensaver/SettingsActivity.java")
-check("the screensaver app's settings have a row that opens it, the way «ترتيب التطبيقات المفضلة» opens the launcher",
+check("the screensaver app's settings have a row that opens it, the way «ترتيب المفضلة» opens the launcher",
       'row("تحديث تلفزيوني"' in saver and 'setClassName("sa.urtv.home", "sa.urtv.home.UpdateActivity")' in saver and "openUpdate();" in saver, "")
 check("the phone page knows the new reasons", "cannot:" in text(ROOT / "android/launcher/src/main/assets/phone/index.html") and "failed:" in text(ROOT / "android/launcher/src/main/assets/phone/index.html"), "")
 

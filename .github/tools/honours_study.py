@@ -23,6 +23,33 @@ def done(e):
     return e.get("hs") not in (None, "") and e.get("as") not in (None, "") and str(e.get("st") or "").upper() in FINAL
 
 
+MATCHDAYS = 60   # a league's rounds are 1..60; 0 and TheSportsDB's knockout numbers (125, 150, 160, 170, 180, 200, 400) are its play-offs
+KO_LOW = (1, 16, 32)   # ... and its knockout numbers a matchday can have too: a first round, the last 32, the last 16
+
+
+def round_no(e):
+    r = str(e.get("r") or "").strip()
+    return int(r) if r.isdigit() else -1
+
+
+def league_games(games):
+    """4.4 the games a league's table counts: without the play-offs its season file also holds (the relegation games gave their two clubs 36 games
+    of 34, and the second division's club a line of its own), and one copy of a game listed twice on its day. A season whose games mostly have no
+    round number (the NBA's, openfootball's) is left as it is."""
+    games = list(games)
+    if sum(1 for e in games if 1 <= round_no(e) <= MATCHDAYS) < 0.8 * len(games):
+        return games
+    if str(games[0].get("lg")) in TABLE_ONLY:   # MLS's play-offs begin with numbers a matchday has too: by their day, after the last matchday (40 games of 34)
+        last = max(round_no(e) for e in games if round_no(e) <= MATCHDAYS)
+        end = max((e.get("t") or "")[:10] for e in games if round_no(e) == last)
+        games = [e for e in games if not (round_no(e) in KO_LOW and round_no(e) < last and (e.get("t") or "")[:10] > end)]
+    out = {}
+    for e in sorted(games, key=lambda e: (done(e), str(e.get("id") or ""))):   # of two copies the finished one, then the newer
+        if 1 <= round_no(e) <= MATCHDAYS or round_no(e) < 0:
+            out[((e.get("t") or "")[:10], e["h"], e["a"])] = e
+    return sorted(out.values(), key=lambda e: e["t"])
+
+
 def table(games):
     """[(id, name, pts, gd, gf)] best first, from finished games: 3 a win, 1 a draw"""
     t = {}
@@ -58,7 +85,7 @@ def champion(league, events, now):
             return {"state": "final level (penalties or away goals are not in the archive)", "how": how}
         w, l = (a, b) if ga > gb else (b, a)
         return {"state": "champion", "id": w, "name": name[w], "how": how, "score": [max(ga, gb), min(ga, gb)], "vs": l, "vn": name[l], "legs": len(fin)}
-    games = [e for e in ev if str(e.get("r") or "").isdigit() and int(e["r"]) < 100]
+    games = [e for e in league_games(ev) if str(e.get("r") or "").isdigit() and int(e["r"]) < 100]
     left = [e for e in games if not done(e)]
     if left:
         return {"state": f"season not finished ({len(left)} games left)"}

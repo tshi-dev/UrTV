@@ -30,6 +30,14 @@ recv = (HOME / "SleepReceiver.java").read_text(encoding="utf-8")
 check("4.4 review F6: the alarm's receiver holds goAsync() and finishes it when the thread that asks the add-on ends (on every path)",
       "goAsync()" in recv and "SleepTimer.fire(c, " in recv and "pr.finish()" in recv and "finally {" in timer
       and "if (!later && end != null) end.run();" in timer and timer.count("end.run()") == 2)
+main = (HOME / "MainActivity.java").read_text(encoding="utf-8")
+show = main[main.index("private void showSleep("):main.index("private void sleepSaid()")]
+said = main[main.index("private void sleepSaid()"):][:900]
+check("R-841: the list says how long is left while the timer runs, with the way to stop it first", "SleepTimer.minutesLeft(this)" in show
+      and show.index("إلغاء المؤقت، باقي %s د") < show.index("for (int m : SleepTimer.MINUTES)") and "وقفنا مؤقت النوم" in show)
+check("R-841: a choice says at what hour, and only what will happen: off with the add-on, else the sound stops and the screensaver comes; nothing when nothing was set",
+      "SleepTimer.start(this, m); sleepSaid();" in show and "if (at == 0) return;" in said and "Extras.enabled() ?" in said
+      and "التلفزيون بيطفي الساعة %s" in said and "الصوت بيوقف وتطلع شاشة التوقف الساعة %s" in said and "cityClock(at)" in said)
 if not shutil.which("javac"):
     print("SKIP sleep window: no javac here")
     sys.exit(1 if failed else 0)

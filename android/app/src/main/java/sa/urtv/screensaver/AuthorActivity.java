@@ -52,12 +52,12 @@ public class AuthorActivity extends PartyActivity {
         if (game.phase == AuthorGame.Phase.END) { over(); return; }
         if (game.phase == AuthorGame.Phase.WRITE) {
             java.util.Arrays.fill(score.last, 0);
-            for (int i = 0; i < game.players; i++) phones.room.card(i, GamePhoneRoom.TEXT, "", game.prompt().text(en), S.t("اكتب إجابة قصيرة، ولا أحد يعرف أنها لك"), new String[] {S.t("إجابتك")}, null, -1);
+            for (int i = 0; i < game.players; i++) phones.room.card(i, GamePhoneRoom.TEXT, "", game.prompt().text(en), S.p("اكتب إجابة قصيرة، ولا أحد يعرف أنها لك"), new String[] {S.p("إجابتك")}, null, -1);
             turned(); go(Screen.WRITE); return;
         }
         for (int i = 0; i < game.players; i++) {   // the writer gets the very same card: a phone that shows anything else would give them away
             int[] acts = new int[game.players - 1]; int k = 0; for (int j = 0; j < game.players; j++) if (j != i) acts[k++] = j;
-            phones.room.card(i, GamePhoneRoom.PICK, "", S.t("من كتب: %s؟", game.answer()), S.t("الإجابة لك؟ اختر أي اسم، وما ينحسب"), names, acts, -1);
+            phones.room.card(i, GamePhoneRoom.PICK, "", S.p("من كتب: %s؟", game.answer()), S.p("الإجابة لك؟ اختر أي اسم، وما ينحسب"), names, acts, -1);
         }
         turned(); go(Screen.VOTE);
     }
@@ -65,11 +65,11 @@ public class AuthorActivity extends PartyActivity {
         game.reveal(); int w = game.writer(); boolean any = false;
         for (int i = 0; i < game.players; i++) { score.points[i] = game.score[i]; score.last[i] += game.gained[i]; any |= i != w && game.gained[i] > 0; }
         if (any) play(QuizSound.CHIME);
-        for (int i = 0; i < game.players; i++) phoneSay(i, S.t("كتبها: %s", names[w]), pointsWord(game.gained[i]), "", null, null, w, GamePeople.WINK);
+        for (int i = 0; i < game.players; i++) { int got = game.gained[i]; phoneSay(i, S.p("كتبها: %s", names[w]), S.both(() -> pointsWord(got)), "", null, null, w, GamePeople.WINK); }
         go(Screen.REVEAL);
     }
     private void onward() { if (screen == Screen.REVEAL && game.shown + 1 >= game.answersCount()) { go(Screen.BOARD); return; } game.next(); next(); }
-    private void over() { keep(); play(QuizSound.FANFARE); if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون")); go(Screen.END); }
+    private void over() { keep(); play(QuizSound.FANFARE); if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون")); go(Screen.END); }
     @Override protected void onEndRound() { if (game != null) { game.finish(); over(); } }
 
     @Override protected void onTick(long now) {

@@ -47,7 +47,7 @@ check("the hint «اضغط مطوّلاً للخيارات» beside a favourite'
       and 'S.en() ? "options_hint_en" : "options_hint"' in main)   # step 27: counted per language, so the English home shows it too
 settings_src = (ROOT / "android/app/src/main/java/sa/urtv/screensaver/SettingsActivity.java").read_text(encoding="utf-8")
 check("nothing is long-press-only: the settings' «التطبيقات والمفضلة» move, hide, change the favourites, lock (the family lock's page) and show the details",
-      all(f'row("{r}"' in settings_src for r in ("تعديل المفضلة", "ترتيب كل التطبيقات", "ترتيب التطبيقات المفضلة", "قفل التطبيقات", "تفاصيل التطبيقات"))
+      all(f'row("{r}"' in settings_src for r in ("تعديل المفضلة", "ترتيب كل التطبيقات", "ترتيب المفضلة", "قفل التطبيقات", "تفاصيل التطبيقات"))
       and "ACTION_MANAGE_APPLICATIONS_SETTINGS" in settings_src)
 check("D-pad: ▲ ▼ walk the rows to the icon row, ◀ ▶ only between ★ and ⓘ (★ at the start: the right in Arabic), no wrap",
       "star.setNextFocusLeftId(Dir.rtl() ? info.getId() : star.getId());" in opts and "info.setNextFocusRightId(Dir.rtl() ? star.getId() : info.getId());" in opts

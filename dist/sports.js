@@ -1,4 +1,4 @@
-const SP_STAMP = 'SPORTS_BUILD:20261224181834:';
+const SP_STAMP = 'SPORTS_BUILD:20261224234736:';
 const SP_COL = {'136013':['#1E4FA1','#FFFFFF'], '136022':['#F7C600','#1B3A8A'], '136018':['#F2C200','#111111'], '137721':['#0A7A3A','#FFFFFF'],
 '136020':['#FFFFFF','#1A1A1A'], '136017':['#0B8A3E','#D4232B'], '136015':['#C8102E','#F2C200'], '136011':['#1D6B3A','#FFFFFF'], '136012':['#F2C200','#2B5BA8'],
 '139080':['#F2C200','#0A7A3A'], '147445':['#111111','#E2001A'], '136014':['#F28C00','#1A1A1A'], '137852':['#E30613','#111111'], '136200':['#E30613','#FFFFFF'],
@@ -141,7 +141,7 @@ if(meet) rows.push(`<li class="spr spf"><span class="sps">${esc(meet)}</span></l
 const g = [['Home', ev.strHomeGoalDetails], ['Away', ev.strAwayGoalDetails]].filter(x => spGoals(x[1]));
 if(g.length) rows.push(`<li class="spr spf"><div class="spbx" style="grid-template-columns:repeat(${g.length},1fr)">${g.map(([s, d]) => `<div class="spbox"><span class="sps">${esc(fw(SPW.goals, spName(ev, s)))}</span><b>${esc(spGoals(d))}</b></div>`).join('')}</div></li>`);
 else if(+ev.intHomeScore + +ev.intAwayScore > 0) rows.push(`<li class="spr spf"><span class="sps">${SPW.noScorers}</span></li>`);
-if(!g.length && done){ const t = SP.lg[String(ev.idLeague)], r = t && t.table && t.table[0]; if(r) rows.push(`<li class="spr spf"><span class="sps">${esc(fw(SPW.top, r.ar || teamAr(r.n, r.id), ar(r.pts)))}</span></li>`); }
+if(!g.length && done){ const t = SP.lg[String(ev.idLeague)], r = t && t.table && t.table[0]; if(r) rows.push(`<li class="spr spf"><span class="sps">${esc(fw(SPW.top, clubNm(r.ar, r.n, r.id), ar(r.pts)))}</span></li>`); }
 }
 rows.push(`<li class="spc"><b>${esc(spName(ev, 'Home'))} ${live || done ? score : '×'} ${esc(spName(ev, 'Away'))}</b><span class="sps">${esc(live ? SPW.live + '، ' + fbStatus(ev, now) : done ? SPW.ended : fbClock(k) + '، ' + fw(SPW.countdown, shortRemaining(k - now)))}</span></li>`);
 const take = !CONFIG.widget && now >= k - 3 * 3600000 && now <= k + FB_DUR + 3600000;
@@ -168,10 +168,10 @@ const rows = q.t.table, mi = rows.findIndex(r => r.id === q.me), pick = new Set(
 if(mi > 3){ [mi - 1, mi, mi + 1].forEach(i => { if(i >= 0 && i < rows.length) pick.add(i); }); } else [4, 5, 6].forEach(i => { if(i < rows.length) pick.add(i); });
 let prev = -1;
 const out = [...pick].sort((a, b) => a - b).map(i => { const r = rows[i], gap = prev >= 0 && i > prev + 1 ? '<div class="sps">…</div>' : ''; prev = i;
-return `${gap}<div class="sptr${i === mi ? ' on' : ''}"><span>${ar(i + 1)}</span><b>${spSw(r.id)}${esc(r.ar || teamAr(r.n, r.id))}</b>${spForm(r.f)}<b>${ar(r.pts)}</b></div>`; }).join('');
+return `${gap}<div class="sptr${i === mi ? ' on' : ''}"><span>${ar(i + 1)}</span><b>${spSw(r.id)}${esc(clubNm(r.ar, r.n, r.id))}</b>${spForm(r.f)}<b>${ar(r.pts)}</b></div>`; }).join('');
 const me = mi >= 0 ? rows[mi] : rows[0];
-return {title: q.t.ar || leagueName({idLeague: q.t.id, strLeague: q.t.en}) || PANEL_TITLE.minitable,
-rows: [`<li class="spr spf">${out}</li>`, `<li class="spc" data-n="${esc(me.ar || teamAr(me.n, me.id))}" data-at="${(mi >= 0 ? mi : 0) + 1}" data-pts="${+me.pts || 0}" data-p="${+me.p || 0}"><b>${esc(me.ar || teamAr(me.n, me.id))} ${fw(SPW.place, ar((mi >= 0 ? mi : 0) + 1), ar(me.pts))}</b></li>`]};
+return {title: lgNm(q.t.ar, q.t.id, q.t.en) || PANEL_TITLE.minitable,
+rows: [`<li class="spr spf">${out}</li>`, `<li class="spc" data-n="${esc(clubNm(me.ar, me.n, me.id))}" data-at="${(mi >= 0 ? mi : 0) + 1}" data-pts="${+me.pts || 0}" data-p="${+me.p || 0}"><b>${esc(clubNm(me.ar, me.n, me.id))} ${fw(SPW.place, ar((mi >= 0 ? mi : 0) + 1), ar(me.pts))}</b></li>`]};
 }
 function spNextmatches(now){
 const games = CONFIG.teamIds.map(id => { const ev = teamNext(id).find(e => e && e.idEvent && !calledOff(e) && fbKick(e) + durMs(e) > now); return ev && {id, ev}; }).filter(Boolean).slice(0, 3);
@@ -214,6 +214,7 @@ const first = days.map(d => (by[d] || []).sort((a, b) => fbKick(a) - fbKick(b))[
 return {rows: [`<li class="spr spf"><div class="spbx" style="grid-template-columns:repeat(3,1fr)">${days.map(box).join('')}</div></li>`,
 `<li class="spc"><b>${esc(fw(fbCount(total)))}</b><span class="sps">${esc(spName(first, 'Home') + ' × ' + spName(first, 'Away') + '، ' + spWhen(fbKick(first)))}</span></li>`]};
 }
+const koNm = r => { const ties = r.ties || []; return (r.r === '160' && ties.length > 1) || (r.r === '32' && ties.length === 8 && ties.every(t => (t.legs || []).length === 2)) ? SCW.play : SCH_KO[r.r] || r.ar; };
 function spCuppath(){
 const ids = new Set(CONFIG.teamIds), mineT = t => ids.has(String(t.a)) || ids.has(String(t.b));
 const cups = Object.values(SP.lg).filter(x => x.cup && ((x.cup.rounds || []).length || x.cup.phase));
@@ -221,39 +222,39 @@ const ko = cups.find(x => (x.cup.rounds || []).some(r => (r.ties || []).some(min
 const ph = !ko && cups.find(x => x.cup.phase && x.cup.phase.groups.some(g => g.some(r => ids.has(String(r.id)))));
 const t = ko || ph || cups[0];
 if(!t) return {rows: [`<li class="spr spf">${SPW.noCup}</li>`, `<li class="spc">${SPW.noCup}</li>`]};
-const title = t.ar || leagueName({idLeague: t.id, strLeague: t.en}) || PANEL_TITLE.cuppath;
+const title = lgNm(t.ar, t.id, t.en) || PANEL_TITLE.cuppath;
 const nm = (id, en) => teamAr(en, String(id));
 if(!ko && t.cup.phase && (ph || !(t.cup.rounds || []).length)){
 const p = t.cup.phase, g = p.groups.find(x => x.some(r => ids.has(String(r.id)))) || p.groups[0], mi = g.findIndex(r => ids.has(String(r.id)));
 const pick = [...new Set([0, 1, 2, ...(mi > 2 ? [mi - 1, mi] : [3, 4])])].filter(i => i >= 0 && i < g.length).sort((a, b) => a - b);
 let prev = -1;
 const rows = pick.map(i => { const r = g[i], gap = prev >= 0 && i > prev + 1 ? '<div class="sps">…</div>' : ''; prev = i;
-return `${gap}<div class="sptr${i === mi ? ' on' : ''}"><span>${ar(i + 1)}</span><b>${spSw(r.id)}${esc(r.ar || nm(r.id, r.n))}</b>${spForm(r.f)}<b>${ar(r.pts)}</b></div>`; }).join('');
+return `${gap}<div class="sptr${i === mi ? ' on' : ''}"><span>${ar(i + 1)}</span><b>${spSw(r.id)}${esc(clubNm(r.ar, r.n, String(r.id)))}</b>${spForm(r.f)}<b>${ar(r.pts)}</b></div>`; }).join('');
 const me = mi >= 0 ? g[mi] : null, md = fw(SPW.matchday, ar(p.md), ar(p.of));
 return {title, rows: [`<li class="spr spf"><div class="sps">${esc(SPW.phase + '، ' + md)}</div>${rows}</li>`,
-`<li class="spc"><b>${esc(me ? (me.ar || nm(me.id, me.n)) + ' ' + fw(SPW.placeOf, ar(mi + 1), ar(g.length), ar(me.pts)) : SPW.phase)}</b><span class="sps">${esc(md)}</span></li>`]};
+`<li class="spc"><b>${esc(me ? clubNm(me.ar, me.n, String(me.id)) + ' ' + fw(SPW.placeOf, ar(mi + 1), ar(g.length), ar(me.pts)) : SPW.phase)}</b><span class="sps">${esc(md)}</span></li>`]};
 }
 const rounds = (t.cup.rounds || []).filter(r => !ko || (r.ties || []).some(mineT)).slice(-4);
 const side = tie => { const a = ids.has(String(tie.b)) ? 1 : 0, us = a ? [tie.b, tie.bn] : [tie.a, tie.an], them = a ? [tie.a, tie.an] : [tie.b, tie.bn];
 return {us, them, ag: tie.ag ? [tie.ag[a], tie.ag[1 - a]] : null}; };
 const col = r => { const tie = (r.ties || []).find(mineT) || (r.ties || [])[0];
-if(!tie) return `<div class="spbox"><span class="sps">${esc(r.ar)}</span></div>`;
+if(!tie) return `<div class="spbox"><span class="sps">${esc(koNm(r))}</span></div>`;
 const s = side(tie), nxt = tie.legs.find(l => l.hs == null || l.hs === ''), legs = tie.legs.length;
 const res = s.ag ? `${ar(s.ag[0])} - ${ar(s.ag[1])}` : nxt ? esc(spWhen(Date.parse(nxt.t))) : '×';
 const verdict = !ko || !s.ag ? '' : s.ag[0] > s.ag[1] ? SPW.through : s.ag[0] < s.ag[1] ? SPW.out : '';
-return `<div class="spbox${ko ? ' on' : ''}"><span class="sps">${esc(r.ar)}</span><b>× ${esc(nm(s.them[0], s.them[1]))}</b><b>${res}</b>`
+return `<div class="spbox${ko ? ' on' : ''}"><span class="sps">${esc(koNm(r))}</span><b>× ${esc(nm(s.them[0], s.them[1]))}</b><b>${res}</b>`
 + `<span class="sps">${esc([legs > 1 && s.ag ? SPW.agg : '', verdict].filter(Boolean).join('، '))}</span></div>`; };
 const last = rounds[rounds.length - 1], lt = last && ((last.ties || []).find(mineT) || null), club = lt && side(lt).us;
 const lost = lt && lt.ag && side(lt).ag[0] < side(lt).ag[1];
 return {title, rows: [`<li class="spr spf"><div class="spbx" style="grid-template-columns:repeat(${rounds.length || 1},1fr);align-items:start">${rounds.map(col).join('')}</div></li>`,
-`<li class="spc"><b>${esc(club ? fw(lost ? SPW.outIn : SPW.inRound, nm(club[0], club[1]), last.ar) : title)}</b></li>`]};
+`<li class="spc"><b>${esc(club ? fw(lost ? SPW.outIn : SPW.inRound, nm(club[0], club[1]), koNm(last)) : title)}</b></li>`]};
 }
 function spF1(now){
 const f = SP.f1;
 if(!f || !Array.isArray(f.sessions) || !f.sessions.length) return {rows: [`<li class="spr spf">${SPW.noF1}</li>`, `<li class="spc">${SPW.noF1}</li>`]};
 const ss = f.sessions.map(s => ({k: s.k, t: Date.parse(s.t)})).filter(s => !isNaN(s.t)), race = ss.find(s => s.k === 'race') || ss[ss.length - 1];
 const show = ss.filter(s => ['q', 'sprint', 'race'].includes(s.k) || ss.length <= 3).slice(-3), nxt = ss.find(s => s.t + 2 * 3600000 > now) || race;
-const name = f.ar || f.name;
+const name = plNm({ar: f.ar, en: f.name});
 return {title: PANEL_TITLE.formula, rows: [`<li class="spr spf"><b style="font-size:1.2em">${esc(name)}</b><div class="sps">${esc(f.circuit || '')}</div>`
 + `<div class="spbx" style="grid-template-columns:repeat(${show.length + 1},1fr)">${show.map(s => `<div class="spbox${s === nxt ? ' on' : ''}"><span class="sps">${esc(SPW[s.k] || s.k)}</span><b>${esc(fbDayWord(fbDayOf(s.t)))}</b><b>${fbClock(s.t)}</b></div>`).join('')}`
 + `<div class="spbox"><span class="sps">${esc(SPW.race)}</span><b>${race.t > now ? esc(fw(SPW.countdown, shortRemaining(race.t - now).split(' و ')[0])) : SPW.ended}</b></div></div></li>`,
@@ -340,7 +341,7 @@ const honTitles = n => fw(n === 1 ? HW.title1 : n === 2 ? HW.title2 : n <= 10 ? 
 const honSeasons = sp => ((sp && Array.isArray(sp.seasons) && sp.seasons) || []).filter(honOk).map(String).slice(0, 8);
 function honPins(v, list, chosen){
 if(list.length < 2) return [];
-return list.map((x, i) => ({key: 'season' + x, side: honSeasonName(x), mark: i ? '' : HW.nowS, sel: x === chosen, games: [],
+return list.map((x, i) => ({key: 'season' + x, side: honSeasonName(x), mark: i || Date.now() > Date.UTC(+x.slice(-4), x.length > 4 ? 7 : 12, 1) ? '' : HW.nowS, sel: x === chosen, games: [],
 pick: () => { v.season = x; MP.zone = 'rows'; MP.r = 0; mpRender(); }}));
 }
 function honTable(v, id){
@@ -351,6 +352,7 @@ return [mptGroup({id, rows: own, past: 1, champ: ch && ch.id, champW: HW.champMa
 own.forEach((x, i) =>
 rows.push(mpItem(ar(i + 1) + '. ' + clubNm(x.ar, x.n, String(x.id)), (ch && String(ch.id) === String(x.id) ? HW.champMark + '، ' : '')
 + fw(FB_W.pts, ar(+x.pts || 0)) + '، ' + fw(FB_W.played, ar(+x.p || 0)), () => mpGo({k: 'club', id: String(x.id)}))));
+if(f && schGroups(f.cup).length) return (ch ? [{key: 'c', name: HW.champMark, games: [honChampRow(v, ch)]}] : []).concat(schPhase(id, f.cup));
 if(!rows.length && ch) rows.push(honChampRow(v, ch));
 return [{key: 't', name: fw(HW.tableOf, honSeasonName(v.season)), games: rows, none: f === undefined ? FB_W.loading : FB_W.noData}];
 }
@@ -423,17 +425,137 @@ if(w && (!best || String(w.s) > best.s)) best = {lg, s: String(w.s)};
 });
 return best;
 }
+const SCW = {qual:'التصفيات', play:'الملحق', rest:'أدوار أخرى', stage:'المرحلة الثانية، %s', span:'من %s إلى %s، %s', one:'%s، %s', group:'مجموعة %s', phase:'مرحلة الدوري', west:'غرب آسيا', east:'شرق آسيا',
+ptsAt:'المركز %s، %s نقطة'};
+const SCH_KO = {'128':'دور الـ١٢٨', '64':'دور الـ٦٤', '32':'دور الـ٣٢', '16':'دور الـ١٦', '125':'ربع النهائي', '150':'نصف النهائي', '160':'المركز الثالث', '200':'النهائي'};
+const SCH_GAP = 14 * DAY_MS;
+const SCH_KEEP = 8;
+function schStore(id, season){
+const path = 'store/' + id + '/' + season + '.json', u = archUrl(path);
+if(!ARCH_C[u]){
+const old = Object.keys(ARCH_C).filter(k => /\/store\//.test(k) && !ARCH_C[k].p).sort((a, b) => ARCH_C[a].at - ARCH_C[b].at);
+old.slice(0, Math.max(0, old.length - SCH_KEEP + 1)).forEach(k => delete ARCH_C[k]);
+}
+const j = archWant(path);
+if(!j || !j.events) return j === undefined ? undefined : null;
+if(!j.evs) j.evs = Object.keys(j.events).map(k => { const g = j.events[k], ev = archEv(Object.assign({}, g, {id: g.id || k})); if(ev){ if(g.sp) ev.strSport = g.sp; if(g.pp) ev.strPostponed = 'yes'; } return ev; }).filter(Boolean);
+const own = new Map(fbGames().map(ev => [String(ev.idEvent), ev]));
+const one = new Map();
+j.evs.forEach(e => { const ev = own.get(e.idEvent) || e, k = evKey(ev), o = one.get(k); if(!o || !fbScored(o) || fbScored(ev)) one.set(k, ev); });
+return [...one.values()].sort((a, b) => fbKick(a) - fbKick(b));
+}
+const schNo = ev => /^\d+$/.test(String(ev.intRound || '')) ? +ev.intRound : -1;
+const schMid = evs => fbKick(evs[evs.length >> 1]);
+function schCut(evs){
+let i = evs.length, end = evs.length;
+while(--i > 0) if(fbKick(evs[i]) - fbKick(evs[i - 1]) > SCH_GAP){ if(end - i >= evs.length / 5) return i; end = i; }
+return 0;
+}
+const schMonth = gregFmt({timeZone:CONFIG.timezone, month:'long'});
+function schMonths(evs){
+const by = new Map();
+evs.forEach(ev => { const k = fbDayOf(fbKick(ev)).slice(0, 7); if(!by.has(k)) by.set(k, []); by.get(k).push(ev); });
+return [...by.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([k, games]) => { const t = schMonth.format(new Date(k + '-15T12:00:00Z')); return {k, t, name: t, games}; });
+}
+function schRounds(evs){
+const known = evs.filter(ev => { const n = schNo(ev); return n > 0 && (n <= 60 || SCH_KO[n]); }).length;
+if(!evs.length || known < evs.length / 2) return schMonths(evs);
+const league = evs.some(ev => { const n = schNo(ev); return n > 8 && n <= 60 && !SCH_KO[n]; }), by = new Map(), qual = [], rest = [], out = [];
+const day = ev => fbDayOf(fbKick(ev)), last = Math.max(...evs.map(schNo).filter(n => n <= 60)), end = evs.filter(ev => schNo(ev) === last).map(day).sort().pop();
+const late = league ? evs.filter(ev => schNo(ev) > 0 && schNo(ev) < last && day(ev) > end) : [], usa = new Set(), two = new Map();
+if(late.length && String(late[0].idLeague) === '4346') late.forEach(ev => [1, 16, 32].indexOf(schNo(ev)) >= 0 && usa.add(ev));
+else if([1, 2].every(n => late.filter(ev => schNo(ev) === n).length > 3)) late.forEach(ev => two.has(schNo(ev)) ? two.get(schNo(ev)).push(ev) : two.set(schNo(ev), [ev]));
+const second = new Set([].concat(...two.values()));
+two.forEach((games, n) => out.push({k: 's' + n, t: ar(n), name: fw(SCW.stage, fw(FB_W.round, ar(n))), games, no: last + n}));
+evs.forEach(ev => { const n = usa.has(ev) ? -1 : schNo(ev); if(second.has(ev)) return; (league ? n > 0 && n <= 60 : n > 0 && (n <= 8 || SCH_KO[n])) ? by.has(n) ? by.get(n).push(ev) : by.set(n, [ev]) : league && SCH_KO[n] && n > 60 ? by.has(n) ? by.get(n).push(ev) : by.set(n, [ev]) : rest.push(ev); });
+by.forEach((games, n) => {
+const cut = !league && n <= 8 ? schCut(games) : 0;
+if(cut) qual.push(...games.splice(0, cut));
+const round = league ? n <= 60 : n <= 8, ties = new Set(games.map(ev => [ev.idHomeTeam, ev.idAwayTeam].sort().join())).size;
+const name = round ? fw(FB_W.round, ar(n)) : (n === 160 && (league || ties > 1)) || (n === 32 && !league && ties === 8 && games.length === 16) ? SCW.play : SCH_KO[n];
+out.push({k: 'r' + n, t: round ? ar(n) : name, name, games, no: round && league ? n : 0});
+});
+const first = Math.min(...out.map(p => schMid(p.games)));
+rest.forEach(ev => { if(!league && fbKick(ev) < first) qual.push(ev); });
+let left = rest.filter(ev => qual.indexOf(ev) < 0);
+const parts = []; left.forEach((ev, i) => { if(!i || fbKick(ev) - fbKick(left[i - 1]) > SCH_GAP) parts.push([]); parts[parts.length - 1].push(ev); });
+if(!league && parts.map(x => x.length).join() === '4,2,1' && by.has(16) && by.get(16).length === 8){
+parts.forEach((games, i) => out.push({k: 'k' + i, t: SCH_KO[[125, 150, 200][i]], name: SCH_KO[[125, 150, 200][i]], games})); left = [];
+}
+if(left.length) out.push({k: 'rest', t: league ? SCW.play : SCW.rest, name: league ? SCW.play : SCW.rest, games: left});
+if(qual.length) out.push({k: 'qual', t: SCW.qual, name: SCW.qual, games: qual.sort((a, b) => fbKick(a) - fbKick(b))});
+return out.sort((a, b) => a.no && b.no ? a.no - b.no : a.no && !b.no && league ? -1 : b.no && !a.no && league ? 1 : schMid(a.games) - schMid(b.games));
+}
+function schNow(parts, now){
+const i = parts.findIndex(p => schMid(p.games) + DAY_MS >= now && p.games.some(ev => !fbDone(ev, now)));
+return i < 0 ? parts.length - 1 : i;
+}
+const schDM = ms => FMT_SCH.format(new Date(ms)).replace('،', '');
+function schView(v, season, parts, mode){
+const now = Date.now(), cur = schNow(parts, now), kept = v.part && v.part.s === season ? parts.findIndex(p => p.k === v.part.k) : -1, at = kept < 0 ? cur : kept, p = parts[at];
+const open = parts.some(x => x.games.some(ev => !fbDone(ev, now)));
+const btns = parts.map((x, i) => ({t: x.t, cls: (i === at ? 'on' : '') + (open && i === cur ? ' nw' : '') + (x.games.every(ev => fbDone(ev, now)) ? ' pl' : ''),
+act: () => { v.part = {s: season, k: x.k}; MP.r = Math.max(0, x.games.findIndex(ev => !fbDone(ev, Date.now()))); mpRender(); }}));
+const next = p.games.findIndex(ev => !fbDone(ev, now));
+const group = (x, i) => { const a = schDM(fbKick(x.games[0])), b = schDM(fbKick(x.games[x.games.length - 1])), n = fbCount(x.games.length);
+return {key: 'sch' + i, cls: 'sch' + (mode === 3 ? ' cl' : '') + (x.games.every(ev => fbDone(ev, now)) ? ' pa' : ''), name: x.name, nameHtml: esc(x.name) + ` <small class="rd">${esc(a === b ? fw(SCW.one, a, n) : fw(SCW.span, a, b, n))}</small>`, games: x.games, dated: mode}; };
+const groups = [group(p, 0)];
+if(mode === 4 && /^[rk]/.test(p.k) && !parts.some(x => x.no)) for(let i = at - 1, n = p.games.length; i >= 0 && n < 7 && parts[i].k !== 'qual'; i--){ groups.push(group(parts[i], groups.length)); n += parts[i].games.length; }
+return Object.assign({focus: next > 0 ? next : 0, groups}, parts.length > 1 ? {btns, strip: at} : {});
+}
+const schWait = name => ({groups: [{key: 'sch', name, games: [], none: FB_W.loading}]});
+function schLeague(v, id, season){
+const evs = schStore(id, season), ix = archWant('index.json');
+return evs === undefined || ix === undefined ? schWait(FB_W.title) : evs && evs.length ? schView(v, season, schRounds(evs), 4) : null;
+}
+function schClubs(id, season, sp){
+const evs = schStore(id, season), ix = archWant('index.json');
+if(evs === undefined || ix === undefined) return schWait(FB_W.clubs);
+if(!evs) return null;
+const rows = sp && !sp.cup && String(sp.season) === season && Array.isArray(sp.table) ? sp.table.map(x => String(x.id)) : [], seen = new Map();
+evs.forEach(ev => ['Home', 'Away'].forEach(s => { const t = String(ev['id' + s + 'Team']); if(/^\d+$/.test(t) && !seen.has(t)) seen.set(t, fbNm(ev, s)); }));
+const list = [...seen.entries()].sort((a, b) => a[1].localeCompare(b[1], FB_EN ? 'en' : 'ar'));
+return {cols: 3, groups: [{key: 'clubs', cls: 'grd', name: FB_W.clubs, games: list.map(([t, n]) => { const i = rows.indexOf(t);
+return Object.assign(mpItem(n, i < 0 ? '' : fw(SCW.ptsAt, ar(i + 1), ar(+sp.table[i].pts || 0)), () => mpGo({k: 'club', id: t})), {cr: t}); }), none: FB_W.noData}]};
+}
+function schClub(v, id){
+const ix = archWant('index.json'), t = ix && ix.teams && ix.teams[id];
+if(ix === undefined) return schWait(FB_W.title);
+const lgs = ((t && t.leagues) || []).map(String).filter(x => /^\d+$/.test(x)).slice(0, 6), sps = lgs.map(lg => archWant('sports/' + lg + '.json'));
+if(!lgs.length || sps.every(x => x === null)) return null;
+if(sps.some(x => x === undefined)) return schWait(FB_W.title);
+const split = sps.some(sp => honSeasons(sp).some(s => s.length > 4)), of = s => split && s.length === 4 ? s + '-' + (+s + 1) : s, all = new Map();
+sps.forEach((sp, i) => honSeasons(sp).forEach(s => { const k = of(s); if(!all.has(k)) all.set(k, []); all.get(k).push([lgs[i], s]); }));
+const list = [...all.keys()].sort((a, b) => b.localeCompare(a)).slice(0, 8);
+if(!list.length) return null;
+const chosen = list.includes(v.season) ? v.season : list[0], files = all.get(chosen).map(([lg, s]) => schStore(lg, s)), pins = honPins(v, list, chosen);
+if(files.some(x => x === undefined)) return Object.assign(schWait(FB_W.title), {pins});
+const evs = [].concat(...files.filter(Boolean)).filter(ev => String(ev.idHomeTeam) === id || String(ev.idAwayTeam) === id).sort((a, b) => fbKick(a) - fbKick(b));
+if(!evs.length) return {pins, groups: [{key: 'sch', name: honSeasonName(chosen), games: [], none: FB_W.noData}]};
+return Object.assign(schView(v, chosen, schMonths(evs), 3), {pins});
+}
+function schGroups(c){
+const p = c && c.phase, gs = ((p && p.groups) || []).filter(g => Array.isArray(g) && g.length), all = [].concat(...gs), want = Math.max(1, (+(p && p.md) || 0) - 1);
+return gs.length && gs.every(g => g.length > 2) && all.reduce((n, x) => n + Math.min(+x.p || 0, want), 0) >= .95 * all.length * want ? gs : [];
+}
+function schPhase(id, c){
+const gs = schGroups(c), gulf = ['136013', '136022', '137721', '136015', '136016', '138050', '138029'];
+return gs.map((rows, i) => { const west = rows.some(x => gulf.includes(String(x.id)));
+const name = gs.length === 1 ? SCW.phase : id === '4719' && gs.length === 2 ? west ? SCW.west : SCW.east : fw(SCW.group, clubNm(rows[0].ar, rows[0].n, String(rows[0].id)));
+return Object.assign(mptGroup({id, rows, past: 1, name}), {key: 'g' + i}); });
+}
 function honHas(id){
 const sp = archWant('sports/' + id + '.json'), {list} = honChampList(id, sp), sc = honWant('scorers', id);
-return {champs: list.length > 0, scorers: Object.keys((sc && sc.seasons) || {}).some(x => honTop(sc, x).length)};
+return {knock: !!(sp && sp.cup && !schGroups(sp.cup).length), clubs: honSeasons(sp).length > 0, champs: list.length > 0, scorers: Object.keys((sc && sc.seasons) || {}).some(x => honTop(sc, x).length)};
 }
 function honLeague(v, id, tab){
 const sp0 = archWant('sports/' + id + '.json'), cur = sp0 && sp0.season ? String(sp0.season) : '';
 if(tab === 3) return {pins: [], groups: honChamps(v, id, sp0)};
 if(tab === 4){ const sc = honWant('scorers', id), list = honScorerSeasons(sc, sp0), pick = v.season || list.find(x => honTop(sc, x).length) || list[0];
 return {pins: honPins(v, list, pick), groups: honScorers(sc, pick)}; }
-if(tab > 1) return {pins: []};
 const pins = honPins(v, honSeasons(sp0), v.season || cur);
+if(tab === 2 || tab === 5){ const x = v.season || cur, q = !x ? null : tab === 2 ? schLeague(v, id, x) : schClubs(id, x, sp0); return q ? Object.assign({pins}, q) : {pins: []}; }
+if(!tab && (!v.season || v.season === cur) && sp0 && schGroups(sp0.cup).length) return {pins, groups: schPhase(id, sp0.cup)};
 return v.season && v.season !== cur ? {pins, groups: tab ? honResults(v, id) : honTable(v, id)} : {pins};
 }
 const spWithCrest = r => { const c = spCrestOf(r.id); return c ? Object.assign(r, {crest: c}) : r; };
@@ -468,6 +590,7 @@ stamp: SP_STAMP,
 tops: spTops,
 hon: {league: honLeague, club: honClub, lastTitle: honLastTitle, has: honHas, champList: honChampList, champRow: honChampRow, top: honTop, scorers: honScorers,
 scorerSeasons: honScorerSeasons, want: honWant},
+sch: {club: schClub, rounds: schRounds, months: schMonths},
 load: spLoad,
 card(card, P){
 const now = Date.now();

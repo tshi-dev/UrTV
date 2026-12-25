@@ -50,7 +50,7 @@ xman, xnote, xprov, xwords, xact, ovn = (read(ROOT / "android/extras/src/main/An
     read(ROOT / "android/extras/src/main/java/sa/urtv/home/ExtrasCallProvider.java"), read(HOME / "ExtrasWords.java"), read(HOME / "ExtrasActivity.java"), read(HOME / "OverlayNotice.java"))
 check("«الظهور فوق التطبيقات» is the ADD-ON's (granted only by the person or dock.sh overlay on): the home has no SYSTEM_ALERT_WINDOW (Play Protect), the add-on has",
       "SYSTEM_ALERT_WINDOW" not in re.sub(r"<!--.*?-->", "", man, flags=re.S) and '<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />' in xman)
-check("defaults when the screensaver app says nothing: on, the whistle, not over another app", "boolean[] s = {true, true, false};" in rcv)
+check("defaults when the screensaver app says nothing: off (R-932), not over another app", "boolean[] s = {false, true, false};" in rcv)
 check("before showing: the game is looked up once; no answer (no network) = nothing", "lookupevent.php?id=" in rcv and "KickoffPlan.confirmed(check != null" in rcv)
 check("never with the adhan, never with the screen off, each game once", "NowPlaying.adhanLive()" in rcv and "screenOn" in rcv and "KickoffStore.markDone(app, g.id)" in rcv)
 check("kids mode and quiet hours reach the rules", "Parental.state(app).kids" in rcv and "Whistle.quietNow(app)" in rcv)
@@ -73,8 +73,8 @@ check("the home draws the kick-off notice itself at the screen's top right in it
 
 prefs, prov, srcv, act, hub, sh, dock, rst = (read(APP / "Prefs.java"), read(APP / "ConfigProvider.java"), read(APP / "SaverReceiver.java"), read(APP / "SettingsActivity.java"),
     read(APP / "SettingsHub.java"), read(ROOT / "optimize/saver.sh"), read(ROOT / "optimize/dock.sh"), read(ROOT / "optimize/reset.sh"))
-check("the screensaver's defaults: on, the whistle, goal off, the final whistle off, over another app off",
-      'getBoolean("kickoff", true)' in prefs and 'getBoolean("kickoffWhistle", true)' in prefs and 'getBoolean("kickoffGoal", false)' in prefs
+check("the screensaver's defaults: off until a yes (R-932, tests/off_until_yes_test.py), the whistle with it, goal off, the final whistle off, over another app off",
+      'getBoolean("kickoff", kickoffGoal() || kickoffEnd() || kickoffOver())' in prefs and 'getBoolean("kickoffWhistle", true)' in prefs and 'getBoolean("kickoffGoal", false)' in prefs
       and 'getBoolean("kickoffEnd", false)' in prefs and 'getBoolean("kickoffOver", false)' in prefs)
 check("the page is told only what is not the default (&ko=0, &kogoal=1, &koend=1)", '(kickoff() ? "" : "&ko=0")' in prefs and '"&kogoal=1"' in prefs and '"&koend=1"' in prefs)
 check("the provider gives the column «kickoff»", '"kickoff", "greeting_name", "ui_smooth", "glass_size", "glass_rows", "card_fit", "apps_align", "lite_asked", "cards_place"});' in prov and 'p.kickoffColumn(), p.greetingName(), p.uiSmooth() ? "1" : "0", p.glassSize(), p.glassRows(), cardFit(p, cards), p.appsAlign(), p.liteAsked() ? "1" : "0", p.cardsPlace()});' in prov)
@@ -102,7 +102,7 @@ check("«جرّب التنبيه»: a row that shows the notice now in the setti
       and "setFocusable(false)" in tryj and '"kickoff_whistle".equals(method)' in npp and 'checkCallingPermission("sa.urtv.home.READ_NOW_PLAYING")' in npp.split('"kickoff_whistle".equals(method)', 1)[1][:200]
       and "if (!MusicService.adhanLive()) Whistle.play(getContext());" in npp)
 docs = read(ROOT / "docs/SETTINGS.md")
-check("SETTINGS.md has the rows and the commands", all(w in docs for w in ("saver.sh kickoff off", "kickoffgoal on", "kickoffover on", "dock.sh overlay on")))
+check("SETTINGS.md has the rows and the commands", all(w in docs for w in ("saver.sh kickoff on", "kickoffgoal on", "kickoffover on", "dock.sh overlay on")))
 js = read(ROOT / "src/sports.js")
 check("the page hands the launcher the time as digits in a string (13 digits are too long for the home's Json)", "t: String(fbKick(ev))" in js)
 check("the home's page keeps the list for the launcher; the screensaver page draws its own notice, never with no network",

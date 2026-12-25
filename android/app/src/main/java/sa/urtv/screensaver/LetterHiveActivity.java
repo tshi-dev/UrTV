@@ -42,6 +42,7 @@ public class LetterHiveActivity extends GameActivity {
     private long pausedAt, pausedFor;
 
     @Override protected String id() { return "letter-hive"; }
+    @Override protected String[] effects() { return new String[] {GameSounds.FLIP, GameSounds.TAP}; }
     @Override protected boolean inPlay() { return screen == Screen.BOARD || screen == Screen.ASK; }
 
     @Override protected void onCreate(Bundle b) {
@@ -57,13 +58,15 @@ public class LetterHiveActivity extends GameActivity {
         chips = new GameChips();
         chips.add("level", S.t("المستوى"), new String[] {S.t("متنوع"), S.t("سهل"), S.t("متوسط")}, 0);
         chips.add("kids", S.t("الفئة"), new String[] {S.t("للجميع"), S.t("أطفال")}, 0);
-        chips.add("time", S.t("وقت السؤال"), new String[] {S.t("%s ثانية", num(15)), S.t("%s ثانية", num(20)), S.t("%s ثانية", num(30))}, 0);
+        chips.add("time", S.t("وقت السؤال"), new String[] {S.t("%s ثانية", num(15)), S.t("%s ثانية", num(20)), S.t("%s ثانية", num(30)), S.t("بدون وقت")}, 0);
         chips.add("options", S.t("زر الخيارات"), new String[] {S.tv(ON_OFF[1]), S.tv(ON_OFF[0])}, 0);
         chips.add("steal", S.t("فرصة للفريق الآخر"), new String[] {S.tv(ON_OFF[0]), S.tv(ON_OFF[1])}, 0);
         chips.add("next", S.t("من يختار الحرف"), new String[] {S.t("من يجاوب صح يختار الحرف"), S.t("بالتناوب")}, 0);
         modeChip(chips);
-        remembered(soundChip(chips));
+        remembered(soundChip(chips)); onChips(chips);
     }
+    /** with no time there is no moment for the other team's turn: its row goes (whoever said it is chosen under the answer all the same) */
+    @Override protected void onChips(GameChips c) { c.hide("steal", HiveGame.SECONDS[c.picked("time")] == 0); }
 
     private long clock() { return (pausedAt != 0 ? pausedAt : System.currentTimeMillis()) - pausedFor; }
     @Override protected void onPauseChanged(boolean paused, long now) {
@@ -108,20 +111,20 @@ public class LetterHiveActivity extends GameActivity {
     @Override protected String placeFor(int i) { return names[teamOf(i)]; }
     @Override protected void onSwitched(String[] seats) {
         people(); buzzed = -1; if (!onPhones()) return;
-        if (screen == Screen.BOARD) toBoardPhones(); else if (game.phase() == HiveGame.Phase.JUDGE || game.timeUp()) phones.room.waitAll(S.t("شوفوا التلفزيون")); else toAskPhones();
+        if (screen == Screen.BOARD) toBoardPhones(); else if (game.phase() == HiveGame.Phase.JUDGE || game.timeUp()) phones.room.waitAll(S.p("شوفوا التلفزيون")); else toAskPhones();
     }
 
     /** between questions every phone looks at the TV; its title says whose team it is */
     private void toBoardPhones() {
         buzzed = -1;
         if (!onPhones()) return;
-        for (int i = 0; i < phones.room.count(); i++) phones.room.card(i, GamePhoneRoom.WAIT, names[teamOf(i)], S.t("اختاروا حرفًا من الخلية"), "", null, null, -1);
+        for (int i = 0; i < phones.room.count(); i++) phones.room.card(i, GamePhoneRoom.WAIT, phoneName(names[teamOf(i)]), S.p("اختاروا حرفًا من الخلية"), "", null, null, -1);
     }
     /** a question is open: every phone has the buzzer, the first tap is who answers */
     private void toAskPhones() {
         buzzed = -1;
         if (!onPhones()) return;
-        for (int i = 0; i < phones.room.count(); i++) phones.room.card(i, GamePhoneRoom.ACT, names[teamOf(i)], S.t("حرف %s", String.valueOf(game.question().letter)), "", null, new int[] {GamePhoneRoom.ACT_BUZZ}, -1);
+        for (int i = 0; i < phones.room.count(); i++) phones.room.card(i, GamePhoneRoom.ACT, phoneName(names[teamOf(i)]), S.p("حرف %s", String.valueOf(game.question().letter)), "", null, new int[] {GamePhoneRoom.ACT_BUZZ}, -1);
     }
     private void leaveGame() {
         if (game != null) GamePrefs.remember(this, id(), new ArrayList<>(game.asked()));
@@ -141,7 +144,7 @@ public class LetterHiveActivity extends GameActivity {
             case BOARD:
                 if (back) { openPause(); return; }
                 if (ok) {
-                    if (game.pick(focus)) { screen = Screen.ASK; sel = 0; play(QuizSound.CHIME); toAskPhones(); } else play(QuizSound.LOW);   // a taken hexagon
+                    if (game.pick(focus)) { screen = Screen.ASK; sel = 0; effect(GameSounds.FLIP, .5f, 0); toAskPhones(); } else play(QuizSound.LOW);   // a taken hexagon
                 } else {   // the focus moved: only the honeycomb is painted again (the whole screen was rebuilt per key: 19 % janky frames)
                     focus = HiveBoard.move(focus, dx > 0 ? HiveBoard.NEXT : dx < 0 ? HiveBoard.PREV : dy < 0 ? HiveBoard.UP : HiveBoard.DOWN);
                     if (hexBoard != null) { hexBoard.invalidate(); return; }
@@ -158,10 +161,10 @@ public class LetterHiveActivity extends GameActivity {
                     int who = chosen == 2 ? 0 : chosen == 0 ? HiveBoard.TEAM_SIDES : HiveBoard.TEAM_TOP;   // the buttons: team 1, team 2, nobody
                     game.judge(who);
                     play(who != 0 ? QuizSound.CHIME : QuizSound.LOW);
-                    if (game.phase() == HiveGame.Phase.WON) { leaveGame(); screen = Screen.WON; sel = 0; play(QuizSound.FANFARE); if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون")); }
+                    if (game.phase() == HiveGame.Phase.WON) { leaveGame(); screen = Screen.WON; sel = 0; play(QuizSound.FANFARE); if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون")); }
                     else { screen = Screen.BOARD; if (who != 0) focus = nearestFree(focus); toBoardPhones(); }
                 } else if (chosen == 1) game.showOptions();
-                else game.reveal();
+                else if (game.reveal()) effect(GameSounds.FLIP, .5f, 0);
                 sel = game.phase() == HiveGame.Phase.JUDGE ? (buzzed >= 0 && onPhones() ? teamOf(buzzed) : game.answering() - 1) : 0;   // «من جاوب؟» starts on the team of the phone that buzzed, else the team that was answering
                 redraw();
                 break;
@@ -185,8 +188,8 @@ public class LetterHiveActivity extends GameActivity {
         if (screen == Screen.ASK && game != null && onPhones() && buzzed < 0 && !game.timeUp() && game.phase() != HiveGame.Phase.JUDGE) {
             int b = phones.room.firstReplied();
             if (b >= 0) {   // the first phone to buzz: its team answers; the other phones are told
-                buzzed = b; play(QuizSound.CHIME);
-                for (int i = 0; i < phones.room.count(); i++) phones.room.card(i, GamePhoneRoom.WAIT, names[teamOf(i)], i == b ? S.t("أنت أول واحد! جاوب بصوت عالي") : S.t("أول ضغطة من %s", phones.room.name(b)), "", null, null, -1);
+                buzzed = b; effect(GameSounds.TAP, .7f, 0);
+                for (int i = 0; i < phones.room.count(); i++) phones.room.card(i, GamePhoneRoom.WAIT, phoneName(names[teamOf(i)]), i == b ? S.p("أنت أول واحد! جاوب بصوت عالي") : S.p("أول ضغطة من %s", phones.room.name(b)), "", null, null, -1);
                 redraw();
             }
         }
@@ -233,9 +236,9 @@ public class LetterHiveActivity extends GameActivity {
         float h = 222; int ink = on ? GameLook.WORD : GameLook.WHITE; FrameLayout f = cell(on ? L.sides[t] : GameLook.soft(GameLook.WORD, 0x80), on, 32); f.setLayoutDirection(Dir.layout());
         if (scene.on()) face(f, who[t][0], on ? won ? GamePeople.WON : GamePeople.THINK : GamePeople.CALM, L.sides[t], 14, 150);
         else { View c = new View(this); c.setBackground(round(L.sides[t], 14)); f.addView(c, tileAt(72, 72, 34, 74)); }
-        float in = scene.on() ? 178 : 126, w = PANEL_W - in - 24; TextView nm = nameIn(names[t], 50, w, ink); f.addView(nm, tileAt(w, 74, in, 18));
+        float in = scene.on() ? 172 : 126, w = PANEL_W - in - 36; TextView nm = nameIn(names[t], 50, w, ink); f.addView(nm, tileAt(w, 74, in, 18));
         String way = t == 0 ? S.t("من اليمين إلى اليسار") : S.t("من الأعلى إلى الأسفل"), got = S.t("الحروف: %s", num(cells(t)));
-        f.addView(centered(got, fitLine(got, 38, w), ink, false), tileAt(w, 54, in, 90)); TextView wy = centered(way, fitLine(way, 34, w), ink, true); wy.setSingleLine(true); f.addView(wy, tileAt(w + 16, 54, in - 8, 142));
+        f.addView(centered(got, fitLine(got, 38, w), ink, false), tileAt(w, 54, in, 90)); TextView wy = centered(way, fitLine(way, 34, w), ink, true); wy.setSingleLine(true); f.addView(wy, tileAt(w, 54, in, 142));
         if (!on) { View c = new View(this); c.setBackground(round(L.sides[t], 6)); f.addView(c, tileAt(PANEL_W - 80, 10, 40, h - 28)); }
         f.setContentDescription(names[t] + ", " + got + ", " + way); root.addView(f, at(PANEL_W, h, x, y));
     }
@@ -258,7 +261,7 @@ public class LetterHiveActivity extends GameActivity {
         sides(names, new String[] {S.t("الحروف: %s", num(cells(0))), S.t("الحروف: %s", num(cells(1)))}, this.who, judge ? sel < 2 ? sel : -1 : first ? teamOf(buzzed) : game.answering() - 1, judge ? GamePeople.WON : GamePeople.THINK);
         root.addView(centered(meta, fitLine(meta, 66, w), GameLook.LAMP, true), at(w, 110, x, 78));
         root.addView(card(words, 76, GameLook.CARD, w, 300, 4), at(w, 300, x, 196));
-        if (!judge && !game.timeUp()) { bar = new TimeBar(w, 18, scene.box(w, 18, 1920 - x - w, 514), GameLook.soft(GameLook.WORD, 0x66), game.settings.seconds * 1000L); bar.set(game.leftMs()); }
+        if (!judge && !game.timeUp() && game.settings.seconds > 0) { bar = new TimeBar(w, 18, scene.box(w, 18, 1920 - x - w, 514), GameLook.soft(GameLook.WORD, 0x66), game.settings.seconds * 1000L); bar.set(game.leftMs()); }
         if (q.kind == HiveGame.Kind.BANK && game.optionsShown()) {
             for (int i = 0; i < q.choices(); i++) {
                 int state = judge ? (i == q.rightPlace() ? STAMP_RIGHT : STAMP_WRONG) : STAMP;

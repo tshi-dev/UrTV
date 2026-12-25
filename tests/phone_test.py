@@ -45,7 +45,7 @@ check("only the owner's button can turn it on: PhoneHost.turnOn is called from P
 act = text(JAVA / "PhoneActivity.java")
 on_create = act.split("protected void onCreate")[1].split("protected void onResume")[0]
 check("opening the screen starts nothing (no turnOn or start in onCreate)", "turnOn" not in on_create and ".start(" not in on_create, "")
-check("R-786: five wrong codes with a phone connected: the TV says in words why no code is shown and how to add a phone", 'control.pairingLocked() ? S.t("الرمز انكتب غلط خمس مرات، فما نستقبل جوال جديد الآن. ' in act, "")
+check("R-786: five wrong codes with a phone connected: the TV says in words why no code is shown and how to add a phone", 'control.pairingLocked() ? S.t("الرمز انكتب غلط خمس مرات، ووقّفنا إضافة الجوالات. ' in act, "")
 click = re.search(r'button\(S\.t\("تشغيل"\).*?\}\s*\}\);', act, re.S)
 check("«تشغيل» is a button the owner presses with the remote", bool(click) and "turnOn()" in click.group(0), "")
 others = [f.name for f in all_java if re.search(r"PhoneHost\.|\bPhoneControl\b", text(f)) and "/phone/" not in str(f) and f.name not in ("PhoneActivity.java",)]
@@ -79,7 +79,7 @@ til = JAVA / "tilawah"
 check("the adhan goes through AdhanSettings, for the ADB receiver and for the phone alike", "AdhanSettings." in text(til / "MusicReceiver.java") and "AdhanSettings." in text(til / "PhoneBridge.java"), "")
 voices = re.search(r"COUNT = (\d+)", text(til / "AdhanVoices.java"))
 check("Schema.ADHAN_VOICES is AdhanVoices.COUNT", voices and f"ADHAN_VOICES = {voices.group(1)};" in text(PHONE / "Schema.java"), voices and voices.group(1))
-check("the settings screen of the screensaver opens it like «ترتيب التطبيقات المفضلة»", "sa.urtv.home.PhoneActivity" in text(ROOT / "android/app/src/main/java/sa/urtv/screensaver/SettingsActivity.java"), "")
+check("the settings screen of the screensaver opens it like «ترتيب المفضلة»", "sa.urtv.home.PhoneActivity" in text(ROOT / "android/app/src/main/java/sa/urtv/screensaver/SettingsActivity.java"), "")
 
 # ---- the phone page
 page = text(LAUNCHER / "assets/phone/index.html")

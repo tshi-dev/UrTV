@@ -97,9 +97,9 @@ final class WhatsNewRule {
         return !t.isEmpty() && t.length() <= LINE_MAX && t.indexOf('\n') < 0 && !l.contains("http") && !l.contains("www.");
     }
 
-    /** the page's title: «الجديد في ٤.٤» (the TV's digits) */
+    /** the page's title: «الجديد في التحديث ٤.٤» (the TV's digits) */
     static String title(String version, boolean latin) { return title(NEW_IN, version, latin); }
-    static final String NEW_IN = S.n("الجديد في");
+    static final String NEW_IN = S.n("الجديد في التحديث %s");
     /** {@code words}: NEW_IN in the person's language */
-    static String title(String words, String version, boolean latin) { return words + " " + DigitsText.convert(version, latin); }
+    static String title(String words, String version, boolean latin) { return words.replace("%s", DigitsText.convert(version, latin)); }
 }

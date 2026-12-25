@@ -51,7 +51,7 @@ public class TaskReminderActivity extends Activity {
             zone = ZoneFix.tvZone();
         }
         Wide page = Wide.page(this, 272);   // the task beside its reminder (24 Dec 2026)
-        look = GlassSource.page(this, page.root);
+        look = GlassSource.behindBox(this, page.root);
         TEXT = look.text; DIM = look.sub;
         page.head.addView(Wide.hero(this, look, S.t("مهمة")));
         name = text(taskText, 20, "Medium", TEXT);

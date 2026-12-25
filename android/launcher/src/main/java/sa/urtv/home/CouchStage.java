@@ -468,6 +468,10 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
     @Override public void later(long ms, Runnable r) { timer.removeCallbacksAndMessages(null); timer.postDelayed(r, ms); }
     @Override public void stopLater() { timer.removeCallbacksAndMessages(null); }
 
+    /** the last key pressed on the home (MainActivity.dispatchKey) */
+    static long keyAt = -CouchShow.HAND_MS;
+    @Override public long quiet() { return android.os.SystemClock.uptimeMillis() - keyAt; }
+
     @Override public void none(boolean none) {
         blank = none;
         if (none) home.photos(true);   // the scene that is there, if one is, stays until the photo is whole (wall); one that opens again takes the photo's place itself (show)

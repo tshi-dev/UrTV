@@ -66,7 +66,7 @@ check("every look row of the settings writes through setLookPart (the layout, th
 sl = body(main, "    private void showLook(final ConfigSnapshot cfg) {")
 check("not on the screen (the settings in front): applied at once, so the return's first frame is the new look; on it: behind HomeLook's cover",
       "if (!shown || homeLook == null) { apply.run(); return; }" in sl and "homeLook.change(apply," in sl
-      and re.search(r"protected void onStart\(\) \{\s*super\.onStart\(\);\s*shown = true;", main) and re.search(r"protected void onStop\(\) \{\s*shown = false;\s*if \(homeLook != null\) homeLook\.finishNow\(\);", main))
+      and re.search(r"protected void onStart\(\) \{\s*super\.onStart\(\);\s*shown = true;", main) and re.search(r"protected void onStop\(\) \{\s*shown = false;\s*(?:if \(backLayer != null\) backLayer\.left\(\);\s*)?if \(homeLook != null\) homeLook\.finishNow\(\);", main))
 check("the focus stays on the same app (by its package, not its place in the row)", "final String pkg = focusedPkg();" in sl and "focusPkgAfter = pkg; applyPendingFocus();" in sl)
 check("a change that throws: the look shown before is applied again, still behind the cover (no blank frame)",
       "() -> { if (before != null) updateClock(before); }" in sl and "catch (RuntimeException e)" in look and "undo.run()" in look)

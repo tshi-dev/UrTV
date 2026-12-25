@@ -146,7 +146,8 @@
 يعمل: باقي %s د	On: %s min left
 ١٥ إلى ٩٠ دقيقة	15 to 90 minutes
 أُلغي، اضغط اختيار للبدء	Cancelled, press OK to start
-جاري القياس…	Measuring…
+جاري القياس	Measuring
+%s وغيرها	%s and more
 تعذّر القياس: تأكد من الشبكة	Couldn’t measure: check the network
 خلّصت مهمة؟ اضغط عليها اختيار. ولمهمة جديدة اكتبها واضغط إضافة، أو اضغط تكلّم وقلها بصوتك. وتقدر تقول: خلصت … أو احذف …	Done with a task? Press OK on it. For a new one, type it and press Add, or press Speak and say it. In Arabic you can also say done or delete
 اكتب المهمة هنا	Type the task here
@@ -207,15 +208,15 @@
 رجع اسم التلفزيون	The TV’s name is back
 تم حفظ الاسم	Name saved
 تحكم من الجوال	Phone control
-يشتغل على واي فاي بيتك فقط، ولا يبدأ إلا إذا ضغطت تشغيل. ويوقف وحده بعد آخر جوال.	It works on your home Wi-Fi only, and starts only when you press Turn on. It stops by itself after the last phone.
-امسح الرمز بكاميرا الجوال، ثم اضغط سماح هنا بالريموت.	Scan the code with your phone’s camera, then press Allow here with the remote.
+يشتغل على شبكة بيتك فقط، ولا يبدأ إلا إذا ضغطت تشغيل. ويوقف وحده بعد آخر جوال.	It works on your home network only, and starts only when you press Turn on. It stops by itself after the last phone.
+اضغط تشغيل ويطلع لك رمز: امسحه بكاميرا الجوال، ثم اضغط سماح هنا.	Press Start and a code appears: scan it with your phone’s camera, then press Allow here.
 تشغيل	Turn on
 جوال جديد يطلب التحكم	A new phone asks for control
 العنوان: %s. اضغط سماح فقط إذا كان هذا جوالك.	Address: %s. Press Allow only if this is your phone.
 رفض	Deny
 سماح	Allow
 ما فيه رمز جاهز.	No code is ready.
-الرمز انكتب غلط خمس مرات، فما نستقبل جوال جديد الآن. الجوال المتصل يكمل عادي. إذا تبي تضيف جوال، أوقف التحكم وشغّله من جديد.	The code was entered wrong five times, so no new phone can connect now. The connected phone goes on as usual. To add a phone, stop phone control and start it again.
+الرمز انكتب غلط خمس مرات، ووقّفنا إضافة الجوالات. الجوال المتصل شغّال مثل ما هو. تبي تضيف جوال؟ أوقف التحكم وشغّله من جديد.	The code was entered wrong five times, so adding phones is off. The connected phone goes on as usual. To add a phone, stop phone control and start it again.
 افتح هذا العنوان في متصفح الجوال	Open this address in your phone’s browser
 واكتب هذا الرمز	and type this code
 أو امسح الرمز بكاميرا الجوال	Or scan the code with your phone’s camera
@@ -226,7 +227,7 @@
 إيقاف التحكم من الجوال	Turn off phone control
 الجلسة تنتهي بعد %s دقيقة بلا استخدام أو %s ساعات كحد أقصى، ولا يُحفظ شيء بعد إعادة التشغيل.	A session ends after %s minutes unused, or %s hours at most, and nothing is kept after a restart.
 ينتهي هذا الرمز بعد %s ويتجدد وحده، ويصلح لجوال واحد مرة واحدة.	This code ends in %s and renews itself; it works once, for one phone.
-وصّل الواي فاي أول: هذا ما يشتغل إلا على الواي فاي	Connect to Wi-Fi first: this works only on Wi-Fi
+وصّل التلفزيون بشبكة البيت أول، بالواي فاي أو بالكيبل	Connect the TV to your home network first, by Wi-Fi or cable
 ما اشتغل، جرّب مرة ثانية	It didn’t start, try again
 وقف التحكم من الجوال: الرمز انكتب غلط خمس مرات.	Phone control stopped: the code was entered wrong five times.
 وقف التحكم من الجوال: آخر جوال انتهى اتصاله.	Phone control stopped: the last phone disconnected.
@@ -247,7 +248,6 @@
 غير معروفة	unknown
 مفعّلة	On
 متوقفة	Off
-تصفية المواقع (DNS)	Site filter (DNS)
 الإعداد القديم يرجع لحاله وقت الفحص بس (٢٠ ثانية). بعدها توقّفها من هنا، حتى بدون إنترنت.	The old setting comes back by itself only during the check (20 seconds). After that you turn it off here, even without internet.
 غير متاح	Not available
 أول مرة بس: إذا سألك التلفزيون عن تصحيح USB اختر السماح.	First time only: if the TV asks about USB debugging, choose Allow.
@@ -362,6 +362,10 @@
 الإصدار المثبّت %s	Installed version %s
 تلفزيونك محدّث: %s	Your TV is up to date: %s
 فيه تحديث جديد	There is a new update
+فيه نسخة أحدث من اللي عندك	A newer version than yours is ready
+باقي ما تحدّث: %s	Still to update: %s
+تلفزيونك على آخر نسخة، وهذا بس يلحقها. إعداداتك تبقى مثل ما هي.	Your TV has the newest version; this one only catches up. Your settings stay as they are.
+تطبيق الإنقاذ	The rescue app
 حدّث الحين	Update now
 بعدين	Later
 تم التحديث ✓ %s	Updated ✓ %s
@@ -1096,7 +1100,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 جديد	New
 تحسّن	Better
 انصلح	Fixed
-الجديد في	What’s new in
+الجديد في التحديث %s	What’s new in %s
 شوف	See
 تحدّث تلفزيونك ✨ شوف وش الجديد	Your TV is updated ✨ see what’s new
 أزرار الريموت (يوتيوب، نتفليكس، الإعدادات) تحتاج إضافات تلفزيونك	The remote’s buttons (YouTube, Netflix, Settings) need UrTV Extras
@@ -1268,3 +1272,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 شغّل الصوت	Play the sound
 أوقف الصوت	Stop the sound
 التلفزيون ما عطانا التطبيقات، جرّب بعد شوي	Your TV gave us no apps. Try again in a moment
+إلغاء المؤقت، باقي %s د	Cancel the timer, %s min left
+وقفنا مؤقت النوم	The sleep timer is off
+التلفزيون بيطفي الساعة %s	The TV turns off at %s
+الصوت بيوقف وتطلع شاشة التوقف الساعة %s	The sound stops and the screensaver starts at %s

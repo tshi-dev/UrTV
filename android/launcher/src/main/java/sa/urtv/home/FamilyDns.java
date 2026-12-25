@@ -1,7 +1,7 @@
 package sa.urtv.home;
 
 /**
- * «تصفية المواقع (DNS)»: Android's Private DNS pointed at AdGuard Family, and put back exactly as it was. Pure logic (no Android
+ * «تصفية المواقع»: Android's Private DNS pointed at AdGuard Family, and put back exactly as it was. Pure logic (no Android
  * imports) so tests/family_dns_test.py can run it with a fake {@link Ports}; FamilyDnsAndroid is the real one.
  *
  * Rules, each one a way this could leave a TV without internet or with a lost setting:

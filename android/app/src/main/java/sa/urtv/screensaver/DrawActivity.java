@@ -50,7 +50,7 @@ public class DrawActivity extends PartyActivity {
         roundMs = DrawGame.SECONDS[chips.picked("time")] * 1000L;
         toDraw();
     }
-    private void guessCard(int p, String note) { phones.room.card(p, GamePhoneRoom.TEXT, names[game.drawer()], S.t("خمّن الرسمة"), note, new String[] {S.t("تخمينك")}, null, -1); }
+    private void guessCard(int p, String note) { phones.room.card(p, GamePhoneRoom.TEXT, names[game.drawer()], S.p("خمّن الرسمة"), note, new String[] {S.p("تخمينك")}, null, -1); }
 
     private void toDraw() {
         while (game.phase == DrawGame.Phase.DRAW && away(game.drawer())) { game.endRound(); game.next(); }   // whoever left has no turn
@@ -58,7 +58,7 @@ public class DrawActivity extends PartyActivity {
         if (w == null) { toEnd(); return; }
         game.setWord(w.text[0], w.text[1]); shownRev = -1; ink = new ArrayList<>(); int d = game.drawer();
         for (int i = 0; i < game.players; i++) {
-            if (i == d) phones.room.card(i, GamePhoneRoom.DRAW, S.t("ارسم"), w.text(en), S.t("لا تكتب حروفًا ولا أرقامًا"), null, null, -1);
+            if (i == d) phones.room.card(i, GamePhoneRoom.DRAW, S.p("ارسم"), w.text(en), S.p("لا تكتب حروفًا ولا أرقامًا"), null, null, -1);
             else guessCard(i, "");
         }
         turned(); go(Screen.DRAW);
@@ -68,11 +68,11 @@ public class DrawActivity extends PartyActivity {
         ink = phones.room.strokes(game.drawer()); game.endRound(); keep();
         for (int i = 0; i < game.players; i++) { score.points[i] = game.score[i]; score.last[i] = game.gained[i]; }
         if (game.correct > 0) play(QuizSound.CHIME);
-        for (int i = 0; i < game.players; i++) phoneSay(i, S.t("الكلمة: %s", word()), pointsWord(game.gained[i]), "", null, null, game.drawer(), game.correct > 0 ? GamePeople.WON : GamePeople.LOST);
+        for (int i = 0; i < game.players; i++) { int got = game.gained[i]; phoneSay(i, S.p("الكلمة: %s", word()), S.both(() -> pointsWord(got)), "", null, null, game.drawer(), game.correct > 0 ? GamePeople.WON : GamePeople.LOST); }
         go(Screen.REVEAL);
     }
     private void onward() { if (screen == Screen.REVEAL) { go(Screen.BOARD); return; } game.next(); toDraw(); }
-    private void toEnd() { keep(); play(QuizSound.FANFARE); if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون")); go(Screen.END); }
+    private void toEnd() { keep(); play(QuizSound.FANFARE); if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون")); go(Screen.END); }
     @Override protected void onEndRound() { if (game != null) { game.finish(); toEnd(); } }
 
     @Override protected void onTick(long now) {
@@ -82,8 +82,8 @@ public class DrawActivity extends PartyActivity {
             for (int p = 0; p < game.players; p++) {
                 if (p == d || game.isRight(p)) continue;
                 String[] t = phones.room.typed(p);
-                if (t != null && game.guess(p, t[0])) { phones.room.hold(p, S.t("صح! %s", word())); play(QuizSound.CHIME); more = true; continue; }
-                if (t != null) guessCard(p, S.t("مو هذي، جرّب غيرها"));
+                if (t != null && game.guess(p, t[0])) { phones.room.hold(p, S.p("صح! %s", word())); play(QuizSound.CHIME); more = true; continue; }
+                if (t != null) guessCard(p, S.p("مو هذي، جرّب غيرها"));
                 all &= away(p);
             }
             int rev = phones.room.drawRev(d);

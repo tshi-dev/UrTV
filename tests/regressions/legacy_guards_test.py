@@ -26,8 +26,8 @@ check("#1 the manifest may see LAUNCHER apps (package visibility, target 30+)", 
 
 # 4.3.2: deleting UrTV after «تخلّص من واجهة المصنع» left a TV with no home (black screen)
 st = text(SAVER / "SettingsActivity.java")
-check("4.3.2 the settings warn «قبل ما تحذف التطبيق…» and offer «رجّع واجهة المصنع»",
-      'row("قبل ما تحذف التطبيق…"' in st and "رجّع واجهة المصنع" in st and 'setTitle("قبل ما تحذف التطب' in st)
+check("4.3.2 the settings warn «قبل ما تحذف التطبيق» and offer «رجّع واجهة المصنع»",
+      'row("قبل ما تحذف التطبيق"' in st and "رجّع واجهة المصنع" in st and 'setTitle("قبل ما تحذف التطب' in st)
 check("4.3.2 …and README says it too", "واجهة المصنع" in text(ROOT / "README.md"))
 
 # 4.3.2: the matches page's source line touched its title

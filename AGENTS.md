@@ -29,7 +29,7 @@ real reports. Each one cost somebody their setup.
 - A `!!` line is in the table «When something goes wrong» in `docs/SETUP-PROMPT.md`: find it there first.
 
 **Stable first:** small, safe changes; defaults unchanged unless it is a bug; nothing that can break a setup in progress
-or an installed TV. Run `bash tests/run.sh` before you push (about 15 minutes).
+or an installed TV. Run `bash tests/run.sh` before you push (about 90 minutes on GitHub; one file alone while you work).
 
 **PIN recovery (maintainer only; never tell the person, never put it in their docs, the phone page or a screen)**
 - A build may carry the maintainer's recovery code for a forgotten parental PIN: 5 to 8 digits typed where the PIN is asked open

@@ -36,12 +36,12 @@ for name, a in (("odd-one", odd), ("charades", cha)):
     check(f"{name}: with the switch off the room is closed and the game is the remote's, as before", "closePhones();   // the switch is off" in a and "begin(" in a)
     check(f"{name}: no socket, no server and no java.net in the game's own screen (the room is the base's)", not __import__("re").search(r"ServerSocket|QuizServer|QuizRoom|java\.net\.", a))
 check("odd-one: the word goes only to its own phone (a card that shows it under the finger alone), the outsider gets «أنت اللي مو معنا», the later cards carry the owner's own word only, the vote cannot be for yourself",
-      'phones.room.card(p, GamePhoneRoom.HOLD, names[p], secretWord(p)' in odd and 'return w == null ? S.t("أنت اللي مو معنا") : w.text(en);' in odd and "a, -1, mine(seat, shown))" in odd and odd.count("secretWord(") == 3 and 'S.t("مين اللي مو معنا؟"), "", names, null, i, ' in odd)
+      'phones.room.card(p, GamePhoneRoom.HOLD, names[p], secretWord(p)' in odd and 'return w == null ? S.p("أنت اللي مو معنا") : w.text(en);' in odd and "a, -1, mine(seat, shown))" in odd and odd.count("secretWord(") == 3 and 'S.p("مين اللي مو معنا؟"), "", names, null, i, ' in odd)
 check("odd-one: a tie or no name is «ما اتفقنا»; the start needs 3 phones and takes 10 at most", "else if (c[i] == best && best > 0) who = OddOneGame.NOBODY" in odd and "OddOneGame.MIN_PLAYERS" in odd and 'S.t("اللعبة تاخذ لين عشرة لاعبين")' in odd)
 check("charades: the word is on the actor's phone alone (the TV never draws it, never peeks it), the clock starts when the actor taps",
       "game.wordVisible() && !onPhones()" in cha and "if (onPhones()) return; game.peek();" in cha and "game.ready(); game.hide();" in cha and "phones.room.replied(actor)" in cha and "if (game.phase == CharadesGame.Phase.PLAY) game.hide();" in cha)
 check("the base opens a room only on the person's switch, closes it with the screen, and says so when there is no local network",
-      "protected final boolean openPhones()" in ga and "phones = PhonePlay.open(this, gameName());" in ga and "protected void onDestroy() { closePhones();" in ga and 'S.t("ما فيه شبكة. وصّل التلفزيون بالواي فاي")' in ga)
+      "protected final boolean openPhones()" in ga and "phones = PhonePlay.open(this, S.both(() -> gameName()));" in ga and "protected void onDestroy() { closePhones();" in ga and 'S.t("ما فيه شبكة. وصّل التلفزيون بالواي فاي")' in ga)
 check("the games list: no phones filter and no extra: the tile says «ريموت», «جوالات» or «ريموت أو جوالات», and the choice is the game's first row",
       'PHONE_GAMES = {"quiz", "khanat", "missing-word", "letter-hive", "word5", "odd-one", "charades", "domino"' in reg and "filter" not in gl and 'putExtra("phones"' not in gl and "GameRegistry.way(g.id)" in gl)
 check("the phone page: no outside address, no innerHTML or eval, text built with text nodes; it talks only to /api/",
@@ -78,13 +78,13 @@ check("domino: a hand is only ever sent to its owner's phone, also while they wa
 # ---- 4.4: a phone is never locked on an answer the game refused, and «تغيير الإعدادات» leads back to the lobby
 gu, ask, eg = src("GuessActivity.java"), src("AskActivity.java"), src("EngineGameActivity.java")
 check("a number the game cannot take («كم تقدر؟», the question games, the games from data): the card is sent again with what is allowed, or «بدون وقت» would wait for that phone for ever",
-      'if (game.bidOf(p) < 0) phones.room.again(p, S.t("اكتب رقم من %s إلى %s", num(1), num(game.cap())));' in gu and 'if (t != null && !had && !game.give(p, -1, t[0], now)) phones.room.again(p, S.t("اكتب رقم فقط"));' in ask
+      'if (game.bidOf(p) < 0) phones.room.again(p, S.p("اكتب رقم من %s إلى %s", num(1), num(game.cap())));' in gu and 'if (t != null && !had && !game.give(p, -1, t[0], now)) phones.room.again(p, S.p("اكتب رقم فقط"));' in ask
       and "else if (t != null) phones.room.again(p, " in eg.split("eng.answer(p, a, age)")[1][:200])
 for name, a in (("domino", dm), ("word5", w5), ("missing-word", mw), ("letter-hive", hv), ("khanat", kh), ("charades", cha)):
     st = a.split("private void start() {")[1].split("\n    }")[0]
     check(f"{name}: «تغيير الإعدادات» after a phone round closes the room, and the start goes on at once only when every phone is still here: else a new room and its lobby",
           "== -2) { closePhones();" in a and "allHere()" in st and "closePhones(); if (openPhones()) { screen = Screen.LOBBY;" in st and "!onPhones()" not in st)
-check("domino: Back on the end screen, and letter-hive: «إنهاء الجولة», go to the settings too: the room is closed there as well", "if (back) { closePhones(); screen = Screen.SETUP; redraw(); return; }" in dm and "leaveGame(); closePhones(); screen = Screen.SETUP;" in hv)
+check("domino: Back on the end screen goes to the games, like every game (R-834), and the room is closed with the screen; letter-hive: «إنهاء الجولة» goes to the settings and closes it there", "if (back) { finish(); return; }" in dm and "protected void onDestroy() { closePhones();" in ga and "leaveGame(); closePhones(); screen = Screen.SETUP;" in hv)
 # ---- G1 round 2: the start, old answers and the words, once for every game that uses the room
 import re
 games = {f.name: f.read_text(encoding="utf-8") for f in sorted(APP.glob("*Activity.java")) if "private void startWithPhones()" in f.read_text(encoding="utf-8")}

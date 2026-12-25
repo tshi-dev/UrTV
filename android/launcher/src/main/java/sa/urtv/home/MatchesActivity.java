@@ -54,7 +54,7 @@ public class MatchesActivity extends Activity {
             finish();
             return;
         }
-        web.setBackgroundColor(ground);
+        web.setBackgroundColor(Color.TRANSPARENT);   // R-783: the page lies on the home's photo, as every page of ours; a page of an older build paints its own ground over it
         web.setAlpha(0f);   // not shown (alpha, not INVISIBLE: a view that is not drawn gets no visual-state callback) until the page has painted its first frame
         final Runnable reveal = () -> { if (web != null) web.setAlpha(1f); };
         web.setVerticalScrollBarEnabled(false);
@@ -91,7 +91,10 @@ public class MatchesActivity extends Activity {
                 return super.shouldInterceptRequest(v, r);
             }
         });
-        setContentView(web);
+        android.widget.FrameLayout root = new android.widget.FrameLayout(this);   // R-783: the home's photo, blurred and under the page's veil (GlassSource.pageFor), not a plain dark screen
+        GlassSource.pageFor(this, root);
+        root.addView(web, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        setContentView(root);
         web.postDelayed(reveal, 1500);   // a page that never finishes still shows what it has
         String event = getIntent().getStringExtra(EXTRA_EVENT);
         final android.content.Context syncApp = getApplicationContext();   // 4.4 (QA-9, R1): handed over on a thread (a query and calls to the screensaver)
@@ -99,7 +102,7 @@ public class MatchesActivity extends Activity {
         String frag = HomeFollows.fragment(this, cfg.fragment);   // …and what it still keeps joins the page's lists
         // 4.4 QA-12: the freshest copy of the page (a question to the screensaver and, when it carries a newer one, a file copy) is found on a thread;
         // the page loads when it is here, over the ground the screen already shows (the window and the web view are in the page's own ground colour)
-        final String wanted = HomeCardChoice.matchesUrl(frag, event) + (dark ? "&pagedark=1" : "");   // «صفحات الأسهم والمباريات داكنة»: the page in its dark theme
+        final String wanted = HomeCardChoice.matchesUrl(frag, event) + (dark ? "&pagedark=1" : "") + "&pageglass=1";   // «صفحات الأسهم والمباريات داكنة»: the page in its dark theme
         new Thread(() -> {
             final String url = HomePage.fresh(syncApp, wanted);
             runOnUiThread(() -> { if (web != null && !isDestroyed()) { page = url; web.loadUrl(ScreenFit.page(web, url)); } });

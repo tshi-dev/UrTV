@@ -24,6 +24,7 @@ public class MissingWordActivity extends GameActivity {
     private final GameClock clock = new GameClock(); private TimeBar bar; private final Random rnd = new Random();
 
     @Override protected String id() { return "missing-word"; }
+    @Override protected String[] effects() { return new String[] {GameSounds.FLIP, GameSounds.TAP}; }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -34,7 +35,7 @@ public class MissingWordActivity extends GameActivity {
             .add("deck", S.t("النوع"), new String[]{S.tv(DECK_WORDS[0]), S.tv(DECK_WORDS[1]), S.tv(DECK_WORDS[2])}, 0)
             .add("teams", S.t("الفرق"), new String[]{S.t("لحالي"), num(2), num(3), num(4)}, 1)
             .add("count", S.t("الأسئلة"), new String[]{num(5), num(10), num(15)}, 1)
-            .add("time", S.t("الوقت"), new String[]{S.t("%s ثانية", num(10)), S.t("%s ثانية", num(15)), S.t("%s ثانية", num(30))}, 1)
+            .add("time", S.t("الوقت"), new String[]{S.t("%s ثانية", num(10)), S.t("%s ثانية", num(15)), S.t("%s ثانية", num(30)), S.t("بدون وقت")}, 1)
             .add("kids", S.t("للأطفال"), new String[]{S.tv(ON_OFF[0]), S.tv(ON_OFF[1])}, 0)
             .add("steal", S.t("الخطف"), new String[]{S.tv(ON_OFF[0]), S.tv(ON_OFF[1])}, 0);
             modeChip(chips);
@@ -55,11 +56,11 @@ public class MissingWordActivity extends GameActivity {
     @Override protected int namesCount() { return TEAMS[chips.picked("teams")]; }
     @Override protected void onPauseChanged(boolean paused, long now) { if (paused) clock.pause(now); else clock.resume(now); }
     @Override protected void onEndRound() { if (game != null) { game.finish(); clock.stop(); end(false); } }
-    /** `whole`: every statement was played. One side alone (someone by themselves, or one phone) has its best result kept, for these settings; a round that was cut short is not a result. */
+    /** `whole`: every statement was played. One side alone (someone by themselves, or one phone) has its best result kept, for these settings; a round that was cut short is not a result. ("point.": the results kept when a right word was worth 10 are not measured against these.) */
     private void end(boolean whole) {
-        String kind = "one." + game.total() + "." + MissingWord.SECONDS[chips.picked("time")] + "." + MissingWord.DECKS[chips.picked("deck")] + (chips.picked("kids") == 1 ? ".kids" : ""); int old = GamePrefs.best(this, id() + "." + kind);
+        String kind = "point." + game.total() + "." + MissingWord.SECONDS[chips.picked("time")] + "." + MissingWord.DECKS[chips.picked("deck")] + (chips.picked("kids") == 1 ? ".kids" : ""); int old = GamePrefs.best(this, id() + "." + kind);
         more = whole && game.score.n == 1 ? bestLine(kind, game.score.points[0], pointsWord(old)) : null;
-        if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون"));
+        if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون"));
         go(Screen.END); play(QuizSound.FANFARE);
     }
 
@@ -68,7 +69,7 @@ public class MissingWordActivity extends GameActivity {
     @Override protected String placeFor(int i) { return i < names.length ? names[i] : null; }
     @Override protected void onSwitched(String[] seats) {
         if (seats != null) { names = seats; who = cast(seats.length, true); }
-        if (game.phase == MissingWord.Engine.Phase.SHOWN) { if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون")); } else ask();   // the statement in hand is asked again
+        if (game.phase == MissingWord.Engine.Phase.SHOWN) { if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون")); } else ask();   // the statement in hand is asked again
     }
 
     private void go(Screen s) { screen = s; sel = 0; redraw(); }
@@ -101,17 +102,17 @@ public class MissingWordActivity extends GameActivity {
         ask();
     }
     private void ask() {
-        timeUp = false; typed = null; clock.start(MissingWord.SECONDS[chips.picked("time")] * 1000L, System.currentTimeMillis()); go(Screen.ASK);
+        timeUp = false; typed = null; clock.start(MissingWord.SECONDS[chips.picked("time")] * 1000L, System.currentTimeMillis()); effect(GameSounds.FLIP, .5f, game.index > 0 ? 350 : 0); go(Screen.ASK);   // the next statement: a card put down, after the tone of the verdict
         if (onPhones() && game.current() != null) {   // the statement goes to the phone of the team whose turn it is; the others wait
             for (int i = 0; i < phones.room.count(); i++) {
-                if (i == game.turn) phones.room.card(i, GamePhoneRoom.TEXT, "", digits(game.current().text(en)).replace(MissingWord.BLANK, "_____"), S.t("اكتبوا الكلمة الناقصة"), new String[]{S.t("الكلمة")}, null, -1);
-                else phones.room.hold(i, S.t("دور %s", names[game.turn]));
+                if (i == game.turn) phones.room.card(i, GamePhoneRoom.TEXT, "", digits(game.current().text(en)).replace(MissingWord.BLANK, "_____"), S.p("اكتبوا الكلمة الناقصة"), new String[]{S.p("الكلمة")}, null, -1);
+                else phones.room.hold(i, S.p("دور %s", phoneName(names[game.turn])));
             }
         }
     }
     /** the team's phone sent a word: the right one (spellings meet) is marked right at once, any other goes to the host with what was typed */
     private void fromPhone(String word) {
-        typed = word; clock.stop(); game.reveal();
+        typed = word; clock.stop(); game.reveal(); effect(GameSounds.TAP, .4f, 0);
         if (MissingWord.sameWord(word, game.current().word(en))) {
             game.judge(MissingWord.Engine.CORRECT);
             if (game.phase == MissingWord.Engine.Phase.END) end(true); else { play(QuizSound.CHIME); ask(); }
@@ -136,7 +137,7 @@ public class MissingWordActivity extends GameActivity {
                 int v = keyButtons(sel, 2, ok, dx);
                 if (v >= 0) { if (v != sel) { sel = v; redraw(); } return; }
                 if (v == -2) { if (game.hint()) { sel = 0; redraw(); } return; }
-                clock.stop(); game.reveal(); go(Screen.SHOWN);
+                clock.stop(); game.reveal(); effect(GameSounds.FLIP, .5f, 0); go(Screen.SHOWN);
                 return;
             }
             case SHOWN: {
@@ -183,14 +184,15 @@ public class MissingWordActivity extends GameActivity {
         float[] m = middle(one ? count : S.t("دور %s", team), game.score, names, who, game.turn, GamePeople.THINK); float x = m[0], w = m[1];
         TextView c = card(blanked(words, MissingWord.BLANK, word, game.hinted ? it.firstLetter(en) : null, shown), 84, GameLook.CARD, w, 344, 4); root.addView(c, at(w, 344, x, 196)); if (shown) scene.pop(c);
         if (!shown) {
-            long total = MissingWord.SECONDS[chips.picked("time")] * 1000L; bar = new TimeBar(w, 18, scene.box(w, 18, 1920 - x - w, 562), GameLook.soft(GameLook.WORD, 0x66), total); bar.set(timeUp ? 0 : clock.leftMs(System.currentTimeMillis()));
+            long total = MissingWord.SECONDS[chips.picked("time")] * 1000L;   // 0: no time, no bar, the statement waits for OK or the phone
+            if (total > 0) { bar = new TimeBar(w, 18, scene.box(w, 18, 1920 - x - w, 562), GameLook.soft(GameLook.WORD, 0x66), total); bar.set(timeUp ? 0 : clock.leftMs(System.currentTimeMillis())); }
             String line = timeUp ? S.t("خلص الوقت") : onPhones() ? S.t("الكلمة تنكتب في جوال %s", team) : S.t("قولوا الكلمة بصوت عالي");
             root.addView(centered(line, fitLine(line, 56, w), timeUp ? GameLook.LAMP : GameLook.WHITE, true), at(w, 90, x, 596));
-            String[] l = {S.t("اكشف الكلمة"), game.hinted ? S.t("أول حرف ظاهر") : S.t("تلميح بنصف النقاط")};
+            String[] l = {S.t("اكشف الكلمة"), game.hinted ? S.t("أول حرف ظاهر") : S.t("تلميح: أول حرف")};
             pills(l, sel, x, w, 712); if (game.hinted) root.getChildAt(root.getChildCount() - 1).setAlpha(.5f);
             hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), sel == 0 ? S.t("اكشف الكلمة") : S.t("تلميح"), S.t("رجوع"), S.t("إيقاف مؤقت"));
         } else {
-            String line = one ? S.t("قلتوا الكلمة؟ الصح بـ %s نقاط", num(game.worth())) : S.t("جواب %s صح؟ الصح بـ %s نقاط", team, num(game.worth()));
+            String line = one ? S.t("قلتوا الكلمة؟ الصح بنقطة") : S.t("جواب %s صح؟ الصح بنقطة", team);
             root.addView(centered(line, fitLine(line, 56, w), GameLook.WHITE, true), at(w, 90, x, typed == null ? 580 : 556));
             if (typed != null) { String t = S.t("جواب %s: %s", team, typed); root.addView(centered(clip(t, 44, w - 40), 44, GameLook.LAMP, false), at(w, 70, x, 636)); }
             pills(game.canSteal() ? new String[]{S.t("صح"), S.t("خطف %s", names[game.stealer()]), S.t("غلط")} : new String[]{S.t("صح"), S.t("غلط")}, sel, x, w, 712);

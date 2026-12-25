@@ -7,7 +7,6 @@ import android.graphics.Outline;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
-import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -43,18 +42,19 @@ final class TvosHub {
 
     static final String CARDS = "cards", CLEAN = "clean", REMOTE = "remote";
 
-    /** the approved groups; after them the three sections the picture has no place for, so nothing of the settings is without a way in */
+    /** the approved groups; after them the three sections the picture has no place for, so nothing of the settings is without a way in; a row that opens a
+     *  whole section has the section's own name (R-839), and one that opens a part of it names the screen it opens (SettingsActivity.tvosHead) */
     static final Row[] ROWS = {
         new Row(CLEAN, "الوضع البسيط", SettingsHub.SIMPLE, "", false, true, "ساعة وتطبيقاتك، وبس.", "وبضغطة ترجع شاشتك مثل ما كانت."),   // the first of all (4.4, one simple mode)
         new Row(SettingsHub.LOOK, "الشكل", SettingsHub.LOOK, "", true, true, "غيّر شكل الرئيسية والبطاقات والمناظر.", "تشوف التغيير هنا قبل ما تعتمده."),
         new Row(CARDS, "البطاقات", SettingsHub.LOOK, "البطاقة الأولى", false, true, "اختر وش يظهر على الرئيسية.", "المباراة المباشرة والصلاة القريبة تجي أول."),
-        new Row(SettingsHub.PHOTOS, "الصور والمناظر", SettingsHub.PHOTOS, "", false, true, "صورك أو مناظر السعودية ورا الرئيسية.", "وصور شاشة التوقف من هنا."),
+        new Row(SettingsHub.PHOTOS, "صوري والخلفيات", SettingsHub.PHOTOS, "", false, true, "صورك أو مناظر السعودية ورا الرئيسية.", "وصور شاشة التوقف من هنا."),
         new Row(SettingsHub.PRAY, "الصلاة والأذان", SettingsHub.PRAY, "", true, true, "الأذان والمؤذن والتنبيهات.", "ومواقيت مدينتك وطريقة حسابها."),
-        new Row(SettingsHub.CONTENT, "المباريات والأسهم", SettingsHub.CONTENT, "", false, true, "فرقك ودورياتك وأسهمك.", "وتنبيه بداية المباراة والأهداف."),
+        new Row(SettingsHub.CONTENT, "المباريات والأسواق", SettingsHub.CONTENT, "", false, true, "فرقك ودورياتك وأسهمك.", "وتنبيه بداية المباراة والأهداف."),
         new Row(SettingsHub.APPS, "التطبيقات", SettingsHub.APPS, "", false, true, "المفضلة وترتيبها، والتطبيقات المخفية.", "وقفل التطبيقات اللي تبيها."),
-        new Row(SettingsHub.FAMILY, "العائلة والقفل", SettingsHub.FAMILY, "", true, false, "رمز يقفل التطبيقات والإعدادات.", "ووضع الأطفال، والجوالات المسموح لها."),
+        new Row(SettingsHub.FAMILY, "العائلة والجوال", SettingsHub.FAMILY, "", true, false, "رمز يقفل التطبيقات والإعدادات.", "ووضع الأطفال، والجوالات المسموح لها."),
         new Row(REMOTE, "الريموت والأزرار", SettingsHub.APPS, "مركز التحكم", false, false, "الأزرار السريعة فوق الرئيسية.", "وأزرار الريموت وش تفتح."),
-        new Row(SettingsHub.LANG, "اللغة والمدينة", SettingsHub.LANG, "", false, false, "العربية أو الإنجليزية، والأرقام.", "ومدينتك للطقس ومواقيت الصلاة."),
+        new Row(SettingsHub.LANG, "اللغة والموقع", SettingsHub.LANG, "", false, false, "العربية أو الإنجليزية، والأرقام.", "ومدينتك للطقس ومواقيت الصلاة."),
         new Row(SettingsHub.SAVER, "شاشة التوقف", SettingsHub.SAVER, "", true, false, "متى تبدأ، وتصميمها.", "ووش يظهر بجانب الساعة."),
         new Row(SettingsHub.UPDATE, "حول والتحديث", SettingsHub.UPDATE, "", false, false, "الإصدار والتحديث والنسخة الاحتياطية.", "وإرسال تقرير."),
         new Row(SettingsHub.SEARCH, "بحث في الإعدادات", SettingsHub.SEARCH, "", false, false, "اكتب كلمة، مثل: صوت، لون، مدينة.", "وتوصل للصف على طول."),
@@ -126,9 +126,8 @@ final class TvosHub {
         TextView v = text(value, regular, VALUE, 0);
         v.setTextColor(ink(true));
         v.setDuplicateParentStateEnabled(true);
-        v.setSingleLine(true);
-        v.setEllipsize(TextUtils.TruncateAt.END);
-        v.setMaxWidth(px(LIST * 0.5f));
+        v.setMaxWidth(px(LIST * 0.5f));   // a longer one wraps and the row grows (R-836)
+        v.setPadding(0, px(8), 0, px(8));
         LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(-2, -2);
         vp.setMarginStart(px(20));
         card.addView(v, vp);
@@ -190,7 +189,7 @@ final class TvosHub {
     // ---------------------------------------------------------------- the preview
 
     private FrameLayout frame;
-    private ImageView picture;
+    private ImageView picture, mark;
     private TextView head, lines;
     private Bitmap home;   // the home as it was last seen (its own picture, GlassProvider); null: none
     private String shown = "";
@@ -212,8 +211,12 @@ final class TvosHub {
         });
         if (!still) frame.setElevation(px(14));
         picture = new ImageView(c);
+        picture.setScaleType(ImageView.ScaleType.CENTER_CROP);
         picture.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         frame.addView(picture, new FrameLayout.LayoutParams(-1, -1));
+        mark = new ImageView(c);
+        mark.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        frame.addView(mark, new FrameLayout.LayoutParams(px(ICON), px(ICON), Gravity.CENTER));
         side.addView(frame, new LinearLayout.LayoutParams(px(PREVIEW), px(PREVIEW * 9f / 16f)));
         head = text("", medium, HEAD, CouchStyle.TEXT);
         head.setGravity(Gravity.CENTER);
@@ -230,35 +233,30 @@ final class TvosHub {
 
     void words(CharSequence title, CharSequence about) { if (head == null) return; head.setText(title); lines.setText(about); }
 
-    /** a section with no picture of its own: its mark, large, on the same glass */
-    void icon(int res) {
-        if (picture == null) return;
-        shown = "icon";
-        picture.setTag(null);
-        android.graphics.drawable.Drawable d = c.getDrawable(res).mutate();
-        d.setTint(CouchStyle.TEXT);
-        int air = px((PREVIEW * 9f / 16f - ICON) / 2f);
-        picture.setPadding(air, air, air, air);
-        picture.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        picture.setImageDrawable(d);
-    }
-
     interface Asset { void into(ImageView v, String path); }
+
+    /** a row that changes nothing on the home (its lock, the remote, the language): the home stays in the frame, dimmed, with the row's mark over it (R-840:
+     *  the mark alone left the frame looking empty); 0: the picture as it is */
+    void mark(int res) {
+        if (mark == null) return;
+        if (res == 0) { mark.setImageDrawable(null); picture.clearColorFilter(); return; }
+        mark.setImageResource(res);
+        mark.setColorFilter(0xFFFFFFFF);
+        picture.setColorFilter(DIM);
+    }
+    private static final int DIM = 0x8C000000;   // the mark is white in the light look too: it stands on the picture
 
     /** the home as it is: its own last picture, or, before there is one (or after the look changed), the ready look's */
     void home(Asset assets, String preset) {
-        if (home != null) { fill(); if (!"home".equals(shown)) { shown = "home"; picture.setTag(null); picture.setImageBitmap(home); } }
+        if (home != null) { if (!"home".equals(shown)) { shown = "home"; picture.setTag(null); picture.setImageBitmap(home); } }
         else asset(assets, preset);
     }
 
     void asset(Asset assets, String preset) {
         if (picture == null || preset.equals(shown)) return;
-        fill();
         shown = preset;
         assets.into(picture, "presets/" + preset + ".jpg");
     }
-
-    private void fill() { picture.setPadding(0, 0, 0, 0); picture.setScaleType(ImageView.ScaleType.CENTER_CROP); }
 
     void keep(Bitmap b) { home = b; }
     void forget() { shown = ""; if (picture != null) { picture.setTag(null); picture.setImageDrawable(null); } }

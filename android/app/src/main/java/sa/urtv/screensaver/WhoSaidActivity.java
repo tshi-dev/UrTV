@@ -164,7 +164,7 @@ public class WhoSaidActivity extends ChoiceActivity {
     /** the same card for everyone: their own character, the words, the four names; what was chosen stays lit until the answer */
     private void cards() {
         String[] o = options(); int[] a = new int[o.length]; for (int i = 0; i < a.length; i++) a[i] = i;
-        for (int p = 0; p < game.players; p++) phones.room.card(p, GamePhoneRoom.SAY, words(), asked(), game.teams > 0 ? S.t("اختيار أغلب الفريق هو جوابكم") : "", o, a, -1, "{" + phonePerson(p, GamePeople.CALM) + ",\"pk\":1}");
+        for (int p = 0; p < game.players; p++) phones.room.card(p, GamePhoneRoom.SAY, words(), S.both(() -> asked()), game.teams > 0 ? S.p("اختيار أغلب الفريق هو جوابكم") : "", o, a, -1, "{" + phonePerson(p, GamePeople.CALM) + ",\"pk\":1}");
         sent = "ask";
     }
     private int momentBy, momentCard;
@@ -173,9 +173,9 @@ public class WhoSaidActivity extends ChoiceActivity {
         int by = host(); boolean end = screen == Screen.END; String key = screen + ":" + game.index + ":" + by; if (key.equals(sent)) return; sent = key;
         for (int p = 0; p < game.players; p++) {
             int s = game.team[p]; String head, words, note = "";
-            if (end) { head = alone() ? S.t("جاوبت %s من %s", num(right), num(total)) : score.rank(s) == 1 && !score.nobody() ? game.teams > 0 ? S.t("فريقكم الأول") : S.t("أنت الأول") : game.teams > 0 ? S.t("خلصت اللعبة") : S.t("مركزك %s", num(score.rank(s))); words = game.teams > 0 ? S.t("نقاط فريقك: %s", num(score.points[s])) : S.t("نقاطك: %s", num(score.points[s])); }
-            else { head = who(); note = ar(q.item.about); words = game.sideRight(s) ? game.teams > 0 ? S.t("جواب فريقك صح") : S.t("جوابك صح") : game.sideAnswer(s) < 0 ? S.t("ما فيه جواب") : game.teams > 0 ? S.t("فريقك اختار %s", ar(q.options.get(game.sideAnswer(s)))) : S.t("أنت اخترت %s", ar(q.options.get(game.sideAnswer(s)))); }
-            phoneSay(p, head, words, note, p == by ? new String[] {end ? S.t("العب من جديد") : S.t("كمّل")} : null, p == by ? new int[] {GO} : null, p, GamePeople.CALM);
+            if (end) { head = alone() ? S.p("جاوبت %s من %s", num(right), num(total)) : score.rank(s) == 1 && !score.nobody() ? game.teams > 0 ? S.p("فريقكم الأول") : S.p("أنت الأول") : game.teams > 0 ? S.p("خلصت اللعبة") : S.p("مركزك %s", num(score.rank(s))); words = game.teams > 0 ? S.p("نقاط فريقك: %s", num(score.points[s])) : S.p("نقاطك: %s", num(score.points[s])); }
+            else { head = who(); note = ar(q.item.about); words = game.sideRight(s) ? game.teams > 0 ? S.p("جواب فريقك صح") : S.p("جوابك صح") : game.sideAnswer(s) < 0 ? S.p("ما فيه جواب") : game.teams > 0 ? S.p("فريقك اختار %s", ar(q.options.get(game.sideAnswer(s)))) : S.p("أنت اخترت %s", ar(q.options.get(game.sideAnswer(s)))); }
+            phoneSay(p, head, words, note, p == by ? new String[] {end ? S.p("العب من جديد") : S.p("كمّل")} : null, p == by ? new int[] {GO} : null, p, GamePeople.CALM);
         }
         momentBy = by; momentCard = phones.room.stateId(by);
     }
