@@ -33,10 +33,17 @@ check("sweep3 (the owner: «the notification, make it small»): one short line a
       and "nudgeCard.setPadding(dp(10), dp(4), dp(10), dp(4));" in main and "nudgeLater.setPadding(dp(10), dp(4), dp(10), dp(4));" in main)
 check("sweep3: never cut with «…» (the question is short; a longer notice wraps to two lines)",
       "nudgeAsk.setMaxLines(2);" in nudge and "TruncateAt" not in nudge and "nudgeAsk.setEllipsize" not in main and "وين أنت؟ اختر مدينتك عشان الطقس والصلاة" not in main)
-check("sweep3: on the top row, right after the round buttons (16 px at 1080p), its middle on the row's middle, never over the weather line or the clock",
+fit = (HOME / "NudgeFit.java").read_text(encoding="utf-8")
+check("sweep3: on the top row, right after the round buttons (16 px at 1080p), its middle on the row's middle, never over the weather line or the clock, and since R-978 "
+      "never pushed back over the buttons either: what does not fit between them is said shorter or stands under the row (the numbers: home_nudge_test)",
       "static final int NUDGE_CLEAR_PX = 16;" in main and main.count("keepNudgeClear())") == 3
-      and "dx = barLeft ? b[0] + barW + gap - n[0] : b[0] - gap - (n[0] + nudge.getWidth());" in main and "barW = pillBar.getWidth() * pillBar.getScaleX(), barH = pillBar.getHeight() * pillBar.getScaleY();" in main
-      and "dy = b[1] + barH / 2f - (n[1] + nudge.getHeight() / 2f);" in main and "nudge.getViewTreeObserver().addOnPreDrawListener(() -> { nudgeFollows(); return true; });" in main and "dx += Math.min(0f, w[0] - gap - right);" in main)
+      and "dx = barLeft ? (under ? bar[0] : bar[1] + gap) - n[0] : (under ? bar[1] : bar[0] - gap) - (n[0] + nudge.getWidth());" in main
+      and "return new float[] {at[0], at[0] + v.getWidth() * v.getScaleX()};" in main and "float barH = pillBar.getHeight() * pillBar.getScaleY();" in main
+      and "dy = under ? b[1] + barH + gap - n[1] : b[1] + barH / 2f - (n[1] + nudge.getHeight() / 2f);" in main
+      and "nudge.getViewTreeObserver().addOnPreDrawListener(() -> { nudgeFollows(); return true; });" in main
+      and "new View[] {weatherLine, (View) greeting.getParent()}" in main and "NudgeFit.pick(nudgeFit, NudgeFit.room(bar, words, screenW, bar(HomeGrid.EDGE), gap)" in main
+      and "whole <= room ? WHOLE : buttons + words * HALF <= room ? SHORT : said && buttons <= room ? BUTTONS : UNDER" in fit
+      and "dx = Math.min(0f, words[0] - gap - right); else dx = Math.max(0f, words[1] + gap - left);" in main)
 cc = (HOME / "ControlCenter.java").read_text(encoding="utf-8")
 check("sweep2, the control centre: «تخصيص», «شكل اللوحة», «إعادة الترتيب», «تم» are words (no outline at rest), an 8 dp focus fill, never a capsule",
       "static final int WORD_RADIUS = 8;" in cc and "kind == PILL || kind == PRIMARY ? WORD_RADIUS : 12" in cc and "kind == PILL && !f" not in cc
