@@ -54,7 +54,7 @@ public class LiarActivity extends PartyActivity {
     private void withPhones(String[] in) { names = in; who = cast(in.length, true); begin(); }
     /** one remote: the players have the names people wrote, or their numbers; the remote goes round for the secret, the room votes by pointing */
     private void startRemote() { closePhones(); int n = namesCount(); names = playerNames(n); people(n); begin(); }
-    private void people(int n) { who = new int[n][1]; for (int i = 0; i < n; i++) who[i][0] = GamePeople.seat(i); }
+    private void people(int n) { who = GamePeople.cast(chosenFaces("players"), n, 1); }
     private void begin() {
         List<AuthorGame.Prompt> picks = AuthorGame.pick(bank, LiarGame.ROUNDS[chips.picked("rounds")], chips.picked("kids") == 1, new HashSet<>(GamePrefs.recent(this, id())), rnd);
         game = new LiarGame(names.length, picks, rnd); score = new GameScore(names.length); tellMs = LiarGame.TELL_SECONDS[chips.picked("time")] * 1000L; deal();

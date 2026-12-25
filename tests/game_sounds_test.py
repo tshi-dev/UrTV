@@ -36,10 +36,15 @@ check("the four tones too (the clock's tick, a right answer, the end), in every 
       "void tone(boolean on, int which) { if (!on || !front || !may()) return;" in gs and "tones.add(t);" in gs and "return false; } return true; }" in gs.split("private boolean may()")[1].split("\n")[0] and "while (!tones.isEmpty()) tones.poll().release();" in gs.split("private void hush()")[1].split("\n")[0]
       and "        sounds = new GameSounds(this, effects());" in base and "effects().length > 0" not in base and "protected final void play(int which) { if (sounds != null) sounds.tone(sound, which); }" in base
       and [f.name for f in APP.rglob("*.java") if "QuizSound.play(" in f.read_text(encoding="utf-8")] == ["GameSounds.java"] and gs.index("quiet = AdGate.quiet(c);") < gs.index("if (names.length == 0) return;"))
+OLDER = ("KhanatActivity.java", "MissingWordActivity.java", "CharadesActivity.java", "LetterHiveActivity.java", "Word5Activity.java")
 users = {f.name for f in APP.glob("*Activity.java") if "effects()" in f.read_text(encoding="utf-8")} - {"GameActivity.java"}
 QURAN = ("QuranVerseActivity.java", "QuranReciterActivity.java")
-check("who uses them: dominoes, «واحد مو معنا», «الذيب بيننا», «الأسرع», «من قالها؟», the party games and the question games (one place each); no other game names an effect",
-      users == {"DominoActivity.java", "OddOneActivity.java", "NightActivity.java", "QuizActivity.java", "PartyActivity.java", "AskActivity.java", "WhoSaidActivity.java"}, users)
+check("who uses them: dominoes, «واحد مو معنا», «الذيب بيننا», «الأسرع», «من قالها؟», the party games, the question games (one place each) and the five older games (R-928); no other game names an effect",
+      users == {"DominoActivity.java", "OddOneActivity.java", "NightActivity.java", "QuizActivity.java", "PartyActivity.java", "AskActivity.java", "WhoSaidActivity.java"} | set(OLDER), users)
+named = {n: set(re.findall(r"GameSounds\.([A-Z]+)", src(n).split("effects() { return")[1].split(";")[0])) if "effects() { return" in src(n) else set() for n in OLDER}
+used = {n: set(re.findall(r"effect\(GameSounds\.([A-Z]+)", src(n))) for n in OLDER}
+check("R-928: the five older games have a real sound for a clear event, not only tones: a card is put down for what is new, a knock for a phone; each names what it uses and uses what it names",
+      all(named[n] == used[n] and "FLIP" in used[n] for n in OLDER) and all("TAP" in used[n] for n in OLDER if n != "Word5Activity.java"), (named, used))
 ask = src("AskActivity.java")
 check("the Quran games never: they name no effect, and the question games' own list is empty for a quiet game, which the verse game is (no tone either)",
       not any("effect(" in src(n) or "GameSounds" in src(n) for n in QURAN) and "effects() { return quiet() ? new String[0] :" in ask and "protected boolean quiet() { return true; }" in src("QuranVerseActivity.java") and "else sound = false;" in ask and "extends PartyActivity" not in src("QuranReciterActivity.java"))

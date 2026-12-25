@@ -61,7 +61,7 @@ public class EngineGameActivity extends PartyActivity {
         names = in; who = cast(n, true);
         try { eng = new GameEngine(def, def.items, n, teams, rnd, new HashSet<>(recent())); } catch (IllegalArgumentException e) { toast(S.t("قريبًا")); closePhones(); screen = Screen.SETUP; redraw(); return; }
         sideNames = def.score.equals("bank") ? new String[] {S.t("الفريق كله")} : teams > 0 ? teamNames(teams) : names;
-        score = new GameScore(eng.sides); sideWho = new int[eng.sides]; for (int i = 0; i < sideWho.length; i++) sideWho[i] = eng.sides == n ? who[i][0] : GamePeople.seat(i);
+        score = new GameScore(eng.sides); sideWho = GamePeople.table(teams > 0 ? chosenFaces("teams") : null, eng.sides, 0); if (eng.sides == n) for (int i = 0; i < n; i++) sideWho[i] = who[i][0];
         toAsk();
     }
     private List<Integer> recent() { List<Integer> r = new ArrayList<>(); for (String s : GamePrefs.recent(this, id())) { try { r.add(Integer.parseInt(s)); } catch (NumberFormatException ignored) { } } return r; }

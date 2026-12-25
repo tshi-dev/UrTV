@@ -86,7 +86,7 @@ public class OddOneActivity extends GameActivity {
         names = new String[game.players];
         String[] own = phoneNames != null ? phoneNames : playerNames(names.length);   // the phones' own names, else what the people wrote, else «لاعب 1»
         System.arraycopy(own, 0, names, 0, names.length);
-        who = new int[names.length]; for (int i = 0; i < who.length; i++) who[i] = phoneNames != null ? phones.room.look(i) : GamePeople.seat(i);
+        who = GamePeople.table(chosenFaces("players"), names.length, 0); if (phoneNames != null) for (int i = 0; i < who.length; i++) who[i] = phones.room.look(i);
         deal();
     }
     /** the remote goes round: each player's own hand-over; under it waits the talk */

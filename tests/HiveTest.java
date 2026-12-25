@@ -205,6 +205,10 @@ check("board: 25 cells, every neighbour link goes both ways, 56 links in all (5 
         c = cellOf(g, 'د'); g.pick(c); kept = g.question().item.id;
         check("skip: leaving a question from the pause card passes the turn without showing the answer, and the hexagon keeps that same question for whoever picks it next",
             g.skip() && g.turn() == HiveBoard.TEAM_SIDES && g.board.owner[c] == 0 && g.pick(c) && g.question().item.id.equals(kept) && g.canShowOptions());
+        s = new HiveGame.Settings(); s.steal = true; s.seconds = 0;
+        g = game(small, s, 7, "ج"); c = cellOf(g, 'ج'); g.pick(c); now[0] += 24L * 3600 * 1000; g.tick();
+        check("no time (R-926): a day later the question still waits, no time is up, no steal begins and nothing is left to count", !g.timeUp() && g.phase() == HiveGame.Phase.ASK && g.leftMs() == 0 && HiveGame.SECONDS[HiveGame.SECONDS.length - 1] == 0);
+        check("no time (R-926): the round goes on by the host: the answer is shown, the team that said it gets the letter", g.reveal() && g.judge(HiveBoard.TEAM_TOP) && g.board.owner[c] == HiveBoard.TEAM_TOP && g.phase() == HiveGame.Phase.PICK);
         s = new HiveGame.Settings(); s.steal = true; s.seconds = 20; s.alternate = true;
         g = game(small, s, 4, "رز"); c = cellOf(g, 'ر'); g.pick(c); kept = g.question().item.id; g.showOptions();
         now[0] += 20000; g.tick();

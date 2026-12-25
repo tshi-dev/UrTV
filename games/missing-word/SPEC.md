@@ -12,8 +12,8 @@ The TV shows a true statement with a blank. Teams guess in turn; OK reveals.
 
 ## Remote-only flow (default)
 1. Ready screen: chips for النوع (مزيج / حكمة / معلومة / آية), الفرق (1 to 4; default 2), عدد الأسئلة (10), button «ابدأ».
-2. **Turn.** The statement is shown with the blank as a dotted pill sized to the word length. The team has 15 seconds (setting: 10, 15, 30) to say the word aloud. OK reveals the word; two buttons: «صح» (+10) or «خطأ» (0, and with steal on, the next team gets the same blank for +5).
-3. **Hint.** A button «تلميح» (once per question) shows the first letter, costing 5 of the 10 points.
+2. **Turn.** The statement is shown with the blank as a dotted pill sized to the word length. The team has 15 seconds (setting: 10, 15, 30, or no time: then the statement waits for OK or the team's phone) to say the word aloud. OK reveals the word; two buttons: «صح» (one point) or «غلط» (nothing; with steal on, off as it comes, the next team that said the word gets the point).
+3. **Hint.** A button «تلميح» (once per question) shows the first letter. A right word is still one point.
 4. Rounds alternate teams; after the last question the winner screen shows.
 
 ## Phone flow (optional)

@@ -39,6 +39,7 @@ public class Word5Activity extends GameActivity {
     private View[] faces = new View[0];
 
     @Override protected String id() { return "word5"; }
+    @Override protected String[] effects() { return new String[] {GameSounds.FLIP}; }
     @Override protected boolean inPlay() { return screen == Screen.PLAY; }
 
     @Override protected void onCreate(Bundle b) {
@@ -108,7 +109,7 @@ public class Word5Activity extends GameActivity {
         GamePrefs.remember(this, id(), Collections.singletonList(answer.word));
         game = new Word5Game(words, answer.word, Word5Game.TRIES[chips.picked("tries")]);
         keys.set(0); message = ""; shake = false;
-        maybe = ""; more = null; screen = Screen.PLAY;
+        maybe = ""; more = null; screen = Screen.PLAY; effect(GameSounds.FLIP, .5f, 0);
         sendCards();
         redraw();
     }
@@ -154,7 +155,7 @@ public class Word5Activity extends GameActivity {
         Word5Game.Entered e = game.enter();
         if (e == Word5Game.Entered.SHORT) { message = both(() -> S.t("الكلمة خمسة حروف")); play(QuizSound.LOW); refreshLine(); sendLine(); return; }
         if (e == Word5Game.Entered.UNKNOWN) { message = both(() -> S.t("ما نعرف هذي الكلمة")); shake = true; keys.set(Word5Keys.DELETE); play(QuizSound.LOW); sendLine(); }
-        else if (e == Word5Game.Entered.NEXT) { message = ""; keys.set(0); play(QuizSound.CHIME); sendCards(); }
+        else if (e == Word5Game.Entered.NEXT) { message = ""; keys.set(0); effect(GameSounds.FLIP, .5f, 0); sendCards(); }
         else { play(e == Word5Game.Entered.WON ? QuizSound.FANFARE : QuizSound.LOW); ended(); }
         redraw();
     }

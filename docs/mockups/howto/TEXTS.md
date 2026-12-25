@@ -32,11 +32,11 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 **الهدف** جملة ناقصة كلمة: قولوا الكلمة الصحيحة. / A sentence with a word missing: say the word.
 **كيف تلعب**
 1. اختاروا النوع (حكمة ومثل، معلومة) وعدد الفرق والأسئلة والوقت، ثم اضغطوا ابدأ. وتقدر تلعب لحالك وتكسر رقمك. / Choose the kind (sayings, facts), the number of teams, the questions and the time, then Start. You can also play on your own and beat your best.
-2. تطلع جملة وفيها فراغ، والفريق اللي عليه الدور يقول الكلمة قبل ما يخلص الوقت. / A sentence comes up with a blank, and the team whose turn it is says the word before the time runs out.
+2. تطلع جملة وفيها فراغ، والفريق اللي عليه الدور يقول الكلمة قبل ما يخلص الوقت. وتقدرون تلعبون بدون وقت. / A sentence comes up with a blank, and the team whose turn it is says the word before the time runs out. You can also play with no timer.
 3. زر تلميح (مرة لكل سؤال) يبيّن أول حرف، وزر اكشف الكلمة يبيّن الجواب. / The Hint button (once a question) shows the first letter, and Show the word shows the answer.
 4. اللي معه الريموت يختار صح أو غلط، ومع الخطف يجرّب فريق ثاني. / Whoever has the remote marks it right or wrong. With steal on, another team tries.
 **بالجوالات** كل فريق يكتب الكلمة من جواله. الصح ينحسب على طول، وغيره يحكم فيه اللي معه الريموت. / Each team types the word on its phone. A right word counts at once; whoever has the remote judges the rest.
-**النقاط** صح: 10 نقاط، وبعد التلميح 5. الخطف: 5 للفريق اللي خطف. / Right: 10 points, 5 after the hint. Steal: 5 to the team that stole it.
+**النقاط** الجواب الصح بنقطة، حتى بعد التلميح. والغلط ما عليه شيء. والخطف: نقطة للفريق اللي خطف. / A right answer is 1 point, even after the hint. A wrong one costs nothing. Steal: 1 point to the team that stole it.
 **النهاية** بعد آخر سؤال (5 أو 10 أو 15) يفوز الأعلى نقاطًا. / After the last question (5, 10 or 15) the highest score wins.
 
 ## 4. واحد مو معنا (The Odd One Out)
@@ -66,7 +66,7 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 **كيف تلعب**
 1. الفريق الأول يوصّل اليمين باليسار، والثاني يوصّل فوق بتحت. / The first team joins right to left, the second top to bottom.
 2. الفريق اللي عليه الدور يروح بالأسهم لخلية فاضية ويضغط اختيار، ويطلع سؤال جوابه يبدأ بحرف الخلية. / The team whose turn it is moves to a free cell with the arrows and presses OK. A question comes up whose answer starts with the cell's letter.
-3. جاوبوا بصوت عالي. زر خيارات فيه خيارات كلها تبدأ بحرف الخلية، وزر اكشف الجواب يبيّنه. / Answer out loud. The Options button gives choices that all start with the cell's letter, and Show the answer reveals it.
+3. جاوبوا بصوت عالي، بوقت أو بدون وقت. زر خيارات فيه خيارات كلها تبدأ بحرف الخلية، وزر اكشف الجواب يبيّنه. / Answer out loud, with a timer or without. The Options button gives choices that all start with the cell's letter, and Show the answer reveals it.
 4. اختاروا مين جاوب صح، والخلية له. وإذا اخترتوا ما أحد تبقى فاضية. / Pick who was right, and the cell is theirs. If it was nobody, the cell stays free.
 5. من جاوب صح يختار الحرف التالي (أو بالتناوب، حسب الإعداد). / Whoever was right picks the next letter (or by turns, per the setting).
 **بالجوالات** في كل سؤال، أول واحد يضغط الجرس في جواله يجاوب. والجوالات تتوزع على الفريقين بالدور. / On each question, whoever presses the buzzer on their phone first answers. The phones are shared between the two teams in turn.
@@ -178,7 +178,7 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 **النهاية** كل واحد يرسم مرة أو مرتين، ويفوز الأعلى. / Everyone draws once or twice, and the highest score wins.
 
 ## 17. كمّل الآية (Finish the Verse)
-**الهدف** أكمل الآية باختيار تمامها من أربعة. / Complete the verse by picking its ending from four.
+**الهدف** تطلع لكم آية، واختاروا تكملتها من أربعة. / A verse comes up, and you pick its ending from four.
 **كيف تلعب**
 1. اختاروا ريموت واحد أو جوالات، ومن يلعب: لحالي أو فرق أو أفراد. / Pick one remote or phones, and who plays: on your own, teams or individuals.
 2. بريموت واحد السؤال لفريق واحد بالدور: زر اختيار يحدد الجواب، ومرة ثانية يأكده. / With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it.

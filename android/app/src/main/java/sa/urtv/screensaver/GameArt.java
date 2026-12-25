@@ -33,12 +33,12 @@ final class GameArt {
 
     /** one step: a path with its fill and its line, or a word */
     private static final class Step { Path path; Object fill, line; float w; boolean cap, join; float[] dash; String text; float x, y, size, turn; }
-    private static final class Person { int back; List<int[]> tones = new ArrayList<>(); List<Step> edge = new ArrayList<>(); Map<Character, List<Step>> faces = new HashMap<>(); }
+    private static final class Person { int back, skin; List<int[]> tones = new ArrayList<>(); List<Step> edge = new ArrayList<>(); Map<Character, List<Step>> faces = new HashMap<>(); }
     private static final class Weave { float size, turn; List<Step> steps; }
     /** a game's card and big scene */
     static final class Game { int colour, top, low; List<Step> card, front, sign, big; List<Object[]> people = new ArrayList<>(), faces = new ArrayList<>(); }
 
-    private static final class Data { final Map<String, Weave> weaves = new HashMap<>(); final List<Person> people = new ArrayList<>(); }
+    private static final class Data { int[] tones = new int[0]; final Map<String, Weave> weaves = new HashMap<>(); final List<Person> people = new ArrayList<>(); }
     private static final class Places { final Map<String, List<Step>> all = new HashMap<>(); final Map<String, Game> games = new HashMap<>(); List<Step> back; }
 
     private final Context ctx; private final Typeface face; private final long room;
@@ -81,6 +81,11 @@ final class GameArt {
     private static Object tint(Object c, int[] own, int[] tone) { if (c instanceof Integer) for (int i = 0; i < own.length; i++) if (own[i] == (Integer) c) return tone[i]; return c; }
     /** the colour behind a character */
     int back(int who) { Data d = data(); who = GamePeople.who(who); return d == null || who < 0 || who >= d.people.size() ? 0xFF55585E : d.people.get(who).back; }
+
+    /** the character's own skin, 0 for one that has no tones (an animal, the computer) */
+    int skin(int who) { Data d = data(); who = GamePeople.who(who); return d == null || who < 0 || who >= d.people.size() ? 0 : d.people.get(who).skin; }
+    /** the colour of a tone, 1 to GamePeople.TONES */
+    int tone(int i) { Data d = data(); return d == null || i < 1 || i > d.tones.length ? 0xFF55585E : d.tones[i - 1]; }
 
     /** a whole place, its layers one over the other; `flip`: seen from the other side (English); not kept: the screen holds it */
     Bitmap place(int w, int h, boolean flip, boolean solid, String... names) {
@@ -263,12 +268,13 @@ final class GameArt {
     }
     private Data readPeople() {
         Object o = json("people.json"); if (!(o instanceof Map)) return null;
-        Data d = new Data(); Map<?, ?> all = (Map<?, ?>) o;
+        Data d = new Data(); Map<?, ?> all = (Map<?, ?>) o; List<?> tn = (List<?>) all.get("tones"); d.tones = new int[tn.size()]; for (int i = 0; i < d.tones.length; i++) d.tones[i] = parse((String) tn.get(i));
         for (Map.Entry<?, ?> e : ((Map<?, ?>) all.get("pat")).entrySet()) { Map<?, ?> v = (Map<?, ?>) e.getValue(); Weave w = new Weave(); w.size = num(v.get("size")); w.turn = num(v.get("turn")); w.steps = steps(v.get("o")); d.weaves.put((String) e.getKey(), w); }
         for (Object x : (List<?>) all.get("people")) {
             Map<?, ?> v = (Map<?, ?>) x; Person p = new Person(); p.back = parse((String) v.get("b"));
             for (Object y : (List<?>) v.get("sil")) { Step s = new Step(); s.path = path((String) ((List<?>) y).get(0)); s.w = num(((List<?>) y).get(1)); s.fill = s.line = 0xFFFFFDF7; s.cap = s.join = true; p.edge.add(s); }
             if (v.get("k") instanceof List) for (Object row : (List<?>) v.get("k")) { List<?> l = (List<?>) row; int[] c = new int[l.size()]; for (int i = 0; i < c.length; i++) c[i] = parse((String) l.get(i)); p.tones.add(c); }
+            if (p.tones.size() > 1 && v.get("s") instanceof String) p.skin = parse((String) v.get("s"));
             List<Step> own = steps(v.get("o"));
             for (Map.Entry<?, ?> f : ((Map<?, ?>) v.get("e")).entrySet()) { List<Step> l = new ArrayList<>(); for (Object n : (List<?>) f.getValue()) l.add(own.get(((Number) n).intValue())); p.faces.put(((String) f.getKey()).charAt(0), l); }
             d.people.add(p);

@@ -46,7 +46,7 @@ final class GameTurns {
         this.a = a; this.look = look; this.over = over; int n = sides(c); asTeams = c.picked("who") == 1;
         g = new QuizTeams(n, count, qs, timeMs, System::currentTimeMillis); score = new GameScore(g.n);
         names = n == 1 ? new String[] {S.t("أنت")} : asTeams ? a.teamNames(n) : a.playerNames(n);
-        int each = !asTeams ? 1 : n == 2 ? 3 : 2; who = new int[n][each]; for (int i = 0; i < n; i++) for (int k = 0; k < each; k++) who[i][k] = GamePeople.seat(i * each + k);
+        who = GamePeople.cast(n == 1 ? null : a.chosenFaces(asTeams ? "teams" : "players"), n, !asTeams ? 1 : n == 2 ? 3 : 2);
     }
     /** nothing to ask */
     boolean empty() { return g.phase == QuizTeams.Phase.END; }
