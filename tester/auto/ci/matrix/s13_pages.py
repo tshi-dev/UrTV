@@ -17,9 +17,10 @@ HOMES = [
     ("photo-add", ".PhotoAddActivity", ""), ("all-apps", ".AllAppsActivity", ""), ("icon-editor", ".IconEditorActivity", "--es pkg com.android.tv.settings"), ("message", ".MessageActivity", "--es text سلام"),
     ("tilawah", ".tilawah.MainActivity", ""), ("adhan", ".tilawah.AdhanActivity", ""), ("iqama", ".tilawah.IqamaActivity", ""), ("dua", ".tilawah.DuaActivity", ""), ("audio", ".tilawah.AudioActivity", ""),
     ("adhan-volume", ".tilawah.AdhanVolumeActivity", ""), ("prayer-sound", ".tilawah.PrayerSoundActivity", ""), ("quiet", ".tilawah.QuietActivity", ""),
+    ("surahs", ".tilawah.SurahActivity", "--ei reciter 0"), ("quran-player", ".tilawah.PlayerActivity", ""), ("trial", ".setup.TrialActivity", ""), ("zadhm", ".ZadhmActivity", ""),
 ]
 SAVERS = [("start", ".StartActivity", ""), ("hub", ".YourTvHubActivity", ""), ("games-list", ".QuizGamesActivity", ""), ("packs", ".GamePacksActivity", ""), ("photo-packs", ".PhotoPacksActivity", ""), ("leagues", ".LeaguesActivity", ""),
-          ("settings", ".SettingsActivity", "")]
+          ("settings", ".SettingsActivity", ""), ("looks", ".AppearanceActivity", ""), ("look-panel", ".LookPanelActivity", ""), ("takka", ".TakkaActivity", ""), ("update-cover", ".UpdateCover", "")]
 SECTIONS = ("pray", "photos", "look", "saver", "apps", "content", "family", "lang", "update")
 GAMES = ("QuizActivity", "WhoSaidActivity", "CharadesActivity", "DominoActivity", "Word5Activity", "LinkActivity", "NightActivity", "QuranReciterActivity")
 MARKS = re.compile("[«»“”]")
@@ -181,8 +182,28 @@ def short_lists():
         key("BACK", 8)
 
 
+def styles():
+    """the three looks of the home and the settings in each (the owner, 25 December 2026: every page in our design)"""
+    for name, how in (("couch", "--es preset couch"), ("tvos", "--es preset tvos"), ("classic", "--es preset tv")):
+        said = saver(how)
+        if said.startswith("error"):
+            saver(f"--es homelayout {name}")
+        open_home(20)
+        look(f"style-{name}")
+        for i, k in enumerate(("DPAD_UP", "DPAD_UP", "DPAD_DOWN", "DPAD_DOWN", "DPAD_DOWN")):
+            key(k, 8)
+            time.sleep(1.5)
+            look(f"style-{name}-{i}{k[5:].lower()}")
+        one(SAVER, f"style-{name}-settings", ".SettingsActivity")
+        key("DPAD_DOWN", 8)
+        look(f"style-{name}-settings-down")
+        go_home()
+    result("13 the three looks", "INFO", said[:120])
+
+
 def run():
-    part, _, dense = (os.environ.get("CELL_FACTORY", "") or "all").partition("-")   # «pages-160»: a factory that says a low density for its large screen (R-753: the boxes were narrow there)
+    part, *how = (os.environ.get("CELL_FACTORY", "") or "all").split("-")   # «pages-160»: a factory that says a low density for its large screen (R-753: the boxes were narrow there); «pages-light»: in the light look
+    dense = next((x for x in how if x.isdigit()), "")
     if dense:
         out(f"wm density {int(dense)}")
         time.sleep(5)
@@ -196,6 +217,8 @@ def run():
     saver("--es start same")
     if LANG == "en":
         saver("--es lang en")
+    if "light" in how:
+        saver("--es appearance light")
     make_default()
     out(f"am force-stop {HOME}")
     open_home(15)
@@ -215,6 +238,7 @@ def run():
             look(act + "-back", own=False)
             out(f"am force-stop {SAVER}")
         short_lists()
+        styles()
     if part in ("all", "questions"):
         for s in SECTIONS:
             if time.monotonic() - began > 55 * 60:
