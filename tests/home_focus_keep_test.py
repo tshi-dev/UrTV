@@ -29,7 +29,7 @@ check("the first favourite takes the focus only when no app is kept, or the kept
       "else if (!onBar && !dockCards.isEmpty() && (keepPkg == null || cardByPkg.containsKey(keepPkg))) dockCards.get(0).requestFocus();" in show)
 check("R-1023: a question in the bar that has the focus keeps it while the row is built again (read before the row is emptied)",
       "boolean onBar = FocusKeep.bar(nudgeCard != null && (nudgeCard.hasFocus() || nudgeLater.hasFocus()), nudgeIsHome, !cardByPkg.isEmpty());" in show
-      and show.index("FocusKeep.bar(") < show.index("cardByPkg.clear();"))
+      and show.index("FocusKeep.bar(") < show.index("cardByPkg.clear();") and "if (last != null && !onBar) last.requestFocus();" in show)
 grid = main[main.index("    private void addGridRows("):]
 grid = grid[:grid.index("\n    }\n")]
 check("a grid app gets the focus back with its row; a kept app that is gone gives the first favourite, never no focus",

@@ -203,13 +203,15 @@ public final class HomeState {
         }
     }
 
+    public static final long CUTS_MS = ShortStarts.LONG_ENOUGH_MS;   // this long on, a start counts as a good one and the count begins again
+
     /**
      * R-1022: the power was cut just before this start and no key came in that one or this one, on a TV whose home is ours: how often more it must go before the page that gives the TV's
      * own home back comes by itself ({@link ShortStarts}); 0: nothing to say. Reads files: not on the UI thread.
      */
     public static int cutsLeft(Context c) {
         try {
-            if (SystemClock.elapsedRealtime() >= ShortStarts.LONG_ENOUGH_MS || !mayTake(c) || heldStart(c)) return 0;
+            if (SystemClock.elapsedRealtime() >= CUTS_MS || !mayTake(c) || heldStart(c) || HomeDoor.stock(c) == null) return 0;   // no home of the TV's own is on: the words would promise it
             FileStore f = new FileStore(c);
             ShortStarts now = ShortStarts.parse(f.get(ShortStarts.FILE));
             return now.boot == boot(c) && number(f, ShortStarts.OK_FILE) != now.boot ? now.left() : 0;
