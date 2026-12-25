@@ -130,10 +130,10 @@ check("each switch gates its item: the settings screen's style, the panel's row 
       and "if (ctx == null || (!uiSmooth() && !appearanceMoved())) return;" in lc)
 check("…but a change of «الإضاءة» is told to the home at once with the switch off (rc8: appearanceMoved compares what was last told, never told = dark)",
       "private boolean appearanceMoved()" in prefs and 'sp.getString("appearanceTold", "dark")' in prefs and "if (now.equals(told)) return false;" in prefs and "return true;" in prefs.split("private boolean appearanceMoved()")[1].split("}")[0])
-check("…and on the home, the new cards' page waits for its first frame only with «تبديل الشكل بلا وميض» on (the provider's ui_smooth; an older screensaver: off)",
+check("…and on the home, the new cards' page waits for its first frame only with «تبديل الشكل بدون وميض» on (the provider's ui_smooth; an older screensaver: off)",
       '"ui_smooth"' in provider and 'p.uiSmooth() ? "1" : "0"' in provider and "k != null && k.uiSmooth" in au and 'cur.getColumnIndex("ui_smooth")' in snap)
 check("the four switches are rows of «المظهر» with a command each (saver.sh settingsstyle buttons|couch; lookpanelrow, lookundo, smoothlook on|off)",
-      all(f'row("{n}"' in st for n in ("شكل شاشة الإعدادات", "لوحة المظهر على الرئيسية", "زر رجّع الشكل السابق", "تبديل الشكل بلا وميض"))
+      all(f'row("{n}"' in st for n in ("شكل شاشة الإعدادات", "لوحة المظهر على الرئيسية", "زر رجّع الشكل السابق", "تبديل الشكل بدون وميض"))
       and all(f"  {c})" in (ROOT / "optimize/saver.sh").read_text(encoding="utf-8") for c in ("settingsstyle", "lookpanelrow", "lookundo", "smoothlook")))
 
 # ---- LastGood.expire on a JVM: the next read asks again; the answer is kept for peek

@@ -149,7 +149,7 @@ public class CountdownActivity extends MiniPage {
             case 1: return S.t("غداً");
             case 2: return S.t("بعد يومين");
             case 3: return S.t("بعد %s أيام", s);
-            default: return S.t("بعد %s يوماً", s);
+            default: return S.t("بعد %s يوم", s);
         }
     }
 

@@ -49,12 +49,12 @@ public class AudioActivity extends RowScreen {
             @Override public String tagline() { return pick ? S.t("اختر الصوت") : S.t("أدعية وتذكيرات وأذانك الخاص، محفوظة في التلفزيون"); }
             @Override public void rows(List<Row> out) {
                 out.add(Row.head(S.t("إضافة")));
-                out.add(Row.of(S.t("أضف من فلاشة أو التنزيلات"), S.t("يُنسخ الملف إلى التلفزيون ولا يُشغَّل من الفلاشة"), AudioActivity.this::openUsb));
+                out.add(Row.of(S.t("أضف من فلاشة أو التنزيلات"), S.t("ننسخ الملف للتلفزيون، وما نشغّله من الفلاشة"), AudioActivity.this::openUsb));
                 out.add(Row.of(S.t("من الجوال"), S.t("صفحة الجوال، ثم صوتياتي"),
                         () -> toast(S.t("افتح صفحة الجوال من زر الجوال في الشاشة الرئيسية، ثم صوتياتي، واختر الملف"))));
                 List<AudioStore.Item> items = AudioStore.list(AudioActivity.this);
                 boolean big = AudioStore.big(AudioActivity.this);
-                out.add(Row.head(S.t("الملفات: %1$s من %2$s", size(AudioStore.used(AudioActivity.this)), size(AudioRules.totalMax(big)))));
+                out.add(Row.head(items.isEmpty() ? S.t("الملفات") : S.t("الملفات: %1$s من %2$s", size(AudioStore.used(AudioActivity.this)), size(AudioRules.totalMax(big)))));
                 for (AudioStore.Item it : items) {
                     Row r = Row.of(it.name, line(it), () -> { if (pick) hand(it); else openItem(it); });
                     r.onLong(() -> listen(it));
@@ -87,7 +87,7 @@ public class AudioActivity extends RowScreen {
             @Override public String tagline() { return line(it); }
             @Override public void rows(List<Row> out) {
                 out.add(Row.of(S.t("استمع"), S.t("أول ١٥ ثانية"), () -> listen(it)));
-                out.add(Row.of(S.t("استخدمه لأذاني الخاص"), S.t("لكل الصلوات، والفجر إن لم يكن له تسجيل"), () -> use(it, "own")));
+                out.add(Row.of(S.t("استخدمه لأذاني الخاص"), S.t("لكل الصلوات، والفجر إذا ما له تسجيل"), () -> use(it, "own")));
                 out.add(Row.of(S.t("استخدمه لأذان الفجر الخاص"), S.t("للفجر فقط"), () -> use(it, "own_fajr")));
                 String use = AudioUse.of(AudioActivity.this, it.id);
                 if ("own".equals(use) || "own_fajr".equals(use)) out.add(Row.of(S.t("أوقف استخدامه للأذان"), S.t("يرجع الأذان لمؤذنه"), () -> use(it, "none")));
@@ -131,7 +131,7 @@ public class AudioActivity extends RowScreen {
             new android.os.Handler(getMainLooper()).postDelayed(this::stopPreview, 15_000);
         } catch (Exception e) {
             stopPreview();
-            toast(S.t("هذا ليس ملفًا صوتيًا يشتغل على التلفزيون"));
+            toast(S.t("هذا مو ملف صوت يشتغل على التلفزيون"));
         }
     }
 
@@ -171,7 +171,7 @@ public class AudioActivity extends RowScreen {
     private void openFolder(File root, File dir) {
         open(new Page() {
             @Override public String title() { return S.t("أضف من فلاشة أو التنزيلات"); }
-            @Override public String tagline() { return dir.equals(root) ? S.t("يُنسخ الملف إلى التلفزيون ولا يُشغَّل من الفلاشة") : dir.getName(); }
+            @Override public String tagline() { return dir.equals(root) ? S.t("ننسخ الملف للتلفزيون، وما نشغّله من الفلاشة") : dir.getName(); }
             @Override public void rows(List<Row> out) {
                 File[] all = dir.listFiles();
                 if (all == null) all = new File[0];
@@ -184,7 +184,7 @@ public class AudioActivity extends RowScreen {
                 }
                 for (File f : all) {
                     if (!f.isFile() || !AudioRules.listed(f.getName())) continue;
-                    if (f.length() > max) out.add(new Row(false, false, f.getName(), S.t("أكبر من %s: لا يُنسخ", size(max))));
+                    if (f.length() > max) out.add(new Row(false, false, f.getName(), S.t("أكبر من %s: ما ننسخه", size(max))));
                     else out.add(Row.of(f.getName(), size(f.length()), () -> copy(f)));
                     shown++;
                 }
@@ -264,5 +264,7 @@ public class AudioActivity extends RowScreen {
     }
 
     /** a size with the digits of «الأرقام», no «.0» */
-    private static String size(long bytes) { return sa.urtv.home.Digits.of(AudioRules.size(bytes).replace(".0 MB", " MB")); }
+    private static String size(long bytes) { return AudioStore.unit(digits(bytes)); }
+
+    private static String digits(long bytes) { return sa.urtv.home.Digits.of(AudioRules.size(bytes).replace(".0 MB", " MB")); }
 }

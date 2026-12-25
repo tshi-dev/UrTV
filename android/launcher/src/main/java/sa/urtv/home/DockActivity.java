@@ -54,8 +54,7 @@ public class DockActivity extends Activity {
         glass(page.root);   // the glass look: the home's photo, small and blurred once, under its veil
         scroll = page.scroll;
 
-        page.say(S.t("ترتيب المفضلة"), S.t("اختيار على تطبيق لتحريكه بالأسهم (أعلى/أسفل) ثم اختيار لتثبيته. من %s إلى %s تطبيقات.", ar(Dock.MIN),
-            ar(Dock.MAX)));
+        page.say(S.t("ترتيب المفضلة"), S.t("اختيار على تطبيق لتحريكه بالأسهم (أعلى/أسفل) ثم اختيار لتثبيته. وأكثر شي %s تطبيقات.", ar(Dock.MAX)));
         count = text("", 13, "Medium", GOLD);
         page.head.addView(count, Wide.under(this, 12));
         list = page.list;
@@ -251,7 +250,7 @@ public class DockActivity extends Activity {
         row.add(pkg);
         Dock.save(this, InputFav.keepInputs(Dock.saved(this), row, Dock.MAX));
         render(row.size() - 1);
-        toast(S.t("أُضيف %s", apps.get(pkg)));
+        toast(S.t("انضاف %s", apps.get(pkg)));
     }
 
     private void drop() {

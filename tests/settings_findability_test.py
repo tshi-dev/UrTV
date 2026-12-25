@@ -91,7 +91,7 @@ check("deleting a photo: «صوري والخلفيات» ← «احذف صورة
       base.get("احذف صورة", ("",))[0] == "photos" and 'row("احذف صورة"' in st_src and "else pickOwnToDelete(); } });" in st_src)
 check("adding a photo is said where the photos are: «أضف صوري من الجوال» first in «صوري»; an empty «صوري» says the phone, not only the assistant",
       base.get("أضف صوري من الجوال", ("",))[0] == "photos" and base["أضف صوري من الجوال"][2] < base["صوري"][2]
-      and '"لا توجد صور، أضفها من الجوال"' in st_src and "يضيفها مساعدك الذكي" not in st_src)
+      and '"ما فيه صور، أضفها من الجوال"' in st_src and "يضيفها مساعدك الذكي" not in st_src)
 check("the hidden apps: a row by the name the hide message gives («التطبيقات المخفية»), opening the list at once",
       base.get("التطبيقات المخفية", ("",))[0] == "apps" and "openAppsOrder(false, true); } });" in st_src
       and "«التطبيقات المخفية»" in (ROOT / "android/launcher/src/main/java/sa/urtv/home/MainActivity.java").read_text(encoding="utf-8"))

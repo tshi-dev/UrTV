@@ -56,7 +56,7 @@ the whole task, and to say «تم».
 > • المفضلة: أول ٦ تطبيقات من واجهتك الحالية، بنفس الترتيب
 > • بركّب TV Bro (متصفح للتلفزيون) و SmartTube (يوتيوب بدون إعلانات)، مجانيين من GitHub
 > • ما فيه بطاقة في الواجهة الرئيسية، ووقت شاشة التوقف يبقى مثل ما هو، وما أعطّل إضافات TCL الاختيارية
-> • البداية: خلّه مثل ما هو (أو: نظيف، كامل، كنبة، مصلّي، رياضة، للصغار، بسيط)
+> • البداية: خلّه مثل ما هو (أو: كامل، كنبة، مصلّي، رياضة، للصغار، بسيط)
 
 The start («البداية», 4.4 «ابدأ بـ»): once the screensaver is installed, `optimize/saver.sh start KEY` with my answer (`clean`, `full`, `couch`,
 `prayer`, `sport`, `kids`, `simple`), or `same` when I kept it; `install.sh launcher` answers `same` by itself if nothing was said, so the TV

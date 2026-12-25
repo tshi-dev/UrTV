@@ -19,8 +19,8 @@ public final class UpdateText {
 
     /** R-288: what failed, in a plain sentence (the failure screen says it first, the AI assistant line last). One %s: the file's name. */
     public static final String DOWNLOAD_FILE = "تعذّر تنزيل ملف %s", DOWNLOAD = "تعذّر تنزيل ملف التحديث", NETWORK = "التلفزيون غير متصل بالواي فاي أو الإيثرنت",
-            STORAGE = "المساحة ما تكفي على التلفزيون", SIGNATURE = "الملف لا يطابق توقيع التطبيق", OTHER_APP = "الملف ليس للتطبيق المطلوب",
-            UNREADABLE = "تعذّرت قراءة الملف", NOT_NEWER = "الملف ليس أحدث من المثبّت", PERMISSION = "تعذّر فتح شاشة السماح بالتثبيت",
+            STORAGE = "المساحة ما تكفي على التلفزيون", SIGNATURE = "الملف لا يطابق توقيع التطبيق", OTHER_APP = "الملف مو للتطبيق المطلوب",
+            UNREADABLE = "تعذّرت قراءة الملف", NOT_NEWER = "الملف مو أحدث من المثبّت", PERMISSION = "تعذّر فتح شاشة السماح بالتثبيت",
             UNEXPECTED = "صار خطأ وقت التحديث", NOTHING = "ما وصلت ملفات للتحديث", RECORD = "تعذّر حفظ سجل التحديث",
             BLOCKED = "نظام التلفزيون يمنع التثبيت", INSTALLER_REFUSED = "رفض مثبّت أندرويد الملف", CONFLICT = "الملف يتعارض مع نسخة مثبّتة",
             INCOMPATIBLE = "الملف لا يناسب هذا الجهاز";

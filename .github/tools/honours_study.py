@@ -13,7 +13,7 @@ import datetime as dt
 import re
 
 FINAL = {"FT", "AET", "PEN", "MATCH FINISHED", "AOT", "AP"}
-CUPS = {"4480", "4483", "4484", "4490", "4719", "5649"}   # UCL, Copa del Rey, Coupe de France, Nations League, AFC Elite, King Cup
+CUPS = {"4480", "4483", "4484", "4490", "4719", "5649", "5650"}   # UCL, Copa del Rey, Coupe de France, Nations League, AFC Elite, King Cup, Saudi Super Cup
 TABLE_ONLY = {"4346"}   # MLS: the table leader is not the champion
 RECENT = dt.timedelta(days=21)
 FULL_SHARE = 0.9

@@ -2,9 +2,9 @@
 
 <h1 align="center">تلفزيونك · UrTV</h1>
 
-<p align="center" dir="rtl">واجهة رئيسية عربية وشاشة توقف سعودية لتلفزيونات Android TV و Google TV، وتسريع آمن للتلفزيون.<br>تركّبها من التلفزيون نفسه بزر واحد، أو من جوالك أو كمبيوترك.</p>
+<p align="center" dir="rtl"><b>شاشة رئيسية عربية وشاشة توقف لتلفزيونك الأندرويد: تطبيقاتك وصلاتك ومبارياتك وألعاب العائلة.</b><br>مجاني كامل، بدون اشتراك ولا إعلانات مدفوعة، وترجع لشاشتك الأصلية متى ما بغيت.</p>
 
-<p align="center">An Arabic home screen and a Saudi screensaver for Android TV / Google TV, and a safe speed-up.<br>Set it up from the TV itself with one button, or from your phone or computer.</p>
+<p align="center"><b>An Arabic home screen and screensaver for Android TV and Google TV: your apps, prayer times, matches and family games.</b><br>Free, with no subscription and no paid ads. You can go back to your TV's own screen at any time.</p>
 
 <p align="center">
   <a href="https://github.com/tshi-dev/UrTV/releases/latest"><img src="https://img.shields.io/badge/Download-APK-2ea043?style=for-the-badge&logo=android&logoColor=white" alt="Download APK" height="40"></a>
@@ -12,14 +12,17 @@
   <img src="https://img.shields.io/badge/Downloader_code-9378345-c9a227?style=for-the-badge" alt="Downloader code 9378345" height="40">
 </p>
 
+<p align="center" dir="rtl"><b>التركيب من التلفزيون نفسه:</b> ثبّت تطبيق Downloader، اكتب <b>9378345</b>، ثم افتح <b>إعداد تلفزيوني</b> واضغط <b>ابدأ</b>.</p>
+<p align="center"><b>Install from the TV itself:</b> get the Downloader app, type <b>9378345</b>, then open <b>TV setup</b> and press <b>Start</b>.</p>
+
+<p align="center"><a href="#التثبيت-اختر-طريقة">الخطوات بالعربي</a> | <a href="#install-pick-a-way">Steps in English</a></p>
+
 <p align="center">
   <a href="https://github.com/tshi-dev/UrTV/releases/latest"><img src="https://img.shields.io/github/v/release/tshi-dev/UrTV?display_name=release&label=release" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/tshi-dev/UrTV" alt="MIT licence"></a>
   <a href="https://github.com/tshi-dev/UrTV/stargazers"><img src="https://img.shields.io/github/stars/tshi-dev/UrTV?style=flat" alt="Stars"></a>
   <img src="https://img.shields.io/badge/Android_TV-8%2B-3ddc84?logo=android&logoColor=white" alt="Android TV 8 and newer">
 </p>
-
-<p align="center"><a href="#التثبيت-اختر-طريقة">العربية</a> | <a href="#install-pick-a-way">English</a></p>
 
 <p align="center"><img src=".github/screens/before-after-home.jpg" alt="Before: Google TV home. After: the تلفزيونك home screen" width="100%"></p>
 <p align="center"><img src=".github/screens/before-after-screensaver.jpg" alt="Before: the Google screensaver. After: شاشة تلفزيونك" width="100%"></p>
@@ -30,37 +33,38 @@
 
 | الطريقة | تحتاج | المدة |
 |---|---|---|
-| **① التلفزيون وحده** (الأسهل) | التلفزيون والريموت | ١٠–٢٠ دقيقة |
-| **② من جوال** أندرويد أو آيفون | جوال على نفس الواي فاي | مثل الكمبيوتر (الآيفون أبطأ) |
-| **③ من كمبيوتر** | كمبيوتر على نفس الواي فاي ومساعد ذكي | ٤٠ دقيقة |
+| **١. التلفزيون وحده** (الأسهل) | التلفزيون والريموت | من ١٠ إلى ٢٠ دقيقة |
+| **٢. من جوال** أندرويد أو آيفون | جوال على نفس الواي فاي | مثل الكمبيوتر (الآيفون أبطأ) |
+| **٣. من كمبيوتر** | كمبيوتر على نفس الواي فاي ومساعد ذكي | حوالي ٤٠ دقيقة |
 
-> **مهم:** تثبيت التطبيق وحده **ما يخلّيه الشاشة الرئيسية**. اللي يحوّل التلفزيون ويسرّعه هو **الإعداد** (زر «ابدأ» في «إعداد تلفزيوني» أو الأوامر)، وتقدر ترجع كل شي مثل ما كان بأي وقت.
+> **مهم:** تثبيت التطبيق وحده **ما يخلّيه الشاشة الرئيسية**. اللي يحوّل التلفزيون ويخفّفه هو **الإعداد** (زر **ابدأ** في **إعداد تلفزيوني**، أو الأوامر)، وتقدر ترجع كل شي مثل ما كان بأي وقت.
 
-### ① التلفزيون وحده
-1. **فعّل التصحيح:** الإعدادات ← تفضيلات الجهاز ← حول ← اضغط OK على **Build** سبع مرات، ثم **خيارات المطوّر** ← شغّل **تصحيح USB**.
+### ١. التلفزيون وحده
+1. **فعّل التصحيح:** إعدادات التلفزيون ← تفضيلات الجهاز ← حول ← اضغط OK على **Build** سبع مرات، ثم **خيارات المطوّر** ← شغّل **تصحيح USB**.
 2. **ثبّت تطبيق Downloader** من متجر التلفزيون، واكتب فيه الرمز **9378345** ← **تثبيت** (اسمح له بتثبيت التطبيقات لو سألك).
-3. **افتح «إعداد تلفزيوني»** من صف التطبيقات ← علّم المربع واضغط **«ابدأ»**.
-4. التلفزيون يسألك «السماح بتصحيح USB؟» ← **السماح دائماً**. تطلع لك الخطة بأرقام تلفزيونك قبل أي تغيير ← **«ابدأ»**، وخلّه يخلّص (في النص يجرّب الريموت معك دقيقتين، فخلّ الريموت بيدك).
+3. **افتح إعداد تلفزيوني** من تطبيقات التلفزيون، علّم مربع **أوافق** واضغط **ابدأ**. لو تعثّر الإعداد توصلنا تفاصيله ونصلحه، بدون اسمك ولا شبكتك ولا حساباتك. ولو مشى تمام ما يوصلنا شي.
+4. التلفزيون يسألك: السماح بتصحيح USB؟ اختر **السماح دائماً**. بعدها تشوف وش بيتغيّر في تلفزيونك قبل ما يتغيّر شي. اضغط **ابدأ**.
+5. **خلّ الريموت بيدك:** في النص نجرّبه معك دقيقتين، أسهم واختيار وزر الرئيسية. إذا اشتغل صار UrTV شاشتك الرئيسية، وإذا لا ترجع شاشتك الأصلية وحدها.
 
 | الشاشة الأولى | الخطة قبل أي تغيير | النهاية |
 |---|---|---|
-| <img src="docs/shots/setup/after/glass-ar-start.png" alt="«ابدأ»" width="260"> | <img src="docs/shots/setup/after/glass-ar-plan.png" alt="الخطة" width="260"> | <img src="docs/shots/setup/after/glass-ar-done.png" alt="تم" width="260"> |
+| <img src="docs/shots/setup/after/glass-ar-start.png" alt="أول صفحة في الإعداد" width="260"> | <img src="docs/shots/setup/after/glass-ar-plan.png" alt="الخطة قبل أي تغيير" width="260"> | <img src="docs/shots/setup/after/glass-ar-done.png" alt="تلفزيونك جاهز" width="260"> |
 
-### ② من جوال أندرويد أو آيفون
-- **التلفزيون:** فعّل التصحيح مثل الخطوة ١ فوق.
+### ٢. من جوال أندرويد أو آيفون
+- **التلفزيون:** فعّل التصحيح مثل الخطوة الأولى فوق.
 - **أندرويد:** ثبّت **Termux** وشغّل نفس أوامر الكمبيوتر من الجوال.
-- **آيفون / آيباد:** ثبّت **iSH** (أبطأ).
+- **آيفون وآيباد:** ثبّت **iSH**. أبطأ، وما جرّبناه على آيفون حقيقي؛ لو تعثّر معك ركّب من التلفزيون نفسه.
 - الخطوات كاملة: [`docs/PHONE-SETUP.md`](docs/PHONE-SETUP.md).
 
-### ③ من كمبيوتر (مع مساعد ذكي)
-1. **التلفزيون:** فعّل التصحيح مثل الخطوة ١ فوق.
+### ٣. من كمبيوتر (مع مساعد ذكي)
+1. **التلفزيون:** فعّل التصحيح مثل الخطوة الأولى فوق.
 2. **الكمبيوتر**، على نفس الواي فاي، وعليه واحد من هذي:
 
 | **Codex** (OpenAI) | **Claude Code** (Anthropic) |
 |---|---|
 | مجاني بحساب ChatGPT | يحتاج اشتراك Claude Pro (20$ بالشهر) |
 | حمّل تطبيق Codex | حمّل تطبيق Claude ← تبويب **Code** |
-| الموافقات: اختر **«Approve for me»** | الموافقات: **Allow** للمهمة كلها |
+| الموافقات: اختر **Approve for me** | الموافقات: **Allow** للمهمة كلها |
 
 <sub>ويندوز: ركّب Git وPython أول (`winget install --source winget Git.Git Python.Python.3.12`). Gemini CLI مجاني وناس قالوا يشتغل؛ ما جرّبناه.</sub>
 
@@ -68,30 +72,38 @@
 
 > ركّب تلفزيوني من https://github.com/tshi-dev/UrTV: انسخ المستودع واتبع `docs/SETUP-PROMPT.md` خطوة بخطوة. أنت على كمبيوتر متصل بنفس شبكة الواي فاي حقت التلفزيون.
 
+يسألك عن مدينتك وأنديتك، والتلفزيون يسألك السماح مرة، ويطلب منك تجرّب الريموت، والباقي عليه.
+
 ### بعد التثبيت
-- **وش يصير بعد اللصق؟** يسألك عن مدينتك وأنديتك، والتلفزيون يسألك «السماح» مرة، وبعدها خلّه يشتغل.
-- **بترجعه مثل ما كان؟** نعم بأي وقت: زر «تراجع» في «إعداد تلفزيوني»، أو `optimize/reset.sh`.
-- **نزلت نسخة جديدة؟** «تحديث تلفزيوني» من التلفزيون (ضغطة طويلة على أي تطبيق)، وإعداداتك باقية.
-- **تحديث للنظام وقف تطبيقنا؟** أعد الإعداد: «ابدأ» في «إعداد تلفزيوني» أو `optimize/run.sh again`.
+- **نزلت نسخة جديدة؟** الإعدادات ← حول والتحديث ← **تحديث تلفزيوني**، وإعداداتك باقية.
+- **تبي ترجّعه مثل ما كان؟** زر **تراجع** في **إعداد تلفزيوني**، أو `optimize/reset.sh`.
+- **تحديث للتلفزيون وقّف UrTV؟** شغّل الإعداد من جديد: **ابدأ** في **إعداد تلفزيوني**، أو `optimize/run.sh again`.
+- **زر الإعدادات أو يوتيوب ما يشتغل داخل التطبيقات، أو تبي تكتب من جوالك فيها، أو تبي المؤقت يطفي الشاشة؟** ركّب **إضافات تلفزيونك** مرة وحدة: الإعدادات ← التطبيقات والأزرار.
+- **قبل ما تحذف UrTV:** رجّع شاشة تلفزيونك أول، من **تراجع** في **إعداد تلفزيوني**، أو الإعدادات ← التطبيقات والأزرار ← **رجّع واجهة المصنع**. بدونها ممكن يبقى التلفزيون على شاشة سودا.
 
 ## وش فيه
-- **الشاشة الرئيسية «تلفزيونك»:** عربية ونظيفة، مفضلتك، المهام، تلاوة وأذان، والمباريات.
-- **شاشة التوقف:** الساعة والهجري ومواقيت الصلاة والإقامة، ومبارياتك، والطقس، والأسواق، وصور سعودية أو صورك.
-- **تلاوة وأذان:** ٤٢ قارئاً، والإذاعات، والأذان بتوقيت أم القرى (٢١ أذاناً).
-- **«تلفزيونك»:** افتح التطبيق وتدخل الأسواق أو المباريات أو الألعاب أو الإعدادات بضغطة.
-- **٢١ لعبة عائلية:** بالريموت أو بالجوالات: الأسرع، خمس خانات، الكلمة المفقودة، واحد مو معنا، بدون كلام، خلية الحروف، خمّن الكلمة، دومينو، على جبيني، من كاتبها؟، أقرب رقم، واحد يكذب، اقرأ الإيموجي، اربط الكلمات، الذيب بيننا، ارسم وخمّن، كمّل الآية، من القارئ؟، من قالها؟، سباق الحساب، وألغاز المنطق.
-- **المباريات:** من بطاقة المباراة «شاهد المباراة» يفتح UrTV Player عليها، ودوريات أكثر.
-- **الوضع البسيط:** ساعة وتطبيقاتك، وبس. تختار وش يبقى معها (الصلاة القادمة، الطقس، مباراة فريقك)، وبضغطة ترجع شاشتك مثل ما كانت.
-- **توحيد المظهر:** الأزرار والبطاقات وشريط التطبيقات بمادة وحدة في كل شكل.
-- **تخلّص من واجهة المصنع:** تعطيل (ما يحذف) واجهة المصنع بتأكيدين وبضغطة ترجع؛ بعض التلفزيونات ما تعرض سؤال التصحيح لتطبيقنا، وUrTV يشتغل بدونها.
-- **قبل ما تحذف UrTV:** إذا كنت شغّلت «تخلّص من واجهة المصنع» فلا تحذف التطبيق قبل ما ترجّعها (الإعدادات ← التطبيقات ← «رجّع واجهة المصنع»، أو «إعداد تلفزيوني» ثم «تراجع»)، وإلا يبقى التلفزيون بلا شاشة رئيسية وتطلع شاشة سوداء. في الإعدادات صف «قبل ما تحذف التطبيق» يقول لك هذا، وفيه زر الرجوع.
-- **التحكم من الجوال:** صفحة جوال جديدة: ريموت، وكتابة عربية، ورسالة ورسم على الشاشة، وصورك.
-- **تسريع آمن:** يوقف الإعلانات والتتبع بشكل يرجع، وما يلمس AirPlay ولا البث ولا الصوت.
+- **الشاشة الرئيسية:** تطبيقاتك المفضلة، والوقت والتاريخ الهجري، والطقس، وبطاقات تختارها بالصورة: الصلاة، المباريات، الأسهم، الآية، المهام وغيرها.
+- **ثلاث أشكال:** تلفزيونك، أو كنبة بساعتها الكبيرة، أو tvOS ببطاقة وحدة كبيرة. جرّب وارجع، وترتيبك يبقى.
+- **الوضع البسيط:** ضغطة وحدة وتصير شاشتك ساعة وتاريخ وتطبيقاتك، وبس. حلو للوالدين. وضغطة ترجّع كل شي.
+- **شاشة التوقف:** الساعة والهجري، والصلاة الجاية، ومبارياتك، والطقس، والأسواق، فوق صور من السعودية أو صورك أنت.
+- **تلاوة وأذان:** ٤٣ قارئ، وإذاعات القرآن، والأذان بتوقيت مدينتك: ٢١ أذان، وتقدر تختار لكل صلاة أذانها وصوتها.
+- **المباريات:** صفحة لكل دوري ولكل نادي ولكل مباراة: الجولات والترتيب والأبطال وآخر المواجهات، ومتى تبدأ المباراة بالنسبة للصلاة.
+- **٢١ لعبة للعائلة:** بالريموت أو بجوالاتكم: الأسرع، خمس خانات، الكلمة المفقودة، واحد مو معنا، بدون كلام، خلية الحروف، خمّن الكلمة، دومينو، على جبيني، من كاتبها؟، أقرب رقم، واحد يكذب، اقرأ الإيموجي، اربط الكلمات، الذيب بيننا، ارسم وخمّن، كمّل الآية، من القارئ؟، من قالها؟، سباق الحساب، وألغاز المنطق.
+- **جوالك ريموت:** تحكّم واكتب بالعربي، وأرسل رسالة أو رسمة أو صورة للشاشة. ما يشتغل إلا إذا شغّلته أنت.
+- **الرقابة الأبوية:** رمز على التطبيقات اللي تختارها، ووضع للأطفال.
+- **نسخة احتياطية:** احفظ إعداداتك في التلفزيون أو في جوالك، ورجّعها متى ما بغيت، حتى على تلفزيون ثاني.
+- **تلفزيون أخف:** الإعداد يوقف تطبيقات الإعلانات والتتبّع الزايدة وما يحذفها، وما يلمس AirPlay ولا البث من الجوال ولا الصوت.
+- **ما توقف على شاشة سودا:** لو تعطّل شي يصلّح نفسه ويرجع، وإذا تكرر يفتح لك شاشة تلفزيونك الأصلية.
 
-كل ميزة بالتفصيل: [`docs/FEATURES.md`](docs/FEATURES.md). كل إعداد بأمره: [`docs/SETTINGS.md`](docs/SETTINGS.md)
+كل ميزة بالتفصيل: [`docs/FEATURES.md`](docs/FEATURES.md). كل إعداد بأمره: [`docs/SETTINGS.md`](docs/SETTINGS.md). وش الجديد: [`CHANGELOG.md`](CHANGELOG.md).
+
+### بصراحة
+- **الإعلانات:** ما فيه إعلانات مدفوعة. فيه بطاقتين صغار لموقعين: زادهم في تلاوة وفوق الإعدادات، وتكّة في صفحة الألعاب. ما دفع لنا أحد عليها.
+- **وش يطلع من تلفزيونك:** طلبات اللي تشوفه، مثل الطقس والمباريات والأسعار والصور والتلاوات والتحديثات، ومجموع يومي بدون اسم ولا رقم جهاز: كم لعبة انلعبت، وكم مرة طلعت البطاقتين وانفتحت. تطفي المجموع من الإعدادات ← حول والتحديث ← **إحصائية الاستخدام**. التفاصيل: [`docs/COUNTS.md`](docs/COUNTS.md) و[`docs/NETWORK.md`](docs/NETWORK.md).
 
 ## مساعدة
-- **صار شي؟** «أرسل تقرير» في الإعدادات (رمز QR، بدون أي معلومة شخصية)، أو `optimize/share.sh --problem`.
+- **صار شي؟** الإعدادات ← حول والتحديث ← **أرسل تقرير**: كود تمسحه بجوالك، تشوف وش فيه وترسله أنت. ومن الكمبيوتر: `optimize/share.sh --problem`.
+- **الريموت ما يشتغل أو التلفزيون على شاشة سودا؟** [`docs/RESCUE.md`](docs/RESCUE.md): تطبيق صغير من Downloader بالرمز **8042301** يرجّع شاشتك الأصلية.
 - **أسئلة التثبيت بدون كمبيوتر:** [`docs/PHONE-SETUP.md`](docs/PHONE-SETUP.md).
 
 </div>
@@ -100,53 +112,67 @@
 
 | Way | You need | Time |
 |---|---|---|
-| **① The TV alone** (easiest) | the TV and its remote | 10–20 min |
-| **② From a phone**, Android or iPhone | a phone on the same Wi-Fi | like the computer (an iPhone is slower) |
-| **③ From a computer** | a computer on the same Wi-Fi and an AI agent | 40 min |
+| **1. The TV alone** (easiest) | the TV and its remote | 10 to 20 min |
+| **2. From a phone**, Android or iPhone | a phone on the same Wi-Fi | like the computer (an iPhone is slower) |
+| **3. From a computer** | a computer on the same Wi-Fi and an AI agent | about 40 min |
 
-> **Important:** installing the app alone does **not** make it the Home screen. The **setup** («ابدأ» in «إعداد تلفزيوني», or the commands) switches the TV over and speeds it up, and you can put everything back as it was at any time.
+> **Important:** installing the app alone does **not** make it the home screen. The **setup** (**Start** in **Your TV setup**, or the commands) switches the TV over and makes it lighter, and you can put everything back as it was at any time.
 
-The full steps for each way, with pictures, are in [the Arabic guide above](#التثبيت-اختر-طريقة). In short: turn on USB debugging, install the Downloader app and type **9378345**, then open «إعداد تلفزيوني», tick the box and press «ابدأ». From a phone, see [docs/PHONE-SETUP.md](docs/PHONE-SETUP.md). From a computer, paste this into your AI agent:
+### 1. The TV alone
+1. **Turn on debugging:** the TV's Settings → Device Preferences → About → press OK on **Build** seven times, then **Developer options** → **USB debugging**.
+2. **Install the Downloader app** from the TV's store, type **9378345** in it and install (allow it to install apps if it asks).
+3. **Open TV setup** (إعداد تلفزيوني) from the TV's apps, tick **I agree** and press **Start** (ابدأ). The page has an English button. If the setup runs into trouble its details reach us so we can fix it, without your name, network or accounts. A setup that goes well sends nothing.
+4. The TV asks whether to allow USB debugging: choose **Always allow**. You then see what will change on your TV before anything does. Press **Start**.
+5. **Keep the remote in your hand:** half way through we try it with you for two minutes, arrows, OK and Home. If it works, UrTV is your home screen. If not, the TV's own home comes back by itself.
+
+### 2. From a phone
+The full steps, with Termux on Android and iSH on an iPhone, are in [docs/PHONE-SETUP.md](docs/PHONE-SETUP.md). We have not tried iSH on a real iPhone.
+
+### 3. From a computer
+Turn on debugging as above, then paste this into your AI agent (Codex, Claude Code or another one that can run commands):
 
 > Set up my TV with https://github.com/tshi-dev/UrTV: clone it and follow `docs/SETUP-PROMPT.md` step by step. You are on a computer on the same Wi-Fi as the TV.
 
+It asks for your city and clubs, the TV asks you to allow it once and to try the remote, and it does the rest.
+
 ### After installing
-- **What happens after pasting?** It asks your city and clubs, the TV asks «Allow» once, then leave it running.
-- **Put it back as it was?** Yes, any time: «تراجع» in «إعداد تلفزيوني», or `optimize/reset.sh`.
-- **A new version?** «تحديث تلفزيوني» on the TV (long OK on any app); your settings stay.
-- **A system update locked our app out?** Run the setup again: «ابدأ» in «إعداد تلفزيوني» or `optimize/run.sh again`.
+- **A new version?** Settings → About and updates → **Update Your TV**. Your settings stay.
+- **Put it back as it was?** **Undo** in **Your TV setup**, or `optimize/reset.sh`.
+- **A system update stopped UrTV?** Run the setup again: **Start** in **Your TV setup**, or `optimize/run.sh again`.
+- **The Settings or YouTube key does nothing inside apps, you want to type in them from your phone, or you want the sleep timer to turn the screen off?** Install **UrTV Extras** once: Settings → Apps and buttons.
+- **Before you delete UrTV:** bring the TV's own home back first, with **Undo** in **Your TV setup** or Settings → Apps and buttons → **Restore factory home**. Without it the TV can be left on a black screen.
 
 ## What you get
 
 | | | |
 |---|---|---|
 | <img src="docs/screenshots/01-home.jpg" alt="The تلفزيونك home screen" width="100%"> | <img src="docs/screenshots/02-tilawah-reciters.jpg" alt="تلاوة وأذان: the reciters" width="100%"> | <img src="docs/screenshots/03-adhan-times.jpg" alt="Today's prayer times" width="100%"> |
-| **Home screen «تلفزيونك»** | **«تلاوة وأذان»** | **The adhan, Umm al-Qura times** |
+| **The home screen** | **The Quran: 43 reciters** | **The adhan and today's prayer times** |
+| <img src="docs/screenshots/43/home-football.jpg" alt="The home with the day's matches, the prayers and the weather" width="100%"> | <img src="docs/screenshots/43/match-sheet.jpg" alt="A match's page with the prayer times" width="100%"> | <img src="docs/screenshots/43/screensaver.jpg" alt="The screensaver: the clock, the verse of the day, the prayers and the matches" width="100%"> |
+| **The home with the day's matches** | **A match, and when it starts next to the prayers** | **The screensaver** |
 
-- **Home screen:** a clean Arabic launcher: favourites, all apps, tasks, «تلاوة وأذان», the day's matches.
-- **Screensaver:** clock, Hijri date, prayer times and iqama, your teams' matches, weather, markets, over Saudi landscapes or your own photos.
-- **«تلاوة وأذان»:** 42 reciters, live Quran radio, the five adhans at Umm al-Qura times (21 recordings). More: [docs/TILAWAH.md](docs/TILAWAH.md).
-- **«تلفزيونك» (Your TV):** open the app and go into Markets, Matches, Games or Settings in one press.
-- **21 family games**, with the remote or with phones: quizzes, five boxes, the missing word, odd one out, charades, the letter hive, a word game, dominoes, drawing, a wolf among us, who said it, who is the reciter, quick sums, riddles and more.
-- **Matches:** «Watch the match» from a match's card opens UrTV Player on it, with more leagues.
-- **Simple mode:** a clock and your apps, nothing more; you choose what stays with them (the next prayer, the weather, your team's match), and one press brings everything back.
-- **One look:** the buttons, the cards and the apps bar share one material in every look.
-- **Get rid of the factory interface:** turn it off (never delete it) with two confirmations and one press to undo; some TVs do not show the debugging question to our app, and UrTV works without it.
-- **Before you delete UrTV:** if you turned on «Get rid of the factory interface», bring it back first (Settings → Home screen → «Bring back the factory interface», or «TV setup» then «Undo») or the TV is left with no home screen and shows a black screen. The settings row «قبل ما تحذف التطبيق» (Before you delete the app…) says so and has the button.
-- **From the phone:** a redesigned phone page: a remote, Arabic typing, a message or a drawing on the screen, your photos.
-- **Safe speed-up:** ads and tracking off, reversibly; AirPlay, casting and voice are never touched.
+- **Home screen:** your favorite apps, the time with the Hijri date, the weather, and cards you pick by picture: prayers, matches, stocks, a verse, tasks and more.
+- **Three looks:** UrTV's own, Couch with its big clock, or tvOS with one large card at a time. Try one and come back; your arrangement stays.
+- **Simple mode:** one press and the screen is a clock, the date and your apps, nothing more. Good for parents. One press brings everything back.
+- **Screensaver:** the clock and the Hijri date, the next prayer, your teams' matches, the weather and the markets, over photos of Saudi Arabia or your own.
+- **Quran and adhan:** 43 reciters, Quran radio, and the adhan at your city's times: 21 recordings, and each prayer can have its own adhan and volume. More: [docs/TILAWAH.md](docs/TILAWAH.md).
+- **Matches:** a page for every league, club and match: the rounds, the table, past champions, the last meetings, and when the match starts next to the prayers.
+- **21 family games**, with the remote or with your phones: quizzes, charades, dominoes, drawing, a wolf among us, word games, quick sums, riddles and more. Each phone can be in Arabic or English.
+- **Your phone as a remote:** control the TV, type in Arabic, and send a message, a drawing or a photo to the screen. It works only after you turn it on.
+- **Parental controls:** a PIN on the apps you choose, and a kids mode.
+- **Backup:** save your settings on the TV or on your phone, and restore them any time, on another TV too.
+- **A lighter TV:** the setup turns off extra advertising and tracking apps without deleting them. It never touches AirPlay, casting or voice.
+- **No black screen:** if something breaks, UrTV repairs itself and comes back. If it keeps failing, it opens your TV's own home.
 
-Every feature: [docs/FEATURES.md](docs/FEATURES.md) (Arabic). Every setting with its command: [docs/SETTINGS.md](docs/SETTINGS.md)
+Every feature: [docs/FEATURES.md](docs/FEATURES.md) (Arabic). Every setting with its command: [docs/SETTINGS.md](docs/SETTINGS.md). What is new: [CHANGELOG.md](CHANGELOG.md).
 
-### Latest additions
-
-| | | |
-|---|---|---|
-| <img src="docs/screenshots/43/home-football.jpg" alt="The home with the day's matches, the prayers and the weather" width="100%"> | <img src="docs/screenshots/43/match-sheet.jpg" alt="A match's card with «Watch the match» and the prayer timeline" width="100%"> | <img src="docs/screenshots/43/screensaver.jpg" alt="The screensaver: the clock, the verse of the day, the prayers and the matches" width="100%"> |
-| **The home with the day's matches** | **A match's card** | **The screensaver** |
+### In plain words
+- **Ads:** there are no paid ads. Two small cards point to two websites: Zadhm in the Quran page and above the settings, and Takka on the games page. Nobody paid us for them.
+- **What leaves your TV:** requests for what you see, such as the weather, matches, prices, photos, recitations and updates, and one daily total with no name or device number: how many games were played, and how often the two cards were shown and opened. Turn the total off in Settings → About and updates → **Usage counts**. Details: [docs/COUNTS.md](docs/COUNTS.md) and [docs/NETWORK.md](docs/NETWORK.md).
 
 ## Help
-- **Something went wrong?** «أرسل تقرير» in the settings (a QR code, nothing personal), or `optimize/share.sh --problem`.
+- **Something went wrong?** Settings → About and updates → **Send a report**: a code you scan with your phone; you see what is in it and send it yourself. From a computer: `optimize/share.sh --problem`.
+- **The remote does nothing, or the TV is on a black screen?** [docs/RESCUE.md](docs/RESCUE.md): a small app from Downloader, code **8042301**, brings your TV's own home back.
 - **No computer:** [docs/PHONE-SETUP.md](docs/PHONE-SETUP.md) · **Security:** [SECURITY.md](SECURITY.md)
 
 ## For agents and developers

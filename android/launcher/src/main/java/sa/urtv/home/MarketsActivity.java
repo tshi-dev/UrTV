@@ -109,15 +109,18 @@ public class MarketsActivity extends Activity {
     private void paintLive() {
         for (int i = 0; i < liveButtons.size(); i++) {
             TextView t = liveButtons.get(i);
-            boolean chosen = (i == 0) == liveOn;
-            t.setTextColor(t.hasFocus() ? look.onFocus : chosen ? ACCENT : DIM);
+            boolean chosen = (i == 0) == liveOn, late = i == 0 && liveOn && !liveNow();
+            if (i == 0) t.setText(late ? S.t("متأخرة") : S.t("مباشر"));   // R-984: one truth with the line under it: chosen, and the prices are late (the exchange is closed, no internet): the word is not «مباشر», nor green
+            t.setTextColor(t.hasFocus() ? look.onFocus : late ? TEXT : chosen ? ACCENT : DIM);
             t.setBackground(t.hasFocus() ? GlassPaint.focused(this, look, 12) : new ColorDrawable(0));
             android.graphics.drawable.Drawable on = chosen ? getDrawable(R.drawable.ic_on).mutate() : null;
-            if (on != null) { on.setBounds(0, 0, dp(7), dp(22)); on.setTint(t.hasFocus() ? look.onFocus : ACCENT); }
+            if (on != null) { on.setBounds(0, 0, dp(7), dp(22)); on.setTint(t.hasFocus() ? look.onFocus : late ? TEXT : ACCENT); }
             t.setCompoundDrawablesRelative(on, null, null, null);
             t.setCompoundDrawablePadding(dp(8));
         }
     }
+
+    private boolean liveNow() { return liveOn && MarketData.liveFresh(liveOkAt, System.currentTimeMillis()); }
 
     /** live mode keeps the screen awake while the page is in front (our screensaver started over it after 45 s of no key, step 27) */
     private void keepAwake() {
@@ -429,14 +432,17 @@ public class MarketsActivity extends Activity {
         else {
             Calendar k = Calendar.getInstance(ZoneFix.zone(zone()));
             k.setTimeInMillis(live ? liveOkAt : data.updated);
-            String at = clock(k.get(Calendar.HOUR_OF_DAY), k.get(Calendar.MINUTE));
+            String at = stamp(k);
             s.append(live ? S.t("آخر تحديث %s", at) + S.sep() + S.t("مباشر") : liveOn ? S.t("آخر تحديث %s، أسعار متأخرة", at) : S.t("آخر تحديث %s", at) + S.sep() + S.t("غير مباشرة"));
         }
+        if (live != liveNamed) { liveNamed = live; paintLive(); }
         String shown = s.toString();
         if (!shown.equals(lastHeader)) { lastHeader = shown; state.setText(s); }   // a live tick that says the same draws nothing (the minute of «آخر تحديث» is all that changes)
     }
 
     private String lastHeader;
+    /** the switch says «مباشر» as the line does */
+    private boolean liveNamed;
 
     /** Tadawul's trading days, Sunday to Thursday (MarketData.nextOpen is always one of them) */
     private static final String[] DAYS = {S.n("الأحد"), S.n("الاثنين"), S.n("الثلاثاء"), S.n("الأربعاء"), S.n("الخميس")};
@@ -446,6 +452,17 @@ public class MarketsActivity extends Activity {
     }
 
     /** a time of day as the clock setting says: 24 hours, or 12 with ص/م */
+    /** a moment that may not be today: «١٠:٠١ م», «أمس ١٠:٠١ م», «الخميس ١٠:٠١ م» */
+    private String stamp(Calendar k) {
+        String at = clock(k.get(Calendar.HOUR_OF_DAY), k.get(Calendar.MINUTE));
+        int ago = MarketData.daysAgo(k.getTimeInMillis(), System.currentTimeMillis(), k.getTimeZone());
+        if (ago == 0) return at;
+        if (ago == 1) return S.t("أمس %s", at);
+        return ago < 7 ? S.tv(WEEK[k.get(Calendar.DAY_OF_WEEK) - 1]) + " " + at : S.t("قبل أكثر من أسبوع");
+    }
+
+    private static final String[] WEEK = {S.n("الأحد"), S.n("الاثنين"), S.n("الثلاثاء"), S.n("الأربعاء"), S.n("الخميس"), S.n("الجمعة"), S.n("السبت")};
+
     private String clock(int h, int m) {
         String mm = (m < 10 ? "0" : "") + m;
         if (Digits.clock24()) return Digits.of(h + ":" + mm);
@@ -557,7 +574,7 @@ public class MarketsActivity extends Activity {
         br.addView(new MarketChart(this).bar(new float[] {b[0], b[1], b[2]}, new int[] {UP, DIM, DOWN}, 0), sized(-1, 12, 16));
         LinearLayout counts = new LinearLayout(this);
         counts.addView(text(S.t("%s مرتفعة", digits(b[0])), 15, "Medium", UP), new LinearLayout.LayoutParams(0, -2, 1f));
-        TextView same = text(S.t("%s دون تغيير", digits(b[1])), 15, "Regular", DIM);
+        TextView same = text(S.t("%s ثابتة", digits(b[1])), 15, "Regular", DIM);
         same.setGravity(Gravity.CENTER);
         counts.addView(same, new LinearLayout.LayoutParams(0, -2, 1f));
         TextView down = text(S.t("%s منخفضة", digits(b[2])), 15, "Medium", DOWN);
@@ -890,7 +907,7 @@ public class MarketsActivity extends Activity {
         long at = MarketData.fxUpdated(MarketFile.fxText());
         Calendar k = Calendar.getInstance(ZoneFix.zone(zone()));
         k.setTimeInMillis(at);
-        hd.addView(text(at == 0 ? S.t("ما فيه أسعار: نحتاج إنترنت") : S.t("آخر تحديث %s", clock(k.get(Calendar.HOUR_OF_DAY), k.get(Calendar.MINUTE))), 13, "Regular", DIM), new LinearLayout.LayoutParams(-2, -2));
+        hd.addView(text(at == 0 ? S.t("ما فيه أسعار: نحتاج إنترنت") : S.t("آخر تحديث %s", stamp(k)), 13, "Regular", DIM), new LinearLayout.LayoutParams(-2, -2));
         list.addView(hd, wrap());
         for (String code : fxChosen()) {
             LinearLayout r = new LinearLayout(this);
@@ -1166,7 +1183,7 @@ public class MarketsActivity extends Activity {
     }
 
     private View privacyNote() {
-        return text(S.t("تبقى في هذا التلفزيون فقط، ولا تُرسل في أي تقرير ولا تنتقل مع الإعدادات"), 13, "Regular", DIM);
+        return text(S.t("تبقى في هذا التلفزيون بس، وما تنرسل في أي تقرير ولا تنتقل مع الإعدادات"), 13, "Regular", DIM);
     }
 
     /** a total: its name, the amount (null: hidden «••••»), and the percent beside it (NaN: none) */
@@ -1391,7 +1408,7 @@ public class MarketsActivity extends Activity {
                 if (saved) { done.run(); return; }
                 if (!value.equals(this.saved.get(key))) return;   // a later press already replaced it: that one decides, not this refusal
                 if (was == null) this.saved.remove(key); else this.saved.put(key, was);
-                toast(S.t("ما حُفظ: حدّث تطبيق شاشة تلفزيونك"));
+                toast(S.t("ما انحفظ: حدّث تطبيق شاشة تلفزيونك"));
                 undone.run();
             });
         });
@@ -1523,7 +1540,7 @@ public class MarketsActivity extends Activity {
             if (b == null) { missing.setText(Holdings.missing(values[0].toString(), values[1].toString()) == 0 ? S.t("اكتب الكمية") : Holdings.missing(values[0].toString(), values[1].toString()) == 1 ? S.t("اكتب متوسط التكلفة") : S.t("اكتب الكمية ومتوسط التكلفة")); missing.setVisibility(View.VISIBLE); return; }
             List<Holdings.Holding> next = Holdings.put(Portfolio.load(this), code, java.util.Collections.singletonList(b));
             if (next == null) { toast(S.t("المحفظة ممتلئة: %s سهمًا", digits(Holdings.MAX))); return; }
-            if (!Portfolio.save(this, next)) { toast(S.t("ما حُفظ")); return; }
+            if (!Portfolio.save(this, next)) { toast(S.t("ما انحفظ")); return; }
             d.dismiss();
             redraw();
             scroll.post(() -> focusHolding(code));   // after redraw's own scroll: the new holding's row, else «أضف سهمًا» (it landed on «أخفِ المبالغ», step 27)
@@ -1615,7 +1632,7 @@ public class MarketsActivity extends Activity {
             HomeSnapshot.clear(this);
             d.dismiss();
             redraw();
-            toast(S.t("حُذفت المحفظة"));
+            toast(S.t("انحذفت المحفظة"));
         }));
         box.addView(wipe, gap(8));
         d.show();

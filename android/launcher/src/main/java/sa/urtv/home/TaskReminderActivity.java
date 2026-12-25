@@ -89,7 +89,7 @@ public class TaskReminderActivity extends Activity {
             rows[k] = r;
             page.list.addView(r, gap(dp(k == names.length - 1 ? 0 : 8)));
         }
-        TextView hint = text(S.t("◀ ▶ تغيّر القيمة، واختيار يتقدم بها. التغييرات تُحفظ فوراً."), 14, "Regular", DIM);
+        TextView hint = text(S.t("◀ ▶ تغيّر القيمة، واختيار يتقدم بها. والتغييرات تنحفظ على طول."), 14, "Regular", DIM);
         page.head.addView(hint, Wide.under(this, 16));
         page.scroll.setLayoutDirection(Dir.layout(Dir.rtl()));
         setContentView(page.root);

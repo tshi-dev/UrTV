@@ -72,7 +72,10 @@ Ids are TheSportsDB's (`idTeam`, `idLeague`), the same as `assets/shared/teams.j
 - `next`: games not started, not postponed, from 3 hours ago on, soonest first, at most 5. A game in play is in neither list.
 - From the team's side: `home` (true when it plays at home), `vs`/`vsn` the other team's id and English name, `gf` its goals, `ga`
   the other's. Win/draw/loss = compare `gf` and `ga` as numbers.
-- `st`: TheSportsDB's status (`FT`, `AET`, `PEN`, `NS`…). `r`: the round, may be empty. `s`: the season, `2026-2027` (or `2026`).
+- `st`: TheSportsDB's status (`FT`, `AET`, `PEN`, `NS`…). It sometimes stops telling: a game with a score, over 6 hours old, whose status is empty, `ET`,
+  `P` or `AWD` is given as `FT`, `AET`, `PEN`, `FT`, and the store's `was` keeps the source's word. A game that stopped in the middle keeps its word (`1H`,
+  `HT`, `2H`, `Q1`…`Q4`, `OT`…): its score is not the result. **A status that is none of `FT`, `AET`, `PEN`, `AP`, `AOT` on a game more than 4 hours old means
+  «no result»**; no table, form or list of results counts it, and `health.json` lists its id in `stopped`. `r`: the round, may be empty. `s`: the season, `2026-2027` (or `2026`).
 - `id`: TheSportsDB's `idEvent`; an id starting `d:` (`d:2026-09-20:133600:133612`) is a past game imported from openfootball
   (public domain), with no TheSportsDB event behind it: show it, but do not ask TheSportsDB about it. Its time is the local kick-off
   converted to UTC (12:00 local when the source had no time).
@@ -111,7 +114,22 @@ One club, one id: TheSportsDB has a few clubs twice (`SAME_CLUB` in `match_archi
 and when a stored season is read. A season's file also holds the league's play-offs (rounds 0 and above 60): a table counts the matchdays
 alone, each game once (`honours_study.league_games`).
 
+## What a table says, and when there is none (4.4)
+
+- `sports/<league>.json` and `sports/<league>/<season>.json` have `"table": []` for the NBA and the NFL, and for a finished season whose games are not whole
+  (clubs more than 2 games apart, two clubs meeting more often than the season has them meet, a whole club missing: `CLUBS`): then no `champ` either. The
+  results stay. A cup always has `cup`, `{}` when it has neither a round nor whole groups to show; `cup.phase` is left out when its groups are in pieces.
+- `ded` on a row: points taken away from the club, already out of `pts`. By hand in `.github/tools/league_points.json`, each with the page it was read on.
+- Clubs level on points: by the games between them first in `MEETINGS_FIRST` (Italy, Spain, Turkey, Portugal, Morocco, Saudi Arabia, the Emirates), in France
+  after the goal difference, elsewhere goal difference and goals. A league that parts in two after its first stage (Egypt) is given half by half.
+- The Saudi Super Cup (`5650`): the source gives all its games round 0; the archive writes 150 and 200, so its final and winner are known.
+
 ## How the store is kept (for maintainers)
+
+- Games the source has wrong (an awarded score, another club) are corrected in `.github/tools/archive_fixes.json`, by the game's id, with the page that says
+  so. Read off the season's results table; a season's corrections went in only when its whole table then equalled the page's.
+- `again` (after every fixtures and tournaments run): each past game without a final word is asked by its id, at most 60 a run, until the source says its end.
+- One game under two ids, its clubs the other way round on the same day: one copy stays (`Store.twins`).
 
 - Append-only and idempotent: a game is never removed (except seasons past the last 8 of a league, on every run); running again
   with the same input changes nothing. A newer copy replaces an older one unless it is less far on (finished > in play > not started),

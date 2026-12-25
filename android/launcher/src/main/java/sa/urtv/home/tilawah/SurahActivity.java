@@ -27,6 +27,7 @@ public class SurahActivity extends Activity {
     @Override protected void onCreate(Bundle state) {
         setTheme(Ui.theme(this));   // «المظهر»: the look and the light of now, before anything is drawn
         super.onCreate(state);
+        Ui.oneLanguage(this);
         sa.urtv.home.Digits.init(this);   // the screensaver's «الأرقام» setting
         cat = Catalog.get(this);
         int index = getIntent().getIntExtra("reciter", -1);

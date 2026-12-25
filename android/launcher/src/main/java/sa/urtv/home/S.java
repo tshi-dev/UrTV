@@ -94,7 +94,12 @@ public final class S {
         lang = now;
         SharedPreferences sp = c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         sp.edit().putString("lang", now).apply();
+        Runnable r = changed;
+        if (r != null) r.run();
     }
+
+    /** told after the screensaver's answer changed the language (tilawah.Ui.oneLanguage), on the thread that read it */
+    public static volatile Runnable changed;
 
     /**
      * For each Activity's attachBaseContext: with English, an English configuration (values-en resources, a left-to-right default). With

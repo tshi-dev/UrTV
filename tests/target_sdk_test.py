@@ -91,5 +91,5 @@ check("the player asks it when it opens (something was just started), and the Ti
       "NotifyAsk.once(this)" in text(L + "tilawah/PlayerActivity.java") and "POST_NOTIFICATIONS" not in text(L + "tilawah/MainActivity.java"))
 asked = [f.name for f in (ROOT / "android").rglob("*.java") if "POST_NOTIFICATIONS" in f.read_text(encoding="utf-8") and f.name != "NotifyAsk.java"]
 check("nothing else asks for notifications (never at launch)", not asked, asked)
-check("the line has its English", "اسمح بالإشعارات ليظهر ما يُتلى" in text("i18n/en/home.tsv"))
+check("the line has its English", "اسمح بالإشعارات عشان يطلع اسم السورة" in text("i18n/en/home.tsv"))
 sys.exit(1 if failed else 0)

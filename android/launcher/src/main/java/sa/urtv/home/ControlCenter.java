@@ -250,7 +250,7 @@ final class ControlCenter {
         adhan.action = () -> {
             try {
                 sa.urtv.home.tilawah.AdhanPreview.play(act, sa.urtv.home.tilawah.AdhanPreview.prayerOf(next));   // 4.4: that prayer's own muezzin and level (Fajr's for Fajr, today's or tomorrow's)
-                adhan.setValue(S.t("يُسمع الآن"));
+                adhan.setValue(S.t("شغّال الآن"));
             } catch (RuntimeException e) {
                 android.util.Log.w("UrTVControl", "adhan preview failed " + e.getClass().getSimpleName());
             }
@@ -1046,7 +1046,7 @@ final class ControlCenter {
         if (speed != null) {
             speed.cancel();
             speed = null;
-            t.setValue(S.t("أُلغي، اضغط اختيار للبدء"));
+            t.setValue(S.t("وقف القياس، اضغط اختيار ونبدأ"));
             return;
         }
         final SpeedTest test = new SpeedTest();

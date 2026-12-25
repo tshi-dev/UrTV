@@ -61,8 +61,8 @@ check("QA-8: the preview's voice (it reads the place) is picked on a thread; the
 
 # QA-9: «المباريات» hands over the kept follows
 ma = src(HOME / "MatchesActivity.java")
-check("QA-9: «المباريات» hands the kept follows over on a thread", 'new Thread(() -> HomeFollows.sync(syncApp), "follows-sync").start();' in ma
-      and "HomeFollows.sync(this)" not in ma)
+check("QA-9: «المباريات» hands the kept follows over on a thread", ma.index("new Thread(() -> {\n            HomeFollows.sync(syncApp);") < ma.index('"matches-page").start();')
+      and ma.count("HomeFollows.sync(") == 1)   # R-963: on the page's own thread, before the lists are read
 
 # QA-10: the notice bar's file
 due = body(main, "private NoticeRule.Notice dueNotice() {")
@@ -144,7 +144,7 @@ check("QA-12: the first-run language choice tells the screensaver on a thread (t
 mt = src(HOME / "MatchesActivity.java")
 check("QA-12: «المباريات» finds the freshest page on a thread and loads it when it is here",
       '"matches-page").start();' in mt and "final String url = HomePage.fresh(syncApp, HomeCardChoice.matchesUrl(frag, event) + look);" in mt and "web.loadUrl(HomePage.fresh(" not in mt
-      and mt.index("new Thread(() -> {\n            ConfigSnapshot.expire();") < mt.index("ConfigSnapshot.read(syncApp).fragment") < mt.index('"matches-page").start();'))   # R-976: the follows are read on that thread too
+      and mt.index("new Thread(() -> {\n            HomeFollows.sync(syncApp);") < mt.index("            ConfigSnapshot.expire();") < mt.index("ConfigSnapshot.read(syncApp).fragment") < mt.index('"matches-page").start();'))   # R-976: the follows are read on that thread too
 sh = src(HOME / "setup/SetupHook.java")
 check("QA-13: the setup ledger's files are read on a thread at the home's start and at its return (never in onCreate / onResume)",
       '"setup-home-check").start();' in sh and '"setup-home-up").start();' in sh and "homeUpRunning.compareAndSet(false, true)" in sh

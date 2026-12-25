@@ -1,5 +1,5 @@
 """4.4 «إنقاذ تلفزيونك» (UrTV Rescue, android/rescue) and the other ways back with no computer: the plan on a JVM (tests/RescuePlanRun.java), then the app, CI, the
-setup's «قبل ما نبدأ: لو صار شيء» screen, docs/RESCUE.md (the phone route) and the home's own check after a bad boot, read from the source.
+setup's «قبل ما نبدأ: لو صار شي» screen, docs/RESCUE.md (the phone route) and the home's own check after a bad boot, read from the source.
 
     python3 tests/rescue_test.py
 """

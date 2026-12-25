@@ -281,6 +281,14 @@ final class MarketData {
     /** trading days in a week and in a month (Tadawul and New York both trade five days a week) */
     static final int WEEK_DAYS = 5, MONTH_DAYS = 21;
 
+    /** R-993: how many dates ago {@code at} was in this zone: 0 today, 1 yesterday. A time alone, «آخر تحديث ١٠:٠١ م» read at 9 in the morning, says something that has not been yet */
+    static int daysAgo(long at, long now, java.util.TimeZone zone) {
+        java.util.Calendar a = java.util.Calendar.getInstance(zone), b = java.util.Calendar.getInstance(zone);
+        a.setTimeInMillis(at); b.setTimeInMillis(now);
+        for (java.util.Calendar c : new java.util.Calendar[] {a, b}) { c.set(java.util.Calendar.HOUR_OF_DAY, 12); c.set(java.util.Calendar.MINUTE, 0); c.set(java.util.Calendar.SECOND, 0); c.set(java.util.Calendar.MILLISECOND, 0); }
+        return (int) Math.max(0, Math.round((b.getTimeInMillis() - a.getTimeInMillis()) / 86_400_000.0));
+    }
+
     /** One range of a quote: its line, the value it is measured from (the dashed line), its first day (the year's only, else 0) and its last. */
     static final class Range {
         final double[] line;

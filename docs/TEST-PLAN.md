@@ -344,7 +344,7 @@ Install only the branch's home (`adb install -r urtv-home.apk`); the setup downl
 
 | ID | Do | Expect |
 |---|---|---|
-| G1 | «إعداد تلفزيوني» → the start screen | «قبل ما نبدأ: لو صار شيء», three steps, a QR (scan it: docs/RESCUE.md opens), «صوّر هذه الشاشة بجوالك…» |
+| G1 | «إعداد تلفزيوني» → the start screen | «قبل ما نبدأ: لو صار شي», three steps, a QR (scan it: docs/RESCUE.md opens), «صوّر هذه الشاشة بجوالك…» |
 | G2 | «ابدأ» on a Google TV (launcherx) | The home step: if Home already opens UrTV, done; else the line «زر الرئيسية ما زال يفتح الشاشة الأصلية…: نجرّب «إضافات تلفزيونك»…», the add-on installed (Play Protect: «تثبيت على أي حال»), «إضافات تلفزيونك» شغّالة (or «…أطفأناها وشغّلناها من جديد» on a TCL), then «زر الرئيسية يفتح تلفزيونك الآن…». `adb shell dumpsys accessibility \| grep -i ExtrasA11yService` in Bound services; `pm list packages -d` has NO launcherx / setupwraith |
 | G3 | After G2: open YouTube, press Home on the remote (5 times, a few seconds apart) | UrTV every time (Google TV's home may flash first: write down how long) |
 | G4 | The report (QR on the done screen) | «Home: sa.urtv.home/.MainActivity» only if G3 is true; on a TV where it did not work, the stock home's component (never a false pass) |

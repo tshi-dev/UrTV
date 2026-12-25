@@ -44,8 +44,12 @@ final class PrayerTimes {
         final int index;
         final long at;
         final String clock;
-        Next(int index, long at, String clock) { this.index = index; this.at = at; this.clock = clock; }
+        /** R-993: a Friday's Dhuhr, which the home calls «الجمعة» */
+        final boolean friday;
+        Next(int index, long at, String clock, boolean friday) { this.index = index; this.at = at; this.clock = clock; this.friday = friday; }
         String name() { return NAMES[index]; }
+        /** the name a person reads: «الجمعة» on a Friday, as on the home (name() is the key the computer reads) */
+        String shown() { return friday ? sa.urtv.home.S.n("الجمعة") : name(); }
     }
 
     // ---------------------------------------------------------------- the times
@@ -155,7 +159,7 @@ final class PrayerTimes {
                 if (saved != null) t.apply(saved);
             }
             int i = PrayerMath.firstAfter(t.at, PRAYERS, now + aheadMs);
-            if (i >= 0) return new Next(i, t.at[i], t.clock[i]);
+            if (i >= 0) return new Next(i, t.at[i], t.clock[i], i == DHUHR && day.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY);
             day.add(Calendar.DAY_OF_MONTH, 1);
         }
         return null;

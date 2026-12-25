@@ -40,7 +40,7 @@ public final class Wide {
         soft(words);
         words.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {   // words cut at the bottom: the D-pad reaches them and scrolls
             boolean more = v.canScrollVertically(1) || v.canScrollVertically(-1);
-            if (v.isFocusable() != more) v.post(() -> { v.setFocusable(more); v.setVerticalScrollBarEnabled(more); });
+            if (v.isFocusable() != more) v.post(() -> v.setFocusable(more));
         });
         words.setOnFocusChangeListener((v, has) -> v.setBackground(has ? GlassPaint.fill(a, 0, Theme.RADIUS_BUTTON_DP, look.focus) : null));   // the D-pad is on the words: seen
         words.addView(head, new FrameLayout.LayoutParams(-1, -2));

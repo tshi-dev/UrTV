@@ -24,7 +24,10 @@ stub = Path(tmp) / "src/sa/urtv/screensaver"
 stub.mkdir(parents=True)
 (stub / "BuildConfig.java").write_text('package sa.urtv.screensaver; public class BuildConfig { public static final String VERSION_NAME = "t", MARKETING = "4.0", BRANCH = "x"; public static final int VERSION_CODE = 1; }')
 shutil.copy(ROOT / "tests/SaverCardsRun.java", stub / "SaverCardsRun.java")
-r = subprocess.run(["javac", "-nowarn", "-encoding", "UTF-8", "-cp", jar, "-d", tmp + "/out", "-sourcepath", f"{ROOT}/android/app/src/main/java:{tmp}/src", str(stub / "SaverCardsRun.java")], capture_output=True, text=True)
+# compiled against the SDK the apps are built with when it is here (as android_compile.sh does: a cached jar may be an older Android's), run on the cached classes
+sdks = [Path(d) / "platforms/android-34/android.jar" for d in (os.environ.get("ANDROID_HOME"), os.environ.get("ANDROID_SDK_ROOT")) if d]
+sdk = next((str(p) for p in sdks if p.is_file()), jar)
+r = subprocess.run(["javac", "-nowarn", "-encoding", "UTF-8", "-cp", sdk, "-d", tmp + "/out", "-sourcepath", f"{ROOT}/android/app/src/main/java:{tmp}/src", str(stub / "SaverCardsRun.java")], capture_output=True, text=True)
 if r.returncode:
     print("FAIL the saver cards run does not compile\n" + r.stderr[-800:])
     sys.exit(1)
@@ -32,7 +35,7 @@ out = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8"
 lines = [l for l in out.splitlines() if l.startswith(("PASS ", "FAIL "))]
 print("\n".join(lines))
 bad = [l for l in lines if l.startswith("FAIL ")]
-if len(lines) != 38 or bad:
+if len(lines) != 44 or bad:
     print("FAIL every step of the sequence ran and passed", out[-300:])
     sys.exit(1)
 print("ALL PASS")

@@ -1100,7 +1100,8 @@
   #mp-list ul.mpt{flex:1 0 auto;flex-direction:column;flex-wrap:nowrap;margin:0}
   /* R-977: large rows, about ten in sight; the rest by the arrows, the column heads stay on top */
   .mpt li{display:flex;align-items:center;flex:1 0 var(--tr,.7rem);max-height:.86rem;padding:0 .24rem;border-radius:.2rem;font-size:.36rem;line-height:1.1;white-space:nowrap}
-  .mpt li.th{flex:none;height:.5rem;font-size:.26rem;color:var(--fl);position:sticky;top:0}
+  .mpt li.th{flex:none;height:.5rem;font-size:.26rem;color:var(--fl)}
+  .one .mpt li.th{position:sticky;top:0}
   .mpt li.gp{margin-top:.13rem}
   .mpt .rk{width:.62rem;color:var(--fl)}
   .mpt .mv{width:.56rem;font-size:.26rem}
@@ -2725,7 +2726,7 @@ const keepAsking = fn => {
   return go;
 };
 const later = fn => setTimeout(fn, JITTER_MS);   // the same offset for the refresh at midnight
-const fmtAgo = ms => { const p = riyadhParts(new Date(ms)); return 'آخر تحديث ' + fmtTime(p.h, p.mi); };
+const fmtAgo = ms => { const p = riyadhParts(new Date(ms)), d = cityToday(ms); return 'آخر تحديث ' + (d === cityToday() ? '' : fbDayWord(d) + ' ') + fmtTime(p.h, p.mi); };   // R-958 one of another day says which: «آخر تحديث أمس 10:01 م»
 
 // ---------- team names in Arabic ----------
 // 1) built-in table, 2) the Arabic label on Wikidata (cached on the device), 3) transliteration meanwhile
@@ -2838,7 +2839,7 @@ const FINAL = ['FT','AET','PEN','MATCH FINISHED'];
 const CALLED_OFF = /^(MATCH\s+)?(CANC|POSTP|PST|POST$|ABAN|ABD|SUSP|INT$|INTERR|WO$|W\.O|WALK|AWD|AWARD)/i;
 const calledOff = ev => !!ev && (CALLED_OFF.test(String(ev.strStatus || '').trim()) || /^y/i.test(String(ev.strPostponed || '')));
 // the word on a called-off game in a followed team's card
-const offWord = ev => /^(MATCH\s+)?(CANC|AWD|AWARD|WO$|W\.O|WALK)/i.test(String(ev.strStatus || '').trim()) ? 'أُلغيت' : /^(MATCH\s+)?(ABAN|ABD|SUSP|INT)/i.test(String(ev.strStatus || '').trim()) ? 'توقفت' : 'تأجلت';
+const offWord = ev => /^(MATCH\s+)?(CANC|AWD|AWARD|WO$|W\.O|WALK)/i.test(String(ev.strStatus || '').trim()) ? 'ألغيت' : /^(MATCH\s+)?(ABAN|ABD|SUSP|INT)/i.test(String(ev.strStatus || '').trim()) ? 'توقفت' : 'تأجلت';
 // the time is not set yet («TBD»): a date, never a game under way
 const timeTbd = ev => /^(TBD|TIME TO BE DEFINED)$/i.test(String(ev.strStatus || '').trim());
 // how long a game lasts, by sport, before it counts as over without a final status
@@ -2897,6 +2898,7 @@ function archLoad(path){
   return c.p = fetchData(u, 12000).then(r => r.ok ? r.json() : r.status === 404 ? null : (lost = true, c.j)).catch(() => (lost = true, c.j)).then(j => {
     c.j = j && typeof j === 'object' && (j.v === 1 || !u.startsWith(ARCH_BASE)) ? j : null;   // a failed ask keeps the copy it had
     c.at = Date.now() - (lost ? 14 * 60000 : 0); c.p = null;
+    if(c.j && c.j.table && /\/sports\/(4387|4391)[./]/.test(u)) c.j.table = [];   // R-964 the archive has a part of the NBA's and the NFL's games: a table of them, at 3 points a win, was false
     if(c.j && u === ARCH_BASE + 'index.json' && c.j.leagues) Object.entries(c.j.leagues).forEach(([id, l]) => { if(l && l.ar && !CONFIG.leagueNames[id]) CONFIG.leagueNames[id] = plNm(l).slice(0, 60); });
     return c.j;
   });
@@ -6303,11 +6305,11 @@ const FB_W = {
   placeN:'المركز %s', inLg:'%s في %s', lastTitle:'آخر بطولة: %s %s', nextGame:'المباراة القادمة', last5:'آخر خمس مباريات',
   tCols:'النادي|لعب|فاز|تعادل|خسر|له|عليه|الفارق|نقاط|آخر خمس', fWords:'فوز|تعادل|خسارة', fSay:'آخر خمس مباريات: %s', qvLine:'المركز %s، %s، لعب %s', qvCounts:'فاز %s، تعادل %s، خسر %s، له %s، عليه %s', qvPage:'صفحة النادي', qvH2h:'المواجهات', qvOn:'أضف لفرقي', qvOff:'شيل من فرقي',
   qvHint:'أعلى وأسفل: النادي الذي فوقه وتحته، رجوع: الجدول', tAll:'الكل', tLive:'مع المباريات الجارية', tHome:'على أرضه', tAway:'خارج أرضه',
-  zones:{acle:'دوري أبطال آسيا للنخبة', acl2:'دوري أبطال آسيا %s', ucl:'دوري أبطال أوروبا', uel:'الدوري الأوروبي', uecl:'دوري المؤتمر الأوروبي', po:'الملحق', down:'منطقة الهبوط'},
+  zones:{acle:'دوري أبطال آسيا للنخبة', acl2:'دوري أبطال آسيا %s', ucl:'دوري أبطال أوروبا', uel:'الدوري الأوروبي', uecl:'دوري المؤتمر الأوروبي', po:'الملحق', down:'منطقة الهبوط'}, qual:'التصفيات', ded:'انخصم منه %s', tbd:'الساعة لاحقًا',
   myLeagues:'دورياتي', add:'أضف دوريًا أو فريقًا', manage:'إعدادات فرقي', noTeams:'ما تتابع فريقًا بعد', noLeagues:'ما تتابع دوريًا بعد', allLands:'كل الدول',
   lgTeams:'فرق هذا الدوري', lgOpen:'الترتيب والنتائج', followedL:'انضاف %s لدورياتك', unfollowedL:'شلنا %s من دورياتك', on:'متابَع', find:'ابحث عن فريق', found:'نتائج البحث', typeName:'اكتب اسم الفريق', full:'وصلت للحد: ٨ دوريات', fullL:'الحد ٢٤ دوري عشان يبقى التلفزيون سريع. شيل دوري وأضف غيره', fullT:'الحد ٤٠ فريق عشان يبقى التلفزيون سريع. شيل فريق وأضف غيره', fullT20:'وصلت للحد: ٢٠ فريقًا',
   warnL:'أكثر من ٨ ممكن يبطّئ التلفزيون إذا كان ضعيف. زر اختيار مرة ثانية يضيف، ورجوع يلغي', warnT:'أكثر من ٢٠ ممكن يبطّئ التلفزيون إذا كان ضعيف. زر اختيار مرة ثانية يضيف، ورجوع يلغي', choose:'اختر دوريًا',
-  h2hSum:'%s: %s %s فوز، %s تعادل، %s %s', h2h1:'آخر مواجهة', h2h2:'آخر مواجهتين', h2hN:'آخر %s مواجهات',
+  h2hW:'فاز %s %s', h2hW1:'فاز %s', h2hD:'تعادل %s', h2hD1:'انتهت بالتعادل', h2h1:'آخر مواجهة', h2h2:'آخر مواجهتين', h2hN:'آخر %s مواجهات',
   marks:'فتخ',
   last:'آخر النتائج', h2h:'المواجهات مع %s', see:'صفحة %s', loading:'جاري التحميل…', noData:'ما فيه شي هنا', followT:'تابع %s', unfollowT:'ألغِ متابعة %s',
 };
@@ -6351,9 +6353,12 @@ const FB_DUR = 110 * 60000;   // a football game with its half-time
 const fbKick = ev => toDate(ev).getTime();
 const fbFollowed = id => CONFIG.teamIds.includes(String(id || ''));
 const fbMine = ev => fbFollowed(ev.idHomeTeam) || fbFollowed(ev.idAwayTeam);
-const fbDone = (ev, now) => FINAL.includes((ev.strStatus || '').toUpperCase()) || now >= fbKick(ev) + durMs(ev);
+// R-1010 the source's «finished» on a game months ahead is not believed: its page said a game of May was over in December
+const fbDone = (ev, now) => (FINAL.includes((ev.strStatus || '').toUpperCase()) && fbKick(ev) < now + DAY_MS) || now >= fbKick(ev) + durMs(ev);
 const fbLive = (ev, now) => now >= fbKick(ev) && !fbDone(ev, now) && !timeTbd(ev);
-const fbScored = ev => ev.intHomeScore != null && ev.intAwayScore != null && ev.intHomeScore !== '' && ev.intAwayScore !== '';
+// R-959 a game the source left half way («2H», «Q1» an hour and a half after its longest end) has no result: that score is not its last one
+const fbStuck = ev => /^(1H|HT|2H|BT|LIVE|OT|Q[1-4])$/i.test(ev.strStatus || '') && Date.now() > fbKick(ev) + durMs(ev) + 5400000;
+const fbScored = ev => ev.intHomeScore != null && ev.intAwayScore != null && ev.intHomeScore !== '' && ev.intAwayScore !== '' && !fbStuck(ev);
 function fbGames(){
   // a game the league's file has is read from its copy (a team's own may differ and won: «فرقك» was lost)
   // (matchEvents reads each game from the copy further on, fresher(): a followed team's live minute is no longer undone by the 6-hourly file)
@@ -6410,7 +6415,16 @@ const fbTeam = (ev, side) => {
   return `<span class="ftm${fbFollowed(id) ? ' me' : ''}">${crestImg(ev, side) || '<span class="crgap"></span>'}<span class="nm">${esc(nbName(fbNm(ev, side)))}</span></span>`;
 };
 const fbMarkChip = ev => { const m = markOf(ev); return m ? `<span class="fmk">${esc(m.mark)}</span>` : ''; };
-const fbRoundNo = ev => +ev.intRound > 0 && leagueName(ev) ? fw(FB_W.round, ar(+ev.intRound)) : '';   // no round 0, none when unknown
+// a knockout's rounds by TheSportsDB's numbers (the CI's KO, .github/tools/sports_files.py); R-960 the page said them as they are: the Champions League's final was «الجولة ٢٠٠»
+const SCH_KO = {'128':'دور الـ١٢٨', '64':'دور الـ٦٤', '32':'دور الـ٣٢', '16':'دور الـ١٦', '125':'ربع النهائي', '150':'نصف النهائي', '160':'المركز الثالث', '200':'النهائي'};
+const fbRoundNo = ev => {   // no round 0, none when unknown; 16 and 32 are a cup's rounds and a league's matchdays
+  const n = +ev.intRound, lg = leagueName(ev), all = String(ev.strLeague || '') + ' ' + lg;
+  if(!(n > 0) || !lg) return '';
+  if(n === 400) return FB_W.qual;
+  if(n === 170 || n === 180 || (n === 160 && !/\bcup\b|nations|كأس/i.test(all))) return FB_W.zones.po;
+  if(n > 50 || ((n === 16 || n === 32) && /\bcup\b|champions league|copa|coupe|coppa|pokal|europa|conference|كأس|أبطال/i.test(all))) return SCH_KO[n] || '';
+  return fw(FB_W.round, ar(n));
+};
 const fbRound = ev => fbIso(leagueName(ev)) + (fbRoundNo(ev) ? ' ' + fbRoundNo(ev) : '');   // plain text: the competition, a space, the round
 /* the same as markup: the competition on the line, the round after a gap, smaller and in 70 % ink (no «·» between texts) */
 const fbRoundHtml = ev => esc(fbIso(leagueName(ev))) + (fbRoundNo(ev) ? ' <small class="rd">' + esc(fbRoundNo(ev)) + '</small>' : '');
@@ -6752,7 +6766,7 @@ function mptHtml(g, start){
     + cols.slice(1, 9).map((c, i) => `<span class="${i === 7 ? 'pt' : 'c'}${i === 4 || i === 5 ? ' gfa' : ''}">${esc(c)}</span>`).join('') + `<span class="fo">${esc(cols[9])}</span></li>`
     + g.games.map((x, j) => {
       const r = x.tr, n = j + 1, z = t.zones.find(z => z.from === n), gd = (+r.gf || 0) - (+r.ga || 0), mv = +r.mv || 0;
-      const small = t.champ === r.id ? t.champW : r.lv ? '' : z ? zl(z.k) : '';
+      const small = r.lv ? '' : [t.champ === r.id ? t.champW : z ? zl(z.k) : '', r.ded > 0 && (g.view === 'all') ? fw(FB_W.ded, mpPts(r.ded)) : ''].filter(Boolean).join('، ');   // R-1012 ded: points the league took away, so the row adds up
       return `<li class="tr${j && (z || t.zones.some(z => z.to === n - 1)) ? ' gp' : ''}${fbFollowed(r.id) ? ' mine' : ''}${one && start + j === MP.r ? ' sl' : ''}${mpSel(start + j)}" data-r="${start + j}"><span class="rk">${ar(n)}</span>`
         + (moved ? `<span class="mv ${mv > 0 ? 'up' : 'dn'}">${mv > 0 ? '+' + ar(mv) : mv ? '−' + ar(-mv) : ''}</span>` : '') + `<span class="bd">${mpCr(r.id)}</span><span class="nm"><span>${esc(x.t)}</span>`
         + (r.lv ? `<small class="mpl"><i class="fld"></i>${FB_W.live} ${esc(r.lv)}</small>` : '') + (small ? `<small>${esc(small)}</small>` : '') + '</span>'
@@ -6763,11 +6777,11 @@ function mptHtml(g, start){
 // a table wider than its block (a long name, the large font, a small screen): «له / عليه» go first, then the form shows its last 3; a name still too long is written smaller
 function mptFit(){
   document.querySelectorAll('#mp-list ul.mpt').forEach(u => {
-    u.classList.remove('nga', 'f3');
+    u.classList.remove('nga', 'f3'); u.querySelectorAll('.nm.ln').forEach(n => n.classList.remove('ln'));
     const tight = () => [...u.querySelectorAll('li.tr .nm')].some(n => n.clientWidth < n.scrollWidth);
     if(tight()) u.classList.add('nga');
     if(tight()) u.classList.add('f3');
-    u.querySelectorAll('li.tr .nm').forEach(n => { n.classList.remove('ln'); if(n.clientWidth < n.scrollWidth) n.classList.add('ln'); });
+    u.querySelectorAll('li.tr .nm').forEach(n => { if(n.clientWidth < n.scrollWidth) n.classList.add('ln'); });
   });
   // R-977 (the owner, 25 December 2026: «no need to show all the 18 at once»): the rows are large, and whole rows fill the block
   const L = document.getElementById('mp-list'), U = L.querySelectorAll('ul.mpt'), rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
@@ -6778,10 +6792,12 @@ function mptFit(){
   const room = (L.clientHeight - (U[0].getBoundingClientRect().top - L.getBoundingClientRect().top + L.scrollTop) - U[0].firstChild.offsetHeight) / rem - .15;   // .15: one zone's gap
   U[0].style.setProperty('--tr', Math.max(.7, room / Math.max(1, Math.floor(room / .7))).toFixed(3) + 'rem');
 }
-// «آخر ٥ مواجهات: الهلال ٣ فوز، ١ تعادل، النصر ١»
+// «آخر ٥ مواجهات: فاز الهلال ٣، تعادل ١، فاز النصر ١»; what did not happen is not said, and one meeting has no count (R-958)
 function h2hLine(ev){
   const h = String(ev.idHomeTeam), a = String(ev.idAwayTeam), r = h2hOf(h, a);
-  return r ? fw(FB_W.h2hSum, r.n === 1 ? FB_W.h2h1 : r.n === 2 ? FB_W.h2h2 : fw(FB_W.h2hN, ar(r.n)), fbNm(ev, 'Home'), ar(r.a), ar(r.d), fbNm(ev, 'Away'), ar(r.b)) : '';
+  if(!r) return '';
+  const one = r.n === 1, won = (s, n) => !n ? '' : one ? fw(FB_W.h2hW1, fbNm(ev, s)) : fw(FB_W.h2hW, fbNm(ev, s), ar(n));
+  return (one ? FB_W.h2h1 : r.n === 2 ? FB_W.h2h2 : fw(FB_W.h2hN, ar(r.n))) + ': ' + [won('Home', r.a), !r.d ? '' : one ? FB_W.h2hD1 : fw(FB_W.h2hD, ar(r.d)), won('Away', r.b)].filter(Boolean).join('، ');
 }
 // …the page's own: the file asked when not answered for 15 minutes, the page drawn again when it answers
 function archWant(path){
@@ -6888,10 +6904,25 @@ function mpRender(){
     + (g.foot ? `<div class="mpsrc">${esc(g.foot)}</div>` : '') + '</section>').join('') : `<div class="fnone">${esc(V.empty || FB_W.noData)}</div>`);
   MP.zone = z;
   fillCrests(root);
-  mptFit(); mpFit(); mpScroll(L);
+  mpTop(); mptFit(); mpFit(); mpSmall(L.querySelectorAll('.mtm .nm,.mpg b,.pg-5 span,.pg-k strong,.pg-b .tm,.pg-x .o')); mpScroll(L);
   const q = E('mp-q');
   if(q){ if(at === 'days' && document.activeElement !== q){ q.value = MP.q || ''; q.focus(); } else if(at !== 'days') q.blur(); }
   mpQvRender();
+}
+// R-965 a name wider than its place (one long word, English, large letters) is written smaller, never over the score or the words beside it
+function mpSmall(all){
+  [...all].map(x => { if(x.style.fontSize) x.style.fontSize = ''; return x; }).filter(x => x.scrollWidth > x.clientWidth + 1)
+    .forEach(x => { for(let k = 0; k < 6 && x.scrollWidth > x.clientWidth + 1; k++) x.style.fontSize = parseFloat(getComputedStyle(x).fontSize) * .92 + 'px'; });
+  const p = [...all].filter(x => x.parentNode.tagName === 'P'), s = p.map(x => parseFloat(x.style.fontSize)).filter(Boolean);
+  if(s.length) p.forEach(x => { x.style.fontSize = Math.min(...s) + 'px'; });   // the last meetings: one size for all
+}
+function mpTop(){   // the page's name leaves the words beside it their room
+  const h = document.getElementById('mp-h'), u = document.getElementById('mp-days'), bx = document.getElementById('mp-btns');
+  h.style.fontSize = '';
+  const hits = () => { const a = h.firstChild && (r => { r.selectNodeContents(h); return r.getBoundingClientRect(); })(document.createRange()); if(!a) return false;
+    const w = [...u.children].reduce((n, x) => n + x.offsetWidth, 0), over = r => r.width && a.left < r.right + 12 && r.left < a.right + 12 && a.top < r.bottom && r.top < a.bottom;
+    return w > u.clientWidth || (!bx.hidden && [...bx.querySelectorAll('button')].some(b => over(b.getBoundingClientRect()))); };
+  for(let k = 0; k < 9 && hits(); k++) h.style.fontSize = parseFloat(getComputedStyle(h).fontSize) * .92 + 'px';
 }
 // words that do not fit are left out whole, never cut: the wheel's farthest first; on top the ones farthest from the keys, the last word always there
 function mpFit(){
@@ -6911,22 +6942,24 @@ function mpFit(){
 // the list goes by whole lines: the focused one in sight, and a line that would show in part not at all
 function mpScroll(L){
   L.style.paddingBottom = '';
-  const top = L.getBoundingClientRect().top, h = L.clientHeight, els = [...L.querySelectorAll('[data-r],h2,.mpsrc,.fnone')];
+  const top = L.getBoundingClientRect().top, h = L.clientHeight, ths = L.querySelectorAll('.th'), th = ths.length === 1 && ths[0], els = [...L.querySelectorAll('[data-r],h2,.mpsrc,.fnone' + (th ? '' : ',.th'))], hd = x => x.tagName === 'H2' || x.className === 'th';
+  L.classList.toggle('one', !!th);   // R-961 one table's column heads stay on top; several tables (a cup's groups) carry theirs along
   els.forEach(x => { if(x.style.visibility) x.style.visibility = ''; });
   const more_ = on => L.parentNode.classList.toggle('mo', on);
   if(L.scrollHeight <= h + 1){ L.scrollTop = 0; return more_(false); }
-  const y = x => { const r = x.getBoundingClientRect(); return [r.top - top + L.scrollTop, r.bottom - top + L.scrollTop]; }, th = L.querySelector('.th'), pin = th ? th.offsetHeight + (parseFloat(getComputedStyle(L).paddingTop) || 0) : 0;
+  const y = x => { const r = x.getBoundingClientRect(); return [r.top - top + L.scrollTop, r.bottom - top + L.scrollTop]; }, pin = th ? th.offsetHeight + (parseFloat(getComputedStyle(L).paddingTop) || 0) : 0;
   const at = els.map(x => [x].concat(y(x))), f = L.querySelector('[data-r].f') || L.querySelector('[data-r].sl'), lines = [];
-  at.forEach(([x, a]) => { const l = lines[lines.length - 1]; if(x.className === 'mpsrc') return; if(l && l.h){ if(x.tagName !== 'H2') l.h = 0; return; } if(!l || a - l.y > 4) lines.push({y: a, h: x.tagName === 'H2'}); });
+  at.forEach(([x, a]) => { const l = lines[lines.length - 1]; if(x.className === 'mpsrc') return; if(l && l.h){ if(!hd(x)) l.h = 0; return; } if(!l || a - l.y > 4) lines.push({y: a, h: hd(x)}); });
   let s = Math.max(0, lines.findIndex(l => Math.abs(l.y - pin - L.scrollTop) < 6));
   if(f){ const [a, b] = y(f), i = Math.max(0, lines.length - 1 - lines.slice().reverse().findIndex(l => l.y <= a + 2)), nx = th && lines[i + 1], low_ = nx ? nx.y + b - a : b;   // in a table the club before and the one after are in sight too
-    s = Math.min(s, th ? Math.max(0, i - 1) : i); while(s < i && low_ - lines[s].y + pin > h) s++; }
+    s = Math.min(s, th ? Math.max(0, i - 1) : i); while(s < i && low_ - (s ? lines[s].y - pin : 0) > h) s++; }
   else s = 0;
   const want = s ? lines[s].y - pin : 0, more = want + h - L.scrollHeight;
   if(more > 0) L.style.paddingBottom = more + 'px';
   L.scrollTop = want;
   let low = false;
-  at.forEach(([x, a, b], i) => { const next = x.tagName === 'H2' && at[i + 1], end = next ? next[2] : b, out = end > want + h + 2; if(a < want + (s ? pin : 0) - 2 || out) x.style.visibility = 'hidden'; if(out && x.dataset.r) low = true; });
+  at.forEach(([x, a, b], i) => { let n = i; while(hd(at[n][0]) && at[n + 1]) n++;   // a heading goes with the first row under it
+    const end = at[n][2], out = end > want + h + 2; if(a < want + (s ? pin : 0) - 2 || out) x.style.visibility = 'hidden'; if(out && x.dataset.r) low = true; });
   more_(low);
 }
 function mpLine(ev){   // «مع الصلاة»: the prayers around the game on a soft band, the game a bright piece of it
@@ -6987,6 +7020,7 @@ function mpDetailRender(){
     + `<div class="mdl">${done || calledOff(ev) || timeTbd(ev) ? '' : `<div class="mdp"><h2>${FB_W.withPrayer} <small>${esc(live ? '' : fbSentence(ev))}</small></h2>${mpLine(ev)}</div>`}${X.low || (meet ? `<div class="mdv">${esc(meet)}</div>` : '')}</div>`);
   el.hidden = false;
   fillCrests(el);
+  mpSmall(el.querySelectorAll('.pg-l p span,.mdt b,.pg-l .n'));
   mpFixLine(el);
   // a small window: less air, then fewer of the last meetings, never a cut block
   const over = () => el.scrollHeight > el.clientHeight, last = el.querySelectorAll('.pg-l p');
@@ -7054,10 +7088,11 @@ MP_VIEWS.lteams = v => {
   teams.sort((a, b) => a[1].localeCompare(b[1], 'ar'));
   if(name) MP_SAID['l' + v.id] = name;
   teams.forEach(([id, n]) => { if(n) MP_SAID['t' + id] = n; });
-  return {title: name, tabs: [], btns: [mpFollowBtn(v, name), {t: FB_W.lgOpen, act: () => mpGo({k: 'league', id: v.id})}],
+  return {title: name, tabs: [], btns: mpFollowBtn(v, name).concat({t: FB_W.lgOpen, act: () => mpGo({k: 'league', id: v.id})}),
     groups: [{key: 'teams', name: FB_W.lgTeams, games: teams.map(([id, n]) => mpItem(n, fbFollowed(id) ? FB_W.on : '', () => mpGo({k: 'club', id}), id)), none: wait ? FB_W.loading : FB_W.noData}]};
 };
-const mpFollowBtn = (v, name) => ({t: fw(lgFollowed(v.id) ? FB_W.unfollowT : FB_W.followT, name), act: () => mpFollowLeague(v)});
+// R-1011 4.3.8 opens this page too and cannot follow a league from it: no button there, never one that always fails
+const mpFollowBtn = (v, name) => window.UrtvMatches && window.UrtvMatches.followLeague ? [{t: fw(lgFollowed(v.id) ? FB_W.unfollowT : FB_W.followT, name), act: () => mpFollowLeague(v)}] : [];
 // «ابحث عن فريق»: a field on top; the archive's clubs whose Arabic or English name has the words
 MP_VIEWS.find = () => {
   const ix = archWant('index.json'), q = String(MP.q || '').trim().toLowerCase();

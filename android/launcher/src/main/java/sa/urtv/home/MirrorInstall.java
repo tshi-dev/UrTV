@@ -137,7 +137,7 @@ final class MirrorInstall {
         }
         if (!SuggestedApps.mirrorFileOk(a, sha, published, info == null ? null : info.packageName, signers)) {
             f.delete();
-            return S.t("الملف ليس هذا التطبيق، فما ثبّتناه");
+            return S.t("الملف مو لهذا التطبيق، فما ثبّتناه");
         }
         commit(c, f, a.pkg, resultAction);
         return null;

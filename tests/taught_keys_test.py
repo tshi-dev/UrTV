@@ -68,7 +68,7 @@ check("an answer that comes after the screen was left starts nothing, and «stop
       and "|| ask != asks) return;" in teach and teach.count("TEACH.execute(") == 2 and "ask == asks && no == pageNo" in teach)
 check("a taught button's row is known by its numbers, never by the name a person gave it", "row(FocusKey.taught(k[0]), k[2]," in sa and "rowTitle = k[1];" in sa and sa.count("rowTitle != null ? rowTitle") == 2)
 check("ten seconds, Back leaves, nothing came is said as it is and changes nothing", "SECONDS = 10" in teach and "k == KeyEvent.KEYCODE_BACK" in teach
-      and "وما تغيّر أي شيء." in teach and "setTaught" not in teach[teach.index("private void nothing()"):teach.index("private void came(")])
+      and "وما تغيّر أي شي." in teach and "setTaught" not in teach[teach.index("private void nothing()"):teach.index("private void came(")])
 check("without the add-on it goes on, and says «على الشاشة الرئيسية فقط»", "كمّل بدونها" in teach and "يشتغل على الشاشة الرئيسية فقط" in teach)
 rows = sa[sa.index('row("إضافات تلفزيونك"'):sa.index('row("علّم زر جديد"') + 200]
 check("«أزرار الريموت» on every TV: the add-on, the known buttons, the taught ones, then «علّم زر جديد»",

@@ -386,7 +386,7 @@ if [ "$what" = extras ]; then
 fi
 
 if [ "$what" = addon ]; then
-  echo "للشخص: بعد لحظات ممكن تطلع على التلفزيون رسالة من Play Protect («يطلب بيانات حساسة»)؛ إذا طلعت اضغط «تثبيت على أي حال» (Install anyway). الإضافة تعرف أي تطبيق قدامك فقط ولا ترسل شيئاً."
+  echo "للشخص: بعد لحظات ممكن تطلع على التلفزيون رسالة من Play Protect («يطلب بيانات حساسة»)؛ إذا طلعت اضغط «تثبيت على أي حال» (Install anyway). الإضافة تعرف أي تطبيق قدامك فقط ولا ترسل شي."
   push_install urtv-extras.apk sa.urtv.extras
   echo "«إضافات تلفزيونك» is installed. Turn its service on: optimize/dock.sh extras-setup"
 fi

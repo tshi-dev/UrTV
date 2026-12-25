@@ -43,7 +43,7 @@ final class RadioFault {
     /** 4.3.1 the line while the station is being brought back: «نحاول نرجّع البث…» and, when we know, why */
     static String retryMessage(Reason r) {
         switch (r) {
-            case NO_INTERNET: return sa.urtv.home.S.t("نحاول نرجّع البث… لا يوجد إنترنت");
+            case NO_INTERNET: return sa.urtv.home.S.t("نحاول نرجّع البث… ما فيه إنترنت");
             case NO_ANSWER: return sa.urtv.home.S.t("نحاول نرجّع البث… المحطة لا تردّ");
             case RETRIES: return sa.urtv.home.S.t("نحاول نرجّع البث… البث يتقطّع");
             default: return sa.urtv.home.S.t("نحاول نرجّع البث…");

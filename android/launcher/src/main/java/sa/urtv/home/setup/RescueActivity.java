@@ -164,7 +164,7 @@ public final class RescueActivity extends Activity {
 
     private void count() {
         String n = String.valueOf(left);
-        state.setText(left <= 2 ? S.t("نفتح الشاشة الأصلية…") : sa.urtv.home.Digits.of(left > 10 ? S.t("إذا ما ضغطت شيء، تفتح الشاشة الأصلية بعد %s ثانية", n) : S.t("إذا ما ضغطت شيء، تفتح الشاشة الأصلية بعد %s ثواني", n)));
+        state.setText(left <= 2 ? S.t("نفتح الشاشة الأصلية…") : sa.urtv.home.Digits.of(left > 10 ? S.t("إذا ما ضغطت شي، تفتح الشاشة الأصلية بعد %s ثانية", n) : S.t("إذا ما ضغطت شي، تفتح الشاشة الأصلية بعد %s ثواني", n)));
         handler.removeCallbacks(tick);
         handler.postDelayed(tick, 1_000);
     }

@@ -77,7 +77,7 @@ const shot = async (p, name) => { if (process.env.SHOTS) await p.screenshot({ pa
 const home = (k, extra = '') => `widget=1&home_panel=${k}&teams=136013${extra}`;
 
 for (const [kind, state, expect] of [
-  ['matchday', 'before', c => /الهلال/.test(c.full) && /النصر/.test(c.full) && /تبدأ بعد/.test(c.full) && /المركز ١، ٣٠ نقطة/.test(c.full) && /الانطلاقة/.test(c.full) && /آخر مواجهتين: الهلال ١ فوز، ١ تعادل/.test(c.full)],
+  ['matchday', 'before', c => /الهلال/.test(c.full) && /النصر/.test(c.full) && /تبدأ بعد/.test(c.full) && /المركز ١، ٣٠ نقطة/.test(c.full) && /الانطلاقة/.test(c.full) && /آخر مواجهتين: فاز الهلال ١، تعادل ١/.test(c.full)],
   ['matchday', 'live', c => /٢ - ١/.test(c.full) && /Salem ١٢، Fahad ٤٥\+٢/.test(c.full) && /Majed ٣٨/.test(c.full) && !/المصدر لا يذكر/.test(c.full)],
   ['matchday', 'after', c => /٣ - ١/.test(c.full) && /انتهت/.test(c.full) && /الهلال الأول بـ٣٠ نقطة/.test(c.full) && /المصدر لا يذكر أسماء الهدّافين لهذه المباراة/.test(c.full)],
   ['livenow', 'live', c => /٢ - ١/.test(c.full) && /الهلال/.test(c.full)],
