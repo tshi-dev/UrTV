@@ -183,7 +183,7 @@ def run():
         go_home()
         time.sleep(4)
         if "RescueActivity" in front():   # nine quick restarts in a row: the home asks first, as it should, and nobody else sets the alarm while it asks. A person presses its first button
-            key(23)
+            key("DPAD_CENTER")
             time.sleep(8)
         say("in front: " + front())
         WANT["method"] = 1
