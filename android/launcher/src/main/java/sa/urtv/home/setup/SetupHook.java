@@ -213,8 +213,16 @@ public final class SetupHook {
     static EndFacts endFacts(Context c) {
         String list = null;
         try { list = android.provider.Settings.Secure.getString(c.getContentResolver(), android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES); } catch (RuntimeException ignored) { }
-        return new EndFacts(oursIsDefault(c), oursWanted(c), extrasBound(c), sa.urtv.home.Extras.installed(c), WatchList.has(list, sa.urtv.home.ExtrasWords.SERVICE),
-            SetupEngine.ledgerNames(new FileStore(c).get(SetupCommunity.LEDGER)).size());
+        return new EndFacts(oursIsDefault(c), oursWanted(c), extrasBound(c), sa.urtv.home.Extras.installed(c), WatchList.has(list, sa.urtv.home.ExtrasWords.SERVICE), stillOff(c));
+    }
+
+    /** how many of the apps we turned off are off now: our list may still name one that is back on (seen after a give-back on Android 9); one this app may not see counts as the list says */
+    private static int stillOff(Context c) {
+        int n = 0;
+        for (String p : SetupEngine.ledgerNames(new FileStore(c).get(SetupCommunity.LEDGER))) {
+            try { if (!c.getPackageManager().getApplicationInfo(p, 0).enabled) n++; } catch (android.content.pm.PackageManager.NameNotFoundException e) { n++; }
+        }
+        return n;
     }
 
     /**
