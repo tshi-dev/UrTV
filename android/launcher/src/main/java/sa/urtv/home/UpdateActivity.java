@@ -110,7 +110,7 @@ public class UpdateActivity extends Activity {
         // the record of an update that replaced the launcher: shown here once, then removed
         UpdateRecords.Outcome o = UpdateRecords.take(new UpdateStore(this), PhoneUpdater.installedCode(this, getPackageName()));
         if (o.kind != UpdateRecords.Kind.NONE) result = o;
-        else if (b == null && preview == null && PhoneUpdater.unasked()) PhoneUpdater.check(this);   // R-1019: whoever opens this page wants the answer, not a button to ask for it
+        else asks = b == null && preview == null;   // R-1019: whoever opens this page wants the answer, not a button to ask for it
     }
 
     @Override
@@ -127,8 +127,12 @@ public class UpdateActivity extends Activity {
             result = null;
             PhoneUpdater.check(this);
         }
+        if (asks && PhoneUpdater.unasked()) PhoneUpdater.check(this);
+        asks = false;
         render();
     }
+
+    private boolean asks;   // opened just now, with no result of an update to show
 
     @Override
     protected void onPause() {
