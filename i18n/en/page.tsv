@@ -299,6 +299,8 @@
 صيام الخميس	Thursday fast
 ست من شوال	Six days of Shawwal
 غدًا	Tomorrow
+بكرة	Tomorrow
+بعد %s	in %s
 بعد يومين	In 2 days
 بعد\u0020	In\u0020
 \u0020أيام	\u0020days
@@ -595,8 +597,8 @@
 تأهيل السبرنت	Sprint qualifying
 التأهيل	Qualifying
 ما للمنتخب مباراة جاية	No coming match for the national team
-المركز %s، %s نقطة	Place %s, %s points
-%s الأول بـ%s نقطة	%s top with %s points
+المركز %s، %s	Place %s, %s
+%s الأول بـ%s	%s top with %s
 بدأت المباراة	Kick-off
 مهمتان	2 tasks
 مهام	tasks
@@ -606,7 +608,7 @@
 ودّع	Out
 مجموع المباراتين	On aggregate
 مرحلة الدوري	League phase
-المركز %s من %s، %s نقطة	%s of %s, %s pts
+المركز %s من %s، %s	%s of %s, %s
 المصدر لا يذكر أسماء الهدّافين لهذه المباراة	The source does not name the scorers for this game
 
 صفحة	page
@@ -631,7 +633,7 @@
 دوري المؤتمر الأوروبي	Conference League
 الملحق	Play-off
 الهبوط	Relegation
-المركز %s، %s نقطة، لعب %s	Place %s, %s points, %s played
+المركز %s، %s، لعب %s	Place %s, %s, %s played
 فاز %s، تعادل %s، خسر %s، له %s، عليه %s	Won %s, drawn %s, lost %s, for %s, against %s
 صفحة النادي	Club page
 أضف لفرقي	Follow
@@ -651,11 +653,10 @@
 الهدّافون %s	Top scorers %s
 البطل	champions
 ما انحسم، افتح الجدول	not decided yet, open the table
-%s نقطة، بفارق %s عن %s	%s pts, %s ahead of %s
-%s نقطة، بالتساوي مع %s	%s pts, level with %s
+%s، بفارق %s عن %s	%s, %s ahead of %s
+%s، بالتساوي مع %s	%s, level with %s
 النهائي %s على %s	final %s against %s
-%s أهداف	%s goals
-%s هدفًا	%s goals
+هدف واحد|هدفين|%s أهداف|%s هدفًا	1 goal|2 goals|%s goals|%s goals
 من أرشيفنا	From our archive
 قبل ذلك	Earlier
 المصدر: نتائج المباريات وويكي بيانات	Source: match results and Wikidata
@@ -666,10 +667,8 @@
 البطولات	Titles
 آخرها %s	latest %s
 هدّاف %s	Top scorer, %s
-لقب واحد	one title
-لقبان	two titles
-%s ألقاب	%s titles
-%s لقبًا	%s titles
+لقب واحد|لقبين|%s ألقاب|%s لقبًا	one title|two titles|%s titles|%s titles
+نقطة وحدة|نقطتين|%s نقاط|%s نقطة	1 point|2 points|%s points|%s points
 %s، آخرها %s	%s, latest %s
 مباراة فريقك	Your team’s match
 العظمى	High
@@ -728,3 +727,30 @@
 نصف النهائي	Semi-final
 المركز الثالث	Third place
 النهائي	Final
+النادي|لعب|فاز|تعادل|خسر|له|عليه|الفارق|نقاط|آخر خمس	Club|P|W|D|L|GF|GA|GD|Pts|Last five
+منطقة الهبوط	Relegation zone
+الرئيسية|المباريات|الترتيب|الأندية|المواسم	Home|Matches|Table|Clubs|Seasons
+موسم %s	%s season
+الترتيب بعد الجولة %s	The table after round %s
+هذا الموسم	This season
+المتصدر %s، %s	Leaders: %s, %s
+البطل %s	Champions: %s
+الهداف %s، %s	Top scorer: %s, %s
+الهدافين	Top scorers
+كل موسم وبطله وهدافه، اختر موسم وتشوف مبارياته وترتيبه	Every season, its champions and top scorer: pick one for its games and table
+آخر الأبطال	Last champions
+آخر بطل	Last champions
+%s ضد %s	%s against %s
+آخر مباراة	Last game
+المباراة الجاية، %s	Next game: %s
+فوز من %s|انتصارات من %s	wins from %s|wins from %s
+نقطة|نقاط|هدف له|أهداف له|هدف عليه|أهداف عليه	points|points|goals for|goals for|goals against|goals against
+فاز|تعادل|خسر	Won|Drawn|Lost
+مباريات موسم %s	Games of the %s season
+المباراة %s من %s	Game %s of %s
+فاز %s	%s won
+%s بينهم	%s between them
+آخر ما لعبوا مع بعض	Their last meetings
+(ج)	(pen.)
+(عكسي)	(o.g.)
+المباريات الجاية	Next games
