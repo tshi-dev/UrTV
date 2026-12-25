@@ -115,7 +115,8 @@ public final class SetupHook {
             String told = store.get(StockMigration.TOLD_MARK);
             if (told != null && !told.trim().isEmpty()) return;
             try { store.put(StockMigration.TOLD_MARK, "told\n"); } catch (java.io.IOException e) { return; }
-            new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() { @Override public void run() { Toast.makeText(app, StockMigration.TOLD, Toast.LENGTH_LONG).show(); } });
+            final String words = googleHome(app) && !extrasBound(app) ? StockMigration.TOLD_FIRST : StockMigration.TOLD;   // R-1036: turned on by hand it would take Home all the same
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() { @Override public void run() { Toast.makeText(app, words, Toast.LENGTH_LONG).show(); } });
             return;
         }
         if (googleHome(app) && !extrasBound(app)) return;   // the same rule as in migrate
@@ -162,19 +163,10 @@ public final class SetupHook {
     /**
      * 4.4 (step 100): the safe page's «افتح الشاشة الأصلية» on a TV whose stock home an earlier setup turned off: that one package is turned back on over this
      * app's adb key (no question pops up: only where the key exists), then read back. Only a known stock home (StockHome.KNOWN), never the setup wizard.
+     * Home stays whose it was (R-1035): the safe page only lends the TV its own home, and RescueActivity may have had no press at all.
      * Blocks: call it off the UI thread. True when the TV says it is on now.
      */
-    public static boolean enableStock(Context c, String pkg) {
-        if (!AdbKeys.exists(c)) return false;
-        try (SetupSession s = SetupSession.openAny(c, 0, null, new SetupEngine.Out() { @Override public void line(String text) { } })) {
-            return StockEnable.run(s::run, pkg, sa.urtv.home.StockHome.known());
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
-    /** the same, with Home left as it is (R-1035: nobody pressed anything). Off the UI thread */
-    static boolean enableStockHomeStays(Context c, String pkg) {
+    public static boolean enableStockHomeStays(Context c, String pkg) {
         if (!AdbKeys.exists(c)) return false;
         try (SetupSession s = SetupSession.openAny(c, 0, null, new SetupEngine.Out() { @Override public void line(String text) { } })) {
             return s.engine.stockOnHomeStays(pkg, sa.urtv.home.StockHome.known());
