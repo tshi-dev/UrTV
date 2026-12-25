@@ -10,7 +10,7 @@ if(f >= .5 && s > .1 && s < .99) document.querySelector('meta[name=viewport]').c
 </script>
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261225110445">
+<meta name="urtv-build" content="20261225122640">
 <title>شاشة تلفزيونك</title>
 <style>
 @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -942,7 +942,7 @@ html.mpd #mp,html.mpage [hidden]{display:none!important}
 .mpt .mv.dn,.mpt .pt.ptl,.mpr.l{color:var(--flo)}
 .mpr.d{color:var(--fl)}
 .mpt.sh li:not(.sl){color:var(--fl)}
-.mpt .nm.ln{font-size:.29rem}
+.mpt .nm.ln{font-size:.29rem}.mpt .nm.lx small:not(.mpl){display:none}
 .mpt.sh .c,.mpt.sh .fo,.mpt.sh .nm small:not(.mpl){display:none}   
 .mpt.sh li{padding-inline-end:8.5rem}
 #mp.qv #mp-days,#mp.qv #mp-btns{visibility:hidden}
@@ -5850,11 +5850,11 @@ return `<li class="tr${j && (z || t.zones.some(z => z.to === n - 1)) ? ' gp' : '
 }
 function mptFit(){
 document.querySelectorAll('#mp-list ul.mpt').forEach(u => {
-u.classList.remove('nga', 'f3'); u.querySelectorAll('.nm.ln').forEach(n => n.classList.remove('ln'));
+u.classList.remove('nga', 'f3'); u.querySelectorAll('.nm.ln').forEach(n => n.classList.remove('ln', 'lx'));
 const tight = () => [...u.querySelectorAll('li.tr .nm')].some(n => n.clientWidth < n.scrollWidth);
 if(tight()) u.classList.add('nga');
 if(tight()) u.classList.add('f3');
-u.querySelectorAll('li.tr .nm').forEach(n => { if(n.clientWidth < n.scrollWidth) n.classList.add('ln'); });
+for(const c of ['ln', 'lx']) u.querySelectorAll('li.tr .nm').forEach(n => { if(n.clientWidth < n.scrollWidth) n.classList.add(c); });
 });
 const L = document.getElementById('mp-list'), U = L.querySelectorAll('ul.mpt'), rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
 for(let G = L.querySelectorAll('.pg-g p'), i = G.length - 1; i > 0 && L.scrollHeight > L.clientHeight; i--) G[i].remove();
