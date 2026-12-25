@@ -258,11 +258,13 @@ for (const [look, hash] of LOOKS) for (const [sz, o] of SIZES) {
     const league = []; for (let i = 1; i <= 10; i++) league.push(ev(i, 200 - i * 7), ev(i, 200 - i * 7, 1));
     const two = schRounds(league.concat([ev(160, 100), ev(160, 97), ev(0, 90), ev(0, 88)])).map(p => [p.name, p.games.length]);
     const cup = schRounds([1, 2, 3, 4, 5, 6, 7, 8].map(h => ev(16, h > 4 ? 200 : 20, h)).concat([ev(125, 196, 1), ev(125, 16, 2), ev(125, 16, 3)], [ev(150, 193, 1)], [ev(200, 3, 1)])).map(p => p.k);
-    return [mpDMY(Date.parse('2023-10-20T15:00:00Z')), mpDMY(now - 9 * 864e5), two.slice(-2), cup];
+    const late = schRounds([1, 2, 3, 4, 5, 6, 7, 8].map(h => ev(32, 220, h)).concat([1, 2, 3, 4, 5, 6, 7, 8].map(h => ev(16, h > 5 ? 200 : 20, h)), [1, 2, 3, 4].map(h => ev(0, 60, h)), [ev(0, 40, 1), ev(0, 40, 2)], [ev(0, 10, 1)])).map(p => p.k);
+    return [mpDMY(Date.parse('2023-10-20T15:00:00Z')), mpDMY(now - 9 * 864e5), two.slice(-2), cup, late];
   }, ['4668', NOW]);
   check('a game of 2023 says its year, one of last week does not', /٢٠٢٣$/.test(r[0]) && !/٢٠٢/.test(r[1]), JSON.stringify(r.slice(0, 2)));
   check('a league\'s play-off is one part, not two of one name', r[2][1][1] === 4 && r[2][0][0] !== r[2][1][0], JSON.stringify(r[2]));
   check('a knockout\'s rounds stand in their order, whatever half was played first', r[3].join() === 'r16,r125,r150,r200', JSON.stringify(r[3]));
+  check('... and the last rounds known only by their number of games too', r[4].join() === 'r32,r16,k0,k1,k2', JSON.stringify(r[4]));
   const again = await p.evaluate(async () => { await archLoad('sports/1.json'); return Date.now() - ARCH_C[archUrl('sports/1.json')].at; });   // 404
   check('«no such file» is an answer, kept 15 minutes', again < 60000, again);
   await ctx.route(/sports\/2\.json/, x => x.abort());
@@ -277,6 +279,28 @@ for (const [look, hash] of LOOKS) for (const [sz, o] of SIZES) {
     check(`${page}: the game's words above the band stay under the heading (large letters, 720)`, over && over[1] >= over[0] - 2, JSON.stringify(over));
     await ctx.close();
   }
+}
+// ---- R-976 a Latin name's hyphen is the font's own, and a long league never runs into the time beside it
+{
+  const { p, ctx, errors } = await open({ page: 'dist/tv-en.html', big: true, size: [1280, 720] });
+  const r = await p.evaluate(async () => {
+    await document.fonts.ready;
+    const w = (t, f, box) => { const s = document.createElement('div'); s.style.cssText = `position:fixed;left:0;top:0;font:700 40px ${f};` + (box ? `width:${box}px` : 'white-space:nowrap;width:auto;display:inline-block'); s.textContent = t; document.body.appendChild(s); const b = s.getBoundingClientRect(); s.remove(); return [Math.round(b.width * 10), Math.round(b.height)]; };
+    const out = [];
+    for (const f of ["'ThmanyahDisplay'", "'Thmanyah'"]) out.push(w('Al-Nassr', f)[0] === w(nbName('Al-Nassr'), f)[0], w(nbName('Al-Nassr'), f, 60)[1] === w('Al-Nassr', f)[1], w('Al-Nassr', f, 60)[1] > w('Al-Nassr', f)[1]);
+    const ev = Object.assign({}, fbGames().find(e => e.strStatus === 'NS')), bad = [], heads = [];
+    for (const [id, en] of [['4351', 'AFC Champions League Elite'], ['999991', 'CONCACAF Champions Cup of the North and the South of America']]) {
+      ev.idLeague = id; ev.strLeague = en; ev.intRound = '3';
+      const ul = document.createElement('ul'); ul.innerHTML = mpRow(ev, Date.now(), 0, 1) + mpRow(ev, Date.now(), 1, 0); document.getElementById('mp-list').innerHTML = ''; document.getElementById('mp-list').appendChild(ul);
+      const a = ul.querySelector('.mpw span'), b = ul.querySelector('.mpw i'), A = a.getBoundingClientRect(), B = b.getBoundingClientRect(), L = ul.querySelector('.mpg').getBoundingClientRect();
+      heads.push(a.textContent + ' / ' + b.textContent);
+      if (A.right > B.left - 4 || B.right > L.right + 1 || A.height > B.height * 1.6 || a.scrollWidth > a.clientWidth + 1) bad.push([A.right, B.left, B.right, L.right, A.height, B.height, a.scrollWidth, a.clientWidth].map(Math.round));
+    }
+    return [out, bad, heads];
+  });
+  check('tv-en: «Al-Nassr» has the font\'s own hyphen, and does not break there', r[0].join() === 'true,true,true,true,true,true', JSON.stringify(r[0]));
+  check('tv-en: a long league stays off the time beside it (large letters, 720)', !r[1].length && r[2].length === 2 && !errors.length, JSON.stringify([r, errors]));
+  await ctx.close();
 }
 await browser.close();
 if (failed) { console.log(failed + ' failed'); process.exit(1); }

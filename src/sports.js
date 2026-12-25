@@ -495,7 +495,7 @@ function schRounds(evs){
   if(qual.length) out.push({k: 'qual', t: SCW.qual, name: SCW.qual, games: qual.sort((a, b) => fbKick(a) - fbKick(b))});
   out.sort((a, b) => a.no && b.no ? a.no - b.no : a.no && !b.no && league ? -1 : b.no && !a.no && league ? 1 : schMid(a.games) - schMid(b.games));
   // R-971 a knockout's rounds in their own order (Asia 2022: the east's semi-final was played months before the west's last sixteen)
-  const ko = p => league ? -1 : ['r128', 'r64', 'r32', 'r16', 'r125', 'r150', 'r200'].indexOf(p.k), kos = out.filter(p => ko(p) >= 0).sort((a, b) => ko(a) - ko(b));
+  const ko = p => league ? -1 : ['r128', 'r64', 'r32', 'r16', 'r125', 'k0', 'r150', 'k1', 'r200', 'k2'].indexOf(p.k), kos = out.filter(p => ko(p) >= 0).sort((a, b) => ko(a) - ko(b));
   return out.map(p => ko(p) >= 0 ? kos.shift() : p);
 }
 // the part to open on: the one being played or the next one (by the middle of its games: one put off to spring does not hold it back); a finished season, its last

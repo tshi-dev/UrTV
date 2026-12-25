@@ -37,8 +37,8 @@ def _arabic(name):
 def likeness(latin, arabic):
     """0 to 1: the consonants both names have in the same order"""
     a, b = _latin(latin), _arabic(arabic)
-    if not a or not b:
-        return 1.0 if not a and not b else 0.0
+    if not a or not b:   # «Hao», «Yahya»: nothing to compare, so nothing is said to fit
+        return 0.0
     row = [0] * (len(b) + 1)
     for x in a:
         new = [0]
@@ -62,12 +62,27 @@ def pick(latin, *arabic):
 
 
 NOT_A_NAME = {"نادي", "النادي", "فريق", "لكرة", "القدم", "الرياضي", "منتخب"}
+KIND = re.compile(r"\b(?:national|football|soccer|sporting|sports?|athletic|association|club|team|[as]?\.?f\.?c\.?|[asrc]\.?[cf]\.?|as|cd|sv)(?=\s|$)", re.I)   # what kind of club it is, not its name
+
+
+def _words(name):
+    s = re.sub("[\u064b-\u065f\u0670\u0640]", "", name or "").translate(str.maketrans("پڤگچ", "بفكج"))
+    return {w for w in re.findall("[ء-ي]+", s) if len(w) > 2} - NOT_A_NAME
+
+
+def club_likeness(latin, arabic):
+    """as likeness, with the two names whole («Sporting CP») or without the words for its kind («Al-Ahly Sporting Club», «الوداد الرياضي»), whichever is nearer"""
+    short = " ".join(w for w in (arabic or "").split() if w not in NOT_A_NAME)
+    return max(likeness(latin, arabic or ""), likeness(KIND.sub(" ", latin), short))
 
 
 def club(latin, label, title=""):
-    """a club's Arabic name of its label and its Arabic article's title: the label when it says the Latin name, or when both say the same name
-    (a translation: «النجم الأحمر» for Red Star); else the title when that one fits, else nothing"""
-    words = lambda a: {w for w in re.findall("[ء-ي]+", a or "") if len(w) > 2} - NOT_A_NAME
-    if label and (likeness(latin, label) >= CLUB_FITS or words(label) & words(title)):
-        return label
-    return title if title and likeness(latin, title) >= CLUB_FITS else ""
+    """a club's Arabic name of its label and its Arabic article's title: the label when both say the same name (a translation too: «النجم الأحمر» for
+    Red Star), but the title when the label has words of its own and is further from the Latin name (a word somebody added); else the nearer of the
+    two that fits, else nothing"""
+    label, title = (a if a and not re.search("[A-Za-z]", a) else "" for a in (label, title))
+    a, b = club_likeness(latin, label), club_likeness(latin, title)
+    if _words(label) & _words(title):
+        return title if _words(label) - _words(title) and b > a else label
+    least = CLUB_FITS if len(_latin(KIND.sub(" ", latin))) > 2 else 0.6   # «Al-Ahly» has one consonant: a third of a name is nothing there
+    return label if label and a >= max(b, least) else title if title and b >= least else ""

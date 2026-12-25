@@ -233,6 +233,16 @@ class Store:
                 dropped += len(self.leagues.pop((lg, s)))
         return dropped
 
+    def not_yet(self, now):
+        """R-974 a game the feed calls finished though its day is still to come (Iraq's of 21 May 2027, in December 2026): one that has not started. Left as
+        it was, it would be the newest result of its clubs and count in the table."""
+        n = 0
+        for e in self.events():
+            if stage(e) == 3 and (kickoff_t(e) or now) > now + dt.timedelta(days=1):
+                e.update({"hs": None, "as": None, "st": "NS"})
+                n += 1
+        return n
+
     def events(self):
         for v in self.leagues.values():
             yield from v.values()
@@ -310,7 +320,8 @@ def crest_files(prev, leagues):
             for side in ("Home", "Away"):
                 m = BADGE.match(str(e.get(f"str{side}TeamBadge") or ""))
                 if m and e.get(f"id{side}Team"):
-                    out[str(e[f"id{side}Team"])] = m.group(1)
+                    t = str(e[f"id{side}Team"])
+                    out[SAME_CLUB.get(t, t)] = m.group(1)
     return out
 
 
@@ -454,6 +465,7 @@ def build(args):
             r = store.put(e)
             if r:
                 counts[r] += 1
+    ahead = store.not_yet(now)   # said in health.json, not one of its problems: a problem opens an issue, and this mends itself
     dropped = store.prune(now) + store.dedupe() + store.merged   # 4.4 (#70, F90) every copy removed, by put() or dedupe(), counts as dropped
     after = store.total()
     if after < before - dropped:   # the store only grows (a season past KEEP_SEASONS aside): anything else is a bug, and nothing is pushed
@@ -470,7 +482,7 @@ def build(args):
     size = sum(f.stat().st_size for f in out.rglob("*.json"))
     health = {"updated": stamp, "events": after, "new": counts["new"], "updated_events": counts["updated"], "pruned": dropped,
               "leagues": len({lg for lg, _ in store.leagues}), "seasons": len(store.leagues), "teams": teams, "pairs": pairs,
-              "bytes": size, "seconds": round(time.time() - t0, 2), "problems": problems,
+              "ahead": ahead, "bytes": size, "seconds": round(time.time() - t0, 2), "problems": problems,
               "last_live": old_health.get("last_live", ""), "live_requests": old_health.get("live_requests", 0)}
     if args.live_note and Path(args.live_note).is_file():
         health.update(json.loads(Path(args.live_note).read_text(encoding="utf-8")))

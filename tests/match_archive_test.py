@@ -103,6 +103,13 @@ check("h2h ids ordered by number, not text", (o8 / "h2h" / "10-30.json").is_file
 idx = json.loads((o8 / "index.json").read_text())
 check("index.json lists the teams and the league", "10" in idx["teams"] and "4328" in idx["leagues"], idx)
 
+# R-974 a game of a day to come with a score is one that has not started
+far = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(days=150)).strftime("%Y-%m-%dT15:00:00")
+of = build(leagues_dir([ev("901", "10", "20", far, "1", "0", "FT"), ev("902", "20", "10", past, "2", "2", "FT")]), empty)
+check("a result of next year is a game that has not started: not the last result, not in the table, and health.json says so",
+      store_events(of)["901"]["st"] == "NS" and store_events(of)["901"]["hs"] is None and store_events(of)["902"]["hs"] == "2"
+      and [x["id"] for x in json.loads((of / "teams" / "10.json").read_text())["last"]] == ["902"]
+      and json.loads((of / "health.json").read_text())["ahead"] == 1, store_events(of))
 # R-973 the crest's file name stands in the index: the hand file, over it what the last index had, over it the league files; an odd address never
 CR = "https://r2.thesportsdb.com/images/media/team/badge/"
 old_hand, ma.CLUB_BADGES = ma.CLUB_BADGES, Path(tempfile.mkdtemp()) / "club_badges.json"

@@ -87,8 +87,9 @@ check("docs/DEVELOPERS.md (linked from the README) names the release v4.0.N and 
       "v4.0.N" in text("docs/DEVELOPERS.md") and "`3.<build>`" in text("docs/DEVELOPERS.md") and "docs/DEVELOPERS.md" in text("README.md"))
 # the screens
 page = text("android/launcher/src/main/assets/phone/index.html")
-check("the phone page shows the installed version and the newest as the TV words them (u.version, s.version)", "s.version ? 'إصدار تلفزيونك: ' + s.version" in page and "(u.version || 'الإصدار ' + u.build)" in page and 'id="ver"' in page)
-check("the state carries the version, and the update status carries it with the build", '"version", UpdateText.versionOf(BuildConfig.MARKETING, BuildConfig.VERSION_CODE)' in text("android/launcher/src/main/java/sa/urtv/home/phone/PhoneActions.java")
-      and 'm.put("version", UpdateText.versionOf(BuildConfig.MARKETING, build))' in text("android/launcher/src/main/java/sa/urtv/home/phone/PhoneUpdater.java"))
+check("the phone page shows the installed version, and never calls the newest by a name the release does not say (R-947)", "s.version ? 'إصدار تلفزيونك: ' + s.version" in page and "u.version" not in page and 'id="ver"' in page)
+check("the state carries the version, and the update status the build alone (R-947: the release says no name)", '"version", UpdateText.versionOf(BuildConfig.MARKETING, BuildConfig.VERSION_CODE)' in text("android/launcher/src/main/java/sa/urtv/home/phone/PhoneActions.java")
+      and 'm.put("build", (long) build)' in text("android/launcher/src/main/java/sa/urtv/home/phone/PhoneUpdater.java")
+      and 'm.put("version"' not in text("android/launcher/src/main/java/sa/urtv/home/phone/PhoneUpdater.java"))
 print("ALL PASS" if not failed else f"{failed} FAILED")
 sys.exit(1 if failed else 0)

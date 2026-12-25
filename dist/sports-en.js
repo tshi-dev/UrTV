@@ -1,4 +1,4 @@
-const SP_STAMP = 'SPORTS_BUILD:20261225040827:';
+const SP_STAMP = 'SPORTS_BUILD:20261225044308:';
 const SP_COL = {'136013':['#1E4FA1','#FFFFFF'], '136022':['#F7C600','#1B3A8A'], '136018':['#F2C200','#111111'], '137721':['#0A7A3A','#FFFFFF'],
 '136020':['#FFFFFF','#1A1A1A'], '136017':['#0B8A3E','#D4232B'], '136015':['#C8102E','#F2C200'], '136011':['#1D6B3A','#FFFFFF'], '136012':['#F2C200','#2B5BA8'],
 '139080':['#F2C200','#0A7A3A'], '147445':['#111111','#E2001A'], '136014':['#F28C00','#1A1A1A'], '137852':['#E30613','#111111'], '136200':['#E30613','#FFFFFF'],
@@ -427,7 +427,7 @@ if(left.length && league && po){ po.games = po.games.concat(left).sort((a, b) =>
 if(left.length) out.push({k: 'rest', t: league ? SCW.play : SCW.rest, name: league ? SCW.play : SCW.rest, games: left});
 if(qual.length) out.push({k: 'qual', t: SCW.qual, name: SCW.qual, games: qual.sort((a, b) => fbKick(a) - fbKick(b))});
 out.sort((a, b) => a.no && b.no ? a.no - b.no : a.no && !b.no && league ? -1 : b.no && !a.no && league ? 1 : schMid(a.games) - schMid(b.games));
-const ko = p => league ? -1 : ['r128', 'r64', 'r32', 'r16', 'r125', 'r150', 'r200'].indexOf(p.k), kos = out.filter(p => ko(p) >= 0).sort((a, b) => ko(a) - ko(b));
+const ko = p => league ? -1 : ['r128', 'r64', 'r32', 'r16', 'r125', 'k0', 'r150', 'k1', 'r200', 'k2'].indexOf(p.k), kos = out.filter(p => ko(p) >= 0).sort((a, b) => ko(a) - ko(b));
 return out.map(p => ko(p) >= 0 ? kos.shift() : p);
 }
 function schNow(parts, now){

@@ -153,12 +153,12 @@ const key = async (p, k, n = 1) => { for (let i = 0; i < n; i++) { await p.keybo
     !errors.length && t.includes('آخرها ٢٠٢٣-٢٠٢٤') && !/لقب/.test(t) && r.some(x => /^٢٠٢٣-٢٠٢٤/.test(x)) && r.some(x => /^٢٠١٧-٢٠١٨/.test(x)), t.slice(0, 500) + errors.join('|'));
   check('…his latest title under his name', t.includes('آخر بطولة: دوري روشن ٢٠٢٣-٢٠٢٤'), t.slice(0, 200));
   await ctx.close();
-  const done = Object.assign({}, ALL, { 'h:champions/4668.json': Object.assign({}, CHAMPS, { complete: true, titles: { '136013': 19, '136014': 11 } }) });
+  const done = Object.assign({}, ALL, { 'h:champions/4668.json': Object.assign({}, CHAMPS, { complete: true, first: '1974-1975', titles: { '136013': 19, '136014': 11 } }) });
   const o = await open(done);
   await o.p.evaluate(() => mpGo({ k: 'club', id: '136013', tab: 3 }));
   await o.p.waitForTimeout(1000);
   const t2 = await text(o.p);
-  check('a complete list: the count and the latest «١٩ لقبًا، آخرها ٢٠٢٣-٢٠٢٤»', t2.includes('١٩ لقبًا، آخرها ٢٠٢٣-٢٠٢٤'), t2.slice(0, 500));
+  check('a complete list: the count, the year it starts at and the latest «١٩ لقبًا منذ ١٩٧٤، آخرها ٢٠٢٣-٢٠٢٤»', t2.includes('١٩ لقبًا منذ ١٩٧٤، آخرها ٢٠٢٣-٢٠٢٤'), t2.slice(0, 500));
   await o.ctx.close();
 }
 {   // English: the English names, the words in English
