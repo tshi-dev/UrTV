@@ -958,6 +958,7 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         if (safeRedirect) { super.onDestroy(); return; }   // nothing of the screen was made (CrashLoop)
         if (sideCards != null) sideCards.drop();
+        handler.removeCallbacks(cutsOver);
         unregisterReceiver(packages);
         CleanMode.listen(this, simpleChanged, false);
         KeyTrace.release();
@@ -3833,6 +3834,7 @@ public class MainActivity extends Activity {
 
     /** R-1022 (the owner: a dead remote presses no button): the power was just cut and still no key comes: the bar says how the TV's own home comes without one. Words only, gone at the first key */
     private void checkCuts() {
+        if (nudgeIsRemote) updateHomeNudge(false);   // R-1028: back on the home: its ten minutes may be over by now
         if (remoteKeyed || cutsSeen || cutsAsked) return;
         cutsAsked = true;
         handler.postDelayed(() -> {
@@ -4097,7 +4099,7 @@ public class MainActivity extends Activity {
         else if (askWhatsNew) nudgeAsk.setText(S.t("تحدّث تلفزيونك ✨ شوف وش الجديد"));
         else if (askUpdate) nudgeAsk.setText(card.line); else if (askExtras) nudgeAsk.setText(S.tv(ExtrasActivity.STUCK_FIX)); else if (askOverlay) nudgeAsk.setText(overlayForKey ? S.t("أزرار الريموت (يوتيوب، نتفليكس، الإعدادات) تحتاج إضافات تلفزيونك") : S.t("التنبيه فوق تطبيق آخر صار في إضافات تلفزيونك: شغّلها عشان يبقى يظهر لك")); else if (askCity) nudgeAsk.setText(S.tv(CITY_ASK));
         nudgeAsk.setVisibility(askStock || askUpdate || askExtras || askOverlay || askResume || askWhatsNew || askLite || askHome || askCity || askDoctor || notice != null ? View.VISIBLE : View.GONE);
-        if (noticeFixed && (nudgeCard.hasFocus() || nudgeLater.hasFocus()) && !dockCards.isEmpty()) dockCards.get(0).requestFocus();   // R-1028: its buttons go: the focus goes to the first app
+        if ((noticeFixed && nudgeCard.hasFocus() || (notice != null || cutWords) && nudgeLater.hasFocus()) && !dockCards.isEmpty()) dockCards.get(0).requestFocus();   // R-1028: the button goes: the focus goes to the first app
         nudgeCard.setVisibility(noticeFixed ? View.GONE : View.VISIBLE);
         nudgeLater.setVisibility(notice != null || cutWords ? View.GONE : View.VISIBLE);
         if (couch != null) { nudge.setBackground(null); couch.noticeWords(nudgeAsk, nudgeCard, nudgeLater); }
