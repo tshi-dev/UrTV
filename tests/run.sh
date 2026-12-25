@@ -211,6 +211,7 @@ python3 tests/honours_study_test.py   # 4.5 honours study: a season's champion f
 python3 tests/form_style_test.py   # 4.4 beta 5 «شكل آخر المباريات»: the row, SettingsHub, saver.sh formstyle, export/import, docs
 python3 tests/move_export_test.py   # 4.4: the settings export for the one app (4.5): who may ask for it, and every settings file is carried or named as left
 python3 tests/honours_test.py   # 4.5 honours: champions and top scorers from the archive, Wikidata and Wikipedia, weekly (docs/HONOURS-STUDY.md)
+python3 tests/name_ar_test.py   # R-970 a club's or player's Arabic name from an open source must say the same name
 python3 tests/kickoff_test.py   # 4.4 «تنبيه بداية المباراة»: the rules on a JVM (KickoffRun.java), the whistle, the defaults, the settings, saver.sh and dock.sh overlay
 python3 tests/overlay_offer_test.py   # 4.4 the add-on's «فوق تطبيق آخر» offered once on the first run (rule on a JVM, the bar, the once-flag, the changelog line)
 python3 tests/league_catalogue_test.py   # 4.3 «كل الدوريات»: the CI catalogue (the walk, the content rules, the Arabic names)

@@ -33,6 +33,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from honours_study import same_club, season_keys, words   # noqa: E402
+import name_ar   # noqa: E402
 
 V = 1
 UA = "UrTV-honours/1.0 (https://github.com/tshi-dev/UrTV; weekly, a few hundred requests)"
@@ -155,22 +156,25 @@ def labels(fetch, qids):
                                                                     "languages": "en|ar", "format": "json"})))
         for q, e in (j.get("entities") or {}).items():
             lab = e.get("labels") or {}
-            out[q] = {"en": (lab.get("en") or {}).get("value", ""), "ar": ar_club((lab.get("ar") or {}).get("value", ""))}
+            en, ar = (lab.get("en") or {}).get("value", ""), ar_club((lab.get("ar") or {}).get("value", ""))
+            out[q] = {"en": en, "ar": ar if not en or name_ar.likeness(en, ar) >= name_ar.CLUB_FITS else ""}   # R-970 open to everybody: another name (an insult) is not shown
         time.sleep(PACE)
     return out
 
 
 def ar_labels_of_titles(fetch, titles):
-    """{en article title: its item's Arabic label} (a player's name in Arabic)"""
+    """{en article title: the player's name in Arabic}: his item's Arabic label or the Arabic article's title, whichever says the same name (R-970)"""
     out = {}
     titles = sorted(set(titles))
     for i in range(0, len(titles), 50):
         j = json.loads(fetch(WDAPI + "?" + urllib.parse.urlencode({"action": "wbgetentities", "sites": "enwiki", "titles": "|".join(titles[i:i + 50]),
-                                                                    "props": "labels|sitelinks", "languages": "ar", "sitefilter": "enwiki",
-                                                                    "format": "json", "normalize": 1})))
+                                                                    "props": "labels|sitelinks", "languages": "ar", "sitefilter": "enwiki|arwiki",
+                                                                    "format": "json"})))   # no "normalize": Wikidata refuses it for more than one title (every name came back empty, R-970)
+        if j.get("error"):
+            print("  wikidata said no to the names:", j["error"].get("code"))
         for e in (j.get("entities") or {}).values():
             t = ((e.get("sitelinks") or {}).get("enwiki") or {}).get("title")
-            a = ((e.get("labels") or {}).get("ar") or {}).get("value", "")
+            a = name_ar.pick(t or "", ((e.get("labels") or {}).get("ar") or {}).get("value", ""), ((e.get("sitelinks") or {}).get("arwiki") or {}).get("title", ""))
             if t and a:
                 out[t] = a
     return out
@@ -459,6 +463,7 @@ def scorers(lg, items, archive, lab, wp, ar_of_title, names=None, season_clubs=N
             for x, y in zip(top, found["en"]["top"]):
                 x["en"] = x["en"] or y["en"]
         for x in top:
+            x["ar"] = name_ar.pick(x["en"], x["ar"]) if x["en"] else x["ar"]   # R-970
             x["goals"] = best["goals"]
         ev = scorer_value(field(wp.get("en", {}).get(it["en"]), SCORER_FIELD["en"])[1]) if it["en"] else None
         cl = scorer_club(field(wp.get("en", {}).get(it["en"]), SCORER_FIELD["en"])[1]) if it["en"] else []
@@ -470,6 +475,10 @@ def scorers(lg, items, archive, lab, wp, ar_of_title, names=None, season_clubs=N
         seasons[s] = {"top": [x for x in top if x["en"] or x["ar"]],
                       "src": [f"https://{w}.wikipedia.org/wiki/" + urllib.parse.quote(it[w].replace(" ", "_")) for w in ("ar", "en") if w in found]
                       + ([f"https://www.wikidata.org/wiki/{it['q']}"] if "wikidata" in found else [])}
+    known = {x["en"]: x["ar"] for e in seasons.values() for x in e["top"] if x["en"] and x["ar"]}
+    for e in seasons.values():
+        for x in e["top"]:
+            x["ar"] = x["ar"] or known.get(x["en"], "")   # the same player, named in another season
     return {"v": V, "id": lg, "lic": "CC BY-SA 4.0", "seasons": seasons}, report
 
 
