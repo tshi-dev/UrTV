@@ -308,7 +308,7 @@ await T('apps', async () => {
   await p.fill('#appQ', 'يوتيوب');
   check('search filters by name', (await p.locator('#grid .app').count()) === 1 && (await p.textContent('#grid .app')).includes('يوتيوب'));
   await p.fill('#appQ', 'zzz');
-  check('search with no match says so', (await p.locator('#grid .app').count()) === 0 && (await p.textContent('#grid')).includes('لا توجد'));
+  check('search with no match says so', (await p.locator('#grid .app').count()) === 0 && (await p.textContent('#grid')).includes('ما فيه نتيجة'));
   await p.fill('#appQ', '');
   await p.click('[data-pkg="com.a.one"]'); await until(() => posts(S, '/api/launch').length);
   check('launching posts /api/launch {target: package}', posts(S, '/api/launch')[0].body.target === 'com.a.one' && Object.keys(posts(S, '/api/launch')[0].body).length === 1);
