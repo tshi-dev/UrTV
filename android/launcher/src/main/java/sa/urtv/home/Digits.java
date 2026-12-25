@@ -22,7 +22,7 @@ public final class Digits {
     /** a screen's start: the last known setting at once, then what the screensaver says now */
     public static void init(Context c) {
         SharedPreferences sp = c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        latin = sp.getBoolean("latin", false);
+        latin = sp.getBoolean("latin", S.en());   // R-1008: never chosen: 0123 with English, as the screensaver has it (docs/ENGLISH.md)
         clock24 = sp.getBoolean("clock24", false);
         remember(c, ConfigSnapshot.ui(c));   // 4.4 QA-11: the kept answer; the fresh one is read on a thread (ConfigSnapshot.ui) and passed to remember there
     }
