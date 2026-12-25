@@ -116,7 +116,7 @@ check("the home: the preview laid over every read of the saved look and over the
       "if (lookPreview != null && cfg != null) cfg = cfg.withLook(" in main and "homeCard.preview(p[0], p[5]);" in main
       and re.search(r"private void lookChangedNow\(\) \{\s*lookPreview = null;", main) and "void preview(String layout, String cards)" in card)
 check("the home moves aside while the panel is open (one transform of its root, Motion's curve, a cut when light) and back when it closes, with the saved look",
-      "root.animate().scaleX(s).scaleY(s).setDuration(Motion.MS).setInterpolator(Motion.ease())" in main and "if (Ram.low(this)) { root.setScaleX(s); root.setScaleY(s); return; }" in main
+      "root.animate().scaleX(s).scaleY(s).setDuration(Motion.MS).setInterpolator(Motion.ease())" in main and "if (Ram.low(this)) { root.setScaleX(s); root.setScaleY(s); whole.run(); return; }" in main
       and 'aside(i.getBooleanExtra("open", false)); if (!i.getBooleanExtra("open", false)) previewEnd();' in main)
 check("its receiver asks for the same permission", "registerReceiver(lookPanel, pf2, LOOK_PERMISSION, null, Context.RECEIVER_EXPORTED)" in main and "unregisterReceiver(lookPanel)" in main)
 check("the settings open it from the first row of «المظهر» («المظهر على الرئيسية»)", 'row("المظهر على الرئيسية"' in st and "LookPanelActivity.open(SettingsActivity.this)" in st)

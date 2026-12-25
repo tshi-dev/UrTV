@@ -435,9 +435,11 @@ public class MainActivity extends Activity {
         // R-981: round the smaller home stands its own photo, blurred, in the light or the dark of now (it was the bare black window); the window's own ground comes back once the home covers it again
         final View window = getWindow().getDecorView();
         if (open && asideGround == null) { asideGround = new android.graphics.drawable.Drawable[] {window.getBackground()}; GlassSource.behindBox(this, window); }
-        Runnable whole = () -> { if (!open && asideGround != null) { window.setBackground(asideGround[0]); asideGround = null; } };
-        if (Ram.low(this)) whole.run();
-        if (Ram.low(this)) { root.setScaleX(s); root.setScaleY(s); return; }
+        Runnable whole = () -> {
+            if (!open && asideGround != null) { window.setBackground(asideGround[0]); asideGround = null; }
+            if (!open) { nudgeFitOf = null; keepNudgeClear(); }   // R-1016: a notice measured on the smaller home is measured again
+        };
+        if (Ram.low(this)) { root.setScaleX(s); root.setScaleY(s); whole.run(); return; }
         root.animate().scaleX(s).scaleY(s).setDuration(Motion.MS).setInterpolator(Motion.ease()).withEndAction(whole).start();
     }
     /** the window's own ground while the panel is open (null: closed); one place, as the ground itself may be none */
@@ -5991,7 +5993,7 @@ public class MainActivity extends Activity {
             if (sceneFrom != null) { sceneHome.stand(sceneFrom); sceneFrom = null; }
             sceneHome.backdrop(new SceneHome.Backdrop() {   // 4.4 beta 4: no scene draws: the wall photos instead of a black home
                 @Override public void blank() { sceneBlank = true; scenesOn = false; wallBack.setVisibility(View.VISIBLE); wallFront.setVisibility(View.VISIBLE); nextWallpaper(); }
-                @Override public void drawn() { sceneBlank = false; scenesOn = true; handler.removeCallbacks(rotateWallpaper); wallGen++; for (ImageView w : new ImageView[] {wallBack, wallFront}) { w.setImageDrawable(null); w.setVisibility(View.INVISIBLE); } }
+                @Override public void drawn() { sceneBlank = false; scenesOn = true; wordsShade.none(); handler.removeCallbacks(rotateWallpaper); wallGen++; for (ImageView w : new ImageView[] {wallBack, wallFront}) { w.setImageDrawable(null); w.setVisibility(View.INVISIBLE); } }
             });
             sceneBackdrop.addView(sceneHome, sceneBackdrop.indexOfChild(wallFront) + 1, new FrameLayout.LayoutParams(-1, -1));
         }
@@ -6009,6 +6011,7 @@ public class MainActivity extends Activity {
         if (on != scenesOn && !sceneBlank) {   // (blank: the wall photos stand in until a scene draws)
             scenesOn = on;
             if (on) {   // the ordinary photos let go: no rotation, a photo on its way is not shown, the two layers emptied
+                wordsShade.none();   // and what the last one asked for behind the words (R-1016)
                 handler.removeCallbacks(rotateWallpaper);
                 wallGen++;
                 for (ImageView w : new ImageView[] {wallBack, wallFront}) w.setImageDrawable(null);

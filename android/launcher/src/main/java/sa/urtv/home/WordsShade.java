@@ -21,7 +21,7 @@ final class WordsShade extends Drawable {
     private float mix = 1f;
     private ValueAnimator fade;
     // what was asked last: the same question is not asked again
-    private Bitmap photo;
+    private java.lang.ref.WeakReference<Bitmap> photo = new java.lang.ref.WeakReference<>(null);   // only to know it again: a photo let go (onTrimMemory) is not held here (R-1016)
     private WordsPlan.Line[] lines;
     private int[] veil;
     private float dim;
@@ -30,8 +30,8 @@ final class WordsShade extends Drawable {
     /** the photo on the screen, the lines over it, the veil's colours from the top down and the dimming under it; {@code ms}: the turn */
     void ask(android.os.Handler ui, final Bitmap photo, final WordsPlan.Line[] lines, final int[] veil, final float dim, final long ms) {
         if (photo == null || lines.length == 0) { none(); return; }
-        if (photo == this.photo && dim == this.dim && Arrays.equals(lines, this.lines) && Arrays.equals(veil, this.veil)) return;
-        this.photo = photo; this.lines = lines; this.veil = veil; this.dim = dim;
+        if (photo == this.photo.get() && dim == this.dim && Arrays.equals(lines, this.lines) && Arrays.equals(veil, this.veil)) return;
+        this.photo = new java.lang.ref.WeakReference<>(photo); this.lines = lines; this.veil = veil; this.dim = dim;
         final int mine = ++gen;
         try {
             Thread t = new Thread(() -> {
@@ -46,7 +46,7 @@ final class WordsShade extends Drawable {
     }
 
     /** no photo of ours under the words, or another look has them */
-    void none() { gen++; photo = null; lines = null; veil = null; turn(null, tint, 0); }
+    void none() { gen++; photo.clear(); lines = null; veil = null; turn(null, tint, 0); }
 
     /** the middle of the photo as the screen shows it (centre crop), small */
     private static int[] small(Bitmap p) {

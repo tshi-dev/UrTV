@@ -91,6 +91,11 @@ public final class SaverCardsRun {
     p.setPreset("couch"); p.setPreset("tv"); p.setPreset("tvos");
     say("...tried after «كنبة» and the usual look: still its cards", String.join(",", p.homePanels()), three);
     sp.m.clear();
+    p.setPreset("couch"); p.restorePreviousLook();
+    say("«رجّع الشكل السابق» to the usual look: no card", p.homePanels(), new ArrayList<String>());
+    p.setPreset("tvos");
+    say("...and a full design after it comes with its cards", String.join(",", p.homePanels()), three);
+    sp.m.clear();
     p.setHomePanels(new ArrayList<String>());
     say("tvos: «بدون» chosen before: the preview has none", p.lookOf("tvos")[5], "none");
     p.setPreset("tvos");

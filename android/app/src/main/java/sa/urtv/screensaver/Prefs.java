@@ -1997,8 +1997,10 @@ final class Prefs {
             String prev = sp.getString("lookPrev", null);
             if (prev == null) return;
             String now = lookWhole();
+            boolean full = sp.contains("presetBefore");
             keepMine("");
             lookPut(prev);
+            if (full && !sp.contains("presetBefore") && sp.getBoolean("homePanelNever", false) && homePanels().isEmpty()) sp.edit().remove("homePanel").apply();   // back at the usual look with no card ever chosen: as «شكلك المعتاد» leaves it (R-1014)
             sp.edit().putString("lookPrev", now).putLong("lookPrevAt", System.currentTimeMillis()).apply();
         }
         lookChanged();
