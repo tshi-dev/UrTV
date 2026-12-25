@@ -103,7 +103,7 @@
 
 ## مساعدة
 - **صار شي؟** الإعدادات ← حول والتحديث ← **أرسل تقرير**: كود تمسحه بجوالك، تشوف وش فيه وترسله أنت. ومن الكمبيوتر: `optimize/share.sh --problem`.
-- **الريموت ما يشتغل أو التلفزيون على شاشة سودا؟** [`docs/RESCUE.md`](docs/RESCUE.md): تطبيق صغير من Downloader بالرمز **8042301** يرجّع شاشتك الأصلية.
+- **الريموت ما يشتغل أو التلفزيون على شاشة سودا؟** افصل كهرباء التلفزيون وشغّله ٤ مرات ورا بعض، وترجع شاشته الأصلية وحدها. وإذا ما نفع: [`docs/RESCUE.md`](docs/RESCUE.md): تطبيق صغير من Downloader بالرمز **8042301** يرجّع شاشتك الأصلية.
 - **أسئلة التثبيت بدون كمبيوتر:** [`docs/PHONE-SETUP.md`](docs/PHONE-SETUP.md).
 
 </div>
@@ -172,7 +172,7 @@ Every feature: [docs/FEATURES.md](docs/FEATURES.md) (Arabic). Every setting with
 
 ## Help
 - **Something went wrong?** Settings → About and updates → **Send a report**: a code you scan with your phone; you see what is in it and send it yourself. From a computer: `optimize/share.sh --problem`.
-- **The remote does nothing, or the TV is on a black screen?** [docs/RESCUE.md](docs/RESCUE.md): a small app from Downloader, code **8042301**, brings your TV's own home back.
+- **The remote does nothing, or the TV is on a black screen?** Unplug the TV and plug it in again, four times in a row, and its own home comes back by itself. If that did not help: [docs/RESCUE.md](docs/RESCUE.md): a small app from Downloader, code **8042301**, brings your TV's own home back.
 - **No computer:** [docs/PHONE-SETUP.md](docs/PHONE-SETUP.md) · **Security:** [SECURITY.md](SECURITY.md)
 
 ## For agents and developers

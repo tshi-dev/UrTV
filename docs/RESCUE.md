@@ -12,7 +12,7 @@
 
 وحالتين ثانية يساعدك فيها التلفزيون بنفسه:
 
-- انطفأ التلفزيون كذا مرة بعد ما اشتغل بشوي؟ تطلع لك صفحة فيها الحل. وإذا ما ضغطت شيء، تفتح الشاشة الأصلية وحدها بعد ٣٠ ثانية، وإعداداتك ما تتغير.
+- **الريموت ما يشتغل على شاشتنا؟ ما تحتاج تضغط شي:** افصل كهرباء التلفزيون وشغّله ٤ مرات ورا بعض، وكل مرة انتظر لين تطلع الشاشة. من ثاني مرة تكتب لك شاشتنا كم باقي، وبعدها تطلع صفحة، وتفتح الشاشة الأصلية وحدها بعد ٣٠ ثانية. إعداداتك ما تتغير.
 - طفيت الشاشة الأصلية من إعداد تلفزيوني، وUrTV ما يفتح؟ تطبيق إنقاذ تلفزيونك يطلع لك صفحة فيها تطبيقاتك كلها، تفتحها من هناك لين يرجع UrTV.
 
 إذا ما نفع هذا كله، كمّل تحت.
@@ -87,7 +87,7 @@ pm enable com.google.android.apps.tv.launcherx; pm enable com.google.android.tvl
 
 ## English
 
-**First, UrTV and the TV help by themselves (since 4.4).** If our home stops or freezes, the screen does not stay black. We tidy it and open it again within seconds, a little lighter, with no press; your settings and apps stay as they are. If it stops again we open the TV's own home by ourselves and try ours later. A TV with no home of its own gets a page with your apps, a button that looks for an update, and the TV's settings. And if the TV went off a few times soon after it started, a page shows the way out; when nobody presses anything, the TV's own home opens by itself after 30 seconds and no setting changes.
+**First, UrTV and the TV help by themselves (since 4.4).** If our home stops or freezes, the screen does not stay black. We tidy it and open it again within seconds, a little lighter, with no press; your settings and apps stay as they are. If it stops again we open the TV's own home by ourselves and try ours later. A TV with no home of its own gets a page with your apps, a button that looks for an update, and the TV's settings. And **if the remote does nothing on our home, there is nothing to press:** unplug the TV and plug it in again, four times in a row, and wait each time until the picture is there. From the second time our home says how often more; then a page comes, and the TV's own home opens by itself after 30 seconds. No setting changes.
 
 Your TV can also go back to how it was. Its own home and its setup wizard stay on (since 4.3.2). If something still looks odd, for example Home opens nothing or the TV keeps restarting, use one of these routes, easiest first:
 
