@@ -169,6 +169,7 @@ TCL: الإعدادات ← النظام ← حول ← إصدار نظام Andr
 الريموت يشتغل مع تلفزيونك، وصار هو الشاشة الرئيسية.	The remote works with UrTV, and it is the home screen now.
 باقي نرجّع الشاشة الأصلية من التجربة السابقة، وبعدها تقدر تجرّب الريموت من جديد. خلّ التلفزيون شغال وجرّب بعد شوي.	The TV’s own home is still being put back from the last test. After that you can test the remote again. Leave the TV on and try again in a little while.
 ما خلصت تجربة الريموت، فرجّعنا الشاشة الأصلية للتلفزيون. تلفزيونك يبقى تطبيق تفتحه من أيقونته.	The remote’s trial didn’t get to its end, so the TV’s own home is back. UrTV stays as an app you open from its tile.
+إضافات تلفزيونك ما اشتغلت، فرجّعنا الشاشة الأصلية للتلفزيون. أعد تشغيل التلفزيون وجهّزه مرة ثانية.	UrTV Extras didn’t start, so the TV’s own home is back. Restart the TV and set it up again.
 تركنا هذي الخطوة: ما نغيّر شي ثاني في التلفزيون قبل ما تنجح تجربة الريموت.	We left this step: nothing else on the TV is changed before the remote passes its test.
 الشاشة الأصلية تبقى كما هي في هذا التلفزيون، وتلفزيونك تطبيق تفتحه من أيقونته.	The TV’s own home stays as it is here, and UrTV is an app you open from its tile.
 نجرّب الريموت معك دقيقتين وتلفزيونك هو الشاشة الرئيسية. إذا ما خلصت التجربة ترجع الشاشة الأصلية وحدها.	We test the remote with you for a few minutes with UrTV as the home screen. If the trial doesn’t get to its end, the TV’s own home comes back by itself.
@@ -312,6 +313,14 @@ TCL: الإعدادات ← النظام ← حول ← إصدار نظام Andr
 رجّعه زي ما كان	Put it back as it was
 التفاصيل والتقرير	Details and report
 ما اشتغلت، وتقدر تختارها من إعدادات التلفزيون	It isn’t on yet. You can choose it in the TV’s settings
+تنتظر تحديث Android System WebView من متجر Play	Waiting for an update of Android System WebView from the Play Store
+باقي شي واحد: إضافات تلفزيونك وقفت. أعد تشغيل التلفزيون وترجع تشتغل.	One thing left: UrTV Extras stopped. Restart the TV and it runs again.
+جرّب التطبيقات مرة ثانية	Try the apps again
+أنت على المربع الذهبي، اضغط اختيار	You are on the gold square, press OK
+المربع الذهبي فوق	The gold square is above
+المربع الذهبي تحت	The gold square is below
+المربع الذهبي يسار	The gold square is to the left
+المربع الذهبي يمين	The gold square is to the right
 تطبيقات تلفزيونك	Your TV’s apps
 ما أوقفنا منها شي	We switched none of them off
 3. أطفئ تصحيح USB. وإذا بغيت التراجع من هنا، شغّله قبل.	3. Turn off USB debugging. To undo from here later, turn it on first.
@@ -326,7 +335,7 @@ TCL: الإعدادات ← النظام ← حول ← إصدار نظام Andr
 اخترت تلفزيونك شاشة رئيسية. جرّب الريموت معه أول: الأسهم وزر اختيار وزر الرئيسية.	You chose UrTV as your home screen. Try the remote with it first: the arrows, OK and Home.
 بنخلي تلفزيونك الشاشة الرئيسية كم دقيقة، وتجرّب الريموت معه: الأسهم وزر اختيار وزر الرئيسية.	UrTV will be the home screen for a few minutes while you try the remote with it: the arrows, OK and Home.
 جرّب ريموتك	Try your remote
-حرّك الإطار الأبيض للمربع الذهبي، واضغط اختيار.	Move the white frame to the gold square and press OK.
+حرّك المربع الأبيض للمربع الذهبي، واضغط اختيار.	Move the white square to the gold square and press OK.
 أبي وقت أكثر	I need more time
 إضافات تلفزيونك ما هي مثبّتة	UrTV Extras isn’t installed
 هذا الجهاز يشتغل بنظام الجوالات مو نظام التلفزيونات، فما غيّرنا فيه شي. تقدر تختار تلفزيونك من إعدادات الشاشة الرئيسية.	This box runs the Android of phones, not of TVs, so we changed nothing on it. You can choose UrTV in the home screen settings.

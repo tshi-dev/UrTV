@@ -1,0 +1,97 @@
+=== android/content/res/Resources.java
+package android.content.res;
+public class Resources { public android.util.DisplayMetrics getDisplayMetrics() { return new android.util.DisplayMetrics(); } }
+=== android/util/DisplayMetrics.java
+package android.util;
+public class DisplayMetrics { public float density = 2f; }
+=== android/util/TypedValue.java
+package android.util;
+public class TypedValue { public static final int COMPLEX_UNIT_SP = 2; }
+=== android/content/Context.java
+package android.content;
+public class Context { }
+=== android/view/Gravity.java
+package android.view;
+public class Gravity { public static final int BOTTOM = 80, CENTER_HORIZONTAL = 1; }
+=== android/view/ViewParent.java
+package android.view;
+public interface ViewParent { ViewParent getParent(); }
+=== android/view/ViewTreeObserver.java
+package android.view;
+public class ViewTreeObserver {
+    public interface OnScrollChangedListener { void onScrollChanged(); }
+    public interface OnGlobalLayoutListener { void onGlobalLayout(); }
+    public void addOnScrollChangedListener(OnScrollChangedListener l) { }
+    public void addOnGlobalLayoutListener(OnGlobalLayoutListener l) { }
+}
+=== android/view/View.java
+package android.view;
+public class View {
+    public static final int VISIBLE = 0, INVISIBLE = 4;
+    ViewParent parent; private ViewGroup.LayoutParams lp; private int seen;
+    public View(android.content.Context c) { }
+    public ViewParent getParent() { return parent; }
+    public ViewGroup.LayoutParams getLayoutParams() { return lp; }
+    public void setLayoutParams(ViewGroup.LayoutParams p) { lp = p; }
+    public android.content.Context getContext() { return null; }
+    public android.content.res.Resources getResources() { return new android.content.res.Resources(); }
+    public int getLayoutDirection() { return 1; }
+    public void setLayoutDirection(int d) { }
+    public void setFocusable(boolean b) { }
+    public void setVerticalScrollBarEnabled(boolean b) { }
+    public void setVerticalFadingEdgeEnabled(boolean b) { }
+    public void setFadingEdgeLength(int n) { }
+    public boolean canScrollVertically(int d) { return false; }
+    public int getVisibility() { return seen; }
+    public void setVisibility(int v) { seen = v; }
+    public ViewTreeObserver getViewTreeObserver() { return new ViewTreeObserver(); }
+}
+=== android/view/ViewGroup.java
+package android.view;
+public class ViewGroup extends View implements ViewParent {
+    private final java.util.List<View> kids = new java.util.ArrayList<>();
+    public ViewGroup(android.content.Context c) { super(c); }
+    public static class LayoutParams { public static final int WRAP_CONTENT = -2; public int width, height; public LayoutParams(int w, int h) { width = w; height = h; } }
+    public static class MarginLayoutParams extends LayoutParams { public int topMargin; public MarginLayoutParams(int w, int h) { super(w, h); } }
+    public void addView(View v, LayoutParams p) { if (v.parent != null) throw new IllegalStateException("The specified child already has a parent"); v.setLayoutParams(p); v.parent = this; kids.add(v); }
+    public void removeAllViews() { for (View v : kids) v.parent = null; kids.clear(); }
+    public int getChildCount() { return kids.size(); }
+    public View getChildAt(int i) { return kids.get(i); }
+}
+=== android/widget/LinearLayout.java
+package android.widget;
+public class LinearLayout extends android.view.ViewGroup {
+    public static final int VERTICAL = 1;
+    public LinearLayout(android.content.Context c) { super(c); }
+    public void setOrientation(int o) { }
+    public static class LayoutParams extends android.view.ViewGroup.MarginLayoutParams { public float weight; public LayoutParams(int w, int h) { super(w, h); } public LayoutParams(int w, int h, float g) { super(w, h); weight = g; } }
+}
+=== android/widget/FrameLayout.java
+package android.widget;
+public class FrameLayout extends android.view.ViewGroup {
+    public FrameLayout(android.content.Context c) { super(c); }
+    public static class LayoutParams extends android.view.ViewGroup.MarginLayoutParams { public LayoutParams(int w, int h) { super(w, h); } public LayoutParams(int w, int h, int g) { super(w, h); } }
+}
+=== android/widget/ScrollView.java
+package android.widget;
+public class ScrollView extends FrameLayout { public ScrollView(android.content.Context c) { super(c); } }
+=== android/widget/TextView.java
+package android.widget;
+public class TextView extends android.view.View {
+    public TextView(android.content.Context c) { super(c); }
+    public void setText(CharSequence s) { }
+    public void setTextSize(int u, float s) { }
+    public void setTextColor(int c) { }
+    public int getCurrentTextColor() { return 0; }
+}
+=== sa/urtv/home/Compact.java
+package sa.urtv.home;
+public class Compact { public static final int SECONDARY_SP = 14; }
+=== sa/urtv/home/Box.java
+package sa.urtv.home;
+public class Box {
+    public final android.widget.TextView more = new android.widget.TextView(null);
+    private final android.widget.LinearLayout side = new android.widget.LinearLayout(null);
+    public Box() { new android.widget.LinearLayout(null).addView(side, new android.widget.LinearLayout.LayoutParams(0, -1, 1f)); }
+    public android.widget.LinearLayout side() { return side; }
+}

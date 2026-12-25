@@ -46,4 +46,14 @@ public final class SideCol {
         side.addView(all, new LinearLayout.LayoutParams(-1, -2));
         return in;
     }
+
+    /** R-1006: the button the page is for stands UNDER what scrolls (in = fresh()'s column), always whole: with a larger font the rest scrolls above it */
+    public static void foot(LinearLayout in, View button) {
+        View s = (View) in.getParent().getParent();   // the scroll and its arrow stand in one frame (R-986)
+        LinearLayout side = (LinearLayout) s.getParent();
+        s.setLayoutParams(new LinearLayout.LayoutParams(-1, -2, 1f));   // as tall as what is in it, and it alone gives way when the column is too short
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+        p.topMargin = Math.round(8 * side.getResources().getDisplayMetrics().density);
+        side.addView(button, p);
+    }
 }

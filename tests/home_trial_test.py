@@ -61,6 +61,7 @@ g = lambda k: got.get(k, "")
 check("a TV that is fine: squares, Home, squares, a minute, squares; then ours is the home. No key was sent by us, the extra apps went off after the first squares, and the TV's timer was taken back",
       g("HEALTHY") == "DONE true steps=ASK,KEYS,HOME,KEYS_AFTER,WAIT,KEYS_LATE end=ours journal=done wanted=1 sentKeys=0 off=17 early=0 timer= disarmed=true", g("HEALTHY"))
 check("a Google TV that keeps the Home key: the add-on is set up inside the trial, Home is asked again, then it passes", g("GOOGLE") == "DONE steps=ASK,KEYS,HOME,WORKING,HOME_AGAIN,KEYS_AFTER,WAIT,KEYS_LATE extras=true told=[true] end=PASSED", g("GOOGLE"))
+check("R-1000: a TV that never starts the add-on: not passed, its home is back, and the page says it was the add-on and what to do", g("NOADDON").startswith("FAILED true stock"), g("NOADDON"))
 check("R-621: a maker's home that opens itself over ours after each press of Home: the add-on's watch is turned on, Home is asked again, and only then it passes", g("MAKER") == "DONE steps=ASK,KEYS,HOME,KEYS_AFTER,WORKING,HOME_AGAIN,KEYS_AFTER,WAIT,KEYS_LATE told=[true] why= ours", g("MAKER"))
 check("... one that wins over the watch too: not passed, its home is back", g("MAKER_STUBBORN") == "FAILED steps=ASK,KEYS,HOME,KEYS_AFTER,WORKING,HOME_AGAIN,KEYS_AFTER told=[true] why=keys_after_home stock", g("MAKER_STUBBORN"))
 check("... ours chosen by hand on such a TV: no adb to turn the watch on, so not passed", g("MAKER_HAND") == "false keys_after_home", g("MAKER_HAND"))

@@ -34,7 +34,7 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
     static final int HOME_SHOWN_MS = 6_000;
     private static final long OK_CLICK_MS = 1_500, STRAY_MS = 3_000;
     private static final int MORE = 1, DEAD = 2, SQUARES = 3;
-    private static final int GOLD = Color.rgb(0xE0, 0xB0, 0x4A), REST = Color.rgb(0x33, 0x35, 0x3A);
+    private static final int GOLD = Color.rgb(0xE0, 0xB0, 0x4A), REST = Color.rgb(0x33, 0x35, 0x3A), INK = Color.rgb(0x14, 0x16, 0x1A);
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private HomeTrial.Stage shown;
@@ -132,7 +132,7 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
             }
             case KEYS: case KEYS_AFTER: case KEYS_LATE: {
                 col.addView(text(s == HomeTrial.Stage.KEYS ? S.t("جرّب ريموتك") : s == HomeTrial.Stage.KEYS_AFTER ? S.t("ممتاز. مرة ثانية بعد زر الرئيسية") : S.t("آخر مرة"), 30));
-                col.addView(text(S.t("حرّك الإطار الأبيض للمربع الذهبي، واضغط اختيار."), 17));
+                col.addView(text(S.t("حرّك المربع الأبيض للمربع الذهبي، واضغط اختيار."), 17));
                 squares = new HomeTrial.Squares(s.ordinal());
                 LinearLayout done = new LinearLayout(this);
                 done.setOrientation(LinearLayout.VERTICAL);
@@ -264,6 +264,7 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
             count();
             if (squares.done()) HomeTrial.LIVE.done(shown);
         }
+        grid.say();
         grid.invalidate();
         return true;
     }
@@ -273,20 +274,34 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
 
     private final class Grid extends View {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        Grid(Context c) { super(c); setFocusable(true); setFocusableInTouchMode(true); setClickable(false); setContentDescription(S.t("مربعات تجربة الريموت")); }
+        Grid(Context c) { super(c); setFocusable(true); setFocusableInTouchMode(true); setClickable(false); setContentDescription(words()); }
+        /** for a person who listens (TalkBack): where the gold square is from the white one */
+        private String words() {
+            int t = squares.target(), r = t / 3 - squares.at / 3, c = t % 3 - squares.at % 3;
+            String where = t < 0 ? "" : r == 0 && c == 0 ? S.t("أنت على المربع الذهبي، اضغط اختيار") : r < 0 ? S.t("المربع الذهبي فوق") : r > 0 ? S.t("المربع الذهبي تحت") : c < 0 ? S.t("المربع الذهبي يسار") : S.t("المربع الذهبي يمين");
+            return where.isEmpty() ? S.t("مربعات تجربة الريموت") : S.t("مربعات تجربة الريموت") + S.sep() + where;
+        }
+        void say() {
+            String w = words();
+            if (w.contentEquals(getContentDescription())) return;
+            setContentDescription(w);
+            android.view.accessibility.AccessibilityManager am = (android.view.accessibility.AccessibilityManager) getSystemService(ACCESSIBILITY_SERVICE);
+            if (am != null && am.isTouchExplorationEnabled()) announceForAccessibility(w);
+        }
         @Override protected void onFocusChanged(boolean on, int d, android.graphics.Rect r) { super.onFocusChanged(on, d, r); invalidate(); }
         @Override protected void onDraw(Canvas c) {
-            float edge = dp(4), w = (getWidth() - 2 * edge) * 78 / 276f, step = w * 99 / 78f;   // the frame of an outer square stays whole
+            float edge = dp(4), w = (getWidth() - 2 * edge) * 78 / 276f, step = w * 99 / 78f;   // the bigger square of an outer place stays whole
             for (int i = 0; i < 9; i++) {   // the same places in Arabic and English: the arrows are the remote's
-                float x = edge + (i % 3) * step, y = edge + (i / 3) * step;
-                p.setStyle(Paint.Style.FILL);
-                p.setColor(i == squares.target() ? GOLD : REST);
-                c.drawRoundRect(x, y, x + w, y + w, dp(18), dp(18), p);
-                if (i != squares.at || !isFocused()) continue;
-                p.setStyle(Paint.Style.STROKE);
-                p.setStrokeWidth(dp(4));
-                p.setColor(Color.WHITE);
-                c.drawRoundRect(x, y, x + w, y + w, dp(18), dp(18), p);
+                boolean here = i == squares.at && isFocused(), gold = i == squares.target();
+                float x = edge + (i % 3) * step, y = edge + (i / 3) * step, grow = here ? edge : 0;   // R-1003: the person's square is a whole white one, a little bigger; no frame
+                p.setColor(here ? Color.WHITE : gold ? GOLD : REST);
+                c.drawRoundRect(x - grow, y - grow, x + w + grow, y + w + grow, dp(18) + grow, dp(18) + grow, p);
+                if (!here || !gold) continue;   // on the gold one: its gold stays in the middle, with the remote's OK in dark ink on it
+                float mid = w / 2, in = w * 0.3f;
+                p.setColor(GOLD);
+                c.drawRoundRect(x + mid - in, y + mid - in, x + mid + in, y + mid + in, dp(12), dp(12), p);
+                p.setColor(INK);
+                c.drawCircle(x + mid, y + mid, w * 0.11f, p);
             }
         }
     }

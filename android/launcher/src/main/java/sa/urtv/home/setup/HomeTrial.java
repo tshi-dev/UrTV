@@ -27,6 +27,7 @@ final class HomeTrial {
         NOT_ARMED = "ما قدرنا نضبط مفتاح الأمان، فما بدّلنا الشاشة الرئيسية.",
         OWED = "باقي نرجّع الشاشة الأصلية من التجربة السابقة، وبعدها تقدر تجرّب الريموت من جديد. خلّ التلفزيون شغال وجرّب بعد شوي.",
         PASSED = "الريموت يشتغل مع تلفزيونك، وصار هو الشاشة الرئيسية.",
+        NO_ADDON = "إضافات تلفزيونك ما اشتغلت، فرجّعنا الشاشة الأصلية للتلفزيون. أعد تشغيل التلفزيون وجهّزه مرة ثانية.",
         BACK = "ما خلصت تجربة الريموت، فرجّعنا الشاشة الأصلية للتلفزيون. تلفزيونك يبقى تطبيق تفتحه من أيقونته.";
 
     private Stage stage = Stage.NONE;
@@ -128,7 +129,7 @@ final class HomeTrial {
             SetupEngine.Result sw = c.engine.trialSwitch(id);
             if (sw.status != SetupEngine.Status.DONE || !c.engine.trust().mayAnswer()) return failed(c, "switch", BACK);
             String broke = proof(h, c);
-            if (broke != null) return failed(c, broke, BACK);
+            if (broke != null) return failed(c, broke, "watch".equals(broke) ? NO_ADDON : BACK);
             armed = false;
             try {
                 c.engine.confirmTrial();

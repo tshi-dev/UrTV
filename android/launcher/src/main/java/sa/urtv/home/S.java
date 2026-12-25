@@ -51,7 +51,9 @@ public final class S {
         Context a = c.getApplicationContext() != null ? c.getApplicationContext() : c;
         app = a;
         if (loaded) return;
-        lang = Tr.norm(a.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("lang", Tr.AR));
+        SharedPreferences sp = a.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        lang = Tr.norm(sp.getString("lang", Tr.AR));
+        untold = sp.getString("untold", null);
         loaded = true;
     }
 
@@ -69,7 +71,22 @@ public final class S {
         init(c);
         setAt = android.os.SystemClock.elapsedRealtime();
         lang = Tr.norm(v);
-        c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("lang", lang).apply();
+        untold = lang;
+        c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("lang", lang).putString("untold", lang).apply();
+    }
+
+    /**
+     * R-1008: chosen here and not yet told to the screensaver: on a new TV the setup's first page is there before the screensaver is, and its first word
+     * («ar», its default) took the person's English back in the middle of the setup. Until it is told, its word does not count.
+     */
+    private static volatile String untold;
+
+    /** the screensaver was told v, or is there and refused it: from here on its word counts again (an answer it gave a moment before does not) */
+    public static void told(Context c, String v) {
+        if (!Tr.norm(v).equals(untold)) return;   // another choice since
+        untold = null;
+        setAt = android.os.SystemClock.elapsedRealtime();
+        c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove("untold").apply();
     }
 
     private static volatile long setAt;
@@ -89,7 +106,8 @@ public final class S {
         init(c);
         if (snap == null || snap.fragment == null || snap.stale) return;   // an old copy is never an answer
         if (setAt != 0 && android.os.SystemClock.elapsedRealtime() - setAt < 10_000) return;   // 4.4 review: the person's own choice just now beats an answer the screensaver gave before it heard it
-        String now = snap.lang();
+        String now = snap.lang(), mine = untold;
+        if (mine != null) { sa.urtv.home.setup.SetupLang.tell(c, mine); return; }
         if (now.equals(lang)) return;
         lang = now;
         SharedPreferences sp = c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);

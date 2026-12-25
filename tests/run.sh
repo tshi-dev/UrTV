@@ -112,6 +112,7 @@ python3 tests/fix181_test.py   # step 27: the update flow end, tasks, reset, set
 python3 tests/step28b_test.py   # step 28b: home card ▲, matches day, fx fallback, station retry, Tadawul fulldayPrice, adhan on a muted TV
 python3 tests/reciter_order_test.py   # step 27: favourite reciters and the letter index
 python3 tests/setup_runner_test.py
+python3 tests/setup_end_test.py
 python3 tests/setup_prep_test.py
 python3 tests/setup_community_test.py
 python3 tests/setup_install_test.py

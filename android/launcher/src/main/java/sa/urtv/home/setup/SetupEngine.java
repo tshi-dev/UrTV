@@ -29,7 +29,8 @@ final class SetupEngine {
     static final String ROLE_HOLDERS = "cmd role get-role-holders --user 0 android.app.role.HOME 2> /dev/null";
     static final Pattern PKG = Pattern.compile("[A-Za-z0-9_.]+");
     static final Pattern COMPONENT = Pattern.compile("[A-Za-z0-9_.]+/[A-Za-z0-9_.$]+");
-    static final int MIN_WEBVIEW = 80, SAFETY_SECONDS = 300;
+    /** R-1002: the page is kept whole on Chrome 58, what the first Android 8 brings (tests/old_webview.test.mjs; seen on fake TVs with 58, 61 and 66), and SaverNet stands behind it. Until 4.4 this was 80; optimize/precheck.py says the same number */
+    static final int MIN_WEBVIEW = 58, SAFETY_SECONDS = 300;
     /** install.sh's wifi-ask.txt: the person was asked once to forget the Wi-Fi and join it again («wifi-changed» added when the safe order saw it change). */
     static final String WIFI_ASK = "wifi-ask.txt";
 
@@ -391,13 +392,16 @@ final class SetupEngine {
 
     // ---- 4. the screensaver (optimize/install.sh saver) -----------------------------------------------------------------------------
 
+    /** the reason asks the person to update the WebView; a TV that did not say its version needs no update that we know of */
+    static boolean asksWebView(String reason) { return reason != null && reason.contains("حدّث Android System WebView"); }
+
     Result screensaver() throws IOException {
         Set<String> pk = packages("pm list packages");
         if (pk == null) return failed("لم يقل التلفزيون قائمة تطبيقاته، فما غيّرنا شاشة التوقف.");
         if (!pk.contains(SAVER)) return skipped("شاشة التوقف غير مثبّتة بعد: ثبّتها من تحديث تلفزيوني ثم أعد الإعداد. ما غيّرنا شيئاً.");
         int web = webviewMajor(text("dumpsys webviewupdate"));
         if (web < 0) return skipped("لم يقل التلفزيون نسخة WebView، فتركنا شاشة التوقف كما هي (النسخة القديمة لا تشغّلها). جرّب مرة ثانية.");
-        if (web < MIN_WEBVIEW) return skipped("نسخة WebView في التلفزيون قديمة (" + web + ") وشاشة التوقف تحتاج 80 أو أحدث. حدّث Android System WebView من متجر Play ثم أعد الإعداد.");
+        if (web < MIN_WEBVIEW) return skipped("نسخة WebView في التلفزيون قديمة (" + web + ") وشاشة التوقف تحتاج " + MIN_WEBVIEW + " أو أحدث. حدّث Android System WebView من متجر Play ثم أعد الإعداد.");
         // what the TV had, once, before anything is changed (null = it was never set)
         String savedBefore = store.get("screensaver-before.txt");
         if (savedBefore == null || savedBefore.trim().isEmpty()) {
@@ -1067,14 +1071,29 @@ final class SetupEngine {
     static final String WATCH_FAILED = "ما قدرنا نخلي زر الرئيسية يفتح تلفزيونك على هذا التلفزيون، وكل شيء غيره يشتغل: افتح تلفزيونك من أيقونته في صف التطبيقات. تلفزيونك بقي الشاشة الرئيسية، وزر التراجع يرجّع الأصلية.";
 
     /**
+     * R-1000: the TV's list of services that are on; "" or "null": none; null: the TV did not say, and then nothing is written (another app's service would be lost). Android 8 and 9
+     * leave the list EMPTY, not «null», when an app with such a service is removed: read as «did not say», no setup after a removal could turn the add-on on. So an empty answer is «none»
+     * when it comes three times and the switch beside it is a number (it was on once).
+     */
+    private String services() throws IOException {
+        for (int i = 0; ; i++) {
+            String list = lastLine(text("settings get secure enabled_accessibility_services")).trim();
+            if (!list.isEmpty()) return list;
+            if (!lastLine(text("settings get secure accessibility_enabled")).trim().matches("[0-9]+")) return null;
+            if (i == 2) return "";
+            sleeper.sleep(1000);
+        }
+    }
+
+    /**
      * The add-on's service on, over this adb: what the TV had is kept once (EXTRAS_A11Y, «تراجع» puts it back), our entry added (the home's own entries of 4.3.2 and before
      * leave the list), the switch on; then Android's own answer (Bound services) is read, and while ours is not in it the list goes off and on again (a TCL's TclAppBoot
      * refused the first bind), twice at most. DONE only when it is bound.
      */
     Result enableWatch() throws IOException {
         String svc = sa.urtv.home.ExtrasWords.SERVICE;
-        String list = lastLine(text("settings get secure enabled_accessibility_services")).trim(), sw = lastLine(text("settings get secure accessibility_enabled")).trim();
-        if (list.isEmpty() || sw.isEmpty()) return failed("التلفزيون لم يقل أي خدمات تسهيل الاستخدام مشغّلة، فما غيّرنا شيئاً.");
+        String list = services(), sw = lastLine(text("settings get secure accessibility_enabled")).trim();
+        if (list == null || sw.isEmpty()) return failed("التلفزيون لم يقل أي خدمات تسهيل الاستخدام مشغّلة، فما غيّرنا شيئاً.");
         String had = store.get(EXTRAS_A11Y);
         if (had == null || had.trim().isEmpty()) store.put(EXTRAS_A11Y, "list=" + list + "\nswitch=" + sw + "\n");
         String now = WatchList.with(list, svc);
@@ -1105,8 +1124,8 @@ final class SetupEngine {
     private void undoWatch() throws IOException {
         String had = store.get(EXTRAS_A11Y);
         if (had == null) had = "";
-        String list = lastLine(text("settings get secure enabled_accessibility_services")).trim();
-        if (list.isEmpty()) return;   // the TV did not say: left for the next «تراجع»
+        String list = services();
+        if (list == null) return;   // the TV did not say: left for the next «تراجع»
         String rest = WatchList.without(list, sa.urtv.home.ExtrasWords.SERVICE);
         if (!rest.equals(WatchList.without(list, ""))) {
             if (rest.isEmpty()) sh.run("settings delete secure enabled_accessibility_services");

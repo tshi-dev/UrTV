@@ -171,7 +171,13 @@ case "${1:-}:$#" in
     fi
     cur=$("$PY" -I optimize/tv.py "settings get secure enabled_accessibility_services; settings get secure accessibility_enabled" | tr -d '\r')
     now=$(sed -n 1p <<< "$cur")
-    # only the word «null» means no service is on; an empty answer is «the TV did not say», and the person's own list must not be overwritten
+    # «null» means no service is on. So does an empty line over a switch that is a number (R-1000: Android 8 and 9 leave the list empty when an app with such a service is
+    # removed), asked twice; otherwise the TV did not say, and the person's own list must not be overwritten
+    if [ -z "$now" ] && [[ "$(sed -n 2p <<< "$cur")" =~ ^[0-9]+$ ]]; then
+      cur=$("$PY" -I optimize/tv.py "settings get secure enabled_accessibility_services; settings get secure accessibility_enabled" | tr -d '\r')
+      now=$(sed -n 1p <<< "$cur")
+      if [ -z "$now" ] && [[ "$(sed -n 2p <<< "$cur")" =~ ^[0-9]+$ ]]; then now=null; fi
+    fi
     if [ -z "$now" ] || [ -z "$(sed -n 2p <<< "$cur")" ]; then
       echo "!! enabled_accessibility_services: the TV did not say which accessibility services are on, so $what was NOT added and nothing was changed. Run the same command again."
       exit 1

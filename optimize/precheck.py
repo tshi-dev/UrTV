@@ -5,22 +5,22 @@ optimize/precheck.sh: `tv.py --batch` blocks) and prints what to tell the person
     precheck.py check < answers     the full check: prints lines, exits 0 (go on), 3 (not an Android TV: stop), 5 (no answer: stop),
                                     or 6 (Android older than 8: stop; nothing was changed)
     precheck.py report < answers    the two lines for report.md: «Device: …» and «WebView: …»
-    precheck.py held < answers      exit 4 when the WebView is known and older than 80 (the TV's own screensaver stays
+    precheck.py held < answers      exit 4 when the WebView is known and older than 58 (the TV's own screensaver stays
                                     selected until it is updated), else 0; prints nothing
 
-The screensaver page's CSS (clamp, gap, inset) needs Chrome/WebView 80 or newer. One report had «system WebView is 66» and
-the page never ran. The page is not rewritten for old WebViews: the person updates «Android System WebView» instead.
+The screensaver page runs whole on Chrome/WebView 58 or newer (R-1002: tests/old_webview.test.mjs holds the built page to 58,
+what the first Android 8 brings; SetupEngine.MIN_WEBVIEW is the same number). Below that the person updates «Android System WebView».
 """
 import re
 import sys
 
-MIN_WEBVIEW = 80
+MIN_WEBVIEW = 58
 MIN_SDK = 26   # the home app and the add-on need Android 8 (minSdk 26); 4.4: refused here, before anything is changed, not at the install
 
 NOT_TV_AR = ("هذا الجهاز مو تلفزيون أندرويد (Android TV أو Google TV)، فتلفزيونك ما يشتغل عليه. تلفزيونات سامسونج (Tizen) "
              "وإل جي (webOS) ما تقدر تشغّل هالتطبيقات، والجوال أو التابلت مو تلفزيون. إذا عندك تلفزيون أو جهاز أندرويد تي في "
              "ثاني (ميبوكس، شاومي ستيك، كروم كاست مع Google TV…) وصّله على نفس الشبكة وجرّب عليه.")
-WEBVIEW_AR = ("نسخة «Android System WebView» في تلفزيونك قديمة ({v})، وشاشة التوقف تحتاج ٨٠ أو أحدث وإلا ما تشتغل. "
+WEBVIEW_AR = ("نسخة «Android System WebView» في تلفزيونك قديمة ({v})، وشاشة التوقف تحتاج ٥٨ أو أحدث وإلا ما تشتغل. "
               "افتح متجر Play في التلفزيون، دوّر على «Android System WebView» واضغط تحديث. وإذا تبي أفتح لك صفحته بنفسي أقدر.")
 OLD_AR = ("نسخة أندرويد في هذا التلفزيون قديمة ({v})، وتلفزيونك يحتاج أندرويد ٨ أو أحدث. ما غيّرنا شي في التلفزيون. "
           "إذا فيه تحديث للنظام من الإعدادات ← حول ← تحديث النظام، حدّثه وجرّب مرة ثانية، أو جرّب على جهاز أندرويد تي في أحدث.")

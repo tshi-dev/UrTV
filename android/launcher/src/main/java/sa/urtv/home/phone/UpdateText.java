@@ -6,8 +6,8 @@ public final class UpdateText {
     public static final String CHECK = "تحقق من التحديث";
     public static final String OFFLINE = "ما فيه اتصال بالإنترنت";
     public static final String REPO = "github.com/tshi-dev/UrTV";
-    /** The three lines the owner is sent away with when the TV can't update itself; the address goes small under them. */
-    public static final String AI_MESSAGE = "التحديث من التلفزيون ما يشتغل على هذا الجهاز.\nاطلب من مساعد الذكاء الاصطناعي على جهازك:\nحدّث تلفزيوني";
+    /** The three lines for an update that did not go through: the Downloader code, which every person used once to install us (R-1020; it named an AI assistant before). The address goes small under them. */
+    public static final String AI_MESSAGE = "التحديث من هنا ما مشى على هذا التلفزيون.\nافتح تطبيق Downloader، اكتب 9378345 وثبّت.\nإعداداتك تبقى مثل ما هي.";
     public static final String NEED_PERMISSION = "لازم تسمح لتطبيق تلفزيونك بتثبيت التحديثات.";
     public static final String OPEN_PERMISSION = "فتح شاشة السماح";
     public static final String WORKING = "جاري التحقق…";
@@ -31,7 +31,7 @@ public final class UpdateText {
     private static String isolate(String s) { return "⁧" + s + "⁩"; }
 
     /** The sentences with the version in them (and the failed step's): the Arabic templates, one %s each (Tr.format, as «اللغة» writes them). */
-    public static final String INSTALLED = "الإصدار المثبّت %s", UP_TO_DATE = "تلفزيونك محدّث: %s", AVAILABLE = "فيه تحديث جديد", OFFERED = "فيه نسخة أحدث من اللي عندك",
+    public static final String INSTALLED = "الإصدار المثبّت %s", UP_TO_DATE = "تلفزيونك محدّث: %s", AVAILABLE = "فيه تحديث جديد", OFFERED = "فيه نسخة أحدث من اللي عندك", ASKS = "أندرويد بيسألك عن كل تطبيق. وافق كل مرة وانتظر لين ترجع الشاشة.",
             BEHIND = "باقي ما تحدّث: %s", BEHIND_WHY = "تلفزيونك على آخر نسخة، وهذا بس يلحقها. إعداداتك تبقى مثل ما هي.",
             DONE = "تم التحديث ✓ %s", FAILED_STEP = "الخطوة: %s";
 
