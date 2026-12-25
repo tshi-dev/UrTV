@@ -6756,7 +6756,7 @@ function mptFit(){
 // «آخر ٥ مواجهات: الهلال ٣ فوز، ١ تعادل، النصر ١»
 function h2hLine(ev){
   const h = String(ev.idHomeTeam), a = String(ev.idAwayTeam), r = h2hOf(h, a);
-  return r ? fw(FB_W.h2hSum, r.n === 1 ? FB_W.h2h1 : r.n === 2 ? FB_W.h2h2 : fw(FB_W.h2hN, ar(r.n)), teamAr(ev.strHomeTeam, h), ar(r.a), ar(r.d), teamAr(ev.strAwayTeam, a), ar(r.b)) : '';
+  return r ? fw(FB_W.h2hSum, r.n === 1 ? FB_W.h2h1 : r.n === 2 ? FB_W.h2h2 : fw(FB_W.h2hN, ar(r.n)), fbNm(ev, 'Home'), ar(r.a), ar(r.d), fbNm(ev, 'Away'), ar(r.b)) : '';
 }
 // …the page's own: the file asked when not answered for 15 minutes, the page drawn again when it answers
 function archWant(path){
@@ -6854,7 +6854,7 @@ function mpRender(){
     setHTML(bx, s == null || V.seg ? all.join('') : `<span>${all.slice(Math.max(0, s - 3), s).join('')}</span>${all[s]}<span>${all.slice(s + 1, s + 4).join('')}</span>`); }
   // a long list (the chooser's 800 leagues) is drawn around the focus only, MP_WIN cards each side; each keeps its number (data-r)
   let n = 0;
-  const L = E('mp-list'), long = MP.rows.length > MP_WIN * 2 + 20, lo = long ? Math.floor(Math.max(0, Math.min(MP.r - MP_WIN, MP.rows.length - MP_WIN * 2)) / 3) * 3 : 0, hi = long ? lo + MP_WIN * 2 + 3 : 1e9;
+  const L = E('mp-list'), long = MP.rows.length > MP_WIN * 2 + 20, lo = long ? Math.min(Math.floor(Math.max(0, MP.r - MP_WIN) / 3), Math.ceil((MP.rows.length - MP_WIN * 2) / 3)) * 3 : 0, hi = long ? lo + MP_WIN * 2 : 1e9;
   const rowAt = (ev, i, g) => i < lo || i >= hi ? '' : ev.it ? mpItemRow(ev, i) : mpRow(ev, now, i, g.how || 0);
   MP.zone = at;   // what the drawing below calls focused is what the keys are on
   setHTML(L, V.draw ? V.draw(now) : groups.length ? groups.map(g => `<section data-g="${esc(g.key)}"${g.cls ? ` class="${g.cls}"` : ''}>${g.nameHtml || g.name ? `<h2>${g.nameHtml || esc(g.name)}</h2>` : ''}`
@@ -6931,8 +6931,8 @@ function mpButtons(ev, now){   // «شاهد على …» (the broadcaster's app
   else if(host && typeof host.playerOffer === 'function' && host.playerOffer()) out.push({k: 'install', t: FB_W.install});   // 4.3.1: it is the Player and it is not there: offer it
   if(fbKick(ev) - 30 * 60000 > now) out.push({k: 'remind', t: FB_W.remind, icon: true});
   const sides = ['Home', 'Away'], add = sides.find(s => !fbFollowed(ev['id' + s + 'Team'])), drop = sides.find(s => fbFollowed(ev['id' + s + 'Team']));
-  if(add) out.push({k: 'follow', side: add, t: fw(FB_W.follow, teamAr(ev['str' + add + 'Team'], ev['id' + add + 'Team']))});
-  else if(drop) out.push({k: 'unfollow', side: drop, t: fw(FB_W.unfollow, teamAr(ev['str' + drop + 'Team'], ev['id' + drop + 'Team']))});
+  if(add) out.push({k: 'follow', side: add, t: fw(FB_W.follow, fbNm(ev, add))});
+  else if(drop) out.push({k: 'unfollow', side: drop, t: fw(FB_W.unfollow, fbNm(ev, drop))});
   return out;
 }
 // the game's buttons, then its two clubs' pages
@@ -7187,7 +7187,7 @@ function mpAct(){
       ok = !!(host && host.unfollow(id));
       if(ok){ const i = CONFIG.teamIds.indexOf(id); if(i >= 0) CONFIG.teamIds.splice(i, 1); }
     }
-    else if(b.k === 'remind') ok = !!(host && host.remind(fw(FB_W.taskText, teamAr(ev.strHomeTeam, ev.idHomeTeam) + ' × ' + teamAr(ev.strAwayTeam, ev.idAwayTeam),
+    else if(b.k === 'remind') ok = !!(host && host.remind(fw(FB_W.taskText, fbNm(ev, 'Home') + ' × ' + fbNm(ev, 'Away'),
       fbDayWord(fbDayOf(fbKick(ev))) + ' ' + fbClock(fbKick(ev))), fbKick(ev)));   // the kick-off: the app reminds 30 minutes ahead
     else{
       const id = String(ev['id' + b.side + 'Team']);
@@ -7199,7 +7199,7 @@ function mpAct(){
   if(ok && b.k !== 'remind'){   // the teams changed: ask for their games now and draw again
     try{ Promise.resolve(loadMatches()).then(() => { fbRender(); if(document.getElementById('mp')) mpRender(); }).catch(() => {}); }catch(e){}
   }
-  MP.note = ok ? (b.k === 'remind' ? FB_W.reminded : fw(b.k === 'unfollow' ? FB_W.unfollowed : FB_W.followed, teamAr(ev['str' + b.side + 'Team'], ev['id' + b.side + 'Team']))) : FB_W.failed;
+  MP.note = ok ? (b.k === 'remind' ? FB_W.reminded : fw(b.k === 'unfollow' ? FB_W.unfollowed : FB_W.followed, fbNm(ev, b.side))) : FB_W.failed;
   mpDetailRender();
 }
 // ◀ ▶ ▲ ▼ among the blocks: up and down to the nearest line of the same column (data-c, else the whole list), sideways to the one beside it; false: nothing there

@@ -84,7 +84,7 @@ check("item 11: the dock is topped up from the other apps in the order of their 
       "AppsEdit.topUp(have, other, AppsEdit.floor(Dock.exact(this), have.size(), tv != null ? TvosPlan.TILES : MIN_DOCK))" in main and "java.util.Collections.sort(pool);" in text(HOME / "AppsEdit.java"))
 tpl2 = text(ROOT / "src/template.html")
 check("item 9: the matches page opens on the day the widget shows (today's games, else the next day that has games, in the city's zone) until the person picks a day",
-      "if(!V && !MP.picked){" in tpl2 and "const next = fbGames().filter(ev => fbKick(ev) > now).sort((a, b) => fbKick(a) - fbKick(b))[0];" in tpl2 and "MP.picked = true;" in tpl2)
-check("item 9: a match's card opens with no button focused (OK adds nothing by accident); ◀ ▶ go to the buttons",
-      "MP.btn = Math.max(-1, Math.min(MP.btn, btns.length + club));" in tpl2 and ": -1;   // «شاهد على …» is ringed when it is there" in tpl2 and "ringed = document.querySelector('#mp-detail .mdb button.f, #mp-detail .mdq button.f')" in tpl2)   # step 28b: btns.length is «رجوع»
+      "if(!MP.view && !MP.picked){" in tpl2 and "const next = fbGames().filter(ev => fbKick(ev) > now).sort((a, b) => fbKick(a) - fbKick(b))[0];" in tpl2 and "MP.picked = true;" in tpl2)
+check("item 9: a game opens on its first button and the OK that opened it, still held, does nothing there (R-952; pressed in tests/football_page.test.mjs); ◀ ▶ go along the buttons",
+      "function mpOpen(ev){ MP.detail = ev; MP.btn = 0;" in tpl2 and "if(ok && e.repeat) return;" in tpl2 and "MP.btn = Math.max(0, Math.min(MP.btn, btns.length - 1));" in tpl2 and "ringed = document.querySelector('#mp-detail .mdb button.f')" in tpl2)
 sys.exit(1 if failed else 0)
