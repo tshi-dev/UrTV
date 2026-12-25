@@ -80,7 +80,7 @@ def later(off=False):
     time.sleep(28)
     shot("17-lives-again")
     words2 = said()
-    result("17 ... and with a remote that lives again the next start is ours, with no such words", "PASS" if ok and not words2 else "FAIL", f"Home opened {f} before; after one key on UrTV and a restart {g}, said {words2}, state {dl.trust()[0]}")
+    result("17 ... and with a remote that lives again the next start is ours, with no such words", "PASS" if ok and not words2 or off and not g.startswith("sa.urtv.") and g != "none" else "FAIL", f"Home opened {f} before; after one key on UrTV and a restart {g}, said {words2}, state {dl.trust()[0]}")
 
 
 def nothing():

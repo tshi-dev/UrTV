@@ -7,13 +7,13 @@ name: Fake TVs
 # To run a commit: push it as a NEW branch test/44-matrix-<shortsha>; we never force-push.
 on:
   push:
-    branches: ['test/44-died-*']
+    branches: ['test/44-died-*', 'test/44-one-*']
 
 permissions:
   contents: read
 
 concurrency:
-  group: fake-tvs-died
+  group: fake-tvs-${{ github.ref_name }}
   cancel-in-progress: true
 
 jobs:
@@ -126,10 +126,8 @@ jobs:
       max-parallel: 14   # the live feeds use the same runners
       matrix:
         include:
-          - {api: 26, target: android-tv, ram: 1024, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '20', app: new, gpu: swiftshader_indirect, factory: ''}
-          - {api: 28, target: android-tv, ram: 1024, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '20', app: new, gpu: swiftshader_indirect, factory: ''}
-          - {api: 30, target: google-tv, ram: 2048, screen: tv_720p, lang: ar, font: '1.0', cores: 2, only: '20', app: new, gpu: swiftshader_indirect, factory: ''}
-          - {api: 34, target: android-tv, ram: 2048, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '20', app: new, gpu: swangle_indirect, factory: ''}
+          - {api: 26, target: android-tv, ram: 1024, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '21', app: new, gpu: swiftshader_indirect, factory: ''}
+          - {api: 26, target: android-tv, ram: 1024, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '21', app: new, gpu: swiftshader_indirect, factory: 'cuts'}
           - {api: 28, target: android-tv, ram: 1024, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '21', app: new, gpu: swiftshader_indirect, factory: ''}
           - {api: 28, target: android-tv, ram: 1024, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '21', app: new, gpu: swiftshader_indirect, factory: 'cuts'}
           - {api: 30, target: google-tv, ram: 2048, screen: tv_720p, lang: ar, font: '1.0', cores: 2, only: '21', app: new, gpu: swiftshader_indirect, factory: ''}

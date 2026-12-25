@@ -105,7 +105,7 @@ def known_key():
         out(f"run-as {HOME} sh -c 'mkdir -p files; cat /data/local/tmp/{n} > files/{n}'")
     subprocess.run(["adb", "root"], capture_output=True, timeout=60)
     adb("wait-for-device", timeout=60)
-    out("cat /data/local/tmp/adb_keys >> /data/misc/adb/adb_keys; chown system:shell /data/misc/adb/adb_keys; chmod 640 /data/misc/adb/adb_keys; rm /data/local/tmp/adb*key*")
+    out("(echo; cat /data/local/tmp/adb_keys; echo) >> /data/misc/adb/adb_keys; chown system:shell /data/misc/adb/adb_keys; chmod 640 /data/misc/adb/adb_keys; rm /data/local/tmp/adb*key*")
     subprocess.run(["adb", "unroot"], capture_output=True, timeout=60)
     time.sleep(6)
     adb("wait-for-device", timeout=60)
