@@ -183,6 +183,10 @@ check("no other screen draws a line round anything", not ringed, ringed)
 phones = {p.name: read(p) for p in (ROOT / "android/launcher/src/main/assets/phone").glob("*.html")}
 lined = [n for n, s in phones.items() if re.search(r"--line|\b1(\.5)?px solid|inset 0 0 0 1px|::before\{[^}]*width:4px", s)]
 check("the phone's pages have no line round a box, between two rows or down the edge of one", len(phones) == 10 and not lined, lined)
+fields = {p.name: s.count("new EditText(") for p, s in java.items() if "/build/" not in str(p) and "new EditText(" in s}
+sets = next(s for p, s in java.items() if p.name == "SettingsActivity.java")
+check("every line to type in wears the look's block (Android's own has a thin coloured line under it): the settings' four through field(), the code's boxes and the two searches by themselves",
+      set(fields) <= {"SettingsActivity.java", "LeaguesActivity.java", "TasksActivity.java", "Ask.java", "AllAppsActivity.java"} and fields.get("SettingsActivity.java") == 3 and sets.count("= field(") == 4 and "GlassPaint.card(in, look, 14);" in sets, fields)
 hair = [p.name for p, s in java.items() if "/build/" not in str(p) and re.search(r"setBackgroundColor\((look\.line|LINE)\)", s) and p.name != "PhotoPacksActivity.java"]
 check("no screen divides itself with a hairline", not hair, hair)
 

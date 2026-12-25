@@ -43,7 +43,10 @@ public class AdhanVolumeActivity extends RowScreen {
     /** a prayer's line: «مثل العام (٣٠٪)» or its own */
     private String word(int prayer) {
         String c = prefs.prayerVolume(prayer);
-        if (c.isEmpty()) return S.t("مثل العام (%s)", MainActivity.volumeText(prefs.adhanVolumeLevel()));
+        if (c.isEmpty()) {
+            int all = prefs.adhanVolumeLevel();
+            return all == AdhanLevel.TV ? S.t("مثل العام (%s)", MainActivity.volumeText(all)) : S.t("مثل العام (%s)", MainActivity.percent(all)) + "  " + LevelBar.mark(all);   // the bar after the bracket, not in it
+        }
         return MainActivity.volumeText(prefs.volumeFor(prayer));
     }
 

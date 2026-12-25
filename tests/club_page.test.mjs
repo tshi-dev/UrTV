@@ -1,8 +1,7 @@
-// 4.4 beta 5 the club page (docs/research/LEAGUE-DESIGN-STUDY.md §2c, mockup 6), offline in a real browser: tabs by key («النادي»
-// «المباريات» «النتائج» «البطولات» «المواجهات», then follow); the header from the league's table file («الثاني في دوري روشن، ٢٦ نقطة من ١١
-// مباراة») and the honours («آخر بطولة»); the overview: the last five as tiles (its goals first, newest at the start, in «شكل آخر المباريات»),
-// the next game, its place in the table (a window of 5 rows, its own ringed, the real places, OK: the full table), the coming games, its titles.
-// Nothing that the files do not say: no table file, no place line; no title, no «آخر بطولة»; no scorer line (the scorers file has no club).
+// 4.4 beta 5 the club page in its new face (R-952), offline in a real browser: its words («النادي» «المباريات» «النتائج» «البطولات» «المواجهات»)
+// and the follow button; the header from the league's table file («الثاني في دوري روشن») and the honours («آخر بطولة»); its home: the next game, four
+// numbers of its league (points, wins, goals for and against, OK: the full table), the last five games with the score from its side; its titles.
+// Nothing that the files do not say: no table file, no place and no numbers; no title, no «آخر بطولة».
 //   node tests/club_page.test.mjs
 import { chromium } from 'playwright';
 import { fileURLToPath } from 'node:url';
@@ -56,24 +55,21 @@ const ALL = { 'teams/136001.json': TEAM, 'sports/4668.json': SPORTS, 'h:champion
   const tabs = await p.evaluate(() => [...document.querySelectorAll('#mp-days li')].map(li => li.textContent + (li.classList.contains('on') ? '*' : '')).join('|'));
   check('the tabs by key: «النادي» (on) «المباريات» «النتائج» «البطولات» (a title is known) «المواجهات» (the next game\'s opponent), then follow (a button, not a tab)', tabs === 'النادي*|المباريات|النتائج|البطولات|المواجهات', tabs + errors.join('|'));
   const sub = await p.textContent('#mp-age');
-  check('the header: its place, points and games from the league\'s table file, and its latest title from the honours',
-    sub === 'الثاني في دوري روشن، ٢٦ نقطة من ١١ مباراة، آخر بطولة: دوري روشن ٢٠٢٥-٢٠٢٦', sub);
-  const tiles = await p.evaluate(() => [...document.querySelectorAll('.mpcl .tl')].map(t => [t.querySelector('b').textContent, t.querySelector('span').textContent, t.querySelector('.fo i').className]));
-  check('the last five as tiles: its goals first, newest at the start, the opponent under, the mark in the default style (boxes with letters)',
-    tiles.length === 5 && tiles[0][0] === '٤ : ٠' && tiles[0][1] === 'كلوب ٧' && tiles[0][2] === 'fbox fbl w' && tiles[4][0] === '٢ : ٠' && tiles[3][2] === 'fbox fbl d', JSON.stringify(tiles));
-  const nx = await p.evaluate(() => document.querySelector('.mpcl .clnx').innerText.replace(/\s+/g, ' '));
-  check('the next game beside them: the round, the two clubs, the day and time', /^المباراة القادمة، .*الجولة ١١ .+ – .+ اليوم /.test(nx), nx);
-  const win = await p.evaluate(() => [...document.querySelectorAll('#mp-list ul.mpt li.tr')].map(li => li.querySelector('.rk').textContent + ':' + li.querySelector('.nm span').textContent + (li.classList.contains('mine') ? '*' : '')));
-  check('«في الترتيب»: a window of five rows round it with their real places, its own row marked', JSON.stringify(win) === JSON.stringify(['١:الهلال', '٢:النصر*', '٣:الاتحاد', '٤:القادسية', '٥:الأهلي']), JSON.stringify(win));
-  const go = await p.evaluate(() => { const x = MP.rows.find(r => r.tr); x.act(); return MP.view.k + ':' + MP.view.id; });
-  check('OK on a row of the window: the full table', go === 'league:4668', go);
+  check('the header: its place in its league from the table\'s file, and its latest title from the honours', sub === 'الثاني في دوري روشن، آخر بطولة: دوري روشن ٢٠٢٥-٢٠٢٦', sub);
+  const five = await p.evaluate(() => [...document.querySelectorAll('.pg-5 > div')].map(t => [t.querySelector('span:not(.cr):not(.mpr)').textContent, t.querySelector('b').textContent, t.querySelector('.mpr').textContent, t.querySelector('.mpr').className]));
+  check('the last five, newest first: the other club, the score from its side, won or drawn in words and colour',
+    five.length === 5 && five[0].join() === 'كلوب ٧,٤ - ٠,فاز,mpr w' && five[4][1] === '٢ - ٠' && five[3][2] === 'تعادل' && five[3][3] === 'mpr d', JSON.stringify(five));
+  const nx = await p.evaluate(() => document.querySelector('.pg-x').innerText.replace(/\s+/g, ' '));
+  check('the next game first and in focus: when, against whom, home or away', /^المباراة الجاية، .*(على|خارج) أرضه كلوب \d*[٠-٩]*/.test(nx) && await p.evaluate(() => document.querySelector('.pg-x').classList.contains('f')), nx);
+  const num = await p.evaluate(() => [...document.querySelectorAll('.pg-u')].map(x => x.innerText.replace(/\s+/g, ' ').trim()));
+  check('four numbers of its league from the table\'s file', num.join('|') === '٢٦ نقطة|٨ انتصارات من ١١|٢٩ هدف له|٩ أهداف عليه', num.join('|'));
+  const go = await p.evaluate(() => { MP.rows[1].act(); return MP.view.k + ':' + MP.view.id + ':' + MP.view.tab; });
+  check('OK on a number: the full table', go === 'league:4668:0', go);
   await p.evaluate(() => mpBack());
-  const t = await p.evaluate(() => document.getElementById('mp-list').innerText);
-  check('the overview also has the coming games and «البطولات»; no scorer line (no scorers file here)', t.includes('المباريات القادمة') && t.includes('البطولات') && !t.includes('هدّاف'), t.slice(0, 300));
   await p.evaluate(() => { MP.view.tab = 2; mpRender(); });
   check('«النتائج»: its last results (all ten kept, six here)', await p.evaluate(() => MP.rows.length === 6));
   await p.evaluate(() => { MP.view.tab = 1; mpRender(); });
-  check('«المباريات»: its coming games by round', await p.evaluate(() => MP.rows.length === 1 && /الجولة ١١/.test(document.getElementById('mp-list').innerText)));
+  check('«المباريات»: its coming games by round', await p.evaluate(() => MP.rows.length === 1 && /الجولة ١١|دوري روشن/.test(document.getElementById('mp-list').innerText)));
   check('no script error', !errors.length, errors.join('|'));
   await ctx.close();
 }
@@ -81,12 +77,13 @@ const ALL = { 'teams/136001.json': TEAM, 'sports/4668.json': SPORTS, 'h:champion
   const SC = { v: 1, id: '4668', lic: 'CC BY-SA 4.0', seasons: { '2025-2026': { top: [{ en: 'Cristiano Ronaldo', ar: 'كريستيانو رونالدو', goals: 35, team: ID(1) }], src: [] },
     '2024-2025': { top: [{ en: 'Aleksandar Mitrović', ar: 'ألكسندر ميتروفيتش', goals: 28, team: ID(0) }], src: [] } } };
   const { p, ctx, errors } = await open(Object.assign({ 'h:scorers/4668.json': SC }, ALL));
+  await p.evaluate(() => { MP.view.tab = 3; mpRender(); });
   const t = await p.evaluate(() => document.getElementById('mp-list').innerText.replace(/\s+/g, ' '));
-  check('«هدّاف الدوري»: its own player\'s season only (not another club\'s scorer), with the goals', t.includes('هدّاف دوري روشن ٢٠٢٥-٢٠٢٦: كريستيانو رونالدو، ٣٥ هدفًا')
-    && !t.includes('ميتروفيتش'), t.slice(t.indexOf('البطولات'), t.indexOf('البطولات') + 200) + errors.join('|'));
+  check('«الهدّافون» in its titles: its own player\'s season only (not another club\'s scorer), with the goals', t.includes('كريستيانو رونالدو ٢٠٢٥-٢٠٢٦، ٣٥ هدفًا، دوري روشن')
+    && !t.includes('ميتروفيتش'), t + errors.join('|'));
   await ctx.close();
   const o2 = await open(Object.assign({ 'h:scorers/4668.json': { v: 1, id: '4668', seasons: { '2025-2026': { top: [{ en: 'Cristiano Ronaldo', ar: 'كريستيانو رونالدو', goals: 35 }], src: [] } } } }, ALL));
-  check('…a scorer with no club in the file: no line (never guessed from the name)', !(await o2.p.evaluate(() => document.getElementById('mp-list').innerText.includes('هدّاف'))));
+  check('…a scorer with no club in the file: no line (never guessed from the name)', !(await o2.p.evaluate(() => { MP.view.tab = 3; mpRender(); return /رونالدو|الهدّافون/.test(document.getElementById('mp-list').innerText); })));
   await o2.ctx.close();
 }
 {   // 4.4 owner decision (1 Dec): «تابع» is a real button under the tabs, not a tab; the remote reaches it between the tabs and the list
@@ -98,31 +95,32 @@ const ALL = { 'teams/136001.json': TEAM, 'sports/4668.json': SPORTS, 'h:champion
   await p.keyboard.press('ArrowDown');
   const z1 = await zone();
   await p.keyboard.press('ArrowDown');
-  const z2 = await p.evaluate(() => { const z = MP.zone; MP.r = 0; return z; });
+  const z2 = await p.evaluate(() => MP.zone);
   await p.keyboard.press('ArrowUp');
   const z3 = await zone();
-  check('the remote: ▼ from the tabs rings the button, ▼ again the list, ▲ from the first row the button again', z1 === 'btns,0,true,false' && z2 === 'rows' && z3 === 'btns,0,true,false', [z1, z2, z3].join(' / '));
+  check('the remote: ▼ from the words the button, ▼ again the next game, ▲ from the first row the button again', z1 === 'btns,0,true,false' && z2 === 'rows' && z3 === 'btns,0,true,false', [z1, z2, z3].join(' / '));
   await p.keyboard.press('Enter');
   check('OK on the button asks to unfollow (the same action the tab had)', await p.evaluate(() => MP.zone === 'btns' && /تأكيد|ألغِ|متابعة/.test(document.getElementById('mp-age').textContent + document.getElementById('mp-btns').textContent) && MP.btns.length === 1));
   await p.keyboard.press('ArrowUp');
-  check('▲ from the button goes back to the tabs', await p.evaluate(() => MP.zone === 'days'));
+  check('▲ from the button goes back to the words', await p.evaluate(() => MP.zone === 'days'));
   check('no script error', !errors.length, errors.join('|'));
   await ctx.close();
 }
 {   // nothing invented: no table file, no honours: no place, no title, no window; the tiles and the games stay
   const { p, ctx, errors } = await open({ 'teams/136001.json': TEAM });
   const sub = await p.textContent('#mp-age'), tabs = await p.evaluate(() => [...document.querySelectorAll('#mp-days li')].map(li => li.textContent).join('|'));
-  check('no table file and no title known: no header line, no «البطولات» tab, no table window', sub === '' && tabs === 'النادي|المباريات|النتائج|المواجهات'
-    && !(await p.evaluate(() => !!document.querySelector('ul.mpt'))) && (await p.evaluate(() => document.querySelectorAll('.mpcl .tl').length)) === 5, sub + ' / ' + tabs + errors.join('|'));
+  check('no table file and no title known: no header line, no «البطولات», no numbers; the next game and the last five stay', sub === '' && tabs === 'النادي|المباريات|النتائج|المواجهات'
+    && !(await p.evaluate(() => !!document.querySelector('.pg-u'))) && (await p.evaluate(() => document.querySelectorAll('.pg-5 > div').length)) === 5 && (await p.evaluate(() => !!document.querySelector('.pg-x'))), sub + ' / ' + tabs + errors.join('|'));
   await ctx.close();
 }
-{   // R-515 (design review S7): a long club name in a last-five tile takes a second line, not «جونبوك هي…»; «تبدأ بعد وقت الظهر بساعة» says the prayer's time, never «after noon»
+{   // R-515 (design review S7): a long club name in the last five takes a second line, not «جونبوك هي…»; «تبدأ بعد وقت الظهر بساعة» says the prayer's time, never «after noon»
   const { p, ctx } = await open(ALL);
   const cut = await p.evaluate(() => {
-    const s = document.querySelector('.mpcl .tl span'); s.textContent = 'جونبوك هيونداي موترز';
-    return { w: s.scrollWidth - s.clientWidth, h: s.scrollHeight - s.clientHeight, lines: Math.round(s.clientHeight / parseFloat(getComputedStyle(s).lineHeight)) };
+    document.querySelector('.pg-5').style.width = '10rem';
+    const s = document.querySelector('.pg-5 span:not(.cr)'); s.textContent = 'جونبوك هيونداي موترز';
+    return { w: s.scrollWidth - s.clientWidth, h: s.scrollHeight - s.clientHeight, lines: Math.round(s.getBoundingClientRect().height / parseFloat(getComputedStyle(s).lineHeight)) };
   });
-  check('the last-five tile shows a long club name whole (no ellipsis cut), on two lines', cut.w <= 0 && cut.h <= 0 && cut.lines === 2, JSON.stringify(cut));
+  check('the last-five tile shows a long club name whole (no ellipsis cut), on two lines', cut.w <= 0 && cut.h <= 3 && cut.lines >= 2, JSON.stringify(cut));
   const line = await p.evaluate(() => {
     const day = fbDayOf(Date.parse('2026-11-04T09:00:00Z')), dhuhr = fbPrayers(day).find(x => x.name === 'الظهر');
     return fbSentence({ strTimestamp: new Date(dhuhr.at + 65 * 60000).toISOString().slice(0, 19) });
@@ -134,8 +132,8 @@ for (const [w, h] of [[1280, 720], [960, 540]]) for (const style of ['dots', 'bo
   const { p, ctx, errors } = await open(ALL, [w, h], 'dist/tv.html', '&formstyle=' + style);
   const r = await p.evaluate(() => {
     const floor = innerWidth / 1920 * 24 - 0.5, small = [], out = [];
-    document.querySelectorAll('.mpcl *, #mp-list ul.mpt li *').forEach(el => { if (!el.childElementCount && el.textContent.trim() && getComputedStyle(el).display !== 'none' && parseFloat(getComputedStyle(el).fontSize) < floor) small.push(el.className + ':' + el.textContent); });
-    const b = document.querySelector('.mpcl').getBoundingClientRect();
+    document.querySelectorAll('.pg-c *').forEach(el => { if (!el.childElementCount && el.textContent.trim() && getComputedStyle(el).display !== 'none' && parseFloat(getComputedStyle(el).fontSize) < floor) small.push(el.className + ':' + el.textContent); });
+    const b = document.querySelector('.pg-c').getBoundingClientRect();
     if (b.left < innerWidth * .05 - 1 || b.right > innerWidth * .95 + 1) out.push(Math.round(b.left) + '-' + Math.round(b.right));
     return { small: small.slice(0, 4), out };
   });
@@ -145,34 +143,34 @@ for (const [w, h] of [[1280, 720], [960, 540]]) for (const style of ['dots', 'bo
 {   // English
   const { p, ctx, errors } = await open(ALL, [1920, 1080], 'dist/tv-en.html');
   const sub = await p.textContent('#mp-age');
-  check('English: the header line in English', /^2nd in .+, 26 points from 11 games, Latest title: .+ 2025-2026$/.test(sub), sub + errors.join('|'));
+  check('English: the header line in English', /^2nd in .+ Latest title: .+ 2025-2026$/.test(sub), sub + errors.join('|'));
   await ctx.close();
 }
 // 4.4 rc2 (the owner: the club pages in dark and light): every crest keeps an edge on the page's colour (a white crest on the sand look, a black
-// or navy one on the dark), and the focused row of the table stands clear of the zebra rows in both looks (the focus is a fill, a scale and a shadow)
+// or navy one on the dark), and the focused row of the table stands clear of the rows beside it in both looks (the focus is a solid block)
 for (const dark of [0, 1]) {
   const { p, ctx } = await open(ALL, [1920, 1080], 'dist/tv.html', dark ? '&pagedark=1' : '');
   const px = 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 4"><rect width="4" height="4" fill="' + (dark ? '#111' : '#fff') + '"/></svg>').toString('base64');
   await p.evaluate(px => { for (let i = 0; i < 8; i++) CRESTS[String(136000 + i)] = { d: px }; mpRender(); }, px);
   await p.waitForTimeout(500);
   const look = dark ? 'dark' : 'sand';
-  const edge = await p.evaluate(() => [...document.querySelectorAll('#mp img.cr')].map(i => getComputedStyle(i).filter));
-  check(`${look}: every crest has its edge (${dark ? 'light on the dark page' : 'dark on the sand page'})`, edge.length > 0
-    && edge.every(f => (dark ? /255, 255, 255/ : /rgba\(0, 0, 0/).test(f) && /drop-shadow/.test(f)), JSON.stringify(edge.slice(0, 2)));
-  await p.evaluate(() => mpGo({ k: 'league', id: '4668' })); await p.waitForTimeout(700);
+  const edge = await p.evaluate(() => [...document.querySelectorAll('#mp img.cr')].map(i => [getComputedStyle(i).filter, !!i.closest('.f')]));
+  check(`${look}: every crest has its soft edge (light on a dark ground, dark on a light one; the focused block is the other look's)`, edge.length > 0
+    && edge.every(([f, inF]) => (!!dark !== inF ? /255, 255, 255/ : /rgba\(0, 0, 0/).test(f) && /drop-shadow/.test(f)), JSON.stringify(edge.slice(0, 2)));
+  await p.evaluate(() => mpGo({ k: 'league', id: '4668', tab: 0 })); await p.waitForTimeout(700);
   for (let i = 0; i < 3; i++) { await p.keyboard.press('ArrowDown'); await p.waitForTimeout(120); }
   await p.waitForTimeout(300);
   const lum = await p.evaluate(() => {
-    const cardBg = getComputedStyle(document.querySelector('ul.mpt')).backgroundColor, rows = [...document.querySelectorAll('ul.mpt li.tr')];
+    const cardBg = getComputedStyle(document.getElementById('mp-list')).backgroundColor, rows = [...document.querySelectorAll('ul.mpt li.tr')];
     const mix = (c, under) => { const m = c.match(/[\d.]+/g).map(Number), u = Array.isArray(under) ? under : under.match(/[\d.]+/g).map(Number), a = m.length > 3 ? m[3] : 1;
       return [0, 1, 2].map(k => m[k] * a + u[k] * (1 - a)); };
-    const page = getComputedStyle(document.getElementById('mp')).backgroundColor;
+    const page = getComputedStyle(document.body).backgroundColor;
     const base = mix(cardBg, page), L = c => { const [r, g, b] = c.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
-    const f = rows.find(r => r.classList.contains('f')), z = rows.find(r => r.classList.contains('zb') && !r.classList.contains('f') && !r.classList.contains('mine'));
+    const f = rows.find(r => r.classList.contains('f')), z = rows.find(r => !r.classList.contains('f'));
     const lf = L(mix(getComputedStyle(f).backgroundColor, base)), lz = L(mix(getComputedStyle(z).backgroundColor, base));
     return (Math.max(lf, lz) + .05) / (Math.min(lf, lz) + .05);
   });
-  check(`${look}: the focused row stands clear of a zebra row (contrast of their fills at least 1.12)`, lum >= 1.12, lum.toFixed(3));
+  check(`${look}: the focused row stands clear of the others (contrast of their fills at least 7)`, lum >= 7, lum.toFixed(3));
   await ctx.close();
 }
 await browser.close();

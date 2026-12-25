@@ -60,8 +60,10 @@ public class UpdateCover extends Activity {
         int cut = say.indexOf('…') + 1;   // the big line, then the short one
         GlassStyle.Look look = GlassSource.look(this);
         FrameLayout page = new FrameLayout(this);
-        page.setBackgroundColor(look.base);
-        LinearLayout box = WideBox.question(this, look, say.substring(0, cut), say.substring(cut).trim(), R.drawable.ic_fast);   // the one wide box (WideBox)
+        page.setBackground(PhotoGround.dusk(this, "cover", null));   // R-969: our photo behind it too; its colours first, it never waits for the picture
+        String then = say.substring(cut).trim();
+        if (!then.isEmpty()) then = Character.toUpperCase(then.charAt(0)) + then.substring(1);   // a line of its own in English
+        LinearLayout box = WideBox.question(this, look, say.substring(0, cut), then, R.drawable.ic_fast);   // the one wide box (WideBox)
         box.setBackground(GlassPaint.fill(this, GlassStyle.over(look.dialog, look.base), 22, look.line));
         page.addView(box, new FrameLayout.LayoutParams(WideBox.width(this), -2, Gravity.CENTER));
         setContentView(page);

@@ -24,7 +24,7 @@ check("1: ▲ from a home card goes to a pill that is on screen (the pill it cam
       "keyCode != KeyEvent.KEYCODE_DPAD_UP) return false;" in main and "pv.isShown() && pv.isFocusable()" in main and "lastPillId = v.getId()" in main)
 tpl = text(ROOT / "src/template.html")
 check("2: the matches list keeps its day when a team is followed or unfollowed (the new team's games must not move it), and Back on the open card draws nothing of it",
-      "if(ok && b.k !== 'remind') MP.picked = true;" in tpl and "mpBack(); return e.preventDefault(); }" in tpl)
+      "if(ok && b.k !== 'remind') MP.picked = true;" in tpl and "if(out){ if(mpBack() === 'closed') e.preventDefault(); return; }" in tpl)
 mf, md = text(HOME / "MarketFile.java"), text(HOME / "MarketData.java")
 check("3: with no fx file from CI (or an old one, step 182) the app asks Yahoo itself (two batches of the 35 codes), once a day, and keeps the result as CI's file",
       "private static String fxFromYahoo()" in mf and "if (MarketData.fxNeedsOwn(text, t) && t - fxOwnAskedAt >= FX_OWN_PAUSE_MS) {" in mf and "from += 18" in mf and "static String fxFile(" in md)
@@ -59,10 +59,10 @@ check("8: saver.sh pagesdark on|off, and the export / import carry it (settings_
       and '"pagesdark"' in text(ROOT / "optimize/settings_move.py") and text(ROOT / "optimize/settings_move.py").count('"pagesdark"') >= 5)
 
 # the owner: a «رجوع» under the stock's card, and the focus back on its row
-check("9: the stock's card has «رجوع» under its actions (▼ reaches it, OK closes the card; the first focus is on it, step 30), and the row that opened the card has the focus again when it closes; the matches card has it too (tests/football_page.test.mjs)",
+check("9: the stock's card has «رجوع» under its actions (▼ reaches it, OK closes the card; the first focus is on it, step 30), and the row that opened the card has the focus again when it closes; a game's page closes with Back, its card focused again (R-952, tests/football_page.test.mjs)",
       'final View back = button(S.t("رجوع"), false, v -> d.dismiss());' in text(HOME / "MarketsActivity.java") and "back.requestFocus();" in text(HOME / "MarketsActivity.java")
       and "final View from = getCurrentFocus();" in text(HOME / "MarketsActivity.java") and "from.requestFocus();" in text(HOME / "MarketsActivity.java")
-      and 'data-k="back"' in tpl and "if(ringed && ringed.dataset.k === 'back'){ mpBack(); return; }" in tpl)
+      and "if(MP.detail){ MP.detail = null; document.getElementById('mp-detail').hidden = true; mpRender(); return 'closed'; }" in tpl)
 
 # step 29
 mk = text(HOME / "MuteKeep.java")

@@ -108,7 +108,7 @@ public final class AllAppsActivity extends Activity {
         search.setTypeface(medium);
         search.setTextColor(ink(look.text));
         search.setHintTextColor(ink(look.sub));
-        if (android.os.Build.VERSION.SDK_INT >= 29) { GradientDrawable bar = new GradientDrawable(); bar.setColor(look.onFocus); bar.setSize(dp(2), dp(20)); search.setTextCursorDrawable(bar); }   // seen on the solid block
+        GlassPaint.cursor(search, look);
         search.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
         search.setTextDirection(Dir.rtl() ? View.TEXT_DIRECTION_RTL : View.TEXT_DIRECTION_LTR);   // the app's language, not the TV's: beside the title the hint begins where the field does
         search.setPadding(dp(14), dp(8), dp(14), dp(8));

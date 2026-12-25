@@ -145,7 +145,7 @@
 ابدأها الآن	Start it now
 يعمل: باقي %s د	On: %s min left
 ١٥ إلى ٩٠ دقيقة	15 to 90 minutes
-أُلغي، اضغط اختيار للبدء	Cancelled, press OK to start
+أُلغي، اضغط اختيار للبدء	Canceled, press OK to start
 جاري القياس	Measuring
 %s وغيرها	%s and more
 تعذّر القياس: تأكد من الشبكة	Couldn’t measure: check the network
@@ -344,7 +344,7 @@
 قد يتأخر الأذان دقائق	The adhan may be minutes late
 فعّل المنبّهات الدقيقة، اختيار يفتح الإعداد	Allow exact alarms, OK opens the setting
 %1$s، الصوت المختار	%1$s, chosen voice
-اختيار يجرّب ١٢ ثانية ويحفظ الاختيار، التسجيلات: أرشيف الإنترنت، ملكية عامة، رجوع	OK plays 12 seconds and keeps the choice, Recordings: Internet Archive, public domain, Back
+اختيار يحفظه وتسمعه ١٢ ثانية، ورجوع يرجّعك. التسجيلات من أرشيف الإنترنت، ملكية عامة	OK keeps it and plays 12 seconds, Back goes back. Recordings: Internet Archive, public domain
 بتوقيت %s	Time in %s
 المدينة	City
 تحجب المواقع غير المناسبة للعائلة على كل التلفزيون. قبل التفعيل نتأكد أن الخدمة تشتغل، وإذا وقف الإنترنت نرجّع الإعداد القديم تلقائياً.	Blocks sites not suitable for the family on the whole TV. Before turning it on we check that the service works, and if the internet stops we bring back the old setting by itself.
@@ -358,7 +358,7 @@
 أكّد التثبيت على شاشة أندرويد بالريموت.	Confirm the install on Android’s screen with the remote.
 اعرض شاشة التثبيت	Show the install screen
 ما تم التحديث	The update didn’t finish
-ألغيت التثبيت.	You cancelled the install.
+ألغيت التثبيت.	You canceled the install.
 الإصدار المثبّت %s	Installed version %s
 تلفزيونك محدّث: %s	Your TV is up to date: %s
 فيه تحديث جديد	There is a new update
@@ -620,7 +620,7 @@
 المباريات	Matches
 %s كحد أقصى	%s at most
 المفضلون	Favorites
-اسمح بالإشعارات ليظهر ما يُتلى في إشعارات التلفزيون. وإن رفضت، تبقى التلاوة كما هي.	Allow notifications to see what is playing in the TV's notifications. If you say no, playback works the same.
+اسمح بالإشعارات ليظهر ما يُتلى في إشعارات التلفزيون. وإن رفضت، تبقى التلاوة كما هي.	Allow notifications to see what is playing in the TV’s notifications. If you say no, playback works the same.
 السوق الأمريكي مفتوح	US market open
 %s، نيويورك	%s, New York
 ناسداك	Nasdaq
@@ -650,7 +650,7 @@
 يشغّل الفيديو والصوت من ذاكرة USB ومن الشبكة	Plays video and audio from a USB stick and from the network
 خلّ تلفزيونك يفتح على UrTV	Make your TV open on UrTV
 لاحقاً	Later
-تخصيص	Customise
+تخصيص	Customize
 اختر ما يظهر ورتّبه بالأسهم	Pick what shows and move it with the arrows
 إعادة الضبط	Reset
 %s من %s	%s of %s
@@ -664,7 +664,7 @@
 مثبّت	Installed
 تحديث متوفر	Update available
 الوضع البسيط	Simple mode
-ساعة وتطبيقاتك، وبس	A clock and your apps, that's all
+ساعة وتطبيقاتك، وبس	A clock and your apps, that’s all
 وش تبي يبقى معها	What should stay with them
 شكل شاشتك في الوضع البسيط	How your screen looks in Simple mode
 الوضع البسيط شغّال	Simple mode is on
@@ -688,7 +688,7 @@
 وسط الشاشة	Middle of the screen
 بدون	None
 سطر	One line
-صلوات اليوم	Today's prayers
+صلوات اليوم	Today’s prayers
 أشياء ثانية	Other things
 الشكل	Look
 ساعة كبيرة	Big clock
@@ -717,7 +717,7 @@
 حدّث الآن	Update now
 العب مع العائلة	Play with the family
 حدّث شاشة التوقف عشان تطلع الألعاب والمزايا الجديدة	Update the screensaver app to get the games and the new features
-حدّث الشاشة الرئيسية عشان تعمل مزايا شاشة التوقف الجديدة	Update the home app so the screensaver's new features work
+حدّث الشاشة الرئيسية عشان تعمل مزايا شاشة التوقف الجديدة	Update the home app so the screensaver’s new features work
 شكل اللوحة	Panel layout
 عريض	Wide
 طولي	Tall
@@ -730,7 +730,7 @@
 تم التثبيت. افتح الإعدادات من جديد	Installed. Open the settings again
 اسمح لـ UrTV بالتثبيت في الشاشة التي ظهرت، ثم ارجع	Allow UrTV to install on the screen that appeared, then come back
 يثبّت…	Installing…
-الملف ليس موقّعًا بمفتاح UrTV، فما ثبّتناه	The file is not signed with UrTV's key, so it was not installed
+الملف ليس موقّعًا بمفتاح UrTV، فما ثبّتناه	The file is not signed with UrTV’s key, so it was not installed
 الملف ليس الجزء الثاني من UrTV، فما ثبّتناه	The file is not the second part of UrTV, so it was not installed
 الأذان والإقامة	Adhan and iqama
 اضغط اختيار لتسمع المؤذن	Press OK to hear the muezzin
@@ -758,11 +758,11 @@
 إطفاء الشاشة يحتاج إضافات تلفزيونك	Turning the screen off needs UrTV Extras
 ما قدرنا نثبّتها. جرّب مرة ثانية	We could not install it. Try again
 ما قدرنا ننزّلها: تأكد أن التلفزيون متصل بالإنترنت وجرّب مرة ثانية	We could not download it: check that the TV is online and try again
-انلغى التثبيت. جرّب مرة ثانية واختر تثبيت	The install was cancelled. Try again and choose Install
+انلغى التثبيت. جرّب مرة ثانية واختر تثبيت	The install was canceled. Try again and choose Install
 التلفزيون منع التثبيت: اسمح لـ UrTV بتثبيت التطبيقات (مصادر غير معروفة) في إعدادات التلفزيون، ولو سأل Play Protect اختر تثبيت على أي حال	The TV blocked the install: let UrTV install apps (unknown sources) in the TV’s settings, and if Play Protect asks, choose Install anyway
 مساحة التلفزيون ما تكفي: احذف تطبيقاً لا تستخدمه وجرّب مرة ثانية	The TV is out of space: remove an app you do not use and try again
 على التلفزيون نسخة ثانية منها بتوقيع غير توقيعنا، فما ثبّتنا فوقها	The TV has another copy of it signed by someone else, so we did not install over it
-هذا التطبيق ما يناسب نظام هذا التلفزيون	This app does not fit this TV's system
+هذا التطبيق ما يناسب نظام هذا التلفزيون	This app does not fit this TV’s system
 الملف وصل ناقصاً. جرّب مرة ثانية	The file arrived incomplete. Try again
 هذه الميزة	this feature
 وافق على التثبيت في الشاشة اللي ظهرت، ولو سألك Play Protect اختر تثبيت على أي حال	Accept the install on the screen that came up; if Play Protect asks, choose Install anyway
@@ -919,7 +919,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 فيه تحديث لـ %s	An update is out for %s
 %s، %s	%s, %s
 رجّع الواجهة الأصلية	Bring back the stock home
-تلفزيونك ما فتح بعد آخر تشغيلين للتلفزيون	UrTV did not open after the TV's last two starts
+تلفزيونك ما فتح بعد آخر تشغيلين للتلفزيون	UrTV did not open after the TV’s last two starts
 شاشة سوداء	Black screen
 الصوت يستمر والصورة تنطفئ	The sound goes on, the picture goes off
 بدأت المباراة	Kick-off
@@ -927,15 +927,15 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 اختيار يحدد، ويمين ويسار يغيّره وتسمعه، ورجوع يرجّعك	OK chooses, left and right change it and you hear it, Back goes back
 كل الصلوات بصوت عدا الفجر	Every prayer heard except Fajr
 كل صلاة	Each prayer
-لا يتغير صوت التلفزيون	The TV's volume is not changed
+لا يتغير صوت التلفزيون	The TV’s volume is not changed
 لكل الصلوات	For all prayers
 لكل صلاة	For each prayer
 مثل العام (%s)	Like the general one (%s)
 مثل العام	Like the general one
-مثل صوت التلفزيون	Like the TV's volume
-من أعلى صوت التلفزيون، ويعود صوت التلفزيون كما كان بعد الأذان	Of the TV's highest volume; the TV's volume comes back after the adhan
+مثل صوت التلفزيون	Like the TV’s volume
+من أعلى صوت التلفزيون، ويعود صوت التلفزيون كما كان بعد الأذان	Of the TV’s highest volume; the TV’s volume comes back after the adhan
 %s، مع تنبيه	%s, with a notice
-الفجر بعد ٢٥ دقيقة من الأذان، والمغرب بعد ١٠، والبقية بعد ٢٠، ولا إقامة لظهر الجمعة	Fajr 25 minutes after the adhan, Maghrib 10, the others 20; no iqama for Friday's Dhuhr
+الفجر بعد ٢٥ دقيقة من الأذان، والمغرب بعد ١٠، والبقية بعد ٢٠، ولا إقامة لظهر الجمعة	Fajr 25 minutes after the adhan, Maghrib 10, the others 20; no iqama for Friday’s Dhuhr
 بدون صوت	No sound
 تنبيه الإقامة	Iqama notice
 جرس هادئ من نغمتين	A soft two-note bell
@@ -955,7 +955,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 هذا التلفزيون ما فيه متصفح النظام، فالصفحة ما تفتح	This TV has no system browser (WebView), so the page cannot open
 لحظة وترجع شاشتك	One moment, your screen is coming back
 نرتّبها لك الحين. تطبيقاتك وإعداداتك مثل ما هي.	We are getting it ready now. Your apps and settings are as they were.
-نوديك لشاشة التلفزيون الأصلية	Taking you to the TV's own home screen
+نوديك لشاشة التلفزيون الأصلية	Taking you to the TV’s own home screen
 شاشة UrTV ما فتحت هالمرة، والتلفزيون سليم. نرجع لك لحالنا بعد شوي.	The UrTV screen did not open this time. Your TV is fine. We will be back on our own soon.
 تفتح لحالها بعد %s ثانية	Opens by itself in %s seconds
 تفتح لحالها بعد %s ثواني	Opens by itself in %s seconds
@@ -967,10 +967,10 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 جرّب UrTV مرة ثانية	Try UrTV again
 حدّث UrTV	Update UrTV
 ما انفتح التطبيق	The app did not open
-افتح الشاشة الأصلية	Open the TV's home screen
-شاشة التلفزيون الأصلية	The TV's own screen
-ما لقينا شاشة أصلية مفعّلة، افتح الإعدادات من زر الإعدادات في الريموت	No TV home screen is turned on; open Settings with the remote's Settings button
-ما قدرنا نفتح شاشة التلفزيون الأصلية. اضغط زر الإعدادات في الريموت.	We could not open the TV's own home screen. Press the Settings button on the remote.
+افتح الشاشة الأصلية	Open the TV’s home screen
+شاشة التلفزيون الأصلية	The TV’s own screen
+ما لقينا شاشة أصلية مفعّلة، افتح الإعدادات من زر الإعدادات في الريموت	No TV home screen is turned on; open Settings with the remote’s Settings button
+ما قدرنا نفتح شاشة التلفزيون الأصلية. اضغط زر الإعدادات في الريموت.	We could not open the TV’s own home screen. Press the Settings button on the remote.
 تنبيه المباراة والإقامة	The kick-off and iqama alerts
 يظهر فوق التطبيق اللي تشاهده	They show over the app you are watching
 التنبيه فوق تطبيق آخر	alerts over other apps
@@ -981,8 +981,8 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 هالتلفزيون يخفي الإذن، ويتفعّل من الكمبيوتر	This TV hides this permission: turn it on from a computer
 شغّلها	Turn it on
 التنبيه فوق تطبيق آخر صار في إضافات تلفزيونك: شغّلها عشان يبقى يظهر لك	Alerts over other apps now live in UrTV Extras: turn it on to keep seeing them
-نشغّل شاشة التلفزيون الأصلية…	Turning the TV's own home back on…
-الشاشة الأصلية مطفّية. شغّلها من: الإعدادات ← التطبيقات ← تطبيقات النظام ← %s ← تفعيل، بعدها اضغط زر الرئيسية.	The TV's own home is turned off. Turn it on: Settings → Apps → System apps → %s → Enable, then press Home.
+نشغّل شاشة التلفزيون الأصلية…	Turning the TV’s own home back on…
+الشاشة الأصلية مطفّية. شغّلها من: الإعدادات ← التطبيقات ← تطبيقات النظام ← %s ← تفعيل، بعدها اضغط زر الرئيسية.	The TV’s own home is turned off. Turn it on: Settings → Apps → System apps → %s → Enable, then press Home.
 ابحث عن تطبيق	Search apps
 الصورة	Image
 المعاينة: اضغط اختيار ثم الأسهم لتحريك الصورة	Preview: press OK, then the arrows to move the image
@@ -999,7 +999,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 تكبير	Bigger
 حرّك بالأسهم، واختيار للإنهاء	Move with the arrows, OK to finish
 في الوسط	Center
-لون الخلفية	Background colour
+لون الخلفية	Background color
 ما انحفظت الأيقونة	The icon was not saved
 يبحث عن الصور…	Looking for images…
 بدون إذن قراءة الصور ما نقدر نشوفها	Without permission to read images we cannot see them
@@ -1012,13 +1012,13 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 شغّلنا الوضع الخفيف. تطفيه من الإعدادات	Light mode is on. You can turn it off in the settings
 ما اشتغل الوضع الخفيف: شغّله من الإعدادات	Light mode did not turn on: use the settings
 النظام أغلق UrTV لنقص الذاكرة	the system closed UrTV for lack of memory
-ذاكرة التلفزيون امتلأت	the TV's memory filled up
+ذاكرة التلفزيون امتلأت	the TV’s memory filled up
 التشغيل كان بطيئًا	starting was slow
 نقترح تشغيله: %s مرتين هذا الأسبوع	We suggest turning it on: %s twice this week
 محفوظ على التلفزيون	Saved on the TV
 غير محفوظ على التلفزيون بعد، نحمّله أول ما يتوفر الإنترنت	Not saved on the TV yet, downloaded as soon as there is internet
 آخر أذان ما اشتغل لأنه ما كان محفوظًا على التلفزيون وما كان فيه إنترنت	The last adhan did not play because it was not saved on the TV and there was no internet
-ما فتح؟ افتح متصفح الجوال واكتب العنوان بنفسك	Didn't open? Open the phone's browser and type the address yourself
+ما فتح؟ افتح متصفح الجوال واكتب العنوان بنفسك	Didn’t open? Open the phone’s browser and type the address yourself
 التلفزيون ما عاد يعرض هذا المصدر	The TV no longer lists this input
 أضفه للمفضلة	Add to the favorites
 انشال من المفضلة	Taken off the favorites
@@ -1061,7 +1061,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 نسخة احتياطية	Backup
 النسخة من جوالك	The backup from your phone
 تحفظ إعداداتك كلها: الشكل والمفضلة وترتيبها، والمدينة والأذان، وشاشة التوقف والمباريات. ترجّعها هنا أو على تلفزيون ثاني. ما فيها رمز الرقابة ولا صورك ولا مهامك.	Saves all your settings: the look, the favorites and their order, the city and the adhan, the screensaver and the matches. Restore them here or on another TV. No family PIN, no photos, no tasks in it.
-إذا بتحذف التطبيق وتثبّته من جديد، أو تنقل لتلفزيون ثاني، احفظها في جوالك: نسخة التلفزيون ما تطلع بعدها.	If you will uninstall the app and install it again, or move to another TV, save it on your phone: the TV's copy does not show up after that.
+إذا بتحذف التطبيق وتثبّته من جديد، أو تنقل لتلفزيون ثاني، احفظها في جوالك: نسخة التلفزيون ما تطلع بعدها.	If you will uninstall the app and install it again, or move to another TV, save it on your phone: the TV’s copy does not show up after that.
 احفظ نسخة على التلفزيون	Save a backup on the TV
 احفظها في جوالك	Save it on your phone
 رجّع نسخة من التلفزيون	Restore a backup from the TV
@@ -1086,8 +1086,8 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 رجعت إعداداتك ✓	Your settings are back ✓
 ما رجعت: شاشة التوقف ما ردّت. حدّثها وجرّب مرة ثانية.	Not restored: the screensaver did not answer. Update it and try again.
 ما رجعت: ما قدرنا نكتب الإعدادات.	Not restored: the settings could not be written.
-إعدادات شاشة التوقف ما رجعت: تطبيقها مو مثبّت. الباقي رجع.	The screensaver's settings are not back: its app is not installed. The rest is back.
-رجعت إعداداتك، إلا إعدادات الألعاب. جرّب مرة ثانية.	Your settings are back, except the games' settings. Try again.
+إعدادات شاشة التوقف ما رجعت: تطبيقها مو مثبّت. الباقي رجع.	The screensaver’s settings are not back: its app is not installed. The rest is back.
+رجعت إعداداتك، إلا إعدادات الألعاب. جرّب مرة ثانية.	Your settings are back, except the games’ settings. Try again.
 المدينة والموقع	City and location
 المفضلة وترتيب التطبيقات	Favorites and the apps order
 الشكل والشاشة الرئيسية	Look and home screen
@@ -1104,12 +1104,12 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 شوف	See
 تحدّث تلفزيونك ✨ شوف وش الجديد	Your TV is updated ✨ see what’s new
 أزرار الريموت (يوتيوب، نتفليكس، الإعدادات) تحتاج إضافات تلفزيونك	The remote’s buttons (YouTube, Netflix, Settings) need UrTV Extras
-أزرار الريموت (يوتيوب، نتفليكس، الإعدادات)	The remote's buttons (YouTube, Netflix, Settings)
+أزرار الريموت (يوتيوب، نتفليكس، الإعدادات)	The remote’s buttons (YouTube, Netflix, Settings)
 الرمز مع أزرار الريموت	the PIN with the remote’s buttons
 أزرار الريموت ولوحة المصادر ممكن تفتح التطبيق المقفل بدون رمز، ومع إضافات تلفزيونك تطلب الرمز.	The remote’s buttons and the inputs panel may open a locked app without the PIN. With UrTV Extras they ask for it.
 شغّل الإضافة	Turn on the add-on
 زر %s	Button %s
-شاشة UrTV الرئيسية	UrTV's home screen
+شاشة UrTV الرئيسية	UrTV’s home screen
 ولا شيء	Nothing
 علّم زر جديد	Teach a new button
 عشان الزر يشتغل وأنت داخل أي تطبيق نحتاج إضافات تلفزيونك. بدونها يشتغل على شاشة UrTV الرئيسية بس، وفيه أزرار ما توصلنا.	For the button to work inside any app we need UrTV Extras. Without it, it works on UrTV’s home screen only, and some buttons never reach us.
@@ -1120,7 +1120,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 ما وصلنا الزر	The button did not reach us
 تلفزيونك ما يوصّل هذا الزر للتطبيقات، فما نقدر نغيّره. وما تغيّر أي شيء.	Your TV does not pass this button to apps, so we cannot change it. Nothing was changed.
 هذا الزر ما وصل شاشة UrTV. ممكن يوصل مع إضافات تلفزيونك إذا كانت شغّالة. وما تغيّر أي شيء.	This button did not reach UrTV’s screen. It may with UrTV Extras turned on. Nothing was changed.
-تلفزيونك ما يوصّل هذا الزر لشاشة UrTV، فما نقدر نغيّره. وما تغيّر أي شيء.	Your TV does not pass this button to UrTV's screen, so we cannot change it. Nothing was changed.
+تلفزيونك ما يوصّل هذا الزر لشاشة UrTV، فما نقدر نغيّره. وما تغيّر أي شيء.	Your TV does not pass this button to UrTV’s screen, so we cannot change it. Nothing was changed.
 إضافات تلفزيونك ما تقدر تسمع أزرار الريموت الحين، فما عرفنا الزر. إذا فيه ماوس أو يد ألعاب موصّلة بالتلفزيون افصلها وجرّب مرة ثانية. وما تغيّر أي شيء.	UrTV Extras cannot hear the remote’s buttons right now, so we could not tell which button it was. If a mouse or a gamepad is connected to the TV, unplug it and try again. Nothing was changed.
 الحين يشتغل على الشاشة الرئيسية فقط.	Right now it works on the home screen only.
 هذا الزر موجود باسمه في أزرار الريموت، غيّره من هناك.	This button is already in Remote buttons by its name: change it there.
@@ -1134,9 +1134,9 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 يشتغل على الشاشة الرئيسية وفوق التطبيقات.	It works on the home screen and over apps.
 يشتغل على الشاشة الرئيسية فقط، ومع إضافات تلفزيونك يشتغل فوق التطبيقات بعد.	It works on the home screen only, and over apps too with UrTV Extras.
 في هذا التلفزيون يشتغل على الشاشة الرئيسية فقط.	On this TV it works on the home screen only.
-هذا زر يد ألعاب. اضغط زر من الريموت.	That is a game controller's button. Press one on the remote.
+هذا زر يد ألعاب. اضغط زر من الريموت.	That is a game controller’s button. Press one on the remote.
 هذا الزر ما له رقم نعرفه به.	This button has no number we can know it by.
-هذا الزر أساسي في الريموت، فما ينفع نغيّره.	This is one of the remote's basic buttons, so it cannot be changed.
+هذا الزر أساسي في الريموت، فما ينفع نغيّره.	This is one of the remote’s basic buttons, so it cannot be changed.
 التطبيق المقفل يطلب الرمز	A locked app asks for the PIN
 لو فتحه زر في الريموت	When a remote button opens it
 الأزرار اللي علّمتها ما ترجع: هذا تلفزيون من نوع ثاني.	The buttons you taught will not come back: this is a different kind of TV.
@@ -1220,7 +1220,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 هذي في مكانها، واختيار يشيلها	This one is in its place. OK takes it out
 هذا مثال، وعلى شاشتك تطلع بياناتك أنت	This is an example. Your screen shows your own data
 البطاقة تظهر مثل ما بتشوفها على شاشتك	A card looks here as it will on your screen
-هذا كلام البطاقة الآن، وشكلها على شاشتك حسب التخطيط	What the card says now. Its look follows your screen's layout
+هذا كلام البطاقة الآن، وشكلها على شاشتك حسب التخطيط	What the card says now. Its look follows your screen’s layout
 على شاشتك	on your screen
 مكان فاضي	Empty place
 مثال	example

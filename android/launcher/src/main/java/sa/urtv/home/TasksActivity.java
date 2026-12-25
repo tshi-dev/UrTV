@@ -107,7 +107,7 @@ public class TasksActivity extends Activity implements sa.urtv.home.phone.TextTa
         actions.addView(addBtn, new LinearLayout.LayoutParams(dp(110), dp(40)));
         mic = pill(S.t("تكلّم"), GOLD, v -> listen());
         micIcon((TextView) mic);
-        LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(dp(140), dp(40));
+        LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(-2, dp(40));   // as wide as its icon and word: they stand together
         mp.setMarginStart(dp(10));
         actions.addView(mic, mp);   // to the left of «إضافة» (the right in English)
         col.addView(actions, new LinearLayout.LayoutParams(-1, -2));
@@ -512,7 +512,6 @@ public class TasksActivity extends Activity implements sa.urtv.home.phone.TextTa
         return c;
     }
 
-    /** a small button: its word in {@code accent} (the warning colour for «حذف») at rest, the solid focus fill while focused */
     /** the microphone before the word, in the word's own colour (R-968: it was an emoji) */
     private void micIcon(TextView t) {
         android.graphics.drawable.Drawable d = getDrawable(R.drawable.ic_mic).mutate();
@@ -523,8 +522,10 @@ public class TasksActivity extends Activity implements sa.urtv.home.phone.TextTa
         final View.OnFocusChangeListener was = t.getOnFocusChangeListener();   // GlassPaint.card's: the word's colour
         t.setOnFocusChangeListener((v, has) -> { if (was != null) was.onFocusChange(v, has); d.setTintList(t.getTextColors()); });
         t.setCompoundDrawablePadding(Math.round(t.getTextSize() * 0.4f));
+        t.setPaddingRelative(dp(22), 0, dp(26), 0);
     }
 
+    /** a small button: its word in {@code accent} (the warning colour for «حذف») at rest, the solid focus fill while focused */
     private View pill(String label, final int accent, View.OnClickListener click) {
         final TextView p = text(label, 14, "Medium", accent == look.warn ? look.warn : DIM);
         p.setGravity(Gravity.CENTER);

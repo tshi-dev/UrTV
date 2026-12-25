@@ -82,6 +82,7 @@ public final class Box {
         content = new LinearLayout(c);
         content.setOrientation(LinearLayout.VERTICAL);
         content.setLayoutDirection(direction);
+        content.setPaddingRelative(0, 0, dp(d, 14), 0);   // R-969: the bar stands beside the words, not on their last letters
         scroll.addView(content, new FrameLayout.LayoutParams(-1, -2));
         words.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
         more = new TextView(c);

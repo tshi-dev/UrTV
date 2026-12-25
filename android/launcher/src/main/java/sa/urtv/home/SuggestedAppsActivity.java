@@ -70,6 +70,7 @@ public class SuggestedAppsActivity extends Activity {
         super.onCreate(b);
         Digits.init(this);
         ScrollView scroll = new ScrollView(this);
+        scroll.setVerticalScrollBarEnabled(false);   // R-969: a card cut at the foot says there is more
         look = GlassSource.page(this, scroll);
         FrameLayout frame = new FrameLayout(this);
         scroll.addView(frame);

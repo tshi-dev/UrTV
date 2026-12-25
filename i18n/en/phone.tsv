@@ -129,7 +129,7 @@
 اسمح لتطبيق تلفزيونك بالتثبيت من إعدادات التلفزيون وجرّب مرة ثانية.	Allow Your TV to install apps in the TV’s settings, then try again.
 التحديث من التلفزيون ما يشتغل على هذا الجهاز. اطلب من مساعد الذكاء الاصطناعي على جهازك: حدّث تلفزيوني (github.com/tshi-dev/UrTV)	Updating from the TV doesn’t work on this device. Ask the AI assistant on your computer: update my TV (github.com/tshi-dev/UrTV)
 ما تم التحديث. اطلب من مساعد الذكاء الاصطناعي على جهازك: حدّث تلفزيوني (github.com/tshi-dev/UrTV)	The update didn’t finish. Ask the AI assistant on your computer: update my TV (github.com/tshi-dev/UrTV)
-ألغيت التثبيت على التلفزيون.	You cancelled the install on the TV.
+ألغيت التثبيت على التلفزيون.	You canceled the install on the TV.
 رفض مثبّت أندرويد الملف.	Android’s installer refused the file.
 المساحة ما تكفي.	Not enough storage.
 تعذّر تنزيل ملف التحديث.	Couldn’t download the update file.

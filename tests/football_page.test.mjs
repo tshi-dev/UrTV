@@ -1,7 +1,7 @@
 // The football home's widgets (#widget=1&football=1) and «المباريات» (#matchpage=1) in a real browser, offline, on fixed data
 // (docs/PROPOSALS-NOV2.md §1): the three cards end by y 572 and the open row by 824 at 1080p, every text at least 16 px inside its box,
 // the followed team first, the live minute and score, the prayer that falls in a game, the marks of assets/shared/broadcast.json only
-// when a row is high, whole, verified and in season, the day strip, the keys, the game's card and its two buttons.
+// when a row is high, whole, verified and in season; and the matches page of R-952: the day wheel, the cards, the keys, a game's own page and its buttons.
 //   node tests/football_page.test.mjs            (SHOTS=1 also writes docs/shots/football-*.png)
 import { chromium } from 'playwright';
 import { fileURLToPath } from 'node:url';
@@ -31,6 +31,8 @@ async function open(hash, { file = 'tv.html', rows = null, width = 1920, height 
   const ctx = await browser.newContext({ viewport: { width, height }, timezoneId: 'Asia/Riyadh' });
   await ctx.route(/^https?:/, r => {
     const u = r.request().url();
+    const js = /\/master\/dist\/(sports(?:-en)?\.js)$/.exec(u);   // the pages' drawing is in dist/sports.js (the test's browser reads no file: XHR, the TV's WebView does)
+    if (js) return r.fulfill({ path: path.join(ROOT, 'dist', js[1]), headers: { 'Access-Control-Allow-Origin': '*' } });
     if (u.includes('/data-leagues/leagues/saudi-arabian-pro-league.json')) return r.fulfill({ json: LEAGUE, headers: { 'Access-Control-Allow-Origin': '*' } });
     if (u.includes('/data-leagues/leagues/tournaments.json')) { TOUR_ASKED++; return new Promise(res => setTimeout(res, (tour && tour.delay) || 0)).then(() => tour ? r.fulfill({ json: tour, headers: { 'Access-Control-Allow-Origin': '*' } }) : r.fulfill({ status: 404, body: '' })); }
     if (epl && u.includes('eventsnextleague.php?id=4328')) return r.fulfill({ json: { events: [ev('901', 'Arsenal', '133604', 'Chelsea', '133610', '2026-11-04T19:00:00', { idLeague: '4328', strLeague: 'English Premier League' }),
@@ -75,7 +77,7 @@ const shot = async (p, name) => {
   await p.screenshot({ path: path.join(ROOT, 'docs/shots', name) });
 };
 
-// The geometry of one match line template (the home widget's .fln and the list's .mpg): the × (or the score) is the shared axis; the time is a column at the row's start;
+// The geometry of the home widget's match line (.fln): the × (or the score) is the shared axis; the time is a column at the row's start;
 // 24 px between a crest and its name, 32 px between the names and the ×; crests 40 px, centred with the text. Measured in the page, in px at the page's own unit.
 const lineGeo = async (p, sel) => p.evaluate(sel => {
   const u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1;
@@ -98,6 +100,24 @@ const checkLineGeo = (label, g, sel) => {
   check(`${label}: crests 40 px, the same on both sides`, g.rows.every(r => r.crW.every(x => Math.abs(x - 40 * u) <= 1)), JSON.stringify(g.rows.map(r => r.crW)));
   check(`${label}: the time is a column at the row's start (same edge in every row), centred with the line`, same(g.rows.map(r => r.timeEdge)) && g.rows.every(r => Math.abs(r.timeY - r.midY) <= 3 && Math.abs(r.hcY - r.hnY) <= 3), JSON.stringify(g.rows.map(r => [r.timeEdge, r.timeY, r.midY])));
 };
+
+// The geometry of the matches page's cards (.mpg, R-952): three equal columns, the two clubs under each other: crests of one size on one axis, names on one axis, scores on one axis at the far side;
+// every text 16 px or more from the card's edges, no text cut
+const checkCards = async (label, p) => {
+  const g = await p.evaluate(() => {
+    const u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1, rtl = getComputedStyle(document.documentElement).direction === 'rtl', R = e => e.getBoundingClientRect();
+    return { u, cards: [...document.querySelectorAll('#mp-list .mpg')].map(c => { const b = R(c), from = e => Math.round((rtl ? b.right - R(e).right : R(e).left - b.left) / u), at = q => [...c.querySelectorAll(q)];
+      return { w: Math.round(b.width / u), h: b.height, x: b.left, y: b.top, cr: at('.mtm .cr').map(from), crw: at('.mtm .cr').map(e => Math.round(R(e).width / u) + 'x' + Math.round(R(e).height / u)), nm: at('.mtm .nm').map(from),
+        sc: at('.mtm em').map(e => Math.round((rtl ? R(e).left - b.left : b.right - R(e).right) / u)), cut: at('*').filter(e => e.scrollWidth > e.clientWidth + 1 && e.clientWidth && getComputedStyle(e).display !== 'inline').map(e => e.textContent.trim()) }; }) };
+  });
+  const one = xs => new Set(xs).size <= 1, all = k => g.cards.reduce((a, c) => a.concat(c[k]), []);
+  check(`${label}: cards found, one width`, g.cards.length >= 2 && one(g.cards.map(c => c.w)), JSON.stringify(g.cards.map(c => c.w)));
+  check(`${label}: the crests one size, on one axis`, one(all('cr')) && one(all('crw')) && all('cr').length === g.cards.length * 2, JSON.stringify([all('cr'), all('crw')]));
+  check(`${label}: the names on one axis beside them, the scores on one axis at the far side`, one(all('nm')) && one(all('sc')) && all('nm')[0] > all('cr')[0], JSON.stringify([all('nm'), all('sc')]));
+  check(`${label}: nothing cut in a card`, !all('cut').length, all('cut').join(' | '));
+  check(`${label}: text at least 16 px inside the cards`, !(await crowded(p, '#mp-list .mpg', 16)).length, (await crowded(p, '#mp-list .mpg', 16)).join(' | '));
+};
+const wheel = p => p.$$eval('#mp-btns.st button', l => l.map(x => x.textContent));
 
 // ---- the football home
 {
@@ -169,6 +189,7 @@ const checkLineGeo = (label, g, sel) => {
   check('football home: every card of the row carries the broadcast mark of a verified, whole, in-season row', await p.$$eval('#fb-row .fmk', m => m.length === 4 && m.every(x => x.textContent === 'ثمانية')));
   check('football home: the row\'s title says they are all on that channel', /كلها على ثمانية/.test(await p.textContent('#fb-row h3')));
   check('football home: text at least 16 px inside each game card', !(await crowded(p, '#fb-row .fcd', 16)).length, (await crowded(p, '#fb-row .fcd', 16)).join(' | '));
+  check('football home: the chosen game is a solid soft white block with dark ink, no ring (R-956)', await p.evaluate(() => { const c = getComputedStyle(document.querySelector('.fcd.sel')); return c.backgroundColor === 'rgb(238, 240, 242)' && c.color === 'rgb(20, 22, 26)' && c.boxShadow === 'none'; }));
   check('football home: the first card is chosen, OK gives its game', await p.evaluate(() => document.querySelector('.fcd.sel').dataset.i === '0' && fbPick() === '1'));
   check('football home: ▶▶ moves on, false at the end', await p.evaluate(() => fbMove(1) && fbMove(1) && fbMove(1) && !fbMove(1) && fbPick() === '4' && fbMove(-1)));
   await shot(p, 'football-home-widgetfocus.png');
@@ -316,7 +337,7 @@ const TOUR = { updated: '2026-11-04T03:00:00Z', names: { '4490': 'دوري ال�
   const heads = await p.$$eval('#mp-list h2', h => h.map(x => x.textContent));
   check('top leagues: «فرقك» and the Saudi league exactly as before, then «مباريات اليوم وبكرة» last', heads[0] === 'فرقك' && heads[1] === 'دوري روشن الجولة ١٣' && heads[2] === 'مباريات اليوم وبكرة' && heads.length === 3, heads.join(','));
   const more = await p.$eval('#mp-list section[data-g="more"]', x => x.textContent);
-  check('top leagues: the section has the Premier League games of today and tomorrow (the day word on tomorrow\'s)', /آرسنال|Arsenal/.test(more) && /إيفرتون|Everton/.test(more) && /غدًا/.test(more), more);
+  check('top leagues: the section has the Premier League games of today and tomorrow (the day word on tomorrow\'s)', /آرسنال|Arsenal/.test(more) && /إيفرتون|Everton/.test(more) && /بكرة/.test(more), more);
   check('top leagues: the Saudi league is not repeated in the section', !/الهلال|الأهلي|Al-/.test(more), more);
   check('top leagues: the league\'s own rows keep their rows', await p.$$eval('#mp-list section:nth-child(2) .mpg', r => r.length === 3));
   await ctx.close();
@@ -326,52 +347,41 @@ const TOUR = { updated: '2026-11-04T03:00:00Z', names: { '4490': 'دوري ال�
   const { p, ctx, errors } = await open('city=الرياض&lat=24.7136&lon=46.6753&tz=Asia/Riyadh&teams=136013&matchpage=1', { rows: ROWS, height: 1080 });
   await p.evaluate(() => mpRender());
   check('matches page: no script error', !errors.length, errors.join(' | '));
-  const days = await p.$$eval('#mp-days li', l => l.map(x => x.textContent));
-  check('matches page: yesterday, today, tomorrow and four more days, today chosen', days.length === 7 && days[0] === 'أمس' && days[1] === 'اليوم' && days[2] === 'غدًا'
-    && await p.$eval('#mp-days li.on', x => x.textContent === 'اليوم'), days.join(','));
-  const side = await p.$$eval('#mp-side li', l => l.map(x => x.textContent));
-  check('matches page: «فرقك» first in the leagues, each with its count', side[0].startsWith('فرقك') && side[0].endsWith('١') && /دوري روشن/.test(side[1]) && side[1].endsWith('٤'), side.join(','));
+  const days = await wheel(p);
+  check('matches page: the days are a wheel: yesterday, today in the middle and chosen, tomorrow and the two after it', days.length === 5 && days[0] === 'أمس' && days[1] === 'اليوم' && days[2] === 'بكرة'
+    && await p.$$eval('#mp-btns.st button.on', x => x.length === 1 && x[0].textContent === 'اليوم') && await p.evaluate(() => MP.btns.length) === 7, days.join(','));
+  check('matches page: the chosen day is larger and brighter than the ones beside it, and not green', await p.evaluate(() => { const on = getComputedStyle(document.querySelector('#mp-btns .on')), o = getComputedStyle(document.querySelector('#mp-btns span button')), rgb = on.color.match(/[\d.]+/g).map(Number);
+    return parseFloat(on.fontSize) > parseFloat(o.fontSize) * 1.3 && on.color !== o.color && Math.max(...rgb.slice(0, 3)) - Math.min(...rgb.slice(0, 3)) < 40; }));
+  check('matches page: the words on top: «اليوم» and «فرقي» (no league followed here)', (await p.$$eval('#mp-days li', l => l.map(x => x.textContent))).join() === 'اليوم,فرقي');
   const heads = await p.$$eval('#mp-list h2', h => h.map(x => x.textContent));
   check('matches page: the followed team first, then the league with its round', heads[0] === 'فرقك' && heads[1] === 'دوري روشن الجولة ١٣', heads.join(','));
-  check('matches page: a live game shows its minute and score', /الدقيقة ٦٧/.test(await p.textContent('#mp-list section:first-child')) && /٢ - ١/.test(await p.textContent('#mp-list section:first-child')));
-  // 4.4 owner decision (1 Dec): a live game is a red dot and «مباشر»; green stays for the focus
-  const lv = await p.evaluate(() => { const f = document.querySelector('#mp-list .mpg .flv'); if(!f) return null; const cs = x => getComputedStyle(x), g = document.createElement('i'); g.style.color = cs(document.querySelector('#mp')).getPropertyValue('--fgr'); document.body.appendChild(g); const green = cs(g).color; g.remove();
-    const d = f.querySelector('.fld'); return { text: f.textContent, color: cs(f).color, green, dot: d && cs(d).backgroundColor, round: d && cs(d).borderRadius }; });
-  check('matches page: a live row says «مباشر» with a red dot, and its colour is not the focus green', lv && /^مباشر/.test(lv.text) && /الدقيقة ٦٧/.test(lv.text) && lv.color !== lv.green && lv.dot === lv.color && lv.round !== '0px', JSON.stringify(lv));
-  check('matches page: text at least 16 px inside the rows and the leagues', !(await crowded(p, '#mp-list ul, #mp-side', 16)).length, (await crowded(p, '#mp-list ul, #mp-side', 16)).join(' | '));
-  check('matches page: the mark on every row of the league', await p.$$eval('#mp-list .mpg .fmk', m => m.length === 4));
-  const lg = await lineGeo(p, '#mp-list .mpg');
-  checkLineGeo('matches page: the match line', lg);
-  check('matches page: a row is at least 88 (the 8 px scale) and a one-line row exactly 88; its text 16 px or more from the row edges', lg.rows.every(r => r.rowH >= 88 * lg.u - .5 && r.textInset >= 16 * lg.u - .5) && lg.rows.some(r => Math.abs(r.rowH - 88 * lg.u) < 1), JSON.stringify(lg.rows.map(r => [r.rowH, r.textInset])));
+  check('matches page: a live game shows its minute and score', /الدقيقة ٦٧/.test(await p.textContent('#mp-list section:first-child')) && (await p.$$eval('#mp-list section:first-child .mtm em', e => e.map(x => x.textContent).join())) === '٢,١');
+  // 4.4 owner decision (1 Dec): a live game is a red dot and «مباشر», on the focused card too
+  const lv = await p.evaluate(() => { const f = document.querySelector('#mp-list .mpg .mpl'); if(!f) return null; const cs = x => getComputedStyle(x), d = f.querySelector('.fld'), c = (d && cs(d).backgroundColor.match(/\d+/g).map(Number)) || [0, 0, 0];
+    return { text: f.textContent, word: cs(f.querySelector('b')).color, dot: d && cs(d).backgroundColor, red: c[0] > c[1] * 1.6 && c[0] > c[2] * 1.6, round: d && cs(d).borderRadius }; });
+  check('matches page: a live card says «مباشر» with a red dot, the word in the same red', lv && /^مباشر/.test(lv.text) && /الدقيقة ٦٧/.test(lv.text) && lv.red && lv.dot === lv.word && lv.round !== '0px', JSON.stringify(lv));
+  check('matches page: the mark on every card of the league', await p.$$eval('#mp-list .mpg .fmk', m => m.length === 4));
+  await checkCards('matches page', p);
   await shot(p, 'football-matches-page.png');
   await p.keyboard.press('ArrowDown');
-  await p.keyboard.press('ArrowDown');
-  check('matches page: ▼ walks the rows', await p.$eval('.mpg.f', x => /الأهلي/.test(x.textContent)));
+  check('matches page: ▼ goes to the cards under it, the first of them', await p.$$eval('.mpg.f', x => x.length === 1 && /الفتح/.test(x[0].textContent)));
+  await p.keyboard.press('ArrowLeft');
+  check('matches page: ◀ walks along the cards', await p.$$eval('.mpg.f', x => x.length === 1 && /الأهلي/.test(x[0].textContent)));
   await p.keyboard.press('Enter');
   const card = await p.textContent('#mp-detail');
-  check('matches page: OK opens the game\'s card: the round, the venue, the channel, the prayers', /دوري روشن الجولة ١٣/.test(card) && /مدينة الملك عبدالله الرياضية/.test(card)
+  check('matches page: OK opens the game\'s page: the round, the venue, the channel, the prayers', /دوري روشن الجولة ١٣/.test(card) && /مدينة الملك عبدالله الرياضية/.test(card)
     && /ثمانية، أو تطبيق ثمانية/.test(card) && /مع الصلاة/.test(card) && /تبدأ بعد وقت العشاء/.test(card), card);
-  check('matches page: the card\'s two buttons: remind and follow', await p.$$eval('.mdb button', b => b.length === 2 && /ذكّرني قبلها بنصف ساعة/.test(b[0].textContent) && /أضف الأهلي لفرقي/.test(b[1].textContent)));
-  check('matches page: the game a green bar on the prayers\' line, the prayers marked', await p.$$eval('.mpline .mpk', k => k.length >= 1) && (await p.$$('.mpbar')).length === 1);
+  check('matches page: the game\'s buttons: remind, follow, then each club\'s page', (await p.$$eval('.mdb button', b => b.map(x => x.textContent).join('|'))) === 'ذكّرني قبلها بنصف ساعة|أضف الأهلي لفرقي|صفحة الأهلي|صفحة التعاون', await p.$$eval('.mdb button', b => b.map(x => x.textContent).join('|')));
+  check('matches page: the game a bright piece of the prayers\' band, the prayers marked', await p.$$eval('.mpline .mpp', k => k.length >= 1) && (await p.$$('.mpbar')).length === 1);
   await p.evaluate(() => { window.UrtvMatches = { remind: (t, at) => (window.__rem = [t, at], true), follow: (id, n) => (window.__fol = [id, n], true) }; });
-  check('matches page: the card opens with a visible focus: the card itself is ringed and no button is', await p.$$eval('#mp-detail .mdx.f', c => c.length === 1) && await p.$$eval('.mdb button.f', b => b.length === 0));
-  check('matches page: the card\'s buttons cannot take the browser\'s own focus (tabindex -1), so there is one focus: the drawn ring', await p.$$eval('.mdb button', b => b.every(x => x.getAttribute('tabindex') === '-1')));
-  // «رجوع» under the card's actions (the owner, step 28b): a button of its own, ▼ rings it alone, OK or Back closes the card and the game's row is ringed again
-  check('matches page: the card has «رجوع» as a row of its own under the actions (4.3.3: «صفحة الفريقين» beside it), not ringed at first', await p.$$eval('.mdq button', b => b.length === 2 && b[0].textContent.trim() === 'رجوع' && b[1].dataset.k === 'club' && ![...b].some(x => x.classList.contains('f'))));
-  await p.keyboard.press('ArrowDown');
-  check('matches page: ▼ rings «رجوع» alone (no action and not the card)', await p.$$eval('.mdq button.f', b => b.length === 1) && await p.$$eval('.mdb button.f', b => b.length === 0) && await p.$$eval('#mp-detail .mdx.f', c => c.length === 0));
-  await p.keyboard.press('ArrowUp');
-  check('matches page: ▲ from «رجوع» goes back to the first action', await p.$$eval('.mdb button.f', b => b.length === 1 && b[0].dataset.k === 'remind') && await p.$$eval('.mdq button.f', b => b.length === 0));
-  await p.keyboard.press('ArrowDown');
+  check('matches page: the game opens with one visible focus, its first button', await p.$$eval('#mp-detail .f', b => b.length === 1 && b[0].dataset.k === 'remind'));
+  check('matches page: the card\'s buttons cannot take the browser\'s own focus (tabindex -1), so there is one focus: the drawn one', await p.$$eval('.mdb button', b => b.every(x => x.getAttribute('tabindex') === '-1')));
+  await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowUp'); await p.keyboard.press('ArrowRight');
+  check('matches page: ▼ ▲ ▶ from the first button: the focus stays on it', await p.$$eval('#mp-detail .f', b => b.length === 1 && b[0].dataset.k === 'remind'));
+  check('matches page: the remote\'s Back closes the game and its card has the focus again', await p.evaluate(() => { const r = mpBack(); return r === 'closed' && document.getElementById('mp-detail').hidden; }) && await p.$$eval('.mpg.f', r => r.length === 1 && /الأهلي/.test(r[0].textContent)));
   await p.keyboard.press('Enter');
-  check('matches page: OK on «رجوع» closes the card and the game\'s row is ringed again', await p.$eval('#mp-detail', d => d.hidden) && await p.$$eval('.mpg.f', r => r.length === 1 && /الأهلي/.test(r[0].textContent)));
-  await p.keyboard.press('Enter');   // the card again, for what follows
-  check('matches page: the remote\'s Back (Escape) does the same', await p.evaluate(() => { const r = mpBack(); return r === 'closed' && document.getElementById('mp-detail').hidden; }) && await p.$$eval('.mpg.f', r => r.length === 1));
-  await p.keyboard.press('Enter');   // opened again: the checks below find it as it was
-  await p.keyboard.press('Enter');   // the card just opened: no button has the focus, OK adds nothing
-  check('matches page: OK on the freshly opened card adds no reminder and follows no team', await p.evaluate(() => window.__rem === undefined && window.__fol === undefined));
-  await p.keyboard.press('ArrowLeft');   // ◀ is forward in Arabic: the focus goes to «ذكّرني»
-  check('matches page: after ◀ exactly one thing is ringed, «ذكّرني», and the card is not', await p.$$eval('.mdb button.f', b => b.length === 1 && b[0].dataset.k === 'remind') && await p.$$eval('#mp-detail .mdx.f', c => c.length === 0));
+  await p.evaluate(() => dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', repeat: true, cancelable: true })));   // the same OK still held down
+  check('matches page: the OK that opened the game, still held, adds no reminder and follows no team', await p.evaluate(() => !!MP.detail && window.__rem === undefined && window.__fol === undefined));
   await p.evaluate(() => document.querySelector('.mdb button[data-k="follow"]').focus());   // the browser\'s own focus elsewhere must not change what OK does
   await p.keyboard.press('Enter');
   const rem = await p.evaluate(() => window.__rem);
@@ -380,7 +390,7 @@ const TOUR = { updated: '2026-11-04T03:00:00Z', names: { '4490': 'دوري ال�
   await p.keyboard.press('Enter');
   check('matches page: one OK on «أضف … لفرقي» only asks (nothing followed, the note says to press again)', await p.evaluate(() => window.__fol === undefined && /مرة ثانية/.test(document.getElementById('mp-note').textContent)));
   await p.keyboard.press('Enter');
-  check('matches page: OK acts on exactly the ringed button: after ◀ again the ring is on «أضف … لفرقي» alone', await p.$$eval('.mdb button.f', b => b.length === 1 && b[0].dataset.k === 'follow'));
+  check('matches page: OK acts on exactly the focused button: after ◀ the focus is on «أضف … لفرقي» alone', await p.$$eval('.mdb button.f', b => b.length === 1 && b[0].dataset.k === 'follow'));
   check('matches page: «أضف … لفرقي» hands it the club\'s id and name', JSON.stringify(await p.evaluate(() => window.__fol)) === '["137721","Al-Ahli"]');
   check('matches page: after «أضف … لفرقي» the day on screen is kept (the new team\'s games arrive and must not move the list to another day: «فرقك» was lost, step 28b), and a Back on the open card draws nothing of it',
     await p.evaluate(() => MP.picked === true) && !errors.length, errors.join(' | '));
@@ -421,9 +431,9 @@ const TOUR = { updated: '2026-11-04T03:00:00Z', names: { '4490': 'دوري ال�
     const keep = MP.detail, out = [], hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
     const day = fbDayOf(fbKick(keep)), list = fbPrayers(day);
     for (const pr of list) for (const off of [-30, -20, -10, 0, 10, 20, 30]) {
-      const ev = { ...keep, strTimestamp: new Date(pr.at + off * 60000).toISOString().slice(0, 19), strStatus: 'NS', intHomeScore: null, intAwayScore: null };
+      const ev = { ...keep, idEvent: 'x', strTimestamp: new Date(pr.at + off * 60000).toISOString().slice(0, 19), strStatus: 'NS', intHomeScore: null, intAwayScore: null };
       MP.detail = ev; mpDetailRender();
-      const boxes = [...document.querySelectorAll('#mp-detail .mpk b, #mp-detail .mpgl')].map(e => [e.className || 'prayer', e.getBoundingClientRect()]);
+      const boxes = [...document.querySelectorAll('#mp-detail .mpp b, #mp-detail .mpgl')].map(e => [e.className || 'prayer', e.getBoundingClientRect()]);
       let bad = '';
       for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) if (hit(boxes[i][1], boxes[j][1])) bad += `${boxes[i][0]}×${boxes[j][0]} `;
       out.push([pr.name, off, boxes.length, bad.trim()]);
@@ -433,41 +443,41 @@ const TOUR = { updated: '2026-11-04T03:00:00Z', names: { '4490': 'دوري ال�
   });
   check('matches page: the «مع الصلاة» labels never overlap, with the kick-off from 30 minutes before to 30 after each prayer (' + lineBoxes.length + ' cases)', lineBoxes.length > 20 && lineBoxes.every(c => !c[3]), JSON.stringify(lineBoxes.filter(c => c[3]).slice(0, 3)));
   const head = await p.evaluate(() => { const keep = MP.detail;
-    const say = o => { MP.detail = { ...keep, ...o }; mpDetailRender(); return [document.querySelector('.mdh span').textContent, [...document.querySelectorAll('.mdr li > i')][0] ? document.querySelector('.mdr li > i').textContent : '']; };
+    const say = o => { MP.detail = { ...keep, idEvent: 'x', ...o }; mpDetailRender(); const d = [...document.querySelectorAll('#mp-detail .mdk > div')]; return [d[0].textContent, d[d.length - 1].textContent]; };
     const r = [say({ strLeague: 'International Friendlies', idLeague: '99999', intRound: '0', strVenue: 'Prince Faisal bin Fahd Stadium' }), say({ strLeague: 'International Friendlies', idLeague: '99999', intRound: null, strVenue: 'Some Unknown Ground' }), say({ strLeague: 'International Friendlies', idLeague: '99999', intRound: '3', strVenue: 'Prince Faisal bin Fahd Stadium' })];
     MP.detail = keep; mpDetailRender(); return r; });
   check('matches page: «International Friendlies» is «مباريات ودية دولية», round 0 or unknown is not shown, a known ground is in Arabic and an unknown one is isolated left to right',
-    head[0][0] === 'مباريات ودية دولية' && head[0][1] === 'استاد الأمير فيصل بن فهد' && head[1][0] === 'مباريات ودية دولية' && head[1][1] === '\u2066Some Unknown Ground\u2069' && head[2][0] === 'مباريات ودية دولية الجولة ٣' && !/،/.test(head[2][0]), JSON.stringify(head));
+    head[0][0] === 'مباريات ودية دولية' && head[0][1].split('، ')[0] === 'استاد الأمير فيصل بن فهد' && head[1][0] === 'مباريات ودية دولية' && head[1][1].split('، ')[0] === '\u2066Some Unknown Ground\u2069' && head[2][0] === 'مباريات ودية دولية الجولة ٣' && !/،/.test(head[2][0]), JSON.stringify(head));
   // a live game's "with prayer" line says the minute, not «تبدأ بعد العشاء…»; the hyphen of a Latin club name does not break
-  const liveLine = await p.evaluate(() => { const ev = { ...MP.detail, strStatus: '2H', strProgress: '67', intHomeScore: '1', intAwayScore: '0', dateEvent: MP.detail.dateEvent, strTimestamp: new Date(Date.now() - 67 * 60000).toISOString().slice(0, 19) };
-    const keep = MP.detail; MP.detail = ev; mpDetailRender(); const t = document.querySelector('.mds').textContent; MP.detail = keep; mpDetailRender(); return t; });
-  check('matches page: a live game reads its minute on the prayer line, not «تبدأ بعد…»', /الدقيقة/.test(liveLine) && !/تبدأ/.test(liveLine), liveLine);
+  const liveLine = await p.evaluate(() => { const ev = { ...MP.detail, idEvent: 'x', strStatus: '2H', strProgress: '67', intHomeScore: '1', intAwayScore: '0', dateEvent: MP.detail.dateEvent, strTimestamp: new Date(Date.now() - 67 * 60000).toISOString().slice(0, 19) };
+    const keep = MP.detail; MP.detail = ev; mpDetailRender(); const t = document.querySelector('#mp-detail .mdk').textContent + document.querySelector('#mp-detail .mdp h2').textContent; MP.detail = keep; mpDetailRender(); return t; });
+  check('matches page: a live game reads its minute, and its prayers\' line does not say «تبدأ بعد…»', /الدقيقة/.test(liveLine) && !/تبدأ/.test(liveLine), liveLine);
   check('matches page: a Latin club name is kept whole at its hyphen (non-breaking hyphen)', await p.evaluate(() => nbName('Shabab Al-Ahli Dubai') === 'Shabab Al\u2011Ahli Dubai' && nbName('Al-Hilal') === 'Al\u2011Hilal' && nbName('الأهلي') === 'الأهلي'));
   // «شاهد على ثمانية»: only with a verified row for the competition AND the broadcaster's app installed; first, ringed by default; OK opens the app and adds nothing else
   const watchCase = async (installed, ev) => p.evaluate(([installed, ev]) => {
     window.__open = []; window.__rem = undefined; window.__fol = undefined; window.__unf = undefined;
     window.UrtvMatches = { appOf: csv => installed ? csv.split(',')[0] : '', open: csv => (window.__open.push(csv), true), remind: (t, at) => (window.__rem = [t, at], true), follow: (id, n) => (window.__fol = [id, n], true), unfollow: id => (window.__unf = id, true) };
     mpOpen(ev || MP.detail);
-    return { ks: [...document.querySelectorAll('.mdb button')].map(b => b.dataset.k), texts: [...document.querySelectorAll('.mdb button')].map(b => b.textContent.trim()), ringed: [...document.querySelectorAll('.mdb button.f')].map(b => b.dataset.k), card: document.querySelectorAll('#mp-detail .mdx.f').length };
+    return { ks: [...document.querySelectorAll('.mdb button')].map(b => b.dataset.k).filter(k => !/^club/.test(k)), texts: [...document.querySelectorAll('.mdb button')].map(b => b.textContent.trim()), ringed: [...document.querySelectorAll('.mdb button.f')].map(b => b.dataset.k) };
   }, [installed, ev || null]);
   const w1 = await watchCase(true);
-  check('matches page: with the verified row and the app installed: «شاهد على ثمانية» first, then remind, then «أضف … لفرقي»; it is the ringed one', JSON.stringify(w1.ks) === '["watch","remind","follow"]' && w1.texts[0] === 'شاهد على ثمانية' && JSON.stringify(w1.ringed) === '["watch"]' && w1.card === 0, JSON.stringify(w1));
+  check('matches page: with the verified row and the app installed: «شاهد على ثمانية» first, then remind, then «أضف … لفرقي»; it has the focus', JSON.stringify(w1.ks) === '["watch","remind","follow"]' && w1.texts[0] === 'شاهد على ثمانية' && JSON.stringify(w1.ringed) === '["watch"]', JSON.stringify(w1));
   await p.keyboard.press('Enter');
   check('matches page: OK on «شاهد على …» opens the app (the TV build first) and adds no reminder and follows no team', await p.evaluate(() => JSON.stringify(window.__open) === '["com.thmanyah.shasha.tv,com.thmanyah.shasha"]' && window.__rem === undefined && window.__fol === undefined));
   const w2 = await watchCase(false);
-  check('matches page: the app not installed: no «شاهد على …» button (hidden), the card ringed, remind and follow as before', JSON.stringify(w2.ks) === '["remind","follow"]' && w2.card === 1 && w2.ringed.length === 0, JSON.stringify(w2));
-  const w3 = await p.evaluate(() => { const ev = { ...MP.detail, idLeague: '4328' }; window.UrtvMatches = { appOf: () => 'x', open: () => true, follow: () => true, remind: () => true, unfollow: () => true }; mpOpen(ev); return [...document.querySelectorAll('.mdb button')].map(b => b.dataset.k); });
+  check('matches page: the app not installed: no «شاهد على …» button (hidden), remind and follow as before, the first has the focus', JSON.stringify(w2.ks) === '["remind","follow"]' && JSON.stringify(w2.ringed) === '["remind"]', JSON.stringify(w2));
+  const w3 = await p.evaluate(() => { const ev = { ...MP.detail, idEvent: 'x', idLeague: '4328' }; window.UrtvMatches = { appOf: () => 'x', open: () => true, follow: () => true, remind: () => true, unfollow: () => true }; mpOpen(ev); return [...document.querySelectorAll('.mdb button')].map(b => b.dataset.k).filter(k => !/^club/.test(k)); });
   check('matches page: a competition with no verified row (the Premier League here) never shows «شاهد على …», installed or not', JSON.stringify(w3) === '["remind","follow"]', JSON.stringify(w3));
-  const w4 = await p.evaluate(() => { CONFIG.teamIds.push(String(MP.detail.idHomeTeam), String(MP.detail.idAwayTeam)); window.UrtvMatches = { appOf: () => '', unfollow: id => (window.__unf = id, true), remind: () => true, follow: () => true, open: () => true }; mpOpen(MP.detail); return [...document.querySelectorAll('.mdb button')].map(b => [b.dataset.k, b.textContent.trim()]); });
+  const w4 = await p.evaluate(() => { CONFIG.teamIds.push(String(MP.detail.idHomeTeam), String(MP.detail.idAwayTeam)); window.UrtvMatches = { appOf: () => '', unfollow: id => (window.__unf = id, true), remind: () => true, follow: () => true, open: () => true }; mpOpen(MP.detail); return [...document.querySelectorAll('.mdb button')].map(b => [b.dataset.k, b.textContent.trim()]).filter(b => !/^club/.test(b[0])); });
   check('matches page: both teams already followed: «شيل … من فرقي» instead of the add button', w4.length === 2 && w4[1][0] === 'unfollow' && /^شيل .+ من فرقي$/.test(w4[1][1]), JSON.stringify(w4));
-  await p.keyboard.press('ArrowLeft'); await p.keyboard.press('ArrowLeft'); await p.keyboard.press('Enter'); await p.keyboard.press('Enter');   // the first OK asks, the second removes
-  check('matches page: OK on the ringed «شيل … من فرقي» removes exactly that team (nothing else)', await p.evaluate(() => window.__unf === String(MP.detail.idHomeTeam) && window.__fol === undefined), '');
+  await p.keyboard.press('ArrowLeft'); await p.keyboard.press('Enter'); await p.keyboard.press('Enter');   // the first OK asks, the second removes
+  check('matches page: OK on the focused «شيل … من فرقي» removes exactly that team (nothing else)', await p.evaluate(() => window.__unf === String(MP.detail.idHomeTeam) && window.__fol === undefined), '');
   await p.evaluate(() => { CONFIG.teamIds = CONFIG.teamIds.filter(x => x !== String(MP.detail.idAwayTeam) && x !== String(MP.detail.idHomeTeam)); delete window.UrtvMatches; });
-  check('matches page: Back closes the card first, then leaves', await p.evaluate(() => mpBack() === 'closed' && mpBack() === 'out'));
-  await p.keyboard.press('ArrowUp'); await p.keyboard.press('ArrowUp'); await p.keyboard.press('ArrowUp');
+  check('matches page: Back closes the game first, then leaves', await p.evaluate(() => mpBack() === 'closed' && mpBack() === 'out'));
+  for (let i = 0; i < 4 && await p.evaluate(() => MP.zone !== 'btns'); i++) await p.keyboard.press('ArrowUp');
   await p.keyboard.press('ArrowLeft');
-  check('matches page: ◀ on the days shows tomorrow\'s games', await p.$eval('#mp-days li.on', x => x.textContent === 'غدًا') && await p.$$eval('#mp-list .mpg', r => r.length === 1 && r[0].querySelector('.mpw').textContent === '٩:٠٠ م'));
-    // «صفحات الأسهم والمباريات داكنة»: #pagedark=1 is the dark look; every text keeps 4.5:1 against what it stands on, the ring is the green of the dark look
+  check('matches page: ◀ on the wheel turns it to tomorrow, its games under it', (await p.textContent('#mp-btns.st button.on')) === 'بكرة' && await p.$$eval('#mp-list .mpg', r => r.length === 1 && MP.rows[0].idEvent === '5' && r[0].querySelector('.mpk').textContent === '٩:٠٠ م'), await p.textContent('#mp-btns.st button.on'));
+    // «صفحات الأسهم والمباريات داكنة»: #pagedark=1 is the dark look; every text keeps 4.5:1 against what it stands on, the focus is a solid soft white block
   {
     const { p: pd, ctx: cd, errors: ed } = await open('city=الرياض&lat=24.7136&lon=46.6753&tz=Asia/Riyadh&teams=136013&matchpage=1&pagedark=1', { rows: ROWS, height: 1080 });
     await pd.evaluate(() => mpRender());
@@ -491,10 +501,10 @@ const TOUR = { updated: '2026-11-04T03:00:00Z', names: { '4490': 'دوري ال�
     check('matches page, dark: the soft dark is on (#1E2126 page, soft white text; docs/design/THEME.md), no script error', await pd.evaluate(() => document.documentElement.classList.contains('mpdark') && getComputedStyle(document.body).backgroundColor === 'rgb(30, 33, 38)' && getComputedStyle(document.querySelector('#mp')).color === 'rgb(238, 240, 242)') && !ed.length, ed.join(' | '));
     const lowList = await contrast();
     check('matches page, dark: every text of the list keeps 4.5:1 against what it stands on', !lowList.length, lowList.join(' | '));
-    check('matches page, dark: the focused row is ringed in the dark look\'s green (#8FE0B4)', await pd.evaluate(() => { const f = document.querySelector('.mpg.f'); return !!f && getComputedStyle(f).boxShadow.includes('rgb(143, 224, 180)'); }));
+    check('matches page, dark: the focused card is a solid soft white block with dark ink, no ring and no line', await pd.evaluate(() => { const f = document.querySelector('.mpg.f'), c = f && getComputedStyle(f); return !!f && c.backgroundColor === 'rgb(238, 240, 242)' && c.boxShadow === 'none' && c.outlineStyle === 'none' && c.borderTopWidth === '0px' && [...f.querySelectorAll('.nm,.mpk')].every(x => getComputedStyle(x).color.match(/\d+/g).slice(0, 3).every(v => +v < 120)); }));
     await pd.keyboard.press('Enter');
     const lowCard = await contrast();
-    check('matches page, dark: the game\'s card keeps 4.5:1 too (its buttons, rows and prayers\' line)', !lowCard.length && await pd.$$eval('#mp-detail .mdx', c => c.length === 1), lowCard.join(' | '));
+    check('matches page, dark: the game\'s page keeps 4.5:1 too (its buttons, rows and prayers\' line)', !lowCard.length && await pd.$$eval('#mp-detail .mdm', c => c.length === 1), lowCard.join(' | '));
     await shot(pd, 'football-matches-page-dark.png');
     const { p: pl, ctx: cl } = await open('city=الرياض&lat=24.7136&lon=46.6753&tz=Asia/Riyadh&teams=136013&matchpage=1', { rows: ROWS, height: 1080 });
     check('matches page: with the setting off (no #pagedark) the page is the sand look as before', await pl.evaluate(() => !document.documentElement.classList.contains('mpdark') && getComputedStyle(document.body).backgroundColor === 'rgb(244, 242, 236)'));
@@ -507,21 +517,22 @@ const TOUR = { updated: '2026-11-04T03:00:00Z', names: { '4490': 'دوري ال�
 {
   const { p, ctx, errors } = await open('teams=136013&matchpage=1&lang=en', { file: 'tv-en.html', rows: ROWS, height: 1080 });
   await p.evaluate(() => mpRender());
-  const own = await p.evaluate(() => [...document.querySelectorAll('#mp-days li, #mp-list h2, #mp h1, #mp-side li span')].map(x => x.textContent).filter(t => /[؀-ۿ]/.test(t) && !/الجولة/.test(t)));
+  const own = await p.evaluate(() => [...document.querySelectorAll('#mp-days li, #mp-btns button, #mp-list h2, #mp h1, #mp-age')].map(x => x.textContent).filter(t => /[؀-ۿ]/.test(t) && !/الجولة/.test(t)));
   const enLine = await p.evaluate(() => {
     const ev0 = (MP.rows && MP.rows[0] && (MP.rows[0].ev || MP.rows[0])) || null;
     if (!ev0 || !ev0.idHomeTeam) return null;
     const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom, out = [];
     const list = fbPrayers(fbDayOf(fbKick(ev0)));
     for (const pr of list) for (const off of [-30, -10, 0, 10, 30]) {
-      MP.detail = { ...ev0, strTimestamp: new Date(pr.at + off * 60000).toISOString().slice(0, 19), strStatus: 'NS', intHomeScore: null, intAwayScore: null }; mpDetailRender();
-      const boxes = [...document.querySelectorAll('#mp-detail .mpk b, #mp-detail .mpgl')].map(e => e.getBoundingClientRect());
+      MP.detail = { ...ev0, idEvent: 'x', strTimestamp: new Date(pr.at + off * 60000).toISOString().slice(0, 19), strStatus: 'NS', intHomeScore: null, intAwayScore: null }; mpDetailRender();
+      const boxes = [...document.querySelectorAll('#mp-detail .mpp b, #mp-detail .mpgl')].map(e => e.getBoundingClientRect());
       for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) if (hit(boxes[i], boxes[j])) out.push([pr.name, off]);
     }
     return out;
   });
   check('English matches page: the «With prayer» labels never overlap either', enLine !== null && enLine.length === 0, JSON.stringify(enLine));
-  checkLineGeo('English matches page: the match line (left to right)', await lineGeo(p, '#mp-list .mpg'));
+  await p.evaluate(() => { MP.detail = null; document.getElementById('mp-detail').hidden = true; mpRender(); });
+  await checkCards('English matches page (left to right)', p);
   check('English matches page: no script error, its own words in English', !errors.length && !own.length, errors.join(' | ') + own.join(','));
   await ctx.close();
 }

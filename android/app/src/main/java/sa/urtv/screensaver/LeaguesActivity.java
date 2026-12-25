@@ -104,6 +104,7 @@ public class LeaguesActivity extends Activity {
         search.setImeOptions(EditorInfo.IME_ACTION_DONE);
         search.setPadding(dp(16), dp(12), dp(16), dp(12));
         search.setTextDirection(Dir.text());
+        search.setOnFocusChangeListener((v, has) -> search.setHintTextColor(has ? look.onFocusSub : look.sub));   // before card(): it keeps this one
         GlassPaint.card(search, look, 14);
         search.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a, int b2, int c) { }

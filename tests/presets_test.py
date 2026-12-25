@@ -125,8 +125,9 @@ check("b) the line counts what is there (four mixes), every mix is reachable in 
       and '"التركيبة %s من %s", at + 1, Prefs.COMBOS.length' in mix and len(re.findall(r'^\s*\{"[a-z-]+", "', prefs.split("static final String[][] COMBOS = {")[1].split("};")[0], re.M)) == 4)
 check("R-690: the looks' window keeps its title and «إلغاء» whole inside the safe area, and the four mixes theirs with large letters",
       "looksHeight(), 1f));" in pick and "DialogFit.boxHeight(dm.heightPixels)" in st[st.index("private int looksHeight()"):][:400] and "dp(big ? 84 : 108)" in mix and "top.addView(where);" in mix)
-check("c) the pickers sit over a deep dim: the busy page behind does not show through (the looks' picker and the cards' picker)",
-      st.count("MixFocus.calm(dialog.getWindow());") == 2 and "FLAG_DIM_BEHIND" in mf and "DIM = 0.85f" in mf)
+check("c) the pickers sit over the home's photo: the busy page behind does not show through, and nothing there is black (the looks' picker and the cards' picker; R-969)",
+      st.count("MixFocus.calm(dialog.getWindow());") == 2 and "FLAG_DIM_BEHIND" in mf and "DIM = 0.3f" in mf
+      and st.count("            onlyPhoto(true);") == 2 and st.count("onlyPhoto(false);") == 2 and "settingsColumn.setAlpha(on ? 0f : 1f);" in st and "hint.setAlpha(on ? 0f : 1f);" in st)
 check("d) a look's or a mix's picture is shown whole, never cropped by the view (FIT_CENTER)",
       "im.setScaleType(ImageView.ScaleType.FIT_CENTER);" in mix and "pic.setScaleType(ImageView.ScaleType.FIT_CENTER);" in pick and "CENTER_CROP" not in mix)
 wide = (APP / "WideBox.java").read_text(encoding="utf-8")

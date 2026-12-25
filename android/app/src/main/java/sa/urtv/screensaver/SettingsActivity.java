@@ -1088,10 +1088,7 @@ public class SettingsActivity extends Activity {
         if (cs != null) { openSearch(); return; }
         final LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        final EditText in = new EditText(this);
-        in.setHint(Words.of("اكتب كلمة، مثل: صوت، لون، مدينة"));
-        in.setSingleLine(true);
-        in.setInputType(InputType.TYPE_CLASS_TEXT);
+        final EditText in = field(Words.of("اكتب كلمة، مثل: صوت، لون، مدينة"), "");
         box.addView(in);
         final android.widget.ListView found = new android.widget.ListView(this);
         found.setDividerHeight(0);
@@ -1306,11 +1303,12 @@ public class SettingsActivity extends Activity {
             dress(dialog);
             dialog.getWindow().setLayout(DialogFit.wide(getResources().getDisplayMetrics().widthPixels, dp(48), dp(940)), android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
             MixFocus.calm(dialog.getWindow());   // the owner: a quiet backdrop, the settings page behind does not show through
+            onlyPhoto(true);
             lv.requestFocus();
             lv.setSelection(prefs.presetCombo().isEmpty() ? nowAt : mixAt);
             update.run();
         });
-        dialog.setOnDismissListener(d -> { pic.setImageDrawable(null); mixes.release(); });
+        dialog.setOnDismissListener(d -> { onlyPhoto(false); pic.setImageDrawable(null); mixes.release(); });
         dialog.show();
     }
 
@@ -3846,17 +3844,26 @@ public class SettingsActivity extends Activity {
             dress(dialog);
             dialog.getWindow().setLayout(DialogFit.wide(getResources().getDisplayMetrics().widthPixels, dp(48), dp(940)), android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
             MixFocus.calm(dialog.getWindow());   // the owner: a quiet backdrop, the settings page behind does not show through
+            onlyPhoto(true);
             lv.requestFocus();
             lv.setSelection(Math.max(0, selected));
             handler.postDelayed(update, 50);
         });
         dialog.setOnDismissListener(d -> {   // nothing of the preview outlives the picker
+            onlyPhoto(false);
             handler.removeCallbacks(update);
             handler.removeCallbacks(measure);
             if (web[0] != null) { ScreenView.release(web[0]); web[0] = null; }
             previewOff = previewOn = null;
         });
         dialog.show();
+    }
+
+    /** R-969: while a wide picker is open its page is the home's photo alone: the settings are not drawn (they keep their focus) */
+    private void onlyPhoto(boolean on) {
+        if (settingsColumn != null) settingsColumn.setAlpha(on ? 0f : 1f);
+        if (hint != null) hint.setAlpha(on ? 0f : 1f);
+        if (adLine != null) adLine.setAlpha(on ? 0f : 1f);
     }
 
     private void pickRating() {
@@ -3905,10 +3912,7 @@ public class SettingsActivity extends Activity {
 
     /** Codes (2222 = أرامكو, also ٢٢٢٢), company names (الراجحي) and US tickers (AAPL), separated by spaces or commas (Stocks). */
     private void askGreetingName() {
-        final EditText in = new EditText(this);
-        in.setHint(Words.of("مثال: علاء"));
-        in.setText(prefs.greetingName());
-        in.setSingleLine(true);
+        final EditText in = field(Words.of("مثال: علاء"), prefs.greetingName());
         in.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
         new Dlg(this).setTitle("اسمك في التحية (حتى " + arabicNum(Prefs.NAME_MAX) + " حرفًا)")
             .setView(in)
@@ -3919,11 +3923,7 @@ public class SettingsActivity extends Activity {
     }
 
     private void askStocks() {
-        final EditText in = new EditText(this);
-        in.setHint(Words.of("مثال: \u20662222 1120 AAPL NVDA\u2069"));
-        in.setText(Prefs.join(prefs.stocks(), " "));
-        in.setSingleLine(true);
-        in.setInputType(InputType.TYPE_CLASS_TEXT);
+        final EditText in = field(Words.of("مثال: \u20662222 1120 AAPL NVDA\u2069"), Prefs.join(prefs.stocks(), " "));
         new Dlg(this).setTitle("قائمة الأسهم (رمز تداول من ٤ أرقام أو اسم الشركة أو رمز أمريكي، حتى " + arabicNum(Prefs.MAX_STOCKS) + ")")
             .setView(in)
             .setPositiveButton("حفظ", (d, w) -> {
@@ -5025,7 +5025,7 @@ public class SettingsActivity extends Activity {
             String t = in.getText().toString();
             for (int k = 0; k < n; k++) {
                 cells[k].setText(k < t.length() ? String.valueOf(t.charAt(k)) : "");
-                android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(); g.setColor(0); g.setStroke(dp(k == t.length() ? 3 : 2), k == t.length() ? look.text : look.sub);
+                android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(); g.setColor(k == t.length() ? look.focus : GlassStyle.chosen(look));   // the place of the next letter is the solid block
                 cells[k].setBackground(g);
             }
         };
@@ -5237,11 +5237,25 @@ public class SettingsActivity extends Activity {
     interface Text { void got(String s); }
     interface Json { void got(String json) throws Exception; }
 
-    private void ask(String hint, final Text then) {
+    /** a line to type in: the look's own block, solid with its ink while it is typed in (R-968: Android's own thin line stood under it) */
+    private EditText field(String hint, String text) {
         final EditText in = new EditText(this);
-        in.setHint(Words.of(hint));
+        in.setId(View.generateViewId());
         in.setSingleLine(true);
         in.setInputType(InputType.TYPE_CLASS_TEXT);
+        in.setHint(hint);
+        in.setText(text);
+        in.setTextColor(look.text);
+        in.setHintTextColor(look.sub);
+        in.setTypeface(font("Thmanyah-Regular"));
+        in.setPadding(dp(16), dp(10), dp(16), dp(10));
+        in.setOnFocusChangeListener((v, has) -> in.setHintTextColor(has ? look.onFocusSub : look.sub));   // before card(): it keeps this one
+        GlassPaint.card(in, look, 14);
+        return in;
+    }
+
+    private void ask(String hint, final Text then) {
+        final EditText in = field(Words.of(hint), "");
         new Dlg(this).setTitle("بحث").setView(in)
             .setPositiveButton("بحث", (d, w) -> {
                 String q = in.getText().toString().trim();
