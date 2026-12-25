@@ -86,9 +86,12 @@ final class WideBox {
      * R-1039 (the owner's TV): a list opens on its chosen row, with the end of the one above it. With the chosen row itself at the top edge that edge's fade lay over it, nothing said that
      * there is more above, and the first UP only moved the list by the fade's height.
      */
-    static void at(android.widget.ListView list, int position) {
+    static void at(final android.widget.ListView list, final int position) {
         if (position < 0) return;
-        list.setSelectionFromTop(position, position == 0 ? 0 : Math.max(list.getVerticalFadingEdgeLength(), dp(list.getContext(), 40)));
+        final int top = position == 0 ? 0 : Math.max(list.getVerticalFadingEdgeLength(), dp(list.getContext(), 40));
+        list.setSelectionFromTop(position, top);
+        // a window that takes its width in the same step (the pickers with a preview): Android keeps the row, but at the place of the one before it, the top edge. Once more after that layout
+        list.post(() -> { if (list.getSelectedItemPosition() == position) list.setSelectionFromTop(position, top); });
     }
 
     static int width(Context c) {
