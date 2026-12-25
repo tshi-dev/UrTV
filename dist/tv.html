@@ -7,10 +7,12 @@
  
 (function(){ var f = +(/[#&]fit=([\d.]+)/.exec(location.hash) || [])[1], s = f / devicePixelRatio;
 if(f >= .5 && s > .1 && s < .99) document.querySelector('meta[name=viewport]').content = 'width=device-width, initial-scale=' + s + ', minimum-scale=' + s + ', maximum-scale=' + s; })();
+ 
+if(/[#&](widget|pageglass)=1(&|$)/.test(location.hash)) document.documentElement.classList.add('clear');
 </script>
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261225122640">
+<meta name="urtv-build" content="20261225124849">
 <title>شاشة تلفزيونك</title>
 <style>
 @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -49,7 +51,7 @@ html.fresh .wait{opacity:0}
 html.wxroom .wxline{min-height:1.3em}
 html.wxroom .wxsrc:empty,html.wxroom .wxmore[hidden]{display:block}
 html.wxroom .wxsrc:empty::before,html.wxroom .wxmore[hidden]::before{content:'\00a0'}
-html.widget,html.widget body{background:transparent}
+html.clear,html.clear body,html.widget,html.widget body{background:transparent}
 html.widget .photo,html.widget .veil,html.widget .grain,html.widget .top-veil,html.widget .bottom-veil,
 html.widget .dimmer,html.widget #credit,html.widget .top,html.widget .clockwrap,html.widget .bottom{display:none}
 html.widget .stage{height:auto;padding:0;display:block;transition:none}
