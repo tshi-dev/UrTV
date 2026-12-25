@@ -240,6 +240,12 @@ for (const [file, kinds] of [['tv.html', 'nextprayer,nextmatch,hourly'], ['tv-en
   check('a card in the hand changes places with the next one: the places stay, the words and the focus go with their card', r.a.startsWith('nextprayer:0:') && r.b.replace(/:[^ ]*/g, '') === 'nextprayer hourly nextmatch' && / hourly:1:.* nextmatch:2:/.test(r.b) && x(r.a) === x(r.b) && r.held === 1 && r.left === 0, JSON.stringify(r));
   await ctx.close();
 }
+for (const file of ['tv.html', 'tv-en.html']) {   // R-1040: the owner's TV, UP from the apps to the stocks: the row's own rule for the two cards that open a page is as strong as the look's and stands later
+  const { p, ctx } = await open(file, 'stocks,tasks,nextmatch', {});
+  const r = await p.evaluate(() => ['stocks', 'tasks', 'nextmatch'].map(k => { setLiveFocus(true, k); const c = CARDS.find(x => x.kind === k), s = getComputedStyle(c.el); return [k, c.el.className, s.boxShadow]; }));
+  check(`${file} the stocks and the tasks show their ring too, the same as every card's`, r.every(x => /inset/.test(x[2]) && /4px/.test(x[2]) && x[2] === r[2][2]), JSON.stringify(r));
+  await ctx.close();
+}
 // a card's small picture: the day's arc, the next hours, a share's line; the words they stand for are in cardWords for the launcher, and back in the card where a picture does not fit
 for (const file of ['tv.html', 'tv-en.html']) for (const u of [1, 2 / 3]) for (const pale of [false, true]) {
   const { p, ctx, cards } = await open(file, 'nextprayer,hourly,stocks', { u, ...(pale ? { ink: '&hink=rgba(29,32,38,1)&hsub=rgba(29,32,38,0.75)' } : {}) });
