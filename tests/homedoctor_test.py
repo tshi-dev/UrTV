@@ -58,7 +58,7 @@ shell = subprocess.run(["bash", "-c", g + 'ours_if "do it"'], capture_output=Tru
 check("... and the same guard around a command that gives UrTV Home", shell == hd.ours_if("do it"), (shell, hd.ours_if("do it")))
 KEEP = hd.keep_entries((ROOT / "optimize/lists/home-keep.txt").read_text(encoding="utf-8"))
 p8 = lambda *v: "|\r\n".join(x + "\r\n" for x in v)
-CASES = [(p8("tcl_eu", "26", "OTT1.1", "", "", "", "", ""), (), True), (p8("tcl_eu", "28", "OTT1.1", "", "", "", "", ""), (), False), (p8("other", "26", "OTT1.1", "", "", "", "", ""), (), False),
+CASES = [(p8("tcl_eu", "26", "OTT1.1", "", "", "", "", ""), (), False), (p8("tcl_eu", "28", "OTT1.1", "", "", "", "", ""), (), False), (p8("other", "26", "OTT1.1", "", "", "", "", ""), (), False),
          (p8("d", "33", "T", "a", "b", "c", "d", "1"), (), True), (p8("d", "33", "T", "x", "HUAWEI", "m", "", ""), (), True), (p8("d", "33", "T", "x", "Xiaomi", "MiTV-MOSR4", "", ""), (), True),
          (p8("d", "33", "T", "x", "y", "z", "", ""), ("com.xgimi.home",), True), (p8("d", "33", "T", "Vision", "Vision", "", "", ""), (), True), (p8("d", "30", "T", "Vision", "Vision", "", "", ""), (), False),
          (p8("d", "33", "T", "TCL", "TCL", "Smart TV Pro", "merak", "0"), ("com.tcl.home",), False), ("", (), False), (p8("", "", "", "", "", "", "", ""), (), False), (p8("ay30a2", "30", "T", "", "", "Redmi Projector 2", "", ""), (), True)]

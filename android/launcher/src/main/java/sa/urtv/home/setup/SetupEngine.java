@@ -723,7 +723,7 @@ final class SetupEngine {
         String res = resolveHome(), stock = ownHome(pk, res);
         if (stock == null) return skipped("ما عرفنا ما الشاشة الرئيسية الأصلية لهذا التلفزيون، فتركناها كما هي." + CHECK_HOME);
         String stockPkg = stock.substring(0, stock.indexOf('/'));
-        if (keepsOwnHome()) {   // R-560: a TV of home-keep.txt (the TCL Percee OTT box) never gets the switch; if ours holds Home already, the stock home gets it back
+        if (keepsOwnHome()) {   // R-560: a TV of home-keep.txt never gets the switch
             // 4.4: where ours holds Home already and works (an update of a TV set up before the list knew it), nothing is moved: on such a TV the switch itself is the danger
             return res.startsWith(SELF + "/") && trust().mayTake() ? done(HomeKeep.OURS_STAYS) : skipped(HomeKeep.LINE);
         }
