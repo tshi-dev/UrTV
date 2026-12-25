@@ -1,0 +1,54 @@
+=== android/content/Context.java
+package android.content;
+public class Context {
+    public static final int MODE_PRIVATE = 0, MODE_MULTI_PROCESS = 4;
+    private final SharedPreferences sp = new SharedPreferences();
+    public Context getApplicationContext() { return this; }
+    public SharedPreferences getSharedPreferences(String n, int m) { return sp; }
+    public android.content.res.Resources getResources() { return null; }
+    public Context createConfigurationContext(android.content.res.Configuration c) { return this; }
+    public android.content.res.AssetManager getAssets() { return null; }
+}
+=== android/content/SharedPreferences.java
+package android.content;
+public class SharedPreferences {
+    private final java.util.Map<String, String> m = new java.util.HashMap<>();
+    public String getString(String k, String d) { return m.getOrDefault(k, d); }
+    public boolean getBoolean(String k, boolean d) { return m.containsKey(k) ? "true".equals(m.get(k)) : d; }
+    public Editor edit() { return new Editor(); }
+    public class Editor {
+        public Editor putString(String k, String v) { m.put(k, v); return this; }
+        public Editor putBoolean(String k, boolean v) { m.put(k, "" + v); return this; }
+        public Editor remove(String k) { m.remove(k); return this; }
+        public void apply() { }
+    }
+}
+=== android/content/res/Resources.java
+package android.content.res;
+public class Resources { public Configuration getConfiguration() { return null; } }
+=== android/content/res/Configuration.java
+package android.content.res;
+public class Configuration { public Configuration(Configuration c) { } public void setLocale(java.util.Locale l) { } }
+=== android/content/res/AssetManager.java
+package android.content.res;
+public class AssetManager { public String[] list(String p) { return new String[0]; } public java.io.InputStream open(String p) { return null; } }
+=== android/os/SystemClock.java
+package android.os;
+public class SystemClock { public static long now = 100_000; public static long elapsedRealtime() { return now; } }
+=== sa/urtv/home/ConfigSnapshot.java
+package sa.urtv.home;
+public class ConfigSnapshot {
+    static ConfigSnapshot answer; String fragment = "x"; boolean stale; private final String l;
+    ConfigSnapshot(String l) { this.l = l; }
+    static ConfigSnapshot read(android.content.Context c) { return answer; }
+    static ConfigSnapshot ui(android.content.Context c) { return answer; }
+    String lang() { return l; }
+    boolean latin() { return "en".equals(l); }   // never chosen: it goes with the language
+    boolean clock24() { return false; }
+}
+=== sa/urtv/home/ScreenFit.java
+package sa.urtv.home;
+class ScreenFit { static android.content.Context fit(android.content.Context c) { return c; } static android.content.Context box(android.content.Context c) { return c; } }
+=== sa/urtv/home/setup/SetupLang.java
+package sa.urtv.home.setup;
+public class SetupLang { public static final java.util.List<String> told = new java.util.ArrayList<>(); public static void tell(android.content.Context c, String v) { told.add(v); } }

@@ -1,0 +1,17 @@
+# «كنبة»'s clock in each scene (CouchDepth; proven for every minute by tests/couch_clock_test.py). pack, id, the photo's bytes, the digits' top (px of 1080), the cut-out, its box x,y,w,h, the scene's own dark
+saudi	riyadh	320454	137	-	-	14101e
+saudi	alula	319230	137	-	-	-
+saudi	dunes	273563	137	-	-	-
+saudi	redsea	250417	137	-	-	-
+saudi	hisma	301072	137	-	-	-
+saudi	tamya	308237	137	-	-	14121e
+saudi	sands	315305	137	-	-	1e110d
+saudi	najran	318655	123	najran-cut.webp	480,346,960,174	08111e
+saudi	hegra	318230	137	-	-	1e140e
+saudi	edge	124849	124	edge-cut.webp	480,348,960,172	1e1508
+saudi	farasan	301443	137	-	-	1a121e
+couch	night	237883	118	night-cut.webp	480,330,960,190	120e1c
+couch	golden	227673	135	golden-cut.webp	480,330,960,190	1e180c
+couch	water	327277	137	-	-	-
+couch	fog	201455	137	-	-	-
+couch	dawn	210634	137	-	-	-

@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- a row at rest: the panel as GlassPaint draws it (gTile = GlassStyle.lit; no line round it, R-968) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="?attr/gTile" /><corners android:radius="14dp" /></shape>
