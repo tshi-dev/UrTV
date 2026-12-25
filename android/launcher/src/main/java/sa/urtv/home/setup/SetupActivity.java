@@ -948,7 +948,7 @@ public class SetupActivity extends Activity {
         SetupRunner.Step saver = null;
         for (SetupRunner.Step s : steps) if ("screensaver".equals(s.id)) saver = s;
         if (saver != null) p.addView(fact(sa.urtv.home.R.drawable.ln_moon, S.t("شاشة التوقف"), saver.state == SetupRunner.State.DONE ? S.t("شغّالة")
-            : saver.reason != null && saver.reason.contains("WebView") ? S.t("تنتظر تحديث Android System WebView من متجر Play") : S.t("ما اشتغلت، وتقدر تختارها من إعدادات التلفزيون")), right(dp(12)));   // R-1002: one reason, the same as beside it
+            : SetupEngine.asksWebView(saver.reason) ? S.t("تنتظر تحديث Android System WebView من متجر Play") : S.t("ما اشتغلت، وتقدر تختارها من إعدادات التلفزيون")), right(dp(12)));   // R-1002: one reason, the same as beside it
         p.addView(fact(sa.urtv.home.R.drawable.ln_fast, endLook.apps, endLook.appsLine), right(dp(12)));
         endLook.run();
         SideCol.fresh(page).addView(p, right(0));

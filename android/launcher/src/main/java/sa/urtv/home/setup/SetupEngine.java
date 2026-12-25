@@ -392,6 +392,9 @@ final class SetupEngine {
 
     // ---- 4. the screensaver (optimize/install.sh saver) -----------------------------------------------------------------------------
 
+    /** the reason asks the person to update the WebView; a TV that did not say its version needs no update that we know of */
+    static boolean asksWebView(String reason) { return reason != null && reason.contains("حدّث Android System WebView"); }
+
     Result screensaver() throws IOException {
         Set<String> pk = packages("pm list packages");
         if (pk == null) return failed("لم يقل التلفزيون قائمة تطبيقاته، فما غيّرنا شاشة التوقف.");

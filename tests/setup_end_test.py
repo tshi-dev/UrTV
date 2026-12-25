@@ -47,13 +47,22 @@ check("R-1006: the plan's «ابدأ» and «إلغاء» stand under what scrol
 if not shutil.which("javac"):
     print("SKIP the facts on a JVM: no javac here")
     sys.exit(1 if failed else 0)
+with tempfile.TemporaryDirectory() as tmp:   # SideCol itself, run over a few small view classes
+    for part in (ROOT / "tests/SideColStubs.txt").read_text(encoding="utf-8").split("=== ")[1:]:
+        name, src = part.split("\n", 1)
+        (Path(tmp) / name).parent.mkdir(parents=True, exist_ok=True)
+        (Path(tmp) / name).write_text(src, encoding="utf-8")
+    c = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, *map(str, sorted(Path(tmp).rglob("*.java"))), str(D / "SideCol.java"), str(ROOT / "tests/SideColRun.java")], capture_output=True, text=True)
+    r = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.setup.SideColRun"], capture_output=True, text=True, timeout=60) if c.returncode == 0 else c
+    check("R-1006: run: the plan's column takes its buttons at the foot without a crash, the scroll and its arrow stay above them", "foot ran children=2 last=True first=True".lower() in r.stdout.lower(), r.stdout + r.stderr[-900:])
+    check("R-1006: run: what scrolls gives way when the column is short, the buttons never do and never scroll", "gives scrolls=true weight=1.0 button=0.0 buttonScrolls=false" in r.stdout, r.stdout + r.stderr[-300:])
 with tempfile.TemporaryDirectory() as tmp:
     pure = [p for p in sorted(D.glob("*.java")) if "import android." not in p.read_text(encoding="utf-8")] + [H / "phone/UpdateRules.java"] + [H / f"{n}.java" for n in ("SuggestedApps", "ExtrasWords", "RoleBootRule", "StockHome")]
     stub = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, *map(str, pure), str(ROOT / "tests/EndFactsRun.java")], capture_output=True, text=True)
     check("the end page's facts compile", stub.returncode == 0, stub.stderr[-1500:])
     if stub.returncode:
         sys.exit(1)
-    run = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.setup.EndFactsRun"], capture_output=True, text=True, timeout=120, encoding="utf-8")
+    run = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.setup.EndFactsRun", *(re.search(r'if \(web < ' + w + r'\) return skipped\((.+)\);', eng).group(1) for w in ("MIN_WEBVIEW", "0"))], capture_output=True, text=True, timeout=120, encoding="utf-8")
 g = {l.split(" ", 1)[0]: l.split(" ", 1)[1] for l in run.stdout.splitlines() if " " in l}
 for key, want, words in (
         ("android8", "true/false", "Android 8 and 9: Android names the TV's own home, the add-on runs: Home opens ours, and the page says so"),
@@ -65,6 +74,7 @@ for key, want, words in (
         ("named-stopped", "true/true", "... on in the list and away for good: said"),
         ("named-not-needed", "true/false", "... installed, never turned on and not needed: no alarm beside «كل شي اشتغل»"),
         ("no-addon", "true/false", "no add-on on the TV: nothing said of it"),
+        ("webview", "true false false", "R-1002: «waiting for an update» only for the reason that asks for one, not for a TV that did not say its version"),
         ("back", "0", "it came back: the count starts again"),
         ("ends", "fine/true/0 fine/false/1 bad/false/2 bad/false/2 fine/false/2 fine/false/1", "R-1004: only the ticked apps failed: the setup is done, with a word about them; any other step that failed stays «ما خلصنا»"),
         ("list", "true false false false true true", "the list of services is read whether Android wrote a name long or short")):
