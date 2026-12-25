@@ -139,8 +139,10 @@ check("QA-12: a market or stock toggle calls the screensaver on a thread; the va
       'saverQueue.execute(() -> {' in body(mk, "private void saverSet(") and 'new Thread(r, "saver-set")' in mk and "new Thread(" not in body(mk, "private void saverSet(") and "getContentResolver().call(SAVER" in body(mk, "private void saverSet(")
       and "this.saved.remove(key)" in mk and "if (saverSet(" not in mk)
 sl = src(HOME / "setup/SetupLang.java")
+tl = body(sl, "public static void tell(Context c, final String v) {")
 check("QA-12: the first-run language choice tells the screensaver on a thread (the screen is built again in it at once)",
-      'new Thread(() -> save(app, v), "setup-lang").start();' in sl and "save(a, v);" not in sl)
+      "tell(app, v);" in body(sl, "static void choose(Activity a, String lang) {") and "save(" not in body(sl, "static void choose(Activity a, String lang) {")
+      and tl.index("new Thread(() -> {") < tl.index("save(app, v)") < tl.index('}, "setup-lang").start();') and sl.count("save(") - sl.count("static boolean save(") == 1)
 mt = src(HOME / "MatchesActivity.java")
 check("QA-12: «المباريات» finds the freshest page on a thread and loads it when it is here",
       '"matches-page").start();' in mt and "final String url = HomePage.fresh(syncApp, HomeCardChoice.matchesUrl(frag, event) + look);" in mt and "web.loadUrl(HomePage.fresh(" not in mt

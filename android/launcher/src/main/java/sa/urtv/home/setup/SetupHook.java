@@ -204,6 +204,25 @@ public final class SetupHook {
         }
     }
 
+    /** the person's home is ours and the remote passed its trial; where Android names another home for Home (Android 8 and 9, a Google TV) the add-on is what brings ours */
+    static boolean oursWanted(Context c) {
+        try { return "1".equals(trim(new FileStore(c).get(SetupEngine.HOME_WANTED))) && HomeState.mayTake(c); } catch (RuntimeException e) { return false; }
+    }
+
+    /** R-1001: the end page's facts as they are now; reads files and asks Android, so never on the UI thread */
+    static EndFacts endFacts(Context c) {
+        return new EndFacts(oursIsDefault(c), oursWanted(c), extrasBound(c), sa.urtv.home.Extras.installed(c), sa.urtv.home.A11yHeal.listed(c), stillOff(c));
+    }
+
+    /** how many of the apps we turned off are off now: our list may still name one that is back on (seen after a give-back on Android 9); one this app may not see counts as the list says */
+    private static int stillOff(Context c) {
+        int n = 0;
+        for (String p : SetupEngine.ledgerNames(new FileStore(c).get(SetupCommunity.LEDGER))) {
+            try { if (!c.getPackageManager().getApplicationInfo(p, 0).enabled) n++; } catch (android.content.pm.PackageManager.NameNotFoundException e) { n++; }
+        }
+        return n;
+    }
+
     /**
      * Our home was drawn while it is the TV's default home and a switch is still «switching» (the person left the setup page, the run died): the switch
      * works, so the safety switch is disarmed here (SetupEngine.confirmDrawn); while a run is going the run decides itself.

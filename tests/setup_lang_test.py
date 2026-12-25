@@ -31,6 +31,18 @@ if shutil.which("javac"):
                 print(line)
                 failed += line.startswith("FAIL ")
         check("every language case ran", "ALL PASS" in out, out[-200:])
+    tmp = Path(tempfile.mkdtemp())   # S itself, over a few small classes
+    for part in text(ROOT / "tests/LangToldStubs.txt").split("=== ")[1:]:
+        name, src = part.split("\n", 1)
+        (tmp / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp / name).write_text(src, encoding="utf-8")
+    r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", str(tmp), *map(str, sorted(tmp.rglob("*.java"))), str(HOME / "S.java"), str(HOME / "Tr.java"), str(ROOT / "tests/LangToldRun.java")], capture_output=True, text=True)
+    out = subprocess.run(["java", "-cp", str(tmp), "sa.urtv.home.LangToldRun"], capture_output=True, text=True, timeout=60, encoding="utf-8").stdout if r.returncode == 0 else r.stderr
+    for line in out.splitlines():
+        if line.startswith(("PASS ", "FAIL ")):
+            print(line)
+            failed += line.startswith("FAIL ")
+    check("R-1008: every case of a choice made before the screensaver came ran", "ALL PASS" in out, out[-600:])
 else:
     print("SKIP the JVM cases: no javac")
 
@@ -51,8 +63,10 @@ check("one button, the other language in its own word: «English» on the Arabic
 check("it is a button of the page (the D-pad and the focus fill, 44 dp at least, 14 radius) and a press chooses", "final TextView b = button(" in tog and "SetupLang.choose(SetupActivity.this, code)" in tog and "small(b);" in tog and "setCornerRadius" not in tog)
 sl = text(HOME / "setup/SetupLang.java")
 check("choosing keeps the language here, tells the screensaver (phone_set lang, as saver.sh lang does) and builds the screen again",
-      "S.set(a, v);" in sl and "save(app, v)" in sl and "a.recreate();" in sl and '"phone_set"' in sl and 'extras.putString("lang", Tr.norm(lang))' in sl
-      and sl.index("S.set(a, v);") < sl.index("save(app, v)") < sl.index("a.recreate();"))
+      "S.set(a, v);" in sl and "tell(app, v);" in sl and "save(app, v)" in sl and "a.recreate();" in sl and '"phone_set"' in sl and 'extras.putString("lang", Tr.norm(lang))' in sl
+      and sl.index("S.set(a, v);") < sl.index("tell(app, v);") < sl.index("a.recreate();"))
+check("R-1008: told on a thread; one that is not on the TV yet is told later, one that refuses keeps its own word", 'if (save(app, v) || here(app)) S.told(app, v);' in sl and '"setup-lang").start();' in sl)
+check("R-1008: numbers never chosen: 0123 with English, as the screensaver has it", 'latin = sp.getBoolean("latin", S.en());' in text(HOME / "Digits.java"))
 check("choosing the language already in use does nothing", "if (v.equals(S.lang())) return;" in sl)
 prov = text(ROOT / "android/app/src/main/java/sa/urtv/screensaver/ConfigProvider.java")
 rec = text(ROOT / "android/app/src/main/java/sa/urtv/screensaver/SaverReceiver.java")

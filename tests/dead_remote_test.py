@@ -17,7 +17,7 @@ phone, saver = read(L / "phone/PhoneActions.java"), read(ROOT / "android/app/src
 man = read(ROOT / "android/launcher/src/main/AndroidManifest.xml")
 
 create = setup[setup.index("protected void onCreate(Bundle b)"):setup.index("private void deadRemote()")]
-clear = setup[setup.index("private void clear()"):setup.index("private void hero(String title")]
+clear = setup[setup.index("private void clear()"):setup.index("private TextView hero(String title")]
 shown = setup[setup.index("private void show()"):setup.index("private String decide(")]
 check("the setup: one button under every page (its foot, outside the words that scroll; every page is made after clear()), a click, so a mouse works", 'under(S.t("ريموتي ما يشتغل"))' in clear and "dead.setOnClickListener(" in clear and "words.addView(foot," in create and "foot.addView(t," in setup
       and shown.index("clear();") < shown.index("buildPlan(r)") and setup.count("foot.removeAllViews()") == 1 and "foot.setVisibility" not in setup)

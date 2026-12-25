@@ -424,6 +424,9 @@ public final class HomeTrialRun {
         World g = world(Kind.FINE, Cut.NONE, 0); g.tv.refuseSwitch = true;   // a Google TV: Home opens its own home until the add-on's watch is on
         g.run(); g.after();
         line("GOOGLE " + g.result.status + " steps=" + String.join(",", g.steps) + " extras=" + g.tv.installed.contains("sa.urtv.extras") + " told=" + g.wanted + " end=" + g.trust().state);
+        World na = world(Kind.FINE, Cut.NONE, 0); na.tv.refuseSwitch = true; na.tv.refuseBinds = 99;   // R-1000: the same TV, and it never starts the add-on
+        na.run(); na.after();
+        line("NOADDON " + na.result.status + " " + na.result.message.equals(HomeTrial.NO_ADDON) + " " + na.end());
         for (boolean stubborn : new boolean[] {false, true}) {
             SetupEngineRun.FakeTv tv = SetupEngineRun.tv(); tv.roleHolder = tv.stockPkg;
             World mk = new Maker(tv, stubborn); mk.run(); mk.after();
