@@ -31,8 +31,10 @@ SEEN = {}
 def look(name, own=True):
     """one picture and what a script can say about it"""
     time.sleep(1)
+    was = front()
     s = shot(f"13-{name}")
     ns = dump(f"13-{name}")
+    moved = front() != was   # the safe page opens the home after a few seconds: the words read then are another page's than the picture
     size = [int(v) for v in re.findall(r"\d+", out("wm size").split(":")[-1])[:2]] or [1920, 1080]
     w, h = max(size), min(size)
     bad, note = [], []
@@ -43,11 +45,13 @@ def look(name, own=True):
     marks = [t for n in ns for t in n[:2] if t and MARKS.search(t) and "ﷺ" not in t]   # a hadith stands as its source has it: its marks say where the Prophet's own words begin
     if marks and not any(k in name for k in KEEPS):
         bad.append("marks are left: " + " / ".join(dict.fromkeys(marks))[:300])
-    if ns and not any(n[4] for n in ns):
+    if moved:
+        note.append(f"the page changed while it was looked at ({was} -> {front()})")
+    if ns and not moved and not any(n[4] for n in ns):
         note.append("nothing has the focus")
     try:
         held = [n for n in re.findall(r"<node [^>]*>", open(f"{OUT}/xml/13-{name}.xml", encoding="utf-8").read()) if 'focused="true"' in n and 'class="android.widget.ScrollView"' in n and 'scrollable="false"' in n]
-        if held:
+        if held and not moved:
             bad.append("the words hold the focus though they all show: nobody sees where it is")
     except OSError:
         pass
@@ -234,7 +238,7 @@ def football():
     press("BACK")
     press("DPAD_UP", "DPAD_UP", "DPAD_UP", fwd, fwd, "DPAD_CENTER")   # «فرقي», then the first club
     shoot("mine")
-    press("DPAD_DOWN", "DPAD_DOWN", "DPAD_CENTER")
+    press("DPAD_CENTER")   # the first club has the focus already
     shoot("club", 6)
     for name in ("club-month", "club-titles", "club-meetings"):
         press("DPAD_UP", "DPAD_UP", "DPAD_UP", fwd, "DPAD_CENTER")
