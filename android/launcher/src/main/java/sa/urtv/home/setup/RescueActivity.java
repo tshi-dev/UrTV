@@ -38,7 +38,10 @@ public final class RescueActivity extends Activity {
     private TextView state;
     private String why = "";
     /** somebody is there: a key, a touch or a mouse that moved since the page was opened */
-    private boolean here, front;
+    private volatile boolean here;
+    private boolean front;
+    /** the TV's own home is being turned on because nobody came. UI thread only */
+    private boolean trying;
     /** R-1035: the TV's own home that is off (its package); null: it is on, or none is known. UI thread only */
     private String shut;
     /** seconds until the TV's own home is opened by itself; 0: nobody counts */
@@ -68,7 +71,7 @@ public final class RescueActivity extends Activity {
         S.reread(this);   // opened again in a process that stayed: today's language
         sa.urtv.home.Digits.reread(this);
         handler.removeCallbacksAndMessages(null);
-        here = false; left = 0;
+        here = false; left = 0; trying = false;
         why = String.valueOf(getIntent().getStringExtra(WHY));
         LinearLayout words = column(), buttons = column();
         Button back = button(S.t("رجّع الشاشة الأصلية"), v -> rescue()), ours = button(S.t("افتح تلفزيونك"), v -> openOurs());
@@ -137,8 +140,8 @@ public final class RescueActivity extends Activity {
 
     private void somebody() {
         here = true;
-        if (left == 0) return;
-        left = 0;
+        if (left == 0 && !trying) return;
+        left = 0; trying = false;
         handler.removeCallbacks(tick);
         state.setText("");
     }
@@ -192,8 +195,10 @@ public final class RescueActivity extends Activity {
         if (starts) { alone++; aloneAt = SystemClock.elapsedRealtime(); } else againAt = SystemClock.elapsedRealtime();
         final Context app = getApplicationContext();
         final String off = shut;
+        trying = off != null;
         new Thread(() -> {
-            if (off != null && !SetupHook.enableStockHomeStays(app, off)) { runOnUiThread(this::waitAlone); return; }   // R-1035: there is no home to open until this one is on (a dead remote cannot turn it on); not turned on (the way there is not ready yet): again after a while, as often as patience() says
+            if (off != null && !SetupHook.enableStockHomeStays(app, off)) { runOnUiThread(() -> { if (trying) { trying = false; state.setText(""); } waitAlone(); }); return; }   // R-1035: there is no home to open until this one is on (a dead remote cannot turn it on); not turned on (the way there is not ready yet): again after a while, as often as patience() says
+            if (off != null && here) return;   // somebody came meanwhile: the page is theirs
             if (starts) HomeState.nobodyCame(app);
             Rescue.aside(app);
             Rescue.openStock(app);

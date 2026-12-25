@@ -1007,7 +1007,7 @@ final class SetupEngine {
     }
 
     /**
-     * R-1035 (RescueActivity, with nobody there): the TV's own home, turned off by an earlier setup, is turned on so that it can be opened; Home stays whose it was. Android 8 and 9 forget the
+     * R-1035 (RescueActivity with nobody there, and the safe page): the TV's own home, turned off by an earlier setup, is turned on so that it can be opened; Home stays whose it was. Android 8 and 9 forget the
      * chosen home when a new one appears and would ask with a chooser no dead remote can answer: then it is given to ours again.
      */
     boolean stockOnHomeStays(String pkg, String[] known) throws IOException {

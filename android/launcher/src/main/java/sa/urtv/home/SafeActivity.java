@@ -238,7 +238,7 @@ public class SafeActivity extends Activity {
                 say(S.tv(ENABLING));
                 final Context app = getApplicationContext();
                 new Thread(() -> {
-                    boolean on = sa.urtv.home.setup.SetupHook.enableStock(app, off);
+                    boolean on = sa.urtv.home.setup.SetupHook.enableStockHomeStays(app, off);   // R-1035: Android 8 and 9 forget the chosen home when a new one appears
                     on(mine, () -> { if (on && stockHome() != null) launch(); else none(manual(off)); });
                 }, "safe-stock").start();
                 handler.postDelayed(() -> { if (mine == asks) none(manual(off)); }, STEP_MS);   // R-752: the TV's adb may keep it waiting for minutes: the way by hand meanwhile
