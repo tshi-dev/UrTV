@@ -399,7 +399,7 @@ public class ParentalActivity extends Activity {
 
     /** The glass look on this page (GlassSource: the home's photo under its veil, or the look's solid colour), and this screen's colours from it. */
     private void glass(View page) {
-        look = GlassSource.behindBox(this, page);
+        look = GlassSource.whole(this, page);
         GOLD = look.accent; INK = look.onFocus; TEXT = look.text; DIM = look.sub;
     }
 }

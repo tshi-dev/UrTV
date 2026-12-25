@@ -65,8 +65,8 @@ public class TeachKeyActivity extends Activity {
         Digits.init(this);
         adhan = Parental.adhanFirst(this);
         look = GlassSource.look(this);
-        box = Box.make(this, GlassPaint.fill(this, GlassStyle.over(look.dialog, look.base), Theme.RADIUS_BOX_DP, look.line), look.text, look.sub, font("Thmanyah-Medium"), Dir.layout());
-        GlassSource.behindBox(this, box.page);
+        box = Box.make(this, null, look.text, look.sub, font("Thmanyah-Medium"), Dir.layout());
+        GlassSource.whole(this, box.page);
         Wide.big(box);
         setContentView(box.page);
         TaughtKeys.Key k = asked(getIntent());

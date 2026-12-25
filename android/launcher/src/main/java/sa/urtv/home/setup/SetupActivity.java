@@ -85,7 +85,7 @@ public class SetupActivity extends Activity {
         glass(null);   // the glass look's colours, before the box is made with them
         int sw = getResources().getDisplayMetrics().widthPixels;
         screenW = sw;
-        page = sa.urtv.home.Box.make(this, sa.urtv.home.GlassPaint.fill(this, sa.urtv.home.GlassStyle.over(look.dialog, look.base), 22, look.line), TEXT, DIM, typeface("Medium"), Dir.layout());
+        page = sa.urtv.home.Box.make(this, null, TEXT, DIM, typeface("Medium"), Dir.layout());
         glass(page.page);   // the home's photo behind it, Riyadh on a new TV
         setTitle(S.t("إعداد تلفزيوني"));
         this.col = page.box;
@@ -1316,7 +1316,7 @@ public class SetupActivity extends Activity {
 
     /** The glass look on this page (GlassSource: the home's photo under its veil, or the look's solid colour), and this screen's colours from it. */
     private void glass(View page) {
-        look = page == null ? sa.urtv.home.GlassSource.look(this) : sa.urtv.home.GlassSource.behindBox(this, page);
+        look = page == null ? sa.urtv.home.GlassSource.look(this) : sa.urtv.home.GlassSource.whole(this, page);
         GOLD = look.accent; INK = look.onFocus; TEXT = look.text; DIM = look.sub; RED = look.warn;
     }
 }

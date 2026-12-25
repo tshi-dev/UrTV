@@ -35,7 +35,7 @@ public class ReportActivity extends Activity {
         super.onCreate(b);
         Digits.init(this);
         Wide page = Wide.page(this, HEAD);
-        GlassStyle.Look look = GlassSource.behindBox(this, page.root);
+        GlassStyle.Look look = GlassSource.whole(this, page.root);
         page.say("أرسل ملاحظة عن النسخة التجريبية".equals(getIntent().getStringExtra("row")) ? S.t("أرسل ملاحظة عن النسخة التجريبية") : S.tv(Report.TITLE), S.tv(Report.HOW));
         if (getResources().getConfiguration().fontScale > 1.15f) ((TextView) page.head.getChildAt(1)).setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);   // large letters: still larger than the usual ones, and the code keeps its size
         ScrollView scroll = page.scroll;

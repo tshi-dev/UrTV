@@ -30,9 +30,7 @@ public final class Wide {
         LinearLayout panel = box = new LinearLayout(a);
         panel.setLayoutDirection(Dir.layout());
         panel.setBaselineAligned(false);
-        panel.setPadding(dp(a, 24), dp(a, 20), dp(a, 24), dp(a, 20));
-        panel.setBackground(face(a, look));
-        root.addView(panel, new FrameLayout.LayoutParams(Box.width(a), -2, Gravity.CENTER));   // as low as what it holds; a long list scrolls inside it
+        root.addView(panel, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));   // as low as what it holds; a long list scrolls inside it
         head = column(a);
         ScrollView words = new ScrollView(a);   // large letters only: it scrolls to what has the focus in it
         words.setVerticalScrollBarEnabled(false);
@@ -77,9 +75,9 @@ public final class Wide {
     /** the one box over the home's photo, its title the big first line; the screen adds {@link Box#side} for the buttons */
     public static Box box(Activity a) {
         GlassStyle.Look look = GlassSource.look(a);
-        Box b = Box.make(a, face(a, look), look.text, look.sub, null, Dir.layout());
+        Box b = Box.make(a, null, look.text, look.sub, null, Dir.layout());
         big(b);
-        GlassSource.behindBox(a, b.page);
+        GlassSource.whole(a, b.page);
         return b;
     }
 

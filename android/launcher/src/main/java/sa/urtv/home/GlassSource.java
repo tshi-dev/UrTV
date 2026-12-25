@@ -122,6 +122,13 @@ public final class GlassSource {
         return l;
     }
 
+    /** R-1017 a page of ours that is the whole screen (Wide, Box without a face): the words stand on the photo itself, under the veil the settings' pages have; Riyadh when the home has no photo yet */
+    public static GlassStyle.Look whole(Activity a, View root) {
+        GlassStyle.Look l = look(a);
+        paint(a, root, l, pageScrim(a, l), true);
+        return l;
+    }
+
     private static Bitmap riyadh(Context c) throws java.io.IOException {
         BitmapFactory.Options o = new BitmapFactory.Options();
         o.inSampleSize = 4;   // 240 x 135, as the home's own

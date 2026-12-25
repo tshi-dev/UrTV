@@ -45,9 +45,8 @@ public final class Box {
         box = new LinearLayout(c);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setLayoutDirection(direction);
-        box.setPadding(dp(d, 24), dp(d, 20), dp(d, 24), dp(d, 12));
-        if (boxBackground != null) box.setBackground(boxBackground);
-        page.addView(box, new FrameLayout.LayoutParams(width(c), -2, Gravity.CENTER));   // as low as its words, never taller than the safe area (the page's padding), where the words scroll
+        if (boxBackground != null) { box.setPadding(dp(d, 24), dp(d, 20), dp(d, 24), dp(d, 12)); box.setBackground(boxBackground); }   // without a face the page is the whole screen (R-1017)
+        page.addView(box, new FrameLayout.LayoutParams(boxBackground == null ? -1 : width(c), -2, Gravity.CENTER));   // as low as its words, never taller than the safe area (the page's padding), where the words scroll
         row = new LinearLayout(c) {
             /** As tall as the taller column. A match-parent column is not counted by the framework beside a wrapped one: with more buttons than words the last of them were cut. */
             @Override protected void onMeasure(int w, int h) {

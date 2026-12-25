@@ -52,8 +52,8 @@ public class FactoryActivity extends Activity {
         getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);   // a screen that sleeps mid-wait shows no «Allow USB debugging?» (the tester's build 266)
         // 4.4 (the owner: «ONE BOX for everything»): the same box as the setup's (sa.urtv.home.Box): one size, the page's title fixed, the rest scrolls inside
         look = GlassSource.look(this);
-        box = sa.urtv.home.Box.make(this, GlassPaint.fill(this, GlassStyle.over(look.dialog, look.base), 22, look.line), look.text, look.sub, null, Dir.layout());
-        GlassSource.behindBox(this, box.page);
+        box = sa.urtv.home.Box.make(this, null, look.text, look.sub, null, Dir.layout());
+        GlassSource.whole(this, box.page);
         sa.urtv.home.Wide.big(box);   // R-988: the title in the other pages' own font (it was the system's, thin)
         col = box.content;
         setContentView(box.page);
