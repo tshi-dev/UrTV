@@ -17,12 +17,18 @@ phone, saver = read(L / "phone/PhoneActions.java"), read(ROOT / "android/app/src
 man = read(ROOT / "android/launcher/src/main/AndroidManifest.xml")
 
 create = setup[setup.index("protected void onCreate(Bundle b)"):setup.index("private void deadRemote()")]
-clear = setup[setup.index("private void clear()"):setup.index("private TextView hero(String title")]
+clear = setup[setup.index("private void clear()"):setup.index("private void deadButton()")]
 shown = setup[setup.index("private void show()"):setup.index("private String decide(")]
-check("the setup: one button under every page (its foot, outside the words that scroll; every page is made after clear()), a click, so a mouse works", 'under(S.t("ريموتي ما يشتغل"))' in clear and "dead.setOnClickListener(" in clear and "words.addView(foot," in create and "foot.addView(t," in setup
-      and shown.index("clear();") < shown.index("buildPlan(r)") and setup.count("foot.removeAllViews()") == 1 and "foot.setVisibility" not in setup)
+mouse = setup[setup.index("private void deadButton()"):][:1500]
+check("R-1022: the setup: a dead remote can press nothing, so the button is there only once a mouse moved; then under every page (its foot, outside the words that scroll; every page is made after clear()), a click, so a mouse works",
+      "if (mouse) deadButton();" in clear and 'S.t("ريموتي ما يشتغل")' not in clear and 'under(S.t("ريموتي ما يشتغل"))' in mouse and "dead.setOnClickListener(" in mouse
+      and "if (mouse || foot == null || !e.isFromSource(android.view.InputDevice.SOURCE_MOUSE)) return;" in mouse and "if (dead == null) deadButton();" in mouse
+      and "dispatchGenericMotionEvent(android.view.MotionEvent e) { mouseHere(e);" in mouse and "dispatchTouchEvent(android.view.MotionEvent e) { mouseHere(e);" in mouse
+      and "words.addView(foot," in create and "foot.addView(t," in setup and shown.index("clear();") < shown.index("buildPlan(r)") and setup.count("foot.removeAllViews()") == 1 and "foot.setVisibility" not in setup)
+check("R-1022: ... the first page says it before anything is changed, and the trial says it with the time that is left, as big as its other words",
+      'S.t("بضغطة، ولو ما اشتغل ريموتك ترجع وحدها")' in setup and 'S.t("ريموتك ما يشتغل؟ لا تضغط شي، شاشتك الأصلية ترجع وحدها بعد %s", left)' in trial and 'clock = text("", 17);' in trial)
 check("... in the trial it ends the trial, else it opens the page that asks", "if (HomeTrial.LIVE.live()) { HomeTrial.LIVE.no(); return; }" in setup and "SetupGate.guard(this, () -> RescueActivity.open(this), () -> { });" in setup)
-check("the settings' row opens it through the setup screen", 'row("ريموتي ما يشتغل", "رجّع شاشة التلفزيون الأصلية"' in saver and 'putExtra("deadRemote", deadRemote)' in saver and setup.count('getBooleanExtra("deadRemote", false)') == 2)
+check("the settings' row is named for what it does (R-1022) and opens it through the setup screen", 'row("رجّع شاشة التلفزيون الأصلية", "لو ما ناسبك ريموتك مع تلفزيونك"' in saver and 'putExtra("deadRemote", deadRemote)' in saver and setup.count('getBooleanExtra("deadRemote", false)') == 2)
 rescue = page[page.index("private void rescue()"):]
 check("the page changes nothing before its button is pressed", 'button(S.t("رجّع الشاشة الأصلية"), v -> rescue())' in page and page.count("HomeState.fail") == 1 and "HomeState.failByPerson(" in rescue)
 check("... and lives in the rescue's own process, closed to other apps", re.search(r'\.setup\.RescueActivity"\s+android:exported="false"[^>]*android:process=":rescue"', man) is not None)
@@ -48,7 +54,13 @@ nudge = main[main.index("private void updateHomeNudge("):]
 check("the home: mouse moves and clicks are seen, a key of any kind ends it", "dispatchGenericMotionEvent(MotionEvent e) { mouseUsed(e);" in main and "dispatchTouchEvent(MotionEvent e) { mouseUsed(e);" in main
       and "if (!remoteKeyed) { remoteKeyed = true;" in main[main.index("public boolean dispatchKeyEvent(KeyEvent e)"):][:900])
 check("... only where our home may be the TV's home, and never by itself: the bar asks, its button opens the page", "HomeState.mayTake(app)" in main[main.index("private void mouseUsed("):][:1400]
-      and "nudgeIsRemote = remoteAsk && !remoteKeyed;" in nudge and "if (nudgeIsRemote) { SetupGate.guard(this, () -> sa.urtv.home.setup.RescueActivity.open(this), () -> { }); return; }" in main)
+      and "nudgeIsRemote = (remoteAsk || cutWords) && !remoteKeyed;" in nudge and "if (nudgeIsRemote) { SetupGate.guard(this, () -> sa.urtv.home.setup.RescueActivity.open(this), () -> { }); return; }" in main)
+cuts, left = main[main.index("private void checkCuts()"):][:1100], hs[hs.index("public static int cutsLeft("):][:700]
+check("R-1022: a start after a power cut with no key for twenty seconds: the bar says how the TV's own home comes without one; words only, never the focus, looked up on a thread, gone at the first key",
+      "if (remoteKeyed || cutsSeen) return;" in cuts and "HomeNudgeRule.MOUSE_ONLY_MS" in cuts and "new Thread(" in cuts and "updateHomeNudge(false)" in cuts and "checkCuts();" in main[main.index("protected void onResume()"):][:1800]
+      and "boolean cutWords = remoteCuts > 0 && !remoteAsk && !remoteKeyed;" in nudge and "|| cutWords;" in nudge and "notice != null || cutWords ? View.GONE" in nudge and "if (nudgeIsRemote) updateHomeNudge(false);" in main)
+check("R-1022: ... only where our home is the TV's home, in its first ten minutes, and not while the page itself is here", "elapsedRealtime() >= ShortStarts.LONG_ENOUGH_MS || !mayTake(c) || heldStart(c)) return 0;" in left
+      and "number(f, ShortStarts.OK_FILE) != now.boot ? now.left() : 0" in left)
 check("a phone's keys never reach the trial's page, nor its Home", "implements sa.urtv.home.phone.PrivateScreen" in trial and phone.index('if (a instanceof PrivateScreen) return Result.fail("private_screen")') < phone.index("a.dispatchKeyEvent(")
       and 'if (sa.urtv.home.setup.TrialActivity.live()) return Result.fail("private_screen");' in phone[phone.index('case "home":'):][:200])
 sys.exit(1 if failed else 0)

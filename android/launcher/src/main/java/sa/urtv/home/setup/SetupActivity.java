@@ -230,7 +230,7 @@ public class SetupActivity extends Activity {
         offers.addView(fact(sa.urtv.home.R.drawable.ln_home, S.t("شاشة رئيسية جديدة"), S.t("تطبيقاتك وصلاتك ومبارياتك قدامك")), right(dp(8)));
         offers.addView(fact(sa.urtv.home.R.drawable.ln_moon, S.t("شاشة توقّف حلوة"), S.t("صور وساعة إذا ارتاح التلفزيون")), right(dp(8)));
         offers.addView(fact(sa.urtv.home.R.drawable.ln_fast, S.t("تلفزيون أخف"), S.t("نوقف التطبيقات الزايدة")), right(dp(8)));
-        offers.addView(fact(sa.urtv.home.R.drawable.ln_back, S.t("ترجع متى ما بغيت"), S.t("كل شي يرجع زي ما كان بضغطة")), right(0));
+        offers.addView(fact(sa.urtv.home.R.drawable.ln_back, S.t("ترجع متى ما بغيت"), S.t("بضغطة، ولو ما اشتغل ريموتك ترجع وحدها")), right(0));
         if (!goesOn && !helped) add(offers, 0);
         reportNumber();
         undo = under(S.t("تراجع"));
@@ -1116,9 +1116,31 @@ public class SetupActivity extends Activity {
         endLook = null;
         note = null;
         foot.removeAllViews();
-        TextView dead = under(S.t("ريموتي ما يشتغل"));   // 4.4 (R-594): on every page of the setup, for a mouse too
+        dead = null;
+        if (mouse) deadButton();
+    }
+
+    /**
+     * R-594, R-1022 (the owner: a remote that is dead cannot press it): «ريموتي ما يشتغل» stands under the words of every page from the moment a mouse moves here. Without one there is
+     * nothing to press: before the remote's trial nothing is changed yet, and the trial gives the TV's own home back by itself.
+     */
+    private void deadButton() {
+        dead = under(S.t("ريموتي ما يشتغل"));
         dead.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { deadRemote(); } });
     }
+
+    private TextView dead;
+    private boolean mouse;
+
+    private void mouseHere(android.view.MotionEvent e) {
+        if (mouse || foot == null || !e.isFromSource(android.view.InputDevice.SOURCE_MOUSE)) return;
+        mouse = true;
+        if (dead == null) deadButton();
+    }
+
+    @Override public boolean dispatchGenericMotionEvent(android.view.MotionEvent e) { mouseHere(e); return super.dispatchGenericMotionEvent(e); }
+
+    @Override public boolean dispatchTouchEvent(android.view.MotionEvent e) { mouseHere(e); return super.dispatchTouchEvent(e); }
 
     /** the page's big first line and the short one under it */
     private TextView hero(String title, String line) {

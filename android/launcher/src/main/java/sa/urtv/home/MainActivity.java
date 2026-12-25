@@ -526,6 +526,7 @@ public class MainActivity extends Activity {
             try { guarded(ParentalPolicy.WIDGET_MATCHES, null, S.t("إعداد تلفزيوني"), () -> launch(new Intent(this, sa.urtv.home.setup.SetupActivity.class).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))); } catch (RuntimeException ignored) { }   // the person opened this screen already (its own lock was passed then)
         }
         ownStart();
+        checkCuts();   // R-1022: a start after a power cut, and no key
         AfterFrame.run(getWindow().getDecorView(), this::checkHomeOffer);   // R-1018: a TV that opens on its own home is asked once
         Extras.refresh();   // 4.4 (QA-6): the add-on's state, asked on a thread (the screens read the kept answer)
         if (RoleNotice.pending() != null) AfterFrame.run(getWindow().getDecorView(), this::roleNotice);   // 4.4 (R-401): a boot found the TV took Home back
@@ -3652,7 +3653,7 @@ public class MainActivity extends Activity {
             float line = nudgeAsk.getPaint().measureText(nudgeAsk.getText().toString()) + nudgeAsk.getPaddingLeft() + nudgeAsk.getPaddingRight() + 1;
             String of = nudgeAsk.getText() + "|" + nudgeCard.getText() + (tv != null ? "|tv" : "");
             if (!of.equals(nudgeFitOf)) { nudgeFitOf = of; nudgeFit = NudgeFit.WHOLE; }
-            nudgeFit = NudgeFit.pick(nudgeFit, NudgeFit.room(bar, words, screenW, bar(HomeGrid.EDGE), gap), buttons + Math.min(line, askMax), line, buttons, nudgeIsCity || nudgeIsUpdate || nudgeIsStock || nudgeIsResume);
+            nudgeFit = NudgeFit.pick(nudgeFit, NudgeFit.room(bar, words, screenW, bar(HomeGrid.EDGE), gap), buttons + Math.min(line, askMax), line, buttons, nudgeIsCity || nudgeIsUpdate || nudgeIsStock && !noticeFixed || nudgeIsResume);
             if (nudgeFit == NudgeFit.SHORT) askMax = Math.min(askMax, Math.round(line * NudgeFit.HALF));
             int seen = nudgeFit == NudgeFit.BUTTONS ? View.GONE : View.VISIBLE;
             if (nudgeAsk.getVisibility() != seen) { nudgeAsk.setVisibility(seen); return; }   // laid out again, then placed
@@ -3828,6 +3829,23 @@ public class MainActivity extends Activity {
     private static boolean remoteKeyed;    // a key came to our home in this process
     private static long mouseAt;           // the first mouse move on it (elapsedRealtime)
     private static boolean remoteAsk;
+    private static int remoteCuts;         // R-1022: how often more the power has to go before the TV's own home comes by itself; 0: the mouse asks, or nobody
+    private static boolean cutsSeen;       // looked at in this process
+
+    /** R-1022 (the owner: a dead remote presses no button): the power was just cut and still no key comes: the bar says how the TV's own home comes without one. Words only, gone at the first key */
+    private void checkCuts() {
+        if (remoteKeyed || cutsSeen) return;
+        cutsSeen = true;
+        handler.postDelayed(() -> {
+            if (remoteKeyed) return;
+            if (!resumed) { cutsSeen = false; return; }   // they left: the next visit looks again
+            final Context app = getApplicationContext();
+            new Thread(() -> {
+                int left = sa.urtv.home.setup.HomeState.cutsLeft(app);
+                if (left > 0) runOnUiThread(() -> { remoteCuts = left; if (!remoteKeyed && resumed && !isDestroyed()) updateHomeNudge(false); });
+            }, "remote-cuts").start();
+        }, HomeNudgeRule.MOUSE_ONLY_MS);
+    }
 
     /** 4.4 (R-594): a mouse is used on our home. Looked at once more later: still no key, and ours is the TV's home = the bar asks */
     private void mouseUsed(MotionEvent e) {
@@ -4021,7 +4039,8 @@ public class MainActivity extends Activity {
         boolean quiet = sa.urtv.home.tilawah.MusicService.carryOurPlaying() || sa.urtv.home.tilawah.NowPlaying.adhanLive();
         // 4.4: after two bad boots of ours in a row (SetupBootReceiver.homeGuard) «رجّع الواجهة الأصلية» comes first, before anything else the bar has to say
         boolean askStock = sa.urtv.home.setup.SetupHook.stockBackOffered(this);
-        nudgeIsRemote = remoteAsk && !remoteKeyed;   // 4.4 (R-594): a mouse, and no key ever: the same bar and place, its own words and page
+        boolean cutWords = remoteCuts > 0 && !remoteAsk && !remoteKeyed;   // R-1022: with a mouse its buttons are the better way
+        nudgeIsRemote = (remoteAsk || cutWords) && !remoteKeyed;   // 4.4 (R-594): a mouse, and no key ever: the same bar and place, its own words and page
         askStock |= nudgeIsRemote;
         UpdateNotice.Card card = kids || quiet || askStock ? null : UpdateNotice.card(this, updateCardOnScreen, nowMs);
         boolean askUpdate = card != null;
@@ -4062,9 +4081,10 @@ public class MainActivity extends Activity {
         nudgeLater.setText(askHome ? S.t("لا") : askLite ? S.tv(LiteOfferStore.NO) : S.t("لاحقاً"));
         if (!askDoctor) doctorCodeShown = false;
         nudgeIsNotice = notice != null;
-        noticeFixed = notice != null && !notice.dismissible;
+        noticeFixed = notice != null && !notice.dismissible || cutWords;
         nudgeCard.setText(notice != null ? S.t("تم") : askHome ? S.t("إيه، خلّه") : askStock ? S.t("رجّع الواجهة الأصلية") : askResume ? (sa.urtv.home.tilawah.MusicService.cutOffWasRadio(this) ? S.t("كمّل الإذاعة") : S.t("كمّل التلاوة")) : askUpdate ? S.t("حدّث الآن") : askExtras ? S.t("أصلحها") : askOverlay ? S.t("شغّلها") : askDoctor ? S.t("ثبّته") : askWhatsNew ? S.t("شوف") : askLite ? S.tv(LiteOfferStore.YES) : askCity ? S.t("اختر المدينة") : S.t("خلّ تلفزيونك يفتح على UrTV"));
         if (notice != null) nudgeAsk.setText(notice.text(S.en()));
+        else if (cutWords) nudgeAsk.setText(remoteCuts > 1 ? S.t("ريموتك ما يشتغل؟ افصل كهرباء التلفزيون وشغّله مرتين، وترجع شاشته الأصلية وحدها") : S.t("ريموتك ما يشتغل؟ افصل كهرباء التلفزيون وشغّله مرة ثانية، وترجع شاشته الأصلية وحدها"));
         else if (nudgeIsRemote) nudgeAsk.setText(S.t("ريموتك ما يشتغل؟"));
         else if (askStock) nudgeAsk.setText(S.t("تلفزيونك ما فتح بعد آخر تشغيلين للتلفزيون"));
         else if (askResume) nudgeAsk.setText(sa.urtv.home.tilawah.MusicService.cutOffWasRadio(this) ? S.t("وقفت الإذاعة") : S.t("وقفت التلاوة"));
@@ -4075,7 +4095,7 @@ public class MainActivity extends Activity {
         else if (askUpdate) nudgeAsk.setText(card.line); else if (askExtras) nudgeAsk.setText(S.tv(ExtrasActivity.STUCK_FIX)); else if (askOverlay) nudgeAsk.setText(overlayForKey ? S.t("أزرار الريموت (يوتيوب، نتفليكس، الإعدادات) تحتاج إضافات تلفزيونك") : S.t("التنبيه فوق تطبيق آخر صار في إضافات تلفزيونك: شغّلها عشان يبقى يظهر لك")); else if (askCity) nudgeAsk.setText(S.tv(CITY_ASK));
         nudgeAsk.setVisibility(askStock || askUpdate || askExtras || askOverlay || askResume || askWhatsNew || askLite || askHome || askCity || askDoctor || notice != null ? View.VISIBLE : View.GONE);
         nudgeCard.setVisibility(noticeFixed ? View.GONE : View.VISIBLE);
-        nudgeLater.setVisibility(notice != null ? View.GONE : View.VISIBLE);
+        nudgeLater.setVisibility(notice != null || cutWords ? View.GONE : View.VISIBLE);
         if (couch != null) { nudge.setBackground(null); couch.noticeWords(nudgeAsk, nudgeCard, nudgeLater); }
         else if (show) {   // each time: the home may have changed its light since
             GlassStyle.Look l = homeGlass();

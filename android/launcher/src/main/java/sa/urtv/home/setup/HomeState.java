@@ -203,5 +203,20 @@ public final class HomeState {
         }
     }
 
+    /**
+     * R-1022: the power was cut just before this start and no key came in that one or this one, on a TV whose home is ours: how often more it must go before the page that gives the TV's
+     * own home back comes by itself ({@link ShortStarts}); 0: nothing to say. Reads files: not on the UI thread.
+     */
+    public static int cutsLeft(Context c) {
+        try {
+            if (SystemClock.elapsedRealtime() >= ShortStarts.LONG_ENOUGH_MS || !mayTake(c) || heldStart(c)) return 0;
+            FileStore f = new FileStore(c);
+            ShortStarts now = ShortStarts.parse(f.get(ShortStarts.FILE));
+            return now.boot == boot(c) && number(f, ShortStarts.OK_FILE) != now.boot ? now.left() : 0;
+        } catch (RuntimeException e) {
+            return 0;
+        }
+    }
+
     private static long number(FileStore f, String file) { try { return Long.parseLong(SetupHook.trim(f.get(file))); } catch (NumberFormatException e) { return -1; } }
 }
