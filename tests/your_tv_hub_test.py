@@ -32,7 +32,7 @@ check("the marks are different silhouettes (bars, a ball, a die, a gear), solid,
       all((res / f"{n}.xml").is_file() for n in ("ic_hub_markets", "ic_hub_matches", "ic_hub_games", "ic_settings"))
       and len({(res / f"{n}.xml").read_text() for n in ("ic_hub_markets", "ic_hub_matches", "ic_hub_games")}) == 3)
 check("«الألعاب» opens the games list (GAMES_READY on: «الأسرع» for now, the others «قريبًا»), and the notice stays for a build with it off",
-      "static final boolean GAMES_READY = true;" in hub and '"قريبًا"' in hub and "Toast.makeText(this, Words.of(\"قريبًا\")" in hub and "startActivity(new Intent(this, QuizGamesActivity.class))" in hub)
+      "static final boolean GAMES_READY = true;" in hub and '"قريبًا"' in hub and "Say.make(this, Words.of(\"قريبًا\")" in hub and "startActivity(new Intent(this, QuizGamesActivity.class))" in hub)
 check("the markets and the matches open the home app's own pages (class names as the settings' rows use), the fourth window the settings",
       'setClassName("sa.urtv.home", "sa.urtv.home.MarketsActivity")' in hub and 'setClassName("sa.urtv.home", "sa.urtv.home.MatchesActivity")' in hub
       and "new Intent(this, SettingsActivity.class)" in hub)

@@ -228,6 +228,19 @@ final class GamePhoneRoom implements PhoneRoom {
         phase = Phase.PLAY; version++;
         return names().toArray(new String[0]);
     }
+    /**
+     * Before the start of a round that goes on: `want` are its places by name. A phone whose name is the name of a place gets that place, the others sit in the free ones in their order, so
+     * points go back to the same person. Who left the lobby stays behind them until the start drops them.
+     */
+    synchronized void sit(String[] want) {
+        if (phase != Phase.LOBBY) return;
+        List<Seat> here = new ArrayList<>(), away = new ArrayList<>(); for (Seat s : seats) (s.left ? away : here).add(s);
+        List<String> n = new ArrayList<>(); for (Seat s : here) n.add(s.who.name);
+        seats.clear(); for (int i : QuizRoom.order(want, n)) if (i >= 0) seats.add(here.get(i));
+        seats.addAll(away); version++;
+    }
+    /** the place that the next phone would get when its name is none of `want` */
+    synchronized int next(String[] want) { List<String> n = new ArrayList<>(); for (Seat s : seats) if (!s.left) n.add(s.who.name); return QuizRoom.free(QuizRoom.order(want, n)); }
     /** the seats of the ones who are here, in their order: a phone that left the lobby keeps its number until the start, but it is not a player */
     synchronized int[] sitting() { int[] r = new int[active()]; int k = 0; for (int i = 0; i < seats.size(); i++) if (!seats.get(i).left) r[k++] = i; return r; }
 

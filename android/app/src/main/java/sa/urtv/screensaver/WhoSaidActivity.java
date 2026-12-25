@@ -105,6 +105,7 @@ public class WhoSaidActivity extends ChoiceActivity {
         if (!inPlay() || score == null) return null;
         return new int[] {toPhones ? names.length : 1, toPhones && people ? names.length : WhoSaidGame.MAX_PLAYERS};
     }
+    @Override protected String placeFor(int i) { return names.length < 2 ? null : !people ? names[i % names.length] : i < names.length ? names[i] : null; }
     @Override protected void onSwitched(String[] seats) {
         boolean done = screen == Screen.ANSWER; int n = names.length;
         if (seats != null) {

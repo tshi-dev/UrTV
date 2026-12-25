@@ -8,6 +8,8 @@
     <attr name="gAccent" format="color" />
     <attr name="gWarn" format="color" />
     <attr name="gPanel" format="color" />
+    <attr name="gTile" format="color" />
+    <attr name="gChosen" format="color" />
     <attr name="gLine" format="color" />
     <attr name="gDialogSolid" format="color" />
     <attr name="gFocus" format="color" />

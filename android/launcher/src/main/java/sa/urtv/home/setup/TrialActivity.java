@@ -76,6 +76,7 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         Digits.init(this);
+        getWindow().setBackgroundDrawable(sa.urtv.home.PlainLook.photo(this, "trial"));   // R-968: its colours first, the page never waits for it
         build();
     }
 
@@ -192,7 +193,7 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
         wide.setGravity(Gravity.CENTER_VERTICAL);
         wide.setBaselineAligned(false);
         wide.setPadding(dp(24), dp(24), dp(24), dp(24));
-        wide.setBackground(box(22));
+        wide.setBackground(sa.urtv.home.PlainLook.panel(this));
         wide.addView(col, new LinearLayout.LayoutParams(0, -2, 1f));
         LinearLayout.LayoutParams other = new LinearLayout.LayoutParams(dp(SIDE), dp(SIDE));
         other.setMarginStart(dp(32));
@@ -211,7 +212,6 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
         middle.addView(wide, new LinearLayout.LayoutParams(sa.urtv.home.Box.width(this), -2));
         ScrollView page = new ScrollView(this);
         page.setFillViewport(true);
-        page.setBackgroundColor(sa.urtv.home.PlainLook.PAGE);
         page.addView(middle);
         setContentView(page);
         if (first != null) first.requestFocus();

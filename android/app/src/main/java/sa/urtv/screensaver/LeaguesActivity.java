@@ -193,7 +193,8 @@ public class LeaguesActivity extends Activity {
     }
 
     private void showCount() {
-        countView.setText(conv(S.t("اخترت %s من %s", String.valueOf(chosenNow.size()), String.valueOf(Prefs.MAX_LEAGUES))));   // 4.4 of the ceiling (24); past 8 the warning says the rest
+        if (chosenNow.isEmpty() && prefs.tournaments()) countView.setText(conv(S.t("البطولات الكبرى شغّالة، وتقدر تضيف حتى %s دوري", String.valueOf(Prefs.MAX_LEAGUES))));   // R-968: «٠ من ٢٤» stood beside a page full of ticks
+        else countView.setText(conv(S.t("اخترت %s من %s", String.valueOf(chosenNow.size()), String.valueOf(Prefs.MAX_LEAGUES))));   // 4.4 of the ceiling (24); past 8 the warning says the rest
     }
 
     private WordsBuilder dialog() { return new WordsBuilder(this, look); }
@@ -348,7 +349,7 @@ public class LeaguesActivity extends Activity {
         return p;
     }
 
-    private void toast(String s) { Toast.makeText(this, conv(s), Toast.LENGTH_SHORT).show(); }
+    private void toast(String s) { Say.make(this, conv(s), Toast.LENGTH_SHORT).show(); }
 
     private Typeface font(String name) {
         Typeface tf = fonts.get(name);

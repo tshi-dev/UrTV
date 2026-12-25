@@ -148,5 +148,7 @@ public final class ClosestGame implements AskRound {
     @Override public boolean gave(int p) { return guess[p] != null; }
     @Override public int score(int p) { return score[p]; }
     @Override public int gained(int p) { return gained[p]; }
+    /** the side of the nearest guess */
+    @Override public boolean right(int[] team, int side) { if (!ranking.isEmpty() && players > 1) for (int p : ranking) if (team[p] == side && distance(p) == distance(ranking.get(0))) return true; return false; }
     public List<String> asked() { List<String> v = new ArrayList<>(); for (int i = 0; i < Math.min(total, index + 1); i++) v.add(items.get(i).id); return v; }
 }

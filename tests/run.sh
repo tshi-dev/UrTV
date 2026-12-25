@@ -73,6 +73,7 @@ python3 tests/motion_test.py   # 4.4 the same easing everywhere (Motion: 200 ms,
 python3 tests/sweep_test.py   # 4.4 the consistency sweep: what it fixed stays fixed
 python3 tests/theme_family_test.py   # the theme family (docs/design/THEME.md): one soft dark by default everywhere (the owner, 1 Dec), one box, one token set
 python3 tests/page_ground_test.py   # R-950: the photo of the home is seen behind every page of ours, and every word on it reads (measured on a JVM)
+python3 tests/design_everywhere_test.py   # R-951: no message, page or card outside the games in the TV's own font and bubble or in the old greens
 python3 tests/separators_test.py   # 4.4 no «·» or «•» on a screen, in either language (S.sep)
 python3 tests/settings_couch_test.py   # 4.4 «كنبة»: the settings in couch-tv's style (its numbers, row kinds, pages, search, thumbnails), every registry row, Arabic mirrored
 python3 tests/settings_rows_whole_test.py   # R-836 no row of a settings page ends in dots: each row's words measured with the app's font, both languages, large letters
@@ -564,6 +565,7 @@ python3 tests/remote_modes_test.py   # «اللعب بالريموت بس»: the
 python3 tests/reciter_test.py   # «من القارئ؟»: its table of verses, the rules on phones and in turns on one remote, the clips' store against a small server, and the respect rules by source (docs/GAMES-QURAN.md)
 python3 tests/who_said_test.py   # «من قالها؟»: the bundled bank whole, how each kind is asked, never the same question before the others, the four places, and the respect rules by source (docs/GAMES-WHO-SAID.md)
 python3 tests/play_modes_test.py   # the owner's rule of 1 Dec 2026: every game on phones, «نلعب بالريموت» only for a game with a remote way, a secret on its player's own phone only (docs/games/PLAY-MODES.md)
+python3 tests/switch_points_test.py   # R-920 to R-924: the points, names and place in the round stay when a game goes from the phones to one remote or back, in all 18 games
 python3 tests/domino_test.py   # «دومينو»: the rules and the computer players on a plain JVM, whole games from seeds (docs/DOMINO.md)
 #
 python3 tests/tvports_test.py   # BETA LG/Samsung packages: manifests, files, sizes (docs/LG-SAMSUNG.md)
@@ -574,6 +576,7 @@ node tests/hijri_crosscheck_page.mjs
 node tests/page.test.mjs
 node tests/old_webview_page.test.mjs   # 4.4 Android 8 to 10: the page without AbortController, inset-inline, clamp and a right Hijri Intl; a failed load asked again soon
 node tests/saver_opening.test.mjs   # R-757: the page's side of the opening, and the clock's place (OpenClock) against the page's own
+node tests/saver_memory.test.mjs   # R-942: a night of the screensaver's page in seconds: no node, listener, timer or formatter more after the first hour
 node tests/saver_net_page.test.mjs   # R-721: does the page live, what the app asks it every few seconds
 node tests/mkbar_push.test.mjs   # 4.4 beta 4: «شريط الأسواق» on or off reaches the running page
 node tests/clock_off.test.mjs   # 4.4 beta 4: a TV clock far off: «ساعة التلفزيون غير مضبوطة» instead of a wrong date

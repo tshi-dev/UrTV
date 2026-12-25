@@ -90,7 +90,7 @@ public class LayoutsActivity extends MiniPage {
             final ConfigSnapshot cfg = ConfigSnapshot.read(app);
             runOnUiThread(() -> {
                 if (isDestroyed()) return;
-                if (!ok) { Toast.makeText(this, S.t("ما انحفظ. حدّث تطبيق شاشة التوقف وجرّب مرة ثانية"), Toast.LENGTH_LONG).show(); return; }
+                if (!ok) { Say.make(this, S.t("ما انحفظ. حدّث تطبيق شاشة التوقف وجرّب مرة ثانية"), Toast.LENGTH_LONG).show(); return; }
                 mark(cfg);
             });
         });

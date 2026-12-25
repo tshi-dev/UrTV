@@ -893,7 +893,7 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() { openHome("ownadhan"); } });
         row("الأدعية والتذكيرات", duasValue(), R.drawable.ic_settings,
             new Runnable() { public void run() { openHome("duas"); } });
-        row("صوتياتي", "أدعيتك وأذاني من ملفاتك", R.drawable.ic_settings,
+        row("صوتياتي", "أدعيتك وأذانك من ملفاتك", R.drawable.ic_settings,
             new Runnable() { public void run() { openHome("sounds"); } });
         // «تلاوة وأذان» itself, through the home (behind its family lock), as its button there opens it
         row("افتح تلاوة وأذان", "القرآن والإذاعات ومواقيت الأذان", R.drawable.ic_play,
@@ -3759,7 +3759,7 @@ public class SettingsActivity extends Activity {
         box.addView(lv, new LinearLayout.LayoutParams(0, dp(330), 1f));
         // the stage: our photo, dimmed, with the card on it; as tall as the card needs (setStageHeight), round-cornered, no empty space
         final FrameLayout stage = new FrameLayout(this);
-        stage.setBackgroundColor(0xFF07150E);
+        stage.setBackgroundColor(look.base);
         final ImageView bgPhoto = new ImageView(this);   // the photo comes from the pictures' thread (the stage shows its ground colour until then)
         bgPhoto.setScaleType(ImageView.ScaleType.CENTER_CROP);
         bgPhoto.setColorFilter(new PorterDuffColorFilter(0x8C000000, PorterDuff.Mode.SRC_OVER));   // dim, as the screen's own veil does
@@ -5292,7 +5292,7 @@ public class SettingsActivity extends Activity {
         } }).start();
     }
 
-    private void toast(String s) { Toast.makeText(this, conv(s), Toast.LENGTH_SHORT).show(); }
+    private void toast(String s) { Say.make(this, conv(s), Toast.LENGTH_SHORT).show(); }
 
     /**
      * 4.4 the app's own one-line notice, for a note that needs no answer (the home card swapped for one that suits the look): bottom-centre,

@@ -316,9 +316,6 @@ public class MarketsActivity extends Activity {
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-1, -2);
         tp.topMargin = dp(8);
         page.addView(tabRow, tp);
-        View rule = new View(this);
-        rule.setBackgroundColor(look.line);
-        page.addView(rule, new LinearLayout.LayoutParams(-1, Math.max(1, dp(1))));
 
         scroll = new ScrollView(this);
         scroll.setVerticalScrollBarEnabled(false);
@@ -567,13 +564,10 @@ public class MarketsActivity extends Activity {
         down.setGravity(Dir.end());
         counts.addView(down, new LinearLayout.LayoutParams(0, -2, 1f));
         br.addView(counts, gap(12));
-        View rule = new View(this);
-        rule.setBackgroundColor(look.line);
-        br.addView(rule, sized(-1, 1, 16));
         LinearLayout sh = new LinearLayout(this);
         sh.addView(text(S.t("الجلسة"), 14, "Regular", TEXT), new LinearLayout.LayoutParams(0, -2, 1f));
         sh.addView(text(S.t("الأحد إلى الخميس"), 14, "Regular", DIM), new LinearLayout.LayoutParams(-2, -2));
-        br.addView(sh, gap(16));
+        br.addView(sh, gap(28));
         float done = session(System.currentTimeMillis());
         br.addView(new MarketChart(this).bar(new float[] {done, 1 - done}, new int[] {done > 0 && done < 1 ? ACCENT : DIM, 0}, look.line), sized(-1, 8, 12));
         LinearLayout se = new LinearLayout(this);
@@ -594,12 +588,7 @@ public class MarketsActivity extends Activity {
         list.setPadding(dp(16), dp(8), dp(16), dp(8));
         List<String> ups = data.movers(true, 3), downs = data.movers(false, 3);
         for (String code : ups) list.addView(stockRow(code, false), wrap());
-        if (!ups.isEmpty() && !downs.isEmpty()) {
-            View r = new View(this);
-            r.setBackgroundColor(look.line);
-            list.addView(r, sized(-1, 1, 8));
-        }
-        for (String code : downs) list.addView(stockRow(code, false), gap(ups.isEmpty() ? 0 : 6));
+        for (int i = 0; i < downs.size(); i++) list.addView(stockRow(downs.get(i), false), gap(ups.isEmpty() ? 0 : i == 0 ? 18 : 6));   // the falling ones apart from the rising ones by room
         if (ups.isEmpty() && downs.isEmpty()) list.addView(note(S.t("ما تغيّر شي اليوم")), wrap());
         mv.addView(list, gap(12));
         List<String> active = data.active(5);
@@ -1950,7 +1939,7 @@ public class MarketsActivity extends Activity {
         return p;
     }
 
-    private void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_SHORT).show(); }
+    private void toast(String s) { Say.make(this, s, Toast.LENGTH_SHORT).show(); }
 
     private int dp(float v) { return Math.round(v * getResources().getDisplayMetrics().density); }
 }

@@ -10,9 +10,9 @@
 /* 4.3 #53 «ارسم»: draw with a finger; the strokes go to the TV live (POST /api/draw about every 50 ms, points scaled to 0..1000) and draw over its
    screen; «امسح» clears both; the TV lets the drawing fade 8 s after the last stroke, and so does this page. Only a phone the owner allowed (the
    session of the main page) can draw. «اللغة» English: the TV sends <html lang="en"> and the words below switch. */
-:root { --bg:#1e2126; --card:#22252b; --line:rgba(255,255,255,.12); --acc:#54c08a; --text:#eef0f2; --dim:#c4c9d0; --ink:#1e2126 }
+:root { --bg:#1e2126; --tile:rgba(255,255,255,.1); --card:#22252b; --acc:#d6af6b; --text:#eef0f2; --dim:#c4c9d0; --ink:#1e2126 }
 /* the theme family (docs/design/THEME.md): the soft dark whatever the phone is set to; light only by the person's switch (urtvTheme) */
-:root[data-theme="light"] { --bg:#f6f4ef; --card:#2a2d33; --line:#e3dfd5; --acc:#166a45; --text:#1b1f1d; --dim:#545a57; --ink:#fff }
+:root[data-theme="light"] { --bg:#ecedef; --tile:rgba(20,22,26,.07); --card:#2a2d33; --acc:#8d6220; --text:#14161a; --dim:#3a3e46; --ink:#fff }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 @font-face{font-family:'Thmanyah';font-weight:400;font-display:swap;src:url(/fonts/Thmanyah-Regular.woff2) format("woff2")}
 html,body{margin:0;color:var(--text);background:var(--bg);font:16px/1.45 'Thmanyah',system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
@@ -20,10 +20,10 @@ body{max-width:720px;margin:0 auto;padding:16px 16px calc(24px + env(safe-area-i
 h1{font-size:22px;margin:8px 0}
 p{margin:6px 0;color:var(--dim);font-size:14px}
 .hidden{display:none !important}
-#pad{display:block;width:100%;aspect-ratio:16/9;background:var(--card);border:1px solid var(--line);border-radius:16px;touch-action:none}
+#pad{display:block;width:100%;aspect-ratio:16/9;background:var(--card);border-radius:16px;touch-action:none}
 .row{display:flex;gap:10px;align-items:center;margin:12px 0;flex-wrap:wrap}
-.c{width:40px;height:40px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
-.c.on{border-color:var(--acc)}
+.c{width:40px;height:40px;border-radius:50%;border:0;cursor:pointer;padding:0}
+.c.on{transform:scale(1.3)}
 #clr{margin-inline-start:auto;min-height:44px;padding:0 18px;border:0;border-radius:14px;background:var(--acc);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
 #state{font-weight:700;color:var(--text);min-height:1.5em}
 a{color:var(--acc)}

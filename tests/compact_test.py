@@ -182,7 +182,7 @@ rs, au, wd, rp, cc = (text(HOME / f) for f in ("tilawah/RowScreen.java", "tilawa
 APP = ROOT / "android/app/src/main/java/sa/urtv/screensaver"
 sa, lg = text(APP / "SettingsActivity.java"), text(APP / "LeaguesActivity.java")
 check("R-708: the line of an audio page stands beside its title only when it fits there in one line, else under it across the page",
-      "head.setOrientation(beside ? android.widget.LinearLayout.HORIZONTAL : android.widget.LinearLayout.VERTICAL);" in rs and "<= m.widthPixels - sides;" in rs and "tagline.setText(p.tagline());\n        placeLine();" in rs)
+      "head.setOrientation(beside ? android.widget.LinearLayout.HORIZONTAL : android.widget.LinearLayout.VERTICAL);" in rs and "<= m.widthPixels - sides;" in rs and "tagline.setText(LevelBar.drawn(p.tagline()));\n        placeLine();" in rs and "Layout.getDesiredWidth(tagline.getText()" in rs)
 check("R-709: the numbers in the pickers, the leagues' count and the sounds' sizes have the digits the person chose",
       "conv(Prefs.favBarLabel(" in sa and "names[k] = conv(Prefs.glassSizeLabel(" in sa and 'countView.setText(conv(S.t("اخترت %s من %s"' in lg
       and au.count("AudioRules.size(") == 1 and 'return sa.urtv.home.Digits.of(AudioRules.size(bytes).replace(".0 MB", " MB"));' in au)

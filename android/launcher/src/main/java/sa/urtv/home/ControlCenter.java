@@ -87,7 +87,8 @@ final class ControlCenter {
 
     // the glass look the home shows (GlassSource.look, when the panel opens): the panel opaque over the look's solid colour (it sits over the
     // home's photo as it is), the rows a glass panel on it, the focused one the solid focus fill; GlassStyle checks each of them
-    private int PANEL, LINE, FOCUSED, TILE, TEXT, SUB, ON, ON_SUB, ACCENT, RING;
+    private GlassStyle.Look lookNow = GlassStyle.DARK;
+    private int PANEL, FOCUSED, TILE, TEXT, SUB, ON, ON_SUB, ACCENT, RING;
 
     private final Activity act;
     private boolean retryPending;   // #67: one open waiting for the home's window to be attached
@@ -212,7 +213,7 @@ final class ControlCenter {
             return;
         }
         GlassStyle.Look l = GlassSource.look(act);   // the look of now, before any row is made
-        PANEL = GlassStyle.over(l.dialog, l.base); LINE = l.line; FOCUSED = l.focus; TILE = l.panel; TEXT = l.text; SUB = l.sub;
+        PANEL = GlassStyle.over(l.dialog, l.base); FOCUSED = l.focus; TILE = GlassStyle.lit(l.panel, l.line); lookNow = l; TEXT = l.text; SUB = l.sub;
         ON = l.onFocus; ON_SUB = l.onFocusSub; ACCENT = l.accent; RING = l.ring;
         anchorView = anchor;
         customising = false;
@@ -319,7 +320,6 @@ final class ControlCenter {
         GradientDrawable bg = new GradientDrawable();
         bg.setCornerRadius(dp(16));
         bg.setColor(PANEL);
-        bg.setStroke(dp(1), GlassStyle.over(LINE, PANEL));   // R-838: a border you see through showed the edge of the weather card behind it as a line along the top
         panel.setBackground(bg);
         body = new FrameLayout(act);
         panel.addView(body, new LinearLayout.LayoutParams(-1, -1));
@@ -471,12 +471,7 @@ final class ControlCenter {
                 toggleCells.add(c);
             }
             col.addView(strip, new LinearLayout.LayoutParams(-1, -2));
-            View line = new View(act);
-            line.setBackgroundColor(LINE);
-            LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(-1, Math.max(1, dp(1)));
-            llp.topMargin = dp(8);
-            llp.bottomMargin = dp(8);
-            col.addView(line, llp);
+            col.addView(new View(act), new LinearLayout.LayoutParams(-1, dp(16)));   // R-968: the rows apart by room, no line
         }
         LinearLayout list = new LinearLayout(act);
         list.setOrientation(LinearLayout.VERTICAL);
@@ -878,10 +873,13 @@ final class ControlCenter {
             paint(true);
         }
 
+        /** the sleep timer runs: its round button stands out */
+        private boolean timed() { return item != null && item.key.equals("sleep") && SleepTimer.minutesLeft(act) > 0; }
+
         /** the colours of the state, the fill coming in over FOCUS_MS (ease-out) when the focus changed */
         void paint(boolean animate) {
             boolean f = hasFocus();
-            int target = f ? FOCUSED : kind == TOGGLE ? TILE : kind == PRIMARY ? ACCENT : 0;
+            int target = f ? FOCUSED : kind == TOGGLE ? (timed() ? GlassStyle.chosen(lookNow) : TILE) : kind == PRIMARY ? ACCENT : 0;
             int ink = f ? ON : TEXT;
             GradientDrawable shape = kind == TOGGLE ? circle : fill;
             if (anim != null) anim.cancel();
@@ -893,8 +891,7 @@ final class ControlCenter {
                 anim.start();
             } else shape.setColor(target);
             shown = target;
-            if (RING != 0) shape.setStroke(f ? dp(3) : kind == TOGGLE ? Math.max(1, dp(1)) : 0, f ? RING : LINE);   // «رملي»: a calm focus, a green line round a soft fill
-            else if (kind == TOGGLE && !f) shape.setStroke(Math.max(1, dp(1)), SleepTimer.minutesLeft(act) > 0 && item.key.equals("sleep") ? ACCENT : LINE);
+            if (RING != 0) shape.setStroke(f ? dp(3) : 0, RING);   // «رملي»: a calm focus, a green line round a soft fill
             else shape.setStroke(0, 0);
             if (name != null) name.setTextColor(kind == TOGGLE ? TEXT : ink);
             if (value != null) value.setTextColor(f ? ON_SUB : SUB);

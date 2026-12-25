@@ -129,13 +129,13 @@ public class AppearanceActivity extends Activity {
         for (final String[] c : CATS) {
             Mock m; String value;
             switch (c[0]) {
-                case "look": m = new Mock(Mock.HOME, prefs.look(), GlassStyle.of(prefs.look(), light)); value = Prefs.lookLabel(prefs.look()); break;
+                case "look": m = new Mock(Mock.HOME, prefs.look(), GlassStyle.of(prefs.look(), light)); value = w(Prefs.lookLabel(prefs.look())); break;
                 case "accent": m = new Mock(Mock.DOTS, "all", look); value = prefs.accent().isEmpty() ? w("حسب الشكل") : accentName(prefs.accent()); break;
-                case "light": m = new Mock(Mock.HOME, prefs.look(), GlassStyle.of(prefs.look(), false), GlassStyle.of(prefs.look(), true)); value = Prefs.appearanceLabel(prefs.appearance()); break;
+                case "light": m = new Mock(Mock.HOME, prefs.look(), GlassStyle.of(prefs.look(), false), GlassStyle.of(prefs.look(), true)); value = w(Prefs.appearanceLabel(prefs.appearance())); break;
                 case "sync": m = new Mock(Mock.SYNC, prefs.lookSync() ? "on" : "off", GlassStyle.of(prefs.look(), light)); value = w(prefs.lookSync() ? OnOff.ON_WORD : OnOff.OFF_WORD); break;
                 case "cards": m = new Mock(Mock.CARD, prefs.cardStyle(), GlassStyle.of(prefs.look(), false)); value = w(cardStyleName()); break;
                 case "wall": m = new Mock(Mock.PHOTOS, "own", look); value = w("تعتيم الخلفية") + " " + prefs.wallDim() + "٪"; break;
-                default: m = new Mock(Mock.BARS, prefs.favBar(), look); value = Prefs.favBarLabel(prefs.favBar()); break;
+                default: m = new Mock(Mock.BARS, prefs.favBar(), look); value = w(Prefs.favBarLabel(prefs.favBar())); break;
             }
             cells.add(category("cat:" + c[0], m, w(c[1]), conv(value), v -> { sub = c[0]; render(); }));
         }
@@ -638,7 +638,7 @@ public class AppearanceActivity extends Activity {
         return p;
     }
 
-    private void toast(String s) { Toast.makeText(this, conv(s), Toast.LENGTH_LONG).show(); }
+    private void toast(String s) { Say.make(this, conv(s), Toast.LENGTH_LONG).show(); }
 
     private Typeface font(String name) {
         Typeface tf = fonts.get(name);

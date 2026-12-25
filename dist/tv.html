@@ -10,7 +10,7 @@ if(f >= .5 && s > .1 && s < .99) document.querySelector('meta[name=viewport]').c
 </script>
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261224234736">
+<meta name="urtv-build" content="20261225005610">
 <title>شاشة تلفزيونك</title>
 <style>
 @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -715,24 +715,22 @@ color:var(--gold-hi);font-size:1.1vw;font-size:clamp(11px,1.1vw,21px);font-weigh
 .adbar[hidden]{display:none}
 html.widget .adbar{display:none}
 .rm{position:fixed;left:3vw;right:3vw;top:3.4vh;z-index:7;box-sizing:border-box;display:flex;align-items:center;gap:2.5vw;gap:clamp(16px,2.5vw,48px);padding:1.7vw 2.1vw;padding:clamp(16px,1.7vw,32px) clamp(20px,2.1vw,40px);
-background:#FFFDFA;color:#1C2420;border-radius:.9em;box-shadow:0 1.6vh 4vh rgba(0,0,0,.34);font-size:1.5vw;font-size:clamp(14px,1.5vw,29px)}
+background:#25292F;color:#EEF0F2;border:1px solid rgba(255,255,255,.16);border-radius:.9em;box-shadow:0 1.6vh 4vh rgba(0,0,0,.34);font-size:1.5vw;font-size:clamp(14px,1.5vw,29px)}
 .rm[hidden],html.widget .rm{display:none}
 .rm-hd{flex:1;min-width:0;display:flex;align-items:center;gap:1.25vw;gap:clamp(16px,1.25vw,24px)}
-.rm-ic{flex:0 0 auto;width:3.4em;height:3.4em;border-radius:.6em;background:#E6F3EC;color:#1F8A5B;display:flex;align-items:center;justify-content:center}
+.rm-ic{flex:0 0 auto;width:3.4em;height:3.4em;border-radius:.6em;background:#3A3E46;color:#EEF0F2;display:flex;align-items:center;justify-content:center}
 .rm-ic svg{width:1.8em;height:1.8em}.rm-b svg{width:1.3em;height:1.3em}
 .rm-ic svg,.rm-b svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .rm-tx{min-width:0;flex:1}
 .rm-t{font-size:1.65em;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
-.rm-s{color:#5A645F;font-size:.95em;margin-top:.15em}
+.rm-s{color:#C4C9D0;font-size:.95em;margin-top:.15em}
 .rm-bt{flex:0 0 auto;display:flex;gap:.83vw;gap:clamp(8px,.83vw,16px)}
-.rm-b{min-width:9.5em;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:.5em;font:inherit;font-weight:500;color:#1C2420;background:#fff;border:2px solid #D8DDD9;border-radius:.6em;padding:.7em 1em;cursor:pointer}
+.rm-b{min-width:9.5em;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:.5em;font:inherit;font-weight:500;color:#EEF0F2;background:#2F343B;border:2px solid #4A5058;border-radius:.6em;padding:.7em 1em;cursor:pointer}
 .rm-b[hidden]{display:none}
-.rm-b.on{outline:3px solid #1F8A5B;outline-offset:2px}
+.rm-b.on{background:#EEF0F2;border-color:#EEF0F2;color:#1E2126}
 .du{padding-top:1.2vw;padding-bottom:1.2vw}
 .du-h{display:flex;align-items:baseline;gap:.83vw;gap:clamp(8px,.83vw,16px)}.du-h .rm-t{font-size:1.35em}#du-s{flex:1}   
 .du-x{margin-top:.2em;font-size:1.42em;line-height:1.9;text-wrap:pretty}
-html.nt .du{background:#1E1E22;color:#E8E1D4}html.nt .du .rm-s{color:#B8B0A3}   
-.rm-b.go{background:#23996B;border-color:#23996B;color:#fff}
 html.nt body{--sand:#C9C1B4;--dim:#B8B0A3;--gold:#C9C1B4;--gold-2:#C9C1B4;--gold-3:#C9C1B4;--gold-hi:#C9C1B4;--gold-rgb:201,193,180;--hink:#C9C1B4;--hsub:#B8B0A3;--hacc:#C9C1B4;--haccrgb:201,193,180}
 html.nt.hero .week li.hf,html.nt.hero .week.cfalb > .hd{color:#C9C1B4!important}html.nt.hero li.hf .hx .on b{border-bottom-color:#C9C1B4}
 html.nt body .clock,html.nt body .clock .d,html.nt body .m span:not(.delta),html.nt body .subline,html.nt body .subline span,html.nt body #wx-temp,html.nt body .quote,html.nt body .quote .qt,html.nt body .src,html.nt body .big,html.nt body .big .num,html.nt body #prayer-count .sub,html.nt body #prayer-count b{color:#C9C1B4}
@@ -1632,7 +1630,9 @@ const LEVANT_MONTHS = {'يناير':'كانون الثاني', 'فبراير':'�
 'يوليو':'تموز', 'أغسطس':'آب', 'سبتمبر':'أيلول', 'أكتوبر':'تشرين الأول', 'نوفمبر':'تشرين الثاني', 'ديسمبر':'كانون الأول'};
 const LEVANT_RE = new RegExp(Object.keys(LEVANT_MONTHS).join('|'), 'g');
 const gm = s => CONFIG.months === 'levant' ? String(s).replace(LEVANT_RE, m => LEVANT_MONTHS[m]) : s;
-const gregFmt = opts => { const f = new Intl.DateTimeFormat(GREG, opts); return {format: d => gm(f.format(d))}; };
+const DTF = {};
+const dtf = (loc, opts) => { const k = loc + JSON.stringify(opts); return DTF[k] || (DTF[k] = new Intl.DateTimeFormat(loc, opts)); };
+const gregFmt = opts => { const f = dtf(GREG, opts); return {format: d => gm(f.format(d))}; };
 const FMT_DAY_MONTH = gregFmt({timeZone:CONFIG.timezone,weekday:'long',day:'numeric',month:'long'});
 const FMT_WEEKDAY = new Intl.DateTimeFormat(GREG,{timeZone:CONFIG.timezone,weekday:'long'});
 const hmParts = d => FMT_HM.formatToParts(d).reduce((a,x)=>(a[x.type]=x.value,a),{});
@@ -1757,9 +1757,9 @@ timeZone: CONFIG.timezone, weekday:'long', day:'numeric', month:'long', year:'nu
 }).format(now));
 }catch(e){}
 if(CONFIG.dateNum) try{
-const n = (c, d) => { if(c !== 'gregory'){ const t = hijriOf(d); return ar(('0' + t.d).slice(-2) + '/' + ('0' + t.m).slice(-2) + '/' + t.y); } const p = new Intl.DateTimeFormat('en-u-ca-' + c + '-nu-latn', {timeZone: CONFIG.timezone, day:'2-digit', month:'2-digit', year:'numeric'})
+const n = (c, d) => { if(c !== 'gregory'){ const t = hijriOf(d); return ar(('0' + t.d).slice(-2) + '/' + ('0' + t.m).slice(-2) + '/' + t.y); } const p = dtf('en-u-ca-' + c + '-nu-latn', {timeZone: CONFIG.timezone, day:'2-digit', month:'2-digit', year:'numeric'})
 .formatToParts(d).reduce((a, x) => (a[x.type] = x.value, a), {}); return ar(p.day + '/' + p.month + '/' + parseInt(p.year)); };
-const wd = new Intl.DateTimeFormat(GREG, {timeZone: CONFIG.timezone, weekday:'long'}).format(now) + '، ';
+const wd = dtf(GREG, {timeZone: CONFIG.timezone, weekday:'long'}).format(now) + '، ';
 setText(document.getElementById('hijri'), wd + n('islamic-umalqura', hijriAt(now)) + ' هـ');
 setText(document.getElementById('greg'), wd + n('gregory', now));
 }catch(e){}
@@ -1989,7 +1989,8 @@ if(!out.length) out.push(qty(Math.max(1, Math.ceil(ms/60000)), UNIT.min));
 return out.join(' و ');
 }
 function isFriday(){
-return new Intl.DateTimeFormat('en-US',{timeZone:CONFIG.timezone,weekday:'short'}).format(new Date()) === 'Fri';
+const p = riyadhParts();
+return new Date(Date.UTC(p.y, p.mo - 1, p.d)).getUTCDay() === 5;
 }
 function prayerName(x){ return x.key === 'Dhuhr' && isFriday() ? 'الجمعة' : x.name; }
 const untilAdhan = leftMin => humanRemaining(Math.max(60, Math.round(leftMin * 60)));
@@ -3062,7 +3063,7 @@ const NEEDS_MATCHES = SLOT_MATCHES || USES('matches');
 const SLOT_LABEL = {matches:'المباريات', weather:'الطقس', fasting:'الصيام', countdown:'عدّ تنازلي', markets:'الأسواق'};
 const FAST_NAMES = {
 ramadan:'صيام رمضان', arafah:'يوم عرفة', tasua:'تاسوعاء', ashura:'عاشوراء', white:'الأيام البيض',
-mon:'صيام الإثنين', thu:'صيام الخميس', shawwal:'ست من شوال',
+mon:'صيام الاثنين', thu:'صيام الخميس', shawwal:'ست من شوال',
 };
 const FAST_WHEN = {
 today:'اليوم', tomorrow:'غدًا', in2:'بعد يومين',
@@ -3184,7 +3185,7 @@ return CONFIG.slot === 'fasting' ? 'fasting' : SLOT_MATCHES ? 'matches' : 'weath
 }
 const slotBlock = (big, sub, when) => `<div class="mblock"><div class="big"><span>${big}</span></div>`
 + (sub ? `<div class="sub${when ? ' when' : ''}">${sub}</div>` : '') + '</div>';
-const dayName = d => new Intl.DateTimeFormat(GREG, {timeZone:'UTC', weekday:'long'}).format(d);
+const dayName = d => dtf(GREG, {timeZone:'UTC', weekday:'long'}).format(d);
 function slotHTML(s){
 if(s === 'weather'){
 const today = FMT_DATE.format(new Date());
@@ -3472,7 +3473,7 @@ for(let i = 0; i < Math.min(per, WEEK_POOL.length); i++){
 rows.push(WEEK_POOL[(start + i) % WEEK_POOL.length]);
 }
 setHTML(ul, rows.map(o=>{
-const dt = o.date ? new Intl.DateTimeFormat(GREG,{timeZone:CONFIG.timezone,weekday:'short'}).format(new Date(o.date+'T12:00:00Z')) : '';
+const dt = o.date ? dtf(GREG,{timeZone:CONFIG.timezone,weekday:'short'}).format(new Date(o.date+'T12:00:00Z')) : '';
 return `<li><span>${esc(o.name)}</span>`
 + (o.ep?`<span class="ep">${ar(o.ep)}</span>`:'')
 + (o.rating ? `<span class="rt">${ar(o.rating.toFixed(1)).replace('.', LATIN ? '.' : '٫')}</span>` : '')
@@ -4298,7 +4299,7 @@ if(!days.some(d => d.date === today)) return [];
 const lo = Math.min(...days.map(d => d.lo)), span = Math.max(1, Math.max(...days.map(d => d.hi)) - lo);
 return days.map(d => {
 const day = d.date === today ? 'اليوم' : d.date === tomorrow ? 'غداً'
-: new Intl.DateTimeFormat(GREG, {timeZone:'UTC', weekday:'long'}).format(new Date(d.date + 'T12:00:00Z'));
+: dayName(new Date(d.date + 'T12:00:00Z'));
 const a = (d.lo - lo) / span * 100, b = (d.hi - d.lo) / span * 100;
 return `<li class="fc"><span>${day}</span><span class="wxi">${wxIcon(d.code, false)}</span><span class="ep">${WX_CODES[d.code] || ''}</span>`
 + `<span class="lo">${ar(Math.round(d.lo))}°</span><span class="rg"><i style="--s:${a.toFixed(0)}%;width:${b.toFixed(0)}%"></i></span><span class="hi">${ar(Math.round(d.hi))}°</span></li>`;

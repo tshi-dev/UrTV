@@ -14,18 +14,18 @@ import android.widget.TextView;
 final class PinUi {
     // the glass look of now (look(), before the keypad is built): the panel opaque (the dialog's glass over the look's solid colour), so
     // it reads the same over any screen it comes up on; the keys glass tiles, the focused one the solid focus fill
-    static int BG, LINE, SURFACE, GOLD, TEXT, MUTED, FOCUS, INK, RING;
+    static int BG, SURFACE, GOLD, TEXT, MUTED, FOCUS, INK, RING;
     static { look(GlassStyle.DARK); }
 
     static void look(Context c) { look(GlassSource.look(c)); }
 
     private static void look(GlassStyle.Look l) {
-        BG = GlassStyle.over(l.dialog, l.base); LINE = l.line; SURFACE = l.panel; GOLD = l.accent; TEXT = l.text; MUTED = l.sub;
-        FOCUS = l.focus; INK = l.onFocus; RING = l.ring != 0 ? l.ring : l.focus;   // «رملي»: the green line round the soft focus fill
+        BG = GlassStyle.over(l.dialog, l.base); SURFACE = GlassStyle.lit(l.panel, l.line); GOLD = l.accent; TEXT = l.text; MUTED = l.sub;
+        FOCUS = l.focus; INK = l.onFocus; RING = l.ring;   // «رملي»: the green line round the soft focus fill
     }
     static int dp(Context c,float n){return Math.round(n*c.getResources().getDisplayMetrics().density);}
     static GradientDrawable panel(Context c,int color,int border){
-        GradientDrawable g=new GradientDrawable();g.setColor(color);g.setCornerRadius(dp(c,14));g.setStroke(dp(c,1),border);return g;
+        GradientDrawable g=new GradientDrawable();g.setColor(color);g.setCornerRadius(dp(c,14));if(border!=0)g.setStroke(dp(c,2),border);return g;
     }
     static TextView text(Context c,String value,int size,int color){
         TextView t=new TextView(c);t.setText(value);t.setTextSize(size);t.setTextColor(color);
@@ -43,7 +43,7 @@ final class PinUi {
         b.setTextColor(new ColorStateList(states,new int[]{INK,INK,TEXT}));
         StateListDrawable bg=new StateListDrawable();
         bg.addState(states[0],panel(c,FOCUS,RING));bg.addState(states[1],panel(c,FOCUS,RING));
-        bg.addState(states[2],panel(c,SURFACE,LINE));b.setBackground(bg);
+        bg.addState(states[2],panel(c,SURFACE,0));b.setBackground(bg);
         return b;   // no focus scale: a grown key ate 4 px of its neighbour's gap (the tester measured 20 and 24 in one row); the fill and the ring show the focus
     }
 }

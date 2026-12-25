@@ -33,12 +33,11 @@ public final class GlassPaint {
         return new LayerDrawable(new Drawable[] {photo, new ColorDrawable(GlassStyle.scrimColor(l, scrim))});
     }
 
-    /** A rounded fill, with a thin line when {@code line} is not 0. */
+    /** A rounded fill. {@code line}, the look's thin line, is not drawn any more: its light goes into the fill (GlassStyle.lit, R-968). */
     public static GradientDrawable fill(Context c, int color, float radiusDp, int line) {
         GradientDrawable d = new GradientDrawable();
         d.setCornerRadius(dp(c, radiusDp));
-        d.setColor(color);
-        if (line != 0) d.setStroke(Math.max(1, dp(c, 1)), line);
+        d.setColor(GlassStyle.lit(color, line));
         return d;
     }
 

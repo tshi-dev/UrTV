@@ -152,7 +152,7 @@
 خلّصت مهمة؟ اضغط عليها اختيار. ولمهمة جديدة اكتبها واضغط إضافة، أو اضغط تكلّم وقلها بصوتك. وتقدر تقول: خلصت … أو احذف …	Done with a task? Press OK on it. For a new one, type it and press Add, or press Speak and say it. In Arabic you can also say done or delete
 اكتب المهمة هنا	Type the task here
 إضافة	Add
-🎤 تكلّم	🎤 Speak
+تكلّم	Speak
 نعم	Yes
 لا	No
 الإدخال بالصوت ما يشتغل على هالتلفزيون. اكتب المهمة في الخانة، أو استخدم مايك لوحة المفاتيح	Voice input doesn’t work on this TV. Type the task in the box, or use the keyboard’s mic
@@ -248,7 +248,7 @@
 غير معروفة	unknown
 مفعّلة	On
 متوقفة	Off
-الإعداد القديم يرجع لحاله وقت الفحص بس (٢٠ ثانية). بعدها توقّفها من هنا، حتى بدون إنترنت.	The old setting comes back by itself only during the check (20 seconds). After that you turn it off here, even without internet.
+الإعداد القديم يرجع لحاله وقت الفحص بس (٢٠ ثانية). بعدها توقّفه من هنا، حتى بدون إنترنت.	The old setting comes back by itself only during the check (20 seconds). After that you turn it off here, even without internet.
 غير متاح	Not available
 أول مرة بس: إذا سألك التلفزيون عن تصحيح USB اختر السماح.	First time only: if the TV asks about USB debugging, choose Allow.
 نطلب الإذن من التلفزيون…	Asking the TV for permission…
@@ -916,7 +916,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 إضافات تلفزيونك مفعّلة لكن التلفزيون ما شغّلها: أطفئها وشغّلها من جديد من تسهيل الاستخدام	UrTV Extras is on but the TV is not running it: turn it off and on again in Accessibility
 شغّلنا إضافات تلفزيونك من جديد	We started UrTV Extras again
 أصلحها	Fix it
-في تحديث لـ %s	An update is out for %s
+فيه تحديث لـ %s	An update is out for %s
 %s، %s	%s, %s
 رجّع الواجهة الأصلية	Bring back the stock home
 تلفزيونك ما فتح بعد آخر تشغيلين للتلفزيون	UrTV did not open after the TV's last two starts
@@ -998,7 +998,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 تصغير	Smaller
 تكبير	Bigger
 حرّك بالأسهم، واختيار للإنهاء	Move with the arrows, OK to finish
-في الوسط	Centre
+في الوسط	Center
 لون الخلفية	Background colour
 ما انحفظت الأيقونة	The icon was not saved
 يبحث عن الصور…	Looking for images…
@@ -1020,9 +1020,9 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 آخر أذان ما اشتغل لأنه ما كان محفوظًا على التلفزيون وما كان فيه إنترنت	The last adhan did not play because it was not saved on the TV and there was no internet
 ما فتح؟ افتح متصفح الجوال واكتب العنوان بنفسك	Didn't open? Open the phone's browser and type the address yourself
 التلفزيون ما عاد يعرض هذا المصدر	The TV no longer lists this input
-أضفه للمفضلة	Add to the favourites
-انشال من المفضلة	Taken off the favourites
-انضاف للمفضلة	Added to the favourites
+أضفه للمفضلة	Add to the favorites
+انشال من المفضلة	Taken off the favorites
+انضاف للمفضلة	Added to the favorites
 صوت وشاشة	Sound and screen
 صوت فقط	Sound only
 شاشة فقط	Screen only
@@ -1229,7 +1229,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 يمين ويسار يحرّكها، واختيار يثبتها	Left and right move it, OK puts it down
 العدّ التنازلي	Countdown
 الصيام	Fasting
-غدًا صيام الإثنين	Tomorrow: Monday fast
+غدًا صيام الاثنين	Tomorrow: Monday fast
 ٥:١٠	5:10
 رمضان	Ramadan
 بعد ٤٨ يوماً	In 48 days

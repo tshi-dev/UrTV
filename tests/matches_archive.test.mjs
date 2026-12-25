@@ -137,7 +137,7 @@ const ids = (p, key) => p.evaluate(k => ((MP.leagues.find(x => x.key === k) || {
   check('A2: the coming games one section per round (the competition and its round), then the last results, then the meetings (4.4: the all-time count first, an item with no game)', secs.length === 5 && /الجولة ١٣:11$/.test(secs[0]) && /الجولة ١٤:14$/.test(secs[1]) && /:15$/.test(secs[2])
     && secs[3] === 'آخر النتائج:23+d:2026-10-20:136013:136016' && /^المواجهات مع .+:\+23\+d:2025-03-01:136011:136013$/.test(secs[4]), secs.join(' | '));
   await p.evaluate(() => { MP.view.tab = 2; mpRender(); });
-  check('A2: a result in the club\'s page says its day, not «انتهت»', /أمس|الإثنين|٢ نوفمبر/.test(await p.textContent('#mp-list section[data-g="last"] li')), await p.textContent('#mp-list section[data-g="last"] li'));
+  check('A2: a result in the club\'s page says its day, not «انتهت»', /أمس|الاثنين|٢ نوفمبر/.test(await p.textContent('#mp-list section[data-g="last"] li')), await p.textContent('#mp-list section[data-g="last"] li'));
   await p.evaluate(() => { MP.view.tab = 0; mpRender(); });
   const tabs = await p.$$eval('#mp-days li', ls => ls.map(l => l.textContent));
   const bts = await p.$$eval('#mp-btns button', bs => bs.map(b => b.textContent));

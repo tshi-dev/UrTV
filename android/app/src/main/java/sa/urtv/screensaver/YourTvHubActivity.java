@@ -204,7 +204,7 @@ public class YourTvHubActivity extends Activity {
         v.setText(Words.of(live(w[0])));
         if ("matches".equals(w[0])) nextMatchLine(v);
         v.setTextColor(look.sub);
-        v.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+        v.setTextSize(TypedValue.COMPLEX_UNIT_SP, large() ? 15 : 18);
         v.setTypeface(font("Thmanyah-Regular"));
         v.setTextDirection(Dir.text());
         LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(-2, -2);
@@ -247,13 +247,13 @@ public class YourTvHubActivity extends Activity {
                 case "matches": startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.MatchesActivity")); break;
                 case "games":
                     if (GAMES_READY) { startActivity(new Intent(this, QuizGamesActivity.class)); break; }
-                    Toast.makeText(this, Words.of("قريبًا"), Toast.LENGTH_SHORT).show();
+                    Say.make(this, Words.of("قريبًا"), Toast.LENGTH_SHORT).show();
                     return false;
                 default: startActivity(new Intent(this, SettingsActivity.class));
             }
             return true;
         } catch (RuntimeException e) {   // the home app missing or older: the window says so, the hub stays
-            Toast.makeText(this, Words.of("ما انفتح"), Toast.LENGTH_SHORT).show();
+            Say.make(this, Words.of("ما انفتح"), Toast.LENGTH_SHORT).show();
             return false;
         }
     }

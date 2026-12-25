@@ -26,7 +26,7 @@ final class NotifyAsk {
             SharedPreferences sp = a.getSharedPreferences("notify_ask", Context.MODE_PRIVATE);
             if (sp.getBoolean("asked", false)) return;
             sp.edit().putBoolean("asked", true).apply();
-            Toast.makeText(a, sa.urtv.home.S.t("اسمح بالإشعارات ليظهر ما يُتلى في إشعارات التلفزيون. وإن رفضت، تبقى التلاوة كما هي."), Toast.LENGTH_LONG).show();
+            sa.urtv.home.Say.make(a, sa.urtv.home.S.t("اسمح بالإشعارات ليظهر ما يُتلى في إشعارات التلفزيون. وإن رفضت، تبقى التلاوة كما هي."), Toast.LENGTH_LONG).show();
             a.requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQUEST);
         } catch (RuntimeException ignored) {   // a TV without the permission screen: nothing asked, nothing breaks
         }

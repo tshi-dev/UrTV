@@ -85,8 +85,7 @@ public final class AllAppsActivity extends Activity {
         panel.setPadding(dp(28), dp(20), dp(28), 0);   // its foot: fit()
         GradientDrawable glass = new GradientDrawable();
         glass.setCornerRadius(dp(28));
-        glass.setColor(light ? 0x8CFFFFFF : 0x2EFFFFFF);
-        glass.setStroke(Math.max(1, dp(1)), light ? look.line : 0x4DFFFFFF);   // the theme family: a white line vanishes on the light glass
+        glass.setColor(light ? 0x99FFFFFF : 0x33FFFFFF);   // R-968: no line round it
         panel.setBackground(glass);
         root.addView(panel, new FrameLayout.LayoutParams(Box.width(this), -2, Gravity.CENTER));   // R-778: as wide as the other wide boxes, as low as what it shows (fit)
 
@@ -107,8 +106,9 @@ public final class AllAppsActivity extends Activity {
         search.setHint(S.t("ابحث عن تطبيق"));
         search.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         search.setTypeface(medium);
-        search.setTextColor(look.text);
-        search.setHintTextColor(look.sub);
+        search.setTextColor(ink(look.text));
+        search.setHintTextColor(ink(look.sub));
+        if (android.os.Build.VERSION.SDK_INT >= 29) { GradientDrawable bar = new GradientDrawable(); bar.setColor(look.onFocus); bar.setSize(dp(2), dp(20)); search.setTextCursorDrawable(bar); }   // seen on the solid block
         search.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
         search.setTextDirection(Dir.rtl() ? View.TEXT_DIRECTION_RTL : View.TEXT_DIRECTION_LTR);   // the app's language, not the TV's: beside the title the hint begins where the field does
         search.setPadding(dp(14), dp(8), dp(14), dp(8));
@@ -207,7 +207,7 @@ public final class AllAppsActivity extends Activity {
                 runOnUiThread(() -> {
                     if (!alive) return;
                     if (tries++ < TRIES) { grid.postDelayed(() -> { if (alive) load(); }, AGAIN_MS); return; }
-                    android.widget.Toast.makeText(this, S.t("التلفزيون ما عطانا التطبيقات، جرّب بعد شوي"), android.widget.Toast.LENGTH_LONG).show();   // never an empty page without a word
+                    Say.make(this, S.t("التلفزيون ما عطانا التطبيقات، جرّب بعد شوي"), android.widget.Toast.LENGTH_LONG).show();   // never an empty page without a word
                     finish();
                 });
                 return;
@@ -275,6 +275,7 @@ public final class AllAppsActivity extends Activity {
         img.setScaleType(ImageView.ScaleType.FIT_CENTER);
         cell.addView(img, new LinearLayout.LayoutParams(dp(56), dp(56)));
         TextView name = label(13, look.text);
+        name.setTextColor(ink(look.text));
         name.setLines(nameLines);
         name.setIncludeFontPadding(false);
         name.setPadding(0, 0, 0, dp(3));   // the dots of a last ي
@@ -286,13 +287,12 @@ public final class AllAppsActivity extends Activity {
         return cell;
     }
 
-    /** the focused app: a light frame (no fill change of the icon), nothing at rest */
+    /** the focused app: the look's solid focus block under its icon, its name in the focus ink (cell); nothing at rest */
     private StateListDrawable frame() {
         GradientDrawable on = new GradientDrawable();
         on.setCornerRadius(dp(16));
-        // the theme family (docs/design/THEME.md; design review B3): the look's focus colour (ink in light, white in dark), not white on a white panel
-        on.setColor((look.focus & 0x00FFFFFF) | 0x26000000);
-        on.setStroke(Math.max(2, dp(2)), look.focus);
+        on.setColor(look.focus);   // the theme family (docs/design/THEME.md): ink in light, white in dark
+        if (look.ring != 0) on.setStroke(Math.max(2, dp(2)), look.ring);
         StateListDrawable s = new StateListDrawable();
         s.addState(new int[] {android.R.attr.state_selected}, on);
         s.addState(new int[] {android.R.attr.state_focused}, on);
@@ -301,16 +301,22 @@ public final class AllAppsActivity extends Activity {
         return s;
     }
 
-    /** the search field: a rectangle with small corners, a light line, brighter while focused */
+    /** the search field: a shade lighter than the panel, the solid focus block while it is typed in */
     private StateListDrawable field() {
         GradientDrawable rest = new GradientDrawable(), on = new GradientDrawable();
-        for (GradientDrawable g : new GradientDrawable[] {rest, on}) { g.setCornerRadius(dp(8)); g.setColor(0x1FFFFFFF); }
-        rest.setStroke(Math.max(1, dp(1)), light ? look.line : 0x40FFFFFF);   // the theme family (design review B3): seen on the light glass too
-        on.setStroke(Math.max(2, dp(2)), look.focus);
+        for (GradientDrawable g : new GradientDrawable[] {rest, on}) g.setCornerRadius(dp(12));
+        rest.setColor(light ? 0x1F14161A : 0x2EFFFFFF);
+        on.setColor(look.focus);
+        if (look.ring != 0) on.setStroke(Math.max(2, dp(2)), look.ring);
         StateListDrawable s = new StateListDrawable();
         s.addState(new int[] {android.R.attr.state_focused}, on);
         s.addState(new int[] {}, rest);
         return s;
+    }
+
+    /** a text's colour, the focus ink on the solid block */
+    private android.content.res.ColorStateList ink(int color) {
+        return new android.content.res.ColorStateList(new int[][] {{android.R.attr.state_selected}, {android.R.attr.state_focused}, {android.R.attr.state_pressed}, {}}, new int[] {look.onFocus, look.onFocus, look.onFocus, color});
     }
 
     private TextView label(float sp, int color) {

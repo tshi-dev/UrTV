@@ -2,7 +2,7 @@ package sa.urtv.home;
 
 /**
  * When the home offers «تحديث تلفزيوني» (UpdateNotice): one of our apps (the home, the screensaver app, «إضافات تلفزيونك» where it is installed) older than another one or
- * than the newest build of the person's channel (apk-latest, or apk-next for a tester), how often the release is asked, and when the one-time card «في تحديث لـ …» shows.
+ * than the newest build of the person's channel (apk-latest, or apk-next for a tester), how often the release is asked, and when the one-time card «فيه تحديث لـ …» shows.
  * No Android in here (tests/UpdateNoticeRun.java).
  */
 final class UpdateNoticeRule {

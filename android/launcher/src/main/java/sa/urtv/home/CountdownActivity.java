@@ -175,7 +175,7 @@ public class CountdownActivity extends MiniPage {
         final EditText in = q.field(java.util.Arrays.asList(names()).indexOf(name) == 0 && !S.tv(NAMES[0]).equals(name) ? name : "", null);
         q.answer(S.t("حفظ"), () -> {
             String s = InputNames.clean(in.getText().toString());
-            if (s == null) { Toast.makeText(this, S.t("الاسم حتى %s حرفاً في سطر واحد", Digits.of(String.valueOf(InputNames.MAX_LEN))), Toast.LENGTH_SHORT).show(); return false; }
+            if (s == null) { Say.make(this, S.t("الاسم حتى %s حرفاً في سطر واحد", Digits.of(String.valueOf(InputNames.MAX_LEN))), Toast.LENGTH_SHORT).show(); return false; }
             if (s.isEmpty()) return true;
             name = s;
             what.paint.run();
@@ -202,7 +202,7 @@ public class CountdownActivity extends MiniPage {
             runOnUiThread(() -> {
                 busy = false;
                 if (isDestroyed()) return;
-                if (!ok) { Toast.makeText(this, S.t("ما انحفظ. حدّث تطبيق شاشة التوقف وجرّب مرة ثانية"), Toast.LENGTH_LONG).show(); return; }
+                if (!ok) { Say.make(this, S.t("ما انحفظ. حدّث تطبيق شاشة التوقف وجرّب مرة ثانية"), Toast.LENGTH_LONG).show(); return; }
                 setResult(RESULT_OK);
                 finish();
             });

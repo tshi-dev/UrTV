@@ -292,7 +292,7 @@ public class PlayerActivity extends Activity {
             case 2: {
                 int minutes = new int[]{30, 60, 90}[which];
                 MusicService.sleep(this, minutes);
-                Toast.makeText(this, Ui.str(this, R.string.sleep_left, Ui.arabic(minutes)),
+                sa.urtv.home.Say.make(this, Ui.str(this, R.string.sleep_left, Ui.arabic(minutes)),
                         Toast.LENGTH_SHORT).show();
                 break;
             }

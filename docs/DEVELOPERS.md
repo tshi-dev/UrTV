@@ -79,7 +79,7 @@ the time of the last update).
 **«المهام»** are kept on the TV, no account: up to 12 of 60 characters in the screensaver app's settings, nothing
 shown until one is added or the card is picked. Add them with `optimize/saver.sh tasks add 'نص'` (also `list`,
 `done N`, `del N`, `clear`; N is the number `list` shows), or in the home app: the «المهام» pill lists them (OK marks
-one done, «حذف» removes it) and its «🎤 تكلّم» button uses the TV's speech recognizer: «أضف مهمة …», «خلصت …»,
+one done, «حذف» removes it) and its «تكلّم» button uses the TV's speech recognizer: «أضف مهمة …», «خلصت …»,
 «احذف …», always confirmed on screen first (no recognizer: the button is hidden). The home app reaches the list
 through the screensaver's ConfigProvider (`/tasks`), writes guarded by the signature permission `WRITE_TASKS`.
 *Where a sync would plug in (not built):* Microsoft To Do or Todoist would read and write the same list through

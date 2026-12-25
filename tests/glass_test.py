@@ -65,7 +65,7 @@ old = [str(p.relative_to(ROOT)) for p, s in java.items() if "0xFF0A2016, 0xFF041
 check("no screen keeps the old dark green page", not old, old)
 cc = read(HOME / "ControlCenter.java")
 check("«مركز التحكم»: the glass look of now, opaque over the look's solid colour (it sits over the home's photo), glass tiles, the solid focus fill",
-      "GlassStyle.Look l = GlassSource.look(act);" in cc and "PANEL = GlassStyle.over(l.dialog, l.base);" in cc and "int target = f ? FOCUSED : kind == TOGGLE ? TILE" in cc
+      "GlassStyle.Look l = GlassSource.look(act);" in cc and "PANEL = GlassStyle.over(l.dialog, l.base);" in cc and "int target = f ? FOCUSED : kind == TOGGLE ? (timed() ? GlassStyle.chosen(lookNow) : TILE)" in cc
       and "int ink = f ? ON : TEXT;" in cc and "0xF0242428" not in cc)
 icons = re.findall(r"R\.drawable\.(ic_\w+)", cc)
 square = [i for i in icons if re.search(r'pathData="M0,0h24v24h-24z"|fillColor="#(FF)?000000"', read(ROOT / f"android/launcher/src/main/res/drawable/{i}.xml"))]
@@ -131,6 +131,13 @@ for m in re.finditer(r"public static final Look (\w+) = new Look\((.*?)\);", sty
     v = [x.strip() for x in m.group(2).replace("\n", " ").split(",")]
     every[m.group(1)] = dict(zip(keys, v))
 tstyles = read(lres / "values/styles.xml")
+def lit(fill, line):
+    """GlassStyle.lit in Python: half of the thin line's light in the fill (R-968)"""
+    f, n = int(fill, 16), int(line, 16)
+    top, a = (n >> 24 & 255) / 2 / 255, (f >> 24 & 255) / 255
+    if a in (0, 1): return hexargb(fill)
+    under = a * (1 - top); al = top + under
+    return "#%02X%02X%02X%02X" % ((int(al * 255 + .5),) + tuple(int(((n >> s & 255) * top + (f >> s & 255) * under) / al + .5) for s in (16, 8, 0)))
 def theme(name):
     return {m.group(1): m.group(2).upper() for m in re.finditer(r'<item name="(g\w+)">(#[0-9A-Fa-f]+)</item>', tstyles.split(f'<style name="{name}"')[1].split("</style>")[0])}
 for tname, const in (("Glass.Dark", "DARK"), ("Glass.Light", "LIGHT"), ("Graphite.Dark", "GRAPHITE_DARK"), ("Graphite.Light", "GRAPHITE_LIGHT"),
@@ -139,7 +146,7 @@ for tname, const in (("Glass.Dark", "DARK"), ("Glass.Light", "LIGHT"), ("Graphit
     l, c = every[const], theme("Tilawah." + tname)
     want_c = {"gBg": hexrgb(l["base"]), "gText": hexrgb(l["text"]), "gSub": hexrgb(l["sub"]), "gAccent": hexrgb(l["accent"]), "gWarn": hexrgb(l["warn"]),
               "gPanel": hexargb(l["panel"]), "gLine": hexargb(l["line"]), "gDialogSolid": over(l["dialog"], l["base"]).replace("#FF", "#"), "gFocus": hexargb(l["focus"]),
-              "gOnFocus": hexrgb(l["onFocus"]), "gOnFocusSub": hexrgb(l["onFocusSub"])}
+              "gOnFocus": hexrgb(l["onFocus"]), "gOnFocusSub": hexrgb(l["onFocusSub"]), "gTile": lit(l["panel"], l["line"]), "gChosen": "#3314161A" if l["light"] == "true" else "#3DFFFFFF"}
     check(f"«تلاوة وأذان» Tilawah.{tname}: its colours are GlassStyle's {const} (the dialog opaque)", all(c.get(k) == v for k, v in want_c.items()),
           {k: (c.get(k), v) for k, v in want_c.items() if c.get(k) != v})
 check("«تلاوة وأذان»: every word is a state list, the focus ink on a focused or selected row (sand, dim, gold, red), from the theme",
@@ -161,6 +168,23 @@ for lk, d, lt in (("graphite", "GRAPHITE_DARK", "GRAPHITE_LIGHT"), ("navy", "NAV
 check("the phone page takes the TV's look from /api/state (glass_look), and only a known one",
       "/^(glass|graphite|navy|clean)$/.test(s.glass_look)" in phone and 'm.put("glass_look", look);' in read(HOME / "GlassSource.java"))
 check("the phone page's veil follows the TV's per photo (--vd, --vl) and starts at the strongest", "--va:var(--vd,.95)" in dark_t and "--va:var(--vl,.95)" in light_t)
+
+# ---- R-968 (the owner, 25 Dec 2026: the line round the boxes and the underline look made by a machine): no box, row, tile, tab or field has a line round it
+check("the glass of both apps draws no line: its light goes into the fill (GlassStyle.lit), and the contrast below is measured on that fill",
+      "d.setColor(GlassStyle.lit(color, line));" in paint and paint.count("setStroke(") == 3 and "int tile = lit(l.panel, l.line);" in style)
+xml = {p.name: read(p) for p in (ROOT / "android/launcher/src/main/res/drawable").glob("*.xml")}
+check("…nor do the audio pages' drawings: rows, cards, pills, the sleep box and the tabs (the chosen one is a lighter block)",
+      not [n for n in ("row_bg.xml", "card_bg.xml", "pill_bg.xml", "dialog_bg.xml", "tab_bg.xml", "row_selected.xml") if "<stroke" in xml[n]] and "?attr/gChosen" in xml["tab_bg.xml"])
+PICTURES = {"GlassPaint.java", "Pill.java", "CouchStyle.java", "MixFocus.java", "SafePage.java"}   # the chosen kinds of focus, and the approved couch settings and safe pages
+KEEP = {"MainActivity.java", "ControlCenter.java", "PhotoAddActivity.java", "LeaguesActivity.java", "SettingsActivity.java", "MarketsActivity.java", "AllAppsActivity.java", "PinUi.java"}   # the home's own approved ring and trays; a ring round a photo, a tick's box, a scrolled text; «رملي»'s green ring
+ringed = sorted({p.name for p, s in java.items() if "/build/" not in str(p) and re.search(r"\.setStroke\(", s)} - PICTURES - KEEP)
+ringed = [n for n in ringed if not n.startswith(("Game", "Quiz"))]   # the games keep their own approved design
+check("no other screen draws a line round anything", not ringed, ringed)
+phones = {p.name: read(p) for p in (ROOT / "android/launcher/src/main/assets/phone").glob("*.html")}
+lined = [n for n, s in phones.items() if re.search(r"--line|\b1(\.5)?px solid|inset 0 0 0 1px|::before\{[^}]*width:4px", s)]
+check("the phone's pages have no line round a box, between two rows or down the edge of one", len(phones) == 10 and not lined, lined)
+hair = [p.name for p, s in java.items() if "/build/" not in str(p) and re.search(r"setBackgroundColor\((look\.line|LINE)\)", s) and p.name != "PhotoPacksActivity.java"]
+check("no screen divides itself with a hairline", not hair, hair)
 
 # ---- for real: contrast over every photo we ship, plain colours, the solid page
 if not shutil.which("javac"):

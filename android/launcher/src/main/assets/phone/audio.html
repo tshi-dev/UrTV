@@ -10,9 +10,9 @@
 /* 4.4 «صوتياتي» from the phone: its own page, like «صوري». A sound file (mp3, m4a, ogg, wav) is sent in pieces of 512 KB to /api/audio_piece;
    the TV checks its size before the first piece is kept and its kind when the last arrives, and keeps it in the app. Then the person picks what it
    is for. Only a phone the owner allowed (the session of the main page) can send one. «اللغة» English: the TV sends <html lang="en">. */
-:root { --bg:#1e2126; --card:rgba(42,46,53,.92); --line:rgba(255,255,255,.12); --acc:#54c08a; --text:#eef0f2; --dim:#c4c9d0; --ink:#1e2126; --bad:#ff8a80 }
+:root { --bg:#1e2126; --tile:rgba(255,255,255,.1); --card:rgba(42,46,53,.92); --acc:#d6af6b; --text:#eef0f2; --dim:#c4c9d0; --ink:#1e2126; --bad:#ff8a80 }
 /* the theme family (docs/design/THEME.md): the soft dark whatever the phone is set to; light only by the person's switch (urtvTheme) */
-:root[data-theme="light"] { --bg:#f6f4ef; --card:#fff; --line:#e3dfd5; --acc:#166a45; --text:#1b1f1d; --dim:#545a57; --ink:#fff; --bad:#b3261e }
+:root[data-theme="light"] { --bg:#ecedef; --tile:rgba(20,22,26,.07); --card:#fff; --acc:#8d6220; --text:#14161a; --dim:#3a3e46; --ink:#fff; --bad:#b3261e }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 @font-face{font-family:'Thmanyah';font-weight:400;font-display:swap;src:url(/fonts/Thmanyah-Regular.woff2) format("woff2")}
 html,body{margin:0;color:var(--text);background:var(--bg);font:16px/1.45 'Thmanyah',system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
@@ -23,13 +23,13 @@ p{margin:8px 0;color:var(--dim);font-size:14px}
 label.main{display:block;text-align:center;min-height:56px;line-height:56px;background:var(--acc);color:var(--ink);font-weight:700;border-radius:16px;margin:16px 0 8px;cursor:pointer}
 input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 #state{font-weight:700;color:var(--text);min-height:1.5em}
-.bar{height:6px;border-radius:3px;background:var(--line);margin:8px 0}.bar i{display:block;height:6px;width:0;border-radius:3px;background:var(--acc)}
-.f{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:10px 0}
+.bar{height:6px;border-radius:3px;background:var(--tile);margin:8px 0}.bar i{display:block;height:6px;width:0;border-radius:3px;background:var(--acc)}
+.f{background:var(--card);border-radius:18px;padding:14px 16px;margin:10px 0}
 .f b{display:block;font-size:17px;overflow-wrap:anywhere}
 .f small{color:var(--dim);font-size:13px}
 .use{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.use button{flex:1;min-width:30%;min-height:40px;font:inherit;font-size:14px;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:10px}
-.use button.on{border-color:var(--acc);color:var(--acc);font-weight:700}
+.use button{flex:1;min-width:30%;min-height:40px;font:inherit;font-size:14px;color:var(--text);background:var(--tile);border:0;border-radius:10px}
+.use button.on{background:var(--acc);color:var(--ink);font-weight:700}
 .use button.del{flex:0 0 auto;min-width:64px;color:var(--bad)}
 a{color:var(--acc)}
 </style>

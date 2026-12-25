@@ -272,7 +272,7 @@ public class MainActivity extends Activity {
                 // this app does not take the link: the next one
             }
         }
-        android.widget.Toast.makeText(this, Ui.str(this, R.string.haram_live_none), android.widget.Toast.LENGTH_LONG).show();
+        sa.urtv.home.Say.make(this, Ui.str(this, R.string.haram_live_none), android.widget.Toast.LENGTH_LONG).show();
     }
 
     /** The tab changes what the list holds; the selected row becomes the first one of that section. */
@@ -428,13 +428,10 @@ public class MainActivity extends Activity {
         MusicService.adhan(this, prefs.voice(), Adhan.name(prefs.voice()), 2);
     }
 
-    /** ٣٠٪ and a bar of ten: the filled part starts at the right, as the page does; 4.4: «مثل صوت التلفزيون» for AdhanLevel.TV */
+    /** ٣٠٪ and a bar of ten (one mark, drawn by Ui.line: LevelBar); 4.4: «مثل صوت التلفزيون» for AdhanLevel.TV */
     static String volumeText(int value) {
         if (value == AdhanLevel.TV) return sa.urtv.home.S.t("مثل صوت التلفزيون");
-        int filled = Math.max(0, Math.min(10, value / 10));
-        StringBuilder bar = new StringBuilder();
-        for (int i = 0; i < 10; i++) bar.append(i < filled ? '█' : '░');
-        return percent(value) + "  " + bar;
+        return percent(value) + "  " + LevelBar.mark(value);
     }
 
     /** From Android 12 exact alarms are the user's to allow: the system screen for it, else the app's own page. */
@@ -682,7 +679,7 @@ public class MainActivity extends Activity {
             if (row.header) {
                 TextView header = (TextView) (convertView != null ? convertView
                         : inflater.inflate(R.layout.item_header, parent, false));
-                header.setText(Ui.line(row.title));
+                header.setText(LevelBar.drawn(Ui.line(row.title)));
                 header.setTypeface(Ui.font(MainActivity.this, "Thmanyah-Medium.otf"));
                 return header;
             }
@@ -690,8 +687,8 @@ public class MainActivity extends Activity {
             resetRow(view);
             TextView name = view.findViewById(R.id.name);
             TextView detail = view.findViewById(R.id.detail);
-            name.setText(Ui.line(row.title));   // the rows keep our Arabic words (OnOff reads them below); the screen says them in «اللغة»
-            detail.setText(Ui.line(row.detail));
+            name.setText(LevelBar.drawn(Ui.line(row.title)));   // the rows keep our Arabic words (OnOff reads them below); the screen says them in «اللغة»
+            detail.setText(LevelBar.drawn(Ui.line(row.detail)));
             name.setTypeface(Ui.font(MainActivity.this, "Thmanyah-Medium.otf"));
             detail.setTypeface(Ui.font(MainActivity.this, "Thmanyah-Light.otf"));
             name.setTextColor(getColorStateList(row.next ? R.color.gold : R.color.sand));   // the focus ink when selected

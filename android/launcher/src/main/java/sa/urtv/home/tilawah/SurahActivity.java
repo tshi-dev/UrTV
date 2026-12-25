@@ -49,7 +49,7 @@ public class SurahActivity extends Activity {
         grid.setAdapter(new SurahAdapter());
         grid.setOnItemClickListener((parent, view, position, id) -> {
             if (!reciter.has(position + 1)) {   // 4.3.3: nothing to play; said, and the grid stays
-                android.widget.Toast.makeText(this, sa.urtv.home.S.t("هذه السورة غير متوفرة بصوت هذا القارئ"), android.widget.Toast.LENGTH_SHORT).show();
+                sa.urtv.home.Say.make(this, sa.urtv.home.S.t("هذه السورة غير متوفرة بصوت هذا القارئ"), android.widget.Toast.LENGTH_SHORT).show();
                 return;
             }
             MusicService.playSurah(this, reciter.id, position + 1);

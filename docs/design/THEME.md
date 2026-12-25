@@ -34,7 +34,7 @@ ARGB as the code writes them; `#RRGGBB` with the alpha in words for web.
 |---|---|---|---|
 | `page` | `#1E2126` (slate) | `#ECEDEF` | the screen behind everything; also the veil's colour over the home's photo |
 | `box` | `#25292F` (`#262A30` at 85 % over `page`) | `#FCFCFD` (`#FFFFFF` at 85 % over `page`) | the one box, dialogs |
-| `line` | `#FFFFFF` at 16 % | `#14161A` at 12 % | hairlines round the box, buttons and cards |
+| `line` | `#FFFFFF` at 16 % | `#14161A` at 12 % | not drawn on any page since R-968 (no line round a box, a row or a tab): half of its light goes into a see-through fill (`GlassStyle.lit`); the home's frosted cards keep it as their glass edge |
 | `text` | `#EEF0F2` (soft white) | `#14161A` | titles, body |
 | `sub` | `#C4C9D0` | `#3A3E46` | second lines, hints |
 | `accent` | `#EEF0F2` | `#14161A` | the glass look's accent (the ink itself) |

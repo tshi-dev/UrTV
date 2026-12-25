@@ -4,8 +4,6 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.graphics.Color;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -71,17 +69,15 @@ public class MessageActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL);   // not KEEP_SCREEN_ON: 20 s over what plays never holds the TV awake
         FrameLayout root = new FrameLayout(this);
         text = new TextView(this);
-        text.setTextColor(Color.WHITE);
+        GlassStyle.Look look = GlassSource.look(this);   // R-951: the box and the words of the look, over what plays
+        text.setTextColor(look.text);
+        text.setTypeface(Wide.font(this, "Thmanyah-Medium"));
         text.setTextSize(34);
         text.setGravity(Gravity.CENTER);
         text.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
         text.setMaxLines(PhoneMessage.MAX_LINES + 1);
         text.setPadding(dp(40), dp(24), dp(40), dp(24));
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0xE6141414);
-        bg.setCornerRadius(dp(28));
-        bg.setStroke(dp(2), 0x33FFFFFF);
-        text.setBackground(bg);
+        text.setBackground(GlassPaint.fill(this, GlassStyle.over(look.dialog, look.base), Theme.RADIUS_BOX_DP, look.line));
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
         lp.topMargin = dp(64);
         lp.leftMargin = lp.rightMargin = dp(96);

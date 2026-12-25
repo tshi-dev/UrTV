@@ -21,7 +21,7 @@ import sa.urtv.home.Dir;
 import sa.urtv.home.S;
 
 /**
- * 4.4: the plain page of the rescue, in the rescue's own process (no WebView, no photo, nothing of the home): «ريموتي ما يشتغل», the page after three short starts
+ * 4.4: the plain page of the rescue, in the rescue's own process (no WebView, nothing of the home; the photo behind it is the safe page's, which it never waits for): «ريموتي ما يشتغل», the page after three short starts
  * (ShortStarts), and the one when the TV's own home did not open. Every button works with a mouse and with a remote. Nothing is switched without a press here.
  *
  * R-736: whoever has a dead remote can press nothing here. So with no key and no mouse for ALONE_S the page after short starts opens the TV's own home by itself, for this start of
@@ -54,7 +54,11 @@ public final class RescueActivity extends Activity {
         try { c.startActivity(i); } catch (RuntimeException ignored) { }
     }
 
-    @Override protected void onCreate(Bundle b) { super.onCreate(b); build(); }
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        getWindow().setBackgroundDrawable(sa.urtv.home.PlainLook.photo(this, "rescue"));   // R-968 (the owner: a photo behind every page): its colours first, the page never waits for it
+        build();
+    }
 
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); build(); }
 
@@ -93,6 +97,8 @@ public final class RescueActivity extends Activity {
         wide.setLayoutDirection(Dir.layout());
         wide.setGravity(Gravity.CENTER_VERTICAL);
         wide.setBaselineAligned(false);
+        wide.setPadding(dp(28), dp(24), dp(28), dp(24));
+        wide.setBackground(sa.urtv.home.PlainLook.panel(this));
         wide.addView(words, new LinearLayout.LayoutParams(0, -2, 1.2f));
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(0, -2, 1f);
         bp.setMarginStart(dp(32));
@@ -103,7 +109,6 @@ public final class RescueActivity extends Activity {
         col.addView(wide, new LinearLayout.LayoutParams(sa.urtv.home.Box.width(this), -2));
         ScrollView page = new ScrollView(this);
         page.setFillViewport(true);
-        page.setBackgroundColor(sa.urtv.home.PlainLook.PAGE);
         page.addView(col);
         setContentView(page);
         first.setFocusableInTouchMode(true);   // after a mouse the remote's first OK counts too

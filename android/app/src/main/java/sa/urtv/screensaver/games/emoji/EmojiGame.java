@@ -119,5 +119,11 @@ public final class EmojiGame implements AskRound {
     @Override public boolean gave(int p) { return choice[p] >= 0; }
     @Override public int score(int p) { return score[p]; }
     @Override public int gained(int p) { return gained[p]; }
+    /** a side's answer is what most of it chose; when two are chosen as often, the one of them that was chosen first (as PhoneChoice) */
+    @Override public boolean right(int[] team, int side) {
+        int best = -1, most = 0; long first = 0;
+        for (int o = 0; o < options.size(); o++) { int n = 0; long t = Long.MAX_VALUE; for (int p = 0; p < players; p++) if (team[p] == side && choice[p] == o) { n++; t = Math.min(t, at[p]); } if (n > most || (n == most && n > 0 && t < first)) { best = o; most = n; first = t; } }
+        return best == right;
+    }
     public List<String> asked() { List<String> v = new ArrayList<>(); for (int i = 0; i < Math.min(total, index + 1); i++) v.add(puzzles.get(i).id); return v; }
 }

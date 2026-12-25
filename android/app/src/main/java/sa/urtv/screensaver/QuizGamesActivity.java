@@ -327,7 +327,7 @@ public class QuizGamesActivity extends Activity {
                  GamePrefs.setLast(this, g.id); opened = true; }
             catch (RuntimeException notThere) { /* a game marked ready whose screen is not in this build: «قريبًا» */ }
         }
-        if (!opened) Toast.makeText(this, S.t("قريبًا"), Toast.LENGTH_SHORT).show();
+        if (!opened) Say.make(this, S.t("قريبًا"), Toast.LENGTH_SHORT).show();
         return true;
     }
     private void press() {

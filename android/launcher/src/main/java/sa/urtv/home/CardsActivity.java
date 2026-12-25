@@ -199,7 +199,7 @@ public class CardsActivity extends MiniPage {
             final ConfigSnapshot now = ConfigSnapshot.read(app);
             runOnUiThread(() -> {
                 if (isDestroyed()) return;
-                if (!ok) Toast.makeText(this, S.t("ما انحفظ. حدّث تطبيق شاشة التوقف وجرّب مرة ثانية"), Toast.LENGTH_LONG).show();
+                if (!ok) Say.make(this, S.t("ما انحفظ. حدّث تطبيق شاشة التوقف وجرّب مرة ثانية"), Toast.LENGTH_LONG).show();
                 if (!ok || shown == next) take(now);   // (a later press is on its way: its own answer comes)
             });
         });
@@ -423,7 +423,7 @@ public class CardsActivity extends MiniPage {
 
         void dress() {
             boolean has = hasFocus();
-            android.graphics.drawable.GradientDrawable d = GlassPaint.fill(CardsActivity.this, has ? look.focus : look.panel, 0, at == tab && !has ? look.sub : 0);
+            android.graphics.drawable.GradientDrawable d = GlassPaint.fill(CardsActivity.this, has ? look.focus : at == tab ? GlassStyle.chosen(look) : look.panel, 0, 0);
             d.setCornerRadius(px(24));
             setBackground(d);
             setTextColor(has ? look.onFocus : at == tab ? look.text : look.sub);

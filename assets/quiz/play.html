@@ -324,7 +324,7 @@ function qHead(q, withTicks) {
   var statEl = h('div', 'stat'), sub = h('div', 'sub2', fmt(S.answered, q.ans || 0, q.of || 0));
   refs = { tks: tks, sec: sec, stat: statEl, q: q, ticks: withTicks };
   return h('div', 'hd', [
-    h('div', 'qrow', [h('div', 'qn', fmt(S.qn, (q.i || 0) + 1, q.n || 0)), withTicks ? sec : null]),
+    h('div', 'qrow', [h('div', 'qn', fmt(S.qn, (q.i || 0) + 1, q.n || 0) + (st.me && st.me.tm ? (AR ? '، ' : ', ') + st.me.tm : '')), withTicks ? sec : null]),
     h('div', 'qt' + (q.t.length > 90 ? ' l' : ''), q.t), withTicks ? ts : null, statEl, sub
   ]);
 }
