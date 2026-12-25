@@ -106,6 +106,12 @@ public final class CityKeepRun {
         CityKeep.follow(u2, us);
         check("...and a copy still on its way does not bring back a city being forgotten", !u2.getSharedPreferences("city_keep", 0).contains("cityName"));
 
+        CityKeep.newProcess();
+        CityKeep.follow(u2, us);   // a start of the app with London
+        us.edit().putString("cityName", "جاكرتا").putString("cityLat", "-6.2146").putString("cityLon", "106.8451").putString("cityTz", "Asia/Jakarta").putString("cityCountry", "ID").commit();
+        CityKeep.again(u2, us);
+        check("...a backup restored in the same process is kept at once", "جاكرتا".equals(u2.getSharedPreferences("city_keep", 0).getString("cityName", "")));
+
         Disk none = new Disk();
         Ctx n = new Ctx(none);
         check("nothing kept, nothing restored (a new TV keeps Riyadh as the default)", !CityKeep.restore(n, n.getSharedPreferences("settings", 0)));

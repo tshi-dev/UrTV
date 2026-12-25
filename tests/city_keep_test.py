@@ -23,6 +23,9 @@ check("the first Prefs of a start puts a lost city back, right after the file is
       '!sp.contains("cityName") && CityKeep.restore(c, sp);' in ctor and ctor.index("CityKeep.restore") < ctor.index('sp.contains("tournaments")'))
 check("R-1029: a city chosen before 4.4 is kept too: every start follows the settings, after a lost city was put back",
       "if (!lost) CityKeep.followSoon(c, sp);" in ctor and ctor.index("CityKeep.restore") < ctor.index("CityKeep.followSoon"))
+many = (SAVER / "SettingsCopy.java").read_text(encoding="utf-8")
+check("a restored backup and the home's copy are kept at once, after they are on the disk", many.count("CityKeep.again(") == 2
+      and many.index("if (!e.commit()) return;") < many.index("CityKeep.again(app, sp);") < many.index("if (!e.commit()) return -1;") < many.index("CityKeep.again(c, sp);"))
 
 STUBS = {
     "android/content/SharedPreferences.java": "package android.content;\npublic interface SharedPreferences {\n  boolean contains(String k);\n  String getString(String k, String d);\n"

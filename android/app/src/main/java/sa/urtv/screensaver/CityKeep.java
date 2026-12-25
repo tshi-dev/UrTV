@@ -56,6 +56,12 @@ final class CityKeep {
         if (!same) save(c, now);
     }
 
+    /** many settings came at once (a restored backup, the home's copy): the kept copy is made what they say now, not at the next start; no city in them changes nothing */
+    static synchronized void again(Context c, SharedPreferences settings) {
+        followed = false;
+        follow(c, settings);
+    }
+
     /** tests only: the next follow is a new process's */
     static void newProcess() { followed = false; }
 
