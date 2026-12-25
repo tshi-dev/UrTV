@@ -45,9 +45,9 @@ check("R-736: ... for this start only: nothing is switched and no failure is wri
 check("R-736: the page of a home that did not open tries it once more after ten seconds, not again and again", "SystemClock.elapsedRealtime() - againAt > AGAIN_REST_MS) ? AGAIN_S : 0" in page and "} else againAt = SystemClock.elapsedRealtime();" in wait)
 res, rec, eng, hook = (read(L / f"setup/{n}.java") for n in ("Rescue", "SetupRecovery", "SetupEngine", "SetupHook"))
 alone = wait[wait.index("private void openAlone()"):]
-check("R-1035: ... where an earlier setup turned the TV's own home off, there is no other to open and nobody comes: it is turned on over our own key first, and only then ours is held back and it is opened; not turned on: the page stays, and it counts no seconds it cannot keep",
-      "final String off = none && AdbKeys.exists(app) ? shut(app) : null;" in wait and "if (shut == null) state.setText(left <= 2" in wait
-      and alone.index("if (off != null && !SetupHook.enableStockHomeStays(app, off)) return;") < alone.index("HomeState.nobodyCame(app)") < alone.index("Rescue.openStock(app);") and "HomeDoor.stock(app) != null) return null;" in wait)
+check("R-1035: ... where an earlier setup turned the TV's own home off, there is no other to open and nobody comes: it is turned on over our own key first, and only then ours is held back and it is opened; not turned on: again after a while; the page says so, and counts no seconds it cannot keep",
+      "final String off = none && AdbKeys.exists(app) ? shut(app) : null;" in wait and "if (shut != null) state.setText(S.t(\"إذا ما ضغطت شي، نشغّل الشاشة الأصلية ونفتحها\"));" in wait and "else state.setText(left <= 2" in wait
+      and alone.index("if (off != null && !SetupHook.enableStockHomeStays(app, off)) { runOnUiThread(this::waitAlone); return; }") < alone.index("HomeState.nobodyCame(app)") < alone.index("Rescue.openStock(app);") and "HomeDoor.stock(app) != null) return null;" in wait)
 stays = eng[eng.index("boolean stockOnHomeStays("):][:420]
 check("R-1035: ... and Home stays whose it was: Android 8 and 9 forget the chosen home when a new one appears, and would ask with a chooser no dead remote can answer",
       stays.index("boolean ours = ") < stays.index("StockEnable.run(sh, pkg, known)") < stays.index('if (ours && !resolveHome().startsWith(SELF + "/")) giveUs(seen(pkg));') and "s.engine.stockOnHomeStays(pkg, sa.urtv.home.StockHome.known())" in hook)
@@ -58,7 +58,7 @@ check("R-1035: a second press while the give-back works does not begin it again 
 check("R-1035: only a person's press may bring the TV's own question about adb, once; the alarms and the TV's start never do, and they open nothing over it", res.count("askMs = 0;") == 1 and "SetupRecovery.attempt(app, ask, " in res
       and "return attempt(c, 0, out);" in rec and "openAny(c, approvalMs, null, out)" in rec and page.count("Rescue.askMs = off") == 1 and "&& !Rescue.working()) Rescue.openStockOnce(app);" in read(L / "setup/SetupRevertReceiver.java"))
 check("R-1035: ... the page says what goes on, and when it did not work the way by hand, that ends on this page (a dead remote has no Home key)",
-      "ارجع لهذي الصفحة واضغط رجّع الشاشة الأصلية." in rescue and rescue.index("if (Rescue.working()) {") < rescue.index("if (more) { more = false; rescue(); return; }") < rescue.index("ما قدرنا نشغّلها من هنا."))
+      "ارجع لهذي الصفحة واضغط رجّع الشاشة الأصلية." in rescue and rescue.index("if (Rescue.working()) {") < rescue.index("boolean again = more && off != null;") < rescue.index("if (again) { rescue(); return; }") < rescue.index("ما قدرنا نشغّلها من هنا."))
 hs = read(L / "setup/HomeState.java")
 check("R-736: ten minutes of the TV's own home after that say nothing about our home's remote: only a key makes that start a good one, so the next dead start has the page at once",
       "if (starts) HomeState.nobodyCame(app);" in wait and "fine(c, false); } }, Math.max(" in hs and "startIsFine(final Context c) { fine(c, true); }" in hs and "boolean good = key || !alone(app); if (good) " in hs and "okWritten = good ? b : -2;" in hs)

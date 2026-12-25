@@ -190,6 +190,7 @@ TCL: الإعدادات ← النظام ← حول ← إصدار نظام Andr
 إعدادات الشاشة الرئيسية	Home screen settings
 نرجّع الشاشة الأصلية…	Bringing back the TV’s own home…
 إذا ما ظهرت الشاشة الأصلية، اضغط إعدادات الشاشة الرئيسية واخترها.	If the TV’s own home did not appear, press Home screen settings and choose it.
+إذا ما ضغطت شي، نشغّل الشاشة الأصلية ونفتحها	If you press nothing, we’ll turn the TV’s own home on and open it
 نشغّل الشاشة الأصلية، وتاخذ دقيقة تقريباً. لو سألك التلفزيون عن تصحيح USB، اضغط السماح.	Turning the TV’s own home back on. This takes about a minute. If the TV asks about USB debugging, press Allow.
 ما قدرنا نشغّلها من هنا. افتح إعدادات التلفزيون، بعدها التطبيقات، واختر %s، واضغط تفعيل. بعدها ارجع لهذي الصفحة واضغط رجّع الشاشة الأصلية.	We could not turn it on from here. Open the TV’s settings, then Apps, choose %s and press Enable. Then come back to this page and press Bring back the TV’s own home.
 ما انفتحت إعدادات التلفزيون	The TV’s settings did not open
