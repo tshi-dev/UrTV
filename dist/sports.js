@@ -427,7 +427,7 @@ if(left.length && league && po){ po.games = po.games.concat(left).sort((a, b) =>
 if(left.length) out.push({k: 'rest', t: league ? SCW.play : SCW.rest, name: league ? SCW.play : SCW.rest, games: left});
 if(qual.length) out.push({k: 'qual', t: SCW.qual, name: SCW.qual, games: qual.sort((a, b) => fbKick(a) - fbKick(b))});
 out.sort((a, b) => a.no && b.no ? a.no - b.no : a.no && !b.no && league ? -1 : b.no && !a.no && league ? 1 : schMid(a.games) - schMid(b.games));
-const ko = p => league ? -1 : ['r128', 'r64', 'r32', 'r16', 'r125', 'r150', 'r200'].indexOf(p.k), kos = out.filter(p => ko(p) >= 0).sort((a, b) => ko(a) - ko(b));
+const ko = p => league ? -1 : ['r128', 'r64', 'r32', 'r16', 'r125', 'k0', 'r150', 'k1', 'r200', 'k2'].indexOf(p.k), kos = out.filter(p => ko(p) >= 0).sort((a, b) => ko(a) - ko(b));
 return out.map(p => ko(p) >= 0 ? kos.shift() : p);
 }
 function schNow(parts, now){

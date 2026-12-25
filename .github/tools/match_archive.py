@@ -320,7 +320,8 @@ def crest_files(prev, leagues):
             for side in ("Home", "Away"):
                 m = BADGE.match(str(e.get(f"str{side}TeamBadge") or ""))
                 if m and e.get(f"id{side}Team"):
-                    out[str(e[f"id{side}Team"])] = m.group(1)
+                    t = str(e[f"id{side}Team"])
+                    out[SAME_CLUB.get(t, t)] = m.group(1)
     return out
 
 

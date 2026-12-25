@@ -70,6 +70,14 @@ team_ids.arabic_names(teams, {"1": ("نادي " + OTHER, "نادي بورتو"),
 team_ids.curated = keep
 check("a club's label that is not its name gives way to the article's title; ours comes before both",
       [t["ar"] for t in teams.values()] == ["بورتو", "سبورتينغ براغا", "أكاديميكو فيسيو"], [t["ar"] for t in teams.values()])
+for what, latin, label, title, want in (
+        ("a word added to the name", "Real Madrid", "ريال مدريد " + OTHER, "ريال مدريد", "ريال مدريد"), ("a word put in the name's place", "Real Madrid", OTHER + " مدريد", "ريال مدريد", "ريال مدريد"),
+        ("Latin letters in it", "Chelsea FC", "تشيلسي FC", "تشيلسي", "تشيلسي"), ("a long Latin name", "Al-Ahly Sporting Club", "الأهلي", "", "الأهلي"),
+        ("a name of one consonant", "Al-Ahly", "كلمة", "", ""), ("a country", "Saudi Arabia national football team", "السعودية", "المنتخب السعودي", "السعودية"),
+        ("the word for its kind in Arabic", "Wydad AC", "الوداد الرياضي", "", "الوداد الرياضي"), ("a translation both give", "FAR Rabat", "الجيش الملكي", "الجيش الملكي", "الجيش الملكي"),
+        ("nothing to compare", "Yahya", "عاهة", "", "")):
+    check(f"a club: {what}", n.club(latin, label, title) == want, n.club(latin, label, title))
+check("a man whose name has nothing to compare keeps his Latin one", n.pick("Hao", "هو") == "", n.pick("Hao", "هو"))
 ours = json.loads((ROOT / "assets/shared/teams-ar.json").read_text(encoding="utf-8"))
 check("«Académico de Viseu» (Wikidata: another town's name) and «Arouca» (Wikidata: a player called Arouca da Silva) are in our own list",
       ours.get("Académico de Viseu") == "أكاديميكو فيسيو" and ours.get("Arouca") == "أروكا", ours.get("Arouca"))

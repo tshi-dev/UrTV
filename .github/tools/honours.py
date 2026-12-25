@@ -365,6 +365,7 @@ def champions(lg, items, archive, lab, wp, names):
             undated = True   # which one is right is not known: the list is not called complete
             continue
         src, en, arn, wd = [], [], [], None
+        none = split = False   # split: one article says no champion, the other names a club
         wins = [w for w in it["win"] if w in lab]
         if len(wins) > 1 and all(same_club(lab[w]["en"], lab[wins[0]]["en"]) for w in wins[1:]):
             wins = wins[:1]   # one club said twice (Paris Saint-Germain the club and its football section)
@@ -375,11 +376,15 @@ def champions(lg, items, archive, lab, wp, names):
             for wiki in ("en", "ar"):
                 v = champion_value(field(wp.get(wiki, {}).get(it[wiki]), CHAMP_FIELD[wiki])[1]) if it[wiki] else ""
                 if NO_CHAMPION.search(v):
-                    void.add(year_of(s))
+                    none = True
                 elif v and (wiki == "en" or re.search("[ء-ي]", v)):
                     src.append("wikipedia-" + wiki)
                     (en if wiki == "en" else arn).append(v if wiki == "en" else ar_club(v))
-        seasons[s] = {"s": s, "start": it["start"], "src": src, "en": [x for x in en if x], "ar": [x for x in arn if x], "wd": wd, "item": True, "q": it["q"],
+            if none and src:   # stopped, says one article; the other names who led that day: no champion is said, and it is no void year either
+                split, src, en, arn = en + arn, [], [], []
+            elif none:
+                void.add(year_of(s))
+        seasons[s] = {"s": s, "start": it["start"], "src": src, "en": [x for x in en if x], "ar": [x for x in arn if x], "wd": wd, "item": True, "split": split, "q": it["q"],
                       "url": [f"https://{w}.wikipedia.org/wiki/" + urllib.parse.quote(it[w].replace(" ", "_")) for w in ("ar", "en") if it[w]]}
     for s, c in arch.items():
         e = seasons.setdefault(s, {"s": s, "start": "", "src": [], "en": [], "ar": [], "wd": None, "item": False, "url": []})
@@ -402,8 +407,8 @@ def champions(lg, items, archive, lab, wp, names):
             continue
         if not e["src"]:
             if e["item"]:
-                report.append({"lg": lg, "s": s, "why": "no source names a champion"})
-                complete = complete and (year_of(s) > dt.date.today().year - 1 or year_of(s) in void)   # the season under way is not a gap, nor one with no champion
+                report.append({"lg": lg, "s": s, "why": "sources disagree", "names": e["split"], "src": ["wikipedia"]} if e.get("split") else {"lg": lg, "s": s, "why": "no source names a champion"})
+                complete = complete and not e.get("split") and (year_of(s) > dt.date.today().year - 1 or year_of(s) in void)   # the season under way is not a gap, nor one with no champion
             continue
         c = e.get("arch")
         cid = c["id"] if c else unique_id(en, names)

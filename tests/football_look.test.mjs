@@ -258,11 +258,13 @@ for (const [look, hash] of LOOKS) for (const [sz, o] of SIZES) {
     const league = []; for (let i = 1; i <= 10; i++) league.push(ev(i, 200 - i * 7), ev(i, 200 - i * 7, 1));
     const two = schRounds(league.concat([ev(160, 100), ev(160, 97), ev(0, 90), ev(0, 88)])).map(p => [p.name, p.games.length]);
     const cup = schRounds([1, 2, 3, 4, 5, 6, 7, 8].map(h => ev(16, h > 4 ? 200 : 20, h)).concat([ev(125, 196, 1), ev(125, 16, 2), ev(125, 16, 3)], [ev(150, 193, 1)], [ev(200, 3, 1)])).map(p => p.k);
-    return [mpDMY(Date.parse('2023-10-20T15:00:00Z')), mpDMY(now - 9 * 864e5), two.slice(-2), cup];
+    const late = schRounds([1, 2, 3, 4, 5, 6, 7, 8].map(h => ev(32, 220, h)).concat([1, 2, 3, 4, 5, 6, 7, 8].map(h => ev(16, h > 5 ? 200 : 20, h)), [1, 2, 3, 4].map(h => ev(0, 60, h)), [ev(0, 40, 1), ev(0, 40, 2)], [ev(0, 10, 1)])).map(p => p.k);
+    return [mpDMY(Date.parse('2023-10-20T15:00:00Z')), mpDMY(now - 9 * 864e5), two.slice(-2), cup, late];
   }, ['4668', NOW]);
   check('a game of 2023 says its year, one of last week does not', /٢٠٢٣$/.test(r[0]) && !/٢٠٢/.test(r[1]), JSON.stringify(r.slice(0, 2)));
   check('a league\'s play-off is one part, not two of one name', r[2][1][1] === 4 && r[2][0][0] !== r[2][1][0], JSON.stringify(r[2]));
   check('a knockout\'s rounds stand in their order, whatever half was played first', r[3].join() === 'r16,r125,r150,r200', JSON.stringify(r[3]));
+  check('... and the last rounds known only by their number of games too', r[4].join() === 'r32,r16,k0,k1,k2', JSON.stringify(r[4]));
   const again = await p.evaluate(async () => { await archLoad('sports/1.json'); return Date.now() - ARCH_C[archUrl('sports/1.json')].at; });   // 404
   check('«no such file» is an answer, kept 15 minutes', again < 60000, again);
   await ctx.route(/sports\/2\.json/, x => x.abort());
