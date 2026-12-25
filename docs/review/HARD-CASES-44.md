@@ -168,7 +168,7 @@ says nothing until a fresh install's restore has run. If the home itself is rein
 
 **Row 846 (1 Dec, build 695).** The remote still dies with UrTV as the default Home, and comes back when TCL's home gets Home back, with
 `com.tcl.partnercustomizer` on. Since 4.3.3 the switch turns nothing off, so the HOME role is the only difference. R-560: the box (`tcl_eu`, SDK 26,
-build `OTT1…`) is now in `optimize/lists/home-keep.txt`, so the setup keeps TCL's home there and gives it back where ours holds it. The commands below
+build `OTT1…`) was put in `optimize/lists/home-keep.txt` (off it again since R-1034, below), so the setup keeps TCL's home there and gives it back where ours holds it. The commands below
 are now one script: `optimize/diag-remote.sh` (UrTV as Home, then TCL's home, then UrTV from its tile with TCL's home; Home back as it was; one
 folder; a problem report previewed). Its two discriminators: keys injected over ADB move the focus fast on our home while the remote's do not
 (the remote's path, not the home), and the TCL processes and services that run only with TCL's home.
