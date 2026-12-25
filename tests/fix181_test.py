@@ -50,8 +50,8 @@ check("item 14: two more round buttons in the top row, «الأسواق» and «
 act = text(HOME / "MarketsActivity.java")
 check("item 15/19: the title, then ONE controls row (the live switch, «صرف العملات», «أخفِ المبالغ» on «محفظتي»), then one quiet 12 sp status line, then the tabs", "controls.addView(liveSwitch()" in act and "controls.addView(fxBtn" in act and "ctl.addView(hideBtn" in act
       and act.index("page.addView(controls") < act.index("page.addView(state") < act.index("page.addView(tabRow"))
-check("item 19: the tab row has السوق / قائمتي / محفظتي only; no bar under the chosen tab and no white box (a green word, the focus fill when focused); the thin rule stays", 'new String[] {S.t("السوق"), S.t("قائمتي"), S.t("محفظتي")}' in act
-      and "setLayerHeight(1, dp(3))" not in act and "page.addView(rule" in act)
+check("item 19: the tab row has السوق / قائمتي / محفظتي only; no bar under the chosen tab and no white box (a green word, the focus fill when focused); no thin rule under the row either (R-968)", 'new String[] {S.t("السوق"), S.t("قائمتي"), S.t("محفظتي")}' in act
+      and "setLayerHeight(1, dp(3))" not in act and "page.addView(rule" not in act)
 check("item 15: the live switch is toggle style I (the triangles at the chosen word's start, green), not a box with a bar", "R.drawable.ic_on" in act.split("private void paintLive()")[1].split("private void keepAwake")[0] and "dp(7), dp(22)" in act)
 check("item 15: the status is one line «تداول مغلق، يفتح الأربعاء ١٠:٠٠ ص، آخر تحديث …» (no «بعد ١١ س» that ran off the screen), 12 sp, at most two lines", 'S.t("يفتح %s %s"' in act and 'state = text("", 12, "Regular", DIM)' in act and "state.setMaxLines(2);" in act)
 check("item 16: a card or dialog is a SOLID surface (the look's dialog fill over its base) with the page dimmed behind it", "GlassStyle.over(look.dialog, look.base)" in act and "FLAG_DIM_BEHIND" in act and "setDimAmount" in act)
