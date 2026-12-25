@@ -25,11 +25,11 @@ import sa.urtv.home.S;
  * (ShortStarts), and the one when the TV's own home did not open. Every button works with a mouse and with a remote. Nothing is switched without a press here.
  *
  * R-736: whoever has a dead remote can press nothing here. So with no key and no mouse for ALONE_S the page after short starts opens the TV's own home by itself, for this start of
- * the TV only: no setting is changed and no failure is written. The page of a home that did not open tries it once more after AGAIN_S. Any key or touch ends the wait.
+ * the TV only: Home stays as it is and no failure is written (R-1035: a home of the TV that an earlier setup turned off is turned on first, over our key). The page of a home that did not open tries it once more after AGAIN_S. Any key or touch ends the wait.
  */
 public final class RescueActivity extends Activity {
     public static final String WHY = "why", DEAD = "dead", STARTS = "starts", NO_STOCK = "no_stock", BUSY = "busy";
-    static final int SETTLE_MS = 8_000;
+    static final int SETTLE_MS = 8_000, LOOK_MS = 2_000, ASK_MS = 60_000;
     static final int ALONE_S = 30, AGAIN_S = 10;
     /** a home of the TV that falls down each time: not opened by itself for ever, one time after the other */
     private static final int ALONE_TIMES = 5;
@@ -39,6 +39,10 @@ public final class RescueActivity extends Activity {
     private String why = "";
     /** somebody is there: a key, a touch or a mouse that moved since the page was opened */
     private boolean here, front;
+    /** R-1035: the TV's own home is off (its package); null: it is on, or none is known */
+    private volatile String shut;
+    /** ... and nothing else can be opened in its place (no fallback home): the page promises nothing, it only tries */
+    private volatile boolean noOther;
     /** seconds until the TV's own home is opened by itself; 0: nobody counts */
     private int left;
     private static int alone;
@@ -157,14 +161,23 @@ public final class RescueActivity extends Activity {
         if (here || left > 0 || s == 0) return;
         final Context app = getApplicationContext();
         final String mine = why;
-        new Thread(() -> { if (HomeDoor.other(app) != null) runOnUiThread(() -> { if (front && !here && left == 0 && mine.equals(why) && !isFinishing()) { left = s; count(); } }); }, "rescue-other").start();
+        new Thread(() -> {
+            shut = shut(app);
+            noOther = HomeDoor.other(app) == null;
+            if (!noOther || shut != null && AdbKeys.exists(app)) runOnUiThread(() -> { if (front && !here && left == 0 && mine.equals(why) && !isFinishing()) { left = s; count(); } });
+        }, "rescue-other").start();
+    }
+
+    /** the TV's own home that is off, when no other home of the TV is on. Asks Android: never on the UI thread */
+    private static String shut(Context app) {
+        try { return HomeDoor.stock(app) == null ? sa.urtv.home.SafeActivity.disabledStock(app) : null; } catch (RuntimeException e) { return null; }
     }
 
     private final Runnable tick = () -> { left--; if (left > 0) count(); else openAlone(); };
 
     private void count() {
         String n = String.valueOf(left);
-        state.setText(left <= 2 ? S.t("نفتح الشاشة الأصلية…") : sa.urtv.home.Digits.of(left > 10 ? S.t("إذا ما ضغطت شي، تفتح الشاشة الأصلية بعد %s ثانية", n) : S.t("إذا ما ضغطت شي، تفتح الشاشة الأصلية بعد %s ثواني", n)));
+        if (!noOther) state.setText(left <= 2 ? S.t("نفتح الشاشة الأصلية…") : sa.urtv.home.Digits.of(left > 10 ? S.t("إذا ما ضغطت شي، تفتح الشاشة الأصلية بعد %s ثانية", n) : S.t("إذا ما ضغطت شي، تفتح الشاشة الأصلية بعد %s ثواني", n)));
         handler.removeCallbacks(tick);
         handler.postDelayed(tick, 1_000);
     }
@@ -173,15 +186,42 @@ public final class RescueActivity extends Activity {
         final boolean starts = STARTS.equals(why);
         if (starts) { alone++; aloneAt = SystemClock.elapsedRealtime(); } else againAt = SystemClock.elapsedRealtime();
         final Context app = getApplicationContext();
-        new Thread(() -> { if (starts) HomeState.nobodyCame(app); Rescue.aside(app); Rescue.openStock(app); }, "rescue-alone").start();
-        handler.postDelayed(() -> { if (front && !here) state.setText(S.t("إذا ما ظهرت الشاشة الأصلية، اضغط إعدادات الشاشة الرئيسية واخترها.")); }, SETTLE_MS);
+        new Thread(() -> {
+            if (starts) HomeState.nobodyCame(app);
+            Rescue.aside(app);
+            Rescue.openStock(app);
+            String off = shut;
+            if (off != null && SetupHook.enableStock(app, off)) Rescue.openStock(app);   // R-1035: a dead remote cannot turn it on; the safe page does the same
+        }, "rescue-alone").start();
+        if (!noOther) handler.postDelayed(() -> { if (front && !here) state.setText(S.t("إذا ما ظهرت الشاشة الأصلية، اضغط إعدادات الشاشة الرئيسية واخترها.")); }, SETTLE_MS);
     }
 
     private void rescue() {
         state.setText(S.t("نرجّع الشاشة الأصلية…"));
         final Context app = getApplicationContext();
-        new Thread(() -> HomeState.failByPerson(app), "rescue-asked").start();
-        handler.postDelayed(() -> { if (!isFinishing()) state.setText(S.t("إذا ما ظهرت الشاشة الأصلية، اضغط إعدادات الشاشة الرئيسية واخترها.")); }, SETTLE_MS);
+        handler.removeCallbacks(after);
+        new Thread(() -> {
+            String off = shut(app);
+            synchronized (RescueActivity.class) {   // the call comes back after the give-back has begun (HomeStateProvider is in this process): two quick presses begin one
+                if (Rescue.working()) Rescue.openStock(app);   // R-1035: pressed again while it works: it goes on, a new beginning would only end it
+                else { Rescue.askMs = off == null ? 0 : ASK_MS; HomeState.failByPerson(app); Rescue.askMs = 0; }
+            }
+            runOnUiThread(() -> { shut = off; handler.removeCallbacks(after); handler.postDelayed(after, off == null ? SETTLE_MS : LOOK_MS); });
+        }, "rescue-asked").start();
+    }
+
+    /** what comes after the press, while this page is still here. The TV's own home was off: it is being turned on (the TV may ask first), and when that did not work, the way by hand */
+    private final Runnable after = this::after;
+    private void after() {
+        if (isFinishing()) return;
+        if (shut == null) { state.setText(S.t("إذا ما ظهرت الشاشة الأصلية، اضغط إعدادات الشاشة الرئيسية واخترها.")); return; }
+        if (!Rescue.working()) {
+            final Context app = getApplicationContext();
+            new Thread(() -> { String off = shut(app); runOnUiThread(() -> { shut = off; if (off == null) after(); else state.setText(sa.urtv.home.SafeActivity.manual(this, off)); }); }, "rescue-over").start();
+            return;
+        }
+        state.setText(S.t("نشغّل الشاشة الأصلية، وتاخذ دقيقة تقريباً. لو سألك التلفزيون عن تصحيح USB، اضغط السماح."));
+        handler.postDelayed(after, LOOK_MS);
     }
 
     private void openStock() {

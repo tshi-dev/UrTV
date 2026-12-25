@@ -21,6 +21,13 @@ final class Rescue {
 
     private static volatile boolean opened;
 
+    /** R-1035: the give-back over the TV's adb that runs now; null: none. A second press must not begin it again: each beginning ends the one before (HomeSwitch: the state it was started for is gone) */
+    private static volatile Object working;
+    static boolean working() { return working != null; }
+
+    /** R-1035: how long the next give-back may wait for «السماح» on the TV's own question; 0: it never asks. Set only by a person's press on RescueActivity (the same process) */
+    static volatile int askMs;
+
     /** what a word of HomeBook asks for. True: this is the rescue. LATER (its alarm is set): nothing is written yet, so only what needs no state: the add-on told, the TV's home opened once */
     static boolean on(final Context c, HomeBook.Due due, boolean byHome, Runnable done) {
         if (due == HomeBook.Due.RESCUE) { HomeStateProvider.changed(c); go(c, byHome, done); return true; }
@@ -49,9 +56,15 @@ final class Rescue {
             SystemClock.sleep(1500);
             openStock(app);
         } });
+        final int ask = askMs;
+        askMs = 0;
+        final Object mine = new Object();
+        working = mine;
         final Thread adb = thread("rescue-adb", new Runnable() { @Override public void run() {
-            join(open, 5000);
-            SetupRecovery.attempt(app, new SetupEngine.Out() { @Override public void line(String text) { } });
+            try {
+                join(open, 5000);
+                SetupRecovery.attempt(app, ask, new SetupEngine.Out() { @Override public void line(String text) { } });
+            } finally { if (working == mine) working = null; }
         } });
         if (done != null) thread("rescue-end", new Runnable() { @Override public void run() { join(adb, ADB_MS); done.run(); } });
     }
