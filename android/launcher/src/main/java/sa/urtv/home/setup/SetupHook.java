@@ -61,9 +61,9 @@ public final class SetupHook {
                 noJournal(app, store);   // 4.4 (R7): a TV switched the old way from the PC
                 return;
             }
-            // on a Google TV the Home key goes to its own home as soon as that is on, whatever the role says: it stays as 4.3.8 left it until the add-on that
-            // brings Home back to ours is running (the next starts look again)
-            if (googleTv(app) && !extrasBound(app)) return;
+            // with Google's home the Home key and the TV's start go to it as soon as that is on, whatever the role says: it stays as 4.3.8 left it until the add-on that
+            // brings Home back to ours is running (the next starts look again). R-1036: Android TV's home (tvlauncher) too, not Google TV's alone
+            if (googleHome(app) && !extrasBound(app)) return;
             new Thread(new Runnable() {
                 @Override public void run() {
                     try (SetupSession s = SetupSession.openAny(app, 0, null, new SetupEngine.Out() { @Override public void line(String text) { } })) {
@@ -81,9 +81,11 @@ public final class SetupHook {
         }
     }
 
-    /** Google TV's own home is on this TV (on or off) */
-    private static boolean googleTv(Context c) {
-        try { c.getPackageManager().getPackageInfo(SetupEngine.LAUNCHERX, 0); return true; } catch (android.content.pm.PackageManager.NameNotFoundException e) { return false; }
+    /** Google TV's or Android TV's own home is on this TV (on or off) */
+    private static boolean googleHome(Context c) {
+        for (String p : new String[] {SetupEngine.LAUNCHERX, SetupEngine.TVLAUNCHER})
+            try { c.getPackageManager().getPackageInfo(p, 0); return true; } catch (android.content.pm.PackageManager.NameNotFoundException ignored) { }
+        return false;
     }
 
     /** «إضافات تلفزيونك» is running now: Android's list of running accessibility services has it (read only) */
@@ -116,7 +118,7 @@ public final class SetupHook {
             new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() { @Override public void run() { Toast.makeText(app, StockMigration.TOLD, Toast.LENGTH_LONG).show(); } });
             return;
         }
-        if (googleTv(app) && !extrasBound(app)) return;   // the same rule as in migrate
+        if (googleHome(app) && !extrasBound(app)) return;   // the same rule as in migrate
         new Thread(new Runnable() {
             @Override public void run() {
                 try (SetupSession s = SetupSession.openAny(app, 0, null, new SetupEngine.Out() { @Override public void line(String text) { } })) {
