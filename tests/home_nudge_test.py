@@ -79,4 +79,23 @@ check("the screensaver app opens the chooser on the extra (onCreate and onNewInt
       'getBooleanExtra("pickCity", false)' in saver and "onNewIntent" in saver and "pickCity();" in saver.split("onNewIntent", 1)[1][:300]
       and (SAVER_HUB := (ROOT / "android/app/src/main/java/sa/urtv/screensaver/SettingsHub.java").read_text(encoding="utf-8")).split("CATEGORIES = {", 1)[1].count("{LANG, \"اللغة والموقع\"") == 1 and '{"المدينة", LANG}' in SAVER_HUB
       and 'case SettingsHub.LANG: return langLabel() + "، " + Words.city(prefs.city());' in saver)
+L_ = lambda p: (ROOT / "android/launcher/src/main/java/sa/urtv/home" / p).read_text(encoding="utf-8")
+A_ = lambda p: (ROOT / "android/app/src/main/java/sa/urtv/screensaver" / p).read_text(encoding="utf-8")
+# R-969: what the pictures of the fake TVs showed (round 34)
+check("R-969: the strip goes with the top row before each picture, and is away while the person is down in the rows (it lay over the apps' cards)",
+      "nudge.getViewTreeObserver().addOnPreDrawListener(() -> { nudgeFollows(); return true; });" in main and "nudgeAway(y); });" in main
+      and "private boolean nudgeBelow(int y) { return couch == null && y > dp(60); }" in main and "!show ? View.GONE : nudgeBelow(" in main
+      and "wireNudge();" in main.split("private void nudgeAway(int y)", 1)[1][:500])
+check("R-969: its colours are the home's of now each time it shows (it stayed dark on a home that had turned light)", "        else if (show) {   // each time" in main and "couchLeft" not in main)
+check("R-969: the microphone stands beside its word: the button is as wide as the two", "new LinearLayout.LayoutParams(-2, dp(40));" in L_("TasksActivity.java") and "t.setPaddingRelative(dp(22), 0, dp(26), 0);" in L_("TasksActivity.java"))
+paints = [L_("GlassPaint.java"), A_("GlassPaint.java")]
+check("R-969: the typing line has the focus ink in every text field of ours (Android's own is teal)",
+      all("if (card instanceof android.widget.EditText) cursor((android.widget.EditText) card, l);" in p and "in.setTextCursorDrawable(bar);" in p for p in paints) and "GlassPaint.cursor(search, look);" in L_("AllAppsActivity.java"))
+check("R-969: «جاري التحديث…» of the screensaver app has our photo behind it; its second line begins with a capital in English",
+      'page.setBackground(PhotoGround.dusk(this, "cover", null));' in A_("UpdateCover.java") and "Character.toUpperCase(then.charAt(0))" in A_("UpdateCover.java"))
+check("R-969: the volume's bar stands after the bracket; a box's words keep clear of the scroll bar; a phone's message keeps clear of the strip",
+      'MainActivity.percent(all)) + "  " + LevelBar.mark(all)' in L_("tilawah/AdhanVolumeActivity.java") and "content.setPaddingRelative(0, 0, dp(d, 14), 0);" in L_("Box.java") and "lp.topMargin = dp(84);" in L_("MessageActivity.java"))
+import re as _re
+uk = [f.name + ": " + l.split("\t", 1)[1][:60] for f in (ROOT / "i18n/en").glob("*.tsv") for l in f.read_text(encoding="utf-8").split("\n") if "\t" in l and _re.search(r"colour|favourite|\bcentre|\bgrey|licence|cancelled|customis|organis", l.split("\t", 1)[1], _re.I)]
+check("R-969: one spelling in the English words (American)", not uk, uk[:5])
 sys.exit(1 if failed else 0)

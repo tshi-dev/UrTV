@@ -451,7 +451,7 @@ public class MainActivity extends Activity {
     }
 
     /** ٣٠٪ (or 30%): the adhan volume in the digits the rest of the screen uses. */
-    private static String percent(int value) {
+    static String percent(int value) {
         return Ui.digits(value + "%");
     }
 

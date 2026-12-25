@@ -5241,7 +5241,6 @@ public class SettingsActivity extends Activity {
         in.setPadding(dp(16), dp(10), dp(16), dp(10));
         in.setOnFocusChangeListener((v, has) -> in.setHintTextColor(has ? look.onFocusSub : look.sub));   // before card(): it keeps this one
         GlassPaint.card(in, look, 14);
-        if (android.os.Build.VERSION.SDK_INT >= 29) { android.graphics.drawable.GradientDrawable bar = new android.graphics.drawable.GradientDrawable(); bar.setColor(look.onFocus); bar.setSize(dp(2), dp(20)); in.setTextCursorDrawable(bar); }
         return in;
     }
 

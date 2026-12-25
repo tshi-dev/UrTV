@@ -79,7 +79,7 @@ public class MessageActivity extends Activity {
         text.setPadding(dp(40), dp(24), dp(40), dp(24));
         text.setBackground(GlassPaint.fill(this, GlassStyle.over(look.dialog, look.base), Theme.RADIUS_BOX_DP, look.line));
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-        lp.topMargin = dp(64);
+        lp.topMargin = dp(84);   // clear of the home's top row and its notice (two lines of it in English)
         lp.leftMargin = lp.rightMargin = dp(96);
         layer = new DrawLayer(this);
         root.addView(layer, new FrameLayout.LayoutParams(-1, -1));   // under the message card

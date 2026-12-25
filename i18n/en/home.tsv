@@ -145,7 +145,7 @@
 ابدأها الآن	Start it now
 يعمل: باقي %s د	On: %s min left
 ١٥ إلى ٩٠ دقيقة	15 to 90 minutes
-أُلغي، اضغط اختيار للبدء	Cancelled, press OK to start
+أُلغي، اضغط اختيار للبدء	Canceled, press OK to start
 جاري القياس	Measuring
 %s وغيرها	%s and more
 تعذّر القياس: تأكد من الشبكة	Couldn’t measure: check the network
@@ -344,7 +344,7 @@
 قد يتأخر الأذان دقائق	The adhan may be minutes late
 فعّل المنبّهات الدقيقة، اختيار يفتح الإعداد	Allow exact alarms, OK opens the setting
 %1$s، الصوت المختار	%1$s, chosen voice
-اختيار يجرّب ١٢ ثانية ويحفظ الاختيار، التسجيلات: أرشيف الإنترنت، ملكية عامة، رجوع	OK plays 12 seconds and keeps the choice, Recordings: Internet Archive, public domain, Back
+اختيار يحفظه وتسمعه ١٢ ثانية، ورجوع يرجّعك. التسجيلات من أرشيف الإنترنت، ملكية عامة	OK keeps it and plays 12 seconds, Back goes back. Recordings: Internet Archive, public domain
 بتوقيت %s	Time in %s
 المدينة	City
 تحجب المواقع غير المناسبة للعائلة على كل التلفزيون. قبل التفعيل نتأكد أن الخدمة تشتغل، وإذا وقف الإنترنت نرجّع الإعداد القديم تلقائياً.	Blocks sites not suitable for the family on the whole TV. Before turning it on we check that the service works, and if the internet stops we bring back the old setting by itself.
@@ -358,7 +358,7 @@
 أكّد التثبيت على شاشة أندرويد بالريموت.	Confirm the install on Android’s screen with the remote.
 اعرض شاشة التثبيت	Show the install screen
 ما تم التحديث	The update didn’t finish
-ألغيت التثبيت.	You cancelled the install.
+ألغيت التثبيت.	You canceled the install.
 الإصدار المثبّت %s	Installed version %s
 تلفزيونك محدّث: %s	Your TV is up to date: %s
 فيه تحديث جديد	There is a new update
@@ -650,7 +650,7 @@
 يشغّل الفيديو والصوت من ذاكرة USB ومن الشبكة	Plays video and audio from a USB stick and from the network
 خلّ تلفزيونك يفتح على UrTV	Make your TV open on UrTV
 لاحقاً	Later
-تخصيص	Customise
+تخصيص	Customize
 اختر ما يظهر ورتّبه بالأسهم	Pick what shows and move it with the arrows
 إعادة الضبط	Reset
 %s من %s	%s of %s
@@ -758,7 +758,7 @@
 إطفاء الشاشة يحتاج إضافات تلفزيونك	Turning the screen off needs UrTV Extras
 ما قدرنا نثبّتها. جرّب مرة ثانية	We could not install it. Try again
 ما قدرنا ننزّلها: تأكد أن التلفزيون متصل بالإنترنت وجرّب مرة ثانية	We could not download it: check that the TV is online and try again
-انلغى التثبيت. جرّب مرة ثانية واختر تثبيت	The install was cancelled. Try again and choose Install
+انلغى التثبيت. جرّب مرة ثانية واختر تثبيت	The install was canceled. Try again and choose Install
 التلفزيون منع التثبيت: اسمح لـ UrTV بتثبيت التطبيقات (مصادر غير معروفة) في إعدادات التلفزيون، ولو سأل Play Protect اختر تثبيت على أي حال	The TV blocked the install: let UrTV install apps (unknown sources) in the TV’s settings, and if Play Protect asks, choose Install anyway
 مساحة التلفزيون ما تكفي: احذف تطبيقاً لا تستخدمه وجرّب مرة ثانية	The TV is out of space: remove an app you do not use and try again
 على التلفزيون نسخة ثانية منها بتوقيع غير توقيعنا، فما ثبّتنا فوقها	The TV has another copy of it signed by someone else, so we did not install over it
@@ -999,7 +999,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 تكبير	Bigger
 حرّك بالأسهم، واختيار للإنهاء	Move with the arrows, OK to finish
 في الوسط	Center
-لون الخلفية	Background colour
+لون الخلفية	Background color
 ما انحفظت الأيقونة	The icon was not saved
 يبحث عن الصور…	Looking for images…
 بدون إذن قراءة الصور ما نقدر نشوفها	Without permission to read images we cannot see them

@@ -549,7 +549,7 @@
 إغلاق	Close
 حقوق الصور	Photo credits
 لا توجد مجموعات للتنزيل الآن.	No packs to download right now.
-بلا أشخاص، ومصدر كل صورة ورخصتها في حقوق الصور.	No people, and every photo’s source and licence are in Photo credits.
+بلا أشخاص، ومصدر كل صورة ورخصتها في حقوق الصور.	No people, and every photo’s source and license are in Photo credits.
 المساحة الفاضية: %s	Free space: %s
 النسبة: %s	Share: %s
 %s صورة، %s م.ب	%s photos, %s MB
@@ -617,13 +617,13 @@
 كاملة بلا قص	Whole, not cropped
 حجم ألبوم صوري	Album size
 نص أوضح	Clearer text
-توهّج لون التطبيق	App colour glow
+توهّج لون التطبيق	App color glow
 الوضع الخفيف	Light mode
 تلقائي، ومفعّل على هذا التلفزيون	Auto, on for this TV
 تلقائي، ومطفأ على هذا التلفزيون	Auto, off for this TV
 مطفأ	Off
 خفيف	Light
-مفعّل الكلام الرمادي بلون النص الكامل	On: the grey words in the full text colour
+مفعّل الكلام الرمادي بلون النص الكامل	On: the gray words in the full text color
 طويل بضعف الارتفاع	Tall, twice the height
 عادي	Normal
 للألبوم فقط	Album only
@@ -655,9 +655,9 @@
 الافتراضي	Default
 الحجم والكثافة	Size and density
 الخلفية والصور	Wallpaper and photos
-اللون	Colour
+اللون	Color
 الواجهة	Layout
-بطاقات الشاشة الرئيسية وشريطها من لون الشكل نفسه، فتتناسق في كل شكل.	The home’s cards and tray take their colours from the look itself, so they match in every look.
+بطاقات الشاشة الرئيسية وشريطها من لون الشكل نفسه، فتتناسق في كل شكل.	The home’s cards and tray take their colors from the look itself, so they match in every look.
 تعتيم الخلفية	Wallpaper dimming
 حسب الشكل	From the look
 شفافية الشريط	Tray strength
@@ -911,7 +911,7 @@
 اكشف الجواب	Show the answer
 وضع ليلي	Night mode
 تلقائي بعد المغرب	Auto after Maghrib
-ألوان الليل	Night colours
+ألوان الليل	Night colors
 فحم دافئ	Warm charcoal
 ليل أزرق	Blue-black
 بيج خافت	Dim sepia
@@ -956,10 +956,10 @@
 توحيد المظهر	Match the design
 الأزرار العلوية	Upper buttons
 شريط التطبيقات	Apps bar
-لون الشكل	The look’s colour
+لون الشكل	The look’s color
 الشفافية	Strength
-مفعّل: الأزرار العلوية والبطاقات وشريط التطبيقات بشكل واحد. غيّر شفافية الشريط أو اللون وتتغيّر كلها سوا.	On: the upper buttons, the cards and the apps bar look the same. Change the bar's strength or the colour and all of them change together.
-متوقف: كل سطح له شفافيته وتعبئته. الشكل واللون وشكل التركيز واحد للكل.	Off: each surface has its own strength and fill. The look, the colour and the focus style stay for all.
+مفعّل: الأزرار العلوية والبطاقات وشريط التطبيقات بشكل واحد. غيّر شفافية الشريط أو اللون وتتغيّر كلها سوا.	On: the upper buttons, the cards and the apps bar look the same. Change the bar's strength or the color and all of them change together.
+متوقف: كل سطح له شفافيته وتعبئته. الشكل واللون وشكل التركيز واحد للكل.	Off: each surface has its own strength and fill. The look, the color and the focus style stay for all.
 رجّع واجهة المصنع	Restore factory home
 تخلّص من واجهة المصنع	Drop the factory home
 مفعّل واجهة المصنع معطّلة، وبضغطة ترجع	On, the factory interface is off; one press brings it back
@@ -1036,7 +1036,7 @@
 التحكم والجوال	Control & phone
 التحديث وحول	Update & about
 بحث في الإعدادات	Search the settings
-الشكل والألوان والإضاءة، والخلفية والصور، وشكل الساعة والبطاقات، والنص الأوضح وتوهّج التطبيق.	The look, colours and light, the background and photos, the clock and the cards, clearer text and the app glow.
+الشكل والألوان والإضاءة، والخلفية والصور، وشكل الساعة والبطاقات، والنص الأوضح وتوهّج التطبيق.	The look, colors and light, the background and photos, the clock and the cards, clearer text and the app glow.
 بطاقاتها وأزرارها، والتطبيقات المفضلة وترتيبها، وواجهة المصنع، والوضع البسيط.	Its cards and buttons, the favorite apps and their order, the factory interface, and Simple mode.
 ما يظهر على شاشة التوقف: الساعة والبطاقة بجانبها، ومتى تبدأ.	What the screensaver shows: the clock, the card beside it, and when it starts.
 الأذان وتنبيهاته، وطريقة حساب المواقيت، وشاشة التلاوة.	The adhan and its alerts, how prayer times are worked out, and the recitation screen.
@@ -1046,7 +1046,7 @@
 تحديث التطبيقين وإصدارهما، وتحديث صفحة شاشة التوقف، وإرسال تقرير.	Updating both apps and their version, the screensaver page, and sending a report.
 مركز التحكم والجوال والرقابة الأبوية	Control center, phone and parental controls
 اكتب كلمة وانتقل إلى الصف	Type a word and jump to the row
-اكتب كلمة، مثل: صوت، لون، مدينة	Type a word, such as: sound, colour, city
+اكتب كلمة، مثل: صوت، لون، مدينة	Type a word, such as: sound, color, city
 ما فيه صف بهذا الاسم	No setting by that name
 الأزرار	Buttons
 فرق التاريخ الهجري	Hijri date shift
@@ -1058,7 +1058,7 @@
 لغة التلفزيون، والأرقام والتقويم ونظام الساعة.	The TV's language, the digits, the calendar and the 12 or 24 hour clock.
 الموقع والطقس	Location & weather
 المدينة هنا فقط: منها الطقس ومواقيت الصلاة والتحية وشاشة التوقف ومواعيد المباريات.	The city is set here only: it drives the weather, the prayer times, the greeting, the screensaver and the match times.
-الواجهة والألوان، والساعة والنص، والبطاقات والصور.	The home style and the colours, the clock and the text, the cards and the photos.
+الواجهة والألوان، والساعة والنص، والبطاقات والصور.	The home style and the colors, the clock and the text, the cards and the photos.
 التطبيقات	Apps
 شريط التطبيقات وترتيبه وأقفاله، وواجهة المصنع.	The app row, its order and its locks, and the factory home.
 الأزرار السريعة	Quick buttons
@@ -1106,7 +1106,7 @@
 شكل تلفزيونك	UrTV look
 شكل كنبة	Couch look
 مخصّص	Custom
-الألوان	Colours
+الألوان	Colors
 كنبة	Couch
 مربعات	Boxes
 مواقيت اليوم مربعات في صف، والصلاة القادمة مضيئة وتحتها كم باقي	Today's prayers as boxes in a row, the next one lit with the time left under it
@@ -1115,7 +1115,7 @@
 شكل التطبيقات	Apps look
 تكبير وظل	Larger, with a shadow
 
-وضع الألوان	Colour mode
+وضع الألوان	Color mode
 الجوالات المسموح لها	Phones allowed
 افتح صفحة الأسواق	Open the markets page
 شكل كنبة والتخطيط	Couch look and layout
@@ -1167,7 +1167,7 @@
 صورة فقط	Photo only
 مواقيت يومي	My prayer day
 ليل هادئ	Quiet night
-اختياراتك كما كانت قبل أي شكل، والتطبيقات مربعات ملونة	Your own choices as they were before any look, the apps as coloured tiles
+اختياراتك كما كانت قبل أي شكل، والتطبيقات مربعات ملونة	Your own choices as they were before any look, the apps as colored tiles
 تخطيط كنبة، الآفاق، ساعة زجاجية خلف الصورة، التطبيقات أيقونات، داكن	Couch layout, horizons, a glass clock behind the photo, the apps as icons, dark
 الصورة والساعة الزجاجية فقط، بلا بطاقات ولا تحية ولا أزرار	Only the photo and the glass clock: no cards, no greeting, no buttons
 الصورة والساعة الزجاجية فقط، بلا بطاقات ولا تحية	Only the photo and the glass clock: no cards, no greeting
@@ -1419,30 +1419,30 @@
 إجازات المدارس	School breaks
 ما فيه تاريخ محدد. حط تاريخك في بطاقة العدّ التنازلي من بطاقاتك، أو اختر إجازات المدارس لأقرب إجازة.	No date is set. Set yours on the Countdown card in Your cards, or pick School breaks for the next break.
 مصادر البيانات	Data sources
-من وين تجي البيانات، وترخيص كل مصدر	Where the data comes from, and each source's licence
+من وين تجي البيانات، وترخيص كل مصدر	Where the data comes from, and each source's license
 الإعداد	Setting
 كتب السنة	The books of Sunnah
 المصورون	The photographers
 الطقس والغبار، والساعات والأيام القادمة، وبحث المدن	The weather and dust, the coming hours and days, and the city search
-ترخيص CC BY 4.0: اسمه يبقى صغيرًا تحت الطقس	CC BY 4.0 licence: its name stays, small, under the weather
+ترخيص CC BY 4.0: اسمه يبقى صغيرًا تحت الطقس	CC BY 4.0 license: its name stays, small, under the weather
 مواقيت الصلاة بطريقة الحساب المختارة، وبلا إنترنت تُحسب على التلفزيون	Prayer times by the chosen method; without internet they are calculated on the TV
 المباريات ونتائجها وشعارات الأندية	Matches, their results and the clubs' crests
 الأسواق والأسهم والعملات، بأسعار متأخرة	Markets, stocks and currencies, at delayed prices
 نص الآيات والتفسير الميسر من مجمع الملك فهد لطباعة المصحف الشريف	The verses' text and the Muyassar tafsir from the King Fahd Glorious Quran Printing Complex
 يُنشر كما هو بلا تعديل، مع ذكر الناشر والمصدر	Published as it is, unchanged, naming the publisher and the source
 الأسماء العربية للفرق	The teams' Arabic names
-ترخيص CC0	CC0 licence
+ترخيص CC0	CC0 license
 الحديث والأذكار والحكمة، وتحت كل نص مصدره	The hadith, the adhkar and the wisdom, each text with its source under it
 نصوص مأثورة، لكل نص مصدره	Transmitted texts, each with its source
-صور شاشة التوقف والآفاق، ولكل صورة مصوّرها وترخيصها في حقوق الصور	The screensaver's photos and horizons; each photo's photographer and licence are in Photo credits
-حسب ترخيص كل صورة	Under each photo's licence
+صور شاشة التوقف والآفاق، ولكل صورة مصوّرها وترخيصها في حقوق الصور	The screensaver's photos and horizons; each photo's photographer and license are in Photo credits
+حسب ترخيص كل صورة	Under each photo's license
 حسب شروط الموقع: aladhan.com	Under the site's terms: aladhan.com
 حسب شروط الموقع: thesportsdb.com/documentation	Under the site's terms: thesportsdb.com/documentation
 بيانات للعرض فقط، حسب شروط الموقعين: coingecko.com/en/api_terms	For display only, under the two sites' terms: coingecko.com/en/api_terms
-ترخيص CC BY-SA 4.0، واسمه صغيرًا على بطاقة المسلسلات: tvmaze.com	CC BY-SA 4.0 licence, its name small on the series card: tvmaze.com
+ترخيص CC BY-SA 4.0، واسمه صغيرًا على بطاقة المسلسلات: tvmaze.com	CC BY-SA 4.0 license, its name small on the series card: tvmaze.com
 بنرات	Banners
 أيقونات	Icons
-مربعات ملونة	Coloured tiles
+مربعات ملونة	Colored tiles
 
 جديد	New
 %s سؤال	%s questions
@@ -1531,7 +1531,7 @@
 تفوزون إذا عرفتوا الكلمة، وتطلع لكم في الآخر فزتوا أو لا.	Find the word and you win. It shows at the end, win or lose.
 اختاروا المحاولات (6 أو 5 أو 7) والفئة (للجميع أو أطفال) ثم اضغطوا ابدأ. التلفزيون يختار الكلمة وما يشوفها أحد.	Pick the tries (6, 5 or 7) and who it is for (everyone or kids), then press Start. The TV picks the word and nobody sees it.
 تنقّلوا بين الحروف بالأسهم واكتبوا بزر اختيار. زر حذف يمسح حرف، وزر إدخال يرسل التخمين.	Move between the letters with the arrows and type with OK. Delete removes a letter, Enter sends the guess.
-بعد كل تخمين: أخضر = الحرف في مكانه، أصفر = في الكلمة بس مو مكانه، رمادي = مو فيها.	After each guess: green = the letter is in its place, yellow = in the word but somewhere else, grey = not in it.
+بعد كل تخمين: أخضر = الحرف في مكانه، أصفر = في الكلمة بس مو مكانه، رمادي = مو فيها.	After each guess: green = the letter is in its place, yellow = in the word but somewhere else, gray = not in it.
 إذا التلفزيون ما عرف الكلمة يقول لكم، وما تنحسب محاولة.	If the TV doesn't know the word it tells you, and it costs no try.
 خلّص أحجارك أول واحد، أو خلّ مجموع نقاطها أقل ما يمكن.	Be the first to play all your tiles, or keep their total as low as you can.
 أحجارك في جوالك، والتلفزيون يعرض الطاولة وكم حجر مع كل لاعب.	Your tiles are on your phone. The TV shows the table and how many tiles each player has.
@@ -1587,7 +1587,7 @@ tvOS	tvOS
 %s: وش تبي مع بطاقاتك؟	%s: what about your cards?
 رجّع بطاقاتك	Bring your cards back
 بطاقاتك قبل التصميم، بنفس ترتيبها	Your cards from before the design, in the same order
-تخصيص	Customise
+تخصيص	Customize
 التخطيط والخلفية والساعة والتطبيقات والبطاقات	The layout, the background, the clock, the apps and the cards
 رجّع شكلك المعتاد	Back to your usual look
 غيّرت: %s	Changed: %s
@@ -1629,7 +1629,7 @@ tvOS	tvOS
 الأداء	Performance
 الأذان والمؤذن وأذان كل صلاة، والتنبيهات والأدعية، وطريقة حساب المواقيت.	The adhan, the muezzin and each prayer's adhan, the alerts and duas, and how prayer times are worked out.
 إضافة صورك وحذفها، وألبوم صوري، وخلفية الشاشة الرئيسية وصور شاشة التوقف.	Adding and deleting your photos, the My photos album, the home background and the screensaver's photos.
-أشكال جاهزة والتخطيط، والألوان والإضاءة، والبطاقات، والساعة، والتطبيقات.	Presets and layout, colours and lighting, cards, the clock and the apps.
+أشكال جاهزة والتخطيط، والألوان والإضاءة، والبطاقات، والساعة، والتطبيقات.	Presets and layout, colors and lighting, cards, the clock and the apps.
 متى تبدأ، وتصميمها، وما بجانب الساعة، وفتحها بزر الرجوع.	When it starts, its design, what is beside the clock, and opening it with Back.
 واجهة التلفزيون، وشريط التطبيقات والمخفية والأقفال، والأزرار السريعة وأزرار الريموت.	The TV's home, the apps bar, hidden apps and locks, the quick buttons and the remote's buttons.
 الرقابة الأبوية، وتصفية المواقع للعائلة، والجوالات المسموح لها.	Parental controls, family site filtering and the allowed phones.
@@ -1637,7 +1637,7 @@ tvOS	tvOS
 الإصدار والتحديث، وإعداد التلفزيون، وإرسال تقرير، والأداء.	Version and updates, TV setup, sending a report, and performance.
 الأذان والمؤذن والتنبيهات والأدعية	The adhan, muezzin, alerts and duas
 أضف صورك أو احذفها، والخلفيات	Add or delete your photos, and backgrounds
-الأشكال الجاهزة، والألوان، والبطاقات، والساعة	Presets, colours, cards and the clock
+الأشكال الجاهزة، والألوان، والبطاقات، والساعة	Presets, colors, cards and the clock
 متى تبدأ، وما يظهر عليها	When it starts, and what it shows
 شريط التطبيقات والمخفية، والأزرار	The apps bar, hidden apps and buttons
 اللغة والأرقام، والمدينة والطقس	Language and digits, city and weather
@@ -1660,7 +1660,7 @@ tvOS	tvOS
 حادة	Sharp
 ناعمة	Soft
 أنعم	Softer
-الألوان والإضاءة	Colours and lighting
+الألوان والإضاءة	Colors and lighting
 أضف من فلاشة أو التنزيلات	Add from USB or Downloads
 صور من فلاشة USB أو من التنزيلات تُضاف إلى صوري	Photos from a USB stick or Downloads go into My photos
 ريموت	Remote
@@ -1891,13 +1891,13 @@ tvOS	tvOS
 ووش يظهر بجانب الساعة.	What shows beside the clock.
 الإصدار والتحديث والنسخة الاحتياطية.	The version, updates and backup.
 وإرسال تقرير.	Send a report.
-اكتب كلمة، مثل: صوت، لون، مدينة.	Type a word, such as: sound, colour, city.
+اكتب كلمة، مثل: صوت، لون، مدينة.	Type a word, such as: sound, color, city.
 وتوصل للصف على طول.	It takes you straight to the row.
 بطاقة واحدة	1 card
 بطاقتين	2 cards
 %s بطاقات	%s cards
 كل خيارات الشكل	All look options
-الألوان والبطاقات والساعة والتطبيقات.	Colours, cards, clock and apps.
+الألوان والبطاقات والساعة والتطبيقات.	Colors, cards, clock and apps.
 كل خيار لحاله.	Each option on its own.
 كمّلوا بالريموت	Go on with the remote
 كمّلوا بالجوالات	Go on with the phones

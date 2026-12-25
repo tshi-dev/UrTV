@@ -35,8 +35,8 @@ check("sweep3: never cut with «…» (the question is short; a longer notice wr
       "nudgeAsk.setMaxLines(2);" in nudge and "TruncateAt" not in nudge and "nudgeAsk.setEllipsize" not in main and "وين أنت؟ اختر مدينتك عشان الطقس والصلاة" not in main)
 check("sweep3: on the top row, right after the round buttons (16 px at 1080p), its middle on the row's middle, never over the weather line or the clock",
       "static final int NUDGE_CLEAR_PX = 16;" in main and main.count("keepNudgeClear())") == 3
-      and "dx = barLeft ? b[0] + pillBar.getWidth() + gap - n[0] : b[0] - gap - (n[0] + nudge.getWidth());" in main
-      and "dy = b[1] + pillBar.getHeight() / 2f - (n[1] + nudge.getHeight() / 2f);" in main and "dx += Math.min(0f, w[0] - gap - right);" in main)
+      and "dx = barLeft ? b[0] + barW + gap - n[0] : b[0] - gap - (n[0] + nudge.getWidth());" in main and "barW = pillBar.getWidth() * pillBar.getScaleX(), barH = pillBar.getHeight() * pillBar.getScaleY();" in main
+      and "dy = b[1] + barH / 2f - (n[1] + nudge.getHeight() / 2f);" in main and "nudge.getViewTreeObserver().addOnPreDrawListener(() -> { nudgeFollows(); return true; });" in main and "dx += Math.min(0f, w[0] - gap - right);" in main)
 cc = (HOME / "ControlCenter.java").read_text(encoding="utf-8")
 check("sweep2, the control centre: «تخصيص», «شكل اللوحة», «إعادة الترتيب», «تم» are words (no outline at rest), an 8 dp focus fill, never a capsule",
       "static final int WORD_RADIUS = 8;" in cc and "kind == PILL || kind == PRIMARY ? WORD_RADIUS : 12" in cc and "kind == PILL && !f" not in cc

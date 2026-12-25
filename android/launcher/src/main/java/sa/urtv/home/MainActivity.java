@@ -1110,7 +1110,7 @@ public class MainActivity extends Activity {
         scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
         scroll.setFillViewport(true);
         scroll.setOnFocusChangeListener((v, has) -> { if (has) handler.post(this::offScroll); });
-        scroll.setOnScrollChangeListener((v, x, y, ox, oy) -> { if (sideCards != null) sideCards.refit(); if (!scrollGliding) couchAway(y); });   // «كنبة»'s side cards leave with the first screen
+        scroll.setOnScrollChangeListener((v, x, y, ox, oy) -> { if (sideCards != null) sideCards.refit(); if (!scrollGliding) couchAway(y); nudgeAway(y); });   // «كنبة»'s side cards leave with the first screen, the notice strip too
         root.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
 
         content = new LinearLayout(this);
@@ -3581,6 +3581,7 @@ public class MainActivity extends Activity {
         nudge.setVisibility(View.GONE);
         root.addView(nudge, lp(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, dp(30), 0, 0));
         nudge.addOnLayoutChangeListener((nv, n1, n2, n3, n4, n5, n6, n7, n8) -> keepNudgeClear());   // and the weather line's own (where it is made)
+        nudge.getViewTreeObserver().addOnPreDrawListener(() -> { nudgeFollows(); return true; });
     }
 
     /** 4.4 the sweep: px at 1080p between the nudge strip and what stands beside it (the top row of buttons, the weather line under «صباح الخير») */
@@ -3595,6 +3596,27 @@ public class MainActivity extends Activity {
      * The compact strip sits on the top row: right after the row of round buttons (on its end side), its middle on the row's middle, NUDGE_CLEAR_PX
      * from it, at most NUDGE_MAX of the screen wide (a longer notice wraps to two lines), and never over the weather line or the clock beside it.
      */
+    private final int[] nudgeBeside = new int[10], nudgeBesideNow = new int[10];
+
+    /** R-969: the row moves without a new layout too (the home coming in, «tvOS»'s larger button, the page's scroll): the strip goes with it, looked at before each picture while it is shown */
+    private void nudgeFollows() {
+        if (nudge == null || couch != null || nudge.getVisibility() != View.VISIBLE) return;
+        int[] at = new int[2];
+        int i = 0;
+        for (View v : new View[] {pillBar, tv != null ? tv.pill : weatherLine}) {
+            if (v != null) v.getLocationInWindow(at); else at[0] = at[1] = 0;
+            nudgeBesideNow[i++] = at[0];
+            nudgeBesideNow[i++] = at[1];
+            nudgeBesideNow[i++] = v == null || v.getVisibility() != View.VISIBLE ? 0 : Math.round(v.getWidth() * v.getScaleX());
+            nudgeBesideNow[i++] = v == null ? 0 : Math.round(v.getHeight() * v.getScaleY());
+        }
+        nudgeBesideNow[i++] = nudge.getWidth();
+        nudgeBesideNow[i] = nudge.getHeight();
+        if (java.util.Arrays.equals(nudgeBeside, nudgeBesideNow)) return;
+        System.arraycopy(nudgeBesideNow, 0, nudgeBeside, 0, nudgeBeside.length);
+        keepNudgeClear();
+    }
+
     private void keepNudgeClear() {
         if (nudge == null || couch != null) return;   // «كنبة»: a card of the row (CouchHome)
         if (nudge.getTranslationX() != 0f) nudge.setTranslationX(0f);
@@ -3610,9 +3632,10 @@ public class MainActivity extends Activity {
         if (pillBar != null && pillBar.getVisibility() == View.VISIBLE && pillBar.getWidth() > 0) {
             int[] b = new int[2];
             pillBar.getLocationInWindow(b);
-            boolean barLeft = b[0] + pillBar.getWidth() / 2 < screenW / 2;
-            dx = barLeft ? b[0] + pillBar.getWidth() + gap - n[0] : b[0] - gap - (n[0] + nudge.getWidth());
-            dy = b[1] + pillBar.getHeight() / 2f - (n[1] + nudge.getHeight() / 2f);
+            float barW = pillBar.getWidth() * pillBar.getScaleX(), barH = pillBar.getHeight() * pillBar.getScaleY();   // «tvOS» draws it larger than it is laid out
+            boolean barLeft = b[0] + barW / 2 < screenW / 2f;
+            dx = barLeft ? b[0] + barW + gap - n[0] : b[0] - gap - (n[0] + nudge.getWidth());
+            dy = b[1] + barH / 2f - (n[1] + nudge.getHeight() / 2f);
         }
         View words = tv != null ? tv.pill : weatherLine;   // «tvOS»: its own temperature stands there
         if (words != null && words.getVisibility() == View.VISIBLE && words.getWidth() > 0) {   // never over the weather line (nor the clock block it heads)
@@ -3814,7 +3837,6 @@ public class MainActivity extends Activity {
             : m == VersionMismatchRule.HOME_OLDER ? S.t("حدّث الشاشة الرئيسية عشان تعمل مزايا شاشة التوقف الجديدة") : null;
     }
     private boolean cityChosenNow = true;   // from the screensaver's last answer: true when it said nothing, so nobody is asked
-    private boolean couchLeft;   // the notice went back to its bar from «كنبة»: its look again
     private boolean nudgeFocused;   // the bar took the focus once in this run of the home
 
     /**
@@ -3909,6 +3931,17 @@ public class MainActivity extends Activity {
         });
     }
 
+    /** R-969: the strip stands over the first screen only ({@code y}: how far the page is scrolled). Down in the rows it lay over the apps' cards */
+    private boolean nudgeBelow(int y) { return couch == null && y > dp(60); }   // until then it goes up with the top row (nudgeFollows)
+
+    private void nudgeAway(int y) {
+        if (nudge == null || couch != null || nudge.getVisibility() == View.GONE) return;   // «كنبة»: a card of its row
+        int want = nudgeBelow(y) ? View.INVISIBLE : View.VISIBLE;
+        if (nudge.getVisibility() == want) return;
+        nudge.setVisibility(want);
+        wireNudge();   // hidden: the top row's UP leads nowhere; back: to the strip
+    }
+
     /** as the home comes to the front: show or hide the bar; {@code takeFocus} puts the focus on it the first time it appears (after the home has laid out and put its own focus), so OK is all it takes */
     private void updateHomeNudge(boolean takeFocus) {
         if (nudge == null) return;
@@ -3976,8 +4009,7 @@ public class MainActivity extends Activity {
         nudgeCard.setVisibility(noticeFixed ? View.GONE : View.VISIBLE);
         nudgeLater.setVisibility(notice != null ? View.GONE : View.VISIBLE);
         if (couch != null) { nudge.setBackground(null); couch.noticeWords(nudgeAsk, nudgeCard, nudgeLater); }
-        else if (show && !was || show && couchLeft) {
-            couchLeft = false;
+        else if (show) {   // each time: the home may have changed its light since
             GlassStyle.Look l = homeGlass();
             // 4.4 the owner (no pills): ONE glass strip, plain words in it; only the focused choice has a fill (the focus ring), none a capsule
             nudge.setBackground(GlassPaint.fill(this, opaque(l.dialog), NUDGE_RADIUS, l.line));
@@ -3988,7 +4020,7 @@ public class MainActivity extends Activity {
             nudgeLater.setBackground(focusOnly(NUDGE_FOCUS_RADIUS));
             nudgeLater.setTextColor(GlassPaint.focusColors(l.text, l.onFocus));
         }
-        nudge.setVisibility(show ? View.VISIBLE : View.GONE);
+        nudge.setVisibility(!show ? View.GONE : nudgeBelow(scroll == null ? 0 : scroll.getScrollY()) ? View.INVISIBLE : View.VISIBLE);
         if (couch != null) { couch.row(); wireFocus(); }
         else wireNudge();
         if (show && takeFocus && !nudgeFocused && notice == null && !askLite) nudge.post(() -> { if (nudge.getVisibility() == View.VISIBLE && !nudgeFocused) { nudgeFocused = true; nudgeCard.requestFocus(); } });
@@ -5754,7 +5786,7 @@ public class MainActivity extends Activity {
     private void ownLeave(ConfigSnapshot cfg) {
         Bitmap last = stage().picture();
         boolean photo = wallFront.getDrawable() != null;
-        if (couch != null) { couch.shutdown(); couchLeft = true; } else tvLeave();
+        if (couch != null) couch.shutdown(); else tvLeave();
         couch = null;
         tv = null;
         scenesOn = false;
