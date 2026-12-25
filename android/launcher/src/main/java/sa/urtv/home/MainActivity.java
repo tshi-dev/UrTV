@@ -5734,7 +5734,10 @@ public class MainActivity extends Activity {
             return;
         }
         boolean football = homeCard != null && homeCard.isFootball();
+        // R-989: «صورة فقط» says «ولا تحية»: with the big glass clock (new in 4.4) and «التحية والطقس» off, no greeting stands either; the plain clock keeps its short one, as always
+        boolean alone = lastCfg != null && !lastCfg.greetingOn && "glass".equals(lastCfg.homeClock);
         greeting.setVisibility(football ? View.GONE : View.VISIBLE);
+        if (alone) greeting.setVisibility(View.GONE);
         if (football) weatherLine.setVisibility(View.GONE);
     }
 

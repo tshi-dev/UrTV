@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""4.4, the last look at the pages (R-982 to R-988): the report's code, the letters of «تلاوة», the markets' words and dashed line, «صوتياتي»'s sizes,
-the leagues' ticks, the pages with no thin lines, the factory step's title and buttons, the gear of «الوضع البسيط» in the light."""
+"""4.4, the last look at the pages (R-982 to R-989): the report's code, the letters of «تلاوة», the markets' words and dashed line, «صوتياتي»'s sizes,
+the leagues' ticks, the pages with no thin lines, the factory step's title and buttons, the gear of «الوضع البسيط» in the light, no greeting in «صورة فقط»."""
 import re, subprocess, sys, tempfile
 from pathlib import Path
 
@@ -47,6 +47,9 @@ check("R-987: the factory step has the other pages' title font, and its buttons'
       "Wide.big(box);" in fac and "t.setGravity(Gravity.CENTER);" in part(fac, "private TextView button(", "\n    }\n"))
 main, mini = text(HOME / "MainActivity.java"), text(HOME / "HomeMini.java")
 check("R-988: «الوضع البسيط» in the light: the gear stands on a light tile, on the home and in its preview", "CouchPlan.tile(couch.light(), simpleApps > 0)" in main and "CouchPlan.tile(pale, bare)" in mini)
+head = part(main, "private void footballHeader() {", "\n    }\n")
+check("R-989: «صورة فقط» has no greeting: the big glass clock with «التحية والطقس» off; the plain clock keeps its short one",
+      '!lastCfg.greetingOn && "glass".equals(lastCfg.homeClock)' in head and "if (alone) greeting.setVisibility(View.GONE);" in head)
 RUN = """package sa.urtv.home;
 public final class LastPagesRun { public static void main(String[] a) {
   System.out.println("sides " + Report.side(85, 381) + " " + Report.side(85, 608) + " " + Report.side(177, 100));
