@@ -181,7 +181,8 @@ public final class RescueActivity extends Activity {
 
     private void count() {
         String n = String.valueOf(left);
-        if (shut == null) state.setText(left <= 2 ? S.t("نفتح الشاشة الأصلية…") : sa.urtv.home.Digits.of(left > 10 ? S.t("إذا ما ضغطت شي، تفتح الشاشة الأصلية بعد %s ثانية", n) : S.t("إذا ما ضغطت شي، تفتح الشاشة الأصلية بعد %s ثواني", n)));
+        if (shut != null) state.setText(S.t("إذا ما ضغطت شي، نشغّل الشاشة الأصلية ونفتحها"));   // R-1035: it changes something, so it is said; no seconds, turning it on takes its own time
+        else state.setText(left <= 2 ? S.t("نفتح الشاشة الأصلية…") : sa.urtv.home.Digits.of(left > 10 ? S.t("إذا ما ضغطت شي، تفتح الشاشة الأصلية بعد %s ثانية", n) : S.t("إذا ما ضغطت شي، تفتح الشاشة الأصلية بعد %s ثواني", n)));
         handler.removeCallbacks(tick);
         handler.postDelayed(tick, 1_000);
     }
@@ -192,7 +193,7 @@ public final class RescueActivity extends Activity {
         final Context app = getApplicationContext();
         final String off = shut;
         new Thread(() -> {
-            if (off != null && !SetupHook.enableStockHomeStays(app, off)) return;   // R-1035: there is no home to open until this one is on (a dead remote cannot turn it on); not turned on: the page stays
+            if (off != null && !SetupHook.enableStockHomeStays(app, off)) { runOnUiThread(this::waitAlone); return; }   // R-1035: there is no home to open until this one is on (a dead remote cannot turn it on); not turned on (the way there is not ready yet): again after a while, as often as patience() says
             if (starts) HomeState.nobodyCame(app);
             Rescue.aside(app);
             Rescue.openStock(app);
@@ -232,7 +233,6 @@ public final class RescueActivity extends Activity {
             handler.postDelayed(after, LOOK_MS);
             return;
         }
-        if (more) { more = false; rescue(); return; }
         final Context app = getApplicationContext();
         final int mine = asks;
         new Thread(() -> {
@@ -240,6 +240,9 @@ public final class RescueActivity extends Activity {
             runOnUiThread(() -> {
                 if (mine != asks || isDestroyed()) return;
                 shut = off;
+                boolean again = more && off != null;
+                more = false;
+                if (again) { rescue(); return; }   // what had begun by itself did not turn it on: once more, now with Android's question
                 state.setText(off == null ? S.t("إذا ما ظهرت الشاشة الأصلية، اضغط إعدادات الشاشة الرئيسية واخترها.")
                     : S.t("ما قدرنا نشغّلها من هنا. افتح إعدادات التلفزيون، بعدها التطبيقات، واختر %s، واضغط تفعيل. بعدها ارجع لهذي الصفحة واضغط رجّع الشاشة الأصلية.", name));
             });
