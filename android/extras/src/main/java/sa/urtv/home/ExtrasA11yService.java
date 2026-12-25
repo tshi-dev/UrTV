@@ -121,7 +121,7 @@ public class ExtrasA11yService extends AccessibilityService {
         trust.off();
         starting = true;
         early = false;
-        toldOurs = android.os.SystemClock.elapsedRealtime() < TV_START_MS;   // R-1038
+        toldOurs = guess = android.os.SystemClock.elapsedRealtime() < TV_START_MS && !stockPackages.contains(GOOGLE_TV_HOME);   // R-1038
         toldTake = toldFilter = false;
         askTrust(0);   // 4.4: until our home's word came, the key filter, the watch and the catch are off
         awake = screenOn();
@@ -288,6 +288,7 @@ public class ExtrasA11yService extends AccessibilityService {
                 olderYes = older;
                 trusted();
                 if (said) { if (early && mayTake() && watchOn(this) && (wanted(this) || oursChosen())) bringOurs(21); starting = early = false; }
+                if (said && toldOurs && lastPkg != null && stockPackages.contains(lastPkg)) lookLater();   // R-1038: a slow start: the looks were over before this yes came
                 trustLater(said, again);
             });
         }, "extras-trust").start();
@@ -506,6 +507,7 @@ public class ExtrasA11yService extends AccessibilityService {
         if (system(pkg)) return;   // a volume bar or a system dialog over the app: the app in front did not change
         try {   // R-730: as onKeyEvent: anything unexpected ends with this window, never with the service
             boolean keyboard = pinWatch.on() && keyboard(pkg);
+            if (guess && !keyboard) { guess = false; if (android.os.SystemClock.elapsedRealtime() >= TV_START_MS) toldOurs = false; }   // R-1038: hours on HDMI with no window told: then nothing is taken for ours
             if (!keyboard) { lastPkg = pkg; early = false; toldOurs = HomeWatch.toldOurs(toldOurs, pkg, cls, HOME_PKG, SAVER_PKG, stockPackages); }
             String before = prevPkg;   // 4.4 R2g: the app in front before this window (kept in memory only, never logged)
             if (!stockPackages.contains(pkg)) prevPkg = pkg;
@@ -567,11 +569,15 @@ public class ExtrasA11yService extends AccessibilityService {
     private static final Object BROUGHT_LOOK = new Object();
     /**
      * R-705: as far as we were told ours is in front ({@link HomeWatch#toldOurs}). R-1038: at the TV's own start that is where ours belongs: when its own home came up before we could listen, all
-     * we may be told is a window of it without a name, and that starts the looks (R-711). A page of it with a name (Google TV's «who is watching») ends that, as ever.
+     * we may be told is a window of it without a name, and that starts the looks (R-711). Not on a Google TV: it may ask «who is watching» there (a parent's gate too), and that page's name may be
+     * the one that was lost.
      */
     private boolean toldOurs;
+    /** toldOurs is only what we took for granted at the TV's start: the first window we are told of, if it comes soon enough, makes it count */
+    private boolean guess;
     /** we are started this soon after the TV: its own start brought us */
     private static final long TV_START_MS = 180_000;
+    private static final String GOOGLE_TV_HOME = "com.google.android.apps.tv.launcherx";
 
     /** R-702, R-705: ours came to the front, by us or by Android: is it still there a moment later? */
     private void lookLater() {

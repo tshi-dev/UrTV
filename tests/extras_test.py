@@ -160,8 +160,11 @@ check("R-711: a window of the TV's home without a name starts the looks too when
       and "registerActivityLifecycleCallbacks(new Front());" in (ROOT / "android/launcher/src/main/java/sa/urtv/home/HomeApp.java").read_text(encoding="utf-8")
       and "java.util.Arrays.fill(lookBrings, 0);" in watch_src.split("void reset() {")[1].split("\n    }")[0])
 conn = svc[svc.index("    @Override protected void onServiceConnected() {"):].split("\n    }\n")[0]
-check("R-1038: started with the TV itself, ours is taken for the one that belongs in front: a nameless window of the TV's own home, all we may be told when it came up before us, starts the looks; an update of the add-on in the middle of the evening does not",
-      "toldOurs = android.os.SystemClock.elapsedRealtime() < TV_START_MS;" in conn and conn.index("stockPackages = ") < conn.index("toldOurs = ") < conn.index("askTrust(0);") and "TV_START_MS = 180_000;" in svc)
+check("R-1038: started with the TV itself, ours is taken for the one that belongs in front: a nameless window of the TV's own home, all we may be told when it came up before us, starts the looks; an update of the add-on in the middle of the evening does not, nor a Google TV, which may be asking who is watching",
+      "toldOurs = guess = android.os.SystemClock.elapsedRealtime() < TV_START_MS && !stockPackages.contains(GOOGLE_TV_HOME);" in conn and conn.index("stockPackages = ") < conn.index("toldOurs = ") < conn.index("askTrust(0);") and "TV_START_MS = 180_000;" in svc)
+check("R-1038: hours after the start with no window told (the TV stood on HDMI) nothing is taken for ours any more; a slow start whose yes came after the looks is looked at again",
+      svc.index("if (guess && !keyboard) { guess = false; if (android.os.SystemClock.elapsedRealtime() >= TV_START_MS) toldOurs = false; }") < svc.index("toldOurs = HomeWatch.toldOurs(toldOurs, pkg, cls,")
+      and "if (said && toldOurs && lastPkg != null && stockPackages.contains(lastPkg)) lookLater();" in svc[svc.index("private void askTrust(final int again) {"):svc.index("private boolean olderYes;")])
 st = (ROOT / "android/app/src/main/java/sa/urtv/screensaver/SettingsActivity.java").read_text(encoding="utf-8")
 check("R-842: the add-on's row while it is on says so in the settings, and does not throw the person out to the home", 'if (extrasOn()) toast("شغّالة. تطفيها من إعدادات التلفزيون، تسهيل الاستخدام"); else openHome("extras");' in st)
 sys.exit(1 if failed else 0)
