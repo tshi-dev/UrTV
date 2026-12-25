@@ -10,7 +10,7 @@ if(f >= .5 && s > .1 && s < .99) document.querySelector('meta[name=viewport]').c
 </script>
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261225044308">
+<meta name="urtv-build" content="20261225052617">
 <title>شاشة تلفزيونك</title>
 <style>
 @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -918,31 +918,32 @@ html.mpd #mp,html.mpage [hidden]{display:none!important}
 #mp .mpsrc{margin:.06rem 0 .1rem;font-size:.26rem;color:var(--fs)}   
 #mp .fnone,#mp-list .fnone{height:auto;min-height:3.4rem;font-size:.36rem}
 .srcl{white-space:nowrap}
-#mp.mo:after{content:'\25BC';position:absolute;bottom:.1rem;left:0;right:0;text-align:center;font-size:.18rem;line-height:1.2;color:var(--fl)}   
+#mp.mo:after{content:'\25BC';position:absolute;bottom:.1rem;left:0;right:0;text-align:center;font-size:.24rem;line-height:1;color:var(--fs)}   
 #mp.tb{padding-top:.36rem;padding-bottom:.3rem}
 #mp.tb #mp-list{margin-top:.1rem;display:flex;flex-direction:column;background:var(--fbg);border-radius:.3rem;padding:.1rem .18rem}
 #mp.tb section{flex:1 0 auto;display:flex;flex-direction:column}
 #mp.tb h2{padding:.1rem .24rem 0;margin:0}
 #mp-list ul.mpt{flex:1 0 auto;flex-direction:column;flex-wrap:nowrap;margin:0}
-.mpt li{display:flex;align-items:center;flex:1 0 var(--tr,.36rem);max-height:.56rem;padding:0 .24rem;border-radius:.14rem;font-size:.27rem;line-height:1.1;white-space:nowrap}
-.mpt li.th{flex:none;height:.4rem;font-size:.24rem;color:var(--fl)}
+.mpt li{display:flex;align-items:center;flex:1 0 var(--tr,.7rem);max-height:.86rem;padding:0 .24rem;border-radius:.2rem;font-size:.36rem;line-height:1.1;white-space:nowrap}
+.mpt li.th{flex:none;height:.5rem;font-size:.26rem;color:var(--fl);position:sticky;top:0}
 .mpt li.gp{margin-top:.13rem}
-.mpt .rk{width:.5rem;color:var(--fl)}
-.mpt .mv{width:.5rem;font-size:.24rem}
-.mpt .bd{width:.34rem;height:.34rem;margin-block:-.04rem;margin-inline-end:.18rem}
+.mpt .rk{width:.62rem;color:var(--fl)}
+.mpt .mv{width:.56rem;font-size:.26rem}
+.mpt .bd{width:.5rem;height:.5rem;margin-inline-end:.24rem}
 .mpt .bd img{width:100%;height:100%;display:block}
 .mpt .nm{flex:1;min-width:0;display:flex;align-items:baseline}
-.mpt .nm small{font-size:.24rem;font-weight:400;color:var(--fs);margin-inline-start:.16rem}
+.mpt .nm small{font-size:.26rem;font-weight:400;color:var(--fs);margin-inline-start:.16rem}
 .mpt .mine .nm,.mpt .mine .pt,.mpt li.sl{font-weight:500}
-.mpt .c,.mpt .pt{width:1rem;text-align:center;color:var(--fs)}
-.mpt .pt{color:inherit;font-weight:500;font-size:.31rem}
-.mpt .th .c,.mpt .th .pt{color:inherit;font-weight:400;font-size:.24rem}
-.mpt .fo{width:2.3rem;display:flex;justify-content:center;align-items:center}
+.mpt .c,.mpt .pt{width:.82rem;text-align:center;color:var(--fs);font-size:.34rem}
+.mpt .pt{color:inherit;font-weight:500;font-size:.42rem}
+.mpt .th .c,.mpt .th .pt{color:inherit;font-weight:400;font-size:.26rem}
+.mpt .fo{width:2.5rem;display:flex;justify-content:center;align-items:center}
 .mpt .mv.up,.mpr.w{color:var(--fw)}
 .mpt .mv.dn,.mpt .pt.ptl,.mpr.l{color:var(--flo)}
 .mpr.d{color:var(--fl)}
 .mpt.sh li:not(.sl){color:var(--fl)}
-.mpt.sh .c,.mpt.sh .fo{display:none}   
+.mpt .nm.ln{font-size:.29rem}
+.mpt.sh .c,.mpt.sh .fo,.mpt.sh .nm small:not(.mpl){display:none}   
 .mpt.sh li{padding-inline-end:8.5rem}
 #mp.qv #mp-days,#mp.qv #mp-btns{visibility:hidden}
 .mpt.nga .gfa,.mpt.f3 .fo i:nth-child(n+4){display:none}
@@ -952,6 +953,8 @@ html.mpd #mp,html.mpage [hidden]{display:none!important}
 .fdot.w,.fbox.w{background:var(--fw)}
 .fdot.d,.fbox.d{background:var(--fd)}
 .fdot.l,.fbox.l{background:var(--flo)}
+.mpt .fdot,.mpt .fbox{width:.2rem;height:.2rem}
+.mpt .fbox.fbl{width:.38rem;height:.38rem;font-size:.26rem}
 .fbox.fbl{display:inline-flex;align-items:center;justify-content:center;width:.32rem;height:.32rem;border-radius:.07rem;color:#fff;font-size:.24rem;font-weight:500}
 .fbl.w{background:#1B7A4D}.fbl.d{background:#5A606A}.fbl.l{background:#B3261E}
 #mp-qv{position:fixed;top:.36rem;bottom:.3rem;left:.96rem;width:8.2rem;padding:.44rem;border-radius:.32rem;background:var(--dlg);color:var(--fi);font-size:.28rem;overflow:hidden}
@@ -5841,13 +5844,15 @@ u.classList.remove('nga', 'f3');
 const tight = () => [...u.querySelectorAll('li.tr .nm')].some(n => n.clientWidth < n.scrollWidth);
 if(tight()) u.classList.add('nga');
 if(tight()) u.classList.add('f3');
+u.querySelectorAll('li.tr .nm').forEach(n => { n.classList.remove('ln'); if(n.clientWidth < n.scrollWidth) n.classList.add('ln'); });
 });
 const L = document.getElementById('mp-list'), U = L.querySelectorAll('ul.mpt'), rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
 for(let G = L.querySelectorAll('.pg-g p'), i = G.length - 1; i > 0 && L.scrollHeight > L.clientHeight; i--) G[i].remove();
 if(U.length !== 1) return;
 U[0].style.removeProperty('--tr');
-const n = U[0].children.length - 1, over = L.scrollHeight - L.clientHeight, h = .36 - Math.max(0, over) / rem / n - .001;
-if(over > 0 && h > .29) U[0].style.setProperty('--tr', h.toFixed(3) + 'rem');
+if(L.scrollHeight <= L.clientHeight) return;
+const room = (L.clientHeight - (U[0].getBoundingClientRect().top - L.getBoundingClientRect().top + L.scrollTop) - U[0].firstChild.offsetHeight) / rem - .15;
+U[0].style.setProperty('--tr', Math.max(.7, room / Math.max(1, Math.floor(room / .7))).toFixed(3) + 'rem');
 }
 function h2hLine(ev){
 const h = String(ev.idHomeTeam), a = String(ev.idAwayTeam), r = h2hOf(h, a);
@@ -5979,11 +5984,12 @@ const top = L.getBoundingClientRect().top, h = L.clientHeight, els = [...L.query
 els.forEach(x => { if(x.style.visibility) x.style.visibility = ''; });
 const more_ = on => L.parentNode.classList.toggle('mo', on);
 if(L.scrollHeight <= h + 1){ L.scrollTop = 0; return more_(false); }
-const y = x => { const r = x.getBoundingClientRect(); return [r.top - top + L.scrollTop, r.bottom - top + L.scrollTop]; }, th = L.querySelector('.th'), pin = th ? th.offsetHeight : 0;
+const y = x => { const r = x.getBoundingClientRect(); return [r.top - top + L.scrollTop, r.bottom - top + L.scrollTop]; }, th = L.querySelector('.th'), pin = th ? th.offsetHeight + (parseFloat(getComputedStyle(L).paddingTop) || 0) : 0;
 const at = els.map(x => [x].concat(y(x))), f = L.querySelector('[data-r].f') || L.querySelector('[data-r].sl'), lines = [];
 at.forEach(([x, a]) => { const l = lines[lines.length - 1]; if(x.className === 'mpsrc') return; if(l && l.h){ if(x.tagName !== 'H2') l.h = 0; return; } if(!l || a - l.y > 4) lines.push({y: a, h: x.tagName === 'H2'}); });
 let s = Math.max(0, lines.findIndex(l => Math.abs(l.y - pin - L.scrollTop) < 6));
-if(f){ const [a, b] = y(f), i = Math.max(0, lines.length - 1 - lines.slice().reverse().findIndex(l => l.y <= a + 2)); s = Math.min(s, i); while(s < i && b - lines[s].y + pin > h) s++; }
+if(f){ const [a, b] = y(f), i = Math.max(0, lines.length - 1 - lines.slice().reverse().findIndex(l => l.y <= a + 2)), nx = th && lines[i + 1], low_ = nx ? nx.y + b - a : b;
+s = Math.min(s, th ? Math.max(0, i - 1) : i); while(s < i && low_ - lines[s].y + pin > h) s++; }
 else s = 0;
 const want = s ? lines[s].y - pin : 0, more = want + h - L.scrollHeight;
 if(more > 0) L.style.paddingBottom = more + 'px';

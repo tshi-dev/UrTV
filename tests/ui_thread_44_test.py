@@ -143,7 +143,8 @@ check("QA-12: the first-run language choice tells the screensaver on a thread (t
       'new Thread(() -> save(app, v), "setup-lang").start();' in sl and "save(a, v);" not in sl)
 mt = src(HOME / "MatchesActivity.java")
 check("QA-12: «المباريات» finds the freshest page on a thread and loads it when it is here",
-      '"matches-page").start();' in mt and "HomePage.fresh(syncApp, wanted)" in mt and "web.loadUrl(HomePage.fresh(" not in mt)
+      '"matches-page").start();' in mt and "final String url = HomePage.fresh(syncApp, HomeCardChoice.matchesUrl(frag, event) + look);" in mt and "web.loadUrl(HomePage.fresh(" not in mt
+      and mt.index("new Thread(() -> {\n            ConfigSnapshot.expire();") < mt.index("ConfigSnapshot.read(syncApp).fragment") < mt.index('"matches-page").start();'))   # R-976: the follows are read on that thread too
 sh = src(HOME / "setup/SetupHook.java")
 check("QA-13: the setup ledger's files are read on a thread at the home's start and at its return (never in onCreate / onResume)",
       '"setup-home-check").start();' in sh and '"setup-home-up").start();' in sh and "homeUpRunning.compareAndSet(false, true)" in sh

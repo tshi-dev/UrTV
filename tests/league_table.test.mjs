@@ -114,11 +114,17 @@ for (const hash of ['', 'formstyle=boxes', 'formstyle=boxes-letters', 'pagedark=
   check(`focus on a table row and on the words over it (${hash || 'dots'}): a solid block, no outline, border, shadow or scale`, r.every(x => x.outline === 'none' && !x.border && x.shadow === 'none' && x.scale === 'none' && x.solid), JSON.stringify(r));
   await ctx.close();
 }
-{   // the whole table in sight, and its keys: words, words over the table, clubs
+{   // R-977 large rows that scroll (the owner: «no need to show all the 18 at once»), and its keys: words, words over the table, clubs
   const { p, ctx } = await open('teams=' + ID(0), { live: true });
   const st = () => p.evaluate(() => MP.zone + ':' + MP.r);
-  const fit = await p.evaluate(() => { const l = document.getElementById('mp-list').getBoundingClientRect(); return [...document.querySelectorAll('ul.mpt li.tr')].every(li => { const r = li.getBoundingClientRect(); return r.bottom <= l.bottom + 1 && getComputedStyle(li).visibility === 'visible'; }); });
-  check('all 18 rows in sight without a scroll at 1920x1080', fit);
+  const seen = r => p.evaluate(r => { MP.zone = 'rows'; MP.r = r; mpRender(); const l = document.getElementById('mp-list').getBoundingClientRect(), th = document.querySelector('ul.mpt li.th').getBoundingClientRect();
+    const on = [...document.querySelectorAll('ul.mpt li.tr')].filter(li => getComputedStyle(li).visibility === 'visible'), b = on.map(li => li.getBoundingClientRect());
+    return { n: on.map(li => +li.dataset.r), whole: b.every(x => x.top >= th.bottom - 1 && x.bottom <= l.bottom + 1), h: Math.min(...b.map(x => x.height)), px: parseFloat(getComputedStyle(on[0].querySelector('.nm span')).fontSize), head: th.top >= l.top - 1 && th.bottom < b[0].top + 2, more: document.getElementById('mp').classList.contains('mo') }; }, r);
+  const first = await seen(0), mid = await seen(9), end = await seen(17), back = await seen(3);
+  check('the first club: rows of at least 70 px and letters of 36, about ten in sight, a sign that there are more', first.n[0] === 0 && first.n.length >= 9 && first.n.length <= 11 && first.h >= 69 && first.px >= 35.9 && first.whole && first.more, JSON.stringify(first));
+  check('going down: the column heads stay on top, the club before and the one after stay in sight', mid.head && mid.whole && mid.n.includes(8) && mid.n.includes(10) && mid.n[0] > 0, JSON.stringify(mid));
+  check('the last club: whole, at the end, no sign of more; and up again the club before is in sight', end.head && end.whole && end.n[end.n.length - 1] === 17 && !end.more && back.n.includes(2) && back.whole, JSON.stringify([end, back]));
+  await seen(0);
   await p.evaluate(() => { MP.zone = 'days'; mpRender(); });
   await p.keyboard.press('ArrowDown'); const k1 = await st();
   await p.keyboard.press('ArrowDown'); const k2 = await st();

@@ -1,4 +1,4 @@
-const SP_STAMP = 'SPORTS_BUILD:20261225044308:';
+const SP_STAMP = 'SPORTS_BUILD:20261225052617:';
 const SP_COL = {'136013':['#1E4FA1','#FFFFFF'], '136022':['#F7C600','#1B3A8A'], '136018':['#F2C200','#111111'], '137721':['#0A7A3A','#FFFFFF'],
 '136020':['#FFFFFF','#1A1A1A'], '136017':['#0B8A3E','#D4232B'], '136015':['#C8102E','#F2C200'], '136011':['#1D6B3A','#FFFFFF'], '136012':['#F2C200','#2B5BA8'],
 '139080':['#F2C200','#0A7A3A'], '147445':['#111111','#E2001A'], '136014':['#F28C00','#1A1A1A'], '137852':['#E30613','#111111'], '136200':['#E30613','#FFFFFF'],
@@ -440,7 +440,7 @@ const open = parts.some(x => x.games.some(ev => !fbDone(ev, now)));
 const btns = parts.map((x, i) => ({t: x.t, n: x.name, cls: open && i === cur ? 'nw' : '', act: () => { v.part = {s: season, k: x.k}; MP.r = left(x); mpRender(); }}));
 const groups = [{key: 'sch0', name: '', games: p.games, how: mode === 3 ? 3 : 2}];
 if(mode === 4 && /^[rk]/.test(p.k) && !parts.some(x => x.no)) for(let i = at - 1, n = p.games.length; i >= 0 && n < 7 && parts[i].k !== 'qual'; i--){ groups.push({key: 'sch' + groups.length, name: parts[i].name, games: parts[i].games, how: 2}); n += parts[i].games.length; }
-return {focus: left(p), groups, btns, strip: at, cls: p.games.length > 9 ? 'low' : '', part: p};
+return {focus: left(p), groups, btns, strip: at, cls: p.games.length > 9 && p.games.length < 13 ? 'low' : '', part: p};
 }
 const schWait = () => ({groups: [{key: 'sch', games: [], none: FB_W.loading}]});
 function schLeague(v, id, season){
@@ -454,7 +454,7 @@ if(!evs) return null;
 const rows = sp && !sp.cup && String(sp.season) === season && Array.isArray(sp.table) ? sp.table.map(x => String(x.id)) : [], seen = new Map();
 evs.forEach(ev => ['Home', 'Away'].forEach(s => { const t = String(ev['id' + s + 'Team']); if(/^\d+$/.test(t) && !seen.has(t)) seen.set(t, fbNm(ev, s)); }));
 const list = [...seen.entries()].sort((a, b) => a[1].localeCompare(b[1], FB_EN ? 'en' : 'ar'));
-return {cls: list.length > 18 ? 'low' : '', groups: [{key: 'clubs', games: list.map(([t, n]) => { const i = rows.indexOf(t);
+return {cls: 'clb', groups: [{key: 'clubs', games: list.map(([t, n]) => { const i = rows.indexOf(t);
 return mpItem(n, i < 0 ? '' : fw(SCW.ptsAt, ar(i + 1), mpPts(sp.table[i].pts)), () => mpGo({k: 'club', id: t}), t); }), none: FB_W.noData}]};
 }
 function schClub(v, id){
@@ -536,6 +536,10 @@ st.textContent = `
 .pg-y .mpi i{font-size:.24rem;line-height:1.2}
 #mp.pgs .mpi{min-height:2.26rem;padding:0 .36rem;border-radius:.3rem}
 #mp.pgs .mpi .cr{width:1.1rem;height:1.1rem;margin-inline-end:.32rem}
+#mp.clb .mpi{min-height:1.86rem}
+#mp.clb .mpi .cr{width:1rem;height:1rem;margin-inline-end:.3rem}
+#mp.clb .mpi b{font-size:.42rem;font-weight:500}
+#mp.clb .mpi i{font-size:.3rem}
 #mp.pgs .mpi b{font-size:.42rem;font-weight:500}
 #mp.pgs .mpi b.ln{font-size:.34rem}
 #mp.pgs .mpi p{font-size:.28rem;color:var(--fs)}

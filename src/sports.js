@@ -511,7 +511,7 @@ function schView(v, season, parts, mode){
   const groups = [{key: 'sch0', name: '', games: p.games, how: mode === 3 ? 3 : 2}];
   // a cup's last rounds are a game or two: the rounds before them follow, so its road to the final is read on one page
   if(mode === 4 && /^[rk]/.test(p.k) && !parts.some(x => x.no)) for(let i = at - 1, n = p.games.length; i >= 0 && n < 7 && parts[i].k !== 'qual'; i--){ groups.push({key: 'sch' + groups.length, name: parts[i].name, games: parts[i].games, how: 2}); n += parts[i].games.length; }
-  return {focus: left(p), groups, btns, strip: at, cls: p.games.length > 9 ? 'low' : '', part: p};
+  return {focus: left(p), groups, btns, strip: at, cls: p.games.length > 9 && p.games.length < 13 ? 'low' : '', part: p};
 }
 const schWait = () => ({groups: [{key: 'sch', games: [], none: FB_W.loading}]});
 function schLeague(v, id, season){
@@ -526,7 +526,7 @@ function schClubs(id, season, sp){
   const rows = sp && !sp.cup && String(sp.season) === season && Array.isArray(sp.table) ? sp.table.map(x => String(x.id)) : [], seen = new Map();
   evs.forEach(ev => ['Home', 'Away'].forEach(s => { const t = String(ev['id' + s + 'Team']); if(/^\d+$/.test(t) && !seen.has(t)) seen.set(t, fbNm(ev, s)); }));
   const list = [...seen.entries()].sort((a, b) => a[1].localeCompare(b[1], FB_EN ? 'en' : 'ar'));
-  return {cls: list.length > 18 ? 'low' : '', groups: [{key: 'clubs', games: list.map(([t, n]) => { const i = rows.indexOf(t);
+  return {cls: 'clb', groups: [{key: 'clubs', games: list.map(([t, n]) => { const i = rows.indexOf(t);
     return mpItem(n, i < 0 ? '' : fw(SCW.ptsAt, ar(i + 1), mpPts(sp.table[i].pts)), () => mpGo({k: 'club', id: t}), t); }), none: FB_W.noData}]};
 }
 // a club's season: every competition it is in, by month. «2026» of a competition named by one year is the season that starts in it (AFC's 2022),
@@ -616,6 +616,10 @@ function schPhase(id, c){
 .pg-y .mpi i{font-size:.24rem;line-height:1.2}
 #mp.pgs .mpi{min-height:2.26rem;padding:0 .36rem;border-radius:.3rem}
 #mp.pgs .mpi .cr{width:1.1rem;height:1.1rem;margin-inline-end:.32rem}
+#mp.clb .mpi{min-height:1.86rem}
+#mp.clb .mpi .cr{width:1rem;height:1rem;margin-inline-end:.3rem}
+#mp.clb .mpi b{font-size:.42rem;font-weight:500}
+#mp.clb .mpi i{font-size:.3rem}
 #mp.pgs .mpi b{font-size:.42rem;font-weight:500}
 #mp.pgs .mpi b.ln{font-size:.34rem}
 #mp.pgs .mpi p{font-size:.28rem;color:var(--fs)}
