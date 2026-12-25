@@ -77,6 +77,8 @@ def one(tag, main):
         out(f"am start -W -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER -n {HOME_ACT}", 90)
         time.sleep(10)
     saver(f"--es city '{RIYADH}' --es home_panel stocks,verse --es accent teal --es clock24 on --es teams 136013:Al-Hilal --es lang {LANG}")
+    apps = [x.split("|")[0].strip() for x in dock("LIST_APPS").split("\n") if "." in x.split("|")[0]]
+    dock("SET_DOCK", "--es apps " + ",".join(reversed(apps[:3])))   # chosen by the person: the automatic row is by name, and Play Store changes its own name when it updates itself
     out(f"appops set {HOME} REQUEST_INSTALL_PACKAGES allow; appops write-settings")   # the person's one-time «السماح» for this app
     time.sleep(3)
     old, was = facts(), resolves()
