@@ -22,7 +22,7 @@ def check(name, ok, detail=""):
 
 for page in ("src/template.html", "dist/tv.html"):
     s = (ROOT / page).read_text(encoding="utf-8")
-    check(f"{page}: the football widget's focus is a scale and a shadow, no inset ring", ".fbw.f .fbc{transform:scale(1.03);box-shadow:inset 0 1px 0 var(--fhl),0 22px 44px rgba(0,0,0,.42)}" in s
+    check(f"{page}: the football widget's focus is a scale and a shadow, no inset ring", ".fbw.f .fbc{transform:scale(1.03);box-shadow:0 22px 44px rgba(0,0,0,.42)}" in s
           and ".fbw.f .fbc{box-shadow:inset 0 0 0" not in s)
 aa = (H / "AllAppsActivity.java").read_text(encoding="utf-8")
 fit = aa[aa.index("    private void fit(int apps) {"):].split("\n    }\n")[0] if "private void fit(int apps)" in aa else ""

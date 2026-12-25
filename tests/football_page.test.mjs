@@ -189,6 +189,7 @@ const wheel = p => p.$$eval('#mp-btns.st button', l => l.map(x => x.textContent)
   check('football home: every card of the row carries the broadcast mark of a verified, whole, in-season row', await p.$$eval('#fb-row .fmk', m => m.length === 4 && m.every(x => x.textContent === 'ثمانية')));
   check('football home: the row\'s title says they are all on that channel', /كلها على ثمانية/.test(await p.textContent('#fb-row h3')));
   check('football home: text at least 16 px inside each game card', !(await crowded(p, '#fb-row .fcd', 16)).length, (await crowded(p, '#fb-row .fcd', 16)).join(' | '));
+  check('football home: the chosen game is a solid soft white block with dark ink, no ring (R-956)', await p.evaluate(() => { const c = getComputedStyle(document.querySelector('.fcd.sel')); return c.backgroundColor === 'rgb(238, 240, 242)' && c.color === 'rgb(20, 22, 26)' && c.boxShadow === 'none'; }));
   check('football home: the first card is chosen, OK gives its game', await p.evaluate(() => document.querySelector('.fcd.sel').dataset.i === '0' && fbPick() === '1'));
   check('football home: ▶▶ moves on, false at the end', await p.evaluate(() => fbMove(1) && fbMove(1) && fbMove(1) && !fbMove(1) && fbPick() === '4' && fbMove(-1)));
   await shot(p, 'football-home-widgetfocus.png');
