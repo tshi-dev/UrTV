@@ -1,0 +1,26 @@
+# TCL Google TV / Android TV: safe to disable. Telemetry, ads, promos, demos and helpers nobody opens.
+# Measured on three TCL sets (Android 11, 12, 14): about 85-215 MB more free RAM, no feature lost.
+# Apply: optimize/disable.sh optimize/lists/tcl-safe.txt     Undo: optimize/restore.sh optimize/lists/tcl-safe.txt
+# Packages missing on a given TV are simply skipped.
+
+# TCL telemetry and ads (the TCL account and Google's partner setup are on keep.txt since 4.4: the accounts page)
+com.tcl.bi                             # telemetry (over a thousand events a day)
+com.tcl.logkit                         # log collection
+com.tcl.overseasappshow                # preinstalled-app showcase
+com.tcl.messagebox                     # promo pop-ups
+com.tcl.esticker                       # on-screen promo stickers
+com.tcl.exhibit                        # shop demo
+com.tcl.factory.view                   # factory menu
+com.tcl.hotelmenu                      # hotel mode
+com.tcl.useragreement                  # agreement viewer
+com.tcl.notereminder
+com.tcl.repairguide
+com.tcl.ocean.instructions             # e-manual
+com.tcl.initsetup                      # first-run setup (already done)
+com.tcl.copydatatotv
+
+# Google extras
+com.google.android.feedback
+com.google.android.onetimeinitializer
+android.autoinstalls.config.google.gtvpai   # silently installs promoted apps
+com.google.android.backdrop            # Google backdrop screensaver (older sets)
