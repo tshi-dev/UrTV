@@ -458,6 +458,7 @@ public class MarketsActivity extends Activity {
         int ago = MarketData.daysAgo(k.getTimeInMillis(), System.currentTimeMillis(), k.getTimeZone());
         if (ago == 0) return at;
         if (ago == 1) return S.t("أمس %s", at);
+        if (ago < 7 && k.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY) return S.t("الجمعة %s", at);   // the day, not the prayer: its English is «Friday» here, «Jumuah» among the prayers (R-1016)
         return ago < 7 ? S.tv(WEEK[k.get(Calendar.DAY_OF_WEEK) - 1]) + " " + at : S.t("قبل أكثر من أسبوع");
     }
 

@@ -50,6 +50,8 @@ public final class HomeState {
     }
 
     /** our home may take Home and keep it (never throws; not readable = no) */
+    /** nothing was ever tried here: an app and a screensaver beside the TV's own home (R-1018) */
+    public static boolean untried(Context c) { try { return read(c).state == HomeTrust.State.NONE; } catch (RuntimeException e) { return false; } }
     public static boolean mayTake(Context c) { try { return read(c).mayTake(); } catch (RuntimeException e) { return false; } }
 
     /** the line of the problem report (HomeTrust.reportLine), also after a rescue with no adb */

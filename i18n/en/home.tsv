@@ -39,6 +39,7 @@
 اختيار: إيقاف الأذان	OK stops the adhan
 أي زر يوقف الأذان	Any button stops the adhan
 الجمعة	Jumuah
+الجمعة %s	Friday %s
 الأذان	Adhan
 أذان %s	%s adhan
 دقيقتين	2 min
@@ -653,6 +654,8 @@
 متصفح إنترنت يشتغل بالريموت	A web browser you use with the remote
 يشغّل الفيديو والصوت من ذاكرة USB ومن الشبكة	Plays video and audio from a USB stick and from the network
 خلّ تلفزيونك يفتح على UrTV	Make your TV open on UrTV
+تبي تلفزيونك يفتح على UrTV؟	Open your TV on UrTV?
+إيه، خلّه	Yes, do it
 لاحقاً	Later
 تخصيص	Customize
 اختر ما يظهر ورتّبه بالأسهم	Pick what shows and move it with the arrows
