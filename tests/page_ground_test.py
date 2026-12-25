@@ -29,9 +29,10 @@ print("     the pages of the one box:", ", ".join(sorted(box)))
 check("the pages of the one box are found", len(box) >= 14 and "UpdateActivity.java" in box and "setup/SetupActivity.java" in box, sorted(box))
 for n in sorted(box):
     s = src[n]
-    check(f"{n}: the photo is seen round its box", "GlassSource.behindBox(" in s or "Wide.box(this)" in s, re.findall(r".*GlassSource\.\w+\(.*", s)[:3])
+    check(f"{n}: the whole screen is the page, on the photo (R-1017)", "GlassSource.whole(" in s or "Wide.box(this)" in s, re.findall(r".*GlassSource\.\w+\(.*", s)[:3])
     check(f"{n}: never the strong veil, nor a ground painted on a view nobody sees", "GlassSource.page(" not in s and "getBackground()" not in s)
-check("a box of words has a solid face: the light veil round it takes nothing from them", "GlassStyle.over(look.dialog, look.base)" in wide and "GlassSource.behindBox(a, b.page);" in wide)
+check("words on the photo itself have the settings pages' veil; a small question keeps its solid face", "GlassSource.whole(a, b.page);" in wide and "paint(a, root, l, pageScrim(a, l), true);" in glass.split("Look whole(Activity a, View root)")[1][:200]
+      and "Box.make(a, Wide.face(a, look)" in src["Ask.java"] and "GlassStyle.over(look.dialog, look.base)" in wide)
 check("the phone's page: one question in its box, or words on the photo itself, each with its own veil", "if (photo == 1) GlassSource.behindBox(this, ground); else GlassSource.page(this, ground);" in phone)
 app = (ROOT / "android/app/src/main/java/sa/urtv/screensaver/SeenVeil.java").read_text(encoding="utf-8")
 check("both apps have the same rule", app.replace("package sa.urtv.screensaver;", "package sa.urtv.home;") == (H / "SeenVeil.java").read_text(encoding="utf-8"))

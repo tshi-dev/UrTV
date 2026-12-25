@@ -97,9 +97,9 @@ left = {k: [d for d in dark_literals if d in s] for k, s in src.items()}
 left["InstallPlayerActivity"] = [d for d in dark_literals if d in text(HOME / "InstallPlayerActivity.java")]
 check("no screen of the box keeps the old fixed dark colours (they take the look of now, or Theme in the rescue app)", not any(left.values()),
       {k: v for k, v in left.items() if v})
-check("the launcher's install and add-on screens take the look of now (light unless switched), the box as the setup's",
+check("the launcher's install and add-on screens take the look of now (light unless switched), the whole screen as the setup's (R-1017)",
       all("GlassSource.look(this)" in text(HOME / f) for f in ("InstallSaverActivity.java", "ExtrasActivity.java", "InstallPlayerActivity.java"))
-      and all("GlassPaint.fill(this, GlassStyle.over(look.dialog, look.base), Theme.RADIUS_BOX_DP, look.line)" in src[k] for k in ("InstallSaverActivity", "ExtrasActivity")))
+      and all("Box.make(this, null, look.text, look.sub," in src[k] and "GlassSource.whole(this, " in src[k] for k in ("InstallSaverActivity", "ExtrasActivity")))
 check("the rescue app: Theme light (it has no switch), copied in with Box and Compact",
       "sa.urtv.home.Theme.of(sa.urtv.home.Theme.DEFAULT_LIGHT)" in src["RescueActivity"] and "'Theme.java'" in text(ROOT / "android/rescue/build.gradle"))
 

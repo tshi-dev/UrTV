@@ -72,8 +72,8 @@ srcs = {n: text(p) for n, p in SCREENS.items()}
 check("ONE BOX: the setup, update, factory, install, add-on and rescue screens all are a Box (none sets its own window or full-screen column)",
       all("Box.make(" in srcs[n] for n in ("SetupActivity", "UpdateActivity", "FactoryActivity", "InstallSaverActivity", "ExtrasActivity", "RescueActivity"))
       and "WindowColumn" not in srcs["SetupActivity"] and "WINDOW_DP" not in "".join(srcs[n] for n in ("UpdateActivity", "FactoryActivity", "InstallSaverActivity", "ExtrasActivity")))
-check("the box is always as wide as the safe area (Compact.BOX_W_DP) and as low as its words, never taller than the safe area, where they scroll",
-      "new FrameLayout.LayoutParams(width(c), -2, Gravity.CENTER)" in box and "Compact.BOX_W_DP * " in box and "page.setPadding(padX, padY, padX, padY);" in box
+check("R-1017: a page is the whole safe area; a box with a face (a question, the rescue app) as wide as Compact.BOX_W_DP; both as low as their words, never taller than the safe area, where they scroll",
+      "new FrameLayout.LayoutParams(boxBackground == null ? -1 : width(c), -2, Gravity.CENTER)" in box and "Compact.BOX_W_DP * " in box and "page.setPadding(padX, padY, padX, padY);" in box
       and "words.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));" in box and "colLp" not in srcs["SetupActivity"])
 check("the box's title is fixed above the words, which scroll inside it and fade where they go on, with «⌄» while there is more and no thin bar",
       "title.setTextSize(TypedValue.COMPLEX_UNIT_SP, Compact.TITLE_SP);" in box and "scroll.setVerticalScrollBarEnabled(false);" in box and "scroll.setVerticalFadingEdgeEnabled(true);" in box and 'more.setText("⌄");' in box
@@ -125,8 +125,8 @@ check("R-690: whole with large letters: the keypad's «إلغاء», the parenta
 check("R-690: the bar on the home waits while the favourites are arranged (it lay over that mode's own line), and comes back after",
       "if (edit != null) { nudge.setVisibility(View.GONE); return; }" in home and home.index("edit = new FavEdit(row") < home.index("updateHomeNudge(false);   // the bar waits") and "updateHomeNudge(false);   // what the bar had to say comes back" in home)
 check("R-689, R-947: the update's page says which parts have an update, and why when the version is the same", "UpdateText.found(apps, S::tv)" in up and "UpdateText.foundWhy(" in up)
-check("the wide page: one box as wide as the safe area, what it is beside its list, and the list scrolls inside",
-      "new FrameLayout.LayoutParams(Box.width(a), -2, Gravity.CENTER)" in wide and "panel.addView(words, new LinearLayout.LayoutParams(dp(a, headDp), -2));" in wide and "panel.addView(scroll, p);" in wide)
+check("the wide page: the whole safe area with no box round it (R-1017), what it is beside its list, and the list scrolls inside",
+      "root.addView(panel, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));" in wide and "panel.setBackground" not in wide and "panel.addView(words, new LinearLayout.LayoutParams(dp(a, headDp), -2));" in wide and "panel.addView(scroll, p);" in wide)
 for n in ("ParentalActivity", "InputNamesActivity", "DockActivity", "TasksActivity", "TaskReminderActivity", "ReportActivity"):
     check(f"{n}: the wide page with its list beside the words", "Wide.page(this, " in bare[n + ".java"] and "setContentView(page.root);" in bare[n + ".java"])
 for n in ("FamilyDnsActivity", "WatchNextActivity", "BackupActivity", "WhatsNewActivity", "InstallPlayerActivity"):
