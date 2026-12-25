@@ -93,22 +93,33 @@ def by_mouse():
     return good
 
 
+def let_in():
+    """our key among those the TV knows, written again when a start lost it"""
+    subprocess.run(["adb", "root"], capture_output=True, timeout=60)
+    adb("wait-for-device", timeout=60)
+    key_ = open("/tmp/urtvkey.pub").read().split()[0]
+    lost = key_[:60] not in out("cat /data/misc/adb/adb_keys 2> /dev/null")
+    if lost:
+        adb("push", "/tmp/urtvkey.pub", "/data/local/tmp/adb_keys")
+        out("(echo; cat /data/local/tmp/adb_keys; echo) >> /data/misc/adb/adb_keys; chown system:shell /data/misc/adb/adb_keys; chmod 640 /data/misc/adb/adb_keys; rm /data/local/tmp/adb*key*")
+    subprocess.run(["adb", "unroot"], capture_output=True, timeout=60)
+    time.sleep(6)
+    adb("wait-for-device", timeout=60)
+    return lost
+
+
 def known_key():
     """as after 4.3.8's setup on the TV itself: the app has a key and the TV said «always allow» to it"""
     k = "/tmp/urtvkey"
     subprocess.run(f"rm -f {k}*; adb keygen {k} && openssl pkcs8 -topk8 -nocrypt -in {k} -outform DER -out {k}.priv && openssl rsa -in {k} -pubout -outform DER -out {k}.spki", shell=True, capture_output=True, timeout=60)
     said = d.own_adb()
-    for f, n in ((k + ".priv", "adbkey"), (k + ".spki", "adbkey.pub"), (k + ".pub", "adb_keys")):
+    for f, n in ((k + ".priv", "adbkey"), (k + ".spki", "adbkey.pub")):
         adb("push", f, "/data/local/tmp/" + n)
     out("chmod 644 /data/local/tmp/adbkey /data/local/tmp/adbkey.pub")
     for n in ("adbkey", "adbkey.pub"):
         out(f"run-as {HOME} sh -c 'mkdir -p files; cat /data/local/tmp/{n} > files/{n}'")
-    subprocess.run(["adb", "root"], capture_output=True, timeout=60)
-    adb("wait-for-device", timeout=60)
-    out("(echo; cat /data/local/tmp/adb_keys; echo) >> /data/misc/adb/adb_keys; chown system:shell /data/misc/adb/adb_keys; chmod 640 /data/misc/adb/adb_keys; rm /data/local/tmp/adb*key*")
-    subprocess.run(["adb", "unroot"], capture_output=True, timeout=60)
-    time.sleep(6)
-    adb("wait-for-device", timeout=60)
+    let_in()
+    STATE["each_start"] = let_in   # Android 13 keeps a list of its own (a key its question let in is there: seen, it is known after a restart) and forgot the line we wrote
     if STATE.get("bridge"):
         import adbbridge
         adbbridge.up()

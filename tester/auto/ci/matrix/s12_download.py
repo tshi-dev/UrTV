@@ -192,8 +192,11 @@ def do_trial(secs=600):
     return trust()[0], f"no end in {secs} s, {done}, {front()}"
 
 
+OURS = (HOME + "/.MainActivity", HOME + "/.HomeTile", SAVER + "/.StartActivity")   # our home (HomeTile: the same page, opened by its tile's name), or our welcome over it until the person went through it
+
+
 def ours_in_front(secs=20):
-    ours = (HOME + "/.MainActivity", SAVER + "/.StartActivity")   # our home, or our welcome over it until the person went through it
+    ours = OURS
     t = time.monotonic()
     while time.monotonic() - t < secs and not front().startswith(ours):
         time.sleep(1)
@@ -239,7 +242,7 @@ def restart(tag):
     ok, f = ours_in_front(90)
     time.sleep(40)   # what our boot receivers do, and the TV's own home, have had their time
     f = front()
-    ok = f.startswith((HOME + "/.MainActivity", SAVER + "/.StartActivity"))
+    ok = f.startswith(OURS)
     maker = STATE.get("factory") and "boot" in STATE["factory"]["habit"] and f.startswith(STATE["factory"]["home"])   # this maker opens its own home by itself after a start: the Home key has to bring ours (stays)
     chooser = ".profile.chooser." in f and holder() == HOME   # Google TV asks who is watching after a start (a parent's gate too, so ours does not cover it): one press of Home from there has to bring ours
     if chooser:
