@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «إضافات تلفزيونك» (UrTV Extras, 4.3.3): the optional add-on with the one accessibility service the home no longer has (ExtrasA11yService). No internet, no
+     screen of its own: the person installs it from the home's offer («إضافات تلفزيونك») and turns its service on in the TV's accessibility settings. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- the home and the add-on call each other's provider only with this; signature: only an app signed with our key holds it (both declare it) -->
+    <permission android:name="sa.urtv.permission.EXTRAS" android:protectionLevel="signature" />
+    <uses-permission android:name="sa.urtv.permission.EXTRAS" />
+
+    <!-- 4.4 «فوق تطبيق آخر»: the corner notice over another app (the kick-off alert, «تنبيه الإقامة») is drawn here, not by the home (Play Protect). Off until the person
+         allows «الظهور فوق التطبيقات» for this app (the TV's screen, or `optimize/dock.sh overlay on`); the window takes no focus and no touch -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- 4.4 beta 3, wireless debugging: the TLS connection to this TV's own adbd and its service discovery (NSD) on the local network; nothing goes outside the TV -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Android 11+: what it may see. The home (to call it and to bring it back), the HOME answerers (the watch, the Settings key), the settings it opens -->
+    <queries>
+        <package android:name="sa.urtv.home" />
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.HOME" /></intent>
+        <intent><action android:name="android.settings.SETTINGS" /></intent>
+        <intent><action android:name="android.app.action.TOGGLE_NOTIFICATION_HANDLER_PANEL" /></intent>
+        <intent><action android:name="android.intent.action.SEARCH" /></intent>
+        <!-- «أزرار الريموت»: the app a remote button was given, opened by its launcher entry -->
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_extras"
+        android:banner="@drawable/banner">
+
+        <!-- R-500: directBootAware, so a locked boot binds it (Android 11 skipped it and wrote accessibility_enabled=0; a TCL never bound it after); it reads
+             nothing until the unlock (ExtrasA11yService.onServiceConnected) -->
+        <service
+            android:name="sa.urtv.home.ExtrasA11yService"
+            android:directBootAware="true"
+            android:exported="true"
+            android:label="@string/service_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/extras_service" />
+        </service>
+
+        <!-- beta 2: this add-on's own update asks the home to bind its service again at once (ExtrasReplaced); only the system sends MY_PACKAGE_REPLACED -->
+        <receiver
+            android:name="sa.urtv.home.ExtrasReplaced"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <provider
+            android:name="sa.urtv.home.ExtrasCallProvider"
+            android:authorities="sa.urtv.extras.bridge"
+            android:exported="true"
+            android:permission="sa.urtv.permission.EXTRAS" />
+    </application>
+</manifest>

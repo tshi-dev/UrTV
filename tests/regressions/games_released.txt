@@ -1,0 +1,27 @@
+# Every game of android/app/.../GameRegistry.java and its release (tests/regressions/games_release_test.py).
+# id | released in | note
+# A game ready in the registry but not «released» here never reaches master: the release gate (android.yml → regressions.yml, release: true)
+# fails on it. «pending» = on next for testing, waiting for the owner's OK (docs/dev/RELEASE.md, step 5); the owner's OK turns it into
+# the version. Unreleased games, designs and content live in the private repositories, never here first.
+quiz | 4.3 | «الأسرع»
+khanat | 4.3 | «خمس خانات»
+missing-word | 4.3 | «الكلمة المفقودة»
+odd-one | 4.3 | «واحد مو معنا»
+charades | 4.3 | «بدون كلام»
+letter-hive | 4.3 | «خلية الحروف»
+word5 | 4.3 | «خمّن الكلمة»
+domino | 4.3 | «دومينو»
+forehead | 4.4 | the owner's OK, 23 Dec 2026
+author | 4.4 | the owner's OK, 23 Dec 2026
+closest | 4.4 | the owner's OK, 23 Dec 2026
+liar | 4.4 | the owner's OK, 23 Dec 2026
+emoji | 4.4 | the owner's OK, 23 Dec 2026
+link | 4.4 | the owner's OK, 23 Dec 2026
+night | 4.4 | the owner's OK, 23 Dec 2026
+draw | 4.4 | the owner's OK, 23 Dec 2026
+quran-verse | 4.4 | the owner's OK, 23 Dec 2026
+reciter | 4.4 | the owner's OK, 23 Dec 2026
+who-said | 4.4 | the owner's OK, 23 Dec 2026; its 149 sayings read by a second checker
+maths | 4.4 | the owner's OK, 23 Dec 2026
+logic | 4.4 | the owner's OK, 23 Dec 2026
+packs | always | «حزم المحتوى»: not a game, the packs screen (the owner, 18 Nov)

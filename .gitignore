@@ -1,0 +1,39 @@
+*.apk
+__pycache__/
+node_modules
+android/.gradle/
+android/build/
+android/*/build/
+android/local.properties
+optimize/venv/
+optimize/adbkey/
+optimize/.tv_host
+optimize/backup-*.txt
+optimize/run/
+optimize/.prefetch/
+optimize/run-*/
+optimize/lists/mine.txt
+*.p12
+*.jks
+*.keystore
+# the PIN recovery record (AGENTS.md, «PIN recovery»): only the maintainer's machine has it
+android/pin-recovery.local
+
+# written when the CI tools in .github/tools are run locally (the workflows push these to data-* branches)
+/teams/
+/hadith/
+/verses/
+/unsplash/
+/quran-verify/
+
+# Thmanyah: its licence allows the files only inside a built product, so they come from the private
+# tshi-dev/urtv-fonts repo at build time (CI), never from here; urtv.html inlines them, so it is not committed either
+assets/fonts/Thmanyah*.woff2
+android/launcher/src/main/assets/fonts/Thmanyah*.otf
+dist/urtv.html
+.fonts-private/
+
+# the LG / Samsung packages (ports/webos/build.py, ports/tizen/build.py) and what the tests extract from them
+/UrTV-webos.ipk
+/UrTV-tizen.wgt
+/out/

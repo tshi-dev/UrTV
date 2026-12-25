@@ -1,0 +1,147 @@
+name: Probe 44
+on:
+  push:
+    branches: ['test/44-probe-*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: probe-44-3
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # Thmanyah comes from the private fonts repository, as in auto-round.yml: built in, never committed
+      - uses: actions/checkout@v4
+        with:
+          repository: tshi-dev/urtv-fonts
+          token: ${{ secrets.FONTS_TOKEN }}
+          path: .fonts-private
+          persist-credentials: false
+      - name: Private fonts
+        run: |
+          for d in .; do
+            cp .fonts-private/web/*.woff2 "$d/assets/fonts/"
+            mkdir -p "$d/android/launcher/src/main/assets/fonts"
+            cp .fonts-private/android/*.otf "$d/android/launcher/src/main/assets/fonts/"
+          done
+          rm -rf .fonts-private
+      # a fake TV's plays must never reach the real counter (docs/COUNTS.md): this build gets an address that does not exist
+      - name: No counting from fake TVs
+        run: |
+          f=android/app/src/main/java/sa/urtv/screensaver/Counts.java
+          sed -i 's#https://c\.zadhm\.com#https://counts.invalid#' "$f"
+          grep -q 'HOST = "https://counts.invalid"' "$f"
+          r=android/launcher/src/main/java/sa/urtv/home/setup/ProblemSender.java
+          sed -i 's#https://c\.zadhm\.com#https://counts.invalid#' "$r"
+          grep -q 'URL = "https://counts.invalid/r"' "$r"
+          ! grep -rn 'c\.zadhm\.com' android/app/src/main/java android/launcher/src/main/java --include=*.java | grep -vE ':[0-9]+: *(\*|//|/\*)'
+      # signed with this run's debug key, so the released files could never go over them: the setup fetches this run's own screensaver and add-on from the machine the emulator runs on
+      - name: This run's files in the setup
+        run: |
+          j=android/launcher/src/main/java/sa/urtv/home
+          sed -i 's#RELEASES = "https://github.com/tshi-dev/UrTV/releases/download/"#RELEASES = "http://10.0.2.2:8123/rel/"#' $j/phone/UpdateRules.java
+          grep -q 'RELEASES = "http://10.0.2.2:8123/rel/"' $j/phone/UpdateRules.java
+          sed -i 's# || !con.getURL().getProtocol().equals("https")##' $j/setup/SetupApks.java
+          ! grep -q 'getProtocol' $j/setup/SetupApks.java
+          n=android/launcher/src/main/res/xml/network_security_config.xml
+          sed -i 's#<base-config cleartextTrafficPermitted="false" />#<base-config cleartextTrafficPermitted="false" /><domain-config cleartextTrafficPermitted="true"><domain includeSubdomains="false">10.0.2.2</domain></domain-config>#' $n
+          grep -q '10.0.2.2' $n
+      # Android 10 and later let the test open no private screen from outside: in this build alone, which nobody installs, the game screens answer to it
+      - name: The game screens open for the test
+        run: python3 tester/auto/ci/matrix/open_games.py
+      - name: Build the pages
+        run: |
+          python3 src/build.py
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
+      # one machine, so one debug key signs both; the older number first, as on a real TV. Maven Central answers 429 now and then: asked again
+      - name: Build the debug APKs
+        env:
+          URTV_BRANCH: ${{ github.ref_name }}
+        run: |
+          mkdir -p apks
+          again() { for t in 1 2 3 4 5; do "$@" && return 0; echo "try $t failed"; sleep $((t * 45)); done; return 1; }
+          GITHUB_RUN_NUMBER=900 again gradle -p android :app:assembleDebug :launcher:assembleDebug --no-daemon
+          cp android/app/build/outputs/apk/debug/app-debug.apk android/launcher/build/outputs/apk/debug/launcher-debug.apk apks/
+          GITHUB_RUN_NUMBER=900 again gradle -p android :extras:assembleDebug --no-daemon && cp android/extras/build/outputs/apk/debug/extras-debug.apk apks/
+          bash tester/auto/ci/matrix/downloader/build.sh apks/downloader.apk
+          ls -l apks
+      - uses: actions/cache/save@v4
+        with:
+          path: apks
+          key: probe-apks-${{ github.run_id }}
+
+  tv:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 85
+    strategy:
+      fail-fast: false
+      max-parallel: 14   # the live feeds use the same runners
+      matrix:
+        include:
+          - {api: 26, target: android-tv, ram: 1024, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: 'why', app: new, gpu: swiftshader_indirect, factory: ''}
+          - {api: 26, target: android-tv, ram: 1024, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: 'vary', app: new, gpu: swiftshader_indirect, factory: ''}
+          - {api: 28, target: android-tv, ram: 1024, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: 'why', app: new, gpu: swiftshader_indirect, factory: ''}
+          - {api: 28, target: android-tv, ram: 1024, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: 'vary', app: new, gpu: swiftshader_indirect, factory: ''}
+    env:
+      CELL: api${{ matrix.api }}-${{ matrix.target }}-${{ matrix.ram }}-${{ matrix.screen }}-${{ matrix.lang }}-font${{ matrix.font }}-${{ matrix.cores }}c-${{ matrix.app }}-${{ matrix.gpu }}-${{ matrix.only }}${{ matrix.factory && '-factory-' }}${{ matrix.factory }}
+      CELL_LANG: ${{ matrix.lang }}
+      CELL_FONT: ${{ matrix.font }}
+      CELL_ONLY: ${{ matrix.only }}
+      CELL_FACTORY: ${{ matrix.factory }}
+      CELL_BUILD: ${{ matrix.app }}
+      OUT: matrix-out
+      APKS: apks
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@v4
+        with:
+          path: apks
+          key: probe-apks-${{ github.run_id }}
+          fail-on-cache-miss: true
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: The scenarios
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86
+          profile: ${{ matrix.screen }}
+          ram-size: ${{ matrix.ram }}M
+          cores: ${{ matrix.cores }}
+          disable-animations: false
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: python3 fix4/${{ matrix.only }}.py
+      - name: The table
+        if: always()
+        run: cat matrix-out/results.tsv >> "$GITHUB_STEP_SUMMARY" || echo "no report"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ env.CELL }}
+          path: |
+            matrix-out
+            out
+          retention-days: 7

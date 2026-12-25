@@ -1,0 +1,277 @@
+# Phase 4: the phone page (android/launcher/src/main/assets/phone/index.html → index.en.html, src/phone_en.py)
+# arabic<TAB>english, one per line, as docs/ENGLISH.md says. tests/i18n_test.py checks every entry.
+# In the order the page has them. «تلفزيونك» is Your TV, «شاشة تلفزيونك» the Your TV Screen app (as page.tsv); the accessibility service, whose
+# Android label stays Arabic, is “UrTV Extras” (as home.tsv). The counts are English in src/phone_en.py (nn: [one, two, few] → one
+# or few); what the hook cannot see or a table cannot say (word order, the left-to-right style, the language link) is its EN_CODE: the
+# entries of the code it replaces («بقي », «وضع الأطفال: ») are here for completeness and never reach the page.
+تحكم من الجوال	Phone control
+مفعّل	On
+متوقف	Off
+اكتب الرمز الظاهر على التلفزيون.	Type the code shown on the TV.
+الرمز (٦ أرقام)	Code (6 digits)
+اتصال	Connect
+التلفزيون	TV
+متصل	Connected
+أوقف الأذان الآن	Stop the adhan
+أعلى	Up
+يسار	Left
+اختيار	OK
+يمين	Right
+أسفل	Down
+اسحب للتحريك، المس للاختيار، أبقِ الإصبع للتكرار	Swipe to move, tap to select, hold to repeat
+رجوع	Back
+الرئيسية	Home
+تشغيل/إيقاف	Play/Pause
+رفع الصوت	Volume up
+صوت +	Vol +
+كتم	Mute
+خفض الصوت	Volume down
+صوت −	Vol −
+اكتب على التلفزيون…	Type on the TV…
+أرسل	Send
+استبدال	Replace
+إضافة	Add
+بحث	Search
+فعّل إضافات تلفزيونك من إعدادات التلفزيون عشان تكتب في التطبيقات الثانية	To type in other apps, turn on UrTV Extras in the TV’s settings
+الإعدادات ← تسهيل الاستخدام ← إضافات تلفزيونك	Settings → Accessibility → UrTV Extras
+وين يروح النص؟	Where does the text go?
+النص ينكتب في الخانة المفتوحة، وإذا كانت شاشة المهام مفتوحة ينضاف كمهمة. وفي التطبيقات الثانية ينكتب بعد ما تفعّل خدمة تسهيل الاستخدام. بدونها أندرويد ما يخلّي تطبيق يكتب داخل تطبيق ثاني، فننسخ النص على التلفزيون.	It goes into the open text box, or becomes a task when Tasks is open. In other apps it is typed once you turn on the accessibility service. Without it Android doesn’t let one app type into another, so we copy the text on the TV.
+ابحث في تطبيقات التلفزيون	Search TV apps
+المفضلة	Favorites
+بنفس ترتيب التلفزيون	Same order as the TV
+من تلفزيونك	From Your TV
+المقفل بالرقم السري يطلب الرقم السري على التلفزيون نفسه.	Locked apps ask for the PIN on the TV itself.
+التلاوة	Recitation
+السابقة	Previous
+إيقاف مؤقت	Pause
+التالية	Next
+إيقاف	Off
+القارئ والسورة	Reciter and surah
+تشغيل	Turn on
+مؤقت النوم للتلاوة	Recitation sleep timer
+بدون	None
+١٥ دقيقة	15 min
+٣٠ دقيقة	30 min
+٦٠ دقيقة	60 min
+٩٠ دقيقة	90 min
+الأذان القادم	Next adhan
+شاشة التوقف	Screensaver
+شغّل شاشة التوقف الآن	Start the screensaver
+تبدأ تلقائيًا بعد	Starts by itself after
+مؤقت النوم	Sleep timer
+إلغاء	Cancel
+إعدادات سريعة	Quick settings
+الوضع الفاتح	Light mode
+المدينة	City
+ابحث عن مدينة	Search for a city
+بطاقات الشاشة الرئيسية	Home screen cards
+حفظ البطاقات	Save cards
+الأذان	Adhan
+الأذان في أوقات الصلاة	Adhan at prayer times
+مؤذن الفجر	Fajr muezzin
+أذان مختصر	Short adhan
+إيقاف الأذان بأي زر	Any button stops the adhan
+مستوى صوت الأذان:	Adhan volume:
+تحديث تلفزيونك	Update Your TV
+ننزّل التحديث ونتأكد منه، وأنت تثبّته بالريموت.	We download the update and check it; you install it with the remote.
+افحص التحديث	Check for updates
+ثبّت	Install
+الرقابة الأبوية	Parental controls
+للعرض بس، والتغيير من التلفزيون نفسه.	View only. Change these on the TV itself.
+الجوالات المتصلة	Connected phones
+قطع الاتصال	Disconnect
+اكتب الرقم السري.	Enter the PIN.
+الرقم السري	PIN
+تأكيد	Confirm
+الوضع الداكن	Dark mode
+التحكم في التطبيقات الثانية متوقف: خدمة تلفزيونك مفعّلة لكن التلفزيون أوقفها بعد التحديث. أعد تشغيل التلفزيون مرة.	Control of other apps is stopped: the Your TV service is on, but the TV stopped it after the update. Restart the TV once.
+فيه تطبيق ثاني على الشاشة: فعّل إضافات تلفزيونك من تسهيل الاستخدام في التلفزيون عشان توصله الأزرار. الصوت وتشغيل/إيقاف تشتغل دايم.	Another app is on screen: turn on UrTV Extras in the TV’s accessibility settings so the buttons reach it. Volume and Play/Pause always work.
+ما قدرنا نحرك التركيز أو نضغط في هذا التطبيق الآن. جرّب رجوع أو افتح ما تريد بريموت التلفزيون.	We couldn’t move or press in this app just now. Try Back, or use the TV remote.
+شاشة السماح ما تتحرك من الجوال، استخدم الريموت.	The permission screen can’t be used from the phone. Use the remote.
+ما ضبطت.	That didn’t work.
+التلفزيون ما قبلها.	The TV didn’t accept it.
+حدّث تطبيق شاشة تلفزيونك على التلفزيون.	Update the Your TV Screen app on the TV.
+التلفزيون ما حفظ البطاقات. أعد المحاولة، وإن تكرر حدّث تطبيق شاشة تلفزيونك.	The TV didn’t save the cards. Try again, and if it happens again, update the Your TV Screen app.
+اكتب الرقم السري أولًا.	Enter the PIN first.
+الرقم السري غير صحيح.	Wrong PIN.
+شوي شوي، طلبات كثيرة.	Slow down: too many requests.
+انتهت الجلسة.	Session ended.
+طلب غير مقبول.	Request not accepted.
+هناك طلب آخر ينتظر موافقة التلفزيون.	Another request is waiting for the TV.
+الرمز غلط أو انتهى.	Wrong or expired code.
+وقف التحكم: محاولات غلط كثيرة.	Control stopped after too many wrong tries.
+ما وجد التلفزيون هذا التطبيق.	The TV couldn’t find this app.
+انكتب النص.	Typed into the field.
+انضاف النص كمهمة.	Added as a task.
+نسخنا النص على التلفزيون (ما فيه خانة كتابة مفتوحة في شاشاتنا).	We copied the text on the TV (no text box is open on our screens).
+فُتح على التلفزيون	Opened on the TV
+اكتب الرقم السري على التلفزيون	Enter the PIN on the TV
+ما فيه أذان الحين.	No adhan is playing.
+تمت الكتابة في التطبيق	Typed in the app
+فتحنا البحث في التطبيق بكلماتك	Searched the app for your words
+التطبيق اللي قدامك ما فيه خانة نقدر نكتب فيها. نسخنا النص على التلفزيون، وألصقه من داخل التطبيق لو تقدر.	This app has no field we can type in. We copied the text on the TV: paste it in the app if you can.
+تمت الكتابة، والبحث يحتاج أندرويد ١١ أو أحدث	Typed. Search needs Android 11 or later
+تم الحفظ.	Saved.
+أُرسل.	Sent.
+جاري الفحص…	Checking…
+تلفزيونك محدّث.	Your TV is up to date.
+فيه تحديث جديد.	An update is available.
+فيه تحديث جديد. اضغط ثبّت وينزّله التلفزيون ويفحصه.	An update is available. Press Install and the TV downloads and checks it.
+ننزّله ونتأكد من توقيعه…	Downloading and checking the signature…
+أكّد التثبيت على التلفزيون بالريموت.	Confirm the install on the TV with the remote.
+تم التحديث.	Updated.
+تعذّر التحديث.	Update failed.
+ما فيه إنترنت، أو الملف مو موجود.	No internet, or the file isn’t there.
+انرفض: توقيع الملف غير توقيع التطبيق المثبّت.	Refused: the file’s signature differs from the installed app’s.
+رُفض: الملف ليس للتطبيق المطلوب.	Refused: the file is for another app.
+انرفض: الملف أو التطبيق ما له توقيع نقارنه.	Refused: the file or the app has no signature to compare.
+رُفض: تعذّرت قراءة الملف.	Refused: the file can’t be read.
+اسمح لتطبيق تلفزيونك بالتثبيت من إعدادات التلفزيون وجرّب مرة ثانية.	Allow Your TV to install apps in the TV’s settings, then try again.
+التحديث من التلفزيون ما يشتغل على هذا الجهاز. اطلب من مساعد الذكاء الاصطناعي على جهازك: حدّث تلفزيوني (github.com/tshi-dev/UrTV)	Updating from the TV doesn’t work on this device. Ask the AI assistant on your computer: update my TV (github.com/tshi-dev/UrTV)
+ما تم التحديث. اطلب من مساعد الذكاء الاصطناعي على جهازك: حدّث تلفزيوني (github.com/tshi-dev/UrTV)	The update didn’t finish. Ask the AI assistant on your computer: update my TV (github.com/tshi-dev/UrTV)
+ألغيت التثبيت على التلفزيون.	You canceled the install on the TV.
+رفض مثبّت أندرويد الملف.	Android’s installer refused the file.
+المساحة ما تكفي.	Not enough storage.
+تعذّر تنزيل ملف التحديث.	Couldn’t download the update file.
+صار خطأ وقت التحديث.	Something went wrong during the update.
+التلفزيون غير متصل بالواي فاي أو الإيثرنت.	The TV isn’t on Wi-Fi or Ethernet.
+نظام التلفزيون يمنع التثبيت.	The TV’s system blocks installs.
+يتعارض مع نسخة مثبّتة.	It conflicts with an installed version.
+لا يناسب هذا الجهاز.	Not compatible with this device.
+تعذّر حفظ سجل التحديث.	Couldn’t save the update record.
+ما أقدر أكتب في هذا التطبيق	Can’t type in this app
+التطبيق الأمامي مقفول بالرقم السري، افتحه على التلفزيون أولاً	The app on screen is PIN-locked. Unlock it on the TV first
+ما أكتب في حقل كلمة المرور	Won’t type into a password field
+ما نجحت الكتابة.	Typing didn’t work.
+المهام	Tasks
+المصادر	Inputs
+الإعدادات	Settings
+تلاوة وأذان	Quran and Adhan
+ساعة	hour
+ساعتين	2 hours
+ساعات	hours
+دقيقة	min
+دقيقتين	2 min
+دقائق	min
+أقل من دقيقة	under a minute
+\u0020و\u0020	,\u0020
+انتهت الجلسة. امسح الرمز من جديد.	Session ended. Scan the code again.
+جاري الاتصال…	Connecting…
+ننتظر موافقتك: اضغط سماح بالريموت.	Waiting for your OK: press Allow on the remote.
+خلص الوقت.	Time ran out.
+رفض التلفزيون الطلب.	The TV said no.
+عدد الجوالات المتصلة وصل حدّه.	Too many phones are connected.
+انتهى الطلب.	The request expired.
+الرمز ٦ أرقام.	The code has 6 digits.
+الريموت	Remote
+التطبيقات	Apps
+يعمل الآن	Now playing
+إذاعة القرآن الكريم	Quran Radio
+الأذان يُرفع	Adhan playing
+سورة\u0020	Surah\u0020
+تلاوة	Recitation
+بقي\u0020	Time left:\u0020
+الأسهم والاختيار والرجوع والرئيسية تعمل في التطبيق الذي أمامك	Arrows, OK, Back and Home work in the app on screen
+الرجوع والرئيسية تعمل في كل التطبيقات؛ الأسهم والاختيار تحتاج أندرويد ١٣ أو خدمة إضافات تلفزيونك	Back and Home work in every app. Arrows and OK need Android 13 or the UrTV Extras service
+فيه تطبيق ثاني على الشاشة. فعّل إضافات تلفزيونك (الإعدادات ← تسهيل الاستخدام) عشان تشتغل فيه الأسهم والاختيار والرجوع والرئيسية. الصوت وتشغيل/إيقاف تشتغل دايم.	Another app is on screen. Turn on UrTV Extras (Settings → Accessibility) so the arrows, OK, Back and Home work in it. Volume and Play/Pause always work.
+الأذان الآن	Adhan now
+على التلفزيون الآن	On the TV now
+بث مباشر	Live
+يُتلى الآن على التلفزيون	Playing on the TV
+لا شيء يُشغَّل	Nothing playing
+يعمل	On
+متوقف مؤقتًا	Paused
+اختر القارئ والسورة ثم اضغط تشغيل.	Pick a reciter and a surah, then press Play.
+استئناف	Resume
+ما نعرف وقت الأذان الجاي للحين.	We don’t know the next adhan time yet.
+بعد\u0020	In\u0020
+ينتهي بعد\u0020	Ends in\u0020
+المؤقت متوقف.	The timer is off.
+إصدار تلفزيونك:\u0020	Your TV version:\u0020
+الجوالات المتصلة:\u0020	Connected phones:\u0020
+المدينة الحالية:\u0020	Current city:\u0020
+إعدادات المدينة غير متاحة: حدّث تطبيق شاشة تلفزيونك.	City settings aren’t available: update the Your TV Screen app.
+٪	%
+ثانية	second
+ثانيتين	2 seconds
+ثوانٍ	seconds
+الرقابة الأبوية:\u0020	Parental controls:\u0020
+وضع الأطفال:\u0020	Kids mode:\u0020
+مفعّلة	On
+غير مفعّلة	Off
+المقفل:\u0020	Locked:\u0020
+تطبيق	app
+تطبيقين	2 apps
+تطبيقات	apps
+تطبيقًا	apps
+\u0020من أزرار التلفزيون	\u0020TV buttons
+بطاقة\u0020	Card\u0020
+لا توجد نتيجة.	No results.
+حدّث تطبيق تلفزيونك على التلفزيون لتظهر التطبيقات هنا.	Update Your TV on the TV to see the apps here.
+مقفل بالرقم السري	PIN-locked
+تم الخروج.	Signed out.
+# the labels of an element that ends its tag (aria-label="…">)
+الرمز	Code
+لوحة اللمس	Touchpad
+نص للتلفزيون	Text for the TV
+طريقة الكتابة	Typing mode
+مدينة	City
+القارئ	Reciter
+السورة	Surah
+مدة الخمول	Idle time
+المؤذن	Muezzin
+مستوى صوت الأذان	Adhan volume
+الأقسام	Sections
+يوم المهمة	Task day
+وقت المهمة	Task time
+# «محفظتي»'s own phone page (assets/phone/portfolio.html; src/phone_en.py writes portfolio.en.html)
+جاري الاتصال بالتلفزيون…	Connecting to the TV…
+أعد المحاولة	Try again
+افتح صفحة الجوال	Open the phone page
+في محفظتك	In your portfolio
+أضف إلى محفظتي	Add to my portfolio
+ابحث باسم الشركة أو رمزها	Search by company name or code
+متوسط واحد	One average
+عدة عمليات شراء	Several buys
++ عملية أخرى	+ Another buy
+المجموع	Total
+المتوسط المحسوب	Worked-out average
+احفظ في التلفزيون	Save on the TV
+تُحفظ في التلفزيون فقط، ولا تبقى في الجوال بعد الحفظ. لا تُرسل في أي تقرير ولا تنتقل مع الإعدادات.	Saved on the TV only, nothing stays on the phone after saving. Never sent in a report, never moved with the settings.
+افتح محفظتي على التلفزيون أولًا، ثم أعد المحاولة.	Open My portfolio on the TV first, then try again.
+انتهت الجلسة. اضغط زر أسهل من الجوال في التلفزيون وامسح الرمز مرة ثانية.	The session ended. Choose Easier from the phone on the TV and scan the code again.
+ما وجدنا هذا الرمز في ملف الأسعار.	This code is not in the price file.
+المحفظة ممتلئة.	The portfolio is full.
+تحقق من الأرقام.	Check the numbers.
+ما نجح الحفظ.	Saving failed.
+سهم واحد	1 share
+سهمان	2 shares
+أسهم	shares
+سهمًا	shares
+عدّل في محفظتي	Edit in my portfolio
+السعر بالدولار	Price in dollars
+احذف هذه العملية	Delete this buy
+حُفظ في التلفزيون.	Saved on the TV.
+افتح محفظتي على التلفزيون واضغط زر أسهل من الجوال، ثم امسح الرمز. أو ادخل من صفحة الجوال ثم اختر محفظتي.	Open My portfolio on the TV, choose Easier from the phone and scan the code. Or sign in on the phone page, then choose My portfolio.
+أحذف %s من محفظتك؟	Delete %s from your portfolio?
+رسالة للتلفزيون	Message for the TV
+اعرضها على التلفزيون	Show it on the TV
+ظهرت على التلفزيون ✓	Shown on the TV ✓
+رسائل الجوال موقوفة.	Phone messages are turned off on this TV.
+التلفزيون يعرض تطبيقاً الآن.	The TV is showing an app right now.
+صوري	My photos
+اكتب الرسالة أولًا.	Type your message first.
+ارسم	Draw
+على الشاشة	On the screen
+اكتب رسالة للتلفزيون	Write a message for the TV
+اكتب بإصبعك على الشاشة	Draw with your finger
+خلفيات وصور التلفزيون	Wallpapers and photos
+صوتياتي	My sounds
+أدعية وأذاني	Duas and my adhan
+صوت وشاشة	Sound and screen
+ربط التلفزيون	Pair the TV
+رمز التصحيح اللاسلكي	Wireless debugging code
+الخروج من وضع الأطفال	Leave kids mode
+الأذان لكل صلاة	Adhan for each prayer
+جرّب مرة ثانية بعد شوي.	Try again in a while.
+احذف تطبيق ما تستخدمه وجرّب مرة ثانية.	Remove an app you do not use and try again.
