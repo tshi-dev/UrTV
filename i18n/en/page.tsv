@@ -194,7 +194,7 @@
 استراحة	Half-time
 انتهت	Final
 تأجلت	Postponed
-أُلغيت	Called off
+ألغيت	Called off
 توقفت	Stopped
 ملاكمة	Boxing
 السعودية	Saudi Arabia
@@ -503,7 +503,10 @@
 الترتيب غير متاح الآن	No table right now
 آخر النتائج	Last results
 المواجهات مع %s	Meetings with %s
-%s: %s %s فوز، %s تعادل، %s %s	%s: %s %s wins, %s draws, %s %s
+فاز %s %s	%s won %s
+تعادل %s	%s drawn
+انتهت بالتعادل	a draw
+الساعة لاحقًا	Time to come
 فتخ	WDL
 المركز %s	Place %s
 آخر مواجهة	Last meeting

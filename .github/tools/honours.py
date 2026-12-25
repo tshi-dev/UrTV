@@ -47,9 +47,20 @@ LEAGUES = {"4328": "Q9448", "4331": "Q82595", "4332": "Q15804", "4334": "Q13394"
            "5649": "Q1187210"}
 WDAPI = "https://www.wikidata.org/w/api.php"
 OURS, SAUDI = None, {"4668", "5627", "5649"}
-BLANK = re.compile(r"^(?:n/?a|none|tb[ad]|-+|–|—)$", re.I)   # an infobox nobody filled: it says nothing against the other article
+BLANK = re.compile(r"^(?:n/?a|none|tb[ad]|to be .*|-+|–|—|(?:لم|لا|سوف|س)\s*ي?حدد.*|غير محدد.*|ي?حدد لاحق.*)$", re.I)   # an infobox nobody filled: it says nothing against the other article
 NO_CHAMPION = re.compile(r"^(?:no title.*|not awarded.*|abandoned.*|cancel.*)$|إلغاء|ألغي|لم يكتمل|بدون بطل", re.I)
-CHAMP_FIELD = {"ar": r"البطل|الفائز|حامل اللقب", "en": r"champions?|winners?"}
+CHAMP_FIELD = {"ar": r"البطل(?:_آخر)?|الفائز|حامل اللقب", "en": r"champions?(?:_other)?|winners?"}   # «champions_other»: a club written by hand, not a country's template (the Asian champions of 2019)
+# R-957 whole lists of winners where Wikidata has holes (the King's Cup of 2018 to 2023, the Super Cup, the second league, MLS): honours_lists.json
+LISTS = json.loads((Path(__file__).parent / "honours_lists.json").read_text(encoding="utf-8"))
+# titles the federations took away and gave to no one: Marseille's of 1993, Juventus's of 2005 (Wikipedia's lists of the French and the Italian champions)
+STRUCK = {("4334", "1992-1993"), ("4332", "2004-2005")}
+# a champion's name on Wikidata that is no name of its club in our archive: by the English label, or the league and the Arabic one
+ALIAS = {"Olympique Lyonnais": "133713", "Stade Rennais F.C.": "133719", "FC Sochaux-Montbéliard": "133708", "Nottingham Forest F.C.": "133720",
+         "Raja CA": "136404", "Raja Club Athletic": "136404", "Wydad Athletic Club": "136402", "KACM": "136407", "MC Oujda": "136416", "Maccabi Tel Aviv F.C.": "134315",
+         "4678 الأهلي": "137828", "4678 النصر": "137831", "4829 الأهلي": "138995"}
+# a cup's or a lower league's clubs are those of the country's first league too
+WORLD = {"4480", "4490", "4719"}   # clubs of many lands
+KIN = {"5627": "4668", "5649": "4668", "5650": "4668", "4482": "4328", "4483": "4335", "4484": "4334", "4485": "4331", "4506": "4332"}
 SCORER_FIELD = {"ar": r"هداف الدوري|هداف البطولة|هداف المسابقة|أفضل هداف|الهداف|الهدافون",
                 "en": r"league[ _]topscorers?|top[ _]goal[ _]?scorers?|top[ _]?scorers?|topscorer"}
 GOAL_WORD = r"(?:goals?|هدف(?:ًا|اً|ا)?|أهداف)"
@@ -318,6 +329,15 @@ def champion_value(v):
 AR_STOP = {"نادي", "النادي", "سبورت", "الرياضي", "السعودي", "لكرة", "القدم", "إف", "سي", "اف", "إس"}
 
 
+def plain(s):   # Arabic without its small marks: «أُلغيت» is «ألغيت»
+    return re.sub("[ً-ْـ]", "", s or "").strip()
+
+
+def ar_key(s):
+    s = re.sub(r"^منتخب\s+(.+?)(?:\s+لكرة القدم.*)?$", r"\1", plain(ar_club(plain(s))))
+    return re.sub("[أإآ]", "ا", s).replace("ى", "ي").replace("ة", "ه")
+
+
 def ar_same(a, b):
     w = lambda s: {x for x in re.sub(r"[^؀-ۿ ]", " ", s or "").split() if x not in AR_STOP and len(x) > 1}
     return bool(w(a) & w(b))
@@ -335,6 +355,35 @@ def season_key(start, end, archive_seasons):
         if k in archive_seasons:
             return k
     return own
+
+
+def club_id(en, arn, names, lg=""):
+    """R-957 the archive's id of a champion: by its Latin names, else by its Arabic name when one club alone of these has exactly that one
+    («Paris Saint-Germain FC» shares one word of five with «Paris SG»; both are «باريس سان جيرمان»)"""
+    cid = next((ALIAS[x] for x in list(en) + [f"{lg} {a}" for a in arn] if x in ALIAS), None) or (unique_id(en, names) if en else None)
+    if cid:
+        return cid
+    keys = {ar_key(x) for x in arn if x} - {""}
+    hit = [c for c, n in names.items() if n[1] and ar_key(n[1]) in keys]
+    return hit[0] if len(hit) == 1 else None
+
+
+def ids_by_item(items, lab, names_of):
+    """({Wikidata item of a club: its id}, when every league that knows it says the same one; {item: the lands whose leagues know it})"""
+    got, lands = {}, {}
+    for it in items:
+        for w in it["win"]:
+            cid = w in lab and club_id([lab[w]["en"]], [lab[w]["ar"]], names_of.get(it["lg"], {}), it["lg"])
+            if cid:
+                got.setdefault(w, set()).add(cid)
+                if it["lg"] not in WORLD:
+                    lands.setdefault(w, set()).add(KIN.get(it["lg"], it["lg"]))
+    return {w: next(iter(s)) for w, s in got.items() if len(s) == 1}, lands
+
+
+def stranger(it, lands):
+    """a season whose winner on Wikidata is a club of another land (Real Madrid stood there as America's champion of 2011): that item is wrong"""
+    return it["lg"] not in WORLD and len(it["win"]) == 1 and it["win"][0] in lands and KIN.get(it["lg"], it["lg"]) not in lands[it["win"][0]]
 
 
 def season_over(it, today=None):
@@ -361,9 +410,10 @@ def ours(en, lg):
 
 
 # ---- a league's champions
-def champions(lg, items, archive, lab, wp, names):
+def champions(lg, items, archive, lab, wp, names, by_item=None):
     """(the league's champions file body, its report lines). items: its Wikidata seasons; archive: its sports/<id>.json (or None);
-    lab: Wikidata labels; wp: {wiki: {title: wikitext}}; names: {club id: (en, ar)} from the archive's tables"""
+    lab: Wikidata labels; wp: {wiki: {title: wikitext}}; names: {club id: (en, ar)} from the archive's tables; by_item: {a club's item: its id}"""
+    by_item = by_item or {}
     undated = False   # an item the list cannot place (no date, or two items for one season): never complete
     arch = {c["s"]: c for c in ((archive or {}).get("champs") or [])}
     arch_seasons = set((archive or {}).get("seasons") or [])
@@ -389,9 +439,9 @@ def champions(lg, items, archive, lab, wp, names):
         elif len(wins) != 1 and season_over(it):   # a season under way has no champion, whatever its article's infobox says
             for wiki in ("en", "ar"):
                 v = champion_value(field(wp.get(wiki, {}).get(it[wiki]), CHAMP_FIELD[wiki])[1]) if it[wiki] else ""
-                if BLANK.search(v):
+                if BLANK.search(plain(v)):
                     blank = True
-                elif NO_CHAMPION.search(v):
+                elif NO_CHAMPION.search(plain(v)):
                     none = True
                 elif v and (wiki == "en" or re.search("[ء-ي]", v)):
                     src.append("wikipedia-" + wiki)
@@ -407,14 +457,30 @@ def champions(lg, items, archive, lab, wp, names):
         e["src"].insert(0, "archive"); e["en"].insert(0, c.get("n") or ""); e["arch"] = c
         if c.get("ar"):
             e["ar"].insert(0, c["ar"])
+    whole = LISTS.get(lg)
+    if whole:   # the list's word stands: over an item that names another club, and for a season written twice (1990-1991 beside 1991)
+        void |= set(whole["void"])
+        years = {year_of(s) for s in whole["seasons"]}
+        for s in [s for s in seasons if s not in whole["seasons"] and (year_of(s) in years | void or year_of(s) < min(years))]:
+            report.append({"lg": lg, "s": s, "why": "not in the whole list", "names": seasons.pop(s)["en"]})
+        for s, (en, arn, cid) in whole["seasons"].items():
+            e = seasons.setdefault(s, {"s": s, "start": "", "src": [], "en": [], "ar": [], "wd": None, "item": False, "url": []})
+            if not e["src"] or (club_id(e["en"], e["ar"], names, lg) or by_item.get(e["wd"])) != (cid or None) or not cid and not any(ar_same(x, arn) for x in e["ar"]):
+                if e["src"]:
+                    report.append({"lg": lg, "s": s, "why": "the whole list names another club", "names": e["en"][:1] + [en]})
+                e.update(src=["wikipedia"], en=[en], ar=[arn], wd=None, split=False, url=[whole["url"]], id=cid, arch=None if e.get("arch", {}).get("id") != cid else e.get("arch"))
     out, complete = [], True
     for s, e in sorted(seasons.items(), key=lambda kv: (year_of(kv[0]), kv[0]), reverse=True):
+        if (lg, s) in STRUCK:
+            void.add(year_of(s))
+            report.append({"lg": lg, "s": s, "why": "the title was taken away", "names": e["en"]})
+            continue
         en = [x for x in e["en"] if x]
         bad = next(((a, b) for i, a in enumerate(en) for b in en[i + 1:] if not same_club(a, b)), None)
         arn = [x for x in e["ar"] if x]
         if len(en) < len(e["src"]):   # every source with its English name: those are compared, a club has more than one Arabic name
             bad = bad or next(((a, b) for i, a in enumerate(arn) for b in arn[i + 1:] if not ar_same(a, b)), None)
-        cid0 = unique_id(en, names) if en and arn else None
+        cid0 = unique_id(en, names) if en and arn and not e["wd"] else None   # one item's two labels are one club's
         if cid0 and "archive" not in e["src"] and names[cid0][1] and not ar_same(names[cid0][1], arn[0]) and any(ar_same(n[1], arn[0]) for c0, n in names.items() if c0 != cid0):
             bad = bad or (en[0], arn[0])   # the English article names one club, the Arabic one another
         if bad:
@@ -427,7 +493,7 @@ def champions(lg, items, archive, lab, wp, names):
                 complete = complete and not e.get("split") and (year_of(s) > dt.date.today().year - 1 or year_of(s) in void)   # the season under way is not a gap, nor one with no champion
             continue
         c = e.get("arch")
-        cid = c["id"] if c else unique_id(en, names)
+        cid = c["id"] if c else e.get("id") or club_id(en, arn, names, lg) or by_item.get(e["wd"])
         row = {"s": s, "en": en[0] if en else "", "ar": (c or {}).get("ar") or (names.get(cid, ("", ""))[1] if cid else "") or (ar_club(arn[0]) if arn else "") or (ours(en[0], lg) if en else ""),
                "src": "+".join(sorted(set(x.split("-")[0] for x in e["src"])))}
         if cid:
@@ -444,6 +510,11 @@ def champions(lg, items, archive, lab, wp, names):
     for r in [r for r in out if re.fullmatch(r"\d{4}", r["s"]) and r["src"] == "wikidata" and {f"{year_of(r['s']) - 1}-{r['s']}", f"{r['s']}-{year_of(r['s']) + 1}"} <= have]:
         out.remove(r)   # a year between two seasons is another country's cup (Brazil's Primeira Liga of 2016 and 2017 in Portugal's)
         report.append({"lg": lg, "s": r["s"], "why": "a year between two seasons", "en": r["en"]})
+    for r in [r for r in out if re.fullmatch(r"\d{4}", r["s"])]:   # one cup, once under its season and once under the year of its last games (the Nations League's finals)
+        two = next((x for x in out if x["s"] == f"{year_of(r['s']) - 1}-{r['s']}"), None)
+        if two and ar_key(two["ar"]) and ar_key(two["ar"]) == ar_key(r["ar"]):
+            out.remove(r)
+            report.append({"lg": lg, "s": r["s"], "why": "the same cup under two seasons", "en": r["en"]})
     years = sorted({year_of(r["s"]) for r in out} | void)
     if any(b - a > 1 for a, b in zip(years, years[1:])):
         complete = False
@@ -451,7 +522,9 @@ def champions(lg, items, archive, lab, wp, names):
     # a history, not the archive's last seasons: the oldest season named is Wikidata's first item of the league, and older than the archive's
     first_item = min((it["start"] for it in items if it["start"]), default="")
     oldest_arch = min((year_of(s) for s in arch_seasons), default=9999)
-    if undated or not out or not first_item or year_of(out[-1]["s"]) > year_of(first_item) or year_of(out[-1]["s"]) >= oldest_arch:
+    if whole:
+        complete = bool(out) and complete and int(out[0]["s"][-4:]) >= dt.date.today().year - 1
+    elif undated or not out or not first_item or year_of(out[-1]["s"]) > year_of(first_item) or year_of(out[-1]["s"]) >= oldest_arch:
         complete = False
     body = {"v": V, "id": lg, "complete": complete, "seasons": out}
     held = sorted({r["s"] for r in report if r.get("why") == "sources disagree"}, reverse=True)
@@ -570,8 +643,9 @@ def load_json(p):
 
 
 def archive_names(adir, lg):
-    """{club id: (its English name, its Arabic name)}: the archive's index (every club it keeps, with its leagues), then the league's tables"""
-    names = {}
+    """{club id: (its English name, its Arabic name)}: the archive's index (every club it keeps, with its leagues), then the league's tables; a cup's or a
+    second league's: the first league's clubs too (KIN)"""
+    names = archive_names(adir, KIN[lg]) if lg in KIN else {}
     for cid, t in (((load_json(Path(adir) / "index.json") or {}).get("teams")) or {}).items():
         if isinstance(t, dict) and lg in (t.get("leagues") or []) and t.get("en"):
             names[str(cid)] = (t["en"], t.get("ar") or "")
@@ -594,7 +668,10 @@ def run(args, fetch=http):
     lab = labels(fetch, [w for it in items for w in it["win"]] + [q for it in items for q, _ in it["ts"]])
     today = dt.date.today().isoformat()
     want = {"en": set(), "ar": set()}
-    by_lg = {}
+    by_lg, names_of = {}, {lg: archive_names(adir, lg) for lg in list(LEAGUES) + [x for x in LISTS if x.isdigit()]}
+    by_item, lands = ids_by_item(items, lab, names_of)
+    report = [{"lg": it["lg"], "why": "a champion of another land", "item": it["q"], "en": lab[it["win"][0]]["en"]} for it in items if stranger(it, lands)]
+    items = [it for it in items if not stranger(it, lands)]
     for it in items:
         by_lg.setdefault(it["lg"], []).append(it)
     for lg, its in by_lg.items():
@@ -607,16 +684,15 @@ def run(args, fetch=http):
     wp = {w: wikitexts(fetch, w, sorted(t)) for w, t in want.items()}
     en_titles = [t for it in items for t, _ in (scorer_value(field(wp["en"].get(it["en"]), SCORER_FIELD["en"])[1]) or {}).get("names", [])]
     ar_of_title = ar_labels_of_titles(fetch, en_titles)
-    report = []
-    for lg in sorted(LEAGUES):
+    for lg in sorted(set(LEAGUES) | {x for x in LISTS if x.isdigit()}):
         archive = load_json(adir / f"sports/{lg}.json")
-        names = archive_names(adir, lg)
+        names = names_of[lg]
         season_clubs = {}   # 4.4 each season's clubs in our archive (its table), for a top scorer's club
         for f in [adir / f"sports/{lg}.json"] + sorted((adir / f"sports/{lg}").glob("*.json")):
             j = load_json(f) or {}
             if j.get("season"):
                 season_clubs[str(j["season"])] = {str(r["id"]) for r in (j.get("table") or []) if r.get("id")}
-        for kind, (body, rep) in (("champions", champions(lg, by_lg.get(lg, []), archive, lab, wp, names)),
+        for kind, (body, rep) in (("champions", champions(lg, by_lg.get(lg, []), archive, lab, wp, names, by_item)),
                                   ("scorers", scorers(lg, by_lg.get(lg, []), archive, lab, wp, ar_of_title, names, season_clubs))):
             report += rep
             old = load_json(prev / f"{kind}/{lg}.json")
