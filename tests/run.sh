@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Every check in one go: static checks, then the screen in a real browser. See tests/check.py and page.test.mjs.
 #   pip install fonttools==4.68.0 brotli==1.2.1 pillow==13.0.0 cryptography==50.0.2 numpy==2.5.5 scipy==1.18.1 opencv-python-headless==4.14.0.94 -r .github/tools/cities-world/requirements.txt && npm install --no-save playwright@1.56.1 acorn@8.14.0 && npx playwright install chromium
-set -euo pipefail
+set -uo pipefail
+BAD=0; trap 'BAD=1; echo "BADLINE $BASH_COMMAND"' ERR   # this test branch only: go on, name every failure
 cd "$(dirname "$0")/.."
 # «regressions»: the release gate's group alone (docs/dev/REGRESSIONS.md, docs/dev/RELEASE.md): bash tests/run.sh regressions
 if [ "${1:-}" = "regressions" ]; then shift; exec python3 tests/regressions/run.py "$@"; fi
@@ -704,3 +705,4 @@ python3 tests/measure_speed_test.py   # 4.4: measure.sh gives the home's start, 
 python3 tests/focus_loop_test.py   # 4.4 Android 8.0: a focus chain that goes round froze the home (its own FocusFinder run here); the guard in both apps
 python3 tests/idle_keep_test.py   # R-400: the idle delay the person chose goes back at boot when the firmware reset it to «never» (Skyworth A11)
 python3 tests/ads_test.py   # 4.4 the two ads (docs/ADS.md): who sees them, one switch each, the remote, no movement while the Quran plays, no network
+echo "THE END, bad: $BAD"; exit $BAD
