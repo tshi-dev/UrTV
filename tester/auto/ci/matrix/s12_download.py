@@ -28,10 +28,11 @@ ALLOW = ("allow", "ok", "always allow", "السماح", "always allow from this 
 class Files(http.server.SimpleHTTPRequestHandler):
     """the apks for the downloader, and this run's own «release» for the setup"""
     REL = {"urtv-screensaver.apk": "app-debug.apk", "urtv-extras.apk": "extras-debug.apk", "urtv-home.apk": "launcher-debug.apk"}
+    NEXT = dict(REL)   # the test channel (apk-next) has the add-on also while the public one does not: the setup asks there second
 
     def translate_path(self, path):
         if path.startswith("/rel/"):
-            path = "/" + self.REL.get(path.rsplit("/", 1)[-1], "none")
+            path = "/" + (self.NEXT if "apk-next" in path else self.REL).get(path.rsplit("/", 1)[-1], "none")
         return super().translate_path(path)
 
 

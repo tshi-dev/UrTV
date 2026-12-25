@@ -13,7 +13,7 @@ def said():
     return [n[0] for n in dl.nodes() if n[0].lower().startswith(ASK)]
 
 
-def later():
+def later(off=False):
     """after the setup's last page: one key, then none"""
     saver("--es start same")   # the welcome after a setup was gone through
     open_home(10)
@@ -52,11 +52,11 @@ def later():
         told.append((said() or [""])[0])
         shot(f"17-start-{n}-words")
     left = len([x for x in told if x])
-    result("17 the power is cut, no key ever: our home says how often more", "PASS" if page == 4 and left == 2 and not told[0] else "FAIL", f"at start {page or 'none'} {straight or 'our page'} came; said at the starts before: {told}")
+    result("17 the power is cut, no key ever: our home says how often more", "PASS" if page == 4 and left == (0 if off else 2) and not told[0] else "FAIL", f"at start {page or 'none'} {straight or 'our page'} came; said at the starts before: {told}")
     if not page:
         return
     t = time.monotonic()
-    while time.monotonic() - t < 60 and front().startswith(HOME):
+    while time.monotonic() - t < (150 if off else 60) and front().startswith(HOME):
         time.sleep(1)
     took, f = time.monotonic() - t, front()
     time.sleep(8)

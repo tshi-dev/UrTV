@@ -5,6 +5,7 @@ downloaded over it, with the mouse; no key is ever pressed until the TV's own ho
 import functools
 import http.server
 import os
+import subprocess
 import threading
 import time
 import s12_download as d
@@ -92,6 +93,28 @@ def by_mouse():
     return good
 
 
+def known_key():
+    """as after 4.3.8's setup on the TV itself: the app has a key and the TV said «always allow» to it"""
+    k = "/tmp/urtvkey"
+    subprocess.run(f"rm -f {k}*; adb keygen {k} && openssl pkcs8 -topk8 -nocrypt -in {k} -outform DER -out {k}.priv && openssl rsa -in {k} -pubout -outform DER -out {k}.spki", shell=True, capture_output=True, timeout=60)
+    said = d.own_adb()
+    for f, n in ((k + ".priv", "adbkey"), (k + ".spki", "adbkey.pub"), (k + ".pub", "adb_keys")):
+        adb("push", f, "/data/local/tmp/" + n)
+    out("chmod 644 /data/local/tmp/adbkey /data/local/tmp/adbkey.pub")
+    for n in ("adbkey", "adbkey.pub"):
+        out(f"run-as {HOME} sh -c 'mkdir -p files; cat /data/local/tmp/{n} > files/{n}'")
+    subprocess.run(["adb", "root"], capture_output=True, timeout=60)
+    adb("wait-for-device", timeout=60)
+    out("cat /data/local/tmp/adb_keys >> /data/misc/adb/adb_keys; chown system:shell /data/misc/adb/adb_keys; chmod 640 /data/misc/adb/adb_keys; rm /data/local/tmp/adb*key*")
+    subprocess.run(["adb", "unroot"], capture_output=True, timeout=60)
+    time.sleep(6)
+    adb("wait-for-device", timeout=60)
+    if STATE.get("bridge"):
+        import adbbridge
+        adbbridge.up()
+    return f"{said}; the app's files: " + " ".join(out(f"run-as {HOME} ls -l files/adbkey files/adbkey.pub").split())
+
+
 def run():
     d.Files.REL = {"urtv-screensaver.apk": "old-app-debug.apk", "urtv-extras.apk": "none", "urtv-home.apk": "old-launcher-debug.apk"}
     STATE["off_before"] = d.off_apps()
@@ -106,7 +129,8 @@ def run():
         if not old_home() or not update():
             return
         if os.environ.get("CELL_FACTORY") == "cuts":
-            s17_dead.later()
+            result("21 our key is one the TV let in before", "INFO", known_key())
+            s17_dead.later(True)
             result("21 after the cuts", "INFO", f"the TV's own homes still off: {sorted(set(STATE['off']) & d.off_apps()) or 'none'}; HOME resolves to {resolves()}; state {d.trust()}")
             return
         result("21 this TV's own adb", "INFO", d.own_adb() or "does not answer")
