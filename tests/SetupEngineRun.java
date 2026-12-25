@@ -728,6 +728,9 @@ public class SetupEngineRun {
         FakeTv o8 = tv(); o8.installed.add("sa.urtv.extras"); o8.settings.put(A11Y, "com.example.keys/.Svc:" + OURS); o8.settings.put("secure/accessibility_enabled", "1"); o8.emptyLists = 2;
         engine(o8, new Mem(), new Dead(), new ArrayList<>()).undo();   // read as «none», the undo would leave ours on
         line("E8o " + o8.settings.get(A11Y));
+        FakeTv k8 = tv(); k8.installed.add("sa.urtv.extras"); k8.settings.put(A11Y, "com.example.keys/.Svc:com.other.reader/com.other.reader.Talk"); k8.settings.put("secure/accessibility_enabled", "1");   // R-1021: a key mapper and a reader are on
+        SetupEngine.Result keys8 = engine(k8, new Mem(), new Dead(), new ArrayList<>()).enableWatch();
+        line("E8k " + keys8.status + " " + k8.settings.get(A11Y).equals("com.example.keys/.Svc:com.other.reader/com.other.reader.Talk:" + OURS));
         FakeTv m8 = tv(); m8.installed.add("sa.urtv.extras"); m8.settings.put(A11Y, "com.example.keys/.Svc"); m8.muteSettings = true;
         SetupEngine.Result mute8 = engine(m8, new Mem(), new Dead(), new ArrayList<>()).enableWatch();
         line("E8m " + mute8.status + " " + m8.settings.get(A11Y) + " puts=" + (m8.count("settings put") + m8.count("settings delete")));
