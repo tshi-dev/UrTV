@@ -647,7 +647,7 @@
 آخرها %s	latest %s
 لقب واحد|لقبين|%s ألقاب|%s لقبًا	one title|two titles|%s titles|%s titles
 نقطة وحدة|نقطتين|%s نقاط|%s نقطة	1 point|2 points|%s points|%s points
-%s، آخرها %s	%s, latest %s
+%s منذ %s، آخرها %s	%s since %s, latest %s
 مباراة فريقك	Your team’s match
 العظمى	High
 الصغرى	Low

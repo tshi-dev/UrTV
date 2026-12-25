@@ -219,6 +219,20 @@ for (const [look, hash] of LOOKS) for (const [sz, o] of SIZES) {
   check('the followed leagues: the league\'s badge when its games bring one, only its name when not', !errors.length && r[0].join() === '' && r[0].length === 1 && r[1].join() === badge + '/small', JSON.stringify([r, errors]));
   await ctx.close();
 }
+// ---- R-973 a club no kept game shows has its crest from the index's file name; a name that is no file name is left alone; the titles say since when; a Latin
+// name stands between marks, never in isolates (Android 8 drew those from their end)
+{
+  const IX = JSON.parse(JSON.stringify(INDEX)); IX.teams[ID(0)].b = 'ab_1-C.png'; IX.teams[ID(1)].b = '../x.png'; IX.teams[ID(2)].b = 'q.png" onerror="alert(1)';
+  const { p, ctx, errors } = await open({ files: Object.assign({}, FILES, { 'index.json': IX, 'champions/4668.json': Object.assign({}, CHAMPS, { first: '1974-1975' }) }) });
+  await show(p, ['', { ...LG, tab: 0 }]);
+  const r = await p.evaluate(ids => { const src = ids.map(id => [...document.querySelectorAll(`#mp img.cr[data-t="${id}"]`)].map(i => i.src)[0] || ''); return [src, crestSrc(ids[0], 1), spCrestOf(ids[0]), fbIso('Villa Park'), fbIso('ملعب')]; }, [ID(0), ID(1), ID(2)]);
+  check('a crest from the index: small beside a row, larger where it stands big, only from a clean file name', !errors.length && r[1].endsWith('/team/badge/ab_1-C.png/small') && r[2].endsWith('/ab_1-C.png/tiny') && !r[0][1] && !r[0][2], JSON.stringify([r, errors]));
+  check('a Latin name stands between left-to-right marks', r[3] === '\u200EVilla Park\u200E' && r[4] === 'ملعب', JSON.stringify(r.slice(3)));
+  await show(p, ['', { ...CB, tab: 3 }]);
+  const t = await p.evaluate(() => document.getElementById('mp').textContent);
+  check('the titles say since when they are counted', /١٩ لقبًا منذ ١٩٧٤، آخرها/.test(t), t.slice(0, 300));
+  await ctx.close();
+}
 // ---- R-971 the review's small findings: a league outside the archive has its name, countries in the page's language, added time, an old game's year,
 // one play-off, a knockout's own order, a lost answer asked again after a minute, the game's words never on the heading
 {

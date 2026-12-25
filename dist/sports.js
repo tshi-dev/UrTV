@@ -1,11 +1,11 @@
-const SP_STAMP = 'SPORTS_BUILD:20261225032429:';
+const SP_STAMP = 'SPORTS_BUILD:20261225040827:';
 const SP_COL = {'136013':['#1E4FA1','#FFFFFF'], '136022':['#F7C600','#1B3A8A'], '136018':['#F2C200','#111111'], '137721':['#0A7A3A','#FFFFFF'],
 '136020':['#FFFFFF','#1A1A1A'], '136017':['#0B8A3E','#D4232B'], '136015':['#C8102E','#F2C200'], '136011':['#1D6B3A','#FFFFFF'], '136012':['#F2C200','#2B5BA8'],
 '139080':['#F2C200','#0A7A3A'], '147445':['#111111','#E2001A'], '136014':['#F28C00','#1A1A1A'], '137852':['#E30613','#111111'], '136200':['#E30613','#FFFFFF'],
 '147444':['#5B2C83','#FFFFFF'], '149112':['#C8102E','#FFFFFF'], '150638':['#1E4FA1','#F2C200'], '150637':['#111111','#2BB5A8'], '136137':['#0A7A3A','#FFFFFF']};
 const SP_KSA = '136137';
 const spCol = id => SP_COL[String(id)] || ['#8A8F98', '#5A5F68'];
-const spCrestOf = id => { const c = typeof CRESTS !== 'undefined' && CRESTS[String(id)]; return (c && (c.d || c.u)) || ''; };
+const spCrestOf = id => typeof CRESTS !== 'undefined' && crestSrc(String(id)) || '';
 const spCrest = (id, cls) => { const u = spCrestOf(id); return u ? `<img class="${cls}" src="${esc(u)}" alt="" onerror="this.remove()">` : ''; };
 const spSw = id => spCrest(id, 'spcr');
 const spBand = id => spCrest(id, 'spcrb');
@@ -330,7 +330,7 @@ const HW = {words:'الرئيسية|المباريات|الترتيب|الأند
 ptsGap:'%s، بفارق %s عن %s', ptsLevel:'%s، بالتساوي مع %s', finalWon:'النهائي %s على %s', scorer:'الهداف %s، %s', scorers2:'الهدافين', goalsW:'هدف واحد|هدفين|%s أهداف|%s هدفًا',
 srcChamps:'المصدر: نتائج المباريات وويكي بيانات', srcChampsWp:'المصدر: نتائج المباريات وويكي بيانات وويكيبيديا (CC BY-SA 4.0)', srcScorers:'المصدر: ويكيبيديا وويكي بيانات (CC BY-SA 4.0)',
 seasonsSub:'كل موسم وبطله وهدافه، اختر موسم وتشوف مبارياته وترتيبه', liveNow:'مباشر الآن', champs3:'آخر الأبطال', champ1:'آخر بطل', versus:'%s ضد %s', lastGame:'آخر مباراة',
-titlesW:'لقب واحد|لقبين|%s ألقاب|%s لقبًا', titlesLast:'%s، آخرها %s', lastTitle:'آخرها %s',
+titlesW:'لقب واحد|لقبين|%s ألقاب|%s لقبًا', titlesLast:'%s منذ %s، آخرها %s', lastTitle:'آخرها %s',
 nextIn:'المباراة الجاية، %s', winsW:'فوز من %s|انتصارات من %s', nums:'نقطة|نقاط|هدف له|أهداف له|هدف عليه|أهداف عليه', wdl:'فاز|تعادل|خسر', gamesOf:'مباريات موسم %s', nth:'المباراة %s من %s',
 wonBy:'فاز %s', meets:'المواجهات', meetsN:'%s بينهم', lastMeets:'آخر ما لعبوا مع بعض', pen:'(ج)', own:'(عكسي)'};
 const HON_BASE = DATA_OLD + 'data-honours/';
@@ -804,7 +804,7 @@ fbGames().forEach(ev => { if(String(ev.idHomeTeam) === id || String(ev.idAwayTea
 [...lgs].filter(x => /^\d+$/.test(x)).forEach(lg => {
 const sp = archWant('sports/' + lg + '.json'), {list, file} = honChampList(lg, sp), won = list.filter(c => String(c.id || '') === id), sc = honWant('scorers', lg), has = honSeasons(sp);
 const n = file && file.complete && file.titles && +file.titles[id];
-if(won.length) out.push({key: 'hon' + lg, cls: 'pg-y', nameHtml: esc(lgName(lg)) + ` <small>${esc(n > 0 ? fw(HW.titlesLast, honTitles(n), honSeasonName(won[0].s)) : fw(HW.lastTitle, honSeasonName(won[0].s)))}</small>`,
+if(won.length) out.push({key: 'hon' + lg, cls: 'pg-y', nameHtml: esc(lgName(lg)) + ` <small>${esc(n > 0 && file.first ? fw(HW.titlesLast, honTitles(n), ar(+String(file.first).slice(0, 4)), honSeasonName(won[0].s)) : fw(HW.lastTitle, honSeasonName(won[0].s)))}</small>`,
 games: won.map(c => mpItem(honSeasonName(c.s), honHow(c), pgChampAct(lg, has.includes(String(c.s)) ? c : {}, has))), foot: won.some(c => /wikipedia/.test(String(c.src || ''))) ? HW.srcChampsWp : HW.srcChamps});
 Object.keys((sc && sc.seasons) || {}).filter(honOk).sort().reverse().forEach(x => { const t = honTop(sc, x); if(t.length === 1 && String(t[0].team || '') === id) best.push(mpItem(plNm(t[0]), [honSeasonName(x), honGoals(+t[0].goals), lgName(lg)].join(SEP), () => mpGo({k: 'league', id: lg, season: x, tab: 4}))); });
 });

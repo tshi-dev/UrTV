@@ -4974,11 +4974,17 @@ const crestImg = (ev, side) => {
   return k.d ? `<img class="cr" data-t="${c.id}" alt="">`
     : `<img class="cr" data-t="${c.id}" src="${esc(k.u)}" width="${CREST_PX}" height="${CREST_PX}" loading="lazy" alt="">`;
 };
+// R-973 a club none of the kept games shows: its crest's address in the archive's index (teams[id].b), read from the network when the page is on
+const IDX_CREST = 'https://r2.thesportsdb.com/images/media/team/badge/';
+function crestSrc(id, big){
+  const c = CRESTS[id], ix = c ? null : ARCH_C[ARCH_BASE + 'index.json'], t = ix && ix.j && ix.j.teams && ix.j.teams[id];
+  return c ? c.d || c.u : t && /^[\w-]+\.png$/.test(t.b || '') ? IDX_CREST + t.b + (big ? '/small' : '/tiny') : '';
+}
 function fillCrests(root){   // the rows carry the club's id only; the picture is put in here (a saved row has none)
   root.querySelectorAll('img.cr').forEach(i => {
-    const c = CRESTS[i.dataset.t], src = c && (c.d || c.u);
+    const src = crestSrc(i.dataset.t, i.dataset.b);
     if(!src) return;
-    if(!c.d) i.onerror = () => i.remove();   // an address that shows nothing (gone, or no picture): the name alone
+    if(!/^data:/.test(src)) i.onerror = () => i.remove();   // an address that shows nothing (gone, or no picture): the name alone
     if(i.getAttribute('src') !== src){ i.decoding = 'sync'; i.src = src; }   // 4.4 beta 4: a kept copy is drawn in the same frame, never a blank one
   });
 }
@@ -6312,7 +6318,7 @@ const FB_LEAGUE_ORDER = Object.keys(FB_LEAGUES);
 const LEAGUE_BY_NAME = {'international friendlies':'مباريات ودية دولية', 'friendlies':'مباريات ودية', 'club friendlies':'مباريات ودية للأندية', 'uefa nations league':'دوري الأمم الأوروبية',
   'afc asian cup':'كأس آسيا', 'fifa world cup':'كأس العالم', 'world cup qualifying':'تصفيات كأس العالم', 'fifa world cup qualifying':'تصفيات كأس العالم', 'afc asian cup qualifying':'تصفيات كأس آسيا', 'arab cup':'كأس العرب',
   'gulf cup':'كأس الخليج', 'saudi king cup':'كأس الملك', 'saudi pro league':'دوري روشن', 'king\'s cup':'كأس الملك', 'saudi super cup':'كأس السوبر السعودي', 'concacaf nations league':'دوري أمم كونكاكاف'};
-const fbIso = t => /[\u0600-\u06FF]/.test(t) || !/[A-Za-z]/.test(t) ? t : '\u2066' + t + '\u2069';
+const fbIso = t => /[\u0600-\u06FF]/.test(t) || !/[A-Za-z]/.test(t) ? t : '\u200E' + t + '\u200E';   // R-973 marks, not isolates: Android 8's WebView drew an isolated «Villa Park» from its end
 const leagueName = ev => FB_LEAGUES[String(ev.idLeague || '')] || CONFIG.leagueNames[String(ev.idLeague || '')] || LEAGUE_BY_NAME[String(ev.strLeague || '').trim().toLowerCase()] || String(ev.strLeague || '');
 // the Saudi grounds in Arabic when the feed gives them in English (an unknown ground is kept in Latin, isolated)
 const STADIUM_AR = {'prince faisal bin fahd stadium':'استاد الأمير فيصل بن فهد', 'king fahd international stadium':'استاد الملك فهد الدولي', 'king abdullah sports city':'مدينة الملك عبدالله الرياضية', 'king abdullah sport city':'مدينة الملك عبدالله الرياضية',
@@ -6612,7 +6618,7 @@ const mpState = (ev, now) => calledOff(ev) ? esc(offWord(ev)) : fbLive(ev, now) 
 // a number with its word as Arabic counts: نقطة وحدة, نقطتين, ٥ نقاط, ١٣ نقطة (w: the four, «|» between)
 const mpN = (n, w) => { const r = n % 100; return fw(w.split('|')[n === 1 ? 0 : n === 2 ? 1 : r > 2 && r < 11 ? 2 : 3], ar(n)); };
 const mpPts = n => mpN(+n || 0, FB_W.ptsW);
-const mpCr = (id, big) => CRESTS_ON && CRESTS[id] ? `<img class="cr" data-t="${esc(id)}"${big ? ' data-b="1"' : ''} alt="">` : '';
+const mpCr = (id, big) => CRESTS_ON && crestSrc(id) ? `<img class="cr" data-t="${esc(id)}"${big ? ' data-b="1"' : ''} alt="">` : '';
 // a competition's own badge, when a game of it came with one
 const mpBadge = id => { const g = fbGames().find(ev => String(ev.idLeague) === String(id) && /^https:\/\/[a-z0-9.-]+\.thesportsdb\.com\/[^"<>\s]+$/i.test(ev.strLeagueBadge || '')); return g ? `<img class="cr" src="${esc(g.strLeagueBadge)}/small" alt="" onerror="this.remove()">` : ''; };
 // a side of a game: crest, name, score; the winner bright, the loser dim

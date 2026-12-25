@@ -10,7 +10,7 @@ if(f >= .5 && s > .1 && s < .99) document.querySelector('meta[name=viewport]').c
 </script>
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261225032429">
+<meta name="urtv-build" content="20261225040827">
 <title>شاشة تلفزيونك</title>
 <style>
 @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -4263,11 +4263,16 @@ if(!k) return '';
 return k.d ? `<img class="cr" data-t="${c.id}" alt="">`
 : `<img class="cr" data-t="${c.id}" src="${esc(k.u)}" width="${CREST_PX}" height="${CREST_PX}" loading="lazy" alt="">`;
 };
+const IDX_CREST = 'https://r2.thesportsdb.com/images/media/team/badge/';
+function crestSrc(id, big){
+const c = CRESTS[id], ix = c ? null : ARCH_C[ARCH_BASE + 'index.json'], t = ix && ix.j && ix.j.teams && ix.j.teams[id];
+return c ? c.d || c.u : t && /^[\w-]+\.png$/.test(t.b || '') ? IDX_CREST + t.b + (big ? '/small' : '/tiny') : '';
+}
 function fillCrests(root){
 root.querySelectorAll('img.cr').forEach(i => {
-const c = CRESTS[i.dataset.t], src = c && (c.d || c.u);
+const src = crestSrc(i.dataset.t, i.dataset.b);
 if(!src) return;
-if(!c.d) i.onerror = () => i.remove();
+if(!/^data:/.test(src)) i.onerror = () => i.remove();
 if(i.getAttribute('src') !== src){ i.decoding = 'sync'; i.src = src; }
 });
 }
@@ -5437,7 +5442,7 @@ const FB_LEAGUE_ORDER = Object.keys(FB_LEAGUES);
 const LEAGUE_BY_NAME = {'international friendlies':'مباريات ودية دولية', 'friendlies':'مباريات ودية', 'club friendlies':'مباريات ودية للأندية', 'uefa nations league':'دوري الأمم الأوروبية',
 'afc asian cup':'كأس آسيا', 'fifa world cup':'كأس العالم', 'world cup qualifying':'تصفيات كأس العالم', 'fifa world cup qualifying':'تصفيات كأس العالم', 'afc asian cup qualifying':'تصفيات كأس آسيا', 'arab cup':'كأس العرب',
 'gulf cup':'كأس الخليج', 'saudi king cup':'كأس الملك', 'saudi pro league':'دوري روشن', 'king\'s cup':'كأس الملك', 'saudi super cup':'كأس السوبر السعودي', 'concacaf nations league':'دوري أمم كونكاكاف'};
-const fbIso = t => /[\u0600-\u06FF]/.test(t) || !/[A-Za-z]/.test(t) ? t : '\u2066' + t + '\u2069';
+const fbIso = t => /[\u0600-\u06FF]/.test(t) || !/[A-Za-z]/.test(t) ? t : '\u200E' + t + '\u200E';
 const leagueName = ev => FB_LEAGUES[String(ev.idLeague || '')] || CONFIG.leagueNames[String(ev.idLeague || '')] || LEAGUE_BY_NAME[String(ev.strLeague || '').trim().toLowerCase()] || String(ev.strLeague || '');
 const STADIUM_AR = {'prince faisal bin fahd stadium':'استاد الأمير فيصل بن فهد', 'king fahd international stadium':'استاد الملك فهد الدولي', 'king abdullah sports city':'مدينة الملك عبدالله الرياضية', 'king abdullah sport city':'مدينة الملك عبدالله الرياضية',
 'king abdullah sports city stadium':'مدينة الملك عبدالله الرياضية', 'mrsool park':'استاد مرسول بارك', 'al-awwal park':'استاد الأول بارك', 'kingdom arena':'كينغدوم أرينا', 'prince abdullah al faisal stadium':'استاد الأمير عبدالله الفيصل',
@@ -5712,7 +5717,7 @@ const mpLive = (ev, now) => `<span class="mpl"><i class="fld"></i><b>${FB_W.live
 const mpState = (ev, now) => calledOff(ev) ? esc(offWord(ev)) : fbLive(ev, now) ? mpLive(ev, now) : fbDone(ev, now) ? FB_W.ended : timeTbd(ev) ? '' : mpClk(fbKick(ev));
 const mpN = (n, w) => { const r = n % 100; return fw(w.split('|')[n === 1 ? 0 : n === 2 ? 1 : r > 2 && r < 11 ? 2 : 3], ar(n)); };
 const mpPts = n => mpN(+n || 0, FB_W.ptsW);
-const mpCr = (id, big) => CRESTS_ON && CRESTS[id] ? `<img class="cr" data-t="${esc(id)}"${big ? ' data-b="1"' : ''} alt="">` : '';
+const mpCr = (id, big) => CRESTS_ON && crestSrc(id) ? `<img class="cr" data-t="${esc(id)}"${big ? ' data-b="1"' : ''} alt="">` : '';
 const mpBadge = id => { const g = fbGames().find(ev => String(ev.idLeague) === String(id) && /^https:\/\/[a-z0-9.-]+\.thesportsdb\.com\/[^"<>\s]+$/i.test(ev.strLeagueBadge || '')); return g ? `<img class="cr" src="${esc(g.strLeagueBadge)}/small" alt="" onerror="this.remove()">` : ''; };
 function mpTm(ev, side, now){
 const o = side === 'Home' ? 'Away' : 'Home', id = String(ev['id' + side + 'Team']), n = nbName(fbNm(ev, side)), c = mpCr(id), done = fbDone(ev, now);

@@ -12,7 +12,7 @@ const SP_KSA = '136137';
 const spCol = id => SP_COL[String(id)] || ['#8A8F98', '#5A5F68'];
 // 4.4 beta 2 (the UI review, no decoration): a club is its real crest when the page has it (CRESTS, TheSportsDB's badge kept by club id),
 // else its name alone: no colour swatch, no placeholder, no letters
-const spCrestOf = id => { const c = typeof CRESTS !== 'undefined' && CRESTS[String(id)]; return (c && (c.d || c.u)) || ''; };
+const spCrestOf = id => typeof CRESTS !== 'undefined' && crestSrc(String(id)) || '';
 const spCrest = (id, cls) => { const u = spCrestOf(id); return u ? `<img class="${cls}" src="${esc(u)}" alt="" onerror="this.remove()">` : ''; };
 const spSw = id => spCrest(id, 'spcr');
 const spBand = id => spCrest(id, 'spcrb');
@@ -380,7 +380,7 @@ const HW = {words:'الرئيسية|المباريات|الترتيب|الأند
   ptsGap:'%s، بفارق %s عن %s', ptsLevel:'%s، بالتساوي مع %s', finalWon:'النهائي %s على %s', scorer:'الهداف %s، %s', scorers2:'الهدافين', goalsW:'هدف واحد|هدفين|%s أهداف|%s هدفًا',
   srcChamps:'المصدر: نتائج المباريات وويكي بيانات', srcChampsWp:'المصدر: نتائج المباريات وويكي بيانات وويكيبيديا (CC BY-SA 4.0)', srcScorers:'المصدر: ويكيبيديا وويكي بيانات (CC BY-SA 4.0)',
   seasonsSub:'كل موسم وبطله وهدافه، اختر موسم وتشوف مبارياته وترتيبه', liveNow:'مباشر الآن', champs3:'آخر الأبطال', champ1:'آخر بطل', versus:'%s ضد %s', lastGame:'آخر مباراة',
-  titlesW:'لقب واحد|لقبين|%s ألقاب|%s لقبًا', titlesLast:'%s، آخرها %s', lastTitle:'آخرها %s',
+  titlesW:'لقب واحد|لقبين|%s ألقاب|%s لقبًا', titlesLast:'%s منذ %s، آخرها %s', lastTitle:'آخرها %s',
   nextIn:'المباراة الجاية، %s', winsW:'فوز من %s|انتصارات من %s', nums:'نقطة|نقاط|هدف له|أهداف له|هدف عليه|أهداف عليه', wdl:'فاز|تعادل|خسر', gamesOf:'مباريات موسم %s', nth:'المباراة %s من %s',
   wonBy:'فاز %s', meets:'المواجهات', meetsN:'%s بينهم', lastMeets:'آخر ما لعبوا مع بعض', pen:'(ج)', own:'(عكسي)'};
 const HON_BASE = DATA_OLD + 'data-honours/';   // the weekly job's branch (.github/workflows/honours.yml); a move to urtv-data adds it to DATA_MAP and the apps' DataHost together
@@ -893,7 +893,7 @@ function pgMonth(v, id, q, now){
     }).join('')}</div>${games.length > 5 ? `<div class="pg-w">${esc(fw(HW.nth, ar(MP.r + 1), ar(games.length)))}</div>` : ''}`;
   }});
 }
-// its titles, a group for each competition: the season and how it was won; the count only when that competition's list is whole. Then the seasons the league's top scorer was its own
+// its titles, a group for each competition: the season and how it was won; the count only when that competition's list is whole, and with the year the list starts at (R-973: a club's own count may go further back). Then the seasons the league's top scorer was its own
 function honClub(id, j){
   const lgs = new Set(), out = [], best = [];
   ((j && j.last) || []).concat((j && j.next) || []).forEach(g => g && g.lg && lgs.add(String(g.lg)));
@@ -901,7 +901,7 @@ function honClub(id, j){
   [...lgs].filter(x => /^\d+$/.test(x)).forEach(lg => {
     const sp = archWant('sports/' + lg + '.json'), {list, file} = honChampList(lg, sp), won = list.filter(c => String(c.id || '') === id), sc = honWant('scorers', lg), has = honSeasons(sp);
     const n = file && file.complete && file.titles && +file.titles[id];
-    if(won.length) out.push({key: 'hon' + lg, cls: 'pg-y', nameHtml: esc(lgName(lg)) + ` <small>${esc(n > 0 ? fw(HW.titlesLast, honTitles(n), honSeasonName(won[0].s)) : fw(HW.lastTitle, honSeasonName(won[0].s)))}</small>`,
+    if(won.length) out.push({key: 'hon' + lg, cls: 'pg-y', nameHtml: esc(lgName(lg)) + ` <small>${esc(n > 0 && file.first ? fw(HW.titlesLast, honTitles(n), ar(+String(file.first).slice(0, 4)), honSeasonName(won[0].s)) : fw(HW.lastTitle, honSeasonName(won[0].s)))}</small>`,
       games: won.map(c => mpItem(honSeasonName(c.s), honHow(c), pgChampAct(lg, has.includes(String(c.s)) ? c : {}, has))), foot: won.some(c => /wikipedia/.test(String(c.src || ''))) ? HW.srcChampsWp : HW.srcChamps});
     // «هدّاف الدوري»: the seasons whose lone top scorer the scorers file gives this club
     Object.keys((sc && sc.seasons) || {}).filter(honOk).sort().reverse().forEach(x => { const t = honTop(sc, x); if(t.length === 1 && String(t[0].team || '') === id) best.push(mpItem(plNm(t[0]), [honSeasonName(x), honGoals(+t[0].goals), lgName(lg)].join(SEP), () => mpGo({k: 'league', id: lg, season: x, tab: 4}))); });

@@ -42,6 +42,8 @@ TEAMS = ROOT / "assets/shared/teams.json"
 # one club, two ids at TheSportsDB (4.4, found on the season pages): its games came twice, every opponent had two games too many in the table
 SAME_CLUB = {"138279": "133734"}   # «RCD Espanyol de Barcelona» is Espanyol
 NAMES = HERE / "archive_names.json"   # openfootball name -> TheSportsDB id, by hand (the report lists the names not found)
+CLUB_BADGES = HERE / "club_badges.json"   # the crest file of the clubs whose games the kept league files do not show (club id -> file name, TheSportsDB, unchanged)
+BADGE = re.compile(r"^https://(?:r2|www)\.thesportsdb\.com/images/media/team/badge/([\w-]+\.png)(?:/\w+)?$", re.A)
 CLUB_AR = HERE / "club_ar.json"   # the Arabic names of the teams teams.json has none for (Wikidata, CC0); it does not ship in the app
 FINAL = {"FT", "AET", "PEN", "MATCH FINISHED", "AOT", "AP"}
 DUR_H = {"Soccer": 2.5, "Basketball": 3.0, "American Football": 3.75}
@@ -290,7 +292,29 @@ def brief(e, team):
             "st": e["st"], "r": e["r"]}
 
 
-def derive(store, out, prev, now, stamp):
+def crest_files(prev, leagues):
+    """{club id: its crest's file name}: the hand file, then what the last index had, then the newest league files. The page puts the address together."""
+    out = {}
+    try:
+        out.update(json.loads(CLUB_BADGES.read_text(encoding="utf-8")))
+    except (OSError, ValueError):
+        pass
+    try:
+        out.update({t: r["b"] for t, r in json.loads((prev / "index.json").read_text(encoding="utf-8"))["teams"].items() if r.get("b")})
+    except (OSError, ValueError, KeyError, AttributeError):
+        pass
+    for f in sorted(leagues.glob("*.json")) if leagues.is_dir() else []:
+        if f.name.endswith("report.json"):
+            continue
+        for e in json.loads(f.read_text(encoding="utf-8")).get("events") or []:
+            for side in ("Home", "Away"):
+                m = BADGE.match(str(e.get(f"str{side}TeamBadge") or ""))
+                if m and e.get(f"id{side}Team"):
+                    out[str(e[f"id{side}Team"])] = m.group(1)
+    return out
+
+
+def derive(store, out, prev, now, stamp, crests=None):
     table = with_club_ar(teams_table())
     per_team, pairs, names = {}, {}, {}
     for e in store.events():
@@ -328,7 +352,8 @@ def derive(store, out, prev, now, stamp):
                 "results": [game(e) for e in evs]}
         emit(out, prev, f"results/{lg}.json", body)
     index = {"v": V, "updated": stamp,
-             "teams": {t: {"en": table.get(t, {}).get("en") or n["en"], "ar": table.get(t, {}).get("ar", ""), "leagues": sorted(n["leagues"])}
+             "teams": {t: {"en": table.get(t, {}).get("en") or n["en"], "ar": table.get(t, {}).get("ar", ""), "leagues": sorted(n["leagues"]),
+                           **({"b": crests[t]} if (crests or {}).get(t) else {})}
                        for t, n in sorted(names.items())},
              "leagues": {lg: {"en": store.name(lg), "ar": LEAGUE_AR.get(lg, "")} for lg in sorted(store.meta)}}
     emit(out, prev, "index.json", index)
@@ -439,7 +464,7 @@ def build(args):
         shutil.rmtree(out)
     out.mkdir(parents=True, exist_ok=True)
     store.write(out, prev, stamp)
-    teams, pairs = derive(store, out, prev, now, stamp)
+    teams, pairs = derive(store, out, prev, now, stamp, crest_files(prev, Path(args.leagues)))
     if (prev / "f1").is_dir() and prev != out:   # the F1 file is asked once a day (sports_files.py f1): every other run carries it over
         shutil.copytree(prev / "f1", out / "f1", dirs_exist_ok=True)
     size = sum(f.stat().st_size for f in out.rglob("*.json"))
