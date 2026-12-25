@@ -92,14 +92,21 @@ def tap_up(texts, tries=25):
     return False
 
 
+def on_tv(pkg):
+    """(when it was last installed, its versionCode): only the values, dumpsys writes «Broken pipe» beside them now and then (R-1007)"""
+    d = out(f"dumpsys package {pkg}", 60)
+    when, code = re.search(r"lastUpdateTime=([\d: -]+)", d), re.search(r"versionCode=(\d+)", d)
+    return when.group(1).strip() if when else "", int(code.group(1)) if code else 0
+
+
 def download(apk, pkg):
     """the TV's own way: fetched by an app on the TV, installed by the TV's installer after the person's OK. True, or what was seen"""
-    before = out(f"dumpsys package {pkg} | grep -m1 lastUpdateTime").strip()
+    before = on_tv(pkg)[0]
     out(f"am start -n {DL}/.Main --es url http://10.0.2.2:{PORT}/{apk}")
     seen, t = [], time.monotonic()
     while time.monotonic() - t < 240:
         time.sleep(3)
-        now = out(f"dumpsys package {pkg} | grep -m1 lastUpdateTime").strip()
+        now = on_tv(pkg)[0]
         if now and now != before:
             time.sleep(4)
             press(("done", "تم"), 1)
@@ -266,7 +273,10 @@ def fresh():
 def get_all(tag, new="", only_home=False):
     out(f"appops set {DL} REQUEST_INSTALL_PACKAGES allow; appops write-settings")   # a TV that is switched off soon after may forget the switch (Android 14, factory g)
     for apk, pkg in (("app-debug.apk", SAVER), ("launcher-debug.apk", HOME))[only_home:]:
+        was = on_tv(pkg)[1]
         ok, why = download(new + apk, pkg)
+        if ok and new == "next-" and on_tv(pkg)[1] <= was:
+            ok, why = False, f"installed, but the version is still {on_tv(pkg)[1]}"
         if not ok:
             result(f"12 {tag}: downloaded and installed on the TV", "FAIL", f"{new}{apk}: the installer did not finish: {why}")
             return False
@@ -385,9 +395,9 @@ def update(tag):
 
 
 def old_web():
-    """the WebView's version when it is older than the 80 our screensaver needs (such a TV keeps its own screensaver, and the setup says so)"""
+    """the WebView's version when it is older than the 58 our screensaver needs (such a TV keeps its own screensaver, and the setup says so)"""
     m = re.search(r"WebView package \(name, version\): \(\S+, (\d+)", out("dumpsys webviewupdate"))
-    return m.group(1) if m and int(m.group(1)) < 80 else ""
+    return m.group(1) if m and int(m.group(1)) < 58 else ""
 
 
 def to_no():
@@ -510,7 +520,7 @@ def setup(refuse=False):
     no = os.environ.get("CELL_FACTORY") == "box" and end.startswith("the setup itself") and not left   # a box that is no Android TV: UrTV is an app there, and the home of whoever picks it in Android's own question
     have = {p: out(f"pm path {p}").strip().startswith("package:") for p in (SAVER, EXTRAS)}
     dream = out("settings get secure screensaver_components").strip()
-    result("12 setup: the home app alone brought the screensaver", "PASS" if have[SAVER] and SAVER in dream else "INFO" if no or have[SAVER] and old_web() else "FAIL", f"WebView {old_web() or '80 or newer'}; installed {have[SAVER]}, chosen {dream}; the add-on installed {have[EXTRAS]}")
+    result("12 setup: the home app alone brought the screensaver", "PASS" if have[SAVER] and SAVER in dream else "INFO" if no or have[SAVER] and old_web() else "FAIL", f"WebView {old_web() or '58 or newer'}; installed {have[SAVER]}, chosen {dream}; the add-on installed {have[EXTRAS]}")
     result("12 setup: the extra apps are off", "PASS" if ok and left and timer == "timer runs" and not out("cat /data/local/tmp/urtv-apps-back-1 /data/local/tmp/urtv-apps-back-2 2> /dev/null").strip().isdigit() else "FAIL" if ok else "INFO",
            f"{len(left)} off: {' '.join(sorted(left))}; {timer or 'not reached'}; opened again {again}")
     result("12 setup on the TV makes UrTV the main screen", "PASS" if ok else "INFO" if no else "FAIL",
