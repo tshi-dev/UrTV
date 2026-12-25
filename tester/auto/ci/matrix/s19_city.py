@@ -83,6 +83,12 @@ def zone(z):
 def run():
     old = os.path.exists(f"{APKS}/old-launcher-debug.apk")
     out(f"pm uninstall {HOME}")
+    out("am start -W -a android.settings.SETTINGS", 60)   # does this image answer the Home key at all (Android 8's does not)? Then go_home() sends the Home intent
+    time.sleep(4)
+    key("HOME")
+    time.sleep(4)
+    STATE["home_key"] = "settings/" not in front()
+    result("19 the Home key without UrTV", "INFO", "works" if STATE["home_key"] else "this image does not answer it: the Home intent is sent instead")
     out(f"pm uninstall {SAVER}")
     for apk in ("old-app-debug.apk", "old-launcher-debug.apk") if old else ("app-debug.apk", "launcher-debug.apk"):
         ok, o = install(apk, "-g")
