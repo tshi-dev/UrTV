@@ -111,7 +111,7 @@ for (const [kind, state, expect] of [
   const { p, ctx, errors } = await open('widget=1&home_panel=cuppath&teams=' + T.nassr[0]);
   const c = await card(p);
   check('cuppath: the league phase with the club\'s place and the matchday', !errors.length && /مرحلة الدوري، الجولة ٤ من ٨/.test(c.full) && /النصر/.test(c.full)
-    && !/\bH\b|\bI\b/.test(c.full) && /النصر المركز ٦ من ٧، ٧ نقطة/.test(c.line), c.full + ' / ' + c.line + errors.join('|'));
+    && !/\bH\b|\bI\b/.test(c.full) && /النصر المركز ٦ من ٧، ٧ نقاط/.test(c.line), c.full + ' / ' + c.line + errors.join('|'));
   await shot(p, 'cuppath-phase-home');
   await ctx.close();
 }

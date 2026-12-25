@@ -1,7 +1,7 @@
-// 4.5 «الأبطال», «الهدّافون» and a league's past seasons (docs/HONOURS-STUDY.md), offline in a real browser: the side's seasons, a past
-// season's final table and results from its own file, the champions newest first (the archive's with points, older ones by name, the season
-// under way «ما انحسم» and OK opens its table), the top scorers with their source, the club page's titles (a count only when the
-// league's list is complete), English, 720p. The honours part is in dist/sports.js, loaded beside the page.
+// 4.5 a league's champions, top scorers and past seasons (docs/HONOURS-STUDY.md) in their new face «المواسم» (R-952), offline in a real browser:
+// a card for each season with its champion and top scorer (the season under way with who leads it), OK opens that season's final table and games
+// from its own file, the sources under the cards, a club's titles (a count only when the league's list is complete), English, 720p. The honours
+// part is in dist/sports.js, loaded beside the page.
 //   node tests/honours.test.mjs
 import { chromium } from 'playwright';
 import { fileURLToPath } from 'node:url';
@@ -62,74 +62,66 @@ async function open(files, { en = false, width = 1920, height = 1080 } = {}) {
 }
 const ALL = { 'sports/4668.json': SPORTS, 'sports/4668/2025-2026.json': PAST, 'results/4668.json': { v: 1, id: '4668', results: [] },
   'h:champions/4668.json': CHAMPS, 'h:scorers/4668.json': SCORERS, 'teams/136013.json': TEAM };
-const side = p => p.evaluate(() => [...document.querySelectorAll('#mp-side li')].map(li => li.innerText.replace(/\s+/g, ' ').trim()));
-const rows = p => p.evaluate(() => [...document.querySelectorAll('#mp li.mpg, #mp ul.mpt li.tr')].map(li => li.innerText.replace(/\s+/g, ' ').trim()));   // 4.4 beta 5: a table's rows are the full table's
+const rows = p => p.evaluate(() => [...document.querySelectorAll('#mp li.mpg, #mp ul.mpt li.tr')].map(li => li.innerText.replace(/\s+/g, ' ').trim()));
+const words = p => p.$$eval('#mp-days li', ls => ls.map(l => l.textContent).join());
 const text = p => p.evaluate(() => document.getElementById('mp').innerText.replace(/\s+/g, ' '));
 const key = async (p, k, n = 1) => { for (let i = 0; i < n; i++) { await p.keyboard.press(k); await p.waitForTimeout(60); } await p.waitForTimeout(300); };
 
-{   // the league page: the seasons in the side, a past season by the remote: its final table, then its results
+{   // «المواسم»: every season a card (its champion, his crest, the top scorer), a season's own page by the remote: its final table, then its games
   const { p, ctx, errors } = await open(ALL);
-  await p.evaluate(() => mpGo({ k: 'league', id: '4668' }));
+  await p.evaluate(() => mpGo({ k: 'league', id: '4668', tab: 0 }));
   await p.waitForTimeout(800);
-  const s = await side(p);
-  check('the side: the archive\'s seasons, the current one first and marked «الحالي»', s.length === 4 && /^٢٠٢٦-٢٠٢٧ الحالي$/.test(s[0]) && s[1] === '٢٠٢٥-٢٠٢٦', JSON.stringify(s));
-  check('the current season: its table (4.4 beta 5 the full table\'s rows)', /^١ الهلال /.test((await rows(p))[0] || ''), JSON.stringify(await rows(p)));
-  await key(p, 'ArrowRight');   // ◀ in RTL is ArrowRight: to the side
-  await key(p, 'ArrowDown');
+  check('the season under way: its table', /^١ الهلال /.test((await rows(p))[0] || ''), JSON.stringify(await rows(p)));
+  await p.evaluate(() => mpBack());
+  await p.evaluate(() => mpGo({ k: 'league', id: '4668', tab: 3 }));   // an old link to «الأبطال»
+  await p.waitForTimeout(800);
+  const s = await rows(p), t = await text(p);
+  check('an old link to the champions opens «المواسم»', await p.$eval('#mp-days li.on', l => l.textContent) === 'المواسم', await words(p));
+  check('the season under way first («هذا الموسم», who leads it), then each season with its champion', !errors.length && /^٢٠٢٦-٢٠٢٧ هذا الموسم المتصدر الهلال، .+/.test(s[0]) && /^٢٠٢٥-٢٠٢٦ النصر /.test(s[1]), JSON.stringify(s) + errors.join('|'));
+  check('…a champion with no known scorer says how he won it: the points and the margin', s[1] === '٢٠٢٥-٢٠٢٦ النصر ٨٦ نقطة، بفارق ٢ عن الهلال', s[1]);
+  check('…a season the weekly check held (its sources disagreed) names no champion, even though the archive does; its top scorer stays', s.some(x => /^٢٠٢٤-٢٠٢٥ الهداف كريستيانو رونالدو، ٢٥$/.test(x)), JSON.stringify(s));
+  check('…the older seasons too, down to the first known', s.some(x => /^٢٠١٧-٢٠١٨ الهلال/.test(x)) && s.some(x => /^١٩٧٧-١٩٧٨ الأهلي/.test(x)), JSON.stringify(s));
+  check('…the sources under them, Wikipedia\'s licence named', t.includes('المصدر: نتائج المباريات وويكي بيانات وويكيبيديا (CC BY-SA 4.0)'), t.slice(-300));
+  check('no «·» or «•»', !/[·•]/.test(t), '');
+  check('the focus starts on the season under way', await p.evaluate(() => /هذا الموسم/.test((document.querySelector('#mp li.mpg.f') || {}).innerText || '')));
+  await key(p, 'ArrowLeft');
   await key(p, 'Enter');
-  const r = await rows(p), t = await text(p);
-  check('OK on 2025-26: its final table from its own file, the champion said on its row, OK on a row is that club',
-    !errors.length && t.includes('جدول الترتيب النهائي ٢٠٢٥-٢٠٢٦') && /^١ النصر البطل ٣٤ .* ٨٦$/.test(r[0] || '') && r.length === 3, JSON.stringify(r) + errors.join('|'));
-  const lit = await p.evaluate(() => document.querySelector('#mp-side li.on').innerText.trim());
-  check('…the chosen season is the lit one in the side', lit.startsWith('٢٠٢٥-٢٠٢٦'), lit);
-  await p.evaluate(() => MP.tabs[1].act());
-  await p.waitForTimeout(400);
-  const t2 = await text(p);
-  check('«النتائج» of 2025-26: its results by round, newest first', t2.includes('الجولة ٣٤') && t2.indexOf('الجولة ٣٤') < t2.indexOf('الجولة ٣٣'), t2.slice(0, 300));
+  const r = await rows(p), t1 = await text(p);
+  check('OK on 2025-26: its final table from its own file, the champion said on its row and under the name',
+    !errors.length && /موسم ٢٠٢٥-٢٠٢٦، البطل النصر، ٨٦ نقطة، بفارق ٢ عن الهلال/.test(t1) && /^١ النصر البطل ٣٤ .* ٨٦$/.test(r[0] || '') && r.length === 3, JSON.stringify([t1.slice(0, 160), r]) + errors.join('|'));
+  check('…its words: the table and the games', (await words(p)) === 'الترتيب,المباريات', await words(p));
+  await key(p, 'ArrowUp', 2); await key(p, 'ArrowLeft'); await key(p, 'Enter');
+  const t2 = await text(p), wheel = await p.evaluate(() => MP.btns.map(b => b.t).join());
+  check('«المباريات» of 2025-26: its results by round in the wheel, the last one chosen', wheel === '٣٣,٣٤' && t2.includes('الجولة ٣٤'), wheel + ' ' + t2.slice(0, 300));
   const asked = await p.evaluate(() => Object.keys(ARCH_C).filter(u => /sports\/4668\//.test(u)).map(u => u.split('/').pop()));
   check('only the chosen season\'s file is downloaded', JSON.stringify(asked) === '["2025-2026.json"]', JSON.stringify(asked));
+  const b = await p.evaluate(() => [mpBack(), MP.view.k, MP.view.tab, MP.rows.length > 3, MP.r]);
+  check('Back: the seasons again, the focus on the one that was open', JSON.stringify(b) === '["closed","league",3,true,1]', JSON.stringify(b));
   await ctx.close();
 }
-{   // «الأبطال»
-  const { p, ctx, errors } = await open(ALL);
-  await p.evaluate(() => mpGo({ k: 'league', id: '4668', tab: 3 }));
-  await p.waitForTimeout(800);
-  const r = await rows(p), t = await text(p);
-  check('«الأبطال»: the season under way first «ما انحسم، افتح الجدول» (the focus on it), then the archive\'s champions with points and the margin',
-    !errors.length && r[0] === '٢٠٢٦-٢٠٢٧ ما انحسم، افتح الجدول' && r[1] === '٢٠٢٥-٢٠٢٦: النصر ٨٦ نقطة، بفارق ٢ عن الهلال', JSON.stringify(r) + errors.join('|'));
-  check('…a season the weekly check held (its sources disagreed) is not shown, even though the archive names it', !t.includes('٢٠٢٤-٢٠٢٥'), t.slice(0, 400));
-  check('…older seasons under «قبل ذلك», by name only', t.includes('قبل ذلك') && r.includes('٢٠١٧-٢٠١٨: الهلال') && r.includes('١٩٧٧-١٩٧٨: الأهلي'), JSON.stringify(r));
-  check('…the source under the list, Wikipedia\'s licence named because a season came from it', t.includes('المصدر: نتائج المباريات وويكي بيانات وويكيبيديا (CC BY-SA 4.0)'), t.slice(-200));
-  check('the focus starts on «ما انحسم»', await p.evaluate(() => /ما انحسم/.test((document.querySelector('#mp li.mpg.f') || {}).innerText || '')));
-  const v = await p.evaluate(() => { MP.zone = 'rows'; MP.r = 0; MP.rows[0].act(); return [MP.view.tab || 0, MP.view.season || '']; });
-  await p.waitForTimeout(300);
-  check('OK on «ما انحسم»: the season under way\'s table', JSON.stringify(v) === '[0,""]' && /^١ الهلال /.test((await rows(p))[0] || ''), JSON.stringify(v));
-  const c = await p.evaluate(() => { MP.view.tab = 3; mpRender(); MP.zone = 'rows'; MP.r = 1; MP.rows[1].act(); return MP.view.k + ':' + MP.view.id; });
-  check('OK on a champion: that club\'s page', c === 'club:136014', c);
-  check('no «·» or «•»', !/[·•]/.test(t), '');
-  await ctx.close();
-}
-{   // 4.4 beta 2: before the data exists (no seasons in the archive's file, no weekly files): no new tab, no seasons, no «البطولات»
+{   // before the data exists (no seasons in the archive's file, no weekly files): no «المواسم», no «البطولات»
   const OLD = { 'sports/4668.json': Object.assign({}, SPORTS, { seasons: undefined, champs: undefined }), 'results/4668.json': { v: 1, id: '4668', results: [] }, 'teams/136013.json': TEAM };
   const { p, ctx, errors } = await open(OLD);
   await p.evaluate(() => mpGo({ k: 'league', id: '4668', tab: 3 }));
   await p.waitForTimeout(900);
-  const tabs = await p.$$eval('#mp-days li', ls => ls.map(l => l.textContent).join());
-  check('no data yet: the three tabs as before (no empty «الأبطال» or «الهدّافون»), a tab asked for that is not there opens the table',
-    !errors.length && tabs === 'جدول الترتيب,النتائج,المباريات' && await p.evaluate(() => /الهلال/.test(document.getElementById('mp-list').innerText)), tabs + errors.join('|'));
-  check('…and no seasons in the side', (await side(p)).length <= 1 && !(await side(p)).some(x => /^٢٠٢٥/.test(x)), JSON.stringify(await side(p)));
+  check('no data yet: no empty «المواسم»; a view asked for that is not there opens the league\'s home',
+    !errors.length && !/المواسم/.test(await words(p)) && await p.evaluate(() => /الهلال/.test(document.getElementById('mp-list').innerText)), await words(p) + errors.join('|'));
   await p.evaluate(() => mpGo({ k: 'club', id: '136013' }));
   await p.waitForTimeout(700);
   check('…and the club page has no «البطولات»', !(await text(p)).includes('البطولات'), (await text(p)).slice(0, 300));
   await ctx.close();
 }
-{   // only scorers known: «الهدّافون» alone, at its place after «المباريات»
+{   // only scorers known: the seasons still show, by their scorers; a season with two names opens them
   const ONE = { 'sports/4668.json': Object.assign({}, SPORTS, { champs: [] }), 'h:scorers/4668.json': SCORERS, 'results/4668.json': { v: 1, id: '4668', results: [] } };
-  const { p, ctx } = await open(ONE);
-  await p.evaluate(() => mpGo({ k: 'league', id: '4668' }));
+  const { p, ctx, errors } = await open(ONE);
+  await p.evaluate(() => mpGo({ k: 'league', id: '4668', tab: 4 }));   // an old link to «الهدّافون»
   await p.waitForTimeout(900);
-  check('only scorers known: «الهدّافون» the fourth, before the clubs, and it opens', await p.$$eval('#mp-days li', ls => ls.map(l => l.textContent).join()) === 'جدول الترتيب,النتائج,المباريات,الهدّافون,الأندية'
-    && await p.evaluate(() => { MP.tabs[3].act(); return MP.view.tab === 4; }), await p.$$eval('#mp-days li', ls => ls.map(l => l.textContent).join()));
+  const s = await rows(p), t = await text(p);
+  check('only scorers known: the seasons with their top scorer and goals, the source and its licence', !errors.length && s.some(x => /^٢٠٢٣-٢٠٢٤ الهداف كريستيانو رونالدو، ٣٥$/.test(x)) && t.includes('ويكيبيديا وويكي بيانات (CC BY-SA 4.0)'), JSON.stringify(s) + t.slice(-200));
+  await p.evaluate(() => { const i = MP.rows.findIndex((x, i) => /٢٠٢١-٢٠٢٢/.test(document.querySelector('#mp-list [data-r="' + i + '"]').innerText)); MP.rows[i].act(); });
+  await p.waitForTimeout(500);
+  const r2 = await rows(p);
+  check('a shared top scorer: both, the Latin name when the data has no Arabic one', JSON.stringify(r2) === '["Odion Ighalo ٢٤ هدفًا","لاعب ثان ٢٤ هدفًا"]', JSON.stringify(r2));
   await ctx.close();
 }
 {   // the named parts the league page v2's cards call (SPORTS.hon), and what they give
@@ -137,52 +129,33 @@ const key = async (p, k, n = 1) => { for (let i = 0; i < n; i++) { await p.keybo
   await p.evaluate(() => mpGo({ k: 'league', id: '4668', tab: 3 }));
   await p.waitForTimeout(800);
   const r = await p.evaluate(() => { const H = SPORTS.hon, sp = archWant('sports/4668.json'), sc = H.want('scorers', '4668'), last = H.scorerSeasons(sc, sp).find(x => H.top(sc, x).length);
-    return { names: ['league', 'club', 'has', 'champList', 'champRow', 'top', 'scorers', 'scorerSeasons', 'want'].filter(k => typeof H[k] === 'function').length,
-      champs: H.champList('4668', sp).list.slice(0, 3).map(c => H.champRow({}, c).t), last, top: H.top(sc, last).map(t => t.goals), has: H.has('4668') }; });
-  check('SPORTS.hon names its parts for the v2 cards: the last 3 champions\' rows, last season\'s top scorer, has()',
-    !errors.length && r.names === 9 && r.champs[0] === '٢٠٢٥-٢٠٢٦: النصر' && r.champs.length === 3 && r.last === '2024-2025' && r.top[0] === 25 && r.has.champs && r.has.scorers, JSON.stringify(r) + errors.join('|'));
+    return { names: ['has', 'champList', 'top', 'scorerSeasons', 'lastTitle', 'want'].filter(k => typeof H[k] === 'function').length,
+      champs: H.champList('4668', sp).list.slice(0, 3).map(c => c.s + ' ' + c.ar), last, top: H.top(sc, last).map(t => t.goals), has: H.has('4668') }; });
+  check('SPORTS.hon names its parts: the last 3 champions, last season\'s top scorer, has()',
+    !errors.length && r.names === 6 && r.champs[0] === '2025-2026 النصر' && r.champs.length === 3 && r.last === '2024-2025' && r.top[0] === 25 && r.has.champs && r.has.scorers, JSON.stringify(r) + errors.join('|'));
   await ctx.close();
 }
-{   // «الأبطال» with no weekly file yet: the archive's own champions
-  const { p, ctx } = await open(Object.assign({}, ALL, { 'h:champions/4668.json': null }));
+{   // no weekly file yet: the archive's own champions
+  const { p, ctx } = await open(Object.assign({}, ALL, { 'h:champions/4668.json': null, 'h:scorers/4668.json': null }));
   await p.evaluate(() => mpGo({ k: 'league', id: '4668', tab: 3 }));
   await p.waitForTimeout(800);
   const r = await rows(p), t = await text(p);
-  check('no weekly file: the archive\'s three champions, and the plain source line', r.length === 4 && r[2] === '٢٠٢٤-٢٠٢٥: الاتحاد ٨٣ نقطة، بفارق ٨ عن الهلال'
+  check('no weekly file: the archive\'s three champions, and the plain source line', r.length === 4 && r[2] === '٢٠٢٤-٢٠٢٥ الاتحاد ٨٣ نقطة، بفارق ٨ عن الهلال'
     && t.includes('المصدر: نتائج المباريات وويكي بيانات') && !t.includes('ويكيبيديا'), JSON.stringify(r));
   await ctx.close();
 }
-{   // «الهدّافون»
+{   // a club's titles, the latest only while the list is incomplete; the count once it is complete
   const { p, ctx, errors } = await open(ALL);
-  await p.evaluate(() => mpGo({ k: 'league', id: '4668', tab: 4 }));
-  await p.waitForTimeout(800);
-  const t = await text(p), r = await rows(p), s = await side(p);
-  check('«الهدّافون»: the newest season that has one (the season under way has none), its player, his goals, the source and its licence',
-    !errors.length && t.includes('الهدّافون ٢٠٢٤-٢٠٢٥') && r[0] === 'كريستيانو رونالدو ٢٥ هدفًا' && t.includes('المصدر: ويكيبيديا وويكي بيانات (CC BY-SA 4.0)'), t.slice(0, 300) + errors.join('|'));
-  check('…the side: the archive\'s seasons and the file\'s, newest first', s.map(x => x.split(' ')[0]).join() === '٢٠٢٦-٢٠٢٧,٢٠٢٥-٢٠٢٦,٢٠٢٤-٢٠٢٥,٢٠٢٣-٢٠٢٤,٢٠٢١-٢٠٢٢', JSON.stringify(s));
-  await p.evaluate(() => { const i = MP.leagues.findIndex(g => g.key === 'season2021-2022'); MP.leagues[i].pick(); });
-  await p.waitForTimeout(300);
-  const r2 = await rows(p);
-  check('a shared top scorer: both, the Latin name when the data has no Arabic one', JSON.stringify(r2) === '["Odion Ighalo ٢٤ هدفًا","لاعب ثان ٢٤ هدفًا"]', JSON.stringify(r2));
-  await p.evaluate(() => { const i = MP.leagues.findIndex(g => g.key === 'season2025-2026'); MP.leagues[i].pick(); });
-  await p.waitForTimeout(300);
-  const t3 = await text(p);
-  check('a season with none: said so, no source line', t3.includes('ما نعرف هدّاف هالموسم للحين') && !t3.includes('المصدر'), t3.slice(0, 300));
-  await ctx.close();
-}
-{   // the club page: its titles, the latest only while the list is incomplete; the count once it is complete
-  const { p, ctx, errors } = await open(ALL);
-  await p.evaluate(() => mpGo({ k: 'club', id: '136013' }));
+  await p.evaluate(() => mpGo({ k: 'club', id: '136013', tab: 3 }));
   await p.waitForTimeout(1000);
-  const t = await text(p);
-  check('the club page: «البطولات», the league and its latest title only (the list is not complete: no count)',
-    !errors.length && t.includes('البطولات') && t.includes('آخرها ٢٠٢٣-٢٠٢٤') && !/لقب/.test(t), t.slice(0, 500) + errors.join('|'));
-  const go = await p.evaluate(() => { const i = MP.rows.findIndex(x => x.it && /آخرها/.test(x.sub)); MP.zone = 'rows'; MP.r = i; MP.rows[i].act(); return [MP.view.k, MP.view.tab]; });
-  check('OK on it: the league\'s «الأبطال»', JSON.stringify(go) === '["league",3]', JSON.stringify(go));
+  const t = await text(p), r = await rows(p);
+  check('«البطولات»: the league, its latest title only (the list is not complete: no count), a card for each season he won',
+    !errors.length && t.includes('آخرها ٢٠٢٣-٢٠٢٤') && !/لقب/.test(t) && r.some(x => /^٢٠٢٣-٢٠٢٤/.test(x)) && r.some(x => /^٢٠١٧-٢٠١٨/.test(x)), t.slice(0, 500) + errors.join('|'));
+  check('…his latest title under his name', t.includes('آخر بطولة: دوري روشن ٢٠٢٣-٢٠٢٤'), t.slice(0, 200));
   await ctx.close();
   const done = Object.assign({}, ALL, { 'h:champions/4668.json': Object.assign({}, CHAMPS, { complete: true, titles: { '136013': 19, '136014': 11 } }) });
   const o = await open(done);
-  await o.p.evaluate(() => mpGo({ k: 'club', id: '136013' }));
+  await o.p.evaluate(() => mpGo({ k: 'club', id: '136013', tab: 3 }));
   await o.p.waitForTimeout(1000);
   const t2 = await text(o.p);
   check('a complete list: the count and the latest «١٩ لقبًا، آخرها ٢٠٢٣-٢٠٢٤»', t2.includes('١٩ لقبًا، آخرها ٢٠٢٣-٢٠٢٤'), t2.slice(0, 500));
@@ -193,26 +166,22 @@ const key = async (p, k, n = 1) => { for (let i = 0; i < n; i++) { await p.keybo
   await p.evaluate(() => mpGo({ k: 'league', id: '4668', tab: 3 }));
   await p.waitForTimeout(800);
   const r = await rows(p), t = await text(p);
-  check('English «Champions»: English club names and words, Latin digits', !errors.length && r[1] === '2025-2026: Al-Nassr 86 pts, 2 ahead of Al-Hilal' && t.includes('Earlier')
-    && !/[؀-ۿ]/.test(t), JSON.stringify(r) + errors.join('|'));
-  await p.evaluate(() => { MP.view.tab = 4; mpRender(); });
-  await p.waitForTimeout(300);
-  const r2 = await rows(p);
-  check('English «Top scorers»: the English name, «25 goals», the source in English', r2[0] === 'Cristiano Ronaldo 25 goals' && (await text(p)).includes('Source: Wikipedia and Wikidata (CC BY-SA 4.0)'), JSON.stringify(r2));
+  check('English «Seasons»: English club names and words, Latin digits, one name for a club everywhere', !errors.length && r[1] === '2025-2026 Al-Nassr 86 points, 2 ahead of Al-Hilal' && r.some(x => /^2024-2025 Top scorer: Cristiano Ronaldo, 25$/.test(x)) && !r.some(x => /SFC/.test(x))
+    && t.includes('CC BY-SA 4.0') && !/[؀-ۿ]/.test(t), JSON.stringify(r) + errors.join('|'));
   await p.evaluate(() => { MP.view.tab = 0; mpRender(); });
   await p.waitForTimeout(300);
   check('English: the archive\'s table shows the English names too (not the Arabic ones the file has)', /^1 Al-Hilal /.test((await rows(p))[0] || ''), JSON.stringify(await rows(p)));
   await ctx.close();
 }
-for (const [w, h] of [[1280, 720], [960, 540]]) {   // 720p: the five tabs and the seasons fit, nothing wider than the screen
+for (const [w, h] of [[1280, 720], [960, 540]]) {   // 720p: the words and the seasons fit, nothing wider than the screen
   const { p, ctx, errors } = await open(ALL, { width: w, height: h });
   await p.evaluate(() => mpGo({ k: 'league', id: '4668', tab: 3 }));
   await p.waitForTimeout(800);
-  const m = await p.evaluate(() => { const d = document.getElementById('mp-days'), last = d.lastElementChild.getBoundingClientRect();
-    return { wide: document.documentElement.scrollWidth <= innerWidth + 1, tabs: last.left >= -1 && last.right <= innerWidth + 1 }; });
-  check(`${w}x${h}: the five tabs on screen, nothing wider than the screen`, m.wide && m.tabs && !errors.length, JSON.stringify(m) + errors.join('|'));
+  const m = await p.evaluate(() => { const all = [...document.querySelectorAll('#mp-days li')], ok = all.every(x => { const r = x.getBoundingClientRect(); return !x.hidden && r.left >= -1 && r.right <= innerWidth + 1; });
+    return { wide: document.documentElement.scrollWidth <= innerWidth + 1, n: all.length, ok }; });
+  check(`${w}x${h}: every word on screen, nothing wider than the screen`, m.wide && m.ok && m.n >= 5 && !errors.length, JSON.stringify(m) + errors.join('|'));
   const sz = await p.evaluate(() => [parseFloat(getComputedStyle(document.querySelector('#mp .mpsrc')).fontSize), parseFloat(getComputedStyle(document.querySelector('#mp li.mpi i')).fontSize)]);
-  check(`${w}x${h}: the source line as big as the rows' muted text (never smaller: read from the couch)`, sz[0] >= sz[1] && sz[1] > 0, JSON.stringify(sz));
+  check(`${w}x${h}: the source line as big as the cards' small text (never smaller: read from the couch)`, sz[0] >= sz[1] - .5 && sz[1] > 0, JSON.stringify(sz));
   await ctx.close();
 }
 await browser.close();

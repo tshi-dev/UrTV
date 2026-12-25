@@ -380,7 +380,7 @@ const HW = {words:'الرئيسية|المباريات|الترتيب|الأند
   ptsGap:'%s، بفارق %s عن %s', ptsLevel:'%s، بالتساوي مع %s', finalWon:'النهائي %s على %s', scorer:'الهداف %s، %s', scorers2:'الهدافين', goalsW:'هدف واحد|هدفين|%s أهداف|%s هدفًا',
   srcChamps:'المصدر: نتائج المباريات وويكي بيانات', srcChampsWp:'المصدر: نتائج المباريات وويكي بيانات وويكيبيديا (CC BY-SA 4.0)', srcScorers:'المصدر: ويكيبيديا وويكي بيانات (CC BY-SA 4.0)',
   seasonsSub:'كل موسم وبطله وهدافه، اختر موسم وتشوف مبارياته وترتيبه', liveNow:'مباشر الآن', champs3:'آخر الأبطال', champ1:'آخر بطل', versus:'%s ضد %s', lastGame:'آخر مباراة',
-  lgScorer:'هدّاف %s', titlesW:'لقب واحد|لقبين|%s ألقاب|%s لقبًا', titlesLast:'%s، آخرها %s', lastTitle:'آخرها %s',
+  titlesW:'لقب واحد|لقبين|%s ألقاب|%s لقبًا', titlesLast:'%s، آخرها %s', lastTitle:'آخرها %s',
   nextIn:'المباراة الجاية، %s', winsW:'فوز من %s|انتصارات من %s', nums:'نقطة|نقاط|هدف له|أهداف له|هدف عليه|أهداف عليه', wdl:'فاز|تعادل|خسر', gamesOf:'مباريات موسم %s', nth:'المباراة %s من %s',
   wonBy:'فاز %s', meets:'المواجهات', meetsN:'%s بينهم', lastMeets:'آخر ما لعبوا مع بعض', pen:'(ج)', own:'(عكسي)'};
 const HON_BASE = DATA_OLD + 'data-honours/';   // the weekly job's branch (.github/workflows/honours.yml); a move to urtv-data adds it to DATA_MAP and the apps' DataHost together
@@ -601,8 +601,8 @@ function schPhase(id, c){
 .pg-r > div{flex:1;min-width:0;display:flex;flex-direction:column}
 .pg-r > div + div{flex:2;margin-inline-start:.2rem}
 .pg-r ul,.pg-r .mpg{flex:1}
-.pg-g{background:var(--fbg);border-radius:.24rem;padding:.14rem .3rem;flex:1}
-.pg-g p{display:flex;align-items:baseline;font-size:.29rem;line-height:1.55}
+.pg-g{background:var(--fbg);border-radius:.24rem;padding:.1rem .3rem;flex:1}
+.pg-g p{display:flex;align-items:baseline;font-size:.29rem;line-height:1.45}
 .pg-g i{font-style:normal;width:.4rem;color:var(--fl)}
 .pg-g small{flex:1;font-size:.24rem;color:var(--fs);margin-inline-start:.16rem}
 .pg-g b{font-weight:500;font-size:.32rem}
@@ -697,11 +697,11 @@ function pgGoalHtml(ev){   // under the score, home at its side and away at the 
   const j = pgGoals(ev.idLeague, String(ev.strSeason || '')), list = j && j.ev && Array.isArray(j.ev[ev.idEvent]) ? j.ev[ev.idEvent] : [], by = {h: [], a: []};
   list.forEach(g => {
     if(!Array.isArray(g) || !by[g[1]] || !(+g[0] > 0 && +g[0] < 200)) return;
-    const n = pgMan(j, String(g[2])), k = g[3] === 'o' ? HW.own : g[3] === 'p' ? HW.pen : '', at = ar(+g[0]) + (k ? ' ' + k : ''), was = by[g[1]].find(x => x.id === String(g[2]) && k !== HW.own && !x.own);
+    const n = pgMan(j, String(g[2])), k = g[3] === 'o' ? HW.own : g[3] === 'p' ? HW.pen : '', at = ar(+g[0]) + (k ? '\u00a0' + k : ''), was = by[g[1]].find(x => x.id === String(g[2]) && k !== HW.own && !x.own);
     if(!n) return;
     if(was) was.at.push(at); else by[g[1]].push({id: String(g[2]), n, at: [at], own: k === HW.own});
   });
-  const side = k => `<div>${by[k].map(x => `<p><b>${esc(x.n)}</b> ${esc(x.at.join(SEP))}</p>`).join('')}</div>`;
+  const side = k => `<div>${by[k].map(x => `<p><b>${esc(x.n)}</b> ${esc(x.at.join('، '))}</p>`).join('')}</div>`;
   return by.h.length + by.a.length ? `<div class="pg-o">${side('h')}${side('a')}</div>` : '';
 }
 // a league's top scorers of the season under way, while the goals are up to date with its last finished game (4 days)
@@ -800,13 +800,13 @@ function pgScorer(sc, x){ const t = honTop(sc, x); return t.length === 1 ? fw(HW
 function pgSeasonsView(v, id, sp, seasons){
   const {list} = honChampList(id, sp), sc = honWant('scorers', id), arch = honSeasons(sp), cur = sp ? String(sp.season) : '', T = pgRows(sp), rows = [];
   seasons.forEach(x => {
-    const c = list.find(c => String(c.s) === x), now = x === cur && !c, lead = now && T[0], goals = pgScorer(sc, x), tops = honTop(sc, x).length > 1;
-    const t = c ? pgName(c, sp) : now ? HW.nowS : fw(HW.season, honSeasonName(x));
+    const c = list.find(c => String(c.s) === x), now = x === cur && !c && Date.now() < Date.UTC(+x.slice(-4), x.length > 4 ? 7 : 12, 1), lead = now && T[0], goals = pgScorer(sc, x), tops = honTop(sc, x).length > 1;
+    const t = c ? pgName(c, sp) : now ? HW.nowS : honSeasonName(x);
     const act = x === cur ? () => { v.tab = 6; v.fseen = 0; MP.r = 0; mpRender(); } : arch.includes(x) || tops ? () => mpGo({k: 'league', id, season: x, tab: arch.includes(x) ? undefined : 4}) : () => c && c.id && mpGo({k: 'club', id: String(c.id)});
-    rows.push(pgAct(act, {p: honSeasonName(x), t, cr: c && c.id ? String(c.id) : lead ? String(lead.id) : '', sub: lead ? fw(HW.leader, clubNm(lead.ar, lead.n, String(lead.id)), mpPts(lead.pts)) : goals || (c ? honHow(c) : '')}));
+    rows.push(pgAct(act, {p: c || now ? honSeasonName(x) : '', t, cr: c && c.id ? String(c.id) : lead ? String(lead.id) : '', sub: lead ? fw(HW.leader, clubNm(lead.ar, lead.n, String(lead.id)), mpPts(lead.pts)) : goals || (c ? honHow(c) : '')}));
   });
   const src = [list.length ? list.some(c => /wikipedia/.test(String(c.src || ''))) ? HW.srcChampsWp : HW.srcChamps : '', rows.some((x, i) => honTop(sc, seasons[i]).length) ? HW.srcScorers : ''].filter(Boolean);
-  return {rows, draw: () => `<section><ul>${rows.map((x, i) => `<li class="mpg mpi${mpSel(i)}" data-r="${i}">${mpCr(x.cr, 1)}<div><p>${esc(x.p)}</p><b class="${x.t.length > 16 ? 'ln' : ''}">${esc(x.t)}</b>${x.sub ? `<i>${esc(x.sub)}</i>` : ''}</div></li>`).join('')}</ul>${src.map(x => `<div class="mpsrc">${esc(x)}</div>`).join('')}</section>`};
+  return {rows, draw: () => `<section><ul>${rows.map((x, i) => `<li class="mpg mpi${mpSel(i)}" data-r="${i}">${mpCr(x.cr, 1)}<div>${x.p ? `<p>${esc(x.p)}</p>` : ''}<b class="${x.t.length > 16 ? 'ln' : ''}">${esc(x.t)}</b>${x.sub ? `<i>${esc(x.sub)}</i>` : ''}</div></li>`).join('')}</ul>${src.map(x => `<div class="mpsrc">${esc(x)}</div>`).join('')}</section>`};
 }
 // a past season on its own page: its table (home and away counted from its games), its games by round, its scorers
 function pgPast(v, id, sp){
@@ -833,7 +833,7 @@ function pgClub(v){
   const id = String(v.id), j = archWant('teams/' + id + '.json'), name = teamNameOf(id, j), now = Date.now(), {coming, last} = mpClubGames(id, j, now), other = ev => String(ev.idHomeTeam) === id ? 'Away' : 'Home';
   const vs = String(v.vs || (coming[0] && coming[0]['id' + other(coming[0]) + 'Team']) || (last[0] && last[0]['id' + other(last[0]) + 'Team']) || ''), wait = j === undefined ? FB_W.loading : FB_W.noData;
   const sch = schClub(v, id), titles = honClub(id, j), keys = [0, 1].concat(sch ? [] : [2], titles.length ? [3] : [], /^\d+$/.test(vs) ? [4] : []), tab = keys.includes(v.tab) ? v.tab : 0;
-  const L = pgClubLeague(id, j), won = honLastTitle(id, j), btns = [mpClubBtn(id)], see = {t: fw(FB_W.see, teamNameOf(vs)), act: () => mpGo({k: 'club', id: vs, vs: id})};
+  const L = pgClubLeague(id, j), won = honLastTitle(id, j), btns = [mpClubBtn(id, j)], see = {t: fw(FB_W.see, teamNameOf(vs)), act: () => mpGo({k: 'club', id: vs, vs: id})};
   const V = {title: name, cr: mpCr(id, 1), tabs: keys.map(k => ({t: FB_W.cTabs.split('|')[k], k, on: k === tab, act: () => { v.tab = k; v.fseen = 0; MP.r = 0; mpRender(); }})),
     sub: [L ? fw(FB_W.inLg, pgPlace(L.i + 1), lgName(L.lg)) : '', won ? fw(FB_W.lastTitle, lgName(won.lg), ar(won.s)) : ''].filter(Boolean).map(esc).join(SEP)};
   if(tab === 1) return Object.assign(V, sch ? pgMonth(v, id, sch, now) : {groups: [{key: 'n', games: coming, how: 3, none: wait}]});

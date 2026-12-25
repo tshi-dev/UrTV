@@ -498,16 +498,13 @@
 اكتب اسم الفريق	Type a team name
 وصلت للحد: ٨ دوريات	Limit reached: 8 leagues
 اختر دوريًا	Choose a league
-صفحة الفريقين	Both clubs
 جدول الترتيب	Table
 النتائج	Results
 الترتيب غير متاح الآن	No table right now
-%s نقطة	%s points
 آخر النتائج	Last results
 المواجهات مع %s	Meetings with %s
 %s: %s %s فوز، %s تعادل، %s %s	%s: %s %s wins, %s draws, %s %s
 فتخ	WDL
-آخر ٥	Last 5
 المركز %s	Place %s
 آخر مواجهة	Last meeting
 آخر مواجهتين	Last 2 meetings
@@ -618,13 +615,7 @@
 أكثر من ٨ ممكن يبطّئ التلفزيون إذا كان ضعيف. زر اختيار مرة ثانية يضيف، ورجوع يلغي	More than 8 may slow a weak TV down. OK again adds it, Back cancels
 أكثر من ٢٠ ممكن يبطّئ التلفزيون إذا كان ضعيف. زر اختيار مرة ثانية يضيف، ورجوع يلغي	More than 20 may slow a weak TV down. OK again adds it, Back cancels
 الترتيب غير متاح لهذا الدوري	No table for this league
-لعب %s	played %s
-%s %s فوز، %s تعادل، %s %s	%s %s wins, %s draws, %s %s
-في %s مواجهة	in %s meetings
-كل المواجهات (%s)	All meetings (%s)
-الأبطال	Champions
 الهدّافون	Top scorers
-النادي|لعب|فاز|تعادل|خسر|له|عليه|الفارق|نقاط|آخر خمس مباريات	Club|P|W|D|L|GF|GA|GD|Pts|Last five
 فوز|تعادل|خسارة	win|draw|loss
 آخر خمس مباريات: %s	Last five games: %s
 مع المباريات الجارية	With the live games
@@ -632,7 +623,6 @@
 الدوري الأوروبي	Europa League
 دوري المؤتمر الأوروبي	Conference League
 الملحق	Play-off
-الهبوط	Relegation
 المركز %s، %s، لعب %s	Place %s, %s, %s played
 فاز %s، تعادل %s، خسر %s، له %s، عليه %s	Won %s, drawn %s, lost %s, for %s, against %s
 صفحة النادي	Club page
@@ -642,31 +632,19 @@
 أعلى وأسفل: النادي الذي فوقه وتحته، رجوع: الجدول	Up and down: the club above or below. Back: the table
 النادي|المباريات|النتائج|البطولات|المواجهات	Club|Games|Results|Titles|Head to head
 الأول|الثاني|الثالث|الرابع|الخامس|السادس|السابع|الثامن|التاسع|العاشر|الحادي عشر|الثاني عشر|الثالث عشر|الرابع عشر|الخامس عشر|السادس عشر|السابع عشر|الثامن عشر|التاسع عشر|العشرون	1st|2nd|3rd|4th|5th|6th|7th|8th|9th|10th|11th|12th|13th|14th|15th|16th|17th|18th|19th|20th
-%s في %s، %s نقطة من %s مباراة	%s in %s, %s points from %s games
 آخر بطولة: %s %s	Latest title: %s %s
-في الترتيب	In the table
 المباراة القادمة	Next game
 آخر خمس مباريات	Last five games
 الحالي	Current
-جدول الترتيب النهائي %s	Final table %s
-نتائج %s	Results %s
-الهدّافون %s	Top scorers %s
 البطل	champions
-ما انحسم، افتح الجدول	not decided yet, open the table
 %s، بفارق %s عن %s	%s, %s ahead of %s
 %s، بالتساوي مع %s	%s, level with %s
 النهائي %s على %s	final %s against %s
 هدف واحد|هدفين|%s أهداف|%s هدفًا	1 goal|2 goals|%s goals|%s goals
-من أرشيفنا	From our archive
-قبل ذلك	Earlier
 المصدر: نتائج المباريات وويكي بيانات	Source: match results and Wikidata
 المصدر: نتائج المباريات وويكي بيانات وويكيبيديا (CC BY-SA 4.0)	Source: match results, Wikidata and Wikipedia (CC BY-SA 4.0)
 المصدر: ويكيبيديا وويكي بيانات (CC BY-SA 4.0)	Source: Wikipedia and Wikidata (CC BY-SA 4.0)
-ما نعرف هدّاف هالموسم للحين	We don’t know this season’s top scorer yet
-ما نعرف أبطال هالدوري للحين	We don’t know this league’s champions yet
-البطولات	Titles
 آخرها %s	latest %s
-هدّاف %s	Top scorer, %s
 لقب واحد|لقبين|%s ألقاب|%s لقبًا	one title|two titles|%s titles|%s titles
 نقطة وحدة|نقطتين|%s نقاط|%s نقطة	1 point|2 points|%s points|%s points
 %s، آخرها %s	%s, latest %s
@@ -710,11 +688,9 @@
 رواه البخاري	Sahih al-Bukhari
 شغّل الصوت	Play the sound
 أوقف الصوت	Stop the sound
-الأندية	Clubs
 التصفيات	Qualifying
 أدوار أخرى	Other rounds
 المرحلة الثانية، %s	Second stage, %s
-من %s إلى %s، %s	%s to %s, %s
 %s، %s	%s, %s
 مجموعة %s	%s’s group
 غرب آسيا	West Asia
