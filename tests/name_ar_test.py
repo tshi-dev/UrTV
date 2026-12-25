@@ -44,17 +44,19 @@ asked = []
 
 def fake(url):
     q = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(url).query))
+    if "wikipedia" in url:   # a season article may link a player by an old title
+        return json.dumps({"query": {"redirects": [{"from": "Taty Castellanos", "to": "Valentín Castellanos"}] if "Taty" in q["titles"] else []}})
     asked.append(q)
     if "normalize" in q and "|" in q["titles"]:
         return json.dumps({"error": {"code": "params-illegal"}})
-    who = {"Aleksandar Mitrović": (OTHER, "ألكسندر ميتروفيتش"), "Harry Kane": ("هاري كين", ""), "Nobody Known": (OTHER, "")}
+    who = {"Aleksandar Mitrović": (OTHER, "ألكسندر ميتروفيتش"), "Harry Kane": ("هاري كين", ""), "Nobody Known": (OTHER, ""), "Valentín Castellanos": ("فالنتين كاستيلانوس", "")}
     return json.dumps({"entities": {f"Q{i}": {"labels": {"ar": {"value": who[t][0]}}, "sitelinks": {"enwiki": {"title": t}, **({"arwiki": {"title": who[t][1]}} if who[t][1] else {})}}
                                     for i, t in enumerate(q["titles"].split("|"))}})
 
 
-got = h.ar_labels_of_titles(fake, ["Harry Kane", "Aleksandar Mitrović", "Nobody Known"])
+got = h.ar_labels_of_titles(fake, ["Harry Kane", "Aleksandar Mitrović", "Nobody Known", "Taty Castellanos"])
 check("the top scorers' names are asked in a way Wikidata answers, with the Arabic article's title", asked and all("normalize" not in q and "arwiki" in q["sitefilter"] for q in asked), asked)
-check("…and only names that fit are taken", got == {"Harry Kane": "هاري كين", "Aleksandar Mitrović": "ألكسندر ميتروفيتش"}, got)
+check("…only names that fit are taken, and a player linked by an old title is found", got == {"Harry Kane": "هاري كين", "Aleksandar Mitrović": "ألكسندر ميتروفيتش", "Taty Castellanos": "فالنتين كاستيلانوس"}, got)
 lab = h.labels(lambda url: json.dumps({"entities": {"Q1": {"labels": {"en": {"value": "Al-Hilal"}, "ar": {"value": "نادي الهلال"}}}, "Q2": {"labels": {"en": {"value": "Porto"}, "ar": {"value": OTHER + " هنا"}}}}}), ["Q1", "Q2"])
 check("a champion's or a player's own label too", lab["Q1"]["ar"] == "الهلال" and lab["Q2"] == {"en": "Porto", "ar": ""}, lab)
 items = [{"start": f"{y}-08-01", "end": f"{y + 1}-05-30", "ts": [("Q9" if y == 2020 else "Q8", 20)], "en": "", "ar": "", "q": f"Q{y}", "win": []} for y in (2020, 2021)]

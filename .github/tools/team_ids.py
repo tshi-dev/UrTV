@@ -726,7 +726,7 @@ def arabic_names(teams, wd, report):
         else:
             options.append((last.get(team_key(t["en"]), ""), "curated"))
         if w:
-            options += [(a, "wikidata") for a in (clean_ar(w[0]), clean_ar(w[1])) if a and name_ar.likeness(t["en"], a) >= name_ar.CLUB_FITS]   # open to everybody: an insult is not a name (R-970)
+            options.append((name_ar.club(t["en"], clean_ar(w[0]), clean_ar(w[1])), "wikidata"))   # open to everybody: an insult is not a name (R-970)
         options += [(a, "thesportsdb") for a in alt_ar]
         if not arabic_speaking(t):
             options.append((translit(t["en"]), "translit"))

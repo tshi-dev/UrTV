@@ -211,6 +211,59 @@ for (const [look, hash] of LOOKS) for (const [sz, o] of SIZES) {
   const stale = await goalsOn(Object.assign({}, FILES, { 'goals/4668/2026-2027.json': Object.assign({}, GOALS, { through: iso(Date.parse(last.t) - 6 * DAY).slice(0, 10) }) }));
   check('goals: a file more than 4 days behind the league\'s last game: no first scorers (they would be wrong), the goals it has still under their game', !stale.home.top && /مهاجم أول/.test(stale.game), JSON.stringify([stale.home.top, stale.game]));
 }
+// ---- R-970 a followed league has its badge on the teams page, as a club has its crest (its games bring the badge)
+{
+  const badge = 'https://r2.thesportsdb.com/images/media/league/badge/x.png', { p, ctx, errors } = await open({ files: FILES });
+  const r = await p.evaluate(badge => { mpGo({ k: 'mine' }); const lis = () => [...document.querySelectorAll('#mp li.mpg')].filter(e => /دوري روشن/.test(e.textContent)).map(e => (e.querySelector('img.cr') || { src: '' }).src);
+    const none = lis(); fbGames().forEach(g => { g.strLeagueBadge = badge; }); mpRender(); return [none, lis()]; }, badge);
+  check('the followed leagues: the league\'s badge when its games bring one, only its name when not', !errors.length && r[0].join() === '' && r[0].length === 1 && r[1].join() === badge + '/small', JSON.stringify([r, errors]));
+  await ctx.close();
+}
+// ---- R-971 the review's small findings: a league outside the archive has its name, countries in the page's language, added time, an old game's year,
+// one play-off, a knockout's own order, a lost answer asked again after a minute, the game's words never on the heading
+{
+  const CAT = { leagues: [{ id: '4397', en: 'English League 2', ar: 'الدوري الإنجليزي الرابع', country: 'England', country_ar: 'إنجلترا', top: 1 }] };
+  for (const [page, name, land] of [['dist/tv.html', 'الدوري الإنجليزي الرابع', 'إنجلترا'], ['dist/tv-en.html', 'English League 2', 'England']]) {
+    const { p, ctx, errors } = await open({ page });
+    const r = await p.evaluate(async cat => { archWant(CATALOGUE); await new Promise(r => setTimeout(r, 200)); Object.assign(ARCH_C[CATALOGUE], { j: cat, at: Date.now() });
+      const title = () => mpView(MP.view).title; mpGo({ k: 'pick' }); const lands = MP.btns.map(b => b.t);
+      const u = 'https://www.thesportsdb.com/api/v1/json/' + CONFIG.sportsKey + '/search_all_teams.php?l=English%20League%202'; archWant(u); await new Promise(r => setTimeout(r, 200));
+      ARCH_C[u].j = { teams: [{ idTeam: '777001', strTeam: 'Barrow' }] };
+      mpGo({ k: 'lteams', id: '4397', ar: cat.leagues[0].ar, en: cat.leagues[0].en }); mpGo({ k: 'league', id: '4397' }); const lg = title(); mpGo({ k: 'club', id: '777001' }); return [lands, lg, title(), archUrl('x') && typeof mpDMY]; }, CAT);
+    check(`${page}: the country in the page's language, a league and a club outside the archive under their names (they were «#4397»)`, r[0].includes(land) && r[1] === name && r[2] && !/#/.test(r[2]) && !errors.length, JSON.stringify([r, errors]));
+    await ctx.close();
+  }
+  const added = Object.assign({}, FILES, { 'goals/4668/2026-2027.json': Object.assign({}, GOALS, { ev: { [last.id]: [['45+2', 'h', '1', ''], ['90+4', 'a', '3', '']] } }) });
+  const { p, ctx, errors } = await open({ files: added });
+  await p.evaluate(e => { window.MP_LAST_OF = e; }, last);
+  await show(p, ['', null, 'FT']); await p.waitForTimeout(300);
+  const g = await p.evaluate(() => { mpDetailRender(); return document.getElementById('mp-detail').innerText; });
+  check('a goal in added time is said as it is: «٤٥+٢»', /٤٥\+٢/.test(g) && /٩٠\+٤/.test(g), g);
+  const r = await p.evaluate(([lg, now]) => {
+    const ev = (n, day, h = 0) => ({ idEvent: 'q' + n + day + h, idLeague: lg, intRound: String(n), strTimestamp: new Date(now - day * 864e5 + h * 36e5).toISOString().slice(0, 19), idHomeTeam: String(100 + h), idAwayTeam: String(200 + h), strHomeTeam: 'a', strAwayTeam: 'b' });
+    const league = []; for (let i = 1; i <= 10; i++) league.push(ev(i, 200 - i * 7), ev(i, 200 - i * 7, 1));
+    const two = schRounds(league.concat([ev(160, 100), ev(160, 97), ev(0, 90), ev(0, 88)])).map(p => [p.name, p.games.length]);
+    const cup = schRounds([1, 2, 3, 4, 5, 6, 7, 8].map(h => ev(16, h > 4 ? 200 : 20, h)).concat([ev(125, 196, 1), ev(125, 16, 2), ev(125, 16, 3)], [ev(150, 193, 1)], [ev(200, 3, 1)])).map(p => p.k);
+    return [mpDMY(Date.parse('2023-10-20T15:00:00Z')), mpDMY(now - 9 * 864e5), two.slice(-2), cup];
+  }, ['4668', NOW]);
+  check('a game of 2023 says its year, one of last week does not', /٢٠٢٣$/.test(r[0]) && !/٢٠٢/.test(r[1]), JSON.stringify(r.slice(0, 2)));
+  check('a league\'s play-off is one part, not two of one name', r[2][1][1] === 4 && r[2][0][0] !== r[2][1][0], JSON.stringify(r[2]));
+  check('a knockout\'s rounds stand in their order, whatever half was played first', r[3].join() === 'r16,r125,r150,r200', JSON.stringify(r[3]));
+  const again = await p.evaluate(async () => { await archLoad('sports/1.json'); return Date.now() - ARCH_C[archUrl('sports/1.json')].at; });   // 404
+  check('«no such file» is an answer, kept 15 minutes', again < 60000, again);
+  await ctx.route(/sports\/2\.json/, x => x.abort());
+  const lost = await p.evaluate(async () => { await archLoad('sports/2.json'); return Date.now() - ARCH_C[archUrl('sports/2.json')].at; });
+  check('no answer at all is asked again after a minute', lost >= 14 * 60000 && !errors.length, JSON.stringify([lost, errors]));
+  await ctx.close();
+  for (const [page, big] of [['dist/tv.html', true], ['dist/tv-en.html', true]]) {
+    const { p, ctx } = await open({ page, big, size: [1280, 720] });
+    const over = await p.evaluate(now => { const ev = Object.assign({}, fbGames().find(e => e.strStatus === 'NS')); const day = fbDayOf(now + 864e5), t = Date.parse(day + 'T20:00:00Z');
+      ev.idEvent = 'late'; ev.strTimestamp = new Date(t).toISOString().slice(0, 19); ev.dateEvent = ev.strTimestamp.slice(0, 10); ev.strTime = ev.strTimestamp.slice(11); ev.idHomeTeam = '888001'; ev.idAwayTeam = '888002'; mpOpen(ev); mpDetailRender();
+      const q = s => { const e = document.querySelector('#mp-detail ' + s); return e && e.getBoundingClientRect(); }, h = q('.mdp h2'), g = q('.mpgl'); return h && g ? [Math.round(h.bottom), Math.round(g.top)] : null; }, NOW);
+    check(`${page}: the game's words above the band stay under the heading (large letters, 720)`, over && over[1] >= over[0] - 2, JSON.stringify(over));
+    await ctx.close();
+  }
+}
 await browser.close();
 if (failed) { console.log(failed + ' failed'); process.exit(1); }
 console.log('all passed');

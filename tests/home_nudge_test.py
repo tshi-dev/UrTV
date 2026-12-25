@@ -86,6 +86,8 @@ check("R-969: the strip goes with the top row before each picture, and is away w
       "nudge.getViewTreeObserver().addOnPreDrawListener(() -> { nudgeFollows(); return true; });" in main and "nudgeAway(y); });" in main
       and "private boolean nudgeBelow(int y) { return couch == null && y > dp(60); }" in main and "!show ? View.GONE : nudgeBelow(" in main
       and "wireNudge();" in main.split("private void nudgeAway(int y)", 1)[1][:500])
+check("R-971: back on the screen the strip is placed again (its numbers forgotten), whatever moved while it was away",
+      "java.util.Arrays.fill(nudgeBeside, -1);" in main.split("private void nudgeAway(int y)", 1)[1][:600])
 check("R-969: its colours are the home's of now each time it shows (it stayed dark on a home that had turned light)", "        else if (show) {   // each time" in main and "couchLeft" not in main)
 check("R-969: the microphone stands beside its word: the button is as wide as the two", "new LinearLayout.LayoutParams(-2, dp(40));" in L_("TasksActivity.java") and "t.setPaddingRelative(dp(22), 0, dp(26), 0);" in L_("TasksActivity.java"))
 paints = [L_("GlassPaint.java"), A_("GlassPaint.java")]

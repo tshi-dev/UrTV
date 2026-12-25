@@ -102,6 +102,47 @@ WPU = {"en": dict(WP["en"], **{"2026–27 Saudi Pro League": EN}), "ar": {}}
 body7, _ = h.champions("4668", under, ARCH, LAB, WPU, NAMES)
 check("the season under way: its article's infobox never names a champion (run 1 named «relegated =» for 2026-27)", "2026-2027" not in [r["s"] for r in body7["seasons"]],
       [r["s"] for r in body7["seasons"]][:3])
+
+# ---- R-970: which season an item is, who won it, and an answer that is none
+def ent(title, start="", end="", win=()):
+    t = lambda v: [{"mainsnak": {"snaktype": "value", "datavalue": {"value": {"time": "+" + v + "T00:00:00Z"}}}, "rank": "normal"}] if v else []
+    return {"claims": {"P3450": [{"mainsnak": {"snaktype": "value", "datavalue": {"value": {"id": "Q255633"}}}, "rank": "normal"}], "P580": t(start), "P582": t(end),
+                       "P1346": [{"mainsnak": {"snaktype": "value", "datavalue": {"value": {"id": w}}}, "rank": "normal"} for w in win]}, "sitelinks": {"enwiki": {"title": title}}, "labels": {}}
+
+
+ENTS = {"Q1": ent("2008–09 Saudi Pro League", "2008-09-13", "2009-04-12", ["QI"]), "Q2": ent("2009–10 Saudi Pro League", "2009-00-00", "2010-00-00", ["QH"]),
+        "Q3": ent("2010–11 Saudi Pro League", "2010-08-14", "2010-08-23", ["QH"]), "Q4": ent("2010–11 Saudi Pro League knockout phase", "2011-02-01", "2011-05-01", ["QI"])}
+its = h.seasons_from_entities(ENTS, {q: "4668" for q in ENTS})
+bt, rt = h.champions("4668", its, {"seasons": [], "champs": []}, LAB, {"en": {}, "ar": {}}, NAMES)
+check("the season an item's title says, not a date with only a year (2009-10 stood under 2008-09) nor one with a wrong end (2013 for 2013-14); a part of a season is not one",
+      [(r["s"], r["ar"]) for r in bt["seasons"]] == [("2010-2011", "الهلال"), ("2009-2010", "الهلال"), ("2008-2009", "الاتحاد")] and not rt, ([(r["s"], r["ar"]) for r in bt["seasons"]], rt))
+LABP = dict(LAB, QP1={"en": "Paris Saint-Germain FC", "ar": "باريس سان جيرمان"}, QP2={"en": "Paris Saint-Germain Football", "ar": ""})
+two = [item("Q25", "2025-08-01", "2026-05-30", ["QP1", "QP2"])]
+b2, _ = h.champions("4334", two, None, LABP, {"en": {}, "ar": {}}, {})
+check("two winners that are one club: that club", [r["ar"] for r in b2["seasons"]] == ["باريس سان جيرمان"], b2["seasons"])
+b2, r2 = h.champions("4668", [item("Q25", "2025-08-01", "2026-05-30", ["QH", "QI"])], None, LAB, {"en": {}, "ar": {}}, NAMES)
+check("…two different clubs: nobody", not b2["seasons"] and r2[0]["why"] == "no source names a champion", (b2["seasons"], r2))
+other = [item("Q15", "2015-08-01", "2016-05-30", ["QH"]), item("Q16x", "2016-01-10", "2016-04-01", ["QI"]), item("Q16", "2016-08-01", "2017-05-30", ["QH"])]
+b2, r2 = h.champions("4344", other, None, LAB, {"en": {}, "ar": {}}, NAMES)
+check("a year between two seasons («2016» of Brazil's Primeira Liga in Portugal's): out, said in the report", [r["s"] for r in b2["seasons"]] == ["2016-2017", "2015-2016"] and any(r["why"] == "a year between two seasons" for r in r2), (b2["seasons"], r2))
+stop = [item("Q18", "2018-08-01", "2019-05-30", ["QH"]), item("Q19", "2019-08-01", "2020-05-30", [], en="E19", ar="A19"), item("Q20", "2020-08-01", "2021-05-30", ["QI"])]
+b2, r2 = h.champions("4668", stop, {"seasons": ["2021-2022"], "champs": []}, LAB, {"en": {"E19": "{{x\n| champions = No title awarded\n}}"}, "ar": {"A19": "{{x\n| البطل = تم إلغاء الدوري\n}}"}}, NAMES)
+check("a season stopped with no title: no row with those words, and the list is whole without it", [r["s"] for r in b2["seasons"]] == ["2020-2021", "2018-2019"] and b2["complete"] and b2["titles"] == {"136013": 1, "136015": 1}, (b2, r2))
+half = [item("Q20", "2020-08-01", "2021-05-30", [], en="E20", ar="A20")]
+b2, r2 = h.champions("4668", half, None, LAB, {"en": {"E20": "{{x\n| champions = [[Al Hilal SFC|Al-Hilal]]\n}}"}, "ar": {"A20": "{{x\n| البطل = [[نادي الاتحاد|الاتحاد]]\n}}"}}, NAMES)
+check("the English article names one club and the Arabic one another: left out, held", not b2["seasons"] and b2.get("held") == ["2020-2021"], (b2, r2))
+alias = {"seasons": ["2024-2025"], "champs": [{"s": "2024-2025", "id": "7", "n": "Sporting CP", "ar": "سبورتينغ"}]}
+b2, r2 = h.champions("4344", [item("Q24", "2024-08-01", "2025-05-30", ["QS"])], alias, {"QS": {"en": "Sporting CP", "ar": "لشبونة"}}, {"en": {}, "ar": {}}, {"7": ("Sporting CP", "سبورتينغ")})
+check("one club in English under two Arabic names is no disagreement", [r["ar"] for r in b2["seasons"]] == ["سبورتينغ"], (b2, r2))
+busy = iter([b'{"error": {"code": "cirrussearch-too-busy-error"}}', b'{"query": {"search": []}}'])
+ok = h.ask(lambda u: next(busy), "x")
+try:
+    h.ask(lambda u: b'{"error": {"code": "cirrussearch-too-busy-error"}}', "x")
+    gave = "read as an answer"
+except OSError:
+    gave = "raised"
+check("«Search is currently too busy» is asked again, and never read as «no seasons» (a league lost its history)", ok == {"query": {"search": []}} and gave == "raised", (ok, gave))
+
 tmpi = Path(tempfile.mkdtemp())
 (tmpi / "index.json").write_text(json.dumps({"teams": {"136014": {"en": "Al-Nassr", "ar": "النصر", "leagues": ["4668"]}, "900": {"en": "Other", "ar": "آخر", "leagues": ["4328"]}}}))
 check("the clubs' names from the archive's index, this league's only (urtv-data has no sports/ files yet: run 1 had no ids)",

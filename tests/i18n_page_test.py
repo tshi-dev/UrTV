@@ -45,7 +45,7 @@ check("tv-en.html: the English title", "<title>Your TV Screen</title>" in en and
 markup = re.sub(r"<script>.*?</script>|<style>.*?</style>|<!--.*?-->", "", en, flags=re.S)
 check("tv-en.html: no Arabic in the markup", not AR.search(markup), AR.findall(markup)[:5])
 script = en[en.index("<script>"):]
-code = re.sub(r"^(?:const|let) (ADHKAR|DUA|VERSES|HADITH|WISDOM|EVENTS|TEAM_AR|TEAM_BY_ID|BGS|BROADCAST)\b.*$", "", script, flags=re.M)
+code = re.sub(r"^(?:const|let) (ADHKAR|DUA|VERSES|HADITH|WISDOM|EVENTS|TEAM_AR|TEAM_BY_ID|BGS|BROADCAST|SURAH_EN)\b.*$", "", script, flags=re.M)
 dead = ("const TL_WORDS", "const TL_LETTERS", "function translitAr")
 left = [a for _, _, a in tr.arabic_literals(code)]
 check("tv-en.html: no Arabic literal left in the page's code (the data and the unused transliteration aside)",
@@ -65,7 +65,7 @@ check("tv-en.html: no day or month name from Intl (fixed English names, the same
 # ---- the generator's own rules
 check("every piece of EN_CODE is in the template the times it says (else the build stops)", all(text("src/template.html").count(a) == n for a, _, n in build.EN_CODE))
 check("no piece of EN_CODE writes Arabic (the English page's words are the table's)", not [b for _, b, _ in build.EN_CODE if AR.search(b)])
-check("EN_CODE leaves no Arabic literal without an entry", not tr.translate(build.english(text("src/template.html")), tr.load())[1])
+check("EN_CODE leaves no Arabic literal without an entry", not tr.translate(re.sub(r"^const SURAH_EN = .*$", "", build.english(text("src/template.html")), flags=re.M), tr.load())[1])
 css = en[en.index("<style>"):en.index("</style>")]
 check("the style is laid out left to right: the date block on the left, the prayer bar fills from the left, centring kept",
       ".dates{text-align:left;" in css and ".pbar{" in css and "direction:ltr}" in css[css.index(".pbar{"):css.index(".pbar{") + 200]

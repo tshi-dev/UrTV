@@ -45,6 +45,7 @@ LEAGUES = {"4328": "Q9448", "4331": "Q82595", "4332": "Q15804", "4334": "Q13394"
            "4663": "Q60681", "4668": "Q255633", "4678": "Q5334350", "4719": "Q193041", "4829": "Q680619", "5056": "Q248512", "5627": "Q2656109",
            "5649": "Q1187210"}
 WDAPI = "https://www.wikidata.org/w/api.php"
+NO_CHAMPION = re.compile(r"^(?:n/?a|none|no title.*|not awarded.*|abandoned.*|cancel.*|-+|–|—)$|إلغاء|ألغي|لم يكتمل|بدون بطل", re.I)
 CHAMP_FIELD = {"ar": r"البطل|الفائز|حامل اللقب", "en": r"champions?|winners?"}
 SCORER_FIELD = {"ar": r"هداف الدوري|هداف البطولة|هداف المسابقة|أفضل هداف|الهداف|الهدافون",
                 "en": r"league[ _]topscorers?|top[ _]goal[ _]?scorers?|top[ _]?scorers?|topscorer"}
@@ -71,13 +72,26 @@ def http(url, tries=6):
     raise OSError("no answer: " + url)
 
 
+def ask(fetch, url, tries=6):
+    """the answer's JSON. An answer that says «error» («Search is currently too busy») is asked again; after the last try the run ends and the
+    published files stay. R-970: such an answer was read as «no seasons», and a league lost its whole history"""
+    for i in range(tries):
+        j = json.loads(fetch(url))
+        code = (j.get("error") or {}).get("code")
+        if not code:
+            return j
+        print(f"  «{code}», again: {url[:80]}", flush=True)
+        time.sleep(PACE * 8 * (i + 1))
+    raise OSError(f"no answer but «{code}»: {url[:80]}")
+
+
 def query_seasons(fetch):
     """every season item of our leagues: [{q, lg, start, end, win:[Q], ts:[(Q, goals)], ar, en}], from the Wikidata API (its search by statement,
     then the items): the query service limits a client to about one query a minute and refuses more for many minutes"""
     by_q = {}
     for lg, league in LEAGUES.items():
-        j = json.loads(fetch(WDAPI + "?" + urllib.parse.urlencode({"action": "query", "list": "search", "srsearch": f"haswbstatement:P3450={league}",
-                                                                   "srnamespace": 0, "srlimit": 500, "format": "json"})))
+        j = ask(fetch, WDAPI + "?" + urllib.parse.urlencode({"action": "query", "list": "search", "srsearch": f"haswbstatement:P3450={league}",
+                                                                   "srnamespace": 0, "srlimit": 500, "format": "json"}))
         for r in (j.get("query") or {}).get("search", []):
             if re.fullmatch(r"Q\d+", r.get("title", "")):
                 by_q[r["title"]] = lg
@@ -85,9 +99,9 @@ def query_seasons(fetch):
     ents = {}
     qs = sorted(by_q)
     for i in range(0, len(qs), 50):
-        j = json.loads(fetch(WDAPI + "?" + urllib.parse.urlencode({"action": "wbgetentities", "ids": "|".join(qs[i:i + 50]), "props": "claims|sitelinks|labels",
+        j = ask(fetch, WDAPI + "?" + urllib.parse.urlencode({"action": "wbgetentities", "ids": "|".join(qs[i:i + 50]), "props": "claims|sitelinks|labels",
                                                                    "languages": "en",
-                                                                   "sitefilter": "arwiki|enwiki", "format": "json"})))
+                                                                   "sitefilter": "arwiki|enwiki", "format": "json"}))
         ents.update(j.get("entities") or {})
         time.sleep(PACE)
     return seasons_from_entities(ents, by_q)
@@ -110,6 +124,16 @@ def dates_of_title(title):
             return "", ""
         return f"{y1}-08-01", f"{y2}-05-31"
     return f"{y1}-03-01", f"{y1}-11-30"
+
+
+PART = re.compile(r"knockout (?:phase|stage)|group stage|league phase|qualifying|play-?offs?$|Nations League [A-D]$", re.I)
+
+
+def season_of(it, archive_seasons):
+    """the season an item is, as the archive writes it: what its title says before its dates. R-970: a date with only a year («1959-00-00») put
+    the season one year early, half of the old champions of Portugal and Morocco and Al-Hilal's 2009-10 stood under another year"""
+    start, end = it.get("said") or ("", "")
+    return season_key(start, end, archive_seasons) if start else season_key(it["start"], it["end"], archive_seasons)
 
 
 def seasons_from_entities(ents, by_q):
@@ -142,7 +166,10 @@ def seasons_from_entities(ents, by_q):
         start, end = first_time("P580"), first_time("P582")
         if not start:   # most older season items have no start date: their English title says the season («2008–09 Süper Lig», «1977 Copa…»)
             start, end = dates_of_title((sl.get("enwiki") or {}).get("title") or ((e.get("labels") or {}).get("en") or {}).get("value", ""))
-        out.append({"q": q, "lg": lg, "start": start, "end": end, "win": win, "ts": ts,
+        title = (sl.get("enwiki") or {}).get("title") or ((e.get("labels") or {}).get("en") or {}).get("value", "")
+        if PART.search(title):   # «… knockout phase», «… Nations League B»: a part of a season, its season has an item of its own
+            continue
+        out.append({"q": q, "lg": lg, "start": start, "end": end, "win": win, "ts": ts, "said": dates_of_title(title),
                     "ar": (sl.get("arwiki") or {}).get("title", ""), "en": (sl.get("enwiki") or {}).get("title", "")})
     return sorted(out, key=lambda s: (s["lg"], s["start"]))
 
@@ -152,31 +179,38 @@ def labels(fetch, qids):
     out = {}
     qids = sorted(set(qids))
     for i in range(0, len(qids), 50):
-        j = json.loads(fetch(WDAPI + "?" + urllib.parse.urlencode({"action": "wbgetentities", "ids": "|".join(qids[i:i + 50]), "props": "labels",
-                                                                    "languages": "en|ar", "format": "json"})))
+        j = ask(fetch, WDAPI + "?" + urllib.parse.urlencode({"action": "wbgetentities", "ids": "|".join(qids[i:i + 50]), "props": "labels|sitelinks",
+                                                                    "languages": "en|ar", "sitefilter": "arwiki", "format": "json"}))
         for q, e in (j.get("entities") or {}).items():
             lab = e.get("labels") or {}
             en, ar = (lab.get("en") or {}).get("value", ""), ar_club((lab.get("ar") or {}).get("value", ""))
-            out[q] = {"en": en, "ar": ar if not en or name_ar.likeness(en, ar) >= name_ar.CLUB_FITS else ""}   # R-970 open to everybody: another name (an insult) is not shown
+            title = re.sub(r"\s*\([^)]*\)\s*$", "", ar_club(((e.get("sitelinks") or {}).get("arwiki") or {}).get("title", "")))
+            out[q] = {"en": en, "ar": name_ar.club(en, ar, title) if en else ar}   # R-970 open to everybody: another name (an insult) is not shown
         time.sleep(PACE)
     return out
 
 
 def ar_labels_of_titles(fetch, titles):
     """{en article title: the player's name in Arabic}: his item's Arabic label or the Arabic article's title, whichever says the same name (R-970)"""
-    out = {}
+    out, real = {}, {}   # real: {the article's own title: the titles the season articles link it by} (Wikidata does not follow a redirect)
     titles = sorted(set(titles))
     for i in range(0, len(titles), 50):
-        j = json.loads(fetch(WDAPI + "?" + urllib.parse.urlencode({"action": "wbgetentities", "sites": "enwiki", "titles": "|".join(titles[i:i + 50]),
+        q = ask(fetch, "https://en.wikipedia.org/w/api.php?" + urllib.parse.urlencode({"action": "query", "titles": "|".join(titles[i:i + 50]), "redirects": 1, "format": "json"})).get("query") or {}
+        to = {x["from"]: x["to"] for k in ("normalized", "redirects") for x in q.get(k, [])}
+        for t in titles[i:i + 50]:
+            end = to.get(t, t)
+            real.setdefault(to.get(end, end), []).append(t)
+        time.sleep(PACE)
+    titles = sorted(real)
+    for i in range(0, len(titles), 50):
+        j = ask(fetch, WDAPI + "?" + urllib.parse.urlencode({"action": "wbgetentities", "sites": "enwiki", "titles": "|".join(titles[i:i + 50]),
                                                                     "props": "labels|sitelinks", "languages": "ar", "sitefilter": "enwiki|arwiki",
-                                                                    "format": "json"})))   # no "normalize": Wikidata refuses it for more than one title (every name came back empty, R-970)
-        if j.get("error"):
-            print("  wikidata said no to the names:", j["error"].get("code"))
+                                                                    "format": "json"}))   # no "normalize": Wikidata refuses it for more than one title (every name came back empty, R-970)
         for e in (j.get("entities") or {}).values():
             t = ((e.get("sitelinks") or {}).get("enwiki") or {}).get("title")
             a = name_ar.pick(t or "", ((e.get("labels") or {}).get("ar") or {}).get("value", ""), ((e.get("sitelinks") or {}).get("arwiki") or {}).get("title", ""))
             if t and a:
-                out[t] = a
+                out.update({x: a for x in real.get(t, [t])})
     return out
 
 
@@ -186,9 +220,9 @@ def wikitexts(fetch, wiki, titles):
     titles = sorted(set(t for t in titles if t))
     for i in range(0, len(titles), 10):
         part = titles[i:i + 10]
-        j = json.loads(fetch(f"https://{wiki}.wikipedia.org/w/api.php?" + urllib.parse.urlencode(
+        j = ask(fetch, f"https://{wiki}.wikipedia.org/w/api.php?" + urllib.parse.urlencode(
             {"action": "query", "prop": "revisions", "rvprop": "content", "rvslots": "main", "titles": "|".join(part), "format": "json",
-             "formatversion": 2, "redirects": 1})))
+             "formatversion": 2, "redirects": 1}))
         back = {r["to"]: r["from"] for r in (j.get("query") or {}).get("redirects", [])}
         for n in (j.get("query") or {}).get("normalized", []):
             back.setdefault(n["to"], n["from"])
@@ -319,9 +353,9 @@ def champions(lg, items, archive, lab, wp, names):
     undated = False   # an item the list cannot place (no date, or two items for one season): never complete
     arch = {c["s"]: c for c in ((archive or {}).get("champs") or [])}
     arch_seasons = set((archive or {}).get("seasons") or [])
-    seasons, report = {}, []
+    seasons, report, void = {}, [], set()   # void: the years whose season ended with no champion (stopped, no title given)
     for it in items:
-        s = season_key(it["start"], it["end"], arch_seasons)
+        s = season_of(it, arch_seasons)
         if not s:   # an item no date and no title places: the list cannot be called complete
             report.append({"lg": lg, "why": "a season item with no date", "item": it["q"]})
             undated = True
@@ -332,13 +366,17 @@ def champions(lg, items, archive, lab, wp, names):
             continue
         src, en, arn, wd = [], [], [], None
         wins = [w for w in it["win"] if w in lab]
+        if len(wins) > 1 and all(same_club(lab[w]["en"], lab[wins[0]]["en"]) for w in wins[1:]):
+            wins = wins[:1]   # one club said twice (Paris Saint-Germain the club and its football section)
         if len(wins) == 1:
             wd = wins[0]
             src.append("wikidata"); en.append(lab[wd]["en"]); arn.append(lab[wd]["ar"])
-        elif not it["win"] and season_over(it):   # a season under way has no champion, whatever its article's infobox says
+        elif len(wins) != 1 and season_over(it):   # a season under way has no champion, whatever its article's infobox says
             for wiki in ("en", "ar"):
                 v = champion_value(field(wp.get(wiki, {}).get(it[wiki]), CHAMP_FIELD[wiki])[1]) if it[wiki] else ""
-                if v:
+                if NO_CHAMPION.search(v):
+                    void.add(year_of(s))
+                elif v and (wiki == "en" or re.search("[ء-ي]", v)):
                     src.append("wikipedia-" + wiki)
                     (en if wiki == "en" else arn).append(v if wiki == "en" else ar_club(v))
         seasons[s] = {"s": s, "start": it["start"], "src": src, "en": [x for x in en if x], "ar": [x for x in arn if x], "wd": wd, "item": True, "q": it["q"],
@@ -353,7 +391,11 @@ def champions(lg, items, archive, lab, wp, names):
         en = [x for x in e["en"] if x]
         bad = next(((a, b) for i, a in enumerate(en) for b in en[i + 1:] if not same_club(a, b)), None)
         arn = [x for x in e["ar"] if x]
-        bad = bad or next(((a, b) for i, a in enumerate(arn) for b in arn[i + 1:] if not ar_same(a, b)), None)
+        if len(en) < len(e["src"]):   # every source with its English name: those are compared, a club has more than one Arabic name
+            bad = bad or next(((a, b) for i, a in enumerate(arn) for b in arn[i + 1:] if not ar_same(a, b)), None)
+        cid0 = unique_id(en, names) if en and arn else None
+        if cid0 and "archive" not in e["src"] and names[cid0][1] and not ar_same(names[cid0][1], arn[0]) and any(ar_same(n[1], arn[0]) for c0, n in names.items() if c0 != cid0):
+            bad = bad or (en[0], arn[0])   # the English article names one club, the Arabic one another
         if bad:
             report.append({"lg": lg, "s": s, "why": "sources disagree", "names": list(bad), "src": e["src"]})
             complete = False
@@ -361,7 +403,7 @@ def champions(lg, items, archive, lab, wp, names):
         if not e["src"]:
             if e["item"]:
                 report.append({"lg": lg, "s": s, "why": "no source names a champion"})
-                complete = complete and year_of(s) > dt.date.today().year - 1   # the season under way is not a gap
+                complete = complete and (year_of(s) > dt.date.today().year - 1 or year_of(s) in void)   # the season under way is not a gap, nor one with no champion
             continue
         c = e.get("arch")
         cid = c["id"] if c else unique_id(en, names)
@@ -377,7 +419,11 @@ def champions(lg, items, archive, lab, wp, names):
             if c and k in c:
                 row[k] = c[k]
         out.append(row)
-    years = sorted({year_of(r["s"]) for r in out})
+    have = {r["s"] for r in out}
+    for r in [r for r in out if re.fullmatch(r"\d{4}", r["s"]) and r["src"] == "wikidata" and {f"{year_of(r['s']) - 1}-{r['s']}", f"{r['s']}-{year_of(r['s']) + 1}"} <= have]:
+        out.remove(r)   # a year between two seasons is another country's cup (Brazil's Primeira Liga of 2016 and 2017 in Portugal's)
+        report.append({"lg": lg, "s": r["s"], "why": "a year between two seasons", "en": r["en"]})
+    years = sorted({year_of(r["s"]) for r in out} | void)
     if any(b - a > 1 for a, b in zip(years, years[1:])):
         complete = False
         report.append({"lg": lg, "why": "a gap in the seasons", "years": [f"{a}-{b}" for a, b in zip(years, years[1:]) if b - a > 1]})
@@ -437,7 +483,7 @@ def scorers(lg, items, archive, lab, wp, ar_of_title, names=None, season_clubs=N
     recent = [it for it in items if it["start"] and season_over(it)][-SCORER_SEASONS:]   # finished seasons: a top scorer «so far» goes stale in a week
     seasons, report = {}, []
     for it in recent:
-        s = season_key(it["start"], it["end"], arch_seasons)
+        s = season_of(it, arch_seasons)
         found = {}
         if it["ts"] and all(g is not None for _, g in it["ts"]) and len({g for _, g in it["ts"]}) == 1:
             found["wikidata"] = {"n": len(it["ts"]), "goals": it["ts"][0][1],
@@ -475,10 +521,11 @@ def scorers(lg, items, archive, lab, wp, ar_of_title, names=None, season_clubs=N
         seasons[s] = {"top": [x for x in top if x["en"] or x["ar"]],
                       "src": [f"https://{w}.wikipedia.org/wiki/" + urllib.parse.quote(it[w].replace(" ", "_")) for w in ("ar", "en") if w in found]
                       + ([f"https://www.wikidata.org/wiki/{it['q']}"] if "wikidata" in found else [])}
-    known = {x["en"]: x["ar"] for e in seasons.values() for x in e["top"] if x["en"] and x["ar"]}
+    known = {**{x["en"]: name_ar.pick(x["en"], x["ar"]) for x in lab.values() if x.get("en") and x.get("ar")}, **ar_of_title,
+             **{x["en"]: x["ar"] for e in seasons.values() for x in e["top"] if x["en"] and x["ar"]}}
     for e in seasons.values():
         for x in e["top"]:
-            x["ar"] = x["ar"] or known.get(x["en"], "")   # the same player, named in another season
+            x["ar"] = x["ar"] or known.get(x["en"], "")   # the same player, named in another season or league
     return {"v": V, "id": lg, "lic": "CC BY-SA 4.0", "seasons": seasons}, report
 
 
@@ -532,7 +579,7 @@ def run(args, fetch=http):
     for lg, its in by_lg.items():
         recent = [it for it in its if it["start"] and it["start"] <= today][-SCORER_SEASONS - 1:]
         for it in its:
-            if it in recent or not it["win"]:
+            if it in recent or len(it["win"]) != 1:
                 for w in ("en", "ar"):
                     if it[w]:
                         want[w].add(it[w])

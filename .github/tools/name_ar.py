@@ -59,3 +59,15 @@ def pick(latin, *arabic):
     some = [re.sub(r"\s*\([^)]*\)\s*$", "", a or "").strip() for a in arabic]
     some = [a for a in some if fits(latin, a)]
     return max(some, key=lambda a: likeness(latin, a)) if some else ""
+
+
+NOT_A_NAME = {"نادي", "النادي", "فريق", "لكرة", "القدم", "الرياضي", "منتخب"}
+
+
+def club(latin, label, title=""):
+    """a club's Arabic name of its label and its Arabic article's title: the label when it says the Latin name, or when both say the same name
+    (a translation: «النجم الأحمر» for Red Star); else the title when that one fits, else nothing"""
+    words = lambda a: {w for w in re.findall("[ء-ي]+", a or "") if len(w) > 2} - NOT_A_NAME
+    if label and (likeness(latin, label) >= CLUB_FITS or words(label) & words(title)):
+        return label
+    return title if title and likeness(latin, title) >= CLUB_FITS else ""
