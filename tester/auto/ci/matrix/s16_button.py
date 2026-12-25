@@ -74,7 +74,7 @@ def one(tag, main):
         make_default()
         open_home(12)
     else:
-        out(f"am start -W -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER -n {HOME_ACT}", 90)
+        out(HOME_ICON, 90)
         time.sleep(10)
     saver(f"--es city '{RIYADH}' --es home_panel stocks,verse --es accent teal --es clock24 on --es teams 136013:Al-Hilal --es lang {LANG}")
     apps = [x.split("|")[0].strip() for x in dock("LIST_APPS").split("\n") if "." in x.split("|")[0]]

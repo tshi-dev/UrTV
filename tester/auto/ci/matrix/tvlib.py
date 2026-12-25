@@ -9,6 +9,7 @@ import time
 HOME = "sa.urtv.home"
 SAVER = "sa.urtv.screensaver"
 HOME_ACT = HOME + "/.MainActivity"
+HOME_ICON = f"am start -W -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER -n {HOME}/.HomeTile"   # our tile in the TV's own home; the activity itself does not take this category (Android 13 says so)
 OUT = os.environ.get("OUT", "matrix-out")
 APKS = os.environ.get("APKS", "apks")
 LANG = os.environ.get("CELL_LANG", "ar")

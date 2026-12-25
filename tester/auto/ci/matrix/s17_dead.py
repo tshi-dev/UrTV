@@ -67,7 +67,7 @@ def later():
     time.sleep(6)
     f = front()
     shot("17-home-again")
-    out(f"am start -W -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER -n {HOME_ACT}", 60)   # the remote lives again: UrTV opened from its tile, one key, and the next start is ours again
+    out(HOME_ICON, 60)   # the remote lives again: UrTV opened from its tile, one key, and the next start is ours again
     time.sleep(8)
     key("DPAD_DOWN")
     time.sleep(5)

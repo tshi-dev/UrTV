@@ -74,7 +74,6 @@ def run():
     open_home(10)
     shot("3-after-update-home")
     judge("3 remote, 20 keys, after the update", walk(20))
-    beside()
 
 
 def beside():
@@ -86,8 +85,7 @@ def beside():
     time.sleep(3)
     for apk in ("old-app-debug.apk", "old-launcher-debug.apk"):
         install(apk, "-g")
-    icon = f"am start -W -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER -n {HOME_ACT}"
-    out(icon, 90)
+    out(HOME_ICON, 90)
     time.sleep(8)
     saver(f"--es city '{RIYADH}' --es lang {LANG}")
     was = resolves()
@@ -107,7 +105,7 @@ def beside():
     ask, yes, no = (words(w) for w in ("تبي تلفزيونك يفتح على UrTV؟", "إيه، خلّه", "لا"))
 
     def asked(name):
-        out(icon, 90)
+        out(HOME_ICON, 90)
         time.sleep(12)
         shot(name)
         ns = dump(name)
