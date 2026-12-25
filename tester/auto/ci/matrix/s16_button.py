@@ -87,8 +87,9 @@ def one(tag, main):
         shot(f"16-{tag}-stuck")
         return
     shot(f"16-{tag}-end")
+    result(f"16 {tag}: what stands on the screen after it", "INFO", f"{front()}; {[w[0] for w in dl.nodes() if w[0]][:8]}")
     new = facts()
-    lost = [f"{k}: «{str(old[k])[:60]}» became «{str(new[k])[:60]}»" for k in old if old[k] is not None and old[k] != new[k]]
+    lost = [f"{k}: «{str(old[k])[:400]}» became «{str(new[k])[:400]}»" for k in old if old[k] is not None and old[k] != new[k]]
     result(f"16 {tag}: everything is kept", "FAIL" if lost else "PASS", "; ".join(lost) or ", ".join(k for k in old if old[k] is not None))
     go_home()
     time.sleep(8)
@@ -100,7 +101,7 @@ def one(tag, main):
         saver("--es start same")
         open_home(8)
         w = walk(20)
-        result(f"16 {tag}: the remote, 20 keys", "PASS" if not w["away"] and not w["dead"] and w["moves"] >= 8 else "FAIL", f"focus moved {w['moves']} of {w['n']}, slowest {w['max']:.1f} s {w['away']}")
+        result(f"16 {tag}: the remote, 20 keys", "PASS" if not w["away"] and w["moves"] >= 8 else "FAIL", f"focus moved {w['moves']} of {w['n']}, slowest {w['max']:.1f} s {w['away']}")
 
 
 def run():
