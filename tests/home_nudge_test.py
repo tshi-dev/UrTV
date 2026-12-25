@@ -98,4 +98,6 @@ check("R-969: the volume's bar stands after the bracket; a box's words keep clea
 import re as _re
 uk = [f.name + ": " + l.split("\t", 1)[1][:60] for f in (ROOT / "i18n/en").glob("*.tsv") for l in f.read_text(encoding="utf-8").split("\n") if "\t" in l and _re.search(r"colour|favourite|\bcentre|\bgrey|licence|cancelled|customis|organis", l.split("\t", 1)[1], _re.I)]
 check("R-969: one spelling in the English words (American)", not uk, uk[:5])
+straight = [f.name + ": " + l.split("\t", 1)[1][:60] for f in (ROOT / "i18n/en").glob("*.tsv") for l in f.read_text(encoding="utf-8").split("\n") if "\t" in l and not l.startswith("#") and _re.search(r"[A-Za-z0-9]'[A-Za-z]|s' [a-z]", l.split("\t", 1)[1])]
+check("R-969: one apostrophe in the English words (’)", not straight, straight[:5])
 sys.exit(1 if failed else 0)

@@ -1303,11 +1303,12 @@ public class SettingsActivity extends Activity {
             dress(dialog);
             dialog.getWindow().setLayout(DialogFit.wide(getResources().getDisplayMetrics().widthPixels, dp(48), dp(940)), android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
             MixFocus.calm(dialog.getWindow());   // the owner: a quiet backdrop, the settings page behind does not show through
+            onlyPhoto(true);
             lv.requestFocus();
             lv.setSelection(prefs.presetCombo().isEmpty() ? nowAt : mixAt);
             update.run();
         });
-        dialog.setOnDismissListener(d -> { pic.setImageDrawable(null); mixes.release(); });
+        dialog.setOnDismissListener(d -> { onlyPhoto(false); pic.setImageDrawable(null); mixes.release(); });
         dialog.show();
     }
 
@@ -3843,17 +3844,26 @@ public class SettingsActivity extends Activity {
             dress(dialog);
             dialog.getWindow().setLayout(DialogFit.wide(getResources().getDisplayMetrics().widthPixels, dp(48), dp(940)), android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
             MixFocus.calm(dialog.getWindow());   // the owner: a quiet backdrop, the settings page behind does not show through
+            onlyPhoto(true);
             lv.requestFocus();
             lv.setSelection(Math.max(0, selected));
             handler.postDelayed(update, 50);
         });
         dialog.setOnDismissListener(d -> {   // nothing of the preview outlives the picker
+            onlyPhoto(false);
             handler.removeCallbacks(update);
             handler.removeCallbacks(measure);
             if (web[0] != null) { ScreenView.release(web[0]); web[0] = null; }
             previewOff = previewOn = null;
         });
         dialog.show();
+    }
+
+    /** R-969: while a wide picker is open its page is the home's photo alone: the settings are not drawn (they keep their focus) */
+    private void onlyPhoto(boolean on) {
+        if (settingsColumn != null) settingsColumn.setAlpha(on ? 0f : 1f);
+        if (hint != null) hint.setAlpha(on ? 0f : 1f);
+        if (adLine != null) adLine.setAlpha(on ? 0f : 1f);
     }
 
     private void pickRating() {
