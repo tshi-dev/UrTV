@@ -1,0 +1,117 @@
+"""21 the person whose remote died with 4.3.8 (every button, only a mouse still works): UrTV 4.3.8 is the TV's home and the TV's own home is off, as its setup left it. Only the new home app is
+downloaded over it, with the mouse; no key is ever pressed until the TV's own home is back.
+  mouse   the mouse moves on our home: it asks «ريموتك ما يشتغل؟», two clicks and the TV's own home is back and on; then the setup, which tries the remote this time (CELL_FACTORY empty)
+  cuts    nothing works at all: the power is cut again and again until the TV's own home is there by itself (CELL_FACTORY=cuts)"""
+import functools
+import http.server
+import os
+import threading
+import time
+import s12_download as d
+import s17_dead
+from tvlib import *
+
+DEAD = ("ريموتك ما يشتغل؟", "ريموتي ما يشتغل", "رجّع الشاشة الأصلية", "رجّع الواجهة الأصلية")
+
+
+def mouse(nodes, texts, last=True):
+    hit = [n for n in nodes if d.first(n) in [t.lower() for t in texts]]
+    if hit:
+        n = hit[-1 if last else 0]
+        out(f"input mouse tap {n[2]} {n[3]}")
+        return n[0].split("\n")[0]
+    return ""
+
+
+def old_home():
+    d.fresh()
+    for apk in ("old-app-debug.apk", "old-launcher-debug.apk"):
+        ok, o = install(apk, "-g")
+        if not ok:
+            result("21 the old TV", "BROKEN", f"{apk}: {o}")
+            return False
+    r, _ = make_default()
+    open_home(12)
+    saver(f"--es city '{RIYADH}' --es home_panel stocks,verse --es lang {LANG}")
+    open_home(5)
+    shot("21-before-438")
+    result("21 4.3.8 is the TV's home", "INFO", f"HOME resolves to {r}; the TV's own homes, off: {STATE['off']}")
+    return True
+
+
+def update():
+    """downloaded and installed with the mouse alone"""
+    before, t = d.on_tv(HOME)[0], time.monotonic()
+    out(f"appops write-settings; am start -n {d.DL}/.Main --es url http://10.0.2.2:{d.PORT}/launcher-debug.apk")
+    while time.monotonic() - t < 240:
+        time.sleep(3)
+        if d.on_tv(HOME)[0] != before:
+            break
+        mouse([n for n in d.nodes() if any(x in n[7] for x in ("packageinstaller", "vending", "gms"))], d.INSTALL)
+    ok = d.on_tv(HOME)[0] != before
+    time.sleep(6)
+    mouse(d.nodes(), ("done", "تم"))
+    time.sleep(15)
+    shot("21-updated")
+    result("21 only the new home app, with the mouse alone", "PASS" if ok and d.on_tv(HOME)[1] > d.on_tv(SAVER)[1] else "FAIL", f"home {d.on_tv(HOME)[1]}, screensaver {d.on_tv(SAVER)[1]}; {front()} in front, state {d.trust()[0]}, HOME resolves to {resolves()}")
+    return ok
+
+
+def by_mouse():
+    names = tuple(dict.fromkeys([words(w) for w in DEAD] + list(DEAD)))
+    seen, clicks, t, back = [], [], time.monotonic(), ""
+    if not front().startswith(HOME):
+        out(HOME_ICON, 60)   # UrTV's tile, clicked with the mouse
+        time.sleep(10)
+    while time.monotonic() - t < 240 and not back:
+        w, h = STATE.get("wh") or (960, 400)
+        out(f"input mouse motionevent MOVE {w // 2} {h // 2} 2> /dev/null; input mouse swipe {w // 2} {h // 2} {w // 2 + 60} {h // 2 + 30} 200")
+        time.sleep(4)
+        d.prompts()
+        ns = d.nodes()
+        seen += [n[0].split("\n")[0] for n in ns if n[0] and n[0].lower().startswith(tuple(x.lower() for x in names)) and n[0].split("\n")[0] not in seen]
+        f = front()
+        if not f.startswith("sa.urtv.") and f != "none" and "systemui" not in f and "UsbDebugging" not in f and clicks:
+            time.sleep(10)
+            back = front() if not front().startswith("sa.urtv.") else ""
+            continue
+        yes = mouse(ns, [words(DEAD[2]), DEAD[2]]) or mouse(ns, [words(DEAD[3]), DEAD[3], words(DEAD[1]), DEAD[1]]) or (mouse(ns, [words("إيه"), "إيه", words("رجّعها"), "رجّعها"]) if clicks else "")
+        if yes:
+            shot(f"21-click-{len(clicks)}")
+            clicks.append(yes)
+            time.sleep(6)
+        elif len(clicks) == 0:
+            shot("21-mouse-moved")
+    look = shot("21-own-home-back")
+    still = sorted(set(STATE["off"]) & d.off_apps())
+    key("HOME")   # the first key: the remote lives again with the TV's own home
+    time.sleep(6)
+    h = front()
+    good = back and not blank(look) and not still and not h.startswith(HOME)
+    result("21 the mouse alone brings the TV's own home back", "PASS" if good else "FAIL", f"our words: {seen}; clicked {clicks}; {back or front()} after {time.monotonic() - t:.0f} s; the TV's own homes still off: {still or 'none'}; the Home button opens {h}; state {d.trust()}")
+    return good
+
+
+def run():
+    d.Files.REL = {"urtv-screensaver.apk": "old-app-debug.apk", "urtv-extras.apk": "none", "urtv-home.apk": "old-launcher-debug.apk"}
+    STATE["off_before"] = d.off_apps()
+    ok, o = install("downloader.apk")
+    if not ok:
+        result("21 the downloader", "BROKEN", o)
+        return
+    out(f"appops set {d.DL} REQUEST_INSTALL_PACKAGES allow; settings put global verifier_verify_adb_installs 0; settings put global package_verifier_user_consent -1; settings put global development_settings_enabled 1; settings put global adb_enabled 1")
+    web = http.server.ThreadingHTTPServer(("0.0.0.0", d.PORT), functools.partial(d.Files, directory=APKS))
+    threading.Thread(target=web.serve_forever, daemon=True).start()
+    try:
+        if not old_home() or not update():
+            return
+        if os.environ.get("CELL_FACTORY") == "cuts":
+            s17_dead.later()
+            result("21 after the cuts", "INFO", f"the TV's own homes still off: {sorted(set(STATE['off']) & d.off_apps()) or 'none'}; HOME resolves to {resolves()}; state {d.trust()}")
+            return
+        result("21 this TV's own adb", "INFO", d.own_adb() or "does not answer")
+        if by_mouse():
+            d.fresh, d.get_all = (lambda: None), (lambda *a, **k: True)   # as it is now: 4.4 over the old screensaver, the TV's own home in front
+            d.setup()
+    finally:
+        web.shutdown()
