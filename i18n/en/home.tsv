@@ -1,0 +1,1278 @@
+# Phase 3: the home app (android/launcher) but its setup/ and phone/ screens
+# arabic<TAB>english, one per line, as docs/ENGLISH.md says. tests/i18n_test.py checks every entry.
+مركز التحكم	Control Center
+انعكاس الشاشة	Screen mirroring
+من الجوال: شارك الشاشة واختر التلفزيون	On your phone: share the screen, pick this TV
+البلوتوث	Bluetooth
+الريموت والملحقات	Remotes and accessories
+إدارة التطبيقات	Manage apps
+%s، %s	%s, %s
+حذف وإيقاف وصلاحيات	Remove, stop, permissions
+%s ميجابت/ث	%s Mbps
+إشارة ضعيفة جدًا	Very weak signal
+إشارة ضعيفة	Weak signal
+إشارة متوسطة	Fair signal
+إشارة جيدة	Good signal
+إشارة ممتازة	Excellent signal
+اتصال ثابت	Wired connection
+افتح إعدادات الشبكة	Open network settings
+سماعات التلفزيون	TV speakers
+سماعة بسلك	Wired headphones
+مخرج صوت خارجي	External audio out
+بلوتوث	Bluetooth
+مضخم أو ساوند بار	Amplifier or soundbar
+لا يُعرف	Unknown
+، 	, 
+شاشة التوقف، مطوّلًا: الإعدادات	Screensaver, hold OK: settings
+مؤقت النوم	Sleep timer
+مؤقت النوم %s د	Sleep timer %s min
+شبكة سلكية	Wired network
+غير متصل	Not connected
+واي فاي	Wi-Fi
+الفجر	Fajr
+الظهر	Dhuhr
+العصر	Asr
+المغرب	Maghrib
+العشاء	Isha
+أذان %s بعد %s	%s adhan in %s
+إقامة %s بعد %s	%s iqama in %s
+اختيار: إيقاف الأذان	OK stops the adhan
+أي زر يوقف الأذان	Any button stops the adhan
+الجمعة	Jumuah
+الأذان	Adhan
+أذان %s	%s adhan
+دقيقتين	2 min
+%s دقائق	%s min
+%s دقيقة	%s min
+صباح الخير	Good morning
+طاب يومك	Good afternoon
+مساء الخير	Good evening
+تصبح على خير	Good night
+سماء صافية	Clear sky
+سماء صافية غالبًا	Mostly clear
+غائم جزئيًا	Partly cloudy
+سماء غائمة	Cloudy
+صافي	Clear
+غائم	Cloudy
+ضباب	Fog
+رذاذ	Drizzle
+أمطار	Rain
+أمطار غزيرة	Heavy rain
+مطر متجمد	Freezing rain
+ثلوج	Snow
+عواصف رعدية	Thunderstorms
+عواصف رعدية وبرد	Thunderstorms and hail
+غبار كثيف	Heavy dust
+غبار	Dust
+%s و%s	%s and %s
+%s في %s	%s in %s
+ص	AM
+م	PM
+، وضع الاستعداد	, standby
+كمّل المشاهدة	Continue watching
+ما يشارك	Nothing shared
+كمّل الإذاعة	Resume the radio
+كمّل التلاوة	Resume the recitation
+وقفت الإذاعة	The radio stopped
+وقفت التلاوة	The recitation stopped
+تطبيقات هالتلفزيون ما تقول للشاشة الرئيسية وش تتابع	The apps on this TV don’t tell the home screen what you are watching
+الموسم %s	Season %s
+الحلقة %s	Episode %s
+تفاصيل التطبيق	App info
+حذف التطبيق	Uninstall
+اختر تطبيقًا لتحريكه، × للإخفاء، ارفعه للمفضلة، رجوع للإنهاء	Pick an app to move it, × to hide, up to Favorites, Back when done
+المخفية	Hidden
+اختر تطبيقًا لتحريكه، × للحذف، رجوع للإنهاء	Pick an app to move it, × to remove, Back when done
+أرسل تقرير	Send a report
+امسح الرمز بكاميرا الجوال وتفتح لك صفحة فيها هذا التقرير. اكتب فيها المشكلة بكلماتك، ولا يوصلنا شيء إلا إذا ضغطت أرسل.	Scan the code with your phone’s camera: it opens a page with this report. Describe the problem there in your own words. Nothing reaches us unless you press Send.
+وش في التقرير:	What’s in the report:
+رجوع للإعدادات	Back to settings
+المهام	Tasks
+كل التطبيقات	All apps
+المصادر	Inputs
+تلاوة وأذان	Quran and Adhan
+تحديثات التطبيقات	App updates
+متجر Play	Play Store
+إعدادات التلفزيون	TV settings
+إعدادات الجهاز	Device settings
+كل الخيارات	All options
+تحديث تلفزيوني	Update Your TV
+تراجع	Undo
+تعديل المفضلة	Edit favorites
+ما فيه تعديل في وضع الأطفال	No editing in kids mode
+المفضلة لا تقل عن %s تطبيقات	Favorites need at least %s apps
+ترتيب كل التطبيقات	Arrange all apps
+رجع ترتيب كل التطبيقات للأصل (حسب الاسم)	All apps is back in its first order (by name)
+تعديل التطبيقات	Edit apps
+كل تطبيقاتك في المفضلة	All your apps are in Favorites
+المفضلة ممتلئة (%s تطبيقات): احذف واحدًا منها أولاً من تعديل المفضلة	Favorites are full (%s apps): remove one from Edit favorites first
+أُضيف إلى المفضلة: %s	Added to Favorites: %s
+قائمة التطبيق	App menu
+المفضلة لا تقل عن %s	At least %s favorites
+الرقابة الأبوية	Parental controls
+البث التلفزيوني	Live TV
+كل المصادر	All inputs
+الإعدادات	Settings
+إلغاء	Cancel
+أدخل الرمز	Enter PIN
+هذا مقفل، يحتاج الرمز	This is locked, it needs the PIN
+%s مقفل، يحتاج الرمز	%s is locked, it needs the PIN
+الرمز غلط، باقي %s محاولات	Wrong PIN, %s tries left
+الرمز غلط، باقي محاولة وحدة	Wrong PIN, one try left
+الرمز غلط، باقي محاولتين	Wrong PIN, 2 tries left
+الرمز غلط	Wrong PIN
+رمز جديد	New PIN
+اختر رمزاً من أربعة أرقام	Choose a 4-digit PIN
+تأكيد الرمز	Confirm PIN
+اكتبه مرة ثانية	Type it again
+الرمزين مو مثل بعض، ما تغيّر شي	The PINs don’t match, nothing changed
+%s ثانية	%s sec
+محاولات كثيرة، انتظر %s	Too many tries, wait %s
+يُفتح تلقائياً بعد الرقم الرابع\nاستخدم أرقام الريموت أو الأسهم	Opens by itself after the fourth digit\nUse the remote’s number keys or the arrows
+مسح	Clear
+حذف	Delete
+أطفئ الآن	Turn off now
+تنطفي على طول	The screen turns off at once
+إعادة التشغيل	Restart
+من قائمة الطاقة في تلفزيونك	From your TV’s power menu
+اضغط زر الطاقة في الريموت ضغطة طويلة، واختر إعادة التشغيل	Hold the remote’s power key, then choose Restart
+الشبكة	Network
+اختبار السرعة	Speed test
+اضغط اختيار للبدء	Press OK to start
+مخرج الصوت	Sound output
+إعدادات الصوت	Sound settings
+شاشة التوقف	Screensaver
+ابدأها الآن	Start it now
+يعمل: باقي %s د	On: %s min left
+١٥ إلى ٩٠ دقيقة	15 to 90 minutes
+أُلغي، اضغط اختيار للبدء	Canceled, press OK to start
+جاري القياس	Measuring
+%s وغيرها	%s and more
+تعذّر القياس: تأكد من الشبكة	Couldn’t measure: check the network
+خلّصت مهمة؟ اضغط عليها اختيار. ولمهمة جديدة اكتبها واضغط إضافة، أو اضغط تكلّم وقلها بصوتك. وتقدر تقول: خلصت … أو احذف …	Done with a task? Press OK on it. For a new one, type it and press Add, or press Speak and say it. In Arabic you can also say done or delete
+اكتب المهمة هنا	Type the task here
+إضافة	Add
+تكلّم	Speak
+نعم	Yes
+لا	No
+الإدخال بالصوت ما يشتغل على هالتلفزيون. اكتب المهمة في الخانة، أو استخدم مايك لوحة المفاتيح	Voice input doesn’t work on this TV. Type the task in the box, or use the keyboard’s mic
+تطبيق شاشة التوقف غير مثبّت أو قديم	The screensaver app is missing or out of date
+ما عندك مهام اليوم	No tasks today
+أحذف %s؟	Delete %s?
+هذي المهمة منجزة	This task is already done
+تم: %s	Done: %s
+حُذفت: %s	Deleted: %s
+اكتب المهمة أولاً	Type the task first
+أُضيفت: %s	Added: %s
+ما أضفت المهمة: القائمة ممتلئة (%s) أو النص فاضي	Not added: the list is full (%s) or the text is empty
+تعذّر التعديل، افتح المهام من جديد	Couldn’t change it, open Tasks again
+الإدخال بالصوت ما يشتغل على هالتلفزيون. اكتب المهمة في الخانة	Voice input doesn’t work on this TV. Type the task in the box
+الإدخال بالصوت ما يشتغل على هالتلفزيون (فتح وقفل بدون صوت). اكتب المهمة في الخانة، أو استخدم مايك لوحة المفاتيح	Voice input doesn’t work on this TV (it opened and closed with no sound). Type the task in the box, or use the keyboard’s mic
+سمعت: %s	Heard: %s
+أضيف %s؟	Add %s?
+خلصت %s؟	Is %s done?
+ما لقيت مهمة تطابق %s	No task matches %s
+أكثر من مهمة تطابق %s، قل جزءاً أوضح	More than one task matches %s, say a clearer part
+ما فهمت. قل: أضف مهمة … أو خلصت … أو احذف …	Didn’t catch that. Say, in Arabic: add a task, done or delete
+قفل عائلي على اللي تفتحه من شاشة تلفزيونك، مو قفل كامل للتلفزيون.	A family lock on what the Your TV home screen opens, not a lock on the whole TV.
+إيقاف الرقابة الأبوية	Turn off parental controls
+إيقاف	Off
+أُوقفت الرقابة الأبوية	Parental controls are off
+قفل الإعدادات	Lock settings
+مقفل	Locked
+مفتوح	Open
+وضع الأطفال	Kids mode
+يظهر في الشاشة الرئيسية التطبيقات اللي سمحت بها للأطفال فقط، والخروج منه يحتاج الرمز.	The home screen shows only the apps you allowed for kids, and leaving kids mode needs the PIN.
+الأزرار في الأعلى	Buttons at the top
+التطبيقات	Apps
+يظهر للأطفال	Shown to kids
+مخفي عن الأطفال	Hidden from kids
+تغيّر الرمز	PIN changed
+عُيّن الرمز	PIN set
+الخروج من وضع الأطفال	Leave kids mode
+اسمح للأطفال بتطبيق واحد على الأقل أول	Allow at least one app for kids first
+ترتيب المفضلة	Arrange favorites
+اختيار على تطبيق لتحريكه بالأسهم (أعلى/أسفل) ثم اختيار لتثبيته. من %s إلى %s تطبيقات.	Press OK on an app, move it with the arrows (up/down), then OK to drop it. %s to %s apps.
+المفضلة %s من %s	Favorites: %s of %s
+إضافة تطبيق	Add an app
+الترتيب الافتراضي	Default order
+رجعت المفضلة للترتيب الافتراضي	Favorites are back in the default order
+إزالة	Remove
+أُضيف %s	Added %s
+أسماء المصادر	Input names
+اضغط اختيار على أي مصدر وسمّه مثل ما تبي، مثل PS5. لو تركت الاسم فاضي يرجع اسم التلفزيون. ومن نفس المكان تضيفه للمفضلة أو تشيله.	Press OK on an input and name it as you like, for example PS5. Leave the name empty to bring back the TV’s name. There you can also add it to the favorites or take it off.
+تلفزيونك ما عطانا أسماء مداخله	Your TV gave us no input names
+اسم المصدر: %s	Input name: %s
+حفظ	Save
+الاسم حتى %s حرفاً في سطر واحد	A name of up to %s characters, on one line
+رجع اسم التلفزيون	The TV’s name is back
+تم حفظ الاسم	Name saved
+تحكم من الجوال	Phone control
+يشتغل على شبكة بيتك فقط، ولا يبدأ إلا إذا ضغطت تشغيل. ويوقف وحده بعد آخر جوال.	It works on your home network only, and starts only when you press Turn on. It stops by itself after the last phone.
+اضغط تشغيل ويطلع لك رمز: امسحه بكاميرا الجوال، ثم اضغط سماح هنا.	Press Start and a code appears: scan it with your phone’s camera, then press Allow here.
+تشغيل	Turn on
+جوال جديد يطلب التحكم	A new phone asks for control
+العنوان: %s. اضغط سماح فقط إذا كان هذا جوالك.	Address: %s. Press Allow only if this is your phone.
+رفض	Deny
+سماح	Allow
+ما فيه رمز جاهز.	No code is ready.
+الرمز انكتب غلط خمس مرات، ووقّفنا إضافة الجوالات. الجوال المتصل شغّال مثل ما هو. تبي تضيف جوال؟ أوقف التحكم وشغّله من جديد.	The code was entered wrong five times, so adding phones is off. The connected phone goes on as usual. To add a phone, stop phone control and start it again.
+افتح هذا العنوان في متصفح الجوال	Open this address in your phone’s browser
+واكتب هذا الرمز	and type this code
+أو امسح الرمز بكاميرا الجوال	Or scan the code with your phone’s camera
+الجوالات المتصلة	Connected phones
+ما فيه جوال متصل.	No phone is connected.
+أُلغي اتصال الجوال	Phone disconnected
+جوال %s، %s	Phone %s, %s
+إيقاف التحكم من الجوال	Turn off phone control
+الجلسة تنتهي بعد %s دقيقة بلا استخدام أو %s ساعات كحد أقصى، ولا يُحفظ شيء بعد إعادة التشغيل.	A session ends after %s minutes unused, or %s hours at most, and nothing is kept after a restart.
+ينتهي هذا الرمز بعد %s ويتجدد وحده، ويصلح لجوال واحد مرة واحدة.	This code ends in %s and renews itself; it works once, for one phone.
+وصّل التلفزيون بشبكة البيت أول، بالواي فاي أو بالكيبل	Connect the TV to your home network first, by Wi-Fi or cable
+ما اشتغل، جرّب مرة ثانية	It didn’t start, try again
+وقف التحكم من الجوال: الرمز انكتب غلط خمس مرات.	Phone control stopped: the code was entered wrong five times.
+وقف التحكم من الجوال: آخر جوال انتهى اتصاله.	Phone control stopped: the last phone disconnected.
+وقف التحكم من الجوال: ما اتصل أي جوال.	Phone control stopped: no phone connected.
+تصفية المواقع مفعّلة	Site filter is on
+الحماية شغّالة من قبل بإعداد ثاني، ما غيّرنا شي	Protection was already on with another setting, nothing changed
+ينقصه إذن، اضغط مرة ثانية	A permission is missing, press again
+ما قدرنا نوصل لخدمة الحماية، ما تغيّر شي	Couldn’t reach the protection service, nothing changed
+ما قدرنا نقرأ إعداد التلفزيون الحالي، ما تغيّر شي	Couldn’t read the TV’s current setting, nothing changed
+ما قدرنا نحفظ الإعداد القديم، ما تغيّر شي	Couldn’t save the old setting, nothing changed
+الإعداد ما انحفظ فرجّعنا القديم	The setting didn’t stick, so the old one is back
+الإنترنت وقف فرجّعنا الإعداد القديم	The internet stopped, so the old setting is back
+تصفية المواقع متوقفة، رجع الإعداد القديم	Site filter is off, the old setting is back
+تصفية المواقع متوقفة	Site filter is off
+غير مدعومة في هذا التلفزيون (أندرويد قديم)	Not supported on this TV (old Android)
+الإعداد تغيّر من مكان آخر، تركناه كما هو	The setting was changed elsewhere, so it was left as it is
+ما قدرنا نرجّع الإعداد القديم، جرّب مرة ثانية	Couldn’t bring back the old setting, try again
+غير معروفة	unknown
+مفعّلة	On
+متوقفة	Off
+الإعداد القديم يرجع لحاله وقت الفحص بس (٢٠ ثانية). بعدها توقّفه من هنا، حتى بدون إنترنت.	The old setting comes back by itself only during the check (20 seconds). After that you turn it off here, even without internet.
+غير متاح	Not available
+أول مرة بس: إذا سألك التلفزيون عن تصحيح USB اختر السماح.	First time only: if the TV asks about USB debugging, choose Allow.
+نطلب الإذن من التلفزيون…	Asking the TV for permission…
+ما قدرنا ناخذ الإذن من التلفزيون	We couldn’t get the permission from the TV
+شغّل إعداد تلفزيوني مرة، وجرّب من هنا.	Run Your TV setup once, then try from here.
+ما وصلنا السماح. اضغط مرة ثانية واختر السماح.	We didn’t get the Allow. Press again and choose Allow.
+إعداد تلفزيونك شغّال الحين. جرّب بعد ما يخلص.	Your TV setup is running now. Try when it is done.
+تلفزيونك ما يسمح بهالإذن	This TV doesn’t allow this permission
+جاري الفحص…	Checking…
+انتظر	Wait
+مفعّلة من الكمبيوتر، أوقفها من هناك	Turned on from the computer, turn it off there
+الحالة: %s	Status: %s
+إيقاف الحماية	Turn protection off
+تفعيل الحماية	Turn protection on
+الرياض	Riyadh
+يُتلى الآن، %s، %s	Now playing, %s, %s
+إعداد تلفزيوني	Your TV setup
+تحت المفضلة: اللي ما خلّصته والحلقة الجاية، من تطبيقاتك. نحتاج إذنك مرة وحدة نقرأ هذي القائمة من التلفزيون، وما ينرسل شي برا التلفزيون.	Under your favorites: what you haven’t finished and the next episode, from your apps. We need your permission once to read this list from the TV, and nothing is sent outside the TV.
+السماح	Allow
+سورة %s	Surah %s
+الصوت مشغول	The sound is busy
+تلاوة	Recitation
+القرآن الكريم	The Holy Quran
+حان وقت الصلاة	Time for prayer
+حان وقت صلاة %s	Time for %s prayer
+أذان من ملفي	Adhan from my file
+أذاني للفجر	My Fajr adhan
+تسجيلك على هذا التلفزيون فقط	Your recording, on this TV only
+الشروق	Sunrise
+الغروب	Sunset
+ما وصلنا للبث، تأكد من الإنترنت	Couldn’t reach the stream, check the internet
+ما تحمّلت السورة، تأكد من الإنترنت	Couldn’t load the surah, check the internet
+صيغة البث غير مدعومة	The stream’s format isn’t supported
+ملف السورة غير صالح	The surah’s file is broken
+توقف المشغّل	The player stopped
+تعذّر تشغيل البث	Couldn’t play the stream
+تعذّر تشغيل السورة	Couldn’t play the surah
+بث مباشر	Live
+جاري التحميل…	Loading…
+%s، نوم %s د	%s, sleep %s min
+اختيار: إيقاف/تشغيل، مطولًا: فتح	OK: pause/play, hold: open
+اختيار: تشغيل، رجوع: إغلاق، مطولًا: فتح	OK: play, Back: close, hold: open
+اختيار: إيقاف/تشغيل، يمين/يسار: السورة، مطولًا: فتح	OK: pause/play, left/right: surah, hold: open
+الآن	Now
+بعد %s	in %s
+زادهم، مكتبة باسم من تحب	Zadhm, a library in the name of someone you love
+القرّاء	Reciters
+الإذاعات	Radio
+متابعة التلاوة	Continue listening
+سورة %1$s — %2$s	Surah %1$s — %2$s
+%1$s سورة	%1$s surahs
+اختر سورة	Choose a surah
+البث المباشر من الحرم	Live from the Haram
+يفتح صفحة القناة الرسمية في تطبيقها أو المتصفح	Opens the official channel’s page in its app or the browser
+ما في تطبيق يفتح الرابط على هذا التلفزيون	No app on this TV can open the link
+يُتلى الآن	Now playing
+تعذر الاتصال	Couldn’t connect
+انقطع البث، جاري إعادة المحاولة…	The stream dropped, trying again…
+سيتوقف الصوت بهدوء	The sound will fade out
+إيقاف المؤقت	Turn off the timer
+٣٠ دقيقة	30 min
+٦٠ دقيقة	60 min
+٩٠ دقيقة	90 min
+إيقاف التشغيل الآن	Stop now
+يتوقف بعد %1$s دقيقة	Stops in %1$s min
+يمين/يسار بين الأقسام، اختيار للفتح، رجوع للواجهة	Left/right: sections, OK: open, Back: home
+اختيار يشغّل السورة، رجوع للقرّاء	OK: play the surah, Back: the reciters
+اختيار: تشغيل/إيقاف، يمين/يسار: ١٠ ثوانٍ، أسفل مؤقت النوم، رجوع للقائمة	OK: play/pause, Left/right: 10 seconds, Down: sleep timer, Back: list
+اختيار: إيقاف/تشغيل، أسفل مؤقت النوم، رجوع للقائمة	OK: stop/play, Down: sleep timer, Back: list
+رجوع	Back
+تشغيل أو إيقاف	Play or pause
+السابق	Previous
+التالي	Next
+التشغيل	Playback
+الأذان التلقائي	Automatic adhan
+مفعّل	On
+متوقف	Off
+المؤذن	Muezzin
+اختر المؤذن	Choose the muezzin
+مؤذن الفجر	Fajr muezzin
+اختر مؤذن الفجر	Choose the Fajr muezzin
+أذان مختصر	Short adhan
+مفعّل، يتوقف بعد دقيقة	On, stops after a minute
+متوقف، الأذان كاملًا	Off, the whole adhan
+تكبير فقط	Takbir only
+إيقاف الأذان بأي زر	Any button stops the adhan
+مفعّل، أي زر يوقف الأذان (ما عدا الصوت والطاقة)	On, any button stops it (not volume or power)
+متوقف، اضغط اختيار على شريط الأذان ويوقف	Off, OK on the adhan bar stops it
+الأذان على شاشة التوقف فقط	Adhan on the screensaver only
+تنبيه عند الأذان	Notice at adhan time
+شاشة التوقف وقت الأذان	Screensaver at adhan time
+صوت الأذان	Adhan volume
+قد يتأخر الأذان دقائق	The adhan may be minutes late
+فعّل المنبّهات الدقيقة، اختيار يفتح الإعداد	Allow exact alarms, OK opens the setting
+%1$s، الصوت المختار	%1$s, chosen voice
+اختيار يحفظه وتسمعه ١٢ ثانية، ورجوع يرجّعك. التسجيلات من أرشيف الإنترنت، ملكية عامة	OK keeps it and plays 12 seconds, Back goes back. Recordings: Internet Archive, public domain
+بتوقيت %s	Time in %s
+المدينة	City
+تحجب المواقع غير المناسبة للعائلة على كل التلفزيون. قبل التفعيل نتأكد أن الخدمة تشتغل، وإذا وقف الإنترنت نرجّع الإعداد القديم تلقائياً.	Blocks sites not suitable for the family on the whole TV. Before turning it on we check that the service works, and if the internet stops we bring back the old setting by itself.
+تحقق من التحديث	Check for updates
+ما فيه اتصال بالإنترنت	No internet connection
+التحديث من التلفزيون ما يشتغل على هذا الجهاز.\nاطلب من مساعد الذكاء الاصطناعي على جهازك:\nحدّث تلفزيوني	Updating from the TV doesn’t work on this device.\nAsk the AI assistant on your computer:\nUpdate Your TV
+لازم تسمح لتطبيق تلفزيونك بتثبيت التحديثات.	Allow the Your TV app to install updates.
+فتح شاشة السماح	Open the permission screen
+جاري التحقق…	Checking…
+ننزّل التحديث ونتأكد منه…	Downloading and checking the update…
+أكّد التثبيت على شاشة أندرويد بالريموت.	Confirm the install on Android’s screen with the remote.
+اعرض شاشة التثبيت	Show the install screen
+ما تم التحديث	The update didn’t finish
+ألغيت التثبيت.	You canceled the install.
+الإصدار المثبّت %s	Installed version %s
+تلفزيونك محدّث: %s	Your TV is up to date: %s
+فيه تحديث جديد	There is a new update
+فيه نسخة أحدث من اللي عندك	A newer version than yours is ready
+باقي ما تحدّث: %s	Still to update: %s
+تلفزيونك على آخر نسخة، وهذا بس يلحقها. إعداداتك تبقى مثل ما هي.	Your TV has the newest version; this one only catches up. Your settings stay as they are.
+تطبيق الإنقاذ	The rescue app
+حدّث الحين	Update now
+بعدين	Later
+تم التحديث ✓ %s	Updated ✓ %s
+الخطوة: %s	Step: %s
+تعذّر تنزيل ملف %s	Couldn’t download the file %s
+تعذّر تنزيل ملف التحديث	Couldn’t download the update file
+التلفزيون غير متصل بالواي فاي أو الإيثرنت	The TV isn’t connected to Wi-Fi or Ethernet
+المساحة ما تكفي على التلفزيون	There is not enough room on the TV
+وصّله بالإنترنت وجرّب مرة ثانية.	Connect it to the internet and try again.
+جرّب مرة ثانية بعد شوي.	Try again in a while.
+احذف تطبيق ما تستخدمه وجرّب مرة ثانية.	Remove an app you do not use and try again.
+جرّب مرة ثانية. وإذا تكرر، طفّ التلفزيون من الفيش وشغّله وجرّب.	Try again. If it happens again, unplug the TV, plug it back in, and try.
+الملف لا يطابق توقيع التطبيق	The file doesn’t match the app’s signature
+الملف ليس للتطبيق المطلوب	The file isn’t for the expected app
+تعذّرت قراءة الملف	The file couldn’t be read
+الملف ليس أحدث من المثبّت	The file isn’t newer than the installed app
+تعذّر فتح شاشة السماح بالتثبيت	Couldn’t open the install permission screen
+صار خطأ وقت التحديث	Something went wrong during the update
+ما وصلت ملفات للتحديث	No update files arrived
+تعذّر حفظ سجل التحديث	Couldn’t save the update record
+نظام التلفزيون يمنع التثبيت	The TV’s system blocks the install
+رفض مثبّت أندرويد الملف	Android’s installer refused the file
+الملف يتعارض مع نسخة مثبّتة	The file conflicts with an installed version
+الملف لا يناسب هذا الجهاز	The file doesn’t suit this device
+تحديث شاشة التوقف	Updating the screensaver
+تحديث تطبيق الإنقاذ	Updating the rescue app
+تطبيقات تلفزيونك على إصدارات مختلفة	Your UrTV apps are on different builds
+تحديث الواجهة الرئيسية	Updating the home screen
+التحقق من الملفات	Checking the files
+انقل	Move
+أخفِ	Hide
+اقفل	Lock
+افتح القفل	Unlock
+أضف للمفضلة	Add to favorites
+شيله من المفضلة	Remove from favorites
+أُخفي. ترجّعه من التطبيقات المخفية في الإعدادات	Hidden. Bring it back from Hidden apps in the settings
+ما فيه تطبيقات مخفية	No hidden apps
+فُتح القفل	Unlocked
+قُفل، ويطلب الرمز	Locked: it asks for the PIN
+الرقابة الأبوية متوقفة	Parental controls are off
+حط رمز من أربعة أرقام، واختر وش يتقفل. بدون رمز ما يتقفل شيء، والشاشة الرئيسية مثل ما هي.	Set a four-digit PIN, then choose what to lock. Without a PIN nothing is locked and the home screen stays as it is.
+وش يتقفل؟	What gets locked?
+فعّل الرقابة الأبوية	Turn on parental controls
+الرقابة الأبوية مفعّلة	Parental controls are on
+غيّر الرمز	Change the PIN
+التطبيقات المقفلة	Locked apps
+يقفل إعدادات تلفزيونك، وخيارات التطبيقات، وترتيب المفضلة.	Locks Your TV’s settings, the app options, and the favorites order.
+التطبيقات اللي تختارها، وإعدادات تلفزيونك وخيارات التطبيقات، والأزرار اللي فوق لو تبي، ووضع الأطفال ما يطلع فيه إلا اللي تسمح به. التلفزيون نفسه ما يتغير.	The apps you choose, Your TV’s settings and the app options, the buttons at the top if you like, and kids mode, which shows only what you allow. The TV itself does not change.
+لا تطبيق مقفل	No app locked
+تطبيق واحد مقفل	One app locked
+تطبيقان مقفلان	Two apps locked
+%s تطبيقات مقفلة	%s apps locked
+%s تطبيقًا مقفلًا	%s apps locked
+%s، %s، %s.	%s, %s, %s.
+والإعدادات مقفلة	settings locked
+والإعدادات مفتوحة	settings open
+ووضع الأطفال مفعّل	kids mode on
+ووضع الأطفال متوقف	kids mode off
+اضغط مطوّلاً للخيارات	Hold OK for options
+إعدادات الأذان	Adhan settings
+للخروج من تلفزيونك اضغط رجوع ثلاث مرات	To leave Your TV, press Back three times
+للخروج من تلفزيونك اضغط رجوع مطوّلًا	To leave Your TV, hold Back
+بعد التحديث توقفت خدمة الكتابة من الجوال. شغّلها من إعدادات التلفزيون: تسهيل الاستخدام، تلفزيونك.	After the update, typing from the phone stopped. Turn it on in the TV settings: Accessibility, Your TV.
+مكة المكرمة، قناة القرآن الكريم	Makkah, Quran channel
+المدينة المنورة، قناة السنة النبوية	Madinah, Sunnah channel
+مهمة	Task
+ذكّرني	Remind me
+التاريخ	Date
+الساعة	Time
+قبلها بـ	Before
+يتكرر	Repeats
+يومياً	Daily
+أسبوعياً	Weekly
+صوت خفيف	Soft chime
+أين يظهر	Shown on
+في وقت الموعد	At the time
+شاشة التوقف والرئيسية	Screensaver and home
+شاشة التوقف فقط	Screensaver only
+الرئيسية فقط	Home only
+◀ ▶ تغيّر القيمة، واختيار يتقدم بها. التغييرات تُحفظ فوراً.	◀ ▶ change the value, OK steps it on. Changes are saved at once.
+تم	Done
+الساعة %s	At %s
+، الآن	, now
+، بعد %s	, in %s
+ذكّرني بعد %s	Remind me in %s
+# «الأسواق» and «محفظتي» (MarketsActivity, docs/PROPOSALS-NOV2.md §6 and §7)
+السوق	Market
+قائمتي	My list
+محفظتي	My portfolio
+الأخبار	News
+تداول مفتوح	Tadawul open
+تداول مغلق	Tadawul closed
+يغلق بعد %s	closes in %s
+يفتح %s %s	Opens %s %s
+ما فيه أسعار: نحتاج إنترنت	No prices yet: we need the internet
+آخر تحديث %s، أسعار متأخرة	Updated %s, delayed prices
+الأحد	Sunday
+الاثنين	Monday
+الثلاثاء	Tuesday
+الأربعاء	Wednesday
+الخميس	Thursday
+%s س و%s د	%s h %s min
+%s د	%s min
+اتجاه السوق	Market direction
+أكبر %s شركة	Largest %s companies
+%s مرتفعة	%s up
+%s دون تغيير	%s unchanged
+%s منخفضة	%s down
+الجلسة	Session
+الأحد إلى الخميس	Sunday to Thursday
+%s، مزاد الإغلاق إلى %s	%s, closing auction to %s
+الأكثر ارتفاعًا وانخفاضًا	Top gainers and losers
+ما تغيّر شي اليوم	Nothing has changed today
+الأكثر نشاطًا	Most active
+بالكمية، من أكبر %s شركة	By volume, of the largest %s companies
+الخط المتقطع: إغلاق أمس	Dashed line: yesterday’s close
+السهم	Stock
+السعر	Price
+التغيّر	Change
+قائمتك فارغة. افتح سهمًا من السوق واختر أضف إلى قائمتي.	Your list is empty. Open a stock in Market and choose Add to my list.
+الذهب والنفط	Gold and oil
+الذهب، للغرام	Gold, per gram
+الذهب، للأونصة	Gold, per ounce
+الفضة، للغرام	Silver, per gram
+برنت	Brent
+العملات	Currencies
+بالريال	In riyals
+ربط ثابت	Fixed peg
+الدولار	US dollar
+الدرهم الإماراتي	UAE dirham
+الريال القطري	Qatari riyal
+الدينار البحريني	Bahraini dinar
+أظهر المبالغ	Show amounts
+أخفِ المبالغ	Hide amounts
+أضف سهمًا	Add a stock
+خيارات محفظتي	Portfolio options
+لا أسهم في محفظتك بعد	No stocks in your portfolio yet
+اضغط أضف سهمًا، أو أضفها من جوالك: افتح التحكم من الجوال وامسح الرمز، ثم اختر محفظتي.	Press Add a stock, or add them from your phone: open Phone control, scan the code, then choose My portfolio.
+القيمة الإجمالية	Total value
+الربح الكلي	Total gain
+الكمية	Quantity
+متوسط التكلفة	Average cost
+القيمة	Value
+الربح	Gain
+الأسهم الأمريكية بالدولار، والمجموع بالريال على سعر الربط %s	US stocks in dollars; the total in riyals at the %s peg
+%s، بالدولار	%s, in dollars
+تبقى في هذا التلفزيون فقط، ولا تُرسل في أي تقرير ولا تنتقل مع الإعدادات	Kept on this TV only: never in a report, never moved with the settings
+مؤشر السوق الرئيسية، تداول	Main market index, Tadawul
+%s، تداول، ر.س	%s, Tadawul, SAR
+الافتتاح	Open
+نطاق اليوم	Day’s range
+نطاق ٥٢ أسبوعًا	52-week range
+%s مليون	%s million
+لا سعر لهذا الرمز في ملف الأسعار بعد	No price for this code in the price file yet
+عدّل	Edit
+احذف	Delete
+أحذف %s من محفظتك؟	Delete %s from your portfolio?
+شيله من قائمتي	Remove from my list
+أضف إلى قائمتي	Add to my list
+أخفه من شريط الأسواق	Hide from markets bar
+أظهره في شريط الأسواق	Show in markets bar
+خلّ في قائمتك سهم واحد على الأقل	Keep at least one stock in your list
+قائمتك ممتلئة: %s أسهم	Your list is full: %s stocks
+تم الحفظ	Saved
+خلّ في الشريط سوق واحد على الأقل	Keep at least one market in the bar
+الشريط ممتلئ: %s أسواق. أخفِ واحدًا أولًا	The bar is full: %s markets. Hide one first
+ما حُفظ: حدّث تطبيق شاشة تلفزيونك	Not saved: update the UrTV screensaver app
+أسهم أكبر %s شركة في تداول. لو تبي سهم أمريكي أو رمز ثاني، أضفه من الجوال.	The largest %s companies on Tadawul. For a US stock or another code, add it from the phone.
+أسهل من الجوال	Easier from the phone
+%s، ر.س	%s, SAR
+احفظ	Save
+اكتب الكمية ومتوسط التكلفة	Type the quantity and the average cost
+المحفظة ممتلئة: %s سهمًا	The portfolio is full: %s stocks
+ما حُفظ	Not saved
+ما قدرنا نفتح التحكم من الجوال	Could not open Phone control
+اقفل محفظتي	Lock my portfolio
+مفعّل، تسأل عن الرقم السري قبل فتحها	On, asks for the PIN before it opens
+متوقف، ضع رقمًا سريًا من الرقابة الأبوية أولًا	Off, set a PIN in parental controls first
+ضع رقمًا سريًا من الرقابة الأبوية أولًا	Set a PIN in parental controls first
+احذف المحفظة	Delete the portfolio
+كل الأسهم وعمليات الشراء، من هذا التلفزيون	Every stock and buy, from this TV
+تحذف المحفظة كلها من هالتلفزيون؟ ما ترجع بعدها.	Delete the whole portfolio from this TV? It cannot come back.
+حُذفت المحفظة	Portfolio deleted
+%s م سهم	%s M shares
+أسبوع	Week
+شهر	Month
+سنة	Year
+قبل أسبوع	A week ago
+قبل شهر	A month ago
+الخط المتقطع: أول الفترة	Dashed line: the start of the range
+الأسعار متأخرة، المصدر: %s	Delayed prices, Source: %s
+عادي	Normal
+مباشر، المصدر: %s	Live, Source: %s
+متأخرة ~%s د	~%s min delayed
+صرف العملات	Currency exchange
+الأسعار مقابل الريال السعودي	Rates against the Saudi riyal
+مربوط بالدولار	Pegged to the dollar
+غرام الذهب %s	Gold per gram %s
+حوّل	Convert
+حوّل العملات	Convert currencies
+اختر العملات	Choose currencies
+اختر العملة	Choose a currency
+أسعار يومية، المصدر: Yahoo Finance. الريال والدرهم والريال القطري والدينار البحريني والريال العماني والدينار الأردني مربوطة بالدولار.	Daily rates, Source: Yahoo Finance. The riyal, dirham, Qatari riyal, Bahraini dinar, Omani rial and Jordanian dinar are pegged to the dollar.
+دولار أمريكي	US dollar
+ريال سعودي	Saudi riyal
+دينار كويتي	Kuwaiti dinar
+درهم إماراتي	UAE dirham
+ريال قطري	Qatari riyal
+دينار بحريني	Bahraini dinar
+ريال عماني	Omani rial
+دينار أردني	Jordanian dinar
+جنيه مصري	Egyptian pound
+يورو	Euro
+جنيه إسترليني	British pound
+ليرة تركية	Turkish lira
+روبية هندية	Indian rupee
+روبية باكستانية	Pakistani rupee
+دينار عراقي	Iraqi dinar
+درهم مغربي	Moroccan dirham
+دينار جزائري	Algerian dinar
+دينار تونسي	Tunisian dinar
+دينار ليبي	Libyan dinar
+جنيه سوداني	Sudanese pound
+ريال يمني	Yemeni rial
+ليرة لبنانية	Lebanese pound
+ليرة سورية	Syrian pound
+أوقية موريتانية	Mauritanian ouguiya
+بيزو فلبيني	Philippine peso
+روبية إندونيسية	Indonesian rupiah
+تاكا بنغلاديشية	Bangladeshi taka
+روبية سريلانكية	Sri Lankan rupee
+روبية نيبالية	Nepalese rupee
+رينغيت ماليزي	Malaysian ringgit
+بر إثيوبي	Ethiopian birr
+شلن كيني	Kenyan shilling
+ين ياباني	Japanese yen
+يوان صيني	Chinese yuan
+فرنك سويسري	Swiss franc
+دولار كندي	Canadian dollar
+دولار أسترالي	Australian dollar
+دولار سنغافوري	Singapore dollar
+دولار هونغ كونغ	Hong Kong dollar
+وون كوري	South Korean won
+روبل روسي	Russian ruble
+راند جنوب أفريقي	South African rand
+آخر تحديث %s	Updated %s
+تم التحديث. اضغط وترجع للشاشة الرئيسية.	The update is done. Press to go back to the home screen.
+اكتب الكمية	Type the quantity
+اكتب متوسط التكلفة	Type the average cost
+%s مهمة كحد أقصى	At most %s tasks
+الأسواق	Markets
+المباريات	Matches
+%s كحد أقصى	%s at most
+المفضلون	Favorites
+اسمح بالإشعارات ليظهر ما يُتلى في إشعارات التلفزيون. وإن رفضت، تبقى التلاوة كما هي.	Allow notifications to see what is playing in the TV’s notifications. If you say no, playback works the same.
+السوق الأمريكي مفتوح	US market open
+%s، نيويورك	%s, New York
+ناسداك	Nasdaq
+داو جونز	Dow Jones
+تنزيل	Download
+تحقق	Verify
+تثبيت	Install
+%s من %s م.ب	%s of %s MB
+إلغاء التثبيت	Uninstall
+صفحته في المتجر	Its store page
+الجوال	Phone
+الاتصال بالشبكة	Network connection
+الأسعار غير مباشرة، المصدر: %s	Prices not live, Source: %s
+غير مباشرة	Not live
+تحديث جديد	New update
+تطبيقات مقترحة	Suggested apps
+تطبيقات نرشّحها لتلفزيونك. كل تطبيق من مصدره هو، ويسألك أندرويد قبل التثبيت.	Apps we suggest for your TV. Each comes from its own source, and Android asks you before it installs.
+افتح المتجر	Open the store
+ثبّت	Install
+ينزّل…	Downloading…
+ما لقينا نسخة تناسب هذا التلفزيون	No version fits this TV
+ما قدرنا ننزّله. جرّب مرة ثانية	Could not download it. Try again
+الملف ليس هذا التطبيق، فما ثبّتناه	The file is not this app, so it was not installed
+ما قدرنا نثبّته. جرّب مرة ثانية	Could not install it. Try again
+يوتيوب بلا إعلانات، مصمَّم للريموت	YouTube without ads, made for the remote
+متصفح إنترنت يشتغل بالريموت	A web browser you use with the remote
+يشغّل الفيديو والصوت من ذاكرة USB ومن الشبكة	Plays video and audio from a USB stick and from the network
+خلّ تلفزيونك يفتح على UrTV	Make your TV open on UrTV
+لاحقاً	Later
+تخصيص	Customize
+اختر ما يظهر ورتّبه بالأسهم	Pick what shows and move it with the arrows
+إعادة الضبط	Reset
+%s من %s	%s of %s
+الشاشة الرئيسية	Home screen
+الصلاة والأذان	Prayer and adhan
+الصوت	Sound
+التحكم من الجوال	Phone control
+شي ثاني	Something else
+وش المشكلة؟ اختر وحدة:	What is wrong? Pick one:
+مشغّل الفيديو والقوائم من UrTV نفسه	UrTV’s own player for video and playlists
+مثبّت	Installed
+تحديث متوفر	Update available
+الوضع البسيط	Simple mode
+ساعة وتطبيقاتك، وبس	A clock and your apps, that’s all
+وش تبي يبقى معها	What should stay with them
+شكل شاشتك في الوضع البسيط	How your screen looks in Simple mode
+الوضع البسيط شغّال	Simple mode is on
+شغّل الوضع البسيط	Turn on Simple mode
+أطفئه في أي وقت، وترجع شاشتك مثل ما كانت	Turn it off any time and your screen is back as it was
+الأذان يبقى شغّال مثل ما ضبطته	The adhan stays on, as you set it
+باقي تطبيقاتك: اضغط مطوّل على أي تطبيق، ثم اختر كل التطبيقات	Your other apps: hold OK on any app, then choose All apps
+سطر المباراة يظهر لما تقرب مباراة لفريق تتابعه	The match line shows when a team you follow plays soon
+سطر الطقس يظهر أول ما يوصل	The weather line shows once it arrives
+عدد التطبيقات	Number of apps
+مباراة فريقك	Your team’s match
+تبديل المنظر	Changing scenes
+الطقس	Weather
+شغّال	On
+مطفأ	Off
+أطفئ الوضع البسيط أول، ثم رتّب تطبيقاتك	Turn off Simple mode first, then arrange your apps
+الصلاة القادمة	Next prayer
+تحت الساعة	Under the clock
+مكان البطاقة	Card place
+الجهة المقابلة للساعة	Opposite the clock
+وسط الشاشة	Middle of the screen
+بدون	None
+سطر	One line
+صلوات اليوم	Today’s prayers
+أشياء ثانية	Other things
+الشكل	Look
+ساعة كبيرة	Big clock
+شكل شاشتي	My own look
+علامة الواي فاي	The Wi-Fi mark
+التحية	The greeting
+زر الإعدادات	The settings button
+شاشتك بشكلها، بدون الأزرار والبطاقات	Your own screen, without the buttons and the cards
+الصلاة القادمة: %s %s، %s	Next prayer: %s %s, %s
+يحتاج تفعيل، اضغط للتفعيل	Needs turning on, press to set up
+يحتاج تفعيل	Needs turning on
+ما فيه إنترنت، تأكد من الشبكة	No internet connection, check the network
+المحطة لا تردّ الآن، جرّب بعد قليل	The station is not answering, try again soon
+هذا البث ما يشتغل على هالتلفزيون	This stream doesn’t play on this TV
+توقف البث بعد %s محاولات	The stream stopped after %s tries
+نحاول نرجّع البث…	We are trying to bring the stream back…
+نحاول نرجّع البث… لا يوجد إنترنت	We are trying to bring the stream back… no internet
+نحاول نرجّع البث… المحطة لا تردّ	We are trying to bring the stream back… the station is not answering
+نحاول نرجّع البث… البث يتقطّع	We are trying to bring the stream back… the stream keeps cutting
+متجر لتطبيقات التلفزيون المفتوحة المصدر، يثبّتها من صفحاتها على GitHub. التطبيق مو من عندنا وما جرّبناه بأنفسنا، واللي يثبّته على مسؤوليتك.	A store of open-source TV apps; it installs them from their GitHub pages. It is not our app and we haven’t tested it ourselves. What it installs is at your own risk.
+للطقس والصلاة	For weather and prayer
+اختر مدينتك للطقس والصلاة	Pick your city for weather and prayer times
+اختر المدينة	Choose city
+الألعاب	Games
+تلفزيونك	Your TV
+حدّث الآن	Update now
+العب مع العائلة	Play with the family
+حدّث شاشة التوقف عشان تطلع الألعاب والمزايا الجديدة	Update the screensaver app to get the games and the new features
+حدّث الشاشة الرئيسية عشان تعمل مزايا شاشة التوقف الجديدة	Update the home app so the screensaver’s new features work
+شكل اللوحة	Panel layout
+عريض	Wide
+طولي	Tall
+ثبّت الجزء الثاني	Install the second part
+الإعدادات والمدينة والفرق وشاشة التوقف في الجزء الثاني من UrTV، وهو غير مثبّت على هذا التلفزيون.	Settings, the city, teams and the screensaver are in the second part of UrTV, which is not installed on this TV.
+نزّل وثبّت	Download and install
+جرّب مرة ثانية	Try again
+وافق على التثبيت في الشاشة التي ظهرت	Agree to the install on the screen that appeared
+أو من تطبيق Downloader: اكتب الكود	Or in the Downloader app: type the code
+تم التثبيت. افتح الإعدادات من جديد	Installed. Open the settings again
+اسمح لـ UrTV بالتثبيت في الشاشة التي ظهرت، ثم ارجع	Allow UrTV to install on the screen that appeared, then come back
+يثبّت…	Installing…
+الملف ليس موقّعًا بمفتاح UrTV، فما ثبّتناه	The file is not signed with UrTV’s key, so it was not installed
+الملف ليس الجزء الثاني من UrTV، فما ثبّتناه	The file is not the second part of UrTV, so it was not installed
+الأذان والإقامة	Adhan and iqama
+اضغط اختيار لتسمع المؤذن	Press OK to hear the muezzin
+%s %s، الإقامة %s	%s %s, iqama %s
+يُسمع الآن	Playing now
+بحث	Search
+غير متوفرة	Not available
+هذه السورة غير متوفرة بصوت هذا القارئ	This reciter has no recording of this surah
+عشان %s تحتاج إضافة صغيرة منّا، وتجيك معها:	For %s you need a small add-on of ours. It also brings:
+أزرار الجوال داخل التطبيقات	phone buttons inside apps
+إضافات تلفزيونك شغّالة	UrTV Extras is on
+إطفاء الشاشة	turning the screen off
+الكتابة من الجوال	typing from the phone
+إضافات تلفزيونك	UrTV Extras
+إعدادات التلفزيون مقفولة بالرقم السري: افتحها من مركز التحكم واختر إضافات تلفزيونك	The TV’s settings are locked with the PIN: open them from Control center and choose UrTV Extras
+اختر إضافات تلفزيونك وشغّلها، ثم ارجع	Choose UrTV Extras, turn it on, then come back
+افتح إعدادات التلفزيون ← تسهيل الاستخدام، وشغّل إضافات تلفزيونك	Open the TV’s Settings → Accessibility and turn on UrTV Extras
+الإضافة مثبّتة: بقي تشغيلها	The add-on is installed: it only needs turning on
+الملف ما هو من إضافات تلفزيونك، فما ثبّتناه	The file is not UrTV Extras, so it was not installed
+بعدها نفتح لك تسهيل الاستخدام عشان تشغّلها. تقدر تحذفها متى ما تبي، وتلفزيونك يشتغل بدونها.	Then we open Accessibility for you to turn it on. You can remove it any time; UrTV works without it.
+ثبّت الإضافة	Install the add-on
+شغّلها من تسهيل الاستخدام	Turn it on in Accessibility
+لو سألك Play Protect اختر تثبيت على أي حال. يسأل لأن الإضافة تستخدم تسهيل الاستخدام عشان تعرف أي تطبيق قدامك، وما تقرأ اللي تكتبه ولا ترسل شيئاً.	If Play Protect asks, choose Install anyway. It asks because the add-on uses Accessibility to know which app is in front; it does not read what you type and sends nothing.
+فعّل إضافات تلفزيونك	Turn on UrTV Extras
+إطفاء الشاشة يحتاج إضافات تلفزيونك	Turning the screen off needs UrTV Extras
+ما قدرنا نثبّتها. جرّب مرة ثانية	We could not install it. Try again
+ما قدرنا ننزّلها: تأكد أن التلفزيون متصل بالإنترنت وجرّب مرة ثانية	We could not download it: check that the TV is online and try again
+انلغى التثبيت. جرّب مرة ثانية واختر تثبيت	The install was canceled. Try again and choose Install
+التلفزيون منع التثبيت: اسمح لـ UrTV بتثبيت التطبيقات (مصادر غير معروفة) في إعدادات التلفزيون، ولو سأل Play Protect اختر تثبيت على أي حال	The TV blocked the install: let UrTV install apps (unknown sources) in the TV’s settings, and if Play Protect asks, choose Install anyway
+مساحة التلفزيون ما تكفي: احذف تطبيقاً لا تستخدمه وجرّب مرة ثانية	The TV is out of space: remove an app you do not use and try again
+على التلفزيون نسخة ثانية منها بتوقيع غير توقيعنا، فما ثبّتنا فوقها	The TV has another copy of it signed by someone else, so we did not install over it
+هذا التطبيق ما يناسب نظام هذا التلفزيون	This app does not fit this TV’s system
+الملف وصل ناقصاً. جرّب مرة ثانية	The file arrived incomplete. Try again
+هذه الميزة	this feature
+وافق على التثبيت في الشاشة اللي ظهرت، ولو سألك Play Protect اختر تثبيت على أي حال	Accept the install on the screen that came up; if Play Protect asks, choose Install anyway
+زر الرئيسية يرجّعك لتلفزيونك	The Home button brings you back to UrTV
+لو فتح التلفزيون شاشته الأصلية (أجهزة Google TV)	If the TV opens its own home (Google TV sets)
+تكتب من جوالك داخل التطبيقات الثانية	You type from your phone inside other apps
+ومؤقت النوم يطفي الشاشة	And the sleep timer turns the screen off
+زر الإعدادات في الريموت يشتغل	The remote’s Settings button works
+وأنت تشاهد فيديو HDR	While you watch HDR video
+تحديث إضافات تلفزيونك	Updating UrTV Extras
+صوتياتي	My sounds
+اختر الصوت	Choose the sound
+أدعية وتذكيرات وأذانك الخاص، محفوظة في التلفزيون	Duas, reminders and your own adhan, kept on the TV
+يُنسخ الملف إلى التلفزيون ولا يُشغَّل من الفلاشة	The file is copied to the TV, never played from the stick
+من الجوال	From the phone
+صفحة الجوال، ثم صوتياتي	The phone page, then My sounds
+افتح صفحة الجوال من زر الجوال في الشاشة الرئيسية، ثم صوتياتي، واختر الملف	Open the phone page from the Phone button on the home screen, then My sounds, and pick the file
+الملفات: %1$s من %2$s	Files: %1$s of %2$s
+لا ملفات بعد	No files yet
+أضف من الفلاشة أو من الجوال	Add from a stick or from the phone
+السعة	Room
+سعة أكبر	More room
+مفعّل: %1$s للملف و%2$s للكل	On: %1$s a file and %2$s in all
+متوقف: %1$s للملف و%2$s للكل	Off: %1$s a file and %2$s in all
+اختيار يفتح، ومطوّل تسمعه، ورجوع يرجّعك	OK opens, hold to listen, Back goes back
+أذاني الخاص	My adhan
+أذان الفجر الخاص	My Fajr adhan
+%1$s، %2$s	%1$s, %2$s
+%1$s، %2$s، %3$s	%1$s, %2$s, %3$s
+استمع	Listen
+أول ١٥ ثانية	The first 15 seconds
+استخدمه لأذاني الخاص	Use it as my adhan
+لكل الصلوات، والفجر إن لم يكن له تسجيل	For every prayer, and Fajr unless it has its own
+استخدمه لأذان الفجر الخاص	Use it as my Fajr adhan
+للفجر فقط	For Fajr only
+أوقف استخدامه للأذان	Stop using it for the adhan
+يرجع الأذان لمؤذنه	The adhan goes back to its muezzin
+من التلفزيون	From the TV
+تحذف %s؟	Delete %s?
+ما نحذف شي من الفلاشة ولا الجوال	Nothing is deleted from the stick or the phone
+الأذان خمس دقائق على الأكثر	An adhan is at most 5 minutes
+تعذّر نسخ الملف	Couldn’t copy the file
+رجع الأذان لمؤذنه	The adhan is back to its muezzin
+صار أذانك ✓	It is your adhan now ✓
+هذا ليس ملفًا صوتيًا يشتغل على التلفزيون	This is not a sound the TV can play
+احذف بعض الملفات أولًا: المحفوظ أكبر من السعة العادية	Delete some files first: what is kept is over the usual room
+انتبه: الملفات الكبيرة تاخذ من مساحة التلفزيون. وإذا امتلت ممكن تبطّئ التطبيقات أو يوقف تحديثها. فعّلها بس إذا فيه مساحة فاضية تكفي.	Note: big files take the TV’s own storage. When it fills up, apps can slow down or stop updating. Turn this on only if there is enough free space.
+فعّل: %1$s للملف و%2$s للكل	Turn on: %1$s a file and %2$s in all
+ما وجدنا فلاشة: ركّبها في التلفزيون وانتظر ثواني	No stick found: plug it into the TV and wait a few seconds
+اختر الفلاشة	Choose the stick
+مجلد	Folder
+أكبر من %s: لا يُنسخ	Bigger than %s: not copied
+لا ملفات صوتية هنا	No sound files here
+mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
+ينسخ %s…	Copying %s…
+وصل للتلفزيون ✓ استخدمه لـ	It is on the TV ✓ Use it as
+احفظه فقط	Just keep it
+بدون إذن قراءة الملفات ما نقدر نشوف الفلاشة. تقدر تضيف من الجوال	Without the permission to read files the stick can’t be seen. You can add from the phone
+صوتياتي وأذاني الخاص	My sounds and my adhan
+من فلاشة USB أو من الجوال	From a USB stick or the phone
+صوت	Sound
+الملف أكبر من %s	The file is bigger than %s
+ما بقي مكان: الحد لكل الصوتيات %s	No room left: all sounds together are up to %s
+وصلت الحد: %s ملفًا	The limit is reached: %s files
+الملف فارغ	The file is empty
+اختيار يحدد، ومطوّل خيارات أكثر، ورجوع يرجّعك	OK chooses, hold for more, Back goes back
+الأدعية والتذكيرات	Duas and reminders
+أصوات تختارها تُشغَّل في وقتها، مثل الأذان	Sounds you pick, played at their time like the adhan
+%s مفعّلة	%s on
+تُشغَّل فوق الرئيسية وشاشة التوقف، وتوقف التلاوة ثم تعيدها	They play over the home and the screensaver, pausing the recitation and bringing it back
+إضافة دعاء أو تذكير	Add a dua or reminder
+صوت من صوتياتي	A sound from My sounds
+اختيار يفتح ويعدّل، ومطوّل تسمعه الحين	OK opens and edits, hold to listen now
+وصلت الحد: %s	The limit is reached: %s
+الملف محذوف: اختر صوتًا آخر	The file was deleted: pick another sound
+المرة القادمة: %s	Next time: %s
+الاسم	Name
+الأيام	Days
+مستوى الصوت	Volume
+فوق تطبيق آخر يشغّل صوتًا	Over another app’s sound
+نعم: يوقفه ويشتغل	Yes: it pauses it and plays
+لا: إذا كان تطبيق آخر يشغّل صوتًا يُترك	No: when another app plays sound, it is left alone
+استمع الآن	Listen now
+الملف يبقى في صوتياتي	The file stays in My sounds
+كل سنة	Every year
+كل أسبوع	Every week
+اليوم %s	Today %s
+غدًا %s	Tomorrow %s
+أيام من الأسبوع	Days of the week
+تاريخ ميلادي	Gregorian date
+تاريخ هجري	Hijri date
+يبقى يوم واحد على الأقل	At least one day stays
+الشهر	Month
+يتكرر كل سنة	Every year
+يمين ويسار يغيّران اليوم والشهر	Left and right change the day and the month
+متى يُشغَّل؟	When does it play?
+في ساعة محددة	At a set time
+قبل صلاة	Before a prayer
+بعد صلاة	After a prayer
+الدقائق	Minutes
+يمين ويسار يغيّران الوقت	Left and right change the time
+الصلاة	Prayer
+بعدها بـ	After it by
+عند الأذان	At the adhan
+، %s	, %s
+الملف محذوف	The file was deleted
+سورة %1$s، %2$s	Surah %1$s, %2$s
+السبت	Saturday
+محرم	Muharram
+صفر	Safar
+ربيع الأول	Rabi al-Awwal
+ربيع الآخر	Rabi al-Akhir
+جمادى الأولى	Jumada al-Ula
+جمادى الآخرة	Jumada al-Akhira
+رجب	Rajab
+شعبان	Shaban
+شوال	Shawwal
+ذو القعدة	Dhu al-Qadah
+ذو الحجة	Dhu al-Hijjah
+ و	 and 
+كل %s	Every %s
+كل سنة في %s	Every year on %s
+عند %s	At %s
+قبل %1$s بـ %2$s	%2$s before %1$s
+بعد %1$s بـ %2$s	%2$s after %1$s
+%s ساعات	%s hours
+%s، مرة واحدة	%s, once
+تذكير	Reminder
+اختيار يوقفه، والتلاوة تعود بعده	OK stops it; the recitation comes back after
+%s، صامت	%s, silent
+اختيار يبدّل: صامت، أو مثل العام، أو مؤذن، أو تسجيلي	OK: choose silent, like the general adhan, a muezzin or my recording
+مثل الأذان العام (%s)	Like the general adhan (%s)
+مثل الأذان العام	Like the general adhan
+ساعات الهدوء	Quiet hours
+لا أدعية ولا تذكيرات وقت النوم، والأذان كما تختار	No duas or reminders at bedtime; the adhan as you choose
+من	From
+إلى	To
+الأذان فيها	The adhan in them
+اختيار يغيّر، ويمين ويسار للوقت، ورجوع يرجّعك	OK changes it, left and right set the time, Back goes back
+الفجر فقط	Fajr only
+يُسمع	Heard
+من %1$s إلى %2$s	%1$s to %2$s
+سورة الكهف يوم الجمعة	Surah Al-Kahf on Friday
+جاهز: قارئ من التلاوة، الجمعة بعد الفجر بساعة	Ready: a reciter of Tilawah, Friday an hour after Fajr
+قارئ من التلاوة	A reciter of Tilawah
+ملف من صوتياتي	A file of My sounds
+يبدأ بهدوء	Starts gently
+مفعّل: يرتفع الصوت في ثلاث ثوانٍ	On: the sound rises in three seconds
+أذان الجمعة	Friday adhan
+مفعّل: الظهر يُسمع يوم الجمعة ولو كان صامتًا	On: Dhuhr is heard on Friday even when silent
+إضافات تلفزيونك مفعّلة لكن التلفزيون ما شغّلها: أطفئها وشغّلها من جديد من تسهيل الاستخدام	UrTV Extras is on but the TV is not running it: turn it off and on again in Accessibility
+شغّلنا إضافات تلفزيونك من جديد	We started UrTV Extras again
+أصلحها	Fix it
+فيه تحديث لـ %s	An update is out for %s
+%s، %s	%s, %s
+رجّع الواجهة الأصلية	Bring back the stock home
+تلفزيونك ما فتح بعد آخر تشغيلين للتلفزيون	UrTV did not open after the TV’s last two starts
+شاشة سوداء	Black screen
+الصوت يستمر والصورة تنطفئ	The sound goes on, the picture goes off
+بدأت المباراة	Kick-off
+يعيد الاتصال…	Reconnecting…
+اختيار يحدد، ويمين ويسار يغيّره وتسمعه، ورجوع يرجّعك	OK chooses, left and right change it and you hear it, Back goes back
+كل الصلوات بصوت عدا الفجر	Every prayer heard except Fajr
+كل صلاة	Each prayer
+لا يتغير صوت التلفزيون	The TV’s volume is not changed
+لكل الصلوات	For all prayers
+لكل صلاة	For each prayer
+مثل العام (%s)	Like the general one (%s)
+مثل العام	Like the general one
+مثل صوت التلفزيون	Like the TV’s volume
+من أعلى صوت التلفزيون، ويعود صوت التلفزيون كما كان بعد الأذان	Of the TV’s highest volume; the TV’s volume comes back after the adhan
+%s، مع تنبيه	%s, with a notice
+الفجر بعد ٢٥ دقيقة من الأذان، والمغرب بعد ١٠، والبقية بعد ٢٠، ولا إقامة لظهر الجمعة	Fajr 25 minutes after the adhan, Maghrib 10, the others 20; no iqama for Friday’s Dhuhr
+بدون صوت	No sound
+تنبيه الإقامة	Iqama notice
+جرس هادئ من نغمتين	A soft two-note bell
+حان وقت الإقامة	It is time for the iqama
+صوت الإقامة	Iqama sound
+مستوى صوت الإقامة	Iqama volume
+مفعّل: فوق التطبيقات الأخرى أيضًا، إلا في وضع الأطفال	On: over other apps too, except in kids mode
+نغمة قصيرة	Short chime
+حان وقت إقامة صلاة %s	It is time for the %s iqama
+صار خطأ، تبي ترسل تقرير؟	Something went wrong. Send a report?
+انت على النسخة التجريبية، إذا شفت شي غريب أرسل ملاحظة	You are on the beta. If you see anything odd, send a note
+أرسل ملاحظة	Send a note
+تمام	OK
+نسخة تجريبية	Beta version
+هذا التحديث نسخة تجريبية: فيها مزايا جديدة وقد تكون فيها أخطاء. تبي تحمّلها؟	This update is a beta: it has new features and may have bugs. Download it?
+حمّل	Download
+هذا التلفزيون ما فيه متصفح النظام، فالصفحة ما تفتح	This TV has no system browser (WebView), so the page cannot open
+لحظة وترجع شاشتك	One moment, your screen is coming back
+نرتّبها لك الحين. تطبيقاتك وإعداداتك مثل ما هي.	We are getting it ready now. Your apps and settings are as they were.
+نوديك لشاشة التلفزيون الأصلية	Taking you to the TV’s own home screen
+شاشة UrTV ما فتحت هالمرة، والتلفزيون سليم. نرجع لك لحالنا بعد شوي.	The UrTV screen did not open this time. Your TV is fine. We will be back on our own soon.
+تفتح لحالها بعد %s ثانية	Opens by itself in %s seconds
+تفتح لحالها بعد %s ثواني	Opens by itself in %s seconds
+تفتح لحالها بعد ثانيتين	Opens by itself in 2 seconds
+تفتح لحالها بعد ثانية	Opens by itself in 1 second
+تطبيقاتك هنا لين ترجع شاشتك	Your apps are here for now
+نجرّبها لك لحالنا بعد شوي.	We will try your screen again on our own soon.
+افتحها الحين	Open it now
+جرّب UrTV مرة ثانية	Try UrTV again
+حدّث UrTV	Update UrTV
+ما انفتح التطبيق	The app did not open
+افتح الشاشة الأصلية	Open the TV’s home screen
+شاشة التلفزيون الأصلية	The TV’s own screen
+ما لقينا شاشة أصلية مفعّلة، افتح الإعدادات من زر الإعدادات في الريموت	No TV home screen is turned on; open Settings with the remote’s Settings button
+ما قدرنا نفتح شاشة التلفزيون الأصلية. اضغط زر الإعدادات في الريموت.	We could not open the TV’s own home screen. Press the Settings button on the remote.
+تنبيه المباراة والإقامة	The kick-off and iqama alerts
+يظهر فوق التطبيق اللي تشاهده	They show over the app you are watching
+التنبيه فوق تطبيق آخر	alerts over other apps
+التنبيه فوق تطبيق آخر يحتاج إضافات تلفزيونك، وهي غير مثبّتة	Alerts over other apps need UrTV Extras, which is not installed
+التنبيه فوق تطبيق آخر جاهز	Alerts over other apps are ready
+اسمح بالظهور فوق التطبيقات	Allow showing over apps
+الإضافة مثبّتة: بقي السماح لها بالظهور فوق التطبيقات	The add-on is installed: it still needs to be allowed to show over apps
+هالتلفزيون يخفي الإذن، ويتفعّل من الكمبيوتر	This TV hides this permission: turn it on from a computer
+شغّلها	Turn it on
+التنبيه فوق تطبيق آخر صار في إضافات تلفزيونك: شغّلها عشان يبقى يظهر لك	Alerts over other apps now live in UrTV Extras: turn it on to keep seeing them
+نشغّل شاشة التلفزيون الأصلية…	Turning the TV’s own home back on…
+الشاشة الأصلية مطفّية. شغّلها من: الإعدادات ← التطبيقات ← تطبيقات النظام ← %s ← تفعيل، بعدها اضغط زر الرئيسية.	The TV’s own home is turned off. Turn it on: Settings → Apps → System apps → %s → Enable, then press Home.
+ابحث عن تطبيق	Search apps
+الصورة	Image
+المعاينة: اضغط اختيار ثم الأسهم لتحريك الصورة	Preview: press OK, then the arrows to move the image
+تغيير الأيقونة	Change icon
+دائرة	Circle
+مربع بحواف دائرية	Rounded square
+مربع	Square
+من USB	From USB
+من التخزين	From storage
+اختيار على المعاينة ثم الأسهم لتحريك الصورة	OK on the preview, then the arrows to move the image
+الأيقونة الأصلية	Original icon
+الحجم	Size
+تصغير	Smaller
+تكبير	Bigger
+حرّك بالأسهم، واختيار للإنهاء	Move with the arrows, OK to finish
+في الوسط	Center
+لون الخلفية	Background color
+ما انحفظت الأيقونة	The icon was not saved
+يبحث عن الصور…	Looking for images…
+بدون إذن قراءة الصور ما نقدر نشوفها	Without permission to read images we cannot see them
+لا صور هنا (jpg أو png أو webp)	No images here (jpg, png or webp)
+ما قدرنا نقرأ الصورة	We could not read the image
+رجعت الأيقونة الأصلية، اضغط حفظ	The original icon is back, press Save
+تلفزيونك بطيء؟ جرّب الوضع الخفيف	Slow TV? Try Light mode
+شغّله	Turn it on
+مو الحين	Not now
+شغّلنا الوضع الخفيف. تطفيه من الإعدادات	Light mode is on. You can turn it off in the settings
+ما اشتغل الوضع الخفيف: شغّله من الإعدادات	Light mode did not turn on: use the settings
+النظام أغلق UrTV لنقص الذاكرة	the system closed UrTV for lack of memory
+ذاكرة التلفزيون امتلأت	the TV’s memory filled up
+التشغيل كان بطيئًا	starting was slow
+نقترح تشغيله: %s مرتين هذا الأسبوع	We suggest turning it on: %s twice this week
+محفوظ على التلفزيون	Saved on the TV
+غير محفوظ على التلفزيون بعد، نحمّله أول ما يتوفر الإنترنت	Not saved on the TV yet, downloaded as soon as there is internet
+آخر أذان ما اشتغل لأنه ما كان محفوظًا على التلفزيون وما كان فيه إنترنت	The last adhan did not play because it was not saved on the TV and there was no internet
+ما فتح؟ افتح متصفح الجوال واكتب العنوان بنفسك	Didn’t open? Open the phone’s browser and type the address yourself
+التلفزيون ما عاد يعرض هذا المصدر	The TV no longer lists this input
+أضفه للمفضلة	Add to the favorites
+انشال من المفضلة	Taken off the favorites
+انضاف للمفضلة	Added to the favorites
+صوت وشاشة	Sound and screen
+صوت فقط	Sound only
+شاشة فقط	Screen only
+لا شيء	None
+كلها صوت وشاشة	All with sound and screen
+%s مختلفة	%s different
+الأذان لكل صلاة	Adhan for each prayer
+لكل صلاة: صوتها وظهورها على الشاشة (الشريط والتنبيه)، كلٌّ على حدة	For each prayer: its sound and whether it shows on the screen (the bar and the notice), apart
+الحالي	Current
+أضف من فلاشة أو التنزيلات	Add from USB or Downloads
+التنزيلات	Downloads
+ما وجدنا فلاشة ولا ملفات في التنزيلات: ركّب الفلاشة وانتظر ثواني	No USB stick and nothing in Downloads: plug the stick in and wait a few seconds
+أذاني من ملف	My adhan from a file
+لا صور هنا (jpg أو png أو webp). ركّب الفلاشة وانتظر ثواني ثم ارجع وافتحها	No photos here (jpg, png or webp). Plug the stick in, wait a few seconds, then open this again
+اضغط اختيار على أي صورة وتنضاف إلى صوري	Press OK on a photo to add it to My photos
+بدون إذن قراءة الصور ما نقدر نشوف الفلاشة. تقدر تضيف من الجوال	Without permission to read photos we cannot see the stick. You can add from the phone
+يضيف %s…	Adding %s…
+ثبّت أو حدّث تطبيق شاشة تلفزيونك أولاً	Install or update the Your TV screen app first
+أضيفت إلى صوري ✓	Added to My photos ✓
+صوري ممتلئة: احذف بعضها أولاً	My photos is full: delete some first
+ما قدرنا نضيف هذه الصورة	We could not add this photo
+زر الرئيسية يفتح الآن شاشة غير تلفزيونك. إذا تبيه لتلفزيونك: الإعدادات ← إعداد تلفزيوني.	The Home button opens another home screen now. If you want UrTV there: Settings → Your TV setup.
+التلفزيون رجّع شاشة التوقف لشاشته، ترجّعها من إعداداته	The TV put its own screensaver back; choose ours again in its settings
+ثبّته	Install it
+ساعدنا نحسّن UrTV، ثبّت فحص تلفزيونك، مجاني	Help us improve UrTV: install the TV check, free
+افتح Downloader واكتب الرمز	Open Downloader and enter the code
+فحص تلفزيونك	UrTV Doctor
+يفحص تلفزيونك ويقول لك وش فيه، مجاني	Checks your TV and tells you what is wrong, free
+باقي تطبيقاتك في كل التطبيقات، آخر الصف	Your other apps are in All apps, at the end of the row
+# 4.4 «صفوف تحت المفضلة» (AppKinds) and «نسخة احتياطية» (BackupActivity, BackupRule)
+أفلام ومسلسلات	Films and series
+ألعاب	Games
+صوتيات	Sound
+أخبار	News
+أدوات	Tools
+نسخة احتياطية	Backup
+النسخة من جوالك	The backup from your phone
+تحفظ إعداداتك كلها: الشكل والمفضلة وترتيبها، والمدينة والأذان، وشاشة التوقف والمباريات. ترجّعها هنا أو على تلفزيون ثاني. ما فيها رمز الرقابة ولا صورك ولا مهامك.	Saves all your settings: the look, the favorites and their order, the city and the adhan, the screensaver and the matches. Restore them here or on another TV. No family PIN, no photos, no tasks in it.
+إذا بتحذف التطبيق وتثبّته من جديد، أو تنقل لتلفزيون ثاني، احفظها في جوالك: نسخة التلفزيون ما تطلع بعدها.	If you will uninstall the app and install it again, or move to another TV, save it on your phone: the TV’s copy does not show up after that.
+احفظ نسخة على التلفزيون	Save a backup on the TV
+احفظها في جوالك	Save it on your phone
+رجّع نسخة من التلفزيون	Restore a backup from the TV
+رجّع نسخة من جوالك	Restore a backup from your phone
+جاري الحفظ…	Saving…
+ما انحفظت: مساحة التلفزيون ما تكفي أو التخزين مقفل.	Not saved: the TV is out of space or its storage is locked.
+انحفظت في %s	Saved in %s
+ما قدرنا نفتح صفحة الجوال.	Could not open the phone page.
+اختر النسخة	Pick the backup
+ما فيه نسخ محفوظة على هذا التلفزيون. احفظ وحدة أول، أو رجّعها من جوالك.	No backups on this TV. Save one first, or restore one from your phone.
+ما قدرنا نقرأ الملف.	Could not read the file.
+جاري القراءة…	Reading…
+هذي النسخة من إصدار أحدث: حدّث تطبيقات تلفزيونك أول.	This backup is from a newer version: update the TV apps first.
+الملف كبير، وما هو نسخة من تلفزيونك.	The file is too big to be a backup of your TV.
+النسخة فاضية: ما فيها إعدادات نعرفها.	The backup is empty: no settings we know.
+هذا الملف مو نسخة احتياطية من تلفزيونك.	This file is not a backup of your TV.
+راح يتغيّر	What will change
+النسخة نفس إعداداتك الحالية، ما فيه شي يتغيّر.	The backup is the same as your settings now: nothing changes.
+تطبيق شاشة التوقف مو مثبّت: إعداداتها ما راح ترجع.	The screensaver app is not installed: its settings will not come back.
+رجّعها	Restore
+جاري الإرجاع…	Restoring…
+رجعت إعداداتك ✓	Your settings are back ✓
+ما رجعت: شاشة التوقف ما ردّت. حدّثها وجرّب مرة ثانية.	Not restored: the screensaver did not answer. Update it and try again.
+ما رجعت: ما قدرنا نكتب الإعدادات.	Not restored: the settings could not be written.
+إعدادات شاشة التوقف ما رجعت: تطبيقها مو مثبّت. الباقي رجع.	The screensaver’s settings are not back: its app is not installed. The rest is back.
+رجعت إعداداتك، إلا إعدادات الألعاب. جرّب مرة ثانية.	Your settings are back, except the games’ settings. Try again.
+المدينة والموقع	City and location
+المفضلة وترتيب التطبيقات	Favorites and the apps order
+الشكل والشاشة الرئيسية	Look and home screen
+تغيير واحد	one change
+تغييران	two changes
+تغييرات	changes
+تغييرًا	changes
+تطبيقات أخرى	Other apps
+# 4.4 «الجديد في التحديث» (WhatsNewRule, WhatsNewActivity, the home's offer)
+جديد	New
+تحسّن	Better
+انصلح	Fixed
+الجديد في التحديث %s	What’s new in %s
+شوف	See
+تحدّث تلفزيونك ✨ شوف وش الجديد	Your TV is updated ✨ see what’s new
+أزرار الريموت (يوتيوب، نتفليكس، الإعدادات) تحتاج إضافات تلفزيونك	The remote’s buttons (YouTube, Netflix, Settings) need UrTV Extras
+أزرار الريموت (يوتيوب، نتفليكس، الإعدادات)	The remote’s buttons (YouTube, Netflix, Settings)
+الرمز مع أزرار الريموت	the PIN with the remote’s buttons
+أزرار الريموت ولوحة المصادر ممكن تفتح التطبيق المقفل بدون رمز، ومع إضافات تلفزيونك تطلب الرمز.	The remote’s buttons and the inputs panel may open a locked app without the PIN. With UrTV Extras they ask for it.
+شغّل الإضافة	Turn on the add-on
+زر %s	Button %s
+شاشة UrTV الرئيسية	UrTV’s home screen
+ولا شيء	Nothing
+علّم زر جديد	Teach a new button
+عشان الزر يشتغل وأنت داخل أي تطبيق نحتاج إضافات تلفزيونك. بدونها يشتغل على شاشة UrTV الرئيسية بس، وفيه أزرار ما توصلنا.	For the button to work inside any app we need UrTV Extras. Without it, it works on UrTV’s home screen only, and some buttons never reach us.
+كمّل بدونها	Go on without it
+وصلت %s زر، وهذا الحد. احذف واحد منها وارجع علّم الجديد.	You have taught %s buttons, the most there can be. Delete one, then teach the new one.
+اضغط الزر اللي تبيه في الريموت	Press the button you want on the remote
+زر الرجوع يلغي.	The Back button cancels.
+ما وصلنا الزر	The button did not reach us
+تلفزيونك ما يوصّل هذا الزر للتطبيقات، فما نقدر نغيّره. وما تغيّر أي شيء.	Your TV does not pass this button to apps, so we cannot change it. Nothing was changed.
+هذا الزر ما وصل شاشة UrTV. ممكن يوصل مع إضافات تلفزيونك إذا كانت شغّالة. وما تغيّر أي شيء.	This button did not reach UrTV’s screen. It may with UrTV Extras turned on. Nothing was changed.
+تلفزيونك ما يوصّل هذا الزر لشاشة UrTV، فما نقدر نغيّره. وما تغيّر أي شيء.	Your TV does not pass this button to UrTV’s screen, so we cannot change it. Nothing was changed.
+إضافات تلفزيونك ما تقدر تسمع أزرار الريموت الحين، فما عرفنا الزر. إذا فيه ماوس أو يد ألعاب موصّلة بالتلفزيون افصلها وجرّب مرة ثانية. وما تغيّر أي شيء.	UrTV Extras cannot hear the remote’s buttons right now, so we could not tell which button it was. If a mouse or a gamepad is connected to the TV, unplug it and try again. Nothing was changed.
+الحين يشتغل على الشاشة الرئيسية فقط.	Right now it works on the home screen only.
+هذا الزر موجود باسمه في أزرار الريموت، غيّره من هناك.	This button is already in Remote buttons by its name: change it there.
+وصل الزر. وش يفتح؟	Got it. What should it open?
+ما يفتح شيء.	It opens nothing.
+يفتح: %s	It opens: %s
+جرّبه الآن	Try it now
+غيّر وش يفتح	Change what it opens
+غيّر الاسم	Rename
+احذف الزر	Delete the button
+يشتغل على الشاشة الرئيسية وفوق التطبيقات.	It works on the home screen and over apps.
+يشتغل على الشاشة الرئيسية فقط، ومع إضافات تلفزيونك يشتغل فوق التطبيقات بعد.	It works on the home screen only, and over apps too with UrTV Extras.
+في هذا التلفزيون يشتغل على الشاشة الرئيسية فقط.	On this TV it works on the home screen only.
+هذا زر يد ألعاب. اضغط زر من الريموت.	That is a game controller’s button. Press one on the remote.
+هذا الزر ما له رقم نعرفه به.	This button has no number we can know it by.
+هذا الزر أساسي في الريموت، فما ينفع نغيّره.	This is one of the remote’s basic buttons, so it cannot be changed.
+التطبيق المقفل يطلب الرمز	A locked app asks for the PIN
+لو فتحه زر في الريموت	When a remote button opens it
+الأزرار اللي علّمتها ما ترجع: هذا تلفزيون من نوع ثاني.	The buttons you taught will not come back: this is a different kind of TV.
+ترتيب الشاشة	Screen arrangement
+صف بطاقات	A row of cards
+بطاقة كبيرة	One big card
+بطاقات على الجنب	Cards at the side
+بلا بطاقات	No cards
+اضغط اختيار على الشكل اللي يعجبك	Press OK on the one you like
+هذي الترتيبات لشكل كنبة، وإذا اخترت واحد يصير شكل شاشتك	These belong to the Couch look; choosing one makes it your screen’s look
+شاشتك الآن	Your screen now
+ما انحفظ. حدّث تطبيق شاشة التوقف وجرّب مرة ثانية	Not saved. Update the screensaver app and try again
+بطاقاتك	Your cards
+اختر مكاناً، ثم اختر بطاقته	Pick a place, then its card
+الكل	All
+الصلاة والقرآن	Prayer and Quran
+الأسهم	Stocks
+يومك	Your day
+المغرب ٥:٤٠	Maghrib 5:40
+بعد ساعة	In 1 hour
+مواقيت اليوم	Prayer times
+العشاء ٧:١٠	Isha 7:10
+الفجر ٥:١٠	Fajr 5:10
+آية أو حديث اليوم	Verse or hadith of the day
+آية اليوم	Verse of the day
+الشرح ٥	Ash-Sharh 5
+حديث اليوم	Hadith of the day
+حديث كل يوم	A hadith every day
+أذكار	Adhkar
+أذكار المساء	Evening adhkar
+حكمة اليوم	Saying of the day
+حكمة كل يوم	A saying every day
+الهلال × النصر	Al Hilal × Al Nassr
+غداً	Tomorrow
+٩:٠٠ م	9:00 PM
+مبارياتك	Your matches
+مباراة كل فريق القادمة	Each team’s next match
+مباراة اليوم	Match day
+اليوم	Today
+مباشر الآن	Live now
+الهلال ٢ - ١ النصر	Al Hilal 2 - 1 Al Nassr
+الدقيقة ٦٧	Minute 67
+جدول الترتيب	Table
+الهلال الأول	Al Hilal, 1st
+١٣ مباراة	13 matches
+٣٤ نقطة	34 points
+نتائج أمس	Yesterday’s results
+نهاية الأسبوع	The weekend
+طريق الكأس	Cup path
+نصف النهائي	Semi-final
+المنتخب السعودي	Saudi national team
+السعودية × العراق	Saudi Arabia × Iraq
+٨:٠٠ م	8:00 PM
+فورمولا ١	Formula 1
+سباق جدة	Jeddah Grand Prix
+٢٤° صافي	24° Clear
+العظمى ٣١°	High 31°
+الصغرى ١٨°	Low 18°
+طقس الأيام القادمة	Daily forecast
+الجمعة ٣١° صافي	Friday 31° Clear
+السبت ٣٠°	Saturday 30°
+الأحد ٢٩°	Sunday 29°
+أرامكو ٢٧٫٤٠	Aramco 27.40
+٠٫٥٪ ▲	0.5% ▲
+موعد الأسنان	Dentist
+٣ مهام	3 tasks
+العصر ٣:٢٠	Asr 3:20
+البطاقة الذكية	Smart card
+تتغير مع يومك	Changes with your day
+ألبوم صوري	My photo album
+صورك أنت	Your own photos
+جديد المسلسلات	New episodes
+حلقات هذا الأسبوع	This week’s episodes
+السنة	Year
+اليوم ١٨٠ من ٣٦٥	Day 180 of 365
+٤٩٪	49%
+البطاقات موقفة من أجزاء UrTV، وتظهر إذا شغّلتها	Cards are off in UrTV’s parts, and show once you turn them on
+شاشتك الآن بلا بطاقات، وإذا اخترت بطاقة ترجع	Your screen has no cards now. Pick one and they come back
+اختر مكاناً، ثم اختر بطاقته. الأول هو البطاقة الكبيرة	Pick a place, then its card. The first is the big card
+اختيار يفتح البطاقات، وعلى شاشتك طوّل الضغط على البطاقة وحرّكها	OK goes to the cards. On your screen, hold OK on a card to move it
+هذي في مكانها، واختيار يشيلها	This one is in its place. OK takes it out
+هذا مثال، وعلى شاشتك تطلع بياناتك أنت	This is an example. Your screen shows your own data
+البطاقة تظهر مثل ما بتشوفها على شاشتك	A card looks here as it will on your screen
+هذا كلام البطاقة الآن، وشكلها على شاشتك حسب التخطيط	What the card says now. Its look follows your screen’s layout
+على شاشتك	on your screen
+مكان فاضي	Empty place
+مثال	example
+المكان %s	Place %s
+فوق وتحت يحرّكها، واختيار يثبتها	Up and down move it, OK puts it down
+يمين ويسار يحرّكها، واختيار يثبتها	Left and right move it, OK puts it down
+العدّ التنازلي	Countdown
+الصيام	Fasting
+غدًا صيام الاثنين	Tomorrow: Monday fast
+٥:١٠	5:10
+رمضان	Ramadan
+بعد ٤٨ يوماً	In 48 days
+١٤٤٨	1448
+كم باقي على تاريخك أنت	The days left to your own date
+رحلتي	My trip
+إجازتي	My holiday
+زواجي	My wedding
+تخرّجي	My graduation
+اختباراتي	My exams
+يوم ميلاد	A birthday
+موعد مهم	A big day
+اكتب اسم ثاني	Type another name
+حطها على شاشتك	Put it on your screen
+المناسبات بس، بدون تاريخي	Only the occasions, no date of mine
+شيل البطاقة	Remove the card
+بعد يومين	In 2 days
+بعد %s أيام	In %s days
+بعد %s يوماً	In %s days
+أقرب مرة يجي فيها: %s	Next time it comes: %s
+وبعد ما يعدّي، ترجع البطاقة لأقرب مناسبة	Once it passes, the card goes back to the next occasion
+اسم تاريخك	Your date’s name
+اختيار يفتحها: تاريخك أنت، أو أقرب المناسبات	OK opens it: your own date, or the next occasions
+يناير	January
+فبراير	February
+مارس	March
+أبريل	April
+مايو	May
+يونيو	June
+يوليو	July
+أغسطس	August
+سبتمبر	September
+أكتوبر	October
+نوفمبر	November
+ديسمبر	December
+اليوم في الشهر	Day
+دعاء الوسيلة	Dua after the adhan
+بعد أذان %s	After the %s adhan
+رواه البخاري، %s	Sahih al-Bukhari, %s
+شغّل الصوت	Play the sound
+أوقف الصوت	Stop the sound
+التلفزيون ما عطانا التطبيقات، جرّب بعد شوي	Your TV gave us no apps. Try again in a moment
+إلغاء المؤقت، باقي %s د	Cancel the timer, %s min left
+وقفنا مؤقت النوم	The sleep timer is off
+التلفزيون بيطفي الساعة %s	The TV turns off at %s
+الصوت بيوقف وتطلع شاشة التوقف الساعة %s	The sound stops and the screensaver starts at %s

@@ -1,0 +1,732 @@
+# Phase 2: the page (src/template.html → dist/tv-en.html)
+# arabic<TAB>english, one per line, as docs/ENGLISH.md says. tests/i18n_test.py checks every entry.
+# In the order the page has them. The English page's own code (what a table cannot say: plurals, word order, the Hijri months, the
+# Arabic-Indic digits of #digits=hindi, team names as the data has them) is src/build.py EN_CODE; the entries of the code it replaces
+# (the digits, the tables that write English names in Arabic letters) are there for completeness and never reach the page.
+شاشة تلفزيونك	Your TV Screen
+الرياض	Riyadh
+تاسي	TASI
+بيتكوين	Bitcoin
+بتوقيت الرياض	Time in Riyadh
+هذا الأسبوع	This week
+جاري التحميل…	Loading…
+الصلاة القادمة	Next prayer
+رمضان ١٤٤٨	Ramadan 1448
+المباريات	Matches
+يُتلى الآن	Now playing
+جامعة العلوم الإسلامية بكراتشي	University of Islamic Sciences, Karachi
+الجمعية الإسلامية لأمريكا الشمالية	ISNA
+رابطة العالم الإسلامي	Muslim World League
+المجلس الإسلامي السنغافوري	MUIS Singapore
+اتحاد المنظمات الإسلامية في فرنسا	UOIF France
+رئاسة الشؤون الدينية التركية	Diyanet Turkey
+الإدارة الدينية لمسلمي روسيا	Spiritual Administration of Muslims of Russia
+لجنة رصد الهلال العالمية	Moonsighting Committee
+إدارة التنمية الإسلامية الماليزية	JAKIM Malaysia
+وزارة الشؤون الدينية الإندونيسية	Kemenag Indonesia
+الحساب الجعفري	Jafari method
+حساب الخليج	Gulf method
+حساب عُمان	Oman method
+حساب ليبيا	Libya method
+حساب الكويت	Kuwait method
+حساب قطر	Qatar method
+حساب الإمارات	UAE method
+حساب الهيئة المصرية	Egyptian method
+حساب الأردن	Jordan method
+حساب المغرب	Morocco method
+حساب الجزائر	Algeria method
+حساب تونس	Tunisia method
+بتوقيت\u0020	Time in\u0020
+٠	0
+١	1
+٢	2
+٣	3
+٤	4
+٥	5
+٦	6
+٧	7
+٨	8
+٩	9
+يناير	January
+كانون الثاني	January
+فبراير	February
+شباط	February
+مارس	March
+آذار	March
+أبريل	April
+نيسان	April
+مايو	May
+أيار	May
+يونيو	June
+حزيران	June
+يوليو	July
+تموز	July
+أغسطس	August
+آب	August
+سبتمبر	September
+أيلول	September
+أكتوبر	October
+تشرين الأول	October
+نوفمبر	November
+تشرين الثاني	November
+ديسمبر	December
+كانون الأول	December
+٧:٣٠	7:30
+م	PM
+١٩:٣٠	19:30
+ص	AM
+اليوم الوطني السعودي	Saudi National Day
+اليوم الوطني	National Day
+يوم التأسيس	Founding Day
+\u0020عامًا	\u0020years
+\u0020هـ	\u0020AH
+ساعة التلفزيون غير مضبوطة	The TV’s clock is not set
+الفجر	Fajr
+الظهر	Dhuhr
+العصر	Asr
+المغرب	Maghrib
+العشاء	Isha
+يوم	days
+يومين	2 days
+أيام	days
+ساعة	hour
+ساعتين	2 hours
+ساعات	hours
+دقيقة	min
+دقيقتين	2 min
+دقائق	min
+\u0020و\u0020	,\u0020
+الجمعة	Jumuah
+أذان\u0020	Adhan\u0020
+الأذان	Adhan
+أي زر يوقف الأذان	Any button stops the adhan
+اختيار: إيقاف الأذان	OK stops the adhan
+\u0020بعد\u0020	\u0020in\u0020
+إقامة\u0020	Iqama\u0020
+حان الآن	Time for
+الشروق	Sunrise
+الآن	Now
+رمضان	Ramadan
+رمضان مبارك	Ramadan Mubarak
+عيد الفطر	Eid al-Fitr
+عيد مبارك	Eid Mubarak
+عشر ذي الحجة	Ten days of Dhul Hijjah
+اليوم أول أيام العشر	The ten days begin today
+يوم عرفة	Day of Arafah
+اليوم يوم عرفة	Today is the Day of Arafah
+عيد الأضحى	Eid al-Adha
+رأس السنة الهجرية	Islamic New Year
+اليوم رأس السنة الهجرية	Islamic New Year today
+عاشوراء	Ashura
+اليوم عاشوراء	Today is Ashura
+ويُستحب صيام التاسع	Fasting the 9th is also recommended
+متوقّع	expected
+كل عام والوطن بخير	Happy holiday, Saudi Arabia
+الإمساك	Imsak
+الإفطار	Iftar
+،	,
+آخر تحديث\u0020	Updated\u0020
+ذا	the
+أوف	of
+آند	and
+إيه	A
+إن	in
+أون	on
+تو	to
+أس	us
+يونايتد	United
+سيتي	City
+ريال	Real
+كلوب	Club
+سبورتنغ	Sporting
+سانت	Saint
+بي	B
+سي	C
+دي	D
+إي	E
+إف	F
+جي	G
+إتش	H
+آي	I
+جيه	J
+كيه	K
+إل	L
+إم	M
+أو	O
+كيو	Q
+آر	R
+إس	S
+تي	T
+يو	U
+في	V
+دبليو	W
+إكس	X
+واي	Y
+زد	Z
+ش	sh
+خ	kh
+ث	th
+ذ	dh
+غ	gh
+تش	ch
+ف	f
+ك	k
+كو	qu
+و	o
+ي	i
+ا	a
+ب	b
+د	d
+ج	j
+ه	h
+ل	l
+ن	n
+ق	q
+ر	r
+س	s
+ت	t
+كس	x
+ز	z
+أ	a
+إ	e
+ال	al-
+مباشر	Live
+استراحة	Half-time
+انتهت	Final
+تأجلت	Postponed
+أُلغيت	Called off
+توقفت	Stopped
+ملاكمة	Boxing
+السعودية	Saudi Arabia
+البحرين	Bahrain
+قطر	Qatar
+الإمارات	UAE
+أستراليا	Australia
+اليابان	Japan
+الصين	China
+الولايات المتحدة	USA
+إيطاليا	Italy
+موناكو	Monaco
+كندا	Canada
+إسبانيا	Spain
+النمسا	Austria
+بريطانيا	Britain
+المجر	Hungary
+بلجيكا	Belgium
+هولندا	Netherlands
+أذربيجان	Azerbaijan
+سنغافورة	Singapore
+المكسيك	Mexico
+البرازيل	Brazil
+فرنسا	France
+ألمانيا	Germany
+البرتغال	Portugal
+تركيا	Turkey
+روسيا	Russia
+كوريا الجنوبية	South Korea
+ماليزيا	Malaysia
+الهند	India
+الأرجنتين	Argentina
+مصر	Egypt
+ميامي	Miami
+إميليا رومانيا	Emilia Romagna
+مدينة المكسيك	Mexico City
+ساو باولو	Sao Paulo
+لاس فيغاس	Las Vegas
+أبوظبي	Abu Dhabi
+ستيريا	Styria
+الذكرى السبعين	70th Anniversary
+آيفل	Eifel
+تأهل السبرنت	Sprint Qualifying
+السبرنت	Sprint
+التأهل	Qualifying
+السباق	Race
+التجارب الحرة\u0020	Practice\u0020
+جائزة\u0020	Grand Prix\u0020
+\u0020الكبرى	\u0020Grand Prix
+\u0020فايت نايت	\u0020Fight Night
+اليوم	Today
+لا مباريات هذا الأسبوع	No matches this week
+تعذّر التحديث	Update failed
+مانشستر سيتي	Manchester City
+السيتي	Man City
+مانشستر يونايتد	Manchester United
+اليونايتد	Man United
+ريال مدريد	Real Madrid
+الريال	Real
+أتلتيكو مدريد	Atlético Madrid
+أتلتيكو	Atletico
+باريس سان جيرمان	Paris SG
+باريس	PSG
+بايرن ميونخ	Bayern Munich
+بايرن	Bayern
+بوروسيا دورتموند	Borussia Dortmund
+دورتموند	Dortmund
+بوروسيا مونشنغلادباخ	Borussia Mönchengladbach
+مونشنغلادباخ	Gladbach
+باير ليفركوزن	Bayer Leverkusen
+ليفركوزن	Leverkusen
+آينتراخت فرانكفورت	Eintracht Frankfurt
+فرانكفورت	Frankfurt
+نوتنغهام فورست	Nottingham Forest
+فورست	Forest
+كريستال بالاس	Crystal Palace
+بالاس	Palace
+وولفرهامبتون	Wolverhampton Wanderers
+وولفز	Wolves
+سبورتينغ لشبونة	Sporting CP
+سبورتينغ	Sporting
+لوس أنجلوس جالاكسي	LA Galaxy
+جالاكسي	Galaxy
+البنك الأهلي المصري	National Bank of Egypt
+البنك الأهلي	NBE
+أرامكو	Aramco
+ر.س	SAR
+الذهب	Gold
+ذهب ٢١	Gold 21k
+الفضة	Silver
+نفط برنت	Brent
+دولار/برميل	$/bbl
+ريبل	XRP
+الطقس	Weather
+الصيام	Fasting
+عدّ تنازلي	Countdown
+الأسواق	Markets
+صيام رمضان	Ramadan fast
+تاسوعاء	Tasua
+الأيام البيض	The White Days
+صيام الاثنين	Monday fast
+صيام الخميس	Thursday fast
+ست من شوال	Six days of Shawwal
+غدًا	Tomorrow
+بكرة	Tomorrow
+بعد %s	in %s
+بعد يومين	In 2 days
+بعد\u0020	In\u0020
+\u0020أيام	\u0020days
+\u0020يومًا	\u0020days
+اليوم\u0020	Today\u0020
+\u0020من رمضان	\u0020of Ramadan
+٪	%
+مو محدّث	Out of date
+لا جديد هذا الأسبوع	Nothing new this week
+٫	.
+يومك	Your day
+مواقيت اليوم	Prayer times
+الأيام القادمة	Coming days
+الساعات القادمة	Coming hours
+مباريات فرقك	Your teams
+مباراة فريقك القادمة	Your team’s next match
+مباراة اليوم	Match day
+مباشر الآن	Live now
+نتائج أمس	Yesterday’s results
+نهاية الأسبوع	The weekend
+طريق الكأس	Cup path
+فورمولا ١	Formula 1
+المنتخب	National team
+المهام	Tasks
+السنة	Year
+المباراة	Match
+المهمة	Task
+المناسبة القادمة	Next occasion
+لا مهام اليوم	No tasks today
+ما فيه بيانات الحين	No data right now
+الإقامة	Iqama
+غداً	Tomorrow
+\u0020س	\u0020h
+\u0020د	\u0020m
+الراجحي	Al Rajhi
+الأهلي	SNB
+سابك	SABIC
+معادن	Maaden
+أكوا	ACWA
+كهرباء السعودية	SEC
+الإنماء	Alinma
+ساب	SAB
+بنك الرياض	Riyad Bank
+السعودي الفرنسي	BSF
+البلاد	Albilad
+الجزيرة	AlJazira
+العربي	ANB
+المراعي	Almarai
+بترورابغ	Petro Rabigh
+سبكيم	Sipchem
+سافكو	SAFCO
+ينساب	Yansab
+كيان	Kayan
+الحبيب	Al Habib
+جرير	Jarir
+موبايلي	Mobily
+زين	Zain
+علم	Elm
+البحري	Bahri
+سيرا	Seera
+التعاونية	Tawuniya
+دار الأركان	Dar Al Arkan
+مغلق	Closed
+السوق مغلق	Market closed
+الأسهم	Stocks
+آية كريمة	A verse
+آية اليوم	Verse of the day
+الآية	verse
+التفسير الميسر	At-Tafsir al-Muyassar
+يومًا	days
+حديث شريف	A hadith
+حديث اليوم	Hadith of the day
+حكمة اليوم	Saying of the day
+مرة واحدة	Once
+مرتان	Twice
+ثلاث مرات	Three times
+أربع مرات	Four times
+سبع مرات	Seven times
+عشر مرات	Ten times
+ثلاثاً وثلاثين مرة	33 times
+مئة مرة	100 times
+أذكار الصباح	Morning adhkar
+حتى الظهر	until Dhuhr
+أذكار المساء	Evening adhkar
+حتى المغرب	until Maghrib
+الآيتان من آخر سورة البقرة	The last two verses of al-Baqarah
+حتى الفجر	until Fajr
+أذكار الصباح والمساء	Morning and evening adhkar
+في أوقاتها، من الفجر ومن العصر	In their times, from Fajr and from Asr
+مع العصر\u0020	At Asr\u0020
+بعد العشاء\u0020	After Isha\u0020
+\u0020مرة	\u0020times
+صافي	Clear
+صافي غالباً	Mostly clear
+غائم جزئياً	Partly cloudy
+غائم	Cloudy
+ضباب	Fog
+ضباب متجمد	Freezing fog
+رذاذ	Drizzle
+رذاذ كثيف	Heavy drizzle
+رذاذ متجمد	Freezing drizzle
+مطر خفيف	Light rain
+مطر	Rain
+مطر غزير	Heavy rain
+مطر متجمد	Freezing rain
+ثلج خفيف	Light snow
+ثلج	Snow
+ثلج كثيف	Heavy snow
+حبيبات ثلج	Snow grains
+زخات خفيفة	Light showers
+زخات مطر	Rain showers
+زخات غزيرة	Heavy showers
+زخات ثلج	Snow showers
+عواصف رعدية	Thunderstorms
+عواصف مصحوبة ببرد	Thunderstorms with hail
+عواصف قوية	Severe thunderstorms
+قبل\u0020	Ago\u0020
+رطوبة\u0020	Humidity\u0020
+رياح\u0020	Wind\u0020
+\u0020كم/س	\u0020km/h
+،\u0020	,\u0020
+غبار كثيف	Heavy dust
+غبار	Dust
+الصورة:\u0020	Photo:\u0020
+سورة الكهف	Surah al-Kahf
+ماهر المعيقلي	Maher al-Muaiqly
+المدينة:\u0020	City:\u0020
+. لتغييرها: الإعدادات ثم اللغة والموقع	. To change it: Settings, then Language and location
+. لتغييرها: الإعدادات ثم الموقع	. To change it: Settings, then Location
+تم	Done
+الساعة 	At 
+، الآن	, now
+، بعد 	, in 
+ذكّرني بعد 	Remind me in 
+ دقائق	 minutes
+# ---- the football home and «المباريات» (docs/PROPOSALS-NOV2.md §1)
+أوقات الصلاة	Prayer times
+فرقك	Your teams
+لا مباريات اليوم	No matches today
+رجوع	Back
+المحسوسة	Feels like
+الرطوبة	Humidity
+الرياح	Wind
+%s كم/س	%s km/h
+٪%s	%s%%
+أمس	Yesterday
+مباراة واحدة	1 match
+مباراتان	2 matches
+%s مباريات	%s matches
+%s مباراة	%s matches
+كلها على %s	all on %s
+الجولة %s	Round %s
+الملعب	Venue
+القناة	Channel
+مع الصلاة	With the prayers
+ذكّرني قبلها بنصف ساعة	Remind me 30 min before
+انضافت للمهام	Added to your tasks
+أضف %s لفرقي	Add %s to my teams
+انضاف %s لفرقك	%s was added to your teams
+شيل %s من فرقي	Remove %s from my teams
+شلنا %s من فرقك	%s was removed from your teams
+شاهد على %s	Watch on %s
+ما قدرنا، جرّب مرة ثانية	That didn’t work, try again
+تبدأ بعد وقت %s %s	Starts %2$s after %1$s
+تبدأ قبل وقت %s %s	Starts %2$s before %1$s
+أذان %s في الدقيقة %s منها	The %s adhan comes in its minute %s
+قبل %s	%s ago
+%s بعد %s	%s in %s
+بساعة	1 hour
+بساعتين	2 hours
+ب%s ساعات	%s hours
+ب%s ساعة	%s hours
+بدقيقة	1 min
+بدقيقتين	2 min
+ب%s دقائق	%s min
+ب%s دقيقة	%s min
+ودقيقة	1 min
+ودقيقتين	2 min
+و%s دقائق	%s min
+و%s دقيقة	%s min
+مباراة %s، تبدأ %s	Match %s, starts %s
+دورياتي	My leagues
+أضف دوريًا أو فريقًا	Add a league or a team
+إعدادات فرقي	My teams settings
+ما تتابع فريقًا بعد	No team followed yet
+ما تتابع دوريًا بعد	No league followed yet
+كل الدول	All countries
+فرق هذا الدوري	Teams of this league
+الترتيب والنتائج	Table and results
+انضاف %s لدورياتك	%s added to your leagues
+شلنا %s من دورياتك	%s removed from your leagues
+متابَع	Followed
+ابحث عن فريق	Find a team
+نتائج البحث	Search results
+اكتب اسم الفريق	Type a team name
+وصلت للحد: ٨ دوريات	Limit reached: 8 leagues
+اختر دوريًا	Choose a league
+جدول الترتيب	Table
+النتائج	Results
+الترتيب غير متاح الآن	No table right now
+آخر النتائج	Last results
+المواجهات مع %s	Meetings with %s
+%s: %s %s فوز، %s تعادل، %s %s	%s: %s %s wins, %s draws, %s %s
+فتخ	WDL
+المركز %s	Place %s
+آخر مواجهة	Last meeting
+آخر مواجهتين	Last 2 meetings
+آخر %s مواجهات	Last %s meetings
+صفحة %s	%s page
+ما فيه شي هنا	Nothing here yet
+تابع %s	Follow %s
+ألغِ متابعة %s	Unfollow %s
+دوري روشن	Roshn League
+دوري نجوم العراق	Iraq Stars League
+أبطال آسيا للنخبة	AFC Champions League Elite
+أبطال أوروبا	Champions League
+دوري يلو	Yelo League
+متأخر	delayed
+ألبوم صوري	My photo album
+أضف صورك من صفحة الجوال ← صوري	Add your photos from the phone page › My photos
+مباريات ودية دولية	International friendlies
+مباريات ودية	Friendlies
+مباريات ودية للأندية	Club friendlies
+دوري الأمم الأوروبية	UEFA Nations League
+كأس آسيا	AFC Asian Cup
+كأس العالم	FIFA World Cup
+تصفيات كأس العالم	World Cup qualifiers
+تصفيات كأس آسيا	Asian Cup qualifiers
+كأس العرب	Arab Cup
+كأس الخليج	Gulf Cup
+كأس الملك	King’s Cup
+كأس السوبر السعودي	Saudi Super Cup
+دوري أمم كونكاكاف	CONCACAF Nations League
+استاد الأمير فيصل بن فهد	Prince Faisal bin Fahd Stadium
+استاد الملك فهد الدولي	King Fahd International Stadium
+مدينة الملك عبدالله الرياضية	King Abdullah Sports City
+استاد مرسول بارك	Mrsool Park
+استاد الأول بارك	Al-Awwal Park
+كينغدوم أرينا	Kingdom Arena
+استاد الأمير عبدالله الفيصل	Prince Abdullah Al-Faisal Stadium
+استاد الأمير محمد بن فهد	Prince Mohamed bin Fahd Stadium
+استاد الأمير سلطان بن عبدالعزيز	Prince Sultan bin Abdulaziz Stadium
+استاد جامعة الملك سعود	King Saud University Stadium
+استاد نادي الشباب	Al-Shabab Club Stadium
+ملعب الإنماء	Alinma Bank Stadium
+استاد الربيع	Al-Rabie Stadium
+استاد الأمير سعود بن جلوي	Prince Saud bin Jalawi Stadium
+استاد الأمير حمد بن عبدالعزيز	Prince Hamad bin Abdulaziz Stadium
+شاهد المباراة	Watch the match
+لا مباريات غدًا	No matches tomorrow
+لا مباريات أمس	No matches yesterday
+لا مباريات	No matches
+اضغط مرة ثانية للتأكيد	Press again to confirm
+ثبّت UrTV Player للمشاهدة	Install UrTV Player to watch
+مباريات اليوم وبكرة	Today, tomorrow
+فرقي	My teams
+النهدي	Nahdi
+المواساة	Mouwasat
+إنماء ريت الفندقي	Alinma Hospitality REIT
+بن داود	BinDawood
+إكسترا	Extra
+دله الصحية	Dallah Health
+رعاية	Care
+العثيم	Othaim
+الحمادي	Al Hammadi
+الحكير	Alhokair
+التصنيع	Tasnee
+سيج	SIIG
+لوبريف	Luberef
+تداول	Tadawul Group
+السعودي للاستثمار	SAIB
+أي زر يوقفه	any key stops it
+اختيار يوقفه	OK stops it
+فرقك ما تلعب اليوم	Your teams don’t play today
+القادمة: %s	Next: %s
+تبدأ بعد	Starts in
+الانطلاقة	Kick-off
+الدقيقة %s	Minute %s
+أهداف %s	%s goals
+لا مباريات جارية الآن	No matches live now
+ما لفرقك مباريات جاية	No coming matches for your teams
+على أرضه	At home
+خارج أرضه	Away
+لا نتائج أمس	No results yesterday
+لا مباريات نهاية هذا الأسبوع	No matches this weekend
+لا أدوار إقصائية بعد	No knockout rounds yet
+لا بيانات للسباق القادم	No data for the next race
+التجربة الأولى	Practice 1
+التجربة الثانية	Practice 2
+التجربة الثالثة	Practice 3
+تأهيل السبرنت	Sprint qualifying
+التأهيل	Qualifying
+ما للمنتخب مباراة جاية	No coming match for the national team
+المركز %s، %s	Place %s, %s
+%s الأول بـ%s	%s top with %s
+بدأت المباراة	Kick-off
+مهمتان	2 tasks
+مهام	tasks
+
+%s ودّع من %s	%s went out in the %s
+تأهل	Through
+ودّع	Out
+مجموع المباراتين	On aggregate
+مرحلة الدوري	League phase
+المركز %s من %s، %s	%s of %s, %s
+المصدر لا يذكر أسماء الهدّافين لهذه المباراة	The source does not name the scorers for this game
+
+صفحة	page
+الحد ٢٤ دوري عشان يبقى التلفزيون سريع. شيل دوري وأضف غيره	The most is 24 leagues, so the TV stays fast. Remove one to add another
+الحد ٤٠ فريق عشان يبقى التلفزيون سريع. شيل فريق وأضف غيره	The most is 40 teams, so the TV stays fast. Remove one to add another
+وصلت للحد: ٢٠ فريقًا	Limit reached: 20 teams
+أكثر من ٨ ممكن يبطّئ التلفزيون إذا كان ضعيف. زر اختيار مرة ثانية يضيف، ورجوع يلغي	More than 8 may slow a weak TV down. OK again adds it, Back cancels
+أكثر من ٢٠ ممكن يبطّئ التلفزيون إذا كان ضعيف. زر اختيار مرة ثانية يضيف، ورجوع يلغي	More than 20 may slow a weak TV down. OK again adds it, Back cancels
+الترتيب غير متاح لهذا الدوري	No table for this league
+الهدّافون	Top scorers
+فوز|تعادل|خسارة	win|draw|loss
+آخر خمس مباريات: %s	Last five games: %s
+مع المباريات الجارية	With the live games
+دوري أبطال آسيا %s	AFC Champions League %s
+الدوري الأوروبي	Europa League
+دوري المؤتمر الأوروبي	Conference League
+الملحق	Play-off
+المركز %s، %s، لعب %s	Place %s, %s, %s played
+فاز %s، تعادل %s، خسر %s، له %s، عليه %s	Won %s, drawn %s, lost %s, for %s, against %s
+صفحة النادي	Club page
+أضف لفرقي	Follow
+شيل من فرقي	Unfollow
+المواجهات	Head to head
+أعلى وأسفل: النادي الذي فوقه وتحته، رجوع: الجدول	Up and down: the club above or below. Back: the table
+النادي|المباريات|النتائج|البطولات|المواجهات	Club|Games|Results|Titles|Head to head
+الأول|الثاني|الثالث|الرابع|الخامس|السادس|السابع|الثامن|التاسع|العاشر|الحادي عشر|الثاني عشر|الثالث عشر|الرابع عشر|الخامس عشر|السادس عشر|السابع عشر|الثامن عشر|التاسع عشر|العشرون	1st|2nd|3rd|4th|5th|6th|7th|8th|9th|10th|11th|12th|13th|14th|15th|16th|17th|18th|19th|20th
+آخر بطولة: %s %s	Latest title: %s %s
+المباراة القادمة	Next game
+آخر خمس مباريات	Last five games
+الحالي	Current
+البطل	champions
+%s، بفارق %s عن %s	%s, %s ahead of %s
+%s، بالتساوي مع %s	%s, level with %s
+النهائي %s على %s	final %s against %s
+هدف واحد|هدفين|%s أهداف|%s هدفًا	1 goal|2 goals|%s goals|%s goals
+المصدر: نتائج المباريات وويكي بيانات	Source: match results and Wikidata
+المصدر: نتائج المباريات وويكي بيانات وويكيبيديا (CC BY-SA 4.0)	Source: match results, Wikidata and Wikipedia (CC BY-SA 4.0)
+المصدر: ويكيبيديا وويكي بيانات (CC BY-SA 4.0)	Source: Wikipedia and Wikidata (CC BY-SA 4.0)
+آخرها %s	latest %s
+لقب واحد|لقبين|%s ألقاب|%s لقبًا	one title|two titles|%s titles|%s titles
+نقطة وحدة|نقطتين|%s نقاط|%s نقطة	1 point|2 points|%s points|%s points
+%s منذ %s، آخرها %s	%s since %s, latest %s
+مباراة فريقك	Your team’s match
+العظمى	High
+الصغرى	Low
+بعد	in
+أذكار	Adhkar
+المباراة التالية	Next match
+نقطة	point
+نقطتان	2 points
+نقاط	Dots
+مباراة	match
+مباريات	matches
+الأول،الثاني،الثالث،الرابع،الخامس،السادس،السابع،الثامن،التاسع،العاشر،الحادي عشر،الثاني عشر،الثالث عشر،الرابع عشر،الخامس عشر،السادس عشر،السابع عشر،الثامن عشر،التاسع عشر،العشرون	1st,2nd,3rd,4th,5th,6th,7th,8th,9th,10th,11th,12th,13th,14th,15th,16th,17th,18th,19th,20th
+العدّ التنازلي	Countdown
+صيام عرفة	Arafah fast
+صيام تاسوعاء	Tasua fast
+صيام عاشوراء	Ashura fast
+صيام الأيام البيض	White Days fast
+أول رمضان	First day of Ramadan
+حان وقت الإفطار	Time for iftar
+لا صيام غدًا	No fasting tomorrow
+لا صيام اليوم	No fasting today
+أيام التشريق	Days of Tashreeq
+منتصف الليل	Midnight (Islamic)
+الثلث الأخير	Last third of the night
+الأسهم والذهب	Stocks and gold
+ذهب	Gold
+تقريبي	approx.
+الجرام بالريال	Riyals per gram
+الجرام بالدرهم	Dirhams per gram
+الجرام بالدينار	Dinars per gram
+الجرام بالجنيه	Pounds per gram
+الجرام بالليرة	Lira per gram
+الجرام بالروبية	Rupees per gram
+الجرام باليورو	Euros per gram
+الجرام بالدولار	Dollars per gram
+دعاء الوسيلة	Dua after the adhan
+بعد أذان	After the adhan of
+رواه البخاري	Sahih al-Bukhari
+شغّل الصوت	Play the sound
+أوقف الصوت	Stop the sound
+التصفيات	Qualifying
+أدوار أخرى	Other rounds
+المرحلة الثانية، %s	Second stage, %s
+%s، %s	%s, %s
+مجموعة %s	%s’s group
+غرب آسيا	West Asia
+شرق آسيا	East Asia
+دور الـ١٢٨	Round of 128
+دور الـ٦٤	Round of 64
+دور الـ٣٢	Round of 32
+دور الـ١٦	Round of 16
+ربع النهائي	Quarter-final
+نصف النهائي	Semi-final
+المركز الثالث	Third place
+النهائي	Final
+النادي|لعب|فاز|تعادل|خسر|له|عليه|الفارق|نقاط|آخر خمس	Club|P|W|D|L|GF|GA|GD|Pts|Last five
+منطقة الهبوط	Relegation zone
+الرئيسية|المباريات|الترتيب|الأندية|المواسم	Home|Matches|Table|Clubs|Seasons
+موسم %s	%s season
+الترتيب بعد الجولة %s	The table after round %s
+هذا الموسم	This season
+المتصدر %s، %s	Leaders: %s, %s
+البطل %s	Champions: %s
+الهداف %s، %s	Top scorer: %s, %s
+الهدافين	Top scorers
+كل موسم وبطله وهدافه، اختر موسم وتشوف مبارياته وترتيبه	Every season, its champions and top scorer: pick one for its games and table
+آخر الأبطال	Last champions
+آخر بطل	Last champions
+%s ضد %s	%s against %s
+آخر مباراة	Last game
+المباراة الجاية، %s	Next game: %s
+فوز من %s|انتصارات من %s	wins from %s|wins from %s
+نقطة|نقاط|هدف له|أهداف له|هدف عليه|أهداف عليه	points|points|goals for|goals for|goals against|goals against
+فاز|تعادل|خسر	Won|Drawn|Lost
+مباريات موسم %s	Games of the %s season
+المباراة %s من %s	Game %s of %s
+فاز %s	%s won
+%s بينهم	%s between them
+آخر ما لعبوا مع بعض	Their last meetings
+(ج)	(pen.)
+(عكسي)	(o.g.)
+المباريات الجاية	Next games

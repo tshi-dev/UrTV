@@ -1,0 +1,64 @@
+# control center text (ControlText.java). mbps: value, -, -, -, answer, note | signal: rssi, -, -, -, answer, note
+# network: wired, wifi, ssid, rssi, answer (name|detail), note | output: types, product names ('|'-separated, one per type, may be empty), -, -, answer, note | layout: W H density n, -, answer (cols rows tileW tileH panelW panelH compact), note
+mbps	12.34				١٢٫٣ ميجابت/ث	one decimal below 100
+mbps	250.6				٢٥١ ميجابت/ث	whole above 100
+mbps	0				٠٫٠ ميجابت/ث	zero is shown as zero
+mbps	-4				٠٫٠ ميجابت/ث	never negative
+signal	-40				4	strong
+signal	-55				4	the top step
+signal	-78				2	middle
+signal	-100				0	none
+signal	-120				0	below the floor
+network	0	1	home	-50	home|إشارة ممتازة	Wi-Fi by name with its signal
+network	0	1	home	-90	home|إشارة ضعيفة	weak
+network	0	1	null	-70	واي فاي|إشارة جيدة	the name unreadable: «واي فاي»
+network	0	1	"<unknown ssid>"	0	واي فاي|افتح إعدادات الشبكة	signal unknown (0): no invented bars
+network	1	0	null	0	شبكة سلكية|اتصال ثابت	the cable
+network	0	0	null	0	غير متصل|افتح إعدادات الشبكة	not connected
+output	2				سماعات التلفزيون	the TV's own speakers
+output	10				مضخم أو ساوند بار	ARC
+output	29				مضخم أو ساوند بار	eARC says the same
+output	2,8,8				بلوتوث	the speakers are not where the sound goes while a Bluetooth device is there; named once
+output	8				بلوتوث	Bluetooth
+output	0,15,16				لا يُعرف	types that are not outputs a person names
+output					لا يُعرف	the TV said nothing
+output	8	JBL Flip 5			بلوتوث: JBL Flip 5	the product name the device reports
+output	10	Sony HT-A7000			HDMI ARC: Sony HT-A7000	the soundbar's own name on ARC
+output	29	HDMI			مضخم أو ساوند بار	a name that only repeats the kind is left out
+output	2,9	TCL 4K TV|HDMI			سماعات التلفزيون	the TV's own model name is not said for its speakers; a plain HDMI out is not the sound's way when there are speakers
+output	9	HDMI			HDMI	plain HDMI is all there is
+output	2,10	TCL 4K TV|			مضخم أو ساوند بار	ARC connected: the speakers are not named
+output	11	   			USB	a blank name is no name
+output	11	Logitech Z407 Speaker System Extra Long Name Here			Logitech Z407 Speaker	a long name is said alone, in whole words and without dots (R-837)
+output	10	Samsung HW-Q990C Soundbar			Samsung HW-Q990C	a sound bar's long name takes the place of its kind
+output	10	Sonos Arc Ultra Living Room Speaker			Sonos Arc Ultra Living	whole words only
+output	8	WWWWWWWWWWWWWWWWWWWWWWWWWWWWWW			WWWWWWWWWWWWWWWWWWWWWWWW	one endless word is cut at the limit
+output	10,8	Samsung HW-Q990C Soundbar|Bose QuietComfort Ultra			مضخم أو ساوند بار، بلوتوث	two long names: their kinds
+output	10,8,3	Samsung HW-Q990C|JBL Flip 6|			مضخم أو ساوند بار، بلوتوث، سماعة بسلك	three: their kinds
+output	10,8,3,22	Samsung HW-Q990C|JBL Flip 6||Razer Kraken			مضخم أو ساوند بار، بلوتوث، سماعة بسلك وغيرها	more than two lines hold: the first ones, and that there are more
+output	8,22	Buds|Headset X			بلوتوث: Buds، USB: Headset X	two devices, each with its name
+bluetooth	android.settings.BLUETOOTH_SETTINGS,com.google.android.intent.action.CONNECT_INPUT				android.settings.BLUETOOTH_SETTINGS	both resolve: Android's Bluetooth settings first
+bluetooth	com.google.android.intent.action.CONNECT_INPUT				com.google.android.intent.action.CONNECT_INPUT	no Bluetooth settings action: Android TV's accessories action
+bluetooth	android.settings.BLUETOOTH_SETTINGS				android.settings.BLUETOOTH_SETTINGS	only the Bluetooth settings
+bluetooth	android.settings.SETTINGS				none	neither resolves: no tile (the TV's settings have their own)
+bluetooth					none	nothing resolves: no tile
+bluetoothtries	android.settings.BLUETOOTH_SETTINGS,com.google.android.intent.action.CONNECT_INPUT				android.settings.BLUETOOTH_SETTINGS>com.google.android.intent.action.CONNECT_INPUT>android.settings.SETTINGS	R-563: OK tries the Bluetooth settings, then the accessories action, then the TV's settings
+bluetoothtries	com.google.android.intent.action.CONNECT_INPUT				com.google.android.intent.action.CONNECT_INPUT>android.settings.SETTINGS	R-563: only the accessories action resolves: it, then the TV's settings
+bluetoothtries	android.settings.BLUETOOTH_SETTINGS				android.settings.BLUETOOTH_SETTINGS>android.settings.SETTINGS	R-563: the Bluetooth settings resolve but may refuse to start: the TV's settings after them, never nothing
+mirror	com.tcl.miracast				com.tcl.miracast	a TCL: its own «عرض الشاشة»
+mirror	com.mediatek.wfd,com.tcl.miracast				com.tcl.miracast	TCL's first, whatever else is there
+mirror	com.homwee.mmp.screenshare				com.homwee.mmp.screenshare	a CHiQ / Homwee board
+mirror	com.xiaomi.mitv.smartshare,com.mediatek.wfd				com.xiaomi.mitv.smartshare	Xiaomi's before MediaTek's
+mirror	com.softwinner.miracastReceiver				com.softwinner.miracastReceiver	an Allwinner projector
+mirror	com.google.android.apps.mediashell,com.tcl.airplay2				none	Google Cast and AirPlay are not mirroring apps to open: no tile
+mirror					none	nothing installed: no tile
+# adhan (4.3.3 «الأذان والإقامة»): now (minutes of the day), friday, -, -, the line (times as @minutes), note
+adhan	200	0			الفجر @300، الإقامة @325	before Fajr: Fajr, its iqama 25 minutes on
+adhan	900	0			العصر @920، الإقامة @940	before Asr: Asr, iqama 20 minutes on
+adhan	1100	0			العشاء @1155، الإقامة @1175	after Maghrib: Isha
+adhan	600	1			الجمعة @720	a Friday's Dhuhr: «الجمعة», no iqama (the khutba first)
+adhan	1200	0			none	after Isha: none today (the row keeps its hint; OK plays Fajr's muezzin)
+apps	android.settings.MANAGE_ALL_APPLICATIONS_SETTINGS,android.settings.APPLICATION_SETTINGS				android.settings.MANAGE_ALL_APPLICATIONS_SETTINGS	PR #18: both resolve: the all-apps screen first
+apps	android.settings.APPLICATION_SETTINGS				android.settings.APPLICATION_SETTINGS	only the older apps action
+apps	android.settings.SETTINGS				none	none resolves: no tile (the TV's settings have their own)
+apps					none	nothing resolves: no tile
