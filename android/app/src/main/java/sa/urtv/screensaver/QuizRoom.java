@@ -37,6 +37,7 @@ final class QuizRoom implements PhoneRoom {
     static final class Player {
         final String token; String name; int color; int score, streak, rank, prevRank, answer = -1, lastPoints, lastDelta;
         int missed; long answerMs = -1, lastSeen, joinedAt; boolean left, waiting, lastKnown, out; Boolean lastOk; /** the character (GamePeople) and its skin tone */ int person, tone; final long order;
+        /** a place of a round that came from the remote and has no phone yet: its points wait for the first new phone (`goOn`) */ boolean absent;
         final ArrayDeque<Long> sent = new ArrayDeque<>();
         Player(String token, String name, int color, long order) { this.token = token; this.name = name; this.color = color; this.order = order; }
     }
@@ -97,12 +98,23 @@ final class QuizRoom implements PhoneRoom {
         if (activeCount() >= MAX_PLAYERS) return new Result(false, "full", null);
         int who = GamePeople.index(person);
         if (who >= 0 && sits(who)) return new Result(false, "taken", null);   // two people on one character: the second one chooses again
+        int at = -1; for (int i = 0; i < players.size(); i++) if (players.get(i).absent && (at < 0 || players.get(i).name.equals(n))) at = i;   // a place that waits: the one with this name, else the first one
+        Player place = at < 0 ? null : players.get(at); if (place != null) place.name = "";
         Player p = new Player(newToken(), uniqueName(n), color >= 0 && color < COLORS ? color : (int) (nextOrder % COLORS), nextOrder++);
-        p.person = who >= 0 ? who : GamePeople.free(people()); p.tone = GamePeople.tone(person); p.lastSeen = now; p.joinedAt = now; p.waiting = phase != Phase.LOBBY;
-        players.add(p); rerank(); bump();
+        p.person = who >= 0 ? who : GamePeople.free(people()); p.tone = GamePeople.tone(person); p.lastSeen = now; p.joinedAt = now; p.waiting = phase != Phase.LOBBY; if (place != null) p.score = place.score; if (teams > 0) p.score = teamScore[players.size() % teams];
+        if (place != null) players.set(at, p); else players.add(p);
+        rerank(); bump();
         return new Result(true, null, p);
     }
 
+    /** place by place who sits there, by the place in `names`; -1: nobody yet */
+    static int[] order(String[] want, List<String> names) {
+        int[] at = new int[Math.max(want.length, names.size())]; java.util.Arrays.fill(at, -1); boolean[] sat = new boolean[names.size()];
+        for (int i = 0; i < want.length; i++) { int k = want[i] == null ? -1 : names.indexOf(want[i]); if (k >= 0 && !sat[k]) { at[i] = k; sat[k] = true; } }
+        for (int k = 0, i = 0; k < sat.length; k++) if (!sat[k]) { while (at[i] >= 0) i++; at[i] = k; }
+        return at;
+    }
+    static int free(int[] order) { for (int i = 0; i < order.length; i++) if (order[i] < 0) return i; return order.length; }
     private int[] people() { int[] v = new int[players.size()]; for (int i = 0; i < v.length; i++) v[i] = players.get(i).left ? -1 : players.get(i).person; return v; }
     private boolean sits(int who) { for (Player p : players) if (!p.left && p.person == who) return true; return false; }
     private boolean sitsElse(Player me) { for (Player p : players) if (p != me && !p.left && p.person == me.person) return true; return false; }
@@ -181,9 +193,64 @@ final class QuizRoom implements PhoneRoom {
     /** OK on the TV with at least one player in: the first question opens */
     synchronized boolean start(List<Q> qs) {
         if (!canStart() || qs == null || qs.isEmpty()) return false;
-        questions = new ArrayList<>(qs); index = -1;
+        questions = new ArrayList<>(qs); index = -1; plain();
         for (Player p : players) { p.waiting = false; p.score = 0; p.streak = 0; p.lastOk = null; }
         rerank(); next(); return true;
+    }
+
+    // ---- a round that goes on from the remote (docs/games/PLAY-MODES.md)
+
+    /** `teams`: the phones play for that many teams, in turns in the order of `players` (0: everyone for themselves); `teamScore`: their points. `small`: the points are those of the remote (3, 2, 1; a team 1), not hundreds. `drawn`: only these sides can win a point, one more question of a draw. */
+    int teams; int[] teamScore = new int[0]; /** what the phones of a team read about it */ String[] teamNames = new String[0]; private boolean small; private boolean[] drawn; private int extras;
+    private void plain() { settled = false; teams = 0; small = false; drawn = null; extras = 0; }
+    int team(Player p) { return teams == 0 ? -1 : players.indexOf(p) % teams; }
+    boolean draw() { return drawn != null; }
+    /** the round leaves for the remote: how many questions are over (the open one is asked again); a draw whose question was answered is worked out first, `settled` when one is ahead now or enough were asked */
+    synchronized int leave() { boolean open = open(); if (drawn != null && !open) settled = !stillLevel() || index + 1 >= questions.size(); return index + (open ? 0 : 1); }
+    boolean settled; boolean[] drawn() { return settled ? null : drawn; }
+    int extras() { return extras; }
+    /** the question in hand is still open, also while the game is paused */
+    synchronized boolean open() { return phase == Phase.QUESTION || phase == Phase.PAUSED && pausedFrom == Phase.QUESTION; }
+    /**
+     * «كمّلوا» in the room over a round of the remote: it goes on at question number `from` of `qs`. `places` are the names of its people and `points` theirs; a phone with the same name gets that place, the others
+     * the free ones in their order, and a place without a phone stays in the list with its points. With teams `points` are the teams'. The names on the phones, place by place; null: nobody is here.
+     */
+    synchronized String[] goOn(List<Q> qs, int from, String[] places, int[] points, int teams, boolean small, boolean[] drawn, int extras) {
+        if (!canStart() || activeCount() < teams) return null;
+        List<Player> in = new ArrayList<>(players); in.removeIf(p -> p.left); List<String> names = new ArrayList<>(); for (Player p : in) names.add(p.name);
+        this.teams = teams; this.small = small; this.drawn = drawn; this.extras = extras; teamScore = teams > 0 ? points.clone() : new int[0]; players.clear();
+        if (teams > 0) for (Player p : in) { p.score = points[players.size() % teams]; players.add(p); }
+        else { int at = 0; for (int k : order(places, names)) {
+            Player p = k >= 0 ? in.get(k) : new Player(newToken(), places[at], at % COLORS, nextOrder++); if (k < 0) { p.left = p.absent = true; p.person = GamePeople.free(people()); }
+            p.score = at < points.length ? points[at] : 0; players.add(p); at++;
+        } }
+        for (Player p : players) { p.streak = 0; p.lastOk = null; p.rank = 0; }
+        questions = new ArrayList<>(qs); index = from - 1; rerank();
+        if (drawn != null) { boolean any = false; for (Player p : players) any |= !p.left && plays(p); if (!any) index = qs.size() - 1; }   // nobody of those who are level came in: it stays a draw
+        next();
+        String[] r = new String[players.size()]; for (int i = 0; i < r.length; i++) r[i] = players.get(i).name; return r;
+    }
+    private boolean plays(Player p) { return drawn == null || side(p) < drawn.length && drawn[side(p)]; }
+    private int side(Player p) { int i = players.indexOf(p); return teams > 0 ? i % teams : i; }
+    private int sides() { return teams > 0 ? teams : players.size(); }
+    private int points(int side) { return teams > 0 ? teamScore[side] : players.get(side).score; }
+    /** the points of a round that began on the remote: 3, 2 and 1 for the first right ones, one for each right team (what most of it chose, then what was chosen first), one for everybody in a draw */
+    private void smallPoints(int correct) {
+        List<Player> ok = new ArrayList<>(); for (Player p : players) if (Boolean.TRUE.equals(p.lastOk)) ok.add(p);
+        ok.sort(Comparator.comparingLong(p -> p.answerMs));
+        if (teams == 0) { for (int i = 0; i < ok.size(); i++) { Player p = ok.get(i); p.lastPoints = drawn != null || players.size() == 1 ? 1 : i == 0 ? 3 : i == 1 ? 2 : 1; p.score += p.lastPoints; } return; }
+        for (int t = 0; t < teams; t++) {
+            int best = -1, most = 0; long first = 0;
+            for (int o = 0; o < 4; o++) { int n = 0; long at = Long.MAX_VALUE; for (Player p : players) if (team(p) == t && p.answer == o) { n++; at = Math.min(at, p.answerMs); } if (n > most || n == most && n > 0 && at < first) { best = o; most = n; first = at; } }
+            if (best == correct && (drawn == null || drawn[t])) { teamScore[t]++; for (Player p : players) if (team(p) == t) p.lastPoints = 1; }
+        }
+        for (Player p : players) p.score = teamScore[team(p)];
+    }
+    /** after a question of a draw: the sides that are still level play one more; false when one is ahead */
+    private boolean stillLevel() {
+        int best = Integer.MIN_VALUE, k = 0; for (int s = 0; s < sides(); s++) best = Math.max(best, points(s));
+        drawn = new boolean[sides()]; for (int s = 0; s < drawn.length; s++) if (points(s) == best) { drawn[s] = true; k++; }
+        extras++; return k > 1;
     }
 
     int total() { return questions.size(); }
@@ -192,9 +259,9 @@ final class QuizRoom implements PhoneRoom {
     /** the next question, or the podium after the last one */
     synchronized void next() {
         if (phase != Phase.REVEAL && phase != Phase.LOBBY) return;
-        if (index + 1 >= questions.size()) { phase = Phase.END; endAt = clock.getAsLong(); bump(); return; }
+        if (index + 1 >= questions.size() || drawn != null && phase == Phase.REVEAL && !stillLevel()) { phase = Phase.END; endAt = clock.getAsLong(); bump(); return; }
         index++; phase = Phase.QUESTION; qStart = clock.getAsLong(); nonce = Long.toString(rnd.nextLong() >>> 1, 36);   // a new one for every question, never reused (also across «العب من جديد»)
-        for (Player p : players) { p.answer = -1; p.answerMs = -1; p.waiting = false; p.lastOk = null; p.lastPoints = 0; }
+        for (Player p : players) { p.answer = -1; p.answerMs = -1; p.waiting = !plays(p); p.lastOk = null; p.lastPoints = 0; }
         counts = new int[4]; bump();
     }
 
@@ -266,10 +333,11 @@ final class QuizRoom implements PhoneRoom {
             p.lastOk = ok;
             if (ok) {
                 p.streak++;
-                p.lastPoints = points(p.answerMs, p.streak);
+                p.lastPoints = small ? 0 : points(p.answerMs, p.streak);
                 p.score += p.lastPoints;
             } else { p.streak = 0; p.lastPoints = 0; }
         }
+        if (small) smallPoints(q.correct);
         for (Player p : players) p.prevRank = p.rank;
         rerank();
         for (Player p : players) p.lastDelta = p.prevRank == 0 ? 0 : p.prevRank - p.rank;
@@ -287,10 +355,12 @@ final class QuizRoom implements PhoneRoom {
         List<Player> v = new ArrayList<>(players);
         v.sort(Comparator.<Player>comparingInt(p -> -p.score).thenComparingLong(p -> p.answerMs < 0 ? Long.MAX_VALUE : p.answerMs).thenComparingLong(p -> p.order));
         int r = 0, shown = 0, prev = Integer.MIN_VALUE;
+        if (teams > 0) { for (Player p : players) { p.rank = 1; for (int s : teamScore) if (s > p.score) p.rank++; } return; }   // the place of the team
         for (Player p : v) { r++; if (p.score != prev) { shown = r; prev = p.score; } p.rank = shown; }   // players on the same score share the place
     }
     /** the place among the players still in (a player who left is grey in the list but does not count): never «rank 4 of 3» */
     synchronized int activeRank(Player p) {
+        if (teams > 0) return p.rank;
         int r = 1;
         for (Player o : players) if (o != p && !o.left && o.rank < p.rank) r++;
         return r;
@@ -310,6 +380,7 @@ final class QuizRoom implements PhoneRoom {
     /** «العب من جديد»: the same players, scores at 0, back to the lobby */
     synchronized void playAgain() {
         if (phase != Phase.END) return;
+        plain(); players.removeIf(p -> p.absent);
         for (Player p : players) { p.score = 0; p.streak = 0; p.waiting = false; p.lastOk = null; p.answer = -1; p.rank = 0; p.prevRank = 0; }
         rerank(); index = -1; phase = Phase.LOBBY; bump();
     }
@@ -357,7 +428,7 @@ final class QuizRoom implements PhoneRoom {
         p.lastSeen = clock.getAsLong();
         String ph = phase.name().toLowerCase(java.util.Locale.ROOT);
         StringBuilder b = new StringBuilder("{\"ok\":true,\"v\":").append(version).append(",\"ph\":\"").append(ph).append("\",\"me\":{\"n\":").append(esc(p.name))
-            .append(",\"k\":").append(p.color).append(",\"p\":").append(esc(GamePeople.id(GamePeople.look(p.person, p.tone)))).append(",\"s\":").append(p.score).append(",\"r\":").append(activeRank(p)).append(",\"of\":").append(activeCount())
+            .append(",\"k\":").append(p.color).append(",\"p\":").append(esc(GamePeople.id(GamePeople.look(p.person, p.tone)))).append(",\"s\":").append(p.score).append(",\"r\":").append(activeRank(p)).append(",\"of\":").append(teams > 0 ? teams : activeCount()).append(teams > 0 && teamNames.length == teams ? ",\"tm\":" + esc(half(teamNames[team(p)], en)) : "")
             .append(",\"left\":").append(p.left).append("},\"pl\":").append(activeCount()).append(",\"dg\":").append(latinDigits ? 1 : 0).append(simple ? ",\"sm\":1" : "");   // the TV's digits setting: the phone follows it
         Q q = current();
         if ((phase == Phase.QUESTION || phase == Phase.REVEAL || phase == Phase.PAUSED) && q != null) {
@@ -374,7 +445,7 @@ final class QuizRoom implements PhoneRoom {
                 b.append('}');
             }
         }
-        if (phase == Phase.END) b.append(",\"end\":{\"r\":").append(activeRank(p)).append(",\"of\":").append(activeCount()).append(",\"s\":").append(p.score).append('}');
+        if (phase == Phase.END) b.append(",\"end\":{\"r\":").append(activeRank(p)).append(",\"of\":").append(teams > 0 ? teams : activeCount()).append(",\"s\":").append(p.score).append('}');
         return b.append('}').toString();
     }
 }

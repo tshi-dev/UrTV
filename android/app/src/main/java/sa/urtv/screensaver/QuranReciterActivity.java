@@ -134,6 +134,7 @@ public class QuranReciterActivity extends ChoiceActivity {
         if (!toPhones) return new int[] {1, ReciterGame.MAX_PLAYERS};
         return people ? new int[] {names.length, names.length} : new int[] {names.length, ReciterGame.MAX_PLAYERS};
     }
+    @Override protected String placeFor(int i) { return names.length < 2 ? null : !people ? names[i % names.length] : i < names.length ? names[i] : null; }
     @Override protected void onSwitched(String[] seats) {
         boolean done = screen == Screen.ANSWER; int n = names.length;
         if (seats != null) {
