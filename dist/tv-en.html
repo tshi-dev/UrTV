@@ -159,6 +159,19 @@ html.row .week.turn{transition:opacity .25s cubic-bezier(.2,.8,.2,1)}
 html.row .week.turnoff{opacity:0;pointer-events:none}
 html.row.lowram .week.turn{transition:none}
 html.row .week .turnmark{position:absolute;bottom:.5em;right:.9em;font-size:.8em;color:rgba(255,255,255,.62)}
+:root{--du:.52vw}html.widget{--du:5px}html.couch,html.fb,html.frost{--du:calc(10*var(--u))}
+.dots{position:absolute;left:50%;bottom:calc(var(--du)*1.2);width:0;height:calc(var(--du)*.9);font-size:0;direction:ltr;overflow:visible!important;pointer-events:none}
+.dots i,.dots b{position:absolute;top:0;left:50%;width:calc(var(--du)*.9);height:calc(var(--du)*.9);border-radius:calc(var(--du)*.5);background:currentColor;opacity:.42;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s}
+.dots b{width:calc(var(--du)*2.6);opacity:1}
+.dots i.on{opacity:0}
+html.lowram .dots *,html.still .dots *{transition:none}
+@media (prefers-reduced-motion:reduce){.dots *,#fs-lv-in{transition:none!important;animation:none!important}}
+.week.week.dotted{position:relative}.week .dots{color:var(--hink,#fff)}
+html .week.week.dotted > ul{margin-bottom:calc(var(--du)*1.8)!important}
+html.couch .week.week.dotted > ul{height:calc(100% - var(--du)*1.8)!important}
+.week.dotted li.adf{grid-template-columns:minmax(0,1fr) auto}
+#slot-label .dots{position:static;transform:translate(0,0);display:inline-block;width:calc(var(--du)*var(--dw));margin-right:calc(var(--du)*2.4);vertical-align:middle;color:#fff}   
+.week li.tafsir .tp.dotted{position:relative;height:calc(var(--du)*2.4);color:#fff}.tp.dotted .dots{bottom:calc(var(--du)*.5)}
 html.csz-s .week{zoom:.88}html.csz-l .week{zoom:1.12}
 html.side .mid,html.side .mid.n2,html.side .mid.n3{grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:1fr;gap:5.5vh;align-content:stretch;min-height:100vh;box-sizing:border-box;padding:1vh 1vw}
 html.side .mid{align-items:stretch}html.side .mid .week{grid-column:auto!important;grid-row:auto!important;min-height:0;display:flex;flex-direction:column;justify-content:center}
@@ -1623,6 +1636,26 @@ const x = timeParts(h, mi);
 return x.u ? x.t + ' ' + x.u : x.t;
 }
 function setText(el, v){ if(el.textContent !== v) el.textContent = v; }
+const DOTS = _Q.get('ng') === '1' || _Q.get('glass') === '1';
+function setDots(host, n, at, first){
+let d = host.__dots;
+if(!DOTS || !(n > 1)){ if(d){ d.remove(); host.__dots = null; host.classList.remove('dotted'); } return; }
+const k = Math.min(n, 7), on = Math.floor((at % n + n) % n * k / n);
+if(!d || d.childElementCount !== k + 1){
+if(d) d.remove();
+d = host.__dots = document.createElement('span');
+d.className = 'dots'; d.setAttribute('aria-hidden', 'true');
+d.innerHTML = '<i></i>'.repeat(k) + '<b></b>';
+d.__on = -1; d.style.setProperty('--dw', k * 2.1 + .5);
+}
+if(d.parentNode !== host){ host.insertBefore(d, first ? host.firstChild : null); host.classList.add('dotted'); }
+if(d.__on === on) return;
+d.__on = on; d.dataset.on = on;
+const rtl = document.documentElement.dir !== 'ltr', j = rtl ? k - 1 - on : on, x0 = -(k * 2.1 + .5) / 2, put = (e, x) => { e.style.transform = `translateX(calc(var(--du)*${+x.toFixed(2)}))`; };
+for(let i = 0; i < k; i++){ const l = rtl ? k - 1 - i : i; put(d.children[i], x0 + l * 2.1 + (l > j ? 1.7 : 0)); d.children[i].classList.toggle('on', i === on); }
+put(d.lastChild, x0 + j * 2.1);
+}
+function cardDots(c, n, at){ if(n !== undefined) c.dn = [n, at]; const t = c.turns || (BIG && c !== CARDS[0] && COUCH_LONG.includes(c.eff) ? 0 : c.dn) || [1, 0]; if(!HERO) setDots(c.el, t[0], t[1]); }
 function setHTML(el, h, force){ if(force || el.__h !== h){ el.__h = h; el.innerHTML = h; return true; } return false; }
 function tickClock(){
 tickClock.n = (tickClock.n || 0) + 1; tickClock.at = performance.now();
@@ -2830,6 +2863,7 @@ return MATCHES_LOADED ? (todayOnly(card) ? 'No matches today' : 'No matches this
 const todayOnly = card => !!(CONFIG.matchesToday && card && card.kind === 'matches');
 const gameDay = (ev, t) => timeTbd(ev) && ev.dateEvent ? ev.dateEvent : FMT_DATE.format(new Date(t));
 const matchesStaleNote = () => MATCH_OK_AT && MATCH_FAIL_AT > MATCH_OK_AT ? fmtAgo(MATCH_OK_AT) : '';
+const slotDots = () => CONFIG.widget || setDots(document.getElementById('slot-label'), MATCH_PAGES, MATCH_PAGE, true);
 function renderMatches(turn){
 if(!SLOT_MATCHES) return;
 const now = Date.now(), shown = new Set();
@@ -2840,6 +2874,7 @@ const slots = live.length ? live.map(ev => gameBlock(ev, now, true))
 : [...games.map(g => g.html), ...CONFIG.events.map(k => eventSlot(k, now))].filter(Boolean);
 const row = document.getElementById('match-row');
 if(!slots.length){
+MATCH_PAGES = 1; slotDots();
 if(!MATCHES_LOADED && row.firstElementChild && !row.querySelector('.none-week')) return;
 setHTML(row, `<div class="none-week">${matchesEmptyText()}</div>`);
 return;
@@ -2857,6 +2892,7 @@ return false;
 };
 if(!draw()){ pages = packPages(slots, per); draw(); }
 MATCH_PAGES = pages.length;
+slotDots();
 if(turn && pages.length > 1){ row.classList.remove('flip'); void row.offsetWidth; row.classList.add('flip'); }
 }
 const TEAM_SHORT = Object.assign({
@@ -3185,7 +3221,7 @@ function renderSlot(){
 const s = slotNow();
 if(s === 'none') return;
 setText(document.getElementById('slot-label'), s === 'countdown' && CONFIG.cdName && !OLD_LOOK ? CONFIG.cdName : SLOT_LABEL[s]);
-if(s === 'matches'){ renderMatches(); setText(document.getElementById('slot-label'), SLOT_LABEL.matches + (matchesStaleNote() ? SEP + matchesStaleNote() : '')); return; }
+if(s === 'matches'){ renderMatches(); setText(document.getElementById('slot-label'), SLOT_LABEL.matches + (matchesStaleNote() ? SEP + matchesStaleNote() : '')); slotDots(); return; }
 const row = document.getElementById('match-row'), h = slotHTML(s);
 if(h !== null && setHTML(row, h)) fitMatches(row);
 }
@@ -3429,6 +3465,7 @@ setHTML(ul, `<li class="empty">${WEEK_LOADED ? 'Nothing new this week' : 'Update
 return;
 }
 const per = card.cap || WEEK_ROWS, start = (card.page * per) % WEEK_POOL.length;
+cardDots(card, Math.ceil(WEEK_POOL.length / per), Math.floor(start / per));
 const rows = [];
 for(let i = 0; i < Math.min(per, WEEK_POOL.length); i++){
 rows.push(WEEK_POOL[(start + i) % WEEK_POOL.length]);
@@ -3479,6 +3516,7 @@ turn.forEach((c, n) => {
 c.el.style.gridColumn = String(col);
 c.el.style.gridRow = '1';
 c.el.classList.add('turn');
+if(DOTS) return;
 const m = document.createElement('span');
 m.className = 'turnmark';
 m.setAttribute('aria-hidden', 'true');
@@ -3486,7 +3524,7 @@ m.textContent = ar(n + 1) + '/' + ar(turn.length);
 c.el.appendChild(m);
 });
 let k = 0;
-const show = () => turn.forEach((c, n) => c.el.classList.toggle('turnoff', n !== k));
+const show = () => turn.forEach((c, n) => { c.el.classList.toggle('turnoff', n !== k); if(DOTS){ c.turns = [turn.length, k]; cardDots(c); } });
 show();
 setInterval(() => { if(document.hidden) return; k = (k + 1) % turn.length; show(); }, 20 * 1000);
 }
@@ -3673,6 +3711,7 @@ renderWeekPage(card, animate); return;
 card.el.classList.toggle('stocks', P === 'stocks');
 card.el.classList.toggle('nm1', card.kind === 'nextmatch' && !OLD_LOOK);
 let rows = [];
+card.dn = null;
 if(P === 'prayers'){ rows = prayerRows(); if(nightInHead()) rows.pop(); }
 else if(P === 'forecast') rows = forecastRows();
 else if(P === 'hourly') rows = hourlyRows();
@@ -3683,7 +3722,7 @@ rows = matchRows(card);
 const n = card.kind === 'nextmatch' && rows.length && nextTeamGame(Date.now()), meet = n && !fbLive(n, Date.now()) && h2hLine(n);
 if(meet) rows = rows.concat(`<li class="h2l"><span>${esc(meet)}</span></li>`);
 }
-else if(SPORT_KINDS.includes(P)){ const q = SPORTS ? SPORTS.card(card, P) : {rows: [`<li class="empty">${matchesEmptyText()}</li>`]}; rows = q.rows; if(q.titleHtml) paintHd(hd, '', q.title); else paintHd(hd, q.title || PANEL_TITLE[P]); }
+else if(SPORT_KINDS.includes(P)){ const q = SPORTS ? SPORTS.card(card, P) : {rows: [`<li class="empty">${matchesEmptyText()}</li>`]}; rows = q.rows; card.dn = q.turn; if(q.titleHtml) paintHd(hd, '', q.title); else paintHd(hd, q.title || PANEL_TITLE[P]); }
 else if(P === 'year') rows = [yearCard(card)];
 else if(P === 'album') rows = [albumCard(card)];
 else if(P === 'today'){ const q = todayCard(); paintHd(hd, q.title); rows = q.rows; }
@@ -3703,20 +3742,27 @@ if(!rows.length){
 if(P === 'matches' && !MATCHES_LOADED && ul.firstElementChild && !ul.firstElementChild.classList.contains('empty')) return;
 if(P === 'matches' && ul.firstElementChild && ul.firstElementChild.classList.contains('empty') && ul.firstElementChild.textContent === matchesEmptyText(card)) return;
 ul.classList.remove('flip');
+cardDots(card);
 setHTML(ul, `<li class="empty">${P === 'matches' ? matchesEmptyText(card) : P === 'tasks' ? 'No tasks today' : 'No data right now'}</li>`);
 return;
 }
-const per = card.cap || (P === 'matches' ? MATCH_ROWS : WEEK_ROWS);
+let per = card.cap || (P === 'matches' ? MATCH_ROWS : WEEK_ROWS);
+const on = DOTS && P === 'matches' && !HERO ? rows.filter(x => /^<li class="[^"]*\blv\b|<span class="live">/.test(x)) : [];
+if(COUCH && on.length > 1){ rows = on; per = 1; }
+card.fast = on.length > 1 && on.length === rows.length && per === 1;
 if((P === 'matches' || P === 'stocks' || P === 'tasks') && rows.length > per){
 if(P === 'matches'){
 const top = / bg"/.test(rows[0]) ? rows.splice(0, 1) : [], each = Math.max(1, per - top.length);
 const pages = Math.ceil(rows.length / each), start = (card.page % pages) * each;
+if(per > top.length) card.dn = [pages, card.page % pages];
 rows = per > top.length ? top.concat(rows.slice(start, start + each)) : top;
 }else{
 const start = (card.page * per) % rows.length;
+card.dn = [Math.ceil(rows.length / per), Math.floor(start / per)];
 rows = Array.from({length: per}, (_, i) => rows[(start + i) % rows.length]);
 }
 }
+cardDots(card);
 const wrote = setHTML(ul, rows.join(''), animate);
 if(!keepSize){ card.base = rows.length; card.len0 = card.len || 0; }
 if(P === 'matches'){ fillCrests(ul); if(wrote){ shortenRows(ul); fitLive(ul); } alignGames(card); }
@@ -3844,6 +3890,7 @@ document.documentElement.style.setProperty('--cn', k);
 if(BIG) CARDS.forEach((c, i) => c.el.classList.toggle('fact', i > 0));
 const over = CARDS.length > k;
 CARDS.forEach((c, i) => c.el.classList.toggle('coff', over && i !== k - 1 + COUCH_TURN % (CARDS.length - k + 1) && i >= k - 1));
+if(DOTS) CARDS.forEach((c, i) => { c.turns = over && i >= k - 1 ? [CARDS.length - k + 1, COUCH_TURN % (CARDS.length - k + 1)] : null; cardDots(c); });
 }
 function couchSwap(a, b){
 const i = CARDS.findIndex(c => c.kind === a), j = CARDS.findIndex(c => c.kind === b);
@@ -3959,6 +4006,7 @@ const wide = c => BIG ? c.el.offsetWidth : innerWidth;
 for(const c of BIG ? CARDS.slice(1).concat(CARDS.slice(0, 1)) : CARDS){
 if(c.kind === 'album' && CONFIG.own){ setText(c.hd, CONFIG.albumTitle ? PANEL_TITLE.album : ''); continue; }
 if(!c.eff) continue;
+if(c.eff === 'today') cardDots(c, c.ul.children.length, c.page);
 for(let k = 0; k < 14; k++){
 let f;
 try{ f = couchForm(c); }catch(e){ f = {l: PANEL_TITLE[c.eff] || '', m: 'No data right now', s: []}; }
@@ -4151,6 +4199,7 @@ if(!ALBUM_DATES){ ALBUM_DATES = []; ALBUM_READY = (CONFIG.albumDate ? fetchT(OWN
 const a = card.alb || (card.alb = {i: Math.floor(Math.random() * CONFIG.own), t: 0});
 if(!a.t) a.t = setInterval(() => albumNext(card), CONFIG.albumMs);
 ALBUM_READY.then(() => setTimeout(() => albumNext(card, true), 0));
+card.dn = [CONFIG.own, a.i];
 card.el.classList.toggle('notitle', !CONFIG.albumTitle);
 return `<li class="alb${CONFIG.albumFill ? ' fill' : ''}${CONFIG.albumTall ? ' tall' : ''}"><div class="af"><img alt=""><img alt=""></div><div class="ac"></div></li>`;
 }
@@ -4165,6 +4214,7 @@ pre.onload = () => {
 if(!box.isConnected) return;
 back.src = url;
 imgs.forEach(i => i.classList.toggle('on', i === back));
+cardDots(card, CONFIG.own, k);
 const cap = box.parentNode.querySelector('.ac'), t = CONFIG.albumDate && ALBUM_DATES[k];
 const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(t || '');
 if(cap) cap.textContent = m ? FMT_ALBUM.format(new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], 12))) : '';
@@ -4606,7 +4656,7 @@ const card = ul.closest('.week'), bar = document.querySelector('.bottom'), mid =
 const lines = () => Math.round(tt.getBoundingClientRect().height / parseFloat(getComputedStyle(tt).lineHeight));
 const crowded = () => { const c = card.getBoundingClientRect();
 return CONFIG.widget ? mid.getBoundingClientRect().height > innerHeight + .5 : c.height > .42 * innerHeight || c.bottom > bar.getBoundingClientRect().top - 4; };
-tt.style.minHeight = ''; setText(tp, '');
+tt.style.minHeight = ''; setText(tp, ''); setDots(tp, 1, 0);
 for(const k of [1, .9, .82]){
 el.style.fontSize = k === 1 ? '' : 'calc(' + (CLAMP_OK ? 'clamp(11px,.92vw,17px)' : oldLen('clamp(11px,.92vw,17px)')) + '*var(--z,1)*' + k + ')';
 setText(tt, full);
@@ -4624,7 +4674,7 @@ for(const p of pages){ setText(tt, p); h = Math.max(h, tt.getBoundingClientRect(
 tt.style.minHeight = h + 'px';
 let k = 0;
 el.__pages = pages;
-const show = () => { setText(tt, pages[k]); setText(tp, pages.length > 1 ? ar(k + 1) + '/' + ar(pages.length) : ''); };
+const show = () => { setText(tt, pages[k]); if(DOTS) setDots(tp, pages.length, k); else setText(tp, pages.length > 1 ? ar(k + 1) + '/' + ar(pages.length) : ''); };
 show();
 if(crowded() && max === 3) continue;
 if(crowded()){ el.remove(); return; }
@@ -4713,6 +4763,7 @@ card.len = d.text.length;
 ad.n = list.length;
 if(!ad.t) ad.t = setTimeout(() => adhkarNext(card), Math.min(60, 20 + .1 * d.text.length) * 1000);
 const dots = Math.min(list.length, 12), on = Math.floor(i * dots / list.length);
+card.dn = [list.length, i];
 const qt = d.quran && LATIN ? d.text.replace(/(\u06DD)[\u0660-\u0669]+/g, '$1') : d.text;
 const text = d.quran ? `<span class="orn">﴿</span><span class="qt">${esc(qt)}</span><span class="orn">﴾</span>` : esc(d.text);
 const [title, until, icon] = mode ? [...ADHKAR_HEAD[mode], mode] : adhkarNextWindow();
@@ -4721,7 +4772,7 @@ title,
 hd: `${ADHKAR_ICON[icon] || ''}<span>${title}</span><span class="until">${esc(until)}</span>`,
 rows: [`<li class="quote${d.quran ? ' quran' : ''}${d.text.length > 560 ? ' q4' : quoteSize(d.text.length)}">${text}</li>`,
 `<li class="adf"><span class="s">${esc(ar(d.virtue ? `${d.virtue.text}${SEP}${d.virtue.source.replace(' · ', ' ')}` : d.source.replace(/ · /g, SEP)))}</span><span class="c">${ADHKAR_COUNT[d.count] || ar(d.count) + ' times'}</span>`
-+ `<span class="d">${Array.from({length: dots}, (_, k) => k === on ? '<i class="on"></i>' : '<i></i>').join('')}</span></li>`],
++ (DOTS ? '</li>' : `<span class="d">${Array.from({length: dots}, (_, k) => k === on ? '<i class="on"></i>' : '<i></i>').join('')}</span></li>`)],
 };
 }
 const WX_CODES = {
@@ -5360,14 +5411,21 @@ e.hidden = !w;
 if(wx === 'clock') e.style.top = Math.round(under()) + 'px';
 }
 }
+const LIVE_TURN = 8000;
+function liveTurn(){
+const l = document.hidden ? [] : CARDS.filter(c => (c.fast || c.lvn > 1) && !c.el.classList.contains('lf'));
+l.forEach(c => { c.page++; renderCard(c, !COUCH); });
+if(l.length) fitCards();
+}
 function cardTimers(){
 const clocked = ['prayers', 'hourly', 'prayerrow', 'nextprayer', 'smart', 'today', 'fasting'];
 setInterval(() => renderPanel(false, ...clocked), 15000);
+if(DOTS && !HERO) setInterval(liveTurn, LIVE_TURN);
 setInterval(() => {
 for(const c of HERO ? [] : CARDS){
 if(COUCH && c.eff === 'today') c.page++;
 if(c.eff === 'shows' && WEEK_POOL.length > (c.cap || WEEK_ROWS)){ c.page++; renderCard(c, true); }
-else if(c.eff === 'matches'){ c.page++; renderCard(c, matchRows(c).length > (c.cap || MATCH_ROWS)); }
+else if(c.eff === 'matches'){ if(c.fast) continue; c.page++; renderCard(c, matchRows(c).length > (c.cap || MATCH_ROWS)); }
 else if(c.eff === 'stocks' && CARD_STOCKS.length > (c.cap || WEEK_ROWS)){ c.page++; renderCard(c, true); }
 else if(c.eff === 'tasks' && CONFIG.tasks.length > (c.cap || WEEK_ROWS)){ c.page++; renderCard(c, true); }
 }
