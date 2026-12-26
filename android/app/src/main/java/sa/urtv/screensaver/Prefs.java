@@ -1753,6 +1753,49 @@ final class Prefs {
             case "wallDim": try { setWallDim(Integer.parseInt(v)); } catch (NumberFormatException e) { } break;
         }
     }
+    /**
+     * R-1083 (the owner: «bring all my stuff»): what a look sets here, given the person's own value: the look changes the drawing, what they chose stays. Null: theirs stays.
+     * Their own photos on the home win over a look's scenery and their scenery over a look's photos; the screensaver's card, clock size and night dimming only
+     * when they never chose another; a photo they made darker is not made lighter, and a button they hid is not shown.
+     */
+    private String lookValue(int i, int k, String own) {
+        String v = PRESET_VALUES[i][k];
+        if (v == null || i == 0 || own == null) return v;
+        switch (PRESET_FIELDS[k]) {
+            case "bg": return "photos".equals(v) || theirPhotos() ? null : v;
+            case "saverPanel": return "verse".equals(own) ? v : null;
+            case "clockSize": return "large".equals(own) ? v : null;
+            case "nightDim": return "true".equals(own) ? v : null;
+            case "wallDim": try { return Integer.parseInt(own) > Integer.parseInt(v) ? null : v; } catch (NumberFormatException e) { return v; }
+            case "buttons": return "hidden".equals(v) && java.util.Arrays.asList(own.split("\\|")[0].split(",")).contains("center") ? "center," + BUTTONS_HIDDEN : v;
+        }
+        return v;
+    }
+    /** the home shows photos the person chose for it: «صوري», or packs picked for the home alone */
+    private boolean theirPhotos() { return !"off".equals(homeMineEffective()) && Own.file(ctx, 1).isFile() || !homePhotosSame() && !homePacks().isEmpty(); }
+    /** R-1084: a change of these is the person's on every look, never the look's alone: the screensaver's three, and the greeting and the buttons where the look leaves them */
+    private static boolean everywhere(int i, String f) {
+        switch (f) {
+            case "saverPanel": case "clockSize": case "nightDim": return true;
+            case "greeting": case "buttons": return PRESET_VALUES[i][java.util.Arrays.asList(PRESET_FIELDS).indexOf(f)] == null;
+        }
+        return false;
+    }
+    private int lookAt() { return java.util.Arrays.asList(PRESETS).indexOf(preset()); }
+    /** the person's own value of a field, kept in presetBefore; null: none kept */
+    private String ownValue(String f) {
+        for (String line : sp.getString("presetBefore", "").split("\n")) if (line.startsWith(f + "=")) return line.substring(f.length() + 1);
+        return null;
+    }
+    /** R-1084: such a change made on a look goes with the person's own before the look is left */
+    private void keepTheirs() {
+        if (!sp.contains("presetBefore")) return;
+        for (String f : changedFields()) if (everywhere(lookAt(), f)) {
+            StringBuilder b = new StringBuilder();
+            for (String line : sp.getString("presetBefore", "").split("\n")) if (!line.isEmpty() && !line.startsWith(f + "=")) b.append(line).append('\n');
+            sp.edit().putString("presetBefore", b.append(f).append('=').append(presetField(f)).toString()).apply();
+        }
+    }
     private String presetNow() {
         StringBuilder b = new StringBuilder();
         for (String f : PRESET_FIELDS) b.append(b.length() == 0 ? "" : "\n").append(f).append('=').append(presetField(f));
@@ -1786,7 +1829,11 @@ final class Prefs {
     private void comboNow(String[] c, String key) {
         writePreset(c[3]);
         if ("tv".equals(c[3])) sp.edit().putString("presetBefore", presetNow()).apply();   // the person's own, kept: «شكلك المعتاد» alone puts them back
-        for (int k = 4; k < c.length; k++) { int eq = c[k].indexOf('='); setPresetField(c[k].substring(0, eq), c[k].substring(eq + 1)); }
+        for (int k = 4; k < c.length; k++) {
+            int eq = c[k].indexOf('=');
+            String f = c[k].substring(0, eq), v = c[k].substring(eq + 1);
+            if (!"wallDim".equals(f) || Integer.parseInt(v) > wallDim()) setPresetField(f, v);   // R-1083: their darker photo stays
+        }
         sp.edit().putString("preset", c[3]).putString("presetCombo", key).putString("presetApplied", presetNow()).apply();
     }
 
@@ -1836,9 +1883,10 @@ final class Prefs {
     private void keepMine(String next) {
         String at = lookKey(), full = FULL_DESIGN_STYLE.get(preset());
         if ("tv".equals(at)) return;
+        keepTheirs();
         StringBuilder b = new StringBuilder();
         if (!at.equals(next)) {
-            for (String f : changedFields()) if (!"layout".equals(f)) b.append(f).append('=').append(presetField(f)).append('\n');   // never the layout: it is the look itself (tvOS came back with the ordinary home)
+            for (String f : changedFields()) if (!"layout".equals(f) && !(everywhere(lookAt(), f) && lookValue(lookAt(), java.util.Arrays.asList(PRESET_FIELDS).indexOf(f), presetField(f)) == null)) b.append(f).append('=').append(presetField(f)).append('\n');   // never the layout: it is the look itself (tvOS came back with the ordinary home)
             if (full != null && !full.equals(settingsStyle())) b.append("settings=").append(settingsStyle()).append('\n');
         }
         if (b.length() == 0) sp.edit().remove(MINE + at).apply(); else sp.edit().putString(MINE + at, b.toString()).apply();
@@ -1863,6 +1911,7 @@ final class Prefs {
                 sp.edit().remove("homePanelMine").remove("fitNote").apply();   // these are what was on this look: nothing is swapped, no note of it
             }
             if ("layout".equals(f)) continue;   // kept by build 739 only
+            if (everywhere(lookAt(), f) && !v.equals(ownValue(f))) continue;   // R-1084: they chose another since
             if (!"settings".equals(f)) { setPresetField(f, v); continue; }
             if (!sp.contains("settingsStyleBefore")) sp.edit().putString("settingsStyleBefore", settingsStyle()).apply();
             sp.edit().putString("settingsStyle", v).apply();
@@ -1892,7 +1941,7 @@ final class Prefs {
         String before = sp.getString("presetBefore", null);
         if ("tv".equals(key)) {
             if (before != null) presetPut(before);
-            else for (int k = 0; k < PRESET_FIELDS.length; k++) setPresetField(PRESET_FIELDS[k], PRESET_VALUES[0][k]);
+            else if (!"tv".equals(preset())) for (int k = 0; k < PRESET_FIELDS.length; k++) setPresetField(PRESET_FIELDS[k], PRESET_VALUES[0][k]);
             if (sp.getBoolean("homePanelNever", false) && homePanels().isEmpty()) sp.edit().remove("homePanel").apply();   // still none ever chosen: the next full design starts with its cards too (R-1014)
             sp.edit().remove("preset").remove("presetBefore").remove("presetApplied").remove("presetCombo").putBoolean("couchOn", false).remove("couchBefore").remove("homePanelHidden").apply();
             String sb = sp.getString("settingsStyleBefore", null);   // the settings screen the person had before a full-design look
@@ -1902,7 +1951,7 @@ final class Prefs {
         if (before == null) sp.edit().putBoolean("homePanelNever", !sp.contains("homePanel")).apply();   // whether any home card was ever chosen
         if (before == null) { before = presetNow(); sp.edit().putString("presetBefore", before).apply(); }   // the person's own, kept once
         else presetPut(before);                                                                                // back to them, then the look
-        for (int k = 0; k < PRESET_FIELDS.length; k++) setPresetField(PRESET_FIELDS[k], PRESET_VALUES[i][k]);
+        for (int k = 0; k < PRESET_FIELDS.length; k++) setPresetField(PRESET_FIELDS[k], lookValue(i, k, presetField(PRESET_FIELDS[k])));
         if (firstCards(key, homePanels())) setPresetField("cards", COUCH_CARDS);
         sp.edit().putString("preset", key).putString("presetApplied", presetNow()).putBoolean("couchOn", "couch".equals(key)).remove("couchBefore").apply();
         String full = FULL_DESIGN_STYLE.get(key);   // the owner (4.4 beta 2): a full-design look changes the settings screen too; the other looks never do
@@ -2034,7 +2083,10 @@ final class Prefs {
         String before = sp.getString("presetBefore", null);
         if (before != null) for (String line : before.split("\n")) { int eq = line.indexOf('='); if (eq > 0) v.put(line.substring(0, eq), line.substring(eq + 1)); }
         int i = java.util.Arrays.asList(PRESETS).indexOf(key);
-        if (i > 0 || (i == 0 && before == null)) for (int k = 0; k < PRESET_FIELDS.length; k++) if (PRESET_VALUES[Math.max(0, i)][k] != null) v.put(PRESET_FIELDS[k], PRESET_VALUES[Math.max(0, i)][k]);
+        if (i > 0 || (i == 0 && before == null && !"tv".equals(preset()))) for (int k = 0; k < PRESET_FIELDS.length; k++) {
+            String set = lookValue(i, k, v.get(PRESET_FIELDS[k]));
+            if (set != null) v.put(PRESET_FIELDS[k], set);
+        }
         if (!key.equals(lookKey())) for (String line : sp.getString(MINE + key, "").split("\n")) { int eq = line.indexOf('='); if (eq > 0 && !line.startsWith("layout=")) v.put(line.substring(0, eq), line.substring(eq + 1)); }   // R-774
         if (!key.equals(lookKey()) && firstCards(key, parseHomePanels(v.get("cards")))) v.put("cards", COUCH_CARDS);
         return new String[] {v.get("layout"), v.get("bg"), v.get("clock"), v.get("apps"), v.get("appearance"), v.get("cards")};

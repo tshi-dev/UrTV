@@ -158,6 +158,9 @@ final class Dock {
                          : Arrays.asList(c.getResources().getStringArray(R.array.dock_apps)), gamesPlaced(c));
     }
 
+    /** R-1085: the person has saved a row of their own: «tvOS» does not fill it up to its six tiles with an app they did not pick */
+    static boolean chosen(Context c) { return prefs(c).contains("dock"); }
+
     /** the row was saved by a version that has «الألعاب» as a tile: from then on it is where the person left it, or nowhere */
     static boolean gamesPlaced(Context c) { return prefs(c).getBoolean("games_tile", false); }
 
