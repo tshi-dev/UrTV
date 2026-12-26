@@ -30,7 +30,7 @@ draw = body(glass, "protected void onDraw(Canvas c)")
 check("the glass clock's view copies its picture; letters only when there was no memory for one", "drawText" not in draw and "drawPath" not in draw
       and "if (shown.bm != null) c.drawBitmap(shown.bm, shown.left, shown.top, null);" in draw and "else shown.paint(c);" in draw, draw)
 again = body(glass, "private void again()")
-check("it is made on a thread, only the newest is shown, and the minute before stays on the screen until then", again.index("new Thread(") < again.index("d.make();") < again.index("if (g == gen) { shown = d; invalidate(); }")
+check("it is made on a thread, only the newest is shown, and the minute before stays on the screen until then", again.index("new Thread(") < again.index("d.make();") < again.index("if (g == gen) { shown = d; invalidate(); tell(); }")
       and again.count("shown = null") == 1 and "if (glass == null || box == null || text.isEmpty()) { gen++; shown = null;" in again, again)
 check("all that changes in one turn makes it once", "if (asked) return;" in again and glass.count(".make()") == 1 and glass.count("new Digits(") == 1)
 for m in ("setTypeface", "setTime", "setFrame", "setLight", "setScene", "setSoft", "onSizeChanged"):
@@ -43,6 +43,13 @@ face = safe[safe.index("private final class Face extends View"):]
 draw = body(face, "protected void onDraw(Canvas g)")
 check("the safe page's digits: the picture, made once with the minute", draw.index("if (drawn != null) { g.drawBitmap(drawn,") < draw.index("return; }") < draw.index("g.drawPath(digits, ink);") and "createBitmap(" in body(face, "private void shape()"))
 check("«كنبة»'s clock too", "drawPath" not in body(couch, "protected void onDraw(Canvas c)") and "drawText" not in body(couch, "protected void onDraw(Canvas c)"))
+
+ready = body(glass, "void whenReady(Runnable r)")
+scene = (HOME / "SceneHome.java").read_text(encoding="utf-8")
+cut = body(scene, "else if (!ScenePlan.fade(tier))")
+check("R-1139: with no fade the scene before stands, clock and all, until the new clock's digits are finished", "back.box.setAlpha(0f);" in cut.split("whenReady")[0]
+      and "back.box.setAlpha(1f); was.box.setAlpha(0f); was.release();" in cut.split("whenReady")[1] and "invalidate(); tell(); }" in again, cut)
+check("…at once when no clock is drawn, and never longer than a second", "tell(); return;" in ready and "text.isEmpty()" in ready and "tell(); }, 1000);" in ready, ready)
 
 big = body(opening, "private void digits(Canvas g")
 frm = float(re.search(r"FROM = (\d+)", opening).group(1))

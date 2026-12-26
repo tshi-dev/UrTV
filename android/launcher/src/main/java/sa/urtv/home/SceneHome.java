@@ -260,9 +260,10 @@ final class SceneHome extends FrameLayout {
                 waiting = false;
                 if (backdrop != null) backdrop.turned();
                 back.box.bringToFront();
-                if (first || !ScenePlan.fade(tier)) {
-                    back.box.setAlpha(1f);
-                    if (was != back) { was.box.setAlpha(0f); was.release(); }
+                if (first || was == back) back.box.setAlpha(1f);
+                else if (!ScenePlan.fade(tier)) {
+                    back.box.setAlpha(0f);   // R-1139: no fade on this TV: the scene before stands with its clock until the new clock's digits are ready, never a photo without its clock
+                    back.clock.whenReady(() -> { if (back == slots[front]) { back.box.setAlpha(1f); was.box.setAlpha(0f); was.release(); } });
                 } else {
                     back.box.setAlpha(0f);
                     back.box.animate().alpha(1f).setDuration(ScenePlan.FADE_MS).withEndAction(() -> { if (was != slots[front]) { was.box.setAlpha(0f); was.release(); } }).start();

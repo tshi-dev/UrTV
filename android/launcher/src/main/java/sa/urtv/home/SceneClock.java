@@ -57,6 +57,16 @@ final class SceneClock extends View {
         again();
     }
 
+    /** {@code r} once, when the digits asked for stand finished; at once when there is nothing to draw, and after a second whatever happens (R-1139) */
+    void whenReady(Runnable r) {
+        ready = r;
+        if (glass == null || box == null || text.isEmpty() || !asked && shown != null) { tell(); return; }
+        ui.postDelayed(() -> { if (ready == r) tell(); }, 1000);
+    }
+
+    private Runnable ready;
+    private void tell() { Runnable r = ready; ready = null; if (r != null) r.run(); }
+
     /** the digits are made again, once for all that changes in this turn of the UI thread; what is shown stays until they are ready */
     private void again() {
         if (glass == null || box == null || text.isEmpty()) { gen++; shown = null; invalidate(); return; }
@@ -69,7 +79,7 @@ final class SceneClock extends View {
             final Digits d = new Digits(text, face, glass, box, dark, soft, crop, zoom, getWidth(), getHeight(), density);
             new Thread(() -> {
                 d.make();
-                ui.post(() -> { if (g == gen) { shown = d; invalidate(); } });
+                ui.post(() -> { if (g == gen) { shown = d; invalidate(); tell(); } });
             }, "glass-clock").start();
         });
     }
