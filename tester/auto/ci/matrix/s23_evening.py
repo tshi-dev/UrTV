@@ -1,11 +1,13 @@
 """23 the pages made on the evening of 26 December 2026, walked by the remote before a person's TV does it. Only where CELL_ONLY names it.
-  update  4.3.8 with the usual favourites, then with the football look and favourites in the person's own order; the new build over it: all of it there, «الألعاب» second (R-1071, R-1077)
+  update  4.3.8 with the usual favourites, then with the football look and favourites in the person's own order; the new build over it: all of it there, «الألعاب» second (R-1071, R-1077),
+          read from the screen; «ابدأ بـ» comes once and stays away (R-1126)
   home    a new install: «الألعاب» second, the first app has the focus and is whole; OK opens the games; a game's setup page stands still between one remote and phones (R-1052)
   centre  the arrows reach every block, all of them inside the screen; how long it takes to open; hold OK: move one, hide one, both kept; Back closes
   stocks  the three words and back, the arrows never leave their page (R-1104), a locked wallet is passed over without its PIN; with a slow or missing network the page still stands
   looks   «أشكال جاهزة» opens on the look that is on, seven rows, each one picked: the home comes up; back to «تلفزيونك» everything is as it was
   football its home with a team and without: up from the apps reaches a card, the arrows, back down
 CELL_FACTORY=cuts: the power goes right after each choice (a block moved and hidden, a look, the favourites) and the choice has to be there afterwards.
+A FAIL is the app's; BROKEN means the script could not look. Where a page never stands still (the stocks' line, a game's places) it is first walked as it is, then read with the TV's animations off.
 Crashes and ANRs of the whole run are s9_logs' to count; here each part says whether our processes are the ones it began with, and their memory."""
 import html
 import os
@@ -20,14 +22,24 @@ GAMES = "@games"
 TEAM = "136013:Al-Hilal"
 LIMIT = 62 * 60   # the job ends at 85 minutes; each part is let in only while there is time for it
 LOOKS = ("tv", "couch", "tvos", "sport", "family", "calm", "clean")
+FOOTBALL = "livenow,nextmatches,minitable"   # the cards «الملعب» brings
 LAYOUT = {"tv": "classic", "couch": "couch", "tvos": "tvos", "sport": "football", "family": "classic", "calm": "classic", "clean": "classic"}
+
+
+class Blind(Exception):
+    """uiautomator gave no tree: the script saw nothing, which says nothing about the app"""
+
+
+def still(on):
+    """the TV's own animations off and on again: uiautomator waits for a screen where nothing moves, and the stocks' line and a game's places never stand still. Both read this setting"""
+    out("settings put global animator_duration_scale " + ("0" if on else "1"))
 
 
 # ---- what is on the screen, with the boxes
 def nodes(name=""):
     """every node uiautomator sees: its words, its description, its box and its marks; kept under xml/ when it has a name. An open window of ours (the control centre, a question) is the one it reads"""
     x = ""
-    for _ in range(4):   # nothing comes while something moves: asked again
+    for _ in range(6):   # nothing comes while something moves: asked again
         out("rm -f /sdcard/e.xml; uiautomator dump /sdcard/e.xml", 60)
         x = out("cat /sdcard/e.xml", 30)
         if "<node " in x:
@@ -37,6 +49,9 @@ def nodes(name=""):
         os.makedirs(f"{OUT}/xml", exist_ok=True)
         with open(f"{OUT}/xml/{name}.xml", "w", encoding="utf-8") as f:
             f.write(x)
+    if "<node " not in x:
+        shot("23-blind-" + (name or "page"))
+        raise Blind(f"uiautomator gave no tree in 6 tries ({name or 'on the way'}; {front()} in front): {x[:80]}")
     got = []
     for n in re.findall(r"<node [^>]*>", x):
         g = {k: html.unescape(v) for k, v in re.findall(r'([\w-]+)="([^"]*)"', n)}
@@ -87,9 +102,85 @@ def row():
     return [p.strip() for p in d.split(":", 1)[1].split(",") if p.strip()] if d.startswith("dock:") else []
 
 
+def labels():
+    return {a.split("|")[0].strip(): a.split("|")[1].strip() for a in dock("LIST_APPS").split("\n") if "|" in a}
+
+
+def walked():
+    """the favourites as a person sees them: the arrows from the first tile to the last, each time the name that stands over the tile. Nothing when a name could not be read.
+    4.3.8 answers GET_DOCK in another order than its home shows (R-1125), so an update is compared by this"""
+    names = {v: k for k, v in labels().items()}
+    names[words("الألعاب")] = GAMES
+    go_home()
+    time.sleep(3)
+
+    def here():
+        ns = nodes()
+        at = lit(ns)
+        over = [n for n in ns if n["text"] in names]
+        if not at or not over:
+            return None, None
+        return names[min(over, key=lambda n: abs(n["box"][3] - at["box"][1]))["text"]], at["box"]
+
+    last = here()
+    for _ in range(8):
+        press(BACKWARD)
+        now = here()
+        if now == last:
+            break
+        last = now
+    seen = []
+    for _ in range(12):
+        now = here()
+        if now[0] is None:
+            return []
+        if now in seen:
+            break
+        seen.append(now)
+        press(FORWARD)
+    return [p for p, _ in seen]
+
+
 def second(now, was):
-    """«الألعاب» is second and the others stand as they stood"""
-    return len(now) > 1 and now[1] == GAMES and now.count(GAMES) == 1 and [p for p in now if p != GAMES] == was
+    """«الألعاب» is second and the others stand as they stood; the row holds one app less when it was full"""
+    rest = [p for p in now if p != GAMES]
+    return len(now) > 1 and now[1] == GAMES and now.count(GAMES) == 1 and rest == was[:len(rest)] and len(rest) >= len(was) - 1
+
+
+def on_football(ns):
+    """«الملعب» has the clock in its top line at the end side; every other home has it lower or at the start side"""
+    w, h = screen()
+    for n in ns:
+        x = n["box"][0] + n["box"][2]
+        if re.match(r"[٠-٩\d]{1,2}:[٠-٩\d]{2}", n["text"]) and n["box"][1] < h * .15 and (x > w if LANG == "en" else x < w):
+            return True
+    return False
+
+
+def welcome(answer):
+    """«ابدأ بـ» after an update: it comes once over the home and is answered as a person does: OK on «خلّه مثل ما هو», or the Home key. Then it stays away (R-1126)"""
+    t, came = time.monotonic(), False
+    while time.monotonic() - t < 60 and not came:
+        came = ".StartActivity" in front()
+        time.sleep(0.5)
+    if not came:
+        return ["«ابدأ بـ» did not come in a minute" + ("" if front().startswith(HOME + "/") else f", and {front()} is in front")]
+    time.sleep(3)
+    shot("23-welcome-" + answer)
+    if answer == "home":
+        go_home()
+    else:
+        at = lit(nodes())
+        if says(at) != words("خلّه مثل ما هو"):
+            return [f"«ابدأ بـ» came with the focus on «{says(at)}»"]
+        press("CENTER", wait=1)
+    if wait_front(HOME, 30) is None:
+        return [f"after «ابدأ بـ» {front()} is in front"]
+    for _ in range(12):
+        time.sleep(1)
+        if not front().startswith(HOME + "/"):
+            return [f"the home came after «ابدأ بـ» and {front()} stands over it again"]
+    return []
 
 
 def verdict(what, bad, note=""):
@@ -144,29 +235,34 @@ def update():
         make_default()
         open_home(12)
         saver(f"--es city '{RIYADH}' --es lang {LANG} --es teams {TEAM} --es stocks 2222,1120 --es accent teal")
+        chosen = []
         if own:
-            saver("--es homelayout football --es clock24 on")
-            apps = [a.split("|")[0].strip() for a in dock("LIST_APPS").split("\n") if "." in a.split("|")[0]]
-            dock("SET_DOCK", "--es apps " + ",".join(reversed(apps[:4])))
+            saver(f"--es homelayout football --es home_panel {FOOTBALL} --es clock24 on")   # the look with its cards: with none of them on, this layout is the usual home, in 4.3.8 too
+            chosen = [a.split("|")[0].strip() for a in dock("LIST_APPS").split("\n") if "." in a.split("|")[0]][:4][::-1]
+            dock("SET_DOCK", "--es apps " + ",".join(chosen))
         open_home(8)
-        was, before = row(), facts()
+        was, listed, before = walked(), row(), facts()
         shot(f"23-update-{int(own)}-before")
         if not new_build(what, False):
             return
-        time.sleep(4)
-        go_home()
-        came = wait_front(HOME, 45)
-        time.sleep(15)
+        time.sleep(2)
+        out(f"am start -n {HOME_ACT}")   # Android 11 and newer do not bring it back by themselves
+        asked = welcome("same" if own else "home")
         saver("--es start same")
         if own and CUTS:
             cut("the update")
         else:
             open_home(12)
-        now, after = row(), facts()
+        came = wait_front(HOME, 20)
+        time.sleep(3)
+        top = nodes(f"23-update-{int(own)}-after")
+        now, saved, after = walked(), row(), facts()
         look = shot(f"23-update-{int(own)}-after")
         lost = [f"{k}: «{before[k][:60]}» became «{after.get(k, 'nothing')[:60]}»" for k in KEEP if k in before and before[k] != after.get(k)]
         verdict(what, ["" if came is not None else "the home did not come to the front", f"{look[0]:.0%} black" if blank(look) else "",
-                       "" if was else "4.3.8 gave no favourites to compare with", "" if second(now, was) else f"the favourites were {was}, now {now}", "; ".join(lost)], f"{len(was)} favourites, «الألعاب» second")
+                       *asked, "" if now else "the names over the apps could not be read", "" if not now or (second(now, was) if was else now[1:2] == [GAMES] and set(saved) == {GAMES, *listed}) else f"the favourites were {was or listed}, now {now}",
+                       "" if [p for p in saved if p != GAMES][:len(chosen)] == chosen else f"their own order was {chosen}, saved is {saved}", "" if not own or on_football(top) else "the football home of 4.3.8 is not the home now", "; ".join(lost)],
+                ("" if was else "4.3.8's names could not be read, so their order is not compared; ") + f"on the screen {' '.join(was)}, then {' '.join(now)}; «ابدأ بـ» once, answered with {'«خلّه مثل ما هو»' if own else 'the Home key'}")
         judge("23 remote after " + what, walk(20))
 
 
@@ -188,7 +284,7 @@ def home():
     ns, w = nodes("23-home"), screen()[0]
     look = shot("23-home")
     fav, at = row(), lit(ns)
-    label = {a.split("|")[0].strip(): a.split("|")[1].strip() for a in dock("LIST_APPS").split("\n") if "|" in a}
+    label = labels()
     texts = lambda x: [n["text"] for n in x if n["text"]]
     bad = [f"{look[0]:.0%} black" if blank(look) else "", "" if len(fav) > 1 and fav[1] == GAMES else f"«الألعاب» is not second: {fav}"]
     if not at:
@@ -199,7 +295,12 @@ def home():
         first = min(x[0] for x in beside) >= b[0] - 4 if LANG == "en" else max(x[2] for x in beside) <= b[2] + 4
         bad += ["" if first else f"the focus at {b} is not on the row's first tile", f"the first tile is cut: {b}" if outside([dict(at, desc="x")]) else "",
                 "" if not fav or label.get(fav[0], "?") in texts(ns) else f"the name shown is not the first app's «{label.get(fav[0])}»"]
+    seen = walked()
+    called = {v: k for k, v in label.items()}   # two apps of one name are one here
+    bad.append("" if seen and seen == [called.get(label.get(p), p) for p in fav][:len(seen)] else f"on the screen it is {seen}, `dock.sh` and the editors say {fav}")   # R-1125
     verdict("home: «الألعاب» second, the first app in focus and whole", bad, ",".join(fav))
+    go_home()
+    time.sleep(3)
     word = words("الألعاب")
     press(FORWARD, wait=1.2)
     ns = nodes("23-home-games")
@@ -223,6 +324,11 @@ def home():
 def setup_page():
     """one game's page before it starts: from one remote to phones and back, nothing that stays moves (R-1052)"""
     ask, one, many = words("كيف تلعبون؟"), words("ريموت واحد"), words("جوالات")
+    s13_pages.open_page(SAVER, ".MissingWordActivity")   # as a person sees it, its characters moving
+    time.sleep(5)
+    shot("23-setup-moving")
+    press("BACK", wait=2)
+    still(True)
     no = s13_pages.open_page(SAVER, ".MissingWordActivity")
     time.sleep(5)
     if no:
@@ -269,10 +375,10 @@ def open_center(ask="center"):
     go_home()
     time.sleep(3)
     said = out(f"dumpsys gfxinfo {HOME} reset > /dev/null; a=$(cut -d ' ' -f 1 /proc/uptime); am start -n {HOME_ACT} --es open {ask} > /dev/null; n=0; "
-               "while [ $n -lt 60 ]; do dumpsys window windows | grep -q PopupWindow && break; n=$((n+1)); done; echo $a $(cut -d ' ' -f 1 /proc/uptime) $n", 90)
-    v = re.findall(r"[\d.]+", said)
+               "while [ $n -lt 60 ]; do dumpsys window windows 2> /dev/null | grep -q PopupWindow && break; n=$((n+1)); done; echo \"T $a $(cut -d ' ' -f 1 /proc/uptime) $n\"", 90)
+    v = re.search(r"T (\d+\.\d+) (\d+\.\d+) (\d+)", said)   # its own line: dumpsys complains between when grep has seen enough
     time.sleep(3)
-    return float(v[-2]) - float(v[-3]) if len(v) >= 3 and int(float(v[-1])) < 60 else None
+    return float(v[2]) - float(v[1]) if v and int(v[3]) < 60 else None
 
 
 def blocks(ns):
@@ -428,6 +534,12 @@ def stocks():
         result("23 stocks", "FAIL", f"the page did not come: {front()}; {no}")
         return
     time.sleep(8)
+    shot("23-stocks-moving")
+    judge("23 remote on the stocks while their line moves", walk(16))   # read without uiautomator, which cannot
+    still(True)
+    out(f"am force-stop {HOME}")
+    s13_pages.open_page(HOME, ".MarketsActivity")
+    time.sleep(8)
     shown = lambda ns: next((n["text"] for n in ns if n["selected"] and n["text"] in three), "")
     held = lambda ns: next((n["text"] for n in ns if n["focused"] and n["text"] in three), "")
 
@@ -513,61 +625,89 @@ def wallet(three, shown, held, to_word):
 
 
 def looks_page():
-    """the settings, their row «أشكال جاهزة», OK: the seven rows, or nothing"""
-    word = words("أشكال جاهزة")
-    out(f"am force-stop {SAVER}")
-    out(f"am start -W --activity-clear-task -n {SAVER}/.SettingsActivity --es screen look --es hubAt look --es want 'أشكال جاهزة'", 60)
-    time.sleep(5)
-    s13_pages.into()   # a style with its sections at the side
-    for n in range(14):
-        ns = nodes()
-        at = lit(ns)
-        b = at["box"] if at else [0, 0, 0, 0]
-        if at and any(x["text"] == word and b[0] <= x["box"][0] and b[1] <= x["box"][1] and x["box"][3] <= b[3] for x in ns):
-            break
-        press("DOWN" if n else "UP")
-    press("CENTER", wait=3)
-    ns = nodes("23-looks")
-    title = words("وش شكل شاشتك؟")
-    return ns if any(n["text"] == title for n in ns) else []
+    """the settings, their row «أشكال جاهزة», OK: the seven rows, or nothing. OK only when that row has the focus: pressed blindly it chose a look (Android 9, in English)"""
+    word, title, dark = words("أشكال جاهزة"), words("وش شكل شاشتك؟"), None
+    for _ in range(3):
+        try:
+            out(f"am force-stop {SAVER}")
+            out(f"am start -W --activity-clear-task -n {SAVER}/.SettingsActivity --es screen look --es hubAt look --es want 'أشكال جاهزة'", 60)
+            time.sleep(6)
+            nodes()   # it stands
+            s13_pages.into()   # a style with its sections at the side
+            for n in range(14):
+                ns = nodes()
+                at = lit(ns)
+                b = at["box"] if at else [0, 0, 0, 0]
+                if at and any(x["text"] == word and b[0] <= x["box"][0] and b[1] <= x["box"][1] and x["box"][3] <= b[3] for x in ns):
+                    press("CENTER", wait=3)
+                    ns = nodes("23-looks")
+                    if any(n["text"] == title for n in ns):
+                        return ns
+                    break
+                press("DOWN" if n else "UP")
+        except Blind as e:
+            dark = e
+    if dark:
+        raise dark
+    return []
+
+
+def look_name(n):
+    """a look's name: what its row says before its first stop"""
+    return re.split(r"[.،,]", says(n))[0].strip()
+
+
+def one_look(i, k):
+    current = words("الحالي")
+    ns = looks_page()
+    if not ns:
+        verdict(f"looks: the page opens ({k})", [f"it did not in three tries: {front()}"])
+        return
+    rows = sorted((n for n in ns if n["focusable"] and n["desc"]), key=lambda n: n["box"][1])
+    at = lit(ns)
+    if not i:
+        shot("23-looks")
+    bad = ["" if at and current in at["desc"] else f"it opened on «{says(at)[:40]}», not on the look that is on", "outside: " + " / ".join(x[:30] for x in outside(rows)) if outside(rows) else ""]
+    if len(rows) != 7 or at not in rows:
+        verdict(f"looks: {k}", bad + [f"{len(rows)} rows, the focus on «{says(at)[:40]}»"])
+        return
+    to, move = look_name(rows[LOOKS.index(k)]), LOOKS.index(k) - rows.index(at)   # from the row that has the focus, not from what was picked last
+    press(*(["DOWN"] * move if move > 0 else ["UP"] * -move), wait=0.8)
+    if i in (0, 3):
+        shot(f"23-looks-on-{k}")
+    if look_name(lit(nodes())) != to:
+        verdict(f"looks: {k}", bad + [f"{abs(move)} arrows from «{look_name(at)}» stand on «{look_name(lit(nodes()))}», not on «{to}»"])
+        return
+    press("CENTER", wait=2)
+    if any(words("خلّ بطاقاتي داخل التصميم") == n["text"] for n in nodes()):   # a full design asks about the cards: the first answer keeps them
+        press("CENTER", wait=2)
+    got = facts()
+    open_home(20)
+    look = shot(f"23-look-{k}")
+    bad += ["" if got.get("preset", "").startswith(k) else f"the look says «{got.get('preset')}»", "" if got.get("homelayout") == LAYOUT[k] else f"its home is {got.get('homelayout')}, not {LAYOUT[k]}",
+            "" if front().startswith(HOME + "/") else f"{front()} is in front", f"{look[0]:.0%} black" if blank(look) else ""]
+    if k == "sport":
+        bad.append("" if on_football(nodes("23-look-sport")) else "the football home is not what shows")
+    verdict(f"looks: {k}", bad, f"home {pss(HOME)} MB, screensaver {pss(SAVER)} MB")
+    if k == "sport" and CUTS and cut("a look was chosen"):
+        verdict("looks: the chosen one is there after the power went", ["" if facts().get("preset", "").startswith(k) else f"it is «{facts().get('preset')}»"])
 
 
 def looks():
     KEEP = ("homelayout", "home_panel", "accent", "settingsstyle", "background", "favbar", "clock", "appsstyle", "look", "appearance", "city", "teams")
-    current, first, before = words("الحالي"), None, facts()
-    now = "tv"
+    before = facts()
     for i, k in enumerate(LOOKS[1:] + LOOKS[:1]):
-        ns = looks_page()
-        if not ns:
-            verdict(f"looks: the page opens ({k})", [f"it did not: {front()}, focus on «{says(lit(nodes()))}»"])
-            continue
-        rows = [n for n in ns if n["focusable"] and n["desc"]]
-        at = lit(ns)
-        if first is None:
-            shot("23-looks")
-        bad = ["" if len(rows) == 7 else f"{len(rows)} rows", "" if at and current in at["desc"] else f"it opened on «{says(at)[:40]}», not on the look that is on", "outside: " + " / ".join(x[:30] for x in outside(rows)) if outside(rows) else ""]
-        move = LOOKS.index(k) - LOOKS.index(now)
-        press(*(["DOWN"] * move if move > 0 else ["UP"] * -move), wait=0.8)
-        if i in (0, 3):
-            shot(f"23-looks-on-{k}")
-        press("CENTER", wait=2)
-        if any(words("خلّ بطاقاتي داخل التصميم") == n["text"] for n in nodes()):   # a full design asks about the cards: the first answer keeps them
-            press("CENTER", wait=2)
-        first, now = True, k
-        got = facts()
-        open_home(20)
-        look = shot(f"23-look-{k}")
-        bad += ["" if got.get("preset", "").startswith(k) else f"the look says «{got.get('preset')}»", "" if got.get("homelayout") == LAYOUT[k] else f"its home is {got.get('homelayout')}, not {LAYOUT[k]}",
-                "" if front().startswith(HOME + "/") else f"{front()} is in front", f"{look[0]:.0%} black" if blank(look) else ""]
-        verdict(f"looks: {k}", bad, f"home {pss(HOME)} MB, screensaver {pss(SAVER)} MB")
-        if k == "sport" and CUTS and cut("a look was chosen"):
-            verdict("looks: the chosen one is there after the power went", ["" if facts().get("preset", "").startswith(k) else f"it is «{facts().get('preset')}»"])
+        try:
+            one_look(i, k)
+        except Blind as e:
+            result(f"23 looks: {k}", "BROKEN", f"the script could not read the screen: {e}")
     after = facts()
     verdict("looks: back to «تلفزيونك» everything is as it was", [f"{k}: «{before[k][:50]}» became «{after.get(k, 'nothing')[:50]}»" for k in KEEP if k in before and before[k] != after.get(k)], f"{sum(k in before for k in KEEP)} things")
 
 
 def football():
-    said = saver("--es homelayout football")
+    cards = facts().get("home_panel") or "none"
+    said = saver(f"--es homelayout football --es home_panel {FOOTBALL}")   # as the look brings it: with no card this layout is the usual home (4.3.8 too), and this walked the wrong one
     for team in (TEAM, ""):
         what = "with a team" if team else "without a team"
         saver(f"--es teams '{team}'")
@@ -575,7 +715,11 @@ def football():
         open_home(30)
         name = "23-football-" + ("team" if team else "none")
         look = shot(name)
-        a, h = lit(nodes(name)), screen()[1]
+        ns, h = nodes(name), screen()[1]
+        a = lit(ns)
+        if not on_football(ns):
+            verdict(f"football home {what}", ["it is not the football home"])
+            continue
         bad = [f"{look[0]:.0%} black" if blank(look) else "", "" if "football" in saver_get() else f"the look is not on: {said[:60]}"]
         press("UP", wait=2)
         b = lit(nodes(name + "-card"))
@@ -584,17 +728,21 @@ def football():
             bad.append("nothing has the focus")
         else:
             bad.append("" if b["box"][3] <= a["box"][1] + h // 20 and b["box"] != a["box"] else f"UP from the apps at {a['box']} stands at {b['box']}: not a card")
+            bad.append("UP goes past the cards to the top buttons" if says(b).startswith((words("مركز التحكم"), words("الجوال"))) else "")
         note = f"UP reaches «{says(b)[:70]}»"
         went = {says(b)}
         for k in (FORWARD, FORWARD, BACKWARD, BACKWARD, BACKWARD, "UP", "DOWN"):
             press(k, wait=0.9)
             went.add(says(lit(nodes())))
-        press("DOWN", "DOWN", "DOWN", wait=0.9)
-        c = lit(nodes(name + "-back"))
-        bad += ["" if c and a and c["box"][1] >= a["box"][1] - h // 20 else f"DOWN does not come back to the apps: {c['box'] if c else 'no focus'}", "" if front().startswith(HOME + "/") else f"{front()} is in front"]
+        for _ in range(4):   # down to the apps and no further: under them «كل التطبيقات» begins
+            c = lit(nodes(name + "-back"))
+            if c and a and abs(c["box"][1] - a["box"][1]) <= h // 20:
+                break
+            press("DOWN", wait=0.9)
+        bad += ["" if c and a and abs(c["box"][1] - a["box"][1]) <= h // 20 else f"DOWN does not come back to the apps: {c['box'] if c else 'no focus'}", "" if front().startswith(HOME + "/") else f"{front()} is in front"]
         verdict(f"football home {what}", bad, note + f"; the arrows were on {len(went)} things")
         judge(f"23 remote on the football home {what}", walk(20))
-    saver("--es homelayout classic")
+    saver(f"--es homelayout classic --es home_panel {cards}")
 
 
 def run():
@@ -609,8 +757,11 @@ def run():
         try:
             if part() is False:
                 return
+        except Blind as e:
+            result(f"23 {name}", "BROKEN", f"the script could not read the screen: {e}")
         except Exception as e:   # one part that breaks says so and the next one runs
             result(f"23 {name}", "BROKEN", f"the script itself: {type(e).__name__} {e} at line {e.__traceback__.tb_next.tb_lineno if e.__traceback__.tb_next else '?'}")
+        still(False)
         result(f"23 {name}: end", "INFO", f"{time.monotonic() - s:.0f} s; processes {p} then {(pid(HOME), pid(SAVER))}; memory: home {pss(HOME)} MB, screensaver {pss(SAVER)} MB")
         go_home()
         time.sleep(3)
