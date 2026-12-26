@@ -39,9 +39,9 @@ check("the home's card: the menu key, behind the «تلاوة وأذان» lock"
 check("4.4 review F5: dispatchKey takes the Menu key on the card itself (its own listener never saw it), before the Sources branch; kids mode keeps its way",
       home.index("getCurrentFocus() == nowCard && !Parental.state(this).kids") < home.index("showInputs(inputsAnchor(), ParentalPolicy.MENU_KEY)")
       and "private View inputsAnchor()" in home and "dockCards.get(0) : null" not in home and "return dockCards.isEmpty() ? null : dockCards.get(0);" in home)
-check("the control center: a tile only while something plays, behind the same lock", "if (sa.urtv.home.tilawah.NowPlaying.read(act).show)" in center
+check("the control center: a block beside the title only while something plays, behind the same lock", "if (sa.urtv.home.tilawah.NowPlaying.read(act).show)" in center
       and 'tile("black", S.t("شاشة سوداء")' in center and 'host.launchGuarded(ParentalPolicy.PILL_LISTEN, sa.urtv.home.tilawah.BlackScreenActivity.open(act)' in center
-      and '"saver", "black"};' in center)
+      and 'new String[] {"update", "black", "adhan"}' in center)   # beside the title, never on a second page
 check("CHANGELOG credits the idea", "فكرة واقتراح: @nasaa1nasaa-crypto (#62)" in read(ROOT / "CHANGELOG.md"))
 if shutil.which("javac"):
     run = """package sa.urtv.home.tilawah;

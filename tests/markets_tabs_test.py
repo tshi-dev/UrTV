@@ -28,7 +28,8 @@ check("a font is read once, not at every word", "createFromAsset" not in src and
 show, want, build, stamp = method("private void show(int k, boolean top)"), method("private void want(int k)"), method("private void build(int k)"), method("private String words(int k)")
 check("a kept tab is shown as it is; only one that is not up to date is built", "if (!ready) build(k);" in show and "boolean ready = !again && ready(k);" in show)
 check("up to date: the same prices and the same words", "kept[k].of == data && words(k).equals(kept[k].said)" in src
-      and all(w in stamp for w in ("S.lang()", "Digits.latin()", "Digits.clock24()", "zone()", "liveOn", "liveNow()", 'param("stocks")', "Portfolio.mark(this)", "fxChosen()", "MarketFile.fxText()", "session(")))
+      and all(w in stamp for w in ("S.lang()", "Digits.latin()", "Digits.clock24()", "zone()", "liveOn", "liveNow()", "watchlist()", "Portfolio.mark(this)", "fxChosen()", "MarketFile.fxText()"))
+      and 'param("stocks")' in method("private List<String> watchlist()") and "room.minute();" in method("private void header()") and "p.note = session(code);" in src)
 check("a load that ends makes every kept tab be built again", "p.said = null;" in method("private void deliver(int gen, MarketData d)"))
 check("one that is not ready: its word lights first, the page comes after that frame", "AfterFrame.run(tabRow, lateGo)" in want and "tabRow.invalidate();" in want)
 check("the PIN is asked before anything of the wallet is shown", want.index("closed(k)") < want.index("ready(k)"))
@@ -36,7 +37,8 @@ quiet = src[src.index("private final Runnable quiet"):src.index("private void qu
 check("built while nobody presses: never a wallet behind the PIN, never without the page in front, one at a time", "closed(i)" in quiet and "!resumed" in quiet and quiet.count("build(k);") == 1 and "TabKeep.GAP_MS" in quiet)
 check("the wallet is open for the phone only when its tab is shown, not when it is built ahead", "Portfolio.openEditing" not in method("private void portfolio()") and "if (k == 2) Portfolio.openEditing" in show)
 check("live prices ask for the shown tab: its own symbols come with it", "onScreen = p.codes;" in src and "stand(kept[tab]);" in quiet)
-check("a hidden tab is laid out (INVISIBLE), takes no focus, and its buttons take no room", "on ? View.VISIBLE : View.INVISIBLE" in src and "ViewGroup.FOCUS_BLOCK_DESCENDANTS" in src and "ctl.setVisibility(on ? View.VISIBLE : View.GONE);" in src)
+check("a hidden tab is laid out (INVISIBLE), takes no focus, and its buttons are in its own page", "on ? View.VISIBLE : View.INVISIBLE" in src and "ViewGroup.FOCUS_BLOCK_DESCENDANTS" in src and "content.addView(actions, wrap());" in build and "ctl" not in src)
+check("three words, each its page: the stocks, the wallet, the currencies; «watch» still opens the stocks", "TAB_OF = {0, 2, 3};" in src and 'S.t("أسهمي"), S.t("محفظتي"), S.t("العملات")' in src and "want(start < 2 ? 0 : start);" in src and "shut[i] = i == 1 || closed(i);" in quiet)
 shown = src[src.index("void shown(boolean on, boolean fade)"):src.index("void letGo()")]
 check("the change is alpha alone, at most 150 ms, none on a weak TV", "translation" not in shown and "scale" not in shown and ".setDuration(TabKeep.FADE_MS).withLayer()" in shown and "before >= 0 && !weak" in show
       and int(re.search(r"FADE_MS = (\d+)", (H / "TabKeep.java").read_text(encoding="utf-8")).group(1)) <= 150)
@@ -45,17 +47,20 @@ check("the quiet building ends with the page", "main.removeCallbacks(quiet);" in
 if not shutil.which("javac"):
     print("SKIP the tab rule: no javac here")
     sys.exit(1 if failed else 0)
+# the second number is «قائمتي» of before: it is inside the first page since 4.4, so it always says it is shut (R-1100)
 CASES = [
-    ("on the market: the list first", "0,1000,0000,0", "1"),
-    ("then the wallet", "0,1100,0000,0", "2"),
-    ("all three there: nothing", "0,1110,0000,0", "-1"),
-    ("a wallet behind the PIN is never built ahead", "0,1100,0010,0", "-1"),
-    ("on the list: the wallet, then the market", "1,0100,0000,0", "2"),
-    ("on the wallet: the list", "2,0010,0000,0", "1"),
-    ("on the currencies: the wallet; the currencies themselves never ahead", "3,0001,0000,0", "2"),
-    ("no tab yet: nothing", "-1,0000,0000,0", "-1"),
-    ("a weak TV builds one ahead", "0,1000,0000,1", "1"),
-    ("and no more", "0,1100,0000,1", "-1"),
+    ("on the stocks: the wallet first", "0,1000,0100,0", "2"),
+    ("then the currencies", "0,1010,0100,0", "3"),
+    ("all three there: nothing", "0,1011,0100,0", "-1"),
+    ("a wallet behind the PIN is never built ahead: the currencies are", "0,1000,0110,0", "3"),
+    ("and then nothing", "0,1001,0110,0", "-1"),
+    ("on the wallet: the currencies, then the stocks", "2,0010,0100,0", "3"),
+    ("on the wallet, with the currencies there: the stocks", "2,0011,0100,0", "0"),
+    ("on the currencies: the wallet", "3,0001,0100,0", "2"),
+    ("the old list is never built", "2,1011,0100,0", "-1"),
+    ("no tab yet: nothing", "-1,0000,0100,0", "-1"),
+    ("a weak TV builds one ahead", "0,1000,0100,1", "2"),
+    ("and no more", "0,1010,0100,1", "-1"),
     ("a strong one lets nothing go", "d,0,2,1,0", "0"),
     ("a weak one lets go of the third", "d,0,2,1,1", "1"),
     ("not of the one before", "d,1,2,1,1", "0"),

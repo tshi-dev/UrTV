@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""4.3.1 «شكل لوحة التحكم»: the control center is the tall panel (default, as 4.3) or a wide page; both fit 1080p/720p/4K, RTL and LTR, with the same tiles, order and focus rules.
+"""4.4 «مركز التحكم» as one page: which block stands where, an older version's arrangement read into it (nothing hidden comes back, nothing is lost), the lines that
+close up, and the arrows' arithmetic (tests/ControlShapeRun.java, no Android).
 
     python3 tests/control_shape_test.py
 """
@@ -30,12 +31,9 @@ if shutil.which("javac") and shutil.which("java"):
             check("every shape rule ran", "ALL PASS" in out, out[-200:])
 cc = (HOME / "ControlCenter.java").read_text(encoding="utf-8")
 tsv = (ROOT / "i18n/en/home.tsv").read_text(encoding="utf-8")
-check("the panel is sized and its rows are moved by ControlShape, the wide page fades in where it stands and the tall one slides, and the choice is read when the panel opens (the next time after a change)",
-      "ControlShape.size(W, H, wideNow)" in cc and "ControlShape.go(i, rowCells.size(), wideNow, Dir.rtl())" in cc and "final boolean fade = wideNow || Ram.low(anchor.getContext());" in cc and "if (fade) panel.setAlpha(0f);" in cc
-      and 'wideNow = isWide(prefs().getString("layout", LAYOUT_TALL));' in cc.split("final int[] sz", 1)[0][-200:])
-check("«تخصيص» has the choice «شكل اللوحة»: «طولي» (default) / «عريض» (a button between the hint and the rows, in the focus walk, Back still goes to the panel), with English words",
-      'S.t("شكل اللوحة") + ": "' in cc and 'putString("layout"' in cc and "walk.add(shape);" in cc and all(w in tsv for w in ("شكل اللوحة\t", "عريض\t", "طولي\t")))
-check("the same tiles in both shapes: one row builder, the grid only changes where a cell is put", cc.count("new Cell(Cell.ROW, it)") == 1 and cc.count("for (Item it : shownRows)") == 1)
-check("4.4 a large font: the panel and the room of a row's value grow together",
-      "grow = ControlShape.grow(act.getResources().getConfiguration().fontScale, wideNow);" in cc and "panelW = Math.round(sz[0] * grow)" in cc and "PANEL_W * 0.30f * grow)" in cc)
+check("the page is laid by ControlShape, the first page and the second one: the same block and the same line of blocks in both",
+      cc.count("ControlShape.lines(keys.size())") == 1 and cc.count("ControlShape.across(") == 2 and "ControlShape.near(c.at, at)" in cc and cc.count("private void grid(") == 1)
+check("4.3.1's «شكل اللوحة» (wide or tall) has no meaning on one page: no button for it any more and no words, the stored key is left as it was",
+      '"شكل اللوحة"' not in cc and "شكل اللوحة\t" not in tsv and "isWide" not in cc and '"layout"' not in cc)
+check("4.4 a large font: the letters grow with the TV's and stay inside their block", "* fs" in cc and "Math.min(1.35f, act.getResources().getConfiguration().fontScale)" in cc)
 sys.exit(1 if failed else 0)

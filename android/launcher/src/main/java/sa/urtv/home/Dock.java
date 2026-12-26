@@ -154,8 +154,25 @@ final class Dock {
     /** Saved order, or the defaults from config.xml; may name apps that are no longer installed. */
     static List<String> saved(Context c) {
         String s = prefs(c).getString("dock", null);
-        return s != null ? Arrays.asList(s.isEmpty() ? new String[0] : s.split(","))
-                         : Arrays.asList(c.getResources().getStringArray(R.array.dock_apps));
+        return GamesTile.read(s != null ? Arrays.asList(s.isEmpty() ? new String[0] : s.split(","))
+                         : Arrays.asList(c.getResources().getStringArray(R.array.dock_apps)), gamesPlaced(c));
+    }
+
+    /** the row was saved by a version that has «الألعاب» as a tile: from then on it is where the person left it, or nowhere */
+    static boolean gamesPlaced(Context c) { return prefs(c).getBoolean("games_tile", false); }
+
+    /** «الألعاب» can be a tile now: {@link #gamesListed}, and no kids mode (it has no «مركز التحكم» either) */
+    static boolean gamesHere(Context c) { return gamesListed(c) && !Parental.state(c).kids; }
+
+    /** it is among the person's apps: the games are on and it is not hidden (the editors ask this one: kids mode edits nothing) */
+    static boolean gamesListed(Context c) { return gamesOn(c) && !prefSet(c, "hidden").contains(GamesTile.PKG); }
+
+    /** the games are on and the app that has them is on this TV: «المخفية» lists the tile only while it could come back */
+    static boolean gamesOn(Context c) { return !PartsHome.off(c, "games") && installed(c, MainActivity.SAVER_PKG); }
+
+    /** every way that saves the row: with «الألعاب» kept in its place when the person could not see it just now */
+    static void putRow(Context c, SharedPreferences.Editor e, List<String> row) {
+        e.putString("dock", String.join(",", gamesListed(c) ? row : GamesTile.keep(saved(c), row))).putBoolean("games_tile", true);
     }
 
     /** The stock home screens of Google TV and Android TV: they list only TV (leanback) apps. */
@@ -268,7 +285,7 @@ final class Dock {
             shown.addAll(show);
             e.putString("hidden", String.join(",", hidden)).putString("shown", String.join(",", shown));
         }
-        if (row != null) e.putString("dock", String.join(",", row));
+        if (row != null) putRow(c, e, row);
         e.apply();
         c.sendBroadcast(new Intent(CHANGED).setPackage(c.getPackageName()));
     }
@@ -294,31 +311,37 @@ final class Dock {
     /** The row as the home screen shows it: saved apps still installed, topped up to MIN alphabetically. */
     static List<String> shown(Context c, Map<String, String> apps) {
         List<String> row = new ArrayList<>();
-        for (String p : saved(c)) if (apps.containsKey(p) && !row.contains(p) && row.size() < MAX) row.add(p);
+        for (String p : saved(c)) if (apps.containsKey(p) && !row.contains(p) && (GamesTile.is(p) || row.size() < GamesTile.max(row, MAX))) row.add(p);
         List<String> rest = new ArrayList<>(apps.keySet());
         rest.removeAll(row);
         Collections.sort(rest, (x, y) -> apps.get(x).compareToIgnoreCase(apps.get(y)));
-        int floor = AppsEdit.floor(exact(c), row.size(), MIN);
+        boolean placed = gamesPlaced(c);
+        rest.remove(GamesTile.PKG);   // taken out by the person: never the one that fills the row
+        int floor = AppsEdit.floor(exact(c), row.size(), GamesTile.min(row, placed, MIN));
         while (row.size() < floor && !rest.isEmpty()) row.add(rest.remove(0));
-        return row;
+        return GamesTile.second(row, placed);
     }
 
     /** the home's own editors (the row never below MIN): an exact row set from the computer is a normal one again */
     static void save(Context c, List<String> row) {
-        prefs(c).edit().putString("dock", String.join(",", row)).putBoolean("dock_exact", false).apply();
+        SharedPreferences.Editor e = prefs(c).edit().putBoolean("dock_exact", false);
+        putRow(c, e, row);
+        e.apply();
         c.sendBroadcast(new Intent(CHANGED).setPackage(c.getPackageName()));
     }
 
     /** 4.4 (cause 11): `dock.sh set`: exactly these apps, fewer than MIN too (AppsEdit.floor) */
     static void saveExact(Context c, List<String> row) {
-        prefs(c).edit().putString("dock", String.join(",", row)).putBoolean("dock_exact", true).apply();
+        SharedPreferences.Editor e = prefs(c).edit().putBoolean("dock_exact", true);
+        putRow(c, e, row);
+        e.apply();
         c.sendBroadcast(new Intent(CHANGED).setPackage(c.getPackageName()));
     }
 
     static boolean exact(Context c) { return prefs(c).getBoolean("dock_exact", false); }
 
     static void reset(Context c) {
-        prefs(c).edit().remove("dock").remove("dock_exact").apply();
+        prefs(c).edit().remove("dock").remove("dock_exact").remove("games_tile").apply();
         c.sendBroadcast(new Intent(CHANGED).setPackage(c.getPackageName()));
     }
 }

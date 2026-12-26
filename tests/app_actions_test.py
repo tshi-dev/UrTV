@@ -50,7 +50,7 @@ check("nothing is long-press-only: the settings' «التطبيقات والمف
       all(f'row("{r}"' in settings_src for r in ("تعديل المفضلة", "ترتيب كل التطبيقات", "ترتيب المفضلة", "قفل التطبيقات", "تفاصيل التطبيقات"))
       and "ACTION_MANAGE_APPLICATIONS_SETTINGS" in settings_src)
 check("D-pad: ▲ ▼ walk the rows to the icon row, ◀ ▶ only between ★ and ⓘ (★ at the start: the right in Arabic), no wrap",
-      "star.setNextFocusLeftId(Dir.rtl() ? info.getId() : star.getId());" in opts and "info.setNextFocusRightId(Dir.rtl() ? star.getId() : info.getId());" in opts
+      "int side = s.info != null ? info.getId() : star.getId();" in opts and "star.setNextFocusLeftId(Dir.rtl() ? side : star.getId());" in opts and "info.setNextFocusRightId(Dir.rtl() ? star.getId() : info.getId());" in opts
       and "v.setNextFocusLeftId(v.getId()); v.setNextFocusRightId(v.getId());" in opts)
 check("OK on a row or an icon closes the box, then acts", "v.setOnClickListener(x -> { if (pw[0] != null) pw[0].dismiss(); if (action != null) action.run(); });" in opts)
 check("the box is at least the app's width as it shows focused (wider when its words need it, 4.3.4: OptionsFit), above it (under it when there is no room), the look's colours and focus",

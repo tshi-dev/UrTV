@@ -1847,6 +1847,12 @@ public class MainActivity extends Activity {
             @Override public void openSettings() { openSettingsScreen(); }
             @Override public void openCity() { MainActivity.this.openCity(); }
             @Override public void openGames() { MainActivity.this.openOurSettings(false, "games"); }
+            @Override public void openMatches() { launchGuarded(ParentalPolicy.WIDGET_MATCHES, new Intent(MainActivity.this, MatchesActivity.class), "المباريات"); }
+            @Override public String city() {
+                String[] zone = lastCfg == null || !lastCfg.cityChosen ? null : lastCfg.cityZone();
+                return zone == null ? "" : S.tv(zone[0]);
+            }
+            @Override public Bitmap photo() { return shownPhoto(); }
             @Override public String updateLine() { return MainActivity.this.buildMismatchLine(); }
             @Override public void openUpdate() { launchGuarded(ParentalPolicy.PILL_UPDATES, new Intent(MainActivity.this, UpdateActivity.class), "تحديث تلفزيوني"); }
             @Override public void openSleep(View anchor) { guarded(ParentalPolicy.PILL_SLEEP, null, S.t("مؤقت النوم"), () -> showSleep(anchor)); }
@@ -1861,6 +1867,15 @@ public class MainActivity extends Activity {
             @Override public String clock(long ms) { return cityClock(ms); }
             @Override public Typeface font(String family) { return MainActivity.this.font(family); }
         };
+    }
+
+    /** the picture on the screen now: the couch's or the TV look's own, a scene's, or the photo; null when there is none (the look's colour) */
+    private Bitmap shownPhoto() {
+        Bitmap b = stage() != null ? stage().picture() : null;
+        if (b == null && scenesOn && sceneHome != null) b = sceneHome.picture();
+        Drawable d = b != null || wallFront == null ? null : wallFront.getDrawable();
+        if (d instanceof BitmapDrawable) b = ((BitmapDrawable) d).getBitmap();
+        return b == null || b.isRecycled() ? null : b;
     }
     // ---- end «مركز التحكم»
 
@@ -1992,7 +2007,53 @@ public class MainActivity extends Activity {
             App in = InputFav.isInput(w) ? inputApp(w) : null;
             if (in != null) out.add(in);
         }
+        if (Dock.gamesHere(this)) {   // «الألعاب»: in the row where it stands, else with «كل التطبيقات»
+            try { out.add(gamesApp()); } catch (RuntimeException | OutOfMemoryError e) { android.util.Log.w("UrTVHome", "the games' picture could not be read: " + e.getClass().getName()); }
+        }
         return out;
+    }
+
+    /** «الألعاب» as a tile (GamesTile): the games' own drawn people, over its name on a wide tile, alone in a square */
+    private App gamesApp() {
+        App a = new App();
+        a.pkg = GamesTile.PKG;
+        a.label = S.t("الألعاب");
+        a.category = Intent.CATEGORY_LEANBACK_LAUNCHER;
+        a.color = GamesTile.COLOR;
+        a.composed = a.iconComposed = true;
+        String key = "games:" + (S.en() ? "en" : "ar");
+        a.art = artCache.get(key);
+        if (a.art == null) artCache.put(key, a.art = gamesArt(a.label));
+        if (!FavBar.TILES.equals(appsLook) && !FavBar.BANNERS.equals(appsLook)) {
+            boolean glass = FavBar.GLASS.equals(appsLook);
+            String sq = glass ? "games:g" : "games:q";
+            a.icon = artCache.get(sq);
+            if (a.icon == null) {
+                Drawable face = getDrawable(R.drawable.games_square);
+                artCache.put(sq, a.icon = glass ? new BitmapDrawable(getResources(), GlassArt.appIcon(face, FavBar.glassCell(getResources().getDisplayMetrics().heightPixels, 1.5f))) : face);
+            }
+        }
+        return a;
+    }
+
+    /** the wide tile, as big as a composed icon's (composeTile): the people at their table, the name under them */
+    private Drawable gamesArt(String name) {
+        int w = Math.round(getResources().getDisplayMetrics().widthPixels / (float) MIN_DOCK * 1.12f), h = w * 9 / 16, top = Math.round(h * GamesTile.ART);
+        Bitmap tile = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(tile);
+        c.drawColor(GamesTile.COLOR);
+        Drawable people = getDrawable(R.drawable.games_wide);
+        int ph = Math.max(top, Math.round(w * people.getIntrinsicHeight() / (float) people.getIntrinsicWidth()));   // the whole width, the table at the bottom of its part
+        people.setBounds(0, top - ph, w, top);
+        people.draw(c);
+        android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        p.setTypeface(font("sans-serif-medium"));
+        p.setColor(Color.WHITE);
+        p.setTextAlign(android.graphics.Paint.Align.CENTER);
+        p.setTextSize(h * GamesTile.NAME);
+        android.graphics.Paint.FontMetrics m = p.getFontMetrics();
+        c.drawText(name, w / 2f, top + (h - top - m.ascent - m.descent) / 2f, p);
+        return new BitmapDrawable(getResources(), tile);
     }
 
     /** R-717: the app with its letter only; null when even that fails */
@@ -2276,10 +2337,16 @@ public class MainActivity extends Activity {
             List<String> have = new ArrayList<>(), other = new ArrayList<>();
             for (App d : dock) have.add(d.pkg);
             for (App x : rest) other.add(x.pkg);
-            for (String p : AppsEdit.topUp(have, other, AppsEdit.floor(Dock.exact(this), have.size(), tv != null ? TvosPlan.TILES : MIN_DOCK))) for (App x : new ArrayList<>(rest)) if (x.pkg.equals(p)) { rest.remove(x); dock.add(x); }   // AppsEdit.topUp: by package, not by label
+            other.remove(GamesTile.PKG);   // the person took it out: it never fills the row
+            for (String p : AppsEdit.topUp(have, other, AppsEdit.floor(Dock.exact(this), have.size(), tv != null ? TvosPlan.TILES : GamesTile.min(have, Dock.gamesPlaced(this), MIN_DOCK)))) for (App x : new ArrayList<>(rest)) if (x.pkg.equals(p)) { rest.remove(x); dock.add(x); }   // AppsEdit.topUp: by package, not by label
         }
         dockAll = new ArrayList<>();
         for (App d : dock) dockAll.add(d.pkg);
+        dockAll = GamesTile.second(dockAll, Dock.gamesPlaced(this));
+        for (App d : new ArrayList<>(dock)) if (GamesTile.is(d.pkg)) {   // a TV that updated: second of the tiles that show; «الوضع البسيط» keeps its few apps and has it with the others
+            dock.remove(d);
+            if (simpleApps > 0) rest.add(d); else dock.add(dockAll.indexOf(d.pkg), d);
+        }
         if (simpleApps > 0 && dock.size() > simpleApps) {   // «الوضع البسيط»: the first of them; the others stay favourites and are in «كل التطبيقات»
             rest.addAll(dock.subList(simpleApps, dock.size()));
             dock = new ArrayList<>(dock.subList(0, simpleApps));
@@ -2568,6 +2635,7 @@ public class MainActivity extends Activity {
         }
 
         if (InputFav.isInput(app.pkg)) card.setOnClickListener(v -> openFavouriteInput(app));   // a favourite input (InputFav): switch to it
+        else if (GamesTile.is(app.pkg)) card.setOnClickListener(v -> openOurSettings(false, "games"));   // as «الألعاب» of «مركز التحكم», behind the same lock
         else card.setOnClickListener(v -> guarded(inDock ? ParentalPolicy.TILE : ParentalPolicy.GRID, app.pkg, app.label, () -> launch(new Intent(Intent.ACTION_MAIN)
                 .addCategory(app.category)
                 .setComponent(app.component)
@@ -3234,7 +3302,7 @@ public class MainActivity extends Activity {
         Map<String, App> by = new HashMap<>();
         List<String> pkgs = new ArrayList<>(), kinds = new ArrayList<>();
         for (App a : kindApps) {
-            if (a == null || a.pkg == null || InputFav.isInput(a.pkg) || by.containsKey(a.pkg)) continue;
+            if (a == null || a.pkg == null || InputFav.isInput(a.pkg) || GamesTile.is(a.pkg) || by.containsKey(a.pkg)) continue;
             by.put(a.pkg, a);
             pkgs.add(a.pkg);
             kinds.add(AppKinds.of(a.pkg, a.kind, match));
@@ -3485,8 +3553,21 @@ public class MainActivity extends Activity {
     /** The user's dock if they edited it, else res/values/config.xml. */
     private String[] loadDock() {
         String saved = prefs().getString("dock", null);
-        return saved != null ? (saved.isEmpty() ? new String[0] : saved.split(","))
-                             : getResources().getStringArray(R.array.dock_apps);
+        List<String> row = GamesTile.read(java.util.Arrays.asList(saved != null ? (saved.isEmpty() ? new String[0] : saved.split(","))
+                             : getResources().getStringArray(R.array.dock_apps)), Dock.gamesPlaced(this));
+        gamesShown = Dock.gamesHere(this);
+        if (!gamesShown) row.remove(GamesTile.PKG);   // off, or kids mode: no tile and no room for one
+        return row.toArray(new String[0]);
+    }
+
+    /** «الألعاب» was there to be a tile when the row was last read (Dock.gamesHere) */
+    private boolean gamesShown;
+
+    /** the games were turned on or off, kids mode began or ended, or the app that has them came: the row is read again (true: build it) */
+    private boolean gamesTurned() {
+        if (Dock.gamesHere(this) == gamesShown) return false;
+        dockApps = loadDock();
+        return true;
     }
 
 
@@ -4277,7 +4358,7 @@ public class MainActivity extends Activity {
         if (e.changed()) {
             focusPkgAfter = row.get(at);
             relightOwed = false;   // built from the save
-            Dock.save(this, InputFav.keepInputs(InputFav.unreported(Dock.saved(this), editStart), row, Dock.MAX));   // a saved input the TV did not report is not lost (review F100, second pass); one the person removed is   // the same store as «ترتيب المفضلة» and dock.sh; its broadcast builds the row from it
+            Dock.save(this, InputFav.keepInputs(InputFav.unreported(Dock.saved(this), editStart), row, GamesTile.max(row, Dock.MAX)));   // a saved input the TV did not report is not lost (review F100, second pass); one the person removed is   // the same store as «ترتيب المفضلة» and dock.sh; its broadcast builds the row from it
         }
     }
 
@@ -4488,6 +4569,7 @@ public class MainActivity extends Activity {
         List<String> order = gridPackages();
         hiddenFound.clear();
         for (ResolveInfo ri : Dock.hiddenApps(this)) hiddenFound.put(ri.activityInfo.packageName, ri);
+        if (Dock.gamesOn(this) && !Dock.gamesListed(this)) hiddenFound.put(GamesTile.PKG, null);   // «الألعاب» is brought back as an app is
         boolean toHidden = wantHiddenList;
         wantHiddenList = false;
         if (toHidden && hiddenFound.isEmpty()) {
@@ -4503,7 +4585,7 @@ public class MainActivity extends Activity {
             View f = getCurrentFocus();
             for (int i = 0; i < gridCards.size(); i++) if (gridCards.get(i) == f) focus = i;
         }
-        appsEdit = new AppsEdit(order, new ArrayList<>(hiddenFound.keySet()), cols, dockCards.size(), MAX_DOCK, Math.max(0, focus));
+        appsEdit = new AppsEdit(order, new ArrayList<>(hiddenFound.keySet()), cols, dockCards.size(), GamesTile.max(dockPackages(), MAX_DOCK), Math.max(0, focus));
         editHint.setText(S.tv(AppsEdit.HINT));
         paintEditChrome();
         editHint.setVisibility(View.VISIBLE);
@@ -4524,7 +4606,7 @@ public class MainActivity extends Activity {
         List<String> row = null;
         if (!e.toFavourites().isEmpty()) {   // at the end of the favourites, as many as they have room for
             row = dockPackages();
-            for (String p : e.toFavourites()) if (!row.contains(p) && row.size() < MAX_DOCK) row.add(p);
+            for (String p : e.toFavourites()) if (!row.contains(p) && (GamesTile.is(p) || row.size() < GamesTile.max(row, MAX_DOCK))) row.add(p);
         }
         focusPkgAfter = at;
         relightOwed = false;   // built from the save
@@ -4647,6 +4729,7 @@ public class MainActivity extends Activity {
     private String appLabel(String pkg, Map<String, String> given) {
         View c = cardByPkg.get(pkg);
         if (c != null && c.getTag() instanceof App) return ((App) c.getTag()).label;
+        if (GamesTile.is(pkg)) return S.t("الألعاب");
         ResolveInfo ri = hiddenFound.get(pkg);
         return ri != null ? AppNames.label(this, ri, given) : pkg;
     }
@@ -4654,6 +4737,7 @@ public class MainActivity extends Activity {
     /** An app hidden before the mode has no tile yet: it gets one, the same as the grid's. */
     private boolean ensureTile(String pkg) {
         if (cardByPkg.containsKey(pkg)) return true;
+        if (GamesTile.is(pkg)) { tile(gamesApp(), false); return true; }
         ResolveInfo ri = hiddenFound.get(pkg);
         if (ri == null) return false;
         tile(appOf(ri, getPackageManager(), AppNames.given(this)), false);   // not in a row yet: syncGrid places it
@@ -4809,9 +4893,13 @@ public class MainActivity extends Activity {
     /** Only installed apps are kept, so the dock never holds a removed app's slot. */
     private void saveDock(List<String> dock, String focusPkg) {
         List<String> installed = new ArrayList<>();
-        for (String p : dock) if (isInstalled(p) || InputFav.isInput(p)) installed.add(p);   // a favourite input stays (InputFav)
+        for (String p : dock) if (isInstalled(p) || InputFav.isInput(p) || GamesTile.is(p)) installed.add(p);   // a favourite input stays (InputFav), and «الألعاب»
         String dockNow = android.text.TextUtils.join(",", installed);
-        if (!dockNow.equals(prefs().getString("dock", null))) prefs().edit().putString("dock", dockNow).apply();   // P6: written when it changed, not at every build
+        if (!dockNow.equals(prefs().getString("dock", null)) || !Dock.gamesPlaced(this)) {   // P6: written when it changed, not at every build
+            android.content.SharedPreferences.Editor e = prefs().edit();
+            Dock.putRow(this, e, installed);
+            e.apply();
+        }
         dockApps = installed.toArray(new String[0]);
         focusPkgAfter = focusPkg;
         buildApps();
@@ -4831,13 +4919,13 @@ public class MainActivity extends Activity {
     private void showAppMenuNow(View anchor, String pkg, boolean inDock) {
         List<String> dock = dockPackages();
         int i = dock.indexOf(pkg);
-        boolean kids = Parental.state(this).kids;
+        boolean kids = Parental.state(this).kids, games = GamesTile.is(pkg);   // «الألعاب» is no app: no details, lock (it has the settings' own), store or icon
         AppOptions.Spec o = new AppOptions.Spec();
         if (!kids) {
             if (simpleApps > 0) o.allApps = this::openAllApps;   // «الوضع البسيط»: the way to the others
             else o.move = () -> { if (inDock) beginEdit(pkg); else beginAppsEdit(pkg); };
             o.hide = () -> {
-                if (inDock && dock.size() <= MIN_DOCK) { toast(S.t("المفضلة لا تقل عن %s", arabicDigits(String.valueOf(MIN_DOCK)))); return; }
+                if (inDock && !games && dock.size() <= MIN_DOCK) { toast(S.t("المفضلة لا تقل عن %s", arabicDigits(String.valueOf(MIN_DOCK)))); return; }
                 if (inDock) { dock.remove(pkg); saveDock(dock, dock.isEmpty() ? null : dock.get(Math.max(0, i - 1))); }
                 Dock.hideOrShow(this, Collections.singletonList(pkg), true);   // back from «تعديل التطبيقات» ← «المخفية»
                 toast(S.t("اختفى. ترجّعه من التطبيقات المخفية في الإعدادات"));   // 4.3.4: the old line named a button the menu does not have
@@ -4845,7 +4933,7 @@ public class MainActivity extends Activity {
         }
         ParentalPolicy.State family = Parental.state(this);
         o.locked = family.locked.contains(pkg);
-        o.lock = () -> {
+        if (!games) o.lock = () -> {
             if (!Parental.state(this).pinSet) {   // no PIN yet: the family lock's own page sets one first
                 launchGuarded(ParentalPolicy.PARENTAL_SCREEN, new Intent(this, ParentalActivity.class), "الرقابة الأبوية");
                 return;
@@ -4863,10 +4951,10 @@ public class MainActivity extends Activity {
         o.favouriteNow = inDock;
         o.favourite = () -> {
             if (inDock) {
-                if (dock.size() <= MIN_DOCK) { toast(S.t("المفضلة لا تقل عن %s", arabicDigits(String.valueOf(MIN_DOCK)))); return; }
+                if (!games && dock.size() <= MIN_DOCK) { toast(S.t("المفضلة لا تقل عن %s", arabicDigits(String.valueOf(MIN_DOCK)))); return; }
                 dock.remove(pkg);
                 saveDock(dock, dock.get(Math.max(0, i - 1)));
-            } else if (dock.size() >= MAX_DOCK) {
+            } else if (!games && dock.size() >= GamesTile.max(dock, MAX_DOCK)) {
                 toast(S.t("%s كحد أقصى", arabicDigits(String.valueOf(MAX_DOCK))));   // the 11th is refused with its hint (the tray holds ten at most)
             } else {
                 dock.add(pkg);
@@ -4874,14 +4962,14 @@ public class MainActivity extends Activity {
             }
         };
         Intent details = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", pkg, null));
-        o.info = () -> guarded(ParentalPolicy.MENU_APP, pkg, AppActions.DETAILS, () -> launch(details));
-        if (!kids && AppStore.canUninstall(this, pkg)) {   // «إلغاء التثبيت»: Android's own question (never for a system app, ours, or in kids mode); the family PIN first when it asks
+        if (!games) o.info = () -> guarded(ParentalPolicy.MENU_APP, pkg, AppActions.DETAILS, () -> launch(details));
+        if (!kids && !games && AppStore.canUninstall(this, pkg)) {   // «إلغاء التثبيت»: Android's own question (never for a system app, ours, or in kids mode); the family PIN first when it asks
             Intent del = new Intent(Intent.ACTION_DELETE, Uri.fromParts("package", pkg, null)).putExtra(Intent.EXTRA_RETURN_RESULT, false);
             o.uninstall = () -> guarded(ParentalPolicy.MENU_APP, pkg, S.t("إلغاء التثبيت"), () -> launch(del));
         }
-        Intent shop = AppStore.storeIntent(this, pkg);
+        Intent shop = games ? null : AppStore.storeIntent(this, pkg);
         if (!kids && shop != null) o.store = () -> guarded(ParentalPolicy.MENU_APP, pkg, S.t("صفحته في المتجر"), () -> launch(shop));
-        if (!kids && glassWay()) o.icon = () -> editIcon(pkg);   // 4.5 «تغيير الأيقونة»: the glass bar's icons only
+        if (!kids && !games && glassWay()) o.icon = () -> editIcon(pkg);   // 4.5 «تغيير الأيقونة»: the glass bar's icons only
         if (appOptions != null) appOptions.dismiss();
         appOptions = AppOptions.show(this, anchor, inDock ? 1.12f : 1.1f, homeGlass(), font("sans-serif-medium"), o);
     }
@@ -6341,6 +6429,7 @@ public class MainActivity extends Activity {
         boolean couchNow = couch != null;
         boolean gearNew = couchNow != appsCouch;   // the layout turned «كنبة» (or left it): «الإعدادات» joins the row's end (or leaves it)
         appsCouch = couchNow;
+        gearNew |= gamesTurned();   // «الألعاب» came to the row or left it
         float kNow = FavBar.glassK(cfg.glassSize);
         int rowsNow = FavBar.glassRowsFit(getResources().getDisplayMetrics().heightPixels, kNow, FavBar.glassRows(cfg.glassRows));   // as many as fit at this size
         boolean glassNew = FavBar.GLASS.equals(wayNow) && wayNow.equals(appsLook) && (kNow != glassK || rowsNow != glassRowsN);   // 4.5 «زجاجي»: another size or rows
@@ -7975,7 +8064,20 @@ public class MainActivity extends Activity {
             }
         }
         @Override protected void onScrollChanged(int l, int t, int ol, int ot) { super.onScrollChanged(l, t, ol, ot); wholeOnly(); }
-        @Override protected void onLayout(boolean changed, int l, int t, int r, int b) { super.onLayout(changed, l, t, r, b); wholeOnly(); }
+        @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
+            boolean first = !isLaidOut();
+            super.onLayout(changed, l, t, r, b);
+            // R-1071: Android turns the first place round in Arabic even after it went to the focused tile (HorizontalScrollView.onLayout): with more tiles than
+            // the tray shows, a home whose apps came before its first layout opened at the row's end, its first app out of view under the focus
+            View f = first && Dir.rtl() ? findFocus() : null;
+            if (f != null && f != this) {
+                android.graphics.Rect at = new android.graphics.Rect();
+                f.getDrawingRect(at);
+                offsetDescendantRectToMyCoords(f, at);
+                scrollBy(computeScrollDeltaToGetChildRectOnScreen(at), 0);
+            }
+            wholeOnly();
+        }
         @Override protected int computeScrollDeltaToGetChildRectOnScreen(android.graphics.Rect r) {
             if (getChildCount() == 0) return 0;
             return FavBar.scrollDelta(r.left, r.right, getScrollX(), getWidth(), bar(FavBar.PAD_SIDE), getChildAt(0).getWidth());

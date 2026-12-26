@@ -1,49 +1,101 @@
 package sa.urtv.home;
 
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+
+/** The one page of «مركز التحكم» (4.4): which block stands where, an older version's arrangement read into it, and the D-pad's arithmetic */
 public final class ControlShapeRun {
     static int failed;
     static void check(String name, boolean ok) { System.out.println((ok ? "PASS " : "FAIL ") + name); if (!ok) failed++; }
+    static Set<String> set(String... k) { return new LinkedHashSet<>(Arrays.asList(k)); }
+    static String j(Collection<String> l) { return String.join(",", l); }
 
     public static void main(String[] a) {
-        check("no choice (a TV as it is today), or any word but «عريض»: the tall panel; «عريض» the wide page", !ControlShape.isWide(null) && !ControlShape.isWide("") && !ControlShape.isWide("tall") && !ControlShape.isWide("x") && ControlShape.isWide("wide"));
-        int[][] screens = {{1920, 1080}, {1280, 720}, {3840, 2160}, {1366, 768}, {960, 540}};
-        for (int[] s : screens) for (boolean wide : new boolean[] {true, false}) {
-            int[] z = ControlShape.size(s[0], s[1], wide);
-            boolean fits = z[0] > 0 && z[1] > 0 && z[0] <= s[0] && z[1] <= s[1];
-            if (wide) fits &= z[0] * 100 <= s[0] * 80 && z[1] * 100 <= s[1] * 85 && z[0] >= s[0] / 2;   // a page in the middle, clear of the edges, not a sliver
-            else fits &= z[1] <= s[1] * 91 / 100 && z[0] * 1920 <= s[0] * 561 + 1919;   // the safe area; 560 of 1920
-            check((wide ? "wide " : "tall ") + s[0] + "x" + s[1] + " fits the screen: " + z[0] + "x" + z[1], fits);
+        Set<String> all = new LinkedHashSet<>(Arrays.asList(ControlShape.BIG));
+        all.addAll(Arrays.asList(ControlShape.SMALL));
+        Set<String> none = set();
+        List<String> own = ControlShape.order("", "");
+        check("nothing saved: the approved picture, four big and eight small, in its order",
+                j(ControlShape.bigs(own, none, all)).equals("games,matches,saver,settings") && j(ControlShape.first(own, none, all)).equals("net,sound,bluetooth,sleep,speed,city,tv,off"));
+        check("…and the rest on the second page", j(ControlShape.rest(own, none, all)).equals("adhan,mirror,restart,apps") && ControlShape.away(own, none, all).isEmpty());
+        Set<String> noBluetooth = new LinkedHashSet<>(all);
+        noBluetooth.remove("bluetooth");
+        check("a TV without Bluetooth: the next one takes its place, never a hole", j(ControlShape.first(own, none, noBluetooth)).equals("net,sound,sleep,speed,city,tv,off,adhan"));
+        Set<String> noSaver = new LinkedHashSet<>(all);
+        noSaver.removeAll(set("games", "saver", "settings", "city"));
+        check("the screensaver app is not here: the big line is the matches alone", j(ControlShape.bigs(own, none, noSaver)).equals("matches"));
+
+        // ---- what a version before this page left behind
+        check("the old panel saved in its own order (nobody moved anything): the picture's order",
+                ControlShape.order("", "net,sound,speed,games,city,adhan,tv,restart,apps,saver,black").equals(own) && ControlShape.order(null, ControlShape.OLD_DEFAULT).equals(own) && ControlShape.order("", "net,speed,tv,apps").equals(own));
+        List<String> theirs = ControlShape.order("", "tv,games,sound,net,saver,speed,city,adhan,restart,apps");
+        check("rows the person had moved keep their order in the rows' places; the round buttons and the big blocks stay where they are: " + j(theirs),
+                j(ControlShape.first(theirs, none, all)).equals("tv,sound,bluetooth,sleep,net,speed,city,off") && j(ControlShape.bigs(theirs, none, all)).equals("games,matches,saver,settings"));
+        check("…nothing is lost and nothing is there twice", new HashSet<>(theirs).equals(all) && theirs.size() == all.size());
+        check("an old list with keys of no block now («ours», «black») or broken words: read without them", new HashSet<>(ControlShape.order("", "ours,tv,black,,x,net")).equals(all));
+        Set<String> off = ControlShape.hidden("", "saver,apps,restart,speed,bluetooth,games");
+        check("what the person hid stays hidden, a round button and the games too: " + j(off), off.containsAll(set("speed", "bluetooth", "games", "apps", "restart")));
+        check("«شاشة التوقف» was off from the start in the old panel, so an old list says nothing about it: its block is there", !off.contains("saver"));
+        check("…but hidden on this page it stays hidden", ControlShape.hidden("games,matches", "saver").contains("saver"));
+        check("«الإعدادات» can never be hidden", !ControlShape.hidden("", "settings").contains("settings") && !ControlShape.hidden("games", "settings").contains("settings"));
+        check("a hidden one is on the second page to be brought back, and on neither page as a working block",
+                j(ControlShape.away(own, set("speed", "games"), all)).equals("games,speed") && !ControlShape.first(own, set("speed", "games"), all).contains("speed") && !ControlShape.rest(own, set("speed", "games"), all).contains("speed"));
+
+        // ---- this page's own list
+        List<String> moved = ControlShape.swapped(own, "net", "tv");
+        check("moving changes places with one other and nothing else", j(ControlShape.first(moved, none, all)).equals("tv,sound,bluetooth,sleep,speed,city,net,off") && ControlShape.swapped(moved, "net", "tv").equals(own));
+        check("saved and read again: the same", ControlShape.order(j(moved), "tv,net").equals(moved));
+        check("a block newer than the saved list comes after the ones they placed", ControlShape.order("settings,games,net", "").indexOf("sound") > ControlShape.order("settings,games,net", "").indexOf("net") && ControlShape.order("settings,games,net", "").size() == all.size());
+
+        // ---- the lines
+        StringBuilder b = new StringBuilder();
+        for (int n = 0; n <= 16; n++) b.append(Arrays.toString(ControlShape.lines(n)));
+        check("the small blocks: four to a line at most, the lines within one of each other: " + b, Arrays.equals(ControlShape.lines(8), new int[] {4, 4}) && Arrays.equals(ControlShape.lines(7), new int[] {4, 3})
+                && Arrays.equals(ControlShape.lines(5), new int[] {3, 2}) && Arrays.equals(ControlShape.lines(4), new int[] {4}) && ControlShape.lines(0).length == 0 && ControlShape.lines(16).length == 4);
+        boolean fills = true;
+        for (float[] w : new float[][] {{1.55f, 1, 1, 1}, {1, 1, 1}, {1.55f, 1}, {1}, {1, 1, 1, 1}}) {
+            int[][] at = ControlShape.across(w, 1728, 24);
+            fills &= at[0][0] == 0 && at[at.length - 1][0] + at[at.length - 1][1] == 1728;
+            for (int i = 1; i < at.length; i++) fills &= at[i][0] == at[i - 1][0] + at[i - 1][1] + 24 && at[i][1] >= 200;
         }
-        // the grid: 7 rows, wide, LTR then RTL
-        int n = 7;
-        for (boolean rtl : new boolean[] {false, true}) {
-            int[] r0 = ControlShape.go(0, n, true, rtl), r1 = ControlShape.go(1, n, true, rtl), r6 = ControlShape.go(6, n, true, rtl), r5 = ControlShape.go(5, n, true, rtl);
-            check("wide " + (rtl ? "RTL" : "LTR") + ": the first of a pair is at the start side, the other is one key away the other way", (rtl ? r0[1] == 1 && r0[0] == ControlShape.STAY && r1[0] == 0 : r0[0] == 1 && r0[1] == ControlShape.STAY && r1[1] == 0));
-            check("wide " + (rtl ? "RTL" : "LTR") + ": up from the first line is the toggles, down moves a line, an odd last line is reached from both cells above", r0[2] == ControlShape.ABOVE && r1[2] == ControlShape.ABOVE && r0[3] == 2 && r5[3] == 6 && go(4, n, rtl)[3] == 6 && r6[2] == 4 && r6[3] == ControlShape.STAY);
+        check("a line closes up: whatever is missing, the ones left fill it from edge to edge with the same gap", fills);
+        int[][] big = ControlShape.across(new float[] {1.55f, 1, 1, 1}, 1728, 24);
+        check("the picture's widths: the games 564, the others 364", big[0][1] == 564 && big[1][1] == 364 && big[3][1] == 364);
+
+        // ---- the D-pad
+        boolean reach = true;
+        for (int bigs = 1; bigs <= 4; bigs++) for (int n = 1; n <= 8; n++) {   // every block of every size of page is reached from the first with the arrows
+            java.util.List<int[][]> lines = new java.util.ArrayList<>();
+            float[] w = new float[bigs];
+            for (int i = 0; i < bigs; i++) w[i] = i == 0 ? 1.55f : 1f;
+            lines.add(ControlShape.across(w, 1728, 24));
+            for (int c : ControlShape.lines(n)) { float[] s = new float[c]; Arrays.fill(s, 1f); lines.add(ControlShape.across(s, 1728, 24)); }
+            lines.add(new int[][] {{1500, 228}});   // «المزيد»
+            Set<String> seen = new HashSet<>();
+            java.util.ArrayDeque<int[]> q = new java.util.ArrayDeque<>();
+            q.add(new int[] {0, 0});
+            while (!q.isEmpty()) {
+                int[] p = q.poll();
+                if (!seen.add(p[0] + ":" + p[1])) continue;
+                int[][] line = lines.get(p[0]);
+                if (p[1] > 0) q.add(new int[] {p[0], p[1] - 1});
+                if (p[1] < line.length - 1) q.add(new int[] {p[0], p[1] + 1});
+                if (p[0] > 0) q.add(new int[] {p[0] - 1, ControlShape.near(line[p[1]], lines.get(p[0] - 1))});
+                if (p[0] < lines.size() - 1) q.add(new int[] {p[0] + 1, ControlShape.near(line[p[1]], lines.get(p[0] + 1))});
+            }
+            int count = 0;
+            for (int[][] l : lines) count += l.length;
+            reach &= seen.size() == count;
         }
-        int[] t3 = ControlShape.go(3, 6, false, false);
-        check("tall: one to a line, left and right stay, up and down by one, no wrapping", t3[0] == ControlShape.STAY && t3[1] == ControlShape.STAY && t3[2] == 2 && t3[3] == 4 && ControlShape.go(0, 6, false, true)[2] == ControlShape.ABOVE && ControlShape.go(5, 6, false, true)[3] == ControlShape.STAY);
-        boolean reach = true;   // every row is reachable by DOWN/RIGHT from the first, for 1..8 rows
-        for (int rows = 1; rows <= 8 && reach; rows++) {
-            boolean[] seen = new boolean[rows];
-            java.util.ArrayDeque<Integer> q = new java.util.ArrayDeque<>();
-            q.add(0); seen[0] = true;
-            while (!q.isEmpty()) { int i = q.poll(); for (int d : ControlShape.go(i, rows, true, false)) if (d >= 0 && !seen[d]) { seen[d] = true; q.add(d); } }
-            for (boolean s : seen) reach &= s;
-        }
-        check("every row is reachable from the first with the D-pad, for 1 to 8 rows", reach);
-        // 4.4 the TV's font at 1.3: names of the tall panel's rows were cut
-        boolean same = ControlShape.grow(1f, false) == 1f && ControlShape.grow(0.85f, false) == 1f && ControlShape.grow(1.3f, true) == 1f;
-        check("the normal font, a smaller one and the wide page: the panel is as it was", same);
-        boolean room = true;
-        for (int[] s : screens) for (float f : new float[] {1.15f, 1.3f, 1.5f, 2f}) {
-            int w = Math.round(ControlShape.size(s[0], s[1], false)[0] * ControlShape.grow(f, false));
-            room &= w <= s[0] / 2 + 1 && (f > 1.5f || w >= ControlShape.size(s[0], s[1], false)[0] * f - 1);
-        }
-        check("a large font: the tall panel is as much wider as its words, never over half the screen", room);
+        check("every block is reached from the first one with the arrows, for 1 to 4 big and 1 to 8 small", reach);
+        int[][] four = ControlShape.across(new float[] {1, 1, 1, 1}, 1728, 24);
+        check("down from the games is the first small block, down from the settings the last", ControlShape.near(big[0], four) == 0 && ControlShape.near(big[3], four) == 3);
+        check("the adhan comes up beside the title in its last hour, not before and not after it", ControlShape.adhanNear(3_600_000, 1) && !ControlShape.adhanNear(3_600_000 + 5, 1) && !ControlShape.adhanNear(5, 5) && !ControlShape.adhanNear(0, 5));
         System.out.println(failed == 0 ? "ALL PASS" : "FAILED " + failed);
         if (failed != 0) System.exit(1);
     }
-
-    static int[] go(int i, int n, boolean rtl) { return ControlShape.go(i, n, true, rtl); }
 }

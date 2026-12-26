@@ -16,7 +16,7 @@ public final class BackupRun {
         Map<String, Map<String, ?>> all = new LinkedHashMap<>();
         all.put(BackupRule.HOME, map("phone_message", false, "phone_message_over_apps", false));
         all.put(BackupRule.ADHAN, map("reciter", "afasy", "station", 3, "station_order", 2, "surah", 18));
-        all.put(BackupRule.CONTROL, map("rows", "games,net", "off", "speed", "known", "apps", "layout", "tall", "sound_t", 5L));
+        all.put(BackupRule.CONTROL, map("blocks", "net,games", "rows", "games,net", "off", "speed", "known", "apps", "layout", "tall", "sound_t", 5L));
         String duas = "[{\"id\":1,\"name\":\"" + new String(new char[9000]).replace('\0', 'x') + "\"}]";
         all.put(BackupRule.DUAS, map("items", duas));
         all.put(BackupRule.GAMES, map("sound", false, "night", 1, "chips_missing-word", "a=1", "packMode_quiz-a", 1, "names_teams", "x"));

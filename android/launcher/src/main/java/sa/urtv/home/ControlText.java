@@ -38,9 +38,9 @@ final class ControlText {
         "android.settings.BLUETOOTH_SETTINGS",
         "com.google.android.intent.action.CONNECT_INPUT",
     };
-    static final String BLUETOOTH = S.n("البلوتوث");
+    static final String BLUETOOTH = S.n("بلوتوث");
     /** the one line under the tile's name */
-    static final String BLUETOOTH_HINT = S.n("الريموت والملحقات");
+    static final String BLUETOOTH_HINT = S.n("سماعة وريموت");
 
     /**
      * «إدارة التطبيقات» (based on PR #18 by alihaydaralmossa22-png): the TV's own screen for its apps (remove, stop, permissions), the first of these the TV can
@@ -57,6 +57,27 @@ final class ControlText {
     /** 4.3.3 «الأذان والإقامة»: the row's name, and its line until the next prayer's times are known */
     static final String ADHAN = S.n("الأذان والإقامة");
     static final String ADHAN_HINT = S.n("اضغط اختيار لتسمع المؤذن");
+
+    /** the game to name on «المباريات»: the first of these kick-offs (ms) still ahead and before the end of this evening (4 in the morning); -1 when there is none */
+    static int today(long[] kickOffs, long now, java.util.TimeZone zone) {
+        java.util.Calendar end = java.util.Calendar.getInstance(zone, Locale.ROOT);
+        end.setTimeInMillis(now);
+        if (end.get(java.util.Calendar.HOUR_OF_DAY) >= 4) end.add(java.util.Calendar.DAY_OF_MONTH, 1);
+        end.set(java.util.Calendar.HOUR_OF_DAY, 4);
+        end.set(java.util.Calendar.MINUTE, 0);
+        end.set(java.util.Calendar.SECOND, 0);
+        int best = -1;
+        for (int i = 0; i < kickOffs.length; i++) if (kickOffs[i] > now && kickOffs[i] < end.getTimeInMillis() && (best < 0 || kickOffs[i] < kickOffs[best])) best = i;
+        return best;
+    }
+
+    /** «الليلة» for a kick-off from 6 in the evening on, «اليوم» before it */
+    static boolean night(long at, java.util.TimeZone zone) {
+        java.util.Calendar c = java.util.Calendar.getInstance(zone, Locale.ROOT);
+        c.setTimeInMillis(at);
+        int h = c.get(java.util.Calendar.HOUR_OF_DAY);
+        return h >= 18 || h < 4;
+    }
 
     private static final String[] PRAYERS = {S.n("الفجر"), S.n("الظهر"), S.n("العصر"), S.n("المغرب"), S.n("العشاء")};
 
