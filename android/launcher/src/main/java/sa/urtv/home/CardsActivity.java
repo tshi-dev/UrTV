@@ -94,6 +94,7 @@ public class CardsActivity extends MiniPage {
         root.addView(foot, f);
         place = Math.max(0, Math.min(CardsPlan.PLACES - 1, getIntent().getIntExtra(PLACE, 0)));
         take(cfg);
+        places[place].setFocusedByDefault(true);   // R-1062: a view that is not in its window yet refuses the focus on Android 13 and newer (it takes itself for a touch screen): the window's own first focus then went to the first place, whichever card was held
         places[place].requestFocus();
         final Context app = getApplicationContext();
         io.execute(() -> {
@@ -121,11 +122,17 @@ public class CardsActivity extends MiniPage {
         cfg = now;
         all = CardsPlan.list(cfg.panels());
         shown = CardsPlan.list(HomeCardChoice.withoutParts(cfg.panels(), parts()));
+        which();
+        fill();
+    }
+
+    private void which() {
         under.setText(HomeCardChoice.partOffIn(cfg.fragment, "cards") ? S.t("البطاقات موقفة من أجزاء UrTV، وتظهر إذا شغّلتها")
                 : couch() && CouchPlan.NONE.equals(cfg.cardsPlace) ? S.t("شاشتك الآن بدون بطاقات، وإذا اخترت بطاقة ترجع")
                 : couch() && CouchPlan.ONE.equals(cfg.cardsPlace) ? S.t("اختر مكاناً، ثم اختر بطاقته. الأول هو البطاقة الكبيرة")
+                : "football".equals(cfg.homeLayout) ? S.t("واجهتك الآن كرة القدم، وبطاقاتك تظهر في الواجهات الثانية")
+                : getIntent().hasExtra(PLACE) ? S.t("هذا المكان %s من شاشتك، اختر بطاقته من تحت", Digits.of(String.valueOf(place + 1)))   // from the card itself: which one is being changed
                 : S.t("اختر مكاناً، ثم اختر بطاقته"));
-        fill();
     }
 
     /** the places and the cards of the tab, as they are now; the focus stays on its card */
@@ -155,7 +162,7 @@ public class CardsActivity extends MiniPage {
         View f = getCurrentFocus();
         Card c = f instanceof Card ? (Card) f : null;
         boolean mine = c != null && c.kind != null && place < shown.size() && c.kind.equals(shown.get(place));
-        foot.setText(c != null && c.at >= 0 ? S.t("اختيار يفتح البطاقات، وعلى شاشتك طوّل الضغط على البطاقة وحرّكها")
+        foot.setText(c != null && c.at >= 0 ? !couch() ? S.t("اختيار يفتح البطاقات، وعلى شاشتك طوّل الضغط على البطاقة وبدّلها") : S.t("اختيار يفتح البطاقات، وعلى شاشتك طوّل الضغط على البطاقة وحرّكها")
                 : c != null && COUNTDOWN.equals(c.kind) ? S.t("اختيار يفتحها: تاريخك أنت، أو أقرب المناسبات")
                 : mine ? S.t("هذي في مكانها، واختيار يشيلها")
                 : c != null && c.example ? S.t("هذا مثال، وعلى شاشتك تطلع بياناتك أنت")
@@ -393,7 +400,7 @@ public class CardsActivity extends MiniPage {
 
         @Override protected void onFocusChanged(boolean has, int dir, android.graphics.Rect from) {
             super.onFocusChanged(has, dir, from);
-            if (has && at >= 0 && at != place) { place = at; for (Card c : places) { c.setSelected(c.at == place); c.invalidate(); } }
+            if (has && at >= 0 && at != place) { place = at; which(); for (Card c : places) { c.setSelected(c.at == place); c.invalidate(); } }
             animate().scaleX(has ? GROW : 1f).scaleY(has ? GROW : 1f).setDuration(120).start();
             setElevation(has ? px(16) : 0);
             if (has) { hint(); if (at < 0) requestRectangleOnScreen(new android.graphics.Rect(0, -px(AIR), getWidth(), getHeight() + px(AIR))); }
