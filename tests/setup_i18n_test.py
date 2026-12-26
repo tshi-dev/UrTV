@@ -67,7 +67,11 @@ mea, twk = (D / "SetupMeasure.java").read_text(encoding="utf-8"), (D / "SetupTwe
 every = lit(re.search(r"QUICK = (.*?);", mea).group(1)) + lit(re.search(r"ENOUGH_SPACE = (.*?);\n", twk).group(1)) + lit(re.search(r"HOME_KEY_TRY = (.*?);\n", eng).group(1))
 check("R-1041: the lines every setup shows are in the table, with no number and no bracket", len(every) == 4 and all(w in words for w in every) and not re.search(r"[0-9()]|ميغابايت", " ".join(every)), every)
 check("R-1041: ... and an English screen shows no Arabic line of the run", "m.doing = lines.isEmpty() ? \"\" : digits(doing(" in act and "S.en() && said.matches(" in part(act, "    private static String doing(String line)"))
-tests_home = [part(eng, "    boolean homeKeyOpensOurs() throws"), part(run, "    static SetupEngine.Result report(Context c) throws")]
-check("R-1041: the try of the Home button is said, and can be read, before the TV's settings open", all(0 < t.index("HOME_KEY_TRY") < t.index("HOME_KEY_SAID_MS") < t.index(go) for t, go in zip(tests_home, ("SETTINGS", "new SetupReport(")))
-      and int(re.search(r"HOME_KEY_SAID_MS = (\d+)", eng).group(1)) >= 2500)
+protect = lit(re.search(r"PROTECT_LINE = (.*?);\n", (D / "SetupInstall.java").read_text(encoding="utf-8")).group(1))
+check("R-1041: ... but the line that asks the person for something (Play Protect) is in the table", len(protect) == 1 and protect[0] in words)
+rep, say = part(run, "    static SetupEngine.Result report(Context c) throws"), part(eng, "    private void sayHomeKeyTry() throws")
+kept = eng[eng.index("if (KEEP_STOCK_ON) {   // ours holds Home"):]
+check("R-1041: the try of the Home button is said, and can be read, while the setup's page is still in front: before the switch presses Home, before the watch is tried, before the report",
+      0 < say.index("out.line(HOME_KEY_TRY)") < say.index("HOME_KEY_SAID_MS") and 0 < rep.index("HOME_KEY_TRY") < rep.index("HOME_KEY_SAID_MS") < rep.index("new SetupReport(")
+      and kept.index("sayHomeKeyTry();") < kept.index("KEYCODE_HOME") and eng.index("if (watchOk) sayHomeKeyTry();") < eng.index("if (watchOk && boundWithin(") and int(re.search(r"HOME_KEY_SAID_MS = (\d+)", eng).group(1)) >= 2500)
 sys.exit(1 if failed else 0)

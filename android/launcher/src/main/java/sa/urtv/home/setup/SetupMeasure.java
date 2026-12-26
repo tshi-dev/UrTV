@@ -158,7 +158,7 @@ final class SetupMeasure {
         store.put(KINDS, k.toString());
         String row = row(label, text);
         String[] c = row.split("\\|");
-        return done("قِسنا الذاكرة " + (label.startsWith("before") ? "قبل" : "بعد") + " الإعداد" + (restarted ? " بعد إعادة التشغيل" : " (" + NO_RESTART + ")") + ": " + c[2].trim() + " ميغابايت فاضية.");
+        return new SetupEngine.Result(SetupEngine.Status.DONE, "قِسنا الذاكرة " + (label.startsWith("before") ? "قبل" : "بعد") + " الإعداد" + (restarted ? " بعد إعادة التشغيل" : " (" + NO_RESTART + ")") + ": " + c[2].trim() + " ميغابايت فاضية.");
     }
 
     /** The line with each heavy command (dumpsys, top, pm, device_config) under toybox's timeout: killed after COMMAND_LIMIT_S, the rest goes on. */
