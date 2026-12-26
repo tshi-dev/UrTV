@@ -117,10 +117,10 @@ def walked():
     time.sleep(3)
 
     def here():
-        ns = nodes()
+        ns, h = nodes(), screen()[1]
         at = lit(ns)
         # the line over the tile and nothing else: on the football home the page of the cards (a WebView) says «شاشة تلفزيونك» as its own name, over every tile
-        over = [n for n in ns if n["text"] in names and "WebView" not in n["class"] and at and n["box"][3] <= at["box"][1] + 8 and n["box"][0] < at["box"][2] and n["box"][2] > at["box"][0]]
+        over = [n for n in ns if n["text"] in names and "WebView" not in n["class"] and at and 0 <= at["box"][1] + 8 - n["box"][3] <= h // 8]   # (just over the row: the home keeps the name at the row's start, the round icons under or over the tile)
         if not at or not over:
             return None, None
         return names[min(over, key=lambda n: abs(n["box"][3] - at["box"][1]))["text"]], at["box"]
