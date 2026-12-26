@@ -101,12 +101,12 @@ public class MatchesActivity extends Activity {
         // 4.4 QA-12: the freshest copy of the page (a question to the screensaver and, when it carries a newer one, a file copy) is found on a thread;
         // the page loads when it is here, over the ground the screen already shows (the window and the web view are in the page's own ground colour)
         // R-976: the teams and leagues are asked for there too, not taken from the home's last answer: one changed a moment ago is on the page at its first opening
-        final String look = (dark ? "&pagedark=1" : "") + "&pageglass=1";   // «صفحات الأسهم والمباريات داكنة»: the page in its dark theme
+        final String look = HomeCardChoice.openAt(view) + (dark ? "&pagedark=1" : "") + "&pageglass=1";   // «صفحات الأسهم والمباريات داكنة»: the page in its dark theme
         new Thread(() -> {
             HomeFollows.sync(syncApp);   // 4.3.3 what the home kept while the screensaver could not take it goes to it first (R-963: beside the reading, a follow handed over between the two was in neither list)
             ConfigSnapshot.expire();
             String frag = HomeFollows.fragment(syncApp, ConfigSnapshot.read(syncApp).fragment);   // what the home still keeps joins the page's lists
-            final String url = HomePage.fresh(syncApp, HomeCardChoice.matchesUrl(frag, event) + HomeCardChoice.openAt(view) + look);
+            final String url = HomePage.fresh(syncApp, HomeCardChoice.matchesUrl(frag, event) + look);
             runOnUiThread(() -> { if (web != null && !isDestroyed()) { page = url; web.loadUrl(ScreenFit.page(web, url)); } });
         }, "matches-page").start();
         web.requestFocus();
