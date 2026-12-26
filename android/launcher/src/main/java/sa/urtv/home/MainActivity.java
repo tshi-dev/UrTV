@@ -2197,6 +2197,12 @@ public class MainActivity extends Activity {
             for (int x = 0; x < gw; x++) { edge[k++] = glyph.getPixel(x, 0); edge[k++] = glyph.getPixel(x, gh - 1); }
             for (int y = 0; y < gh; y++) { edge[k++] = glyph.getPixel(0, y); edge[k++] = glyph.getPixel(gw - 1, y); }
             int bg = TileArt.edgeColour(edge);
+            if (bg != 0) {   // R-1061: separate pieces that reach the edge: its colour would swallow them
+                int[] px = new int[gw * gh];
+                glyph.getPixels(px, 0, gw, 0, 0, gw, gh);
+                int own = TileArt.ground(px, gw, gh);
+                if (own != 0) bg = own;
+            }
             if (bg == 0) {
                 double lum = 0; int n = 0, all = 0;
                 int step = Math.max(1, Math.min(gw, gh) / 24);
@@ -7121,8 +7127,25 @@ public class MainActivity extends Activity {
         if (iw <= 0 || ih <= 0) return d;
         boolean whole = banner && BannerFit.contain(iw, ih, w, h);   // 4.4 beta 4: a banner of another shape is shown whole, not cut by the tile's fill
         float f = whole ? Math.min(w / (float) iw, h / (float) ih) : banner ? Math.max(w / (float) iw, h / (float) ih) : Math.min(h / (float) iw, h / (float) ih);
-        if (f >= 1f && !whole) return d;
         try {
+            if (banner && !whole) {   // R-1061: a small emblem on one flat colour: drawn as large as an icon is, its own ground going on round it
+                Bitmap s = Bitmap.createBitmap(160, 90, Bitmap.Config.ARGB_8888);
+                d.setBounds(0, 0, 160, 90);
+                d.draw(new Canvas(s));
+                int[] px = new int[160 * 90];
+                s.getPixels(px, 0, 160, 0, 0, 160, 90);
+                s.recycle();
+                float[] at = TileArt.emblem(px, 160, 90);
+                if (at != null) {
+                    Bitmap bm = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                    bm.eraseColor(px[0]);
+                    float full = 1 / at[2];
+                    d.setBounds(Math.round(-at[0] * full * w), Math.round(-at[1] * full * h), Math.round((1 - at[0]) * full * w), Math.round((1 - at[1]) * full * h));
+                    d.draw(new Canvas(bm));
+                    return new BitmapDrawable(getResources(), bm);
+                }
+            }
+            if (f >= 1f && !whole) return d;
             int bw = banner ? w : Math.max(1, Math.round(iw * f)), bh = banner ? h : Math.max(1, Math.round(ih * f));   // a whole banner: 16:9, the picture in its middle
             Bitmap bm = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888);
             Canvas c = new Canvas(bm);

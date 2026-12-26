@@ -67,6 +67,8 @@ final class GlassArt {
      */
     static int edgeColor(Bitmap b) {
         if (b == null || b.getWidth() < 4 || b.getHeight() < 4) return 0xFF2C2C2E;
+        int own = ground(b);
+        if (own != 0) return own;
         int w = b.getWidth(), h = b.getHeight(), ix = Math.max(1, Math.round(w * 0.08f)), iy = Math.max(1, Math.round(h * 0.08f));
         int stepX = Math.max(1, w / 16), stepY = Math.max(1, h / 16);
         long r = 0, g = 0, bl = 0, n = 0;
@@ -85,6 +87,13 @@ final class GlassArt {
             }
         }
         return n == 0 ? 0xFF2C2C2E : Color.rgb((int) (r / n), (int) (g / n), (int) (bl / n));
+    }
+
+    /** TileArt.ground of a picture: not 0 only for one whose own edge colour would swallow it */
+    private static int ground(Bitmap b) {
+        int[] px = new int[b.getWidth() * b.getHeight()];
+        b.getPixels(px, 0, b.getWidth(), 0, 0, b.getWidth(), b.getHeight());
+        return TileArt.ground(px, b.getWidth(), b.getHeight());
     }
 
     /** the icon without the transparent margin round it (tvOS Launcher's trimTransparentPadding), so it fills the shape; the same bitmap when there is none */
@@ -150,7 +159,7 @@ final class GlassArt {
     /** the glass bar's icon of an installed app: its launcher icon, trimmed, whole on its edge colour in the rounded squircle */
     static Bitmap appIcon(Drawable icon, int size) {
         Bitmap b = trim(bitmapOf(icon, Math.max(size, 192)));
-        boolean opaque = b != null && Color.alpha(b.getPixel(b.getWidth() / 2, 0)) > 200 && Color.alpha(b.getPixel(0, b.getHeight() / 2)) > 200;
+        boolean opaque = b != null && Color.alpha(b.getPixel(b.getWidth() / 2, 0)) > 200 && Color.alpha(b.getPixel(0, b.getHeight() / 2)) > 200 && ground(b) == 0;
         return render(b, size, 0, ROUNDED, opaque, 1f, 0, 0);   // an icon already square to its edges fills the shape; one with a margin of its own sits on its colour
     }
 }
