@@ -32,7 +32,7 @@ async function open(hash, { events = LIVE, teams = '136018', en = false, size = 
   await p.clock.install({ time: NOW });
   if (before) await p.addInitScript(before);
   await p.goto('file://' + path.join(ROOT, en ? 'dist/tv-en.html' : 'dist/tv.html') + `#city=الرياض&lat=24.7136&lon=46.6753&tz=Asia/Riyadh&gap=0&teams=${teams}&leagues=Saudi-Arabian Pro League` + hash);
-  await p.waitForFunction(w => (!w || typeof SPORTS !== 'undefined' && SPORTS) && (MATCHES_LOADED || !NEEDS_MATCHES && !USES('matches')), /livenow/.test(hash), { timeout: 15000 }).catch(() => errors.push('no data'));
+  await p.waitForFunction(w => (!w || typeof SPORTS !== 'undefined' && SPORTS) && (MATCHES_LOADED || (CONFIG.widget || !NEEDS_MATCHES) && !USES('matches')), /livenow/.test(hash), { timeout: 15000 }).catch(() => errors.push('no data'));
   await p.evaluate(() => { renderPanel(false); fitCards(); });
   const go = async s => { for (let i = 0; i < s; i++) await p.clock.runFor(1000); await p.waitForTimeout(450); };
   await go(1);
