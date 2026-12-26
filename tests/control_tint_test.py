@@ -48,12 +48,12 @@ check("one blur for the page: the home's own small copy (GlassSource.backdrop), 
 check("a block draws its own window of that picture in one pass: no picture of its own", "new BitmapShader(sheet.picture" in window and "createBitmap" not in window and glass.count("createBitmap") == 1 and "photo.setLocalMatrix(m);" in window and "new ComposeShader(photo, fall," in window)
 make = body(cc, "private void glass(GlassStyle.Look l,")
 check("the glass and the larger crests are made off the main thread, in one line of work that ends with the page", make.index("worker.execute(") < make.index("ControlGlass.sheet(") < make.index("ui.post(") and "if (pw != mine) return;" in make
-      and body(cc, "private void crests(").index("worker.execute(") < body(cc, "private void crests(").index("ControlTint.larger(") and "worker.shutdown();" in cc.split("setOnDismissListener")[1][:1200])
+      and body(cc, "private void make(").index("worker.execute(") < body(cc, "private void make(").index("ControlTint.larger(") and "worker.shutdown();" in cc.split("setOnDismissListener")[1][:1200])
 check("a TV with little memory has no glass: the plain soft block", "if (Ram.low(act)) sheet = null;" in cc and "if (!Ram.low(act)) glass(" in cc and "if (sheet == null) glass.setColor(plain);" in window)
 cell = cc.split("private final class Cell extends FrameLayout {")[1]
 check("every block but the screensaver's photo and the menu's lines is that glass, with no line round it", "fill = new ControlGlass(" in cell and "if (kind != MENU && !night) fill.window(sheet," in cell and "setStroke" not in cell and "ring.setStrokeWidth(0);" in glass)
 check("the crests stand free, large, with no disc under them; a soft spot only where one would not be seen", "PITCH" not in cc and "class Pitch" not in cc and "if (c == 0) { crest[i].setBackground(null); continue; }" in cell and "Math.round(room * (tall ? 0.41f : 0.5f))" in cell)
-check("nothing is asked of the network for a sharper crest", "http" not in body(cc, "private void crests(") and "http" not in glass)
+check("R-1120: the app itself asks the network for no crest: the page does, once (control_match.test.mjs)", "http" not in body(cc, "private void crests(") and "http" not in glass)
 tick = body(cc, "private void tick()")
 check("a game that ended goes: the home's page names no game any more, and what stood there was live", "m != null || game != null && game.live" in tick)
 check("a screen reader hears the game that is drawn, whatever its day, and that the page opened", "setContentDescription(item.name + S.sep() + heard());" in cell and 'item.key.equals("matches") ? heard() : v' in cell and "game.h + S.sep() + game.a" in body(cc, "private String heard()")
