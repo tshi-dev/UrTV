@@ -51,14 +51,11 @@ final class SportGlass extends View {
         final Context app = getContext().getApplicationContext();
         new Thread(() -> {
             ControlGlass.Sheet s = null;
-            try { s = ControlGlass.home(app, look(want), screenW, screenH); } catch (RuntimeException | OutOfMemoryError ignored) { }   // no memory for it now: the plain block
+            try { s = ControlGlass.home(app, ControlTint.sport(want), screenW, screenH); } catch (RuntimeException | OutOfMemoryError ignored) { }   // no memory for it now: the plain block
             final ControlGlass.Sheet made = s;
             post(() -> { if (mine == asked) show(made, want); });
         }, "sport-glass").start();
     }
-
-    /** whose quiet words the glass is made for: the page's are no quieter (src/sports.js, #fs) */
-    static GlassStyle.Look look(boolean light) { return light ? GlassStyle.LIGHT : GlassStyle.DARK; }
 
     void light(boolean on) { if (on != light) { light = on; read(); } }
 

@@ -14,7 +14,7 @@ public final class SportGlassRun {
             if (of[i] != 0) Arrays.fill(px, of[i]);
             else { java.util.Random r = new java.util.Random(7); for (int k = 0; k < px.length; k++) px[k] = 0xFF000000 | r.nextInt(0x1000000); }
             double quiet = 99, row = 99;
-            for (int g : ControlTint.glass(px, light ? GlassStyle.LIGHT : GlassStyle.DARK, 0)) for (int fall : ControlTint.FALL) {
+            for (int g : ControlTint.glass(px, ControlTint.sport(light), 0)) for (int fall : ControlTint.FALL) {
                 int on = GlassStyle.over(fall, g);
                 quiet = Math.min(quiet, GlassStyle.contrast(GlassStyle.over(light ? QUIET_LIGHT : QUIET, on), on));
                 if (fall != ControlTint.FALL[0]) row = Math.min(row, GlassStyle.contrast(light ? INK_LIGHT : INK, GlassStyle.over(light ? ROW_LIGHT : ROW, on)));   // the table's rows are never at the bright corner
@@ -25,7 +25,7 @@ public final class SportGlassRun {
             int on = GlassStyle.over(light ? BLOCK_LIGHT : BLOCK, under);
             say("block-" + (under == 0xFF000000 ? "black" : "white") + (light ? "-light" : "-dark"), GlassStyle.contrast(GlassStyle.over(light ? QUIET_LIGHT : QUIET, on), on), GlassStyle.contrast(light ? INK_LIGHT : INK, GlassStyle.over(light ? ROW_LIGHT : ROW, on)));
         }
-        int g = ControlTint.glass(new int[] {0xFF808080}, GlassStyle.DARK, 0)[0];
+        int g = ControlTint.glass(new int[] {0xFF808080}, ControlTint.sport(false), 0)[0];
         System.out.println("grey=" + ((g >> 16 & 255) == (g >> 8 & 255) && (g >> 8 & 255) == (g & 255)));
     }
 

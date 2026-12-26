@@ -66,7 +66,7 @@ check("R-1110 the cards' glass is one view behind the page, at the very places i
       "parent.addView(glass, parent.indexOfChild(web), new FrameLayout.LayoutParams(webParams));" in ff and "glass.cards(grounds.toArray(new int[0][]));" in ff and "if (!PK.equals(KEYS[i])) grounds.add(e);" in ff and "parent.removeView(glass); }" in ff
       and ff.index("glass.cards(grounds") < ff.index("boolean moved = false;") and "startsWith(CardFrost.SAID)" in ff and "glass.light(on);" in ff)
 check("R-1110 …the control centre's glass, no second one: its one small blurred picture, made off the UI thread, with no veil (this home has none)",
-      "s = ControlGlass.home(app, look(want), screenW, screenH);" in glass.split("new Thread(() -> {")[1] and "l[i] = new ControlGlass(" in glass and "GlassSource.backdrop(c)" in shared.split("static Sheet home(")[1] and "ControlTint.glass(px, l, 0)" in shared
+      "s = ControlGlass.home(app, ControlTint.sport(want), screenW, screenH);" in glass.split("new Thread(() -> {")[1] and "l[i] = new ControlGlass(" in glass and "GlassSource.backdrop(c)" in shared.split("static Sheet home(")[1] and "ControlTint.glass(px, l, 0)" in shared
       and not re.search(r"BlurMaskFilter|RenderEffect|RenderScript|BitmapShader", glass))
 check("R-1110 …another photo turns it over (the new glass fades in over the old one, never empty between)",
       "homeCard.photo()" in main.split("private void readGlassBackdrop() {")[1].split("if (!glassWay()")[0] and "void photo() { if (footballFocus != null) footballFocus.photo(); }" in card and "was = soft ? glasses(sheetWas, old) : new ControlGlass[0];" in glass

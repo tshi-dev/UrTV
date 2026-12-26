@@ -28,6 +28,12 @@ final class ControlTint {
         return out;
     }
 
+    /** R-1110 «الملعب»'s glass: whose quiet words it is made for (0.78 of the page's ink over a ground at the limit; src/sports.js, #fs) */
+    static GlassStyle.Look sport(boolean light) {
+        GlassStyle.Look l = light ? GlassStyle.LIGHT : GlassStyle.DARK;
+        return light ? l : new GlassStyle.Look(l.light, l.base, l.scrim, l.scrimMin, l.text, 0xFFD8D4CD, l.accent, l.warn, l.panel, l.line, l.dialog, l.focus, l.onFocus, l.onFocusSub, l.hint, l.ring);
+    }
+
     /** how much of the photo's own light stays: the approved picture's, or as much less as {@link GlassStyle#MIN_CONTRAST} asks over the hardest of its colours */
     static float share(int[] bounds, GlassStyle.Look l) {
         for (float k = l.light ? 1 - FROST : LIGHT; k > 0.04f; k -= 0.02f) if (reads(bounds, k, l)) return k;
