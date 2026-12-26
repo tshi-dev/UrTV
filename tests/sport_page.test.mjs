@@ -21,7 +21,7 @@ const row = (id, pts) => ({ id, n: NAMES[id], ar: '', p: 16, w: 1, d: 1, l: 1, g
 const NEXT = 14 / 60 + 2;   // 20:00, 2:14 away
 
 const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
-async function open(events, { teams = IT, hash = '&sport=1', en = false, size = [1920, 1080], table = TABLE, offline = false, crests = true, wait = true, js = true, flow = false } = {}) {
+async function open(events, { teams = IT, hash = '&sport=1', en = false, size = [1920, 1080], table = TABLE, offline = false, crests = true, wait = true, js = true, flow = false, leagues = 'Saudi-Arabian Pro League', set = null } = {}) {
   const c = await browser.newContext({ viewport: { width: size[0], height: size[1] }, timezoneId: 'Asia/Riyadh' }), errors = [], asked = [], sent = [];
   await c.route(/^https?:/, r => {
     const u = decodeURI(r.request().url()), h = { 'Access-Control-Allow-Origin': '*' }, file = /\/master\/dist\/(sports(?:-en)?\.js)$/.exec(u);
@@ -29,7 +29,9 @@ async function open(events, { teams = IT, hash = '&sport=1', en = false, size = 
     asked.push(u);
     if (offline) return r.abort();
     if (/saudi-arabian-pro-league\.json/.test(u)) return r.fulfill({ json: { id: '4668', league: 'Saudi-Arabian Pro League', updated: new Date(NOW - 60000).toISOString(), events }, headers: h });
+    if (/english-premier-league\.json/.test(u)) return r.fulfill({ json: { id: '4328', league: 'English Premier League', updated: new Date(NOW - 60000).toISOString(), events: [{ ...events[0], idEvent: '9', idLeague: '4328', strLeague: 'English Premier League', idHomeTeam: '133604', idAwayTeam: '133610', strHomeTeam: 'Arsenal', strAwayTeam: 'Chelsea' }] }, headers: h });
     if (/sports\/4668\.json/.test(u) && table) return r.fulfill({ json: table, headers: h });
+    if (/sports\/4328\.json/.test(u)) return r.fulfill({ json: { v: 1, id: '4328', table: ['Arsenal', 'Chelsea', 'Everton'].map((n, i) => ({ ...row(H, 30 - i), id: String(133600 + i), n })) }, headers: h });
     if (/\/badge\//.test(u) && crests) return r.fulfill({ body: PNG, contentType: 'image/png', headers: h });
     if (/thesportsdb\.com\/api/.test(u)) return r.fulfill({ json: { events: null, results: null }, headers: h });
     return r.fulfill({ status: 404, body: '', headers: h });
@@ -37,8 +39,9 @@ async function open(events, { teams = IT, hash = '&sport=1', en = false, size = 
   const p = await c.newPage();
   p.on('pageerror', e => errors.push(e.message));
   if (flow) await p.clock.install({ time: NOW }); else await p.clock.setFixedTime(NOW);
+  if (set) await p.addInitScript(s => localStorage.setItem('fsSet', s), JSON.stringify(set));
   if (crests) await p.addInitScript(cr => localStorage.setItem('crests', cr), JSON.stringify(Object.fromEntries(Object.keys(NAMES).map(id => [id, { u: 'https://r2.thesportsdb.com/images/media/team/badge/' + id + '.png', d: 'data:image/png;base64,' + PNG.toString('base64') }]))));
-  await p.goto('file://' + path.join(ROOT, en ? 'dist/tv-en.html' : 'dist/tv.html') + `#city=الرياض&lat=24.7136&lon=46.6753&tz=Asia/Riyadh&teams=${teams}&widget=1&football=1${hash}&leagues=Saudi-Arabian Pro League`);
+  await p.goto('file://' + path.join(ROOT, en ? 'dist/tv-en.html' : 'dist/tv.html') + `#city=الرياض&lat=24.7136&lon=46.6753&tz=Asia/Riyadh&teams=${teams}&widget=1&football=1${hash}&leagues=${leagues}`);
   if (js === true) await p.waitForFunction(() => typeof SPORTS !== 'undefined' && SPORTS, null, { timeout: 15000 }).catch(() => errors.push('sports.js not read'));
   if (wait) await p.waitForFunction(() => MATCHES_LOADED, null, { timeout: 15000 }).catch(() => errors.push('no games read'));
   await p.waitForTimeout(700);
@@ -121,6 +124,31 @@ for (const [n, o] of [['720p', { size: [1280, 720] }], ['letters 1.3', { hash: '
   const { p: q, c: d } = await open(GAMES, { hash: '' });   // and its keys answer as they did: the row opens under the focus, ◀ ▶ walk the games and stop at the ends, OK is the chosen one
   const k = await q.evaluate(() => { const o = [fbMove(1), fbPick()], r = fbFocus('mt'), n = FB.list.length; o.push(/^wx:.*;pr:.*;mt:/.test(r), n, fbPick() === String(FB.list[0].idEvent), fbMove(-1), fbMove(1), fbPick() === String(FB.list[1].idEvent)); for (let i = 0; i < n; i++) fbMove(1); o.push(fbPick() === String(FB.list[n - 1].idEvent), fbMove(1), fbFocus('') === r, fbPick()); return o; });
   check('…and its keys: the games are walked to both ends, OK is the game that is chosen, and nothing once the focus has left', JSON.stringify([...k.slice(0, 3), ...k.slice(4)]) === JSON.stringify([false, '', true, true, false, true, true, true, false, false, '']) && k[3] >= 2, JSON.stringify(k)); await d.close();
+}
+{   // R-1098 what the person changed with OK held (the launcher keeps it and says it with the cards' room): a side card hidden, the table's league
+  const MANY = GAMES.concat([g('4', FA, H, 1), g('5', NS, H, 2.5)]), LG = 'Saudi-Arabian Pro League,English Premier League';
+  const say = (p, h, l) => p.evaluate(([h, l]) => fsBox(176, 716, h, l), [h, l]).then(() => p.waitForTimeout(400));
+  const { p, c, errors, asked } = await open(MANY, { leagues: LG }), a = await look(p);
+  await p.evaluate(() => fsBox(176, 716)); const b = await look(p);
+  await say(p, '', ''); const b2 = await look(p);
+  check('R-1098 nothing chosen: the home is what it was, and nothing is kept', JSON.stringify(a) === JSON.stringify(b) && JSON.stringify(a) === JSON.stringify(b2) && await p.evaluate(() => localStorage.getItem('fsSet')) === null && !asked.some(u => /4328\.json/.test(u)), JSON.stringify([a, b2]));
+  await say(p, 'lv', ''); const lv = await look(p);
+  check('…the live card hidden: the table has its room and more rows, the big game stays where it was', !lv.lv && !lv.rects.lv && lv.rects.tb[3] === 540 && lv.rects.tb[1] === a.rects.mt[1] && JSON.stringify(lv.rects.mt) === JSON.stringify(a.rects.mt) && !lv.bad.length, JSON.stringify(lv));
+  await say(p, 'tb', ''); const tb = await look(p);
+  check('…the table hidden: the other card has its room, the big game stays where it was', !tb.tb && !tb.rects.tb && tb.rects.lv[3] === 540 && JSON.stringify(tb.rects.mt) === JSON.stringify(a.rects.mt) && !tb.bad.length, JSON.stringify(tb));
+  await say(p, 'lv,tb', ''); const no = await look(p);
+  check('…both hidden: the game alone, as wide as the screen\'s edges', !no.lv && !no.tb && no.rects.mt[0] === 122 && no.rects.mt[2] === 1676 && !no.bad.length, JSON.stringify(no));
+  await say(p, '', ''); check('…and back: as it was', JSON.stringify((await look(p)).rects) === JSON.stringify(a.rects), JSON.stringify((await look(p)).rects));
+  const menu = (await p.evaluate(() => fsMenu())).split(';').map(x => [x.split(',')[0], decodeURIComponent(x.split(',')[1])]);
+  check('R-1098 the leagues to choose from are the followed ones, by their names', JSON.stringify(menu.map(x => x[0])) === '["4668","4328"]' && menu.every(x => /[\u0600-\u06ff]/.test(x[1])), JSON.stringify(menu));
+  await say(p, '', '4328'); await p.waitForFunction(() => /30/.test(document.getElementById('fs-tb').innerText), null, { timeout: 5000 }).catch(() => 0); const en = await look(p);
+  check('…another league\'s table, with its name over it, and OK opens that league', en.open.tb === 'league:4328' && en.tb.includes(menu[1][1]) && !en.me.length && JSON.stringify(en.rects) === JSON.stringify(a.rects) && !en.bad.length, JSON.stringify(en));
+  await say(p, '', '4999'); await p.waitForTimeout(400); const un = await look(p);
+  check('…a league that is not followed any more: the game\'s own again', un.open.tb === 'league:4668' && un.me.length === 1 && !errors.length, JSON.stringify([un, errors])); await c.close();
+  const k = await open(MANY, { set: { h: 'tb', l: '' } }), kv = await look(k.p);
+  check('…kept: right from the first drawing, before the launcher has said it, and no table is asked for', !kv.tb && !!kv.lv && !k.asked.some(u => /sports\/\d+\.json/.test(u)), JSON.stringify([kv, k.asked])); await k.c.close();
+  const old = await open(MANY, { hash: '', set: { h: 'lv,tb', l: '4328' } });
+  check('…and a home of 4.3 sees none of it', await old.p.evaluate(() => !document.getElementById('fs') && fbRects().replace(/[^a-z]+/g, ',') === 'wx,pr,mt,'), ''); await old.c.close();
 }
 {   // R-1097 a downloaded page whose sports.js is not to be had: said to the launcher (it opens its own page), and asked for less and less often
   const ask = "typeof fsBox==='function'?fsBox(176,716):typeof FS==='undefined'||FS.miss?'none':''";

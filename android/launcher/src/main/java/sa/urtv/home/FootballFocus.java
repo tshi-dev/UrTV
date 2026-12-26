@@ -29,12 +29,15 @@ final class FootballFocus {
         void changed();
         /** the page has no drawing of its own build, or knows no «الملعب» (R-1097): the launcher's own page is opened */
         void missing();
-        /** OK held on a card (R-1062) */
-        void hold();
+        /** OK held on a card (R-1062, R-1098); leagues: "id,its name URI-encoded;…", those whose table can stand there */
+        void hold(View target, String which, String leagues);
+        /** what the person hid (SportChoice.HIDE), and the table's league, "" for the game's own */
+        String hidden();
+        String league();
     }
 
     /** the team's game, live now (or the other games), the table (or the coming games), and «اختر فريقك» inside the first while no team is chosen */
-    static final String MT = "mt", LV = "lv", TB = "tb", PK = "pk";
+    static final String MT = "mt", LV = SportChoice.LV, TB = SportChoice.TB, PK = "pk";
     static final String[] KEYS = {LV, TB, MT, PK};
     /** the WebView's height at 1080p: the cards end at 716 and the shade under them fades out behind the tray */
     static final int HEIGHT_1080 = 832;
@@ -70,7 +73,7 @@ final class FootballFocus {
                 if (has) web.postDelayed(watch, WATCH_MS);
             });
             t.setOnClickListener(v -> js("typeof fsOpen==='function'?fsOpen('" + key + "'):''", what -> host.open(key, unquote(what))));
-            t.setOnLongClickListener(v -> { host.hold(); return true; });
+            t.setOnLongClickListener(v -> { hold(key); return true; });
             targets[i] = t;
             parent.addView(t, new FrameLayout.LayoutParams(1, 1, Gravity.TOP | Dir.start()));
         }
@@ -105,10 +108,13 @@ final class FootballFocus {
     void fit() {
         int h = Math.max(1, activity.getResources().getDisplayMetrics().heightPixels);
         light(host.light());
-        js("typeof fsBox==='function'?fsBox(" + Math.round(host.top() * 1080f / h) + "," + Math.round(host.end() * 1080f / h) + "):typeof FS==='undefined'||FS.miss?'" + NONE + "':''", said -> {
+        js("typeof fsBox==='function'?fsBox(" + Math.round(host.top() * 1080f / h) + "," + Math.round(host.end() * 1080f / h) + ",'" + host.hidden() + "','" + host.league() + "'):typeof FS==='undefined'||FS.miss?'" + NONE + "':''", said -> {
             if (NONE.equals(unquote(said)) && !removed) host.missing(); else place(said);
         });
     }
+
+    /** OK held on a card, or the settings' row (on the game) */
+    void hold(String key) { js("typeof fsMenu==='function'?fsMenu():''", said -> { View t = target(key); if (!removed && t != null) host.hold(t, key, unquote(said)); }); }
 
     /** the page's answer when it cannot draw these cards */
     private static final String NONE = "none";

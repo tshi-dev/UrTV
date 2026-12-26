@@ -181,6 +181,13 @@ final class HomeCard {
 
     boolean isFootball() { return web != null && footballFocus != null; }
 
+    /** «الملعب»'s menu over the big game, from the settings; false: its cards are not here yet */
+    boolean sportMenu() {
+        if (footballFocus == null || loading || !resumed) return false;
+        footballFocus.hold(FootballFocus.MT);
+        return true;
+    }
+
     /** the football home by what was read last, its page on its way or here */
     boolean footballChosen() { return football; }
 

@@ -54,6 +54,17 @@ check("R-1097 the focus: on a card the page is asked every 3 seconds where its c
       "static final long WATCH_MS = 3000;" in ff and "if (has) web.postDelayed(watch, WATCH_MS);" in ff and "if (removed || focused() == null) return;" in ff and "return there[other] ? other : indexOf(MT);" in ff
       and "sportAgain = footballFocus == null ? null : footballFocus.focused();" in card and "new FootballFocus(activity, parent, web, params, sportAgain, footballHost);" in card
       and "if (before != null) targets[indexOf(MT)].requestFocus();" in ff and "else { again = null; v.post(" in ff and "if (there[i]) { again = null; targets[i].requestFocus(); }" in ff)
+menu = main.split("private void sportMenu(")[1].split("private void sportLeagues(")[0]
+check("R-1098 OK held on a card of «الملعب» is its own menu: behind the menu's lock, nothing in kids mode or «الوضع البسيط», and never «بطاقاتك» (its cards are the other looks')",
+      "if (cleanShown || Parental.state(this).kids) return;\n        guarded(ParentalPolicy.MENU, null" in menu and "sportMenu(target, which, leagues);" in main and "openCards" not in menu and "t.setOnLongClickListener(v -> { hold(key); return true; });" in ff
+      and 'acts.add(() -> sportOpen("pick"));' in menu)
+check("R-1098 what is chosen is the home's own (no look writes it), goes to the page with its room, and nothing chosen leaves nothing behind", "host.hidden() + \"','\" + host.league()" in ff and "if (v.isEmpty()) e.remove(key);" in main and 'e.putString("sport_league", v)' in main and 'e.putString("sport_hide", v)' in main
+      and "Dock.prefs(this).getBoolean(SportChoice.NO_PRAYER, false)) { sport.prayer(" in main and not any(k in read(ROOT / "android/app/src/main/java/sa/urtv/screensaver/Prefs.java") for k in ("sport_hide", "sport_league", "sport_prayer_off")))
+check("R-1098 …and is in the backup", "sport_hide sport_league" in read(HOME / "BackupRule.java") and "sport_prayer_off" in read(HOME / "BackupRule.java"))
+sett = read(ROOT / "android/app/src/main/java/sa/urtv/screensaver/SettingsActivity.java")
+check("R-1099 the settings' «بطاقاتك» while the home is «الملعب» opens that menu on it, not the page whose choice shows nothing there; and the page says so in its own words where it still opens",
+      'if (pitch) openHome("sport"); else openHomePage("CardsActivity");' in sett and '"football".equals(prefs.homeLayout()) && !prefs.partOff(Parts.MATCHES) && !prefs.homePanels().isEmpty()' in sett and 'case "sport":' in main
+      and "footballFocus.hold(FootballFocus.MT);" in card and 'S.t("الملعب له بطاقاته هو، واللي تختاره هنا ما يظهر عليه")' in read(HOME / "CardsActivity.java"))
 check("the tray stands 40 lower under the football home's taller cards, from the first picture, and no focus moves it",
       "sport != null ? FavBar.BOTTOM : FavBar.REST_BOTTOM);" in main and "lowerTray" not in main and "trayLowered" not in main and "couchTray();" in main.split("private void sportTop() {")[1].split("\n    }\n")[0]
       and "if (homeCard.layoutRead()) return homeCard.footballChosen();" in main)
@@ -64,7 +75,7 @@ check("the football home hides the greeting's own line (its top line says it) an
       and "greeting.setVisibility(football ? View.GONE : View.VISIBLE);" in main and "homeCard.light(light);" in main)
 check("R-1096 the top line: greeting and weather at the start, the next prayer beside it (off with its part, read off the UI thread), the clock at the end, the buttons beside the clock; the old column stays laid out and unseen, and comes back",
       'S.t("%s، %s في %s", hello, sky, w[2])' in top and "prayer.setTextColor(soft);" in top and "b.setMarginEnd(by + gap)" in top and "bar.beside(line);" in top
-      and 'if (cfg.partOff("prayer")) { sport.prayer(""); return; }' in main and "NowPlaying.nextPrayer(app);" in main and '"sport-prayer").start();' in main
+      and 'if (cfg.partOff("prayer") || ' in main and "NowPlaying.nextPrayer(app);" in main and '"sport-prayer").start();' in main
       and "clockBlock.setVisibility(want || stage() != null ? View.INVISIBLE : View.VISIBLE);" in main and "sport.remove(dp(4));" in main)
 check("…its words give way whole before a large font or many buttons cut them: first the city, then the greeting, the prayer last", "while (at < ways.length - 1 && words.getPaint().measureText(ways[at]) + with > room) at++;" in top)
 check("OK on a card opens «المباريات» there (the game, the league, the choice of a team, else the day), behind its lock", "guarded(ParentalPolicy.WIDGET_MATCHES, null, S.t(\"المباريات\"), () -> launch(games));" in main
@@ -119,6 +130,9 @@ check("tests/check.py runs the checker", ".github/tools/broadcast_check.py" in r
 if not shutil.which("javac"):
     print("SKIP the pages' links: no javac here")
 else:
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(HOME / "SportChoice.java"), str(ROOT / "tests/SportChoiceRun.java")], check=True)
+        for l in subprocess.run(["java", "-cp", tmp, "sa.urtv.home.SportChoiceRun"], check=True, capture_output=True, text=True).stdout.splitlines(): check(l[5:], l.startswith("PASS "))
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(HOME / "HomeCardChoice.java"), str(ROOT / "tests/FootballRun.java")], check=True)
         out = dict(l.split(" ", 1) for l in subprocess.run(["java", "-cp", tmp, "sa.urtv.home.FootballRun"], check=True, capture_output=True, text=True).stdout.splitlines())

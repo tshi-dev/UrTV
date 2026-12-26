@@ -1,4 +1,4 @@
-const SP_STAMP = 'SPORTS_BUILD:20261226192105:';
+const SP_STAMP = 'SPORTS_BUILD:20261226194219:';
 const SP_COL = {'136013':['#1E4FA1','#FFFFFF'], '136022':['#F7C600','#1B3A8A'], '136018':['#F2C200','#111111'], '137721':['#0A7A3A','#FFFFFF'],
 '136020':['#FFFFFF','#1A1A1A'], '136017':['#0B8A3E','#D4232B'], '136015':['#C8102E','#F2C200'], '136011':['#1D6B3A','#FFFFFF'], '136012':['#F2C200','#2B5BA8'],
 '139080':['#F2C200','#0A7A3A'], '147445':['#111111','#E2001A'], '136014':['#F28C00','#1A1A1A'], '137852':['#E30613','#111111'], '136200':['#E30613','#FFFFFF'],
@@ -988,23 +988,26 @@ const root = document.getElementById('fs');
 if(!root) return;
 const now = Date.now(), P = fsPick(now), ev = P.ev, H = FS.end - FS.top, E = id => document.getElementById(id), used = new Set(ev ? [ev.idEvent] : []);
 FS.ev = ev; FS.say = {}; FS.open = {mt: ev ? 'event:' + ev.idEvent : '', pk: 'pick'}; FS.hd = FS.b > 1.1 ? 62 : 52;
-if(FS.tab && ev && !fsLeagues(ev).includes(FS.tab.id)) FS.tab = null;
+const no = k => FS.hide.split(',').includes(k), many = no('tb') ? Math.max(2, Math.floor((H - 26 - FS.hd) / 76)) : 2;
+if(FS.tab && ev && FS.tab.id !== fsChosen() && !fsLeagues(ev).includes(FS.tab.id)) FS.tab = null;
 const all = fbGames().filter(x => !used.has(x.idEvent)), take = l => { l.forEach(x => used.add(x.idEvent)); return l; }, ahead = x => !fbDone(x, now) && (fbKick(x) > now || timeTbd(x));
 const live = all.filter(x => fbLive(x, now)).sort((a, b) => (fbMine(b) - fbMine(a)) || fsRank(a) - fsRank(b) || fsTurn(a, b));
-let lv = null, l = take(live.slice(0, 2));
-if(l.length) lv = fsBlock('lv', FS_W.live, l.length === 1 ? `<span class="fsg">${esc(fbStatus(l[0], now))}</span>` : live.length > 2 ? `<span>${esc(fbCount(live.length))}</span>` : '', l.map(x => fsRow(x, now, l.length === 1)), l, now);
-else if((l = CONFIG.teamIds.filter(id => !ev || !fsGame(ev).includes(id)).map(id => all.filter(x => fsGame(x).includes(id) && ahead(x)).sort(fsTurn)[0]).filter((x, i, a) => x && a.indexOf(x) === i).sort(fsTurn).slice(0, 2)).length)
+let lv = null, l = no('lv') ? [] : take(live.slice(0, many));
+if(no('lv')) lv = null;
+else if(l.length) lv = fsBlock('lv', FS_W.live, l.length === 1 ? `<span class="fsg">${esc(fbStatus(l[0], now))}</span>` : live.length > many ? `<span>${esc(fbCount(live.length))}</span>` : '', l.map(x => fsRow(x, now, l.length === 1)), l, now);
+else if((l = CONFIG.teamIds.filter(id => !ev || !fsGame(ev).includes(id)).map(id => all.filter(x => fsGame(x).includes(id) && ahead(x)).sort(fsTurn)[0]).filter((x, i, a) => x && a.indexOf(x) === i).sort(fsTurn).slice(0, many)).length)
 lv = fsBlock('lv', FS_W.yours, '', take(l).map(x => fsRow(x, now)), l, now);
-else if((l = all.filter(x => ahead(x) && fbDayOf(fbKick(x)) === cityToday(now)).sort(fsTurn).slice(0, 2)).length) lv = fsBlock('lv', FS_W.rest, '', take(l).map(x => fsRow(x, now)), l, now);
+else if((l = all.filter(x => ahead(x) && fbDayOf(fbKick(x)) === cityToday(now)).sort(fsTurn).slice(0, many)).length) lv = fsBlock('lv', FS_W.rest, '', take(l).map(x => fsRow(x, now)), l, now);
 const room = H - (lv ? lv.h + 24 : 0), n = Math.max(1, Math.floor((room - 26 - FS.hd) / 62));
-let tb = FS.tab ? fsTable(n, ev ? String(ev.idLeague || '') : FS.tab.id) : '';
-if(!tb){ l = all.filter(x => !used.has(x.idEvent) && ahead(x)).sort((a, b) => fbDayOf(fbKick(a)) < fbDayOf(fbKick(b)) ? -1 : fbDayOf(fbKick(a)) > fbDayOf(fbKick(b)) ? 1 : (fbMine(b) - fbMine(a)) || fsTurn(a, b)).slice(0, n); if(l.length){ tb = fsBlock('tb', FB_W.coming, '', l.map(x => fsRow(x, now)), l, now).html; FS.open.tb = ''; } }
+let tb = no('tb') ? '' : FS.tab ? fsTable(n, ev ? String(ev.idLeague || '') : FS.tab.id) : '';
+if(!tb && !no('tb')){ l = all.filter(x => !used.has(x.idEvent) && ahead(x)).sort((a, b) => fbDayOf(fbKick(a)) < fbDayOf(fbKick(b)) ? -1 : fbDayOf(fbKick(a)) > fbDayOf(fbKick(b)) ? 1 : (fbMine(b) - fbMine(a)) || fsTurn(a, b)).slice(0, n); if(l.length){ tb = fsBlock('tb', FB_W.coming, '', l.map(x => fsRow(x, now)), l, now).html; FS.open.tb = ''; } }
 const box = (id, on, side, w, top, h) => { const b = E('fs-' + id), k = Dir_rtl() === side ? 'right' : 'left'; b.hidden = !on; Object.assign(b.style, {left: '', right: '', width: `calc(var(--u)*${w})`, top: `calc(var(--u)*${top})`, height: `calc(var(--u)*${h})`}); b.style[k] = 'calc(var(--u)*122)'; };
 const main = fsMain(P, now), wide = !lv && !tb, lh = lv && !tb ? H : lv ? lv.h : 0;
 box('mt', true, false, wide ? 1676 : 1094, FS.top, H);
 box('lv', !!lv, true, 558, FS.top, lh);
 box('tb', !!tb, true, 558, FS.top + (lv ? lh + 24 : 0), H - (lv ? lh + 24 : 0));
 root.style.setProperty('--hd', FS.hd);
+E('fs-lv').style.setProperty('--rh', no('tb') ? 76 : 62);
 E('fs-tb').style.setProperty('--rh', Math.min(72, Math.floor((H - (lv ? lh + 24 : 0) - 38 - FS.hd) / Math.max(1, (tb.match(/class="fs[rw][ "]/g) || []).length))));
 const made = [fsPut(E('fs-mt'), main), fsPut(E('fs-lv'), lv ? lv.html : ''), fsPut(E('fs-tb'), tb)], fit = [FS.b, H, wide, innerWidth, lh].join('|');
 if(made[0]) fsMark();
@@ -1057,21 +1060,33 @@ b.src = /\/(tiny|small|medium|preview)$/.test(u) ? u : u + '/small';
 });
 }
 const fsLeagues = ev => [...new Set([ev && ev.idLeague, ...matchEvents().filter(fbMine).map(x => x.idLeague), ...CONFIG.leagues.map(n => catId(n) || ((LEAGUE_DATA[n] && LEAGUE_DATA[n].events || []).find(x => x && x.idLeague) || {}).idLeague)].filter(Boolean).map(String))];
+function fsOffer(){
+const ix = archWant('index.json'), has = ix && ix.leagues;
+return [...new Set(fsLeagues(FS.ev).concat(mpLeagueIds().map(String)))].filter(id => lgName(id) && (!has || has[id]));
+}
+const fsChosen = () => FS.lg && fsOffer().includes(FS.lg) ? FS.lg : '';
+const fsMenu = () => fsOffer().map(id => id + ',' + encodeURIComponent(lgName(id))).join(';');
 async function fsLoad(){
 let got = null;
-for(const id of fsLeagues(fsPick(Date.now()).ev).slice(0, 3)){
+if(FS.hide.split(',').includes('tb')) return fsRender();
+const own = fsChosen();
+for(const id of [...new Set([own].concat(fsLeagues(fsPick(Date.now()).ev)))].filter(Boolean).slice(0, 3)){
 const j = await archLoad('sports/' + id + '.json').catch(() => null), mine = r => fbFollowed(r.id), groups = j && j.cup && j.cup.phase && j.cup.phase.groups || [];
 const rows = ((j && j.table && j.table.length ? j.table : groups.find(g => g.some(mine))) || []).filter(r => r && /^\d+$/.test(String(r.id)));
 if(!rows.some(r => +r.p > 0)) continue;
 const t = {id, at: Date.now(), rows: rows.slice(0, 40).map(r => ({id: String(r.id), n: String(r.n || ''), ar: String(r.ar || ''), pts: +r.pts || 0}))};
 if(!got || t.rows.some(mine)) got = t;
-if(!CONFIG.teamIds.length || rows.some(mine)) break;
+if(id === own || !CONFIG.teamIds.length || rows.some(mine)) break;
 }
 if(got){ FS.tab = got; try{ localStorage.setItem('fsTab', JSON.stringify(got)); }catch(e){} }
 fsRender();
 }
 function fsMark(){ ['mt', 'lv', 'tb', 'pk'].forEach(k => { const b = document.getElementById('fs-' + k); if(b) b.classList.toggle('f', FS.focus === k); }); }
-function fsBox(top, end){ FS.top = Math.max(160, Math.min(260, +top || 176)); FS.end = Math.max(FS.top + 420, Math.min(740, +end || 716)); fsRender(); return fsRects(); }
+function fsBox(top, end, hide, lg){
+const was = FS.hide + '|' + FS.lg;
+if(hide !== undefined){ FS.hide = String(hide || ''); FS.lg = String(lg || ''); }
+if(was !== FS.hide + '|' + FS.lg){ try{ localStorage.setItem('fsSet', JSON.stringify({h: FS.hide, l: FS.lg})); }catch(e){} if(MATCHES_LOADED) fsLoad(); }
+FS.top = Math.max(160, Math.min(260, +top || 176)); FS.end = Math.max(FS.top + 420, Math.min(740, +end || 716)); fsRender(); return fsRects(); }
 function fsFocus(k){ FS.focus = String(k || ''); fsMark(); return fsRects(); }
 function fsRects(){
 const m = document.getElementById('fs-mt');

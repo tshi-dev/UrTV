@@ -1184,15 +1184,13 @@ public class MainActivity extends Activity {
                 lastFocusedId = target.getId(); glideTo(0); fadeGlow(1f);
             }
             @Override public void open(String which, String what) {
-                if (cleanShown) return;   // «الوضع البسيط»: no way into the games page
-                Intent games = new Intent(MainActivity.this, MatchesActivity.class);
-                if (what.startsWith("event:")) games.putExtra(MatchesActivity.EXTRA_EVENT, what.substring(6));
-                else if (!what.isEmpty()) games.putExtra(MatchesActivity.EXTRA_VIEW, what);
-                guarded(ParentalPolicy.WIDGET_MATCHES, null, S.t("المباريات"), () -> launch(games));   // our own page: no app of the lists
+                sportOpen(what);
             }
             @Override public void changed() { if (!isDestroyed()) wireFocus(); }
             @Override public void missing() { if (homeCard != null) homeCard.sportMissing(); }
-            @Override public void hold() { openCards(0); }   // R-1062: «بطاقاتك» says that they show in the other looks
+            @Override public void hold(View target, String which, String leagues) { sportMenu(target, which, leagues); }   // R-1098: its own choices; «بطاقاتك» are the other looks' cards
+            @Override public String hidden() { return SportChoice.hidden(Dock.prefs(MainActivity.this).getString(SportChoice.HIDE, "")); }
+            @Override public String league() { return SportChoice.league(Dock.prefs(MainActivity.this).getString(SportChoice.LEAGUE, "")); }
         });
         hero.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> homeCard.fit());
         if (BuildConfig.DEBUG) LayoutProbe.reset();
@@ -1535,6 +1533,9 @@ public class MainActivity extends Activity {
                     handler.post(() -> launchGuarded(ParentalPolicy.PILL_LISTEN, new Intent().setClassName(getPackageName(), "sa.urtv.home.tilawah." + cls), shown));
                 break;
             }
+            case "sport":   // the settings' «بطاقاتك» while the home is «الملعب» (R-1098)
+                handler.postDelayed(() -> sportFromSettings(20), 500);
+                break;
             case "prayers":   // the settings' «الأذان لكل صلاة»: sound and screen for each of the five, behind the same lock as the adhan's settings
                 if (getResources().getBoolean(R.bool.show_listening))
                     handler.post(() -> launchGuarded(ParentalPolicy.PILL_LISTEN, new Intent(this, sa.urtv.home.tilawah.PrayerSoundActivity.class), S.t("الأذان لكل صلاة")));
@@ -5535,6 +5536,42 @@ public class MainActivity extends Activity {
 
     private void toast(String text) { Say.make(this, text, Toast.LENGTH_SHORT).show(); }
 
+    /** the same menu inside a large card, at its reading start; the line {@code at} has the focus; more lines than the screen holds are scrolled */
+    private void cardMenu(View card, List<String> labels, List<Runnable> actions, int at) {
+        LinearLayout list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        scroll.setVerticalScrollBarEnabled(false);
+        scroll.setFocusable(false);
+        scroll.setPadding(dp(8), dp(8), dp(8), dp(8));
+        scroll.setBackground(GlassPaint.fill(this, opaque(homeGlass().dialog), 16, homeGlass().line));   // the glass of a dialog
+        scroll.addView(list, new FrameLayout.LayoutParams(-1, -2));
+        int[] place = new int[2];
+        card.getLocationInWindow(place);
+        int high = Math.min(dp(16) + dp(36) * labels.size(), getResources().getDisplayMetrics().heightPixels - place[1] - dp(16) - bar(FavBar.BOTTOM));
+        PopupWindow pw = new PopupWindow(FocusGuard.box(scroll), dp(230), high, true);
+        List<TextView> rows = new ArrayList<>();
+        for (int k = 0; k < labels.size(); k++) {
+            TextView r = inputRow(labels.get(k), actions.get(k));
+            r.setGravity(Gravity.CENTER_VERTICAL | (Dir.rtl() ? Gravity.END : Gravity.LEFT));
+            r.setOnClickListener(v -> { pw.dismiss(); ((Runnable) v.getTag()).run(); });
+            rows.add(r);
+            list.addView(r, new LinearLayout.LayoutParams(-1, dp(36)));
+        }
+        for (int k = 0; k < rows.size(); k++) {
+            TextView r = rows.get(k);
+            r.setNextFocusUpId(rows.get(Math.max(0, k - 1)).getId());
+            r.setNextFocusDownId(rows.get(Math.min(rows.size() - 1, k + 1)).getId());
+            r.setNextFocusLeftId(r.getId());
+            r.setNextFocusRightId(r.getId());
+        }
+        pw.setOutsideTouchable(true);
+        pw.setElevation(dp(16));
+        int x = Dir.rtl() ? place[0] + card.getWidth() - dp(230) - dp(16) : place[0] + dp(16);
+        pw.showAtLocation(card, Gravity.TOP | Gravity.LEFT, x, place[1] + dp(16));
+        rows.get(at).requestFocus();
+    }
+
     /** Small focusable popup in the same style as the Inputs menu. */
     private void showMenu(View anchor, List<String> labels, List<Runnable> actions) {
         showMenu(anchor, labels, actions, Collections.<View>emptyList());
@@ -5928,12 +5965,81 @@ public class MainActivity extends Activity {
     private void sportPrayer(ConfigSnapshot cfg) {
         final int asked = ++sportAsked;
         if (sport == null) return;
-        if (cfg.partOff("prayer")) { sport.prayer(""); return; }
+        if (cfg.partOff("prayer") || Dock.prefs(this).getBoolean(SportChoice.NO_PRAYER, false)) { sport.prayer(""); return; }
         final android.content.Context app = getApplicationContext();
         new Thread(() -> {
             final String line = sa.urtv.home.tilawah.NowPlaying.nextPrayer(app);
             runOnUiThread(() -> { if (asked == sportAsked && sport != null && !isDestroyed()) sport.prayer(line == null ? "" : arabicDigits(line)); });
         }, "sport-prayer").start();
+    }
+
+    /** OK on a card of «الملعب»: the games' page on that game, league or the choice of a team */
+    private void sportOpen(String what) {
+        if (cleanShown) return;   // «الوضع البسيط»: no way into the games page
+        Intent games = new Intent(MainActivity.this, MatchesActivity.class);
+        if (what.startsWith("event:")) games.putExtra(MatchesActivity.EXTRA_EVENT, what.substring(6));
+        else if (!what.isEmpty()) games.putExtra(MatchesActivity.EXTRA_VIEW, what);
+        guarded(ParentalPolicy.WIDGET_MATCHES, null, S.t("المباريات"), () -> launch(games));   // our own page: no app of the lists
+    }
+
+    /** R-1098 OK held on a card of «الملعب» (or the settings' row, over the big game): what can be changed there, in the menu every app has; kids mode changes nothing, the menu's lock asks first */
+    private void sportMenu(View card, String which, String leagues) {
+        if (cleanShown || Parental.state(this).kids) return;
+        guarded(ParentalPolicy.MENU, null, S.t("بطاقاتك"), () -> {
+            if (sport == null || !card.isAttachedToWindow() || card.getVisibility() != View.VISIBLE) return;
+            final android.content.SharedPreferences p = Dock.prefs(this);
+            final String hidden = SportChoice.hidden(p.getString(SportChoice.HIDE, ""));
+            final String[] offer = leagues.isEmpty() ? new String[0] : leagues.split(";");
+            final boolean noPrayer = p.getBoolean(SportChoice.NO_PRAYER, false), noTeam = homeCard != null && homeCard.footballTarget(FootballFocus.PK) != null;
+            List<String> labels = new ArrayList<>();
+            List<Runnable> acts = new ArrayList<>();
+            for (int line : SportChoice.menu(which, hidden, offer.length, lastCfg != null && !lastCfg.partOff("prayer"), noPrayer)) switch (line) {
+                case SportChoice.CHANGE_TEAM: labels.add(noTeam ? S.t("اختر فريقك") : S.t("غيّر فريقك")); acts.add(() -> sportOpen("pick")); break;
+                case SportChoice.PICK_LEAGUE: labels.add(S.t("غيّر الدوري")); acts.add(() -> sportLeagues(card, offer)); break;
+                case SportChoice.HIDE_THIS: labels.add(S.t("أخفِ هذه البطاقة")); acts.add(() -> { sportKeep(SportChoice.HIDE, SportChoice.with(hidden, which, true)); toast(S.t("اختفت. وترجّعها بضغطة طويلة على أي بطاقة")); }); break;
+                case SportChoice.BACK_LV: labels.add(S.t("رجّع بطاقة المباريات")); acts.add(() -> sportKeep(SportChoice.HIDE, SportChoice.with(hidden, FootballFocus.LV, false))); break;
+                case SportChoice.BACK_TB: labels.add(S.t("رجّع بطاقة الترتيب")); acts.add(() -> sportKeep(SportChoice.HIDE, SportChoice.with(hidden, FootballFocus.TB, false))); break;
+                default: labels.add(noPrayer ? S.t("أظهر الصلاة القادمة") : S.t("أخفِ الصلاة القادمة")); acts.add(() -> { p.edit().putBoolean("sport_prayer_off", !noPrayer).apply(); if (lastCfg != null) sportPrayer(lastCfg); });
+            }
+            cardMenu(card, labels, acts, 0);
+        });
+    }
+
+    /** the table's league: the one of the big game (as it always was), or one of the followed */
+    private void sportLeagues(View card, String[] offer) {
+        if (sport == null || !card.isAttachedToWindow()) return;
+        final String now = SportChoice.league(Dock.prefs(this).getString(SportChoice.LEAGUE, ""));
+        List<String> labels = new ArrayList<>();
+        List<Runnable> acts = new ArrayList<>();
+        labels.add(S.t("دوري المباراة الكبيرة"));
+        acts.add(() -> sportKeep(SportChoice.LEAGUE, ""));
+        int at = 0;
+        for (String o : offer) {
+            final String[] l = o.split(",", 2);
+            if (l.length < 2 || SportChoice.league(l[0]).isEmpty()) continue;
+            if (l[0].equals(now)) at = labels.size();
+            labels.add(Uri.decode(l[1]));
+            acts.add(() -> sportKeep(SportChoice.LEAGUE, l[0]));
+        }
+        cardMenu(card, labels, acts, at);
+    }
+
+    /** kept (nothing kept is the home as it always was), and drawn at once */
+    private void sportKeep(String key, String v) {
+        android.content.SharedPreferences.Editor e = Dock.prefs(this).edit();
+        if (v.isEmpty()) e.remove(key);
+        else if (SportChoice.LEAGUE.equals(key)) e.putString("sport_league", v);
+        else e.putString("sport_hide", v);
+        e.apply();
+        if (homeCard != null) homeCard.fit();
+    }
+
+    /** the settings' «بطاقاتك» on this look: the menu over the big game, once its cards are here (a cold start takes some seconds) */
+    private void sportFromSettings(int tries) {
+        if (isDestroyed() || tries <= 0) return;
+        if (!resumed || sport == null || !hasWindowFocus() || homeCard == null || !homeCard.sportMenu()) { handler.postDelayed(() -> sportFromSettings(tries - 1), 500); return; }
+        View game = homeCard.footballTarget(FootballFocus.MT);
+        if (game != null) game.requestFocus();
     }
 
     /** The football home has its own top line (sportTop), so the greeting and its weather line are not shown there. */
