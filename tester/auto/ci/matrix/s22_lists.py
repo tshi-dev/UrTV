@@ -53,6 +53,25 @@ def one(section, row, look):
     key("DPAD_UP", 8)
     time.sleep(1.2)
     now = lit()[0]
+    if was and now == was and not above:
+        # the chosen one is the list's first row, nothing is above it: a row further down is chosen, and the list opened again
+        for _ in range(9):
+            key("DPAD_DOWN", 8)
+            time.sleep(.5)
+        key("DPAD_CENTER", 8)
+        time.sleep(3)
+        back = lit()[0]
+        if back.split(" / ")[0] != row:
+            shot(n + "-chosen")
+            result(f"22 {look}, {row}: the first UP moves", "FAIL", f"after a row was chosen the remote stands on «{back}», not on its settings row")
+            return
+        key("DPAD_CENTER", 8)
+        time.sleep(4)
+        shot(n)
+        was, b, above = lit()
+        key("DPAD_UP", 8)
+        time.sleep(1.2)
+        now = lit()[0]
     shot(n + "-up")
     ok = bool(was) and now != was and bool(now)
     result(f"22 {look}, {row}: the first UP moves", "PASS" if ok else "FAIL", f"opened on «{was}» at {b}, above it on the screen {above[-2:]}; after one UP «{now}»")
