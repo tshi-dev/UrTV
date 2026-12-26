@@ -57,6 +57,7 @@ public final class MarketRoomRun {
         check("on the dark page they are the approved picture's own green and red", MarketRules.ink(1, MarketRules.ground(dark, MarketRules.TILE), 0) == 0xFF4FE09A && MarketRules.ink(-1, MarketRules.ground(dark, MarketRules.TILE), 0) == 0xFFFF8A76, "");
         bad = "";
         for (double p = -12; p <= 12; p += 0.05) { double c = GlassStyle.contrast(0xFFFFFFFF, MarketRules.block(p)); if (c < 4.5) bad += p + " " + c + "; "; }
+        check("the dots of a last letter stay in its box with letters at 1.3, and at 1.0 the line does not move", MarketRules.line(13 + 0.375f * 16.25f, 0.523f * 16.25f, 25) + 0.523f * 16.25f <= 25.001f && MarketRules.line(13 + 0.375f * 12.5f, 0.523f * 12.5f, 25) == 13 + 0.375f * 12.5f, "");
         check("white words read (4.5 or more) on every company's block", bad.isEmpty(), bad);
         int g = MarketRules.block(0.1) >> 8 & 255, g2 = MarketRules.block(0.8) >> 8 & 255, g3 = MarketRules.block(3) >> 8 & 255, r = MarketRules.block(-0.1) >> 16 & 255, r3 = MarketRules.block(-3) >> 16 & 255;
         check("a larger change has a stronger colour; none at all is grey", g < g2 && g2 < g3 && r < r3 && MarketRules.block(0) == MarketRules.STILL && MarketRules.block(3) == MarketRules.block(9.9), g + " " + g2 + " " + g3);

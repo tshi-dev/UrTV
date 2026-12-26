@@ -72,6 +72,14 @@ final class MarketInk {
     /** the middle of the letters of a line whose middle is at {@code y} */
     static float base(Paint p, float y) { return y - (p.ascent() + p.descent()) / 2; }
 
+    /** how far the dots of a last «ي» go under the line: twice as far as the font says of itself, so a box that trusts the font cuts them */
+    static float deep(Paint p) {
+        if (!Dir.rtl()) return p.descent();
+        android.graphics.Rect r = new android.graphics.Rect();
+        p.getTextBounds("عي", 0, 2, r);   // joined to the letter before it, where it goes deepest
+        return Math.max(p.descent(), r.bottom);
+    }
+
     /** words from the start side ({@code x} is their start) */
     void start(Canvas g, String s, float x, float base, Paint p) {
         p.setTextAlign(rtl ? Paint.Align.RIGHT : Paint.Align.LEFT);

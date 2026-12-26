@@ -277,7 +277,7 @@ public class MarketsActivity extends Activity {
             TextView t = text(names[i], 16, "Medium", DIM);
             t.setId(View.generateViewId());
             t.setFocusable(true);
-            t.setGravity(Dir.start() | Gravity.CENTER_VERTICAL);
+            t.setGravity(Dir.start() | Gravity.TOP);
             t.setSingleLine(true);
             t.setIncludeFontPadding(false);
             t.setPadding(dp(WORD_PAD), 0, dp(WORD_PAD), 0);
@@ -664,10 +664,13 @@ public class MarketsActivity extends Activity {
     }
 
     private void paintTabs() {
+        float box = dm().heightPixels * 35 / 540f;
         for (int i = 0; i < tabViews.size(); i++) {
             TextView t = tabViews.get(i);
             boolean on = TAB_OF[i] == tab;
-            t.setTextSize(TypedValue.COMPLEX_UNIT_PX, on ? wordPx : wordPx * 16 / WORD_SP);   // the shown one is larger and brighter; no bar, no line
+            t.setTextSize(TypedValue.COMPLEX_UNIT_PX, on ? Math.min(wordPx, box / 1.54f) : wordPx * 16 / WORD_SP);   // the shown one is larger and brighter; no bar, no line
+            android.text.TextPaint p = t.getPaint();   // R-1100: with very large letters the dots of «أسهمي» were cut by the box
+            t.setPadding(dp(WORD_PAD), Math.max(0, Math.round(MarketRules.line(MarketInk.base(p, box / 2), MarketInk.deep(p), box - 1) + p.ascent())), dp(WORD_PAD), 0);
             t.setTextColor(t.hasFocus() ? look.onFocus : on ? TEXT : DIM);
             t.setBackground(t.hasFocus() ? GlassPaint.focused(this, look, 12) : null);
             t.setSelected(on);

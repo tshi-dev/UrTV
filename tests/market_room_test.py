@@ -54,6 +54,8 @@ check("the last point breathes only when the board says the price is alive, in f
 check("no underline and no outline: a focus is the solid block", "underline" not in drawn.lower() and "GlassPaint.focused(" in room and "GlassPaint.focused(" in board and "setLayerHeight" not in act and "setStroke(" not in act)
 
 # ---- words
+check("with very large letters no word loses the dots under its last «ي»: a block and the words over the page ask how deep the letters go (R-1100)",
+      "MarketRules.line(MarketInk.base(name, getHeight() / 2f), deep, getHeight() - ink.dp)" in heat and "deep = MarketInk.deep(name);" in heat and "MarketRules.line(MarketInk.base(p, box / 2), MarketInk.deep(p), box - 1)" in act and "Math.min(wordPx, box / 1.54f)" in act)
 check("live is the ordinary way and is not said in front; late prices are said once", 'S.t("مباشر")' not in act and "liveSwitch" not in act and method(act, "private String session(String code) {").count("الأسعار متأخرة") == 1)
 check("the screen reader hears a stock's name, its price and which way it went", "ink.said(i.pct)" in room and "ink.said(i.pct)" in heat and "setContentDescription(" in board)
 check("a change of nothing is neutral in the wallet and the card too", "private static int way(double v) { return v >= 0.005 ? 1 : v <= -0.005 ? -1 : 0; }" in act and ">= 0 ? UP : DOWN" not in act)

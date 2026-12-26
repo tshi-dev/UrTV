@@ -37,6 +37,7 @@ final class MarketHeat extends ViewGroup {
     private MarketRules.Heat plan;
     private String key = "";
     private int plannedFor;
+    private float deep;
 
     MarketHeat(Context c, MarketInk ink, Host host) {
         super(c);
@@ -103,6 +104,7 @@ final class MarketHeat extends ViewGroup {
             plan = MarketRules.heat(money, least, full, 3, w, ink.dp(GAP));
             name.setTextSize(ink.sp(12.5f) * plan.scale);
             change.setTextSize(ink.sp(11.5f) * plan.scale);
+            deep = MarketInk.deep(name);
         }
         int rows = plan.row[n - 1] + 1, h = (getHeight() - ink.dp(GAP) * (rows - 1)) / rows;
         for (int i = 0; i < n; i++) {
@@ -149,7 +151,7 @@ final class MarketHeat extends ViewGroup {
         @Override protected void onDraw(Canvas g) {
             boolean on = hasFocus(), pct = plan != null && plan.percent && !number.isEmpty();
             float gap = ink.dp(5), nw = name.measureText(it.name), cw = pct ? ink.changeWidth(change, number, dir) : dir == 0 ? 0 : ink.arrowWidth(change);
-            float all = nw + (cw > 0 ? gap + cw : 0), left = (getWidth() - all) / 2, base = MarketInk.base(name, getHeight() / 2f);
+            float all = nw + (cw > 0 ? gap + cw : 0), left = (getWidth() - all) / 2, base = MarketRules.line(MarketInk.base(name, getHeight() / 2f), deep, getHeight() - ink.dp);
             name.setColor(on ? ink.look.onFocus : 0xFFFFFFFF);
             change.setColor(on ? ink.change(it.pct, MarketRules.FOCUS) : 0xFFFFFFFF);
             ink.start(g, it.name, ink.rtl ? left + all : left, base, name);

@@ -64,6 +64,9 @@ final class MarketRules {
         Heat(int[] row, float[] x, float[] w, float scale, boolean percent) { this.row = row; this.x = x; this.w = w; this.scale = scale; this.percent = percent; }
     }
 
+    /** where a line of words stands in a box: where it always does ({@code usual}), but never so low that the dots of a last «ي» ({@code deep} under it) pass {@code low} */
+    static float line(float usual, float deep, float low) { return Math.min(usual, low - deep); }
+
     /**
      * The blocks in {@code rows} rows of {@code width}, in the order given (the most traded first). Each holds its words, and what is left of a row is shared
      * by the money traded, so more money is wider. {@code name} and {@code full}: the words' width without and with the percent, padding included.
