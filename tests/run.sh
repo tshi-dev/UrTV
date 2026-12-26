@@ -327,6 +327,9 @@ python3 tests/back_twice_test.py   # 4.4 beta 3: «رجوع مرتين يفتح 
 python3 tests/frozen_screen_test.py   # 4.4 beta 3: every cover over the home ends by a deadline; the key watchdog «frozen-screen recovered»
 python3 tests/config_change_test.py   # 4.4 beta 4: a change of the screen's size or density makes the home again; a focus move is a frame
 python3 tests/tv_round3_test.py   # R-1044, 1046, 1047: what the round on the owner's TV found in build 741
+python3 tests/markets_tabs_test.py   # R-1060: the stocks page keeps its tabs as built
+python3 tests/icon_ground_test.py   # R-1061: a small emblem in a banner, an icon on its own colour
+python3 tests/card_hold_test.py   # R-1062: another card, from the card itself, in every look
 python3 tests/glass_clock_rule_test.py   # 4.4 beta 4: in «كنبة» the big glass clock stays centred with a card; the strip fits at 720p
 python3 tests/tasks_card_test.py
 python3 tests/reminders_test.py   # «المهام» with a time: the alarm, the cards, the keys, saver.sh, the phone's date and time (the page's card: reminder_page.test.mjs)
@@ -519,6 +522,7 @@ node tests/old_webview.test.mjs   # 4.4: no CSS or function newer than Chrome 58
 node tests/es2017_parse.test.mjs   # #19: the built pages parse as ES2017 (Android 9 TVs stuck on WebView 66)
 node tests/date_num.test.mjs   # «التاريخ بالأرقام» on the screensaver page: day/month/year in the digits chosen
 node tests/frost_layout.test.mjs   # docs/design/LAYOUT.md: the frosted cards on the grid, one slot a short list, nothing under 22 px, the focus keeps its shape
+node tests/card_tap.test.mjs   # R-1062: the page says where every card stands and rings the one in focus
 node tests/wx_icon.test.mjs   # the screensaver's weather line: the condition's icon beside the temperature
 node tests/js_strip_test.mjs   # the pages ship without the script's comments: the same program (acorn trees), 50 KB smaller
 python3 tests/ui_thread_channel_test.py   # 4.3.3 hotfix: no query to the screensaver on the home's UI thread (the TCL remote froze)
