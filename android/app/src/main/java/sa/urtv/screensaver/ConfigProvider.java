@@ -251,6 +251,7 @@ public class ConfigProvider extends ContentProvider {
                 for (String k : new String[] {"city", "home_panel", "idle", "lang", "favbar"}) if (extras != null && extras.getString(k) != null) i.putExtra(k, extras.getString(k));
                 // the home's own pages: «الأسواق», «ترتيب الشاشة», the countdown's date (the phone's API never sends these)
                 for (String k : new String[] {"stocks", "markets", "lite", "cards_place", "countdown", "cdname"}) if (extras != null && extras.getString(k) != null) i.putExtra(k, extras.getString(k));
+                if (extras != null && extras.getString("stocks_page") != null) i.putExtra("stocks_page", extras.getString("stocks_page"));   // R-1106: from the stocks page's own choices
                 String r = SaverReceiver.set(c, p, i);
                 out.putBoolean("ok", r.startsWith("saved"));
                 out.putBoolean("idle_denied", r.startsWith("error: idle not allowed"));

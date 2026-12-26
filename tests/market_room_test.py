@@ -89,6 +89,33 @@ row = method(act, "private View holdingRow(")
 check("R-1103: the wallet's gain and loss keep their colours on the focused row, in the shade that reads there", "MarketRules.ink(way[i], MarketRules.ground(look, MarketRules.FOCUS), 0)" in row and "inks.onFocusChange(v, has);" in row)
 check("the wallet keeps its lock and its hidden amounts", "closed(k)" in method(act, "private void want(int k) {") and "Parental.confirm(" in act and 'S.t("أظهر المبالغ") : S.t("أخفِ المبالغ")' in act and "Portfolio.hidden(this)" in act)
 
+# ---- R-1106: the moving line and the 30 companies, each the person's choice; and what 4.3.8 kept
+SAVER = ROOT / "android/app/src/main/java/sa/urtv/screensaver"
+prefs, provider, receiver, settings = ((SAVER / f"{n}.java").read_text(encoding="utf-8") for n in ("Prefs", "ConfigProvider", "SaverReceiver", "SettingsActivity"))
+hold, parts, turn = method(act, "private void hold("), method(act, "private void parts() {"), method(act, "private void turn(String id) {")
+check("R-1106: the two choices stand in the menu that was there, a long press on a stock, and each says how it is now",
+      'settingRow(S.t("الشريط المتحرك"), line ? S.t("ظاهر فوق الصفحة") : S.t("مخفي"), line, v -> { d.dismiss(); turn("line"); })' in hold
+      and 'settingRow(S.t("الشركات الكبيرة"), companies ? S.t("ظاهرة تحت الصفحة") : S.t("مخفية"), companies, v -> { d.dismiss(); turn("companies"); })' in hold)
+check("R-1106: nothing is hidden until the person hides it, and with nothing chosen no view is touched", "private boolean line = true, companies = true;" in act and "if (l == line && c == companies) return;" in parts and "private int seen = SEEN, up, down0;" in room)
+check("R-1106: a choice builds nothing again, and a hidden line does not move", not re.search(r"new [A-Z]\w+View|removeAllViews|addView|rebuild", parts + method(room, "void parts(boolean line, boolean companies) {")) and "ticker.front(on && line);" in act
+      and 'if (companies) for (String[] t : MarketData.TADAWUL) {' in act)
+check("R-1106: a page made while a part is hidden stands where the others do, and the kept page is not taken for the other choice", "room.parts(line, companies);" in method(act, "private Kept keep(int k) {") and "if (room == null) under(page);" in act and 'watchlist() + " " + part("companies")' in act)
+check("R-1106: the choice goes through the page's one way to save, and comes back when it is refused", 'saverSet("stocks_page", MarketRules.turned(was, id), was, ' in turn and "this::redraw" in turn)
+check("R-1106: the screensaver app keeps it: asked for by the home, checked, said by «show», sent to the page only when chosen",
+      'i.putExtra("stocks_page", extras.getString("stocks_page"));' in provider and "!Prefs.stocksPageOk(stocksPage)" in receiver and "p.setStocksPage(stocksPage);" in receiver and "stocks_page: " in receiver
+      and '(stocksPage(STOCKS_PAGE[0]) && stocksPage(STOCKS_PAGE[1]) ? "" : "&stocks_page=" + stocksPage())' in prefs)
+sec = settings[settings.index('header("صفحة الأسواق");'):]
+sec = sec[:sec.index('header("الأسواق (أعلى اليسار)");')]
+check("R-1106: and it has its place in the settings, where the page's own row is", 'prefs.turnStocksPage("line"); render();' in sec and 'prefs.turnStocksPage("companies"); render();' in sec and 'row("افتح صفحة الأسواق"' in sec)
+backup = src("BackupRule")
+check("R-1106: the backup carries it, among the markets' own", " stkPage " in backup and re.search(r'"المباريات والأسواق"\), "[^"]* stocks [^"]*\bstkPage\b', backup))
+check("R-1106: an agent can set it", 'stocks-page) set1 stocks_page ' in (ROOT / "optimize/saver.sh").read_text(encoding="utf-8"))
+
+def piece(s, start, end="\n    }\n"):
+    a = s.index(start)
+    return s[a:s.index(end, a) + len(end)].replace("private ", "")
+def line_of(s, start): return piece(s, start, "\n")
+
 if not shutil.which("javac"):
     print("SKIP the room's rules: no javac here")
     sys.exit(1 if failed else 0)
@@ -105,4 +132,25 @@ with tempfile.TemporaryDirectory() as tmp:
             out = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-cp", tmp, "sa.urtv.home.MarketsWalkRun", str(ROOT / "tests/markets_walk.tsv")], capture_output=True)
             print(out.stdout.decode("utf-8"), end="")
             failed += out.returncode != 0
+    # what 4.3.8 stored, read by the very methods of this version (cut out of the two apps, on a store of plain values): tests/Kept438Run.java
+    kept = (ROOT / "tests/Kept438Run.java").read_text(encoding="utf-8")
+    portfolio = src("Portfolio")
+    keys = {**dict(re.findall(r'\b([A-Z]+) = "([a-z_]+)"', portfolio))}
+    kept = kept.replace("/*SAVER*/", "".join([line_of(prefs, "static final String DEFAULT_STOCKS ="), piece(prefs, "List<String> list(String key) {"), piece(prefs, "List<String> stocks() {"), piece(prefs, "static String join("),
+                                              line_of(prefs, "static final String[] STOCKS_PAGE ="), piece(prefs, "static boolean stocksPageOk("), line_of(prefs, "String stocksPage() {"), line_of(prefs, "boolean stocksPage(String id) {"),
+                                              line_of(prefs, "void setStocksPage("), piece(prefs, "void turnStocksPage(")]))
+    kept = kept.replace("/*HOME*/", "".join([line_of(act, "static final String DEFAULT_STOCKS ="), piece(act, "private List<String> watchlist() {"), piece(act, "private static final String[][] CCY = {", "\n    };\n"),
+                                             line_of(act, "static final String[] FX_DEFAULT ="), piece(act, "private List<String> fxChosen() {")]))
+    kept = re.sub(r"/\*key (\w+)\*/", lambda m: '"' + keys[m.group(1)] + '"', kept)
+    (Path(tmp) / "Kept438Run.java").write_text(kept, encoding="utf-8")
+    r = subprocess.run(["javac", "-encoding", "UTF-8", "-cp", tmp, "-d", tmp, str(H / "Holdings.java"), str(Path(tmp) / "Kept438Run.java")], capture_output=True, text=True)
+    check("R-1106: the readers of what 4.3.8 kept compile on their own", r.returncode == 0, r.stderr[-900:])
+    if r.returncode == 0:
+        out = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-cp", tmp, "sa.urtv.home.Kept438Run"], capture_output=True)
+        print(out.stdout.decode("utf-8") + out.stderr.decode("utf-8")[-600:], end="")
+        failed += out.returncode != 0
+    check("R-1106: the wallet's switches and the converter's two ends are read from the places 4.3.8 wrote them",
+          keys.get("PREFS") == "portfolio" and keys.get("HOLDINGS") == "holdings" and keys.get("HIDE") == "hide_amounts" and keys.get("LOCK") == "lock_with_pin"
+          and "getBoolean(HIDE, false)" in portfolio and "getBoolean(LOCK, false)" in portfolio and "Holdings.parse(prefs(c).getString(HOLDINGS, " in portfolio
+          and 'getSharedPreferences("markets_fx", MODE_PRIVATE)' in act and 'converter(fxPrefs().getString("from", "USD"), fxPrefs().getString("to", "SAR"))' in act)
 sys.exit(1 if failed else 0)

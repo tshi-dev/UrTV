@@ -77,6 +77,19 @@ final class MarketRules {
         return found && row ? STEP : STAY;
     }
 
+    /** R-1106: how many rows of the list are seen: six, and as many more as the hidden parts' room holds at the same height */
+    static int rows(boolean line, boolean companies) { return line ? companies ? 6 : 8 : companies ? 7 : 9; }
+
+    /** is a part of the page («line», «companies») shown: {@code v} is the choice as it is kept, nothing kept is all of them */
+    static boolean part(String v, String id) { return v == null || v.isEmpty() || ("," + v + ",").contains("," + id + ","); }
+
+    /** the choice with one part turned over: «line,companies», one of them, or «none» */
+    static String turned(String v, String id) {
+        StringBuilder b = new StringBuilder();
+        for (String p : new String[] {"line", "companies"}) if (part(v, p) != p.equals(id)) b.append(b.length() > 0 ? "," : "").append(p);
+        return b.length() == 0 ? "none" : b.toString();
+    }
+
     /** a word over the page that has the focus opens its page: not the one that is open, not while the page is drawn again (the focus that is lost then falls on them), not a wallet behind the PIN (OK and down ask) */
     static boolean opens(int word, int shown, boolean rebuilding, boolean closed) { return word != shown && !rebuilding && !closed; }
 

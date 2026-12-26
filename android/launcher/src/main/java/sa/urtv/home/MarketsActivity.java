@@ -377,6 +377,7 @@ public class MarketsActivity extends Activity {
             }
             body.addView(page, p);
             shown(false, false);
+            if (room == null) under(page);
         }
 
         /** on the screen, or away; {@code fade}: over FADE_MS, by alpha alone. A tab that goes takes no focus from the first moment */
@@ -393,12 +394,47 @@ public class MarketsActivity extends Activity {
 
     private final Kept[] kept = new Kept[TABS.length];
 
+    // ---- R-1106: the moving line and the 30 companies, each shown or not (the person's choice; kept with the list of stocks, in the screensaver's settings)
+    private boolean line = true, companies = true;
+
+    private boolean part(String id) { return MarketRules.part(param("stocks_page"), id); }
+
+    /** the parts of the page as the person chose them; nothing is built again: the words, the pages and the room only stand where they should */
+    private void parts() {
+        boolean l = part("line"), c = part("companies");
+        if (l == line && c == companies) return;
+        line = l;
+        companies = c;
+        ticker.setVisibility(line ? View.VISIBLE : View.GONE);
+        front();
+        FrameLayout.LayoutParams w = wordsAt();
+        w.topMargin -= higher();
+        tabRow.setLayoutParams(w);
+        for (Kept p : kept) if (p != null && p.page != room) under(p.page);
+        if (room != null) room.parts(line, companies);
+    }
+
+    /** without the line everything under it begins where it was */
+    private int higher() { return line ? 0 : Math.round(dm().heightPixels * MarketRoom.UP / 540f); }
+
+    private void under(View page) {
+        FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) page.getLayoutParams();
+        p.topMargin = Math.round(dm().heightPixels * 118 / 540f) - higher();
+        page.setLayoutParams(p);
+    }
+
+    private void turn(String id) {
+        String was = param("stocks_page");
+        saverSet("stocks_page", MarketRules.turned(was, id), was, () -> toast(S.t("تم الحفظ")), this::redraw);
+        redraw();
+    }
+
     /** the page's «content», «actions», «scroll» and «onScreen» are this tab's from now on */
     private void stand(Kept p) { scroll = p.scroll; content = p.content; actions = p.actions; onScreen = p.codes; }
 
     /** everything but the prices that a tab says: another language, digits or city, live chosen or not, the list of stocks, the wallet, the currencies chosen. In memory, no file is read */
     private String words(int k) {
-        return S.lang() + Digits.latin() + Digits.clock24() + zone() + liveOn + loading + (data == null) + (k == 0 ? watchlist() : k == 2 ? Portfolio.mark(this) : k == 3 ? fxChosen() + MarketFile.fxText() : "");
+        return S.lang() + Digits.latin() + Digits.clock24() + zone() + liveOn + loading + (data == null) + (k == 0 ? watchlist() + " " + part("companies") : k == 2 ? Portfolio.mark(this) : k == 3 ? fxChosen() + MarketFile.fxText() : "");
     }
 
     /** it is kept, and built again now it would say the same, but for prices that came since: good enough to come at the press */
@@ -410,7 +446,10 @@ public class MarketsActivity extends Activity {
     private boolean closed(int k) { return k == 2 && !unlocked && Portfolio.locked(this) && Parental.state(this).pinSet; }
 
     private Kept keep(int k) {
-        if (kept[k] == null) kept[k] = new Kept(k == 0 ? room = new MarketRoom(this, ink, Ram.low(this), roomHost) : null);
+        if (kept[k] == null) {
+            kept[k] = new Kept(k == 0 ? room = new MarketRoom(this, ink, Ram.low(this), roomHost) : null);
+            if (k == 0) room.parts(line, companies);
+        }
         return kept[k];
     }
 
@@ -522,7 +561,7 @@ public class MarketsActivity extends Activity {
     /** what moves by itself moves only while the page is in front and nothing lies over it */
     private void front() {
         boolean on = resumed && hasWindowFocus();
-        ticker.front(on);
+        ticker.front(on && line);
         if (room != null) room.front(on);
     }
 
@@ -686,6 +725,7 @@ public class MarketsActivity extends Activity {
         }
         tab = k;
         late = -1;
+        parts();
         paintTabs();
         if (k == 2) Portfolio.openEditing(Portfolio.now());
         boolean ready = !again && keeps(k);   // its prices are those of when it was last seen; the ones of now come as soon as the remote rests (quiet)
@@ -740,7 +780,7 @@ public class MarketsActivity extends Activity {
             mine.add(new MarketRoom.Item(code, S.tv(MarketData.name(code)), q == null ? "—" : roomPrice(q.p), q == null ? Double.NaN : q.pct(), q == null ? new double[0] : q.c));
         }
         List<MarketHeat.Item> all = new ArrayList<>();
-        for (String[] t : MarketData.TADAWUL) {
+        if (companies) for (String[] t : MarketData.TADAWUL) {
             MarketData.Quote q = quote(t[0]);
             if (q != null && q.hasPrev()) all.add(new MarketHeat.Item(t[0], S.tv(t[1]), q.pct(), Double.isNaN(q.vol) ? 0 : q.vol * q.p));
         }
@@ -834,9 +874,18 @@ public class MarketsActivity extends Activity {
         } else if (MarketData.validCode(code)) b.add(button(S.t("أضفه إلى أسهمي"), false, v -> { d.dismiss(); toggleWatch(code); }));
         b.add(button(S.t("أضف سهم"), false, v -> { d.dismiss(); pickMine(); }));
         LinearLayout row = new LinearLayout(this);
-        for (int i = 0; i < b.size(); i++) row.addView(b.get(i), weight(1f, i == 0 ? 0 : 12));
+        for (int i = 0; i < b.size(); i++) {
+            LinearLayout.LayoutParams p = weight(1f, i == 0 ? 0 : 12);
+            p.height = -1;   // as high as the one whose words take two lines
+            row.addView(b.get(i), p);
+        }
         box.addView(row, gap(16));
         box.addView(settingRow(S.t("الأسعار المباشرة"), liveOn ? S.t("مفعّلة، تتجدد وأنت على الصفحة") : S.t("متوقفة، تتجدد كل خمس دقايق"), liveOn, v -> { d.dismiss(); setLive(!liveOn); }), gap(12));
+        LinearLayout parts = new LinearLayout(this);
+        parts.setOrientation(LinearLayout.VERTICAL);
+        two(parts, settingRow(S.t("الشريط المتحرك"), line ? S.t("ظاهر فوق الصفحة") : S.t("مخفي"), line, v -> { d.dismiss(); turn("line"); }));
+        two(parts, settingRow(S.t("الشركات الكبيرة"), companies ? S.t("ظاهرة تحت الصفحة") : S.t("مخفية"), companies, v -> { d.dismiss(); turn("companies"); }));
+        box.addView(parts, wrap());
         box.addView(button(S.t("رجوع"), false, v -> d.dismiss()), gap(12));
         d.show();
         stands(b.get(0));
