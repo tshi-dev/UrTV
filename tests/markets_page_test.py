@@ -165,4 +165,8 @@ check("currencies: a missing rate shows «—» (MarketData.fxNumber of NaN), ne
 check("step 28 (the owner's photo): the pad's zero is a Latin-style 0 in Arabic (the Arabic one is a dot beside the separator), the separator key is large, and ⌫ is mirrored in RTL",
       'if (key.equals("0") && !Digits.latin()) return "0";' in act2 and 'sp + 10' in act2 and 'key.equals("⌫") && Dir.rtl()) b.setScaleX(-1f)' in act2
       and act2.count("padStyle((TextView) b,") == 2 and act2.count("button(padLabel(") == 2)
+row_end = act2[act2.index("private static void endOfRow("):].split("\n    }\n")[0]
+check("R-1043: at the end of the two top rows the arrow goes to the button beside it, else it stays (it jumped down into the list), after every change of the page",
+      "endOfRow(fxBtn, ctl);" in act2 and "endOfRow(tabViews.get(tabViews.size() - 1), actions);" in act2 and act2.index("else portfolio();") < act2.index("endOfRow(fxBtn, ctl);")
+      and "beside.getChildCount() > 0 ? beside.getChildAt(0).getId() : last.getId()" in row_end and "Dir.rtl()" in row_end)
 sys.exit(1 if failed else 0)
