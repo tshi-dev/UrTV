@@ -796,7 +796,7 @@ public class SettingsActivity extends Activity {
         // «المظهر»: one page for everything about the look of both apps (AppearanceActivity), each choice with its picture
         // 4.3.3 «الواجهة»: the home as it was (the default), the football home, or «الآفاق» (a scene with the glass clock behind its scenery); and the scene packs
         // 4.4 the owner: one switch; on applies the Couch preset and keeps the person's own values, off puts them back (Prefs.setCouch)
-        // 4.4 the owner: «أشكال جاهزة», six looks at once (Prefs.setPreset); with PRESETS_REPLACE_COUCH it takes the place of «شكل كنبة»
+        // 4.4 the owner: «أشكال جاهزة», seven looks at once (Prefs.setPreset); with PRESETS_REPLACE_COUCH it takes the place of «شكل كنبة»
         // 4.5 «المظهر» over the live home (LookPanelActivity): the looks and the parts, each shown on the home under the focus, kept with OK
         if (prefs.uiPanel()) row("المظهر على الرئيسية", "الأشكال الجاهزة والتخطيط والخلفية والساعة وشكل التطبيقات، تراها على الرئيسية قبل ما تختار", R.drawable.ic_eye,
             new Runnable() { public void run() {
@@ -1193,128 +1193,17 @@ public class SettingsActivity extends Activity {
      * «شكل كنبة» flipped here: the home's look changes with it (Prefs.setCouch), and so does this screen: the settings open again in the other layout,
      * on its look section with the focus on the switch.
      */
-    /**
-     * «أشكال جاهزة»: the six looks, each with its picture (assets/presets/<key>.jpg, the home with its screensaver small in a corner) and what it
-     * sets; OK applies it (Prefs.setPreset). When the look changes the settings screen's layout (the Couch look's side list), the settings open again
-     * in the other layout on this row, as «شكل كنبة» did.
-     */
+    /** «أشكال جاهزة»: the page of the seven looks (LooksPage, over the whole screen); OK on one sets it, Back changes nothing */
     private void pickPreset() {
-        // 4.4 beta 2 (the owner approved docs/mockups/full-look 01): two parts, each under its plain heading: «تصميم كامل» (the looks that change
-        // everything, the settings screen too: Prefs.fullDesign) and «أشكال بسيطة» (the home only), then «تركيبات مقترحة» (one tile that opens
-        // the four mixes when the focus is on it). A heading is not a choice: the focus passes over it.
-        final List<Integer> order = new ArrayList<>();   // an index of Prefs.PRESETS, HEAD_FULL / HEAD_SIMPLE for a heading, MIX for the mixes' tile
-        order.add(HEAD_FULL);
-        for (int i = 0; i < Prefs.PRESETS.length; i++) if (Prefs.fullDesign(Prefs.PRESETS[i])) order.add(i);
-        order.add(HEAD_SIMPLE);
-        for (int i = 0; i < Prefs.PRESETS.length; i++) if (!Prefs.fullDesign(Prefs.PRESETS[i])) order.add(i);
-        order.add(MIX);
-        final int n = order.size(), mixAt = n - 1;
-        final String[] names = new String[n], about = new String[n], pics = new String[n];
-        final String[] keys = new String[n];
-        for (int k = 0; k < n; k++) {
-            int i = order.get(k);
-            if (i == HEAD_FULL) { names[k] = "تصميم كامل"; about[k] = "الرئيسية والتطبيقات والساعة والخلفية وشاشة الإعدادات"; continue; }
-            if (i == HEAD_SIMPLE) { names[k] = "أشكال بسيطة"; about[k] = "الرئيسية فقط، والإعدادات كما هي"; continue; }
-            if (i == MIX) { names[k] = "تركيبات مقترحة"; about[k] = "شكل جاهز مع تغيير أو اثنين"; pics[k] = "combos"; continue; }
-            names[k] = Prefs.PRESET_NAMES[i]; about[k] = Prefs.PRESET_ABOUT[i]; pics[k] = keys[k] = Prefs.PRESETS[i];
-            if (Prefs.PRESETS[i].equals(prefs.preset()) && prefs.presetCombo().isEmpty()) about[k] = String.format(java.util.Locale.ROOT, "الحالي، %s", about[k]);   // the owner: the one on now says so
-        }
-        final FrameLayout frame = new FrameLayout(this);
-        frame.setTag(WideBox.OWN);   // its own ink: the quiet second lines, and «الحالي» in green (dress() painted them all one colour)
-        final LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.HORIZONTAL);
-        box.setLayoutDirection(Dir.layout());
-        box.setPadding(dp(12), dp(4), dp(12), dp(4));
-        frame.addView(box, new FrameLayout.LayoutParams(-1, -2));
-        final android.widget.ListView lv = new android.widget.ListView(this);
-        lv.setDividerHeight(0);
-        lv.setSelector(GlassPaint.focused(this, look, 12));
-        lv.setAdapter(new android.widget.BaseAdapter() {
-            @Override public int getCount() { return names.length; }
-            @Override public Object getItem(int i) { return pics[i]; }
-            @Override public long getItemId(int i) { return i; }
-            @Override public boolean areAllItemsEnabled() { return false; }
-            @Override public boolean isEnabled(int i) { return pics[i] != null; }   // a heading is not a choice
-            @Override public View getView(int i, View old, android.view.ViewGroup parent) {
-                LinearLayout r = new LinearLayout(SettingsActivity.this);
-                r.setOrientation(LinearLayout.VERTICAL);
-                r.setPadding(dp(16), dp(8), dp(16), dp(8));
-                if (pics[i] == null) {   // a part's heading: its name and its one line, muted, never focused
-                    r.setPadding(dp(16), dp(i == 0 ? 2 : 14), dp(16), dp(4));
-                    TextView h = new TextView(SettingsActivity.this);
-                    h.setText(conv(names[i]) + S.sep() + conv(about[i]));
-                    h.setTextColor(look.sub);
-                    h.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-                    h.setTypeface(font("Thmanyah-Medium"));
-                    r.addView(h);
-                    return r;
-                }
-                TextView t = new TextView(SettingsActivity.this);
-                t.setText(conv(names[i]));
-                t.setTextColor(focusColors(look.text, look.onFocus));
-                t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19);
-                t.setTypeface(font("Thmanyah-Medium"));
-                r.addView(t);
-                TextView a = new TextView(SettingsActivity.this);
-                a.setText(conv(about[i]));
-                a.setTextColor(focusColors(look.sub, look.onFocusSub));
-                a.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-                a.setTypeface(font("Thmanyah-Regular"));
-                r.addView(a);
-                return r;
-            }
-        });
-        box.addView(lv, new LinearLayout.LayoutParams(0, looksHeight(), 1f));
-        final ImageView pic = new ImageView(this);
-        pic.setScaleType(ImageView.ScaleType.FIT_CENTER);   // the owner: a look's picture whole, never cropped
-        pic.setOutlineProvider(new ViewOutlineProvider() {
-            @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), dp(18)); }
-        });
-        pic.setClipToOutline(true);
-        final LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(dp(480), dp(270));
-        pp.setMarginStart(dp(16));
-        pp.gravity = Gravity.CENTER_VERTICAL;
-        box.addView(pic, pp);
-        final int[] shown = {-1};
-        final int nowAt = Math.max(1, java.util.Arrays.asList(keys).indexOf(prefs.preset()));
-        final Runnable update = () -> {
-            int i = lv.getSelectedItemPosition();
-            if (i < 0 || pics[i] == null) i = nowAt;
-            if (i == shown[0]) return;
-            shown[0] = i;
-            setAssetPicture(pic, "presets/" + pics[i] + ".jpg");
-        };
-        final AlertDialog dialog = new Dlg(this).whole().setTitle("أشكال جاهزة").setView(frame).setNegativeButton("إلغاء", null).create();
-        final MixPanel mixes = new MixPanel(frame, lv, dialog);
-        lv.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
-            @Override public void onItemSelected(android.widget.AdapterView<?> p, View v, int pos, long id) {
-                update.run();
-                if (pos == mixAt) mixes.open(v);   // the focus on the tile opens it
-            }
-            @Override public void onNothingSelected(android.widget.AdapterView<?> p) { }
-        });
-        lv.setOnItemClickListener((p, v, pos, id) -> {
-            if (keys[pos] == null && pos != mixAt) return;   // a heading
-            if (pos == mixAt) { mixes.open(v); return; }
-            dialog.dismiss();
-            if (Prefs.fullDesign(keys[pos]) && !prefs.homePanels().isEmpty()) askCards(keys[pos]);   // the owner: asked once, Back cancels
-            else applyPreset(keys[pos]);
-        });
-        dialog.setOnKeyListener((d, code, e) -> code == android.view.KeyEvent.KEYCODE_BACK && e.getAction() == android.view.KeyEvent.ACTION_UP && mixes.close());
-        dialog.setOnShowListener(d -> {
-            dress(dialog);
-            dialog.getWindow().setLayout(DialogFit.wide(getResources().getDisplayMetrics().widthPixels, dp(48), dp(940)), android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
-            MixFocus.calm(dialog.getWindow());   // the owner: a quiet backdrop, the settings page behind does not show through
-            onlyPhoto(true);
-            lv.requestFocus();
-            WideBox.at(lv, prefs.presetCombo().isEmpty() ? nowAt : mixAt);
-            update.run();
-        });
-        dialog.setOnDismissListener(d -> { onlyPhoto(false); pic.setImageDrawable(null); mixes.release(); });
-        dialog.show();
+        LooksPage.open(this, prefs, look, pics, font("ThmanyahDisplay-Bold"), font("Thmanyah-Regular"), font("Thmanyah-Medium"), this::pickLook);
     }
 
-    private static final int HEAD_FULL = -1, HEAD_SIMPLE = -2, MIX = -3;
+    /** OK on a look: a full design with cards on the home asks about them once (Back cancels), any other is set; the one that is on keeps the mix it stands in */
+    private void pickLook(String key) {
+        String pick = prefs.pickKey(key);
+        if (pick.equals(key) && Prefs.fullDesign(key) && !prefs.homePanels().isEmpty()) askCards(key);
+        else applyPreset(pick);
+    }
 
     /** the parts «تخصيص» gathers, each the label of its own row (its action is that row's), and the look's field it is (null: none) */
     private static final String[][] CUSTOM_PARTS = {
@@ -1332,7 +1221,7 @@ public class SettingsActivity extends Activity {
 
     /**
      * «تخصيص»: the look's parts in one list, each with its value, «غيّرتها» on a part changed since the look was chosen; OK on one opens that part's
-     * own choice (its row's action, so there is one way to change it); then «رجّع بطاقاتك» while cards are hidden, and «رجّع شكلك المعتاد» while a look is on.
+     * own choice (its row's action, so there is one way to change it); then «رجّع بطاقاتك» while cards are hidden, and «رجّع تلفزيونك» while a look is on.
      */
     private void pickCustom() {
         final List<String> labels = new ArrayList<>();
@@ -1347,7 +1236,7 @@ public class SettingsActivity extends Activity {
             acts.add(act);
         }
         if (!prefs.hiddenCards().isEmpty()) { labels.add("رجّع بطاقاتك"); acts.add(() -> { prefs.restoreHiddenCards(); String n = prefs.takeFitNote(); render(); if (n != null) notice(n); }); }
-        if (!"tv".equals(prefs.preset()) || !prefs.presetCombo().isEmpty()) { labels.add("رجّع شكلك المعتاد"); acts.add(() -> applyPreset("tv")); }
+        if (!"tv".equals(prefs.preset()) || !prefs.presetCombo().isEmpty()) { labels.add("رجّع تلفزيونك"); acts.add(() -> applyPreset("tv")); }
         final CharSequence[] shown = new CharSequence[labels.size()];
         for (int i = 0; i < shown.length; i++) shown[i] = conv(labels.get(i));
         new Dlg(this).setTitle("تخصيص").setItems(shown, (d, i) -> acts.get(i).run()).show();
@@ -1356,7 +1245,7 @@ public class SettingsActivity extends Activity {
     /**
      * 4.4 beta 2 (the owner approved docs/mockups/full-look 06): a full-design look and the home's cards. One question, two plain choices: the cards
      * kept inside the design (each that does not fit it named with the one that takes its place, CardFit), or the pure design without cards (hidden,
-     * not lost: «رجّع بطاقاتك» in «المظهر», and «شكلك المعتاد»). Back cancels the change: nothing is applied half-way.
+     * not lost: «رجّع بطاقاتك» in «المظهر», and «تلفزيونك»). Back cancels the change: nothing is applied half-way.
      */
     private void askCards(final String key) {
         final String name = Prefs.presetName(key);
@@ -1428,7 +1317,7 @@ public class SettingsActivity extends Activity {
     }
 
     /**
-     * 4.4 QA-13: the pictures of the app's own assets (a row's thumbnail, a mix's picture, the stage's photo) are decoded on this one thread and
+     * 4.4 QA-13: the pictures of the app's own assets (a row's thumbnail, a ready look's picture, the stage's photo) are decoded on this one thread and
      * put in their view when they are here; the row is drawn at once without it. It ends by itself when idle.
      */
     private final java.util.concurrent.ThreadPoolExecutor pics = newPics();
@@ -1459,197 +1348,6 @@ public class SettingsActivity extends Activity {
                 if (was != null && was != got && (th == null || !th.isHome(was))) was.recycle();   // the home's own picture is shown again later («tvOS»'s settings): never let go here
             });
         });
-    }
-
-    private int looksHeight() {   // the title above it and «إلغاء» under it stay whole inside the safe area, with large letters too (24 Dec 2026)
-        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
-        return Math.min(dp(420), DialogFit.boxHeight(dm.heightPixels) - dp(80) - Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 44, dm)));
-    }
-
-    /**
-     * «تركيبات مقترحة» opened (the owner, docs/mockups/presets/combos-*.jpg): a panel over the picker that grows as a circle from the tile while the four
-     * mixes fan out of it, 250 ms, slowing at the end (PresetMotion); Back, or up from the mixes, closes it the same way back into the tile. On a weak TV
-     * («الوضع الخفيف») it only fades in and out. OK on a mix applies it (Prefs.setCombo).
-     */
-    private final class MixPanel {
-        final FrameLayout frame; final android.widget.ListView list; final AlertDialog dialog;
-        LinearLayout panel; final List<View> cards = new ArrayList<>(); final List<ImageView> pics = new ArrayList<>();
-        View from; boolean shown, moving;
-        MixPanel(FrameLayout frame, android.widget.ListView list, AlertDialog dialog) { this.frame = frame; this.list = list; this.dialog = dialog; }
-
-        private void build() {
-            panel = new LinearLayout(SettingsActivity.this);
-            panel.setOrientation(LinearLayout.VERTICAL);
-            panel.setLayoutDirection(Dir.layout());
-            panel.setPadding(dp(22), dp(16), dp(22), dp(18));
-            panel.setBackground(GlassPaint.fill(SettingsActivity.this, GlassStyle.over(look.dialog, look.base), 22, 0));   // no line: the window has its own   // the theme family (design review B3): its words are look.text, so the look's own dialog glass, not a fixed dark panel
-            TextView h = new TextView(SettingsActivity.this);
-            h.setText(conv("تركيبات مقترحة"));
-            h.setTextColor(look.text);
-            h.setTextSize(TypedValue.COMPLEX_UNIT_SP, 21);
-            h.setTypeface(font("Thmanyah-Medium"));
-            LinearLayout top = new LinearLayout(SettingsActivity.this);   // where it is beside the title: one line less, so the cards are whole with large letters
-            top.setLayoutDirection(Dir.layout());
-            top.addView(h, new LinearLayout.LayoutParams(0, -2, 1f));
-            panel.addView(top);
-            TextView sub = new TextView(SettingsActivity.this);
-            sub.setText(conv("أربع تركيبات، كل وحدة شكل جاهز مع تغيير أو اثنين؛ اختيارها يضبطها كلها"));
-            sub.setTextColor(look.sub);
-            sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-            sub.setTypeface(font("Thmanyah-Regular"));
-            panel.addView(sub);
-            LinearLayout row = new LinearLayout(SettingsActivity.this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setLayoutDirection(Dir.layout());
-            // 4.4 beta 2 (the owner's test of build 525): every mix reachable, the list scrolls with the focus and says where it is («٢ من ٤»)
-            android.widget.HorizontalScrollView strip = new android.widget.HorizontalScrollView(SettingsActivity.this);
-            strip.setHorizontalScrollBarEnabled(false);
-            strip.setFocusable(false);   // the focus is on a mix, never on the strip
-            strip.setHorizontalFadingEdgeEnabled(true);
-            strip.setFadingEdgeLength(dp(40));
-            strip.addView(row);
-            final TextView where = new TextView(SettingsActivity.this);
-            where.setTextColor(look.sub);
-            where.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-            where.setTypeface(font("Thmanyah-Regular"));
-            top.addView(where);
-            final boolean big = getResources().getConfiguration().fontScale > 1.1f;
-            final String now = prefs.presetCombo();
-            for (final String[] c : Prefs.COMBOS) {
-                final int at = cards.size();
-                LinearLayout card = new LinearLayout(SettingsActivity.this);
-                card.setOrientation(LinearLayout.VERTICAL);
-                card.setPadding(dp(7), dp(7), dp(7), dp(9));
-                card.setFocusable(true);
-                card.setBackground(MixFocus.card(SettingsActivity.this, look, 14));   // the owner: at rest a quiet panel, focused the fill with a white ring
-                card.setOnFocusChangeListener((v, has) -> {
-                    if (!has) return;
-                    where.setText(conv(String.format(java.util.Locale.ROOT, "التركيبة %s من %s", at + 1, Prefs.COMBOS.length)));
-                });
-                ImageView im = new ImageView(SettingsActivity.this);
-                im.setScaleType(ImageView.ScaleType.FIT_CENTER);   // the whole picture, never cropped
-                im.setClipToOutline(true);
-                im.setOutlineProvider(new ViewOutlineProvider() {
-                    @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), dp(10)); }
-                });
-                card.addView(im, new LinearLayout.LayoutParams(dp(192), dp(big ? 84 : 108)));
-                pics.add(im);
-                TextView t = new TextView(SettingsActivity.this);
-                t.setText(conv(c[1]));
-                t.setTextColor(focusColors(look.text, look.onFocus));
-                t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-                t.setTypeface(font("Thmanyah-Medium"));
-                card.addView(t, new LinearLayout.LayoutParams(dp(192), -2));
-                TextView a = new TextView(SettingsActivity.this);
-                a.setText(conv(c[2]));
-                a.setTextColor(focusColors(look.sub, look.onFocusSub));
-                a.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-                a.setTypeface(font("Thmanyah-Regular"));
-                card.addView(a, new LinearLayout.LayoutParams(dp(192), -2));
-                if (c[0].equals(now)) {   // the owner: the one on now says so
-                    TextView cur = new TextView(SettingsActivity.this);
-                    cur.setText(conv("الحالي"));
-                    cur.setTextColor(focusColors(MixFocus.NOW, MixFocus.NOW_ON_FOCUS));
-                    cur.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-                    cur.setTypeface(font("Thmanyah-Medium"));
-                    card.addView(cur, new LinearLayout.LayoutParams(dp(192), -2));
-                }
-                card.setOnClickListener(v -> { dialog.dismiss(); applyCombo(c[0]); });
-                card.setOnKeyListener((v, code, e) -> {   // up from a mix: moving away closes it, the focus back on the tile
-                    if (code == android.view.KeyEvent.KEYCODE_DPAD_UP && e.getAction() == android.view.KeyEvent.ACTION_DOWN) { close(); return true; }
-                    return false;
-                });
-                LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-2, -2);
-                cp.setMarginEnd(dp(12));
-                cp.topMargin = dp(12);
-                row.addView(card, cp);
-                cards.add(card);
-            }
-            panel.addView(strip, new LinearLayout.LayoutParams(-1, -2));
-            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1, -1);
-            frame.addView(panel, lp);
-            panel.setVisibility(View.INVISIBLE);
-            for (int i = 0; i < cards.size(); i++) setAssetPicture(pics.get(i), "presets/combo-" + Prefs.COMBOS[i][0] + ".jpg");
-        }
-
-        /** the focus reached the tile (or OK on it): the panel grows out of it */
-        void open(View tile) {
-            if (shown || moving) return;
-            if (panel == null) build();
-            from = tile;
-            shown = true;
-            panel.setVisibility(View.VISIBLE);
-            panel.post(() -> {
-                int at = 0;   // the focus on the mix on now, else the first
-                for (int i = 0; i < Prefs.COMBOS.length; i++) if (Prefs.COMBOS[i][0].equals(prefs.presetCombo())) at = i;
-                final View first = cards.get(at);
-                first.requestFocus();
-                list.setFocusable(false);   // it lies under the mixes: the focus went back to it and no mix was lit (24 Dec 2026)
-                animate(true, () -> { if (!panel.hasFocus()) first.requestFocus(); });
-            });
-        }
-
-        /** Back or up: closed the same way, into the tile; false when it was not open (Back then closes the picker) */
-        boolean close() {
-            if (!shown || panel == null) return false;
-            if (moving) return true;
-            shown = false;
-            animate(false, () -> {
-                list.setFocusable(true);
-                list.requestFocus();
-                panel.setVisibility(View.INVISIBLE);
-                list.setSelection(list.getCount() - 2);   // the focus to the look above the tile (the tile is last): it does not open again at once
-            });
-            return true;
-        }
-
-        private void animate(boolean in, Runnable after) {
-            moving = true;
-            final Runnable done = () -> { moving = false; if (after != null) after.run(); };
-            float[] c = tileCentre();
-            if (prefs.liteNow(SettingsActivity.this)) {   // «الوضع الخفيف»: a fade only
-                panel.setAlpha(in ? 0f : 1f);
-                panel.animate().alpha(in ? 1f : 0f).setDuration(PresetMotion.MS).withEndAction(done).start();
-                return;
-            }
-            float r = PresetMotion.radius(c[0], c[1], panel.getWidth(), panel.getHeight());
-            android.animation.Animator reveal = android.view.ViewAnimationUtils.createCircularReveal(panel, (int) c[0], (int) c[1], in ? 0f : r, in ? r : 0f);
-            reveal.setDuration(PresetMotion.MS);
-            reveal.setInterpolator(Motion.ease());
-            reveal.addListener(new android.animation.AnimatorListenerAdapter() {
-                @Override public void onAnimationEnd(android.animation.Animator a) { done.run(); }
-            });
-            for (View card : cards) {   // each mix comes out of the tile's centre: from there, small and clear, to its place
-                float dx = c[0] - (card.getLeft() + ((View) card.getParent()).getLeft() + card.getWidth() / 2f);
-                float dy = c[1] - (card.getTop() + ((View) card.getParent()).getTop() + card.getHeight() / 2f);
-                if (in) { card.setTranslationX(dx); card.setTranslationY(dy); card.setScaleX(PresetMotion.SCALE0); card.setScaleY(PresetMotion.SCALE0); card.setAlpha(0f); }
-                card.animate().translationX(in ? 0 : dx).translationY(in ? 0 : dy).scaleX(in ? 1f : PresetMotion.SCALE0).scaleY(in ? 1f : PresetMotion.SCALE0)
-                    .alpha(in ? 1f : 0f).setDuration(PresetMotion.MS)
-                    .setInterpolator(Motion.ease()).start();
-            }
-            reveal.start();
-        }
-
-        /** the tile's centre in the panel's coordinates */
-        private float[] tileCentre() {
-            if (from == null) return new float[] {panel.getWidth() / 2f, panel.getHeight() / 2f};
-            int[] a = new int[2], b = new int[2];
-            from.getLocationInWindow(a);
-            panel.getLocationInWindow(b);
-            return new float[] {a[0] - b[0] + from.getWidth() / 2f, a[1] - b[1] + from.getHeight() / 2f};
-        }
-
-        void release() {
-            for (ImageView v : pics) v.setImageDrawable(null);
-            if (panel != null) panel.animate().cancel();
-        }
-    }
-
-    /** a mix chosen: applied as a look is, and drawn again here (4.4 beta 2: a look never changes the settings screen; «شكل شاشة الإعدادات» does) */
-    private void applyCombo(String key) {
-        String style = prefs.settingsStyle();
-        prefs.chooseLook(key, false);   // R-774
-        afterLook(style);
     }
 
     /** a look chosen: applied, and drawn again here; 4.4 beta 2 (the owner): only a full-design look («كنبة») changes the settings screen too */
@@ -2062,8 +1760,8 @@ public class SettingsActivity extends Activity {
                 final String key = Prefs.PRESETS[i];
                 boolean now = key.equals(prefs.preset());
                 cards.add(tvosAdd(th.card(conv(Prefs.PRESET_NAMES[i]), Words.of(now ? "الحالي" : ""), LOOKS_ROW + key), false,
-                    () -> { th.words(conv(Prefs.PRESET_NAMES[k]), conv(Prefs.PRESET_ABOUT[k])); if (key.equals(prefs.preset())) th.home(this::setAssetPicture, key); else th.asset(this::setAssetPicture, key); },
-                    () -> { if (Prefs.fullDesign(key) && !prefs.homePanels().isEmpty()) askCards(key); else applyPreset(key); }));
+                    () -> { th.words(conv(Prefs.PRESET_NAMES[k]), conv(prefs.presetAbout(key))); if (key.equals(prefs.preset())) th.home(this::setAssetPicture, key); else th.asset(this::setAssetPicture, key); },
+                    () -> pickLook(key)));
             }
             cards.add(tvosAdd(th.card(Words.of("كل خيارات الشكل"), "", LOOKS_ROW + "all"), true,
                 () -> { th.words(Words.of("كل خيارات الشكل"), Words.of("الألوان والبطاقات والساعة والتطبيقات.") + "\n" + Words.of("كل خيار لحاله.")); th.home(this::setAssetPicture, prefs.preset()); },

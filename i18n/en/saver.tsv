@@ -1164,37 +1164,38 @@
 جرّب التنبيه	Try the alert
 يظهر الآن بفريقين للتجربة	Shows now, with two sample teams
 بدأت المباراة	Kick-off
+# ---- «أشكال جاهزة»: the page of the looks
+وش شكل شاشتك؟	Which look for your screen?
+اضغط اختيار ويصير شكل شاشتك	Press OK and your screen looks like this
+وترجع لشكلك متى ما بغيت	Go back to your own any time
+الملعب	Stadium
+صورة وساعة	Photo and clock
+شكلك المعتاد: ساعتك وبطاقاتك والتطبيقات تحت	Your usual look: your clock and cards, the apps below
+ساعة كبيرة ورا الجبل، وثلاث بطاقات فوق التطبيقات	A large clock behind the mountain, three cards above the apps
+بطاقة وحدة كبيرة تتبدل، وتطبيقات عريضة	One large card that changes, and wide apps
+مباراة فريقك كبيرة في الوسط، والمباشر والترتيب جنبها	Your team’s match large in the middle, live scores and the table beside it
+أوقات الصلوات كلها قدامك، والجاية منوّرة	All the prayer times in front of you, the next one lit
+شاشة معتّمة والصلاة الجاية بس، للسهر والنوم	A dim screen with only the next prayer, for late nights and sleep
+صورتك والساعة والتطبيقات بس، بدون أي بطاقة	Only your photo, the clock and the apps, no cards
+كنبة + الصلوات	Couch + prayers
+كنبة، وأوقات الصلوات كلها مكان البطاقات	Couch, with all the prayer times in place of the cards
+صورة وساعة + أيقونات	Photo and clock + icons
+صورتك والساعة بس، والتطبيقات أيقونات	Only your photo and the clock, the apps as icons
+الملعب + ليل هادئ	Stadium + quiet night
+الملعب، وصورته معتّمة لليل	Stadium, its photo dimmed for the night
+تلفزيونك + الساعة الزجاجية	Your TV + the glass clock
+شكلك المعتاد، والساعة زجاجية فوق صورتك	Your usual look, with a glass clock over your photo
+رجّع تلفزيونك	Back to Your TV
 أشكال جاهزة	Ready looks
 أشكال جاهزة والتخطيط	Ready looks and layout
 أشكال جاهزة والتخطيط، والخلفية والآفاق، والساعة والنص، والتطبيقات، والبطاقات، والصور.	Ready looks and layout, background and horizons, clock and text, apps, cards and photos.
-شكلك المعتاد	Your usual look
-صورة فقط	Photo only
-مواقيت يومي	My prayer day
 ليل هادئ	Quiet night
-اختياراتك كما كانت قبل أي شكل، والتطبيقات مربعات ملونة	Your own choices as they were before any look, the apps as colored tiles
-تخطيط كنبة، الآفاق، ساعة زجاجية خلف الصورة، التطبيقات أيقونات، داكن	Couch layout, horizons, a glass clock behind the photo, the apps as icons, dark
-الصورة والساعة الزجاجية بس، بدون بطاقات ولا تحية ولا أزرار	Only the photo and the glass clock: no cards, no greeting, no buttons
-الصورة والساعة الزجاجية بس، بدون بطاقات ولا تحية	Only the photo and the glass clock: no cards, no greeting
-ساعة زجاجية، والصلوات الست في صف، ومواقيت اليوم في شاشة التوقف	A glass clock, the six prayers in a row, and today’s prayer times on the screensaver
-تخطيط كرة القدم، مباشر الآن ومباريات فرقك والترتيب، داكن	Football layout: live now, your teams’ games and the table, dark
-الصورة معتّمة، ساعة كبيرة، الصلاة القادمة فقط، داكن مع تعتيم الليل	The photo dimmed, a large clock, only the next prayer, dark with night dimming
 بطاقة شاشة التوقف	Screensaver card
 تعتيم الصورة	Photo dimming
 مخصّص (%s، وتغيّر: %s)	Custom (%s, changed: %s)
 مخصّص (%s، وتغيّر أكثر من صف)	Custom (%s, more than one row changed)
 زر المصادر	Inputs button
 مخفي، والمصادر تنفتح من زرّها في الريموت ومن مركز التحكم	Hidden, inputs open from the remote’s input key and from the control center
-تركيبات مقترحة	Suggested mixes
-شكل جاهز مع تغيير أو اثنين	A ready look with a change or two
-كل واحدة شكل جاهز مع تغيير أو اثنين؛ اختيارها يضبطها كلها	Each is a ready look with a change or two; choosing it sets it all
-كنبة + مواقيت اليوم	Couch + today’s prayers
-الآفاق، ومربعات المواقيت في الصف	Horizons, and the prayer boxes in the row
-صورة فقط + أيقونات التطبيقات	Photo only + app icons
-الصورة والساعة، والتطبيقات أيقونات	The photo and the clock, the apps as icons
-مباريات اليوم + ليل هادئ	Today’s matches + quiet night
-المباريات في الليل، خافتة	The matches at night, dimmed
-شكلك المعتاد + الساعة الزجاجية	Your usual look + the glass clock
-اختياراتك، والساعة خلف الصورة	Your own choices, the clock behind the photo
 الصورة تغيّرت أو انحذفت من الجوال، افتح القائمة مرة ثانية	The photo changed or was deleted from the phone; open the list again
 حذف هذه الصورة؟	Delete this photo?
 صورة	Photo
@@ -1576,10 +1577,6 @@ tvOS	tvOS
 ما يظهر عليها، ومتى تبدأ	What it shows, and when it starts
 الرقابة الأبوية، وتصفية المواقع، والجوالات	Parental controls, safe browsing and the phones
 الإصدار والتحديث، وإرسال تقرير	The version and the update, and sending a report
-تصميم كامل	Full design
-الرئيسية والتطبيقات والساعة والخلفية وشاشة الإعدادات	The home, the apps, the clock, the background and the settings screen
-أشكال بسيطة	Simple looks
-الرئيسية فقط، والإعدادات كما هي	The home only, the settings as they are
 عندك على الرئيسية بطاقة واحدة.	You have one card on the home.
 عندك على الرئيسية بطاقتان.	You have two cards on the home.
 خلّ بطاقاتي داخل التصميم	Keep my cards in the design
@@ -1593,14 +1590,9 @@ tvOS	tvOS
 بطاقاتك قبل التصميم، بنفس ترتيبها	Your cards from before the design, in the same order
 تخصيص	Customize
 التخطيط والخلفية والساعة والتطبيقات والبطاقات	The layout, the background, the clock, the apps and the cards
-رجّع شكلك المعتاد	Back to your usual look
 غيّرت: %s	Changed: %s
 %s، غيّرتها	%s, changed by you
-أربع تركيبات، كل وحدة شكل جاهز مع تغيير أو اثنين؛ اختيارها يضبطها كلها	Four mixes, each a ready look with a change or two; choosing one sets it all
 الحالي	Current
-التركيبة %s من %s	Mix %s of %s
-الحالي، %s	Current, %s
-تصميم tvOS كامل: بطاقة كبيرة وحدة فوق صورتك تتبدل لحالها، وتطبيقات عريضة، وإعدادات tvOS	A full tvOS design: one large card over your photo that changes by itself, wide app tiles, tvOS settings
 محاذاة التطبيقات	Apps alignment
 يمين	Right
 يسار	Left

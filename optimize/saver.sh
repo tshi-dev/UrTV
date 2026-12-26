@@ -48,10 +48,10 @@
 #   optimize/saver.sh homemine only                home screen: «صوري» with ours (mix), only them (only), none (off), or as the screensaver's (same, the default)
 #   optimize/saver.sh appearance auto              home screen: «المظهر ← الإضاءة», dark (default: the soft dark), light, or auto (light from sunrise until Maghrib in the city)
 #   optimize/saver.sh look navy                    all our screens: «المظهر ← الشكل», glass (default), graphite, navy, clean, or sand
-#   optimize/saver.sh preset family               4.4 «المظهر ← أشكال جاهزة»: tv (شكلك المعتاد: the person's own values back, the default), couch (كنبة),
-#                                                 clean (صورة فقط), family (مواقيت يومي), sport (مباريات اليوم) or calm (ليل هادئ); show says "preset: family" or
+#   optimize/saver.sh preset family               4.4 «المظهر ← أشكال جاهزة»: tv (تلفزيونك: the person's own values back, the default), couch (كنبة),
+#                                                 tvos, sport (الملعب), family (الصلوات), calm (ليل هادئ) or clean (صورة وساعة); show says "preset: family" or
 #                                                 "family (custom)" once a row was changed after. The city, the adhan, the teams and the locks are never touched.
-#                                                 The four «تركيبات مقترحة» too: couch-prayers, clean-icons, sport-night, tv-glass (a look and a row or two)
+#                                                 The four mixes too: couch-prayers, clean-icons, sport-night, tv-glass (a look and a row or two)
 #   optimize/saver.sh couch on                    4.4 the same as "preset couch" (on) or "preset tv" (off)
 #   optimize/saver.sh homelayout football         the home's layout («التخطيط»): classic (our layout, the default), couch (the cards in a row above the apps, the big clock centred) or football (weather, prayers, today's games)
 #   optimize/saver.sh background scenes           the home's background («الخلفية»): photos (the photos and photo packs, the default) or scenes

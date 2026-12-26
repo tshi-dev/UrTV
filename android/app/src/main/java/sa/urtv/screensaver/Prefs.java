@@ -1685,31 +1685,33 @@ final class Prefs {
     boolean uiSmooth() { return sp.getBoolean("uiSmooth", false); }
     void setUiSmooth(boolean on) { sp.edit().putBoolean("uiSmooth", on).apply(); }
     static final boolean PRESETS_REPLACE_COUCH = true;    // «أشكال جاهزة» replaces the «شكل كنبة» switch («كنبة» is the Couch look)
-    static final boolean CLEAN_HIDES_BUTTONS = true;      // «صورة فقط» hides the home's round buttons (they stay in the control centre and the menu key)
-    static final String[] PRESETS = {"tv", "couch", "tvos", "clean", "family", "sport", "calm"};
-    static final String[] PRESET_NAMES = {"شكلك المعتاد", "كنبة", "tvOS", "صورة فقط", "مواقيت يومي", "مباريات اليوم", "ليل هادئ"};
+    static final boolean CLEAN_HIDES_BUTTONS = true;      // «صورة وساعة» hides the home's round buttons (they stay in the control centre and the menu key)
+    /** the ready looks in the order of their page (LooksPage), with their names (the owner, 26 Dec 2026). The keys are what is stored; nothing keeps a look by its place */
+    static final String[] PRESETS = {"tv", "couch", "tvos", "sport", "family", "calm", "clean"};
+    static final String[] PRESET_NAMES = {"تلفزيونك", "كنبة", "tvOS", "الملعب", "الصلوات", "ليل هادئ", "صورة وساعة"};
+    /** what the look looks like, true of its picture (assets/presets/KEY.jpg); two short lines at most */
     static final String[] PRESET_ABOUT = {
-        "اختياراتك كما كانت قبل أي شكل، والتطبيقات مربعات ملونة",
-        "تخطيط كنبة، الآفاق، ساعة زجاجية خلف الصورة، التطبيقات أيقونات، داكن",
-        "تصميم tvOS كامل: بطاقة كبيرة وحدة فوق صورتك تتبدل لحالها، وتطبيقات عريضة، وإعدادات tvOS",
-        CLEAN_HIDES_BUTTONS ? "الصورة والساعة الزجاجية بس، بدون بطاقات ولا تحية ولا أزرار" : "الصورة والساعة الزجاجية بس، بدون بطاقات ولا تحية",
-        "ساعة زجاجية، والصلوات الست في صف، ومواقيت اليوم في شاشة التوقف",
-        "تخطيط كرة القدم، مباشر الآن ومباريات فرقك والترتيب، داكن",
-        "الصورة معتّمة، ساعة كبيرة، الصلاة القادمة فقط، داكن مع تعتيم الليل"};
+        "شكلك المعتاد: ساعتك وبطاقاتك والتطبيقات تحت",
+        "ساعة كبيرة ورا الجبل، وثلاث بطاقات فوق التطبيقات",
+        "بطاقة وحدة كبيرة تتبدل، وتطبيقات عريضة",
+        "مباراة فريقك كبيرة في الوسط، والمباشر والترتيب جنبها",
+        "أوقات الصلوات كلها قدامك، والجاية منوّرة",
+        "شاشة معتّمة والصلاة الجاية بس، للسهر والنوم",
+        "صورتك والساعة والتطبيقات بس، بدون أي بطاقة"};
     /** what a look sets, in this order; its Arabic names for the «مخصّص» line */
     static final String[] PRESET_FIELDS = {"layout", "bg", "clock", "apps", "cards", "greeting", "buttons", "appearance", "nightDim", "saverPanel", "clockSize", "wallDim"};
     static final String[] PRESET_FIELD_NAMES = {"التخطيط", "الخلفية", "الساعة", "شكل التطبيقات", "البطاقات", "التحية والطقس", "الأزرار", "الإضاءة", "تعتيم الليل",
         "بطاقة شاشة التوقف", "حجم الساعة", "تعتيم الصورة"};
-    /** each look's values (null: the person's own); «شكلك المعتاد» is the person's own, these are its values when nothing was kept */
+    /** each look's values, a row a look in PRESETS' order (null: the person's own); «تلفزيونك» is the person's own, these are its values when nothing was kept */
     static final String[][] PRESET_VALUES = {
         {"classic", "photos", "plain", "tiles", null, null, null, null, null, null, null, null},
         {"couch", "scenes", "glass", "icons", null, null, null, "dark", null, "none", null, null},
         {"tvos", "photos", "plain", "glass", null, null, null, null, null, null, null, null},
-        {"classic", null, "glass", null, "none", "false", CLEAN_HIDES_BUTTONS ? "hidden" : null, null, null, "none", null, null},
-        {"classic", null, "glass", null, "prayerrow", null, null, null, null, "prayers", null, null},
         {"football", null, "plain", null, "livenow,nextmatches,minitable", null, null, "dark", null, "matchday", null, null},
-        {"classic", null, "plain", null, "nextprayer", "false", null, "dark", "true", "none", "large", "40"}};
-    /** «صورة فقط» (the owner): the sources, the tasks, the recitation, the markets, the games, the phone and the search hidden; the control centre (the way
+        {"classic", null, "glass", null, "prayerrow", null, null, null, null, "prayers", null, null},
+        {"classic", null, "plain", null, "nextprayer", "false", null, "dark", "true", "none", "large", "40"},
+        {"classic", null, "glass", null, "none", "false", CLEAN_HIDES_BUTTONS ? "hidden" : null, null, null, "none", null, null}};
+    /** «صورة وساعة» (the owner): the sources, the tasks, the recitation, the markets, the games, the phone and the search hidden; the control centre (the way
      *  to the settings) and «تحديث جديد» (only while an update is out) stay, and the remote's own keys keep working. pillsHidden|listenPill|tasksPill|searchPill */
     static final String BUTTONS_HIDDEN = "markets,matches,phone,inputs|false|false|false";
     String presetField(String f) {
@@ -1763,14 +1765,15 @@ final class Prefs {
         }
     }
     /**
-     * 4.4 the owner: «تركيبات مقترحة», one tile among the six: four mixes, each a look and one or two rows changed; choosing one applies it all, and
-     * it reads as itself (its name) until a row is changed after (then «مخصّص»). key, name, its line, the look, then field=value pairs.
+     * The four mixes of 4.4's betas, each a look and one or two rows changed. The page of the ready looks no longer offers them (the owner, 26 Dec 2026); a TV
+     * that has one on keeps it exactly and it reads as itself (its name, and its line on the page) until a row is changed after (then «مخصّص»), and
+     * saver.sh still sets one. key, name, its line, the look, then field=value pairs.
      */
     static final String[][] COMBOS = {
-        {"couch-prayers", "كنبة + مواقيت اليوم", "الآفاق، ومربعات المواقيت في الصف", "couch", "cards=prayerrow"},
-        {"clean-icons", "صورة فقط + أيقونات التطبيقات", "الصورة والساعة، والتطبيقات أيقونات", "clean", "apps=icons"},
-        {"sport-night", "مباريات اليوم + ليل هادئ", "المباريات في الليل، خافتة", "sport", "nightDim=true", "wallDim=40"},
-        {"tv-glass", "شكلك المعتاد + الساعة الزجاجية", "اختياراتك، والساعة خلف الصورة", "tv", "clock=glass"}};
+        {"couch-prayers", "كنبة + الصلوات", "كنبة، وأوقات الصلوات كلها مكان البطاقات", "couch", "cards=prayerrow"},
+        {"clean-icons", "صورة وساعة + أيقونات", "صورتك والساعة بس، والتطبيقات أيقونات", "clean", "apps=icons"},
+        {"sport-night", "الملعب + ليل هادئ", "الملعب، وصورته معتّمة لليل", "sport", "nightDim=true", "wallDim=40"},
+        {"tv-glass", "تلفزيونك + الساعة الزجاجية", "شكلك المعتاد، والساعة زجاجية فوق صورتك", "tv", "clock=glass"}};
     static String[] combo(String key) { for (String[] c : COMBOS) if (c[0].equals(key)) return c; return null; }
     /** the mix chosen, "" when a look alone (or none) is */
     String presetCombo() { String v = sp.getString("presetCombo", ""); return combo(v) == null ? "" : v; }
@@ -1934,6 +1937,13 @@ final class Prefs {
         }
         return out;
     }
+    /** the look's line; the mix's own while a mix is on over this look (LooksPage and «tvOS»'s settings mark it «الحالي») */
+    String presetAbout(String key) {
+        String[] mix = combo(presetCombo());
+        return mix != null && mix[3].equals(key) ? mix[2] : PRESET_ABOUT[Math.max(0, java.util.Arrays.asList(PRESETS).indexOf(key))];
+    }
+    /** what OK on a look sets: the mix that is on when it stands on this very look (it is «الحالي»: OK on it takes nothing away, R-774), else the look */
+    String pickKey(String key) { return !presetCombo().isEmpty() && key.equals(preset()) ? presetCombo() : key; }
     static String presetName(String key) { int i = java.util.Arrays.asList(PRESETS).indexOf(key); return PRESET_NAMES[Math.max(0, i)]; }
     /** the row's line: the look, or «مخصّص (كنبة، وتغيّر: الساعة)», or «…، وتغيّر أكثر من صف» */
     String presetLabel() {
