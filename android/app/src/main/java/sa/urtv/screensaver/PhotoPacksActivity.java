@@ -310,7 +310,7 @@ public class PhotoPacksActivity extends Activity {
             }
             StringBuilder names = new StringBuilder();
             for (String n : OURS) names.append(names.length() == 0 ? "" : S.sep()).append(PhotoPacks.isolate(n));
-            sb.append(w("صور التطبيق من Unsplash، وهذي أسماء المصورين: %s", names.toString()));
+            sb.append(w("صور التطبيق من Unsplash، وهذي أسماء المصورين:")).append('\n').append(names);
             final String text = sb.toString();
             runOnUiThread(() -> { if (!isFinishing() && !isDestroyed()) creditsDialog(text); });
         }, "pack-credits").start();
