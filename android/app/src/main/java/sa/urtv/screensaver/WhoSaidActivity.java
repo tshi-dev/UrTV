@@ -61,8 +61,7 @@ public class WhoSaidActivity extends ChoiceActivity {
     private boolean byPhones() { return !remoteOn(chips); }
     private int remoteSides() { return chips.picked("sides") + 1; }
     @Override protected String setupLine() { return en ? S.t("الكلمات والأبيات بالعربي") : super.setupLine(); }
-    @Override protected String[] phoneHidden() { return new String[] {"sides"}; }
-    /** what is asked has a page of its own after «ابدأ» */
+    /** two pairs that take turns, each in one place: how many sides, and how many questions; what is asked has a page of its own after «ابدأ» */
     private void rows() { boolean ph = byPhones(), team = !ph && remoteSides() > 1; chips.hide("sides", ph); chips.hide("teams", !ph); chips.hide("count", team); chips.hide("each", !team); chips.hide("kind", true); }
     @Override protected String namesKind() { return byPhones() || remoteSides() == 1 ? null : "teams"; }
     @Override protected int namesCount() { return remoteSides(); }

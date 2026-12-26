@@ -81,7 +81,7 @@ public class QuranReciterActivity extends ChoiceActivity {
     @Override protected boolean facesOn() { return false; }
     private int remoteSides() { return chips.picked("sides") + 1; }
     @Override protected String setupLine() { return S.t("التلاوات من mp3quran.net"); }
-    @Override protected String[] phoneHidden() { return new String[] {"sides"}; }
+    /** two pairs that take turns, each in one place: how many sides, and how many clips */
     private void rows() { boolean ph = byPhones(), team = !ph && remoteSides() > 1; chips.hide("sides", ph); chips.hide("teams", !ph); chips.hide("count", team); chips.hide("each", !team); }
     @Override protected String namesKind() { return byPhones() || remoteSides() == 1 ? null : "teams"; }
     @Override protected int namesCount() { return remoteSides(); }

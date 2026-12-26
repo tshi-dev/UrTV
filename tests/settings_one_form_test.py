@@ -30,7 +30,7 @@ check("4.4 beta 2: «شكل شاشة الإعدادات» is its own setting, «
 check("only existing styles are offered (no dead option), from the one list the row, the command and the check read",
       "pickOne(\"شكل شاشة الإعدادات\", Prefs.SETTINGS_STYLE_NAMES" in st and "Prefs.SETTINGS_STYLES" in (APP / "SaverReceiver.java").read_text(encoding="utf-8"))
 check("a look or a mix opens the settings again only when it changed their style (a full-design look); «شكل كنبة» never does: drawn again in place",
-      "private void afterLook(String styleBefore)" in st and st.count("afterLook(style);") == 2
+      "private void afterLook(String styleBefore)" in st and st.count("afterLook(style);") == 1 and "else applyPreset(pick);" in st
       and re.search(r"private void flipCouch\(\) \{\s*prefs\.setCouch\(!prefs\.couchOn\(\)\);\s*render\(\);", st) is not None
       and "wasClassic" not in st)
 if not shutil.which("javac"):

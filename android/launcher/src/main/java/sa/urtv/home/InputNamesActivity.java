@@ -143,9 +143,11 @@ public class InputNamesActivity extends Activity {
         q.answer(InputFav.has(Dock.saved(this), id) ? S.t("شيله من المفضلة") : S.t("أضفه للمفضلة"), () -> {   // the input as a favourite tile (InputFav)
             java.util.List<String> before = Dock.saved(this);
             boolean had = InputFav.has(before, id);
-            java.util.List<String> after = InputFav.toggle(before, id, Dock.MAX);
+            java.util.List<String> after = InputFav.toggle(before, id, GamesTile.max(before, Dock.MAX));
             if (!had && !InputFav.has(after, id)) { toast(S.t("%s كحد أقصى", Digits.of(String.valueOf(Dock.MAX)))); return false; }
-            Dock.prefs(this).edit().putString("dock", android.text.TextUtils.join(",", after)).apply();
+            android.content.SharedPreferences.Editor e = Dock.prefs(this).edit();
+            Dock.putRow(this, e, after);
+            e.apply();
             sendBroadcast(new android.content.Intent(Dock.CHANGED).setPackage(getPackageName()));
             toast(had ? S.t("انشال من المفضلة") : S.t("انضاف للمفضلة"));
             return true;

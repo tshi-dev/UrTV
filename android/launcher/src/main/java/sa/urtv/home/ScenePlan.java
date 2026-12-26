@@ -312,6 +312,13 @@ final class ScenePlan {
         return new float[] {k * z, w / 2f * (1 - z) - c[0] * s1 * k * z, -c[1] * s1 * k * z};
     }
 
+    /** R-1127 where the whole of a pw x ph photo stands on a screen of w x h, {left, top, right, bottom}: it covers the screen, in its middle, and then its crop fills it (as SceneHome's photo view) */
+    static float[] under(int pw, int ph, int[] crop, int w, int h) {
+        float[] f = frame(crop, w, h, 1f);
+        float k = Math.max(w / (float) pw, h / (float) ph), x = (w - pw * k) / 2, y = (h - ph * k) / 2;
+        return new float[] {x * f[0] + f[1], y * f[0] + f[2], (x + pw * k) * f[0] + f[1], (y + ph * k) * f[0] + f[2]};
+    }
+
     /** a skyline (n columns, px of 1080, 1080: none) of the photo as the crop shows it on the screen */
     static int[] framed(int[] src, int[] crop) {
         if (src == null) return null;

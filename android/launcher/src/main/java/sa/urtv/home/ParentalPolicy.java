@@ -37,7 +37,8 @@ final class ParentalPolicy {
             CARD_TASKS = 8, PILL_SAVER = 9, PILL_SAVER_SETTINGS = 10, PILL_LISTEN = 11, PILL_SLEEP = 12, INPUT_LIVE_TV = 13,
             INPUT_PICKER = 14, SLEEP_ACCESSIBILITY = 15, MENU_KEY = 16, PARENTAL_SCREEN = 17, ARRANGE_SCREEN = 18, UPDATE_SCREEN = 20,   // 19 was the app menu's «تحديث تلفزيوني» (the update is in the settings now)
             REMOTE_APP = 21, REMOTE_SETTINGS = 22, PILL_CENTER = 23, PILL_UPDATES = 24, OUR_SETTINGS = 25, MENU_APP = 26,
-            WIDGET_MATCHES = 27;   // OK on the football home's games: «المباريات», our own page of them
+            WIDGET_MATCHES = 27,   // OK on the football home's games: «المباريات», our own page of them
+            HOME_GAMES = 28;   // «الألعاب» beside the apps (GamesTile)
 
     /**
      * The targets a launch path asks about. pkg: the app it opens, where it knows it (a tile, a row, a package the pill opens); the TV's
@@ -64,6 +65,10 @@ final class ParentalPolicy {
                 break;
             case PARENTAL_SCREEN:
                 t.add(PARENTAL);
+                break;
+            case HOME_GAMES:   // R-1073: the games were behind «مركز التحكم» until their tile came to the home: whoever locked it, or our settings, is asked here too
+                t.add(OWN_SETTINGS);
+                t.add(CENTER);
                 break;
             case PILL_INPUTS:
             case MENU_KEY:

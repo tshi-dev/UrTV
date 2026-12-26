@@ -93,12 +93,12 @@ case "${1:-}:$#" in
     what=$(tr '[:lower:]' '[:upper:]' <<< "$1")
     shift
     [ $# -gt 0 ] || { echo "usage: optimize/dock.sh hide|show PKG ..."; exit 1; }
-    for p in "$@"; do [[ "$p" =~ ^[A-Za-z0-9_.]+$ ]] || { echo "not a package name: $p"; exit 1; }; done
+    for p in "$@"; do [[ "$p" =~ ^(@games|[A-Za-z0-9_.]+)$ ]] || { echo "not a package name: $p"; exit 1; }; done
     send "$what" "--es apps $(IFS=,; echo "$*")" ;;
   set:*)
     shift
     [ $# -gt 0 ] || { echo "usage: optimize/dock.sh set PKG1 PKG2 ..."; exit 1; }
-    for p in "$@"; do [[ "$p" =~ ^[A-Za-z0-9_.]+$ ]] || { echo "not a package name: $p"; exit 1; }; done
+    for p in "$@"; do [[ "$p" =~ ^(@games|[A-Za-z0-9_.]+)$ ]] || { echo "not a package name: $p"; exit 1; }; done
     send SET_DOCK "--es apps $(IFS=,; echo "$*")" ;;
   key:1) send KEY_APP ;;
   key:2)

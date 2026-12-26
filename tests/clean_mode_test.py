@@ -76,7 +76,7 @@ check("only the lines that were asked for ask anybody anything, on a thread", "i
       and "keep.contains(CleanKeep.WEATHER) ? greetingLine.now(cfg) : null" in lines and "new Thread(" in lines)
 check("the favourites: the first 3, 5 or 7 show, the list itself is never shortened; the others are reached from a held OK, and no order is saved from the few",
       "if (simpleApps > 0) return new ArrayList<>(dockAll);" in main and "if (simpleApps > 0) o.allApps = this::openAllApps;" in main and main.count("if (kidsNoEdit() || simpleNoEdit()) return;") == 2)
-check("home: no way into the markets, matches or games pages while it is on", "if (!cleanShown) launch(new Intent(MainActivity.this, MarketsActivity.class));" in main and "if (cleanShown && FootballFocus.MT.equals(which)) return;" in main
+check("home: no way into the markets, matches or games pages while it is on", "if (!cleanShown) launch(new Intent(MainActivity.this, MarketsActivity.class));" in main and "if (cleanShown) return;   // «الوضع البسيط»: no way into the games page" in main
       and "if (!cleanShown) guarded(ParentalPolicy.WIDGET_MATCHES" in main and "if (!cleanShown) launchGuarded(ParentalPolicy.WIDGET_MATCHES" in main)
 tick = body(main, "private void updateClock(ConfigSnapshot cfg)")
 check("on or off: the home is built again, once, as a start builds it, before anything of this one is touched, so off is the very home there was (not one put back piece by piece)",

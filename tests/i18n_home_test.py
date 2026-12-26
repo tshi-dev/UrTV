@@ -54,6 +54,7 @@ KEEP = {
     "ClockZone.java": "the prayer calculations' names: the page's words (i18n/en/page.tsv), said with S.tv in label()",
 }
 KEEP_LINES = {
+    ("MarketInk.java", "عي"): "two letters measured to know how deep a last ي goes (R-1100): never drawn, no word",
     ("MainActivity.java", "EEEE، d MMMM y"): "the Arabic Hijri date's pattern: English has englishDate",
     ("MainActivity.java", r"\s*هـ\s*$"): "the Arabic Hijri date's era mark, taken off and put back: English has englishDate",
     ("CouchDate.java", r"\s*هـ\s*$"): "the same, on «كنبة»'s line over the clock: English is written in its own branch",

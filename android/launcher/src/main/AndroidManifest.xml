@@ -364,7 +364,7 @@
         <activity
             android:name=".IconEditorActivity"
             android:exported="false"
-            android:label="تغيير الأيقونة"
+            android:label="الاسم والأيقونة"
             android:screenOrientation="landscape"
             android:theme="@android:style/Theme.Material.NoActionBar" />
 

@@ -46,5 +46,5 @@ check("…the picture is taken from the dream's window while the page shows (Pix
       "PixelCopy.request(win, null, b," in sv and "FIRST_MS = 10_000" in sv and "3 * 60 * 1000" not in sv and "SaverSnapshot.EVERY_MS" not in dream and "static boolean flat(Bitmap b)" in sv and "page.draw(" not in sv
       and "SaverSnapshot.capture(this, web" not in dream and "snapHandler.removeCallbacks(snapTick)" in dream)
 par = (HOME / "Parental.java").read_text(encoding="utf-8")
-check("«dock.sh pin reset» and the portfolio's wipe clear the home's picture (it may show what was wiped)", "HomeSnapshot.clear(c);" in par.split("Portfolio.wipe(c);")[1][:120] and "HomeSnapshot.clear(this);" in (HOME / "MarketsActivity.java").read_text(encoding="utf-8"))
+check("«dock.sh pin reset» and the portfolio's wipe clear the home's picture (it may show what was wiped)", "HomeSnapshot.clear(c);" in par.split("Portfolio.wipe(c);")[1][:120] and "HomeSnapshot.clear(app);" in (HOME / "MarketsActivity.java").read_text(encoding="utf-8").split("Portfolio.wipe(app);")[1][:120])
 sys.exit(1 if failed else 0)

@@ -102,7 +102,7 @@ public final class LookPanelActivity extends Activity {
         list.addView(head("أشكال جاهزة"));
         List<View> cards = new ArrayList<>();
         LinearLayout line = null;
-        String now = prefs.presetCombo().isEmpty() ? prefs.preset() : "";
+        String now = prefs.preset();   // the look a mix stands on too: OK on it keeps the mix (Prefs.pickKey)
         for (int i = 0; i < Prefs.PRESETS.length; i++) {
             if (i % 3 == 0) { line = new LinearLayout(this); line.setOrientation(LinearLayout.HORIZONTAL); list.addView(line, new LinearLayout.LayoutParams(-1, -2)); }
             View c = presetCard(Prefs.PRESETS[i], Prefs.PRESET_NAMES[i], Prefs.PRESETS[i].equals(now));
@@ -143,9 +143,9 @@ public final class LookPanelActivity extends Activity {
         c.addView(t);
         c.setOnFocusChangeListener((v, has) -> {
             CouchStyle.focus(v, has, CouchStyle.SEC_SCALE);
-            if (has) rest(() -> preview(prefs.lookOf(key)));
+            if (has) rest(prefs.pickKey(key).equals(key) ? () -> preview(prefs.lookOf(key)) : this::previewOff);   // a mix on this look: the home as it is
         });
-        c.setOnClickListener(v -> { ui.removeCallbacksAndMessages(null); prefs.chooseLook(key, false); previewing = false; build(); });
+        c.setOnClickListener(v -> { ui.removeCallbacksAndMessages(null); prefs.chooseLook(prefs.pickKey(key), false); previewing = false; build(); });
         return c;
     }
 
@@ -305,7 +305,7 @@ public final class LookPanelActivity extends Activity {
             Bitmap b = null;
             try (InputStream in = getAssets().open(path)) {
                 BitmapFactory.Options o = new BitmapFactory.Options();
-                o.inSampleSize = 2;
+                o.inSampleSize = 4;   // 1120 x 630 on the disk, a card about 200 px wide
                 o.inPreferredConfig = Bitmap.Config.RGB_565;
                 b = BitmapFactory.decodeStream(in, null, o);
             } catch (Exception | OutOfMemoryError e) { /* no picture: the name alone */ }

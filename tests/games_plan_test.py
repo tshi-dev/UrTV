@@ -27,7 +27,7 @@ hive = (APP / "games/hive/HiveGame.java").read_text(encoding="utf-8")
 check("R-926: the missing word and the letter hive offer the word the other games have, last in the row, so a choice kept on a TV stays what it was", "SECONDS = {10, 15, 30, 0}" in mw and "SECONDS = {15, 20, 30, 0}" in hive
       and all(re.search(r'num\(30\)\), S\.t\("بدون وقت"\)\}, \d\)', t) for t in (mwa, lh)))
 check("R-926: no time bar is drawn when there is no time (its share of nothing is not a number)", "if (total > 0) { bar = new TimeBar(" in mwa and "game.settings.seconds > 0) { bar = new TimeBar(" in lh and "running = ms > 0;" in clock)
-check("R-926: the hive with no time offers no turn to the other team, which only comes when the time ends", 'c.hide("steal", HiveGame.SECONDS[c.picked("time")] == 0)' in lh and "onChips(chips);" in lh)
+check("R-926: the hive with no time offers no turn to the other team, which only comes when the time ends", 'c.hide("steal", HiveGame.SECONDS[c.picked("time")] == 0, S.t("تحتاج وقت للسؤال"))' in lh and "onChips(chips);" in lh)
 check("R-926: with phones and no time the answers are still seen: five boxes, the missing word and the hive ask the phones before or without the clock",
       "screen == Screen.WRITING && (clock.running() || clock.total() == 0)" in kh and mwa.index("phones.room.typed(game.turn)") < mwa.index("|| !clock.running()) return;") and lh.index("phones.room.firstReplied()") < lh.index("game.tick();"))
 

@@ -71,8 +71,8 @@ check("phone page P7 (the owner): the numbers it shows in Arabic-Indic digits as
 check("phone page P2: the update card says it in one line, no signatures and no Android installer", "<p>ننزّل التحديث ونتأكد منه، وأنت تثبّته بالريموت.</p>" in page and "موقّعة بنفس توقيع" not in page)
 
 # ---- the home
-check("home H1: the football widgets start under the clock column's lowest drawn line, and again when the zone line comes or goes",
-      "int column = clockBlock.getTop() + (clockBlock instanceof ViewGroup ? shownBottom((ViewGroup) clockBlock) : clockBlock.getHeight());" in main
+check("home H1: the football home's cards start under the top line (the clock's column with its zone line is not shown there), and the home is laid again when the zone line comes or goes",
+      "Math.max(bar(176), head.getTop() + pillRow.getBottom() + bar(24));" in main and "clockBlock.setVisibility(want || stage() != null ? View.INVISIBLE : View.VISIBLE);" in main
       and "if (zoneWas != other && homeCard != null) handler.post(homeCard::fit);" in main)
 check("home H2: under a tall header the football weather card's padding is less, so its last row stays inside it",
       "document.documentElement.classList.toggle('fb-short', FB.top > 280);" in tpl and "html.fb-short #fb-wx .fbc{padding-block:calc(var(--u)*10)}" in tpl)

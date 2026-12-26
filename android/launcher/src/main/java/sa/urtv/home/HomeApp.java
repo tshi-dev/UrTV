@@ -27,6 +27,7 @@ public final class HomeApp extends Application {
         try { MuteKeep.start(app); } catch (Throwable e) { startStep("mutekeep", e); }
         try { sa.urtv.home.setup.LedgerPush.maybe(app); } catch (Throwable e) { startStep("ledger", e); }   // the ledger of what the setup turned off, copied to the rescue app when it changed (LedgerKeep)
         try { SaverSettingsCopy.refreshSoon(app); } catch (Throwable e) { startStep("settingscopy", e); }   // 4.4: a copy of the screensaver's settings, for a reinstall of it (on a thread)
+        try { new Thread(() -> IconStore.warm(app), "urtv-icons").start(); } catch (Throwable e) { startStep("icons", e); }   // R-1086: the pictures the person gave the apps, for a page opened before the home
         try { BetaNotes.hookCrashes(app); } catch (Throwable e) { startStep("betanotes", e); }   // 4.3.3: the class name of a crash, for the beta note (BetaNotes)
         ZoneFix.logger = line -> android.util.Log.i("UrTVZone", line);   // issue #55: one line when the page corrects the TV's zone data
         NetLog.logger = new NetLogcat();   // G3: one line per 10 minutes of requests (tag UrTVNet)

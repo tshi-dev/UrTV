@@ -38,9 +38,9 @@ final class ControlText {
         "android.settings.BLUETOOTH_SETTINGS",
         "com.google.android.intent.action.CONNECT_INPUT",
     };
-    static final String BLUETOOTH = S.n("البلوتوث");
+    static final String BLUETOOTH = S.n("بلوتوث");
     /** the one line under the tile's name */
-    static final String BLUETOOTH_HINT = S.n("الريموت والملحقات");
+    static final String BLUETOOTH_HINT = S.n("سماعة وريموت");
 
     /**
      * «إدارة التطبيقات» (based on PR #18 by alihaydaralmossa22-png): the TV's own screen for its apps (remove, stop, permissions), the first of these the TV can
@@ -57,6 +57,44 @@ final class ControlText {
     /** 4.3.3 «الأذان والإقامة»: the row's name, and its line until the next prayer's times are known */
     static final String ADHAN = S.n("الأذان والإقامة");
     static final String ADHAN_HINT = S.n("اضغط اختيار لتسمع المؤذن");
+
+    /** the game to name on «المباريات»: the first of these kick-offs (ms) still ahead and before the end of this evening (4 in the morning); -1 when there is none */
+    static int today(long[] kickOffs, long now, java.util.TimeZone zone) {
+        java.util.Calendar end = java.util.Calendar.getInstance(zone, Locale.ROOT);
+        end.setTimeInMillis(now);
+        if (end.get(java.util.Calendar.HOUR_OF_DAY) >= 4) end.add(java.util.Calendar.DAY_OF_MONTH, 1);
+        end.set(java.util.Calendar.HOUR_OF_DAY, 4);
+        end.set(java.util.Calendar.MINUTE, 0);
+        end.set(java.util.Calendar.SECOND, 0);
+        int best = -1;
+        for (int i = 0; i < kickOffs.length; i++) if (kickOffs[i] > now && kickOffs[i] < end.getTimeInMillis() && (best < 0 || kickOffs[i] < kickOffs[best])) best = i;
+        return best;
+    }
+
+    /** «الليلة» for a kick-off from 6 in the evening on, «اليوم» before it */
+    static boolean night(long at, java.util.TimeZone zone) {
+        java.util.Calendar c = java.util.Calendar.getInstance(zone, Locale.ROOT);
+        c.setTimeInMillis(at);
+        int h = c.get(java.util.Calendar.HOUR_OF_DAY);
+        return h >= 18 || h < 4;
+    }
+
+    /** how many days from today that moment is, a day ending at four in the morning as the evening's games do; 0 or less: today */
+    static int daysTo(long at, long now, java.util.TimeZone zone) {
+        java.util.Calendar a = java.util.Calendar.getInstance(zone, Locale.ROOT), b = java.util.Calendar.getInstance(zone, Locale.ROOT);
+        a.setTimeInMillis(at - 4 * 3_600_000L);
+        b.setTimeInMillis(now - 4 * 3_600_000L);
+        return (int) (day(a) - day(b));
+    }
+
+    private static long day(java.util.Calendar c) { return Math.floorDiv(c.getTimeInMillis() + c.get(java.util.Calendar.ZONE_OFFSET) + c.get(java.util.Calendar.DST_OFFSET), 86_400_000L); }
+
+    /** the day's name: «الثلاثاء», "Tuesday" */
+    static String dayOf(long at, java.util.TimeZone zone, boolean en) {
+        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("EEEE", en ? Locale.ENGLISH : new Locale("ar"));
+        f.setTimeZone(zone);
+        return f.format(new java.util.Date(at - 4 * 3_600_000L));
+    }
 
     private static final String[] PRAYERS = {S.n("الفجر"), S.n("الظهر"), S.n("العصر"), S.n("المغرب"), S.n("العشاء")};
 
@@ -234,6 +272,27 @@ final class ControlText {
             said = next;
         }
         return said;
+    }
+
+    /** the TV said at least one output that a person would call one */
+    static boolean known(int[] types) {
+        for (int t : types) if (outputName(t) != null) return true;
+        return false;
+    }
+
+    private static final int HEARING_AID = 23, BLE_HEADSET = 26, BLE_SPEAKER = 27;
+
+    /** the Bluetooth headphones or speaker the sound can go to now, by the name it reports (whole words), «السماعة» when it has none; null: none is connected */
+    static String bluetooth(int[] types, String[] products) {
+        for (int i = 0; i < types.length; i++) {
+            int t = types[i];
+            if (t != BLUETOOTH_SCO && t != BLUETOOTH_A2DP && t != HEARING_AID && t != BLE_HEADSET && t != BLE_SPEAKER) continue;
+            String p = products == null || i >= products.length || products[i] == null ? "" : products[i].trim();
+            if (p.isEmpty() || p.equalsIgnoreCase("bluetooth") || p.equalsIgnoreCase("unknown")) return S.t("السماعة");
+            if (p.length() > LINE_MAX) { int cut = p.lastIndexOf(' ', LINE_MAX); p = p.substring(0, cut > 0 ? cut : LINE_MAX).trim(); }
+            return p;
+        }
+        return null;
     }
 
     private static boolean hasSpeaker(int[] types) {

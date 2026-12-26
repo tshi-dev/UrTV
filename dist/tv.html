@@ -12,7 +12,7 @@ if(/[#&](widget|pageglass)=1(&|$)/.test(location.hash)) document.documentElement
 </script>
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261225151709">
+<meta name="urtv-build" content="20261226215459">
 <title>شاشة تلفزيونك</title>
 <style>
 @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -159,6 +159,19 @@ html.row .week.turn{transition:opacity .25s cubic-bezier(.2,.8,.2,1)}
 html.row .week.turnoff{opacity:0;pointer-events:none}
 html.row.lowram .week.turn{transition:none}
 html.row .week .turnmark{position:absolute;bottom:.5em;left:.9em;font-size:.8em;color:rgba(255,255,255,.62)}
+:root{--du:.52vw}html.widget{--du:5px}html.couch,html.fb,html.frost{--du:calc(10*var(--u))}
+.dots{position:absolute;left:50%;bottom:calc(var(--du)*1.2);width:0;height:calc(var(--du)*.9);font-size:0;direction:ltr;overflow:visible!important;pointer-events:none}
+.dots i,.dots b{position:absolute;top:0;left:50%;width:calc(var(--du)*.9);height:calc(var(--du)*.9);border-radius:calc(var(--du)*.5);background:currentColor;opacity:.42;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s}
+.dots b{width:calc(var(--du)*2.6);opacity:1}
+.dots i.on{opacity:0}
+html.lowram .dots *,html.still .dots *{transition:none}
+@media (prefers-reduced-motion:reduce){.dots *,#fs-lv-in{transition:none!important;animation:none!important}}
+.week.week.dotted{position:relative}.week .dots{color:var(--hink,#fff)}
+html .week.week.dotted > ul{margin-bottom:calc(var(--du)*1.8)!important}
+html.couch .week.week.dotted > ul{height:calc(100% - var(--du)*1.8)!important}
+.week.dotted li.adf{grid-template-columns:minmax(0,1fr) auto}
+#slot-label .dots{position:static;transform:translate(0,0);display:inline-block;width:calc(var(--du)*var(--dw));margin-left:calc(var(--du)*2.4);vertical-align:middle;color:#fff}   
+.week li.tafsir .tp.dotted{position:relative;height:calc(var(--du)*2.4);color:#fff}.tp.dotted .dots{bottom:calc(var(--du)*.5)}
 html.csz-s .week{zoom:.88}html.csz-l .week{zoom:1.12}
 html.side .mid,html.side .mid.n2,html.side .mid.n3{grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:1fr;gap:5.5vh;align-content:stretch;min-height:100vh;box-sizing:border-box;padding:1vh 1vw}
 html.side .mid{align-items:stretch}html.side .mid .week{grid-column:auto!important;grid-row:auto!important;min-height:0;display:flex;flex-direction:column;justify-content:center}
@@ -234,9 +247,10 @@ grid-template-columns:minmax(0,1fr);
 }
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:2.5vw}
 .up{color:var(--green-lt)}.down{color:var(--red)}
+html.ng{--wk:rgba(11,11,13,.60);--wk1:rgba(12,12,14,.52);--wk3:rgba(18,18,21,.62);--dia3:#121215;--wg3:rgba(122,124,130,.14);--dg3:#33343A}   
 .week{
 width:48vw;width:min(760px,48vw);max-width:100%;justify-self:end;   
-background:rgba(4,14,9,.60);   
+background:var(--wk,rgba(4,14,9,.60));   
 border:1px solid rgba(var(--gold-rgb),.16);
 border-radius:12px;
 padding:1.7vh 1.4vw;
@@ -477,7 +491,7 @@ opacity:0;transition:opacity .8s ease}
 .week canvas.bl.on{opacity:1}
 .week .frm,.week .dia{display:none}
 html.cs-dark1 .week{--cr:26px;border-radius:26px;border-color:rgba(246,239,224,.10)}
-html.cs-dark1 .week::before{background:rgba(8,14,10,.52)}
+html.cs-dark1 .week::before{background:var(--wk1,rgba(8,14,10,.52))}
 html.cs-glass1 .week{--cr:34px;border-radius:34px;border-color:rgba(255,255,255,.22);box-shadow:0 24px 60px rgba(0,0,0,.35)}
 html.cs-glass1 .week::before{background:rgba(255,255,255,.07)}   
 html.cs-glass1 .week::after{
@@ -497,12 +511,12 @@ html.cs-dark3 .week .dia.b,html.cs-glass3 .week .dia.b{bottom:calc(5px + .4vh);t
 html.cs-dark3 .week .hd,html.cs-glass3 .week .hd{justify-content:flex-start}
 html.cs-dark3 .week .hd::after,html.cs-glass3 .week .hd::after{display:none}
 html.cs-dark3 .week{--cr:22px;border-radius:22px;border-color:transparent}
-html.cs-dark3 .week::before{background:rgba(7,22,15,.62)}
-html.cs-dark3 .week .dia{background:#07160F}
+html.cs-dark3 .week::before{background:var(--wk3,rgba(7,22,15,.62))}
+html.cs-dark3 .week .dia{background:var(--dia3,#07160F)}
 html.cs-glass3 .week{--cr:30px;border-radius:30px;border-color:rgba(255,255,255,.20);box-shadow:0 24px 60px rgba(0,0,0,.35)}
-html.cs-glass3 .week::before{background:rgba(70,130,100,.14)}   
+html.cs-glass3 .week::before{background:var(--wg3,rgba(70,130,100,.14))}   
 html.cs-glass3 .week::after{box-shadow:inset 0 1px 0 rgba(255,255,255,.40),inset 0 -1px 0 rgba(255,255,255,.06)}
-html.cs-glass3 .week .dia{background:rgb(30,60,44)}
+html.cs-glass3 .week .dia{background:var(--dg3,rgb(30,60,44))}
 .stage > .week.np{position:absolute;top:calc(3.1vh + 4px);left:50%;transform:translateX(-50%);width:max-content;max-width:none;
 padding:1.1vh 1.5vw;z-index:6}
 .week.np[hidden],html.widget .week.np{display:none}
@@ -1370,6 +1384,7 @@ hijri: (v => /^-?[0-2]$/.test(v) ? +v || 0 : 0)(_Q.get('hijri') || ''),
 noHijri: _Q.get('nohijri') === '1',
 yearStrip: _Q.get('yearstrip') === '1',
 live: _Q.get('live') === '1',
+tap: _Q.get('widget') === '1' && _Q.get('tap') === '1',
 cityNote: _Q.get('citynote') === '1' && _Q.get('widget') !== '1',
 widget: _Q.get('widget') === '1',
 football: _Q.get('football') === '1' && _Q.get('widget') === '1',
@@ -1599,6 +1614,26 @@ const x = timeParts(h, mi);
 return x.u ? x.t + ' ' + x.u : x.t;
 }
 function setText(el, v){ if(el.textContent !== v) el.textContent = v; }
+const DOTS = _Q.get('ng') === '1' || _Q.get('glass') === '1';
+function setDots(host, n, at, first){
+let d = host.__dots;
+if(!DOTS || !(n > 1)){ if(d){ d.remove(); host.__dots = null; host.classList.remove('dotted'); } return; }
+const k = Math.min(n, 7), on = Math.floor((at % n + n) % n * k / n);
+if(!d || d.childElementCount !== k + 1){
+if(d) d.remove();
+d = host.__dots = document.createElement('span');
+d.className = 'dots'; d.setAttribute('aria-hidden', 'true');
+d.innerHTML = '<i></i>'.repeat(k) + '<b></b>';
+d.__on = -1; d.style.setProperty('--dw', k * 2.1 + .5);
+}
+if(d.parentNode !== host){ host.insertBefore(d, first ? host.firstChild : null); host.classList.add('dotted'); }
+if(d.__on === on) return;
+d.__on = on; d.dataset.on = on;
+const rtl = document.documentElement.dir !== 'ltr', j = rtl ? k - 1 - on : on, x0 = -(k * 2.1 + .5) / 2, put = (e, x) => { e.style.transform = `translateX(calc(var(--du)*${+x.toFixed(2)}))`; };
+for(let i = 0; i < k; i++){ const l = rtl ? k - 1 - i : i; put(d.children[i], x0 + l * 2.1 + (l > j ? 1.7 : 0)); d.children[i].classList.toggle('on', i === on); }
+put(d.lastChild, x0 + j * 2.1);
+}
+function cardDots(c, n, at){ if(n !== undefined) c.dn = [n, at]; const t = c.turns || (BIG && c !== CARDS[0] && COUCH_LONG.includes(c.eff) ? 0 : c.dn) || [1, 0]; if(!HERO) setDots(c.el, t[0], t[1]); }
 function setHTML(el, h, force){ if(force || el.__h !== h){ el.__h = h; el.innerHTML = h; return true; } return false; }
 function tickClock(){
 tickClock.n = (tickClock.n || 0) + 1; tickClock.at = performance.now();
@@ -2450,7 +2485,7 @@ if(Date.now() - c.at < 15 * 60000) return Promise.resolve(c.j);
 let lost = false;
 return c.p = fetchData(u, 12000).then(r => r.ok ? r.json() : r.status === 404 ? null : (lost = true, c.j)).catch(() => (lost = true, c.j)).then(j => {
 c.j = j && typeof j === 'object' && (j.v === 1 || !u.startsWith(ARCH_BASE)) ? j : null;
-c.at = Date.now() - (lost ? 14 * 60000 : 0); c.p = null;
+c.at = Date.now() - (lost ? 14 * 60000 : 0); c.p = null; c.lost = lost;
 if(c.j && c.j.table && /\/sports\/(4387|4391)[./]/.test(u)) c.j.table = [];
 if(c.j && u === ARCH_BASE + 'index.json' && c.j.leagues) Object.entries(c.j.leagues).forEach(([id, l]) => { if(l && l.ar && !CONFIG.leagueNames[id]) CONFIG.leagueNames[id] = plNm(l).slice(0, 60); });
 return c.j;
@@ -2816,6 +2851,7 @@ return MATCHES_LOADED ? (todayOnly(card) ? 'لا مباريات اليوم' : '�
 const todayOnly = card => !!(CONFIG.matchesToday && card && card.kind === 'matches');
 const gameDay = (ev, t) => timeTbd(ev) && ev.dateEvent ? ev.dateEvent : FMT_DATE.format(new Date(t));
 const matchesStaleNote = () => MATCH_OK_AT && MATCH_FAIL_AT > MATCH_OK_AT ? fmtAgo(MATCH_OK_AT) : '';
+const slotDots = () => CONFIG.widget || setDots(document.getElementById('slot-label'), MATCH_PAGES, MATCH_PAGE, true);
 function renderMatches(turn){
 if(!SLOT_MATCHES) return;
 const now = Date.now(), shown = new Set();
@@ -2826,6 +2862,7 @@ const slots = live.length ? live.map(ev => gameBlock(ev, now, true))
 : [...games.map(g => g.html), ...CONFIG.events.map(k => eventSlot(k, now))].filter(Boolean);
 const row = document.getElementById('match-row');
 if(!slots.length){
+MATCH_PAGES = 1; slotDots();
 if(!MATCHES_LOADED && row.firstElementChild && !row.querySelector('.none-week')) return;
 setHTML(row, `<div class="none-week">${matchesEmptyText()}</div>`);
 return;
@@ -2843,6 +2880,7 @@ return false;
 };
 if(!draw()){ pages = packPages(slots, per); draw(); }
 MATCH_PAGES = pages.length;
+slotDots();
 if(turn && pages.length > 1){ row.classList.remove('flip'); void row.offsetWidth; row.classList.add('flip'); }
 }
 const TEAM_SHORT = Object.assign({
@@ -2970,6 +3008,7 @@ renderMatches();
 renderPanel(false, 'matches');
 loadCrests();
 loadLive();
+if(SPORTS && FS.on) await fsLoad();
 if(SPORTS) await SPORTS.load();
 if(CONFIG.events.length) await loadEvents();
 });
@@ -3170,7 +3209,7 @@ function renderSlot(){
 const s = slotNow();
 if(s === 'none') return;
 setText(document.getElementById('slot-label'), s === 'countdown' && CONFIG.cdName && !OLD_LOOK ? CONFIG.cdName : SLOT_LABEL[s]);
-if(s === 'matches'){ renderMatches(); setText(document.getElementById('slot-label'), SLOT_LABEL.matches + (matchesStaleNote() ? SEP + matchesStaleNote() : '')); return; }
+if(s === 'matches'){ renderMatches(); setText(document.getElementById('slot-label'), SLOT_LABEL.matches + (matchesStaleNote() ? SEP + matchesStaleNote() : '')); slotDots(); return; }
 const row = document.getElementById('match-row'), h = slotHTML(s);
 if(h !== null && setHTML(row, h)) fitMatches(row);
 }
@@ -3414,6 +3453,7 @@ setHTML(ul, `<li class="empty">${WEEK_LOADED ? 'لا جديد هذا الأسب�
 return;
 }
 const per = card.cap || WEEK_ROWS, start = (card.page * per) % WEEK_POOL.length;
+cardDots(card, Math.ceil(WEEK_POOL.length / per), Math.floor(start / per));
 const rows = [];
 for(let i = 0; i < Math.min(per, WEEK_POOL.length); i++){
 rows.push(WEEK_POOL[(start + i) % WEEK_POOL.length]);
@@ -3464,6 +3504,7 @@ turn.forEach((c, n) => {
 c.el.style.gridColumn = String(col);
 c.el.style.gridRow = '1';
 c.el.classList.add('turn');
+if(DOTS) return;
 const m = document.createElement('span');
 m.className = 'turnmark';
 m.setAttribute('aria-hidden', 'true');
@@ -3471,14 +3512,14 @@ m.textContent = ar(n + 1) + '/' + ar(turn.length);
 c.el.appendChild(m);
 });
 let k = 0;
-const show = () => turn.forEach((c, n) => c.el.classList.toggle('turnoff', n !== k));
+const show = () => turn.forEach((c, n) => { c.el.classList.toggle('turnoff', n !== k); if(DOTS){ c.turns = [turn.length, k]; cardDots(c); } });
 show();
 setInterval(() => { if(document.hidden) return; k = (k + 1) % turn.length; show(); }, 20 * 1000);
 }
 const MIC_MARK = '<span class="micmark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg></span>';
-const liveCards = () => COUCH && !HERO ? CARDS : CONFIG.widget && CONFIG.live ? CARDS.filter(c => c.kind === 'tasks' || c.kind === 'stocks') : [];
+const liveCards = () => (COUCH || CONFIG.tap) && !HERO ? CARDS : CONFIG.widget && CONFIG.live ? CARDS.filter(c => c.kind === 'tasks' || c.kind === 'stocks') : [];
 function markLive(){
-liveCards().forEach(c => c.kind === 'stocks' ? c.el.classList.add('tap') : c.kind === 'tasks' && (c.el.classList.add('live'), c.el.insertAdjacentHTML('beforeend', MIC_MARK)));
+liveCards().forEach(c => c.kind === 'stocks' ? c.el.classList.add('tap') : c.kind === 'tasks' ? (c.el.classList.add('live'), c.el.insertAdjacentHTML('beforeend', MIC_MARK)) : COUCH || c.el.classList.add('tap'));
 }
 function setLiveFocus(on, kind = 'tasks'){
 liveCards().forEach(c => c.el.classList.toggle('lf', !!on && c.kind === kind));
@@ -3658,6 +3699,7 @@ renderWeekPage(card, animate); return;
 card.el.classList.toggle('stocks', P === 'stocks');
 card.el.classList.toggle('nm1', card.kind === 'nextmatch' && !OLD_LOOK);
 let rows = [];
+card.dn = null;
 if(P === 'prayers'){ rows = prayerRows(); if(nightInHead()) rows.pop(); }
 else if(P === 'forecast') rows = forecastRows();
 else if(P === 'hourly') rows = hourlyRows();
@@ -3668,7 +3710,7 @@ rows = matchRows(card);
 const n = card.kind === 'nextmatch' && rows.length && nextTeamGame(Date.now()), meet = n && !fbLive(n, Date.now()) && h2hLine(n);
 if(meet) rows = rows.concat(`<li class="h2l"><span>${esc(meet)}</span></li>`);
 }
-else if(SPORT_KINDS.includes(P)){ const q = SPORTS ? SPORTS.card(card, P) : {rows: [`<li class="empty">${matchesEmptyText()}</li>`]}; rows = q.rows; if(q.titleHtml) paintHd(hd, '', q.title); else paintHd(hd, q.title || PANEL_TITLE[P]); }
+else if(SPORT_KINDS.includes(P)){ const q = SPORTS ? SPORTS.card(card, P) : {rows: [`<li class="empty">${matchesEmptyText()}</li>`]}; rows = q.rows; card.dn = q.turn; if(q.titleHtml) paintHd(hd, '', q.title); else paintHd(hd, q.title || PANEL_TITLE[P]); }
 else if(P === 'year') rows = [yearCard(card)];
 else if(P === 'album') rows = [albumCard(card)];
 else if(P === 'today'){ const q = todayCard(); paintHd(hd, q.title); rows = q.rows; }
@@ -3688,20 +3730,27 @@ if(!rows.length){
 if(P === 'matches' && !MATCHES_LOADED && ul.firstElementChild && !ul.firstElementChild.classList.contains('empty')) return;
 if(P === 'matches' && ul.firstElementChild && ul.firstElementChild.classList.contains('empty') && ul.firstElementChild.textContent === matchesEmptyText(card)) return;
 ul.classList.remove('flip');
+cardDots(card);
 setHTML(ul, `<li class="empty">${P === 'matches' ? matchesEmptyText(card) : P === 'tasks' ? 'لا مهام اليوم' : 'ما فيه بيانات الحين'}</li>`);
 return;
 }
-const per = card.cap || (P === 'matches' ? MATCH_ROWS : WEEK_ROWS);
+let per = card.cap || (P === 'matches' ? MATCH_ROWS : WEEK_ROWS);
+const on = DOTS && P === 'matches' && !HERO ? rows.filter(x => /^<li class="[^"]*\blv\b|<span class="live">/.test(x)) : [];
+if(COUCH && on.length > 1){ rows = on; per = 1; }
+card.fast = on.length > 1 && on.length === rows.length && per === 1;
 if((P === 'matches' || P === 'stocks' || P === 'tasks') && rows.length > per){
 if(P === 'matches'){
 const top = / bg"/.test(rows[0]) ? rows.splice(0, 1) : [], each = Math.max(1, per - top.length);
 const pages = Math.ceil(rows.length / each), start = (card.page % pages) * each;
+if(per > top.length) card.dn = [pages, card.page % pages];
 rows = per > top.length ? top.concat(rows.slice(start, start + each)) : top;
 }else{
 const start = (card.page * per) % rows.length;
+card.dn = [Math.ceil(rows.length / per), Math.floor(start / per)];
 rows = Array.from({length: per}, (_, i) => rows[(start + i) % rows.length]);
 }
 }
+cardDots(card);
 const wrote = setHTML(ul, rows.join(''), animate);
 if(!keepSize){ card.base = rows.length; card.len0 = card.len || 0; }
 if(P === 'matches'){ fillCrests(ul); if(wrote){ shortenRows(ul); fitLive(ul); } alignGames(card); }
@@ -3829,6 +3878,7 @@ document.documentElement.style.setProperty('--cn', k);
 if(BIG) CARDS.forEach((c, i) => c.el.classList.toggle('fact', i > 0));
 const over = CARDS.length > k;
 CARDS.forEach((c, i) => c.el.classList.toggle('coff', over && i !== k - 1 + COUCH_TURN % (CARDS.length - k + 1) && i >= k - 1));
+if(DOTS) CARDS.forEach((c, i) => { c.turns = over && i >= k - 1 ? [CARDS.length - k + 1, COUCH_TURN % (CARDS.length - k + 1)] : null; cardDots(c); });
 }
 function couchSwap(a, b){
 const i = CARDS.findIndex(c => c.kind === a), j = CARDS.findIndex(c => c.kind === b);
@@ -3944,6 +3994,7 @@ const wide = c => BIG ? c.el.offsetWidth : innerWidth;
 for(const c of BIG ? CARDS.slice(1).concat(CARDS.slice(0, 1)) : CARDS){
 if(c.kind === 'album' && CONFIG.own){ setText(c.hd, CONFIG.albumTitle ? PANEL_TITLE.album : ''); continue; }
 if(!c.eff) continue;
+if(c.eff === 'today') cardDots(c, c.ul.children.length, c.page);
 for(let k = 0; k < 14; k++){
 let f;
 try{ f = couchForm(c); }catch(e){ f = {l: PANEL_TITLE[c.eff] || '', m: 'ما فيه بيانات الحين', s: []}; }
@@ -4136,6 +4187,7 @@ if(!ALBUM_DATES){ ALBUM_DATES = []; ALBUM_READY = (CONFIG.albumDate ? fetchT(OWN
 const a = card.alb || (card.alb = {i: Math.floor(Math.random() * CONFIG.own), t: 0});
 if(!a.t) a.t = setInterval(() => albumNext(card), CONFIG.albumMs);
 ALBUM_READY.then(() => setTimeout(() => albumNext(card, true), 0));
+card.dn = [CONFIG.own, a.i];
 card.el.classList.toggle('notitle', !CONFIG.albumTitle);
 return `<li class="alb${CONFIG.albumFill ? ' fill' : ''}${CONFIG.albumTall ? ' tall' : ''}"><div class="af"><img alt=""><img alt=""></div><div class="ac"></div></li>`;
 }
@@ -4150,6 +4202,7 @@ pre.onload = () => {
 if(!box.isConnected) return;
 back.src = url;
 imgs.forEach(i => i.classList.toggle('on', i === back));
+cardDots(card, CONFIG.own, k);
 const cap = box.parentNode.querySelector('.ac'), t = CONFIG.albumDate && ALBUM_DATES[k];
 const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(t || '');
 if(cap) cap.textContent = m ? FMT_ALBUM.format(new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], 12))) : '';
@@ -4591,7 +4644,7 @@ const card = ul.closest('.week'), bar = document.querySelector('.bottom'), mid =
 const lines = () => Math.round(tt.getBoundingClientRect().height / parseFloat(getComputedStyle(tt).lineHeight));
 const crowded = () => { const c = card.getBoundingClientRect();
 return CONFIG.widget ? mid.getBoundingClientRect().height > innerHeight + .5 : c.height > .42 * innerHeight || c.bottom > bar.getBoundingClientRect().top - 4; };
-tt.style.minHeight = ''; setText(tp, '');
+tt.style.minHeight = ''; setText(tp, ''); setDots(tp, 1, 0);
 for(const k of [1, .9, .82]){
 el.style.fontSize = k === 1 ? '' : 'calc(' + (CLAMP_OK ? 'clamp(11px,.92vw,17px)' : oldLen('clamp(11px,.92vw,17px)')) + '*var(--z,1)*' + k + ')';
 setText(tt, full);
@@ -4609,7 +4662,7 @@ for(const p of pages){ setText(tt, p); h = Math.max(h, tt.getBoundingClientRect(
 tt.style.minHeight = h + 'px';
 let k = 0;
 el.__pages = pages;
-const show = () => { setText(tt, pages[k]); setText(tp, pages.length > 1 ? ar(k + 1) + '/' + ar(pages.length) : ''); };
+const show = () => { setText(tt, pages[k]); if(DOTS) setDots(tp, pages.length, k); else setText(tp, pages.length > 1 ? ar(k + 1) + '/' + ar(pages.length) : ''); };
 show();
 if(crowded() && max === 3) continue;
 if(crowded()){ el.remove(); return; }
@@ -4698,6 +4751,7 @@ card.len = d.text.length;
 ad.n = list.length;
 if(!ad.t) ad.t = setTimeout(() => adhkarNext(card), Math.min(60, 20 + .1 * d.text.length) * 1000);
 const dots = Math.min(list.length, 12), on = Math.floor(i * dots / list.length);
+card.dn = [list.length, i];
 const qt = d.quran && LATIN ? d.text.replace(/(\u06DD)[\u0660-\u0669]+/g, '$1') : d.text;
 const text = d.quran ? `<span class="orn">﴿</span><span class="qt">${esc(qt)}</span><span class="orn">﴾</span>` : esc(d.text);
 const [title, until, icon] = mode ? [...ADHKAR_HEAD[mode], mode] : adhkarNextWindow();
@@ -4706,7 +4760,7 @@ title,
 hd: `${ADHKAR_ICON[icon] || ''}<span>${title}</span><span class="until">${esc(until)}</span>`,
 rows: [`<li class="quote${d.quran ? ' quran' : ''}${d.text.length > 560 ? ' q4' : quoteSize(d.text.length)}">${text}</li>`,
 `<li class="adf"><span class="s">${esc(ar(d.virtue ? `${d.virtue.text}${SEP}${d.virtue.source.replace(' · ', ' ')}` : d.source.replace(/ · /g, SEP)))}</span><span class="c">${ADHKAR_COUNT[d.count] || ar(d.count) + ' مرة'}</span>`
-+ `<span class="d">${Array.from({length: dots}, (_, k) => k === on ? '<i class="on"></i>' : '<i></i>').join('')}</span></li>`],
++ (DOTS ? '</li>' : `<span class="d">${Array.from({length: dots}, (_, k) => k === on ? '<i class="on"></i>' : '<i></i>').join('')}</span></li>`)],
 };
 }
 const WX_CODES = {
@@ -5345,14 +5399,21 @@ e.hidden = !w;
 if(wx === 'clock') e.style.top = Math.round(under()) + 'px';
 }
 }
+const LIVE_TURN = 8000;
+function liveTurn(){
+const l = document.hidden ? [] : CARDS.filter(c => (c.fast || c.lvn > 1) && !c.el.classList.contains('lf'));
+l.forEach(c => { c.page++; renderCard(c, !COUCH); });
+if(l.length) fitCards();
+}
 function cardTimers(){
 const clocked = ['prayers', 'hourly', 'prayerrow', 'nextprayer', 'smart', 'today', 'fasting'];
 setInterval(() => renderPanel(false, ...clocked), 15000);
+if(DOTS && !HERO) setInterval(liveTurn, LIVE_TURN);
 setInterval(() => {
 for(const c of HERO ? [] : CARDS){
 if(COUCH && c.eff === 'today') c.page++;
 if(c.eff === 'shows' && WEEK_POOL.length > (c.cap || WEEK_ROWS)){ c.page++; renderCard(c, true); }
-else if(c.eff === 'matches'){ c.page++; renderCard(c, matchRows(c).length > (c.cap || MATCH_ROWS)); }
+else if(c.eff === 'matches'){ if(c.fast) continue; c.page++; renderCard(c, matchRows(c).length > (c.cap || MATCH_ROWS)); }
 else if(c.eff === 'stocks' && CARD_STOCKS.length > (c.cap || WEEK_ROWS)){ c.page++; renderCard(c, true); }
 else if(c.eff === 'tasks' && CONFIG.tasks.length > (c.cap || WEEK_ROWS)){ c.page++; renderCard(c, true); }
 }
@@ -5623,6 +5684,7 @@ const m = list.map(ev => (markOf(ev) || {}).mark);
 return m.length && m[0] && m.every(x => x === m[0]) ? SEP + fw(FB_W.allOn, m[0]) : '';
 }
 function fbRender(){
+if(FS.on) return SPORTS && fsRender();
 const root = document.getElementById('fb');
 if(!root) return;
 const now = Date.now(), list = FB.list = fbHome(now);
@@ -5713,6 +5775,24 @@ loadFbWeather(); periodic(loadFbWeather, 30 * 60 * 1000);
 loadMatches(); periodic(loadMatches, 30 * 60 * 1000); periodic(loadLive, 2 * 60000);
 setInterval(fbRender, 15000);
 if(document.fonts) document.fonts.ready.then(fbScroll);
+reveal();
+}
+const FS = {on: false, top: 176, end: 716, b: 1, focus: '', tab: null, ev: null, open: {}, say: {}, big: {}, hide: '', lg: '', glass: false, at: '', miss: false, wait: 1, next: 0};
+function bootSport(){
+FS.on = true;
+FS.b = Math.max(1, Math.min(1.3, +_Q.get('letters') || 1));
+try{ const t = JSON.parse(localStorage.getItem('fsTab') || 'null'); if(t && Array.isArray(t.rows) && Date.now() - t.at < 8 * DAY_MS) FS.tab = t; }catch(e){}
+try{ const s = JSON.parse(localStorage.getItem('fsSet') || 'null'); if(s){ FS.hide = String(s.h || ''); FS.lg = String(s.l || ''); } }catch(e){}
+FS.glass = _Q.get('glass') === '1';
+document.documentElement.classList.add('widget', 'fb');
+if(FS.glass) document.documentElement.classList.add('fsgl');
+document.body.insertAdjacentHTML('beforeend', `<div id="fs" style="--b:${FS.b};--c:${1 + (FS.b - 1) / 2}"><div id="fs-sh"></div><section class="fscd" id="fs-mt" hidden></section><section class="fscd fsb" id="fs-lv" hidden></section><section class="fscd fsb" id="fs-tb" hidden></section></div>`);
+const size = () => { document.documentElement.style.setProperty('--u', FB_U() + 'px'); fbRender(); };
+addEventListener('resize', size);
+size();
+loadMatches(); periodic(loadMatches, 30 * 60 * 1000); periodic(loadLive, 2 * 60000);
+setInterval(fbRender, 15000); setInterval(loadSportsJs, 60000);
+if(document.fonts) document.fonts.ready.then(() => { FS.fit = ''; fbRender(); });
 reveal();
 }
 const MP = {day: '', picked: false, zone: 'rows', d: 0, b: 0, btns: null, r: 0, detail: null, btn: 0, rows: [], tabs: [], days: [], note: '', view: null, stack: [], saved: null, js: 0};
@@ -6372,10 +6452,12 @@ if(document.fonts) document.fonts.ready.then(mpRender);
 addEventListener('keydown', mpKey);
 addEventListener('input', e => { if(e.target && e.target.id === 'mp-q'){ MP.q = e.target.value.slice(0, 40); MP.r = 0; clearTimeout(mpQT); mpQT = setTimeout(mpRender, MP_Q_MS); } });
 const want = _Q.get('event');
+const at = /^(?:league:(\d{1,6})|(pick))$/.exec(_Q.get('open') || '');
 MP.js = Date.now();
 mpRender();
 const openWanted = () => { if(want && !MP.detail && !MP.opened){ const ev = fbGames().find(x => String(x.idEvent) === want); if(ev){ MP.opened = 1; MP.day = fbDayOf(fbKick(ev)); MP.picked = true; mpRender(); MP.r = Math.max(0, MP.rows.indexOf(ev)); mpOpen(ev); } } };
 openWanted();
+if(at) mpGo(at[1] ? {k: 'league', id: at[1]} : {k: 'pick'});
 loadPrayers();
 loadMatches().then(() => { mpRender(); openWanted(); });
 periodic(loadLive, 2 * 60000);
@@ -6384,15 +6466,20 @@ reveal();
 }
 let SPORTS = null;
 function loadSportsJs(){
-if(SPORTS || !(CONFIG.matchPage || CONFIG.cards.some(k => SPORT_KINDS.includes(k)) || (CONFIG.teamIds.length && _Q.get('ko') !== '0' && (CONFIG.widget || APP44)))) return;
+if(SPORTS || !(CONFIG.matchPage || FS.on || CONFIG.cards.some(k => SPORT_KINDS.includes(k)) || (CONFIG.teamIds.length && _Q.get('ko') !== '0' && (CONFIG.widget || APP44)))) return;
+if(FS.on){ if(Date.now() < FS.next) return; FS.next = Date.now() + FS.wait * 60000 - 5000; FS.wait = Math.min(30, FS.wait * 2); }
 const stamp = document.querySelector('meta[name="urtv-build"]').content, f = document.documentElement.lang === 'en' ? 'sports-en.js' : 'sports.js';
 const urls = [f, 'file:///android_asset/' + f, 'file:///android_asset/web/' + f, 'https://raw.githubusercontent.com/tshi-dev/UrTV/master/dist/' + f];
+const run = text => { const sc = document.createElement('script'); sc.textContent = text; document.head.appendChild(sc); return SPORTS; };
+const same = text => String(text).includes('SPORTS_BUILD:' + stamp + ':'), kept = FS.on && localStorage.getItem('fsJs') || '';
+if(kept){ if(!same(kept)) localStorage.removeItem('fsJs'); else if(run(kept)) return fbRender(); }
 const next = i => {
-if(i >= urls.length) return;
+if(i >= urls.length){ FS.miss = true; return; }
 const x = new XMLHttpRequest(), fail = () => next(i + 1);
 x.onload = () => {
-if(!x.responseText.includes('SPORTS_BUILD:' + stamp + ':')) return fail();
-const sc = document.createElement('script'); sc.textContent = x.responseText; document.head.appendChild(sc);
+if(!same(x.responseText)) return fail();
+run(x.responseText);
+if(SPORTS && FS.on){ if(i > 2) try{ localStorage.setItem('fsJs', x.responseText); }catch(e){} fbRender(); if(MATCHES_LOADED) fsLoad(); }
 if(SPORTS && CONFIG.matchPage){ mpRender(); return; }
 if(SPORTS){ renderPanel(false, ...SPORT_KINDS); if(MATCHES_LOADED) SPORTS.load(); }
 };
@@ -6405,6 +6492,7 @@ function boot(){
 if(CONFIG.lowram) document.documentElement.classList.add('lowram');
 pruneStorage();
 if(CONFIG.matchPage){ bootMatchPage(); loadSportsJs(); return; }
+if(CONFIG.football && _Q.get('sport') === '1'){ bootSport(); loadSportsJs(); return; }
 if(CONFIG.football){ bootFootball(); loadSportsJs(); return; }
 if(CONFIG.widget){ bootWidget(); loadSportsJs(); return; }
 PAGE_FULL = true;
@@ -6494,6 +6582,7 @@ later(() => { loadPhotoIndex().then(() => applyBackground(true)); loadPrayers();
 }, 60*1000);
 }
 function addCardStyle(){
+if(_Q.get('ng') === '1') document.documentElement.classList.add('ng');
 if(CONFIG.cardStyle !== 'current') document.documentElement.classList.add(CONFIG.cardStyle === 'boxes' ? 'pbx' : OLD_LOOK ? 'cso' : 'cs-' + CONFIG.cardStyle);
 { const z = _Q.get('csize'), r = _Q.get('ccorner');
 if(z === 's' || z === 'l') document.documentElement.classList.add('csz-' + z);

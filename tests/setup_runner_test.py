@@ -96,7 +96,7 @@ check("4.4 F20: the runner tells the host to delete the ADB key once the undo is
       got.get("RKD") == "RKD 0 1 1", got.get("RKD"))
 check("step 27: a full run asks the home to open the setup screen again (once), and the screen being shown takes the ask back", got.get("R1reopen") == "R1reopen true false false", got.get("R1reopen"))
 hm = (ROOT / "android/launcher/src/main/java/sa/urtv/home/MainActivity.java").read_text(encoding="utf-8")
-check("step 27: our home, when it comes in front, opens the setup screen once if it was left behind (a window in front may start an activity)", "SetupReopen.take(this)" in hm.split("protected void onResume()")[1][:900] and "FLAG_ACTIVITY_REORDER_TO_FRONT" in hm.split("SetupReopen.take(this)")[1][:400])
+check("step 27: our home, when it comes in front, opens the setup screen once if it was left behind (a window in front may start an activity)", "SetupReopen.take(this)" in hm.split("protected void onResume()")[1].split("\n    }\n")[0] and "FLAG_ACTIVITY_REORDER_TO_FRONT" in hm.split("SetupReopen.take(this)")[1][:400])
 check("the home switch step raises the ask after it ran", "c.runner.wantScreen();" in (ROOT / "android/launcher/src/main/java/sa/urtv/home/setup/SetupRunner.java").read_text(encoding="utf-8"))
 check("the setup screen is the first to cancel the ask (onResume and show)", "SetupRunner.get().screenShown();" in (ROOT / "android/launcher/src/main/java/sa/urtv/home/setup/SetupActivity.java").read_text(encoding="utf-8"))
 check("the setup screen\'s end is its own sentence"[:0] or "R1: the end is the setup screen's own sentence", (got.get("R1end") or "").startswith("R1end انتهى الإعداد. اضغط زر الرئيسية في الريموت."), got.get("R1end"))

@@ -35,6 +35,7 @@ public final class SaverCardsRun {
       public void sendBroadcast(Intent i){}
       public String getPackageName(){return "sa.urtv.screensaver";}
       public Context getApplicationContext(){return this;}
+      public java.io.File getFilesDir(){return new java.io.File("/nonexistent");}   // no photo of the person's own (Prefs.theirPhotos)
     };
     // the owner's sequence: a card, then «بدون» (the phone page sends "none" for an empty list), then three cards, then the empty string
     String[][] steps = {{"nextprayer", "nextprayer"}, {"none", "none"}, {"verse,hourly,prayers", "verse,hourly,prayers"}, {"", "none"}, {"nextprayer", "nextprayer"}, {"none", "none"}};
@@ -173,6 +174,17 @@ public final class SaverCardsRun {
     say("kept: a mix and its look do not share changes", p.lookKey() + " " + p.homeClock(), "couch glass");
     p.setPreset("couch-prayers");
     say("kept: the mix has its own back", p.lookKey() + " " + p.homeClock() + " " + p.homePanel(), "couch-prayers plain prayerrow");
+    // R-1081: the mixes are off the page; the one that is on is its look's «الحالي», and OK there keeps it whole
+    say("a mix that is on: its look is the one marked, with the mix's own line", p.preset() + " " + p.presetAbout("couch").equals(Prefs.combo("couch-prayers")[2]) + " " + p.presetAbout("tv").equals(Prefs.PRESET_ABOUT[0]), "couch true true");
+    p.chooseLook(p.pickKey("couch"), false);
+    say("a mix that is on: OK on «الحالي» keeps it", p.lookKey() + " " + p.homeClock() + " " + p.homePanel(), "couch-prayers plain prayerrow");
+    say("a mix that is on: another look is itself", p.pickKey("sport") + " " + p.pickKey("tv"), "sport tv");
+    p.chooseLook(p.pickKey("tv"), false);
+    p.setPreset("tv-glass");
+    p.chooseLook(p.pickKey("tv"), false);
+    say("a mix over «تلفزيونك»: OK on «الحالي» keeps it", p.lookKey() + " " + p.homeClock(), "tv-glass glass");
+    p.setPreset("tv");
+    say("...and with no mix a look is itself", p.pickKey("tv") + " " + p.presetAbout("tv").equals(Prefs.PRESET_ABOUT[0]), "tv true");
     sp.m.clear();
   }
 

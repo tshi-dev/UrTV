@@ -10,8 +10,8 @@ final class FavBar {
 
     /**
      * the tray: 122 from each side (x 122 to 1798), 226 high (4.4 beta 2: 128 and 218 before; the room the ×1.14 focus needs, its bottom where it was), radius 24 (the material's outer corner, GlassStyle.RADIUS_OUTER; it was 32 before «توحيد المظهر»). BOTTOM = the 5 % safe area: the tray's bottom is never lower than 54 above
-     * the screen's, even while it is lowered for a widget. At rest it stands WIDGET_DROP (40) higher, REST_BOTTOM above the screen's bottom
-     * (y 760 to 986), and lowering it puts it at y 800 to 1026 (build 179 review: it went to 1066, outside the safe area).
+     * the screen's. It stands 40 higher, REST_BOTTOM above the screen's bottom (y 760 to 986); under «الملعب»'s taller cards it stands on BOTTOM
+     * itself (y 800 to 1026), always (build 179 review: it went to 1066, outside the safe area).
      */
     static final int SIDE = 122, TRAY_H = 226, RADIUS = 24, BOTTOM = 54, REST_BOTTOM = BOTTOM + 40;
     /** the tiles: 304×170 (a 16:9 banner), radius 16, 24 apart, 30 from the tray's sides and 28 above and below: five tiles are exactly 30 + 5×304 + 4×24 + 30 = 1676 wide */
@@ -27,8 +27,6 @@ final class FavBar {
     static final int LIFT = 6, RING = 3, MS = 200;   // 4.4 the same easing everywhere: Motion.MS (plain Java here, tests/fav_bar_test.py runs it)
     /** the app's name: 30 px, its box 56 above the tray's top (about 16 px between its baseline and the tray) */
     static final int NAME_PX = 30, NAME_GAP = 16;
-    /** the one move: 40 px down in 250 ms while a scrolling widget has the focus */
-    static final int WIDGET_DROP = 40, DROP_MS = 250;
 
     /**
      * the tray's own glass and ring, as they were before «توحيد المظهر»: now the tray wears GlassStyle.material(…, BAR), which is this white glass only while the switch is off and

@@ -198,6 +198,9 @@ final class TvosPlan {
         return out;
     }
 
+    /** R-1130: more than seven cards are seven dots, each for its share of them, as the page's are (setDots): {how many dots, which is on} */
+    static int[] few(int n, int at) { int k = Math.min(n, 7); return new int[] {k, n < 1 ? 0 : at * k / n}; }
+
     /** may the card change by itself now: more than one, the home in front, Android's animations on, no focus on it, and nobody pressed a key for as long as a turn */
     static boolean turns(int cards, boolean front, boolean animations, boolean focused, long sinceKey) { return cards > 1 && front && animations && !focused && sinceKey >= TURN_MS; }
 

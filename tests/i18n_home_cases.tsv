@@ -2,7 +2,7 @@
 # tests/I18nHomeRun.java): tests/i18n_home_test.py runs the classes in Arabic and must get exactly these lines. key<TAB>value
 control.name	مركز التحكم
 control.mirror	انعكاس الشاشة / من الجوال: شارك الشاشة واختر التلفزيون
-control.bluetooth	البلوتوث / الريموت والملحقات
+control.bluetooth	بلوتوث / سماعة وريموت
 control.apps	إدارة التطبيقات / حذف وإيقاف وصلاحيات
 control.mbps	12٫3 ميجابت/ث / 150 ميجابت/ث
 control.signal.0	إشارة ضعيفة جدًا

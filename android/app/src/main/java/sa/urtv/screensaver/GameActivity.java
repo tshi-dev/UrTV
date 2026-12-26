@@ -742,13 +742,15 @@ public abstract class GameActivity extends Activity {
     protected final GameChips modeChip(GameChips c, int def) { return c.add("phones", S.t("كيف تلعبون؟"), new String[]{S.t("ريموت واحد"), S.t("جوالات")}, def); }
     /** the rows that do not apply while the phones play (the phones decide how many players there are): their keys */
     protected String[] phoneHidden() { return new String[0]; }
+    /** what such a row's place says while the phones play, in a few words: the page never changes its measure (R-1052) */
+    protected String phoneWhy(String key) { return S.t("على عدد الجوالات"); }
     /** the game's way out of the phone room: starts the same game on the one remote (null = it has no remote way, only phones) */
     protected Runnable remoteWay() { return null; }
-    private void phoneRows(GameChips c) { boolean ph = c.picked("phones") == 1; for (String k : phoneHidden()) c.hide(k, ph); if (!ph) onRows(c); c.names = namesKind() != null && !ph; }
-    /** the remote plays: rows that depend on another row (how many teams, when someone plays alone) are hidden here */
+    private void phoneRows(GameChips c) { boolean ph = c.picked("phones") == 1; for (String k : phoneHidden()) c.hide(k, ph, phoneWhy(k)); if (!ph) onRows(c); c.names = namesKind() != null && !ph; }
+    /** the remote plays: rows that depend on another row (how many teams, when someone plays alone) are hidden here, with what their place says then */
     protected void onRows(GameChips c) { }
 
-    /** the ready screen: up to eight rows of chips and the big start button, which has the focus when the screen opens (OK starts with last time's choices); the game's own colours and two of its people beside the rows */
+    /** the ready screen: up to nine rows of chips and the big start button, which has the focus when the screen opens (OK starts with last time's choices); the game's own colours and two of its people beside the rows */
     protected final void setup(GameChips c, String startLabel) {
         if (!switching) again = false;
         c.hasHelp = howtoContent() != null; boolean full = scene.on();
@@ -763,9 +765,9 @@ public abstract class GameActivity extends Activity {
         }
         company(GamePeople.CALM);
         phoneRows(c);
-        java.util.List<Integer> vis = c.shown();
+        java.util.List<Integer> vis = c.places();   // the places and not the rows in use: between «ريموت واحد» and «جوالات» nothing that stays moves or changes its size (R-1052)
         int n = vis.size();
-        float y = 236, gap = 8;
+        float y = 236, gap = Math.max(1, Math.min(8, (840 - y) / Math.max(1, n) - 66));   // nine rows stand closer, so all nine are on the page
         float rowH = Math.min(96, Math.max(66, (840 - y) / Math.max(1, n) - gap)), step = rowH + gap;   // the rows are as tall as the page allows, so «الصوت» is rarely under the fold
         int fit = Math.max(1, (int) ((840 - y) / step + 0.02f));   // the rows that stand above the start button (it begins at 848): nothing hides behind it
         int cur = c.row < c.rows.size() ? Math.max(0, vis.indexOf(c.row)) : n, ws = c.scroll;
@@ -777,6 +779,10 @@ public abstract class GameActivity extends Activity {
         if (ws + fit < n) root.addView(centered("▼", 34, GameLook.LAMP, true), at(64, 40, 24, 796));       // more rows below
         root.addView(pill(startLabel, fitLine(startLabel, 52, 540), c.onButton() && c.btn == 0 && !c.help, true), at(666, 122, 96 - 13, 846));
         if (c.names) root.addView(pill(S.t("الأسماء"), fitLine(S.t("الأسماء"), 46, 380), c.onButton() && c.btn == 1 && !c.help, false), at(480, 122, 776, 846));   // «ابدأ» ends at 749: a gap that stays clear with the ring on either
+        else if (asks && c.picked("phones") == 1) {   // the button's place says who writes the names then
+            String own = S.t("كل واحد يكتب اسمه في جواله");
+            TextView t = text(own, fitSize(own, 38, 460, 110, 2), GameLook.soft(GameLook.WHITE, 0xB3), false); t.setGravity(Gravity.CENTER_VERTICAL); root.addView(t, at(480, 122, 790, 846));
+        }
         if (c.help) hints(S.t("اختيار"), S.t("طريقة اللعب"), "▼", S.t("الإعدادات"), S.t("رجوع"), S.t("الألعاب"));
         else hints("▲ ▼", S.t("السطر"), "◀ ▶", S.t("الاختيار"), S.t("اختيار"), c.onButton() ? (c.btn == 1 ? S.t("الأسماء") : startLabel) : S.t("تأكيد"), S.t("رجوع"), S.t("الألعاب"));
     }
@@ -789,7 +795,11 @@ public abstract class GameActivity extends Activity {
     private float chipRow(GameChips c, int r, float y, float hgt, float gap, float avail) {
         GameChips.Row row = c.rows.get(r);
         float cx = 400;
-        TextView label = text(row.label, fitLine(row.label, Math.min(44, hgt * 0.5f), 290), GameLook.WHITE, true); label.setSingleLine(true); label.setGravity(Gravity.CENTER_VERTICAL); root.addView(label, at(300, hgt, 96, y));
+        TextView label = text(row.label, fitLine(row.label, Math.min(44, hgt * 0.5f), 290), row.hidden ? GameLook.soft(GameLook.WHITE, 0xB3) : GameLook.WHITE, true); label.setSingleLine(true); label.setGravity(Gravity.CENTER_VERTICAL); root.addView(label, at(300, hgt, 96, y));
+        if (row.hidden) {   // its place stays, with what is true now; the focus passes over it
+            TextView why = text(row.why, fitLine(row.why, Math.max(32, Math.min(40, hgt * 0.44f)), avail - 20), GameLook.soft(GameLook.WHITE, 0xB3), false); why.setSingleLine(true); why.setGravity(Gravity.CENTER_VERTICAL); root.addView(why, at(avail, hgt, cx, y));
+            return y + hgt + gap;
+        }
         android.graphics.Paint paint = new android.graphics.Paint(); paint.setTypeface(display());
         float f = Math.max(32, Math.min(42, hgt * 0.46f)); float[] w = new float[row.opts.length]; float total;
         do {
@@ -797,10 +807,11 @@ public abstract class GameActivity extends Activity {
             for (int i = 0; i < row.opts.length; i++) { w[i] = Math.max(118, paint.measureText(row.opts[i]) / scale + 68); total += w[i]; }
             if (total > avail) f -= 2;
         } while (total > avail && f > 32);
-        boolean here = !c.help && c.row == r; int from = 0, to = row.opts.length - 1, see = here ? Math.min(c.col, to) : row.picked;
+        total = 0; for (int i = 0; i < row.end; i++) total += w[i];   // the letters' size counts every chip, the row's length only the ones this way of playing has
+        boolean here = !c.help && c.row == r; int from = 0, to = row.end - 1, see = here ? Math.min(c.col, to) : row.picked;
         if (total > avail) {   // the chips around the one that is looked at
             from = to = see; float sum = w[see], room = avail - 100;
-            while (true) { boolean grew = false; if (to + 1 < w.length && sum + w[to + 1] <= room) { sum += w[++to]; grew = true; } if (from > 0 && sum + w[from - 1] <= room) { sum += w[--from]; grew = true; } if (!grew) break; }
+            while (true) { boolean grew = false; if (to + 1 < row.end && sum + w[to + 1] <= room) { sum += w[++to]; grew = true; } if (from > 0 && sum + w[from - 1] <= room) { sum += w[--from]; grew = true; } if (!grew) break; }
         }
         float x = cx - 13;
         if (from > 0) { root.addView(centered(rtl ? "▶" : "◀", 30, GameLook.LAMP, true), at(44, hgt, x, y)); x += 44; }
@@ -814,7 +825,7 @@ public abstract class GameActivity extends Activity {
             root.addView(tv, at(w[i], hgt, x, y));
             x += w[i];
         }
-        if (to + 1 < row.opts.length) root.addView(centered(rtl ? "◀" : "▶", 30, GameLook.LAMP, true), at(44, hgt, x, y));
+        if (to + 1 < row.end) root.addView(centered(rtl ? "◀" : "▶", 30, GameLook.LAMP, true), at(44, hgt, x, y));
         return y + hgt + gap;
     }
     /** the keys of the ready screen: true when OK was pressed on the start button. Back leaves the game; a picked chip is remembered and `onChips` runs. */

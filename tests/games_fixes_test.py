@@ -95,17 +95,18 @@ check("9: the Wi-Fi rule has a band of its own in both looks, with what to do wh
 
 # 10: the rows are never under the fold
 su = base[base.index("protected final void setup("):base.index("private float chipRow")]
-check("10: every row of the setup page fits above the start button (a row is 96 down to 66 px high: the new look has bigger words), so «اللعب بالجوالات» and «الصوت» are never under the fold; the scroll stays for a game with more than eight rows",
+check("10: every row of the setup page fits above the start button (a row is 96 down to 66 px high: the new look has bigger words), so «اللعب بالجوالات» and «الصوت» are never under the fold; nine rows stand closer (8 px between two rows down to 1) and all fit; the scroll stays for a game with more than nine",
       "float rowH = Math.min(96, Math.max(66, (840 - y) / Math.max(1, n) - gap))" in su and "(int) ((840 - y) / step + 0.02f)" in su and 'centered("▼"' in su)
 # the rows' height by the same arithmetic, for each game's setup (the rows each game really has are counted from its chips)
-def fits(n): y = 236; h = min(96, max(66, (840 - y) / n - 8)); return int((840 - y) / (h + 8) + 0.02) >= n
+check("10: the gap of nine rows", "gap = Math.max(1, Math.min(8, (840 - y) / Math.max(1, n) - 66))" in su)
+def fits(n): y = 236; g = max(1, min(8, (840 - y) / n - 66)); h = min(96, max(66, (840 - y) / n - g)); return int((840 - y) / (h + g) + 0.02) >= n
 counts = {}
 for f in sorted(APP.glob("*Activity.java")):
     t = f.read_text(encoding="utf-8"); n = len(re.findall(r"chips\.add\(|\.add\(\"", t))
     if "extends GameActivity" in t: counts[f.name] = n
 check("10: with the sound row and the phones row, a game's rows (counted from its chips.add calls) all fit: nine or fewer", all(fits(n + 2 if n else 2) for g, n in counts.items() if n + 2 <= 9 and g != "QuizActivity.java") and max(counts.values()) <= 9, counts)
-qz = (APP / "QuizActivity.java").read_text(encoding="utf-8")   # «الأسرع» asks six things with phones; with one remote it also asks who plays, how many and the time: nine, and only the ninth, «الصوت», waits under the arrow
-check("10: «الأسرع» has nine rows with one remote and the last is «الصوت»; with phones three of them are hidden", counts["QuizActivity.java"] == 5 and src("GameTurns.java").count('.add("') == 2 and fits(8) and 'return new String[] {"who", "sides", "time"};' in qz and qz.index("modeChip(chips, 1);") < qz.index("remembered(soundChip(chips));"))
+qz = (APP / "QuizActivity.java").read_text(encoding="utf-8")   # «الأسرع» asks six things with phones; with one remote it also asks who plays, how many and the time: nine, and all nine are on the page
+check("10: «الأسرع» has nine rows, all nine on the page, and the last is «الصوت»; with phones three of them only say what is true then", counts["QuizActivity.java"] == 5 and src("GameTurns.java").count('.add("') == 2 and fits(9) and not fits(10) and 'return new String[] {"who", "sides", "time"};' in qz and qz.index("modeChip(chips, 1);") < qz.index("remembered(soundChip(chips));"))
 
 # the review of 23 December 2026 (R-657 to R-667)
 keys = code(base).split("public boolean dispatchKeyEvent(KeyEvent e) {")[1].split("\n    }")[0]

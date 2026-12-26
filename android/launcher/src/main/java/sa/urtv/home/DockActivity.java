@@ -48,6 +48,7 @@ public class DockActivity extends Activity {
         super.onCreate(b);
         Digits.init(this);
         apps = Dock.launchable(this);
+        if (Dock.gamesListed(this)) apps.put(GamesTile.PKG, S.t("الألعاب"));   // a tile of the row like them
         row.addAll(Dock.shown(this, apps));
 
         Wide page = Wide.page(this, 252);   // what it is, and its rows beside it (24 Dec 2026)
@@ -102,7 +103,7 @@ public class DockActivity extends Activity {
         list.removeAllViews();
         cards.clear();
         removes.clear();
-        count.setText(S.t("المفضلة %s من %s", ar(row.size()), ar(Dock.MAX)));
+        count.setText(S.t("المفضلة %s من %s", ar(row.size()), ar(GamesTile.max(row, Dock.MAX))));
         for (int i = 0; i < row.size(); i++) list.addView(favouriteRow(i), rowParams());
 
         List<String> others = new ArrayList<>(apps.keySet());
@@ -201,7 +202,7 @@ public class DockActivity extends Activity {
         if (pkg != null) {
             ImageView ic = new ImageView(this);
             try {
-                Drawable d = AppArt.icon(this, pkg, null, dp(60), GlassSource.light(this));   // LAYOUT.md §8: its monogram when it has no icon
+                Drawable d = GamesTile.is(pkg) ? GamesMark.icon(this, dp(60)) : AppArt.icon(this, pkg, null, dp(60), GlassSource.light(this));   // LAYOUT.md §8: its monogram when it has no icon
                 ic.setImageDrawable(d);
             } catch (Exception ignored) { }
             LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(dp(30), dp(30));
@@ -239,16 +240,16 @@ public class DockActivity extends Activity {
     // ---------------------------------------------------------------- actions
 
     private void remove(int i) {
-        if (row.size() <= Dock.MIN) { toast(S.t("المفضلة لا تقل عن %s تطبيقات", ar(Dock.MIN))); return; }
+        if (!GamesTile.mayGo(row, row.get(i), Dock.MIN)) { toast(S.t("المفضلة لا تقل عن %s تطبيقات", ar(Dock.MIN))); return; }
         row.remove(i);
-        Dock.save(this, InputFav.keepInputs(Dock.saved(this), row, Dock.MAX));
-        render(Math.min(i, row.size() - 1));
+        Dock.save(this, InputFav.keepInputs(Dock.saved(this), row, GamesTile.max(row, Dock.MAX)));
+        render(Math.max(0, Math.min(i, row.size() - 1)));
     }
 
     private void add(String pkg) {
-        if (row.size() + InputFav.count(Dock.saved(this)) >= Dock.MAX) { toast(S.t("%s كحد أقصى", ar(Dock.MAX))); return; }   // the favourite inputs take their places too
+        if (!GamesTile.is(pkg) && row.size() + InputFav.count(Dock.saved(this)) >= GamesTile.max(row, Dock.MAX)) { toast(S.t("%s كحد أقصى", ar(Dock.MAX))); return; }   // the favourite inputs take their places too
         row.add(pkg);
-        Dock.save(this, InputFav.keepInputs(Dock.saved(this), row, Dock.MAX));
+        Dock.save(this, InputFav.keepInputs(Dock.saved(this), row, GamesTile.max(row, Dock.MAX)));
         render(row.size() - 1);
         toast(S.t("انضاف %s", apps.get(pkg)));
     }
@@ -256,7 +257,7 @@ public class DockActivity extends Activity {
     private void drop() {
         int at = moving;
         moving = -1;
-        Dock.save(this, InputFav.keepInputs(Dock.saved(this), row, Dock.MAX));
+        Dock.save(this, InputFav.keepInputs(Dock.saved(this), row, GamesTile.max(row, Dock.MAX)));
         render(at);
     }
 

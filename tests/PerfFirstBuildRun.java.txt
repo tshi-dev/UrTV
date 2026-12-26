@@ -29,6 +29,7 @@ public final class PerfFirstBuildRun {
     int builds, dressed;
     void applyAppsLook() { dressed++; }
     void buildApps() { builds++; }
+    boolean gamesTurned() { return false; }   // «الألعاب» neither came nor went
     /** applyLook's part that builds again */
     void light(boolean l) { if (l != lightNow) buildApps(); lightNow = l; }
 @FIRSTLOOK@
