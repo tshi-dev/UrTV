@@ -55,6 +55,11 @@ check("a legacy icon's tile takes its own edge colour (white stays white, red st
 check("a bare glyph: white on the dark backing, dark on the light one (white on white never); nothing read: light",
       r["backing"] == ["ff2b2e36", "ffece9e3", "ff2b2e36", "ffece9e3"], r["backing"])
 check("transparent padding is cut off (60 of 200 a side), a thin one (4 of 200) kept, nothing opaque left alone", r["trim"] == ["60,60,80,80", "null", "null"], r["trim"])
+own = [x.split(":") for x in r["own"]]
+check("R-1086: the person's picture on a flat colour (a logo): the tile takes that colour and the picture its whole height, so its edge is not seen", own[:2] == [["ffe50914", "191"], ["ffe50914", "128"]], own[:2])
+check("R-1086: a photo: 85 % of a wide tile's height on its own middle colour; a square tile to its edges, a little over them (its round corners fall outside)",
+      [s for _, s in own[2:4]] == ["162", "136"] and own[2][0] == own[3][0] != "ff000000", own[2:4])
+check("R-1086: a circle stays whole on a square tile; a picture with nothing on its edges still has a ground", [s for _, s in own[4:6]] == ["162", "109"] and own[6][0] == "ffece9e3", own[4:])
 check("lightness: white 1, black 0", r["lum"] == ["100", "0"], r["lum"])
 g = list(map(int, r["grid"]))
 check("«كل التطبيقات»: whole rows only; the page moves by the fewest rows to keep the focused one whole, and only when it leaves the rows shown; up makes it first",

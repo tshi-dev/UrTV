@@ -94,6 +94,30 @@ final class TileArt {
         return Math.abs(meanLum - LIGHT_LUM) >= Math.abs(meanLum - DARK_LUM) ? LIGHT : DARK;
     }
 
+    /** the person's photo on a square tile is this much larger than it, so its own round corners fall outside the tile's */
+    static final float OWN_FULL = 1.06f;
+
+    /**
+     * R-1086: how the picture the person gave an app (IconStore: a square, its corners round or it is a circle) stands on a tile of w x h: {the ground's
+     * colour, the picture's side}. The ground is the picture's own, read at the middle of its four sides. One flat colour there (an app's icon, a logo on a
+     * colour): the tile goes on in it and nobody sees the picture's edge. A photo: large in the middle of a wide tile, to the edges of a square one.
+     */
+    static int[] own(int[] px, int pw, int ph, int w, int h) {
+        int in = Math.max(1, Math.round(pw * 0.03f)), arm = Math.max(1, Math.round(pw * 0.12f)), n = 0;
+        int[] seen = new int[4 * (2 * arm + 1)];
+        for (int i = -arm; i <= arm; i++) for (int p : new int[] {px[in * pw + pw / 2 + i], px[(ph - 1 - in) * pw + pw / 2 + i], px[(ph / 2 + i) * pw + in], px[(ph / 2 + i) * pw + pw - 1 - in]})
+            if ((p >>> 24) >= 128) seen[n++] = p;
+        long r = 0, g = 0, b = 0;
+        for (int i = 0; i < n; i++) { r += seen[i] >> 16 & 255; g += seen[i] >> 8 & 255; b += seen[i] & 255; }
+        int ground = n == 0 ? LIGHT : 0xFF000000 | (int) (r / n) << 16 | (int) (g / n) << 8 | (int) (b / n);
+        boolean flat = true;
+        for (int i = 0; i < n; i++) flat &= far(seen[i] | 0xFF000000, ground) <= SAME;
+        if (flat) return new int[] {ground, Math.min(w, h)};
+        int c = Math.round(pw * 0.1f);
+        boolean circle = (px[c * pw + c] >>> 24) < 128;
+        return new int[] {ground, Math.round(Math.min(w, h) * (w > h || circle ? LEGACY_H : OWN_FULL))};
+    }
+
     /** a margin share under which an icon is drawn as it is; over it, its opaque part only */
     static final float TRIM_MIN = 0.06f;
 

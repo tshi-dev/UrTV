@@ -939,7 +939,9 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 ابحث عن تطبيق	Search apps
 الصورة	Image
 المعاينة: اضغط اختيار ثم الأسهم لتحريك الصورة	Preview: press OK, then the arrows to move the image
-تغيير الأيقونة	Change icon
+الاسم والأيقونة	Name and icon
+اسم التطبيق: %s	App name: %s
+الاسم الأصلي	Original name
 دائرة	Circle
 مربع بحواف دائرية	Rounded square
 مربع	Square
@@ -1013,7 +1015,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 أدوات	Tools
 نسخة احتياطية	Backup
 النسخة من جوالك	The backup from your phone
-تحفظ إعداداتك كلها: الشكل والمفضلة وترتيبها، والمدينة والأذان، وشاشة التوقف والمباريات. ترجّعها هنا أو على تلفزيون ثاني. ما فيها رمز الرقابة ولا صورك ولا مهامك.	Saves all your settings: the look, the favorites and their order, the city and the adhan, the screensaver and the matches. Restore them here or on another TV. No family PIN, no photos, no tasks in it.
+تحفظ إعداداتك كلها: الشكل والمفضلة وترتيبها، وأسماء التطبيقات وصورها، والمدينة والأذان، وشاشة التوقف والمباريات. ترجّعها هنا أو على تلفزيون ثاني. ما فيها رمز الرقابة ولا صورك ولا مهامك.	Saves all your settings: the look, the favorites and their order, the apps’ names and icons, the city and the adhan, the screensaver and the matches. Restore them here or on another TV. No family PIN, no photos, no tasks in it.
 إذا بتحذف التطبيق وتثبّته من جديد، أو تنقل لتلفزيون ثاني، احفظها في جوالك: نسخة التلفزيون ما تطلع بعدها.	If you will uninstall the app and install it again, or move to another TV, save it on your phone: the TV’s copy does not show up after that.
 احفظ نسخة على التلفزيون	Save a backup on the TV
 احفظها في جوالك	Save it on your phone

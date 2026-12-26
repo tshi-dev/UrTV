@@ -1798,6 +1798,8 @@ final class Prefs {
         }
         return false;
     }
+    /** the screensaver's own card, clock size and night dimming, as on a TV where nobody chose another */
+    private static boolean usual(String f, String v) { return ("saverPanel".equals(f) ? "verse" : "clockSize".equals(f) ? "large" : "nightDim".equals(f) ? "true" : "").equals(v); }
     private int lookAt() { return java.util.Arrays.asList(PRESETS).indexOf(preset()); }
     /** the person's own value of a field, kept in presetBefore; null: none kept */
     private String ownValue(String f) {
@@ -1928,7 +1930,7 @@ final class Prefs {
                 sp.edit().remove("homePanelMine").remove("fitNote").apply();   // these are what was on this look: nothing is swapped, no note of it
             }
             if ("layout".equals(f)) continue;   // kept by build 739 only
-            if (everywhere(lookAt(), f) && !v.equals(ownValue(f))) continue;   // R-1084: they chose another since
+            if (everywhere(lookAt(), f) && !v.equals(ownValue(f)) && (usual(f, v) || !usual(f, ownValue(f)))) continue;   // R-1084: they chose another since. R-1116: this version keeps only the usual one here, so another is a choice an older 4.4 kept beside the look
             if (!"settings".equals(f)) { setPresetField(f, v); continue; }
             if (!sp.contains("settingsStyleBefore")) sp.edit().putString("settingsStyleBefore", settingsStyle()).apply();
             sp.edit().putString("settingsStyle", v).apply();
@@ -1954,6 +1956,7 @@ final class Prefs {
     private void writePreset(String key) {
         int i = java.util.Arrays.asList(PRESETS).indexOf(key);
         if (i < 0) return;
+        boolean on = !"tv".equals(lookKey());
         sp.edit().remove("presetCombo").apply();
         String before = sp.getString("presetBefore", null);
         if ("tv".equals(key)) {
@@ -1966,6 +1969,8 @@ final class Prefs {
             return;
         }
         if (before == null) sp.edit().putBoolean("homePanelNever", !sp.contains("homePanel")).apply();   // whether any home card was ever chosen
+        if (before == null && on) for (int k = 0; k < PRESET_FIELDS.length; k++) setPresetField(PRESET_FIELDS[k], PRESET_VALUES[0][k]);   // R-1115: a look with nothing kept beside it (an older backup brought it): the look's own home is never written down as theirs
+        if (before != null) for (String f : PRESET_FIELDS) if (ownValue(f) == null && (!"cards".equals(f) || sp.contains("homePanel"))) sp.edit().putString("presetBefore", before += "\n" + f + "=" + presetField(f)).apply();   // R-1117: the early «شكل كنبة» kept four values, it changed no other
         if (before == null) { before = presetNow(); sp.edit().putString("presetBefore", before).apply(); }   // the person's own, kept once
         else presetPut(before);                                                                                // back to them, then the look
         for (int k = 0; k < PRESET_FIELDS.length; k++) setPresetField(PRESET_FIELDS[k], lookValue(i, k, presetField(PRESET_FIELDS[k])));

@@ -89,6 +89,7 @@ public class MainActivity extends Activity {
         Drawable art;
         Drawable icon;   // 4.4 «شكل التطبيقات: أيقونات»: the launcher icon, read only for that way (art is the banner when there is one)
         boolean isBanner;
+        boolean named;   // R-1087: its name is one the person gave
         /** 4.4 beta 2: no banner, so its art is its icon composed on a neutral tile (TileArt), drawn full-bleed like a banner */
         boolean composed;
         boolean iconComposed;   // «أيقونات»: icon is its square composed by TileArt (full-bleed)
@@ -1973,6 +1974,7 @@ public class MainActivity extends Activity {
         final String[] wanted = dockApps.clone();
         if (loader.isShutdown()) return;
         loader.execute(() -> {
+            IconStore.warm(this);   // R-1086: the person's pictures, once, here on the loader
             if (FavBar.ICONS.equals(appsLook)) loadFaces(getPackageManager());   // 4.4 beta 4: couch-tv's faces, once, here on the loader
             final List<App> all;
             try { all = loadApps(wanted, gen); }
@@ -2170,6 +2172,8 @@ public class MainActivity extends Activity {
         a.component = new ComponentName(ai.packageName, ai.name);
         a.category = Dock.isTv(ri) ? Intent.CATEGORY_LEANBACK_LAUNCHER : Intent.CATEGORY_LAUNCHER;
         a.kind = ai.applicationInfo.category;
+        a.named = given.containsKey(a.pkg);
+        if (ownArt(a)) return a;   // R-1086: the person's picture before the app's own, in every look
         boolean drawn = OwnArt.is(a.pkg);   // R-1063: our own drawing for it, on the wide tile and the square
         Drawable banner = artCache.get("b:" + a.pkg);
         if (banner == null && drawn) artCache.put("b:" + a.pkg, banner = OwnArt.wide(this, Math.round(getResources().getDisplayMetrics().widthPixels / (float) MIN_DOCK * 1.12f)));
@@ -2216,9 +2220,30 @@ public class MainActivity extends Activity {
         return a;
     }
 
+    /** R-1086: the picture the person gave the app (IconStore), on the wide tile and, for the rows of icons, the square (AppArt.own); false: none, the app's own. The glass row has its own (glassIcon) */
+    private boolean ownArt(App a) {
+        long at = IconStore.stamp(this, a.pkg);
+        if (at == 0) return false;
+        boolean square = FavBar.ICONS.equals(appsLook);
+        String wide = "ow:" + a.pkg + ":" + at, sq = "oq:" + a.pkg + ":" + at;
+        a.art = artCache.get(wide);
+        a.icon = square ? artCache.get(sq) : null;
+        if (a.art == null || square && a.icon == null) {
+            Bitmap own = IconStore.ready(this, a.pkg);
+            if (own == null) return false;
+            int w = Math.round(getResources().getDisplayMetrics().widthPixels / (float) MIN_DOCK * 1.12f), side = Math.round(getResources().getDisplayMetrics().heightPixels * FavBar.ICON / 1080f * FavBar.ROOM_SCALE);
+            artCache.put(wide, a.art = AppArt.own(this, own, w, w * 9 / 16));
+            if (square) artCache.put(sq, a.icon = AppArt.own(this, own, side, side));
+        }
+        a.composed = true;
+        a.iconComposed = square;
+        a.color = sampleColor(wide, a.art);
+        return true;
+    }
+
     /** LAYOUT.md §8: an app with no picture of its own: its monogram on the theme's box, as a 16:9 tile and (for «أيقونات») a square, in the light of now */
     private App monogramApp(App a) {
-        String key = (lightNow ? "ml:" : "md:") + a.pkg;
+        String key = (lightNow ? "ml:" : "md:") + a.pkg + ":" + a.label;   // R-1087: the tile says the name
         Drawable t = artCache.get(key);
         if (t == null) {
             int w = Math.round(getResources().getDisplayMetrics().widthPixels / (float) MIN_DOCK * 1.12f);
@@ -2657,6 +2682,7 @@ public class MainActivity extends Activity {
         TextView label = text(11, "sans-serif-medium", Color.WHITE);
         label.setText(app.label);
         label.setSingleLine(true);
+        label.setEllipsize(android.text.TextUtils.TruncateAt.END);   // R-1087: a long name ends in «…», never cut at both its ends
         label.setGravity(Gravity.CENTER);
         label.setAlpha(0f);
         if (!inDock) {
@@ -5001,7 +5027,7 @@ public class MainActivity extends Activity {
         }
         Intent shop = games ? null : AppStore.storeIntent(this, pkg);
         if (!kids && shop != null) o.store = () -> guarded(ParentalPolicy.MENU_APP, pkg, S.t("صفحته في المتجر"), () -> launch(shop));
-        if (!kids && !games && glassWay()) o.icon = () -> editIcon(pkg);   // 4.5 «تغيير الأيقونة»: the glass bar's icons only
+        if (!kids && !games) o.icon = () -> editIcon(pkg);   // «الاسم والأيقونة»: R-1086, in every look and every kind of row
         if (appOptions != null) appOptions.dismiss();
         appOptions = AppOptions.show(this, anchor, inDock ? 1.12f : 1.1f, homeGlass(), font("sans-serif-medium"), o);
     }
@@ -5073,7 +5099,7 @@ public class MainActivity extends Activity {
         // of the name above the tray, so the name goes under the tile as in «تكبير وظل»
         boolean under = appsZoom || (bigClockOn && homeCard != null && homeCard.inRow());
         if (stage() != null) under = true;
-        if (tv != null && inBar && f.getTag() instanceof App && ((App) f.getTag()).isBanner) inBar = false;   // «tvOS»: a banner says the app's name itself
+        if (tv != null && inBar && f.getTag() instanceof App && ((App) f.getTag()).isBanner && !((App) f.getTag()).named) inBar = false;   // «tvOS»: a banner says the app's name itself (R-1087: not the one the person gave)
         placeZoomName(under && inBar ? f : null);
         if (under) inBar = false;   // «تكبير وظل»: the name is under the tile, not above the tray
         // this runs on every step of the tray's scroll: a new animator each step (cancel and restart, an invalidation each) is exactly what makes a scroll janky;
@@ -5323,7 +5349,7 @@ public class MainActivity extends Activity {
 
     private int sh() { return getResources().getDisplayMetrics().heightPixels; }
 
-    /** «تغيير الأيقونة» (IconEditorActivity); the bar is made again when it saved */
+    /** «الاسم والأيقونة» (IconEditorActivity); the bar is made again when it saved */
     private void editIcon(String pkg) {
         try { startActivityForResult(new Intent(this, IconEditorActivity.class).putExtra(IconEditorActivity.PKG, pkg).putExtra(IconEditorActivity.LOOK, lookNow).putExtra(IconEditorActivity.LIGHT, lightNow || ownLight()), REQ_ICON); }
         catch (RuntimeException e) { android.util.Log.w("UrTVHome", "icon editor", e); }
@@ -5337,7 +5363,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int req, int result, Intent data) {
         super.onActivityResult(req, result, data);
-        if (req == REQ_ICON && result == RESULT_OK) { buildApps(); return; }   // «تغيير الأيقونة»: the bar again with the new icon
+        if (req == REQ_ICON && result == RESULT_OK) { buildApps(); return; }   // «الاسم والأيقونة»: the bar again with the new icon
         if (req != REQ_ALL_APPS || result != RESULT_OK || data == null) return;
         String pkg = data.getStringExtra(AllAppsActivity.PKG);
         View c = pkg == null ? null : cardByPkg.get(pkg);
@@ -5397,7 +5423,7 @@ public class MainActivity extends Activity {
             zoomName.setSingleLine(true);
             zoomName.setAlpha(0f);
             zoomName.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);   // the tile says its name itself
-            hero.addView(zoomName, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START));
+            hero.addView(zoomName, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP));   // R-1089: no side = the left in both directions, where setX starts; with START the name was a screen away in Arabic until it was laid out
             final View first = f;
             zoomName.post(() -> { if (first.hasFocus()) placeZoomName(first); });   // 4.4 beta 2: setX is right only once the name is laid out (its left was 0, and in Arabic it stood 140 px off its icon)
         }
@@ -5419,7 +5445,8 @@ public class MainActivity extends Activity {
         hero.getLocationInWindow(h);
         tray.getLocationInWindow(t);
         float centre = a[0] + f.getWidth() * f.getScaleX() / 2f;   // the tile grows about its centre
-        zoomName.setX(centre - h[0] - (fixed ? zoomName.getLayoutParams().width : zoomName.getMeasuredWidth()) / 2f);   // its place on the screen, whichever side it starts from
+        float words = (fixed ? zoomName.getPaint().measureText(zoomName.getText().toString()) : zoomName.getMeasuredWidth()) / 2f + bar(24);   // R-1087: a long name under a tile at the edge stays whole on the screen
+        zoomName.setX(Math.max(words, Math.min(hero.getWidth() - words, centre - h[0])) - (fixed ? zoomName.getLayoutParams().width : zoomName.getMeasuredWidth()) / 2f);   // its place on the screen, whichever side it starts from
         if (glassWay()) zoomName.setTranslationY(t[1] - h[1] + FavBar.glassGrow(getResources().getDisplayMetrics().heightPixels, glassK) - zoomName.getMeasuredHeight() - bar(10));   // «زجاجي»: over the bar, alone
         else zoomName.setTranslationY(t[1] - h[1] + tray.getHeight() + bar(couch != null ? CouchPlan.NAME_GAP : tv != null ? TvosPlan.NAME_GAP : 8));
         if (zoomName.getAlpha() < 1f) zoomName.animate().alpha(1f).setDuration(Motion.MS).setInterpolator(Motion.ease()).start();

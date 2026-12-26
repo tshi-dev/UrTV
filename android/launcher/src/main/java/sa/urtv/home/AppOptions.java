@@ -33,7 +33,7 @@ final class AppOptions {
     /** the words: the rows, and the two icon buttons' names for a screen reader */
     static final String MOVE = S.n("انقل"), HIDE = S.n("أخفِ"), LOCK = S.n("اقفل"), UNLOCK = S.n("افتح القفل"),
             ADD_FAV = S.n("أضف للمفضلة"), REMOVE_FAV = S.n("شيله من المفضلة"), INFO = S.n("تفاصيل التطبيق"),
-            UNINSTALL = S.n("إلغاء التثبيت"), STORE = S.n("صفحته في المتجر"), ICON_ROW = S.n("تغيير الأيقونة"), ALL_APPS = S.n("كل التطبيقات");
+            UNINSTALL = S.n("إلغاء التثبيت"), STORE = S.n("صفحته في المتجر"), ICON_ROW = S.n("الاسم والأيقونة"), ALL_APPS = S.n("كل التطبيقات");
 
     /** What the box offers for this app, and what each does (null: the row is not there; kids mode moves and hides nothing). */
     static final class Spec {
@@ -41,7 +41,7 @@ final class AppOptions {
         Runnable uninstall;   // null: not offered (a system app, or ours)
         Runnable store;       // null: not offered (no Play Store on this TV)
         Runnable allApps;     // «الوضع البسيط»: «كل التطبيقات» in the place of «انقل» (null: not offered)
-        Runnable icon;        // 4.5 «تغيير الأيقونة»: «زجاجي» only, never in kids mode (null: not offered)
+        Runnable icon;        // «الاسم والأيقونة»: every look (R-1086), never in kids mode (null: not offered)
         boolean locked, favouriteNow;
         String lockLabel;     // null: «اقفل» / «افتح القفل»; kids mode: «الرقابة الأبوية» (the way out, behind the PIN)
     }
