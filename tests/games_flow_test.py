@@ -42,7 +42,7 @@ for n, hid in OLD.items():
           (("phoneHidden() { return new String[] {" + ", ".join(f'"{k}"' for k in hid) + "}; }") in a) if hid else "phoneHidden" not in a)
 check("the base: the first row, kept per game (a default per game: «ريموت واحد» for the older games, «جوالات» for the party games), applies the hidden rows and no names with phones",
       'c.add("phones", S.t("كيف تلعبون؟"), new String[]{S.t("ريموت واحد"), S.t("جوالات")}, def)' in base and "modeChip(c, 0)" in base and 'c.first("phones"); phoneRows(c);' in base
-      and 'c.names = namesKind() != null && !ph;' in base and "for (String k : phoneHidden()) c.hide(k, ph);" in base)
+      and 'c.names = namesKind() != null && !ph;' in base and "for (String k : phoneHidden()) c.hide(k, ph, phoneWhy(k));" in base)
 check("the list: no filter, no phones extra, no sentence in the header, the way to play is said in the big scene",
       "filter" not in hub and 'putExtra("phones"' not in hub and "TextView mode" not in hub and "GameRegistry.way(g.id)" in hub)
 check("the registry says how a game can be played: 2 phones only, 1 both (the older games and the party games with a one-remote way: REMOTE_WAY), 0 the remote",

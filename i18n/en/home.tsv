@@ -1194,8 +1194,11 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 مكان فاضي	Empty place
 مثال	example
 المكان %s	Place %s
-فوق وتحت يحرّكها، واختيار يثبتها	Up and down move it, OK puts it down
-يمين ويسار يحرّكها، واختيار يثبتها	Left and right move it, OK puts it down
+فوق وتحت يحرّكها، واختيار يبدّلها بغيرها	Up and down move it, OK changes it for another
+يمين ويسار يحرّكها، واختيار يبدّلها بغيرها	Left and right move it, OK changes it for another
+اختيار يفتح البطاقات، وعلى شاشتك طوّل الضغط على البطاقة وبدّلها	OK goes to the cards. On your screen, hold OK on a card to change it
+واجهتك الآن كرة القدم، وبطاقاتك تظهر في الواجهات الثانية	Your home is the football look now. Your cards show in the other looks
+هذا المكان %s من شاشتك، اختر بطاقته من تحت	This is place %s on your screen. Pick its card below
 العدّ التنازلي	Countdown
 الصيام	Fasting
 غدًا صيام الاثنين	Tomorrow: Monday fast

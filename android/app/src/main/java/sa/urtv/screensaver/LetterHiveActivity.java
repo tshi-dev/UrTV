@@ -65,8 +65,8 @@ public class LetterHiveActivity extends GameActivity {
         modeChip(chips);
         remembered(soundChip(chips)); onChips(chips);
     }
-    /** with no time there is no moment for the other team's turn: its row goes (whoever said it is chosen under the answer all the same) */
-    @Override protected void onChips(GameChips c) { c.hide("steal", HiveGame.SECONDS[c.picked("time")] == 0); }
+    /** with no time there is no moment for the other team's turn: its place says why (whoever said it is chosen under the answer all the same) */
+    @Override protected void onChips(GameChips c) { c.hide("steal", HiveGame.SECONDS[c.picked("time")] == 0, S.t("تحتاج وقت للسؤال")); }
 
     private long clock() { return (pausedAt != 0 ? pausedAt : System.currentTimeMillis()) - pausedFor; }
     @Override protected void onPauseChanged(boolean paused, long now) {

@@ -35,7 +35,7 @@ final class GameTurns {
         c.add("who", S.t("نوع اللعب"), new String[] {S.t("لحالي"), S.t("فرق"), S.t("أفراد")}, 1).add("sides", S.t("العدد"), n, 0);
     }
     /** at most four teams */
-    static void offers(GameChips c) { for (int i = 0; i < SIDES.length; i++) c.setOff("sides", i, c.picked("who") == 1 && SIDES[i] > 4); }
+    static void offers(GameChips c) { int last = SIDES.length - 1; if (c.picked("who") == 1) while (SIDES[last] > 4) last--; c.offer("sides", 0, last); }
     static String namesKind(GameChips c) { int w = c == null ? 0 : c.picked("who"); return w == 1 ? "teams" : w == 2 ? "players" : null; }
     static int sides(GameChips c) { return c.picked("who") == 0 ? 1 : SIDES[c.picked("sides")]; }
     /** how many questions to pick for `count` of them, the ones of a draw too */

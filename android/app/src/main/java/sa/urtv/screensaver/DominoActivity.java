@@ -67,7 +67,7 @@ public class DominoActivity extends GameActivity {
     /** two to four at the table: the computer chips that would make fewer or more are switched off */
     @Override protected void onChips(GameChips c) {
         int people = c.picked("people") + 1;
-        for (int bots = 0; bots <= 3; bots++) c.setOff("bots", bots, people + bots < 2 || people + bots > 4);
+        c.offer("bots", 2 - people, 4 - people);
     }
     /** the app leaves the front: with two people or more a hand on the screen goes back behind «دور ...» */
     @Override protected void onPause() { if (tb != null && screen == Screen.PLAY) tb.hide(); super.onPause(); }
@@ -94,6 +94,7 @@ public class DominoActivity extends GameActivity {
     private void freshHands() { sentKeys = new String[0]; handCards = new int[0]; resultKey = ""; }
     @Override protected String phoneGround() { return "felt"; }
     @Override protected String[] phoneHidden() { return new String[] {"people", "bots"}; }
+    @Override protected String phoneWhy(String key) { return key.equals("bots") ? S.t("يدخل إذا كنت لحالك") : super.phoneWhy(key); }
     @Override protected Runnable remoteWay() { return () -> { screen = Screen.SETUP; redraw(); start(); }; }
     @Override protected GameChips lobbyChips() { return chips; }
     private void start() {

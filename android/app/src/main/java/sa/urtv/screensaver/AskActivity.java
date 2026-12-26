@@ -78,7 +78,8 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
     @Override protected String namesKind() { return GameTurns.namesKind(chips); }
     @Override protected int namesCount() { return GameTurns.sides(chips); }
     @Override protected String[] phoneHidden() { return new String[] {"who", "sides"}; }
-    @Override protected void onRows(GameChips c) { c.hide("sides", c.picked("who") == 0); }
+    @Override protected void onRows(GameChips c) { c.hide("sides", c.picked("who") == 0, S.t("لاعب واحد")); }
+    @Override protected String phoneWhy(String key) { return key.equals("who") ? S.t("كل واحد بجواله") : super.phoneWhy(key); }
     @Override protected void onChips(GameChips c) { GameTurns.offers(c); }
     @Override protected GameChips lobbyChips() { return chips; }
     @Override protected Runnable remoteWay() { return () -> { screen = Screen.SETUP; start(); }; }
