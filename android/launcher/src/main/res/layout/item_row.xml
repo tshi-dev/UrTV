@@ -4,6 +4,7 @@
     android:layout_height="wrap_content"
     android:background="@drawable/row_bg"
     android:gravity="center_vertical"
+    android:minHeight="58dp"
     android:orientation="horizontal"
     android:paddingStart="24dp"
     android:paddingTop="4dp"
