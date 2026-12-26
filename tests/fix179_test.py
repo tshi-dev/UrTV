@@ -36,11 +36,12 @@ check("PIN pad: no focus scale on a key (it ate 4 px of the gap beside it); the 
 settings = text(APP / "SettingsActivity.java")
 check("settings pages: 64 px above the first line, a group's header 32 above and 16 under it (the first row was 124 px down)",
       "list.setPadding(dp(8), dp(32), dp(8), dp(16));" in settings and "t.setPadding(dp(10), dp(16), dp(10), dp(8));" in settings and "title.setPadding(dp(10), 0, dp(10), dp(4));" in settings)
-mk = text(HOME / "MarketsActivity.java")
+mk, room, ink = text(HOME / "MarketsActivity.java"), text(HOME / "MarketRoom.java"), text(HOME / "MarketInk.java")   # 4.4 (R-1100): the first page is one room, drawn by its own classes
 check("markets: the page ends at the safe area (5 % under it), so no list starts under y 1026 and the lists scroll in",
-      "page.setPadding(Math.round(dm.widthPixels * 0.05f), Math.round(dm.heightPixels * 0.05f), Math.round(dm.widthPixels * 0.05f), Math.round(dm.heightPixels * 0.05f));" in mk
+      "p.setMargins(side, Math.round(dm().heightPixels * 118 / 540f), side, Math.round(dm().heightPixels * 0.05f));" in mk and "int side = Math.round(dm().widthPixels * 0.05f);" in mk
+      and "int side = Math.round(w * 0.05f)" in room and "Math.round(436 * u), w - 2 * side, Math.round(84 * u)" in room   # the blocks end at 520 of 540
       and "page.setPadding(dp(" not in mk)
-check("markets: stock, volume and watchlist rows have 24 px above and below their text (box wider than 600 px)", mk.count("r.setPadding(dp(16), dp(12), dp(16), dp(12));") >= 3 and "r.setPadding(dp(16), dp(8), dp(16), dp(8));" not in mk)
+check("markets: six rows of stocks share 627 px (95 px each, two lines in it); a currency's tile has 24 px above and below its text", "SEEN = 6" in room and "Math.round(313.5f * u)" in room and mk.count("r.setPadding(dp(16), dp(12), dp(16), dp(12));") >= 2 and "r.setPadding(dp(16), dp(8), dp(16), dp(8));" not in mk)
 check("markets: pressing «أخفِ/أظهر المبالغ» keeps «محفظتي»: the tab's own re-draw does not let the focus that falls on the tabs switch the tab",
       "private boolean rebuilding;" in mk and "if (has && k != tab && !rebuilding) want(k);" in mk and "if (k == tab) {\n            rebuilding = true;" in mk)
 tpl = text(ROOT / "src/template.html")
@@ -65,20 +66,20 @@ check("market data: «الأسعار متأخرة، المصدر: Yahoo Finance�
 # ---- build 180's final test (work/fix-180)
 ml = text(RES / "layout/activity_main.xml")
 check("B3: the Tilawah tabs are 24 px apart (12 dp)", ml.count('android:layout_marginStart="12dp"') >= 2 and 'android:layout_marginStart="10dp"' not in ml)
-check("B6: a change is one left-to-right isolate (MarketData.isolate) in the lists and in the price line, so the minus and the percent sign stay put in Arabic",
-      "MarketData.isolate(MarketData.show(MarketData.signed(v, 2) + \"%\", Digits.latin()))" in mk and "MarketData.changeLine(r.change(q.p), r.pct(q.p), Digits.latin())" in mk)   # the price line: two isolates, one per number (step 27)
-check("B6: a time never breaks («10:00 / AM»: a no-break space), the trend card's title is one line and gets its width (the note beside it gives way)",
-      'Digits.of(h12 + ":" + mm) + "\\u00A0"' in mk and "trendTitle.setSingleLine(true);" in mk and "weight(1.6f, 0)" in mk and "weight(1.15f, 16)" in mk)
-check("«الذهب والنفط»: the name is on a line of its own (no 260 dp of fixed columns beside it), so the card never squeezes it into single letters",
-      "r.addView(text(name, 16, \"Regular\", TEXT), wrap());" in mk and "dp(112), -2" not in mk.split("private void commodity")[1].split("into.addView(r, gap(12));")[0])
+check("B6: a change cannot be turned round in Arabic: in the room its arrow, number and percent sign are drawn at their own places, one by one; the card's price line is one isolate for each number",
+      'g.drawText("٪", x, base, p); x += sign;' in ink and "arrow(g, p, dir, x + gap, base, t);" in ink and "MarketData.signed(" not in room and "MarketData.changeLine(r.change(q.p), r.pct(q.p), Digits.latin())" in mk)   # the price line: two isolates, one per number (step 27)
+check("B6: a time never breaks («10:00 / AM»: a no-break space)",
+      'Digits.of(h12 + ":" + mm) + "\\u00A0"' in mk)
+check("gold, silver and oil are in the moving line, each on one line as long as its words (nothing squeezes a name into single letters)",
+      all(k in mk[mk.index("LINE = {{"):mk.index("}};", mk.index("LINE = {{"))] for k in ("MarketData.GOLD", "MarketData.SILVER", "MarketData.BRENT", "MarketData.TASI", '"^GSPC"', '"BTC-USD"')) and "ellipsize" not in text(HOME / "MarketTicker.java"))
 check("B10: every live request is logged under tag UrTVMarkets: the status, how many symbols were asked and parsed, the size, the reason (http_<status>, redirected, empty_body, parsed_none, the exception class); no symbol or price",
       'android.util.Log.i("UrTVMarkets", "live status=" + status + " asked=" + symbols.size() + " parsed=" + out.size()' in text(HOME / "MarketFile.java")
       and '"redirected"' in text(HOME / "MarketFile.java") and '"parsed_none"' in text(HOME / "MarketFile.java") and '"empty_body"' in text(HOME / "MarketFile.java"))
 check("B10: the live request has a generic honest User-Agent (Mozilla/5.0 compatible start), asks for JSON, and the JSON reader goes deep enough for the spark answer",
       'UA = "Mozilla/5.0 (compatible; UrTV-markets/1.0; +https://github.com/tshi-dev/UrTV)"' in text(HOME / "MarketFile.java") and 'setRequestProperty("User-Agent", UA)' in text(HOME / "MarketFile.java")
       and "depth > 12" in text(HOME / "MarketData.java"))
-check("item 10: after a holding is saved, deleted or the portfolio wiped the page is drawn again with the focus kept (redraw), and a focus that is lost goes to «أضف سهمًا», never to «مباشر»",
-      mk.count("redraw();") >= 6 and "tab == 2 && actions.getChildCount() > 0 ? actions.getChildAt(0)" in mk and "liveButtons.contains(getCurrentFocus())" in mk
+check("item 10: after a holding is saved, deleted or the portfolio wiped the page is drawn again with the focus kept (redraw), and a focus that is lost goes to «أضف سهمًا»",
+      mk.count("redraw();") >= 6 and "View to = actions.getChildCount() > 0 ? actions.getChildAt(0)" in mk and "liveSwitch" not in mk
       and "show(2, false);\n        });\n        save.setBackground" not in mk)
 check("item 11: the dock is topped up from the other apps in the order of their package names, never of their labels (labels follow the language: Downloader in Arabic, Apple TV in English)",
       "AppsEdit.topUp(have, other, AppsEdit.floor(Dock.exact(this), have.size(), tv != null ? TvosPlan.TILES : MIN_DOCK))" in main and "java.util.Collections.sort(pool);" in text(HOME / "AppsEdit.java"))

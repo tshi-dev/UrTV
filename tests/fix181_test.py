@@ -48,15 +48,16 @@ main = text(HOME / "MainActivity.java")
 check("item 14: two more round buttons in the top row, «الأسواق» and «المباريات», the same Pill (size and, since design/43, a 4 dp = 8 px gap) and the same focus", 'pill(S.t("الأسواق"), R.drawable.ic_markets)' in main and 'pill(S.t("المباريات"), R.drawable.ic_matches)' in main
       and "row.add(marketsBtn);" in main and "row.add(matchesBtn);" in main and "static final int GAP = 4;" in text(HOME / "Pill.java"))
 act = text(HOME / "MarketsActivity.java")
-check("item 15/19: the title, then ONE controls row (the live switch, «صرف العملات», «أخفِ المبالغ» on «محفظتي»), then one quiet 12 sp status line, then the tabs", "controls.addView(liveSwitch()" in act and "controls.addView(fxBtn" in act and "ctl.addView(hideBtn" in act
-      and act.index("page.addView(controls") < act.index("page.addView(state") < act.index("page.addView(tabRow"))
-check("item 19: the tab row has السوق / قائمتي / محفظتي only; no bar under the chosen tab and no white box (a green word, the focus fill when focused); no thin rule under the row either (R-968)", 'new String[] {S.t("السوق"), S.t("قائمتي"), S.t("محفظتي")}' in act
+room, board, ink = text(HOME / "MarketRoom.java"), text(HOME / "MarketBoard.java"), text(HOME / "MarketInk.java")
+check("item 15/19, 4.4 (R-1100): no title and no row of controls in front: the moving line, three words, then the page; the wallet's own buttons are the first row under the words", act.index("root.addView(ticker, tk);") < act.index("root.addView(words(), wordsAt());") and "liveSwitch" not in act and "controls" not in act
+      and "actions.addView(hideBtn, buttonParams(12));" in act)
+check("item 19: three words, أسهمي / محفظتي / العملات; no bar under the shown one and no box (larger and brighter, the solid focus fill when focused); no thin rule under them either (R-968)", 'String[] names = {S.t("أسهمي"), S.t("محفظتي"), S.t("العملات")};' in act and "t.setBackground(t.hasFocus() ? GlassPaint.focused(this, look, 12) : null);" in act
       and "setLayerHeight(1, dp(3))" not in act and "page.addView(rule" not in act)
-check("item 15: the live switch is toggle style I (the triangles at the chosen word's start, green), not a box with a bar", "R.drawable.ic_on" in act.split("private void paintLive()")[1].split("private void keepAwake")[0] and "dp(7), dp(22)" in act)
-check("item 15: the status is one line «تداول مغلق، يفتح الأربعاء ١٠:٠٠ ص، آخر تحديث …» (no «بعد ١١ س» that ran off the screen), 12 sp, at most two lines", 'S.t("يفتح %s %s"' in act and 'state = text("", 12, "Regular", DIM)' in act and "state.setMaxLines(2);" in act)
+check("item 15, 4.4 (R-1100): turning live prices off is a row of toggle style I in the choices of a long press, out of everybody's way", 'settingRow(S.t("الأسعار المباشرة"), liveOn ?' in act.split("private void hold(String code)")[1].split("private void move(")[0] and "setLive(!liveOn);" in act)
+check("item 15: the status is one line under the stock's name, «السوق مغلق، يفتح الأحد ١٠:٠٠ ص» (no «بعد ١١ س» that ran off the screen), made to fit the room beside the price", 'S.t("يفتح %s %s"' in act and "p.note = session(code);" in act and "noteShown = ink.fit(note," in board)
 check("item 16: a card or dialog is a SOLID surface (the look's dialog fill over its base) with the page dimmed behind it", "GlassStyle.over(look.dialog, look.base)" in act and "FLAG_DIM_BEHIND" in act and "setDimAmount" in act)
-check("item 19: density: title 27 sp, tabs 17 sp, column headers 12 sp, a list row 60 dp (120 px) with its 12 dp (24 px) padding, card sides 12 dp (24 px)", 'text(S.t("الأسواق"), 27' in act and 'text(names[i], 17' in act and 'S.t("السهم"), 12' in act
-      and "r.setMinimumHeight(dp(60));" in act and "c.setPadding(dp(12), dp(16), dp(12), dp(16));" in act)
+check("item 19: density: the words 20 and 16 sp, the wallet's column headers 13 sp, card sides 12 dp (24 px)", "WORD_SP = 20" in act and 'text(names[i], 16' in act and 'text(heads[i], 13, "Regular", DIM)' in act
+      and "c.setPadding(dp(12), dp(16), dp(12), dp(16));" in act)
 tpl = text(ROOT / "src/template.html")
 check("item 17: the home stocks card has 24 px inside on every side, and «السوق مغلق» sits on the header line right after «الأسهم» (order 0), not at the far end over the first column",
       ".week.stocks,html[class] .week.stocks{padding:calc(2.2222vh*var(--z,1)) !important;padding:calc(max(18px,2.2222vh)*var(--z,1)) !important}" in tpl and "card.el.classList.toggle('stocks', P === 'stocks');" in tpl and 'class="until near"' in tpl and ".week .hd .until.near{order:0" in tpl)

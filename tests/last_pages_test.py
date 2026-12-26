@@ -27,10 +27,10 @@ check("R-983: a letter of the reciters' column is drawn by its own ink in the mi
       "new Letter(this)" in til and "getHeight() / 2f - ink.exactCenterY()" in letter and "p.setTextSize(p.getTextSize() * room / ink.height())" in letter and "super.onDraw" not in letter)
 chart, mk = text(HOME / "MarketChart.java"), text(HOME / "MarketsActivity.java")
 check("R-984: yesterday's close is a dashed path (Android 8 draws drawLine without its dashes)", "c.drawPath(close, p);" in chart and "c.drawLine(" not in part(chart, "DashPathEffect(", "setPathEffect(null)"))
-paint = part(mk, "private void paintLive() {", "\n    }\n")
-check("R-984: the switch does not say «مباشر» while the line under it says the prices are late; it turns with that line",
-      'late ? S.t("متأخرة") : S.t("مباشر")' in paint and "late = i == 0 && liveOn && !liveNow()" in paint and "late ? TEXT : chosen ? ACCENT : DIM" in paint
-      and "if (live != liveNamed) { liveNamed = live; paintLive(); }" in part(mk, "boolean live = liveOn && MarketData.liveFresh(liveOkAt, now);", "private String lastHeader;"))
+ses = part(mk, "private String session(String code) {", "\n    }\n")
+check("R-984: nothing on the page says «مباشر» while a line beside it says the prices are late: there is no switch in front any more (4.4), and the one line under the stock's name says late once, by the same clock",
+      'S.t("مباشر")' not in mk and "MarketRules.late(open" in ses and "liveNow() && data.liveAt.containsKey(sym) ? liveOkAt : data.updated" in ses and ses.count("الأسعار متأخرة") == 1
+      and "MarketRules.alive(liveNow(), sym, data.liveAt.containsKey(sym), now)" in mk)
 au, st = text(HOME / "tilawah/AudioActivity.java"), text(HOME / "tilawah/AudioStore.java")
 check("R-985: «صوتياتي» with no file says no size at all, and a size has its unit in the page's language",
       'items.isEmpty() ? S.t("الملفات") : S.t("الملفات: %1$s من %2$s"' in au and "return AudioStore.unit(digits(bytes));" in au and 'S.t("%s م.ب"' in st and 'S.t("%s ك.ب"' in st and st.count("unit(AudioRules.size(") == 2)
