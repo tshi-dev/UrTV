@@ -518,6 +518,7 @@ public class MainActivity extends Activity {
         if (CrashLoopStore.lightOver()) { LightStart.set(false); HomeApp.whole(this); }   // R-715: the light time is over: otherHome() below draws the full one
         sa.urtv.home.setup.HomeDoor.resumed(this, () -> resumed);   // 4.4: the rescue came while our home was up
         if (sceneHome != null) sceneHome.start();
+        if (sceneTurned) sceneGlass();
         if (resumeAt == 0) resumeAt = SystemClock.elapsedRealtime();
         firstFrameWallpaper();   // (a return that did not restart: the photo may have been let go by onTrimMemory)
         if (backLayer != null) backLayer.came();
@@ -600,6 +601,7 @@ public class MainActivity extends Activity {
         if (couch != null) couch.stop();
         if (tv != null) tv.stop();
         if (sceneHome != null) sceneHome.stop();   // no timer and no fade while another screen is in front
+        if (sceneHome != null) sceneHome.keepForSettings();   // R-1127
         updateCardOnScreen = -1;   // 4.4: the same for the card «فيه تحديث لـ …»
         UpdateCarry.homeShown = false;   // a slow photo check that answers now must not start the 10-minute rotation again
         sa.urtv.home.tilawah.AdhanFront.home(false);
@@ -1171,7 +1173,12 @@ public class MainActivity extends Activity {
             @Override public void changed() { if (!isDestroyed()) wireFocus(); }   // the cards come after onResume's own wiring (their address is read on a thread): the new ones had no ▲ of theirs
             @Override public void landed() { clockByCards(); upGo(); }
         });
+        final SportGlass.Scene behind = new SportGlass.Scene() {   // R-1127
+            @Override public Bitmap picture() { return scenesOn && sceneHome != null ? sceneHome.picture() : null; }
+            @Override public int[] frame() { return sceneHome.frame(); }
+        };
         homeCard.football(new FootballFocus.Host() {   // «المظهر ← الواجهة ← كرة القدم»: «الملعب»
+            @Override public SportGlass.Scene scene() { return behind; }
             @Override public int top() {   // under the top line, 176 of 1080 as in the picture; lower where the buttons' row ends lower
                 View head = pillRow == null ? null : (View) pillRow.getParent();
                 return head == null || head.getHeight() == 0 ? bar(176) : Math.max(bar(176), head.getTop() + pillRow.getBottom() + bar(24));
@@ -5227,6 +5234,14 @@ public class MainActivity extends Activity {
         });
     }
 
+    private boolean sceneTurned;   // R-1127: a scene came while another screen was in front
+
+    /** R-1127 another scene shows: «الملعب»'s cards take its glass, once the home is in front */
+    private void sceneGlass() {
+        sceneTurned = !resumed;
+        if (resumed && homeCard != null) homeCard.photo();
+    }
+
     private int ownSide() { return couch != null ? CouchPlan.SIDE : tv != null ? TvosPlan.SIDE : FavBar.SIDE; }
 
     /** the tray's place on the screen: «كنبة»'s own edges and height over the screen's bottom, or the home's as it was */
@@ -6086,7 +6101,8 @@ public class MainActivity extends Activity {
 
     /** the settings' «بطاقاتك» on this look: the menu over the big game, once its cards are here (a cold start takes some seconds) */
     private void sportFromSettings(int tries) {
-        if (isDestroyed() || tries <= 0) return;
+        if (isDestroyed()) return;
+        if (tries <= 0) { if (resumed && hasWindowFocus()) openCards(0); return; }   // R-1128: its cards did not come: the page of the cards, which says why, never nothing
         if (!resumed || sport == null || !hasWindowFocus() || homeCard == null || !homeCard.sportMenu()) { handler.postDelayed(() -> sportFromSettings(tries - 1), 500); return; }
         View game = homeCard.footballTarget(FootballFocus.MT);
         if (game != null) game.requestFocus();
@@ -6366,6 +6382,7 @@ public class MainActivity extends Activity {
             sceneHome.light(lightNow);   // LAYOUT.md: a light home from its first frame
             if (sceneFrom != null) { sceneHome.stand(sceneFrom); sceneFrom = null; }
             sceneHome.backdrop(new SceneHome.Backdrop() {   // 4.4 beta 4: no scene draws: the wall photos instead of a black home
+                @Override public void turned() { sceneGlass(); }
                 @Override public void blank() { sceneBlank = true; scenesOn = false; wallBack.setVisibility(View.VISIBLE); wallFront.setVisibility(View.VISIBLE); nextWallpaper(); }
                 @Override public void drawn() { sceneBlank = false; scenesOn = true; wordsShade.none(); handler.removeCallbacks(rotateWallpaper); wallGen++; for (ImageView w : new ImageView[] {wallBack, wallFront}) { w.setImageDrawable(null); w.setVisibility(View.INVISIBLE); } }
             });

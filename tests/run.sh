@@ -334,6 +334,7 @@ python3 tests/markets_tabs_test.py   # R-1060: the stocks page keeps its tabs as
 python3 tests/icon_ground_test.py   # R-1061: a small emblem in a banner, an icon on its own colour
 python3 tests/card_hold_test.py   # R-1062: another card, from the card itself, in every look
 python3 tests/own_art_test.py   # R-1063: our own drawing for SmartTube, beside YouTube
+python3 tests/big_digits_test.py   # R-1124: no clock is given to the GPU as large letters
 python3 tests/own_app_test.py   # R-1086, R-1087: an app's own name and picture in every look and every kind of row
 python3 tests/glass_clock_rule_test.py   # 4.4 beta 4: in «كنبة» the big glass clock stays centred with a card; the strip fits at 720p
 python3 tests/tasks_card_test.py
@@ -618,6 +619,7 @@ node tests/cards_batch3.test.mjs   # 4.4 card review batch 3 (12 adhkar, 13 task
 node tests/tafsir_short.test.mjs   # 4.4 the tafsir card short: the Muyassar whole, «التفسير الميسر، صفحة N» under it, the pages stored per verse
 node tests/football_look.test.mjs   # R-952 the matches pages' look and keys: no line, ring or pill on any screen in any look, a solid readable focus, nothing cut, no dead end; the goals' file
 node tests/sport_page.test.mjs   # R-1090 to R-1095 «الملعب»: the football home as the picture: the team's game, live, the table, the quiet states; 4.3's home as it was
+node tests/dots.test.mjs   # R-1130 to R-1134 one card that turns through several things: the dots of the cards, the strips, the tafsir and the adhkar; an older app sees none
 node tests/control_match.test.mjs   # R-1072 the control centre's match block: the next game, the live score, a game on another day, none
 node tests/football_page.test.mjs   # the football home's widgets and «المباريات» in a browser, on fixed games
 node tests/sports_cards.test.mjs   # 4.4 «الرياضة»: the sports cards (dist/sports.js) on the home, the couch row and the screensaver, the takeover, only the page's own build

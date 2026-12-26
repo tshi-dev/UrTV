@@ -34,6 +34,8 @@ final class FootballFocus {
         /** what the person hid (SportChoice.HIDE), and the table's league, "" for the game's own */
         String hidden();
         String league();
+        /** the scene behind the cards (SportGlass) */
+        SportGlass.Scene scene();
     }
 
     /** the team's game, live now (or the other games), the table (or the coming games), and «اختر فريقك» inside the first while no team is chosen */
@@ -59,7 +61,7 @@ final class FootballFocus {
         this.webParams = webParams;
         this.host = host;
         this.again = before;
-        glass = new SportGlass(activity, host.light());
+        glass = new SportGlass(activity, host.light(), host.scene());
         parent.addView(glass, parent.indexOfChild(web), new FrameLayout.LayoutParams(webParams));
         web.setWebChromeClient(new android.webkit.WebChromeClient() {   // the page says when a card came, went or moved: its glass and its focus follow at once
             @Override public boolean onConsoleMessage(android.webkit.ConsoleMessage m) {

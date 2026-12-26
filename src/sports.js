@@ -168,12 +168,16 @@ function spMatchday(card, now){
 }
 
 // ---- 2 «مباشر الآن»: the games under way of the followed teams and leagues (at most 4), the person's own first and gold
-function spLivenow(now){
-  const live = matchEvents().filter(ev => fbLive(ev, now) && !calledOff(ev)).sort((a, b) => (fbMine(b) - fbMine(a)) || fbKick(a) - fbKick(b)).slice(0, 4);
+function spLivenow(now, card){
+  const all = matchEvents().filter(ev => fbLive(ev, now) && !calledOff(ev)).sort((a, b) => (fbMine(b) - fbMine(a)) || fbKick(a) - fbKick(b)), live = all.slice(0, 4);
+  // R-1131 a strip has room for one: they take turns, with dots (liveTurn). «tvOS» has room for the others beside the first (heroPairs)
+  const one = typeof DOTS !== 'undefined' && DOTS && !HERO && (COUCH || document.documentElement.classList.contains('row')), at = one && all.length ? card.page % all.length : 0;
+  card.lvn = one ? all.length : 0;
+  const say = ev => `<li class="spc"><b>${esc(spName(ev, 'Home'))} ${ar(+ev.intHomeScore || 0)} - ${ar(+ev.intAwayScore || 0)} ${esc(spName(ev, 'Away'))}</b><span class="sps">${esc(fbStatus(ev, now))}</span></li>`;
   if(!live.length) return {rows: [`<li class="spr spf">${SPW.noLive}</li>`, `<li class="spc">${SPW.noLive}</li>`]};
-  return {rows: live.map(ev => `<li class="spr spf"><div class="sprow${fbMine(ev) ? ' on' : ''}"><b class="h">${spSw(ev.idHomeTeam)}${esc(spName(ev, 'Home'))}</b><b class="x">${ar(+ev.intHomeScore || 0)} - ${ar(+ev.intAwayScore || 0)}</b>`
+  return {turn: one ? [all.length, at] : null, rows: live.map(ev => `<li class="spr spf"><div class="sprow${fbMine(ev) ? ' on' : ''}"><b class="h">${spSw(ev.idHomeTeam)}${esc(spName(ev, 'Home'))}</b><b class="x">${ar(+ev.intHomeScore || 0)} - ${ar(+ev.intAwayScore || 0)}</b>`
     + `<b class="a">${spSw(ev.idAwayTeam)}${esc(spName(ev, 'Away'))}</b><span class="sps splive">${esc(fbStatus(ev, now))}</span></div></li>`)
-    .concat(`<li class="spc"><b>${esc(spName(live[0], 'Home'))} ${ar(+live[0].intHomeScore || 0)} - ${ar(+live[0].intAwayScore || 0)} ${esc(spName(live[0], 'Away'))}</b><span class="sps">${esc(fbStatus(live[0], now))}</span></li>`)};
+    .concat(typeof DOTS !== 'undefined' && DOTS && HERO ? live.map(say) : say(all[at]))};
 }
 
 // ---- 3 the mini table: the top 4, then the followed club with its neighbours, each with its last 5 (small boxes); from the archive's table
@@ -1019,6 +1023,7 @@ html[dir=ltr] #fs-mt .srcl{left:auto;right:calc(var(--u)*30)}
 .fsw i{font-style:normal;color:var(--fs)}
 .fsw.me{background:var(--sm);font-weight:500}.fsw.me i{color:inherit}
 `;
+  st.textContent += '#fs-lv-in.in{animation:fslv .3s ease-out}@keyframes fslv{from{opacity:0}to{opacity:1}}#fs-lv .dots{bottom:calc(var(--u)*20)}.fsn{padding:calc(var(--u)*24) calc(var(--u)*14);text-align:center;color:var(--fs)}';
   oldStyle(st);
   document.head.appendChild(st);
 })();
@@ -1085,6 +1090,23 @@ function fsRow(ev, now, alone){
   const mid = live ? `<b><span class="fss">${fbScored(ev) ? fsScore(ev) : FB_W.vs}</span>${alone ? '' : `<small>${esc(fbStatus(ev, now))}</small>`}</b>` : `<b class="t">${esc(today && !timeTbd(ev) ? fbClock(fbKick(ev)) : fbKick(ev) - now < 6 * DAY_MS ? mpDW(fbDayOf(fbKick(ev))) : FMT_DM.format(new Date(fbKick(ev))))}</b>`;
   return `<div class="fsr"><span>${cr[0]}${nm('Home')}</span>${mid}<span>${nm('Away')}${cr[1]}</span></div>`;
 }
+// R-1132 «مباشر الحين» with more games under way than it has room for: they take turns, the own clubs' first, 8 seconds each, and stay while the card has the focus. From the first
+// turn on the page is kept by its first game, so a game that begins or ends in the meantime does not change what is read; until then it is the first in the order (the table may still come)
+const FS_TURN = 8000, FS_DOTS = 30;   // FS_DOTS: the dots' room under the row, 1080p px
+const fsDots = () => FS.glass && typeof setDots === 'function';
+function fsLive(live, many){
+  if(!fsDots()) return live.slice(0, many);
+  const n = Math.ceil(live.length / many), at = FS.lvId ? live.findIndex(x => x.idEvent === FS.lvId) : 0;
+  FS.lvN = n; FS.lvI = n ? (at < 0 ? FS.lvI || 0 : Math.floor(at / many)) % n : 0;
+  const l = live.slice(FS.lvI * many, FS.lvI * many + many);
+  FS.lvNext = n > 1 ? live[(FS.lvI + 1) % n * many].idEvent : '';
+  FS.lvId = FS.lvId && l[0].idEvent;
+  return l;
+}
+function fsTurnOn(again){
+  if(again || !FS.lvNext || FS.focus === 'lv'){ clearTimeout(FS.lvT); FS.lvT = 0; }
+  if(FS.lvNext && FS.focus !== 'lv' && !FS.lvT) FS.lvT = setTimeout(() => { FS.lvT = 0; if(document.hidden) return fsTurnOn(); FS.lvId = FS.lvNext; fsRender(); }, FS_TURN);
+}
 function fsBlock(key, title, note, rows, evs, now){
   FS.say[key] = [title, ...evs.map(ev => fbNm(ev, 'Home') + ' ' + (fbLive(ev, now) && fbScored(ev) ? ar(+ev.intHomeScore) + ' - ' + ar(+ev.intAwayScore) : FB_W.vs) + ' ' + fbNm(ev, 'Away'))].join(SEP);
   FS.open[key] = evs.length === 1 ? 'event:' + evs[0].idEvent : '';
@@ -1096,6 +1118,7 @@ function fsTable(n, lg){
   const cr = CRESTS_ON && seen.some(i => crestSrc(T.rows[i].id)), me = T.rows[mi];
   FS.say.tb = [FS_W.table, T.id !== lg ? lgName(T.id) : '', me ? fw(FS_W.rank, clubNm(me.ar, me.n, me.id), ar(mi + 1), mpPts(me.pts)) : ''].filter(Boolean).join(SEP);
   FS.open.tb = 'league:' + T.id;
+  if(!T.rows.length){ FS.say.tb = [FS_W.table, lgName(T.id), FB_W.noTable].join(SEP); return `<h3>${FS_W.table}<span>${esc(lgName(T.id))}</span></h3><div class="fsn">${FB_W.noTable}</div>`; }
   return `<h3>${FS_W.table}${T.id !== lg ? `<span>${esc(lgName(T.id))}</span>` : ''}</h3>` + seen.map(i => { const r = T.rows[i], c = cr && crestSrc(r.id);
     return `<div class="fsw${i === mi ? ' me' : ''}${cr ? '' : ' nc'}"><i>${ar(i + 1)}</i>${!cr ? '' : c ? `<img class="cr" data-t="${esc(r.id)}" alt="">` : '<i></i>'}<span class="nm">${esc(nbName(clubNm(r.ar, r.n, r.id)))}</span><span>${ar(r.pts)}</span></div>`; }).join('');
 }
@@ -1109,9 +1132,13 @@ function fsRender(){
   const all = fbGames().filter(x => !used.has(x.idEvent)), take = l => { l.forEach(x => used.add(x.idEvent)); return l; }, ahead = x => !fbDone(x, now) && (fbKick(x) > now || timeTbd(x));
   const live = all.filter(x => fbLive(x, now)).sort((a, b) => (fbMine(b) - fbMine(a)) || fsRank(a) - fsRank(b) || fsTurn(a, b));
   // beside it: live now; none: the next game of each other followed club, else what is left of today
-  let lv = null, l = no('lv') ? [] : take(live.slice(0, many));
+  if(no('lv') || !live.length) FS.lvN = 0, FS.lvNext = FS.lvId = FS.lvWas = '';
+  let lv = null, l = no('lv') || !live.length ? [] : fsLive(live, fsDots() && !no('tb') ? 1 : many);
+  take(live);
   if(no('lv')) lv = null;
-  else if(l.length) lv = fsBlock('lv', FS_W.live, l.length === 1 ? `<span class="fsg">${esc(fbStatus(l[0], now))}</span>` : live.length > many ? `<span>${esc(fbCount(live.length))}</span>` : '', l.map(x => fsRow(x, now, l.length === 1)), l, now);
+  else if(l.length) lv = fsBlock('lv', FS_W.live, l.length === 1 ? `<span class="fsg">${esc(fbStatus(l[0], now))}</span>` : live.length > many && !fsDots() ? `<span>${esc(fbCount(live.length))}</span>` : '', l.map(x => fsRow(x, now, l.length === 1)), l, now);
+  if(lv && FS.lvN > 1) lv.h += FS_DOTS;
+  if(lv || no('lv')){}
   else if((l = CONFIG.teamIds.filter(id => !ev || !fsGame(ev).includes(id)).map(id => all.filter(x => fsGame(x).includes(id) && ahead(x)).sort(fsTurn)[0]).filter((x, i, a) => x && a.indexOf(x) === i).sort(fsTurn).slice(0, many)).length)
     lv = fsBlock('lv', FS_W.yours, '', take(l).map(x => fsRow(x, now)), l, now);
   else if((l = all.filter(x => ahead(x) && fbDayOf(fbKick(x)) === cityToday(now)).sort(fsTurn).slice(0, many)).length) lv = fsBlock('lv', FS_W.rest, '', take(l).map(x => fsRow(x, now)), l, now);
@@ -1128,7 +1155,14 @@ function fsRender(){
   root.style.setProperty('--hd', FS.hd);
   E('fs-lv').style.setProperty('--rh', no('tb') ? 76 : 62);
   E('fs-tb').style.setProperty('--rh', Math.min(72, Math.floor((H - (lv ? lh + 24 : 0) - 38 - FS.hd) / Math.max(1, (tb.match(/class="fs[rw][ "]/g) || []).length))));   // the rows share the room under the title
-  const made = [fsPut(E('fs-mt'), main), fsPut(E('fs-lv'), lv ? lv.html : ''), fsPut(E('fs-tb'), tb)], fit = [FS.b, H, wide, innerWidth, lh].join('|');
+  let side = E('fs-lv'), turned = false;
+  if(fsDots()){   // its words in a box of their own: the dots under them stay, and slide
+    if(!side.firstElementChild || side.firstElementChild.id !== 'fs-lv-in') side.innerHTML = '<div id="fs-lv-in"></div>';
+    setDots(side, FS.lvN || 0, FS.lvI || 0);
+    side = side.firstElementChild;
+    turned = FS.lvN > 1 && !!FS.lvId && FS.lvWas !== FS.lvId; FS.lvWas = FS.lvId;
+  }
+  const made = [fsPut(E('fs-mt'), main), fsPut(side, lv ? lv.html : ''), fsPut(E('fs-tb'), tb)], fit = [FS.b, H, wide, innerWidth, lh].join('|');
   if(made[0]) fsMark();
   if(made.some(x => x)) fillCrests(root);
   fsLarge(E('fs-mt'));
@@ -1137,7 +1171,9 @@ function fsRender(){
     root.style.setProperty('--cr', (ev && !CONFIG.teamIds.length ? 150 : 200) - (FS.b > 1.1 ? 24 : 0));
     fsFit(root);
   }
-  if(FS.glass){ const at = fsRects().split(';').map(x => x.split(',', 4).join()).join(';'); if(at !== FS.at){ FS.at = at; console.log('UrTVRects sport'); } }   // the launcher's glass follows at once (CardFrost.SAID)
+  if(turned && !CONFIG.lowram){ side.classList.remove('in'); void side.offsetWidth; side.classList.add('in'); }
+  fsTurnOn();
+  if(FS.glass){ const at = fsRects().split(';').map(x => x.split(',', 4).join()).join(';') + (FS.lvN > 1 ? FS.say.lv : ''); if(at !== FS.at){ FS.at = at; console.log('UrTVRects sport'); } }   // the launcher's glass follows at once (CardFrost.SAID)
 }
 // R-1097: a minute that passed changes a few letters: only they are written, and the card with its crests stays (the crests were made again, small and then sharp, each minute). true: made anew, 0: letters only, false: as it was
 const fsWords = el => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), l = []; while(w.nextNode()) l.push(w.currentNode); return l; };
@@ -1180,6 +1216,7 @@ function fsLarge(m){
     b.dataset.l = 1;
     b.decoding = 'sync';
     b.onload = () => { if(i.isConnected){ b.className = i.className; b.alt = ''; i.parentNode.replaceChild(b, i); } };
+    b.onerror = () => { delete FS.big[u]; setTimeout(() => { delete i.dataset.l; }, 60000); };   // R-1137: it did not come (the TV started with no network): asked for again a minute later
     b.src = /\/(tiny|small|medium|preview)$/.test(u) ? u : u + '/small';
   });
 }
@@ -1187,19 +1224,25 @@ const fsLeagues = ev => [...new Set([ev && ev.idLeague, ...matchEvents().filter(
 // the leagues whose table the person may put there (OK held on it): the followed ones and their clubs', of those the archive has
 function fsOffer(){
   const ix = archWant('index.json'), has = ix && ix.leagues;
-  return [...new Set(fsLeagues(FS.ev).concat(mpLeagueIds().map(String)))].filter(id => lgName(id) && (!has || has[id]));
+  return [...new Set(fsLeagues(FS.ev).concat(mpLeagueIds().map(String)))].filter(id => lgName(id) && (!has || has[id]) && !/^(4387|4391)$/.test(id));   // R-1136: the NBA's and the NFL's tables are never shown (R-964)
 }
 const fsChosen = () => FS.lg && fsOffer().includes(FS.lg) ? FS.lg : '';   // one that is not followed any more: as if none was chosen
 const fsMenu = () => fsOffer().map(id => id + ',' + encodeURIComponent(lgName(id))).join(';');
 // the table: the archive's file of the league the person chose, else of the game's league, else of the club's other leagues (three at most), kept for a start with no network
 async function fsLoad(){
   let got = null;
+  const ask = FS.ask = (FS.ask || 0) + 1;   // R-1135: a league chosen while another one's file is still on its way: the late answer is not for it any more
   if(FS.hide.split(',').includes('tb')) return fsRender();   // hidden: nothing is asked for it
   const own = fsChosen();
   for(const id of [...new Set([own].concat(fsLeagues(fsPick(Date.now()).ev)))].filter(Boolean).slice(0, 3)){
     const j = await archLoad('sports/' + id + '.json').catch(() => null), mine = r => fbFollowed(r.id), groups = j && j.cup && j.cup.phase && j.cup.phase.groups || [];
     const rows = ((j && j.table && j.table.length ? j.table : groups.find(g => g.some(mine))) || []).filter(r => r && /^\d+$/.test(String(r.id)));
-    if(!rows.some(r => +r.p > 0)) continue;
+    if(ask !== FS.ask) return;
+    if(!rows.some(r => +r.p > 0)){   // R-1136: the league the person chose has no table: said there; the one kept of it stays
+      if(id !== own) continue;
+      if(!FS.tab || FS.tab.id !== own) FS.tab = {id, at: Date.now(), rows: []};
+      return fsRender();
+    }
     const t = {id, at: Date.now(), rows: rows.slice(0, 40).map(r => ({id: String(r.id), n: String(r.n || ''), ar: String(r.ar || ''), pts: +r.pts || 0}))};
     if(!got || t.rows.some(mine)) got = t;
     if(id === own || !CONFIG.teamIds.length || rows.some(mine)) break;
@@ -1215,7 +1258,7 @@ function fsBox(top, end, hide, lg){
   if(was !== FS.hide + '|' + FS.lg){ try{ localStorage.setItem('fsSet', JSON.stringify({h: FS.hide, l: FS.lg})); }catch(e){} if(MATCHES_LOADED) fsLoad(); }
   document.getElementById('fs').classList.add('on');
   FS.top = Math.max(160, Math.min(260, +top || 176)); FS.end = Math.max(FS.top + 420, Math.min(740, +end || 716)); fsRender(); return fsRects(); }
-function fsFocus(k){ FS.focus = String(k || ''); fsMark(); return fsRects(); }
+function fsFocus(k){ const was = FS.focus; FS.focus = String(k || ''); fsMark(); if(was !== FS.focus && [was, FS.focus].includes('lv')) fsTurnOn(true); return fsRects(); }
 function fsRects(){
   const m = document.getElementById('fs-mt');
   return ['mt', 'lv', 'tb', 'pk'].map(k => { const b = document.getElementById('fs-' + k);
@@ -1236,7 +1279,7 @@ SPORTS = {
   load: spLoad,
   card(card, P){
     const now = Date.now();
-    const q = P === 'matchday' ? spMatchday(card, now) : P === 'livenow' ? spLivenow(now) : P === 'minitable' ? spMinitable() : P === 'nextmatches' ? spNextmatches(now)
+    const q = P === 'matchday' ? spMatchday(card, now) : P === 'livenow' ? spLivenow(now, card) : P === 'minitable' ? spMinitable() : P === 'nextmatches' ? spNextmatches(now)
       : P === 'yesterday' ? spYesterday(now) : P === 'weekend' ? spWeekend(now) : P === 'cuppath' ? spCuppath() : P === 'formula' ? spF1(now) : spNational(now);
     return q;
   },

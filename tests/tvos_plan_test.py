@@ -56,6 +56,13 @@ for n, at, rtl, *d in get("dots"):
     left, right = min(x for x, w in d), max(x + w for x, w in d)
     ok = ok and d == order and abs(left + right - 1920) <= 1 and [w for x, w in d] == [26 if i == at else 9 for i in range(n)]
 check("the dots: in the middle, the first at the start side (the right in Arabic), the card that shows is the long one", ok and len(get("dots")) == 12, get("dots"))
+few = {int(n): [tuple(map(int, x.split(","))) for x in d] for n, *d in get("few")}
+check("R-1134 more than seven cards are seven dots, each for its share, the page's own rule; up to seven one each",
+      all(d == ([(min(n, 7), at if n <= 7 else at * 7 // n) for at in range(n)] or [(0, 0)]) for n, d in few.items()) and len(few) == 13 and few[12][-1] == (7, 6)
+      and "Math.floor((at % n + n) % n * k / n)" in open("src/template.html", encoding="utf-8").read(), few)
+home = open("android/launcher/src/main/java/sa/urtv/home/TvosHome.java", encoding="utf-8").read()
+check("R-1134 the dots of tvOS slide with the card, and on a weak TV they are there at once",
+      "from = n == this.n && n > 1 && Motion.move(a) > 0 ? TvosPlan.dots(n, this.at, Dir.rtl()) : null;" in home and "TvosPlan.few(cards, card)" in home, "")
 check("the card changes by itself only with more than one card, the home in front, Android's animations on, no focus on it, and no key for a whole turn (32 cases)",
       [r[0] for r in get("turns") if r[1] == "true"] == ["23"], get("turns"))
 
