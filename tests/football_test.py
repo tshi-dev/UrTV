@@ -37,15 +37,23 @@ check("«تابع» goes through the screensaver's provider, the launcher's own 
 card, main, ff, ma = read(HOME / "HomeCard.java"), read(HOME / "MainActivity.java"), read(HOME / "FootballFocus.java"), read(HOME / "MatchesActivity.java")
 check("HomeCard: football only when the setting says so (and something is known), its page instead of the cards",
       'football = HomeCardChoice.football(layout, choice) && footballHost != null;' in card
-      and "return withGlass(sized(HomePage.fresh(activity, HomeCardChoice.footballUrl(choice))));" in card)
+      and "String home = HomeCardChoice.footballUrl(choice); return withGlass(sized(ownSport ? home : HomePage.fresh(activity, home)));" in card)
 check("HomeCard: the widgets' box is the screen's width from its top, 832 high at 1080p, and the cards' own place comes back without them",
       "params.width = dm.widthPixels;" in card and "FootballFocus.HEIGHT_1080 * dm.heightPixels / 1080f" in card and "static final int HEIGHT_1080 = 832;" in ff
       and "params.gravity = gravity0; params.leftMargin = left0; params.topMargin = top0; params.rightMargin = right0;" in card)
 top = read(HOME / "SportTop.java")
 check("R-1090 a focus target over each card, placed where the page says, with the page's own words for the screen reader; a card the page leaves out has none",
-      "'function'?fsRects" not in ff and 'js("typeof fsBox===\'function\'?fsBox("' in ff and "js(\"typeof fsFocus==='function'?fsFocus('\" + key + \"'):''\", this::place);" in ff
-      and "t.setContentDescription(words);" in ff and "targets[i].setVisibility(want ? View.VISIBLE : View.GONE);" in ff and "if (!want && targets[i].hasFocus()) targets[indexOf(MT)].requestFocus();" in ff
+      'js("typeof fsBox===\'function\'?fsBox("' in ff and "js(\"typeof fsFocus==='function'?fsFocus('\" + key + \"'):''\", this::place);" in ff
+      and "t.setContentDescription(words);" in ff and "targets[i].setVisibility(want ? View.VISIBLE : View.GONE);" in ff and "if (!want && targets[i].hasFocus()) targets[beside(i, there)].requestFocus();" in ff
       and "if (moved) host.changed();" in ff and "@Override public void changed() { if (!isDestroyed()) wireFocus(); }" in main.split("new FootballFocus.Host() {")[1].split("\n        });")[0])
+check("R-1097 a page that cannot draw the cards (no drawing of its build, or a page that knows no «الملعب») is changed for the launcher's own, once, until the next start; never a loop",
+      """typeof FS==='undefined'||FS.miss?'" + NONE + "':''""" in ff and "if (NONE.equals(unquote(said)) && !removed) host.missing(); else place(said);" in ff and "void late() { if (!drawn && !removed) host.missing(); }" in ff
+      and "@Override public void missing() { if (homeCard != null) homeCard.sportMissing(); }" in main and "if (ownSport || footballFocus == null || url == null || url.startsWith(HomeCardChoice.BASE) || url.startsWith(HomeCardChoice.BASE_EN)) return;" in card
+      and "if (ms == 20_000) v.postDelayed(() -> { if (footballFocus != null && v == web && resumed) footballFocus.late(); }, 1000);" in card)
+check("R-1097 the focus: on a card the page is asked every 3 seconds where its cards are; from one that has gone it goes to the other one of its side, else to the game; and after a team was chosen (a new page) it is on its card again, unless the person went on",
+      "static final long WATCH_MS = 3000;" in ff and "if (has) web.postDelayed(watch, WATCH_MS);" in ff and "if (removed || focused() == null) return;" in ff and "return there[other] ? other : indexOf(MT);" in ff
+      and "sportAgain = footballFocus == null ? null : footballFocus.focused();" in card and "new FootballFocus(activity, parent, web, params, sportAgain, footballHost);" in card
+      and "if (before != null) targets[indexOf(MT)].requestFocus();" in ff and "else { again = null; v.post(" in ff and "if (there[i]) { again = null; targets[i].requestFocus(); }" in ff)
 check("the tray stands 40 lower under the football home's taller cards, from the first picture, and no focus moves it",
       "sport != null ? FavBar.BOTTOM : FavBar.REST_BOTTOM);" in main and "lowerTray" not in main and "trayLowered" not in main and "couchTray();" in main.split("private void sportTop() {")[1].split("\n    }\n")[0]
       and "if (homeCard.layoutRead()) return homeCard.footballChosen();" in main)

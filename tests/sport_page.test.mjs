@@ -21,11 +21,11 @@ const row = (id, pts) => ({ id, n: NAMES[id], ar: '', p: 16, w: 1, d: 1, l: 1, g
 const NEXT = 14 / 60 + 2;   // 20:00, 2:14 away
 
 const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
-async function open(events, { teams = IT, hash = '&sport=1', en = false, size = [1920, 1080], table = TABLE, offline = false, crests = true, wait = true } = {}) {
-  const c = await browser.newContext({ viewport: { width: size[0], height: size[1] }, timezoneId: 'Asia/Riyadh' }), errors = [], asked = [];
+async function open(events, { teams = IT, hash = '&sport=1', en = false, size = [1920, 1080], table = TABLE, offline = false, crests = true, wait = true, js = true, flow = false } = {}) {
+  const c = await browser.newContext({ viewport: { width: size[0], height: size[1] }, timezoneId: 'Asia/Riyadh' }), errors = [], asked = [], sent = [];
   await c.route(/^https?:/, r => {
-    const u = decodeURI(r.request().url()), h = { 'Access-Control-Allow-Origin': '*' }, js = /\/master\/dist\/(sports(?:-en)?\.js)$/.exec(u);
-    if (js) return r.fulfill({ path: path.join(ROOT, 'dist', js[1]), headers: h });
+    const u = decodeURI(r.request().url()), h = { 'Access-Control-Allow-Origin': '*' }, file = /\/master\/dist\/(sports(?:-en)?\.js)$/.exec(u);
+    if (file) { sent.push(file[1]); return js === true ? r.fulfill({ path: path.join(ROOT, 'dist', file[1]), headers: h }) : js ? r.fulfill({ body: js, headers: h }) : r.abort(); }
     asked.push(u);
     if (offline) return r.abort();
     if (/saudi-arabian-pro-league\.json/.test(u)) return r.fulfill({ json: { id: '4668', league: 'Saudi-Arabian Pro League', updated: new Date(NOW - 60000).toISOString(), events }, headers: h });
@@ -36,13 +36,13 @@ async function open(events, { teams = IT, hash = '&sport=1', en = false, size = 
   });
   const p = await c.newPage();
   p.on('pageerror', e => errors.push(e.message));
-  await p.clock.setFixedTime(NOW);
+  if (flow) await p.clock.install({ time: NOW }); else await p.clock.setFixedTime(NOW);
   if (crests) await p.addInitScript(cr => localStorage.setItem('crests', cr), JSON.stringify(Object.fromEntries(Object.keys(NAMES).map(id => [id, { u: 'https://r2.thesportsdb.com/images/media/team/badge/' + id + '.png', d: 'data:image/png;base64,' + PNG.toString('base64') }]))));
   await p.goto('file://' + path.join(ROOT, en ? 'dist/tv-en.html' : 'dist/tv.html') + `#city=الرياض&lat=24.7136&lon=46.6753&tz=Asia/Riyadh&teams=${teams}&widget=1&football=1${hash}&leagues=Saudi-Arabian Pro League`);
-  await p.waitForFunction(() => typeof SPORTS !== 'undefined' && SPORTS, null, { timeout: 15000 }).catch(() => errors.push('sports.js not read'));
+  if (js === true) await p.waitForFunction(() => typeof SPORTS !== 'undefined' && SPORTS, null, { timeout: 15000 }).catch(() => errors.push('sports.js not read'));
   if (wait) await p.waitForFunction(() => MATCHES_LOADED, null, { timeout: 15000 }).catch(() => errors.push('no games read'));
   await p.waitForTimeout(700);
-  return { p, c, errors, asked };
+  return { p, c, errors, asked, sent };
 }
 const look = p => p.evaluate(() => {
   const T = id => { const b = document.getElementById(id); return !b || b.hidden ? null : b.innerText.replace(/[\u200e\u200f\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim(); };
@@ -118,6 +118,34 @@ for (const [n, o] of [['720p', { size: [1280, 720] }], ['letters 1.3', { hash: '
 {   // 4.3's own home
   const { p, c, errors } = await open(GAMES, { hash: '' }), v = await p.evaluate(() => [!!document.getElementById('fs'), !!document.getElementById('fb-wx'), !!document.getElementById('fb-pr'), !!document.getElementById('fb-mt'), typeof fbRects === 'function' && fbRects().split(';').map(x => x.slice(0, 2)).join(), [...document.querySelectorAll('#fb .fsc')].every(x => getComputedStyle(x).position === 'static')]);
   check('R-1095 a home of 4.3 (football=1 alone) still gets its three widgets, untouched by the new drawing\'s styles', !v[0] && v[1] && v[2] && v[3] && v[4] === 'wx,pr,mt' && v[5] && !errors.length, JSON.stringify([v, errors])); await c.close();
+  const { p: q, c: d } = await open(GAMES, { hash: '' });   // and its keys answer as they did: the row opens under the focus, ◀ ▶ walk the games and stop at the ends, OK is the chosen one
+  const k = await q.evaluate(() => { const o = [fbMove(1), fbPick()], r = fbFocus('mt'), n = FB.list.length; o.push(/^wx:.*;pr:.*;mt:/.test(r), n, fbPick() === String(FB.list[0].idEvent), fbMove(-1), fbMove(1), fbPick() === String(FB.list[1].idEvent)); for (let i = 0; i < n; i++) fbMove(1); o.push(fbPick() === String(FB.list[n - 1].idEvent), fbMove(1), fbFocus('') === r, fbPick()); return o; });
+  check('…and its keys: the games are walked to both ends, OK is the game that is chosen, and nothing once the focus has left', JSON.stringify([...k.slice(0, 3), ...k.slice(4)]) === JSON.stringify([false, '', true, true, false, true, true, true, false, false, '']) && k[3] >= 2, JSON.stringify(k)); await d.close();
+}
+{   // R-1097 a downloaded page whose sports.js is not to be had: said to the launcher (it opens its own page), and asked for less and less often
+  const ask = "typeof fsBox==='function'?fsBox(176,716):typeof FS==='undefined'||FS.miss?'none':''";
+  for (const js of ['/* SPORTS_BUILD:20200101000000: */ SPORTS = {}', false]) {
+    const { p, c, errors, sent } = await open(GAMES, { js, flow: true });
+    await p.waitForFunction(() => FS.miss, null, { timeout: 9000 }).catch(() => 0);
+    const said = await p.evaluate(ask), first = sent.length;
+    for (let i = 0; i < 20; i++) { await p.clock.runFor(60000); await p.waitForTimeout(60); }
+    check(`R-1097 ${js ? 'another build\'s' : 'no'} sports.js: the launcher hears that nothing can be drawn, and 20 minutes ask for it four times more, not twenty`, said === 'none' && first === 1 && sent.length >= 4 && sent.length <= 6 && !errors.length, JSON.stringify([said, first, sent.length, errors])); await c.close();
+  }
+  const { p, c } = await open(GAMES); check('…with it the answer is the cards\' places, as always', /^mt:/.test(await p.evaluate(ask))); await c.close();
+}
+for (const [what, games, text] of [['before the game', GAMES, /٢:٠٩/], ['during it', [g('1', IT, TA, -1.1, LIVE(1, 0, 52)), g('2', NS, AH, 3)], /الدقيقة ٥٧/]]) {   // R-1097 a minute that passes writes a few letters
+  const { p, c, errors, asked } = await open(games, { flow: true });
+  for (let i = 0; i < 4; i++) { await p.clock.runFor(500); await p.waitForTimeout(150); }
+  await p.evaluate(() => { window.__i = [...document.querySelectorAll('#fs-mt .fst img')]; window.__n = 0; new MutationObserver(l => l.forEach(m => { window.__n += m.addedNodes.length + m.removedNodes.length; })).observe(document.getElementById('fs-mt'), { childList: true, subtree: true }); });
+  const big = () => asked.filter(u => /\/badge\/.*\/small/.test(u)).length, was = big();
+  for (let i = 0; i < 5; i++) { if (what !== 'before the game') await p.evaluate(m => { Object.values(LEAGUE_DATA).forEach(d => (d.events || []).forEach(e => { if (e.idEvent === '1') e.strProgress = String(m); })); }, 53 + i); await p.clock.runFor(60000); await p.waitForTimeout(80); }
+  const v = await p.evaluate(() => [window.__n, window.__i.length === 2 && window.__i.every(x => x.isConnected && /\/small$/.test(x.src)), document.getElementById('fs-mt').innerText]);
+  check(`R-1097 five minutes ${what}: the letters change, the card and its two sharp crests are never made again nor asked for again`, v[0] === 0 && v[1] && text.test(v[2]) && was === 2 && big() === 2 && !errors.length, JSON.stringify([v, was, big(), errors])); await c.close();
+}
+{   // …and when the card is made anew (the game begins) the sharp crests stand in it at once
+  const { p, c } = await open(GAMES);
+  const v = await p.evaluate(() => { const e = Object.values(LEAGUE_DATA).flatMap(d => d.events || []).find(x => x.idEvent === '1'), a = [...document.querySelectorAll('#fs-mt .fst img')]; Object.assign(e, { strStatus: '1H', intHomeScore: '0', intAwayScore: '0', strProgress: '1', strTimestamp: new Date(Date.now() - 60000).toISOString().slice(0, 19) }); fsRender(); const b = [...document.querySelectorAll('#fs-mt .fst img')]; return [a.length, b.length, b.every(x => /\/small$/.test(x.src) && x.complete), a.every(x => b.includes(x)), document.getElementById('fs-mt').innerText]; });
+  check('…a card made anew has the same two pictures at once', v[0] === 2 && v[1] === 2 && v[2] && v[3] && /الحين/.test(v[4]), JSON.stringify(v)); await c.close();
 }
 await browser.close();
 if (failed) { console.log(failed + ' failed'); process.exit(1); }

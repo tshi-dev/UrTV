@@ -6620,7 +6620,7 @@ function bootFootball(){
 }
 
 // «الملعب» (#football=1&sport=1): the data and the timers here, the drawing in dist/sports.js (fsRender and the rest)
-const FS = {on: false, top: 176, end: 716, b: 1, focus: '', tab: null, ev: null, open: {}, say: {}, drawn: ''};
+const FS = {on: false, top: 176, end: 716, b: 1, focus: '', tab: null, ev: null, open: {}, say: {}, big: {}, miss: false, wait: 1, next: 0};
 function bootSport(){
   FS.on = true;
   FS.b = Math.max(1, Math.min(1.3, +_Q.get('letters') || 1));
@@ -6632,7 +6632,7 @@ function bootSport(){
   size();
   loadMatches(); periodic(loadMatches, 30 * 60 * 1000); periodic(loadLive, 2 * 60000);
   setInterval(fbRender, 15000); setInterval(loadSportsJs, 60000);   // (it returns at once when it is there)
-  if(document.fonts) document.fonts.ready.then(() => { FS.drawn = ''; fbRender(); });
+  if(document.fonts) document.fonts.ready.then(() => { FS.fit = ''; fbRender(); });
   reveal();
 }
 
@@ -7373,13 +7373,14 @@ function bootMatchPage(){
 let SPORTS = null;
 function loadSportsJs(){
   if(SPORTS || !(CONFIG.matchPage || FS.on || CONFIG.cards.some(k => SPORT_KINDS.includes(k)) || (CONFIG.teamIds.length && _Q.get('ko') !== '0' && (CONFIG.widget || APP44)))) return;   // 4.5 «المباريات»: the honours
+  if(FS.on){ if(Date.now() < FS.next) return; FS.next = Date.now() + FS.wait * 60000 - 5000; FS.wait = Math.min(30, FS.wait * 2); }   // R-1097: 1, 2, 4 … 30 minutes between the asks
   const stamp = document.querySelector('meta[name="urtv-build"]').content, f = document.documentElement.lang === 'en' ? 'sports-en.js' : 'sports.js';
   const urls = [f, 'file:///android_asset/' + f, 'file:///android_asset/web/' + f, 'https://raw.githubusercontent.com/tshi-dev/UrTV/master/dist/' + f];
   const run = text => { const sc = document.createElement('script'); sc.textContent = text; document.head.appendChild(sc); return SPORTS; };
   const same = text => String(text).includes('SPORTS_BUILD:' + stamp + ':'), kept = FS.on && localStorage.getItem('fsJs') || '';   // «الملعب» of a downloaded page: the copy from the network is kept, or a start with no network has no home
   if(kept){ if(!same(kept)) localStorage.removeItem('fsJs'); else if(run(kept)) return fbRender(); }
   const next = i => {
-    if(i >= urls.length) return;
+    if(i >= urls.length){ FS.miss = true; return; }   // R-1097: no drawing of this build anywhere: the home opens its own page (FootballFocus.fit)
     const x = new XMLHttpRequest(), fail = () => next(i + 1);
     x.onload = () => {
       if(!same(x.responseText)) return fail();   // another build's code: never run against this page

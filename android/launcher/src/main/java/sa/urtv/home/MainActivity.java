@@ -1191,6 +1191,7 @@ public class MainActivity extends Activity {
                 guarded(ParentalPolicy.WIDGET_MATCHES, null, S.t("المباريات"), () -> launch(games));   // our own page: no app of the lists
             }
             @Override public void changed() { if (!isDestroyed()) wireFocus(); }
+            @Override public void missing() { if (homeCard != null) homeCard.sportMissing(); }
             @Override public void hold() { openCards(0); }   // R-1062: «بطاقاتك» says that they show in the other looks
         });
         hero.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> homeCard.fit());

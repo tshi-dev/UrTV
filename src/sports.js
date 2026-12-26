@@ -1101,7 +1101,7 @@ function fsRender(){
   if(!root) return;
   const now = Date.now(), P = fsPick(now), ev = P.ev, H = FS.end - FS.top, E = id => document.getElementById(id), used = new Set(ev ? [ev.idEvent] : []);
   FS.ev = ev; FS.say = {}; FS.open = {mt: ev ? 'event:' + ev.idEvent : '', pk: 'pick'}; FS.hd = FS.b > 1.1 ? 62 : 52;
-  if(FS.tab && !fsLeagues(ev).includes(FS.tab.id)) FS.tab = null;
+  if(FS.tab && ev && !fsLeagues(ev).includes(FS.tab.id)) FS.tab = null;   // (with no game known yet the kept table stays)
   const all = fbGames().filter(x => !used.has(x.idEvent)), take = l => { l.forEach(x => used.add(x.idEvent)); return l; }, ahead = x => !fbDone(x, now) && (fbKick(x) > now || timeTbd(x));
   const live = all.filter(x => fbLive(x, now)).sort((a, b) => (fbMine(b) - fbMine(a)) || fsRank(a) - fsRank(b) || fsTurn(a, b));
   // beside it: live now; none: the next game of each other followed club, else what is left of today
@@ -1122,16 +1122,29 @@ function fsRender(){
   box('tb', !!tb, true, 558, FS.top + (lv ? lh + 24 : 0), H - (lv ? lh + 24 : 0));
   root.style.setProperty('--hd', FS.hd);
   E('fs-tb').style.setProperty('--rh', Math.min(72, Math.floor((H - (lv ? lh + 24 : 0) - 38 - FS.hd) / Math.max(1, (tb.match(/class="fs[rw][ "]/g) || []).length))));   // the rows share the room under the title
-  root.style.setProperty('--cr', (ev && !CONFIG.teamIds.length ? 150 : 200) - (FS.b > 1.1 ? 24 : 0));
-  const key = [main, lv && lv.html, tb, FS.b, H, wide, innerWidth].join('|');
-  if(key !== FS.drawn){
-    FS.drawn = key;
-    setHTML(E('fs-mt'), main); setHTML(E('fs-lv'), lv ? lv.html : ''); setHTML(E('fs-tb'), tb);
-    fsMark();
-    fillCrests(root);
+  const made = [fsPut(E('fs-mt'), main), fsPut(E('fs-lv'), lv ? lv.html : ''), fsPut(E('fs-tb'), tb)], fit = [FS.b, H, wide, innerWidth, lh].join('|');
+  if(made[0]) fsMark();
+  if(made.some(x => x)) fillCrests(root);
+  fsLarge(E('fs-mt'));
+  if(fit !== FS.fit || made.some(x => x !== false)){
+    FS.fit = fit;
+    root.style.setProperty('--cr', (ev && !CONFIG.teamIds.length ? 150 : 200) - (FS.b > 1.1 ? 24 : 0));
     fsFit(root);
   }
-  fsLarge(E('fs-mt'));
+}
+// R-1097: a minute that passed changes a few letters: only they are written, and the card with its crests stays (the crests were made again, small and then sharp, each minute). true: made anew, 0: letters only, false: as it was
+const fsWords = el => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), l = []; while(w.nextNode()) l.push(w.currentNode); return l; };
+const fsBones = h => h.replace(/>[^<]*/g, '>');
+function fsPut(el, h){
+  const was = el.__h;
+  if(was === h) return false;
+  if(was && h && fsBones(was) === fsBones(h)){
+    const t = document.createElement('div');
+    t.innerHTML = h;
+    const a = fsWords(el), b = fsWords(t);
+    if(a.length === b.length){ a.forEach((x, i) => { if(x.nodeValue !== b[i].nodeValue) x.nodeValue = b[i].nodeValue; }); el.__h = h; return 0; }
+  }
+  return setHTML(el, h);
 }
 // every name whole: one line, then two lines, a step smaller each time, inside its own box
 function fsFit(root){
@@ -1154,8 +1167,12 @@ function fsLarge(m){
     const c = CRESTS[i.dataset.t], u = c && c.u;
     if(!u || i.dataset.l || /^data:/.test(u)) return;
     i.dataset.l = 1;
-    const b = new Image();
-    b.onload = () => { if(i.isConnected){ i.src = b.src; } };
+    const big = FS.big[u];
+    if(big && big.naturalWidth && !big.isConnected){ big.className = i.className; big.alt = ''; i.parentNode.replaceChild(big, i); return; }   // it came before: the same picture stands at once, nothing is asked again
+    const b = FS.big[u] = new Image();
+    b.dataset.l = 1;
+    b.decoding = 'sync';
+    b.onload = () => { if(i.isConnected){ b.className = i.className; b.alt = ''; i.parentNode.replaceChild(b, i); } };
     b.src = /\/(tiny|small|medium|preview)$/.test(u) ? u : u + '/small';
   });
 }
