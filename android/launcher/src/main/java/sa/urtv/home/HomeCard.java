@@ -181,6 +181,15 @@ final class HomeCard {
 
     boolean isFootball() { return web != null && footballFocus != null; }
 
+    /** the football home by what was read last, its page on its way or here */
+    boolean footballChosen() { return football; }
+
+    /** «الملعب» draws its letters by the TV's own size (1 to 1.3), as the rest of the home */
+    private String sized(String u) {
+        float k = Math.max(1f, Math.min(1.3f, activity.getResources().getConfiguration().fontScale));
+        return u == null || k == 1f ? u : u + "&letters=" + String.format(java.util.Locale.ROOT, "%.2f", k);
+    }
+
     /** A football widget's focus target ("wx", "pr", "mt"), null when the layout is off. */
     View footballTarget(String key) { return footballFocus == null ? null : footballFocus.target(key); }
 
@@ -632,7 +641,7 @@ final class HomeCard {
             football = HomeCardChoice.football(layout, choice) && footballHost != null;   // 4.3.4: «بدون» turns the football home's widgets off too
             footballShown = football;   // «أرسل تقرير» says which layout the home had
             prayerTimes = football || HomeCardChoice.hasPrayerTimes(choice);
-            if (football) { cards = 0; tasks = false; stocks = false; stocksFirst = false; row = false; couch = false; layoutRead = true; tvos = false; return withGlass(HomePage.fresh(activity, HomeCardChoice.footballUrl(choice))); }
+            if (football) { cards = 0; tasks = false; stocks = false; stocksFirst = false; row = false; couch = false; layoutRead = true; tvos = false; return withGlass(sized(HomePage.fresh(activity, HomeCardChoice.footballUrl(choice)))); }
             row = "couch".equals(layout);
             couch = row;
             place = couch ? cfg.cardsPlace : CouchPlan.ROW;   // 4.4 «ترتيب الشاشة»
@@ -784,7 +793,7 @@ final class HomeCard {
                 idle.postDelayed(kickPull, 20_000);   // 4.4 the page has read its games by then
                 if (footballFocus != null) {   // the widgets are laid out once the page is: where they start, the look, the targets
                     footballFocus.fit();
-                    v.postDelayed(() -> { if (footballFocus != null) footballFocus.fit(); }, 1500);
+                    for (long ms : new long[] {1500, 4000, 9000, 20_000}) v.postDelayed(() -> { if (footballFocus != null) footballFocus.fit(); }, ms);   // the games and the table come after it: the cards with them
                     return;
                 }
                 if (hero != null) { young = 0; askYoung(); return; }

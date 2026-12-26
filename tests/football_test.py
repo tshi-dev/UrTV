@@ -1,5 +1,5 @@
 """The football home and «المباريات» (docs/PROPOSALS-NOV2.md §1): the setting «المظهر ← الواجهة» (off by default) from the screensaver to the
-home, the pages HomeCardChoice opens, the widgets' focus targets and the tray's one move, the page of the games and what it may ask of the
+home, the pages HomeCardChoice opens, the cards' focus targets and the tray's place under them, the page of the games and what it may ask of the
 app, the venue kept by league_fixtures.py, and the broadcast table's rules (assets/shared/broadcast.json, .github/tools/broadcast_check.py).
 The pages themselves: tests/football_page.test.mjs. Run: python3 tests/football_test.py"""
 import datetime, importlib.util, json, re, shutil, subprocess, sys, tempfile
@@ -37,25 +37,33 @@ check("«تابع» goes through the screensaver's provider, the launcher's own 
 card, main, ff, ma = read(HOME / "HomeCard.java"), read(HOME / "MainActivity.java"), read(HOME / "FootballFocus.java"), read(HOME / "MatchesActivity.java")
 check("HomeCard: football only when the setting says so (and something is known), its page instead of the cards",
       'football = HomeCardChoice.football(layout, choice) && footballHost != null;' in card
-      and "return withGlass(HomePage.fresh(activity, HomeCardChoice.footballUrl(choice)));" in card)
+      and "return withGlass(sized(HomePage.fresh(activity, HomeCardChoice.footballUrl(choice))));" in card)
 check("HomeCard: the widgets' box is the screen's width from its top, 832 high at 1080p, and the cards' own place comes back without them",
       "params.width = dm.widthPixels;" in card and "FootballFocus.HEIGHT_1080 * dm.heightPixels / 1080f" in card and "static final int HEIGHT_1080 = 832;" in ff
       and "params.gravity = gravity0; params.leftMargin = left0; params.topMargin = top0; params.rightMargin = right0;" in card)
-check("a focus target over each widget, placed where the page says, its OK the home's; ◀ ▶ on the games walk them and never leave",
-      'js("typeof fbRects===\'function\'?fbRects():\'\'"' in ff and "js(\"fbFocus('\" + key + \"')\", this::place);" in ff
-      and 'js("fbMove(" + (code == Dir.forwardKey() ? 1 : -1) + ")", null);' in ff and "return true;   // ◀ ▶ walk the games" in ff)
-check("the games' focus drops the tray 40 px (lowerTray), a favourite's focus brings it back before the tile lifts",
-      "lowerTray(FootballFocus.MT.equals(which));" in main and "long wait = inDock && has && trayLowered ? FavBar.DROP_MS : 0;" in main
-      and "if (inDock && has) lowerTray(false);" in main and ".setStartDelay(wait)" in main)
-check("the focus: ▼ from a widget is the tray, ▲ from the tray the games, ▲ from the games the prayers, the buttons down to the prayers",
-      "v.setNextFocusDownId(dockId != View.NO_ID ? dockId : v.getId());" in main and "fMt.setNextFocusUpId(fPr.getId());" in main
-      and "if (fMt != null && fPr != null && fWx != null) topId = fMt.getId();" in main and "card = fPr;" in main)
-check("the football home hides the greeting (the weather has its card) and its glass follows the light", "private void footballHeader()" in main
+top = read(HOME / "SportTop.java")
+check("R-1090 a focus target over each card, placed where the page says, with the page's own words for the screen reader; a card the page leaves out has none",
+      "'function'?fsRects" not in ff and 'js("typeof fsBox===\'function\'?fsBox("' in ff and "js(\"typeof fsFocus==='function'?fsFocus('\" + key + \"'):''\", this::place);" in ff
+      and "t.setContentDescription(words);" in ff and "targets[i].setVisibility(want ? View.VISIBLE : View.GONE);" in ff and "if (!want && targets[i].hasFocus()) targets[indexOf(MT)].requestFocus();" in ff
+      and "if (moved) host.changed();" in ff and "@Override public void changed() { if (!isDestroyed()) wireFocus(); }\n        });" in main)
+check("the tray stands 40 lower under the football home's taller cards, from the first picture, and no focus moves it",
+      "sport != null ? FavBar.BOTTOM : FavBar.REST_BOTTOM);" in main and "lowerTray" not in main and "trayLowered" not in main and "couchTray();" in main.split("private void sportTop() {")[1].split("\n    }\n")[0]
+      and "if (homeCard.layoutRead()) return homeCard.footballChosen();" in main)
+check("the focus: ▼ from the team's game is «اختر فريقك» when it is there, else the tray; the live card over the table at the start side; ▲ from the tray and ▼ from the buttons lead to the game",
+      "sportArrows(fMt, side, fMt, up, fPk != null ? fPk : dock);" in main and "sportArrows(fPk, low, fPk, fMt, dock);" in main and "sportArrows(fLv, fLv, fMt, up, fTb != null ? fTb : dock);" in main
+      and "sportArrows(fTb, fTb, fMt, fLv != null ? fLv : up, dock);" in main and "card = fMt;" in main and "topId = homeCard.footballTarget(FootballFocus.PK).getId();" in main)
+check("the football home hides the greeting's own line (its top line says it) and its glass follows the light", "private void footballHeader()" in main
       and "greeting.setVisibility(football ? View.GONE : View.VISIBLE);" in main and "homeCard.light(light);" in main)
-check("OK on the games opens «المباريات» on the chosen game", "guarded(ParentalPolicy.WIDGET_MATCHES, null, S.t(\"المباريات\"), () -> launch(games));" in main
-      and 'js("typeof fbPick===\'function\'?fbPick():\'\'", id -> host.open(MT, unquote(id)));' in ff)
+check("R-1096 the top line: greeting and weather at the start, the next prayer beside it (off with its part, read off the UI thread), the clock at the end, the buttons beside the clock; the old column stays laid out and unseen, and comes back",
+      'S.t("%s، %s في %s", hello, sky, w[2])' in top and "prayer.setTextColor(soft);" in top and "b.setMarginEnd(by + gap)" in top and "bar.beside(line);" in top
+      and 'if (cfg.partOff("prayer")) { sport.prayer(""); return; }' in main and "NowPlaying.nextPrayer(app);" in main and '"sport-prayer").start();' in main
+      and "clockBlock.setVisibility(want || stage() != null ? View.INVISIBLE : View.VISIBLE);" in main and "sport.remove(dp(4));" in main)
+check("…its words give way whole before a large font or many buttons cut them: first the city, then the greeting, the prayer last", "while (at < ways.length - 1 && words.getPaint().measureText(ways[at]) + with > room) at++;" in top)
+check("OK on a card opens «المباريات» there (the game, the league, the choice of a team, else the day), behind its lock", "guarded(ParentalPolicy.WIDGET_MATCHES, null, S.t(\"المباريات\"), () -> launch(games));" in main
+      and "js(\"typeof fsOpen==='function'?fsOpen('\" + key + \"'):''\", what -> host.open(key, unquote(what)))" in ff and 'if (what.startsWith("event:")) games.putExtra(MatchesActivity.EXTRA_EVENT, what.substring(6));' in main
+      and "else if (!what.isEmpty()) games.putExtra(MatchesActivity.EXTRA_VIEW, what);" in main)
 check("«المباريات»: the page's own mode, Back closes a game's card first, its WebView pauses and resumes like HomeCard's",
-      "HomeCardChoice.matchesUrl(frag, event)" in ma and "String frag = HomeFollows.fragment(syncApp, ConfigSnapshot.read(syncApp).fragment);" in ma and "mpBack()" in ma and 'if (!"closed".equals(FootballFocus.unquote(v))) finish();' in ma
+      "HomeCardChoice.matchesUrl(frag, event) + HomeCardChoice.openAt(view)" in ma and "String frag = HomeFollows.fragment(syncApp, ConfigSnapshot.read(syncApp).fragment);" in ma and "mpBack()" in ma and 'if (!"closed".equals(FootballFocus.unquote(v))) finish();' in ma
       and 'android:name=".MatchesActivity"' in read(ROOT / "android/launcher/src/main/AndroidManifest.xml"))
 check("what the page may ask: a task (the reminder's hook, MatchReminder), a followed club added or removed, the broadcaster's app (installed? open), and 4.3 «شاهد المباراة» (is a match app there? the game's checked facts to it), 4.4 the follow limits (followCheck, followWarned), nothing else",
       ma.count("@JavascriptInterface") == 14 and "public String followCheck(String kind)" in ma and "public boolean followWarned(String kind)" in ma and "public boolean followLeague(String id, String ar, String en, String token)" in ma and "public boolean unfollowLeague(String id, String en)" in ma and "public boolean openTeams()" in ma and "public boolean matchApp()" in ma and "public boolean findMatch(String json)" in ma and "public boolean remind(String text, double at)" in ma and "public boolean follow(String id, String name)" in ma and "public boolean unfollow(String id)" in ma
@@ -66,7 +74,7 @@ check("«ذكّرني قبلها»: a task with a reminder at kick-off, «قبل
       "long[] r = ReminderPlan.forMatch(at);" in ma and 'v.put("due", r[0]);' in ma and 'v.put("bf", (int) r[1]);' in ma and 'v.put("snd", (int) r[3]);' in ma
       and "if (ok) ReminderScheduler.schedule(c);" in ma
       and "static final int MATCH_BEFORE = 30;" in read(HOME / "ReminderPlan.java") and "return new long[] {kickoff, MATCH_BEFORE, 0, 0, 0};" in read(HOME / "ReminderPlan.java"))
-check("the tray still makes only the one move", main.count("tray.animate()") == 1)
+check("the tray never moves by itself: it stands lower under the football home's cards, always", main.count("tray.animate()") == 0)
 
 # league_fixtures.py keeps the venue for the game's card
 spec = importlib.util.spec_from_file_location("lf", ROOT / ".github/tools/league_fixtures.py")
@@ -107,12 +115,14 @@ else:
         subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(HOME / "HomeCardChoice.java"), str(ROOT / "tests/FootballRun.java")], check=True)
         out = dict(l.split(" ", 1) for l in subprocess.run(["java", "-cp", tmp, "sa.urtv.home.FootballRun"], check=True, capture_output=True, text=True).stdout.splitlines())
     B = "file:///android_asset/web/"
-    check("the football home's page: the settings without the card choice, widget=1&football=1",
-          out["home"] == B + "tv.html#city=Riyadh&teams=136013&widget=1&football=1", out["home"])
-    check("…the English page in English", out["homeEn"] == B + "tv-en.html#city=Riyadh&lang=en&widget=1&football=1", out["homeEn"])
+    check("the football home's page: the settings without the card choice, widget=1&football=1, and sport=1 for the home of 4.4 (R-1095: 4.3 asks without it)",
+          out["home"] == B + "tv.html#city=Riyadh&teams=136013&widget=1&football=1&sport=1", out["home"])
+    check("…the English page in English", out["homeEn"] == B + "tv-en.html#city=Riyadh&lang=en&widget=1&football=1&sport=1", out["homeEn"])
     check("…and none when nothing is known (the classic home then)", out["homeNone"] == "null", out["homeNone"])
     check("«المباريات»: matchpage=1 and the chosen game", out["page"] == B + "tv.html#city=Riyadh&teams=136013&matchpage=1&event=2573409", out["page"])
     check("…a game id that is not a number is dropped", out["pageBad"] == B + "tv.html#city=Riyadh&matchpage=1", out["pageBad"])
+    check("…opened on a league or on the choice of a team (OK on the football home's table and «اختر فريقك»), and nothing else",
+          out["openLeague"] == "&open=league:4668" and out["openPick"] == "&open=pick" and out["openBad"] == "[]", out)
     check("…with no settings at all, the page alone", out["pageNull"] == B + "tv.html#&matchpage=1", out["pageNull"])
 
 # step 58: one OK on the match sheet's team button never follows or unfollows by itself: the first asks, the second confirms, any other key withdraws the question

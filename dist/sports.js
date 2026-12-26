@@ -1,4 +1,4 @@
-const SP_STAMP = 'SPORTS_BUILD:20261225151709:';
+const SP_STAMP = 'SPORTS_BUILD:20261225224833:';
 const SP_COL = {'136013':['#1E4FA1','#FFFFFF'], '136022':['#F7C600','#1B3A8A'], '136018':['#F2C200','#111111'], '137721':['#0A7A3A','#FFFFFF'],
 '136020':['#FFFFFF','#1A1A1A'], '136017':['#0B8A3E','#D4232B'], '136015':['#C8102E','#F2C200'], '136011':['#1D6B3A','#FFFFFF'], '136012':['#F2C200','#2B5BA8'],
 '139080':['#F2C200','#0A7A3A'], '147445':['#111111','#E2001A'], '136014':['#F28C00','#1A1A1A'], '137852':['#E30613','#111111'], '136200':['#E30613','#FFFFFF'],
@@ -855,6 +855,213 @@ src: 'thesportsdb', rows: rows.slice(0, n).map(x => spWithCrest({rank: +x.intRan
 });
 return {ready, leagues};
 }
+(() => {
+const st = document.createElement('style');
+st.textContent = `
+/* ---- «الملعب» (#sport=1): the approved picture (26 Dec): the team's game large, what is live and the table beside it; 1080p lengths × --u, --b the TV's letters, --c the same for what is large already */
+#fs{position:fixed;top:0;right:0;bottom:0;left:0;color:var(--fi);font-weight:400;--b:1;--c:1;--sc:rgba(10,26,18,.8);--sg:rgba(5,14,9,.36);--st:rgba(5,14,9,.56);--sl:#8FE3B0;--sm:rgba(251,247,239,.16)}
+html.fb-light #fs{--sc:rgba(250,252,250,.9);--sg:rgba(236,244,239,.3);--st:rgba(236,244,239,.5);--sl:#14693F;--sm:rgba(20,60,40,.12)}
+#fs-sh{position:absolute;top:0;right:0;left:0;height:calc(var(--u)*832);background:linear-gradient(var(--st),var(--sg) 24%,var(--sg) 76%,transparent)}
+.fscd{position:absolute;box-sizing:border-box;background:var(--sc);border-radius:calc(var(--u)*36);overflow:hidden;transition:transform .2s cubic-bezier(.2,.8,.2,1);font-size:calc(var(--u)*33*var(--b))}
+html.lowram .fscd{transition:none}
+.fscd.f{transform:scale(1.03);color:var(--fi);background:#F3EFE6;box-shadow:0 22px 44px rgba(0,0,0,.42);--fi:#1D1A16;--fs:rgba(29,26,22,.74);--sl:#13694A;--sm:rgba(29,26,22,.12)}   /* the house's focus: a solid soft white block, dark letters; in the light look the other way round */
+html.fb-light .fscd.f{background:#13231B;--fi:#F6F4EE;--fs:rgba(246,244,238,.76);--sl:#8FE3B0;--sm:rgba(246,244,238,.16)}
+#fs-mt{padding:calc(var(--u)*32) calc(var(--u)*48) calc(var(--u)*30);display:flex;flex-direction:column;justify-content:space-between;text-align:center}
+.fsk,.fso{font-size:calc(var(--u)*32*var(--b));line-height:1.3;color:var(--fs)}
+.fsv{display:grid;grid-template-columns:minmax(0,1fr) minmax(calc(var(--u)*300),auto) minmax(0,1fr);align-items:center}
+.fst{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
+#fs .fst .cr{width:calc(var(--u)*var(--cr));height:calc(var(--u)*var(--cr));object-fit:contain;margin-bottom:calc(var(--u)*14)}
+#fs .nm{overflow:hidden;line-height:1.2;word-break:normal;overflow-wrap:normal;hyphens:none}
+.fst .nm{max-width:100%;font-weight:500;font-size:calc(var(--u)*50*var(--c));padding-bottom:.08em}
+.fst.no .nm{font-size:calc(var(--u)*66*var(--c))}
+.fsx{padding:0 calc(var(--u)*20);color:var(--fs);font-size:calc(var(--u)*32*var(--b));line-height:1.3;white-space:nowrap}
+.fsx b{display:block;color:var(--fi);font-weight:700;font-size:calc(var(--u)*118*var(--c));line-height:1.22;direction:ltr}
+.fsx b.w{font-size:calc(var(--u)*84*var(--c));direction:inherit}
+.fsx b i,.fsr b i{font-style:normal;margin:0 .22em}
+#fs .fss{direction:inherit;display:flex;justify-content:center}
+.fsg{color:var(--sl)}
+.fsx .fsg{font-size:calc(var(--u)*46*var(--c));font-weight:500}
+#fs-pk{align-self:center;box-sizing:border-box;border-radius:calc(var(--u)*22);background:var(--sm);padding:calc(var(--u)*9) calc(var(--u)*44) calc(var(--u)*13);font-size:calc(var(--u)*32*var(--b));font-weight:500;line-height:1.3}
+#fs-pk.f{background:#F3EFE6;color:#1D1A16}html.fb-light #fs-pk.f{background:#13231B;color:#F6F4EE}
+.fsq{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:calc(var(--u)*46*var(--c));font-weight:500;line-height:1.35}
+.fsq small{font-size:calc(var(--u)*32*var(--b));font-weight:400;color:var(--fs);margin-top:calc(var(--u)*10)}
+#fs .fsq .cr{width:calc(var(--u)*150);height:calc(var(--u)*150);object-fit:contain;margin-bottom:calc(var(--u)*22)}
+#fs-mt .srcl{position:absolute;bottom:calc(var(--u)*14);left:calc(var(--u)*30);font-size:calc(var(--u)*16)}
+html[dir=ltr] #fs-mt .srcl{left:auto;right:calc(var(--u)*30)}
+.fsb{padding:calc(var(--u)*20) calc(var(--u)*18) 0}
+.fsb h3{display:flex;align-items:baseline;justify-content:space-between;margin:0;padding:0 calc(var(--u)*14);height:calc(var(--u)*var(--hd));font-size:calc(var(--u)*32*var(--b));font-weight:500;line-height:1.3;white-space:nowrap}
+.fsb h3 span{font-weight:400;font-size:.86em;color:var(--fs);overflow:hidden;text-overflow:ellipsis;margin-inline-start:calc(var(--u)*16)}
+.fsb h3 .fsg{color:var(--sl)}
+.fsr,.fsw{display:grid;align-items:center;height:calc(var(--u)*var(--rh,62));padding:0 calc(var(--u)*14);border-radius:calc(var(--u)*18)}
+.fsr{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.fsr>span{display:flex;align-items:center;min-width:0}.fsr>span:last-child{justify-content:flex-end;text-align:end}
+.fsr b{font-weight:500;white-space:nowrap;padding:0 calc(var(--u)*12);text-align:center;font-size:1.1em;line-height:1.05}
+.fsr b.t{font-size:.86em;font-weight:400;color:var(--fs)}
+.fsr b small{display:block;font-size:.56em;font-weight:400;color:var(--sl)}
+#fs .fsb .cr{width:calc(var(--u)*44);height:calc(var(--u)*44);object-fit:contain;flex:none}
+.fsr .cr{margin-inline-end:calc(var(--u)*12)}.fsr>span:last-child .cr{margin-inline-end:0;margin-inline-start:calc(var(--u)*12)}
+.fsw{grid-template-columns:calc(var(--u)*56) calc(var(--u)*60) minmax(0,1fr) auto}
+.fsw.nc{grid-template-columns:calc(var(--u)*56) minmax(0,1fr) auto}
+.fsw i{font-style:normal;color:var(--fs)}
+.fsw.me{background:var(--sm);font-weight:500}
+`;
+oldStyle(st);
+document.head.appendChild(st);
+})();
+const FS_W = {
+mine:'مباراة فريقك', nat:'مباراة المنتخب', big:'أكبر مباراة اليوم', next:'المباراة الجاية', now:'الحين', tonight:'الليلة', starts:'تبدأ بعد', soon:'تبدأ الحين', hm:'ساعة ودقيقة', min:'دقيقة', mins:'دقائق',
+day:'يوم', day1:'يوم واحد', day2:'يومين', days:'أيام', live:'مباشر الحين', result:'النتيجة', wait:'ننتظر النتيجة', table:document.documentElement.lang === 'en' ? 'Table' : 'الترتيب', rest:'باقي مباريات اليوم', yours:'مباريات فرقك',
+noMine:'ما فيه مباراة قريبة لفريقك', noAny:'ما فيه مباريات قريبة', last:'آخر نتيجة: %s', pick:'اختر فريقك', rank:'%s، المركز %s، %s',
+};
+const fsGame = ev => [ev.idHomeTeam, ev.idAwayTeam].map(String);
+const fsTeamAt = ev => Math.min(...fsGame(ev).map(x => CONFIG.teamIds.indexOf(x)).map(i => i < 0 ? 99 : i));
+const fsRank = ev => fsGame(ev).reduce((n, id) => { const i = FS.tab ? FS.tab.rows.findIndex(r => r.id === id) : -1; return n + (i < 0 ? 50 : i); }, 0);
+const fsTurn = (a, b) => fbKick(a) - fbKick(b);
+function fsPick(now){
+const all = fbGames(), ahead = ev => !fbDone(ev, now) && (fbKick(ev) > now || timeTbd(ev)), mine = all.filter(fbMine);
+if(CONFIG.teamIds.length){
+const live = mine.filter(ev => fbLive(ev, now)).sort((a, b) => fsTeamAt(a) - fsTeamAt(b) || fsTurn(a, b))[0], next = mine.filter(ahead).sort(fsTurn)[0];
+const done = CONFIG.fbHide ? null : mine.filter(ev => fbDone(ev, now) && fbKick(ev) <= now && now - fbKick(ev) < 6 * 3600000).sort(fsTurn).pop();
+const ev = live || (done && !(next && fbKick(next) - now < 3 * 3600000) ? done : next);
+return ev ? {ev, mine: true} : {mine: true, last: mine.filter(e => fbDone(e, now) && fbScored(e) && fbKick(e) <= now && now - fbKick(e) < 30 * DAY_MS).sort(fsTurn).pop()};
+}
+const open = all.filter(ev => fbLive(ev, now) || ahead(ev)).sort(fsTurn), day = open.length && fbDayOf(fbKick(open[0]));
+return {ev: open.filter(ev => fbDayOf(fbKick(ev)) === day).sort((a, b) => fsRank(a) - fsRank(b) || fsTurn(a, b))[0] || null};
+}
+function fsLeft(ev, now){
+const m = Math.ceil((fbKick(ev) - now) / 60000), few = n => n > 2 && n < 11;
+if(timeTbd(ev)) return ['', FB_W.vs, FB_W.tbd];
+if(m < 1) return ['', FB_W.vs, FS_W.soon];
+if(m < 60) return [FS_W.starts, ar(m), few(m) ? FS_W.mins : FS_W.min];
+if(m < 1440) return [FS_W.starts, ar(Math.floor(m / 60)) + ':' + ar(pad(m % 60)), FS_W.hm];
+const d = Math.round((Date.parse(fbDayOf(fbKick(ev))) - Date.parse(cityToday(now))) / DAY_MS);
+return d < 3 ? [FS_W.starts, d < 2 ? FS_W.day1 : FS_W.day2, '', 'w'] : [FS_W.starts, ar(d), few(d) ? FS_W.days : FS_W.day];
+}
+const fsScore = ev => `<span>${ar(+ev.intHomeScore)}</span><i>-</i><span>${ar(+ev.intAwayScore)}</span>`;
+function fsWhen(ev, now){
+const k = fbKick(ev), day = fbDayOf(k), t = cityToday(now), hour = +hmParts(new Date(k)).hour % 24;
+const word = day === t ? (hour >= 18 ? FS_W.tonight : FB_W.tday) : day === fbDayAdd(t, 1) ? FB_W.bukra : k - now < 6 * DAY_MS ? fbDayWord(day) : mpDM(k);
+return word + (timeTbd(ev) ? '' : ' ' + fbClock(k));
+}
+const fsCrests = ev => { const a = crestImg(ev, 'Home'), b = crestImg(ev, 'Away'); return a && b ? [a, b] : ['', '']; };
+function fsMain(P, now){
+const ev = P.ev, pick = CONFIG.teamIds.length ? '' : `<div id="fs-pk">${FS_W.pick}</div>`;
+if(!ev){
+const id = CONFIG.teamIds[0], l = P.last, line = !MATCHES_LOADED && !l ? matchesEmptyText() : P.mine ? FS_W.noMine : FS_W.noAny;
+const was = l ? fw(FS_W.last, `${fbNm(l, 'Home')} ${ar(+l.intHomeScore)} - ${ar(+l.intAwayScore)} ${fbNm(l, 'Away')}`) : '';
+FS.say.mt = [line, was].filter(Boolean).join(SEP);
+return `<div class="fsq">${id && CRESTS_ON && crestSrc(id) ? `<img class="cr" data-t="${esc(id)}" data-b="1" alt="">` : ''}<div>${esc(line)}</div>${was ? `<small>${esc(was)}</small>` : ''}</div>${pick}`;
+}
+const live = fbLive(ev, now), done = !live && fbDone(ev, now), today = fbDayOf(fbKick(ev)) === cityToday(now), cr = fsCrests(ev), L = fsLeft(ev, now);
+const who = P.mine ? (fsGame(ev).includes('136137') && CONFIG.teamIds.includes('136137') ? FS_W.nat : FS_W.mine) : today ? FS_W.big : FS_W.next;
+const title = live ? who + ' ' + FS_W.now : done ? who : who + SEP + (P.mine || !today ? fsWhen(ev, now) : timeTbd(ev) ? FB_W.tbd : fbClock(fbKick(ev)));
+const round = [leagueName(ev), fbRoundNo(ev)].filter(Boolean).map(fbIso).join(SEP), st = live ? fbStatus(ev, now) : '';
+const mid = live || done ? `${done ? FS_W.result : ''}<b class="fss">${fbScored(ev) ? fsScore(ev) : FB_W.vs}</b>` + (live ? `<span class="fsg">${esc(st)}</span>` : fbScored(ev) ? FB_W.ended : FS_W.wait)
+: `${L[0]}<b${L[3] ? ' class="w"' : ''}>${L[1]}</b>${L[2]}`;
+const side = (s, c) => `<div class="fst${c ? '' : ' no'}">${c}<span class="nm">${esc(nbName(fbNm(ev, s)))}</span></div>`;
+FS.say.mt = [title, fbNm(ev, 'Home') + ' ' + ((live || done) && fbScored(ev) ? ar(+ev.intHomeScore) + ' - ' + ar(+ev.intAwayScore) : FB_W.vs) + ' ' + fbNm(ev, 'Away'), st || (done ? FB_W.ended : ''), round].filter(Boolean).join(SEP);
+return `<div class="fsk">${esc(title)}</div><div class="fsv">${side('Home', cr[0])}<div class="fsx">${mid}</div>${side('Away', cr[1])}</div><div class="fso">${esc(round)}</div>${pick}<span class="srcl">TheSportsDB</span>`;
+}
+function fsRow(ev, now, alone){
+const live = fbLive(ev, now), today = fbDayOf(fbKick(ev)) === cityToday(now), cr = fsCrests(ev), nm = s => `<span class="nm">${esc(nbName(fbNm(ev, s)))}</span>`;
+const mid = live ? `<b><span class="fss">${fbScored(ev) ? fsScore(ev) : FB_W.vs}</span>${alone ? '' : `<small>${esc(fbStatus(ev, now))}</small>`}</b>` : `<b class="t">${esc(today && !timeTbd(ev) ? fbClock(fbKick(ev)) : fbKick(ev) - now < 6 * DAY_MS ? mpDW(fbDayOf(fbKick(ev))) : FMT_DM.format(new Date(fbKick(ev))))}</b>`;
+return `<div class="fsr"><span>${cr[0]}${nm('Home')}</span>${mid}<span>${nm('Away')}${cr[1]}</span></div>`;
+}
+function fsBlock(key, title, note, rows, evs, now){
+FS.say[key] = [title, ...evs.map(ev => fbNm(ev, 'Home') + ' ' + (fbLive(ev, now) && fbScored(ev) ? ar(+ev.intHomeScore) + ' - ' + ar(+ev.intAwayScore) : FB_W.vs) + ' ' + fbNm(ev, 'Away'))].join(SEP);
+FS.open[key] = evs.length === 1 ? 'event:' + evs[0].idEvent : '';
+return {h: 26 + FS.hd + 62 * rows.length, html: `<h3>${esc(title)}${note}</h3>${rows.join('')}`};
+}
+function fsTable(n, lg){
+const T = FS.tab, mi = T.rows.findIndex(r => fbFollowed(r.id)), seen = T.rows.map((r, i) => i).filter(i => i < n);
+if(mi >= n) seen.splice(n - 2, 2, mi - 1, mi);
+const cr = CRESTS_ON && seen.some(i => crestSrc(T.rows[i].id)), me = T.rows[mi];
+FS.say.tb = [FS_W.table, T.id !== lg ? lgName(T.id) : '', me ? fw(FS_W.rank, clubNm(me.ar, me.n, me.id), ar(mi + 1), mpPts(me.pts)) : ''].filter(Boolean).join(SEP);
+FS.open.tb = 'league:' + T.id;
+return `<h3>${FS_W.table}${T.id !== lg ? `<span>${esc(lgName(T.id))}</span>` : ''}</h3>` + seen.map(i => { const r = T.rows[i], c = cr && crestSrc(r.id);
+return `<div class="fsw${i === mi ? ' me' : ''}${cr ? '' : ' nc'}"><i>${ar(i + 1)}</i>${!cr ? '' : c ? `<img class="cr" data-t="${esc(r.id)}" alt="">` : '<i></i>'}<span class="nm">${esc(nbName(clubNm(r.ar, r.n, r.id)))}</span><span>${ar(r.pts)}</span></div>`; }).join('');
+}
+function fsRender(){
+const root = document.getElementById('fs');
+if(!root) return;
+const now = Date.now(), P = fsPick(now), ev = P.ev, H = FS.end - FS.top, E = id => document.getElementById(id), used = new Set(ev ? [ev.idEvent] : []);
+FS.ev = ev; FS.say = {}; FS.open = {mt: ev ? 'event:' + ev.idEvent : '', pk: 'pick'}; FS.hd = FS.b > 1.1 ? 62 : 52;
+if(FS.tab && !fsLeagues(ev).includes(FS.tab.id)) FS.tab = null;
+const all = fbGames().filter(x => !used.has(x.idEvent)), take = l => { l.forEach(x => used.add(x.idEvent)); return l; }, ahead = x => !fbDone(x, now) && (fbKick(x) > now || timeTbd(x));
+const live = all.filter(x => fbLive(x, now)).sort((a, b) => (fbMine(b) - fbMine(a)) || fsRank(a) - fsRank(b) || fsTurn(a, b));
+let lv = null, l = take(live.slice(0, 2));
+if(l.length) lv = fsBlock('lv', FS_W.live, l.length === 1 ? `<span class="fsg">${esc(fbStatus(l[0], now))}</span>` : live.length > 2 ? `<span>${esc(fbCount(live.length))}</span>` : '', l.map(x => fsRow(x, now, l.length === 1)), l, now);
+else if((l = CONFIG.teamIds.filter(id => !ev || !fsGame(ev).includes(id)).map(id => all.filter(x => fsGame(x).includes(id) && ahead(x)).sort(fsTurn)[0]).filter((x, i, a) => x && a.indexOf(x) === i).sort(fsTurn).slice(0, 2)).length)
+lv = fsBlock('lv', FS_W.yours, '', take(l).map(x => fsRow(x, now)), l, now);
+else if((l = all.filter(x => ahead(x) && fbDayOf(fbKick(x)) === cityToday(now)).sort(fsTurn).slice(0, 2)).length) lv = fsBlock('lv', FS_W.rest, '', take(l).map(x => fsRow(x, now)), l, now);
+const room = H - (lv ? lv.h + 24 : 0), n = Math.max(1, Math.floor((room - 26 - FS.hd) / 62));
+let tb = FS.tab ? fsTable(n, ev ? String(ev.idLeague || '') : FS.tab.id) : '';
+if(!tb){ l = all.filter(x => !used.has(x.idEvent) && ahead(x)).sort((a, b) => fbDayOf(fbKick(a)) < fbDayOf(fbKick(b)) ? -1 : fbDayOf(fbKick(a)) > fbDayOf(fbKick(b)) ? 1 : (fbMine(b) - fbMine(a)) || fsTurn(a, b)).slice(0, n); if(l.length){ tb = fsBlock('tb', FB_W.coming, '', l.map(x => fsRow(x, now)), l, now).html; FS.open.tb = ''; } }
+const box = (id, on, side, w, top, h) => { const b = E('fs-' + id), k = Dir_rtl() === side ? 'right' : 'left'; b.hidden = !on; Object.assign(b.style, {left: '', right: '', width: `calc(var(--u)*${w})`, top: `calc(var(--u)*${top})`, height: `calc(var(--u)*${h})`}); b.style[k] = 'calc(var(--u)*122)'; };
+const main = fsMain(P, now), wide = !lv && !tb, lh = lv && !tb ? H : lv ? lv.h : 0;
+box('mt', true, false, wide ? 1676 : 1094, FS.top, H);
+box('lv', !!lv, true, 558, FS.top, lh);
+box('tb', !!tb, true, 558, FS.top + (lv ? lh + 24 : 0), H - (lv ? lh + 24 : 0));
+root.style.setProperty('--hd', FS.hd);
+E('fs-tb').style.setProperty('--rh', Math.min(72, Math.floor((H - (lv ? lh + 24 : 0) - 38 - FS.hd) / Math.max(1, (tb.match(/class="fs[rw][ "]/g) || []).length))));
+root.style.setProperty('--cr', (ev && !CONFIG.teamIds.length ? 150 : 200) - (FS.b > 1.1 ? 24 : 0));
+const key = [main, lv && lv.html, tb, FS.b, H, wide, innerWidth].join('|');
+if(key !== FS.drawn){
+FS.drawn = key;
+setHTML(E('fs-mt'), main); setHTML(E('fs-lv'), lv ? lv.html : ''); setHTML(E('fs-tb'), tb);
+fsMark();
+fillCrests(root);
+fsFit(root);
+}
+fsLarge(E('fs-mt'));
+}
+function fsFit(root){
+root.querySelectorAll('.nm').forEach(x => {
+const big = x.parentElement.classList.contains('fst'), row = x.closest('.fsr,.fsw'), max = big ? 2.5 * parseFloat(getComputedStyle(x).fontSize) : row.clientHeight;
+x.style.fontSize = '';
+const at = parseFloat(getComputedStyle(x).fontSize);
+[1, .9, .8, .72, .64, .56, .5].some(k => { x.style.fontSize = at * k + 'px'; return x.scrollWidth <= x.clientWidth + 1 && x.scrollHeight <= max && (k < .8 || big || x.scrollHeight < at * k * 1.9); });
+});
+const m = root.querySelector('#fs-mt');
+for(let c = parseFloat(root.style.getPropertyValue('--cr')); m.scrollHeight > m.clientHeight + 1 && c > 80; c -= 20) root.style.setProperty('--cr', c);
+}
+function fsLarge(m){
+m.querySelectorAll('img.cr').forEach(i => {
+const c = CRESTS[i.dataset.t], u = c && c.u;
+if(!u || i.dataset.l || /^data:/.test(u)) return;
+i.dataset.l = 1;
+const b = new Image();
+b.onload = () => { if(i.isConnected){ i.src = b.src; } };
+b.src = /\/(tiny|small|medium|preview)$/.test(u) ? u : u + '/small';
+});
+}
+const fsLeagues = ev => [...new Set([ev && ev.idLeague, ...matchEvents().filter(fbMine).map(x => x.idLeague), ...CONFIG.leagues.map(n => catId(n) || ((LEAGUE_DATA[n] && LEAGUE_DATA[n].events || []).find(x => x && x.idLeague) || {}).idLeague)].filter(Boolean).map(String))];
+async function fsLoad(){
+let got = null;
+for(const id of fsLeagues(fsPick(Date.now()).ev).slice(0, 3)){
+const j = await archLoad('sports/' + id + '.json').catch(() => null), mine = r => fbFollowed(r.id), groups = j && j.cup && j.cup.phase && j.cup.phase.groups || [];
+const rows = ((j && j.table && j.table.length ? j.table : groups.find(g => g.some(mine))) || []).filter(r => r && /^\d+$/.test(String(r.id)));
+if(!rows.some(r => +r.p > 0)) continue;
+const t = {id, at: Date.now(), rows: rows.slice(0, 40).map(r => ({id: String(r.id), n: String(r.n || ''), ar: String(r.ar || ''), pts: +r.pts || 0}))};
+if(!got || t.rows.some(mine)) got = t;
+if(!CONFIG.teamIds.length || rows.some(mine)) break;
+}
+if(got){ FS.tab = got; try{ localStorage.setItem('fsTab', JSON.stringify(got)); }catch(e){} }
+fsRender();
+}
+function fsMark(){ ['mt', 'lv', 'tb', 'pk'].forEach(k => { const b = document.getElementById('fs-' + k); if(b) b.classList.toggle('f', FS.focus === k); }); }
+function fsBox(top, end){ FS.top = Math.max(160, Math.min(260, +top || 176)); FS.end = Math.max(FS.top + 420, Math.min(740, +end || 716)); fsRender(); return fsRects(); }
+function fsFocus(k){ FS.focus = String(k || ''); fsMark(); return fsRects(); }
+function fsRects(){
+const m = document.getElementById('fs-mt');
+return ['mt', 'lv', 'tb', 'pk'].map(k => { const b = document.getElementById('fs-' + k);
+if(!b || b.hidden) return '';
+let r = b.getBoundingClientRect(), l = r.left, t = r.top, w = r.width, h = r.height;
+if(k !== 'pk'){ l += (w - b.offsetWidth) / 2; t += (h - b.offsetHeight) / 2; w = b.offsetWidth; h = b.offsetHeight; }
+return k + ':' + [l, t, w, h].map(v => v.toFixed(1)).join(',') + ',' + encodeURIComponent(k === 'pk' ? FS_W.pick : FS.say[k] || '');
+}).filter(Boolean).join(';');
+}
+const fsOpen = k => FS.open[k] || '';
 SPORTS = {
 stamp: SP_STAMP,
 tops: spTops,

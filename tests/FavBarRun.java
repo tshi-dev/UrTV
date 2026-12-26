@@ -21,7 +21,7 @@ public class FavBarRun {
              .append(" five ").append(five).append(" width ").append(x1 - x0).append(" padS ").append(padS).append(" padT ").append(padT)
              .append(" topRoom ").append(padT - overTop).append(" sideRoom ").append(padS - overSide)
              .append(" liftedTopRoom ").append(padT - (tileH * lifted + FavBar.px(FavBar.LIFT, h)))
-             .append(" dropped ").append(bottom + FavBar.px(FavBar.WIDGET_DROP, h)).append(" safe ").append(h - FavBar.px(FavBar.BOTTOM, h)).append(" screen ").append(h).append('\n');
+             .append(" dropped ").append(h - FavBar.px(FavBar.BOTTOM, h)).append(" safe ").append(Math.round(h * 0.95f)).append(" screen ").append(h).append('\n');
         }
         o.append("tile1080 ").append(FavBar.tileW(1080)).append('\n');
         // «تطبيقات في الشريط»: N whole tiles with 24 gaps and 24 insets, at 1080p and 720p: width, the row they make, the ring room of the focused one

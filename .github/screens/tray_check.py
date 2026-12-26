@@ -485,11 +485,11 @@ def run(out):
         failures += [f"{tag}: {f}" for f in fa + fb + fs]
     saver("--es favbar 5")
     seed_dock(7)
-    # the football layout with the matches widget focused: the tray is lowered by 40 px (best effort: the widget needs the emulator to hold today's games)
+    # the football layout «الملعب»: the tray stands 40 px lower for as long as it is on, whatever has the focus (R-1090)
     shell("wm density 320")
     start_in("ar", "football")
     key(*["DPAD_UP"] * 4)
-    for step in range(12):   # from the top ▼ walks down to the tray; ▲ from the tray is the games (FootballFocus); each step is logged
+    for step in range(12):   # from the top ▼ walks down to the tray; ▲ from the tray is the team's game (FootballFocus); each step is logged
         focused = [n for n in nodes(quick()) if n["focused"]]
         print(f"football step {step}: focus " + ", ".join(f"{n['cls'].split('.')[-1]} '{n['desc'][:20]}' {list(n['rect'])}" for n in focused))
         if any("مباريات" in (n["desc"] or "") for n in focused):
@@ -506,9 +506,9 @@ def run(out):
         report["football"]["failures"] = ff
         failures += [f"football: {f}" for f in ff]
     else:
-        # the matches widget needs today's games; without them it takes no focus here and the tray is not lowered (or the home has scrolled): not measured, said so
+        # the home has scrolled, or is not the football one yet: not measured, said so
         print("football summary:\n" + summary(xf))
-        print(f"football: NOT MEASURED - the tray is at {tf}, not lowered to y 800 (no games on the emulator, so the matches widget did not take the focus)")
+        print(f"football: NOT MEASURED - the tray is at {tf}, not at y 800")
     saver("--es homelayout classic")
     # the markets page, for a person to look at (no assertions): the PNG is in the artifact
     try:

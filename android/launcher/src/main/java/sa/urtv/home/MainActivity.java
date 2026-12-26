@@ -1170,30 +1170,27 @@ public class MainActivity extends Activity {
             @Override public void changed() { if (!isDestroyed()) wireFocus(); }   // the cards come after onResume's own wiring (their address is read on a thread): the new ones had no ▲ of theirs
             @Override public void landed() { clockByCards(); upGo(); }
         });
-        homeCard.football(new FootballFocus.Host() {   // «المظهر ← الواجهة ← كرة القدم» (docs/PROPOSALS-NOV2.md §1)
-            @Override public int headerBottom() {
-                if (date.getLineCount() > 1 && zoneLine.getVisibility() == View.VISIBLE) { zoneLine.setVisibility(View.GONE); handler.post(homeCard::fit); }   // as updateClock says it, before its next minute
-                View head = clockBlock == null ? null : (View) clockBlock.getParent();
-                if (head == null || head.getHeight() == 0) return bar(192);
-                // the audit (H1, run auto-25: «بتوقيت الرياض» drawn over «مباريات اليوم»): the column's lowest drawn line, its moves counted
-                int column = clockBlock.getTop() + (clockBlock instanceof ViewGroup ? shownBottom((ViewGroup) clockBlock) : clockBlock.getHeight());
-                return head.getTop() + Math.max(column, pillRow == null ? 0 : pillRow.getBottom()) + bar(24);
+        homeCard.football(new FootballFocus.Host() {   // «المظهر ← الواجهة ← كرة القدم»: «الملعب»
+            @Override public int top() {   // under the top line, 176 of 1080 as in the picture; lower where the buttons' row ends lower
+                View head = pillRow == null ? null : (View) pillRow.getParent();
+                return head == null || head.getHeight() == 0 ? bar(176) : Math.max(bar(176), head.getTop() + pillRow.getBottom() + bar(24));
+            }
+            @Override public int end() {   // over the favourites' name, 716 of 1080; higher over a taller way of the apps
+                return bottomBlock == null || bottomBlock.getHeight() == 0 ? bar(716) : Math.min(bar(716), bottomBlock.getTop() - bar(8));
             }
             @Override public boolean light() { return lightNow; }
             @Override public void focus(View target, String which, boolean has) {
                 if (!has) return;
                 lastFocusedId = target.getId(); glideTo(0); fadeGlow(1f);
-                lowerTray(FootballFocus.MT.equals(which));   // the games open into a row: the tray makes room, the other widgets need none
             }
-            @Override public void open(String which, String eventId) {
-                if (cleanShown && FootballFocus.MT.equals(which)) return;   // «الوضع البسيط»: no way into the games page
-                if (FootballFocus.MT.equals(which)) {
-                    Intent games = new Intent(MainActivity.this, MatchesActivity.class).putExtra(MatchesActivity.EXTRA_EVENT, eventId);
-                    guarded(ParentalPolicy.WIDGET_MATCHES, null, S.t("المباريات"), () -> launch(games));   // our own page: no app of the lists
-                } else if (FootballFocus.PR.equals(which)) {
-                    if (getResources().getBoolean(R.bool.show_listening)) launchGuarded(ParentalPolicy.PILL_LISTEN, adhanSettingsIntent(), S.t("إعدادات الأذان"));
-                } else openOurSettings(false);
+            @Override public void open(String which, String what) {
+                if (cleanShown) return;   // «الوضع البسيط»: no way into the games page
+                Intent games = new Intent(MainActivity.this, MatchesActivity.class);
+                if (what.startsWith("event:")) games.putExtra(MatchesActivity.EXTRA_EVENT, what.substring(6));
+                else if (!what.isEmpty()) games.putExtra(MatchesActivity.EXTRA_VIEW, what);
+                guarded(ParentalPolicy.WIDGET_MATCHES, null, S.t("المباريات"), () -> launch(games));   // our own page: no app of the lists
             }
+            @Override public void changed() { if (!isDestroyed()) wireFocus(); }
         });
         hero.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> homeCard.fit());
         if (BuildConfig.DEBUG) LayoutProbe.reset();
@@ -2573,14 +2570,11 @@ public class MainActivity extends Activity {
             final int dbg = dbgFocus;   // 0 normally: every switch below is off (dock.sh debug nolift|noglow|noshine|noscale|notitle|plainfocus)
             final boolean zoom = inDock && appsZoom;   // 4.4 «شكل التطبيقات: تكبير وظل»: larger with a soft shadow, no ring, the name under it
             float s = has ? (inDock ? (zoom ? FavBar.ZOOM_SCALE : FavBar.FOCUS_SCALE) : 1.1f) : 1f;   // the owner (19 Nov): the focus is the size, also on a weak TV and in «tvOS» (no ring); a weak TV sets it at once (Motion)
-            // from the games of the football home: the tray goes back to its resting place (y 768) first, then the tile lifts (FavBar.DROP_MS)
-            long wait = inDock && has && trayLowered ? FavBar.DROP_MS : 0;
-            if (inDock && has) lowerTray(false);
-            if ((dbg & DebugFlags.SCALE) == 0) { if (wait > 0) v.postDelayed(() -> { if (v.hasFocus()) scaleTo(v, s); }, wait); else scaleTo(v, s); }   // a spring: a held arrow keeps its speed from card to card
+            if ((dbg & DebugFlags.SCALE) == 0) scaleTo(v, s);   // a spring: a held arrow keeps its speed from card to card
             float z = (dbg & DebugFlags.LIFT) != 0 ? 0 : has ? dp(zoom ? 2 * GlowLook.LIFT_DP : GlowLook.LIFT_DP) : 0;
             if ((dbg & DebugFlags.PLAIN) == 0) {
                 if (inDock) v.animate().translationY(has ? -lift() : 0).translationZ(z)
-                        .setInterpolator(Motion.ease()).setStartDelay(wait).setDuration(Motion.move(MainActivity.this)).start();
+                        .setInterpolator(Motion.ease()).setDuration(Motion.move(MainActivity.this)).start();
                 else v.animate().translationZ(z).setInterpolator(Motion.ease()).setDuration(Motion.move(MainActivity.this)).start();
                 if ((dbg & DebugFlags.SHINE) == 0) shine.setAlpha(0f);   // the owner (19 Nov): no outline, the focus is the size, the lift and the shadow
                 if (!inDock) label.animate().alpha(has ? 1f : 0f).translationY(has ? dp(4) : 0).setDuration(Motion.MS).setInterpolator(Motion.ease()).start();
@@ -2665,6 +2659,15 @@ public class MainActivity extends Activity {
         return p != null && pills.contains(p) && p.getParent() == pillRow && (pillBar == null || pillBar.getVisibility() == View.VISIBLE) && p.getVisibility() == View.VISIBLE && p.isFocusable();   // in a row the mask hid there is no button to go to
     }
 
+    /** a card of «الملعب» (null: not there now): its neighbours toward the reading start and end, over it and under it (null: none, the focus stays) */
+    private static void sportArrows(View v, View toStart, View toEnd, View up, View down) {
+        if (v == null) return;
+        v.setNextFocusRightId((Dir.rtl() ? toStart : toEnd).getId());
+        v.setNextFocusLeftId((Dir.rtl() ? toEnd : toStart).getId());
+        v.setNextFocusUpId(up == null ? v.getId() : up.getId());
+        v.setNextFocusDownId(down == null ? v.getId() : down.getId());
+    }
+
     private void wireFocus() {
         footballHeader();   // the home card was just made again (or not): «الواجهة» may have changed with it
         boolean onHome = homeGrid();
@@ -2677,22 +2680,17 @@ public class MainActivity extends Activity {
         if (couch != null) for (View v : new View[] {nudgeCard, nudgeLater}) if (v != null && !targets.contains(v)) HomeCard.pointNowhere(v);   // hidden: it leads nowhere (Android 8.0 follows a hidden view's own arrows for ever)
         View card = targets.isEmpty() ? null : targets.get(0);
         int dockId = d > 0 ? dockCards.get(Math.min(d - 1, d / 2)).getId() : View.NO_ID;
-        // the football home (FootballFocus): the games at the start side, then the prayers, then the weather; ▼ from any of them is the tray,
-        // ▲ from the tray the games, ▲ from the open row of games the prayers, ▲ from those two the buttons
+        // «الملعب» (FootballFocus): at the start side what is live over the table, the team's game at the end side with «اختر فريقك» in it while no team is chosen
         View fMt = homeCard == null ? null : homeCard.footballTarget(FootballFocus.MT);
-        View fPr = homeCard == null ? null : homeCard.footballTarget(FootballFocus.PR);
-        View fWx = homeCard == null ? null : homeCard.footballTarget(FootballFocus.WX);
-        if (fMt != null && fPr != null && fWx != null) {
-            View[] order = {fMt, fPr, fWx};   // from the start side (the right in Arabic)
-            for (int i = 0; i < order.length; i++) {
-                View v = order[i], toStart = i > 0 ? order[i - 1] : v, toEnd = i < order.length - 1 ? order[i + 1] : v;
-                v.setNextFocusRightId((Dir.rtl() ? toStart : toEnd).getId());
-                v.setNextFocusLeftId((Dir.rtl() ? toEnd : toStart).getId());
-                v.setNextFocusUpId(upPill().getId());
-                v.setNextFocusDownId(dockId != View.NO_ID ? dockId : v.getId());
-            }
-            fMt.setNextFocusUpId(fPr.getId());
-            card = fPr;   // the buttons and «يُتلى الآن» go down to the prayers; below, the tray goes up to the games
+        if (fMt != null) {
+            View fLv = homeCard.footballTarget(FootballFocus.LV), fTb = homeCard.footballTarget(FootballFocus.TB), fPk = homeCard.footballTarget(FootballFocus.PK);
+            View up = upPill(), side = fLv != null ? fLv : fTb != null ? fTb : fMt, low = fTb != null ? fTb : side;
+            View dock = dockId != View.NO_ID ? dockCards.get(Math.min(d - 1, d / 2)) : null;
+            sportArrows(fMt, side, fMt, up, fPk != null ? fPk : dock);
+            sportArrows(fPk, low, fPk, fMt, dock);
+            sportArrows(fLv, fLv, fMt, up, fTb != null ? fTb : dock);
+            sportArrows(fTb, fTb, fMt, fLv != null ? fLv : up, dock);
+            card = fMt;   // the buttons and «يُتلى الآن» go down to the team's game; the tray goes up to it
         }
         for (int i = 0; i < pills.size(); i++) {
             View p = pills.get(i);
@@ -2703,7 +2701,7 @@ public class MainActivity extends Activity {
         }
         wireNudge();   // the bar above the top row (when it shows): UP from the buttons reaches it
         int topId = card == null ? upPill().getId() : couch != null && CouchPlan.SIDES.equals(couch.place) ? targets.get(targets.size() - 1).getId() : card.getId();   // a column: up from the apps is its lowest card
-        if (fMt != null && fPr != null && fWx != null) topId = fMt.getId();   // the football home: ▲ from the tray is the games
+        if (fMt != null && homeCard.footballTarget(FootballFocus.PK) != null) topId = homeCard.footballTarget(FootballFocus.PK).getId();   // «الملعب» with no team: ▲ from the tray is «اختر فريقك», over it the game
         if (nowCard != null) {   // the «يُتلى الآن» card: down to the cards or the dock, left and up to the pills (right: the end of the row)
             nowCard.setNextFocusLeftId(pills.isEmpty() ? View.NO_ID : pills.get(0).getId());   // every button can be hidden: the home crashed here, with or without the card on screen
             nowCard.setNextFocusUpId(upPill().getId());
@@ -3615,7 +3613,7 @@ public class MainActivity extends Activity {
         if (nudge == null || couch != null || nudge.getVisibility() != View.VISIBLE) return;
         int[] at = new int[2];
         int i = 0;
-        for (View v : new View[] {pillBar, tv != null ? tv.pill : weatherLine, tv != null ? null : (View) greeting.getParent()}) {
+        for (View v : new View[] {pillBar, tv != null ? tv.pill : sport != null ? sport.line : weatherLine, tv != null || sport != null ? null : (View) greeting.getParent()}) {
             if (v != null) v.getLocationInWindow(at); else at[0] = at[1] = 0;
             nudgeBesideNow[i++] = at[0];
             nudgeBesideNow[i++] = at[1];
@@ -3640,7 +3638,7 @@ public class MainActivity extends Activity {
         int screenW = getResources().getDisplayMetrics().widthPixels, gap = Math.round(NUDGE_CLEAR_PX * screenW / 1920f);
         float[] bar = pillBar == null || pillBar.getVisibility() != View.VISIBLE || pillBar.getWidth() == 0 ? null : across(pillBar);
         float[] words = null;   // the greeting and the weather line; «tvOS»: its own temperature stands there
-        for (View v : tv != null ? new View[] {tv.pill} : new View[] {weatherLine, (View) greeting.getParent()}) {
+        for (View v : sport != null ? new View[] {sport.line} : tv != null ? new View[] {tv.pill} : new View[] {weatherLine, (View) greeting.getParent()}) {
             if (v == null || v.getVisibility() != View.VISIBLE || v.getWidth() == 0) continue;
             float[] w = across(v);
             words = words == null ? w : new float[] {Math.min(words[0], w[0]), Math.max(words[1], w[1])};
@@ -4917,11 +4915,10 @@ public class MainActivity extends Activity {
         if (optionsHint != null) optionsHint.animate().alpha(0f).setDuration(Motion.MS).setInterpolator(Motion.ease()).start();
     }
 
-    // ---- the favourites bar (FavBar): its tray, the name over the focused tile, and the one move it may make
+    // ---- the favourites bar (FavBar): its tray, and the name over the focused tile
 
     private TraySnap tray;
     private View nameRow, nameCard;
-    private boolean trayLowered;
 
     /** The name (and the hint beside it) centred over the focused favourite, as it scrolls too; hidden when the focus is not in the bar. */
     private boolean nameShown;   // what the name row is fading to (placeName)
@@ -5082,7 +5079,7 @@ public class MainActivity extends Activity {
     /** the tray's place on the screen: «كنبة»'s own edges and height over the screen's bottom, or the home's as it was */
     private void couchTray() {
         if (bottomBlock == null || !(bottomBlock.getLayoutParams() instanceof FrameLayout.LayoutParams)) return;
-        int side = bar(ownSide()), under = bar(couch != null ? CouchPlan.TRAY_BOTTOM : tv != null ? TvosPlan.TRAY_BOTTOM : FavBar.REST_BOTTOM);
+        int side = bar(ownSide()), under = bar(couch != null ? CouchPlan.TRAY_BOTTOM : tv != null ? TvosPlan.TRAY_BOTTOM : sport != null ? FavBar.BOTTOM : FavBar.REST_BOTTOM);   // «الملعب»: 40 lower, the cards over it are taller
         FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) bottomBlock.getLayoutParams();
         if (p.leftMargin == side && p.rightMargin == side && p.bottomMargin == under) return;
         p.leftMargin = p.rightMargin = side;
@@ -5296,18 +5293,6 @@ public class MainActivity extends Activity {
         if (glassWay()) zoomName.setTranslationY(t[1] - h[1] + FavBar.glassGrow(getResources().getDisplayMetrics().heightPixels, glassK) - zoomName.getMeasuredHeight() - bar(10));   // «زجاجي»: over the bar, alone
         else zoomName.setTranslationY(t[1] - h[1] + tray.getHeight() + bar(couch != null ? CouchPlan.NAME_GAP : tv != null ? TvosPlan.NAME_GAP : 8));
         if (zoomName.getAlpha() < 1f) zoomName.animate().alpha(1f).setDuration(Motion.MS).setInterpolator(Motion.ease()).start();
-    }
-
-    /**
-     * The one move the tray makes (FavBar.WIDGET_DROP): 40 px down while the focus is in a widget that opens into a scrolling row (the
-     * matches widget of the football home, docs/PROPOSALS-NOV2.md §1, FootballFocus), back before a tile lifts. The tray looks the same
-     * either way.
-     */
-    void lowerTray(boolean down) {
-        if (tray == null || down == trayLowered) return;
-        trayLowered = down;
-        tray.animate().translationY(down ? bar(FavBar.WIDGET_DROP) : 0).setInterpolator(Motion.ease())
-                .setDuration(Motion.move(MainActivity.this)).start();   // 4.4 the same easing everywhere (Motion)
     }
 
     /** the app's options while they show (closed when the home goes) */
@@ -5687,11 +5672,11 @@ public class MainActivity extends Activity {
         float k = 1920f / getResources().getDisplayMetrics().widthPixels;
         int[] at = new int[2], page = new int[2];
         hero.getLocationInWindow(page);   // the home's first screen, wherever the page is scrolled to now
-        for (TextView t : new TextView[] {greeting, weatherLine, clock, ampm, date, zoneLine, prayerLine}) {
+        for (TextView t : sport != null ? new TextView[] {sport.words, sport.prayer, sport.clock} : new TextView[] {greeting, weatherLine, clock, ampm, date, zoneLine, prayerLine}) {
             if (t.getVisibility() != View.VISIBLE || !(t.getParent() instanceof View) || t.getWidth() == 0 || t.length() == 0) continue;
             t.getLocationInWindow(at);
             int l = Math.round((at[0] - page[0]) * k), top = Math.round((at[1] - page[1]) * k), air = Math.round(t.getHeight() * k / 6f);
-            lines.add(new WordsPlan.Line(l, top + air, l + Math.round(t.getWidth() * k), top + Math.round(t.getHeight() * k) - air, t.getCurrentTextColor(), t == clock ? WordsPlan.DIGITS : WordsPlan.WORDS));
+            lines.add(new WordsPlan.Line(l, top + air, l + Math.round(t.getWidth() * k), top + Math.round(t.getHeight() * k) - air, t.getCurrentTextColor(), t == clock || sport != null && t == sport.clock ? WordsPlan.DIGITS : WordsPlan.WORDS));
         }
         wordsShade.ask(handler, ((BitmapDrawable) d).getBitmap(), lines.toArray(new WordsPlan.Line[0]), palette().scrim, GlassStyle.dimPercent() / 100f, Motion.move(this) == 0 ? 0 : ms);
     }
@@ -5730,6 +5715,7 @@ public class MainActivity extends Activity {
         for (TextView t : new TextView[]{weatherLine, date, prayerLine}) t.setTextColor(p.soft);
         for (TextView t : new TextView[]{greeting, ampm, zoneLine, appsLabel}) t.setTextColor(p.gold);
         for (TextView t : new TextView[]{greeting, weatherLine, clock, ampm, date, zoneLine, prayerLine}) t.setShadowLayer(dp(3), 0, dp(1), p.shadow);
+        sportInk();
         for (TextView t : gridLabels) t.setTextColor(p.ink);
         for (TextView t : tvNames) { t.setTextColor(p.gold); rowHalo(t); }
         for (TextView t : kindNames) { t.setTextColor(p.gold); rowHalo(t); }
@@ -5789,15 +5775,67 @@ public class MainActivity extends Activity {
         updateSimpleLines(lastCfg);
     }
 
-    /** The football home: the weather has its own card and the clock sits higher, so the greeting and its weather line are not shown. */
+    private SportTop sport;   // «الملعب»'s top line while that home is on, else null
+
+    /** the football home is what shows: by what its page was made for, and before the first reading by what the settings say, so that nothing moves when it comes */
+    private boolean sportNow() {
+        if (cleanShown || stage() != null || homeCard == null) return false;
+        if (homeCard.layoutRead()) return homeCard.footballChosen();
+        ConfigSnapshot c = lastCfg;
+        return c != null && c.fragment != null && "football".equals(c.homeLayout) && !c.partOff("matches") && !c.partOff("cards") && !"none".equals(c.panels());
+    }
+
+    /** «الملعب»: its own top line in place of the greeting, the clock and the date (they stay laid out and unseen, as in «كنبة»: the minute's text is read from them); the tray 40 lower */
+    private void sportTop() {
+        boolean want = sportNow();
+        if (want != (sport != null)) {
+            FrameLayout header = (FrameLayout) clockBlock.getParent();
+            if (want) {
+                sport = new SportTop(this, header, pillBar, dp(Pill.HEIGHT), font("regular"), font("medium"));
+                sportInk();
+            } else {
+                sport.remove(dp(4));   // LAYOUT.md: as buildHeader has it
+                sport = null;
+            }
+            clockBlock.setVisibility(want || stage() != null ? View.INVISIBLE : View.VISIBLE);
+            couchTray();
+            shadeWords(0);
+            if (homeCard != null) handler.post(homeCard::fit);
+        }
+        if (sport == null) return;
+        pillBar.beside(sport.line);
+        if (lastCfg != null) sport.tick(clock.getText(), ampm.getVisibility() == View.VISIBLE ? ampm.getText() : "", greeting.getText(), greetingLine.now(lastCfg));
+    }
+
+    private void sportInk() {
+        Look.Palette p = palette();
+        if (sport != null) sport.ink(p.text, p.soft, p.shadow, dp(3), dp(1));
+    }
+
+    private int sportAsked;
+
+    /** the next prayer beside the greeting: read off the UI thread (it asks the screensaver for the place), on the minute */
+    private void sportPrayer(ConfigSnapshot cfg) {
+        final int asked = ++sportAsked;
+        if (sport == null) return;
+        if (cfg.partOff("prayer")) { sport.prayer(""); return; }
+        final android.content.Context app = getApplicationContext();
+        new Thread(() -> {
+            final String line = sa.urtv.home.tilawah.NowPlaying.nextPrayer(app);
+            runOnUiThread(() -> { if (asked == sportAsked && sport != null && !isDestroyed()) sport.prayer(line == null ? "" : arabicDigits(line)); });
+        }, "sport-prayer").start();
+    }
+
+    /** The football home has its own top line (sportTop), so the greeting and its weather line are not shown there. */
     private void footballHeader() {
         if (greeting == null) return;
+        sportTop();
         if (cleanShown) {   // «الوضع البسيط»: the greeting only when the person kept it, never its weather line (the new look has the weather in the clock's line)
             greeting.setVisibility(CleanMode.shownTicks(this).contains(CleanKeep.GREETING) ? View.VISIBLE : View.GONE);
             weatherLine.setVisibility(View.GONE);
             return;
         }
-        boolean football = homeCard != null && homeCard.isFootball();
+        boolean football = sport != null;
         // R-989: «صورة فقط» says «ولا تحية»: with the big glass clock (new in 4.4) and «التحية والطقس» off, no greeting stands either; the plain clock keeps its short one, as always
         boolean alone = lastCfg != null && !lastCfg.greetingOn && "glass".equals(lastCfg.homeClock);
         greeting.setVisibility(football ? View.GONE : View.VISIBLE);
@@ -6052,6 +6090,7 @@ public class MainActivity extends Activity {
         // the glass clock's box) would sit over the glass clock, so while any card shows the header's regular clock takes its place (the scene stays);
         // the glass clock comes back when the cards are off. Read every minute (updateClock).
         boolean glass = glassClock(cfg.homeClock, homeCard != null && homeCard.shownCards() > 0, homeCard != null && homeCard.inRow());
+        if (sport != null) glass = false;   // «الملعب» has its clock in the top line, and its cards where the glass one stands
         photoGlassTick(cfg, !on && glass);
         if (!on && sceneHome == null && !scenesOn) return;   // the home as it was (the default): nothing of the scenes is made, read, timed or downloaded
         if (on && sceneHome == null && nightGen >= 0 && wallFront.getDrawable() instanceof BitmapDrawable) sceneFrom = ((BitmapDrawable) wallFront.getDrawable()).getBitmap();   // the morning after «صور ليلية»: over its photo
@@ -6313,10 +6352,9 @@ public class MainActivity extends Activity {
         String cal = zone == null ? "" : ClockZone.calendar(zone[1], zone[2]);
         boolean other = zone != null && ClockZone.showLine(ClockZone.differs(tvTz, tz, ms), cal);
         boolean zoneWas = zoneLine.getVisibility() == View.VISIBLE;
-        if (other && homeCard != null && homeCard.isFootball() && date.getLineCount() > 1) other = false;   // football with large text, the date on two lines: no room for a third line over the widgets
         zoneLine.setVisibility(other ? View.VISIBLE : View.GONE);
         if (other) zoneLine.setText(ClockZone.label(zone[0], cal));
-        if (zoneWas != other && homeCard != null) handler.post(homeCard::fit);   // H1: the football widgets start under the zone line once it shows
+        if (zoneWas != other && homeCard != null) handler.post(homeCard::fit);
         if (gregFormat == null) {
             gregFormat = new SimpleDateFormat("d MMMM", new Locale("ar"));   // 4.3.3: with the year, as the screensaver's line; 4.4 rc3: the year apart, joined by GregDate (the space between month and year was lost on «كنبة»)
             gregYear = new SimpleDateFormat("y", new Locale("ar"));
@@ -6355,6 +6393,9 @@ public class MainActivity extends Activity {
             couch.tick(clock.getText(), couchFace, day, greeting.getText(), greeting.getVisibility() == View.VISIBLE);
         }
         tvMinute(cfg);
+        sportTop();
+        sportPrayer(cfg);
+        if (sport != null) homeCard.fit();   // a card of «الملعب» may have come or gone
         updateAdhanBar(cfg);
         applyListenPill(cfg.listenPillOn);
         applyTasksPill(cfg.tasksPillOn());

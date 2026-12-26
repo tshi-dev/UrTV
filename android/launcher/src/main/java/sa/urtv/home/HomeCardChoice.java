@@ -118,13 +118,12 @@ final class HomeCardChoice {
     }
 
     /**
-     * The football home's widgets (docs/PROPOSALS-NOV2.md §1): the weather, the prayers and today's games, on the settings' fragment without
-     * its card choice; null when nothing is known (the classic home then, as before).
+     * The football home, «الملعب»: the team's game, what is live and the table, on the settings' fragment without its card choice; null when nothing is known (the classic home then, as before).
      */
     static String footballUrl(String[] choice) {
         if (choice == null) return null;
         String frag = choice[0].replaceAll("(^|&)(panel|week)=[^&]*", "");
-        return base(choice[0]) + frag + "&widget=1&football=1";
+        return base(choice[0]) + frag + "&widget=1&football=1&sport=1";   // sport=1: «الملعب» as the owner's picture of 26 Dec; a home of 4.3 asks without it and gets the widgets it knows
     }
 
     /** 4.3.4: the football home's three widgets are the home's cards on that layout; «بدون» ("none") turns them off as on the other layouts. Nothing known (null) is not the football home, as before. */
@@ -137,6 +136,9 @@ final class HomeCardChoice {
         String f = frag == null ? "" : frag.replaceAll("(^|&)(panel|week|widget|home_panel)=[^&]*", "");
         return base(frag) + f + "&matchpage=1" + (event != null && event.matches("\\d{1,12}") ? "&event=" + event : "");
     }
+
+    /** what that page opens on, added to its address: a league («league:4668») or the choice of a team («pick»), as OK on the football home's cards asks for; anything else: the day */
+    static String openAt(String view) { return view != null && view.matches("league:\\d{1,6}|pick") ? "&open=" + view : ""; }
 
     /** The page for the language the settings fragment says (as Tr.fromFragment): BASE for Arabic, as always. */
     static String base(String frag) {
