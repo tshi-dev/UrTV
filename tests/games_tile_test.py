@@ -60,7 +60,7 @@ menu = fn(main, "private void showAppMenuNow(")
 check("its menu has what a tile has (move, hide, the star), never an app's details, store, uninstall, icon or lock", all(x in menu for x in
       ("if (!games) o.lock", "if (!games) o.info", "games ? null : AppStore.storeIntent", "!games && AppStore.canUninstall", "!kids && !games && glassWay()")) and "if (s.info != null) icons.addView(info, ip);" in src("AppOptions.java"))
 check("R-1074: the last tile taken out of the row by the star or hidden: the focus is asked of a row that may be empty", menu.count("saveDock(dock, GamesTile.beside(dock, i));") == 2 and "dock.get(" not in menu)
-check("R-1075: the row that shows is filled only as far as the person made it, on the home (every look) and in every other reader", "GamesTile.floor(have, java.util.Arrays.asList(wanted), placed, tv != null ? TvosPlan.TILES : MIN_DOCK)" in show
+check("R-1075: the row that shows is filled only as far as the person made it, on the home (every look) and in every other reader", "GamesTile.floor(have, java.util.Arrays.asList(wanted), Dock.gamesPlaced(this), MIN_DOCK)" in show
       and "GamesTile.floor(row, saved(c), placed, MIN)" in fn(dock, "static List<String> shown("))
 check("R-1076: the hold menu and both editors ask the same two rules (the tile may always come and go, an app keeps the least and the most)", menu.count("GamesTile.mayGo(dock, pkg, MIN_DOCK)") == 2 and "GamesTile.mayCome(dock, pkg, MAX_DOCK)" in menu
       and "GamesTile.mayGo(row, row.get(i), Dock.MIN)" in fn(arrange, "private void remove(") and "GamesTile.mayGo(row, row.get(at), min)" in src("FavEdit.java") and "GamesTile.is(order.get(at))" in src("AppsEdit.java")

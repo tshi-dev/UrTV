@@ -35,6 +35,7 @@ public final class SaverCardsRun {
       public void sendBroadcast(Intent i){}
       public String getPackageName(){return "sa.urtv.screensaver";}
       public Context getApplicationContext(){return this;}
+      public java.io.File getFilesDir(){return new java.io.File("/nonexistent");}   // no photo of the person's own (Prefs.theirPhotos)
     };
     // the owner's sequence: a card, then «بدون» (the phone page sends "none" for an empty list), then three cards, then the empty string
     String[][] steps = {{"nextprayer", "nextprayer"}, {"none", "none"}, {"verse,hourly,prayers", "verse,hourly,prayers"}, {"", "none"}, {"nextprayer", "nextprayer"}, {"none", "none"}};
