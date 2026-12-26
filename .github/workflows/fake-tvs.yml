@@ -7,13 +7,13 @@ name: Fake TVs
 # To run a commit: push it as a NEW branch test/44-matrix-<shortsha>; we never force-push.
 on:
   push:
-    branches: ['test/44-matrix-*']
+    branches: ['test/44-died-*', 'test/44-one-*']
 
 permissions:
   contents: read
 
 concurrency:
-  group: fake-tvs-download
+  group: fake-tvs-${{ github.ref_name }}
   cancel-in-progress: true
 
 jobs:
