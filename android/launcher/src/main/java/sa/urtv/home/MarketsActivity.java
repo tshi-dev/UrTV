@@ -3,7 +3,6 @@ package sa.urtv.home;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Intent;
-import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Bundle;
@@ -65,7 +64,9 @@ public class MarketsActivity extends Activity {
     private boolean unlocked;   // the PIN was given for «محفظتي» since this screen opened
     private TextView state, updated;
     private final List<TextView> tabViews = new ArrayList<>();
-    private LinearLayout tabRow, actions, content, ctl;   // ctl: the controls row's tab-dependent button («أخفِ المبالغ» on «محفظتي»)
+    private LinearLayout tabRow, actions, content, ctl;   // ctl: the controls row's tab-dependent button («أخفِ المبالغ» on «محفظتي»). These three, scroll and onScreen are the shown tab's (stand)
+    private LinearLayout controls;
+    private FrameLayout body;
     private View fxBtn;
     private ScrollView scroll;
     private int ticks;
@@ -75,7 +76,7 @@ public class MarketsActivity extends Activity {
     private boolean liveOn = true, resumed, shownLive;
     private int liveFails, liveRun;
     private long liveOkAt;
-    private final java.util.LinkedHashSet<String> onScreen = new java.util.LinkedHashSet<>();
+    private java.util.LinkedHashSet<String> onScreen = new java.util.LinkedHashSet<>();
     private final List<TextView> liveButtons = new ArrayList<>();
     private LinearLayout cardBlock;
     private TextView cardNote;
@@ -274,16 +275,11 @@ public class MarketsActivity extends Activity {
         // the title; under it ONE controls row (the live switch, «صرف العملات», «أخفِ المبالغ» on «محفظتي»: small buttons, one height, 24 px apart); then the one quiet
         // status line; then the tabs (السوق / قائمتي / محفظتي) with the tab's own buttons at their end
         page.addView(text(S.t("الأسواق"), 27, "Medium", TEXT), new LinearLayout.LayoutParams(-2, -2));
-        LinearLayout controls = new LinearLayout(this);
+        controls = new LinearLayout(this);
         controls.setGravity(Gravity.CENTER_VERTICAL);
         controls.addView(liveSwitch(), new LinearLayout.LayoutParams(-2, -2));   // as tall as its words, as its neighbour: 40 dp cut them with large letters
         fxBtn = ctlButton(S.t("صرف العملات"), v -> want(3));
         controls.addView(fxBtn, new LinearLayout.LayoutParams(-2, -2));   // its text's height plus its own padding (a fixed 40 dp cut the letters in half, step 28)
-        ctl = new LinearLayout(this);
-        ctl.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout.LayoutParams cp2 = new LinearLayout.LayoutParams(-2, -2);
-        cp2.setMarginStart(dp(12));
-        controls.addView(ctl, cp2);
         LinearLayout.LayoutParams ctp = new LinearLayout.LayoutParams(-1, -2);
         ctp.topMargin = dp(8);
         page.addView(controls, ctp);
@@ -311,24 +307,12 @@ public class MarketsActivity extends Activity {
             tabRow.addView(t, new LinearLayout.LayoutParams(-2, -2));
         }
         tabRow.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
-        actions = new LinearLayout(this);
-        actions.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(-2, -2);
-        ap.bottomMargin = dp(8);
-        tabRow.addView(actions, ap);
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-1, -2);
         tp.topMargin = dp(8);
         page.addView(tabRow, tp);
 
-        scroll = new ScrollView(this);
-        scroll.setVerticalScrollBarEnabled(false);
-        scroll.setFocusable(false);   // R-1048: under an empty wallet DOWN gave the focus to the scroll itself, and no button was marked
-        scroll.setClipToPadding(false);
-        content = new LinearLayout(this);
-        content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(0, dp(16), 0, dp(28));
-        scroll.addView(content, new FrameLayout.LayoutParams(-1, -2));
-        page.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
+        body = new FrameLayout(this);   // the tabs' own pages lie in it, one over the other; one shows (Kept)
+        page.addView(body, new LinearLayout.LayoutParams(-1, 0, 1f));
         setContentView(root);
 
         data = MarketFile.last();   // memory only: the files are read on the worker (onResume); until then «جاري التحميل…»
@@ -337,6 +321,110 @@ public class MarketsActivity extends Activity {
         tab = -1;
         want(Math.max(0, start));
         (tab >= 0 && tab < tabViews.size() ? tabViews.get(tab) : fxBtn).requestFocus();
+    }
+
+    // ---------------------------------------------------------------- R-1060: a tab is built once and kept; a press brings it back
+
+    /** one tab as it was built: its page (measured and laid out while it is not seen: INVISIBLE, never GONE), its buttons at the two rows' ends, the symbols on it, and what it was built from */
+    private final class Kept {
+        final ScrollView scroll = new ScrollView(MarketsActivity.this);
+        final LinearLayout content = new LinearLayout(MarketsActivity.this), actions = new LinearLayout(MarketsActivity.this), ctl = new LinearLayout(MarketsActivity.this);
+        final java.util.LinkedHashSet<String> codes = new java.util.LinkedHashSet<>();
+        MarketData of;
+        String said;
+
+        Kept() {
+            scroll.setVerticalScrollBarEnabled(false);
+            scroll.setFocusable(false);   // R-1048: under an empty wallet DOWN gave the focus to the scroll itself, and no button was marked
+            scroll.setClipToPadding(false);
+            content.setOrientation(LinearLayout.VERTICAL);
+            content.setPadding(0, dp(16), 0, dp(28));
+            scroll.addView(content, new FrameLayout.LayoutParams(-1, -2));
+            body.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
+            ctl.setGravity(Gravity.CENTER_VERTICAL);
+            LinearLayout.LayoutParams cp2 = new LinearLayout.LayoutParams(-2, -2);
+            cp2.setMarginStart(dp(12));
+            controls.addView(ctl, cp2);
+            actions.setGravity(Gravity.CENTER_VERTICAL);
+            LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(-2, -2);
+            ap.bottomMargin = dp(8);
+            tabRow.addView(actions, ap);
+            shown(false, false);
+        }
+
+        /** on the screen, or away; {@code fade}: over FADE_MS, by alpha alone. A tab that goes takes no focus from the first moment */
+        void shown(boolean on, boolean fade) {
+            scroll.animate().cancel();
+            scroll.setDescendantFocusability(on ? ViewGroup.FOCUS_AFTER_DESCENDANTS : ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+            ctl.setVisibility(on ? View.VISIBLE : View.GONE);
+            actions.setVisibility(on ? View.VISIBLE : View.GONE);
+            if (!fade) { scroll.setAlpha(1f); scroll.setVisibility(on ? View.VISIBLE : View.INVISIBLE); return; }
+            if (on) { if (scroll.getVisibility() != View.VISIBLE) scroll.setAlpha(0f); scroll.setVisibility(View.VISIBLE); }
+            scroll.animate().alpha(on ? 1f : 0f).setDuration(TabKeep.FADE_MS).withLayer().withEndAction(on ? null : () -> { scroll.setVisibility(View.INVISIBLE); scroll.setAlpha(1f); }).start();
+        }
+
+        void letGo() { scroll.animate().cancel(); body.removeView(scroll); controls.removeView(ctl); tabRow.removeView(actions); }
+    }
+
+    private final Kept[] kept = new Kept[TABS.length];
+
+    /** the page's «content», «actions», «ctl», «scroll» and «onScreen» are this tab's from now on */
+    private void stand(Kept p) { scroll = p.scroll; content = p.content; actions = p.actions; ctl = p.ctl; onScreen = p.codes; }
+
+    /** everything but the prices that a tab says: another language, digits or city, live or not, the list of stocks, the wallet, the currencies chosen. In memory, no file is read */
+    private String words(int k) {
+        return S.lang() + Digits.latin() + Digits.clock24() + zone() + liveOn + liveNow() + loading + (k == 0 ? (int) (session(System.currentTimeMillis()) * 50) : k == 1 ? param("stocks") : k == 2 ? Portfolio.mark(this) : k == 3 ? fxChosen() + MarketFile.fxText() : "");
+    }
+
+    /** it is kept, and built again now it would say the same */
+    private boolean ready(int k) { return kept[k] != null && kept[k].of == data && words(k).equals(kept[k].said); }
+
+    private boolean closed(int k) { return k == 2 && !unlocked && Portfolio.locked(this) && Parental.state(this).pinSet; }
+
+    private void drop(int k) { if (kept[k] == null) return; kept[k].letGo(); kept[k] = null; }
+
+    /** nobody presses: the tabs beside the shown one are built, one at a time; a price that came meanwhile is a reason to build again */
+    private final Runnable quiet = new Runnable() {
+        @Override public void run() {
+            if (!resumed || loading || tab < 0 || late >= 0 || isFinishing() || isDestroyed()) return;
+            boolean weak = Ram.low(MarketsActivity.this);
+            boolean[] ready = new boolean[TABS.length], shut = new boolean[TABS.length];
+            for (int i = 0; i < ready.length; i++) { ready[i] = ready(i); shut[i] = closed(i); }
+            int k = TabKeep.next(tab, ready, shut, weak);
+            if (k < 0) return;
+            for (int i = 0; i < kept.length; i++) if (TabKeep.drops(i, tab, k, weak)) drop(i);
+            boolean live = shownLive;   // the shown tab's own word (sourceText), not this one's
+            if (kept[k] == null) kept[k] = new Kept();
+            build(k);
+            stand(kept[tab]);
+            shownLive = live;
+            main.postDelayed(this, TabKeep.GAP_MS);
+        }
+    };
+
+    private void quietSoon() { main.removeCallbacks(quiet); if (resumed) main.postDelayed(quiet, TabKeep.QUIET_MS); }
+
+    /** the tab pressed that is not ready: its word lights in this frame, the page comes in the next (-1: none waits) */
+    private int late = -1;
+    private final Runnable lateGo = () -> {
+        int k = late;
+        late = -1;
+        if (k >= 0 && k != tab && !isFinishing() && !isDestroyed() && (k == 3 ? fxBtn : tabViews.get(k)).hasFocus()) show(k, true); else paintTabs();   // the focus went on meanwhile: that word has said its own
+    };
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent e) {
+        if (e.getAction() == KeyEvent.ACTION_DOWN) {
+            if (late >= 0 && e.getKeyCode() != KeyEvent.KEYCODE_DPAD_LEFT && e.getKeyCode() != KeyEvent.KEYCODE_DPAD_RIGHT) lateGo.run();   // down, OK or back: the tab is there for it
+            quietSoon();
+        }
+        return super.dispatchKeyEvent(e);
+    }
+
+    @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        if (Ram.trimNow(Ram.memory(this), level)) for (int i = 0; i < kept.length; i++) if (i != tab) drop(i);
     }
 
     @Override
@@ -357,6 +445,7 @@ public class MarketsActivity extends Activity {
         final int gen = ++loadGen;
         new Thread(() -> {
             android.content.Context app = getApplicationContext();
+            Portfolio.mark(app);   // its file is read here, not at the first «محفظتي»
             if (data == null) deliver(gen, MarketFile.cached(app));   // the copy on the TV first (parsed here, not on the UI thread)
             MarketFile.loadDaily(app);   // the year's closes: only here, once a day
             MarketFile.loadFx(app);      // the currencies, once a day (and into memory for the screen)
@@ -372,6 +461,7 @@ public class MarketsActivity extends Activity {
         main.post(() -> {
             if (gen != loadGen || isFinishing() || isDestroyed()) return;
             loading = false;
+            for (Kept p : kept) if (p != null) p.said = null;   // the year's closes or the currencies may have come with it, in the same object
             if (d != null) data = liveOn && d != data && data != null && !data.liveAt.isEmpty() ? d.withLive(liveOf(data)) : d;   // the file's news, with the live prices kept over it
             header();
             redraw();
@@ -381,6 +471,8 @@ public class MarketsActivity extends Activity {
     @Override
     protected void onPause() {
         loadGen++;   // a load still running delivers nothing to a page that is not in front
+        if (late >= 0) lateGo.run();
+        main.removeCallbacks(quiet);
         resumed = false;   // live mode ends with the page being in front
         keepAwake();
         closeDialogs();
@@ -483,28 +575,29 @@ public class MarketsActivity extends Activity {
     /** The tab asked for: «محفظتي» behind the PIN when «اقفل محفظتي» is on and a PIN exists. */
     private void want(int k) {
         if (k == tab) return;
-        if (k == 2 && !unlocked && Portfolio.locked(this) && Parental.state(this).pinSet) {
+        if (closed(k)) {
             int back = Math.max(0, tab);
             Parental.confirm(this, Parental.adhanFirst(this), S.n("محفظتي"), () -> { unlocked = true; show(2, true); tabViews.get(2).requestFocus(); },
                     () -> { tabViews.get(back).requestFocus(); paintTabs(); });
             return;
         }
-        show(k, true);
+        if (tab < 0 || ready(k)) { late = -1; show(k, true); return; }
+        boolean waits = late >= 0;
+        late = k;
+        if (!waits) { tabRow.invalidate(); AfterFrame.run(tabRow, lateGo); }
     }
 
     /** The same tab drawn again (a button pressed in it): the focus that falls on the tabs while its buttons are rebuilt must not switch the tab («أخفِ المبالغ» jumped to «السوق»). */
     private boolean rebuilding;
 
-    private void show(int k, boolean top) {
-        if (k < 0) return;
-        if (k == tab) {
-            rebuilding = true;
-            main.post(() -> main.post(() -> rebuilding = false));   // after the layout that hands the lost focus on
-        }
-        tab = k;
+    /** a tab's page made (again) in its own place, as the prices and the settings are now */
+    private void build(int k) {
+        Kept p = kept[k];
+        stand(p);
+        p.of = data;
+        p.said = words(k);
         onScreen.clear();
         onScreen.add(MarketData.TASI);
-        paintTabs();
         content.removeAllViews();
         actions.removeAllViews();
         ctl.removeAllViews();
@@ -513,6 +606,31 @@ public class MarketsActivity extends Activity {
         else if (k == 3) currencies();
         else portfolio();
         if (data != null && k != 3) content.addView(sourceNote(), gap(16));
+    }
+
+    private void show(int k, boolean top) {
+        if (k < 0) return;
+        final boolean again = k == tab, weak = Ram.low(this);
+        final int before = tab;
+        if (k == tab) {
+            rebuilding = true;
+            main.post(() -> main.post(() -> rebuilding = false));   // after the layout that hands the lost focus on
+        }
+        tab = k;
+        late = -1;
+        paintTabs();
+        if (k == 2) Portfolio.openEditing(Portfolio.now());
+        boolean ready = !again && ready(k);
+        for (int i = 0; i < kept.length; i++) if (!again && TabKeep.drops(i, k, before, weak)) drop(i);
+        if (kept[k] == null) kept[k] = new Kept();
+        if (!ready) build(k);
+        stand(kept[k]);
+        shownLive = liveNow();
+        if (!again) {
+            for (int i = 0; i < kept.length; i++) if (i != k && kept[i] != null && kept[i].scroll.getVisibility() == View.VISIBLE) kept[i].shown(false, i == before && !weak);
+            kept[k].shown(true, before >= 0 && !weak);
+        }
+        quietSoon();
         if (top) scroll.scrollTo(0, 0);
         // down from the tabs to the first thing that takes the focus
         View first = firstFocusable(content);
@@ -1094,7 +1212,6 @@ public class MarketsActivity extends Activity {
     // ---------------------------------------------------------------- «محفظتي»
 
     private void portfolio() {
-        Portfolio.openEditing(Portfolio.now());
         boolean hide = Portfolio.hidden(this);
         // «أخفِ المبالغ» is in the controls row, beside «صرف العملات» (only on this tab); «أضف سهمًا» and «خيارات محفظتي» stay at the end of the tab row
         final View hideBtn = ctlButton(hide ? S.t("أظهر المبالغ") : S.t("أخفِ المبالغ"), v -> {
@@ -1925,8 +2042,7 @@ public class MarketsActivity extends Activity {
         t.setGravity(Dir.start());
         t.setTextDirection(Dir.text());
         t.setIncludeFontPadding(true);
-        try { t.setTypeface(Typeface.createFromAsset(getAssets(), "fonts/Thmanyah-" + weight + ".otf")); }
-        catch (RuntimeException ignored) { }
+        t.setTypeface(Wide.font(this, "Thmanyah-" + weight));
         return t;
     }
 
