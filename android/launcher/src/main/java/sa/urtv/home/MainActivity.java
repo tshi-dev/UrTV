@@ -7748,9 +7748,10 @@ public class MainActivity extends Activity {
 
     /**
      * 4.4 «ابدأ بـ» (the owner): once on a TV that has not answered it, on the screensaver's own screen: a new TV with the focus on «كامل» (review F147: one OK on «نظيف» turned the adhan and more off), a TV
-     * that got 4.4 as an update as a welcome with the focus on «خلّه مثل ما هو». Never in kids mode or «الوضع البسيط», never twice in a run.
+     * that got 4.4 as an update as a welcome with the focus on «خلّه مثل ما هو». Never in kids mode or «الوضع البسيط», never twice in a run
+     * of the app (R-1126: kept by the page itself, a home that Android built again behind the question asked it a second time, also right after the answer).
      */
-    private boolean startAsked;
+    private static boolean startAsked;
     private void askStart(ConfigSnapshot cfg) {
         if (startAsked || cfg.startSeen() || !resumed || cleanShown || Parental.state(this).kids || sa.urtv.home.setup.SetupHook.setupRunning()) return;   // F147: never on top of a setup's screens (asked again at the next resume)
         startAsked = true;
