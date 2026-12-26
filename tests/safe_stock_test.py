@@ -20,7 +20,7 @@ safe, hook, stock = text(HOME / "SafeActivity.java"), text(SETUP / "SetupHook.ja
 op = safe[safe.index("private void openStock()"):safe.index("private void launch()")]
 check("the button is there when a stock home is on OR a known one is off (no dead page)", "private boolean hasStock() { return stockHome() != null || disabledStock() != null; }" in safe)
 check("the press: a known stock home that is off is turned on first over our key (off the UI thread), then opened; else the way by hand; never silent",
-      "StockHome.decide(off, stockHome() != null, sa.urtv.home.setup.SetupHook.hasKey(this))" in op and "new Thread(" in op and "SetupHook.enableStock(app, off)" in op
+      "StockHome.decide(off, stockHome() != null, sa.urtv.home.setup.SetupHook.hasKey(this))" in op and "new Thread(" in op and "SetupHook.enableStockHomeStays(app, off)" in op
       and "launch(); else none(manual(off));" in op and "case StockHome.MANUAL: if (stockHome() != null) launch(); else none(manual(off)); return;" in op and "default: none(S.tv(NO_STOCK));" in op
       and "private void none(String why) { apps(); say(why); }" in safe and "none(off == null ? S.tv(NO_STOCK) : manual(off));" in safe)
 check("what it did is written on the page itself, in the sheet's own line, where it stays (never only a toast)", "state = page.line;" in safe and "private void say(String s) { if (state != null) state.setText(s); }" in safe and "Toast" not in safe)
@@ -32,7 +32,7 @@ check("R-629: the add-on is told to let the TV's own home be before it is opened
 check("the way by hand names the app as the TV shows it (a turned-off app's label), and is in the English table",
       "MATCH_DISABLED_COMPONENTS" in safe and "%s ← تفعيل" in safe and "%s ← تفعيل" in text(ROOT / "i18n/en/home.tsv"))
 check("the turn-on: only where this app's key exists (no question pops up on the safe page), through StockEnable",
-      "if (!AdbKeys.exists(c)) return false;" in hook and "return StockEnable.run(s::run, pkg, sa.urtv.home.StockHome.known());" in hook)
+      "if (!AdbKeys.exists(c)) return false;" in hook and "return s.engine.stockOnHomeStays(pkg, sa.urtv.home.StockHome.known());" in hook and "if (!StockEnable.run(sh, pkg, known)) return false;" in text(SETUP / "SetupEngine.java"))
 check("the known stock homes are tvOS Launcher's list (Apache-2.0), Google's first, and the setup wizard is never one",
       "tvOS Launcher" in stock and "Apache-2.0" in stock and stock.index('"com.google.android.apps.tv.launcherx"') < stock.index('"com.tcl.cyberui"') and "setupwraith" not in stock.split("KNOWN = {")[1].split("};")[0])
 
@@ -52,6 +52,8 @@ check("decide(): a known one off: turn on (key) or the way by hand (no key), eve
       got.get("DECIDE") == "DECIDE 1 2 0 3", got.get("DECIDE"))
 check("the owner's TCL G08 (launcherx off): turned back on, and the TV says so", got.get("ENABLE") == "ENABLE true off=false cmds=1", (got.get("ENABLE"), out.stderr[-500:]))
 check("a TV that will not turn it on: false (the page then shows the way by hand)", got.get("STUCK") == "STUCK false", got.get("STUCK"))
+check("R-1035: turned on with nobody there: Home stays ours; where Android forgot the chosen home (8 and 9) it is given to ours again; a TV whose home was not ours keeps what it had",
+      got.get("STAYS") == "STAYS true sa.urtv.home/.MainActivity given=0 / true sa.urtv.home/.MainActivity given=1 / true given=0", (got.get("STAYS"), out.stderr[-500:]))
 check("never the setup wizard, never an app that is not a stock home: nothing sent", got.get("NEVER") == "NEVER false false cmds=0", got.get("NEVER"))
 print("FAILED" if failed else "all passed")
 sys.exit(1 if failed else 0)

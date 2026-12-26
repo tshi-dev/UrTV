@@ -61,9 +61,9 @@ public final class SetupHook {
                 noJournal(app, store);   // 4.4 (R7): a TV switched the old way from the PC
                 return;
             }
-            // on a Google TV the Home key goes to its own home as soon as that is on, whatever the role says: it stays as 4.3.8 left it until the add-on that
-            // brings Home back to ours is running (the next starts look again)
-            if (googleTv(app) && !extrasBound(app)) return;
+            // with Google's home the Home key and the TV's start go to it as soon as that is on, whatever the role says: it stays as 4.3.8 left it until the add-on that
+            // brings Home back to ours is running (the next starts look again). R-1036: Android TV's home (tvlauncher) too, not Google TV's alone
+            if (googleHome(app) && !extrasBound(app)) return;
             new Thread(new Runnable() {
                 @Override public void run() {
                     try (SetupSession s = SetupSession.openAny(app, 0, null, new SetupEngine.Out() { @Override public void line(String text) { } })) {
@@ -81,9 +81,11 @@ public final class SetupHook {
         }
     }
 
-    /** Google TV's own home is on this TV (on or off) */
-    private static boolean googleTv(Context c) {
-        try { c.getPackageManager().getPackageInfo(SetupEngine.LAUNCHERX, 0); return true; } catch (android.content.pm.PackageManager.NameNotFoundException e) { return false; }
+    /** Google TV's or Android TV's own home is on this TV (on or off) */
+    private static boolean googleHome(Context c) {
+        for (String p : new String[] {SetupEngine.LAUNCHERX, SetupEngine.TVLAUNCHER})
+            try { c.getPackageManager().getPackageInfo(p, 0); return true; } catch (android.content.pm.PackageManager.NameNotFoundException ignored) { }
+        return false;
     }
 
     /** «إضافات تلفزيونك» is running now: Android's list of running accessibility services has it (read only) */
@@ -113,10 +115,11 @@ public final class SetupHook {
             String told = store.get(StockMigration.TOLD_MARK);
             if (told != null && !told.trim().isEmpty()) return;
             try { store.put(StockMigration.TOLD_MARK, "told\n"); } catch (java.io.IOException e) { return; }
-            new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() { @Override public void run() { Toast.makeText(app, StockMigration.TOLD, Toast.LENGTH_LONG).show(); } });
+            final String words = googleHome(app) && !extrasBound(app) ? StockMigration.TOLD_FIRST : StockMigration.TOLD;   // R-1036: turned on by hand it would take Home all the same
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() { @Override public void run() { Toast.makeText(app, words, Toast.LENGTH_LONG).show(); } });
             return;
         }
-        if (googleTv(app) && !extrasBound(app)) return;   // the same rule as in migrate
+        if (googleHome(app) && !extrasBound(app)) return;   // the same rule as in migrate
         new Thread(new Runnable() {
             @Override public void run() {
                 try (SetupSession s = SetupSession.openAny(app, 0, null, new SetupEngine.Out() { @Override public void line(String text) { } })) {
@@ -160,12 +163,13 @@ public final class SetupHook {
     /**
      * 4.4 (step 100): the safe page's «افتح الشاشة الأصلية» on a TV whose stock home an earlier setup turned off: that one package is turned back on over this
      * app's adb key (no question pops up: only where the key exists), then read back. Only a known stock home (StockHome.KNOWN), never the setup wizard.
+     * Home stays whose it was (R-1035): the safe page only lends the TV its own home, and RescueActivity may have had no press at all.
      * Blocks: call it off the UI thread. True when the TV says it is on now.
      */
-    public static boolean enableStock(Context c, String pkg) {
+    public static boolean enableStockHomeStays(Context c, String pkg) {
         if (!AdbKeys.exists(c)) return false;
         try (SetupSession s = SetupSession.openAny(c, 0, null, new SetupEngine.Out() { @Override public void line(String text) { } })) {
-            return StockEnable.run(s::run, pkg, sa.urtv.home.StockHome.known());
+            return s.engine.stockOnHomeStays(pkg, sa.urtv.home.StockHome.known());
         } catch (Exception e) {
             return false;
         }

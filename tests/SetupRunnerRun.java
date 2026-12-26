@@ -27,6 +27,8 @@ public class SetupRunnerRun {
         final List<Boolean> wanted = new ArrayList<>();   // 4.4: what the add-on was told (homeWanted)
         public void homeWanted(boolean w) { wanted.add(w); }
         int drops;
+        int lateBy, lateAt;         // R-1037: TV Bro's install says nothing for a minute (the line is lost) and is there this many sleeps later
+        String latePkg;
 
         Host(SetupEngineRun.FakeTv tv, SetupEngineRun.Mem store) { this.tv = tv; this.store = store; }
 
@@ -60,6 +62,7 @@ public class SetupRunnerRun {
                     while (n < size && (r = data.read(buf, 0, (int) Math.min(buf.length, size - n))) > 0) n += r;
                     if (n != size) return "Failure [short]\n";
                     String pkg = new String(lastApk, java.nio.charset.StandardCharsets.UTF_8);
+                    if (lateBy > 0 && pkg.startsWith("com.phlox")) { latePkg = pkg; lateAt = sleeps + lateBy; throw new IOException("Read timed out"); }
                     tv.installed.add(pkg);
                     return "Success\n";
                 }
@@ -76,6 +79,7 @@ public class SetupRunnerRun {
         String lateLines = "";
         public void sleep(int ms) {
             sleeps++;
+            if (latePkg != null && sleeps >= lateAt) { tv.installed.add(latePkg); latePkg = null; }
             if (r != null && r.awaitingConfirm()) {
                 confirmSleeps++;
                 if (seen == null) seen = r.preview();
@@ -501,6 +505,14 @@ public class SetupRunnerRun {
         String st20b = states(r20b);
         line("R20b " + st20b.substring(st20b.indexOf("extras:"), st20b.indexOf(",", st20b.indexOf("extras:"))) + " github=" + h20b.downloads.stream().filter(u -> !u.contains("tshi-dev")).collect(java.util.stream.Collectors.toList())
             + " tvbro=" + t20b.installed.contains("com.phlox.tvwebbrowser") + " smarttube=" + t20b.installed.contains("org.smarttube.stable") + " vlc=" + t20b.installed.contains("org.videolan.vlc"));
+        for (int lateBy : new int[] {12, 1000}) {   // R-1037: the TV still compiles our apps while it is asked to install one
+            SetupEngineRun.FakeTv tl = SetupEngineRun.tv(); Host hl = new Host(tl, new SetupEngineRun.Mem()); hl.lateBy = lateBy;
+            SetupRunner.Options ol = new SetupRunner.Options(); ol.picks = new ArrayList<>(java.util.Arrays.asList("tvbro"));
+            SetupRunner rl = new SetupRunner();
+            go(rl, hl, SetupRunner.Kind.FULL, ol);
+            String stl = states(rl);
+            line("R20late" + lateBy + " " + stl.substring(stl.indexOf("extras:"), stl.indexOf(",", stl.indexOf("extras:"))) + " tvbro=" + tl.installed.contains("com.phlox.tvwebbrowser") + " end=" + stl.substring(stl.indexOf("report:")));
+        }
         // 20c. nothing ticked: no extras at all
         SetupEngineRun.FakeTv t20c = SetupEngineRun.tv(); SetupEngineRun.Mem m20c = new SetupEngineRun.Mem(); Host h20c = new Host(t20c, m20c);
         SetupRunner.Options o20c = new SetupRunner.Options(); o20c.picks = new ArrayList<>(); o20c.extras = false;

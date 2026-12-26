@@ -99,6 +99,7 @@ public class SetupEngineRun {
         final Map<String, String> backFiles = new java.util.TreeMap<>();   // a list's file: the number in it
         String backFile() { return String.join(",", backFiles.values()); }
         boolean noTimer;   // the TV does not take it
+        boolean forgetsHome;   // R-1035, Android 8 and 9: a new home on the TV, and the chosen one is forgotten (a chooser of «android» answers Home)
         void tick() {
             for (Object[] t : new ArrayList<>(timers)) if (clock.getAsLong() >= (Long) t[0]) { timers.remove(t); if (t[1].equals(backFiles.get(t[3]))) for (String p : ((String) t[2]).split(" ")) if (!stuck.contains(p)) off.remove(p); }
         }
@@ -195,7 +196,7 @@ public class SetupEngineRun {
             }
             if (c.equals(RescueHome.ARM)) { if (installed.contains(RescueHome.PKG) && !rescueRefuses) rescueArmed = true; return ""; }
             if (c.startsWith("pm disable " + RescueHome.ALIAS)) { rescueArmed = false; return ""; }
-            if (c.startsWith("pm enable ")) { String p = c.substring(c.lastIndexOf(' ') + 1); if (!stuck.contains(p)) off.remove(p); return "Package " + p + " new state: enabled\n"; }
+            if (c.startsWith("pm enable ")) { String p = c.substring(c.lastIndexOf(' ') + 1); if (forgetsHome && off.contains(p) && p.equals(stockPkg)) roleHolder = "android"; if (!stuck.contains(p)) off.remove(p); return "Package " + p + " new state: enabled\n"; }
             if (c.startsWith("pm grant ")) return "";
             if (c.startsWith("appops get sa.urtv.home SCHEDULE_EXACT_ALARM")) return "SCHEDULE_EXACT_ALARM: " + exactAlarm + "; time=+1d\n";
             if (c.startsWith("appops set sa.urtv.home SCHEDULE_EXACT_ALARM ")) { if (!appopRefused) exactAlarm = c.substring(c.lastIndexOf(' ') + 1); return ""; }
@@ -224,7 +225,7 @@ public class SetupEngineRun {
                 return "";
             }
             if (c.startsWith("cmd package resolve-activity")) return home() + "\n";
-            if (c.startsWith("cmd package query-activities")) return "2 activities found:\n  Activity #0:\n    priority=0\n    " + stockPkg + "/.home.HomeActivity\n"
+            if (c.startsWith("cmd package query-activities")) return "2 activities found:\n  Activity #0:\n    priority=0\n" + (off.contains(stockPkg) ? "" : "    " + stockPkg + "/.home.HomeActivity\n")   // Android leaves out what is off
                 + (wizardAnswersHome ? "  Activity #1:\n    com.google.android.tungsten.setupwraith/.RecoveryActivity\n" : "") + otherHomes
                 + (rescueArmed ? "    " + RescueHome.ALIAS + "\n" : "");
             if (c.equals("cmd wifi status")) return wifiSilent ? "" : wifiConnected ? "Wifi is enabled\nWifi is connected to \"net\"\n" : "Wifi is enabled\nWifi is not connected\n";
@@ -512,6 +513,12 @@ public class SetupEngineRun {
         FakeTv tk38 = tv(); tk38.roleHolder = "sa.urtv.home"; tk38.off.add(GOOGLE_TV); tk38.otherHomes = "    com.persons.home/.Main\n"; tk38.installed.add("com.persons.home"); tk38.stockPkg = "com.persons.home";
         Mem mk38 = new Mem(); mk38.put("disabled-by-us.txt", GOOGLE_TV + "\n");
         line("O7b " + own37 + " byUs=" + engine(tk38, mk38, new Dead(), new ArrayList<>()).stockHome());
+        // O7c (R-1035): a computer's old setup turned Google TV's home off, nothing is written down and no other home is there, only first-run helpers and a tvlauncher that answers nothing: Google's is given back
+        FakeTv tk41 = tv(); tk41.roleHolder = "sa.urtv.home"; tk41.off.add(GOOGLE_TV); tk41.installed.add("com.google.android.tvlauncher"); tk41.installed.add("com.android.provision"); tk41.installed.add("com.android.sdksetup");
+        tk41.otherHomes = "    com.android.provision/.DefaultActivity\n"; Mem mk41 = new Mem(HomeTrust.State.FAILED);
+        SetupEngine e41 = engine(tk41, mk41, new Dead(), new ArrayList<>());
+        String own41 = e41.stockHome(); SetupEngine.Result r41 = e41.rescueBack();
+        line("O7c " + own41 + " " + r41.status + " home=" + tk41.home() + " off=" + tk41.off.contains(GOOGLE_TV));
         // O8 (R-620): «تراجع» on a TV whose HOME role does not leave us is not called done. O8b: a role nobody holds is not the next one's holder
         FakeTv tk39 = tv(); tk39.refuseSwitch = true; tk39.roleStays = true; tk39.roleHolder = "sa.urtv.home"; Mem mk39 = new Mem();
         FakeTv tk40 = tv(); tk40.oldRoleCmd = true; tk40.roleHolder = ""; tk40.rolesTail = "      }\n      {\n        name=android.app.role.HOME\n        holders=sa.urtv.home\n";
@@ -682,15 +689,15 @@ public class SetupEngineRun {
         // 4.3.3 (A17): the wizard owns the saved Wi-Fi: nothing says so on the start screen, and «تخلّص من واجهة المصنع» is offered (the wizard is never turned off)
         FakeTv s7 = factoryTv(); s7.wizardAnswersHome = true; s7.wizardOwnsWifi = true; SetupEngine se7 = engine(s7, factoryMem(), new Dead(), new ArrayList<>());
         SetupEngine.FactoryOffer fo7 = se7.factoryOffer();
-        // R-560: a TCL Percee OTT box (home-keep.txt): the switch is never made; where ours holds Home already, the stock home gets it back; another device on 8.0 is switched
+        // R-560: a TV of home-keep.txt: the switch is never made; where ours holds Home already, it stays; another device is switched; R-1034: the TCL Percee OTT box too, after a trial that passed (its trial: HomeTrialRun, PERCEE)
         boolean keptStock = SetupEngine.KEEP_STOCK_ON; SetupEngine.KEEP_STOCK_ON = true;   // the switch every build makes
-        FakeTv pk = tv(); pk.sdk = "26"; pk.device = "tcl_eu"; pk.buildId = "OTT1.180130.001"; Dead pd = new Dead();
+        FakeTv pk = tv(); pk.device = "R3_GTV"; Dead pd = new Dead();
         SetupEngine.Result pr = engine(pk, new Mem(), pd, new ArrayList<>()).home();
         line("PK " + pr.status + " " + pr.message.equals(HomeKeep.LINE) + " home=" + pk.home() + " armed=" + pd.armed + " off=" + pk.off.contains("com.google.android.apps.tv.launcherx"));
-        FakeTv pb = tv(); pb.sdk = "26"; pb.device = "tcl_eu"; pb.buildId = "OTT1.180130.001"; pb.roleHolder = "sa.urtv.home";
+        FakeTv pb = tv(); pb.device = "R3_GTV"; pb.roleHolder = "sa.urtv.home";
         SetupEngine.Result pbr = engine(pb, new Mem(), new Dead(), new ArrayList<>()).home();
         line("PB " + pbr.status + " home=" + pb.home());
-        FakeTv po = tv(); po.sdk = "26"; po.device = "other_eu"; po.buildId = "OTT1.180130.001";
+        FakeTv po = tv(); po.sdk = "26"; po.device = "tcl_eu"; po.buildId = "OTT1.180130.001";
         SetupEngine.Result por = engine(po, new Mem(), new Dead(), new ArrayList<>()).home();
         line("PO " + por.status + " home=" + po.home());
         // T3: a CVTE board that starts its home before the first unlock, and a set whose own home is on the list: no switch; and the factory step refuses there too
