@@ -2940,7 +2940,7 @@ function archLoad(path){
   let lost = false;   // R-971 no answer (the network, not a 404): asked again after a minute, not after 15
   return c.p = fetchData(u, 12000).then(r => r.ok ? r.json() : r.status === 404 ? null : (lost = true, c.j)).catch(() => (lost = true, c.j)).then(j => {
     c.j = j && typeof j === 'object' && (j.v === 1 || !u.startsWith(ARCH_BASE)) ? j : null;   // a failed ask keeps the copy it had
-    c.at = Date.now() - (lost ? 14 * 60000 : 0); c.p = null;
+    c.at = Date.now() - (lost ? 14 * 60000 : 0); c.p = null; c.lost = lost;
     if(c.j && c.j.table && /\/sports\/(4387|4391)[./]/.test(u)) c.j.table = [];   // R-964 the archive has a part of the NBA's and the NFL's games: a table of them, at 3 points a win, was false
     if(c.j && u === ARCH_BASE + 'index.json' && c.j.leagues) Object.entries(c.j.leagues).forEach(([id, l]) => { if(l && l.ar && !CONFIG.leagueNames[id]) CONFIG.leagueNames[id] = plNm(l).slice(0, 60); });
     return c.j;

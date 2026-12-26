@@ -984,7 +984,8 @@ const n = Math.ceil(live.length / many), at = FS.lvId ? live.findIndex(x => x.id
 FS.lvN = n; FS.lvI = n ? (at < 0 ? FS.lvI || 0 : Math.floor(at / many)) % n : 0;
 const l = live.slice(FS.lvI * many, FS.lvI * many + many);
 FS.lvNext = n > 1 ? live[(FS.lvI + 1) % n * many].idEvent : '';
-FS.lvId = FS.lvId && l[0].idEvent;
+FS.lvOn = l.length ? l[0].idEvent : '';
+FS.lvId = FS.lvId && FS.lvOn;
 return l;
 }
 function fsTurnOn(again){
@@ -1015,7 +1016,7 @@ const no = k => FS.hide.split(',').includes(k), many = no('tb') ? Math.max(2, Ma
 if(FS.tab && ev && FS.tab.id !== fsChosen() && !fsLeagues(ev).includes(FS.tab.id)) FS.tab = null;
 const all = fbGames().filter(x => !used.has(x.idEvent)), take = l => { l.forEach(x => used.add(x.idEvent)); return l; }, ahead = x => !fbDone(x, now) && (fbKick(x) > now || timeTbd(x));
 const live = all.filter(x => fbLive(x, now)).sort((a, b) => (fbMine(b) - fbMine(a)) || fsRank(a) - fsRank(b) || fsTurn(a, b));
-if(no('lv') || !live.length) FS.lvN = 0, FS.lvNext = FS.lvId = FS.lvWas = '';
+if(no('lv') || !live.length) FS.lvN = 0, FS.lvNext = FS.lvId = FS.lvWas = FS.lvOn = '';
 let lv = null, l = no('lv') || !live.length ? [] : fsLive(live, fsDots() && !no('tb') ? 1 : many);
 take(live);
 if(no('lv')) lv = null;
@@ -1106,6 +1107,7 @@ const fsChosen = () => FS.lg && fsOffer().includes(FS.lg) ? FS.lg : '';
 const fsMenu = () => fsOffer().map(id => id + ',' + encodeURIComponent(lgName(id))).join(';');
 async function fsLoad(){
 let got = null;
+clearTimeout(FS.lostT);
 const ask = FS.ask = (FS.ask || 0) + 1;
 if(FS.hide.split(',').includes('tb')) return fsRender();
 const own = fsChosen();
@@ -1113,8 +1115,10 @@ for(const id of [...new Set([own].concat(fsLeagues(fsPick(Date.now()).ev)))].fil
 const j = await archLoad('sports/' + id + '.json').catch(() => null), mine = r => fbFollowed(r.id), groups = j && j.cup && j.cup.phase && j.cup.phase.groups || [];
 const rows = ((j && j.table && j.table.length ? j.table : groups.find(g => g.some(mine))) || []).filter(r => r && /^\d+$/.test(String(r.id)));
 if(ask !== FS.ask) return;
+const lost = !j && (ARCH_C[archUrl('sports/' + id + '.json')] || {}).lost;
+if(lost){ clearTimeout(FS.lostT); FS.lostT = setTimeout(fsAgain, 61000); }
 if(!rows.some(r => +r.p > 0)){
-if(id !== own) continue;
+if(id !== own || lost && !(FS.tab && FS.tab.id === own)) continue;
 if(!FS.tab || FS.tab.id !== own) FS.tab = {id, at: Date.now(), rows: []};
 return fsRender();
 }
@@ -1125,6 +1129,7 @@ if(id === own || !CONFIG.teamIds.length || rows.some(mine)) break;
 if(got){ FS.tab = got; try{ localStorage.setItem('fsTab', JSON.stringify(got)); }catch(e){} }
 fsRender();
 }
+const fsAgain = () => { if(document.hidden) FS.lostT = setTimeout(fsAgain, 61000); else fsLoad(); };
 function fsMark(){ ['mt', 'lv', 'tb', 'pk'].forEach(k => { const b = document.getElementById('fs-' + k); if(b) b.classList.toggle('f', FS.focus === k); }); }
 function fsBox(top, end, hide, lg){
 const was = FS.hide + '|' + FS.lg;
@@ -1132,7 +1137,9 @@ if(hide !== undefined){ FS.hide = String(hide || ''); FS.lg = String(lg || ''); 
 if(was !== FS.hide + '|' + FS.lg){ try{ localStorage.setItem('fsSet', JSON.stringify({h: FS.hide, l: FS.lg})); }catch(e){} if(MATCHES_LOADED) fsLoad(); }
 document.getElementById('fs').classList.add('on');
 FS.top = Math.max(160, Math.min(260, +top || 176)); FS.end = Math.max(FS.top + 420, Math.min(740, +end || 716)); fsRender(); return fsRects(); }
-function fsFocus(k){ const was = FS.focus; FS.focus = String(k || ''); fsMark(); if(was !== FS.focus && [was, FS.focus].includes('lv')) fsTurnOn(true); return fsRects(); }
+function fsFocus(k){ const was = FS.focus; FS.focus = String(k || ''); fsMark();
+if(FS.focus === 'lv' && was !== 'lv' && FS.lvOn) FS.lvId = FS.lvWas = FS.lvOn;
+if(was !== FS.focus && [was, FS.focus].includes('lv')) fsTurnOn(true); return fsRects(); }
 function fsRects(){
 const m = document.getElementById('fs-mt');
 return ['mt', 'lv', 'tb', 'pk'].map(k => { const b = document.getElementById('fs-' + k);
