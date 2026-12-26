@@ -62,4 +62,12 @@ gates = [g for g in gates if len(g) > 20]
 check("R-703: every reason of a stop before any change is in SetupActivity.STOPS, with no technical word", len(gates) >= 4 and not [g for g in gates if g not in ends or "leanback" in g], [g for g in gates if g not in ends][:3])
 check("R-703: a box that is no Android TV gets Android's own choice of a home there, not a start that ends the same way",
       "if (noTv) SetupGate.guard(SetupActivity.this, () -> homeSettings(), () -> { }); else go(false);" in act and "Settings.ACTION_HOME_SETTINGS, android.provider.Settings.ACTION_SETTINGS}" in act and "phones |= SetupEngine.NOT_A_TV.equals(s.reason);" in act)
+# R-1041: the page of the run. What every setup shows is in plain words and in the table, an English screen gets no Arabic line, and the TV's settings never come over the page unsaid
+mea, twk = (D / "SetupMeasure.java").read_text(encoding="utf-8"), (D / "SetupTweaks.java").read_text(encoding="utf-8")
+every = lit(re.search(r"QUICK = (.*?);", mea).group(1)) + lit(re.search(r"ENOUGH_SPACE = (.*?);\n", twk).group(1)) + lit(re.search(r"HOME_KEY_TRY = (.*?);\n", eng).group(1))
+check("R-1041: the lines every setup shows are in the table, with no number and no bracket", len(every) == 4 and all(w in words for w in every) and not re.search(r"[0-9()]|ميغابايت", " ".join(every)), every)
+check("R-1041: ... and an English screen shows no Arabic line of the run", "m.doing = lines.isEmpty() ? \"\" : digits(doing(" in act and "S.en() && said.matches(" in part(act, "    private static String doing(String line)"))
+tests_home = [part(eng, "    boolean homeKeyOpensOurs() throws"), part(run, "    static SetupEngine.Result report(Context c) throws")]
+check("R-1041: the try of the Home button is said, and can be read, before the TV's settings open", all(0 < t.index("HOME_KEY_TRY") < t.index("HOME_KEY_SAID_MS") < t.index(go) for t, go in zip(tests_home, ("SETTINGS", "new SetupReport(")))
+      and int(re.search(r"HOME_KEY_SAID_MS = (\d+)", eng).group(1)) >= 2500)
 sys.exit(1 if failed else 0)

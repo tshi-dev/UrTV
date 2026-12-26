@@ -932,12 +932,18 @@ final class SetupEngine {
     /** the switch waits for the add-on's Home watch (SetupRunner sets it up, then finishWatch) */
     boolean watchPending() { return watchFor != null; }
 
+    /** R-1041: said before the TV's settings come over the page by themselves (a person took it for a fault), and how long it stands there first */
+    static final String HOME_KEY_TRY = "نجرّب زر الرئيسية: تطلع إعدادات التلفزيون لحظة وترجع وحدها. لا تضغط شي.";
+    static final int HOME_KEY_SAID_MS = 3000;
+
     /**
      * the real check: the TV's settings in front, then the Home key (up to three presses, 3 s apart): true only when our home is in front. On a Google TV
      * the Home key always goes to its own home whatever the role says (the Home doctor, step 87): what brings ours is the add-on's watch, so this is
      * also the check of the watch. 4.4 (step 88): the setup page is brought back at once after it (the TV's settings had stayed over it).
      */
     boolean homeKeyOpensOurs() throws IOException {
+        out.line(HOME_KEY_TRY);
+        sleeper.sleep(HOME_KEY_SAID_MS);
         sh.run("am start -a android.settings.SETTINGS");
         sleeper.sleep(3000);
         boolean ok = false;
