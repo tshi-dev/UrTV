@@ -23,7 +23,7 @@ final class SetupSession implements Closeable {
         this.adb = adb; this.shell = shell; this.exec = exec; this.other = other; this.engine = engine;
     }
 
-    /** one command over this session (SetupHook.enableStock) */
+    /** one command over this session (SetupHook.enableStockHomeStays) */
     AdbClient.Result run(String command) throws IOException { return shell.run(command); }
 
     String exec(String command, java.io.InputStream data, long size) throws IOException { return exec.exec(command, data, size); }

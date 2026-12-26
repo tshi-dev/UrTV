@@ -87,6 +87,8 @@ check("O6: Google's home is there but off, and the maker's home answers Home: th
 check("O7: ours chosen by hand on such a TV: the maker's home comes back; the Google home and the wizard its maker turned off stay off (R-620)", got.get("O7") == "O7 DONE role=com.maker.desk googleOff=true wizardOff=true", got.get("O7"))
 check("O7b: Google TV's home off by the maker and Android TV's in use: the one in use, before and while ours is Home; one OUR list turned off is still the TV's own",
       got.get("O7b") == "O7b com.google.android.tvlauncher/.home.HomeActivity com.google.android.tvlauncher/.home.HomeActivity byUs=com.google.android.apps.tv.launcherx/.home.HomeActivity", got.get("O7b"))
+check("O7c (R-1035): Google TV's home turned off by an old setup from a computer, nothing written down here, and only first-run helpers answer Home: the rescue turns Google's on and gives it Home",
+      got.get("O7c") == "O7c com.google.android.apps.tv.launcherx/.home.HomeActivity DONE home=com.google.android.apps.tv.launcherx/.home.HomeActivity off=false", got.get("O7c"))
 check("O8: «تراجع» with a HOME role that does not leave us is not called done; a role nobody holds is not read as the next one's (R-620)", got.get("O8") == "O8 FAILED role=sa.urtv.home noHolder=[]", got.get("O8"))
 check("O9: a TV whose maker turned Google's home off, set up by 4.3.8 (its journal says Google's): the rescue, a cut switch, «تراجع» and «رجّع واجهة المصنع» give the maker's home back and Google's stays off (R-622)",
       got.get("O9") == "O9 " + " ".join(f"{w}=DONE,com.maker.desk,true" for w in ("rescue", "cut", "undo", "factory", "holder")), got.get("O9"))
@@ -244,15 +246,15 @@ check("the switch's code: KEEP_STOCK_ON leaves the wizard, the stock home and th
       and "Result factoryOff() throws IOException" in src)
 check("the migration runs at a start of the home when nothing is being recovered, behind the files' own check, on a background thread, and tells the person with a toast",
       "if (!SetupRecovery.pending(app)) { migrate(app); return; }" in hook and "StockMigration.due(" in hook and 'new Thread(' in hook and "Toast.makeText(app, StockMigration.NOTICE" in hook)
-# R-560: the TCL Percee OTT box keeps its own home (optimize/lists/home-keep.txt)
-check("PK (R-560): a TV of home-keep.txt (tcl_eu, Android 8.0, OTT1 firmware) is never switched: skipped with the one line, the stock home stays Home, no safety switch, nothing off",
+# R-560: a TV of optimize/lists/home-keep.txt keeps its own home; R-1034: the TCL Percee OTT box is tried like every other
+check("PK (R-560): a TV of home-keep.txt is never switched: skipped with the one line, the stock home stays Home, no safety switch, nothing off",
       got.get("PK") == "PK SKIPPED true home=com.google.android.apps.tv.launcherx/.home.HomeActivity armed=0 off=false", got.get("PK"))
 check("PB (R-560, 4.4): on such a TV where ours already holds Home and works, it stays so: Home is never handed to a home nobody has seen open",
       got.get("PB") == "PB DONE home=sa.urtv.home/.MainActivity", got.get("PB"))
-check("PO (R-560): another device on the same Android 8.0 and firmware prefix is switched as before",
+check("PO (R-1034): the TCL Percee OTT box (tcl_eu, Android 8.0, OTT1) is switched like every other TV whose remote proved itself",
       (got.get("PO") or "").startswith("PO DONE home=sa.urtv.home/"), got.get("PO"))
-check("PR (R-560): the rule matches the device, the SDK and the build id's start, all three; malformed entries and blanks never match; the shipped list has the Percee",
-      got.get("PR") == "PR true false false false false false false true", got.get("PR"))
+check("PR (R-560): the rule matches the device, the SDK and the build id's start, all three; malformed entries and blanks never match; the shipped list has the Percee no more (R-1034)",
+      got.get("PR") == "PR true false false false false false false false", got.get("PR"))
 check("PC (T3): a CVTE board with ro.CVT_EN_COMMON_HOME_INTENT=1 and a set whose own home is on the list are never switched, not one change sent; the factory step refuses there too and its home stays on",
       got.get("PC") == "PC SKIPPED armed=0 SKIPPED factory=FAILED true off=false changes=0", got.get("PC"))
 check("PV (T3): the key=value entries: maker, model start, two keys joined, a package on the TV, the board; an unknown key, an empty value and a silent TV never match",

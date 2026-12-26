@@ -259,6 +259,7 @@ final class SetupInstall {
                 try {
                     said = installWithVerifier(apk, pkg);
                 } catch (IOException e) {
+                    for (int i = 0; i < 18 && !tv.installed(pkg); i++) sleeper.sleep(10_000);   // R-1037: a slow TV may still be compiling our apps, and installs only after that: it comes up to 3 minutes later
                     if (!tv.installed(pkg)) { out.line("انقطع الاتصال أثناء تثبيت " + name + ": تركناه."); bad = true; continue; }
                     said = "Success";   // the install finished while the TV was silent
                 }

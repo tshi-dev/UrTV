@@ -1,9 +1,9 @@
 package sa.urtv.home.setup;
 
 /**
- * R-560: TVs that keep their own home (optimize/lists/home-keep.txt, SetupLists.HOME_KEEP): no home switch, and the stock home is never turned off. On a TCL «Percee TV» OTT box (Android 8.0) the remote
- * stops answering while another app is the default Home and comes back with TCL's home (report rows 765 and 846), so the switch is never made there
- * and UrTV runs from its «تلفزيونك» tile. optimize/install.sh launcher reads the same list with the same rule. No Android in here: tests/HomeKeepRun.java.
+ * R-560: TVs that keep their own home (optimize/lists/home-keep.txt, SetupLists.HOME_KEEP): no home switch, and the stock home is never turned off;
+ * UrTV runs from its «تلفزيونك» tile. The TCL «Percee TV» OTT box (Android 8.0, report rows 765 and 846) was the first of them and is not on the list any more (R-1034): its freeze was
+ * most likely our own of Android 8.0, and the remote's trial (HomeTrial) gives TCL's home back by itself where the remote stops. optimize/install.sh launcher reads the same list with the same rule. No Android in here: tests/HomeKeepRun.java.
  */
 final class HomeKeep {
     private HomeKeep() { }

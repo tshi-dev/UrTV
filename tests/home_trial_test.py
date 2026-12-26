@@ -84,6 +84,8 @@ check("started with a mouse: no switch, nothing changed", g("MOUSE") == "SKIPPED
 check("a TV nobody tested: an app and a screensaver, its own home stays", g("UNKNOWN") == "DONE true armed=0 changes=0 stock", g("UNKNOWN"))
 check("a TV whose own home does not come up is never switched: nothing could be given back", g("NOSTOCK") == "SKIPPED true armed=0 changes=0", g("NOSTOCK"))
 check("a TV of home-keep.txt is not even asked", g("KEEPS") == "SKIPPED true armed=0 changes=0", g("KEEPS"))
+check("R-1034: the TCL Percee OTT box (Android 8.0) gets the trial: a remote that lives makes ours the home, one that stops on our home brings TCL's back by itself",
+      g("PERCEE") == "FINE=DONE,tried,ours K1_HELPER=FAILED,tried,stock K3_AFTER_HOME=FAILED,tried,stock K5_HANG=FAILED,tried,stock", g("PERCEE"))
 check("the power pulled in a trial of a healthy TV: its own home, and a new trial passes later", g("AGAIN") == "stock DONE ours", g("AGAIN"))
 WHAT = {"FINE": "no fault", "K1_HELPER": "a maker's helper that only the TV's own home starts", "K2_FILTER": "a key filter that eats the keys", "K3_AFTER_HOME": "the remote dies at the first real Home press", "K4_CHOOSER": "an invisible chooser over our home takes the keys",
         "K5_HANG": "our home hangs", "K6_MOUSE_FILTER": "a mouse with a key filter", "K7_VENDOR_APP": "a vendor app the remote needs", "K8_LATER": "the remote dies later"}

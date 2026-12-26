@@ -57,6 +57,6 @@ public final class StockHome {
         return enabledHome ? OPEN : NONE;
     }
 
-    /** for the setup package (SetupHook.enableStock): a copy of KNOWN */
+    /** for the setup package (SetupHook.enableStockHomeStays): a copy of KNOWN */
     public static String[] known() { return KNOWN.clone(); }
 }

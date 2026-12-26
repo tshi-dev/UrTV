@@ -33,7 +33,7 @@ public class SetupRevertReceiver extends BroadcastReceiver {
         work(this, "setup-revert", new Work() { @Override public void run(Runnable end) {
             HomeBook.Due due = HomeState.book(app).due(trial);
             if (due == HomeBook.Due.RECOVER) {
-                if (HomeState.read(app).owed()) Rescue.openStockOnce(app);
+                if (HomeState.read(app).owed() && !Rescue.working()) Rescue.openStockOnce(app);   // R-1035: not over the TV's own question
                 SetupRecovery.attempt(app, new SetupEngine.Out() { @Override public void line(String text) { } });
             }
             Rescue.on(app, due, false, end);

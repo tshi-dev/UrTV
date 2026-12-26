@@ -19,7 +19,7 @@
         android:layout_height="match_parent"
         android:orientation="vertical"
         android:paddingStart="72dp"
-        android:paddingTop="44dp"
+        android:paddingTop="36dp"
         android:paddingEnd="72dp"
         android:paddingBottom="28dp">
 
@@ -35,7 +35,7 @@
             android:id="@+id/list"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="12dp"
             android:layout_weight="1"
             android:clipToPadding="false"
             android:divider="@android:color/transparent"

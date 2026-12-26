@@ -498,7 +498,8 @@ final class SetupEngine {
     static boolean realHome(String s) {
         if (!COMPONENT.matcher(s).matches()) return false;
         String pkg = s.substring(0, s.indexOf('/'));
-        if (pkg.startsWith("sa.urtv.") || pkg.equals(WRAITH) || pkg.equals("com.android.settings") || pkg.equals("com.android.tv.settings")) return false;
+        if (pkg.startsWith("sa.urtv.") || pkg.equals(WRAITH)) return false;
+        for (String n : RescueHome.NOT_A_STOCK_HOME) if (n.equals(pkg)) return false;   // the settings apps, and Android's first-run helpers (R-764; here since R-1035: one of them was taken for the TV's own home)
         if (s.matches(".*/([A-Za-z0-9_.]*\\.)?FallbackHome")) return false;
         for (String c : SetupLists.CORE) if (pkg.matches(c)) return false;
         return true;
@@ -521,9 +522,10 @@ final class SetupEngine {
         }
         if (res.startsWith(SELF + "/") && COMPONENT.matcher(was).matches() && realHome(was) && !neverUsed(was, off) && pk.contains(was.substring(0, was.indexOf('/')))) return was;   // ours holds Home: what an earlier switch wrote down
         if (makerOff) {   // R-620: ours was chosen by hand or by a computer, so nothing is written down: the home that still answers, never the one its maker turned off
-            String other = otherHome(pk);
+            String all = text(RescueHome.HOMES), other = otherHome(all, pk);
             if (other != null) return other;
-            if (g.equals(LAUNCHERX_HOME) && pk.contains(TVLAUNCHER) && !off.contains(TVLAUNCHER)) return TVLAUNCHER_HOME;
+            if (g.equals(LAUNCHERX_HOME) && pk.contains(TVLAUNCHER) && !off.contains(TVLAUNCHER) && all != null && all.contains(TVLAUNCHER + "/")) return TVLAUNCHER_HOME;
+            // none answers: an earlier setup from a computer turned Google's off (R-1035), and the TV has no other home to give back
         }
         return g;
     }
@@ -723,7 +725,7 @@ final class SetupEngine {
         String res = resolveHome(), stock = ownHome(pk, res);
         if (stock == null) return skipped("ما عرفنا ما الشاشة الرئيسية الأصلية لهذا التلفزيون، فتركناها كما هي." + CHECK_HOME);
         String stockPkg = stock.substring(0, stock.indexOf('/'));
-        if (keepsOwnHome()) {   // R-560: a TV of home-keep.txt (the TCL Percee OTT box) never gets the switch; if ours holds Home already, the stock home gets it back
+        if (keepsOwnHome()) {   // R-560: a TV of home-keep.txt never gets the switch
             // 4.4: where ours holds Home already and works (an update of a TV set up before the list knew it), nothing is moved: on such a TV the switch itself is the danger
             return res.startsWith(SELF + "/") && trust().mayTake() ? done(HomeKeep.OURS_STAYS) : skipped(HomeKeep.LINE);
         }
@@ -1002,6 +1004,17 @@ final class SetupEngine {
         if (giveUs(new HomeSwitch.Seen(trust(), resolveHome(), still)) == HomeSwitch.Give.STOPPED) return false;
         store.put(HOME_REAPPLIED, String.valueOf(now()));
         return resolveHome().startsWith(SELF + "/");
+    }
+
+    /**
+     * R-1035 (RescueActivity with nobody there, and the safe page): the TV's own home, turned off by an earlier setup, is turned on so that it can be opened; Home stays whose it was. Android 8 and 9 forget the
+     * chosen home when a new one appears and would ask with a chooser no dead remote can answer: then it is given to ours again.
+     */
+    boolean stockOnHomeStays(String pkg, String[] known) throws IOException {
+        boolean ours = resolveHome().startsWith(SELF + "/");
+        if (!StockEnable.run(sh, pkg, known)) return false;
+        if (ours && !resolveHome().startsWith(SELF + "/")) giveUs(seen(pkg));
+        return true;
     }
 
     /** 4.4: «1» while the person's chosen home is ours (set when a switch is confirmed; cleared when the stock home is put back or by «تراجع») */
