@@ -12,7 +12,7 @@ const spBand = id => spCrest(id, 'spcrb');
 const spForm = f => f ? `<span class="spfm">${[...String(f).slice(0, 5)].map(x => `<i class="${x === 'w' ? 'w' : x === 'd' ? 'd' : 'l'}"></i>`).join('')}</span>` : '';
 const spName = (ev, side) => teamAr(ev['str' + side + 'Team'], ev['id' + side + 'Team']);
 const spWhen = ms => (fbDayOf(ms) === cityToday() ? '' : fbDayWord(fbDayOf(ms)) + ' ') + fbClock(ms);
-const SPW = {noToday:'Your teams don’t play today', next:'Next: %s', startsIn:'Starts in', kick:'Kick-off', venue:'Venue', channel:'Channel', ended:'Final',
+const SPW = {noToday:'Your teams don’t play today', next:'Next: %s', startsIn:'Starts in', kick:'Kick-off', venue:'Stadium', channel:'Channel', ended:'Final',
 live:'Live', minute:'Minute %s', goals:'%s goals', noLive:'No matches live now', noTable:'No table right now', noNext:'No coming matches for your teams',
 home:'At home', away:'Away', noYesterday:'No results yesterday', yours:'Your teams', noWeekend:'No matches this weekend', noCup:'No knockout rounds yet',
 noF1:'No data for the next race', race:'Race', fp1:'Practice 1', fp2:'Practice 2', fp3:'Practice 3', sq:'Sprint qualifying', sprint:'Sprint', q:'Qualifying',
