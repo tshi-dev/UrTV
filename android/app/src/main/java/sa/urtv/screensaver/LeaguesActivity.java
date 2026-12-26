@@ -78,6 +78,7 @@ public class LeaguesActivity extends Activity {
         root.setLayoutDirection(Dir.layout());
         look = GlassSource.page(this, root);
         ScrollView scroll = new ScrollView(this);
+        scroll.setFocusable(false);   // R-1047: it took the focus as the page opened, and no row was marked
         scroll.setVerticalScrollBarEnabled(false);
         col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
@@ -121,6 +122,7 @@ public class LeaguesActivity extends Activity {
         bl.topMargin = dp(12);
         col.addView(back, bl);
         fill();
+        list.findViewWithTag("tour:all").requestFocus();   // the page opens on its first row, not on the line to type in
         refreshCatalogue(cache);
     }
 

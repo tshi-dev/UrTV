@@ -291,6 +291,9 @@ public class PhotoPacksActivity extends Activity {
 
     private String shareLabel(int pct) { return pct <= 0 ? w("تلقائي") : pct + "٪"; }
 
+    /** the photographers of the app's own set (docs/PHOTO-CREDITS.md, «Hosted set»: photo_packs_test compares) */
+    static final String[] OURS = {"NEOM", "Kemo Sahab", "Hala AlGhanim", "Rabah Al Shammary", "RAKAN ALREQABI", "YUNUS A KHALIFAH", "BASHAER", "imran sm", "Tomasz Zuczek", "Stijn te Strake", "Damir Babacic"};
+
     /** «حقوق الصور»: every photo of the packs on the TV with its author, licence and link; and the app's own set */
     private void showCredits() {
         // 4.4 QA-13: the packs' credit files are read on a thread; the dialog opens when the text is made
@@ -305,7 +308,9 @@ public class PhotoPacksActivity extends Activity {
                 for (String[] r : rows) sb.append("  ").append(PhotoPacks.isolate(r[0])).append(S.sep()).append(PhotoPacks.creditLine(r[1], r[2])).append(S.sep()).append(r[3]).append('\n');
                 sb.append('\n');
             }
-            sb.append(w("صورنا: Unsplash، وكل صورة في docs/PHOTO-CREDITS.md"));
+            StringBuilder names = new StringBuilder();
+            for (String n : OURS) names.append(names.length() == 0 ? "" : S.sep()).append(PhotoPacks.isolate(n));
+            sb.append(w("صور التطبيق من Unsplash، وهذي أسماء المصورين: %s", names.toString()));
             final String text = sb.toString();
             runOnUiThread(() -> { if (!isFinishing() && !isDestroyed()) creditsDialog(text); });
         }, "pack-credits").start();
@@ -316,6 +321,7 @@ public class PhotoPacksActivity extends Activity {
         TextView body = text(sb.toString(), 14, "Regular", look.text);
         body.setPadding(dp(24), dp(16), dp(24), dp(8));
         ScrollView sv = new ScrollView(this);
+        WideBox.reading(sv, look);
         sv.addView(body);
         android.app.AlertDialog d = new WordsBuilder(this, look).setTitle(w("حقوق الصور")).setView(sv)
             .setPositiveButton(w("إغلاق"), null).create();

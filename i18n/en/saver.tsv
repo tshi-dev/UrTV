@@ -562,7 +562,7 @@
 المساحة ما تكفي	Not enough space
 المجموعة خربانة	The pack is broken
 ما نزلت، تأكد من الإنترنت	Didn’t download. Check the internet
-صورنا: Unsplash، وكل صورة في docs/PHOTO-CREDITS.md	Ours: Unsplash, and every photo in docs/PHOTO-CREDITS.md
+صور التطبيق من Unsplash، وهذي أسماء المصورين: %s	The app’s photos are from Unsplash. The photographers: %s
 صورنا، مجموعة واحدة	Our photos, 1 pack
 صورنا، مجموعتان	Our photos, 2 packs
 صورنا، %s مجموعات	Our photos, %s packs

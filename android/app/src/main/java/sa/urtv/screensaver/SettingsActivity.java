@@ -3163,7 +3163,7 @@ public class SettingsActivity extends Activity {
     private String leaguesLabel() {
         List<String> out = new ArrayList<>();
         for (String s : prefs.leagues()) out.add(leagueLabel(s));
-        return out.isEmpty() ? "بدون" : CouchText.names(out, "، ");
+        return !out.isEmpty() ? CouchText.names(out, "، ") : prefs.tournaments() ? "البطولات الكبرى" : "بدون";   // R-1047: «بدون» stood on the row of a page full of ticks
     }
 
     /** A built-in league's Arabic, a catalogue one's name in the setting's language (CatalogueLeagues). */
@@ -4850,8 +4850,7 @@ public class SettingsActivity extends Activity {
             if (!box) t.setTypeface(font("Thmanyah-Medium"));
             if (box) { }
             else if (v instanceof android.widget.Button) t.setTextColor(focusColors(look.accent, look.accent));
-            else if (!(v instanceof EditText)) t.setTextColor(focusColors(look.text, look.onFocus));   // the focus ink on a focused row
-            else t.setTextColor(look.text);
+            else t.setTextColor(focusColors(look.text, look.onFocus));   // the focus ink on a focused row, and in a line to type in (R-1044: it has the focus already as the box is dressed; the plain colour here left white letters on the white block)
             if (v instanceof android.widget.CheckedTextView) {
                 ((android.widget.CheckedTextView) v).setCheckMarkTintList(focusColors(look.accent, look.onFocus));
                 if (android.os.Build.VERSION.SDK_INT >= 23) t.setCompoundDrawableTintList(focusColors(look.text, look.onFocus));   // the tick of a list of many is drawn beside the words: white on the white focused row

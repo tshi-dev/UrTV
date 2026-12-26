@@ -723,6 +723,17 @@ await T('counting and the delay', async () => {
   check('«بعد ساعة و دقيقتين»', (await Q.p.textContent('#nextA')).includes('بعد ساعة و دقيقتين'), await Q.p.textContent('#nextA'));
   check('a whole-minute delay: no extra choice, the TV\'s one chosen', (await Q.p.inputValue('#saverIdle')) === '10' && (await Q.p.$$('#saverIdle option')).length === 6);
   await Q.ctx.close();
+  // R-1045 (the owner's TV): the TV sends whole seconds left, cut, so the page's own clock came to some milliseconds before the minute and showed 12:05 for an adhan at 12:06
+  const at = Math.ceil(Date.now() / 60000) * 60000 + 3 * 3600000;
+  const R = await boot({ state: NEW({ next_adhan: { prayer: 'الظهر', in_seconds: Math.floor((at - Date.now()) / 1000) } }) });
+  await tab(R, 'now');
+  const want = await R.p.evaluate(ms => new Date(ms).toLocaleTimeString('ar-u-nu-latn', { hour: 'numeric', minute: '2-digit' }), at);
+  const big = await R.p.textContent('#nextA .big');
+  check('R-1045: the next adhan is on its own minute, never the one before it', L(big).includes(L(want)), big + ' / ' + want);
+  const sent = posts(R, '/api/text').length;
+  await R.p.evaluate(() => { document.getElementById('txt').value = '  '; document.getElementById('txtGo').click(); });
+  check('R-1045: «أرسل» with nothing written says what is missing and sends nothing', (await R.p.textContent('#msg')) === 'اكتب شي أولًا.' && posts(R, '/api/text').length === sent, await R.p.textContent('#msg'));
+  await R.ctx.close();
 });
 await T('a11y stuck', async () => {
   const S = await boot({ state: NEW({ foreground: 'other', a11y_stuck: true, keys_everywhere: false, dpad_everywhere: false, typing_service: false }), cfg: { keyAnswer: { ok: false, error: 'a11y_stuck' } } });

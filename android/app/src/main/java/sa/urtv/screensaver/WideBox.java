@@ -133,11 +133,16 @@ final class WideBox {
             col.addView(t, p);
         }
         final ScrollView s = new ScrollView(c);
-        s.setFocusable(false);
-        s.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> { boolean more = v.canScrollVertically(1) || v.canScrollVertically(-1); if (v.isFocusable() != more) v.post(() -> v.setFocusable(more)); });
-        s.setOnFocusChangeListener((v, has) -> v.setBackground(has ? GlassPaint.fill(c, 0, 14, look.focus) : null));   // the D-pad is on the words: seen
+        reading(s, look);
         s.addView(col, new FrameLayout.LayoutParams(-1, -2));
         return s;
+    }
+
+    /** words that may be longer than their place: the D-pad goes on them only when they are, and it is seen there; else the box's first button has the focus (R-1046) */
+    static void reading(ScrollView s, GlassStyle.Look look) {
+        s.setFocusable(false);
+        s.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> { boolean more = v.canScrollVertically(1) || v.canScrollVertically(-1); if (v.isFocusable() != more) v.post(() -> v.setFocusable(more)); });
+        s.setOnFocusChangeListener((v, has) -> v.setBackground(has ? GlassPaint.fill(v.getContext(), 0, 14, look.focus) : null));   // the D-pad is on the words: seen
     }
 
     private static TextView line(Context c, CharSequence s, int sp, int color, String face) {
