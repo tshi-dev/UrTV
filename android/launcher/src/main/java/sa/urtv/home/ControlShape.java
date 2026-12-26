@@ -9,19 +9,18 @@ import java.util.Set;
 
 /**
  * 4.4 «مركز التحكم» as one page (the owner, 26 Dec 2026: «good, but just too much, the sliding»): which block stands where, with no Android in it
- * (tests/ControlShapeRun.java runs it). Four big blocks, then eight small ones under them, all on the screen at once; what this TV has beyond those
- * is on the second page. The person's own order and what they hid are two short lists; the ones of the panel before this page are read too.
+ * (tests/ControlShapeRun.java runs it). Four large blocks, then one line of eight round ones under them, all on the screen at once; what this TV has
+ * beyond those is on the second page. R-1072: the first four places of the person's order are the large ones, so any block can stand in any place. The
+ * order and what they hid are two short lists; the ones of the panel before this page are read too.
  */
 final class ControlShape {
     private ControlShape() { }
 
-    /** the big blocks and the small ones, in the order of the approved picture; what comes after the eighth small one is on the second page */
+    /** the blocks that stand large and the round ones, in the order of the approved picture; what comes after the eighth round one is on the second page */
     static final String[] BIG = {"games", "matches", "saver", "settings"};
     static final String[] SMALL = {"net", "sound", "bluetooth", "sleep", "speed", "city", "tv", "off", "adhan", "mirror", "restart", "apps"};
-    /** small blocks on the first page, and to a line */
-    static final int PLACES = 8, LINE = 4;
-    /** the games' block is this much wider than the other big ones, wherever it stands */
-    static final float WIDE = 1.55f;
+    /** the large places, the round ones on the first page, and to a line */
+    static final int LARGE = 4, PLACES = 8, ROUNDS = 8;
 
     /** the rows of the panel before this page, in the order it had (4.3 to 4.4 beta): saved in that order they were never moved by anybody */
     static final String[] OLD_ROWS = {"net", "sound", "speed", "games", "city", "adhan", "tv", "restart", "apps", "saver", "black"};
@@ -80,26 +79,24 @@ final class ControlShape {
         return out;
     }
 
-    /** the big blocks to show, in order */
-    static List<String> bigs(List<String> order, Set<String> hidden, Collection<String> here) {
+    /** the large blocks to show, in order: what stands in the first LARGE places; one hidden, or one this TV does not have, and the others close up */
+    static List<String> bigs(List<String> order, Set<String> hidden, Collection<String> here) { return shown(order.subList(0, Math.min(LARGE, order.size())), hidden, here); }
+
+    private static List<String> smalls(List<String> order, Set<String> hidden, Collection<String> here) { return shown(order.subList(Math.min(LARGE, order.size()), order.size()), hidden, here); }
+
+    private static List<String> shown(List<String> of, Set<String> hidden, Collection<String> here) {
         List<String> out = new ArrayList<>();
-        for (String k : order) if (big(k) && here.contains(k) && !hidden.contains(k)) out.add(k);
+        for (String k : of) if (here.contains(k) && !hidden.contains(k)) out.add(k);
         return out;
     }
 
-    private static List<String> smalls(List<String> order, Set<String> hidden, Collection<String> here) {
-        List<String> out = new ArrayList<>();
-        for (String k : order) if (!big(k) && here.contains(k) && !hidden.contains(k)) out.add(k);
-        return out;
-    }
-
-    /** the first page's small blocks, at most PLACES: one hidden, or one this TV does not have, and the next one takes its place */
+    /** the first page's round blocks, at most PLACES: one hidden, or one this TV does not have, and the next one takes its place */
     static List<String> first(List<String> order, Set<String> hidden, Collection<String> here) {
         List<String> s = smalls(order, hidden, here);
         return new ArrayList<>(s.subList(0, Math.min(PLACES, s.size())));
     }
 
-    /** the second page: the small blocks after those */
+    /** the second page: the round blocks after those */
     static List<String> rest(List<String> order, Set<String> hidden, Collection<String> here) {
         List<String> s = smalls(order, hidden, here);
         return new ArrayList<>(s.subList(Math.min(PLACES, s.size()), s.size()));
@@ -122,9 +119,9 @@ final class ControlShape {
         return out;
     }
 
-    /** {@code n} blocks as lines of LINE at most, the first the longer: 7 is 4 and 3, 5 is 3 and 2, never one alone under four */
+    /** {@code n} blocks as lines of ROUNDS at most, the first the longer: 9 is 5 and 4, never one alone under eight */
     static int[] lines(int n) {
-        int rows = (n + LINE - 1) / LINE;
+        int rows = (n + ROUNDS - 1) / ROUNDS;
         int[] out = new int[rows];
         for (int i = 0, left = n; i < rows; i++) { out[i] = (left + rows - i - 1) / (rows - i); left -= out[i]; }
         return out;
@@ -145,12 +142,37 @@ final class ControlShape {
         return out;
     }
 
-    /** up or down: the block of the other line (its {start, width} list) whose middle is nearest to this one's */
-    static int near(int[] me, int[][] other) {
-        int best = 0;
+    /**
+     * The large blocks' places, {start, top, width, height} of each in a room of {@code w} x {@code h}, as the approved picture has them: one tall, the wide one
+     * in the middle, and the last two over each other at the end side. Three stand tall with the middle one wide; two share the room; one has all of it.
+     */
+    static int[][] large(int n, int w, int h, int gap) {
+        if (n <= 0) return new int[0][];
+        int[][] at = across(n == 1 ? new float[] {1} : n == 2 ? new float[] {1, 1} : new float[] {488, 704, 488}, w, gap), out = new int[n][];
+        for (int i = 0; i < Math.min(n, 3); i++) out[i] = new int[] {at[i][0], 0, at[i][1], h};
+        if (n == 4) {
+            int upper = Math.round((h - gap) * 300f / 496);
+            out[2] = new int[] {at[2][0], 0, at[2][1], upper};
+            out[3] = new int[] {at[2][0], upper + gap, at[2][1], h - gap - upper};
+        }
+        return out;
+    }
+
+    static final int BEFORE = 0, AFTER = 1, UP = 2, DOWN = 3;
+
+    /**
+     * An arrow from the block {@code me} ({start, top, width, height}): to the side, the nearest one that stands beside it (of two, the one nearer to its middle);
+     * up and down, the nearest line there and in it the block whose middle is nearest. Its number in {@code all}, or -1: nothing there, and nothing wraps.
+     */
+    static int to(int[] me, int[][] all, int dir) {
+        boolean side = dir == BEFORE || dir == AFTER;
+        int a = side ? 0 : 1, b = side ? 1 : 0, best = -1;
         long least = Long.MAX_VALUE;
-        for (int i = 0; i < other.length; i++) {
-            long d = Math.abs((2L * me[0] + me[1]) - (2L * other[i][0] + other[i][1]));
+        for (int i = 0; i < all.length; i++) {
+            int[] o = all[i];
+            int gap = dir == BEFORE || dir == UP ? me[a] - (o[a] + o[a + 2]) : o[a] - (me[a] + me[a + 2]);
+            if (gap < 0 || side && (o[b] >= me[b] + me[b + 2] || me[b] >= o[b] + o[b + 2])) continue;
+            long d = gap * 100_000L + Math.abs((2L * me[b] + me[b + 2]) - (2L * o[b] + o[b + 2]));
             if (d < least) { least = d; best = i; }
         }
         return best;

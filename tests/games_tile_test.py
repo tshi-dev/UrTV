@@ -36,15 +36,21 @@ check("every way that saves the row goes through Dock.putRow, which marks it as 
 check("saved while the person cannot see it (the games off): it keeps its place", "gamesListed(c) ? row : GamesTile.keep(saved(c), row)" in dock)
 check("the default order has it second again", '.remove("dock").remove("dock_exact").remove("games_tile")' in fn(dock, "static void reset("))
 check("taken out on the row as it was found: saved even though the apps did not change", "|| !Dock.gamesPlaced(this)" in fn(main, "private void saveDock("))
-check("OK opens the games as «مركز التحكم» does, behind the same lock", 'GamesTile.is(app.pkg)) card.setOnClickListener(v -> openOurSettings(false, "games"))' in main
+check("OK opens the games as «مركز التحكم» does, behind the same lock", 'GamesTile.is(app.pkg)) card.setOnClickListener(v -> guarded(ParentalPolicy.HOME_GAMES, null, app.label, () -> openOurSettings(false, "games")))' in main
       and '@Override public void openGames() { MainActivity.this.openOurSettings(false, "games"); }' in main)
 apps = fn(main, "private List<App> loadApps(")
 check("in the row where it stands, else with «كل التطبيقات», on the home's grid and in its own page", "if (Dock.gamesHere(this))" in apps and "out.add(gamesApp())" in apps
       and "Dock.gamesHere(this)" in fn(allapps, "private List<Item> items()") and "GamesTile.PKG" in fn(allapps, "private List<Item> items()"))
-art = fn(main, "private App gamesApp()")
-check("its own art in every way of the row: the wide tile with its name, the square, the glass's squircle", "gamesArt(a.label)" in art and "R.drawable.games_square" in art and "GlassArt.appIcon(face" in art
-      and "R.drawable.games_wide" in fn(main, "private Drawable gamesArt(") and (RES / "games_wide.webp").stat().st_size < 90_000 and (RES / "games_square.webp").stat().st_size < 30_000)
+art, shape = fn(main, "private App gamesApp()"), src("GamesArt.java")
+check("its own art in every way of the row: the wide tile with its name, the square, the glass's squircle", "games(wide, a.label, false)" in art and '"games:g" : "games:q"' in art and "games(small, null, false)" in art and "GlassArt.appIcon(d" in fn(main, "private Drawable gamesArt(")
+      and "GamesArt.tile(" in fn(main, "private Drawable gamesArt(") and "R.drawable.games_square : R.drawable.games_wide" in shape and (RES / "games_wide.webp").stat().st_size < 90_000 and (RES / "games_square.webp").stat().st_size < 30_000)
+focus = main.split("card.setOnFocusChangeListener((v, has) -> {\n            if (lit != null)")
+check("R-1072 (the owner: «keep the games a little lowkey»): beside the apps it is quiet, on the picture's plum, less colour and a little darker, going out into the ground; with the focus its full colours fade in over it, in every look",
+      "COLOR = 0xFF2B2440;" in tile and "COLOUR = 0.72f, LIGHT = 0.78f;" in shape and "a.quiet(lit ? 0f : 1f);" in shape and "art.setColorFilter(null);" in shape and "a.lit = square ? games(small, null, true) : games(wide, a.label, true);" in art
+      and len(focus) == 2 and focus[1].index("lit.animate().alpha(has ? 1f : 0f)") == 1 + focus[1][1:].index("lit.animate()") < focus[1].index("if (stage() != null && inDock)") and "setDuration(Motion.move(MainActivity.this))" in focus[1][:200])
+check("R-1072: the control centre's block has the same picture and the same ground", "PLUM = 0xFF2B2440" in src("ControlCenter.java") and "new GamesArt(act, R.drawable.games_wide, PLUM, 0.6f)" in src("ControlCenter.java"))
 maker = (ROOT / "games/art/make_tile.mjs").read_text(encoding="utf-8")
+check("R-1073: the tile asks for «مركز التحكم» as well as for our settings (tests/parental_policy_cases.tsv has the rule), and the games open only behind that question", main.count("openOurSettings(false, \"games\")") == 2 and main.count("ParentalPolicy.HOME_GAMES") == 1)
 check("the people are the games' own drawn ones, in no other picture", "import { PEOPLE } from './people.js';" in maker and "readFile" not in maker)
 show = fn(main, "private void showApps(")
 check("it never fills a row it was taken out of, and «الوضع البسيط» keeps its few apps", "other.remove(GamesTile.PKG);" in show and "if (simpleApps > 0) rest.add(d);" in show)
@@ -53,6 +59,12 @@ check("hidden, it comes back from «المخفية» as an app does", "hiddenFou
 menu = fn(main, "private void showAppMenuNow(")
 check("its menu has what a tile has (move, hide, the star), never an app's details, store, uninstall, icon or lock", all(x in menu for x in
       ("if (!games) o.lock", "if (!games) o.info", "games ? null : AppStore.storeIntent", "!games && AppStore.canUninstall", "!kids && !games && glassWay()")) and "if (s.info != null) icons.addView(info, ip);" in src("AppOptions.java"))
+check("R-1074: the last tile taken out of the row by the star or hidden: the focus is asked of a row that may be empty", menu.count("saveDock(dock, GamesTile.beside(dock, i));") == 2 and "dock.get(" not in menu)
+check("R-1075: the row that shows is filled only as far as the person made it, on the home (every look) and in every other reader", "GamesTile.floor(have, java.util.Arrays.asList(wanted), Dock.gamesPlaced(this), MIN_DOCK)" in show
+      and "GamesTile.floor(row, saved(c), placed, MIN)" in fn(dock, "static List<String> shown("))
+check("R-1076: the hold menu and both editors ask the same two rules (the tile may always come and go, an app keeps the least and the most)", menu.count("GamesTile.mayGo(dock, pkg, MIN_DOCK)") == 2 and "GamesTile.mayCome(dock, pkg, MAX_DOCK)" in menu
+      and "GamesTile.mayGo(row, row.get(i), Dock.MIN)" in fn(arrange, "private void remove(") and "GamesTile.mayGo(row, row.get(at), min)" in src("FavEdit.java") and "GamesTile.is(order.get(at))" in src("AppsEdit.java")
+      and "row.isEmpty() ? null : row.get(at)" in fn(main, "private void leaveEdit()"))
 check("the games turned on or off, or kids mode: the row follows at the next look at the settings", "gearNew |= gamesTurned();" in main and "Dock.gamesHere(this) == gamesShown" in fn(main, "private boolean gamesTurned()"))
 check("«ترتيب المفضلة» has it too, beside the ten", 'apps.put(GamesTile.PKG, S.t("الألعاب"))' in arrange and arrange.count("GamesTile.max(row, Dock.MAX)") == 5)
 check("the computer names it @games: set, hide and show take it", (ROOT / "optimize/dock.sh").read_text(encoding="utf-8").count("^(@games|") == 2 and "apps.put(GamesTile.PKG" in src("DockReceiver.java"))
@@ -69,7 +81,10 @@ with tempfile.TemporaryDirectory() as tmp:
     got = dict(l.split("\t") for l in subprocess.run(["java", "-cp", tmp, "sa.urtv.home.GamesTileRun"], check=True, capture_output=True).stdout.decode("utf-8").splitlines())
 want = {"an update: second, the others in their order": "a,@games,b,c", "an empty row": "@games", "saved with it: where it was left": "a,b,@games,c", "taken out: never again": "a,b,c",
         "read twice": "a,@games,b", "the first app is not on this TV": "b,@games,c", "moved by the person: not touched": "a,b,@games", "saved while it cannot be seen": "b,@games,a",
-        "saved while it cannot be seen, a shorter row": "a,@games", "nothing to keep": "b,a", "ten apps and it": "11 10", "the fewest": "6 5 5"}
+        "saved while it cannot be seen, a shorter row": "a,@games", "nothing to keep": "b,a", "ten apps and it": "11 10", "the fewest": "6 5 5",
+        "R-1074: the row was the tile alone": "null", "R-1074: beside the one that went": "a a b",
+        "R-1075: taken out of four and it: four stay": "4", "R-1075: a favourite went from the TV: filled as before": "5", "R-1075: five and it": "5", "R-1075: the games turned off: the four stay": "4",
+        "R-1075: never an empty row": "5", "R-1075: not saved with it yet, and saved with it there": "6 5", "R-1076: out at the least, an app not": "true false true", "R-1076: in beside ten, an app not": "true false true"}
 for k, v in want.items():
     check(f"games tile: {k}", got.get(k) == v, f"{got.get(k)!r}, wanted {v!r}")
 sys.exit(1 if failed else 0)

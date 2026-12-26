@@ -108,6 +108,26 @@ public final class BackupRun {
         put("odd_adhan", odd.values.get(BackupRule.ADHAN) + " " + BackupRule.decode("{\"urtv_backup\":1,\"adhan\":{\"iqama_sound\":[\"s\",\"chime\"],\"station\":[\"i\",\"3\"]}}").values.get(BackupRule.ADHAN));
     }
 
+    /** R-1077: a home's settings restored on this TV: what is written, as {key=value} */
+    static String home(Map<String, Object> tv, String made) {
+        Map<String, Map<String, ?>> now = new LinkedHashMap<>();
+        now.put(BackupRule.HOME, tv);
+        return String.valueOf(BackupRule.toWrite(BackupRule.changes(now, BackupRule.decode(made)), BackupRule.HOME));
+    }
+
+    static void gamesTile() {
+        String head = "{\"urtv_backup\":1,\"home\":{", old = head + "\"dock\":[\"s\",\"a.b,c.d\"]}}", of439 = head + "\"dock\":[\"s\",\"a.b,c.d\"]},\"unset\":{\"home\":\"hidden\"}}";
+        put("tile_old", home(map("dock", "c.d,@games", "games_tile", true), old) + " " + home(map("dock", "c.d,@games", "games_tile", true), of439));
+        put("tile_old_default", home(map("dock", "c.d,@games", "games_tile", true), head + "},\"unset\":{\"home\":\"dock dock_exact\"}}"));
+        put("tile_old_same_row", home(map("dock", "a.b,c.d", "games_tile", true), old));
+        put("tile_never_saved", home(map("dock", "c.d"), old));
+        Map<String, Map<String, ?>> mine = new LinkedHashMap<>();
+        mine.put(BackupRule.HOME, map("dock", "a.b,c.d", "games_tile", true, "hidden", "@games"));
+        put("tile_taken_out", home(map("dock", "c.d,@games", "games_tile", true), BackupRule.encode(mine, "2026-12-26 22:00", "4.4")));
+        mine.put(BackupRule.HOME, map("dock", "a.b,c.d"));
+        put("tile_updated_only", home(map("dock", "c.d,@games", "games_tile", true), BackupRule.encode(mine, "2026-12-26 22:00", "4.4")));
+    }
+
     static Map<String, Object> map(Object... kv) {
         Map<String, Object> m = new LinkedHashMap<>();
         for (int i = 0; i + 1 < kv.length; i += 2) m.put((String) kv[i], kv[i + 1]);
@@ -211,6 +231,7 @@ public final class BackupRun {
 
         later(all);
         unset(args.length > 1 ? args[1] : null);
+        gamesTile();
 
         // the screensaver's copy format, both ways
         String copy = BackupRule.toCopy(BackupRule.toWrite(ch, BackupRule.SAVER));
