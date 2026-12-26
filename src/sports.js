@@ -1100,7 +1100,8 @@ function fsLive(live, many){
   FS.lvN = n; FS.lvI = n ? (at < 0 ? FS.lvI || 0 : Math.floor(at / many)) % n : 0;
   const l = live.slice(FS.lvI * many, FS.lvI * many + many);
   FS.lvNext = n > 1 ? live[(FS.lvI + 1) % n * many].idEvent : '';
-  FS.lvId = FS.lvId && l[0].idEvent;
+  FS.lvOn = l.length ? l[0].idEvent : '';
+  FS.lvId = FS.lvId && FS.lvOn;
   return l;
 }
 function fsTurnOn(again){
@@ -1132,7 +1133,7 @@ function fsRender(){
   const all = fbGames().filter(x => !used.has(x.idEvent)), take = l => { l.forEach(x => used.add(x.idEvent)); return l; }, ahead = x => !fbDone(x, now) && (fbKick(x) > now || timeTbd(x));
   const live = all.filter(x => fbLive(x, now)).sort((a, b) => (fbMine(b) - fbMine(a)) || fsRank(a) - fsRank(b) || fsTurn(a, b));
   // beside it: live now; none: the next game of each other followed club, else what is left of today
-  if(no('lv') || !live.length) FS.lvN = 0, FS.lvNext = FS.lvId = FS.lvWas = '';
+  if(no('lv') || !live.length) FS.lvN = 0, FS.lvNext = FS.lvId = FS.lvWas = FS.lvOn = '';
   let lv = null, l = no('lv') || !live.length ? [] : fsLive(live, fsDots() && !no('tb') ? 1 : many);
   take(live);
   if(no('lv')) lv = null;
@@ -1231,6 +1232,7 @@ const fsMenu = () => fsOffer().map(id => id + ',' + encodeURIComponent(lgName(id
 // the table: the archive's file of the league the person chose, else of the game's league, else of the club's other leagues (three at most), kept for a start with no network
 async function fsLoad(){
   let got = null;
+  clearTimeout(FS.lostT);
   const ask = FS.ask = (FS.ask || 0) + 1;   // R-1135: a league chosen while another one's file is still on its way: the late answer is not for it any more
   if(FS.hide.split(',').includes('tb')) return fsRender();   // hidden: nothing is asked for it
   const own = fsChosen();
@@ -1238,8 +1240,10 @@ async function fsLoad(){
     const j = await archLoad('sports/' + id + '.json').catch(() => null), mine = r => fbFollowed(r.id), groups = j && j.cup && j.cup.phase && j.cup.phase.groups || [];
     const rows = ((j && j.table && j.table.length ? j.table : groups.find(g => g.some(mine))) || []).filter(r => r && /^\d+$/.test(String(r.id)));
     if(ask !== FS.ask) return;
+    const lost = !j && (ARCH_C[archUrl('sports/' + id + '.json')] || {}).lost;
+    if(lost){ clearTimeout(FS.lostT); FS.lostT = setTimeout(fsAgain, 61000); }   // R-1140: the file did not come at all (the network): asked for again after a minute (archLoad lets it), and nothing is said of its table
     if(!rows.some(r => +r.p > 0)){   // R-1136: the league the person chose has no table: said there; the one kept of it stays
-      if(id !== own) continue;
+      if(id !== own || lost && !(FS.tab && FS.tab.id === own)) continue;
       if(!FS.tab || FS.tab.id !== own) FS.tab = {id, at: Date.now(), rows: []};
       return fsRender();
     }
@@ -1250,6 +1254,7 @@ async function fsLoad(){
   if(got){ FS.tab = got; try{ localStorage.setItem('fsTab', JSON.stringify(got)); }catch(e){} }
   fsRender();
 }
+const fsAgain = () => { if(document.hidden) FS.lostT = setTimeout(fsAgain, 61000); else fsLoad(); };
 function fsMark(){ ['mt', 'lv', 'tb', 'pk'].forEach(k => { const b = document.getElementById('fs-' + k); if(b) b.classList.toggle('f', FS.focus === k); }); }
 // called by the launcher: the cards' room (px of 1080), the card with the focus, each card's place and its words for the screen reader, what OK on it opens
 function fsBox(top, end, hide, lg){
@@ -1258,7 +1263,9 @@ function fsBox(top, end, hide, lg){
   if(was !== FS.hide + '|' + FS.lg){ try{ localStorage.setItem('fsSet', JSON.stringify({h: FS.hide, l: FS.lg})); }catch(e){} if(MATCHES_LOADED) fsLoad(); }
   document.getElementById('fs').classList.add('on');
   FS.top = Math.max(160, Math.min(260, +top || 176)); FS.end = Math.max(FS.top + 420, Math.min(740, +end || 716)); fsRender(); return fsRects(); }
-function fsFocus(k){ const was = FS.focus; FS.focus = String(k || ''); fsMark(); if(was !== FS.focus && [was, FS.focus].includes('lv')) fsTurnOn(true); return fsRects(); }
+function fsFocus(k){ const was = FS.focus; FS.focus = String(k || ''); fsMark();
+  if(FS.focus === 'lv' && was !== 'lv' && FS.lvOn) FS.lvId = FS.lvWas = FS.lvOn;   // R-1141: the game that is seen stays under the focus, also before the first turn
+  if(was !== FS.focus && [was, FS.focus].includes('lv')) fsTurnOn(true); return fsRects(); }
 function fsRects(){
   const m = document.getElementById('fs-mt');
   return ['mt', 'lv', 'tb', 'pk'].map(k => { const b = document.getElementById('fs-' + k);

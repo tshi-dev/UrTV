@@ -21,13 +21,13 @@ const row = (id, pts) => ({ id, n: NAMES[id], ar: '', p: 16, w: 1, d: 1, l: 1, g
 const NEXT = 14 / 60 + 2;   // 20:00, 2:14 away
 
 const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
-async function open(events, { teams = IT, hash = '&sport=1', en = false, size = [1920, 1080], table = TABLE, offline = false, crests = true, wait = true, js = true, flow = false, slow = 0, soft = false, leagues = 'Saudi-Arabian Pro League', set = null } = {}) {
+async function open(events, { teams = IT, hash = '&sport=1', en = false, size = [1920, 1080], table = TABLE, offline = false, crests = true, wait = true, js = true, flow = false, slow = 0, soft = false, gone = null, leagues = 'Saudi-Arabian Pro League', set = null } = {}) {
   const c = await browser.newContext({ viewport: { width: size[0], height: size[1] }, timezoneId: 'Asia/Riyadh' }), errors = [], asked = [], sent = [];
   await c.route(/^https?:/, async r => {
     const u = decodeURI(r.request().url()), h = { 'Access-Control-Allow-Origin': '*' }, file = /\/master\/dist\/(sports(?:-en)?\.js)$/.exec(u);
     if (file) { sent.push(file[1]); return js === true ? r.fulfill({ path: path.join(ROOT, 'dist', file[1]), headers: h }) : js ? r.fulfill({ body: js, headers: h }) : r.abort(); }
     asked.push(u);
-    if (offline) return r.abort();
+    if (offline || gone && gone.on && /sports\/\d+\.json/.test(u)) return r.abort();
     if (/saudi-arabian-pro-league\.json/.test(u)) return r.fulfill({ json: { id: '4668', league: 'Saudi-Arabian Pro League', updated: new Date(NOW - 60000).toISOString(), events }, headers: h });
     if (/english-premier-league\.json/.test(u)) return r.fulfill({ json: { id: '4328', league: 'English Premier League', updated: new Date(NOW - 60000).toISOString(), events: [{ ...events[0], idEvent: '9', idLeague: '4328', strLeague: 'English Premier League', idHomeTeam: '133604', idAwayTeam: '133610', strHomeTeam: 'Arsenal', strAwayTeam: 'Chelsea' }] }, headers: h });
     if (/sports\/4668\.json/.test(u) && table) return r.fulfill({ json: table, headers: h });
@@ -183,6 +183,14 @@ for (const en of [false, true]) {   // R-1132 «مباشر الحين»: three g
   const { p: w, c: z } = await open(ev, { flow: true, en, teams: AH, hash: '&sport=1&glass=1' }), m = await w.evaluate(() => { fsBox(176, 716, 'tb', ''); return [document.querySelectorAll('#fs-lv .fsr').length, document.querySelectorAll('.dots').length]; });
   check(`…${L}: the table hidden: the three together, a list, with no dots`, m[0] === 3 && m[1] === 0, JSON.stringify(m)); await z.close();
 }
+for (const many of [1, 2]) {   // R-1141 the focus comes before the first turn, and then a followed club's game begins: it would be the first, but the one under the focus stays
+  const ev = [g('4', AH, '136200', -.4, { ...LIVE(2, 0, 18), strAwayTeam: 'Al-Hazem' }), g('1', IT, TA, .5), g('2', NS, FA, -1.2, LIVE(1, 2, 67)), g('3', H, '139080', -.5, { ...LIVE(0, 0, 20), strAwayTeam: 'Al-Khaleej' })].slice(0, many + 2), { p, c, errors } = await open(ev, { flow: true, teams: AH + ',' + IT, hash: '&sport=1&glass=1' });
+  const see = () => p.evaluate(() => [fsOpen('lv'), document.querySelector('#fs-lv .fsr').innerText.replace(/\s+/g, ' ').trim(), document.querySelectorAll('#fs-lv .dots i:not(.on)').length + document.querySelectorAll('#fs-lv .dots b').length]);
+  await p.evaluate(() => { fsBox(176, 716); FS.lvId = ''; FS.lvI = 0; fsRender(); fsFocus('lv'); }); const a = await see();
+  await p.evaluate(() => { Object.values(LEAGUE_DATA).forEach(d => (d.events || []).forEach(e => { if (e.idEvent === '1') Object.assign(e, { strStatus: '1H', intHomeScore: '0', intAwayScore: '0', strProgress: '1', strTimestamp: new Date(Date.now() - 60000).toISOString().slice(0, 19) }); })); fsRender(); }); const b = await see(), first = await p.evaluate(() => { const at = FS.lvNext; return [FS.lvN, at]; });
+  await p.evaluate(() => fsFocus('')); for (let i = 0; i < 9; i++) await p.clock.runFor(1000); const d = await see();
+  check(`R-1141 ${many} live, the focus on the card, a followed club's game begins: the game under the focus stays and OK opens it; it turns after the focus has left`, a[0] === b[0] && a[1] === b[1] && first[0] === many + 1 && d[0] !== a[0] && !errors.length, JSON.stringify([a, b, first, d, errors])); await c.close();
+}
 {   // R-1137 a large crest that did not come: the small one stays, and the large one is asked for again a minute later, not before
   const { p, c, asked } = await open(GAMES, { flow: true, soft: true }), n = () => asked.filter(u => /badge\/136018\.png\/small/.test(u)).length, a = n();
   await p.clock.runFor(45000); await p.waitForTimeout(300); const b = n(); await p.clock.runFor(40000); await p.waitForTimeout(400); const d = n();
@@ -222,6 +230,13 @@ for (const en of [false, true]) {   // R-1132 «مباشر الحين»: three g
   check('R-1135 two leagues chosen one after the other, the first one\'s file late: the table is the last one\'s', slv.open.tb === 'league:4668' && slv.me.length === 1, JSON.stringify(slv.tb)); await slc.close();
   const { p: z, c: zc, errors: ze } = await open(MANY, { leagues: LG, table: null, set: { h: '', l: '4668' } }), zv = await look(z);
   check('R-1136 the league that was chosen has no table: its name and one line, the card stays and OK opens the league', /دوري روشن/.test(zv.tb) && /الترتيب غير متاح الآن/.test(zv.tb) && zv.open.tb === 'league:4668' && /غير متاح/.test(zv.say.tb) && !zv.bad.length && !ze.length, JSON.stringify([zv, ze])); await zc.close();
+  // R-1140 a league whose file did not come at all is no league without a table: the table that was there stays, nothing is said, and it is asked for again after a minute
+  const net = { on: false }, { p: y, c: yc, errors: ye, asked: ya } = await open(MANY, { leagues: LG, flow: true, gone: net }), count = () => ya.filter(u => /sports\/4328\.json/.test(u)).length, run = async s => { for (let i = 0; i < s; i++) await y.clock.runFor(1000); await y.waitForTimeout(400); };
+  net.on = true; await say(y, '', '4328'); const y1 = await look(y), n1 = count(); await run(45); const n2 = count(); net.on = false; await run(20); const y2 = await look(y), n3 = count(); await run(130); const n4 = count();
+  check('R-1140 the chosen league\'s file did not come: no «no table» line, the table that was there stays with its own name', !/غير متاح/.test(y1.tb) && y1.open.tb === 'league:4668' && y1.me.length === 1 && !y1.bad.length, JSON.stringify(y1));
+  check('…asked for again after a minute and not before, then the league is there, and no more is asked', n1 > 0 && n2 === n1 && n3 > n2 && n4 === n3 && y2.open.tb === 'league:4328' && y2.tb.includes(menu[1][1]) && !ye.length, JSON.stringify([n1, n2, n3, n4, y2.tb, ye])); await yc.close();
+  const { p: x, c: xc, asked: xa } = await open(MANY, { leagues: LG, table: null, flow: true, set: { h: '', l: '4668' } }), x1 = xa.filter(u => /sports\/4668\.json/.test(u)).length; for (let i = 0; i < 130; i++) await x.clock.runFor(1000); await x.waitForTimeout(300);
+  check('…a file that is not there (404) says its line and is not asked for each minute', /غير متاح/.test((await look(x)).tb) && x1 > 0 && xa.filter(u => /sports\/4668\.json/.test(u)).length === x1, JSON.stringify([x1, xa.filter(u => /sports\/4668/.test(u)).length])); await xc.close();
   const k = await open(MANY, { set: { h: 'tb', l: '' } }), kv = await look(k.p);
   check('…kept: right from the first drawing, before the launcher has said it, and no table is asked for', !kv.tb && !!kv.lv && !k.asked.some(u => /sports\/\d+\.json/.test(u)), JSON.stringify([kv, k.asked])); await k.c.close();
   const old = await open(MANY, { hash: '', set: { h: 'lv,tb', l: '4328' } });
