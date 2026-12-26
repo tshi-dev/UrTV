@@ -82,7 +82,7 @@ final class SetupMeasure {
     SetupEngine.Result measure(String label, boolean restartAllowed) throws IOException { return measure(label, restartAllowed, false); }
 
     /** 4.4: quick: the run's default reading (no restart asked for), said as such; restartAllowed false then */
-    static final String QUICK = "نقيس الذاكرة الآن قراءةً سريعة، " + NO_RESTART + " (القياس الكامل يعيد تشغيل التلفزيون، وما نحتاجه هنا).";
+    static final String QUICK = "نشوف ذاكرة تلفزيونك، لحظات.";   // R-1041: this line stands on the page for about 25 s in every setup
 
     SetupEngine.Result measure(String label, boolean restartAllowed, boolean quick) throws IOException {
         if (label.startsWith("before") && hasRow(store.get(SUMMARY), "before")) return done("القياس قبل الإعداد موجود من قبل: أبقيناه.");
@@ -158,7 +158,7 @@ final class SetupMeasure {
         store.put(KINDS, k.toString());
         String row = row(label, text);
         String[] c = row.split("\\|");
-        return done("قِسنا الذاكرة " + (label.startsWith("before") ? "قبل" : "بعد") + " الإعداد" + (restarted ? " بعد إعادة التشغيل" : " (" + NO_RESTART + ")") + ": " + c[2].trim() + " ميغابايت فاضية.");
+        return new SetupEngine.Result(SetupEngine.Status.DONE, "قِسنا الذاكرة " + (label.startsWith("before") ? "قبل" : "بعد") + " الإعداد" + (restarted ? " بعد إعادة التشغيل" : " (" + NO_RESTART + ")") + ": " + c[2].trim() + " ميغابايت فاضية.");
     }
 
     /** The line with each heavy command (dumpsys, top, pm, device_config) under toybox's timeout: killed after COMMAND_LIMIT_S, the rest goes on. */

@@ -574,6 +574,8 @@ final class SetupRunner {
     }
 
     static SetupEngine.Result report(Context c) throws IOException {
+        c.out.line(SetupEngine.HOME_KEY_TRY);   // R-1041: the report presses Home over the TV's settings; said first, long enough to be read
+        c.host.sleep(SetupEngine.HOME_KEY_SAID_MS);
         String text = new SetupReport(c.shell, c.store).build(c.host.appVersion(), c.host.now());
         return new SetupEngine.Result(SetupEngine.Status.DONE, shareUrl(text) != null ? "كتبنا تقرير الإعداد (بلا أي معلومة شخصية)؛ تقدر ترسله للمطوّر من رمز QR إن أردت."
             : "كتبنا تقرير الإعداد (بلا أي معلومة شخصية).");

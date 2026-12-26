@@ -1168,7 +1168,7 @@ public class MainActivity extends Activity {
             @Override public void place(int at) { openCards(at); }
             @Override public void hold(View v) { holdCard(v); }
             @Override public void changed() { if (!isDestroyed()) wireFocus(); }   // the cards come after onResume's own wiring (their address is read on a thread): the new ones had no ▲ of theirs
-            @Override public void landed() { upGo(); }
+            @Override public void landed() { clockByCards(); upGo(); }
         });
         homeCard.football(new FootballFocus.Host() {   // «المظهر ← الواجهة ← كرة القدم» (docs/PROPOSALS-NOV2.md §1)
             @Override public int headerBottom() {
@@ -6037,6 +6037,13 @@ public class MainActivity extends Activity {
         if (tv == null) return;
         tv.tick(clock.getText(), cleanShown || cfg == null ? null : greetingLine.now(cfg));
         if (resumed) homeCard.minute();
+    }
+
+    /** R-1042: where the cards are is known only once their address was read (on a thread): the big clock's rule is asked again then, not at the next minute */
+    private void clockByCards() {
+        if (isDestroyed() || lastCfg == null || stage() != null || !"glass".equals(lastCfg.homeClock)) return;
+        ampm.setVisibility(lastCfg.clock24() ? View.GONE : View.VISIBLE);   // as the minute does before it (updateClock): the big clock hides it, the small one needs it
+        sceneTick(lastCfg);
     }
 
     private void sceneTick(ConfigSnapshot cfg) {

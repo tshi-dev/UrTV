@@ -322,6 +322,7 @@ public class MarketsActivity extends Activity {
 
         scroll = new ScrollView(this);
         scroll.setVerticalScrollBarEnabled(false);
+        scroll.setFocusable(false);   // R-1048: under an empty wallet DOWN gave the focus to the scroll itself, and no button was marked
         scroll.setClipToPadding(false);
         content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
@@ -520,6 +521,15 @@ public class MarketsActivity extends Activity {
         View below = actions.getChildCount() > 0 ? actions.getChildAt(0) : first;
         fxBtn.setNextFocusDownId(k == 3 && below != null ? below.getId() : View.NO_ID);
         fxBtn.setNextFocusUpId(k == 3 ? fxBtn.getId() : View.NO_ID);
+        // R-1043: at the end of the row the arrow stays; with nothing beside it Android looked further and jumped down into the list
+        endOfRow(fxBtn, ctl);
+        endOfRow(tabViews.get(tabViews.size() - 1), actions);
+    }
+
+    /** the arrow that goes on in reading order: to the first button beside the row's last word, else it stays */
+    private static void endOfRow(View last, ViewGroup beside) {
+        int to = beside.getChildCount() > 0 ? beside.getChildAt(0).getId() : last.getId();
+        if (Dir.rtl()) last.setNextFocusLeftId(to); else last.setNextFocusRightId(to);
     }
 
     private void paintTabs() {
@@ -1095,10 +1105,6 @@ public class MarketsActivity extends Activity {
         ctl.addView(hideBtn, new LinearLayout.LayoutParams(-2, -2));
         actions.addView(button(S.t("أضف سهمًا"), false, v -> pick()), buttonParams(0));
         actions.addView(button(S.t("خيارات محفظتي"), false, v -> options()), buttonParams(12));
-        // the tabs reach the buttons with the arrow that goes on in reading order
-        TextView last = tabViews.get(2);
-        View firstButton = actions.getChildAt(0);
-        if (Dir.rtl()) last.setNextFocusLeftId(firstButton.getId()); else last.setNextFocusRightId(firstButton.getId());
 
         List<Holdings.Holding> all = Portfolio.load(this);
         if (all.isEmpty()) {
@@ -1488,9 +1494,10 @@ public class MarketsActivity extends Activity {
         Runnable paint = () -> {
             for (int i = 0; i < 2; i++) {
                 shown[i].setText(MarketData.show(values[i].toString(), Digits.latin()) + (i == field[0] ? "|" : ""));
-                boxes[i].setBackground(i == field[0] ? GlassPaint.focused(this, look, 14) : GlassPaint.panel(this, look, 14));
-                ((TextView) ((LinearLayout) boxes[i]).getChildAt(0)).setTextColor(i == field[0] ? look.onFocusSub : DIM);
-                shown[i].setTextColor(i == field[0] ? look.onFocus : TEXT);
+                boolean here = boxes[i].hasFocus();   // R-1048: the value being typed is the lighter block; the solid one is only where the remote stands
+                boxes[i].setBackground(here ? GlassPaint.focused(this, look, 14) : i == field[0] ? GlassPaint.fill(this, GlassStyle.chosen(look), 14, 0) : GlassPaint.panel(this, look, 14));
+                ((TextView) ((LinearLayout) boxes[i]).getChildAt(0)).setTextColor(here ? look.onFocusSub : i == field[0] ? TEXT : DIM);
+                shown[i].setTextColor(here ? look.onFocus : TEXT);
             }
         };
         for (int i = 0; i < 2; i++) {
@@ -1546,7 +1553,6 @@ public class MarketsActivity extends Activity {
             redraw();
             scroll.post(() -> focusHolding(code));   // after redraw's own scroll: the new holding's row, else «أضف سهمًا» (it landed on «أخفِ المبالغ», step 27)
         });
-        save.setBackground(GlassPaint.focused(this, look, ACCENT, 14));
         half[0].addView(save, gap(16));
         half[0].addView(button(S.t("أسهل من الجوال"), false, v -> { d.dismiss(); fromPhone(); }), gap(12));
         // the remote's digits type too; ◀▶ on the fields' row moves between them; OK on the pad presses a key
@@ -1565,7 +1571,7 @@ public class MarketsActivity extends Activity {
         for (int i = 0; i < 2; i++) {
             final int k = i;
             boxes[i].setFocusable(true);
-            boxes[i].setOnFocusChangeListener((v, has) -> { if (has) { field[0] = k; paint.run(); } });
+            boxes[i].setOnFocusChangeListener((v, has) -> { if (has) field[0] = k; paint.run(); });
         }
         paint.run();
         d.show();

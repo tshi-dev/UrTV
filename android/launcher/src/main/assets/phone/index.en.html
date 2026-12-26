@@ -600,7 +600,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 		var na = s.next_adhan;
 		var nx = $('nextA'); nx.textContent = na && na.prayer ? '' : 'We don’t know the next adhan time yet.';
 		if (na && na.prayer) {
-			var at = typeof na.in_seconds === 'number' ? new Date(Date.now() + na.in_seconds * 1000) : null;
+			var at = typeof na.in_seconds === 'number' ? new Date(Math.round(Date.now() / 6e4 + na.in_seconds / 60) * 6e4) : null;
 			nx.appendChild(el('span', 'big', na.prayer + (at ? ' ' + at.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '')));
 			if (at) nx.appendChild(el('span', 'gl', 'In ' + dur(na.in_seconds)));
 		}
@@ -720,7 +720,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 		b.onclick = function () { txtMode = b.getAttribute('data-mode'); drawModes(); try { localStorage.setItem('urtvTxtMode', txtMode); } catch (e) { } };
 	});
 	function sendText(search) {
-		var t = $('txt').value; if (!t.trim()) return;
+		var t = $('txt').value; if (!t.trim()) { toast('Type something first.'); $('txt').focus(); return; }
 		var body = { text: t, mode: txtMode }; if (search === true) body.search = true;
 		var due = $('dd').value && $('tt').value ? new Date($('dd').value + 'T' + $('tt').value).getTime() : 0;
 		if (due > Date.now()) body = { text: t, due: due };

@@ -51,6 +51,8 @@ final class SetupTweaks {
 
     /** Our two apps, compiled ahead of time by apply (journaled as compiled_<package>), back to «as installed» by restore. */
     static final String[] OURS = {"sa.urtv.home", "sa.urtv.screensaver"};
+    /** R-1041: on the page of every setup, so in a person's words, no megabytes */
+    static final String ENOUGH_SPACE = "المساحة في تلفزيونك تكفي.", LOW_SPACE = "المساحة قليلة، فنظّفنا الملفات المؤقتة.";
     /** one of OURS in the person's words (R-1005: the page showed the package's name) */
     private static String named(String p) { return p.equals(OURS[1]) ? "شاشة التوقف" : "تلفزيونك"; }
 
@@ -232,9 +234,9 @@ final class SetupTweaks {
             room = a >= 1048576;
             if (a < 1048576 || a * 10 < t) {
                 cmds.add("pm trim-caches 999G");
-                out.line("مساحة التخزين قليلة (" + (a / 1024) + " ميغابايت فاضية من " + (t / 1024) + "): نظّفنا الملفات المؤقتة للتطبيقات.");
+                out.line(LOW_SPACE);
             } else {
-                out.line("مساحة التخزين تكفي (" + (a / 1024) + " ميغابايت فاضية من " + (t / 1024) + "): تركنا الملفات المؤقتة للتطبيقات.");
+                out.line(ENOUGH_SPACE);
             }
         } else {
             out.line("لم يقل التلفزيون مساحة التخزين، فتركنا الملفات المؤقتة للتطبيقات.");

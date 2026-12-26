@@ -64,4 +64,8 @@ with tempfile.TemporaryDirectory() as tmp:
             n, res = line.rsplit("\t", 1)
             check(n, res == "ok")
         check("every case ran", len(out.splitlines()) == 8, len(out.splitlines()))
+main = (H / "MainActivity.java").read_text(encoding="utf-8")
+by = main[main.index("private void clockByCards() {"):].split("\n    }\n")[0]
+check("R-1042: the rule is asked again when the cards' place is known (HomeCard.landed), so a new layout's box never lies on the big clock until the next minute",
+      "public void landed() { clockByCards(); upGo(); }" in main and "sceneTick(lastCfg);" in by and "ampm.setVisibility(lastCfg.clock24() ? View.GONE : View.VISIBLE);" in by.split("sceneTick(lastCfg);")[0] and "stage() != null" in by and '"glass".equals(lastCfg.homeClock)' in by)
 sys.exit(1 if failed else 0)
