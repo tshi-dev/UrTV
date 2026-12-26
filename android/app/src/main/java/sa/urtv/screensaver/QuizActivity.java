@@ -99,7 +99,8 @@ public class QuizActivity extends GameActivity {
     private boolean catOffered(String key) { return QuizPick.offered(bank, key, levelValue(), kids, wanted()); }
     @Override protected GameChips lobbyChips() { return chips; }
     @Override protected String[] phoneHidden() { return new String[] {"who", "sides", "time"}; }
-    @Override protected void onRows(GameChips c) { c.hide("sides", c.picked("who") == 0); }
+    @Override protected void onRows(GameChips c) { c.hide("sides", c.picked("who") == 0, S.t("لاعب واحد")); }
+    @Override protected String phoneWhy(String key) { return key.equals("who") ? S.t("كل واحد بجواله") : key.equals("time") ? S.t("%s ثانية لكل سؤال", num(QuizRoom.QUESTION_MS / 1000)) : super.phoneWhy(key); }
     /** what can be offered now: a category with enough questions for the level, and at most four teams */
     private void offers() {
         for (int i = 0; i < cats.length; i++) chips.setOff("cat", i, !catOffered(cats[i][0]));

@@ -11,7 +11,11 @@ import java.util.List;
 final class GameChips {
     static final class Row {
         final String key, label; final String[] opts; final int def; int picked; boolean[] off; boolean hidden;
-        Row(String key, String label, String[] opts, int def) { this.key = key; this.label = label; this.opts = opts; this.def = def; this.picked = def; this.off = new boolean[opts.length]; }
+        /** what its place says while the row is hidden; null: the place goes too */
+        String why;
+        /** the chips from here on are not drawn: this way of playing never has them (`offer`) */
+        int end;
+        Row(String key, String label, String[] opts, int def) { this.key = key; this.label = label; this.opts = opts; this.def = def; this.picked = def; this.off = new boolean[opts.length]; this.end = opts.length; }
     }
 
     final List<Row> rows = new ArrayList<>();
@@ -29,9 +33,20 @@ final class GameChips {
     /** the row `key` moves to the top: «كيف تلعبون؟» is the first thing a game asks (the save is keyed, so the order does not matter to it) */
     GameChips first(String key) { Row r = get(key); if (r != null && rows.indexOf(r) > 0) { rows.remove(r); rows.add(0, r); } row = rows.size(); return this; }
     /** a row that does not apply now is not drawn and the focus passes over it (the number of players while the phones decide it) */
-    void hide(String key, boolean hidden) { Row r = get(key); if (r != null) r.hidden = hidden; }
-    /** the rows that are drawn, by index */
+    void hide(String key, boolean hidden) { hide(key, hidden, null); }
+    /** the same, and its place stays: `why` stands there in a few words, so no other row moves or changes its size (R-1052) */
+    void hide(String key, boolean hidden, String why) { Row r = get(key); if (r != null) { r.hidden = hidden; r.why = why; } }
+    /** the rows that can be used now, by index */
     List<Integer> shown() { List<Integer> v = new ArrayList<>(); for (int i = 0; i < rows.size(); i++) if (!rows.get(i).hidden) v.add(i); return v; }
+    /**
+     * The page's places from the top, each with the row that stands there now, by index: a row in use, or a hidden one with its `why`. As many whatever is picked, so the page's
+     * measure comes from here and never from `shown` (of two rows that take turns in one place, «المقاطع» and «لكل فريق», one is always hidden without a `why`).
+     */
+    List<Integer> places() {
+        List<Integer> v = new ArrayList<>();
+        for (int i = 0; i < rows.size(); i++) { Row r = rows.get(i); if (!r.hidden || r.why != null) v.add(i); }
+        return v;
+    }
     /** the next drawn row from `from` in the direction `d` (the start button, `rows.size()`, is always there), or `from` when there is none */
     private int step(int from, int d) {
         for (int i = from + d; i >= 0 && i <= rows.size(); i += d) if (i == rows.size() || !rows.get(i).hidden) return i;
@@ -55,7 +70,7 @@ final class GameChips {
         if (help) return false;
         if (onButton()) { int b = names ? Math.max(0, Math.min(1, btn + dx)) : 0; if (b == btn) return false; btn = b; return true; }
         if (dx == 0) return false;
-        int to = Math.max(0, Math.min(rows.get(row).opts.length - 1, col + dx));
+        int to = Math.max(0, Math.min(rows.get(row).end - 1, col + dx));
         if (to == col) return false;
         col = to;
         return true;
@@ -76,6 +91,14 @@ final class GameChips {
         if (r == null || i < 0 || i >= r.opts.length) return;
         r.off[i] = off;
         if (off && r.picked == i) for (int k = 0; k < r.opts.length; k++) if (!r.off[k]) { r.picked = k; break; }
+    }
+
+    /** the row offers its chips `from` to `to` in this way of playing: the ones after `to` are not drawn (the ones before it stand dashed, so no chip changes its place) */
+    void offer(String key, int from, int to) {
+        Row r = get(key); if (r == null) return;
+        for (int i = Math.max(0, from); i <= to; i++) setOff(key, i, false);   // first what there is, so a picked chip that goes has one to fall back to
+        for (int i = 0; i < r.opts.length; i++) if (i < from || i > to) setOff(key, i, true);
+        r.end = Math.max(1, Math.min(r.opts.length, to + 1));
     }
 
     /** "key=index;key=index": only the keys, never a name or a score */

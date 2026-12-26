@@ -20,13 +20,14 @@ A switch beside the page's title: ▲ from the games reaches it, it is never the
 
 ## The games page (`QuizGamesActivity`)
 - The big scene of the game in focus (its people, name, one line, «ابدأ», how many play and with what), then one row of cards. Five are whole; the row moves with the focus. It takes any number of games. Which games show is `GameRegistry` and the release file, as before.
+- From one game to the next (`GameShelf`, pure Java; R-1054): the choice is made at the press; the row glides, the card grows by a tenth, and the scene's people and words cross over with a short slide, 260 ms on the curve of `Motion`. The box, the wall and the band stand still. A press in the middle starts from where everything is; a held key changes the coming scene in its place. Nothing moves where `GameScene.moves` is false.
 - How many play comes from `GameRegistry.players`; the test compares it with each game's own room.
 - **The banner's place** is beside the title, `SLOT_W` x `SLOT_H` = 800 x 128 on the 1920 x 1080 design. `banner(view, open)` fills it; `banner(null, null)` empties it, and then it takes no room and no focus. Takka's small banner stands there (docs/ADS.md).
 
 ## The kit's own pages (`GameActivity`)
 - The setup, the names and their keyboard, the pause card and the hand-over have one ground: the game's colours from the games list (`page`), stars, the sadu band, and two of the game's people (`company`). The simple look is one flat colour with the same words in the same places.
 - **The character beside the name** (`GameFaces`, R-927): on the names' page each team's or player's character stands in its own colour beside the name. ◀ ▶ go to it and OK opens «اختر شخصيتك»: the 32 in four rows of eight, the one in focus large beside them, and under them its own skin and the six tones a phone offers (none for an animal or the computer). OK takes a character and goes down to the tones, OK on a tone closes; Back closes at any time. One that another side chose is dim. Nobody has to: a side that chose nothing keeps the one of the list (`GamePeople.cast`). It is the first character of its team in every game on the remote, and it is kept and forgotten with the name (`GamePrefs.faces`). Not in the two games about the Quran (`facesOn`), nor in the simple look, which draws no people.
-- Setup rows are 96 down to 66 px high; eight fit above «ابدأ», more scroll. A row wider than the page slides with the focus and shows an arrow where more waits. The focus is a white ring with a dark gap; what is picked is saffron.
+- Setup rows are 96 down to 66 px high; nine fit above «ابدأ», more scroll. A row wider than the page slides with the focus and shows an arrow where more waits. The focus is a white ring with a dark gap; what is picked is saffron.
 
 ## «الأسرع» (`QuizActivity`, `assets/quiz/play.html`)
 - One blue ground (its colour in the games list) for the question, the answer, the points and the end; the room is the tent. The question is the biggest thing on the screen, on a white card; the answers are dark tiles with a letter, the right one turns saffron with a check.

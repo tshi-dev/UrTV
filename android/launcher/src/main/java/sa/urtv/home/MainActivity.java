@@ -1191,6 +1191,7 @@ public class MainActivity extends Activity {
                 guarded(ParentalPolicy.WIDGET_MATCHES, null, S.t("المباريات"), () -> launch(games));   // our own page: no app of the lists
             }
             @Override public void changed() { if (!isDestroyed()) wireFocus(); }
+            @Override public void hold() { openCards(0); }   // R-1062: «بطاقاتك» says that they show in the other looks
         });
         hero.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> homeCard.fit());
         if (BuildConfig.DEBUG) LayoutProbe.reset();
@@ -2194,6 +2195,12 @@ public class MainActivity extends Activity {
             for (int x = 0; x < gw; x++) { edge[k++] = glyph.getPixel(x, 0); edge[k++] = glyph.getPixel(x, gh - 1); }
             for (int y = 0; y < gh; y++) { edge[k++] = glyph.getPixel(0, y); edge[k++] = glyph.getPixel(gw - 1, y); }
             int bg = TileArt.edgeColour(edge);
+            if (bg != 0) {   // R-1061: separate pieces that reach the edge: its colour would swallow them
+                int[] px = new int[gw * gh];
+                glyph.getPixels(px, 0, gw, 0, 0, gw, gh);
+                int own = TileArt.ground(px, gw, gh);
+                if (own != 0) bg = own;
+            }
             if (bg == 0) {
                 double lum = 0; int n = 0, all = 0;
                 int step = Math.max(1, Math.min(gw, gh) / 24);
@@ -2700,7 +2707,9 @@ public class MainActivity extends Activity {
             p.setNextFocusDownId(card != null ? card.getId() : dockId != View.NO_ID ? dockId : p.getId());
         }
         wireNudge();   // the bar above the top row (when it shows): UP from the buttons reaches it
+        final boolean two = couch == null && tv == null && targets.size() == 3;   // «كلاسيكي» with three cards: two beside each other and the third under them, as wide as both (html.widget .mid.n3)
         int topId = card == null ? upPill().getId() : couch != null && CouchPlan.SIDES.equals(couch.place) ? targets.get(targets.size() - 1).getId() : card.getId();   // a column: up from the apps is its lowest card
+        if (two) topId = targets.get(2).getId();
         if (fMt != null && homeCard.footballTarget(FootballFocus.PK) != null) topId = homeCard.footballTarget(FootballFocus.PK).getId();   // «الملعب» with no team: ▲ from the tray is «اختر فريقك», over it the game
         if (nowCard != null) {   // the «يُتلى الآن» card: down to the cards or the dock, left and up to the pills (right: the end of the row)
             nowCard.setNextFocusLeftId(pills.isEmpty() ? View.NO_ID : pills.get(0).getId());   // every button can be hidden: the home crashed here, with or without the card on screen
@@ -2715,7 +2724,7 @@ public class MainActivity extends Activity {
             View next = i + 1 < targets.size() ? targets.get(i + 1) : t, prev = i > 0 ? targets.get(i - 1) : t;
             if (Dir.rtl()) { t.setNextFocusLeftId(next.getId()); t.setNextFocusRightId(prev.getId()); }
             else { t.setNextFocusRightId(next.getId()); t.setNextFocusLeftId(prev.getId()); }
-            final View above = column && i > 0 && t != nudgeCard && t != nudgeLater ? prev : null;   // «بطاقات على الجنب»: one under the other
+            final View above = two ? i == 2 ? targets.get(0) : null : column && i > 0 && t != nudgeCard && t != nudgeLater ? prev : null;   // «بطاقات على الجنب»: one under the other
             t.setNextFocusUpId(above != null ? above.getId() : upPill().getId());   // a pill's own focus moves this to that pill, see pill()
             t.setOnKeyListener((v, keyCode, ev) -> {   // ▲ from a home card is a pill that is on screen: the pill it last came from may be gone (the bell leaves the row), and the focus then stayed on the card (step 28b)
                 if (keyCode != KeyEvent.KEYCODE_DPAD_UP) return false;
@@ -2726,6 +2735,7 @@ public class MainActivity extends Activity {
                 return to != null && to.requestFocus();
             });
             t.setNextFocusDownId(column && next != t ? next.getId() : dockId != View.NO_ID ? dockId : t.getId());
+            if (two && i < 2) t.setNextFocusDownId(targets.get(2).getId());
             if (tv != null) for (int dir : new int[] {View.FOCUS_LEFT, View.FOCUS_RIGHT, View.FOCUS_UP, View.FOCUS_DOWN}) if (FocusLoop.id(t, dir) == t.getId()) FocusLoop.id(t, dir, View.NO_ID);   // «tvOS»: no arrow to itself; its left and right are its own turns (dispatchKeyEvent)
         }
         for (int i = 0; i < d; i++) {
@@ -5302,8 +5312,10 @@ public class MainActivity extends Activity {
 
     private void openCards(int at) {
         if (cleanShown || Parental.state(this).kids) return;
-        launchGuarded(ParentalPolicy.MENU, new Intent(this, CardsActivity.class).putExtra(CardsActivity.PLACE, at), S.t("بطاقاتك"));
+        guarded(ParentalPolicy.MENU, null, S.t("بطاقاتك"), () -> startCards(at));
     }
+
+    private void startCards(int at) { launch(new Intent(this, CardsActivity.class).putExtra(CardsActivity.PLACE, at)); }
 
     /**
      * 4.4 «كنبة»: ▲ from the apps goes to the cards, always. The cards come a moment after the apps (their address is read on a thread, a second or more on a slow TV); until then
@@ -5373,16 +5385,18 @@ public class MainActivity extends Activity {
 
     private java.util.List<String> cardsBefore;   // as they stood when one was taken in the hand
     private boolean cardUp;   // the press that put it down is still held: its release is not a click
+    private int cardAt = -1;   // it was not moved: the place that release opens in «بطاقاتك»
 
-    /** OK held on a card: it is in the hand (the arrows move it, OK puts it down); a card that has nothing to change places with: its place in «بطاقاتك» */
+    /** OK held on a card: its place in «بطاقاتك» (R-1062); in «كنبة» it is in the hand first: the arrows move it and OK puts it down, and OK without moving it opens its place */
     private void holdCard(final View v) {
         if (cleanShown || Parental.state(this).kids) return;
+        if (couch == null) { if (homeCard != null) openCards(homeCard.placeOf(v)); return; }
         guarded(ParentalPolicy.MENU, null, S.t("بطاقاتك"), () -> {
             if (homeCard == null || couch == null) return;
             cardsBefore = homeCard.order();
-            if (!homeCard.take(v)) { openCards(homeCard.placeOf(v)); return; }
+            if (!homeCard.take(v)) { startCards(homeCard.placeOf(v)); return; }
             v.requestFocus();
-            toast(CouchPlan.SIDES.equals(couch.place) ? S.t("فوق وتحت يحرّكها، واختيار يثبتها") : S.t("يمين ويسار يحرّكها، واختيار يثبتها"));
+            toast(CouchPlan.SIDES.equals(couch.place) ? S.t("فوق وتحت يحرّكها، واختيار يبدّلها بغيرها") : S.t("يمين ويسار يحرّكها، واختيار يبدّلها بغيرها"));
         });
     }
 
@@ -5390,11 +5404,14 @@ public class MainActivity extends Activity {
     private boolean cardKey(KeyEvent e) {
         int k = e.getKeyCode();
         boolean ok = k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER, back = k == KeyEvent.KEYCODE_BACK, down = e.getAction() == KeyEvent.ACTION_DOWN;
+        if (cardUp && ok && !down && cardAt >= 0) startCards(cardAt);   // the lock was passed as it was taken
         if (cardUp && (ok || back)) { if (!down) cardUp = false; return true; }
         if (homeCard == null || !homeCard.holding()) return false;
+        cardAt = -1;
         if (ok || back) {
             if (!down || e.getRepeatCount() > 0) return back;
             cardUp = true;
+            cardAt = ok && homeCard.order().equals(cardsBefore) ? homeCard.placeOf(getCurrentFocus()) : -1;
             putCardDown();
             return true;
         }
@@ -7162,8 +7179,25 @@ public class MainActivity extends Activity {
         if (iw <= 0 || ih <= 0) return d;
         boolean whole = banner && BannerFit.contain(iw, ih, w, h);   // 4.4 beta 4: a banner of another shape is shown whole, not cut by the tile's fill
         float f = whole ? Math.min(w / (float) iw, h / (float) ih) : banner ? Math.max(w / (float) iw, h / (float) ih) : Math.min(h / (float) iw, h / (float) ih);
-        if (f >= 1f && !whole) return d;
         try {
+            if (banner && !whole) {   // R-1061: a small emblem on one flat colour: drawn as large as an icon is, its own ground going on round it
+                Bitmap s = Bitmap.createBitmap(160, 90, Bitmap.Config.ARGB_8888);
+                d.setBounds(0, 0, 160, 90);
+                d.draw(new Canvas(s));
+                int[] px = new int[160 * 90];
+                s.getPixels(px, 0, 160, 0, 0, 160, 90);
+                s.recycle();
+                float[] at = TileArt.emblem(px, 160, 90);
+                if (at != null) {
+                    Bitmap bm = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                    bm.eraseColor(px[0]);
+                    float full = 1 / at[2];
+                    d.setBounds(Math.round(-at[0] * full * w), Math.round(-at[1] * full * h), Math.round((1 - at[0]) * full * w), Math.round((1 - at[1]) * full * h));
+                    d.draw(new Canvas(bm));
+                    return new BitmapDrawable(getResources(), bm);
+                }
+            }
+            if (f >= 1f && !whole) return d;
             int bw = banner ? w : Math.max(1, Math.round(iw * f)), bh = banner ? h : Math.max(1, Math.round(ih * f));   // a whole banner: 16:9, the picture in its middle
             Bitmap bm = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888);
             Canvas c = new Canvas(bm);

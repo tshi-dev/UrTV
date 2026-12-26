@@ -27,6 +27,8 @@ final class FootballFocus {
         void open(String which, String what);
         /** a card came or went: the arrows are led again */
         void changed();
+        /** OK held on a card (R-1062) */
+        void hold();
     }
 
     /** the team's game, live now (or the other games), the table (or the coming games), and «اختر فريقك» inside the first while no team is chosen */
@@ -62,6 +64,7 @@ final class FootballFocus {
                 host.focus(v, key, has);
             });
             t.setOnClickListener(v -> js("typeof fsOpen==='function'?fsOpen('" + key + "'):''", what -> host.open(key, unquote(what))));
+            t.setOnLongClickListener(v -> { host.hold(); return true; });
             targets[i] = t;
             parent.addView(t, new FrameLayout.LayoutParams(1, 1, Gravity.TOP | Dir.start()));
         }
