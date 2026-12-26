@@ -26,8 +26,8 @@ gap = int(re.search(r"static final int GAP = (\d+);", text(HOME / "Pill.java")).
 check("the buttons at the top of the home (one bar of squares, design/43): every one (and the now-playing card, and kids mode's way out: 4.4 beta 3) is added with the one gap Pill.GAP, which is 8 px at 1080p (4 dp at density 2) and on the 8 px scale",
       len(pills) == 8 and set(pills) == {"Pill.GAP"} and gap * 2 == 8 and (gap * 2) % 8 == 0, (pills, gap))
 row = text(RES / "layout/item_row.xml")
-check("Tilawah rows: 32 px of padding above and below the text (16 dp), 32 at the start, 32 at the end; rows 16 px apart",
-      'android:paddingTop="16dp"' in row and 'android:paddingBottom="16dp">' in row and 'android:paddingEnd="16dp"' in row
+check("Tilawah rows: 8 px of padding above and below the text (4 dp: four whole rows on the page, the owner 25 Dec 2026 'it just looks so big'), 32 at the end; rows 16 px apart",
+      'android:minHeight="58dp"' in row and 'android:paddingTop="4dp"' in row and 'android:paddingBottom="4dp">' in row and 'android:paddingEnd="16dp"' in row
       and all('android:dividerHeight="8dp"' in text(RES / f"layout/{f}.xml") for f in ("activity_main", "activity_adhan"))
       and 'android:verticalSpacing="8dp"' in text(RES / "layout/activity_surah.xml"))
 pin = text(HOME / "PinUi.java")

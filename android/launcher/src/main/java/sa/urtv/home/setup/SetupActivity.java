@@ -694,7 +694,7 @@ public class SetupActivity extends Activity {
         m.share = digits(m.percent + (Dir.rtl() ? "٪" : "%"));
         m.stepName = now != null ? now(now.id) : r.kind() == SetupRunner.Kind.UNDO ? now("undo") : now("");
         List<SetupRunner.Line> lines = r.linesSince(Math.max(0, r.lastSeq() - 1));
-        m.doing = lines.isEmpty() ? "" : digits(lines.get(lines.size() - 1).text);
+        m.doing = lines.isEmpty() ? "" : digits(doing(lines.get(lines.size() - 1).text));
         SetupRunner.Preview pv = r.preview();
         boolean restarting = now != null && ("before".equals(now.id) || "after".equals(now.id)) && pv != null && pv.restarts;
         m.restart = restarting ? S.t("بيطفي التلفزيون ويشتغل، ونرجع نجهّزه وحدنا.") : "";
@@ -711,6 +711,12 @@ public class SetupActivity extends Activity {
         m.artAllow = S.t("السماح");
         m.calm = r.kind() == SetupRunner.Kind.UNDO ? S.t("لا تطفي التلفزيون لين نخلّص.") : S.t("تقدر ترتاح، ما نحتاج منك شي الحين. بس لا تطفي التلفزيون.");
         return m;
+    }
+
+    /** R-1041: the run's newest line in «اللغة»; one the table does not have stays off an English screen (it stood there in Arabic) */
+    private static String doing(String line) {
+        String said = SetupRunner.said(line, TR);
+        return S.en() && said.matches("(?s).*[\\u0600-\\u06FF].*") ? "" : said;
     }
 
     private void updateProgress(SetupRunner r) {
@@ -774,6 +780,12 @@ public class SetupActivity extends Activity {
         S.n("نخلي تلفزيونك هي الشاشة الرئيسية. إذا ما اشتغلت خلال 5 دقائق ترجع الأصلية وحدها."),
         S.n("وقبلها نطلب منك نسيان شبكة الواي فاي والاتصال بها من جديد (هذا التلفزيون يحفظها باسم وسيط الإعداد)."),
         S.n("نكتب تقرير بدون أي معلومة شخصية، وتقدر ترسله برمز QR إذا حبيت."),
+        // R-1041: the run's lines every setup shows, and the one that asks for something
+        S.n("Play Protect ما قبل التثبيت، فوقّفنا فحصه لهذا التثبيت بس ونرجّعه بعده على طول. إذا طلعت لك رسالة منه اضغط تثبيت على أي حال."),
+        S.n("نشوف ذاكرة تلفزيونك، لحظات."),
+        S.n("المساحة في تلفزيونك تكفي."),
+        S.n("المساحة قليلة، فنظّفنا الملفات المؤقتة."),
+        S.n("نجرّب زر الرئيسية: تطلع إعدادات التلفزيون لحظة وترجع وحدها. لا تضغط شي."),
         S.n("TV Bro و SmartTube مثبّتان من قبل: نتركهما."),
         S.n("ثبّت أيضاً TV Bro (متصفح) و SmartTube (يوتيوب بدون إعلانات)"),
         S.n("التلفزيون يسأل عن السماح بتصحيح USB: اختر السماح دائماً بالريموت."),

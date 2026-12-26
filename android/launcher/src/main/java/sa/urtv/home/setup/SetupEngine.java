@@ -797,6 +797,7 @@ final class SetupEngine {
         if (given == HomeSwitch.Give.REFUSED) return abort(stock, stockPkg, holder, "ما قبل التلفزيون تعيين تلفزيونك شاشة رئيسية." + wifiNote, false);
         if (trial) { journalStep("trial"); return new Result(Status.DONE, "trial"); }
         if (KEEP_STOCK_ON) {   // ours holds Home; the stock home and the wizard are left as they are
+            sayHomeKeyTry();
             sh.run("am force-stop com.android.tv.settings");
             sh.run("input keyevent KEYCODE_HOME");
             // 4.4: the check is the person's: another app in front, the Home key, then who is in front. With the stock home on, Google TV's launcherx keeps the Home key
@@ -932,6 +933,16 @@ final class SetupEngine {
     /** the switch waits for the add-on's Home watch (SetupRunner sets it up, then finishWatch) */
     boolean watchPending() { return watchFor != null; }
 
+    /** R-1041: said before the TV's settings come over the page by themselves (a person took it for a fault), and how long it stands there first */
+    static final String HOME_KEY_TRY = "نجرّب زر الرئيسية: تطلع إعدادات التلفزيون لحظة وترجع وحدها. لا تضغط شي.";
+    static final int HOME_KEY_SAID_MS = 3000;
+
+    /** while the setup's page is still in front: the Home press that follows a switch covers it */
+    private void sayHomeKeyTry() throws IOException {
+        out.line(HOME_KEY_TRY);
+        sleeper.sleep(HOME_KEY_SAID_MS);
+    }
+
     /**
      * the real check: the TV's settings in front, then the Home key (up to three presses, 3 s apart): true only when our home is in front. On a Google TV
      * the Home key always goes to its own home whatever the role says (the Home doctor, step 87): what brings ours is the add-on's watch, so this is
@@ -1049,6 +1060,7 @@ final class SetupEngine {
         // 4.4 (step 86 B): Home still opening the stock home is not a broken TV. Our home holds the role and opens from its tile, so nothing is put back
         // (that undid the owner's switch two minutes later); the switch is confirmed and the person told plainly. Only a TV left with no home is put back.
         Result r;
+        if (watchOk) sayHomeKeyTry();
         if (watchOk && boundWithin(BOUND_WAIT_MS) && homeKeyOpensOurs()) r = finishHome(null, WATCH_OK);
         else {
             confirmOurs();

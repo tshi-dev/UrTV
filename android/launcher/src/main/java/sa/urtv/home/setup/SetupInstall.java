@@ -111,6 +111,9 @@ final class SetupInstall {
         return said;
     }
 
+    /** R-1041: the one line of an install that asks the person for something, so it is in the table */
+    static final String PROTECT_LINE = "Play Protect ما قبل التثبيت، فوقّفنا فحصه لهذا التثبيت بس ونرجّعه بعده على طول. إذا طلعت لك رسالة منه اضغط تثبيت على أي حال.";
+
     /** install.sh's push_install, with Play Protect's ADB check switched off for this install only when it refused (journaled first, always put back). */
     private String installWithVerifier(Apk apk, String pkg) throws IOException {
         String said = install(apk, pkg);
@@ -118,7 +121,7 @@ final class SetupInstall {
         String old = tv.tail1("settings get global " + VERIFIER).trim();
         if (old.isEmpty() || !old.matches("null|[0-9]+")) return "Failure [Play Protect refused, and the TV did not say what its ADB check is]";
         store.put(VERIFIER_BEFORE, old + "\n");   // before the change: the undo puts it back if this run is cut off
-        out.line("Play Protect رفض التثبيت من ADB: أوقفنا فحصه لهذا التثبيت فقط، ونرجعه بعده مباشرة. إن ظهرت على التلفزيون رسالة Play Protect فاضغط تثبيت على أي حال.");
+        out.line(PROTECT_LINE);
         try {
             tv.run("settings put global " + VERIFIER + " 0");
             said = install(apk, pkg);

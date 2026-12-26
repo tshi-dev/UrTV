@@ -520,6 +520,15 @@ public class MarketsActivity extends Activity {
         View below = actions.getChildCount() > 0 ? actions.getChildAt(0) : first;
         fxBtn.setNextFocusDownId(k == 3 && below != null ? below.getId() : View.NO_ID);
         fxBtn.setNextFocusUpId(k == 3 ? fxBtn.getId() : View.NO_ID);
+        // R-1043: at the end of the row the arrow stays; with nothing beside it Android looked further and jumped down into the list
+        endOfRow(fxBtn, ctl);
+        endOfRow(tabViews.get(tabViews.size() - 1), actions);
+    }
+
+    /** the arrow that goes on in reading order: to the first button beside the row's last word, else it stays */
+    private static void endOfRow(View last, ViewGroup beside) {
+        int to = beside.getChildCount() > 0 ? beside.getChildAt(0).getId() : last.getId();
+        if (Dir.rtl()) last.setNextFocusLeftId(to); else last.setNextFocusRightId(to);
     }
 
     private void paintTabs() {
@@ -1095,10 +1104,6 @@ public class MarketsActivity extends Activity {
         ctl.addView(hideBtn, new LinearLayout.LayoutParams(-2, -2));
         actions.addView(button(S.t("أضف سهمًا"), false, v -> pick()), buttonParams(0));
         actions.addView(button(S.t("خيارات محفظتي"), false, v -> options()), buttonParams(12));
-        // the tabs reach the buttons with the arrow that goes on in reading order
-        TextView last = tabViews.get(2);
-        View firstButton = actions.getChildAt(0);
-        if (Dir.rtl()) last.setNextFocusLeftId(firstButton.getId()); else last.setNextFocusRightId(firstButton.getId());
 
         List<Holdings.Holding> all = Portfolio.load(this);
         if (all.isEmpty()) {

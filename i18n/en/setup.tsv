@@ -359,3 +359,8 @@ TCL: الإعدادات ← النظام ← حول ← إصدار نظام Andr
 تصحيح USB مطفأ في التلفزيون. فعّله (خيارات المطوّر ← تصحيح USB) ثم اضغط ابدأ.	USB debugging is off on the TV. Turn it on (Developer options → USB debugging), then press Start.
 هذا التلفزيون يطلب التصحيح اللاسلكي؛ استخدم تصحيح USB العادي.	This TV asks for wireless debugging. Use the normal USB debugging instead.
 ما رجع الاتصال بالتلفزيون بعد إعادة تشغيله. تأكد أن تصحيح USB ما زال مفعّلاً، ثم اضغط ابدأ ونمشي من وين وقفنا.	The TV did not answer after its restart. Check that USB debugging is still on, then press Start and we go on from where we stopped.
+نشوف ذاكرة تلفزيونك، لحظات.	Checking the TV’s memory, one moment.
+المساحة في تلفزيونك تكفي.	There is enough space on your TV.
+المساحة قليلة، فنظّفنا الملفات المؤقتة.	Space was low, so we cleared temporary files.
+نجرّب زر الرئيسية: تطلع إعدادات التلفزيون لحظة وترجع وحدها. لا تضغط شي.	Trying the Home button: the TV’s settings show for a moment and close by themselves. Don’t press anything.
+Play Protect ما قبل التثبيت، فوقّفنا فحصه لهذا التثبيت بس ونرجّعه بعده على طول. إذا طلعت لك رسالة منه اضغط تثبيت على أي حال.	Play Protect refused the install, so we turned its check off for this install only and turn it back on right after. If it shows you a message, choose Install anyway.
