@@ -5171,6 +5171,7 @@ public class MainActivity extends Activity {
 
     /** the bar's picture: the home's backdrop (GlassSource), read off the main thread, given to the bar on it */
     private void readGlassBackdrop() {
+        runOnUiThread(() -> { if (homeCard != null && !isDestroyed()) homeCard.photo(); });   // R-1110 «الملعب»'s cards are glass over the same photo
         if (!glassWay() || loader.isShutdown() || Ram.low(this)) return;   // a weak TV draws the bar flat: no picture read
         loader.execute(() -> {
             Bitmap b = GlassSource.backdrop(this);

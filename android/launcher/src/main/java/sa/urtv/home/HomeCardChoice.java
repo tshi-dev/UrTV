@@ -123,7 +123,7 @@ final class HomeCardChoice {
     static String footballUrl(String[] choice) {
         if (choice == null) return null;
         String frag = choice[0].replaceAll("(^|&)(panel|week)=[^&]*", "");
-        return base(choice[0]) + frag + "&widget=1&football=1&sport=1";   // sport=1: «الملعب» as the owner's picture of 26 Dec; a home of 4.3 asks without it and gets the widgets it knows
+        return base(choice[0]) + frag + "&widget=1&football=1&sport=1&glass=1";   // sport=1: «الملعب» as the owner's picture of 26 Dec; a home of 4.3 asks without it and gets the widgets it knows; glass=1: SportGlass draws the cards' ground, the page only their words
     }
 
     /** 4.3.4: the football home's three widgets are the home's cards on that layout; «بدون» ("none") turns them off as on the other layouts. Nothing known (null) is not the football home, as before. */

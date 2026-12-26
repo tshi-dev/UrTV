@@ -48,6 +48,7 @@ final class FootballFocus {
     private final FrameLayout.LayoutParams webParams;
     private final Host host;
     private final View[] targets = new View[KEYS.length];
+    private final SportGlass glass;   // R-1110: the cards' ground, behind the page
     private boolean removed, drawn;
     private String again;   // the card that had the focus when the page before this one went
 
@@ -58,6 +59,14 @@ final class FootballFocus {
         this.webParams = webParams;
         this.host = host;
         this.again = before;
+        glass = new SportGlass(activity, host.light());
+        parent.addView(glass, parent.indexOfChild(web), new FrameLayout.LayoutParams(webParams));
+        web.setWebChromeClient(new android.webkit.WebChromeClient() {   // the page says when a card came, went or moved: its glass and its focus follow at once
+            @Override public boolean onConsoleMessage(android.webkit.ConsoleMessage m) {
+                if (!removed && m.message() != null && m.message().startsWith(CardFrost.SAID)) { if (drawn) js("typeof fsRects==='function'?fsRects():''", FootballFocus.this::place); else fit(); }
+                return false;   // and to the log, as before
+            }
+        });
         for (int i = 0; i < KEYS.length; i++) {
             final String key = KEYS[i];
             View t = new View(activity);
@@ -102,7 +111,10 @@ final class FootballFocus {
         return null;
     }
 
-    void remove() { removed = true; web.removeCallbacks(watch); for (View t : targets) parent.removeView(t); }
+    void remove() { removed = true; web.removeCallbacks(watch); for (View t : targets) parent.removeView(t); parent.removeView(glass); }
+
+    /** the home shows another photo */
+    void photo() { glass.read(); }
 
     /** The page is loaded or the home laid out again, and each minute: the cards' room, the look, and the targets over them. */
     void fit() {
@@ -122,7 +134,7 @@ final class FootballFocus {
     /** the last look at a page that has had its time: still nothing drawn is as good as never */
     void late() { if (!drawn && !removed) host.missing(); }
 
-    void light(boolean on) { js("typeof fbLight==='function'?fbLight(" + on + "):''", null); }
+    void light(boolean on) { glass.light(on); js("typeof fbLight==='function'?fbLight(" + on + "):''", null); }
 
     /** Each target exactly over its card, as the page says ("mt:l,t,w,h,<its words>;lv:…" in CSS px, the words URI-encoded); a card it leaves out has none. */
     private void place(String value) {
@@ -131,6 +143,7 @@ final class FootballFocus {
         drawn = true;
         float d = activity.getResources().getDisplayMetrics().density;   // the page's px are dp
         boolean[] there = new boolean[KEYS.length];
+        java.util.List<float[]> grounds = new java.util.ArrayList<>();
         for (String part : said.split(";")) {
             int colon = part.indexOf(':');
             String[] r = part.substring(colon + 1).split(",");
@@ -147,8 +160,10 @@ final class FootballFocus {
                 String words = r.length > 4 ? Uri.decode(r[4]) : "";
                 if (!words.isEmpty() && !words.contentEquals(t.getContentDescription())) t.setContentDescription(words);
                 there[i] = true;
+                if (!PK.equals(KEYS[i])) grounds.add(new float[] {x, top - webParams.topMargin, x + w, top - webParams.topMargin + high});
             } catch (NumberFormatException ignored) { }
         }
+        glass.cards(grounds.toArray(new float[0][]));
         boolean moved = false;
         for (int pass = 0; pass < 2; pass++) for (int i = 0; i < KEYS.length; i++) {   // what came first, so that the focus has a place to go
             boolean want = there[i] || MT.equals(KEYS[i]), is = targets[i].getVisibility() == View.VISIBLE;

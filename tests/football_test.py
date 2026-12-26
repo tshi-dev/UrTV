@@ -61,6 +61,19 @@ check("R-1098 OK held on a card of «الملعب» is its own menu: behind the 
 check("R-1098 what is chosen is the home's own (no look writes it), goes to the page with its room, and nothing chosen leaves nothing behind", "host.hidden() + \"','\" + host.league()" in ff and "if (v.isEmpty()) e.remove(key);" in main and 'e.putString("sport_league", v)' in main and 'e.putString("sport_hide", v)' in main
       and "Dock.prefs(this).getBoolean(SportChoice.NO_PRAYER, false)) { sport.prayer(" in main and not any(k in read(ROOT / "android/app/src/main/java/sa/urtv/screensaver/Prefs.java") for k in ("sport_hide", "sport_league", "sport_prayer_off")))
 check("R-1098 …and is in the backup", "sport_hide sport_league" in read(HOME / "BackupRule.java") and "sport_prayer_off" in read(HOME / "BackupRule.java"))
+glass, soft = read(HOME / "SportGlass.java"), read(HOME / "SoftGlass.java")
+check("R-1110 the cards' glass is one view behind the page, at the very places its targets stand; it comes and goes with them",
+      "parent.addView(glass, parent.indexOfChild(web), new FrameLayout.LayoutParams(webParams));" in ff and "glass.cards(grounds.toArray(new float[0][]));" in ff and "if (!PK.equals(KEYS[i])) grounds.add(" in ff and "parent.removeView(glass); }" in ff
+      and ff.index("glass.cards(grounds") < ff.index("boolean moved = false;") and "startsWith(CardFrost.SAID)" in ff and "glass.light(on);" in ff)
+check("R-1110 …another photo turns it over (a soft turn, never empty between), and the photo is read and toned off the UI thread",
+      "homeCard.photo()" in main.split("private void readGlassBackdrop() {")[1].split("if (!glassWay()")[0] and "void photo() { if (footballFocus != null) footballFocus.photo(); }" in card and "new Thread(() -> { SoftGlass g = SoftGlass.make(app, want);" in glass
+      and "if (was != null) was.draw(c, box, radius, 255);" in glass and "GlassSource.backdrop(c)" in soft and not re.search(r"BlurMaskFilter|RenderEffect|RenderScript", glass + soft))
+check("R-1110 …a weak TV: a plain neutral block, no picture read, no motion", "if (Ram.low(c)) return plain(light);" in soft and "if (weak) { if (now.light != light) show(SoftGlass.plain(light)); return; }" in glass and "if (weak) setAlpha(1f);" in glass and "if (weak || cards.length == 0" in glass)
+check("R-1110 …no line round it and no colour of its own", "Style.STROKE" not in glass + soft and all(max(c) - min(c) <= 6 for c in ((int(x[2:4], 16), int(x[4:6], 16), int(x[6:8], 16)) for x in ("0xF4F3F1FF", "0x0C0A0EFF"))) and "0xF4F3F1 : 0x0C0A0E" in glass)
+tplg = read(ROOT / "src/template.html")
+check("R-1111 the other cards' ground (home and screensaver) has no green for an app of 4.4 only: it says ng=1, and every rule keeps what 4.3 shows",
+      '"&cardstyle=" + cardStyle() + "&ng=1"' in prefs and "if(_Q.get('ng') === '1') document.documentElement.classList.add('ng');" in tplg
+      and all(x in tplg for x in ("var(--wk,rgba(4,14,9,.60))", "var(--wk1,rgba(8,14,10,.52))", "var(--wk3,rgba(7,22,15,.62))", "var(--wg3,rgba(70,130,100,.14))")) and tplg.count("--wk:") == 1 and "html.ng{--wk:rgba(11,11,13,.60)" in tplg)
 sett = read(ROOT / "android/app/src/main/java/sa/urtv/screensaver/SettingsActivity.java")
 check("R-1099 the settings' «بطاقاتك» while the home is «الملعب» opens that menu on it, not the page whose choice shows nothing there; and the page says so in its own words where it still opens",
       'if (pitch) openHome("sport"); else openHomePage("CardsActivity");' in sett and '"football".equals(prefs.homeLayout()) && !prefs.partOff(Parts.MATCHES) && !prefs.homePanels().isEmpty()' in sett and 'case "sport":' in main
@@ -134,12 +147,19 @@ else:
         subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(HOME / "SportChoice.java"), str(ROOT / "tests/SportChoiceRun.java")], check=True)
         for l in subprocess.run(["java", "-cp", tmp, "sa.urtv.home.SportChoiceRun"], check=True, capture_output=True, text=True).stdout.splitlines(): check(l[5:], l.startswith("PASS "))
     with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(HOME / "SoftTone.java"), str(HOME / "GlassStyle.java"), str(ROOT / "tests/SoftToneRun.java")], check=True)
+        tone = dict(l.split("=", 1) for l in subprocess.run(["java", "-cp", tmp, "sa.urtv.home.SoftToneRun"], check=True, capture_output=True, text=True).stdout.splitlines())
+    seen = {k: [float(x) for x in v.split()] for k, v in tone.items() if k != "grey"}
+    check("R-1110 every word on the glass reads at 4.5 to 1 or more: over night, white, cloud, sky, sun, sand and mixed photos, in both looks, where its light is strongest and on the lit row; the plain block too",
+          len(seen) == 22 and all(min(v[:2]) >= 4.5 for v in seen.values()), {k: v for k, v in seen.items() if min(v[:2]) < 4.5})
+    check("R-1110 …a dark photo keeps 0.56 of its light, a white one only as much as the words allow; a grey photo stays grey", seen["night-dark"][2] == 0.56 and 0.1 < seen["white-dark"][2] < 0.4 and tone["grey"] == "true", tone)
+    with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(HOME / "HomeCardChoice.java"), str(ROOT / "tests/FootballRun.java")], check=True)
         out = dict(l.split(" ", 1) for l in subprocess.run(["java", "-cp", tmp, "sa.urtv.home.FootballRun"], check=True, capture_output=True, text=True).stdout.splitlines())
     B = "file:///android_asset/web/"
     check("the football home's page: the settings without the card choice, widget=1&football=1, and sport=1 for the home of 4.4 (R-1095: 4.3 asks without it)",
-          out["home"] == B + "tv.html#city=Riyadh&teams=136013&widget=1&football=1&sport=1", out["home"])
-    check("…the English page in English", out["homeEn"] == B + "tv-en.html#city=Riyadh&lang=en&widget=1&football=1&sport=1", out["homeEn"])
+          out["home"] == B + "tv.html#city=Riyadh&teams=136013&widget=1&football=1&sport=1&glass=1", out["home"])
+    check("…the English page in English", out["homeEn"] == B + "tv-en.html#city=Riyadh&lang=en&widget=1&football=1&sport=1&glass=1", out["homeEn"])
     check("…and none when nothing is known (the classic home then)", out["homeNone"] == "null", out["homeNone"])
     check("«المباريات»: matchpage=1 and the chosen game", out["page"] == B + "tv.html#city=Riyadh&teams=136013&matchpage=1&event=2573409", out["page"])
     check("…a game id that is not a number is dropped", out["pageBad"] == B + "tv.html#city=Riyadh&matchpage=1", out["pageBad"])

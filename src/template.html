@@ -282,9 +282,10 @@ if(/[#&](widget|pageglass)=1(&|$)/.test(location.hash)) document.documentElement
 
   .up{color:var(--green-lt)}.down{color:var(--red)}
 
+  html.ng{--wk:rgba(11,11,13,.60);--wk1:rgba(12,12,14,.52);--wk3:rgba(18,18,21,.62);--dia3:#121215;--wg3:rgba(122,124,130,.14);--dg3:#33343A}   /* R-1111: a home and a screensaver of 4.4 (#ng=1): the cards' ground has no green in it; the others see what they saw */
   .week{
     width:48vw;width:min(760px,48vw);max-width:100%;justify-self:end;   /* gives way to a wide clock (see .stage) */
-    background:rgba(4,14,9,.60);   /* no backdrop blur: over a moving photo it is redone every frame */
+    background:var(--wk,rgba(4,14,9,.60));   /* no backdrop blur: over a moving photo it is redone every frame */
     border:1px solid rgba(var(--gold-rgb),.16);
     border-radius:12px;
     padding:1.7vh 1.4vw;
@@ -562,7 +563,7 @@ if(/[#&](widget|pageglass)=1(&|$)/.test(location.hash)) document.documentElement
   .week .frm,.week .dia{display:none}
 
   html.cs-dark1 .week{--cr:26px;border-radius:26px;border-color:rgba(246,239,224,.10)}
-  html.cs-dark1 .week::before{background:rgba(8,14,10,.52)}
+  html.cs-dark1 .week::before{background:var(--wk1,rgba(8,14,10,.52))}
   /* cs-dark1: no accent line on its edge any more (the owner, 19 Nov: no coloured edge bars) */
 
   html.cs-glass1 .week{--cr:34px;border-radius:34px;border-color:rgba(255,255,255,.22);box-shadow:0 24px 60px rgba(0,0,0,.35)}
@@ -592,13 +593,13 @@ if(/[#&](widget|pageglass)=1(&|$)/.test(location.hash)) document.documentElement
   html.cs-dark3 .week .hd::after,html.cs-glass3 .week .hd::after{display:none}
 
   html.cs-dark3 .week{--cr:22px;border-radius:22px;border-color:transparent}
-  html.cs-dark3 .week::before{background:rgba(7,22,15,.62)}
-  html.cs-dark3 .week .dia{background:#07160F}
+  html.cs-dark3 .week::before{background:var(--wk3,rgba(7,22,15,.62))}
+  html.cs-dark3 .week .dia{background:var(--dia3,#07160F)}
 
   html.cs-glass3 .week{--cr:30px;border-radius:30px;border-color:rgba(255,255,255,.20);box-shadow:0 24px 60px rgba(0,0,0,.35)}
-  html.cs-glass3 .week::before{background:rgba(70,130,100,.14)}   /* flat (the owner, 19 Nov) */
+  html.cs-glass3 .week::before{background:var(--wg3,rgba(70,130,100,.14))}   /* flat (the owner, 19 Nov) */
   html.cs-glass3 .week::after{box-shadow:inset 0 1px 0 rgba(255,255,255,.40),inset 0 -1px 0 rgba(255,255,255,.06)}
-  html.cs-glass3 .week .dia{background:rgb(30,60,44)}
+  html.cs-glass3 .week .dia{background:var(--dg3,rgb(30,60,44))}
 
   /* «يُتلى الآن»: a small card at the top centre while the Quran or a radio station plays; it takes the style of the card beside the clock
      (the rules above are on .week) and sits over the stage, out of its grid */
@@ -6620,13 +6621,15 @@ function bootFootball(){
 }
 
 // «الملعب» (#football=1&sport=1): the data and the timers here, the drawing in dist/sports.js (fsRender and the rest)
-const FS = {on: false, top: 176, end: 716, b: 1, focus: '', tab: null, ev: null, open: {}, say: {}, big: {}, hide: '', lg: '', miss: false, wait: 1, next: 0};
+const FS = {on: false, top: 176, end: 716, b: 1, focus: '', tab: null, ev: null, open: {}, say: {}, big: {}, hide: '', lg: '', glass: false, at: '', miss: false, wait: 1, next: 0};
 function bootSport(){
   FS.on = true;
   FS.b = Math.max(1, Math.min(1.3, +_Q.get('letters') || 1));
   try{ const t = JSON.parse(localStorage.getItem('fsTab') || 'null'); if(t && Array.isArray(t.rows) && Date.now() - t.at < 8 * DAY_MS) FS.tab = t; }catch(e){}
   try{ const s = JSON.parse(localStorage.getItem('fsSet') || 'null'); if(s){ FS.hide = String(s.h || ''); FS.lg = String(s.l || ''); } }catch(e){}   // what the person hid (OK held on a card): the launcher keeps it and says it (fsBox); the first drawing is right already
+  FS.glass = _Q.get('glass') === '1';
   document.documentElement.classList.add('widget', 'fb');
+  if(FS.glass) document.documentElement.classList.add('fsgl');
   document.body.insertAdjacentHTML('beforeend', `<div id="fs" style="--b:${FS.b};--c:${1 + (FS.b - 1) / 2}"><div id="fs-sh"></div><section class="fscd" id="fs-mt" hidden></section><section class="fscd fsb" id="fs-lv" hidden></section><section class="fscd fsb" id="fs-tb" hidden></section></div>`);
   const size = () => { document.documentElement.style.setProperty('--u', FB_U() + 'px'); fbRender(); };
   addEventListener('resize', size);
@@ -7498,6 +7501,7 @@ function boot(){
 
 // «شكل البطاقة»: html.cs-<style>; «مربعات» is html.pbx (the prayers card's own look: the other cards stay as they are)
 function addCardStyle(){
+  if(_Q.get('ng') === '1') document.documentElement.classList.add('ng');
   if(CONFIG.cardStyle !== 'current') document.documentElement.classList.add(CONFIG.cardStyle === 'boxes' ? 'pbx' : OLD_LOOK ? 'cso' : 'cs-' + CONFIG.cardStyle);
   // 4.4 beta 4 (the owner, «شكل البطاقات»): the cards' size step and corners (#csize=s|l, #ccorner=sharp|soft|round); absent: as they were
   { const z = _Q.get('csize'), r = _Q.get('ccorner');

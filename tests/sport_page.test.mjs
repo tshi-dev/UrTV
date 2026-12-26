@@ -118,6 +118,26 @@ for (const [n, o] of [['720p', { size: [1280, 720] }], ['letters 1.3', { hash: '
   await p.evaluate(() => fbLight(true)); const l = await p.evaluate(() => { const rgb = s => s.match(/[\d.]+/g).slice(0, 3).map(Number), b = document.getElementById('fs-mt'); return [Math.min(...rgb(getComputedStyle(b).backgroundColor)), Math.max(...rgb(getComputedStyle(b).color))]; });
   check('…the light look: dark letters on a light ground', l[0] > 200 && l[1] < 90, JSON.stringify(l)); await c.close();
 }
+{   // R-1110 the owner: «the green background is just disturbing»: the cards' ground is the launcher's glass (#glass=1), nothing on this home is green, and the page alone has a neutral block
+  const paint = p => p.evaluate(() => {
+    const rgb = s => (s.match(/[\d.]+/g) || []).map(Number), green = [], G = ['mt', 'lv', 'tb'].map(k => document.getElementById('fs-' + k));
+    [document.getElementById('fs'), ...document.querySelectorAll('#fs *')].forEach(x => { if (x.closest('[hidden]') || x.tagName === 'IMG') return; const s = getComputedStyle(x);
+      for (const c of [s.color, s.backgroundColor, ...(s.backgroundImage.match(/rgba?\([^)]*\)/g) || [])]) { const [r, g, b, a = 1] = rgb(c); if (a && g > r + 5 && g > b + 5) green.push((x.id || x.className) + ' ' + c); } });
+    return { green: [...new Set(green)], ground: G.map(x => rgb(getComputedStyle(x).backgroundColor)[3] ?? 1), shade: getComputedStyle(document.getElementById('fs-sh')).display, shown: +getComputedStyle(document.getElementById('fs')).opacity, live: getComputedStyle(document.querySelector('#fs-lv .fsg')).color === getComputedStyle(document.getElementById('fs')).color, line: G.map(x => getComputedStyle(x).borderTopWidth + getComputedStyle(x).outlineStyle).join() };
+  });
+  const said = [], { p, c, errors } = await open(GAMES, { hash: '&sport=1&glass=1' }); p.on('console', m => said.push(m.text()));
+  const w = await paint(p); await p.evaluate(() => fsBox(176, 716, '', '')); await p.waitForTimeout(450); const v = await paint(p);
+  check('R-1110 the cards on glass: the page paints no ground and no shade, and its words come with the launcher\'s first word, never before the glass', w.shown === 0 && v.shown === 1 && v.ground.join() === '0,0,0' && v.shade === 'none', JSON.stringify([w, v]));
+  check('…nothing on it is green, no line and no outline, and the live minute is in the normal ink', !v.green.length && v.live && /^(0pxnone,?){3}$/.test(v.line), JSON.stringify(v));
+  await p.evaluate(() => fsFocus('tb')); await p.waitForTimeout(300); const f = await paint(p);
+  check('…the focus stays the solid soft white block', f.ground.join() === '0,0,1' && !f.green.length && await p.evaluate(() => getComputedStyle(document.getElementById('fs-tb')).backgroundColor) === 'rgb(243, 239, 230)', JSON.stringify(f));
+  const n = said.length; await p.evaluate(() => fsBox(176, 716, 'lv', '')); await p.waitForTimeout(300); const one = said.slice(n).filter(x => x === 'UrTVRects sport').length; await p.evaluate(() => { fbRender(); fsFocus('mt'); fbRender(); });
+  check('…a card that goes is said once, so its glass follows at once; a minute and the focus say nothing', one === 1 && said.slice(n).filter(x => x === 'UrTVRects sport').length === 1 && !errors.length, JSON.stringify([said, errors]));
+  await p.evaluate(() => { fbLight(1); fsBox(176, 716, '', ''); }); await p.waitForTimeout(300); const l = await paint(p);
+  check('…the light look: no green either', !l.green.length, JSON.stringify(l.green)); await c.close();
+  const o = await open(GAMES), q = await paint(o.p); await o.p.evaluate(() => { fbLight(1); }); const ql = await paint(o.p); await o.c.close();
+  check('…the page alone (no glass said): neutral, nearly solid blocks, its words there from the start', q.shown === 1 && q.ground.every(x => x >= .9) && ql.ground.every(x => x >= .9) && !q.green.length && !ql.green.length, JSON.stringify([q, ql]));
+}
 {   // 4.3's own home
   const { p, c, errors } = await open(GAMES, { hash: '' }), v = await p.evaluate(() => [!!document.getElementById('fs'), !!document.getElementById('fb-wx'), !!document.getElementById('fb-pr'), !!document.getElementById('fb-mt'), typeof fbRects === 'function' && fbRects().split(';').map(x => x.slice(0, 2)).join(), [...document.querySelectorAll('#fb .fsc')].every(x => getComputedStyle(x).position === 'static')]);
   check('R-1095 a home of 4.3 (football=1 alone) still gets its three widgets, untouched by the new drawing\'s styles', !v[0] && v[1] && v[2] && v[3] && v[4] === 'wx,pr,mt' && v[5] && !errors.length, JSON.stringify([v, errors])); await c.close();

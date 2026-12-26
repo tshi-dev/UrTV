@@ -181,6 +181,9 @@ final class HomeCard {
 
     boolean isFootball() { return web != null && footballFocus != null; }
 
+    /** «الملعب»: the home shows another photo, its cards' glass follows (UI thread) */
+    void photo() { if (footballFocus != null) footballFocus.photo(); }
+
     /** «الملعب»'s menu over the big game, from the settings; false: its cards are not here yet */
     boolean sportMenu() {
         if (footballFocus == null || loading || !resumed) return false;
