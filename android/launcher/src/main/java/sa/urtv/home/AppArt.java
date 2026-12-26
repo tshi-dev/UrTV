@@ -46,6 +46,7 @@ final class AppArt {
         PackageManager pm = c.getPackageManager();
         try {
             ApplicationInfo ai = pm.getApplicationInfo(pkg, 0);
+            if (OwnArt.is(pkg)) return OwnArt.square(c, size, OwnArt.CORNER);
             Drawable d = pm.getApplicationIcon(ai);
             if (ai.icon != 0 && !isDefault(pm, d)) return d;
             return monogram(c, label != null ? label : String.valueOf(pm.getApplicationLabel(ai)), size, size, light);
