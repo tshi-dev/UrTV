@@ -56,6 +56,7 @@ ALLOW = {
     "397d1b32": "an AI trailer, a rule break kept because history is not rewritten; owner-approved 28 Nov 2026; history is not rewritten",
     "8620e523": "contributor PR #66 content under the contributor's own name; owner-approved 28 Nov 2026; history is not rewritten",
     "edd93cc9": "contributor PR #66 content under the contributor's own name; owner-approved 28 Nov 2026; history is not rewritten",
+    "2260b457": "an AI trailer the tool added by itself on 9 Dec, seen after 831 later commits; owner-approved once, 26 Dec 2026; history is not rewritten",
 }
 
 failed = 0
