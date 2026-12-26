@@ -193,7 +193,7 @@ public final class IconEditorActivity extends Activity {
         worker.execute(() -> {   // the app's icon (and the person's, if kept) off the main thread
             try {
                 getPackageManager().getApplicationInfo(pkg, 0);   // gone: the catch below
-                Bitmap ic = GlassArt.trim(GlassArt.bitmapOf(AppArt.icon(this, pkg, null, 256, light), 256));   // LAYOUT.md §8
+                Bitmap ic = GlassArt.trim(GlassArt.bitmapOf(OwnArt.is(pkg) ? OwnArt.mark(this, 256) : AppArt.icon(this, pkg, null, 256, light), 256));   // LAYOUT.md §8; R-1063: only the mark, so the person's colour is its ground
                 runOnUiThread(() -> { if (!alive) return; appIcon = ic; render(); });
             } catch (PackageManager.NameNotFoundException | RuntimeException e) {
                 runOnUiThread(() -> finish());   // the app is gone: nothing to change
@@ -226,12 +226,15 @@ public final class IconEditorActivity extends Activity {
         if (m) Say.make(this, S.t("حرّك بالأسهم، واختيار للإنهاء"), Toast.LENGTH_SHORT).show();
     }
 
+    /** the colour chosen; «تلقائي» on our own mark is our own ground (R-1063: its edge is the mark's red) */
+    private int ground() { return colour == 0 && image == null && OwnArt.is(pkg) ? OwnArt.GROUND : colour; }
+
     /** the preview drawn again off the main thread; only the newest render shows */
     private void render() {
         final int gen = ++renderGen;
         final Bitmap src = image != null ? image : appIcon;
         final boolean fill = image != null;
-        final int bg = colour, size = dp(176);
+        final int bg = ground(), size = dp(176);
         final String sh = shape;
         final float z = zoom, x = dx, y = dy;
         if (src == null) return;
@@ -254,7 +257,7 @@ public final class IconEditorActivity extends Activity {
         final Bitmap src = image != null ? image : appIcon;
         final boolean back = image == null && own;
         final boolean fill = image != null;
-        final int bg = colour;
+        final int bg = ground();
         final String sh = shape;
         final float z = zoom, x = dx, y = dy;
         worker.execute(() -> {
