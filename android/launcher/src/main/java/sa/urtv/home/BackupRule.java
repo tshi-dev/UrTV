@@ -370,6 +370,7 @@ public final class BackupRule {
                 if (!e.getValue().equals(before)) out.add(new Change(sec.getKey(), e.getKey(), before, e.getValue()));
             }
             Set<String> unset = file.unset.get(sec.getKey());
+            if (HOME.equals(sec.getKey())) gamesTile(out, have, sec.getValue(), unset);
             if (unset == null) continue;
             for (Map.Entry<String, ?> e : new TreeMap<String, Object>(have).entrySet()) {
                 String k = e.getKey();
@@ -379,6 +380,16 @@ public final class BackupRule {
             }
         }
         return out;
+    }
+
+    /**
+     * R-1077: a row of an older version (it never heard of «الألعاب» as a tile: neither a value nor an unset key) is a row the tile was never put in or taken
+     * out of, so it stands second there again as after an update (GamesTile.read). A file of this version says itself where the person left it.
+     */
+    private static void gamesTile(List<Change> out, Map<String, ?> have, Map<String, Object> file, Set<String> unset) {
+        boolean row = file.containsKey("dock") ? !file.get("dock").equals(have.get("dock")) : unset != null && unset.contains("dock") && have.get("dock") != null;
+        boolean knows = file.containsKey("games_tile") || unset != null && unset.contains("games_tile");
+        if (row && !knows && have.get("games_tile") != null) out.add(new Change(HOME, "games_tile", have.get("games_tile"), null));
     }
 
     /** the file has taught buttons of another model of TV (or says none): they are not taken, and the screen says so */

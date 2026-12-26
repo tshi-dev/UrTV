@@ -147,3 +147,15 @@ adhanreset	-	a fresh press
 adhan	4	0	0	STOP	BACK stops it (the mode goes on)
 adhanreset	-	fresh
 adhan	24	0	0	PASS	the volume key is left alone
+# R-1076 «الألعاب» (GamesTile) goes up beside ten favourites, as from the hold menu; an eleventh app does not, before it or after it
+new	3	10	10	1	a,@games,b,c	-	-	ten favourites, on the games
+ok	0	PICKED|a,@games,b,c|1|c|-|-	picked up
+up	0	TO_FAVOURITES|a,b,c|1|-|-|@games	they go up
+move	0	-1	FOCUS|a,b,c|0|-|-|@games	on an app
+ok	0	PICKED|a,b,c|0|c|-|@games	picked up
+up	0	FAVOURITES_FULL|a,b,c|0|c|-|@games	the ten are full
+new	3	9	10	0	@games,a,b,c	-	-	nine favourites, on the games
+ok	0	PICKED|@games,a,b,c|0|c|-|-	picked up
+up	0	TO_FAVOURITES|a,b,c|0|-|-|@games	they go up
+ok	0	PICKED|a,b,c|0|c|-|@games	an app
+up	0	TO_FAVOURITES|b,c|0|-|-|@games,a	the tenth app still has its place

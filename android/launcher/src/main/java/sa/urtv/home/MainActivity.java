@@ -2359,7 +2359,9 @@ public class MainActivity extends Activity {
             for (App d : dock) have.add(d.pkg);
             for (App x : rest) other.add(x.pkg);
             other.remove(GamesTile.PKG);   // the person took it out: it never fills the row
-            for (String p : AppsEdit.topUp(have, other, AppsEdit.floor(Dock.exact(this), have.size(), tv != null ? TvosPlan.TILES : GamesTile.min(have, Dock.gamesPlaced(this), MIN_DOCK)))) for (App x : new ArrayList<>(rest)) if (x.pkg.equals(p)) { rest.remove(x); dock.add(x); }   // AppsEdit.topUp: by package, not by label
+            boolean placed = Dock.gamesPlaced(this);
+            int least = tv != null && !placed ? TvosPlan.TILES : GamesTile.floor(have, java.util.Arrays.asList(wanted), placed, tv != null ? TvosPlan.TILES : MIN_DOCK);   // R-1075: nor does another app in its place
+            for (String p : AppsEdit.topUp(have, other, AppsEdit.floor(Dock.exact(this), have.size(), least))) for (App x : new ArrayList<>(rest)) if (x.pkg.equals(p)) { rest.remove(x); dock.add(x); }   // AppsEdit.topUp: by package, not by label
         }
         dockAll = new ArrayList<>();
         for (App d : dock) dockAll.add(d.pkg);
@@ -2665,7 +2667,7 @@ public class MainActivity extends Activity {
         }
 
         if (InputFav.isInput(app.pkg)) card.setOnClickListener(v -> openFavouriteInput(app));   // a favourite input (InputFav): switch to it
-        else if (GamesTile.is(app.pkg)) card.setOnClickListener(v -> openOurSettings(false, "games"));   // as «الألعاب» of «مركز التحكم», behind the same lock
+        else if (GamesTile.is(app.pkg)) card.setOnClickListener(v -> guarded(ParentalPolicy.HOME_GAMES, null, app.label, () -> openOurSettings(false, "games")));   // as «الألعاب» of «مركز التحكم», behind its lock too (one question for both)
         else card.setOnClickListener(v -> guarded(inDock ? ParentalPolicy.TILE : ParentalPolicy.GRID, app.pkg, app.label, () -> launch(new Intent(Intent.ACTION_MAIN)
                 .addCategory(app.category)
                 .setComponent(app.component)
@@ -4387,7 +4389,7 @@ public class MainActivity extends Activity {
         syncRow(row);
         endEditUi(at);
         if (e.changed()) {
-            focusPkgAfter = row.get(at);
+            focusPkgAfter = row.isEmpty() ? null : row.get(at);
             relightOwed = false;   // built from the save
             Dock.save(this, InputFav.keepInputs(InputFav.unreported(Dock.saved(this), editStart), row, GamesTile.max(row, Dock.MAX)));   // a saved input the TV did not report is not lost (review F100, second pass); one the person removed is   // the same store as «ترتيب المفضلة» and dock.sh; its broadcast builds the row from it
         }
@@ -4637,7 +4639,7 @@ public class MainActivity extends Activity {
         List<String> row = null;
         if (!e.toFavourites().isEmpty()) {   // at the end of the favourites, as many as they have room for
             row = dockPackages();
-            for (String p : e.toFavourites()) if (!row.contains(p) && (GamesTile.is(p) || row.size() < GamesTile.max(row, MAX_DOCK))) row.add(p);
+            for (String p : e.toFavourites()) if (!row.contains(p) && GamesTile.mayCome(row, p, MAX_DOCK)) row.add(p);
         }
         focusPkgAfter = at;
         relightOwed = false;   // built from the save
@@ -4956,8 +4958,8 @@ public class MainActivity extends Activity {
             if (simpleApps > 0) o.allApps = this::openAllApps;   // «الوضع البسيط»: the way to the others
             else o.move = () -> { if (inDock) beginEdit(pkg); else beginAppsEdit(pkg); };
             o.hide = () -> {
-                if (inDock && !games && dock.size() <= MIN_DOCK) { toast(S.t("المفضلة لا تقل عن %s", arabicDigits(String.valueOf(MIN_DOCK)))); return; }
-                if (inDock) { dock.remove(pkg); saveDock(dock, dock.isEmpty() ? null : dock.get(Math.max(0, i - 1))); }
+                if (inDock && !GamesTile.mayGo(dock, pkg, MIN_DOCK)) { toast(S.t("المفضلة لا تقل عن %s", arabicDigits(String.valueOf(MIN_DOCK)))); return; }
+                if (inDock) { dock.remove(pkg); saveDock(dock, GamesTile.beside(dock, i)); }
                 Dock.hideOrShow(this, Collections.singletonList(pkg), true);   // back from «تعديل التطبيقات» ← «المخفية»
                 toast(S.t("اختفى. ترجّعه من التطبيقات المخفية في الإعدادات"));   // 4.3.4: the old line named a button the menu does not have
             };
@@ -4982,10 +4984,10 @@ public class MainActivity extends Activity {
         o.favouriteNow = inDock;
         o.favourite = () -> {
             if (inDock) {
-                if (!games && dock.size() <= MIN_DOCK) { toast(S.t("المفضلة لا تقل عن %s", arabicDigits(String.valueOf(MIN_DOCK)))); return; }
+                if (!GamesTile.mayGo(dock, pkg, MIN_DOCK)) { toast(S.t("المفضلة لا تقل عن %s", arabicDigits(String.valueOf(MIN_DOCK)))); return; }
                 dock.remove(pkg);
-                saveDock(dock, dock.get(Math.max(0, i - 1)));
-            } else if (!games && dock.size() >= GamesTile.max(dock, MAX_DOCK)) {
+                saveDock(dock, GamesTile.beside(dock, i));
+            } else if (!GamesTile.mayCome(dock, pkg, MAX_DOCK)) {
                 toast(S.t("%s كحد أقصى", arabicDigits(String.valueOf(MAX_DOCK))));   // the 11th is refused with its hint (the tray holds ten at most)
             } else {
                 dock.add(pkg);

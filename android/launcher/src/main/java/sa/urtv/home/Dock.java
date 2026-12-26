@@ -317,7 +317,7 @@ final class Dock {
         Collections.sort(rest, (x, y) -> apps.get(x).compareToIgnoreCase(apps.get(y)));
         boolean placed = gamesPlaced(c);
         rest.remove(GamesTile.PKG);   // taken out by the person: never the one that fills the row
-        int floor = AppsEdit.floor(exact(c), row.size(), GamesTile.min(row, placed, MIN));
+        int floor = AppsEdit.floor(exact(c), row.size(), GamesTile.floor(row, saved(c), placed, MIN));
         while (row.size() < floor && !rest.isEmpty()) row.add(rest.remove(0));
         return GamesTile.second(row, placed);
     }
