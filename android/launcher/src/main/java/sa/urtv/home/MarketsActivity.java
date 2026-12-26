@@ -322,6 +322,7 @@ public class MarketsActivity extends Activity {
 
         scroll = new ScrollView(this);
         scroll.setVerticalScrollBarEnabled(false);
+        scroll.setFocusable(false);   // R-1048: under an empty wallet DOWN gave the focus to the scroll itself, and no button was marked
         scroll.setClipToPadding(false);
         content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
@@ -1493,9 +1494,10 @@ public class MarketsActivity extends Activity {
         Runnable paint = () -> {
             for (int i = 0; i < 2; i++) {
                 shown[i].setText(MarketData.show(values[i].toString(), Digits.latin()) + (i == field[0] ? "|" : ""));
-                boxes[i].setBackground(i == field[0] ? GlassPaint.focused(this, look, 14) : GlassPaint.panel(this, look, 14));
-                ((TextView) ((LinearLayout) boxes[i]).getChildAt(0)).setTextColor(i == field[0] ? look.onFocusSub : DIM);
-                shown[i].setTextColor(i == field[0] ? look.onFocus : TEXT);
+                boolean here = boxes[i].hasFocus();   // R-1048: the value being typed is the lighter block; the solid one is only where the remote stands
+                boxes[i].setBackground(here ? GlassPaint.focused(this, look, 14) : i == field[0] ? GlassPaint.fill(this, GlassStyle.chosen(look), 14, 0) : GlassPaint.panel(this, look, 14));
+                ((TextView) ((LinearLayout) boxes[i]).getChildAt(0)).setTextColor(here ? look.onFocusSub : i == field[0] ? TEXT : DIM);
+                shown[i].setTextColor(here ? look.onFocus : TEXT);
             }
         };
         for (int i = 0; i < 2; i++) {
@@ -1551,7 +1553,6 @@ public class MarketsActivity extends Activity {
             redraw();
             scroll.post(() -> focusHolding(code));   // after redraw's own scroll: the new holding's row, else «أضف سهمًا» (it landed on «أخفِ المبالغ», step 27)
         });
-        save.setBackground(GlassPaint.focused(this, look, ACCENT, 14));
         half[0].addView(save, gap(16));
         half[0].addView(button(S.t("أسهل من الجوال"), false, v -> { d.dismiss(); fromPhone(); }), gap(12));
         // the remote's digits type too; ◀▶ on the fields' row moves between them; OK on the pad presses a key
@@ -1570,7 +1571,7 @@ public class MarketsActivity extends Activity {
         for (int i = 0; i < 2; i++) {
             final int k = i;
             boxes[i].setFocusable(true);
-            boxes[i].setOnFocusChangeListener((v, has) -> { if (has) { field[0] = k; paint.run(); } });
+            boxes[i].setOnFocusChangeListener((v, has) -> { if (has) field[0] = k; paint.run(); });
         }
         paint.run();
         d.show();

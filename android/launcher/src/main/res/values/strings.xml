@@ -5,7 +5,7 @@
     <string name="reciters">القرّاء</string>
     <string name="stations">الإذاعات</string>
     <string name="continue_listening">متابعة التلاوة</string>
-    <string name="continue_detail">سورة %1$s — %2$s</string>
+    <string name="continue_detail">سورة %1$s، %2$s</string>
     <string name="surah_count">%1$s سورة</string>
     <string name="choose_surah">اختر سورة</string>
     <string name="live">بث مباشر</string>
