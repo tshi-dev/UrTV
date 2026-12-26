@@ -59,7 +59,7 @@ def nodes(name=""):
         g = {k: html.unescape(v) for k, v in re.findall(r'([\w-]+)="([^"]*)"', n)}
         b = [int(v) for v in re.findall(r"-?\d+", g.get("bounds", ""))]
         if len(b) == 4:
-            got.append({"text": g.get("text", ""), "desc": g.get("content-desc", ""), "box": b, **{k: g.get(k) == "true" for k in ("focused", "focusable", "clickable", "selected")}})
+            got.append({"text": g.get("text", ""), "desc": g.get("content-desc", ""), "box": b, "class": g.get("class", ""), **{k: g.get(k) == "true" for k in ("focused", "focusable", "clickable", "selected")}})
     return got
 
 
@@ -119,7 +119,8 @@ def walked():
     def here():
         ns = nodes()
         at = lit(ns)
-        over = [n for n in ns if n["text"] in names]
+        # the line over the tile and nothing else: on the football home the page of the cards (a WebView) says «شاشة تلفزيونك» as its own name, over every tile
+        over = [n for n in ns if n["text"] in names and "WebView" not in n["class"] and at and n["box"][3] <= at["box"][1] + 8 and n["box"][0] < at["box"][2] and n["box"][2] > at["box"][0]]
         if not at or not over:
             return None, None
         return names[min(over, key=lambda n: abs(n["box"][3] - at["box"][1]))["text"]], at["box"]
@@ -178,14 +179,20 @@ def asked(secs):
         time.sleep(0.5)
 
 
-def welcome(answer):
-    """«ابدأ بـ» after an update: it comes once over the home and is answered as a person does: OK on «خلّه مثل ما هو», or the Home key. Then it stays away (R-1126).
-    The home comes back by itself up to Android 10 and asks within two seconds; it is opened here only when nothing of ours came in 15 s, else that would put the home over the question"""
+def comes(secs):
+    """the home and its question. The home comes back by itself up to Android 10, and as the only home on any; it asks within two seconds. It is opened here only when nothing of ours came in
+    15 s, else that would put the home over the question: ("front", "behind" or "", how the home came)"""
     q, by = asked(15), "by itself"
     if not q and not front().startswith(HOME + "/"):
         by = "opened by the script"
         out(f"am start -n {HOME_ACT}")
-    q = q if q == "front" else asked(60)
+    return (q if q == "front" else asked(secs)), by
+
+
+def welcome(answer):
+    """«ابدأ بـ» after an update: it comes once over the home and is answered as a person does: OK on «خلّه مثل ما هو», or the Home key. Then it stays away (R-1126),
+    and when it was only left, a home that starts anew does not ask either (R-1142)"""
+    q, by = comes(60)
     if q != "front":
         shot("23-welcome-none")
         return [f"«ابدأ بـ» did not come in a minute (the home {by}, {front()} is in front)" if not q else f"«ابدأ بـ» stands behind {front()} (the home {by})"]
@@ -205,6 +212,13 @@ def welcome(answer):
         if not front().startswith(HOME + "/"):
             return [f"the home came after «ابدأ بـ» and {front()} stands over it again"]
     said = facts().get("start", "")
+    if answer == "home":   # as a weak TV does it: the home is ended and starts again
+        out(f"am force-stop {HOME}")
+        open_home(12)
+        if question() == "front":
+            shot("23-welcome-again")
+            press("BACK", wait=2)
+            return ["left with the Home key it came again as soon as the home began anew (R-1142)"]
     return [f"answered «خلّه مثل ما هو», kept is «{said}»"] if answer == "same" and said != "same" else []
 
 
@@ -304,10 +318,10 @@ def start():
     (as a weak TV or the power does it): what it kept on disk still says «not answered», and it must not ask again (R-1138)"""
     if not new_build("a new install", True):
         return False
-    out(f"am start -W -n {HOME_ACT}", 90)
-    q = asked(40)
+    q, by = comes(40)
     time.sleep(3)
     shot("23-start")
+    over = front()
     saver(f"--es city '{RIYADH}' --es lang {LANG}")
     said = saver("--es start same")
     out(f"am force-stop {HOME}")
@@ -315,7 +329,7 @@ def start():
     make_default()
     open_home(15)
     again = question()
-    verdict("a new install: «ابدأ بـ» once, and not again after the answer", ["" if q == "front" else f"it did not come in 40 s ({q or 'not in the list'}; {front()} in front)", f"the answer was not taken: {said[:80]}" if said.startswith("error") else "",
+    verdict("a new install: «ابدأ بـ» once, and not again after the answer", ["" if q == "front" else f"it did not come in 40 s ({q or 'not in the list'}, the home {by}, {over} in front)", f"the answer was not taken: {said[:80]}" if said.startswith("error") else "",
             f"answered, the home began again and it came again ({again}); kept is «{facts().get('start')}»" if again else ""], "answered behind the home's back, the home ended at once")
     if again:
         shot("23-start-again")
@@ -347,7 +361,7 @@ def home():
     go_home()
     time.sleep(3)
     word, now = words("الألعاب"), lit(nodes())
-    kept = "" if not at or not now or abs(now["box"][0] - at["box"][0]) < 40 else f"the Home key left the focus at {now['box']}, the first app is at {at['box']}"   # Android 8, round one-15: once
+    kept = "" if not at or not now or abs(now["box"][0] - at["box"][0]) < 40 else f"the Home key left the focus at {now['box']}, the first app is at {at['box']}"
     press(FORWARD, wait=1.2)
     ns = nodes("23-home-games")
     shot("23-home-games")
@@ -836,6 +850,12 @@ def football():
 
 def run():
     began = time.monotonic()
+    out("am start -W -a android.settings.SETTINGS")
+    time.sleep(5)
+    key("HOME")
+    time.sleep(4)
+    STATE["home_key"] = "settings/" not in front()   # Android 8.0's image does not answer it, with its own home either: go_home sends the Home intent there
+    result("23 the Home key without UrTV", "INFO", "works" if STATE["home_key"] else "this image does not answer it: the Home intent is sent instead")
     parts = (("the update", update, 0), ("a new install", start, 0), ("home", home, 0), ("a game's setup page", setup_page, 0), ("control centre", centre, 0), ("looks", looks, 48), ("football home", football, 48), ("stocks", stocks, 52))
     for name, part, by in parts:
         if time.monotonic() - began > (by * 60 or LIMIT):
