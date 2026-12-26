@@ -961,10 +961,11 @@ final class ControlCenter {
         long[] at = new long[games.size()];
         for (int i = 0; i < at.length; i++) at[i] = games.get(i).t;
         long now = System.currentTimeMillis();
-        int g = ControlText.today(at, now, java.util.TimeZone.getDefault());
+        java.util.TimeZone zone = ZoneFix.tvZone();
+        int g = ControlText.today(at, now, zone);
         if (g < 0) return S.t("الجدول والنتائج");
         String time = host.clock(at[g]);
-        return ControlText.night(at[g], java.util.TimeZone.getDefault()) ? S.t("الليلة: %s و%s %s", games.get(g).h, games.get(g).a, time) : S.t("اليوم: %s و%s %s", games.get(g).h, games.get(g).a, time);
+        return ControlText.night(at[g], zone) ? S.t("الليلة: %s و%s %s", games.get(g).h, games.get(g).a, time) : S.t("اليوم: %s و%s %s", games.get(g).h, games.get(g).a, time);
     }
 
     /** the network by name, as the TV reports it (the cable, the Wi-Fi's name, or not connected); read now, once (no polling) */
