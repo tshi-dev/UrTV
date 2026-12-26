@@ -60,12 +60,25 @@ final class MarketHeat extends ViewGroup {
             plan = null;
             items = now.toArray(new Item[0]);
             java.util.Arrays.sort(items, (a, b) -> Double.compare(b.money, a.money));
-            removeAllViews();
-            blocks = new Block[items.length];
-            for (int i = 0; i < items.length; i++) addView(blocks[i] = new Block(getContext()));
+            seat();
             requestLayout();
         } else for (Item n : now) for (int i = 0; i < items.length; i++) if (items[i].code.equals(n.code)) items[i] = n;
         for (int i = 0; i < blocks.length; i++) blocks[i].set(items[i]);
+    }
+
+    /** a block for each company of now, from those that are there: the one with the remote stays (R-1105), with its company, or with the one that has its place when that is gone */
+    private void seat() {
+        int n = items.length, had = focused(), at = Math.min(had, n - 1);
+        java.util.ArrayDeque<Block> free = new java.util.ArrayDeque<>(java.util.Arrays.asList(blocks));
+        Block[] next = new Block[n];
+        if (at >= 0) {
+            for (int i = 0; i < n; i++) if (items[i].code.equals(blocks[had].it.code)) at = i;
+            next[at] = blocks[had];
+            free.remove(blocks[had]);
+        }
+        for (int i = 0; i < n; i++) if (next[i] == null && (next[i] = free.poll()) == null) addView(next[i] = new Block(getContext()));
+        for (Block b : free) removeView(b);
+        blocks = next;
     }
 
     int count() { return blocks.length; }
@@ -74,10 +87,10 @@ final class MarketHeat extends ViewGroup {
 
     boolean stand(int i) { return i >= 0 && i < blocks.length && blocks[i].requestFocus(); }
 
-    int row(int i) { return plan.row[i]; }
+    int row(int i) { return plan == null ? 0 : plan.row[i]; }
 
     /** the next block of the same row in reading order (1) or back (-1); -1 at its end */
-    int beside(int i, int by) { int to = i + by; return to < 0 || to >= blocks.length || plan.row[to] != plan.row[i] ? -1 : to; }
+    int beside(int i, int by) { int to = i + by; return plan == null || to < 0 || to >= blocks.length || plan.row[to] != plan.row[i] ? -1 : to; }
 
     /** the block of {@code row} that stands at this place of the view (px from its left); -1 when there is no such row */
     int at(int row, float x) { return plan == null ? -1 : MarketRules.under(plan, row, ink.rtl ? getWidth() - x : x); }
@@ -134,6 +147,7 @@ final class MarketHeat extends ViewGroup {
 
         void set(Item i) {
             if (it != null && it.code.equals(i.code) && Double.compare(it.pct, i.pct) == 0) { it = i; return; }
+            boolean other = it != null && !it.code.equals(i.code);
             it = i;
             dir = MarketRules.dir(i.pct);
             number = Double.isNaN(i.pct) ? "" : ink.pct(i.pct, 1);
@@ -141,6 +155,7 @@ final class MarketHeat extends ViewGroup {
             ground();
             setContentDescription(i.name + (Double.isNaN(i.pct) ? "" : S.sep() + ink.said(i.pct)));
             invalidate();
+            if (other && hasFocus()) host.on(i.code);
         }
 
         private void ground() {

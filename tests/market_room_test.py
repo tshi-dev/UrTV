@@ -55,7 +55,7 @@ check("no underline and no outline: a focus is the solid block", "underline" not
 
 # ---- words
 check("with very large letters no word loses the dots under its last «ي»: a block and the words over the page ask how deep the letters go (R-1100)",
-      "MarketRules.line(MarketInk.base(name, getHeight() / 2f), deep, getHeight() - ink.dp)" in heat and "deep = MarketInk.deep(name);" in heat and "MarketRules.line(MarketInk.base(p, box / 2), MarketInk.deep(p), box - 1)" in act and "Math.min(wordPx, box / 1.54f)" in act)
+      "MarketRules.line(MarketInk.base(name, getHeight() / 2f), deep, getHeight() - ink.dp)" in heat and "deep = MarketInk.deep(name);" in heat and "MarketRules.lead(p.ascent(), p.descent(), MarketInk.deep(p), box)" in act and "MarketRules.word(wordPx, box, on)" in act)
 check("live is the ordinary way and is not said in front; late prices are said once", 'S.t("مباشر")' not in act and "liveSwitch" not in act and method(act, "private String session(String code) {").count("الأسعار متأخرة") == 1)
 check("the screen reader hears a stock's name, its price and which way it went", "ink.said(i.pct)" in room and "ink.said(i.pct)" in heat and "setContentDescription(" in board)
 check("a change of nothing is neutral in the wallet and the card too", "private static int way(double v) { return v >= 0.005 ? 1 : v <= -0.005 ? -1 : 0; }" in act and ">= 0 ? UP : DOWN" not in act)
@@ -70,7 +70,20 @@ check("R-1101: the wallet is written on the page's own saving thread, never on t
       "Portfolio.save(this" not in act and "Portfolio.wipe(this" not in act and act.count("Portfolio.save(app, ") == 2 and act.count("saverQueue.execute(") == 4 and "if (saving[0]) return;" in act)
 # ---- R-1102
 check("R-1102: the screen is let go 20 minutes after the last key, and every key takes it again", "main.postDelayed(letGo, MarketRules.LET_GO_MS - since);" in act and "private final Runnable letGo = this::keepAwake;" in act
-      and "lastKey = android.os.SystemClock.elapsedRealtime();" in method(act, "public boolean dispatchKeyEvent(KeyEvent e)") and "keepAwake();" in method(act, "public boolean dispatchKeyEvent(KeyEvent e)"))
+      and "lastKey = android.os.SystemClock.elapsedRealtime();" in method(act, "private void pressed(KeyEvent e) {") and "keepAwake();" in method(act, "private void pressed(KeyEvent e) {") and "public boolean dispatchKeyEvent(KeyEvent e) {\n        pressed(e);" in act)
+# ---- R-1104, R-1105: the reviewer's faults (the walk itself runs below, on MarketsWalkRun)
+edge, keys, word_keys = method(act, "private boolean edge(int code) {"), method(act, "public boolean dispatchKeyEvent(KeyEvent e) {\n        pressed(e);"), method(act, "private boolean wordKey(int at, int code) {")
+check("R-1104: every arrow from a button of the wallet or the currencies is answered by the page before Android looks through the window", "if (edge(e.getKeyCode())) return true;" in keys and "findNextFocus(scroll, at, dir)" in edge
+      and "MarketRules.arrow(up, to != null, row, scroll.canScrollVertically(-1))" in edge and "to = wordOf(tab);" in edge and "if (tab <= 0 ||" in edge)
+check("R-1104: a closed wallet's word only lights under the remote; OK and down ask for the PIN", "if (has && MarketRules.opens(k, tab, rebuilding, closed(k))) want(k);" in act and "if (TAB_OF[at] != tab) { want(TAB_OF[at]); return true; }" in word_keys and "else want(k); });" in act)
+quiet = act[act.index("private final Runnable quiet"):act.index("private void quietSoon()")]
+check("R-1105: a price builds no hidden page again, and the same prices are handed to every page as they are", "ready[i] = keeps(i);" in quiet and "ready(i)" not in quiet and "if (same) { for (Kept p : kept) if (p != null && p.of == was) p.of = data; } else redraw();" in act
+      and "p.of = null;" in method(act, "private void deliver(int gen, MarketData d)") and "liveNow()" not in method(act, "private String words(int k)"))
+check("R-1105: a word's page comes at the press with what it had, and takes the prices of now when the remote rests", "if (tab < 0 || keeps(k)) { late = -1; show(k, true); return; }" in act and "if (keeps(tab) && !ready(tab)) { redraw(); return; }" in quiet and "kept[k].of == data && kept[k].live == liveNow()" in act)
+check("R-1105: a key in one of the page's boxes counts for the 20 minutes too", "public boolean dispatchKeyEvent(KeyEvent e) { pressed(e); return super.dispatchKeyEvent(e); }" in method(act, "private Dialog dialog()"))
+seat = method(heat, "private void seat() {")
+check("R-1105: another set of companies keeps the block the remote stands on, and the big screen follows its new company", "removeAllViews" not in heat and "next[at] = blocks[had];" in seat and "if (other && hasFocus()) host.on(i.code);" in heat and "if (below && heat.focused() < 0) enter();" in room)
+check("R-1105: a row of currencies that is not full is as high as the others (the last currency had no height)", "for (; row != null && i % ACROSS > 0; i++) {" in act and "new LinearLayout.LayoutParams(0, -1, 1f);" in act.split("for (; row != null && i % ACROSS > 0; i++) {")[1][:260])
 # ---- R-1103
 row = method(act, "private View holdingRow(")
 check("R-1103: the wallet's gain and loss keep their colours on the focused row, in the shade that reads there", "MarketRules.ink(way[i], MarketRules.ground(look, MarketRules.FOCUS), 0)" in row and "inks.onFocusChange(v, has);" in row)
@@ -86,4 +99,10 @@ with tempfile.TemporaryDirectory() as tmp:
         out = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-cp", tmp, "sa.urtv.home.MarketRoomRun"], capture_output=True)
         print(out.stdout.decode("utf-8"), end="")
         failed += out.returncode != 0
+        r = subprocess.run(["javac", "-encoding", "UTF-8", "-cp", tmp, "-d", tmp, str(ROOT / "tests/MarketsWalkRun.java")], capture_output=True, text=True)
+        check("the walk compiles against MarketRules", r.returncode == 0, r.stderr[-600:])
+        if r.returncode == 0:
+            out = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-cp", tmp, "sa.urtv.home.MarketsWalkRun", str(ROOT / "tests/markets_walk.tsv")], capture_output=True)
+            print(out.stdout.decode("utf-8"), end="")
+            failed += out.returncode != 0
 sys.exit(1 if failed else 0)

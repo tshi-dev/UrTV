@@ -64,6 +64,28 @@ final class MarketRules {
         Heat(int[] row, float[] x, float[] w, float scale, boolean percent) { this.row = row; this.x = x; this.w = w; this.scale = scale; this.percent = percent; }
     }
 
+    /** an arrow pressed on the wallet's or the currencies' page: Android's own way, the button that was found, the page's own word over it, or nowhere */
+    static final int ANDROID = 0, STEP = 1, WORD = 2, STAY = 3;
+
+    /**
+     * R-1104: the words over a page open theirs as soon as they have the focus, and Android looks for the nearest thing in the whole window: from the first buttons up and the outer
+     * arrow found another page's word, and the person was thrown out to it. Up goes to what is above in the page, else to the page's own word; a side arrow to what stands beside
+     * in the same row, else nowhere (R-1043). {@code found}: the page itself has something that way; {@code row}: in the same row; {@code hidden}: the page has more above, not seen now
+     */
+    static int arrow(boolean up, boolean found, boolean row, boolean hidden) {
+        if (up) return !found ? WORD : hidden ? ANDROID : STEP;
+        return found && row ? STEP : STAY;
+    }
+
+    /** a word over the page that has the focus opens its page: not the one that is open, not while the page is drawn again (the focus that is lost then falls on them), not a wallet behind the PIN (OK and down ask) */
+    static boolean opens(int word, int shown, boolean rebuilding, boolean closed) { return word != shown && !rebuilding && !closed; }
+
+    /** a word's letters over the page, in pixels: {@code px} is the shown one's size as measured; it fits its box with the dots of a last «ي» ({@link #line}) */
+    static float word(float px, float box, boolean shown) { return shown ? Math.min(px, box / 1.54f) : px * 0.8f; }
+
+    /** and how far its line stands from the top of the box ({@code ascent} and {@code descent} the font's own, down is more) */
+    static int lead(float ascent, float descent, float deep, float box) { return Math.max(0, Math.round(line((box - ascent - descent) / 2, deep, box - 1) + ascent)); }
+
     /** where a line of words stands in a box: where it always does ({@code usual}), but never so low that the dots of a last «ي» ({@code deep} under it) pass {@code low} */
     static float line(float usual, float deep, float low) { return Math.min(usual, low - deep); }
 

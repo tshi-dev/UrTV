@@ -26,13 +26,13 @@ def method(sig):
 check("a font is read once, not at every word", "createFromAsset" not in src and 't.setTypeface(Wide.font(this, "Thmanyah-" + weight));' in src
       and "FONTS.get(f)" in (H / "Wide.java").read_text(encoding="utf-8"))
 show, want, build, stamp = method("private void show(int k, boolean top)"), method("private void want(int k)"), method("private void build(int k)"), method("private String words(int k)")
-check("a kept tab is shown as it is; only one that is not up to date is built", "if (!ready) build(k);" in show and "boolean ready = !again && ready(k);" in show)
-check("up to date: the same prices and the same words", "kept[k].of == data && words(k).equals(kept[k].said)" in src
-      and all(w in stamp for w in ("S.lang()", "Digits.latin()", "Digits.clock24()", "zone()", "liveOn", "liveNow()", "watchlist()", "Portfolio.mark(this)", "fxChosen()", "MarketFile.fxText()"))
+check("a kept tab is shown as it is; only one that is not up to date is built", "if (!ready) build(k);" in show and "boolean ready = !again && keeps(k);" in show)
+check("up to date: the same prices and the same words", "return kept[k] != null && words(k).equals(kept[k].said);" in src and "return keeps(k) && kept[k].of == data && kept[k].live == liveNow();" in src
+      and all(w in stamp for w in ("S.lang()", "Digits.latin()", "Digits.clock24()", "zone()", "liveOn", "loading", "data == null", "watchlist()", "Portfolio.mark(this)", "fxChosen()", "MarketFile.fxText()"))
       and 'param("stocks")' in method("private List<String> watchlist()") and "room.minute();" in method("private void header()") and "p.note = session(code);" in src)
-check("a load that ends makes every kept tab be built again", "p.said = null;" in method("private void deliver(int gen, MarketData d)"))
+check("a load that ends: the shown tab is drawn again, the others take it when they are shown (R-1105: a price builds no hidden page)", "p.of = null;" in method("private void deliver(int gen, MarketData d)") and "redraw();" in method("private void deliver(int gen, MarketData d)"))
 check("one that is not ready: its word lights first, the page comes after that frame", "AfterFrame.run(tabRow, lateGo)" in want and "tabRow.invalidate();" in want)
-check("the PIN is asked before anything of the wallet is shown", want.index("closed(k)") < want.index("ready(k)"))
+check("the PIN is asked before anything of the wallet is shown", want.index("closed(k)") < want.index("keeps(k)"))
 quiet = src[src.index("private final Runnable quiet"):src.index("private void quietSoon()")]
 check("built while nobody presses: never a wallet behind the PIN, never without the page in front, one at a time", "closed(i)" in quiet and "!resumed" in quiet and quiet.count("build(k);") == 1 and "TabKeep.GAP_MS" in quiet)
 check("the wallet is open for the phone only when its tab is shown, not when it is built ahead", "Portfolio.openEditing" not in method("private void portfolio()") and "if (k == 2) Portfolio.openEditing" in show)

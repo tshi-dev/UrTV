@@ -145,8 +145,9 @@ public class MarketsActivity extends Activity {
             liveFails = 0;
             liveOkAt = now;
             boolean same = MarketData.liveSame(liveOf(data), m);   // nothing new (closed exchange, quiet minute): the whole tab is not built again for it
+            MarketData was = data;
             data = data.withLive(m);
-            if (!same) redraw();
+            if (same) { for (Kept p : kept) if (p != null && p.of == was) p.of = data; } else redraw();   // R-1105: the same prices: every page has them already
             if (!same && cardCode != null && cardBlock != null && data.of(cardCode) != null) {
                 View f = cardBlock.findFocus();
                 ViewGroup head = (ViewGroup) cardBlock.getChildAt(0);
@@ -282,7 +283,7 @@ public class MarketsActivity extends Activity {
             t.setIncludeFontPadding(false);
             t.setPadding(dp(WORD_PAD), 0, dp(WORD_PAD), 0);
             t.setOnFocusChangeListener((v, has) -> {
-                if (has && k != tab && !rebuilding) want(k);
+                if (has && MarketRules.opens(k, tab, rebuilding, closed(k))) want(k);   // R-1104: a wallet behind the PIN only lights when the remote passes over it
                 if (has && k == 0 && tab == 0 && MarketsActivity.this.room != null) MarketsActivity.this.room.on(MarketData.TASI);   // on «أسهمي» itself the big screen shows the market as a whole
                 paintTabs();
             });
@@ -309,10 +310,33 @@ public class MarketsActivity extends Activity {
 
     private TextView wordOf(int k) { return tabViews.get(k == 3 ? 2 : k == 2 ? 1 : 0); }
 
+    /** R-1104: an arrow from a button of the wallet or the currencies, before Android looks for the nearest thing in the window (MarketRules.arrow) */
+    private boolean edge(int code) {
+        boolean up = code == KeyEvent.KEYCODE_DPAD_UP;
+        if (tab <= 0 || !up && code != KeyEvent.KEYCODE_DPAD_LEFT && code != KeyEvent.KEYCODE_DPAD_RIGHT) return false;
+        View at = content.findFocus();
+        if (at == null) return false;
+        int dir = up ? View.FOCUS_UP : code == KeyEvent.KEYCODE_DPAD_LEFT ? View.FOCUS_LEFT : View.FOCUS_RIGHT;
+        View to = android.view.FocusFinder.getInstance().findNextFocus(scroll, at, dir);
+        boolean row = false;
+        if (to != null && !up) {
+            android.graphics.Rect a = new android.graphics.Rect(0, 0, at.getWidth(), at.getHeight()), b = new android.graphics.Rect(0, 0, to.getWidth(), to.getHeight());
+            scroll.offsetDescendantRectToMyCoords(at, a);
+            scroll.offsetDescendantRectToMyCoords(to, b);
+            row = a.top < b.bottom && b.top < a.bottom;
+        }
+        int go = MarketRules.arrow(up, to != null, row, scroll.canScrollVertically(-1));
+        if (go == MarketRules.ANDROID) return false;   // the page scrolls to it by itself
+        if (go == MarketRules.WORD) { scroll.scrollTo(0, 0); to = wordOf(tab); }
+        if (go != MarketRules.STAY && to.requestFocus(dir)) to.playSoundEffect(android.view.SoundEffectConstants.getContantForFocusDirection(dir));
+        return true;
+    }
+
     /** R-1043: at the end of the words the arrow stays; down goes into the page under them, up stays */
     private boolean wordKey(int at, int code) {
         if (code == KeyEvent.KEYCODE_DPAD_UP) return true;
         if (code == KeyEvent.KEYCODE_DPAD_DOWN) {
+            if (TAB_OF[at] != tab) { want(TAB_OF[at]); return true; }   // R-1104: the closed wallet asks for the PIN here, and at OK
             View to = tab == 0 ? null : firstFocusable(content);
             if (tab == 0) room.enter(); else if (to != null) to.requestFocus();
             return true;
@@ -331,7 +355,8 @@ public class MarketsActivity extends Activity {
         final LinearLayout content = new LinearLayout(MarketsActivity.this), actions = new LinearLayout(MarketsActivity.this);
         final java.util.LinkedHashSet<String> codes = new java.util.LinkedHashSet<>();
         final ViewGroup page;
-        MarketData of;
+        MarketData of;   // the prices in it, and whether they were live
+        boolean live;
         String said;
 
         Kept(MarketRoom room) {
@@ -371,13 +396,16 @@ public class MarketsActivity extends Activity {
     /** the page's «content», «actions», «scroll» and «onScreen» are this tab's from now on */
     private void stand(Kept p) { scroll = p.scroll; content = p.content; actions = p.actions; onScreen = p.codes; }
 
-    /** everything but the prices that a tab says: another language, digits or city, live or not, the list of stocks, the wallet, the currencies chosen. In memory, no file is read */
+    /** everything but the prices that a tab says: another language, digits or city, live chosen or not, the list of stocks, the wallet, the currencies chosen. In memory, no file is read */
     private String words(int k) {
-        return S.lang() + Digits.latin() + Digits.clock24() + zone() + liveOn + liveNow() + loading + (k == 0 ? watchlist() : k == 2 ? Portfolio.mark(this) : k == 3 ? fxChosen() + MarketFile.fxText() : "");
+        return S.lang() + Digits.latin() + Digits.clock24() + zone() + liveOn + loading + (data == null) + (k == 0 ? watchlist() : k == 2 ? Portfolio.mark(this) : k == 3 ? fxChosen() + MarketFile.fxText() : "");
     }
 
-    /** it is kept, and built again now it would say the same */
-    private boolean ready(int k) { return kept[k] != null && kept[k].of == data && words(k).equals(kept[k].said); }
+    /** it is kept, and built again now it would say the same, but for prices that came since: good enough to come at the press */
+    private boolean keeps(int k) { return kept[k] != null && words(k).equals(kept[k].said); }
+
+    /** and with the prices of now */
+    private boolean ready(int k) { return keeps(k) && kept[k].of == data && kept[k].live == liveNow(); }
 
     private boolean closed(int k) { return k == 2 && !unlocked && Portfolio.locked(this) && Parental.state(this).pinSet; }
 
@@ -389,13 +417,17 @@ public class MarketsActivity extends Activity {
     private void drop(int k) { if (kept[k] == null || k == 0) return;   // the room is the page's own ground, and light
         kept[k].letGo(); kept[k] = null; }
 
-    /** nobody presses: the tabs beside the shown one are built, one at a time; a price that came meanwhile is a reason to build again */
+    /**
+     * nobody presses: the shown tab takes the prices that came while it was away, then the tabs beside it are built, one at a time. R-1105: a price is no reason to build a hidden one
+     * again (with the market open both were built every 30 seconds while the line on top moved)
+     */
     private final Runnable quiet = new Runnable() {
         @Override public void run() {
             if (!resumed || loading || tab < 0 || late >= 0 || isFinishing() || isDestroyed()) return;
+            if (keeps(tab) && !ready(tab)) { redraw(); return; }   // comes again by itself (show)
             boolean weak = Ram.low(MarketsActivity.this);
             boolean[] ready = new boolean[TABS.length], shut = new boolean[TABS.length];
-            for (int i = 0; i < ready.length; i++) { ready[i] = ready(i); shut[i] = i == 1 || closed(i); }   // 1: «قائمتي» is in the room
+            for (int i = 0; i < ready.length; i++) { ready[i] = keeps(i); shut[i] = i == 1 || closed(i); }   // 1: «قائمتي» is in the room
             int k = TabKeep.next(tab, ready, shut, weak);
             if (k < 0) return;
             for (int i = 0; i < kept.length; i++) if (TabKeep.drops(i, tab, k, weak)) drop(i);
@@ -420,14 +452,20 @@ public class MarketsActivity extends Activity {
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
-        lastKey = android.os.SystemClock.elapsedRealtime();
-        if (!held || e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) keepAwake();
+        pressed(e);
         if (e.getKeyCode() == KeyEvent.KEYCODE_MENU && tab == 0) { if (e.getAction() == KeyEvent.ACTION_UP && !room.carrying()) hold(room.shown()); return true; }
         if (e.getAction() == KeyEvent.ACTION_DOWN) {
             if (late >= 0 && e.getKeyCode() != KeyEvent.KEYCODE_DPAD_LEFT && e.getKeyCode() != KeyEvent.KEYCODE_DPAD_RIGHT) lateGo.run();   // down, OK or back: the tab is there for it
             quietSoon();
+            if (edge(e.getKeyCode())) return true;
         }
         return super.dispatchKeyEvent(e);
+    }
+
+    /** a key, on the page or in one of its boxes: the 20 minutes begin again */
+    private void pressed(KeyEvent e) {
+        lastKey = android.os.SystemClock.elapsedRealtime();
+        if (!held || e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) keepAwake();
     }
 
     @Override
@@ -472,7 +510,7 @@ public class MarketsActivity extends Activity {
         main.post(() -> {
             if (gen != loadGen || isFinishing() || isDestroyed()) return;
             loading = false;
-            for (Kept p : kept) if (p != null) p.said = null;   // the year's closes or the currencies may have come with it, in the same object
+            for (Kept p : kept) if (p != null) p.of = null;   // the year's closes may have come with it, in the same object
             if (d != null) data = liveOn && d != data && data != null && !data.liveAt.isEmpty() ? d.withLive(liveOf(data)) : d;   // the file's news, with the live prices kept over it
             redraw();
             header();
@@ -611,7 +649,7 @@ public class MarketsActivity extends Activity {
                     () -> { if (tab < 0) show(0, true); wordOf(back).requestFocus(); paintTabs(); });
             return;
         }
-        if (tab < 0 || ready(k)) { late = -1; show(k, true); return; }
+        if (tab < 0 || keeps(k)) { late = -1; show(k, true); return; }
         boolean waits = late >= 0;
         late = k;
         if (!waits) { tabRow.invalidate(); AfterFrame.run(tabRow, lateGo); }
@@ -625,6 +663,7 @@ public class MarketsActivity extends Activity {
         Kept p = kept[k];
         stand(p);
         p.of = data;
+        p.live = liveNow();
         p.said = words(k);
         onScreen.clear();
         onScreen.add(MarketData.TASI);
@@ -649,7 +688,7 @@ public class MarketsActivity extends Activity {
         late = -1;
         paintTabs();
         if (k == 2) Portfolio.openEditing(Portfolio.now());
-        boolean ready = !again && ready(k);
+        boolean ready = !again && keeps(k);   // its prices are those of when it was last seen; the ones of now come as soon as the remote rests (quiet)
         for (int i = 0; i < kept.length; i++) if (!again && TabKeep.drops(i, k, before, weak)) drop(i);
         keep(k);
         if (!ready) build(k);
@@ -668,9 +707,9 @@ public class MarketsActivity extends Activity {
         for (int i = 0; i < tabViews.size(); i++) {
             TextView t = tabViews.get(i);
             boolean on = TAB_OF[i] == tab;
-            t.setTextSize(TypedValue.COMPLEX_UNIT_PX, on ? Math.min(wordPx, box / 1.54f) : wordPx * 16 / WORD_SP);   // the shown one is larger and brighter; no bar, no line
+            t.setTextSize(TypedValue.COMPLEX_UNIT_PX, MarketRules.word(wordPx, box, on));   // the shown one is larger and brighter; no bar, no line
             android.text.TextPaint p = t.getPaint();   // R-1100: with very large letters the dots of «أسهمي» were cut by the box
-            t.setPadding(dp(WORD_PAD), Math.max(0, Math.round(MarketRules.line(MarketInk.base(p, box / 2), MarketInk.deep(p), box - 1) + p.ascent())), dp(WORD_PAD), 0);
+            t.setPadding(dp(WORD_PAD), MarketRules.lead(p.ascent(), p.descent(), MarketInk.deep(p), box), dp(WORD_PAD), 0);
             t.setTextColor(t.hasFocus() ? look.onFocus : on ? TEXT : DIM);
             t.setBackground(t.hasFocus() ? GlassPaint.focused(this, look, 12) : null);
             t.setSelected(on);
@@ -1019,7 +1058,11 @@ public class MarketsActivity extends Activity {
             row.addView(r, new LinearLayout.LayoutParams(0, -1, 1f));
             if (i++ % ACROSS > 0) ((LinearLayout.LayoutParams) r.getLayoutParams()).setMarginStart(dp(8));
         }
-        for (; row != null && i % ACROSS > 0; i++) row.addView(new View(this), weight(1f, 8));
+        for (; row != null && i % ACROSS > 0; i++) {   // R-1105: as high as the row like the tiles: else a row that is not full was no higher than these, nothing
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -1, 1f);
+            p.setMarginStart(dp(8));
+            row.addView(new View(this), p);
+        }
         content.addView(text(S.t("أسعار يومية، المصدر: Yahoo Finance. الريال والدرهم والريال القطري والدينار البحريني والريال العماني والدينار الأردني مربوطة بالدولار."), 12, "Regular", DIM), gap(14));
     }
 
@@ -1928,7 +1971,9 @@ public class MarketsActivity extends Activity {
     private final List<Dialog> dialogs = new ArrayList<>();
 
     private Dialog dialog() {
-        Dialog d = FocusGuard.dialog(new Dialog(this));
+        Dialog d = FocusGuard.dialog(new Dialog(this) {
+            @Override public boolean dispatchKeyEvent(KeyEvent e) { pressed(e); return super.dispatchKeyEvent(e); }   // R-1105
+        });
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
         for (int i = dialogs.size() - 1; i >= 0; i--) if (!dialogs.get(i).isShowing()) dialogs.remove(i);
         dialogs.add(d);

@@ -108,9 +108,11 @@ final class MarketRoom extends ViewGroup {
         }
         if (at >= n - 1 && at > 0 && !rows.get(Math.min(at, n - 1)).hasFocus()) rows.get(Math.max(0, n - 2)).requestFocus();   // the stock that stood there is gone: the one before it
         glide(MarketRules.first(first, Math.max(0, focusedRow() < 0 ? first : focusedRow()), n, SEEN), false);
+        boolean below = heat.focused() >= 0;
         heat.show(market);
         if (shown.isEmpty() || !has(shown)) shown = mine.isEmpty() ? MarketData.TASI : mine.get(0).code;
         shelf.requestLayout();
+        if (below && heat.focused() < 0) enter();   // no block is left
         big(false);
     }
 
