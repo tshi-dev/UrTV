@@ -68,6 +68,7 @@ def run():
     new, raw = facts()
     with open(f"{OUT}/update-after.txt", "w", encoding="utf-8") as f:
         f.write(raw + "\n" + repr(new))
+    new["dock"] = new["dock"] and new["dock"].replace(",@games", "", 1)   # 4.4 puts «الألعاب» second in the row (R-1071); the person's own apps and their order must be the same
     lost = [f"{k}: «{str(old[k])[:70]}» became «{str(new[k])[:70]}»" for k in old if old[k] is not None and old[k] != new[k]]
     result("3 settings, PIN, favourites, photo kept", "FAIL" if lost else "PASS", "; ".join(lost) or "all as before: " + ", ".join(k for k in old if old[k] is not None))
     saver("--es start same")
