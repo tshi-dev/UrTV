@@ -85,8 +85,14 @@ def by_mouse():
             shot("21-mouse-moved")
     look = shot("21-own-home-back")
     still = sorted(set(STATE["off"]) & d.off_apps())
+    out("am start -a android.settings.SETTINGS")   # another page in front first, else the key proves nothing
+    time.sleep(4)
     key("HOME")   # the first key: the remote lives again with the TV's own home
     time.sleep(6)
+    STATE["home_key"] = "settings/" not in front()   # an image that does not answer the key (Android 8.0): the Home intent is sent from here on, in the setup's trial too (tvlib.go_home)
+    if not STATE["home_key"]:
+        go_home()
+        time.sleep(6)
     h = front()
     good = back and not blank(look) and not still and not h.startswith(HOME)
     result("21 the mouse alone brings the TV's own home back", "PASS" if good else "FAIL", f"our words: {seen}; clicked {clicks}; {back or front()} after {time.monotonic() - t:.0f} s; the TV's own homes still off: {still or 'none'}; the Home button opens {h}; state {d.trust()}")
