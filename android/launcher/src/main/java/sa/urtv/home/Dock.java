@@ -161,17 +161,18 @@ final class Dock {
     /** the row was saved by a version that has «الألعاب» as a tile: from then on it is where the person left it, or nowhere */
     static boolean gamesPlaced(Context c) { return prefs(c).getBoolean("games_tile", false); }
 
-    /** «الألعاب» can be a tile now: the games are on, the app that has them is here, no kids mode (it has no «مركز التحكم» either), and the person did not hide it */
-    static boolean gamesHere(Context c) { return gamesOn(c) && !prefSet(c, "hidden").contains(GamesTile.PKG); }
+    /** «الألعاب» can be a tile now: {@link #gamesListed}, and no kids mode (it has no «مركز التحكم» either) */
+    static boolean gamesHere(Context c) { return gamesListed(c) && !Parental.state(c).kids; }
 
-    /** the same, hidden or not: «المخفية» lists it only while it could come back */
-    static boolean gamesOn(Context c) {
-        return !PartsHome.off(c, "games") && !Parental.state(c).kids && installed(c, MainActivity.SAVER_PKG);
-    }
+    /** it is among the person's apps: the games are on and it is not hidden (the editors ask this one: kids mode edits nothing) */
+    static boolean gamesListed(Context c) { return gamesOn(c) && !prefSet(c, "hidden").contains(GamesTile.PKG); }
+
+    /** the games are on and the app that has them is on this TV: «المخفية» lists the tile only while it could come back */
+    static boolean gamesOn(Context c) { return !PartsHome.off(c, "games") && installed(c, MainActivity.SAVER_PKG); }
 
     /** every way that saves the row: with «الألعاب» kept in its place when the person could not see it just now */
     static void putRow(Context c, SharedPreferences.Editor e, List<String> row) {
-        e.putString("dock", String.join(",", gamesHere(c) ? row : GamesTile.keep(saved(c), row))).putBoolean("games_tile", true);
+        e.putString("dock", String.join(",", gamesListed(c) ? row : GamesTile.keep(saved(c), row))).putBoolean("games_tile", true);
     }
 
     /** The stock home screens of Google TV and Android TV: they list only TV (leanback) apps. */

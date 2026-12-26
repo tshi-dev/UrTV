@@ -65,7 +65,7 @@ public class DockReceiver extends BroadcastReceiver {
     public void onReceive(Context c, Intent i) {
         String action = String.valueOf(i.getAction());
         Map<String, String> apps = Dock.launchable(c);
-        if (Dock.gamesHere(c)) apps.put(GamesTile.PKG, S.t("الألعاب"));   // a tile of the row by its own name: `dock.sh set` can place it
+        if (Dock.gamesListed(c)) apps.put(GamesTile.PKG, S.t("الألعاب"));   // a tile of the row by its own name: `dock.sh set` can place it
         switch (action) {
             case "sa.urtv.home.LIST_APPS": {
                 StringBuilder b = new StringBuilder();

@@ -26,13 +26,14 @@ tile, dock, main, allapps, arrange, names = src("GamesTile.java"), src("Dock.jav
 
 check("no Android in GamesTile", "import android" not in tile)
 check("it is there only while the games are on, the app that has them is on the TV and kids mode is off, and hidden it is not", all(x in fn(dock, "static boolean gamesOn(") for x in
-      ('!PartsHome.off(c, "games")', "!Parental.state(c).kids", "installed(c, MainActivity.SAVER_PKG)")) and 'gamesOn(c) && !prefSet(c, "hidden").contains(GamesTile.PKG)' in fn(dock, "static boolean gamesHere("))
+      ('!PartsHome.off(c, "games")', "installed(c, MainActivity.SAVER_PKG)")) and 'gamesOn(c) && !prefSet(c, "hidden").contains(GamesTile.PKG)' in fn(dock, "static boolean gamesListed(")
+      and "gamesListed(c) && !Parental.state(c).kids" in fn(dock, "static boolean gamesHere("))
 check("the row is read with it: the home's and every other reader of the favourites", "GamesTile.read(" in fn(main, "private String[] loadDock()") and "if (!gamesShown) row.remove(GamesTile.PKG);" in fn(main, "private String[] loadDock()")
       and "GamesTile.read(" in fn(dock, "static List<String> saved("))
 put = re.compile(r'putString\("dock",')
 check("every way that saves the row goes through Dock.putRow, which marks it as saved with the tile", sum(len(put.findall(f.read_text(encoding="utf-8"))) for f in HOME.rglob("*.java")) == 1
       and '.putBoolean("games_tile", true)' in fn(dock, "static void putRow(") and all("putRow(" in x for x in (fn(dock, "static void save("), fn(dock, "static void saveExact("), fn(dock, "static void saveApps("), fn(main, "private void saveDock("), names)))
-check("saved while the person cannot see it (the games off): it keeps its place", "gamesHere(c) ? row : GamesTile.keep(saved(c), row)" in dock)
+check("saved while the person cannot see it (the games off): it keeps its place", "gamesListed(c) ? row : GamesTile.keep(saved(c), row)" in dock)
 check("the default order has it second again", '.remove("dock").remove("dock_exact").remove("games_tile")' in fn(dock, "static void reset("))
 check("taken out on the row as it was found: saved even though the apps did not change", "|| !Dock.gamesPlaced(this)" in fn(main, "private void saveDock("))
 check("OK opens the games as «مركز التحكم» does, behind the same lock", 'GamesTile.is(app.pkg)) card.setOnClickListener(v -> openOurSettings(false, "games"))' in main

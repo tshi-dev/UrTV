@@ -4571,7 +4571,7 @@ public class MainActivity extends Activity {
         List<String> order = gridPackages();
         hiddenFound.clear();
         for (ResolveInfo ri : Dock.hiddenApps(this)) hiddenFound.put(ri.activityInfo.packageName, ri);
-        if (Dock.gamesOn(this) && !Dock.gamesHere(this)) hiddenFound.put(GamesTile.PKG, null);   // «الألعاب» is brought back as an app is
+        if (Dock.gamesOn(this) && !Dock.gamesListed(this)) hiddenFound.put(GamesTile.PKG, null);   // «الألعاب» is brought back as an app is
         boolean toHidden = wantHiddenList;
         wantHiddenList = false;
         if (toHidden && hiddenFound.isEmpty()) {

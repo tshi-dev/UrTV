@@ -48,7 +48,7 @@ public class DockActivity extends Activity {
         super.onCreate(b);
         Digits.init(this);
         apps = Dock.launchable(this);
-        if (Dock.gamesHere(this)) apps.put(GamesTile.PKG, S.t("الألعاب"));   // a tile of the row like them
+        if (Dock.gamesListed(this)) apps.put(GamesTile.PKG, S.t("الألعاب"));   // a tile of the row like them
         row.addAll(Dock.shown(this, apps));
 
         Wide page = Wide.page(this, 252);   // what it is, and its rows beside it (24 Dec 2026)
