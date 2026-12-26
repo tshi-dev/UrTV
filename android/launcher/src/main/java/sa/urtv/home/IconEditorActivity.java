@@ -93,16 +93,16 @@ public final class IconEditorActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.HORIZONTAL);
         root.setLayoutDirection(Dir.layout());
-        root.setPadding(dp(48), dp(32), dp(48), dp(24));
+        root.setPadding(dp(48), dp(27), dp(48), dp(24));
         // the look and the light come from the home that opened this (no read of the screensaver's settings on the main thread); the page is the
         // home's photo, already blurred once (GlassSource), under its veil: the frost
         light = getIntent().getBooleanExtra(LIGHT, false);
         look = GlassStyle.of(GlassStyle.look(getIntent().getStringExtra(LOOK)), light);
-        root.setBackgroundColor(look.base);   // the look's own colour at once; the photo when it was read on the worker
         final GlassStyle.Look pageLook = look;
+        root.setBackground(GlassPaint.page(this, GlassSource.backdropKnown(), look, GlassSource.pageScrim(this, look)));   // R-1118: at once when this process has it; else the look's own colour, and the photo when it was read on the worker
         worker.execute(() -> {
             Bitmap photo = GlassSource.backdrop(this);
-            float veil = GlassSource.scrim(this, pageLook);
+            float veil = GlassSource.pageScrim(this, pageLook);   // the veil every page has (R-950: the photo is seen, the words are read)
             runOnUiThread(() -> { if (alive && photo != null) root.setBackground(GlassPaint.page(this, photo, pageLook, veil)); });
         });
 
@@ -139,15 +139,18 @@ public final class IconEditorActivity extends Activity {
         left.addView(nameRow, new LinearLayout.LayoutParams(-2, -2));
         root.addView(left, new LinearLayout.LayoutParams(-2, -1));
 
-        ScrollView scroll = new ScrollView(this);   // the large font and 720p: every row reachable
-        scroll.setFillViewport(true);
+        LinearLayout side = new LinearLayout(this);   // the rows, and «حفظ» and «إلغاء» under them, always on the screen (R-1118)
+        side.setOrientation(LinearLayout.VERTICAL);
+        ScrollView scroll = new ScrollView(this);   // the thumbnails with large letters: every row reachable
+        scroll.setVerticalScrollBarEnabled(false);
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(dp(8), dp(4), dp(8), dp(8));
+        col.setPadding(dp(8), 0, dp(8), dp(4));
         scroll.addView(col, new FrameLayout.LayoutParams(-1, -2));
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(0, -1, 1f);
         sp.setMarginStart(dp(40));
-        root.addView(scroll, sp);
+        side.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
+        root.addView(side, sp);
 
         col.addView(heading(S.t("الصورة")));
         LinearLayout src = row();
@@ -166,16 +169,15 @@ public final class IconEditorActivity extends Activity {
         strip.setLayoutDirection(Dir.layout());
         strip.setPadding(dp(4), dp(6), dp(4), dp(6));
         hs.addView(strip);
+        strip.setVisibility(View.GONE);   // no room taken until there are pictures in it
         col.addView(hs, new LinearLayout.LayoutParams(-1, -2));
 
         col.addView(heading(S.t("لون الخلفية")));
-        LinearLayout colours = row();
-        for (int c : COLOURS) colours.addView(swatch(c), swatchCell());
-        HorizontalScrollView ch = new HorizontalScrollView(this);
-        ch.setHorizontalScrollBarEnabled(false);
-        ch.setLayoutDirection(Dir.layout());
-        ch.addView(colours);
-        col.addView(ch, new LinearLayout.LayoutParams(-1, -2));
+        for (int i = 0; i < COLOURS.length; i += 7) {   // R-1118: two lines of seven, all of them on the screen
+            LinearLayout line = row();
+            for (int c = i; c < i + 7; c++) line.addView(swatch(COLOURS[c]), swatchCell());
+            col.addView(line);
+        }
 
         col.addView(heading(S.t("الشكل")));
         LinearLayout shapes = row();
@@ -195,8 +197,9 @@ public final class IconEditorActivity extends Activity {
         end.addView(save, ep);
         end.addView(button(S.t("إلغاء"), this::finish), cell());
         LinearLayout.LayoutParams endP = new LinearLayout.LayoutParams(-1, -2);
-        endP.topMargin = dp(22);
-        col.addView(end, endP);
+        endP.topMargin = dp(8);
+        end.setPadding(dp(8), 0, dp(8), 0);
+        side.addView(end, endP);
 
         setContentView(root);
         worker.execute(() -> {   // the app's icon (and the person's, if kept) off the main thread
@@ -335,6 +338,7 @@ public final class IconEditorActivity extends Activity {
             for (String d : new String[] {"Pictures", "DCIM", "Download", "Downloads"}) roots.add(new File(ext, d));
         }
         strip.removeAllViews();
+        strip.setVisibility(View.GONE);
         note("usb".equals(where) && roots.isEmpty() ? S.t("ما وجدنا فلاشة: ركّبها في التلفزيون وانتظر ثواني") : S.t("يبحث عن الصور…"));
         if (roots.isEmpty()) return;
         worker.execute(() -> {
@@ -344,6 +348,7 @@ public final class IconEditorActivity extends Activity {
                 if (!alive) return;
                 if (found.isEmpty()) { note(S.t("لا صور هنا (jpg أو png أو webp)")); return; }
                 note(null);
+                strip.setVisibility(View.VISIBLE);
                 for (File f : found) strip.addView(thumb(f), swatchCell());
                 if (strip.getChildCount() > 0) strip.getChildAt(0).requestFocus();
             });
@@ -447,21 +452,20 @@ public final class IconEditorActivity extends Activity {
         box.setPadding(dp(5), dp(5), dp(5), dp(5));
         box.setBackground(frame(dp(10)));
         box.setContentDescription(c == 0 ? S.t("تلقائي") : "#" + Integer.toHexString(c).substring(2).toUpperCase(Locale.ROOT));
-        View fill;
-        if (c == 0) {
-            TextView t = label(11, look.text);
-            t.setText(S.t("تلقائي"));
-            t.setGravity(Gravity.CENTER);
-            fill = t;
-        } else fill = new View(this);
+        final View fill = c == 0 ? label(11, look.text) : new View(this);
+        if (c == 0) { ((TextView) fill).setText(S.t("تلقائي")); ((TextView) fill).setGravity(Gravity.CENTER); }
         GradientDrawable g = new GradientDrawable();
         g.setCornerRadius(dp(6));
-        g.setColor(c == 0 ? GlassStyle.lit(look.panel, look.line) : c);   // the theme family (design review B3): the look's panel, seen in light too
+        g.setColor(c == 0 ? rest() : c);
         fill.setBackground(g);
-        box.addView(fill, new FrameLayout.LayoutParams(dp(c == 0 ? 64 : 40), dp(40)));
+        if (c == 0) box.setOnFocusChangeListener((v, has) -> { ((TextView) fill).setTextColor(has ? look.onFocus : look.text); g.setAlpha(has ? 0 : 255); });   // the word in the focus's ink on its solid block
+        box.addView(fill, new FrameLayout.LayoutParams(dp(56), dp(32)));
         box.setOnClickListener(v -> { colour = c; touched(); });
         return box;
     }
+
+    /** a button at rest: the look's panel; in the light a tint of ink, for the white panel was not seen on a bright photo (R-1118; the same as the rows of MiniPage) */
+    private int rest() { return look.light ? SeenVeil.row(look) : GlassStyle.lit(look.panel, look.line); }
 
     private View button(String text, Runnable r) {
         TextView t = label(15, look.text);
@@ -469,11 +473,11 @@ public final class IconEditorActivity extends Activity {
         t.setGravity(Gravity.CENTER);
         t.setFocusable(true);
         t.setClickable(true);
-        t.setPadding(dp(16), dp(10), dp(16), dp(10));
+        t.setPadding(dp(16), dp(7), dp(16), dp(7));
         t.setMinHeight(dp(44));
         GradientDrawable rest = new GradientDrawable(), on = new GradientDrawable();
         rest.setCornerRadius(dp(8));
-        rest.setColor(GlassStyle.lit(look.panel, look.line));   // the theme family (design review B3): 14 % white vanished on the light look
+        rest.setColor(rest());
         on.setCornerRadius(dp(8));
         on.setColor(look.focus);
         StateListDrawable s = new StateListDrawable();
@@ -502,7 +506,7 @@ public final class IconEditorActivity extends Activity {
     private TextView heading(String s) {
         TextView t = label(14, look.sub);
         t.setText(s);
-        t.setPadding(0, dp(16), 0, dp(6));
+        t.setPadding(0, dp(8), 0, dp(3));
         return t;
     }
 
