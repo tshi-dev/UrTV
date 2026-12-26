@@ -170,6 +170,7 @@ python3 tests/dock_names_test.py
 python3 tests/dock_input_names_test.py
 python3 tests/input_names_test.py
 python3 tests/input_fav_test.py
+python3 tests/games_tile_test.py   # 4.4 «الألعاب» as a tile beside the apps
 python3 tests/look_panel_affinity_test.py
 python3 tests/audio_adhan_thread_test.py
 python3 tests/pair_pool_test.py

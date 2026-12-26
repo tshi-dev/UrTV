@@ -65,6 +65,7 @@ public class DockReceiver extends BroadcastReceiver {
     public void onReceive(Context c, Intent i) {
         String action = String.valueOf(i.getAction());
         Map<String, String> apps = Dock.launchable(c);
+        if (Dock.gamesHere(c)) apps.put(GamesTile.PKG, S.t("الألعاب"));   // a tile of the row by its own name: `dock.sh set` can place it
         switch (action) {
             case "sa.urtv.home.LIST_APPS": {
                 StringBuilder b = new StringBuilder();
@@ -353,7 +354,7 @@ public class DockReceiver extends BroadcastReceiver {
                 for (String p : raw.split(",")) {
                     p = p.trim();
                     if (p.isEmpty() || row.contains(p)) continue;
-                    if (apps.containsKey(p) && row.size() < Dock.MAX) row.add(p); else skipped.add(p);
+                    if (apps.containsKey(p) && (GamesTile.is(p) || row.size() < GamesTile.max(row, Dock.MAX))) row.add(p); else skipped.add(p);
                 }
                 if (row.isEmpty()) { setResultData("error: none of these apps are on this TV's home screen"); return; }
                 Dock.saveExact(c, row);   // 4.4 (cause 11): exactly these, never topped up to five

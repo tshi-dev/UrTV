@@ -55,7 +55,7 @@ public final class BackupRule {
         "i", "adhanLead barPercent hijriOffset teamCap wallDim surfacePercent*");
     private static final Map<String, Character> HOME_KEYS = keys(
         "s", "dock apps_order hidden shown names input_names key_app_*",
-        "b", "dock_exact back_saver phone_message phone_message_over_apps");
+        "b", "dock_exact games_tile back_saver phone_message phone_message_over_apps");
     private static final Map<String, Character> ADHAN_KEYS = keys(
         "b", "adhan_on adhan_short adhan_stopkey adhan_takbir adhan_notice adhan_saver_only adhan_saver_at adhan_volume_tv friday_dhuhr iqama_notice quiet_on ps_*",
         "i", "adhan_voice adhan_fajr_voice adhan_volume iqama_volume quiet_adhan quiet_from quiet_to station station_order",
@@ -412,7 +412,7 @@ public final class BackupRule {
     static final String[][] GROUPS = {
         {S.n("المدينة والموقع"), "cityName cityLat cityLon cityTz cityCountry pageZone"},
         {S.n("الصلاة والأذان"), "prayerMethod asr prayerAdj prayerAdjOn adhanBar adhanLead duaAdhan nightLine sunrise prayerBar hijriOffset adhan_* friday_dhuhr iqama_* quiet_* pp_* ps_* pv_* reciter reciter_favs station station_order"},
-        {S.n("المفضلة وترتيب التطبيقات"), "dock dock_exact apps_order hidden shown names input_names favBar"},
+        {S.n("المفضلة وترتيب التطبيقات"), "dock dock_exact games_tile apps_order hidden shown names input_names favBar"},
         {S.n("أزرار الريموت"), "key_app_* keyApp_* back_saver backSaver backTwice homeExit"},
         {S.n("المباريات والأسواق"), "teams leagues tournaments tournamentsOff teamCap matchApp matchesToday matchBig kickoff* formStyle fbHideDone markets stocks marketsOn mkStyle stkChg goldCard shows events genres langs minRating"},
         {S.n("شاشة التوقف"), "design bar barAt wxAt clockSize clockFace panel panel2 slot cd cdName yearStrip occasion national quoteEvery verseKind nightDim nightPics showWeek photoMinutes packsOn packShares oursOn wxMore"},
