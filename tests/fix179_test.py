@@ -43,7 +43,7 @@ check("markets: the page ends at the safe area (5 % under it), so no list starts
       and "page.setPadding(dp(" not in mk)
 check("markets: six rows of stocks share 627 px (95 px each, two lines in it); a currency's tile has 24 px above and below its text", "SEEN = 6" in room and "Math.round(313.5f * u)" in room and mk.count("r.setPadding(dp(16), dp(12), dp(16), dp(12));") >= 2 and "r.setPadding(dp(16), dp(8), dp(16), dp(8));" not in mk)
 check("markets: pressing «أخفِ/أظهر المبالغ» keeps «محفظتي»: the tab's own re-draw does not let the focus that falls on the tabs switch the tab",
-      "private boolean rebuilding;" in mk and "if (has && k != tab && !rebuilding) want(k);" in mk and "if (k == tab) {\n            rebuilding = true;" in mk)
+      "private boolean rebuilding;" in mk and "if (has && MarketRules.opens(k, tab, rebuilding, closed(k))) want(k);" in mk and "return word != shown && !rebuilding && !closed;" in (HOME / "MarketRules.java").read_text(encoding="utf-8") and "if (k == tab) {\n            rebuilding = true;" in mk)
 tpl = text(ROOT / "src/template.html")
 check("football games card: a club's name takes two lines and the league label wraps to two, nothing is cut with «…» before a third line",
       re.search(r"\.ftm \.nm\{white-space:normal;[^}]*-webkit-line-clamp:2", tpl) is not None

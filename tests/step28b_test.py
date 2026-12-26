@@ -112,7 +112,7 @@ check("31-3 (revised, step 32): the glow takes the focused tile's colour at once
       "glowDrawable.setColors(" in main31 and "if (to != glowColor) setGlow(to);" in main31 and "glowTop" not in main31 and "ValueAnimator" not in main31
       and "if (glow != null && glowAlphaTo != alpha)" in main31 and "if (shadeTo != shade)" in main31)
 check("32-3: the stock card's scroll view keeps its text 12 dp clear of its focus ring", "bodyScroll.setPadding(dp(12), dp(12), dp(12), dp(12));" in sc)
-check("31-4: a live tick that says the same draws nothing: neither the moving line, nor the rows, the blocks or the big screen", "if (same) return;" in text(HOME / "MarketTicker.java") and "if (!same) redraw();" in mka and "contentEquals(cardNote.getText())" in mka)
+check("31-4: a live tick that says the same draws nothing: neither the moving line, nor the rows, the blocks or the big screen", "if (same) return;" in text(HOME / "MarketTicker.java") and "p.of == was) p.of = data; } else redraw();" in mka and "if (same) { for (Kept p : kept)" in mka and "contentEquals(cardNote.getText())" in mka)
 
 # step 32
 mt = text(HOME / "MatchesActivity.java")
