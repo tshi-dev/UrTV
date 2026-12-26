@@ -66,6 +66,8 @@ gone = method(act, "@Override protected void onDestroy() {")
 check("R-1101: a closed page leaves no thread and nothing waiting", "saverQueue.shutdown();" in gone and "main.removeCallbacksAndMessages(null);" in gone)
 check("R-1101: the currencies' file is read once for as long as it is the same", "if (fxRead == null || t != fxOf)" in act)
 
+check("R-1101: the wallet is written on the page's own saving thread, never on the press (a slow disk held the remote), and a second press on «احفظ» does not write twice",
+      "Portfolio.save(this" not in act and "Portfolio.wipe(this" not in act and act.count("Portfolio.save(app, ") == 2 and act.count("saverQueue.execute(") == 4 and "if (saving[0]) return;" in act)
 # ---- R-1102
 check("R-1102: the screen is let go 20 minutes after the last key, and every key takes it again", "main.postDelayed(letGo, MarketRules.LET_GO_MS - since);" in act and "private final Runnable letGo = this::keepAwake;" in act
       and "lastKey = android.os.SystemClock.elapsedRealtime();" in method(act, "public boolean dispatchKeyEvent(KeyEvent e)") and "keepAwake();" in method(act, "public boolean dispatchKeyEvent(KeyEvent e)"))

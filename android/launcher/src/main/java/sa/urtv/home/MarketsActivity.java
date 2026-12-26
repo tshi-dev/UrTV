@@ -1383,6 +1383,7 @@ public class MarketsActivity extends Activity {
         }
         LinearLayout buttons = new LinearLayout(this);
         List<View> made = new ArrayList<>();
+        final android.content.Context app = getApplicationContext();
         List<Holdings.Holding> mine = Portfolio.load(this);
         int at = Holdings.find(mine, code);
         boolean inPortfolio = tab == 2 && at >= 0;
@@ -1391,8 +1392,10 @@ public class MarketsActivity extends Activity {
             made.add(button(S.t("عدّل"), true, v -> { d.dismiss(); numberPad(code, h.qty(), h.avg()); }));
             made.add(button(S.t("احذف"), false, v -> confirm(S.t("أحذف %s من محفظتك؟", S.tv(MarketData.name(code))), () -> {
                 d.dismiss();
-                Portfolio.save(this, Holdings.remove(Portfolio.load(this), code));
-                redraw();
+                saverQueue.execute(() -> {
+                    boolean ok = Portfolio.save(app, Holdings.remove(Portfolio.load(app), code));
+                    onPage(() -> { if (!ok) toast(S.t("ما انحفظ")); redraw(); });
+                });
             })));
         } else if (!code.startsWith("^")) {
             boolean listed = watchlist().contains(code);
@@ -1525,6 +1528,9 @@ public class MarketsActivity extends Activity {
             });
         });
     }
+
+    /** back on the screen's thread after a save, when the page is still there */
+    private void onPage(Runnable r) { runOnUiThread(() -> { if (!isDestroyed() && !isFinishing()) r.run(); }); }
 
     private final java.util.concurrent.ExecutorService saverQueue = java.util.concurrent.Executors.newSingleThreadExecutor(r -> new Thread(r, "saver-set"));
 
@@ -1666,15 +1672,25 @@ public class MarketsActivity extends Activity {
         final TextView missing = text("", 16, "Medium", look.warn);   // what «احفظ» still needs, in the dialog (a toast is not seen on every TV)
         missing.setVisibility(View.GONE);
         half[0].addView(missing, gap(12));
+        final boolean[] saving = {false};
+        final android.content.Context app = getApplicationContext();
         View save = button(S.t("احفظ"), true, v -> {
             Holdings.Buy b = Holdings.buy(values[0].toString(), values[1].toString());
             if (b == null) { missing.setText(Holdings.missing(values[0].toString(), values[1].toString()) == 0 ? S.t("اكتب الكمية") : Holdings.missing(values[0].toString(), values[1].toString()) == 1 ? S.t("اكتب متوسط التكلفة") : S.t("اكتب الكمية ومتوسط التكلفة")); missing.setVisibility(View.VISIBLE); return; }
-            List<Holdings.Holding> next = Holdings.put(Portfolio.load(this), code, java.util.Collections.singletonList(b));
-            if (next == null) { toast(S.t("المحفظة ممتلئة: %s سهمًا", digits(Holdings.MAX))); return; }
-            if (!Portfolio.save(this, next)) { toast(S.t("ما انحفظ")); return; }
-            d.dismiss();
-            redraw();
-            scroll.post(() -> focusHolding(code));   // after redraw's own scroll: the new holding's row, else «أضف سهمًا» (it landed on «أخفِ المبالغ», step 27)
+            if (saving[0]) return;   // a second press while the first is being written
+            saving[0] = true;
+            saverQueue.execute(() -> {   // read and written in the order of the presses, off the screen's thread: a slow disk held the remote
+                List<Holdings.Holding> next = Holdings.put(Portfolio.load(app), code, java.util.Collections.singletonList(b));
+                boolean ok = next != null && Portfolio.save(app, next);
+                onPage(() -> {
+                    saving[0] = false;
+                    if (next == null) { toast(S.t("المحفظة ممتلئة: %s سهمًا", digits(Holdings.MAX))); return; }
+                    if (!ok) { toast(S.t("ما انحفظ")); return; }
+                    d.dismiss();
+                    redraw();
+                    scroll.post(() -> focusHolding(code));   // after redraw's own scroll: the new holding's row, else «أضف سهمًا» (it landed on «أخفِ المبالغ», step 27)
+                });
+            });
         });
         half[0].addView(save, gap(16));
         half[0].addView(button(S.t("أسهل من الجوال"), false, v -> { d.dismiss(); fromPhone(); }), gap(12));
@@ -1743,6 +1759,7 @@ public class MarketsActivity extends Activity {
         Dialog d = dialog();
         LinearLayout box = dialogBox(d);
         box.addView(text(S.t("خيارات محفظتي"), 24, "Medium", TEXT), wrap());
+        final android.content.Context app = getApplicationContext();
         boolean pinSet = Parental.state(this).pinSet;
         boolean on = Portfolio.locked(this) && pinSet;
         View lock = settingRow(S.t("اقفل محفظتي"), on ? S.t("مفعّل، تسأل عن الرقم السري قبل فتحها") : pinSet ? S.t("متوقف") : S.t("متوقف، ضع رقمًا سريًا من الرقابة الأبوية أولًا"), on, v -> {
@@ -1758,11 +1775,12 @@ public class MarketsActivity extends Activity {
         });
         box.addView(lock, gap(16));
         View wipe = settingRow(S.t("احذف المحفظة"), S.t("كل الأسهم وعمليات الشراء، من هذا التلفزيون"), false, v -> confirm(S.t("تحذف المحفظة كلها من هالتلفزيون؟ ما ترجع بعدها."), () -> {
-            Portfolio.wipe(this);
-            HomeSnapshot.clear(this);
             d.dismiss();
-            redraw();
-            toast(S.t("انحذفت المحفظة"));
+            saverQueue.execute(() -> {   // both are done even when the page is closed at once
+                Portfolio.wipe(app);
+                HomeSnapshot.clear(app);
+                onPage(() -> { redraw(); toast(S.t("انحذفت المحفظة")); });
+            });
         }));
         box.addView(wipe, gap(8));
         d.show();

@@ -2,7 +2,6 @@ package sa.urtv.home;
 
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,9 +34,6 @@ final class MarketData {
         {"2350", "كيان"}, {"4013", "الحبيب"}, {"4190", "جرير"}, {"7020", "موبايلي"}, {"7030", "زين"}, {"7203", "علم"}, {"4030", "البحري"},
         {"1810", "سيرا"}, {"8010", "التعاونية"}, {"4300", "دار الأركان"},
     };
-
-    /** The fixed pegs against the riyal (riyals for one unit): they need no source. Names as the screens show them. */
-    static final String[][] PEGS = {{"الدولار", "3.7500"}, {"الدرهم الإماراتي", "1.0211"}, {"الريال القطري", "1.0302"}, {"الدينار البحريني", "9.9734"}};
 
     /** One symbol's quote. */
     static final class Quote {
@@ -353,8 +349,6 @@ final class MarketData {
         String more = MarketNames.get(code);   // 4.4 (GitHub #60): the page's other codes, generated from its map (.github/tools/market_names.py)
         if (more != null) return more;
         if ("^GSPC".equals(code)) return "S&P 500";
-        if ("^IXIC".equals(code)) return "ناسداك";
-        if ("^DJI".equals(code)) return "داو جونز";
         return code;
     }
 
@@ -388,28 +382,6 @@ final class MarketData {
             if (d > 0) up++; else if (d < 0) down++; else same++;
         }
         return new int[] {up, same, down};
-    }
-
-    /** the n that rose most (up) or fell most, of the 30 */
-    List<String> movers(boolean up, int n) {
-        List<String> all = new ArrayList<>();
-        for (String[] t : TADAWUL) {
-            Quote q = of(t[0]);
-            if (q != null && q.hasPrev() && (up ? q.pct() > 0 : q.pct() < 0)) all.add(t[0]);
-        }
-        Collections.sort(all, (a, b) -> Double.compare(up ? of(b).pct() : of(a).pct(), up ? of(a).pct() : of(b).pct()));
-        return all.subList(0, Math.min(n, all.size()));
-    }
-
-    /** «الأكثر نشاطًا» of the 30 by volume; empty while the file has no volume (CI keeps it from the same answer) */
-    List<String> active(int n) {
-        List<String> all = new ArrayList<>();
-        for (String[] t : TADAWUL) {
-            Quote q = of(t[0]);
-            if (q != null && !Double.isNaN(q.vol) && q.vol > 0) all.add(t[0]);
-        }
-        Collections.sort(all, (a, b) -> Double.compare(of(b).vol, of(a).vol));
-        return all.subList(0, Math.min(n, all.size()));
     }
 
     // ---------------------------------------------------------------- Tadawul's hours (public facts)
