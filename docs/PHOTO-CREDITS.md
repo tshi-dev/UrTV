@@ -8,7 +8,8 @@ Five of the hosted photos below, copied into `assets/backgrounds/`:
 `9hWJs7iblh8.jpg` `XDtzu1D2P8c.jpg` `t3dlLOhdEzs.jpg` `LAj90eAXOZA.jpg` `f5ZB0LHwi0s.jpg` 
 
 The pictures of the ready looks (`android/app/src/main/assets/presets/`, made by `.github/tools/look_pictures.py`) show and stand on five photos of the
-hosted set, `t3dlLOhdEzs` `LAj90eAXOZA` `01u4zLK54tE` `uqAUg1zvMXQ` `WpOMM4uE-F8`, and on the scene «night» of the scene pack (its credits are in the pack).
+hosted set, `t3dlLOhdEzs` `LAj90eAXOZA` `01u4zLK54tE` `uqAUg1zvMXQ` `WpOMM4uE-F8`, and on the scene «night» of the scene pack (its credits are in the pack),
+and on `scenes/saudi/riyadh.jpg` (B.alotaby, CC BY-SA 4.0: `sport.jpg` and `bg-sport.jpg` are made from it and carry its licence).
 
 ## Hosted set (`photos/`)
 
