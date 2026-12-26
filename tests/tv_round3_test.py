@@ -72,5 +72,10 @@ for part in ("app", "launcher", "rescue"):
     man = (ROOT / "android" / part / "src/main/AndroidManifest.xml").read_text(encoding="utf-8")
     check(f"R-1050: {part}: Android lays it out from the right in Arabic (without this every setLayoutDirection is nothing)", 'android:supportsRtl="true"' in man)
 
+rescue = (HOME / "java/sa/urtv/home/setup/RescueActivity.java").read_text(encoding="utf-8")
+after = rescue[rescue.index("private void after() {"):rescue.index("private void openStock() {")]
+check("R-1051: a TV's own home that was off at the press is opened when it is on, once, and only while this page is in front", after.count("openStock();") == 1
+      and "if (off == null && front) openStock();" in after and after.index("if (again) { rescue(); return; }") < after.index("if (off == null && front) openStock();"))
+
 print("tv_round3_test: %d failed" % failed)
 sys.exit(1 if failed else 0)
