@@ -45,7 +45,7 @@ top = read(HOME / "SportTop.java")
 check("R-1090 a focus target over each card, placed where the page says, with the page's own words for the screen reader; a card the page leaves out has none",
       "'function'?fsRects" not in ff and 'js("typeof fsBox===\'function\'?fsBox("' in ff and "js(\"typeof fsFocus==='function'?fsFocus('\" + key + \"'):''\", this::place);" in ff
       and "t.setContentDescription(words);" in ff and "targets[i].setVisibility(want ? View.VISIBLE : View.GONE);" in ff and "if (!want && targets[i].hasFocus()) targets[indexOf(MT)].requestFocus();" in ff
-      and "if (moved) host.changed();" in ff and "@Override public void changed() { if (!isDestroyed()) wireFocus(); }\n        });" in main)
+      and "if (moved) host.changed();" in ff and "@Override public void changed() { if (!isDestroyed()) wireFocus(); }" in main.split("new FootballFocus.Host() {")[1].split("\n        });")[0])
 check("the tray stands 40 lower under the football home's taller cards, from the first picture, and no focus moves it",
       "sport != null ? FavBar.BOTTOM : FavBar.REST_BOTTOM);" in main and "lowerTray" not in main and "trayLowered" not in main and "couchTray();" in main.split("private void sportTop() {")[1].split("\n    }\n")[0]
       and "if (homeCard.layoutRead()) return homeCard.footballChosen();" in main)
