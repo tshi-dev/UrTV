@@ -207,6 +207,10 @@ public final class IconEditorActivity extends Activity {
                 getPackageManager().getApplicationInfo(pkg, 0);   // gone: the catch below
                 Bitmap ic = GlassArt.trim(GlassArt.bitmapOf(OwnArt.is(pkg) ? OwnArt.mark(this, 256) : AppArt.icon(this, pkg, null, 256, light, false), 256));   // LAYOUT.md §8; R-1063: only the mark, so the person's colour is its ground
                 Bitmap kept = IconStore.read(this, pkg);
+                final int[] px = kept == null ? null : pixels(kept);
+                final String was = kept == null ? null : TileArt.shape(px, kept.getWidth());
+                int on = kept == null ? 0 : px[kept.getWidth() * Math.round(kept.getHeight() * 0.04f) + kept.getWidth() / 2] | 0xFF000000;   // the colour at the top of its middle
+                final int made = kept != null && TileArt.same(px, pixels(GlassArt.render(ic, kept.getWidth(), on, was, false, 1f, 0, 0))) ? on : 0;   // the app's own icon on a colour of the person's, not a photo
                 String said = null;
                 for (android.content.pm.ResolveInfo ri : Dock.catalogue(this)) if (pkg.equals(ri.activityInfo.packageName)) { said = AppNames.label(this, ri, new java.util.HashMap<>()); break; }
                 final String name = said != null ? said : pkg;
@@ -214,6 +218,10 @@ public final class IconEditorActivity extends Activity {
                     if (!alive) return;
                     appIcon = ic; usual = name;
                     named();
+                    if (kept != null && image == null && !own) {   // R-1121: a change starts from the picture the person gave, never from the app's icon in its place
+                        if (made == 0) image = kept; else if (!touched) colour = made;
+                        if (!touched) shape = was;
+                    }
                     if (kept != null && !touched) preview.setImageBitmap(kept); else render();   // the picture as it is now, until something here changes it
                 });
             } catch (PackageManager.NameNotFoundException | RuntimeException e) {
@@ -250,7 +258,9 @@ public final class IconEditorActivity extends Activity {
     /** the colour chosen; «تلقائي» on our own mark is our own ground (R-1063: its edge is the mark's red) */
     private int ground() { return colour == 0 && image == null && OwnArt.is(pkg) ? OwnArt.GROUND : colour; }
 
-    private void touched() { touched = true; render(); }
+    private void touched() { touched = true; own = false; render(); }
+
+    private static int[] pixels(Bitmap b) { int[] px = new int[b.getWidth() * b.getHeight()]; b.getPixels(px, 0, b.getWidth(), 0, 0, b.getWidth(), b.getHeight()); return px; }
 
     /** the row says the name as it is now, the screen reader too */
     private void named() {
@@ -295,9 +305,9 @@ public final class IconEditorActivity extends Activity {
 
     private void original() {
         image = null;
-        own = true;
         zoom = 1f; dx = 0; dy = 0; colour = 0; shape = GlassArt.ROUNDED;
         touched();
+        own = true;   // the kept picture goes with «حفظ»; a shape, a colour or a size after this is a picture again, saved as it is shown (R-1123)
         Say.make(this, S.t("رجعت الأيقونة الأصلية، اضغط حفظ"), Toast.LENGTH_SHORT).show();
     }
 
@@ -405,7 +415,7 @@ public final class IconEditorActivity extends Activity {
             runOnUiThread(() -> {
                 if (!alive) return;
                 if (b == null) { Say.make(this, S.t("ما قدرنا نقرأ الصورة"), Toast.LENGTH_SHORT).show(); return; }
-                image = b; own = false; zoom = 1f; dx = 0; dy = 0;
+                image = b; zoom = 1f; dx = 0; dy = 0;
                 touched();
             });
         }));

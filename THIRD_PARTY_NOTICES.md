@@ -219,9 +219,8 @@ Changed by UrTV: nine letters as one path, set a little closer; the font itself 
 
 ## Material Icons (the small icons of the pages)
 
-The icons whose file says «Material Icons» at its top (`android/*/src/main/res/drawable/ic_*.xml`, the game controller of «الألعاب», `ic_games.xml`, among
-them) are by Google (https://github.com/google/material-design-icons), under the Apache License, Version 2.0 (`docs/licenses/Apache-2.0.txt`).
-Used as they are, as vector drawables in the app's own colours.
+The icons whose file says «Material Icons» at its top (`android/*/src/main/res/drawable/ic_*.xml`) are by Google
+(https://github.com/google/material-design-icons), under the Apache License, Version 2.0 (`docs/licenses/Apache-2.0.txt`). Used as they are, as vector drawables in the app's own colours.
 
 ## GeoNames and Wikidata (the offline city search)
 

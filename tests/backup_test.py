@@ -193,7 +193,7 @@ check("a restore: the screensaver first (if it refuses, the home's files are not
 icons = read(HOME / "IconStore.java")
 check("R-1088: every picture is small in the file and all of them together leave it under what the phone may send; one that comes back is read as a small square picture first",
       "m.put(BackupRule.ICONS, IconStore.copy(c));" in backup and "COPY_ROOM = 100_000" in icons and "if (s.length() > room) s = \"\";" in icons and "MAX_ICON = 16000" in rule
-      and "o.outWidth == o.outHeight && o.outWidth <= 512 && keep(" in fn(icons, "static boolean put(")
+      and "o.outWidth >= 48 && o.outWidth == o.outHeight && o.outWidth <= SIZE && keep(" in fn(icons, "static boolean put(")
       and "if (e.getValue() == null) IconStore.clear(c, e.getKey()); else IconStore.put(" in fn(backup, "static String restore("))
 rs = fn(backup, "static String restore(")
 check("no screensaver app here: its parts are left out and the rest comes back, and it is said",

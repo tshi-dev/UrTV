@@ -1859,6 +1859,7 @@ public class MainActivity extends Activity {
             @Override public boolean scene() { return scenePicture() != null; }
             @Override public void saverPhoto(int w, java.util.function.Consumer<Bitmap> to) { MainActivity.this.saverPhoto(w, to); }
             @Override public void match(java.util.function.Consumer<ControlMatch> to) { if (homeCard == null) to.accept(null); else homeCard.ask(ControlMatch.ASK, v -> to.accept(ControlMatch.read(v))); }
+            @Override public void crests(boolean may, java.util.function.Consumer<String> to) { if (homeCard == null) to.accept(null); else homeCard.ask(ControlMatch.large(may), to::accept); }
             @Override public String updateLine() { return MainActivity.this.buildMismatchLine(); }
             @Override public void openUpdate() { launchGuarded(ParentalPolicy.PILL_UPDATES, new Intent(MainActivity.this, UpdateActivity.class), "تحديث تلفزيوني"); }
             @Override public void openSleep(View anchor) { guarded(ParentalPolicy.PILL_SLEEP, null, S.t("مؤقت النوم"), () -> showSleep(anchor)); }
@@ -2049,7 +2050,7 @@ public class MainActivity extends Activity {
         return out;
     }
 
-    /** «الألعاب» as a tile (GamesTile): a game controller beside its name on a wide tile, alone in a square (GamesMark) */
+    /** «الألعاب» as a tile (GamesTile): a joystick with its name on a wide tile, alone in a square (GamesMark); a screen reader hears the name */
     private App gamesApp() {
         App a = new App();
         a.pkg = GamesTile.PKG;
@@ -2075,7 +2076,7 @@ public class MainActivity extends Activity {
     private Drawable gamesArt(String name, boolean glass) {
         int w = Math.round(getResources().getDisplayMetrics().widthPixels / (float) MIN_DOCK * 1.12f), h = name == null ? w = Math.min(w, 320) : w * 9 / 16;
         Bitmap tile = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-        GamesMark.tile(this, new Canvas(tile), w, h, name, font("sans-serif-medium"));
+        GamesMark.tile(new Canvas(tile), w, h, name, font("sans-serif-medium"), font("display"));
         Drawable d = new BitmapDrawable(getResources(), tile);
         return glass ? new BitmapDrawable(getResources(), GlassArt.appIcon(d, FavBar.glassCell(getResources().getDisplayMetrics().heightPixels, 1.5f))) : d;
     }
@@ -8066,6 +8067,8 @@ public class MainActivity extends Activity {
     }
 
     private String labelOf(String pkg) {
+        String mine = AppNames.given(this).get(pkg);
+        if (mine != null) return mine;   // R-1087: the PIN's question too
         try {
             return String.valueOf(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(pkg, 0)));
         } catch (PackageManager.NameNotFoundException e) {

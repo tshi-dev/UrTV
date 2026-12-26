@@ -60,6 +60,8 @@ check("R-1086: the person's picture on a flat colour (a logo): the tile takes th
 check("R-1086: a photo: 85 % of a wide tile's height on its own middle colour; a square tile to its edges, a little over them (its round corners fall outside)",
       [s for _, s in own[2:4]] == ["162", "136"] and own[2][0] == own[3][0] != "ff000000", own[2:4])
 check("R-1086: a circle stays whole on a square tile; a picture with nothing on its edges still has a ground", [s for _, s in own[4:6]] == ["162", "109"] and own[6][0] == "ffece9e3", own[4:])
+check("R-1121: the shape of a kept picture is read from its corner, at every size we keep", r["shape"] == ["square", "rounded", "circle"] * 3, r["shape"])
+check("R-1121: the same picture, also as a backup's copy; another one, or another size, is not", r["same"] == ["true", "true", "false", "false"], r["same"])
 check("lightness: white 1, black 0", r["lum"] == ["100", "0"], r["lum"])
 g = list(map(int, r["grid"]))
 check("«كل التطبيقات»: whole rows only; the page moves by the fewest rows to keep the focused one whole, and only when it leaves the rows shown; up makes it first",
