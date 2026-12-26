@@ -45,6 +45,9 @@ final class Portfolio {
         return prefs(c).edit().putString(HOLDINGS, Holdings.write(all)).commit();
     }
 
+    /** the markets page's own check that what it shows of the wallet is still so (compared in memory, never written anywhere) */
+    static String mark(Context c) { return prefs(c).getString(HOLDINGS, "") + hidden(c); }
+
     /** «أخفِ المبالغ»: stays until shown again */
     static boolean hidden(Context c) { return prefs(c).getBoolean(HIDE, false); }
     static void setHidden(Context c, boolean on) { prefs(c).edit().putBoolean(HIDE, on).apply(); }
