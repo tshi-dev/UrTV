@@ -81,6 +81,9 @@ def by_mouse():
             shot(f"21-click-{len(clicks)}")
             clicks.append(yes)
             time.sleep(6)
+            if yes in (words(DEAD[2]), DEAD[2]):   # R-1051: one press is enough, the home that was off opens by itself when it is on (a second press only when that did not happen)
+                opened = next((True for _ in range(24) if time.sleep(3) or d.prompts() or not (front().startswith("sa.urtv.") or front() == "none" or "systemui" in front() or "UsbDebugging" in front())), False)
+                result("21 R-1051: one press opens the TV's own home", "PASS" if opened else "FAIL", f"{front()} in front {time.monotonic() - t:.0f} s after the start, press {len(clicks)}")
         elif len(clicks) == 0:
             shot("21-mouse-moved")
     look = shot("21-own-home-back")
