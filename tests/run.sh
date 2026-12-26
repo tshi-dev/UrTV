@@ -485,6 +485,7 @@ python3 tests/clean_prayer_card_test.py   # the prayer card of «الوضع ال
 python3 tests/clear_text_test.py   # «نص أوضح» (4.3.1): one setting that makes the grey words and numbers of the home and the screensaver as clear
 python3 tests/start_fit_test.py   # 4.4: the first screen ends on the screen with the TV's font at 1.3
 python3 tests/control_shape_test.py   # 4.3.1 «شكل لوحة التحكم»: the control center is the tall panel (default, as 4.3) or a wide page; both fit 1080p
+python3 tests/control_tint_test.py   # R-1078 the control centre's glass: the words read on it in every look over any photo, the crests are seen, one blur off the main thread
 python3 tests/dock_retry_test.py   # Hotfix 4.3: after a cold start the favourites row showed only five apps (two users, 4.2 and 4.3). showApps() f
 python3 tests/icons_note_test.py   # rc8 report 847: «أيقونات» leaves the other apps in «كل التطبيقات»; the home says so once
 python3 tests/factory_test.py   # «تخلّص من واجهة المصنع» (its own row in the settings): the engine on SetupEngineRun's fake TV (the offer and i

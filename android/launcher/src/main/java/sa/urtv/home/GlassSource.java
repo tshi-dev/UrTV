@@ -181,6 +181,15 @@ public final class GlassSource {
         prefs(c).edit().putBoolean("glass_home_light", light).apply();
     }
 
+    /** a photo small (GlassStyle.W x H) and blurred; off the main thread */
+    static int[] blurred(Bitmap photo) {
+        Bitmap small = Bitmap.createScaledBitmap(photo, GlassStyle.W * 2, GlassStyle.H * 2, true);
+        int[] px = new int[GlassStyle.W * 2 * GlassStyle.H * 2];
+        small.getPixels(px, 0, GlassStyle.W * 2, 0, 0, GlassStyle.W * 2, GlassStyle.H * 2);
+        if (small != photo) small.recycle();
+        return GlassStyle.blur(GlassStyle.downscale(px, GlassStyle.W * 2, GlassStyle.H * 2), GlassStyle.W, GlassStyle.H);
+    }
+
     /**
      * Off the main thread, with the photo the home just showed: the backdrop made again if it is another photo ({@code key}). The
      * photo is scaled down by Android first (to 2x the backdrop), then averaged and blurred by GlassStyle: a few small arrays.
@@ -191,11 +200,7 @@ public final class GlassSource {
         File f = file(c);
         if (key.equals(p.getString("glass_key", null)) && f.isFile()) return;
         try {
-            Bitmap small = Bitmap.createScaledBitmap(photo, GlassStyle.W * 2, GlassStyle.H * 2, true);
-            int[] px = new int[GlassStyle.W * 2 * GlassStyle.H * 2];
-            small.getPixels(px, 0, GlassStyle.W * 2, 0, 0, GlassStyle.W * 2, GlassStyle.H * 2);
-            if (small != photo) small.recycle();
-            int[] blurred = GlassStyle.blur(GlassStyle.downscale(px, GlassStyle.W * 2, GlassStyle.H * 2), GlassStyle.W, GlassStyle.H);
+            int[] blurred = blurred(photo);
             int[] b = GlassStyle.bounds(blurred);
             Bitmap out = Bitmap.createBitmap(blurred, GlassStyle.W, GlassStyle.H, Bitmap.Config.ARGB_8888);
             File dir = f.getParentFile();

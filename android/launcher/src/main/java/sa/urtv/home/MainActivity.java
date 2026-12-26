@@ -93,7 +93,6 @@ public class MainActivity extends Activity {
         /** 4.4 beta 2: no banner, so its art is its icon composed on a neutral tile (TileArt), drawn full-bleed like a banner */
         boolean composed;
         boolean iconComposed;   // «أيقونات»: icon is its square composed by TileArt (full-bleed)
-        Drawable lit;   // R-1072: what comes over it with the focus («الألعاب» in its full colours), null for an app
         boolean monogram;   // LAYOUT.md §8: no picture of its own: its monogram (AppArt), never the system's robot
         int color;
         int kind = AppKinds.CAT_UNDEFINED;   // 4.4 «صفوف تحت المفضلة»: ApplicationInfo.category, read with the rest on the loading thread (AppKinds)
@@ -1855,6 +1854,7 @@ public class MainActivity extends Activity {
                 return zone == null ? "" : S.tv(zone[0]);
             }
             @Override public Bitmap photo() { return shownPhoto(); }
+            @Override public boolean scene() { return scenePicture() != null; }
             @Override public void saverPhoto(int w, java.util.function.Consumer<Bitmap> to) { MainActivity.this.saverPhoto(w, to); }
             @Override public void match(java.util.function.Consumer<ControlMatch> to) { if (homeCard == null) to.accept(null); else homeCard.ask(ControlMatch.ASK, v -> to.accept(ControlMatch.read(v))); }
             @Override public String updateLine() { return MainActivity.this.buildMismatchLine(); }
@@ -1875,11 +1875,16 @@ public class MainActivity extends Activity {
 
     /** the picture on the screen now: the couch's or the TV look's own, a scene's, or the photo; null when there is none (the look's colour) */
     private Bitmap shownPhoto() {
-        Bitmap b = stage() != null ? stage().picture() : null;
-        if (b == null && scenesOn && sceneHome != null) b = sceneHome.picture();
+        Bitmap b = scenePicture();
         Drawable d = b != null || wallFront == null ? null : wallFront.getDrawable();
         if (d instanceof BitmapDrawable) b = ((BitmapDrawable) d).getBitmap();
         return b == null || b.isRecycled() ? null : b;
+    }
+
+    /** the scene on the home (كنبة, tvOS, «الآفاق»), null while one of its wall photos shows */
+    private Bitmap scenePicture() {
+        Bitmap b = stage() != null ? stage().picture() : null;
+        return b == null && scenesOn && sceneHome != null ? sceneHome.picture() : b;
     }
 
     /**
@@ -2042,7 +2047,7 @@ public class MainActivity extends Activity {
         return out;
     }
 
-    /** «الألعاب» as a tile (GamesTile): the games' own drawn people, over its name on a wide tile, alone in a square */
+    /** «الألعاب» as a tile (GamesTile): a game controller beside its name on a wide tile, alone in a square (GamesMark) */
     private App gamesApp() {
         App a = new App();
         a.pkg = GamesTile.PKG;
@@ -2051,26 +2056,24 @@ public class MainActivity extends Activity {
         a.color = GamesTile.COLOR;
         a.composed = a.iconComposed = true;
         boolean glass = FavBar.GLASS.equals(appsLook), square = glass || !FavBar.TILES.equals(appsLook) && !FavBar.BANNERS.equals(appsLook);
-        String wide = "games:" + (S.en() ? "en" : "ar"), small = glass ? "games:g" : "games:q";
-        a.art = games(wide, a.label, false);
-        if (square) a.icon = games(small, null, false);
-        a.lit = square ? games(small, null, true) : games(wide, a.label, true);
+        a.art = games("games:", a.label, false);
+        if (square) a.icon = games(glass ? "games:g:" : "games:q:", null, glass);
         return a;
     }
 
-    /** the tile's picture, made once: quiet, or in its full colours for the focus ({@code lit}); wide with the name under it, or a square (the glass look's squircle) */
-    private Drawable games(String key, String name, boolean lit) {
-        String k = key + (lit ? ":lit" : "");
+    /** the tile's picture, made once for the language: wide with the name, or a square (the glass look's squircle) */
+    private Drawable games(String key, String name, boolean glass) {
+        String k = key + (S.en() ? "en" : "ar");
         Drawable d = artCache.get(k);
-        if (d == null) artCache.put(k, d = gamesArt(name, lit, "games:g".equals(key)));
+        if (d == null) artCache.put(k, d = gamesArt(name, glass));
         return d;
     }
 
-    /** as big as a composed icon's (composeTile): the people at their table going out into the plum ground, the name under them (GamesArt) */
-    private Drawable gamesArt(String name, boolean lit, boolean glass) {
+    /** as big as a composed icon's (composeTile) */
+    private Drawable gamesArt(String name, boolean glass) {
         int w = Math.round(getResources().getDisplayMetrics().widthPixels / (float) MIN_DOCK * 1.12f), h = name == null ? w = Math.min(w, 320) : w * 9 / 16;
         Bitmap tile = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-        GamesArt.tile(this, new Canvas(tile), w, h, name, font("sans-serif"), lit);
+        GamesMark.tile(this, new Canvas(tile), w, h, name, font("sans-serif-medium"));
         Drawable d = new BitmapDrawable(getResources(), tile);
         return glass ? new BitmapDrawable(getResources(), GlassArt.appIcon(d, FavBar.glassCell(getResources().getDisplayMetrics().heightPixels, 1.5f))) : d;
     }
@@ -2648,15 +2651,6 @@ public class MainActivity extends Activity {
             img.setPadding(dp(22), dp(14), dp(22), dp(14));
         }
 
-        // R-1072 «الألعاب»: quiet beside the apps, in its full colours with the focus (the same picture over it, which fades in)
-        final ImageView lit = app.lit == null ? null : new ImageView(this);
-        if (lit != null) {
-            lit.setImageDrawable(app.lit);
-            lit.setScaleType(img.getScaleType());
-            lit.setAlpha(0f);
-            card.addView(lit, new FrameLayout.LayoutParams(-1, -1));
-        }
-
         // Focus ring and sheen, drawn above the art.
         GradientDrawable ring = new GradientDrawable();
         ring.setCornerRadius(corner);
@@ -2698,7 +2692,6 @@ public class MainActivity extends Activity {
                 .setComponent(app.component)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED))));
         card.setOnFocusChangeListener((v, has) -> {
-            if (lit != null) lit.animate().alpha(has ? 1f : 0f).setInterpolator(Motion.ease()).setDuration(Motion.move(MainActivity.this)).start();
             if (stage() != null && inDock) { if (tv != null) tvFocus(v, has); else couchFocus(v, has); if (has) optionsHint(false); return; }   // R-781: no words for the name above the tray here: nobody sees it in these looks, and each new one laid the whole home out again
             final int dbg = dbgFocus;   // 0 normally: every switch below is off (dock.sh debug nolift|noglow|noshine|noscale|notitle|plainfocus)
             final boolean zoom = inDock && appsZoom;   // 4.4 «شكل التطبيقات: تكبير وظل»: larger with a soft shadow, no ring, the name under it

@@ -234,7 +234,7 @@ public final class AllAppsActivity extends Activity {
             for (int i = 0; i < got.size() && alive; i++) {
                 Item it = got.get(i);
                 try {   // one app's broken or huge icon is that app's alone: the ones after it still get theirs
-                    if (it.ri == null) it.icon = new android.graphics.drawable.BitmapDrawable(getResources(), GlassArt.appIcon(getDrawable(R.drawable.games_square), size));   // «الألعاب»
+                    if (it.ri == null) it.icon = new android.graphics.drawable.BitmapDrawable(getResources(), GlassArt.appIcon(GamesMark.icon(this, size), size));   // «الألعاب»
                     else {
                         Bitmap own = IconStore.read(this, it.pkg);
                         if (own == null && OwnArt.is(it.pkg)) own = GlassArt.appIcon(OwnArt.square(this, size, 0), size);   // R-1063

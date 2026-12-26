@@ -121,7 +121,7 @@ check("R-690: the focus is never left on words that all show: it goes to the pag
       "if (!read && (now == scroll || now == null) && scroll.then != null && scroll.then.isShown() && scroll.then.requestFocus()) scroll.setFocusable(false);" in bx)
 check("R-690: whole with large letters: the keypad's «إلغاء», the parental page's two buttons, the control centre's lines (as large as their block lets them be)",
       "new LinearLayout.LayoutParams(-1, dp(a, 48))" not in pin and "cancel.setTextSize(17);" in pin and "LayoutParams(dp(200), dp(44))" not in par and "c.setMinimumHeight(dp(44));" in par
-      and "fs = Math.max(0.85f, Math.min(1.35f, act.getResources().getConfiguration().fontScale));" in cc and "if (l.getLineCount() <= lines && l.getHeight() <= h && widest <= w) return at;" in cc)
+      and "fs = Math.max(0.85f, Math.min(1.35f, act.getResources().getConfiguration().fontScale));" in cc and "if (l.getLineCount() <= lines && tall <= h) return at;" in cc and "if (widest > w) continue;" in cc)
 check("R-690: the bar on the home waits while the favourites are arranged (it lay over that mode's own line), and comes back after",
       "if (edit != null) { nudge.setVisibility(View.GONE); return; }" in home and home.index("edit = new FavEdit(row") < home.index("updateHomeNudge(false);   // the bar waits") and "updateHomeNudge(false);   // what the bar had to say comes back" in home)
 check("R-689, R-947: the update's page says which parts have an update, and why when the version is the same", "UpdateText.found(apps, S::tv)" in up and "UpdateText.foundWhy(" in up)
@@ -189,7 +189,7 @@ check("R-709: the numbers in the pickers, the leagues' count and the sounds' siz
 pre = sa[sa.index("    private void pickWithPreview("):][:2600]
 check("R-710: with large letters nothing is cut in the middle: the wide page's two columns and the looks beside their preview fade at the edge, the code leaves room for its words, a value of the control centre takes two lines when one of smaller letters is not enough",
       wd.count("soft(words);") == 1 and wd.count("soft(scroll);") == 1 and "s.setVerticalFadingEdgeEnabled(true);" in wd and "lv.setVerticalFadingEdgeEnabled(true);" in pre
-      and "Report.side(code.size, roomForCode(page))" in rp and "high -= v.getMeasuredHeight();" in rp and "largest(value.getTypeface(), s, size, Math.round((round ? 22 : 20) * fs), valueW, valueH, 1) <= 0 ? 2 : 1);" in cc)
+      and "Report.side(code.size, roomForCode(page))" in rp and "high -= v.getMeasuredHeight();" in rp and "largest(value.getTypeface(), s, size, Math.round((round ? 22 : 20) * fs), valueW, valueH, 1);" in cc and "valueW, valueH, living ? 1 : 2);" in cc)
 check("R-711: a refused file's words have the chosen digits too, and the control centre's lines that may shrink are looked at in their width, word by word",
-      "toast(sa.urtv.home.Digits.of(AudioStore.refusal(this, a.why)" in au and "widest = Math.max(widest, p.measureText(word));" in cc and "setSingleLine" not in cc)
+      "toast(sa.urtv.home.Digits.of(AudioStore.refusal(this, a.why)" in au and "widest = Math.max(widest, pen.measureText(word));" in cc and "setSingleLine" not in cc)
 sys.exit(1 if failed else 0)

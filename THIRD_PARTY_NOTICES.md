@@ -217,6 +217,12 @@ The word SmartTube on its tile (`android/launcher/src/main/res/drawable/own_word
 Changed by UrTV: nine letters as one path, set a little closer; the font itself is not bundled. The red screen beside it
 (`own_mark.xml`) is our own drawing. SmartTube is its author's name (https://github.com/yuliskov/SmartTube), shown only to launch the person's own installed app.
 
+## Material Icons (the small icons of the pages)
+
+The icons whose file says «Material Icons» at its top (`android/*/src/main/res/drawable/ic_*.xml`, the game controller of «الألعاب», `ic_games.xml`, among
+them) are by Google (https://github.com/google/material-design-icons), under the Apache License, Version 2.0 (`docs/licenses/Apache-2.0.txt`).
+Used as they are, as vector drawables in the app's own colours.
+
 ## GeoNames and Wikidata (the offline city search)
 
 `android/app/src/main/assets/cities-more.txt` (the places the settings' city search and `saver.sh city` find without the internet, built by

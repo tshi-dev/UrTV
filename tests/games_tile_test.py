@@ -7,7 +7,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 HOME = ROOT / "android/launcher/src/main/java/sa/urtv/home"
-RES = ROOT / "android/launcher/src/main/res/drawable-nodpi"
 failed = 0
 def check(name, ok, detail=""):
     global failed
@@ -41,17 +40,19 @@ check("OK opens the games as «مركز التحكم» does, behind the same loc
 apps = fn(main, "private List<App> loadApps(")
 check("in the row where it stands, else with «كل التطبيقات», on the home's grid and in its own page", "if (Dock.gamesHere(this))" in apps and "out.add(gamesApp())" in apps
       and "Dock.gamesHere(this)" in fn(allapps, "private List<Item> items()") and "GamesTile.PKG" in fn(allapps, "private List<Item> items()"))
-art, shape = fn(main, "private App gamesApp()"), src("GamesArt.java")
-check("its own art in every way of the row: the wide tile with its name, the square, the glass's squircle", "games(wide, a.label, false)" in art and '"games:g" : "games:q"' in art and "games(small, null, false)" in art and "GlassArt.appIcon(d" in fn(main, "private Drawable gamesArt(")
-      and "GamesArt.tile(" in fn(main, "private Drawable gamesArt(") and "R.drawable.games_square : R.drawable.games_wide" in shape and (RES / "games_wide.webp").stat().st_size < 90_000 and (RES / "games_square.webp").stat().st_size < 30_000)
-focus = main.split("card.setOnFocusChangeListener((v, has) -> {\n            if (lit != null)")
-check("R-1072 (the owner: «keep the games a little lowkey»): beside the apps it is quiet, on the picture's plum, less colour and a little darker, going out into the ground; with the focus its full colours fade in over it, in every look",
-      "COLOR = 0xFF2B2440;" in tile and "COLOUR = 0.72f, LIGHT = 0.78f;" in shape and "a.quiet(lit ? 0f : 1f);" in shape and "art.setColorFilter(null);" in shape and "a.lit = square ? games(small, null, true) : games(wide, a.label, true);" in art
-      and len(focus) == 2 and focus[1].index("lit.animate().alpha(has ? 1f : 0f)") == 1 + focus[1][1:].index("lit.animate()") < focus[1].index("if (stage() != null && inDock)") and "setDuration(Motion.move(MainActivity.this))" in focus[1][:200])
-check("R-1072: the control centre's block has the same picture and the same ground", "PLUM = 0xFF2B2440" in src("ControlCenter.java") and "new GamesArt(act, R.drawable.games_wide, PLUM, 0.6f)" in src("ControlCenter.java"))
-maker = (ROOT / "games/art/make_tile.mjs").read_text(encoding="utf-8")
+art, mark, center = fn(main, "private App gamesApp()"), src("GamesMark.java"), src("ControlCenter.java")
+check("its own art in every way of the row: the wide tile with its name, the square, the glass's squircle", 'games("games:", a.label, false)' in art and 'games(glass ? "games:g:" : "games:q:", null, glass)' in art and "GlassArt.appIcon(d" in fn(main, "private Drawable gamesArt(")
+      and "GamesMark.tile(this, new Canvas(tile), w, h, name," in fn(main, "private Drawable gamesArt("))
+check("the picture is the language's own: a change of it draws the name again", '(S.en() ? "en" : "ar")' in fn(main, "private Drawable games("))
+check("R-1079 (the owner: «the games' characters are good inside the games, but never outside»): the tile and the control centre's block have one plain controller, near white behind it and the word beside it on the tile",
+      "GROUND = 0xFFF5F5F5, INK = 0xFF26221E;" in mark and "BESIDE = true;" in mark and "decode" not in mark and mark.count("R.drawable") == 1 and "R.drawable.ic_games" in mark and "new GamesMark(" in fn(center, "private void buildLiving()"))
+check("R-1079: the same one in «كل التطبيقات», in «ترتيب المفضلة» and on the round button", "GamesMark.icon(this" in allapps and "GamesMark.icon(this" in arrange and 'R.drawable.ic_games, () -> { dismiss(); host.openGames(); }' in center)
+check("the controller is Material's, and the notices say so", "Material Icons" in (ROOT / "android/launcher/src/main/res/drawable/ic_games.xml").read_text(encoding="utf-8") and "ic_games.xml" in (ROOT / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8"))
+check("R-1079: nothing changes on it with the focus but what changes on every tile (one picture, not two)", "app.lit" not in main and "Drawable lit;" not in main)
+hers = [f.name for f in HOME.rglob("*.java") if re.search(r"GamePeople|GameArt|GamesArt|games_wide|games_square|people\.json", f.read_text(encoding="utf-8"))]
+kept = [str(f.relative_to(ROOT)) for f in (ROOT / "android/launcher/src/main").rglob("*") if f.name.startswith(("games_", "people."))] + [n for n in ("games/art/make_tile.mjs",) if (ROOT / n).exists()]
+check("R-1079: no character of the games is anywhere in the home app: no picture of them, no maker of one, no line that reads one", not hers and not kept, hers + kept)
 check("R-1073: the tile asks for «مركز التحكم» as well as for our settings (tests/parental_policy_cases.tsv has the rule), and the games open only behind that question", main.count("openOurSettings(false, \"games\")") == 2 and main.count("ParentalPolicy.HOME_GAMES") == 1)
-check("the people are the games' own drawn ones, in no other picture", "import { PEOPLE } from './people.js';" in maker and "readFile" not in maker)
 show = fn(main, "private void showApps(")
 check("it never fills a row it was taken out of, and «الوضع البسيط» keeps its few apps", "other.remove(GamesTile.PKG);" in show and "if (simpleApps > 0) rest.add(d);" in show)
 check("hidden, it comes back from «المخفية» as an app does", "hiddenFound.put(GamesTile.PKG, null)" in fn(main, "private void startAppsEdit(") and "tile(gamesApp(), false)" in fn(main, "private boolean ensureTile(")

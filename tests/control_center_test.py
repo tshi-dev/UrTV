@@ -47,15 +47,15 @@ check("our settings (the screensaver app's SettingsActivity) open through «قف
       and center.index("if (host.saverInstalled())") < center.index('tile("settings", S.t("الإعدادات")') < center.index('"tv", S.t("إعدادات الجهاز")'))   # 4.4 beta 4: the TV's own settings tile is «إعدادات الجهاز» (the findability review)
 check("one page (4.4, the owner's yes of 26 Dec 2026): the whole screen over the home's own photo, everything in its place at once, no list that scrolls; it comes in with a short fade and a small rise in the one motion (Motion: 200 ms), with «الوضع الخفيف» the fade alone; a press beside the blocks closes it",
       "OPEN_MS = (int) Motion.MS" in center and "new PopupWindow(root, W, H, true)" in center and "root.setOnClickListener(v -> dismiss());" in center
-      and "root.addView(new Behind(act, host.photo(), l)" in center and "@Override public Bitmap photo() { return shownPhoto(); }" in main
+      and "photo = host.photo();" in center and "root.addView(new Behind(act, photo, l)" in center and "@Override public Bitmap photo() { return shownPhoto(); }" in main
       and "in.animate().alpha(1f).translationY(0f).setDuration(OPEN_MS).setInterpolator(Motion.ease())" in center and "final boolean fade = Ram.low(anchor.getContext());" in center and "if (!fade) in.setTranslationY(px(RISE));" in center
-      and "ScrollView" not in center and "setScrollY" not in center and "Bitmap.create" not in center and "ControlLayout" not in center and not (HOME / "ControlLayout.java").exists())
-check("four large blocks (the games with their picture, the matches, the screensaver, the settings) and one line of eight round ones under them, each with its line (ControlShape); what there is no place for is on the second page",
+      and "ScrollView" not in center and "setScrollY" not in center and center.count("Bitmap.create") == 1 and "Bitmap.createBitmap(ControlTint.larger(" in center and "ControlLayout" not in center and not (HOME / "ControlLayout.java").exists())
+check("four large blocks (the games with their controller, the matches, the screensaver, the settings) and one line of eight round ones under them, each with its line (ControlShape); what there is no place for is on the second page",
       'BIG = {"games", "matches", "saver", "settings"}' in shape and 'SMALL = {"net", "sound", "bluetooth", "sleep", "speed", "city", "tv", "off", "adhan", "mirror", "restart", "apps"}' in shape and "LARGE = 4, PLACES = 8, ROUNDS = 8;" in shape
-      and "R.drawable.games_wide" in center and (ROOT / "android/launcher/src/main/res/drawable-nodpi/games_wide.webp").stat().st_size < 90_000
+      and "new GamesMark(" in center
       and 'S.t("المزيد"), () -> showMore(null)' in center and "TruncateAt.END" in center and "decodeResource" not in center and "ControlText.networkDetail" not in center)
 check("the focus: a solid fill in the look's colours with its ink, coming in over the one motion (Motion: 200 ms, couch-tv's curve)",
-      "FOCUS_MS = (int) Motion.MS" in center and "anim.setInterpolator(Motion.ease());" in center and "ValueAnimator.ofArgb(shown, target)" in center and "anim.setDuration(FOCUS_MS)" in center and "int target = f ? FOCUSED : " in center and "ON_SUB" in center)
+      "FOCUS_MS = (int) Motion.MS" in center and "anim.setInterpolator(Motion.ease());" in center and "ValueAnimator.ofArgb(shown == 0 ? target & 0x00FFFFFF : shown, target == 0 ? shown & 0x00FFFFFF : target)" in center and "anim.setDuration(FOCUS_MS)" in center and "int target = f ? FOCUSED : " in center and "ON_SUB" in center)
 check("a long press on a block: «انقل» (the arrows change its place with its neighbour's, OK or Back when done), «أخفِ» (never the settings), its own shortcut first; on the second page «حطّه في الصفحة الأولى», a hidden one comes back with OK, «رجّع الترتيب الأصلي»; Back ends what is open first; kept on this TV",
       "setOnLongClickListener(v -> { openMenu(this); return true; })" in center and "S.tv(AppOptions.MOVE)" in center and 'if (!key.equals("settings")) rows.add(new Object[] {R.drawable.ic_hide, S.tv(AppOptions.HIDE)' in center
       and "code == Dir.forwardKey() ? ControlShape.AFTER : ControlShape.BEFORE" in center and "private void reset()" in center and 'getSharedPreferences("control"' in center
@@ -241,15 +241,15 @@ cc = (ROOT / "android/launcher/src/main/java/sa/urtv/home/ControlCenter.java").r
 check("Back inside a menu, a move or the second page goes back to the page, not out of it (the popup's own decor takes Back first, so dismiss() is overridden); every other close is a real one",
       "pw = new PopupWindow(root, W, H, true) {" in cc and "if (!closeNow && page != null && back()) return;" in cc and "void dismiss() { if (pw != null) { closeNow = true;" in cc)
 check("R-780: a block's line is whole at every letter size: smaller letters, then a second line, never dots while it can still shrink; the title and the names shrink before they are cut too",
-      "if (l.getLineCount() <= lines && l.getHeight() <= h && widest <= w) return at;" in cc and "int size = kind == HEAD ? 24 : round ? 26 : 30, least = kind == LARGE ? 20 : 17;" in cc and "fit(t, title, 68, 38," in cc and "fit(name, item.name, size, least, valueW, px(room), 1)" in cc)
+      "if (widest > w) continue;" in cc and "if (l.getLineCount() <= lines && tall <= h) return at;" in cc and "if (tall <= h) return at;" in cc and "int size = kind == HEAD ? 24 : round ? 26 : 30, least = kind == LARGE ? 20 : 17;" in cc and "fit(t, title, 68, 38," in cc and "fit(name, item.name, size, least, valueW, px(room), 1)" in cc)
 say = cc.split("void say(String v) {")[1].split("\n        }\n")[0]
 check("R-797: a new text in an open page starts from the full letter size (after a long name that shrank them, a short one stayed small)",
-      "if (cell != null) cell.say(v);" in cc.split("void setValue(String v) {")[1].split("\n        }\n")[0] and "fit(value, s, size, least, valueW, valueH," in say and "for (float at = px(size) * fs;" in cc and "setAutoSizeText" not in cc)
+      "if (cell != null) cell.say(v);" in cc.split("void setValue(String v) {")[1].split("\n        }\n")[0] and "fit(value, s, size, least, valueW, valueH," in say and "float from = px(size) * fs," in cc and "for (float at = from; at >= to;" in cc and "setAutoSizeText" not in cc)
 check("R-837: a value's letters are worked out for the new text in the block's own room, never in the box of the text before it",
       "valueW = px(w - start - end);" in cc and "valueH = px(room) - nameH - px(8);" in cc and "value.getWidth()" not in cc
       and 'S.t("جاري القياس")' in cc and "…" not in text.split("static String outputLabel(")[1].split("private static boolean hasSpeaker")[0])
-check("R-838, R-968: no border and no line anywhere on the page (the one stroke is «رملي»'s own focus)",
-      cc.count(".setStroke(") == 1 and "if (RING != 0) fill.setStroke(f ? px(5) : 0, RING);" in cc and not re.search(r"\bLINE\b", cc))
+check("R-838, R-968: no border and no line anywhere on the page (R-1078: «رملي» has a solid focus here as every look)",
+      ".setStroke(" not in cc and "fill.ring(" not in cc and "else if (l.light && l.ring != 0) { FOCUSED = l.text;" in cc and not re.search(r"\bLINE\b", cc))
 main_src = (ROOT / "android/launcher/src/main/java/sa/urtv/home/MainActivity.java").read_text(encoding="utf-8")
 check("the tray's scroll does no avoidable work per step: the name row's fade starts only when it changes, the Wi-Fi mark is touched only when it changes",
       "if (nameShown != inBar || (!inBar && nameRow.getAlpha() > 0f && !nameHiding)) {" in main_src and "if (netShown == (online ? 1 : 0) && netInk == ink) return;" in main_src)
