@@ -42,12 +42,13 @@ check("in the row where it stands, else with «كل التطبيقات», on the
       and "Dock.gamesHere(this)" in fn(allapps, "private List<Item> items()") and "GamesTile.PKG" in fn(allapps, "private List<Item> items()"))
 art, mark, center = fn(main, "private App gamesApp()"), src("GamesMark.java"), src("ControlCenter.java")
 check("its own art in every way of the row: the wide tile with its name, the square, the glass's squircle", 'games("games:", a.label, false)' in art and 'games(glass ? "games:g:" : "games:q:", null, glass)' in art and "GlassArt.appIcon(d" in fn(main, "private Drawable gamesArt(")
-      and "GamesMark.tile(this, new Canvas(tile), w, h, name," in fn(main, "private Drawable gamesArt("))
+      and "GamesMark.tile(new Canvas(tile), w, h, name," in fn(main, "private Drawable gamesArt("))
 check("the picture is the language's own: a change of it draws the name again", '(S.en() ? "en" : "ar")' in fn(main, "private Drawable games("))
-check("R-1079 (the owner: «the games' characters are good inside the games, but never outside»): the tile and the control centre's block have one plain controller, near white behind it and the word beside it on the tile",
-      "GROUND = 0xFFF5F5F5, INK = 0xFF26221E;" in mark and "BESIDE = true;" in mark and "decode" not in mark and mark.count("R.drawable") == 1 and "R.drawable.ic_games" in mark and "new GamesMark(" in fn(center, "private void buildLiving()"))
+check("R-1079 (the owner: «the games' characters are good inside the games, but never outside»): the tile and the control centre's block have our joystick, near white behind it on the tile, its stick the word's first letter or beside the word",
+      "GROUND = 0xFFF5F5F5, INK = 0xFF26221E;" in mark and re.search(r"static final boolean ALEF = (true|false);", mark) and "decode" not in mark and "R." not in re.sub(r"/\*.*?\*/", "", mark, flags=re.S) and "new GamesMark(" in fn(center, "private void buildLiving()"))
+check("R-1079: a screen reader hears the whole name, never the word without its alef", 'a.label = S.t("الألعاب");' in art and "substring" not in art and "setContentDescription" not in mark)
 check("R-1079: the same one in «كل التطبيقات», in «ترتيب المفضلة» and on the round button", "GamesMark.icon(this" in allapps and "GamesMark.icon(this" in arrange and 'R.drawable.ic_games, () -> { dismiss(); host.openGames(); }' in center)
-check("the controller is Material's, and the notices say so", "Material Icons" in (ROOT / "android/launcher/src/main/res/drawable/ic_games.xml").read_text(encoding="utf-8") and "ic_games.xml" in (ROOT / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8"))
+check("the joystick is our own drawing and says so", "Our own drawing" in (ROOT / "android/launcher/src/main/res/drawable/ic_games.xml").read_text(encoding="utf-8") and "ic_games" not in (ROOT / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8"))
 check("R-1079: nothing changes on it with the focus but what changes on every tile (one picture, not two)", "app.lit" not in main and "Drawable lit;" not in main)
 hers = [f.name for f in HOME.rglob("*.java") if re.search(r"GamePeople|GameArt|GamesArt|games_wide|games_square|people\.json", f.read_text(encoding="utf-8"))]
 kept = [str(f.relative_to(ROOT)) for f in (ROOT / "android/launcher/src/main").rglob("*") if f.name.startswith(("games_", "people."))] + [n for n in ("games/art/make_tile.mjs",) if (ROOT / n).exists()]

@@ -57,6 +57,30 @@ check("a long name: whole on the screen under a tile at the edge, «…» in the
       and "label.setEllipsize(android.text.TextUtils.TruncateAt.END);" in part(main, "    private View tile(App app, boolean inDock) {", "    /** Explicit D-pad targets"))
 check("R-1089: the name under a tile is placed from the screen's left, so it is right before it is laid out (Arabic, the first focus)", "hero.addView(zoomName, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP));" in main)
 check("a letter tile says the new name (its picture is kept by the name)", '"ml:" : "md:") + a.pkg + ":" + a.label;' in main)
+# ---- the page itself
+check("R-1118: the home's photo behind it under the veil every page has, at once when this process knows it", "GlassPaint.page(this, GlassSource.backdropKnown(), look, GlassSource.pageScrim(this, look))" in page
+      and "float veil = GlassSource.pageScrim(this, pageLook);" in page and "GlassSource.scrim(" not in page)
+check("...a button at rest is seen on a light page: a tint of ink, not white on white", "return look.light ? SeenVeil.row(look) : GlassStyle.lit(look.panel, look.line);" in page and page.count("rest()") == 3)
+check("...and «تلقائي» is read while it has the focus: the focus's ink on its solid block", "setTextColor(has ? look.onFocus : look.text); g.setAlpha(has ? 0 : 255);" in page)
+check("R-1119: all the colours on the screen (two lines of seven), no thin line at the side, «حفظ» and «إلغاء» under the rows and never scrolled away", "i += 7" in page and page.count("new HorizontalScrollView(") == 1
+      and "scroll.setVerticalScrollBarEnabled(false);" in page and "side.addView(end, endP);" in page and "col.addView(end" not in page)
+load = page[page.index("Bitmap kept = IconStore.read(this, pkg);"):page.index("private boolean moveKey(")]
+check("R-1121: opened again, a change starts from the picture the person gave (drawn and saved from it), in the shape it has; not over one just chosen, nor over «الأيقونة الأصلية»",
+      "if (kept != null && image == null && !own) {" in load and "if (made == 0) image = kept; else if (!touched) colour = made;" in load and "if (!touched) shape = was;" in load
+      and load.index("image = kept;") < load.index("preview.setImageBitmap(kept); else render();") and page.count("image != null ? image : appIcon") == 2)
+check("...the app's own icon on a colour of theirs is known by drawing it again, and starts from the icon, so another colour still works", "TileArt.same(px, pixels(GlassArt.render(ic, kept.getWidth(), on, was, false, 1f, 0, 0)))" in load)
+glass = read("GlassSource.java")
+one = part(glass, "    public static GlassStyle.Look look(Context c) {", "\n    }\n")
+check("R-1122: a page being made has one look: the same answer for the whole turn, forgotten after it; the home itself always asks", "if (turnOf != c) {" in one and "postAtFrontOfQueue(() -> { turnOf = null; turnLook = null; })" in one
+      and "c instanceof MainActivity" in one and one.rstrip().endswith("return turnLook;"))
+back = part(page, "    private void original() {", "\n    }\n")
+check("R-1123: a shape, colour, size or move after «الأيقونة الأصلية» is saved as it is shown", "touched = true; own = false; render();" in page and back.index("touched();") < back.index("own = true;"))
+check("R-1123: the PIN's question and «علّم زر» say the person's name; the search finds an app by both its names", "AppNames.given(this).get(pkg);" in part(main, "    private String labelOf(", "\n    }\n")
+      and "AppNames.given(c).get(target);" in part(read("Dock.java"), "static String taughtWhat(", "\n    }\n") and "it.folded += " in read("AllAppsActivity.java"))
+check("R-1123: a picture from a backup is one of our sizes or it is refused (all are kept in memory)", "o.outWidth >= 48 && o.outWidth == o.outHeight && o.outWidth <= SIZE" in store)
+html = (ROOT / "android/launcher/src/main/assets/phone/backup.html").read_text(encoding="utf-8")
+check("R-1123 (privacy): the TV's page and the phone's say that the pictures chosen for the apps are in the file, and the other photos are not", all("والصور اللي اخترتها لها" in x and "ولا باقي صورك" in x and "ولا صورك" not in x for x in (read("BackupActivity.java"), html))
+      and "the pictures you chose for them" in html and "none of your other photos" in html)
 if not (shutil.which("javac") and shutil.which("java")):
     print("SKIP the names' rule: no javac here"); sys.exit(1 if failed else 0)
 with tempfile.TemporaryDirectory() as tmp:

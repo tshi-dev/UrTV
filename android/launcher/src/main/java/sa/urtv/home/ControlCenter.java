@@ -80,6 +80,8 @@ final class ControlCenter {
         void saverPhoto(int w, Consumer<Bitmap> to);
         /** R-1072: the followed team's game as the home's own page has it now, handed over on the main thread (null: none known) */
         void match(Consumer<ControlMatch> to);
+        /** R-1120: the two clubs' large crests as the page answers ControlMatch.large; {@code may}: one that is not kept yet may be asked for */
+        void crests(boolean may, Consumer<String> to);
         void openOurSettings();     // «إعدادات تلفزيونك»: the screensaver app's settings screen, locked by «@urtv»
         void openSettings();        // «الإعدادات»: our settings screen itself (not the hub before it), locked by «@urtv» too
         void openSleep(View anchor);   // «مؤقت النوم» popup, locked by «@sleep»
@@ -126,7 +128,9 @@ final class ControlCenter {
     private Bitmap saverPhoto;    // only while the page is open
     private ControlGlass.Sheet sheet;   // R-1078: the one blurred picture every block is a window of; kept, it is small and the photo stays for a while
     private ExecutorService worker;     // what is made off the main thread while the page is open, one after the other: the glass, then the crests
-    private String crestsOf = "";       // whose crests are ready: two larger ones, and the soft spot each may need
+    private String crestsOf = "";       // whose crests are ready: the two pictures as they are drawn, and the soft spot each may need
+    private String crestsAsked = "";    // whose are being made or waited for
+    private Runnable crestsTo;           // puts them into the block
     private final Bitmap[] crests = {null, null};
     private final int[] spots = {0, 0};
     private boolean netOn;
@@ -236,7 +240,7 @@ final class ControlCenter {
         game = null;
         gameAsked = false;
         saverPhoto = null;
-        crestsOf = "";
+        crestsOf = crestsAsked = "";
         worker = Executors.newSingleThreadExecutor();
         if (Ram.low(act)) sheet = null;   // a TV with little memory: plain soft blocks
         more = false;
@@ -371,6 +375,7 @@ final class ControlCenter {
             game = null;   // the crests and the photo go with the page
             saverPhoto = null;
             crests[0] = crests[1] = null;
+            crestsTo = null;
             if (worker != null) worker.shutdown();
             worker = null;
             cells.clear();
@@ -419,29 +424,58 @@ final class ControlCenter {
         });
     }
 
-    /** the two clubs' crests as the page draws them: the page's small copies made larger with a firm edge, and what each needs under it to be seen on the glass it stands on */
-    private void crests(final ControlMatch g, final int[] under, final Runnable then) {
-        final String key = g.h + "|" + g.a;
+    /**
+     * The two clubs' crests at {@code size} px, and what each needs under it to be seen on the glass it stands on. R-1120: the large pictures when the page keeps
+     * them, at once and alone; else its small copies made larger with a firm edge, and the large ones in their place when they come.
+     */
+    private void crests(final ControlMatch g, final int[] under, final int size, final Runnable then) {
+        final String key = g.h + "|" + g.a + "|" + size;
+        crestsTo = then;   // the block as it stands now: what is still on its way comes into it
         if (key.equals(crestsOf)) { then.run(); return; }
+        if (key.equals(crestsAsked)) return;
+        crestsAsked = key;
+        final PopupWindow mine = pw;
+        final boolean[] small = {false};
+        final Runnable first = () -> { if (pw == mine && key.equals(crestsAsked) && !small[0]) { small[0] = true; make(g, key, null, under, size); } };
+        ui.postDelayed(first, 400);   // a page that does not answer: the small ones
+        new Runnable() {
+            private int left = 16;   // the page gives an address ten seconds
+            @Override public void run() {
+                if (pw != mine || !key.equals(crestsAsked)) return;
+                host.crests(!Ram.low(act), v -> {
+                    if (pw != mine || !key.equals(crestsAsked)) return;
+                    if ("\"wait\"".equals(v)) { first.run(); if (--left > 0) ui.postDelayed(this, 700); return; }
+                    if (v == null || v.length() < 40) { first.run(); return; }   // none kept, none to come
+                    small[0] = true;
+                    make(g, key, v, under, size);
+                });
+            }
+        }.run();
+    }
+
+    /** the two pictures made off the main thread and shown together: the large ones in {@code answer}, the small one of a club that has none there */
+    private void make(ControlMatch g, String key, String answer, int[] under, int size) {
         final PopupWindow mine = pw;
         worker.execute(() -> {
             final Bitmap[] big = {null, null};
             final int[] spot = {0, 0};
             try {
+                String[] large = ControlMatch.largeOf(answer);
                 for (int i = 0; i < 2; i++) {
                     Bitmap b = i == 0 ? g.homeCrest : g.awayCrest;
                     int w = b.getWidth(), h = b.getHeight(), k = Math.max(1, Math.min(3, 150 / Math.max(w, h)));
                     int[] px = new int[w * h];
                     b.getPixels(px, 0, w, 0, 0, w, h);
                     spot[i] = ControlTint.spot(px, under[i]);
-                    big[i] = k == 1 ? b : Bitmap.createBitmap(ControlTint.larger(px, w, k), w * k, h * k, Bitmap.Config.ARGB_8888);
+                    if (large != null) big[i] = ControlMatch.sharp(large[i], size);
+                    if (big[i] == null) big[i] = k == 1 ? b : Bitmap.createBitmap(ControlTint.larger(px, w, k), w * k, h * k, Bitmap.Config.ARGB_8888);
                 }
             } catch (RuntimeException | OutOfMemoryError e) { big[0] = g.homeCrest; big[1] = g.awayCrest; }
             ui.post(() -> {
-                if (pw != mine) return;
+                if (pw != mine || !key.equals(crestsAsked)) return;
                 crestsOf = key;
                 for (int i = 0; i < 2; i++) { crests[i] = big[i]; spots[i] = spot[i]; }
-                then.run();
+                if (crestsTo != null) crestsTo.run();
             });
         });
     }
@@ -969,9 +1003,9 @@ final class ControlCenter {
         /** a large block with a picture: the picture over the words' part, and the solid plate of the focus under them (R-1072) */
         private void buildLiving() {
             int high = px(h) - px(foot);
-            if (item.key.equals("games")) {   // R-1079: one plain controller, no character of the games outside them
+            if (item.key.equals("games")) {   // R-1079: a joystick, no character of the games outside them
                 View mark = new View(act);
-                mark.setBackground(new GamesMark(act, TEXT & 0x00FFFFFF | 0xF5000000, 0.43f));
+                mark.setBackground(new GamesMark(TEXT & 0x00FFFFFF | 0xF5000000, 0.6f));
                 addView(mark, new FrameLayout.LayoutParams(-1, high, Gravity.TOP));
             } else if (item.key.equals("matches")) {
                 face = new FrameLayout(act);
@@ -1095,7 +1129,8 @@ final class ControlCenter {
                 float x = lp.getMarginStart() + lp.width / 2f, y = lp.topMargin + lp.height / 2f;
                 under[i] = GlassStyle.over(ControlTint.FALL[1], sheet == null ? GlassStyle.over(BLOCK, lookNow.base) : sheet.colour((Dir.rtl() ? getRight() - x : getLeft() + x), getTop() + y));
             }
-            crests(of, under, () -> {
+            android.view.ViewGroup.LayoutParams seat = crest[0].getLayoutParams();
+            crests(of, under, seat.width - 2 * crest[0].getPaddingLeft(), () -> {
                 if (game == null || crest[0] == null || !of.h.equals(game.h) || !of.a.equals(game.a)) return;
                 for (int i = 0; i < 2; i++) {
                     crest[i].setImageBitmap(crests[i]);

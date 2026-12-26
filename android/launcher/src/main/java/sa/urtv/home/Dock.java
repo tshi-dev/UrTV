@@ -94,6 +94,8 @@ final class Dock {
             case TaughtKeys.HOME: return S.t("شاشة UrTV الرئيسية");
             case TaughtKeys.NONE: return S.t("ولا شي");
             default:
+                String mine = AppNames.given(c).get(target);
+                if (mine != null) return mine;   // R-1087
                 try { return String.valueOf(c.getPackageManager().getApplicationLabel(c.getPackageManager().getApplicationInfo(target, 0))); }
                 catch (PackageManager.NameNotFoundException e) { return target; }
         }
