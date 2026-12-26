@@ -92,8 +92,13 @@ check("the owner: «الوضع البسيط» turns no part off and sets no look
       and '{"couch", "كنبة", "ساعة كبيرة في الوسط", "couch", "cards,matches"}' in parts and 'static final String[] FAV_BARS = {"5",' in prefs)
 check("R-1126: «ابدأ بـ» once in a run of the app, not once in a page of it (Android builds the home again behind it)",
       "private static boolean startAsked;" in main and main.count("startAsked = true;") == 1 and "startAsked = false" not in main)
+snap = read(ROOT / "android/launcher/src/main/java/sa/urtv/home/ConfigSnapshot.java")
+kept = snap[snap.index("static ConfigSnapshot kept(Context c)"):]
+check("R-1138: the copy kept on disk (a cold start's first draw) never opens «ابدأ بـ»: it is marked old, and only a real answer may ask; the tick's fresh read comes back to the question",
+      "boolean real() { return !stale && fragment != null; }" in snap and re.search(r"new ConfigSnapshot\(f, .*?, true, 0\)", kept[:kept.index("return s")], re.S) is not None
+      and "if (startAsked || !cfg.real() || cfg.startSeen()" in main and main.count("askStart(cfg);") == 1 and "final ConfigSnapshot got = ConfigSnapshot.read(app);" in main and "updateClock(got);" in main)
 check("once by itself: a new TV with the focus on «كامل» (F147: not on «نظيف»), never during a setup, an updated one as a welcome on «خلّه مثل ما هو»; Back is «خلّه مثل ما هو»; never in kids mode",
-      'putExtra("welcome", !fresh)' in main and "if (startAsked || cfg.startSeen() || !resumed || cleanShown || Parental.state(this).kids || sa.urtv.home.setup.SetupHook.setupRunning()) return;" in main and '"full".equals(k)) focus = t;' in start
+      'putExtra("welcome", !fresh)' in main and "if (startAsked || !cfg.real() || cfg.startSeen() || !resumed || cleanShown || Parental.state(this).kids || sa.urtv.home.setup.SetupHook.setupRunning()) return;" in main and '"full".equals(k)) focus = t;' in start
       and 'choose("same");   // Back' in start and '(startSeen() ? "" : "&ask=1")' in prefs)
 check("focus: tiles grow with a shadow; rows and buttons take the look's fill (docs/ui/SIMPLE.md), no ring",
       "scaleX(has ? 1.06f : 1f)" in start and "bg.setColor(has ? look.focus : look.panel)" in start and "0x14FFFFFF" not in start and "setStroke" not in start)
