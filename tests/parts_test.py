@@ -90,6 +90,8 @@ check("the owner: «الوضع البسيط» turns no part off and sets no look
       '{"clean", "الوضع البسيط", "ساعة وتطبيقاتك، وبس", "", null}' in parts and '{"simple", "الوضع البسيط", "ساعة وتطبيقاتك، وبس", "", null}' in parts
       and "if (SIMPLE.equals(key) || simpleOn(key)) simplePage();" in start and 'setClassName("sa.urtv.home", "sa.urtv.home.CleanActivity")' in start
       and '{"couch", "كنبة", "ساعة كبيرة في الوسط", "couch", "cards,matches"}' in parts and 'static final String[] FAV_BARS = {"5",' in prefs)
+check("R-1126: «ابدأ بـ» once in a run of the app, not once in a page of it (Android builds the home again behind it)",
+      "private static boolean startAsked;" in main and main.count("startAsked = true;") == 1 and "startAsked = false" not in main)
 check("once by itself: a new TV with the focus on «كامل» (F147: not on «نظيف»), never during a setup, an updated one as a welcome on «خلّه مثل ما هو»; Back is «خلّه مثل ما هو»; never in kids mode",
       'putExtra("welcome", !fresh)' in main and "if (startAsked || cfg.startSeen() || !resumed || cleanShown || Parental.state(this).kids || sa.urtv.home.setup.SetupHook.setupRunning()) return;" in main and '"full".equals(k)) focus = t;' in start
       and 'choose("same");   // Back' in start and '(startSeen() ? "" : "&ask=1")' in prefs)

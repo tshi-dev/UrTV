@@ -17,7 +17,9 @@ def read(p): return Path(p).read_text(encoding="utf-8")
 dock, rec, main = read(HOME / "Dock.java"), read(HOME / "DockReceiver.java"), read(HOME / "MainActivity.java")
 check("dock.sh set saves the row exact", "Dock.saveExact(c, row);" in rec.split('case "sa.urtv.home.SET_DOCK":')[1].split("return;\n            }")[0])
 check("Dock.save (the home's editors) clears it, reset removes it", '.putBoolean("dock_exact", false)' in dock and '.remove("dock_exact")' in dock and '.putBoolean("dock_exact", true)' in dock)
-check("Dock.shown tops up only to the floor", "int floor = AppsEdit.floor(exact(c), row.size(), GamesTile.floor(row, saved(c), placed, MIN));" in dock and "while (row.size() < floor && !rest.isEmpty())" in dock)
+check("Dock.shown tops up only to the floor", "int floor = AppsEdit.floor(exact(c), row.size(), GamesTile.floor(row, saved(c), placed, MIN));" in dock and "row.addAll(AppsEdit.topUp(row, rest, floor));" in dock)
+shown = dock.split("static List<String> shown(Context c, Map<String, String> apps)")[1].split("\n    }")[0]
+check("R-1125: the editors, the phone page and dock.sh fill the row as the home does, by package and never by the label", "compareToIgnoreCase" not in shown and "sort(" not in shown and "java.util.Collections.sort(pool);" in read(HOME / "AppsEdit.java"))
 check("the home screen's row too", "AppsEdit.topUp(have, other, AppsEdit.floor(Dock.exact(this), have.size(), least))" in main)
 if shutil.which("javac"):
     with tempfile.TemporaryDirectory() as tmp:

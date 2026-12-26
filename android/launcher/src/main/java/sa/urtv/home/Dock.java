@@ -8,7 +8,6 @@ import android.content.pm.ResolveInfo;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -313,17 +312,16 @@ final class Dock {
         return out;
     }
 
-    /** The row as the home screen shows it: saved apps still installed, topped up to MIN alphabetically. */
+    /** The row as the home screen shows it: saved apps still installed, topped up to MIN by package name, as the home does (R-1125: by the label here, the editors and the phone page began with another app). */
     static List<String> shown(Context c, Map<String, String> apps) {
         List<String> row = new ArrayList<>();
         for (String p : saved(c)) if (apps.containsKey(p) && !row.contains(p) && (GamesTile.is(p) || row.size() < GamesTile.max(row, MAX))) row.add(p);
         List<String> rest = new ArrayList<>(apps.keySet());
         rest.removeAll(row);
-        Collections.sort(rest, (x, y) -> apps.get(x).compareToIgnoreCase(apps.get(y)));
         boolean placed = gamesPlaced(c);
         rest.remove(GamesTile.PKG);   // taken out by the person: never the one that fills the row
         int floor = AppsEdit.floor(exact(c), row.size(), GamesTile.floor(row, saved(c), placed, MIN));
-        while (row.size() < floor && !rest.isEmpty()) row.add(rest.remove(0));
+        row.addAll(AppsEdit.topUp(row, rest, floor));
         return GamesTile.second(row, placed);
     }
 
