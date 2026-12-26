@@ -89,7 +89,7 @@ case_settings() {
   adb exec-out screencap -p > "$OUT/$name-end.png"
 }
 
-# a known start: «شكلك المعتاد», photos, the plain clock, the coloured tiles; a card so the home is not empty
+# a known start: «تلفزيونك», photos, the plain clock, the coloured tiles; a card so the home is not empty
 # 4.4 beta 2: the new look items are switches, off by default; this run measures them on (MEASURE_OFF=1: as a TV that only updated)
 if [ -z "${MEASURE_OFF:-}" ]; then
   adb shell "am broadcast -n sa.urtv.screensaver/.SaverReceiver -a sa.urtv.screensaver.SET --es settingsstyle couch --es lookpanelrow on --es lookundo on --es smoothlook on" > /dev/null
@@ -196,7 +196,7 @@ case_settings 30-settings-preset-couch 12 --es preset couch
 case_settings 31-settings-preset-tv 12 --es preset tv
 
 # 4.4 beta 2 (the owner's test of build 525: a look's picture was cropped, its inset over it): each look and mix on the real home, whole, no inset,
-# for the pictures of «أشكال جاهزة» (android/app/src/main/assets/presets/*.jpg are made from these, 480x270)
+# for the pictures of «أشكال جاهزة» (android/app/src/main/assets/presets/*.jpg are made from whole screens by .github/tools/look_pictures.py)
 adb shell input keyevent HOME; sleep 2
 start sa.urtv.home/.MainActivity; sleep 4
 for look in tv couch clean family sport calm couch-prayers clean-icons sport-night tv-glass; do

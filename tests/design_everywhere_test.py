@@ -70,8 +70,8 @@ check("the phone's small pages have the main page's colours (gold on slate, ligh
 
 SA = (ROOT / "android/app/src/main/java/sa/urtv/screensaver/SettingsActivity.java").read_text(encoding="utf-8")
 WB = (ROOT / "android/app/src/main/java/sa/urtv/screensaver/WideBox.java").read_text(encoding="utf-8")
-check("R-1039: a list opens on its chosen row with the end of the one above it (never under the edge's fade), so the first UP moves the focus: the pickers with a preview, and every plain list of the settings",
-      SA.count("WideBox.at(lv, ") == 3 and not re.search(r"\blv\.setSelection\((?!0\))", SA)
+check("R-1039: a list opens on its chosen row with the end of the one above it (never under the edge's fade), so the first UP moves the focus: the picker with a preview (the ready looks are a page now: R-1080), and every plain list of the settings",
+      SA.count("WideBox.at(lv, ") == 2 and not re.search(r"\blv\.setSelection\((?!0\))", SA)
       and "if (list && d.getListView() != null) at(d.getListView(), d.getListView().getCheckedItemPosition());" in WB
       and "top = position == 0 ? 0 : Math.max(list.getVerticalFadingEdgeLength(), dp(list.getContext(), 40));" in WB and WB.count("list.setSelectionFromTop(position, top);") == 2 and "list.post(() -> { if (list.getSelectedItemPosition() == position)" in WB)
 

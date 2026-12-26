@@ -1,0 +1,124 @@
+// «الملعب»: the football home as the owner's picture of 26 Dec (#football=1&sport=1), in a real browser on fixed games. R-1090 to R-1095.
+// 1 the team's game: before (what is left, day and hour, league and round), live (score and minute), just after (the result); beside it what is live and the table with the own row lit.
+// 2 the quiet states: no team, no game near, no table, no crests, no network; two clubs that play each other are one game, never twice.
+// 3 what the launcher is told (fsRects, fsOpen, fsFocus), and that nothing moves with the focus; 720p, large letters, English, the light look: nothing cut.
+// 4 a home of 4.3 opens this page too (HomePage) and asks for football=1 alone: it gets the widgets it knows, as they were.
+//   node tests/sport_page.test.mjs
+import { chromium } from 'playwright';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+let failed = 0;
+const check = (name, ok, detail = '') => { console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : '  -> ' + String(detail).slice(0, 900))); if (!ok) failed++; };
+const H = '136013', NS = '136022', IT = '136018', AH = '137721', TA = '136012', FA = '136014', NOW = Date.parse('2026-12-31T14:46:00Z'), HR = 3600000;   // 17:46 in Riyadh
+const NAMES = { [H]: 'Al-Hilal', [NS]: 'Al-Nassr', [IT]: 'Al-Ittihad', [AH]: 'Al-Ahli', [TA]: 'Al-Taawoun', [FA]: 'Al-Fayha' };
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+const g = (id, h, a, at, x = {}) => { const t = new Date(NOW + at * HR).toISOString(); return Object.assign({ idEvent: id, idLeague: '4668', strLeague: 'Saudi-Arabian Pro League', strSeason: '2026-2027', strSport: 'Soccer', intRound: '17', idHomeTeam: h, idAwayTeam: a,
+  strHomeTeam: NAMES[h], strAwayTeam: NAMES[a], strStatus: 'NS', intHomeScore: null, intAwayScore: null, strTimestamp: t.slice(0, 19), dateEvent: t.slice(0, 10), strTime: t.slice(11, 19), strHomeTeamBadge: 'https://r2.thesportsdb.com/images/media/team/badge/' + h + '.png', strAwayTeamBadge: 'https://r2.thesportsdb.com/images/media/team/badge/' + a + '.png' }, x); };
+const LIVE = (h, a, m) => ({ strStatus: '2H', intHomeScore: String(h), intAwayScore: String(a), strProgress: String(m) }), FT = (h, a) => ({ strStatus: 'FT', intHomeScore: String(h), intAwayScore: String(a) });
+const row = (id, pts) => ({ id, n: NAMES[id], ar: '', p: 16, w: 1, d: 1, l: 1, gf: 1, ga: 1, pts }), TABLE = { v: 1, id: '4668', table: [row(H, 43), row(NS, 40), row(AH, 34), row(TA, 30), row(FA, 29), row(IT, 20)] };
+const NEXT = 14 / 60 + 2;   // 20:00, 2:14 away
+
+const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
+async function open(events, { teams = IT, hash = '&sport=1', en = false, size = [1920, 1080], table = TABLE, offline = false, crests = true, wait = true } = {}) {
+  const c = await browser.newContext({ viewport: { width: size[0], height: size[1] }, timezoneId: 'Asia/Riyadh' }), errors = [], asked = [];
+  await c.route(/^https?:/, r => {
+    const u = decodeURI(r.request().url()), h = { 'Access-Control-Allow-Origin': '*' }, js = /\/master\/dist\/(sports(?:-en)?\.js)$/.exec(u);
+    if (js) return r.fulfill({ path: path.join(ROOT, 'dist', js[1]), headers: h });
+    asked.push(u);
+    if (offline) return r.abort();
+    if (/saudi-arabian-pro-league\.json/.test(u)) return r.fulfill({ json: { id: '4668', league: 'Saudi-Arabian Pro League', updated: new Date(NOW - 60000).toISOString(), events }, headers: h });
+    if (/sports\/4668\.json/.test(u) && table) return r.fulfill({ json: table, headers: h });
+    if (/\/badge\//.test(u) && crests) return r.fulfill({ body: PNG, contentType: 'image/png', headers: h });
+    if (/thesportsdb\.com\/api/.test(u)) return r.fulfill({ json: { events: null, results: null }, headers: h });
+    return r.fulfill({ status: 404, body: '', headers: h });
+  });
+  const p = await c.newPage();
+  p.on('pageerror', e => errors.push(e.message));
+  await p.clock.setFixedTime(NOW);
+  if (crests) await p.addInitScript(cr => localStorage.setItem('crests', cr), JSON.stringify(Object.fromEntries(Object.keys(NAMES).map(id => [id, { u: 'https://r2.thesportsdb.com/images/media/team/badge/' + id + '.png', d: 'data:image/png;base64,' + PNG.toString('base64') }]))));
+  await p.goto('file://' + path.join(ROOT, en ? 'dist/tv-en.html' : 'dist/tv.html') + `#city=الرياض&lat=24.7136&lon=46.6753&tz=Asia/Riyadh&teams=${teams}&widget=1&football=1${hash}&leagues=Saudi-Arabian Pro League`);
+  await p.waitForFunction(() => typeof SPORTS !== 'undefined' && SPORTS, null, { timeout: 15000 }).catch(() => errors.push('sports.js not read'));
+  if (wait) await p.waitForFunction(() => MATCHES_LOADED, null, { timeout: 15000 }).catch(() => errors.push('no games read'));
+  await p.waitForTimeout(700);
+  return { p, c, errors, asked };
+}
+const look = p => p.evaluate(() => {
+  const T = id => { const b = document.getElementById(id); return !b || b.hidden ? null : b.innerText.replace(/[\u200e\u200f\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim(); };
+  const bad = [];
+  document.querySelectorAll('#fs section *').forEach(x => { const r = x.getBoundingClientRect(), q = x.closest('section').getBoundingClientRect(); if (!r.width || x.closest('[hidden]')) return;
+    if (!x.children.length && x.textContent.trim() && x.clientWidth && x.scrollWidth > x.clientWidth + 1 || r.left < q.left - 2 || r.right > q.right + 2 || r.top < q.top - 2 || r.bottom > q.bottom + 2) bad.push(x.className + ' ' + x.textContent.trim().slice(0, 30)); });
+  return { mt: T('fs-mt'), lv: T('fs-lv'), tb: T('fs-tb'), me: [...document.querySelectorAll('#fs .fsw.me')].map(x => x.innerText.replace(/\s+/g, ' ').trim()), rects: Object.fromEntries(fsRects().split(';').map(x => [x.slice(0, 2), x.slice(3).split(',').slice(0, 4).map(Number)])), say: Object.fromEntries(fsRects().split(';').map(x => [x.slice(0, 2), decodeURIComponent(x.split(',')[4])])), open: Object.fromEntries(['mt', 'lv', 'tb', 'pk'].map(k => [k, fsOpen(k)])), bad };
+});
+const GAMES = [g('1', IT, TA, NEXT), g('2', NS, AH, -1.2, LIVE(1, 2, 67)), g('3', H, FA, 26)];
+{   // before
+  const { p, c, errors, asked } = await open(GAMES), v = await look(p);
+  check('R-1090 before: the team\'s game, tonight and its hour, what is left, both names, the league and the round', /مباراة فريقك، الليلة ٨:٠٠ م/.test(v.mt) && /تبدأ بعد ٢:١٤ ساعات ودقائق/.test(v.mt) && /الاتحاد/.test(v.mt) && /التعاون/.test(v.mt) && /الجولة ١٧/.test(v.mt), JSON.stringify(v));
+  check('…beside it the live game with its minute, and the table with the team\'s own row lit though it stands low', /مباشر الحين/.test(v.lv) && /الدقيقة ٦٧/.test(v.lv) && /النصر ١ ?- ?٢ الأهلي/.test(v.lv) && v.me.length === 1 && /^٦ الاتحاد ٢٠$/.test(v.me[0]) && /١ الهلال ٤٣/.test(v.tb), JSON.stringify(v));
+  check('…the table goes 1, 2, 3 and then the own club, no other gap', (r => r.length >= 3 && r.slice(0, -1).every((x, i) => x === i + 1) && r.at(-1) === 6)(await p.evaluate(() => [...document.querySelectorAll('#fs-tb .fsw > i:first-child')].map(x => [...x.textContent.trim()].reduce((a, c) => a * 10 + '٠١٢٣٤٥٦٧٨٩'.indexOf(c), 0)))), v.tb);
+  check('…two crests large, taken once from the same address', await p.evaluate(() => { const i = [...document.querySelectorAll('#fs .fst img')]; return i.length === 2 && i.every(x => Math.abs(x.getBoundingClientRect().width - 200) < 1); }), JSON.stringify(v));
+  check('…OK: the game, the live game, the league', v.open.mt === 'event:1' && v.open.lv === 'event:2' && v.open.tb === 'league:4668' && !v.rects.pk, JSON.stringify(v.open));
+  check('…the screen reader hears each card', /الاتحاد × التعاون/.test(v.say.mt) && /النصر ١ - ٢ الأهلي/.test(v.say.lv) && /الاتحاد، المركز ٦، ٢٠ نقطة/.test(v.say.tb), JSON.stringify(v.say));
+  const f = await p.evaluate(() => { const a = fsRects(), b = fsFocus('tb'), on = document.querySelectorAll('#fs .f').length, s = getComputedStyle(document.getElementById('fs-tb')); const o = [a === b, on, s.outlineStyle, s.borderTopWidth, s.textDecorationLine]; fsFocus(''); return o.concat(document.querySelectorAll('#fs .f').length); });
+  check('…the focus is the card\'s own ground and size: no line, and no place moves with it', f[0] && f[1] === 1 && f[2] === 'none' && f[3] === '0px' && f[4] === 'none' && f[5] === 0, JSON.stringify(f));
+  const ink = await p.evaluate(async () => { const m = document.getElementById('fs-mt'), num = s => s.match(/[\d.]+/g).slice(0, 3).map(Number), sum = s => num(s).reduce((a, b) => a + b, 0) / 3, out = []; for (const l of [false, true]) { fbLight(l); fsFocus('mt'); await new Promise(r => setTimeout(r, 300)); out.push(sum(getComputedStyle(m).backgroundColor), sum(getComputedStyle(m.querySelector('.fst .nm')).color), sum(getComputedStyle(m.querySelector('.fsk')).color)); fsFocus(''); } fbLight(false); return out; });
+  check('…a solid soft white block with dark letters, the other way round in the light look', ink[0] > 225 && ink[1] < 40 && ink[2] < 60 && ink[3] < 40 && ink[4] > 225 && ink[5] > 225, JSON.stringify(ink));
+  check('…nothing asked for but the games\' file, the table\'s and pictures of clubs (no weather, no prayer times)', !asked.some(u => /open-meteo|aladhan/.test(u)) && asked.filter(u => /sports\/4668/.test(u)).length === 1, asked.join('\n'));
+  check('…whole, no error', !v.bad.length && !errors.length, JSON.stringify([v.bad, errors])); await c.close();
+}
+for (const en of [false, true]) for (const size of [[1920, 1080], [1280, 720]]) for (const letters of ['', '&letters=1.30']) {   // what is left, from a day to a minute: its words, and nothing beside it moves when they change
+  const { p, c, errors } = await open(GAMES, { en, size, hash: '&sport=1' + letters }), out = [];
+  for (const left of [1433, 754, 599, 134, 60, 59, 45, 9, 2, 1]) {
+    await p.clock.setFixedTime(NOW + (134 - left) * 60000);
+    out.push(await p.evaluate(() => { fsRender(); const x = document.querySelector('#fs-mt .fsx'), R = e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(n => Math.round(n * 2) / 2).join(); };
+      return { t: x.innerText.replace(/[\u200e\u200f\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim(), at: ['#fs-mt', '#fs-mt .fst img', '#fs-mt .fst .nm', '#fs-mt .fso'].flatMap(q => [...document.querySelectorAll(q)]).map(R).join(' ') + ' ' + R(x.querySelector('b')).split(',').filter((_, i) => i % 2).join(), level: new Set([...document.querySelectorAll('#fs-mt .fst img')].map(e => Math.round(e.getBoundingClientRect().top))).size === 1 }; }));
+  }
+  const said = out.map(o => o.t), want = en ? ['2:14 hours and minutes', '1:00 hours and minutes', '59 minutes', '45 minutes', '9 minutes', '2 minutes', '1 min'] : ['٢:١٤ ساعات ودقائق', '١:٠٠ ساعات ودقائق', '٥٩ دقايق', '٤٥ دقايق', '٩ دقايق', '٢ دقايق', '١ دقيقة'];
+  const name = `R-1090 what is left (${en ? 'English' : 'Arabic'}, ${size[1]}p${letters ? ', letters 1.3' : ''})`;
+  check(name + ': hours and minutes, then the minutes alone', want.every((w, i) => said[i + 3].endsWith(w)), JSON.stringify(said));
+  check(name + ': the crests, the names and the card stand still while it counts down, the two crests level', new Set(out.map(o => o.at)).size === 1 && out.every(o => o.level) && !errors.length, JSON.stringify([out.map(o => o.t + ' | ' + o.at), errors]));
+  await c.close();
+}
+{   // live, and it is not said again beside it
+  const { p, c, errors } = await open([g('1', IT, TA, -1.1, LIVE(1, 0, 52)), g('2', NS, AH, 3)]), v = await look(p);
+  check('R-1091 live: the score and the minute large, and the same game nowhere else', /مباراة فريقك الحين/.test(v.mt) && /١ ?- ?٠/.test(v.mt) && /الدقيقة ٥٢/.test(v.mt) && !/التعاون/.test(v.lv || '') && await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.fsx .fsg')).fontSize) >= 44 && parseFloat(getComputedStyle(document.querySelector('.fsx b')).fontSize) >= 110), JSON.stringify(v));
+  check('…no error', !v.bad.length && !errors.length, JSON.stringify([v.bad, errors])); await c.close();
+}
+{   // just after; its next one is days away
+  const { p, c } = await open([g('1', IT, TA, -3, FT(2, 1)), g('4', H, IT, 80)]), v = await look(p);
+  check('R-1091 just after: the result stays', /النتيجة ٢ ?- ?١ انتهت/.test(v.mt), JSON.stringify(v)); await c.close();
+  const n = await open([g('1', IT, TA, -3, FT(2, 1)), g('4', H, IT, 80)], { hash: '&sport=1&fbhide=1' }), w = await look(n.p);
+  check('…«أخف النتائج»: the next game instead, no score', !/٢ ?- ?١/.test(w.mt) && /تبدأ بعد/.test(w.mt), JSON.stringify(w)); await n.c.close();
+}
+{   // two clubs followed that play each other now: one game, once
+  const { p, c } = await open([g('1', H, NS, -1.1, LIVE(2, 2, 80)), g('2', NS, AH, 100)], { teams: H + ',' + NS }), v = await look(p);
+  check('R-1092 a derby of two followed clubs is there once', /الهلال/.test(v.mt) && /النصر/.test(v.mt) && !(/الهلال/.test(v.lv || '')), JSON.stringify(v)); await c.close();
+}
+{   // no team
+  const { p, c } = await open([g('1', IT, TA, 1), g('2', NS, H, 2), g('3', AH, FA, 3)], { teams: '' }), v = await look(p);
+  check('R-1093 no team: the day\'s biggest game (the best placed two), and a plain way to choose one', /أكبر مباراة اليوم/.test(v.mt) && /النصر/.test(v.mt) && /الهلال/.test(v.mt) && /اختر فريقك/.test(v.mt) && v.open.pk === 'pick' && !!v.rects.pk && !v.me.length && /باقي مباريات اليوم/.test(v.lv), JSON.stringify(v)); await c.close();
+}
+{   // nothing near, and the league has no table: no empty box is left
+  const { p, c, errors } = await open([], { table: null }), v = await look(p);
+  check('R-1093 no game near and no table: said plainly, the whole width', /ما فيه مباراة قريبة لفريقك/.test(v.mt) && v.lv === null && v.tb === null && Math.abs(v.rects.mt[2] - 1676) < 2 && !errors.length, JSON.stringify([v, errors])); await c.close();
+  const n = await open([g('1', IT, TA, NEXT), g('3', H, FA, 26)], { table: null }), w = await look(n.p);
+  check('…a league with no table: the coming games in its place', /المباريات الجاية/.test(w.tb) && /الهلال/.test(w.tb) && !/الاتحاد/.test(w.tb), JSON.stringify(w)); await n.c.close();
+  const o = await open([], { offline: true, wait: false }), x = await look(o.p);
+  check('…no network at the first start: a word, never an empty page', x.mt && x.mt.length > 5 && !o.errors.length, JSON.stringify([x, o.errors])); await o.c.close();
+  const k = await open([g('1', IT, TA, NEXT, { strHomeTeamBadge: '', strAwayTeamBadge: '' })], { crests: false }), y = await look(k.p);
+  check('…no crests: the names alone, larger', await k.p.evaluate(() => !document.querySelector('#fs-mt img') && parseFloat(getComputedStyle(document.querySelector('.fst .nm')).fontSize) > 55), JSON.stringify(y)); await k.c.close();
+}
+for (const [n, o] of [['720p', { size: [1280, 720] }], ['letters 1.3', { hash: '&sport=1&letters=1.3' }], ['English, letters 1.3', { en: true, hash: '&sport=1&letters=1.3' }], ['English 720p, letters 1.3', { en: true, size: [1280, 720], hash: '&sport=1&letters=1.3' }]]) {
+  const { p, c, errors } = await open(GAMES, o), v = await look(p), k = 1920 / (o.size || [1920])[0];
+  check('R-1094 ' + n + ': everything whole and inside its card, over the tray', !v.bad.length && !errors.length && Object.values(v.rects).every(r => (r[1] + r[3]) * k <= 717 && r[0] * k >= 121 && (r[0] + r[2]) * k <= 1799), JSON.stringify([v.bad, v.rects, errors]));
+  await p.evaluate(() => fbLight(true)); const l = await p.evaluate(() => { const rgb = s => s.match(/[\d.]+/g).slice(0, 3).map(Number), b = document.getElementById('fs-mt'); return [Math.min(...rgb(getComputedStyle(b).backgroundColor)), Math.max(...rgb(getComputedStyle(b).color))]; });
+  check('…the light look: dark letters on a light ground', l[0] > 200 && l[1] < 90, JSON.stringify(l)); await c.close();
+}
+{   // 4.3's own home
+  const { p, c, errors } = await open(GAMES, { hash: '' }), v = await p.evaluate(() => [!!document.getElementById('fs'), !!document.getElementById('fb-wx'), !!document.getElementById('fb-pr'), !!document.getElementById('fb-mt'), typeof fbRects === 'function' && fbRects().split(';').map(x => x.slice(0, 2)).join(), [...document.querySelectorAll('#fb .fsc')].every(x => getComputedStyle(x).position === 'static')]);
+  check('R-1095 a home of 4.3 (football=1 alone) still gets its three widgets, untouched by the new drawing\'s styles', !v[0] && v[1] && v[2] && v[3] && v[4] === 'wx,pr,mt' && v[5] && !errors.length, JSON.stringify([v, errors])); await c.close();
+}
+await browser.close();
+if (failed) { console.log(failed + ' failed'); process.exit(1); }
+console.log('all passed');

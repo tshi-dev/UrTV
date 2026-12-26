@@ -281,7 +281,8 @@ body = tick.split("\n", 1)[1]
 first = [l.strip() for l in body.splitlines() if l.strip() and not l.strip().startswith("//")]
 check("off (the default): sceneTick's first step after reading the layout returns when the scenes are off and nothing of them exists",
       first[0].startswith('boolean on = "scenes".equals(cfg.homeBg);') and first[1] == 'boolean glass = glassClock(cfg.homeClock, homeCard != null && homeCard.shownCards() > 0, homeCard != null && homeCard.inRow());'
-      and first[2] == "photoGlassTick(cfg, !on && glass);" and first[3].startswith("if (!on && sceneHome == null && !scenesOn) return;"), first[:4])
+      and first[2].startswith("if (sport != null) glass = false;")   # R-1090: the football home has its own clock; it only turns the glass one off
+      and first[3] == "photoGlassTick(cfg, !on && glass);" and first[4].startswith("if (!on && sceneHome == null && !scenesOn) return;"), first[:5])
 check("off: the scene layer is not made at the home's start, only in sceneTick when chosen; turned off, it is shut down and removed whole",
       main.count("new SceneHome(") == 1 and "if (on && sceneHome == null) {" in tick and tick.index("if (on && sceneHome == null) {") < tick.index("new SceneHome(")
       and "sceneHome.shutdown();" in tick and "sceneBackdrop.removeView(sceneHome);" in tick and "sceneHome = null;" in tick

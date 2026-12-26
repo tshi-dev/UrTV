@@ -3499,6 +3499,7 @@ const loadMatches = guarded('matches', async function(){
   renderPanel(false, 'matches');
   loadCrests();
   loadLive();   // a game already under way gets its score now, not at the next 2-minute tick
+  if(SPORTS && FS.on) await fsLoad();   // «الملعب»: its table, at the games' own pace
   if(SPORTS) await SPORTS.load();   // 4.4 the sports cards' files and the kick-off times, at the games' own pace
   if(CONFIG.events.length) await loadEvents();   // the other sports, after the games, one league at a time
 });
@@ -6521,6 +6522,7 @@ function fbAllOn(list){   // «كلها على ثمانية» when every game ha
   return m.length && m[0] && m.every(x => x === m[0]) ? SEP + fw(FB_W.allOn, m[0]) : '';
 }
 function fbRender(){
+  if(FS.on) return SPORTS && fsRender();   // «الملعب»
   const root = document.getElementById('fb');
   if(!root) return;
   const now = Date.now(), list = FB.list = fbHome(now);
@@ -6614,6 +6616,23 @@ function bootFootball(){
   loadMatches(); periodic(loadMatches, 30 * 60 * 1000); periodic(loadLive, 2 * 60000);
   setInterval(fbRender, 15000);
   if(document.fonts) document.fonts.ready.then(fbScroll);
+  reveal();
+}
+
+// «الملعب» (#football=1&sport=1): the data and the timers here, the drawing in dist/sports.js (fsRender and the rest)
+const FS = {on: false, top: 176, end: 716, b: 1, focus: '', tab: null, ev: null, open: {}, say: {}, drawn: ''};
+function bootSport(){
+  FS.on = true;
+  FS.b = Math.max(1, Math.min(1.3, +_Q.get('letters') || 1));
+  try{ const t = JSON.parse(localStorage.getItem('fsTab') || 'null'); if(t && Array.isArray(t.rows) && Date.now() - t.at < 8 * DAY_MS) FS.tab = t; }catch(e){}
+  document.documentElement.classList.add('widget', 'fb');
+  document.body.insertAdjacentHTML('beforeend', `<div id="fs" style="--b:${FS.b};--c:${1 + (FS.b - 1) / 2}"><div id="fs-sh"></div><section class="fscd" id="fs-mt" hidden></section><section class="fscd fsb" id="fs-lv" hidden></section><section class="fscd fsb" id="fs-tb" hidden></section></div>`);
+  const size = () => { document.documentElement.style.setProperty('--u', FB_U() + 'px'); fbRender(); };
+  addEventListener('resize', size);
+  size();
+  loadMatches(); periodic(loadMatches, 30 * 60 * 1000); periodic(loadLive, 2 * 60000);
+  setInterval(fbRender, 15000); setInterval(loadSportsJs, 60000);   // (it returns at once when it is there)
+  if(document.fonts) document.fonts.ready.then(() => { FS.drawn = ''; fbRender(); });
   reveal();
 }
 
@@ -7335,10 +7354,12 @@ function bootMatchPage(){
   addEventListener('keydown', mpKey);
   addEventListener('input', e => { if(e.target && e.target.id === 'mp-q'){ MP.q = e.target.value.slice(0, 40); MP.r = 0; clearTimeout(mpQT); mpQT = setTimeout(mpRender, MP_Q_MS); } });   // 4.4 beta 2: not a draw per key
   const want = _Q.get('event');   // OK on a game of the home: its page opens at once
+  const at = /^(?:league:(\d{1,6})|(pick))$/.exec(_Q.get('open') || '');   // «الملعب»: OK on the table, on «اختر فريقك»
   MP.js = Date.now();   // boot() asks for dist/sports.js right after this
   mpRender();
   const openWanted = () => { if(want && !MP.detail && !MP.opened){ const ev = fbGames().find(x => String(x.idEvent) === want); if(ev){ MP.opened = 1; MP.day = fbDayOf(fbKick(ev)); MP.picked = true; mpRender(); MP.r = Math.max(0, MP.rows.indexOf(ev)); mpOpen(ev); } } };
   openWanted();
+  if(at) mpGo(at[1] ? {k: 'league', id: at[1]} : {k: 'pick'});
   loadPrayers();
   loadMatches().then(() => { mpRender(); openWanted(); });
   periodic(loadLive, 2 * 60000);
@@ -7351,15 +7372,19 @@ function bootMatchPage(){
 // alert (on unless #ko=0, for followed teams) needs it
 let SPORTS = null;
 function loadSportsJs(){
-  if(SPORTS || !(CONFIG.matchPage || CONFIG.cards.some(k => SPORT_KINDS.includes(k)) || (CONFIG.teamIds.length && _Q.get('ko') !== '0' && (CONFIG.widget || APP44)))) return;   // 4.5 «المباريات»: the honours
+  if(SPORTS || !(CONFIG.matchPage || FS.on || CONFIG.cards.some(k => SPORT_KINDS.includes(k)) || (CONFIG.teamIds.length && _Q.get('ko') !== '0' && (CONFIG.widget || APP44)))) return;   // 4.5 «المباريات»: the honours
   const stamp = document.querySelector('meta[name="urtv-build"]').content, f = document.documentElement.lang === 'en' ? 'sports-en.js' : 'sports.js';
   const urls = [f, 'file:///android_asset/' + f, 'file:///android_asset/web/' + f, 'https://raw.githubusercontent.com/tshi-dev/UrTV/master/dist/' + f];
+  const run = text => { const sc = document.createElement('script'); sc.textContent = text; document.head.appendChild(sc); return SPORTS; };
+  const same = text => String(text).includes('SPORTS_BUILD:' + stamp + ':'), kept = FS.on && localStorage.getItem('fsJs') || '';   // «الملعب» of a downloaded page: the copy from the network is kept, or a start with no network has no home
+  if(kept){ if(!same(kept)) localStorage.removeItem('fsJs'); else if(run(kept)) return fbRender(); }
   const next = i => {
     if(i >= urls.length) return;
     const x = new XMLHttpRequest(), fail = () => next(i + 1);
     x.onload = () => {
-      if(!x.responseText.includes('SPORTS_BUILD:' + stamp + ':')) return fail();   // another build's code: never run against this page
-      const sc = document.createElement('script'); sc.textContent = x.responseText; document.head.appendChild(sc);
+      if(!same(x.responseText)) return fail();   // another build's code: never run against this page
+      run(x.responseText);
+      if(SPORTS && FS.on){ if(i > 2) try{ localStorage.setItem('fsJs', x.responseText); }catch(e){} fbRender(); if(MATCHES_LOADED) fsLoad(); }
       if(SPORTS && CONFIG.matchPage){ mpRender(); return; }   // 4.5 the page of «المباريات» uses only its honours part (no card, no alert)
       if(SPORTS){ renderPanel(false, ...SPORT_KINDS); if(MATCHES_LOADED) SPORTS.load(); }
     };
@@ -7372,6 +7397,7 @@ function boot(){
   if(CONFIG.lowram) document.documentElement.classList.add('lowram');
   pruneStorage();
   if(CONFIG.matchPage){ bootMatchPage(); loadSportsJs(); return; }
+  if(CONFIG.football && _Q.get('sport') === '1'){ bootSport(); loadSportsJs(); return; }   // «الملعب» of 4.4; a home of 4.3 opens this page too (HomePage) and asks for the one it knows:
   if(CONFIG.football){ bootFootball(); loadSportsJs(); return; }
   if(CONFIG.widget){ bootWidget(); loadSportsJs(); return; }
   PAGE_FULL = true;   // the full screensaver only: the other layouts left above (review F5)

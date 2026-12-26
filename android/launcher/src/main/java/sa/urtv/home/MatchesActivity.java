@@ -31,7 +31,7 @@ import android.webkit.WebViewClient;
  * pauses them in onPause, as HomeCard does; the home and this page are never both in front (tests/home_card_test.py).
  */
 public class MatchesActivity extends Activity {
-    static final String EXTRA_EVENT = "event";
+    static final String EXTRA_EVENT = "event", EXTRA_VIEW = "view";
     private static final Uri CONFIG = Uri.parse("content://sa.urtv.screensaver.config");
     private static final Uri TASKS = Uri.parse("content://sa.urtv.screensaver.config/tasks");
     private WebView web;
@@ -96,12 +96,12 @@ public class MatchesActivity extends Activity {
         root.addView(web, new android.widget.FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
         web.postDelayed(reveal, 1500);   // a page that never finishes still shows what it has
-        final String event = getIntent().getStringExtra(EXTRA_EVENT);
+        final String event = getIntent().getStringExtra(EXTRA_EVENT), view = getIntent().getStringExtra(EXTRA_VIEW);
         final android.content.Context syncApp = getApplicationContext();   // 4.4 (QA-9, R1): handed over on a thread (a query and calls to the screensaver)
         // 4.4 QA-12: the freshest copy of the page (a question to the screensaver and, when it carries a newer one, a file copy) is found on a thread;
         // the page loads when it is here, over the ground the screen already shows (the window and the web view are in the page's own ground colour)
         // R-976: the teams and leagues are asked for there too, not taken from the home's last answer: one changed a moment ago is on the page at its first opening
-        final String look = (dark ? "&pagedark=1" : "") + "&pageglass=1";   // «صفحات الأسهم والمباريات داكنة»: the page in its dark theme
+        final String look = HomeCardChoice.openAt(view) + (dark ? "&pagedark=1" : "") + "&pageglass=1";   // «صفحات الأسهم والمباريات داكنة»: the page in its dark theme
         new Thread(() -> {
             HomeFollows.sync(syncApp);   // 4.3.3 what the home kept while the screensaver could not take it goes to it first (R-963: beside the reading, a follow handed over between the two was in neither list)
             ConfigSnapshot.expire();
