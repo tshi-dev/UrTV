@@ -15,7 +15,7 @@ os.makedirs(os.environ.get("OUT", "matrix-out"), exist_ok=True)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tvlib import *   # noqa: E402
 
-STEPS = [("1", "s1_fresh"), ("2", "s2_cards"), ("10", "s10_games"), ("6", "s6_mouse"), ("7", "s7_kills"), ("8", "s8_memory"), ("5", "s5_net_clock"), ("4", "s4_restart"), ("3", "s3_update"), ("16", "s16_button"), ("17", "s17_dead"), ("15", "s15_doors"), ("18", "s18_beside"), ("11", "s11_saver14"), ("12", "s12_download"), ("13", "s13_pages"), ("14", "s14_broken"), ("19", "s19_city"), ("20", "s20_one"), ("21", "s21_dead438"), ("22", "s22_lists")]
+STEPS = [("1", "s1_fresh"), ("2", "s2_cards"), ("10", "s10_games"), ("6", "s6_mouse"), ("7", "s7_kills"), ("8", "s8_memory"), ("5", "s5_net_clock"), ("4", "s4_restart"), ("3", "s3_update"), ("16", "s16_button"), ("17", "s17_dead"), ("15", "s15_doors"), ("18", "s18_beside"), ("11", "s11_saver14"), ("12", "s12_download"), ("13", "s13_pages"), ("14", "s14_broken"), ("19", "s19_city"), ("20", "s20_one"), ("21", "s21_dead438"), ("22", "s22_lists"), ("23", "s23_evening")]
 stop = threading.Event()
 
 
@@ -47,7 +47,7 @@ def main():
     only = [x for x in os.environ.get("CELL_ONLY", "").split(",") if x]
     began = time.monotonic()
     for n, mod in STEPS:
-        if (only and n not in only) or (n in ("11", "12", "13", "14", "16", "17", "19", "20", "21", "22") and n not in only):
+        if (only and n not in only) or (n in ("11", "12", "13", "14", "16", "17", "19", "20", "21", "22", "23") and n not in only):
             continue
         if time.monotonic() - began > 64 * 60:   # the job ends at 85: the report is worth more than the last scenario
             result(f"{n} {mod}", "SKIP", "no time left in this job")
