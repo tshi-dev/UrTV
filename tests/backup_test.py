@@ -53,6 +53,7 @@ saver_w = written(read(p) for p in APP.glob("*.java"))
 home_w = written(read(p) for p in list(HOME.glob("*.java")))
 adhan_w = written(read(p) for p in (HOME / "tilawah").glob("*.java"))
 setlist = {k for f in APP.glob("*.java") for k in re.findall(r'setList\("([A-Za-z]+)"', read(f))} | {"shows"}   # lists kept as one String (Prefs.setList; «shows» by its row's key)
+mine_key = {"presetMine_*"}   # Prefs.MINE, the same way
 const_keys = {"input_names"}   # InputLabels.KEY, written through a constant
 
 
@@ -72,13 +73,15 @@ def mismatches(keys, w, extra=()):
 
 
 check("every key of the screensaver's list is one the app writes, with the very type it writes (a wrong one would crash the getter after a restore)",
-      not mismatches(saver_keys, saver_w), mismatches(saver_keys, saver_w))
+      not mismatches(saver_keys, saver_w, mine_key) and 'MINE = "presetMine_";' in read(APP / "Prefs.java") and ".putString(MINE + at," in read(APP / "Prefs.java"), mismatches(saver_keys, saver_w, mine_key))
 check("every key of the home's and the adhan's lists is written by the home app, with that type",
       not mismatches(home_keys, home_w, const_keys) and not mismatches(adhan_keys, adhan_w), mismatches(home_keys, home_w, const_keys) + mismatches(adhan_keys, adhan_w))
-never = {"tasks", "taskSeq", "updateChannel", "latestChannel", "latestVersion", "autoUpdate", "ramtier", "ownRev", "ownMode", "homeMine", "lookPrev", "presetBefore",
+never = {"tasks", "taskSeq", "updateChannel", "latestChannel", "latestVersion", "autoUpdate", "ramtier", "ownRev", "ownMode", "homeMine", "lookPrev",
          "adhan_own", "adhan_fajr_own", "adhan_fajr_own_second", "adhan_at", "position", "surah", "playing_at", "key_apps_tv", "back_saver_tv", "pin"}
 check("never in the lists: the tasks, the update channel and auto-update, the person's own photos and own adhan, what played and when, sync states, any PIN",
       not never & (set(saver_keys) | set(home_keys) | set(adhan_keys)), never & (set(saver_keys) | set(home_keys) | set(adhan_keys)))
+# R-1115: presetBefore stood above until 26 Dec 2026, as a sync state; it is the person's own home under a look, and without it a restored look had nothing to give back
+check("R-1115: a look's notes go with it: the person's own home under it and what they changed on it", all(k in saver_keys for k in ("presetBefore", "presetApplied", "presetMine_*", "settingsStyleBefore", "homePanelNever")))
 check("the parental file is never read, nor the phone sessions, by the backup", "Parental" not in backup and "Sessions" not in backup and "getSharedPreferences(\"Parental\"" not in rule)
 
 # ---- BackupRule for real

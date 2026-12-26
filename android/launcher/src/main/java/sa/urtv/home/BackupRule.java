@@ -47,9 +47,9 @@ public final class BackupRule {
         "s", "accent appearance appsAlign appsStyle asr albumFit albumMode albumSize bar barAt cardCorner cardSize cardStyle cd cdName cityCountry cityLat cityLon cityName cityTz"
             + " cardsPlace clockFace clockSize design digits favBar focusStyle formStyle goldCard glassRows glassSize glowMode greeting_name homeBg homeClock homeExit homeLayout homePacksOn homePanel"
             + " homePanelHidden homePanelMine lang lite look matchApp minRating mkStyle months national nightLine packShares packsOn pageZone panel panel2 partsOff photoMinutes"
-            + " pillsHidden prayerAdj prayerMethod preset presetCombo quoteEvery sceneStay settingsStyle sideCards slot stkChg verseKind wxAt"
+            + " pillsHidden prayerAdj prayerMethod preset presetCombo presetBefore presetApplied presetMine_* settingsStyleBefore quoteEvery sceneStay settingsStyle sideCards slot stkChg verseKind wxAt"
             + " events genres langs leagues markets scenePacks shows stocks teams tournamentsOff keyApp_* surfaceFill*",
-        "b", "adhanBar albumDate albumTitle backSaver backTwice clearText clock24 couchOn dateNum duaAdhan fbHideDone greeting hijriShown homeOursOn homeRows homeSame"
+        "b", "adhanBar albumDate albumTitle backSaver backTwice clearText clock24 couchOn dateNum duaAdhan fbHideDone greeting hijriShown homeOursOn homePanelNever homeRows homeSame"
             + " kickoff kickoffEnd kickoffGoal kickoffOver kickoffWhistle listenPill lookSync marketsOn matchBig matchesToday nightDim nightPics occasion oursOn pagesDark prayerAdjOn prayerBar"
             + " searchPill seconds sceneByTime sceneByWeather startSeen sunrise tasksPill tournaments uiPanel uiSmooth uiUndo updateBell watchNext wxMore yearStrip",
         "i", "adhanLead barPercent hijriOffset teamCap wallDim surfacePercent*");
@@ -68,6 +68,8 @@ public final class BackupRule {
         "s", "quizCat chips_*");
     /** «علّم زر»: taken back only on the same model of TV (key codes differ from one remote to another) */
     private static final Map<String, Character> TAUGHT_KEYS = keys("s", "model keys names");
+    /** R-1115: what a ready look keeps beside it (the person's own home under it, what they changed on it): it belongs to the home of the file */
+    private static final String[] LOOK_NOTES = {"presetBefore", "presetApplied", "presetMine_*", "settingsStyleBefore", "homePanelNever"}, LOOK_ON = {"preset", "presetCombo"};
     /** what may follow a prefix key: a short id (a remote button, a surface, a prayer's number) */
     private static final String TAIL = "[A-Za-z0-9-]{1,24}";
 
@@ -370,6 +372,11 @@ public final class BackupRule {
                 if (!e.getValue().equals(before)) out.add(new Change(sec.getKey(), e.getKey(), before, e.getValue()));
             }
             Set<String> unset = file.unset.get(sec.getKey());
+            if (SAVER.equals(sec.getKey()) && !says(file, "presetBefore") && (says(file, "preset") || says(file, "homeLayout"))) {   // R-1115: a file older than the notes: this TV's own are of the home that goes
+                unset = unset == null ? new LinkedHashSet<String>() : new LinkedHashSet<>(unset);
+                unset.addAll(java.util.Arrays.asList(LOOK_NOTES));
+                if (!says(file, "preset")) unset.addAll(java.util.Arrays.asList(LOOK_ON));
+            }
             if (unset == null) continue;
             for (Map.Entry<String, ?> e : new TreeMap<String, Object>(have).entrySet()) {
                 String k = e.getKey();
@@ -379,6 +386,16 @@ public final class BackupRule {
             }
         }
         return out;
+    }
+
+    /** the file knows this key of the screensaver's: a value, or that there was none */
+    private static boolean says(Read file, String key) {
+        return file.values.get(SAVER).containsKey(key) || file.unset.containsKey(SAVER) && file.unset.get(SAVER).contains(key);
+    }
+
+    private static boolean note(Change c) {
+        if (c.section.equals(SAVER)) for (String k : LOOK_NOTES) if (k.equals(c.key) || under(k, c.key)) return true;
+        return false;
     }
 
     /** the file has taught buttons of another model of TV (or says none): they are not taken, and the screen says so */
@@ -447,8 +464,10 @@ public final class BackupRule {
         List<String> out = new ArrayList<>();
         int[] per = new int[GROUPS.length];
         String cityBefore = null, cityAfter = null;
-        boolean taught = false;
+        boolean taught = false, more = false;
+        for (Change c : changes) more |= !note(c);
         for (Change c : changes) {
+            if (more && note(c)) continue;   // the look's own notes are no change to read about
             if (!c.section.equals(TAUGHT) || !taught) per[group(c)]++;   // the taught buttons count once (their numbers and their names)
             taught |= c.section.equals(TAUGHT);
             if (c.key.equals("cityName") && c.after != null) { cityBefore = c.before instanceof String ? (String) c.before : ""; cityAfter = (String) c.after; }
