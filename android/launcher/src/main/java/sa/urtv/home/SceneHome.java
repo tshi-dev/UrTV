@@ -47,6 +47,7 @@ final class SceneHome extends FrameLayout {
         final ImageView photo = new ImageView(getContext()), mask = new ImageView(getContext());
         final SceneClock clock = new SceneClock(getContext());
         Bitmap photoBm, glassBm, maskBm;
+        int[] frame;   // the part of the photo the screen shows (ScenePlan.frame)
 
         Slot() {
             photo.setScaleType(ImageView.ScaleType.CENTER_CROP);
@@ -107,7 +108,7 @@ final class SceneHome extends FrameLayout {
      * 4.4 beta 4 (a TV showed a black home with «الآفاق» on): when no scene can be drawn (every one of them failed to decode in a row, or the only one did),
      * the home is told (blank) to show its wall photos again; the first scene that draws tells it (drawn) to hand the backdrop back. Both on the UI thread.
      */
-    interface Backdrop { void blank(); void drawn(); }
+    interface Backdrop { void blank(); void drawn(); /** R-1127: another scene is on the screen now */ void turned(); }
     private Backdrop backdrop;
     private int failRun;
     private boolean blankSaid;
@@ -125,6 +126,17 @@ final class SceneHome extends FrameLayout {
 
     /** the scene on the screen (null: none yet); shutdown() lets go of it without recycling it */
     Bitmap picture() { return slots[front].photoBm; }
+
+    /** the part of picture() that fills the screen, x, y, w of 1920 x 1080 */
+    int[] frame() { return slots[front].frame; }
+
+    /** R-1127 for the other screens' glass, as CouchStage does it: a file is written once, when the home goes behind, never at each scene (they turn every 10 seconds at the least) */
+    void keepForSettings() {
+        final Bitmap b = picture();
+        if (!on || blankSaid || b == null || drawn.isEmpty()) return;
+        final String key = "scene:" + drawn;
+        io.execute(() -> GlassSource.update(app, b, key));
+    }
 
     void shutdown() {
         on = false;
@@ -214,7 +226,7 @@ final class SceneHome extends FrameLayout {
                 }
                 failRun = 0;
                 if (blankSaid && backdrop != null) { blankSaid = false; backdrop.drawn(); }
-                back.photoBm = photo; back.glassBm = glass; back.maskBm = mask;
+                back.photoBm = photo; back.glassBm = glass; back.maskBm = mask; back.frame = sc.frame;
                 back.photo.setImageBitmap(photo);
                 back.clock.setScene(glass, withClock ? ScenePlan.clockBox(sc, w, h, cardsShown, rtl) : null, sc.dark);
                 back.clock.setTime(time);
@@ -246,6 +258,7 @@ final class SceneHome extends FrameLayout {
                 front = back == slots[0] ? 0 : 1;
                 drawn = sc.pack + "/" + sc.id;
                 waiting = false;
+                if (backdrop != null) backdrop.turned();
                 back.box.bringToFront();
                 if (first || !ScenePlan.fade(tier)) {
                     back.box.setAlpha(1f);

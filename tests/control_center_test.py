@@ -251,6 +251,9 @@ check("R-837: a value's letters are worked out for the new text in the block's o
 check("R-838, R-968: no border and no line anywhere on the page (R-1078: «رملي» has a solid focus here as every look)",
       ".setStroke(" not in cc and "fill.ring(" not in cc and "else if (l.light && l.ring != 0) { FOCUSED = l.text;" in cc and not re.search(r"\bLINE\b", cc))
 cm = (ROOT / "android/launcher/src/main/java/sa/urtv/home/ControlMatch.java").read_text(encoding="utf-8")
+late = cc.split("sheet = s;\n")[1].split("});")[0]
+check("R-1129: the glass that comes after the crests: their soft spots are worked out again on it, and one still being made takes the ground of then",
+      'crestsOf = crestsAsked = "";' in late and "for (Cell c : cells) c.crested();" in late and "crestsUnder = under;" in cc and "final int[] under = crestsUnder;" in cc and "if (crest[0] == null || game == null || game.homeCrest == null) return;" in cc)
 check("R-1120: the large crests: none asked for in the light mode, made off the main thread at the size they are drawn at, the small ones meanwhile, gone with the page",
       "host.crests(!Ram.low(act), v -> {" in cc and "ControlMatch.sharp(large[i], size)" in cc.split("worker.execute(() -> {")[2] and "ui.postDelayed(first, 400);" in cc
       and "crests[0] = crests[1] = null;" in cc and "createScaledBitmap(" in cm and "openConnection" not in cm)

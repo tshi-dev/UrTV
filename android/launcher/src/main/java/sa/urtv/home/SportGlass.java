@@ -2,6 +2,7 @@ package sa.urtv.home;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
@@ -19,6 +20,10 @@ final class SportGlass extends View {
     /** with no picture: a plain block, for the dark look and for the light one */
     static final int BLOCK = 0xE61E1D21, BLOCK_LIGHT = 0xEBF7F6F4;
 
+    /** R-1127: what stands behind the cards while it is a scene of «الآفاق»; null: one of the home's wall photos, of which GlassSource keeps the small copy */
+    interface Scene { Bitmap picture(); int[] frame(); }
+
+    private final Scene behind;
     private final boolean weak;
     private final int screenW, screenH;
     private final int[] at = new int[2];
@@ -30,8 +35,9 @@ final class SportGlass extends View {
     private boolean light, lightWas;   // lightWas: of the glass that is shown
     private int asked;
 
-    SportGlass(Context c, boolean light) {
+    SportGlass(Context c, boolean light, Scene behind) {
         super(c);
+        this.behind = behind;
         weak = Ram.low(c);
         android.util.DisplayMetrics dm = c.getResources().getDisplayMetrics();
         screenW = dm.widthPixels;
@@ -49,9 +55,11 @@ final class SportGlass extends View {
         if (weak) { if (want != lightWas) show(null, want); return; }
         final int mine = ++asked;
         final Context app = getContext().getApplicationContext();
+        final Bitmap scene = behind.picture();
+        final int[] frame = scene == null ? null : behind.frame();
         new Thread(() -> {
             ControlGlass.Sheet s = null;
-            try { s = ControlGlass.home(app, ControlTint.sport(want), screenW, screenH); } catch (RuntimeException | OutOfMemoryError ignored) { }   // no memory for it now: the plain block
+            try { s = ControlGlass.home(app, ControlTint.sport(want), screenW, screenH, scene, frame); } catch (RuntimeException | OutOfMemoryError ignored) { }   // no memory for it now: the plain block
             final ControlGlass.Sheet made = s;
             post(() -> { if (mine == asked) show(made, want); });
         }, "sport-glass").start();
