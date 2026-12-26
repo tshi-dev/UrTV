@@ -70,8 +70,16 @@ final class ControlGlass extends Drawable {
         return new Sheet(ControlTint.glass(px, l), new RectF(x, y, x + pw * k, y + ph * k), l, b, w, h);
     }
 
-    /** R-1110 the same picture for a home whose photo fills the screen with no veil over it («الملعب», SportGlass); off the main thread, null when there is no small copy yet */
-    static Sheet home(Context c, GlassStyle.Look l, int w, int h) {
+    /**
+     * R-1110 the same picture for a home whose photo fills the screen with no veil over it («الملعب», SportGlass); off the main thread, null when there is no small copy yet.
+     * R-1127 {@code scene}: the scene of «الآفاق» that shows now, and {@code frame} the part of it on the screen: its glass is made here (the home's small copy is of an older photo);
+     * null while one of the wall photos shows.
+     */
+    static Sheet home(Context c, GlassStyle.Look l, int w, int h, Bitmap scene, int[] frame) {
+        if (scene != null) {
+            float[] at = ScenePlan.under(scene.getWidth(), scene.getHeight(), frame, w, h);
+            return new Sheet(ControlTint.glass(GlassSource.blurred(scene), l, 0), new RectF(at[0], at[1], at[2], at[3]), l, scene, w, h);
+        }
         Bitmap b = GlassSource.backdrop(c);
         if (b == null || b.isRecycled() || b.getWidth() != GlassStyle.W || b.getHeight() != GlassStyle.H) return null;
         int[] px = new int[GlassStyle.W * GlassStyle.H];

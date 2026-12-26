@@ -129,6 +129,7 @@ final class ControlCenter {
     private ControlGlass.Sheet sheet;   // R-1078: the one blurred picture every block is a window of; kept, it is small and the photo stays for a while
     private ExecutorService worker;     // what is made off the main thread while the page is open, one after the other: the glass, then the crests
     private String crestsOf = "";       // whose crests are ready: the two pictures as they are drawn, and the soft spot each may need
+    private int[] crestsUnder;          // the ground each of them stands on
     private String crestsAsked = "";    // whose are being made or waited for
     private Runnable crestsTo;           // puts them into the block
     private final Bitmap[] crests = {null, null};
@@ -420,6 +421,8 @@ final class ControlCenter {
                 if (pw != mine) return;
                 sheet = s;
                 for (Cell c : cells) c.glass();
+                crestsOf = crestsAsked = "";   // R-1129: the soft spots under the crests were worked out from the plain block: once more, on this glass
+                for (Cell c : cells) c.crested();
             });
         });
     }
@@ -431,12 +434,13 @@ final class ControlCenter {
     private void crests(final ControlMatch g, final int[] under, final int size, final Runnable then) {
         final String key = g.h + "|" + g.a + "|" + size;
         crestsTo = then;   // the block as it stands now: what is still on its way comes into it
+        crestsUnder = under;
         if (key.equals(crestsOf)) { then.run(); return; }
         if (key.equals(crestsAsked)) return;
         crestsAsked = key;
         final PopupWindow mine = pw;
         final boolean[] small = {false};
-        final Runnable first = () -> { if (pw == mine && key.equals(crestsAsked) && !small[0]) { small[0] = true; make(g, key, null, under, size); } };
+        final Runnable first = () -> { if (pw == mine && key.equals(crestsAsked) && !small[0]) { small[0] = true; make(g, key, null, size); } };
         ui.postDelayed(first, 400);   // a page that does not answer: the small ones
         new Runnable() {
             private int left = 16;   // the page gives an address ten seconds
@@ -447,15 +451,16 @@ final class ControlCenter {
                     if ("\"wait\"".equals(v)) { first.run(); if (--left > 0) ui.postDelayed(this, 700); return; }
                     if (v == null || v.length() < 40) { first.run(); return; }   // none kept, none to come
                     small[0] = true;
-                    make(g, key, v, under, size);
+                    make(g, key, v, size);
                 });
             }
         }.run();
     }
 
     /** the two pictures made off the main thread and shown together: the large ones in {@code answer}, the small one of a club that has none there */
-    private void make(ControlMatch g, String key, String answer, int[] under, int size) {
+    private void make(ControlMatch g, String key, String answer, int size) {
         final PopupWindow mine = pw;
+        final int[] under = crestsUnder;   // the ground of now, also for an answer asked for before the glass came
         worker.execute(() -> {
             final Bitmap[] big = {null, null};
             final int[] spot = {0, 0};
@@ -1121,7 +1126,7 @@ final class ControlCenter {
 
         /** the crests, once they are made (R-1078); one that would not be seen on this glass has a soft spot of light (or of shade) under it, going out before its rim */
         private void crested() {
-            if (game == null || game.homeCrest == null) return;
+            if (crest[0] == null || game == null || game.homeCrest == null) return;
             final ControlMatch of = game;
             int[] under = new int[2];
             for (int i = 0; i < 2; i++) {
