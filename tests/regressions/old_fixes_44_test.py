@@ -32,9 +32,15 @@ def src(pattern):
 
 # tester step 28: the currency buttons
 mk = src("android/launcher/src/main/java/**/MarketsActivity.java")
-check("«صرف العملات»: ▼ from the last currency button goes to the row below, else nowhere (not out of the view)",
-      "fxBtn.setNextFocusDownId(k == 3 && below != null ? below.getId() : View.NO_ID);" in mk)
-check("«صرف العملات»: ▲ from the top button stays on it", "fxBtn.setNextFocusUpId(k == 3 ? fxBtn.getId() : View.NO_ID);" in mk)
+keys = mk[mk.index("private boolean wordKey("):]
+keys = keys[:keys.index("\n    }\n")]
+check("«العملات»: ▼ from the words goes to the page's first button (4.4: it is one of the three words, not a button)",
+      "View to = tab == 0 ? null : firstFocusable(content);" in keys and "else if (to != null) to.requestFocus();" in keys)
+edge = mk[mk.index("private boolean edge("):]
+edge = edge[:edge.index("\n    }\n")]
+check("«العملات»: ▲ from its top buttons goes back to its own word, never to another page's (R-1104)",
+      "if (go == MarketRules.WORD) { scroll.scrollTo(0, 0); to = wordOf(tab); }" in edge and "if (up) return !found ? WORD : hidden ? ANDROID : STEP;" in src("android/launcher/src/main/java/**/MarketRules.java") and "if (edge(e.getKeyCode())) return true;" in mk)
+check("the words: ▲ stays on them", "if (code == KeyEvent.KEYCODE_DPAD_UP) return true;" in keys)
 
 # 4.3.5 F13: the catch-up on visibilitychange
 page = (ROOT / "src/template.html").read_text(encoding="utf-8")

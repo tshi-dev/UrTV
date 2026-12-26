@@ -53,6 +53,7 @@ saver_w = written(read(p) for p in APP.glob("*.java"))
 home_w = written(read(p) for p in list(HOME.glob("*.java")))
 adhan_w = written(read(p) for p in (HOME / "tilawah").glob("*.java"))
 setlist = {k for f in APP.glob("*.java") for k in re.findall(r'setList\("([A-Za-z]+)"', read(f))} | {"shows"}   # lists kept as one String (Prefs.setList; «shows» by its row's key)
+mine_key = {"presetMine_*"}   # Prefs.MINE, the same way
 const_keys = {"input_names"}   # InputLabels.KEY, written through a constant
 
 
@@ -72,13 +73,15 @@ def mismatches(keys, w, extra=()):
 
 
 check("every key of the screensaver's list is one the app writes, with the very type it writes (a wrong one would crash the getter after a restore)",
-      not mismatches(saver_keys, saver_w), mismatches(saver_keys, saver_w))
+      not mismatches(saver_keys, saver_w, mine_key) and 'MINE = "presetMine_";' in read(APP / "Prefs.java") and ".putString(MINE + at," in read(APP / "Prefs.java"), mismatches(saver_keys, saver_w, mine_key))
 check("every key of the home's and the adhan's lists is written by the home app, with that type",
       not mismatches(home_keys, home_w, const_keys) and not mismatches(adhan_keys, adhan_w), mismatches(home_keys, home_w, const_keys) + mismatches(adhan_keys, adhan_w))
-never = {"tasks", "taskSeq", "updateChannel", "latestChannel", "latestVersion", "autoUpdate", "ramtier", "ownRev", "ownMode", "homeMine", "lookPrev", "presetBefore",
+never = {"tasks", "taskSeq", "updateChannel", "latestChannel", "latestVersion", "autoUpdate", "ramtier", "ownRev", "ownMode", "homeMine", "lookPrev",
          "adhan_own", "adhan_fajr_own", "adhan_fajr_own_second", "adhan_at", "position", "surah", "playing_at", "key_apps_tv", "back_saver_tv", "pin"}
 check("never in the lists: the tasks, the update channel and auto-update, the person's own photos and own adhan, what played and when, sync states, any PIN",
       not never & (set(saver_keys) | set(home_keys) | set(adhan_keys)), never & (set(saver_keys) | set(home_keys) | set(adhan_keys)))
+# R-1115: presetBefore stood above until 26 Dec 2026, as a sync state; it is the person's own home under a look, and without it a restored look had nothing to give back
+check("R-1115: a look's notes go with it: the person's own home under it and what they changed on it", all(k in saver_keys for k in ("presetBefore", "presetApplied", "presetMine_*", "settingsStyleBefore", "homePanelNever")))
 check("the parental file is never read, nor the phone sessions, by the backup", "Parental" not in backup and "Sessions" not in backup and "getSharedPreferences(\"Parental\"" not in rule)
 
 # ---- BackupRule for real
@@ -102,6 +105,11 @@ else:
     check("R-639: «راح يتغيّر» counts them like the others", "المدينة والموقع: تغيير واحد" in v["unset_summary"] and "المفضلة وترتيب التطبيقات: تغييران" in v["unset_summary"], v["unset_summary"])
     check("R-639: the screensaver reads the removals in its own reader; a reader that does not know them (an older screensaver) refuses the whole",
           gone.splitlines() == ["kept_copy_refuses true", "cityName=none:null", "keyApp_blue=none:null", "look=none:null"], gone)
+    check("R-1077: a row of an older version (its file names no games' tile, with or without the list of unset keys) comes back with the tile second as after an update; its default row too",
+          v["tile_old"] == "{dock=a.b,c.d, games_tile=null} {dock=a.b,c.d, games_tile=null}" and v["tile_old_default"] == "{games_tile=null, dock=null}", (v["tile_old"], v["tile_old_default"]))
+    check("R-1077: a file of 4.4 says itself where the tile was left: taken out and hidden there it stays away; the row not written, nothing is touched",
+          v["tile_taken_out"] == "{dock=a.b,c.d, hidden=@games}" and v["tile_old_same_row"] == "{}" and v["tile_never_saved"] == "{dock=a.b,c.d}" and v["tile_updated_only"] == "{dock=a.b,c.d, games_tile=null}",
+          (v["tile_taken_out"], v["tile_old_same_row"], v["tile_never_saved"], v["tile_updated_only"]))
     check("R-639: no answer from the screensaver: none of its keys is taken for a removal", v["unset_no_answer"] == "false")
     check("R-639: a bad or foreign list names allowed keys only: no task, PIN, update key, no key with a value in the file, no section the file does not have",
           v["unset_bad_changes"] == "{clock24=false, look=null} 2" and not any(x in v["unset_bad"] for x in ("tasks", "Channel", "autoUpdate", "pin", "*", "startSeen", "home", "duas")), (v["unset_bad"], v["unset_bad_changes"]))
@@ -137,9 +145,13 @@ else:
 
     check("the later sections read back whole: control centre, duas (longer than any other value), games, reciter and station, phone message; no play state, no names",
           v["new_read"] == "true" and v["new_duas_whole"] == "true" and v["new_same"] == "0"
-          and v["new_control"] == "{known=apps, layout=tall, off=speed, rows=games,net}" and v["new_games"] == "{chips_missing-word=a=1, night=1, packMode_quiz-a=1, sound=false}"
+          and v["new_control"] == "{blocks=net,games, known=apps, layout=tall, off=speed, rows=games,net}" and v["new_games"] == "{chips_missing-word=a=1, night=1, packMode_quiz-a=1, sound=false}"
           and v["new_adhan"] == "{reciter=afasy, station=3, station_order=2}" and v["new_home"] == "{phone_message=false, phone_message_over_apps=false}",
           (v["new_read"], v["new_duas_whole"], v["new_same"], v["new_control"], v["new_games"], v["new_adhan"], v["new_home"]))
+    check("R-1088: the pictures of apps go in the file by package, never a key or a value that is not one; one too big is left out, and then the file does not say the others had none",
+          v["icons_read"] == "[com.a.tv, com.b_1.tv] true com.a.tv|أفلام\\n false", v["icons_read"])
+    check("R-1088: they come back over another picture, an app that had none has its own again, and they are named with the apps",
+          v["icons_back"] == "true [com.a.tv, com.z] true [المفضلة وترتيب التطبيقات: 3 تغييرات]", v["icons_back"])
     check("taught buttons: taken on the same TV model, skipped on another (and said so); games skipped when the screensaver is too old to take them",
           v["same_model"] == "[keys, names] false" and v["other_model"] == "{} true" and v["old_saver_games"] == "{}", (v["same_model"], v["other_model"], v["old_saver_games"]))
     check("each new part has its own line, the taught buttons count once", all(x in v["new_summary"] for x in ("مركز التحكم", "الأدعية والتذكيرات", "الألعاب", "أزرار الريموت: تغيير واحد")), v["new_summary"])
@@ -155,7 +167,9 @@ else:
 
 center = lists("CONTROL_KEYS")
 center_w = written([read(HOME / "ControlCenter.java")])
-check("«مركز التحكم»'s keys are the ones it writes", not mismatches(center, center_w), mismatches(center, center_w))
+old_keys = ("rows", "layout")   # 4.4 (the one page): what an older version wrote: read (its order) or left as it is, still in the file so that version finds it
+check("«مركز التحكم»'s keys are the ones it writes, with the older version's two, which it never writes over", not mismatches(center, center_w, old_keys) and all(k in center for k in old_keys)
+      and not any(k in center_w for k in old_keys) and 'getString("rows"' in read(HOME / "ControlCenter.java"), mismatches(center, center_w, old_keys))
 check("the taught buttons and the duas come back through their own checks", "TaughtKeys.parse((String) taught.get(\"keys\"))" in backup
       and "BackupTilawah.restoreDuas(c, (String) duas, BackupRule::duaSound)" in backup and "BackupRule.otherModel(here, r)" in screen
       and 'case "phone_games_restore":' in provider and '"games_copy".equals(method)' in provider)
@@ -176,6 +190,11 @@ check("a restore: the screensaver first (if it refuses, the home's files are not
       fn(backup, "static String restore(").index('"phone_backup_restore"') < fn(backup, "static String restore(").index("put(Dock.prefs(c), home)")
       and "if (old != null && old.getClass() != x.getClass()) continue;" in backup and "return e.commit();" in backup
       and all(x in fn(backup, "static String restore(") for x in ("ConfigSnapshot.expire();", "Dock.CHANGED", "MainActivity.LOOK_CHANGED", "Dock.tellExtras(c);", "AdhanSync.reschedule(c)")))
+icons = read(HOME / "IconStore.java")
+check("R-1088: every picture is small in the file and all of them together leave it under what the phone may send; one that comes back is read as a small square picture first",
+      "m.put(BackupRule.ICONS, IconStore.copy(c));" in backup and "COPY_ROOM = 100_000" in icons and "if (s.length() > room) s = \"\";" in icons and "MAX_ICON = 16000" in rule
+      and "o.outWidth == o.outHeight && o.outWidth <= 512 && keep(" in fn(icons, "static boolean put(")
+      and "if (e.getValue() == null) IconStore.clear(c, e.getKey()); else IconStore.put(" in fn(backup, "static String restore("))
 rs = fn(backup, "static String restore(")
 check("no screensaver app here: its parts are left out and the rest comes back, and it is said",
       'if (!(saver.isEmpty() && games.isEmpty()) && !saverIsOurs(c)) { saver.clear(); games.clear(); left = "no_saver"; }' in rs

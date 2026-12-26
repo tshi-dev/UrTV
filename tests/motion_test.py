@@ -31,8 +31,9 @@ main = read(HOME / "MainActivity.java")
 others = re.findall(r"new (?:android\.view\.animation\.)?(?:Decelerate|Accelerate|AccelerateDecelerate)Interpolator\([^)]*\)", main)
 check("the home: one other curve only, its first arrival (a content sequence, staggered), every focus, label, glow and tray move on Motion", len(others) == 1
       and main.count("Motion.ease()") >= 14 and "setDuration(has ? 320 : 200)" not in main and "setDuration(160)" not in main, (len(others), main.count("Motion.ease()")))
-check("the control centre comes in on Motion, and with «الوضع الخفيف» it fades where it stands instead of sliding",
-      "final boolean fade = wideNow || Ram.low(anchor.getContext());" in read(HOME / "ControlCenter.java") and "SLIDE_MS = (int) Motion.MS, FOCUS_MS = (int) Motion.MS;" in read(HOME / "ControlCenter.java"))
+check("the control centre comes in on Motion, a short fade and a small rise, and with «الوضع الخفيف» the fade alone",
+      "final boolean fade = Ram.low(anchor.getContext());" in read(HOME / "ControlCenter.java") and "if (!fade) in.setTranslationY(px(RISE));" in read(HOME / "ControlCenter.java")
+      and "OPEN_MS = (int) Motion.MS, FOCUS_MS = (int) Motion.MS;" in read(HOME / "ControlCenter.java"))
 check("the pills and the top row open on Motion", "private static final long MS = Motion.MS;" in read(HOME / "Pill.java") and "OPEN_MS = Motion.MS" in read(HOME / "PillBar.java")
       and "anim.setInterpolator(Motion.ease());" in read(HOME / "PillBar.java"))
 check("both settings styles' focus on Motion (couch-tv's style already was its curve), none with «الوضع الخفيف»",

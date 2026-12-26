@@ -43,11 +43,25 @@ check("step 28: …and remember() sets «has» (the record the next wake reads)"
 
 # step 28 (build 183): «صرف العملات» and «أخفِ المبالغ» cut in half by a fixed 40 dp height
 mkt = text(HOME / "MarketsActivity.java")
-check("step 28: «صرف العملات» takes its text's height (LayoutParams(-2, -2), not a fixed dp(40))",
-      "controls.addView(fxBtn, new LinearLayout.LayoutParams(-2, -2));" in mkt and not re.search(r"addView\(fxBtn,[^;]*dp\(", mkt))
+check("step 28: «العملات» (a word on the page now, 4.4) has a line of its own height, 70 px, whatever the letters' size: the word is made to fit it, no font padding",
+      "Math.round(35 * u), Gravity.TOP | Dir.start()" in mkt and "wordScale = Math.min(1, room / all);" in mkt and "t.setIncludeFontPadding(false);" in mkt)
+# …and no letter of the three words is cut: how far each goes over and under its line, in parts of its size (measured in the app's font, Thmanyah Medium; its own ascent 1.0 and descent 0.25)
+rules = text(HOME / "MarketRules.java")
+fits = 'return shown ? Math.min(px, box / 1.54f) : px * 0.8f;' in rules and "line((box - ascent - descent) / 2, deep, box - 1) + ascent" in rules and "return Math.min(usual, low - deep);" in rules and "p.ascent(), p.descent(), MarketInk.deep(p), box)" in mkt
+INK = {"أسهمي": (.924, .523), "محفظتي": (.761, .523), "العملات": (.746, 0), "Stocks": (.746, .013), "My portfolio": (.770, .227), "Currencies": (.770, .013)}
+cut = []
+for lines in (720, 1080, 2160):
+    for letters in (1.0, 1.15, 1.3):
+        box, px = round(35 * lines / 540), 20 * letters * lines / 540
+        for word, (over, under) in INK.items():
+            for size in (min(px, box / 1.54), px * .8):
+                deep = max(.25, .523 if word[0] > "z" else 0) * size
+                line = max(0, round(min((box + size - .25 * size) / 2, box - 1 - deep) - size)) + size
+                if line - over * size < 0 or line + under * size > box: cut.append((word, lines, letters, round(size), round(line + under * size, 1), box))
+check("step 28: …and with letters at 1.0, 1.15 and 1.3 on 720, 1080 and 2160 lines no letter of the three words passes its line, chosen or not", fits and not cut, cut[:4] if fits else "the rule changed: measure again")
 check("step 28: the row beside it («أخفِ المبالغ»'s holder) and «أخفِ المبالغ» itself wrap their text too",
-      "LinearLayout.LayoutParams cp2 = new LinearLayout.LayoutParams(-2, -2);" in mkt
-      and "ctl.addView(hideBtn, new LinearLayout.LayoutParams(-2, -2));" in mkt and not re.search(r"addView\(hideBtn,[^;]*(dp\(|-1\))", mkt))
+      "content.addView(actions, wrap());" in mkt and "private LinearLayout.LayoutParams buttonParams(int startGap) {\n        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);" in mkt
+      and "actions.addView(hideBtn, buttonParams(12));" in mkt and not re.search(r"addView\(hideBtn,[^;]*(dp\(|-1\))", mkt))
 
 # step 28 (build 183): «اختر العملات» jumped back to the top after each pick: the list is drawn again, so the pick and the scroll are carried over
 pick = body(mkt, "private void chooseCurrencies() {")

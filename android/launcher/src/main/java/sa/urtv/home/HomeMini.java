@@ -89,8 +89,8 @@ final class HomeMini {
         Map<String, String> apps = Dock.launchable(c);
         for (String p : Dock.shown(c, apps)) {
             if (out.size() == n) break;
-            Bitmap b = null;
-            String face = CouchFaces.face(p);
+            Bitmap b = IconStore.read(c, p);   // R-1086: the person's own first
+            String face = b != null ? null : CouchFaces.face(p);
             if (face != null) try (InputStream in = c.getAssets().open(CouchFaces.asset(face))) { b = BitmapFactory.decodeStream(in); } catch (IOException | RuntimeException | OutOfMemoryError e) { b = null; }
             if (b == null) try { b = GlassArt.appIcon(AppArt.icon(c, p, apps.get(p), size * 2, light), size * 2); } catch (RuntimeException | OutOfMemoryError e) { b = null; }
             if (b != null) out.add(b);

@@ -89,6 +89,7 @@ public class MainActivity extends Activity {
         Drawable art;
         Drawable icon;   // 4.4 «شكل التطبيقات: أيقونات»: the launcher icon, read only for that way (art is the banner when there is one)
         boolean isBanner;
+        boolean named;   // R-1087: its name is one the person gave
         /** 4.4 beta 2: no banner, so its art is its icon composed on a neutral tile (TileArt), drawn full-bleed like a banner */
         boolean composed;
         boolean iconComposed;   // «أيقونات»: icon is its square composed by TileArt (full-bleed)
@@ -1170,30 +1171,28 @@ public class MainActivity extends Activity {
             @Override public void changed() { if (!isDestroyed()) wireFocus(); }   // the cards come after onResume's own wiring (their address is read on a thread): the new ones had no ▲ of theirs
             @Override public void landed() { clockByCards(); upGo(); }
         });
-        homeCard.football(new FootballFocus.Host() {   // «المظهر ← الواجهة ← كرة القدم» (docs/PROPOSALS-NOV2.md §1)
-            @Override public int headerBottom() {
-                if (date.getLineCount() > 1 && zoneLine.getVisibility() == View.VISIBLE) { zoneLine.setVisibility(View.GONE); handler.post(homeCard::fit); }   // as updateClock says it, before its next minute
-                View head = clockBlock == null ? null : (View) clockBlock.getParent();
-                if (head == null || head.getHeight() == 0) return bar(192);
-                // the audit (H1, run auto-25: «بتوقيت الرياض» drawn over «مباريات اليوم»): the column's lowest drawn line, its moves counted
-                int column = clockBlock.getTop() + (clockBlock instanceof ViewGroup ? shownBottom((ViewGroup) clockBlock) : clockBlock.getHeight());
-                return head.getTop() + Math.max(column, pillRow == null ? 0 : pillRow.getBottom()) + bar(24);
+        homeCard.football(new FootballFocus.Host() {   // «المظهر ← الواجهة ← كرة القدم»: «الملعب»
+            @Override public int top() {   // under the top line, 176 of 1080 as in the picture; lower where the buttons' row ends lower
+                View head = pillRow == null ? null : (View) pillRow.getParent();
+                return head == null || head.getHeight() == 0 ? bar(176) : Math.max(bar(176), head.getTop() + pillRow.getBottom() + bar(24));
+            }
+            @Override public int end() {   // over the favourites' name, 716 of 1080; higher over a taller way of the apps
+                return bottomBlock == null || bottomBlock.getHeight() == 0 ? bar(716) : Math.min(bar(716), bottomBlock.getTop() - bar(8));
             }
             @Override public boolean light() { return lightNow; }
             @Override public void focus(View target, String which, boolean has) {
                 if (!has) return;
                 lastFocusedId = target.getId(); glideTo(0); fadeGlow(1f);
-                lowerTray(FootballFocus.MT.equals(which));   // the games open into a row: the tray makes room, the other widgets need none
             }
-            @Override public void open(String which, String eventId) {
-                if (cleanShown && FootballFocus.MT.equals(which)) return;   // «الوضع البسيط»: no way into the games page
-                if (FootballFocus.MT.equals(which)) {
-                    Intent games = new Intent(MainActivity.this, MatchesActivity.class).putExtra(MatchesActivity.EXTRA_EVENT, eventId);
-                    guarded(ParentalPolicy.WIDGET_MATCHES, null, S.t("المباريات"), () -> launch(games));   // our own page: no app of the lists
-                } else if (FootballFocus.PR.equals(which)) {
-                    if (getResources().getBoolean(R.bool.show_listening)) launchGuarded(ParentalPolicy.PILL_LISTEN, adhanSettingsIntent(), S.t("إعدادات الأذان"));
-                } else openOurSettings(false);
+            @Override public void open(String which, String what) {
+                if (cleanShown) return;   // «الوضع البسيط»: no way into the games page
+                Intent games = new Intent(MainActivity.this, MatchesActivity.class);
+                if (what.startsWith("event:")) games.putExtra(MatchesActivity.EXTRA_EVENT, what.substring(6));
+                else if (!what.isEmpty()) games.putExtra(MatchesActivity.EXTRA_VIEW, what);
+                guarded(ParentalPolicy.WIDGET_MATCHES, null, S.t("المباريات"), () -> launch(games));   // our own page: no app of the lists
             }
+            @Override public void changed() { if (!isDestroyed()) wireFocus(); }
+            @Override public void hold() { openCards(0); }   // R-1062: «بطاقاتك» says that they show in the other looks
         });
         hero.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> homeCard.fit());
         if (BuildConfig.DEBUG) LayoutProbe.reset();
@@ -1849,6 +1848,15 @@ public class MainActivity extends Activity {
             @Override public void openSettings() { openSettingsScreen(); }
             @Override public void openCity() { MainActivity.this.openCity(); }
             @Override public void openGames() { MainActivity.this.openOurSettings(false, "games"); }
+            @Override public void openMatches() { launchGuarded(ParentalPolicy.WIDGET_MATCHES, new Intent(MainActivity.this, MatchesActivity.class), "المباريات"); }
+            @Override public String city() {
+                String[] zone = lastCfg == null || !lastCfg.cityChosen ? null : lastCfg.cityZone();
+                return zone == null ? "" : S.tv(zone[0]);
+            }
+            @Override public Bitmap photo() { return shownPhoto(); }
+            @Override public boolean scene() { return scenePicture() != null; }
+            @Override public void saverPhoto(int w, java.util.function.Consumer<Bitmap> to) { MainActivity.this.saverPhoto(w, to); }
+            @Override public void match(java.util.function.Consumer<ControlMatch> to) { if (homeCard == null) to.accept(null); else homeCard.ask(ControlMatch.ASK, v -> to.accept(ControlMatch.read(v))); }
             @Override public String updateLine() { return MainActivity.this.buildMismatchLine(); }
             @Override public void openUpdate() { launchGuarded(ParentalPolicy.PILL_UPDATES, new Intent(MainActivity.this, UpdateActivity.class), "تحديث تلفزيوني"); }
             @Override public void openSleep(View anchor) { guarded(ParentalPolicy.PILL_SLEEP, null, S.t("مؤقت النوم"), () -> showSleep(anchor)); }
@@ -1863,6 +1871,44 @@ public class MainActivity extends Activity {
             @Override public String clock(long ms) { return cityClock(ms); }
             @Override public Typeface font(String family) { return MainActivity.this.font(family); }
         };
+    }
+
+    /** the picture on the screen now: the couch's or the TV look's own, a scene's, or the photo; null when there is none (the look's colour) */
+    private Bitmap shownPhoto() {
+        Bitmap b = scenePicture();
+        Drawable d = b != null || wallFront == null ? null : wallFront.getDrawable();
+        if (d instanceof BitmapDrawable) b = ((BitmapDrawable) d).getBitmap();
+        return b == null || b.isRecycled() ? null : b;
+    }
+
+    /** the scene on the home (كنبة, tvOS, «الآفاق»), null while one of its wall photos shows */
+    private Bitmap scenePicture() {
+        Bitmap b = stage() != null ? stage().picture() : null;
+        return b == null && scenesOn && sceneHome != null ? sceneHome.picture() : b;
+    }
+
+    /**
+     * R-1072 the screensaver's picture on its block: one of the photos both it and the home show, already on this TV (kept from the network, else in the app),
+     * another one than the home shows now, a new one each hour; read small and off the main thread, nothing asked of the network or of the screensaver's
+     * process. Whoever has their own photo on the home sees that one: their choice may be theirs alone.
+     */
+    private void saverPhoto(int w, java.util.function.Consumer<Bitmap> to) {
+        final Bitmap theirs = wallShownKey != null && wallShownKey.startsWith("own:") ? shownPhoto() : null;
+        if (theirs != null) { to.accept(theirs); return; }
+        final String now = wallShownKey;
+        final long hour = System.currentTimeMillis() / 3_600_000L;
+        new Thread(() -> {
+            Bitmap b = null;
+            try {
+                List<Source> all = new ArrayList<>();
+                java.io.File[] kept = new java.io.File(getFilesDir(), "photos").listFiles((d, n) -> n.endsWith(".jpg") && !("photo:" + n).equals(now));
+                if (kept != null) { Arrays.sort(kept); for (java.io.File f : kept) all.add(() -> new java.io.FileInputStream(f)); }
+                if (all.isEmpty()) for (String n : wallpapers) if (!("bundled:wallpapers/" + n).equals(now)) all.add(() -> getAssets().open("wallpapers/" + n));
+                if (!all.isEmpty()) b = decode(all.get((int) (hour % all.size())), w);
+            } catch (java.io.IOException | RuntimeException | OutOfMemoryError ignored) { }   // no picture: the block keeps its dark ground and its clock
+            final Bitmap got = b;
+            runOnUiThread(() -> to.accept(got));
+        }, "saver-photo").start();
     }
     // ---- end «مركز التحكم»
 
@@ -1933,6 +1979,7 @@ public class MainActivity extends Activity {
         final String[] wanted = dockApps.clone();
         if (loader.isShutdown()) return;
         loader.execute(() -> {
+            IconStore.warm(this);   // R-1086: the person's pictures, once, here on the loader
             if (FavBar.ICONS.equals(appsLook)) loadFaces(getPackageManager());   // 4.4 beta 4: couch-tv's faces, once, here on the loader
             final List<App> all;
             try { all = loadApps(wanted, gen); }
@@ -1994,7 +2041,41 @@ public class MainActivity extends Activity {
             App in = InputFav.isInput(w) ? inputApp(w) : null;
             if (in != null) out.add(in);
         }
+        if (Dock.gamesHere(this)) {   // «الألعاب»: in the row where it stands, else with «كل التطبيقات»
+            try { out.add(gamesApp()); } catch (RuntimeException | OutOfMemoryError e) { android.util.Log.w("UrTVHome", "the games' picture could not be read: " + e.getClass().getName()); }
+        }
         return out;
+    }
+
+    /** «الألعاب» as a tile (GamesTile): a game controller beside its name on a wide tile, alone in a square (GamesMark) */
+    private App gamesApp() {
+        App a = new App();
+        a.pkg = GamesTile.PKG;
+        a.label = S.t("الألعاب");
+        a.category = Intent.CATEGORY_LEANBACK_LAUNCHER;
+        a.color = GamesTile.COLOR;
+        a.composed = a.iconComposed = true;
+        boolean glass = FavBar.GLASS.equals(appsLook), square = glass || !FavBar.TILES.equals(appsLook) && !FavBar.BANNERS.equals(appsLook);
+        a.art = games("games:", a.label, false);
+        if (square) a.icon = games(glass ? "games:g:" : "games:q:", null, glass);
+        return a;
+    }
+
+    /** the tile's picture, made once for the language: wide with the name, or a square (the glass look's squircle) */
+    private Drawable games(String key, String name, boolean glass) {
+        String k = key + (S.en() ? "en" : "ar");
+        Drawable d = artCache.get(k);
+        if (d == null) artCache.put(k, d = gamesArt(name, glass));
+        return d;
+    }
+
+    /** as big as a composed icon's (composeTile) */
+    private Drawable gamesArt(String name, boolean glass) {
+        int w = Math.round(getResources().getDisplayMetrics().widthPixels / (float) MIN_DOCK * 1.12f), h = name == null ? w = Math.min(w, 320) : w * 9 / 16;
+        Bitmap tile = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        GamesMark.tile(this, new Canvas(tile), w, h, name, font("sans-serif-medium"));
+        Drawable d = new BitmapDrawable(getResources(), tile);
+        return glass ? new BitmapDrawable(getResources(), GlassArt.appIcon(d, FavBar.glassCell(getResources().getDisplayMetrics().heightPixels, 1.5f))) : d;
     }
 
     /** R-717: the app with its letter only; null when even that fails */
@@ -2064,6 +2145,7 @@ public class MainActivity extends Activity {
         if (a.icon != null) return;
         Bitmap own = IconStore.read(this, a.pkg);
         int size = FavBar.glassCell(getResources().getDisplayMetrics().heightPixels, 1.5f);   // made once at the biggest size, drawn smaller
+        if (own == null && OwnArt.is(a.pkg)) own = GlassArt.appIcon(OwnArt.square(this, size, 0), size);   // R-1063
         boolean bare = own == null && (AppArt.bare(ri) || AppArt.isDefault(pm, ri.loadIcon(pm)));   // LAYOUT.md §8: never the system's robot
         artCache.put(key, a.icon = new BitmapDrawable(getResources(), own != null ? own : bare ? GlassArt.appIcon(AppArt.monogram(this, a.label, size, size, lightNow), size) : GlassArt.appIcon(ri.loadIcon(pm), size)));
     }
@@ -2093,7 +2175,11 @@ public class MainActivity extends Activity {
         a.component = new ComponentName(ai.packageName, ai.name);
         a.category = Dock.isTv(ri) ? Intent.CATEGORY_LEANBACK_LAUNCHER : Intent.CATEGORY_LAUNCHER;
         a.kind = ai.applicationInfo.category;
+        a.named = given.containsKey(a.pkg);
+        if (ownArt(a)) return a;   // R-1086: the person's picture before the app's own, in every look
+        boolean drawn = OwnArt.is(a.pkg);   // R-1063: our own drawing for it, on the wide tile and the square
         Drawable banner = artCache.get("b:" + a.pkg);
+        if (banner == null && drawn) artCache.put("b:" + a.pkg, banner = OwnArt.wide(this, Math.round(getResources().getDisplayMetrics().widthPixels / (float) MIN_DOCK * 1.12f)));
         if (banner == null) {
             banner = ai.loadBanner(pm);
             if (banner == null) banner = ai.applicationInfo.loadBanner(pm);
@@ -2119,7 +2205,8 @@ public class MainActivity extends Activity {
             if (q == null) { android.graphics.Bitmap fb = faces.get(a.pkg); if (fb != null) artCache.put("q:" + a.pkg, q = new BitmapDrawable(getResources(), fb)); }   // 4.4 beta 4: couch-tv's face (decoded on the loader: loadFaces)
             if (q == null) {
                 int side = Math.round(getResources().getDisplayMetrics().heightPixels * FavBar.ICON / 1080f * FavBar.ROOM_SCALE);
-                q = composeTile(sharpIcon(ri, pm), side, side);
+                if (drawn) q = OwnArt.square(this, side, 0);
+                else q = composeTile(sharpIcon(ri, pm), side, side);
                 if (q != null) artCache.put("q:" + a.pkg, q);
             }
             if (q != null) { a.icon = q; a.iconComposed = true; }
@@ -2136,9 +2223,30 @@ public class MainActivity extends Activity {
         return a;
     }
 
+    /** R-1086: the picture the person gave the app (IconStore), on the wide tile and, for the rows of icons, the square (AppArt.own); false: none, the app's own. The glass row has its own (glassIcon) */
+    private boolean ownArt(App a) {
+        long at = IconStore.stamp(this, a.pkg);
+        if (at == 0) return false;
+        boolean square = FavBar.ICONS.equals(appsLook);
+        String wide = "ow:" + a.pkg + ":" + at, sq = "oq:" + a.pkg + ":" + at;
+        a.art = artCache.get(wide);
+        a.icon = square ? artCache.get(sq) : null;
+        if (a.art == null || square && a.icon == null) {
+            Bitmap own = IconStore.ready(this, a.pkg);
+            if (own == null) return false;
+            int w = Math.round(getResources().getDisplayMetrics().widthPixels / (float) MIN_DOCK * 1.12f), side = Math.round(getResources().getDisplayMetrics().heightPixels * FavBar.ICON / 1080f * FavBar.ROOM_SCALE);
+            artCache.put(wide, a.art = AppArt.own(this, own, w, w * 9 / 16));
+            if (square) artCache.put(sq, a.icon = AppArt.own(this, own, side, side));
+        }
+        a.composed = true;
+        a.iconComposed = square;
+        a.color = sampleColor(wide, a.art);
+        return true;
+    }
+
     /** LAYOUT.md §8: an app with no picture of its own: its monogram on the theme's box, as a 16:9 tile and (for «أيقونات») a square, in the light of now */
     private App monogramApp(App a) {
-        String key = (lightNow ? "ml:" : "md:") + a.pkg;
+        String key = (lightNow ? "ml:" : "md:") + a.pkg + ":" + a.label;   // R-1087: the tile says the name
         Drawable t = artCache.get(key);
         if (t == null) {
             int w = Math.round(getResources().getDisplayMetrics().widthPixels / (float) MIN_DOCK * 1.12f);
@@ -2197,6 +2305,12 @@ public class MainActivity extends Activity {
             for (int x = 0; x < gw; x++) { edge[k++] = glyph.getPixel(x, 0); edge[k++] = glyph.getPixel(x, gh - 1); }
             for (int y = 0; y < gh; y++) { edge[k++] = glyph.getPixel(0, y); edge[k++] = glyph.getPixel(gw - 1, y); }
             int bg = TileArt.edgeColour(edge);
+            if (bg != 0) {   // R-1061: separate pieces that reach the edge: its colour would swallow them
+                int[] px = new int[gw * gh];
+                glyph.getPixels(px, 0, gw, 0, 0, gw, gh);
+                int own = TileArt.ground(px, gw, gh);
+                if (own != 0) bg = own;
+            }
             if (bg == 0) {
                 double lum = 0; int n = 0, all = 0;
                 int step = Math.max(1, Math.min(gw, gh) / 24);
@@ -2272,10 +2386,17 @@ public class MainActivity extends Activity {
             List<String> have = new ArrayList<>(), other = new ArrayList<>();
             for (App d : dock) have.add(d.pkg);
             for (App x : rest) other.add(x.pkg);
-            for (String p : AppsEdit.topUp(have, other, AppsEdit.floor(Dock.exact(this), have.size(), tv != null ? TvosPlan.TILES : MIN_DOCK))) for (App x : new ArrayList<>(rest)) if (x.pkg.equals(p)) { rest.remove(x); dock.add(x); }   // AppsEdit.topUp: by package, not by label
+            other.remove(GamesTile.PKG);   // the person took it out: it never fills the row
+            int least = tv != null && !Dock.chosen(this) ? TvosPlan.TILES : GamesTile.floor(have, java.util.Arrays.asList(wanted), Dock.gamesPlaced(this), MIN_DOCK);   // R-1075: nor does another app in its place
+            for (String p : AppsEdit.topUp(have, other, AppsEdit.floor(Dock.exact(this), have.size(), least))) for (App x : new ArrayList<>(rest)) if (x.pkg.equals(p)) { rest.remove(x); dock.add(x); }   // AppsEdit.topUp: by package, not by label
         }
         dockAll = new ArrayList<>();
         for (App d : dock) dockAll.add(d.pkg);
+        dockAll = GamesTile.second(dockAll, Dock.gamesPlaced(this));
+        for (App d : new ArrayList<>(dock)) if (GamesTile.is(d.pkg)) {   // a TV that updated: second of the tiles that show; «الوضع البسيط» keeps its few apps and has it with the others
+            dock.remove(d);
+            if (simpleApps > 0) rest.add(d); else dock.add(dockAll.indexOf(d.pkg), d);
+        }
         if (simpleApps > 0 && dock.size() > simpleApps) {   // «الوضع البسيط»: the first of them; the others stay favourites and are in «كل التطبيقات»
             rest.addAll(dock.subList(simpleApps, dock.size()));
             dock = new ArrayList<>(dock.subList(0, simpleApps));
@@ -2555,6 +2676,7 @@ public class MainActivity extends Activity {
         TextView label = text(11, "sans-serif-medium", Color.WHITE);
         label.setText(app.label);
         label.setSingleLine(true);
+        label.setEllipsize(android.text.TextUtils.TruncateAt.END);   // R-1087: a long name ends in «…», never cut at both its ends
         label.setGravity(Gravity.CENTER);
         label.setAlpha(0f);
         if (!inDock) {
@@ -2564,6 +2686,7 @@ public class MainActivity extends Activity {
         }
 
         if (InputFav.isInput(app.pkg)) card.setOnClickListener(v -> openFavouriteInput(app));   // a favourite input (InputFav): switch to it
+        else if (GamesTile.is(app.pkg)) card.setOnClickListener(v -> guarded(ParentalPolicy.HOME_GAMES, null, app.label, () -> openOurSettings(false, "games")));   // as «الألعاب» of «مركز التحكم», behind its lock too (one question for both)
         else card.setOnClickListener(v -> guarded(inDock ? ParentalPolicy.TILE : ParentalPolicy.GRID, app.pkg, app.label, () -> launch(new Intent(Intent.ACTION_MAIN)
                 .addCategory(app.category)
                 .setComponent(app.component)
@@ -2573,14 +2696,11 @@ public class MainActivity extends Activity {
             final int dbg = dbgFocus;   // 0 normally: every switch below is off (dock.sh debug nolift|noglow|noshine|noscale|notitle|plainfocus)
             final boolean zoom = inDock && appsZoom;   // 4.4 «شكل التطبيقات: تكبير وظل»: larger with a soft shadow, no ring, the name under it
             float s = has ? (inDock ? (zoom ? FavBar.ZOOM_SCALE : FavBar.FOCUS_SCALE) : 1.1f) : 1f;   // the owner (19 Nov): the focus is the size, also on a weak TV and in «tvOS» (no ring); a weak TV sets it at once (Motion)
-            // from the games of the football home: the tray goes back to its resting place (y 768) first, then the tile lifts (FavBar.DROP_MS)
-            long wait = inDock && has && trayLowered ? FavBar.DROP_MS : 0;
-            if (inDock && has) lowerTray(false);
-            if ((dbg & DebugFlags.SCALE) == 0) { if (wait > 0) v.postDelayed(() -> { if (v.hasFocus()) scaleTo(v, s); }, wait); else scaleTo(v, s); }   // a spring: a held arrow keeps its speed from card to card
+            if ((dbg & DebugFlags.SCALE) == 0) scaleTo(v, s);   // a spring: a held arrow keeps its speed from card to card
             float z = (dbg & DebugFlags.LIFT) != 0 ? 0 : has ? dp(zoom ? 2 * GlowLook.LIFT_DP : GlowLook.LIFT_DP) : 0;
             if ((dbg & DebugFlags.PLAIN) == 0) {
                 if (inDock) v.animate().translationY(has ? -lift() : 0).translationZ(z)
-                        .setInterpolator(Motion.ease()).setStartDelay(wait).setDuration(Motion.move(MainActivity.this)).start();
+                        .setInterpolator(Motion.ease()).setDuration(Motion.move(MainActivity.this)).start();
                 else v.animate().translationZ(z).setInterpolator(Motion.ease()).setDuration(Motion.move(MainActivity.this)).start();
                 if ((dbg & DebugFlags.SHINE) == 0) shine.setAlpha(0f);   // the owner (19 Nov): no outline, the focus is the size, the lift and the shadow
                 if (!inDock) label.animate().alpha(has ? 1f : 0f).translationY(has ? dp(4) : 0).setDuration(Motion.MS).setInterpolator(Motion.ease()).start();
@@ -2665,6 +2785,15 @@ public class MainActivity extends Activity {
         return p != null && pills.contains(p) && p.getParent() == pillRow && (pillBar == null || pillBar.getVisibility() == View.VISIBLE) && p.getVisibility() == View.VISIBLE && p.isFocusable();   // in a row the mask hid there is no button to go to
     }
 
+    /** a card of «الملعب» (null: not there now): its neighbours toward the reading start and end, over it and under it (null: none, the focus stays) */
+    private static void sportArrows(View v, View toStart, View toEnd, View up, View down) {
+        if (v == null) return;
+        v.setNextFocusRightId((Dir.rtl() ? toStart : toEnd).getId());
+        v.setNextFocusLeftId((Dir.rtl() ? toEnd : toStart).getId());
+        v.setNextFocusUpId(up == null ? v.getId() : up.getId());
+        v.setNextFocusDownId(down == null ? v.getId() : down.getId());
+    }
+
     private void wireFocus() {
         footballHeader();   // the home card was just made again (or not): «الواجهة» may have changed with it
         boolean onHome = homeGrid();
@@ -2677,22 +2806,17 @@ public class MainActivity extends Activity {
         if (couch != null) for (View v : new View[] {nudgeCard, nudgeLater}) if (v != null && !targets.contains(v)) HomeCard.pointNowhere(v);   // hidden: it leads nowhere (Android 8.0 follows a hidden view's own arrows for ever)
         View card = targets.isEmpty() ? null : targets.get(0);
         int dockId = d > 0 ? dockCards.get(Math.min(d - 1, d / 2)).getId() : View.NO_ID;
-        // the football home (FootballFocus): the games at the start side, then the prayers, then the weather; ▼ from any of them is the tray,
-        // ▲ from the tray the games, ▲ from the open row of games the prayers, ▲ from those two the buttons
+        // «الملعب» (FootballFocus): at the start side what is live over the table, the team's game at the end side with «اختر فريقك» in it while no team is chosen
         View fMt = homeCard == null ? null : homeCard.footballTarget(FootballFocus.MT);
-        View fPr = homeCard == null ? null : homeCard.footballTarget(FootballFocus.PR);
-        View fWx = homeCard == null ? null : homeCard.footballTarget(FootballFocus.WX);
-        if (fMt != null && fPr != null && fWx != null) {
-            View[] order = {fMt, fPr, fWx};   // from the start side (the right in Arabic)
-            for (int i = 0; i < order.length; i++) {
-                View v = order[i], toStart = i > 0 ? order[i - 1] : v, toEnd = i < order.length - 1 ? order[i + 1] : v;
-                v.setNextFocusRightId((Dir.rtl() ? toStart : toEnd).getId());
-                v.setNextFocusLeftId((Dir.rtl() ? toEnd : toStart).getId());
-                v.setNextFocusUpId(upPill().getId());
-                v.setNextFocusDownId(dockId != View.NO_ID ? dockId : v.getId());
-            }
-            fMt.setNextFocusUpId(fPr.getId());
-            card = fPr;   // the buttons and «يُتلى الآن» go down to the prayers; below, the tray goes up to the games
+        if (fMt != null) {
+            View fLv = homeCard.footballTarget(FootballFocus.LV), fTb = homeCard.footballTarget(FootballFocus.TB), fPk = homeCard.footballTarget(FootballFocus.PK);
+            View up = upPill(), side = fLv != null ? fLv : fTb != null ? fTb : fMt, low = fTb != null ? fTb : side;
+            View dock = dockId != View.NO_ID ? dockCards.get(Math.min(d - 1, d / 2)) : null;
+            sportArrows(fMt, side, fMt, up, fPk != null ? fPk : dock);
+            sportArrows(fPk, low, fPk, fMt, dock);
+            sportArrows(fLv, fLv, fMt, up, fTb != null ? fTb : dock);
+            sportArrows(fTb, fTb, fMt, fLv != null ? fLv : up, dock);
+            card = fMt;   // the buttons and «يُتلى الآن» go down to the team's game; the tray goes up to it
         }
         for (int i = 0; i < pills.size(); i++) {
             View p = pills.get(i);
@@ -2702,8 +2826,10 @@ public class MainActivity extends Activity {
             p.setNextFocusDownId(card != null ? card.getId() : dockId != View.NO_ID ? dockId : p.getId());
         }
         wireNudge();   // the bar above the top row (when it shows): UP from the buttons reaches it
+        final boolean two = couch == null && tv == null && targets.size() == 3;   // «كلاسيكي» with three cards: two beside each other and the third under them, as wide as both (html.widget .mid.n3)
         int topId = card == null ? upPill().getId() : couch != null && CouchPlan.SIDES.equals(couch.place) ? targets.get(targets.size() - 1).getId() : card.getId();   // a column: up from the apps is its lowest card
-        if (fMt != null && fPr != null && fWx != null) topId = fMt.getId();   // the football home: ▲ from the tray is the games
+        if (two) topId = targets.get(2).getId();
+        if (fMt != null && homeCard.footballTarget(FootballFocus.PK) != null) topId = homeCard.footballTarget(FootballFocus.PK).getId();   // «الملعب» with no team: ▲ from the tray is «اختر فريقك», over it the game
         if (nowCard != null) {   // the «يُتلى الآن» card: down to the cards or the dock, left and up to the pills (right: the end of the row)
             nowCard.setNextFocusLeftId(pills.isEmpty() ? View.NO_ID : pills.get(0).getId());   // every button can be hidden: the home crashed here, with or without the card on screen
             nowCard.setNextFocusUpId(upPill().getId());
@@ -2717,7 +2843,7 @@ public class MainActivity extends Activity {
             View next = i + 1 < targets.size() ? targets.get(i + 1) : t, prev = i > 0 ? targets.get(i - 1) : t;
             if (Dir.rtl()) { t.setNextFocusLeftId(next.getId()); t.setNextFocusRightId(prev.getId()); }
             else { t.setNextFocusRightId(next.getId()); t.setNextFocusLeftId(prev.getId()); }
-            final View above = column && i > 0 && t != nudgeCard && t != nudgeLater ? prev : null;   // «بطاقات على الجنب»: one under the other
+            final View above = two ? i == 2 ? targets.get(0) : null : column && i > 0 && t != nudgeCard && t != nudgeLater ? prev : null;   // «بطاقات على الجنب»: one under the other
             t.setNextFocusUpId(above != null ? above.getId() : upPill().getId());   // a pill's own focus moves this to that pill, see pill()
             t.setOnKeyListener((v, keyCode, ev) -> {   // ▲ from a home card is a pill that is on screen: the pill it last came from may be gone (the bell leaves the row), and the focus then stayed on the card (step 28b)
                 if (keyCode != KeyEvent.KEYCODE_DPAD_UP) return false;
@@ -2728,6 +2854,7 @@ public class MainActivity extends Activity {
                 return to != null && to.requestFocus();
             });
             t.setNextFocusDownId(column && next != t ? next.getId() : dockId != View.NO_ID ? dockId : t.getId());
+            if (two && i < 2) t.setNextFocusDownId(targets.get(2).getId());
             if (tv != null) for (int dir : new int[] {View.FOCUS_LEFT, View.FOCUS_RIGHT, View.FOCUS_UP, View.FOCUS_DOWN}) if (FocusLoop.id(t, dir) == t.getId()) FocusLoop.id(t, dir, View.NO_ID);   // «tvOS»: no arrow to itself; its left and right are its own turns (dispatchKeyEvent)
         }
         for (int i = 0; i < d; i++) {
@@ -3226,7 +3353,7 @@ public class MainActivity extends Activity {
         Map<String, App> by = new HashMap<>();
         List<String> pkgs = new ArrayList<>(), kinds = new ArrayList<>();
         for (App a : kindApps) {
-            if (a == null || a.pkg == null || InputFav.isInput(a.pkg) || by.containsKey(a.pkg)) continue;
+            if (a == null || a.pkg == null || InputFav.isInput(a.pkg) || GamesTile.is(a.pkg) || by.containsKey(a.pkg)) continue;
             by.put(a.pkg, a);
             pkgs.add(a.pkg);
             kinds.add(AppKinds.of(a.pkg, a.kind, match));
@@ -3477,8 +3604,21 @@ public class MainActivity extends Activity {
     /** The user's dock if they edited it, else res/values/config.xml. */
     private String[] loadDock() {
         String saved = prefs().getString("dock", null);
-        return saved != null ? (saved.isEmpty() ? new String[0] : saved.split(","))
-                             : getResources().getStringArray(R.array.dock_apps);
+        List<String> row = GamesTile.read(java.util.Arrays.asList(saved != null ? (saved.isEmpty() ? new String[0] : saved.split(","))
+                             : getResources().getStringArray(R.array.dock_apps)), Dock.gamesPlaced(this));
+        gamesShown = Dock.gamesHere(this);
+        if (!gamesShown) row.remove(GamesTile.PKG);   // off, or kids mode: no tile and no room for one
+        return row.toArray(new String[0]);
+    }
+
+    /** «الألعاب» was there to be a tile when the row was last read (Dock.gamesHere) */
+    private boolean gamesShown;
+
+    /** the games were turned on or off, kids mode began or ended, or the app that has them came: the row is read again (true: build it) */
+    private boolean gamesTurned() {
+        if (Dock.gamesHere(this) == gamesShown) return false;
+        dockApps = loadDock();
+        return true;
     }
 
 
@@ -3615,7 +3755,7 @@ public class MainActivity extends Activity {
         if (nudge == null || couch != null || nudge.getVisibility() != View.VISIBLE) return;
         int[] at = new int[2];
         int i = 0;
-        for (View v : new View[] {pillBar, tv != null ? tv.pill : weatherLine, tv != null ? null : (View) greeting.getParent()}) {
+        for (View v : new View[] {pillBar, tv != null ? tv.pill : sport != null ? sport.line : weatherLine, tv != null || sport != null ? null : (View) greeting.getParent()}) {
             if (v != null) v.getLocationInWindow(at); else at[0] = at[1] = 0;
             nudgeBesideNow[i++] = at[0];
             nudgeBesideNow[i++] = at[1];
@@ -3640,7 +3780,7 @@ public class MainActivity extends Activity {
         int screenW = getResources().getDisplayMetrics().widthPixels, gap = Math.round(NUDGE_CLEAR_PX * screenW / 1920f);
         float[] bar = pillBar == null || pillBar.getVisibility() != View.VISIBLE || pillBar.getWidth() == 0 ? null : across(pillBar);
         float[] words = null;   // the greeting and the weather line; «tvOS»: its own temperature stands there
-        for (View v : tv != null ? new View[] {tv.pill} : new View[] {weatherLine, (View) greeting.getParent()}) {
+        for (View v : sport != null ? new View[] {sport.line} : tv != null ? new View[] {tv.pill} : new View[] {weatherLine, (View) greeting.getParent()}) {
             if (v == null || v.getVisibility() != View.VISIBLE || v.getWidth() == 0) continue;
             float[] w = across(v);
             words = words == null ? w : new float[] {Math.min(words[0], w[0]), Math.max(words[1], w[1])};
@@ -4267,9 +4407,9 @@ public class MainActivity extends Activity {
         syncRow(row);
         endEditUi(at);
         if (e.changed()) {
-            focusPkgAfter = row.get(at);
+            focusPkgAfter = row.isEmpty() ? null : row.get(at);
             relightOwed = false;   // built from the save
-            Dock.save(this, InputFav.keepInputs(InputFav.unreported(Dock.saved(this), editStart), row, Dock.MAX));   // a saved input the TV did not report is not lost (review F100, second pass); one the person removed is   // the same store as «ترتيب المفضلة» and dock.sh; its broadcast builds the row from it
+            Dock.save(this, InputFav.keepInputs(InputFav.unreported(Dock.saved(this), editStart), row, GamesTile.max(row, Dock.MAX)));   // a saved input the TV did not report is not lost (review F100, second pass); one the person removed is   // the same store as «ترتيب المفضلة» and dock.sh; its broadcast builds the row from it
         }
     }
 
@@ -4480,6 +4620,7 @@ public class MainActivity extends Activity {
         List<String> order = gridPackages();
         hiddenFound.clear();
         for (ResolveInfo ri : Dock.hiddenApps(this)) hiddenFound.put(ri.activityInfo.packageName, ri);
+        if (Dock.gamesOn(this) && !Dock.gamesListed(this)) hiddenFound.put(GamesTile.PKG, null);   // «الألعاب» is brought back as an app is
         boolean toHidden = wantHiddenList;
         wantHiddenList = false;
         if (toHidden && hiddenFound.isEmpty()) {
@@ -4495,7 +4636,7 @@ public class MainActivity extends Activity {
             View f = getCurrentFocus();
             for (int i = 0; i < gridCards.size(); i++) if (gridCards.get(i) == f) focus = i;
         }
-        appsEdit = new AppsEdit(order, new ArrayList<>(hiddenFound.keySet()), cols, dockCards.size(), MAX_DOCK, Math.max(0, focus));
+        appsEdit = new AppsEdit(order, new ArrayList<>(hiddenFound.keySet()), cols, dockCards.size(), GamesTile.max(dockPackages(), MAX_DOCK), Math.max(0, focus));
         editHint.setText(S.tv(AppsEdit.HINT));
         paintEditChrome();
         editHint.setVisibility(View.VISIBLE);
@@ -4516,7 +4657,7 @@ public class MainActivity extends Activity {
         List<String> row = null;
         if (!e.toFavourites().isEmpty()) {   // at the end of the favourites, as many as they have room for
             row = dockPackages();
-            for (String p : e.toFavourites()) if (!row.contains(p) && row.size() < MAX_DOCK) row.add(p);
+            for (String p : e.toFavourites()) if (!row.contains(p) && GamesTile.mayCome(row, p, MAX_DOCK)) row.add(p);
         }
         focusPkgAfter = at;
         relightOwed = false;   // built from the save
@@ -4639,6 +4780,7 @@ public class MainActivity extends Activity {
     private String appLabel(String pkg, Map<String, String> given) {
         View c = cardByPkg.get(pkg);
         if (c != null && c.getTag() instanceof App) return ((App) c.getTag()).label;
+        if (GamesTile.is(pkg)) return S.t("الألعاب");
         ResolveInfo ri = hiddenFound.get(pkg);
         return ri != null ? AppNames.label(this, ri, given) : pkg;
     }
@@ -4646,6 +4788,7 @@ public class MainActivity extends Activity {
     /** An app hidden before the mode has no tile yet: it gets one, the same as the grid's. */
     private boolean ensureTile(String pkg) {
         if (cardByPkg.containsKey(pkg)) return true;
+        if (GamesTile.is(pkg)) { tile(gamesApp(), false); return true; }
         ResolveInfo ri = hiddenFound.get(pkg);
         if (ri == null) return false;
         tile(appOf(ri, getPackageManager(), AppNames.given(this)), false);   // not in a row yet: syncGrid places it
@@ -4801,9 +4944,13 @@ public class MainActivity extends Activity {
     /** Only installed apps are kept, so the dock never holds a removed app's slot. */
     private void saveDock(List<String> dock, String focusPkg) {
         List<String> installed = new ArrayList<>();
-        for (String p : dock) if (isInstalled(p) || InputFav.isInput(p)) installed.add(p);   // a favourite input stays (InputFav)
+        for (String p : dock) if (isInstalled(p) || InputFav.isInput(p) || GamesTile.is(p)) installed.add(p);   // a favourite input stays (InputFav), and «الألعاب»
         String dockNow = android.text.TextUtils.join(",", installed);
-        if (!dockNow.equals(prefs().getString("dock", null))) prefs().edit().putString("dock", dockNow).apply();   // P6: written when it changed, not at every build
+        if (!dockNow.equals(prefs().getString("dock", null)) || !Dock.gamesPlaced(this)) {   // P6: written when it changed, not at every build
+            android.content.SharedPreferences.Editor e = prefs().edit();
+            Dock.putRow(this, e, installed);
+            e.apply();
+        }
         dockApps = installed.toArray(new String[0]);
         focusPkgAfter = focusPkg;
         buildApps();
@@ -4823,21 +4970,21 @@ public class MainActivity extends Activity {
     private void showAppMenuNow(View anchor, String pkg, boolean inDock) {
         List<String> dock = dockPackages();
         int i = dock.indexOf(pkg);
-        boolean kids = Parental.state(this).kids;
+        boolean kids = Parental.state(this).kids, games = GamesTile.is(pkg);   // «الألعاب» is no app: no details, lock (it has the settings' own), store or icon
         AppOptions.Spec o = new AppOptions.Spec();
         if (!kids) {
             if (simpleApps > 0) o.allApps = this::openAllApps;   // «الوضع البسيط»: the way to the others
             else o.move = () -> { if (inDock) beginEdit(pkg); else beginAppsEdit(pkg); };
             o.hide = () -> {
-                if (inDock && dock.size() <= MIN_DOCK) { toast(S.t("المفضلة لا تقل عن %s", arabicDigits(String.valueOf(MIN_DOCK)))); return; }
-                if (inDock) { dock.remove(pkg); saveDock(dock, dock.isEmpty() ? null : dock.get(Math.max(0, i - 1))); }
+                if (inDock && !GamesTile.mayGo(dock, pkg, MIN_DOCK)) { toast(S.t("المفضلة لا تقل عن %s", arabicDigits(String.valueOf(MIN_DOCK)))); return; }
+                if (inDock) { dock.remove(pkg); saveDock(dock, GamesTile.beside(dock, i)); }
                 Dock.hideOrShow(this, Collections.singletonList(pkg), true);   // back from «تعديل التطبيقات» ← «المخفية»
                 toast(S.t("اختفى. ترجّعه من التطبيقات المخفية في الإعدادات"));   // 4.3.4: the old line named a button the menu does not have
             };
         }
         ParentalPolicy.State family = Parental.state(this);
         o.locked = family.locked.contains(pkg);
-        o.lock = () -> {
+        if (!games) o.lock = () -> {
             if (!Parental.state(this).pinSet) {   // no PIN yet: the family lock's own page sets one first
                 launchGuarded(ParentalPolicy.PARENTAL_SCREEN, new Intent(this, ParentalActivity.class), "الرقابة الأبوية");
                 return;
@@ -4855,10 +5002,10 @@ public class MainActivity extends Activity {
         o.favouriteNow = inDock;
         o.favourite = () -> {
             if (inDock) {
-                if (dock.size() <= MIN_DOCK) { toast(S.t("المفضلة لا تقل عن %s", arabicDigits(String.valueOf(MIN_DOCK)))); return; }
+                if (!GamesTile.mayGo(dock, pkg, MIN_DOCK)) { toast(S.t("المفضلة لا تقل عن %s", arabicDigits(String.valueOf(MIN_DOCK)))); return; }
                 dock.remove(pkg);
-                saveDock(dock, dock.get(Math.max(0, i - 1)));
-            } else if (dock.size() >= MAX_DOCK) {
+                saveDock(dock, GamesTile.beside(dock, i));
+            } else if (!GamesTile.mayCome(dock, pkg, MAX_DOCK)) {
                 toast(S.t("%s كحد أقصى", arabicDigits(String.valueOf(MAX_DOCK))));   // the 11th is refused with its hint (the tray holds ten at most)
             } else {
                 dock.add(pkg);
@@ -4866,14 +5013,14 @@ public class MainActivity extends Activity {
             }
         };
         Intent details = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", pkg, null));
-        o.info = () -> guarded(ParentalPolicy.MENU_APP, pkg, AppActions.DETAILS, () -> launch(details));
-        if (!kids && AppStore.canUninstall(this, pkg)) {   // «إلغاء التثبيت»: Android's own question (never for a system app, ours, or in kids mode); the family PIN first when it asks
+        if (!games) o.info = () -> guarded(ParentalPolicy.MENU_APP, pkg, AppActions.DETAILS, () -> launch(details));
+        if (!kids && !games && AppStore.canUninstall(this, pkg)) {   // «إلغاء التثبيت»: Android's own question (never for a system app, ours, or in kids mode); the family PIN first when it asks
             Intent del = new Intent(Intent.ACTION_DELETE, Uri.fromParts("package", pkg, null)).putExtra(Intent.EXTRA_RETURN_RESULT, false);
             o.uninstall = () -> guarded(ParentalPolicy.MENU_APP, pkg, S.t("إلغاء التثبيت"), () -> launch(del));
         }
-        Intent shop = AppStore.storeIntent(this, pkg);
+        Intent shop = games ? null : AppStore.storeIntent(this, pkg);
         if (!kids && shop != null) o.store = () -> guarded(ParentalPolicy.MENU_APP, pkg, S.t("صفحته في المتجر"), () -> launch(shop));
-        if (!kids && glassWay()) o.icon = () -> editIcon(pkg);   // 4.5 «تغيير الأيقونة»: the glass bar's icons only
+        if (!kids && !games) o.icon = () -> editIcon(pkg);   // «الاسم والأيقونة»: R-1086, in every look and every kind of row
         if (appOptions != null) appOptions.dismiss();
         appOptions = AppOptions.show(this, anchor, inDock ? 1.12f : 1.1f, homeGlass(), font("sans-serif-medium"), o);
     }
@@ -4917,11 +5064,10 @@ public class MainActivity extends Activity {
         if (optionsHint != null) optionsHint.animate().alpha(0f).setDuration(Motion.MS).setInterpolator(Motion.ease()).start();
     }
 
-    // ---- the favourites bar (FavBar): its tray, the name over the focused tile, and the one move it may make
+    // ---- the favourites bar (FavBar): its tray, and the name over the focused tile
 
     private TraySnap tray;
     private View nameRow, nameCard;
-    private boolean trayLowered;
 
     /** The name (and the hint beside it) centred over the focused favourite, as it scrolls too; hidden when the focus is not in the bar. */
     private boolean nameShown;   // what the name row is fading to (placeName)
@@ -4946,7 +5092,7 @@ public class MainActivity extends Activity {
         // of the name above the tray, so the name goes under the tile as in «تكبير وظل»
         boolean under = appsZoom || (bigClockOn && homeCard != null && homeCard.inRow());
         if (stage() != null) under = true;
-        if (tv != null && inBar && f.getTag() instanceof App && ((App) f.getTag()).isBanner) inBar = false;   // «tvOS»: a banner says the app's name itself
+        if (tv != null && inBar && f.getTag() instanceof App && ((App) f.getTag()).isBanner && !((App) f.getTag()).named) inBar = false;   // «tvOS»: a banner says the app's name itself (R-1087: not the one the person gave)
         placeZoomName(under && inBar ? f : null);
         if (under) inBar = false;   // «تكبير وظل»: the name is under the tile, not above the tray
         // this runs on every step of the tray's scroll: a new animator each step (cancel and restart, an invalidation each) is exactly what makes a scroll janky;
@@ -5082,7 +5228,7 @@ public class MainActivity extends Activity {
     /** the tray's place on the screen: «كنبة»'s own edges and height over the screen's bottom, or the home's as it was */
     private void couchTray() {
         if (bottomBlock == null || !(bottomBlock.getLayoutParams() instanceof FrameLayout.LayoutParams)) return;
-        int side = bar(ownSide()), under = bar(couch != null ? CouchPlan.TRAY_BOTTOM : tv != null ? TvosPlan.TRAY_BOTTOM : FavBar.REST_BOTTOM);
+        int side = bar(ownSide()), under = bar(couch != null ? CouchPlan.TRAY_BOTTOM : tv != null ? TvosPlan.TRAY_BOTTOM : sport != null ? FavBar.BOTTOM : FavBar.REST_BOTTOM);   // «الملعب»: 40 lower, the cards over it are taller
         FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) bottomBlock.getLayoutParams();
         if (p.leftMargin == side && p.rightMargin == side && p.bottomMargin == under) return;
         p.leftMargin = p.rightMargin = side;
@@ -5196,7 +5342,7 @@ public class MainActivity extends Activity {
 
     private int sh() { return getResources().getDisplayMetrics().heightPixels; }
 
-    /** «تغيير الأيقونة» (IconEditorActivity); the bar is made again when it saved */
+    /** «الاسم والأيقونة» (IconEditorActivity); the bar is made again when it saved */
     private void editIcon(String pkg) {
         try { startActivityForResult(new Intent(this, IconEditorActivity.class).putExtra(IconEditorActivity.PKG, pkg).putExtra(IconEditorActivity.LOOK, lookNow).putExtra(IconEditorActivity.LIGHT, lightNow || ownLight()), REQ_ICON); }
         catch (RuntimeException e) { android.util.Log.w("UrTVHome", "icon editor", e); }
@@ -5210,7 +5356,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int req, int result, Intent data) {
         super.onActivityResult(req, result, data);
-        if (req == REQ_ICON && result == RESULT_OK) { buildApps(); return; }   // «تغيير الأيقونة»: the bar again with the new icon
+        if (req == REQ_ICON && result == RESULT_OK) { buildApps(); return; }   // «الاسم والأيقونة»: the bar again with the new icon
         if (req != REQ_ALL_APPS || result != RESULT_OK || data == null) return;
         String pkg = data.getStringExtra(AllAppsActivity.PKG);
         View c = pkg == null ? null : cardByPkg.get(pkg);
@@ -5270,7 +5416,7 @@ public class MainActivity extends Activity {
             zoomName.setSingleLine(true);
             zoomName.setAlpha(0f);
             zoomName.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);   // the tile says its name itself
-            hero.addView(zoomName, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START));
+            hero.addView(zoomName, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP));   // R-1089: no side = the left in both directions, where setX starts; with START the name was a screen away in Arabic until it was laid out
             final View first = f;
             zoomName.post(() -> { if (first.hasFocus()) placeZoomName(first); });   // 4.4 beta 2: setX is right only once the name is laid out (its left was 0, and in Arabic it stood 140 px off its icon)
         }
@@ -5292,22 +5438,11 @@ public class MainActivity extends Activity {
         hero.getLocationInWindow(h);
         tray.getLocationInWindow(t);
         float centre = a[0] + f.getWidth() * f.getScaleX() / 2f;   // the tile grows about its centre
-        zoomName.setX(centre - h[0] - (fixed ? zoomName.getLayoutParams().width : zoomName.getMeasuredWidth()) / 2f);   // its place on the screen, whichever side it starts from
+        float words = (fixed ? zoomName.getPaint().measureText(zoomName.getText().toString()) : zoomName.getMeasuredWidth()) / 2f + bar(24);   // R-1087: a long name under a tile at the edge stays whole on the screen
+        zoomName.setX(Math.max(words, Math.min(hero.getWidth() - words, centre - h[0])) - (fixed ? zoomName.getLayoutParams().width : zoomName.getMeasuredWidth()) / 2f);   // its place on the screen, whichever side it starts from
         if (glassWay()) zoomName.setTranslationY(t[1] - h[1] + FavBar.glassGrow(getResources().getDisplayMetrics().heightPixels, glassK) - zoomName.getMeasuredHeight() - bar(10));   // «زجاجي»: over the bar, alone
         else zoomName.setTranslationY(t[1] - h[1] + tray.getHeight() + bar(couch != null ? CouchPlan.NAME_GAP : tv != null ? TvosPlan.NAME_GAP : 8));
         if (zoomName.getAlpha() < 1f) zoomName.animate().alpha(1f).setDuration(Motion.MS).setInterpolator(Motion.ease()).start();
-    }
-
-    /**
-     * The one move the tray makes (FavBar.WIDGET_DROP): 40 px down while the focus is in a widget that opens into a scrolling row (the
-     * matches widget of the football home, docs/PROPOSALS-NOV2.md §1, FootballFocus), back before a tile lifts. The tray looks the same
-     * either way.
-     */
-    void lowerTray(boolean down) {
-        if (tray == null || down == trayLowered) return;
-        trayLowered = down;
-        tray.animate().translationY(down ? bar(FavBar.WIDGET_DROP) : 0).setInterpolator(Motion.ease())
-                .setDuration(Motion.move(MainActivity.this)).start();   // 4.4 the same easing everywhere (Motion)
     }
 
     /** the app's options while they show (closed when the home goes) */
@@ -5317,8 +5452,10 @@ public class MainActivity extends Activity {
 
     private void openCards(int at) {
         if (cleanShown || Parental.state(this).kids) return;
-        launchGuarded(ParentalPolicy.MENU, new Intent(this, CardsActivity.class).putExtra(CardsActivity.PLACE, at), S.t("بطاقاتك"));
+        guarded(ParentalPolicy.MENU, null, S.t("بطاقاتك"), () -> startCards(at));
     }
+
+    private void startCards(int at) { launch(new Intent(this, CardsActivity.class).putExtra(CardsActivity.PLACE, at)); }
 
     /**
      * 4.4 «كنبة»: ▲ from the apps goes to the cards, always. The cards come a moment after the apps (their address is read on a thread, a second or more on a slow TV); until then
@@ -5388,16 +5525,18 @@ public class MainActivity extends Activity {
 
     private java.util.List<String> cardsBefore;   // as they stood when one was taken in the hand
     private boolean cardUp;   // the press that put it down is still held: its release is not a click
+    private int cardAt = -1;   // it was not moved: the place that release opens in «بطاقاتك»
 
-    /** OK held on a card: it is in the hand (the arrows move it, OK puts it down); a card that has nothing to change places with: its place in «بطاقاتك» */
+    /** OK held on a card: its place in «بطاقاتك» (R-1062); in «كنبة» it is in the hand first: the arrows move it and OK puts it down, and OK without moving it opens its place */
     private void holdCard(final View v) {
         if (cleanShown || Parental.state(this).kids) return;
+        if (couch == null) { if (homeCard != null) openCards(homeCard.placeOf(v)); return; }
         guarded(ParentalPolicy.MENU, null, S.t("بطاقاتك"), () -> {
             if (homeCard == null || couch == null) return;
             cardsBefore = homeCard.order();
-            if (!homeCard.take(v)) { openCards(homeCard.placeOf(v)); return; }
+            if (!homeCard.take(v)) { startCards(homeCard.placeOf(v)); return; }
             v.requestFocus();
-            toast(CouchPlan.SIDES.equals(couch.place) ? S.t("فوق وتحت يحرّكها، واختيار يثبتها") : S.t("يمين ويسار يحرّكها، واختيار يثبتها"));
+            toast(CouchPlan.SIDES.equals(couch.place) ? S.t("فوق وتحت يحرّكها، واختيار يبدّلها بغيرها") : S.t("يمين ويسار يحرّكها، واختيار يبدّلها بغيرها"));
         });
     }
 
@@ -5405,11 +5544,14 @@ public class MainActivity extends Activity {
     private boolean cardKey(KeyEvent e) {
         int k = e.getKeyCode();
         boolean ok = k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER, back = k == KeyEvent.KEYCODE_BACK, down = e.getAction() == KeyEvent.ACTION_DOWN;
+        if (cardUp && ok && !down && cardAt >= 0) startCards(cardAt);   // the lock was passed as it was taken
         if (cardUp && (ok || back)) { if (!down) cardUp = false; return true; }
         if (homeCard == null || !homeCard.holding()) return false;
+        cardAt = -1;
         if (ok || back) {
             if (!down || e.getRepeatCount() > 0) return back;
             cardUp = true;
+            cardAt = ok && homeCard.order().equals(cardsBefore) ? homeCard.placeOf(getCurrentFocus()) : -1;
             putCardDown();
             return true;
         }
@@ -5687,11 +5829,11 @@ public class MainActivity extends Activity {
         float k = 1920f / getResources().getDisplayMetrics().widthPixels;
         int[] at = new int[2], page = new int[2];
         hero.getLocationInWindow(page);   // the home's first screen, wherever the page is scrolled to now
-        for (TextView t : new TextView[] {greeting, weatherLine, clock, ampm, date, zoneLine, prayerLine}) {
+        for (TextView t : sport != null ? new TextView[] {sport.words, sport.prayer, sport.clock} : new TextView[] {greeting, weatherLine, clock, ampm, date, zoneLine, prayerLine}) {
             if (t.getVisibility() != View.VISIBLE || !(t.getParent() instanceof View) || t.getWidth() == 0 || t.length() == 0) continue;
             t.getLocationInWindow(at);
             int l = Math.round((at[0] - page[0]) * k), top = Math.round((at[1] - page[1]) * k), air = Math.round(t.getHeight() * k / 6f);
-            lines.add(new WordsPlan.Line(l, top + air, l + Math.round(t.getWidth() * k), top + Math.round(t.getHeight() * k) - air, t.getCurrentTextColor(), t == clock ? WordsPlan.DIGITS : WordsPlan.WORDS));
+            lines.add(new WordsPlan.Line(l, top + air, l + Math.round(t.getWidth() * k), top + Math.round(t.getHeight() * k) - air, t.getCurrentTextColor(), t == clock || sport != null && t == sport.clock ? WordsPlan.DIGITS : WordsPlan.WORDS));
         }
         wordsShade.ask(handler, ((BitmapDrawable) d).getBitmap(), lines.toArray(new WordsPlan.Line[0]), palette().scrim, GlassStyle.dimPercent() / 100f, Motion.move(this) == 0 ? 0 : ms);
     }
@@ -5730,6 +5872,7 @@ public class MainActivity extends Activity {
         for (TextView t : new TextView[]{weatherLine, date, prayerLine}) t.setTextColor(p.soft);
         for (TextView t : new TextView[]{greeting, ampm, zoneLine, appsLabel}) t.setTextColor(p.gold);
         for (TextView t : new TextView[]{greeting, weatherLine, clock, ampm, date, zoneLine, prayerLine}) t.setShadowLayer(dp(3), 0, dp(1), p.shadow);
+        sportInk();
         for (TextView t : gridLabels) t.setTextColor(p.ink);
         for (TextView t : tvNames) { t.setTextColor(p.gold); rowHalo(t); }
         for (TextView t : kindNames) { t.setTextColor(p.gold); rowHalo(t); }
@@ -5789,15 +5932,67 @@ public class MainActivity extends Activity {
         updateSimpleLines(lastCfg);
     }
 
-    /** The football home: the weather has its own card and the clock sits higher, so the greeting and its weather line are not shown. */
+    private SportTop sport;   // «الملعب»'s top line while that home is on, else null
+
+    /** the football home is what shows: by what its page was made for, and before the first reading by what the settings say, so that nothing moves when it comes */
+    private boolean sportNow() {
+        if (cleanShown || stage() != null || homeCard == null) return false;
+        if (homeCard.layoutRead()) return homeCard.footballChosen();
+        ConfigSnapshot c = lastCfg;
+        return c != null && c.fragment != null && "football".equals(c.homeLayout) && !c.partOff("matches") && !c.partOff("cards") && !"none".equals(c.panels());
+    }
+
+    /** «الملعب»: its own top line in place of the greeting, the clock and the date (they stay laid out and unseen, as in «كنبة»: the minute's text is read from them); the tray 40 lower */
+    private void sportTop() {
+        boolean want = sportNow();
+        if (want != (sport != null)) {
+            FrameLayout header = (FrameLayout) clockBlock.getParent();
+            if (want) {
+                sport = new SportTop(this, header, pillBar, dp(Pill.HEIGHT), font("regular"), font("medium"));
+                sportInk();
+            } else {
+                sport.remove(dp(4));   // LAYOUT.md: as buildHeader has it
+                sport = null;
+            }
+            clockBlock.setVisibility(want || stage() != null ? View.INVISIBLE : View.VISIBLE);
+            couchTray();
+            shadeWords(0);
+            if (homeCard != null) handler.post(homeCard::fit);
+        }
+        if (sport == null) return;
+        pillBar.beside(sport.line);
+        if (lastCfg != null) sport.tick(clock.getText(), ampm.getVisibility() == View.VISIBLE ? ampm.getText() : "", greeting.getText(), greetingLine.now(lastCfg));
+    }
+
+    private void sportInk() {
+        Look.Palette p = palette();
+        if (sport != null) sport.ink(p.text, p.soft, p.shadow, dp(3), dp(1));
+    }
+
+    private int sportAsked;
+
+    /** the next prayer beside the greeting: read off the UI thread (it asks the screensaver for the place), on the minute */
+    private void sportPrayer(ConfigSnapshot cfg) {
+        final int asked = ++sportAsked;
+        if (sport == null) return;
+        if (cfg.partOff("prayer")) { sport.prayer(""); return; }
+        final android.content.Context app = getApplicationContext();
+        new Thread(() -> {
+            final String line = sa.urtv.home.tilawah.NowPlaying.nextPrayer(app);
+            runOnUiThread(() -> { if (asked == sportAsked && sport != null && !isDestroyed()) sport.prayer(line == null ? "" : arabicDigits(line)); });
+        }, "sport-prayer").start();
+    }
+
+    /** The football home has its own top line (sportTop), so the greeting and its weather line are not shown there. */
     private void footballHeader() {
         if (greeting == null) return;
+        sportTop();
         if (cleanShown) {   // «الوضع البسيط»: the greeting only when the person kept it, never its weather line (the new look has the weather in the clock's line)
             greeting.setVisibility(CleanMode.shownTicks(this).contains(CleanKeep.GREETING) ? View.VISIBLE : View.GONE);
             weatherLine.setVisibility(View.GONE);
             return;
         }
-        boolean football = homeCard != null && homeCard.isFootball();
+        boolean football = sport != null;
         // R-989: «صورة فقط» says «ولا تحية»: with the big glass clock (new in 4.4) and «التحية والطقس» off, no greeting stands either; the plain clock keeps its short one, as always
         boolean alone = lastCfg != null && !lastCfg.greetingOn && "glass".equals(lastCfg.homeClock);
         greeting.setVisibility(football ? View.GONE : View.VISIBLE);
@@ -6052,6 +6247,7 @@ public class MainActivity extends Activity {
         // the glass clock's box) would sit over the glass clock, so while any card shows the header's regular clock takes its place (the scene stays);
         // the glass clock comes back when the cards are off. Read every minute (updateClock).
         boolean glass = glassClock(cfg.homeClock, homeCard != null && homeCard.shownCards() > 0, homeCard != null && homeCard.inRow());
+        if (sport != null) glass = false;   // «الملعب» has its clock in the top line, and its cards where the glass one stands
         photoGlassTick(cfg, !on && glass);
         if (!on && sceneHome == null && !scenesOn) return;   // the home as it was (the default): nothing of the scenes is made, read, timed or downloaded
         if (on && sceneHome == null && nightGen >= 0 && wallFront.getDrawable() instanceof BitmapDrawable) sceneFrom = ((BitmapDrawable) wallFront.getDrawable()).getBitmap();   // the morning after «صور ليلية»: over its photo
@@ -6285,6 +6481,7 @@ public class MainActivity extends Activity {
         boolean couchNow = couch != null;
         boolean gearNew = couchNow != appsCouch;   // the layout turned «كنبة» (or left it): «الإعدادات» joins the row's end (or leaves it)
         appsCouch = couchNow;
+        gearNew |= gamesTurned();   // «الألعاب» came to the row or left it
         float kNow = FavBar.glassK(cfg.glassSize);
         int rowsNow = FavBar.glassRowsFit(getResources().getDisplayMetrics().heightPixels, kNow, FavBar.glassRows(cfg.glassRows));   // as many as fit at this size
         boolean glassNew = FavBar.GLASS.equals(wayNow) && wayNow.equals(appsLook) && (kNow != glassK || rowsNow != glassRowsN);   // 4.5 «زجاجي»: another size or rows
@@ -6313,10 +6510,9 @@ public class MainActivity extends Activity {
         String cal = zone == null ? "" : ClockZone.calendar(zone[1], zone[2]);
         boolean other = zone != null && ClockZone.showLine(ClockZone.differs(tvTz, tz, ms), cal);
         boolean zoneWas = zoneLine.getVisibility() == View.VISIBLE;
-        if (other && homeCard != null && homeCard.isFootball() && date.getLineCount() > 1) other = false;   // football with large text, the date on two lines: no room for a third line over the widgets
         zoneLine.setVisibility(other ? View.VISIBLE : View.GONE);
         if (other) zoneLine.setText(ClockZone.label(zone[0], cal));
-        if (zoneWas != other && homeCard != null) handler.post(homeCard::fit);   // H1: the football widgets start under the zone line once it shows
+        if (zoneWas != other && homeCard != null) handler.post(homeCard::fit);
         if (gregFormat == null) {
             gregFormat = new SimpleDateFormat("d MMMM", new Locale("ar"));   // 4.3.3: with the year, as the screensaver's line; 4.4 rc3: the year apart, joined by GregDate (the space between month and year was lost on «كنبة»)
             gregYear = new SimpleDateFormat("y", new Locale("ar"));
@@ -6355,6 +6551,9 @@ public class MainActivity extends Activity {
             couch.tick(clock.getText(), couchFace, day, greeting.getText(), greeting.getVisibility() == View.VISIBLE);
         }
         tvMinute(cfg);
+        sportTop();
+        sportPrayer(cfg);
+        if (sport != null) homeCard.fit();   // a card of «الملعب» may have come or gone
         updateAdhanBar(cfg);
         applyListenPill(cfg.listenPillOn);
         applyTasksPill(cfg.tasksPillOn());
@@ -6881,6 +7080,17 @@ public class MainActivity extends Activity {
     /** Opens the same photo again: the first pass reads only its size. */
     private interface Source { java.io.InputStream open() throws java.io.IOException; }
 
+    /** a photo at about {@code w} px, for a small place */
+    private static Bitmap decode(Source source, int w) throws java.io.IOException {
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inJustDecodeBounds = true;
+        try (java.io.InputStream in = source.open()) { BitmapFactory.decodeStream(in, null, o); }
+        o.inJustDecodeBounds = false;
+        o.inSampleSize = Bounded.sampleSize(o.outWidth, w);
+        o.inPreferredConfig = Bitmap.Config.RGB_565;
+        try (java.io.InputStream in = source.open()) { return BitmapFactory.decodeStream(in, null, o); }
+    }
+
     /** A photo at about the screen's width: a 4000 px original is not held in memory to be shown on 1920 px. */
     private Bitmap decode(Source source) throws java.io.IOException {
         BitmapFactory.Options o = new BitmapFactory.Options();
@@ -7121,8 +7331,25 @@ public class MainActivity extends Activity {
         if (iw <= 0 || ih <= 0) return d;
         boolean whole = banner && BannerFit.contain(iw, ih, w, h);   // 4.4 beta 4: a banner of another shape is shown whole, not cut by the tile's fill
         float f = whole ? Math.min(w / (float) iw, h / (float) ih) : banner ? Math.max(w / (float) iw, h / (float) ih) : Math.min(h / (float) iw, h / (float) ih);
-        if (f >= 1f && !whole) return d;
         try {
+            if (banner && !whole) {   // R-1061: a small emblem on one flat colour: drawn as large as an icon is, its own ground going on round it
+                Bitmap s = Bitmap.createBitmap(160, 90, Bitmap.Config.ARGB_8888);
+                d.setBounds(0, 0, 160, 90);
+                d.draw(new Canvas(s));
+                int[] px = new int[160 * 90];
+                s.getPixels(px, 0, 160, 0, 0, 160, 90);
+                s.recycle();
+                float[] at = TileArt.emblem(px, 160, 90);
+                if (at != null) {
+                    Bitmap bm = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                    bm.eraseColor(px[0]);
+                    float full = 1 / at[2];
+                    d.setBounds(Math.round(-at[0] * full * w), Math.round(-at[1] * full * h), Math.round((1 - at[0]) * full * w), Math.round((1 - at[1]) * full * h));
+                    d.draw(new Canvas(bm));
+                    return new BitmapDrawable(getResources(), bm);
+                }
+            }
+            if (f >= 1f && !whole) return d;
             int bw = banner ? w : Math.max(1, Math.round(iw * f)), bh = banner ? h : Math.max(1, Math.round(ih * f));   // a whole banner: 16:9, the picture in its middle
             Bitmap bm = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888);
             Canvas c = new Canvas(bm);
@@ -7900,7 +8127,20 @@ public class MainActivity extends Activity {
             }
         }
         @Override protected void onScrollChanged(int l, int t, int ol, int ot) { super.onScrollChanged(l, t, ol, ot); wholeOnly(); }
-        @Override protected void onLayout(boolean changed, int l, int t, int r, int b) { super.onLayout(changed, l, t, r, b); wholeOnly(); }
+        @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
+            boolean first = !isLaidOut();
+            super.onLayout(changed, l, t, r, b);
+            // R-1071: Android turns the first place round in Arabic even after it went to the focused tile (HorizontalScrollView.onLayout): with more tiles than
+            // the tray shows, a home whose apps came before its first layout opened at the row's end, its first app out of view under the focus
+            View f = first && Dir.rtl() ? findFocus() : null;
+            if (f != null && f != this) {
+                android.graphics.Rect at = new android.graphics.Rect();
+                f.getDrawingRect(at);
+                offsetDescendantRectToMyCoords(f, at);
+                scrollBy(computeScrollDeltaToGetChildRectOnScreen(at), 0);
+            }
+            wholeOnly();
+        }
         @Override protected int computeScrollDeltaToGetChildRectOnScreen(android.graphics.Rect r) {
             if (getChildCount() == 0) return 0;
             return FavBar.scrollDelta(r.left, r.right, getScrollX(), getWidth(), bar(FavBar.PAD_SIDE), getChildAt(0).getWidth());

@@ -169,6 +169,13 @@ public final class AllAppsActivity extends Activity {
             it.folded = it.label.toLowerCase(Locale.ROOT);
             got.add(it);
         }
+        if (Dock.gamesHere(this)) {   // «الألعاب» (GamesTile): chosen here it opens through its own tile, as every app
+            Item it = new Item();
+            it.pkg = GamesTile.PKG;
+            it.label = S.t("الألعاب");
+            it.folded = it.label.toLowerCase(Locale.ROOT);
+            got.add(it);
+        }
         Collections.sort(got, (x, y) -> x.label.compareToIgnoreCase(y.label));
         return got;
     }
@@ -227,9 +234,13 @@ public final class AllAppsActivity extends Activity {
             for (int i = 0; i < got.size() && alive; i++) {
                 Item it = got.get(i);
                 try {   // one app's broken or huge icon is that app's alone: the ones after it still get theirs
-                    Bitmap own = IconStore.read(this, it.pkg);
-                    boolean bare = own == null && (AppArt.bare(it.ri) || AppArt.isDefault(pm, it.ri.loadIcon(pm)));   // LAYOUT.md §8: never the robot
-                    it.icon = new android.graphics.drawable.BitmapDrawable(getResources(), own != null ? own : bare ? GlassArt.appIcon(AppArt.monogram(this, it.label, size, size, light), size) : GlassArt.appIcon(it.ri.loadIcon(pm), size));
+                    if (it.ri == null) it.icon = new android.graphics.drawable.BitmapDrawable(getResources(), GlassArt.appIcon(GamesMark.icon(this, size), size));   // «الألعاب»
+                    else {
+                        Bitmap own = IconStore.read(this, it.pkg);
+                        if (own == null && OwnArt.is(it.pkg)) own = GlassArt.appIcon(OwnArt.square(this, size, 0), size);   // R-1063
+                        boolean bare = own == null && (AppArt.bare(it.ri) || AppArt.isDefault(pm, it.ri.loadIcon(pm)));   // LAYOUT.md §8: never the robot
+                        it.icon = new android.graphics.drawable.BitmapDrawable(getResources(), own != null ? own : bare ? GlassArt.appIcon(AppArt.monogram(this, it.label, size, size, light), size) : GlassArt.appIcon(it.ri.loadIcon(pm), size));
+                    }
                 } catch (RuntimeException | OutOfMemoryError e) { it.icon = null; }
                 if (i % 10 == 9 || i == got.size() - 1) runOnUiThread(() -> { if (alive) adapter.notifyDataSetChanged(); });
             }

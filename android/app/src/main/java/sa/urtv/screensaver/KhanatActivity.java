@@ -50,7 +50,7 @@ public class KhanatActivity extends GameActivity {
     }
 
     /** teams are 2 to 4; with «أفراد» every count to ten is offered */
-    @Override protected void onChips(GameChips c) { for (int i = MAX_TEAMS - 1; i < COUNTS.length; i++) c.setOff("count", i, c.picked("mode") == 0); }
+    @Override protected void onChips(GameChips c) { c.offer("count", 0, c.picked("mode") == 0 ? MAX_TEAMS - 2 : COUNTS.length - 1); }
     private boolean solo() { return chips.picked("mode") == 1; }
     @Override protected String namesKind() { return solo() ? "players" : "teams"; }
     @Override protected int namesCount() { return COUNTS[chips.picked("count")]; }

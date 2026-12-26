@@ -156,3 +156,11 @@ adhan	4	0	1	EAT	its repeat is eaten: the mode never sees it
 adhan	4	1	0	EAT	and its release too
 adhanreset	-	fresh
 adhan	24	0	0	PASS	the volume key is left alone, even in the mode
+# R-1076 «الألعاب» (GamesTile) goes at the least too, as from the hold menu; an app does not
+new	5	1	a,@games,b,c,d	-	four apps and the games
+down	0	FOCUS|a,@games,b,c,d|1|x	its ×
+ok	0	REMOVED|a,b,c,d|1|-	it goes
+undo	0	UNDONE|a,@games,b,c,d|1|-	and comes back
+new	5	0	a,@games,b,c,d	-	the same row, on an app
+down	0	FOCUS|a,@games,b,c,d|0|x	its ×
+ok	0	TOO_FEW|a,@games,b,c,d|0|x	an app stays

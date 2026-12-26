@@ -31,7 +31,7 @@ check("a full design: it sets the tvOS settings screen, and «شكلك المع�
 check("the layout tvos only through the full look: «التخطيط» lists it only while it is the layout; saver.sh homelayout tvos is refused with the way",
       'if (Prefs.TVOS_LAYOUT.equals(Prefs.HOME_LAYOUTS[i]) && !Prefs.TVOS_LAYOUT.equals(prefs.homeLayout())) continue;' in st
       and 'if (Prefs.TVOS_LAYOUT.equals(homeLayout)) return "error: tvos comes with the full look: optimize/saver.sh preset tvos";' in recv)
-check("its picture in the app, small", (ROOT / "android/app/src/main/assets/presets/tvos.jpg").stat().st_size < 40_000)
+check("its picture in the app, 1120 x 630 now and still small (all of them together: tests/presets_test.py)", 20_000 < (ROOT / "android/app/src/main/assets/presets/tvos.jpg").stat().st_size < 160_000)
 
 # ---- the cards
 check("each slot's CardFit decision for the look and the background is a provider column (card_fit), the only copy the home and the page read",

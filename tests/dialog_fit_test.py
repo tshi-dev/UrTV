@@ -58,9 +58,9 @@ check("fitList: a dialog with no rows (no team followed yet) is left as it is", 
 
 # 24 Dec 2026 (R-682): no narrow box with empty sides: every dialog of the app is the wide box, made in one place
 wb, box, cover = ((APP / f).read_text(encoding="utf-8") for f in ("WordsBuilder.java", "WideBox.java", "UpdateCover.java"))
-check("every dialog is laid out by the one shared box; only the three with a wide page of their own and the six squares of the code (R-688: wider than the box's half) keep the title above it",
-      "if (!whole) WideBox.lay(d, look, title, message, icon, panel, list);" in wb and st.count(".whole()") == 5
-      and not [f.name for f in APP.rglob("*.java") if f.name != "WordsBuilder.java" and re.search(r"new (android\.app\.)?AlertDialog\.Builder\(|new Dialog\(", f.read_text(encoding="utf-8"))], st.count(".whole()"))
+check("every dialog is laid out by the one shared box; only the two with a wide page of their own and the six squares of the code (R-688: wider than the box's half) keep the title above it, and the ready looks are a whole page, not a box (R-1080: LooksPage)",
+      "if (!whole) WideBox.lay(d, look, title, message, icon, panel, list);" in wb and st.count(".whole()") == 4
+      and not [f.name for f in APP.rglob("*.java") if f.name not in ("WordsBuilder.java", "LooksPage.java") and re.search(r"new (android\.app\.)?AlertDialog\.Builder\(|new Dialog\(", f.read_text(encoding="utf-8"))], st.count(".whole()"))
 check("the box moves the dialog's own buttons (never copies), hides their old row, and gives the first focus back",
       "((ViewGroup) b.getParent()).removeView(b);" in box and "bar.setVisibility(View.GONE);" in box and "setOnClickListener" not in box)
 check("the first focus is the list (on the choice of now) or the field, a question's first button else; never read from what the framework focused before its list had rows (R-688)",

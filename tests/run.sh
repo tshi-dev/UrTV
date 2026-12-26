@@ -61,6 +61,7 @@ node tests/people_page_test.mjs   # the same four on the page: the night line, g
 python3 tests/scene_blank_test.py   # 4.4 beta 4: no scene draws: logged, and the wall photos instead of a black home
 python3 tests/scene_home_test.py   # 4.3.3 «المشاهد»: the scene rules per tier on a JVM, the Saudi pack's files and sizes, the Couch TV download checks, the wiring
 python3 tests/presets_test.py   # 4.4 «أشكال جاهزة»: six looks, the person's own values kept and put back, «مخصّص», the flags, saver.sh preset
+python3 tests/looks_keep_test.py   # R-1083 to R-1085: every look after every other, from a TV of 4.3.8 and a full one of 4.4: the person's things stay
 python3 tests/parts_test.py   # 4.4 «ابدأ بـ» and «أجزاء UrTV»: each part off goes everywhere, on comes back as it was
 python3 tests/parts_locked_test.py   # 4.4 R-514: a part that is off shows «الجزء مقفل، فعّله» in the settings search; the phone page leaves out the adhan's rows
 python3 tests/kids_start_pin_test.py   # 4.4 R-515: «ابدأ بـ» «للصغار» waits for a PIN (the launcher says set or not), nothing is applied before
@@ -170,6 +171,7 @@ python3 tests/dock_names_test.py
 python3 tests/dock_input_names_test.py
 python3 tests/input_names_test.py
 python3 tests/input_fav_test.py
+python3 tests/games_tile_test.py   # 4.4 «الألعاب» as a tile beside the apps
 python3 tests/look_panel_affinity_test.py
 python3 tests/audio_adhan_thread_test.py
 python3 tests/pair_pool_test.py
@@ -327,6 +329,12 @@ python3 tests/back_twice_test.py   # 4.4 beta 3: «رجوع مرتين يفتح 
 python3 tests/frozen_screen_test.py   # 4.4 beta 3: every cover over the home ends by a deadline; the key watchdog «frozen-screen recovered»
 python3 tests/config_change_test.py   # 4.4 beta 4: a change of the screen's size or density makes the home again; a focus move is a frame
 python3 tests/tv_round3_test.py   # R-1044, 1046, 1047: what the round on the owner's TV found in build 741
+python3 tests/market_room_test.py   # R-1100 to R-1106: the stocks page as one room: its rules on a JVM, and the remote walked over every button of the wallet and the currencies
+python3 tests/markets_tabs_test.py   # R-1060: the stocks page keeps its tabs as built
+python3 tests/icon_ground_test.py   # R-1061: a small emblem in a banner, an icon on its own colour
+python3 tests/card_hold_test.py   # R-1062: another card, from the card itself, in every look
+python3 tests/own_art_test.py   # R-1063: our own drawing for SmartTube, beside YouTube
+python3 tests/own_app_test.py   # R-1086, R-1087: an app's own name and picture in every look and every kind of row
 python3 tests/glass_clock_rule_test.py   # 4.4 beta 4: in «كنبة» the big glass clock stays centred with a card; the strip fits at 720p
 python3 tests/tasks_card_test.py
 python3 tests/reminders_test.py   # «المهام» with a time: the alarm, the cards, the keys, saver.sh, the phone's date and time (the page's card: reminder_page.test.mjs)
@@ -477,6 +485,7 @@ python3 tests/clean_prayer_card_test.py   # the prayer card of «الوضع ال
 python3 tests/clear_text_test.py   # «نص أوضح» (4.3.1): one setting that makes the grey words and numbers of the home and the screensaver as clear
 python3 tests/start_fit_test.py   # 4.4: the first screen ends on the screen with the TV's font at 1.3
 python3 tests/control_shape_test.py   # 4.3.1 «شكل لوحة التحكم»: the control center is the tall panel (default, as 4.3) or a wide page; both fit 1080p
+python3 tests/control_tint_test.py   # R-1078 the control centre's glass: the words read on it in every look over any photo, the crests are seen, one blur off the main thread
 python3 tests/dock_retry_test.py   # Hotfix 4.3: after a cold start the favourites row showed only five apps (two users, 4.2 and 4.3). showApps() f
 python3 tests/icons_note_test.py   # rc8 report 847: «أيقونات» leaves the other apps in «كل التطبيقات»; the home says so once
 python3 tests/factory_test.py   # «تخلّص من واجهة المصنع» (its own row in the settings): the engine on SetupEngineRun's fake TV (the offer and i
@@ -519,6 +528,7 @@ node tests/old_webview.test.mjs   # 4.4: no CSS or function newer than Chrome 58
 node tests/es2017_parse.test.mjs   # #19: the built pages parse as ES2017 (Android 9 TVs stuck on WebView 66)
 node tests/date_num.test.mjs   # «التاريخ بالأرقام» on the screensaver page: day/month/year in the digits chosen
 node tests/frost_layout.test.mjs   # docs/design/LAYOUT.md: the frosted cards on the grid, one slot a short list, nothing under 22 px, the focus keeps its shape
+node tests/card_tap.test.mjs   # R-1062: the page says where every card stands and rings the one in focus
 node tests/wx_icon.test.mjs   # the screensaver's weather line: the condition's icon beside the temperature
 node tests/js_strip_test.mjs   # the pages ship without the script's comments: the same program (acorn trees), 50 KB smaller
 python3 tests/ui_thread_channel_test.py   # 4.3.3 hotfix: no query to the screensaver on the home's UI thread (the TCL remote froze)
@@ -562,6 +572,7 @@ python3 tests/games_kit_test.py   # the games' kit, the registry and the list, �
 python3 tests/games_plan_test.py   # the last points of the games' plan: one point, no clock, characters by the remote, sounds, plain lines (R-925 to R-931)
 python3 tests/games_fixes_test.py   # the tester's ten game bugs of build 629: the tile and setup words, «ابدأ», the Domino backs, the hex letters, «بدون كلام»'s cover, «ه» and the letter names, «خمّن الكلمة», the how-to, the room page, the setup rows
 python3 tests/games_last_test.py   # the last faults of the games before 4.4 (R-798, R-799, R-831 to R-835): the packs and the how-to in the games' look, the phones' language, one chosen button, whole names, the setup's two buttons, Back on the end page, the stones of a hand
+python3 tests/games_moves_test.py   # a setup page keeps every size and place between «ريموت واحد» and «جوالات», only the numbers that can be chosen, and the games' page glides from one game to the next (R-1052 to R-1054)
 python3 tests/counts_test.py   # «إحصائية الاستخدام»: sums only, one place that sends, once a day, the switch asked everywhere
 python3 tests/touch_test.py   # a finger or a mouse where only the remote's keys worked; nothing new takes the focus
 python3 tests/game_sounds_test.py   # the games' sounds: small files, each one's source written down, the switch, and never over the Quran, the radio or the adhan
@@ -606,6 +617,8 @@ node tests/sources_rule.test.mjs   # 4.4 the owner's rule: a source on a card is
 node tests/cards_batch3.test.mjs   # 4.4 card review batch 3 (12 adhkar, 13 tasks, 14 now playing, 16 year, 17 today, 18 shows): new look by default, the old one with «الشكل السابق»
 node tests/tafsir_short.test.mjs   # 4.4 the tafsir card short: the Muyassar whole, «التفسير الميسر، صفحة N» under it, the pages stored per verse
 node tests/football_look.test.mjs   # R-952 the matches pages' look and keys: no line, ring or pill on any screen in any look, a solid readable focus, nothing cut, no dead end; the goals' file
+node tests/sport_page.test.mjs   # R-1090 to R-1095 «الملعب»: the football home as the picture: the team's game, live, the table, the quiet states; 4.3's home as it was
+node tests/control_match.test.mjs   # R-1072 the control centre's match block: the next game, the live score, a game on another day, none
 node tests/football_page.test.mjs   # the football home's widgets and «المباريات» in a browser, on fixed games
 node tests/sports_cards.test.mjs   # 4.4 «الرياضة»: the sports cards (dist/sports.js) on the home, the couch row and the screensaver, the takeover, only the page's own build
 node tests/many_follows.test.mjs   # 4.4 40 clubs and 24 leagues in the page: the extra ones asked every 2nd load, files 4 at a time, the bar built once a minute, the warning's two OKs, «فرقي» at 720p

@@ -62,3 +62,13 @@ apps	android.settings.MANAGE_ALL_APPLICATIONS_SETTINGS,android.settings.APPLICAT
 apps	android.settings.APPLICATION_SETTINGS				android.settings.APPLICATION_SETTINGS	only the older apps action
 apps	android.settings.SETTINGS				none	none resolves: no tile (the TV's settings have their own)
 apps					none	nothing resolves: no tile
+# today (4.4, the matches block): now (hours of the day), the kick-offs, -, -, which one is named and «الليلة» or «اليوم», note
+today	19	21,23.5			0 night	two games tonight: the first
+today	19	23.5,21			1 night	whatever their order
+today	10	16			0 day	an afternoon game: «اليوم»
+today	19	15			none	it has begun: the line is the plain one
+today	19	25			0 night	01:00 after midnight is still this evening
+today	19	45			none	tomorrow's game is not tonight's
+today	2	2.5,20			0 night	at 02:00 the evening goes on until 04:00
+today	2	20			none	and the next evening's game is not said yet
+today	19				none	no game kept on the TV: the plain line

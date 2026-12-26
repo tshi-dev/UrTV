@@ -12,7 +12,7 @@ if(/[#&](widget|pageglass)=1(&|$)/.test(location.hash)) document.documentElement
 </script>
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261225151709">
+<meta name="urtv-build" content="20261226190200">
 <title>Your TV Screen</title>
 <style>
 @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -1372,6 +1372,7 @@ hijri: (v => /^-?[0-2]$/.test(v) ? +v || 0 : 0)(_Q.get('hijri') || ''),
 noHijri: _Q.get('nohijri') === '1',
 yearStrip: _Q.get('yearstrip') === '1',
 live: _Q.get('live') === '1',
+tap: _Q.get('widget') === '1' && _Q.get('tap') === '1',
 cityNote: _Q.get('citynote') === '1' && _Q.get('widget') !== '1',
 widget: _Q.get('widget') === '1',
 football: _Q.get('football') === '1' && _Q.get('widget') === '1',
@@ -2982,6 +2983,7 @@ renderMatches();
 renderPanel(false, 'matches');
 loadCrests();
 loadLive();
+if(SPORTS && FS.on) await fsLoad();
 if(SPORTS) await SPORTS.load();
 if(CONFIG.events.length) await loadEvents();
 });
@@ -3488,9 +3490,9 @@ show();
 setInterval(() => { if(document.hidden) return; k = (k + 1) % turn.length; show(); }, 20 * 1000);
 }
 const MIC_MARK = '<span class="micmark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg></span>';
-const liveCards = () => COUCH && !HERO ? CARDS : CONFIG.widget && CONFIG.live ? CARDS.filter(c => c.kind === 'tasks' || c.kind === 'stocks') : [];
+const liveCards = () => (COUCH || CONFIG.tap) && !HERO ? CARDS : CONFIG.widget && CONFIG.live ? CARDS.filter(c => c.kind === 'tasks' || c.kind === 'stocks') : [];
 function markLive(){
-liveCards().forEach(c => c.kind === 'stocks' ? c.el.classList.add('tap') : c.kind === 'tasks' && (c.el.classList.add('live'), c.el.insertAdjacentHTML('beforeend', MIC_MARK)));
+liveCards().forEach(c => c.kind === 'stocks' ? c.el.classList.add('tap') : c.kind === 'tasks' ? (c.el.classList.add('live'), c.el.insertAdjacentHTML('beforeend', MIC_MARK)) : COUCH || c.el.classList.add('tap'));
 }
 function setLiveFocus(on, kind = 'tasks'){
 liveCards().forEach(c => c.el.classList.toggle('lf', !!on && c.kind === kind));
@@ -5433,7 +5435,7 @@ const FB_W = {
 weather:'Weather', prayers:'Prayer times', today:'Today’s matches', upcoming:'Upcoming matches', title:'Matches', teams:'My teams', yours:'Your teams', bukra:'Tomorrow', coming:'Next games', after:'in %s', none:'No matches today', noneTomorrow:'No matches tomorrow', noneYesterday:'No matches yesterday', noneDay:'No matches', 
 feels:'Feels like', hum:'Humidity', wind:'Wind', kmh:'%s km/h', pct:'%s%%', live:'Live', ended:'Final', vs:'×',
 yesterday:'Yesterday', tday:'Today', tomorrow:'Tomorrow', g1:'1 match', g2:'2 matches', gFew:'%s matches', gMany:'%s matches',
-allOn:'all on %s', round:'Round %s', venue:'Venue', channel:'Channel', withPrayer:'With the prayers', game:'Match',
+allOn:'all on %s', round:'Round %s', venue:'Stadium', channel:'Channel', withPrayer:'With the prayers', game:'Match',
 remind:'Remind me 30 min before', reminded:'Added to your tasks', follow:'Add %s to my teams', unfollow:'Remove %s from my teams', followed:'%s was added to your teams', unfollowed:'%s was removed from your teams', watch:'Watch on %s', player:'Watch the match', install:'Install UrTV Player to watch', more:'Today, tomorrow', failed:'That didn’t work, try again', sure:'Press again to confirm',
 startsAfter:'Starts %2$s after %1$s', startsBefore:'Starts %2$s before %1$s', adhanAt:'The %s adhan comes in its minute %s', ago:'%s ago', nextIn:'%s in %s',
 h1:'1 hour', h2:'2 hours', hFew:'%s hours', hMany:'%s hours', m1:'1 min', m2:'2 min', mFew:'%s min', mMany:'%s min',
@@ -5635,6 +5637,7 @@ const m = list.map(ev => (markOf(ev) || {}).mark);
 return m.length && m[0] && m.every(x => x === m[0]) ? SEP + fw(FB_W.allOn, m[0]) : '';
 }
 function fbRender(){
+if(FS.on) return SPORTS && fsRender();
 const root = document.getElementById('fb');
 if(!root) return;
 const now = Date.now(), list = FB.list = fbHome(now);
@@ -5725,6 +5728,21 @@ loadFbWeather(); periodic(loadFbWeather, 30 * 60 * 1000);
 loadMatches(); periodic(loadMatches, 30 * 60 * 1000); periodic(loadLive, 2 * 60000);
 setInterval(fbRender, 15000);
 if(document.fonts) document.fonts.ready.then(fbScroll);
+reveal();
+}
+const FS = {on: false, top: 176, end: 716, b: 1, focus: '', tab: null, ev: null, open: {}, say: {}, drawn: ''};
+function bootSport(){
+FS.on = true;
+FS.b = Math.max(1, Math.min(1.3, +_Q.get('letters') || 1));
+try{ const t = JSON.parse(localStorage.getItem('fsTab') || 'null'); if(t && Array.isArray(t.rows) && Date.now() - t.at < 8 * DAY_MS) FS.tab = t; }catch(e){}
+document.documentElement.classList.add('widget', 'fb');
+document.body.insertAdjacentHTML('beforeend', `<div id="fs" style="--b:${FS.b};--c:${1 + (FS.b - 1) / 2}"><div id="fs-sh"></div><section class="fscd" id="fs-mt" hidden></section><section class="fscd fsb" id="fs-lv" hidden></section><section class="fscd fsb" id="fs-tb" hidden></section></div>`);
+const size = () => { document.documentElement.style.setProperty('--u', FB_U() + 'px'); fbRender(); };
+addEventListener('resize', size);
+size();
+loadMatches(); periodic(loadMatches, 30 * 60 * 1000); periodic(loadLive, 2 * 60000);
+setInterval(fbRender, 15000); setInterval(loadSportsJs, 60000);
+if(document.fonts) document.fonts.ready.then(() => { FS.drawn = ''; fbRender(); });
 reveal();
 }
 const MP = {day: '', picked: false, zone: 'rows', d: 0, b: 0, btns: null, r: 0, detail: null, btn: 0, rows: [], tabs: [], days: [], note: '', view: null, stack: [], saved: null, js: 0};
@@ -6384,10 +6402,12 @@ if(document.fonts) document.fonts.ready.then(mpRender);
 addEventListener('keydown', mpKey);
 addEventListener('input', e => { if(e.target && e.target.id === 'mp-q'){ MP.q = e.target.value.slice(0, 40); MP.r = 0; clearTimeout(mpQT); mpQT = setTimeout(mpRender, MP_Q_MS); } });
 const want = _Q.get('event');
+const at = /^(?:league:(\d{1,6})|(pick))$/.exec(_Q.get('open') || '');
 MP.js = Date.now();
 mpRender();
 const openWanted = () => { if(want && !MP.detail && !MP.opened){ const ev = fbGames().find(x => String(x.idEvent) === want); if(ev){ MP.opened = 1; MP.day = fbDayOf(fbKick(ev)); MP.picked = true; mpRender(); MP.r = Math.max(0, MP.rows.indexOf(ev)); mpOpen(ev); } } };
 openWanted();
+if(at) mpGo(at[1] ? {k: 'league', id: at[1]} : {k: 'pick'});
 loadPrayers();
 loadMatches().then(() => { mpRender(); openWanted(); });
 periodic(loadLive, 2 * 60000);
@@ -6396,15 +6416,19 @@ reveal();
 }
 let SPORTS = null;
 function loadSportsJs(){
-if(SPORTS || !(CONFIG.matchPage || CONFIG.cards.some(k => SPORT_KINDS.includes(k)) || (CONFIG.teamIds.length && _Q.get('ko') !== '0' && (CONFIG.widget || APP44)))) return;
+if(SPORTS || !(CONFIG.matchPage || FS.on || CONFIG.cards.some(k => SPORT_KINDS.includes(k)) || (CONFIG.teamIds.length && _Q.get('ko') !== '0' && (CONFIG.widget || APP44)))) return;
 const stamp = document.querySelector('meta[name="urtv-build"]').content, f = document.documentElement.lang === 'en' ? 'sports-en.js' : 'sports.js';
 const urls = [f, 'file:///android_asset/' + f, 'file:///android_asset/web/' + f, 'https://raw.githubusercontent.com/tshi-dev/UrTV/master/dist/' + f];
+const run = text => { const sc = document.createElement('script'); sc.textContent = text; document.head.appendChild(sc); return SPORTS; };
+const same = text => String(text).includes('SPORTS_BUILD:' + stamp + ':'), kept = FS.on && localStorage.getItem('fsJs') || '';
+if(kept){ if(!same(kept)) localStorage.removeItem('fsJs'); else if(run(kept)) return fbRender(); }
 const next = i => {
 if(i >= urls.length) return;
 const x = new XMLHttpRequest(), fail = () => next(i + 1);
 x.onload = () => {
-if(!x.responseText.includes('SPORTS_BUILD:' + stamp + ':')) return fail();
-const sc = document.createElement('script'); sc.textContent = x.responseText; document.head.appendChild(sc);
+if(!same(x.responseText)) return fail();
+run(x.responseText);
+if(SPORTS && FS.on){ if(i > 2) try{ localStorage.setItem('fsJs', x.responseText); }catch(e){} fbRender(); if(MATCHES_LOADED) fsLoad(); }
 if(SPORTS && CONFIG.matchPage){ mpRender(); return; }
 if(SPORTS){ renderPanel(false, ...SPORT_KINDS); if(MATCHES_LOADED) SPORTS.load(); }
 };
@@ -6417,6 +6441,7 @@ function boot(){
 if(CONFIG.lowram) document.documentElement.classList.add('lowram');
 pruneStorage();
 if(CONFIG.matchPage){ bootMatchPage(); loadSportsJs(); return; }
+if(CONFIG.football && _Q.get('sport') === '1'){ bootSport(); loadSportsJs(); return; }
 if(CONFIG.football){ bootFootball(); loadSportsJs(); return; }
 if(CONFIG.widget){ bootWidget(); loadSportsJs(); return; }
 PAGE_FULL = true;

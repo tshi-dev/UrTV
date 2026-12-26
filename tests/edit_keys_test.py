@@ -35,7 +35,7 @@ PASS = {166: "CHANNEL_UP", 167: "CHANNEL_DOWN", 172: "GUIDE", 178: "TV_INPUT", 1
 codes = list(OWN) + list(PASS)
 with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(ROOT / "tests/i18n_home_stub/S.java"), str(ROOT / "android/launcher/src/main/java/sa/urtv/home/Tr.java"),
-                    str(HOME / "FavEdit.java"), str(HOME / "ParentalPolicy.java"), str(HOME / "AdhanKeys.java"), str(ROOT / "tests/EditKeysRun.java")], check=True, capture_output=True)
+                    str(HOME / "FavEdit.java"), str(HOME / "GamesTile.java"), str(HOME / "ParentalPolicy.java"), str(HOME / "AdhanKeys.java"), str(ROOT / "tests/EditKeysRun.java")], check=True, capture_output=True)
     out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.EditKeysRun"] + [str(c) for c in codes], check=True, capture_output=True, text=True).stdout.split()
 got = dict(zip(codes, out))
 check("the keys the modes use, and the ones that would move the focus, are theirs", all(got.get(c) == "own" for c in OWN),

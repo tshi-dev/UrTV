@@ -8,6 +8,9 @@ public class FootballRun {
         System.out.println("homeNone " + HomeCardChoice.footballUrl(null));
         System.out.println("page " + HomeCardChoice.matchesUrl("city=Riyadh&panel=verse&teams=136013", "2573409"));
         System.out.println("pageBad " + HomeCardChoice.matchesUrl("city=Riyadh", "1&x=2"));
+        System.out.println("openLeague " + HomeCardChoice.openAt("league:4668"));
+        System.out.println("openPick " + HomeCardChoice.openAt("pick"));
+        System.out.println("openBad [" + HomeCardChoice.openAt("league:1&x=2") + HomeCardChoice.openAt(null) + "]");
         System.out.println("pageNull " + HomeCardChoice.matchesUrl(null, null));
     }
 }

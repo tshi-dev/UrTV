@@ -41,17 +41,39 @@ final class AppArt {
         }
     }
 
-    /** an installed app's icon by its package, or its monogram (the lists that showed getApplicationIcon) */
-    static Drawable icon(Context c, String pkg, String label, int size, boolean light) {
+    /** an app's icon for the lists: the picture the person gave it (IconStore), else the app's own */
+    static Drawable icon(Context c, String pkg, String label, int size, boolean light) { return icon(c, pkg, label, size, light, true); }
+
+    /** an installed app's icon by its package, or its monogram (the lists that showed getApplicationIcon); {@code own}: the person's picture first (R-1086) */
+    static Drawable icon(Context c, String pkg, String label, int size, boolean light, boolean own) {
+        Bitmap theirs = own ? IconStore.ready(c, pkg) : null;
+        if (theirs != null) return new BitmapDrawable(c.getResources(), theirs);
         PackageManager pm = c.getPackageManager();
         try {
             ApplicationInfo ai = pm.getApplicationInfo(pkg, 0);
+            if (OwnArt.is(pkg)) return OwnArt.square(c, size, OwnArt.CORNER);
             Drawable d = pm.getApplicationIcon(ai);
             if (ai.icon != 0 && !isDefault(pm, d)) return d;
             return monogram(c, label != null ? label : String.valueOf(pm.getApplicationLabel(ai)), size, size, light);
         } catch (PackageManager.NameNotFoundException | RuntimeException e) {
             return monogram(c, label != null ? label : pkg, size, size, light);
         }
+    }
+
+    /**
+     * R-1086: the picture the person gave an app, on a tile of w x h, never stretched: the tile takes the picture's own ground to its edges (TileArt.own),
+     * the picture stands whole in the middle. No word on it: the name is under the tile, as every app's that has no banner.
+     */
+    static Drawable own(Context c, Bitmap pic, int w, int h) {
+        int side = pic.getWidth();
+        int[] px = new int[side * pic.getHeight()];
+        pic.getPixels(px, 0, side, 0, 0, side, pic.getHeight());
+        int[] how = TileArt.own(px, side, pic.getHeight(), w, h);
+        Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        b.eraseColor(how[0]);
+        float x = (w - how[1]) / 2f, y = (h - how[1]) / 2f;
+        new Canvas(b).drawBitmap(pic, null, new android.graphics.RectF(x, y, x + how[1], y + how[1]), new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG));
+        return new BitmapDrawable(c.getResources(), b);
     }
 
     private static Typeface face;

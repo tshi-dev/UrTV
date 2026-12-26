@@ -25,5 +25,6 @@
         <!-- the two the setup installs (optimize/install.sh extras) -->
         <item>com.phlox.tvwebbrowser|المتصفح</item>
         <item>org.smarttube.stable|سمارت تيوب</item>
+        <item>org.smarttube.beta|سمارت تيوب</item>
     </string-array>
 </resources>

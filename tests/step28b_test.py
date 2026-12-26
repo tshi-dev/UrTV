@@ -61,7 +61,7 @@ check("8: saver.sh pagesdark on|off, and the export / import carry it (settings_
 # the owner: a «رجوع» under the stock's card, and the focus back on its row
 check("9: the stock's card has «رجوع» under its actions (▼ reaches it, OK closes the card; the first focus is on it, step 30), and the row that opened the card has the focus again when it closes; a game's page closes with Back, its card focused again (R-952, tests/football_page.test.mjs)",
       'final View back = button(S.t("رجوع"), false, v -> d.dismiss());' in text(HOME / "MarketsActivity.java") and "back.requestFocus();" in text(HOME / "MarketsActivity.java")
-      and "final View from = getCurrentFocus();" in text(HOME / "MarketsActivity.java") and "from.requestFocus();" in text(HOME / "MarketsActivity.java")
+      and "final View from = getCurrentFocus();" in text(HOME / "MarketsActivity.java") and "!from.requestFocus() && tab == 0) room.enter();" in text(HOME / "MarketsActivity.java")
       and "if(MP.detail){ MP.detail = null; document.getElementById('mp-detail').hidden = true; mpRender(); return 'closed'; }" in tpl)
 
 # step 29
@@ -83,7 +83,7 @@ check("13: a game the league's file also has is read from the league's copy (a f
 mka = text(HOME / "MarketsActivity.java")
 sc = mka.split("private void stockCard(")[1].split("/** «الأسعار متأخرة")[0]
 check("14: the stock card fits the safe area: its text part is a scroll view that shrinks when the card is taller than the screen minus 5 % top and bottom, the action buttons and «رجوع» are a fixed footer; the first focus is «رجوع», never an action; the chart is shorter",
-      "final ScrollView bodyScroll = new ScrollView(this);" in sc and "box.addView(bodyScroll, new LinearLayout.LayoutParams(-1, -2));" in sc and "int room = screenH - 2 * Math.round(screenH * 0.05f)" in sc and "inner.measure(wide, any);" in sc and "bodyScroll.setForeground(ring);" in sc and "box.post(() -> back.requestFocus());" in sc
+      "final ScrollView bodyScroll = new ScrollView(this);" in sc and "box.addView(bodyScroll, new LinearLayout.LayoutParams(-1, -2));" in sc and "int room = screenH - 2 * Math.round(screenH * 0.05f)" in sc and "inner.measure(wide, any);" in sc and "bodyScroll.setBackground(lit);" in sc and "setStroke" not in sc and "box.post(() -> back.requestFocus());" in sc
       and "back.requestFocus();" in sc and "(made.isEmpty() ? back : made.get(0)).requestFocus()" not in sc and "chartBlock(null, q, 40, 96, MarketData.symbol(code))" in sc and "made.get(0).requestFocus()" not in sc)
 check("14: after an action that draws the page again the focus is on the row that opened the card (its place is kept), not on «مباشر»", "focusIndexAfter = from == null ? -1 : all.indexOf(from);" in sc and "if (at < 0 && focusIndexAfter >= 0) at = focusIndexAfter;" in mka)
 check("15: both number pads' key rows are not baseline-aligned (the bigger «٫» pushed the other keys 8 px down and cut their bottoms)", mka.count("line.setBaselineAligned(false);") == 2)
@@ -95,16 +95,16 @@ check("17: the followed teams' games are kept on the TV and a team whose request
 # step 30b
 mdt = text(HOME / "MarketData.java")
 la = mka.split("private void liveAsk()")[1].split("private void liveDone")[0]
-hd = mka.split("private void header()")[1].split("private static final String[] DAYS")[0]
+hd = mka.split("private String session(String code)")[1].split("private static final String[] DAYS")[0]
 check("30b-1: a closed exchange's symbols are not asked (and the log says so with reason=closed); asked symbols are the file's keys (2222.SR)", "MarketData.openFor(it.next(), at0)" in la and 'reason=closed' in la and "MarketData.symbol(c)" in la)
-check("30b-2: the header says New York's session when US symbols are on the page and it is open, and «مباشر» (not «أسعار متأخرة») while live prices are fresh",
-      'S.t("السوق الأمريكي مفتوح")' in hd and "usShown()" in hd and "MarketData.usCloseAt(now)" in hd and 'S.t("مباشر")' in hd and "MarketData.liveFresh(liveOkAt, now)" in hd)
+check("30b-2: an American stock's line says New York's session, not Tadawul's, and never that the prices are late while live ones are fresh",
+      'S.t("السوق الأمريكي مفتوح")' in hd and '"US".equals(x)' in hd and "MarketData.usCloseAt(now)" in hd and "long made = liveNow() &&" in hd and "MarketRules.late(open" in hd)
 ax = mka.split("private View axis(")[1].split("private static final String[] MONTHS")[0]
 check("30b-3: a US symbol's chart axis shows New York's hours, and its card shows «–» for the open and range while the file's line is the session before's",
       'clock(9, 30)' in ax and 'clock(16, 0)' in ax and "MarketData.staleSession(MarketData.symbol(code), q.t, System.currentTimeMillis())" in sc and "l.c.length > 0 && !\"SA\".equals(exchange(e.getKey())) ? l.c : q.c" in mdt)
 tp = text(ROOT / "src/template.html")
 check("30b-4: «تغيّر الأسهم» as an amount applies to every row, Saudi ones too", "CONFIG.stkChg === 'amount' && !isSA(k)" not in tp and "CONFIG.stkChg === 'amount'\n" in tp)
-check("30b-5: «السوق» has a small row of S&P 500, Nasdaq and Dow, asked live while New York is open", "private View usIndices()" in mka and '{"^GSPC", "^IXIC", "^DJI"}' in mka and "usIndices()" in mka.split("private void market()")[1].split("private View usIndices")[0])
+check("30b-5: the American index is in the moving line and asked live while New York is open (4.4: the S&P 500 alone, as the goal picture has it)", '{"^GSPC", S.n("الأمريكي ٥٠٠"), ""}' in mka and "for (String[] m : LINE) onScreen.add(m[0]);" in mka)
 
 # step 31
 main31 = text(HOME / "MainActivity.java")
@@ -112,7 +112,7 @@ check("31-3 (revised, step 32): the glow takes the focused tile's colour at once
       "glowDrawable.setColors(" in main31 and "if (to != glowColor) setGlow(to);" in main31 and "glowTop" not in main31 and "ValueAnimator" not in main31
       and "if (glow != null && glowAlphaTo != alpha)" in main31 and "if (shadeTo != shade)" in main31)
 check("32-3: the stock card's scroll view keeps its text 12 dp clear of its focus ring", "bodyScroll.setPadding(dp(12), dp(12), dp(12), dp(12));" in sc)
-check("31-4: a live tick that says the same header text draws nothing", "if (!shown.equals(lastHeader))" in mka and "contentEquals(cardNote.getText())" in mka)
+check("31-4: a live tick that says the same draws nothing: neither the moving line, nor the rows, the blocks or the big screen", "if (same) return;" in text(HOME / "MarketTicker.java") and "p.of == was) p.of = data; } else redraw();" in mka and "if (same) { for (Kept p : kept)" in mka and "contentEquals(cardNote.getText())" in mka)
 
 # step 32
 mt = text(HOME / "MatchesActivity.java")
@@ -141,7 +141,7 @@ check("35-1: LiveFeed and LiveProxy are gone, cleartext is for radiojar.com only
       and "127.0.0.1" not in text(ROOT / "android/launcher/src/main/res/xml/network_security_config.xml")
       and 'if (sp.contains("station") && s >= 1) s++;' in text(HOME / "tilawah/Prefs.java")
       and "LiveFeed" not in text(HOME / "tilawah/MusicService.java"))
-check("35-2: the S&P 500 row has 16 and 8 dp between name, price and change and its price is TEXT-coloured (the focus turns it dark on the pill)",
-      "pp.setMarginStart(dp(16));" in mka and "cp.setMarginStart(dp(8));" in mka and 'ltr(text(price(q.p), 16, "Regular", TEXT)), pp' in mka)
+mtk = text(HOME / "MarketTicker.java")
+check("35-2: in the moving line the name, the price and the change stand apart, and the price has the page's own ink", "GAP = 29, INNER = 7" in mtk and "price.setColor(ink.look.text);" in mtk)
 check("35-3: the stock card's «رجوع» is in the actions' row (one footer row, not two) and the chart is 96 dp, so the card fits without scrolling", "List<View> row = new ArrayList<>(made);" in sc and "row.add(back);" in sc)
 sys.exit(1 if failed else 0)

@@ -9,7 +9,7 @@ import java.util.Map;
 /**
  * The name shown for an app: the one the owner's agent gave it on this TV (optimize/dock.sh name), else its own if it
  * has Arabic letters, else the Arabic one from res/values/app_names.xml, else its own. With «اللغة» English the app's own name comes
- * before the Arabic list (YouTube, not يوتيوب); a name the owner's agent gave stays theirs.
+ * before the Arabic list (YouTube, not يوتيوب); a name the owner's agent gave stays theirs. R-1087: the person gives one on «الاسم والأيقونة» too.
  */
 final class AppNames {
     static final int MAX_LEN = 30;
@@ -43,6 +43,7 @@ final class AppNames {
         String pkg = ri.activityInfo.packageName;
         if (SAVER.equals(pkg)) return S.t("شاشة تلفزيونك");
         if (c.getPackageName().equals(pkg)) return S.t("تلفزيونك");
+        if (OwnArt.is(pkg)) return OwnArt.NAME;   // R-1063: the beta too
         if (!hasArabic(own)) return own;
         String key = pkg + "/" + ri.activityInfo.name;
         String en;
@@ -90,6 +91,19 @@ final class AppNames {
         StringBuilder b = new StringBuilder();
         for (Map.Entry<String, String> e : m.entrySet()) b.append(e.getKey()).append('|').append(e.getValue()).append('\n');
         Dock.prefs(c).edit().putString("names", b.toString()).apply();
+    }
+
+    /**
+     * R-1087: the name the person wrote for an app, any letters; empty takes it away and the app's usual one is back. False: it cannot be kept
+     * (InputNames.clean at MAX_LEN; or it holds a web address, which would keep every name out of the backup).
+     */
+    static boolean put(Context c, String pkg, String raw) {
+        String name = InputNames.clean(raw, MAX_LEN);
+        if (name == null || name.contains("://")) return false;
+        Map<String, String> m = given(c);
+        if (name.isEmpty()) m.remove(pkg); else m.put(pkg, name);
+        save(c, m);
+        return true;
     }
 
     /** A name the agent may set: Arabic letters, one line, at most MAX_LEN characters, no separators. */

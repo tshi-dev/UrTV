@@ -22,7 +22,7 @@ def check(name, ok, detail=""):
 
 def src(n): return (HOME / n).read_text(encoding="utf-8")
 main, center, text, speed, policy = src("MainActivity.java"), src("ControlCenter.java"), src("ControlText.java"), src("SpeedTest.java"), src("ParentalPolicy.java")
-keys = src("RemoteKeys.java")
+keys, shape = src("RemoteKeys.java"), src("ControlShape.java")
 manifest = (ROOT / "android/launcher/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
 
 # ---- the wiring
@@ -45,26 +45,33 @@ check("our settings (the screensaver app's SettingsActivity) open through «قف
       'tile("settings", S.t("الإعدادات")' in center and 'S.t("الألعاب والمباريات والإعدادات")' not in center and "ParentalPolicy.OUR_SETTINGS, null" in main and 'SAVER_PKG + ".SettingsActivity"' in main
       and "case OUR_SETTINGS:" in policy and "t.add(OWN_SETTINGS)" in policy.split("case OUR_SETTINGS:")[1][:200]
       and center.index("if (host.saverInstalled())") < center.index('tile("settings", S.t("الإعدادات")') < center.index('"tv", S.t("إعدادات الجهاز")'))   # 4.4 beta 4: the TV's own settings tile is «إعدادات الجهاز» (the findability review)
-check("the side panel: 560 px of 1920 wide inside the 5 % safe area, a clear full-screen popup it slides across in the one motion (Motion: 200 ms, couch-tv's curve; a fade with «الوضع الخفيف»), a press outside closes it, what does not fit scrolls",
-      "PANEL_W = 560f / 1920f, SAFE = 0.05f" in center and "SLIDE_MS = (int) Motion.MS" in center and "new PopupWindow(root, W, H, true)" in center and "root.setOnClickListener(v -> dismiss());" in center
-      and "panel.animate().translationX(0).setDuration(SLIDE_MS).setInterpolator(Motion.ease())" in center and "final boolean fade = wideNow || Ram.low(anchor.getContext());" in center and "Dir.start() | Gravity.TOP" in center
-      and "new ScrollView(act)" in center and "ControlLayout" not in center and not (HOME / "ControlLayout.java").exists())
-check("four round toggles on top (Bluetooth, mirroring, the sleep timer, «أطفئ الآن»), then rows with a short value each (network, sound, speed, the TV's settings, ours); ellipsized one-line values",
-      'TOGGLES = {"bluetooth", "mirror", "sleep", "off"}' in center and 'ROWS = {"net", "sound", "speed", "games", "city", "adhan", "tv", "restart", "apps", "saver", "black"}' in center and "GradientDrawable.OVAL" in center
-      and "t.setSingleLine(true);" in center and "TruncateAt.END" in center and "ControlText.networkDetail" not in center)
+check("one page (4.4, the owner's yes of 26 Dec 2026): the whole screen over the home's own photo, everything in its place at once, no list that scrolls; it comes in with a short fade and a small rise in the one motion (Motion: 200 ms), with «الوضع الخفيف» the fade alone; a press beside the blocks closes it",
+      "OPEN_MS = (int) Motion.MS" in center and "new PopupWindow(root, W, H, true)" in center and "root.setOnClickListener(v -> dismiss());" in center
+      and "photo = host.photo();" in center and "root.addView(new Behind(act, photo, l)" in center and "@Override public Bitmap photo() { return shownPhoto(); }" in main
+      and "in.animate().alpha(1f).translationY(0f).setDuration(OPEN_MS).setInterpolator(Motion.ease())" in center and "final boolean fade = Ram.low(anchor.getContext());" in center and "if (!fade) in.setTranslationY(px(RISE));" in center
+      and "ScrollView" not in center and "setScrollY" not in center and center.count("Bitmap.create") == 1 and "Bitmap.createBitmap(ControlTint.larger(" in center and "ControlLayout" not in center and not (HOME / "ControlLayout.java").exists())
+check("four large blocks (the games with their controller, the matches, the screensaver, the settings) and one line of eight round ones under them, each with its line (ControlShape); what there is no place for is on the second page",
+      'BIG = {"games", "matches", "saver", "settings"}' in shape and 'SMALL = {"net", "sound", "bluetooth", "sleep", "speed", "city", "tv", "off", "adhan", "mirror", "restart", "apps"}' in shape and "LARGE = 4, PLACES = 8, ROUNDS = 8;" in shape
+      and "new GamesMark(" in center
+      and 'S.t("المزيد"), () -> showMore(null)' in center and "TruncateAt.END" in center and "decodeResource" not in center and "ControlText.networkDetail" not in center)
 check("the focus: a solid fill in the look's colours with its ink, coming in over the one motion (Motion: 200 ms, couch-tv's curve)",
-      "FOCUS_MS = (int) Motion.MS" in center and "anim.setInterpolator(Motion.ease());" in center and "ValueAnimator.ofArgb(shown, target)" in center and "anim.setDuration(FOCUS_MS)" in center and "int target = f ? FOCUSED : " in center and "ON_SUB" in center)
-check("«تخصيص»: a tick per item, the arrows move a row (Left/Right by the reading direction), at most eight rows, «إعادة الضبط» (the defaults), «تم»; Back goes back to the panel's main view; kept on this TV",
-      "MAX_ROWS = 10" in center and "tickedRows(now) >= MAX_ROWS" in center and "KeyEvent.KEYCODE_DPAD_RIGHT : KeyEvent.KEYCODE_DPAD_LEFT" in center and "private void reset()" in center
-      and 'getSharedPreferences("control"' in center and "if (code == KeyEvent.KEYCODE_BACK) { if (e.getAction() == KeyEvent.ACTION_UP) showMain(); return true; }" in center
-      and all(f'"{w}"' in center for w in ("تخصيص", "تم", "إعادة الضبط", "اختر ما يظهر ورتّبه بالأسهم")))
-check("«شاشة التوقف» is unticked until asked for (its pill is on the home); a toggle or a row that does not exist on this TV is not in the list",
-      'DEFAULT_OFF = {"saver", "apps"}' in center and "for (String k : TOGGLES) { Item it = find(k); if (it != null) out.add(it); }" in center)
+      "FOCUS_MS = (int) Motion.MS" in center and "anim.setInterpolator(Motion.ease());" in center and "ValueAnimator.ofArgb(shown == 0 ? target & 0x00FFFFFF : shown, target == 0 ? shown & 0x00FFFFFF : target)" in center and "anim.setDuration(FOCUS_MS)" in center and "int target = f ? FOCUSED : " in center and "ON_SUB" in center)
+check("a long press on a block: «انقل» (the arrows change its place with its neighbour's, OK or Back when done), «أخفِ» (never the settings), its own shortcut first; on the second page «حطّه في الصفحة الأولى», a hidden one comes back with OK, «رجّع الترتيب الأصلي»; Back ends what is open first; kept on this TV",
+      "setOnLongClickListener(v -> { openMenu(this); return true; })" in center and "S.tv(AppOptions.MOVE)" in center and 'if (!key.equals("settings")) rows.add(new Object[] {R.drawable.ic_hide, S.tv(AppOptions.HIDE)' in center
+      and "code == Dir.forwardKey() ? ControlShape.AFTER : ControlShape.BEFORE" in center and "private void reset()" in center and 'getSharedPreferences("control"' in center
+      and "if (menu != null) { closeMenu(); return true; }" in center and "if (moving != null) { endMove(); return true; }" in center and 'if (more) { showMain("more"); return true; }' in center
+      and "if (kind == AWAY) bringBack(item.key)" in center and all(f'"{w}"' in center for w in ("حطّه في الصفحة الأولى", "رجّعه", "رجّع الترتيب الأصلي", "ضغطة طويلة على أي مربع تغيّر مكانه أو تخفيه")))
+check("an older version's arrangement is read, never written over: the page keeps its own order in «blocks», and «rows» and «layout» (the old order, wide or tall) are not touched",
+      'ControlShape.order(prefs().getString("blocks", ""), prefs().getString("rows", ""))' in center and 'ControlShape.hidden(prefs().getString("blocks", ""), prefs().getString("off", ""))' in center
+      and 'putString("blocks"' in center and 'putString("rows"' not in center and '"layout"' not in center and 'remove("' not in center.split("private void save(")[1].split("private void reset()")[0]
+      and 'keys("s", "blocks rows off known layout")' in src("BackupRule.java"))
+check("a block that does not exist on this TV has no place: the page is laid from the ones that are here",
+      "ControlShape.bigs(order(), hidden(), here())" in center and "ControlShape.first(order(), hidden(), here())" in center and "for (Item it : items) out.add(it.key);" in center)
 check("the Wi-Fi status is next to the greeting (a small icon on its line, no focus, no press), not in the quick-button bar",
       "greetRow.addView(netIcon, sideLlp(dp(NET_ICON), dp(NET_ICON), dp(8), 0, 0, 0));" in main and "NET_ICON = 22" in main and "right.member(netIcon)" not in main
       and "right.addView(netIcon" not in main and "int ink = online ? palette().soft : NET_OFFLINE;" in main and "netIcon.setColorFilter(ink);" in main and "setFocusable" not in main.split("netIcon = new ImageView(this);")[1].split("left.addView(greetRow")[0])
-check("the panel opens on the tile used last while the home is in front (the first tile of the reading order otherwise), and it is forgotten when the home comes back",
-      "lastKey = item.key" in center and "item.key.equals(lastKey)" in center and "private void focusStart(" in center and "void forgetLast()" in center
+check("the page opens on the block used last while the home is in front (the matches otherwise, R-1072), and it is forgotten when the home comes back",
+      "lastKey = item.key" in center and "String on = start != null ? start : lastKey;" in center and "private void focus(String on)" in center and "void forgetLast()" in center
       and "control.forgetLast()" in main.split("protected void onResume()")[1].split("\n    }\n")[0]
       and "control.forgetLast()" in main.split("protected void onNewIntent")[1].split("\n    }\n")[0])
 check("«حرّر الذاكرة» is gone: no tile, no kill call, no permission (Android 14 gives a normal app nothing useful to do there)",
@@ -84,10 +91,10 @@ check("kids mode: no pill and no panel (the row's own check, and the panel close
 check("the pill follows the row's walk: it is in `pills` and in the row's children together, at the same place",
       "pills.add(at, centerPill);" in main and "pillRow.addView(centerPill, at + 1," in main)
 check("the home closing or coming back closes the panel (its test stops with it)", main.count("control.dismiss()") >= 3 and "speed.cancel()" in center.split("setOnDismissListener")[1])
-check("the panel is for the remote: no touch handling beyond the press outside it", "setOnTouchListener" not in center and "root.setOnClickListener(v -> dismiss());" in center and "panel.setClickable(true);" in center)
-check("RTL: the panel sits at the start edge (right in Arabic, left in English), its own direction is set (Dir), and the toggles walk right to left with explicit focus (English mirrored)",
-      "root.setLayoutDirection(Dir.layout());" in center and "int before = i == 0 ? c.getId() : toggleCells.get(i - 1).getId()" in center
-      and "c.setNextFocusRightId(Dir.rtl() ? before : after);" in center and "c.setNextFocusLeftId(Dir.rtl() ? after : before);" in center and "plp.setMarginStart(margin);" in center)
+check("the page is for the remote: no touch handling beyond the press outside it", "setOnTouchListener" not in center and "root.setOnClickListener(v -> dismiss());" in center)
+check("RTL: the page is laid from the start edge (right in Arabic, left in English), its own direction is set (Dir), and the arrows walk by the reading direction with explicit focus (English mirrored)",
+      "root.setLayoutDirection(Dir.layout());" in center and "Dir.start() | Gravity.TOP" in center and "lp.setMarginStart(px(start));" in center
+      and "c.setNextFocusRightId(Dir.rtl() ? before : after);" in center and "c.setNextFocusLeftId(Dir.rtl() ? after : before);" in center)
 check("focus goes back to the pill when it closes, and a tile has it when it opens", "anchor.requestFocus()" in center and "focusFirst.requestFocus()" in center)
 
 check("TCL G07: a return within 3.5 s of the sound screen opening is read as its crash; the row then opens the TV's general settings for good (no crash loop)",
@@ -127,7 +134,7 @@ check("the tile is there only when one resolves, opens it behind the TV's settin
       "final Intent bluetooth = bluetoothIntent();" in center and "if (bluetooth != null)" in center
       and "pm.resolveActivity(new Intent(a), 0) != null" in center
       and "host.launchFirstGuarded(ParentalPolicy.PILL_TV_SETTINGS, bluetoothTries(), ControlText.BLUETOOTH)" in center
-      and 'BLUETOOTH = S.n("البلوتوث")' in text and 'BLUETOOTH_HINT = S.n("الريموت والملحقات")' in text
+      and 'BLUETOOTH = S.n("بلوتوث")' in text and 'BLUETOOTH_HINT = S.n("سماعة وريموت")' in text
       and (ROOT / "android/launcher/src/main/res/drawable/ic_bluetooth.xml").exists())
 # R-563 (report 837: the tile opened nothing): an answer that resolves but will not start (not exported, no CATEGORY_DEFAULT) threw inside launch() and was
 # swallowed; OK now tries each Bluetooth action that resolves, then the TV's settings (the cases: bluetoothtries in tests/control_center_cases.tsv)
@@ -139,16 +146,16 @@ check("R-563: OK on «البلوتوث» tries each Bluetooth screen that resolv
       and "guarded(path, packageOf(tries.get(0)), name, () -> { for (Intent i : tries) if (launch(i)) return; });" in lfg
       and "} catch (RuntimeException e) {\n            return false;" in main[main.find("private boolean launch(Intent i) {"):][:400], lfg)
 apps_block = text[text.index("static final String[] APPS_ACTIONS = {"):text.index("};", text.index("static final String[] APPS_ACTIONS = {"))]
-check("PR #18 «إدارة التطبيقات»: the apps actions in order, each in the manifest's <queries>, the tile only when one resolves, behind the TV settings' lock, unticked by default and for anyone who saved the editor before it existed",
+check("PR #18 «إدارة التطبيقات»: the apps actions in order, each in the manifest's <queries>, the block only when one resolves, behind the TV settings' lock, the last one of the second page",
       re.findall(r'"([A-Za-z0-9_.]+)"', apps_block) == ["android.settings.MANAGE_ALL_APPLICATIONS_SETTINGS", "android.settings.MANAGE_APPLICATIONS_SETTINGS", "android.settings.APPLICATION_SETTINGS"]
       and all(f'<action android:name="{a}" />' in manifest.split("<queries>")[1].split("</queries>")[0] for a in re.findall(r'"([A-Za-z0-9_.]+)"', apps_block))
       and "final Intent apps = appsIntent();" in center and "if (apps != null)" in center and "host.launchGuarded(ParentalPolicy.PILL_TV_SETTINGS, apps, ControlText.APPS)" in center
-      and 'DEFAULT_OFF = {"saver", "apps"}' in center and 'LATE_OFF = {"apps", "restart"}' in center and 'putString("known"' in center)
+      and '"mirror", "restart", "apps"};' in shape and 'LATE_OFF = {"apps", "restart"}' in center and 'putString("known"' in center)
 check("Wi-Fi and Bluetooth side by side, first (docs/UX-REVIEW.md): the network tile, then Bluetooth, then the rest",
       center.index('tile("net"') < center.index('tile("bluetooth"') < center.index('tile("sound"') < center.index('tile("speed"')
       < center.index('tile("sleep"') < center.index('tile("off"') < center.index('tile("mirror"') < center.index('tile("saver"'))
-check("at most seventeen tiles: «إعادة التشغيل» (PR #65, only while the add-on is on), «الإعدادات» (4.4 beta 4), «إدارة التطبيقات» (PR #18, unticked until asked for), sleep, off, network, speed, sound, «الأذان والإقامة» (4.3.3), mirroring, Bluetooth, screensaver, the city, the games, the build line, the TV's settings, and (4.4 #62, only while something plays) the black screen",
-      len(re.findall(r'tile\("[a-z]+"', center)) == 17, re.findall(r'tile\("[a-z]+"', center))
+check("eighteen things at most: «المباريات» (4.4, the one page), «إعادة التشغيل» (PR #65, only while the add-on is on), «الإعدادات» (4.4 beta 4), «إدارة التطبيقات» (PR #18), sleep, off, network, speed, sound, «الأذان والإقامة» (4.3.3), mirroring, Bluetooth, screensaver, the city, the games, the build line, the TV's settings, and (4.4 #62, only while something plays) the black screen",
+      len(re.findall(r'tile\("[a-z]+"', center)) == 18, re.findall(r'tile\("[a-z]+"', center))
 # ---- no traffic before OK
 check("the only network code is the speed test's, and it is started by the tile's OK on a worker thread",
       "new SpeedTest()" in center and "HttpURLConnection" not in center and "new Thread(" in center.split("private void speedTest")[1]
@@ -173,25 +180,24 @@ check("4.3.3 «الأذان والإقامة»: the next prayer and its iqama fr
       "final long[] times = host.adhanTimes();" in center and "ControlText.nextPrayer(times, System.currentTimeMillis())" in center and "AdhanPreview.play(act, sa.urtv.home.tilawah.AdhanPreview.prayerOf(next))" in center
       and "public static final int SECONDS = 15;" in prev and "MusicService.adhan(app, v, Adhan.name(v), SECONDS, prayer)" in prev and "p.playFor(app, prayer)" in prev and "\"adhan-preview\").start();" in prev   # 4.4 (QA-8): picked on a thread
       and "DayParts.now(MainActivity.this, lastCfg.placeFragment(), lastCfg.placeTicket())" in main)
-check("PR #65 «إعادة التشغيل»: the TV's own power menu through the add-on (an app cannot restart Android), only while its service is on, asked off the UI thread; no menu: a line about the remote's power key; unticked for anyone who saved the editor before it",
-      center.split('tile("restart"')[0].rstrip().endswith("if (Extras.enabled())") and 'LATE_OFF = {"apps", "restart"}' in center and 'DEFAULT_OFF = {"saver", "apps"}' in center
-      and "new Thread(() -> {\n            if (Extras.powerMenu()) return;" in center and "Toast.LENGTH_LONG" in center.split("private void powerMenu()")[1].split("private int dp(")[0]
+check("PR #65 «إعادة التشغيل»: the TV's own power menu through the add-on (an app cannot restart Android), only while its service is on, asked off the UI thread; no menu: a line about the remote's power key; on the second page",
+      center.split('tile("restart"')[0].rstrip().endswith("if (Extras.enabled())") and 'LATE_OFF = {"apps", "restart"}' in center and '"mirror", "restart", "apps"};' in shape
+      and "new Thread(() -> {\n            if (Extras.powerMenu()) return;" in center and "Toast.LENGTH_LONG" in center.split("private void powerMenu()")[1]
       and "call(ExtrasWords.POWER_MENU, null, null)" in src("Extras.java") and "performGlobalAction(GLOBAL_ACTION_POWER_DIALOG)" in (ROOT / "android/extras/src/main/java/sa/urtv/home/ExtrasA11yService.java").read_text(encoding="utf-8")
       and "case ExtrasWords.POWER_MENU:" in (ROOT / "android/extras/src/main/java/sa/urtv/home/ExtrasCallProvider.java").read_text(encoding="utf-8") and "permission.REBOOT" not in manifest)
 no_javac = not shutil.which("javac")
 if no_javac:
     print("SKIP control center logic: no javac here")
-# ---- 4.4 review F4: the black screen and the adhan row are not cut by the cap
-check("the default rows (8 + adhan is among them, saver and apps off) and the black screen all fit: the cap is ten and «شاشة سوداء» is never counted or cut by it",
-      "MAX_ROWS = 10" in center and 'shown >= MAX_ROWS && !it.key.equals("black")' in center and 'if (!fixed && !it.key.equals("black")) shown++;' in center
-      and len([k for k in re.search(r'ROWS = \{([^}]*)\}', center).group(1).replace('"','').split(",") if k.strip() not in ("saver", "apps")]) <= 10)
+# ---- 4.4 review F4: the black screen and the adhan are not cut by any cap
+check("what matters now is beside the title and never on a second page: the update's line, then «شاشة سوداء» while something plays, then the adhan in its last hour (unless the first page has it, or it was hidden); two at most, so the first two are never cut",
+      'for (String k : new String[] {"update", "black", "adhan"})' in center and "now.size() == 2" in center
+      and 'k.equals("adhan") && (!ControlShape.adhanNear(adhanAt, System.currentTimeMillis()) || first.contains(k) || hidden().contains(k))' in center
+      and '"black"' not in shape.split("SMALL = ")[1].split(";")[0] and '"update"' not in shape)
 
 # ---- 4.4 beta 4 (the tester, build 654: in «كنبة» the settings were not found from the home; «تلفزيونك» was not read as them)
-check("«الإعدادات» is the panel's first row on every TV (after the build line only): never one of the person's rows, never unticked or cut by the cap, OK opens our settings screen itself",
-      'tile("settings", S.t("الإعدادات"), S.t("كل الخيارات"), R.drawable.ic_settings, () -> { dismiss(); host.openSettings(); });' in center
-      and '"settings"' not in re.search(r'ROWS = \{([^}]*)\}', center).group(1) and '"settings"' not in re.search(r'DEFAULT_OFF = \{([^}]*)\}', center).group(1)
-      and 'boolean fixed = it.key.equals("update") || it.key.equals("settings");' in center
-      and center.index('if (setRow != null) shownRows.add(0, setRow);') < center.index('if (updRow != null) shownRows.add(0, updRow);')
+check("«الإعدادات» is one of the four large blocks on every TV: it can be moved, never hidden, and OK opens our settings screen itself",
+      'tile("settings", S.t("الإعدادات"), S.t("كل الخيارات"), R.drawable.ic_settings, () -> { dismiss(); host.openSettings(); })' in center
+      and 'BIG = {"games", "matches", "saver", "settings"}' in shape and 'out.remove("settings");' in shape and 'if (!key.equals("settings")) rows.add(new Object[] {R.drawable.ic_hide' in center
       and "void openSettings();" in center and "@Override public void openSettings() { openSettingsScreen(); }" in main
       and 'SAVER_PKG + ".SettingsActivity"' in main.split("private void openSettingsScreen()")[1].split("\n    }\n")[0]
       and "guarded(ParentalPolicy.OUR_SETTINGS" in main.split("private void openSettingsScreen()")[1].split("\n    }\n")[0])
@@ -201,13 +207,16 @@ check("from the home «مركز التحكم» is near: ▲ from the apps row, a
       and main.count("View last = lastFocusedId == View.NO_ID || !keyedSinceHome ? null : findViewById(lastFocusedId);") == 3   # the third: offScroll, the page itself never keeps the focus in «كنبة»
       and "if (e.getAction() == KeyEvent.ACTION_DOWN) keyedSinceHome = true;" in main)
 # ---- 4.3.1: ours before the TV's, the city beside it; a saved old default order follows the new one
-check("«إعدادات تلفزيونك» comes before the TV's «الإعدادات» by default, «المدينة» right after it; the old default order saved by the editor counts as never reordered",
-      center.index('"speed", "games", "city", "adhan", "tv"') > 0 and 'OLD_DEFAULT = "net,sound,speed,tv,ours,saver"' in center and 'if (v.equals(OLD_DEFAULT)) v = "";' in center
-      and center.index('tile("city"') < center.index('tile("games"') < center.index('tile("tv"') and 'tile("ours"' not in center and "host.openCity()" in center)
+check("the city is beside the TV's own settings; the old default order saved by the editor counts as never reordered",
+      '"speed", "city", "tv", "off"' in shape and 'OLD_DEFAULT = "net,sound,speed,tv,ours,saver"' in shape and "if (OLD_DEFAULT.equals(rows) || sorted(theirs)) return out;" in shape
+      and 'tile("ours"' not in center and "host.openCity()" in center and "host.city()" in center)
 # ---- 4.3.1: «تلفزيونك» (the hub) and the build line
 check("«تلفزيونك» opens the screensaver app's hub (the games one press away), «الألعاب» opens its window, an old screensaver without the hub gets its settings, and the build line comes first",
       'YourTvHubActivity"' in main and 'hub.putExtra("open", window)' in main and 'openOurSettings(false, "games")' in main and "host.openGames()" in center and "host.openUpdate()" in center
-      and "shownRows.add(0, updRow)" in center and "VersionMismatchRule.which(BuildConfig.VERSION_CODE, saverBuild())" in main)
+      and 'new String[] {"update", "black", "adhan"}' in center and "VersionMismatchRule.which(BuildConfig.VERSION_CODE, saverBuild())" in main)
+check("«المباريات» opens our own page behind the lock its button on the home has; its line names a game only from the list the home already has (KickoffStore: a local read, nothing asked), and only one of this evening",
+      'launchGuarded(ParentalPolicy.WIDGET_MATCHES, new Intent(MainActivity.this, MatchesActivity.class), "المباريات")' in main and "host.openMatches()" in center
+      and "KickoffStore.games(act)" in center and "ControlText.today(at, now" in center and 'S.t("الجدول والنتائج")' in center and "nextmatch" not in center and "getContentResolver" not in center)
 check("the hub opens a window on the extra", 'getStringExtra("open")' in (ROOT / "android/app/src/main/java/sa/urtv/screensaver/YourTvHubActivity.java").read_text(encoding="utf-8"))
 if no_javac:
     sys.exit(1 if failed else 0)   # 4.3.3: the logic below used to be skipped always (this exit stood outside the if)
@@ -229,28 +238,20 @@ with tempfile.TemporaryDirectory() as tmp:
         check("speed test: " + l.split(" ", 1)[1], l.startswith("ok "))
     check("speed test run ended well", r.returncode == 0, r.stderr[-300:])
 cc = (ROOT / "android/launcher/src/main/java/sa/urtv/home/ControlCenter.java").read_text(encoding="utf-8")
-check("Back inside «تخصيص» goes back to the panel's list, not out of it (the popup's own decor takes Back first, so dismiss() is overridden), «تخصيص» opens at the top with its own focus key, titles shrink before they are cut",
-      "pw = new PopupWindow(root, W, H, true) {" in cc and "if (customising && !closeNow && body != null) { backFromCustom = true; showMain(); return; }" in cc
-      and "void dismiss() { if (pw != null) { closeNow = true;" in cc and "custom.setOnClickListener(v -> { customKey = null; showCustom(); });" in cc and "c.item.key.equals(customKey)" in cc
-      and "scroller.scrollTo(0, 0)" in cc and cc.count("setAutoSizeTextTypeUniformWithConfiguration(11, 16, 1, TypedValue.COMPLEX_UNIT_SP)") == 2 and "PANEL_W * 0.30f" in cc)
-check("R-780: the line at a row's end is whole at every letter size: more lines, smaller letters after that, never dots while it can still shrink; the panel's own title shrinks beside «تخصيص» too",
-      "if (act.getResources().getConfiguration().fontScale > 1.15f) { value.setSingleLine(false)" not in cc and "value.setMaxLines(3);\n            value.setAutoSizeTextTypeUniformWithConfiguration(VALUE_MIN_SP, VALUE_SP, 1, TypedValue.COMPLEX_UNIT_SP);" in cc and "VALUE_SP = 13, VALUE_MIN_SP = 9;" in cc
-      and "title.setAutoSizeTextTypeUniformWithConfiguration(15, 22, 1, TypedValue.COMPLEX_UNIT_SP);" in cc and "fits(title);" in cc)
-setv = cc.split("void setValue(String v) {")[1].split("\n        }\n")[0]
-check("R-797: a new text in an open panel starts from the full letter size (after a long name that shrank them, a short one stayed small)",
-      setv.index("AUTO_SIZE_TEXT_TYPE_NONE") < setv.index("setTextSize(VALUE_SP)") < setv.index("setText(v)") < setv.index("setAutoSizeTextTypeUniformWithConfiguration(VALUE_MIN_SP, VALUE_SP,"))
-check("R-837: the value's box is measured for the new text in full letters, never the box of the text before it, up to all the room the title leaves; no text of the two rows has dots of its own",
-      "if (valueView.getParent() != null) valueView.setLayoutParams(room(valueView, v));" in setv and "addView(value, room(value, item.value));" in cc
-      and "full.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, VALUE_SP," in cc and "Math.min(t.getMaxWidth(), (int) Math.ceil(full.measureText(v)) + 2), -1)" in cc
-      and "value.setMaxWidth(Math.max(left, " in cc and 'S.t("جاري القياس")' in cc and "…" not in text.split("static String outputLabel(")[1].split("private static boolean hasSpeaker")[0])
-check("R-838, R-968: the panel has no border at all (what stood behind its edge, the tvOS look's weather card, showed in it as a line), and no line between its rows",
-      "bg.setStroke(" not in cc and not re.search(r"\bLINE\b", cc) and cc.count(".setStroke(") == 3)
+check("Back inside a menu, a move or the second page goes back to the page, not out of it (the popup's own decor takes Back first, so dismiss() is overridden); every other close is a real one",
+      "pw = new PopupWindow(root, W, H, true) {" in cc and "if (!closeNow && page != null && back()) return;" in cc and "void dismiss() { if (pw != null) { closeNow = true;" in cc)
+check("R-780: a block's line is whole at every letter size: smaller letters, then a second line, never dots while it can still shrink; the title and the names shrink before they are cut too",
+      "if (widest > w) continue;" in cc and "if (l.getLineCount() <= lines && tall <= h) return at;" in cc and "if (tall <= h) return at;" in cc and "int size = kind == HEAD ? 24 : round ? 26 : 30, least = kind == LARGE ? 20 : 17;" in cc and "fit(t, title, 68, 38," in cc and "fit(name, item.name, size, least, valueW, px(room), 1)" in cc)
+say = cc.split("void say(String v) {")[1].split("\n        }\n")[0]
+check("R-797: a new text in an open page starts from the full letter size (after a long name that shrank them, a short one stayed small)",
+      "if (cell != null) cell.say(v);" in cc.split("void setValue(String v) {")[1].split("\n        }\n")[0] and "fit(value, s, size, least, valueW, valueH," in say and "float from = px(size) * fs," in cc and "for (float at = from; at >= to;" in cc and "setAutoSizeText" not in cc)
+check("R-837: a value's letters are worked out for the new text in the block's own room, never in the box of the text before it",
+      "valueW = px(w - start - end);" in cc and "valueH = px(room) - nameH - px(8);" in cc and "value.getWidth()" not in cc
+      and 'S.t("جاري القياس")' in cc and "…" not in text.split("static String outputLabel(")[1].split("private static boolean hasSpeaker")[0])
+check("R-838, R-968: no border and no line anywhere on the page (R-1078: «رملي» has a solid focus here as every look)",
+      ".setStroke(" not in cc and "fill.ring(" not in cc and "else if (l.light && l.ring != 0) { FOCUSED = l.text;" in cc and not re.search(r"\bLINE\b", cc))
 main_src = (ROOT / "android/launcher/src/main/java/sa/urtv/home/MainActivity.java").read_text(encoding="utf-8")
 check("the tray's scroll does no avoidable work per step: the name row's fade starts only when it changes, the Wi-Fi mark is touched only when it changes",
       "if (nameShown != inBar || (!inBar && nameRow.getAlpha() > 0f && !nameHiding)) {" in main_src and "if (netShown == (online ? 1 : 0) && netInk == ink) return;" in main_src)
 
-# ---- 4.3.1: ours before the TV's, the city beside it; a saved old default order follows the new one
-check("«إعدادات تلفزيونك» comes before the TV's «الإعدادات» by default, «المدينة» right after it; the old default order saved by the editor counts as never reordered",
-      center.index('"speed", "games", "city", "adhan", "tv"') > 0 and 'OLD_DEFAULT = "net,sound,speed,tv,ours,saver"' in center and 'if (v.equals(OLD_DEFAULT)) v = "";' in center
-      and center.index('tile("city"') < center.index('tile("games"') < center.index('tile("tv"') and 'tile("ours"' not in center and "host.openCity()" in center)
 sys.exit(1 if failed else 0)

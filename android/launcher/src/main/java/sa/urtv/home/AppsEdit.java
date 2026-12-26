@@ -136,7 +136,7 @@ final class AppsEdit {
                 at -= cols;
                 return MOVED;
             }
-            if (favourites + toFavourites.size() >= favouritesMax) return FAVOURITES_FULL;
+            if (!GamesTile.is(order.get(at)) && favourites + toFavourites.size() - (toFavourites.contains(GamesTile.PKG) ? 1 : 0) >= favouritesMax) return FAVOURITES_FULL;   // R-1076: «الألعاب» stands beside the ten
             toFavourites.add(order.remove(at));
             before = null;
             moved = true;

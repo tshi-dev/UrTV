@@ -210,6 +210,19 @@ Changes: rewritten in Java for the UrTV home; UrTV's own backdrop (GlassSource),
 to left; every render and file read off the main thread. Each adapted file keeps the copyright lines and the license notice at its top and
 says what was changed. No image, logo or photo of tvOS Launcher is used or bundled.
 
+## Roboto (the word on SmartTube's tile)
+
+The word SmartTube on its tile (`android/launcher/src/main/res/drawable/own_word.xml`) is drawn from the outlines of Roboto Condensed Bold
+(https://github.com/googlefonts/roboto), Copyright 2011 Google Inc., under the Apache License, Version 2.0 (`docs/licenses/Apache-2.0.txt`).
+Changed by UrTV: nine letters as one path, set a little closer; the font itself is not bundled. The red screen beside it
+(`own_mark.xml`) is our own drawing. SmartTube is its author's name (https://github.com/yuliskov/SmartTube), shown only to launch the person's own installed app.
+
+## Material Icons (the small icons of the pages)
+
+The icons whose file says «Material Icons» at its top (`android/*/src/main/res/drawable/ic_*.xml`, the game controller of «الألعاب», `ic_games.xml`, among
+them) are by Google (https://github.com/google/material-design-icons), under the Apache License, Version 2.0 (`docs/licenses/Apache-2.0.txt`).
+Used as they are, as vector drawables in the app's own colours.
+
 ## GeoNames and Wikidata (the offline city search)
 
 `android/app/src/main/assets/cities-more.txt` (the places the settings' city search and `saver.sh city` find without the internet, built by

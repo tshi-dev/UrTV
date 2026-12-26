@@ -11,16 +11,34 @@ public final class BackupRun {
 
     static void put(String k, Object v) { out.append(k).append(" = ").append(String.valueOf(v).replace("\n", "\\n")).append('\n'); }
 
+    /** R-1088: the pictures of apps: by package, only what reads as a picture's text; one that did not fit is not in the file and is not said to be none */
+    static void icons() {
+        String pic = new String(new char[9000]).replace('\0', 'A') + "_-9", big = new String(new char[BackupRule.MAX_ICON + 1]).replace('\0', 'A');
+        Map<String, Map<String, ?>> all = new LinkedHashMap<>();
+        all.put(BackupRule.HOME, map("names", "com.a.tv|أفلام\n"));
+        all.put(BackupRule.ICONS, map("com.a.tv", pic, "com.b_1.tv", pic, "bad key/..", pic, "com.c", "<svg>", "com.d", big));
+        BackupRule.Read r = BackupRule.decode(BackupRule.encode(all, "", ""));
+        put("icons_read", r.values.get(BackupRule.ICONS).keySet() + " " + pic.equals(r.values.get(BackupRule.ICONS).get("com.a.tv")) + " " + r.values.get(BackupRule.HOME).get("names") + " " + r.unset.containsKey(BackupRule.ICONS));
+        all.put(BackupRule.ICONS, map("com.a.tv", pic));
+        r = BackupRule.decode(BackupRule.encode(all, "", ""));
+        Map<String, Map<String, ?>> here = new LinkedHashMap<>();
+        here.put(BackupRule.HOME, map());
+        here.put(BackupRule.ICONS, map("com.a.tv", pic.replace('A', 'B'), "com.z", pic));
+        Map<String, Object> w = BackupRule.toWrite(BackupRule.changes(here, r), BackupRule.ICONS);
+        put("icons_back", pic.equals(w.get("com.a.tv")) + " " + w.keySet() + " " + (w.get("com.z") == null) + " " + BackupRule.summary(BackupRule.changes(here, r), true));
+    }
+
     /** the sections added later: «مركز التحكم», the duas, the games, the taught buttons, the reciter and station, the phone message */
     static void later(Map<String, Map<String, ?>> old) {
         Map<String, Map<String, ?>> all = new LinkedHashMap<>();
         all.put(BackupRule.HOME, map("phone_message", false, "phone_message_over_apps", false));
         all.put(BackupRule.ADHAN, map("reciter", "afasy", "station", 3, "station_order", 2, "surah", 18));
-        all.put(BackupRule.CONTROL, map("rows", "games,net", "off", "speed", "known", "apps", "layout", "tall", "sound_t", 5L));
+        all.put(BackupRule.CONTROL, map("blocks", "net,games", "rows", "games,net", "off", "speed", "known", "apps", "layout", "tall", "sound_t", 5L));
         String duas = "[{\"id\":1,\"name\":\"" + new String(new char[9000]).replace('\0', 'x') + "\"}]";
         all.put(BackupRule.DUAS, map("items", duas));
         all.put(BackupRule.GAMES, map("sound", false, "night", 1, "chips_missing-word", "a=1", "packMode_quiz-a", 1, "names_teams", "x"));
         all.put(BackupRule.TAUGHT, map("model", "TCL A", "keys", "190:55=@settings", "names", "190:55=#1"));
+        icons();
         String file = BackupRule.encode(all, "", "");
         BackupRule.Read r = BackupRule.decode(file);
         put("new_read", r.ok() && r.ignored == 0);
@@ -106,6 +124,26 @@ public final class BackupRun {
         put("unset_only", BackupRule.decode("{\"urtv_backup\":1,\"unset\":{\"home\":\"dock\"},\"home\":{}}").ok());
         BackupRule.Read odd = BackupRule.decode("{\"urtv_backup\":1,\"adhan\":{\"station\":[\"i\",\"-1\"],\"iqama_sound\":[\"s\",\"a7\"],\"adhan_on\":[\"b\",true]}}");
         put("odd_adhan", odd.values.get(BackupRule.ADHAN) + " " + BackupRule.decode("{\"urtv_backup\":1,\"adhan\":{\"iqama_sound\":[\"s\",\"chime\"],\"station\":[\"i\",\"3\"]}}").values.get(BackupRule.ADHAN));
+    }
+
+    /** R-1077: a home's settings restored on this TV: what is written, as {key=value} */
+    static String home(Map<String, Object> tv, String made) {
+        Map<String, Map<String, ?>> now = new LinkedHashMap<>();
+        now.put(BackupRule.HOME, tv);
+        return String.valueOf(BackupRule.toWrite(BackupRule.changes(now, BackupRule.decode(made)), BackupRule.HOME));
+    }
+
+    static void gamesTile() {
+        String head = "{\"urtv_backup\":1,\"home\":{", old = head + "\"dock\":[\"s\",\"a.b,c.d\"]}}", of439 = head + "\"dock\":[\"s\",\"a.b,c.d\"]},\"unset\":{\"home\":\"hidden\"}}";
+        put("tile_old", home(map("dock", "c.d,@games", "games_tile", true), old) + " " + home(map("dock", "c.d,@games", "games_tile", true), of439));
+        put("tile_old_default", home(map("dock", "c.d,@games", "games_tile", true), head + "},\"unset\":{\"home\":\"dock dock_exact\"}}"));
+        put("tile_old_same_row", home(map("dock", "a.b,c.d", "games_tile", true), old));
+        put("tile_never_saved", home(map("dock", "c.d"), old));
+        Map<String, Map<String, ?>> mine = new LinkedHashMap<>();
+        mine.put(BackupRule.HOME, map("dock", "a.b,c.d", "games_tile", true, "hidden", "@games"));
+        put("tile_taken_out", home(map("dock", "c.d,@games", "games_tile", true), BackupRule.encode(mine, "2026-12-26 22:00", "4.4")));
+        mine.put(BackupRule.HOME, map("dock", "a.b,c.d"));
+        put("tile_updated_only", home(map("dock", "c.d,@games", "games_tile", true), BackupRule.encode(mine, "2026-12-26 22:00", "4.4")));
     }
 
     static Map<String, Object> map(Object... kv) {
@@ -211,6 +249,7 @@ public final class BackupRun {
 
         later(all);
         unset(args.length > 1 ? args[1] : null);
+        gamesTile();
 
         // the screensaver's copy format, both ways
         String copy = BackupRule.toCopy(BackupRule.toWrite(ch, BackupRule.SAVER));

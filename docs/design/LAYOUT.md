@@ -159,8 +159,10 @@ which must show as its monogram.
 
 ## 9. What is not here
 
-The football home's three widgets (their page's own layout, `fb*`) were already on the grid's edges in the before shots; their type is still the
-page's (some under 22): listed in LAYOUT-QA.md. «tvOS» (the layout) shows one card at a time (§11). Rows on ↓ and settings backup are another
+The football home «الملعب» (4.4, the owner's picture of 26 December 2026; its page's own layout, `fs*` in src/sports.js): on the grid's edges (122), the cards from
+176 to 716, the side column 558 at the reading start, the team's game 1094 after it (1676 when nothing stands beside it), 24 between them, radius 36; the
+top line on the buttons' row (SportTop: words 32, the clock 60, × the TV's letters up to 1.15); the tray on FavBar.BOTTOM (y 800 to 1026). A home of 4.3
+that opens this page still gets its three widgets (`fb*`). «tvOS» (the layout) shows one card at a time (§11). Rows on ↓ and settings backup are another
 session's.
 
 ## 10. The look «كنبة», whole

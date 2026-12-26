@@ -31,14 +31,13 @@ bottom_adds = re.findall(r"bottom\.addView\((\w+)", main)
 check("the tray always rests at y 768 (1080p): the first screen's bottom block holds only the name and the tray, so «كمّل المشاهدة» (its own row below) never lifts it",
       bottom_adds == ["titleRow", "tray"] and "content.addView(tvRowsBox" in main and "bottom.addView(tvRowsBox" not in main
       and "lp(-1, -2, Gravity.BOTTOM, bar(FavBar.SIDE), 0, bar(FavBar.SIDE), bar(FavBar.REST_BOTTOM))" in main, bottom_adds)
-check("…and nothing else moves it: no translation or margin of the tray or its block but lowerTray's 40 px",
-      main.count("tray.animate()") == 1 and "tray.setTranslationY" not in main and "bottomBlock.setTranslationY" not in main
+check("…and nothing moves it: no translation of the tray or its block (R-1090: the 40 px it went down for a widget is its place under the football home now)",
+      main.count("tray.animate()") == 0 and "tray.setTranslationY" not in main and "bottomBlock.setTranslationY" not in main
       and "bottomBlock.animate()" not in main)
 check("no tile beside the bar", "optionsTile" not in main)
 check("its focus time is the one motion's (FavBar is plain Java: the same number as Motion.MS)", "MS = 200;" in (HOME / "FavBar.java").read_text(encoding="utf-8")
       and "static final long MS = 200;" in (HOME / "Motion.java").read_text(encoding="utf-8"))
-check("the only move: 40 px down for a widget, back up the same way, on the one motion (Motion: 200 ms, couch-tv's curve; instant with «الوضع الخفيف»)", "void lowerTray(boolean down)" in main
-      and "bar(FavBar.WIDGET_DROP)" in main and ".setInterpolator(Motion.ease())\n                .setDuration(Motion.move(MainActivity.this)).start();" in main)
+check("its two places: REST_BOTTOM, and BOTTOM (40 lower) for as long as the football home is on", "sport != null ? FavBar.BOTTOM : FavBar.REST_BOTTOM);" in main and "WIDGET_DROP" not in main and "lowerTray" not in main)
 if not shutil.which("javac"):
     print("SKIP fav bar: no javac here")
     check("build 180: the tray cuts everything it holds to its rounded outline (a sixth tile was drawn outside it, x 0..128), and the name stays in one place: above the tray at its start edge, in line with the inner padding, never following a tile",
@@ -62,15 +61,15 @@ for line in out:
     check(f"{h}p: the focused tile, lifted and grown to ×1.14 (FavBar.ROOM_SCALE: the owner's size with no ring), stays at least 8 px (1080p) inside the tray's top and sides",
           g["topRoom"] >= 8 * h / 1080 - 1 and g["sideRoom"] >= 8 * h / 1080 - 1, g)
     check(f"{h}p: a tile picked up to move stays inside the tray", g["liftedTopRoom"] >= 0, g)
-    check(f"{h}p: dropped 40 px for a widget, the fully lowered tray still ends inside the safe area (y 1026 at 1080p)", g["dropped"] <= g["safe"], g)
+    check(f"{h}p: under the football home (FavBar.BOTTOM) the tray still ends inside the safe area (y 1026 at 1080p)", g["dropped"] <= g["safe"], g)
 sc = [int(x) for x in [l for l in out if l.startswith("scroll ")][0].split()[1:]]
 check("the tray scrolls a focused tile whole into view with the inset: nothing when it is inside, one pitch (304 + 24) to the next tile, never past the ends, never when five or fewer",
       sc == [0, 0, -656, -328, 0], sc)
 main_src = (HOME / "MainActivity.java").read_text(encoding="utf-8")
 check("the tray is a TraySnap (FavBar.scrollDelta with the inset) so a focused tile is never flush with its edge", "tray = new TraySnap(this);" in main_src
       and "FavBar.scrollDelta(r.left, r.right, getScrollX(), getWidth(), bar(FavBar.PAD_SIDE), getChildAt(0).getWidth())" in main_src)
-check("the tray's bottom is never lower than 1026: it rests 40 higher (REST_BOTTOM 94) and the lowering by WIDGET_DROP 40 ends exactly there",
-      "BOTTOM = 54, REST_BOTTOM = BOTTOM + 40" in (HOME / "FavBar.java").read_text(encoding="utf-8") and "WIDGET_DROP = 40" in (HOME / "FavBar.java").read_text(encoding="utf-8"))
+check("the tray's bottom is never lower than 1026: it rests 40 higher (REST_BOTTOM 94), and under the football home it stands exactly there",
+      "BOTTOM = 54, REST_BOTTOM = BOTTOM + 40" in (HOME / "FavBar.java").read_text(encoding="utf-8"))
 # «تطبيقات في الشريط»: N whole tiles, 24 gaps, 24 insets, the tray's box unchanged
 bars = {}
 for l in out:
