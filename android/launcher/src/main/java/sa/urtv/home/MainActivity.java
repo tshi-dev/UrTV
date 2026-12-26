@@ -2343,7 +2343,7 @@ public class MainActivity extends Activity {
             for (App d : dock) have.add(d.pkg);
             for (App x : rest) other.add(x.pkg);
             other.remove(GamesTile.PKG);   // the person took it out: it never fills the row
-            for (String p : AppsEdit.topUp(have, other, AppsEdit.floor(Dock.exact(this), have.size(), tv != null ? TvosPlan.TILES : GamesTile.min(have, Dock.gamesPlaced(this), MIN_DOCK)))) for (App x : new ArrayList<>(rest)) if (x.pkg.equals(p)) { rest.remove(x); dock.add(x); }   // AppsEdit.topUp: by package, not by label
+            for (String p : AppsEdit.topUp(have, other, AppsEdit.floor(Dock.exact(this), have.size(), tv != null && !Dock.chosen(this) ? TvosPlan.TILES : GamesTile.min(have, Dock.gamesPlaced(this), MIN_DOCK)))) for (App x : new ArrayList<>(rest)) if (x.pkg.equals(p)) { rest.remove(x); dock.add(x); }   // AppsEdit.topUp: by package, not by label
         }
         dockAll = new ArrayList<>();
         for (App d : dock) dockAll.add(d.pkg);

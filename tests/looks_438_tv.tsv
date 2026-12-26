@@ -1,0 +1,83 @@
+# R-1083: a TV of 4.3.8 (c42d49da1) full of the person's own choices, as 4.3.8's own Prefs wrote it (its setters run on a store in memory): key<TAB>type<TAB>value;
+# then #name=value: what 4.3.8 itself read back for the home (tests/looks_keep_test.py: 4.4 must show the same before any look, and again after all seven).
+accent	String	green
+adhanBar	Boolean	false
+albumMode	String	one
+appearance	String	light
+autoUpdate	Boolean	false
+backSaver	Boolean	true
+barPercent	Integer	70
+cardStyle	String	minimal
+cd	String	2027-06-01
+cdName	String	التخرج
+cityCountry	String	SA
+cityLat	String	18.2164
+cityLon	String	42.5053
+cityName	String	أبها
+cityTz	String	Asia/Riyadh
+clearText	Boolean	true
+clock24	Boolean	true
+clockSize	String	small
+digits	String	latin
+favBar	String	8
+glowMode	String	light
+greeting	Boolean	true
+hijriOffset	Integer	1
+homeExit	String	press
+homeMine	String	only
+homePanel	String	stocks,tasks,forecast
+lang	String	en
+listenPill	Boolean	false
+look	String	navy
+lookSync	Boolean	false
+markets	String	tasi;gold;btc
+marketsOn	Boolean	false
+matchApp	String	com.example.player
+minRating	String	7
+mkStyle	String	cards
+months	String	levant
+national	String	off
+nightDim	Boolean	false
+occasion	Boolean	false
+oursOn	Boolean	false
+ownMode	String	only
+ownRev	Long	1
+packsOn	String	saudi-2,space
+pagesDark	Boolean	true
+panel	String	stocks
+panel2	String	wisdom
+photoMinutes	String	5
+pillsHidden	String	matches,center
+prayerAdj	String	1,0,-2,0,3
+prayerAdjOn	Boolean	true
+prayerBar	Boolean	true
+prayerMethod	String	egypt
+quoteEvery	String	day
+ramtier	String	full
+seconds	Boolean	true
+slot	String	weather
+stkChg	String	amount
+stocks	String	2222;1120;AAPL
+sunrise	Boolean	true
+surfacePercent1	Integer	60
+taskSeq	Long	1
+tasks	String	[{"t":"موعد الطبيب","done":false,"at":1798313305661,"id":1}]
+tasksPill	Boolean	false
+teams	String	138141|ضمك;138142|أبها
+tournaments	Boolean	true
+tournamentsOff	String	4429
+updateBell	Boolean	false
+updateChannel	String	beta
+verseKind	String	hadith
+wallDim	Integer	55
+watchNext	Boolean	false
+yearStrip	Boolean	true
+#homeLayout=classic
+#homePanel=stocks,tasks,forecast
+#greeting=true
+#buttons=matches,center|false|false
+#appearance=light
+#nightDim=false
+#panel=stocks
+#clockSize=small
+#tweaks=accent=green;bar=70;dim=55;focus=solid;sync=off;quick=70:look;cards=60:glass;tray=70:glass;text=clear;glow=light
