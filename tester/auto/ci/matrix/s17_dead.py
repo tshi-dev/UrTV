@@ -13,7 +13,7 @@ def said():
     return [n[0] for n in dl.nodes() if n[0].lower().startswith(ASK)]
 
 
-def later():
+def later(off=False):
     """after the setup's last page: one key, then none"""
     saver("--es start same")   # the welcome after a setup was gone through
     open_home(10)
@@ -40,7 +40,7 @@ def later():
                 if not f.startswith("sa.urtv."):
                     page, straight = n, f
                     break
-            if f.startswith(HOME + "/.MainActivity"):
+            if f.startswith(dl.OURS[:2]):
                 came = came or time.monotonic()
                 if time.monotonic() - came > 32:
                     break
@@ -52,11 +52,11 @@ def later():
         told.append((said() or [""])[0])
         shot(f"17-start-{n}-words")
     left = len([x for x in told if x])
-    result("17 the power is cut, no key ever: our home says how often more", "PASS" if page == 4 and left == 2 and not told[0] else "FAIL", f"at start {page or 'none'} {straight or 'our page'} came; said at the starts before: {told}")
+    result("17 the power is cut, no key ever: our home says how often more", "PASS" if page == 4 and left == (0 if off else 2) and not told[0] else "FAIL", f"at start {page or 'none'} {straight or 'our page'} came; said at the starts before: {told}")
     if not page:
         return
     t = time.monotonic()
-    while time.monotonic() - t < 60 and front().startswith(HOME):
+    while time.monotonic() - t < (150 if off else 60) and front().startswith(HOME):
         time.sleep(1)
     took, f = time.monotonic() - t, front()
     time.sleep(8)
@@ -80,7 +80,7 @@ def later():
     time.sleep(28)
     shot("17-lives-again")
     words2 = said()
-    result("17 ... and with a remote that lives again the next start is ours, with no such words", "PASS" if ok and not words2 else "FAIL", f"Home opened {f} before; after one key on UrTV and a restart {g}, said {words2}, state {dl.trust()[0]}")
+    result("17 ... and with a remote that lives again the next start is ours, with no such words", "PASS" if ok and not words2 or off and not g.startswith("sa.urtv.") and g != "none" else "FAIL", f"Home opened {f} before; after one key on UrTV and a restart {g}, said {words2}, state {dl.trust()[0]}")
 
 
 def nothing():
