@@ -143,6 +143,10 @@ else:
           and v["new_control"] == "{blocks=net,games, known=apps, layout=tall, off=speed, rows=games,net}" and v["new_games"] == "{chips_missing-word=a=1, night=1, packMode_quiz-a=1, sound=false}"
           and v["new_adhan"] == "{reciter=afasy, station=3, station_order=2}" and v["new_home"] == "{phone_message=false, phone_message_over_apps=false}",
           (v["new_read"], v["new_duas_whole"], v["new_same"], v["new_control"], v["new_games"], v["new_adhan"], v["new_home"]))
+    check("R-1088: the pictures of apps go in the file by package, never a key or a value that is not one; one too big is left out, and then the file does not say the others had none",
+          v["icons_read"] == "[com.a.tv, com.b_1.tv] true com.a.tv|أفلام\\n false", v["icons_read"])
+    check("R-1088: they come back over another picture, an app that had none has its own again, and they are named with the apps",
+          v["icons_back"] == "true [com.a.tv, com.z] true [المفضلة وترتيب التطبيقات: 3 تغييرات]", v["icons_back"])
     check("taught buttons: taken on the same TV model, skipped on another (and said so); games skipped when the screensaver is too old to take them",
           v["same_model"] == "[keys, names] false" and v["other_model"] == "{} true" and v["old_saver_games"] == "{}", (v["same_model"], v["other_model"], v["old_saver_games"]))
     check("each new part has its own line, the taught buttons count once", all(x in v["new_summary"] for x in ("مركز التحكم", "الأدعية والتذكيرات", "الألعاب", "أزرار الريموت: تغيير واحد")), v["new_summary"])
@@ -181,6 +185,11 @@ check("a restore: the screensaver first (if it refuses, the home's files are not
       fn(backup, "static String restore(").index('"phone_backup_restore"') < fn(backup, "static String restore(").index("put(Dock.prefs(c), home)")
       and "if (old != null && old.getClass() != x.getClass()) continue;" in backup and "return e.commit();" in backup
       and all(x in fn(backup, "static String restore(") for x in ("ConfigSnapshot.expire();", "Dock.CHANGED", "MainActivity.LOOK_CHANGED", "Dock.tellExtras(c);", "AdhanSync.reschedule(c)")))
+icons = read(HOME / "IconStore.java")
+check("R-1088: every picture is small in the file and all of them together leave it under what the phone may send; one that comes back is read as a small square picture first",
+      "m.put(BackupRule.ICONS, IconStore.copy(c));" in backup and "COPY_ROOM = 100_000" in icons and "if (s.length() > room) s = \"\";" in icons and "MAX_ICON = 16000" in rule
+      and "o.outWidth == o.outHeight && o.outWidth <= 512 && keep(" in fn(icons, "static boolean put(")
+      and "if (e.getValue() == null) IconStore.clear(c, e.getKey()); else IconStore.put(" in fn(backup, "static String restore("))
 rs = fn(backup, "static String restore(")
 check("no screensaver app here: its parts are left out and the rest comes back, and it is said",
       'if (!(saver.isEmpty() && games.isEmpty()) && !saverIsOurs(c)) { saver.clear(); games.clear(); left = "no_saver"; }' in rs

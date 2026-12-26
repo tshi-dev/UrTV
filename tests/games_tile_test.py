@@ -52,7 +52,7 @@ check("hidden, it comes back from «المخفية» as an app does", "hiddenFou
       and 'GamesTile.is(pkg)) return S.t("الألعاب")' in fn(main, "private String appLabel("))
 menu = fn(main, "private void showAppMenuNow(")
 check("its menu has what a tile has (move, hide, the star), never an app's details, store, uninstall, icon or lock", all(x in menu for x in
-      ("if (!games) o.lock", "if (!games) o.info", "games ? null : AppStore.storeIntent", "!games && AppStore.canUninstall", "!kids && !games && glassWay()")) and "if (s.info != null) icons.addView(info, ip);" in src("AppOptions.java"))
+      ("if (!games) o.lock", "if (!games) o.info", "games ? null : AppStore.storeIntent", "!games && AppStore.canUninstall", "if (!kids && !games) o.icon = ")) and "if (s.info != null) icons.addView(info, ip);" in src("AppOptions.java"))
 check("the games turned on or off, or kids mode: the row follows at the next look at the settings", "gearNew |= gamesTurned();" in main and "Dock.gamesHere(this) == gamesShown" in fn(main, "private boolean gamesTurned()"))
 check("«ترتيب المفضلة» has it too, beside the ten", 'apps.put(GamesTile.PKG, S.t("الألعاب"))' in arrange and arrange.count("GamesTile.max(row, Dock.MAX)") == 5)
 check("the computer names it @games: set, hide and show take it", (ROOT / "optimize/dock.sh").read_text(encoding="utf-8").count("^(@games|") == 2 and "apps.put(GamesTile.PKG" in src("DockReceiver.java"))

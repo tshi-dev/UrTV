@@ -26,6 +26,21 @@ public final class TileArtRun {
         o.append("grid\t").append(GridWindow.first(tops, bottoms, 1, 0, safeTop, safeEnd)).append('\t').append(GridWindow.first(tops, bottoms, 3, 0, safeTop, safeEnd)).append('\t')
          .append(GridWindow.first(tops, bottoms, 4, 1, safeTop, safeEnd)).append('\t').append(GridWindow.first(tops, bottoms, 1, 2, safeTop, safeEnd)).append('\t')
          .append(GridWindow.first(tops, bottoms, 2, 1, safeTop, safeEnd)).append('\n');
+        // R-1086: the person's picture on a tile: a flat ground, a photo, a circle, a clear one
+        int n = 100;
+        int[] flat = new int[n * n], photo = new int[n * n], circle = new int[n * n], clear = new int[n * n];
+        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) {
+            boolean logo = Math.abs(x - 50) < 30 && Math.abs(y - 50) < 30, in = Math.hypot(x - 49.5, y - 49.5) <= 50;
+            flat[y * n + x] = logo ? 0xFFFFFFFF : 0xFFE50914;
+            photo[y * n + x] = 0xFF000000 | x * 2 << 16 | y * 2 << 8 | 0x40;
+            circle[y * n + x] = in ? photo[y * n + x] : 0;
+        }
+        o.append("own");
+        for (int[] p : new int[][] {flat, photo, circle, clear}) for (int[] t : new int[][] {{340, 191}, {128, 128}}) {
+            int[] k = TileArt.own(p, n, n, t[0], t[1]);
+            o.append('\t').append(Integer.toHexString(k[0])).append(':').append(k[1]);
+        }
+        o.append('\n');
         System.out.print(o);
     }
 }

@@ -56,6 +56,7 @@ public final class Backup {
         taught.put("keys", TaughtKeys.line(keys));
         taught.put("names", TaughtKeys.namesLine(TaughtKeys.names(Dock.prefs(c).getString("taught_names", ""), keys)));
         m.put(BackupRule.TAUGHT, taught);
+        m.put(BackupRule.ICONS, IconStore.copy(c));
         return m;
     }
 
@@ -124,6 +125,9 @@ public final class Backup {
             String names = taught.containsKey("names") ? (String) taught.get("names") : Dock.prefs(c).getString("taught_names", "");
             if (!Dock.prefs(c).edit().putString("taught_keys", TaughtKeys.line(keys))
                     .putString("taught_names", TaughtKeys.namesLine(TaughtKeys.names(names, keys))).commit()) return "home";
+        }
+        for (Map.Entry<String, Object> e : BackupRule.toWrite(changes, BackupRule.ICONS).entrySet()) {   // R-1088: an app's picture; one that does not read leaves the app as it is
+            if (e.getValue() == null) IconStore.clear(c, e.getKey()); else IconStore.put(c, e.getKey(), (String) e.getValue());
         }
         // everything that reads them, told once
         ConfigSnapshot.expire();

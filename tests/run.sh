@@ -332,6 +332,7 @@ python3 tests/markets_tabs_test.py   # R-1060: the stocks page keeps its tabs as
 python3 tests/icon_ground_test.py   # R-1061: a small emblem in a banner, an icon on its own colour
 python3 tests/card_hold_test.py   # R-1062: another card, from the card itself, in every look
 python3 tests/own_art_test.py   # R-1063: our own drawing for SmartTube, beside YouTube
+python3 tests/own_app_test.py   # R-1086, R-1087: an app's own name and picture in every look and every kind of row
 python3 tests/glass_clock_rule_test.py   # 4.4 beta 4: in «كنبة» the big glass clock stays centred with a card; the strip fits at 720p
 python3 tests/tasks_card_test.py
 python3 tests/reminders_test.py   # «المهام» with a time: the alarm, the cards, the keys, saver.sh, the phone's date and time (the page's card: reminder_page.test.mjs)

@@ -17,14 +17,18 @@ def check(name, ok, detail=""):
     failed += not ok
 
 
-# the apps row, the hidden apps, the games' tile, the wallet, the inputs' names, the control centre's order: written and read with no word of the look
-KEEPERS = ("Dock.java", "GamesTile.java", "Holdings.java", "ControlShape.java", "FavEdit.java", "AppsEdit.java", "InputFav.java", "AppNames.java")
+# the apps row, the names and pictures of the apps, the hidden apps, the games' tile, the wallet, the inputs' names, the control centre's order: written and read with no word of the look
+KEEPERS = ("Dock.java", "GamesTile.java", "Holdings.java", "ControlShape.java", "FavEdit.java", "AppsEdit.java", "InputFav.java", "AppNames.java", "IconStore.java", "AppArt.java")
 says = {f: re.findall(r'homeLayout|home_layout|"couch"|"tvos"|"football"', (HOME / f).read_text(encoding="utf-8")) for f in KEEPERS}
 check("the home's own stores (the apps row, the hidden apps, the games' tile, the wallet, the control centre) do not know the look", not any(says.values()), {k: v for k, v in says.items() if v})
 main, dock = ((HOME / f).read_text(encoding="utf-8") for f in ("MainActivity.java", "Dock.java"))
 check("R-1085: «tvOS» fills the row up to its six tiles only while the person has saved no row: never an app they did not pick, which the next edit would have kept",
       "tv != null && !Dock.chosen(this) ? TvosPlan.TILES : GamesTile.min(" in main and 'static boolean chosen(Context c) { return prefs(c).contains("dock"); }' in dock
       and not re.search(r'putString\("dock"', main))
+
+of = main[main.index("private App appOf("):main.index("private App monogramApp(")]
+check("R-1086, R-1087: an app's own name and picture are taken before anything asks what the look or the row's kind is", 0 < of.index("AppNames.label(this, ri, given)") < of.index("if (ownArt(a)) return a;")
+      and "appsLook" not in of[:of.index("if (ownArt(a)) return a;")])
 
 cache = Path(os.environ.get("URTV_CACHE") or os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / ("" if os.environ.get("URTV_CACHE") else "urtv")
 jars = sorted(cache.glob("android-all-*.jar")) if cache.is_dir() else []

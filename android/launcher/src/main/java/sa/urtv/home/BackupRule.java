@@ -18,7 +18,8 @@ import sa.urtv.home.phone.Json;
  *    "saver": {"look": ["s", "glass"], "clock24": ["b", true], …},     the screensaver app's settings (its "settings" file)
  *    "home":  {"dock": ["s", "pkg,pkg"], …},                            the home's own (favourites, their order, hidden apps, names, the remote)
  *    "adhan": {"adhan_voice": ["i", "3"], …},                           the adhan's choices, the chosen reciter and station (the home's "tilawah" file)
- *    "control": …, "duas": …, "games": …, "taught": …}                  «مركز التحكم», the duas, the games' settings, the taught buttons
+ *    "control": …, "duas": …, "games": …, "taught": …,                  «مركز التحكم», the duas, the games' settings, the taught buttons
+ *    "icons": {"the.app": ["s", "…"]}}                                 the pictures the person gave to apps (R-1088), small, as text
  *
  *    "unset": {"saver": "accent keyApp_* …", …}                         the allowed keys that held nothing there (R-639): a restore puts them back to nothing
  *
@@ -36,10 +37,10 @@ public final class BackupRule {
     public static final String MARK = "urtv_backup", SAVER = "saver", HOME = "home", ADHAN = "adhan";
     public static final int MAX_CHARS = 256 * 1024, MAX_VALUE = 4000;
     /** 4.4: later sections; an app that does not know one leaves it out, so the format stays 1 */
-    public static final String CONTROL = "control", DUAS = "duas", GAMES = "games", TAUGHT = "taught";
-    static final int MAX_DUAS = 32000;
+    public static final String CONTROL = "control", DUAS = "duas", GAMES = "games", TAUGHT = "taught", ICONS = "icons";
+    static final int MAX_DUAS = 32000, MAX_ICON = 16000;
     static final String UNSET = "unset";
-    static final String[] SECTIONS = {SAVER, HOME, ADHAN, CONTROL, DUAS, GAMES, TAUGHT};
+    static final String[] SECTIONS = {SAVER, HOME, ADHAN, CONTROL, DUAS, GAMES, TAUGHT, ICONS};
 
     // ---- the allow-lists: key -> type (b i l f s); a key ending in '*' is a prefix, the rest of the key matching TAIL
 
@@ -68,6 +69,9 @@ public final class BackupRule {
         "s", "quizCat chips_*");
     /** «علّم زر»: taken back only on the same model of TV (key codes differ from one remote to another) */
     private static final Map<String, Character> TAUGHT_KEYS = keys("s", "model keys names");
+    /** the pictures of apps: a key is the app's package */
+    private static final Map<String, Character> ICON_KEYS = keys("s", "*");
+    private static final String APP = "[A-Za-z0-9._]{1,200}", PICTURE = "[A-Za-z0-9_-]{40,}";
     /** R-1115: what a ready look keeps beside it (the person's own home under it, what they changed on it): it belongs to the home of the file */
     private static final String[] LOOK_NOTES = {"presetBefore", "presetApplied", "presetMine_*", "settingsStyleBefore", "homePanelNever"}, LOOK_ON = {"preset", "presetCombo"};
     /** what may follow a prefix key: a short id (a remote button, a surface, a prayer's number) */
@@ -88,6 +92,7 @@ public final class BackupRule {
             case DUAS: return DUAS_KEYS;
             case GAMES: return GAMES_KEYS;
             case TAUGHT: return TAUGHT_KEYS;
+            case ICONS: return ICON_KEYS;
             default: return new LinkedHashMap<>();
         }
     }
@@ -107,6 +112,7 @@ public final class BackupRule {
 
     /** a key of this prefix ("ps_*": ps_0) */
     private static boolean under(String prefix, String key) {
+        if (prefix.equals("*")) return key.matches(APP);
         int n = prefix.length() - 1;
         return prefix.endsWith("*") && key.startsWith(prefix.substring(0, n)) && key.substring(n).matches(TAIL);
     }
@@ -119,7 +125,7 @@ public final class BackupRule {
     /** a value that may go in the file or come back from one: the right type, text of a sane length with no web address and no control character but a line break */
     static boolean safe(char type, Object v) { return safe(type, v, MAX_VALUE); }
 
-    private static int max(String section) { return DUAS.equals(section) ? MAX_DUAS : MAX_VALUE; }
+    private static int max(String section) { return DUAS.equals(section) ? MAX_DUAS : ICONS.equals(section) ? MAX_ICON : MAX_VALUE; }
 
     private static boolean safe(char type, Object v, int max) {
         if (type == 0 || typeOfValue(v) != type) return false;
@@ -133,6 +139,7 @@ public final class BackupRule {
     /** a value of a section's key that may be kept: never one of this TV's own files as the iqama's sound (a7 is another recording on another TV), nor a station below the first */
     private static boolean good(String section, String key, Object v) {
         if (!safe(typeOf(section, key), v, max(section))) return false;
+        if (ICONS.equals(section)) return ((String) v).matches(PICTURE);
         if (!ADHAN.equals(section)) return true;
         return !(key.equals("iqama_sound") && ((String) v).matches("a[0-9]+") || key.equals("station") && (Integer) v < 0);
     }
@@ -445,6 +452,7 @@ public final class BackupRule {
             case DUAS: return 7;
             case GAMES: return 8;
             case TAUGHT: return 3;   // «أزرار الريموت»
+            case ICONS: return 2;   // «المفضلة وترتيب التطبيقات»
             default: return group(c.key);
         }
     }
