@@ -91,12 +91,24 @@ check("the owner: «الوضع البسيط» turns no part off and sets no look
       and "if (SIMPLE.equals(key) || simpleOn(key)) simplePage();" in start and 'setClassName("sa.urtv.home", "sa.urtv.home.CleanActivity")' in start
       and '{"couch", "كنبة", "ساعة كبيرة في الوسط", "couch", "cards,matches"}' in parts and 'static final String[] FAV_BARS = {"5",' in prefs)
 check("R-1126: «ابدأ بـ» once in a run of the app, not once in a page of it (Android builds the home again behind it)",
-      "private static boolean startAsked;" in main and main.count("startAsked = true;") == 1 and "startAsked = false" not in main)
+      "private static boolean startAsked;" in main and main.count("startAsked = true;") == 1
+      and main.count("startAsked = false") == 1 and "else { kept.edit().remove(\"at\").apply(); startAsked = false; }" in main)   # the one time: it was not opened after all
 snap = read(ROOT / "android/launcher/src/main/java/sa/urtv/home/ConfigSnapshot.java")
 kept = snap[snap.index("static ConfigSnapshot kept(Context c)"):]
 check("R-1138: the copy kept on disk (a cold start's first draw) never opens «ابدأ بـ»: it is marked old, and only a real answer may ask; the tick's fresh read comes back to the question",
       "boolean real() { return !stale && fragment != null; }" in snap and re.search(r"new ConfigSnapshot\(f, .*?, true, 0\)", kept[:kept.index("return s")], re.S) is not None
       and "if (startAsked || !cfg.real() || cfg.startSeen()" in main and main.count("askStart(cfg);") == 1 and "final ConfigSnapshot got = ConfigSnapshot.read(app);" in main and "updateClock(got);" in main)
+with tempfile.TemporaryDirectory() as tmp:
+    r = subprocess.run(["javac", "-d", tmp, str(HOME / "StartAsk.java"), str(ROOT / "tests/StartAskRun.java")], capture_output=True, text=True)
+    got = dict(l.split() for l in subprocess.run(["java", "-cp", tmp, "sa.urtv.home.StartAskRun"], capture_output=True, text=True).stdout.splitlines()) if r.returncode == 0 else {}
+want = {"new": "ask", "newNoClock": "ask", "endedBehindIt": "not", "afterCut": "not", "almost": "not", "later12h": "ask", "cutClockNotSetYet": "later", "cutOldClock": "later",
+        "clockWentBackLittle": "not", "clockWentBackFar": "ask", "neverHadAClock": "not"}
+check("R-1142: left without an answer «ابدأ بـ» waits 12 hours, also when the home was ended behind it or the power went; a new TV gets it; a wrong clock neither asks after each boot nor holds it for ever",
+      got == want, r.stderr[-400:] or got)
+ask = main[main.index("private void askStart(ConfigSnapshot cfg)"):main.index("private final Map<String, Typeface> fonts")]
+check("R-1142: the time is on disk before the page opens, off the UI thread; a page nobody saw is not counted",
+      'kept.edit().putLong("at", now).commit();' in ask and ask.index(".commit();") < ask.index("launchGuarded(") and ask.index("new Thread(") < ask.index(".commit();")
+      and ask.index("== StartAsk.LATER) return;") < ask.index("startAsked = true;") < ask.index("== StartAsk.NOT) return;"))
 check("once by itself: a new TV with the focus on «كامل» (F147: not on «نظيف»), never during a setup, an updated one as a welcome on «خلّه مثل ما هو»; Back is «خلّه مثل ما هو»; never in kids mode",
       'putExtra("welcome", !fresh)' in main and "if (startAsked || !cfg.real() || cfg.startSeen() || !resumed || cleanShown || Parental.state(this).kids || sa.urtv.home.setup.SetupHook.setupRunning()) return;" in main and '"full".equals(k)) focus = t;' in start
       and 'choose("same");   // Back' in start and '(startSeen() ? "" : "&ask=1")' in prefs)
