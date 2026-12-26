@@ -2123,6 +2123,7 @@ public class MainActivity extends Activity {
         if (a.icon != null) return;
         Bitmap own = IconStore.read(this, a.pkg);
         int size = FavBar.glassCell(getResources().getDisplayMetrics().heightPixels, 1.5f);   // made once at the biggest size, drawn smaller
+        if (own == null && OwnArt.is(a.pkg)) own = GlassArt.appIcon(OwnArt.square(this, size, 0), size);   // R-1063
         boolean bare = own == null && (AppArt.bare(ri) || AppArt.isDefault(pm, ri.loadIcon(pm)));   // LAYOUT.md §8: never the system's robot
         artCache.put(key, a.icon = new BitmapDrawable(getResources(), own != null ? own : bare ? GlassArt.appIcon(AppArt.monogram(this, a.label, size, size, lightNow), size) : GlassArt.appIcon(ri.loadIcon(pm), size)));
     }
@@ -2152,7 +2153,9 @@ public class MainActivity extends Activity {
         a.component = new ComponentName(ai.packageName, ai.name);
         a.category = Dock.isTv(ri) ? Intent.CATEGORY_LEANBACK_LAUNCHER : Intent.CATEGORY_LAUNCHER;
         a.kind = ai.applicationInfo.category;
+        boolean drawn = OwnArt.is(a.pkg);   // R-1063: our own drawing for it, on the wide tile and the square
         Drawable banner = artCache.get("b:" + a.pkg);
+        if (banner == null && drawn) artCache.put("b:" + a.pkg, banner = OwnArt.wide(this, Math.round(getResources().getDisplayMetrics().widthPixels / (float) MIN_DOCK * 1.12f)));
         if (banner == null) {
             banner = ai.loadBanner(pm);
             if (banner == null) banner = ai.applicationInfo.loadBanner(pm);
@@ -2178,7 +2181,8 @@ public class MainActivity extends Activity {
             if (q == null) { android.graphics.Bitmap fb = faces.get(a.pkg); if (fb != null) artCache.put("q:" + a.pkg, q = new BitmapDrawable(getResources(), fb)); }   // 4.4 beta 4: couch-tv's face (decoded on the loader: loadFaces)
             if (q == null) {
                 int side = Math.round(getResources().getDisplayMetrics().heightPixels * FavBar.ICON / 1080f * FavBar.ROOM_SCALE);
-                q = composeTile(sharpIcon(ri, pm), side, side);
+                if (drawn) q = OwnArt.square(this, side, 0);
+                else q = composeTile(sharpIcon(ri, pm), side, side);
                 if (q != null) artCache.put("q:" + a.pkg, q);
             }
             if (q != null) { a.icon = q; a.iconComposed = true; }

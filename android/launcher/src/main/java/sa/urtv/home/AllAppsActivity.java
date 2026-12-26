@@ -237,6 +237,7 @@ public final class AllAppsActivity extends Activity {
                     if (it.ri == null) it.icon = new android.graphics.drawable.BitmapDrawable(getResources(), GlassArt.appIcon(getDrawable(R.drawable.games_square), size));   // «الألعاب»
                     else {
                         Bitmap own = IconStore.read(this, it.pkg);
+                        if (own == null && OwnArt.is(it.pkg)) own = GlassArt.appIcon(OwnArt.square(this, size, 0), size);   // R-1063
                         boolean bare = own == null && (AppArt.bare(it.ri) || AppArt.isDefault(pm, it.ri.loadIcon(pm)));   // LAYOUT.md §8: never the robot
                         it.icon = new android.graphics.drawable.BitmapDrawable(getResources(), own != null ? own : bare ? GlassArt.appIcon(AppArt.monogram(this, it.label, size, size, light), size) : GlassArt.appIcon(it.ri.loadIcon(pm), size));
                     }

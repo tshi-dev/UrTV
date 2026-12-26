@@ -41,8 +41,9 @@ check("the default watchlist is the screensaver's", re.search(r'DEFAULT_STOCKS =
 bar = re.findall(r'\{"[^"]+", "(\w+)"\}', act[act.index("BAR_KEYS = {"):act.index("};", act.index("BAR_KEYS = {"))])
 offered = re.findall(r'\{"(\w+)", "', prefs[prefs.index("String[][] MARKETS = {"):prefs.index("};", prefs.index("String[][] MARKETS = {"))])
 check("the markets bar's keys the stock card offers are the screensaver's", bar and set(bar) <= set(offered), (bar, offered))
-pegs = re.findall(r'\{"([^"]+)", "[\d.]+"\}', data[data.index("PEGS = {"):data.index("};", data.index("PEGS = {"))])
-check("the pegs have one home on the screen, «العملات», each with its rate and «مربوط بالدولار» (4.4: no second list of them)", len(pegs) == 4 and "PEG_NAMES" not in act and all(f'{{"{c}", S.n(' in act for c in ("USD", "AED", "QAR", "BHD")), pegs)
+pegs = dict(re.findall(r'\{"([A-Z]{3})", "([\d.]+)"\}', data[data.index("FX_PEGS = {"):data.index("};", data.index("FX_PEGS = {"))]))
+check("the pegs have one home, FX_PEGS, and one on the screen, «العملات» (4.4: no second list of them)", {"SAR", "AED", "QAR", "BHD"} <= set(pegs) and pegs["SAR"] == "3.75" and "PEG_NAMES" not in act and " PEGS = " not in data and all(f'{{"{c}", S.n(' in act for c in ("USD", "AED", "QAR", "BHD")), pegs)
+check("nothing nobody shows is kept: no list of the most up, down or active, and no name for an index the page does not have", not re.search(r"List<String> (movers|active)\(", data) and "^IXIC\".equals(code)" not in data)
 
 # ---- only the data we have
 check("«الأخبار» is not there until a licensed source exists: three words on the page and no fourth", "الأخبار" not in act and 'String[] names = {S.t("أسهمي"), S.t("محفظتي"), S.t("العملات")};' in act)

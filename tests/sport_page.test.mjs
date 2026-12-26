@@ -54,7 +54,7 @@ const look = p => p.evaluate(() => {
 const GAMES = [g('1', IT, TA, NEXT), g('2', NS, AH, -1.2, LIVE(1, 2, 67)), g('3', H, FA, 26)];
 {   // before
   const { p, c, errors, asked } = await open(GAMES), v = await look(p);
-  check('R-1090 before: the team\'s game, tonight and its hour, what is left, both names, the league and the round', /مباراة فريقك، الليلة ٨:٠٠ م/.test(v.mt) && /تبدأ بعد ٢:١٤ ساعة ودقيقة/.test(v.mt) && /الاتحاد/.test(v.mt) && /التعاون/.test(v.mt) && /الجولة ١٧/.test(v.mt), JSON.stringify(v));
+  check('R-1090 before: the team\'s game, tonight and its hour, what is left, both names, the league and the round', /مباراة فريقك، الليلة ٨:٠٠ م/.test(v.mt) && /تبدأ بعد ٢:١٤ ساعات ودقائق/.test(v.mt) && /الاتحاد/.test(v.mt) && /التعاون/.test(v.mt) && /الجولة ١٧/.test(v.mt), JSON.stringify(v));
   check('…beside it the live game with its minute, and the table with the team\'s own row lit though it stands low', /مباشر الحين/.test(v.lv) && /الدقيقة ٦٧/.test(v.lv) && /النصر ١ ?- ?٢ الأهلي/.test(v.lv) && v.me.length === 1 && /^٦ الاتحاد ٢٠$/.test(v.me[0]) && /١ الهلال ٤٣/.test(v.tb), JSON.stringify(v));
   check('…two crests large, taken once from the same address', await p.evaluate(() => { const i = [...document.querySelectorAll('#fs .fst img')]; return i.length === 2 && i.every(x => Math.abs(x.getBoundingClientRect().width - 200) < 1); }), JSON.stringify(v));
   check('…OK: the game, the live game, the league', v.open.mt === 'event:1' && v.open.lv === 'event:2' && v.open.tb === 'league:4668' && !v.rects.pk, JSON.stringify(v.open));
@@ -65,6 +65,19 @@ const GAMES = [g('1', IT, TA, NEXT), g('2', NS, AH, -1.2, LIVE(1, 2, 67)), g('3'
   check('…a solid soft white block with dark letters, the other way round in the light look', ink[0] > 225 && ink[1] < 40 && ink[2] < 60 && ink[3] < 40 && ink[4] > 225 && ink[5] > 225, JSON.stringify(ink));
   check('…nothing asked for but the games\' file, the table\'s and pictures of clubs (no weather, no prayer times)', !asked.some(u => /open-meteo|aladhan/.test(u)) && asked.filter(u => /sports\/4668/.test(u)).length === 1, asked.join('\n'));
   check('…whole, no error', !v.bad.length && !errors.length, JSON.stringify([v.bad, errors])); await c.close();
+}
+for (const en of [false, true]) for (const size of [[1920, 1080], [1280, 720]]) for (const letters of ['', '&letters=1.30']) {   // what is left, from a day to a minute: its words, and nothing beside it moves when they change
+  const { p, c, errors } = await open(GAMES, { en, size, hash: '&sport=1' + letters }), out = [];
+  for (const left of [1433, 754, 599, 134, 60, 59, 45, 9, 2, 1]) {
+    await p.clock.setFixedTime(NOW + (134 - left) * 60000);
+    out.push(await p.evaluate(() => { fsRender(); const x = document.querySelector('#fs-mt .fsx'), R = e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(n => Math.round(n * 2) / 2).join(); };
+      return { t: x.innerText.replace(/[\u200e\u200f\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim(), at: ['#fs-mt', '#fs-mt .fst img', '#fs-mt .fst .nm', '#fs-mt .fso'].flatMap(q => [...document.querySelectorAll(q)]).map(R).join(' ') + ' ' + R(x.querySelector('b')).split(',').filter((_, i) => i % 2).join(), level: new Set([...document.querySelectorAll('#fs-mt .fst img')].map(e => Math.round(e.getBoundingClientRect().top))).size === 1 }; }));
+  }
+  const said = out.map(o => o.t), want = en ? ['2:14 hours and minutes', '1:00 hours and minutes', '59 minutes', '45 minutes', '9 minutes', '2 minutes', '1 min'] : ['٢:١٤ ساعات ودقائق', '١:٠٠ ساعات ودقائق', '٥٩ دقايق', '٤٥ دقايق', '٩ دقايق', '٢ دقايق', '١ دقيقة'];
+  const name = `R-1090 what is left (${en ? 'English' : 'Arabic'}, ${size[1]}p${letters ? ', letters 1.3' : ''})`;
+  check(name + ': hours and minutes, then the minutes alone', want.every((w, i) => said[i + 3].endsWith(w)), JSON.stringify(said));
+  check(name + ': the crests, the names and the card stand still while it counts down, the two crests level', new Set(out.map(o => o.at)).size === 1 && out.every(o => o.level) && !errors.length, JSON.stringify([out.map(o => o.t + ' | ' + o.at), errors]));
+  await c.close();
 }
 {   // live, and it is not said again beside it
   const { p, c, errors } = await open([g('1', IT, TA, -1.1, LIVE(1, 0, 52)), g('2', NS, AH, 3)]), v = await look(p);

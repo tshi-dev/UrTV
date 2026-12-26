@@ -43,6 +43,7 @@ final class AppNames {
         String pkg = ri.activityInfo.packageName;
         if (SAVER.equals(pkg)) return S.t("شاشة تلفزيونك");
         if (c.getPackageName().equals(pkg)) return S.t("تلفزيونك");
+        if (OwnArt.is(pkg)) return OwnArt.NAME;   // R-1063: the beta too
         if (!hasArabic(own)) return own;
         String key = pkg + "/" + ri.activityInfo.name;
         String en;

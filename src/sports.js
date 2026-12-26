@@ -985,6 +985,8 @@ html.fb-light .fscd.f{background:#13231B;--fi:#F6F4EE;--fs:rgba(246,244,238,.76)
 .fst.no .nm{font-size:calc(var(--u)*66*var(--c))}
 .fsx{padding:0 calc(var(--u)*20);color:var(--fs);font-size:calc(var(--u)*32*var(--b));line-height:1.3;white-space:nowrap}
 .fsx b{display:block;color:var(--fi);font-weight:700;font-size:calc(var(--u)*118*var(--c));line-height:1.22;direction:ltr}
+.fsz{height:0;visibility:hidden}
+.fsz,.fsx .fsz b{line-height:0}
 .fsx b.w{font-size:calc(var(--u)*84*var(--c));direction:inherit}
 .fsx b i,.fsr b i{font-style:normal;margin:0 .22em}
 #fs .fss{direction:inherit;display:flex;justify-content:center}
@@ -1018,7 +1020,7 @@ html[dir=ltr] #fs-mt .srcl{left:auto;right:calc(var(--u)*30)}
   document.head.appendChild(st);
 })();
 const FS_W = {
-  mine:'مباراة فريقك', nat:'مباراة المنتخب', big:'أكبر مباراة اليوم', next:'المباراة الجاية', now:'الحين', tonight:'الليلة', starts:'تبدأ بعد', soon:'تبدأ الحين', hm:'ساعة ودقيقة', min:'دقيقة', mins:'دقائق',
+  mine:'مباراة فريقك', nat:'مباراة المنتخب', big:'أكبر مباراة اليوم', next:'المباراة الجاية', now:'الحين', tonight:'الليلة', starts:'تبدأ بعد', soon:'تبدأ الحين', hm:'ساعات ودقائق', min:'دقيقة', mins:'دقايق',
   day:'يوم', day1:'يوم واحد', day2:'يومين', days:'أيام', live:'مباشر الحين', result:'النتيجة', wait:'ننتظر النتيجة', table:document.documentElement.lang === 'en' ? 'Table' : 'الترتيب', rest:'باقي مباريات اليوم', yours:'مباريات فرقك',
   noMine:'ما فيه مباراة قريبة لفريقك', noAny:'ما فيه مباريات قريبة', last:'آخر نتيجة: %s', pick:'اختر فريقك', rank:'%s، المركز %s، %s',
 };
@@ -1043,7 +1045,7 @@ function fsLeft(ev, now){
   const m = Math.ceil((fbKick(ev) - now) / 60000), few = n => n > 2 && n < 11;
   if(timeTbd(ev)) return ['', FB_W.vs, FB_W.tbd];
   if(m < 1) return ['', FB_W.vs, FS_W.soon];
-  if(m < 60) return [FS_W.starts, ar(m), few(m) ? FS_W.mins : FS_W.min];
+  if(m < 60) return [FS_W.starts, ar(m), m > 1 ? FS_W.mins : FS_W.min];
   if(m < 1440) return [FS_W.starts, ar(Math.floor(m / 60)) + ':' + ar(pad(m % 60)), FS_W.hm];
   const d = Math.round((Date.parse(fbDayOf(fbKick(ev))) - Date.parse(cityToday(now))) / DAY_MS);
   return d < 3 ? [FS_W.starts, d < 2 ? FS_W.day1 : FS_W.day2, '', 'w'] : [FS_W.starts, ar(d), few(d) ? FS_W.days : FS_W.day];
@@ -1069,7 +1071,7 @@ function fsMain(P, now){
   const title = live ? who + ' ' + FS_W.now : done ? who : who + SEP + (P.mine || !today ? fsWhen(ev, now) : timeTbd(ev) ? FB_W.tbd : fbClock(fbKick(ev)));
   const round = [leagueName(ev), fbRoundNo(ev)].filter(Boolean).map(fbIso).join(SEP), st = live ? fbStatus(ev, now) : '';
   const mid = live || done ? `${done ? FS_W.result : ''}<b class="fss">${fbScored(ev) ? fsScore(ev) : FB_W.vs}</b>` + (live ? `<span class="fsg">${esc(st)}</span>` : fbScored(ev) ? FB_W.ended : FS_W.wait)
-    : `${L[0]}<b${L[3] ? ' class="w"' : ''}>${L[1]}</b>${L[2]}`;
+    : `${L[0]}<b${L[3] ? ' class="w"' : ''}>${L[1]}</b>${L[2]}<div class="fsz"><b>${ar('00:00')}</b>${FS_W.hm}</div>`;   // .fsz: the room of the widest hour, so nothing moves when it counts down
   const side = (s, c) => `<div class="fst${c ? '' : ' no'}">${c}<span class="nm">${esc(nbName(fbNm(ev, s)))}</span></div>`;
   FS.say.mt = [title, fbNm(ev, 'Home') + ' ' + ((live || done) && fbScored(ev) ? ar(+ev.intHomeScore) + ' - ' + ar(+ev.intAwayScore) : FB_W.vs) + ' ' + fbNm(ev, 'Away'), st || (done ? FB_W.ended : ''), round].filter(Boolean).join(SEP);
   return `<div class="fsk">${esc(title)}</div><div class="fsv">${side('Home', cr[0])}<div class="fsx">${mid}</div>${side('Away', cr[1])}</div><div class="fso">${esc(round)}</div>${pick}<span class="srcl">TheSportsDB</span>`;
@@ -1139,7 +1141,11 @@ function fsFit(root){
     const at = parseFloat(getComputedStyle(x).fontSize);
     [1, .9, .8, .72, .64, .56, .5].some(k => { x.style.fontSize = at * k + 'px'; return x.scrollWidth <= x.clientWidth + 1 && x.scrollHeight <= max && (k < .8 || big || x.scrollHeight < at * k * 1.9); });
   });
-  const m = root.querySelector('#fs-mt');   // the whole card: the crests give way first
+  const m = root.querySelector('#fs-mt'), two = [...m.querySelectorAll('.fst .nm')];   // the two names one height, so the two crests stand level
+  two.forEach(x => { x.style.minHeight = ''; });
+  const high = Math.max(0, ...two.map(x => x.offsetHeight));
+  two.forEach(x => { x.style.minHeight = high + 'px'; });
+  // the whole card: the crests give way first
   for(let c = parseFloat(root.style.getPropertyValue('--cr')); m.scrollHeight > m.clientHeight + 1 && c > 80; c -= 20) root.style.setProperty('--cr', c);
 }
 // the crests kept on the TV are 48 px: the two (or one) large ones take TheSportsDB's 250 px picture of the same address when it comes
