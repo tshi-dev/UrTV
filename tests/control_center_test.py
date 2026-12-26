@@ -250,6 +250,10 @@ check("R-837: a value's letters are worked out for the new text in the block's o
       and 'S.t("جاري القياس")' in cc and "…" not in text.split("static String outputLabel(")[1].split("private static boolean hasSpeaker")[0])
 check("R-838, R-968: no border and no line anywhere on the page (R-1078: «رملي» has a solid focus here as every look)",
       ".setStroke(" not in cc and "fill.ring(" not in cc and "else if (l.light && l.ring != 0) { FOCUSED = l.text;" in cc and not re.search(r"\bLINE\b", cc))
+cm = (ROOT / "android/launcher/src/main/java/sa/urtv/home/ControlMatch.java").read_text(encoding="utf-8")
+check("R-1120: the large crests: none asked for in the light mode, made off the main thread at the size they are drawn at, the small ones meanwhile, gone with the page",
+      "host.crests(!Ram.low(act), v -> {" in cc and "ControlMatch.sharp(large[i], size)" in cc.split("worker.execute(() -> {")[2] and "ui.postDelayed(first, 400);" in cc
+      and "crests[0] = crests[1] = null;" in cc and "createScaledBitmap(" in cm and "openConnection" not in cm)
 main_src = (ROOT / "android/launcher/src/main/java/sa/urtv/home/MainActivity.java").read_text(encoding="utf-8")
 check("the tray's scroll does no avoidable work per step: the name row's fade starts only when it changes, the Wi-Fi mark is touched only when it changes",
       "if (nameShown != inBar || (!inBar && nameRow.getAlpha() > 0f && !nameHiding)) {" in main_src and "if (netShown == (online ? 1 : 0) && netInk == ink) return;" in main_src)
