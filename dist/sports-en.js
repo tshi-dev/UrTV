@@ -976,7 +976,7 @@ return {h: 26 + FS.hd + 62 * rows.length, html: `<h3>${esc(title)}${note}</h3>${
 }
 function fsTable(n, lg){
 const T = FS.tab, mi = T.rows.findIndex(r => fbFollowed(r.id)), seen = T.rows.map((r, i) => i).filter(i => i < n);
-if(mi >= n) seen.splice(n - 2, 2, mi - 1, mi);
+if(mi >= n) seen.splice(n - 1, 1, mi);
 const cr = CRESTS_ON && seen.some(i => crestSrc(T.rows[i].id)), me = T.rows[mi];
 FS.say.tb = [FS_W.table, T.id !== lg ? lgName(T.id) : '', me ? fw(FS_W.rank, clubNm(me.ar, me.n, me.id), ar(mi + 1), mpPts(me.pts)) : ''].filter(Boolean).join(SEP);
 FS.open.tb = 'league:' + T.id;
