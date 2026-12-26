@@ -16,13 +16,22 @@ final class ControlTint {
     static final float MID = 0.42f;
 
     /** the home's small blurred copy (GlassSource) as the glass has it: under the page's veil, richer, and as dark (or as pale) as the quiet words of the look need to be read on it */
-    static int[] glass(int[] px, GlassStyle.Look l) {
-        int veil = Math.round(VEIL * 255) << 24 | l.scrim & 0x00FFFFFF;
+    static int[] glass(int[] px, GlassStyle.Look l) { return glass(px, l, VEIL); }
+
+    /** the same on a page with another veil over its photo, or none (0: «الملعب», R-1110) */
+    static int[] glass(int[] px, GlassStyle.Look l, float pageVeil) {
+        int veil = Math.round(pageVeil * 255) << 24 | l.scrim & 0x00FFFFFF;
         int[] out = new int[px.length];
         for (int i = 0; i < px.length; i++) out[i] = rich(GlassStyle.over(veil, px[i] | 0xFF000000), l.light ? FROST_COLOUR : COLOUR);
         float k = share(GlassStyle.bounds(out), l);
         for (int i = 0; i < out.length; i++) out[i] = toned(out[i], k, l.light);
         return out;
+    }
+
+    /** R-1110 «الملعب»'s glass: whose quiet words it is made for (0.78 of the page's ink over a ground at the limit; src/sports.js, #fs) */
+    static GlassStyle.Look sport(boolean light) {
+        GlassStyle.Look l = light ? GlassStyle.LIGHT : GlassStyle.DARK;
+        return light ? l : new GlassStyle.Look(l.light, l.base, l.scrim, l.scrimMin, l.text, 0xFFD8D4CD, l.accent, l.warn, l.panel, l.line, l.dialog, l.focus, l.onFocus, l.onFocusSub, l.hint, l.ring);
     }
 
     /** how much of the photo's own light stays: the approved picture's, or as much less as {@link GlassStyle#MIN_CONTRAST} asks over the hardest of its colours */

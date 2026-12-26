@@ -121,8 +121,8 @@ else:
     check("never written: the tasks, the update channel and auto-update, an unknown key (a PIN), a web address, a wrong type, a bad prefix tail, the own adhan, times, sync states",
           not any(x in f.split('"unset":')[0] for x in ("tasks", "taskSeq", "updateChannel", "autoUpdate", '"pin"', "https://", "look_wrong_type", "clock24x", "keyApp_../", '"greeting"', "adhan_own", "adhan_at", "position", "key_apps_tv", "family_dns"))
           and not {"tasks", "taskSeq", "updateChannel", "autoUpdate", "pin", "look_wrong_type", "clock24x", "greeting", "adhan_own", "adhan_at", "position", "key_apps_tv", "family_dns_last"} & set(re.split(r'[^A-Za-z0-9_*]+', f.split('"unset":')[1])), f)
-    check("read back whole: the same values and types (Integer and Boolean, not text)", v["read_ok"] == "true" and v["read_count"] == "15" and v["types"] == "Integer,Boolean"
-          and v["read_home"] == "{dock=com.netflix.ninja,com.google.android.youtube.tv, dock_exact=false, hidden=com.example.ads, key_app_netflix=com.netflix.ninja}"
+    check("read back whole: the same values and types (Integer and Boolean, not text)", v["read_ok"] == "true" and v["read_count"] == "18" and v["types"] == "Integer,Boolean"
+          and v["read_home"] == "{dock=com.netflix.ninja,com.google.android.youtube.tv, dock_exact=false, hidden=com.example.ads, key_app_netflix=com.netflix.ninja, sport_hide=tb, sport_league=4668, sport_prayer_off=true}"
           and v["read_adhan"] == "{adhan_on=true, adhan_voice=3, pp_2=1, ps_6=false}", (v["read_count"], v["read_home"], v["read_adhan"]))
     check("unknown sections and keys of a later file are left out and counted; the rest is read", v["later_ok"] == "true" and v["later_ignored"] == "2" and v["later_count_same"] == "true")
     check("a file of a newer format is refused whole; junk, someone else's JSON, an empty one and a huge one each have their word",

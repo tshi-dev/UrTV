@@ -195,7 +195,7 @@ public final class IconEditorActivity extends Activity {
         LinearLayout.LayoutParams ep = cell();
         View save = button(S.t("حفظ"), this::save);
         end.addView(save, ep);
-        end.addView(button(S.t("إلغاء"), this::finish), cell());
+        end.addView(button(S.t("إلغاء"), () -> finish()), cell());
         LinearLayout.LayoutParams endP = new LinearLayout.LayoutParams(-1, -2);
         endP.topMargin = dp(8);
         end.setPadding(dp(8), 0, dp(8), 0);

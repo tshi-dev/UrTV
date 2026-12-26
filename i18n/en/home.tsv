@@ -1182,7 +1182,8 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 فوق وتحت يحرّكها، واختيار يبدّلها بغيرها	Up and down move it, OK changes it for another
 يمين ويسار يحرّكها، واختيار يبدّلها بغيرها	Left and right move it, OK changes it for another
 اختيار يفتح البطاقات، وعلى شاشتك طوّل الضغط على البطاقة وبدّلها	OK goes to the cards. On your screen, hold OK on a card to change it
-واجهتك الآن كرة القدم، وبطاقاتك تظهر في الواجهات الثانية	Your home is the football look now. Your cards show in the other looks
+الملعب له بطاقاته هو، وترجع إذا اخترت أي بطاقة هنا	The football look has its own cards. They come back once you choose any card here
+الملعب له بطاقاته هو، واللي تختاره هنا ما يظهر عليه	The football look has its own cards. What you choose here does not show on it
 هذا المكان %s من شاشتك، اختر بطاقته من تحت	This is place %s on your screen. Pick its card below
 العدّ التنازلي	Countdown
 الصيام	Fasting
@@ -1289,6 +1290,17 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 الأسعار المباشرة	Live prices
 مفعّلة، تتجدد وأنت على الصفحة	On, renewed while you are on this page
 متوقفة، تتجدد كل خمس دقايق	Off, renewed every five minutes
+# «الملعب»'s menu (OK held on a card; R-1098)
+اختر فريقك	Choose your team
+غيّر فريقك	Change your team
+غيّر الدوري	Change the league
+أخفِ هذه البطاقة	Hide this card
+اختفت. وترجّعها بضغطة طويلة على أي بطاقة	Hidden. Hold OK on any card to bring it back
+رجّع بطاقة المباريات	Bring back the matches card
+رجّع بطاقة الترتيب	Bring back the table
+أظهر الصلاة القادمة	Show the next prayer
+أخفِ الصلاة القادمة	Hide the next prayer
+دوري المباراة الكبيرة	The big match’s league
 الشريط المتحرك	Moving line
 ظاهر فوق الصفحة	Shown at the top of the page
 مخفي	Hidden

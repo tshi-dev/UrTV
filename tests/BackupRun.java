@@ -175,6 +175,7 @@ public final class BackupRun {
         home.put("dock", "com.netflix.ninja,com.google.android.youtube.tv");
         home.put("hidden", "com.example.ads");
         home.put("dock_exact", false);
+        home.put("sport_hide", "tb"); home.put("sport_league", "4668"); home.put("sport_prayer_off", true);
         home.put("key_app_netflix", "com.netflix.ninja");
         home.put("key_apps_tv", "youtube=,netflix=");          // a sync state: never
         home.put("family_dns_last", "RUNNING");

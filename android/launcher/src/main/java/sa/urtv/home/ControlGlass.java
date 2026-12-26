@@ -70,6 +70,15 @@ final class ControlGlass extends Drawable {
         return new Sheet(ControlTint.glass(px, l), new RectF(x, y, x + pw * k, y + ph * k), l, b, w, h);
     }
 
+    /** R-1110 the same picture for a home whose photo fills the screen with no veil over it («الملعب», SportGlass); off the main thread, null when there is no small copy yet */
+    static Sheet home(Context c, GlassStyle.Look l, int w, int h) {
+        Bitmap b = GlassSource.backdrop(c);
+        if (b == null || b.isRecycled() || b.getWidth() != GlassStyle.W || b.getHeight() != GlassStyle.H) return null;
+        int[] px = new int[GlassStyle.W * GlassStyle.H];
+        b.getPixels(px, 0, GlassStyle.W, 0, 0, GlassStyle.W, GlassStyle.H);
+        return new Sheet(ControlTint.glass(px, l, 0), new RectF(0, 0, w, h), l, b, w, h);
+    }
+
     private final Paint glass = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG), over = new Paint(Paint.ANTI_ALIAS_FLAG), ring = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF box = new RectF();
     private final float radius;   // under 0: round
@@ -120,6 +129,7 @@ final class ControlGlass extends Drawable {
             glass.setColor(0xFFFFFFFF);
             glass.setShader(new ComposeShader(photo, fall, PorterDuff.Mode.SRC_OVER));
         }
+        if (seen < 255) setAlpha(seen);
         invalidateSelf();
     }
 
@@ -137,7 +147,9 @@ final class ControlGlass extends Drawable {
 
     @Override public void getOutline(Outline o) { if (radius < 0) o.setOval(getBounds()); else o.setRoundRect(getBounds(), radius); }
 
-    @Override public void setAlpha(int a) { }
+    /** one glass fading in over another (SportGlass); a block of the centre never asks */
+    @Override public void setAlpha(int a) { seen = a; glass.setAlpha((sheet == null ? plain >>> 24 : 255) * a / 255); invalidateSelf(); }
+    private int seen = 255;
     @Override public void setColorFilter(ColorFilter f) { }
     @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
 }

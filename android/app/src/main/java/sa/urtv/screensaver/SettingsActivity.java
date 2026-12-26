@@ -870,9 +870,10 @@ public class SettingsActivity extends Activity {
         row("تبديل الشكل بدون وميض", prefs.uiSmooth() ? "مفعّل، الرئيسية تتغير مرة وحدة بتلاشٍ قصير" : "متوقف، كما كان", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setUiSmooth(!prefs.uiSmooth()); render(); } });
         // 4.4 «بطاقاتك»: the places and the cards by picture (the home's page: CardsActivity); the three rows under it are the same choice as a list
-        row("بطاقاتك", "اختر مكاناً، ثم بطاقته، بالصورة", R.drawable.ic_eye, new Runnable() { public void run() {
+        final boolean pitch = "football".equals(prefs.homeLayout()) && !prefs.partOff(Parts.MATCHES) && !prefs.homePanels().isEmpty();   // R-1098: «الملعب» has its own cards: their menu opens on it; the page of the others would change nothing there
+        row("بطاقاتك", pitch ? "بطاقات الملعب: وش يظهر، ودوري الترتيب" : "اختر مكاناً، ثم بطاقته، بالصورة", R.drawable.ic_eye, new Runnable() { public void run() {
             if (Boolean.TRUE.equals(homeCleanSeen())) { toast("طفّ الوضع البسيط أول، عشان تشوف الأشكال على شاشتك"); openClean(); return; }
-            openHomePage("CardsActivity"); } });
+            if (pitch) openHome("sport"); else openHomePage("CardsActivity"); } });
         // up to three cards left of the clock; each place takes any card, or «بدون» (the ones after it move up)
         for (int k = 0; k < Prefs.HOME_CARDS; k++) {
             final int place = k;

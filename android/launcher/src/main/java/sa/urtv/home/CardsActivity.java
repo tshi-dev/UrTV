@@ -130,7 +130,7 @@ public class CardsActivity extends MiniPage {
         under.setText(HomeCardChoice.partOffIn(cfg.fragment, "cards") ? S.t("البطاقات موقفة من أجزاء UrTV، وتظهر إذا شغّلتها")
                 : couch() && CouchPlan.NONE.equals(cfg.cardsPlace) ? S.t("شاشتك الآن بدون بطاقات، وإذا اخترت بطاقة ترجع")
                 : couch() && CouchPlan.ONE.equals(cfg.cardsPlace) ? S.t("اختر مكاناً، ثم اختر بطاقته. الأول هو البطاقة الكبيرة")
-                : "football".equals(cfg.homeLayout) ? S.t("واجهتك الآن كرة القدم، وبطاقاتك تظهر في الواجهات الثانية")
+                : "football".equals(cfg.homeLayout) && !HomeCardChoice.partOffIn(cfg.fragment, "matches") ? shown.isEmpty() ? S.t("الملعب له بطاقاته هو، وترجع إذا اخترت أي بطاقة هنا") : S.t("الملعب له بطاقاته هو، واللي تختاره هنا ما يظهر عليه")   // R-1098: what happens, in its words
                 : getIntent().hasExtra(PLACE) ? S.t("هذا المكان %s من شاشتك، اختر بطاقته من تحت", Digits.of(String.valueOf(place + 1)))   // from the card itself: which one is being changed
                 : S.t("اختر مكاناً، ثم اختر بطاقته"));
     }

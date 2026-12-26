@@ -1,4 +1,4 @@
-const SP_STAMP = 'SPORTS_BUILD:20261226190200:';
+const SP_STAMP = 'SPORTS_BUILD:20261226205837:';
 const SP_COL = {'136013':['#1E4FA1','#FFFFFF'], '136022':['#F7C600','#1B3A8A'], '136018':['#F2C200','#111111'], '137721':['#0A7A3A','#FFFFFF'],
 '136020':['#FFFFFF','#1A1A1A'], '136017':['#0B8A3E','#D4232B'], '136015':['#C8102E','#F2C200'], '136011':['#1D6B3A','#FFFFFF'], '136012':['#F2C200','#2B5BA8'],
 '139080':['#F2C200','#0A7A3A'], '147445':['#111111','#E2001A'], '136014':['#F28C00','#1A1A1A'], '137852':['#E30613','#111111'], '136200':['#E30613','#FFFFFF'],
@@ -859,13 +859,16 @@ return {ready, leagues};
 const st = document.createElement('style');
 st.textContent = `
 /* ---- «الملعب» (#sport=1): the approved picture (26 Dec): the team's game large, what is live and the table beside it; 1080p lengths × --u, --b the TV's letters, --c the same for what is large already */
-#fs{position:fixed;top:0;right:0;bottom:0;left:0;color:var(--fi);font-weight:400;--b:1;--c:1;--sc:rgba(10,26,18,.8);--sg:rgba(5,14,9,.36);--st:rgba(5,14,9,.56);--sl:#8FE3B0;--sm:rgba(251,247,239,.16)}
-html.fb-light #fs{--sc:rgba(250,252,250,.9);--sg:rgba(236,244,239,.3);--st:rgba(236,244,239,.5);--sl:#14693F;--sm:rgba(20,60,40,.12)}
-#fs-sh{position:absolute;top:0;right:0;left:0;height:calc(var(--u)*832);background:linear-gradient(var(--st),var(--sg) 24%,var(--sg) 76%,transparent)}
+#fs{position:fixed;top:0;right:0;bottom:0;left:0;color:var(--fi);font-weight:400;--b:1;--c:1;--fi:#FBF7EF;--fs:rgba(251,247,239,.78);--sc:rgba(30,29,33,.9);--sg:rgba(12,10,14,.12);--st:rgba(12,10,14,.42);--sm:rgba(251,247,239,.13)}
+html.fb-light #fs{--fi:#14161A;--fs:#3A3E46;--sc:rgba(247,246,244,.92);--sg:rgba(244,243,241,.12);--st:rgba(244,243,241,.42);--sm:rgba(20,22,26,.1)}
+/* #glass=1 (the home of 4.4): the launcher draws the cards' ground, soft glass over its own photo, and the shade (SportGlass): here only the words, and the card with the focus. They come together (fsBox) */
+html.fsgl #fs{opacity:0}html.fsgl #fs.on{opacity:1;transition:opacity .2s}html.fsgl.lowram #fs.on{transition:none}
+html.fsgl .fscd:not(.f){background:none}html.fsgl #fs-sh{display:none}
+#fs-sh{position:absolute;top:0;right:0;left:0;height:calc(var(--u)*832);background:linear-gradient(var(--st),var(--sg) 45%,var(--sg) 76%,transparent)}
 .fscd{position:absolute;box-sizing:border-box;background:var(--sc);border-radius:calc(var(--u)*36);overflow:hidden;transition:transform .2s cubic-bezier(.2,.8,.2,1);font-size:calc(var(--u)*33*var(--b))}
 html.lowram .fscd{transition:none}
-.fscd.f{transform:scale(1.03);color:var(--fi);background:#F3EFE6;box-shadow:0 22px 44px rgba(0,0,0,.42);--fi:#1D1A16;--fs:rgba(29,26,22,.74);--sl:#13694A;--sm:rgba(29,26,22,.12)}   /* the house's focus: a solid soft white block, dark letters; in the light look the other way round */
-html.fb-light .fscd.f{background:#13231B;--fi:#F6F4EE;--fs:rgba(246,244,238,.76);--sl:#8FE3B0;--sm:rgba(246,244,238,.16)}
+.fscd.f{transform:scale(1.03);color:var(--fi);background:#F3EFE6;box-shadow:0 22px 44px rgba(0,0,0,.42);--fi:#1D1A16;--fs:rgba(29,26,22,.74);--sm:rgba(29,26,22,.12)}   /* the house's focus: a solid soft white block, dark letters; in the light look the other way round */
+html.fb-light .fscd.f{background:#1B1D21;--fi:#F6F4EE;--fs:rgba(246,244,238,.76);--sm:rgba(246,244,238,.16)}
 #fs-mt{padding:calc(var(--u)*32) calc(var(--u)*48) calc(var(--u)*30);display:flex;flex-direction:column;justify-content:space-between;text-align:center}
 .fsk,.fso{font-size:calc(var(--u)*32*var(--b));line-height:1.3;color:var(--fs)}
 .fsv{display:grid;grid-template-columns:minmax(0,1fr) minmax(calc(var(--u)*300),auto) minmax(0,1fr);align-items:center}
@@ -881,10 +884,10 @@ html.fb-light .fscd.f{background:#13231B;--fi:#F6F4EE;--fs:rgba(246,244,238,.76)
 .fsx b.w{font-size:calc(var(--u)*84*var(--c));direction:inherit}
 .fsx b i,.fsr b i{font-style:normal;margin:0 .22em}
 #fs .fss{direction:inherit;display:flex;justify-content:center}
-.fsg{color:var(--sl)}
+.fsg{color:var(--fi)}
 .fsx .fsg{font-size:calc(var(--u)*46*var(--c));font-weight:500}
 #fs-pk{align-self:center;box-sizing:border-box;border-radius:calc(var(--u)*22);background:var(--sm);padding:calc(var(--u)*9) calc(var(--u)*44) calc(var(--u)*13);font-size:calc(var(--u)*32*var(--b));font-weight:500;line-height:1.3}
-#fs-pk.f{background:#F3EFE6;color:#1D1A16}html.fb-light #fs-pk.f{background:#13231B;color:#F6F4EE}
+#fs-pk.f{background:#F3EFE6;color:#1D1A16}html.fb-light #fs-pk.f{background:#1B1D21;color:#F6F4EE}
 .fsq{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:calc(var(--u)*46*var(--c));font-weight:500;line-height:1.35}
 .fsq small{font-size:calc(var(--u)*32*var(--b));font-weight:400;color:var(--fs);margin-top:calc(var(--u)*10)}
 #fs .fsq .cr{width:calc(var(--u)*150);height:calc(var(--u)*150);object-fit:contain;margin-bottom:calc(var(--u)*22)}
@@ -893,19 +896,19 @@ html[dir=ltr] #fs-mt .srcl{left:auto;right:calc(var(--u)*30)}
 .fsb{padding:calc(var(--u)*20) calc(var(--u)*18) 0}
 .fsb h3{display:flex;align-items:baseline;justify-content:space-between;margin:0;padding:0 calc(var(--u)*14);height:calc(var(--u)*var(--hd));font-size:calc(var(--u)*32*var(--b));font-weight:500;line-height:1.3;white-space:nowrap}
 .fsb h3 span{font-weight:400;font-size:.86em;color:var(--fs);overflow:hidden;text-overflow:ellipsis;margin-inline-start:calc(var(--u)*16)}
-.fsb h3 .fsg{color:var(--sl)}
+.fsb h3 .fsg{color:var(--fi)}
 .fsr,.fsw{display:grid;align-items:center;height:calc(var(--u)*var(--rh,62));padding:0 calc(var(--u)*14);border-radius:calc(var(--u)*18)}
 .fsr{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
 .fsr>span{display:flex;align-items:center;min-width:0}.fsr>span:last-child{justify-content:flex-end;text-align:end}
 .fsr b{font-weight:500;white-space:nowrap;padding:0 calc(var(--u)*12);text-align:center;font-size:1.1em;line-height:1.05}
 .fsr b.t{font-size:.86em;font-weight:400;color:var(--fs)}
-.fsr b small{display:block;font-size:.56em;font-weight:400;color:var(--sl)}
+.fsr b small{display:block;font-size:.56em;font-weight:400;color:var(--fi)}
 #fs .fsb .cr{width:calc(var(--u)*44);height:calc(var(--u)*44);object-fit:contain;flex:none}
 .fsr .cr{margin-inline-end:calc(var(--u)*12)}.fsr>span:last-child .cr{margin-inline-end:0;margin-inline-start:calc(var(--u)*12)}
 .fsw{grid-template-columns:calc(var(--u)*56) calc(var(--u)*60) minmax(0,1fr) auto}
 .fsw.nc{grid-template-columns:calc(var(--u)*56) minmax(0,1fr) auto}
 .fsw i{font-style:normal;color:var(--fs)}
-.fsw.me{background:var(--sm);font-weight:500}
+.fsw.me{background:var(--sm);font-weight:500}.fsw.me i{color:inherit}
 `;
 oldStyle(st);
 document.head.appendChild(st);
@@ -988,34 +991,50 @@ const root = document.getElementById('fs');
 if(!root) return;
 const now = Date.now(), P = fsPick(now), ev = P.ev, H = FS.end - FS.top, E = id => document.getElementById(id), used = new Set(ev ? [ev.idEvent] : []);
 FS.ev = ev; FS.say = {}; FS.open = {mt: ev ? 'event:' + ev.idEvent : '', pk: 'pick'}; FS.hd = FS.b > 1.1 ? 62 : 52;
-if(FS.tab && !fsLeagues(ev).includes(FS.tab.id)) FS.tab = null;
+const no = k => FS.hide.split(',').includes(k), many = no('tb') ? Math.max(2, Math.floor((H - 26 - FS.hd) / 76)) : 2;
+if(FS.tab && ev && FS.tab.id !== fsChosen() && !fsLeagues(ev).includes(FS.tab.id)) FS.tab = null;
 const all = fbGames().filter(x => !used.has(x.idEvent)), take = l => { l.forEach(x => used.add(x.idEvent)); return l; }, ahead = x => !fbDone(x, now) && (fbKick(x) > now || timeTbd(x));
 const live = all.filter(x => fbLive(x, now)).sort((a, b) => (fbMine(b) - fbMine(a)) || fsRank(a) - fsRank(b) || fsTurn(a, b));
-let lv = null, l = take(live.slice(0, 2));
-if(l.length) lv = fsBlock('lv', FS_W.live, l.length === 1 ? `<span class="fsg">${esc(fbStatus(l[0], now))}</span>` : live.length > 2 ? `<span>${esc(fbCount(live.length))}</span>` : '', l.map(x => fsRow(x, now, l.length === 1)), l, now);
-else if((l = CONFIG.teamIds.filter(id => !ev || !fsGame(ev).includes(id)).map(id => all.filter(x => fsGame(x).includes(id) && ahead(x)).sort(fsTurn)[0]).filter((x, i, a) => x && a.indexOf(x) === i).sort(fsTurn).slice(0, 2)).length)
+let lv = null, l = no('lv') ? [] : take(live.slice(0, many));
+if(no('lv')) lv = null;
+else if(l.length) lv = fsBlock('lv', FS_W.live, l.length === 1 ? `<span class="fsg">${esc(fbStatus(l[0], now))}</span>` : live.length > many ? `<span>${esc(fbCount(live.length))}</span>` : '', l.map(x => fsRow(x, now, l.length === 1)), l, now);
+else if((l = CONFIG.teamIds.filter(id => !ev || !fsGame(ev).includes(id)).map(id => all.filter(x => fsGame(x).includes(id) && ahead(x)).sort(fsTurn)[0]).filter((x, i, a) => x && a.indexOf(x) === i).sort(fsTurn).slice(0, many)).length)
 lv = fsBlock('lv', FS_W.yours, '', take(l).map(x => fsRow(x, now)), l, now);
-else if((l = all.filter(x => ahead(x) && fbDayOf(fbKick(x)) === cityToday(now)).sort(fsTurn).slice(0, 2)).length) lv = fsBlock('lv', FS_W.rest, '', take(l).map(x => fsRow(x, now)), l, now);
+else if((l = all.filter(x => ahead(x) && fbDayOf(fbKick(x)) === cityToday(now)).sort(fsTurn).slice(0, many)).length) lv = fsBlock('lv', FS_W.rest, '', take(l).map(x => fsRow(x, now)), l, now);
 const room = H - (lv ? lv.h + 24 : 0), n = Math.max(1, Math.floor((room - 26 - FS.hd) / 62));
-let tb = FS.tab ? fsTable(n, ev ? String(ev.idLeague || '') : FS.tab.id) : '';
-if(!tb){ l = all.filter(x => !used.has(x.idEvent) && ahead(x)).sort((a, b) => fbDayOf(fbKick(a)) < fbDayOf(fbKick(b)) ? -1 : fbDayOf(fbKick(a)) > fbDayOf(fbKick(b)) ? 1 : (fbMine(b) - fbMine(a)) || fsTurn(a, b)).slice(0, n); if(l.length){ tb = fsBlock('tb', FB_W.coming, '', l.map(x => fsRow(x, now)), l, now).html; FS.open.tb = ''; } }
+let tb = no('tb') ? '' : FS.tab ? fsTable(n, ev ? String(ev.idLeague || '') : FS.tab.id) : '';
+if(!tb && !no('tb')){ l = all.filter(x => !used.has(x.idEvent) && ahead(x)).sort((a, b) => fbDayOf(fbKick(a)) < fbDayOf(fbKick(b)) ? -1 : fbDayOf(fbKick(a)) > fbDayOf(fbKick(b)) ? 1 : (fbMine(b) - fbMine(a)) || fsTurn(a, b)).slice(0, n); if(l.length){ tb = fsBlock('tb', FB_W.coming, '', l.map(x => fsRow(x, now)), l, now).html; FS.open.tb = ''; } }
 const box = (id, on, side, w, top, h) => { const b = E('fs-' + id), k = Dir_rtl() === side ? 'right' : 'left'; b.hidden = !on; Object.assign(b.style, {left: '', right: '', width: `calc(var(--u)*${w})`, top: `calc(var(--u)*${top})`, height: `calc(var(--u)*${h})`}); b.style[k] = 'calc(var(--u)*122)'; };
 const main = fsMain(P, now), wide = !lv && !tb, lh = lv && !tb ? H : lv ? lv.h : 0;
 box('mt', true, false, wide ? 1676 : 1094, FS.top, H);
 box('lv', !!lv, true, 558, FS.top, lh);
 box('tb', !!tb, true, 558, FS.top + (lv ? lh + 24 : 0), H - (lv ? lh + 24 : 0));
 root.style.setProperty('--hd', FS.hd);
+E('fs-lv').style.setProperty('--rh', no('tb') ? 76 : 62);
 E('fs-tb').style.setProperty('--rh', Math.min(72, Math.floor((H - (lv ? lh + 24 : 0) - 38 - FS.hd) / Math.max(1, (tb.match(/class="fs[rw][ "]/g) || []).length))));
+const made = [fsPut(E('fs-mt'), main), fsPut(E('fs-lv'), lv ? lv.html : ''), fsPut(E('fs-tb'), tb)], fit = [FS.b, H, wide, innerWidth, lh].join('|');
+if(made[0]) fsMark();
+if(made.some(x => x)) fillCrests(root);
+fsLarge(E('fs-mt'));
+if(fit !== FS.fit || made.some(x => x !== false)){
+FS.fit = fit;
 root.style.setProperty('--cr', (ev && !CONFIG.teamIds.length ? 150 : 200) - (FS.b > 1.1 ? 24 : 0));
-const key = [main, lv && lv.html, tb, FS.b, H, wide, innerWidth].join('|');
-if(key !== FS.drawn){
-FS.drawn = key;
-setHTML(E('fs-mt'), main); setHTML(E('fs-lv'), lv ? lv.html : ''); setHTML(E('fs-tb'), tb);
-fsMark();
-fillCrests(root);
 fsFit(root);
 }
-fsLarge(E('fs-mt'));
+if(FS.glass){ const at = fsRects().split(';').map(x => x.split(',', 4).join()).join(';'); if(at !== FS.at){ FS.at = at; console.log('UrTVRects sport'); } }
+}
+const fsWords = el => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), l = []; while(w.nextNode()) l.push(w.currentNode); return l; };
+const fsBones = h => h.replace(/>[^<]*/g, '>');
+function fsPut(el, h){
+const was = el.__h;
+if(was === h) return false;
+if(was && h && fsBones(was) === fsBones(h)){
+const t = document.createElement('div');
+t.innerHTML = h;
+const a = fsWords(el), b = fsWords(t);
+if(a.length === b.length){ a.forEach((x, i) => { if(x.nodeValue !== b[i].nodeValue) x.nodeValue = b[i].nodeValue; }); el.__h = h; return 0; }
+}
+return setHTML(el, h);
 }
 function fsFit(root){
 root.querySelectorAll('.nm').forEach(x => {
@@ -1035,35 +1054,52 @@ m.querySelectorAll('img.cr').forEach(i => {
 const c = CRESTS[i.dataset.t], u = c && c.u;
 if(!u || i.dataset.l || /^data:/.test(u)) return;
 i.dataset.l = 1;
-const b = new Image();
-b.onload = () => { if(i.isConnected){ i.src = b.src; } };
+const big = FS.big[u];
+if(big && big.naturalWidth && !big.isConnected){ big.className = i.className; big.alt = ''; i.parentNode.replaceChild(big, i); return; }
+const b = FS.big[u] = new Image();
+b.dataset.l = 1;
+b.decoding = 'sync';
+b.onload = () => { if(i.isConnected){ b.className = i.className; b.alt = ''; i.parentNode.replaceChild(b, i); } };
 b.src = /\/(tiny|small|medium|preview)$/.test(u) ? u : u + '/small';
 });
 }
 const fsLeagues = ev => [...new Set([ev && ev.idLeague, ...matchEvents().filter(fbMine).map(x => x.idLeague), ...CONFIG.leagues.map(n => catId(n) || ((LEAGUE_DATA[n] && LEAGUE_DATA[n].events || []).find(x => x && x.idLeague) || {}).idLeague)].filter(Boolean).map(String))];
+function fsOffer(){
+const ix = archWant('index.json'), has = ix && ix.leagues;
+return [...new Set(fsLeagues(FS.ev).concat(mpLeagueIds().map(String)))].filter(id => lgName(id) && (!has || has[id]));
+}
+const fsChosen = () => FS.lg && fsOffer().includes(FS.lg) ? FS.lg : '';
+const fsMenu = () => fsOffer().map(id => id + ',' + encodeURIComponent(lgName(id))).join(';');
 async function fsLoad(){
 let got = null;
-for(const id of fsLeagues(fsPick(Date.now()).ev).slice(0, 3)){
+if(FS.hide.split(',').includes('tb')) return fsRender();
+const own = fsChosen();
+for(const id of [...new Set([own].concat(fsLeagues(fsPick(Date.now()).ev)))].filter(Boolean).slice(0, 3)){
 const j = await archLoad('sports/' + id + '.json').catch(() => null), mine = r => fbFollowed(r.id), groups = j && j.cup && j.cup.phase && j.cup.phase.groups || [];
 const rows = ((j && j.table && j.table.length ? j.table : groups.find(g => g.some(mine))) || []).filter(r => r && /^\d+$/.test(String(r.id)));
 if(!rows.some(r => +r.p > 0)) continue;
 const t = {id, at: Date.now(), rows: rows.slice(0, 40).map(r => ({id: String(r.id), n: String(r.n || ''), ar: String(r.ar || ''), pts: +r.pts || 0}))};
 if(!got || t.rows.some(mine)) got = t;
-if(!CONFIG.teamIds.length || rows.some(mine)) break;
+if(id === own || !CONFIG.teamIds.length || rows.some(mine)) break;
 }
 if(got){ FS.tab = got; try{ localStorage.setItem('fsTab', JSON.stringify(got)); }catch(e){} }
 fsRender();
 }
 function fsMark(){ ['mt', 'lv', 'tb', 'pk'].forEach(k => { const b = document.getElementById('fs-' + k); if(b) b.classList.toggle('f', FS.focus === k); }); }
-function fsBox(top, end){ FS.top = Math.max(160, Math.min(260, +top || 176)); FS.end = Math.max(FS.top + 420, Math.min(740, +end || 716)); fsRender(); return fsRects(); }
+function fsBox(top, end, hide, lg){
+const was = FS.hide + '|' + FS.lg;
+if(hide !== undefined){ FS.hide = String(hide || ''); FS.lg = String(lg || ''); }
+if(was !== FS.hide + '|' + FS.lg){ try{ localStorage.setItem('fsSet', JSON.stringify({h: FS.hide, l: FS.lg})); }catch(e){} if(MATCHES_LOADED) fsLoad(); }
+document.getElementById('fs').classList.add('on');
+FS.top = Math.max(160, Math.min(260, +top || 176)); FS.end = Math.max(FS.top + 420, Math.min(740, +end || 716)); fsRender(); return fsRects(); }
 function fsFocus(k){ FS.focus = String(k || ''); fsMark(); return fsRects(); }
 function fsRects(){
 const m = document.getElementById('fs-mt');
 return ['mt', 'lv', 'tb', 'pk'].map(k => { const b = document.getElementById('fs-' + k);
 if(!b || b.hidden) return '';
 let r = b.getBoundingClientRect(), l = r.left, t = r.top, w = r.width, h = r.height;
-if(k !== 'pk'){ l += (w - b.offsetWidth) / 2; t += (h - b.offsetHeight) / 2; w = b.offsetWidth; h = b.offsetHeight; }
-return k + ':' + [l, t, w, h].map(v => v.toFixed(1)).join(',') + ',' + encodeURIComponent(k === 'pk' ? FS_W.pick : FS.say[k] || '');
+if(k !== 'pk'){ const s = getComputedStyle(b), W = parseFloat(s.width) || w, H = parseFloat(s.height) || h; l += (w - W) / 2; t += (h - H) / 2; w = W; h = H; }
+return k + ':' + [l, t, w, h].map(v => v.toFixed(2)).join(',') + ',' + encodeURIComponent(k === 'pk' ? FS_W.pick : FS.say[k] || '');
 }).filter(Boolean).join(';');
 }
 const fsOpen = k => FS.open[k] || '';

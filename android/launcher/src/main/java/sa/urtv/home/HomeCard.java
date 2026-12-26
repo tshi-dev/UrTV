@@ -181,6 +181,16 @@ final class HomeCard {
 
     boolean isFootball() { return web != null && footballFocus != null; }
 
+    /** «الملعب»: the home shows another photo, its cards' glass follows (UI thread) */
+    void photo() { if (footballFocus != null) footballFocus.photo(); }
+
+    /** «الملعب»'s menu over the big game, from the settings; false: its cards are not here yet */
+    boolean sportMenu() {
+        if (footballFocus == null || loading || !resumed) return false;
+        footballFocus.hold(FootballFocus.MT);
+        return true;
+    }
+
     /** the football home by what was read last, its page on its way or here */
     boolean footballChosen() { return football; }
 
@@ -227,6 +237,14 @@ final class HomeCard {
     private static final class Spot { String kind; View view; FrameLayout.LayoutParams at; }
     private final java.util.List<Spot> spots = new java.util.ArrayList<>();
     private String held;   // the card in the hand
+    private String sportAgain;   // the same of «الملعب»'s cards
+    /** R-1097: the downloaded page could not draw «الملعب» (no drawing of its build within reach): the launcher's own page, whole on this TV, until the next start */
+    private static volatile boolean ownSport;
+    void sportMissing() {
+        if (ownSport || footballFocus == null || url == null || url.startsWith(HomeCardChoice.BASE) || url.startsWith(HomeCardChoice.BASE_EN)) return;
+        ownSport = true;
+        if (resumed) refresh();
+    }
     private int again = -1;   // the place that had the focus as its page went (another card was chosen in «بطاقاتك»)
 
     private View viewOf(String kind) {
@@ -585,6 +603,7 @@ final class HomeCard {
         idle.removeCallbacks(kickPull);
         idle.removeCallbacks(night);
         again = -1;
+        sportAgain = footballFocus == null ? null : footballFocus.focused();
         java.util.List<View> were = hero == null ? targets() : java.util.Collections.<View>emptyList();
         for (int i = 0; i < were.size(); i++) if (were.get(i).hasFocus()) again = i;   // the next page's card in that place takes it back
         for (Spot s : spots) { pointNowhere(s.view); parent.removeView(s.view); }
@@ -641,7 +660,7 @@ final class HomeCard {
             football = HomeCardChoice.football(layout, choice) && footballHost != null;   // 4.3.4: «بدون» turns the football home's widgets off too
             footballShown = football;   // «أرسل تقرير» says which layout the home had
             prayerTimes = football || HomeCardChoice.hasPrayerTimes(choice);
-            if (football) { cards = 0; tasks = false; stocks = false; stocksFirst = false; row = false; couch = false; layoutRead = true; tvos = false; return withGlass(sized(HomePage.fresh(activity, HomeCardChoice.footballUrl(choice)))); }
+            if (football) { cards = 0; tasks = false; stocks = false; stocksFirst = false; row = false; couch = false; layoutRead = true; tvos = false; String home = HomeCardChoice.footballUrl(choice); return withGlass(sized(ownSport ? home : HomePage.fresh(activity, home))); }
             row = "couch".equals(layout);
             couch = row;
             place = couch ? cfg.cardsPlace : CouchPlan.ROW;   // 4.4 «ترتيب الشاشة»
@@ -797,7 +816,7 @@ final class HomeCard {
                 idle.postDelayed(kickPull, 20_000);   // 4.4 the page has read its games by then
                 if (footballFocus != null) {   // the widgets are laid out once the page is: where they start, the look, the targets
                     footballFocus.fit();
-                    for (long ms : new long[] {1500, 4000, 9000, 20_000}) v.postDelayed(() -> { if (footballFocus != null) footballFocus.fit(); }, ms);   // the games and the table come after it: the cards with them
+                    for (long ms : new long[] {1500, 4000, 9000, 20_000}) v.postDelayed(() -> { if (footballFocus != null && v == web) { footballFocus.fit(); if (ms == 20_000) v.postDelayed(() -> { if (footballFocus != null && v == web && resumed) footballFocus.late(); }, 1000); } }, ms);   // the games and the table come after it: the cards with them
                     return;
                 }
                 if (hero != null) { young = 0; askYoung(); return; }
@@ -842,7 +861,8 @@ final class HomeCard {
         } else place(sizer.box(cards, row));
         parent.addView(web, params);
         if (!football && u.contains("frost=1")) { frost = CardFrost.behind(web); frost.id = row ? "row" : "cards"; frost.watch(web); }   // LAYOUT.md: the glass behind the cards
-        if (football) footballFocus = new FootballFocus(activity, parent, web, params, footballHost);
+        if (football) footballFocus = new FootballFocus(activity, parent, web, params, sportAgain, footballHost);
+        sportAgain = null;
         if (tvos && around != null) {
             hero = new TvosCards(activity, parent, web, params.leftMargin, params.topMargin, around, new TvosCards.Home() {
                 @Override public void focus(View t, boolean has) { live.focus(t, has); }

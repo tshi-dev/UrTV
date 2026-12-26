@@ -55,8 +55,8 @@ public final class BackupRule {
             + " searchPill seconds sceneByTime sceneByWeather startSeen sunrise tasksPill tournaments uiPanel uiSmooth uiUndo updateBell watchNext wxMore yearStrip",
         "i", "adhanLead barPercent hijriOffset teamCap wallDim surfacePercent*");
     private static final Map<String, Character> HOME_KEYS = keys(
-        "s", "dock apps_order hidden shown names input_names key_app_*",
-        "b", "dock_exact games_tile back_saver phone_message phone_message_over_apps");
+        "s", "dock apps_order hidden shown names input_names key_app_* sport_hide sport_league",
+        "b", "dock_exact games_tile back_saver phone_message phone_message_over_apps sport_prayer_off");
     private static final Map<String, Character> ADHAN_KEYS = keys(
         "b", "adhan_on adhan_short adhan_stopkey adhan_takbir adhan_notice adhan_saver_only adhan_saver_at adhan_volume_tv friday_dhuhr iqama_notice quiet_on ps_*",
         "i", "adhan_voice adhan_fajr_voice adhan_volume iqama_volume quiet_adhan quiet_from quiet_to station station_order",
