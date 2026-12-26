@@ -29,6 +29,14 @@ final class SportChoice {
 
     static String league(String kept) { return kept != null && kept.matches("\\d{1,6}") ? kept : ""; }
 
+    /**
+     * R-1112: a card's left, top, right and bottom in the screen's px, from the page's place of it (its px are {@code density} of the screen's). Each edge is rounded by itself, never a
+     * height added to a rounded top: two cards that end on one line in the page end on one line on the screen, on a 720p TV too (the table ended a line under the big game).
+     */
+    static int[] edges(float l, float t, float w, float h, float density) {
+        return new int[] {Math.round(l * density), Math.round(t * density), Math.round((l + w) * density), Math.round((t + h) * density)};
+    }
+
     /** the menu's lines for a card: on the big game the team and the prayer (not while the prayers' part is off), on a side card its own hiding, on the table its league; and what is hidden, to bring back, on each of them */
     static List<Integer> menu(String card, String hidden, int leagues, boolean prayerPart, boolean noPrayer) {
         List<Integer> l = new ArrayList<>();

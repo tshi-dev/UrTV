@@ -138,6 +138,25 @@ for (const [n, o] of [['720p', { size: [1280, 720] }], ['letters 1.3', { hash: '
   const o = await open(GAMES), q = await paint(o.p); await o.p.evaluate(() => { fbLight(1); }); const ql = await paint(o.p); await o.c.close();
   check('…the page alone (no glass said): neutral, nearly solid blocks, its words there from the start', q.shown === 1 && q.ground.every(x => x >= .9) && ql.ground.every(x => x >= .9) && !q.green.length && !ql.green.length, JSON.stringify([q, ql]));
 }
+{   // R-1112 the owner on the picture: the big card and the table must end on one line. Every state, both languages, letters 1.0 and 1.3, the px of a 1080p TV (its page is 960 wide, density 2) and of a 720p one
+  const live2 = [g('1', IT, TA, NEXT), g('2', NS, AH, -1.2, LIVE(1, 2, 67)), g('3', H, FA, -.5, LIVE(0, 0, 20))], bad = [], seen = new Set();
+  const STATES = [['live', { ev: GAMES }], ['two live', { ev: live2 }], ['no live', { ev: [GAMES[0], GAMES[2]] }], ['no table', { ev: GAMES, table: null }], ['two teams', { ev: GAMES, teams: IT + ',' + NS }], ['no team', { ev: GAMES, teams: '' }], ['its own live', { ev: [g('1', IT, TA, -1, LIVE(0, 1, 44)), GAMES[1]] }]];
+  for (const en of [false, true]) for (const [size, d] of [[[960, 540], 2], [[1280, 720], 1]]) for (const letters of ['', '&letters=1.3']) for (const [n, o] of STATES) {
+    if (en !== !!letters && n !== 'live') continue;   // every state in Arabic at 1.0 and in English at 1.3; the fullest one in the other two as well
+    const { p, c } = await open(o.ev, { teams: IT, ...o, en, size, hash: '&sport=1&glass=1' + letters });
+    for (const [hide, h] of n === 'live' ? [['', 716], ['lv', 716], ['tb', 716], ['', 689.5]] : [['', 716]]) {
+      const r = await p.evaluate(([h, hide]) => { fsBox(176, h, hide, ''); const at = k => { const b = document.getElementById('fs-' + k); return b.hidden ? null : b.getBoundingClientRect(); }, m = at('mt'), l = at('lv'), t = at('tb'); return { said: fsRects().split(';').filter(x => !/^pk/.test(x)).map(x => [x.slice(0, 2), ...x.slice(3).split(',').slice(0, 4).map(Number)]), css: [m, l, t].map(x => x && [x.left, x.top, x.right, x.bottom]), w: innerWidth }; }, [h, hide]);
+      const e = Object.fromEntries(r.said.map(([k, l, t, w, h]) => [k, [l * d, t * d, (l + w) * d, (t + h) * d].map(Math.round)])), high = size[1] * d, px = v => Math.round(v * high / 1080), side = [e.lv, e.tb].filter(Boolean), W = size[0] * d, all = [e.mt, ...side];   // as SportChoice.edges rounds them
+      const what = [en ? 'en' : 'ar', high, letters, n, hide, h].join(' ');
+      seen.add([!!e.lv, !!e.tb].join());
+      if (side.length && (side[0][1] !== e.mt[1] || side[side.length - 1][3] !== e.mt[3])) bad.push(what + ' lines ' + JSON.stringify(e));
+      if (side.length === 2 && (side[0][0] !== side[1][0] || side[0][2] !== side[1][2] || Math.abs(side[1][1] - side[0][3] - px(24)) > 1)) bad.push(what + ' column ' + JSON.stringify(e));
+      if (Math.abs(Math.min(...all.map(x => x[0])) - px(122)) > 0 || Math.abs(W - Math.max(...all.map(x => x[2])) - px(122)) > 0) bad.push(what + ' outer edges ' + JSON.stringify(e));
+    }
+    await c.close();
+  }
+  check('R-1112 the big card and the side column start and end on exactly the same lines, in every state, and their outer edges are 122 of 1080 from both sides, the apps row\'s and the top line\'s', !bad.length && seen.size === 3, bad.length + ' ' + bad.slice(0, 4).join(' | ') + [...seen]);
+}
 {   // 4.3's own home
   const { p, c, errors } = await open(GAMES, { hash: '' }), v = await p.evaluate(() => [!!document.getElementById('fs'), !!document.getElementById('fb-wx'), !!document.getElementById('fb-pr'), !!document.getElementById('fb-mt'), typeof fbRects === 'function' && fbRects().split(';').map(x => x.slice(0, 2)).join(), [...document.querySelectorAll('#fb .fsc')].every(x => getComputedStyle(x).position === 'static')]);
   check('R-1095 a home of 4.3 (football=1 alone) still gets its three widgets, untouched by the new drawing\'s styles', !v[0] && v[1] && v[2] && v[3] && v[4] === 'wx,pr,mt' && v[5] && !errors.length, JSON.stringify([v, errors])); await c.close();

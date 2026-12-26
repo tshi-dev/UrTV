@@ -1098,8 +1098,8 @@ const m = document.getElementById('fs-mt');
 return ['mt', 'lv', 'tb', 'pk'].map(k => { const b = document.getElementById('fs-' + k);
 if(!b || b.hidden) return '';
 let r = b.getBoundingClientRect(), l = r.left, t = r.top, w = r.width, h = r.height;
-if(k !== 'pk'){ l += (w - b.offsetWidth) / 2; t += (h - b.offsetHeight) / 2; w = b.offsetWidth; h = b.offsetHeight; }
-return k + ':' + [l, t, w, h].map(v => v.toFixed(1)).join(',') + ',' + encodeURIComponent(k === 'pk' ? FS_W.pick : FS.say[k] || '');
+if(k !== 'pk'){ const s = getComputedStyle(b), W = parseFloat(s.width) || w, H = parseFloat(s.height) || h; l += (w - W) / 2; t += (h - H) / 2; w = W; h = H; }
+return k + ':' + [l, t, w, h].map(v => v.toFixed(2)).join(',') + ',' + encodeURIComponent(k === 'pk' ? FS_W.pick : FS.say[k] || '');
 }).filter(Boolean).join(';');
 }
 const fsOpen = k => FS.open[k] || '';

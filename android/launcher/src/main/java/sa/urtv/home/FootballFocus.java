@@ -150,8 +150,9 @@ final class FootballFocus {
             for (int i = 0; i < KEYS.length; i++) if (colon > 0 && KEYS[i].equals(part.substring(0, colon)) && r.length >= 4) try {
                 View t = targets[i];
                 FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) t.getLayoutParams();
-                int w = Math.max(1, Math.round(Float.parseFloat(r[2]) * d)), x = Math.round(Float.parseFloat(r[0]) * d);   // from the page's left; the targets hang from the reading start (Dir.start())
-                int side = Dir.rtl() ? webParams.width - x - w : x, top = webParams.topMargin + Math.round(Float.parseFloat(r[1]) * d), high = Math.max(1, Math.round(Float.parseFloat(r[3]) * d));
+                int[] e = SportChoice.edges(Float.parseFloat(r[0]), Float.parseFloat(r[1]), Float.parseFloat(r[2]), Float.parseFloat(r[3]), d);   // from the page's left; the targets hang from the reading start (Dir.start())
+                int x = e[0], w = Math.max(1, e[2] - e[0]), high = Math.max(1, e[3] - e[1]);
+                int side = Dir.rtl() ? webParams.width - x - w : x, top = webParams.topMargin + e[1];
                 if (p.width != w || p.height != high || p.topMargin != top || (Dir.rtl() ? p.rightMargin : p.leftMargin) != side) {
                     p.width = w; p.height = high; p.topMargin = top;
                     if (Dir.rtl()) p.rightMargin = side; else p.leftMargin = side;
@@ -160,7 +161,7 @@ final class FootballFocus {
                 String words = r.length > 4 ? Uri.decode(r[4]) : "";
                 if (!words.isEmpty() && !words.contentEquals(t.getContentDescription())) t.setContentDescription(words);
                 there[i] = true;
-                if (!PK.equals(KEYS[i])) grounds.add(new float[] {x, top - webParams.topMargin, x + w, top - webParams.topMargin + high});
+                if (!PK.equals(KEYS[i])) grounds.add(new float[] {e[0], e[1], e[2], e[3]});
             } catch (NumberFormatException ignored) { }
         }
         glass.cards(grounds.toArray(new float[0][]));

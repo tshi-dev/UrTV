@@ -56,7 +56,7 @@ check("R-1097 the focus: on a card the page is asked every 3 seconds where its c
       and "if (before != null) targets[indexOf(MT)].requestFocus();" in ff and "else { again = null; v.post(" in ff and "if (there[i]) { again = null; targets[i].requestFocus(); }" in ff)
 menu = main.split("private void sportMenu(")[1].split("private void sportLeagues(")[0]
 check("R-1098 OK held on a card of «الملعب» is its own menu: behind the menu's lock, nothing in kids mode or «الوضع البسيط», and never «بطاقاتك» (its cards are the other looks')",
-      "if (cleanShown || Parental.state(this).kids) return;\n        guarded(ParentalPolicy.MENU, null" in menu and "sportMenu(target, which, leagues);" in main and "openCards" not in menu and "t.setOnLongClickListener(v -> { hold(key); return true; });" in ff
+      "if (Parental.state(this).kids || cleanShown) return;\n        guarded(ParentalPolicy.MENU, null" in menu and "sportMenu(target, which, leagues);" in main and "openCards" not in menu and "t.setOnLongClickListener(v -> { hold(key); return true; });" in ff
       and 'acts.add(() -> sportOpen("pick"));' in menu)
 check("R-1098 what is chosen is the home's own (no look writes it), goes to the page with its room, and nothing chosen leaves nothing behind", "host.hidden() + \"','\" + host.league()" in ff and "if (v.isEmpty()) e.remove(key);" in main and 'e.putString("sport_league", v)' in main and 'e.putString("sport_hide", v)' in main
       and "Dock.prefs(this).getBoolean(SportChoice.NO_PRAYER, false)) { sport.prayer(" in main and not any(k in read(ROOT / "android/app/src/main/java/sa/urtv/screensaver/Prefs.java") for k in ("sport_hide", "sport_league", "sport_prayer_off")))
@@ -70,6 +70,10 @@ check("R-1110 …another photo turns it over (a soft turn, never empty between),
       and "if (was != null) was.draw(c, box, radius, 255);" in glass and "GlassSource.backdrop(c)" in soft and not re.search(r"BlurMaskFilter|RenderEffect|RenderScript", glass + soft))
 check("R-1110 …a weak TV: a plain neutral block, no picture read, no motion", "if (Ram.low(c)) return plain(light);" in soft and "if (weak) { if (now.light != light) show(SoftGlass.plain(light)); return; }" in glass and "if (weak) setAlpha(1f);" in glass and "if (weak || cards.length == 0" in glass)
 check("R-1110 …no line round it and no colour of its own", "Style.STROKE" not in glass + soft and all(max(c) - min(c) <= 6 for c in ((int(x[2:4], 16), int(x[4:6], 16), int(x[6:8], 16)) for x in ("0xF4F3F1FF", "0x0C0A0EFF"))) and "0xF4F3F1 : 0x0C0A0E" in glass)
+grid, fav, sports = read(HOME / "HomeGrid.java"), read(HOME / "FavBar.java"), read(ROOT / "src/sports.js")
+check("R-1112 one edge for the whole home: the top line, the cards and the apps' row all stand 122 of 1080 from the sides; the glass and the focus take the same rounded edges",
+      "static final int SIDE = 122," in fav and "static final int EDGE = FavBar.SIDE;" in grid and "b.style[k] = 'calc(var(--u)*122)'" in sports and "wide ? 1676 : 1094" in sports and "lp(-1, -2, Gravity.TOP, bar(HomeGrid.EDGE), dp(36), bar(HomeGrid.EDGE), 0)" in main
+      and "lp(-1, -2, Gravity.BOTTOM, bar(FavBar.SIDE), 0, bar(FavBar.SIDE)" in main and "int[] e = SportChoice.edges(" in ff and "grounds.add(new float[] {e[0], e[1], e[2], e[3]});" in ff)
 tplg = read(ROOT / "src/template.html")
 check("R-1111 the other cards' ground (home and screensaver) has no green for an app of 4.4 only: it says ng=1, and every rule keeps what 4.3 shows",
       '"&cardstyle=" + cardStyle() + "&ng=1"' in prefs and "if(_Q.get('ng') === '1') document.documentElement.classList.add('ng');" in tplg

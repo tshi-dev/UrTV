@@ -6,6 +6,8 @@ public class SportChoiceRun {
     private static String m(String card, String hidden, int leagues, boolean part, boolean off) { return SportChoice.menu(card, hidden, leagues, part, off).toString(); }
 
     public static void main(String[] a) {
+        int[] mt = SportChoice.edges(81.33f, 117.33f, 729.33f, 360f, 1f), tb = SportChoice.edges(826.67f, 226.67f, 372f, 250.67f, 1f);
+        check("R-1112 a 720p TV: the table ends on the big game's line (a rounded top and a rounded height ended a line lower)", mt[3] == tb[3] && Math.round(226.67f) + Math.round(250.67f) != mt[3], mt[3] + " " + tb[3]);
         check("R-1098 nothing kept: no card hidden, no league", SportChoice.hidden(null).isEmpty() && SportChoice.hidden("").isEmpty() && SportChoice.league(null).isEmpty(), "");
         check("R-1098 only the two side cards can be hidden, never the big game, whatever was kept", SportChoice.hidden("mt,tb,x,lv,tb").equals("lv,tb") && SportChoice.hidden("mt").isEmpty() && SportChoice.hidden("lv');x('").isEmpty(), SportChoice.hidden("mt,tb,x,lv,tb"));
         check("R-1098 hidden and brought back, one without the other", SportChoice.with("", "tb", true).equals("tb") && SportChoice.with("tb", "lv", true).equals("lv,tb") && SportChoice.with("lv,tb", "tb", false).equals("lv") && SportChoice.with("lv", "lv", false).isEmpty(), SportChoice.with("lv,tb", "tb", false));

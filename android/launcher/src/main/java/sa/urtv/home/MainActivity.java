@@ -5597,7 +5597,7 @@ public class MainActivity extends Activity {
         pw.setOutsideTouchable(true);
         pw.setElevation(dp(16));
         int x = Dir.rtl() ? place[0] + card.getWidth() - dp(230) - dp(16) : place[0] + dp(16);
-        pw.showAtLocation(card, Gravity.TOP | Gravity.LEFT, x, place[1] + dp(16));
+        pw.showAtLocation(card, Gravity.TOP | (Dir.rtl() ? Dir.end() : Dir.start()), x, place[1] + dp(16));   // x is from the screen's left either way
         rows.get(at).requestFocus();
     }
 
@@ -6013,7 +6013,7 @@ public class MainActivity extends Activity {
 
     /** R-1098 OK held on a card of «الملعب» (or the settings' row, over the big game): what can be changed there, in the menu every app has; kids mode changes nothing, the menu's lock asks first */
     private void sportMenu(View card, String which, String leagues) {
-        if (cleanShown || Parental.state(this).kids) return;
+        if (Parental.state(this).kids || cleanShown) return;
         guarded(ParentalPolicy.MENU, null, S.t("بطاقاتك"), () -> {
             if (sport == null || !card.isAttachedToWindow() || card.getVisibility() != View.VISIBLE) return;
             final android.content.SharedPreferences p = Dock.prefs(this);
