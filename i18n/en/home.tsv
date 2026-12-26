@@ -444,16 +444,10 @@
 ، بعد %s	, in %s
 ذكّرني بعد %s	Remind me in %s
 # «الأسواق» and «محفظتي» (MarketsActivity, docs/PROPOSALS-NOV2.md §6 and §7)
-السوق	Market
-قائمتي	My list
 محفظتي	My portfolio
-الأخبار	News
-تداول مفتوح	Tadawul open
-تداول مغلق	Tadawul closed
 يغلق بعد %s	closes in %s
 يفتح %s %s	Opens %s %s
 ما فيه أسعار: نحتاج إنترنت	No prices yet: we need the internet
-آخر تحديث %s، أسعار متأخرة	Updated %s, delayed prices
 الأحد	Sunday
 الاثنين	Monday
 الثلاثاء	Tuesday
@@ -461,35 +455,12 @@
 الخميس	Thursday
 %s س و%s د	%s h %s min
 %s د	%s min
-اتجاه السوق	Market direction
-أكبر %s شركة	Top %s stocks
-%s مرتفعة	%s up
-%s ثابتة	%s flat
-%s منخفضة	%s down
-الجلسة	Session
-الأحد إلى الخميس	Sunday to Thursday
-%s، مزاد الإغلاق إلى %s	%s, closing auction to %s
-الأكثر ارتفاعًا وانخفاضًا	Top gainers and losers
-ما تغيّر شي اليوم	Nothing has changed today
-الأكثر نشاطًا	Most active
-بالكمية، من أكبر %s شركة	By volume, of the largest %s companies
 الخط المتقطع: إغلاق أمس	Dashed line: yesterday’s close
 السهم	Stock
 السعر	Price
-التغيّر	Change
-قائمتك فارغة. افتح سهمًا من السوق واختر أضف إلى قائمتي.	Your list is empty. Open a stock in Market and choose Add to my list.
-الذهب والنفط	Gold and oil
-الذهب، للغرام	Gold, per gram
-الذهب، للأونصة	Gold, per ounce
-الفضة، للغرام	Silver, per gram
 برنت	Brent
 العملات	Currencies
-بالريال	In riyals
-ربط ثابت	Fixed peg
 الدولار	US dollar
-الدرهم الإماراتي	UAE dirham
-الريال القطري	Qatari riyal
-الدينار البحريني	Bahraini dinar
 أظهر المبالغ	Show amounts
 أخفِ المبالغ	Hide amounts
 أضف سهمًا	Add a stock
@@ -515,8 +486,6 @@
 عدّل	Edit
 احذف	Delete
 أحذف %s من محفظتك؟	Delete %s from your portfolio?
-شيله من قائمتي	Remove from my list
-أضف إلى قائمتي	Add to my list
 أخفه من شريط الأسواق	Hide from markets bar
 أظهره في شريط الأسواق	Show in markets bar
 خلّ في قائمتك سهم واحد على الأقل	Keep at least one stock in your list
@@ -541,7 +510,6 @@
 كل الأسهم وعمليات الشراء، من هذا التلفزيون	Every stock and buy, from this TV
 تحذف المحفظة كلها من هالتلفزيون؟ ما ترجع بعدها.	Delete the whole portfolio from this TV? It cannot come back.
 انحذفت المحفظة	Portfolio deleted
-%s م سهم	%s M shares
 أسبوع	Week
 شهر	Month
 سنة	Year
@@ -549,12 +517,9 @@
 قبل شهر	A month ago
 الخط المتقطع: أول الفترة	Dashed line: the start of the range
 الأسعار متأخرة، المصدر: %s	Delayed prices, Source: %s
-عادي	Normal
 مباشر، المصدر: %s	Live, Source: %s
 متأخرة ~%s د	~%s min delayed
-متأخرة	Delayed
 %s ك.ب	%s KB
-صرف العملات	Currency exchange
 الأسعار مقابل الريال السعودي	Rates against the Saudi riyal
 مربوط بالدولار	Pegged to the dollar
 غرام الذهب %s	Gold per gram %s
@@ -619,8 +584,6 @@
 اسمح بالإشعارات عشان يطلع اسم السورة والقارئ في إشعارات التلفزيون. وإذا رفضت، تبقى التلاوة مثل ما هي.	Allow notifications to see what is playing in the TV’s notifications. If you say no, playback works the same.
 السوق الأمريكي مفتوح	US market open
 %s، نيويورك	%s, New York
-ناسداك	Nasdaq
-داو جونز	Dow Jones
 تنزيل	Download
 تحقق	Verify
 تثبيت	Install
@@ -630,7 +593,6 @@
 الجوال	Phone
 الاتصال بالشبكة	Network connection
 الأسعار غير مباشرة، المصدر: %s	Prices not live, Source: %s
-غير مباشرة	Not live
 تحديث جديد	New update
 تطبيقات مقترحة	Suggested apps
 تطبيقات نرشّحها لتلفزيونك. كل تطبيق من مصدره هو، ويسألك أندرويد قبل التثبيت.	Apps we suggest for your TV. Each comes from its own source, and Android asks you before it installs.
@@ -1292,3 +1254,36 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 مخفي، اضغط OK ويرجع	Hidden, press OK to show it
 رجّعه	Bring it back
 حطّه في الصفحة الأولى	Put it on the first page
+# the markets page as one room (MarketsActivity, MarketRoom, MarketBoard, MarketInk; 4.4)
+أسهمي	Stocks
+أضف سهم	Add a stock
+طالع %s	Up %s
+نازل %s	Down %s
+ما تغيّر	No change
+الأمريكي ٥٠٠	S&P 500
+بتكوين	Bitcoin
+غرام الذهب	Gold gram
+اليورو	Euro
+الإسترليني	Pound
+الدينار الكويتي	Kuwaiti dinar
+الجنيه المصري	Egyptian pound
+السوق مفتوح	Market open
+السوق مغلق	Market closed
+السوق الأمريكي مغلق	US market closed
+الأسعار متأخرة %s دقيقة	Prices are %s minutes late
+ما عندنا سعر لهذا السهم	We have no price for this stock
+أعلى اليوم	Day high
+أقل اليوم	Day low
+أعلى السنة	Year high
+أقل السنة	Year low
+مليون سهم	million shares
+مليار سهم	billion shares
+ألف سهم	thousand shares
+طلعت من %s	Up, out of %s
+نزلت من %s	Down, out of %s
+انقله	Move it
+شيله من أسهمي	Remove from my stocks
+أضفه إلى أسهمي	Add to my stocks
+الأسعار المباشرة	Live prices
+مفعّلة، تتجدد وأنت على الصفحة	On, renewed while you are on this page
+متوقفة، تتجدد كل خمس دقايق	Off, renewed every five minutes

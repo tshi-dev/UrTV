@@ -43,11 +43,11 @@ check("step 28: …and remember() sets «has» (the record the next wake reads)"
 
 # step 28 (build 183): «صرف العملات» and «أخفِ المبالغ» cut in half by a fixed 40 dp height
 mkt = text(HOME / "MarketsActivity.java")
-check("step 28: «صرف العملات» takes its text's height (LayoutParams(-2, -2), not a fixed dp(40))",
-      "controls.addView(fxBtn, new LinearLayout.LayoutParams(-2, -2));" in mkt and not re.search(r"addView\(fxBtn,[^;]*dp\(", mkt))
+check("step 28: «العملات» (a word on the page now, 4.4) has a line of its own height, 70 px, whatever the letters' size: the word is made to fit it, no font padding",
+      "Math.round(35 * u), Gravity.TOP | Dir.start()" in mkt and "wordScale = Math.min(1, room / all);" in mkt and "t.setIncludeFontPadding(false);" in mkt)
 check("step 28: the row beside it («أخفِ المبالغ»'s holder) and «أخفِ المبالغ» itself wrap their text too",
-      "LinearLayout.LayoutParams cp2 = new LinearLayout.LayoutParams(-2, -2);" in mkt
-      and "ctl.addView(hideBtn, new LinearLayout.LayoutParams(-2, -2));" in mkt and not re.search(r"addView\(hideBtn,[^;]*(dp\(|-1\))", mkt))
+      "content.addView(actions, wrap());" in mkt and "private LinearLayout.LayoutParams buttonParams(int startGap) {\n        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);" in mkt
+      and "actions.addView(hideBtn, buttonParams(12));" in mkt and not re.search(r"addView\(hideBtn,[^;]*(dp\(|-1\))", mkt))
 
 # step 28 (build 183): «اختر العملات» jumped back to the top after each pick: the list is drawn again, so the pick and the scroll are carried over
 pick = body(mkt, "private void chooseCurrencies() {")
