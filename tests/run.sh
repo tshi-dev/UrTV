@@ -562,6 +562,7 @@ python3 tests/games_kit_test.py   # the games' kit, the registry and the list, �
 python3 tests/games_plan_test.py   # the last points of the games' plan: one point, no clock, characters by the remote, sounds, plain lines (R-925 to R-931)
 python3 tests/games_fixes_test.py   # the tester's ten game bugs of build 629: the tile and setup words, «ابدأ», the Domino backs, the hex letters, «بدون كلام»'s cover, «ه» and the letter names, «خمّن الكلمة», the how-to, the room page, the setup rows
 python3 tests/games_last_test.py   # the last faults of the games before 4.4 (R-798, R-799, R-831 to R-835): the packs and the how-to in the games' look, the phones' language, one chosen button, whole names, the setup's two buttons, Back on the end page, the stones of a hand
+python3 tests/games_moves_test.py   # a setup page keeps every size and place between «ريموت واحد» and «جوالات», only the numbers that can be chosen, and the games' page glides from one game to the next (R-1052 to R-1054)
 python3 tests/counts_test.py   # «إحصائية الاستخدام»: sums only, one place that sends, once a day, the switch asked everywhere
 python3 tests/touch_test.py   # a finger or a mouse where only the remote's keys worked; nothing new takes the focus
 python3 tests/game_sounds_test.py   # the games' sounds: small files, each one's source written down, the switch, and never over the Quran, the radio or the adhan
