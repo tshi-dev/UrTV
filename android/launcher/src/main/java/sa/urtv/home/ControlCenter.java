@@ -1003,9 +1003,9 @@ final class ControlCenter {
         /** a large block with a picture: the picture over the words' part, and the solid plate of the focus under them (R-1072) */
         private void buildLiving() {
             int high = px(h) - px(foot);
-            if (item.key.equals("games")) {   // R-1079: one plain controller, no character of the games outside them
+            if (item.key.equals("games")) {   // R-1079: a joystick, no character of the games outside them
                 View mark = new View(act);
-                mark.setBackground(new GamesMark(act, TEXT & 0x00FFFFFF | 0xF5000000, 0.43f));
+                mark.setBackground(new GamesMark(TEXT & 0x00FFFFFF | 0xF5000000, 0.6f));
                 addView(mark, new FrameLayout.LayoutParams(-1, high, Gravity.TOP));
             } else if (item.key.equals("matches")) {
                 face = new FrameLayout(act);

@@ -2048,7 +2048,7 @@ public class MainActivity extends Activity {
         return out;
     }
 
-    /** «الألعاب» as a tile (GamesTile): a game controller beside its name on a wide tile, alone in a square (GamesMark) */
+    /** «الألعاب» as a tile (GamesTile): a joystick with its name on a wide tile, alone in a square (GamesMark); a screen reader hears the name */
     private App gamesApp() {
         App a = new App();
         a.pkg = GamesTile.PKG;
@@ -2074,7 +2074,7 @@ public class MainActivity extends Activity {
     private Drawable gamesArt(String name, boolean glass) {
         int w = Math.round(getResources().getDisplayMetrics().widthPixels / (float) MIN_DOCK * 1.12f), h = name == null ? w = Math.min(w, 320) : w * 9 / 16;
         Bitmap tile = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-        GamesMark.tile(this, new Canvas(tile), w, h, name, font("sans-serif-medium"));
+        GamesMark.tile(new Canvas(tile), w, h, name, font("sans-serif-medium"), font("display"));
         Drawable d = new BitmapDrawable(getResources(), tile);
         return glass ? new BitmapDrawable(getResources(), GlassArt.appIcon(d, FavBar.glassCell(getResources().getDisplayMetrics().heightPixels, 1.5f))) : d;
     }
