@@ -11,6 +11,23 @@ public final class BackupRun {
 
     static void put(String k, Object v) { out.append(k).append(" = ").append(String.valueOf(v).replace("\n", "\\n")).append('\n'); }
 
+    /** R-1088: the pictures of apps: by package, only what reads as a picture's text; one that did not fit is not in the file and is not said to be none */
+    static void icons() {
+        String pic = new String(new char[9000]).replace('\0', 'A') + "_-9", big = new String(new char[BackupRule.MAX_ICON + 1]).replace('\0', 'A');
+        Map<String, Map<String, ?>> all = new LinkedHashMap<>();
+        all.put(BackupRule.HOME, map("names", "com.a.tv|أفلام\n"));
+        all.put(BackupRule.ICONS, map("com.a.tv", pic, "com.b_1.tv", pic, "bad key/..", pic, "com.c", "<svg>", "com.d", big));
+        BackupRule.Read r = BackupRule.decode(BackupRule.encode(all, "", ""));
+        put("icons_read", r.values.get(BackupRule.ICONS).keySet() + " " + pic.equals(r.values.get(BackupRule.ICONS).get("com.a.tv")) + " " + r.values.get(BackupRule.HOME).get("names") + " " + r.unset.containsKey(BackupRule.ICONS));
+        all.put(BackupRule.ICONS, map("com.a.tv", pic));
+        r = BackupRule.decode(BackupRule.encode(all, "", ""));
+        Map<String, Map<String, ?>> here = new LinkedHashMap<>();
+        here.put(BackupRule.HOME, map());
+        here.put(BackupRule.ICONS, map("com.a.tv", pic.replace('A', 'B'), "com.z", pic));
+        Map<String, Object> w = BackupRule.toWrite(BackupRule.changes(here, r), BackupRule.ICONS);
+        put("icons_back", pic.equals(w.get("com.a.tv")) + " " + w.keySet() + " " + (w.get("com.z") == null) + " " + BackupRule.summary(BackupRule.changes(here, r), true));
+    }
+
     /** the sections added later: «مركز التحكم», the duas, the games, the taught buttons, the reciter and station, the phone message */
     static void later(Map<String, Map<String, ?>> old) {
         Map<String, Map<String, ?>> all = new LinkedHashMap<>();
@@ -21,6 +38,7 @@ public final class BackupRun {
         all.put(BackupRule.DUAS, map("items", duas));
         all.put(BackupRule.GAMES, map("sound", false, "night", 1, "chips_missing-word", "a=1", "packMode_quiz-a", 1, "names_teams", "x"));
         all.put(BackupRule.TAUGHT, map("model", "TCL A", "keys", "190:55=@settings", "names", "190:55=#1"));
+        icons();
         String file = BackupRule.encode(all, "", "");
         BackupRule.Read r = BackupRule.decode(file);
         put("new_read", r.ok() && r.ignored == 0);

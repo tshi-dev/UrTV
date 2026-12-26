@@ -40,6 +40,8 @@ import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
 /**
@@ -73,6 +75,7 @@ final class ControlCenter {
         void openCity();            // 4.3.1 «المدينة»: the screensaver app's city chooser
         String city();              // the city's name as the settings have it, "" when not known
         Bitmap photo();             // the picture the home shows now, null when there is none; only drawn here, never changed or let go
+        boolean scene();            // that picture is a scene's, not one of the home's wall photos
         /** R-1072: a photo of the screensaver's that is on this TV, about {@code w} px wide, read off the main thread and handed over on it (null: none) */
         void saverPhoto(int w, Consumer<Bitmap> to);
         /** R-1072: the followed team's game as the home's own page has it now, handed over on the main thread (null: none known) */
@@ -92,8 +95,8 @@ final class ControlCenter {
     static final int OPEN_MS = (int) Motion.MS, FOCUS_MS = (int) Motion.MS;   // 4.4 the same easing everywhere (Motion)
     /** the page's places in px of a 1920 x 1080 screen, as the approved picture has them; with large letters the large blocks give TIGHT px to the words under the round ones */
     private static final int EDGE = 96, HEAD = 105, TOP = 184, GAP = 24, BIG_H = 520, TIGHT = 40, ROUND_GAP = 62, DISC = 124, FOOT = 1012, FOOT_H = 52, WIDTH = 1920 - 2 * EDGE, RISE = 28;
-    /** what is on is lit in this calm gold in every look, with a dark ink on it (contrast 6.9; white would have 2.6); a block that shows a picture has its own ground and light words */
-    private static final int LIT = 0xFFC9954A, LIT_INK = 0xFF1D1A16, PLATE = 0xFFF3EFE6, PLATE_SUB = 0xFF55504A, INK = 0xFFFBF7EF, DIM = 0xC7FBF7EF, PLUM = 0xFF2B2440, PITCH = 0xFF12402F, NIGHT = 0xFF1B1A26;
+    /** what is on is lit in this calm gold in every look, with a dark ink on it (contrast 6.9; white would have 2.6); the screensaver's photo has its own ground and light words */
+    private static final int LIT = 0xFFC9954A, LIT_INK = 0xFF1D1A16, PLATE = 0xFFF3EFE6, PLATE_SUB = 0xFF55504A, INK = 0xFFFBF7EF, DIM = 0xC7FBF7EF, NIGHT = 0xFF1B1A26;
     /** the focused large block grows this much (8 px at each side of the wide one); not on a weak TV */
     private static final float GROW = 1.02f;
     /** what an older version of this app, put back, would hide by itself unless it is told that this TV has seen them */
@@ -101,7 +104,7 @@ final class ControlCenter {
 
     // the glass look the home shows (GlassSource.look, when the page opens); the blocks its dialog colour over the photo, the focused one the solid focus fill
     private GlassStyle.Look lookNow = GlassStyle.DARK;
-    private int BLOCK, FOCUSED, TEXT, SUB, ON, ON_SUB, RING;
+    private int BLOCK, FOCUSED, TEXT, SUB, ON, ON_SUB;
 
     private final Activity act;
     private boolean retryPending;   // #67: one open waiting for the home's window to be attached
@@ -121,6 +124,11 @@ final class ControlCenter {
     private ControlMatch game;    // the followed team's game, null when none is known; and whether the page's answer is still to come
     private boolean gameAsked;
     private Bitmap saverPhoto;    // only while the page is open
+    private ControlGlass.Sheet sheet;   // R-1078: the one blurred picture every block is a window of; kept, it is small and the photo stays for a while
+    private ExecutorService worker;     // what is made off the main thread while the page is open, one after the other: the glass, then the crests
+    private String crestsOf = "";       // whose crests are ready: two larger ones, and the soft spot each may need
+    private final Bitmap[] crests = {null, null};
+    private final int[] spots = {0, 0};
     private boolean netOn;
     private long adhanAt;         // the next prayer's adhan, 0 when not known
     private float sx = 1f, fs = 1f;   // px of this screen in one of the picture's, and the TV's letters
@@ -221,12 +229,16 @@ final class ControlCenter {
         lookNow = l;
         BLOCK = l.dialog & 0x00FFFFFF | 0xC4000000;   // the photo is felt through it
         FOCUSED = GlassStyle.over(l.focus, GlassStyle.over(l.dialog, l.base));
-        TEXT = l.text; SUB = l.sub; ON = l.onFocus; ON_SUB = l.onFocusSub; RING = l.ring;
+        TEXT = l.text; SUB = l.sub; ON = l.onFocus; ON_SUB = l.onFocusSub;
         // R-1072: what is on and what has the focus never look alike: a dark look whose focus is a gold of its own, or only a line round a dark block, has the white one here
-        if (!l.light && (RING != 0 || GlassStyle.contrast(FOCUSED, LIT) < 1.7)) { FOCUSED = PLATE; ON = LIT_INK; ON_SUB = PLATE_SUB; RING = 0; }
+        if (!l.light && (l.ring != 0 || GlassStyle.contrast(FOCUSED, LIT) < 1.7)) { FOCUSED = PLATE; ON = LIT_INK; ON_SUB = PLATE_SUB; }
+        else if (l.light && l.ring != 0) { FOCUSED = l.text; ON = 0xFFFFFFFF; ON_SUB = 0xFFCDD2CF; }   // «رملي» by day: its pale green is lost on a pale glass, so the focus is its dark ink, a solid block
         game = null;
         gameAsked = false;
         saverPhoto = null;
+        crestsOf = "";
+        worker = Executors.newSingleThreadExecutor();
+        if (Ram.low(act)) sheet = null;   // a TV with little memory: plain soft blocks
         more = false;
         moving = null;
         items.clear();
@@ -302,7 +314,7 @@ final class ControlCenter {
             saver.holdIcon = R.drawable.ic_settings;
             String city = host.city();
             tile("city", S.t("المدينة"), city == null || city.isEmpty() ? S.t("للطقس والصلاة") : city, R.drawable.ic_place, () -> { dismiss(); host.openCity(); });
-            tile("games", S.t("الألعاب"), S.t("بالريموت أو جوالاتكم"), R.drawable.ic_play, () -> { dismiss(); host.openGames(); });
+            tile("games", S.t("الألعاب"), S.t("بالريموت أو جوالاتكم"), R.drawable.ic_games, () -> { dismiss(); host.openGames(); });
             // the owner (the audit, H6): two ways to the settings, this panel's «الإعدادات» and the gear in the apps row; «تلفزيونك» (games,
             // matches and settings) was a third, and the games and the matches have their own ways
             tile("settings", S.t("الإعدادات"), S.t("كل الخيارات"), R.drawable.ic_settings, () -> { dismiss(); host.openSettings(); }).as(S.t("الشكل والبطاقات وكل شي"), null, null);
@@ -333,9 +345,11 @@ final class ControlCenter {
         FrameLayout root = FocusGuard.frame(act);
         root.setLayoutDirection(Dir.layout());   // the home is built in code: the popup's own window has no direction either
         root.setOnClickListener(v -> dismiss());
-        root.addView(new Behind(act, host.photo(), l), new FrameLayout.LayoutParams(-1, -1));
+        final Bitmap photo = host.photo();
+        root.addView(new Behind(act, photo, l), new FrameLayout.LayoutParams(-1, -1));
         page = new FrameLayout(act);
         page.setClipChildren(false);
+        if (android.os.Build.VERSION.SDK_INT >= 28) page.setAccessibilityPaneTitle(S.tv(ControlText.NAME));   // a screen reader says that the page opened
         root.addView(page, new FrameLayout.LayoutParams(-1, -1));
 
         // The popup's own decor view takes Back before any view of ours does (it starts tracking on the press and dismisses on the release), so a key listener on a cell
@@ -356,6 +370,9 @@ final class ControlCenter {
             for (Item it : items) it.cell = null;
             game = null;   // the crests and the photo go with the page
             saverPhoto = null;
+            crests[0] = crests[1] = null;
+            if (worker != null) worker.shutdown();
+            worker = null;
             cells.clear();
             pw = null;
             anchor.requestFocus();
@@ -373,11 +390,60 @@ final class ControlCenter {
             pw.showAtLocation(anchor.getRootView(), Gravity.NO_GRAVITY, 0, 0);   // the whole screen, from its corner
         } catch (android.view.WindowManager.BadTokenException | IllegalStateException e) {   // #67: the window went between the check and the show
             pw = null;
+            worker.shutdown();
+            worker = null;
             return;
         }
         in.post(() -> in.animate().alpha(1f).translationY(0f).setDuration(OPEN_MS).setInterpolator(Motion.ease()).withLayer().start());
         ui.postDelayed(this::tick, 60_000 - System.currentTimeMillis() % 60_000);
+        if (!Ram.low(act)) glass(l, photo, W, H);
         living(find("matches"), find("saver"));
+    }
+
+    /** R-1078: the glass of the photo that shows now, from the small blurred copy the home already made of it (a scene's is made here); the last one stands until it is here (mostly it is the same) */
+    private void glass(GlassStyle.Look l, Bitmap photo, int w, int h) {
+        final PopupWindow mine = pw;
+        final ControlGlass.Sheet was = sheet;
+        final boolean scene = host.scene();
+        worker.execute(() -> {
+            final ControlGlass.Sheet s;
+            try {
+                s = ControlGlass.sheet(act, l, photo, scene, w, h, was);
+                if (s == was) return;
+            } catch (RuntimeException | OutOfMemoryError e) { return; }   // no glass this time: the plain blocks
+            ui.post(() -> {
+                if (pw != mine) return;
+                sheet = s;
+                for (Cell c : cells) c.glass();
+            });
+        });
+    }
+
+    /** the two clubs' crests as the page draws them: the page's small copies made larger with a firm edge, and what each needs under it to be seen on the glass it stands on */
+    private void crests(final ControlMatch g, final int[] under, final Runnable then) {
+        final String key = g.h + "|" + g.a;
+        if (key.equals(crestsOf)) { then.run(); return; }
+        final PopupWindow mine = pw;
+        worker.execute(() -> {
+            final Bitmap[] big = {null, null};
+            final int[] spot = {0, 0};
+            try {
+                for (int i = 0; i < 2; i++) {
+                    Bitmap b = i == 0 ? g.homeCrest : g.awayCrest;
+                    int w = b.getWidth(), h = b.getHeight(), k = Math.max(1, Math.min(3, 150 / Math.max(w, h)));
+                    int[] px = new int[w * h];
+                    b.getPixels(px, 0, w, 0, 0, w, h);
+                    spot[i] = ControlTint.spot(px, under[i]);
+                    big[i] = k == 1 ? b : Bitmap.createBitmap(ControlTint.larger(px, w, k), w * k, h * k, Bitmap.Config.ARGB_8888);
+                }
+            } catch (RuntimeException | OutOfMemoryError e) { big[0] = g.homeCrest; big[1] = g.awayCrest; }
+            ui.post(() -> {
+                if (pw != mine) return;
+                crestsOf = key;
+                for (int i = 0; i < 2; i++) { crests[i] = big[i]; spots[i] = spot[i]; }
+                then.run();
+            });
+        });
     }
 
     /** what the living pictures wait for, asked once the page is there: it opens at once and they fill in. A closed page takes nothing in. */
@@ -596,10 +662,10 @@ final class ControlCenter {
             else if (it.key.equals("saver") && it.cell != null) it.cell.minute();
         }
         sounds();
-        if (moving == null && menu == null && find("matches") != null) {   // a game under way: its score and minute, as the home's page has them
+        if (moving == null && menu == null && find("matches") != null) {   // a game under way: its score and minute, as the home's page has them; one the page no longer names is over
             final PopupWindow mine = pw;
             final Item matches = find("matches");
-            host.match(m -> { if (pw == mine && mine != null && m != null) { game = m; matches.value = matchLine(); matches.brief = matchBrief(); if (matches.cell != null) matches.cell.played(); } });
+            host.match(m -> { if (pw == mine && mine != null && (m != null || game != null && game.live)) { game = m; matches.value = matchLine(); matches.brief = matchBrief(); if (matches.cell != null) matches.cell.played(); } });
         }
         ui.postDelayed(this::tick, 60_000 - System.currentTimeMillis() % 60_000);
     }
@@ -757,23 +823,45 @@ final class ControlCenter {
      * word cut. Worked out from the full size each time, so a long name before it never leaves the next one small. Returns the height they take.
      */
     private int fit(TextView t, String s, int size, int least, int w, int h, int lines) {
-        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, Math.max(Math.min(px(size) * fs, px(least)), largest(t.getTypeface(), s, size, least, w, h, lines)));
-        t.setMaxLines(lines);
-        t.setText(s);
+        float at = largest(t.getTypeface(), s, size, least, w, h, lines);
+        if (at > 0) return set(t, s, at, lines, tall);
+        at = Math.min(px(size) * fs, px(least));   // not whole even then: the last word is cut
+        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, at);
         StaticLayout l = lay(new TextPaint(t.getPaint()), s, w);
-        return l.getLineBottom(Math.min(lines, l.getLineCount()) - 1);
+        return set(t, s, at, lines, l.getLineBottom(Math.min(lines, l.getLineCount()) - 1));
     }
 
-    /** the largest letters (px) with which the words are whole in this room, from {@code size} down to {@code least}; 0 when not even those */
+    /** the words in letters already found for them ({@link #largest}); returns the height they take */
+    private static int set(TextView t, String s, float at, int lines, int high) {
+        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, at);
+        t.setMaxLines(lines);
+        t.setText(s);
+        return high;
+    }
+
+    private final TextPaint pen = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint.FontMetricsInt line = new Paint.FontMetricsInt();
+    private int tall;   // the height of what largest() found
+
+    /** the largest letters (px) with which the words are whole in this room, from {@code size} down to {@code least}; 0 when not even those. What fits on one line is only measured, never laid out */
     private float largest(Typeface face, String s, int size, int least, int w, int h, int lines) {
-        TextPaint p = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-        p.setTypeface(face);
-        for (float at = px(size) * fs; at >= Math.min(px(size) * fs, px(least)); at--) {
-            p.setTextSize(at);
-            StaticLayout l = lay(p, s, w);
+        pen.setTypeface(face);
+        float from = px(size) * fs, to = Math.min(from, px(least));
+        for (float at = from; at >= to; at = at > to ? Math.max(to, at - 2) : to - 1) {
+            pen.setTextSize(at);
+            if (pen.measureText(s) <= w) {
+                pen.getFontMetricsInt(line);
+                tall = line.descent - line.ascent;
+                if (tall <= h) return at;
+                continue;
+            }
+            if (lines == 1) continue;
             float widest = 0;
-            for (String word : s.split("\\s+")) widest = Math.max(widest, p.measureText(word));
-            if (l.getLineCount() <= lines && l.getHeight() <= h && widest <= w) return at;
+            for (String word : s.split("\\s+")) widest = Math.max(widest, pen.measureText(word));
+            if (widest > w) continue;
+            StaticLayout l = lay(pen, s, w);
+            tall = l.getHeight();
+            if (l.getLineCount() <= lines && tall <= h) return at;
         }
         return 0;
     }
@@ -783,7 +871,7 @@ final class ControlCenter {
     /**
      * One block. At rest the photo is felt through it (a round button that is on: the calm gold); with the focus it is one solid block with the look's ink,
      * coming in over FOCUS_MS. A large block with a picture of its own (the games, the matches, the screensaver) keeps it, and the solid block comes under
-     * its words. No outline, no line, no glow.
+     * its words. No outline, no line, no glow. R-1078: at rest it is glass, a window of the one blurred copy of the photo behind it.
      */
     private final class Cell extends FrameLayout {
         static final int LARGE = 0, ROUND = 1, AWAY = 2, HEAD = 3, WORD = 4, MENU = 5;
@@ -793,16 +881,16 @@ final class ControlCenter {
         final Item item;
         int[] at = {0, 0, 0, 0};   // {start, top, width, height} on the page, for the arrows
         private final int w, h, foot;   // foot: the part of a large block its words stand in
-        private final GradientDrawable fill = new GradientDrawable();
+        private final ControlGlass fill;
         private final boolean living;
         private TextView name, value, saverClock;
         private ImageView glyph, shot;
-        private View plate;
+        private View plate, disc;
         private FrameLayout face;   // the matches' picture, its two crests and the game it shows
         private final ImageView[] crest = {null, null};
         private String drawn = "";
-        private GamesArt art;
-        private int valueW, valueH, ground;
+        private int valueW, valueH;
+        private final boolean night;   // it has a photo of its own, with light words on it
         private ValueAnimator anim;
         private int shown;   // the fill showing now
         private float lit;   // how far the focus has come in, for a block with its own picture
@@ -818,17 +906,15 @@ final class ControlCenter {
             setFocusable(true);
             setClickable(true);
             setId(View.generateViewId());
-            boolean disc = kind == ROUND || kind == AWAY;
-            if (disc) fill.setShape(GradientDrawable.OVAL);   // the picture's round buttons
-            else {
-                fill.setCornerRadius(px(kind == LARGE ? 38 : kind == HEAD ? 22 : 16));
-                setBackground(fill);
-            }
+            boolean round = kind == ROUND || kind == AWAY;
+            night = living && item.key.equals("saver");
+            fill = new ControlGlass(round ? -1 : px(kind == LARGE ? 38 : kind == HEAD ? 22 : 16), kind == MENU ? 0 : night ? NIGHT : BLOCK);
+            if (!round) setBackground(fill);
             if (item == null) return;
             item.cell = this;
             if (living) buildLiving();
             else if (kind == LARGE) buildLarge();
-            else if (disc) buildRound();
+            else if (round) buildRound();
             else buildHead();
             say(item.value);
             setOnClickListener(v -> { if (kind == AWAY) bringBack(item.key); else if (item.action != null) item.action.run(); });
@@ -883,12 +969,10 @@ final class ControlCenter {
         /** a large block with a picture: the picture over the words' part, and the solid plate of the focus under them (R-1072) */
         private void buildLiving() {
             int high = px(h) - px(foot);
-            ground = item.key.equals("games") ? PLUM : item.key.equals("matches") ? PITCH : NIGHT;
-            if (item.key.equals("games")) {
-                art = new GamesArt(act, R.drawable.games_wide, PLUM, 0.6f);   // drawn for this app, nobody real
-                View people = new View(act);
-                people.setBackground(art);
-                addView(people, new FrameLayout.LayoutParams(-1, high, Gravity.TOP));
+            if (item.key.equals("games")) {   // R-1079: one plain controller, no character of the games outside them
+                View mark = new View(act);
+                mark.setBackground(new GamesMark(act, TEXT & 0x00FFFFFF | 0xF5000000, 0.43f));
+                addView(mark, new FrameLayout.LayoutParams(-1, high, Gravity.TOP));
             } else if (item.key.equals("matches")) {
                 face = new FrameLayout(act);
                 addView(face, new FrameLayout.LayoutParams(-1, high, Gravity.TOP));
@@ -917,6 +1001,17 @@ final class ControlCenter {
             setClipToOutline(true);
         }
 
+        /** the soft square under a sign: a little light on dark glass, a little shade on pale glass */
+        private int sign() { return lookNow.light ? TEXT & 0x00FFFFFF | 0x17000000 : 0x21FFFFFF; }
+
+        /** the glass behind it now, at the place where it stands */
+        void glass() { if (kind != MENU && !night) fill.window(sheet, getLeft() + (disc == null ? 0 : disc.getLeft()), getTop() + (disc == null ? 0 : disc.getTop())); }
+
+        @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
+            super.onLayout(changed, l, t, r, b);
+            glass();
+        }
+
         /** the screensaver's block shows the time as the screensaver does, large over the photo */
         void minute() {
             if (saverClock == null) return;
@@ -932,50 +1027,54 @@ final class ControlCenter {
             if (fade) shot.animate().alpha(1f).setDuration(FOCUS_MS).setInterpolator(Motion.ease()).start(); else shot.setAlpha(1f);
         }
 
-        /** the matches' picture: the game (crests on light discs, or the names alone while a club has no crest here), or the empty pitch */
+        /** the matches' picture: the game (its crests free on the glass, or the names alone while a club has no crest here), or the matches' own sign */
         void played() {
             if (face == null) { say(item.value); return; }
-            setContentDescription(item.name + S.sep() + item.value);
-            if (crest[0] != null && game != null && game.homeCrest != null && game.said().equals(drawn)) {   // the same game, its crests are here now: only they come in
-                crest[0].setImageBitmap(game.homeCrest);
-                crest[1].setImageBitmap(game.awayCrest);
-                return;
-            }
+            setContentDescription(item.name + S.sep() + heard());
+            if (crest[0] != null && game != null && game.homeCrest != null && game.said().equals(drawn)) { crested(); return; }   // the same game, its crests are here now: only they come in
             face.removeAllViews();
             crest[0] = crest[1] = null;
             drawn = game == null ? "" : game.said();
-            if (game == null) { face.addView(new Pitch(act), new FrameLayout.LayoutParams(-1, -1)); return; }
-            boolean tall = h >= 400, crests = game.homeCrest != null || gameAsked;   // the crests are on their way: their discs are there, so nothing jumps
+            if (game == null) {
+                int side = Math.round((h - foot) * 0.4f);
+                ImageView v = new ImageView(act);
+                v.setImageDrawable(act.getDrawable(R.drawable.ic_matches).mutate());
+                v.getDrawable().setTint(TEXT & 0x00FFFFFF | 0xE0000000);
+                GradientDrawable soft = new GradientDrawable();
+                soft.setCornerRadius(px(side) * 0.26f);
+                soft.setColor(sign());
+                v.setBackground(soft);
+                int in = px(Math.round(side * 0.24f));
+                v.setPadding(in, in, in, in);
+                seat(v, (w - side) / 2, (h - foot - side) / 2, side, side);
+                return;
+            }
+            boolean tall = h >= 400, crests = game.homeCrest != null || gameAsked;   // the crests are on their way: their places are there, so nothing jumps
             int room = h - foot, side = Math.round(w * 0.09f), disc = Math.min(Math.round(room * (tall ? 0.41f : 0.5f)), Math.round(w * 0.22f)), top = Math.round(room * (tall ? 0.28f : 0.1f)), under = room - top - disc;
             if (tall) {
-                TextView said = words(30, DIM, "sans-serif");
+                TextView said = words(30, SUB, "sans-serif");
                 said.setGravity(Gravity.CENTER);
                 fit(said, game.live ? game.status.isEmpty() ? S.t("مباشر الآن") : S.t("مباشر الآن") + S.sep() + game.status : gameDay(), 30, 20, px(w - 2 * 38), px(60), 1);
                 seat(said, 38, Math.round(room * 0.165f) - 30, w - 2 * 38, 60);
             }
             int wide = disc + 2 * side - 16;   // a name's room, its middle under the crest's
             String time = game.live && game.hs >= 0 && game.as >= 0 ? Digits.of(game.hs + " - " + game.as) : game.noTime || game.live ? "-" : digits(game.t);
-            TextView centre = words(104, INK, "display");
+            TextView centre = words(104, TEXT, "display");
             centre.setGravity(Gravity.CENTER);
             int from = crests ? side + disc + Math.round(w * 0.035f) : 8 + wide + 8;
             fitTime(centre, time, tall ? 104 : 72, px(w - 2 * from), px(disc + 40));
             seat(centre, from, top - 20, w - 2 * from, disc + 40);
             for (int i = 0; i < 2; i++) {
                 int start = i == 0 ? side : w - side - disc, names = start + disc / 2 - wide / 2;
-                TextView club = words(38, INK, "sans-serif-medium");
+                TextView club = words(38, TEXT, "sans-serif-medium");
                 club.setGravity(Gravity.CENTER);
                 String s = i == 0 ? game.h : game.a;
                 if (crests) {
                     ImageView v = new ImageView(act);
-                    GradientDrawable light = new GradientDrawable();
-                    light.setShape(GradientDrawable.OVAL);
-                    light.setColor(PLATE);
-                    v.setBackground(light);
-                    int in = Math.round(disc * 0.17f);
+                    int in = disc / 5;   // room for the soft spot, which goes out round it
                     v.setPadding(px(in), px(in), px(in), px(in));
-                    v.setImageBitmap(i == 0 ? game.homeCrest : game.awayCrest);
                     crest[i] = v;
-                    seat(v, start, top, disc, disc);
+                    seat(v, start - in, top - in, disc + 2 * in, disc + 2 * in);
                     fit(club, s, tall ? 38 : 28, 18, px(wide), px(Math.min(under - 8, tall ? 60 : 48)), 1);
                     seat(club, names, top + disc + 4, wide, Math.min(under - 8, tall ? 72 : 48));
                 } else {
@@ -983,6 +1082,32 @@ final class ControlCenter {
                     seat(club, names, top - 10, wide, disc + 20);
                 }
             }
+            crested();
+        }
+
+        /** the crests, once they are made (R-1078); one that would not be seen on this glass has a soft spot of light (or of shade) under it, going out before its rim */
+        private void crested() {
+            if (game == null || game.homeCrest == null) return;
+            final ControlMatch of = game;
+            int[] under = new int[2];
+            for (int i = 0; i < 2; i++) {
+                FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) crest[i].getLayoutParams();
+                float x = lp.getMarginStart() + lp.width / 2f, y = lp.topMargin + lp.height / 2f;
+                under[i] = GlassStyle.over(ControlTint.FALL[1], sheet == null ? GlassStyle.over(BLOCK, lookNow.base) : sheet.colour((Dir.rtl() ? getRight() - x : getLeft() + x), getTop() + y));
+            }
+            crests(of, under, () -> {
+                if (game == null || crest[0] == null || !of.h.equals(game.h) || !of.a.equals(game.a)) return;
+                for (int i = 0; i < 2; i++) {
+                    crest[i].setImageBitmap(crests[i]);
+                    int c = spots[i];
+                    if (c == 0) { crest[i].setBackground(null); continue; }
+                    GradientDrawable soft = new GradientDrawable();
+                    soft.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+                    soft.setGradientRadius(crest[i].getLayoutParams().width / 2f);
+                    soft.setColors(new int[] {c, c, c & 0x00FFFFFF});
+                    crest[i].setBackground(soft);
+                }
+            });
         }
 
         private void seat(View v, int start, int top, int w, int h) {
@@ -1003,7 +1128,7 @@ final class ControlCenter {
 
         /** a round button: the disc with its icon, the name and the state under it */
         private void buildRound() {
-            View disc = new View(act);
+            disc = new View(act);
             disc.setBackground(fill);
             addView(disc, new FrameLayout.LayoutParams(px(DISC), px(DISC), Gravity.TOP | Gravity.CENTER_HORIZONTAL));
             glyph = icon(item.icon, 54, (w - 54) / 2, (DISC - 54) / 2);
@@ -1014,8 +1139,8 @@ final class ControlCenter {
             valueW = px(w);
             String s = called(item);
             int room = px(h - DISC - 10);
-            boolean one = largest(name.getTypeface(), s, NAME, Math.round(NAME_LEAST * fs), valueW, room, 1) > 0;
-            int nameH = one ? fit(name, s, NAME, NAME_LEAST, valueW, room, 1) : fit(name, s, NAME, 20, valueW, Math.round(room * 0.62f), 2);
+            float one = largest(name.getTypeface(), s, NAME, Math.round(NAME_LEAST * fs), valueW, room, 1);
+            int nameH = one > 0 ? set(name, s, one, 1, tall) : fit(name, s, NAME, 20, valueW, Math.round(room * 0.62f), 2);
             value = words(26, SUB, "sans-serif");
             value.setGravity(Gravity.CENTER_HORIZONTAL);
             valueH = room - nameH;
@@ -1069,8 +1194,11 @@ final class ControlCenter {
             String s = item.key.equals(moving) ? S.t("حرّكه بالأسهم") : kind == AWAY ? S.t("مخفي، اضغط اختيار ويرجع") : own;
             int size = kind == HEAD ? 24 : round ? 26 : 30, least = kind == LARGE ? 20 : 17;
             value.setVisibility(s.isEmpty() ? GONE : VISIBLE);
-            if (!s.isEmpty()) fit(value, s, size, least, valueW, valueH, !living && largest(value.getTypeface(), s, size, Math.round((round ? 22 : 20) * fs), valueW, valueH, 1) <= 0 ? 2 : 1);   // one line; two only when smaller letters are not enough
-            setContentDescription(v.isEmpty() ? item.name : item.name + S.sep() + (s.equals(own) ? v : s));
+            if (!s.isEmpty()) {   // one line; two only when smaller letters are not enough
+                float one = living ? 0 : largest(value.getTypeface(), s, size, Math.round((round ? 22 : 20) * fs), valueW, valueH, 1);
+                if (one > 0) set(value, s, one, 1, tall); else fit(value, s, size, least, valueW, valueH, living ? 1 : 2);
+            }
+            setContentDescription(v.isEmpty() ? item.name : item.name + S.sep() + (!s.equals(own) ? s : item.key.equals("matches") ? heard() : v));
         }
 
         @Override protected void onFocusChanged(boolean gained, int direction, android.graphics.Rect previouslyFocusedRect) {
@@ -1088,18 +1216,17 @@ final class ControlCenter {
                 else { setScaleX(s); setScaleY(s); }
             }
             if (living) { live(f, animate); return; }
-            int rest = kind == MENU ? 0 : round && on ? LIT : BLOCK;
+            int rest = round && on ? LIT : 0;   // over the glass
             int target = f ? FOCUSED : rest;
             if (anim != null) anim.cancel();
             if (animate) {
-                anim = ValueAnimator.ofArgb(shown, target);
+                anim = ValueAnimator.ofArgb(shown == 0 ? target & 0x00FFFFFF : shown, target == 0 ? shown & 0x00FFFFFF : target);   // a colour comes and goes, never through black
                 anim.setDuration(FOCUS_MS);
                 anim.setInterpolator(Motion.ease());
-                anim.addUpdateListener(a -> fill.setColor((Integer) a.getAnimatedValue()));
+                anim.addUpdateListener(a -> fill.cover((Integer) a.getAnimatedValue()));
                 anim.start();
-            } else fill.setColor(target);
+            } else fill.cover(target);
             shown = target;
-            if (RING != 0) fill.setStroke(f ? px(5) : 0, RING);   // «رملي» by day: a calm focus, a green line round a soft fill
             int ink = f ? ON : TEXT;
             if (name != null) name.setTextColor(round ? f ? TEXT : TEXT & 0x00FFFFFF | 0xE0000000 : ink);   // under a round button the words stand on the photo: the focus makes them brighter
             if (value != null) value.setTextColor(round ? f ? TEXT : SUB : f ? ON_SUB : SUB);
@@ -1115,14 +1242,13 @@ final class ControlCenter {
             if (kind == AWAY) for (int i = 0; i < getChildCount(); i++) getChildAt(i).setAlpha(f ? 1f : 0.6f);
         }
 
-        /** the focus of a block with its own picture: the plate comes in under its words, and the games' people get their full colours */
+        /** the focus of a block with its own picture: the plate comes in under its words */
         private void live(boolean f, boolean animate) {
-            fill.setColor(ground);
-            name.setTextColor(f ? ON : INK);
-            value.setTextColor(f ? ON_SUB : DIM);
+            name.setTextColor(f ? ON : night ? INK : TEXT);
+            value.setTextColor(f ? ON_SUB : night ? DIM : SUB);
             if (anim != null) anim.cancel();
             float to = f ? 1f : 0f;
-            if (!animate || art != null && Ram.low(act)) { lit(to); return; }   // a weak TV: the picture's colours at once
+            if (!animate) { lit(to); return; }
             anim = ValueAnimator.ofFloat(lit, to);
             anim.setDuration(FOCUS_MS);
             anim.setInterpolator(Motion.ease());
@@ -1133,37 +1259,7 @@ final class ControlCenter {
         private void lit(float v) {
             lit = v;
             plate.setAlpha(v);
-            if (art != null) art.quiet(1f - v);
         }
-    }
-
-    /** a calm football pitch from above, our own drawing: its lines very soft on the green */
-    private static final class Pitch extends View {
-        private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Path path = new Path();
-
-        Pitch(Context c) {
-            super(c);
-            line.setStyle(Paint.Style.STROKE);
-        }
-
-        @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
-            line.setStrokeWidth(Math.max(1.5f, h / 120f));
-            line.setShader(new LinearGradient(0, h * 0.55f, 0, h, 0x24FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP));   // going out before the words
-            path.reset();
-            float x = w / 2f, y = h / 2f, r = h * 0.27f, box = h * 0.6f, deep = Math.min(w * 0.17f, h * 0.42f);
-            path.moveTo(x, 0);
-            path.lineTo(x, h);
-            path.addCircle(x, y, r, Path.Direction.CW);
-            path.addRect(-9, y - box / 2, deep, y + box / 2, Path.Direction.CW);
-            path.addRect(w - deep, y - box / 2, w + 9, y + box / 2, Path.Direction.CW);
-            path.addRect(-9, y - box / 4, deep * 0.42f, y + box / 4, Path.Direction.CW);
-            path.addRect(w - deep * 0.42f, y - box / 4, w + 9, y + box / 4, Path.Direction.CW);
-            path.addArc(deep - r * 0.6f, y - r * 0.6f, deep + r * 0.6f, y + r * 0.6f, -70, 140);
-            path.addArc(w - deep - r * 0.6f, y - r * 0.6f, w - deep + r * 0.6f, y + r * 0.6f, 110, 140);
-        }
-
-        @Override protected void onDraw(Canvas c) { c.drawPath(path, line); }
     }
 
     /**
@@ -1247,6 +1343,12 @@ final class ControlCenter {
         sa.urtv.home.sports.KickoffPlan.Game next = null;
         for (sa.urtv.home.sports.KickoffPlan.Game g : games) if (g.t > now && (next == null || g.t < next.t)) next = g;
         if (next != null) game = new ControlMatch(next.t, next.h, next.a, null, null, false, false, -1, -1, "");
+    }
+
+    /** R-1078, what a screen reader says for the matches: the game that is drawn, whatever its day */
+    private String heard() {
+        if (game == null || game.live) return matchLine();
+        return gameDay() + S.sep() + game.h + S.sep() + game.a + (game.noTime ? "" : S.sep() + host.clock(game.t));
     }
 
     /** the round button's state: «الليلة ٩:٠٠», «مباشر الآن», else what is there */

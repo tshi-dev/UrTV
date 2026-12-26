@@ -13,9 +13,8 @@ import java.util.List;
  */
 final class GamesTile {
     static final String PKG = "@games";
-    /** the tile's ground (R-1072: the quiet dark plum of the picture the owner chose), and of the tile's height: where its picture ends, its name's letters and their middle */
-    static final int COLOR = 0xFF2B2440;
-    static final float ART = 132f / 170f, NAME = 34f / 170f, MIDDLE = 138f / 170f;
+    /** the colour the tile stands for where an app's own is taken from its picture (the soft light behind the row): a calm warm grey; its picture is GamesMark's */
+    static final int COLOR = 0xFF3B3733;
 
     private GamesTile() {}
 

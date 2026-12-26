@@ -1,4 +1,4 @@
-const SP_STAMP = 'SPORTS_BUILD:20261226200440:';
+const SP_STAMP = 'SPORTS_BUILD:20261226202944:';
 const SP_COL = {'136013':['#1E4FA1','#FFFFFF'], '136022':['#F7C600','#1B3A8A'], '136018':['#F2C200','#111111'], '137721':['#0A7A3A','#FFFFFF'],
 '136020':['#FFFFFF','#1A1A1A'], '136017':['#0B8A3E','#D4232B'], '136015':['#C8102E','#F2C200'], '136011':['#1D6B3A','#FFFFFF'], '136012':['#F2C200','#2B5BA8'],
 '139080':['#F2C200','#0A7A3A'], '147445':['#111111','#E2001A'], '136014':['#F28C00','#1A1A1A'], '137852':['#E30613','#111111'], '136200':['#E30613','#FFFFFF'],
@@ -860,7 +860,7 @@ const st = document.createElement('style');
 st.textContent = `
 /* ---- «الملعب» (#sport=1): the approved picture (26 Dec): the team's game large, what is live and the table beside it; 1080p lengths × --u, --b the TV's letters, --c the same for what is large already */
 #fs{position:fixed;top:0;right:0;bottom:0;left:0;color:var(--fi);font-weight:400;--b:1;--c:1;--fi:#FBF7EF;--fs:rgba(251,247,239,.78);--sc:rgba(30,29,33,.9);--sg:rgba(12,10,14,.12);--st:rgba(12,10,14,.42);--sm:rgba(251,247,239,.13)}
-html.fb-light #fs{--fi:#1B1D21;--fs:#4B4E54;--sc:rgba(247,246,244,.92);--sg:rgba(244,243,241,.12);--st:rgba(244,243,241,.42);--sm:rgba(20,22,26,.1)}
+html.fb-light #fs{--fi:#14161A;--fs:#3A3E46;--sc:rgba(247,246,244,.92);--sg:rgba(244,243,241,.12);--st:rgba(244,243,241,.42);--sm:rgba(20,22,26,.1)}
 /* #glass=1 (the home of 4.4): the launcher draws the cards' ground, soft glass over its own photo, and the shade (SportGlass): here only the words, and the card with the focus. They come together (fsBox) */
 html.fsgl #fs{opacity:0}html.fsgl #fs.on{opacity:1;transition:opacity .2s}html.fsgl.lowram #fs.on{transition:none}
 html.fsgl .fscd:not(.f){background:none}html.fsgl #fs-sh{display:none}

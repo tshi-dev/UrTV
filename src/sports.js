@@ -969,7 +969,7 @@ function spTops(n){
   st.textContent = `
 /* ---- «الملعب» (#sport=1): the approved picture (26 Dec): the team's game large, what is live and the table beside it; 1080p lengths × --u, --b the TV's letters, --c the same for what is large already */
 #fs{position:fixed;top:0;right:0;bottom:0;left:0;color:var(--fi);font-weight:400;--b:1;--c:1;--fi:#FBF7EF;--fs:rgba(251,247,239,.78);--sc:rgba(30,29,33,.9);--sg:rgba(12,10,14,.12);--st:rgba(12,10,14,.42);--sm:rgba(251,247,239,.13)}
-html.fb-light #fs{--fi:#1B1D21;--fs:#4B4E54;--sc:rgba(247,246,244,.92);--sg:rgba(244,243,241,.12);--st:rgba(244,243,241,.42);--sm:rgba(20,22,26,.1)}
+html.fb-light #fs{--fi:#14161A;--fs:#3A3E46;--sc:rgba(247,246,244,.92);--sg:rgba(244,243,241,.12);--st:rgba(244,243,241,.42);--sm:rgba(20,22,26,.1)}
 /* #glass=1 (the home of 4.4): the launcher draws the cards' ground, soft glass over its own photo, and the shade (SportGlass): here only the words, and the card with the focus. They come together (fsBox) */
 html.fsgl #fs{opacity:0}html.fsgl #fs.on{opacity:1;transition:opacity .2s}html.fsgl.lowram #fs.on{transition:none}
 html.fsgl .fscd:not(.f){background:none}html.fsgl #fs-sh{display:none}

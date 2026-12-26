@@ -66,6 +66,57 @@ public final class LooksKeepRun {
     is(tv + " and after a mix on it", home(p), home);
   }
 
+  static String text(SaverCardsRun.SP sp) { return SettingsCopyRule.encode(sp.m); }
+  static Prefs fill(SaverCardsRun.SP sp, Context c, Object... kv) {
+    sp.m.clear(); sp.m.put("cityName", "الرياض"); sp.m.put("settings_copy_tried", true);
+    for (int i = 0; i < kv.length; i += 2) sp.m.put((String) kv[i], kv[i + 1]);
+    return new Prefs(c);
+  }
+  /** R-1115: a backup comes back to a TV with a look on, or brings one: the restored home is what «تلفزيونك» gives back, whatever look is chosen in between */
+  static void restored(SaverCardsRun.SP sp, Context c) {
+    Object[] home = {"homePanel", "prayers,verse", "panel", "tasks", "greeting", false, "clockSize", "small", "appearance", "light"};
+    for (int older = 0; older < 2; older++) for (String on : new String[] {"couch", "tvos", "family", "couch-prayers"}) for (String to : new String[] {"calm", "couch", "tvos", "clean", "tv-glass"}) {
+      String at = (older == 1 ? "an older file, " : "") + "a TV on " + on + ", then " + to;
+      Prefs p = fill(sp, c, home); p.preset(); String then = text(sp), want = home(p);
+      p = fill(sp, c, "homePanel", "stocks"); p.setPreset(on); p.setPanel("verse"); p.setClockSize("medium"); p.setPreset("calm"); p.setPreset(on);
+      is(at + ": taken", SettingsCopy.applyBackup(c, sa.urtv.home.LooksBackupRun.copy(then, text(sp), older == 1)) > 0, true);
+      p = new Prefs(c); is(at + ": the restored home", home(p), want);
+      p.setPreset(to); p.setPreset("tv"); is(at + " and back", home(p), want);
+    }
+    done("a backup of an ordinary home restored on a TV with a look on: that home stays theirs");
+    for (int older = 0; older < 2; older++) for (String on : new String[] {"couch", "tvos", "sport"}) for (String to : new String[] {"family", "calm", "clean"}) {
+      String at = (older == 1 ? "an older file " : "a file ") + "of " + on + ", then " + to;
+      Prefs p = fill(sp, c, home); p.preset(); String want = home(p); p.setPreset(on); String then = text(sp), look = home(p);
+      p = fill(sp, c); is(at + ": taken", SettingsCopy.applyBackup(c, sa.urtv.home.LooksBackupRun.copy(then, text(sp), older == 1)) > 0, true);
+      p = new Prefs(c); is(at + ": the look it was made with", p.preset() + " " + home(p), on + " " + look);
+      p.setPreset(to); p.setPreset("tv");
+      if (older == 0) is(at + " and back", home(p), want);
+      else is(at + " and back: the usual home, never the look's own", p.homeLayout() + " " + p.homeBg() + " " + p.homeClock() + " " + Prefs.appsWay(p.appsStyle()), "classic photos plain tiles");
+    }
+    Prefs p = fill(sp, c, home); String then = text(sp); p.setPreset("couch");
+    is("the look's notes are not counted as changes", sa.urtv.home.LooksBackupRun.lines(then, text(sp)).contains("الشكل والشاشة الرئيسية"), true);
+    done("a backup made with a look on, restored on a clean TV: «تلفزيونك» is the person's home, not the look's");
+  }
+  /** R-1116, R-1117: what an older 4.4 left on the TV */
+  static void older(SaverCardsRun.SP sp, Context c) {
+    for (String on : new String[] {"couch", "tvos", "family", "clean"}) {
+      Prefs p = fill(sp, c, "homePanel", "verse", "presetMine_" + on, "saverPanel=tasks\nclockSize=small\nnightDim=false\n");
+      p.setPreset(on);
+      is(on + ": the screensaver they made on it", p.panel() + " " + p.clockSize() + " " + p.nightDim(), "tasks small false");
+      p.setPreset("tv"); is(on + ", then the usual look", p.panel() + " " + p.clockSize() + " " + p.nightDim(), "tasks small false");
+      p = fill(sp, c, "homePanel", "verse", "panel", "stocks", "clockSize", "medium", "presetMine_" + on, "saverPanel=tasks\nclockSize=small\n");
+      p.setPreset(on); is(on + ": another chosen since", p.panel() + " " + p.clockSize(), "stocks medium");
+    }
+    done("a screensaver card, clock size and night an older 4.4 kept beside a look are theirs again with it, never over a newer choice");
+    for (String to : new String[] {"family", "calm", "tvos", "clean"}) {
+      Prefs p = fill(sp, c, "homePanel", "stocks", "panel", "tasks", "appearance", "light", "homeLayout", "couch", "homeBg", "scenes", "homeClock", "glass", "appsStyle", "icons", "couchOn", true, "couchBefore", "classic,photos,plain,tiles");
+      is("the early switch reads as", p.preset(), "couch");
+      p.setPreset(to); p.setPreset("tv");
+      is("the early «شكل كنبة», then " + to, p.homeLayout() + " " + p.homeBg() + " " + p.homePanel() + " " + p.panel() + " " + p.appearance() + " " + p.wallDim() + " " + p.nightDim(), "classic photos stocks tasks light " + fill(sp, c).wallDim() + " true");
+    }
+    done("a TV of the early «شكل كنبة» keeps its cards, its screensaver and its light");
+  }
+
   public static void main(String[] a) throws Exception {
     final SaverCardsRun.SP sp = new SaverCardsRun.SP();
     final File files = new File(a[1]);
@@ -146,5 +197,7 @@ public final class LooksKeepRun {
     p.setPreset("calm");
     is("...and come back with it", p.homePanel(), "tasks");
     done("the newest choice wins, and a look's own home cards wait beside it");
+    restored(sp, c);
+    older(sp, c);
   }
 }

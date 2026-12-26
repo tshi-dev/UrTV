@@ -143,7 +143,7 @@ final class FootballFocus {
         drawn = true;
         float d = activity.getResources().getDisplayMetrics().density;   // the page's px are dp
         boolean[] there = new boolean[KEYS.length];
-        java.util.List<float[]> grounds = new java.util.ArrayList<>();
+        java.util.List<int[]> grounds = new java.util.ArrayList<>();
         for (String part : said.split(";")) {
             int colon = part.indexOf(':');
             String[] r = part.substring(colon + 1).split(",");
@@ -161,10 +161,10 @@ final class FootballFocus {
                 String words = r.length > 4 ? Uri.decode(r[4]) : "";
                 if (!words.isEmpty() && !words.contentEquals(t.getContentDescription())) t.setContentDescription(words);
                 there[i] = true;
-                if (!PK.equals(KEYS[i])) grounds.add(new float[] {e[0], e[1], e[2], e[3]});
+                if (!PK.equals(KEYS[i])) grounds.add(e);
             } catch (NumberFormatException ignored) { }
         }
-        glass.cards(grounds.toArray(new float[0][]));
+        glass.cards(grounds.toArray(new int[0][]));
         boolean moved = false;
         for (int pass = 0; pass < 2; pass++) for (int i = 0; i < KEYS.length; i++) {   // what came first, so that the focus has a place to go
             boolean want = there[i] || MT.equals(KEYS[i]), is = targets[i].getVisibility() == View.VISIBLE;

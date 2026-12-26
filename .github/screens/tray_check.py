@@ -382,7 +382,7 @@ def shots(out, report, failures):
 
 def glass_shots(out):
     """4.5 «زجاجي», for a person to look at (no assertions: tests/glass_dock_test.py has the rules): the owner's three bars (100 % one row, 70 % two rows,
-    150 % one row) with the focus on the first favourite, «كل التطبيقات» as glass (OK on the bar's last tile) and «تغيير الأيقونة» (a long OK on the
+    150 % one row) with the focus on the first favourite, «كل التطبيقات» as glass (OK on the bar's last tile) and «الاسم والأيقونة» (a long OK on the
     first favourite, then the row). Arabic, the dark glass look, 12 stub apps; the pictures go to OUT_DIR/shots/glass-*.png with the others."""
     d = out / "shots"
     d.mkdir(parents=True, exist_ok=True)
@@ -412,7 +412,7 @@ def glass_shots(out):
     key(*["DPAD_RIGHT"] * 14)
     shell("input keyevent --longpress DPAD_CENTER")
     time.sleep(3)
-    key("DPAD_DOWN", "DPAD_DOWN", "DPAD_DOWN", "DPAD_CENTER")   # «انقل», «أخفِ», «اقفل», then «تغيير الأيقونة»
+    key("DPAD_DOWN", "DPAD_DOWN", "DPAD_DOWN", "DPAD_CENTER")   # «انقل», «أخفِ», «اقفل», then «الاسم والأيقونة»
     time.sleep(5)
     (d / "glass-icon-editor.png").write_bytes(adb("exec-out", "screencap", "-p", text=False).stdout)
     key("BACK")

@@ -18,7 +18,8 @@ import sa.urtv.home.phone.Json;
  *    "saver": {"look": ["s", "glass"], "clock24": ["b", true], …},     the screensaver app's settings (its "settings" file)
  *    "home":  {"dock": ["s", "pkg,pkg"], …},                            the home's own (favourites, their order, hidden apps, names, the remote)
  *    "adhan": {"adhan_voice": ["i", "3"], …},                           the adhan's choices, the chosen reciter and station (the home's "tilawah" file)
- *    "control": …, "duas": …, "games": …, "taught": …}                  «مركز التحكم», the duas, the games' settings, the taught buttons
+ *    "control": …, "duas": …, "games": …, "taught": …,                  «مركز التحكم», the duas, the games' settings, the taught buttons
+ *    "icons": {"the.app": ["s", "…"]}}                                 the pictures the person gave to apps (R-1088), small, as text
  *
  *    "unset": {"saver": "accent keyApp_* …", …}                         the allowed keys that held nothing there (R-639): a restore puts them back to nothing
  *
@@ -36,10 +37,10 @@ public final class BackupRule {
     public static final String MARK = "urtv_backup", SAVER = "saver", HOME = "home", ADHAN = "adhan";
     public static final int MAX_CHARS = 256 * 1024, MAX_VALUE = 4000;
     /** 4.4: later sections; an app that does not know one leaves it out, so the format stays 1 */
-    public static final String CONTROL = "control", DUAS = "duas", GAMES = "games", TAUGHT = "taught";
-    static final int MAX_DUAS = 32000;
+    public static final String CONTROL = "control", DUAS = "duas", GAMES = "games", TAUGHT = "taught", ICONS = "icons";
+    static final int MAX_DUAS = 32000, MAX_ICON = 16000;
     static final String UNSET = "unset";
-    static final String[] SECTIONS = {SAVER, HOME, ADHAN, CONTROL, DUAS, GAMES, TAUGHT};
+    static final String[] SECTIONS = {SAVER, HOME, ADHAN, CONTROL, DUAS, GAMES, TAUGHT, ICONS};
 
     // ---- the allow-lists: key -> type (b i l f s); a key ending in '*' is a prefix, the rest of the key matching TAIL
 
@@ -47,9 +48,9 @@ public final class BackupRule {
         "s", "accent appearance appsAlign appsStyle asr albumFit albumMode albumSize bar barAt cardCorner cardSize cardStyle cd cdName cityCountry cityLat cityLon cityName cityTz"
             + " cardsPlace clockFace clockSize design digits favBar focusStyle formStyle goldCard glassRows glassSize glowMode greeting_name homeBg homeClock homeExit homeLayout homePacksOn homePanel"
             + " homePanelHidden homePanelMine lang lite look matchApp minRating mkStyle months national nightLine packShares packsOn pageZone panel panel2 partsOff photoMinutes"
-            + " pillsHidden prayerAdj prayerMethod preset presetCombo quoteEvery sceneStay settingsStyle sideCards slot stkChg stkPage verseKind wxAt"
+            + " pillsHidden prayerAdj prayerMethod preset presetCombo presetBefore presetApplied presetMine_* settingsStyleBefore quoteEvery sceneStay settingsStyle sideCards slot stkChg stkPage verseKind wxAt"
             + " events genres langs leagues markets scenePacks shows stocks teams tournamentsOff keyApp_* surfaceFill*",
-        "b", "adhanBar albumDate albumTitle backSaver backTwice clearText clock24 couchOn dateNum duaAdhan fbHideDone greeting hijriShown homeOursOn homeRows homeSame"
+        "b", "adhanBar albumDate albumTitle backSaver backTwice clearText clock24 couchOn dateNum duaAdhan fbHideDone greeting hijriShown homeOursOn homePanelNever homeRows homeSame"
             + " kickoff kickoffEnd kickoffGoal kickoffOver kickoffWhistle listenPill lookSync marketsOn matchBig matchesToday nightDim nightPics occasion oursOn pagesDark prayerAdjOn prayerBar"
             + " searchPill seconds sceneByTime sceneByWeather startSeen sunrise tasksPill tournaments uiPanel uiSmooth uiUndo updateBell watchNext wxMore yearStrip",
         "i", "adhanLead barPercent hijriOffset teamCap wallDim surfacePercent*");
@@ -68,6 +69,11 @@ public final class BackupRule {
         "s", "quizCat chips_*");
     /** «علّم زر»: taken back only on the same model of TV (key codes differ from one remote to another) */
     private static final Map<String, Character> TAUGHT_KEYS = keys("s", "model keys names");
+    /** the pictures of apps: a key is the app's package */
+    private static final Map<String, Character> ICON_KEYS = keys("s", "*");
+    private static final String APP = "[A-Za-z0-9._]{1,200}", PICTURE = "[A-Za-z0-9_-]{40,}";
+    /** R-1115: what a ready look keeps beside it (the person's own home under it, what they changed on it): it belongs to the home of the file */
+    private static final String[] LOOK_NOTES = {"presetBefore", "presetApplied", "presetMine_*", "settingsStyleBefore", "homePanelNever"}, LOOK_ON = {"preset", "presetCombo"};
     /** what may follow a prefix key: a short id (a remote button, a surface, a prayer's number) */
     private static final String TAIL = "[A-Za-z0-9-]{1,24}";
 
@@ -86,6 +92,7 @@ public final class BackupRule {
             case DUAS: return DUAS_KEYS;
             case GAMES: return GAMES_KEYS;
             case TAUGHT: return TAUGHT_KEYS;
+            case ICONS: return ICON_KEYS;
             default: return new LinkedHashMap<>();
         }
     }
@@ -105,6 +112,7 @@ public final class BackupRule {
 
     /** a key of this prefix ("ps_*": ps_0) */
     private static boolean under(String prefix, String key) {
+        if (prefix.equals("*")) return key.matches(APP);
         int n = prefix.length() - 1;
         return prefix.endsWith("*") && key.startsWith(prefix.substring(0, n)) && key.substring(n).matches(TAIL);
     }
@@ -117,7 +125,7 @@ public final class BackupRule {
     /** a value that may go in the file or come back from one: the right type, text of a sane length with no web address and no control character but a line break */
     static boolean safe(char type, Object v) { return safe(type, v, MAX_VALUE); }
 
-    private static int max(String section) { return DUAS.equals(section) ? MAX_DUAS : MAX_VALUE; }
+    private static int max(String section) { return DUAS.equals(section) ? MAX_DUAS : ICONS.equals(section) ? MAX_ICON : MAX_VALUE; }
 
     private static boolean safe(char type, Object v, int max) {
         if (type == 0 || typeOfValue(v) != type) return false;
@@ -131,6 +139,7 @@ public final class BackupRule {
     /** a value of a section's key that may be kept: never one of this TV's own files as the iqama's sound (a7 is another recording on another TV), nor a station below the first */
     private static boolean good(String section, String key, Object v) {
         if (!safe(typeOf(section, key), v, max(section))) return false;
+        if (ICONS.equals(section)) return ((String) v).matches(PICTURE);
         if (!ADHAN.equals(section)) return true;
         return !(key.equals("iqama_sound") && ((String) v).matches("a[0-9]+") || key.equals("station") && (Integer) v < 0);
     }
@@ -371,6 +380,11 @@ public final class BackupRule {
             }
             Set<String> unset = file.unset.get(sec.getKey());
             if (HOME.equals(sec.getKey())) gamesTile(out, have, sec.getValue(), unset);
+            if (SAVER.equals(sec.getKey()) && !says(file, "presetBefore") && (says(file, "preset") || says(file, "homeLayout"))) {   // R-1115: a file older than the notes: this TV's own are of the home that goes
+                unset = unset == null ? new LinkedHashSet<String>() : new LinkedHashSet<>(unset);
+                unset.addAll(java.util.Arrays.asList(LOOK_NOTES));
+                if (!says(file, "preset")) unset.addAll(java.util.Arrays.asList(LOOK_ON));
+            }
             if (unset == null) continue;
             for (Map.Entry<String, ?> e : new TreeMap<String, Object>(have).entrySet()) {
                 String k = e.getKey();
@@ -390,6 +404,16 @@ public final class BackupRule {
         boolean row = file.containsKey("dock") ? !file.get("dock").equals(have.get("dock")) : unset != null && unset.contains("dock") && have.get("dock") != null;
         boolean knows = file.containsKey("games_tile") || unset != null && unset.contains("games_tile");
         if (row && !knows && have.get("games_tile") != null) out.add(new Change(HOME, "games_tile", have.get("games_tile"), null));
+    }
+
+    /** the file knows this key of the screensaver's: a value, or that there was none */
+    private static boolean says(Read file, String key) {
+        return file.values.get(SAVER).containsKey(key) || file.unset.containsKey(SAVER) && file.unset.get(SAVER).contains(key);
+    }
+
+    private static boolean note(Change c) {
+        if (c.section.equals(SAVER)) for (String k : LOOK_NOTES) if (k.equals(c.key) || under(k, c.key)) return true;
+        return false;
     }
 
     /** the file has taught buttons of another model of TV (or says none): they are not taken, and the screen says so */
@@ -439,6 +463,7 @@ public final class BackupRule {
             case DUAS: return 7;
             case GAMES: return 8;
             case TAUGHT: return 3;   // «أزرار الريموت»
+            case ICONS: return 2;   // «المفضلة وترتيب التطبيقات»
             default: return group(c.key);
         }
     }
@@ -458,8 +483,10 @@ public final class BackupRule {
         List<String> out = new ArrayList<>();
         int[] per = new int[GROUPS.length];
         String cityBefore = null, cityAfter = null;
-        boolean taught = false;
+        boolean taught = false, more = false;
+        for (Change c : changes) more |= !note(c);
         for (Change c : changes) {
+            if (more && note(c)) continue;   // the look's own notes are no change to read about
             if (!c.section.equals(TAUGHT) || !taught) per[group(c)]++;   // the taught buttons count once (their numbers and their names)
             taught |= c.section.equals(TAUGHT);
             if (c.key.equals("cityName") && c.after != null) { cityBefore = c.before instanceof String ? (String) c.before : ""; cityAfter = (String) c.after; }
