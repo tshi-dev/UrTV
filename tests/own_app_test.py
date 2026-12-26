@@ -57,6 +57,13 @@ check("a long name: whole on the screen under a tile at the edge, «…» in the
       and "label.setEllipsize(android.text.TextUtils.TruncateAt.END);" in part(main, "    private View tile(App app, boolean inDock) {", "    /** Explicit D-pad targets"))
 check("R-1089: the name under a tile is placed from the screen's left, so it is right before it is laid out (Arabic, the first focus)", "hero.addView(zoomName, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP));" in main)
 check("a letter tile says the new name (its picture is kept by the name)", '"ml:" : "md:") + a.pkg + ":" + a.label;' in main)
+# ---- the page itself
+check("R-1118: the home's photo behind it under the veil every page has, at once when this process knows it", "GlassPaint.page(this, GlassSource.backdropKnown(), look, GlassSource.pageScrim(this, look))" in page
+      and "float veil = GlassSource.pageScrim(this, pageLook);" in page and "GlassSource.scrim(" not in page)
+check("...a button at rest is seen on a light page: a tint of ink, not white on white", "return look.light ? SeenVeil.row(look) : GlassStyle.lit(look.panel, look.line);" in page and page.count("rest()") == 3)
+check("...and «تلقائي» is read while it has the focus: the focus's ink on its solid block", "setTextColor(has ? look.onFocus : look.text); g.setAlpha(has ? 0 : 255);" in page)
+check("R-1119: all the colours on the screen (two lines of seven), no thin line at the side, «حفظ» and «إلغاء» under the rows and never scrolled away", "i += 7" in page and page.count("new HorizontalScrollView(") == 1
+      and "scroll.setVerticalScrollBarEnabled(false);" in page and "side.addView(end, endP);" in page and "col.addView(end" not in page)
 if not (shutil.which("javac") and shutil.which("java")):
     print("SKIP the names' rule: no javac here"); sys.exit(1 if failed else 0)
 with tempfile.TemporaryDirectory() as tmp:
