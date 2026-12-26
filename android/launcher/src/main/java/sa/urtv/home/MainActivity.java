@@ -7958,6 +7958,8 @@ public class MainActivity extends Activity {
     }
 
     private String labelOf(String pkg) {
+        String mine = AppNames.given(this).get(pkg);
+        if (mine != null) return mine;   // R-1087: the PIN's question too
         try {
             return String.valueOf(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(pkg, 0)));
         } catch (PackageManager.NameNotFoundException e) {

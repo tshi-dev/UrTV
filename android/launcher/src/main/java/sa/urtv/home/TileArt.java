@@ -98,6 +98,25 @@ final class TileArt {
     static final float OWN_FULL = 1.06f;
 
     /**
+     * R-1121: the shape a kept picture was cut to (GlassArt.corner: square 0.06, rounded 0.24, circle 0.5 of the side), read from its clear corner:
+     * on the line to the corner the edge of a round corner stands 0.29 of the corner's size in, so 0.018, 0.07 and 0.146 of the side.
+     */
+    static String shape(int[] px, int side) {
+        if (px[at(side, 0.04f)] >>> 24 > 127) return "square";
+        return px[at(side, 0.11f)] >>> 24 > 127 ? "rounded" : "circle";
+    }
+
+    private static int at(int side, float in) { int p = Math.round(side * in); return p * side + p; }
+
+    /** R-1121: the same picture but for what a small copy of it changes (a backup's): at most 6 of 255 apart, on the whole */
+    static boolean same(int[] a, int[] b) {
+        if (a.length != b.length || a.length == 0) return false;
+        long off = 0;
+        for (int i = 0; i < a.length; i++) for (int s = 0; s < 32; s += 8) off += Math.abs((a[i] >> s & 255) - (b[i] >> s & 255));
+        return off <= a.length * 4L * 6;
+    }
+
+    /**
      * R-1086: how the picture the person gave an app (IconStore: a square, its corners round or it is a circle) stands on a tile of w x h: {the ground's
      * colour, the picture's side}. The ground is the picture's own, read at the middle of its four sides. One flat colour there (an app's icon, a logo on a
      * colour): the tile goes on in it and nobody sees the picture's edge. A photo: large in the middle of a wide tile, to the edges of a square one.

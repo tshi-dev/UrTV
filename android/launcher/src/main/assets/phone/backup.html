@@ -31,7 +31,7 @@ a{color:var(--acc)}
 </head>
 <body>
 <h1 id="t1">نسخة احتياطية</h1>
-<p id="t2">إعدادات تلفزيونك كلها في ملف على جوالك: الشكل والمفضلة وأسماء التطبيقات وصورها والمدينة والأذان وشاشة التوقف. ما فيها رمز الرقابة ولا صورك ولا مهامك.</p>
+<p id="t2">إعدادات تلفزيونك كلها في ملف على جوالك: الشكل والمفضلة وأسماء التطبيقات والصور اللي اخترتها لها والمدينة والأذان وشاشة التوقف. ما فيها رمز الرقابة ولا باقي صورك ولا مهامك.</p>
 <div id="app" class="hidden">
   <div class="box"><b id="t3">احفظها في جوالك</b><span id="t4">ملف صغير تحتفظ فيه، أو ترجّعه على تلفزيون ثاني.</span>
     <button class="main" id="down" type="button">نزّل النسخة</button></div>
@@ -45,7 +45,7 @@ a{color:var(--acc)}
   try { var th = localStorage.getItem('urtvTheme'); if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th); } catch (e) { }
   var EN = document.documentElement.lang === 'en';
   var W = EN ? {
-    t1: 'Backup', t2: 'All your TV settings in a file on your phone: the look, the favorites, the apps’ names and icons, the city, the adhan and the screensaver. No family PIN, no photos, no tasks.',
+    t1: 'Backup', t2: 'All your TV settings in a file on your phone: the look, the favorites, the apps’ names and the pictures you chose for them, the city, the adhan and the screensaver. No family PIN, none of your other photos, no tasks.',
     t3: 'Save it on your phone', t4: 'A small file to keep, or to restore on another TV.', down: 'Download the backup', t5: 'Restore a backup',
     t6: 'Pick the file: the TV shows what will change before it restores it.', t7: 'Pick the file', t8: 'Scan the code from Backup in the TV settings, or come from the phone page.', t9: 'Phone page',
     connecting: 'Connecting to the TV…', waiting: 'Waiting for the TV: press Allow with the remote.', denied: 'The TV said no.', ended: 'The request ended.', timeout: 'Time ran out.',

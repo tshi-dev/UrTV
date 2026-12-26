@@ -167,6 +167,7 @@ public final class AllAppsActivity extends Activity {
             it.ri = ri;
             it.label = AppNames.label(this, ri, given);
             it.folded = it.label.toLowerCase(Locale.ROOT);
+            if (given.containsKey(it.pkg)) it.folded += "\n" + AppNames.label(this, ri, java.util.Collections.emptyMap()).toLowerCase(Locale.ROOT);   // R-1123: found by the app's own name too
             got.add(it);
         }
         if (Dock.gamesHere(this)) {   // «الألعاب» (GamesTile): chosen here it opens through its own tile, as every app

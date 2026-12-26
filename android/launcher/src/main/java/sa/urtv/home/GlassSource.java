@@ -5,6 +5,8 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 
 import java.io.File;
@@ -71,7 +73,20 @@ public final class GlassSource {
     static String lookNameNow(Context c) { return GlassStyle.look(ConfigSnapshot.read(c).look()); }
 
     /** The look of now: «الشكل» in the light or the dark of now. */
-    public static GlassStyle.Look look(Context c) { return GlassStyle.of(lookName(c), light(c)); }
+    public static GlassStyle.Look look(Context c) {
+        // R-1122: a page asks several times while it is made (its box, its words, its rows), and the settings' fresh answer comes on a thread in between:
+        // a dark box with dark words. One answer for a page in one turn of the main thread. The home itself turns its light in a turn: always asked
+        if (!(c instanceof Activity) || c instanceof MainActivity || Looper.myLooper() != Looper.getMainLooper()) return GlassStyle.of(lookName(c), light(c));
+        if (turnOf != c) {
+            turnOf = c;
+            turnLook = GlassStyle.of(lookName(c), light(c));
+            new Handler(Looper.getMainLooper()).postAtFrontOfQueue(() -> { turnOf = null; turnLook = null; });
+        }
+        return turnLook;
+    }
+
+    private static Context turnOf;   // for this turn only, so no page is held
+    private static GlassStyle.Look turnLook;
 
     /** A screen's page: the backdrop under its veil, in the look of now. Returns that look, for the screen's own colours. */
     public static GlassStyle.Look page(Activity a, View root) {
