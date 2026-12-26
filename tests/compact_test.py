@@ -189,7 +189,7 @@ check("R-709: the numbers in the pickers, the leagues' count and the sounds' siz
 pre = sa[sa.index("    private void pickWithPreview("):][:2600]
 check("R-710: with large letters nothing is cut in the middle: the wide page's two columns and the looks beside their preview fade at the edge, the code leaves room for its words, a value of the control centre takes two lines when one of smaller letters is not enough",
       wd.count("soft(words);") == 1 and wd.count("soft(scroll);") == 1 and "s.setVerticalFadingEdgeEnabled(true);" in wd and "lv.setVerticalFadingEdgeEnabled(true);" in pre
-      and "Report.side(code.size, roomForCode(page))" in rp and "high -= v.getMeasuredHeight();" in rp and "largest(value.getTypeface(), s, 28, 20, valueW, valueH, 1) > 0) ? 1 : 2);" in cc)
+      and "Report.side(code.size, roomForCode(page))" in rp and "high -= v.getMeasuredHeight();" in rp and "largest(value.getTypeface(), s, size, Math.round((round ? 22 : 20) * fs), valueW, valueH, 1) <= 0 ? 2 : 1);" in cc)
 check("R-711: a refused file's words have the chosen digits too, and the control centre's lines that may shrink are looked at in their width, word by word",
       "toast(sa.urtv.home.Digits.of(AudioStore.refusal(this, a.why)" in au and "widest = Math.max(widest, p.measureText(word));" in cc and "setSingleLine" not in cc)
 sys.exit(1 if failed else 0)

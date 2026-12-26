@@ -41,9 +41,14 @@ check("OK opens the games as «مركز التحكم» does, behind the same loc
 apps = fn(main, "private List<App> loadApps(")
 check("in the row where it stands, else with «كل التطبيقات», on the home's grid and in its own page", "if (Dock.gamesHere(this))" in apps and "out.add(gamesApp())" in apps
       and "Dock.gamesHere(this)" in fn(allapps, "private List<Item> items()") and "GamesTile.PKG" in fn(allapps, "private List<Item> items()"))
-art = fn(main, "private App gamesApp()")
-check("its own art in every way of the row: the wide tile with its name, the square, the glass's squircle", "gamesArt(a.label)" in art and "R.drawable.games_square" in art and "GlassArt.appIcon(face" in art
-      and "R.drawable.games_wide" in fn(main, "private Drawable gamesArt(") and (RES / "games_wide.webp").stat().st_size < 90_000 and (RES / "games_square.webp").stat().st_size < 30_000)
+art, shape = fn(main, "private App gamesApp()"), src("GamesArt.java")
+check("its own art in every way of the row: the wide tile with its name, the square, the glass's squircle", "games(wide, a.label, false)" in art and '"games:g" : "games:q"' in art and "games(small, null, false)" in art and "GlassArt.appIcon(d" in fn(main, "private Drawable gamesArt(")
+      and "GamesArt.tile(" in fn(main, "private Drawable gamesArt(") and "R.drawable.games_square : R.drawable.games_wide" in shape and (RES / "games_wide.webp").stat().st_size < 90_000 and (RES / "games_square.webp").stat().st_size < 30_000)
+focus = main.split("card.setOnFocusChangeListener((v, has) -> {\n            if (lit != null)")
+check("R-1072 (the owner: «keep the games a little lowkey»): beside the apps it is quiet, on the picture's plum, less colour and a little darker, going out into the ground; with the focus its full colours fade in over it, in every look",
+      "COLOR = 0xFF2B2440;" in tile and "COLOUR = 0.72f, LIGHT = 0.78f;" in shape and "a.quiet(lit ? 0f : 1f);" in shape and "art.setColorFilter(null);" in shape and "a.lit = square ? games(small, null, true) : games(wide, a.label, true);" in art
+      and len(focus) == 2 and focus[1].index("lit.animate().alpha(has ? 1f : 0f)") == 1 + focus[1][1:].index("lit.animate()") < focus[1].index("if (stage() != null && inDock)") and "setDuration(Motion.move(MainActivity.this))" in focus[1][:200])
+check("R-1072: the control centre's block has the same picture and the same ground", "PLUM = 0xFF2B2440" in src("ControlCenter.java") and "new GamesArt(act, R.drawable.games_wide, PLUM, 0.6f)" in src("ControlCenter.java"))
 maker = (ROOT / "games/art/make_tile.mjs").read_text(encoding="utf-8")
 check("the people are the games' own drawn ones, in no other picture", "import { PEOPLE } from './people.js';" in maker and "readFile" not in maker)
 show = fn(main, "private void showApps(")

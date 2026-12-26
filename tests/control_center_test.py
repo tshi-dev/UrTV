@@ -50,15 +50,15 @@ check("one page (4.4, the owner's yes of 26 Dec 2026): the whole screen over the
       and "root.addView(new Behind(act, host.photo(), l)" in center and "@Override public Bitmap photo() { return shownPhoto(); }" in main
       and "in.animate().alpha(1f).translationY(0f).setDuration(OPEN_MS).setInterpolator(Motion.ease())" in center and "final boolean fade = Ram.low(anchor.getContext());" in center and "if (!fade) in.setTranslationY(px(RISE));" in center
       and "ScrollView" not in center and "setScrollY" not in center and "Bitmap.create" not in center and "ControlLayout" not in center and not (HOME / "ControlLayout.java").exists())
-check("four big blocks (the games with their picture, the matches, the screensaver, the settings) and eight small ones under them, each with its line (ControlShape); what there is no place for is on the second page",
-      'BIG = {"games", "matches", "saver", "settings"}' in shape and 'SMALL = {"net", "sound", "bluetooth", "sleep", "speed", "city", "tv", "off", "adhan", "mirror", "restart", "apps"}' in shape and "PLACES = 8, LINE = 4;" in shape
+check("four large blocks (the games with their picture, the matches, the screensaver, the settings) and one line of eight round ones under them, each with its line (ControlShape); what there is no place for is on the second page",
+      'BIG = {"games", "matches", "saver", "settings"}' in shape and 'SMALL = {"net", "sound", "bluetooth", "sleep", "speed", "city", "tv", "off", "adhan", "mirror", "restart", "apps"}' in shape and "LARGE = 4, PLACES = 8, ROUNDS = 8;" in shape
       and "R.drawable.games_wide" in center and (ROOT / "android/launcher/src/main/res/drawable-nodpi/games_wide.webp").stat().st_size < 90_000
-      and 'S.t("المزيد"), () -> showMore(null)' in center and "TruncateAt.END" in center and "ControlText.networkDetail" not in center)
+      and 'S.t("المزيد"), () -> showMore(null)' in center and "TruncateAt.END" in center and "decodeResource" not in center and "ControlText.networkDetail" not in center)
 check("the focus: a solid fill in the look's colours with its ink, coming in over the one motion (Motion: 200 ms, couch-tv's curve)",
       "FOCUS_MS = (int) Motion.MS" in center and "anim.setInterpolator(Motion.ease());" in center and "ValueAnimator.ofArgb(shown, target)" in center and "anim.setDuration(FOCUS_MS)" in center and "int target = f ? FOCUSED : " in center and "ON_SUB" in center)
 check("a long press on a block: «انقل» (the arrows change its place with its neighbour's, OK or Back when done), «أخفِ» (never the settings), its own shortcut first; on the second page «حطّه في الصفحة الأولى», a hidden one comes back with OK, «رجّع الترتيب الأصلي»; Back ends what is open first; kept on this TV",
       "setOnLongClickListener(v -> { openMenu(this); return true; })" in center and "S.tv(AppOptions.MOVE)" in center and 'if (!key.equals("settings")) rows.add(new Object[] {R.drawable.ic_hide, S.tv(AppOptions.HIDE)' in center
-      and "code == Dir.forwardKey() ? 1 : -1" in center and "private void reset()" in center and 'getSharedPreferences("control"' in center
+      and "code == Dir.forwardKey() ? ControlShape.AFTER : ControlShape.BEFORE" in center and "private void reset()" in center and 'getSharedPreferences("control"' in center
       and "if (menu != null) { closeMenu(); return true; }" in center and "if (moving != null) { endMove(); return true; }" in center and 'if (more) { showMain("more"); return true; }' in center
       and "if (kind == AWAY) bringBack(item.key)" in center and all(f'"{w}"' in center for w in ("حطّه في الصفحة الأولى", "رجّعه", "رجّع الترتيب الأصلي", "ضغطة طويلة على أي مربع تغيّر مكانه أو تخفيه")))
 check("an older version's arrangement is read, never written over: the page keeps its own order in «blocks», and «rows» and «layout» (the old order, wide or tall) are not touched",
@@ -70,7 +70,7 @@ check("a block that does not exist on this TV has no place: the page is laid fro
 check("the Wi-Fi status is next to the greeting (a small icon on its line, no focus, no press), not in the quick-button bar",
       "greetRow.addView(netIcon, sideLlp(dp(NET_ICON), dp(NET_ICON), dp(8), 0, 0, 0));" in main and "NET_ICON = 22" in main and "right.member(netIcon)" not in main
       and "right.addView(netIcon" not in main and "int ink = online ? palette().soft : NET_OFFLINE;" in main and "netIcon.setColorFilter(ink);" in main and "setFocusable" not in main.split("netIcon = new ImageView(this);")[1].split("left.addView(greetRow")[0])
-check("the page opens on the block used last while the home is in front (the first block otherwise), and it is forgotten when the home comes back",
+check("the page opens on the block used last while the home is in front (the matches otherwise, R-1072), and it is forgotten when the home comes back",
       "lastKey = item.key" in center and "String on = start != null ? start : lastKey;" in center and "private void focus(String on)" in center and "void forgetLast()" in center
       and "control.forgetLast()" in main.split("protected void onResume()")[1].split("\n    }\n")[0]
       and "control.forgetLast()" in main.split("protected void onNewIntent")[1].split("\n    }\n")[0])
@@ -195,8 +195,8 @@ check("what matters now is beside the title and never on a second page: the upda
       and '"black"' not in shape.split("SMALL = ")[1].split(";")[0] and '"update"' not in shape)
 
 # ---- 4.4 beta 4 (the tester, build 654: in «كنبة» the settings were not found from the home; «تلفزيونك» was not read as them)
-check("«الإعدادات» is one of the four big blocks on every TV: it can be moved, never hidden, and OK opens our settings screen itself",
-      'tile("settings", S.t("الإعدادات"), S.t("كل الخيارات"), R.drawable.ic_settings, () -> { dismiss(); host.openSettings(); });' in center
+check("«الإعدادات» is one of the four large blocks on every TV: it can be moved, never hidden, and OK opens our settings screen itself",
+      'tile("settings", S.t("الإعدادات"), S.t("كل الخيارات"), R.drawable.ic_settings, () -> { dismiss(); host.openSettings(); })' in center
       and 'BIG = {"games", "matches", "saver", "settings"}' in shape and 'out.remove("settings");' in shape and 'if (!key.equals("settings")) rows.add(new Object[] {R.drawable.ic_hide' in center
       and "void openSettings();" in center and "@Override public void openSettings() { openSettingsScreen(); }" in main
       and 'SAVER_PKG + ".SettingsActivity"' in main.split("private void openSettingsScreen()")[1].split("\n    }\n")[0]
@@ -241,10 +241,10 @@ cc = (ROOT / "android/launcher/src/main/java/sa/urtv/home/ControlCenter.java").r
 check("Back inside a menu, a move or the second page goes back to the page, not out of it (the popup's own decor takes Back first, so dismiss() is overridden); every other close is a real one",
       "pw = new PopupWindow(root, W, H, true) {" in cc and "if (!closeNow && page != null && back()) return;" in cc and "void dismiss() { if (pw != null) { closeNow = true;" in cc)
 check("R-780: a block's line is whole at every letter size: smaller letters, then a second line, never dots while it can still shrink; the title and the names shrink before they are cut too",
-      "if (l.getLineCount() <= lines && l.getHeight() <= h && widest <= w) return at;" in cc and "fit(value, s, kind == HEAD ? 24 : tall ? 28 : 27, tall ? 20 : 17, valueW, valueH," in cc and "fit(t, title, 76, 40," in cc and "fit(name, item.name, size, least, valueW, px(room), 1)" in cc)
+      "if (l.getLineCount() <= lines && l.getHeight() <= h && widest <= w) return at;" in cc and "int size = kind == HEAD ? 24 : round ? 26 : 30, least = kind == LARGE ? 20 : 17;" in cc and "fit(t, title, 68, 38," in cc and "fit(name, item.name, size, least, valueW, px(room), 1)" in cc)
 say = cc.split("void say(String v) {")[1].split("\n        }\n")[0]
 check("R-797: a new text in an open page starts from the full letter size (after a long name that shrank them, a short one stayed small)",
-      "if (cell != null) cell.say(v);" in cc.split("void setValue(String v) {")[1].split("\n        }\n")[0] and "fit(value, s," in say and "for (float at = px(size) * fs;" in cc and "setAutoSizeText" not in cc)
+      "if (cell != null) cell.say(v);" in cc.split("void setValue(String v) {")[1].split("\n        }\n")[0] and "fit(value, s, size, least, valueW, valueH," in say and "for (float at = px(size) * fs;" in cc and "setAutoSizeText" not in cc)
 check("R-837: a value's letters are worked out for the new text in the block's own room, never in the box of the text before it",
       "valueW = px(w - start - end);" in cc and "valueH = px(room) - nameH - px(8);" in cc and "value.getWidth()" not in cc
       and 'S.t("جاري القياس")' in cc and "…" not in text.split("static String outputLabel(")[1].split("private static boolean hasSpeaker")[0])
