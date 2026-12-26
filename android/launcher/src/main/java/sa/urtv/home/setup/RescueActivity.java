@@ -250,6 +250,7 @@ public final class RescueActivity extends Activity {
                 if (again) { rescue(); return; }   // what had begun by itself did not turn it on: once more, now with Android's question
                 state.setText(off == null ? S.t("إذا ما ظهرت الشاشة الأصلية، اضغط إعدادات الشاشة الرئيسية واخترها.")
                     : S.t("ما قدرنا نشغّلها من هنا. افتح إعدادات التلفزيون، بعدها التطبيقات، واختر %s، واضغط تفعيل. بعدها ارجع لهذي الصفحة واضغط رجّع الشاشة الأصلية.", name));
+                if (off == null && front) openStock();   // R-1051: it was off at the press, so nothing opened then; it is on now: open it, or the page looks as if nothing had happened
             });
         }, "rescue-over").start();
     }
