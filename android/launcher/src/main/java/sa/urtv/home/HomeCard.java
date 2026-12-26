@@ -210,7 +210,7 @@ final class HomeCard {
         return all;
     }
 
-    // ---- «كنبة» (4.4 «بطاقاتك»): every card of the row takes the focus, like «المهام» and the stocks card always did: OK opens its place in «بطاقاتك», OK held takes it in the
+    // ---- «كنبة» (4.4 «بطاقاتك») and, since R-1062, «كلاسيكي» (there OK held opens the card's place in «بطاقاتك»; nothing is taken in the hand): every card of the row takes the focus, like «المهام» and the stocks card always did: OK opens its place in «بطاقاتك», OK held takes it in the
     // hand, the arrows then move it and OK puts it down. The page moves the words at once (couchSwap); the settings app is told when it is put down.
 
     /** the cards the page shows, in order (a kind each) */
@@ -576,7 +576,7 @@ final class HomeCard {
         idle.removeCallbacks(kickPull);
         idle.removeCallbacks(night);
         again = -1;
-        java.util.List<View> were = couch ? targets() : java.util.Collections.<View>emptyList();
+        java.util.List<View> were = hero == null ? targets() : java.util.Collections.<View>emptyList();
         for (int i = 0; i < were.size(); i++) if (were.get(i).hasFocus()) again = i;   // the next page's card in that place takes it back
         for (Spot s : spots) { pointNowhere(s.view); parent.removeView(s.view); }
         spots.clear();
@@ -644,11 +644,12 @@ final class HomeCard {
             stocksFirst = HomeCardChoice.stocksFirst(choice);
             tasksAt = HomeCardChoice.place(choice, "tasks");
             stocksAt = HomeCardChoice.place(choice, "stocks");
-            kinds = (couch || tvos) && choice != null ? CardsPlan.list(choice[1]) : java.util.Collections.<String>emptyList();
+            kinds = choice != null ? CardsPlan.list(choice[1]) : java.util.Collections.<String>emptyList();
             if (CouchPlan.NONE.equals(place)) { cards = 0; tasks = stocks = false; return null; }   // «بلا بطاقات»: no page is made; the cards chosen are kept in the settings
             String u = HomePage.fresh(activity, HomeCardChoice.liveUrl(choice));   // the screensaver's newer page when it has one
             if (tvos && u != null && u.contains("#")) return u + heroQuery(activity);
             if (couch && u != null && u.contains("#")) return u + "&row=1" + (CouchPlan.ONE.equals(place) ? "&big=1" : CouchPlan.SIDES.equals(place) ? "&col=1" : "") + couchQuery(activity, lightNow);
+            if (u != null && u.contains("#")) u += "&tap=1";   // R-1062: the page rings whichever card has the focus
             return withGlass(row && u != null && u.contains("#") ? u + "&row=1" : u);
         }
     }
@@ -842,8 +843,8 @@ final class HomeCard {
         }
         if (tasks && !tvos) addTarget();
         if (stocks && !tvos) addMarket();
-        if (couch) addSpots();
-        if (couch && again >= 0 && !targets().isEmpty()) { java.util.List<View> l = targets(); l.get(Math.min(again, l.size() - 1)).requestFocus(); }
+        if (!tvos) addSpots();   // R-1062: every card is a button in «كلاسيكي» too
+        if (!tvos && again >= 0 && !targets().isEmpty()) { java.util.List<View> l = targets(); l.get(Math.min(again, l.size() - 1)).requestFocus(); }
         again = -1;
         turn = 0;
         shownTargets();

@@ -25,6 +25,8 @@ final class FootballFocus {
         void focus(View target, String which, boolean has);
         /** OK on a widget: "wx", "pr", or "mt" with the chosen game's id ("" when there is none) */
         void open(String which, String eventId);
+        /** OK held on a widget (R-1062) */
+        void hold();
     }
 
     static final String WX = "wx", PR = "pr", MT = "mt";
@@ -61,6 +63,7 @@ final class FootballFocus {
                 if (MT.equals(key)) js("typeof fbPick==='function'?fbPick():''", id -> host.open(MT, unquote(id)));
                 else host.open(key, "");
             });
+            t.setOnLongClickListener(v -> { host.hold(); return true; });
             if (MT.equals(key)) t.setOnKeyListener((v, code, e) -> {
                 if (code != KeyEvent.KEYCODE_DPAD_LEFT && code != KeyEvent.KEYCODE_DPAD_RIGHT) return false;
                 if (e.getAction() == KeyEvent.ACTION_DOWN) js("fbMove(" + (code == Dir.forwardKey() ? 1 : -1) + ")", null);

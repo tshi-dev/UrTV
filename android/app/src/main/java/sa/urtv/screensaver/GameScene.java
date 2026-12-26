@@ -111,6 +111,10 @@ final class GameScene {
         a.addListener(new android.animation.AnimatorListenerAdapter() { @Override public void onAnimationEnd(android.animation.Animator x) { running.remove(a); end.run(); } });
         running.add(a); a.start();
     }
+    /** what sways in `group` stops: it leaves the screen while the rest stays */
+    void still(android.view.ViewGroup group) {
+        for (ValueAnimator a : new ArrayList<>(running)) { Object v = a instanceof ObjectAnimator ? ((ObjectAnimator) a).getTarget() : null; if (v instanceof View && ((View) v).getParent() == group) { running.remove(a); a.cancel(); } }
+    }
     /** nothing moves any more: the screen is about to be drawn again, or left the front */
     void stop() { List<ValueAnimator> was = new ArrayList<>(running); running.clear(); for (ValueAnimator a : was) a.cancel(); }
     /** another screen is in front: what moves stops, and nothing drawn from here on moves (a late answer may still draw) until wake() */

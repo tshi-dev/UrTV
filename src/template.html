@@ -1632,6 +1632,7 @@ const CONFIG = {
   // #live=1 (the launcher): the «المهام» card is a button there
   // a ring while it has the focus. Only on the launcher's page; the screensaver never has it.
   live: _Q.get('live') === '1',
+  tap: _Q.get('widget') === '1' && _Q.get('tap') === '1',   // #tap=1 (R-1062): every card is a button there, not «المهام» and the stocks alone
   // #citynote=1: the screensaver's first starts while the city is still the install's Riyadh
   cityNote: _Q.get('citynote') === '1' && _Q.get('widget') !== '1',
   // #widget=1: only the cards, on a transparent page (the launcher's home screen shows them)
@@ -4095,9 +4096,9 @@ function rowOverflow(slots){
 // ("left,top,width,height" in CSS px, '' when no card is live) so the launcher can put its focus target over it.
 // The stocks card too (tap: OK opens «الأسواق»; the ring, no mark): (on, 'stocks'), ('stocks'). No kind: «المهام».
 const MIC_MARK = '<span class="micmark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg></span>';
-const liveCards = () => COUCH && !HERO ? CARDS : CONFIG.widget && CONFIG.live ? CARDS.filter(c => c.kind === 'tasks' || c.kind === 'stocks') : [];   // «كنبة»: every card of the row takes the focus (4.4: OK opens its place in «بطاقاتك», held it moves)
+const liveCards = () => (COUCH || CONFIG.tap) && !HERO ? CARDS : CONFIG.widget && CONFIG.live ? CARDS.filter(c => c.kind === 'tasks' || c.kind === 'stocks') : [];   // «كنبة»: every card of the row takes the focus (4.4: OK opens its place in «بطاقاتك», held it moves)
 function markLive(){
-  liveCards().forEach(c => c.kind === 'stocks' ? c.el.classList.add('tap') : c.kind === 'tasks' && (c.el.classList.add('live'), c.el.insertAdjacentHTML('beforeend', MIC_MARK)));
+  liveCards().forEach(c => c.kind === 'stocks' ? c.el.classList.add('tap') : c.kind === 'tasks' ? (c.el.classList.add('live'), c.el.insertAdjacentHTML('beforeend', MIC_MARK)) : COUCH || c.el.classList.add('tap'));
 }
 function setLiveFocus(on, kind = 'tasks'){
   liveCards().forEach(c => c.el.classList.toggle('lf', !!on && c.kind === kind));

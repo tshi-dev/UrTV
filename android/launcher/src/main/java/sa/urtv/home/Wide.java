@@ -183,7 +183,14 @@ public final class Wide {
         return p;
     }
 
-    static Typeface font(Context c, String f) { try { return Typeface.createFromAsset(c.getAssets(), "fonts/" + f + ".otf"); } catch (RuntimeException e) { return null; } }
+    private static final java.util.Map<String, Typeface> FONTS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** R-1060: each font once: from Android 10 on createFromAsset unpacks the whole file (240 kB) at every call before it looks in its own cache, so a page of 150 words read it 150 times */
+    static Typeface font(Context c, String f) {
+        Typeface t = FONTS.get(f);
+        if (t == null) try { FONTS.put(f, t = Typeface.createFromAsset(c.getAssets(), "fonts/" + f + ".otf")); } catch (RuntimeException e) { return null; }
+        return t;
+    }
 
     private static int dp(Context c, float v) { return GlassPaint.dp(c, v); }
 }

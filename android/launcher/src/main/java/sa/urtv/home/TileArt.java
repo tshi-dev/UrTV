@@ -63,6 +63,31 @@ final class TileArt {
         return 0xFF000000 | (int) (r / n) << 16 | (int) (g / n) << 8 | (int) (b / n);
     }
 
+    /** a picture with an opaque edge that covers less than this of its own box has gaps in its outline (a full square with round corners covers 95 % and more) */
+    static final float SOLID = 0.93f;
+
+    /**
+     * R-1061 (the owner, on his TV: SmartTube's icon): an icon of separate pieces that reach its edge (a TV and the bar under it) has an opaque edge like a
+     * full square, but on the colour of that edge its own shape is gone: a red TV on red. The ground such a picture stands out from, LIGHT or DARK; 0 for
+     * every other icon (a full square, a circle, a bare glyph): they stay as they were. {@code px}: its pixels, w x h.
+     */
+    static int ground(int[] px, int w, int h) {
+        int l = w, t = h, r = -1, b = -1, n = 0;
+        double lum = 0;
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+            int p = px[y * w + x];
+            if ((p >>> 24) < 128) continue;
+            l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y);
+            lum += lum(p); n++;
+        }
+        int bw = r - l + 1, bh = b - t + 1;
+        if (n == 0 || bw < 8 || bh < 8 || n >= SOLID * bw * bh) return 0;
+        int edge = 0;
+        for (int x = l; x <= r; x++) { if ((px[t * w + x] >>> 24) >= 128) edge++; if ((px[b * w + x] >>> 24) >= 128) edge++; }
+        for (int y = t; y <= b; y++) { if ((px[y * w + l] >>> 24) >= 128) edge++; if ((px[y * w + r] >>> 24) >= 128) edge++; }
+        return edge < EDGE_OPAQUE * 2 * (bw + bh) ? 0 : backing((float) (lum / n), n / (float) (bw * bh));
+    }
+
     /** a bare glyph's backing: whichever of LIGHT or DARK differs more from its opaque pixels' mean lightness; none read: LIGHT */
     static int backing(float meanLum, float opaqueShare) {
         if (opaqueShare <= 0f || meanLum < 0f) return LIGHT;
@@ -81,6 +106,37 @@ final class TileArt {
         int ml = l, mt = t, mr = w - 1 - r, mb = h - 1 - b;
         if (Math.max(Math.max(ml, mr) / (float) w, Math.max(mt, mb) / (float) h) < TRIM_MIN) return null;
         return new int[] {l, t, r - l + 1, b - t + 1};
+    }
+
+    /** an emblem: hardly wider than tall (a wordmark is much wider), and small in its banner; it is then drawn as large as an icon is on its tile (LEGACY_W, LEGACY_H) */
+    static final float EMBLEM_ASPECT = 1.6f, EMBLEM_W = 0.55f, EMBLEM_H = 0.7f;
+    /** a channel this close to the ground's is the ground; one this far is the picture (between them: soft edges) */
+    private static final int SAME = 10, OTHER = 24;
+
+    /**
+     * R-1061 (the owner, on his TV: SmartTube's tile): a banner that is one flat colour with a small emblem in its middle looks like a small icon in a box
+     * beside the others. The part of such a banner that fills the tile, {x, y, width} of it as parts of its width and height (x and y may be under 0: the
+     * ground goes on), or null for every other banner: art to the edges, a wordmark, an emblem that is large already. {@code px}: it at any small size, w x h.
+     */
+    static float[] emblem(int[] px, int w, int h) {
+        if (w < 16 || h < 9 || (px[0] >>> 24) < 250) return null;
+        int g = px[0], l = w, t = h, r = -1, b = -1;
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+            int d = far(px[y * w + x], g);
+            if ((x == 0 || y == 0 || x == w - 1 || y == h - 1) && d > SAME) return null;   // its ground is not one colour all round
+            if (d <= OTHER) continue;
+            l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y);
+        }
+        if (r < 0) return null;
+        float cw = (r - l + 1) / (float) w, ch = (b - t + 1) / (float) h;
+        if (r - l + 1 > (b - t + 1) * EMBLEM_ASPECT || cw > EMBLEM_W || ch > EMBLEM_H) return null;
+        float part = Math.max(cw / LEGACY_W, ch / LEGACY_H);   // what of the banner is seen: the emblem fills its box
+        return new float[] {(l + r + 1) / 2f / w - part / 2, (t + b + 1) / 2f / h - part / 2, part};
+    }
+
+    private static int far(int p, int g) {
+        if ((p >>> 24) < 250) return 255;
+        return Math.max(Math.abs((p >> 16 & 255) - (g >> 16 & 255)), Math.max(Math.abs((p >> 8 & 255) - (g >> 8 & 255)), Math.abs((p & 255) - (g & 255))));
     }
 
     /** a pixel's lightness (Rec. 709 luma of its sRGB channels, 0..1) */
