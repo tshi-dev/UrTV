@@ -125,7 +125,7 @@ check("live mode: labels: Tadawul «متأخرة ~١٥ د», any other the quote
       and "clock(k.get(Calendar.HOUR_OF_DAY), k.get(Calendar.MINUTE))" in act2)
 check("step 27: live mode keeps the screen awake while the page is in front (FLAG_KEEP_SCREEN_ON set when live and resumed, cleared otherwise)", "FLAG_KEEP_SCREEN_ON" in act2 and "boolean hold = MarketRules.holds(liveOn, resumed, since);" in act2 and "if (hold) getWindow().addFlags" in act2
       and "keepAwake();" in act2.split("protected void onPause()")[1][:400] and "keepAwake();" in act2.split("protected void onResume()")[1][:400])
-check("R-1102: 20 minutes after the last key the screen is let go, any key takes it again", "main.postDelayed(letGo, MarketRules.LET_GO_MS - since);" in act2 and "LET_GO_MS = 20 * 60_000L" in rules and "lastKey = android.os.SystemClock.elapsedRealtime();" in act2.split("public boolean dispatchKeyEvent")[1][:200])
+check("R-1102: 20 minutes after the last key the screen is let go, any key takes it again", "main.postDelayed(letGo, MarketRules.LET_GO_MS - since);" in act2 and "LET_GO_MS = 20 * 60_000L" in rules and "lastKey = android.os.SystemClock.elapsedRealtime();" in act2.split("private void pressed(KeyEvent e) {")[1][:120] and "public boolean dispatchKeyEvent(KeyEvent e) {\n        pressed(e);" in act2)
 check("step 27: «اختر العملات»: «تم» is not squeezed (list 300 dp), the chosen ones carry the state word and the on mark (style I), and the focus returns to «اختر العملات»",
       "sized(-1, 300, 12)" in act2.split("private void chooseCurrencies()")[1].split("private void pickCurrency")[0] and 'S.t("مفعّلة") : S.t("متوقفة")' in act2
       and "actions.getChildAt(1)" in act2.split("private void chooseCurrencies()")[1].split("private void pickCurrency")[0] and "again[0] = true;" in act2)
@@ -169,6 +169,9 @@ check("step 28 (the owner's photo): the pad's zero is a Latin-style 0 in Arabic 
       and act2.count("padStyle((TextView) b,") == 2 and act2.count("button(padLabel(") == 2)
 row_end = act2[act2.index("private boolean wordKey("):].split("\n    }\n")[0]
 step = room[room.index("private boolean step("):].split("\n    }\n")[0]
+edge = act2[act2.index("private boolean edge("):].split("\n    }\n")[0]
+check("R-1043: at the end of a row of the page's own buttons the arrow goes to the button beside it, else it stays (it jumped down into the list, then up to another page's word: R-1104); every button is walked in market_room_test",
+      "row = a.top < b.bottom && b.top < a.bottom;" in edge and "return found && row ? STEP : STAY;" in text(HOME / "MarketRules.java") and "if (go != MarketRules.STAY && to.requestFocus(dir))" in edge and "scroll" in edge and "getRootView" not in edge)
 check("R-1043: at the end of the words the arrow stays (it jumped down into the list), and in the room every arrow has its own answer",
       "if (to >= 0 && to < tabViews.size()) tabViews.get(to).requestFocus();\n        return true;" in row_end and "code == Dir.forwardKey() ? 1 : -1" in row_end and "focusSearch" not in room)
 sys.exit(1 if failed else 0)

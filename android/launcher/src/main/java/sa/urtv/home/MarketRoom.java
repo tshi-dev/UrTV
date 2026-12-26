@@ -59,6 +59,7 @@ final class MarketRoom extends ViewGroup {
     private final TextPaint name, price, change;
     private List<Item> items = new ArrayList<>();
     private int first, period, valueWidth;
+    private int seen = SEEN, up, down0;   // rows of the list, and what the room has over it and under it when a part of the page is hidden (R-1106)
     private String shown = "", moving;
 
     MarketRoom(Context c, MarketInk ink, boolean weak, Host host) {
@@ -89,6 +90,18 @@ final class MarketRoom extends ViewGroup {
 
     // ---------------------------------------------------------------- what it shows
 
+    /** R-1106: the line over the page and the companies under the chart, shown or not. The list and the chart take the room of what is hidden, in as many rows as fit at their own height */
+    void parts(boolean line, boolean companies) {
+        up = line ? 0 : UP;
+        down0 = companies ? 0 : DOWN;
+        seen = MarketRules.rows(line, companies);
+        heat.setVisibility(companies ? VISIBLE : GONE);
+        requestLayout();
+    }
+
+    /** the room of the moving line, and of the companies with the gap over them, in the picture's dp */
+    static final int UP = 47, DOWN = 94;
+
     /** the prices as they are now, in the views that are there */
     void show(List<Item> mine, List<MarketHeat.Item> market) {
         int at = focusedRow();
@@ -107,10 +120,12 @@ final class MarketRoom extends ViewGroup {
             r.set(i < mine.size() ? mine.get(i) : null);
         }
         if (at >= n - 1 && at > 0 && !rows.get(Math.min(at, n - 1)).hasFocus()) rows.get(Math.max(0, n - 2)).requestFocus();   // the stock that stood there is gone: the one before it
-        glide(MarketRules.first(first, Math.max(0, focusedRow() < 0 ? first : focusedRow()), n, SEEN), false);
+        glide(MarketRules.first(first, Math.max(0, focusedRow() < 0 ? first : focusedRow()), n, seen), false);
+        boolean below = heat.focused() >= 0;
         heat.show(market);
         if (shown.isEmpty() || !has(shown)) shown = mine.isEmpty() ? MarketData.TASI : mine.get(0).code;
         shelf.requestLayout();
+        if (below && heat.focused() < 0) enter();   // no block is left
         big(false);
     }
 
@@ -157,7 +172,7 @@ final class MarketRoom extends ViewGroup {
     boolean stand(int i) {
         i = Math.max(0, Math.min(count() - 1, i));
         if (i >= rows.size()) return false;
-        glide(MarketRules.first(first, i, count(), SEEN), true);
+        glide(MarketRules.first(first, i, count(), seen), true);
         return rows.get(i).requestFocus();
     }
 
@@ -184,7 +199,7 @@ final class MarketRoom extends ViewGroup {
             if (up) {
                 if (heat.row(block) > 0) return heat.stand(heat.at(heat.row(block) - 1, heat.middle(block)));
                 float x = heat.getLeft() + heat.middle(block);
-                return x >= list.getLeft() && x <= list.getRight() || !times() ? stand(Math.min(count(), first + SEEN) - 1) : true;
+                return x >= list.getLeft() && x <= list.getRight() || !times() ? stand(Math.min(count(), first + seen) - 1) : true;
             }
             if (down) return heat.stand(heat.at(heat.row(block) + 1, heat.middle(block)));
             return heat.stand(heat.beside(block, on ? 1 : -1));
@@ -248,17 +263,17 @@ final class MarketRoom extends ViewGroup {
     @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
         int w = getWidth();
         float u = getHeight() / 540f;   // the page is as high as the screen
-        int side = Math.round(w * 0.05f), start = Math.round(270 * u), gap = Math.round(13 * u), big = w - 2 * side - start - gap;
-        put(list, ink.rtl ? w - side - start : side, Math.round(112.5f * u), start, Math.round(313.5f * u));
+        int side = Math.round(w * 0.05f), start = Math.round(270 * u), gap = Math.round(13 * u), big = w - 2 * side - start - gap, top = Math.round(up * u), low = Math.round(down0 * u);
+        put(list, ink.rtl ? w - side - start : side, Math.round(112.5f * u) - top, start, Math.round(313.5f * u) + top + low);
         int x = ink.rtl ? side : side + start + gap;
-        put(board, x, Math.round(78 * u), big, Math.round(290 * u));
-        put(facts, x, Math.round(376 * u), big, Math.round(50 * u));
+        put(board, x, Math.round(78 * u) - top, big, Math.round(290 * u) + top + low);
+        put(facts, x, Math.round(376 * u) + low, big, Math.round(50 * u));
         put(heat, side, Math.round(436 * u), w - 2 * side, Math.round(84 * u));
     }
 
     // ---------------------------------------------------------------- the list
 
-    private float pitch() { return (shelf.getHeight() + ink.dp(4.5f)) / (float) SEEN; }
+    private float pitch() { return (shelf.getHeight() + ink.dp(4.5f)) / (float) seen; }
 
     private void glide(int to, boolean soft) {
         if (to == first && soft) return;

@@ -143,6 +143,7 @@
 #   optimize/saver.sh markets off                  hide the markets line at the top (only the weather stays; the list is kept and nothing is fetched for it); `markets on` brings it back
 #   optimize/saver.sh clocksize medium             the screensaver's clock: large (default) medium small
 #   optimize/saver.sh mkstyle prices               markets: arrows (▲▼ only, default) or prices (price and day's change)
+#   optimize/saver.sh stocks-page line             the home's stocks page: line,companies (the default), line (the moving line on top), companies (the 30 at the bottom) or none
 #   optimize/saver.sh stocks 2222 1120 AAPL        watchlist of the stocks card (card stocks): up to 8 Tadawul codes (4 digits) or US tickers
 #   optimize/saver.sh stkchg amount                every stock's change as an amount (pct = a percentage, the default)
 #   optimize/saver.sh tasks list                   «المهام» kept on the TV; N = the number list shows
@@ -441,6 +442,7 @@ case "${1:-}" in
   clocksize)set1 clocksize "${2:?usage: optimize/saver.sh clocksize large|medium|small}" ;;
   stkchg)   set1 stkchg "${2:?usage: optimize/saver.sh stkchg pct|amount}" ;;
   mkstyle)  set1 mkstyle "${2:?usage: optimize/saver.sh mkstyle prices}" ;;
+  stocks-page) set1 stocks_page "${2:?usage: optimize/saver.sh stocks-page line,companies|line|companies|none}" ;;
   stocks)
     shift
     [ $# -gt 0 ] || { echo "usage: optimize/saver.sh stocks 2222 1120 AAPL"; exit 1; }

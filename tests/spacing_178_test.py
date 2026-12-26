@@ -48,8 +48,8 @@ check("dockCell keeps the way's gap in two halves (24 px for the tray)", "gap = 
 cc = text(HOME / "ControlCenter.java")
 cs = text(HOME / "ControlShape.java")
 check("Control Center (4.4, one page): the approved picture's places, 96 px from the screen's edges (5 %), 24 px between blocks, scaled to the screen",
-      "EDGE = 96, TOP = 230, GAP = 24, BIG_H = 330, SMALL_TOP = 588, SMALL_H = 150, FOOT = 990, WIDTH = 1920 - 2 * EDGE" in cc and "sx = Math.min(W / 1920f, H / 1080f);" in cc
-      and "ControlShape.across(share, WIDTH, GAP)" in cc and "Math.round(at + wide) + gap * i - from" in cs)
+      "EDGE = 96, HEAD = 105, TOP = 184, GAP = 24, BIG_H = 520, TIGHT = 40, ROUND_GAP = 62, DISC = 124, FOOT = 1012, FOOT_H = 52, WIDTH = 1920 - 2 * EDGE" in cc and "sx = Math.min(W / 1920f, H / 1080f);" in cc
+      and "ControlShape.large(big.size(), WIDTH, high, GAP)" in cc and "ControlShape.across(even(round.size()), WIDTH, GAP)" in cc and "Math.round(at + wide) + gap * i - from" in cs)
 pin = text(HOME / "PinPrompt.java")
 gaps = [int(n) for n in re.findall(r"(?:topMargin|leftMargin|bottomMargin) = dp\(a, (\d+)\)", pin)]
 check("PIN pad: every margin is a multiple of 4 dp (keys, rows, «إلغاء» 24 px apart)", gaps and all(n % 4 == 0 for n in gaps) and gaps.count(12) >= 5, gaps)

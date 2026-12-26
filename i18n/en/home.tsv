@@ -1243,17 +1243,16 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 ينطفي على طول	Turns off right away
 شغّلها الحين	Start it now
 إعدادات شاشة التوقف	Screensaver settings
-العبوا بالريموت أو جوالاتكم	With the remote or your phones
 الجدول والنتائج	Fixtures and results
 الليلة: %s و%s %s	Tonight: %s and %s %s
 اليوم: %s و%s %s	Today: %s and %s %s
 حرّكه بالأسهم	Move it with the arrows
-حرّكه بالأسهم، وOK إذا خلصت	Move it with the arrows, then OK
+حرّكه بالأسهم، واختيار إذا خلصت	Move it with the arrows, then OK
 ضغطة طويلة على أي مربع تغيّر مكانه أو تخفيه	Hold OK on any block to move or hide it
 ضغطة طويلة على المربع وحطّه في الصفحة الأولى	Hold OK on a block to put it on the first page
 كل المربعات في الصفحة الأولى	Every block is on the first page
 رجّع الترتيب الأصلي	Original order
-مخفي، اضغط OK ويرجع	Hidden, press OK to show it
+مخفي، اضغط اختيار ويرجع	Hidden, press OK to show it
 رجّعه	Bring it back
 حطّه في الصفحة الأولى	Put it on the first page
 # the markets page as one room (MarketsActivity, MarketRoom, MarketBoard, MarketInk; 4.4)
@@ -1300,3 +1299,21 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 أظهر الصلاة القادمة	Show the next prayer
 أخفِ الصلاة القادمة	Hide the next prayer
 دوري المباراة الكبيرة	The big match’s league
+الشريط المتحرك	Moving line
+ظاهر فوق الصفحة	Shown at the top of the page
+مخفي	Hidden
+الشركات الكبيرة	Big companies
+ظاهرة تحت الصفحة	Shown at the bottom of the page
+مخفية	Hidden
+بالريموت أو جوالاتكم	With the remote or your phones
+الشكل والبطاقات وكل شي	Look, cards and more
+الجدول والنتائج والترتيب	Fixtures, results and tables
+يحتاج تفعيل	Needs turning on
+أطفئ	Turn off
+%s و%s، مباشر الآن	%s and %s, live now
+مباراة فريقك، الليلة	Your team’s game, tonight
+مباراة فريقك، اليوم	Your team’s game, today
+مباراة فريقك، بكرة	Your team’s game, tomorrow
+مباراة فريقك، %s	Your team’s game, %s
+الليلة %s	Tonight %s
+السماعة	Headphones

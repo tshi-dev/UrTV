@@ -543,6 +543,12 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 —— صفحة الأسواق
 ——— افتح صفحة الأسواق [الرئيسية]
     إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
+——— الشريط المتحرك [الرئيسية]
+    مثال للوكيل: optimize/saver.sh stocks-page companies  (`line,companies`, both, is the default; `none` hides both)
+      القيم المقبولة: line,companies|line|companies|none
+——— الشركات الكبيرة [الرئيسية]
+    مثال للوكيل: optimize/saver.sh stocks-page line  (`line,companies` is the default)
+      القيم المقبولة: line,companies|line|companies|none
 ——— شريط الأسواق [شاشة التوقف]
     مثال للوكيل: optimize/saver.sh markets off
       القيم المقبولة: tasi,gold,btc | off | on

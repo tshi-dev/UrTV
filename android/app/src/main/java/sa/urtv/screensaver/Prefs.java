@@ -544,6 +544,22 @@ final class Prefs {
     }
     void setStocks(List<String> v) { setList("stocks", v); }
 
+    /** R-1106 «صفحة الأسواق»: the parts of the home's stocks page that are shown: the moving line and the 30 companies; both until the person hides one («none»: neither) */
+    static final String[] STOCKS_PAGE = {"line", "companies"};
+    static boolean stocksPageOk(String v) {
+        if ("none".equals(v)) return true;
+        List<String> all = java.util.Arrays.asList(STOCKS_PAGE), l = java.util.Arrays.asList(v.split(",", -1));
+        return all.containsAll(l) && new java.util.HashSet<>(l).size() == l.size();
+    }
+    String stocksPage() { String v = sp.getString("stkPage", ""); return !v.isEmpty() && stocksPageOk(v) ? v : join(java.util.Arrays.asList(STOCKS_PAGE), ","); }
+    boolean stocksPage(String id) { return ("," + stocksPage() + ",").contains("," + id + ","); }
+    void setStocksPage(String v) { if (stocksPageOk(v)) sp.edit().putString("stkPage", v).apply(); }
+    void turnStocksPage(String id) {
+        List<String> on = new ArrayList<>();
+        for (String p : STOCKS_PAGE) if (stocksPage(p) != p.equals(id)) on.add(p);
+        setStocksPage(on.isEmpty() ? "none" : join(on, ","));
+    }
+
     /** Chosen markets in order, the keys of MARKETS. */
     List<String> markets() {
         List<String> v = list("markets");
@@ -1133,6 +1149,7 @@ final class Prefs {
             + ("hands".equals(clockFace()) ? "&clockface=hands" : "")   // only when chosen: the link is what it was otherwise
             + "&stocks=" + join(stocks(), ",")
             + ("amount".equals(stkChg()) ? "&stkchg=amount" : "")   // only when chosen: the link is what it was otherwise
+            + (stocksPage(STOCKS_PAGE[0]) && stocksPage(STOCKS_PAGE[1]) ? "" : "&stocks_page=" + stocksPage())   // the home's own page reads it (MarketsActivity); only when chosen
             + "&slot=" + slot()
             + "&cd=" + countdownDate()
             + "&cdname=" + Uri.encode(countdownName())

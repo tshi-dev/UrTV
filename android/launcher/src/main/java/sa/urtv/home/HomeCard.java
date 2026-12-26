@@ -756,6 +756,9 @@ final class HomeCard {
         if (resumed) idle.postDelayed(this, KICK_PULL_MS);
     } };
 
+    /** R-1072: one question to the page for «مركز التحكم» (ControlMatch.ASK), answered on the main thread; null while there is no page */
+    void ask(String js, ValueCallback<String> to) { if (web == null) to.onReceiveValue(null); else web.evaluateJavascript(js, to); }
+
     /** what the home's pages read from file:// and the fonts' address, answered here (S1: the page reads its own file and the assets only; the fonts from
      *  the APK); null for anything else. HomeCard's page and «كنبة»'s side cards (SideCards) both ask it, {@code page} being the page now loaded. */
     static WebResourceResponse served(Activity a, WebResourceRequest r, String page) {

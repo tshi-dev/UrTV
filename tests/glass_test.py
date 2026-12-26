@@ -66,9 +66,9 @@ check("no screen keeps the old dark green page", not old, old)
 cc = read(HOME / "ControlCenter.java")
 check("«مركز التحكم»: the glass look of now, its blocks the look's own dialog colour over the home's photo, the solid focus block with the look's ink",
       "GlassStyle.Look l = GlassSource.look(act);" in cc and "BLOCK = l.dialog & 0x00FFFFFF | 0xC4000000;" in cc and "FOCUSED = GlassStyle.over(l.focus, GlassStyle.over(l.dialog, l.base));" in cc and "int target = f ? FOCUSED : rest;" in cc
-      and "timed() ? GlassStyle.lit(BLOCK, GlassStyle.chosen(lookNow)) : BLOCK" in cc and "int ink = f ? ON : kind == GAMES ? 0xFFFFFFFF : TEXT;" in cc and "0xF0242428" not in cc)
+      and "round && on ? LIT : BLOCK;" in cc and "int ink = f ? ON : TEXT;" in cc and "0xF0242428" not in cc)
 check("«مركز التحكم»: the words that stand on the photo itself (the title, the clock, the bottom line) have as much veil behind them as they need to be read there",
-      "head = need(c, l, 0.06f, 0.2f);" in cc and "foot = need(c, l, 0.86f, 0.98f);" in cc and ">= GlassStyle.MIN_CONTRAST) return a / 100f;" in cc)
+      "head = need(c, l, 0.06f, 0.2f);" in cc and "foot = need(c, l, 0.8f, 0.98f);" in cc and ">= GlassStyle.MIN_CONTRAST) return a / 100f;" in cc)
 icons = re.findall(r"R\.drawable\.(ic_\w+)", cc)
 square = [i for i in icons if re.search(r'pathData="M0,0h24v24h-24z"|fillColor="#(FF)?000000"', read(ROOT / f"android/launcher/src/main/res/drawable/{i}.xml"))]
 check("«مركز التحكم»: no tile icon has a filled square behind it (tinted, «إعدادات تلفزيونك»'s was a plain white square)", icons and not square, square)

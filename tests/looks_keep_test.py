@@ -23,7 +23,7 @@ says = {f: re.findall(r'homeLayout|home_layout|"couch"|"tvos"|"football"', (HOME
 check("the home's own stores (the apps row, the hidden apps, the games' tile, the wallet, the control centre) do not know the look", not any(says.values()), {k: v for k, v in says.items() if v})
 main, dock = ((HOME / f).read_text(encoding="utf-8") for f in ("MainActivity.java", "Dock.java"))
 check("R-1085: «tvOS» fills the row up to its six tiles only while the person has saved no row: never an app they did not pick, which the next edit would have kept",
-      "tv != null && !Dock.chosen(this) ? TvosPlan.TILES : GamesTile.min(" in main and 'static boolean chosen(Context c) { return prefs(c).contains("dock"); }' in dock
+      "tv != null && !Dock.chosen(this) ? TvosPlan.TILES : GamesTile.floor(" in main and 'static boolean chosen(Context c) { return prefs(c).contains("dock"); }' in dock
       and not re.search(r'putString\("dock"', main))
 
 cache = Path(os.environ.get("URTV_CACHE") or os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / ("" if os.environ.get("URTV_CACHE") else "urtv")

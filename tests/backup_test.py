@@ -102,6 +102,11 @@ else:
     check("R-639: «راح يتغيّر» counts them like the others", "المدينة والموقع: تغيير واحد" in v["unset_summary"] and "المفضلة وترتيب التطبيقات: تغييران" in v["unset_summary"], v["unset_summary"])
     check("R-639: the screensaver reads the removals in its own reader; a reader that does not know them (an older screensaver) refuses the whole",
           gone.splitlines() == ["kept_copy_refuses true", "cityName=none:null", "keyApp_blue=none:null", "look=none:null"], gone)
+    check("R-1077: a row of an older version (its file names no games' tile, with or without the list of unset keys) comes back with the tile second as after an update; its default row too",
+          v["tile_old"] == "{dock=a.b,c.d, games_tile=null} {dock=a.b,c.d, games_tile=null}" and v["tile_old_default"] == "{games_tile=null, dock=null}", (v["tile_old"], v["tile_old_default"]))
+    check("R-1077: a file of 4.4 says itself where the tile was left: taken out and hidden there it stays away; the row not written, nothing is touched",
+          v["tile_taken_out"] == "{dock=a.b,c.d, hidden=@games}" and v["tile_old_same_row"] == "{}" and v["tile_never_saved"] == "{dock=a.b,c.d}" and v["tile_updated_only"] == "{dock=a.b,c.d, games_tile=null}",
+          (v["tile_taken_out"], v["tile_old_same_row"], v["tile_never_saved"], v["tile_updated_only"]))
     check("R-639: no answer from the screensaver: none of its keys is taken for a removal", v["unset_no_answer"] == "false")
     check("R-639: a bad or foreign list names allowed keys only: no task, PIN, update key, no key with a value in the file, no section the file does not have",
           v["unset_bad_changes"] == "{clock24=false, look=null} 2" and not any(x in v["unset_bad"] for x in ("tasks", "Channel", "autoUpdate", "pin", "*", "startSeen", "home", "duas")), (v["unset_bad"], v["unset_bad_changes"]))

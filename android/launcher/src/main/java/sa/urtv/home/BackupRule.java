@@ -47,7 +47,7 @@ public final class BackupRule {
         "s", "accent appearance appsAlign appsStyle asr albumFit albumMode albumSize bar barAt cardCorner cardSize cardStyle cd cdName cityCountry cityLat cityLon cityName cityTz"
             + " cardsPlace clockFace clockSize design digits favBar focusStyle formStyle goldCard glassRows glassSize glowMode greeting_name homeBg homeClock homeExit homeLayout homePacksOn homePanel"
             + " homePanelHidden homePanelMine lang lite look matchApp minRating mkStyle months national nightLine packShares packsOn pageZone panel panel2 partsOff photoMinutes"
-            + " pillsHidden prayerAdj prayerMethod preset presetCombo quoteEvery sceneStay settingsStyle sideCards slot stkChg verseKind wxAt"
+            + " pillsHidden prayerAdj prayerMethod preset presetCombo quoteEvery sceneStay settingsStyle sideCards slot stkChg stkPage verseKind wxAt"
             + " events genres langs leagues markets scenePacks shows stocks teams tournamentsOff keyApp_* surfaceFill*",
         "b", "adhanBar albumDate albumTitle backSaver backTwice clearText clock24 couchOn dateNum duaAdhan fbHideDone greeting hijriShown homeOursOn homeRows homeSame"
             + " kickoff kickoffEnd kickoffGoal kickoffOver kickoffWhistle listenPill lookSync marketsOn matchBig matchesToday nightDim nightPics occasion oursOn pagesDark prayerAdjOn prayerBar"
@@ -370,6 +370,7 @@ public final class BackupRule {
                 if (!e.getValue().equals(before)) out.add(new Change(sec.getKey(), e.getKey(), before, e.getValue()));
             }
             Set<String> unset = file.unset.get(sec.getKey());
+            if (HOME.equals(sec.getKey())) gamesTile(out, have, sec.getValue(), unset);
             if (unset == null) continue;
             for (Map.Entry<String, ?> e : new TreeMap<String, Object>(have).entrySet()) {
                 String k = e.getKey();
@@ -379,6 +380,16 @@ public final class BackupRule {
             }
         }
         return out;
+    }
+
+    /**
+     * R-1077: a row of an older version (it never heard of «الألعاب» as a tile: neither a value nor an unset key) is a row the tile was never put in or taken
+     * out of, so it stands second there again as after an update (GamesTile.read). A file of this version says itself where the person left it.
+     */
+    private static void gamesTile(List<Change> out, Map<String, ?> have, Map<String, Object> file, Set<String> unset) {
+        boolean row = file.containsKey("dock") ? !file.get("dock").equals(have.get("dock")) : unset != null && unset.contains("dock") && have.get("dock") != null;
+        boolean knows = file.containsKey("games_tile") || unset != null && unset.contains("games_tile");
+        if (row && !knows && have.get("games_tile") != null) out.add(new Change(HOME, "games_tile", have.get("games_tile"), null));
     }
 
     /** the file has taught buttons of another model of TV (or says none): they are not taken, and the screen says so */
@@ -414,7 +425,7 @@ public final class BackupRule {
         {S.n("الصلاة والأذان"), "prayerMethod asr prayerAdj prayerAdjOn adhanBar adhanLead duaAdhan nightLine sunrise prayerBar hijriOffset adhan_* friday_dhuhr iqama_* quiet_* pp_* ps_* pv_* reciter reciter_favs station station_order"},
         {S.n("المفضلة وترتيب التطبيقات"), "dock dock_exact games_tile apps_order hidden shown names input_names favBar"},
         {S.n("أزرار الريموت"), "key_app_* keyApp_* back_saver backSaver backTwice homeExit"},
-        {S.n("المباريات والأسواق"), "teams leagues tournaments tournamentsOff teamCap matchApp matchesToday matchBig kickoff* formStyle fbHideDone markets stocks marketsOn mkStyle stkChg goldCard shows events genres langs minRating"},
+        {S.n("المباريات والأسواق"), "teams leagues tournaments tournamentsOff teamCap matchApp matchesToday matchBig kickoff* formStyle fbHideDone markets stocks marketsOn mkStyle stkChg stkPage goldCard shows events genres langs minRating"},
         {S.n("شاشة التوقف"), "design bar barAt wxAt clockSize clockFace panel panel2 slot cd cdName yearStrip occasion national quoteEvery verseKind nightDim nightPics showWeek photoMinutes packsOn packShares oursOn wxMore"},
         {S.n("مركز التحكم"), ""},
         {S.n("الأدعية والتذكيرات"), ""},

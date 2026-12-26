@@ -240,10 +240,10 @@ public class DockActivity extends Activity {
     // ---------------------------------------------------------------- actions
 
     private void remove(int i) {
-        if (row.size() <= Dock.MIN) { toast(S.t("المفضلة لا تقل عن %s تطبيقات", ar(Dock.MIN))); return; }
+        if (!GamesTile.mayGo(row, row.get(i), Dock.MIN)) { toast(S.t("المفضلة لا تقل عن %s تطبيقات", ar(Dock.MIN))); return; }
         row.remove(i);
         Dock.save(this, InputFav.keepInputs(Dock.saved(this), row, GamesTile.max(row, Dock.MAX)));
-        render(Math.min(i, row.size() - 1));
+        render(Math.max(0, Math.min(i, row.size() - 1)));
     }
 
     private void add(String pkg) {

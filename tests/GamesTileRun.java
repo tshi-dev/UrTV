@@ -22,5 +22,16 @@ public final class GamesTileRun {
         p("nothing to keep", GamesTile.keep(l("a,b"), l("b,a")));
         p("ten apps and it", GamesTile.max(l("a,@games"), 10) + " " + GamesTile.max(l("a"), 10));
         p("the fewest", GamesTile.min(l("a,@games"), false, 5) + " " + GamesTile.min(l("a,@games"), true, 5) + " " + GamesTile.min(l("a"), false, 5));
+        p("R-1074: the row was the tile alone", GamesTile.beside(l(""), 0));
+        p("R-1074: beside the one that went", GamesTile.beside(l("a,b"), 0) + " " + GamesTile.beside(l("a,b"), 1) + " " + GamesTile.beside(l("a,b"), 2));
+        p("R-1075: taken out of four and it: four stay", GamesTile.floor(l("a,b,c,d"), l("a,b,c,d"), true, 5));
+        p("R-1075: a favourite went from the TV: filled as before", GamesTile.floor(l("a,b,c,d"), l("a,b,c,d,e"), true, 5));
+        p("R-1075: five and it", GamesTile.floor(l("a,b,c,d,e"), l("a,b,c,d,e"), true, 5));
+        p("R-1075: the games turned off: the four stay", GamesTile.floor(l("a,b,c,d"), l("a,@games,b,c,d"), true, 5));
+        p("R-1075: never an empty row", GamesTile.floor(l(""), l(""), true, 5));
+        p("R-1075: not saved with it yet, and saved with it there", GamesTile.floor(l("a,@games"), l("a,@games"), false, 5) + " " + GamesTile.floor(l("a,@games"), l("a,@games"), true, 5));
+        List<String> five = l("a,b,c,d,@games"), ten = l("a,b,c,d,e,f,g,h,i,j");
+        p("R-1076: out at the least, an app not", GamesTile.mayGo(five, "@games", 5) + " " + GamesTile.mayGo(five, "a", 5) + " " + GamesTile.mayGo(ten, "a", 5));
+        p("R-1076: in beside ten, an app not", GamesTile.mayCome(ten, "@games", 10) + " " + GamesTile.mayCome(ten, "k", 10) + " " + GamesTile.mayCome(l("a,b,c,d,e,f,g,h,i,@games"), "k", 10));
     }
 }

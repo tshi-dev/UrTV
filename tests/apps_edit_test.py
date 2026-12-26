@@ -29,7 +29,7 @@ check("«تراجع» lasts as long as in «تعديل المفضلة» (FavEdit
 # ---- the order «كل التطبيقات» shows
 show = fn(main, "private void showApps(List<App> all, String[] wanted, int gen)")
 check("the grid is by name, then in the owner's saved order (AppsEdit.arrange); the favourites are topped up first, by package (AppsEdit.topUp, cases in tests/apps_edit_cases.tsv), never by label",
-      show.index("Collections.sort(rest, (x, y) -> x.label.compareToIgnoreCase(y.label));") < show.index("AppsEdit.topUp(have, other, AppsEdit.floor(Dock.exact(this), have.size(), tv != null && !Dock.chosen(this) ? TvosPlan.TILES : GamesTile.min(have, Dock.gamesPlaced(this), MIN_DOCK)))")
+      show.index("Collections.sort(rest, (x, y) -> x.label.compareToIgnoreCase(y.label));") < show.index("AppsEdit.topUp(have, other, AppsEdit.floor(Dock.exact(this), have.size(), least))")
       < show.index("rest = inSavedOrder(rest);") and "AppsEdit.arrange(names, Dock.appsOrder(this))" in main and "dock.add(rest.remove(0));" not in show)
 check("the order is kept in the launcher's settings file as \"apps_order\"; nothing saved means by name, as always",
       'prefs(c).getString("apps_order", null)' in dock and 'e.putString("apps_order", String.join(",", order));' in dock)
@@ -49,7 +49,7 @@ check("one save and one broadcast when the mode ends: the order (only when an ap
       "Dock.saveApps(this, e.moved() ? order : null, e.hiddenNow(), e.shownNow(), row);" in fn(main, "private void leaveAppsEdit()")
       and save.count("e.apply();") == 1 and save.count("sendBroadcast") == 1)
 check("nothing changed: nothing saved", "if (!e.changed()) return;" in fn(main, "private void leaveAppsEdit()"))
-check("up into the favourites: at their end, never past Dock.MAX", "if (!row.contains(p) && (GamesTile.is(p) || row.size() < GamesTile.max(row, MAX_DOCK))) row.add(p);" in fn(main, "private void leaveAppsEdit()")
+check("up into the favourites: at their end, never past Dock.MAX", "if (!row.contains(p) && GamesTile.mayCome(row, p, MAX_DOCK)) row.add(p);" in fn(main, "private void leaveAppsEdit()")
       and "new AppsEdit(order, new ArrayList<>(hiddenFound.keySet()), cols, dockCards.size(), GamesTile.max(dockPackages(), MAX_DOCK)," in main)
 check("full favourites say so", 'case AppsEdit.FAVOURITES_FULL:' in main and 'S.t("المفضلة ممتلئة (%s' in main)
 
@@ -96,7 +96,7 @@ if not shutil.which("javac"):
     sys.exit(1 if failed else 0)
 cases = [l.split("\t") for l in src(ROOT / "tests/apps_edit_cases.tsv").split("\n") if l and not l.startswith("#")]
 with tempfile.TemporaryDirectory() as tmp:
-    subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(ROOT / "tests/i18n_home_stub/S.java"), str(ROOT / "android/launcher/src/main/java/sa/urtv/home/Tr.java"), str(HOME / "AppsEdit.java"), str(HOME / "FavEdit.java"), str(HOME / "ParentalPolicy.java"),
+    subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(ROOT / "tests/i18n_home_stub/S.java"), str(ROOT / "android/launcher/src/main/java/sa/urtv/home/Tr.java"), str(HOME / "AppsEdit.java"), str(HOME / "FavEdit.java"), str(HOME / "GamesTile.java"), str(HOME / "ParentalPolicy.java"),
                     str(HOME / "AdhanKeys.java"), str(ROOT / "tests/AppsEditRun.java")], check=True)
     out = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-cp", tmp, "sa.urtv.home.AppsEditRun", str(ROOT / "tests/apps_edit_cases.tsv")],
                          check=True, capture_output=True).stdout.decode("utf-8").split("\n")

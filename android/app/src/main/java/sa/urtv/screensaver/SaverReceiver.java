@@ -87,6 +87,7 @@ import java.util.Locale;
  * first one, or none (the default). Kept with any clock size; the page shows it only beside the small clock.
  * mkbar = the markets line at the top, on (default) or off (the weather stays; the list is kept); clocksize = the screensaver's clock.
  * markets = up to four of Prefs.MARKETS at the top left, in order; mkstyle = arrows only (as always) or the price and the day's change.
+ * stocks_page = what the home's stocks page shows besides the list and the chart: line,companies (the default), one of them, or none.
  * stocks = the watchlist of the stocks card (panel stocks): up to Prefs.MAX_STOCKS Tadawul codes (4 digits) or US tickers.
  * stkchg = «تغيّر الأسهم»: every stock's change as a percentage (pct, the default) or an amount.
  * clock24 = «ساعة ٢٤»: every time of day as 24-hour (on) or 12-hour with ص and م (off, the default; ClockSetting).
@@ -501,6 +502,8 @@ public class SaverReceiver extends BroadcastReceiver {
             if (stocks.isEmpty() || stocks.size() > Prefs.MAX_STOCKS)
                 return "error: stocks is 1 to " + Prefs.MAX_STOCKS + " codes or tickers";
         }
+        String stocksPage = i.getStringExtra("stocks_page");
+        if (stocksPage != null && !Prefs.stocksPageOk(stocksPage)) return "error: stocks_page is line,companies or one of them or none";
         String slot = i.getStringExtra("slot");
         if (slot != null && !isChoice(Prefs.SLOTS, slot))
             return "error: slot is one of " + choices(Prefs.SLOTS);
@@ -678,6 +681,7 @@ public class SaverReceiver extends BroadcastReceiver {
         if (clockFace != null) p.setClockFace(clockFace);
         if (stocks != null) p.setStocks(stocks);
         if (stkChg != null) p.setStkChg(stkChg);
+        if (stocksPage != null) p.setStocksPage(stocksPage);
         if (slot != null) p.setSlot(slot);
         if (cd != null) {
             if ("clear".equals(cd)) p.setCountdown("", "");
@@ -868,7 +872,7 @@ public class SaverReceiver extends BroadcastReceiver {
             + "\ncardsize: " + p.cardSize() + "\ncardcorner: " + p.cardCorner() + "\ncards_place: " + p.cardsPlace() + "\nsidecards: " + p.sideCards() + "\nparts off: " + (p.partsOff().isEmpty() ? "none" : p.partsOff()) + "\nstart: " + (p.startSeen() ? (p.start().isEmpty() ? "same" : p.start()) : "not asked yet")
             + "\ndesign: " + p.design() + "\nbar: " + p.bar() + "\nbarat: " + p.barAt() + "\nwx: " + p.wxAt()
             + "\nmarkets: " + (p.marketsOn() ? "" : "off ") + Prefs.join(p.markets(), ",") + "\nclocksize: " + p.clockSize() + "\nclockface: " + p.clockFace() + "\nmkstyle: " + p.mkStyle()
-            + "\nstocks: " + Prefs.join(p.stocks(), ",") + "\nstkchg: " + p.stkChg()
+            + "\nstocks: " + Prefs.join(p.stocks(), ",") + "\nstkchg: " + p.stkChg() + "\nstocks_page: " + p.stocksPage()
             + "\nslot: " + p.slot()
             + "\ncountdown: " + (p.countdownDate().isEmpty() ? "none" : p.countdownDate() + " " + p.countdownName())
             + "\nidle: " + idle(Prefs.idleMs(c))

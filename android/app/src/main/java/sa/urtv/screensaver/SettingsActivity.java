@@ -737,6 +737,10 @@ public class SettingsActivity extends Activity {
         header("صفحة الأسواق");
         row("افتح صفحة الأسواق", "تاسي وقائمتك والذهب والعملات، ومحفظتك", R.drawable.ic_trophy,
             new Runnable() { public void run() { openMarkets(); } });
+        row("الشريط المتحرك", prefs.stocksPage("line") ? "ظاهر فوق الصفحة" : "مخفي", R.drawable.ic_eye,
+            new Runnable() { public void run() { prefs.turnStocksPage("line"); render(); } });
+        row("الشركات الكبيرة", prefs.stocksPage("companies") ? "ظاهرة تحت الصفحة" : "مخفية", R.drawable.ic_eye,
+            new Runnable() { public void run() { prefs.turnStocksPage("companies"); render(); } });
 
         header("الأسواق (أعلى اليسار)");
         row("شريط الأسواق", prefs.marketsOn() ? "مفعّل" : "مخفي، يبقى طقس اليوم فقط", R.drawable.ic_eye,

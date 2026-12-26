@@ -138,11 +138,11 @@ final class FavEdit {
         if (onUndo) return undo(now);
         if (row.isEmpty()) return NOTHING;
         if (onX) {
-            if (row.size() <= min) return TOO_FEW;
+            if (!GamesTile.mayGo(row, row.get(at), min)) return TOO_FEW;
             undoPkg = row.remove(at);
             undoAt = at;
             undoUntil = now + UNDO_MS;
-            at = Math.min(at, row.size() - 1);
+            at = Math.max(0, Math.min(at, row.size() - 1));
             onX = false;
             return REMOVED;
         }

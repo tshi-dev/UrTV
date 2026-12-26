@@ -43,7 +43,7 @@ check("markets: the page ends at the safe area (5 % under it), so no list starts
       and "page.setPadding(dp(" not in mk)
 check("markets: six rows of stocks share 627 px (95 px each, two lines in it); a currency's tile has 24 px above and below its text", "SEEN = 6" in room and "Math.round(313.5f * u)" in room and mk.count("r.setPadding(dp(16), dp(12), dp(16), dp(12));") >= 2 and "r.setPadding(dp(16), dp(8), dp(16), dp(8));" not in mk)
 check("markets: pressing «أخفِ/أظهر المبالغ» keeps «محفظتي»: the tab's own re-draw does not let the focus that falls on the tabs switch the tab",
-      "private boolean rebuilding;" in mk and "if (has && k != tab && !rebuilding) want(k);" in mk and "if (k == tab) {\n            rebuilding = true;" in mk)
+      "private boolean rebuilding;" in mk and "if (has && MarketRules.opens(k, tab, rebuilding, closed(k))) want(k);" in mk and "return word != shown && !rebuilding && !closed;" in (HOME / "MarketRules.java").read_text(encoding="utf-8") and "if (k == tab) {\n            rebuilding = true;" in mk)
 tpl = text(ROOT / "src/template.html")
 check("football games card: a club's name takes two lines and the league label wraps to two, nothing is cut with «…» before a third line",
       re.search(r"\.ftm \.nm\{white-space:normal;[^}]*-webkit-line-clamp:2", tpl) is not None
@@ -82,7 +82,7 @@ check("item 10: after a holding is saved, deleted or the portfolio wiped the pag
       mk.count("redraw();") >= 6 and "View to = actions.getChildCount() > 0 ? actions.getChildAt(0)" in mk and "liveSwitch" not in mk
       and "show(2, false);\n        });\n        save.setBackground" not in mk)
 check("item 11: the dock is topped up from the other apps in the order of their package names, never of their labels (labels follow the language: Downloader in Arabic, Apple TV in English)",
-      "AppsEdit.topUp(have, other, AppsEdit.floor(Dock.exact(this), have.size(), tv != null && !Dock.chosen(this) ? TvosPlan.TILES : GamesTile.min(have, Dock.gamesPlaced(this), MIN_DOCK)))" in main and "java.util.Collections.sort(pool);" in text(HOME / "AppsEdit.java"))
+      "AppsEdit.topUp(have, other, AppsEdit.floor(Dock.exact(this), have.size(), least))" in main and "java.util.Collections.sort(pool);" in text(HOME / "AppsEdit.java"))
 tpl2 = text(ROOT / "src/template.html")
 check("item 9: the matches page opens on the day the widget shows (today's games, else the next day that has games, in the city's zone) until the person picks a day",
       "if(!MP.view && !MP.picked){" in tpl2 and "const next = fbGames().filter(ev => fbKick(ev) > now).sort((a, b) => fbKick(a) - fbKick(b))[0];" in tpl2 and "MP.picked = true;" in tpl2)
