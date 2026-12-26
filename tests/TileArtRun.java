@@ -41,6 +41,20 @@ public final class TileArtRun {
             o.append('\t').append(Integer.toHexString(k[0])).append(':').append(k[1]);
         }
         o.append('\n');
+        // R-1121: a kept picture cut to each shape as GlassArt.render cuts it; and the same picture, a copy of a backup, another one
+        o.append("shape");
+        for (int side : new int[] {144, 192, 240}) for (float corner : new float[] {0.06f, 0.24f, 0.5f}) {
+            int[] p = new int[side * side];
+            double r = side * corner;
+            for (int y = 0; y < side; y++) for (int x = 0; x < side; x++) {
+                double cx = Math.max(r, Math.min(side - r, x + 0.5)), cy = Math.max(r, Math.min(side - r, y + 0.5));
+                p[y * side + x] = Math.hypot(x + 0.5 - cx, y + 0.5 - cy) <= r ? 0xFF336699 : 0;
+            }
+            o.append('\t').append(TileArt.shape(p, side));
+        }
+        int[] copy = flat.clone();
+        for (int i = 0; i < copy.length; i++) copy[i] ^= 0x00030303;
+        o.append("\nsame\t").append(TileArt.same(flat, flat)).append('\t').append(TileArt.same(flat, copy)).append('\t').append(TileArt.same(flat, photo)).append('\t').append(TileArt.same(flat, new int[9])).append('\n');
         System.out.print(o);
     }
 }

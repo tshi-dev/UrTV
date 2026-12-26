@@ -119,14 +119,14 @@ final class IconStore {
         } catch (java.io.IOException | RuntimeException | OutOfMemoryError e) { return ""; }
     }
 
-    /** a picture back from a backup: only one that reads as a small square picture */
+    /** a picture back from a backup: only a square one of a size we make (R-1123: they are all kept in memory) */
     static boolean put(Context c, String pkg, String text) {
         try {
             byte[] b = android.util.Base64.decode(text, android.util.Base64.URL_SAFE);
             BitmapFactory.Options o = new BitmapFactory.Options();
             o.inJustDecodeBounds = true;
             BitmapFactory.decodeByteArray(b, 0, b.length, o);
-            return o.outWidth > 0 && o.outWidth == o.outHeight && o.outWidth <= 512 && keep(c, pkg, out -> { out.write(b); return true; });
+            return o.outWidth >= 48 && o.outWidth == o.outHeight && o.outWidth <= SIZE && keep(c, pkg, out -> { out.write(b); return true; });
         } catch (RuntimeException e) { return false; }
     }
 
