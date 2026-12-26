@@ -137,7 +137,7 @@ else:
 
     check("the later sections read back whole: control centre, duas (longer than any other value), games, reciter and station, phone message; no play state, no names",
           v["new_read"] == "true" and v["new_duas_whole"] == "true" and v["new_same"] == "0"
-          and v["new_control"] == "{known=apps, layout=tall, off=speed, rows=games,net}" and v["new_games"] == "{chips_missing-word=a=1, night=1, packMode_quiz-a=1, sound=false}"
+          and v["new_control"] == "{blocks=net,games, known=apps, layout=tall, off=speed, rows=games,net}" and v["new_games"] == "{chips_missing-word=a=1, night=1, packMode_quiz-a=1, sound=false}"
           and v["new_adhan"] == "{reciter=afasy, station=3, station_order=2}" and v["new_home"] == "{phone_message=false, phone_message_over_apps=false}",
           (v["new_read"], v["new_duas_whole"], v["new_same"], v["new_control"], v["new_games"], v["new_adhan"], v["new_home"]))
     check("taught buttons: taken on the same TV model, skipped on another (and said so); games skipped when the screensaver is too old to take them",
@@ -155,7 +155,9 @@ else:
 
 center = lists("CONTROL_KEYS")
 center_w = written([read(HOME / "ControlCenter.java")])
-check("«مركز التحكم»'s keys are the ones it writes", not mismatches(center, center_w), mismatches(center, center_w))
+old_keys = ("rows", "layout")   # 4.4 (the one page): what an older version wrote: read (its order) or left as it is, still in the file so that version finds it
+check("«مركز التحكم»'s keys are the ones it writes, with the older version's two, which it never writes over", not mismatches(center, center_w, old_keys) and all(k in center for k in old_keys)
+      and not any(k in center_w for k in old_keys) and 'getString("rows"' in read(HOME / "ControlCenter.java"), mismatches(center, center_w, old_keys))
 check("the taught buttons and the duas come back through their own checks", "TaughtKeys.parse((String) taught.get(\"keys\"))" in backup
       and "BackupTilawah.restoreDuas(c, (String) duas, BackupRule::duaSound)" in backup and "BackupRule.otherModel(here, r)" in screen
       and 'case "phone_games_restore":' in provider and '"games_copy".equals(method)' in provider)

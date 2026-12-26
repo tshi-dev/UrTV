@@ -1,14 +1,19 @@
 package sa.urtv.home;
 
 // Adapted from talkies (https://github.com/rajupp/talkies, MIT, (c) 2026 TechPP) HomeActivity.java (its quick-settings panel: free memory,
-// network, speed test, sound output), see THIRD_PARTY_NOTICES.md. The panel itself is written for this home screen.
+// network, speed test, sound output), see THIRD_PARTY_NOTICES.md. The page itself is written for this home screen.
 
 import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.graphics.Color;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.RectF;
+import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.media.AudioDeviceInfo;
@@ -17,33 +22,37 @@ import android.net.wifi.WifiManager;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
+import android.text.Layout;
+import android.text.StaticLayout;
+import android.text.TextPaint;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewOutlineProvider;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.PopupWindow;
-import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
 /**
- * «مركز التحكم»: the panel the home screen's round pill opens, a glass side panel at the start edge of the screen (inside the 5 % safe area,
- * 560 px wide on a 1080p TV, sliding in for 220 ms): four round toggles on top (Bluetooth, the screen mirroring app, the sleep timer,
- * «أطفئ الآن»), then rows with a short value each (the network, the sound output, the speed test, the TV's settings, ours), walked with
- * the D-pad: OK acts, Back closes, the focus goes back to the pill. «تخصيص» (the first line's small button) is a second view of the
- * same panel: a tick for what shows, the arrows (Left and Right) to move a row up or down, at most six rows, «إعادة الضبط» for the
- * defaults; the choice is kept on this TV. Opening it is behind the family lock's «@center»; whatever opens something keeps its own lock (the sleep timer's,
- * the Wi-Fi's, the screensaver's, our settings' «@urtv», the TV's settings') through the host.
+ * «مركز التحكم»: the page the home screen's round pill opens (4.4, the owner's yes of 26 Dec 2026 to a picture; before it a side panel with a list
+ * that slid). The whole screen over the home's own photo under a veil: the games with their picture, the matches, the screensaver and the settings,
+ * then eight small blocks (the network, the sound, Bluetooth, the sleep timer, the speed, the city, the TV's settings, «أطفئ التلفزيون»). Everything is
+ * there at once, nothing scrolls. What else this TV has is on a second page («المزيد»), with what the person hid; a long press on a block moves it,
+ * hides it or brings it back, and the choice is kept on this TV. What matters now comes up beside the title: an update, the black screen while
+ * something plays, the adhan in its last hour. Which block stands where is ControlShape (no Android in it).
  *
- * Nothing runs until a row is pressed: no network traffic (the speed test starts on its OK only and is cancelled when the panel closes)
+ * D-pad: OK acts, Back closes (a second page, a move or a small menu first), the focus goes back to the pill. Opening it is behind the family lock's
+ * «@center»; whatever opens something keeps its own lock (the sleep timer's, the Wi-Fi's, the screensaver's, our settings' «@urtv», the TV's
+ * settings', the matches') through the host.
+ *
+ * Nothing runs until a block is pressed: no network traffic (the speed test starts on its OK only and is cancelled when the page closes)
  * and no background service. The logic that can be tested without Android is ControlText and SpeedTest.
  */
 final class ControlCenter {
@@ -55,9 +64,12 @@ final class ControlCenter {
         void openSaver();           // the screensaver pill's OK, locked by «@saver»
         void openSaverSettings();   // its long OK
         void openGames();           // 4.3.1 «الألعاب»: the games list of the screensaver app
+        void openMatches();         // «المباريات»: our own page, locked as its button on the home is
         String updateLine();        // 4.3.1: the one line when the two apps are not the same build (null: they are); its row opens «تحديث تلفزيوني»
         void openUpdate();
         void openCity();            // 4.3.1 «المدينة»: the screensaver app's city chooser
+        String city();              // the city's name as the settings have it, "" when not known
+        Bitmap photo();             // the picture the home shows now, null when there is none; only drawn here, never changed or let go
         void openOurSettings();     // «إعدادات تلفزيونك»: the screensaver app's settings screen, locked by «@urtv»
         void openSettings();        // «الإعدادات»: our settings screen itself (not the hub before it), locked by «@urtv» too
         void openSleep(View anchor);   // «مؤقت النوم» popup, locked by «@sleep»
@@ -69,57 +81,46 @@ final class ControlCenter {
         String clock(long ms);
     }
 
-    /** the panel: 560 px of 1920 wide, inside the 5 % safe area (x from 96, y from 54 to 1026 at 1080p) */
-    static final float PANEL_W = 560f / 1920f, SAFE = 0.05f;
-    /** the slide-in, and the focus fill coming in (ms) */
-    static final int SLIDE_MS = (int) Motion.MS, FOCUS_MS = (int) Motion.MS;   // 4.4 the same easing everywhere (Motion)
-    /** the most rows the panel shows; the four round toggles are not counted */
-    static final int MAX_ROWS = 10;   // 4.3.1: ours, the games and the city joined the six; 4.4 review F4: ten, the default eight plus «الأذان والإقامة» and «شاشة سوداء» (the panel scrolls)
-    /** the round toggles, in this order; every other item is a row */
-    static final String[] TOGGLES = {"bluetooth", "mirror", "sleep", "off"};
-    /** the rows' order before the person moves any; «شاشة التوقف» is unticked until they ask for it (its own pill is on the home) */
-    static final String[] ROWS = {"net", "sound", "speed", "games", "city", "adhan", "tv", "restart", "apps", "saver", "black"};   // 4.3.1: ours before the TV's, the city beside it; 4.3.3: «الأذان والإقامة»; 4.4 #62: the black screen
-    /** the order before 4.3.1 (ours after the TV's): saved by anyone who opened the editor, never a choice, so it follows the new default */
-    static final String OLD_DEFAULT = "net,sound,speed,tv,ours,saver";
-    static final String[] DEFAULT_OFF = {"saver", "apps"};
-    /** rows added after 4.4 that stay unticked for anyone who saved the editor before they existed (their `known` list lacks them): PR #18's «إدارة التطبيقات», PR #65's «إعادة التشغيل» */
+    /** the page coming in, and the focus fill (ms) */
+    static final int OPEN_MS = (int) Motion.MS, FOCUS_MS = (int) Motion.MS;   // 4.4 the same easing everywhere (Motion)
+    /** the page's places in px of a 1920 x 1080 screen, as the approved picture has them */
+    private static final int EDGE = 96, TOP = 230, GAP = 24, BIG_H = 330, SMALL_TOP = 588, SMALL_H = 150, FOOT = 990, WIDTH = 1920 - 2 * EDGE, RISE = 28;
+    /** the games' own purple under their name (the picture's ground, games/art/make_tile.mjs) */
+    private static final int PURPLE = 0xFF46307A;
+    /** what an older version of this app, put back, would hide by itself unless it is told that this TV has seen them */
     static final String[] LATE_OFF = {"apps", "restart"};
 
-    // the glass look the home shows (GlassSource.look, when the panel opens): the panel opaque over the look's solid colour (it sits over the
-    // home's photo as it is), the rows a glass panel on it, the focused one the solid focus fill; GlassStyle checks each of them
+    // the glass look the home shows (GlassSource.look, when the page opens); the blocks its dialog colour over the photo, the focused one the solid focus fill
     private GlassStyle.Look lookNow = GlassStyle.DARK;
-    private int PANEL, FOCUSED, TILE, TEXT, SUB, ON, ON_SUB, ACCENT, RING;
+    private int BLOCK, FOCUSED, TEXT, SUB, ON, ON_SUB, RING;
 
     private final Activity act;
     private boolean retryPending;   // #67: one open waiting for the home's window to be attached
     private final Host host;
     private final Handler ui = new Handler(Looper.getMainLooper());
-    private final float density;
     private PopupWindow pw;
     private SpeedTest speed;      // the one running now, or null
     private String lastKey;       // the item that had the focus last: the panel opens on it again while the home stays in front
-    private TextView title;
     private View anchorView;
-    private final List<Item> items = new ArrayList<>();   // everything this TV can show, in the default order
-    private FrameLayout body;     // what the panel shows now: the main view or «تخصيص»
-    private boolean customising;
-    /** 4.3.1 «شكل لوحة التحكم» (ControlShape): «طولي» (the default) or «عريض»; set in «تخصيص», read when the panel opens */
-    static final String LAYOUT_WIDE = ControlShape.WIDE, LAYOUT_TALL = ControlShape.TALL;
-    private float grow = 1f;   // the tall panel's width with a large font (ControlShape.grow)
-    private int rowW;   // px of one row in it
-    private boolean wideNow = true;
-    static boolean isWide(String saved) { return ControlShape.isWide(saved); }
+    private final List<Item> items = new ArrayList<>();   // everything this TV can show
+    private FrameLayout page;     // the first page or the second one, over the photo
+    private View menu;            // the small menu of a long press, while it is open
+    private Cell menuOf;
+    private boolean more;         // the second page is showing
+    private String moving;        // the block the arrows move now
+    private TextView clock;
+    private int bigName = 46;
+    private long adhanAt;         // the next prayer's adhan, 0 when not known
+    private float sx = 1f, fs = 1f;   // px of this screen in one of the picture's, and the TV's letters
+    private boolean closeNow;
 
     ControlCenter(Activity act, Host host) {
         this.act = act;
         this.host = host;
-        density = act.getResources().getDisplayMetrics().density;
     }
 
     boolean showing() { return pw != null && pw.isShowing(); }
 
-    private boolean closeNow, backFromCustom;
-    private String customKey;   // the row just changed in «تخصيص»: where its list starts; null = the top of the list
     void dismiss() { if (pw != null) { closeNow = true; try { pw.dismiss(); } finally { closeNow = false; } } }
 
     /** The home screen is in front again (from an app, or Home pressed): the next opening starts on the first item. */
@@ -154,44 +155,27 @@ final class ControlCenter {
         return away < SOUND_FAIL_MS || (away < SOUND_SLOW_FAIL_MS && quickBefore >= 1);
     }
 
-    private static final int VALUE_SP = 13, VALUE_MIN_SP = 9;   // a row's value: its letters, and how small they may get before a word is cut (R-780)
-
-    /** one thing the panel can show: a round toggle or a row */
+    /** one thing the page can show */
     private static final class Item {
         final String key, name;
         String value;
         final int icon;
         Runnable action, hold;
-        TextView valueView;   // while it is on the screen
+        String holdName;   // what «hold» is called in the long press's menu
+        int holdIcon;
+        Cell cell;         // while it is on the screen
         Item(String key, String name, String value, int icon) { this.key = key; this.name = name; this.value = value; this.icon = icon; }
-        boolean toggle() { return Arrays.asList(TOGGLES).contains(key); }
         void setValue(String v) {
+            if (v == null || v.equals(value)) return;
             value = v;
-            if (valueView == null) return;
-            // R-797: a wrap-content line that once shrank for a long name keeps the small letters for every shorter text after it: each new text starts from the full size
-            valueView.setAutoSizeTextTypeWithDefaults(TextView.AUTO_SIZE_TEXT_TYPE_NONE);
-            valueView.setTextSize(VALUE_SP);
-            valueView.setText(v);
-            valueView.setAutoSizeTextTypeUniformWithConfiguration(VALUE_MIN_SP, VALUE_SP, 1, TypedValue.COMPLEX_UNIT_SP);
-            if (valueView.getParent() != null) valueView.setLayoutParams(room(valueView, v));
+            if (cell != null) cell.say(v);
         }
     }
-    /**
-     * R-837: the box of a row's value is as wide as its text in full letters, up to the row's free width, and as high as the row. Wrapped round
-     * the text, the new one was made to fit the box of the one before it: small letters to the end, and dots where even they did not fit.
-     */
-    private static LinearLayout.LayoutParams room(TextView t, String v) {
-        android.text.TextPaint full = new android.text.TextPaint(t.getPaint());
-        full.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, VALUE_SP, t.getResources().getDisplayMetrics()));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Math.min(t.getMaxWidth(), (int) Math.ceil(full.measureText(v)) + 2), -1);
-        lp.setMarginStart(Math.round(8 * t.getResources().getDisplayMetrics().density));
-        return lp;
-    }
 
-    /** Opens the panel over the home screen; the focus returns to the anchor (the pill) when it closes. */
+    /** Opens the page over the home screen; the focus returns to the anchor (the pill) when it closes. */
     void open(View anchor) { open(anchor, null); }
 
-    /** …starting on an item (its key) or on «تخصيص» ("custom"): for the debug pictures; null is the panel as the person finds it */
+    /** …starting on an item (its key) or on the second page ("custom"): for the debug pictures; null is the page as the person finds it */
     void open(View anchor, String start) {
         if (showing()) return;
         // 4.4 beta 3 (GitHub #67, a TCL TV on Android 11: «Unable to add window -- token null is not valid»): opened from Settings or after the
@@ -213,10 +197,13 @@ final class ControlCenter {
             return;
         }
         GlassStyle.Look l = GlassSource.look(act);   // the look of now, before any row is made
-        PANEL = GlassStyle.over(l.dialog, l.base); FOCUSED = l.focus; TILE = GlassStyle.lit(l.panel, l.line); lookNow = l; TEXT = l.text; SUB = l.sub;
-        ON = l.onFocus; ON_SUB = l.onFocusSub; ACCENT = l.accent; RING = l.ring;
+        lookNow = l;
+        BLOCK = l.dialog & 0x00FFFFFF | 0xC4000000;   // the photo is felt through it
+        FOCUSED = GlassStyle.over(l.focus, GlassStyle.over(l.dialog, l.base));
+        TEXT = l.text; SUB = l.sub; ON = l.onFocus; ON_SUB = l.onFocusSub; RING = l.ring;
         anchorView = anchor;
-        customising = false;
+        more = false;
+        moving = null;
         items.clear();
 
         // the catalogue (docs/UX-REVIEW.md): Wi-Fi and Bluetooth first, then the sound, the speed test, the sleep timer, «أطفئ الآن», mirroring
@@ -226,7 +213,7 @@ final class ControlCenter {
         if (bluetooth != null)   // R-563: OK tries each Bluetooth screen that resolves, then the TV's settings: one that refuses to start is not the end
             tile("bluetooth", ControlText.BLUETOOTH, ControlText.BLUETOOTH_HINT, R.drawable.ic_bluetooth,
                     () -> { dismiss(); host.launchFirstGuarded(ParentalPolicy.PILL_TV_SETTINGS, bluetoothTries(), ControlText.BLUETOOTH); });
-        tile("sound", S.t("مخرج الصوت"), outputLine(), R.drawable.ic_sound, () -> {
+        tile("sound", S.t("الصوت"), outputLine(), R.drawable.ic_sound, () -> {
             dismiss();
             try {
                 Intent sound = soundIntent();
@@ -241,6 +228,7 @@ final class ControlCenter {
         // 4.3.3 «الأذان والإقامة»: the next prayer's adhan and iqama times (the home's own, as its adhan bar), OK plays the muezzin it will have for a few seconds
         final long[] times = host.adhanTimes();
         final int next = ControlText.nextPrayer(times, System.currentTimeMillis());   // -1: after Isha (tomorrow's Fajr is next) or no times
+        adhanAt = next >= 0 ? times[next] : 0;
         String adhanValue = ControlText.ADHAN_HINT;
         if (next >= 0) {
             long iq = ControlText.iqamaAt(times, next);
@@ -255,16 +243,18 @@ final class ControlCenter {
                 android.util.Log.w("UrTVControl", "adhan preview failed " + e.getClass().getSimpleName());
             }
         };
-        Item test = tile("speed", S.t("اختبار السرعة"), S.t("اضغط اختيار للبدء"), R.drawable.ic_speed, null);
+        Item test = tile("speed", S.t("سرعة النت"), S.t("قِسها الحين"), R.drawable.ic_speed, null);
         test.action = () -> speedTest(test);
         tile("sleep", S.t("مؤقت النوم"), sleepLine(), R.drawable.ic_sleep, () -> { dismiss(); host.openSleep(anchor); });
-        Item off = tile("off", S.t("أطفئ الآن"), Extras.enabled() ? S.t("تنطفي على طول") : S.t("يحتاج تفعيل، اضغط للتفعيل"),
+        Item off = tile("off", S.t("أطفئ التلفزيون"), Extras.enabled() ? S.t("ينطفي على طول") : S.t("يحتاج تفعيل، اضغط للتفعيل"),
                 R.drawable.ic_power, null);
         off.action = () -> turnOffNow();
         off.hold = () -> {   // a long OK: «إضافات تلفزيونك» (install it, or turn its service on), behind the same lock as the sleep timer's own line
             dismiss();
             host.launchGuarded(ParentalPolicy.SLEEP_ACCESSIBILITY, Extras.intent(act, "sleep"), "إعدادات التلفزيون");
         };
+        off.holdName = S.t("إضافات تلفزيونك");
+        off.holdIcon = R.drawable.ic_power;
         // 4.4 #62 «شاشة سوداء»: only while a surah or a station is on; behind the «تلاوة وأذان» lock, as the player is
         if (sa.urtv.home.tilawah.NowPlaying.read(act).show)
             tile("black", S.t("شاشة سوداء"), S.t("الصوت يستمر والصورة تنطفئ"), R.drawable.ic_power,
@@ -275,17 +265,21 @@ final class ControlCenter {
             tile("mirror", ControlText.MIRROR, ControlText.MIRROR_HINT, R.drawable.ic_cast,
                     () -> { dismiss(); host.launchGuarded(ParentalPolicy.TILE, mirror, ControlText.MIRROR); });
         if (host.saverInstalled()) {
-            Item saver = tile("saver", S.t("شاشة التوقف"), S.t("ابدأها الآن"), R.drawable.ic_screensaver, () -> { dismiss(); host.openSaver(); });
+            Item saver = tile("saver", S.t("شاشة التوقف"), S.t("شغّلها الحين"), R.drawable.ic_screensaver, () -> { dismiss(); host.openSaver(); });
             saver.hold = () -> { dismiss(); host.openSaverSettings(); };   // a shortcut: its settings are in «إعدادات تلفزيونك» ← البطاقات
-            tile("city", S.t("المدينة"), S.t("للطقس والصلاة"), R.drawable.ic_place, () -> { dismiss(); host.openCity(); });
-            tile("games", S.t("الألعاب"), S.t("العب مع العائلة"), R.drawable.ic_play, () -> { dismiss(); host.openGames(); });
+            saver.holdName = S.t("إعدادات شاشة التوقف");
+            saver.holdIcon = R.drawable.ic_settings;
+            String city = host.city();
+            tile("city", S.t("المدينة"), city == null || city.isEmpty() ? S.t("للطقس والصلاة") : city, R.drawable.ic_place, () -> { dismiss(); host.openCity(); });
+            tile("games", S.t("الألعاب"), S.t("العبوا بالريموت أو جوالاتكم"), R.drawable.ic_play, () -> { dismiss(); host.openGames(); });
             // the owner (the audit, H6): two ways to the settings, this panel's «الإعدادات» and the gear in the apps row; «تلفزيونك» (games,
             // matches and settings) was a third, and the games and the matches have their own ways
             tile("settings", S.t("الإعدادات"), S.t("كل الخيارات"), R.drawable.ic_settings, () -> { dismiss(); host.openSettings(); });
         }
+        tile("matches", S.t("المباريات"), matchLine(), R.drawable.ic_matches, () -> { dismiss(); host.openMatches(); });
         String upd = host.updateLine();
         if (upd != null) tile("update", upd, "", R.drawable.ic_update, () -> { dismiss(); host.openUpdate(); });
-        tile("tv", S.t("إعدادات الجهاز"), S.t("إعدادات التلفزيون"), R.drawable.ic_settings,
+        tile("tv", S.t("إعدادات الجهاز"), S.t("إعدادات التلفزيون"), R.drawable.ic_center,
                 () -> { dismiss(); host.launchGuarded(ParentalPolicy.PILL_TV_SETTINGS, new Intent(Settings.ACTION_SETTINGS), "إعدادات التلفزيون"); });
         // PR #65 (iksasa15) «إعادة التشغيل»: an app cannot restart Android, so the add-on opens the TV's own power menu; only while its service is on
         if (Extras.enabled())
@@ -295,134 +289,97 @@ final class ControlCenter {
         if (apps != null)
             tile("apps", ControlText.APPS, ControlText.APPS_HINT, R.drawable.ic_store,
                     () -> { dismiss(); host.launchGuarded(ParentalPolicy.PILL_TV_SETTINGS, apps, ControlText.APPS); });
-        // 4.4 «أجزاء UrTV»: a part that is off takes its tile with it (the games, the screensaver, the adhan with the prayers)
-        String[][] partTiles = {{"games", "games"}, {"saver", "saver"}, {"adhan", "prayer"}};
+        // 4.4 «أجزاء UrTV»: a part that is off takes its block with it (the games, the matches, the screensaver, the adhan with the prayers)
+        String[][] partTiles = {{"games", "games"}, {"matches", "matches"}, {"saver", "saver"}, {"adhan", "prayer"}};
         for (String[] pt : partTiles) if (PartsHome.off(act, pt[1])) items.removeIf(it -> it.key.equals(pt[0]));
 
         android.util.DisplayMetrics dm = act.getResources().getDisplayMetrics();
         final int W = dm.widthPixels, H = dm.heightPixels;
-        final int margin = Math.round(W * SAFE), top = Math.round(H * SAFE);
-        wideNow = isWide(prefs().getString("layout", LAYOUT_TALL));
-        final int[] sz = ControlShape.size(W, H, wideNow);
-        grow = ControlShape.grow(act.getResources().getConfiguration().fontScale, wideNow);
-        final int panelW = Math.round(sz[0] * grow), panelH = sz[1];
-        rowW = wideNow ? (panelW - dp(16 + 16 + 8)) / 2 : panelW - dp(16 + 16);
-        final boolean rtl = Dir.rtl();
+        sx = Math.min(W / 1920f, H / 1080f);
+        fs = Math.max(0.85f, Math.min(1.35f, act.getResources().getConfiguration().fontScale));
 
-        // the popup is the whole screen, clear: the panel slides across it from its own edge, a press outside closes it
+        // the popup is the whole screen over the home's own picture; a press beside the blocks closes it
         FrameLayout root = FocusGuard.frame(act);
         root.setLayoutDirection(Dir.layout());   // the home is built in code: the popup's own window has no direction either
         root.setOnClickListener(v -> dismiss());
-        LinearLayout panel = new LinearLayout(act);
-        panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setClickable(true);   // a press on the panel itself is not a press outside it
-        panel.setPadding(dp(16), dp(16), dp(16), dp(16));
-        GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(dp(16));
-        bg.setColor(PANEL);
-        panel.setBackground(bg);
-        body = new FrameLayout(act);
-        panel.addView(body, new LinearLayout.LayoutParams(-1, -1));
-        FrameLayout.LayoutParams plp = wideNow ? new FrameLayout.LayoutParams(panelW, panelH, Gravity.CENTER) : new FrameLayout.LayoutParams(panelW, panelH, Dir.start() | Gravity.TOP);
-        if (!wideNow) { plp.setMarginStart(margin); plp.topMargin = top; }
-        root.addView(panel, plp);
+        root.addView(new Behind(act, host.photo(), l), new FrameLayout.LayoutParams(-1, -1));
+        page = new FrameLayout(act);
+        page.setClipChildren(false);
+        root.addView(page, new FrameLayout.LayoutParams(-1, -1));
 
         // The popup's own decor view takes Back before any view of ours does (it starts tracking on the press and dismisses on the release), so a key listener on a cell
-        // never sees it: «تخصيص» is left by overriding dismiss(): Back there goes back to the panel's list (focus on «تخصيص»), every other close is a real one (closeNow)
+        // never sees it: dismiss() is overridden, and Back ends what is open here first (a menu, a move, the second page); every other close is a real one (closeNow)
         pw = new PopupWindow(root, W, H, true) {
             @Override public void dismiss() {
-                if (customising && !closeNow && body != null) { backFromCustom = true; showMain(); return; }
+                if (!closeNow && page != null && back()) return;
                 super.dismiss();
             }
         };
-        pw.setElevation(dp(24));
         pw.setOnDismissListener(() -> {
-            if (speed != null) speed.cancel();   // nothing keeps running behind a closed panel
+            if (speed != null) speed.cancel();   // nothing keeps running behind a closed page
             speed = null;
             ui.removeCallbacksAndMessages(null);
-            title = null;
-            body = null;
-            for (Item it : items) it.valueView = null;
+            page = null;
+            menu = null;
+            clock = null;
+            for (Item it : items) it.cell = null;
             pw = null;
             anchor.requestFocus();
         });
-        if ("custom".equals(start)) { customKey = null; showCustom(); }
-        else {
-            if (start != null) lastKey = start;
-            showMain();
-        }
-        // the slide: from beyond its own edge to its place in Motion.MS on the one curve; a weak TV («الوضع الخفيف») and the wide page fade in where they stand
-        final boolean fade = wideNow || Ram.low(anchor.getContext());
-        if (fade) panel.setAlpha(0f); else panel.setTranslationX((rtl ? 1 : -1) * (panelW + margin));
+        String on = start != null ? start : lastKey;
+        if ("custom".equals(start)) showMore(null);
+        else if (start != null && !keys(true).contains(start) && find(start) != null) showMore(start);
+        else showMain(on);
+        // the page comes in: a short fade and a small rise on the one curve; a weak TV («الوضع الخفيف») only fades. The photo is there from the first frame
+        final boolean fade = Ram.low(anchor.getContext());
+        final FrameLayout in = page;
+        in.setAlpha(0f);
+        if (!fade) in.setTranslationY(px(RISE));
         try {
             pw.showAtLocation(anchor.getRootView(), Gravity.NO_GRAVITY, 0, 0);   // the whole screen, from its corner
         } catch (android.view.WindowManager.BadTokenException | IllegalStateException e) {   // #67: the window went between the check and the show
             pw = null;
             return;
         }
-        panel.post(() -> { if (fade) panel.animate().alpha(1f).setDuration(SLIDE_MS).setInterpolator(Motion.ease()).start();
-            else panel.animate().translationX(0).setDuration(SLIDE_MS).setInterpolator(Motion.ease()).start(); });
+        in.post(() -> in.animate().alpha(1f).translationY(0f).setDuration(OPEN_MS).setInterpolator(Motion.ease()).withLayer().start());
+        ui.postDelayed(this::tick, 60_000 - System.currentTimeMillis() % 60_000);
     }
 
     // ---------------------------------------------------------------- what is kept on this TV
 
     private SharedPreferences prefs() { return act.getSharedPreferences("control", Context.MODE_PRIVATE); }
 
-    private Set<String> unticked() {
-        String v = prefs().getString("off", null);
-        Set<String> off = new HashSet<>(Arrays.asList(v == null ? DEFAULT_OFF : v.isEmpty() ? new String[0] : v.split(",")));
-        if (v != null) {   // saved before a late row existed: it joins unticked, not on top of what they chose
-            String known = prefs().getString("known", "");
-            for (String k : LATE_OFF) if (!Arrays.asList(known.split(",")).contains(k)) off.add(k);
-        }
-        return off;
+    /** the person's order: «blocks», or what the panel before this page had in «rows» */
+    private List<String> order() { return ControlShape.order(prefs().getString("blocks", ""), prefs().getString("rows", "")); }
+
+    private Set<String> hidden() { return ControlShape.hidden(prefs().getString("blocks", ""), prefs().getString("off", "")); }
+
+    private void save(List<String> order, Set<String> off) {
+        prefs().edit().putString("blocks", android.text.TextUtils.join(",", order)).putString("off", android.text.TextUtils.join(",", off))
+                .putString("known", android.text.TextUtils.join(",", LATE_OFF)).apply();   // «rows» and «layout» stay as the older version left them
     }
 
-    /** the rows this TV can show, in the person's order (the default order for any they have not placed) */
-    private List<Item> rowsInOrder() {
-        List<String> order = new ArrayList<>();
-        String v = prefs().getString("rows", "");
-        if (v.equals(OLD_DEFAULT)) v = "";   // never reordered
-        if (!v.isEmpty()) order.addAll(Arrays.asList(v.split(",")));
-        for (String k : ROWS) if (!order.contains(k)) order.add(k);
-        List<Item> out = new ArrayList<>();
-        for (String k : order) { Item it = find(k); if (it != null) out.add(it); }
+    /** the picture's own order, nothing hidden; written down, so an older version's list is not read again */
+    private void reset() { save(ControlShape.order("", ""), new java.util.LinkedHashSet<>()); }
+
+    private boolean arranged() { return !hidden().isEmpty() || !order().equals(ControlShape.order("", "")); }
+
+    private List<String> here() {
+        List<String> out = new ArrayList<>();
+        for (Item it : items) out.add(it.key);
         return out;
     }
 
-    private List<Item> togglesPresent() {
-        List<Item> out = new ArrayList<>();
-        for (String k : TOGGLES) { Item it = find(k); if (it != null) out.add(it); }
+    /** the keys of the first page's blocks (its two groups), or of the second page's */
+    private List<String> keys(boolean first) {
+        List<String> out = new ArrayList<>(first ? ControlShape.bigs(order(), hidden(), here()) : ControlShape.rest(order(), hidden(), here()));
+        out.addAll(first ? ControlShape.first(order(), hidden(), here()) : ControlShape.away(order(), hidden(), here()));
         return out;
     }
 
     private Item find(String key) { for (Item it : items) if (it.key.equals(key)) return it; return null; }
 
-    private int tickedRows(Set<String> off) {
-        int n = 0;
-        for (Item it : rowsInOrder()) if (!off.contains(it.key)) n++;
-        return n;
-    }
-
-    private void save(List<Item> rows, Set<String> off) {
-        StringBuilder r = new StringBuilder(), o = new StringBuilder();
-        for (Item it : rows) r.append(r.length() > 0 ? "," : "").append(it.key);
-        for (String k : off) o.append(o.length() > 0 ? "," : "").append(k);
-        prefs().edit().putString("rows", r.toString()).putString("off", o.toString()).putString("known", android.text.TextUtils.join(",", LATE_OFF)).apply();
-    }
-
-    private void reset() { prefs().edit().remove("rows").remove("off").apply(); }
-
-    // ---------------------------------------------------------------- the main view
-
-    /** a round toggle's height: its circle, and its one or two lines as tall as the TV's letters (76 and 92 dp at the usual size) */
-    private int toggleHigh(boolean two) { return dp(56) + Math.round(dp(two ? 36 : 20) * Math.max(1f, act.getResources().getConfiguration().fontScale)); }
-
-    /** a row's height: 48 dp, and with large letters as much taller as they are (its value takes two lines then) */
-    private int rowHigh() { return Math.round(dp(48) * Math.max(1f, Math.min(1.35f, act.getResources().getConfiguration().fontScale))); }
-
-    /** «أطفئ الآن» while the sleep service is off: its round toggle says so under the name */
-    private static boolean needsOn(Item it) { return it != null && it.key.equals("off") && !Extras.enabled(); }
+    // ---------------------------------------------------------------- the two pages
 
     private Item tile(String key, String title, String value, int icon, Runnable action) {
         Item it = new Item(key, S.tv(title), S.tv(value), icon);   // a name or line given as our Arabic words (ControlText's) is said in «اللغة»; one already said stays
@@ -431,440 +388,478 @@ final class ControlCenter {
         return it;
     }
 
-    private void showMain() {
-        customising = false;
-        body.removeAllViews();
-        for (Item it : items) it.valueView = null;
-        LinearLayout col = new LinearLayout(act);
-        col.setOrientation(LinearLayout.VERTICAL);
-        body.addView(col, new FrameLayout.LayoutParams(-1, -1));
-        List<View> focusables = new ArrayList<>();
-        Set<String> off = unticked();
+    private List<List<Cell>> walk = new ArrayList<>();   // the page's lines, top to bottom, for the D-pad
 
-        LinearLayout head = new LinearLayout(act);
-        head.setOrientation(LinearLayout.HORIZONTAL);
-        head.setGravity(Gravity.CENTER_VERTICAL);
-        title = text(S.tv(ControlText.NAME), 22, TEXT, "sans-serif-medium");
-        fits(title);   // «Control Centre» beside «Customise»
-        title.setAutoSizeTextTypeUniformWithConfiguration(15, 22, 1, TypedValue.COMPLEX_UNIT_SP);
-        head.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
-        Cell custom = new Cell(Cell.PILL, null);
-        custom.label(S.t("تخصيص"), ACCENT);
-        custom.setOnClickListener(v -> { customKey = null; showCustom(); });
-        head.addView(custom, new LinearLayout.LayoutParams(-2, dp(32)));
-        head.setMinimumHeight(dp(48));
-        col.addView(head, new LinearLayout.LayoutParams(-1, -2));
-        focusables.add(custom);
-
-        // the round toggles: four across, each its icon in a circle and its name under it
-        List<Item> toggles = new ArrayList<>();
-        for (Item it : togglesPresent()) if (!off.contains(it.key)) toggles.add(it);
-        List<Cell> toggleCells = new ArrayList<>();
-        if (!toggles.isEmpty()) {
-            LinearLayout strip = new LinearLayout(act);
-            strip.setOrientation(LinearLayout.HORIZONTAL);
-            strip.setGravity(Gravity.CENTER_HORIZONTAL);
-            for (Item it : toggles) {
-                Cell c = new Cell(Cell.TOGGLE, it);
-                strip.addView(c, wideNow ? new LinearLayout.LayoutParams(dp(152), toggleHigh(needsOn(it))) : new LinearLayout.LayoutParams(0, toggleHigh(needsOn(it)), 1f));
-                focusables.add(c);
-                toggleCells.add(c);
-            }
-            col.addView(strip, new LinearLayout.LayoutParams(-1, -2));
-            col.addView(new View(act), new LinearLayout.LayoutParams(-1, dp(16)));   // R-968: the rows apart by room, no line
-        }
-        LinearLayout list = new LinearLayout(act);
-        list.setOrientation(LinearLayout.VERTICAL);
-        List<Cell> rowCells = new ArrayList<>();
-        int shown = 0;
-        List<Item> shownRows = new ArrayList<>(rowsInOrder());
-        Item updRow = find("update"), setRow = find("settings");
-        if (setRow != null) shownRows.add(0, setRow);   // 4.4 beta 4 (the tester, build 654): «الإعدادات» always first, on every TV, never one of the person's rows
-        if (updRow != null) shownRows.add(0, updRow);   // the build mismatch comes first and is not one of the person's rows
-        for (Item it : shownRows) {
-            boolean fixed = it.key.equals("update") || it.key.equals("settings");
-            if (!fixed && (off.contains(it.key) || (shown >= MAX_ROWS && !it.key.equals("black")))) continue;   // «شاشة سوداء» is only here while something plays: never behind the cap
-            if (!fixed && !it.key.equals("black")) shown++;
-            Cell c = new Cell(Cell.ROW, it);
-            if (wideNow) {   // two to a line, the first at the start side
-                if (rowCells.size() % 2 == 0) {
-                    LinearLayout line = new LinearLayout(act);
-                    line.setOrientation(LinearLayout.HORIZONTAL);
-                    LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(-1, rowHigh());
-                    if (!rowCells.isEmpty()) llp.topMargin = dp(4);
-                    list.addView(line, llp);
-                }
-                LinearLayout line = (LinearLayout) list.getChildAt(list.getChildCount() - 1);
-                LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, -1, 1f);
-                if (rowCells.size() % 2 == 1) clp.setMarginStart(dp(8));
-                line.addView(c, clp);
-            } else {
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, rowHigh());
-                if (!rowCells.isEmpty()) lp.topMargin = dp(4);
-                list.addView(c, lp);
-            }
-            focusables.add(c);
-            rowCells.add(c);
-        }
-        ScrollView scroller = new ScrollView(act);   // a short screen scrolls what does not fit, with the focus
-        scroller.setVerticalScrollBarEnabled(false);
-        scroller.addView(list, new ScrollView.LayoutParams(-1, -2));
-        col.addView(scroller, new LinearLayout.LayoutParams(-1, 0, 1f));
-
-        // D-pad: the toggles walk along their strip (the first is the start one: the right one in Arabic), up and down by the lines, no wrapping
-        for (int i = 0; i < toggleCells.size(); i++) {
-            Cell c = toggleCells.get(i);
-            int before = i == 0 ? c.getId() : toggleCells.get(i - 1).getId(), after = i == toggleCells.size() - 1 ? c.getId() : toggleCells.get(i + 1).getId();
-            c.setNextFocusRightId(Dir.rtl() ? before : after);
-            c.setNextFocusLeftId(Dir.rtl() ? after : before);
-            c.setNextFocusUpId(custom.getId());
-            c.setNextFocusDownId(rowCells.isEmpty() ? c.getId() : rowCells.get(0).getId());
-        }
-        custom.setNextFocusUpId(custom.getId());
-        custom.setNextFocusDownId(!toggleCells.isEmpty() ? toggleCells.get(0).getId() : rowCells.isEmpty() ? custom.getId() : rowCells.get(0).getId());
-        for (int i = 0; i < rowCells.size(); i++) {
-            Cell c = rowCells.get(i);
-            int[] g = ControlShape.go(i, rowCells.size(), wideNow, Dir.rtl());
-            c.setNextFocusRightId(g[0] < 0 ? c.getId() : rowCells.get(g[0]).getId());
-            c.setNextFocusLeftId(g[1] < 0 ? c.getId() : rowCells.get(g[1]).getId());
-            c.setNextFocusUpId(g[2] == ControlShape.ABOVE ? (toggleCells.isEmpty() ? custom.getId() : toggleCells.get(0).getId()) : g[2] < 0 ? c.getId() : rowCells.get(g[2]).getId());
-            c.setNextFocusDownId(g[3] < 0 ? c.getId() : rowCells.get(g[3]).getId());
-        }
-        if (backFromCustom) {   // Back from «تخصيص»: the focus is on the button that opened it
-            backFromCustom = false;
-            final View fc = custom;
-            fc.requestFocus();
-            body.post(() -> { if (showing() && !fc.hasFocus()) fc.requestFocus(); });
-        } else focusStart(focusables);
+    /** a page's own ground: the title at the start side ({@code room} px for it), the clock at the end side */
+    private void clear(String title, int room) {
+        page.removeAllViews();
+        menu = null;
+        menuOf = null;
+        for (Item it : items) it.cell = null;
+        walk = new ArrayList<>();
+        TextView t = words(76, TEXT, "display");
+        fit(t, title, 76, 40, px(room), px(120), 1);
+        put(t, EDGE, 137 - 60, room, 120);
+        clock = words(32, SUB, "sans-serif");
+        clock.setGravity(Dir.end() | Gravity.CENTER_VERTICAL);
+        put(clock, 1920 - EDGE - 240, 137 - 40, 240, 80);
+        fit(clock, host.clock(System.currentTimeMillis()), 32, 20, px(240), px(80), 1);
     }
 
-    // ---------------------------------------------------------------- «تخصيص»
-
-    private void showCustom() {
-        customising = true;
-        body.removeAllViews();
-        for (Item it : items) it.valueView = null;
-        title = null;
-        final Set<String> off = unticked();
-        final List<Item> rows = rowsInOrder();
-        LinearLayout col = new LinearLayout(act);
-        col.setOrientation(LinearLayout.VERTICAL);
-        body.addView(col, new FrameLayout.LayoutParams(-1, -1));
-        List<View> focusables = new ArrayList<>();
-
-        LinearLayout head = new LinearLayout(act);
-        head.setOrientation(LinearLayout.HORIZONTAL);
-        head.setGravity(Gravity.CENTER_VERTICAL);
-        Cell back = new Cell(Cell.BACK, null);
-        back.setOnClickListener(v -> showMain());
-        head.addView(back, new LinearLayout.LayoutParams(dp(40), dp(40)));
-        focusables.add(back);
-        TextView t = text(S.t("تخصيص"), 22, TEXT, "sans-serif-medium");
-        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, -2, 1f);
-        tlp.setMarginStart(dp(8));
-        head.addView(t, tlp);
-        TextView count = text(Digits.of(S.t("%s من %s", tickedRows(off), MAX_ROWS)), 14, SUB, "sans-serif");
-        head.addView(count, new LinearLayout.LayoutParams(-2, -2));
-        col.addView(head, new LinearLayout.LayoutParams(-1, dp(48)));
-        TextView hint = text(S.t("اختر ما يظهر ورتّبه بالأسهم"), 13, SUB, "sans-serif");
-        hint.setMaxLines(2);
-        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(-1, -2);
-        hlp.bottomMargin = dp(8);
-        col.addView(hint, hlp);
-
-        final Cell shape = new Cell(Cell.PILL, null);   // «شكل لوحة التحكم»: wide or tall, from the next time the panel opens
-        shape.label(S.t("شكل اللوحة") + ": " + (isWide(prefs().getString("layout", LAYOUT_TALL)) ? S.t("عريض") : S.t("طولي")), TEXT);
-        shape.setOnClickListener(v -> {
-            prefs().edit().putString("layout", isWide(prefs().getString("layout", LAYOUT_TALL)) ? LAYOUT_TALL : LAYOUT_WIDE).apply();
-            customKey = "shape";
-            showCustom();
-        });
-        LinearLayout.LayoutParams shp = new LinearLayout.LayoutParams(-1, dp(44));
-        shp.bottomMargin = dp(8);
-        col.addView(shape, shp);
-        focusables.add(shape);
-
-        LinearLayout list = new LinearLayout(act);
-        list.setOrientation(LinearLayout.VERTICAL);
-        List<Cell> cells = new ArrayList<>();
-        List<Item> all = new ArrayList<>(rows);
-        all.addAll(togglesPresent());
-        for (int i = 0; i < all.size(); i++) {
-            final Item it = all.get(i);
-            final int at = i;
-            Cell c = new Cell(Cell.CHECK, it);
-            c.ticked = !off.contains(it.key);
-            c.paint(false);
-            c.setOnClickListener(v -> {
-                Set<String> now = unticked();
-                if (now.contains(it.key)) {
-                    if (!it.toggle() && tickedRows(now) >= MAX_ROWS) return;   // the sixth row is the last
-                    now.remove(it.key);
-                } else now.add(it.key);
-                save(rowsInOrder(), now);
-                customKey = it.key;
-                showCustom();
-            });
-            c.setOnKeyListener((v, code, e) -> {
-                if (code == KeyEvent.KEYCODE_BACK) { if (e.getAction() == KeyEvent.ACTION_UP) showMain(); return true; }
-                boolean up = code == (Dir.rtl() ? KeyEvent.KEYCODE_DPAD_RIGHT : KeyEvent.KEYCODE_DPAD_LEFT), down = code == (Dir.rtl() ? KeyEvent.KEYCODE_DPAD_LEFT : KeyEvent.KEYCODE_DPAD_RIGHT);
-                if (!up && !down) return false;
-                if (e.getAction() == KeyEvent.ACTION_DOWN && !it.toggle()) {   // the arrows move a row; a toggle keeps its place
-                    List<Item> now = rowsInOrder();
-                    int p = now.indexOf(it), q = p + (up ? -1 : 1);
-                    if (q >= 0 && q < now.size()) {
-                        now.remove(p);
-                        now.add(q, it);
-                        save(now, unticked());
-                        customKey = it.key;
-                        showCustom();
-                    }
-                }
-                return true;
-            });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(44));
-            if (i > 0) lp.topMargin = dp(4);
-            list.addView(c, lp);
-            cells.add(c);
-            focusables.add(c);
+    /** the first page, the focus on {@code on} (a block's key, "more", or null: the first block) */
+    private void showMain(String on) {
+        more = false;
+        List<String> first = keys(true), rest = keys(false);
+        // beside the title: only what matters now (at most two)
+        List<Item> now = new ArrayList<>();
+        for (String k : new String[] {"update", "black", "adhan"}) {
+            Item it = find(k);
+            if (it == null || now.size() == 2) continue;
+            if (k.equals("adhan") && (!ControlShape.adhanNear(adhanAt, System.currentTimeMillis()) || first.contains(k) || hidden().contains(k))) continue;
+            now.add(it);
         }
-        ScrollView scroller = new ScrollView(act);
-        scroller.setVerticalScrollBarEnabled(false);
-        scroller.addView(list, new ScrollView.LayoutParams(-1, -2));
-        col.addView(scroller, new LinearLayout.LayoutParams(-1, 0, 1f));
-
-        LinearLayout foot = new LinearLayout(act);
-        foot.setOrientation(LinearLayout.HORIZONTAL);
-        Cell done = new Cell(Cell.PRIMARY, null);
-        done.label(S.t("تم"), 0);
-        done.setOnClickListener(v -> showMain());
-        Cell reset = new Cell(Cell.PILL, null);
-        reset.label(S.t("إعادة الضبط"), TEXT);
-        reset.setOnClickListener(v -> { reset(); lastKey = null; customKey = null; showCustom(); });
-        // «تم» first (the start side), «إعادة الضبط» after it, 16 px apart
-        foot.addView(done, new LinearLayout.LayoutParams(0, dp(48), 1f));
-        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-2, dp(48));
-        rlp.setMarginStart(dp(12));
-        foot.addView(reset, rlp);
-        LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(-1, -2);
-        flp.topMargin = dp(12);
-        col.addView(foot, flp);
-        focusables.add(done);
-        focusables.add(reset);
-
-        // up and down by the lines: back, the list, the footer; no wrapping; left and right stay where they are (the arrows move a row)
-        List<View> walk = new ArrayList<>();
-        walk.add(back);
-        walk.add(shape);
-        walk.addAll(cells);
-        walk.add(done);
-        for (int i = 0; i < walk.size(); i++) {
-            View c = walk.get(i);
-            c.setNextFocusUpId(i == 0 ? c.getId() : walk.get(i - 1).getId());
-            c.setNextFocusDownId(i == walk.size() - 1 ? c.getId() : walk.get(i + 1).getId());
-            if (c != done) { c.setNextFocusLeftId(c.getId()); c.setNextFocusRightId(c.getId()); }
-            if (c == shape) c.setOnKeyListener((vv, code, e) -> {
-                if (code != KeyEvent.KEYCODE_BACK) return false;
-                if (e.getAction() == KeyEvent.ACTION_UP) showMain();
-                return true;
-            });
+        int w = 460, x = 1920 - EDGE - 240 - 20 - now.size() * (w + GAP);
+        clear(S.tv(ControlText.NAME), x - EDGE);
+        if (!now.isEmpty()) {
+            List<Cell> line = new ArrayList<>();
+            for (Item it : now) {
+                Cell c = new Cell(Cell.HEAD, it, w, 104);
+                put(c, x, 137 - 52, w, 104);
+                line.add(c);
+                x += w + GAP;
+            }
+            walk.add(line);
         }
-        done.setNextFocusLeftId(Dir.rtl() ? reset.getId() : done.getId());
-        done.setNextFocusRightId(Dir.rtl() ? done.getId() : reset.getId());
-        reset.setNextFocusLeftId(Dir.rtl() ? reset.getId() : done.getId());
-        reset.setNextFocusRightId(Dir.rtl() ? done.getId() : reset.getId());
-        reset.setNextFocusUpId(cells.isEmpty() ? back.getId() : cells.get(cells.size() - 1).getId());
-        reset.setNextFocusDownId(reset.getId());
-        // Back from any button here goes back to the main view, not out of the panel
-        for (View v : new View[] {done, reset}) v.setOnKeyListener((vv, code, e) -> {
-            if (code != KeyEvent.KEYCODE_BACK) return false;
-            if (e.getAction() == KeyEvent.ACTION_UP) showMain();
-            return true;
-        });
-        back.setOnKeyListener((vv, code, e) -> {
-            if (code != KeyEvent.KEYCODE_BACK) return false;
-            if (e.getAction() == KeyEvent.ACTION_UP) showMain();
-            return true;
-        });
-        // the focus: the row just changed, else the first line of the list
-        View start = "shape".equals(customKey) ? shape : null;
-        for (Cell c : cells) if (c.item != null && c.item.key.equals(customKey)) start = c;
-        if (start == null) start = cells.isEmpty() ? back : cells.get(0);
-        start.requestFocus();
-        if (start == (cells.isEmpty() ? back : cells.get(0))) scroller.post(() -> scroller.scrollTo(0, 0));   // opened at the top: the first row whole, not half hidden
-        final View fs = start;
-        body.post(() -> { if (showing() && !fs.hasFocus()) fs.requestFocus(); });
+        List<String> big = ControlShape.bigs(order(), hidden(), here());
+        if (!big.isEmpty()) {
+            float[] share = new float[big.size()];
+            for (int i = 0; i < share.length; i++) share[i] = big.get(i).equals("games") ? ControlShape.WIDE : 1f;
+            int[][] at = ControlShape.across(share, WIDTH, GAP);
+            List<Cell> line = new ArrayList<>();
+            bigName = 46;   // one size for the names of this line: what the longest one fits in
+            TextPaint p = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+            p.setTypeface(host.font("sans-serif-medium"));
+            for (int i = 0; i < share.length; i++)
+                for (p.setTextSize(px(bigName) * fs); bigName > 28 && p.measureText(find(big.get(i)).name) > px(at[i][1] - 34 - 26); p.setTextSize(px(bigName) * fs)) bigName--;
+            for (int i = 0; i < share.length; i++) {
+                Cell c = new Cell(big.get(i).equals("games") ? Cell.GAMES : Cell.BIG, find(big.get(i)), at[i][1], BIG_H);
+                put(c, EDGE + at[i][0], TOP, at[i][1], BIG_H);
+                line.add(c);
+            }
+            walk.add(line);
+        }
+        grid(ControlShape.first(order(), hidden(), here()), big.isEmpty() ? TOP : SMALL_TOP, 0);
+        foot(moving != null ? S.t("حرّكه بالأسهم، وOK إذا خلصت") : S.t("ضغطة طويلة على أي مربع تغيّر مكانه أو تخفيه"),
+                rest.isEmpty() && !arranged() ? null : S.t("المزيد"), () -> showMore(null));
+        wire();
+        focus(on);
     }
 
-    /** the focus on the item used last while the home stays in front, else the first line of the list (the first row, else a toggle) */
-    private void focusStart(List<View> focusables) {
-        View start = null;
-        for (View v : focusables) if (v instanceof Cell && ((Cell) v).item != null && ((Cell) v).item.key.equals(lastKey)) start = v;
-        if (start == null) for (View v : focusables) if (v instanceof Cell && ((Cell) v).kind == Cell.TOGGLE) { start = v; break; }
-        if (start == null) start = focusables.get(0);
-        final View focusFirst = start;
+    /** «المزيد»: what the first page has no place for, then what is hidden, and the way back to the picture's own order */
+    private void showMore(String on) {
+        more = true;
+        clear(S.t("المزيد"), 1200);
+        List<String> rest = ControlShape.rest(order(), hidden(), here()), all = keys(false);
+        grid(all, TOP, all.size() - rest.size());
+        foot(moving != null ? S.t("حرّكه بالأسهم، وOK إذا خلصت") : all.isEmpty() ? S.t("كل المربعات في الصفحة الأولى") : S.t("ضغطة طويلة على المربع وحطّه في الصفحة الأولى"),
+                arranged() ? S.t("رجّع الترتيب الأصلي") : null, () -> { reset(); lastKey = null; showMain(null); });
+        wire();
+        focus(on);
+    }
+
+    /** the small blocks, four to a line at most, from {@code top}; the last {@code away} of them are hidden ones */
+    private void grid(List<String> keys, int top, int away) {
+        int n = 0;
+        for (int count : ControlShape.lines(keys.size())) {
+            float[] share = new float[count];
+            java.util.Arrays.fill(share, 1f);
+            int[][] at = ControlShape.across(share, WIDTH, GAP);
+            List<Cell> line = new ArrayList<>();
+            for (int i = 0; i < count; i++, n++) {
+                Item it = find(keys.get(n));
+                Cell c = new Cell(n >= keys.size() - away ? Cell.AWAY : Cell.SMALL, it, at[i][1], SMALL_H);
+                put(c, EDGE + at[i][0], top, at[i][1], SMALL_H);
+                line.add(c);
+            }
+            walk.add(line);
+            top += SMALL_H + GAP;
+        }
+    }
+
+    /** the bottom line: what a long press does, and one quiet button at the end side */
+    private void foot(String hint, String word, Runnable action) {
+        int w = 0;
+        if (word != null) {
+            TextPaint p = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+            p.setTypeface(host.font("sans-serif-medium"));
+            p.setTextSize(px(28) * fs);
+            w = Math.min(620, Math.round(p.measureText(word) / sx) + 2 * 36);
+            Cell c = new Cell(Cell.WORD, null, w, 72);
+            c.word(word, action);
+            put(c, 1920 - EDGE - w, FOOT - 36, w, 72);
+            List<Cell> line = new ArrayList<>();
+            line.add(c);
+            walk.add(line);
+        }
+        TextView t = words(28, SUB, "sans-serif");
+        int room = WIDTH - (w == 0 ? 0 : w + 40);
+        fit(t, hint, 28, 20, px(room), px(84), 2);
+        put(t, EDGE, FOOT - 42, room, 84);
+    }
+
+    /** the arrows: along a line by the reading direction, up and down to the nearest block, no wrapping */
+    private void wire() {
+        for (int r = 0; r < walk.size(); r++) {
+            List<Cell> line = walk.get(r);
+            for (int i = 0; i < line.size(); i++) {
+                Cell c = line.get(i);
+                int before = line.get(Math.max(0, i - 1)).getId(), after = line.get(Math.min(line.size() - 1, i + 1)).getId();
+                c.setNextFocusRightId(Dir.rtl() ? before : after);
+                c.setNextFocusLeftId(Dir.rtl() ? after : before);
+                c.setNextFocusUpId(r == 0 ? c.getId() : nearest(c, walk.get(r - 1)).getId());
+                c.setNextFocusDownId(r == walk.size() - 1 ? c.getId() : nearest(c, walk.get(r + 1)).getId());
+            }
+        }
+    }
+
+    private static Cell nearest(Cell c, List<Cell> line) {
+        int[][] at = new int[line.size()][];
+        for (int i = 0; i < at.length; i++) at[i] = line.get(i).at;
+        return line.get(ControlShape.near(c.at, at));
+    }
+
+    private void focus(String on) {
+        Cell start = null;
+        for (List<Cell> line : walk) for (Cell c : line) if (on != null && (c.item != null ? c.item.key.equals(on) : "more".equals(on))) start = c;
+        if (start == null) for (List<Cell> line : walk) for (Cell c : line) if (start == null && c.kind != Cell.HEAD) start = c;   // what matters now is seen, not walked over: the first block has the focus
+        if (start == null) return;
+        final Cell focusFirst = start;
         focusFirst.requestFocus();
-        body.post(() -> { if (showing() && !focusFirst.hasFocus()) focusFirst.requestFocus(); });   // the window may take the focus after this call
+        page.post(() -> { if (showing() && page != null && page.findFocus() == null) focusFirst.requestFocus(); });   // the window may take the focus after this call
     }
 
-    private TextView text(String s, int sp, int color, String family) {
+    /** once a minute while the page is open: its clock, and the values that change by themselves */
+    private void tick() {
+        if (!showing() || page == null) return;
+        if (clock != null) clock.setText(host.clock(System.currentTimeMillis()));
+        for (Item it : items) if (it.key.equals("sleep")) it.setValue(sleepLine()); else if (it.key.equals("net")) it.setValue(networkLine()); else if (it.key.equals("sound")) it.setValue(outputLine());
+        ui.postDelayed(this::tick, 60_000 - System.currentTimeMillis() % 60_000);
+    }
+
+    /** Back: what is open here goes first; false when the page itself closes */
+    private boolean back() {
+        if (menu != null) { closeMenu(); return true; }
+        if (moving != null) { endMove(); return true; }
+        if (more) { showMain("more"); return true; }
+        return false;
+    }
+
+    // ---------------------------------------------------------------- a long press: move, hide, bring back
+
+    private void openMenu(Cell c) {
+        final String key = c.item.key;
+        List<Object[]> rows = new ArrayList<>();   // {icon, words, what it does}
+        if (c.kind == Cell.AWAY) rows.add(new Object[] {R.drawable.ic_restart, S.t("رجّعه"), (Runnable) () -> bringBack(key)});
+        else {
+            if (c.item.hold != null) rows.add(new Object[] {c.item.holdIcon, c.item.holdName, c.item.hold});
+            if (more) rows.add(new Object[] {R.drawable.ic_apps, S.t("حطّه في الصفحة الأولى"), (Runnable) () -> toFirst(key)});
+            if (group(key).size() > 1) rows.add(new Object[] {R.drawable.ic_move, S.tv(AppOptions.MOVE), (Runnable) () -> { moving = key; again(key); }});
+            if (!key.equals("settings")) rows.add(new Object[] {R.drawable.ic_hide, S.tv(AppOptions.HIDE), (Runnable) () -> hide(key)});
+        }
+        if (rows.isEmpty()) return;
+        menuOf = c;
+        FrameLayout box = new FrameLayout(act);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setCornerRadius(px(30));
+        bg.setColor(GlassStyle.over(lookNow.dialog, lookNow.base));
+        box.setBackground(bg);
+        box.setClickable(true);
+        box.setElevation(px(24));
+        TextPaint p = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        p.setTypeface(host.font("sans-serif-medium"));
+        p.setTextSize(px(30) * fs);
+        int w = 340, high = Math.round(84 * Math.max(1f, fs)), pad = 14;
+        for (Object[] r : rows) w = Math.max(w, Math.round(p.measureText((String) r[1]) / sx) + 40 + 24 + 2 * 28 + 2 * pad);
+        List<Cell> cells = new ArrayList<>();
+        for (Object[] r : rows) {
+            Cell m = new Cell(Cell.MENU, null, w - 2 * pad, high);
+            final Runnable go = (Runnable) r[2];
+            m.row((Integer) r[0], (String) r[1], () -> { closeMenu(); go.run(); });
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(px(w - 2 * pad), px(high), Dir.start() | Gravity.TOP);
+            lp.setMarginStart(px(pad));
+            lp.topMargin = px(pad + cells.size() * (high + 6));
+            box.addView(m, lp);
+            cells.add(m);
+        }
+        for (int i = 0; i < cells.size(); i++) {
+            Cell m = cells.get(i);
+            m.setNextFocusLeftId(m.getId());
+            m.setNextFocusRightId(m.getId());
+            m.setNextFocusUpId(cells.get(Math.max(0, i - 1)).getId());
+            m.setNextFocusDownId(cells.get(Math.min(cells.size() - 1, i + 1)).getId());
+        }
+        int h = 2 * pad + rows.size() * high + (rows.size() - 1) * 6;
+        int y = c.top + c.high + 12 + h <= 1080 - 40 ? c.top + c.high + 12 : Math.max(40, c.top - 12 - h);   // under the block, over it when there is no room
+        put(box, Math.max(EDGE, Math.min(1920 - EDGE - w, c.at[0] + (c.at[1] - w) / 2)), y, w, h);
+        menu = box;
+        cells.get(0).requestFocus();
+    }
+
+    private void closeMenu() {
+        if (menu == null) return;
+        View was = menu;
+        menu = null;
+        if (menuOf != null) menuOf.requestFocus();
+        page.removeView(was);
+        menuOf = null;
+    }
+
+    /** the same page again, the focus on this block */
+    private void again(String key) { if (more) showMore(key); else showMain(key); }
+
+    /** the blocks this one may change places with: the big ones, the small ones of the first page, or the second page's */
+    private List<String> group(String key) {
+        return ControlShape.big(key) ? ControlShape.bigs(order(), hidden(), here()) : more ? ControlShape.rest(order(), hidden(), here()) : ControlShape.first(order(), hidden(), here());
+    }
+
+    private void hide(String key) {
+        Set<String> off = hidden();
+        off.add(key);
+        List<Cell> line = null;
+        int at = 0;
+        for (List<Cell> l : walk) for (int i = 0; i < l.size(); i++) if (l.get(i).item != null && l.get(i).item.key.equals(key)) { line = l; at = i; }
+        String next = line == null || line.size() < 2 ? null : line.get(at + 1 < line.size() ? at + 1 : at - 1).item.key;
+        save(order(), off);
+        again(next);
+    }
+
+    private void bringBack(String key) {
+        Set<String> off = hidden();
+        off.remove(key);
+        save(order(), off);
+        if (keys(true).contains(key)) showMain(key); else again(key);   // where it went is where the focus goes
+    }
+
+    /** the last place of the first page's small blocks; the one that was there comes here */
+    private void toFirst(String key) {
+        List<String> first = ControlShape.first(order(), hidden(), here());
+        if (!first.isEmpty()) save(ControlShape.swapped(order(), key, first.get(first.size() - 1)), hidden());
+        showMain(key);
+    }
+
+    /** the arrows while a block is being moved: it changes places with the one on that side, or the nearest of the line above or below */
+    private boolean moveKey(Cell c, int code, KeyEvent e) {
+        boolean ok = code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER;
+        boolean side = code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT, line = code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN;
+        if (!ok && !side && !line) return false;
+        if (ok) { if (e.getAction() == KeyEvent.ACTION_UP) endMove(); return true; }
+        if (e.getAction() != KeyEvent.ACTION_DOWN) return true;
+        List<String> group = group(moving);
+        String to = null;
+        for (int r = 0; r < walk.size(); r++) {
+            int i = walk.get(r).indexOf(c);
+            if (i < 0) continue;
+            int q = side ? i + (code == Dir.forwardKey() ? 1 : -1) : -1, up = r + (code == KeyEvent.KEYCODE_DPAD_UP ? -1 : 1);
+            Cell other = side ? (q >= 0 && q < walk.get(r).size() ? walk.get(r).get(q) : null) : up >= 0 && up < walk.size() ? nearest(c, walk.get(up)) : null;
+            if (other != null && other.item != null && group.contains(other.item.key)) to = other.item.key;
+        }
+        if (to != null) {
+            save(ControlShape.swapped(order(), moving, to), hidden());
+            again(moving);
+        }
+        return true;
+    }
+
+    private void endMove() {
+        String key = moving;
+        moving = null;
+        again(key);
+    }
+
+    // ---------------------------------------------------------------- the blocks
+
+    private int px(float v) { return Math.round(v * sx); }
+
+    /** a view at its place, px of the 1920 x 1080 picture, from the start side */
+    private void put(View v, int start, int top, int w, int h) {
+        if (v instanceof Cell) { ((Cell) v).at = new int[] {start, w}; ((Cell) v).top = top; ((Cell) v).high = h; }
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(px(w), px(h), Dir.start() | Gravity.TOP);
+        lp.setMarginStart(px(start));
+        lp.topMargin = px(top);
+        page.addView(v, lp);
+    }
+
+    private TextView words(int size, int color, String family) {
         TextView t = new TextView(act);
-        t.setText(s);
         t.setTextColor(color);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTypeface(host.font(family));
-        t.setSingleLine(true);
-        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(size));
         t.setGravity(Dir.start() | Gravity.CENTER_VERTICAL);
-        t.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
+        t.setTextDirection(Dir.text());
+        t.setIncludeFontPadding(false);
+        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
         return t;
     }
 
-    /** R-711: one line that may shrink (setAutoSizeText…): Android looks at the width only when the text is not a «single line» one */
-    private static void fits(TextView t) { t.setSingleLine(false); t.setMaxLines(1); }
+    /**
+     * R-780, R-797, R-837: the words as large as their room lets them be: the TV's own letters first, then smaller ones, and only at {@code least} is a
+     * word cut. Worked out from the full size each time, so a long name before it never leaves the next one small. Returns the height they take.
+     */
+    private int fit(TextView t, String s, int size, int least, int w, int h, int lines) {
+        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, Math.max(Math.min(px(size) * fs, px(least)), largest(t.getTypeface(), s, size, least, w, h, lines)));
+        t.setMaxLines(lines);
+        t.setText(s);
+        StaticLayout l = lay(new TextPaint(t.getPaint()), s, w);
+        return l.getLineBottom(Math.min(lines, l.getLineCount()) - 1);
+    }
 
-    // ---------------------------------------------------------------- the cells
+    /** the largest letters (px) with which the words are whole in this room, from {@code size} down to {@code least}; 0 when not even those */
+    private float largest(Typeface face, String s, int size, int least, int w, int h, int lines) {
+        TextPaint p = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        p.setTypeface(face);
+        for (float at = px(size) * fs; at >= Math.min(px(size) * fs, px(least)); at--) {
+            p.setTextSize(at);
+            StaticLayout l = lay(p, s, w);
+            float widest = 0;
+            for (String word : s.split("\\s+")) widest = Math.max(widest, p.measureText(word));
+            if (l.getLineCount() <= lines && l.getHeight() <= h && widest <= w) return at;
+        }
+        return 0;
+    }
 
-    /** One focusable thing in the panel; its fill comes in over FOCUS_MS when it has the focus, solid, with the look's ink over it. */
-    private final class Cell extends LinearLayout {
-        static final int TOGGLE = 0, ROW = 1, CHECK = 2, PILL = 3, PRIMARY = 4, BACK = 5;
-        /** 4.4: «تخصيص», «شكل لوحة التحكم», «إعادة الترتيب», «تم»: plain words at rest (no outline), an 8 dp rounded fill on focus, never a capsule */
-        static final int WORD_RADIUS = 8;
+    private static StaticLayout lay(TextPaint p, String s, int w) { return new StaticLayout(s, p, Math.max(1, w), Layout.Alignment.ALIGN_NORMAL, 1f, 0f, false); }
+
+    /** One block: the photo is felt through it at rest; with the focus it is one solid block with the look's ink, coming in over FOCUS_MS. No outline, no line, nothing moves. */
+    private final class Cell extends FrameLayout {
+        static final int BIG = 0, GAMES = 1, SMALL = 2, AWAY = 3, HEAD = 4, WORD = 5, MENU = 6;
         final int kind;
         final Item item;
-        boolean ticked;
+        int[] at = {0, 0};   // {start, width} on the page, for the arrows
+        int top, high;
+        private final int w, h;
         private final GradientDrawable fill = new GradientDrawable();
-        private final GradientDrawable circle = new GradientDrawable();
-        private TextView name, value, own;
-        private ImageView glyph, mark, chevron, chevron2;
+        private TextView name, value;
+        private ImageView glyph;
+        private int valueW, valueH;
         private ValueAnimator anim;
         private int shown;   // the fill showing now
 
-        Cell(int kind, Item item) {
+        Cell(int kind, Item item, int w, int h) {
             super(act);
             this.kind = kind;
             this.item = item;
+            this.w = w;
+            this.h = h;
             setFocusable(true);
             setClickable(true);
             setId(View.generateViewId());
-            fill.setCornerRadius(dp(kind == PILL || kind == PRIMARY ? WORD_RADIUS : 12));   // 4.4 the owner (no pills): a word, its focus a rounded square
-            if (kind == TOGGLE) buildToggle();
-            else if (kind == ROW) buildRow();
-            else if (kind == CHECK) buildCheck();
-            else if (kind == BACK) buildBack();
-            if (kind != TOGGLE) setBackground(fill);
-            if (item != null) {
-                setContentDescription(needsOn(item) ? item.name + ", " + item.value : item.name);
-                setOnClickListener(v -> { if (item.action != null) item.action.run(); });
-                if (item.hold != null) setOnLongClickListener(v -> { item.hold.run(); return true; });
-            }
+            fill.setCornerRadius(px(kind == BIG || kind == GAMES ? 34 : kind == SMALL || kind == AWAY ? 30 : 22));
+            setBackground(fill);
+            if (item == null) return;
+            item.cell = this;
+            if (kind == GAMES) buildGames();
+            else if (kind == BIG) buildBig();
+            else buildSmall();
+            say(item.value);
+            setOnClickListener(v -> { if (kind == AWAY) bringBack(item.key); else if (item.action != null) item.action.run(); });
+            if (kind != HEAD) setOnLongClickListener(v -> { openMenu(this); return true; });
+            setOnKeyListener((v, code, e) -> moving != null && item.key.equals(moving) && moveKey(this, code, e));
             paint(false);
         }
 
-        void label(String s, int ink) {
-            setGravity(Gravity.CENTER);
-            setPadding(dp(16), 0, dp(16), 0);
-            own = text(s, 15, ink == 0 ? ON : ink, "sans-serif-medium");
-            own.setGravity(Gravity.CENTER);
-            own.setSingleLine(true);
-            addView(own, new LayoutParams(-2, -2));
-            labelInk = ink;
-            setContentDescription(s);
-            paint(false);
-        }
-        private int labelInk;
-
-        private void buildToggle() {
-            setOrientation(VERTICAL);
-            setGravity(Gravity.CENTER_HORIZONTAL);
-            FrameLayout disc = new FrameLayout(act);
-            disc.setBackground(circle);
-            glyph = icon(item.icon, 24);
-            disc.addView(glyph, new FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER));
-            addView(disc, new LayoutParams(dp(44), dp(44)));
-            name = text(item.name, 12, TEXT, "sans-serif");
-            name.setGravity(Gravity.CENTER);
-            name.setPadding(dp(2), 0, dp(2), 0);
-            LayoutParams nlp = new LayoutParams(-1, -2);
-            nlp.topMargin = dp(4);
-            addView(name, nlp);
-            if (needsOn(item)) {   // a round toggle shows its name only: the state «needs turning on» is its second line, so it is seen before OK is pressed
-                TextView note = text(S.t("يحتاج تفعيل"), 11, ACCENT, "sans-serif");
-                note.setGravity(Gravity.CENTER);
-                note.setPadding(dp(2), 0, dp(2), 0);
-                fits(note);
-                note.setAutoSizeTextTypeUniformWithConfiguration(8, 11, 1, TypedValue.COMPLEX_UNIT_SP);
-                addView(note, new LayoutParams(-1, Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 18, act.getResources().getDisplayMetrics()))));
-            }
-            circle.setShape(GradientDrawable.OVAL);
-        }
-
-        private void buildRow() {
-            setOrientation(HORIZONTAL);
-            setGravity(Gravity.CENTER_VERTICAL);
-            setPadding(dp(12), 0, dp(12), 0);
-            glyph = icon(item.icon, 24);
-            addView(glyph, new LayoutParams(dp(24), dp(24)));
-            name = text(item.name, 16, TEXT, "sans-serif-medium");
-            fits(name);
-            name.setAutoSizeTextTypeUniformWithConfiguration(11, 16, 1, TypedValue.COMPLEX_UNIT_SP);   // the title shrinks to fit before it is cut («إعدادات تلفزيونك» in a 280 dp panel)
-            LayoutParams nlp = new LayoutParams(0, -1, 1f);
-            nlp.setMarginStart(dp(12));
-            addView(name, nlp);
-            value = text(item.value, VALUE_SP, SUB, "sans-serif");
-            boolean opens = item.key.equals("tv") || item.key.equals("ours");   // these open another screen: a chevron on the end side
-            int left = rowW - dp(12 + 24 + 12 + 8 + 12) - (opens ? dp(8 + 16) : 0) - (int) Math.ceil(name.getPaint().measureText(item.name));   // R-837: what this title leaves is the value's
-            value.setMaxWidth(Math.max(left, Math.round(act.getResources().getDisplayMetrics().widthPixels * PANEL_W * 0.30f * grow)));   // never the title's room
-            value.setGravity(Dir.end() | Gravity.CENTER_VERTICAL);
-            value.setSingleLine(false);   // R-780: more lines, and smaller letters after that («HDMI ARC» with a sound bar's long name), before a word is cut
-            value.setMaxLines(3);
-            value.setAutoSizeTextTypeUniformWithConfiguration(VALUE_MIN_SP, VALUE_SP, 1, TypedValue.COMPLEX_UNIT_SP);
-            item.valueView = value;
-            if (!item.value.isEmpty()) addView(value, room(value, item.value));
-            if (opens) {
-                chevron = icon(R.drawable.ic_chevron, 16);
-                chevron.setScaleX(Dir.rtl() ? 1f : -1f);
-                LayoutParams clp = new LayoutParams(dp(16), dp(16));
-                clp.setMarginStart(dp(8));
-                addView(chevron, clp);
-            }
-        }
-
-        private void buildCheck() {
-            setOrientation(HORIZONTAL);
-            setGravity(Gravity.CENTER_VERTICAL);
-            setPadding(dp(12), 0, dp(12), 0);
-            mark = icon(R.drawable.ic_check, 16);
-            addView(mark, new LayoutParams(dp(24), dp(24)));
-            glyph = icon(item.icon, 24);
-            LayoutParams glp = new LayoutParams(dp(24), dp(24));
-            glp.setMarginStart(dp(12));
-            addView(glyph, glp);
-            name = text(item.name, 16, TEXT, "sans-serif-medium");
-            fits(name);
-            name.setAutoSizeTextTypeUniformWithConfiguration(11, 16, 1, TypedValue.COMPLEX_UNIT_SP);
-            LayoutParams nlp = new LayoutParams(0, -1, 1f);
-            nlp.setMarginStart(dp(12));
-            addView(name, nlp);
-            chevron2 = icon(R.drawable.ic_chevron, 16);   // the two arrows shown on the focused row, in the order of the keys: «˄» (Right in Arabic) then «˅»
-            chevron = icon(R.drawable.ic_chevron, 16);
-            addView(chevron2, new LayoutParams(dp(16), dp(16)));
-            LayoutParams clp = new LayoutParams(dp(16), dp(16));
-            clp.setMarginStart(dp(8));
-            addView(chevron, clp);
-        }
-
-        private void buildBack() {
-            setGravity(Gravity.CENTER);
-            glyph = icon(R.drawable.ic_chevron, 16);
-            glyph.setRotation(Dir.rtl() ? 180f : 0f);   // «<» is back in English, «>» in Arabic
-            addView(glyph, new LayoutParams(dp(16), dp(16)));
-        }
-
-        private ImageView icon(int res, int size) {
+        private ImageView icon(int res, int size, int start, int from) {
             ImageView v = new ImageView(act);
             v.setImageDrawable(act.getDrawable(res).mutate());
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(px(size), px(size), Dir.start() | Gravity.TOP);
+            lp.setMarginStart(px(start));
+            lp.topMargin = px(from);
+            addView(v, lp);
             return v;
+        }
+
+        /** the name and its line one under the other: {@code foot} px over the block's foot, or in its middle when it is below 0. Returns the room under the line's top */
+        private LinearLayout column(int start, int end, int size, int least, int line, int room, int foot) {
+            LinearLayout col = new LinearLayout(act);
+            col.setOrientation(LinearLayout.VERTICAL);
+            name = words(size, TEXT, "sans-serif-medium");
+            valueW = px(w - start - end);
+            int nameH = fit(name, item.name, size, least, valueW, px(room), 1);
+            value = words(line, SUB, "sans-serif");
+            value.setPadding(0, 0, 0, px(8));   // the tails of ج and ح go below the line
+            valueH = px(room) - nameH - px(8);
+            col.addView(name, new LinearLayout.LayoutParams(-1, -2));
+            col.addView(value, new LinearLayout.LayoutParams(-1, -2));
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1, -2, foot < 0 ? Gravity.CENTER_VERTICAL : Gravity.BOTTOM);
+            lp.setMarginStart(px(start));
+            lp.setMarginEnd(px(end));
+            if (foot >= 0) lp.bottomMargin = px(foot);
+            addView(col, lp);
+            return col;
+        }
+
+        private void buildBig() {
+            glyph = icon(item.icon, 66, 32, 32);
+            column(34, 26, bigName, 26, 28, h - 32 - 66 - 16 - 22, 22);
+        }
+
+        /** the games: their own picture over their name (drawn for this app, nobody real); under the focus the name's half is the solid block */
+        private void buildGames() {
+            ImageView art = new ImageView(act);
+            art.setImageResource(R.drawable.games_wide);
+            art.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            LinearLayout col = column(34, 26, bigName, 26, 28, 178, 12);
+            fit(value, item.value, 28, 20, valueW, valueH, 1);
+            col.measure(View.MeasureSpec.makeMeasureSpec(valueW, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED);
+            int artH = Math.max(px(h) / 2, Math.min(px(214), px(h) - col.getMeasuredHeight() - px(12 + 12)));   // the picture gives way to large letters
+            addView(art, 0, new FrameLayout.LayoutParams(-1, artH, Gravity.TOP));
+            setOutlineProvider(ViewOutlineProvider.BACKGROUND);
+            setClipToOutline(true);
+        }
+
+        private void buildSmall() {
+            boolean head = kind == HEAD;
+            int side = head ? 40 : 50, start = head ? 24 : 32, gap = head ? 18 : 26;
+            glyph = icon(item.icon, side, start, (h - side) / 2);
+            column(start + side + gap, head ? 18 : 24, head ? 28 : 34, 20, head ? 24 : 27, h - (head ? 12 : 20), -1);
+            if (item.value.isEmpty()) {   // the update's line is all it says
+                name.setMaxLines(2);
+                fit(name, item.name, 27, 18, valueW, px(h - 12), 2);
+            }
+        }
+
+        /** a plain word: the button of the bottom line */
+        void word(String s, Runnable action) {
+            name = words(28, TEXT, "sans-serif-medium");
+            name.setGravity(Gravity.CENTER);
+            fit(name, s, 28, 18, px(w - 24), px(h), 1);
+            addView(name, new FrameLayout.LayoutParams(-1, -1));
+            setContentDescription(s);
+            setOnClickListener(v -> action.run());
+            paint(false);
+        }
+
+        /** a line of the long press's menu */
+        void row(int res, String s, Runnable action) {
+            glyph = icon(res, 40, 28, (h - 40) / 2);
+            name = words(30, TEXT, "sans-serif-medium");
+            fit(name, s, 30, 20, px(w - 28 - 40 - 24 - 20), px(h), 1);
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1, -1);
+            lp.setMarginStart(px(28 + 40 + 24));
+            lp.setMarginEnd(px(20));
+            addView(name, lp);
+            setContentDescription(s);
+            setOnClickListener(v -> action.run());
+            setOnKeyListener((v, code, e) -> code == KeyEvent.KEYCODE_DPAD_CENTER && e.getRepeatCount() > 0);   // the OK that opened the menu, still held, does nothing in it
+            paint(false);
+        }
+
+        /** the line under the name, from the full letters each time */
+        void say(String v) {
+            String s = item.key.equals(moving) ? S.t("حرّكه بالأسهم") : kind == AWAY ? S.t("مخفي، اضغط OK ويرجع") : v;
+            value.setVisibility(s.isEmpty() ? GONE : VISIBLE);
+            boolean tall = kind == BIG || kind == GAMES;   // one line, so the names beside each other stand on one height; two only when smaller letters are not enough
+            if (!s.isEmpty()) fit(value, s, kind == HEAD ? 24 : tall ? 28 : 27, tall ? 20 : 17, valueW, valueH, tall && (kind == GAMES || largest(value.getTypeface(), s, 28, 20, valueW, valueH, 1) > 0) ? 1 : 2);
+            setContentDescription(s.isEmpty() ? item.name : item.name + S.sep() + s);
         }
 
         @Override protected void onFocusChanged(boolean gained, int direction, android.graphics.Rect previouslyFocusedRect) {
@@ -873,55 +868,83 @@ final class ControlCenter {
             paint(true);
         }
 
-        /** the sleep timer runs: its round button stands out */
+        /** the sleep timer runs: its block stands out */
         private boolean timed() { return item != null && item.key.equals("sleep") && SleepTimer.minutesLeft(act) > 0; }
 
         /** the colours of the state, the fill coming in over FOCUS_MS (ease-out) when the focus changed */
         void paint(boolean animate) {
             boolean f = hasFocus();
-            int target = f ? FOCUSED : kind == TOGGLE ? (timed() ? GlassStyle.chosen(lookNow) : TILE) : kind == PRIMARY ? ACCENT : 0;
-            int ink = f ? ON : TEXT;
-            GradientDrawable shape = kind == TOGGLE ? circle : fill;
+            int rest = kind == GAMES ? PURPLE : kind == MENU ? 0 : timed() ? GlassStyle.lit(BLOCK, GlassStyle.chosen(lookNow)) : BLOCK;
+            int target = f ? FOCUSED : rest;
             if (anim != null) anim.cancel();
             if (animate) {
                 anim = ValueAnimator.ofArgb(shown, target);
                 anim.setDuration(FOCUS_MS);
                 anim.setInterpolator(Motion.ease());
-                anim.addUpdateListener(a -> shape.setColor((Integer) a.getAnimatedValue()));
+                anim.addUpdateListener(a -> fill.setColor((Integer) a.getAnimatedValue()));
                 anim.start();
-            } else shape.setColor(target);
+            } else fill.setColor(target);
             shown = target;
-            if (RING != 0) shape.setStroke(f ? dp(3) : 0, RING);   // «رملي»: a calm focus, a green line round a soft fill
-            else shape.setStroke(0, 0);
-            if (name != null) name.setTextColor(kind == TOGGLE ? TEXT : ink);
-            if (value != null) value.setTextColor(f ? ON_SUB : SUB);
+            if (RING != 0) fill.setStroke(f ? px(5) : 0, RING);   // «رملي»: a calm focus, a green line round a soft fill
+            int ink = f ? ON : kind == GAMES ? 0xFFFFFFFF : TEXT;
+            if (name != null) name.setTextColor(ink);
+            if (value != null) value.setTextColor(f ? ON_SUB : kind == GAMES ? 0xFFE6DEF6 : SUB);
             if (glyph != null) glyph.getDrawable().setTint(ink);
-            if (chevron != null) {
-                chevron.getDrawable().setTint(f ? ON_SUB : SUB);
-                if (kind == CHECK) {   // the focused row shows its two arrows (a toggle does not move)
-                    int vis = f && !item.toggle() ? View.VISIBLE : View.INVISIBLE;
-                    chevron2.setVisibility(vis);
-                    chevron.setVisibility(vis);
-                    chevron2.getDrawable().setTint(f ? ON_SUB : SUB);
-                    chevron2.setRotation(90f);    // «<» turned a quarter clockwise points up: the first arrow, the key that moves the row up
-                    chevron.setRotation(-90f);    // …counter-clockwise, down
-                }
-            }
-            if (own != null) own.setTextColor(kind == PRIMARY || f ? ON : labelInk);
-            if (mark != null) {   // the tick: a box in the row's colours, the check inside it when ticked
-                mark.setBackground(box(f));
-                mark.getDrawable().setTint(ticked ? (f ? FOCUSED : PANEL) : 0);
-                mark.setImageAlpha(ticked ? 255 : 0);
-                mark.setPadding(dp(3), dp(3), dp(3), dp(3));
-            }
+            if (kind == AWAY) for (int i = 0; i < getChildCount(); i++) getChildAt(i).setAlpha(f ? 1f : 0.6f);
+        }
+    }
+
+    /**
+     * The home's own picture under a veil of the look's colour, about half (the approved picture), and as much more behind the title and behind the bottom
+     * line as their words need to be read there. The bitmap is the home's: drawn, never copied, never let go here.
+     */
+    private static final class Behind extends View {
+        private final Bitmap photo;
+        private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG), veil = new Paint();
+        private final int base, scrim;
+        private final float head, foot;
+
+        Behind(Context c, Bitmap photo, GlassStyle.Look l) {
+            super(c);
+            this.photo = photo != null && !photo.isRecycled() ? photo : GlassSource.backdropKnown();
+            base = l.base;
+            scrim = l.scrim;
+            head = need(c, l, 0.06f, 0.2f);
+            foot = need(c, l, 0.86f, 0.98f);
         }
 
-        private GradientDrawable box(boolean f) {
-            GradientDrawable g = new GradientDrawable();
-            g.setCornerRadius(dp(6));
-            g.setColor(ticked ? (f ? ON : ACCENT) : 0);
-            g.setStroke(Math.max(1, dp(2)), ticked ? (f ? ON : ACCENT) : (f ? ON_SUB : SUB));
-            return g;
+        /** the veil under which the second ink reads over this part of the picture (from the home's own small blurred copy; not there yet: from the brightest and darkest of it) */
+        private static float need(Context c, GlassStyle.Look l, float from, float to) {
+            int[] b = GlassSource.bounds(c);
+            Bitmap small = GlassSource.backdropKnown();
+            if (small != null && !small.isRecycled()) {
+                int w = small.getWidth(), y = Math.round(small.getHeight() * from), h = Math.max(1, Math.round(small.getHeight() * to) - y);
+                int[] row = new int[w * h];
+                small.getPixels(row, 0, w, 0, y, w, h);
+                b = GlassStyle.bounds(row);
+            }
+            for (int a = 50; a < 90; a += 2)
+                if (Math.min(GlassStyle.contrast(l.sub, GlassStyle.over(GlassStyle.scrimColor(l, a / 100f), b[0])), GlassStyle.contrast(l.sub, GlassStyle.over(GlassStyle.scrimColor(l, a / 100f), b[1]))) >= GlassStyle.MIN_CONTRAST) return a / 100f;
+            return 0.9f;
+        }
+
+        @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
+            int none = scrim & 0x00FFFFFF;
+            veil.setShader(new LinearGradient(0, 0, 0, h, new int[] {a(none, head), a(none, head), a(none, 0.52f), a(none, 0.56f), a(none, Math.max(0.58f, foot)), a(none, Math.max(0.58f, foot))},
+                    new float[] {0, 0.17f, 0.3f, 0.78f, 0.88f, 1f}, Shader.TileMode.CLAMP));
+        }
+
+        private static int a(int rgb, float alpha) { return Math.round(alpha * 255) << 24 | rgb; }
+
+        @Override protected void onDraw(Canvas c) {
+            int w = getWidth(), h = getHeight();
+            if (photo == null || photo.isRecycled()) c.drawColor(base);
+            else {
+                float k = Math.max(w / (float) photo.getWidth(), h / (float) photo.getHeight());
+                float x = (w - photo.getWidth() * k) / 2, y = (h - photo.getHeight() * k) / 2;
+                c.drawBitmap(photo, null, new RectF(x, y, x + photo.getWidth() * k, y + photo.getHeight() * k), paint);
+            }
+            c.drawRect(0, 0, w, h, veil);
         }
     }
 
@@ -929,7 +952,19 @@ final class ControlCenter {
 
     private String sleepLine() {
         int left = SleepTimer.minutesLeft(act);
-        return Digits.of(left > 0 ? S.t("يعمل: باقي %s د", left) : S.t("١٥ إلى ٩٠ دقيقة"));
+        return Digits.of(left > 0 ? S.t("يعمل: باقي %s د", left) : S.t("متوقف"));
+    }
+
+    /** the followed team's game of today when the home already has it (the list its own page handed over for the kick-off alert: a local read, nothing is asked), else what is there */
+    private String matchLine() {
+        List<sa.urtv.home.sports.KickoffPlan.Game> games = sa.urtv.home.sports.KickoffStore.games(act);
+        long[] at = new long[games.size()];
+        for (int i = 0; i < at.length; i++) at[i] = games.get(i).t;
+        long now = System.currentTimeMillis();
+        int g = ControlText.today(at, now, java.util.TimeZone.getDefault());
+        if (g < 0) return S.t("الجدول والنتائج");
+        String time = host.clock(at[g]);
+        return ControlText.night(at[g], java.util.TimeZone.getDefault()) ? S.t("الليلة: %s و%s %s", games.get(g).h, games.get(g).a, time) : S.t("اليوم: %s و%s %s", games.get(g).h, games.get(g).a, time);
     }
 
     /** the network by name, as the TV reports it (the cable, the Wi-Fi's name, or not connected); read now, once (no polling) */
@@ -1080,5 +1115,4 @@ final class ControlCenter {
         }, "power-menu").start();
     }
 
-    private int dp(float v) { return Math.round(v * density); }
 }

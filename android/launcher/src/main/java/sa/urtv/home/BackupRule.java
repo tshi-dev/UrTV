@@ -60,8 +60,8 @@ public final class BackupRule {
         "b", "adhan_on adhan_short adhan_stopkey adhan_takbir adhan_notice adhan_saver_only adhan_saver_at adhan_volume_tv friday_dhuhr iqama_notice quiet_on ps_*",
         "i", "adhan_voice adhan_fajr_voice adhan_volume iqama_volume quiet_adhan quiet_from quiet_to station station_order",
         "s", "reciter reciter_favs iqama_sound pp_* pv_*");
-    /** «مركز التحكم»: the rows' order, what is unticked, the shape */
-    private static final Map<String, Character> CONTROL_KEYS = keys("s", "rows off known layout");
+    /** «مركز التحكم»: the blocks' order, what is hidden; and the older panel's rows and shape */
+    private static final Map<String, Character> CONTROL_KEYS = keys("s", "blocks rows off known layout");
     private static final Map<String, Character> DUAS_KEYS = keys("s", "items");
     /** the games' settings, as the screensaver's GamesCopy names them */
     private static final Map<String, Character> GAMES_KEYS = keys("b", "sound simple quizKids quizSound", "i", "night palette filter quizLevel quizCount packMode_*",

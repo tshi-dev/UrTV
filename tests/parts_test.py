@@ -64,9 +64,9 @@ check("the home's cards and the football layout follow the parts", "if (panel !=
 check("the home's buttons: تلاوة, the tasks, the markets and the matches go with their parts; the adhan bar with the prayers",
       'if (PartsHome.offIn(fragment, "tilawah")) listenPill = false;' in snap and '(tasksPill() && partOff(Parts.TASKS) ? "&taskspill=0" : "")' in prefs and 'if (PartsHome.offIn(fragment, "prayer")) bar = false;' in snap
       and 'if (cfg.partOff("markets")) hiddenQuick.add("markets");' in main and 'if (cfg.partOff("matches")) hiddenQuick.add("matches");' in main)
-check("the home: «يُتلى الآن» with تلاوة, the weather line with the weather, the control centre's games, screensaver and adhan tiles",
+check("the home: «يُتلى الآن» with تلاوة, the weather line with the weather, the control centre's games, matches, screensaver and adhan blocks",
       'if (ConfigSnapshot.ui(this).partOff("tilawah")) { nowCard.setVisibility(View.GONE); return; }' in main and 'if (snap.partOff("weather")) {' in greet
-      and 'String[][] partTiles = {{"games", "games"}, {"saver", "saver"}, {"adhan", "prayer"}};' in center)
+      and 'String[][] partTiles = {{"games", "games"}, {"matches", "matches"}, {"saver", "saver"}, {"adhan", "prayer"}};' in center)
 check("the owner: «المواقيت والأذان» off silences the adhan and the iqama (the next alarm is still set), and its rows say so",
       'sa.urtv.home.PartsHome.off(context, "prayer") ? "the prayer part is off"' in read(HOME / "tilawah/AdhanReceiver.java")
       and 'PartsHome.off(app, "prayer")' in read(HOME / "tilawah/IqamaReceiver.java") and "(إيقافها يوقف الأذان)" in sa and "والأذان ما يشتغل" in sa)

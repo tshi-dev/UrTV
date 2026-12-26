@@ -46,9 +46,10 @@ check("home rows of cards: 6 + 6 dp = 24 px apart, like the tray", "dp(6)" in ce
 check("dockCell keeps the way's gap in two halves (24 px for the tray)", "gap = FavBar.gap(way, h);" in main and "p.setMarginStart(i == 0 ? 0 : gap / 2);" in main
       and "p.setMarginEnd(i == n - 1 ? 0 : gap - gap / 2);" in main and "return px(ICONS.equals(look) ? ICON_GAP : GAP, screenH);" in text(HOME / "FavBar.java"))
 cc = text(HOME / "ControlCenter.java")
-check("Control Center: the side panel inside the 5 % safe area (x from 96, y 54 to 1026 at 1080p), 560 px wide; every margin and size a multiple of 4 dp",
-      "SAFE = 0.05f" in cc and "PANEL_W = 560f / 1920f" in cc and "TALL_W = 560f / 1920f" in text(HOME / "ControlShape.java") and "screenH - 2 * Math.round(screenH * SAFE)" in text(HOME / "ControlShape.java") and "Math.round(H * SAFE)" in cc
-      and all(int(n) % 4 == 0 for n in re.findall(r"dp\((\d+)\)", cc) if int(n) not in (1, 2, 3, 6, 24, 16, 8, 12)) and "dp(10)" not in cc and "dp(20)" not in cc)
+cs = text(HOME / "ControlShape.java")
+check("Control Center (4.4, one page): the approved picture's places, 96 px from the screen's edges (5 %), 24 px between blocks, scaled to the screen",
+      "EDGE = 96, TOP = 230, GAP = 24, BIG_H = 330, SMALL_TOP = 588, SMALL_H = 150, FOOT = 990, WIDTH = 1920 - 2 * EDGE" in cc and "sx = Math.min(W / 1920f, H / 1080f);" in cc
+      and "ControlShape.across(share, WIDTH, GAP)" in cc and "Math.round(at + wide) + gap * i - from" in cs)
 pin = text(HOME / "PinPrompt.java")
 gaps = [int(n) for n in re.findall(r"(?:topMargin|leftMargin|bottomMargin) = dp\(a, (\d+)\)", pin)]
 check("PIN pad: every margin is a multiple of 4 dp (keys, rows, «إلغاء» 24 px apart)", gaps and all(n % 4 == 0 for n in gaps) and gaps.count(12) >= 5, gaps)

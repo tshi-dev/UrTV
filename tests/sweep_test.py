@@ -45,9 +45,8 @@ check("sweep3: on the top row, right after the round buttons (16 px at 1080p), i
       and "whole <= room ? WHOLE : buttons + words * HALF <= room ? SHORT : said && buttons <= room ? BUTTONS : UNDER" in fit
       and "dx = Math.min(0f, words[0] - gap - right); else dx = Math.max(0f, words[1] + gap - left);" in main)
 cc = (HOME / "ControlCenter.java").read_text(encoding="utf-8")
-check("sweep2, the control centre: «تخصيص», «شكل اللوحة», «إعادة الترتيب», «تم» are words (no outline at rest), an 8 dp focus fill, never a capsule",
-      "static final int WORD_RADIUS = 8;" in cc and "kind == PILL || kind == PRIMARY ? WORD_RADIUS : 12" in cc and "kind == PILL && !f" not in cc
-      and "kind == TOGGLE || kind == PILL ?" not in cc)
+check("sweep2, the control centre: every button is words or a rounded block (22 to 34 px of 1080), no outline at rest, never a capsule",
+      "fill.setCornerRadius(px(kind == BIG || kind == GAMES ? 34 : kind == SMALL || kind == AWAY ? 30 : 22));" in cc and "OVAL" not in cc and "/ 2f" not in cc.split("fill.setCornerRadius(")[1].split(";")[0])
 bar = (HOME / "PillBar.java").read_text(encoding="utf-8")
 check("sweep2, the top row: its bar never rounder than 8 dp, a labelled button 6 dp (no capsule round «الجوال»)",
       "static final float MAX_RADIUS = 8f;" in bar and "Math.min(m.radius / 2f, MAX_RADIUS) * dp" in bar and "bg.setCornerRadius(dp(6));" in (HOME / "Pill.java").read_text(encoding="utf-8"))

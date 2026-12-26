@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """docs/SETTINGS-TREE.md, made from the code (never by hand): every setting of the TV as an indented tree with its full path, read from SettingsHub.java
 (the sections, their headers and rows, in the order the person meets them), with each row's choices and default from Prefs.java, its command from
-docs/SETTINGS.md (the agent's way), and where the phone page (phone/Schema.java «set») and the control centre (ControlCenter.ROWS) reach the same row.
+docs/SETTINGS.md (the agent's way), and where the phone page (phone/Schema.java «set») and the control centre (ControlShape.BIG and SMALL) reach the same row.
 
     python3 .github/tools/settings_tree.py            writes docs/SETTINGS-TREE.md
     python3 .github/tools/settings_tree.py --check    exit 1 when the file is not what the code says now (tests/settings_tree_test.py)
@@ -52,8 +52,9 @@ CHOICES = {
 PHONE = {"city": "المدينة", "home_cards": "البطاقة الأولى", "adhan_on": "الأذان", "adhan_short": "الأذان", "adhan_stopkey": "الأذان", "adhan_voice": "الأذان",
          "adhan_fajr_voice": "الأذان", "adhan_volume": "الأذان", "adhan_prayers": "الأذان لكل صلاة", "sleep_minutes": None, "saver_idle": "بدء شاشة التوقف بعد", "lang": "اللغة",
          "fav_bar": "تطبيقات في الشريط"}
-# the control centre's rows (ControlCenter.ROWS) that open a setting's row; the others are actions or screens of their own
-CONTROL = {"net": None, "sound": None, "speed": None, "ours": None, "games": None, "city": "المدينة", "tv": None, "apps": None, "saver": None, "adhan": None, "black": None, "restart": None}
+# the control centre's blocks (ControlShape.BIG and SMALL) that open a setting's row; the others are actions or screens of their own
+CONTROL = {"games": None, "matches": None, "saver": None, "settings": None, "net": None, "sound": None, "bluetooth": None, "sleep": None, "speed": None, "city": "المدينة", "tv": None, "off": None,
+           "adhan": None, "mirror": None, "restart": None, "apps": None}
 YES, NO = "مفعّل", "متوقف"
 # a row's command where docs/SETTINGS.md names its place another way: an example each (the subcommand must be a case of optimize/saver.sh: checked)
 MORE_CMDS = {
@@ -230,7 +231,8 @@ def build():
         sys.exit("settings_tree: no such saver.sh command: " + ", ".join(bad))
     schema = read(ROOT / "android/launcher/src/main/java/sa/urtv/home/phone/Schema.java")
     phone_keys = re.findall(r'case "([a-z_]+)":', schema[schema.index("private static Clean set("):])
-    control_rows = strings(re.search(r"static final String\[\] ROWS = (\{[^}]*\})", read(ROOT / "android/launcher/src/main/java/sa/urtv/home/ControlCenter.java")).group(1))
+    shape = read(ROOT / "android/launcher/src/main/java/sa/urtv/home/ControlShape.java")
+    control_rows = [k for name in ("BIG", "SMALL") for k in strings(re.search(r"static final String\[\] " + name + r" = (\{[^}]*\})", shape).group(1))]
     unknown = [k for k in phone_keys if k not in PHONE] + [r for r in control_rows if r not in CONTROL]
     if unknown:
         sys.exit("settings_tree: say which row these reach (PHONE / CONTROL): " + ", ".join(unknown))

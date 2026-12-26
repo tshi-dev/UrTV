@@ -1849,6 +1849,12 @@ public class MainActivity extends Activity {
             @Override public void openSettings() { openSettingsScreen(); }
             @Override public void openCity() { MainActivity.this.openCity(); }
             @Override public void openGames() { MainActivity.this.openOurSettings(false, "games"); }
+            @Override public void openMatches() { launchGuarded(ParentalPolicy.WIDGET_MATCHES, new Intent(MainActivity.this, MatchesActivity.class), "المباريات"); }
+            @Override public String city() {
+                String[] zone = lastCfg == null || !lastCfg.cityChosen ? null : lastCfg.cityZone();
+                return zone == null ? "" : S.tv(zone[0]);
+            }
+            @Override public Bitmap photo() { return shownPhoto(); }
             @Override public String updateLine() { return MainActivity.this.buildMismatchLine(); }
             @Override public void openUpdate() { launchGuarded(ParentalPolicy.PILL_UPDATES, new Intent(MainActivity.this, UpdateActivity.class), "تحديث تلفزيوني"); }
             @Override public void openSleep(View anchor) { guarded(ParentalPolicy.PILL_SLEEP, null, S.t("مؤقت النوم"), () -> showSleep(anchor)); }
@@ -1863,6 +1869,15 @@ public class MainActivity extends Activity {
             @Override public String clock(long ms) { return cityClock(ms); }
             @Override public Typeface font(String family) { return MainActivity.this.font(family); }
         };
+    }
+
+    /** the picture on the screen now: the couch's or the TV look's own, a scene's, or the photo; null when there is none (the look's colour) */
+    private Bitmap shownPhoto() {
+        Bitmap b = stage() != null ? stage().picture() : null;
+        if (b == null && scenesOn && sceneHome != null) b = sceneHome.picture();
+        Drawable d = b != null || wallFront == null ? null : wallFront.getDrawable();
+        if (d instanceof BitmapDrawable) b = ((BitmapDrawable) d).getBitmap();
+        return b == null || b.isRecycled() ? null : b;
     }
     // ---- end «مركز التحكم»
 
