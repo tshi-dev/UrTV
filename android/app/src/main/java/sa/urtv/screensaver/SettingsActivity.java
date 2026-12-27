@@ -1064,6 +1064,7 @@ public class SettingsActivity extends Activity {
         }
         for (final String[] k : taughtSeen())   // the name and what it opens, as the home says them
             taughtRow(k);
+        row("وش تفتح أزرار الريموت", "يوتيوب ونتفليكس وغيرها، وعلّم زر جديد", R.drawable.ic_play, new Runnable() { public void run() { openGroup("وش تفتح أزرار الريموت"); } });
         row("علّم زر جديد", "اضغط أي زر في الريموت، واختر وش يفتح", R.drawable.ic_settings, new Runnable() { public void run() { openTeach(null); } });
         // «الخروج من تلفزيونك»: only where the TV keeps its own home (ours opened from its tile); one Back as always, a long Back or three
         row("الخروج من تلفزيونك", HomeExit.label(prefs.homeExit()), R.drawable.ic_eye,
