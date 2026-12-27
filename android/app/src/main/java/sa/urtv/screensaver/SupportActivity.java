@@ -182,8 +182,8 @@ public class SupportActivity extends Activity {
         }, "support");
         t.setDaemon(true); t.start();
     }
-    @Override protected void onResume() { super.onResume(); front = true; since = System.currentTimeMillis(); if (number != null) again();
-        AdGate.ask(this, a -> { if (!a.takka) finish(); });   // kids mode or the family lock: this page is not for now
+    @Override protected void onResume() { super.onResume(); front = true; since = System.currentTimeMillis();
+        AdGate.ask(this, a -> { if (!a.takka) finish(); else if (number != null) again(); });   // kids mode or the family lock: this page is not for now
     }
     @Override protected void onPause() { front = false; h.removeCallbacks(tick); super.onPause(); }
 }
