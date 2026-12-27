@@ -214,7 +214,6 @@ public class PhoneActivity extends Activity implements PrivateScreen {
         } else {
             focus = renderOn();
         }
-<<<<<<< HEAD
         if (!portfolio && !backup && control.pending() == null) {
             LinkedControl link = LinkedControl.get();
             boolean parent = false;
