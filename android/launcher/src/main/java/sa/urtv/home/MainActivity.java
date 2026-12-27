@@ -5723,7 +5723,7 @@ public class MainActivity extends Activity {
         List<TextView> rows = new ArrayList<>();
         for (int k = 0; k < labels.size(); k++) {
             TextView r = inputRow(labels.get(k), actions.get(k));
-            r.setGravity(Gravity.CENTER_VERTICAL | (Dir.rtl() ? Gravity.END : Gravity.LEFT));
+            r.setGravity(Gravity.CENTER_VERTICAL | Dir.start());   // where the language begins, whatever the direction of the list (R-1206)
             r.setOnClickListener(v -> { pw.dismiss(); ((Runnable) v.getTag()).run(); });
             rows.add(r);
             list.addView(r, new LinearLayout.LayoutParams(-1, dp(36)));

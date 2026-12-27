@@ -139,13 +139,16 @@ final class GameArt {
         draw(c, g.front, k);
         return keep(key, b);
     }
+    /** the big signs reach from -4 to 300 in their 290: drawn this much smaller they stand whole (R-1207) */
+    static final float BIG = .93f;
     /** the simple look: a game's one flat sign (200 x 150 units), or the big one of the page's top (720 x 290) */
     Bitmap sign(String id, int w, boolean large) {
         String key = (large ? "b" : "g") + id + w; Bitmap b = kept(key);
         if (b != null) return b;
         Game g = game(id); if (g == null) return null;
         float k = w / (large ? 720f : 240f); b = blank(w, Math.round((large ? 290 : 170) * k), true); if (b == null) return null;
-        Canvas c = new Canvas(b); c.scale(k, k); c.translate(large ? 0 : 20, large ? 0 : 8); draw(c, large ? g.big : g.sign, k);
+        Canvas c = new Canvas(b); c.scale(k, k); if (large) { c.translate(25, 7); c.scale(BIG, BIG); } else c.translate(20, 8);
+        draw(c, large ? g.big : g.sign, large ? k * BIG : k);
         return keep(key, b);
     }
     /** nothing is drawn outside the box's round corners (the view cuts them too; this holds where a TV does not) */

@@ -1208,7 +1208,9 @@ public class SettingsActivity extends Activity {
 
     /** the same page with the focus on one look */
     private void pickPreset(String at) {
-        if (!isFinishing()) LooksPage.open(this, prefs, look, pics, font("ThmanyahDisplay-Bold"), font("Thmanyah-Regular"), font("Thmanyah-Medium"), this::pickLook, at);
+        if (isFinishing()) return;
+        android.app.Dialog page = LooksPage.open(this, prefs, look, pics, font("ThmanyahDisplay-Bold"), font("Thmanyah-Regular"), font("Thmanyah-Medium"), this::pickLook, at);
+        if (page != null) page.setOnCancelListener(d -> finish());   // opened from the page of what is new: one Back is that page again, not the settings under this one (R-1208)
     }
 
     /** OK on a look: a full design with cards on the home asks about them once (Back cancels), any other is set; the one that is on keeps the mix it stands in */

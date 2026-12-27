@@ -77,12 +77,12 @@ for (const en of [false, true]) for (const size of [[1920, 1080], [1280, 720]]) 
   for (const left of [1433, 754, 599, 134, 60, 59, 45, 9, 2, 1]) {
     await p.clock.setFixedTime(NOW + (134 - left) * 60000);
     out.push(await p.evaluate(() => { fsRender(); const x = document.querySelector('#fs-mt .fsx'), R = e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(n => Math.round(n * 2) / 2).join(); };
-      return { t: x.innerText.replace(/[\u200e\u200f\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim(), at: ['#fs-mt', '#fs-mt .fst img', '#fs-mt .fst .nm', '#fs-mt .fso'].flatMap(q => [...document.querySelectorAll(q)]).map(R).join(' ') + ' ' + R(x.querySelector('b')).split(',').filter((_, i) => i % 2).join(), level: new Set([...document.querySelectorAll('#fs-mt .fst img')].map(e => Math.round(e.getBoundingClientRect().top))).size === 1 }; }));
+      return { t: x.innerText.replace(/[\u200e\u200f\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim(), at: ['#fs-mt', '#fs-mt .fst img', '#fs-mt .fst .nm', '#fs-mt .fso'].flatMap(q => [...document.querySelectorAll(q)]).map(R).join(' ') + ' ' + R(x.querySelector('b')).split(',').filter((_, i) => i % 2).join(), gap: (t => Math.max(...t) - Math.min(...t))([...document.querySelectorAll('#fs-mt .fst img')].map(e => e.getBoundingClientRect().top)) }; }));
   }
   const said = out.map(o => o.t), want = en ? ['2:14 hours and minutes', '1:00 hours and minutes', '59 minutes', '45 minutes', '9 minutes', '2 minutes', '1 min'] : ['٢:١٤ ساعات ودقائق', '١:٠٠ ساعات ودقائق', '٥٩ دقايق', '٤٥ دقايق', '٩ دقايق', '٢ دقايق', '١ دقيقة'];
   const name = `R-1090 what is left (${en ? 'English' : 'Arabic'}, ${size[1]}p${letters ? ', letters 1.3' : ''})`;
   check(name + ': hours and minutes, then the minutes alone', want.every((w, i) => said[i + 3].endsWith(w)), JSON.stringify(said));
-  check(name + ': the crests, the names and the card stand still while it counts down, the two crests level', new Set(out.map(o => o.at)).size === 1 && out.every(o => o.level) && !errors.length, JSON.stringify([out.map(o => o.t + ' | ' + o.at), errors]));
+  check(name + ': the crests, the names and the card stand still while it counts down, the two crests level', new Set(out.map(o => o.at)).size === 1 && out.every(o => o.gap < .5)   /* the real gap: each top rounded by itself calls 209.49 and 209.51 two heights */ && !errors.length, JSON.stringify([out.map(o => o.t + ' | ' + o.at), errors]));
   await c.close();
 }
 {   // live, and it is not said again beside it
