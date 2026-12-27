@@ -154,7 +154,7 @@
 },
 {
 "ar": "نمر",
-"en": "leopard",
+"en": "tiger",
 "difficulty": 1,
 "source": "curated"
 },
@@ -250,7 +250,7 @@
 },
 {
 "ar": "ظبي",
-"en": "deer",
+"en": "antelope",
 "difficulty": 3,
 "source": "curated"
 },
@@ -475,14 +475,14 @@
 "source": "curated"
 },
 {
-"ar": "تمساح",
-"en": "crocodile",
+"ar": "لخمة",
+"en": "stingray",
 "difficulty": 2,
 "source": "curated"
 },
 {
-"ar": "ضفدع",
-"en": "frog",
+"ar": "إسفنج بحري",
+"en": "sea sponge",
 "difficulty": 2,
 "source": "curated"
 },
@@ -627,20 +627,20 @@
 "source": "curated"
 },
 {
-"ar": "حرباء",
-"en": "chameleon",
+"ar": "عثة",
+"en": "moth",
 "difficulty": 3,
 "source": "curated"
 },
 {
-"ar": "سحلية",
-"en": "lizard",
+"ar": "نمل أبيض",
+"en": "termite",
 "difficulty": 3,
 "source": "curated"
 },
 {
-"ar": "فأر",
-"en": "mouse",
+"ar": "برغوث",
+"en": "flea",
 "difficulty": 3,
 "source": "curated"
 },
@@ -651,8 +651,8 @@
 "source": "curated"
 },
 {
-"ar": "ضب",
-"en": "dhab lizard",
+"ar": "قملة",
+"en": "louse",
 "difficulty": 3,
 "source": "curated"
 }
@@ -2447,14 +2447,14 @@
 "source": "curated"
 },
 {
-"ar": "مدرسة",
-"en": "school",
+"ar": "آلة حاسبة",
+"en": "calculator",
 "difficulty": 2,
 "source": "curated"
 },
 {
-"ar": "مكتبة",
-"en": "library",
+"ar": "قلم تلوين",
+"en": "coloured pencil",
 "difficulty": 2,
 "source": "curated"
 },
@@ -3379,8 +3379,8 @@
 "source": "curated"
 },
 {
-"ar": "مصاصة",
-"en": "lollipop",
+"ar": "يويو",
+"en": "yo-yo",
 "difficulty": 2,
 "source": "curated"
 },
@@ -3421,8 +3421,8 @@
 "source": "curated"
 },
 {
-"ar": "خيمة",
-"en": "tent",
+"ar": "دوامة",
+"en": "spinning top",
 "difficulty": 3,
 "source": "curated"
 },
@@ -3573,8 +3573,8 @@
 "source": "curated"
 },
 {
-"ar": "نيوم",
-"en": "NEOM",
+"ar": "القطيف",
+"en": "Qatif",
 "difficulty": 3,
 "source": "curated"
 }
@@ -4195,20 +4195,20 @@
 "source": "curated"
 },
 {
-"ar": "مظلة",
-"en": "umbrella",
+"ar": "مطر",
+"en": "rain",
 "difficulty": 2,
 "source": "curated"
 },
 {
-"ar": "معطف",
-"en": "coat",
+"ar": "ثلج",
+"en": "snow",
 "difficulty": 3,
 "source": "curated"
 },
 {
-"ar": "مكيف",
-"en": "air conditioner",
+"ar": "صقيع",
+"en": "frost",
 "difficulty": 3,
 "source": "curated"
 },
@@ -4225,8 +4225,8 @@
 "source": "curated"
 },
 {
-"ar": "جمر",
-"en": "embers",
+"ar": "برق",
+"en": "lightning",
 "difficulty": 3,
 "source": "curated"
 },
