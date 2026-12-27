@@ -333,6 +333,7 @@ Newest first. `next` is where changes land first; a release is what was tested t
 - **الصفحة باسم الصف اللي فتحها:** في إعدادات التلفزيون كلها، وتلقى الصف في البحث بأي اسم منها. (A settings page has the name of the row that opened it, and the search finds it by either word.)
 - **من تجربة على التلفزيون:** البطاقة تبيّن إن التحديد عليها بعد ما ترجع لها، وبطاقة الأذكار تبقى بنفس الارتفاع مع كل ذكر، وصفحة الأسهم تفتح والأسعار فيها، والسعر اللي ما تغيّر رمادي بدون سهم. (From a test on the TV: a card shows that it is selected when you come back to it, the adhkar card keeps one height, the stocks page opens with its prices, and a price that did not change is grey with no arrow.)
 - **أوضح في بطاقاتك وتطبيقاتك:** بطاقة الطقس في صفحة بطاقاتك باسم مدينتك، والصلوات في صف لها اسمها، والتطبيق اللي أيقونته صغيرة يطلع أكبر ومعه اسمه، ومربع أطفئ يقول الصحيح من أول مرة. (Clearer cards and apps: the weather card in Your cards names your city, the prayers in a row have their own name, an app with a small icon is larger with its name beside it, and the Turn off block is right the first time.)
+- **شاشة التوقف وصفحات المباريات:** ساعة العقارب تاخذ مكانها بين السطرين وما ينقص شي من السطر اللي تحت، وشعارات الأندية تطلع كلها في صفحة الدوري أول ما تفتحها، والكلام تحت اسم النادي ما يلمسه. (Screensaver and match pages: the clock with hands fits between the two rows and nothing of the bottom row is cut, all the clubs' crests show when a league's page opens, and the words under a club's name are clear of it.)
 
 ## 4.3.8
 

@@ -126,6 +126,24 @@ const near = (a, b) => Math.abs(a - b) < .02;
     await ctx.close();
   }
 }
+{   // ---- R-1171: the rows above and below are whole, however high they are: the dial takes what is left. k: the letters of both rows so many times larger
+  for (const [w, h] of [[960, 540], [1920, 1080], [1280, 720], [3840, 2160]]) for (const size of ['large', 'medium', 'small']) for (const k of [1, 1.15, 1.3]) {
+    if (w > 1920 && k !== 1.3) continue;
+    const { p, ctx, errors } = await open('clockface=hands&panel=verse&slot=matches&teams=136013&wxmore=1&markets=tasi,spx,btc,gold&clocksize=' + size, { w, h });
+    const r = await p.evaluate(async k => {
+      const put = (id, t) => { const e = document.getElementById(id); e.hidden = false; e.textContent = t; };
+      put('wx-temp', '١٥°'); put('wx-desc', 'غائم'); put('wx-range', '٢٣° / ١١°'); put('wx-src', 'Open-Meteo، الآن'); put('wx-more', 'الرطوبة ٤٠٪'); put('occ-days', '٤٣'); put('occ-sub', 'الاثنين ٨ فبراير، متوقع');
+      if (k > 1) document.querySelectorAll('.top *,.bottom *').forEach(e => { e.dataset.fs = parseFloat(getComputedStyle(e).fontSize); });
+      document.querySelectorAll('[data-fs]').forEach(e => { e.style.fontSize = e.dataset.fs * k + 'px'; });
+      await new Promise(r => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(r)), 150));   // a frame may be late on a busy machine
+      const b = q => document.querySelector(q).getBoundingClientRect(), d = HANDS.box.getBoundingClientRect(), low = Math.max(...[...document.querySelectorAll('.bottom .panel *')].filter(e => e.offsetHeight).map(e => e.getBoundingClientRect().bottom));
+      return { h: innerHeight, low, bar: b('.bottom').top, top: d.top - b('.top').bottom, dial: [d.top, d.bottom, d.width / innerHeight], card: b('.mid > .week').bottom };
+    }, k);
+    check(`R-1171 ${size} at ${w}, letters ${k}: the bottom row is whole on the screen, the dial between the two rows`, r.low <= r.h * .97 && r.dial[1] <= r.bar + .5 && r.card <= r.bar + .5 && (size === 'small' || r.top >= -.5) && r.dial[2] >= { large: .42, medium: .4, small: .34 }[size] && !errors.length, JSON.stringify([r, errors]));
+    if (process.env.SHOTS && k !== 1.15) await p.screenshot({ path: path.join(process.env.SHOTS, `rows-${size}-${w}-${k}.png`) });
+    await ctx.close();
+  }
+}
 {   // ---- not chosen
   for (const hash of ['panel=none', 'panel=none&clockface=digits', 'panel=none&clockface=x', 'widget=1&home_panel=nextprayer&couch=1&clockface=hands']) {
     const { p, ctx, errors } = await open(hash);

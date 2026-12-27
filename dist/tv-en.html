@@ -12,7 +12,7 @@ if(/[#&](widget|pageglass)=1(&|$)/.test(location.hash)) document.documentElement
 </script>
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261226224702">
+<meta name="urtv-build" content="20261227064140">
 <title>Your TV Screen</title>
 <style>
 @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -604,6 +604,7 @@ html.ck-hands{--ckd:61vh}
 html.ck-hands.ck-medium{--ckd:48vh}
 html.ck-hands.ck-small{--ckd:38vh}
 html.ck-hands .clock{display:none}
+html.ck-hands .stage{grid-template-rows:auto minmax(0,1fr) auto}   
 .aface{position:relative;flex:none;width:var(--ckd);height:var(--ckd);direction:ltr;--ck:#FFFDF6;--ckg:#EBC77F}
 .aface svg{display:block;width:100%;height:100%}
 .aface .dk{fill:rgba(12,16,18,.66);stroke:rgba(255,255,255,.34);stroke-width:1}
@@ -992,10 +993,11 @@ html.mpd #mp,html.mpage [hidden]{display:none!important}
 .mdt .cr{width:2rem;height:2rem}
 .mdt b{display:block;font:700 .58rem/1.15 'ThmanyahDisplay','Thmanyah',serif;color:var(--fi);margin-top:.14rem}
 .mdt b.ln{font-size:.42rem}
+.mdt .rk{display:block;margin-top:.12rem}   
 .mdt .fo{display:block;margin-top:.1rem}
 .mdk{flex:1;text-align:center;font-size:.3rem;color:var(--fs);padding-top:.3rem}
-.mdk b{display:block;font:700 1.2rem/1.15 'ThmanyahDisplay','Thmanyah',serif;color:var(--fi);white-space:nowrap}
-.mdk .mpl b{display:inline;font:inherit;font-weight:500;color:inherit}
+.mdk b{display:block;font:700 1.2rem/1.15 'ThmanyahDisplay','Thmanyah',serif;color:var(--fi);white-space:nowrap;margin-bottom:.12rem}
+.mdk .mpl b{display:inline;margin:0;font:inherit;font-weight:500;color:inherit}
 .mdb{display:flex;flex:none;justify-content:center;flex-wrap:wrap;margin-top:.24rem}
 .mdb .mpb{margin-bottom:.1rem}
 .mdn{flex:0 1 .4rem;min-height:.12rem;text-align:center;font-weight:500}
@@ -1675,7 +1677,7 @@ if(sec.children[1].textContent !== s[1]) sec.children[1].textContent = s[1];
 if(HANDS && HANDS.s) HANDS.s.style.transform = `rotate(${p.s * 6}deg)`;
 if(key === tickClock.last) return;
 tickClock.last = key;
-if(HANDS) handsMinute(p);
+if(HANDS){ handsMinute(p); if(!window.ResizeObserver) handsFit(); }
 document.getElementById('ck-h').innerHTML = digits(ar(h24 ? pad(p.h) : h12));
 document.getElementById('ck-m').innerHTML = digits(ar(pad(p.mi)));
 const ap = document.getElementById('ck-ap');
@@ -1701,6 +1703,14 @@ const clock = document.querySelector('.clock');
 clock.parentNode.insertBefore(box, clock);
 const q = c => box.querySelector(c);
 HANDS = {box, h: q('.hg'), m: q('.mg'), mk: q('.mk'), s: q('i'), at: -1};
+if(window.ResizeObserver){ const o = new ResizeObserver(() => { handsFit(); fitYearStrip(); }); o.observe(document.querySelector('.top')); o.observe(document.querySelector('.bottom')); }
+}
+function handsFit(){
+const mid = document.querySelector('.mid'), wrap = document.querySelector('.clockwrap'), box = HANDS.box;
+box.style.removeProperty('--ckd');
+if(!document.querySelector('.bottom').offsetHeight || getComputedStyle(wrap).position === 'fixed') return;
+const over = wrap.offsetHeight - mid.clientHeight;
+if(over > 0) box.style.setProperty('--ckd', Math.floor(box.offsetHeight - over) + 'px');
 }
 function handsMinute(p){
 HANDS.h.setAttribute('transform', `rotate(${p.h % 12 * 30 + p.mi / 2} 100 100)`);
@@ -5860,7 +5870,7 @@ const mpLive = (ev, now) => `<span class="mpl"><i class="fld"></i><b>${FB_W.live
 const mpState = (ev, now) => calledOff(ev) ? esc(offWord(ev)) : fbLive(ev, now) ? mpLive(ev, now) : fbDone(ev, now) ? FB_W.ended : timeTbd(ev) ? '' : mpClk(fbKick(ev));
 const mpN = (n, w) => { const r = n % 100; return fw(w.split('|')[n === 1 ? 0 : n === 2 ? 1 : r > 2 && r < 11 ? 2 : 3], ar(n)); };
 const mpPts = n => mpN(+n || 0, FB_W.ptsW);
-const mpCr = (id, big) => CRESTS_ON && crestSrc(id) ? `<img class="cr" data-t="${esc(id)}"${big ? ' data-b="1"' : ''} alt="">` : '';
+const mpCr = (id, big) => CRESTS_ON && (CRESTS[id] || archWant('index.json'), crestSrc(id)) ? `<img class="cr" data-t="${esc(id)}"${big ? ' data-b="1"' : ''} alt="">` : '';
 const mpBadge = id => { const g = fbGames().find(ev => String(ev.idLeague) === String(id) && /^https:\/\/[a-z0-9.-]+\.thesportsdb\.com\/[^"<>\s]+$/i.test(ev.strLeagueBadge || '')); return g ? `<img class="cr" src="${esc(g.strLeagueBadge)}/small" alt="" onerror="this.remove()">` : ''; };
 function mpTm(ev, side, now){
 const o = side === 'Home' ? 'Away' : 'Home', id = String(ev['id' + side + 'Team']), n = nbName(fbNm(ev, side)), c = mpCr(id), done = fbDone(ev, now);
