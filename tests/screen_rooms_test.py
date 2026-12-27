@@ -56,6 +56,7 @@ check("no page runs under another window, behind the settings, on the doors or o
       "else h.postDelayed(away, 300);", "if (!showing() || !root.hasWindowFocus() || mode == ScreenRooms.DOORS) return;", "if (saver && !calm) {", "asked++; dropWeb(); letGo(); SMALL.evictAll(); });")))
 check("R-1215: the rare rows past the eighth are drawn, a picture asked for before the page stands is not dropped, and the page never waits for a photo",
       "moreBox.getLayoutParams().height = px(Math.max(1, rare.size()) * PITCH);" in page and "if (closed) return;" in page and "isAttachedToWindow" not in page and "behind.put(b, false)" in page)
+check("a tile of an icon or a word alone is read under the focus too", "sign.setColorFilter(in[0] ? ink : look.text)" in page and "said.setTextColor(in[0] ? ink : look.text)" in page)
 check("R-1215: the screensaver's part switched off in the home's room: its door goes at once; a list that empties gives the focus back to its row",
       "doorCount != (prefs.partOff(Parts.SAVER) ? 1 : 2)" in page and page.count("go(ScreenRooms.LIST, row); return; }") >= 2)
 check("the arrows are the table's alone: no key goes to Android's own search", "ScreenRooms.next(mode, at, key," in page and "return true;   // an arrow never leaves" in page and "setNextFocus" not in page)

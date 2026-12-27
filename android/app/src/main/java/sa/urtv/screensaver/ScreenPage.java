@@ -397,17 +397,20 @@ final class ScreenPage {
         ImageView p = new ImageView(a);
         p.setScaleType(ImageView.ScaleType.CENTER_CROP);
         pic.addView(p, new FrameLayout.LayoutParams(-1, -1));
+        ImageView mark = null; TextView word = null;   // on the block, with no picture behind them, they take the ink
         if (c.icon != 0) {
             if (c.pic != null) p.setColorFilter(0x8C000000);
             ImageView ic = new ImageView(a);
             ic.setImageDrawable(a.getDrawable(c.icon).mutate());
             ic.setColorFilter(c.pic != null ? 0xFFFFFFFF : look.text);
+            if (c.pic == null) mark = ic;
             pic.addView(ic, new FrameLayout.LayoutParams(px(48), px(48), Gravity.CENTER));
         }
         if (c.word != null) {
             if (c.pic != null) p.setColorFilter(0x8C000000);
             TextView big = one(c.word, 64, c.pic != null ? 0xFFFFFFFF : look.text, display, w - 24, 26);
             big.setGravity(Gravity.CENTER);
+            if (c.pic == null) word = big;
             pic.addView(big, new FrameLayout.LayoutParams(-1, -1));
         }
         put(t, pic, w, PIC_H, 10, 10);
@@ -415,10 +418,14 @@ final class ScreenPage {
         n.setGravity(Gravity.CENTER_HORIZONTAL);
         put(t, n, w + 10, -2, 5, 10 + PIC_H + 4);
         final boolean[] in = {false};
+        final ImageView sign = mark;
+        final TextView said = word;
         Runnable colours = () -> {
             boolean on = choices.size() > i && choices.get(i).now;
             pic.setAlpha(in[0] || on ? 1f : 0.72f);
             n.setTextColor(in[0] ? ink : on ? look.text : look.sub);
+            if (sign != null) sign.setColorFilter(in[0] ? ink : look.text);
+            if (said != null) said.setTextColor(in[0] ? ink : look.text);
             n.setTypeface(in[0] || on ? medium : regular);
             t.setContentDescription(says(c.name, (on ? Words.of("الحالي") + ". " : "") + SettingsActivity.conv(c.line)));
         };
