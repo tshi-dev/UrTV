@@ -17,3 +17,9 @@ for m in (MAN, "android/launcher/src/main/AndroidManifest.xml"):
     open(m, "w", encoding="utf-8").write(t)
     print(n, "more pages open in", m, "and", k, "without their permission")
 print(len(set(acts)), "screens open for the test")
+# the pictures of play (s24_site): four phones made of code sit down through adb, so the room's door also opens on the machine itself and says its number
+Q = "android/app/src/main/java/sa/urtv/screensaver/QuizServer.java"
+t = open(Q, encoding="utf-8").read()
+was = "socket = new ServerSocket(0, 16, bind);"
+assert t.count(was) == 1
+open(Q, "w", encoding="utf-8").write(t.replace(was, 'socket = new ServerSocket(0, 16, null); android.util.Log.i("FAKEROOM", "room " + socket.getLocalPort() + " " + room.code());'))
