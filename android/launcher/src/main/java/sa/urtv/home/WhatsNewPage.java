@@ -111,7 +111,7 @@ final class WhatsNewPage {
 
     /** the first tile has the focus: its picture first, then the small ones */
     void show() {
-        row[0].requestFocus();
+        if (!row[0].requestFocus()) to(0);   // with a mouse in hand Android gives no focus: the picture and the words come anyway
         final int w = px(ON_SHOT * 16 / 9f), h = px(ON_SHOT);
         for (final Tile t : row) {
             if (t.all()) continue;
