@@ -725,5 +725,7 @@ python3 tests/measure_speed_test.py   # 4.4: measure.sh gives the home's start, 
 python3 tests/focus_loop_test.py   # 4.4 Android 8.0: a focus chain that goes round froze the home (its own FocusFinder run here); the guard in both apps
 python3 tests/idle_keep_test.py   # R-400: the idle delay the person chose goes back at boot when the firmware reset it to «never» (Skyworth A11)
 python3 tests/ads_test.py   # 4.4 the two ads (docs/ADS.md): who sees them, one switch each, the remote, no movement while the Quran plays, no network
+node tests/relay_link.test.mjs   # 4.5 the games by phone from any network (docs/LINK.md): the encrypted link against a pretend relay
+node tests/support_test.mjs   # 4.5 the supporter card (docs/SUPPORT.md): off until the site is online, and only a signed yes for this TV counts
 python3 tests/tv745_test.py   # 4.4 the faults seen on the real TV with build 745 (R-1160 to R-1173)
 node tests/turning_height.test.mjs   # 4.4 the turning place keeps its height, nothing on the page moves
