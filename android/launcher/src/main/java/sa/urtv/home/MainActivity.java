@@ -5065,6 +5065,7 @@ public class MainActivity extends Activity {
         boolean on = show && seen < OPTIONS_HINT_TIMES && edit == null && appsEdit == null;
         if (on) prefs().edit().putInt(hintKey(), seen + 1).apply();
         optionsHint.setTextColor(palette().text);
+        optionsHint.setShadowLayer(dp(3), 0, dp(1), palette().titleShadow);   // R-1143: the name's own, none that is dark under dark letters
         optionsHint.animate().alpha(on ? 1f : 0f).setDuration(Motion.MS).setInterpolator(Motion.ease()).start();
     }
 
