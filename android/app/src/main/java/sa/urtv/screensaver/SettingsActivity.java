@@ -1205,7 +1205,7 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() { openReport("أرسل ملاحظة عن النسخة التجريبية"); } });
         row("إحصائية الاستخدام", Counts.on(this) ? "مفعّل، كم مرة انلعبت كل لعبة وانفتح الإعلان، بدون أي شي عنك" : "متوقف، ما ينرسل شي", R.drawable.ic_settings,
             new Runnable() { public void run() { Counts.setOn(SettingsActivity.this, !Counts.on(SettingsActivity.this)); render(); } });
-        if (group != null && rows().isEmpty()) { group = null; render(); return; }   // none of its rows is here now (a card or a part that is off): the section
+        if (group != null && rows().isEmpty()) { group = null; aimed = null; forceWant = null; render(); return; }   // none of its rows is here now (a card or a part that is off): the section
         arrange();   // the rows in their section's order, with its headers
         if (!classic && roomsFor(screen)) roomRows();
         if (!classic) {   // R-1221: a short page: DOWN on its last row stays there (Android went across to the side list, and that opened another section)

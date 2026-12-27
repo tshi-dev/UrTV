@@ -28,6 +28,7 @@ final class LinkedPhones {
         String name, grant = "";
         boolean parent, away;
         long wish;
+        final java.util.Set<String> states = new java.util.LinkedHashSet<>();   // the state requests that were answered
         private String session;
         private long last;
         Phone(String id, LinkCrypto.Keys keys, String name) { this.id = id; this.keys = keys; this.name = name; }
@@ -72,18 +73,22 @@ final class LinkedPhones {
         return false;
     }
     synchronized boolean remove(String id) {
+        Map<String, Phone> before = new java.util.LinkedHashMap<>(phones);
         if (id == null) { phones.clear(); cancel(); } else phones.remove(id);
         held = null;
-        return tv.save(phones.values());
+        if (tv.save(phones.values())) return true;
+        phones.clear(); phones.putAll(before);   // not written: still in the list, so it is seen and tried again, never back by itself after a restart
+        return false;
     }
     synchronized boolean change(String id, String name, boolean parent, boolean away) {
         Phone p = phones.get(id);
         if (p == null || closed || !Schema.plainText(name, 30, true) || parent && !tv.pin()) return false;
+        String oldName = p.name, oldGrant = p.grant; boolean oldParent = p.parent, oldAway = p.away; long oldWish = p.wish;
         if (parent(id) != parent) p.wish = Math.max(p.wish, tv.now());
         p.name = name; p.parent = parent; p.grant = tv.grant(); p.away = away;
         if (held == p) held = null;
         if (tv.save(phones.values())) return true;
-        p.parent = p.away = false;
+        p.name = oldName; p.grant = oldGrant; p.parent = oldParent; p.away = oldAway; p.wish = oldWish;
         return false;
     }
     synchronized boolean parent(String id) {
@@ -123,6 +128,8 @@ final class LinkedPhones {
                 if (!session.isEmpty() || !one(q, "kids", true)) return null;
                 r = wish(p, at, (Long) m.get("end"));
             } else if (session.isEmpty() && one(q, "state", true)) {
+                if (!p.states.add(visit + n)) return null;   // the same words again (somebody kept them): the session of now goes on
+                if (p.states.size() > 256) p.states.remove(p.states.iterator().next());
                 if (held == p) held = null;
                 p.session = LinkCrypto.hex(LinkCrypto.random(16)); p.last = n;
                 r = ok();

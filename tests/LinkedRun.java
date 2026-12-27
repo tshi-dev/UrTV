@@ -76,7 +76,8 @@ public final class LinkedRun implements LinkedPhones.Tv {
         phones = new LinkedPhones(this, actions, room, Arrays.asList(p, other));
         check(ask(11, down, false) == null);
         session = "";
-        state = result(ask(1, "{\"state\":true}", false));
+        check(ask(1, "{\"state\":true}", false) == null);   // the very first request once more: nobody's session ends by it
+        state = result(ask(12, "{\"state\":true}", false));
         check((Boolean) state.get("remote") && !(Boolean) state.get("parent"));
         phones.remove(who);
         check(phones.list().size() == 1 && phones.list().get(0) == other);

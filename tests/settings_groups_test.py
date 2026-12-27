@@ -38,7 +38,7 @@ check("a link, the search or the way back to a row inside a group opens the grou
       and render.index("group = SettingsHub.groupOf(forceWant)") < render.index("final String want = forceWant"))
 check("a group's page shows its rows and no other; the section shows the group's row and none of what is inside; the action of every row is kept for the search",
       "if (!java.util.Objects.equals(group, SettingsHub.groupOf(FocusKey.key(label)))) return offscreen();" in row and row.index("actions.put(") < row.index("Objects.equals(group"))
-check("a group with no row on this TV is never an empty page", "if (group != null && rows().isEmpty()) { group = null; render(); return; }" in render)
+check("a group with no row on this TV is never an empty page", "if (group != null && rows().isEmpty()) { group = null; aimed = null; forceWant = null; render(); return; }" in render)
 check("no heading of the section on a group's page", "if (group == null) for (String h : heads)" in arr)
 
 rooms, hub = (APP / "ScreenRooms.java").read_text(encoding="utf-8"), (APP / "SettingsHub.java").read_text(encoding="utf-8")

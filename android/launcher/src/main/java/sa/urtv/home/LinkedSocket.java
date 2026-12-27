@@ -104,13 +104,14 @@ final class LinkedSocket {
     }
 
     private void listen(Socket s) throws IOException {
-        DataInputStream i = new DataInputStream(new BufferedInputStream(s.getInputStream(), 8192)); boolean asked = false;
+        DataInputStream i = new DataInputStream(new BufferedInputStream(s.getInputStream(), 8192)); boolean asked = false; long pinged = System.nanoTime();
         while (running) {
             int first;
+            if (System.nanoTime() - pinged > PING_MS * 1_000_000L) { frame(s, 1, "ping".getBytes(StandardCharsets.ISO_8859_1)); pinged = System.nanoTime(); }   // also while a phone is busy: the relay knows by it that the TV is awake
             s.setSoTimeout(PING_MS);
             try { first = i.read(); } catch (SocketTimeoutException e) {
                 if (asked) throw e;   // the last ping had no answer: the line is dead
-                frame(s, 1, "ping".getBytes(StandardCharsets.ISO_8859_1)); asked = true; continue;
+                frame(s, 1, "ping".getBytes(StandardCharsets.ISO_8859_1)); asked = true; pinged = System.nanoTime(); continue;
             }
             if (first < 0) throw new IOException("end");
             asked = false; s.setSoTimeout(CONNECT_MS);
