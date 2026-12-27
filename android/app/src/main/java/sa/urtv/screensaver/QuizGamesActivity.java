@@ -100,6 +100,7 @@ public class QuizGamesActivity extends Activity {
     /** Takka's small banner (docs/ADS.md) in the banner's place, moving only while this page is in front: the home app is asked at every return, and with kids mode or the lock on it goes */
     private void adAsk() {
         AdGate.ask(this, a -> {
+            if ((a.takka || a.zadhm) && front && drawn > 0 && SupportActivity.askNow(this)) return;   // back from the fifth game: one kind question. Not with kids mode, the lock or the ads off
             if (!a.takka) { if (ad != null) { ad.stop(); ad = null; banner(null, null); } return; }
             if (!front) return;
             if (ad != null) { ad.start(); return; }

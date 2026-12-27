@@ -15,6 +15,10 @@ try {
   check('the numbers are 32 letters and never the same', /^[0-9a-f]{32}$/.test(x) && /^[0-9a-f]{32}$/.test(y) && x !== y);
   check('it is off until the site is online: no row, no page, no question to the network', on === 'false' && /if \(Support\.on\(\)\)/.test(src('SettingsActivity')) && /if \(!Support\.on\(\)\) \{ finish\(\); return; \}/.test(src('SupportActivity')));
   check('a typed code is cleaned, a broken one is nothing', run('clean', 'k7m4 p2xd') === '[K7M4P2XD]' && run('clean', 'k7m4') === '[]');
+  const at = (n, step) => Array.from({ length: n }, (_, i) => String(i * step));
+  check('the kind question comes after the fifth game and after every five more', run('games', ...at(16, 600)) === '5 10 15', run('games', ...at(16, 600)));
+  check('two fanfares of one game are one game', run('games', '0', '30', '600', '630', '1200', '1230', '1800', '2400') === '8');
+  check('…not for a supporter, not with kids mode or the lock, never twice', /static boolean askNow\(Context c\) \{\s*if \(!Support\.on\(\) \|\| supporter\(c\)/.test(src('SupportActivity')) && /putInt\("games", 0\)\.apply\(\);\s*c\.startActivity/.test(src('SupportActivity')) && /\(a\.takka \|\| a\.zadhm\) && front && drawn > 0 && SupportActivity\.askNow/.test(src('QuizGamesActivity')) && /FANFARE\) SupportActivity\.gameEnded/.test(src('GameActivity')));
   if (existsSync(SITE)) {
     const { claim } = await import(SITE), pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
     const key = Buffer.from(await crypto.subtle.exportKey('spki', pair.publicKey)).toString('hex'), kv = { get: async (k) => k === 'c:K7M4P2XD' ? { tvs: [] } : undefined, put: async () => {} };

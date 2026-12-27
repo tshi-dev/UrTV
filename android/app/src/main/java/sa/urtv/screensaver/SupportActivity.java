@@ -25,8 +25,8 @@ import android.widget.TextView;
 
 /**
  * «ادعم UrTV» (docs/SUPPORT.md): one kind question and the code to pay on the phone; then the flame of the photo lights the place, «نوّرتنا», and the person's own code. Nothing is promised and
- * no extra is named: support is freely given (the owner, 27 Dec). It opens from its one quiet row in the settings
- * and never by itself. While it is on the screen it asks the site whether the payment came; closed, nothing is asked. No price is written here: the phone's page says it.
+ * no extra is named: support is freely given (the owner, 27 Dec). It opens from its one quiet row in the settings,
+ * and after every fifth finished game (askNow) until the person supports. While it is on the screen it asks the site whether the payment came; closed, nothing is asked. No price is written here: the phone's page says it.
  */
 public class SupportActivity extends Activity {
     private static final int WHITE = 0xFFF7F4EE, INK = 0xFF16140F, SOFT = 0xCCFFFFFF, GOLD = 0xFFF7D894, GLASS = 0x33FFFFFF;
@@ -39,6 +39,19 @@ public class SupportActivity extends Activity {
     static boolean supporter(Context c) { return Support.on() && !code(c).isEmpty(); }
     /** our store's own line is not shown to somebody who supported; nobody is told so, it is no reason to pay */
     static boolean quiet(Context c) { return supporter(c); }
+    /** a game was played to its end (GameActivity.play): counted on this TV alone, and only until the person supports */
+    static void gameEnded(Context c) {
+        if (!Support.on() || supporter(c)) return;
+        long now = System.currentTimeMillis();
+        kept(c).edit().putInt("games", Support.games(kept(c).getInt("games", 0), kept(c).getLong("gameAt", 0), now)).putLong("gameAt", now).apply();
+    }
+    /** true once after every five games: the games' page then opens the question. It counts as asked at once, so it never comes twice */
+    static boolean askNow(Context c) {
+        if (!Support.on() || supporter(c) || !Support.due(kept(c).getInt("games", 0))) return false;
+        kept(c).edit().putInt("games", 0).apply();
+        c.startActivity(new android.content.Intent(c, SupportActivity.class).putExtra("game", true));
+        return true;
+    }
     private static String mine(Context c, String key) {
         String v = kept(c).getString(key, "");
         if (v.isEmpty()) { v = Support.random(); kept(c).edit().putString(key, v).apply(); }
@@ -85,12 +98,15 @@ public class SupportActivity extends Activity {
         page.put(words(S.t("هو مجاني لك كامل، وبيبقى كذا."), 42, 0xE0FFFFFF, medium, Gravity.START), 130, 500, 990, 68);
         page.put(words(S.t("ولو ودك تدعمه، حيّاك الله."), 42, 0xE0FFFFFF, medium, Gravity.START), 130, 568, 990, 68);
         TextView have = button(S.t("عندي كود"), this::type);
-        page.put(have, 130, 690, 300, 84);
+        final boolean game = getIntent().getBooleanExtra("game", false);
+        TextView on = game ? button(S.t("كمّل اللعب"), this::finish) : null;   // after a game: OK or Back, and the person plays on
+        if (game) page.put(on, 130, 690, 300, 84);
+        page.put(have, game ? 450 : 130, 690, 300, 84);
         page.put(plain(0xFFFFFFFF, 44), 1310, 270, 460, 504);
         final QrCode q = QrCode.encode(Support.link(number));
         page.put(AdKit.qr(this, q.size, q::dark, INK), 1340, 300, 400, 400);
         note = page.put(words(S.t("صوّره بجوالك"), 29, INK, medium, Gravity.CENTER), 1330, 706, 420, 52);
-        have.requestFocus();
+        (game ? on : have).requestFocus();
         if (front) again();
     }
 
@@ -100,7 +116,7 @@ public class SupportActivity extends Activity {
         in.setHint("XXXX-XXXX"); in.setTextSize(TypedValue.COMPLEX_UNIT_PX, 40 * page.scale); in.setTextColor(INK); in.setHintTextColor(0x8016140F); in.setTypeface(medium); in.setGravity(Gravity.CENTER); in.setBackground(ground(WHITE, 28));
         in.setTextDirection(View.TEXT_DIRECTION_LTR);
         in.setOnEditorActionListener((v, a, e) -> { String c = Support.clean(in.getText().toString()); if (c.isEmpty()) say(S.t("الكود ثمانية حروف وأرقام")); else ask(c); return true; });
-        page.put(in, 460, 690, 480, 84); in.requestFocus();
+        page.put(in, 130, 790, 480, 84); in.requestFocus();
         ((android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).showSoftInput(in, 0);
     }
     private void say(String s) { if (note != null) note.setText(s); }
