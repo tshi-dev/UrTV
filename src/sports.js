@@ -1197,7 +1197,8 @@ function fsFit(root){
     const big = x.parentElement.classList.contains('fst'), row = x.closest('.fsr,.fsw'), max = big ? 2.5 * parseFloat(getComputedStyle(x).fontSize) : row.clientHeight;
     x.style.fontSize = '';
     const at = parseFloat(getComputedStyle(x).fontSize);
-    [1, .9, .8, .72, .64, .56, .5].some(k => { x.style.fontSize = at * k + 'px'; return x.scrollWidth <= x.clientWidth + 1 && x.scrollHeight <= max && (k < .8 || big || x.scrollHeight < at * k * 1.9); });
+    [1, .9, .8, .72, .64, .56, .5].some(k => { x.style.fontSize = at * k + 'px'; const tall = x.scrollHeight - .3 * at * k;   // without the room for the dots (R-1205)
+      return x.scrollWidth <= x.clientWidth + 1 && tall <= max && (k < .8 || big || tall < at * k * 1.9); });
   });
   const m = root.querySelector('#fs-mt'), two = [...m.querySelectorAll('.fst .nm')];   // the two names one height, so the two crests stand level
   two.forEach(x => { x.style.minHeight = ''; });
