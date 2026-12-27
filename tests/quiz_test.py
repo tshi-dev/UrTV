@@ -103,8 +103,8 @@ check("the phone: the join page offers ع / EN (reloads with ?l=), answers carry
 check("server: a locked address gets a page or a 429 JSON, the body is read first, a busy or flooding connection is told 429, never cut silently",
       "LOCKED_PAGE" in srv and "reply(c, 429," in srv and "private static void drain(" in srv and "busy(s)" in srv)
 # ---- step 52
-check("drawing: the answer letters are drawn on the glyph's ink bounds (InkLetter: getTextBounds, baseline = box/2 - (top+bottom)/2), not centred by the font's line box",
-      "static final class InkLetter extends View" in act and "static float baseline(float boxH, int inkTop, int inkBottom) { return boxH / 2f - (inkTop + inkBottom) / 2f; }" in act
+check("drawing: the answer letters are drawn on the glyph's ink bounds (InkLetter: InkText.middle, measured in tests/letters_test.py), not centred by the font's line box",
+      "static final class InkLetter extends View" in act and "float[] at = InkText.middle(p, t, getWidth(), getHeight()); cv.drawText(t, at[0], at[1], p);" in act
       and "new QuizActivity.InkLetter(this, tab," in kit and "choice(letter(i)," in act)
 check("end: «ما فاز أحد هالمرة» when the best has 0, a tie for first is said; «الكل جاوب» when the question ended early; places are the shared ones (p.rank)",
       '!won ? n > 1 ? S.t("ما فاز أحد هالمرة")' in act and 'S.t("تعادل في المركز الأول")' in act and 'room.endedEarly ? S.t("الكل جاوب")' in act and "rank[i] = p.rank;" in act and "num(p.rank)" in act)

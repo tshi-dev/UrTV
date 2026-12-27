@@ -1151,7 +1151,7 @@ if(/[#&](widget|pageglass)=1(&|$)/.test(location.hash)) document.documentElement
   .fdot.l,.fbox.l{background:var(--flo)}
   .mpt .fdot,.mpt .fbox{width:.2rem;height:.2rem}
   .mpt .fbox.fbl{width:.38rem;height:.38rem;font-size:.26rem}
-  .fbox.fbl{display:inline-flex;align-items:center;justify-content:center;width:.32rem;height:.32rem;border-radius:.07rem;color:#fff;font-size:.24rem;font-weight:500}
+  .fbox.fbl{line-height:1;display:inline-flex;align-items:center;justify-content:center;width:.32rem;height:.32rem;border-radius:.07rem;color:#fff;font-size:.24rem;font-weight:500}
   .fbl.w{background:#1B7A4D}.fbl.d{background:#5A606A}.fbl.l{background:#B3261E}
   /* a club's quick view over the table's end; the table stays, its club bright and the others dim */
   #mp-qv{position:fixed;top:.36rem;bottom:.3rem;left:.96rem;width:8.2rem;padding:.44rem;border-radius:.32rem;background:var(--dlg);color:var(--fi);font-size:.28rem;overflow:hidden}
@@ -6872,7 +6872,7 @@ function formOf(id){
 const formMarks = f => { f = (Array.isArray(f) ? f : String(f || '').split('')).filter(x => 'wdl'.includes(x) && x).slice(0, 5);
   const say = fw(FB_W.fSay, f.map(x => FB_W.fWords.split('|')['wdl'.indexOf(x)]).join('، ')), st = CONFIG.formStyle;
   return f.length ? `<span class="fo" role="img" aria-label="${esc(say)}">${f.map(x => st === 'dots' ? `<i class="fdot ${x}"></i>` : st === 'boxes' ? `<i class="fbox ${x}"></i>`
-    : `<i class="fbox fbl ${x}">${FB_W.marks['wdl'.indexOf(x)]}</i>`).join('')}</span>` : '<span class="fo"></span>'; };
+    : `<i class="fbox fbl ${x}"><span>${FB_W.marks['wdl'.indexOf(x)]}</span></i>`).join('')}</span>` : '<span class="fo"></span>'; };
 // the league's full table: a group whose rows are the clubs, and its words «الكل», «مع المباريات الجارية» (while a game of it is live), «على أرضه»,
 // «خارج أرضه» (when each row has its home and away counts, hm / aw). o: {id, rows (the file's), zones, view, past, champ, champW, name}. The live table is
 // the file's rows plus each live game's score now (3/1/0, by points, goal difference, goals for, name, as the CI sorts); it writes nothing back

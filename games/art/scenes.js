@@ -2,9 +2,11 @@
    A game: c its colour, prop(what stands on the table, in a box of 240 x 190), people [who, x, y, width, expression] in the big scene. No people in the two Quran games. */
 import { at, cup, dallah, dates, lamp, sadu, stars, tile } from './things.js';
 const t = (s, x, y, z, f = '#fff') => `<text x="${x}" y="${y}" font-size="${z}" fill="${f}">${s}</text>`;
+/** one letter or sign alone in a box: (x, y) is the middle of the box, and the TV puts the middle of its ink there (R-1185) */
+const mid = (s, x, y, z, f = '#fff') => t(s, x, y, z, f).replace('<text', '<text mid="1"');
 const rot = (svg, a, x, y) => `<g transform="rotate(${a} ${x} ${y})">${svg}</g>`;
-const block = (s, x, y, c, a, w = 60, h = 76, z = 46, f = '#16140F') => rot(`<rect x="${x}" y="${y + 5}" width="${w}" height="${h}" rx="14" fill="#0003"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="${c}"/>` + t(s, x + w / 2, y + h / 2 + z * .33, z, f), a, x + w / 2, y + h / 2);
-const hex = (l, x, y, c, f) => `<path d="M${x} ${y - 42} ${x + 36} ${y - 21}V${y + 21}L${x} ${y + 42} ${x - 36} ${y + 21}V${y - 21}Z" fill="${c}"/>` + (l ? t(l, x, y + 14, 42, f) : '');
+const block = (s, x, y, c, a, w = 60, h = 76, z = 46, f = '#16140F') => rot(`<rect x="${x}" y="${y + 5}" width="${w}" height="${h}" rx="14" fill="#0003"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="${c}"/>` + mid(s, x + w / 2, y + h / 2, z, f), a, x + w / 2, y + h / 2);
+const hex = (l, x, y, c, f) => `<path d="M${x} ${y - 42} ${x + 36} ${y - 21}V${y + 21}L${x} ${y + 42} ${x - 36} ${y + 21}V${y - 21}Z" fill="${c}"/>` + (l ? mid(l, x, y, 42, f) : '');
 const bubble = (x, y, w, h, c, left) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="22" fill="${c}"/><path d="M${left ? x + 26 : x + w - 26} ${y + h - 6}V${y + h + 26}L${left ? x + 62 : x + w - 62} ${y + h - 6}Z" fill="${c}"/>`;
 const smile = (x, y, r, m) => at(`<circle cx="50" cy="50" r="48" fill="#FFD15C"/><path d="M84 18C100 44 92 88 50 98C96 100 112 48 84 18Z" fill="#E0A23A"/>` + m, x - r, y - r, r / 50);
 const node = (x, y, c) => `<rect x="${x}" y="${y + 4}" width="58" height="44" rx="12" fill="#0003"/><rect x="${x}" y="${y}" width="58" height="44" rx="12" fill="${c}"/>`;
@@ -14,7 +16,7 @@ const house = (x, y, w, h, c) => `<path d="M${x} ${y + h}V${y}H${x + 12}V${y - 1
 const PROPS = {
   quiz: '<path d="M144 2 56 112H112L90 188 194 74H130Z" fill="#FFD15C" stroke="#17140f" stroke-width="7" stroke-linejoin="round"/>',
   khanat: ['ح', 'ن', 'ج', 'ب', 'ا'].map((l, i) => block(l, 180 - i * 44, 50 + i % 2 * 24, ['#FFD15C', '#7BD88F', '#F2705A', '#5AA9F0', '#FBF8F1'][i], [8, -6, 5, -8, 6][i], 54, 74)).join(''),
-  'missing-word': '<rect x="14" y="26" width="212" height="142" rx="20" fill="#0003"/><rect x="14" y="20" width="212" height="142" rx="20" fill="#FBF8F1"/><path d="M118 56H204M36 56H92M172 92H204M60 128H204" stroke="#16140F" stroke-width="11" stroke-linecap="round" fill="none"/><rect x="36" y="72" width="118" height="40" rx="12" fill="#F2A93B" stroke="#16140F" stroke-width="4" stroke-dasharray="9 7"/>' + t('؟', 95, 106, 38, '#16140F'),
+  'missing-word': '<rect x="14" y="26" width="212" height="142" rx="20" fill="#0003"/><rect x="14" y="20" width="212" height="142" rx="20" fill="#FBF8F1"/><path d="M118 56H204M36 56H92M172 92H204M60 128H204" stroke="#16140F" stroke-width="11" stroke-linecap="round" fill="none"/><rect x="36" y="72" width="118" height="40" rx="12" fill="#F2A93B" stroke="#16140F" stroke-width="4" stroke-dasharray="9 7"/>' + mid('؟', 95, 92, 38, '#16140F'),
   'odd-one': '<path d="M72 190V92C72 26 168 26 168 92V190Z" fill="#17140f"/>' + t('؟', 120, 138, 92),
   charades: '<path d="M48 40Q118 62 188 40Q196 172 118 184Q40 172 48 40Z" fill="#FBF8F1"/><path d="M118 52V184Q196 172 188 40Q152 52 118 52Z" fill="#E9E1CF"/><path d="M70 90Q86 74 102 90M134 90Q150 74 166 90" stroke="#16140F" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M80 118H156Q150 158 118 158T80 118Z" fill="#C8372D"/><path d="M48 46Q18 60 12 96M188 46Q218 60 224 96" stroke="#FFD15C" stroke-width="7" stroke-linecap="round" fill="none"/>',
   'letter-hive': [['ك', 84, 56, '#FBF8F1', '#16140F'], ['م', 160, 56, '#1F7A5C'], ['ن', 46, 122, '#C8372D'], ['ر', 122, 122, '#FBF8F1', '#16140F'], ['س', 198, 122, '#1F7A5C']].map(h => hex(...h)).join(''),

@@ -142,9 +142,7 @@ final class AppArt {
             p.setColor(Monogram.ink(light));
             boolean named = Monogram.withName(w, h) && label != null && !label.trim().isEmpty();
             p.setTextSize(h * Monogram.LETTER);
-            Paint.FontMetrics fm = p.getFontMetrics();
-            float letterY = (named ? h * 0.44f : h / 2f) - (fm.ascent + fm.descent) / 2f;
-            cv.drawText(Monogram.letter(label), w / 2f, letterY, p);
+            InkText.draw(cv, Monogram.letter(label), w / 2f, named ? h * 0.44f : h / 2f, p);   // R-1186: by its ink
             if (named) {
                 Paint n = new Paint(p);
                 n.setColor(Monogram.sub(light));

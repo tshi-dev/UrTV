@@ -27,6 +27,7 @@ check("GlassStyle has no Android in it (it runs on a plain JVM here)", "import a
 
 # ---- no live blur, one small bitmap
 live = [str(p.relative_to(ROOT)) for p, s in java.items() if re.search(r"\bRenderEffect\b|setRenderEffect|ScriptIntrinsicBlur|RenderScript|BlurMaskFilter", s)
+        and not (p.name == "LetterHiveActivity.java" and s.count("BlurMaskFilter(") == 1 and "Canvas c = new Canvas(b);" in s.split("private Bitmap glow() {")[1].split("new android.graphics.BlurMaskFilter(")[0])   # R-1179: the chain's light, once into its small picture
         and p.name != "CouchClock.java"]   # 4.4 «كنبة»: the digits' soft shadow, drawn into the minute's one finished picture (checked below), never on a view
 clock = read(HOME / "CouchClock.java")
 stage = read(HOME / "CouchStage.java")

@@ -35,7 +35,7 @@ final class GameHowToView extends FrameLayout {
         LinearLayout.LayoutParams hp = wrap(); hp.topMargin = px(22); startCol.addView(tag(t("كيف تلعب")), hp);
         for (int i = 0; i < ct.steps.size(); i++) {
             LinearLayout step = new LinearLayout(c); step.setOrientation(LinearLayout.HORIZONTAL); step.setLayoutDirection(Dir.layout());
-            TextView n = a.centered(a.num(i + 1), 38 * k, GameLook.WHITE, true); n.setBackground(a.round(GameLook.WORD, 18)); n.setPadding(0, 0, 0, px(4));
+            TextView n = a.boxed(a.num(i + 1), 38 * k, GameLook.WHITE); n.setBackground(a.round(GameLook.WORD, 18)); n.setPadding(0, 0, 0, px(4));
             LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(px(60 * k), px(60 * k)); np.topMargin = px(4); step.addView(n, np);
             TextView s = label(t(ct.steps.get(i)), 36 * k, false); s.setLineSpacing(0, 1.25f); s.setIncludeFontPadding(true); s.setPadding(0, 0, 0, px(12));   // the second line keeps its dots: the line box is not cut under the glyphs
             step.setClipChildren(false); step.setClipToPadding(false);
