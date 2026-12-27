@@ -567,6 +567,7 @@ node tests/i18n_phone_test.mjs   # phone/index.en.html in a browser: left to rig
 python3 tests/quiz_test.py   # «الأسرع»: the room, the picking, the server and the bank on a plain JVM, and the TV side's pins
 node tests/quiz_phone.test.mjs   # «الأسرع»: the phone page at 360 px in a browser
 node tests/quiz_e2e.test.mjs   # «الأسرع»: two phones against the real room and server on the loopback
+node tests/quiz_crowd.test.mjs   # «الأسرع» with twelve real browsers at once, five of them from outside when the website's relay is beside this repo
 python3 tests/quran_questions_test.py   # R-1212: the questions of the surahs' order against the app's own list of them
 python3 tests/games_data_test.py   # the games' data: the forms, the limits, the bundled starters
 python3 tests/howto_test.py   # «طريقة اللعب»: the small «!» on a start screen and the panel behind it, the texts of the 19 games (rules on a plain JVM, the three places a text lives, the Android side by its source)
