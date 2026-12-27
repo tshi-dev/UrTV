@@ -116,7 +116,7 @@ public class EngineGameActivity extends PartyActivity {
             GameDef.Item it = eng.item(); boolean changed = false;
             if (it.t.equals("buzz")) {
                 if (eng.buzzer < 0) { int p = phones.room.firstReplied(); if (p >= 0 && eng.buzz(p, age)) { speaker(p); changed = true; } }   // the first press, not the first seat
-                if (age >= total && eng.buzzer < 0) { toReveal(); return; }
+                if (age >= total && eng.buzzer < 0 && !(age < total + 500 && phones.room.pressed())) { toReveal(); return; }
                 if (changed) redraw();
             } else {
                 for (int p = 0; p < eng.players; p++) {

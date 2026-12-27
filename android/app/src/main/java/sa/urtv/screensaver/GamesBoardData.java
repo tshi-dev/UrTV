@@ -34,6 +34,8 @@ public final class GamesBoardData {
      * the Arabic answer, «e» by the English one; a starter may embed more items in «q») and, when there, khanat.json for the category question's sample answers (animals, countries, cities).
      */
     public static HiveBank hive(byte[] quiz, byte[] index, byte[] khanat) { return hive(QuizBankCheck.parse(quiz), hiveIndex(index), samples(khanat)); }
+    /** the same with hive-near.json */
+    public static HiveBank hive(byte[] quiz, byte[] index, byte[] khanat, byte[] near) { return near(hive(quiz, index, khanat), near); }
 
     public static final int HIVE_BYTES = 250_000, KHANAT_BYTES = 200_000, ANSWERS_BYTES = 120_000, GUESSES_BYTES = 700_000;
     /** GameData's whole-file checks: the parsed file, or null */
@@ -64,6 +66,8 @@ public final class GamesBoardData {
         }
         for (QuizPick.Item it : items) {
             Character a = ar.get(it.id), e = en.get(it.id);
+            if (a != null && !HiveBank.starts(a, it.a[0])) a = letterOf(it.a[0], HiveBank.AR, a);   // a slip of the index («ألمانيا» under م): the answer's own letter
+            if (e != null && !HiveBank.starts(e, it.a[1])) e = letterOf(it.a[1], HiveBank.EN, e);
             if (a == null && e == null) continue;
             if (!bank.add(it.id, a == null ? 0 : a, e == null || !QuizPick.playable(it, true) ? 0 : e, it.diff, it.kids, it.cat, it.q, it.a, it.w)) return null;
         }
@@ -85,6 +89,22 @@ public final class GamesBoardData {
         }
         return bank;
     }
+
+    private static Character letterOf(String answer, String alphabet, Character was) {
+        for (int i = 0; i < alphabet.length(); i++) if (HiveBank.starts(alphabet.charAt(i), answer)) return alphabet.charAt(i);
+        return was;
+    }
+
+    /** the words for the wrong choices (assets/games/hive-near.json, of the app itself); a file that cannot be read changes nothing */
+    static HiveBank near(HiveBank bank, byte[] raw) {
+        Map<?, ?> m = object(raw, HIVE_BYTES);
+        if (bank == null || m == null || !(m.get("kind") instanceof Map) || !(m.get("words") instanceof Map) || !(m.get("own") instanceof Map)) return bank;
+        for (Map.Entry<?, ?> e : ((Map<?, ?>) m.get("kind")).entrySet()) bank.kind(String.valueOf(e.getKey()), String.valueOf(e.getValue()));
+        for (Map.Entry<?, ?> e : ((Map<?, ?>) m.get("words")).entrySet()) for (Object o : (List<?>) e.getValue()) bank.word(String.valueOf(e.getKey()), String.valueOf(((List<?>) o).get(0)), String.valueOf(((List<?>) o).get(1)));
+        for (Map.Entry<?, ?> e : ((Map<?, ?>) m.get("own")).entrySet()) bank.own(String.valueOf(e.getKey()), strings(((List<?>) e.getValue()).get(0)), strings(((List<?>) e.getValue()).get(1)));
+        return bank;
+    }
+    private static String[] strings(Object list) { List<String> v = new ArrayList<>(); for (Object o : (List<?>) list) v.add(String.valueOf(o)); return v.toArray(new String[0]); }
 
     private static boolean allowed(String s) {
         String low = s.toLowerCase(java.util.Locale.ROOT);

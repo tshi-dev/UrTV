@@ -61,10 +61,15 @@ final class RelayLink {
 
     /** the room is over: said to the relay, which cuts the phones and forgets it. Not on the caller's thread (a screen's). */
     void stop() {
+        final boolean up0 = up;
         running = false; up = false;
         final Socket s = socket; final Thread t = thread;
         Thread bye = new Thread(() -> {
-            if (s != null) { try { s.setSoTimeout(500); frame(s, 8, new byte[] {0x03, (byte) 0xE8}); } catch (IOException ignored) { } shut(s); }
+            if (s != null && up0) {   // the last word gets half a second: a line that is stuck in a write never holds the end back
+                Thread say = new Thread(() -> { try { frame(s, 8, new byte[] {0x03, (byte) 0xE8}); } catch (IOException ignored) { } }, "urtv-link-last");
+                say.setDaemon(true); say.start(); try { say.join(500); } catch (InterruptedException ignored) { }
+            }
+            shut(s);
             if (t != null) t.interrupt();
         }, "urtv-link-bye");
         bye.setDaemon(true); bye.start();
@@ -75,7 +80,7 @@ final class RelayLink {
         while (running) {
             Socket s = null;
             try {
-                s = connect(); socket = s;
+                s = connect();
                 if (!running) { shut(s); return; }
                 up = true; rest = 1000;
                 listen(s);
@@ -93,11 +98,12 @@ final class RelayLink {
         boolean tls = "wss".equals(relay.getScheme()); String host = relay.getHost(); int port = relay.getPort() > 0 ? relay.getPort() : tls ? 443 : 80;
         IOException last = new IOException("address");
         for (InetAddress a : InetAddress.getAllByName(host)) {
-            Socket s = new Socket();
+            if (!running) break;
+            Socket s = new Socket(); socket = s;   // stop() closes it while it still connects
             try {
                 s.connect(new InetSocketAddress(a, port), CONNECT_MS); s.setTcpNoDelay(true);
                 if (tls) s = Net.tls(s, host, port, CONNECT_MS); else s.setSoTimeout(CONNECT_MS);
-                hello(s, host);
+                socket = s; hello(s, host);
                 return s;
             } catch (IOException e) { last = e; shut(s); }
         }
@@ -128,9 +134,8 @@ final class RelayLink {
             }
             if (first < 0) throw new IOException("end");
             asked = false; s.setSoTimeout(CONNECT_MS);
-            int second = i.readUnsignedByte(), n = second & 127;
-            if (n == 126) n = i.readUnsignedShort();
-            if ((second & 128) != 0 || n == 127 || n > MAX || (first & 0x80) == 0) throw new IOException("frame");   // a relay never masks, and never sends one in pieces
+            int second = i.readUnsignedByte(), said = second & 127, n = said == 126 ? i.readUnsignedShort() : said;
+            if ((second & 128) != 0 || said == 127 || n > MAX || (first & 0x80) == 0) throw new IOException("frame");   // a relay never masks, and never sends one in pieces
             byte[] d = new byte[n]; i.readFully(d);
             int op = first & 15;
             if (op == 8) throw new IOException("closed");
