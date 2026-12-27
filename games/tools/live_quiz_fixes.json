@@ -1,0 +1,134 @@
+[
+  {
+    "id": "an-class-Q152",
+    "type": "quiz",
+    "category": "animals",
+    "difficulty": 1,
+    "age": "kids",
+    "question": {
+      "ar": "إلى أي مجموعة ينتمي السلمون؟",
+      "en": "Which group does the salmon belong to?"
+    },
+    "answer": {
+      "ar": "أسماك",
+      "en": "fish"
+    },
+    "wrong": [
+      {
+        "ar": "ثدييات",
+        "en": "mammals"
+      },
+      {
+        "ar": "طيور",
+        "en": "birds"
+      },
+      {
+        "ar": "زواحف",
+        "en": "reptiles"
+      }
+    ],
+    "verified": true,
+    "source": [
+      "https://www.britannica.com/animal/salmon"
+    ]
+  },
+  {
+    "id": "geo-cap-Q697",
+    "type": "quiz",
+    "category": "geography",
+    "difficulty": 3,
+    "age": "all",
+    "question": {
+      "ar": "في أي مقاطعة تقع مكاتب حكومة ناورو؟",
+      "en": "In which district are Nauru's government offices?"
+    },
+    "answer": {
+      "ar": "يارين",
+      "en": "Yaren"
+    },
+    "wrong": [
+      {
+        "ar": "هونيارا",
+        "en": "Honiara"
+      },
+      {
+        "ar": "جاكرتا",
+        "en": "Jakarta"
+      },
+      {
+        "ar": "بورت فيلا",
+        "en": "Port Vila"
+      }
+    ],
+    "verified": true,
+    "source": [
+      "https://unfccc.int/sites/default/files/resource/Final_Nauru_SNC_Report_revised.pdf#page=28"
+    ]
+  },
+  {
+    "id": "geo-lang-Q1032",
+    "type": "quiz",
+    "category": "geography",
+    "difficulty": 3,
+    "age": "all",
+    "question": {
+      "ar": "ما اللغة الوطنية للنيجر وفق ميثاق ٢٠٢٥؟",
+      "en": "What is Niger's national language under its 2025 charter?"
+    },
+    "answer": {
+      "ar": "الهوسا",
+      "en": "Hausa"
+    },
+    "wrong": [
+      {
+        "ar": "التايلندية",
+        "en": "Thai"
+      },
+      {
+        "ar": "الأذرية",
+        "en": "Azerbaijani"
+      },
+      {
+        "ar": "الأوزبكية",
+        "en": "Uzbek"
+      }
+    ],
+    "verified": true,
+    "source": [
+      "https://www.scpynl.org/documents/niger-charte-refondation-2025.pdf#page=3"
+    ]
+  },
+  {
+    "id": "geo-rev-Q697",
+    "type": "quiz",
+    "category": "geography",
+    "difficulty": 3,
+    "age": "all",
+    "question": {
+      "ar": "مقاطعة يارين التي تضم مكاتب الحكومة تقع في أي دولة؟",
+      "en": "Which country has its government offices in Yaren District?"
+    },
+    "answer": {
+      "ar": "ناورو",
+      "en": "Nauru"
+    },
+    "wrong": [
+      {
+        "ar": "سلطنة عمان",
+        "en": "Oman"
+      },
+      {
+        "ar": "غواتيمالا",
+        "en": "Guatemala"
+      },
+      {
+        "ar": "الأوروغواي",
+        "en": "Uruguay"
+      }
+    ],
+    "verified": true,
+    "source": [
+      "https://unfccc.int/sites/default/files/resource/Final_Nauru_SNC_Report_revised.pdf#page=28"
+    ]
+  }
+]

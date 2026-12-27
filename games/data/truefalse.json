@@ -975,7 +975,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "عاصمة مالطا هي البلد.",
+"ar": "عاصمة مالطا هي فاليتا.",
 "en": "The capital of Malta is Valletta."
 },
 "answer": true,
@@ -1196,8 +1196,8 @@
 "difficulty": 1,
 "age": "kids",
 "question": {
-"ar": "عاصمة الولايات المتحدة هي البلد.",
-"en": "The capital of United States is Valletta."
+"ar": "عاصمة الولايات المتحدة هي فاليتا.",
+"en": "The capital of the United States is Valletta."
 },
 "answer": false,
 "source": [

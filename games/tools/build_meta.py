@@ -50,7 +50,10 @@ def named(table, key, where):
     return {"ar": table[key][0], "en": table[key][1]}
 
 def build(g, out):
-    bank = compact(load(f"{g}/data/quiz.json"))
+    items = load(f"{g}/data/quiz.json")
+    legacy = load(os.path.join(os.path.dirname(__file__), "live_quiz_fixes.json"))
+    existing = {item["id"] for item in items}
+    bank = compact(items + [item for item in legacy if item["id"] not in existing], tags=True)
     ids = [x["i"] for x in bank]
     by = collections.defaultdict(lambda: [0, 0, 0]); kids = collections.Counter(); tp = collections.defaultdict(collections.Counter)
     for x in bank:
@@ -83,7 +86,7 @@ def build(g, out):
         "variants": []}
     os.makedirs(out, exist_ok=True)
     open(f"{out}/meta.json", "w", encoding="utf-8").write(dumps(meta))
-    open(f"{out}/quiz-v2.json", "w", encoding="utf-8").write(dumps({"v": 2, "items": compact(load(f"{g}/data/quiz.json"), tags=True)}))
+    open(f"{out}/quiz-v2.json", "w", encoding="utf-8").write(dumps({"v": 2, "items": bank}))
     print("meta.json", os.path.getsize(f"{out}/meta.json"), "bytes;", "quiz-v2.json", os.path.getsize(f"{out}/quiz-v2.json"), "bytes;", len(bank), "items")
 
 def verify(out):

@@ -11,12 +11,20 @@ SAID, VERSE, FIRST, LYRICS, WROTE = range(5)
 def bare(s): return re.sub("[أإآٱ]", "ا", re.sub(r"[ً-ْٰـ]", "", s)).replace("ة", "ه").replace("ى", "ي")
 def ident(q): return hashlib.sha256(" ".join(re.findall(r"\w+", bare(q))).encode()).hexdigest()[:8]
 def ask(x):
+
     if x["k"] == "proverb": return FIRST
     if x["k"] == "saudi" and re.search("كلمات (الأغنية|النشيد)|أغنية|أغاني|الغنائية", x["about"]): return LYRICS   # the singer is not the answer
     if x["k"] == "poem" or " / " in x["q"]: return VERSE
     if x["k"] == "world" and re.search("رواية|رواياته|كتابه|مسرحية|كتبها|مقدمته", x["about"]): return WROTE
     return SAID
-def rows(items): return [[ident(x["q"]), KINDS[x["k"]], ask(x), x["q"].strip(), x["a"].strip(), *(w.strip() for w in x["w"]), x["about"].strip()] for x in items]
+def reviewed_about(item):
+    about = item["about"].strip()
+    if ident(item["q"]) == "752ee0df":
+        return about.replace("مطلع قصيدته", "من قصيدته")
+    return about
+
+
+def rows(items): return [[ident(x["q"]), KINDS[x["k"]], ask(x), x["q"].strip(), x["a"].strip(), *(w.strip() for w in x["w"]), reviewed_about(x)] for x in items]
 def problems(items):
     bad, seen = [], set()
     for n, x in enumerate(items):

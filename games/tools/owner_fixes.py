@@ -3,6 +3,7 @@ applied to the built data so a rebuild cannot undo them. build_all.py calls it l
    python3 -I games/tools/owner_fixes.py [GAMES_DIR]      apply in place (idempotent)
 Every changed fact carries its source here."""
 import json, os, re, sys
+from question_fixes import fix_quiz_item, fix_truefalse_item
 
 # 4. No Palestine and no Israel in any game or quiz (the owner); games/check.py BANNED holds every spelling.
 # 5. The quiz: items whose answer is not settled are removed ...
@@ -53,7 +54,9 @@ ODD_ONE_ADD = {   # so each topic keeps its 20 words (games/check_words.py)
     "family": [("حفيدة", "granddaughter", 2), ("زوج", "husband", 2), ("زوجة", "wife", 2), ("ابن الخال", "cousin (maternal)", 3),
                ("بنت العم", "cousin (paternal)", 3)],
     "farm": [("جاموس", "buffalo", 3), ("تيس", "billy goat", 3)]}
-GLOSS = {"بلبل": "bulbul", "نسر": "vulture", "نقانق": "sausages", "صرصور": "cockroach", "برج المملكة": "Kingdom Centre"}
+CHARADE_GROUPS = dict.fromkeys(("حرباء", "سحلية", "ضب", "فأر", "ضفدع"), "wild")
+ODD_ONE_REPLACE = {'sea': {'تمساح': ('شفنين', 'ray'), 'ضفدع': ('إسفنج بحري', 'sea sponge')}, 'insects': {'حرباء': ('عثة', 'moth'), 'سحلية': ('نمل أبيض', 'termite'), 'فأر': ('برغوث', 'flea'), 'ضب': ('قملة', 'louse')}, 'weather': {'مظلة': ('مطر', 'rain'), 'معطف': ('ثلج', 'snow'), 'مكيف': ('صقيع', 'frost'), 'جمر': ('برق', 'lightning')}, 'school': {'مدرسة': ('آلة حاسبة', 'calculator'), 'مكتبة': ('قلم تلوين', 'coloured pencil')}, 'toys': {'مصاصة': ('يويو', 'yo-yo'), 'خيمة': ('دوامة', 'spinning top')}, 'saudi_cities': {'نيوم': ('القطيف', 'Qatif')}}
+GLOSS = {"نمر": "tiger", "ظبي": "antelope", "بلبل": "bulbul", "نسر": "vulture", "نقانق": "sausages", "صرصور": "cockroach", "برج المملكة": "Kingdom Centre"}
 WORD5_DROP = {"مشرحة", "مشيمة", "طاغية", "إهانة", "أمركة", "مسكون", "تخدير"}
 WORD5_HARD = {"زغاية", "ساجور", "تناضح", "كناشة", "مشاية", "ملحون", "مرسين", "مقروض"}
 SAYING = {"اسأل مجرب ولا تسأل": ("طبيبا", "حكيما")}
@@ -108,7 +111,7 @@ def fix_quiz(items):
             m = re.match("إلى أي مجموعة ينتمي حيوان (.+)؟$", it["question"]["ar"])
             if m:
                 it["question"]["ar"] = f"إلى أي مجموعة من الحيوانات ينتمي {elem(m.group(1))}؟"
-        out.append(it)
+        out.append(fix_quiz_item(it))
     return out
 
 
@@ -129,6 +132,8 @@ def apply(g):
     p = os.path.join(g, "data", "quiz.json")
     quiz = fix_quiz(load(p))
     save(p, quiz, 0)
+    p = os.path.join(g, "data", "truefalse.json")
+    save(p, [fix_truefalse_item(item) for item in load(p)])
     ids = {x["id"] for x in quiz}
     p = os.path.join(g, "letter-hive", "index.json")
     hive = load(p)
@@ -141,6 +146,11 @@ def apply(g):
         for s in kh["samples"].get(L, {}).get(box, []):
             if s["ar"] == old:
                 s["ar"], s["en"] = ar, en
+    for boxes in kh["samples"].values():
+        for samples in boxes.values():
+            for sample in samples:
+                if sample["ar"] in ("نمر", "ظبي", "صرصور", "نقانق"):
+                    sample["en"] = GLOSS[sample["ar"]]
     save(p, kh, 1)
     p = os.path.join(g, "odd-one", "topics.json")
     oo = load(p)
@@ -149,11 +159,15 @@ def apply(g):
         have = {w["ar"] for w in t["words"]}
         t["words"] += [{"ar": ar, "en": en, "difficulty": d, "source": "curated"} for ar, en, d in ODD_ONE_ADD.get(t["id"], []) if ar not in have]
         for w in t["words"]:
+            replacement = ODD_ONE_REPLACE.get(t["id"], {}).get(w["ar"])
+            if replacement:
+                w["ar"], w["en"] = replacement
             w["en"] = GLOSS.get(w["ar"], w["en"])
     save(p, oo, 1)
     p = os.path.join(g, "charades", "words.json")
     ch = load(p)
     for w in ch:
+        w["category"] = CHARADE_GROUPS.get(w["ar"], w["category"])
         w["en"] = GLOSS.get(w["ar"], w["en"])
     save(p, ch, 1)
     p = os.path.join(g, "word5", "answers.json")
