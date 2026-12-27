@@ -51,8 +51,12 @@ try {
     assert.equal((await phone.send(key)).e, 'no');
     await tv('grant');
     assert.ok((await phone.send({ state: true })).parent);
-    ws.close();
+    const cut = ws;
+    cut.close();
     await until(() => state.state === 'off');
+    await until(() => ws !== cut && state.state === 'on');
+    console.log('PASS a broken line comes back by itself');
+    phone.stop();
     phone = client(url, '', store);
     await phone.start(s => { state = s; });
     await until(() => state.state === 'on');
@@ -86,7 +90,9 @@ try {
     await tv('disconnect');
     await until(() => state.state === 'off');
     assert.equal((await phone.send({ stop: true, wait: true })).e, 'no');
-    assert.ok((await phone.send({ kids: true, wait: true })).queued);
+    ws.close();
+    await until(() => state.state === 'off');
+    assert.ok((await phone.send({ kids: true, wait: true })).queued); // the line is opened again first
     const replay = last.slice();
     await tv('connect');
     await until(() => state.state === 'on');
@@ -105,7 +111,7 @@ try {
     ws.send(last);
     await wait(250);
     assert.equal(replies, before);
-    ws.close();
+    phone.stop();
     console.log('PASS loopback expired wish refused, valid wish delivered, removed phone silent');
   }
 } finally { children.forEach(p => p.kill()); rmSync(dir, { recursive: true, force: true }); }
