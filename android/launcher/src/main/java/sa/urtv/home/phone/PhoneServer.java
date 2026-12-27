@@ -19,7 +19,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
 
 /**
- * A small HTTP/1.1 server on a plain ServerSocket: one request per connection, bounded everywhere (a line, the headers, the body, the time a
+ * A small HTTP/1.1 server on a plain ServerSocket: bounded reuse for remote presses, limits everywhere (a line, the headers, the body, the time a
  * client may take, the connections at once). It only parses; what a request means is the Handler's business (PhoneApi). The socket comes from
  * a Binder, and the Binder is only asked when the owner turns the feature on: this file and DefaultBinder hold the only `new ServerSocket`.
  */
@@ -85,10 +85,13 @@ public final class PhoneServer {
     private final ServerSocket socket;
     private final Handler handler;
     private final Predicate<InetAddress> clientOk;
-    private final ThreadPoolExecutor pool = new ThreadPoolExecutor(2, 6, 10, TimeUnit.SECONDS, new ArrayBlockingQueue<Runnable>(8));
+    private final ThreadPoolExecutor pool = new ThreadPoolExecutor(6, 6, 10, TimeUnit.SECONDS, new ArrayBlockingQueue<Runnable>(8));
+    // At most four connections wait between presses. Leave two workers for new requests.
+    private final java.util.Set<Socket> persistent = new java.util.HashSet<>();
     private volatile boolean closed;
 
     public PhoneServer(ServerSocket socket, Handler handler, Predicate<InetAddress> clientOk) {
+        pool.allowCoreThreadTimeOut(true);
         this.socket = socket;
         this.handler = handler;
         this.clientOk = clientOk;
@@ -105,6 +108,9 @@ public final class PhoneServer {
     public void close() {
         closed = true;
         try { socket.close(); } catch (IOException ignored) { }
+        synchronized (persistent) {
+            for (Socket s : persistent) quiet(s);
+        }
         pool.shutdown();
     }
 
@@ -129,24 +135,45 @@ public final class PhoneServer {
         try { s.close(); } catch (IOException ignored) { }
     }
 
+    private boolean reuse(Socket s, Request req) {
+        if (!"keep-alive".equalsIgnoreCase(req.header("connection"))
+                || !("/api/key".equals(req.path) || "/linked".equals(req.path))) return false;
+        synchronized (persistent) {
+            if (closed || persistent.size() >= 4 && !persistent.contains(s)) return false;
+            persistent.add(s);
+            return true;
+        }
+    }
+
     private void serve(Socket s) {
         try {
             s.setSoTimeout(READ_TIMEOUT_MS);
-            Response r;
-            try {
-                Request req = read(s);
-                java.util.function.Consumer<String> log = LOG;
-                if (req != null && log != null && LOG_GATE.due(req.method + " " + RequestLog.path(req.path), System.currentTimeMillis())) log.accept(RequestLog.line(req.method, req.path, req.header("user-agent")));
-                r = req == null ? null : handler.handle(req);
-            } catch (BadRequest e) {
-                r = new Response(e.status, "text/plain; charset=utf-8", new byte[0]);
-            } catch (RuntimeException e) {
-                r = new Response(500, "text/plain; charset=utf-8", new byte[0]);
+            s.setTcpNoDelay(true);
+            // Read-ahead belongs to this connection, even when the next request arrived with the body.
+            InputStream in = new java.io.BufferedInputStream(s.getInputStream(), 1024);
+            for (int n = 1; !closed && n <= 100; n++) {
+                Response r;
+                boolean keep = false;
+                try {
+                    Request req = read(s, in);
+                    if (req == null || closed) return;
+                    java.util.function.Consumer<String> log = LOG;
+                    if (log != null && !"/linked".equals(req.path) && LOG_GATE.due(req.method + " " + RequestLog.path(req.path), System.currentTimeMillis())) log.accept(RequestLog.line(req.method, req.path, req.header("user-agent")));
+                    r = handler.handle(req);
+                    if (r == null) return;
+                    keep = n < 100 && r.status == 200 && reuse(s, req);
+                } catch (BadRequest e) {
+                    r = new Response(e.status, "text/plain; charset=utf-8", new byte[0]);
+                } catch (RuntimeException e) {
+                    r = new Response(500, "text/plain; charset=utf-8", new byte[0]);
+                }
+                write(s.getOutputStream(), r, keep);
+                if (!keep) return;
             }
-            if (r != null) write(s.getOutputStream(), r);
         } catch (IOException ignored) {
             // a client that went away or was too slow
         } finally {
+            synchronized (persistent) { persistent.remove(s); }
             quiet(s);
         }
     }
@@ -163,7 +190,12 @@ public final class PhoneServer {
             int c = in.read();
             if (c < 0) return b.size() == 0 ? null : fail(400);
             if (c == '\n') break;
-            if (c != '\r') b.write(c);
+            if (c == '\r') {
+                if (in.read() != '\n') fail(400);
+                break;
+            }
+            if (c == 0) fail(400);
+            b.write(c);
             if (b.size() > MAX_LINE) fail(431);
         }
         return new String(b.toByteArray(), StandardCharsets.ISO_8859_1);
@@ -171,13 +203,12 @@ public final class PhoneServer {
 
     private static String fail(int status) throws BadRequest { throw new BadRequest(status); }
 
-    private Request read(Socket s) throws IOException, BadRequest {
-        InputStream in = new java.io.BufferedInputStream(s.getInputStream(), 1024);
+    private Request read(Socket s, InputStream in) throws IOException, BadRequest {
         long deadline = System.nanoTime() + TOTAL_MS * 1_000_000L;
         String first = line(in, deadline);
         if (first == null) return null;
         String[] p = first.split(" ", -1);
-        if (p.length != 3 || !p[2].startsWith("HTTP/1.")) fail(400);
+        if (p.length != 3 || !p[2].equals("HTTP/1.0") && !p[2].equals("HTTP/1.1")) fail(400);
         if (!p[0].equals("GET") && !p[0].equals("POST")) fail(405);
         String target = p[1];
         if (!target.startsWith("/") || target.length() > 200 || target.contains("?") || target.contains("\\")) fail(404);
@@ -240,10 +271,10 @@ public final class PhoneServer {
         }
     }
 
-    private static void write(OutputStream out, Response r) throws IOException {
+    private static void write(OutputStream out, Response r, boolean keep) throws IOException {
         StringBuilder h = new StringBuilder("HTTP/1.1 " + r.status + " " + reason(r.status) + "\r\n");
         for (Map.Entry<String, String> e : r.headers.entrySet()) h.append(e.getKey()).append(": ").append(e.getValue()).append("\r\n");
-        h.append("Content-Length: ").append(r.body.length).append("\r\nConnection: close\r\n\r\n");
+        h.append("Content-Length: ").append(r.body.length).append("\r\nConnection: ").append(keep ? "keep-alive" : "close").append("\r\n\r\n");
         out.write(h.toString().getBytes(StandardCharsets.ISO_8859_1));
         out.write(r.body);
         out.flush();

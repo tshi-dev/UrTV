@@ -222,6 +222,25 @@ public final class PhoneRun {
 
     // ---------------------------------------------------------------- tests
 
+    static void keepAlive() throws IOException {
+        Env e = started();
+        String session = pair(e);
+        String body = "{\"key\":\"left\"}";
+        String order = "POST /api/key HTTP/1.1\r\nHost: " + e.origin.substring(7) + "\r\nOrigin: " + e.origin
+                + "\r\nCookie: urtv=" + session + "\r\nX-UrTV-Session: " + session
+                + "\r\nContent-Type: application/json\r\nConnection: keep-alive\r\nContent-Length: " + body.length() + "\r\n\r\n" + body;
+        // Pipeline the next order to exercise buffered input. The third has a bad origin and ends the stream.
+        Reply r = raw(e.port, (order + order + order.replace("Origin: " + e.origin, "Origin: null") + order).getBytes(StandardCharsets.US_ASCII));
+        check("two presses on one connection, each authenticated, a bad origin closes it before a fourth press",
+                r.status == 200 && r.head.contains("Connection: keep-alive") && r.body.contains("HTTP/1.1 200 OK")
+                && r.body.contains("HTTP/1.1 403 Forbidden") && r.body.contains("Connection: close") && e.actions.calls.size() == 2, "");
+        Reply close = raw(e.port, (order.replace("keep-alive", "close") + order).getBytes(StandardCharsets.US_ASCII));
+        check("Connection close ignores a pipelined second press", close.status == 200 && close.head.contains("Connection: close") && e.actions.calls.size() == 3, "");
+        Reply malformed = raw(e.port, (order + order.replace("Content-Length:", "Transfer-Encoding: chunked\r\nContent-Length:") + order).getBytes(StandardCharsets.US_ASCII));
+        check("ambiguous framing on a reused stream closes it", malformed.body.contains("HTTP/1.1 400 Bad Request") && e.actions.calls.size() == 4, "");
+        e.ctl.stop("owner");
+    }
+
     public static void main(String[] args) throws Exception {
         pairing();
         pairingLocales();
@@ -233,6 +252,7 @@ public final class PhoneRun {
         qr();
         off();
         http();
+        keepAlive();
         controller();
         remoteV2();
         portfolio();
