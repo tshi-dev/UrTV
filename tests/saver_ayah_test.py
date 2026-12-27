@@ -26,7 +26,7 @@ row = st[st.index('row("إظهار الآية والحديث"'):]
 check("the row: one press turns it round and draws the row again", "prefs.setSaverAyah(!prefs.saverAyah()); render();" in row[:400])
 check("the row: stands with the screensaver's rows, found by three other words", '"إظهار الآية والحديث"' in hub and re.search(r'\{"إظهار الآية والحديث", SAVER\}', hub) and all(w in hub for w in ("قرآن", "حديث")))
 check("the agent: only on or off, checked before anything is saved", re.search(r'\{"occasion", occasion\}, \{"ayah", ayah\}', receiver) and receiver.index('{"ayah", ayah}') < receiver.index('if (ayah != null) p.setSaverAyah("on".equals(ayah));') and "\\nayah: " in receiver)
-check("saver.sh: ayah on|off", re.search(r"\bayah\) set1 ayah", sh))
+check("saver.sh: ayah on|off", re.search(r"\bayah\)\s+set1 ayah ", sh))
 check("the backup carries it", '"saverAyah"' in rule or "saverAyah" in rule)
 check("both languages", "إظهار الآية والحديث\t" in read("i18n/en/saver.tsv"))
 check("the docs", "### إظهار الآية والحديث" in read("docs/FEATURES.md") and "saver.sh ayah off" in read("docs/SETTINGS.md"))
