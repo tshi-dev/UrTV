@@ -1073,6 +1073,7 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() { prefs.setUpdateBell(!prefs.updateBell()); render(); } });
         row("تطبيقات في الشريط", Prefs.favBarLabel(prefs.favBar()), R.drawable.ic_star,
             new Runnable() { public void run() { pickFavBar(); } });
+        row("ترتيب التطبيقات", "المفضلة، أو كل التطبيقات", R.drawable.ic_star, new Runnable() { public void run() { openGroup("ترتيب التطبيقات"); } });
         row("ترتيب المفضلة", "قائمة ترتّب فيها المفضلة بالأسهم", R.drawable.ic_star,
             new Runnable() { public void run() { openDockSettings(); } });
         // 4.3 «تطبيقات مقترحة»: SmartTube, TV Bro and VLC, each with why and its install (the home app's screen)
@@ -1100,6 +1101,7 @@ public class SettingsActivity extends Activity {
         row("ترتيب كل التطبيقات", "تحريكها وإخفاؤها وإرجاع المخفية، أو الرجوع للترتيب الأصلي", R.drawable.ic_star,
             new Runnable() { public void run() { pickAppsOrder(); } });
         // 4.4 beta 4: the row the hide message names (the findability review: it did not exist; the way was five screens deep)
+        row("إظهار التطبيقات وإخفاؤها", "التطبيقات المخفية، وتعديل المفضلة", R.drawable.ic_star, new Runnable() { public void run() { openGroup("إظهار التطبيقات وإخفاؤها"); } });
         row("التطبيقات المخفية", "أرجع تطبيقًا أخفيته", R.drawable.ic_star,
             new Runnable() { public void run() { openAppsOrder(false, true); } });
         // what an app's options box does (a long OK or Menu on the app, docs/UX-REVIEW.md) is here too: move, hide and the favourites
