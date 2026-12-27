@@ -72,8 +72,8 @@ for st in STYLES:
           cats.get(st) and all(p == "null" for p in cats[st].values()), cats.get(st))
     lost = [k for k, (c, p, r) in rows[st].items() if c == "MISSING"]
     check(f"«{st}»: every row the audit found is still a row of the settings (139, none lost by the new tree)", not lost, lost)
-    # 4.4: «شاشة التوقف» has no button: it is a door of «شاشتك», and each of its rows must be named in that room's table (screen_rooms_test.py walks to every one)
-    door = lambda k, c: c == "saver" and "look" in cats[st] and re.search(r'["|]' + re.escape(k) + r'["|]', ROOMS)
+    # 4.4: «شاشة التوقف» and «صوري والخلفيات» have no button: they are inside «شاشتك», and each of their rows must be named in that room's table (screen_rooms_test.py walks to every one)
+    door = lambda k, c: c in ("saver", "photos") and "look" in cats[st] and re.search(r'["|]' + re.escape(k) + r'["|]', ROOMS)
     deep = [k for k, (c, p, r) in rows[st].items() if c != "MISSING" and (p != "null" or c not in cats[st] and not door(k, c))]
     check(f"«{st}»: each sits in a section of the first screen (section ← row ← its picker, three steps at most) or in a room of «شاشتك»", not deep, deep)
     unplaced = [k for k, (c, p, r) in rows[st].items() if c not in ("MISSING", "search") and r < 0]

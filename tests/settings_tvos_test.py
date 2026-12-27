@@ -56,8 +56,8 @@ rows = re.findall(r'new Row\((\S+?), "((?:[^"])*)", SettingsHub\.(\w+), "[^"]*",
 hubjava = read(APP / "SettingsHub.java")
 check("the approved ten rows in their order and groups, then the three the picture has no place for", [r[1] for r in rows] == ["الوضع البسيط", "شاشتك", "البطاقات", "صوري والخلفيات", "الصلاة والأذان", "المباريات والأسواق",
       "التطبيقات", "العائلة والجوال", "الريموت والأزرار", "اللغة والموقع", "شاشة التوقف", "حول والتحديث", "بحث في الإعدادات"] and [i for i, r in enumerate(rows) if r[3] == "true"] == [1, 4, 7, 10], rows)   # 4.4 the owner: «الوضع البسيط» is the first row of the settings, in a group of its own
-check("4.4: «شاشة التوقف» is a door of «شاشتك»: its row here is left out while that page can be shown, and the row after it begins the group",
-      "if (!noRooms && SettingsHub.SAVER.equals(r.key)) { inside = true; continue; }" in hub and "boolean group = r.group || inside;" in hub and "group && !cards.isEmpty()" in hub)
+check("4.4: «شاشة التوقف» and «صوري والخلفيات» are inside «شاشتك»: their rows here are left out while that page can be shown, and the row after it begins the group",
+      "if (!noRooms && SettingsHub.door(r.key)) { inside |= r.group; continue; }" in hub and "boolean group = r.group || inside;" in hub and "group && !cards.isEmpty()" in hub)
 order = set(re.findall(r"^        \{([A-Z]+),", cut(hubjava, "ORDER = {", "\n    };"), re.M))
 check("every section of the settings has a way in", len(order) >= 8 and order <= {r[2] for r in rows}, order - {r[2] for r in rows})
 check("beside a row: one title and two short lines, each at most 45 letters", all(0 < len(x) <= 45 for r in rows for x in r[5:]), [x for r in rows for x in r[5:] if len(x) > 45])

@@ -31,10 +31,10 @@ walk = next(x for x in lines if x[0] == "walk")
 check("two rooms of six rows, in the order and with the names the owner approved",
       [r[2] for r in rows if r[0] == "home"] == ["الشكل", "الخلفية", "الساعة", "البطاقات", "التطبيقات", "الألوان"]
       and [r[2] for r in rows if r[0] == "saver"] == ["التصميم", "الصور", "الساعة", "الآية والحديث", "حول الساعة", "متى تبدأ"], [r[2] for r in rows])
-theirs = {k: v for k, v in find.items() if v[0] in ("look", "saver")}
-check("no old row was lost: every row of the look's and the screensaver's sections has its place in a room", len(theirs) >= 50 and all(v[1] != "-" for v in theirs.values()),
+theirs = {k: v for k, v in find.items() if v[0] in ("look", "saver", "photos")}
+check("no old row was lost: every row of the look's, the screensaver's and the photos' sections has its place in a room", len(theirs) >= 65 and all(v[1] != "-" for v in theirs.values()),
       [k for k, v in theirs.items() if v[1] == "-"])
-check("a row of a section is found in that section's own room (a search, an old link)", all(v[1].startswith("saver/" if v[0] == "saver" else "home/") for k, v in theirs.items() if k not in ("تعتيم الليل",)),
+check("a row of a section is found in that section's own room (a search, an old link)", all(v[1].startswith("saver/" if v[0] == "saver" else "home/") for k, v in theirs.items() if v[0] != "photos" and k not in ("تعتيم الليل",)),
       [(k, v) for k, v in theirs.items() if not v[1].startswith("saver/" if v[0] == "saver" else "home/")])
 check("the search finds every row of the settings by its name (but its own)", [k for k, v in find.items() if v[2] != "true"] == ["بحث في الإعدادات"], [k for k, v in find.items() if v[2] != "true"])
 used = [k for r in rows for k in [r[3], *r[4].split("|"), *r[5].split("|")] if k]
@@ -65,7 +65,7 @@ check("the pictures are read off the main thread", all("io.execute" in page[page
 # the owner, 27 Dec: the look, the parts, the cards, the bar's kind and size, the colours, the clock and the background: a door, then one press
 near = {"home": ["أشكال جاهزة", "أجزاء UrTV", "الخلفية", "صوري", "الساعة", "شكل الساعة", "البطاقة الأولى", "البطاقة الثانية", "البطاقة الثالثة", "شكل البطاقة", "حجم البطاقات",
                  "شكل التطبيقات", "حجم الشريط الزجاجي", "تطبيقات في الشريط", "الألوان والإضاءة"],
-        "saver": ["تصميم شاشة التوقف", "صور شاشة التوقف", "صوري", "حجم الساعة", "شكل الساعة", "إظهار الآية والحديث", "الآية والحديث", "المحتوى", "الشريط في الوسط", "بدء شاشة التوقف بعد"]}
+        "saver": ["تصميم شاشة التوقف", "صور شاشة التوقف", "صوري", "أضف صوري من الجوال", "احذف صورة", "حجم الساعة", "شكل الساعة", "إظهار الآية والحديث", "الآية والحديث", "المحتوى", "الشريط في الوسط", "بدء شاشة التوقف بعد"]}
 for room, want in near.items():
     first = [k for r in rows if r[0] == room for k in [r[3], *r[4].split("|")]]
     check(f"{room}: what people change is a door and one press away, never behind «خيارات أكثر»", all(k in first for k in want), [k for k in want if k not in first])

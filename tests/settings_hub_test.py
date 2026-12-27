@@ -79,13 +79,13 @@ for r in row_out[:-1]: by.setdefault(r[1], []).append(r[0])
 cats = [l.split("\t") for l in rest if l.startswith("category ")]
 C = {c[0].split(" ")[1]: {"name": c[1], "index": int(c[2]), "parent": c[3], "direct": c[4], "tiles": c[5] == "true"} for c in cats}
 first = sorted([k for k, v in C.items() if v["parent"] == "-" and v["index"] >= 0], key=lambda k: C[k]["index"])
-check("4.4 «شاشتك»: «شاشة التوقف» has no button of its own, it is a door of «شاشتك» (its rows, each in its room: tests/screen_rooms_test.py); no other section is without one",
-      sorted(set(C) - set(first)) == ["saver"] and "(apart || !SAVER.equals(c[0]))" in hub and "noRooms = SettingsHub.apart = true;" in st and "SettingsHub.apart = false;" in st, sorted(set(C) - set(first)))
-check("the first screen: «الوضع البسيط» first (4.4, the owner; the wide one), the search, then the sections of the findability review, the most used first (4.4 beta 4, the owner; 4.4 «شاشتك» holds the look and the screensaver)",
-      [C[k]["name"] for k in first] == ["الوضع البسيط", "بحث في الإعدادات", "الصلاة والأذان", "صوري والخلفيات", "شاشتك", "التطبيقات والأزرار",
+check("4.4 «شاشتك»: «شاشة التوقف» and «صوري والخلفيات» have no button of their own, their rows are in the rooms of «شاشتك» (each one: tests/screen_rooms_test.py); no other section is without one",
+      sorted(set(C) - set(first)) == ["photos", "saver"] and "(apart || !door(c[0]))" in hub and "return SAVER.equals(category) || PHOTOS.equals(category); }" in hub and "noRooms = SettingsHub.apart = true;" in st and "SettingsHub.apart = false;" in st, sorted(set(C) - set(first)))
+check("the first screen: «الوضع البسيط» first (4.4, the owner; the wide one), the search, then the sections of the findability review, the most used first (4.4 beta 4, the owner; 4.4 «شاشتك» holds the look, the photos and the screensaver)",
+      [C[k]["name"] for k in first] == ["الوضع البسيط", "بحث في الإعدادات", "الصلاة والأذان", "شاشتك", "التطبيقات والأزرار",
                                        "المباريات والأسواق", "العائلة والجوال", "اللغة والموقع", "حول والتحديث"], [C[k]["name"] for k in first])
 check("nothing is deeper than the first screen: every category is a button of it and none is a screen of buttons",
-      len(first) == len(C) - 1 and not any(v["tiles"] for v in C.values()))
+      len(first) == len(C) - 2 and not any(v["tiles"] for v in C.values()))
 direct = {k: v["direct"] for k, v in C.items() if v["direct"] != "-"}
 check("the buttons that do one thing at once are «الوضع البسيط» and the search; no city shortcut, no second city row (4.3.3: the city is chosen in one place)",
       direct == {"simple": "الوضع البسيط", "search": "بحث في الإعدادات"} and by.get("search") == ["بحث في الإعدادات"] and "city" not in by

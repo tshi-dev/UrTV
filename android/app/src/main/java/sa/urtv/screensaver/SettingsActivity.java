@@ -516,7 +516,7 @@ public class SettingsActivity extends Activity {
     private boolean noRooms;
     private final java.util.Map<String, String> rowNames = new java.util.HashMap<>(), rowValues = new java.util.HashMap<>();   // each row's words now, by its FocusKey
 
-    private static boolean roomed(String category) { return SettingsHub.LOOK.equals(category) || SettingsHub.SAVER.equals(category); }
+    private static boolean roomed(String category) { return SettingsHub.LOOK.equals(category) || SettingsHub.door(category); }
     private boolean roomsFor(String category) { return !noRooms && roomed(category); }
 
     private final ScreenPage.Host roomHost = new ScreenPage.Host() {
@@ -530,6 +530,7 @@ public class SettingsActivity extends Activity {
     private void openRooms(String category, String want) {
         if (isFinishing() || rooms != null && rooms.showing()) return;
         if (ts == null || !TvosHub.CARDS.equals(hubAt)) hubAt = SettingsHub.LOOK;   // «tvOS» has a row of its own for the cards: Back is on it
+        if (want == null && SettingsHub.PHOTOS.equals(category)) want = "صوري";   // an old way to the photos' section: their room, on them
         page = null;
         if (classic) screen = null;
         else { screen = SettingsHub.LOOK; sideFocus = true; }
@@ -537,7 +538,7 @@ public class SettingsActivity extends Activity {
         render();   // the first screen (or the side list) under the page, and every row's value and action for it
         try {
             rooms = ScreenPage.open(this, prefs, pics, roomHost, font("ThmanyahDisplay-Bold"), font("Thmanyah-Regular"), font("Thmanyah-Medium"),
-                want == null ? null : SettingsHub.SAVER.equals(category) ? ScreenRooms.SAVER : ScreenRooms.HOME, want);
+                want == null ? null : SettingsHub.door(category) ? ScreenRooms.SAVER : ScreenRooms.HOME, want);
         } catch (RuntimeException | OutOfMemoryError e) {
             android.util.Log.w("UrTVSaver", "rooms: " + e.getClass().getSimpleName());
             noRooms = SettingsHub.apart = true;
@@ -1846,7 +1847,7 @@ public class SettingsActivity extends Activity {
         boolean inside = false;   // «شاشة التوقف» is inside «شاشتك»: the row after it begins its group
         if (!looksOpen) for (final TvosHub.Row r : TvosHub.ROWS) {
             if (sectionGone(r.section)) continue;
-            if (!noRooms && SettingsHub.SAVER.equals(r.key)) { inside = true; continue; }
+            if (!noRooms && SettingsHub.door(r.key)) { inside |= r.group; continue; }
             boolean group = r.group || inside;
             inside = false;
             cards.add(tvosAdd(th.card(Words.of(r.name), conv(tvosValue(r.key)), "hub:" + r.key), group && !cards.isEmpty(), () -> tvosShow(r.key), () -> tvosOpen(r)));

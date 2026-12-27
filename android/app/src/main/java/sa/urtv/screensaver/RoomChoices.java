@@ -107,7 +107,7 @@ final class RoomChoices {
             } else {   // what is set in it now, in a word; where that says nothing in a word, its sign
                 if (photo || around) c.pic(photo ? PHOTO_PICS[i] : "savers/info.jpg");
                 String now = ScreenPage.brief(h.value(key));
-                if (now.isEmpty() || now.length() > 14 || key.startsWith("أضف")) c.icon(photo ? PHOTO_ICONS[i] : around ? AROUND_ICONS[i] : icon(key)); else c.word(now);
+                if (now.isEmpty() || now.length() > 14 || key.startsWith("أضف") || key.startsWith("احذف")) c.icon(photo ? PHOTO_ICONS[i] : around ? AROUND_ICONS[i] : icon(key)); else c.word(now);
             }
             out.add(c);
         }
@@ -127,8 +127,8 @@ final class RoomChoices {
         }
     }
 
-    private static final String[] PHOTO_PICS = {"backgrounds/9hWJs7iblh8.jpg", "backgrounds/XDtzu1D2P8c.jpg", "backgrounds/t3dlLOhdEzs.jpg", "backgrounds/LAj90eAXOZA.jpg"};
-    private static final int[] PHOTO_ICONS = {R.drawable.ic_eye, R.drawable.ic_star, R.drawable.ic_phone, R.drawable.ic_sync};
+    private static final String[] PHOTO_PICS = {"backgrounds/9hWJs7iblh8.jpg", "backgrounds/XDtzu1D2P8c.jpg", "backgrounds/t3dlLOhdEzs.jpg", "backgrounds/LAj90eAXOZA.jpg", "backgrounds/9hWJs7iblh8.jpg"};
+    private static final int[] PHOTO_ICONS = {R.drawable.ic_eye, R.drawable.ic_star, R.drawable.ic_phone, R.drawable.ic_sync, R.drawable.ic_trash};
     private static final int[] AROUND_ICONS = {R.drawable.ic_category, R.drawable.ic_info, R.drawable.ic_clock, R.drawable.ic_place};
 
     /** a part of the look (Prefs.setLookPart); {@code fixed}: «، ثابت في شكل كنبة», said in place of what a choice would do there */

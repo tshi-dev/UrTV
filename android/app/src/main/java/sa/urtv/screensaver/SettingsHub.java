@@ -26,7 +26,7 @@ final class SettingsHub {
         {PRAY, "الصلاة والأذان", "الأذان والمؤذن وأذان كل صلاة، والتنبيهات والأدعية، وطريقة حساب المواقيت.", null, ""},
         {PHOTOS, "صوري والخلفيات", "إضافة صورك وحذفها، وألبوم صوري، وخلفية الشاشة الرئيسية وصور شاشة التوقف.", null, ""},
         {LOOK, "شاشتك", "الرئيسية وشاشة التوقف: الشكل والصور والساعة والبطاقات والألوان.", null, ""},
-        // 4.4: a door of «شاشتك» (ScreenRooms), so no button of its own (tiles, apart)
+        // 4.4: a door of «شاشتك» (ScreenRooms), so no button of its own (tiles, apart); «صوري والخلفيات» the same: its rows are in the rooms «الخلفية» and «الصور»
         {SAVER, "شاشة التوقف", "متى تبدأ، وتصميمها، وما بجانب الساعة، وفتحها بزر الرجوع.", null, ""},
         {APPS, "التطبيقات والأزرار", "واجهة التلفزيون، وشريط التطبيقات والمخفية والأقفال، والأزرار السريعة وأزرار الريموت.", null, ""},
         {CONTENT, "المباريات والأسواق", "فرقك ودورياتك، والأسواق والأسهم، وجديد المسلسلات.", null, ""},
@@ -341,9 +341,12 @@ final class SettingsHub {
     static volatile boolean apart;
 
     /** The buttons of a screen (null: the first one), in order; «شاشة التوقف» is inside «شاشتك». */
+    /** a section «شاشتك» shows inside its rooms: the screensaver's, and the photos' (27 Dec, the owner: each thing in one place) */
+    static boolean door(String category) { return SAVER.equals(category) || PHOTOS.equals(category); }
+
     static String[] tiles(String screen) {
         java.util.List<String> out = new java.util.ArrayList<>();
-        for (String[] c : cats()) if ((screen == null ? c[3] == null : screen.equals(c[3])) && (apart || !SAVER.equals(c[0]))) out.add(c[0]);
+        for (String[] c : cats()) if ((screen == null ? c[3] == null : screen.equals(c[3])) && (apart || !door(c[0]))) out.add(c[0]);
         return out.toArray(new String[0]);
     }
 
