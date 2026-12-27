@@ -161,7 +161,9 @@ public class SettingsActivity extends Activity {
         if (!classic) cs = new CouchStyle(this);
         if ("tvos".equals(prefs.settingsStyle())) ts = new TvosStyle(this);   // classic stays true: the same screens, Back and search
         if (getIntent().hasExtra("hubAt")) { screen = SettingsHub.canon(getIntent().getStringExtra("screen")); hubAt = SettingsHub.canon(getIntent().getStringExtra("hubAt")); }   // pickLang: back on its button
-        if (getIntent().hasExtra("want")) { forceWant = SettingsHub.today(getIntent().getStringExtra("want")); getIntent().removeExtra("want"); }   // 4.4: back on «شكل كنبة» after it flipped the layout
+        if (getIntent().hasExtra("want")) { forceWant = SettingsHub.today(getIntent().getStringExtra("want")); getIntent().removeExtra("want");
+            String home = SettingsHub.home(forceWant);
+            if (home != null && screen != null && !home.equals(screen)) screen = hubAt = home; }   // 4.4: back on «شكل كنبة» after it flipped the layout
         UpdateJob.schedule(this);
         final boolean askCity = getIntent().getBooleanExtra("pickCity", false);   // the home's «المدينة» (control center, the question bar): 4.3.3 the one city row, its chooser open
         getIntent().removeExtra("pickCity");
@@ -647,7 +649,7 @@ public class SettingsActivity extends Activity {
         groupCat = null;
         hint.setVisibility(View.GONE);   // the audit: «اختيار يفتح، ورجوع يرجّعك خطوة» on every screen, over the first row (the remote's keys say it)
         if (cs != null) {   // «كنبة» (the approved picture): one line under the rows, over nothing
-            hint.setText(conv(page != null ? "اختيار يحدد، رجوع للصفحة السابقة" : "اختيار للتغيير، رجوع للخروج"));
+            hint.setText(conv(page != null ? "اختيار يحدد، رجوع للصفحة السابقة" : group != null ? "اختيار للتغيير، رجوع للصفحة السابقة" : "اختيار للتغيير، رجوع للخروج"));
             hint.setTextColor(CouchStyle.DIM);
             hint.setVisibility(View.VISIBLE);
         }
@@ -1151,7 +1153,7 @@ public class SettingsActivity extends Activity {
             R.drawable.ic_star, new Runnable() { public void run() { pickRating(); } });
         }
 
-        if ("stocks".equals(prefs.panel()) || prefs.homePanels().contains("stocks")) {   // only matters for the stocks card
+        if (stocksCard()) {   // only matters for the stocks card
         header("الأسهم");
         row("بطاقة الأسهم", "قائمة أسهمك، وتغيّرها، والذهب بالعيار", R.drawable.ic_star, new Runnable() { public void run() { openGroup("بطاقة الأسهم"); } });
         row("قائمة الأسهم (" + arabicNum(prefs.stocks().size()) + "/" + arabicNum(Prefs.MAX_STOCKS) + ")", stocksLabel(),
@@ -1240,7 +1242,7 @@ public class SettingsActivity extends Activity {
         final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
         final Runnable look_ = () -> {
             rows.clear();
-            rows.addAll(Parts.withLocked(SettingsHub.search(in.getText().toString().trim()), prefs.partsOff()));
+            rows.addAll(present(Parts.withLocked(SettingsHub.search(in.getText().toString().trim()), prefs.partsOff())));
             adapter.clear();
             for (int i = 0; i < Math.min(rows.size(), 12); i++) adapter.add(conv(rows.get(i)[0]) + S.sep() + foundWhere(rows.get(i)));
         };
@@ -1276,8 +1278,18 @@ public class SettingsActivity extends Activity {
             .setNegativeButton("رجوع", (d, w) -> showSources()).show();
     }
 
+    /** the stocks card is on the home or on the screensaver: only then its rows are there */
+    private boolean stocksCard() { return "stocks".equals(prefs.panel()) || prefs.homePanels().contains("stocks"); }
+
+    /** the search's rows, without the stocks card's while there is no such card (OK on one found nothing to stand on) */
+    private List<String[]> present(List<String[]> found) {
+        List<String[]> out = new java.util.ArrayList<>();
+        for (String[] r : found) if (stocksCard() || !r[0].equals("بطاقة الأسهم") && !"بطاقة الأسهم".equals(SettingsHub.groupOf(r[0]))) out.add(r);
+        return out;
+    }
+
     private void showFound(String query) {
-        final List<String[]> found = Parts.withLocked(SettingsHub.search(query), prefs.partsOff());
+        final List<String[]> found = present(Parts.withLocked(SettingsHub.search(query), prefs.partsOff()));
         if (found.isEmpty()) { toast("ما فيه صف بهذا الاسم"); return; }
         int n = Math.min(found.size(), 12);
         String[] labels = new String[n];
@@ -2232,7 +2244,7 @@ public class SettingsActivity extends Activity {
         searchFound.removeAllViews();
         String q = searchIn.getText().toString().trim();
         if (q.isEmpty()) return;
-        List<String[]> found = Parts.withLocked(SettingsHub.search(q), prefs.partsOff());
+        List<String[]> found = present(Parts.withLocked(SettingsHub.search(q), prefs.partsOff()));
         for (int i = 0; i < Math.min(found.size(), 12); i++) {
             final String[] r = found.get(i);
             LinearLayout card = couchCard(tx(r[0]), tx(Parts.locked(r) ? Parts.LOCKED : SettingsHub.name(r[1])), CouchStyle.Mark.CHEVRON, null, "found:" + r[0]);
@@ -4838,6 +4850,8 @@ public class SettingsActivity extends Activity {
         last.setOnFocusChangeListener((v, has) -> {
             if (was != null) was.onFocusChange(v, has);
             if (!has) return;
+            // R-1218: only when it really is the last row: other rows came under it, and this scrolled the focused row itself out of the picture
+            for (int i = list.indexOfChild(v) + 1; i < list.indexOfChild(t); i++) if (list.getChildAt(i).isFocusable()) return;
             // 4.3.4: the note in view, the focus left where it is. fullScroll(FOCUS_DOWN) also moves the focus to the lowest row: since 4.3.3 put
             // «النسخ التجريبية» under this row, a step down onto it jumped straight past it
             v.post(() -> t.requestRectangleOnScreen(new android.graphics.Rect(0, 0, t.getWidth(), t.getHeight())));

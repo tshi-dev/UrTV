@@ -140,6 +140,10 @@ check("SETTINGS.md has a row for it", ("تحكم من الجوال" in settings 
 activity = text(JAVA / "PhoneActivity.java")
 check("PhoneActivity puts the family lock's PinStore behind the phone's PIN gate before anything can be asked",
       "setPinGate(new sa.urtv.home.phone.PinStoreGate(Parental.pin(this)" in activity)
+allow = activity.split("private void allow(String id) {")[1].split("\n    }\n")[0]
+check("R-1217: with a family PIN, «سماح» asks for it on the TV, and the answer is for the phone that was asked about",
+      "control.approve()" not in activity and "allow(pending.id)" in activity and "Parental.confirm(" in allow
+      and allow.index("pinSet") < allow.index("Parental.confirm(") and allow.count("control.approve(id)") == 2)
 check("the gate asks PinStore.verify (the shared lockout), never a PIN of its own", "store.verify(pin, clock.now())" in text(PHONE / "PinStoreGate.java"))
 
 # ---- the logic itself

@@ -41,6 +41,13 @@ check("a group's page shows its rows and no other; the section shows the group's
 check("a group with no row on this TV is never an empty page", "if (group != null && rows().isEmpty()) { group = null; render(); return; }" in render)
 check("no heading of the section on a group's page", "if (group == null) for (String h : heads)" in arr)
 
+rooms, hub = (APP / "ScreenRooms.java").read_text(encoding="utf-8"), (APP / "SettingsHub.java").read_text(encoding="utf-8")
+check("R-1237: nothing of java.util.function in the settings' new pages (Android 5 and 6 do not have it)", "java.util.function" not in rooms and "java.util.function" not in hub)
+check("R-1237: a link kept from before, to a row that went to another section, opens the section the row is in now", "SettingsHub.home(forceWant)" in st and "screen = hubAt = home;" in st)
+check("R-1237: every search of the settings leaves out the stocks card's rows while there is no such card",
+      st.count("Parts.withLocked(") == st.count("present(Parts.withLocked(SettingsHub.search(") == 3 and "stocksCard()" in fn("private List<String[]> present("))
+check("R-1237: part of a row's old name still finds it", "fold(o[0]).contains(q)" in hub)
+
 if not shutil.which("javac"):
     print("SKIP the rows of 4.4: no javac here")
     sys.exit(1 if failed else 0)

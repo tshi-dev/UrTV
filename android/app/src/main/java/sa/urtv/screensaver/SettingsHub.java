@@ -116,6 +116,12 @@ final class SettingsHub {
     /** rows that got a clearer name in 4.4 (their old name mixed them with the ready look «tvOS»): a link or a saved focus with the old one still finds them */
     static final String[][] OLD_ROWS = {{"حجم شريط tvOS", "حجم الشريط الزجاجي"}, {"صفوف شريط tvOS", "صفوف الشريط الزجاجي"},
         {"الأسواق", "أسواق الشريط"}, {"عرض الأسواق", "السعر أو الاتجاه"}, {"خلّ UrTV هي الشاشة الرئيسية", "إعداد تلفزيوني"}};
+    /** the section a named row is in now, or null for a name that is no row: a link kept from before may still say the section it was in */
+    static String home(String key) {
+        for (String[] r : ROWS) if (r[0].equals(key) && !SEARCH.equals(r[1])) return r[1];
+        return null;
+    }
+
     static String today(String key) {
         for (String[] o : OLD_ROWS) if (o[0].equals(key)) return o[1];
         return key;
@@ -291,7 +297,7 @@ final class SettingsHub {
             else {
                 boolean al = false;
                 for (String[] a : ALIASES) if (aliasHit(a[0], q) && fold(a[1]).equals(name)) { al = true; break; }
-                if (!al) for (String[] o : OLD_ROWS) if (aliasHit(o[0], q) && o[1].equals(r[0])) { al = true; break; }   // the name it had
+                if (!al) for (String[] o : OLD_ROWS) if ((aliasHit(o[0], q) || fold(o[0]).contains(q)) && o[1].equals(r[0])) { al = true; break; }   // the name it had
                 if (al) alias.add(hit);
                 else if (fold(name(r[1])).contains(q)) sect.add(hit);
             }

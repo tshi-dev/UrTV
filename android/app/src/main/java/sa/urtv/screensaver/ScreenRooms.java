@@ -71,14 +71,17 @@ final class ScreenRooms {
         return null;
     }
 
+    /** Whether the TV has a row now (an interface of our own: Android 5 and 6 have no ready one) */
+    interface Has { boolean has(String key); }
+
     /**
      * The rare rows of a room's row as they stand now: with {@code group} null its own list, where the rows of one job are one row (SettingsHub.GROUPS), else the rows of that group.
      * {@code has}: whether the TV has a row now; a group none of whose rows is here is not shown.
      */
-    static List<String> rare(Row r, String group, java.util.function.Predicate<String> has) {
+    static List<String> rare(Row r, String group, Has has) {
         List<String> out = new ArrayList<>();
         for (String m : r.more) {
-            if (!has.test(m) || !java.util.Objects.equals(group, SettingsHub.groupOf(m))) continue;
+            if (!has.has(m) || !java.util.Objects.equals(group, SettingsHub.groupOf(m))) continue;
             if (!SettingsHub.isGroup(m) || !rare(r, m, has).isEmpty()) out.add(m);
         }
         return out;

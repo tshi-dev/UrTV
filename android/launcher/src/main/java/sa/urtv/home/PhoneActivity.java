@@ -46,7 +46,7 @@ public class PhoneActivity extends Activity implements PrivateScreen {
     /** 4.4 from «نسخة احتياطية»: the QR and the address open the phone's backup page (/b), which pairs the same way; it holds nothing secret */
     static final String EXTRA_BACKUP = "backup";
     private boolean backup;
-    private boolean asking;      // the PIN keypad for «محفظتي» is on the screen
+    private boolean asking;      // the PIN keypad (for «محفظتي», or for allowing a phone) is on the screen
 
     private PhoneControl control;
     private LinearLayout col;
@@ -143,6 +143,21 @@ public class PhoneActivity extends Activity implements PrivateScreen {
         });
     }
 
+    /** R-1217: with a family PIN, «سماح» for a new phone asks for it: a child with the TV's remote and a phone can't allow that phone. Only the phone that was asked about. */
+    private void allow(String id) {
+        if (asking) return;
+        if (!Parental.state(this).pinSet) { control.approve(id); return; }
+        asking = true;
+        Parental.confirm(this, Parental.adhanFirst(this), S.n("تحكم من الجوال"), () -> {
+            asking = false;
+            control.approve(id);
+            render();
+        }, () -> {
+            asking = false;
+            render();
+        });
+    }
+
     /** The portfolio's view (/m) only while its window is open: the extra alone never shows it. */
     private boolean portfolioShown() { return portfolio && Portfolio.editing(Portfolio.now()); }
 
@@ -194,7 +209,7 @@ public class PhoneActivity extends Activity implements PrivateScreen {
         } else {
             focus = renderOn();
         }
-        if (focus != null) {
+        if (focus != null && !asking) {   // never under the PIN keypad
             final View f = focus;
             f.post(new Runnable() { @Override public void run() { f.requestFocus(); } });
         }
@@ -214,7 +229,7 @@ public class PhoneActivity extends Activity implements PrivateScreen {
                 @Override public void onClick(View v) { control.deny(); }
             });
             View allow = button(S.t("سماح"), GOLD, new View.OnClickListener() {
-                @Override public void onClick(View v) { control.approve(); }
+                @Override public void onClick(View v) { allow(pending.id); }
             });
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, dp(52), 1f);
             p.setMarginEnd(dp(12));   // the screen is pinned right-to-left (English left-to-right): the end is between the two buttons
