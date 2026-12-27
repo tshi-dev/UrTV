@@ -677,13 +677,13 @@ public class SettingsActivity extends Activity {
         // 4.4 «تنبيه بداية المباراة» (the home app plays the whistle and draws the notice; this app keeps the choices): right under the clubs it is for,
         // off until the person says yes (R-932). While it is off its own rows say so too, and a yes to one of them turns it on
         final boolean ko = prefs.kickoff();
-        row("تنبيه بداية المباراة", ko ? "مفعّل لفرقك" : "متوقف", R.drawable.ic_trophy,
+        row("تنبيه بداية المباراة", ko ? "مفعّل، ملاحظة صغيرة وقت تبدأ مباراة فريقك" : "متوقف", R.drawable.ic_trophy,
             new Runnable() { public void run() { prefs.setKickoff(!prefs.kickoff()); render(); } });
-        row("صوت التنبيه", ko && prefs.kickoffWhistle() ? "مفعّل" : "متوقف", R.drawable.ic_trophy,
+        row("صوت التنبيه", ko && prefs.kickoffWhistle() ? "مفعّل، صافرة قصيرة مع التنبيه" : "متوقف", R.drawable.ic_trophy,
             new Runnable() { public void run() { prefs.setKickoffWhistle(!(prefs.kickoff() && prefs.kickoffWhistle())); render(); } });
-        row("عند الهدف", ko && prefs.kickoffGoal() ? "مفعّل" : "متوقف", R.drawable.ic_trophy,
+        row("عند الهدف", ko && prefs.kickoffGoal() ? "مفعّل، تنبيه مع كل هدف في مباراة فريقك" : "متوقف", R.drawable.ic_trophy,
             new Runnable() { public void run() { prefs.setKickoffGoal(!(prefs.kickoff() && prefs.kickoffGoal())); render(); } });
-        row("صافرة النهاية", ko && prefs.kickoffEnd() ? "مفعّل" : "متوقف", R.drawable.ic_trophy,
+        row("صافرة النهاية", ko && prefs.kickoffEnd() ? "مفعّل، تنبيه إذا انتهت مباراة فريقك" : "متوقف", R.drawable.ic_trophy,
             new Runnable() { public void run() { prefs.setKickoffEnd(!(prefs.kickoff() && prefs.kickoffEnd())); render(); } });
         row("فوق تطبيق آخر", ko && prefs.kickoffOver() ? (Boolean.FALSE.equals(extrasHere) ? "مفعّل، لكنه يحتاج إضافات تلفزيونك" : extrasHere == null ? "مفعّل" : "مفعّل لو سمحت للإضافة بالظهور فوق التطبيقات") : "متوقف", R.drawable.ic_trophy,
             new Runnable() { public void run() { prefs.setKickoffOver(!(prefs.kickoff() && prefs.kickoffOver())); render(); if (prefs.kickoffOver()) askOverlay(); } });
@@ -960,7 +960,7 @@ public class SettingsActivity extends Activity {
             row(HOME_CARD_NAMES[k], Prefs.panelLabel(prefs.homePanelAt(k), "بدون"), R.drawable.ic_eye,
                 new Runnable() { public void run() { pickPanel(place); } });
         }
-        row("التحية والطقس", prefs.greeting() ? "مفعّل" : "متوقف", R.drawable.ic_eye,
+        row("التحية والطقس", prefs.greeting() ? "مفعّل، ترحيب وطقس اليوم على الرئيسية" : "متوقف", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setGreeting(!prefs.greeting()); render(); } });
         // PR #45 «اسمك في التحية»: a name after the greeting, empty (the default) is the greeting alone
         row("اسمك في التحية", prefs.greetingName().isEmpty() ? "بدون اسم" : prefs.greetingName(), R.drawable.ic_eye,
