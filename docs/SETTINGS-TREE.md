@@ -651,17 +651,19 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     مثال للوكيل: optimize/saver.sh wxmore on  (`off` = the default)
       القيم المقبولة: on|off
 — حول والتحديث
-—— تحديث تلفزيوني [كل التلفزيون]
-   إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
+—— التحديثات [كل التلفزيون]
+   صف يفتح صفحة فيها الصفوف التي تحته
+——— تحديث تلفزيوني [كل التلفزيون]
+    إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
+——— التحديث التلقائي للصفحة [الرئيسية وشاشة التوقف]
+    من التلفزيون فقط (بلا أمر، عن قصد)
+——— تحديث صفحة شاشة التوقف [الرئيسية وشاشة التوقف]
+    مثال للوكيل: optimize/saver.sh update  (it also updates by itself; keep «التحديث التلقائي للصفحة» on)
+    مثال للوكيل: optimize/saver.sh update
 —— الجديد في التحديث [كل التلفزيون]
    مثال للوكيل: optimize/dock.sh whatsnew again  (once more at the home's next start)
 —— ادعم UrTV [كل التلفزيون]
    إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
-—— التحديث التلقائي للصفحة [الرئيسية وشاشة التوقف]
-   من التلفزيون فقط (بلا أمر، عن قصد)
-—— تحديث صفحة شاشة التوقف [الرئيسية وشاشة التوقف]
-   مثال للوكيل: optimize/saver.sh update  (it also updates by itself; keep «التحديث التلقائي للصفحة» on)
-   مثال للوكيل: optimize/saver.sh update
 —— النسخ التجريبية [كل التلفزيون]
    مثال للوكيل: optimize/saver.sh updatechannel beta
      القيم المقبولة: beta|latest|next   (stable is another word for latest; next is testing only)

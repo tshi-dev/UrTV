@@ -1111,6 +1111,7 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() { openParental("قفل التطبيقات"); } });
         row("تفاصيل التطبيقات", "قائمة التلفزيون: التخزين والأذونات والحذف", R.drawable.ic_settings,
             new Runnable() { public void run() { openAppDetails(); } });
+        row("التحديثات", "التطبيقان، وصفحة شاشة التوقف، وإصدارك", R.drawable.ic_sync, new Runnable() { public void run() { openGroup("التحديثات"); } });
         row("تحديث تلفزيوني", "تحديث التطبيقين: يعرض الإصدار ويتحقق من التحديث", R.drawable.ic_sync,
             new Runnable() { public void run() { openUpdate(); } });
         // 4.4 «الجديد في التحديث»: what changed for the person in this version (the home's WhatsNewActivity; the same page its one-time offer opens)
