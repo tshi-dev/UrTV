@@ -770,14 +770,17 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() {
                 pickOne("زوايا البطاقات", Prefs.CARD_CORNER_NAMES, java.util.Arrays.asList(Prefs.CARD_CORNERS).indexOf(prefs.cardCorner()), k -> prefs.setCardCorner(Prefs.CARD_CORNERS[k]));
             } });
-        // «تبديل الآية والحديث»: only while the verse-or-hadith card is shown somewhere (here, as the second card, or on the home screen)
-        if ("verse".equals(prefs.panel()) || "verse".equals(prefs.panel2()) || prefs.homePanels().contains("verse"))
+        // «تبديل الآية والحديث»: only while the verse-or-hadith card is shown somewhere (in the screensaver, as a card, or on the home screen)
+        if (prefs.saverAyah() || "verse".equals(prefs.panel()) || "verse".equals(prefs.panel2()) || prefs.homePanels().contains("verse"))
             row("تبديل الآية والحديث", QuoteEvery.label(prefs.quoteEvery()), R.drawable.ic_sync,
                 new Runnable() { public void run() { pickQuoteEvery(); } });
         // «الآية والحديث»: both (the default), verses only or hadith only; shown with the row above
-        if ("verse".equals(prefs.panel()) || "verse".equals(prefs.panel2()) || prefs.homePanels().contains("verse"))
+        if (prefs.saverAyah() || "verse".equals(prefs.panel()) || "verse".equals(prefs.panel2()) || prefs.homePanels().contains("verse"))
             row("الآية والحديث", VerseKind.label(prefs.verseKind()), R.drawable.ic_eye,
                 new Runnable() { public void run() { pickVerseKind(); } });
+        // 4.4 «إظهار الآية والحديث»: the ayah's and the hadith's area in every design of the screensaver, shown until it is hidden here
+        row("إظهار الآية والحديث", prefs.saverAyah() ? "مفعّل، آية أو حديث في كل تصميم" : "متوقف", R.drawable.ic_eye,
+            new Runnable() { public void run() { prefs.setSaverAyah(!prefs.saverAyah()); render(); } });
 
         header("الشاشة الرئيسية (تلفزيونك)");
         // «خلّ UrTV هي الشاشة الرئيسية»: not the Home yet, OK opens «إعداد تلفزيوني» (the launcher's, the one place the switch is done); the Home already, it says so

@@ -962,6 +962,10 @@ final class Prefs {
     String homeExit() { return HomeExit.read(sp.getString("homeExit", HomeExit.PRESS)); }
     void setHomeExit(String v) { sp.edit().putString("homeExit", HomeExit.read(v)).apply(); }
 
+    /** 4.4 «إظهار الآية والحديث»: the ayah's and the hadith's area in every design of the screensaver, on as always until hidden; sent as #ayah=0 only then (the page: CONFIG.sdAyah) */
+    boolean saverAyah() { return sp.getBoolean("saverAyah", true); }
+    void setSaverAyah(boolean v) { sp.edit().putBoolean("saverAyah", v).apply(); }
+
     /** The slim year strip under the clock, on the screensaver only (default off); sent to the page as #yearstrip=. */
     boolean yearStrip() { return sp.getBoolean("yearStrip", false); }
     void setYearStrip(boolean v) { sp.edit().putBoolean("yearStrip", v).apply(); }
@@ -1129,7 +1133,7 @@ final class Prefs {
             + (partsOff().isEmpty() ? "" : "&off=" + partsOff())   // 4.4 «أجزاء UrTV»: the pages leave out what is off (only when one is)
             + (startSeen() ? "" : "&ask=1")   // 4.4 «ابدأ بـ» not answered yet: the home opens it once
             + rowsPart()   // 4.4 «صفوف تحت المفضلة»: only when it is not the look's own default, so the page's address is as before
-            + "&design=" + design() + "&bar=" + bar() + "&barat=" + barAt() + "&wx=" + wxAt()
+            + (saverAyah() ? "" : "&ayah=0") + "&design=" + design() + "&bar=" + bar() + "&barat=" + barAt() + "&wx=" + wxAt()
             + "&adhanbar=" + (adhanBar() ? "1" : "0") + (adhanLead() == 15 ? "&adhanlead=15" : "")
             + "&yearstrip=" + (yearStrip() ? "1" : "0")
             + ("off".equals(nightLine()) ? "" : "&nline=" + nightLine()) + (duaAdhan() ? "&duaadhan=1" : "") + (matchBig() ? "&mbig=1" : "")   // 4.4: each only when it is on
