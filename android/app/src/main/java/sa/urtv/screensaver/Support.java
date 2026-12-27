@@ -18,7 +18,7 @@ final class Support {
     private Support() { }
 
     /** the site («https://urtv.tv») and its public key (hex of the X.509 form); empty: the whole feature is not there. Both are filled only when it goes online. */
-    static final String SITE = "", KEY = "";
+    static final String SITE = "https://urtv.tv", KEY = "00";   // THIS TEST BRANCH ONLY: the page can be seen, nobody can pay
     static boolean on() { return !SITE.isEmpty() && !KEY.isEmpty(); }
 
     /** how often and how long the page asks whether the payment came: only while it is on the screen */
