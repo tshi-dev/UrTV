@@ -739,7 +739,7 @@ public abstract class GameActivity extends Activity {
     /** the chips every game shares: «الصوت» (one switch for all the remote-only games) */
     protected final GameChips soundChip(GameChips c) { c.add("sound", S.t("الصوت"), new String[]{S.tv(SOUND_OPTS[0]), S.tv(SOUND_OPTS[1])}, 0); c.get("sound").picked = sound ? 0 : 1; return c; }
     /** the chips of last time for this game (call after every add) */
-    protected final GameChips remembered(GameChips c) { c.load(GamePrefs.chips(this, id())); if (c.get("sound") != null) c.get("sound").picked = sound ? 0 : 1; c.first("phones"); phoneRows(c); c.row = c.rows.size(); return c; }
+    protected final GameChips remembered(GameChips c) { c.load(GamePrefs.chips(this, id())); if (c.get("sound") != null) c.get("sound").picked = sound ? 0 : 1; c.first("phones"); phoneRows(c); c.opens = true; return c; }
     /** the tag's words for `GameRegistry.way`: «ريموت», «ريموت أو جوالات», «جوالات» (one quiet outlined style on the list's tile and on the setup page) */
     static String wayWord(int way) { return way == 2 ? S.t("جوالات") : way == 1 ? S.t("ريموت أو جوالات") : S.t("ريموت"); }
     /** the first row of the older games, «كيف تلعبون؟»: one remote or the phones; kept per game like every chip (add it before `remembered`) */
@@ -756,7 +756,7 @@ public abstract class GameActivity extends Activity {
     /** the remote plays: rows that depend on another row (how many teams, when someone plays alone) are hidden here, with what their place says then */
     protected void onRows(GameChips c) { }
 
-    /** the ready screen: up to nine rows of chips and the big start button, which has the focus when the screen opens (OK starts with last time's choices); the game's own colours and two of its people beside the rows */
+    /** the ready screen: up to nine rows of chips and the big start button; the focus opens on the first row, and OK on a choice that stands goes on to the button (OK twice starts with last time's choices); the game's own colours and two of its people beside the rows */
     protected final void setup(GameChips c, String startLabel) {
         if (!switching) again = false;
         c.hasHelp = howtoContent() != null; boolean full = scene.on();
@@ -771,6 +771,7 @@ public abstract class GameActivity extends Activity {
         }
         company(GamePeople.CALM);
         phoneRows(c);
+        if (c.opens) { c.opens = false; c.top(); }   // only now: the game has hidden and switched off what does not apply
         java.util.List<Integer> vis = c.places();   // the places and not the rows in use: between «ريموت واحد» and «جوالات» nothing that stays moves or changes its size (R-1052)
         int n = vis.size();
         float y = 236, gap = Math.max(1, Math.min(8, (840 - y) / Math.max(1, n) - 66));   // nine rows stand closer, so all nine are on the page
@@ -790,7 +791,7 @@ public abstract class GameActivity extends Activity {
             TextView t = text(own, fitSize(own, 38, 460, 110, 2), GameLook.soft(GameLook.WHITE, 0xB3), false); t.setGravity(Gravity.CENTER_VERTICAL); root.addView(t, at(480, 122, 790, 846));
         }
         if (c.help) hints(S.t("اختيار"), S.t("طريقة اللعب"), "▼", S.t("الإعدادات"), S.t("رجوع"), S.t("الألعاب"));
-        else hints("▲ ▼", S.t("السطر"), "◀ ▶", S.t("الاختيار"), S.t("اختيار"), c.onButton() ? (c.btn == 1 ? S.t("الأسماء") : startLabel) : S.t("تأكيد"), S.t("رجوع"), S.t("الألعاب"));
+        else hints("▲ ▼", S.t("السطر"), "◀ ▶", S.t("الاختيار"), S.t("اختيار"), c.onButton() ? (c.btn == 1 ? S.t("الأسماء") : startLabel) : c.settled() ? S.t("كمّل") : S.t("تأكيد"), S.t("رجوع"), S.t("الألعاب"));
     }
     /** the white ring with its dark gap around what has the focus */
     protected final android.graphics.drawable.Drawable ringed(int fill, float radius) {
@@ -844,6 +845,7 @@ public abstract class GameActivity extends Activity {
             if (c.btn == 1) { openNames(); return false; }
             return true;
         }
+        if (c.settled()) { c.next(); redraw(); return false; }   // it stands already: on to «ابدأ»
         if (!c.pick()) { toast(S.t("قريبًا")); return false; }
         if (c.get("sound") != null) { sound = c.picked("sound") == 0; GamePrefs.setSound(this, sound); }
         onChips(c);

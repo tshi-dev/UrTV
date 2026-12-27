@@ -10,7 +10,7 @@ Every family game but «الأسرع» is played with **one remote and no phones
 |---|---|---|
 | `GameRegistry` | no | the games in the list's order: id, Arabic name, one line, activity, `phones`, `ready`. **Adding a game is one line here.** |
 | `GameScore` | no | 1 to 10 sides (teams or players), points, `last` (won since `newRound()`), shared places (`rank`, `ranked`), `tie()`, `nobody()`, `after(side)`; the ten default team names |
-| `GameChips` | no | the quick setup: rows of chips and the start button, the focus (it starts on the button), `move`, `pick`, `setOff`, `offer`, `places`, `save` / `load` |
+| `GameChips` | no | the quick setup: rows of chips and the start button, the focus (it starts on the first row, `top`; OK on what is picked goes on to the button, `next`), `move`, `pick`, `setOff`, `offer`, `places`, `save` / `load` |
 | `GameClock` | no | a countdown on a clock the caller gives (a test uses a fake one): `start`, `pause`, `resume`, `leftSeconds`, `over`; 0 = no time limit |
 | `GameDataCheck` | no | what every data file must pass first (size cap, really JSON of the expected kind) and the small checks (`text`, `whole`, `id`); `Parser<T>` is a game's own whole-file check |
 | `GameData` | yes | the loader: the kept copy if it passes, else the bundled starter; the background fetch from `data-games` (docs/GAMES-DATA.md) |

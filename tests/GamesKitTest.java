@@ -151,10 +151,17 @@ public class GamesKitTest {
         check("score: ten default team names, all different", GameScore.TEAMS.length == GameScore.MAX && new HashSet<>(Arrays.asList(GameScore.TEAMS)).size() == 10);
     }
 
+    static boolean next(GameChips c) { c.next(); return true; }
     static void chips() {
         GameChips c = new GameChips().add("rounds", "الجولات", new String[]{"3", "5", "8"}, 1).add("time", "الوقت", new String[]{"60", "90", "0"}, 1);
-        check("chips: the focus starts on the start button, so OK starts with last time's choices", c.onButton() && !c.pick() && c.picked("rounds") == 1);
+        check("chips: before the page opens the focus is on the start button", c.onButton() && !c.pick() && c.picked("rounds") == 1);
         check("chips: up reaches the rows on the picked chip; an arrow at an edge does not move", c.move(0, -1) && c.row == 1 && c.col == 1 && c.move(1, 0) && c.col == 2 && !c.move(1, 0) && c.pick() && c.picked("time") == 2 && c.move(0, 1) && c.onButton() && !c.move(0, 1) && !c.move(1, 0));
+        GameChips o = new GameChips().add("phones", "", new String[]{"a", "b"}, 1).add("rounds", "", new String[]{"3", "5"}, 0); o.top();
+        check("R-1204 chips: a setup opens on its first row, on what is picked there; OK there goes on to the button, so OK twice starts; another chip is picked and the focus stays",
+            o.row == 0 && o.col == 1 && !o.onButton() && o.settled() && o.move(-1, 0) && !o.settled() && o.pick() && o.settled() && o.row == 0 && next(o) && o.onButton() && !o.settled());
+        o.hide("phones", true); o.hasHelp = true; o.top();
+        check("R-1204 chips: a row that is not in use is passed over, and up from the first row still reaches the «!»", o.row == 1 && o.move(0, -1) && o.help && !o.settled());
+        GameChips none = new GameChips(); none.top(); check("R-1204 chips: with no row the button has the focus", none.onButton());
         check("chips: saved as keys and indexes only", c.save().equals("rounds=1;time=2"));
         GameChips d = new GameChips().add("rounds", "", new String[]{"3", "5", "8"}, 1).add("time", "", new String[]{"60", "90", "0"}, 1);
         d.load("time=2;rounds=7;junk;x=1;rounds=abc");

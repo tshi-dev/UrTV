@@ -26,8 +26,9 @@ final class QuizBank {
     /** the tiny file next to the bank that says which build of the bank is published (the UTC date and hour, 2026111600): the app downloads the bank only when this is newer than what it holds */
     static final String URL_REV = "https://raw.githubusercontent.com/tshi-dev/UrTV/data-games/quiz/rev.txt";
     static final long CHECK_MS = 24L * 3600 * 1000;
-    /** the build of the bank bundled in the app (assets/quiz/bank.json): a downloaded copy older than this is not used */
-    static final long BUNDLED_REV = 2026122710L;
+    /** the build of the bank bundled in the app (assets/quiz/bank.json): a downloaded copy older than this is not used. Always newer than any published build made from older questions:
+     *  the build 2026122711 online holds the questions from before the check of 27 December (R-1201) */
+    static final long BUNDLED_REV = 2026122712L;
     private static final String FILE = "quiz-bank.json", PREFS = "quiz";
     private static volatile boolean fetching;
     /** a round is being played: the background download waits (it is only ever started when a quiz screen opens, and it never writes anything a round reads) */
