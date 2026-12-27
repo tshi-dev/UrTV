@@ -107,6 +107,9 @@ NOT_WORDS = {"الهلال", "المنتخب السعودي", "الرياض", "�
 # the search's alias words (SettingsHub.ALIASES) are typed by people, never shown
 NOT_WORDS |= {w for w in re.findall(r'\{"([^"]+)", "[^"]+"\}', src("SettingsHub.java")[src("SettingsHub.java").index("ALIASES = {"):]) if AR.search(w)}
 
+# the names some rows had before 4.4 (SettingsHub.OLD_ROWS) come in with a link, never shown
+NOT_WORDS |= set(re.findall(r'\{"([^"]+)", "[^"]+"\}', src("SettingsHub.java").split("OLD_ROWS = {")[1].split("};")[0]))
+
 
 def literals(name):
     out = []

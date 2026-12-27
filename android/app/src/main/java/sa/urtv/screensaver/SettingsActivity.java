@@ -161,7 +161,7 @@ public class SettingsActivity extends Activity {
         if (!classic) cs = new CouchStyle(this);
         if ("tvos".equals(prefs.settingsStyle())) ts = new TvosStyle(this);   // classic stays true: the same screens, Back and search
         if (getIntent().hasExtra("hubAt")) { screen = SettingsHub.canon(getIntent().getStringExtra("screen")); hubAt = SettingsHub.canon(getIntent().getStringExtra("hubAt")); }   // pickLang: back on its button
-        if (getIntent().hasExtra("want")) { forceWant = getIntent().getStringExtra("want"); getIntent().removeExtra("want"); }   // 4.4: back on «شكل كنبة» after it flipped the layout
+        if (getIntent().hasExtra("want")) { forceWant = SettingsHub.today(getIntent().getStringExtra("want")); getIntent().removeExtra("want"); }   // 4.4: back on «شكل كنبة» after it flipped the layout
         UpdateJob.schedule(this);
         final boolean askCity = getIntent().getBooleanExtra("pickCity", false);   // the home's «المدينة» (control center, the question bar): 4.3.3 the one city row, its chooser open
         getIntent().removeExtra("pickCity");
@@ -924,12 +924,12 @@ public class SettingsActivity extends Activity {
         row("محاذاة التطبيقات", Prefs.appsAlignLabel(prefs.appsAlign()) + (tvosFixed().isEmpty() ? couchFixed() : ""), R.drawable.ic_eye, new Runnable() { public void run() {
             pickOne("محاذاة التطبيقات", Prefs.APPS_ALIGN_NAMES, java.util.Arrays.asList(Prefs.APPS_ALIGNS).indexOf(prefs.appsAlign()), i -> { prefs.setAppsAlign(Prefs.APPS_ALIGNS[i]); prefs.lookChanged(); }); } });
         // 4.5 «زجاجي»: its size and rows (the two rows always here, so the way can be set up before it is chosen)
-        row("حجم شريط tvOS", Prefs.glassSizeLabel(prefs.glassSize()) + tvosFixed(), R.drawable.ic_eye, new Runnable() { public void run() {
+        row("حجم الشريط الزجاجي", Prefs.glassSizeLabel(prefs.glassSize()) + tvosFixed(), R.drawable.ic_eye, new Runnable() { public void run() {
             String[] names = new String[Prefs.GLASS_SIZES.length];
             for (int k = 0; k < names.length; k++) names[k] = conv(Prefs.glassSizeLabel(Prefs.GLASS_SIZES[k]));   // the digits of «الأرقام»
-            pickOne("حجم شريط tvOS", names, java.util.Arrays.asList(Prefs.GLASS_SIZES).indexOf(prefs.glassSize()), i -> prefs.setGlassSize(Prefs.GLASS_SIZES[i])); } });
-        row("صفوف شريط tvOS", Prefs.glassRowsLabel(prefs.glassRows()) + tvosFixed(), R.drawable.ic_eye, new Runnable() { public void run() {
-            pickOne("صفوف شريط tvOS", Prefs.GLASS_ROWS_NAMES, java.util.Arrays.asList(Prefs.GLASS_ROWS).indexOf(prefs.glassRows()), i -> prefs.setGlassRows(Prefs.GLASS_ROWS[i])); } });
+            pickOne("حجم الشريط الزجاجي", names, java.util.Arrays.asList(Prefs.GLASS_SIZES).indexOf(prefs.glassSize()), i -> prefs.setGlassSize(Prefs.GLASS_SIZES[i])); } });
+        row("صفوف الشريط الزجاجي", Prefs.glassRowsLabel(prefs.glassRows()) + tvosFixed(), R.drawable.ic_eye, new Runnable() { public void run() {
+            pickOne("صفوف الشريط الزجاجي", Prefs.GLASS_ROWS_NAMES, java.util.Arrays.asList(Prefs.GLASS_ROWS).indexOf(prefs.glassRows()), i -> prefs.setGlassRows(Prefs.GLASS_ROWS[i])); } });
         row("حزم الآفاق", labels(Prefs.SCENE_PACKS, prefs.scenePacks(), "آفاق السعودية"), R.drawable.ic_eye,
             new Runnable() { public void run() { pickMany("scenePacks", "حزم الآفاق", Prefs.SCENE_PACKS, "لو ما اخترت: آفاق السعودية"); } });
         row("بقاء كل أفق", Prefs.sceneStayLabel(prefs.sceneStay()), R.drawable.ic_eye, new Runnable() { public void run() { pickSceneStay(); } });

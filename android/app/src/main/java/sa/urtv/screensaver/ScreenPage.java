@@ -397,7 +397,8 @@ final class ScreenPage {
             pic.addView(ic, new FrameLayout.LayoutParams(px(48), px(48), Gravity.CENTER));
         }
         if (c.word != null) {
-            TextView big = text(SettingsActivity.conv(c.word), 64, look.text, display);
+            if (c.pic != null) p.setColorFilter(0x8C000000);
+            TextView big = one(c.word, 64, c.pic != null ? 0xFFFFFFFF : look.text, display, w - 24, 26);
             big.setGravity(Gravity.CENTER);
             pic.addView(big, new FrameLayout.LayoutParams(-1, -1));
         }
@@ -565,7 +566,7 @@ final class ScreenPage {
         final boolean saver = ScreenRooms.SAVER.equals(roomKey);
         final String page = !saver ? "" : prefs.saverPreview(a, c == null ? null : c.page);
         // a still picture first, at once: the choice's own, else the screen as it is set
-        final String pic = c != null && c.pic != null && c.icon == 0 ? c.pic : saver ? "savers/" + (prefs.saverAyah() || !"clean".equals(prefs.design()) ? prefs.design() : "noayah") + ".jpg" : null;
+        final String pic = c != null && c.pic != null && c.opens == null ? c.pic : saver ? "savers/" + (prefs.saverAyah() || !"clean".equals(prefs.design()) ? prefs.design() : "noayah") + ".jpg" : null;
         final ScreenSketch.Spec sketch = c != null && pic == null ? c.sketch : null;
         final String want = pic != null ? pic : sketch != null ? sketch.key() : "home";
         if (saver && web != null && page.equals(webUrl)) {   // the live page is this one already

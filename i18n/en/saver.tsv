@@ -1577,8 +1577,9 @@
 النقاط	Scoring
 النهاية	The end
 تصفّح	Scroll
-حجم شريط tvOS	tvOS bar size
-صفوف شريط tvOS	tvOS bar rows
+حجم الشريط الزجاجي	Glass bar size
+صفوف الشريط الزجاجي	Glass bar rows
+شريط زجاجي	Glass bar
 صف واحد	One row
 صفّان	Two rows
 ثلاثة صفوف	Three rows
@@ -2208,7 +2209,7 @@ tvOS	tvOS
 كل تطبيق بصورته العريضة	Each app with its wide picture
 أيقونات مربعة، وتطبيقات أكثر في الصف	Square icons, more apps in the row
 مربعات، كل تطبيق بلونه	Tiles, each app in its color
-شريط زجاج عريض، مثل tvOS	A wide glass bar, like tvOS
+التطبيقات على شريط عريض من زجاج	The apps on a wide bar of glass
 داكن دائمًا، وأريح للعين في الليل	Always dark, easier on the eyes at night
 فاتح دائمًا	Always light
 فاتح في النهار، وداكن بعد المغرب	Light by day, dark after Maghrib

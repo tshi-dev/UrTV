@@ -62,5 +62,15 @@ have = {p.stem: p.stat().st_size for p in (ROOT / "android/app/src/main/assets/s
 check("every picture of the screensaver's room is in the app, each under 120 KB", pics <= set(have) and all(v < 120_000 for v in have.values()), (pics - set(have), have))
 check("each design has its picture", set(re.findall(r'\{"(\w+)"', prefs[prefs.index("SAVER_DESIGNS ="):prefs.index("SAVER_DESIGNS =") + 900].split("};")[0])) <= set(have))
 check("the pictures are read off the main thread", all("io.execute" in page[page.index(h):page.index(h) + 900] for h in ("private void doorPictures()", "private void small(")))
+# the owner, 27 Dec: the look, the parts, the cards, the bar's kind and size, the colours, the clock and the background: a door, then one press
+near = {"home": ["أشكال جاهزة", "أجزاء UrTV", "الخلفية", "صوري", "الساعة", "شكل الساعة", "البطاقة الأولى", "البطاقة الثانية", "البطاقة الثالثة", "شكل البطاقة", "حجم البطاقات",
+                 "شكل التطبيقات", "حجم الشريط الزجاجي", "تطبيقات في الشريط", "الألوان والإضاءة"],
+        "saver": ["تصميم شاشة التوقف", "صور شاشة التوقف", "صوري", "حجم الساعة", "شكل الساعة", "إظهار الآية والحديث", "الآية والحديث", "المحتوى", "الشريط في الوسط", "بدء شاشة التوقف بعد"]}
+for room, want in near.items():
+    first = [k for r in rows if r[0] == room for k in [r[3], *r[4].split("|")]]
+    check(f"{room}: what people change is a door and one press away, never behind «خيارات أكثر»", all(k in first for k in want), [k for k in want if k not in first])
+check("no two things of the settings are called «tvOS»: the ready look has the name, its bar has its own, and the old names still find their rows",
+      '"مربعات ملونة", "شريط زجاجي"}' in prefs and "شريط tvOS\", LOOK" not in hub and '{"حجم شريط tvOS", "حجم الشريط الزجاجي"}' in hub and "key = today(key);" in hub
+      and 'SettingsHub.today(getIntent().getStringExtra("want"))' in sa)
 print(f"\n{fails} failed" if fails else "\nall passed")
 sys.exit(bool(fails))

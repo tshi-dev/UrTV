@@ -38,7 +38,7 @@ final class RoomChoices {
         {"frame", "صورتك في برواز على الجدار، والوقت جنبها"}, {"dayline", "صلوات يومك على خط، والشمس وين وصلت"}};
     private static final String[] BG_NAMES = {"الصور", "الآفاق"}, BG_LINES = {"صورك وصورنا ورا الرئيسية، وتتبدل لحالها", "مناظر كبيرة ورا الرئيسية، وتتبدل لحالها"};
     private static final String[] CLOCK_LINES = {"ساعة واضحة فوق الصورة", "ساعة كبيرة من زجاج، ورا المنظر"};
-    private static final String[] APPS_LINES = {"كل تطبيق بصورته العريضة", "أيقونات مربعة، وتطبيقات أكثر في الصف", "مربعات، كل تطبيق بلونه", "شريط زجاج عريض، مثل tvOS"};
+    private static final String[] APPS_LINES = {"كل تطبيق بصورته العريضة", "أيقونات مربعة، وتطبيقات أكثر في الصف", "مربعات، كل تطبيق بلونه", "التطبيقات على شريط عريض من زجاج"};
     private static final String[] LIGHT_LINES = {"داكن دائمًا، وأريح للعين في الليل", "فاتح دائمًا", "فاتح في النهار، وداكن بعد المغرب"};
     private static final String[] SIZE_LINES = {"الساعة أكبر شي على الشاشة", "ساعة أصغر، ومكان أوسع للبطاقة", "ساعة صغيرة، ومكان لبطاقتين جنبها"};
 
@@ -97,19 +97,34 @@ final class RoomChoices {
             String key = row.tiles[i];
             if (!h.has(key)) continue;   // a part that is off, or a row this TV does not have now
             Choice c = new Choice(key, h.value(key)).opens(key);
-            if ("cards".equals(row.id)) {
+            boolean photo = "photos".equals(row.id), around = "around".equals(row.id);
+            if ("cards".equals(row.id) && i < 4) {
                 ScreenSketch.Spec s = spec(a, p);
                 if (s.cards.length <= i && i < Prefs.HOME_CARDS) s.cards = Arrays.copyOf(s.cards, i + 1);
                 for (int k = 0; k < s.cards.length; k++) if (s.cards[k] == null) s.cards[k] = SettingsActivity.conv("بدون");
                 s.lit = i < Prefs.HOME_CARDS ? i : -1;
                 c.sketch(s);
-            } else c.pic("photos".equals(row.id) ? PHOTO_PICS[i] : "savers/info.jpg").icon("photos".equals(row.id) ? PHOTO_ICONS[i] : AROUND_ICONS[i]);
+            } else {   // what is set in it now, in a word; where that says nothing in a word, its sign
+                if (photo || around) c.pic(photo ? PHOTO_PICS[i] : "savers/info.jpg");
+                String now = ScreenPage.brief(h.value(key));
+                if (now.isEmpty() || now.length() > 14 || key.startsWith("أضف")) c.icon(photo ? PHOTO_ICONS[i] : around ? AROUND_ICONS[i] : icon(key)); else c.word(now);
+            }
             out.add(c);
         }
         boolean more = false;
         for (String k : row.more) more |= h.has(k);
         if (more) out.add(new Choice(MORE, MORE_LINE).opens(MORE).icon(R.drawable.ic_more));
         return out;
+    }
+
+    private static int icon(String key) {
+        switch (key) {
+            case "أضف صوري من الجوال": return R.drawable.ic_phone;
+            case "صوري": case "حزم الآفاق": return R.drawable.ic_star;
+            case "شكل الساعة": return R.drawable.ic_clock;
+            case "الآية والحديث": return R.drawable.ic_info;
+            default: return R.drawable.ic_category;
+        }
     }
 
     private static final String[] PHOTO_PICS = {"backgrounds/9hWJs7iblh8.jpg", "backgrounds/XDtzu1D2P8c.jpg", "backgrounds/t3dlLOhdEzs.jpg", "backgrounds/LAj90eAXOZA.jpg"};

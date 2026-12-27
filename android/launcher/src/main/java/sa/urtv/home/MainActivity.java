@@ -5259,7 +5259,7 @@ public class MainActivity extends Activity {
 
     // ---- 4.5 «زجاجي»: the bar's size and rows, its glass, and its last tile «كل التطبيقات»
 
-    /** the bar's size factor and rows (FavBar.glassK, glassRows, from «حجم شريط tvOS» and «صفوف شريط tvOS») */
+    /** the bar's size factor and rows (FavBar.glassK, glassRows, from «حجم الشريط الزجاجي» and «صفوف الشريط الزجاجي») */
     /**
      * 4.4 beta 2 (the owner): «محاذاة التطبيقات», the apps row in the middle (the default), at the right or at the left of the screen, in every look
      * (the side is the screen's, the same in Arabic and English); a row wider than the screen scrolls with the focus as before. The clock never moves.

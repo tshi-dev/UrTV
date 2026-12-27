@@ -1613,7 +1613,7 @@ final class Prefs {
     void setAppsAlign(String v) { if (java.util.Arrays.asList(APPS_ALIGNS).contains(v)) sp.edit().putString("appsAlign", v).apply(); }
     static String appsAlignLabel(String v) { int i = java.util.Arrays.asList(APPS_ALIGNS).indexOf(v); return APPS_ALIGN_NAMES[Math.max(0, i)]; }
     static final String[] HOME_APPS = {"banners", "icons", "tiles", "glass"};
-    static final String[] HOME_APPS_NAMES = {"بنرات", "أيقونات", "مربعات ملونة", "tvOS"};   // 4.4 beta 2 (the owner): what comes from tvOS Launcher is named «tvOS»
+    static final String[] HOME_APPS_NAMES = {"بنرات", "أيقونات", "مربعات ملونة", "شريط زجاجي"};   // 4.4 (27 Dec, the owner: easy and straightforward): «tvOS» is the ready look alone, its bar has its own name; 4.4 beta 2: what comes from tvOS Launcher is named «tvOS»
     static final String[] APPS_STORED = {"banners", "icons", "frame", "zoom", "glass"};
     /**
      * 4.5 «زجاجي» (the owner approved docs/mockups/glass/): a liquid-glass bar at the bottom, each app's icon as a rounded square, the name above
