@@ -1682,6 +1682,7 @@ clock.parentNode.insertBefore(box, clock);
 const q = c => box.querySelector(c);
 HANDS = {box, h: q('.hg'), m: q('.mg'), mk: q('.mk'), s: q('i'), at: -1};
 if(window.ResizeObserver){ const o = new ResizeObserver(() => { handsFit(); fitYearStrip(); }); o.observe(document.querySelector('.top')); o.observe(document.querySelector('.bottom')); }
+else setInterval(handsFit, 5000);
 }
 function handsFit(){
 const mid = document.querySelector('.mid'), wrap = document.querySelector('.clockwrap'), box = HANDS.box;

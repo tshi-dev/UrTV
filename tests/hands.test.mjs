@@ -10,7 +10,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), D
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : '  -> ' + detail)); if (!ok) failed++; };
 const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
-async function open(hash, { file = 'tv.html', at = '2026-12-27T10:09:00', w = 960, h = 540 } = {}) {
+async function open(hash, { file = 'tv.html', at = '2026-12-27T10:09:00', w = 960, h = 540, old = false } = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, timezoneId: 'Asia/Riyadh' });
   await ctx.route(/^https?:/, r => {
     const f = r.request().url().split('/').pop();
@@ -18,6 +18,7 @@ async function open(hash, { file = 'tv.html', at = '2026-12-27T10:09:00', w = 96
     return r.abort();
   });
   const p = await ctx.newPage(), errors = [];
+  if (old) await p.addInitScript(() => { delete window.ResizeObserver; });
   p.on('pageerror', e => errors.push(e.message));
   await p.clock.setFixedTime(Date.parse(at + '+03:00'));
   await p.goto('file://' + path.join(DIST, file) + '#city=الرياض&lat=24.7136&lon=46.6753&tz=Asia/Riyadh&gap=0&motion=0&' + hash);
@@ -135,7 +136,8 @@ const near = (a, b) => Math.abs(a - b) < .02;
       put('wx-temp', '١٥°'); put('wx-desc', 'غائم'); put('wx-range', '٢٣° / ١١°'); put('wx-src', 'Open-Meteo، الآن'); put('wx-more', 'الرطوبة ٤٠٪'); put('occ-days', '٤٣'); put('occ-sub', 'الاثنين ٨ فبراير، متوقع');
       if (k > 1) document.querySelectorAll('.top *,.bottom *').forEach(e => { e.dataset.fs = parseFloat(getComputedStyle(e).fontSize); });
       document.querySelectorAll('[data-fs]').forEach(e => { e.style.fontSize = e.dataset.fs * k + 'px'; });
-      await new Promise(r => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(r)), 150));   // a frame may be late on a busy machine
+      const rows = () => HANDS.box.getBoundingClientRect().bottom <= document.querySelector('.bottom').getBoundingClientRect().top + .5;
+      for (let i = 0, ok = 0; i < 100 && ok < 3; i++) { await new Promise(r => setTimeout(r, 50)); ok = rows() ? ok + 1 : 0; }   // until the dial has settled, 5 s at most (F191: a fixed wait was short on a busy machine)
       const b = q => document.querySelector(q).getBoundingClientRect(), d = HANDS.box.getBoundingClientRect(), low = Math.max(...[...document.querySelectorAll('.bottom .panel *')].filter(e => e.offsetHeight).map(e => e.getBoundingClientRect().bottom));
       return { h: innerHeight, low, bar: b('.bottom').top, top: d.top - b('.top').bottom, dial: [d.top, d.bottom, d.width / innerHeight], card: b('.mid > .week').bottom };
     }, k);
@@ -143,6 +145,14 @@ const near = (a, b) => Math.abs(a - b) < .02;
     if (process.env.SHOTS && k !== 1.15) await p.screenshot({ path: path.join(process.env.SHOTS, `rows-${size}-${w}-${k}.png`) });
     await ctx.close();
   }
+}
+{   // ---- R-1174: without ResizeObserver (Android 8) the dial still follows a row that grew in the middle of a minute
+  const { p, ctx } = await open('clockface=hands&panel=verse&slot=matches&teams=136013&clocksize=large', { old: true });
+  await p.evaluate(() => { document.querySelector('.bottom').style.paddingTop = '80px'; });
+  const over = () => HANDS.box.getBoundingClientRect().bottom <= document.querySelector('.bottom').getBoundingClientRect().top + .5;
+  const was = await p.evaluate(over), then = await p.waitForFunction(over, null, { timeout: 9000 }).then(() => true, () => false);
+  check('R-1174 without ResizeObserver the dial leaves the grown row within seconds', !was && then, JSON.stringify([was, then]));
+  await ctx.close();
 }
 {   // ---- not chosen
   for (const hash of ['panel=none', 'panel=none&clockface=digits', 'panel=none&clockface=x', 'widget=1&home_panel=nextprayer&couch=1&clockface=hands']) {

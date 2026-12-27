@@ -2005,6 +2005,7 @@ function handsInit(){   // both hands end before the numerals: every one of them
   const q = c => box.querySelector(c);
   HANDS = {box, h: q('.hg'), m: q('.mg'), mk: q('.mk'), s: q('i'), at: -1};
   if(window.ResizeObserver){ const o = new ResizeObserver(() => { handsFit(); fitYearStrip(); }); o.observe(document.querySelector('.top')); o.observe(document.querySelector('.bottom')); }   // the weather, the prices and the games come later than the dial
+  else setInterval(handsFit, 5000);   // R-1174: a WebView before 64 (Android 8) has no ResizeObserver
 }
 // R-1171: its size is the chosen one, or what the rows above and below leave when they are high (both weather lines, the prices, two games)
 function handsFit(){
