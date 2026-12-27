@@ -46,6 +46,7 @@ def run():
     keep("")
     page("support")
     key("DPAD_CENTER", 5)
+    time.sleep(4)   # the second number of key() is its time limit, not a rest
     shot("26-support-typing")
     key("BACK", 3)
     keep("")
