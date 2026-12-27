@@ -24,7 +24,7 @@ check("R-982: the report's code is as large as the room between the title and it
       "Report.side(code.size, roomForCode(page))" in rep and "high -= v.getMeasuredHeight();" in part(rep, "private int roomForCode(", "\n    }") and "HEAD = 336, MOST = 304" in rep)
 letter = part(til, "private static final class Letter extends TextView {", "\n    }\n")
 check("R-983: a letter of the reciters' column is drawn by its own ink in the middle of its share, smaller when the share is lower, never cut",
-      "new Letter(this)" in til and "getHeight() / 2f - ink.exactCenterY()" in letter and "p.setTextSize(p.getTextSize() * room / ink.height())" in letter and "super.onDraw" not in letter)
+      "new Letter(this)" in til and "InkText.draw(c, s, getWidth() / 2f, getHeight() / 2f, p)" in letter and "p.setTextSize(p.getTextSize() * room / ink.height())" in letter and "super.onDraw" not in letter)
 chart, mk = text(HOME / "MarketChart.java"), text(HOME / "MarketsActivity.java")
 check("R-984: yesterday's close is a dashed path (Android 8 draws drawLine without its dashes)", "c.drawPath(close, p);" in chart and "c.drawLine(" not in part(chart, "DashPathEffect(", "setPathEffect(null)"))
 ses = part(mk, "private String session(String code) {", "\n    }\n")
