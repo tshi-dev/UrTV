@@ -177,41 +177,43 @@ final class QuizServer {
             if (f == null) reply(c, 404, "text/plain", "x".getBytes()); else reply(c, 200, "font/woff2", f);
             return;
         }
-        if (get && path.equals("/api/state")) {
-            Map<String, String> p = form(query);
-            if (!room.code().equals(p.get("c"))) { wrongCode(ip); json(c, "{\"ok\":false,\"e\":\"code\"}"); return; }
-            json(c, room.stateFor(p.get("t"), "en".equals(p.get("l"))));
-            return;
-        }
-        if (post && path.equals("/api/join")) {
-            Map<String, String> p = form(body);
-            if (!room.code().equals(p.get("c"))) wrongCode(ip);
-            QuizRoom.Result r = room.join(p.get("c"), p.get("n"), num(p.get("k"), -1), p.get("t"), p.get("p"));
-            json(c, r.ok ? "{\"ok\":true,\"t\":" + QuizRoom.esc(r.player.token) + ",\"n\":" + QuizRoom.esc(r.player.name) + ",\"k\":" + r.player.color + "}" : "{\"ok\":false,\"e\":\"" + r.error + "\"" + ("taken".equals(r.error) ? ",\"tk\":" + room.takenPeople() : "") + "}");
-            return;
-        }
-        if (post && path.equals("/api/answer")) {
-            Map<String, String> p = form(body);
-            if (!room.code().equals(p.get("c"))) { wrongCode(ip); json(c, "{\"ok\":false,\"e\":\"code\"}"); return; }
-            String e = room.answer(p.get("t"), num(p.get("q"), -1), num(p.get("a"), -1), p.get("x"));
-            json(c, e == null ? "{\"ok\":true}" : "{\"ok\":false,\"e\":\"" + e + "\"}");
-            return;
-        }
-        if (post && path.equals("/api/draw")) {
-            Map<String, String> p = form(body);
-            if (!room.code().equals(p.get("c"))) { wrongCode(ip); json(c, "{\"ok\":false,\"e\":\"code\"}"); return; }
-            String e = room.draw(p.get("t"), num(p.get("q"), -1), p.get("x"));
-            json(c, e == null ? "{\"ok\":true}" : "{\"ok\":false,\"e\":\"" + e + "\"}");
-            return;
-        }
-        if (post && path.equals("/api/leave")) {
-            Map<String, String> p = form(body);
-            if (room.code().equals(p.get("c"))) room.leave(p.get("t")); else wrongCode(ip);
-            json(c, "{\"ok\":true}");
-            return;
-        }
+        String j = api(get, path, get ? query : body, () -> wrongCode(ip));
+        if (j != null) { json(c, j); return; }
         if (get && path.matches("/[0-9]{4}")) { wrongCode(ip); reply(c, 404, "text/html; charset=utf-8", WRONG_CODE.getBytes(StandardCharsets.UTF_8)); return; }   // an old or wrong room code
         reply(c, 404, "text/plain", "x".getBytes());
+    }
+
+    /** the game's five questions, the same from the local network (route) and from the link (RelayLink); null: not one of them. `wrong` hears of a wrong room code. */
+    String api(boolean get, String path, String text, Runnable wrong) {
+        if (get && path.equals("/api/state")) {
+            Map<String, String> p = form(text);
+            if (!room.code().equals(p.get("c"))) { wrong.run(); return "{\"ok\":false,\"e\":\"code\"}"; }
+            return room.stateFor(p.get("t"), "en".equals(p.get("l")));
+        }
+        if (!get && path.equals("/api/join")) {
+            Map<String, String> p = form(text);
+            if (!room.code().equals(p.get("c"))) wrong.run();
+            QuizRoom.Result r = room.join(p.get("c"), p.get("n"), num(p.get("k"), -1), p.get("t"), p.get("p"));
+            return r.ok ? "{\"ok\":true,\"t\":" + QuizRoom.esc(r.player.token) + ",\"n\":" + QuizRoom.esc(r.player.name) + ",\"k\":" + r.player.color + "}" : "{\"ok\":false,\"e\":\"" + r.error + "\"" + ("taken".equals(r.error) ? ",\"tk\":" + room.takenPeople() : "") + "}";
+        }
+        if (!get && path.equals("/api/answer")) {
+            Map<String, String> p = form(text);
+            if (!room.code().equals(p.get("c"))) { wrong.run(); return "{\"ok\":false,\"e\":\"code\"}"; }
+            String e = room.answer(p.get("t"), num(p.get("q"), -1), num(p.get("a"), -1), p.get("x"), num(p.get("w"), 0));
+            return e == null ? "{\"ok\":true}" : "{\"ok\":false,\"e\":\"" + e + "\"}";
+        }
+        if (!get && path.equals("/api/draw")) {
+            Map<String, String> p = form(text);
+            if (!room.code().equals(p.get("c"))) { wrong.run(); return "{\"ok\":false,\"e\":\"code\"}"; }
+            String e = room.draw(p.get("t"), num(p.get("q"), -1), p.get("x"));
+            return e == null ? "{\"ok\":true}" : "{\"ok\":false,\"e\":\"" + e + "\"}";
+        }
+        if (!get && path.equals("/api/leave")) {
+            Map<String, String> p = form(text);
+            if (room.code().equals(p.get("c"))) room.leave(p.get("t")); else wrong.run();
+            return "{\"ok\":true}";
+        }
+        return null;
     }
 
     /** what a phone locked out after five wrong codes sees (a page, never JSON) */

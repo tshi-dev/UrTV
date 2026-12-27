@@ -16,6 +16,10 @@ interface PhoneRoom {
     String stateFor(String token, boolean en);
     /** `q` is the card or question the phone answers, `a` its choice, `x` free text (unused by most); null = taken, else the short error */
     String answer(String token, int q, int a, String x);
+    /** the most a phone's own word about its way counts for: a press is never moved further back than this */
+    int AGO_MAX = 600;
+    /** the same, pressed `ago` ms before it reached us (the phone's own half round trip and what it waited to be sent): a far phone is not later than a near one. Kept by the rooms that ask who was first. */
+    default String answer(String token, int q, int a, String x, long ago) { return answer(token, q, a, x); }
     void leave(String token);
     /** a drawing card's strokes (only the drawing game's room takes them, at /api/draw): null = taken, else the short error */
     default String draw(String token, int q, String x) { return "route"; }

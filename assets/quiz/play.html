@@ -224,17 +224,21 @@ var mode = 'loading', st = null, running = false, inflight = false, timer = 0;
 var joinErr = '', busy = false, locked = {}, deadline = 0, zero = false, lastKey = '';
 var conn = 'ok', fails = 0, backUntil = 0, hiddenAt = 0, confirmT = 0, confirming = false, refs = {};
 
+var ways = [];   // the last round trips, ms
 function api(path, body, ms) {
   var ctl = typeof AbortController === 'function' ? new AbortController() : null;
   var tm = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 5000);
   var o = { cache: 'no-store' };
   if (ctl) o.signal = ctl.signal;
+  var t0 = Date.now();
   if (body) {
+    if (body.q != null) body.w = Math.round((ways.length ? Math.min.apply(0, ways) : 0) / 2);   // how long this phone's words are on their way, so a far phone is not later than a near one
+   
     o.method = 'POST';
     o.headers = { 'Content-Type': 'application/x-www-form-urlencoded' };
     o.body = new URLSearchParams(body).toString();
   }
-  return fetch(path, o).then(function (r) { clearTimeout(tm); return r.json(); }, function (e) { clearTimeout(tm); throw e; });
+  return fetch(path, o).then(function (r) { clearTimeout(tm); ways.push(Date.now() - t0); if (ways.length > 8) ways.shift(); return r.json(); }, function (e) { clearTimeout(tm); throw e; });
 }
 function remaining() { return Math.max(0, deadline - performance.now()); }
 function pickOf(q) { return q.pick >= 0 ? q.pick : (locked[q.i] != null ? locked[q.i] : -1); }
