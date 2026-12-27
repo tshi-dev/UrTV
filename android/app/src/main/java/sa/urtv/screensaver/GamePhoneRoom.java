@@ -30,7 +30,7 @@ final class GamePhoneRoom implements PhoneRoom {
     private static final class Seat {
         final QuizRoom.Player who; long lastSeen; boolean left;
         int cardId; String kind = WAIT, title = "", text = "", note = ""; String[] opts = new String[0]; int[] acts = new int[0]; int self = -1; String more = ""; int person, tone;
-        long firstAt; final ArrayDeque<Integer> inbox = new ArrayDeque<>(); final ArrayDeque<String> posted = new ArrayDeque<>(); final ArrayDeque<Long> sent = new ArrayDeque<>(); final ArrayDeque<Long> drawSent = new ArrayDeque<>(); final java.util.List<int[]> strokes = new java.util.ArrayList<>(); int drawPoints, drawRev;
+        long firstAt, cardAt, heardAt; final ArrayDeque<Integer> inbox = new ArrayDeque<>(); final ArrayDeque<String> posted = new ArrayDeque<>(); final ArrayDeque<Long> sent = new ArrayDeque<>(); final ArrayDeque<Long> drawSent = new ArrayDeque<>(); final java.util.List<int[]> strokes = new java.util.ArrayList<>(); int drawPoints, drawRev;
         Seat(QuizRoom.Player who) { this.who = who; }
     }
 
@@ -100,6 +100,15 @@ final class GamePhoneRoom implements PhoneRoom {
         return b.append("}}").toString();
     }
 
+    private long ago;   // how long ago the answer that is being read was pressed (PhoneRoom.AGO_MAX)
+    private int wait;   // how long the first press waits for one that was earlier but had a longer way: 0 while every phone is on the TV's own Wi-Fi
+    /** phones from outside are in the room (the link is open): firstReplied() waits this long before it names the first */
+    synchronized void far(boolean on) { wait = on ? 400 : 0; }
+    @Override public synchronized String answer(String token, int q, int a, String x, long ago) {
+        this.ago = Math.max(0, Math.min(AGO_MAX, ago));
+        try { return answer(token, q, a, x); } finally { this.ago = 0; }
+    }
+    private void first(Seat s, long now) { s.heardAt = now; s.firstAt = Math.max(s.cardAt, now - ago); }
     /** the phone answers the card it looks at (`q`); a card the TV has already replaced is refused (a stale tap), as is anything the card does not offer */
     @Override public synchronized String answer(String token, int q, int a, String x) {
         Seat s = byToken(token);
@@ -120,19 +129,19 @@ final class GamePhoneRoom implements PhoneRoom {
             case PICK: { boolean on = false; for (int t : s.acts) if (t == a) on = true; ok = on && a >= 0 && a < s.opts.length && s.inbox.isEmpty(); break; }
             case ORDER: {   // «x» is the options' numbers in the order the phone chose, «2,0,1»: a permutation of 0..n-1, once
                 ok = a == 0 && permutation(x, s.opts.length) && s.posted.isEmpty();
-                if (ok) { s.posted.addLast(x); s.inbox.addLast(0); version++; return null; }
+                if (ok) { s.posted.addLast(x); first(s, now); s.inbox.addLast(0); version++; return null; }
                 break;
             }
             case TEXT: {   // the answers, one line per field, each cleaned; one post per card
                 String f = form(x, s.opts.length);
                 ok = a == 0 && f != null && s.posted.isEmpty();
-                if (ok) { s.posted.addLast(f); s.inbox.addLast(0); version++; return null; }
+                if (ok) { s.posted.addLast(f); first(s, now); s.inbox.addLast(0); version++; return null; }
                 break;
             }
             default: ok = false;
         }
         if (!ok) return "card";
-        if (s.inbox.isEmpty()) s.firstAt = now;
+        if (s.inbox.isEmpty()) first(s, now);
         if (s.inbox.size() >= INBOX_MAX) s.inbox.pollFirst();
         s.inbox.addLast(a); version++;
         return null;
@@ -249,7 +258,7 @@ final class GamePhoneRoom implements PhoneRoom {
     /** the same with `more`, a JSON object of what this one phone draws besides the words (written by the TV, never by a phone) */
     synchronized int card(int seat, String kind, String title, String text, String note, String[] opts, int[] acts, int self, String more) {
         Seat s = seats.get(seat);
-        s.cardId = ++serial; s.kind = kind; s.title = title; s.text = text; s.note = note;   // cut to 200 letters when they are read, each language by itself
+        s.cardId = ++serial; s.cardAt = clock.getAsLong(); s.kind = kind; s.title = title; s.text = text; s.note = note;   // cut to 200 letters when they are read, each language by itself
         s.opts = opts == null ? new String[0] : opts.clone(); s.acts = acts == null ? new int[0] : acts.clone(); s.self = self; s.more = more == null ? "" : more;
         s.inbox.clear(); s.posted.clear(); s.strokes.clear(); s.drawPoints = 0; s.drawRev++; version++;
         return s.cardId;
@@ -270,7 +279,9 @@ final class GamePhoneRoom implements PhoneRoom {
     synchronized int firstReplied() {
         int best = -1;
         for (int i = 0; i < seats.size(); i++) { Seat s = seats.get(i); if (!s.left && !s.inbox.isEmpty() && (best < 0 || s.firstAt < seats.get(best).firstAt)) best = i; }
-        return best;
+        if (best < 0 || wait == 0) return best;
+        long heard = Long.MAX_VALUE; for (Seat s : seats) if (!s.left && !s.inbox.isEmpty()) heard = Math.min(heard, s.heardAt);
+        return clock.getAsLong() - heard < wait && repliedCount() < active() ? -1 : best;
     }
     /** the id of the card `seat` shows now (a test and the TV's own bookkeeping) */
     synchronized int stateIdOf(int seat) { return seats.get(seat).cardId; }
