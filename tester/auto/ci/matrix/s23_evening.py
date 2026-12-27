@@ -247,6 +247,46 @@ def cut(what):
 
 
 # ---- the parts
+def whats_new(own):
+    """the page of what is new comes by itself after a real update, before «ابدأ بـ»; back leaves it, and it does not come again, not even when the home begins anew"""
+    t = time.monotonic()
+    while ".WhatsNewActivity" not in front() and time.monotonic() - t < 60:
+        if time.monotonic() - t > 15 and not front().startswith((HOME + "/", SAVER + "/")):
+            out(f"am start -n {HOME_ACT}")
+            time.sleep(4)
+        time.sleep(1)
+    if ".WhatsNewActivity" not in front():
+        shot(f"23-new-{int(own)}-none")
+        return [f"it did not open in a minute, {front()} is in front"]
+    took = time.monotonic() - t
+    time.sleep(3)
+    look = shot(f"23-new-{int(own)}")
+    nodes(f"23-new-{int(own)}")
+    bad = [f"{look[0]:.0%} black"] if blank(look) else []
+    if question():
+        bad.append("«ابدأ بـ» is there too")
+    press("RIGHT", wait=2)
+    press("DOWN", wait=2)
+    shot(f"23-new-{int(own)}-moved")
+    press("BACK", wait=4)
+    if not front().startswith(HOME + "/.MainActivity"):
+        bad.append(f"back led to {front()}")
+    time.sleep(8)
+    if question():
+        bad.append("«ابدأ بـ» came right behind it")
+    if own:   # a weak TV ends the home: the page must not come again
+        out(f"am force-stop {HOME}")
+    else:
+        out("am start -W -a android.settings.SETTINGS")
+        time.sleep(3)
+    go_home()
+    time.sleep(3)
+    if ".WhatsNewActivity" in front():
+        bad.append("it came again")
+    result(f"23 what is new, {int(own)}", "INFO", f"it was there {took:.0f} s after the install")
+    return bad
+
+
 def new_build(name, fresh):
     if fresh:
         out(f"pm uninstall {HOME}")
@@ -274,6 +314,7 @@ def update():
             if not ok:
                 result("23 " + what, "BROKEN", f"4.3.8 did not install: {apk}: {o}")
                 return
+        since = time.monotonic()
         make_default()
         open_home(12)
         saver(f"--es city '{RIYADH}' --es lang {LANG} --es teams {TEAM} --es stocks 2222,1120 --es accent teal")
@@ -291,8 +332,11 @@ def update():
         time.sleep(3)
         shot(f"23-update-{int(own)}-before")
         ball = on_football(nodes(f"23-update-{int(own)}-before")) or (before.get("homelayout") == "football" and before.get("home_panel", "none") != "none")   # its page, or what 4.3.8 itself goes by (HomeCardChoice.football)
+        time.sleep(max(0, 80 - (time.monotonic() - since)))   # an app replaced within a minute of its first install is not counted as updated (DoctorOfferRule.UPDATED_AFTER_MS); nobody at home is that fast
         if not new_build(what, False):
             return
+        wrong = whats_new(own)
+        verdict(what + ": «الجديد في التحديث» opens by itself, once", wrong, "with its pictures, over the calm home; back leads home, and «ابدأ بـ» waits for the next visit")
         came_up = welcome("same" if own else "home")
         if not own or came_up:   # left with the Home key it is not answered: here it is, for the rest of the walk
             saver("--es start same")
