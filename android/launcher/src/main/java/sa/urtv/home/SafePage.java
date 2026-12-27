@@ -398,8 +398,7 @@ final class SafePage extends ViewGroup {
             float a = 360 * SafePlan.ring(left, from);
             g.drawArc(s / 2 + k, s / 2 + k, w - s / 2 - k, h - s / 2 - k, -90, a, false, p);
             t.setTextSize(SafePlan.RING_TEXT * k);
-            Paint.FontMetrics m = t.getFontMetrics();
-            g.drawText(Digits.of(String.valueOf(left)), w / 2, h / 2 - (m.ascent + m.descent) / 2, t);
+            InkText.draw(g, Digits.of(String.valueOf(left)), w / 2, h / 2, t);   // R-1186
         }
     }
 
@@ -503,10 +502,8 @@ final class SafePage extends ViewGroup {
                 g.drawRoundRect(at, r, r, p);
                 p.setColor(Monogram.ink(false));
                 p.setTypeface(medium);
-                p.setTextAlign(Paint.Align.CENTER);
                 p.setTextSize(s * Monogram.LETTER);
-                Paint.FontMetrics m = p.getFontMetrics();
-                g.drawText(Monogram.letter(app.name), at.centerX(), at.centerY() - (m.ascent + m.descent) / 2, p);
+                InkText.draw(g, Monogram.letter(app.name), at.centerX(), at.centerY(), p);   // R-1186
             }
             if (!isFocused()) return;
             float w = CouchPlan.RING * k / CouchPlan.FOCUS;

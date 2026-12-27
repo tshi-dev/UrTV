@@ -159,8 +159,8 @@ check("R-1176: two cells beside each other stay apart by the dark (10 px or more
 lf = hexes.get("litFace", (1, 12))
 check("R-1176: at the end the chain's cells are as large as the others, each in its own white edge of 8 to 11 px on every side", "pen.cell(cv, pen.body, pen.litFace," in board and 8 <= half(*b) - half(*lf) <= 11 and abs((half(*b) - half(*lf)) - (tall(*b) - tall(*lf)) * .866) < 1.5)
 team, cl = body(hive, "private void team("), hive[hive.index("final class Clock"):]
-check("R-1177: a team stands on its own side with its number, its words and its people; the one whose turn it is is taller, under a tag that says so or the seconds left, red in the last five with the tick",
-      "h = on ? 470 : 400" in team and 'tagOver(up, S.t("دوركم"))' in draw and "red = s <= 5" in cl and "if (s > 0 && s <= 5) play(QuizSound.TICK);" in cl and "if (s == shown) return;" in cl)
+check("R-1177: a team stands on its own side with its number, its words and its people; both cards the same size in every turn (his word of 27 Dec), the one whose turn it is under a tag that says so or the seconds left, red in the last five with the tick",
+      "h = 470" in team and 'tagOver(up, S.t("دوركم"))' in draw and "red = s <= 5" in cl and "if (s > 0 && s <= 5) play(QuizSound.TICK);" in cl and "if (s == shown) return;" in cl)
 check("R-1177: the seconds are said right in Arabic: one, two, three to ten, more", all(w in hive for w in ('S.t("ثانية وحدة")', 'S.t("ثانيتين")', 's > 2 && s < 11 ? S.t("%s ثواني"', 'S.t("%s ثانية"')))
 ask = body(hive, "private void drawAsk(")
 check("R-1178: every step of the question is there: the choices, the answer, examples, who answered with the team that was asked first, the steal, no time left, no time at all, the first phone",

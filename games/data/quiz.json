@@ -511,7 +511,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "في أي قارة تقع الرأس الأخضر؟",
+"ar": "في أي قارة يقع الرأس الأخضر؟",
 "en": "On which continent is Cape Verde?"
 },
 "answer": {
@@ -1285,7 +1285,7 @@
 "difficulty": 1,
 "age": "kids",
 "question": {
-"ar": "في أي قارة تقع المغرب؟",
+"ar": "في أي قارة يقع المغرب؟",
 "en": "On which continent is Morocco?"
 },
 "answer": {
@@ -1554,7 +1554,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "في أي قارة تقع النيجر؟",
+"ar": "في أي قارة يقع النيجر؟",
 "en": "On which continent is Niger?"
 },
 "answer": {
@@ -2025,7 +2025,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "في أي قارة تقع السنغال؟",
+"ar": "في أي قارة يقع السنغال؟",
 "en": "On which continent is Senegal?"
 },
 "answer": {
@@ -2328,7 +2328,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "في أي قارة تقع الصومال؟",
+"ar": "في أي قارة يقع الصومال؟",
 "en": "On which continent is Somalia?"
 },
 "answer": {
@@ -2429,7 +2429,7 @@
 "difficulty": 1,
 "age": "kids",
 "question": {
-"ar": "في أي قارة تقع السودان؟",
+"ar": "في أي قارة يقع السودان؟",
 "en": "On which continent is Sudan?"
 },
 "answer": {
@@ -4158,7 +4158,7 @@
 "en": "Malta"
 },
 {
-"ar": "الكونغو الديمقراطية",
+"ar": "جمهورية الكونغو",
 "en": "DR Congo"
 },
 {
@@ -5829,8 +5829,8 @@
 "difficulty": 1,
 "age": "kids",
 "question": {
-"ar": "في أي قارة تقع إندونيسيا؟",
-"en": "On which continent is Indonesia?"
+"ar": "في أي قارة يقع معظم إندونيسيا؟",
+"en": "On which continent is most of Indonesia located?"
 },
 "answer": {
 "ar": "آسيا",
@@ -5851,7 +5851,7 @@
 }
 ],
 "source": [
-"https://www.wikidata.org/wiki/Q252"
+"https://www.britannica.com/place/Indonesia"
 ],
 "verified": true
 },
@@ -14711,7 +14711,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "في أي قارة تقع جنوب السودان؟",
+"ar": "في أي قارة يقع جنوب السودان؟",
 "en": "On which continent is South Sudan?"
 },
 "answer": {
@@ -15249,8 +15249,8 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما عاصمة الكونغو؟",
-"en": "What is the capital of Republic of the Congo?"
+"ar": "ما عاصمة جمهورية الكونغو؟",
+"en": "What is the capital of the Republic of the Congo?"
 },
 "answer": {
 "ar": "برازافيل",
@@ -15283,8 +15283,8 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "في أي قارة تقع الكونغو؟",
-"en": "On which continent is Republic of the Congo?"
+"ar": "في أي قارة تقع جمهورية الكونغو؟",
+"en": "On which continent is the Republic of the Congo?"
 },
 "answer": {
 "ar": "أفريقيا",
@@ -15320,7 +15320,7 @@
 "en": "Brazzaville is the capital of which country?"
 },
 "answer": {
-"ar": "الكونغو",
+"ar": "جمهورية الكونغو",
 "en": "Republic of the Congo"
 },
 "wrong": [
@@ -15350,7 +15350,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما عاصمة الكونغو الديمقراطية؟",
+"ar": "ما عاصمة جمهورية الكونغو الديمقراطية؟",
 "en": "What is the capital of DR Congo?"
 },
 "answer": {
@@ -15384,7 +15384,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "في أي قارة تقع الكونغو الديمقراطية؟",
+"ar": "في أي قارة تقع جمهورية الكونغو الديمقراطية؟",
 "en": "On which continent is DR Congo?"
 },
 "answer": {
@@ -15421,7 +15421,7 @@
 "en": "Kinshasa is the capital of which country?"
 },
 "answer": {
-"ar": "الكونغو الديمقراطية",
+"ar": "جمهورية الكونغو",
 "en": "DR Congo"
 },
 "wrong": [
@@ -29865,8 +29865,8 @@
 "difficulty": 1,
 "age": "kids",
 "question": {
-"ar": "كم أسبوع في السنة تقريبًا؟",
-"en": "About how many weeks are in a year?"
+"ar": "كم أسبوعًا كاملًا في السنة الميلادية العادية؟",
+"en": "How many whole weeks are in a common Gregorian year?"
 },
 "answer": {
 "ar": "٥٢",
@@ -29882,12 +29882,12 @@
 "en": "22"
 },
 {
-"ar": "٥١",
-"en": "51"
+"ar": "٧٢",
+"en": "72"
 }
 ],
 "source": [
-"computed:definition"
+"computed:365//7"
 ],
 "verified": true
 },
@@ -30129,7 +30129,7 @@
 "difficulty": 1,
 "age": "kids",
 "question": {
-"ar": "إلى أي مجموعة من الحيوانات ينتمي الزرافة؟",
+"ar": "إلى أي مجموعة من الحيوانات تنتمي الزرافة؟",
 "en": "Which group does the giraffe belong to?"
 },
 "answer": {
@@ -32235,8 +32235,8 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما اللغة الرسمية في قرغيزستان؟",
-"en": "What is the official language of Kyrgyzstan?"
+"ar": "ما لغة الدولة في قرغيزستان؟",
+"en": "What is the state language of Kyrgyzstan?"
 },
 "answer": {
 "ar": "القرغيزية",
@@ -32257,8 +32257,7 @@
 }
 ],
 "source": [
-"https://www.wikidata.org/wiki/Q813",
-"https://www.wikidata.org/wiki/Q9255"
+"https://constsot.kg/wp-content/uploads/2022/06/constitution-of-the-kyrgyz-republic.pdf#page=4"
 ],
 "verified": true
 },
@@ -32847,8 +32846,8 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما اللغة الرسمية في الكونغو؟",
-"en": "What is the official language of Republic of the Congo?"
+"ar": "ما اللغة الرسمية في جمهورية الكونغو؟",
+"en": "What is the official language of the Republic of the Congo?"
 },
 "answer": {
 "ar": "الفرنسية",
@@ -32881,7 +32880,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما اللغة الرسمية في الكونغو الديمقراطية؟",
+"ar": "ما اللغة الرسمية في جمهورية الكونغو الديمقراطية؟",
 "en": "What is the official language of DR Congo?"
 },
 "answer": {
@@ -37913,8 +37912,8 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما عملة الكونغو؟",
-"en": "What is the currency of Republic of the Congo?"
+"ar": "ما عملة جمهورية الكونغو؟",
+"en": "What is the currency of the Republic of the Congo?"
 },
 "answer": {
 "ar": "فرنك وسط إفريقي",
@@ -37947,7 +37946,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما عملة الكونغو الديمقراطية؟",
+"ar": "ما عملة جمهورية الكونغو الديمقراطية؟",
 "en": "What is the currency of DR Congo?"
 },
 "answer": {

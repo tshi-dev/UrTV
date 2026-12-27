@@ -61,12 +61,17 @@ final class LooksPage {
     }
 
     static Dialog open(Activity a, Prefs prefs, GlassStyle.Look look, Executor io, Typeface title, Typeface regular, Typeface medium, Pick pick) {
+        return open(a, prefs, look, io, title, regular, medium, pick, "");
+    }
+
+    /** {@code at}: the look the focus begins on; any other word: the one that is on */
+    static Dialog open(Activity a, Prefs prefs, GlassStyle.Look look, Executor io, Typeface title, Typeface regular, Typeface medium, Pick pick, String at) {
         LooksPage p = new LooksPage(a, prefs, look, io, regular, medium);
-        p.show(title, pick);
+        p.show(title, pick, at);
         return p.dialog;
     }
 
-    private void show(Typeface display, final Pick pick) {
+    private void show(Typeface display, final Pick pick, String on) {
         final Context c = a;
         FrameLayout root = new FrameLayout(c);
         root.setLayoutDirection(Dir.layout());
@@ -145,7 +150,7 @@ final class LooksPage {
         w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         if (calm) w.setWindowAnimations(0);
         dialog.setOnDismissListener(d -> { asked = -1; photo.release(); picture.release(); });
-        int first = Math.max(0, java.util.Arrays.asList(Prefs.PRESETS).indexOf(now));
+        int want = java.util.Arrays.asList(Prefs.PRESETS).indexOf(on), first = want >= 0 ? want : Math.max(0, java.util.Arrays.asList(Prefs.PRESETS).indexOf(now));
         photo.put(read(a, "presets/bg-" + Prefs.PRESETS[first] + ".jpg"), false);   // the small photo now: the page never opens on a plain colour
         to(first);
         if (android.os.Build.VERSION.SDK_INT >= 26) rows[first].setFocusedByDefault(true);   // the window's own first focus is the look that is on, not the first row

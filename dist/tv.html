@@ -12,7 +12,7 @@ if(/[#&](widget|pageglass)=1(&|$)/.test(location.hash)) document.documentElement
 </script>
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261227074714">
+<meta name="urtv-build" content="20261227101810">
 <title>شاشة تلفزيونك</title>
 <style>
 @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -973,7 +973,7 @@ html.mpd #mp,html.mpage [hidden]{display:none!important}
 .fdot.l,.fbox.l{background:var(--flo)}
 .mpt .fdot,.mpt .fbox{width:.2rem;height:.2rem}
 .mpt .fbox.fbl{width:.38rem;height:.38rem;font-size:.26rem}
-.fbox.fbl{display:inline-flex;align-items:center;justify-content:center;width:.32rem;height:.32rem;border-radius:.07rem;color:#fff;font-size:.24rem;font-weight:500}
+.fbox.fbl{line-height:1;display:inline-flex;align-items:center;justify-content:center;width:.32rem;height:.32rem;border-radius:.07rem;color:#fff;font-size:.24rem;font-weight:500}
 .fbl.w{background:#1B7A4D}.fbl.d{background:#5A606A}.fbl.l{background:#B3261E}
 #mp-qv{position:fixed;top:.36rem;bottom:.3rem;left:.96rem;width:8.2rem;padding:.44rem;border-radius:.32rem;background:var(--dlg);color:var(--fi);font-size:.28rem;overflow:hidden}
 #mp-qv h3{font:700 .56rem/1.2 'ThmanyahDisplay','Thmanyah',serif}
@@ -1682,6 +1682,7 @@ clock.parentNode.insertBefore(box, clock);
 const q = c => box.querySelector(c);
 HANDS = {box, h: q('.hg'), m: q('.mg'), mk: q('.mk'), s: q('i'), at: -1};
 if(window.ResizeObserver){ const o = new ResizeObserver(() => { handsFit(); fitYearStrip(); }); o.observe(document.querySelector('.top')); o.observe(document.querySelector('.bottom')); }
+else setInterval(handsFit, 5000);
 }
 function handsFit(){
 const mid = document.querySelector('.mid'), wrap = document.querySelector('.clockwrap'), box = HANDS.box;
@@ -5937,7 +5938,7 @@ return own.concat(archNew(own, ((j && j.last) || []).map(g => archEv(g, j)).filt
 const formMarks = f => { f = (Array.isArray(f) ? f : String(f || '').split('')).filter(x => 'wdl'.includes(x) && x).slice(0, 5);
 const say = fw(FB_W.fSay, f.map(x => FB_W.fWords.split('|')['wdl'.indexOf(x)]).join('، ')), st = CONFIG.formStyle;
 return f.length ? `<span class="fo" role="img" aria-label="${esc(say)}">${f.map(x => st === 'dots' ? `<i class="fdot ${x}"></i>` : st === 'boxes' ? `<i class="fbox ${x}"></i>`
-: `<i class="fbox fbl ${x}">${FB_W.marks['wdl'.indexOf(x)]}</i>`).join('')}</span>` : '<span class="fo"></span>'; };
+: `<i class="fbox fbl ${x}"><span>${FB_W.marks['wdl'.indexOf(x)]}</span></i>`).join('')}</span>` : '<span class="fo"></span>'; };
 function mptGroup(o){
 const now = Date.now(), lg = String(o.id || ''), live = !o.past ? fbGames().filter(ev => String(ev.idLeague) === lg && fbLive(ev, now) && fbScored(ev)) : [];
 let rows = (o.rows || []).map(x => Object.assign({}, x, {id: String(x.id)}));

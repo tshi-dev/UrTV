@@ -168,6 +168,8 @@ public class SettingsActivity extends Activity {
         if (screen == null && !classic) { screen = SettingsHub.PRAY; sideFocus = true; }   // the side list: the first section shown, the focus on its item there
         final boolean askTeams = getIntent().getBooleanExtra("manageTeams", false);   // 4.3.1: the matches page's «فرقي»
         getIntent().removeExtra("manageTeams");
+        final String looksAt = getIntent().getStringExtra("looksAt");   // the home's page of what is new: «أشكال جاهزة» open, on this look ("": on the one that is on)
+        getIntent().removeExtra("looksAt");
         // the glass look of all our screens: the home's photo, small and blurred once (GlassSource), under its veil; glass tiles and rows
         root = new FrameLayout(this);
         root.setLayoutDirection(Dir.layout());
@@ -282,6 +284,7 @@ public class SettingsActivity extends Activity {
         justMade = true;
         if (askCity) root.post(new Runnable() { public void run() { pickCity(); } });
         if (askTeams) root.post(new Runnable() { public void run() { manageTeams(); } });
+        if (looksAt != null) root.post(new Runnable() { public void run() { pickPreset(looksAt); } });
     }
 
     // ---- Zadhm's line at the top of the settings (docs/ADS.md): shown once the home app says it may be, over the side list and the rows of every style
@@ -1201,6 +1204,11 @@ public class SettingsActivity extends Activity {
     /** «أشكال جاهزة»: the page of the seven looks (LooksPage, over the whole screen); OK on one sets it, Back changes nothing */
     private void pickPreset() {
         LooksPage.open(this, prefs, look, pics, font("ThmanyahDisplay-Bold"), font("Thmanyah-Regular"), font("Thmanyah-Medium"), this::pickLook);
+    }
+
+    /** the same page with the focus on one look */
+    private void pickPreset(String at) {
+        if (!isFinishing()) LooksPage.open(this, prefs, look, pics, font("ThmanyahDisplay-Bold"), font("Thmanyah-Regular"), font("Thmanyah-Medium"), this::pickLook, at);
     }
 
     /** OK on a look: a full design with cards on the home asks about them once (Back cancels), any other is set; the one that is on keeps the mix it stands in */
@@ -4723,7 +4731,7 @@ public class SettingsActivity extends Activity {
         final LinearLayout row = new LinearLayout(this); row.setOrientation(LinearLayout.HORIZONTAL); row.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         final TextView[] cells = new TextView[n];
         for (int k = 0; k < n; k++) {
-            TextView c = new TextView(this); c.setGravity(Gravity.CENTER); c.setTextColor(look.text); c.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26); c.setTypeface(font("Thmanyah-Regular"));
+            TextView c = new InkText(this); c.setGravity(Gravity.CENTER); c.setTextColor(look.text); c.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26); c.setTypeface(font("Thmanyah-Regular"));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(boxW, boxH); lp.setMarginEnd(k < n - 1 ? gap : 0); row.addView(c, lp); cells[k] = c;
         }
         final EditText in = new EditText(this);

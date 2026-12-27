@@ -31,11 +31,12 @@ button{cursor:pointer;border:0;background:none;text-align:inherit;touch-action:m
 .low.q{display:grid;grid-template-columns:1fr 1fr;grid-gap:12px}.low.q>*+*{margin-top:0}.low.q .vb{min-height:clamp(96px,17vh,150px)}
 .msg{width:100%;border-radius:24px;background:rgba(23,20,15,.5);color:#fff;padding:14px 16px 20px;text-align:center}
 .keyg{display:grid;grid-template-columns:repeat(5,1fr);grid-gap:5px;direction:rtl;width:100%}.kc{border-radius:12px;padding:8px 2px;min-height:58px;font-size:16px;font-weight:700;text-align:center;overflow-wrap:anywhere;display:flex;align-items:center;justify-content:center}.k1{background:#5AA9F0;color:#16140F}.k2{background:#F2705A;color:#16140F}.kn{background:#FBF8F1;color:#16140F}.kx{background:#16140F;color:#EFE8DA}
-.nrow{display:grid;grid-template-columns:repeat(5,1fr);grid-gap:8px;width:100%}.nb{min-height:56px}
+.nrow{display:grid;grid-template-columns:repeat(5,1fr);grid-gap:8px;width:100%}.nb{min-height:56px;padding:0}
+.ink{display:inline-block;position:relative}
 .cv{display:block;width:100%;max-width:420px;border-radius:24px;background:#fff;touch-action:none}
 /* the line everyone writes together: the TV keeps it, every phone has the letters */
-.kb{direction:rtl;display:flex;flex-wrap:wrap;margin:12px -18px 0}.kb button{width:14.28%;height:clamp(50px,8.2vh,64px);padding:2px}.kb span{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:12px;padding-bottom:5px;font-size:28px;font-weight:700;background:#FBF8F1;color:#16140F}.kb .w2{width:28.56%}.kb .w2 span{font-size:20px;background:#F2A93B}.kb .w2.del span{background:#16140F;color:#fff}.kb button:active span{background:#fff;transform:translateY(2px)}
-.rw{direction:rtl;display:flex;justify-content:center;width:100%}.rw i{font-style:normal;display:flex;align-items:center;justify-content:center;width:34px;height:34px;margin:2px;border-radius:9px;font-size:20px;font-weight:700;padding-bottom:4px}.rw.me i{width:58px;height:62px;margin:3px;border-radius:16px;font-size:36px;background:rgba(23,20,15,.45);color:#fff}.rw.me i.f{background:#FBF8F1;color:#16140F}
+.kb{direction:rtl;display:flex;flex-wrap:wrap;margin:12px -18px 0}.kb button{width:14.28%;height:clamp(50px,8.2vh,64px);padding:2px}.kb span{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:12px;font-size:28px;font-weight:700;background:#FBF8F1;color:#16140F}.kb .w2{width:28.56%}.kb .w2 span{padding-bottom:5px;font-size:20px;background:#F2A93B}.kb .w2.del span{background:#16140F;color:#fff}.kb button:active span{background:#fff;transform:translateY(2px)}
+.rw{direction:rtl;display:flex;justify-content:center;width:100%}.rw i{font-style:normal;display:flex;align-items:center;justify-content:center;width:34px;height:34px;margin:2px;border-radius:9px;font-size:20px;font-weight:700}.rw.me i{width:58px;height:62px;margin:3px;border-radius:16px;font-size:36px;background:rgba(23,20,15,.45);color:#fff}.rw.me i.f{background:#FBF8F1;color:#16140F}
 .rw i.c1,.kb .c1 span{background:rgba(23,20,15,.62);color:rgba(255,255,255,.8)}.rw i.c2,.kb .c2 span{background:#F2A93B;color:#16140F}.rw i.c3,.kb .c3 span{background:#7BD88F;color:#16140F}
 /* the games' own look (docs/GAMES-LOOK.md): the joining, the hand of dominoes, the word under the finger, who asks whom, the vote with faces. `sm` on <html> is the TV's simple look: colours and words only. */
 body.nx{color:#fff;background:#101A3A}
@@ -218,7 +219,26 @@ function api(path, body) {
   if (body) { o.method = 'POST'; o.headers = { 'Content-Type': 'application/x-www-form-urlencoded' }; o.body = new URLSearchParams(body).toString(); }
   return fetch(path, o).then(function (r) { clearTimeout(tm); return r.json(); }, function (e) { clearTimeout(tm); throw e; });
 }
-function scr(name, kids) { if (hideWord) hideWord(); var e = h('div', 'scr', kids); app.textContent = ''; app.appendChild(e); app.setAttribute('data-s', name); return e; }
+/* R-1187: one letter (or a number) alone in a box stands by its INK, its dots too, in the middle of the box, both ways: not by the font's line box. Measured once for each letter,
+   font and size on a small canvas, and kept; the same text in assets/quiz/play.html, assets/quiz/game.html and src/sports.js (tests/letters.test.mjs) */
+var INKS = {};
+function ink(e) {
+  var s = getComputedStyle(e), z = parseFloat(s.fontSize), t = e.textContent, k = [t, z, s.fontWeight, s.lineHeight] + '', o = INKS[k];
+  if (!t) return;
+  if (!o) {
+    var p = e.cloneNode(true), m = document.createElement('i'), c = document.createElement('canvas'), g = c.getContext('2d'), S = Math.ceil(z * 3), W = S * 3, l = W, r = 0, u = W, v = 0, i, d, x, y;
+    p.style.cssText = 'position:fixed;visibility:hidden;font:' + s.fontWeight + ' ' + z + 'px/' + s.lineHeight + ' ' + s.fontFamily; m.style.display = 'inline-block';
+    p.appendChild(m); document.body.appendChild(p); d = p.getBoundingClientRect(); y = m.getBoundingClientRect().bottom - d.top - d.height / 2; document.body.removeChild(p);
+    c.width = c.height = W; g.font = s.fontWeight + ' ' + z * 3 + 'px ' + s.fontFamily; g.textAlign = 'left'; g.fillText(t, S, S * 2); x = g.measureText(t).width / 2; d = g.getImageData(0, 0, W, W).data;
+    for (i = 3; i < d.length; i += 4) if (d[i] > 99) { m = (i >> 2) % W; p = i / 4 / W | 0; l = Math.min(l, m); r = Math.max(r, m); u = Math.min(u, p); v = Math.max(v, p); }
+    o = INKS[k] = [(x + S - (l + r + 1) / 2) / 3 / z, ((S * 2 - (u + v + 1) / 2) / 3 - y) / z];
+  }
+  e.style.left = o[0] + 'em'; e.style.top = o[1] + 'em';
+}
+function inks() { [].forEach.call(document.querySelectorAll('.ink'), ink); }
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { INKS = {}; inks(); });
+window.addEventListener('resize', inks);
+function scr(name, kids) { if (hideWord) hideWord(); var e = h('div', 'scr', kids); app.textContent = ''; app.appendChild(e); app.setAttribute('data-s', name); inks(); return e; }
 function unbroken(s) { var v = []; String(s).split(' ').forEach(function (w, i) { if (i) v.push(' '); v.push(h('span', 'nw', w)); }); return h('span', '', v); }   /* a name never breaks inside a word («Al-Sudais») */
 function msgScreen(name, title, sub) { var me = st && st.me || {}; look('night'); scr(name, [sadu(), h('div', 'nb1', [h('div', 'ttl', NAME[L]), code ? h('div', 'sml', roomLine()) : null, h('div', 'big1', [man(me.p, 't', 190)]), h('div', 'msg', [h('div', 'big', title), sub ? h('div', 'dim', sub) : null])])]); }
 function roomLine() { return fmt(S.room, code).replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 1632; }); }
@@ -248,7 +268,7 @@ function joinScreen() {
     /* the skin: the character's own first (with a star), then light to dark; the animals and the computer have none */
     var skins = function () {
       var p = person(prof.p); tones.textContent = ''; tones.style.display = p && p.k && CAST.tones ? '' : 'none'; if (!p || !p.k || !CAST.tones) return;
-      [p.s].concat(CAST.tones).forEach(function (c, i) { var b = h('button', 'tn', i ? null : '★', { type: 'button', role: 'radio', 'aria-checked': String(i === prof.s), 'aria-label': i ? S.tone + ' ' + D(i) : S.toneOwn, 'data-v': i }); b.style.background = c; tones.appendChild(b); });
+      [p.s].concat(CAST.tones).forEach(function (c, i) { var b = h('button', 'tn', i ? null : h('span', 'ink', '★'), { type: 'button', role: 'radio', 'aria-checked': String(i === prof.s), 'aria-label': i ? S.tone + ' ' + D(i) : S.toneOwn, 'data-v': i }); b.style.background = c; tones.appendChild(b); }); inks();
     };
     skins(); radios(tones, '.tn', function (v) { prof.s = +v; show('h'); });
     box = h('div', 'cast', CAST.people.map(function (p) {
@@ -459,15 +479,15 @@ function tap(fn) { return function () { fn(); }; }
 var KEYL = 'ابتثجحخدذرزسشصضطظعغفقكلمنهويةىء';
 function keysCard(c) {
   var x = c.x || {}, line = String(x.l || ''), last = 0; look('game');
-  function row(w, cs, me) { var e = h('div', 'rw' + (me ? ' me' : '')); for (var i = 0; i < 5; i++) e.appendChild(h('i', cs ? 'c' + cs.charAt(i) : w.charAt(i) ? 'f' : '', w.charAt(i))); return e; }
+  function row(w, cs, me) { var e = h('div', 'rw' + (me ? ' me' : '')); for (var i = 0; i < 5; i++) e.appendChild(h('i', cs ? 'c' + cs.charAt(i) : w.charAt(i) ? 'f' : '', w.charAt(i) ? h('b', 'ink', w.charAt(i)) : null)); return e; }
   var mine = row(line, null, true), kb = h('div', 'kb', null, { id: 'kb' });
   function tapKey(a) {
     var t = Date.now(); if (t - last < 60) return; last = sentAt = t; clearTimeout(timer); timer = setTimeout(poll, 180);
     if (a < 31 && line.length < 5) line += KEYL.charAt(a); else if (a === 32) line = line.slice(0, -1);
-    var n = row(line, null, true); mine.parentNode.replaceChild(n, mine); mine = n;
+    var n = row(line, null, true); mine.parentNode.replaceChild(n, mine); mine = n; inks();
     api('/api/answer', { c: code, t: token, q: st.card.id, a: a }).then(function () {}, function () {});
   }
-  function key(a, words, cls, label) { var b = h('button', cls, h('span', null, words), { type: 'button', 'data-a': a }); if (label) b.setAttribute('aria-label', label); b.addEventListener('click', function () { tapKey(a); }); kb.appendChild(b); }
+  function key(a, words, cls, label) { var b = h('button', cls, h('span', null, a < 31 ? h('b', 'ink', words) : words), { type: 'button', 'data-a': a }); if (label) b.setAttribute('aria-label', label); b.addEventListener('click', function () { tapKey(a); }); kb.appendChild(b); }
   for (var i = 0; i < 31; i++) key(i, KEYL.charAt(i), 'c' + (x.k || '').charAt(i));
   key(31, S.enter, 'w2'); key(32, S.del, 'w2 del');
   scr('card-keys', [sadu(), h('div', 'nb1', [h('div', x.m ? 'oops' : 'big', x.m || c.text), h('div', 'old', (x.r || []).map(function (r) { return row(r[0], r[1]); })), h('div', 'low', [mine, kb]), leaveBtn()])]);
@@ -509,7 +529,7 @@ function cardScreen() {
     kids.push(kg);
     if (c.acts.length && got == null) {
       var nr = h('div', 'nrow');
-      c.acts.forEach(function (n) { var nb = h('button', 'vb nb', String(n), { type: 'button', 'data-n': n }); nb.addEventListener('click', tap(function () { send(n); })); nr.appendChild(nb); });
+      c.acts.forEach(function (n) { var nb = h('button', 'vb nb', h('span', 'ink', String(n)), { type: 'button', 'data-n': n }); nb.addEventListener('click', tap(function () { send(n); })); nr.appendChild(nb); });
       put(nr);
     } else if (got != null) put(h('div', 'dim', S.sent));
   } else if (c.kind === 'tilt') {

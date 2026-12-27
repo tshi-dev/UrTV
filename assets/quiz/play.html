@@ -48,7 +48,8 @@ button:focus-visible,input:focus-visible{outline:5px solid #FFD15C;outline-offse
 .hd{padding:12px 16px 0;flex:none}
 .qrow{display:flex;justify-content:space-between;align-items:center}
 .qn{color:#FFD15C;font-weight:700;font-size:22px}
-.timer{background:#F2A93B;color:#16140F;min-width:76px;height:54px;padding:0 10px 4px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:700;direction:ltr;flex:none}
+.ink{display:inline-block;position:relative}
+.timer{background:#F2A93B;color:#16140F;min-width:76px;height:54px;padding:0 10px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:700;direction:ltr;flex:none}
 .qt{background:#FBF8F1;color:#16140F;border-radius:24px;font-size:26px;font-weight:700;line-height:1.4;margin:10px 0 12px;padding:14px 18px 20px;text-align:center;overflow-wrap:anywhere}
 .qt.l{font-size:22px}
 .ticks{display:flex;height:14px;border-radius:7px;overflow:hidden;background:rgba(23,20,15,.4)}
@@ -58,7 +59,7 @@ button:focus-visible,input:focus-visible{outline:5px solid #FFD15C;outline-offse
 .grid{display:grid;grid-template-columns:1fr 1fr;grid-gap:12px;padding:12px 16px 6px;margin-top:auto}
 .stamp{position:relative;display:flex;align-items:center;justify-content:center;min-height:120px;min-height:clamp(120px,25vh,200px);width:100%;padding:50px 10px 14px;border-radius:26px;background:#FBF8F1;color:#16140F;text-align:center;box-shadow:0 5px 0 rgba(0,0,0,.28)}
 button.stamp:active{transform:translateY(3px)}.sm .stamp{box-shadow:none}
-.tab{position:absolute;top:10px;left:10px;width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#16140F;color:#fff;font-size:24px;font-weight:700;line-height:1;padding-bottom:3px}
+.tab{position:absolute;top:10px;left:10px;width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#16140F;color:#fff;font-size:24px;font-weight:700;line-height:1}
 [dir=rtl] .tab{left:auto;right:10px}
 .at{width:100%;font-size:28px;font-weight:700;line-height:1.25;overflow-wrap:anywhere;word-break:normal}
 .stamp.pick{background:#F2A93B;box-shadow:0 0 0 5px #fff}
@@ -66,7 +67,7 @@ button.stamp:active{transform:translateY(3px)}.sm .stamp{box-shadow:none}
 .stamp.ok{background:#F2A93B;color:#16140F;box-shadow:none}
 .rvg .stamp{min-height:104px}.rvg .stamp.pick{background:#FBF8F1;box-shadow:0 0 0 4px #FFD15C}.rvg .at{font-size:22px}
 .sg{position:absolute;top:13px;left:60px;width:36px;height:36px}[dir=rtl] .sg{left:auto;right:60px}
-.cnt{position:absolute;top:12px;right:12px;min-width:36px;height:36px;border-radius:12px;background:rgba(23,20,15,.16);text-align:center;font-size:22px;font-weight:700;line-height:33px}[dir=rtl] .cnt{right:auto;left:12px}
+.cnt{position:absolute;top:12px;right:12px;min-width:36px;height:36px;border-radius:12px;background:rgba(23,20,15,.16);text-align:center;font-size:22px;font-weight:700;line-height:36px}[dir=rtl] .cnt{right:auto;left:12px}
 .hero{padding:14px 20px 4px;display:flex;align-items:center;justify-content:center;flex:none}
 .hero .man{width:132px;margin:0 6px}
 .hero>div{min-width:0;padding:0 10px;text-align:center}
@@ -79,7 +80,7 @@ button.stamp:active{transform:translateY(3px)}.sm .stamp{box-shadow:none}
 .rk{font-size:20px}.rk div{font-weight:700}
 .arr{display:inline-block;width:16px;height:14px;background:currentColor;vertical-align:middle;margin:0 5px}
 .arr.u{clip-path:polygon(50% 0,100% 100%,0 100%)}.arr.d{clip-path:polygon(0 0,100% 0,50% 100%)}
-.endn{background:#F2A93B;color:#16140F;border-radius:34px;font-size:110px;font-weight:700;line-height:1.15;padding:0 44px 14px;text-align:center}
+.endn{background:#F2A93B;color:#16140F;border-radius:34px;font-size:110px;font-weight:700;line-height:1.15;padding:7px 44px;text-align:center}
 .box{width:100%;border-radius:28px;background:#FBF8F1;color:#16140F;font-size:30px;font-weight:700;line-height:1.4;padding:22px 18px 28px;text-align:center;overflow-wrap:anywhere}.box .dim{font-weight:400}
 #net{position:fixed;left:0;right:0;bottom:0;padding:10px 16px;text-align:center;font-size:20px;font-weight:700;z-index:9;display:none;color:#16140F;background:#FFD15C}
 #net.b{background:#0E5A45;color:#fff}
@@ -246,7 +247,26 @@ function langSwitch() {
   b.addEventListener('click', function () { try { location.replace(location.pathname + '?l=' + other); } catch (e) { location.search = '?l=' + other; } });
   return b;
 }
-function scr(name, kids) { var e = h('div', 'scr', kids); app.textContent = ''; app.appendChild(e); app.setAttribute('data-s', name); return e; }
+/* R-1187: one letter (or a number) alone in a box stands by its INK, its dots too, in the middle of the box, both ways: not by the font's line box. Measured once for each letter,
+   font and size on a small canvas, and kept; the same text in assets/quiz/play.html, assets/quiz/game.html and src/sports.js (tests/letters.test.mjs) */
+var INKS = {};
+function ink(e) {
+  var s = getComputedStyle(e), z = parseFloat(s.fontSize), t = e.textContent, k = [t, z, s.fontWeight, s.lineHeight] + '', o = INKS[k];
+  if (!t) return;
+  if (!o) {
+    var p = e.cloneNode(true), m = document.createElement('i'), c = document.createElement('canvas'), g = c.getContext('2d'), S = Math.ceil(z * 3), W = S * 3, l = W, r = 0, u = W, v = 0, i, d, x, y;
+    p.style.cssText = 'position:fixed;visibility:hidden;font:' + s.fontWeight + ' ' + z + 'px/' + s.lineHeight + ' ' + s.fontFamily; m.style.display = 'inline-block';
+    p.appendChild(m); document.body.appendChild(p); d = p.getBoundingClientRect(); y = m.getBoundingClientRect().bottom - d.top - d.height / 2; document.body.removeChild(p);
+    c.width = c.height = W; g.font = s.fontWeight + ' ' + z * 3 + 'px ' + s.fontFamily; g.textAlign = 'left'; g.fillText(t, S, S * 2); x = g.measureText(t).width / 2; d = g.getImageData(0, 0, W, W).data;
+    for (i = 3; i < d.length; i += 4) if (d[i] > 99) { m = (i >> 2) % W; p = i / 4 / W | 0; l = Math.min(l, m); r = Math.max(r, m); u = Math.min(u, p); v = Math.max(v, p); }
+    o = INKS[k] = [(x + S - (l + r + 1) / 2) / 3 / z, ((S * 2 - (u + v + 1) / 2) / 3 - y) / z];
+  }
+  e.style.left = o[0] + 'em'; e.style.top = o[1] + 'em';
+}
+function inks() { [].forEach.call(document.querySelectorAll('.ink'), ink); }
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { INKS = {}; inks(); });
+window.addEventListener('resize', inks);
+function scr(name, kids) { var e = h('div', 'scr', kids); app.textContent = ''; app.appendChild(e); app.setAttribute('data-s', name); inks(); return e; }
 function msgScreen(name, title, sub) {
   var me = st && st.me || {}; look(name === 'paused' ? 'quiz' : 'night');
   scr(name, [sadu(), h('div', 'nb1', [h('div', 'ttl', NAME[L]), code && name !== 'bad' ? h('div', 'sml', roomLabel()) : null, me.p ? h('div', 'big1', [man(me.p, 't', 190)]) : null, h('div', 'box', [title, sub ? h('div', 'dim', sub) : null])])]);
@@ -273,7 +293,7 @@ function joinScreen() {
     var show = function (f) { big.textContent = ''; big.appendChild(man(toned(prof.p, prof.s), f, 150)); };
     var skins = function () {   // the character's own skin first (with a star), then light to dark; the animals and the computer have none
       var p = person(prof.p); tones.textContent = ''; tones.style.display = p && p.k && CAST.tones ? '' : 'none'; if (!p || !p.k || !CAST.tones) return;
-      [p.s].concat(CAST.tones).forEach(function (c, i) { var b = h('button', 'tn', i ? null : '★', { type: 'button', role: 'radio', 'aria-checked': String(i === prof.s), 'aria-label': i ? S.tone + ' ' + D(i) : S.toneOwn, 'data-v': i }); b.style.background = c; tones.appendChild(b); });
+      [p.s].concat(CAST.tones).forEach(function (c, i) { var b = h('button', 'tn', i ? null : h('span', 'ink', '★'), { type: 'button', role: 'radio', 'aria-checked': String(i === prof.s), 'aria-label': i ? S.tone + ' ' + D(i) : S.toneOwn, 'data-v': i }); b.style.background = c; tones.appendChild(b); }); inks();
     };
     skins(); radios(tones, '.tn', function (v) { prof.s = +v; show('h'); });
     box = h('div', 'cast', CAST.people.map(function (p) {
@@ -309,8 +329,8 @@ function stamps(q, rv) {
     if (rv) cls += i === rv.c ? ' ok' : i === pick ? ' pick' : ' off';
     else if (pick >= 0) cls += i === pick ? ' pick' : ' off';
     g.appendChild(h(rv ? 'div' : 'button', cls, [
-      h('span', 'tab', S.letters[i]),
-      rv && rv.cnt ? h('span', 'cnt', D(rv.cnt[i] || 0)) : null,
+      h('span', 'tab', h('span', 'ink', S.letters[i])),
+      rv && rv.cnt ? h('span', 'cnt', h('span', 'ink', D(rv.cnt[i] || 0))) : null,
       rv && (i === rv.c || i === pick) ? sign(i === rv.c) : null,
       h('span', 'at', txt)
     ], rv ? { 'data-i': i } : { type: 'button', 'data-i': i, 'aria-pressed': String(i === pick) }));
@@ -320,11 +340,11 @@ function stamps(q, rv) {
 function qHead(q, withTicks) {
   var ts = h('div', 'ticks'), tks = [];
   for (var i = 0; i < 20; i++) { var t = h('div', 'tk'); tks.push(t); ts.appendChild(t); }
-  var sec = h('div', 'timer', '0');
+  var sec = h('span', 'ink', '0');
   var statEl = h('div', 'stat'), sub = h('div', 'sub2', fmt(S.answered, q.ans || 0, q.of || 0));
   refs = { tks: tks, sec: sec, stat: statEl, q: q, ticks: withTicks };
   return h('div', 'hd', [
-    h('div', 'qrow', [h('div', 'qn', fmt(S.qn, (q.i || 0) + 1, q.n || 0) + (st.me && st.me.tm ? (AR ? '، ' : ', ') + st.me.tm : '')), withTicks ? sec : null]),
+    h('div', 'qrow', [h('div', 'qn', fmt(S.qn, (q.i || 0) + 1, q.n || 0) + (st.me && st.me.tm ? (AR ? '، ' : ', ') + st.me.tm : '')), withTicks ? h('div', 'timer', sec) : null]),
     h('div', 'qt' + (q.t.length > 90 ? ' l' : ''), q.t), withTicks ? ts : null, statEl, sub
   ]);
 }
@@ -359,7 +379,7 @@ function endScreen() {
   scr('end', [sadu(), h('div', 'nb1', [
     h('div', 'sml', S.over), h('div', 'big1', [man(me.p, r === 1 && en.s > 0 ? 'h' : r <= 3 ? 'n' : 'w', 200)]),
     many ? h('div', 'ttl', r ? (o ? fmt(S.you, o) : fmt(S.rankN, r)) : S.over) : null,
-    r && many ? h('div', 'endn', D(r)) : null,
+    r && many ? h('div', 'endn', h('span', 'ink', D(r))) : null,
     h('div', 'ttl', fmt(S.score, en.s != null ? en.s : 0)),
     many ? h('div', 'sml', fmt(S.outOf, en.of || st.pl || 0)) : null,
     h('div', 'push', [leaveBtn()])
@@ -393,7 +413,7 @@ function tick(first) {
   var q = refs.q, dur = q.dur || 20000, l = remaining();
   var n = Math.ceil(l / dur * 20);
   refs.tks.forEach(function (t, i) { t.classList.toggle('on', i < n); });
-  refs.sec.textContent = D(Math.ceil(l / 1000));
+  var left = D(Math.ceil(l / 1000)); if (refs.sec.textContent !== left) { refs.sec.textContent = left; ink(refs.sec); }
   var pick = pickOf(q);
   refs.stat.textContent = pick >= 0 ? S.saved : l <= 0 ? S.timeup : (dur - l < 1500 ? S.go : '');
   var z = l <= 0;

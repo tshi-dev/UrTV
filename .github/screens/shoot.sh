@@ -235,8 +235,8 @@ shot backup-05-cancelled 2
 key BACK BACK
 saver --es homerows on --es cardstyle glass1
 
-# ---- 4.4 «الجديد في التحديث»: the one-time offer in the top bar (as after an update: dock.sh whatsnew again, then a fresh start of the home) and the
-# page from its settings row, in the dark look and the light one
+# ---- 4.4 «الجديد في التحديث»: the page the home opens by itself once (as after an update: dock.sh whatsnew again, then a fresh start of the home) and the
+# same page from its settings row, then its last tile, the lines, in the dark look and the light one
 saver --es city Riyadh   # a city chosen, as on a TV that was set up: the bar's city question (which comes first) does not stand in front of the offer
 for mode in dark light; do
   saver --es appearance $mode
@@ -250,9 +250,11 @@ for mode in dark light; do
   python3 -c "import sys; sys.path.insert(0, '.github/screens'); import presses; w = presses.Walk(); sys.exit(0 if w.goto('الجديد في التحديث', 30) else 1)"
   key DPAD_CENTER
   shot whatsnew-02-page-$mode 3
+  key DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_CENTER   # the last tile: the page of lines
+  sleep 1
   key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN
   shot whatsnew-03-page-end-$mode 1.5
-  key BACK BACK
+  key BACK BACK BACK
 done
 adb shell "am broadcast -n sa.urtv.home/.DockReceiver -a sa.urtv.home.WHATSNEW --es mode status" | tail -1 > "$OUT/whatsnew-status.txt"
 saver --es appearance dark

@@ -463,26 +463,29 @@ public abstract class GameActivity extends Activity {
     /** the same as a container */
     protected final FrameLayout stamp(int fill, int stroke, float strokePx, boolean dashed) { FrameLayout f = new FrameLayout(this); f.setBackground(shape(fill, stroke, strokePx, dashed)); return f; }
     /** words: `display` is the heavy face (titles, answers, numbers), else the text face */
-    protected final TextView text(CharSequence s, float size, int color, boolean display) {
-        TextView v = new TextView(this);
+    protected final TextView text(CharSequence s, float size, int color, boolean display) { return worded(new TextView(this), s, size, color, display); }
+    private TextView worded(TextView v, CharSequence s, float size, int color, boolean display) {
         v.setText(s); v.setTextColor(color); v.setTextSize(TypedValue.COMPLEX_UNIT_PX, size * scale);
         v.setTypeface(font(display ? "ThmanyahDisplay-Bold" : "Thmanyah-Medium"));
         v.setIncludeFontPadding(false); v.setTextDirection(Dir.text()); v.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         return v;
     }
-    protected final TextView centered(CharSequence s, float size, int color, boolean display) { TextView v = text(s, size, color, display); v.setGravity(Gravity.CENTER); v.setTextAlignment(View.TEXT_ALIGNMENT_CENTER); return v; }
-    /** one letter in the middle of a tile or a key by its INK (GlyphCentre), not by the font's line box: tall and tailed letters sit in the middle too, on every state (typing, coloured, the keys) */
+    protected final TextView centered(CharSequence s, float size, int color, boolean display) { return middle(text(s, size, color, display)); }
+    /** R-1185: `centered` for a box of its own: one letter or a short number in it stands by its ink (InkText) */
+    protected final TextView boxed(CharSequence s, float size, int color) { return middle(worded(new InkText(this), s, size, color, true)); }
+    private TextView middle(TextView v) { v.setGravity(Gravity.CENTER); v.setTextAlignment(View.TEXT_ALIGNMENT_CENTER); return v; }
+    /** one letter in the middle of a tile or a key by its INK (InkText.middle), not by the font's line box: tall and tailed letters sit in the middle too, on every state (typing, coloured, the keys) */
     protected final GlyphView glyph(String s, float size, int color) { return new GlyphView(this, s, size * scale, color, font("ThmanyahDisplay-Bold")); }
     static final class GlyphView extends View {
-        private String s; private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG); private final android.graphics.Rect ink = new android.graphics.Rect();
+        private String s; private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
         GlyphView(Context c, String s, float px, int color, Typeface face) {
-            super(c); this.s = s; paint.setTextSize(px); paint.setColor(color); paint.setTypeface(face); paint.setTextAlign(android.graphics.Paint.Align.LEFT);
-            paint.getTextBounds(s, 0, s.length(), ink); setContentDescription(s);
+            super(c); this.s = s; paint.setTextSize(px); paint.setColor(color); paint.setTypeface(face);
+            setContentDescription(s);
         }
         /** another letter in the same tile (a spinning wheel) */
-        void set(String letter) { s = letter; paint.getTextBounds(s, 0, s.length(), ink); setContentDescription(s); invalidate(); }
+        void set(String letter) { s = letter; setContentDescription(s); invalidate(); }
         @Override protected void onDraw(android.graphics.Canvas cv) {
-            float[] at = GlyphCentre.origin(ink.left, ink.top, ink.right, ink.bottom, getWidth(), getHeight());
+            float[] at = InkText.middle(paint, s, getWidth(), getHeight());
             cv.drawText(s, at[0], at[1], paint);
         }
     }
@@ -518,7 +521,7 @@ public abstract class GameActivity extends Activity {
         int words = onColour ? GameLook.WHITE : L.ink, ground = onColour ? GameLook.soft(GameLook.WHITE, 0x2E) : L.ink(0x24);
         LinearLayout row = new LinearLayout(this); row.setOrientation(LinearLayout.HORIZONTAL); row.setLayoutDirection(Dir.layout());
         for (int i = 0; i + 1 < kv.length; i += 2) {
-            TextView key = centered(kv[i], 30, words, false); key.setBackground(round(ground, 12)); key.setPadding(px(16), 0, px(16), 0); key.setMinWidth(px(64));
+            TextView key = middle(worded(new InkText(this), kv[i], 30, words, false)); key.setBackground(round(ground, 12)); key.setPadding(px(16), 0, px(16), 0); key.setMinWidth(px(64));
             TextView w = text(kv[i + 1], 32, words, false); w.setAlpha(.85f);
             LinearLayout.LayoutParams kp = new LinearLayout.LayoutParams(-2, px(48)); kp.setMarginEnd(px(12));
             row.addView(key, kp);
@@ -606,7 +609,7 @@ public abstract class GameActivity extends Activity {
         TickTimer(int totalSeconds, float ticksY) {
             total = Math.max(1, totalSeconds);
             FrameLayout tm = stamp(L.saff, 0, 0, false);
-            numView = centered("", 128, L.onSaff, true);
+            numView = boxed("", 128, L.onSaff);
             tm.addView(numView, new FrameLayout.LayoutParams(-1, -1));
             root.addView(tm, atEnd(232, 200, 96, 54));
             int n = Math.min(total, 30);   // 30 ticks at most fit the line; a longer clock shares them
@@ -682,7 +685,7 @@ public abstract class GameActivity extends Activity {
             LinearLayout row = new LinearLayout(this); row.setOrientation(LinearLayout.HORIZONTAL); row.setGravity(Gravity.CENTER_VERTICAL); row.setLayoutDirection(Dir.layout());
             row.setBackground(shape(L.tile, L.ink, 6, false));
             row.setPadding(px(6), px(6), px(6), px(6));   // the children stand inside the 6 px line
-            TextView rk = centered(num(rank), big, rank == 1 ? L.onSaff : L.onInk, true); rk.setBackgroundColor(rank == 1 ? L.saff : L.ink);
+            TextView rk = boxed(num(rank), big, rank == 1 ? L.onSaff : L.onInk); rk.setBackgroundColor(rank == 1 ? L.saff : L.ink);
             row.addView(rk, new LinearLayout.LayoutParams(px(128 - 6), px(hgt - 12)));
             LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(px(20), px(tiny ? 36 : small ? 44 : 64)); sp.setMarginStart(px(32)); sp.setMarginEnd(px(24));
             row.addView(box(L.sides[side % L.sides.length], L.ink, 3, false), sp);
@@ -720,7 +723,7 @@ public abstract class GameActivity extends Activity {
             TextView sc = text(num(s.points[side]), 48, L.saff, false); sc.setTextDirection(View.TEXT_DIRECTION_LTR); nameBar.addView(sc);
             col.addView(nameBar, new LinearLayout.LayoutParams(-1, px(96)));
             FrameLayout blk = stamp(cols[pi], L.ink, 6, false);
-            blk.addView(centered(num(s.rank(side)), Math.min(340, hs[pi] * .75f), L.onSaff, true), new FrameLayout.LayoutParams(-1, -1));
+            blk.addView(boxed(num(s.rank(side)), Math.min(340, hs[pi] * .75f), L.onSaff), new FrameLayout.LayoutParams(-1, -1));
             col.addView(blk, new LinearLayout.LayoutParams(-1, px(hs[pi])));
             FrameLayout.LayoutParams cp = new FrameLayout.LayoutParams(px(576), -2, Gravity.LEFT | Gravity.BOTTOM); cp.leftMargin = px(96 + k * 576); cp.bottomMargin = px(120);   // the blocks stand on y 960, inside the safe area
             root.addView(col, cp);
@@ -764,7 +767,7 @@ public abstract class GameActivity extends Activity {
         titleInset = 0;
         if (c.hasHelp) {   // the «!»: a small mark at the top end corner, quiet like a hint key; with the focus the same size in a white ring
             if (c.help) { View ring = new View(this); ring.setBackground(ringed(0, 18)); root.addView(ring, atEnd(80, 80, 80, 100)); }
-            TextView mark = centered("!", 34, GameLook.WORD, true); mark.setBackground(round(GameLook.STONE, 14)); root.addView(mark, atEnd(48, 48, 96, 116));
+            TextView mark = boxed("!", 34, GameLook.WORD); mark.setBackground(round(GameLook.STONE, 14)); root.addView(mark, atEnd(48, 48, 96, 116));
         }
         company(GamePeople.CALM);
         phoneRows(c);
@@ -820,7 +823,7 @@ public abstract class GameActivity extends Activity {
         if (from > 0) { root.addView(centered(rtl ? "▶" : "◀", 30, GameLook.LAMP, true), at(44, hgt, x, y)); x += 44; }
         for (int i = from; i <= to; i++) {
             boolean off = row.off[i], focus = here && c.col == i, isSel = i == row.picked;
-            TextView tv = centered(row.opts[i], f, isSel || focus && !off ? GameLook.WORD : off ? GameLook.soft(GameLook.WHITE, 0x99) : GameLook.WHITE, true); tv.setSingleLine(true);
+            TextView tv = boxed(row.opts[i], f, isSel || focus && !off ? GameLook.WORD : off ? GameLook.soft(GameLook.WHITE, 0x99) : GameLook.WHITE); tv.setSingleLine(true);
             int fill = isSel ? GameLook.GOLD : focus && !off ? GameLook.STONE : GameLook.soft(GameLook.WORD, 0x66);
             if (focus) tv.setBackground(ringed(off ? GameLook.FELT_DARK : fill, 20));
             else { GradientDrawable g = round(off ? 0 : fill, 20); if (off) g.setStroke(px(3), GameLook.soft(GameLook.WHITE, 0x77), px(12), px(9)); tv.setBackground(new android.graphics.drawable.InsetDrawable(g, px(9))); }
@@ -928,7 +931,7 @@ public abstract class GameActivity extends Activity {
         }
         hints("◀ ▶ ▲ ▼", S.t("الحروف"), S.t("اختيار"), S.t("اكتب"), S.t("رجوع"), S.t("إلغاء"));
     }
-    private TextView padKey(String s, boolean focus) { TextView v = centered(s, 48, GameLook.WORD, true); v.setSingleLine(true); v.setPadding(0, 0, 0, px(6)); v.setBackground(focus ? ringed(GameLook.GOLD, 16) : new android.graphics.drawable.InsetDrawable(round(GameLook.STONE, 16), px(6))); return v; }
+    private TextView padKey(String s, boolean focus) { TextView v = boxed(s, 48, GameLook.WORD); v.setSingleLine(true); v.setPadding(0, 0, 0, px(6)); v.setBackground(focus ? ringed(GameLook.GOLD, 16) : new android.graphics.drawable.InsetDrawable(round(GameLook.STONE, 16), px(6))); return v; }
     private void keyNames(boolean back, boolean ok, int dx, int dy) {
         if (namesMode == 2) {
             if (back) { namesMode = 1; redraw(); return; }
@@ -1316,7 +1319,7 @@ public abstract class GameActivity extends Activity {
             FrameLayout b = new FrameLayout(this); b.setBackground(full ? raised(fill[r], 28, 12) : round(fill[r], 28)); b.setContentDescription(num(rank[p]) + ", " + names[p] + ": " + points[p]);
             TextView nm = nameIn(names[p], 54, w - (full ? 170 : 60), GameLook.WORD), sc = centered(points[p], fitLine(points[p], 40, w - 60), GameLook.WORD, false); sc.setSingleLine(true);
             float ty = full ? (h - 142) / 2 : 40; FrameLayout.LayoutParams a = new FrameLayout.LayoutParams(-1, px(80), Gravity.TOP); a.topMargin = px(ty); b.addView(nm, a); a = new FrameLayout.LayoutParams(-1, px(54), Gravity.TOP); a.topMargin = px(ty + 72); b.addView(sc, a);
-            float d = full ? 62 : 110; TextView rk = centered(num(rank[p]), d * .62f, GameLook.WHITE, true); rk.setBackground(round(GameLook.WORD, d * .3f)); a = new FrameLayout.LayoutParams(px(d), px(d), full ? Gravity.TOP | Gravity.START : Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); a.topMargin = px(14); a.bottomMargin = px(30); a.setMarginStart(px(full ? 14 : 0)); b.setLayoutDirection(Dir.layout()); if (order.length > 1) b.addView(rk, a);
+            float d = full ? 62 : 110; TextView rk = boxed(num(rank[p]), d * .62f, GameLook.WHITE); rk.setBackground(round(GameLook.WORD, d * .3f)); a = new FrameLayout.LayoutParams(px(d), px(d), full ? Gravity.TOP | Gravity.START : Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); a.topMargin = px(14); a.bottomMargin = px(30); a.setMarginStart(px(full ? 14 : 0)); b.setLayoutDirection(Dir.layout()); if (order.length > 1) b.addView(rk, a);
             root.addView(b, scene.box(w, h, x, base - h));
             float mw = ws[k]; scene.manBehind(who[p], won && rank[p] == 1 ? GamePeople.WON : GamePeople.CALM, x + (w - mw) / 2, base - h - mw * 1.08f, mw, base - h, won && rank[p] == 1 ? GameScene.ACT : GameScene.BOB);
         }

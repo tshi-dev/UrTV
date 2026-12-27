@@ -42,7 +42,7 @@ if not shutil.which("javac"):
 else:
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(ROOT / "tests/i18n_home_stub/S.java"), str(HOME / "Tr.java"), str(HOME / "DigitsText.java"),
-                        str(HOME / "phone/Json.java"), str(HOME / "WhatsNewRule.java"), str(ROOT / "tests/WhatsNewRun.java")], check=True)
+                        str(HOME / "phone/Json.java"), str(HOME / "WhatsNewRule.java"), str(HOME / "WhatsNewTiles.java"), str(HOME / "ParentalPolicy.java"), str(ROOT / "tests/WhatsNewRun.java")], check=True)
         out = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", tmp, "sa.urtv.home.WhatsNewRun"] + [str(f) for f in files],
                              check=True, capture_output=True).stdout.decode("utf-8")
     v = dict(l.split(" = ", 1) for l in out.splitlines() if " = " in l)
@@ -60,6 +60,56 @@ else:
         n = ar.count(" | ")
         check(f"{f.name}: reads whole in Arabic and English, 8 to 15 lines, all three groups", ar != "null" and en != "null" and 8 <= n <= 15
               and all(g in ar for g in ("جديد:", "تحسّن:", "انصلح:")) and "New" not in ar, (n, ar[:120]))
+
+    # ---- the page with pictures (R-1145 to R-1147)
+    check("R-1146: seven tiles, and what this TV has no way to is not there: a part switched off, a hidden button, the second app missing, a lock of the parents, kids mode; the last one always is",
+          v["tiles_all"] == "looks games sport stocks center simple all" and v["tiles_kids"] == "all" and v["tiles_no_saver"] == "stocks center simple all" and v["tiles_parts_off"] == "looks center simple all"
+          and v["tiles_center_hidden"] == "looks games sport stocks simple all" and v["tiles_settings_locked"] == "stocks center all" and v["tiles_center_locked"] == "looks sport stocks all", {k: x for k, x in v.items() if k.startswith("tiles")})
+    check("R-1145: the home opens it by itself once for a version (a patch of 4.4 does not open it again, 4.5 has no tiles yet), and knows for a while that it did", v["opens"] == "true false true false" and v["just_now"] == "false true true false", (v["opens"], v["just_now"]))
+    check("no quote marks in its words, and never «موافق» for the OK key", not re.search("[«»]|موافق", v["words"]) and "اختيار ياخذك له" in read(HOME / "WhatsNewPage.java"))
+
+# ---- the numbers on it are the code's
+saver, tiles = read(APP / "Prefs.java"), read(HOME / "WhatsNewTiles.java")
+looks = re.findall(r'"(\w+)"', re.search(r"String\[\] PRESETS = \{(.*?)\};", saver).group(1))
+WORDS = {5: "خمسة", 6: "ستة", 7: "سبعة", 8: "ثمانية", 9: "تسعة"}
+check("R-1147: as many ready looks as the settings have (Prefs.PRESETS), and «الملعب» is one of them", f'"{WORDS[len(looks)]} أشكال جاهزة"' in tiles and "sport" in looks, looks)
+IN_43 = {"quiz", "khanat", "missing-word", "odd-one", "charades", "letter-hive", "word5", "domino"}   # GameRegistry of 4.3.737; «packs» is a page, not a game
+games = [g for g, ready in re.findall(r'new Game\("([\w-]+)".*?, (true|false)\),', read(APP / "GameRegistry.java")) if ready == "true" and g != "packs"]
+new = len(set(games) - IN_43)
+check("R-1147: as many new games as the games list has beside 4.3's, on the page and in the list of changes", IN_43 <= set(games) and f'"{str(new).translate(str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩"))} لعبة جديدة للعائلة"' in tiles
+      and f"{new} new family games" in read(ASSETS / "4.4.json") and f"\t{new} new games for the family\n" in read(ROOT / "i18n/en/home.tsv"), (new, games))
+
+# ---- its pictures
+pics = sorted(p.name for p in ASSETS.glob("*.webp"))
+keys = ["center", "games", "looks", "simple", "sport", "stocks"]
+size = sum((ASSETS / p).stat().st_size for p in pics)
+check("every tile but the last has its picture in Arabic and in English, no other; all together under 700 kB", pics == sorted(f"{k}-{l}.webp" for k in keys for l in ("ar", "en")) and size < 700_000, (pics, size))
+def webp(p):
+    b = p.read_bytes()
+    if b[12:16] == b"VP8 ": return int.from_bytes(b[26:28], "little") & 0x3FFF, int.from_bytes(b[28:30], "little") & 0x3FFF
+    if b[12:16] == b"VP8X": return 1 + int.from_bytes(b[24:27], "little"), 1 + int.from_bytes(b[27:30], "little")
+check("each at the size the page shows it, 1040 x 585", all(webp(ASSETS / p) == (1040, 585) for p in pics), [webp(ASSETS / p) for p in pics])
+
+# ---- the page with pictures, in the source
+new_page, opener = read(HOME / "WhatsNewPage.java"), main[main.index("private final Runnable whatsNewOpen"):].split("\n    };\n")[0]
+calm = fn(main, "private boolean whatsNewCalm()")
+check("R-1145: opened only over a calm home: in front, nothing over it, no adhan, recitation, setup, kids mode, simple mode, number pad, question, notice or arranging, and nobody pressing",
+      all(x in calm for x in ("resumed && hasWindowFocus()", "!cleanShown", "!Parental.state(this).kids", "carryOurPlaying()", "adhanLive()", "SetupHold.on()", "KickoffOverlay.showing()", "control.showing()", "noticeOnScreen == null",
+                              "edit == null && appsEdit == null", "nudge.getVisibility() != View.VISIBLE", "!LightStart.on()")) and "keyAt < 3000" in opener
+      and "if (!whatsNewCalm()) { whatsNewIn(10_000); return; }" in opener and "handler.removeCallbacks(whatsNewOpen);" in fn(main, "protected void onPause()"))
+check("R-1145: that it was opened is on disk before it is there; what came first is not counted; what did not open leaves the bar's question, which waits for it",
+      opener.index("putString(WhatsNewTiles.OPENED, version)") < opener.index(".commit()") < opener.index("launch(new Intent(this, WhatsNewActivity.class))") < opener.index("updateHomeNudge(false);") and "if (kept && whatsNewCalm())" in opener
+      and "if (whatsNewPage != null) { whatsNewSoon(); return false; }" in fn(main, "private boolean whatsNewAsk("))
+check("R-1145: «ابدأ بـ» waits for it, on the visit that opened it and on the way back from it too; the page once seen (from the settings too) is never opened or asked about",
+      "if (!whatsNewFirst()) askStart(cfg);" in main and "return !whatsNewChecked || whatsNewPage != null || visits <= whatsNewVisit + 1;" in main and "whatsNewVisit = visits - 1;" in fn(main, "private void checkWhatsNew()")
+      and "putInt(WhatsNewRule.KEY, BuildConfig.VERSION_CODE).putString(WhatsNewTiles.OPENED, version)" in fn(page, "private static void seen(") and ".remove(WhatsNewTiles.OPENED)" in read(HOME / "DockReceiver.java"))
+check("OK goes through the same lock as every way to the thing; the last tile is the page of lines; the looks page opens on «الملعب» for the football tile",
+      "Parental.guard(this, Parental.adhanFirst(this), name, ParentalPolicy.targets(path, null)" in page and "putExtra(LIST, true)" in page and 'WhatsNewTiles.SPORT.equals(key) ? "sport" : ""' in page
+      and "pickPreset(looksAt)" in read(APP / "SettingsActivity.java") and "java.util.Arrays.asList(Prefs.PRESETS).indexOf(on)" in read(APP / "LooksPage.java"))
+check("one big picture, read off the main thread at its shown size, a late one dropped, none kept behind another page; a weak TV holds one and moves nothing",
+      new_page.count("io.execute(() -> {") == 2 and "if (asked != i) return;" in new_page and "o.inTargetDensity = h" in new_page and "if (calm || front.getDrawable() == null) { front.setImageBitmap(b); clear(back); return; }" in new_page
+      and "pictures.stop();" in page and "calm = Ram.low(a);" in new_page)
+check("no outline and no underline: the focus is the solid block", "setStroke" not in new_page and "UNDERLINE" not in new_page and "look.ring" not in new_page and "GlassPaint.focused" not in new_page)
 
 # ---- the offer on the home
 check("the offer is decided once per process on a thread (the APK's file, the package's dates, the prefs), never on the UI thread",

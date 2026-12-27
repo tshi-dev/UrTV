@@ -157,7 +157,7 @@ public class ForeheadActivity extends PartyActivity {
             case PLAY: {
                 root.addView(card(S.t("الكلمة على الجوال فقط"), 84, GameLook.CARD, w, 200, 2), at(w, 200, x, 196));
                 bar = new TimeBar(w, 18, scene.box(w, 18, 1920 - x - w, 420), GameLook.soft(GameLook.WORD, 0x66), game.turnMs);
-                android.widget.FrameLayout t = cell(GameLook.soft(GameLook.WORD, 0x80), false, 36); secs = centered("", 210, GameLook.WHITE, true); t.addView(secs, new android.widget.FrameLayout.LayoutParams(-1, -1)); root.addView(t, at(half, 330, x + half + 24, 462));
+                android.widget.FrameLayout t = cell(GameLook.soft(GameLook.WORD, 0x80), false, 36); secs = boxed("", 210, GameLook.WHITE); t.addView(secs, new android.widget.FrameLayout.LayoutParams(-1, -1)); root.addView(t, at(half, 330, x + half + 24, 462));
                 root.addView(card(S.t("جبتوا %s", num(game.got)), 110, GameLook.GOLD, half, 330, 1), at(half, 330, x, 462));
                 String say = game.skipped > 0 ? S.t("تخطّيتوا %s", num(game.skipped)) : S.t("وصّفوا الكلمة بدون ما تقولوها"); root.addView(centered(say, fitLine(say, 52, w), GameLook.LAMP, true), at(w, 84, x, 830));
                 setTime(); hints(S.t("رجوع"), S.t("إيقاف مؤقت")); return;

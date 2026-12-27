@@ -302,7 +302,7 @@ await T('apps', async () => {
   check('the icons are requested as /api/icon/<package> paths, once each', ireq.length === 4 && ireq.every(r => r.session === 'SESS1' && !r.url.includes('?')), ireq.map(r => r.path).join());
   await p.fill('#appQ', 'ن'); await p.fill('#appQ', ''); await sleep(300);
   check('the icons are cached in memory: a new search does not fetch them again', S.reqs.filter(r => r.path.startsWith('/api/icon/')).length === 4 && await p.$$eval('#grid img', is => is.length === 4 && is.every(i => (i.getAttribute('src') || '').startsWith('data:'))));
-  check('the first letter is the tile fallback', await p.$eval('#grid .app .tile', t => t.firstChild.nodeType === 3 || t.textContent.length >= 1));
+  check('the first letter is the tile fallback', await p.$$eval('#grid .app .tile', l => l.length === 4 && l.every(t => t.firstChild.tagName === 'SPAN' && (t.textContent.length === 1 || (t.querySelector('img') || {}).naturalWidth > 0))));   // the letter until (or without) the picture; its place: tests/letters.test.mjs
   check('only the locked app has 🔒', items.map(i => i.lock).join() === 'false,false,true,false');
   check('app names from the TV are text, never HTML', items[3].name.includes('<b>x</b>') && !items[3].bold, items[3].name);
   await p.fill('#appQ', 'يوتيوب');

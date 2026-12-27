@@ -268,7 +268,7 @@ public class CharadesActivity extends GameActivity {
     /** the bar and the seconds in a tile of their own */
     private void time(float x, float w, float barY, float tx, float ty, float tw, float th, float size) {
         bar = new TimeBar(w, 18, scene.box(w, 18, 1920 - x - w, barY), GameLook.soft(GameLook.WORD, 0x66), game.turnMs());
-        FrameLayout t = cell(GameLook.soft(GameLook.WORD, 0x80), false, 36); secs = centered("", size, GameLook.WHITE, true); t.addView(secs, new FrameLayout.LayoutParams(-1, -1)); root.addView(t, at(tw, th, tx, ty));
+        FrameLayout t = cell(GameLook.soft(GameLook.WORD, 0x80), false, 36); secs = boxed("", size, GameLook.WHITE); t.addView(secs, new FrameLayout.LayoutParams(-1, -1)); root.addView(t, at(tw, th, tx, ty));
     }
     private void setTime() { if (bar == null) return; bar.set(game.leftMs()); int n = seconds(); String v = num(n); if (!v.contentEquals(secs.getText())) { secs.setText(v); secs.setTextColor(n <= 5 ? L.pink : GameLook.WHITE); } }
 

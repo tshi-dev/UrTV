@@ -32,7 +32,7 @@ final class GameArt {
     static final float BOX_W = 220, BOX_H = 230, BOX_X = -10;
 
     /** one step: a path with its fill and its line, or a word */
-    private static final class Step { Path path; Object fill, line; float w; boolean cap, join; float[] dash; String text; float x, y, size, turn; }
+    private static final class Step { Path path; Object fill, line; float w; boolean cap, join; float[] dash; String text; float x, y, size, turn; boolean mid; }
     private static final class Person { int back, skin; List<int[]> tones = new ArrayList<>(); List<Step> edge = new ArrayList<>(); Map<Character, List<Step>> faces = new HashMap<>(); }
     private static final class Weave { float size, turn; List<Step> steps; }
     /** a game's card and big scene */
@@ -74,7 +74,7 @@ final class GameArt {
         List<Step> r = new ArrayList<>(steps.size());
         for (Step s : steps) {
             Object f = tint(s.fill, own, tone), l = tint(s.line, own, tone); if (f == s.fill && l == s.line) { r.add(s); continue; }
-            Step t = new Step(); t.path = s.path; t.fill = f; t.line = l; t.w = s.w; t.cap = s.cap; t.join = s.join; t.dash = s.dash; t.text = s.text; t.x = s.x; t.y = s.y; t.size = s.size; t.turn = s.turn; r.add(t);
+            Step t = new Step(); t.path = s.path; t.fill = f; t.line = l; t.w = s.w; t.cap = s.cap; t.join = s.join; t.dash = s.dash; t.text = s.text; t.x = s.x; t.y = s.y; t.size = s.size; t.turn = s.turn; t.mid = s.mid; r.add(t);
         }
         return r;
     }
@@ -187,7 +187,7 @@ final class GameArt {
         if (s.text != null) {
             paint.setShader(null); paint.setPathEffect(null); paint.setStyle(Paint.Style.FILL); paint.setColor((Integer) s.fill);
             paint.setTypeface(face); paint.setTextSize(s.size); paint.setTextAlign(Paint.Align.CENTER);
-            c.save(); c.rotate(s.turn, s.x, s.y); c.drawText(s.text, s.x, s.y, paint); c.restore();
+            c.save(); c.rotate(s.turn, s.x, s.y); float[] at = s.mid ? InkText.middle(paint, s.text, 0, 0) : new float[2]; c.drawText(s.text, s.x + at[0], s.y + at[1], paint); c.restore();   // a letter in a box: by its ink (R-1185)
             return;
         }
         if (s.fill != null && colour(s.fill, k)) { paint.setPathEffect(null); paint.setStyle(Paint.Style.FILL); c.drawPath(s.path, paint); }
@@ -299,7 +299,7 @@ final class GameArt {
         for (Object x : (List<?>) list) {
             Map<?, ?> v = (Map<?, ?>) x; Step s = new Step();
             s.fill = v.get("f") instanceof String ? (Object) parse((String) v.get("f")) : v.get("f");
-            if (v.get("t") != null) { s.text = (String) v.get("t"); s.x = num(v.get("x")); s.y = num(v.get("y")); s.size = num(v.get("z")); s.turn = num(v.get("r")); r.add(s); continue; }
+            if (v.get("t") != null) { s.text = (String) v.get("t"); s.x = num(v.get("x")); s.y = num(v.get("y")); s.size = num(v.get("z")); s.turn = num(v.get("r")); s.mid = v.get("i") != null; r.add(s); continue; }
             s.path = path((String) v.get("d")); s.line = v.get("s") instanceof String ? (Object) parse((String) v.get("s")) : v.get("s");
             s.w = num(v.get("w")); s.cap = v.get("c") != null; s.join = v.get("j") != null; s.dash = v.get("k") == null ? null : floats(v.get("k"));
             r.add(s);

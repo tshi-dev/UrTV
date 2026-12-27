@@ -641,7 +641,7 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 —— تحديث تلفزيوني [كل التلفزيون]
    إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
 —— الجديد في التحديث [كل التلفزيون]
-   مثال للوكيل: optimize/dock.sh whatsnew again  (the offer once more at the home's next start)
+   مثال للوكيل: optimize/dock.sh whatsnew again  (once more at the home's next start)
 —— التحديث التلقائي للصفحة [الرئيسية وشاشة التوقف]
    من التلفزيون فقط (بلا أمر، عن قصد)
 —— تحديث صفحة شاشة التوقف [الرئيسية وشاشة التوقف]

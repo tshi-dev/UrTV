@@ -532,11 +532,10 @@ public class MainActivity extends Activity {
             String s = getText().toString();
             android.text.TextPaint p = new android.text.TextPaint(getPaint());
             p.setColor(getCurrentTextColor());
-            p.setTextAlign(android.graphics.Paint.Align.CENTER);
             p.getTextBounds(s, 0, s.length(), ink);
             float room = getHeight() * 0.9f;
-            if (ink.height() > room && room > 0) { p.setTextSize(p.getTextSize() * room / ink.height()); p.getTextBounds(s, 0, s.length(), ink); }
-            c.drawText(s, getWidth() / 2f, getHeight() / 2f - ink.exactCenterY(), p);
+            if (ink.height() > room && room > 0) p.setTextSize(p.getTextSize() * room / ink.height());
+            sa.urtv.home.InkText.draw(c, s, getWidth() / 2f, getHeight() / 2f, p);   // R-1186: across too
         }
     }
 
