@@ -340,6 +340,7 @@ public class SettingsActivity extends Activity {
             root.addView(adLine, ZadhmLine.place(adLine));
             adWay();
             adLine.come();
+            if (!keyed && getIntent().getExtras() == null) adLine.post(() -> { if (!keyed && adLine != null) adLine.requestFocus(); });   // the owner, 27 Dec 2026: the settings open on the line; ▼ is the first row. Opened at one place of theirs, they stay there.
             Counts.add(this, "ad.zadhm.shown", 1);
         });
     }
