@@ -120,6 +120,7 @@ final class SportGlass extends View {
     @Override protected void onDraw(Canvas c) {
         int w = getWidth(), h = getHeight();
         if (h == 0 || cards.length == 0) return;
+        if (weak) return;   // only this test round
         if (shade.getShader() == null) {
             int k = lightWas ? 0xF4F3F1 : 0x0C0A0E;
             shade.setShader(new LinearGradient(0, 0, 0, h, new int[] {0x6B000000 | k, 0x1F000000 | k, 0x1F000000 | k, k}, new float[] {0, 0.45f, 0.76f, 1}, Shader.TileMode.CLAMP));
