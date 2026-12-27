@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Every check in one go: static checks, then the screen in a real browser. See tests/check.py and page.test.mjs.
 #   pip install fonttools==4.68.0 brotli==1.2.1 pillow==13.0.0 cryptography==50.0.2 numpy==2.5.5 scipy==1.18.1 opencv-python-headless==4.14.0.94 -r .github/tools/cities-world/requirements.txt && npm install --no-save playwright@1.56.1 acorn@8.14.0 && npx playwright install chromium
-set -euo pipefail
+set -uo pipefail
+BAD=0; trap 'BAD=1; echo "BADLINE $BASH_COMMAND"' ERR   # this test branch only: go on, name every failure
 cd "$(dirname "$0")/.."
 # «regressions»: the release gate's group alone (docs/dev/REGRESSIONS.md, docs/dev/RELEASE.md): bash tests/run.sh regressions
 if [ "${1:-}" = "regressions" ]; then shift; exec python3 tests/regressions/run.py "$@"; fi
@@ -730,3 +731,4 @@ node tests/relay_link.test.mjs   # 4.5 the games by phone from any network (docs
 node tests/support_test.mjs   # 4.5 the supporter card (docs/SUPPORT.md): off until the site is online, and only a signed yes for this TV counts
 python3 tests/tv745_test.py   # 4.4 the faults seen on the real TV with build 745 (R-1160 to R-1173)
 node tests/turning_height.test.mjs   # 4.4 the turning place keeps its height, nothing on the page moves
+echo "THE END, bad: $BAD"; exit $BAD
