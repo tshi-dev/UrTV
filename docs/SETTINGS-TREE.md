@@ -32,11 +32,15 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 —— الأذان [كل التلفزيون]
    مثال للوكيل: optimize/music.sh adhan
    صفحة الجوال: adhan_on, adhan_short, adhan_stopkey, adhan_voice, adhan_fajr_voice, adhan_volume
-—— المؤذن [كل التلفزيون]
-   مثال للوكيل: optimize/music.sh adhan add FILE  (or `--fajr FILE`)
-   مثال للوكيل: optimize/music.sh adhan
-—— أذاني من ملف [كل التلفزيون]
-   إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
+—— أصوات الأذان [كل التلفزيون]
+   صف يفتح صفحة فيها الصفوف التي تحته
+——— المؤذن [كل التلفزيون]
+    مثال للوكيل: optimize/music.sh adhan add FILE  (or `--fajr FILE`)
+    مثال للوكيل: optimize/music.sh adhan
+——— أذاني من ملف [كل التلفزيون]
+    إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
+——— صوتياتي [كل التلفزيون]
+    مثال للوكيل: optimize/music.sh adhan add FILE
 —— الأدعية والتذكيرات [كل التلفزيون]
    إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
 —— الأذان لكل صلاة [كل التلفزيون]
@@ -50,8 +54,6 @@ the phone page's key, «مركز التحكم» the control centre's row that op
      القيم المقبولة: on|off
    مثال للوكيل: optimize/saver.sh adhanlead 15  (or `10`, the default)
      القيم المقبولة: 10|15
-—— صوتياتي [كل التلفزيون]
-   مثال للوكيل: optimize/music.sh adhan add FILE
 —— دعاء الوسيلة [الرئيسية وشاشة التوقف]
    مثال للوكيل: optimize/saver.sh duaadhan on  (`off` = the default)
      القيم المقبولة: on|off
