@@ -1000,7 +1000,7 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() { openUpdate(); } });
         // 4.4 «الجديد في التحديث»: what changed for the person in this version (the home's WhatsNewActivity; the same page its one-time offer opens)
         row("الجديد في التحديث", "وش تغيّر في هذا الإصدار، باختصار", R.drawable.ic_sync, new Runnable() { public void run() { openWhatsNew(); } });
-        if (Support.on()) row("ادعم UrTV", SupportActivity.supporter(this) ? S.n("أنت من الداعمين، شكرًا لك") : S.n("مجاني ويبقى مجاني، ودعمك يفرق"), R.drawable.ic_star,
+        if (Support.on() && !NowPlayingBridge.kidsOn(this)) row("ادعم UrTV", SupportActivity.supporter(this) ? S.n("أنت من الداعمين، شكرًا لك") : S.n("مجاني ويبقى مجاني، ودعمك يفرق"), R.drawable.ic_star,
             new Runnable() { public void run() { startActivity(new android.content.Intent(SettingsActivity.this, SupportActivity.class)); } });
         // two buttons of the first screen that do one thing (SettingsHub.direct): the home's «مركز التحكم», and the report's QR code
         row("مركز التحكم", "مؤقت النوم والشبكة والصوت وإعدادات التلفزيون", R.drawable.ic_settings,

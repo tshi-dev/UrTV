@@ -119,7 +119,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
         closePhones(); if (!openPhones()) { go(Screen.SETUP); return; }
         phoneLobby = true; go(Screen.LOBBY);
     }
-    private void result() { keep(); turns.result(variant()); play(QuizSound.FANFARE); go(Screen.RESULT); }
+    private void result() { keep(); turns.result(variant()); fanfare(); go(Screen.RESULT); }
 
     // ---------------------------------------------------------------- the phones
 

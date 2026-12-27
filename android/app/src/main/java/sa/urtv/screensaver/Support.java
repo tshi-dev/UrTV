@@ -26,15 +26,17 @@ final class Support {
 
     /** the owner, 27 Dec 2026: after the fifth finished game the TV asks kindly, and after every five more, until the person supports */
     static final int GAMES = 5;
-    static final long SAME_GAME_MS = 2 * 60_000;
-    /** the games since the last ask, one more: a second fanfare within two minutes (a turn's result, then the end) is the same game */
+    static final long SAME_GAME_MS = 20_000;
+    /** the games since the last ask, one more: a second fanfare within twenty seconds is the same game */
     static int games(int before, long last, long now) { return now - last >= 0 && now - last < SAME_GAME_MS ? before : Math.min(before + 1, GAMES); }
     static boolean due(int games) { return games >= GAMES; }
 
     static String random() { byte[] b = new byte[16]; new SecureRandom().nextBytes(b); return String.format(java.util.Locale.ROOT, "%032x", new BigInteger(1, b)); }
     /** what the phone opens: the number after the # is read by the page in the phone */
     static String link(String number) { return SITE + "/support#" + number; }
-    static String ask(String number, String code, String tv) { return SITE + "/support/claim?" + (number != null ? "n=" + number : "c=" + clean(code)) + "&tv=" + tv; }
+    static String claim() { return SITE + "/support/claim"; }
+    /** the question itself goes in a header, never in the address: addresses are written into logs */
+    static java.util.Map<String, String> ask(String number, String code, String tv) { return java.util.Collections.singletonMap("X-Urtv-Ask", (number != null ? "n=" + number : "c=" + clean(code)) + "&tv=" + tv); }
     /** a typed code: its eight letters and digits, or "" */
     static String clean(String code) { String c = code == null ? "" : code.toUpperCase(java.util.Locale.ROOT).replaceAll("[^0-9A-Z]", ""); return c.length() == 8 ? c : ""; }
 

@@ -31,7 +31,7 @@ import android.widget.TextView;
 public class SupportActivity extends Activity {
     private static final int WHITE = 0xFFF7F4EE, INK = 0xFF16140F, SOFT = 0xCCFFFFFF, GOLD = 0xFFF7D894, GLASS = 0x33FFFFFF;
     private final Handler h = new Handler(Looper.getMainLooper());
-    private AdKit.Box page; private Typeface display, medium; private boolean front, asking; private long since; private String number; private TextView note;
+    private AdKit.Box page; private Typeface display, medium; private boolean front, asking, checking; private long since; private String number; private TextView note; private EditText typed;
 
     /** the supporter's own drawer: the code, the TV's name for this alone, the payment that is waited for */
     private static SharedPreferences kept(Context c) { return c.getApplicationContext().getSharedPreferences("support", Context.MODE_PRIVATE); }
@@ -92,7 +92,7 @@ public class SupportActivity extends Activity {
     }
 
     private void offer() {
-        fresh(); number = mine(this, "number"); since = System.currentTimeMillis();
+        fresh(); typed = null; number = mine(this, "number"); since = System.currentTimeMillis();
         shade(0xB8070912);
         page.put(words(S.t("عجبك UrTV؟"), 128, 0xFFFFFFFF, display, Gravity.START), 130, 318, 990, 176);
         page.put(words(S.t("هو مجاني لك كامل، وبيبقى كذا."), 42, 0xE0FFFFFF, medium, Gravity.START), 130, 500, 990, 68);
@@ -111,13 +111,18 @@ public class SupportActivity extends Activity {
     }
 
     private void type() {
-        final EditText in = new EditText(this);
+        if (typed != null) { typed.requestFocus(); keyboard(true); return; }
+        final EditText in = typed = new EditText(this);
         in.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS); in.setImeOptions(EditorInfo.IME_ACTION_DONE); in.setSingleLine(true);
         in.setHint("XXXX-XXXX"); in.setTextSize(TypedValue.COMPLEX_UNIT_PX, 40 * page.scale); in.setTextColor(INK); in.setHintTextColor(0x8016140F); in.setTypeface(medium); in.setGravity(Gravity.CENTER); in.setBackground(ground(WHITE, 28));
         in.setTextDirection(View.TEXT_DIRECTION_LTR);
-        in.setOnEditorActionListener((v, a, e) -> { String c = Support.clean(in.getText().toString()); if (c.isEmpty()) say(S.t("الكود ثمانية حروف وأرقام")); else ask(c); return true; });
+        in.setOnEditorActionListener((v, a, e) -> { if (e != null && e.getAction() != android.view.KeyEvent.ACTION_DOWN) return true; keyboard(false); String c = Support.clean(in.getText().toString()); if (c.isEmpty()) say(S.t("الكود ثمانية حروف وأرقام")); else ask(c); return true; });
         page.put(in, 130, 790, 480, 84); in.requestFocus();
-        ((android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).showSoftInput(in, 0);
+        keyboard(true);
+    }
+    private void keyboard(boolean on) {
+        android.view.inputmethod.InputMethodManager m = (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+        if (on) m.showSoftInput(typed, 0); else m.hideSoftInputFromWindow(typed.getWindowToken(), 0);
     }
     private void say(String s) { if (note != null) note.setText(s); }
 
@@ -147,6 +152,7 @@ public class SupportActivity extends Activity {
         private final Paint near = new Paint(Paint.DITHER_FLAG), far = new Paint(Paint.DITHER_FLAG);
         Light(Context c) { super(c); }
         @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
+            if (w <= 0 || h <= 0) return;
             float x = w * AT_X, y = h * AT_Y;
             near.setShader(new RadialGradient(x, y, w * .16f, new int[] {0xF2FFE8B4, 0x9EFFCE82, 0x4DFFB45A, 0x1AFFA046, 0x00FFA046}, new float[] {0, .12f, .32f, .62f, 1}, Shader.TileMode.CLAMP));
             far.setShader(new RadialGradient(x, y, w * .47f, new int[] {0x5CFFA03C, 0x2EEB822D, 0x0FDC6E23, 0x00DC6E23}, new float[] {0, .35f, .7f, 1}, Shader.TileMode.CLAMP));
@@ -159,22 +165,25 @@ public class SupportActivity extends Activity {
 
     private final Runnable tick = this::again;
     private void again() { h.removeCallbacks(tick); if (!front || !code(this).isEmpty() || System.currentTimeMillis() - since > Support.ASK_FOR_MS) return; if (!asking) ask(null); h.postDelayed(tick, Support.ASK_MS); }
+    /** one question at a time: a second would take a second of the code's places */
     private void ask(final String typed) {
-        if (typed == null) asking = true;
-        final String tv = mine(this, "tv"), url = Support.ask(typed == null ? number : null, typed, tv);
+        if (typed != null) { if (checking) return; checking = true; } else { if (checking) return; asking = true; }
+        final String tv = mine(this, "tv"); final java.util.Map<String, String> says = Support.ask(typed == null ? number : null, typed, tv);
         Thread t = new Thread(() -> {
             String a = null;
-            try { Net.Reply r = Net.get(url, null, 5000, 8000, 4096); if (r.status == 200) a = r.text(); } catch (java.io.IOException | RuntimeException e) { /* asked again */ }
+            try { Net.Reply r = Net.get(Support.claim(), says, 5000, 8000, 4096); if (r.status == 200) a = r.text(); } catch (java.io.IOException | RuntimeException e) { /* asked again */ }
             final String got = a, code = Support.paid(a, tv, Support.KEY);
             runOnUiThread(() -> {
-                if (typed == null) asking = false;
-                if (isFinishing() || isDestroyed()) return;
+                if (typed == null) asking = false; else checking = false;
+                if (isFinishing() || isDestroyed() || !code(this).isEmpty()) return;
                 if (code != null) { kept(this).edit().putString("code", code).remove("number").apply(); thanks(); }
                 else if (typed != null) { String w = Support.why(got); say("full".equals(w) ? S.t("الكود مستخدم على ٣ تلفزيونات") : "code".equals(w) ? S.t("الكود غير صحيح") : S.t("ما قدرنا نتأكد، جرّب بعد شوي")); }
             });
         }, "support");
         t.setDaemon(true); t.start();
     }
-    @Override protected void onResume() { super.onResume(); front = true; since = System.currentTimeMillis(); if (number != null) again(); }
+    @Override protected void onResume() { super.onResume(); front = true; since = System.currentTimeMillis(); if (number != null) again();
+        AdGate.ask(this, a -> { if (!a.takka) finish(); });   // kids mode or the family lock: this page is not for now
+    }
     @Override protected void onPause() { front = false; h.removeCallbacks(tick); super.onPause(); }
 }
