@@ -5,7 +5,6 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
-import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
@@ -375,17 +374,17 @@ public class LetterHiveActivity extends GameActivity {
 
     /** what draws a cell with its letter, in the drawing's own units; the shapes are made once */
     private final class Pen {
-        private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), ink = new Paint(Paint.ANTI_ALIAS_FLAG); private final Rect bounds = new Rect();
+        private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), ink = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path body = hex(1, 12), face = hex(.94f, 11), big = hex(1.13f, 12), bigFace = hex(1.07f, 11), litFace = hex(.91f, 10.4f);
-        Pen() { ink.setTypeface(display()); ink.setTextAlign(Paint.Align.LEFT); }
+        Pen() { ink.setTypeface(display()); }
         private void shape(Canvas cv, Path p, float x, float y, int colour) { fill.setColor(colour); cv.save(); cv.translate(x, y); cv.drawPath(p, fill); cv.restore(); }
         /** `foot` 0: none */
         void cell(Canvas cv, boolean large, float x, float y, int top, int edge, int foot, char letter, int word) { cell(cv, large ? big : body, large ? bigFace : face, large ? 1.24f : 1.08f, x, y, top, edge, foot, letter, word); }
         void cell(Canvas cv, Path all, Path inside, float size, float x, float y, int top, int edge, int foot, char letter, int word) {
             if (foot != 0) shape(cv, all, x, y + 11, foot);
             shape(cv, all, x, y, edge); shape(cv, inside, x, y, top);
-            String s = String.valueOf(letter); ink.setTextSize(R * size); ink.setColor(word); ink.getTextBounds(s, 0, 1, bounds);   // centred on the glyph's ink, not the font's line box
-            cv.drawText(s, x - bounds.exactCenterX(), y - bounds.exactCenterY(), ink);
+            String s = String.valueOf(letter); ink.setTextSize(R * size); ink.setColor(word); float[] at = InkText.middle(ink, s, 0, 0);   // centred on the glyph's ink, not the font's line box
+            cv.drawText(s, x + at[0], y + at[1], ink);
         }
     }
 

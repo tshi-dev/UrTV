@@ -253,7 +253,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
         root.addView(text(head, fitLine(head, 58, 1400), GameLook.LAMP, true), at(1400, 92, 96, 92));
         root.addView(question(this, q, 1728, h), at(1728, h, 96, 196));
         if (!reveal && timed) {
-            secs = centered("", 72, GameLook.WORD, true); secs.setBackground(round(GameLook.GOLD, 28)); root.addView(secs, atEnd(170, 96, 96, 82));
+            secs = boxed("", 72, GameLook.WORD); secs.setBackground(round(GameLook.GOLD, 28)); root.addView(secs, atEnd(170, 96, 96, 82));
             bar = new TimeBar(1728, 20, scene.box(1728, 20, 96, y + 18), GameLook.soft(GameLook.WORD, 0x66), askMs);
         }
         if (note != null) root.addView(white(note, fitLine(note, 44, 1728), false), at(1728, 56, 96, y + 2));

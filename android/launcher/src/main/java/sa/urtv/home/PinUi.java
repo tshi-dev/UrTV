@@ -34,7 +34,7 @@ final class PinUi {
         catch(RuntimeException ignored){t.setTypeface(Typeface.create("sans-serif",Typeface.NORMAL));}return t;
     }
     static Button button(Context c,String label){
-        Button b=new Button(c);b.setId(View.generateViewId());b.setText(label);b.setAllCaps(false);
+        Button b=new InkText.Key(c);b.setId(View.generateViewId());b.setText(label);b.setAllCaps(false);
         b.setTextSize(21);try{b.setTypeface(Typeface.createFromAsset(c.getAssets(),"fonts/Thmanyah-Medium.otf"));}catch(RuntimeException ignored){}b.setGravity(Gravity.CENTER);
         b.setPadding(dp(c,16),dp(c,8),dp(c,16),dp(c,8));
         b.setMinWidth(0);b.setMinimumWidth(0);b.setMinHeight(0);b.setMinimumHeight(0);

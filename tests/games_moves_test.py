@@ -31,7 +31,7 @@ base = code(src("GameActivity.java")); setup = body(base, "protected final void 
 check("R-1052: the rows' height, letters and places are counted from the page's places (the same number whatever is picked), never from the rows in use",
       "vis = c.places();" in setup and "shown()" not in setup and "int n = vis.size();" in setup)
 check("R-1052: a row that does not apply says in its place what is true, quietly and with no chip; the page has no hole there",
-      "if (row.hidden) {" in row and "row.why" in row and row.index("if (row.hidden) {") < row.index("centered(row.opts[i]") and "return y + hgt + gap;" in row.split("if (row.hidden) {")[1].split("}")[0])
+      "if (row.hidden) {" in row and "row.why" in row and row.index("if (row.hidden) {") < row.index("boxed(row.opts[i]") and "return y + hgt + gap;" in row.split("if (row.hidden) {")[1].split("}")[0])
 bad = []
 for f in sorted(APP.glob("*Activity.java")):
     t = code(f.read_text(encoding="utf-8"))

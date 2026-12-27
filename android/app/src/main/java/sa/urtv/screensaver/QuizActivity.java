@@ -412,7 +412,7 @@ public class QuizActivity extends GameActivity {
         String qText = q.text(en);   // the TV's own language: English UrTV, English question
         root.addView(card(qText, 92, GameLook.CARD, cw, 262, 3), at(cw, 262, 96, 196));
         if (!reveal) {
-            secs = centered("", 72, GameLook.WORD, true); secs.setBackground(round(GameLook.GOLD, 28)); root.addView(secs, atEnd(170, 96, 96, 82));
+            secs = boxed("", 72, GameLook.WORD); secs.setBackground(round(GameLook.GOLD, 28)); root.addView(secs, atEnd(170, 96, 96, 82));
             bar = new TimeBar(1728, 20, scene.box(1728, 20, 96, 476), GameLook.soft(GameLook.WORD, 0x66), QuizRoom.QUESTION_MS);
         } else if (beside) {
             scene.man(look(fast), GamePeople.WON, 150, 84, 300, GameScene.ACT); root.addView(plate(fast.name, 48, true, 390), scene.box(390, 84, 105, 402));
@@ -525,13 +525,9 @@ public class QuizActivity extends GameActivity {
 
     /** one letter centred in its box on the glyph's own ink bounds (the font's ascent and descent put أ 7 px high and ب, ج 18 px low in a TextView) */
     static final class InkLetter extends View {
-        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); private final String t; private final android.graphics.Rect b = new android.graphics.Rect();
-        InkLetter(Context c, String t, float size, int color, Typeface f) { super(c); this.t = t; p.setTextSize(size); p.setColor(color); p.setTypeface(f); p.setTextAlign(Paint.Align.LEFT); p.getTextBounds(t, 0, t.length(), b); }
-        /** the baseline that puts the ink's middle (top and bottom of the bounds) on the box's middle */
-        static float baseline(float boxH, int inkTop, int inkBottom) { return boxH / 2f - (inkTop + inkBottom) / 2f; }
-        @Override protected void onDraw(Canvas cv) {
-            cv.drawText(t, getWidth() / 2f - (b.left + b.right) / 2f, baseline(getHeight(), b.top, b.bottom), p);   // ink middle on the box middle, across and down
-        }
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); private final String t;
+        InkLetter(Context c, String t, float size, int color, Typeface f) { super(c); this.t = t; p.setTextSize(size); p.setColor(color); p.setTypeface(f); }
+        @Override protected void onDraw(Canvas cv) { float[] at = InkText.middle(p, t, getWidth(), getHeight()); cv.drawText(t, at[0], at[1], p); }   // ink middle on the box middle, across and down
     }
 
     /** a check mark in ink (the right answer in the timer's place) */

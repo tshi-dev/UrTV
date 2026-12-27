@@ -779,6 +779,13 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 		api('/api/launch', { target: target }).then(function (j) { say(j); });
 	}
 	var drawGen = 0;
+	// a letter alone in its box stands by its ink (R-1187)
+	function ink(e) {
+		var s = getComputedStyle(e), g = el('canvas').getContext('2d'), r = e.getBoundingClientRect(), m = e.appendChild(el('i')), q, y;
+		g.font = s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily; q = g.measureText(e.textContent);
+		m.style.display = 'inline-block'; y = m.getBoundingClientRect().bottom - r.top - r.height / 2; m.remove();
+		e.style.transform = 'translate(' + (q.width + q.actualBoundingBoxLeft - q.actualBoundingBoxRight) / 2 + 'px,' + ((q.actualBoundingBoxAscent - q.actualBoundingBoxDescent) / 2 - y) + 'px)';
+	}
 	function drawApps() {
 		drawGen++;
 		var g = $('grid'); g.textContent = '';
@@ -786,7 +793,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 		(apps || []).forEach(function (a) {
 			if (f && String(a.name).toLowerCase().indexOf(f) < 0) return;
 			var b = el('button', 'app'); b.setAttribute('data-pkg', a.pkg);
-			var t = el('span', 'tile', String(a.name || '?').charAt(0));
+			var t = el('span', 'tile'), n = t.appendChild(el('span', '', String(a.name || '?').charAt(0)));
 			var im = document.createElement('img'); im.alt = '';
 			im.onload = function () { t.firstChild.textContent = ''; };
 			im.onerror = function () { im.remove(); };
@@ -800,7 +807,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 			b.appendChild(t); b.appendChild(el('span', '', a.name));
 			if (a.locked) { var l = el('span', 'lock', '🔒'); l.setAttribute('aria-label', 'PIN-locked'); b.appendChild(l); }
 			b.onclick = function () { launch(a.pkg); };
-			g.appendChild(b);
+			g.appendChild(b); ink(n);
 		});
 		if (apps && !g.children.length) g.appendChild(el('p', '', 'No results.'));
 	}

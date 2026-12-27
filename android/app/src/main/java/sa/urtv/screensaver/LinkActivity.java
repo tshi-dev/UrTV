@@ -186,7 +186,7 @@ public class LinkActivity extends PartyActivity {
         FrameLayout f = cell(lit ? GameLook.GOLD : GameLook.soft(GameLook.WORD, 0x80), false, 28); f.setLayoutDirection(Dir.layout()); f.setContentDescription(names[t] + ": " + wordsLeft(game.remaining(t + 1)));
         if (full) face(f, who[t][0], lit ? GamePeople.THINK : GamePeople.CALM, L.sides[t], 14, 108);
         TextView n = nameIn(names[t], 46, full ? 172 : 270, ink); FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px(full ? 196 : 292), -1, Gravity.START); p.setMarginStart(px(full ? 126 : 24)); f.addView(n, p);
-        TextView c = centered(num(game.remaining(t + 1)), 58, GameLook.WORD, true); c.setBackground(round(L.sides[t], 20)); p = new FrameLayout.LayoutParams(px(92), px(92), Gravity.END | Gravity.CENTER_VERTICAL); p.setMarginEnd(px(20)); f.addView(c, p);
+        TextView c = boxed(num(game.remaining(t + 1)), 58, GameLook.WORD); c.setBackground(round(L.sides[t], 20)); p = new FrameLayout.LayoutParams(px(92), px(92), Gravity.END | Gravity.CENTER_VERTICAL); p.setMarginEnd(px(20)); f.addView(c, p);
         root.addView(f, t == 0 ? at(w, h, 96, 74) : atEnd(w, h, 96, 74));
     }
     /** the two teams and two lines over the 25 words; `key`: the colour of every word (the captain alone, or the end) */
@@ -205,6 +205,6 @@ public class LinkActivity extends PartyActivity {
     }
     /** how many words the clue links */
     private void stepper() {
-        float each = 88, x = 960 - 4.5f * each; for (int n = 1; n <= 9; n++) { FrameLayout c = cell(n == number ? GameLook.GOLD : GameLook.soft(GameLook.WORD, 0x80), n == number, 20); c.addView(centered(num(n), 46, n == number ? GameLook.WORD : GameLook.WHITE, true), new FrameLayout.LayoutParams(-1, -1)); root.addView(c, at(each, 84, x + (n - 1) * each, 202)); }
+        float each = 88, x = 960 - 4.5f * each; for (int n = 1; n <= 9; n++) { FrameLayout c = cell(n == number ? GameLook.GOLD : GameLook.soft(GameLook.WORD, 0x80), n == number, 20); c.addView(boxed(num(n), 46, n == number ? GameLook.WORD : GameLook.WHITE), new FrameLayout.LayoutParams(-1, -1)); root.addView(c, at(each, 84, x + (n - 1) * each, 202)); }
     }
 }

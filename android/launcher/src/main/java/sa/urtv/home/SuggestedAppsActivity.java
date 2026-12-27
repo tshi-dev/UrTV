@@ -239,7 +239,7 @@ public class SuggestedAppsActivity extends Activity {
                 v.setImageDrawable(new android.graphics.drawable.AdaptiveIconDrawable(getDrawable(R.drawable.player_icon_bg), getDrawable(R.drawable.player_icon_fg)));
                 return v;
             }
-            TextView t = text(a.name.substring(0, 1), 18, "Medium", 0xFFFFFFFF);
+            TextView t = dress(new InkText(this), a.name.substring(0, 1), 18, "Medium", 0xFFFFFFFF);   // R-1186
             t.setGravity(Gravity.CENTER);
             android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
             g.setColor(0xFF000000 | (Math.abs(a.id.hashCode()) % 0x808080) + 0x303030);
@@ -249,8 +249,9 @@ public class SuggestedAppsActivity extends Activity {
         }
     }
 
-    private TextView text(String s, float sp, String weight, int color) {
-        TextView t = new TextView(this);
+    private TextView text(String s, float sp, String weight, int color) { return dress(new TextView(this), s, sp, weight, color); }
+
+    private TextView dress(TextView t, String s, float sp, String weight, int color) {
         t.setText(s);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);
