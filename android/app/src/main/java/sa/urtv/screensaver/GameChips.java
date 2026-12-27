@@ -4,9 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The quick setup of a game (no Android, tests/GamesKitTest.java): a few rows of chips and one start button. The focus STARTS ON THE BUTTON, so OK starts a
- * round with the choices of last time (games/COMMON.md: a round starts in under 10 seconds, nothing is asked). Up reaches the rows; left and right move
- * along a row and OK picks. A chip can be switched off («قريبًا», dashed) by the game. What was picked is one short string (`save`), kept by GamePrefs.
+ * The quick setup of a game (no Android, tests/GamesKitTest.java): a few rows of chips and one start button. The focus STARTS ON THE FIRST ROW, on what is picked
+ * there (the owner, 27 December 2026: `top`). OK on what is picked already goes on to the button (`next`), so OK twice starts a round with the choices of last time,
+ * however many rows there are. Up and down go through the rows; left and right move along a row and OK picks. A chip can be switched off («قريبًا», dashed) by the game. What was picked is one short string (`save`), kept by GamePrefs.
  */
 final class GameChips {
     static final class Row {
@@ -75,6 +75,15 @@ final class GameChips {
         col = to;
         return true;
     }
+
+    /** the page was not drawn yet: its first drawing puts the focus with `top` */
+    boolean opens;
+    /** the page opens: the focus is on the first row in use, on its picked chip (on the button when there is no row) */
+    void top() { help = false; btn = 0; scroll = 0; row = step(-1, 1); col = onButton() ? 0 : rows.get(row).picked; }
+
+    /** the focus is on the chip that is picked already: OK has nothing to pick there, it goes on to the start button */
+    boolean settled() { return !help && !onButton() && col == rows.get(row).picked && !rows.get(row).off[col]; }
+    void next() { row = rows.size(); col = 0; btn = 0; }
 
     /** OK on a chip: picks it (false when it is switched off, or when the focus is on the button: the caller starts the game then) */
     boolean pick() {
