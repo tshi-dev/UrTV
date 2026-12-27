@@ -641,8 +641,6 @@
 تطبيقات مقترحة	Suggested apps
 ما نزل، جرّب مرة ثانية	Didn’t download. Try again
 خلّ UrTV هي الشاشة الرئيسية	Make UrTV your home screen
-✓ UrTV هو الشاشة الرئيسية	✓ UrTV is your home screen
-اضغط وخلّص إعداد تلفزيوني (دقيقتين)	Press and finish Set Up Your TV (two minutes)
 سينمائي	Cinema
 أفق	Horizon
 شفق	Dawn
@@ -990,7 +988,6 @@
 آسيا وأفريقيا	Asia and Africa
 العالم	World
 إعداد تلفزيوني	Your TV setup
-شغّل الإعداد من جديد، أو رجّع اللي غيّره	Run the setup again, or undo its changes
 تغيير المدينة	Change city
 قبل ما تحذف التطبيق	Before you delete the app
 واجهة المصنع معطّلة الحين: رجّعها قبل ما تحذف UrTV	The factory interface is off now: turn it back on before deleting UrTV
@@ -1642,10 +1639,8 @@ tvOS	tvOS
 الأذان والمؤذن وأذان كل صلاة، والتنبيهات والأدعية، وطريقة حساب المواقيت.	The adhan, the muezzin and each prayer’s adhan, the alerts and duas, and how prayer times are worked out.
 إضافة صورك وحذفها، وألبوم صوري، وخلفية الشاشة الرئيسية وصور شاشة التوقف.	Adding and deleting your photos, the My photos album, the home background and the screensaver’s photos.
 متى تبدأ، وتصميمها، وما بجانب الساعة، وفتحها بزر الرجوع.	When it starts, its design, what is beside the clock, and opening it with Back.
-واجهة التلفزيون، وشريط التطبيقات والمخفية والأقفال، والأزرار السريعة وأزرار الريموت.	The TV’s home, the apps bar, hidden apps and locks, the quick buttons and the remote’s buttons.
 الرقابة الأبوية، وتصفية المواقع للعائلة، والجوالات المسموح لها.	Parental controls, family site filtering and the allowed phones.
 لغة التلفزيون والأرقام والتقويم، والمدينة ومنها الطقس ومواقيت الصلاة.	The TV’s language, digits and calendar, and the city, which sets the weather and prayer times.
-الإصدار والتحديث، وإعداد التلفزيون، وإرسال تقرير، والأداء.	Version and updates, TV setup, sending a report, and performance.
 الأذان والمؤذن والتنبيهات والأدعية	The adhan, muezzin, alerts and duas
 أضف صورك أو احذفها، والخلفيات	Add or delete your photos, and backgrounds
 متى تبدأ، وما يظهر عليها	When it starts, and what it shows
@@ -2275,3 +2270,7 @@ tvOS	tvOS
 التحديثات	Updates
 تطبيقا تلفزيونك، وصفحة شاشة التوقف، ورقم إصدارك تحتها.	Your TV’s two apps and the screensaver’s page, with your version under them.
 التطبيقان، وصفحة شاشة التوقف، وإصدارك	The two apps, the screensaver’s page, and your version
+✓ UrTV هو الشاشة الرئيسية، وتقدر تعيد الإعداد أو ترجّع اللي غيّره	✓ UrTV is your home screen; you can run the setup again or undo it
+خلّ UrTV هي الشاشة الرئيسية، وجهّز تلفزيونك (دقيقتين)	Make UrTV your home screen and set up your TV (two minutes)
+إعداد التلفزيون، وشريط التطبيقات والمخفية والأقفال، والأزرار السريعة وأزرار الريموت.	TV setup, the apps bar, hidden apps and locks, quick buttons and the remote’s buttons.
+الإصدار والتحديث، وإرسال تقرير، والنسخة الاحتياطية، والأداء.	Version and updates, sending a report, backup, and performance.

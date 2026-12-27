@@ -329,7 +329,7 @@ Builds: `adb shell dumpsys package sa.urtv.home | grep versionCode` (and sa.urtv
 | U5 | Kids mode on | No card, no pill |
 | U6 | Wi-Fi off, open the home | Nothing said, no error |
 | U7 | Uninstall the screensaver app (test TV only) and open «تلفزيونك» | «ثبّت الجزء الثاني» as before; no «في تحديث» card for it |
-| H1 | On a TV where UrTV is NOT the home: open the home | No bar «خلّ تلفزيونك يفتح على UrTV» any more, ever. The settings' row «خلّ UrTV هي الشاشة الرئيسية» is still there |
+| H1 | On a TV where UrTV is NOT the home: open the home | No bar «خلّ تلفزيونك يفتح على UrTV» any more, ever. The settings' row «إعداد تلفزيوني» (التطبيقات والأزرار) says «خلّ UrTV هي الشاشة الرئيسية» in its line |
 | H2 | A TV where the switch fails (Home keeps opening the stock home): «إعداد تلفزيوني» → «ابدأ» twice | Each home step fails; after the second, the start screen (and the done screen) show «جرّب الإعداد بمساعد ذكي من الكمبيوتر», the guide line and a QR to docs/SETUP-PROMPT.md; a third run skips the home step with that line (the rest still runs) |
 | H3 | After H2 (test TV): `adb shell run-as sa.urtv.home cat files/setup/home-fails.txt` is not possible on a release build; instead make the switch succeed once (e.g. on another TV) | A successful switch starts the count again (no QR) |
 | E1 | TCL (TclAppBoot): install the add-on, `optimize/dock.sh extras-setup` | It says «Android runs it (Bound services).»; if the TV refused the first bind, one or two lines «… the list was turned off and on again (n)» before it. `adb shell dumpsys accessibility \| grep -i ExtrasA11yService` is in Bound services |

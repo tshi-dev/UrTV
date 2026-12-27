@@ -50,7 +50,7 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(APP / "SettingsHub.java"), str(APP / "FocusKey.java"), str(ROOT / "tests/SettingsGroupsRun.java")], check=True)
     out = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-cp", tmp, "sa.urtv.screensaver.SettingsGroupsRun", str(feed)], check=True, capture_output=True).stdout.decode("utf-8")
 got = [l.split("\t") for l in out.splitlines()]
-MOVED = {}   # a row that went to another section on purpose: its name in 4.4 and the section it is in now
+MOVED = {"إعداد تلفزيوني": "apps"}   # a row that went to another section on purpose: its name in 4.4 and the section it is in now
 check(f"every one of the {len(was)} rows of 4.4 is still a row, in its section", len(got) == len(was) == 194 and all(g[1] in rows and g[2] == MOVED.get(g[0], was[g[0]]) for g in got),
       [g for g in got if g[1] not in rows or g[2] != MOVED.get(g[0], was[g[0]])])
 check("each has its place in the order", all(int(g[5]) > 0 or g[2] == "search" for g in got), [g[0] for g in got if int(g[5]) <= 0])

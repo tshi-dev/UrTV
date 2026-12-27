@@ -893,12 +893,11 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() { prefs.setSaverAyah(!prefs.saverAyah()); render(); } });
 
         header("الشاشة الرئيسية (تلفزيونك)");
-        // «خلّ UrTV هي الشاشة الرئيسية»: not the Home yet, OK opens «إعداد تلفزيوني» (the launcher's, the one place the switch is done); the Home already, it says so
+        // «إعداد تلفزيوني» (4.3.1; 4.5: the one way in, it was two rows in two sections): the launcher's own page, the one place the home is switched. Always there, even when UrTV is
+        // already the home, to run «جهّز كل شي» again (after a system update) or «تراجع»; its line says whether UrTV is the home now
         final boolean isHome = isOurHome();
-        row("خلّ UrTV هي الشاشة الرئيسية", isHome ? "✓ UrTV هو الشاشة الرئيسية" : "اضغط وخلّص إعداد تلفزيوني (دقيقتين)", R.drawable.ic_eye,
-            new Runnable() { public void run() { if (!isHome) openSetup("خلّ UrTV هي الشاشة الرئيسية"); } });
-        // «إعداد تلفزيوني» (4.3.1): always there, even when UrTV is already the home, to run «جهّز كل شي» again (after a system update) or «تراجع»
-        row("إعداد تلفزيوني", "شغّل الإعداد من جديد، أو رجّع اللي غيّره", R.drawable.ic_eye, new Runnable() { public void run() { openSetup("إعداد تلفزيوني"); } });
+        row("إعداد تلفزيوني", isHome ? "✓ UrTV هو الشاشة الرئيسية، وتقدر تعيد الإعداد أو ترجّع اللي غيّره" : "خلّ UrTV هي الشاشة الرئيسية، وجهّز تلفزيونك (دقيقتين)", R.drawable.ic_eye,
+            new Runnable() { public void run() { openSetup("إعداد تلفزيوني"); } });
         // 4.4 (R-594): the TV's own home back, with a mouse too; the page asks first (the home's RescueActivity, opened through its setup screen)
         row("رجّع شاشة التلفزيون الأصلية", "لو ما ناسبك ريموتك مع تلفزيونك", R.drawable.ic_settings, new Runnable() { public void run() { openDeadRemote(); } });
         // 4.4 «نسخة احتياطية»: every setting of both apps to a file on the TV or to the phone, and back (the home's BackupActivity)
