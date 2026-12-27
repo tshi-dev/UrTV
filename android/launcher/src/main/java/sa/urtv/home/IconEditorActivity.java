@@ -46,7 +46,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * «الاسم والأيقونة» (a long OK on an app, in every look: R-1086; 4.5 had it as «تغيير الأيقونة» in «زجاجي» only): the app's name as the person writes it (R-1087), and (4.5; docs/mockups/glass/glass-icon-editor.png): the app's icon from an
+ * 4.5 «تغيير الأيقونة» (a long OK on an app in «زجاجي», then «تغيير الأيقونة»; docs/mockups/glass/glass-icon-editor.png): the app's icon from an
  * image on the TV's storage or a USB drive, or the app's own icon back; a background colour (13, or «تلقائي»: the image's edge colour); the
  * shape (square, rounded square, circle); a zoom and a move (OK on the preview, then the arrows; OK or Back ends it); a live preview; «حفظ»
  * and «إلغاء», rectangles. The icon is kept in this app's files (IconStore), never the app's own.
@@ -70,9 +70,6 @@ public final class IconEditorActivity extends Activity {
     private String shape = GlassArt.ROUNDED;
     private float zoom = 1f, dx, dy;
     private boolean moving, own;
-    private boolean touched;   // something of the picture was changed here: only then «حفظ» writes one (a new name alone never turns a banner into an icon)
-    private String usual;   // the app's own name
-    private TextView nameRow;
     private ImageView preview;
     private FrameLayout previewBox;
     private LinearLayout strip;
@@ -93,16 +90,16 @@ public final class IconEditorActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.HORIZONTAL);
         root.setLayoutDirection(Dir.layout());
-        root.setPadding(dp(48), dp(27), dp(48), dp(24));
+        root.setPadding(dp(48), dp(32), dp(48), dp(24));
         // the look and the light come from the home that opened this (no read of the screensaver's settings on the main thread); the page is the
         // home's photo, already blurred once (GlassSource), under its veil: the frost
         light = getIntent().getBooleanExtra(LIGHT, false);
         look = GlassStyle.of(GlassStyle.look(getIntent().getStringExtra(LOOK)), light);
+        root.setBackgroundColor(look.base);   // the look's own colour at once; the photo when it was read on the worker
         final GlassStyle.Look pageLook = look;
-        root.setBackground(GlassPaint.page(this, GlassSource.backdropKnown(), look, GlassSource.pageScrim(this, look)));   // R-1118: at once when this process has it; else the look's own colour, and the photo when it was read on the worker
         worker.execute(() -> {
             Bitmap photo = GlassSource.backdrop(this);
-            float veil = GlassSource.pageScrim(this, pageLook);   // the veil every page has (R-950: the photo is seen, the words are read)
+            float veil = GlassSource.scrim(this, pageLook);
             runOnUiThread(() -> { if (alive && photo != null) root.setBackground(GlassPaint.page(this, photo, pageLook, veil)); });
         });
 
@@ -111,7 +108,7 @@ public final class IconEditorActivity extends Activity {
         left.setOrientation(LinearLayout.VERTICAL);
         left.setGravity(Gravity.CENTER_HORIZONTAL);
         TextView title = label(22, look.text);
-        title.setText(S.tv(AppOptions.ICON_ROW));
+        title.setText(S.t("تغيير الأيقونة"));
         left.addView(title, new LinearLayout.LayoutParams(-2, -2));
         previewBox = new FrameLayout(this);
         previewBox.setFocusable(true);
@@ -131,26 +128,17 @@ public final class IconEditorActivity extends Activity {
         LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(dp(220), -2);
         hp.topMargin = dp(10);
         left.addView(hint, hp);
-        left.addView(heading(S.t("الاسم")), new LinearLayout.LayoutParams(-2, -2));   // R-1087: under the picture, as the home shows them
-        nameRow = (TextView) button("", this::rename);
-        nameRow.setMaxWidth(dp(240));
-        nameRow.setMaxLines(2);
-        nameRow.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        left.addView(nameRow, new LinearLayout.LayoutParams(-2, -2));
         root.addView(left, new LinearLayout.LayoutParams(-2, -1));
 
-        LinearLayout side = new LinearLayout(this);   // the rows, and «حفظ» and «إلغاء» under them, always on the screen (R-1118)
-        side.setOrientation(LinearLayout.VERTICAL);
-        ScrollView scroll = new ScrollView(this);   // the thumbnails with large letters: every row reachable
-        scroll.setVerticalScrollBarEnabled(false);
+        ScrollView scroll = new ScrollView(this);   // the large font and 720p: every row reachable
+        scroll.setFillViewport(true);
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(dp(8), 0, dp(8), dp(4));
+        col.setPadding(dp(8), dp(4), dp(8), dp(8));
         scroll.addView(col, new FrameLayout.LayoutParams(-1, -2));
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(0, -1, 1f);
         sp.setMarginStart(dp(40));
-        side.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
-        root.addView(side, sp);
+        root.addView(scroll, sp);
 
         col.addView(heading(S.t("الصورة")));
         LinearLayout src = row();
@@ -169,61 +157,44 @@ public final class IconEditorActivity extends Activity {
         strip.setLayoutDirection(Dir.layout());
         strip.setPadding(dp(4), dp(6), dp(4), dp(6));
         hs.addView(strip);
-        strip.setVisibility(View.GONE);   // no room taken until there are pictures in it
         col.addView(hs, new LinearLayout.LayoutParams(-1, -2));
 
         col.addView(heading(S.t("لون الخلفية")));
-        for (int i = 0; i < COLOURS.length; i += 7) {   // R-1118: two lines of seven, all of them on the screen
-            LinearLayout line = row();
-            for (int c = i; c < i + 7; c++) line.addView(swatch(COLOURS[c]), swatchCell());
-            col.addView(line);
-        }
+        LinearLayout colours = row();
+        for (int c : COLOURS) colours.addView(swatch(c), swatchCell());
+        HorizontalScrollView ch = new HorizontalScrollView(this);
+        ch.setHorizontalScrollBarEnabled(false);
+        ch.setLayoutDirection(Dir.layout());
+        ch.addView(colours);
+        col.addView(ch, new LinearLayout.LayoutParams(-1, -2));
 
         col.addView(heading(S.t("الشكل")));
         LinearLayout shapes = row();
-        for (int i = 0; i < SHAPES.length; i++) { final String s = SHAPES[i]; shapes.addView(button(S.tv(SHAPE_NAMES[i]), () -> { shape = s; touched(); }), cell()); }
+        for (int i = 0; i < SHAPES.length; i++) { final String s = SHAPES[i]; shapes.addView(button(S.tv(SHAPE_NAMES[i]), () -> { shape = s; render(); }), cell()); }
         col.addView(shapes);
 
         col.addView(heading(S.t("الحجم")));
         LinearLayout zooms = row();
-        zooms.addView(button(S.t("تكبير"), () -> { zoom = Math.min(3f, zoom + 0.1f); touched(); }), cell());
-        zooms.addView(button(S.t("تصغير"), () -> { zoom = Math.max(0.5f, zoom - 0.1f); touched(); }), cell());
-        zooms.addView(button(S.t("في الوسط"), () -> { zoom = 1f; dx = 0; dy = 0; touched(); }), cell());
+        zooms.addView(button(S.t("تكبير"), () -> { zoom = Math.min(3f, zoom + 0.1f); render(); }), cell());
+        zooms.addView(button(S.t("تصغير"), () -> { zoom = Math.max(0.5f, zoom - 0.1f); render(); }), cell());
+        zooms.addView(button(S.t("في الوسط"), () -> { zoom = 1f; dx = 0; dy = 0; render(); }), cell());
         col.addView(zooms);
 
         LinearLayout end = row();
         LinearLayout.LayoutParams ep = cell();
         View save = button(S.t("حفظ"), this::save);
         end.addView(save, ep);
-        end.addView(button(S.t("إلغاء"), () -> finish()), cell());
+        end.addView(button(S.t("إلغاء"), () -> { setResult(RESULT_CANCELED); finish(); }), cell());
         LinearLayout.LayoutParams endP = new LinearLayout.LayoutParams(-1, -2);
-        endP.topMargin = dp(8);
-        end.setPadding(dp(8), 0, dp(8), 0);
-        side.addView(end, endP);
+        endP.topMargin = dp(22);
+        col.addView(end, endP);
 
         setContentView(root);
         worker.execute(() -> {   // the app's icon (and the person's, if kept) off the main thread
             try {
                 getPackageManager().getApplicationInfo(pkg, 0);   // gone: the catch below
-                Bitmap ic = GlassArt.trim(GlassArt.bitmapOf(OwnArt.is(pkg) ? OwnArt.mark(this, 256) : AppArt.icon(this, pkg, null, 256, light, false), 256));   // LAYOUT.md §8; R-1063: only the mark, so the person's colour is its ground
-                Bitmap kept = IconStore.read(this, pkg);
-                final int[] px = kept == null ? null : pixels(kept);
-                final String was = kept == null ? null : TileArt.shape(px, kept.getWidth());
-                int on = kept == null ? 0 : px[kept.getWidth() * Math.round(kept.getHeight() * 0.04f) + kept.getWidth() / 2] | 0xFF000000;   // the colour at the top of its middle
-                final int made = kept != null && TileArt.same(px, pixels(GlassArt.render(ic, kept.getWidth(), on, was, false, 1f, 0, 0))) ? on : 0;   // the app's own icon on a colour of the person's, not a photo
-                String said = null;
-                for (android.content.pm.ResolveInfo ri : Dock.catalogue(this)) if (pkg.equals(ri.activityInfo.packageName)) { said = AppNames.label(this, ri, new java.util.HashMap<>()); break; }
-                final String name = said != null ? said : pkg;
-                runOnUiThread(() -> {
-                    if (!alive) return;
-                    appIcon = ic; usual = name;
-                    named();
-                    if (kept != null && image == null && !own) {   // R-1121: a change starts from the picture the person gave, never from the app's icon in its place
-                        if (made == 0) image = kept; else if (!touched) colour = made;
-                        if (!touched) shape = was;
-                    }
-                    if (kept != null && !touched) preview.setImageBitmap(kept); else render();   // the picture as it is now, until something here changes it
-                });
+                Bitmap ic = GlassArt.trim(GlassArt.bitmapOf(AppArt.icon(this, pkg, null, 256, light), 256));   // LAYOUT.md §8
+                runOnUiThread(() -> { if (!alive) return; appIcon = ic; render(); });
             } catch (PackageManager.NameNotFoundException | RuntimeException e) {
                 runOnUiThread(() -> finish());   // the app is gone: nothing to change
             }
@@ -245,7 +216,7 @@ public final class IconEditorActivity extends Activity {
         else dy += step;
         dx = Math.max(-0.5f, Math.min(0.5f, dx));
         dy = Math.max(-0.5f, Math.min(0.5f, dy));
-        touched();
+        render();
         return true;
     }
 
@@ -255,44 +226,12 @@ public final class IconEditorActivity extends Activity {
         if (m) Say.make(this, S.t("حرّك بالأسهم، واختيار للإنهاء"), Toast.LENGTH_SHORT).show();
     }
 
-    /** the colour chosen; «تلقائي» on our own mark is our own ground (R-1063: its edge is the mark's red) */
-    private int ground() { return colour == 0 && image == null && OwnArt.is(pkg) ? OwnArt.GROUND : colour; }
-
-    private void touched() { touched = true; own = false; render(); }
-
-    private static int[] pixels(Bitmap b) { int[] px = new int[b.getWidth() * b.getHeight()]; b.getPixels(px, 0, b.getWidth(), 0, 0, b.getWidth(), b.getHeight()); return px; }
-
-    /** the row says the name as it is now, the screen reader too */
-    private void named() {
-        String mine = AppNames.given(this).get(pkg), now = mine != null ? mine : usual;
-        nameRow.setText(now);
-        nameRow.setContentDescription(S.t("اسم التطبيق: %s", now));
-    }
-
-    /** R-1087: the name in the wide box the inputs' names have (Ask: its line and the TV's keyboard); kept at once, empty is the app's own again */
-    private void rename() {
-        if (usual == null) return;   // still being read
-        String mine = AppNames.given(this).get(pkg);
-        Ask q = new Ask(this, R.drawable.ic_apps, S.t("اسم التطبيق: %s", usual), null);
-        final android.widget.EditText in = q.field(mine == null ? "" : mine, usual);
-        q.answer(S.t("حفظ"), () -> name(in.getText().toString()));   // one that cannot be kept leaves the box open
-        if (mine != null) q.answer(S.t("الاسم الأصلي"), () -> name(""));
-        q.answer(S.t("إلغاء"), null).show();
-    }
-
-    private boolean name(String s) {
-        if (!AppNames.put(this, pkg, s)) { Say.make(this, S.t("الاسم حتى %s حرفاً في سطر واحد", Digits.of(String.valueOf(AppNames.MAX_LEN))), Toast.LENGTH_SHORT).show(); return false; }
-        sendBroadcast(new android.content.Intent(Dock.CHANGED).setPackage(getPackageName()));   // the home, its lists and the phone take it when they come back
-        named();
-        return true;
-    }
-
     /** the preview drawn again off the main thread; only the newest render shows */
     private void render() {
         final int gen = ++renderGen;
         final Bitmap src = image != null ? image : appIcon;
         final boolean fill = image != null;
-        final int bg = ground(), size = dp(176);
+        final int bg = colour, size = dp(176);
         final String sh = shape;
         final float z = zoom, x = dx, y = dy;
         if (src == null) return;
@@ -305,18 +244,17 @@ public final class IconEditorActivity extends Activity {
 
     private void original() {
         image = null;
+        own = true;
         zoom = 1f; dx = 0; dy = 0; colour = 0; shape = GlassArt.ROUNDED;
-        touched();
-        own = true;   // the kept picture goes with «حفظ»; a shape, a colour or a size after this is a picture again, saved as it is shown (R-1123)
+        render();
         Say.make(this, S.t("رجعت الأيقونة الأصلية، اضغط حفظ"), Toast.LENGTH_SHORT).show();
     }
 
     private void save() {
-        if (!touched) { finish(); return; }
         final Bitmap src = image != null ? image : appIcon;
         final boolean back = image == null && own;
         final boolean fill = image != null;
-        final int bg = ground();
+        final int bg = colour;
         final String sh = shape;
         final float z = zoom, x = dx, y = dy;
         worker.execute(() -> {
@@ -348,7 +286,6 @@ public final class IconEditorActivity extends Activity {
             for (String d : new String[] {"Pictures", "DCIM", "Download", "Downloads"}) roots.add(new File(ext, d));
         }
         strip.removeAllViews();
-        strip.setVisibility(View.GONE);
         note("usb".equals(where) && roots.isEmpty() ? S.t("ما وجدنا فلاشة: ركّبها في التلفزيون وانتظر ثواني") : S.t("يبحث عن الصور…"));
         if (roots.isEmpty()) return;
         worker.execute(() -> {
@@ -358,7 +295,6 @@ public final class IconEditorActivity extends Activity {
                 if (!alive) return;
                 if (found.isEmpty()) { note(S.t("لا صور هنا (jpg أو png أو webp)")); return; }
                 note(null);
-                strip.setVisibility(View.VISIBLE);
                 for (File f : found) strip.addView(thumb(f), swatchCell());
                 if (strip.getChildCount() > 0) strip.getChildAt(0).requestFocus();
             });
@@ -415,8 +351,8 @@ public final class IconEditorActivity extends Activity {
             runOnUiThread(() -> {
                 if (!alive) return;
                 if (b == null) { Say.make(this, S.t("ما قدرنا نقرأ الصورة"), Toast.LENGTH_SHORT).show(); return; }
-                image = b; zoom = 1f; dx = 0; dy = 0;
-                touched();
+                image = b; own = false; zoom = 1f; dx = 0; dy = 0;
+                render();
             });
         }));
         return box;
@@ -462,20 +398,21 @@ public final class IconEditorActivity extends Activity {
         box.setPadding(dp(5), dp(5), dp(5), dp(5));
         box.setBackground(frame(dp(10)));
         box.setContentDescription(c == 0 ? S.t("تلقائي") : "#" + Integer.toHexString(c).substring(2).toUpperCase(Locale.ROOT));
-        final View fill = c == 0 ? label(11, look.text) : new View(this);
-        if (c == 0) { ((TextView) fill).setText(S.t("تلقائي")); ((TextView) fill).setGravity(Gravity.CENTER); }
+        View fill;
+        if (c == 0) {
+            TextView t = label(11, look.text);
+            t.setText(S.t("تلقائي"));
+            t.setGravity(Gravity.CENTER);
+            fill = t;
+        } else fill = new View(this);
         GradientDrawable g = new GradientDrawable();
         g.setCornerRadius(dp(6));
-        g.setColor(c == 0 ? rest() : c);
+        g.setColor(c == 0 ? GlassStyle.lit(look.panel, look.line) : c);   // the theme family (design review B3): the look's panel, seen in light too
         fill.setBackground(g);
-        if (c == 0) box.setOnFocusChangeListener((v, has) -> { ((TextView) fill).setTextColor(has ? look.onFocus : look.text); g.setAlpha(has ? 0 : 255); });   // the word in the focus's ink on its solid block
-        box.addView(fill, new FrameLayout.LayoutParams(dp(56), dp(32)));
-        box.setOnClickListener(v -> { colour = c; touched(); });
+        box.addView(fill, new FrameLayout.LayoutParams(dp(c == 0 ? 64 : 40), dp(40)));
+        box.setOnClickListener(v -> { colour = c; render(); });
         return box;
     }
-
-    /** a button at rest: the look's panel; in the light a tint of ink, for the white panel was not seen on a bright photo (R-1118; the same as the rows of MiniPage) */
-    private int rest() { return look.light ? SeenVeil.row(look) : GlassStyle.lit(look.panel, look.line); }
 
     private View button(String text, Runnable r) {
         TextView t = label(15, look.text);
@@ -483,11 +420,11 @@ public final class IconEditorActivity extends Activity {
         t.setGravity(Gravity.CENTER);
         t.setFocusable(true);
         t.setClickable(true);
-        t.setPadding(dp(16), dp(7), dp(16), dp(7));
+        t.setPadding(dp(16), dp(10), dp(16), dp(10));
         t.setMinHeight(dp(44));
         GradientDrawable rest = new GradientDrawable(), on = new GradientDrawable();
         rest.setCornerRadius(dp(8));
-        rest.setColor(rest());
+        rest.setColor(GlassStyle.lit(look.panel, look.line));   // the theme family (design review B3): 14 % white vanished on the light look
         on.setCornerRadius(dp(8));
         on.setColor(look.focus);
         StateListDrawable s = new StateListDrawable();
@@ -516,7 +453,7 @@ public final class IconEditorActivity extends Activity {
     private TextView heading(String s) {
         TextView t = label(14, look.sub);
         t.setText(s);
-        t.setPadding(0, dp(8), 0, dp(3));
+        t.setPadding(0, dp(16), 0, dp(6));
         return t;
     }
 

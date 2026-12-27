@@ -257,42 +257,20 @@ final class TvosHome implements TvosCards.Around {
     private final class Dots extends View {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         int n, at;
-        private int[][] from;   // R-1130: where the dots stood before the turn: they slide from there; null: they stand
-        private float gone;
-        private android.animation.ValueAnimator slide;
         Dots(Context c) { super(c); setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); }
-        boolean set(int cards, int card) {
-            int[] f = TvosPlan.few(cards, card);
-            int n = f[0], at = f[1];
+        boolean set(int n, int at) {
             if (n == this.n && at == this.at) return false;
-            if (slide != null) slide.cancel();
-            from = n == this.n && n > 1 && Motion.move(a) > 0 ? TvosPlan.dots(n, this.at, Dir.rtl()) : null;   // a weak TV: there at once
             this.n = n; this.at = at;
-            if (from != null) {
-                slide = android.animation.ValueAnimator.ofFloat(0f, 1f).setDuration(TvosPlan.FADE_MS);
-                slide.setInterpolator(Motion.ease());
-                slide.addUpdateListener(v -> { gone = (float) v.getAnimatedValue(); if (gone >= 1f) from = null; invalidate(); });
-                gone = 0f;
-                slide.start();
-            }
             invalidate();
             return true;
         }
         @Override protected void onDraw(Canvas c) {
             if (n < 2) return;
             int[][] d = TvosPlan.dots(n, at, Dir.rtl());
-            for (int i = 0; i < n; i++) if (i != at || from == null) dot(c, d, i, i == at ? night ? NightPics.INK : 0xFFFFFFFF : TvosPlan.DOT_REST);
-            if (from == null) return;
-            int was = 0;
-            for (int i = 0; i < n; i++) if (from[i][1] == TvosPlan.DOT_ON) was = i;
-            p.setColor(night ? NightPics.INK : 0xFFFFFFFF);   // the long one passes over the others to its new place
-            float l = from[was][0] + (d[at][0] - from[was][0]) * gone;
-            c.drawRoundRect(px(l), 0, px(l + TvosPlan.DOT_ON), px(TvosPlan.DOT), px(5), px(5), p);
-        }
-        private void dot(Canvas c, int[][] d, int i, int color) {
-            float l = from == null ? d[i][0] : from[i][1] == TvosPlan.DOT_ON ? d[i][0] : from[i][0] + (d[i][0] - from[i][0]) * gone;
-            p.setColor(color);
-            c.drawRoundRect(px(l), 0, px(l + d[i][1]), px(TvosPlan.DOT), px(5), px(5), p);
+            for (int i = 0; i < n; i++) {
+                p.setColor(i == at ? night ? NightPics.INK : 0xFFFFFFFF : TvosPlan.DOT_REST);
+                c.drawRoundRect(px(d[i][0]), 0, px(d[i][0] + d[i][1]), px(TvosPlan.DOT), px(5), px(5), p);
+            }
         }
     }
 

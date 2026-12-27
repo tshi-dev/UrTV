@@ -5,8 +5,6 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.os.Handler;
-import android.os.Looper;
 import android.view.View;
 
 import java.io.File;
@@ -73,20 +71,7 @@ public final class GlassSource {
     static String lookNameNow(Context c) { return GlassStyle.look(ConfigSnapshot.read(c).look()); }
 
     /** The look of now: «الشكل» in the light or the dark of now. */
-    public static GlassStyle.Look look(Context c) {
-        // R-1122: a page asks several times while it is made (its box, its words, its rows), and the settings' fresh answer comes on a thread in between:
-        // a dark box with dark words. One answer for a page in one turn of the main thread. The home itself turns its light in a turn: always asked
-        if (!(c instanceof Activity) || c instanceof MainActivity || Looper.myLooper() != Looper.getMainLooper()) return GlassStyle.of(lookName(c), light(c));
-        if (turnOf != c) {
-            turnOf = c;
-            turnLook = GlassStyle.of(lookName(c), light(c));
-            new Handler(Looper.getMainLooper()).postAtFrontOfQueue(() -> { turnOf = null; turnLook = null; });
-        }
-        return turnLook;
-    }
-
-    private static Context turnOf;   // for this turn only, so no page is held
-    private static GlassStyle.Look turnLook;
+    public static GlassStyle.Look look(Context c) { return GlassStyle.of(lookName(c), light(c)); }
 
     /** A screen's page: the backdrop under its veil, in the look of now. Returns that look, for the screen's own colours. */
     public static GlassStyle.Look page(Activity a, View root) {
@@ -196,15 +181,6 @@ public final class GlassSource {
         prefs(c).edit().putBoolean("glass_home_light", light).apply();
     }
 
-    /** a photo small (GlassStyle.W x H) and blurred; off the main thread */
-    static int[] blurred(Bitmap photo) {
-        Bitmap small = Bitmap.createScaledBitmap(photo, GlassStyle.W * 2, GlassStyle.H * 2, true);
-        int[] px = new int[GlassStyle.W * 2 * GlassStyle.H * 2];
-        small.getPixels(px, 0, GlassStyle.W * 2, 0, 0, GlassStyle.W * 2, GlassStyle.H * 2);
-        if (small != photo) small.recycle();
-        return GlassStyle.blur(GlassStyle.downscale(px, GlassStyle.W * 2, GlassStyle.H * 2), GlassStyle.W, GlassStyle.H);
-    }
-
     /**
      * Off the main thread, with the photo the home just showed: the backdrop made again if it is another photo ({@code key}). The
      * photo is scaled down by Android first (to 2x the backdrop), then averaged and blurred by GlassStyle: a few small arrays.
@@ -215,7 +191,11 @@ public final class GlassSource {
         File f = file(c);
         if (key.equals(p.getString("glass_key", null)) && f.isFile()) return;
         try {
-            int[] blurred = blurred(photo);
+            Bitmap small = Bitmap.createScaledBitmap(photo, GlassStyle.W * 2, GlassStyle.H * 2, true);
+            int[] px = new int[GlassStyle.W * 2 * GlassStyle.H * 2];
+            small.getPixels(px, 0, GlassStyle.W * 2, 0, 0, GlassStyle.W * 2, GlassStyle.H * 2);
+            if (small != photo) small.recycle();
+            int[] blurred = GlassStyle.blur(GlassStyle.downscale(px, GlassStyle.W * 2, GlassStyle.H * 2), GlassStyle.W, GlassStyle.H);
             int[] b = GlassStyle.bounds(blurred);
             Bitmap out = Bitmap.createBitmap(blurred, GlassStyle.W, GlassStyle.H, Bitmap.Config.ARGB_8888);
             File dir = f.getParentFile();
