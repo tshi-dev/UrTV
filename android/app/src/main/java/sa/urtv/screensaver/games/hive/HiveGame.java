@@ -137,10 +137,14 @@ public final class HiveGame {
     }
 
     private Question next(char letter) {
-        List<HiveBank.Item> level = new ArrayList<>(), any = new ArrayList<>();
+        List<HiveBank.Item> level = new ArrayList<>(), any = new ArrayList<>(), four = new ArrayList<>();
         for (HiveBank.Item it : bank.of(letter)) {
             if (used.contains(it.id) || (settings.kids && !it.kids) || !HiveBank.starts(letter, it.a[settings.english ? 1 : 0])) continue;   // never a question whose answer is not of the cell's letter (an index error would mix letters)
             any.add(it);
+            if (near(bank, it, letter, settings.english, settings.kids, rnd).size() >= MAX_CHOICES - 1) four.add(it);
+        }
+        if (!four.isEmpty()) any = four;   // the owner, 27 Dec: four choices of one letter; a question whose four would not be of one kind is asked only when the letter has no other left
+        for (HiveBank.Item it : any) {
             if (settings.level == LEVEL_MIXED || it.level == settings.level) level.add(it);
         }
         List<HiveBank.Item> pool = level.isEmpty() ? any : level;
@@ -163,24 +167,37 @@ public final class HiveGame {
     }
 
     /** the fewest and the most choices «خيارات» shows (the right one included): every choice starts with the cell's letter, so with fewer than MIN_CHOICES such answers the cell is answered open */
-    public static final int MIN_CHOICES = 3, MAX_CHOICES = 4;
+    public static final int MIN_CHOICES = 4, MAX_CHOICES = 4;
 
     /**
-     * The wrong choices of a question: answers of OTHER questions that start with the same letter (HiveBank.starts, the letter index's own folding; the question's language), the same
-     * category first, then any category; never the right answer or the same text twice (compared folded); a kids game only from kids' questions. Up to MAX_CHOICES - 1; fewer when the letter has no more.
+     * The wrong choices of a question, all starting with its letter (HiveBank.starts, the letter index's own folding; the question's language): its own three, else words of its kind
+     * (a city among cities), then answers of the same category, then any; never the right answer or the same text twice (compared folded); a kids game only from kids' questions. Up to MAX_CHOICES - 1; fewer when the letter has no more.
      */
     public static String[][] wrongChoices(HiveBank bank, HiveBank.Item it, char letter, boolean english, boolean kids, Random rnd) {
         int l = english ? 1 : 0;
-        List<String[]> same = new ArrayList<>(), other = new ArrayList<>(); Set<String> seen = new HashSet<>();
-        seen.add(fold(it.a[l]));
+        List<String[]> first = near(bank, it, letter, english, kids, rnd), same = new ArrayList<>(), other = new ArrayList<>(); Set<String> seen = new HashSet<>();
+        seen.add(fold(it.a[l])); for (String[] w : first) seen.add(fold(w[l]));
         for (HiveBank.Item o : bank.of(letter)) {
             if (o == it || o.id.equals(it.id) || (kids && !o.kids)) continue;
             String t = o.a[l];
             if (t == null || t.isEmpty() || !HiveBank.starts(letter, t) || !seen.add(fold(t))) continue;
             (o.cat.equals(it.cat) ? same : other).add(new String[] {o.a[0], o.a[1]});
         }
-        Collections.shuffle(same, rnd); Collections.shuffle(other, rnd); same.addAll(other);
-        return same.subList(0, Math.min(MAX_CHOICES - 1, same.size())).toArray(new String[0][]);
+        Collections.shuffle(same, rnd); Collections.shuffle(other, rnd); same.addAll(other); first.addAll(same);
+        return first.subList(0, Math.min(MAX_CHOICES - 1, first.size())).toArray(new String[0][]);
+    }
+    /** the wrong choices that fit the question: its own, or others of its kind; of a kind nobody named, the category's answers */
+    private static List<String[]> near(HiveBank bank, HiveBank.Item it, char letter, boolean english, boolean kids, Random rnd) {
+        int l = english ? 1 : 0; String kind = bank.kindOf(it.id);
+        List<String[]> all = new ArrayList<>(), out = new ArrayList<>(); Set<String> seen = new HashSet<>(); seen.add(fold(it.a[l]));
+        for (String w : bank.ownOf(it.id, english)) all.add(new String[] {w, w});
+        if (all.isEmpty()) {
+            for (HiveBank.Item o : bank.of(letter)) if (o != it && !(kids && !o.kids) && (kind == null ? o.cat.equals(it.cat) : kind.equals(bank.kindOf(o.id)))) all.add(o.a);
+            if (kind != null) all.addAll(bank.wordsOf(kind));
+            Collections.shuffle(all, rnd);
+        }
+        for (String[] w : all) if (w[l] != null && !w[l].isEmpty() && HiveBank.starts(letter, w[l]) && seen.add(fold(w[l]))) out.add(new String[] {w[0], w[1]});
+        return out;
     }
     private static String fold(String s) { return s.replaceAll("[\\u064B-\\u0670\\u0640]", "").replace('\u0623', '\u0627').replace('\u0625', '\u0627').replace('\u0622', '\u0627').replace('\u0629', '\u0647').replace('\u0649', '\u064A').trim().toLowerCase(java.util.Locale.ROOT); }
 

@@ -272,6 +272,13 @@ public final class PhoneRun {
         boolean threw = false;
         try { e.ctl.stop("owner"); } catch (RuntimeException x) { threw = true; }
         check("S2: a session-end callback that throws: stop() still closes the server (and does not throw)", !threw && !e.ctl.isOn() && e.ctl.address() == null, "");
+        Env g = started();   // R-1217: the PIN was typed for one phone; another request in its place is not allowed by it
+        Object[] asked = g.ctl.pair(g.ctl.offer().token, false, "127.0.0.1");
+        g.ctl.approve("00000000000000000000000000000000");
+        check("R-1217: an answer for another request allows nobody", g.ctl.pending() != null && g.ctl.pending().waiting(), "");
+        g.ctl.approve((String) asked[1]);
+        check("R-1217: the answer for this request allows it", g.ctl.pending() != null && !g.ctl.pending().waiting(), "");
+        g.ctl.stop("owner");
         Env f = started();
         Pairing.Offer o = f.ctl.offer();
         Object[] first = f.ctl.pair(o.token, false, "127.0.0.1");

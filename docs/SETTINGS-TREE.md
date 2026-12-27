@@ -14,6 +14,9 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 ٤.٤ التجريبية ٤ (مراجعة سهولة الوصول، docs/research/SETTINGS-FINDABILITY.md): الأقسام التسعة نفسها في كل شكل؛ «أزرار» وtvOS تعرضها أزرارًا في أول شاشة،
 و«كنبة» قائمة جانبية. لا شيء أعمق من: القسم ← الصف ← اختياره.
 
+٤.٤: صفوف «شاشتك» و«شاشة التوقف» و«صوري والخلفيات» تطلع في التلفزيون في مكان واحد، «شاشتك»، ببابين: الشاشة الرئيسية وشاشة التوقف. ستة صفوف في كل باب والباقي تحت «خيارات أكثر»
+(ScreenRooms). هنا مرتبة بأقسامها في الكود.
+
 ```text
 الإعدادات
 — بحث في الإعدادات
@@ -144,7 +147,7 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     مثال للوكيل: optimize/saver.sh photos <1, 5, 10, 15, 30, 60>  (minutes; 30 = the default)
     مثال للوكيل: optimize/saver.sh photos 30s  (every 30 seconds)
       القيم المقبولة: 30s|1|5|10|15|30|60 (minutes; 30s = every 30 seconds)
-— الشكل
+— شاشتك
 —— أشكال جاهزة والتخطيط
 ——— المظهر على الرئيسية [الرئيسية]
     مثال للوكيل: optimize/saver.sh lookpanel
@@ -240,19 +243,19 @@ the phone page's key, «مركز التحكم» the control centre's row that op
       القيم المقبولة: on|off
 —— التطبيقات
 ——— شكل التطبيقات [الرئيسية]
-    الخيارات: بنرات / أيقونات / مربعات ملونة / tvOS
+    الخيارات: بنرات / أيقونات / مربعات ملونة / شريط زجاجي
     الأصل: مربعات ملونة
     مثال للوكيل: optimize/saver.sh appsstyle tiles  («مربعات ملونة», the default: today's tray of tiles, its focus as it was: the ring, or `zoom` where that was chosen)
       القيم المقبولة: tiles|banners|icons|glass
 ——— محاذاة التطبيقات [الرئيسية]
     مثال للوكيل: optimize/saver.sh appsalign center  (or `right`, `left`)
       القيم المقبولة: center|right|left
-——— حجم شريط tvOS [الرئيسية]
+——— حجم الشريط الزجاجي [الرئيسية]
     الخيارات: 50 / 60 / 70 / 80 / 90 / 100 / 110 / 120 / 130 / 140 / 150
     الأصل: 100
     مثال للوكيل: optimize/saver.sh glasssize 70  (50 to 150 in steps of 10; `100` the default)
       القيم المقبولة: 50..150 (steps of 10; 100 the default)
-——— صفوف شريط tvOS [الرئيسية]
+——— صفوف الشريط الزجاجي [الرئيسية]
     الخيارات: صف واحد / صفّان / ثلاثة صفوف
     الأصل: صف واحد
     مثال للوكيل: optimize/saver.sh glassrows 2  (`1` the default, to `3`; «tvOS» only)
@@ -285,7 +288,7 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 —— إذن شاشة التوقف [شاشة التوقف]
    مثال للوكيل: optimize/saver.sh overlay allow  (only on such a TV whose own screen hides «الظهور فوق التطبيقات»; `overlay` alone says the state)
 —— تصميم شاشة التوقف [شاشة التوقف]
-   الخيارات: معلومات / نظيفة / ساعة كبيرة / لوحة / خط اليوم
+   الخيارات: معلومات / هادي / ساعة كبيرة / لوحة / يومك
    الأصل: معلومات
    مثال للوكيل: optimize/saver.sh design <info, clean, big, frame, dayline>  (`info` = «معلومات», the screensaver as it always was, the default)
 —— حجم الساعة [شاشة التوقف]
@@ -309,6 +312,9 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     مثال للوكيل: optimize/saver.sh card <shows, prayers, forecast, hourly, prayerrow, matches, nextmatch, matchday, livenow, minitable, nextmatches, yesterday, weekend, cuppath, formula, national, verse, hadith, wisdom, adhkar, stocks, tasks, year, smart, today, album, countdown, fasting, none>  (the app's own list, Prefs.SAVER_PANELS; `nextprayer` is a home-screen card only: `home-card`)
 ——— بطاقة ثانية [شاشة التوقف]
     مثال للوكيل: optimize/saver.sh card2 <the same list as card, but never the card that is already first>  (`card2 none` = one card, the default; the second card can't repeat the first, and needs a first card: `card verse` first)
+——— إظهار الآية والحديث [شاشة التوقف]
+    مثال للوكيل: optimize/saver.sh ayah off
+      القيم المقبولة: on|off
 ——— تبديل الآية والحديث [الرئيسية وشاشة التوقف]
     مثال للوكيل: optimize/saver.sh verse 3
       القيم المقبولة: day|3|10
@@ -642,6 +648,8 @@ the phone page's key, «مركز التحكم» the control centre's row that op
    إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
 —— الجديد في التحديث [كل التلفزيون]
    مثال للوكيل: optimize/dock.sh whatsnew again  (once more at the home's next start)
+—— ادعم UrTV [كل التلفزيون]
+   إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
 —— التحديث التلقائي للصفحة [الرئيسية وشاشة التوقف]
    من التلفزيون فقط (بلا أمر، عن قصد)
 —— تحديث صفحة شاشة التوقف [الرئيسية وشاشة التوقف]

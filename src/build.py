@@ -497,7 +497,7 @@ def fill(html, clubs, english_page):
         html = html.replace("__TEAMS_AR__", js_json(teams))
         # by TheSportsDB id: "Al-Faisaly" and "Al Faisaly" are different clubs under one name key
         by_id = {c["id"]: c["ar"] for c in clubs if c.get("id") and c.get("ar")}
-        html = html.replace("__TEAMS_BY_ID__", js_json(by_id))
+        html = html.replace("__TEAMS_BY_ID__", re.sub(r'"(\d+)":', r"\1:", js_json(by_id)))
         html = html.replace("__TEAMS_SHORT__", js_json(us_short(clubs)))
     # leagues of Formula 1, UFC, boxing and tennis, found by CI (.github/tools/team_ids.py); {} until a run delivers them
     html = html.replace("__EVENTS__", js_json(json.loads((ROOT / "assets/shared/events.json").read_text(encoding="utf-8"))))
@@ -529,7 +529,7 @@ def sounds():
     return {f.stem: "file:///android_asset/recordings/" + f.name for f in sorted((ROOT / "assets/recordings").glob("*.mp3"))}
 
 
-QUOTES_STARTER = 20   # verses and hadith each kept in tv.html for when dist/quotes.json cannot be read (template.html quotes())
+QUOTES_STARTER = 8   # verses and hadith each kept in tv.html for when dist/quotes.json cannot be read (template.html quotes())
 
 
 def quotes_file():
@@ -554,7 +554,7 @@ def quotes_inline(html, whole):
 
 def strip_css_comments(html):
     """The pages' <style> blocks without their /* comments */ and their lines' indentation (about 11 KB of the 740 KB budget; the template keeps them for the people who read it)"""
-    return re.sub(r"(<style[^>]*>)(.*?)(</style>)", lambda m: m.group(1) + re.sub(r"\n\s+", "\n", re.sub(r"/\*.*?\*/", "", m.group(2), flags=re.S)) + m.group(3), html, flags=re.S)
+    return re.sub(r"(<style[^>]*>)(.*?)(</style>)", lambda m: m.group(1) + re.sub(r"\s*\n\s*(\}?)", r"\n\1", re.sub(r"/\*.*?\*/", "", m.group(2), flags=re.S)).replace(";}", "}").replace("}\n", "}") + m.group(3), html, flags=re.S)
 
 
 REGEX_AFTER = set("(,=:[!&|?{};+-*%<>~^")

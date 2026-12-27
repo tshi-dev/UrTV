@@ -80,6 +80,7 @@
 #   optimize/saver.sh months levant                the Gregorian month's names on both screens: default (يناير…) or levant (كانون الثاني…)
 #   optimize/saver.sh occasion off                 «المناسبة القادمة» at the bottom middle of the screensaver (the countdown to Ramadan and the feasts, the iftar and
 #                                                  suhoor in Ramadan): on (default) or off (the place stays empty)
+#   optimize/saver.sh ayah off                     «إظهار الآية والحديث», the ayah or the hadith in the screensaver's designs: on (default) or off
 #   optimize/saver.sh nightdim off                 «تعتيم الليل», the screensaver darker at night (from 21:00, most 23:00-05:00, normal at 07:00): on (default) or off
 #   optimize/saver.sh nightpics on                 «صور ليلية», only dark pictures and soft words on the home and the screensaver from Isha to Fajr: on or off (default)
 #   optimize/saver.sh searchpill on               home screen: a «بحث» button for the TV's own search inside the apps (off = the default; only where the TV has that search)
@@ -375,6 +376,7 @@ case "${1:-}" in
   wxmore)   set1 wxmore "${2:?usage: optimize/saver.sh wxmore on|off}" ;;
   months)   set1 months "${2:?usage: optimize/saver.sh months default|levant}" ;;
   occasion) set1 occasion "${2:?usage: optimize/saver.sh occasion on|off}" ;;
+  ayah)     set1 ayah "${2:?usage: optimize/saver.sh ayah on|off}" ;;
   nightpics) set1 nightpics "${2:?usage: optimize/saver.sh nightpics on|off}" ;;
   nightdim) set1 nightdim "${2:?usage: optimize/saver.sh nightdim on|off}" ;;
   taskspill) set1 taskspill "${2:?usage: optimize/saver.sh taskspill on|off}" ;;

@@ -52,7 +52,7 @@ public final class BackupRule {
             + " events genres langs leagues markets scenePacks shows stocks teams tournamentsOff keyApp_* surfaceFill*",
         "b", "adhanBar albumDate albumTitle backSaver backTwice clearText clock24 couchOn dateNum duaAdhan fbHideDone greeting hijriShown homeOursOn homePanelNever homeRows homeSame"
             + " kickoff kickoffEnd kickoffGoal kickoffOver kickoffWhistle listenPill lookSync marketsOn matchBig matchesToday nightDim nightPics occasion oursOn pagesDark prayerAdjOn prayerBar"
-            + " searchPill seconds sceneByTime sceneByWeather startSeen sunrise tasksPill tournaments uiPanel uiSmooth uiUndo updateBell watchNext wxMore yearStrip",
+            + " saverAyah searchPill seconds sceneByTime sceneByWeather startSeen sunrise tasksPill tournaments uiPanel uiSmooth uiUndo updateBell watchNext wxMore yearStrip",
         "i", "adhanLead barPercent hijriOffset teamCap wallDim surfacePercent*");
     private static final Map<String, Character> HOME_KEYS = keys(
         "s", "dock apps_order hidden shown names input_names key_app_* sport_hide sport_league",
@@ -450,7 +450,7 @@ public final class BackupRule {
         {S.n("المفضلة وترتيب التطبيقات"), "dock dock_exact games_tile apps_order hidden shown names input_names favBar"},
         {S.n("أزرار الريموت"), "key_app_* keyApp_* back_saver backSaver backTwice homeExit"},
         {S.n("المباريات والأسواق"), "teams leagues tournaments tournamentsOff teamCap matchApp matchesToday matchBig kickoff* formStyle fbHideDone markets stocks marketsOn mkStyle stkChg stkPage goldCard shows events genres langs minRating"},
-        {S.n("شاشة التوقف"), "design bar barAt wxAt clockSize clockFace panel panel2 slot cd cdName yearStrip occasion national quoteEvery verseKind nightDim nightPics showWeek photoMinutes packsOn packShares oursOn wxMore"},
+        {S.n("شاشة التوقف"), "design bar barAt wxAt clockSize clockFace panel panel2 slot cd cdName yearStrip occasion national saverAyah quoteEvery verseKind nightDim nightPics showWeek photoMinutes packsOn packShares oursOn wxMore"},
         {S.n("مركز التحكم"), ""},
         {S.n("الأدعية والتذكيرات"), ""},
         {S.n("الألعاب"), ""},

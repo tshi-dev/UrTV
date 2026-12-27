@@ -39,7 +39,7 @@ check("the plain message is left only where no screen of ours is in front (recei
 own = {
     "SafeActivity": "the safe page: it must open when nothing else does (PlainLook)", "NightActivity": "the night's game", "MainActivity": "each app's own first screen",
     "BlackScreenActivity": "the black screen is black", "DoorActivity": "a door with no page of its own", "LookPanelActivity": "over the living home: its own glass",
-    "TakkaActivity": "Takka's page (approved)", "ZadhmActivity": "Zadhm's page (approved)", "GameActivity": "the games", "QuizActivity": "the games", "QuizGamesActivity": "the games",
+    "TakkaActivity": "Takka's page (approved)", "ZadhmActivity": "Zadhm's page (approved)", "SupportActivity": "the support page: its own photo and light (approved 27 Dec)", "GameActivity": "the games", "QuizActivity": "the games", "QuizGamesActivity": "the games",
     "GamePacksActivity": "the games", "ChoiceActivity": "the games", "PickActivity": "the games",
 }
 bare = []

@@ -48,13 +48,17 @@ public class LetterHiveActivity extends GameActivity {
     @Override protected String[] effects() { return new String[] {GameSounds.FLIP, GameSounds.TAP}; }
     @Override protected boolean inPlay() { return screen == Screen.BOARD || screen == Screen.ASK; }
 
+    /** the words for the wrong choices; null: the choices come from the questions alone */
+    private byte[] nearWords() { try (java.io.InputStream in = getAssets().open("games/hive-near.json")) { return Bounded.readAll(in, GamesBoardData.HIVE_BYTES); } catch (java.io.IOException | RuntimeException e) { return null; } }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         Map<?, ?> index = GameData.load(this, "letter-hive", GamesBoardData::hiveIndex, GamesBoardData::hiveIndex);
         Map<?, ?> samples = GameData.load(this, "khanat", GamesBoardData::samples, GamesBoardData::samples);
         final List<QuizPick.Item> base = QuizBank.load(this);
-        bank = GamesBoardData.hive(base, index, samples);
-        QuizBank.withExtras(this, base, merged -> { if (!isFinishing() && !isDestroyed() && screen != Screen.BOARD && screen != Screen.ASK) bank = GamesBoardData.hive(merged, index, samples); });   // the packs of questions come from a thread; a game in play keeps its bank
+        final byte[] near = nearWords();
+        bank = GamesBoardData.near(GamesBoardData.hive(base, index, samples), near);
+        QuizBank.withExtras(this, base, merged -> { if (!isFinishing() && !isDestroyed() && screen != Screen.BOARD && screen != Screen.ASK) bank = GamesBoardData.near(GamesBoardData.hive(merged, index, samples), near); });   // the packs of questions come from a thread; a game in play keeps its bank
         GameData.refresh(this, "letter-hive", GamesBoardData::hiveIndex, GamesBoardData.HIVE_BYTES);
         QuizBank.refresh(this);
         names = teamNames(2);

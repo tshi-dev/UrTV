@@ -82,6 +82,13 @@ public class SupportActivity extends Activity {
         v.setText(s); v.setTextSize(TypedValue.COMPLEX_UNIT_PX, size * page.scale); v.setTextColor(colour); v.setTypeface(face); v.setGravity(gravity | Gravity.CENTER_VERTICAL); v.setIncludeFontPadding(false);
         return v;
     }
+    /** one line, smaller until it fits: on two lines the English heading lost its last word */
+    private TextView heading(String s, float size, int w) {
+        TextView v = words(s, size, 0xFFFFFFFF, display, Gravity.START);
+        v.setSingleLine(true);
+        while (size > 60 && v.getPaint().measureText(s) > (w - 10) * page.scale) v.setTextSize(TypedValue.COMPLEX_UNIT_PX, --size * page.scale);
+        return v;
+    }
     /** glass, and the whole block soft white with dark words under the focus */
     private TextView button(String s, Runnable go) {
         TextView v = words(s, 36, WHITE, medium, Gravity.CENTER);
@@ -94,7 +101,7 @@ public class SupportActivity extends Activity {
     private void offer() {
         fresh(); typed = null; number = mine(this, "number"); since = System.currentTimeMillis();
         shade(0xB8070912);
-        page.put(words(S.t("عجبك UrTV؟"), 128, 0xFFFFFFFF, display, Gravity.START), 130, 318, 990, 176);
+        page.put(heading(S.t("عجبك UrTV؟"), 128, 990), 130, 318, 990, 176);
         page.put(words(S.t("هو مجاني لك كامل، وبيبقى كذا."), 42, 0xE0FFFFFF, medium, Gravity.START), 130, 500, 990, 68);
         page.put(words(S.t("ولو ودك تدعمه، حيّاك الله."), 42, 0xE0FFFFFF, medium, Gravity.START), 130, 568, 990, 68);
         TextView have = button(S.t("عندي كود"), this::type);
@@ -114,7 +121,7 @@ public class SupportActivity extends Activity {
         if (typed != null) { typed.requestFocus(); keyboard(true); return; }
         final EditText in = typed = new EditText(this);
         in.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS); in.setImeOptions(EditorInfo.IME_ACTION_DONE); in.setSingleLine(true);
-        in.setHint("XXXX-XXXX"); in.setTextSize(TypedValue.COMPLEX_UNIT_PX, 40 * page.scale); in.setTextColor(INK); in.setHintTextColor(0x8016140F); in.setTypeface(medium); in.setGravity(Gravity.CENTER); in.setBackground(ground(WHITE, 28));
+        in.setHint("XXXX-XXXX"); in.setTextSize(TypedValue.COMPLEX_UNIT_PX, 40 * page.scale); in.setTextColor(INK); in.setHintTextColor(0x8016140F); in.setTypeface(medium); in.setGravity(Gravity.CENTER); in.setBackground(ground(WHITE, 28)); in.setPadding(0, 0, 0, 0); in.setIncludeFontPadding(false);   // the theme's own padding cut the letters in half
         in.setTextDirection(View.TEXT_DIRECTION_LTR);
         in.setOnEditorActionListener((v, a, e) -> { if (e != null && e.getAction() != android.view.KeyEvent.ACTION_DOWN) return true; keyboard(false); String c = Support.clean(in.getText().toString()); if (c.isEmpty()) say(S.t("الكود ثمانية حروف وأرقام")); else ask(c); return true; });
         page.put(in, 130, 790, 480, 84); in.requestFocus();
@@ -127,10 +134,10 @@ public class SupportActivity extends Activity {
     private void say(String s) { if (note != null) note.setText(s); }
 
     private void thanks() {
-        h.removeCallbacks(tick); fresh(); note = null;
+        h.removeCallbacks(tick); if (typed != null) { keyboard(false); typed = null; } fresh(); note = null;
         final View light = page.put(new Light(this), 0, 0, 1920, 1080);
         shade(0x4D070912);
-        page.put(words(S.t("نوّرتنا"), 170, 0xFFFFFFFF, display, Gravity.START), 130, 290, 800, 232);
+        page.put(heading(S.t("نوّرتنا"), 170, 990), 130, 290, 990, 232);
         page.put(words(S.t("شكرًا من القلب."), 42, 0xE0FFFFFF, medium, Gravity.START), 130, 522, 800, 68);
         TextView done = button(S.t("تم"), this::finish);
         page.put(done, 130, 640, 260, 84);

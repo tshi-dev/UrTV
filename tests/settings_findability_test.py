@@ -66,13 +66,16 @@ for l in out:
     elif f[0] == "row": rows.setdefault(f[1], {})[f[2]] = (f[3], f[4], int(f[5]))
     elif f[0] == "search": found.setdefault(f[1], {})[f[2]] = [x.split("=")[0] for x in f[3:]]
 
+ROOMS = (APP / "ScreenRooms.java").read_text(encoding="utf-8")
 for st in STYLES:
     check(f"«{st}»: every section is a button of the first screen (none is a screen of buttons, none deeper)",
           cats.get(st) and all(p == "null" for p in cats[st].values()), cats.get(st))
     lost = [k for k, (c, p, r) in rows[st].items() if c == "MISSING"]
     check(f"«{st}»: every row the audit found is still a row of the settings (139, none lost by the new tree)", not lost, lost)
-    deep = [k for k, (c, p, r) in rows[st].items() if c != "MISSING" and (p != "null" or c not in cats[st])]
-    check(f"«{st}»: each sits in a section of the first screen: section ← row ← its picker, three steps at most", not deep, deep)
+    # 4.4: «شاشة التوقف» and «صوري والخلفيات» have no button: they are inside «شاشتك», and each of their rows must be named in that room's table (screen_rooms_test.py walks to every one)
+    door = lambda k, c: c in ("saver", "photos") and "look" in cats[st] and re.search(r'["|]' + re.escape(k) + r'["|]', ROOMS)
+    deep = [k for k, (c, p, r) in rows[st].items() if c != "MISSING" and (p != "null" or c not in cats[st] and not door(k, c))]
+    check(f"«{st}»: each sits in a section of the first screen (section ← row ← its picker, three steps at most) or in a room of «شاشتك»", not deep, deep)
     unplaced = [k for k, (c, p, r) in rows[st].items() if c not in ("MISSING", "search") and r < 0]
     check(f"«{st}»: each has its place in its section's order (never dropped at the end)", not unplaced, unplaced)
     miss = {w: found[st][w][:3] for w, want in WORDS.items() if want not in found[st].get(w, [])}

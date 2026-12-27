@@ -14,7 +14,7 @@ const check = (name, ok, detail = '') => { console.log((ok ? 'PASS ' : 'FAIL ') 
 const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 const NOW = new Date('2026-10-22T13:58:00Z');   // Thursday 16:58 in Riyadh: Maghrib is next
 
-async function open(hash, w = 1920, h = 1080) {
+async function open(hash, w = 1920, h = 1080, page = 'tv.html') {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, timezoneId: 'Asia/Riyadh' });
   await ctx.route(/^https?:/, r => {
     const m = r.request().url().match(/\/master\/(assets\/fonts\/.+)$/);
@@ -22,7 +22,7 @@ async function open(hash, w = 1920, h = 1080) {
   });
   const p = await ctx.newPage(); await p.clock.setFixedTime(NOW);
   const errors = []; p.on('pageerror', e => errors.push(e.message));
-  await p.goto('file://' + path.join(ROOT, 'dist/tv.html') + '#city=' + encodeURIComponent('الرياض') + '&lat=24.7136&lon=46.6753&gap=0&panel=verse&slot=countdown&cd=2026-12-18&cdname=' + encodeURIComponent('إجازة نهاية الفصل') + hash);
+  await p.goto('file://' + path.join(ROOT, 'dist', page) + '#city=' + encodeURIComponent('الرياض') + '&lat=24.7136&lon=46.6753&gap=0&panel=verse&slot=countdown&cd=2026-12-18&cdname=' + encodeURIComponent('إجازة نهاية الفصل') + hash);
   await p.waitForFunction(() => typeof DAY_TIMES !== 'undefined' && DAY_TIMES && document.getElementById('prayer-time').textContent, null, { timeout: 8000 }).catch(() => errors.push('no prayer times'));
   await p.evaluate(() => { tickPrayer(); designTick();
     window.shown = sel => { const e = document.querySelector(sel); return !!e && !e.hidden && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0; }; });
@@ -63,7 +63,7 @@ for (const [w, h] of [[1920, 1080], [1280, 720], [960, 540]]) {
     const { p, ctx, errors } = await open('&design=dayline', w, h);
     const r = await p.evaluate(() => {
       const dot = document.querySelector('.sd-dl .now'), d = dot && dot.getBoundingClientRect();
-      const labels = [...document.querySelectorAll('.sd-dl .p b, .sd-dl .p i, .sd-dl .left, .sd-ay, .clock')].map(e => e.getBoundingClientRect());
+      const labels = [...document.querySelectorAll('.sd-dl .p b, .sd-dl .p i, .sd-dl .til, .sd-ay, .clock')].map(e => e.getBoundingClientRect());
       const hit = labels.filter(l => !(l.right <= d.left || d.right <= l.left || l.bottom <= d.top || d.bottom <= l.top)).length;
       const over = labels.some((a, i) => labels.some((b, k) => k > i && a.right > b.left + 1 && b.right > a.left + 1 && a.bottom > b.top + 1 && b.bottom > a.top + 1));
       return { over, n: document.querySelectorAll('.sd-dl .p').length, next: (document.querySelector('.sd-dl .p.next b') || {}).textContent, hit };
@@ -72,6 +72,12 @@ for (const [w, h] of [[1920, 1080], [1280, 720], [960, 540]]) {
       r.n === 6 && r.next === 'المغرب' && r.hit === 0 && !r.over && !errors.length, JSON.stringify(r) + errors.join('; '));
     await ctx.close();
   }
+}
+{   // R-1213 the English page swaps left and right in the styles: the line under the clock stands in the middle there too
+  const { p, ctx, errors } = await open('&design=dayline', 1920, 1080, 'tv-en.html');
+  const r = await p.evaluate(() => { const b = document.querySelector('.sd-dl .til').getBoundingClientRect(); return [b.left + b.width / 2, b.top]; });
+  check('«خط اليوم» in English: the next prayer stands under the clock, in the middle; no script errors', Math.abs(r[0] - 960) < 3 && r[1] > 600 && !errors.length, r + errors.join('; '));
+  await ctx.close();
 }
 for (const [hash, what, test] of [
   ['&design=big', '«ساعة كبيرة»: the clock alone, the day under it', () => shown('.sd-big-d') && getComputedStyle(document.querySelector('.top')).display === 'none'],
@@ -83,6 +89,9 @@ for (const [hash, what, test] of [
   ['&design=info&wx=off', 'info with the weather off: the rest of the top stays', () => document.documentElement.classList.contains('sd-wx-off') && getComputedStyle(document.querySelector('.top')).display !== 'none'],
   ['&design=nonsense&bar=x&wx=y', 'an unknown value: info, no bar, the weather where it was', () => !document.querySelector('body > .sd-bar') && ![...document.documentElement.classList].some(c => c.startsWith('sd-') && c !== 'sd-info')],
   ['&design=clean&bar=slot&panel=none', 'a bar at the bottom has the ayah\'s place', () => !shown('.sd-ay')],
+  ['&design=clean&versekind=verse', 'verses only: an ayah and never a hadith', () => { SD_AY.clean[0] = 0; sdAyah(); return !document.querySelector('.sd-ay .q.h'); }],
+  ['&design=dayline', 'a day without Asr\'s time: no label at midnight', () => { for (const k of ['Asr']) delete DAY_TIMES[k]; designTick(); return document.querySelectorAll('.sd-dl .p').length === 5; }],
+  ['&design=dayline&bar=slot&barat=clock', '«خط اليوم» with a bar under the clock: clear of the next prayer\'s line and of the ayah', () => { const o = (x, y) => { const a = document.querySelector(x), b = document.querySelector(y); if (!a || !b || b.hidden) return false; const m = a.getBoundingClientRect(), n = b.getBoundingClientRect(); return m.left < n.right && n.left < m.right && m.top < n.bottom && n.top < m.bottom; }; return shown('.sd-bar') && !o('.sd-bar', '.sd-dl .til') && !o('.sd-bar', '.sd-ay'); }],
   ['&design=big&ayah=0', '#ayah=0: no ayah', () => !shown('.sd-ay')],
   ['&design=clean&versekind=hadith', 'the hadith: narrator, words, source', () => document.querySelectorAll('.sd-ay .s').length === 2 && shown('.sd-ay .q.h')],
 ]) {
@@ -100,7 +109,7 @@ for (const [w, h] of [[1920, 1080], [960, 540]]) for (const d of ['info', 'clean
       const a = box('.sd-ay')[0], t = (document.querySelector('.sd-ay .q') || {}).textContent || '';
       if (!a) { out.push(n + ' empty'); continue; }
       if (a.left < 0 || a.right > innerWidth + 1 || a.top < 0 || a.bottom > innerHeight) out.push(n + ' off the screen');
-      for (const s of ['.clock', '.sd-line', '.sd-big-d', '.sd-fdate', '.dates', '.markets', '.sd-dl .p', '.sd-dl .left', '.bottom']) for (const b of box(s)) if (a.right > b.left + 1 && b.right > a.left + 1 && a.bottom > b.top + 1 && b.bottom > a.top + 1) out.push(n + ' on ' + s + ' «' + t.slice(0, 30) + '»');
+      for (const s of ['.clock', '.sd-line', '.sd-big-d', '.sd-fdate', '.dates', '.markets', '.sd-dl .p', '.sd-dl .til', '.bottom']) for (const b of box(s)) if (a.right > b.left + 1 && b.right > a.left + 1 && a.bottom > b.top + 1 && b.bottom > a.top + 1) out.push(n + ' on ' + s + ' «' + t.slice(0, 30) + '»');
       if (!VERSES.some(v => '﴿' + v.text + '﴾' === t) && !HADITH.some(x => x.parts.some(q => q[1] === t))) out.push(n + ' not word for word');
     }
     if (seen.size < 50) out.push('only ' + seen.size + ' texts');

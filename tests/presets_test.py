@@ -101,7 +101,7 @@ check("a mix: its look first (the person's own kept the same way), then its rows
       and 'if (combo(key) != null) { setCombo(key); return; }' in prefs)
 stored = re.findall(r'\{"([a-z-]+)", "[^"]+", "[^"]+", ("[^}]+)\}', prefs[prefs.index("static final String[][] COMBOS = {"):].split("};")[0])
 check("what a mix sets is what it set", stored == [("couch-prayers", '"couch", "cards=prayerrow"'), ("clean-icons", '"clean", "apps=icons"'), ("sport-night", '"sport", "nightDim=true", "wallDim=40"'), ("tv-glass", '"tv", "clock=glass"')], stored)
-pick = st[st.index("    private void pickLook(String key) {"):].split("\n    }\n")[0]
+pick = st[st.index("\n    void pickLook(String key) {"):].split("\n    }\n")[0]
 check("R-1081: a mix that is on marks its look «الحالي» with the mix's own line, on the page, in «tvOS»'s settings and in the panel over the home, and OK there keeps it",
       "String pickKey(String key) { return !presetCombo().isEmpty() && key.equals(preset()) ? presetCombo() : key; }" in prefs
       and "mix != null && mix[3].equals(key) ? mix[2]" in prefs and "String pick = prefs.pickKey(key);" in pick and "applyPreset(pick);" in pick and "() -> pickLook(key)));" in st

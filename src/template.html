@@ -902,7 +902,7 @@ if(/[#&](widget|pageglass)=1(&|$)/.test(location.hash)) document.documentElement
   html.nt body{--sand:#C9C1B4;--dim:#B8B0A3;--gold:#C9C1B4;--gold-2:#C9C1B4;--gold-3:#C9C1B4;--gold-hi:#C9C1B4;--gold-rgb:201,193,180;--hink:#C9C1B4;--hsub:#B8B0A3;--hacc:#C9C1B4;--haccrgb:201,193,180}
   html.nt.hero .week li.hf,html.nt.hero .week.cfalb > .hd{color:#C9C1B4!important}
   html.nt body .clock,html.nt body .clock .d,html.nt body .m span:not(.delta),html.nt body .subline,html.nt body .subline span,html.nt body #wx-temp,html.nt body .quote,html.nt body .quote .qt,html.nt body .src,html.nt body .big,html.nt body .big .num,html.nt body #prayer-count .sub,html.nt body #prayer-count b{color:#C9C1B4}
-  html.nt[class*="sd-"] .clock,html.nt .sd-line,html.nt .sd-line .n,html.nt .sd-line .n b,html.nt .sd-big-d,html.nt .sd-fdate,html.nt .sd-ay,html.nt .sd-dl .p,html.nt .sd-dl .p i,html.nt .sd-dl .p.next b,html.nt .sd-dl .p.next i,html.nt .sd-dl .left,
+  html.nt[class*="sd-"] .clock,html.nt .sd-line,html.nt .sd-line .n,html.nt .sd-line .n b,html.nt .sd-big-d,html.nt .sd-fdate,html.nt .sd-ay,html.nt .sd-dl .p,html.nt .sd-dl .p i,html.nt .sd-dl .p.next b,html.nt .sd-dl .p.next i,html.nt .sd-dl .til,
   html.nt .sd-bar,html.nt .sd-bar .c b,html.nt .sd-bar .one .k,html.nt .sd-bar .one .r,html.nt .sd-wx,html.nt .sd-wx span{color:#C9C1B4}
   html.nt .sd-bar .c.past b,html.nt .sd-bar .c.past i{color:#B8B0A3}html.nt .sd-bar .c.next{background:#C9C1B4}html.nt .sd-bar .c.next b{color:#1A1409}
   .dimmer{position:fixed;top:0;right:0;bottom:0;left:0;background:#000;opacity:0;pointer-events:none;z-index:30;transition:opacity 6s linear}
@@ -1210,14 +1210,15 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
   /* ===== 4.4 the screensaver's designs (#design=; the owner approved them: docs/mockups/saver-designs): «معلومات» (info, the default: the page as it
      always was), «نظيفة» (clean: the clock and the day only), «ساعة كبيرة» (big), «لوحة» (frame: the photo as a framed picture), «خط اليوم» (dayline);
      with any of them a centred bar (#bar=) and the weather's place (#wx=). Sizes in vh: the same place on every screen. ===== */
-  html.sd-clean .top,html.sd-clean .week,html.sd-clean .bottom,html.sd-clean .top-veil,html.sd-clean .veil,html.sd-clean .grain,html.sd-clean .subline,html.sd-clean .ystrip,html.sd-clean #credit{display:none!important}
+  /* the page's own rows are away in every design but «معلومات» */
+  html.sd-bare .top,html.sd-bare .week,html.sd-bare .bottom,html.sd-bare .top-veil,html.sd-bare .veil,html.sd-bare .grain,html.sd-bare .subline,html.sd-bare .ystrip,html.sd-bare #credit{display:none!important}
   html.sd-clean .clockwrap{position:fixed;left:0;right:0;top:20.4vh;display:flex;justify-content:center;z-index:6;margin:0;padding:0}
   html.sd-clean .clock{font-family:'ThmanyahDisplay','Thmanyah',sans-serif;font-weight:700;font-size:35.6vh;line-height:.9;direction:ltr;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.28)}
   html.sd-clean .clock .ampm{display:none}
   /* 4.5 (he approved the pictures, test44/saver45): the photo keeps its light, the words stand at the bottom: the day at the right, the ayah or the hadith beside it */
   html.sd-clean,html.sd-big,html.sd-frame,html.sd-day{--pk:.3}   /* how much of a photo's own darkness a design keeps (photoDim) */
   html.sd-clean .bottom-veil,html.sd-big .bottom-veil,html.sd-day .bottom-veil{display:block!important;height:46vh;background:linear-gradient(180deg,rgba(6,8,12,0),rgba(6,8,12,.62) 80%)}
-  html.sd-dk2.sd-big .bottom-veil,html.sd-dk2.sd-day .bottom-veil{display:none!important}
+  html.sd-dk2.sd-big:not(.sd-low) .bottom-veil,html.sd-dk2.sd-day .bottom-veil,html.sd-dk1.sd-big.sd-low .bottom-veil{display:none!important}
   .sd-line,.sd-big-d{position:fixed;right:10.2vh;bottom:9.2vh;max-width:52vh;z-index:7;text-align:right;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.35)}
   .sd-line .d,.sd-big-d{font-size:3.7vh;font-weight:500;line-height:1.45}
   .sd-line .g,.sd-big-d .g,.sd-fdate .g{font-size:.78em;font-weight:400;opacity:.85}
@@ -1245,7 +1246,6 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
   .sd-fg{position:fixed;z-index:6;background:0 0/100% 100% no-repeat;pointer-events:none}
   html.sd-still .photo{transform:none!important;animation:none!important}
 
-  html.sd-big .top,html.sd-big .week,html.sd-big .bottom,html.sd-big .subline,html.sd-big .ystrip,html.sd-big .veil,html.sd-big .grain,html.sd-big .top-veil,html.sd-big #credit{display:none!important}
   html.sd-big .clockwrap{position:fixed;top:4vh;right:0;left:0;display:flex;justify-content:center;z-index:6;margin:0}
   html.sd-big .clock{font-family:'Thmanyah',sans-serif;font-weight:400;font-size:62vh;line-height:.86;direction:ltr;color:#fff;text-shadow:0 2px 30px rgba(0,0,0,.25)}
   html.sd-big .clock .ampm{display:none}
@@ -1254,15 +1254,18 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
   /* the calm half of the photo has the clock: when the bottom is the empty one, the words go to the top */
   html.sd-big.sd-low .clockwrap{top:auto;bottom:4vh}
   html.sd-big.sd-low .sd-big-d,html.sd-big.sd-low .sd-ay{bottom:auto;top:8vh}
+  html.sd-big.sd-low:not(.sd-dk2) .top-veil{display:block!important}
+  html.ck-hands.sd-big .sd-ay{width:38vh}   /* beside the dial, never under it */
   html.sd-dk1.sd-big .clock,html.sd-dk1.sd-big .clock *,html.sd-dk1.sd-day .clock,html.sd-dk1.sd-day .clock *{color:#17282b!important;text-shadow:none!important}
   html.sd-dk2.sd-big .sd-big-d,html.sd-dk2 .sd-ay{color:#17282b;text-shadow:none}
   html.sd-dk2 .sd-ay .o{color:#8A661F}
   /* «لوحة»: the photo in a frame on a wall; the clock, the day and the ayah on the wall beside it. After Maghrib the wall is dark. */
-  html.sd-frame .top,html.sd-frame .week,html.sd-frame .bottom,html.sd-frame .subline,html.sd-frame .ystrip,html.sd-frame .veil,html.sd-frame .grain,html.sd-frame .top-veil,html.sd-frame #credit,html.sd-frame .bottom-veil{display:none!important}
+  html.sd-frame .bottom-veil{display:none!important}
   html.sd-frame body{background:radial-gradient(ellipse at 40% 30%,#EFE8DB,#D8CFBF)!important}
   html.sd-frame.sd-eve body{background:radial-gradient(ellipse at 40% 30%,#2A2620,#171410)!important}
   html.sd-frame .photo,html.sd-frame .photo-was{top:19vh!important;bottom:auto!important;right:auto!important;left:15.4vh!important;width:98vh!important;height:62vh!important;transform:none!important;animation:none!important}
   html.sd-frame .photo,html.sd-frame .photo-was{box-shadow:0 0 0 5.2vh #FBF8F2,0 5vh 9vh 5vh rgba(60,45,25,.38)}
+  html.sd-frame.lowram .photo,html.sd-frame.lowram .photo-was{box-shadow:0 0 0 5.2vh #FBF8F2}   /* a weak TV: no wide blur to draw at every change */
   html.sd-eve .photo,html.sd-eve .photo-was{box-shadow:0 0 0 5.2vh #CFC8BA,0 5vh 9vh 5vh rgba(0,0,0,.6)}
   html.sd-frame .clockwrap{position:fixed;right:10.2vh;top:13.8vh;z-index:7;margin:0}
   html.sd-frame .clock{font-family:'ThmanyahDisplay','Thmanyah',sans-serif;font-weight:700;font-size:10.6vh;line-height:1;text-shadow:none}
@@ -1275,20 +1278,20 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
   html.sd-eve.sd-frame .clock,html.sd-eve.sd-frame .clock *,html.sd-eve .sd-fdate,html.sd-eve.sd-frame .sd-ay{color:#E9E1D2!important}
   html.sd-eve.sd-frame .sd-ay .o{color:#E0BA74!important}
   /* «خط اليوم»: the sun's own way over the photo, the prayers on it */
-  html.sd-day .week,html.sd-day .bottom,html.sd-day .subline,html.sd-day .veil,html.sd-day .grain,html.sd-day .top-veil,html.sd-day .top,html.sd-day .ystrip,html.sd-day #credit{display:none!important}
   html.sd-day .clockwrap{position:fixed;left:0;right:0;top:33vh;display:flex;justify-content:center;z-index:7;margin:0}
   html.sd-day .clock{font-family:'ThmanyahDisplay','Thmanyah',sans-serif;font-weight:700;font-size:24vh;line-height:1;direction:ltr;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.3)}
   html.sd-day .clock .ampm{display:none}
   .sd-dl{position:fixed;top:0;right:0;bottom:0;left:0;z-index:6;direction:rtl;--i1:#fff;--i2:#fff}
   html.sd-dk1 .sd-dl{--i1:#17282b}html.sd-dk2 .sd-dl{--i2:#17282b}
   .sd-dl svg{position:absolute;left:0;top:0;width:100%;height:100%}
-  .sd-dl .p,.sd-dl .left{position:absolute;transform:translate(50%,-50%);text-align:center;white-space:nowrap;color:var(--i1);text-shadow:0 1px 4px rgba(0,0,0,.45)}
+  .sd-dl .p,.sd-dl .til{position:absolute;transform:translate(50%,-50%);text-align:center;white-space:nowrap;color:var(--i1);text-shadow:0 1px 4px rgba(0,0,0,.45)}
   .sd-dl .p b{display:block;font-size:3.3vh;font-weight:500;line-height:1.3}
   .sd-dl .p i{display:block;font-style:normal;font-size:2.9vh;line-height:1.3;opacity:.85;unicode-bidi:isolate}
   .sd-dl .p.lo{color:var(--i2)}
   .sd-dl .p.next b{font-weight:700}
-  .sd-dl .left{right:50%;top:62vh;font-size:3.6vh;font-weight:500}
-  html.sd-dk1 .sd-dl .p:not(.lo),html.sd-dk1 .sd-dl .left,html.sd-dk2 .sd-dl .p.lo{text-shadow:none}
+  .sd-dl .til{top:62vh;font-size:3.6vh;font-weight:500;color:#fff}   /* between the two halves: dark only when both are light */
+  html.sd-dk1.sd-dk2 .sd-dl .til{color:#17282b}
+  html.sd-dk1 .sd-dl .p:not(.lo),html.sd-dk1.sd-dk2 .sd-dl .til,html.sd-dk2 .sd-dl .p.lo{text-shadow:none}
   html.sd-day .sd-ay{left:24vh;right:24vh;width:auto;bottom:4.6vh;text-align:center}
   /* the centred bar: the day's prayers (the next one lit), or one item (the slot's match, countdown or markets; the weather); no capsule, no «·» */
   .sd-bar{position:fixed;left:50%;transform:translateX(-50%);z-index:7;display:flex;align-items:stretch;gap:1.1vh;padding:1.5vh;border-radius:3vh;
@@ -6181,7 +6184,7 @@ function sdGlass(){
       set(...sdHalves(g.getImageData(0, 0, W, T).data, W, T));
     }catch(e){ set(false, false, false); }
   };
-  img.onerror = () => set(false, false, false);
+  img.onerror = () => { if(SD_GLASS_OF === m[1]) set(false, false, false); };
   img.src = m[1];
 }
 // [the top is light, the bottom is light, the bottom is clearly the emptier half]: light = three quarters of it over .28 (dark words then stand at 4.7:1 or more there)
@@ -6190,7 +6193,7 @@ function sdHalves(d, W, T){
   for(let i = 0; i < W * T; i++) L.push(.2126 * lin(d[i * 4]) + .7152 * lin(d[i * 4 + 1]) + .0722 * lin(d[i * 4 + 2]));
   const light = (a, b) => { let n = 0, k = 0; for(let i = Math.round(a * T) * W; i < Math.round(b * T) * W; i++){ n++; if(L[i] > .28) k++; } return k >= n * .75; };
   const busy = (a, b) => { let t = 0; for(let y = Math.round(a * T); y < Math.round(b * T) - 1; y++) for(let x = 0; x < W - 1; x++){ const v = Math.sqrt(L[y * W + x]); t += Math.abs(v - Math.sqrt(L[y * W + x + 1])) + Math.abs(v - Math.sqrt(L[(y + 1) * W + x])); } return t; };
-  const low = CONFIG.design === 'big' && busy(.4, .96) * 1.6 < busy(.04, .6);
+  const low = CONFIG.design === 'big' && CONFIG.bar === 'none' && busy(.4, .96) * 1.6 < busy(.04, .6);
   return low ? [light(.4, .96), light(0, .3), true] : [light(.04, CONFIG.design === 'big' ? .6 : .52), light(.66, 1), false];   // (the first is always the clock's own half)
 }
 
@@ -6296,13 +6299,13 @@ function sdAyah(n = quoteTurn()){
   if(v){ setHTML(e, '<div class="q"><span class="o">﴿</span>' + esc(v.text) + '<span class="o">﴾</span></div><div class="s">' + esc(v.surah) + SEP + 'الآية' + ' ' + ar(v.ayah) + '</div>'); return; }
   const said = (x, k) => x.parts.filter(q => q[0] === k).map(q => q[1]).join(' '), saw = t => esc(t).replace(/ﷺ/g, '<span class="saw">ﷺ</span>');
   // only a hadith of one saying after its narrator: its parts keep their order this way
-  const h = fit(HADITH, x => x.parts.length === 2 && x.parts[0][0] === 'n' && x.parts[1][0] === 'q' && x.parts[0][1].length < 70 ? x.parts[1][1].length : 1e9, most[1]);
+  const h = kind === 'verse' ? null : fit(HADITH, x => x.parts.length === 2 && x.parts[0][0] === 'n' && x.parts[1][0] === 'q' && x.parts[0][1].length < 70 ? x.parts[1][1].length : 1e9, most[1]);
   setHTML(e, h ? '<div class="s">' + saw(said(h, 'n')) + '</div><div class="q h">' + saw(said(h, 'q')) + '</div><div class="s">' + esc(h.source) + '</div>' : '');
 }
 // «خط اليوم»: the sun's way as a curve, highest at noon, its two feet at sunrise and sunset; the prayers stand on it. Before Fajr and after Isha the moon waits at its end.
 function sdSun(){
   const p = riyadhParts(), now = p.h * 60 + p.mi, t = k => sdMins(k), noon = t('Dhuhr'), half = (t('Maghrib') - t('Sunrise')) / 2;
-  if([noon, half, t('Fajr'), t('Isha')].some(v => !(v > 0))) return '';
+  if([noon, half, t('Sunrise'), t('Fajr'), t('Isha')].some(v => !(v > 0))) return '';
   const a = Math.min(t('Fajr'), t('Sunrise') - 60) - 58, b = Math.max(t('Isha'), t('Maghrib') + 60) + 58, W = innerWidth / innerHeight * 100;
   const X = m => 6.5 + (m - a) / (b - a) * 87, Y = m => Math.min(86, 58 - 34 * Math.cos((m - noon) / half * Math.PI / 2));   // % of the width from the right, vh from the top
   const way = (f, l) => { const r = []; for(let m = f; ; m = Math.min(m + 8, l)){ r.push(((100 - X(m)) / 100 * W).toFixed(2) + ',' + Y(m).toFixed(2)); if(m >= l) return r.join(' '); } };
@@ -6312,21 +6315,24 @@ function sdSun(){
   let names = '';
   const nk = Object.keys(SD_NAMES).find(k => k !== 'Sunrise' && t(k) > now);
   for(const k of Object.keys(SD_NAMES)){
-    const m = t(k), y = Y(m), lo = y > 52, x = X(m), side = k === 'Dhuhr' ? 0 : (m < noon ? -1 : 1) * 9.4 / W * 100;
+    const m = t(k);
+    if(m == null) continue;
+    const y = Y(m), lo = y > 52, x = X(m), side = k === 'Dhuhr' ? 0 : (m < noon ? -1 : 1) * 9.4 / W * 100;
     h += `<circle cx="${((100 - x) / 100 * W).toFixed(2)}" cy="${y.toFixed(2)}" r=".85" style="fill:var(${lo ? '--i2' : '--i1'})"/>`;
     names += '<div class="p' + (lo ? ' lo' : '') + (k === nk ? ' next' : '') + '" style="right:' + (x + side).toFixed(2) + '%;top:' + (y + (k === 'Dhuhr' ? -6.6 : -3.4)).toFixed(2) + 'vh"><b>' + (k === 'Dhuhr' && isFriday() ? 'الجمعة' : SD_NAMES[k]) + '</b><i>' + fmtTime(Math.floor(m / 60), m % 60) + '</i></div>';
   }
   h += `<circle cx="${cx}" cy="${cy}" r="6" class="now" fill="${day ? '#FFB347' : '#EDEBE4'}" opacity=".24"/><circle cx="${cx}" cy="${cy}" r="3.1" fill="${day ? '#FF9D2E' : '#EDEBE4'}"/></svg>`;
   const nx = sdNext();
-  return h + names + (nx ? '<div class="left">' + nx + '</div>' : '');
+  return h + names + (nx ? '<div class="til" style="right:50%">' + nx + '</div>' : '');
 }
 function designInit(){
   if(CONFIG.widget) return;
   const H = document.documentElement, d = CONFIG.design;
   H.classList.add('sd-' + (d === 'dayline' ? 'day' : d));
-  const wx = CONFIG.wxAt === 'auto' ? (d === 'info' || d === 'dayline' ? 'usual-page' : 'off') : CONFIG.wxAt;
-  if(wx === 'usual' && d !== 'info' && d !== 'dayline') H.classList.add('sd-wx-usual');
-  if(wx === 'off' && (d === 'info' || d === 'dayline')) H.classList.add('sd-wx-off');
+  if(d !== 'info') H.classList.add('sd-bare');
+  const wx = CONFIG.wxAt === 'auto' ? (d === 'info' ? 'usual-page' : 'off') : CONFIG.wxAt;
+  if(wx === 'usual' && d !== 'info') H.classList.add('sd-wx-usual');
+  if(wx === 'off' && d === 'info') H.classList.add('sd-wx-off');
   H.dataset.sdwx = wx;
   if(d !== 'info' && document.querySelector('.clockwrap')) document.body.appendChild(document.querySelector('.clockwrap'));   // out of the stage's grid
   designTick();
@@ -6350,7 +6356,8 @@ function designTick(){
     setHTML(sdNode('sd-dl'), sdSun());
   }
   if(!(d === 'info' && (CONFIG.hands || document.querySelector('.stage .week .quote'))) && !(CONFIG.bar !== 'none' && CONFIG.barAt !== 'clock')) sdAyah();   // a bar at the bottom has the ayah's place
-  const under = () => innerHeight * .62;
+  else { const e = document.querySelector('.sd-ay'); if(e) e.hidden = true; }
+  const under = () => innerHeight * (d === 'dayline' ? .68 : .62);
   if(CONFIG.bar !== 'none'){
     let h = '';
     if(CONFIG.bar === 'prayers' && DAY_TIMES){
@@ -6370,7 +6377,11 @@ function designTick(){
     const e = sdNode('sd-bar ' + (CONFIG.barAt === 'clock' ? 'at-clock' : 'at-bottom'));
     setHTML(e, h);
     e.hidden = !h;
-    if(CONFIG.barAt === 'clock') e.style.top = Math.round(under()) + 'px';
+    if(CONFIG.barAt === 'clock'){
+      e.style.top = Math.round(under()) + 'px';
+      const q = document.querySelector('.sd-ay');   // the bar was asked for: an ayah it would stand on waits
+      if(q && !q.hidden && !e.hidden){ const a = e.getBoundingClientRect(), b = q.getBoundingClientRect(); if(a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) q.hidden = true; }
+    }
   }
   const wx = H.dataset.sdwx;
   if(wx === 'clock' || wx === 'corner'){
