@@ -48,6 +48,6 @@ check("home: the minute tick (and every return) takes it, beside the other home 
       "applyTasksPill(cfg.tasksPillOn());\n        Dock.followBackSaver(this, cfg.backSaver());" in main and main.count("Dock.followBackSaver(") == 1)
 
 docs = text(ROOT / "docs/FEATURES.md") + text(ROOT / "docs/SETTINGS.md")
-check("FEATURES.md and SETTINGS.md say where the row is", "الإعدادات ← شاشة التوقف ← **الرجوع يفتح شاشة التوقف**" in docs
+check("FEATURES.md and SETTINGS.md say where the row is", "الإعدادات ← شاشتك ← شاشة التوقف ← متى تبدأ ← خيارات أكثر ← **الرجوع يفتح شاشة التوقف**" in docs
       and "شاشة التوقف; مفعّل/متوقف, off by default" in docs)
 sys.exit(1 if failed else 0)

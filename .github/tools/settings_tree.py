@@ -23,8 +23,8 @@ CHOICES = {
     "الخلفية": ("HOME_BGS", "HOME_BG_NAMES", "homeBg"),
     "الساعة": ("HOME_CLOCKS", "HOME_CLOCK_NAMES", "homeClock"),
     "شكل التطبيقات": ("HOME_APPS", "HOME_APPS_NAMES", "appsStyle"),
-    "حجم شريط tvOS": ("GLASS_SIZES", None, "glassSize"),
-    "صفوف شريط tvOS": ("GLASS_ROWS", "GLASS_ROWS_NAMES", "glassRows"),
+    "حجم الشريط الزجاجي": ("GLASS_SIZES", None, "glassSize"),
+    "صفوف الشريط الزجاجي": ("GLASS_ROWS", "GLASS_ROWS_NAMES", "glassRows"),
     "حزم الآفاق": ("SCENE_PACKS", None, None),
     "بقاء كل أفق": ("SCENE_STAYS", "SCENE_STAY_NAMES", "sceneStay"),
     "الأفق يتبع الوقت": (None, None, "sceneByTime"),
@@ -292,7 +292,7 @@ def build():
             "the phone page's key, «مركز التحكم» the control centre's row that opens it; «من التلفزيون فقط» a row with no command on purpose.\n\n")
     return (head + "## شجرة واحدة لكل أشكال شاشة الإعدادات (أزرار، كنبة، tvOS)\n\n"
             + "٤.٤ التجريبية ٤ (مراجعة سهولة الوصول، docs/research/SETTINGS-FINDABILITY.md): الأقسام التسعة نفسها في كل شكل؛ «أزرار» وtvOS تعرضها أزرارًا في أول شاشة،\n"
-            + "و«كنبة» قائمة جانبية. لا شيء أعمق من: القسم ← الصف ← اختياره.\n\n```text\n" + "\n".join(lines) + "\n```\n")
+            + "و«كنبة» قائمة جانبية. لا شيء أعمق من: القسم ← الصف ← اختياره.\n\n٤.٤: صفوف «شاشتك» و«شاشة التوقف» و«صوري والخلفيات» تطلع في التلفزيون في مكان واحد، «شاشتك»، ببابين: الشاشة الرئيسية وشاشة التوقف. ستة صفوف في كل باب والباقي تحت «خيارات أكثر»\n(ScreenRooms). هنا مرتبة بأقسامها في الكود.\n\n```text\n" + "\n".join(lines) + "\n```\n")
 
 
 def main():

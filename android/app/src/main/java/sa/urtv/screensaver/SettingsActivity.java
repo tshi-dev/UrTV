@@ -157,14 +157,17 @@ public class SettingsActivity extends Activity {
         prefs = new Prefs(this);
         classic = !"couch".equals(prefs.settingsStyle());   // 4.4 beta 2 «شكل شاشة الإعدادات»: the settings' own style, whatever the look («أزرار» by default); the 4.3.2 hub only with the flag off
         SettingsHub.classic(classic);
+        SettingsHub.apart = false;
         if (!classic) cs = new CouchStyle(this);
         if ("tvos".equals(prefs.settingsStyle())) ts = new TvosStyle(this);   // classic stays true: the same screens, Back and search
         if (getIntent().hasExtra("hubAt")) { screen = SettingsHub.canon(getIntent().getStringExtra("screen")); hubAt = SettingsHub.canon(getIntent().getStringExtra("hubAt")); }   // pickLang: back on its button
-        if (getIntent().hasExtra("want")) { forceWant = getIntent().getStringExtra("want"); getIntent().removeExtra("want"); }   // 4.4: back on «شكل كنبة» after it flipped the layout
+        if (getIntent().hasExtra("want")) { forceWant = SettingsHub.today(getIntent().getStringExtra("want")); getIntent().removeExtra("want"); }   // 4.4: back on «شكل كنبة» after it flipped the layout
         UpdateJob.schedule(this);
         final boolean askCity = getIntent().getBooleanExtra("pickCity", false);   // the home's «المدينة» (control center, the question bar): 4.3.3 the one city row, its chooser open
         getIntent().removeExtra("pickCity");
         if (askCity) cityRow();
+        final String room = roomed(screen) ? screen : null, roomWant = room == null ? null : forceWant;   // 4.4 «شاشتك»: an old link to a row of the look or of the screensaver opens its room, on it
+        if (room != null) { forceWant = null; screen = classic ? null : SettingsHub.LOOK; hubAt = SettingsHub.LOOK; sideFocus = !classic; }
         if (screen == null && !classic) { screen = SettingsHub.PRAY; sideFocus = true; }   // the side list: the first section shown, the focus on its item there
         final boolean askTeams = getIntent().getBooleanExtra("manageTeams", false);   // 4.3.1: the matches page's «فرقي»
         getIntent().removeExtra("manageTeams");
@@ -285,6 +288,7 @@ public class SettingsActivity extends Activity {
         if (askCity) root.post(new Runnable() { public void run() { pickCity(); } });
         if (askTeams) root.post(new Runnable() { public void run() { manageTeams(); } });
         if (looksAt != null) root.post(new Runnable() { public void run() { pickPreset(looksAt); } });
+        else if (room != null) root.post(new Runnable() { public void run() { openRooms(room, roomWant); } });
     }
 
     // ---- Zadhm's line at the top of the settings (docs/ADS.md): shown once the home app says it may be, over the side list and the rows of every style
@@ -376,6 +380,7 @@ public class SettingsActivity extends Activity {
      * an old link) lands on that row, the focus on it, and its chooser opens over it. The phone page sets the same choice (SaverReceiver).
      */
     private void cityRow() {
+        if (rooms != null) rooms.close();
         screen = SettingsHub.LANG;   // 4.4 beta 4: the city is in «اللغة والموقع»
         hubAt = SettingsHub.LANG;
         entering = true;
@@ -391,6 +396,7 @@ public class SettingsActivity extends Activity {
         prefs.lookChangedOnce();   // 4.5: whatever was changed here (the colours, the cards…), the home reads it now, while it is still behind this screen
         front = false;
         if (adLine != null) adLine.stop();
+        if (rooms != null) rooms.onPause();
     }
 
     @Override
@@ -477,6 +483,7 @@ public class SettingsActivity extends Activity {
 
     /** Shows a section's rows, from the top. */
     private void open(String category) {
+        if (roomsFor(category) && !sideFocus) { String want = forceWant; forceWant = null; openRooms(category, want); return; }   // 4.4 «شاشتك»
         if (category == null || !category.equals(screen)) page = null;
         screen = category;
         entering = true;
@@ -487,6 +494,7 @@ public class SettingsActivity extends Activity {
     @Override
     public void finish() {
         super.finish();
+        if (rooms != null) rooms.close();
         overridePendingTransition(0, 0);   // nothing fades over the screen behind it
     }
 
@@ -500,7 +508,72 @@ public class SettingsActivity extends Activity {
         if (at == 0 || (pairs && at == 1)) scroll.post(() -> scroll.smoothScrollTo(0, 0));
     }
 
-    private boolean on(String category) { return screen != null && screen.equals(category); }
+    private boolean on(String category) { return screen != null && screen.equals(category) && !roomsFor(category); }
+
+    // ---- 4.4 «شاشتك» (ScreenPage): the look's rows and the screensaver's are shown in one place, a door each. Their sections and rows are built as always (render: their values and what
+    // OK on them does); the page asks for them here. A TV where the page cannot be made shows the two sections as lists, as before.
+
+    private ScreenPage rooms;
+    private boolean noRooms;
+    private final java.util.Map<String, String> rowNames = new java.util.HashMap<>(), rowValues = new java.util.HashMap<>();   // each row's words now, by its FocusKey
+
+    private static boolean roomed(String category) { return SettingsHub.LOOK.equals(category) || SettingsHub.door(category); }
+    private boolean roomsFor(String category) { return !noRooms && roomed(category); }
+
+    private final ScreenPage.Host roomHost = new ScreenPage.Host() {
+        @Override public boolean has(String key) { return actions.containsKey(key); }
+        @Override public String title(String key) { String t = rowNames.get(key); return conv(t == null ? key : t); }
+        @Override public String value(String key) { String v = rowValues.get(key); return v == null ? "" : conv(v); }
+        @Override public void run(String key) { Runnable act = actions.get(key); if (act != null) act.run(); }
+    };
+
+    /** «شاشتك» over the settings: the two doors, or the room of a section ({@code category}) with the focus on one of its rows ({@code want}) */
+    private void openRooms(String category, String want) {
+        if (isFinishing() || rooms != null && rooms.showing()) return;
+        if (ts == null || !TvosHub.CARDS.equals(hubAt)) hubAt = SettingsHub.LOOK;   // «tvOS» has a row of its own for the cards: Back is on it
+        if (want == null && SettingsHub.PHOTOS.equals(category)) want = "صوري";   // an old way to the photos' section: their room, on them
+        page = null;
+        if (classic) screen = null;
+        else { screen = SettingsHub.LOOK; sideFocus = true; }
+        entering = classic;
+        render();   // the first screen (or the side list) under the page, and every row's value and action for it
+        try {
+            rooms = ScreenPage.open(this, prefs, pics, roomHost, font("ThmanyahDisplay-Bold"), font("Thmanyah-Regular"), font("Thmanyah-Medium"),
+                want == null ? null : SettingsHub.door(category) ? ScreenRooms.SAVER : ScreenRooms.HOME, want);
+        } catch (RuntimeException | OutOfMemoryError e) {
+            android.util.Log.w("UrTVSaver", "rooms: " + e.getClass().getSimpleName());
+            noRooms = SettingsHub.apart = true;
+            sideItems.clear();   // the side list again, with «شاشة التوقف» in it
+            rooms = null;
+            forceWant = want;
+            open(want == null ? SettingsHub.LOOK : category);
+        }
+    }
+
+    /** «كنبة»: beside its item of the side list, «شاشتك» is its doors */
+    private void roomRows() {
+        for (final String cat : new String[] {SettingsHub.LOOK, SettingsHub.SAVER}) {
+            if (sectionGone(cat)) continue;
+            boolean home = SettingsHub.LOOK.equals(cat);
+            final String at = home ? "أشكال جاهزة" : "تصميم شاشة التوقف";
+            LinearLayout card = couchRow(home ? "الشاشة الرئيسية" : "شاشة التوقف", home ? Prefs.presetName(prefs.preset()) : Prefs.labelOf(Prefs.SAVER_DESIGNS, prefs.design()), () -> openRooms(cat, at), "room:" + cat);
+            View toSide = sideItems.get(screen);
+            if (toSide != null) { if (Dir.rtl()) card.setNextFocusRightId(toSide.getId()); else card.setNextFocusLeftId(toSide.getId()); }
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+            lp.bottomMargin = cs.px(CouchStyle.ROW_GAP);
+            list.addView(card, lp);
+        }
+    }
+
+    /** a choice of «شاشتك» was kept: the settings (and the page over them) say it */
+    void redraw() { render(); }
+
+    /** «الإضاءة» was chosen there: this screen at once, the home and the others as they come up */
+    void lookSeen() {
+        look = GlassSource.page(this, root, couchVeil()); tvosVeil();
+        hint.setTextColor(look.sub);
+        render();
+    }
 
     /**
      * Builds the list again (on every change, and back in front): the focus stays on the row that had it, by its key (FocusKey), and the
@@ -573,6 +646,7 @@ public class SettingsActivity extends Activity {
         // on the categories only: on «اللغة والموقع» the city's own row is right under it and said it twice (the audit, S14)
         if (screen == null && prefs.cityNoteDue()) line(Location.note(Words.city(prefs.city())), look.accent, dp(14));   // still the install's Riyadh: say where to change it
         actions.clear();
+        if (rooms != null) root.post(() -> { if (rooms != null) rooms.refresh(); });   // 4.4 «شاشتك» over this screen: it follows once every row is here
 
         // 4.4 «الوضع البسيط» (until 4.3 «UrTV النظيف»), the first row of the settings in every style: the page of the switch is the home's (CleanActivity: what stays, the picture,
         // the family PIN). The line says «مفعّل» (the on/off rule) while it is on; the home answers (read once per visit, the last answer kept).
@@ -604,13 +678,13 @@ public class SettingsActivity extends Activity {
         // 4.4 «تنبيه بداية المباراة» (the home app plays the whistle and draws the notice; this app keeps the choices): right under the clubs it is for,
         // off until the person says yes (R-932). While it is off its own rows say so too, and a yes to one of them turns it on
         final boolean ko = prefs.kickoff();
-        row("تنبيه بداية المباراة", ko ? "مفعّل لفرقك" : "متوقف", R.drawable.ic_trophy,
+        row("تنبيه بداية المباراة", ko ? "مفعّل، ملاحظة صغيرة وقت تبدأ مباراة فريقك" : "متوقف", R.drawable.ic_trophy,
             new Runnable() { public void run() { prefs.setKickoff(!prefs.kickoff()); render(); } });
-        row("صوت التنبيه", ko && prefs.kickoffWhistle() ? "مفعّل" : "متوقف", R.drawable.ic_trophy,
+        row("صوت التنبيه", ko && prefs.kickoffWhistle() ? "مفعّل، صافرة قصيرة مع التنبيه" : "متوقف", R.drawable.ic_trophy,
             new Runnable() { public void run() { prefs.setKickoffWhistle(!(prefs.kickoff() && prefs.kickoffWhistle())); render(); } });
-        row("عند الهدف", ko && prefs.kickoffGoal() ? "مفعّل" : "متوقف", R.drawable.ic_trophy,
+        row("عند الهدف", ko && prefs.kickoffGoal() ? "مفعّل، تنبيه مع كل هدف في مباراة فريقك" : "متوقف", R.drawable.ic_trophy,
             new Runnable() { public void run() { prefs.setKickoffGoal(!(prefs.kickoff() && prefs.kickoffGoal())); render(); } });
-        row("صافرة النهاية", ko && prefs.kickoffEnd() ? "مفعّل" : "متوقف", R.drawable.ic_trophy,
+        row("صافرة النهاية", ko && prefs.kickoffEnd() ? "مفعّل، تنبيه إذا انتهت مباراة فريقك" : "متوقف", R.drawable.ic_trophy,
             new Runnable() { public void run() { prefs.setKickoffEnd(!(prefs.kickoff() && prefs.kickoffEnd())); render(); } });
         row("فوق تطبيق آخر", ko && prefs.kickoffOver() ? (Boolean.FALSE.equals(extrasHere) ? "مفعّل، لكنه يحتاج إضافات تلفزيونك" : extrasHere == null ? "مفعّل" : "مفعّل لو سمحت للإضافة بالظهور فوق التطبيقات") : "متوقف", R.drawable.ic_trophy,
             new Runnable() { public void run() { prefs.setKickoffOver(!(prefs.kickoff() && prefs.kickoffOver())); render(); if (prefs.kickoffOver()) askOverlay(); } });
@@ -771,14 +845,17 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() {
                 pickOne("زوايا البطاقات", Prefs.CARD_CORNER_NAMES, java.util.Arrays.asList(Prefs.CARD_CORNERS).indexOf(prefs.cardCorner()), k -> prefs.setCardCorner(Prefs.CARD_CORNERS[k]));
             } });
-        // «تبديل الآية والحديث»: only while the verse-or-hadith card is shown somewhere (here, as the second card, or on the home screen)
-        if ("verse".equals(prefs.panel()) || "verse".equals(prefs.panel2()) || prefs.homePanels().contains("verse"))
+        // «تبديل الآية والحديث»: only while the verse-or-hadith card is shown somewhere (in the screensaver, as a card, or on the home screen)
+        if (prefs.saverAyah() || "verse".equals(prefs.panel()) || "verse".equals(prefs.panel2()) || prefs.homePanels().contains("verse"))
             row("تبديل الآية والحديث", QuoteEvery.label(prefs.quoteEvery()), R.drawable.ic_sync,
                 new Runnable() { public void run() { pickQuoteEvery(); } });
         // «الآية والحديث»: both (the default), verses only or hadith only; shown with the row above
-        if ("verse".equals(prefs.panel()) || "verse".equals(prefs.panel2()) || prefs.homePanels().contains("verse"))
+        if (prefs.saverAyah() || "verse".equals(prefs.panel()) || "verse".equals(prefs.panel2()) || prefs.homePanels().contains("verse"))
             row("الآية والحديث", VerseKind.label(prefs.verseKind()), R.drawable.ic_eye,
                 new Runnable() { public void run() { pickVerseKind(); } });
+        // 4.4 «إظهار الآية والحديث»: the ayah's and the hadith's area in every design of the screensaver, shown until it is hidden here
+        row("إظهار الآية والحديث", prefs.saverAyah() ? "مفعّل، آية أو حديث في كل تصميم" : "متوقف", R.drawable.ic_eye,
+            new Runnable() { public void run() { prefs.setSaverAyah(!prefs.saverAyah()); render(); } });
 
         header("الشاشة الرئيسية (تلفزيونك)");
         // «خلّ UrTV هي الشاشة الرئيسية»: not the Home yet, OK opens «إعداد تلفزيوني» (the launcher's, the one place the switch is done); the Home already, it says so
@@ -849,12 +926,12 @@ public class SettingsActivity extends Activity {
         row("محاذاة التطبيقات", Prefs.appsAlignLabel(prefs.appsAlign()) + (tvosFixed().isEmpty() ? couchFixed() : ""), R.drawable.ic_eye, new Runnable() { public void run() {
             pickOne("محاذاة التطبيقات", Prefs.APPS_ALIGN_NAMES, java.util.Arrays.asList(Prefs.APPS_ALIGNS).indexOf(prefs.appsAlign()), i -> { prefs.setAppsAlign(Prefs.APPS_ALIGNS[i]); prefs.lookChanged(); }); } });
         // 4.5 «زجاجي»: its size and rows (the two rows always here, so the way can be set up before it is chosen)
-        row("حجم شريط tvOS", Prefs.glassSizeLabel(prefs.glassSize()) + tvosFixed(), R.drawable.ic_eye, new Runnable() { public void run() {
+        row("حجم الشريط الزجاجي", Prefs.glassSizeLabel(prefs.glassSize()) + tvosFixed(), R.drawable.ic_eye, new Runnable() { public void run() {
             String[] names = new String[Prefs.GLASS_SIZES.length];
             for (int k = 0; k < names.length; k++) names[k] = conv(Prefs.glassSizeLabel(Prefs.GLASS_SIZES[k]));   // the digits of «الأرقام»
-            pickOne("حجم شريط tvOS", names, java.util.Arrays.asList(Prefs.GLASS_SIZES).indexOf(prefs.glassSize()), i -> prefs.setGlassSize(Prefs.GLASS_SIZES[i])); } });
-        row("صفوف شريط tvOS", Prefs.glassRowsLabel(prefs.glassRows()) + tvosFixed(), R.drawable.ic_eye, new Runnable() { public void run() {
-            pickOne("صفوف شريط tvOS", Prefs.GLASS_ROWS_NAMES, java.util.Arrays.asList(Prefs.GLASS_ROWS).indexOf(prefs.glassRows()), i -> prefs.setGlassRows(Prefs.GLASS_ROWS[i])); } });
+            pickOne("حجم الشريط الزجاجي", names, java.util.Arrays.asList(Prefs.GLASS_SIZES).indexOf(prefs.glassSize()), i -> prefs.setGlassSize(Prefs.GLASS_SIZES[i])); } });
+        row("صفوف الشريط الزجاجي", Prefs.glassRowsLabel(prefs.glassRows()) + tvosFixed(), R.drawable.ic_eye, new Runnable() { public void run() {
+            pickOne("صفوف الشريط الزجاجي", Prefs.GLASS_ROWS_NAMES, java.util.Arrays.asList(Prefs.GLASS_ROWS).indexOf(prefs.glassRows()), i -> prefs.setGlassRows(Prefs.GLASS_ROWS[i])); } });
         row("حزم الآفاق", labels(Prefs.SCENE_PACKS, prefs.scenePacks(), "آفاق السعودية"), R.drawable.ic_eye,
             new Runnable() { public void run() { pickMany("scenePacks", "حزم الآفاق", Prefs.SCENE_PACKS, "لو ما اخترت: آفاق السعودية"); } });
         row("بقاء كل أفق", Prefs.sceneStayLabel(prefs.sceneStay()), R.drawable.ic_eye, new Runnable() { public void run() { pickSceneStay(); } });
@@ -884,7 +961,7 @@ public class SettingsActivity extends Activity {
             row(HOME_CARD_NAMES[k], Prefs.panelLabel(prefs.homePanelAt(k), "بدون"), R.drawable.ic_eye,
                 new Runnable() { public void run() { pickPanel(place); } });
         }
-        row("التحية والطقس", prefs.greeting() ? "مفعّل" : "متوقف", R.drawable.ic_eye,
+        row("التحية والطقس", prefs.greeting() ? "مفعّل، ترحيب وطقس اليوم على الرئيسية" : "متوقف", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setGreeting(!prefs.greeting()); render(); } });
         // PR #45 «اسمك في التحية»: a name after the greeting, empty (the default) is the greeting alone
         row("اسمك في التحية", prefs.greetingName().isEmpty() ? "بدون اسم" : prefs.greetingName(), R.drawable.ic_eye,
@@ -1080,6 +1157,7 @@ public class SettingsActivity extends Activity {
         row("إحصائية الاستخدام", Counts.on(this) ? "مفعّل، كم مرة انلعبت كل لعبة وانفتح الإعلان، بدون أي شي عنك" : "متوقف، ما ينرسل شي", R.drawable.ic_settings,
             new Runnable() { public void run() { Counts.setOn(SettingsActivity.this, !Counts.on(SettingsActivity.this)); render(); } });
         arrange();   // the rows in their section's order, with its headers
+        if (!classic && roomsFor(screen)) roomRows();
         if (tiles && ts != null) { tvosHub(want, wasIndex); return; }   // «tvOS»: its own first screen
         if (tiles) { hub(want, wasIndex); return; }   // 4.3.2: a screen of buttons, after the rows were made (none of them is shown on it)
         if (sideFocus) {   // the focus stays on (or goes to) the section's item in the side list: the rows are only shown
@@ -1217,7 +1295,7 @@ public class SettingsActivity extends Activity {
     }
 
     /** OK on a look: a full design with cards on the home asks about them once (Back cancels), any other is set; the one that is on keeps the mix it stands in */
-    private void pickLook(String key) {
+    void pickLook(String key) {
         String pick = prefs.pickKey(key);
         if (pick.equals(key) && Prefs.fullDesign(key) && !prefs.homePanels().isEmpty()) askCards(key);
         else applyPreset(pick);
@@ -1653,6 +1731,7 @@ public class SettingsActivity extends Activity {
         card.setOnClickListener(x -> {
             if (SettingsHub.SEARCH.equals(cat)) { searchSettings(); return; }
             if (SettingsHub.SIMPLE.equals(cat)) { openClean(); return; }   // one row: its page at once
+            if (roomsFor(cat)) { openRooms(cat, null); return; }   // 4.4 «شاشتك»: its page at once
             if (!cat.equals(screen)) open(cat);
             else restoreFocus(lastRow.get(screen), 0, scroll.getScrollY());   // into the rows: the one last focused there, else the first
         });
@@ -1680,7 +1759,7 @@ public class SettingsActivity extends Activity {
     // ---- 4.4 «كنبة»: the settings in couch-tv's style (CouchStyle; docs/mockups/settings-couchtv/, approved by the owner) ----
 
     /** 4.4 «كنبة» draws its clock, tray and cards one way (docs/design/LAYOUT.md §10): these rows keep the person's choice for the other looks and say so */
-    private String couchFixed() { return "couch".equals(prefs.homeLayout()) ? "، ثابت في شكل كنبة" : tvosFixed(); }
+    String couchFixed() { return "couch".equals(prefs.homeLayout()) ? "، ثابت في شكل كنبة" : tvosFixed(); }
     private String tvosFixed() { return Prefs.TVOS_LAYOUT.equals(prefs.homeLayout()) ? "، ثابت في شكل tvOS" : ""; }   // the same in «tvOS» (§11): its clock, its one large card and its wide tiles
 
     /** «كنبة»: the veil over the home's scene, blurred, under the settings (0: another style); one flat colour on a weak TV («الوضع الخفيف») */
@@ -1768,9 +1847,13 @@ public class SettingsActivity extends Activity {
     /** «tvOS»'s first screen: the approved groups of rows; or, after OK on «الشكل», the ready looks and the way to every part of the look */
     private void tvosHub(String want, int wasIndex) {
         final List<View> cards = new ArrayList<>();
+        boolean inside = false;   // «شاشة التوقف» is inside «شاشتك»: the row after it begins its group
         if (!looksOpen) for (final TvosHub.Row r : TvosHub.ROWS) {
             if (sectionGone(r.section)) continue;
-            cards.add(tvosAdd(th.card(Words.of(r.name), conv(tvosValue(r.key)), "hub:" + r.key), r.group && !cards.isEmpty(), () -> tvosShow(r.key), () -> tvosOpen(r)));
+            if (!noRooms && SettingsHub.door(r.key)) { inside |= r.group; continue; }
+            boolean group = r.group || inside;
+            inside = false;
+            cards.add(tvosAdd(th.card(Words.of(r.name), conv(tvosValue(r.key)), "hub:" + r.key), group && !cards.isEmpty(), () -> tvosShow(r.key), () -> tvosOpen(r)));
         } else {
             tvShown = null;
             for (int i = 0; i < Prefs.PRESETS.length; i++) {
@@ -1800,7 +1883,7 @@ public class SettingsActivity extends Activity {
 
     private void tvosOpen(TvosHub.Row r) {
         tvRow = hubAt = r.key;
-        if (SettingsHub.LOOK.equals(r.key)) { looksOpen = true; open(null); return; }
+        if (SettingsHub.LOOK.equals(r.key) && noRooms) { looksOpen = true; open(null); return; }   // 4.4: «شاشتك» shows the looks; this list only where it cannot
         if (SettingsHub.SEARCH.equals(r.key)) { searchSettings(); return; }
         if (TvosHub.CLEAN.equals(r.key)) { launchedRow = "hub:" + r.key; openClean(); return; }
         if (!r.at.isEmpty()) forceWant = r.at;
@@ -4000,7 +4083,7 @@ public class SettingsActivity extends Activity {
             .show();
     }
 
-    private void setIdle(final String minutes) {
+    void setIdle(final String minutes) {
         if (Prefs.canWriteSettings(this)) {
             try {
                 Settings.System.putInt(getContentResolver(), Settings.System.SCREEN_OFF_TIMEOUT, Integer.parseInt(minutes) * 60000);
@@ -4066,7 +4149,7 @@ public class SettingsActivity extends Activity {
     }
 
     /** دقيقة واحدة · دقيقتان · ٥ دقائق · ١٥ دقيقة */
-    private static String minutesLabel(int n) {
+    static String minutesLabel(int n) {
         if (n == 1) return "دقيقة واحدة";
         if (n == 2) return "دقيقتان";
         return arabicNum(n) + (n <= 10 ? " دقائق" : " دقيقة");
@@ -4120,7 +4203,7 @@ public class SettingsActivity extends Activity {
     private static volatile boolean latinDigits;
     private boolean noConv;   // the «الأرقام» row itself says «هندية ١٢٣» and «عربية 123»: both stay as they are
 
-    private static String conv(String s) { s = Words.of(s); return DigitsText.convert(s, latinDigits); }   // «اللغة» first (Words: the text itself in Arabic)
+    static String conv(String s) { s = Words.of(s); return DigitsText.convert(s, latinDigits); }   // «اللغة» first (Words: the text itself in Arabic)
 
     private static String arabicNum(int n) { return conv(String.valueOf(n)); }
 
@@ -4367,9 +4450,7 @@ public class SettingsActivity extends Activity {
         lv.setOnItemClickListener((p, v, pos, id) -> {
             if (shape) prefs.setLook(values[pos]); else prefs.setAppearance(values[pos]);
             dialog.dismiss();
-            look = GlassSource.page(this, root, couchVeil()); tvosVeil();   // this screen at once; the home and the others as they come up
-            hint.setTextColor(look.sub);
-            render();
+            lookSeen();   // this screen at once; the home and the others as they come up
         });
         dialog.setOnShowListener(x -> {
             dress(dialog);
@@ -4468,7 +4549,7 @@ public class SettingsActivity extends Activity {
         @Override public AlertDialog.Builder setOnDismissListener(DialogInterface.OnDismissListener l) { plain = false; return super.setOnDismissListener(l); }
         @Override public AlertDialog.Builder setOnCancelListener(DialogInterface.OnCancelListener l) { if (save == null) plain = false; return super.setOnCancelListener(l); }
         @Override public AlertDialog show() {
-            if (owner.cs != null && plain && !raw && items != null && (checks == null || save != null)) {
+            if (owner.cs != null && (owner.rooms == null || !owner.rooms.showing()) && plain && !raw && items != null && (checks == null || save != null)) {
                 Page p = new Page();
                 p.title = title == null ? "" : title;
                 p.labels = items; p.checked = checked; p.checks = checks; p.one = one; p.item = item; p.many = many; p.save = save;
@@ -4819,6 +4900,8 @@ public class SettingsActivity extends Activity {
         card.setTag(FocusKey.key(label));   // which row it is when the list is built again (render keeps the focus on it)
         final String cat = SettingsHub.of(FocusKey.key(label), groupCat);   // its action on every screen (the search runs it), its views only on its own
         if (Parts.hidesRow(prefs.partsOff(), FocusKey.key(label))) return offscreen();   // 4.4 «أجزاء UrTV»: a part that is off takes its rows with it
+        rowNames.put(FocusKey.key(label), label);   // «شاشتك» shows the row's words without its view
+        rowValues.put(FocusKey.key(label), value);
         if (onClick != null) actions.put(FocusKey.key(label), onClick);
         if (!on(cat)) return offscreen();   // 4.4 smoother: a row of another section is not built (a section shows about 12 of the 135)
         if (cs != null) {   // «كنبة»: couch-tv's row, the same registry row (its key, its action, its section)
@@ -5028,7 +5111,7 @@ public class SettingsActivity extends Activity {
         } }).start();
     }
 
-    private void toast(String s) { Say.make(this, conv(s), Toast.LENGTH_SHORT).show(); }
+    void toast(String s) { Say.make(this, conv(s), Toast.LENGTH_SHORT).show(); }
 
     /**
      * 4.4 the app's own one-line notice, for a note that needs no answer (the home card swapped for one that suits the look): bottom-centre,

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """«تبديل الآية والحديث» (QuoteEvery.java): the verse-or-hadith card once a day (the default, as always) or every 3 minutes. Read from the
 source: the pref, the fragment (nothing added for the day), the receiver (checked before anything is saved, `show` says it), the settings row
-(only while the verse card is chosen somewhere) and the page's #versemin=3; then `optimize/saver.sh verse` against a stand-in for tv.py, and
+(only while the verse card or the screensaver's ayah is shown somewhere) and the page's #versemin=3; then `optimize/saver.sh verse` against a stand-in for tv.py, and
 the JVM part (needs javac; without it, skipped with a note). The page itself: tests/page.test.mjs.   Run: python3 tests/quote_every_test.py"""
 import os
 import shutil
@@ -30,9 +30,9 @@ check("the fragment carries it the QuoteEvery way (nothing for the day)", "+ Quo
 check("the receiver refuses anything but day or 3 before it saves anything",
       'return "error: verse is one of day 3 10";' in receiver and receiver.index('error: verse is one of day 3 10') < receiver.index("if (verse != null) p.setQuoteEvery(verse);"))
 check("`saver.sh show` says it", '+ "\\nverse: " + p.quoteEvery()' in receiver)
-check("the settings row is in «بجانب الساعة», after «شكل البطاقة», only while the verse card is chosen somewhere",
+check("the settings row is in «بجانب الساعة», after «شكل البطاقة», only while the verse card or the screensaver's ayah is shown somewhere",
       render.index('header("بجانب الساعة")') < render.index('row("شكل البطاقة"') < render.index('row("تبديل الآية والحديث"') < render.index('header("الشاشة الرئيسية (تلفزيونك)")')
-      and 'if ("verse".equals(prefs.panel()) || "verse".equals(prefs.panel2()) || prefs.homePanels().contains("verse"))' in render)
+      and 'if (prefs.saverAyah() || "verse".equals(prefs.panel()) || "verse".equals(prefs.panel2()) || prefs.homePanels().contains("verse"))' in render)
 pick = st[st.index("private void pickQuoteEvery()"):].split("\n    }\n")[0]
 check("its picker: the two choices, the one set checked, saved like `saver.sh verse`, closed and redrawn",
       "setSingleChoiceItems(QuoteEvery.CHOICES, QuoteEvery.choice(prefs.quoteEvery())," in pick
