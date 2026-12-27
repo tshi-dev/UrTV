@@ -53,7 +53,11 @@ check("the old lists are left in: a TV where the page cannot be made gets the tw
 check("the page has no action of its own for a row: OK runs what the settings put on that row", "Runnable act = actions.get(key); if (act != null) act.run();" in sa and "host.run(rare.get(i))" in page and "host.run(c.opens)" in page)
 check("the page follows once the settings are drawn again, and closes with them", "rooms.refresh();" in sa and sa.count("if (rooms != null) rooms.close();") >= 2 and "if (rooms != null) rooms.onPause();" in sa)
 check("no page runs under another window, behind the settings, on the doors or on a weak TV", all(x in page for x in (
-      "else h.postDelayed(away, 300);", "if (!showing() || !root.hasWindowFocus() || mode == ScreenRooms.DOORS) return;", "if (saver && !calm) {", "asked++; dropWeb(); letGo(); });")))
+      "else h.postDelayed(away, 300);", "if (!showing() || !root.hasWindowFocus() || mode == ScreenRooms.DOORS) return;", "if (saver && !calm) {", "asked++; dropWeb(); letGo(); SMALL.evictAll(); });")))
+check("R-1215: the rare rows past the eighth are drawn, a picture asked for before the page stands is not dropped, and the page never waits for a photo",
+      "moreBox.getLayoutParams().height = px(Math.max(1, rare.size()) * PITCH);" in page and "if (closed) return;" in page and "isAttachedToWindow" not in page and "behind.put(b, false)" in page)
+check("R-1215: the screensaver's part switched off in the home's room: its door goes at once; a list that empties gives the focus back to its row",
+      "doorCount != (prefs.partOff(Parts.SAVER) ? 1 : 2)" in page and page.count("go(ScreenRooms.LIST, row); return; }") >= 2)
 check("the arrows are the table's alone: no key goes to Android's own search", "ScreenRooms.next(mode, at, key," in page and "return true;   // an arrow never leaves" in page and "setNextFocus" not in page)
 m = re.search(r"String saverPreview\(Context \w+, String change\) \{(.*?)\n    \}", prefs, re.S)
 check("the large screen shows the choice before it is saved: its part of the address stands before the saved ones, and nothing is saved by the look", m and "change" in m.group(1) and ".edit()" not in m.group(1) and ".edit()" not in page)

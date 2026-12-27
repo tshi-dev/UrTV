@@ -481,6 +481,12 @@ public class SettingsActivity extends Activity {
         sideItems.get(screen).requestFocus();
     }
 
+    @Override
+    protected void onDestroy() {
+        if (rooms != null) { rooms.close(); rooms = null; }   // closed by Android, not by finish()
+        super.onDestroy();
+    }
+
     /** Shows a section's rows, from the top. */
     private void open(String category) {
         if (roomsFor(category) && !sideFocus) { String want = forceWant; forceWant = null; openRooms(category, want); return; }   // 4.4 «شاشتك»
@@ -646,6 +652,7 @@ public class SettingsActivity extends Activity {
         // on the categories only: on «اللغة والموقع» the city's own row is right under it and said it twice (the audit, S14)
         if (screen == null && prefs.cityNoteDue()) line(Location.note(Words.city(prefs.city())), look.accent, dp(14));   // still the install's Riyadh: say where to change it
         actions.clear();
+        if (rooms != null && !rooms.showing()) rooms = null;   // closed: its views and pictures are let go
         if (rooms != null) root.post(() -> { if (rooms != null) rooms.refresh(); });   // 4.4 «شاشتك» over this screen: it follows once every row is here
 
         // 4.4 «الوضع البسيط» (until 4.3 «UrTV النظيف»), the first row of the settings in every style: the page of the switch is the home's (CleanActivity: what stays, the picture,
