@@ -56,6 +56,7 @@ final class ScreenPage {
     private int block, ink, inkSub, rest, lit;
 
     private Dialog dialog;
+    private volatile boolean closed;
     private FrameLayout root, doors, room, rowsBox, moreBox, strip, stage;
     private LooksPage.Fade photo, big;
     private TextView title, line;
@@ -109,7 +110,7 @@ final class ScreenPage {
         build();
         if (to != null || doorCount == 1) enter(doorCount == 1 ? ScreenRooms.HOME : to, want); else go(ScreenRooms.DOORS, 0);
         dialog.setOnShowListener(d -> focus());
-        dialog.setOnDismissListener(d -> { h.removeCallbacksAndMessages(null); asked++; dropWeb(); letGo(); });
+        dialog.setOnDismissListener(d -> { closed = true; h.removeCallbacksAndMessages(null); asked++; dropWeb(); letGo(); SMALL.evictAll(); });
         dialog.show();
     }
 
@@ -131,7 +132,9 @@ final class ScreenPage {
         root.setBackgroundColor(look.base);
         photo = new LooksPage.Fade(a, ImageView.ScaleType.CENTER_CROP);
         root.addView(photo, new FrameLayout.LayoutParams(-1, -1));
-        photo.put(LooksPage.read(a, "presets/bg-" + prefs.preset() + ".jpg"), false);
+        final LooksPage.Fade behind = photo;
+        final String its = "presets/bg-" + prefs.preset() + ".jpg";
+        io.execute(() -> { final Bitmap b = LooksPage.read(a, its); a.runOnUiThread(() -> behind.put(b, false)); });   // let go meanwhile: Fade drops it
         View veil = new View(a);
         veil.setBackgroundColor((look.base & 0x00FFFFFF) | (look.light ? 0xD9000000 : 0xAD000000));
         root.addView(veil, new FrameLayout.LayoutParams(-1, -1));
@@ -139,6 +142,8 @@ final class ScreenPage {
         doors = layer();
         put(doors, one("شاشتك", 76, look.text, display, 1700, 44), 1700, -2, EDGE, 58);
         put(doors, one("وش ودك تغيّر؟", 32, look.sub, regular, 1700, 26), 1700, -2, EDGE, 160);
+        doorViews[1] = null;
+        doorPics[1] = null;
         door(0, "الشاشة الرئيسية", "الشكل والبطاقات والساعة والتطبيقات");
         if (doorCount > 1) door(1, "شاشة التوقف", "التصميم والصور والساعة والآية");
 
@@ -285,6 +290,8 @@ final class ScreenPage {
             moreViews.add(v);
             put(moreBox, v, ROW_W, ROW_H, 0, i * PITCH);
         }
+        moreBox.getLayoutParams().height = px(Math.max(1, rare.size()) * PITCH);   // its whole length: measured by its window alone, the rows past the eighth were cut off
+        moreBox.requestLayout();
     }
 
     /** what a room's row says is set in it */
@@ -349,7 +356,7 @@ final class ScreenPage {
     private void choices(boolean later) {
         h.removeCallbacks(fillStrip);
         List<RoomChoices.Choice> now = rows.isEmpty() ? new ArrayList<>() : RoomChoices.of(a, prefs, host, rows.get(row));
-        boolean same = now.size() == choices.size() && tileViews.size() == now.size() && strip.getTag() == rows.get(row);
+        boolean same = now.size() == choices.size() && tileViews.size() == now.size() && !rows.isEmpty() && strip.getTag() == rows.get(row);
         for (int i = 0; same && i < now.size(); i++) same = now.get(i).name.equals(choices.get(i).name) && key(now.get(i)).equals(key(choices.get(i)));
         choices = now;
         if (same) { for (Runnable r : paint) r.run(); return; }
@@ -373,6 +380,7 @@ final class ScreenPage {
             put(strip, t, w + 20, 176, i * (w + 20) - 10, 0);
         }
         if (had && mode == ScreenRooms.STRIP && !tileViews.isEmpty()) { at = Math.min(at, tileViews.size() - 1); slide(); tileViews.get(at).requestFocus(); }
+        else if (had && mode == ScreenRooms.STRIP) go(ScreenRooms.LIST, row);   // its last picture went: the focus back on the row
     }
 
     private static String key(RoomChoices.Choice c) { return c.pic + "|" + (c.sketch == null ? "" : c.sketch.key()) + "|" + c.word + "|" + c.icon; }
@@ -389,17 +397,20 @@ final class ScreenPage {
         ImageView p = new ImageView(a);
         p.setScaleType(ImageView.ScaleType.CENTER_CROP);
         pic.addView(p, new FrameLayout.LayoutParams(-1, -1));
+        ImageView mark = null; TextView word = null;   // on the block, with no picture behind them, they take the ink
         if (c.icon != 0) {
             if (c.pic != null) p.setColorFilter(0x8C000000);
             ImageView ic = new ImageView(a);
             ic.setImageDrawable(a.getDrawable(c.icon).mutate());
             ic.setColorFilter(c.pic != null ? 0xFFFFFFFF : look.text);
+            if (c.pic == null) mark = ic;
             pic.addView(ic, new FrameLayout.LayoutParams(px(48), px(48), Gravity.CENTER));
         }
         if (c.word != null) {
             if (c.pic != null) p.setColorFilter(0x8C000000);
             TextView big = one(c.word, 64, c.pic != null ? 0xFFFFFFFF : look.text, display, w - 24, 26);
             big.setGravity(Gravity.CENTER);
+            if (c.pic == null) word = big;
             pic.addView(big, new FrameLayout.LayoutParams(-1, -1));
         }
         put(t, pic, w, PIC_H, 10, 10);
@@ -407,10 +418,14 @@ final class ScreenPage {
         n.setGravity(Gravity.CENTER_HORIZONTAL);
         put(t, n, w + 10, -2, 5, 10 + PIC_H + 4);
         final boolean[] in = {false};
+        final ImageView sign = mark;
+        final TextView said = word;
         Runnable colours = () -> {
             boolean on = choices.size() > i && choices.get(i).now;
             pic.setAlpha(in[0] || on ? 1f : 0.72f);
             n.setTextColor(in[0] ? ink : on ? look.text : look.sub);
+            if (sign != null) sign.setColorFilter(in[0] ? ink : look.text);
+            if (said != null) said.setTextColor(in[0] ? ink : look.text);
             n.setTypeface(in[0] || on ? medium : regular);
             t.setContentDescription(says(c.name, (on ? Words.of("الحالي") + ". " : "") + SettingsActivity.conv(c.line)));
         };
@@ -421,7 +436,7 @@ final class ScreenPage {
         return t;
     }
 
-    /** the small pictures already made (about 90 KB each), kept while the settings live */
+    /** the small pictures already made (about 90 KB each), kept while the page is open */
     private static final LruCache<String, Bitmap> SMALL = new LruCache<String, Bitmap>(5 * 1024 * 1024) { @Override protected int sizeOf(String key, Bitmap b) { return b.getByteCount(); } };
 
     private void small(final ImageView to, final RoomChoices.Choice c, int w) {
@@ -431,9 +446,9 @@ final class ScreenPage {
         Bitmap b = SMALL.get(key);
         if (b != null) { to.setImageBitmap(b); return; }
         io.execute(() -> {
-            if (!to.isAttachedToWindow() && dialog != null && !dialog.isShowing()) return;
+            if (closed) return;
             final Bitmap got = c.pic != null ? ScreenSketch.read(a, c.pic, px) : drawn(c.sketch, px);
-            if (got != null) a.runOnUiThread(() -> { SMALL.put(key, got); to.setImageBitmap(got); });
+            if (got != null) a.runOnUiThread(() -> { if (closed) return; SMALL.put(key, got); to.setImageBitmap(got); });
         });
     }
 
@@ -639,7 +654,7 @@ final class ScreenPage {
     /** the settings were drawn again (a value changed, a late answer came): what stands here follows, the focus stays where it is */
     void refresh() {
         if (!showing()) return;
-        if (look.light != a.look.light || look.base != a.look.base || look.focus != a.look.focus || look.text != a.look.text) {   // the colours changed: the page again in the new ones, on the same place
+        if (look.light != a.look.light || look.base != a.look.base || look.focus != a.look.focus || look.text != a.look.text || doorCount != (prefs.partOff(Parts.SAVER) ? 1 : 2)) {   // the colours changed, or the screensaver came or went: the page again, on the same place
             int m = mode, i = at;
             dropWeb();
             asked++;
@@ -649,8 +664,10 @@ final class ScreenPage {
             build();
             shown = "";
             title.setText("");
+            if (doorCount == 1 && (m == ScreenRooms.DOORS || ScreenRooms.SAVER.equals(roomKey))) { enter(ScreenRooms.HOME, null); return; }
             if (m != ScreenRooms.DOORS) { fillRows(); choices(); }
             mode = m == ScreenRooms.MORE ? ScreenRooms.LIST : m;
+            if (m == ScreenRooms.STRIP && i >= tileViews.size()) { if (tileViews.isEmpty()) { m = ScreenRooms.LIST; i = row; } else i = tileViews.size() - 1; }
             go(m, i);
             return;
         }
@@ -667,6 +684,7 @@ final class ScreenPage {
             if (!r.equals(rare)) {   // a rare row came or went with the choice: the focus stays on the one it was on
                 String on = at < rare.size() ? rare.get(at) : "";
                 rare = r;
+                if (r.isEmpty()) { go(ScreenRooms.LIST, row); return; }
                 fillMore();
                 at = Math.max(0, r.contains(on) ? r.indexOf(on) : Math.min(at, r.size() - 1));
                 slide();
