@@ -898,18 +898,30 @@
 من يختار الحرف	Who picks the letter
 من يجاوب صح يختار الحرف	The team that answers right picks
 بالتناوب	In turns
-من اليمين إلى اليسار	Side to side
-من الأعلى إلى الأسفل	Top to bottom
-حددوا حرفًا ثم اضغطوا اختيار	Pick a letter, then press OK
+من اليمين لليسار	Side to side
+من فوق لتحت	Top to bottom
+قريبين	So close
+وصلتوا من اليمين لليسار	You joined side to side
+وصلتوا من فوق لتحت	You joined top to bottom
+فزتوا!	You won!
+جولة ثانية	Play again
+دوركم	Your turn
+ينتظرون	Waiting
+أول ضغطة تجاوب	First to press answers
+الفرصة لكم	Your chance
+خلص وقتهم	Out of time
+الفرصة لـ %s	%s can steal
+من جاوب؟	Who answered?
+من جاوب؟ أي جواب صح ينحسب	Who answered? Any correct answer counts
+ثانية وحدة	1 second
+ثانيتين	2 seconds
+%s ثواني	%s seconds
 الحرف	Letter
 السؤال	Question
 توقف	Pause
-حرف %s، فرصة %s	Letter %s, %s can steal
-حرف %s، دور %s	Letter %s, %s to play
 قل دولة أو مدينة أو حيوان يبدأ بحرف %s	Name a country, a city or an animal that starts with %s
 قل اسم يبدأ بحرف %s	Say a name that starts with %s
 جاوبوا بصوت عالي	Say your answer out loud
-الحكم لكم: أي جواب صح ينحسب	You are the judge: any correct answer counts
 أمثلة: %s	Examples: %s
 اكشف الجواب	Show the answer
 وضع ليلي	Night mode
@@ -918,7 +930,6 @@
 فحم دافئ	Warm charcoal
 ليل أزرق	Blue-black
 بيج خافت	Dim sepia
-حرف %s، من جاوب؟	Letter %s, who answered?
 ما أحد	Nobody
 خيارات	Options
 المحاولات	Tries

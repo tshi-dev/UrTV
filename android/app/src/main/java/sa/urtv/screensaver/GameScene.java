@@ -84,6 +84,12 @@ final class GameScene {
         if (move != STILL) sway(v, move, who);
         return f;
     }
+    /** the same inside a card, its middle at `mid` from the card's left edge and its shoulders a little under `foot`, where the card cuts it; it stands still */
+    void manIn(FrameLayout card, int who, char look, float mid, float foot, float w) {
+        if (!on) return;
+        Bitmap b = art.person(who, look, px(w)); if (b == null) return;
+        float k = w / 200; FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px(GameArt.BOX_W * k), px(GameArt.BOX_H * k), Gravity.LEFT | Gravity.TOP); p.leftMargin = px(mid - GameArt.BOX_W * k / 2); p.topMargin = px(foot + 12) - p.height; card.addView(picture(b), p);
+    }
     /** a cushion c0 to c3 or the empty seat, `uw` x `uh` units */
     View piece(String name, float uw, float uh, float x, float y, float w) {
         if (!on) return null;

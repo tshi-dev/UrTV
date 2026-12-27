@@ -92,11 +92,11 @@ rows = body(kit, "protected final void pills(")
 check("R-831: a row of answers has saffron and the ring on one button (the kit's row: «خلية الحروف», «الكلمة المفقودة»)", "sel == i, sel == i)" in rows and "i == 0" not in rows, rows)
 judge = body(code(raw("OddOneActivity")), "case GUESS_JUDGE: {")
 check("R-831: «تخمين ... صح؟» in «واحد مو معنا» too", "sel == i, sel == i)" in judge, judge[:300])
-hive = code(raw("LetterHiveActivity")); card = body(hive, "private void teamCard(")
-panel = num(re.search(r"PANEL_W = (\d+)", hive).group(1)); inner = [num(x) for x in re.search(r"float in = scene\.on\(\) \? (\d+) : (\d+), w = PANEL_W - in - (\d+);", card).groups()]
-place = re.search(r"f\.addView\(wy, tileAt\((.*?), 54, (.*?), 142\)\)", card)
-ends = [eval(place.group(2), {"in_": i}) + eval(place.group(1), {"w": panel - i - inner[2]}) for i in inner[:2]] if "in" not in place.group(2) else [eval(re.sub(r"\bin\b", "in_", place.group(2)), {"in_": i}) + eval(place.group(1), {"w": panel - i - inner[2]}) for i in inner[:2]]
-check("R-831: a team's line «من اليمين إلى اليسار» keeps 30 px from its box's edge, in both looks", all(panel - e >= 30 for e in ends), [panel - e for e in ends])
+hive = code(raw("LetterHiveActivity")); card = body(hive, "private void team(")
+panel = num(re.search(r"side\(t, (\d+), h, 48", card).group(1)); lines = [num(x) for x in re.findall(r"(?:nameIn\(names\[t\], 46, |oneLine\(centered\(words, 30, GameLook\.WHITE, false\), )(\d+)", card)]
+check("R-831: a team's name and its line («من اليمين لليسار») keep 14 px or more from each edge of its card", len(lines) == 2 and all((panel - w) / 2 >= 14 for w in lines), (panel, lines))
+hb = body(hive, "private TextView choose(")
+check("R-831: and under the answer only the button with the focus is saffron in the ring, the others keep their own colours", "focus ? ringed(GameLook.GOLD, 26) : new" in hb and hb.count("GOLD") == 1)
 
 # ---- R-832: a name is never cut in two lines
 mo = body(kit, "protected final void moment(")
@@ -123,6 +123,7 @@ for g in games:   # the keys of an end page are the ones that end in its three b
     c = code(raw(g))
     if g in ("GamePacksActivity", "PartyActivity", "ChoiceActivity", "QuizActivity"): continue
     if re.search(r"keyEnd\(back, ok, dx, this::start", c): shared += 1; continue
+    if g == "LetterHiveActivity": ends_with_finish(g, c[c.index("default:"):c.index("private int nearestFree")]); continue   # its end has one button, another round (the owner's drawing): the setup is the game's first page, Back and the list lead to it
     at = [m.start() for m in re.finditer(r"finish\(\);", c) if "Screen.SETUP" in c[m.start() - 170:m.start()] and "if (back)" in c[max(0, m.start() - 700):m.start()]]
     if not at: bad.append((g, "its end page's keys were not found")); continue
     before = c[max(0, at[-1] - 700):at[-1]]; ends_with_finish(g, before[before.rindex("if (back)"):])
@@ -140,4 +141,42 @@ check("R-835: they stand between the table and the line under them, and touch ne
 b = re.search(r"at\((\d+), (\d+), (\d+), ROW_Y ([+-]) (\d+)\)\)", dom[dom.index("S.t(\"تمرير\");\n"):]); bw, bh, bx, by = int(b.group(1)), int(b.group(2)), int(b.group(3)), C["ROW_Y"] + int(b.group(4) + b.group(5))
 keys_y = int(re.search(r"root\.addView\(row, at\(-1, 48, hintsAt, (\d+)\)\);", kit).group(1))
 check("R-835: «سحب» and «تمرير» touch neither the stones over them nor the line of keys (which ends before 700), nor the count of stones left at the other end", by >= C["HAND_Y"] + 2 * C["HAND_U"] + 8 and (by + bh + 4 <= keys_y or bx >= 750) and bx + bw <= 1920 - 380 - 250 and by + bh <= 1026, (bx, by, bw, bh, keys_y))
+# ---- R-1175 to R-1181: «خلية الحروف» as in the owner's drawing (docs/GAMES-LOOK.md): the whole screen is the hive
+R_, CW = num(re.search(r"\bR = (\d+)", hive).group(1)), num(re.search(r"CW = ([\d.]+)f", hive).group(1)); X0, Y0 = 960 + CW * 2.25, num(re.search(r"Y0 = (\d+)", hive).group(1))
+half = lambda k, grow: (CW / 2 - 6) * k - 12 + grow            # half the width of a cell's shape: hex(k, grow)
+tall = lambda k, grow: (R_ - 7) * k - 14 + grow
+hexes = {m[0]: (num(m[1]), num(m[2])) for m in re.findall(r"(\w+) = hex\(([\d.]+)f?, ([\d.]+)f?\)", hive)}
+mid = lambda row, col: X0 - col * CW - (CW / 2 if row & 1 else 0)
+left, right = min(mid(r, c) for r in range(5) for c in range(5)) - half(1, 12), max(mid(r, c) for r in range(5) for c in range(5)) + half(1, 12)
+draw, outer, ground, board = body(hive, "protected void draw()"), body(hive, "private Bitmap outer("), body(hive, "private void ground()"), hive[hive.index("final class HexBoard"):]
+check("R-1175: the outer cells fill the screen round the 25: two rows and eight columns more than the letters", "int row = -1; row <= HiveBoard.ROWS" in outer and "int col = -3; col <= HiveBoard.COLS + 2" in outer
+      and all(mid(r, -3) + half(1, 12) >= 1920 and mid(r, 7) - half(1, 12) <= 0 for r in (0, 1)) and Y0 - 1.5 * R_ + tall(1, 12) > 40 and Y0 + 7.5 * R_ + tall(1, 12) >= 1080)
+check("R-1175: they and the band are drawn once into one picture of 16 bits a pixel, kept while it fits, and gone with the screen; without memory for it the letters stand on the plain dark",
+      "if (out == null || outKind != kind) { out = null; out = outer(" in ground and "if (out == null) return;" in ground and "GameArt.blank(px(1920), px(1080), false)" in outer and "super.onDestroy(); out = null;" in hive)
+check("R-1175: English is the mirror, the letters and the cells round them alike", "rtl ? x : 1920 - x" in outer and "return rtl ? x : 1920 - x;" in board)
+b, f = hexes.get("body", (0, 0)), hexes.get("face", (0, 0))
+check("R-1176: two cells beside each other stay apart by the dark (10 px or more), each with an even edge of its own", b == (1, 12) and CW - 2 * half(*b) >= 10 and 5 <= half(*b) - half(.94, 11) <= 8 and abs((half(*b) - half(.94, 11)) - (tall(*b) - tall(.94, 11)) * .866) < 1.5, (CW - 2 * half(*b), half(*b) - half(.94, 11)))
+lf = hexes.get("litFace", (1, 12))
+check("R-1176: at the end the chain's cells are as large as the others, each in its own white edge of 8 to 11 px on every side", "pen.cell(cv, pen.body, pen.litFace," in board and 8 <= half(*b) - half(*lf) <= 11 and abs((half(*b) - half(*lf)) - (tall(*b) - tall(*lf)) * .866) < 1.5)
+team, cl = body(hive, "private void team("), hive[hive.index("final class Clock"):]
+check("R-1177: a team stands on its own side with its number, its words and its people; the one whose turn it is is taller, under a tag that says so or the seconds left, red in the last five with the tick",
+      "h = on ? 470 : 400" in team and 'tagOver(up, S.t("دوركم"))' in draw and "red = s <= 5" in cl and "if (s > 0 && s <= 5) play(QuizSound.TICK);" in cl and "if (s == shown) return;" in cl)
+check("R-1177: the seconds are said right in Arabic: one, two, three to ten, more", all(w in hive for w in ('S.t("ثانية وحدة")', 'S.t("ثانيتين")', 's > 2 && s < 11 ? S.t("%s ثواني"', 'S.t("%s ثانية"')))
+ask = body(hive, "private void drawAsk(")
+check("R-1178: every step of the question is there: the choices, the answer, examples, who answered with the team that was asked first, the steal, no time left, no time at all, the first phone",
+      all(w in ask for w in ("game.optionsShown()", "q.rightPlace()", "HiveGame.Kind.CATEGORY", "أمثلة: %s", "من جاوب؟", "names[0], names[1]", "ما أحد", "الفرصة لـ %s", "خلص الوقت", "game.canShowOptions()", "أول ضغطة من %s: %s", "اللي يعرف يضغط من جواله أول")) and "game.settings.seconds > 0) { tag = new Clock(on);" in ask)
+ys = [(num(a), num(h)) for h, a in re.findall(r"scene\.box\(ASK_W, (\d+), ASK_X, (\d+)\)", ask)]
+check("R-1178: the question, the answer and the buttons stand one under the other, clear of each other and of the screen's edge", ys == [(236, 306), (562, 226)] and 236 + 306 < 562 and '562 + (i / 2) * 126)' in ask and 562 + 126 + 112 <= 803 and 803 + 62 <= 868 + 11 and 868 + 112 <= 1000 and "at(w, 112, x + i * (w + 20), 868)" in ask, ys)
+end = body(hive, "private void end("); wide = num(re.search(r"side\(t, (\d+), 720, 40", end).group(1))
+check("R-1179: at the end nothing stands over the board: both cards end before the first letter", 1920 - 40 - wide > right and 40 + wide < left and 48 + 300 < left, (left, right, wide))
+won = hive[hive.index("default:\n"):hive.index("private int nearestFree")] if "default:\n" in hive else ""
+check("R-1179: OK starts another round, as its one button says, and Back goes to the games", "if (back) { finish(); return; }" in won and "if (ok) start();" in won and end.count("GameLook.HIVE_GOLD_FOOT") == 1 and 'S.t("جولة ثانية")' in end)
+glow, ended = body(board, "private Bitmap glow("), body(board, "private void ended(")
+check("R-1179: the chain's light is blurred once into a small picture and only stretched after that; the chain is bright without it too", "BOARD_W / 4" in glow and "BlurMaskFilter" in glow and hive.count("BlurMaskFilter(") == 1 and "if (light == null && !dull)" in ended and "RenderEffect" not in hive)
+turn = body(board, "void turn(")
+check("R-1180: a cell that was won turns to its team's colour once, and at once where nothing moves", "if (fresh >= 0 && scene.moves) hexBoard.turn(fresh);" in draw and "int fresh = taken; taken = -1;" in draw and "scene.once(a," in turn and 400 <= num(re.search(r"setDuration\((\d+)\)", turn).group(1)) <= 700)
+check("R-1181: at rest nothing is painted: no swaying people, no repeating move, nothing falls from above", not re.search(r"scene\.sway|scene\.man\(|INFINITE|postInvalidate|ConfettiView|postDelayed", hive) and hive.count("invalidate()") == 3)
+check("R-1181: the simple look has the same places without the band and the people", "if (full) for (int x = 0" in outer and "scene.manIn(" in body(hive, "private void men(") and body(code(raw("GameScene")), "void manIn(").split("{", 1)[1].strip().startswith("if (!on) return;") and "outer(scene.on()" in ground)
+check("R-1181: the setup and the pause stand on the same hive, dark", "boolean ownGround() { ground(); shade(); return true; }" in hive and body(kit, "protected final void gameGround(").split("{", 1)[1].strip().startswith("if (ownGround()) return;"))
+
 sys.exit(1 if failed else 0)
