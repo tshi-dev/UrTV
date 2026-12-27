@@ -5,8 +5,10 @@
 import { chromium } from 'playwright';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { readFileSync } from 'node:fs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const QUOTES = JSON.parse(readFileSync(path.join(ROOT, 'dist/quotes.json'), 'utf8'));
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : '  -> ' + detail)); if (!ok) failed++; };
 const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
@@ -34,11 +36,11 @@ for (const [w, h] of [[1920, 1080], [1280, 720], [960, 540]]) {
     const { p, ctx, errors } = await open('', w, h);
     const r = await p.evaluate(() => {
       const n = document.getElementById('prayer-name').getBoundingClientRect(), t = document.getElementById('prayer-time').getBoundingClientRect();
-      return { cls: [...document.documentElement.classList].filter(c => c.startsWith('sd-')), n: n.toJSON(), t: t.toJSON(), extra: document.querySelectorAll('body > .sd-line, body > .sd-bar, body > .sd-dl').length,
+      return { cls: [...document.documentElement.classList].filter(c => c.startsWith('sd-')), n: n.toJSON(), t: t.toJSON(), ay: shown('.sd-ay'), extra: document.querySelectorAll('body > .sd-line, body > .sd-bar, body > .sd-dl').length,
         top: getComputedStyle(document.querySelector('.top')).display !== 'none', bottom: getComputedStyle(document.querySelector('.bottom')).display !== 'none' };
     });
-    check(`${w}: info (the default): no design class, nothing added, the top and the bottom row as they were; no script errors`,
-      !r.cls.length && !r.extra && r.top && r.bottom && !errors.length, JSON.stringify(r) + errors.join('; '));
+    check(`${w}: info (the default): no line, bar or curve added, the top and the bottom row there, its verse card leaves the ayah's area empty; no script errors`,
+      r.cls.join() === 'sd-info' && !r.ay && !r.extra && r.top && r.bottom && !errors.length, JSON.stringify(r) + errors.join('; '));
     check(`${w}: info: the next prayer's name and its time do not touch (the prayer panel)`, apart(r.n, r.t) && Math.min(Math.abs(r.n.left - r.t.right), Math.abs(r.t.left - r.n.right)) >= 4, JSON.stringify(r));
     await ctx.close();
   }
@@ -61,27 +63,50 @@ for (const [w, h] of [[1920, 1080], [1280, 720], [960, 540]]) {
     const { p, ctx, errors } = await open('&design=dayline', w, h);
     const r = await p.evaluate(() => {
       const dot = document.querySelector('.sd-dl .now'), d = dot && dot.getBoundingClientRect();
-      const labels = [...document.querySelectorAll('.sd-dl .p b, .sd-dl .p i, .sd-dl .left')].map(e => e.getBoundingClientRect());
+      const labels = [...document.querySelectorAll('.sd-dl .p b, .sd-dl .p i, .sd-dl .left, .sd-ay, .clock')].map(e => e.getBoundingClientRect());
       const hit = labels.filter(l => !(l.right <= d.left || d.right <= l.left || l.bottom <= d.top || d.bottom <= l.top)).length;
-      return { n: document.querySelectorAll('.sd-dl .p').length, next: (document.querySelector('.sd-dl .p.next b') || {}).textContent, hit };
+      const over = labels.some((a, i) => labels.some((b, k) => k > i && a.right > b.left + 1 && b.right > a.left + 1 && a.bottom > b.top + 1 && b.bottom > a.top + 1));
+      return { over, n: document.querySelectorAll('.sd-dl .p').length, next: (document.querySelector('.sd-dl .p.next b') || {}).textContent, hit };
     });
-    check(`${w}: «خط اليوم»: the six prayers on the line, the next one (المغرب) lit, the «now» dot on no name or time; no script errors`,
-      r.n === 6 && r.next === 'المغرب' && r.hit === 0 && !errors.length, JSON.stringify(r) + errors.join('; '));
+    check(`${w}: «خط اليوم»: the six prayers on the line, the next one (المغرب) lit, the «now» dot on no name or time, no two names on each other; no script errors`,
+      r.n === 6 && r.next === 'المغرب' && r.hit === 0 && !r.over && !errors.length, JSON.stringify(r) + errors.join('; '));
     await ctx.close();
   }
 }
 for (const [hash, what, test] of [
   ['&design=big', '«ساعة كبيرة»: the clock alone, the day under it', () => shown('.sd-big-d') && getComputedStyle(document.querySelector('.top')).display === 'none'],
-  ['&design=frame', '«لوحة»: the frame, the day, the time in the corner', () => shown('.sd-vig') && shown('.sd-fdate') && document.querySelector('.clockwrap').getBoundingClientRect().right > innerWidth * .8],
+  ['&design=frame', '«لوحة»: the photo in its frame, the time, the day and the ayah on the wall beside it', () => shown('.sd-fdate') && shown('.sd-ay') && document.querySelector('.photo').getBoundingClientRect().right < innerWidth * .7 && document.querySelector('.clockwrap').getBoundingClientRect().right > innerWidth * .8],
   ['&design=clean&bar=prayers', 'the bar: the day\'s six prayers, the next one lit with how long; «نظيفة» then leaves the prayer out of its own line', () => document.querySelectorAll('.sd-bar .c').length === 6 && document.querySelector('.sd-bar .c.next em') && !document.querySelector('.sd-line .n')],
   ['&design=clean&bar=slot', 'the bar: the slot (here the countdown), at the bottom', () => shown('.sd-bar') && document.querySelector('.sd-bar').textContent.includes('إجازة نهاية الفصل') && document.querySelector('.sd-bar').classList.contains('at-bottom')],
-  ['&design=clean&bar=prayers&barat=clock', 'the bar under the clock, clear of the day\'s line', () => document.querySelector('.sd-bar.at-clock') && document.querySelector('.sd-bar').getBoundingClientRect().top >= document.querySelector('.sd-line').getBoundingClientRect().bottom],
+  ['&design=clean&bar=prayers&barat=clock', 'the bar under the clock, clear of the day\'s line', () => document.querySelector('.sd-bar.at-clock') && document.querySelector('.sd-bar').getBoundingClientRect().bottom <= document.querySelector('.sd-line').getBoundingClientRect().top],
   ['&design=clean&wx=corner', 'the weather in the corner (here none came: nothing shown, no empty box)', () => { const e = document.querySelector('.sd-wx'); return !!e && (e.hidden || e.textContent.trim().length > 0); }],
   ['&design=info&wx=off', 'info with the weather off: the rest of the top stays', () => document.documentElement.classList.contains('sd-wx-off') && getComputedStyle(document.querySelector('.top')).display !== 'none'],
-  ['&design=nonsense&bar=x&wx=y', 'an unknown value: info, no bar, the weather where it was', () => !document.querySelector('body > .sd-bar') && ![...document.documentElement.classList].some(c => c.startsWith('sd-'))],
+  ['&design=nonsense&bar=x&wx=y', 'an unknown value: info, no bar, the weather where it was', () => !document.querySelector('body > .sd-bar') && ![...document.documentElement.classList].some(c => c.startsWith('sd-') && c !== 'sd-info')],
+  ['&design=clean&bar=slot&panel=none', 'a bar at the bottom has the ayah\'s place', () => !shown('.sd-ay')],
+  ['&design=big&ayah=0', '#ayah=0: no ayah', () => !shown('.sd-ay')],
+  ['&design=clean&versekind=hadith', 'the hadith: narrator, words, source', () => document.querySelectorAll('.sd-ay .s').length === 2 && shown('.sd-ay .q.h')],
 ]) {
   const { p, ctx, errors } = await open(hash);
   check(`${what}; no script errors`, await p.evaluate(test) && !errors.length, errors.join('; ') + await p.evaluate(() => document.documentElement.className));
+  await ctx.close();
+}
+for (const [w, h] of [[1920, 1080], [960, 540]]) for (const d of ['info', 'clean', 'big', 'frame', 'dayline']) {   // four hundred days of ayat and hadiths: whole on the screen, over no clock, day or corner, and word for word from the list
+  const { p, ctx, errors } = await open('&panel=none&design=' + d, w, h);
+  const bad = await p.evaluate(all => {
+    VERSES = all.verses; HADITH = all.hadith;
+    const out = [], seen = new Set(), box = s => [...document.querySelectorAll(s)].filter(e => getComputedStyle(e).display !== 'none').map(e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }).filter(r => r.width);
+    for (let n = 0; n < 400; n++) {
+      try { sdAyah(n); seen.add(document.querySelector('.sd-ay .q').textContent); } catch (e) { return ['' + e]; }
+      const a = box('.sd-ay')[0], t = (document.querySelector('.sd-ay .q') || {}).textContent || '';
+      if (!a) { out.push(n + ' empty'); continue; }
+      if (a.left < 0 || a.right > innerWidth + 1 || a.top < 0 || a.bottom > innerHeight) out.push(n + ' off the screen');
+      for (const s of ['.clock', '.sd-line', '.sd-big-d', '.sd-fdate', '.dates', '.markets', '.sd-dl .p', '.sd-dl .left', '.bottom']) for (const b of box(s)) if (a.right > b.left + 1 && b.right > a.left + 1 && a.bottom > b.top + 1 && b.bottom > a.top + 1) out.push(n + ' on ' + s + ' «' + t.slice(0, 30) + '»');
+      if (!VERSES.some(v => '﴿' + v.text + '﴾' === t) && !HADITH.some(x => x.parts.some(q => q[1] === t))) out.push(n + ' not word for word');
+    }
+    if (seen.size < 50) out.push('only ' + seen.size + ' texts');
+    return out;
+  }, QUOTES);
+  check(`${w}x${h} ${d}: four hundred days of ayat and hadiths stand whole and alone, word for word`, !bad.length && !errors.length, bad.slice(0, 6).join('; ') + errors.join('; '));
   await ctx.close();
 }
 {   // the launcher's card never takes a design

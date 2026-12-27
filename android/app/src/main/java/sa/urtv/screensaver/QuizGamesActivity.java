@@ -54,6 +54,7 @@ public class QuizGamesActivity extends Activity {
     /** the banner's place beside the title, from the end edge (docs/GAMES-LOOK.md): kept only while there is a banner */
     static final int SLOT_W = 800, SLOT_H = 128, SLOT_X = 96, SLOT_Y = 46;
     private FrameLayout root, page; private float scale; private int sel, head; private Typeface display, medium; private GameLook L; private GameScene scene; private boolean dark, front;
+    private boolean keyed;   // a key was pressed on this page: from then on nothing takes the place from under the finger
     private View banner; private Runnable bannerOpen; private TakkaStrip ad;
     private final java.util.concurrent.ExecutorService painter = java.util.concurrent.Executors.newSingleThreadExecutor(); private int drawn; private boolean read;
 
@@ -99,12 +100,14 @@ public class QuizGamesActivity extends Activity {
     /** Takka's small banner (docs/ADS.md) in the banner's place, moving only while this page is in front: the home app is asked at every return, and with kids mode or the lock on it goes */
     private void adAsk() {
         AdGate.ask(this, a -> {
+            if ((a.takka || a.zadhm) && front && drawn > 0 && SupportActivity.askNow(this)) return;   // back from the fifth game: one kind question. Not with kids mode, the lock or the ads off
             if (!a.takka) { if (ad != null) { ad.stop(); ad = null; banner(null, null); } return; }
             if (!front) return;
             if (ad != null) { ad.start(); return; }
             ad = new TakkaStrip(this, display, medium);
             Counts.add(this, "ad.takka.shown", 1);
             banner(ad, () -> startActivity(new Intent(this, TakkaActivity.class)));
+            if (!keyed) { head = BANNER; draw(); }   // the owner, 27 Dec 2026: the page opens on the banner; ▼ is the games
             ad.start();
         });
     }
@@ -373,6 +376,7 @@ public class QuizGamesActivity extends Activity {
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         if (e.getAction() != KeyEvent.ACTION_DOWN) return super.dispatchKeyEvent(e);
+        keyed = true;
         int k = e.getKeyCode(), n = row.size();
         int dx = k == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : k == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : 0;
         if (Dir.rtl()) dx = -dx;

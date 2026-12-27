@@ -419,7 +419,9 @@ public abstract class GameActivity extends Activity {
     protected String gameName() { GameRegistry.Game g = GameRegistry.byId(id()); return g == null ? "" : S.tv(g.name); }
     protected final void toast(String s) { Say.make(this, s, Toast.LENGTH_SHORT).show(); }
     /** one of the existing tones (QuizSound.TICK, CHIME, LOW, FANFARE), when the sound chip is on and neither the Quran, the radio nor an adhan plays (GameSounds) */
-    protected final void play(int which) { if (sounds != null) sounds.tone(sound, which); }
+    /** the fanfare of one turn's result: the game itself goes on */
+    protected final void fanfare() { if (sounds != null) sounds.tone(sound, QuizSound.FANFARE); }
+    protected final void play(int which) { if (which == QuizSound.FANFARE) SupportActivity.gameEnded(this); if (sounds != null) sounds.tone(sound, which); }
     private GameSounds sounds;
     /** one of the game's `effects()`, when the sound chip is on and nothing else on the TV may be disturbed; `after` milliseconds from now */
     protected final void effect(String name, float volume, long after) { if (sounds == null) return; if (after > 0) sounds.after(after, sound, name, volume); else sounds.play(sound, name, volume); }

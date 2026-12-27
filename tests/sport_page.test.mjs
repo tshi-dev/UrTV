@@ -21,7 +21,7 @@ const row = (id, pts) => ({ id, n: NAMES[id], ar: '', p: 16, w: 1, d: 1, l: 1, g
 const NEXT = 14 / 60 + 2;   // 20:00, 2:14 away
 
 const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
-async function open(events, { teams = IT, hash = '&sport=1', en = false, size = [1920, 1080], table = TABLE, offline = false, crests = true, wait = true, js = true, flow = false, slow = 0, soft = false, gone = null, leagues = 'Saudi-Arabian Pro League', set = null } = {}) {
+async function open(events, { teams = IT, hash = '&sport=1', en = false, size = [1920, 1080], table = TABLE, offline = false, crests = true, wait = true, js = true, flow = false, slow = 0, soft = false, gone = null, leagues = 'Saudi-Arabian Pro League', set = null, index = null } = {}) {
   const c = await browser.newContext({ viewport: { width: size[0], height: size[1] }, timezoneId: 'Asia/Riyadh' }), errors = [], asked = [], sent = [];
   await c.route(/^https?:/, async r => {
     const u = decodeURI(r.request().url()), h = { 'Access-Control-Allow-Origin': '*' }, file = /\/master\/dist\/(sports(?:-en)?\.js)$/.exec(u);
@@ -31,6 +31,7 @@ async function open(events, { teams = IT, hash = '&sport=1', en = false, size = 
     if (/saudi-arabian-pro-league\.json/.test(u)) return r.fulfill({ json: { id: '4668', league: 'Saudi-Arabian Pro League', updated: new Date(NOW - 60000).toISOString(), events }, headers: h });
     if (/english-premier-league\.json/.test(u)) return r.fulfill({ json: { id: '4328', league: 'English Premier League', updated: new Date(NOW - 60000).toISOString(), events: [{ ...events[0], idEvent: '9', idLeague: '4328', strLeague: 'English Premier League', idHomeTeam: '133604', idAwayTeam: '133610', strHomeTeam: 'Arsenal', strAwayTeam: 'Chelsea' }] }, headers: h });
     if (/sports\/4668\.json/.test(u) && table) return r.fulfill({ json: table, headers: h });
+    if (index && /data-archive\/index\.json/.test(u)) return r.fulfill({ json: index, headers: h });
     if (slow && /sports\/4328\.json/.test(u)) await new Promise(f => setTimeout(f, slow));
     if (/sports\/4328\.json/.test(u)) return r.fulfill({ json: { v: 1, id: '4328', table: ['Arsenal', 'Chelsea', 'Everton'].map((n, i) => ({ ...row(H, 30 - i), id: String(133600 + i), n })) }, headers: h });
     if (soft && /\/small$/.test(u)) return r.abort();
@@ -266,6 +267,19 @@ for (const [what, games, text] of [['before the game', GAMES, /٢:٠٩/], ['duri
   const { p, c } = await open(GAMES);
   const v = await p.evaluate(() => { const e = Object.values(LEAGUE_DATA).flatMap(d => d.events || []).find(x => x.idEvent === '1'), a = [...document.querySelectorAll('#fs-mt .fst img')]; Object.assign(e, { strStatus: '1H', intHomeScore: '0', intAwayScore: '0', strProgress: '1', strTimestamp: new Date(Date.now() - 60000).toISOString().slice(0, 19) }); fsRender(); const b = [...document.querySelectorAll('#fs-mt .fst img')]; return [a.length, b.length, b.every(x => /\/small$/.test(x.src) && x.complete), a.every(x => b.includes(x)), document.getElementById('fs-mt').innerText]; });
   check('…a card made anew has the same two pictures at once', v[0] === 2 && v[1] === 2 && v[2] && v[3] && /الحين/.test(v[4]), JSON.stringify(v)); await c.close();
+}
+{   // R-1210: a club of the table that no kept game shows: its crest's address is in the archive's index, which the home reads by itself, once
+  const T = { ...TABLE, table: [{ ...row(H, 50), id: '152473', n: 'Al-Ula' }, ...TABLE.table] };
+  const { p, c, asked } = await open([g('1', IT, H, NEXT)], { table: T, index: { v: 1, teams: { 152473: { en: 'Al-Ula', ar: 'العلا', b: '9px2xb.png' } }, leagues: {} } });
+  await p.waitForTimeout(500);
+  const src = await p.evaluate(() => [...document.querySelectorAll('#fs-tb .fsw')].map(x => (x.querySelector('img.cr') || {}).src || ''));
+  check('R-1210: every club of the small table has its crest, also one no kept game shows', src.length > 1 && src.every(Boolean) && src[0].includes('9px2xb.png'), JSON.stringify(src.map(x => x.slice(0, 80))));
+  check('…and the index is asked for once', asked.filter(u => /data-archive\/index\.json/.test(u)).length === 1, asked.filter(u => /index/.test(u)).length);
+  await c.close();
+  const n = await open([g('1', IT, H, NEXT)], { table: T });
+  await n.p.evaluate(() => { for (let i = 0; i < 5; i++) fsRender(); }); await n.p.waitForTimeout(400);
+  check('…no answer: asked for once too, the name stands alone', n.asked.filter(u => /data-archive\/index\.json/.test(u)).length === 1 && !n.errors.length, n.asked.filter(u => /index/.test(u)).length + ' ' + n.errors);
+  await n.c.close();
 }
 await browser.close();
 if (failed) { console.log(failed + ' failed'); process.exit(1); }

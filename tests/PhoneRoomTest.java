@@ -213,6 +213,20 @@ public final class PhoneRoomTest {
         for (int i = 0; i < 3; i++) r.card(i, GamePhoneRoom.ACT, "", "buzz", "", null, new int[]{GamePhoneRoom.ACT_BUZZ}, -1);
         check("buzzer: nobody is first until a phone presses; the earliest press is first, a later one does not take it over",
             r.firstReplied() == -1 && r.answer(p2.token, r.stateId(2), 3, null) == null && r.firstReplied() == 2 && advance(5) && r.answer(p0.token, r.stateId(0), 3, null) == null && r.firstReplied() == 2);
+        now[0] += 1500; r.far(true);
+        for (int i = 0; i < 3; i++) r.card(i, GamePhoneRoom.ACT, "", "buzz", "", null, new int[]{GamePhoneRoom.ACT_BUZZ}, -1);
+        now[0] += 2000;
+        check("fair: with phones from outside the first press waits a moment; one that was pressed earlier but came later is first",
+            r.answer(p0.token, r.stateId(0), 3, null, 5) == null && r.firstReplied() == -1 && advance(200) && r.answer(p2.token, r.stateId(2), 3, null, 350) == null && r.firstReplied() == -1 && advance(250) && r.firstReplied() == 2);
+        now[0] += 1500;
+        for (int i = 0; i < 3; i++) r.card(i, GamePhoneRoom.ACT, "", "buzz", "", null, new int[]{GamePhoneRoom.ACT_BUZZ}, -1);
+        now[0] += 2000;
+        check("fair: no phone can push its press back further than the limit, nor by a number below nothing", r.answer(p0.token, r.stateId(0), 3, null, -9999) == null && r.repliedAt(0) == now[0]
+            && r.answer(p2.token, r.stateId(2), 3, null, 999999) == null && r.repliedAt(2) == now[0] - PhoneRoom.AGO_MAX);
+        now[0] += 1500;
+        for (int i = 0; i < 3; i++) r.card(i, GamePhoneRoom.ACT, "", "buzz", "", null, new int[]{GamePhoneRoom.ACT_BUZZ}, -1);
+        check("fair: a press is never earlier than its card", r.answer(p1.token, r.stateId(1), 3, null, 600) == null && r.repliedAt(1) == now[0]);
+        r.far(false);
         now[0] += 1500;
         int pk = r.card(2, GamePhoneRoom.PICK, "", "tiles", "", new String[]{"3|5", "1|1", "6|2"}, new int[]{0, 2}, -1);
         check("pick: only a number the card offers is taken, once; the TV reads it", "card".equals(r.answer(p2.token, pk, 1, null)) && "card".equals(r.answer(p2.token, pk, 5, null)) && r.answer(p2.token, pk, 2, null) == null && r.reply(2) == 2 && "card".equals(r.answer(p2.token, pk, 0, null)));

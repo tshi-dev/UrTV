@@ -281,6 +281,12 @@ final class QuizRoom implements PhoneRoom {
         return answer(token, q, a);
     }
 
+    private long ago;   // how long ago the answer that is being read was pressed (PhoneRoom.AGO_MAX)
+    @Override public synchronized String answer(String token, int q, int a, String x, long ago) {
+        this.ago = Math.max(0, Math.min(AGO_MAX, ago));
+        try { return answer(token, q, a, x); } finally { this.ago = 0; }
+    }
+
     /** a phone's answer: valid only for the open question, once, with an index of 0 to 3, five messages a second at most */
     synchronized String answer(String token, int q, int a) {
         Player p = byToken(token);
@@ -293,7 +299,7 @@ final class QuizRoom implements PhoneRoom {
         if (a < 0 || a > 3) return "bad";
         if (p.waiting || p.left) return "closed";
         if (p.answer >= 0) return "done";
-        p.answer = a; p.answerMs = now - qStart; counts[a]++; bump();
+        p.answer = a; p.answerMs = Math.max(0, now - ago - qStart); counts[a]++; bump();
         if (allAnswered()) reveal();
         return null;
     }

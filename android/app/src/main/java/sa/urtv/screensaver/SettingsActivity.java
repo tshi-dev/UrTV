@@ -278,7 +278,7 @@ public class SettingsActivity extends Activity {
             adFromSide = null;
             for (java.util.Map.Entry<String, View> i : sideItems.entrySet()) if (i.getValue() == was) adFromSide = i.getKey();
         });
-        if (AdGate.last(this).zadhm) adRoom(true);   // its place is kept while the home app is asked (onResume)
+        if (AdGate.last(this).zadhm && !SupportActivity.quiet(this)) adRoom(true);   // its place is kept while the home app is asked (onResume)
         setContentView(root);
         render();
         justMade = true;
@@ -319,7 +319,7 @@ public class SettingsActivity extends Activity {
 
     private void adAsk() {
         AdGate.ask(this, a -> {
-            if (!a.zadhm) {
+            if (!a.zadhm || SupportActivity.quiet(this)) {
                 boolean had = adHas();
                 if (adLine != null) { root.removeView(adLine); adLine = null; adWay(); }
                 adRoom(false);
@@ -340,6 +340,7 @@ public class SettingsActivity extends Activity {
             root.addView(adLine, ZadhmLine.place(adLine));
             adWay();
             adLine.come();
+            if (!keyed && getIntent().getExtras() == null) adLine.post(() -> { if (!keyed && adLine != null) adLine.requestFocus(); });   // the owner, 27 Dec 2026: the settings open on the line; ▼ is the first row. Opened at one place of theirs, they stay there.
             Counts.add(this, "ad.zadhm.shown", 1);
         });
     }
@@ -999,6 +1000,8 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() { openUpdate(); } });
         // 4.4 «الجديد في التحديث»: what changed for the person in this version (the home's WhatsNewActivity; the same page its one-time offer opens)
         row("الجديد في التحديث", "وش تغيّر في هذا الإصدار، باختصار", R.drawable.ic_sync, new Runnable() { public void run() { openWhatsNew(); } });
+        if (Support.on() && !NowPlayingBridge.kidsOn(this)) row("ادعم UrTV", SupportActivity.supporter(this) ? S.n("أنت من الداعمين، شكرًا لك") : S.n("مجاني ويبقى مجاني، ودعمك يفرق"), R.drawable.ic_star,
+            new Runnable() { public void run() { startActivity(new android.content.Intent(SettingsActivity.this, SupportActivity.class)); } });
         // two buttons of the first screen that do one thing (SettingsHub.direct): the home's «مركز التحكم», and the report's QR code
         row("مركز التحكم", "مؤقت النوم والشبكة والصوت وإعدادات التلفزيون", R.drawable.ic_settings,
             new Runnable() { public void run() { openHome("center"); } });

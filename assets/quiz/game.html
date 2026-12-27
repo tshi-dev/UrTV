@@ -211,13 +211,17 @@ function look(g) {   // 'game': the ground the TV has in this game (state.gd, it
   ground = g; H.className = simple ? 'sm' : ''; document.body.className = 'nx b-' + g; var c = g === 'game' && /^#[0-9a-f]{6},#[0-9a-f]{6}$/.test(st && st.gd) ? st.gd.split(',') : null;
   document.body.style.background = c ? simple ? c[0] : 'linear-gradient(' + c[0] + ',' + c[1] + ') fixed' : '';
 }
+var ways = [];   // the last round trips, ms
 function api(path, body) {
   var ctl = typeof AbortController === 'function' ? new AbortController() : null;
   var tm = setTimeout(function () { if (ctl) ctl.abort(); }, 5000);
   var o = { cache: 'no-store' };
   if (ctl) o.signal = ctl.signal;
-  if (body) { o.method = 'POST'; o.headers = { 'Content-Type': 'application/x-www-form-urlencoded' }; o.body = new URLSearchParams(body).toString(); }
-  return fetch(path, o).then(function (r) { clearTimeout(tm); return r.json(); }, function (e) { clearTimeout(tm); throw e; });
+  var t0 = Date.now();
+  if (body) {
+    if (body.q != null) body.w = Math.round((ways.length ? Math.min.apply(0, ways) : 0) / 2);   // how long this phone's words are on their way, so a far phone is not later than a near one
+    o.method = 'POST'; o.headers = { 'Content-Type': 'application/x-www-form-urlencoded' }; o.body = new URLSearchParams(body).toString(); }
+  return fetch(path, o).then(function (r) { clearTimeout(tm); ways.push(Date.now() - t0); if (ways.length > 8) ways.shift(); return r.json(); }, function (e) { clearTimeout(tm); throw e; });
 }
 /* R-1187: one letter (or a number) alone in a box stands by its INK, its dots too, in the middle of the box, both ways: not by the font's line box. Measured once for each letter,
    font and size on a small canvas, and kept; the same text in assets/quiz/play.html, assets/quiz/game.html and src/sports.js (tests/letters.test.mjs) */

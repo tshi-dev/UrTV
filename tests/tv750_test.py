@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What the real TV showed on build 750 (R-1205 to R-1208). Exit 1 on a fault."""
+"""What the real TV showed on build 750 (R-1205 to R-1208) and on 753 (R-1209). Exit 1 on a fault."""
 import json, re, sys
 from pathlib import Path
 
@@ -36,4 +36,8 @@ for name, g in json.loads(text(ROOT / "assets/art/scenes.json"))["games"].items(
 check(f"R-1207: every game's big sign stands whole in its 720 x 290 {sorted(set(out)) or ''}", not out)
 pick = text(APP / "SettingsActivity.java").split("private void pickPreset(String at) {", 1)[1].split("\n    }\n", 1)[0]
 check("R-1208: the ready looks opened from the page of what is new: Back closes the settings under them too", "setOnCancelListener(d -> finish())" in pick)
+home = text(HOME / "MainActivity.java")
+lead = home.split("private void cardsLeadTo(View tile) {", 1)[1].split("\n    }\n", 1)[0]
+check("R-1209: down from a card of the home goes back to the favourite the person was on, also after the row is wired again",
+      "lastTileId = tile.getId();" in lead and "card.setNextFocusDownId(lastTileId)" in lead and "if (c.getId() == lastTileId) tile = c;" in home and home.count("cardsLeadTo(v);") == 2)
 sys.exit(1 if bad else 0)
