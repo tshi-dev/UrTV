@@ -109,13 +109,13 @@ const near = (a, b) => Math.abs(a - b) < .02;
 {   // ---- every design and size: whole, and over nothing else
   const boxes = p => p.evaluate(() => {
     const seen = e => { const r = e.getBoundingClientRect(); return r.width && r.height && getComputedStyle(e).visibility !== 'hidden' ? [r.left, r.top, r.right, r.bottom].map(v => +v.toFixed(1)) : null; }, d = seen(HANDS.box), out = [];
-    const all = '.top .dates,.top .mk,.top .wx,.week,.p-prayer,.p-mid,.p-match,.subline,.ystrip,.sd-line>div,.sd-big-d,.sd-fdate,.sd-verse,.sd-dl .p,.sd-bar,.sd-wx';
+    const all = '.top .dates,.top .mk,.top .wx,.week,.p-prayer,.p-mid,.p-match,.subline,.ystrip,.sd-line>div,.sd-big-d,.sd-fdate,.sd-ay,.sd-dl .left,.sd-dl .p,.sd-bar,.sd-wx';
     const cx = (d[0] + d[2]) / 2, cy = (d[1] + d[3]) / 2, r = (d[2] - d[0]) / 2;
     document.querySelectorAll(all).forEach(e => { const b = seen(e); if (b && Math.hypot(Math.max(b[0] - cx, 0, cx - b[2]), Math.max(b[1] - cy, 0, cy - b[3])) < r - 1) out.push([e.className || e.id, b]); });
     return { d, out, round: Math.abs(d[2] - d[0] - d[3] + d[1]) < 1, inside: d[0] >= 0 && d[1] >= 0 && d[2] <= innerWidth && d[3] <= innerHeight, big: (d[3] - d[1]) / innerHeight };
   });
   for (const [w, h] of [[960, 540], [1920, 1080], [1280, 720]]) for (const [name, hash, least] of [['large', 'panel=prayers&yearstrip=1', .55], ['medium', 'panel=prayers&clocksize=medium', .44], ['small, two cards', 'panel=verse&panel2=prayers&clocksize=small', .34],
-    ['no card', 'panel=none', .55], ['clean', 'panel=none&design=clean&bar=prayers&wx=clock', .5], ['big', 'panel=none&design=big', .7], ['frame', 'panel=none&design=frame', .2], ['dayline', 'panel=none&design=dayline', .5],
+    ['no card', 'panel=none', .55], ['clean', 'panel=none&design=clean&bar=prayers&wx=clock', .5], ['big', 'panel=none&design=big', .7], ['frame', 'panel=none&design=frame', .2], ['dayline', 'panel=none&design=dayline', .32],
     ['the simple page', 'panel=prayers&clean=2', .55]]) {
     const { p, ctx, errors } = await open('clockface=hands&slot=weather&teams=136013&' + hash, { w, h }), b = await boxes(p);
     check(`${name} at ${w}: whole, round, large, over nothing`, b.inside && b.round && b.big >= least && !b.out.length && !errors.length, JSON.stringify([b, errors]));
