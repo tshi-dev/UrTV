@@ -3,8 +3,8 @@ package sa.urtv.home;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.BitmapShader;
 import android.graphics.Canvas;
-import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Shader;
 import android.view.View;
@@ -27,7 +27,7 @@ final class SportGlass extends View {
     private final boolean weak;
     private final int screenW, screenH;
     private final int[] at = new int[2];
-    private final Paint shade = new Paint(Paint.DITHER_FLAG);
+    private final Paint shade = new Paint();
     private ControlGlass.Sheet sheet, sheetWas;
     private ControlGlass[] now = new ControlGlass[0], was = new ControlGlass[0];   // one for each card; was: under the new ones while they fade in
     private ValueAnimator turning;
@@ -115,14 +115,16 @@ final class SportGlass extends View {
         if (weak) setAlpha(1f); else animate().alpha(1f).setDuration(200).start();   // with the page's own words (#fs)
     }
 
+    @Override protected void onSizeChanged(int w, int h, int ow, int oh) { shade.setShader(null); }   // the prayer's strip makes the page lower
+
     @Override protected void onDetachedFromWindow() { asked++; if (turning != null) turning.cancel(); super.onDetachedFromWindow(); }
 
     @Override protected void onDraw(Canvas c) {
         int w = getWidth(), h = getHeight();
         if (h == 0 || cards.length == 0) return;
         if (shade.getShader() == null) {
-            int k = lightWas ? 0xF4F3F1 : 0x0C0A0E;
-            shade.setShader(new LinearGradient(0, 0, 0, h, new int[] {0x6B000000 | k, 0x1F000000 | k, 0x1F000000 | k, k}, new float[] {0, 0.45f, 0.76f, 1}, Shader.TileMode.CLAMP));
+            Bitmap strip = Bitmap.createBitmap(SportShade.picture(h, lightWas ? 0xF4F3F1 : 0x0C0A0E), SportShade.WIDE, h, Bitmap.Config.ARGB_8888);   // R-1144: made by the CPU, no gradient of the chip
+            shade.setShader(new BitmapShader(strip, Shader.TileMode.REPEAT, Shader.TileMode.CLAMP));
         }
         c.drawRect(0, 0, w, h, shade);
         for (ControlGlass g : was) g.draw(c);

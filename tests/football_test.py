@@ -67,7 +67,10 @@ check("R-1110 the cards' glass is one view behind the page, at the very places i
       and ff.index("glass.cards(grounds") < ff.index("boolean moved = false;") and "startsWith(CardFrost.SAID)" in ff and "glass.light(on);" in ff)
 check("R-1110 …the control centre's glass, no second one: its one small blurred picture, made off the UI thread, with no veil (this home has none)",
       "s = ControlGlass.home(app, ControlTint.sport(want), screenW, screenH, scene, frame);" in glass.split("new Thread(() -> {")[1] and "l[i] = new ControlGlass(" in glass and "GlassSource.backdrop(c)" in shared.split("static Sheet home(")[1] and "ControlTint.glass(px, l, 0)" in shared
-      and not re.search(r"BlurMaskFilter|RenderEffect|RenderScript|BitmapShader", glass))
+      and not re.search(r"BlurMaskFilter|RenderEffect|RenderScript|(?<!import android\.graphics\.)BitmapShader(?!\(strip, )(?!;)", glass))
+check("R-1144 the shade over the photo is a picture the CPU made, no gradient of the graphics chip (with the blocks over it that one ended a whole fake TV), made again for another height or look",
+      "SportShade.picture(h, lightWas ? 0xF4F3F1 : 0x0C0A0E)" in glass and not re.search(r"Gradient|DITHER|setDither", re.sub(r"//.*|/\*.*?\*/", "", glass, flags=re.S)) and "void onSizeChanged(int w, int h, int ow, int oh) { shade.setShader(null); }" in glass
+      and "shade.setShader(null);" in glass.split("private void show(")[1].split("\n    }")[0])
 check("R-1110 …another photo turns it over (the new glass fades in over the old one, never empty between)",
       "homeCard.photo()" in main.split("private void readGlassBackdrop() {")[1].split("if (!glassWay()")[0] and "void photo() { if (footballFocus != null) footballFocus.photo(); }" in card and "was = soft ? glasses(sheetWas, old) : new ControlGlass[0];" in glass
       and glass.index("for (ControlGlass g : was) g.draw(c);") < glass.index("for (ControlGlass g : now) g.draw(c);") and "glass.setAlpha((sheet == null ? plain >>> 24 : 255) * a / 255);" in shared)
@@ -164,6 +167,10 @@ else:
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(HOME / "SportChoice.java"), str(ROOT / "tests/SportChoiceRun.java")], check=True)
         for l in subprocess.run(["java", "-cp", tmp, "sa.urtv.home.SportChoiceRun"], check=True, capture_output=True, text=True).stdout.splitlines(): check(l[5:], l.startswith("PASS "))
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(HOME / "SportShade.java"), str(ROOT / "tests/SportShadeRun.java")], check=True)
+        out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.SportShadeRun"], check=True, capture_output=True, text=True).stdout.splitlines()
+    check("R-1144 …the same shade as before to one step in 255, softly falling, with an even grain of 64 steps, at every height", out == ["grain=true"] + [f"{h}=true true true" for h in (1, 555, 832, 1664)], out)
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(HOME / "ControlTint.java"), str(HOME / "GlassStyle.java"), str(HOME / "ScenePlan.java"), str(ROOT / "tests/SportGlassRun.java")], check=True)
         tone = dict(l.split("=", 1) for l in subprocess.run(["java", "-cp", tmp, "sa.urtv.home.SportGlassRun"], check=True, capture_output=True, text=True).stdout.splitlines())
