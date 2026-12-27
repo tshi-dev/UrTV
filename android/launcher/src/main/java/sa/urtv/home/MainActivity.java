@@ -515,6 +515,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         resumed = true;
+        visits++;
         if (CrashLoopStore.lightOver()) { LightStart.set(false); HomeApp.whole(this); }   // R-715: the light time is over: otherHome() below draws the full one
         sa.urtv.home.setup.HomeDoor.resumed(this, () -> resumed);   // 4.4: the rescue came while our home was up
         if (sceneHome != null) sceneHome.start();
@@ -610,6 +611,7 @@ public class MainActivity extends Activity {
         if (edit != null) leaveEdit();   // another screen came up: what was arranged is saved
         if (appsEdit != null) leaveAppsEdit();   // the same for «تعديل التطبيقات»
         handler.removeCallbacks(rotateWallpaper);
+        handler.removeCallbacks(whatsNewOpen);
         handler.removeCallbacks(snapTick);
         if (snapOverlay == null && WallFirstFrame.snapshotWorthKeeping(backShown(), appsShown, wallTrimmed) && snapSettled() && !HomeSnapshot.fresh(snapState())) HomeSnapshot.capture(this, homeRoot, snapState(), null);   // the picture the next cold start draws first: never one without the photo or the apps bar
         unregisterReceiver(tick);
@@ -3869,7 +3871,10 @@ public class MainActivity extends Activity {
             try {
                 android.content.SharedPreferences np = app.getSharedPreferences(NUDGE_PREFS, MODE_PRIVATE);
                 int d = WhatsNewRule.decide(np.getInt(WhatsNewRule.KEY, 0), BuildConfig.VERSION_CODE, DoctorOfferStore.updated(app), WhatsNewActivity.page(app, false) != null);
+                if (WhatsNewTiles.justNow(np.getLong(WhatsNewTiles.OPENED_AT, 0), System.currentTimeMillis())) whatsNewVisit = visits - 1;   // the TV ended the home behind the page: this is the way back from it
+                whatsNewPage = d == WhatsNewRule.SHOW && WhatsNewTiles.opens(np.getString(WhatsNewTiles.OPENED, ""), WhatsNewActivity.page(app, false).version) ? WhatsNewTiles.VERSION : null;
                 whatsNewChecked = true;
+                if (d != WhatsNewRule.SHOW) runOnUiThread(() -> { if (resumed && !isDestroyed() && lastCfg != null && !whatsNewFirst()) askStart(lastCfg); });   // it waited for this answer
                 if (d == WhatsNewRule.RECORD) np.edit().putInt(WhatsNewRule.KEY, BuildConfig.VERSION_CODE).apply();
                 if (d != WhatsNewRule.SHOW) return;
                 whatsNewDue = true;
@@ -3885,10 +3890,71 @@ public class MainActivity extends Activity {
      */
     private boolean whatsNewAsk(boolean barBusy, boolean kids, boolean quiet) {
         checkWhatsNew();
+        if (whatsNewPage != null) { whatsNewSoon(); return false; }   // the page itself comes first; the question is for a page that did not open
         boolean ask = whatsNewDue && !barBusy && !kids && !quiet && !sa.urtv.home.setup.SetupHold.on();
         if (ask && !whatsNewOnScreen) { whatsNewOnScreen = true; whatsNewShown(); }
         return ask;
     }
+
+    private static volatile String whatsNewPage;   // the version whose page with pictures this home opens by itself, once; null: none (any more)
+    private static int visits;                      // how often the home came to the front in this process
+    private static volatile int whatsNewVisit = -9;          // the visit that opened the page
+
+    /** «ابدأ بـ» waits: the page of what is new is still to come, or this visit is the one that opened it or the way back from it */
+    private boolean whatsNewFirst() {
+        checkWhatsNew();
+        if (whatsNewPage != null) whatsNewSoon();
+        return !whatsNewChecked || whatsNewPage != null || visits <= whatsNewVisit + 1;
+    }
+
+    private void whatsNewSoon() { whatsNewIn(1500); }
+
+    private void whatsNewIn(long ms) {
+        handler.removeCallbacks(whatsNewOpen);
+        handler.postDelayed(whatsNewOpen, ms);
+    }
+
+    /** nothing is in front of the home and nothing asks, speaks or runs: no adhan, no recitation, no setup, no dialog or number pad (they take the window's focus), no question, no arranging */
+    private boolean whatsNewCalm() {
+        return resumed && hasWindowFocus() && !LightStart.on() && !isDestroyed() && !isFinishing() && appsShown && snapOverlay == null && !cleanShown && edit == null && appsEdit == null
+            && !Parental.state(this).kids && !sa.urtv.home.tilawah.MusicService.carryOurPlaying() && !sa.urtv.home.tilawah.NowPlaying.adhanLive()
+            && !sa.urtv.home.setup.SetupHold.on() && !KickoffOverlay.showing() && !(control != null && control.showing()) && noticeOnScreen == null
+            && RoleNotice.pending() == null && sa.urtv.home.setup.SaverKeep.pending() == null && (nudge == null || nudge.getVisibility() != View.VISIBLE);
+    }
+
+    /**
+     * After an update to 4.4 the page of what is new opens by itself, once: at the first moment the home is in front and calm and nobody is pressing. That it was opened is on disk before
+     * it is there (as R-1142), so no press, no power cut and no home ended behind it brings it again; what did not open leaves the bar's question. Not calm: looked at again every ten seconds while the home is in front (onPause ends that).
+     */
+    private final Runnable whatsNewOpen = () -> {
+        final String version = whatsNewPage;
+        if (version == null || !this.resumed) return;
+        if (!whatsNewCalm()) { whatsNewIn(10_000); return; }
+        if (SystemClock.uptimeMillis() - keyAt < 3000) { whatsNewSoon(); return; }
+        whatsNewPage = null;
+        final android.content.SharedPreferences np = getApplicationContext().getSharedPreferences(NUDGE_PREFS, MODE_PRIVATE);
+        new Thread(() -> {
+            final boolean kept = np.edit().putString(WhatsNewTiles.OPENED, version).putLong(WhatsNewTiles.OPENED_AT, System.currentTimeMillis()).commit();
+            runOnUiThread(() -> {
+                if (kept && whatsNewCalm()) {
+                    whatsNewVisit = visits;
+                    final boolean[] up = {false};
+                    guarded(ParentalPolicy.GRID, null, S.t("الجديد في التحديث"), () -> up[0] = launch(new Intent(this, WhatsNewActivity.class)));   // as from the bar's question: no lock stands before it
+                    if (up[0]) return;
+                    whatsNewVisit = -9;
+                } else if (kept) {   // something came first: nobody saw it, so it is not counted
+                    np.edit().remove(WhatsNewTiles.OPENED).remove(WhatsNewTiles.OPENED_AT).apply();
+                    whatsNewPage = version;
+                    if (this.resumed) whatsNewIn(10_000);
+                    return;
+                }
+                updateHomeNudge(false);   // it did not open: the bar asks
+            });
+        }, "whatsnew-open").start();
+    };
+
+    /** the page is on the screen, by itself or from the settings: nothing is left to offer */
+    static void whatsNewSeen() { whatsNewPage = null; whatsNewDue = false; }
 
     /** the offer is on the screen for the first time: this build is decided (never offered again, whatever the answer) */
     private void whatsNewShown() {
@@ -6687,7 +6753,7 @@ public class MainActivity extends Activity {
         Dock.followBackSaver(this, cfg.backSaver());   // «الرجوع يفتح شاشة التوقف» changed in the screensaver's settings: read at the next Back
         backTwice = cfg.backTwice();   // 4.4 beta 3 «رجوع مرتين يفتح شاشة التوقف»
         saverPart(cfg.partOff("saver"));   // 4.4 «أجزاء UrTV»: the TV's own screensaver while ours is off
-        askStart(cfg);   // 4.4 «ابدأ بـ»: once, on a TV that has not answered it
+        if (!whatsNewFirst()) askStart(cfg);   // 4.4 «ابدأ بـ»: once, on a TV that has not answered it; the page of what is new comes before it, never both on one visit
         Dock.followKeyApps(this, cfg.keyApps);   // «أزرار الريموت» changed in the screensaver's settings: read at the next key (and told to the add-on)
         applyUpdateBell(cfg.updateBellOn);   // [updates bell]
         applyBarSize(cfg.favBar);   // «تطبيقات في الشريط»

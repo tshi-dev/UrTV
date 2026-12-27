@@ -48,7 +48,7 @@
 #   optimize/dock.sh pin off               no PIN: nothing asks, kids mode ends; the apps chosen stay for the next PIN
 #   optimize/dock.sh pin reset             the PIN was forgotten: everything parental back to nothing (the PIN, the locks, kids mode, the wrong tries), and «محفظتي» is wiped
 #   optimize/dock.sh ramtier low|mid|normal|auto   a test switch: the memory tier the home uses (auto = the TV's real one); counts from the next start of the home
-#   optimize/dock.sh whatsnew again|status   4.4 «الجديد في التحديث»: again = the home offers «تحدّث تلفزيونك ✨ شوف وش الجديد» once more at its next start
+#   optimize/dock.sh whatsnew again|status   4.4 «الجديد في التحديث»: again = the home opens the page of what is new once more by itself at its next calm start
 #                                          (as after an update), status = what was decided and for which build. A tester's switch; nothing else changes
 #   optimize/dock.sh lite-signals clear|status   4.4: the signs of a weak TV, for which the home offers «الوضع الخفيف» (never on by itself). clear: forgotten,
 #                                          the TV as before a test (an answer already given stays); counts from the next start of the home
