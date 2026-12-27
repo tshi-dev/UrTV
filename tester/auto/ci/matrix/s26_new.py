@@ -8,7 +8,7 @@ PAGE = f"{SAVER}/.SupportActivity"
 
 def own(cmd):
     """as the app itself: its closed pages and its own drawer"""
-    for how in (f"run-as {SAVER} {cmd}", f"su 0 {cmd}", cmd):
+    for how in (cmd, f"run-as {SAVER} {cmd}", f"su 0 {cmd}"):
         o = out(how, 60)
         if not any(x in o for x in ("Error", "not found", "Permission", "not debuggable", "Exception", "invalid")):
             return o

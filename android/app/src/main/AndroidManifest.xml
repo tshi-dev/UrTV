@@ -120,7 +120,7 @@
         <!-- «الألعاب»: the hub's third window, the games list, and «الأسرع» (the live quiz: the TV side; its game-only server is not the remote's pairing) -->
         <activity
             android:name=".QuizGamesActivity"
-            android:exported="true"
+            android:exported="false"
             android:screenOrientation="landscape" />
         <!-- Takka's page, from its banner in the games list (docs/ADS.md) -->
         <activity
@@ -130,7 +130,7 @@
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|uiMode" />
         <activity
             android:name=".SupportActivity"
-            android:exported="true"
+            android:exported="false"
             android:screenOrientation="landscape"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|uiMode" />
         <activity
