@@ -4158,7 +4158,7 @@
 "en": "Malta"
 },
 {
-"ar": "الكونغو الديمقراطية",
+"ar": "جمهورية الكونغو",
 "en": "DR Congo"
 },
 {
@@ -15250,7 +15250,7 @@
 "age": "all",
 "question": {
 "ar": "ما عاصمة جمهورية الكونغو؟",
-"en": "What is the capital of Republic of the Congo?"
+"en": "What is the capital of the Republic of the Congo?"
 },
 "answer": {
 "ar": "برازافيل",
@@ -15284,7 +15284,7 @@
 "age": "all",
 "question": {
 "ar": "في أي قارة تقع جمهورية الكونغو؟",
-"en": "On which continent is Republic of the Congo?"
+"en": "On which continent is the Republic of the Congo?"
 },
 "answer": {
 "ar": "أفريقيا",
@@ -15350,7 +15350,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما عاصمة الكونغو الديمقراطية؟",
+"ar": "ما عاصمة جمهورية الكونغو الديمقراطية؟",
 "en": "What is the capital of DR Congo?"
 },
 "answer": {
@@ -15384,7 +15384,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "في أي قارة تقع الكونغو الديمقراطية؟",
+"ar": "في أي قارة تقع جمهورية الكونغو الديمقراطية؟",
 "en": "On which continent is DR Congo?"
 },
 "answer": {
@@ -15421,7 +15421,7 @@
 "en": "Kinshasa is the capital of which country?"
 },
 "answer": {
-"ar": "الكونغو الديمقراطية",
+"ar": "جمهورية الكونغو",
 "en": "DR Congo"
 },
 "wrong": [
@@ -32847,7 +32847,7 @@
 "age": "all",
 "question": {
 "ar": "ما اللغة الرسمية في جمهورية الكونغو؟",
-"en": "What is the official language of Republic of the Congo?"
+"en": "What is the official language of the Republic of the Congo?"
 },
 "answer": {
 "ar": "الفرنسية",
@@ -32880,7 +32880,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما اللغة الرسمية في الكونغو الديمقراطية؟",
+"ar": "ما اللغة الرسمية في جمهورية الكونغو الديمقراطية؟",
 "en": "What is the official language of DR Congo?"
 },
 "answer": {
@@ -37913,7 +37913,7 @@
 "age": "all",
 "question": {
 "ar": "ما عملة جمهورية الكونغو؟",
-"en": "What is the currency of Republic of the Congo?"
+"en": "What is the currency of the Republic of the Congo?"
 },
 "answer": {
 "ar": "فرنك وسط إفريقي",
@@ -37946,7 +37946,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما عملة الكونغو الديمقراطية؟",
+"ar": "ما عملة جمهورية الكونغو الديمقراطية؟",
 "en": "What is the currency of DR Congo?"
 },
 "answer": {

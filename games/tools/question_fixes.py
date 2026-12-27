@@ -45,11 +45,12 @@ def fix_quiz_item(item):
         q["ar"] = q["ar"].replace("البلد", "فاليتا")
     if key.endswith(("-Q971", "-Q974")):
         country = "جمهورية الكونغو" if key.endswith("-Q971") else "جمهورية الكونغو الديمقراطية"
-        q["ar"] = re.sub(r"(?<!جمهورية )الكونغو(?! الديمقراطية)", country, q["ar"])
+        q["ar"] = re.sub(r"(?:جمهورية )?الكونغو(?: الديمقراطية)?", country, q["ar"])
+        q["en"] = re.sub(r"(?<!the )Republic of the Congo", "the Republic of the Congo", q["en"])
     for pair in [item["answer"], *item["wrong"]]:
         if pair["en"] == "Valletta":
             pair["ar"] = "فاليتا"
-        if pair["ar"] == "الكونغو":
+        if pair["ar"] in {"الكونغو", "الكونغو الديمقراطية"}:
             pair["ar"] = "جمهورية الكونغو الديمقراطية" if "democratic" in pair["en"].lower() else "جمهورية الكونغو"
         if key == "mt-unit-adb3a1" and pair["en"] == "51":
             pair.update(ar="٧٢", en="72")
