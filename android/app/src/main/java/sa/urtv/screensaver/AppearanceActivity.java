@@ -102,6 +102,8 @@ public class AppearanceActivity extends Activity {
 
     /** null: the page of the categories; else the one open (look, accent, light, sync, cards, wall, density) */
     private String sub;
+    /** 4.5: opened from «شاشتك», where light, dark and by the time are chosen one step back: not here a second time */
+    static final String NO_LIGHT = "noLight";
     private static final String[][] CATS = {{"look", "الشكل"}, {"accent", "اللون"}, {"light", "الإضاءة"}, {"sync", "توحيد المظهر"}, {"cards", "البطاقات"}, {"wall", "الخلفية والصور"}, {"density", "الحجم والكثافة"}};
 
     @Override public void onBackPressed() {
@@ -127,6 +129,7 @@ public class AppearanceActivity extends Activity {
         boolean light = "light".equals(prefs.appearance());
         List<View> cells = new ArrayList<>();
         for (final String[] c : CATS) {
+            if ("light".equals(c[0]) && getIntent().getBooleanExtra(NO_LIGHT, false)) continue;
             Mock m; String value;
             switch (c[0]) {
                 case "look": m = new Mock(Mock.HOME, prefs.look(), GlassStyle.of(prefs.look(), light)); value = w(Prefs.lookLabel(prefs.look())); break;

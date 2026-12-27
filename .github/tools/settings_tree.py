@@ -42,7 +42,7 @@ CHOICES = {
     "الشريط في الوسط": ("SAVER_BARS", None, "bar"),
     "مكان الشريط": ("BAR_PLACES", None, "barAt"),
     "مكان الطقس": ("WX_PLACES", None, "wxAt"),
-    "عرض الأسواق": ("MK_STYLES", None, "mkStyle"),
+    "السعر أو الاتجاه": ("MK_STYLES", None, "mkStyle"),
     "تغيّر الأسهم": ("STK_CHG", None, "stkChg"),
     "الخانة اليسرى": ("SLOTS", None, "slot"),
     "المناسبات الوطنية": ("NATIONAL", None, "national"),
@@ -76,7 +76,7 @@ MORE_CMDS = {
 for _id, _title in re.findall(r'b\("([a-z]+)", "([^"]+)"', (ROOT / "android/app/src/main/java/sa/urtv/screensaver/RemoteButtons.java").read_text(encoding="utf-8")):
     MORE_CMDS[_title] = [f"optimize/dock.sh key {_id} org.smarttube.stable", f"optimize/dock.sh key {_id} default"]
 # rows that are an action or open a screen of their own, not a value to set (nothing for a command to set)
-ACTIONS = {"أذاني من ملف", "الأدعية والتذكيرات", "صوتياتي", "أضف صوري من الجوال", "احذف صورة", "التطبيقات المخفية", "المظهر على الرئيسية", "خلّ UrTV هي الشاشة الرئيسية", "جرّب التنبيه", "تخلّص من واجهة المصنع", "رجّع واجهة المصنع", "قبل ما تحذف التطبيق", "تفاصيل التطبيقات", "افتح تلاوة وأذان",
+ACTIONS = {"أذاني من ملف", "الأدعية والتذكيرات", "صوتياتي", "أضف صوري من الجوال", "احذف صورة", "التطبيقات المخفية", "المظهر على الرئيسية", "جرّب التنبيه", "تخلّص من واجهة المصنع", "رجّع واجهة المصنع", "قبل ما تحذف التطبيق", "تفاصيل التطبيقات", "افتح تلاوة وأذان",
            "مباريات اليوم", "افتح صفحة الأسواق", "معاينة الشاشة", "تحديث تلفزيوني", "إعداد تلفزيوني", "مسح الملفات المؤقتة", "أرسل تقرير", "ادعم UrTV", "أرسل ملاحظة عن النسخة التجريبية", "مركز التحكم", "بحث في الإعدادات",
            "تعديل المفضلة", "ترتيب المفضلة", "ترتيب كل التطبيقات", "أسماء المصادر"}
 # rows the code gives no command (no saver.sh case, no receiver extra): set from the TV only
@@ -200,6 +200,16 @@ def scopes():
     return {strings('"' + r + '"')[0]: k for r, k in re.findall(r'\{"([^"]+)", "(home|saver|both|tv)"\}', m.group(1))}
 
 
+def groups():
+    """a row inside a group -> the group's row (SettingsHub.GROUPS: the group, its line, its rows)"""
+    src = read(APP / "SettingsHub.java")
+    out = {}
+    for g in re.findall(r"\{([^{}]*)\}", src[src.index("GROUPS = {") + 10:src.index("};", src.index("GROUPS = {"))]):
+        names = strings(g)
+        out.update({m: names[0] for m in names[2:]})
+    return out
+
+
 def hub():
     """[(category name, [(level, text, is_header)])] in the first screen's order; a row of ROWS that ORDER does not name goes at its section's end"""
     src = read(APP / "SettingsHub.java")
@@ -224,7 +234,7 @@ def hub():
 
 def build():
     prefs = read(APP / "Prefs.java")
-    cmds, uses, scope = commands(), usages(), scopes()
+    cmds, uses, scope, inside = commands(), usages(), scopes(), groups()
     cases = set(re.findall(r"^  ([a-z0-9-]+)\)", read(ROOT / "optimize/saver.sh"), re.M))
     bad = [c for v in MORE_CMDS.values() for c in v if c.startswith("optimize/saver.sh ") and c.split()[1] not in cases]
     if bad:
@@ -251,12 +261,15 @@ def build():
                 lines.append("—" * (top + 1) + " " + text)
                 depth = top + 2
                 continue
-            row(text, depth, lines)
+            row(text, depth + (text in inside), lines)   # a row of a group: one step inside it
     def row(text, depth, lines):
         if True:
                 c = choices(prefs, text)
                 lines.append("—" * depth + " " + text + (f" [{SCOPE_WORDS[scope[text]]}]" if text in scope else ""))
                 pad = " " * (depth + 1)
+                if text in inside.values():
+                    lines.append(pad + "صف يفتح صفحة فيها الصفوف التي تحته")
+                    return
                 if c:
                     names, d = c
                     lines.append(pad + "الخيارات: " + " / ".join(names))
@@ -292,7 +305,7 @@ def build():
             "the phone page's key, «مركز التحكم» the control centre's row that opens it; «من التلفزيون فقط» a row with no command on purpose.\n\n")
     return (head + "## شجرة واحدة لكل أشكال شاشة الإعدادات (أزرار، كنبة، tvOS)\n\n"
             + "٤.٤ التجريبية ٤ (مراجعة سهولة الوصول، docs/research/SETTINGS-FINDABILITY.md): الأقسام التسعة نفسها في كل شكل؛ «أزرار» وtvOS تعرضها أزرارًا في أول شاشة،\n"
-            + "و«كنبة» قائمة جانبية. لا شيء أعمق من: القسم ← الصف ← اختياره.\n\n٤.٤: صفوف «شاشتك» و«شاشة التوقف» و«صوري والخلفيات» تطلع في التلفزيون في مكان واحد، «شاشتك»، ببابين: الشاشة الرئيسية وشاشة التوقف. ستة صفوف في كل باب والباقي تحت «خيارات أكثر»\n(ScreenRooms). هنا مرتبة بأقسامها في الكود.\n\n```text\n" + "\n".join(lines) + "\n```\n")
+            + "و«كنبة» قائمة جانبية. لا شيء أعمق من: القسم ← الصف ← اختياره، إلا صفوف الشغلة الواحدة: صف واحد يفتح صفحتها (٤.٥، SettingsHub.GROUPS)، ورجوع يرجّع للصف نفسه.\n\n٤.٤: صفوف «شاشتك» و«شاشة التوقف» و«صوري والخلفيات» تطلع في التلفزيون في مكان واحد، «شاشتك»، ببابين: الشاشة الرئيسية وشاشة التوقف. ستة صفوف في كل باب والباقي تحت «خيارات أكثر»\n(ScreenRooms). هنا مرتبة بأقسامها في الكود.\n\n```text\n" + "\n".join(lines) + "\n```\n")
 
 
 def main():

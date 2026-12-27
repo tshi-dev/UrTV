@@ -251,6 +251,7 @@ final class ScreenPage {
         choices();
         if (s == null || rows.isEmpty() || rows.get(row) != s.row) { go(ScreenRooms.LIST, row); return; }
         if (s.more) {
+            group = SettingsHub.groupOf(want);
             int i = rare(s.row).indexOf(want);
             if (i >= 0) { go(ScreenRooms.MORE, i); return; }
         }
@@ -266,9 +267,17 @@ final class ScreenPage {
     }
 
     private List<String> rare(ScreenRooms.Row r) {
-        List<String> out = new ArrayList<>();
-        for (String m : r.more) if (host.has(m)) out.add(m);
-        return out;
+        return ScreenRooms.rare(r, group, host::has);
+    }
+
+    /** 4.5 the rare rows of one job are one row (SettingsHub.GROUPS): its own list in the same place, null for the list it is in; the focus on {@code on}, else on the first */
+    private String group;
+    private void page(String to, String on) {
+        group = to;
+        rare = rare(rows.get(row));
+        fillMore();
+        title.setText("");
+        go(ScreenRooms.MORE, Math.max(0, rare.indexOf(on)));
     }
 
     private void fillRows() {
@@ -484,6 +493,7 @@ final class ScreenPage {
     private void tap(int in, int i) { if (in != mode || i != at) go(in, i); key(ScreenRooms.OK); }
 
     private void key(int key) {
+        if (mode == ScreenRooms.MORE && key == ScreenRooms.BACK && group != null) { page(null, group); return; }   // one step: the row that opened this list
         int now = 0;
         for (int i = 0; i < choices.size(); i++) if (choices.get(i).now) now = i;
         int[] to = ScreenRooms.next(mode, at, key, doorCount, rows.size(), choices.size(), rare.size(), row, now);
@@ -495,7 +505,7 @@ final class ScreenPage {
     }
 
     private void act(int in, int i) {
-        if (in == ScreenRooms.MORE) { if (i < rare.size()) host.run(rare.get(i)); return; }
+        if (in == ScreenRooms.MORE) { if (i < rare.size()) { if (SettingsHub.isGroup(rare.get(i))) page(rare.get(i), null); else host.run(rare.get(i)); } return; }
         if (i >= choices.size()) return;
         RoomChoices.Choice c = choices.get(i);
         if (RoomChoices.MORE.equals(c.opens)) go(ScreenRooms.MORE, 0);
@@ -508,11 +518,12 @@ final class ScreenPage {
         int was = mode;
         mode = to;
         at = i;
+        if (to != ScreenRooms.MORE) group = null;
         if (to == ScreenRooms.DOORS) { h.removeCallbacksAndMessages(null); asked++; dropWeb(); if (was != to) doorPictures(); }
         if (to == ScreenRooms.LIST && i != row) { row = i; choices(true); }
         if (to == ScreenRooms.STRIP && tileViews.isEmpty()) fillStrip();
         if (to == ScreenRooms.MORE && was != to) { rare = rare(rows.get(row)); at = i = Math.min(i, Math.max(0, rare.size() - 1)); fillMore(); }
-        if (was != to || title.length() == 0) title.setText(Words.of(to == ScreenRooms.MORE ? rows.get(row).name : ScreenRooms.HOME.equals(roomKey) ? "الشاشة الرئيسية" : "شاشة التوقف"));
+        if (was != to || title.length() == 0) title.setText(Words.of(to == ScreenRooms.MORE ? group != null ? group : rows.get(row).name : ScreenRooms.HOME.equals(roomKey) ? "الشاشة الرئيسية" : "شاشة التوقف"));
         show(doors, to == ScreenRooms.DOORS);
         show(room, to != ScreenRooms.DOORS);
         show((View) moreBox.getParent(), to == ScreenRooms.MORE);
@@ -681,6 +692,7 @@ final class ScreenPage {
         for (int i = 0; i < rows.size(); i++) rowViews.get(i).setContentDescription(says(rows.get(i).name, value(rows.get(i))));
         choices();
         if (mode == ScreenRooms.MORE) {
+            if (group != null && rare(rows.get(row)).isEmpty()) { page(null, group); return; }
             List<String> r = rare(rows.get(row));
             if (!r.equals(rare)) {   // a rare row came or went with the choice: the focus stays on the one it was on
                 String on = at < rare.size() ? rare.get(at) : "";

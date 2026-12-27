@@ -68,7 +68,7 @@ check("the row is in the first group of «الشكل» (one tree for every setti
       and 'm.put("couch", "couch");' in prefs and 'm.put("tvos", "tvos");' in prefs and "FULL_DESIGN_STYLE = fullDesign();" in prefs
       and 'if (!sp.contains("settingsStyleBefore")) sp.edit().putString("settingsStyleBefore", settingsStyle()).apply();' in prefs
       and 'if (sb != null) sp.edit().putString("settingsStyle", sb).remove("settingsStyleBefore").apply();' in prefs
-      and '"رجّع الشكل السابق", "أشكال جاهزة", "تخصيص", "رجّع بطاقاتك", "شكل كنبة",' in hub and 'H + "خيارات أخرى للشكل", "شكل شاشة الإعدادات",' in hub and all(f'{{"{r}", LOOK}}' in hub for r in ("أشكال جاهزة", "شكل شاشة الإعدادات", "تخصيص", "رجّع بطاقاتك", "شكل كنبة")) and '{LOOK, H + "أشكال جاهزة والتخطيط", "المظهر على الرئيسية", "رجّع الشكل السابق", "أشكال جاهزة",' in hub)
+      and '"رجّع الشكل السابق", "أشكال جاهزة", "رجّع بطاقاتك", "رتّب الشاشة بنفسك", "التخطيط", "ترتيب الشاشة", "تخصيص", "شكل كنبة", "المظهر على الرئيسية",' in hub and 'H + "خيارات أخرى للشكل", "شكل شاشة الإعدادات",' in hub and all(f'{{"{r}", LOOK}}' in hub for r in ("أشكال جاهزة", "شكل شاشة الإعدادات", "تخصيص", "رجّع بطاقاتك", "شكل كنبة")) and '{LOOK, H + "أشكال جاهزة والتخطيط", "رجّع الشكل السابق", "أشكال جاهزة",' in hub)
 put = st[st.index("    private void applyPreset(String key, boolean noCards) {"):].split("\n    }\n")[0]
 check("R-774: OK on the look (or the mix) that is on throws nothing of the person's away (its cases: tests/saver_cards_test.py)",
       "prefs.chooseLook(key, noCards);" in put and "if (noCards || !key.equals(lookKey())) { setPreset(key, noCards); return; }" in prefs)

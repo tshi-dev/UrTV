@@ -56,7 +56,7 @@ PAGES = {
     "الرقابة الأبوية": (HOME / "ParentalActivity.java", ': S.t("{}"), '), "الجديد في التحديث": (HOME / "WhatsNewRule.java", 'NEW_IN = S.n("{} %s")'),
 }
 for r, f in {"قفل التطبيقات": "ParentalActivity", "أضف صوري من الجوال": "PhoneActivity", "الجوالات المسموح لها": "PhoneActivity", "أرسل ملاحظة عن النسخة التجريبية": "ReportActivity",
-             "إعداد تلفزيوني": "setup/SetupActivity", "خلّ UrTV هي الشاشة الرئيسية": "setup/SetupActivity"}.items():
+             "إعداد تلفزيوني": "setup/SetupActivity"}.items():
     PAGES[r] = (HOME / f"{f}.java", None)   # one page of several rows: told which one was pressed
 lost = []
 for r, (f, how) in PAGES.items():
@@ -65,7 +65,7 @@ for r, (f, how) in PAGES.items():
     told = st[at:min(x for x in (st.find("\n        row(", at + 5), at + 900) if x > 0)]
     ok = how.format(r) in t if how else re.search(r'"%s"\.equals\((?:row|getIntent\(\)\.getStringExtra\("row"\))\) \? S\.t\("%s"\)' % (r, r), t) and re.search(r'open\w+\("%s"\)' % r, told)
     if not ok: lost.append(r)
-check(f"the {len(PAGES)} rows that open a page of ours: the row's name is over it", len(PAGES) >= 24 and not lost, lost)
+check(f"the {len(PAGES)} rows that open a page of ours: the row's name is over it", len(PAGES) >= 23 and not lost, lost)
 check("a page opened from several rows is told the row by the home's own launch (nothing else of it changes)", st.count("putExtra(ROW, row)") == 4 and 'static final String ROW = "row";' in st, st.count("putExtra(ROW, row)"))
 
 # the dialogs: the title of the first one the row's own code, or a method it calls, puts up

@@ -13,6 +13,11 @@ public class ScreenRoomsRun {
             for (String[] f : SettingsHub.search(r[0])) if (f[0].equals(r[0])) found = true;
             System.out.println("find\t" + r[0] + "\t" + r[1] + "\t" + (s == null ? "-" : s.row.room + "/" + s.row.id + (s.more ? "/more" : "")) + "\t" + found);
         }
+        for (ScreenRooms.Row r : ScreenRooms.ROWS) {   // 4.5: the rare rows as the page lists them, and each group's own list
+            System.out.println("rare\t" + r.room + "\t" + r.id + "\t-\t" + String.join("|", ScreenRooms.rare(r, null, k -> true)));
+            for (String k : r.more) if (SettingsHub.isGroup(k)) System.out.println("rare\t" + r.room + "\t" + r.id + "\t" + k + "\t" + String.join("|", ScreenRooms.rare(r, k, x -> true)));
+        }
+        System.out.println("empty\t" + ScreenRooms.rare(ScreenRooms.ROWS[0], null, SettingsHub::isGroup).isEmpty());
         // every place reachable from the doors, for every number of doors, rows, pictures and rare rows a TV can have: the answer is always a real place, and Back always gets out
         String bad = "";
         long walked = 0;
