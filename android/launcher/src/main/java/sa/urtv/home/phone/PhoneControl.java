@@ -253,6 +253,12 @@ public final class PhoneControl {
         changed();
     }
 
+    /** The answer to one request only: another phone that took its place while the PIN was typed is not allowed by it. */
+    public synchronized void approve(String id) {
+        if (pending != null && pending.id.equals(id) && !pending.expired(clock.now())) approve();
+        else changed();
+    }
+
     public synchronized void deny() {
         if (pending != null && pending.state == Pending.WAITING) { pending.state = Pending.DENIED; pending.answeredAt = clock.now(); }
         changed();

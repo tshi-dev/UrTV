@@ -4800,6 +4800,8 @@ public class SettingsActivity extends Activity {
         last.setOnFocusChangeListener((v, has) -> {
             if (was != null) was.onFocusChange(v, has);
             if (!has) return;
+            // R-1218: only when it really is the last row: other rows came under it, and this scrolled the focused row itself out of the picture
+            for (int i = list.indexOfChild(v) + 1; i < list.indexOfChild(t); i++) if (list.getChildAt(i).isFocusable()) return;
             // 4.3.4: the note in view, the focus left where it is. fullScroll(FOCUS_DOWN) also moves the focus to the lowest row: since 4.3.3 put
             // «النسخ التجريبية» under this row, a step down onto it jumped straight past it
             v.post(() -> t.requestRectangleOnScreen(new android.graphics.Rect(0, 0, t.getWidth(), t.getHeight())));
