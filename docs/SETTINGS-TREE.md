@@ -14,6 +14,9 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 ٤.٤ التجريبية ٤ (مراجعة سهولة الوصول، docs/research/SETTINGS-FINDABILITY.md): الأقسام التسعة نفسها في كل شكل؛ «أزرار» وtvOS تعرضها أزرارًا في أول شاشة،
 و«كنبة» قائمة جانبية. لا شيء أعمق من: القسم ← الصف ← اختياره.
 
+٤.٤: صفوف «شاشتك» و«شاشة التوقف» تطلع في التلفزيون في مكان واحد، «شاشتك»، ببابين: الشاشة الرئيسية وشاشة التوقف. ستة صفوف في كل باب والباقي تحت «خيارات أكثر»
+(ScreenRooms). هنا مرتبة بأقسامها في الكود.
+
 ```text
 الإعدادات
 — بحث في الإعدادات
@@ -144,7 +147,7 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     مثال للوكيل: optimize/saver.sh photos <1, 5, 10, 15, 30, 60>  (minutes; 30 = the default)
     مثال للوكيل: optimize/saver.sh photos 30s  (every 30 seconds)
       القيم المقبولة: 30s|1|5|10|15|30|60 (minutes; 30s = every 30 seconds)
-— الشكل
+— شاشتك
 —— أشكال جاهزة والتخطيط
 ——— المظهر على الرئيسية [الرئيسية]
     مثال للوكيل: optimize/saver.sh lookpanel
@@ -285,7 +288,7 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 —— إذن شاشة التوقف [شاشة التوقف]
    مثال للوكيل: optimize/saver.sh overlay allow  (only on such a TV whose own screen hides «الظهور فوق التطبيقات»; `overlay` alone says the state)
 —— تصميم شاشة التوقف [شاشة التوقف]
-   الخيارات: معلومات / نظيفة / ساعة كبيرة / لوحة / خط اليوم
+   الخيارات: معلومات / هادي / ساعة كبيرة / لوحة / يومك
    الأصل: معلومات
    مثال للوكيل: optimize/saver.sh design <info, clean, big, frame, dayline>  (`info` = «معلومات», the screensaver as it always was, the default)
 —— حجم الساعة [شاشة التوقف]
