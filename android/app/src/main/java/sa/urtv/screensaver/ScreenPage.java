@@ -157,6 +157,7 @@ final class ScreenPage {
         moreBox = new FrameLayout(a);
         FrameLayout window = new FrameLayout(a);   // the rare rows go on under this edge
         window.addView(moreBox, new FrameLayout.LayoutParams(-1, -2));
+        window.setClipBounds(new android.graphics.Rect(0, 0, px(ROW_W), px(PITCH * (SHOWN + 2) - 14)));   // the room does not cut what leaves it, and the first row went over the heading
         put(room, window, ROW_W, PITCH * (SHOWN + 2) - 14, EDGE, TOP);
 
         stage = new FrameLayout(a);
@@ -707,7 +708,7 @@ final class ScreenPage {
         t.setTypeface(face);
         t.setTextDirection(Dir.text());
         t.setGravity(Dir.start());
-        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, size * k * letters);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, size * k * grown(face));
         return t;
     }
 
@@ -720,10 +721,13 @@ final class ScreenPage {
     }
 
     private void fit(TextView t, float size, int w, float least) {
-        float s = size * letters;
+        float s = size * grown(t.getTypeface());
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, s * k);
         while (t.getPaint().measureText(t.getText().toString()) > px(w) && s > least) t.setTextSize(TypedValue.COMPLEX_UNIT_PX, (s = Math.max(least, s - 1)) * k);
     }
+
+    /** the TV's large letters; a heading is large already, and grown as much as the rest it lay on the line under it */
+    private float grown(Typeface face) { return face == display ? Math.min(letters, 1.1f) : letters; }
 
     private int px(float units) { return Math.round(units * k); }
 
