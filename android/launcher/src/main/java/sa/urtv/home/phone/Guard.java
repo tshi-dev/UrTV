@@ -59,6 +59,14 @@ public final class Guard {
         return a instanceof Inet4Address && privateV4(a.getAddress());
     }
 
+    /** Only the socket peer on the same directly attached home subnet. */
+    public static boolean onSubnet(InetAddress local, InetAddress peer, int prefix) {
+        if (!privateClient(local) || !privateClient(peer) || prefix < 1 || prefix > 32 || local.equals(peer)) return false;
+        byte[] a = local.getAddress(), b = peer.getAddress();
+        for (int i = 0; i < prefix; i++) if (((a[i / 8] ^ b[i / 8]) & (128 >> (i % 8))) != 0) return false;
+        return true;
+    }
+
     /** "a.b.c.d" for the 4 bytes. */
     public static String text(byte[] a) {
         return (a[0] & 0xff) + "." + (a[1] & 0xff) + "." + (a[2] & 0xff) + "." + (a[3] & 0xff);
