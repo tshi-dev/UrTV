@@ -25,7 +25,8 @@ final class SettingsHub {
         {SEARCH, "بحث في الإعدادات", "", null, "بحث في الإعدادات"},
         {PRAY, "الصلاة والأذان", "الأذان والمؤذن وأذان كل صلاة، والتنبيهات والأدعية، وطريقة حساب المواقيت.", null, ""},
         {PHOTOS, "صوري والخلفيات", "إضافة صورك وحذفها، وألبوم صوري، وخلفية الشاشة الرئيسية وصور شاشة التوقف.", null, ""},
-        {LOOK, "الشكل", "أشكال جاهزة والتخطيط، والألوان والإضاءة، والبطاقات، والساعة، والتطبيقات.", null, ""},
+        {LOOK, "شاشتك", "الرئيسية وشاشة التوقف: الشكل والصور والساعة والبطاقات والألوان.", null, ""},
+        // 4.4: a door of «شاشتك» (ScreenRooms), so no button of its own (tiles, apart)
         {SAVER, "شاشة التوقف", "متى تبدأ، وتصميمها، وما بجانب الساعة، وفتحها بزر الرجوع.", null, ""},
         {APPS, "التطبيقات والأزرار", "واجهة التلفزيون، وشريط التطبيقات والمخفية والأقفال، والأزرار السريعة وأزرار الريموت.", null, ""},
         {CONTENT, "المباريات والأسواق", "فرقك ودورياتك، والأسواق والأسهم، وجديد المسلسلات.", null, ""},
@@ -327,10 +328,13 @@ final class SettingsHub {
         return false;
     }
 
-    /** The buttons of a screen (null: the first one), in order. */
+    /** 4.4 «شاشة التوقف» has a button of its own again: only where «شاشتك» cannot be shown (SettingsActivity.noRooms) */
+    static volatile boolean apart;
+
+    /** The buttons of a screen (null: the first one), in order; «شاشة التوقف» is inside «شاشتك». */
     static String[] tiles(String screen) {
         java.util.List<String> out = new java.util.ArrayList<>();
-        for (String[] c : cats()) if ((screen == null ? c[3] == null : screen.equals(c[3]))) out.add(c[0]);
+        for (String[] c : cats()) if ((screen == null ? c[3] == null : screen.equals(c[3])) && (apart || !SAVER.equals(c[0]))) out.add(c[0]);
         return out.toArray(new String[0]);
     }
 
@@ -377,7 +381,7 @@ final class SettingsHub {
         "ساعة وتطبيقاتك، وبس",
         "الأذان والمؤذن والتنبيهات والأدعية",
         "أضف صورك أو احذفها، والخلفيات",
-        "الأشكال الجاهزة، والألوان، والبطاقات، والساعة",
+        "شكل الرئيسية وشاشة التوقف، بالصورة",
         "متى تبدأ، وما يظهر عليها",
         "شريط التطبيقات والمخفية، والأزرار",
         "فرقك ودورياتك، والأسواق، وجديد المسلسلات",

@@ -43,10 +43,10 @@ final class TvosHub {
     static final String CARDS = "cards", CLEAN = "clean", REMOTE = "remote";
 
     /** the approved groups; after them the three sections the picture has no place for, so nothing of the settings is without a way in; a row that opens a
-     *  whole section has the section's own name (R-839), and one that opens a part of it names the screen it opens (SettingsActivity.tvosHead) */
+     *  whole section has the section's own name (R-839; 4.4: «شاشة التوقف» is a door of «شاشتك», its row here only where that page cannot be shown), and one that opens a part of it names the screen it opens (SettingsActivity.tvosHead) */
     static final Row[] ROWS = {
         new Row(CLEAN, "الوضع البسيط", SettingsHub.SIMPLE, "", false, true, "ساعة وتطبيقاتك، وبس.", "وبضغطة ترجع شاشتك مثل ما كانت."),   // the first of all (4.4, one simple mode)
-        new Row(SettingsHub.LOOK, "الشكل", SettingsHub.LOOK, "", true, true, "غيّر شكل الرئيسية والبطاقات والمناظر.", "تشوف التغيير هنا قبل ما تعتمده."),
+        new Row(SettingsHub.LOOK, "شاشتك", SettingsHub.LOOK, "", true, true, "الرئيسية وشاشة التوقف في مكان واحد.", "تشوف التغيير قبل ما تعتمده."),
         new Row(CARDS, "البطاقات", SettingsHub.LOOK, "البطاقة الأولى", false, true, "اختر وش يظهر على الرئيسية.", "المباراة المباشرة والصلاة القريبة تجي أول."),
         new Row(SettingsHub.PHOTOS, "صوري والخلفيات", SettingsHub.PHOTOS, "", false, true, "صورك أو مناظر السعودية ورا الرئيسية.", "وصور شاشة التوقف من هنا."),
         new Row(SettingsHub.PRAY, "الصلاة والأذان", SettingsHub.PRAY, "", true, true, "الأذان والمؤذن والتنبيهات.", "ومواقيت مدينتك وطريقة حسابها."),

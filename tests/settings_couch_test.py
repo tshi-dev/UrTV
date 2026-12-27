@@ -86,8 +86,8 @@ check("both styles' rows: one line in one text size, at most about 80-90 px at 1
       and "new RowText(this, name, " in rowfn and "card.setPadding(dp(20), dp(ROW_PAD), dp(16), dp(ROW_PAD));" in rowfn
       and num("ROW_H") == 5.375 and num("ROW_TEXT") * 16 * 1.3 + 2 * num("ROW_PAD_Y") * 16 <= 96)
 dlg = st[st.index("    private static final class Dlg extends WordsBuilder {"):st.index("    void dress(AlertDialog d) {")]
-check("a plain picker (one choice, ticks with «حفظ», or a list) is a page in place with the section's breadcrumb; any with a view, a message or buttons of its own stays a dialog",
-      "if (owner.cs != null && plain && !raw && items != null && (checks == null || save != null)) {" in dlg and "owner.showPage(p);" in dlg
+check("a plain picker (one choice, ticks with «حفظ», or a list) is a page in place with the section's breadcrumb (over «شاشتك», which covers the list, it is a dialog); any with a view, a message or buttons of its own stays a dialog",
+      "if (owner.cs != null && (owner.rooms == null || !owner.rooms.showing()) && plain && !raw && items != null && (checks == null || save != null)) {" in dlg and "owner.showPage(p);" in dlg
       and "public AlertDialog.Builder setView(View v) { plain = false;" in dlg and "public AlertDialog.Builder setMessage(CharSequence t) { plain = false;" in dlg
       and "crumb.setText(page != null ? conv(SettingsHub.name(screen)) : \"\");" in st)
 check("…Back leaves the page (ticks saved by Back, as the dialog saves them), the focus back on the row that opened it",

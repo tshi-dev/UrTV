@@ -272,7 +272,7 @@ final class LooksPage {
         root.addView(v, p);
     }
 
-    private static Bitmap read(Context c, String path) {
+    static Bitmap read(Context c, String path) {
         BitmapFactory.Options o = new BitmapFactory.Options();
         o.inPreferredConfig = Bitmap.Config.RGB_565;   // photos with no clear part: half the memory
         try (InputStream in = c.getAssets().open(path)) { return BitmapFactory.decodeStream(in, null, o); }
@@ -280,7 +280,7 @@ final class LooksPage {
     }
 
     /** two pictures in one place: the new one comes up over the old (alpha only), and the old one is let go */
-    private static final class Fade extends FrameLayout {
+    static final class Fade extends FrameLayout {
         private ImageView under, over;
         private boolean gone;
 

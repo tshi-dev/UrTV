@@ -99,7 +99,7 @@ final class Prefs {
     static final String DEFAULT_MARKETS = "tasi,spx,btc";
 
     // 4.4 the screensaver's design (#design=; the owner approved them, docs/mockups/saver-designs): «معلومات» is the page as it always was
-    static final String[][] SAVER_DESIGNS = {{"info", "معلومات"}, {"clean", "نظيفة"}, {"big", "ساعة كبيرة"}, {"frame", "لوحة"}, {"dayline", "خط اليوم"}};
+    static final String[][] SAVER_DESIGNS = {{"info", "معلومات"}, {"clean", "هادي"}, {"big", "ساعة كبيرة"}, {"frame", "لوحة"}, {"dayline", "يومك"}};
     // a centred bar with any design (#bar=): the day's prayers, the left slot's item (a match, the countdown or the markets), or the weather
     static final String[][] SAVER_BARS = {{"none", "بدون"}, {"prayers", "الصلوات"}, {"slot", "الخانة اليسرى"}, {"weather", "الطقس"}};
     static final String[][] BAR_PLACES = {{"bottom", "أسفل الشاشة"}, {"clock", "تحت الساعة"}};
@@ -1067,6 +1067,12 @@ final class Prefs {
     boolean stillPage(Context c, String shown) {
         String now = screenUrl(c, false);
         return now.equals(shown) || !cityChosen() && (now + "&citynote=1").equals(shown);
+    }
+
+    /** 4.4 «شاشتك»: the screensaver's whole page for the large screen of its room, with one choice on it before it is kept ({@code change}: "design=clean"; null: as it is set). The page reads the first of a name. */
+    String saverPreview(Context c, String change) {
+        String url = dashboardUrl(c);
+        return change == null ? url : url.replaceFirst("#", "#" + change + "&");
     }
 
     /**

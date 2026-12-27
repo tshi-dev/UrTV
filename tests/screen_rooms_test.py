@@ -42,5 +42,25 @@ check("every row a room names is a row of the settings (no stale name)", all(k i
 inroom = {room: [k for r in rows if r[0] == room for k in [r[3], *r[4].split("|"), *r[5].split("|")] if k and k != "الألوان والإضاءة"] for room in ("home", "saver")}
 check("no row stands twice in one room", all(len(v) == len(set(v)) for v in inroom.values()), {r: [k for k in v if v.count(k) > 1] for r, v in inroom.items()})
 check("the arrows: every place answers every key with a real place, none leaves the page, every picture and row is reached, Back always gets out", int(walk[1]) > 100000 and not (walk[2:] and walk[2]), walk)
+
+# ---- the wiring: the settings' own source
+sa, page, prefs, hub = read("SettingsActivity.java"), read("ScreenPage.java"), read("Prefs.java"), read("SettingsHub.java")
+WHATS = read("RoomChoices.java")
+check("every old way to a row of the two sections (a search, an old link, what is new) goes through open() or the start, and both hand it to the page",
+      re.search(r"void open\(String category\)[^\n]*\n(?:[^\n]*\n){0,14}?[^\n]*roomsFor\(category\)[^\n]*openRooms\(category,", sa) is not None and "openRooms(room, roomWant)" in sa, "open/onCreate")
+check("the old lists are left in: a TV where the page cannot be made gets the two sections back, on the row it asked for",
+      "catch (RuntimeException | OutOfMemoryError e)" in sa and "noRooms = SettingsHub.apart = true;" in sa and "forceWant = want;" in sa and "!noRooms && roomed(category)" in sa)
+check("the page has no action of its own for a row: OK runs what the settings put on that row", "Runnable act = actions.get(key); if (act != null) act.run();" in sa and "host.run(rare.get(i))" in page and "host.run(c.opens)" in page)
+check("the page follows once the settings are drawn again, and closes with them", "rooms.refresh();" in sa and sa.count("if (rooms != null) rooms.close();") >= 2 and "if (rooms != null) rooms.onPause();" in sa)
+check("no page runs under another window, behind the settings, on the doors or on a weak TV", all(x in page for x in (
+      "else h.postDelayed(away, 300);", "if (!showing() || !root.hasWindowFocus() || mode == ScreenRooms.DOORS) return;", "if (saver && !calm) {", "asked++; dropWeb(); letGo(); });")))
+check("the arrows are the table's alone: no key goes to Android's own search", "ScreenRooms.next(mode, at, key," in page and "return true;   // an arrow never leaves" in page and "setNextFocus" not in page)
+m = re.search(r"String saverPreview\(Context \w+, String change\) \{(.*?)\n    \}", prefs, re.S)
+check("the large screen shows the choice before it is saved: its part of the address stands before the saved ones, and nothing is saved by the look", m and "change" in m.group(1) and ".edit()" not in m.group(1) and ".edit()" not in page)
+pics = set(re.findall(r'"savers/([a-z]+)\.jpg"', page + WHATS)) | {"clean", "info", "big", "frame", "dayline", "noayah"}
+have = {p.stem: p.stat().st_size for p in (ROOT / "android/app/src/main/assets/savers").glob("*.jpg")}
+check("every picture of the screensaver's room is in the app, each under 120 KB", pics <= set(have) and all(v < 120_000 for v in have.values()), (pics - set(have), have))
+check("each design has its picture", set(re.findall(r'\{"(\w+)"', prefs[prefs.index("SAVER_DESIGNS ="):prefs.index("SAVER_DESIGNS =") + 900].split("};")[0])) <= set(have))
+check("the pictures are read off the main thread", all("io.execute" in page[page.index(h):page.index(h) + 900] for h in ("private void doorPictures()", "private void small(")))
 print(f"\n{fails} failed" if fails else "\nall passed")
 sys.exit(bool(fails))

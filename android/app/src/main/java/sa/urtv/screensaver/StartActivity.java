@@ -24,7 +24,7 @@ import java.util.List;
  * 4.4 «ابدأ بـ» (the owner, docs/mockups/start-presets/ 01, 02, 08, 09): how the TV starts. Four tiles, the owner's three («الوضع البسيط», «كامل», «كنبة»)
  * and «المزيد» (the other three); under them what the focused one turns on and off. OK applies it (Prefs.applyStart); «كامل» first asks which parts
  * to take out (02); Back is «خلّه مثل ما هو» (nothing changes). A TV that got 4.4 as an update sees it once as a welcome, the focus on «خلّه مثل
- * ما هو» (EXTRA_WELCOME); a new TV on «كامل». After that it lives in «الإعدادات ← الشكل ← ابدأ من جديد». The pictures are small JPGs in the
+ * ما هو» (EXTRA_WELCOME); a new TV on «كامل». After that it lives in «الإعدادات ← شاشتك ← الشكل ← ابدأ من جديد». The pictures are small JPGs in the
  * app (assets/starts), decoded once, off nothing heavy: a screen opened by a person, not the home.
  */
 public class StartActivity extends Activity {
@@ -111,7 +111,7 @@ public class StartActivity extends Activity {
             page.addView(same, lp(dp(360), -2, 0, 12));
             focus = same;
         }
-        TextView hint = text(more ? "رجوع يرجّعك للبدايات الثلاث" : "رجوع يخلّي تلفزيونك مثل ما هو. وتلقى هذي الشاشة في الإعدادات ← الشكل ← ابدأ من جديد", 14, look.sub, "Regular");
+        TextView hint = text(more ? "رجوع يرجّعك للبدايات الثلاث" : "رجوع يخلّي تلفزيونك مثل ما هو. وتلقى هذي الشاشة في الإعدادات ← شاشتك ← الشكل ← ابدأ من جديد", 14, look.sub, "Regular");
         page.addView(hint);
         fitPage(keys);
         View f = focus != null ? focus : first;

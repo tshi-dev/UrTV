@@ -1425,10 +1425,8 @@
 مكان الشريط	Bar position
 مكان الطقس	Weather position
 معلومات	Info
-نظيفة	Clean
 ساعة كبيرة	Big clock
 لوحة	Frame
-خط اليوم	Day line
 الصلوات	Prayers
 أسفل الشاشة	Bottom of the screen
 تحت الساعة	Under the clock
@@ -1642,7 +1640,6 @@ tvOS	tvOS
 الأداء	Performance
 الأذان والمؤذن وأذان كل صلاة، والتنبيهات والأدعية، وطريقة حساب المواقيت.	The adhan, the muezzin and each prayer’s adhan, the alerts and duas, and how prayer times are worked out.
 إضافة صورك وحذفها، وألبوم صوري، وخلفية الشاشة الرئيسية وصور شاشة التوقف.	Adding and deleting your photos, the My photos album, the home background and the screensaver’s photos.
-أشكال جاهزة والتخطيط، والألوان والإضاءة، والبطاقات، والساعة، والتطبيقات.	Presets and layout, colors and lighting, cards, the clock and the apps.
 متى تبدأ، وتصميمها، وما بجانب الساعة، وفتحها بزر الرجوع.	When it starts, its design, what is beside the clock, and opening it with Back.
 واجهة التلفزيون، وشريط التطبيقات والمخفية والأقفال، والأزرار السريعة وأزرار الريموت.	The TV’s home, the apps bar, hidden apps and locks, the quick buttons and the remote’s buttons.
 الرقابة الأبوية، وتصفية المواقع للعائلة، والجوالات المسموح لها.	Parental controls, family site filtering and the allowed phones.
@@ -1650,7 +1647,6 @@ tvOS	tvOS
 الإصدار والتحديث، وإعداد التلفزيون، وإرسال تقرير، والأداء.	Version and updates, TV setup, sending a report, and performance.
 الأذان والمؤذن والتنبيهات والأدعية	The adhan, muezzin, alerts and duas
 أضف صورك أو احذفها، والخلفيات	Add or delete your photos, and backgrounds
-الأشكال الجاهزة، والألوان، والبطاقات، والساعة	Presets, colors, cards and the clock
 متى تبدأ، وما يظهر عليها	When it starts, and what it shows
 شريط التطبيقات والمخفية، والأزرار	The apps bar, hidden apps and buttons
 اللغة والأرقام، والمدينة والطقس	Language and digits, city and weather
@@ -1738,7 +1734,7 @@ tvOS	tvOS
 ما يتغيّر شي	Nothing changes
 ابدأ بـ	Start with
 اختر كيف يبدأ تلفزيونك. تقدر تغيّره بعدين.	Choose how your TV starts. You can change it later.
-رجوع يخلّي تلفزيونك مثل ما هو. وتلقى هذي الشاشة في الإعدادات ← الشكل ← ابدأ من جديد	Back keeps your TV as it is. This screen is in Settings → Look → Start over
+رجوع يخلّي تلفزيونك مثل ما هو. وتلقى هذي الشاشة في الإعدادات ← شاشتك ← الشكل ← ابدأ من جديد	Back keeps your TV as it is. This screen is in Settings → Your screen → Look → Start over
 رجوع يرجّعك للبدايات الثلاث	Back returns to the three starts
 ثلاث بدايات ثانية	Three more starts
 مصلّي، رياضة، للصغار	Prayer, Sport, For kids
@@ -1878,8 +1874,6 @@ tvOS	tvOS
 كل الجوالات على نفس واي فاي التلفزيون	Every phone on the same Wi-Fi as the TV
 كل الجوالات على واي فاي البيت	Every phone on your home Wi-Fi
 ما فتحت الصفحة؟ طفّ بيانات الجوال والـVPN	Page not opening? Turn off mobile data and VPN
-غيّر شكل الرئيسية والبطاقات والمناظر.	Change the look of the home, its cards and scenes.
-تشوف التغيير هنا قبل ما تعتمده.	You see the change here before you keep it.
 اختر وش يظهر على الرئيسية.	Choose what shows on the home.
 المباراة المباشرة والصلاة القريبة تجي أول.	A live match and a prayer that is near come first.
 صورك أو مناظر السعودية ورا الرئيسية.	Your photos or scenes of Saudi Arabia behind the home.
@@ -2195,3 +2189,44 @@ tvOS	tvOS
 يدخل إذا كنت لحالك	Joins if you are alone
 تحتاج وقت للسؤال	Needs a question time
 كل واحد يكتب اسمه في جواله	Everyone types their name on their phone
+شاشتك	Your screen
+وش ودك تغيّر؟	What would you like to change?
+الشكل والبطاقات والساعة والتطبيقات	Look, cards, clock and apps
+التصميم والصور والساعة والآية	Design, photos, clock and verse
+تظهر	Shown
+خيارات أكثر	More options
+باقي الخيارات اللي ما تحتاجها كل يوم	The other options, the ones you rarely need
+الصورة أول، والوقت فوقها، والباقي صغير تحت	The photo first, the time on it, the rest small below
+كل شي قدامك: الصلاة والطقس والأسواق وبطاقتك	Everything at once: prayers, weather, markets and your card
+الساعة تملأ الشاشة، والتاريخ تحتها	The clock fills the screen, the date under it
+صورتك في برواز على الجدار، والوقت جنبها	Your photo framed on a wall, the time beside it
+صلوات يومك على خط، والشمس وين وصلت	The day's prayers on a line, and where the sun is now
+صورك وصورنا ورا الرئيسية، وتتبدل لحالها	Your photos and ours behind the home, changing by themselves
+مناظر كبيرة ورا الرئيسية، وتتبدل لحالها	Large scenes behind the home, changing by themselves
+ساعة واضحة فوق الصورة	A clear clock over the photo
+ساعة كبيرة من زجاج، ورا المنظر	A large glass clock, behind the scene
+كل تطبيق بصورته العريضة	Each app with its wide picture
+أيقونات مربعة، وتطبيقات أكثر في الصف	Square icons, more apps in the row
+مربعات، كل تطبيق بلونه	Tiles, each app in its color
+شريط زجاج عريض، مثل tvOS	A wide glass bar, like tvOS
+داكن دائمًا، وأريح للعين في الليل	Always dark, easier on the eyes at night
+فاتح دائمًا	Always light
+فاتح في النهار، وداكن بعد المغرب	Light by day, dark after Maghrib
+الساعة أكبر شي على الشاشة	The clock is the largest thing on the screen
+ساعة أصغر، ومكان أوسع للبطاقة	A smaller clock, more room for the card
+ساعة صغيرة، ومكان لبطاقتين جنبها	A small clock, with room for two cards beside it
+اختر وش يظهر في كل مكان على الرئيسية	Choose what shows in each place on the home
+اختر الصور اللي تمر ورا الساعة	Choose the photos behind the clock
+وش يظهر جنب الساعة وتحتها	What shows beside the clock and under it
+حجم الساعة لتصميم معلومات، وباقي التصاميم لها حجمها	The size is for the Information design, the others have their own
+آية أو حديث كل يوم، في كل تصميم	A verse or a hadith every day, in every design
+الصورة والوقت بس، بدون آية ولا حديث	Only the photo and the time, no verse or hadith
+تبدأ لحالها إذا تركت التلفزيون هالمدة	Starts by itself when the TV is left this long
+التصميم	Design
+حول الساعة	Around the clock
+متى تبدأ	When it starts
+الرئيسية وشاشة التوقف: الشكل والصور والساعة والبطاقات والألوان.	The home and the screensaver: look, photos, clock, cards and colors.
+شكل الرئيسية وشاشة التوقف، بالصورة	The home and the screensaver, in pictures
+الرئيسية وشاشة التوقف في مكان واحد.	The home and the screensaver in one place.
+تشوف التغيير قبل ما تعتمده.	See the change before you keep it.
+هادي	Calm
