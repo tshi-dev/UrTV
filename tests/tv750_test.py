@@ -22,7 +22,7 @@ nm = re.search(r"^#fs \.nm\{([^}]*)\}", css, re.M).group(1)
 check("R-1205: a club's name on the football look has room under its line for what hangs there, and takes no more place for it",
       "overflow:hidden" in nm and "padding-bottom:.3em" in nm and "margin-bottom:-.3em" in nm and "padding-bottom:.08em" not in css)
 for page in ("sports.js", "sports-en.js"):
-    check(f"R-1205: ... in the built {page} too", "#fs .nm{overflow:hidden;padding-bottom:.3em;margin-bottom:-.3em" in text(ROOT / "dist" / page))
+    check(f"R-1205: ... in the built {page} too", "#fs .nm{overflow:hidden;box-sizing:border-box;padding-bottom:.3em;margin-bottom:-.3em" in text(ROOT / "dist" / page))
 menu = text(HOME / "MainActivity.java").split("private void cardMenu(", 1)[1].split("\n    }\n", 1)[0]
 check("R-1206: the words of a held card's menu begin where the language begins", "r.setGravity(Gravity.CENTER_VERTICAL | Dir.start());" in menu and "Gravity.END" not in menu)
 art = text(APP / "GameArt.java")

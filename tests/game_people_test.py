@@ -51,7 +51,7 @@ def reach(steps):   # the ends of a drawing's points, with half its lines' width
     return min(xs), max(xs), min(ys), max(ys)
 out = {g: reach(p["sign"]) for g, p in places["games"].items()}
 check("R-1170 the simple look's row: every game's sign lies whole in its picture on the tile (240 x 170 with 20 and 8 before it: GameArt.sign)",
-      "c.translate(large ? 0 : 20, large ? 0 : 8)" in art and all(set(re.findall("[A-Za-z]", st["d"])) <= set("MLCQZ") for p in places["games"].values() for st in p["sign"]) and all(a >= -20 and b <= 220 and c >= -8 and d <= 162 for a, b, c, d in out.values()),
+      "else c.translate(20, 8);" in art and all(set(re.findall("[A-Za-z]", st["d"])) <= set("MLCQZ") for p in places["games"].values() for st in p["sign"]) and all(a >= -20 and b <= 220 and c >= -8 and d <= 162 for a, b, c, d in out.values()),
       {g: v for g, v in out.items() if v[0] < -20 or v[1] > 220 or v[2] < -8 or v[3] > 162})
 def const(text, act):
     m = re.fullmatch(r"\d+", text.strip())

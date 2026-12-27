@@ -987,7 +987,7 @@ html.fb-light .fscd.f{background:#1B1D21;--fi:#F6F4EE;--fs:rgba(246,244,238,.76)
 .fsv{display:grid;grid-template-columns:minmax(0,1fr) minmax(calc(var(--u)*300),auto) minmax(0,1fr);align-items:center}
 .fst{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
 #fs .fst .cr{width:calc(var(--u)*var(--cr));height:calc(var(--u)*var(--cr));object-fit:contain;margin-bottom:calc(var(--u)*14)}
-#fs .nm{overflow:hidden;padding-bottom:.3em;margin-bottom:-.3em;line-height:1.2;word-break:normal;overflow-wrap:normal;hyphens:none}
+#fs .nm{overflow:hidden;box-sizing:border-box;padding-bottom:.3em;margin-bottom:-.3em;line-height:1.2;word-break:normal;overflow-wrap:normal;hyphens:none}
 .fst .nm{max-width:100%;font-weight:500;font-size:calc(var(--u)*50*var(--c))}
 #fs .fst .nm{margin-bottom:-.22em}
 .fst.no .nm{font-size:calc(var(--u)*66*var(--c))}
@@ -1201,9 +1201,10 @@ function fsFit(root){
       return x.scrollWidth <= x.clientWidth + 1 && tall <= max && (k < .8 || big || tall < at * k * 1.9); });
   });
   const m = root.querySelector('#fs-mt'), two = [...m.querySelectorAll('.fst .nm')];   // the two names one height, so the two crests stand level
-  two.forEach(x => { x.style.minHeight = ''; });
+  two.forEach(x => { x.style.minHeight = x.style.marginBottom = ''; });
   const high = Math.max(0, ...two.map(x => x.offsetHeight));
-  two.forEach(x => { x.style.minHeight = high + 'px'; });
+  const low = .22 * Math.min(...two.map(x => parseFloat(getComputedStyle(x).fontSize)));   // the room for the dots (R-1205) as large under both, though one name is smaller
+  two.forEach(x => { x.style.minHeight = high + 'px'; if(two.length > 1) x.style.marginBottom = -low + 'px'; });
   // the whole card: the crests give way first
   for(let c = parseFloat(root.style.getPropertyValue('--cr')); m.scrollHeight > m.clientHeight + 1 && c > 80; c -= 20) root.style.setProperty('--cr', c);
 }
