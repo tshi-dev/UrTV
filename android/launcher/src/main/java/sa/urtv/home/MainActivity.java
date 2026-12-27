@@ -568,10 +568,11 @@ public class MainActivity extends Activity {
         showUpdateResult();
         wireFocus();   // the «المهام» card may have come or gone with the settings
         View last = lastFocusedId == View.NO_ID || !keyedSinceHome ? null : findViewById(lastFocusedId);
+        final boolean kept = last != null;
         if (last == null && !dockCards.isEmpty()) last = dockCards.get(0);
         if (last != null) last.requestFocus();
         if ("open".equals(getIntent().getStringExtra("bar")) && pillBar != null) { barHeld = true; pillBar.focusInside(true); }   // a picture of the open row (DebugBarShot); nothing else sets it
-        updateHomeNudge(true);   // the bar: an update of ours (4.4), the city, a notice (no bar asks to make UrTV the home any more)
+        updateHomeNudge(!kept);   // R-1168: someone who comes back to their place keeps it; the bar takes the focus only where nothing had it. The bar: an update of ours (4.4), the city, a notice (no bar asks to make UrTV the home any more)
         // Catch installs/removals that happened while another app was in front. G4: asked after the return's first frame (a package manager call), not before it
         AfterFrame.run(getWindow().getDecorView(), () -> { if (resumed && !isDestroyed() && getPackageManager().getChangedPackages(packageSeq) != null) buildApps(); });
         if (firstShow) {   // the entrance plays once the favourites are on screen (they come from the loader thread)
@@ -732,7 +733,20 @@ public class MainActivity extends Activity {
     static final long FROZEN_MS = 2000;
     private long lastDrawAt, keyAt;
     private boolean drawWatch, frozenLogged;   // frozenLogged: the quiet recovery (no cover) was logged once this run
-    private final Runnable frozenCheck = () -> { if (lastDrawAt < keyAt) recoverFrozen("no frame after a key"); };
+    static final long FROZEN_ASK_MS = 500;
+    private final Runnable frozenSure = () -> { if (lastDrawAt < keyAt && this.resumed) recoverFrozen("no frame after a key"); };
+    private final Runnable frozenCheck = () -> {
+        if (lastDrawAt >= keyAt) return;
+        if (this.homeLook != null && this.homeLook.since() > 0 || this.snapOverlay != null) { recoverFrozen("no frame after a key"); return; }   // a cover is up: it goes at once
+        // R-1169: a key that changed nothing here (it opened «مركز التحكم», which draws in its own window) leaves nothing to draw. The home is asked to draw, as the
+        // recovery does; only when no frame comes even then is the screen frozen
+        redrawHome();
+        handler.postDelayed(frozenSure, FROZEN_ASK_MS);
+    };
+    private void redrawHome() {
+        if (homeRoot != null) homeRoot.invalidate();
+        if (getWindow() != null) getWindow().getDecorView().invalidate();
+    }
 
     private void watchKey() {
         if (!drawWatch && getWindow() != null) {
@@ -744,6 +758,7 @@ public class MainActivity extends Activity {
         keyAt = now;
         if (coverStuck(now)) { recoverFrozen("a cover past its end"); return; }
         handler.removeCallbacks(frozenCheck);
+        handler.removeCallbacks(frozenSure);
         handler.postDelayed(frozenCheck, FROZEN_MS);
     }
 
@@ -2223,10 +2238,10 @@ public class MainActivity extends Activity {
         }
         a.color = sampleColor(a.pkg, a.art);
         if (!a.isBanner) {   // 4.4 beta 2 (the owner's test of 525): its own icon, large, on a neutral tile; never a dark tint of its colour
-            Drawable t = artCache.get("t:" + a.pkg);
+            Drawable t = artCache.get("t:" + a.pkg + ":" + a.label);
             if (t == null) {
-                t = composeTile(sharpIcon(ri, pm));
-                if (t != null) artCache.put("t:" + a.pkg, t);
+                t = composeTile(sharpIcon(ri, pm), a.label);
+                if (t != null) artCache.put("t:" + a.pkg + ":" + a.label, t);
             }
             if (t != null) { a.art = t; a.composed = true; }
         }
@@ -2281,13 +2296,29 @@ public class MainActivity extends Activity {
      * and its foreground large in the middle; a legacy icon trimmed, fitted large, on its own edge colour, or on LIGHT or DARK when its edge is bare).
      * On the apps' loading thread; null (the old way) when it cannot be drawn.
      */
-    private Drawable composeTile(Drawable icon) {
+    private Drawable composeTile(Drawable icon) { return composeTile(icon, null); }
+
+    private Drawable composeTile(Drawable icon, String name) {
         int w = Math.round(getResources().getDisplayMetrics().widthPixels / (float) MIN_DOCK * 1.12f);
-        return composeTile(icon, w, w * 9 / 16);
+        return composeTile(icon, w, w * 9 / 16, name);
     }
 
+    /** R-1166: where the small logo of an adaptive icon stands in its front layer (TileArt.small), null for one that is large enough */
+    private static float[] smallLogo(Drawable front) {
+        Bitmap s = Bitmap.createBitmap(108, 108, Bitmap.Config.ARGB_8888);
+        front.setBounds(0, 0, 108, 108);
+        front.draw(new Canvas(s));
+        int[] px = new int[108 * 108];
+        s.getPixels(px, 0, 108, 0, 0, 108, 108);
+        s.recycle();
+        return TileArt.small(px, 108);
+    }
+
+    /** …{@code name}: the app's, written beside a logo that would stand small in a wide tile; null where no name belongs */
+    private Drawable composeTile(Drawable icon, int w, int h) { return composeTile(icon, w, h, null); }
+
     /** the same rules on a tile of w x h (a square for «أيقونات»: the owner, build 570, «the square icons are not nice») */
-    private Drawable composeTile(Drawable icon, int w, int h) {
+    private Drawable composeTile(Drawable icon, int w, int h, String name) {
         if (icon == null || w <= 0 || h <= 0) return null;
         try {
             Bitmap tile = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
@@ -2297,6 +2328,13 @@ public class MainActivity extends Activity {
                 Drawable bg = ad.getBackground(), fg = ad.getForeground();
                 if (bg != null) { bg.setBounds(0, (h - w) / 2, w, (h - w) / 2 + w); bg.draw(c); }   // a square layer covering the 16:9 tile
                 else c.drawColor(TileArt.LIGHT);
+                float[] logo = fg == null || name == null || name.trim().isEmpty() || !Monogram.withName(w, h) ? null : smallLogo(fg);
+                if (logo != null) {   // R-1166
+                    float lum = 0;
+                    for (int i = 0; i < 64; i++) lum += TileArt.lum(tile.getPixel((i % 8 * 2 + 1) * w / 16, (i / 8 * 2 + 1) * h / 16)) / 64;   // the ground alone is drawn yet
+                    AppArt.named(this, c, w, h, fg, logo, name, Monogram.ink(lum > 0.5f));
+                    return new BitmapDrawable(getResources(), tile);
+                }
                 int[] box = TileArt.box(TileArt.ADAPTIVE, w, h, 0, 0);
                 if (fg != null) { fg.setBounds((w - box[0]) / 2, (h - box[1]) / 2, (w + box[0]) / 2, (h + box[1]) / 2); fg.draw(c); }
                 return new BitmapDrawable(getResources(), tile);
@@ -7776,7 +7814,7 @@ public class MainActivity extends Activity {
         if (startAsked || !cfg.real() || cfg.startSeen() || !resumed || cleanShown || Parental.state(this).kids || sa.urtv.home.setup.SetupHook.setupRunning()) return;   // F147: never on top of a setup's screens (asked again at the next resume)
         android.content.SharedPreferences kept = getSharedPreferences("start_ask", MODE_PRIVATE);
         long now = System.currentTimeMillis();
-        int may = StartAsk.now(kept.getLong("at", 0), now, android.os.SystemClock.elapsedRealtime());   // R-1142: left unanswered, not again for 12 hours, whoever ended the home meanwhile
+        int may = StartAsk.now(kept.getLong("askedAt", 0), now, android.os.SystemClock.elapsedRealtime());   // R-1142: left unanswered, not again for 12 hours, whoever ended the home meanwhile
         if (may == StartAsk.LATER) return;
         startAsked = true;   // also when it is too early: this run does not open it in the middle of an evening
         if (may == StartAsk.NOT) return;
@@ -7788,10 +7826,10 @@ public class MainActivity extends Activity {
         // it changes the TV's settings, so it is behind the same family lock as the screensaver's settings (with no lock it just opens)
         final Intent page = new Intent().setClassName(SAVER_PKG, SAVER_PKG + ".StartActivity").putExtra("welcome", !fresh);
         new Thread(() -> {
-            kept.edit().putLong("at", now).commit();   // on disk before the page is there: the TV may end the home behind it. Off the UI thread
+            kept.edit().putLong("askedAt", now).commit();   // on disk before the page is there: the TV may end the home behind it. Off the UI thread
             runOnUiThread(() -> {
                 if (this.resumed && !isDestroyed()) launchGuarded(ParentalPolicy.PILL_SAVER_SETTINGS, page, "ابدأ من جديد");
-                else { kept.edit().remove("at").apply(); startAsked = false; }   // another app came first, or this page was built again: nobody saw it, so it is not counted
+                else { kept.edit().remove("askedAt").apply(); startAsked = false; }   // another app came first, or this page was built again: nobody saw it, so it is not counted
             });
         }, "start-ask").start();
     }

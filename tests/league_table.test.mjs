@@ -246,6 +246,18 @@ for (const [w, h] of [[1920, 1080], [1280, 720], [960, 540]]) for (const style o
   check('the English page: the heads, a zone and the form\'s text in English', h[0] === 'Club P W D L GF GA GD Pts Last five' && h[1] === 'AFC Champions League Elite' && /^Last five games: win, win, draw/.test(h[2]), JSON.stringify(h) + errors.join('|'));
   await ctx.close();
 }
+{   // ---- R-1172: the crests of clubs none of the kept games shows come by themselves, on the league's home and in its table (their address is in the archive's index)
+  const index = { v: 1, leagues: {}, teams: Object.fromEntries(TABLE.map((r, i) => [r.id, { en: r.n, b: 'c' + i + '.png' }])) };
+  for (const tab of [undefined, 0]) {
+    const { p, ctx, errors } = await open('', { files: { 'index.json': index } });
+    await ctx.route(/r2\.thesportsdb\.com/, r => r.fulfill({ body: '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/>', contentType: 'image/svg+xml' }));
+    await p.evaluate(t => { delete ARCH_C[ARCH_BASE + 'index.json']; MP.view = null; mpGo({ k: 'league', id: '4668', ...(t === undefined ? {} : { tab: t }) }); }, tab);
+    await p.waitForTimeout(700);
+    const r = await p.evaluate(() => { const l = [...document.querySelectorAll('#mp-list ul.mpt li.tr, #mp-list li[data-r]')].filter(x => !x.closest('.mpg')); return [l.length, l.filter(x => x.querySelector('img.cr[src]')).length]; });
+    check(`R-1172 the league's ${tab === 0 ? 'table' : 'home'}: every club has its crest, with no other page opened first (${r[0]} rows)`, r[0] >= (tab === 0 ? 18 : 5) && r[1] === r[0] && !errors.length, JSON.stringify([r, errors]));
+    await ctx.close();
+  }
+}
 await browser.close();
 if (failed) { console.log(failed + ' failed'); process.exit(1); }
 console.log('all league table tests passed');

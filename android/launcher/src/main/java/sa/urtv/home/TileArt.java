@@ -151,6 +151,25 @@ final class TileArt {
         return new int[] {l, t, r - l + 1, b - t + 1};
     }
 
+    /** R-1166: an adaptive icon whose logo would stand lower than this of the tile (most stand at 0.6 to 0.8) is a small picture in an empty box */
+    static final float SMALL = 0.55f;
+    /** …it is drawn this high (at most NAMED_W of the tile's width), its app's name beside it in the room that is left */
+    static final float NAMED_H = 0.62f, NAMED_W = 0.4f, NAMED_GAP = 0.05f, NAMED_WORDS = 0.86f;
+
+    /**
+     * R-1166: the logo in an adaptive icon's front layer, {left, top, right, bottom} as parts of the layer, when it is so small there that the tile looks empty;
+     * null for every other one (drawn as before). {@code px}: the layer alone at any small size, w x w.
+     */
+    static float[] small(int[] px, int w) {
+        int l = w, t = w, r = -1, b = -1;
+        for (int y = 0; y < w; y++) for (int x = 0; x < w; x++) {
+            if ((px[y * w + x] >>> 24) < 64) continue;
+            l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y);
+        }
+        if (r < 0 || Math.max(r - l + 1, b - t + 1) * ADAPTIVE_FG >= SMALL * w) return null;
+        return new float[] {l / (float) w, t / (float) w, (r + 1) / (float) w, (b + 1) / (float) w};
+    }
+
     /** an emblem: hardly wider than tall (a wordmark is much wider), and small in its banner; it is then drawn as large as an icon is on its tile (LEGACY_W, LEGACY_H) */
     static final float EMBLEM_ASPECT = 1.6f, EMBLEM_W = 0.55f, EMBLEM_H = 0.7f;
     /** a channel this close to the ground's is the ground; one this far is the picture (between them: soft edges) */

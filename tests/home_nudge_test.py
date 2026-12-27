@@ -49,7 +49,7 @@ check("R-1018: whoever went through the setup, its undo or the way back to the T
 check("R-1018: it never takes the place of a notice already on the screen, nor the focus of someone who is moving",
       "&& !whatsNewOnScreen && noticeOnScreen == null &&" in _main.split("private boolean homeAsk(")[1][:300] and "homeDue = true; updateHomeNudge(!keyedSinceHome);" in _main)
 check("4.4: the bar is built and asked from onResume; it asks once whether the TV should open on UrTV (R-1018: most TVs come from 4.3.8), after what is wrong and the city, and switches nothing by itself; «لاحقاً» still snoozes what it shows",
-      "buildHomeNudge(root);" in main and "updateHomeNudge(true);" in main and "HomeNudgeRule.show(isDefaultHome()" not in main and "this::checkHomeOffer" in main
+      "buildHomeNudge(root);" in main and "updateHomeNudge(!kept);" in main and "final boolean kept = last != null;" in main and "HomeNudgeRule.show(isDefaultHome()" not in main and "this::checkHomeOffer" in main
       and "boolean askHome = homeAsk(show, kids, quiet);" in main and main.index("|| askCity || askDoctor;") < main.index("boolean askHome = homeAsk(") < main.index("boolean askWhatsNew = whatsNewAsk(")
       and "if (nudgeIsHome) { homeDue = homeOnScreen = false; homeOffered(true); updateHomeNudge(false); return; }" in main
       and "clockReads.execute(() -> {" in main.split("private void checkHomeOffer()", 1)[1][:300]

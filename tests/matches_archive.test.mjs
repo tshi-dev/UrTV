@@ -323,6 +323,17 @@ const zone = (p, z, i = 0) => p.evaluate(([z, i]) => { MP.zone = z; if (z === 'r
   await p.waitForTimeout(400);
   const rk = await p.$$eval('#mp-detail .mdt', ts => ts.map(t => (t.querySelector('.rk') || {}).textContent || ''));
   check('table: each club\'s place under its name', rk.join('|') === 'الأول|التاسع', rk.join('|'));
+  // R-1173: the ink of a line and of the one under it (the names' tails are long in the TV's font), .06 rem and more between them
+  const air = await p.evaluate(() => {
+    const cx = document.createElement('canvas').getContext('2d'), rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const line = (e, t) => { const g = document.createRange(); g.selectNodeContents(e); const b = g.getBoundingClientRect(), s = getComputedStyle(e); cx.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; const m = cx.measureText(t || e.textContent);
+      const base = b.top + (b.height - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.fontBoundingBoxAscent; return { top: base - m.actualBoundingBoxAscent, low: base + m.actualBoundingBoxDescent }; };
+    const gap = (a, b, t) => +((line(b).top - line(a, t).low) / rem).toFixed(3), out = [];
+    document.querySelectorAll('#mp-detail .mdt').forEach(t => out.push(gap(t.querySelector('b'), t.querySelector('.rk'), 'النصر ج')));
+    const k = document.querySelector('#mp-detail .mdk .mpk'); out.push(gap(k, k.nextElementSibling));
+    return out;
+  });
+  check('R-1173 a game\'s page: the line under a club\'s name, and the one under the hour, are clear of the letters above', air.length === 3 && air.every(x => x >= .06), air.join());
   check('table: one request for the league\'s season', asked.filter(a => a === 'table4668').length === 1, asked.join());
   await p.evaluate(() => mpOpen(Object.assign({}, fbGames().find(e => e.idEvent === '11'), { idEvent: 'x3', idLeague: '4339' })));
   await p.waitForTimeout(300);

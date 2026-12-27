@@ -83,7 +83,7 @@ check("a number the game cannot take («كم تقدر؟», the question games, t
 for name, a in (("domino", dm), ("word5", w5), ("missing-word", mw), ("letter-hive", hv), ("khanat", kh), ("charades", cha)):
     st = a.split("private void start() {")[1].split("\n    }")[0]
     check(f"{name}: «تغيير الإعدادات» after a phone round closes the room, and the start goes on at once only when every phone is still here: else a new room and its lobby",
-          "== -2) { closePhones();" in a and "allHere()" in st and "closePhones(); if (openPhones()) { screen = Screen.LOBBY;" in st and "!onPhones()" not in st)
+          ("== -2) { closePhones();" in a or name == "letter-hive" and "S.t(\"تغيير الإعدادات\")" not in a and "endLabels()" not in a) and "allHere()" in st and "closePhones(); if (openPhones()) { screen = Screen.LOBBY;" in st and "!onPhones()" not in st)
 check("domino: Back on the end screen goes to the games, like every game (R-834), and the room is closed with the screen; letter-hive: «إنهاء الجولة» goes to the settings and closes it there", "if (back) { finish(); return; }" in dm and "protected void onDestroy() { closePhones();" in ga and "leaveGame(); closePhones(); screen = Screen.SETUP;" in hv)
 # ---- G1 round 2: the start, old answers and the words, once for every game that uses the room
 import re

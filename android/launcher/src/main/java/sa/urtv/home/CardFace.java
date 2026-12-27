@@ -63,7 +63,7 @@ final class CardFace {
                 if (i == 0) path.moveTo(px, py); else path.lineTo(px, py);
             }
             p.setStrokeWidth(4 * k);
-            p.setColor(f.up ? dark ? 0xFF137A3A : 0xFF6FE39A : dark ? 0xFFB3261E : 0xFFFF9A8F);
+            p.setColor(f.flat ? soft : f.up ? dark ? 0xFF137A3A : 0xFF6FE39A : dark ? 0xFFB3261E : 0xFFFF9A8F);
             g.drawPath(path, p);
             mark(g, f.caption, x + wide / 2, mid + 24 * k, small);
             return wide;

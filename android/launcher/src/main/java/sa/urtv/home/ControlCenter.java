@@ -293,10 +293,9 @@ final class ControlCenter {
         Item test = tile("speed", S.t("سرعة النت"), S.t("قِسها الحين"), R.drawable.ic_speed, null);
         test.action = () -> speedTest(test);
         tile("sleep", S.t("مؤقت النوم"), sleepLine(), R.drawable.ic_sleep, () -> { dismiss(); host.openSleep(anchor); }).on = timed();
-        Item off = tile("off", S.t("أطفئ التلفزيون"), Extras.enabled() ? S.t("ينطفي على طول") : S.t("يحتاج تفعيل، اضغط للتفعيل"),
-                R.drawable.ic_power, null);
+        Item off = tile("off", S.t("أطفئ التلفزيون"), offLine(), R.drawable.ic_power, null);
         off.action = () -> turnOffNow();
-        off.as(null, Extras.enabled() ? S.t("التلفزيون") : S.t("يحتاج تفعيل"), S.t("أطفئ"));
+        off.as(null, offBrief(), S.t("أطفئ"));
         off.hold = () -> {   // a long OK: «إضافات تلفزيونك» (install it, or turn its service on), behind the same lock as the sleep timer's own line
             dismiss();
             host.launchGuarded(ParentalPolicy.SLEEP_ACCESSIBILITY, Extras.intent(act, "sleep"), "إعدادات التلفزيون");
@@ -404,6 +403,30 @@ final class ControlCenter {
         ui.postDelayed(this::tick, 60_000 - System.currentTimeMillis() % 60_000);
         if (!Ram.low(act)) glass(l, photo, W, H);
         living(find("matches"), find("saver"));
+        askOff(0);
+    }
+
+    /** R-1169: only a real «off» of the add-on says that it needs turning on; not known yet (the first opening after a start) is not that */
+    private static boolean offNeeds() { return Boolean.FALSE.equals(Extras.enabledKnown()); }
+    private static String offLine() { return offNeeds() ? S.t("يحتاج تفعيل، اضغط للتفعيل") : S.t("ينطفي على طول"); }
+    private static String offBrief() { return offNeeds() ? S.t("يحتاج تفعيل") : S.t("التلفزيون"); }
+
+    /** …asked while the page is open, off the main thread, and what stands under «أطفئ» follows the answer: the add-on that was just started says «off» until Android runs its service */
+    private void askOff(final int again) {
+        final PopupWindow mine = pw;
+        Extras.ask(() -> {
+            if (pw != mine || mine == null) return;
+            sayOff();
+            if (offNeeds() && again < 2) ui.postDelayed(() -> { if (pw == mine) askOff(again + 1); }, 2000);
+        });
+    }
+
+    private void sayOff() {
+        Item off = find("off");
+        if (off == null || offBrief().equals(off.brief)) return;
+        off.value = offLine();
+        off.brief = offBrief();
+        if (off.cell != null) off.cell.say(off.value);
     }
 
     /** R-1078: the glass of the photo that shows now, from the small blurred copy the home already made of it (a scene's is made here); the last one stands until it is here (mostly it is the same) */
@@ -698,6 +721,7 @@ final class ControlCenter {
         for (Item it : items) {
             if (it.key.equals("sleep")) { it.setValue(sleepLine()); it.setOn(timed()); }
             else if (it.key.equals("net")) { it.setValue(networkLine()); it.setOn(netOn); }
+            else if (it.key.equals("off")) sayOff();
             else if (it.key.equals("saver") && it.cell != null) it.cell.minute();
         }
         sounds();

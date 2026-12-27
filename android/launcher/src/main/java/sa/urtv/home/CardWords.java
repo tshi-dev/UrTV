@@ -21,7 +21,7 @@ final class CardWords {
     static final class Figure {
         float gone = -1;
         int[] line;
-        boolean up;
+        boolean up, flat;   // flat: no change (R-1167)
         String[][] hours;
         String caption = "";
 
@@ -35,6 +35,7 @@ final class CardWords {
             Figure f = new Figure();
             f.caption = g.optString("c");
             f.up = g.optInt("u") == 1;
+            f.flat = g.optInt("u") == 2;
             JSONArray l = g.optJSONArray("l"), h = g.optJSONArray("h");
             if (l != null && l.length() > 1 && l.length() <= 24) {
                 f.line = new int[l.length()];

@@ -12,7 +12,7 @@ if(/[#&](widget|pageglass)=1(&|$)/.test(location.hash)) document.documentElement
 </script>
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261226215459">
+<meta name="urtv-build" content="20261227074714">
 <title>شاشة تلفزيونك</title>
 <style>
 @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -87,7 +87,7 @@ html.couch li.cf .cfg{position:relative;display:block;font-size:calc(22*var(--u)
 html.couch li.cf .cfg svg{display:block;width:calc(190*var(--u));height:calc(63*var(--u));overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
 html.couch li.cf .cfg svg path{stroke-width:6}html.couch li.cf .cfg .tr{stroke:var(--hink,#fff);opacity:.28}html.couch li.cf .cfg .dn{stroke:var(--fday)}html.couch li.cf .cfg circle{fill:var(--hink,#fff)}
 html.couch li.cf .cfg.arc i{position:absolute;left:0;right:0;bottom:calc(-8*var(--u));font-style:normal}
-html.couch li.cf .cfg.ln svg{width:calc(160*var(--u));height:calc(40*var(--u));margin:0 auto calc(8*var(--u))}html.couch li.cf .cfg.ln path{stroke-width:4;stroke:var(--fup)}html.couch li.cf .cfg.ln.dw path{stroke:var(--fdn)}html.couch li.cf .cfg.ln i{font-style:normal}
+html.couch li.cf .cfg.ln svg{width:calc(160*var(--u));height:calc(40*var(--u));margin:0 auto calc(8*var(--u))}html.couch li.cf .cfg.ln path{stroke-width:4;stroke:var(--fup)}html.couch li.cf .cfg.ln.dw path{stroke:var(--fdn)}html.couch .cfg.ln.fl path{stroke:var(--hsub,#C4C9D0)!important}html.couch li.cf .cfg.ln i{font-style:normal}
 html.couch li.cf .cfg.hrs{display:grid;grid-auto-flow:column;gap:0 calc(16*var(--u));grid-template-rows:auto auto;line-height:1.5}html.couch li.cf .cfg.hrs i{font-style:normal}html.couch li.cf .cfg.hrs b{font-weight:500;color:var(--hink,#fff)}
 html.couch .week.cfalb{display:flex!important;align-items:center;justify-content:space-between;padding:0 calc(28*var(--u))!important}
 html.couch .week.cfalb > .hd{display:block!important;flex:1 1 auto;padding:0!important;margin:0!important;font-weight:400;font-size:calc(22*var(--u));color:var(--hsub)}
@@ -451,6 +451,7 @@ font-size:calc(.92vw*var(--z,1));font-size:calc(clamp(11px,.92vw,17px)*var(--z,1
 .week li.stk .chg{flex:0 0 auto;min-width:4.9em;text-align:left;font-size:.74em;font-variant-numeric:tabular-nums}
 .week li.stk .up{color:#79D6A0}
 .week li.stk .down{color:#EE8B70}
+.week li.stk .flat{font-size:.9em;color:#C9BFA8}html.hlt .week li.stk .flat{color:#5A5446}
 .week li.adw{border-bottom:none;color:#E6DCC4}   
 .week li.adf{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:.8em;align-items:center;
 border-bottom:none;padding:.6vh 0 0;font-size:calc(.95vw*var(--z,1));font-size:calc(clamp(12px,.95vw,18px)*var(--z,1));color:var(--gold-2)}
@@ -603,6 +604,7 @@ html.ck-hands{--ckd:61vh}
 html.ck-hands.ck-medium{--ckd:48vh}
 html.ck-hands.ck-small{--ckd:38vh}
 html.ck-hands .clock{display:none}
+html.ck-hands .stage{grid-template-rows:auto minmax(0,1fr) auto}   
 .aface{position:relative;flex:none;width:var(--ckd);height:var(--ckd);direction:ltr;--ck:#FFFDF6;--ckg:#EBC77F}
 .aface svg{display:block;width:100%;height:100%}
 .aface .dk{fill:rgba(12,16,18,.66);stroke:rgba(255,255,255,.34);stroke-width:1}
@@ -991,10 +993,11 @@ html.mpd #mp,html.mpage [hidden]{display:none!important}
 .mdt .cr{width:2rem;height:2rem}
 .mdt b{display:block;font:700 .58rem/1.15 'ThmanyahDisplay','Thmanyah',serif;color:var(--fi);margin-top:.14rem}
 .mdt b.ln{font-size:.42rem}
+.mdt .rk{display:block;margin-top:.12rem}   
 .mdt .fo{display:block;margin-top:.1rem}
 .mdk{flex:1;text-align:center;font-size:.3rem;color:var(--fs);padding-top:.3rem}
-.mdk b{display:block;font:700 1.2rem/1.15 'ThmanyahDisplay','Thmanyah',serif;color:var(--fi);white-space:nowrap}
-.mdk .mpl b{display:inline;font:inherit;font-weight:500;color:inherit}
+.mdk b{display:block;font:700 1.2rem/1.15 'ThmanyahDisplay','Thmanyah',serif;color:var(--fi);white-space:nowrap;margin-bottom:.12rem}
+.mdk .mpl b{display:inline;margin:0;font:inherit;font-weight:500;color:inherit}
 .mdb{display:flex;flex:none;justify-content:center;flex-wrap:wrap;margin-top:.24rem}
 .mdb .mpb{margin-bottom:.1rem}
 .mdn{flex:0 1 .4rem;min-height:.12rem;text-align:center;font-weight:500}
@@ -1092,6 +1095,7 @@ padding:var(--pad)!important;zoom:1!important;transform:none!important;backdrop-
 html.frost .week ul{margin:0!important;padding:0!important}
 html.frost .week li:first-child{padding-top:0!important}
 html.frost .week li:last-child{padding-bottom:0!important;margin-bottom:0!important}
+html.frost .week.even{display:flex!important;flex-direction:column}html.frost .week.even > ul{flex:1 0 auto}html.frost .week.evenq > ul{display:flex;flex-direction:column}html.frost .week.evenq li.quote{margin-top:auto!important;margin-bottom:auto!important}   
 html.frost .week::before,html.frost .week::after,html.frost .week .frm,html.frost .week .dia,html.frost .week .turnmark{display:none!important}
 html.frost .week .hd{font-size:calc(24*var(--u))!important;font-weight:500!important;line-height:1.25!important;color:var(--hsub,#C4C9D0)!important;
 margin:0 0 calc(8*var(--u))!important;padding:0!important;gap:calc(12*var(--u))!important;justify-content:flex-start!important}
@@ -1136,6 +1140,7 @@ html.frost .week li.stk .chg{min-width:0!important;font-size:calc(24*var(--u))!i
 html.frost .week li.stk .cl{font-size:calc(22*var(--u))!important}
 html.frost.hlt .week li.stk .up,html.frost.hlt .week li.stk svg.up{color:#13703A!important}
 html.frost.hlt .week li.stk .down{color:#A3361B!important}
+html.frost .week li.stk .flat{color:var(--hsub,#C4C9D0)!important}
 html.frost .week.lf,html.frost .week.live.lf,html.frost .week.tap.lf{transform:none!important;box-shadow:inset 0 0 0 calc(3*var(--u)) var(--hink,#EEF0F2)!important}
 html.frost.side .mid,html.frost.side .mid.n2,html.frost.side .mid.n3{padding:0!important;gap:calc(24*var(--u))!important;grid-auto-rows:auto!important;align-content:end!important;min-height:100vh!important}
 html.frost.side .mid .week{zoom:1!important;justify-content:flex-start!important}
@@ -1650,7 +1655,7 @@ if(sec.children[1].textContent !== s[1]) sec.children[1].textContent = s[1];
 if(HANDS && HANDS.s) HANDS.s.style.transform = `rotate(${p.s * 6}deg)`;
 if(key === tickClock.last) return;
 tickClock.last = key;
-if(HANDS) handsMinute(p);
+if(HANDS){ handsMinute(p); if(!window.ResizeObserver) handsFit(); }
 document.getElementById('ck-h').innerHTML = digits(ar(h24 ? pad(p.h) : h12));
 document.getElementById('ck-m').innerHTML = digits(ar(pad(p.mi)));
 const ap = document.getElementById('ck-ap');
@@ -1676,6 +1681,14 @@ const clock = document.querySelector('.clock');
 clock.parentNode.insertBefore(box, clock);
 const q = c => box.querySelector(c);
 HANDS = {box, h: q('.hg'), m: q('.mg'), mk: q('.mk'), s: q('i'), at: -1};
+if(window.ResizeObserver){ const o = new ResizeObserver(() => { handsFit(); fitYearStrip(); }); o.observe(document.querySelector('.top')); o.observe(document.querySelector('.bottom')); }
+}
+function handsFit(){
+const mid = document.querySelector('.mid'), wrap = document.querySelector('.clockwrap'), box = HANDS.box;
+box.style.removeProperty('--ckd');
+if(!document.querySelector('.bottom').offsetHeight || getComputedStyle(wrap).position === 'fixed') return;
+const over = wrap.offsetHeight - mid.clientHeight;
+if(over > 0) box.style.setProperty('--ckd', Math.floor(box.offsetHeight - over) + 'px');
 }
 function handsMinute(p){
 HANDS.h.setAttribute('transform', `rotate(${p.h % 12 * 30 + p.mi / 2} 100 100)`);
@@ -3811,7 +3824,35 @@ return true;
 function fitCards(){
 if(COUCH){ couchCards(); setTimeout(sayRects, 50); return; }
 frostSlots();
-try{ return fitCards0(); }finally{ frostColumn(); setTimeout(sayRects, 50); }
+evenOff();
+try{ return fitCards0(); }finally{ evenCards(); frostColumn(); setTimeout(sayRects, 50); }
+}
+const evenH = c => Math.ceil(c.el.getBoundingClientRect().height);
+function evenOff(){ CARDS.forEach(c => { if(!c.even) return; c.el.classList.remove('even', 'evenq'); c.el.style.removeProperty('min-height'); }); }
+function evenCards(){
+const root = document.documentElement.classList;
+if(!FROST || !DOTS || root.contains('row') || root.contains('side') || CONFIG.football) return;
+const mid = document.querySelector('.mid'), over = () => mid.getBoundingClientRect().height - innerHeight;
+for(const c of CARDS){
+if(!(c.dn && c.dn[0] > 1)){ c.even = null; continue; }
+const ad = c.eff === 'adhkar', key = [c.eff, c.dn[0], ad ? c.ad.mode : '', innerWidth, innerHeight, CARDS.length, document.fonts ? document.fonts.status : ''].join();
+if(!c.even || c.even.key !== key){ c.even = {key, h: 0}; if(ad) evenAdhkar(c, over); }
+c.even.h = Math.max(c.even.h, evenH(c));
+const set = h => c.el.style.setProperty('min-height', h + 'px', 'important');
+c.el.classList.add('even'); c.el.classList.toggle('evenq', ad); set(c.even.h);
+const more = evenH(c) - c.even.h, out = Math.max(0, over());
+if(more > 0 || out > 0) set(c.even.h - Math.max(0, more) - out);
+}
+}
+function evenAdhkar(c, over){
+const at = c.ad.i, n = c.ad.n, len = d => d.text.length + (d.virtue ? d.virtue.text.length / 2 : 0), all = adhkarList(c.ad.mode === 'between' ? '' : c.ad.mode).map((d, i) => ({i, d}));
+const longest = q => all.filter(x => !!x.d.quran === q).sort((a, b) => len(b.d) - len(a.d)).slice(0, 3);
+for(const x of [...longest(true), ...longest(false)]){
+c.ad.i = x.i; renderCard(c, false);
+for(let g = 0; g < 20 && (over() > .5 || cardCut(c)); g++) if(!shrinkCard(c)) break;
+c.even.h = Math.max(c.even.h, evenH(c));
+}
+c.ad.i = at; c.ad.n = n; renderCard(c, false); fitCards0();
 }
 function frostColumn(){
 if(FROST && document.documentElement.classList.contains('row')){
@@ -3913,7 +3954,7 @@ const figLine = c => { const lo = Math.min(...c), hi = Math.max(...c), n = Math.
 function couchFig(g){
 const cap = g.c ? `<i dir="auto">${esc(g.c)}</i>` : '';
 if(g.h) return `<section class="cfg hrs">${g.h.map(([h, t]) => `<i>${esc(h)}</i><b>${esc(t)}</b>`).join('')}</section>`;
-if(g.l) return `<section class="cfg ln${g.u ? '' : ' dw'}"><svg viewBox="0 0 160 40"><path d="M${g.l.map((y, i) => (2 + i * 156 / (g.l.length - 1)).toFixed(1) + ' ' + (37 - y * .34).toFixed(1)).join('L')}"/></svg>${cap}</section>`;
+if(g.l) return `<section class="cfg ln${g.u === 2 ? ' fl' : g.u ? '' : ' dw'}"><svg viewBox="0 0 160 40"><path d="M${g.l.map((y, i) => (2 + i * 156 / (g.l.length - 1)).toFixed(1) + ' ' + (37 - y * .34).toFixed(1)).join('L')}"/></svg>${cap}</section>`;
 const at = f => { const a = (-144.9 + 109.8 * f) * Math.PI / 180; return [100 + 110 * Math.cos(a), 131.25 + 110 * Math.sin(a)].map(v => v.toFixed(1)).join(' '); }, m = at(g.a), [x, y] = m.split(' ');
 return `<section class="cfg arc"><svg viewBox="0 10 200 66"><path class="tr" d="M${at(0)}A110 110 0 0 1 ${at(1)}"/>${g.a > 0 ? `<path class="dn" d="M${at(0)}A110 110 0 0 1 ${m}"/>` : ''}<circle cx="${x}" cy="${y}" r="9"/></svg>${cap}</section>`;
 }
@@ -3926,7 +3967,7 @@ if(P === 'hourly'){
 wxExpire();
 const today = cityToday(), d = FORECAST.find(x => x.date === today), now = sdText('wx-temp'), h = HOURLY.find(x => x.t > hourKey() && x.temp != null);
 const hours = nextHours(4).map(x => [x.k.replace(/\s.*$/, ''), x.v]);
-if(now || h) return {l: sdText('wx-city') || CONFIG.city, m: now ? now + ' ' + sdText('wx-desc') : `${ar(Math.round(h.temp))}° ${WX_CODES[h.code] || ''}`,
+if(now || h) return {l: CONFIG.city || sdText('wx-city'), m: now ? now + ' ' + sdText('wx-desc') : `${ar(Math.round(h.temp))}° ${WX_CODES[h.code] || ''}`,
 s: d ? ['العظمى' + ` ${ar(Math.round(d.hi))}°`, 'الصغرى' + ` ${ar(Math.round(d.lo))}°`] : [], g: hours.length === 4 ? {h: hours} : null};
 }
 if(empty || !li) return {l, m: empty || 'جاري التحميل…', s: []};
@@ -3947,9 +3988,9 @@ s: li.classList.contains('lv') ? txt(li, '.lvm').split(SEP.trim()).map(x => x.tr
 return {l, m: li.textContent.trim(), s: []};
 }
 if(P === 'stocks'){
-const k = li.dataset.k, d = stockQuote(k), chg = txt(li, '.chg'), line = d && Array.isArray(d.c) && d.c.length > 2 && li.querySelector('svg.up,svg.down');
+const k = li.dataset.k, d = stockQuote(k), chg = txt(li, '.chg'), line = d && Array.isArray(d.c) && d.c.length > 2 && li.querySelector('svg.up,svg.down,svg.flat');
 return {l: [stocksTitle(), isGold(k) ? txt(c.hd, '.until') : txt(c.hd, '.until:not(.gper)').split(SEP)[0] || txt(li, '.cl')].filter(Boolean).join(SEP), m: `${(li.querySelector('.nm') || li).firstChild.textContent.trim()} ${txt(li, '.px')}`, s: [chg],
-g: line ? {l: figLine(d.c), u: line.classList.contains('up') ? 1 : 0, c: chg} : null};
+g: line ? {l: figLine(d.c), u: line.classList.contains('up') ? 1 : line.classList.contains('flat') ? 2 : 0, c: chg} : null};
 }
 if(P === 'fasting') return fastCard();
 if(P === 'countdown'){ const x = countdownList()[0]; return {l: x.name, m: cdWhen(x), s: !x.n ? [] : x.hy ? [ar(x.hy)] : [cdDate(x), x.moon ? OCC_TEXT.expected : '']}; }
@@ -4559,11 +4600,12 @@ return p.weekday === 'Sat' ? false : p.weekday === 'Sun' ? h >= 18 : p.weekday =
 const tradeOpen = k => isGold(k) ? goldOpen() : marketOpen(isSA(k));
 let STOCKS = {};
 try{ STOCKS = JSON.parse(localStorage.getItem(LS.stocks) || '{}') || {}; }catch(e){}
-function spark(c, up){
+const flatPct = pct => pct !== null && Math.abs(pct) < .005;
+function spark(c, up, flat){
 if(c.length < 2) return '<svg viewBox="0 0 60 16" preserveAspectRatio="none"></svg>';
 const lo = Math.min(...c), hi = Math.max(...c), span = hi - lo || 1;
 const pts = c.map((y, i) => (i * 60 / (c.length - 1)).toFixed(1) + ',' + (15 - (y - lo) / span * 14).toFixed(1)).join(' ');
-return `<svg viewBox="0 0 60 16" preserveAspectRatio="none" class="${up ? 'up' : 'down'}"><polyline points="${pts}"/></svg>`;
+return `<svg viewBox="0 0 60 16" preserveAspectRatio="none" class="${flat ? 'flat' : up ? 'up' : 'down'}"><polyline points="${pts}"/></svg>`;
 }
 const stocksTitle = () => CONFIG.gold === 'only' || CONFIG.gold && !CONFIG.stocks.length ? 'الذهب' : CONFIG.gold ? 'الأسهم والذهب' : 'الأسهم';
 function stocksCard(){
@@ -4574,10 +4616,10 @@ const stale = shown.filter(k => staleMark(stockQuote(k))).map(k => stockQuote(k)
 const rows = shown.map(k => {
 const d = stockQuote(k), v = d.v, pct = v ? (d.p - v) / v * 100 : null;
 const up = pct !== null ? pct >= 0 : d.c.length > 1 ? d.c[d.c.length - 1] >= d.c[0] : null;
-const cls = up === null ? '' : up ? 'up' : 'down';
+const flat = flatPct(pct), cls = flat ? 'flat' : up === null ? '' : up ? 'up' : 'down';
 return `<li class="stk${staleMark(d) ? ' old' : ''}" data-k="${esc(k)}"><span class="nm">${esc(stockName(k))}${mixed && !tradeOpen(k) ? '<span class="cl">مغلق</span>' : ''}</span>`
-+ (up === null ? '' : spark(d.c, up)) + `<span class="px">${num(d.p, d.p >= 1e5 ? 0 : 2)}</span>`
-+ (pct === null ? '' : `<span class="chg ${cls}">${pct >= 0 ? '▲' : '▼'} ${CONFIG.stkChg === 'amount'
++ (up === null ? '' : spark(d.c, up, flat)) + `<span class="px">${num(d.p, d.p >= 1e5 ? 0 : 2)}</span>`
++ (pct === null ? '' : `<span class="chg ${cls}">${flat ? '' : (pct >= 0 ? '▲' : '▼') + ' '}${CONFIG.stkChg === 'amount'
 ? num(Math.abs(d.p - v), 2) : num(Math.abs(pct), 2) + (LATIN ? '%' : '٪')}</span>`) + '</li>';
 });
 const note = [allClosed ? 'السوق مغلق' : '', stale.length ? staleMark(stale[0]) : shown.some(k => tradeOpen(k) && Date.now() - stockQuote(k).at > LATE_MS) ? 'متأخر' : ''].filter(Boolean).join(SEP);
@@ -4739,9 +4781,10 @@ function adhkarWait(){
 const [title, when] = adhkarNextWindow();
 return {title, hd: `<span>${title}</span>`, rows: [`<li class="adw"><span>${esc(when)}</span></li>`]};
 }
+const adhkarList = mode => ADHKAR.filter(d => mode ? d.when === (mode === 'late' ? 'evening' : mode) || (d.when === 'both' && mode !== 'night') : d.when === 'both');
 function adhkarCard(card){
 const ad = card.ad, mode = adhkarWindow(), key = mode || 'between';
-const list = ADHKAR.filter(d => mode ? d.when === (mode === 'late' ? 'evening' : mode) || (d.when === 'both' && mode !== 'night') : d.when === 'both');
+const list = adhkarList(mode);
 if(!list.length){ clearTimeout(ad.t); ad.t = 0; ad.mode = ''; return adhkarWait(); }
 if(key !== ad.mode){ ad.mode = key; ad.i = 0; clearTimeout(ad.t); ad.t = 0; }
 let i = ad.i % list.length;
@@ -5815,7 +5858,7 @@ const mpLive = (ev, now) => `<span class="mpl"><i class="fld"></i><b>${FB_W.live
 const mpState = (ev, now) => calledOff(ev) ? esc(offWord(ev)) : fbLive(ev, now) ? mpLive(ev, now) : fbDone(ev, now) ? FB_W.ended : timeTbd(ev) ? '' : mpClk(fbKick(ev));
 const mpN = (n, w) => { const r = n % 100; return fw(w.split('|')[n === 1 ? 0 : n === 2 ? 1 : r > 2 && r < 11 ? 2 : 3], ar(n)); };
 const mpPts = n => mpN(+n || 0, FB_W.ptsW);
-const mpCr = (id, big) => CRESTS_ON && crestSrc(id) ? `<img class="cr" data-t="${esc(id)}"${big ? ' data-b="1"' : ''} alt="">` : '';
+const mpCr = (id, big) => CRESTS_ON && (CRESTS[id] || archWant('index.json'), crestSrc(id)) ? `<img class="cr" data-t="${esc(id)}"${big ? ' data-b="1"' : ''} alt="">` : '';
 const mpBadge = id => { const g = fbGames().find(ev => String(ev.idLeague) === String(id) && /^https:\/\/[a-z0-9.-]+\.thesportsdb\.com\/[^"<>\s]+$/i.test(ev.strLeagueBadge || '')); return g ? `<img class="cr" src="${esc(g.strLeagueBadge)}/small" alt="" onerror="this.remove()">` : ''; };
 function mpTm(ev, side, now){
 const o = side === 'Home' ? 'Away' : 'Home', id = String(ev['id' + side + 'Team']), n = nbName(fbNm(ev, side)), c = mpCr(id), done = fbDone(ev, now);

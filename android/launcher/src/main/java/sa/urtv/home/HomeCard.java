@@ -284,6 +284,17 @@ final class HomeCard {
         for (View v : new View[] {target, market}) if (v != null) v.setOnLongClickListener(x -> { live.hold(x); return true; });
     }
 
+    /**
+     * R-1160: which card has the focus now, said to the page again. The focus target takes the focus as it is made, before its page is there (a page let go
+     * behind another screen, a changed choice): what its listener said then went to an empty page, and the card stood in the focus with no sign of it.
+     */
+    private void sayFocus() {
+        if (web == null || loading || football || hero != null) return;
+        String k = null;
+        for (View t : targets()) if (t.hasFocus()) k = kindOf(t);
+        web.evaluateJavascript("typeof setLiveFocus==='function'&&setLiveFocus(" + (k != null) + ",'" + (k == null ? "tasks" : k) + "')", null);
+    }
+
     private void placeSpots() { if (web != null) for (Spot s : spots) place(s.view, s.at, "liveRect('" + s.kind + "')"); }
 
     /** the card under that focus target is in the hand; false: it is no card, or there is nothing to change places with */
@@ -441,6 +452,7 @@ final class HomeCard {
         if (hero != null) { hero.front(true); if (!loading) { hero.ask(0); askYoung(); } }
         if (web != null && !loading) { idle.removeCallbacks(kickPull); idle.postDelayed(kickPull, 5_000); }
         if (web != null) resumeWeb();
+        sayFocus();
         final int gen = ++refreshGen;
         new Thread(new Runnable() {
             @Override public void run() {
@@ -819,8 +831,10 @@ final class HomeCard {
                     for (long ms : new long[] {1500, 4000, 9000, 20_000}) v.postDelayed(() -> { if (footballFocus != null && v == web) { footballFocus.fit(); if (ms == 20_000) v.postDelayed(() -> { if (footballFocus != null && v == web && resumed) footballFocus.late(); }, 1000); } }, ms);   // the games and the table come after it: the cards with them
                     return;
                 }
-                if (hero != null) { young = 0; askYoung(); return; }
+                if (hero != null) { if (stocks) MarketFile.warm(activity); young = 0; askYoung(); return; }
                 if (couch && turn > 0) v.evaluateJavascript("typeof couchTurn==='function'&&couchTurn(" + turn + ")", null);   // the turn moved while the page was coming
+                sayFocus();
+                if (stocks) MarketFile.warm(activity);   // R-1163
                 v.postDelayed(HomeCard.this::placeSpots, 300);
                 v.postDelayed(HomeCard.this::placeSpots, 2500);
                 if (target == null && market == null) return;
