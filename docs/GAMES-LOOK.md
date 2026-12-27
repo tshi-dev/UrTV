@@ -49,8 +49,13 @@ A switch beside the page's title: ▲ from the games reaches it, it is never the
 - After each round the whole list with what everyone won, the leader large beside it.
 
 ## «خلية الحروف» (`LetterHiveActivity`)
-- Cells of paper with a dark letter, the two teams' colours on their sides of the board; the focus is saffron with a white ring, the winning chain has the ring too. A team in turn is in its own colour beside the board; the other is dark with its colour as a line.
-- The question stands between the teams as in every question game; the team chosen on «من جاوب؟» is lit.
+- The whole screen is the hive (the owner's drawing, R-1175 to R-1181): blue cells right and left are team 1's sides, red ones above and below team 2's, the 25 letters in the middle. Every cell has a soft edge of its own colour and the dark between it and the next. English is the mirror.
+- **Drawn cheaply**: the outer cells and the band go once into one picture (`outer`, 16 bits a pixel, about 4 MB at 1080p; its colours are ones such a picture holds); the letters are one view (`HexBoard`) that is painted only when a key moves the focus. People stand still: nothing is painted at rest.
+- A team's card stands on its side: name, number, a few words, two people (three with phones). Whose turn it is is taller, under a saffron tag: «دوركم» or the seconds, red in the last five.
+- **The question**: the letter's cell on top of the card, under it the choices or the answer, a line on a dark plate, the buttons. These places never change from step to step; the hive is dark behind them.
+- **The end**: every cell goes dark in its own colour, the chain is bright, each cell in a white edge of its own, over a light that is blurred once into a small picture. The winner's card is large at its side with the one button under it; nothing stands over the board. OK is another round, Back the games.
+- A cell that is won turns to its team's colour in 600 ms, once; at once on a weak TV, in the light mode or with animations off.
+- The setup and the pause stand on the same hive, dark (`ownGround`). The simple look: the same places without the band and the people.
 
 ## «بدون كلام» (`CharadesActivity`)
 - Between the teams: what the actor does on a card, how many are right on saffron and the seconds beside it, large enough for whoever acts. A word stands on saffron only while the rules show it (`CharadesGame.wordVisible`); the cover is paper and says who must not look.

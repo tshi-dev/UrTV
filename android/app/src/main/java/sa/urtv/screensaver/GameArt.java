@@ -174,7 +174,7 @@ final class GameArt {
         while (bytes > room && kept.size() > 1 && it.hasNext()) { Bitmap old = it.next().getValue(); if (old == b) continue; bytes -= old.getByteCount(); it.remove(); }
         return b;
     }
-    private static Bitmap blank(int w, int h, boolean clear) {
+    static Bitmap blank(int w, int h, boolean clear) {
         try { return Bitmap.createBitmap(Math.max(1, w), Math.max(1, h), clear ? Bitmap.Config.ARGB_8888 : Bitmap.Config.RGB_565); }
         catch (OutOfMemoryError e) { return null; }   // a TV with no room left shows the plain screen, never a crash
     }
