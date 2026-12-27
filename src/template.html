@@ -902,7 +902,7 @@ if(/[#&](widget|pageglass)=1(&|$)/.test(location.hash)) document.documentElement
   html.nt body{--sand:#C9C1B4;--dim:#B8B0A3;--gold:#C9C1B4;--gold-2:#C9C1B4;--gold-3:#C9C1B4;--gold-hi:#C9C1B4;--gold-rgb:201,193,180;--hink:#C9C1B4;--hsub:#B8B0A3;--hacc:#C9C1B4;--haccrgb:201,193,180}
   html.nt.hero .week li.hf,html.nt.hero .week.cfalb > .hd{color:#C9C1B4!important}
   html.nt body .clock,html.nt body .clock .d,html.nt body .m span:not(.delta),html.nt body .subline,html.nt body .subline span,html.nt body #wx-temp,html.nt body .quote,html.nt body .quote .qt,html.nt body .src,html.nt body .big,html.nt body .big .num,html.nt body #prayer-count .sub,html.nt body #prayer-count b{color:#C9C1B4}
-  html.nt[class*="sd-"] .clock,html.nt .sd-line,html.nt .sd-line .n,html.nt .sd-line .n b,html.nt .sd-big-d,html.nt .sd-fdate,html.nt .sd-ay,html.nt .sd-dl .p,html.nt .sd-dl .p i,html.nt .sd-dl .p.next b,html.nt .sd-dl .p.next i,html.nt .sd-dl .left,
+  html.nt[class*="sd-"] .clock,html.nt .sd-line,html.nt .sd-line .n,html.nt .sd-line .n b,html.nt .sd-big-d,html.nt .sd-fdate,html.nt .sd-ay,html.nt .sd-dl .p,html.nt .sd-dl .p i,html.nt .sd-dl .p.next b,html.nt .sd-dl .p.next i,html.nt .sd-dl .til,
   html.nt .sd-bar,html.nt .sd-bar .c b,html.nt .sd-bar .one .k,html.nt .sd-bar .one .r,html.nt .sd-wx,html.nt .sd-wx span{color:#C9C1B4}
   html.nt .sd-bar .c.past b,html.nt .sd-bar .c.past i{color:#B8B0A3}html.nt .sd-bar .c.next{background:#C9C1B4}html.nt .sd-bar .c.next b{color:#1A1409}
   .dimmer{position:fixed;top:0;right:0;bottom:0;left:0;background:#000;opacity:0;pointer-events:none;z-index:30;transition:opacity 6s linear}
@@ -1210,7 +1210,8 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
   /* ===== 4.4 the screensaver's designs (#design=; the owner approved them: docs/mockups/saver-designs): «معلومات» (info, the default: the page as it
      always was), «نظيفة» (clean: the clock and the day only), «ساعة كبيرة» (big), «لوحة» (frame: the photo as a framed picture), «خط اليوم» (dayline);
      with any of them a centred bar (#bar=) and the weather's place (#wx=). Sizes in vh: the same place on every screen. ===== */
-  html.sd-clean .top,html.sd-clean .week,html.sd-clean .bottom,html.sd-clean .top-veil,html.sd-clean .veil,html.sd-clean .grain,html.sd-clean .subline,html.sd-clean .ystrip,html.sd-clean #credit{display:none!important}
+  /* the page's own rows are away in every design but «معلومات» */
+  html.sd-bare .top,html.sd-bare .week,html.sd-bare .bottom,html.sd-bare .top-veil,html.sd-bare .veil,html.sd-bare .grain,html.sd-bare .subline,html.sd-bare .ystrip,html.sd-bare #credit{display:none!important}
   html.sd-clean .clockwrap{position:fixed;left:0;right:0;top:20.4vh;display:flex;justify-content:center;z-index:6;margin:0;padding:0}
   html.sd-clean .clock{font-family:'ThmanyahDisplay','Thmanyah',sans-serif;font-weight:700;font-size:35.6vh;line-height:.9;direction:ltr;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.28)}
   html.sd-clean .clock .ampm{display:none}
@@ -1245,7 +1246,6 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
   .sd-fg{position:fixed;z-index:6;background:0 0/100% 100% no-repeat;pointer-events:none}
   html.sd-still .photo{transform:none!important;animation:none!important}
 
-  html.sd-big .top,html.sd-big .week,html.sd-big .bottom,html.sd-big .subline,html.sd-big .ystrip,html.sd-big .veil,html.sd-big .grain,html.sd-big .top-veil,html.sd-big #credit{display:none!important}
   html.sd-big .clockwrap{position:fixed;top:4vh;right:0;left:0;display:flex;justify-content:center;z-index:6;margin:0}
   html.sd-big .clock{font-family:'Thmanyah',sans-serif;font-weight:400;font-size:62vh;line-height:.86;direction:ltr;color:#fff;text-shadow:0 2px 30px rgba(0,0,0,.25)}
   html.sd-big .clock .ampm{display:none}
@@ -1260,7 +1260,7 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
   html.sd-dk2.sd-big .sd-big-d,html.sd-dk2 .sd-ay{color:#17282b;text-shadow:none}
   html.sd-dk2 .sd-ay .o{color:#8A661F}
   /* «لوحة»: the photo in a frame on a wall; the clock, the day and the ayah on the wall beside it. After Maghrib the wall is dark. */
-  html.sd-frame .top,html.sd-frame .week,html.sd-frame .bottom,html.sd-frame .subline,html.sd-frame .ystrip,html.sd-frame .veil,html.sd-frame .grain,html.sd-frame .top-veil,html.sd-frame #credit,html.sd-frame .bottom-veil{display:none!important}
+  html.sd-frame .bottom-veil{display:none!important}
   html.sd-frame body{background:radial-gradient(ellipse at 40% 30%,#EFE8DB,#D8CFBF)!important}
   html.sd-frame.sd-eve body{background:radial-gradient(ellipse at 40% 30%,#2A2620,#171410)!important}
   html.sd-frame .photo,html.sd-frame .photo-was{top:19vh!important;bottom:auto!important;right:auto!important;left:15.4vh!important;width:98vh!important;height:62vh!important;transform:none!important;animation:none!important}
@@ -1278,7 +1278,6 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
   html.sd-eve.sd-frame .clock,html.sd-eve.sd-frame .clock *,html.sd-eve .sd-fdate,html.sd-eve.sd-frame .sd-ay{color:#E9E1D2!important}
   html.sd-eve.sd-frame .sd-ay .o{color:#E0BA74!important}
   /* «خط اليوم»: the sun's own way over the photo, the prayers on it */
-  html.sd-day .week,html.sd-day .bottom,html.sd-day .subline,html.sd-day .veil,html.sd-day .grain,html.sd-day .top-veil,html.sd-day .top,html.sd-day .ystrip,html.sd-day #credit{display:none!important}
   html.sd-day .clockwrap{position:fixed;left:0;right:0;top:33vh;display:flex;justify-content:center;z-index:7;margin:0}
   html.sd-day .clock{font-family:'ThmanyahDisplay','Thmanyah',sans-serif;font-weight:700;font-size:24vh;line-height:1;direction:ltr;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.3)}
   html.sd-day .clock .ampm{display:none}
@@ -6330,6 +6329,7 @@ function designInit(){
   if(CONFIG.widget) return;
   const H = document.documentElement, d = CONFIG.design;
   H.classList.add('sd-' + (d === 'dayline' ? 'day' : d));
+  if(d !== 'info') H.classList.add('sd-bare');
   const wx = CONFIG.wxAt === 'auto' ? (d === 'info' ? 'usual-page' : 'off') : CONFIG.wxAt;
   if(wx === 'usual' && d !== 'info') H.classList.add('sd-wx-usual');
   if(wx === 'off' && d === 'info') H.classList.add('sd-wx-off');
