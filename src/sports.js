@@ -1120,6 +1120,8 @@ function fsTable(n, lg){
   const cr = CRESTS_ON && seen.some(i => crestSrc(T.rows[i].id)), me = T.rows[mi];
   FS.say.tb = [FS_W.table, T.id !== lg ? lgName(T.id) : '', me ? fw(FS_W.rank, clubNm(me.ar, me.n, me.id), ar(mi + 1), mpPts(me.pts)) : ''].filter(Boolean).join(SEP);
   FS.open.tb = 'league:' + T.id;
+  const ix = ARCH_C[archUrl('index.json')];   // R-1210: a club none of the kept games shows has its crest's address there; asked for once, and the table is drawn again when it came
+  if(CRESTS_ON && seen.some(i => !crestSrc(T.rows[i].id)) && (!ix || !ix.j && !ix.p && Date.now() - ix.at >= 15 * 60000)) archLoad('index.json').then(j => j && fsRender());
   if(!T.rows.length){ FS.say.tb = [FS_W.table, lgName(T.id), FB_W.noTable].join(SEP); return `<h3>${FS_W.table}<span>${esc(lgName(T.id))}</span></h3><div class="fsn">${FB_W.noTable}</div>`; }
   return `<h3>${FS_W.table}${T.id !== lg ? `<span>${esc(lgName(T.id))}</span>` : ''}</h3>` + seen.map(i => { const r = T.rows[i], c = cr && crestSrc(r.id);
     return `<div class="fsw${i === mi ? ' me' : ''}${cr ? '' : ' nc'}"><i>${ar(i + 1)}</i>${!cr ? '' : c ? `<img class="cr" data-t="${esc(r.id)}" alt="">` : '<i></i>'}<span class="nm">${esc(nbName(clubNm(r.ar, r.n, r.id)))}</span><span>${ar(r.pts)}</span></div>`; }).join('');

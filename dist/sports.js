@@ -1,4 +1,4 @@
-const SP_STAMP = 'SPORTS_BUILD:20261227132024:';
+const SP_STAMP = 'SPORTS_BUILD:20261227151429:';
 const SP_COL = {'136013':['#1E4FA1','#FFFFFF'], '136022':['#F7C600','#1B3A8A'], '136018':['#F2C200','#111111'], '137721':['#0A7A3A','#FFFFFF'],
 '136020':['#FFFFFF','#1A1A1A'], '136017':['#0B8A3E','#D4232B'], '136015':['#C8102E','#F2C200'], '136011':['#1D6B3A','#FFFFFF'], '136012':['#F2C200','#2B5BA8'],
 '139080':['#F2C200','#0A7A3A'], '147445':['#111111','#E2001A'], '136014':['#F28C00','#1A1A1A'], '137852':['#E30613','#111111'], '136200':['#E30613','#FFFFFF'],
@@ -1004,6 +1004,8 @@ if(mi >= n) seen.splice(n - 1, 1, mi);
 const cr = CRESTS_ON && seen.some(i => crestSrc(T.rows[i].id)), me = T.rows[mi];
 FS.say.tb = [FS_W.table, T.id !== lg ? lgName(T.id) : '', me ? fw(FS_W.rank, clubNm(me.ar, me.n, me.id), ar(mi + 1), mpPts(me.pts)) : ''].filter(Boolean).join(SEP);
 FS.open.tb = 'league:' + T.id;
+const ix = ARCH_C[archUrl('index.json')];
+if(CRESTS_ON && seen.some(i => !crestSrc(T.rows[i].id)) && (!ix || !ix.j && !ix.p && Date.now() - ix.at >= 15 * 60000)) archLoad('index.json').then(j => j && fsRender());
 if(!T.rows.length){ FS.say.tb = [FS_W.table, lgName(T.id), FB_W.noTable].join(SEP); return `<h3>${FS_W.table}<span>${esc(lgName(T.id))}</span></h3><div class="fsn">${FB_W.noTable}</div>`; }
 return `<h3>${FS_W.table}${T.id !== lg ? `<span>${esc(lgName(T.id))}</span>` : ''}</h3>` + seen.map(i => { const r = T.rows[i], c = cr && crestSrc(r.id);
 return `<div class="fsw${i === mi ? ' me' : ''}${cr ? '' : ' nc'}"><i>${ar(i + 1)}</i>${!cr ? '' : c ? `<img class="cr" data-t="${esc(r.id)}" alt="">` : '<i></i>'}<span class="nm">${esc(nbName(clubNm(r.ar, r.n, r.id)))}</span><span>${ar(r.pts)}</span></div>`; }).join('');

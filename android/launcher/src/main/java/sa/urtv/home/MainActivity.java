@@ -2760,6 +2760,7 @@ public class MainActivity extends Activity {
             lastFocusedId = v.getId();
             optionsHint(inDock);
             if (inDock) {
+                cardsLeadTo(v);
                 nameCard = v;
                 if ((dbg & DebugFlags.TITLE) == 0) {
                     nameSet(app.label);
@@ -2794,6 +2795,7 @@ public class MainActivity extends Activity {
                 .withEndAction(() -> { v.animate().setUpdateListener(null); ring.show(v.hasFocus() ? 1f : 0f); if (has) placeName(); }).start();
         if (!has) return;
         lastFocusedId = v.getId();
+        cardsLeadTo(v);
         nameCard = v;
         fadeGlow(1f);   // the scene as it is: only the grid of apps dims it
         glideTo(0);
@@ -2811,7 +2813,13 @@ public class MainActivity extends Activity {
 
     /** Explicit D-pad targets: one row per press, ends of rows and of the top bar don't wrap. */
     private int dbgFocus;
-    private int lastPillId = View.NO_ID;
+    private int lastPillId = View.NO_ID, lastTileId = View.NO_ID;
+    /** R-1209: a favourite has the focus: ▼ from the home's cards comes back to it */
+    private void cardsLeadTo(View tile) {
+        if (!dockCards.contains(tile)) return;
+        lastTileId = tile.getId();
+        if (homeCard != null) for (View card : homeCard.targets()) for (View c : dockCards) if (card.getNextFocusDownId() == c.getId()) { card.setNextFocusDownId(lastTileId); break; }
+    }
     /**
      * 4.4 beta 4 (the emulator's «reach» round 12: after Home the focus stood on «الجوال», three buttons from «مركز التحكم»): before the apps
      * came, the top row's first button took the window's first focus and was kept as «the last place»; until the person presses a key after
@@ -2855,13 +2863,15 @@ public class MainActivity extends Activity {
         if (couch != null && nudge != null && nudge.getVisibility() == View.VISIBLE) for (View v : new View[] {nudgeCard, nudgeLater}) if (v.getVisibility() == View.VISIBLE) targets.add(v);   // «كنبة»: the notice is the row's last card
         if (couch != null) for (View v : new View[] {nudgeCard, nudgeLater}) if (v != null && !targets.contains(v)) HomeCard.pointNowhere(v);   // hidden: it leads nowhere (Android 8.0 follows a hidden view's own arrows for ever)
         View card = targets.isEmpty() ? null : targets.get(0);
-        int dockId = d > 0 ? dockCards.get(Math.min(d - 1, d / 2)).getId() : View.NO_ID;
+        View tile = d > 0 ? dockCards.get(Math.min(d - 1, d / 2)) : null;
+        for (View c : dockCards) if (c.getId() == lastTileId) tile = c;   // R-1209: ▼ goes back to the favourite the person was on; the middle one can stand off the screen
+        int dockId = tile != null ? tile.getId() : View.NO_ID;
         // «الملعب» (FootballFocus): at the start side what is live over the table, the team's game at the end side with «اختر فريقك» in it while no team is chosen
         View fMt = homeCard == null ? null : homeCard.footballTarget(FootballFocus.MT);
         if (fMt != null) {
             View fLv = homeCard.footballTarget(FootballFocus.LV), fTb = homeCard.footballTarget(FootballFocus.TB), fPk = homeCard.footballTarget(FootballFocus.PK);
             View up = upPill(), side = fLv != null ? fLv : fTb != null ? fTb : fMt, low = fTb != null ? fTb : side;
-            View dock = dockId != View.NO_ID ? dockCards.get(Math.min(d - 1, d / 2)) : null;
+            View dock = tile;
             sportArrows(fMt, side, fMt, up, fPk != null ? fPk : dock);
             sportArrows(fPk, low, fPk, fMt, dock);
             sportArrows(fLv, fLv, fMt, up, fTb != null ? fTb : dock);
