@@ -51,9 +51,7 @@ def named(table, key, where):
 
 def build(g, out):
     items = load(f"{g}/data/quiz.json")
-    legacy = load(os.path.join(os.path.dirname(__file__), "live_quiz_fixes.json"))
-    existing = {item["id"] for item in items}
-    bank = compact(items + [item for item in legacy if item["id"] not in existing], tags=True)
+    bank = compact(items, tags=True)
     ids = [x["i"] for x in bank]
     by = collections.defaultdict(lambda: [0, 0, 0]); kids = collections.Counter(); tp = collections.defaultdict(collections.Counter)
     for x in bank:

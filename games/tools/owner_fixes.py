@@ -56,7 +56,7 @@ ODD_ONE_ADD = {   # so each topic keeps its 20 words (games/check_words.py)
     "farm": [("جاموس", "buffalo", 3), ("تيس", "billy goat", 3)]}
 CHARADE_GROUPS = dict.fromkeys(("حرباء", "سحلية", "ضب", "فأر", "ضفدع"), "wild")
 ODD_ONE_REPLACE = {
-    'sea': {'تمساح': ('شفنين', 'ray'), 'ضفدع': ('إسفنج بحري', 'sea sponge')},
+    'sea': {'تمساح': ('لخمة', 'stingray'), 'ضفدع': ('إسفنج بحري', 'sea sponge')},
     'insects': {'حرباء': ('عثة', 'moth'), 'سحلية': ('نمل أبيض', 'termite'), 'فأر': ('برغوث', 'flea'), 'ضب': ('قملة', 'louse')},
     'weather': {'مظلة': ('مطر', 'rain'), 'معطف': ('ثلج', 'snow'), 'مكيف': ('صقيع', 'frost'), 'جمر': ('برق', 'lightning')},
     'school': {'مدرسة': ('آلة حاسبة', 'calculator'), 'مكتبة': ('قلم تلوين', 'coloured pencil')},
