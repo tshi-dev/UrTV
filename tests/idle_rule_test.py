@@ -30,7 +30,7 @@ check("the never words", 'IDLE_NEVER = "أبداً (التلفزيون أوقف 
 check("the hub lines never say «تبدأ بعد أبداً»", "تبدأ بعد \" + idleLabel()" not in act.replace(act.split("private String idleSummary() {")[1].split("\n    }\n")[0], "")
       and 'if (k == IdleRule.NEVER) return "ما تشتغل: التلفزيون موقّف شاشة التوقف";' in act)
 pick = act.split("private void pickIdle() {")[1].split("\n    }\n")[0]
-st = act.split("private void setIdle(final String minutes) {")[1].split("\n    static final String IDLE_NO_LINK")[0]
+st = act.split("    void setIdle(final String minutes) {")[1].split("\n    static final String IDLE_NO_LINK")[0]
 check("«تغيير» no longer opens the maker's settings (they have no screensaver timer)", "openDreamSettings" not in pick and "openDreamSettings" not in st)
 check("the list always opens; the choice goes to setIdle", "setIdle(offered[i]);" in pick and "final String[] offered = Prefs.idleMinutes(this);" in pick and "canWriteSettings" not in pick)
 check("our own write first where it may, then the home's adb link off the UI thread, then the one line",

@@ -79,7 +79,7 @@ final class RoomChoices {
                 }
                 break;
             case "saver/ayah":
-                out.add(new Choice("تظهر", "آية أو حديث كل يوم، في كل تصميم").now(p.saverAyah()).pic("savers/clean.jpg").page("ayah=1").pick(() -> { p.setSaverAyah(true); a.redraw(); }));
+                out.add(new Choice("تظهر", "آية أو حديث مع الساعة، في كل تصميم").now(p.saverAyah()).pic("savers/clean.jpg").page("ayah=1").pick(() -> { p.setSaverAyah(true); a.redraw(); }));
                 out.add(new Choice("مخفية", "الصورة والوقت بس، بدون آية ولا حديث").now(!p.saverAyah()).pic("savers/noayah.jpg").page("ayah=0").pick(() -> { p.setSaverAyah(false); a.redraw(); }));
                 break;
             case "saver/start":
