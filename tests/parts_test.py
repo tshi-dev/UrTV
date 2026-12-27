@@ -92,7 +92,7 @@ check("the owner: «الوضع البسيط» turns no part off and sets no look
       and '{"couch", "كنبة", "ساعة كبيرة في الوسط", "couch", "cards,matches"}' in parts and 'static final String[] FAV_BARS = {"5",' in prefs)
 check("R-1126: «ابدأ بـ» once in a run of the app, not once in a page of it (Android builds the home again behind it)",
       "private static boolean startAsked;" in main and main.count("startAsked = true;") == 1
-      and main.count("startAsked = false") == 1 and "else { kept.edit().remove(\"at\").apply(); startAsked = false; }" in main)   # the one time: it was not opened after all
+      and main.count("startAsked = false") == 1 and "else { kept.edit().remove(\"askedAt\").apply(); startAsked = false; }" in main)   # the one time: it was not opened after all
 snap = read(ROOT / "android/launcher/src/main/java/sa/urtv/home/ConfigSnapshot.java")
 kept = snap[snap.index("static ConfigSnapshot kept(Context c)"):]
 check("R-1138: the copy kept on disk (a cold start's first draw) never opens «ابدأ بـ»: it is marked old, and only a real answer may ask; the tick's fresh read comes back to the question",
@@ -107,7 +107,7 @@ check("R-1142: left without an answer «ابدأ بـ» waits 12 hours, also whe
       got == want, r.stderr[-400:] or got)
 ask = main[main.index("private void askStart(ConfigSnapshot cfg)"):main.index("private final Map<String, Typeface> fonts")]
 check("R-1142: the time is on disk before the page opens, off the UI thread; a page nobody saw is not counted",
-      'kept.edit().putLong("at", now).commit();' in ask and ask.index(".commit();") < ask.index("launchGuarded(") and ask.index("new Thread(") < ask.index(".commit();")
+      'kept.edit().putLong("askedAt", now).commit();' in ask and ask.index(".commit();") < ask.index("launchGuarded(") and ask.index("new Thread(") < ask.index(".commit();")
       and ask.index("== StartAsk.LATER) return;") < ask.index("startAsked = true;") < ask.index("== StartAsk.NOT) return;"))
 check("once by itself: a new TV with the focus on «كامل» (F147: not on «نظيف»), never during a setup, an updated one as a welcome on «خلّه مثل ما هو»; Back is «خلّه مثل ما هو»; never in kids mode",
       'putExtra("welcome", !fresh)' in main and "if (startAsked || !cfg.real() || cfg.startSeen() || !resumed || cleanShown || Parental.state(this).kids || sa.urtv.home.setup.SetupHook.setupRunning()) return;" in main and '"full".equals(k)) focus = t;' in start

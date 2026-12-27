@@ -7776,7 +7776,7 @@ public class MainActivity extends Activity {
         if (startAsked || !cfg.real() || cfg.startSeen() || !resumed || cleanShown || Parental.state(this).kids || sa.urtv.home.setup.SetupHook.setupRunning()) return;   // F147: never on top of a setup's screens (asked again at the next resume)
         android.content.SharedPreferences kept = getSharedPreferences("start_ask", MODE_PRIVATE);
         long now = System.currentTimeMillis();
-        int may = StartAsk.now(kept.getLong("at", 0), now, android.os.SystemClock.elapsedRealtime());   // R-1142: left unanswered, not again for 12 hours, whoever ended the home meanwhile
+        int may = StartAsk.now(kept.getLong("askedAt", 0), now, android.os.SystemClock.elapsedRealtime());   // R-1142: left unanswered, not again for 12 hours, whoever ended the home meanwhile
         if (may == StartAsk.LATER) return;
         startAsked = true;   // also when it is too early: this run does not open it in the middle of an evening
         if (may == StartAsk.NOT) return;
@@ -7788,10 +7788,10 @@ public class MainActivity extends Activity {
         // it changes the TV's settings, so it is behind the same family lock as the screensaver's settings (with no lock it just opens)
         final Intent page = new Intent().setClassName(SAVER_PKG, SAVER_PKG + ".StartActivity").putExtra("welcome", !fresh);
         new Thread(() -> {
-            kept.edit().putLong("at", now).commit();   // on disk before the page is there: the TV may end the home behind it. Off the UI thread
+            kept.edit().putLong("askedAt", now).commit();   // on disk before the page is there: the TV may end the home behind it. Off the UI thread
             runOnUiThread(() -> {
                 if (this.resumed && !isDestroyed()) launchGuarded(ParentalPolicy.PILL_SAVER_SETTINGS, page, "ابدأ من جديد");
-                else { kept.edit().remove("at").apply(); startAsked = false; }   // another app came first, or this page was built again: nobody saw it, so it is not counted
+                else { kept.edit().remove("askedAt").apply(); startAsked = false; }   // another app came first, or this page was built again: nobody saw it, so it is not counted
             });
         }, "start-ask").start();
     }
