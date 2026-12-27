@@ -5,6 +5,11 @@ import s23_evening as e
 from s26_new import own
 
 
+def press(k, rest):
+    key(k)
+    time.sleep(rest)
+
+
 def look(name, secs=0):
     if secs:
         time.sleep(secs)
@@ -28,29 +33,32 @@ def run():
     look("doors", 9)
     for room in ("home", "saver"):
         if room == "saver":
-            key(toward, 2)
+            press(toward, 2)
         t = time.time()
-        key("DPAD_CENTER", 1)
+        press("DPAD_CENTER", 1)
         look(f"{room}-1")
         result(f"27 {room}: the room opens", "INFO", f"{time.time() - t:.1f} s with the picture")
         for i in range(2, 7):
-            key("DPAD_DOWN", 4 if room == "saver" else 2)
+            press("DPAD_DOWN", 4 if room == "saver" else 2)
             look(f"{room}-{i}")
         for _ in range(5):
-            key("DPAD_UP", 1)
-        key(toward, 2)
+            press("DPAD_UP", 1)
+        press(toward, 2)
         look(f"{room}-strip")
-        key(toward, 8 if room == "saver" else 3)
+        press(toward, 8 if room == "saver" else 3)
         look(f"{room}-strip-next")
         for _ in range(12):
-            key(toward, 1)
+            press(toward, 1)
         look(f"{room}-strip-end")
-        key("DPAD_CENTER", 3)
+        press("DPAD_CENTER", 3)
         look(f"{room}-more")
-        key("BACK", 2)
-        key("BACK", 2)
-        key("BACK", 2)
+        for _ in range(12):
+            press("DPAD_DOWN", 0.3)
+        look(f"{room}-more-last", 1)
+        press("BACK", 2)
+        press("BACK", 2)
+        press("BACK", 2)
         look(f"{room}-back-at-the-doors")
-    key("BACK", 3)
+    press("BACK", 3)
     look("back-in-the-settings")
     result("27 memory", "INFO", f"{pss(SAVER)} MB")
