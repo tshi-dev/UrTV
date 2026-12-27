@@ -173,7 +173,7 @@ jobs:
           script: python3 tester/auto/ci/matrix/run.py
       - name: How the machine itself did
         if: always()
-        run: sudo dmesg -T | grep -iE 'segfault|oom|killed|trap|general protection|qemu' | tail -20; free -m; ls -la /tmp/android-runner 2>/dev/null | head
+        run: sudo dmesg -T | grep -iE 'segfault|oom|killed|trap|general protection|qemu' | tail -20; free -m; ls -laR /tmp/android-runner 2>/dev/null | head -40; mkdir -p matrix-out/host; cp -r /tmp/android-runner/emu-crash* matrix-out/host/ 2>/dev/null; true
       - name: The table
         if: always()
         run: cat matrix-out/summary.md >> "$GITHUB_STEP_SUMMARY" || echo "no report"

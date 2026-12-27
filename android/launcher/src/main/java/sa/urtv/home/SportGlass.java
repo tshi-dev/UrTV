@@ -117,14 +117,22 @@ final class SportGlass extends View {
 
     @Override protected void onDetachedFromWindow() { asked++; if (turning != null) turning.cancel(); super.onDetachedFromWindow(); }
 
+    /** only this test round */
+    static int trial() {
+        try { return Integer.parseInt((String) Class.forName("android.os.SystemProperties").getMethod("get", String.class, String.class).invoke(null, "debug.urtv.v", "0")); } catch (Exception e) { return 0; }
+    }
+
     @Override protected void onDraw(Canvas c) {
         int w = getWidth(), h = getHeight();
         if (h == 0 || cards.length == 0) return;
+        int v = trial();
+        if (v == 1) return;
         if (shade.getShader() == null) {
             int k = lightWas ? 0xF4F3F1 : 0x0C0A0E;
             shade.setShader(new LinearGradient(0, 0, 0, h, new int[] {0x6B000000 | k, 0x1F000000 | k, 0x1F000000 | k, k}, new float[] {0, 0.45f, 0.76f, 1}, Shader.TileMode.CLAMP));
         }
-        c.drawRect(0, 0, w, h, shade);
+        if (v != 3) c.drawRect(0, 0, w, h, shade);
+        if (v == 2) return;
         for (ControlGlass g : was) g.draw(c);
         for (ControlGlass g : now) g.draw(c);
     }
