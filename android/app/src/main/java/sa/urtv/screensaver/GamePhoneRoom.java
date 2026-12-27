@@ -283,6 +283,8 @@ final class GamePhoneRoom implements PhoneRoom {
         long heard = Long.MAX_VALUE; for (Seat s : seats) if (!s.left && !s.inbox.isEmpty()) heard = Math.min(heard, s.heardAt);
         return clock.getAsLong() - heard < wait && repliedCount() < active() ? -1 : best;
     }
+    /** somebody pressed and firstReplied() still waits for an earlier press on its way: the time that is up waits for it too */
+    synchronized boolean pressed() { return wait > 0 && repliedCount() > 0; }
     /** the id of the card `seat` shows now (a test and the TV's own bookkeeping) */
     synchronized int stateIdOf(int seat) { return seats.get(seat).cardId; }
     synchronized int stateId(int seat) { return seats.get(seat).cardId; }

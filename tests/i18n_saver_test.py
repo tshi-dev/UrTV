@@ -51,7 +51,7 @@ check("Words.of: the text itself unless «اللغة» is English (the table is 
 check("Words.city and Words.display: the saved name and Cities.display as before unless English",
       "if (!S.en()) return saved[0];" in words and "if (!S.en()) return Cities.display(row);" in words)
 check("conv: «اللغة» first, then the digits as before",
-      "private static String conv(String s) { s = Words.of(s); return DigitsText.convert(s, latinDigits); }" in st)
+      "\n    static String conv(String s) { s = Words.of(s); return DigitsText.convert(s, latinDigits); }" in st)
 dlg = src("WordsBuilder.java")
 check("the dialogs: title, message, buttons and lists through Words.of (Dlg), but a list of choices in their own words (own())",
       all(f"@Override public AlertDialog.Builder {m}(" in dlg for m in ("setTitle", "setMessage", "setPositiveButton", "setNegativeButton",
@@ -99,12 +99,16 @@ check(f"the patterns ({len(pats_l)}) are the entries with a value (%s), and only
 
 # ---- 2. every text in English, on a JVM
 SOURCES = ["SettingsActivity.java", "SettingsHub.java", "Prefs.java", "OnOff.java", "PrayerMethod.java", "PhotoInterval.java", "ClockSetting.java",
-           "QuoteEvery.java", "VerseKind.java", "HomeExit.java", "GlassStyle.java", "Location.java", "Updater.java", "CountdownText.java", "PrayerAdj.java", "PhotoPacksActivity.java", "Sources.java"]
+           "QuoteEvery.java", "VerseKind.java", "HomeExit.java", "GlassStyle.java", "Location.java", "Updater.java", "CountdownText.java", "PrayerAdj.java", "PhotoPacksActivity.java", "Sources.java",
+           "ScreenPage.java", "RoomChoices.java", "ScreenRooms.java", "ScreenSketch.java"]
 # what is not a word of a screen: a club or a city (data, which has its own English), the bilingual title of «اللغة», a pattern of the code
 NOT_WORDS = {"الهلال", "المنتخب السعودي", "الرياض", "العربية, English", "اللغة, Language", "Language, اللغة", "[\\s,،]+", "العربية", "منطقة"}
 
 # the search's alias words (SettingsHub.ALIASES) are typed by people, never shown
 NOT_WORDS |= {w for w in re.findall(r'\{"([^"]+)", "[^"]+"\}', src("SettingsHub.java")[src("SettingsHub.java").index("ALIASES = {"):]) if AR.search(w)}
+
+# the names some rows had before 4.4 (SettingsHub.OLD_ROWS) come in with a link, never shown
+NOT_WORDS |= set(re.findall(r'\{"([^"]+)", "[^"]+"\}', src("SettingsHub.java").split("OLD_ROWS = {")[1].split("};")[0]))
 
 
 def literals(name):

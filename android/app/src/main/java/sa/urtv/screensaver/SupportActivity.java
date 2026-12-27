@@ -127,7 +127,7 @@ public class SupportActivity extends Activity {
     private void say(String s) { if (note != null) note.setText(s); }
 
     private void thanks() {
-        h.removeCallbacks(tick); fresh(); note = null;
+        h.removeCallbacks(tick); if (typed != null) { keyboard(false); typed = null; } fresh(); note = null;
         final View light = page.put(new Light(this), 0, 0, 1920, 1080);
         shade(0x4D070912);
         page.put(words(S.t("نوّرتنا"), 170, 0xFFFFFFFF, display, Gravity.START), 130, 290, 800, 232);

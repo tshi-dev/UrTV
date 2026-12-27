@@ -42,10 +42,10 @@ for key, err, setter in (("versekind", "error: versekind is one of both verse ha
                          ("backexit", "error: backexit is one of press hold three", "if (backExit != null) p.setHomeExit(backExit);")):
     check(f"receiver: {key} is checked before anything is saved", err in receiver and setter in receiver and receiver.index(err) < receiver.index(setter))
 check("`saver.sh show` says all three", '+ "\\nversekind: " + p.verseKind() + "\\nseconds: " + (p.seconds() ? "on" : "off") + "\\nbackexit: " + p.homeExit()' in receiver)
-check("rows: «الآية والحديث» under «تبديل الآية والحديث» (only while the verse card is chosen), «إظهار الثواني» after «نظام الساعة», "
+check("rows: «الآية والحديث» under «تبديل الآية والحديث» (only while the verse card or the screensaver's ayah is shown), «إظهار الثواني» after «نظام الساعة», "
       "«الخروج من تلفزيونك» after «الرجوع يفتح شاشة التوقف»",
       render.index('row("تبديل الآية والحديث"') < render.index('row("الآية والحديث"') < render.index('header("الشاشة الرئيسية (تلفزيونك)")')
-      and render.count('if ("verse".equals(prefs.panel()) || "verse".equals(prefs.panel2()) || prefs.homePanels().contains("verse"))') == 2
+      and render.count('if (prefs.saverAyah() || "verse".equals(prefs.panel()) || "verse".equals(prefs.panel2()) || prefs.homePanels().contains("verse"))') == 2
       and render.index('row("نظام الساعة"') < render.index('row("إظهار الثواني"')
       and render.index('row("الرجوع يفتح شاشة التوقف"') < render.index('row("الخروج من تلفزيونك"'))
 check("the pickers save like the agent's commands", "prefs.setVerseKind(VerseKind.fromChoice(i)); d.dismiss(); render();" in st

@@ -42,6 +42,8 @@ try {
     const both = await Promise.all([1, 2, 3, 4, 5].map(() => one.api('/api/state?c=4321&t=' + j.t + '&l=ar')).concat(two.api('/api/state?c=4321&t=' + j2.t + '&l=en')));
     check('six questions at once: each has its own answer', both.every((r) => r.ok), both.map((r) => r.ok));
     check('nothing else of the TV is there', (await one.api('/api/settings')).e === 'route' && (await one.api('/')).e === 'route' && (await one.api('/api/key', { k: 'home' })).e === 'route');
+    const sizes = []; for (let n = 0; n < 90; n++) { await sleep(70); sizes.push(await one.api('/api/hello?x=' + 'a'.repeat(n)).then((r) => r.ok, () => false)); }   // R-1214: past 125 bytes a frame says its length in another way
+    check('an envelope of any size passes, also one of exactly 127 bytes', sizes.every((x) => x === true), sizes.map((x, i) => x ? '' : i).join(' '));
     await sleep(1100);
     const many = await Promise.all(Array.from({ length: 40 }, () => two.api('/api/hello')));
     check('a phone that asks too fast is told so', many.some((r) => r.e === 'rate') && many.some((r) => r.ok));

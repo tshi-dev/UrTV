@@ -60,6 +60,7 @@ import java.util.Locale;
  * months = default («أكتوبر») or levant («تشرين الأول»), the Gregorian month's names on both screens.
  * occasion, nightdim, taskspill = on (the default, as always) or off: «المناسبة القادمة» at the bottom middle of the screensaver (the
  * countdown to Ramadan and the feasts), «تعتيم الليل» (the screensaver darker at night), the «المهام» button on the home screen.
+ * ayah = on (the default) or off: «إظهار الآية والحديث», the ayah's and the hadith's area in the screensaver's designs (#ayah=0 when off).
  * nightpics = on or off (the default): «صور ليلية» (NightPics), dark pictures and soft words on the home and the screensaver from Isha to Fajr, in place of nightdim.
  * backtwice = on or off (the default): «رجوع مرتين يفتح شاشة التوقف», Back twice within a second on our home starts the screensaver
  * backsaver = on or off (the default): «الرجوع يفتح شاشة التوقف», Back on our home starts the screensaver; the home follows it when it
@@ -282,8 +283,9 @@ public class SaverReceiver extends BroadcastReceiver {
         if (kickoffOn != null && !kickoffOn.matches("on|off|silent|whistle")) return "error: kickoff is one of on off silent whistle";
         for (String[] x : new String[][] {{"kickoffgoal", kickoffGoal}, {"kickoffend", kickoffEnd}, {"kickoffover", kickoffOver}})
             if (x[1] != null && !"on".equals(x[1]) && !"off".equals(x[1])) return "error: " + x[0] + " is one of on off";
+        String ayah = i.getStringExtra("ayah");
         String backSaver = i.getStringExtra("backsaver"), backTwice = i.getStringExtra("backtwice"), fbHide = i.getStringExtra("fbhide"), dateNum = i.getStringExtra("datenum"), searchPill = i.getStringExtra("searchpill"), hijriLine = i.getStringExtra("hijriline");
-        for (String[] x : new String[][] {{"occasion", occasion}, {"nightdim", nightDim}, {"nightpics", nightPics}, {"taskspill", tasksPill}, {"backsaver", backSaver}, {"backtwice", backTwice}, {"fbhide", fbHide}, {"datenum", dateNum}, {"searchpill", searchPill}, {"hijriline", hijriLine}})
+        for (String[] x : new String[][] {{"occasion", occasion}, {"ayah", ayah}, {"nightdim", nightDim}, {"nightpics", nightPics}, {"taskspill", tasksPill}, {"backsaver", backSaver}, {"backtwice", backTwice}, {"fbhide", fbHide}, {"datenum", dateNum}, {"searchpill", searchPill}, {"hijriline", hijriLine}})
             if (x[1] != null && !"on".equals(x[1]) && !"off".equals(x[1])) return "error: " + x[0] + " is one of on off";
         String verse = i.getStringExtra("verse");
         if (verse != null && !QuoteEvery.valid(verse)) return "error: verse is one of day 3 10";
@@ -635,6 +637,7 @@ public class SaverReceiver extends BroadcastReceiver {
         if (seconds != null) p.setSeconds("on".equals(seconds));
         if (backExit != null) p.setHomeExit(backExit);
         if (occasion != null) p.setOccasion("on".equals(occasion));
+        if (ayah != null) p.setSaverAyah("on".equals(ayah));
         if (nightDim != null) p.setNightDim("on".equals(nightDim));
         if (nightPics != null) p.setNightPics("on".equals(nightPics));
         if (tasksPill != null) p.setTasksPill("on".equals(tasksPill));
@@ -853,7 +856,7 @@ public class SaverReceiver extends BroadcastReceiver {
             + "\nsunrise: " + (p.sunrise() ? "on" : "off") + "\nprayerbar: " + (p.prayerBar() ? "on" : "off")
             + "\nwxmore: " + (p.wxMore() ? "on" : "off") + "\nmonths: " + p.months() + "\nverse: " + p.quoteEvery()
             + "\nversekind: " + p.verseKind() + "\nseconds: " + (p.seconds() ? "on" : "off") + "\nbackexit: " + p.homeExit()
-            + "\noccasion: " + (p.occasion() ? "on" : "off") + "\nnightdim: " + (p.nightDim() ? "on" : "off") + "\nnightpics: " + (p.nightPics() ? "on" : "off") + "\ntaskspill: " + (p.tasksPill() ? "on" : "off")
+            + "\noccasion: " + (p.occasion() ? "on" : "off") + "\nayah: " + (p.saverAyah() ? "on" : "off") + "\nnightdim: " + (p.nightDim() ? "on" : "off") + "\nnightpics: " + (p.nightPics() ? "on" : "off") + "\ntaskspill: " + (p.tasksPill() ? "on" : "off")
             + "\nbacksaver: " + (p.backSaver() ? "on" : "off") + "\nbacktwice: " + (p.backTwice() ? "on" : "off") + "\nfbhide: " + (p.fbHideDone() ? "on" : "off") + "\nkickoff: " + (!p.kickoff() ? "off" : p.kickoffWhistle() ? "on (whistle)" : "on (silent)") + "\nkickoffgoal: " + (p.kickoffGoal() ? "on" : "off") + "\nkickoffend: " + (p.kickoffEnd() ? "on" : "off") + "\nkickoffover: " + (p.kickoffOver() ? "on" : "off") + "\ndatenum: " + (p.dateNum() ? "on" : "off") + "\nsearchpill: " + (p.searchPill() ? "on" : "off")
             + "\nprayermethod: " + p.prayerMethod() + "\nasr: " + p.asr()
             + "\nprayeradj: " + (p.prayerAdjOn() ? "on" : "off") + " " + PrayerAdj.describe(p.prayerAdj())
