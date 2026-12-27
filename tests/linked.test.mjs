@@ -39,7 +39,8 @@ try {
       constructor(u) { super(u, { headers: { Origin: 'https://urtv.tv' } }); ws = this; this.addEventListener('message', e => { if (typeof e.data !== 'string') replies++; }); }
       send(b) { last = new Uint8Array(b); super.send(b); }
     };
-    const phone = client(url, fragment, async r => { if (r) saved = structuredClone(r); return saved; });
+    const store = async r => { if (r) saved = structuredClone(r); return structuredClone(saved); };
+    let phone = client(url, fragment, store);
     await phone.start(s => { state = s; });
     await until(() => state.state === 'pair');
     assert.ok(!saved);
@@ -50,6 +51,13 @@ try {
     assert.equal((await phone.send(key)).e, 'no');
     await tv('grant');
     assert.ok((await phone.send({ state: true })).parent);
+    ws.close();
+    await until(() => state.state === 'off');
+    phone = client(url, '', store);
+    await phone.start(s => { state = s; });
+    await until(() => state.state === 'on');
+    assert.ok(state.parent && state.remote);
+    console.log('PASS returning phone uses stored non-extractable keys without QR');
     assert.equal((await phone.send({ add: 15 })).e, 'later');
     assert.equal((await phone.send({ text: 'hello' })).code, 'typed');
     assert.equal((await phone.send({ launch: 'example.app' })).code, 'opened');
@@ -77,10 +85,21 @@ try {
     assert.equal(await tv('kids'), 'false');
     await tv('disconnect');
     await until(() => state.state === 'off');
+    assert.equal((await phone.send({ stop: true, wait: true })).e, 'no');
     assert.ok((await phone.send({ kids: true, wait: true })).queued);
+    const replay = last.slice();
     await tv('connect');
     await until(() => state.state === 'on');
     assert.equal(await tv('kids'), 'true');
+    await tv('disconnect');
+    await until(() => state.state === 'off');
+    const queued = new Promise(resolve => ws.addEventListener('message', e => { if (e.data === 'queued') resolve(); }));
+    ws.send(replay);
+    await queued;
+    await tv('connect');
+    await until(() => state.state === 'on');
+    assert.equal(await tv('enables'), '1');
+    console.log('PASS stop cannot queue and a waiting wish executes only once');
     await tv('remove');
     const before = replies;
     ws.send(last);

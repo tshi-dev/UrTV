@@ -14,7 +14,7 @@ public final class LinkedRun implements LinkedPhones.Tv {
     boolean pin = true, kids, busy;
     String grant = "first";
     public String grant() { return grant; }
-    volatile int presses, stops;
+    volatile int presses, stops, enables;
     String room = LinkCrypto.hex(LinkCrypto.random(16)), owner = LinkCrypto.hex(LinkCrypto.random(32));
     Actions actions = (Actions) Proxy.newProxyInstance(Actions.class.getClassLoader(), new Class<?>[]{Actions.class}, (p, m, a) -> {
         if (m.getName().equals("key")) presses++;
@@ -27,7 +27,7 @@ public final class LinkedRun implements LinkedPhones.Tv {
     public boolean pin() { return pin; }
     public boolean kids() { return kids; }
     public boolean busy() { return busy; }
-    public boolean kidsOn() { kids = true; return true; }
+    public boolean kidsOn() { enables++; kids = true; return true; }
     public boolean stop(String id) { stops++; return true; }
     public boolean save(Collection<LinkedPhones.Phone> p) { return true; }
     public String lan() { return null; }
@@ -112,6 +112,7 @@ public final class LinkedRun implements LinkedPhones.Tv {
             else if (cmd.equals("remove")) check(tv.phones.remove(null));
             else if (cmd.equals("disconnect")) tv.socket.stop();
             else if (cmd.equals("connect")) tv.connect(args[0]);
+            else if (cmd.equals("enables")) out = Integer.toString(tv.enables);
             else if (cmd.equals("kids")) out = Boolean.toString(tv.kids);
             else if (cmd.equals("count")) out = Integer.toString(tv.presses);
             else if (cmd.equals("tick")) { tv.elapsed += 500; out = Boolean.toString(tv.phones.repeat()); }
