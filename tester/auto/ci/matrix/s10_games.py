@@ -48,7 +48,9 @@ def one(name, act):
         shot("10-reciter-downloaded")
     for k in KEYS:
         slow = max(slow, key("DPAD_" + k, 8))
-    key("DPAD_CENTER", 8)
+    for _ in range(3):   # R-1204: OK picks what the focus is on, OK on what is picked goes on to «ابدأ», OK there starts
+        key("DPAD_CENTER", 8)
+        time.sleep(1)
     time.sleep(4)
     then = shot(f"10-{name}-ok")
     limit = max(2.0, STATE["baseline_max"] * 1.5)
