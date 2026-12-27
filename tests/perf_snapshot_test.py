@@ -34,7 +34,7 @@ REASON = {"greeting": "the weather's last answer (some minutes old, as the clock
           "config_last": "the screensaver's answer: lastCfg", "place": "the same", "homecard": "the cards' address (shownUrl)", "urtv_lang": "HomeSnapshot.key", "ram": "Ram.tier in the state; the rest are signals",
           "tilawah": "the adhan and the recitation: " + SHOWN, "duas": "a player's page", "audio_lib": "a player's page", "reminders": "said once", "kickoffs": "alarms", "notify_ask": "asked once",
           "home_follows": "«المباريات»'s page", "portfolio": "«الأسهم»'s page", "markets_fx": "«الأسهم»'s page", "suggested": "its page", "control": "«مركز التحكم»'s page",
-          "scenes": "a pack's download (SceneHome.word has the scene)", "a11y": "repairs", "beta_notes": "asked once", "beta_update": "asked once", "update_carry": "repairs", "mute_keep": "the sound",
+          "scenes": "a pack's download (SceneHome.word has the scene)", "a11y": "repairs", "beta_notes": "asked once", "beta_update": "asked once", "start_ask": "when «ابدأ بـ» was last asked (R-1142): a page over the home, nothing on it", "update_carry": "repairs", "mute_keep": "the sound",
           "crashloop": "repairs", "ledger_push": "the setup", "saver_hold": "the setup", "parts": "the setup", "ad_sums": "the day's counts (Ads.sums): nothing on the home is drawn from it"}
 LEFT_OUT = {"wallpaper", "wallpaperAt", "wallNight", "wallSmallNight", "photoIndex", "photoIndexAt", "ownRev", "homePacksRev", "glass_key", "glass_hi", "glass_lo", "glass_home_light", "options_hint", "options_hint_en", "options_hint_v"}
 code = {p: p.read_text(encoding="utf-8") for p in sorted((ROOT / "android/launcher/src/main/java").rglob("*.java"))}
