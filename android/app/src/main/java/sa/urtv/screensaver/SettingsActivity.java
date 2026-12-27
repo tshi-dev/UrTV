@@ -458,6 +458,12 @@ public class SettingsActivity extends Activity {
     /** Back in the rows goes to their section's item in the side list; Back on the side list leaves the settings. */
     @Override
     public void onBackPressed() {
+        if (group != null && page == null) {   // 4.5 a group's page: Back is its row in the section, one step
+            forceWant = group;
+            entering = true;
+            render();
+            return;
+        }
         if (classic) {   // 4.3.2: Back goes up a screen, the focus on the button it came from; on the first screen it leaves
             if (screen == null && looksOpen) { looksOpen = false; hubAt = SettingsHub.LOOK; open(null); return; }   // «tvOS»: from the ready looks to the first screen
             if (screen == null) { super.onBackPressed(); return; }
@@ -491,6 +497,7 @@ public class SettingsActivity extends Activity {
     private void open(String category) {
         if (roomsFor(category) && !sideFocus) { String want = forceWant; forceWant = null; openRooms(category, want); return; }   // 4.4 «شاشتك»
         if (category == null || !category.equals(screen)) page = null;
+        group = null;   // a section opens on itself; a row wanted inside a group opens that group (render)
         screen = category;
         entering = true;
         scroll.scrollTo(0, 0);   // the new screen from its top at once, never drawn at the old one's place first
@@ -513,6 +520,21 @@ public class SettingsActivity extends Activity {
         boolean pairs = classic && SettingsHub.hasTiles(screen) && !SettingsHub.wide(screen);   // 4.3.2: a first line of two buttons (the first screen's is the wide one alone)
         if (at == 0 || (pairs && at == 1)) scroll.post(() -> scroll.smoothScrollTo(0, 0));
     }
+
+    // ---- 4.5 the rows of one job on a page of their own (SettingsHub.GROUPS), in the same list and the same look
+    private String group;   // the group whose rows are shown now, null: the section's own rows
+
+    private void openGroup(String key) {
+        lastRow.put(screen, key);
+        launchedRow = null;   // this page is ours: nothing to come back from
+        group = key;
+        entering = true;
+        scroll.scrollTo(0, 0);
+        render();
+    }
+
+    /** the row a section is left on: inside a group it is the group's */
+    private static String outer(Object key) { String g = SettingsHub.groupOf((String) key); return g != null ? g : (String) key; }
 
     private boolean on(String category) { return screen != null && screen.equals(category) && !roomsFor(category); }
 
@@ -616,6 +638,8 @@ public class SettingsActivity extends Activity {
         if (screen == null && !classic) screen = SettingsHub.PRAY;
         final boolean tiles = classic && SettingsHub.hasTiles(screen);   // 4.3.2: the first screen, «البطاقات», «المزيد» are buttons, not rows
         if (returnWant != null && System.currentTimeMillis() > returnUntil) returnWant = null;
+        if (forceWant != null) group = SettingsHub.groupOf(forceWant);   // a link, the search, or the way back: the row's own page
+        if (group != null && !SettingsHub.of(group, null).equals(screen)) group = null;
         final String want = forceWant != null ? forceWant : returnWant != null && !entering ? returnWant : entering ? (tiles ? (hubAt != null ? "hub:" + hubAt : null) : lastRow.get(screen)) : had == null ? null : (String) had.getTag();
         forceWant = null;
         final int wasIndex = had == null ? 0 : before.indexOf(had), scrollY = entering ? 0 : scroll.getScrollY();
@@ -634,15 +658,17 @@ public class SettingsActivity extends Activity {
         // the pane's head: the section's name, its line, and what is set in it now (the mockup)
         TextView title = new TextView(this);
         title.setText(conv(SettingsHub.name(screen)));
+        if (group != null) title.setText(conv(group));
         title.setTextColor(look.text);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 30);
         title.setTypeface(font("ThmanyahDisplay-Bold"));
         title.setTextDirection(Dir.text());
         title.setPadding(dp(10), 0, dp(10), dp(4));
         list.addView(title);
-        line(SettingsHub.about(screen), look.sub, 0);
+        if (group != null) line(SettingsHub.groupLine(group), look.sub, 0);
+        else line(SettingsHub.about(screen), look.sub, 0);
         String now = hubSummary(screen);
-        if (!now.isEmpty()) line(now, look.accent, dp(8));
+        if (group == null && !now.isEmpty()) line(now, look.accent, dp(8));
         }
         }
         if (cs != null && (page != null || SettingsHub.SEARCH.equals(screen))) {   // a picker or the search in place of the rows
@@ -675,7 +701,7 @@ public class SettingsActivity extends Activity {
         if (prefs.prayerAdjOn()) for (int k = 0; k < PrayerAdj.COUNT; k++) adjRow(k);
         String fixed = PrayerFix.applied(prefs.prayerAdjOn(), prefs.prayerAdj(), prefs.prayerFixKnown(() -> { if (!isFinishing() && !isDestroyed()) renderSoon(); }));   // 4.3.3: never silent
         if (!fixed.isEmpty()) { line("فيه تصحيح معلن لأوقات اليوم، وتعديلك لأي صلاة هو اللي يمشي", look.sub, 0); line(fixed, look.sub, 0); }
-        if (on(SettingsHub.LANG) || on(SettingsHub.PRAY)) line(Location.HELP, look.sub, 0);
+        if (group == null) if (on(SettingsHub.LANG) || on(SettingsHub.PRAY)) line(Location.HELP, look.sub, 0);
 
         header("المباريات");
         // «المباريات»: the home app's page of the games (docs/PROPOSALS-NOV2.md §1), the days and the leagues, the followed teams first
@@ -822,17 +848,19 @@ public class SettingsActivity extends Activity {
         header("صفحة الأسواق");
         row("افتح صفحة الأسواق", "تاسي وقائمتك والذهب والعملات، ومحفظتك", R.drawable.ic_trophy,
             new Runnable() { public void run() { openMarkets(); } });
+        row("أجزاء صفحة الأسواق", "الشريط المتحرك والشركات الكبيرة", R.drawable.ic_eye, new Runnable() { public void run() { openGroup("أجزاء صفحة الأسواق"); } });
         row("الشريط المتحرك", prefs.stocksPage("line") ? "ظاهر فوق الصفحة" : "مخفي", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.turnStocksPage("line"); render(); } });
         row("الشركات الكبيرة", prefs.stocksPage("companies") ? "ظاهرة تحت الصفحة" : "مخفية", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.turnStocksPage("companies"); render(); } });
 
         header("الأسواق (أعلى اليسار)");
+        row("الأسواق على شاشة التوقف", "إظهارها، وأي أسواق، والسعر أو الاتجاه", R.drawable.ic_trophy, new Runnable() { public void run() { openGroup("الأسواق على شاشة التوقف"); } });
         row("شريط الأسواق", prefs.marketsOn() ? "مفعّل" : "مخفي، يبقى طقس اليوم فقط", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setMarketsOn(!prefs.marketsOn()); render(); sendBroadcast(new android.content.Intent(Prefs.CHANGED).setPackage(getPackageName())); } });   // 4.4 beta 4: a screensaver that is up takes it at once (ScreenDream, PagePush)
-        row("الأسواق (" + arabicNum(prefs.markets().size()) + "/" + arabicNum(Prefs.MAX_MARKETS) + ")", marketsLabel(),
+        row("أسواق الشريط (" + arabicNum(prefs.markets().size()) + "/" + arabicNum(Prefs.MAX_MARKETS) + ")", marketsLabel(),
             R.drawable.ic_trophy, new Runnable() { public void run() { pickMarkets(); } });
-        row("عرض الأسواق", Prefs.mkStyleLabel(prefs.mkStyle()), R.drawable.ic_eye,
+        row("السعر أو الاتجاه", Prefs.mkStyleLabel(prefs.mkStyle()), R.drawable.ic_eye,
             new Runnable() { public void run() { pickMkStyle(); } });
 
         header("بجانب الساعة");
@@ -1120,6 +1148,7 @@ public class SettingsActivity extends Activity {
 
         if ("stocks".equals(prefs.panel()) || prefs.homePanels().contains("stocks")) {   // only matters for the stocks card
         header("الأسهم");
+        row("بطاقة الأسهم", "قائمة أسهمك، وتغيّرها، والذهب بالعيار", R.drawable.ic_star, new Runnable() { public void run() { openGroup("بطاقة الأسهم"); } });
         row("قائمة الأسهم (" + arabicNum(prefs.stocks().size()) + "/" + arabicNum(Prefs.MAX_STOCKS) + ")", stocksLabel(),
             R.drawable.ic_star, new Runnable() { public void run() { askStocks(); } });
         row("تغيّر الأسهم", labelOf(Prefs.STK_CHG, prefs.stkChg()), R.drawable.ic_eye,
@@ -1163,6 +1192,7 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() { openReport("أرسل ملاحظة عن النسخة التجريبية"); } });
         row("إحصائية الاستخدام", Counts.on(this) ? "مفعّل، كم مرة انلعبت كل لعبة وانفتح الإعلان، بدون أي شي عنك" : "متوقف، ما ينرسل شي", R.drawable.ic_settings,
             new Runnable() { public void run() { Counts.setOn(SettingsActivity.this, !Counts.on(SettingsActivity.this)); render(); } });
+        if (group != null && rows().isEmpty()) { group = null; render(); return; }   // none of its rows is here now (a card or a part that is off): the section
         arrange();   // the rows in their section's order, with its headers
         if (!classic && roomsFor(screen)) roomRows();
         if (tiles && ts != null) { tvosHub(want, wasIndex); return; }   // «tvOS»: its own first screen
@@ -1492,6 +1522,7 @@ public class SettingsActivity extends Activity {
         side.addView(ic, new LinearLayout.LayoutParams(dp(52), dp(52)));
         TextView t = new TextView(this);
         t.setText(conv(SettingsHub.name(screen)));
+        if (group != null) t.setText(conv(group));
         t.setTextColor(look.text);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 38);
         t.setTypeface(font("ThmanyahDisplay-Bold"));
@@ -1499,6 +1530,7 @@ public class SettingsActivity extends Activity {
         side.addView(t);
         TextView a = new TextView(this);
         a.setText(conv(SettingsHub.about(screen)));
+        if (group != null) a.setText(conv(SettingsHub.groupLine(group)));
         a.setTextColor(look.sub);
         a.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
         a.setTypeface(font("Thmanyah-Regular"));
@@ -1752,7 +1784,7 @@ public class SettingsActivity extends Activity {
                 sideOpen = () -> {
                     if (!x.hasFocus() || cat.equals(screen)) return;
                     View f = focusedRow();
-                    if (f != null && screen != null) lastRow.put(screen, (String) f.getTag());
+                    if (f != null && screen != null) lastRow.put(screen, outer(f.getTag()));
                     sideFocus = true;
                     open(cat);
                 };
@@ -1796,7 +1828,7 @@ public class SettingsActivity extends Activity {
     private void tvosHead() {
         if (screen != null) looksOpen = false;
         final TvosHub.Row at = tvosHere();   // R-839: the screen has the name of the row that opened it («البطاقات» and «الشكل» open one section)
-        list.addView(th.title(Words.of(at != null ? at.name : screen != null ? SettingsHub.name(screen) : looksOpen ? "الشكل" : "الإعدادات")), new LinearLayout.LayoutParams(-1, -2));
+        list.addView(th.title(Words.of(group != null ? group : at != null ? at.name : screen != null ? SettingsHub.name(screen) : looksOpen ? "الشكل" : "الإعدادات")), new LinearLayout.LayoutParams(-1, -2));
         side.removeAllViews();
         sideItems.clear();
         sideBox.setVisibility(View.VISIBLE);
@@ -1967,13 +1999,14 @@ public class SettingsActivity extends Activity {
         TextView crumb = new TextView(this);
         crumb.setText(page != null ? conv(SettingsHub.name(screen)) : "");
         crumb.setVisibility(page != null ? View.VISIBLE : View.GONE);
+        if (group != null) { crumb.setText(conv(SettingsHub.name(screen))); crumb.setVisibility(View.VISIBLE); }
         crumb.setTextColor(CouchStyle.DIM);
         crumb.setTextSize(TypedValue.COMPLEX_UNIT_PX, cs.px(CouchStyle.CRUMB));
         crumb.setTypeface(font("Thmanyah-Regular"));
         crumb.setTextDirection(Dir.text());
         box.addView(crumb, new LinearLayout.LayoutParams(-1, -2));
         TextView head = new TextView(this);
-        head.setText(page != null ? page.title : conv(search ? "بحث في الإعدادات" : SettingsHub.name(screen)));
+        head.setText(page != null ? page.title : conv(search ? "بحث في الإعدادات" : group != null ? group : SettingsHub.name(screen)));
         head.setTextColor(CouchStyle.WHITE);
         head.setTextSize(TypedValue.COMPLEX_UNIT_PX, cs.px(CouchStyle.HEAD));
         head.setTypeface(font("Thmanyah-Medium"));
@@ -3711,7 +3744,7 @@ public class SettingsActivity extends Activity {
                 prefs.setMarketsOn(true);
                 render();
             })
-            .setTitle("الأسواق (حتى " + arabicNum(Prefs.MAX_MARKETS) + ")")
+            .setTitle("أسواق الشريط (حتى " + arabicNum(Prefs.MAX_MARKETS) + ")")
             .setMultiChoiceItems(labels, on, (d, i, checked) -> on[i] = checked)
             .show();
     }
@@ -3778,7 +3811,7 @@ public class SettingsActivity extends Activity {
             labels[i] = Prefs.MK_STYLES[i][1];
             if (Prefs.MK_STYLES[i][0].equals(prefs.mkStyle())) sel = i;
         }
-        new Dlg(this).setTitle("عرض الأسواق")
+        new Dlg(this).setTitle("السعر أو الاتجاه")
             .setSingleChoiceItems(labels, sel, (d, i) -> { prefs.setMkStyle(Prefs.MK_STYLES[i][0]); d.dismiss(); render(); })
             .show();
     }
@@ -4750,7 +4783,7 @@ public class SettingsActivity extends Activity {
             else tail.add(v);
         }
         List<String> heads = SettingsHub.headers(screen);
-        for (String h : heads) {
+        if (group == null) for (String h : heads) {
             key.add(new double[]{SettingsHub.rank(screen, SettingsHub.H + h), -1});
             item.add(headerView(h));
         }
@@ -4911,6 +4944,7 @@ public class SettingsActivity extends Activity {
         rowValues.put(FocusKey.key(label), value);
         if (onClick != null) actions.put(FocusKey.key(label), onClick);
         if (!on(cat)) return offscreen();   // 4.4 smoother: a row of another section is not built (a section shows about 12 of the 135)
+        if (!java.util.Objects.equals(group, SettingsHub.groupOf(FocusKey.key(label)))) return offscreen();   // 4.5 a row inside a group shows on its page only, and nothing else there
         if (cs != null) {   // «كنبة»: couch-tv's row, the same registry row (its key, its action, its section)
             final LinearLayout couch = couchRow(label, value, onClick, FocusKey.key(label));
             View toSide = sideItems.get(screen);

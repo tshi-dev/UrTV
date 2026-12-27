@@ -12,7 +12,7 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 ## شجرة واحدة لكل أشكال شاشة الإعدادات (أزرار، كنبة، tvOS)
 
 ٤.٤ التجريبية ٤ (مراجعة سهولة الوصول، docs/research/SETTINGS-FINDABILITY.md): الأقسام التسعة نفسها في كل شكل؛ «أزرار» وtvOS تعرضها أزرارًا في أول شاشة،
-و«كنبة» قائمة جانبية. لا شيء أعمق من: القسم ← الصف ← اختياره.
+و«كنبة» قائمة جانبية. لا شيء أعمق من: القسم ← الصف ← اختياره، إلا صفوف الشغلة الواحدة: صف واحد يفتح صفحتها (٤.٥، SettingsHub.GROUPS)، ورجوع يرجّع للصف نفسه.
 
 ٤.٤: صفوف «شاشتك» و«شاشة التوقف» و«صوري والخلفيات» تطلع في التلفزيون في مكان واحد، «شاشتك»، ببابين: الشاشة الرئيسية وشاشة التوقف. ستة صفوف في كل باب والباقي تحت «خيارات أكثر»
 (ScreenRooms). هنا مرتبة بأقسامها في الكود.
@@ -549,38 +549,39 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 —— صفحة الأسواق
 ——— افتح صفحة الأسواق [الرئيسية]
     إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
-——— الشريط المتحرك [الرئيسية]
-    مثال للوكيل: optimize/saver.sh stocks-page companies  (`line,companies`, both, is the default; `none` hides both)
-      القيم المقبولة: line,companies|line|companies|none
-——— الشركات الكبيرة [الرئيسية]
-    مثال للوكيل: optimize/saver.sh stocks-page line  (`line,companies` is the default)
-      القيم المقبولة: line,companies|line|companies|none
-——— شريط الأسواق [شاشة التوقف]
-    مثال للوكيل: optimize/saver.sh markets off
-      القيم المقبولة: tasi,gold,btc | off | on
-——— الأسواق [شاشة التوقف]
-    مثال للوكيل: optimize/saver.sh markets <up to 4 of tasi, aramco, spx, btc, gold, gold21, silver, oil, xrp>  (`oil` = Brent, in dollars per barrel; `gold` = the 24-carat gram in riyals, `gold21` = the 21-carat gram, both can be shown)
-    مثال للوكيل: optimize/saver.sh home-card … stocks
-    مثال للوكيل: optimize/saver.sh stocks
-    مثال للوكيل: optimize/saver.sh markets
-      القيم المقبولة: tasi,gold,btc | off | on
-——— عرض الأسواق [شاشة التوقف]
-    الخيارات: الاتجاه فقط ▲▼ / السعر والنسبة
-    الأصل: الاتجاه فقط ▲▼
-    مثال للوكيل: optimize/saver.sh mkstyle prices  (`arrows` is the default)
-      القيم المقبولة: prices
-—— الأسهم
-——— قائمة الأسهم [الرئيسية وشاشة التوقف]
-    مثال للوكيل: optimize/saver.sh stocks 2222 1120 AAPL
-——— تغيّر الأسهم [الرئيسية وشاشة التوقف]
-    الخيارات: بالنسبة ٪ / بالمبلغ
-    الأصل: بالنسبة ٪
-    مثال للوكيل: optimize/saver.sh stkchg amount
-      القيم المقبولة: pct|amount
-——— الذهب بالعيار [الرئيسية وشاشة التوقف]
-    الخيارات: بدون / مع أسهمك / الذهب وحده
-    مثال للوكيل: optimize/saver.sh goldcard <off, with, only>  (`with`: the four karats above the person's stocks; `only`: gold alone in the card)
-    مثال للوكيل: optimize/saver.sh card stocks
+——— أجزاء صفحة الأسواق [الرئيسية]
+    صف يفتح صفحة فيها الصفوف التي تحته
+———— الشريط المتحرك [الرئيسية]
+     مثال للوكيل: optimize/saver.sh stocks-page companies  (`line,companies`, both, is the default; `none` hides both)
+       القيم المقبولة: line,companies|line|companies|none
+———— الشركات الكبيرة [الرئيسية]
+     مثال للوكيل: optimize/saver.sh stocks-page line  (`line,companies` is the default)
+       القيم المقبولة: line,companies|line|companies|none
+——— الأسواق على شاشة التوقف [شاشة التوقف]
+    صف يفتح صفحة فيها الصفوف التي تحته
+———— شريط الأسواق [شاشة التوقف]
+     مثال للوكيل: optimize/saver.sh markets off
+       القيم المقبولة: tasi,gold,btc | off | on
+———— أسواق الشريط [شاشة التوقف]
+     مثال للوكيل: optimize/saver.sh markets <up to 4 of tasi, aramco, spx, btc, gold, gold21, silver, oil, xrp>  (`oil` = Brent, in dollars per barrel; `gold` = the 24-carat gram in riyals, `gold21` = the 21-carat gram, both can be shown)
+———— السعر أو الاتجاه [شاشة التوقف]
+     الخيارات: الاتجاه فقط ▲▼ / السعر والنسبة
+     الأصل: الاتجاه فقط ▲▼
+     مثال للوكيل: optimize/saver.sh mkstyle prices  (`arrows` is the default)
+       القيم المقبولة: prices
+——— بطاقة الأسهم [الرئيسية وشاشة التوقف]
+    صف يفتح صفحة فيها الصفوف التي تحته
+———— قائمة الأسهم [الرئيسية وشاشة التوقف]
+     مثال للوكيل: optimize/saver.sh stocks 2222 1120 AAPL
+———— تغيّر الأسهم [الرئيسية وشاشة التوقف]
+     الخيارات: بالنسبة ٪ / بالمبلغ
+     الأصل: بالنسبة ٪
+     مثال للوكيل: optimize/saver.sh stkchg amount
+       القيم المقبولة: pct|amount
+———— الذهب بالعيار [الرئيسية وشاشة التوقف]
+     الخيارات: بدون / مع أسهمك / الذهب وحده
+     مثال للوكيل: optimize/saver.sh goldcard <off, with, only>  (`with`: the four karats above the person's stocks; `only`: gold alone in the card)
+     مثال للوكيل: optimize/saver.sh card stocks
 —— جديد المسلسلات
 ——— التصنيفات [الرئيسية وشاشة التوقف]
     مثال للوكيل: optimize/saver.sh genres Drama,Comedy
