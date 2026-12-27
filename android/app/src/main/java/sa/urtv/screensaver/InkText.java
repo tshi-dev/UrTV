@@ -44,9 +44,9 @@ final class InkText extends TextView {
         Typeface face = p.getTypeface() == null ? Typeface.DEFAULT : p.getTypeface(); Map<String, float[]> of = KEPT.get(face); if (of == null) KEPT.put(face, of = new HashMap<>());
         float[] k = of.get(s); if (k != null) return k;
         final float big = 256; float size = p.getTextSize(); p.setTextSize(big);
-        Path line = new Path(); p.getTextPath(s, 0, s.length(), 0, 0, line); k = new float[] {1e9f, 1e9f, -1e9f, -1e9f}; float[] at = line.isEmpty() ? new float[0] : line.approximate(.25f);   // threes: how far along, x, y
+        Path line = new Path(); p.getTextPath(s, 0, s.length(), 0, 0, line); k = new float[] {1e9f, 1e9f, -1e9f, -1e9f}; float[] at = line.isEmpty() || android.os.Build.VERSION.SDK_INT < 26 ? new float[0] : line.approximate(.25f);   // threes: how far along, x, y
         for (int i = 0; i + 2 < at.length; i += 3) { k[0] = Math.min(k[0], at[i + 1]); k[1] = Math.min(k[1], at[i + 2]); k[2] = Math.max(k[2], at[i + 1]); k[3] = Math.max(k[3], at[i + 2]); }
-        if (k[2] < k[0]) { Rect r = new Rect(); p.getTextBounds(s, 0, s.length(), r); k = new float[] {r.left, r.top, r.right, r.bottom}; }   // no outline: a drawn sign
+        if (k[2] < k[0]) { Rect r = new Rect(); p.getTextBounds(s, 0, s.length(), r); k = new float[] {r.left, r.top, r.right, r.bottom}; }   // no outline: a drawn sign, or Android 5 to 7 (Path.approximate came with 8, R-1200)
         p.setTextSize(size); for (int i = 0; i < 4; i++) k[i] /= big;
         of.put(s, k); return k;
     }

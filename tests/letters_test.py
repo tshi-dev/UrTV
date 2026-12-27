@@ -21,12 +21,13 @@ home = lambda n: (HOME / (n + ".java")).read_text(encoding="utf-8")
 
 # ---- 1. the drawing itself
 STUBS = {
+ "android/os/Build.java": "package android.os; public class Build { public static class VERSION { public static final int SDK_INT = Integer.getInteger(\"sdk\", 34); } }",
  "android/content/Context.java": "package android.content; public class Context {}",
  "android/graphics/Typeface.java": "package android.graphics; public class Typeface { public final java.awt.Font f; public Typeface(java.awt.Font f) { this.f = f; } public static Typeface DEFAULT; }",
  "android/graphics/Rect.java": "package android.graphics; public class Rect { public int left, top, right, bottom; }",
  "android/graphics/Path.java": """package android.graphics; import java.awt.geom.*; import java.util.*;
   public class Path { java.awt.Shape s; public boolean isEmpty() { return s == null || s.getBounds2D().isEmpty(); }
-   public float[] approximate(float e) { List<Float> o = new ArrayList<>(); float[] c = new float[6]; for (PathIterator i = s.getPathIterator(null, e); !i.isDone(); i.next()) if (i.currentSegment(c) != PathIterator.SEG_CLOSE) { o.add(0f); o.add(c[0]); o.add(c[1]); }
+   public float[] approximate(float e) { if (android.os.Build.VERSION.SDK_INT < 26) throw new NoSuchMethodError("Path.approximate"); List<Float> o = new ArrayList<>(); float[] c = new float[6]; for (PathIterator i = s.getPathIterator(null, e); !i.isDone(); i.next()) if (i.currentSegment(c) != PathIterator.SEG_CLOSE) { o.add(0f); o.add(c[0]); o.add(c[1]); }
     float[] r = new float[o.size()]; for (int i = 0; i < r.length; i++) r[i] = o.get(i); return r; } }""",
  "android/graphics/Paint.java": """package android.graphics; import java.awt.*; import java.awt.font.*;
   public class Paint { public enum Align { LEFT, CENTER, RIGHT } Align a = Align.LEFT; float z = 12; Typeface t; static final FontRenderContext FRC = new FontRenderContext(null, true, true);
@@ -75,6 +76,9 @@ else:
             r = subprocess.run(["java", "-Djava.awt.headless=true", "-cp", str(t / "o"), pkg + ".Run"] + fonts, capture_output=True, text=True)
             rows = [l.split("\t") for l in r.stdout.splitlines()]
             check(f"{pkg}: the drawing ran with {len(fonts)} fonts", r.returncode == 0 and len(rows) == len(fonts) and any(int(q[0]) >= 400 for q in rows), r.stderr)
+            old = subprocess.run(["java", "-Dsdk=22", "-Djava.awt.headless=true", "-cp", str(t / "o"), pkg + ".Run"] + fonts, capture_output=True, text=True)
+            worst5 = max([float(l.split("\t")[1]) for l in old.stdout.splitlines()] or [99])
+            check(f"R-1200 {pkg}: Android 5 to 7 has no Path.approximate, the letters are drawn all the same ({worst5} px at most)", old.returncode == 0 and worst5 < 12, old.stderr[:300])
             for f, (n, worst, plain, bad) in zip(fonts, rows):
                 if int(n) < 400: continue   # a font without most of the letters
                 check(f"{pkg}, {Path(f).stem}: {n} boxes, the ink at most {worst} px off its middle", not bad, bad)
