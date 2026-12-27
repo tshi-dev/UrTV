@@ -23,7 +23,7 @@ fit = main[main.index("private Drawable fitted(Drawable d, boolean banner)"):]
 fit = fit[:fit.index("\n    }\n")]
 check("a banner that fills its tile is asked for its emblem, and only then drawn larger on its own ground", "if (banner && !whole) {" in fit and "TileArt.emblem(px, 160, 90)" in fit and "bm.eraseColor(px[0]);" in fit
       and fit.index("TileArt.emblem(") < fit.index("if (f >= 1f && !whole) return d;"))
-comp = main[main.index("private Drawable composeTile(Drawable icon, int w, int h)"):]
+comp = main[main.index("private Drawable composeTile(Drawable icon, int w, int h, String name)"):]
 comp = comp[:comp.index("\n    }\n")]
 check("the composed tile: the icon's own ground before its edge's colour", "int own = TileArt.ground(px, gw, gh);" in comp and "if (own != 0) bg = own;" in comp)
 edge = glass[glass.index("static int edgeColor(Bitmap b)"):]

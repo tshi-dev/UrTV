@@ -55,9 +55,10 @@ const rays = '<g fill="#ffffff1f"><path d="M160 130-40-60H60ZM160 130 120-60H200
 const ghosts = [[30, 70], [270, 70], [310, 139], [110, 1], [190, 1], [110, 208], [190, 208], [350, 70], [30, 208], [270, 208]].map(([x, y]) => hex('', x, y, '#ffffff24')).join('');
 /** the simple look's one flat sign of a game, white and ink, in a box of 200 x 150 (a domino keeps its tile) */
 const R = (x, y, w, h, f, r = 8) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`, W = '#FFFFFF', K = '#16140F', ln = (d, c = W, w = 14) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const slots = (x, step, y, w, h, r) => [0, 1, 2, 3, 4].map(i => R(x + i * step, y, w, h, i === 2 ? '#FFD15C' : W, r)).join('');
 const SIGNS = {
   quiz: '<path d="M114 0 46 86H94L82 150 154 58H104Z" fill="#FFFFFF"/>',
-  khanat: [0, 1, 2, 3, 4].map(i => R(-31 + i * 54, 48, 48, 56, i === 2 ? '#FFD15C' : W, 10)).join(''),
+  khanat: slots(0, 41, 55, 36, 42, 8),
   'missing-word': R(10, 20, 180, 22, W, 11) + R(10, 64, 60, 22, W, 11) + R(82, 56, 108, 38, K, 12) + R(10, 108, 130, 22, W, 11),
   'odd-one': [0, 1, 2, 3, 4, 5].map(i => R(i % 3 * 70, 10 + (i > 2 ? 70 : 0), 60, 60, i === 4 ? K : W, 14)).join(''),
   charades: '<path d="M34 12Q100 32 166 12Q174 132 100 146Q26 132 34 12Z" fill="#FFFFFF"/>' + ln('M58 58Q72 44 86 58M114 58Q128 44 142 58', K, 9) + '<path d="M66 86H134Q128 122 100 122T66 86Z" fill="#16140F"/>',
@@ -80,13 +81,15 @@ const SIGNS = {
   packs: R(20, 66, 76, 80, W, 10) + R(104, 66, 76, 80, W, 10) + R(62, 6, 76, 54, K, 10),
   other: '<path d="M52 26H148C186 26 200 62 196 106C192 138 164 134 150 104H50C36 134 8 138 4 106C0 62 14 26 52 26Z" fill="#FFFFFF"/>' + ln('M56 50V86M38 68H74', K, 11) + '<circle cx="132" cy="58" r="9" fill="#16140F"/><circle cx="154" cy="78" r="9" fill="#16140F"/>',
 };
+/** a sign that has more room in the page's top than in the 200 of a tile (R-1170: the row cut its first and last box) */
+const WIDE = { khanat: slots(-31, 54, 48, 48, 56, 10) };
 /** the Quran's games: no people and no coffee around the mushaf */
 const QURAN = new Set(['quran-verse', 'reciter']);
 /** a card's ground, in a box of 352 x 314 */
 const ground = { quiz: rays, 'letter-hive': ghosts, 'odd-one': stars(0, 0, 352, 314, 120, .1) + sadu(0, 0, 352, 36), charades: '<path d="M0 0H352V26Q330 60 308 26Q286 60 264 26Q242 60 220 26Q198 60 176 26Q154 60 132 26Q110 60 88 26Q66 60 44 26Q22 60 0 26Z" fill="#6E1812"/><path d="M0 0H46Q50 180 0 314ZM352 0H306Q302 180 352 314Z" fill="#7E2018"/>', night: '<g fill="#fff"><circle cx="40" cy="40" r="3"/><circle cx="96" cy="22" r="2"/><circle cx="292" cy="50" r="3"/><circle cx="318" cy="124" r="2"/><circle cx="24" cy="124" r="2"/></g>' };
 export const games = Object.fromEntries(Object.entries(GAMES).map(([id, [c, top, low, people]]) => [id, {
   c, g: [top, low], people, sign: SIGNS[id],
-  big: id === 'domino' ? tile(6, 4, 54, 90, 120, 1) + tile(4, 4, 300, 30, 120, 0) + tile(4, 1, 426, 90, 120, 1) : at(SIGNS[id], 160, -4, 1.9),
+  big: id === 'domino' ? tile(6, 4, 54, 90, 120, 1) + tile(4, 4, 300, 30, 120, 0) + tile(4, 1, 426, 90, 120, 1) : at(WIDE[id] || SIGNS[id], 160, -4, 1.9),
   card: (ground[id] || stars(0, 0, 352, 314, 110, .13)) + (id === 'domino' ? dallah(26, 64, 92) + tile(6, 5, 158, 40, 70, 0, 12) + tile(2, 2, 244, 74, 62, 0, 24) : id === 'odd-one' ? at(PROPS[id], 162, 52, .78) : at(PROPS[id], 66, 30, .92)),
   faces: id === 'odd-one' ? [['noura', 108, 66, 100, 'n'], ['lama', 24, 84, 96, 'n']] : [],
   back: stars(0, 0, 1728, 440, 150, .06) + sadu(0, 0, 1728, 58) + lamp(60, 70, 64),

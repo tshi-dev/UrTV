@@ -178,7 +178,8 @@ final class FootballFocus {
         if (moved) host.changed();
         if (again != null) {
             int i = indexOf(PK.equals(again) ? MT : again);   // (a team was chosen: its game)
-            if (there[i]) { again = null; targets[i].requestFocus(); }   // the live card and the table may come a little later than the game
+            if (there[i] && targets[i].hasFocus()) { again = null; js("typeof fsFocus==='function'?fsFocus('" + KEYS[i] + "'):''", this::place); }   // R-1160: it took the focus before the page was there to show it
+            else if (there[i]) { again = null; targets[i].requestFocus(); }   // the live card and the table may come a little later than the game
         }
     }
 

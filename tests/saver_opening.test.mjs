@@ -179,7 +179,8 @@ else {
     }
     await p.context().close();
   }
-  { const p = await open('&clockface=hands'); const s = (await said(p))[0][0]; check('the dial says its centre and radius', /^h,0\.\d+,0\.\d+,0\.305$/.test(s), s); await p.context().close(); }
+  { const p = await open('&clockface=hands'); const s = (await said(p))[0][0], d = await p.evaluate(() => { const r = HANDS.box.getBoundingClientRect(); return [(r.left + r.right) / 2 / innerWidth, (r.top + r.bottom) / 2 / innerHeight, r.width / 2 / innerHeight]; });
+    check('the dial says its centre and radius: the ones it has on the page (R-1171: at most .305, less where the rows are high)', /^h(,0\.\d+){3}$/.test(s) && s.split(',').slice(1).every((v, i) => Math.abs(v - d[i]) < .002) && d[2] <= .3051 && d[2] > .27, s + ' ' + d); await p.context().close(); }
 }
 await browser.close();
 fs.rmSync(tmp, { recursive: true, force: true });

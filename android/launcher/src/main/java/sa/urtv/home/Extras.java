@@ -59,6 +59,11 @@ public final class Extras {
         new Thread(() -> { try { askNow(); } finally { asking.set(false); } }, "extras-status").start();
     }
 
+    /** asks now, on a thread; {@code then} runs on the main thread once the answer is kept (a page that is open: R-1169) */
+    static void ask(Runnable then) {
+        new Thread(() -> { askNow(); new android.os.Handler(android.os.Looper.getMainLooper()).post(then); }, "extras-ask").start();
+    }
+
     /** off the UI thread: one call; not installed is a real «off», a failed call keeps the last real answer */
     static Boolean askNow() {
         Context c = app;
