@@ -124,6 +124,9 @@ check("the bank: the downloaded copy is used only when it is at least as new as 
       'sp(c).getLong("rev", 0) >= BUNDLED_REV' in bk and bk.index('asset(c, "quiz/bank.json")') < bk.index('asset(c, "quiz/starter.json")') and "Net." not in bk[bk.index("static List<QuizPick.Item> load"):bk.index("private static List<QuizPick.Item> asset")])
 check("the bank: the background check asks for rev.txt first, at most once a day, never while a round is on, at the lowest priority, and downloads only a newer build",
       "CHECK_MS = 24L * 3600 * 1000" in bk and "long remote = fetchRev();" in bk and "if (remote > have)" in bk and "if (playing) return;" in bk and "Thread.MIN_PRIORITY" in bk)
+import re as _re2
+check("R-1201: the bundled bank counts as newer than the published build 2026122711, which holds the questions from before their check: no TV swaps the corrected questions for the old ones",
+      int(_re2.search(r"BUNDLED_REV = (\d+)L", bk).group(1)) > 2026122711)
 check("the quiz marks a round as on and the workflow publishes rev.txt after the verify",
       "QuizBank.playing = true;" in act and "QuizBank.playing = false;" in act and wf.index("--verify out out/quiz/quiz.json") < wf.index("out/quiz/rev.txt"))
 import json as _j2
