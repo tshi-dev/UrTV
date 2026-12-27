@@ -33,11 +33,7 @@ def run():
     v = os.environ["CELL_ONLY"].count(",") - 1
     out(f"setprop debug.urtv.v {v}")
     result("2 trial", "INFO", f"{v} " + out("getprop debug.urtv.v").strip())
-    if v == 5:
-        saver("--es lite off")
-    if v == 6:
-        dock("DEBUG", "--es flag nosnapshot --es value on")
-    for look in (("football",) if v == 7 else ("couch", "football")):   # the layout alone; the whole tvOS look below
+    for look in ("couch", "football"):   # the layout alone; the whole tvOS look below
         saver(f"--es homelayout {look} --es home_panel stocks,hourly,verse")
         open_home(30)
         v = shot(f"2-layout-{look}")

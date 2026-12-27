@@ -62,7 +62,6 @@ final class FootballFocus {
         this.host = host;
         this.again = before;
         glass = new SportGlass(activity, host.light(), host.scene());
-        if (SportGlass.trial() == 4) web.setVisibility(View.INVISIBLE);   // only this test round
         parent.addView(glass, parent.indexOfChild(web), new FrameLayout.LayoutParams(webParams));
         web.setWebChromeClient(new android.webkit.WebChromeClient() {   // the page says when a card came, went or moved: its glass and its focus follow at once
             @Override public boolean onConsoleMessage(android.webkit.ConsoleMessage m) {
