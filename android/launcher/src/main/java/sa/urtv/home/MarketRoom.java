@@ -223,13 +223,13 @@ final class MarketRoom extends ViewGroup {
     void lift(String code) {
         moving = code;
         for (int i = 0; i < items.size(); i++) if (items.get(i).code.equals(code)) stand(i);
-        for (Row r : rows) r.mark();
+        for (Row r : rows) { r.mark(); r.invalidate(); }   // R-1165: its ground stays the same, so only this draws the arrows
     }
 
     private void drop() {
         String code = moving;
         moving = null;
-        for (Row r : rows) r.mark();
+        for (Row r : rows) { r.mark(); r.invalidate(); }
         host.move(code, 0, true);
     }
 

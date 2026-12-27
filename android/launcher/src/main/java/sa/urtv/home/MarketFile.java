@@ -92,6 +92,20 @@ final class MarketFile {
         return d;
     }
 
+    private static final java.util.concurrent.atomic.AtomicBoolean warming = new java.util.concurrent.atomic.AtomicBoolean();
+
+    /**
+     * R-1163: the home shows the stocks card, so the page behind it is one press away: the copy on the TV is read into memory now, on a thread of its own, and
+     * the first opening has its numbers from the first picture. Read once in a process; the network is asked only by a TV that has no copy at all.
+     */
+    static void warm(Context c) {
+        if (lastGood != null || !warming.compareAndSet(false, true)) return;
+        final Context app = c.getApplicationContext();
+        Thread t = new Thread(() -> { try { if (cached(app) == null) load(app, false); } finally { warming.set(false); } }, "markets-warm");
+        t.setPriority(Thread.MIN_PRIORITY);
+        t.start();
+    }
+
     private static String file(Context c, String name) {
         File f = new File(c.getFilesDir(), name);
         if (!f.isFile()) return null;

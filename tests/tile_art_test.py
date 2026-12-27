@@ -22,14 +22,14 @@ def check(name, ok, detail=""):
 main = (HOME / "MainActivity.java").read_text(encoding="utf-8")
 fav = (HOME / "FavBar.java").read_text(encoding="utf-8")
 tile = main[main.index("    private View tile(App app, boolean inDock) {"):main.index("    /** Explicit D-pad targets")]
-comp = main[main.index("    private Drawable composeTile(Drawable icon) {"):main.index("    /** a legacy icon cut to its opaque pixels")]
+comp = main[main.index("    private Drawable composeTile(Drawable icon) "):main.index("    /** a legacy icon cut to its opaque pixels")]
 check("no dark tint of the app's colour behind a tile any more (darken is gone)", "darken(" not in main)
 check("an app with a banner: its banner fills the tile; with none, its icon composed to fill the tile, drawn full-bleed the same way",
       "} else if (app.isBanner || app.composed) {" in tile and "app.composed && !icons || icons && app.iconComposed ? 0 : TileArt.LIGHT" in tile)
 check("composed once per app on the apps' loading thread (appOf), cached, never on the main thread, from the icon at xxxhdpi",
-      'Drawable t = artCache.get("t:" + a.pkg);' in main and "t = composeTile(sharpIcon(ri, pm));" in main and "getDrawableForDensity(id, TileArt.DENSITY, null)" in main
-      and main.index("t = composeTile(sharpIcon(ri, pm));") < main.index("    /** On the main thread: the dock first") and "composeTile" not in tile)
-check("the glow keeps the app's own colour (sampled from its icon before it is composed)", main.index("a.color = sampleColor(a.pkg, a.art);") < main.index("t = composeTile(sharpIcon(ri, pm));"))
+      'Drawable t = artCache.get("t:" + a.pkg + ":" + a.label);' in main and "t = composeTile(sharpIcon(ri, pm), a.label);" in main and "getDrawableForDensity(id, TileArt.DENSITY, null)" in main
+      and main.index("t = composeTile(sharpIcon(ri, pm), a.label);") < main.index("    /** On the main thread: the dock first") and "composeTile" not in tile)
+check("the glow keeps the app's own colour (sampled from its icon before it is composed)", main.index("a.color = sampleColor(a.pkg, a.art);") < main.index("t = composeTile(sharpIcon(ri, pm), a.label);"))
 check("an adaptive icon: its background layer over the whole tile, its foreground large in the middle (no small rounded square on a backing)",
       "Drawable bg = ad.getBackground(), fg = ad.getForeground();" in comp and "bg.setBounds(0, (h - w) / 2, w, (h - w) / 2 + w); bg.draw(c);" in comp and "fg.draw(c);" in comp and "clipPath" not in comp)
 check("a legacy icon: trimmed first, then on its own edge colour; a bare glyph on the backing it stands out from",
@@ -75,5 +75,5 @@ check("«أيقونات» too (the owner, build 570): each app's square composed
       and "} else if (icons && app.iconComposed) {" in main and "icons && app.iconComposed ? 0 : TileArt.LIGHT" in main
       and main.index("} else if (icons && app.iconComposed) {") < main.index("} else if (icons) {"))
 check("every way draws TileArt's art: the tiles and «تكبير وظل» the 16:9 tile, «أيقونات» the square, the banners the app's banner",
-      "private Drawable composeTile(Drawable icon, int w, int h) {" in main and "return composeTile(icon, w, w * 9 / 16);" in main)
+      "private Drawable composeTile(Drawable icon, int w, int h, String name) {" in main and "return composeTile(icon, w, w * 9 / 16, name);" in main)
 sys.exit(1 if failed else 0)

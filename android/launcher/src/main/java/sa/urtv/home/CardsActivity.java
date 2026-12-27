@@ -364,7 +364,7 @@ public class CardsActivity extends MiniPage {
             example = e != null;
             String on = at < 0 && shown.contains(k) ? "✓ " : "";
             if (k == null) w = new CardWords("", S.t("مكان فاضي"));
-            else if (own != null) w = new CardWords(on + ("smart".equals(k) || "today".equals(k) ? S.tv(CardExamples.name(k)) : own.label), own.main, own.side).with(own.figure);
+            else if (own != null) w = new CardWords(on + ("smart".equals(k) || "today".equals(k) || "prayerrow".equals(k) ? S.tv(CardExamples.name(k)) : own.label), own.main, own.side).with(own.figure);
             else if (e == null) w = new CardWords(on, k);
             else {
                 String[] side = new String[e.length - 2];
