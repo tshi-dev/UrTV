@@ -117,47 +117,14 @@ final class SportGlass extends View {
 
     @Override protected void onDetachedFromWindow() { asked++; if (turning != null) turning.cancel(); super.onDetachedFromWindow(); }
 
-    /** only this test round */
-    static int trial() {
-        try { return Integer.parseInt((String) Class.forName("android.os.SystemProperties").getMethod("get", String.class, String.class).invoke(null, "debug.urtv.v", "0")); } catch (Exception e) { return 0; }
-    }
-
-    private Bitmap strip;
-    /** the shade as a picture the CPU made: 32 wide, as high as the page, with the grain that hides the steps */
-    private static Bitmap strip(int h, int k) {
-        int wide = 32; int[] px = new int[wide * h];
-        int[] bayer = {0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22, 3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21};
-        for (int y = 0; y < h; y++) {
-            float t = (y + 0.5f) / h, a = t < 0.45f ? 0x6B + (0x1F - 0x6B) * t / 0.45f : t < 0.76f ? 0x1F : 0x1F * (1 - (t - 0.76f) / 0.24f);
-            for (int x = 0; x < wide; x++) px[y * wide + x] = Math.max(0, Math.min(255, (int) (a + (bayer[(y & 7) * 8 + (x & 7)] + 0.5f) / 64f))) << 24 | k;
-        }
-        return Bitmap.createBitmap(px, wide, h, Bitmap.Config.ARGB_8888);
-    }
-
     @Override protected void onDraw(Canvas c) {
         int w = getWidth(), h = getHeight();
         if (h == 0 || cards.length == 0) return;
-        int v = trial(), k = lightWas ? 0xF4F3F1 : 0x0C0A0E;
-        if (v == 3 || v == 7) {
-            if (strip == null || strip.getHeight() != h) strip = strip(h, k);
-            Paint p = new Paint();
-            if (v == 3) { p.setShader(new android.graphics.BitmapShader(strip, Shader.TileMode.REPEAT, Shader.TileMode.CLAMP)); c.drawRect(0, 0, w, h, p); }
-            else c.drawBitmap(strip, null, new android.graphics.Rect(0, 0, w, h), p);
-        } else if (v == 2) {
-            Paint a = new Paint(Paint.DITHER_FLAG), z = new Paint(Paint.DITHER_FLAG), m = new Paint();
-            a.setShader(new LinearGradient(0, 0, 0, h * 0.45f, 0x6B000000 | k, 0x1F000000 | k, Shader.TileMode.CLAMP));
-            z.setShader(new LinearGradient(0, h * 0.76f, 0, h, 0x1F000000 | k, k, Shader.TileMode.CLAMP));
-            m.setColor(0x1F000000 | k);
-            int one = Math.round(h * 0.45f), two = Math.round(h * 0.76f);
-            c.drawRect(0, 0, w, one, a); c.drawRect(0, one, w, two, m); c.drawRect(0, two, w, h, z);
-        } else {
-            if (v == 1) shade.setDither(false);
+        if (shade.getShader() == null) {
+            int k = lightWas ? 0xF4F3F1 : 0x0C0A0E;
             shade.setShader(new LinearGradient(0, 0, 0, h, new int[] {0x6B000000 | k, 0x1F000000 | k, 0x1F000000 | k, k}, new float[] {0, 0.45f, 0.76f, 1}, Shader.TileMode.CLAMP));
-            if (v == 4) { c.saveLayer(0, 0, w, h, null); c.drawRect(0, 0, w, h, shade); c.restore(); }
-            else if (v == 6) { c.save(); for (int[] r : cards) c.clipOutRect(r[0], r[1], r[2], r[3]); c.drawRect(0, 0, w, h, shade); c.restore(); }
-            else c.drawRect(0, 0, w, h, shade);
         }
-        if (v == 5) { Paint p = new Paint(); p.setColor(lightWas ? BLOCK_LIGHT : BLOCK); float r = RADIUS * screenH / 1080f; for (int[] q : cards) c.drawRoundRect(q[0], q[1], q[2], q[3], r, r, p); return; }
+        c.drawRect(0, 0, w, h, shade);
         for (ControlGlass g : was) g.draw(c);
         for (ControlGlass g : now) g.draw(c);
     }
