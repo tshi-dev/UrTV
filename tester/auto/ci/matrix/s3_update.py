@@ -68,6 +68,8 @@ def run():
     new, raw = facts()
     with open(f"{OUT}/update-after.txt", "w", encoding="utf-8") as f:
         f.write(raw + "\n" + repr(new))
+    for f in (old, new):
+        f["dock"] = f["dock"] and ",".join([p for p in f["dock"].split(": ", 1)[-1].split(",") if p != "@games"][:3])   # their three, in their order: «الألعاب» is a new tile of 4.4 (R-1071), and what fills the row after them GET_DOCK lists otherwise in 4.3.8 (R-1125; the screen itself is s23's)
     lost = [f"{k}: «{str(old[k])[:70]}» became «{str(new[k])[:70]}»" for k in old if old[k] is not None and old[k] != new[k]]
     result("3 settings, PIN, favourites, photo kept", "FAIL" if lost else "PASS", "; ".join(lost) or "all as before: " + ", ".join(k for k in old if old[k] is not None))
     saver("--es start same")

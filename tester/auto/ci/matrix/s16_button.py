@@ -91,6 +91,8 @@ def one(tag, main):
     shot(f"16-{tag}-end")
     result(f"16 {tag}: what stands on the screen after it", "INFO", f"{front()}; {[w[0] for w in dl.nodes() if w[0]][:8]}")
     new = facts()
+    for f in (old, new):
+        f["dock"] = f["dock"] and ",".join([p for p in f["dock"].split(": ", 1)[-1].split(",") if p != "@games"][:3])   # their three, in their order: «الألعاب» is a new tile of 4.4 (R-1071), and what fills the row after them GET_DOCK lists otherwise in 4.3.8 (R-1125; the screen itself is s23's)
     lost = [f"{k}: «{str(old[k])[:400]}» became «{str(new[k])[:400]}»" for k in old if old[k] is not None and old[k] != new[k]]
     result(f"16 {tag}: everything is kept", "FAIL" if lost else "PASS", "; ".join(lost) or ", ".join(k for k in old if old[k] is not None))
     go_home()
