@@ -27,8 +27,8 @@ final class ScreenRooms {
 
     static final Row[] ROWS = {
         new Row(HOME, "look", "الشكل", "أشكال جاهزة", new String[] {"أجزاء UrTV"},
-            "المظهر على الرئيسية", "رجّع الشكل السابق", "تخصيص", "رجّع بطاقاتك", "شكل كنبة", "التخطيط", "ترتيب الشاشة", "ابدأ من جديد", "شكل شاشة الإعدادات",
-            "لوحة المظهر على الرئيسية", "زر رجّع الشكل السابق", "تبديل الشكل بدون وميض"),
+            "رتّب الشاشة بنفسك", "التخطيط", "ترتيب الشاشة", "تخصيص", "شكل كنبة", "المظهر على الرئيسية", "لوحة المظهر على الرئيسية",   // 4.5: one row (SettingsHub.GROUPS), the others on its page
+            "رجّع الشكل السابق", "رجّع بطاقاتك", "ابدأ من جديد", "شكل شاشة الإعدادات", "زر رجّع الشكل السابق", "تبديل الشكل بدون وميض"),
         new Row(HOME, "bg", "الخلفية", "الخلفية", new String[] {"صوري", "أضف صوري من الجوال", "حزم الآفاق"},
             "بقاء كل أفق", "الأفق يتبع الوقت", "الأفق يتبع الطقس", "صور شاشة التوقف", "أضف من فلاشة أو التنزيلات", "احذف صورة", "صور ليلية"),
         new Row(HOME, "clock", "الساعة", "الساعة", new String[] {"شكل الساعة"}, "إظهار الثواني", "نص أوضح"),
@@ -69,6 +69,19 @@ final class ScreenRooms {
             for (String m : r.more) if (m.equals(key)) return new Spot(r, true, -1);
         }
         return null;
+    }
+
+    /**
+     * The rare rows of a room's row as they stand now: with {@code group} null its own list, where the rows of one job are one row (SettingsHub.GROUPS), else the rows of that group.
+     * {@code has}: whether the TV has a row now; a group none of whose rows is here is not shown.
+     */
+    static List<String> rare(Row r, String group, java.util.function.Predicate<String> has) {
+        List<String> out = new ArrayList<>();
+        for (String m : r.more) {
+            if (!has.test(m) || !java.util.Objects.equals(group, SettingsHub.groupOf(m))) continue;
+            if (!SettingsHub.isGroup(m) || !rare(r, m, has).isEmpty()) out.add(m);
+        }
+        return out;
     }
 
     // ---- the keys. Every arrow has an answer here and the page never asks Android where to go: a key at an edge stays, so the focus is never lost and never stuck

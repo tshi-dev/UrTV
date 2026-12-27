@@ -940,6 +940,7 @@ public class SettingsActivity extends Activity {
             }); } });
         // 4.4 beta 2 (the owner approved docs/mockups/full-look 05): «تخصيص», the look's parts gathered under one row (each still its own row
         // below, so the search and a link reach it as before); a part changed since the look was chosen says «غيّرتها»
+        row("رتّب الشاشة بنفسك", "التخطيط، ومكان البطاقات، وكل جزء وحده", R.drawable.ic_eye, new Runnable() { public void run() { openGroup("رتّب الشاشة بنفسك"); } });
         row("تخصيص", customLine(), R.drawable.ic_eye, new Runnable() { public void run() { pickCustom(); } });
         // 4.4 beta 2 (the owner, docs/mockups/full-look 06): after «… بدون بطاقات», the hidden cards come back from here, fitted to the look
         if (!prefs.hiddenCards().isEmpty()) row("رجّع بطاقاتك", "بطاقاتك قبل التصميم، بنفس ترتيبها", R.drawable.ic_eye,
@@ -974,7 +975,7 @@ public class SettingsActivity extends Activity {
         row("الأفق يتبع الطقس", prefs.sceneByWeather() ? "مفعّل (أفق الضباب وقت الضباب)" : "متوقف", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setSceneByWeather(!prefs.sceneByWeather()); render(); } });
         row("الألوان والإضاءة", "الشكل: " + Prefs.lookLabel(prefs.look()) + "، والإضاءة: " + Prefs.appearanceLabel(prefs.appearance()), R.drawable.ic_eye,
-            new Runnable() { public void run() { startActivity(new Intent(SettingsActivity.this, AppearanceActivity.class)); } });
+            new Runnable() { public void run() { startActivity(new Intent(SettingsActivity.this, AppearanceActivity.class).putExtra(AppearanceActivity.NO_LIGHT, rooms != null && rooms.showing())); } });
         row("صفحات الأسهم والمباريات داكنة", prefs.pagesDark() ? "مفعّل، بالمظهر الداكن دائمًا" : "متوقف، تتبع مظهر الرئيسية", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setPagesDark(!prefs.pagesDark()); render(); } });
         // 4.4 beta 2 (the owner, «with a protective way»): the new look items, each its own switch, off by default and after an update

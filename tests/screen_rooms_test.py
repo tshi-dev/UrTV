@@ -50,7 +50,7 @@ check("every old way to a row of the two sections (a search, an old link, what i
       re.search(r"void open\(String category\)[^\n]*\n(?:[^\n]*\n){0,14}?[^\n]*roomsFor\(category\)[^\n]*openRooms\(category,", sa) is not None and "openRooms(room, roomWant)" in sa, "open/onCreate")
 check("the old lists are left in: a TV where the page cannot be made gets the two sections back, on the row it asked for",
       "catch (RuntimeException | OutOfMemoryError e)" in sa and "noRooms = SettingsHub.apart = true;" in sa and "forceWant = want;" in sa and "!noRooms && roomed(category)" in sa)
-check("the page has no action of its own for a row: OK runs what the settings put on that row", "Runnable act = actions.get(key); if (act != null) act.run();" in sa and "host.run(rare.get(i))" in page and "host.run(c.opens)" in page)
+check("the page has no action of its own for a row: OK runs what the settings put on that row", "Runnable act = actions.get(key); if (act != null) act.run();" in sa and "if (SettingsHub.isGroup(rare.get(i))) page(rare.get(i), null); else host.run(rare.get(i));" in page and "host.run(c.opens)" in page)
 check("the page follows once the settings are drawn again, and closes with them", "rooms.refresh();" in sa and sa.count("if (rooms != null) rooms.close();") >= 2 and "if (rooms != null) rooms.onPause();" in sa)
 check("no page runs under another window, behind the settings, on the doors or on a weak TV", all(x in page for x in (
       "else h.postDelayed(away, 300);", "if (!showing() || !root.hasWindowFocus() || mode == ScreenRooms.DOORS) return;", "if (saver && !calm) {", "asked++; dropWeb(); letGo(); SMALL.evictAll(); });")))
@@ -64,6 +64,19 @@ check("R-1215: the screensaver's part switched off in the home's room: its door 
 check("the arrows are the table's alone: no key goes to Android's own search", "ScreenRooms.next(mode, at, key," in page and "return true;   // an arrow never leaves" in page and "setNextFocus" not in page)
 m = re.search(r"String saverPreview\(Context \w+, String change\) \{(.*?)\n    \}", prefs, re.S)
 check("the large screen shows the choice before it is saved: its part of the address stands before the saved ones, and nothing is saved by the look", m and "change" in m.group(1) and ".edit()" not in m.group(1) and ".edit()" not in page)
+lists = [x[1:] for x in lines if x[0] == "rare"]
+flat = {}
+for r_, i_, g_, names_ in lists: flat.setdefault((r_, i_), []).extend((n, g_) for n in names_.split("|") if n)
+check("4.5 the rare rows of one job are one row, and none is lost: every rare row stands in one list, a group's rows on the group's own, and a group with nothing in it is not there",
+      all(sorted(n for n, _ in flat.get((r[0], r[1]), [])) == sorted(x for x in r[5].split("|") if x) for r in rows) and any(g != "-" for v in flat.values() for _, g in v)
+      and next(x for x in lines if x[0] == "empty")[1] == "true", flat)
+look = [n for n, g in flat[("home", "look")] if g == "-"]
+check("4.5 «الشكل ← خيارات أكثر»: the several ways to the same parts are one row, first in the list", look[0] == "رتّب الشاشة بنفسك" and len(look) == 7 and not set(look) & {"التخطيط", "ترتيب الشاشة", "تخصيص", "المظهر على الرئيسية"}, look)
+check("4.5 Back in a group's list is the row that opened it, a link to a row inside opens its list, and leaving the rare rows forgets it",
+      "if (mode == ScreenRooms.MORE && key == ScreenRooms.BACK && group != null) { page(null, group); return; }" in page and "group = SettingsHub.groupOf(want);" in page and "if (to != ScreenRooms.MORE) group = null;" in page)
+app = read("AppearanceActivity.java")
+check("4.5 light and dark once: the page of the colours opened from «شاشتك» does not ask it again; opened any other way it still has it",
+      'if ("light".equals(c[0]) && getIntent().getBooleanExtra(NO_LIGHT, false)) continue;' in app and "putExtra(AppearanceActivity.NO_LIGHT, rooms != null && rooms.showing())" in sa and 'case "home/colors":' in WHATS and "p.setAppearance(v)" in WHATS)
 pics = set(re.findall(r'"savers/([a-z]+)\.jpg"', page + WHATS)) | {"clean", "info", "big", "frame", "dayline", "noayah"}
 have = {p.stem: p.stat().st_size for p in (ROOT / "android/app/src/main/assets/savers").glob("*.jpg")}
 check("every picture of the screensaver's room is in the app, each under 120 KB", pics <= set(have) and all(v < 120_000 for v in have.values()), (pics - set(have), have))

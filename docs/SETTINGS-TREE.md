@@ -151,34 +151,39 @@ the phone page's key, «مركز التحكم» the control centre's row that op
       القيم المقبولة: 30s|1|5|10|15|30|60 (minutes; 30s = every 30 seconds)
 — شاشتك
 —— أشكال جاهزة والتخطيط
-——— المظهر على الرئيسية [الرئيسية]
-    مثال للوكيل: optimize/saver.sh lookpanel
 ——— رجّع الشكل السابق [الرئيسية وشاشة التوقف]
     مثال للوكيل: optimize/saver.sh lookback
 ——— أشكال جاهزة [الرئيسية وشاشة التوقف]
     الخيارات: تلفزيونك / كنبة / tvOS / الملعب / الصلوات / ليل هادئ / صورة وساعة
     مثال للوكيل: optimize/saver.sh preset family  (tv, couch, tvos, sport, family, calm, clean, or a mix: couch-prayers, clean-icons, sport-night, tv-glass)
       القيم المقبولة: tv|couch|tvos|clean|family|sport|calm|couch-prayers|clean-icons|sport-night|tv-glass
-——— تخصيص [الرئيسية وشاشة التوقف]
-    مثال للوكيل: optimize/saver.sh preset tv
-      القيم المقبولة: tv|couch|tvos|clean|family|sport|calm|couch-prayers|clean-icons|sport-night|tv-glass
 ——— رجّع بطاقاتك [الرئيسية]
     مثال للوكيل: optimize/saver.sh preset tv  (the person's own look and cards back)
       القيم المقبولة: tv|couch|tvos|clean|family|sport|calm|couch-prayers|clean-icons|sport-night|tv-glass
-——— شكل كنبة [الرئيسية]
-    الخيارات: مفعّل / متوقف
-    الأصل: متوقف
-    تشغيله يضبط مرة وحدة: التخطيط كنبة، الخلفية الآفاق، الساعة زجاجية، شكل التطبيقات أيقونات، ويحفظ اختياراتك؛ وإيقافه يرجّعها كما كانت. وتغيير أي واحد منها وهو مفعّل يبقيه مفعّلًا ويقول «مخصّص»
-    مثال للوكيل: optimize/saver.sh couch on
-      القيم المقبولة: on|off
-——— التخطيط [الرئيسية]
-    الخيارات: تلفزيونك / كنبة / كرة القدم / tvOS
-    الأصل: تلفزيونك
-    مثال للوكيل: optimize/saver.sh homelayout classic  (تلفزيونك, the default)
-      القيم المقبولة: classic|couch|football
-——— ترتيب الشاشة [الرئيسية]
-    مثال للوكيل: optimize/saver.sh cards-place row  («صف بطاقات», the default: as it was)
-      القيم المقبولة: row|one|side|none
+——— رتّب الشاشة بنفسك [الرئيسية]
+    صف يفتح صفحة فيها الصفوف التي تحته
+———— التخطيط [الرئيسية]
+     الخيارات: تلفزيونك / كنبة / كرة القدم / tvOS
+     الأصل: تلفزيونك
+     مثال للوكيل: optimize/saver.sh homelayout classic  (تلفزيونك, the default)
+       القيم المقبولة: classic|couch|football
+———— ترتيب الشاشة [الرئيسية]
+     مثال للوكيل: optimize/saver.sh cards-place row  («صف بطاقات», the default: as it was)
+       القيم المقبولة: row|one|side|none
+———— تخصيص [الرئيسية وشاشة التوقف]
+     مثال للوكيل: optimize/saver.sh preset tv
+       القيم المقبولة: tv|couch|tvos|clean|family|sport|calm|couch-prayers|clean-icons|sport-night|tv-glass
+———— شكل كنبة [الرئيسية]
+     الخيارات: مفعّل / متوقف
+     الأصل: متوقف
+     تشغيله يضبط مرة وحدة: التخطيط كنبة، الخلفية الآفاق، الساعة زجاجية، شكل التطبيقات أيقونات، ويحفظ اختياراتك؛ وإيقافه يرجّعها كما كانت. وتغيير أي واحد منها وهو مفعّل يبقيه مفعّلًا ويقول «مخصّص»
+     مثال للوكيل: optimize/saver.sh couch on
+       القيم المقبولة: on|off
+———— المظهر على الرئيسية [الرئيسية]
+     مثال للوكيل: optimize/saver.sh lookpanel
+———— لوحة المظهر على الرئيسية [الرئيسية]
+     مثال للوكيل: optimize/saver.sh lookpanelrow on  (or `off`)
+       القيم المقبولة: on|off
 ——— ابدأ من جديد [كل التلفزيون]
     مثال للوكيل: optimize/saver.sh start full  (`couch`, `prayer`, `sport`, `kids`, `same`; `clean` and `simple` are `simple on`)
 ——— أجزاء UrTV [كل التلفزيون]
@@ -271,9 +276,6 @@ the phone page's key, «مركز التحكم» the control centre's row that op
       القيم المقبولة: buttons|couch|tvos
 ——— صفحات الأسهم والمباريات داكنة [الرئيسية]
     مثال للوكيل: optimize/saver.sh pagesdark on
-      القيم المقبولة: on|off
-——— لوحة المظهر على الرئيسية [الرئيسية]
-    مثال للوكيل: optimize/saver.sh lookpanelrow on  (or `off`)
       القيم المقبولة: on|off
 ——— زر رجّع الشكل السابق [الرئيسية وشاشة التوقف]
     مثال للوكيل: optimize/saver.sh lookundo on  (or `off`)
