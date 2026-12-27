@@ -29,6 +29,7 @@ def run():
     for n in range(1, 5):
         open_home(6)
         judge(f"2 up and down the cards, round {n}", walk(40, order=("UP", "UP", "LEFT", "DOWN", "UP", "RIGHT", "DOWN", "DOWN", "UP", "UP", "DOWN", "LEFT")))
+    saver("--es lite off")   # only this test round
     for look in ("couch", "football"):   # the layout alone; the whole tvOS look below
         saver(f"--es homelayout {look} --es home_panel stocks,hourly,verse")
         open_home(30)
