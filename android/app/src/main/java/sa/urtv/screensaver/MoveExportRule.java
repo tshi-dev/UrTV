@@ -27,7 +27,7 @@ final class MoveExportRule {
     static final int FORMAT = 1, MAX_FILES = 5000;
 
     /** the settings files that are carried */
-    static final String[] PREFS = {"settings", "hub_seen", "games", "quiz", "gamepacks", "city_keep", "idle_keep", "ram", "counts"};   // ram: «الوضع الخفيف» was on by itself here before 4.4 (it stays); counts: «إحصائية الاستخدام» off stays off
+    static final String[] PREFS = {"settings", "hub_seen", "games", "quiz", "gamepacks", "city_keep", "idle_keep", "ram", "counts", "support"};   // support: the supporter's code stays with the TV; ram: «الوضع الخفيف» was on by itself here before 4.4 (it stays); counts: «إحصائية الاستخدام» off stays off
 
     /** what is not carried, and why: "secret", or "redownload" (made or downloaded again) */
     static final String[][] LEFT = {

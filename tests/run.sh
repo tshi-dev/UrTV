@@ -421,6 +421,8 @@ python3 tests/month_names_test.py
 python3 tests/focus_key_test.py
 python3 tests/settings_hub_test.py
 python3 tests/settings_groups_test.py   # 4.5: the rows of one job on a page of their own; every row of 4.4 is still found and opened
+python3 tests/saver_ayah_test.py   # the verse or hadith in every design of the screensaver
+python3 tests/screen_rooms_test.py   # «شاشتك»: both rooms and every row in them
 python3 tests/on_off_test.py   # on/off rows: the owner's choice I (green triangles and word), both apps
 python3 tests/parental_text_test.py   # «الرقابة الأبوية»: the card and its two buttons, the count of locked apps (docs/UX-REVIEW.md)
 python3 tests/fav_bar_test.py   # the favourites bar: the tray, five tiles, the focus inside it, the one 40 px move (docs/PROPOSALS-NOV2.md §1)
@@ -729,6 +731,7 @@ python3 tests/focus_loop_test.py   # 4.4 Android 8.0: a focus chain that goes ro
 python3 tests/idle_keep_test.py   # R-400: the idle delay the person chose goes back at boot when the firmware reset it to «never» (Skyworth A11)
 python3 tests/ads_test.py   # 4.4 the two ads (docs/ADS.md): who sees them, one switch each, the remote, no movement while the Quran plays, no network
 node tests/relay_link.test.mjs   # 4.5 the games by phone from any network (docs/LINK.md): the encrypted link against a pretend relay
+node tests/linked.test.mjs   # a phone joined by the site: the real LinkedPhones on a JVM, the relay and the phone's script
 node tests/support_test.mjs   # 4.5 the supporter card (docs/SUPPORT.md): off until the site is online, and only a signed yes for this TV counts
 python3 tests/tv745_test.py   # 4.4 the faults seen on the real TV with build 745 (R-1160 to R-1173)
 node tests/turning_height.test.mjs   # 4.4 the turning place keeps its height, nothing on the page moves

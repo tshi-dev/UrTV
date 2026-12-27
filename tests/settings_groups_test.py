@@ -48,6 +48,9 @@ check("R-1237: every search of the settings leaves out the stocks card's rows wh
       st.count("Parts.withLocked(") == st.count("present(Parts.withLocked(SettingsHub.search(") == 3 and "stocksCard()" in fn("private List<String[]> present("))
 check("R-1237: part of a row's old name still finds it", "fold(o[0]).contains(q)" in hub)
 
+check("R-1221: a page opened on a row keeps the focus there when a late answer builds the list again before the first key, and DOWN on the last row of a short page stays",
+      "if (!keyed && aimed != null && forceWant == null && page == null) forceWant = aimed;" in st and "keyed = true; aimed = null;" in st and "low.setNextFocusDownId(low.getId());" in st)
+
 if not shutil.which("javac"):
     print("SKIP the rows of 4.4: no javac here")
     sys.exit(1 if failed else 0)
