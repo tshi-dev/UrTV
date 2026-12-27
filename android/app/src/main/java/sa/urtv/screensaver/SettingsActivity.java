@@ -445,9 +445,12 @@ public class SettingsActivity extends Activity {
     }
 
     /** Back on a category's rows (or on «البطاقات», «المزيد») goes back to the screen its button is on, the focus on that button; on the first screen it leaves. */
+    /** the row the page was opened on by a link or the search, until the first key */
+    private String aimed;
+
     @Override public boolean dispatchKeyEvent(android.view.KeyEvent e) {
         if (e.getAction() == android.view.KeyEvent.ACTION_DOWN) returnWant = null;   // the person moves: the focus is theirs again
-        if (e.getAction() == android.view.KeyEvent.ACTION_DOWN) keyed = true;   // 4.4 beta 4: from now on a redraw keeps the row the person is on
+        if (e.getAction() == android.view.KeyEvent.ACTION_DOWN) { keyed = true; aimed = null; }   // 4.4 beta 4: from now on a redraw keeps the row the person is on
         if (okHold.key(e.getKeyCode(), e.getAction(), android.os.SystemClock.uptimeMillis())) {
             // a build waited for this release: the row that saw the press takes its click first, then the list is built
             boolean done = super.dispatchKeyEvent(e);
@@ -636,12 +639,15 @@ public class SettingsActivity extends Activity {
         // 4.4 beta 4: a render while no row has the focus (the home's answer about the adhan arriving just after the settings open on «الصلاة
         // والأذان», before the side item's focus has even landed) keeps it on the side list; only the person's key takes it into the rows (the
         // emulator's shots: it jumped to the first row)
-        if (!classic && !entering && (had == null || !keyed) && page == null && !SettingsHub.SEARCH.equals(screen)) sideFocus = true;   // no row had it (the side item, or its focus still on the way): the side list keeps it
+        // R-1221: opened on a row (a link, the search), and no key yet: a late answer builds the list again with the focus still on that row, not on the side list
+        if (!keyed && aimed != null && forceWant == null && page == null) forceWant = aimed;
+        else if (!classic && !entering && (had == null || !keyed) && page == null && !SettingsHub.SEARCH.equals(screen)) sideFocus = true;   // no row had it (the side item, or its focus still on the way): the side list keeps it
         if (screen == null && !classic) screen = SettingsHub.PRAY;
         final boolean tiles = classic && SettingsHub.hasTiles(screen);   // 4.3.2: the first screen, «البطاقات», «المزيد» are buttons, not rows
         if (returnWant != null && System.currentTimeMillis() > returnUntil) returnWant = null;
         if (forceWant != null) group = SettingsHub.groupOf(forceWant);   // a link, the search, or the way back: the row's own page
         if (group != null && !SettingsHub.of(group, null).equals(screen)) group = null;
+        if (forceWant != null) aimed = forceWant;
         final String want = forceWant != null ? forceWant : returnWant != null && !entering ? returnWant : entering ? (tiles ? (hubAt != null ? "hub:" + hubAt : null) : lastRow.get(screen)) : had == null ? null : (String) had.getTag();
         forceWant = null;
         final int wasIndex = had == null ? 0 : before.indexOf(had), scrollY = entering ? 0 : scroll.getScrollY();
@@ -1199,9 +1205,14 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() { openReport("أرسل ملاحظة عن النسخة التجريبية"); } });
         row("إحصائية الاستخدام", Counts.on(this) ? "مفعّل، كم مرة انلعبت كل لعبة وانفتح الإعلان، بدون أي شي عنك" : "متوقف، ما ينرسل شي", R.drawable.ic_settings,
             new Runnable() { public void run() { Counts.setOn(SettingsActivity.this, !Counts.on(SettingsActivity.this)); render(); } });
-        if (group != null && rows().isEmpty()) { group = null; render(); return; }   // none of its rows is here now (a card or a part that is off): the section
+        if (group != null && rows().isEmpty()) { group = null; aimed = null; forceWant = null; render(); return; }   // none of its rows is here now (a card or a part that is off): the section
         arrange();   // the rows in their section's order, with its headers
         if (!classic && roomsFor(screen)) roomRows();
+        if (!classic) {   // R-1221: a short page: DOWN on its last row stays there (Android went across to the side list, and that opened another section)
+            View low = null;
+            for (int i = 0; i < list.getChildCount(); i++) if (list.getChildAt(i).isFocusable()) low = list.getChildAt(i);
+            if (low != null) { if (low.getId() == View.NO_ID) low.setId(View.generateViewId()); low.setNextFocusDownId(low.getId()); }
+        }
         if (tiles && ts != null) { tvosHub(want, wasIndex); return; }   // «tvOS»: its own first screen
         if (tiles) { hub(want, wasIndex); return; }   // 4.3.2: a screen of buttons, after the rows were made (none of them is shown on it)
         if (sideFocus) {   // the focus stays on (or goes to) the section's item in the side list: the rows are only shown

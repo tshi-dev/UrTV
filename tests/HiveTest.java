@@ -157,6 +157,26 @@ check("board: 25 cells, every neighbour link goes both ways, 56 links in all (5 
             HiveBank fb = sa.urtv.screensaver.GamesBoardData.hive(whole, full, khanat, near); int kinds = 0, mixed = 0;
             for (char l : HiveBank.AR.toCharArray()) for (HiveBank.Item it : fb.of(l)) if (it.id.startsWith("geo-cap")) for (String[] w : HiveGame.wrongChoices(fb, it, l, false, false, new Random(3))) { kinds++; if (w[0].contains("فرنك") || w[0].contains("دولار") || w[0].endsWith("يوم")) mixed++; }
             check("four of one kind: a capital stands among cities, never among currencies or elements (" + kinds + " looked at)", kinds > 300 && mixed == 0);
+            int again = 0, asked10 = 0; Map<String, Integer> tha = new TreeMap<>();   // R-1219: ten evenings in a row, every letter: an answer comes back only when the letter has no other
+            for (long run = 0; run < 40; run++) {
+                List<String> last = new ArrayList<>(); Map<Character, List<String>> said = new HashMap<>();
+                for (int g10 = 0; g10 < 10; g10++) {
+                    HiveGame pg = new HiveGame(fb, new HiveGame.Settings(), HiveBoard.TEAM_SIDES, () -> now[0], new Random(run * 10 + g10)); pg.avoid(last);
+                    for (int c2 = 0; c2 < HiveBoard.CELLS; c2++) {
+                        if (!pg.pick(c2)) continue;
+                        HiveGame.Question q = pg.question();
+                        if (q.kind == HiveGame.Kind.BANK) {
+                            List<String> before = said.computeIfAbsent(q.letter, x -> new ArrayList<>()); String an = q.item.a[0]; asked10++;
+                            if (!before.isEmpty() && before.get(before.size() - 1).equals(an)) again++;
+                            if (q.letter == 'ث') tha.merge(an, 1, Integer::sum);
+                            before.add(an);
+                        }
+                        pg.skip();
+                    }
+                    List<String> now10 = new ArrayList<>(pg.asked()); for (String x : last) if (!now10.contains(x)) now10.add(x); last = now10.size() > 100 ? new ArrayList<>(now10.subList(0, 100)) : now10;   // GamePrefs.remember
+                }
+            }
+            check("ten games in a row: the same answer never twice running for a letter (" + again + " of " + asked10 + "), and ث, with two answers only, is on fewer than half of the boards: " + tha, again * 200 < asked10 && tha.values().stream().mapToInt(x -> x).sum() < 200);
             check("the letter: the أل of «ألمانيا» is its own, the «ال» of «البحر» is not; a slip of the index is put right when it is read", HiveBank.starts('ا', "ألمانيا") && !HiveBank.starts('م', "ألمانيا") && HiveBank.starts('ب', "البحر")
                 && fb.of('م').stream().noneMatch(it -> it.a[0].equals("ألمانيا")) && fb.of('ا').stream().anyMatch(it -> it.a[0].equals("ألمانيا")));
         }

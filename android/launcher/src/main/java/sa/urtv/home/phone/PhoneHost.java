@@ -16,6 +16,7 @@ import java.security.SecureRandom;
  */
 public final class PhoneHost {
     private static PhoneControl control;
+    private static volatile boolean linked;
     private static Runnable ui;
     private static final java.util.Map<String, String> pages = new java.util.HashMap<>();
     private static final java.util.Map<String, byte[]> fontBytes = new java.util.HashMap<>();
@@ -44,7 +45,7 @@ public final class PhoneHost {
             }, new SecureRandom());
             control.setListener(new PhoneControl.Listener() {
                 @Override public void changed() {
-                    if (!control.isOn()) Foreground.untrack((Application) app);
+                    if (!control.isOn() && !linked) Foreground.untrack((Application) app);
                     Runnable r = ui;
                     if (r != null) r.run();
                 }
@@ -52,6 +53,15 @@ public final class PhoneHost {
         }
         return control;
     }
+
+    /** The linked remote shares action dispatch, never a Wi-Fi API session. */
+    public static synchronized Actions linked(Application app, Activity now, boolean on) {
+        linked = on;
+        if (on) Foreground.track(app, now);
+        else if (control == null || !control.isOn()) Foreground.untrack(app);
+        return on ? new PhoneActions(app) : null;
+    }
+    public static boolean privateScreen() { return Foreground.current() instanceof PrivateScreen; }
 
     /** The screen showing the state wants to hear about changes (called from any thread); null to stop. */
     public static void setUi(Runnable r) { ui = r; }

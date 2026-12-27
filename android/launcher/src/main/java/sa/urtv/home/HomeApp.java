@@ -24,6 +24,7 @@ public final class HomeApp extends Application {
 
     /** what the home can do without: left out of a bare start, and started when its light time is over (R-755) */
     private static void parts(Application app) {
+        try { LinkedControl.resume(app); } catch (Throwable e) { startStep("linked", e); }
         try { MuteKeep.start(app); } catch (Throwable e) { startStep("mutekeep", e); }
         try { sa.urtv.home.setup.LedgerPush.maybe(app); } catch (Throwable e) { startStep("ledger", e); }   // the ledger of what the setup turned off, copied to the rescue app when it changed (LedgerKeep)
         try { SaverSettingsCopy.refreshSoon(app); } catch (Throwable e) { startStep("settingscopy", e); }   // 4.4: a copy of the screensaver's settings, for a reinstall of it (on a thread)

@@ -86,9 +86,9 @@ final class RoomChoices {
                 boolean gtv = Prefs.googleTv(a);
                 long idle = Prefs.idleMs(a);
                 for (String m : Prefs.idleMinutes(a)) {
-                    boolean off = IdleFloor.unavailable(m, gtv);
-                    out.add(new Choice(SettingsActivity.minutesLabel(Integer.parseInt(m)), off ? IdleFloor.LINE : "تبدأ لحالها إذا تركت التلفزيون هالمدة").now(Long.parseLong(m) * 60000 == idle).word(m)
-                        .pick(() -> { if (off) a.toast(IdleFloor.LINE); else a.setIdle(m); }));
+                    if (IdleFloor.unavailable(m, gtv)) continue;   // R-1220: a time this TV does not keep is not shown (five of them beside «the least is 6» asked for a press that did nothing)
+                    out.add(new Choice(SettingsActivity.minutesLabel(Integer.parseInt(m)), "تبدأ لحالها إذا تركت التلفزيون هالمدة").now(Long.parseLong(m) * 60000 == idle).word(m)
+                        .pick(() -> a.setIdle(m)));
                 }
                 break;
             default:

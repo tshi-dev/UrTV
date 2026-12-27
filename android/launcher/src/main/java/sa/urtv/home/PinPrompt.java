@@ -28,9 +28,11 @@ final class PinPrompt {
         boolean take(KeyEvent e);
     }
 
-    private static java.lang.ref.WeakReference<Dialog> visible = new java.lang.ref.WeakReference<>(null);
+    private static volatile java.lang.ref.WeakReference<Dialog> visible = new java.lang.ref.WeakReference<>(null);
 
     private PinPrompt() {}
+
+    static boolean showing() { Dialog d = visible.get(); return d != null && d.isShowing(); }
 
     static void dismiss(Activity a) {
         Dialog d = visible.get();
