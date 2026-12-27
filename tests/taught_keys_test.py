@@ -71,9 +71,9 @@ check("ten seconds, Back leaves, nothing came is said as it is and changes nothi
       and "وما تغيّر أي شي." in teach and "setTaught" not in teach[teach.index("private void nothing()"):teach.index("private void came(")])
 check("without the add-on it goes on, and says «على الشاشة الرئيسية فقط»", "كمّل بدونها" in teach and "يشتغل على الشاشة الرئيسية فقط" in teach)
 rows = sa[sa.index('row("إضافات تلفزيونك"'):sa.index('row("علّم زر جديد"') + 200]
-check("«أزرار الريموت» on every TV: the add-on, the known buttons, the taught ones, then «علّم زر جديد»",
+check("«أزرار الريموت» on every TV: the add-on, the known buttons, the taught ones, then «علّم زر جديد»; 4.5: the buttons on a page of their own, one row under the add-on",
       rows.index("إضافات تلفزيونك") < rows.index("RemoteButtons.buttons(Prefs.remoteTv())") < rows.index("taughtSeen()") < rows.index("علّم زر جديد") and '{"علّم زر جديد", APPS}' in hub
-      and 'H + "أزرار الريموت", "إضافات تلفزيونك", "زر يوتيوب في الريموت"' in hub and '"زر IVI في الريموت", "علّم زر جديد"}' in hub)
+      and 'H + "أزرار الريموت", "إضافات تلفزيونك", "وش تفتح أزرار الريموت", "زر يوتيوب في الريموت"' in hub and 'if (key != null && key.startsWith("taught_")) key = "علّم زر جديد";' in hub and '"زر IVI في الريموت", "علّم زر جديد"}' in hub)
 check("the settings ask the home for the taught rows off the UI thread", '"taught-keys").start();' in sa and '"taught_keys"' in read(APP / "NowPlayingBridge.java") and '"taught_keys"' in read(HOME / "tilawah/NowPlayingProvider.java"))
 check("dock.sh key list|learn|forget, checked before they are sent, documented", 'send KEY_TEACH "--es op list"' in sh and 'send KEY_TEACH "--es op forget --es key $3"' in sh and "^[0-9]{1,5}:[0-9]{1,5}$" in sh
       and "sa.urtv.home.KEY_TEACH" in recv and all(f"optimize/dock.sh key {w}" in read(ROOT / "docs/SETTINGS.md") for w in ("list", "learn", "forget")))

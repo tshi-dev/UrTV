@@ -138,7 +138,7 @@ check("behind OPEN_PHONE (our signature), like the backup", re.search(r'android:
 hub = read(APP / "SettingsHub.java")
 check("the row «الجديد في التحديث» in «حول والتحديث», found by the search («وش الجديد»), in docs/SETTINGS.md",
       'row("الجديد في التحديث",' in read(APP / "SettingsActivity.java") and '"sa.urtv.home", "sa.urtv.home.WhatsNewActivity"' in read(APP / "SettingsActivity.java")
-      and '{"الجديد في التحديث", UPDATE}' in hub and '"تحديث تلفزيوني", "الجديد في التحديث",' in hub and '{"وش الجديد", "الجديد في التحديث"}' in hub
+      and '{"الجديد في التحديث", UPDATE}' in hub and '"التحديثات", "تحديث تلفزيوني", "التحديث التلقائي للصفحة", "تحديث صفحة شاشة التوقف", "الجديد في التحديث",' in hub and '{"وش الجديد", "الجديد في التحديث"}' in hub
       and "| حول ← الجديد في التحديث |" in read(ROOT / "docs/SETTINGS.md"))
 
 print("FAILED: %d" % failed if failed else "all passed")
