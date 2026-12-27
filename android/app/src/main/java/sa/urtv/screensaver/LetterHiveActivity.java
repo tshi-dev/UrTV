@@ -220,7 +220,7 @@ public class LetterHiveActivity extends GameActivity {
         if (screen == Screen.ASK) { shade(); drawAsk(); return; }
         int fresh = taken; taken = -1; int up = game.turn() - 1; if (screen == Screen.WON) { end(game.winner() - 1); return; }
         if (fresh >= 0 && scene.moves) hexBoard.turn(fresh);
-        for (int t = 0; t < 2; t++) team(t, t == up, way(t), t == up ? GamePeople.WON : GamePeople.CALM);
+        for (int t = 0; t < 2; t++) team(t, way(t), t == up ? GamePeople.WON : GamePeople.CALM);
         tagOver(up, S.t("دوركم"));
     }
 
@@ -276,12 +276,12 @@ public class LetterHiveActivity extends GameActivity {
     }
     private void put(FrameLayout f, View v, float h, float y) { FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-1, px(h), android.view.Gravity.TOP); p.topMargin = px(y); f.addView(v, p); }
 
-    /** a team on its side of the hive: its name, how many letters it has, a few words and its people; taller when it is its turn */
-    private void team(int t, boolean on, String words, char mood) {
-        float h = on ? 470 : 400, n = on ? 132 : 100; boolean lost = screen == Screen.WON;
-        FrameLayout f = side(t, 300, h, 48, on ? 326 : 362, lost ? GameLook.HIVE_LOST[t] : t == 0 ? GameLook.HIVE_BLUE : GameLook.HIVE_RED, words);
-        put(f, nameIn(names[t], 46, 268, GameLook.WHITE), 70, 14); count(f, t, n, on ? 143 : 129); put(f, oneLine(centered(words, 30, GameLook.WHITE, false), 272), 62, 60 + n * 1.1f);
-        men(f, t, mood, 300, h, on ? 182 : 148);
+    /** a team on its side of the hive: its name, how many letters it has, a few words and its people; the same size in every turn, the word over it says whose turn it is */
+    private void team(int t, String words, char mood) {
+        float h = 470, n = 132; boolean lost = screen == Screen.WON;
+        FrameLayout f = side(t, 300, h, 48, 326, lost ? GameLook.HIVE_LOST[t] : t == 0 ? GameLook.HIVE_BLUE : GameLook.HIVE_RED, words);
+        put(f, nameIn(names[t], 46, 268, GameLook.WHITE), 70, 14); count(f, t, n, 143); put(f, oneLine(centered(words, 30, GameLook.WHITE, false), 272), 62, 60 + n * 1.1f);
+        men(f, t, mood, 300, h, 182);
     }
     /** a card on the team's side, `x` from the screen's edge, over its shadow */
     private FrameLayout side(int t, float w, float h, float x, float y, int fill, String words) {
@@ -296,7 +296,7 @@ public class LetterHiveActivity extends GameActivity {
     }
     /** the end: nothing stands over the board, where the chain is bright. The winner's card is large at its side with the one button under it; the other team's is as always, darker. */
     private void end(int t) {
-        team(1 - t, false, S.t("قريبين"), GamePeople.LOST);
+        team(1 - t, S.t("قريبين"), GamePeople.LOST);
         String how = t == 0 ? S.t("وصلتوا من اليمين لليسار") : S.t("وصلتوا من فوق لتحت"), won = S.t("فزتوا!"), again = S.t("جولة ثانية"); FrameLayout f = side(t, 336, 720, 40, 110, GameLook.HIVE_CELL[t + 1][0], won + " " + how);
         put(f, nameIn(names[t], 50, 300, GameLook.WHITE), 76, 18); put(f, centered(won, fitLine(won, 84, 300), GameLook.WHITE, true), 126, 74); put(f, oneLine(centered(how, 30, GameLook.WHITE, true), 304), 62, 191); count(f, t, 150, 318);
         men(f, t, GamePeople.WON, 336, 720, 231);
@@ -328,7 +328,7 @@ public class LetterHiveActivity extends GameActivity {
         drawn = ph; drawnUp = game.timeUp();
         boolean judge = ph == HiveGame.Phase.JUDGE, up = game.timeUp(), steal = ph == HiveGame.Phase.STEAL, first = buzzed >= 0 && onPhones(), race = onPhones() && !first && !judge && !up, bank = q.kind == HiveGame.Kind.BANK;
         int on = judge ? -1 : first ? teamOf(buzzed) : game.answering() - 1;
-        for (int t = 0; t < 2; t++) team(t, t == on, judge || up ? way(t) : race ? S.t("أول ضغطة تجاوب") : t == on ? steal && !first ? S.t("الفرصة لكم") : S.t("جاوبوا بصوت عالي") : steal && !first ? S.t("خلص وقتهم") : S.t("ينتظرون"),
+        for (int t = 0; t < 2; t++) team(t, judge || up ? way(t) : race ? S.t("أول ضغطة تجاوب") : t == on ? steal && !first ? S.t("الفرصة لكم") : S.t("جاوبوا بصوت عالي") : steal && !first ? S.t("خلص وقتهم") : S.t("ينتظرون"),
             judge ? t == sel ? GamePeople.WON : GamePeople.CALM : t != on ? GamePeople.CALM : up ? GamePeople.LOST : GamePeople.THINK);
         if (!judge) {
             if (up) tagOver(on, S.t("خلص الوقت")); else if (game.settings.seconds > 0) { tag = new Clock(on); tag.set(game.leftMs()); } else tagOver(on, S.t("دوركم"));
