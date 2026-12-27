@@ -5,6 +5,8 @@ import s23_evening as e
 
 
 def run():
+    saver(f"--es city 'الرياض' --es home_panel stocks,verse --es lang {LANG}")   # no «Pick your city» bar on the pictures
+    out(f"am force-stop {HOME}")
     if LANG == "en":
         for i, k in enumerate(("couch", "tvos", "sport", "tv")):
             try:
