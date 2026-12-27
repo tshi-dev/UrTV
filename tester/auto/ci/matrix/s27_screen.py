@@ -4,6 +4,8 @@ from tvlib import *
 import s23_evening as e
 from s26_new import own
 
+TAG = "27"   # scenario 28 looks with these too
+
 
 def press(k, rest):
     key(k)
@@ -13,12 +15,12 @@ def press(k, rest):
 def look(name, secs=0):
     if secs:
         time.sleep(secs)
-    s, f = shot(f"27-{name}"), front()
+    s, f = shot(f"{TAG}-{name}"), front()
     ns = e.nodes()
     at, off = e.lit(ns), e.outside(ns)
     bad = ["" if ".SettingsActivity" in f else f"{f} is in front", f"{s[0]:.0%} black" if blank(s) else "", "" if at else "nothing has the focus", "outside: " + " / ".join(off) if off else ""]
     bad = [b for b in bad if b]
-    result(f"27 {name}", "FAIL" if bad else "PASS", "; ".join(bad) or f"the focus on «{e.says(at)}»")
+    result(f"{TAG} {name}", "FAIL" if bad else "PASS", "; ".join(bad) or f"the focus on «{e.says(at)}»")
     return at
 
 
