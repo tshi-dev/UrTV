@@ -56,7 +56,7 @@ final class LinkedControl implements LinkedPhones.Tv {
             active = new LinkedControl(app, a, vault);
             active.socket.start();
         } catch (Exception e) {
-            prefs(app).edit().putBoolean("enabled", false).commit();
+            if (a != null) prefs(app).edit().putBoolean("enabled", false).commit();   // the person is here and is told; a start that failed is tried again at the next one
             if (active != null) active.close();
             active = null;
         }

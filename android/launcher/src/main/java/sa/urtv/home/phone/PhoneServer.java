@@ -274,7 +274,7 @@ public final class PhoneServer {
     private static void write(OutputStream out, Response r, boolean keep) throws IOException {
         StringBuilder h = new StringBuilder("HTTP/1.1 " + r.status + " " + reason(r.status) + "\r\n");
         for (Map.Entry<String, String> e : r.headers.entrySet()) h.append(e.getKey()).append(": ").append(e.getValue()).append("\r\n");
-        h.append("Content-Length: ").append(r.body.length).append("\r\nConnection: ").append(keep ? "keep-alive" : "close").append("\r\n\r\n");
+        h.append("Content-Length: ").append(r.body.length).append("\r\nConnection: ").append(keep ? "keep-alive\r\nKeep-Alive: timeout=2" : "close").append("\r\n\r\n");
         out.write(h.toString().getBytes(StandardCharsets.ISO_8859_1));
         out.write(r.body);
         out.flush();

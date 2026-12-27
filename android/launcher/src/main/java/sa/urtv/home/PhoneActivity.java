@@ -259,7 +259,9 @@ public class PhoneActivity extends Activity implements PrivateScreen {
                 words.addView(text(ltr(spaced(shownCode)), 38, "Medium", GOLD, Dir.start()));
                 String code = shownCode;
                 linkButton(buttons, S.t("الرقم صحيح، اربط الجوال"), () -> {
+                    List<LinkedPhones.Phone> had = link.phones.list();
                     if (!link.phones.approve(code)) toast(S.t("ما اشتغل، جرّب مرة ثانية"));
+                    else for (LinkedPhones.Phone p : link.phones.list()) if (!had.contains(p)) selected = p.id;   // what it may do is asked right away
                     cancelLink(); render();
                 });
             }
@@ -272,9 +274,10 @@ public class PhoneActivity extends Activity implements PrivateScreen {
                 name.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
                 words.addView(text(S.t("اسم الجوال على هذا التلفزيون فقط"), 16, "Regular", DIM, Dir.start()));
                 words.addView(name, right(dp(10)));
+                words.addView(text(S.t("الآيفون ما يوصل للتلفزيون مباشرة. إذا جوالك آيفون، اسمح له بالتحكم من أي مكان."), 16, "Regular", DIM, Dir.start()), right(dp(10)));
                 boolean parent = link.phones.parent(p.id);
                 linkButton(buttons, S.t("حفظ الاسم"), () -> changePhone(link, p, name.getText().toString(), parent, p.away));
-                linkButton(buttons, p.away ? S.t("خلّ التحكم في البيت فقط") : S.t("اسمح بالتحكم من خارج البيت"),
+                linkButton(buttons, p.away ? S.t("خلّ التحكم في البيت فقط") : S.t("اسمح بالتحكم من أي مكان"),
                         () -> changePhone(link, p, p.name, parent, !p.away));
                 linkButton(buttons, parent ? S.t("إلغاء صلاحية الوالدين") : S.t("إعطاء صلاحية الوالدين"), () -> {
                     if (parent) changePhone(link, p, p.name, false, p.away);

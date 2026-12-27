@@ -1348,7 +1348,8 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 اسم الجوال على هذا التلفزيون فقط	Phone name, only on this TV
 حفظ الاسم	Save name
 خلّ التحكم في البيت فقط	Allow remote only at home
-اسمح بالتحكم من خارج البيت	Allow remote away from home
+اسمح بالتحكم من أي مكان	Allow the remote from anywhere
+الآيفون ما يوصل للتلفزيون مباشرة. إذا جوالك آيفون، اسمح له بالتحكم من أي مكان.	An iPhone cannot reach the TV directly. If yours is one, allow the remote from anywhere.
 إلغاء صلاحية الوالدين	Remove parent access
 إعطاء صلاحية الوالدين	Give parent access
 حط رمز للوالدين أول	Set a parental PIN first

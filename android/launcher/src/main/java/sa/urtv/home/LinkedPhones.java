@@ -142,10 +142,10 @@ final class LinkedPhones {
 
     private Map<String, Object> wish(Phone p, long at, long end) {
         if (!parent(p.id)) return fail("no");
-        long now = tv.now();
+        long now = tv.now();   // a phone's clock may be a little ahead of the TV's
         Calendar a = Calendar.getInstance(), b = Calendar.getInstance();
         a.setTimeInMillis(at); b.setTimeInMillis(now);
-        if (end != at + 86400000L || now < at || now >= end || at <= p.wish
+        if (end != at + 86400000L || now < at - 300000 || now >= end || at <= p.wish
                 || a.get(Calendar.YEAR) != b.get(Calendar.YEAR) || a.get(Calendar.DAY_OF_YEAR) != b.get(Calendar.DAY_OF_YEAR)) return fail("expired");
         p.wish = at;
         return tv.save(phones.values()) && tv.kidsOn() ? ok() : fail("failed");

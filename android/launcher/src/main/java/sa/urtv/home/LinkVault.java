@@ -21,24 +21,29 @@ final class LinkVault {
         this.prefs = prefs;
         KeyStore ks = KeyStore.getInstance("AndroidKeyStore");
         ks.load(null);
+        String box = prefs.getString("box", null);
         if (ks.containsAlias(ALIAS)) key = (SecretKey) ks.getKey(ALIAS, null);
         else {
             KeyGenerator g = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
             g.init(new KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
                     .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).build());
             key = g.generateKey();
+            box = null;   // a new key opens nothing that was closed before it
         }
-        String box = prefs.getString("box", null);
-        if (box == null) {
+        byte[] plain = null;
+        if (box != null) try {
+            byte[] b = Base64.getDecoder().decode(box);
+            Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
+            c.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(128, b, 0, 12));
+            plain = c.doFinal(b, 12, b.length - 12);
+        } catch (AEADBadTagException | IllegalArgumentException e) { /* this box can never be opened: a new room, phones are linked again. Any other fault may pass, and is thrown */ }
+        if (plain == null) {
             room = LinkCrypto.hex(LinkCrypto.random(16));
             owner = LinkCrypto.hex(LinkCrypto.random(32));
             if (!save(saved)) throw new IOException();
             return;
         }
-        byte[] b = Base64.getDecoder().decode(box);
-        Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
-        c.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(128, b, 0, 12));
-        DataInputStream in = new DataInputStream(new ByteArrayInputStream(c.doFinal(b, 12, b.length - 12)));
+        DataInputStream in = new DataInputStream(new ByteArrayInputStream(plain));
         room = in.readUTF(); owner = in.readUTF();
         while (in.available() > 0) {
             String id = in.readUTF(), name = in.readUTF();

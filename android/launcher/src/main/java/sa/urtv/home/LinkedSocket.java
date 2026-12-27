@@ -56,18 +56,19 @@ final class LinkedSocket {
     /** the relay has this room now (the code on the screen works) */
     boolean up() { return up; }
     private void loop() {
-        long rest = 1000;
+        long rest = 1000, since = 0;
         while (running) {
             Socket s = null;
             try {
                 s = connect(); socket = s;
                 if (!running) { shut(s); return; }
-                up = true; rest = 1000;
+                up = true; since = System.nanoTime();
                 listen(s);
             } catch (IOException | RuntimeException e) { /* no network, the relay is away or full: again after a rest */ }
+            if (up && System.nanoTime() - since > 60_000_000_000L) rest = 1000;   // a line that is cut as soon as it opens is no reason to hurry
             up = false; shut(s);
             if (!running) return;
-            try { Thread.sleep(rest); } catch (InterruptedException e) { return; }
+            try { Thread.sleep(rest + rnd.nextInt((int) rest)); } catch (InterruptedException e) { return; }
             rest = Math.min(rest * 2, 30_000);
         }
     }
