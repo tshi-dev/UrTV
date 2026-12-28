@@ -78,12 +78,14 @@ for r in row_out[:-1]: by.setdefault(r[1], []).append(r[0])
 # ---- the categories (notes/settings-proto, v2 as the owner approved it): the first screen's buttons, «البطاقات» and «المزيد»
 cats = [l.split("\t") for l in rest if l.startswith("category ")]
 C = {c[0].split(" ")[1]: {"name": c[1], "index": int(c[2]), "parent": c[3], "direct": c[4], "tiles": c[5] == "true"} for c in cats}
-first = sorted([k for k, v in C.items() if v["parent"] == "-"], key=lambda k: C[k]["index"])
-check("the first screen: «الوضع البسيط» first (4.4, the owner; the wide one), the search, then the nine sections of the findability review, the most used first (4.4 beta 4, the owner)",
-      [C[k]["name"] for k in first] == ["الوضع البسيط", "بحث في الإعدادات", "الصلاة والأذان", "صوري والخلفيات", "الشكل", "شاشة التوقف", "التطبيقات والأزرار",
+first = sorted([k for k, v in C.items() if v["parent"] == "-" and v["index"] >= 0], key=lambda k: C[k]["index"])
+check("4.4 «شاشتك»: «شاشة التوقف» and «صوري والخلفيات» have no button of their own, their rows are in the rooms of «شاشتك» (each one: tests/screen_rooms_test.py); no other section is without one",
+      sorted(set(C) - set(first)) == ["photos", "saver"] and "(apart || !door(c[0]))" in hub and "return SAVER.equals(category) || PHOTOS.equals(category); }" in hub and "noRooms = SettingsHub.apart = true;" in st and "SettingsHub.apart = false;" in st, sorted(set(C) - set(first)))
+check("the first screen: «الوضع البسيط» first (4.4, the owner; the wide one), the search, then the sections of the findability review, the most used first (4.4 beta 4, the owner; 4.4 «شاشتك» holds the look, the photos and the screensaver)",
+      [C[k]["name"] for k in first] == ["الوضع البسيط", "بحث في الإعدادات", "الصلاة والأذان", "شاشتك", "التطبيقات والأزرار",
                                        "المباريات والأسواق", "العائلة والجوال", "اللغة والموقع", "حول والتحديث"], [C[k]["name"] for k in first])
 check("nothing is deeper than the first screen: every category is a button of it and none is a screen of buttons",
-      len(first) == len(C) and not any(v["tiles"] for v in C.values()))
+      len(first) == len(C) - 2 and not any(v["tiles"] for v in C.values()))
 direct = {k: v["direct"] for k, v in C.items() if v["direct"] != "-"}
 check("the buttons that do one thing at once are «الوضع البسيط» and the search; no city shortcut, no second city row (4.3.3: the city is chosen in one place)",
       direct == {"simple": "الوضع البسيط", "search": "بحث في الإعدادات"} and by.get("search") == ["بحث في الإعدادات"] and "city" not in by
@@ -91,7 +93,7 @@ check("the buttons that do one thing at once are «الوضع البسيط» and
 check("every other category has rows of its own (no empty screen), a screen of buttons none",
       all(by.get(k) for k in C if k not in direct),
       {k: len(by.get(k, [])) for k in C})
-want = {"الأذان": "pray", "تنبيه قبل الأذان": "pray", "أسماء المصادر": "apps", "ترتيب التطبيقات المفضلة": "apps", "تعديل المفضلة": "apps",
+want = {"الأذان": "pray", "تنبيه قبل الأذان": "pray", "أسماء المصادر": "apps", "ترتيب المفضلة": "apps", "تعديل المفضلة": "apps",
         "تحديث تلفزيوني": "update", "تحديث صفحة شاشة التوقف": "update", "التحديث التلقائي للصفحة": "update", "أرسل تقرير": "update", "الجوالات المسموح لها": "family",
         "مركز التحكم": "apps", "الرقابة الأبوية": "family", "تصفية المواقع": "family", "الدولة": "lang", "المدينة": "lang", "اللغة": "lang", "نظام الساعة": "lang",
         "التحية والطقس": "lang", "الرطوبة والرياح": "lang",
@@ -180,26 +182,26 @@ check("a header is drawn by arrange, from SettingsHub.ORDER, and only above a ro
       and render.index('row("معاينة الشاشة"') < render.index("arrange();") < render.index("restoreFocus(want, wasIndex, scrollY);"))
 check("the version lines show under «تحديث صفحة شاشة التوقف» only where that row is", "if (last.getParent() == list) { TextView ver = note(last, Updater.versionLines(this));" in render)
 check("the rows are found again by their tag after a rebuild (the focus stays on the row)", "if (all.contains(v)) return v;" in st)
-for fn_ in ("openAdhanSettings()", "openDockSettings()", "openInputNames()", "openDockEdit()", "openUpdate()", "openPhoneControl()", "openFamilyDns()",
-            "pickCity()", "updateNow()", 'openHome("center")', 'openHome("listen")', "openReport()", "AppearanceActivity.class"):
+for fn_ in ("openAdhanSettings()", "openDockSettings()", "openInputNames()", "openDockEdit()", "openUpdate()", 'openPhoneControl("الجوالات المسموح لها")', "openFamilyDns()",
+            "pickCity()", "updateNow()", 'openHome("center")', 'openHome("listen")', 'openReport("أرسل تقرير")', "AppearanceActivity.class"):
     check(f"the row's own action is kept: {fn_}", fn_ in render)
 
 # ---- TV6 row 21: «تحكم من الجوال» must be findable (a tester on 3.145 did not find it and phone control stayed on): a row of «التحكم والجوال», and the search finds it by «جوال»
 check("phone control (4.4 «الجوالات المسموح لها», the owner's name) is a row of «العائلة والأمان», and the search finds it by «جوال», «ريموت» and its old name",
       got.get("الجوالات المسموح لها") == "family" and 'row("الجوالات المسموح لها"' in st and '{"جوال", "الجوالات المسموح لها"}' in hub and '{"ريموت", "الجوالات المسموح لها"}' in hub
-      and '{"تحكم من الجوال", "الجوالات المسموح لها"}' in hub and '{FAMILY, "ختمة البيت", "رمضان في البيت", "تهنئة العيد", "وضع الضيوف", "وقت الأطفال كل يوم", "الرقابة الأبوية", "تصفية المواقع", "الجوالات المسموح لها"}' in hub)
+      and '{"تحكم من الجوال", "الجوالات المسموح لها"}' in hub and '{FAMILY, "ختمة البيت", "رمضان في البيت", "تهنئة العيد", "تكبير العيد", "وضع الضيوف", "وقت الأطفال كل يوم", "الرقابة الأبوية", "تصفية المواقع", "الجوالات المسموح لها", "أرقام البيت"}' in hub)
 check("4.5: the house's new pages have one home, «العائلة والجوال»: the khatma, Ramadan, the Eid, the guests and the children's time, and none of them is in two sections",
-      all([s for t, s in mapped if t == n] == ["FAMILY"] for n in ("ختمة البيت", "رمضان في البيت", "تهنئة العيد", "وضع الضيوف", "وقت الأطفال كل يوم")), [m for m in mapped if m[0] in ("رمضان في البيت", "تهنئة العيد")])
+      all([s for t, s in mapped if t == n] == ["FAMILY"] for n in ("ختمة البيت", "رمضان في البيت", "تهنئة العيد", "تكبير العيد", "وضع الضيوف", "وقت الأطفال كل يوم")), [m for m in mapped if m[0] in ("رمضان في البيت", "تهنئة العيد")])
 check("4.5: the children's time is behind the family PIN from there too: the parental page asks, then opens it",
       'putExtra("kids_time", true)' in st and 'KidsTimeActivity"' not in st)
 check("its line does not claim it is off (this app cannot see the home's switch): the screen it opens shows the state",
       'row("الجوالات المسموح لها", "متوقف' not in st and 'row("الجوالات المسموح لها", "ربط جوال والتحكم منه"' in st)
 check("opening it never fails silently: no home installed says so, and the target is exported in the home's manifest",
-      "ثبّت تطبيق تلفزيونك أولاً" in st[st.index("private void openPhoneControl()"):].split("\n    }\n")[0]
+      "ثبّت تطبيق تلفزيونك أولاً" in st[st.index("private void openPhoneControl(String row)"):].split("\n    }\n")[0]
       and re.search(r'<activity\s+android:name="\.PhoneActivity"\s+android:exported="true"', (ROOT / "android/launcher/src/main/AndroidManifest.xml").read_text(encoding="utf-8")) is not None)
 check("«أرسل تقرير» opens the home's ReportActivity (exported), and says so when the home is missing or older",
       re.search(r'<activity\s+android:name="\.ReportActivity"\s+android:exported="true"', (ROOT / "android/launcher/src/main/AndroidManifest.xml").read_text(encoding="utf-8")) is not None
-      and 'setClassName("sa.urtv.home", "sa.urtv.home.ReportActivity")' in st and "حدّث تطبيق تلفزيونك أو ثبّته أولاً" in st[st.index("private void openReport()"):].split("\n    }\n")[0])
+      and 'setClassName("sa.urtv.home", "sa.urtv.home.ReportActivity")' in st and "حدّث تطبيق تلفزيونك أو ثبّته أولاً" in st[st.index("private void openReport(String row)"):].split("\n    }\n")[0])
 # ---- the TV test of 3.145: after going down and up again the header stayed hidden; once, two screens were drawn over each other
 top = st[st.index("private void topWhenFirst(View v)"):].split("\n    }\n")[0]
 check("the first row brings the page back to its very top (the section's name and line show again), after the scroll view's own move",

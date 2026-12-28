@@ -6,8 +6,8 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "ما العدد الذي إذا ضربته في نفسه كان الناتج ٦٤؟",
-"en": "Which number multiplied by itself gives 64?"
+"ar": "ما العدد الموجب الذي إذا ضربته في نفسه كان الناتج ٦٤؟",
+"en": "Which positive number multiplied by itself gives 64?"
 },
 "answer": {
 "ar": "٨",
@@ -105,8 +105,8 @@
 "en": "A quarter of a number is 25. What is it?"
 },
 "answer": {
-"ar": "٢٥",
-"en": "25"
+"ar": "١٠٠",
+"en": "100"
 },
 "source": [
 "computed:solved-by-search"

@@ -11,7 +11,9 @@ final class GameScore {
 
     final int n; final int[] points, last;
 
-    GameScore(int sides) { n = Math.max(1, Math.min(MAX, sides)); points = new int[n]; last = new int[n]; }
+    GameScore(int sides) { this(sides, MAX); }
+    /** `most`: «الأسرع» seats twelve */
+    GameScore(int sides, int most) { n = Math.max(1, Math.min(most, sides)); points = new int[n]; last = new int[n]; }
 
     /** points to a side; `last` keeps what each side won since newRound() (the «+10» beside the total) */
     void add(int side, int pts) { if (side < 0 || side >= n) return; points[side] += pts; last[side] += pts; }

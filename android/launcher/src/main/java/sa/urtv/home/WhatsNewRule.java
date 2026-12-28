@@ -8,7 +8,7 @@ import sa.urtv.home.phone.Json;
 
 /**
  * 4.4 «الجديد في التحديث» (a user and the owner): what changed for the person, per version, in a small file of the APK (assets/whatsnew/4.4.json; a
- * later version only adds its file), shown on WhatsNewActivity, and offered ONCE in the home's top bar after an update («تحدّث تلفزيونك ✨ شوف وش
+ * later version only adds its file), shown on WhatsNewActivity, and offered ONCE in the home's top bar after an update («تحدّث تلفزيونك، شوف وش
  * الجديد», «شوف» / «لاحقاً»). Plain Java (tests/WhatsNewRun.java).
  *
  * The file: {"v": 1, "version": "4.4", "ar": {"new": [...], "better": [...], "fixed": [...]}, "en": {...}}: lines of «جديد», «تحسّن», «انصلح»,
@@ -97,9 +97,9 @@ final class WhatsNewRule {
         return !t.isEmpty() && t.length() <= LINE_MAX && t.indexOf('\n') < 0 && !l.contains("http") && !l.contains("www.");
     }
 
-    /** the page's title: «الجديد في ٤.٤» (the TV's digits) */
+    /** the page's title: «الجديد في التحديث ٤.٤» (the TV's digits) */
     static String title(String version, boolean latin) { return title(NEW_IN, version, latin); }
-    static final String NEW_IN = S.n("الجديد في");
+    static final String NEW_IN = S.n("الجديد في التحديث %s");
     /** {@code words}: NEW_IN in the person's language */
-    static String title(String words, String version, boolean latin) { return words + " " + DigitsText.convert(version, latin); }
+    static String title(String words, String version, boolean latin) { return words.replace("%s", DigitsText.convert(version, latin)); }
 }

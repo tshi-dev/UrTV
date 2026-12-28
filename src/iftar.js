@@ -23,6 +23,12 @@ function iftarDay(now){   // today's two times in ms, and the names' own words; 
 }
 // the next part of the family's khatma nobody has read yet, from the app; 0: none runs, and the box is the day's own part
 function iftarKhatma(){ try{ const n = +window.UrtvNative.khatmaNext(); return n > 0 && n < 31 ? n : 0; }catch(e){ return 0; } }
+// tomorrow's Fajr, for what the evening says: today's, moved by what the sums say the two differ (as nightMark)
+function iftarDawn(d){
+  const [y, mo, da] = d.date.split('-').map(Number), x = new Date(Date.UTC(y, mo - 1, da + 1)), at = q => { const [h, m] = String(computePrayers(q).Fajr).split(':').map(Number); return h*60 + m; };
+  const m = (d.f.h*60 + d.f.mi + (at({y: x.getUTCFullYear(), mo: x.getUTCMonth() + 1, d: x.getUTCDate()}) - at({y, mo, d: da}) + 2160) % 1440 - 720 + 1440) % 1440;
+  return m >= 0 ? {h: Math.floor(m / 60), mi: m % 60} : d.f;
+}
 function iftarWords(ph, d, h){   // {l, a, b}: over the digits, under them, the three boxes
   const T = x => fmtTime(x.h, x.mi), tomorrow = hijriToday(1).m;
   const k = iftarKhatma(), wird = [k ? 'ختمة البيت' : 'ورد اليوم', 'الجزء ' + ar(k || Math.max(1, Math.min(30, h.d)))];
@@ -30,9 +36,9 @@ function iftarWords(ph, d, h){   // {l, a, b}: over the digits, under them, the 
     const m = d.m.h*60 + d.m.mi - d.f.h*60 - d.f.mi;
     return {l: 'باقي على الإمساك', a: 'أذان الفجر ' + T(d.f), b: [['الإفطار', T(d.m)], ['مدة الصيام', ar(Math.floor(m / 60) + ':' + pad(m % 60)) + ' ساعة'], wird]};
   }
-  const tw = CONFIG.taraweeh.split(':');
-  return {l: 'باقي على الإفطار', a: 'أذان المغرب ' + T(d.m), b: tomorrow !== 9 ? [['العشاء', T(d.i)], ['الفجر', T(d.f)], wird]   // the last evening, the calendar's or the one they said
-    : [['التراويح', CONFIG.taraweeh ? fmtTime(+tw[0], +tw[1]) : 'بعد العشاء ' + T(d.i)], ['الإمساك', T(d.f)], wird]};
+  const tw = CONFIG.taraweeh.split(':'), dawn = iftarDawn(d);
+  return {l: 'باقي على الإفطار', a: 'أذان المغرب ' + T(d.m), b: tomorrow !== 9 ? [['العشاء', T(d.i)], ['الفجر', T(dawn)], wird]   // the last evening, the calendar's or the one they said
+    : [['التراويح', CONFIG.taraweeh ? fmtTime(+tw[0], +tw[1]) : 'بعد العشاء ' + T(d.i)], ['الإمساك', T(dawn)], wird]};
 }
 function iftarDraw(){
   clearTimeout(IFT_T);

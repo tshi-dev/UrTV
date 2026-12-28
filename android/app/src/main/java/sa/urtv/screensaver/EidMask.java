@@ -6,8 +6,8 @@ import android.database.Cursor;
 import android.net.Uri;
 
 /**
- * 4.5 «تهنئة العيد» as this app sees it, the same way as «وضع الضيوف» (GuestsMask): the home owns it (its Eid) and this app keeps a copy of the words its page is told (EidNow): off, an Eid
- * that was turned off, the day they said the Eid is, and «تكبير العيد» when they want it. With no home here, or an older one, there are none: the page follows the calendar.
+ * 4.5 «تهنئة العيد» as this app sees it, the same way as «وضع الضيوف» (GuestsMask): the home owns it (its Eid) and this app keeps a copy of the words its page is told (EidNow): on, an Eid
+ * that was turned off, the day they said the Eid is, and «تكبير العيد» when they want it (Takbeer). No word is off: until the person turns it on, with no home here, or with an older one.
  */
 final class EidMask {
     private EidMask() { }
@@ -17,7 +17,7 @@ final class EidMask {
     private static volatile boolean busy;
     private static volatile long asked = -ASK_MS;
 
-    /** what the page's address says of it: "" or "&eid=0", "&eidoff=1448-10&eidsaid=2027-03-10". Never a query here (UI thread): the home is asked again on a thread */
+    /** what the page's address says of it: "" (off) or "&eid=1", "&eid=1&eidoff=1448-10&eidsaid=2027-03-10". Never a query here (UI thread): the home is asked again on a thread */
     static String fragment(Context c) {
         final Context app = c.getApplicationContext();
         final String kept = kept(app);
@@ -34,7 +34,7 @@ final class EidMask {
         return kept.isEmpty() ? "" : "&" + kept;
     }
 
-    static boolean on(Context c) { return !fragment(c).contains("eid=0"); }
+    static boolean on(Context c) { return fragment(c).contains("eid=1"); }
 
     private static String kept(Context app) { return prefs(app).getString(KEPT, ""); }
     private static SharedPreferences prefs(Context app) { return app.getSharedPreferences("hub_seen", Context.MODE_PRIVATE); }
@@ -42,8 +42,8 @@ final class EidMask {
     /** «تكبير العيد» after the prayers of the Eid (the home's Takbeer): off without the home's word */
     static boolean takbeer(Context c) { return fragment(c).endsWith(TAKBEER); }
 
-    /** only these words, in this shape: what comes from another process goes into an address */
-    static boolean valid(String s) { return s != null && (s.matches("|eid=0|" + OFF + "|" + SAID + "|" + OFF + "&" + SAID) || s.matches("(eid=0&)?(" + OFF + "&)?(" + SAID + "&)?" + TAKBEER)); }
+    /** only these four words, in this shape: what comes from another process goes into an address */
+    static boolean valid(String s) { return s != null && s.matches("|eid=1(&" + OFF + ")?(&" + SAID + ")?(&" + TAKBEER + ")?|(" + SAID + "&)?" + TAKBEER); }
 
     /** the home's word (its answer, or its own call when something was pressed: ConfigProvider «eid_mask»); null or anything else changes nothing */
     static synchronized void keep(Context app, String words) {

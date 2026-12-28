@@ -41,7 +41,7 @@ rows = [(f[1], f[2], int(f[3])) for f in (l.split("\t") for l in out) if f[0] ==
 
 check("the sections (4.4 beta 4, the findability review): the search, then nine, the most used first; no shortcut beside them, none is deeper",
       re.findall(r'\{(?:SEARCH|LANG|PLACE|LOOK|APPS|BUTTONS|PRAY|CONTENT|SAVER|FAMILY|UPDATE|PHOTOS), "([^"]+)"', hub[hub.index("CATEGORIES"):hub.index("OLD")])
-      == ["بحث في الإعدادات", "الصلاة والأذان", "صوري والخلفيات", "الشكل", "شاشة التوقف", "التطبيقات والأزرار", "المباريات والأسواق", "العائلة والجوال",
+      == ["بحث في الإعدادات", "الصلاة والأذان", "صوري والخلفيات", "شاشتك", "شاشة التوقف", "التطبيقات والأزرار", "المباريات والأسواق", "العائلة والجوال",
           "اللغة والموقع", "حول والتحديث"])
 # every row of the hub is in the order of its own section, once; only the two shortcut rows (no screen of their own) are not
 ranked = [r for r in rows if r[2] >= 0]
@@ -57,14 +57,14 @@ for n, c, _ in rows: by.setdefault(c, []).append(n)
 check("ORDER holds each row of its section exactly once (and its headers), nothing stale, nothing left out",
       all(sorted(v) == sorted(by.get(k, [])) for k, v in orders.items()) and set(orders) == set(by) - {"search"},
       {k: sorted(set(by.get(k, [])) ^ set(v)) for k, v in orders.items()})
-check("the places of the findability review (4.4 beta 4): the clock's look and the cards in «الشكل», the photos with their add and delete in «صوري والخلفيات», the language and the city with the weather in «اللغة والموقع», the favourites and the buttons in «التطبيقات والأزرار»",
+check("the places of the findability review (4.4 beta 4): the clock's look and the cards in «شاشتك» (4.4: it was «الشكل»), the photos with their add and delete in «صوري والخلفيات», the language and the city with the weather in «اللغة والموقع», the favourites and the buttons in «التطبيقات والأزرار»",
       all(n in by["look"] for n in ("إظهار الثواني", "نص أوضح", "توهّج لون التطبيق", "البطاقة الأولى", "حجم البطاقات", "زوايا البطاقات"))
       and all(n in by["photos"] for n in ("أضف صوري من الجوال", "احذف صورة", "صوري", "صور شاشة التوقف", "الخلفية"))
       and all(n in by["lang"] for n in ("اللغة", "الأرقام", "أسماء الأشهر الميلادية", "نظام الساعة", "المدينة", "الدولة", "التحية والطقس", "اسمك في التحية", "الرطوبة والرياح"))
       and "place" not in by and "buttons" not in by and all(n in by["apps"] for n in ("مركز التحكم", "التطبيقات المخفية", "زر يوتيوب في الريموت"))
       and all(n in by["content"] for n in ("التصنيفات", "اللغات", "مسلسلات مختارة", "أقل تقييم"))
       and all(n in by["apps"] for n in ("تطبيقات في الشريط", "ترتيب كل التطبيقات", "قفل التطبيقات"))
-      and sorted(by["family"]) == sorted(["وضع الضيوف", "ختمة البيت", "رمضان في البيت", "تهنئة العيد", "وقت الأطفال كل يوم", "الرقابة الأبوية", "تصفية المواقع", "الجوالات المسموح لها"]), {k: len(v) for k, v in by.items()})
+      and sorted(by["family"]) == sorted(["وضع الضيوف", "ختمة البيت", "رمضان في البيت", "تهنئة العيد", "تكبير العيد", "وقت الأطفال كل يوم", "الرقابة الأبوية", "تصفية المواقع", "الجوالات المسموح لها", "أرقام البيت"]), {k: len(v) for k, v in by.items()})
 check("the Hijri shift is a row (it was a shell command only), in «اللغة»", 'row("فرق التاريخ الهجري"' in st and "فرق التاريخ الهجري" in by["lang"])
 check("search: a typed word finds the row by its name (الأذان first), by an alias (صوت → الأذان), by its section's name",
       search["الأذان"][0][0] == "الأذان" and ["الأذان", "pray"] in search["صوت"] and ["الجوالات المسموح لها", "family"] in search["جوال"] and ["فرق التاريخ الهجري", "lang"] in search["هجري"]
@@ -77,8 +77,8 @@ check("search: never answers with the search's own row, and «مدينة» finds
 occ = ["المناسبة القادمة", "saver"]
 check("4.5 (a user: «can I remove the Ramadan countdown?»): «المناسبة القادمة» is found by رمضان, a whole question, العيد or عيد, العد التنازلي and الإفطار with or without its hamza",
       all(occ in search[q] for q in ("رمضان", "كم باقي على رمضان", "العيد", "عيد", "العد التنازلي", "الإفطار", "الافطار")), {q: search[q][:3] for q in ("رمضان", "عيد", "الإفطار")})
-check("4.5 the other names people use: الأسهم and تاسي find «الأسواق», سكرين سيفر and screensaver find the screensaver's rows (تاسي not «يوم التأسيس»), ثيم finds «أشكال جاهزة»; a short word (على) finds no alias, only rows whose name holds it",
-      ["الأسواق", "content"] in search["الأسهم"] and ["الأسواق", "content"] in search["تاسي"] and ["بدء شاشة التوقف بعد", "saver"] in search["سكرين سيفر"]
+check("4.5 the other names people use: الأسهم and تاسي find «أسواق الشريط» (its name was «الأسواق»), سكرين سيفر and screensaver find the screensaver's rows (تاسي not «يوم التأسيس»), ثيم finds «أشكال جاهزة»; a short word (على) finds no alias, only rows whose name holds it",
+      ["أسواق الشريط", "content"] in search["الأسهم"] and ["أسواق الشريط", "content"] in search["تاسي"] and ["بدء شاشة التوقف بعد", "saver"] in search["سكرين سيفر"]
       and ["تصميم شاشة التوقف", "saver"] in search["screensaver"] and all(r[0] != "المناسبات الوطنية" for r in search["تاسي"]) and any(r[0] == "أشكال جاهزة" for r in search["ثيم"]) and all("على" in r[0] for r in search["على"]),
       {q: search[q][:3] for q in ("الأسهم", "سكرين سيفر", "ثيم", "على")})
 names = {n for n, _, _ in rows}

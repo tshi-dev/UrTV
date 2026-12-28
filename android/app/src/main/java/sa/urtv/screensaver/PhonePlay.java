@@ -11,7 +11,7 @@ import java.util.Random;
  * Opened when the person turns the switch on and presses start, closed with the game's screen (Back from the lobby, leaving the game). Nothing is kept.
  */
 final class PhonePlay {
-    final GamePhoneRoom room; final String url, code; private final QuizServer server;
+    final GamePhoneRoom room; final String url, code; final QuizServer server;
 
     private PhonePlay(GamePhoneRoom room, QuizServer server, String url) { this.room = room; this.server = server; this.url = url; this.code = room.code; }
 
@@ -21,9 +21,9 @@ final class PhonePlay {
         if (lan == null) return null;
         Random rnd = new java.security.SecureRandom();   // the room code and the tokens are not guessable from a seed
         GamePhoneRoom room = new GamePhoneRoom(QuizRoom.freshCode(rnd, System.currentTimeMillis()), System::currentTimeMillis, rnd);
-        room.simple(GamePrefs.simple(ctx));
+        room.simple(GamePrefs.simple(ctx)); room.homes(HomeStore.homes(ctx));
         QuizServer server = new QuizServer(room, new QuizServer.Assets() {
-            @Override public byte[] page() { return GamePeople.page(asset(ctx, "quiz/game.html"), asset(ctx, "art/people.json"), GamePrefs.simple(ctx), game); }
+            @Override public byte[] page() { return GamePeople.page(asset(ctx, "quiz/game.html"), asset(ctx, "art/people.json"), HomeStore.json(ctx), GamePrefs.simple(ctx), game); }
             @Override public byte[] font(String n) { return asset(ctx, "fonts/" + n + ".woff2"); }
         }, true);
         try {

@@ -44,7 +44,6 @@ final class TakbeerCard {
         GradientDrawable box = new GradientDrawable();
         box.setColor(0xF21E2127);
         box.setCornerRadius(px(40));
-        box.setStroke(Math.max(1, px(1)), 0x24FFFFFF);
         card.setBackground(box);
         LinearLayout say = new LinearLayout(c);
         say.setOrientation(LinearLayout.VERTICAL);

@@ -33,12 +33,11 @@ public final class GlassPaint {
         return new LayerDrawable(new Drawable[] {photo, new ColorDrawable(GlassStyle.scrimColor(l, scrim))});
     }
 
-    /** A rounded fill, with a thin line when {@code line} is not 0. */
+    /** A rounded fill. {@code line}, the look's thin line, is not drawn any more: its light goes into the fill (GlassStyle.lit, R-968). */
     public static GradientDrawable fill(Context c, int color, float radiusDp, int line) {
         GradientDrawable d = new GradientDrawable();
         d.setCornerRadius(dp(c, radiusDp));
-        d.setColor(color);
-        if (line != 0) d.setStroke(Math.max(1, dp(c, 1)), line);
+        d.setColor(GlassStyle.lit(color, line));
         return d;
     }
 
@@ -105,6 +104,16 @@ public final class GlassPaint {
     public static void card(View card, GlassStyle.Look l, float radiusDp) {
         card.setBackground(tile(card.getContext(), l, radiusDp));
         follow(card, l);
+        if (card instanceof android.widget.EditText) cursor((android.widget.EditText) card, l);
+    }
+
+    /** the typing line in the focus ink, seen on the solid block (R-969: Android's own is teal). Before Android 10 it stays Android's */
+    public static void cursor(android.widget.EditText in, GlassStyle.Look l) {
+        if (android.os.Build.VERSION.SDK_INT < 29) return;
+        android.graphics.drawable.GradientDrawable bar = new android.graphics.drawable.GradientDrawable();
+        bar.setColor(l.onFocus);
+        bar.setSize(dp(in.getContext(), 2), dp(in.getContext(), 20));
+        in.setTextCursorDrawable(bar);
     }
 
     /**

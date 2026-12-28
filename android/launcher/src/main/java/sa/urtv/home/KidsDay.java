@@ -124,7 +124,7 @@ final class KidsDay {
     private static boolean step(Day d, WatchRule.State s, WatchRule.Now n) {
         long now = s.clock.at;
         if (!n.pin) d.on = false;   // no PIN: nobody could give more time or end it. The choices stay, a parent turns it on again
-        if (d.ends == 0 || now >= d.ends || d.ends - now > DAY + 3600_000L) fresh(d, now, n.zone);
+        turn(d, now, n.zone);
         if (n.kidsMode && !d.kidsMode) d.free = false;   // a parent has given the TV to the children again
         d.kidsMode = n.kidsMode;
         boolean rules = rules(d, n);
@@ -159,6 +159,9 @@ final class KidsDay {
         d.up = n.up;
         d.boot = n.boot;
     }
+
+    /** the day of yesterday is over */
+    private static void turn(Day d, long now, TimeZone zone) { if (d.ends == 0 || now >= d.ends || d.ends - now > DAY + 3600_000L) fresh(d, now, zone); }
 
     /** a new day: nothing used, nothing given */
     private static void fresh(Day d, long now, TimeZone zone) {
@@ -199,6 +202,7 @@ final class KidsDay {
     /** a parent starts it (press) */
     static void begin(Day d, WatchRule.State s, WatchRule.Now n) {
         if (theirs(d, n)) WatchRule.settle(s, n); else trust(d, s, n);   // in kids mode a press asks no PIN, so it says nothing about the clock
+        turn(d, s.clock.at, n.zone);   // first the new day, then its start: the page may have stood open over 04:00
         d.started = true;
         d.free = false;
         d.asked = 0;

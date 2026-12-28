@@ -65,6 +65,7 @@ public class DockReceiver extends BroadcastReceiver {
     public void onReceive(Context c, Intent i) {
         String action = String.valueOf(i.getAction());
         Map<String, String> apps = Dock.launchable(c);
+        if (Dock.gamesListed(c)) apps.put(GamesTile.PKG, S.t("الألعاب"));   // a tile of the row by its own name: `dock.sh set` can place it
         switch (action) {
             case "sa.urtv.home.LIST_APPS": {
                 StringBuilder b = new StringBuilder();
@@ -324,7 +325,7 @@ public class DockReceiver extends BroadcastReceiver {
             case "sa.urtv.home.WHATSNEW": {   // 4.4 «الجديد في التحديث»: a tester asks for the offer once more (as after an update), or reads its state
                 String m = String.valueOf(i.getStringExtra("mode"));
                 android.content.SharedPreferences np = c.getSharedPreferences(MainActivity.NUDGE_PREFS, Context.MODE_PRIVATE);
-                if (m.equals("again")) np.edit().putInt(WhatsNewRule.KEY, -1).commit();
+                if (m.equals("again")) np.edit().putInt(WhatsNewRule.KEY, -1).remove(WhatsNewTiles.OPENED).remove(WhatsNewTiles.OPENED_AT).commit();
                 else if (!m.equals("status")) { setResultData("error: add --es mode again|status"); return; }
                 int seen = np.getInt(WhatsNewRule.KEY, 0);
                 setResultData("whatsnew: " + (seen < 0 ? "asked again: the home offers it at its next start" : seen == 0 ? "not decided yet" : "decided for build " + seen) + ", this build " + BuildConfig.VERSION_CODE);
@@ -353,7 +354,7 @@ public class DockReceiver extends BroadcastReceiver {
                 for (String p : raw.split(",")) {
                     p = p.trim();
                     if (p.isEmpty() || row.contains(p)) continue;
-                    if (apps.containsKey(p) && row.size() < Dock.MAX) row.add(p); else skipped.add(p);
+                    if (apps.containsKey(p) && (GamesTile.is(p) || row.size() < GamesTile.max(row, Dock.MAX))) row.add(p); else skipped.add(p);
                 }
                 if (row.isEmpty()) { setResultData("error: none of these apps are on this TV's home screen"); return; }
                 Dock.saveExact(c, row);   // 4.4 (cause 11): exactly these, never topped up to five

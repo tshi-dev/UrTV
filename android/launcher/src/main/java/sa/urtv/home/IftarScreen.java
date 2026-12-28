@@ -85,7 +85,7 @@ final class IftarScreen {
         view.addView(digits, dp);
         line = text(42, regular, SOFT);
         line.setGravity(Gravity.CENTER);
-        view.addView(line, at(-1, Gravity.TOP, 734 - Math.round(127 * (big - 1f))));
+        view.addView(line, at(-1, Gravity.TOP, 722 - Math.round(127 * (big - 1f))));
         words = text(150, display, WHITE);
         words.setGravity(Gravity.CENTER);
         words.setVisibility(View.INVISIBLE);
@@ -130,7 +130,7 @@ final class IftarScreen {
             if (set(values[i], boxes[i][1])) fit(values[i], (w - px(2 * EDGE + 2 * GAP)) / 3 - px(80), px(54) * valueBig());
         }
         wird.setContentDescription(boxes[2][0] + S.sep() + boxes[2][1]);
-        if (set(after ? words : this.label, label) && after) fit(words, w / 2, px(150));   // a longer line than the Arabic is smaller
+        if (set(after ? words : this.label, label) && after) fit(words, w * 43 / 100, px(150));   // a longer line than the Arabic is smaller, and stays clear of the man on the photo
         set(this.line, line);
         if (this.phase == phase) return;
         this.phase = phase;
@@ -251,9 +251,8 @@ final class IftarScreen {
 
     private GradientDrawable round(int color, int line) {
         GradientDrawable d = new GradientDrawable();
-        d.setColor(color);
+        d.setColor(GlassStyle.lit(color, line));   // no line round it: its light goes into the fill
         d.setCornerRadius(px(26));
-        if (line != 0) d.setStroke(Math.max(1, px(1)), line);
         return d;
     }
 

@@ -78,12 +78,14 @@ public class QuranReciterActivity extends ChoiceActivity {
     // ---------------------------------------------------------------- the setup
 
     private boolean byPhones() { return !remoteOn(chips); }
+    @Override protected boolean facesOn() { return false; }
     private int remoteSides() { return chips.picked("sides") + 1; }
     @Override protected String setupLine() { return S.t("التلاوات من mp3quran.net"); }
-    @Override protected String[] phoneHidden() { return new String[] {"sides"}; }
+    /** two pairs that take turns, each in one place: how many sides, and how many clips */
     private void rows() { boolean ph = byPhones(), team = !ph && remoteSides() > 1; chips.hide("sides", ph); chips.hide("teams", !ph); chips.hide("count", team); chips.hide("each", !team); }
     @Override protected String namesKind() { return byPhones() || remoteSides() == 1 ? null : "teams"; }
     @Override protected int namesCount() { return remoteSides(); }
+    @Override protected boolean homeAlone() { return !byPhones() && remoteSides() == 1; }
     @Override protected String phoneGround() { return "felt"; }
     @Override protected GameChips lobbyChips() { return chips; }
     @Override protected Runnable remoteWay() { return () -> { screen = Screen.SETUP; redraw(); start(); }; }
@@ -133,6 +135,7 @@ public class QuranReciterActivity extends ChoiceActivity {
         if (!toPhones) return new int[] {1, ReciterGame.MAX_PLAYERS};
         return people ? new int[] {names.length, names.length} : new int[] {names.length, ReciterGame.MAX_PLAYERS};
     }
+    @Override protected String placeFor(int i) { return names.length < 2 ? null : !people ? names[i % names.length] : i < names.length ? names[i] : null; }
     @Override protected void onSwitched(String[] seats) {
         boolean done = screen == Screen.ANSWER; int n = names.length;
         if (seats != null) {
@@ -178,7 +181,7 @@ public class QuranReciterActivity extends ChoiceActivity {
     private void reveal() { if (game.reveal()) answered(); }
     /** the answer comes: only now does the clip count as played */
     private void answered() {
-        store.pack.played(q.clip, System.currentTimeMillis()); screen = Screen.ANSWER; sel = 0; sent = ""; score.newRound();
+        store.pack.played(q.clip, System.currentTimeMillis()); screen = Screen.ANSWER; sel = 0; sent = ""; score.newRound(); homeCount(q.right);
         if (turns != null) { view.sel = 0; if (turns.wasRight()) { score.add(turns.turn, TeamTurns.POINTS); right++; } }
         else { for (int s = 0; s < game.sides; s++) score.add(s, game.gained[s]); if (game.gained[0] > 0) right++; }
         redraw();
@@ -201,7 +204,7 @@ public class QuranReciterActivity extends ChoiceActivity {
     /** the same card for everyone: their own character, the four names; what was chosen stays lit until the answer */
     private void cards() {
         String[] o = new String[q.options.size()]; int[] a = new int[o.length]; for (int i = 0; i < o.length; i++) { o[i] = reciter(q.options.get(i)); a[i] = i; }
-        for (int p = 0; p < game.players; p++) phones.room.card(p, GamePhoneRoom.SAY, S.t("من القارئ؟"), "", game.teams > 0 ? S.t("اختيار أغلب الفريق هو جوابكم") : S.t("الجواب بعد ما تخلص الآية"), o, a, -1, "{" + phonePerson(p, GamePeople.CALM) + ",\"pk\":1}");
+        for (int p = 0; p < game.players; p++) phones.room.card(p, GamePhoneRoom.SAY, S.p("من القارئ؟"), "", game.teams > 0 ? S.p("اختيار أغلب الفريق هو جوابكم") : S.p("الجواب بعد ما تخلص الآية"), o, a, -1, "{" + phonePerson(p, GamePeople.CALM) + ",\"pk\":1}");
         sent = "ask";
     }
     private int momentBy, momentCard;
@@ -210,10 +213,10 @@ public class QuranReciterActivity extends ChoiceActivity {
         int by = host(); boolean end = screen == Screen.END; String key = screen + ":" + game.index + ":" + by + ":" + repeated + ":" + (replay && !heard); if (key.equals(sent)) return; sent = key;
         for (int p = 0; p < game.players; p++) {
             int s = game.team[p]; String head, words;
-            if (end) { head = alone() ? S.t("جاوبت %s من %s", num(right), num(total)) : score.rank(s) == 1 && !score.nobody() ? game.teams > 0 ? S.t("فريقكم الأول") : S.t("أنت الأول") : game.teams > 0 ? S.t("خلصت اللعبة") : S.t("مركزك %s", num(score.rank(s))); words = game.teams > 0 ? S.t("نقاط فريقك: %s", num(score.points[s])) : S.t("نقاطك: %s", num(score.points[s])); }
-            else { head = reciter(q.clip.reciter); words = game.sideRight(s) ? game.teams > 0 ? S.t("جواب فريقك صح") : S.t("جوابك صح") : game.sideAnswer(s) < 0 ? S.t("ما فيه جواب") : game.teams > 0 ? S.t("فريقك اختار %s", reciter(q.options.get(game.sideAnswer(s)))) : S.t("أنت اخترت %s", reciter(q.options.get(game.sideAnswer(s)))); }
+            if (end) { head = alone() ? S.p("جاوبت %s من %s", num(right), num(total)) : score.rank(s) == 1 && !score.nobody() ? game.teams > 0 ? S.p("فريقكم الأول") : S.p("أنت الأول") : game.teams > 0 ? S.p("خلصت اللعبة") : S.p("مركزك %s", num(score.rank(s))); words = game.teams > 0 ? S.p("نقاط فريقك: %s", num(score.points[s])) : S.p("نقاطك: %s", num(score.points[s])); }
+            else { head = reciter(q.clip.reciter); words = game.sideRight(s) ? game.teams > 0 ? S.p("جواب فريقك صح") : S.p("جوابك صح") : game.sideAnswer(s) < 0 ? S.p("ما فيه جواب") : game.teams > 0 ? S.p("فريقك اختار %s", reciter(q.options.get(game.sideAnswer(s)))) : S.p("أنت اخترت %s", reciter(q.options.get(game.sideAnswer(s)))); }
             String[] o = null; int[] a = null;
-            if (p == by && !(replay && !heard)) { if (end) { o = new String[] {S.t("العب من جديد")}; a = new int[] {GO}; } else if (repeated) { o = new String[] {S.t("كمّل")}; a = new int[] {GO}; } else { o = new String[] {S.t("كمّل"), S.t("نعيدها")}; a = new int[] {GO, AGAIN}; } }
+            if (p == by && !(replay && !heard)) { if (end) { o = new String[] {S.p("العب من جديد")}; a = new int[] {GO}; } else if (repeated) { o = new String[] {S.p("كمّل")}; a = new int[] {GO}; } else { o = new String[] {S.p("كمّل"), S.p("نعيدها")}; a = new int[] {GO, AGAIN}; } }
             phoneSay(p, head, words, "", o, a, p, GamePeople.CALM);
         }
         momentBy = by; momentCard = phones.room.stateId(by);
@@ -363,7 +366,7 @@ public class QuranReciterActivity extends ChoiceActivity {
     }
     private void finished() {
         int hard = easy() && !store.pack.finished() ? store.pack.coming(false) : 0;
-        card(hard > 0 ? S.t("خلصت مقاطع السهل") : S.t("سمعتوا المقاطع كلها"), S.t("تبون %s مقطع جديد؟", num(ReciterPack.SIZE)), hard > 0 ? S.t("باقي %s مقطع في المستوى الصعب، من الإعدادات", num(hard)) : S.t("المقاطع القديمة تنحذف، والجديدة تاخذ مكانها"), hard > 0 ? S.t("المقاطع القديمة تنحذف، والجديدة تاخذ مكانها") : S.t("يعني ما تزيد المساحة على التلفزيون"), S.t("نزّل الجديدة"), S.t("احذفها بس"));
+        card(hard > 0 ? S.t("خلصت مقاطع السهل") : S.t("سمعتوا المقاطع كلها"), S.t("تبون %s مقطع جديد؟", num(ReciterPack.SIZE)), hard > 0 ? (hard > 2 && hard < 11 ? S.t("باقي %s مقاطع في المستوى الصعب، من الإعدادات", num(hard)) : S.t("باقي %s مقطع في المستوى الصعب، من الإعدادات", num(hard))) : S.t("المقاطع القديمة تنحذف، والجديدة تاخذ مكانها"), hard > 0 ? S.t("المقاطع القديمة تنحذف، والجديدة تاخذ مكانها") : S.t("يعني ما تزيد المساحة على التلفزيون"), S.t("نزّل الجديدة"), S.t("احذفها بس"));
     }
     /** a hundred files go on a thread; until then nothing asks the pack (it is locked), and the offer comes with its focus on the first button */
     private void deleteClips() {
@@ -378,7 +381,7 @@ public class QuranReciterActivity extends ChoiceActivity {
         gameGround(); boolean done = done(); line(done ? S.t("من القارئ؟") : waiting != null ? S.t("نجهّز المقاطع") : S.t("ننزّل المقاطع"), 110, GameLook.WHITE, true, 1700, 170, 110, 110);
         line(S.t("نزل %s من %s", num(c), num(n)), 76, GameLook.LAMP, true, 1200, 120, 360, 340);
         FrameLayout f = new FrameLayout(this); f.setBackground(round(GameLook.soft(GameLook.WHITE, 0x33), 18)); f.setLayoutDirection(View.LAYOUT_DIRECTION_LTR); View in = new View(this); in.setBackground(round(GameLook.GOLD, 18)); f.addView(in, new FrameLayout.LayoutParams(px(1200f * c / n), -1, rtl ? android.view.Gravity.RIGHT : android.view.Gravity.LEFT)); root.addView(f, scene.box(1200, 36, 360, 486));
-        String s = room ? S.t("المساحة ما تكفي على التلفزيون") : net ? asksNew() ? S.t("ما فيه نت. المقاطع القديمة باقية") : S.t("انقطع النت، وإذا رجع نمشي من نفس المكان") : !done && p.paused() ? S.t("التنزيل واقف") : waiting != null ? S.t("تبدأ اللعبة أول ما يجهز %s مقطع", num(need)) : S.t("%s من %s ميجا", num(Math.round(p.onDisk() / 1e6f)), mb(p.onDisk() + p.missingBytes()));
+        String s = room ? S.t("المساحة ما تكفي على التلفزيون") : net ? asksNew() ? S.t("ما فيه نت. المقاطع القديمة باقية") : S.t("انقطع النت، وإذا رجع نمشي من نفس المكان") : !done && p.paused() ? S.t("التنزيل واقف") : waiting != null ? (need > 2 && need < 11 ? S.t("تبدأ اللعبة أول ما تجهز %s مقاطع", num(need)) : S.t("تبدأ اللعبة أول ما يجهز %s مقطع", num(need))) : S.t("%s من %s ميجا", num(Math.round(p.onDisk() / 1e6f)), mb(p.onDisk() + p.missingBytes()));
         line(s, 46, GameLook.WHITE, false, 1500, 76, 210, 556);
         String a = waiting != null ? S.t("رجوع للإعدادات") : S.t("جهّز اللعبة"), b = stopped() ? S.t("نزّل الباقي") : S.t("وقّف التنزيل");
         root.addView(pill(a, fitLine(a, 46, 380), done || sel == 0, true), scene.box(480, 128, done ? 720 : 980, 720)); if (!done) root.addView(pill(b, fitLine(b, 46, 380), sel == 1, false), scene.box(480, 128, 460, 720));

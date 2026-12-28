@@ -4,7 +4,7 @@ import android.content.Context;
 import android.os.SystemClock;
 
 /**
- * R-712: «تصفية المواقع (DNS)» without a computer. The person pressed its switch (the family PIN first where one is set), so the TV is asked for WRITE_SECURE_SETTINGS over this
+ * R-712: «تصفية المواقع» without a computer. The person pressed its switch (the family PIN first where one is set), so the TV is asked for WRITE_SECURE_SETTINGS over this
  * app's own adb; the TV may ask «السماح بتصحيح USB؟» first. Only from that press: the setup never gives it (docs/FEATURES.md says so). «تراجع» leaves it: without it a filter that
  * is on could not be turned off on the TV. One at a time, whichever page asks, and never while the setup runs.
  */

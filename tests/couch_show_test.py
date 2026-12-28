@@ -23,7 +23,7 @@ with tempfile.TemporaryDirectory() as tmp:
     out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.CouchShowRun"], check=True, capture_output=True, encoding="utf-8").stdout
 rows = [l.split("\t") for l in out.splitlines()]
 for r in rows:
-    if r[0] in ("none", "one", "gone", "once", "hold"): continue
+    if r[0] in ("none", "one", "gone", "once", "hold", "hand"): continue
     tier, mode, bad, late, shows, minutes, row, first = r
     files = ("every file opens", "one file in five does not open", "one scene never opens, one file in five neither")[int(mode)]
     check(f"{tier}, {files}: 12500 events, the picture whole after each ({shows} scenes, {minutes} minutes)", bad == "0" and int(shows) > 200 and int(minutes) > 200, first)
@@ -36,6 +36,11 @@ for r in rows:
     if r[0] == "gone": check("a scene that was let go has no clock to make any more; the next start brings one again", r[1:] == ["true", "true"], r)
 h = next(r for r in rows if r[0] == "hold")
 check("«الوضع البسيط» without «تبديل المنظر»: one scene stays, its clock goes on, turns come back with a stay; a scene that did not open is still tried again", h[1:] == ["true"] * 3, h)
+q = next((r for r in rows if r[0] == "hand"), [])
+check("R-775: a scene never changes under a walking hand: the change comes three quiet seconds after the last key, then the turns go on", q[1:] == ["true"] * 3, q)
+door = (HOME / "MainActivity.java").read_text(encoding="utf-8").split("public boolean dispatchKeyEvent(KeyEvent e) {")[1]
+check("R-775: every key on the home is told to the scenes at the door, before any page answers it",
+      0 < door.index("CouchStage.keyAt = e.getEventTime();") < door.index("return dispatchKey(e)"), door[:300])
 check("all of those ran", sum(r[0] in ("one", "gone") for r in rows) == 4)
 stage = (HOME / "CouchStage.java").read_text(encoding="utf-8")
 once = next(r for r in rows if r[0] == "once")

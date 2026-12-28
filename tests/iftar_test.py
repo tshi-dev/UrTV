@@ -47,6 +47,7 @@ def ints(src, name): return re.search(name + r"\s*=\s*\{([\d, ]+)\}", src).group
 setting = read(S / "IftarSetting.java")
 check("the choices are the same in both apps", all(ints(setting, n) == ints(plan, n) for n in ("LEADS", "SUHOORS")), ints(setting, "LEADS") + " " + ints(plan, "LEADS"))
 check("the settings are told only with a city the person chose", "IftarSetting.fragment(cityChosen(), iftarLead(), iftarCannon(), suhoorLead(), taraweehAt())" in prefs)
+check("all of it is off until the person turns it on (the owner, 28 Dec 2026)", "static final int LEAD = 0;" in read(S / "IftarSetting.java") and 'sp.getBoolean("iftarCannon", false)' in prefs and 'sp.getInt("suhoorLead", 0)' in prefs)
 check("the home's page writes them through the settings app's own checks", "for (String k : IftarSetting.KEYS)" in config and "IftarSetting.wrong(iftar, cannon, suhoor, taraweeh)" in receiver and "LayoutsActivity.write(app, e)" in page)
 check("a place nobody chose gives no day: no screen, no cannon", "place.bundled ? null" in day)
 check("the home: never outside its own screen (a view of it, not a window over the TV)", "WindowManager" not in home and "TYPE_APPLICATION_OVERLAY" not in home and "root.addView(screen.view" in home)

@@ -145,7 +145,7 @@ final class EidHome {
             @Override public void stop() {
                 if (now != null && now.what != EidRule.NONE) Eid.stop(a, now);   // the change itself takes the greeting away (changed)
                 down();
-                Toast.makeText(a, S.t("انطفت تهنئة العيد، وترجع العيد الجاي"), Toast.LENGTH_LONG).show();
+                Say.make(a, S.t("انطفت تهنئة العيد، وترجع العيد الجاي"), Toast.LENGTH_LONG).show();
             }
             @Override public void gifts() { if (now != null && screen != null) EidGiftsActivity.open(a, now, screen.dark, host.kids()); }
         };
@@ -219,9 +219,17 @@ final class EidHome {
         fresh = false;
         Eid.asked(a, day);
         ask = new Ask(a, R.drawable.ic_eid, S.t("العيد بكرة؟"), S.t("مثل ما أعلنوا الليلة"))
-                .answer(S.t("نعم"), () -> { Eid.say(a, EidRule.said(day, true)); return true; })
+                .answer(S.t("نعم"), () -> { Eid.say(a, EidRule.said(day, true)); offer(); return true; })
                 .answer(S.t("لا، نكمل الثلاثين"), () -> { Eid.say(a, EidRule.said(day, false)); return true; })
                 .answer(S.t("ما أدري"), null).safe().show();
+    }
+
+    /** «تكبير العيد» once, small, after their yes: the greeting's yes does not turn it on by itself. The focus is on لا */
+    private void offer() {
+        if (a.isFinishing() || !Takbeer.offer(a)) return;
+        ask = new Ask(a, R.drawable.ic_eid, S.t("نذكّركم بتكبير العيد؟"), S.t("بطاقة هادية بعد الصلاة، بدون صوت"))
+                .answer(S.t("نعم"), () -> { Takbeer.set(a, true); return true; })
+                .answer(S.t("لا"), null).safe().show();
     }
 
     // ---------------------------------------------------------------- the home's hands

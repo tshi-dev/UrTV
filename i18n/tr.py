@@ -182,19 +182,19 @@ def java_unescape(s):
     return "".join(out)
 
 
-S_CALL = re.compile(r"\bS\.[tn]\(")
+S_CALL = re.compile(r"\bS\.[tnp]\(")   # S.p: a text for a phone of the games, in both languages
 LITERAL = re.compile(r'\s*"((?:[^"\\\n]|\\.)*)"\s*([,)])')
 
 
 def java_literals(src, name="source"):
-    """[(line, arabic)] of every S.t("…") and S.n("…") call; Bad on a call whose first argument is not one plain literal (a variable, "a" + b)."""
+    """[(line, arabic)] of every S.t("…"), S.n("…") and S.p("…") call; Bad on a call whose first argument is not one plain literal (a variable, "a" + b)."""
     code = strip_comments(src)
     found = []
     for m in S_CALL.finditer(mask_literals(code)):   # a call written inside a string is no call
         line = code.count("\n", 0, m.start()) + 1
         lit = LITERAL.match(code, m.end())
         if not lit:
-            raise Bad(f"{name}:{line}: S.t( and S.n( take one plain string literal first (the completeness test must see it); a variable goes to S.tv(")
+            raise Bad(f"{name}:{line}: S.t(, S.n( and S.p( take one plain string literal first (the completeness test must see it); a variable goes to S.tv(")
         found.append((line, java_unescape(lit.group(1))))
     return found
 

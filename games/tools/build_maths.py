@@ -87,12 +87,12 @@ def build():
         assert len(sols) == 1, sols
         return sols[0]
     R = []
-    n = solve(lambda x: x * x == 64); R.append(("sq64", "ما العدد الذي إذا ضربته في نفسه كان الناتج ٦٤؟", "Which number multiplied by itself gives 64?", n, ""))
+    n = solve(lambda x: x * x == 64); R.append(("sq64", "ما العدد الموجب الذي إذا ضربته في نفسه كان الناتج ٦٤؟", "Which positive number multiplied by itself gives 64?", n, ""))
     n = solve(lambda x: x // 3 == 12 and x % 3 == 0); R.append(("third12", "عدد ثلثه ١٢. ما هو؟", "A number's third is 12. What is it?", n, ""))
     n = solve(lambda x: x + x // 2 == 30 and x % 2 == 0); R.append(("plus_half", "عدد إذا أضفت إليه نصفه صار ٣٠. ما هو؟", "A number plus its half is 30. What is it?", n, ""))
     n = solve(lambda x: 2 * x + 7 == 31); R.append(("lin", "فكّرت في عدد، ضاعفته ثم أضفت ٧ فصار ٣١. ما العدد؟", "I doubled a number and added 7 to get 31. Which number?", n, ""))
     n = solve(lambda x: x + (x + 1) + (x + 2) == 48); R.append(("consec", "ثلاثة أعداد متتالية مجموعها ٤٨. ما أصغرها؟", "Three consecutive numbers add up to 48. What is the smallest?", n, ""))
-    n = solve(lambda x: x * 4 == 100 and True); R.append(("quarter", "ربع عدد يساوي ٢٥. ما العدد؟", "A quarter of a number is 25. What is it?", n, ""))
+    n = solve(lambda x: x / 4 == 25); R.append(("quarter", "ربع عدد يساوي ٢٥. ما العدد؟", "A quarter of a number is 25. What is it?", n, ""))
     n = solve(lambda x: x + 15 == 3 * x - 5 and x > 0); R.append(("balance", "إذا أضفنا ١٥ إلى عدد حصلنا على ما يساوي ثلاثة أمثاله ناقص ٥. ما العدد؟", "Adding 15 to a number gives three times it minus 5. Which number?", n, ""))
     n = solve(lambda x: x * 12 == 144); R.append(("dozen", "كم دزينة في ١٤٤ قطعة؟", "How many dozens are in 144 items?", n, ""))
     # handshakes: n people, each shakes every other once

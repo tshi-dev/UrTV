@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 4.3.1 «اختر دورياتك»: the leagues of the matches and the cards on one screen, no nested pages. The search field on top, then the sections «البطولات الكبرى» (the switch, and its
+ * 4.3.1 «الدوريات كاملة»: the leagues of the matches and the cards on one screen, no nested pages. The search field on top, then the sections «البطولات الكبرى» (the switch, and its
  * tournaments as ticks the person can untick one by one), «السعودية», «أوروبا», «آسيا وأفريقيا», «العالم»; each row is a tick and the Arabic name; the count of the chosen leagues
  * (up to Prefs.MAX_LEAGUES, past Prefs.SOFT_LEAGUES after one warning) is in the header. Without a search a section shows the built-in leagues and the catalogue's best-known ones (top), with a search all of the catalogue.
  * The same settings as before (Prefs.leagues, Prefs.tournaments, Prefs.tournamentsOff); the big tournaments' list is assets/shared/tournaments.json.
@@ -78,6 +78,7 @@ public class LeaguesActivity extends Activity {
         root.setLayoutDirection(Dir.layout());
         look = GlassSource.page(this, root);
         ScrollView scroll = new ScrollView(this);
+        scroll.setFocusable(false);   // R-1047: it took the focus as the page opened, and no row was marked
         scroll.setVerticalScrollBarEnabled(false);
         col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
@@ -91,7 +92,7 @@ public class LeaguesActivity extends Activity {
         lp.gravity = Gravity.CENTER_HORIZONTAL;
         root.addView(scroll, lp);
         setContentView(root);
-        col.addView(text(S.t("اختر دورياتك"), 28, "Medium", look.text), line(dp(4)));
+        col.addView(text(S.t("الدوريات كاملة"), 28, "Medium", look.text), line(dp(4)));
         countView = text("", 16, "Regular", look.sub);
         col.addView(countView, line(dp(12)));
         search = new EditText(this);
@@ -104,6 +105,7 @@ public class LeaguesActivity extends Activity {
         search.setImeOptions(EditorInfo.IME_ACTION_DONE);
         search.setPadding(dp(16), dp(12), dp(16), dp(12));
         search.setTextDirection(Dir.text());
+        search.setOnFocusChangeListener((v, has) -> search.setHintTextColor(has ? look.onFocusSub : look.sub));   // before card(): it keeps this one
         GlassPaint.card(search, look, 14);
         search.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a, int b2, int c) { }
@@ -120,6 +122,7 @@ public class LeaguesActivity extends Activity {
         bl.topMargin = dp(12);
         col.addView(back, bl);
         fill();
+        list.findViewWithTag("tour:all").requestFocus();   // the page opens on its first row, not on the line to type in
         refreshCatalogue(cache);
     }
 
@@ -193,7 +196,8 @@ public class LeaguesActivity extends Activity {
     }
 
     private void showCount() {
-        countView.setText(conv(S.t("اخترت %s من %s", String.valueOf(chosenNow.size()), String.valueOf(Prefs.MAX_LEAGUES))));   // 4.4 of the ceiling (24); past 8 the warning says the rest
+        if (chosenNow.isEmpty() && prefs.tournaments()) countView.setText(conv(S.t("البطولات الكبرى شغّالة، وتقدر تضيف حتى %s دوري", String.valueOf(Prefs.MAX_LEAGUES))));   // R-968: «٠ من ٢٤» stood beside a page full of ticks
+        else countView.setText(conv(S.t("اخترت %s من %s", String.valueOf(chosenNow.size()), String.valueOf(Prefs.MAX_LEAGUES))));   // 4.4 of the ceiling (24); past 8 the warning says the rest
     }
 
     private WordsBuilder dialog() { return new WordsBuilder(this, look); }
@@ -280,6 +284,8 @@ public class LeaguesActivity extends Activity {
         v.setPadding(dp(16), dp(10), dp(16), dp(10));
         TextView tick = text("", 22, "Medium", look.text);
         tick.setGravity(Gravity.CENTER);
+        tick.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 22);   // R-985: the tick is a drawing in a box of a fixed size, not a word: with large letters it hung out of the foot of its box
+        tick.setIncludeFontPadding(false);
         drawTick(tick, on);
         v.addView(tick, new LinearLayout.LayoutParams(dp(36), dp(36)));
         TextView n = text(name, 20, "Medium", look.text);
@@ -312,8 +318,7 @@ public class LeaguesActivity extends Activity {
         tick.setTextColor(on ? look.base : look.text);
         GradientDrawable g = new GradientDrawable();
         g.setCornerRadius(dp(8));
-        g.setStroke(dp(3), look.sub);
-        if (on) g.setColor(look.accent);
+        g.setColor(on ? look.accent : 0x66808890);   // a filled box, never an outline; this grey is seen on the row and on its focus block, dark and light
         tick.setBackground(g);
     }
 
@@ -348,7 +353,7 @@ public class LeaguesActivity extends Activity {
         return p;
     }
 
-    private void toast(String s) { Toast.makeText(this, conv(s), Toast.LENGTH_SHORT).show(); }
+    private void toast(String s) { Say.make(this, conv(s), Toast.LENGTH_SHORT).show(); }
 
     private Typeface font(String name) {
         Typeface tf = fonts.get(name);

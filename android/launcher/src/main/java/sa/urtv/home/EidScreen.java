@@ -1,7 +1,6 @@
 package sa.urtv.home;
 
 import android.content.Context;
-import android.graphics.Bitmap;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
@@ -98,7 +97,7 @@ final class EidScreen {
         photos.setBackgroundColor(fitr ? 0xFF2B3550 : 0xFF3A241B);   // until they are read, and when none can be
         view.addView(photos, at(1920, GROUND + 4, Gravity.TOP | Dir.start(), 0, 0));
         View veil = new View(c);   // the time and the date are read over any photo
-        veil.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[] {0xC008090C, 0x6E08090C, 0x0008090C}));
+        veil.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[] {0xC008090C, 0x9008090C, 0x0008090C}));
         view.addView(veil, at(1920, 260, Gravity.TOP | Dir.start(), 0, 0));
         View ground = new View(c);
         ground.setBackgroundColor(look[0]);
@@ -116,7 +115,7 @@ final class EidScreen {
         }
 
         time = text("", 40, medium, WHITE);
-        day = text("", 40, regular, 0xE0FFFDF6);
+        day = text("", 40, regular, WHITE);
         view.addView(time, at(-2, -2, Dir.start() | Gravity.TOP, EDGE, 72));
         view.addView(day, at(-2, -2, Dir.end() | Gravity.TOP, EDGE, 72));
 
@@ -218,21 +217,11 @@ final class EidScreen {
         photos.removeAllViews();
         for (int i = 0; i < b.widths.length; i++) {
             ImageView v = new ImageView(c);
-            v.setScaleType(ImageView.ScaleType.MATRIX);
             v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            v.setImageBitmap(b.photos.get(i));
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -1, (float) b.widths[i]);
             if (i > 0) p.setMarginStart(px(6));
             photos.addView(v, p);
-            final Bitmap photo = b.photos.get(i);
-            final float low = b.low[i];
-            if (photo != null) v.addOnLayoutChangeListener((x, l, t, r, m, ol, ot, or, om) -> {   // whole across or up and down, never stretched; which part of its height is the photo's own (EidPhotos.low)
-                float w = r - l, h = m - t, k = Math.max(w / photo.getWidth(), h / photo.getHeight());
-                android.graphics.Matrix at = new android.graphics.Matrix();
-                at.setScale(k, k);
-                at.postTranslate((w - photo.getWidth() * k) / 2, (h - photo.getHeight() * k) * low);
-                v.setImageMatrix(at);
-            });
+            EidPhotos.place(v, b.photos.get(i), b.low[i]);
         }
         if (b.widths.length > 1) photos.setBackgroundColor(look[0]);   // the thin lines between them are the ground's
         photos.setAlpha(0f);
@@ -340,9 +329,8 @@ final class EidScreen {
 
     private GradientDrawable round(int color, int line) {
         GradientDrawable d = new GradientDrawable();
-        d.setColor(color);
+        d.setColor(GlassStyle.lit(color, line));   // no line round it: its light goes into the fill
         d.setCornerRadius(px(26));
-        if (line != 0) d.setStroke(Math.max(1, px(1)), line);
         return d;
     }
 

@@ -29,6 +29,7 @@ with tempfile.TemporaryDirectory() as tmp:
             "caller_unread_cert": "false", "caller_none": "false",
             "cmd_known": "true", "cmd_known_other_pkg": "true", "cmd_install": "true",
             "cmd_trim": "true", "cmd_trim_other": "false",   # «optimize» on a TV short of room: exactly this one
+            "cmd_services": "true", "cmd_services_injected": "false",   # R-1021: one of the person's own services beside ours was refused, and the whole setup ended there
             "cmd_unknown": "false", "cmd_injected": "false", "cmd_subst": "false", "cmd_newline": "false", "cmd_null": "false",
             "shape": "pm disable-user --user N P|for p in P+; do x; done",
         }

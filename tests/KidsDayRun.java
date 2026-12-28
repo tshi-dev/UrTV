@@ -477,5 +477,10 @@ public final class KidsDayRun {
         check("the page comes once for each end", calm);
         check("over only while the children have the TV", rest);
         check("the next look is always ahead", sane);
+        {   // R-1229: the settings page stood open over 04:00, and the start was pressed on it before any look
+            Tv t = new Tv(5, 22, 0).started(60); t.d.started = false; t.real += 7 * HOUR;
+            KidsDay.begin(t.d, t.s, t.now()); t.look();
+            check("started after the day turned with nobody looking: the new day's time runs", t.d.started && t.s.day && t.s.end > 0);
+        }
     }
 }

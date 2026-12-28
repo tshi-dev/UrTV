@@ -17,12 +17,19 @@ import sa.urtv.home.tilawah.PrayerScreen;
 final class Takbeer {
     private Takbeer() { }
 
-    private static final String ON = "takbeer", SHUT = "takbeer_shut";
+    private static final String ON = "takbeer", SHUT = "takbeer_shut", OFFERED = "takbeer_offered";
 
     static boolean on(Context c) { return Eid.prefs(c).getBoolean(ON, false); }
 
     /** the one way to turn it on or off: its row in the settings, and whoever asks the family */
-    static void set(Context c, boolean yes) { Eid.prefs(c).edit().putBoolean(ON, yes).apply(); Eid.tell(c); }
+    static void set(Context c, boolean yes) { Eid.prefs(c).edit().putBoolean(ON, yes).putBoolean(OFFERED, true).apply(); Eid.tell(c); }
+
+    /** may it be offered now: once in this TV's life, and never to a family that has already turned it on or off itself. The answer is kept before it is asked */
+    static boolean offer(Context c) {
+        if (Eid.prefs(c).getBoolean(OFFERED, false)) return false;
+        Eid.prefs(c).edit().putBoolean(OFFERED, true).apply();
+        return true;
+    }
 
     /** the prayer whose card shows now (DuaAfter.id), null for none: outside the days of the two Eids nothing is worked out */
     static String due(Context c, ConfigSnapshot cfg) {

@@ -1,14 +1,13 @@
 package sa.urtv.home;
 
 import android.content.Context;
-import android.graphics.Color;
 import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -16,8 +15,8 @@ import java.util.List;
 import java.util.TimeZone;
 
 /**
- * «المهام» with a time, on the home screen: a white card at the top start, the task, when, and two buttons, «تم» and «ذكّرني بعد ١٠ دقائق»
- * (notes/proposals/reminder.png). It sits over the home in its own window (a view of the home's own root, so it needs no overlay permission) and
+ * «المهام» with a time, on the home screen: a card at the top start, the task, when, and two buttons, «تم» and «ذكّرني بعد ١٠ دقائق». R-951: in the box, the
+ * words, the buttons and the focus of the look (it was a cream card with green buttons, whatever the look). It sits over the home in its own window (a view of the home's own root, so it needs no overlay permission) and
  * takes the keys while it is up (ReminderKeys: the first press goes to the card): OK presses the button that has the ring, ◀ ▶ move it, any other
  * key puts the card away until the appointment changes. Silent, but for the soft chime when the reminder asks for it.
  */
@@ -28,7 +27,8 @@ final class ReminderCard {
     private final FrameLayout card;
     private final TextView title, sub, ok, later;
     private final LinearLayout box, duaBox;   // the task's card, and «دعاء الوسيلة»'s (DuaAfter): one of them shows
-    private final TextView duaSub, words, source, duaOk, duaSound;
+    private final TextView duaName, duaSub, words, source, duaOk, duaSound;
+    private final ImageView bell;
     private String dua;   // the prayer and its moment (DuaAfter.id) of the dua on the card; the last one put away is kept (SHUT), the home may be made again meanwhile
     private static final String SHUT = "dua_shut";
     private final ReminderKeys keys = new ReminderKeys();
@@ -46,22 +46,20 @@ final class ReminderCard {
         box = new LinearLayout(c);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(16), dp(16), dp(16), dp(16));
-        box.setBackground(fill(0xF7FFFDFA, 14, 0, 0));
         card.addView(box, new FrameLayout.LayoutParams(-1, -2));
 
         LinearLayout head = new LinearLayout(c);
         head.setGravity(Gravity.CENTER_VERTICAL);
-        TextView bell = new TextView(c);
-        bell.setText("🔔");
-        bell.setGravity(Gravity.CENTER);
-        bell.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
-        bell.setBackground(fill(0xFFE6F3EC, 8, 0, 0));
+        bell = new ImageView(c);
+        bell.setImageDrawable(c.getDrawable(R.drawable.ic_bell));
+        bell.setPadding(dp(9), dp(9), dp(9), dp(9));
+        bell.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         head.addView(bell, new LinearLayout.LayoutParams(dp(40), dp(40)));
         LinearLayout lines = new LinearLayout(c);
         lines.setOrientation(LinearLayout.VERTICAL);
-        title = text(20, "Medium", 0xFF1C2420);
+        title = text(20, "Medium");
         title.setMaxLines(2);
-        sub = text(14, "Regular", 0xFF5A645F);
+        sub = text(14, "Regular");
         lines.addView(title, new LinearLayout.LayoutParams(-1, -2));
         lines.addView(sub, new LinearLayout.LayoutParams(-1, -2));
         LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(0, -2, 1f);
@@ -70,8 +68,8 @@ final class ReminderCard {
         box.addView(head, new LinearLayout.LayoutParams(-1, -2));
 
         buttons = new LinearLayout(c);
-        ok = button(S.t("تم"), true);
-        later = button("", false);
+        ok = button(S.t("تم"));
+        later = button("");
         buttons.addView(ok, new LinearLayout.LayoutParams(0, dp(40), 1f));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(40), 1f);
         lp.setMarginStart(dp(8));
@@ -85,19 +83,18 @@ final class ReminderCard {
         duaBox = new LinearLayout(c);   // wide and low: under the clock and above the apps, with the large text too
         duaBox.setOrientation(LinearLayout.VERTICAL);
         duaBox.setPadding(dp(20), dp(12), dp(20), dp(12));
-        duaBox.setBackground(fill(0xFFFFFDFA, 14, 0, 0));   // solid: nothing shows through the words
         duaBox.setVisibility(View.GONE);
         LinearLayout top = new LinearLayout(c);
         top.setBaselineAligned(true);
-        TextView name = text(20, "Medium", 0xFF1C2420);
-        name.setText(S.t("دعاء الوسيلة"));
-        duaSub = text(14, "Regular", 0xFF5A645F);
-        top.addView(name, new LinearLayout.LayoutParams(-2, -2));
+        duaName = text(20, "Medium");
+        duaName.setText(S.t("دعاء الوسيلة"));
+        duaSub = text(14, "Regular");
+        top.addView(duaName, new LinearLayout.LayoutParams(-2, -2));
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(0, -2, 1f);
         sp.setMarginStart(dp(12));
         top.addView(duaSub, sp);
         duaBox.addView(top, new LinearLayout.LayoutParams(-1, -2));
-        words = text(20, "Regular", 0xFF1C2420);   // the hadith's own Arabic words, whatever the app's language
+        words = text(20, "Regular");   // the hadith's own Arabic words, whatever the app's language
         words.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
         words.setTextLocale(new java.util.Locale("ar"));
         words.setTextAlignment(View.TEXT_ALIGNMENT_TEXT_START);   // from the side its first letter reads from
@@ -106,10 +103,10 @@ final class ReminderCard {
         duaBox.addView(words, new LinearLayout.LayoutParams(-1, -2));
         LinearLayout foot = new LinearLayout(c);
         foot.setGravity(Gravity.CENTER_VERTICAL);
-        source = text(14, "Regular", 0xFF5A645F);
+        source = text(14, "Regular");
         foot.addView(source, new LinearLayout.LayoutParams(0, -2, 1f));
-        duaOk = button(S.t("تم"), true);
-        duaSound = button("", false);
+        duaOk = button(S.t("تم"));
+        duaSound = button("");
         for (TextView b : new TextView[]{duaOk, duaSound}) {
             b.setMinWidth(dp(120));
             LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(-2, dp(40));
@@ -342,48 +339,45 @@ final class ReminderCard {
         } catch (RuntimeException ignored) { }
     }
 
-    /** the ring on the button that OK presses; «تم» is the solid green one */
+    /** the card in the look of now (it may have changed since the last card), and the focus on the button that OK presses: the look's own focus, as on every page */
     private void paint() {
-        ok.setBackground(fill(0xFF23996B, 8, focus == 0 ? 0xFF1F8A5B : 0xFF23996B, focus == 0 ? 3 : 2));
-        later.setBackground(fill(0xFFFFFFFF, 8, focus == 1 ? 0xFF1F8A5B : 0xFFD8DDD9, focus == 1 ? 3 : 2));
-        duaOk.setBackground(ring(0xFF23996B, focus == 0));
-        duaSound.setBackground(focus == 1 ? ring(0xFFE6F3EC, true) : fill(0xFFFFFFFF, 8, 0xFFD8DDD9, 2));
-        duaOk.setPadding(dp(24), 0, dp(24), 0);   // after the background: the ring's insets are not the words' room
+        GlassStyle.Look l = GlassSource.look(c);
+        int face = GlassStyle.over(l.dialog, l.base);   // solid: nothing shows through the words
+        box.setBackground(GlassPaint.fill(c, face, Theme.RADIUS_BOX_DP, l.line));
+        duaBox.setBackground(GlassPaint.fill(c, face, Theme.RADIUS_BOX_DP, l.line));
+        bell.setBackground(GlassPaint.fill(c, l.panel, 10, l.line));
+        if (bell.getDrawable() != null) bell.getDrawable().mutate().setTint(l.accent);
+        for (TextView t : new TextView[]{title, duaName, words}) t.setTextColor(l.text);
+        for (TextView t : new TextView[]{sub, duaSub, source}) t.setTextColor(l.sub);
+        dress(ok, l, focus == 0);
+        dress(later, l, focus == 1);
+        dress(duaOk, l, focus == 0);
+        dress(duaSound, l, focus == 1);
+        duaOk.setPadding(dp(24), 0, dp(24), 0);   // after the background
         duaSound.setPadding(dp(24), 0, dp(24), 0);
     }
 
-    /** the button OK presses: a dark ring with a light line inside it, seen on the green too (as on the screensaver's card) */
-    private android.graphics.drawable.Drawable ring(int color, boolean on) {
-        if (!on) return fill(color, 8, 0, 0);
-        return new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{fill(0xFF0F5C3A, 8, 0, 0),
-            new android.graphics.drawable.InsetDrawable(fill(0xFFFFFDFA, 6, 0, 0), dp(3)), new android.graphics.drawable.InsetDrawable(fill(color, 4, 0, 0), dp(5))});
+    private void dress(TextView b, GlassStyle.Look l, boolean on) {
+        b.setBackground(on ? GlassPaint.focused(c, l, Theme.RADIUS_BUTTON_DP) : GlassPaint.panel(c, l, Theme.RADIUS_BUTTON_DP));
+        b.setTextColor(on ? l.onFocus : l.text);
     }
 
-    private TextView button(String label, boolean primary) {
-        TextView t = text(16, "Medium", primary ? Color.WHITE : 0xFF1C2420);
+    private TextView button(String label) {
+        TextView t = text(16, "Medium");
         t.setText(label);
         t.setGravity(Gravity.CENTER);
         t.setClickable(true);
         return t;
     }
 
-    private TextView text(float sp, String weight, int color) {
+    private TextView text(float sp, String weight) {
         TextView t = new TextView(c);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
-        t.setTextColor(color);
         t.setGravity(Dir.start());
         t.setTextDirection(Dir.text());
         try { t.setTypeface(Typeface.createFromAsset(c.getAssets(), "fonts/Thmanyah-" + weight + ".otf")); }
         catch (RuntimeException ignored) { }
         return t;
-    }
-
-    private GradientDrawable fill(int color, float radiusDp, int line, int lineDp) {
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(color);
-        g.setCornerRadius(dp(radiusDp));
-        if (lineDp > 0) g.setStroke(dp(lineDp), line);
-        return g;
     }
 
     private int dp(float v) { return Math.round(v * c.getResources().getDisplayMetrics().density); }

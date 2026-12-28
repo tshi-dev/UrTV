@@ -66,7 +66,7 @@ final class TaskVoice {
     }
 
     /**
-     * What «🎤 تكلّم» does with one recognizer answer (#48): a command as {@link #understand}; plain words with no command in front
+     * What «تكلّم» does with one recognizer answer (#48): a command as {@link #understand}; plain words with no command in front
      * («شراء خبز», what Google's assistant writes when one just says the task) are a task to add, asked first like «أضف …». A bare
      * command word («أضف», «احذف») stays NONE: half a command is not a task.
      */

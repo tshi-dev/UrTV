@@ -1,9 +1,9 @@
 // 4.5 «تهنئة العيد» on the screensaver (docs/FEATURES.md; the home has the same one, EidScreen): the eve and the days of both Eids, over the whole page. Built into dist/eid.js (and
 // eid-en.js through i18n/en/page.tsv) by src/build.py, and read by the page (eidTick, besideJs) only in the days an Eid can be in: it adds nothing to tv.html's budget. It runs only beside
 // the page of its own build. The home has the same rule in Java (EidRule.java; tests/eid_rule_test.py runs the two side by side); which day it is in this house is the page's own houseHijri.
-// #eid=0: off; #eidoff=1448-10: turned off for that Eid; #eidsaid=YYYY-MM-DD: what they answered to «العيد بكرة؟», the first of Shawwal in this house.
+// #eid=1: on, off without it; #eidoff=1448-10: turned off for that Eid; #eidsaid=YYYY-MM-DD: what they answered to «العيد بكرة؟», the first of Shawwal in this house; #takbeer=1: «تكبير العيد» (below).
 const EID_STAMP = 'EID_BUILD:__BUILD__:';
-const EID_ON = _Q.get('eid') !== '0', EID_OFF = _Q.get('eidoff') || '';
+const EID_ON = _Q.get('eid') === '1', EID_OFF = _Q.get('eidoff') || '';
 // ---- the look: the photos wide and clear, a Najdi parapet (Fitr) or a Sadu weave (Adha) under them, and the words on plain ground. A layer of its own over the whole page, made when it
 // first comes; what may come over the page (the adhan's bar, a reminder, the dua, the dimming) stays over it. (theirs at 35%: a head is in the upper half)
 (() => {
@@ -36,6 +36,7 @@ const EID_ON = _Q.get('eid') !== '0', EID_OFF = _Q.get('eidoff') || '';
     html[lang=en] .eid-say{right:auto;left:10.2vh;text-align:left}
     html[lang=en] .eid-now{left:auto;right:10.2vh;text-align:right}
     html[lang=en] .eid-clock small{margin-right:0;margin-left:1.6vh}
+    html .eid-clock small:empty{margin:0}
     html[lang=en] .eid-next .pt{margin-right:0;margin-left:.35em}
     .tk .eid-band{height:44vh}
     .tk .eid-ground{top:43.5vh}
@@ -46,7 +47,7 @@ const EID_ON = _Q.get('eid') !== '0', EID_OFF = _Q.get('eidoff') || '';
     .tk-say .tk-words{font-size:11.1vh;line-height:1.36;margin-top:2vh}
     .tk-now{direction:ltr;display:flex;align-items:baseline}
     .tk-now b{font-family:'ThmanyahDisplay','Thmanyah',sans-serif;font-weight:700;font-size:7.8vh;line-height:1;color:var(--ew);margin-right:1.3vh}
-    .rm.tk-card{background:rgb(30,33,39);color:#FFFDF6;border:1px solid rgba(255,255,255,.14);border-radius:3.7vh;padding:3.5vh 5.2vh;gap:4.6vh}
+    .rm.tk-card{border:0;background:rgb(30,33,39);color:#FFFDF6;border-radius:3.7vh;padding:3.5vh 5.2vh;gap:4.6vh}
     .tk-card>div{flex:1}
     .tk-card .tk-words{display:inline-block;text-align:right;font-size:5.9vh;line-height:1.45;margin-top:1.3vh}
     .tk-name{font-size:3.15vh;color:#EBC77F}
@@ -85,7 +86,7 @@ function eidEdge(e, dark){
   const dia = (x, y, r, c) => `<path fill="${c}" d="M${x} ${y - r}l${r} ${r}l${-r} ${r}l${-r} ${-r}z"/>`, box = (y, h, c) => `<rect y="${y}" width="1920" height="${h}" fill="${c}"/>`;
   if(e === 10){
     const g = EID_LOOK[10][dark ? 1 : 0][0], dot = dark ? '#EBC77F' : '#C98A2B';
-    for(let x = 0; x <= 1920; x += 96) s += `<path fill="${g}" d="M${x - 48} 70v-22h12v-16h12v-16h12v-16h24v16h12v16h12v16h12v22z"/>` + (x < 1920 ? dia(x + 48, 34, 9, dot) : '');
+    for(let x = 0; x <= 1920; x += 96) s += `<path fill="${g}" d="M${x - 48} 70v-22h12v-16h12v-16h12v-16h24v16h12v16h12v16h12v22z"/>` + dia(x, 47, 9, dot);   // inside its point, as EidScreen's dots
   } else {
     const [cloth, deep, light, bright] = dark ? ['#5E1F17', '#17100D', '#F6EBDD', '#C8642F'] : ['#8E2F23', '#1B120D', '#F6EBDD', '#D9822B'];
     s = box(0, 70, cloth) + box(0, 5, deep) + box(8, 3, light) + box(57, 3, light) + box(63, 7, deep);

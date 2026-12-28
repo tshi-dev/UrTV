@@ -58,6 +58,9 @@ final class PageVeil {
     /** a box that has something in it, beside those that wait */
     static int raised(GlassStyle.Look l) { return onto(l.light ? 0x1F14161A : 0x1FFFFFFF, box(l)); }
 
+    /** a button inside a box: on the white boxes of the light look only the breath of ink, for another white over them is not seen */
+    static int within(GlassStyle.Look l) { return l.light ? 0x1F14161A : raised(l); }
+
     static int gold(GlassStyle.Look l) { return l.light ? GOLD_LIGHT : GOLD_DARK; }
 
     /** a box that is done: a breath of gold in it */

@@ -18,7 +18,7 @@ import java.util.Calendar;
  */
 public class EidActivity extends MiniPage {
     /** px of 1920 x 1080 */
-    private static final int EDGE = 98, TOP = 220, ROWS_W = 840, SWITCH_H = 96, SOURCE_H = 108, ROW_H = 80, GAP = 12, SIDE_W = 800, CARD = 4;
+    private static final int EDGE = 98, TOP = 220, ROWS_W = 840, SWITCH_H = 112, SOURCE_H = 112, ROW_H = 86, GAP = 12, SIDE_W = 800, CARD = 4;
     static final String TAKBEER = "takbeer";   // opened at its row
 
     private ConfigSnapshot cfg;
@@ -57,9 +57,9 @@ public class EidActivity extends MiniPage {
         col.addView(main, row(SWITCH_H, GAP));
         takbeer = new Row(36, SOURCE_H);
         String name = S.t("تكبير العيد"), from = Digits.of(S.t("الصيغة من فتوى الشيخ ابن باز، رقم %s", "8774"));
-        android.text.SpannableString two = new android.text.SpannableString(name + "\n" + from);
-        two.setSpan(new android.text.style.RelativeSizeSpan(24 / 36f), name.length(), two.length(), 0);
-        takbeer.label.setText(two);
+        android.text.SpannableString both = new android.text.SpannableString(name + "\n" + from);
+        both.setSpan(new android.text.style.RelativeSizeSpan(24 / 36f), name.length(), both.length(), 0);
+        takbeer.label.setText(both);
         takbeer.setOnClickListener(v -> Takbeer.set(this, !Takbeer.on(this)));
         takbeer.paint = () -> side(takbeer.isFocused());
         col.addView(takbeer, row(Math.round(SOURCE_H * big), 24));
@@ -71,17 +71,35 @@ public class EidActivity extends MiniPage {
                     v -> v.isEmpty() ? S.t("حسب التقويم") : named(Long.parseLong(v)));
             col.addView(date, row(ROW_H, 24));
         }
+        final boolean gifts = !Guests.on(this) && (!Parental.state(this).kids || EidGiftsActivity.hidden(this));   // what the greeting asks for its own button (EidHome)
         TextView see = plate(text(S.t("شوفها من الحين"), 26, medium, look.sub));
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-2, -2);
         sp.bottomMargin = px(12);
         col.addView(see, sp);
         String[] names = {S.t("ليلة العيد"), S.t("عيد الفطر"), S.t("عيد الأضحى"), S.t("أيام التشريق")};
+        LinearLayout two = null;   // side by side: the page is whole with the large font and the day's row too
         for (int i = 0; i < names.length; i++) {
             final int k = i;
+            if (i % 2 == 0) {
+                two = new LinearLayout(this);
+                two.setLayoutDirection(Dir.layout());
+                col.addView(two, row(ROW_H, GAP));
+            }
             Row r = new Row(30, ROW_H);
             r.bare(names[i]);
             r.setOnClickListener(v -> open(k));
             r.paint = () -> { if (r.isFocused()) small(k); };
+            LinearLayout.LayoutParams half = new LinearLayout.LayoutParams(0, -1, 1f);
+            half.setMarginStart(i % 2 == 0 ? 0 : px(GAP));
+            two.addView(r, half);
+        }
+        if (gifts) {   // «العيدية» itself, not a look at it: what is written is there until the day is over
+            Row r = new Row(30, ROW_H);
+            r.label.setText(S.t("العيدية"));
+            r.setContentDescription(S.t("العيدية") + S.sep() + S.t("للصغار، بس للوناسة"));
+            r.end(text(S.t("للصغار، بس للوناسة"), 26, regular, look.sub));
+            r.paint = () -> ((TextView) r.getChildAt(r.getChildCount() - 1)).setTextColor(r.isFocused() ? look.onFocus : look.sub);
+            r.setOnClickListener(v -> gifts());
             col.addView(r, row(ROW_H, GAP));
         }
 
@@ -148,6 +166,17 @@ public class EidActivity extends MiniPage {
         words.setText(ofTakbeer ? S.t("بطاقة هادية على الشاشة الرئيسية وصفحة على شاشة التوقف، بدون صوت. من مغرب ليلة الفطر إلى صلاة العيد، ومن فجر عرفة إلى عصر ثالث أيام التشريق")
                 : S.t("تجي من مغرب ليلة العيد، وصورك فوقها إذا عندك ألبوم. زر واحد يطفيها لهذا العيد"));
         if (ofTakbeer) small(CARD); else if (smallOf == CARD) root.post(() -> { if (smallOf == CARD && !takbeer.isFocused()) small(first()); });   // unless the next row has its own picture
+    }
+
+    /** the Eid that is here and its day, else the next one's first; by day or by night as the greeting is */
+    private void gifts() {
+        EidRule.Now n = nearest();
+        int k = (int) Math.max(1, day - n.first + 1);
+        Calendar c = ClockZone.at(System.currentTimeMillis(), tz);
+        int minute = c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE);
+        int[] sun = {-1, -1, -1};
+        try { sun = sa.urtv.home.tilawah.EidTimes.today(this, cfg.placeFragment(), cfg.placeTicket()); } catch (RuntimeException ignored) { }
+        EidGiftsActivity.open(this, new EidRule.Now(EidRule.DAY, n.eid, n.year, k, n.first), EidRule.dark(minute, sun[0], sun[1]), Parental.state(this).kids);
     }
 
     /** «الأربعاء ١٠ مارس» */

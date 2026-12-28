@@ -49,6 +49,13 @@ public final class HomeState {
         } catch (RuntimeException e) { return HomeTrust.Holder.UNKNOWN; }
     }
 
+    /** nothing was ever tried here: an app and a screensaver beside the TV's own home (R-1018); not while Android does not say yet who Home is */
+    public static boolean untried(Context c) { try { HomeTrust t = read(c); return t.state == HomeTrust.State.NONE && !"1".equals(t.get("wait")); } catch (RuntimeException e) { return false; } }
+    /** R-1018: the person went through the setup, its undo or the way back to the TV's own home: that is their answer, the home does not ask about it again (the settings' row stays) */
+    public static void answered(Context c) {
+        try { c.getApplicationContext().getSharedPreferences("home_nudge", Context.MODE_PRIVATE).edit().putInt("home_offer", 99).apply(); } catch (RuntimeException ignored) { }   // HomeNudgeRule.REFUSED
+    }
+
     /** our home may take Home and keep it (never throws; not readable = no) */
     public static boolean mayTake(Context c) { try { return read(c).mayTake(); } catch (RuntimeException e) { return false; } }
 
@@ -193,6 +200,23 @@ public final class HomeState {
             return now.held(ok);
         } catch (Exception e) {
             return false;
+        }
+    }
+
+    public static final long CUTS_MS = ShortStarts.LONG_ENOUGH_MS;   // this long on, a start counts as a good one and the count begins again
+
+    /**
+     * R-1022: the power was cut just before this start and no key came in that one or this one, on a TV whose home is ours: how often more it must go before the page that gives the TV's
+     * own home back comes by itself ({@link ShortStarts}); 0: nothing to say. Reads files: not on the UI thread.
+     */
+    public static int cutsLeft(Context c) {
+        try {
+            if (SystemClock.elapsedRealtime() >= CUTS_MS || !mayTake(c) || heldStart(c) || HomeDoor.stock(c) == null) return 0;   // no home of the TV's own is on: the words would promise it
+            FileStore f = new FileStore(c);
+            ShortStarts now = ShortStarts.parse(f.get(ShortStarts.FILE));
+            return now.boot == boot(c) && number(f, ShortStarts.OK_FILE) != now.boot ? now.left() : 0;
+        } catch (RuntimeException e) {
+            return 0;
         }
     }
 

@@ -41,7 +41,7 @@ public class SuggestedAppsActivity extends Activity {
 
     /** SuggestedApps' why lines, marked for «اللغة» here (the catalog is plain Java); S.tv says them */
     static final String[] WHY = {
-        S.n("يوتيوب بلا إعلانات، مصمَّم للريموت"), S.n("متصفح إنترنت يشتغل بالريموت"), S.n("يشغّل الفيديو والصوت من ذاكرة USB ومن الشبكة"),
+        S.n("يوتيوب بدون إعلانات، مصمَّم للريموت"), S.n("متصفح إنترنت يشتغل بالريموت"), S.n("يشغّل الفيديو والصوت من ذاكرة USB ومن الشبكة"),
         S.n("متجر لتطبيقات التلفزيون المفتوحة المصدر، يثبّتها من صفحاتها على GitHub. التطبيق مو من عندنا وما جرّبناه بأنفسنا، واللي يثبّته على مسؤوليتك."),
         S.n("مشغّل الفيديو والقوائم من UrTV نفسه"),
         S.n("فحص تلفزيونك"), S.n("يفحص تلفزيونك ويقول لك وش فيه، مجاني"),   // 4.3.7: its name (the only Arabic one) and its line
@@ -70,6 +70,7 @@ public class SuggestedAppsActivity extends Activity {
         super.onCreate(b);
         Digits.init(this);
         ScrollView scroll = new ScrollView(this);
+        scroll.setVerticalScrollBarEnabled(false);   // R-969: a card cut at the foot says there is more
         look = GlassSource.page(this, scroll);
         FrameLayout frame = new FrameLayout(this);
         scroll.addView(frame);
@@ -181,7 +182,7 @@ public class SuggestedAppsActivity extends Activity {
             String sha = MirrorInstall.download(url, f);
             if (sha == null) return S.t("ما قدرنا ننزّله. جرّب مرة ثانية");
             PackageInfo info = getPackageManager().getPackageArchiveInfo(f.getAbsolutePath(), 0);
-            if (info == null || !a.pkg.equals(info.packageName)) return S.t("الملف ليس هذا التطبيق، فما ثبّتناه");
+            if (info == null || !a.pkg.equals(info.packageName)) return S.t("الملف مو لهذا التطبيق، فما ثبّتناه");
             MirrorInstall.commit(this, f, a.pkg, RESULT);
             return null;
         } catch (Exception e) {
@@ -238,7 +239,7 @@ public class SuggestedAppsActivity extends Activity {
                 v.setImageDrawable(new android.graphics.drawable.AdaptiveIconDrawable(getDrawable(R.drawable.player_icon_bg), getDrawable(R.drawable.player_icon_fg)));
                 return v;
             }
-            TextView t = text(a.name.substring(0, 1), 18, "Medium", 0xFFFFFFFF);
+            TextView t = dress(new InkText(this), a.name.substring(0, 1), 18, "Medium", 0xFFFFFFFF);   // R-1186
             t.setGravity(Gravity.CENTER);
             android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
             g.setColor(0xFF000000 | (Math.abs(a.id.hashCode()) % 0x808080) + 0x303030);
@@ -248,8 +249,9 @@ public class SuggestedAppsActivity extends Activity {
         }
     }
 
-    private TextView text(String s, float sp, String weight, int color) {
-        TextView t = new TextView(this);
+    private TextView text(String s, float sp, String weight, int color) { return dress(new TextView(this), s, sp, weight, color); }
+
+    private TextView dress(TextView t, String s, float sp, String weight, int color) {
         t.setText(s);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);

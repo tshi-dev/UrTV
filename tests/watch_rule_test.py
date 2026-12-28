@@ -10,7 +10,7 @@ if not shutil.which("javac"):
     print("SKIP watch rule: no javac here")
     sys.exit(0)
 with tempfile.TemporaryDirectory() as tmp:
-    subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, *[str(HOME / f) for f in ("SleepWindow.java", "WatchClock.java", "WatchRule.java")],
+    subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, *[str(HOME / f) for f in ("SleepWindow.java", "ZoneFix.java", "ZoneTable.java", "WatchClock.java", "WatchRule.java")],
                     str(ROOT / "tests/WatchRuleRun.java")], check=True)
     out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.WatchRuleRun"], check=True, capture_output=True).stdout.decode()
 rows = [l.split("\t") for l in out.split("\n") if l]

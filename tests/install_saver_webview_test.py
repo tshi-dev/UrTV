@@ -1,4 +1,4 @@
-"""optimize/install.sh saver on a TV whose WebView is older than 80: the app is installed but the TV's own screensaver stays
+"""optimize/install.sh saver on a TV whose WebView is older than 58: the app is installed but the TV's own screensaver stays
 selected, and it says so. A stub tv.py and curl; no TV needed.
 
     python3 tests/install_saver_webview_test.py
@@ -51,7 +51,9 @@ def run(webview_line, takes="yes"):
 
 UPD = "Current WebView package (name, version): (com.google.android.webview, {})"
 rc, out, log = run(UPD.format("66.0.3359.158"))
-check("WebView 66: installed, the TV's own screensaver is not replaced, and it says so", rc == 0 and log == [] and "NOT switched on" in out, f"{rc} {log} {out}")
+check("R-1002: WebView 66 (Android 9): selected, the page draws whole there", rc == 0 and log == ["selected"] and "installed and selected" in out, f"{rc} {log} {out}")
+rc, out, log = run(UPD.format("53.0.2785.124"))
+check("WebView 53: installed, the TV's own screensaver is not replaced, and it says so", rc == 0 and log == [] and "NOT switched on" in out, f"{rc} {log} {out}")
 rc, out, log = run(UPD.format("120.0.6099.144"))
 check("WebView 120: selected as before", rc == 0 and log == ["selected"] and "installed and selected" in out, f"{rc} {log} {out}")
 rc, out, log = run("")
