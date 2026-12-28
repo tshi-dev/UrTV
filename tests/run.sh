@@ -683,6 +683,7 @@ node tests/guests_page.test.mjs   # 4.5 «وضع الضيوف»: the pages opene
 node tests/guests_phone.test.mjs   # 4.5 «وضع الضيوف»: the phone's page for it: the Wi-Fi goes once and nothing of it stays or comes back, the PIN, both languages
 node tests/friday_place.test.mjs   # 4.5: where a photo was taken, one small line over nothing else; Friday's line in the adhkar card, from Fajr to Maghrib only
 node tests/khatma_card.test.mjs   # 4.5 «ختمة البيت», the card: the counted words, the ring of thirty, names of every kind, a goal gone by never said, every look, Arabic and English
+node tests/islam_look.test.mjs   # 4.4 «إسلامي» on the home: every day's ayah whole on one line, the cards of one height, after Isha comes Fajr, no city, no khatma, English, 720p
 node tests/guests_doors.test.mjs   # R-813: with guests in the house the pages of the backup and of «صوري» say one kind line on a phone that is connected already
 node tests/show_phone.test.mjs   # 4.4 «اعرضها على التلفزيون», the phone's page: asked once, small on the phone, the first at once, next and the end, both languages; the day of a photo and nothing else of it
 node tests/khatma_phone.test.mjs   # 4.5 «ختمة البيت», the phone's page: taking, marking and undoing by one press, a part someone was faster to, the TV off, a small phone, both languages

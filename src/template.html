@@ -1430,6 +1430,7 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
   html.isl .mid .week,html.isl .mid .week ul{display:flex;flex-direction:column}html.isl .mid .week ul{flex:1;justify-content:center}
   html.frost.widget.isl .week.w1 li.prow .pc b,html.frost.widget.isl .week.w1 li.prow .pc i{font-size:calc(32*var(--u))!important}
   html.isl .week li.khn{display:none!important}
+  html.isl[dir=ltr] .week li.src{direction:ltr!important;text-align:left!important}
   html.frost.widget.isl .week li.quote.quran{font-size:max(calc(22*var(--u)),calc(38*var(--u)*var(--z,1)))!important}
   /* the football home's widgets (#fb): their words scale with the room (--k) but never under 22 px at 1080p (LAYOUT.md §3; the prayer list read at 16) */
   html.frost #fb .fpl{display:grid!important;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(3,auto);column-gap:calc(var(--u)*12);row-gap:calc(var(--u)*6)!important}   /* six prayers at 22 px in two columns of three: all of them, never the last cut off (round 7) */
@@ -4547,7 +4548,7 @@ function drawCard(card, animate, keepSize){
     card.page = 0; card.skip = 0; card.maxLen = 0; ul.__h = null;
     if(was === 'adhkar'){ clearTimeout(card.ad.t); card.ad.t = 0; card.ad.mode = ''; }
   }
-  if(!keepSize){ card.z = 1; card.cap = 0; card.maxLen = 0; card.zi = 0; card.ri = 0; card.el.style.removeProperty('--z'); }
+  if(!keepSize){ card.z = 1; card.cap = 0; card.maxLen = oneLine() && P === 'verse' ? ONE_LINE : 0; card.zi = 0; card.ri = 0; card.el.style.removeProperty('--z'); }
   if(P === 'shows'){
     // TVmaze's data is CC BY-SA 4.0, credited on the card: tiny, at the end of the header's line (the rule of «مصادر البيانات»)
     const by = '<span class="srcl">TVmaze</span>';
@@ -4627,7 +4628,11 @@ function drawCard(card, animate, keepSize){
     // per page (a list, card.ri), then picks a shorter text
     // changed. A quote comes down to .82 before a shorter text
 const Z_STEPS = [1, .94, .88, .82, .76, .7, .64];
+// «إسلامي»: its ayah stands on one line in its one size, so the two cards under the prayers keep their height every day; one that needs a second line gives its place to a shorter one
+const oneLine = () => document.documentElement.classList.contains('isl'), ONE_LINE = 56;
+const twoLines = card => { const q = oneLine() && card.eff === 'verse' && card.el.querySelector('li.quote'); return !!q && q.clientHeight > 1.6 * parseFloat(getComputedStyle(q).lineHeight); };
 function cardCut(card){   // a name or a cell wider than its place: it would end in «…» or run into the next
+  if(twoLines(card)) return true;
   for(const e of card.el.querySelectorAll('li, li *, .hd > span')){
     if(e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1) return true;
     // the screensaver's pair is measured to the fraction of a pixel
@@ -4647,6 +4652,7 @@ function aboveFloor(c){
   return true;
 }
 function shrinkCard(c, tooWide){   // false when there is no step left
+  if(oneLine() && c.eff === 'verse') return twoLines(c) && shrinkByContent(c);
   if(!CONFIG.widget){   // the pair: a smaller size only while it stays above the floor; else the other ways
     const zi = c.zi;
     if(c.zi < Z_STEPS.length - 1){
@@ -5686,6 +5692,10 @@ function pickShort(list, at, len, card){
   card = card || {};
   card.len = len(list[at % list.length]);
   if(!card.maxLen) return list[at % list.length];
+  if(oneLine()){   // the day's place among the ayat that are short enough: going on to the next one, a single short ayah stood there for a week and more
+    const few = list.filter(x => len(x) <= card.maxLen);
+    if(few.length){ const x = few[at % few.length]; card.len = len(x); return x; }
+  }
   let best = list[at % list.length];
   for(let k = 0; k < list.length; k++){
     const x = list[(at + k) % list.length];
