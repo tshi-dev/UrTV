@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 const root = dirname(dirname(fileURLToPath(import.meta.url))), relay = process.env.RELAY || resolve(root, '../website/relay');
 const dir = mkdtempSync(root + '/.linktest-'), children = [];
 function child(cmd, args) {
-  const p = spawn(cmd, args, { stdio: ['pipe', 'pipe', 'inherit'], env: { ...process.env, SITE: 'https://urtv.tv' } });
+  const p = spawn(cmd, args, { stdio: ['pipe', 'pipe', 'inherit'], env: { ...process.env, SITE: 'https://urtv.tv', LAG: '60' } });
   children.push(p);
   const lines = createInterface({ input: p.stdout })[Symbol.asyncIterator]();
   return async cmd => {
@@ -69,7 +69,7 @@ try {
     const count = replies, forged = last.slice();
     forged[forged.length - 1] ^= 1;
     ws.send(last); ws.send(forged);
-    await wait(200);
+    await wait(500);
     assert.equal(replies, count);
     assert.equal(await tv('count'), '1');
     assert.equal(await tv('tick'), 'false');
@@ -109,7 +109,7 @@ try {
     await tv('remove');
     const before = replies;
     ws.send(last);
-    await wait(250);
+    await wait(500);
     assert.equal(replies, before);
     phone.stop();
     console.log('PASS loopback expired wish refused, valid wish delivered, removed phone silent');

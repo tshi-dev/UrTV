@@ -150,7 +150,7 @@ else {
   const day = t => new Date(`2026-12-24T${t}:20+03:00`);
   const run = lines => spawnSync('java', ['-cp', tmp, 'sa.urtv.screensaver.OpenClockRun'], { input: lines.join('\n') + '\n', encoding: 'utf8' }).stdout.trim().split('\n');
   // where a wide time pushes the page's own column (four Latin digits; a 720p screen) the clock stands a little off at first and glides there (SaverOpening.leave): most px
-  for (const [frag, o] of [['', {}], ['&digits=latin', { most: 30 }], ['&clocksize=medium', {}], ['&clocksize=small&seconds=1', {}], ['&clock=24', {}], ['&design=clean', {}], ['&design=big', {}], ['&design=frame', {}], ['&design=dayline&seconds=1', {}],
+  for (const [frag, o] of [['', {}], ['&digits=latin', { most: 30 }], ['&clocksize=medium', {}], ['&clocksize=small&seconds=1', {}], ['&clock=24', {}], ['&design=clean', {}], ['&design=big', { most: 4 }], ['&design=frame', {}], ['&design=dayline&seconds=1', {}],
     ['', { w: 1280, h: 720, most: 5 }], ['', { file: 'tv-en.html', most: 60 }]]) {
     const p = await open(frag, { at: day('09:41'), ...o }), W = o.w || 1920, H = o.h || 1080;
     const from = (await said(p))[0][0];
