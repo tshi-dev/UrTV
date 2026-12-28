@@ -929,7 +929,7 @@ public abstract class GameActivity extends Activity {
         closeFaces(); closeSeats(); namesMode = 0; return true;
     }
     /** the switch was pressed on a phone, with the list on the screen */
-    private final android.content.BroadcastReceiver maskChanged = new android.content.BroadcastReceiver() { @Override public void onReceive(Context c, android.content.Intent i) { if (guestsHere()) redraw(); } };
+    private final android.content.BroadcastReceiver maskChanged = new android.content.BroadcastReceiver() { @Override public void onReceive(Context c, android.content.Intent i) { boolean went = guestsHere(); if (went || GuestsMask.on(c)) redraw(); } };   // also a closed list: the names' button and the last line name people
     private void closeSeats() { if (homeSeats != null) { homeSeats.close(); homeSeats = null; } }
     /** the name is written: a known one is that person again; a new one chooses a character too */
     private void newPerson() {

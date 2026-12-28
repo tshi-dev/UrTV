@@ -53,7 +53,7 @@ check("a state that cannot be read shows no ad", ads.count("catch (RuntimeExcept
 check("the provider's row", '"takka", "zadhm", "playing"' in prov and "Ads.games(getContext())" in prov and "Ads.line(getContext())" in prov and "Ads.zadhm(" not in prov and "MusicService.carryOurPlaying()" in prov)
 gate = src["screensaver/AdGate"]
 check("«الوضع البسيط» (4.3: «UrTV النظيف») takes the settings' line only", "CleanMode.on(c)" in body(ads, "public static boolean line") and "CleanMode" not in body(ads, "public static boolean zadhm") + body(ads, "public static boolean games"))
-check("the home app is there but silent, or old: no ad", gate.count("return new Answer(false, false, true);") == 1 and "!q.moveToFirst()) return keep(app, mine, new Answer(false, false, true));" in gate and "here(app) ? new Answer(false, false, true) :" in gate)
+check("the home app is there but silent, or old: no ad", gate.count("return new Answer(false, false, true);") == 1 and gate.count("return silent(app, mine);") == 2 and "here(app) ? silent(app, mine) :" in gate and "putBoolean(FREE, false)" in body(gate, "private static synchronized Answer silent("))
 check("the home app is asked on a thread of its own", gate.count("new Thread(") == 2 and "LOOKS.execute(() -> h.heard(" in gate and "read(" not in body(gate, "static Answer last"))
 
 # ---- one switch each
@@ -122,7 +122,7 @@ for n, s, off in (("the settings' line", line, "void stop()"), ("«تلاوة»'
     check(f"a start that waits is taken back, and asks whether the screen is in front: {n}", "removeCallbacks(begin)" in body(s, off) and "front = false;" in body(s, off) and re.search(r"void begin\(\) \{ if \(front\) (?:come|move)\.play\(\); \}", s))
 check("a late answer puts nothing in after onPause: settings", "if (!front || adLine != null" in sett and "front = false;" in body(sett, "void onPause()") and 0 < sett.find("front = true;") < sett.find("        adAsk();\n        lite"))
 gate = src["screensaver/AdGate"]
-check("an older answer that comes late is never kept over a newer one", "final int mine = ASKED.incrementAndGet();" in body(gate, "private static Answer read(") and gate.count("keep(app, mine,") == 3 and "if (mine < kept) return a;" in gate and "static synchronized Answer keep(" in gate)
+check("an older answer that comes late is never kept over a newer one", "final int mine = ASKED.incrementAndGet();" in body(gate, "private static Answer read(") and gate.count("keep(app, mine,") == 2 and "if (mine < kept) return a;" in gate and "static synchronized Answer keep(" in gate)
 check("only the newest question of a screen is answered: a slow one from before the lock never brings the ad back", "NEWEST.put(a, mine);" in body(gate, "static void ask(") and "if (NEWEST.get(a) == mine && !a.isFinishing()" in body(gate, "static void ask("))
 check("a late start after onPause: «تلاوة»", "list.removeCallbacks(adReady);" in body(til, "void onPause()") and "if (front && ad != null) ad.ready();" in til)
 check("animations off or «الوضع الخفيف»: none", "Motion.move(c) > 0" in kit and "ANIMATOR_DURATION_SCALE" in kit)
