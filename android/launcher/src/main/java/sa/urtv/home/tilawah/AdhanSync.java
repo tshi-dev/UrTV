@@ -42,9 +42,8 @@ public final class AdhanSync {
 
     /** The shell asks (and 4.4 «نسخة احتياطية» after a restore): whatever the settings say now, set the alarm for it. */
     public static void reschedule(Context c) {
-        Place p = Place.get(c);
-        AdhanScheduler.schedule(c, p);
-        IqamaScheduler.again(c, p);
+        AdhanScheduler.schedule(c, Place.get(c));
+        IqamaScheduler.again(c, Place.get(c));
         DuaScheduler.schedule(c);
     }
 }
