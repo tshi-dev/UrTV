@@ -186,6 +186,7 @@ def run(name, fail_switches, first_drop, rescue="", rescue_fail="", down_polls=0
     (tree / "optimize" / "lists" / "home-replaced.txt").write_text("# none\n" if script == "install.sh" else "com.old.helper\n")
     shutil.copy(ROOT / "optimize" / "restore-home.sh", tree / "optimize")
     shutil.copy(ROOT / "optimize" / "restore.sh", tree / "optimize")
+    (tree / "optimize" / "keep.sh").write_text('#!/bin/sh\necho features-check >> "$T/log"\n'); (tree / "optimize" / "keep.sh").chmod(0o755)   # #85: the last thing install.sh launcher runs
     if seed:   # a journal an earlier run left: (state, role holder before); seed_step: one of this version (with a step)
         (tree / "optimize" / "run").mkdir()
         (tree / "optimize" / "run" / "home-switch.json").write_text(
@@ -614,6 +615,8 @@ cases += [
     *[(f"4.4: the give-back's commands go through, but {what}: never «restored», the safety switch stays on, and it is said", run(f"tb2{b}", 0, "", keep=True, taken_back="switch", back_fails=b),
      lambda c, o, l: c == 1 and "restore-stock" in l and "read-back" in l and "disarm" not in l and "disarmed-unseen" not in l and l[-1] == "journal-switching" and l.count("read-back") == 3 and "its own home did not come to the front" in o and "Home switch skipped" not in o and "Launcher is home" not in o)
       for b, what in (("home", "Home stays with ours"), ("off", "the stock home stays off"), ("front", "ours stays in front"))],
+    ("#85: the check of the apps the TV needs runs once, after the home switch is over", run("kf1", 0, ""),
+     lambda c, o, l: c == 0 and l.count("features-check") == 1 and l.index("features-check") > l.index("switch") and "features-check" == [x for x in l if not x.startswith(("ask-", "rhb-", "safety-", "journal-", "final-"))][-1] and "Launcher is home" in o),
     ("keep: ADB drops in the switch: the TV back, switched again, still nothing off", run("k12", 1, "stock", keep=True),
      lambda c, o, l: c == 0 and AGAIN in o and NO_OFF(l) and "Launcher is home" in o),
 ]

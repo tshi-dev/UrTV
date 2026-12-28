@@ -590,6 +590,19 @@ public final class SetupHook {
         try { String f = new FileStore(c).get(STOCK_OFFER); return f != null && f.startsWith("1"); } catch (RuntimeException e) { return false; }
     }
 
+    /**
+     * #85: an app an older setup turned off, that is on the never-turn-off list since (SetupEngine.HEAL), is off on this TV. The record may be on a computer, so the app's state is
+     * all there is to go by: «turned off for this person» (pm disable-user, or the TV's settings), never one the maker ships off. Only read; blocking.
+     */
+    public static boolean neededOff(Context c) {
+        android.content.pm.PackageManager pm = c.getPackageManager();
+        for (String p : SetupEngine.HEAL) {
+            try { if (pm.getApplicationEnabledSetting(p) == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER) return true; }
+            catch (RuntimeException notHere) { }
+        }
+        return false;
+    }
+
     /** the person answered the offer (or «لاحقاً»): it goes, and the count starts again */
     public static void clearStockBackOffer(Context c) {
         try { FileStore f = new FileStore(c); f.put(STOCK_OFFER, ""); f.put(HOME_GUARD, BootGuard.fresh(System.currentTimeMillis()).text()); } catch (Exception ignored) { }
