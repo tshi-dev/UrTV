@@ -65,21 +65,28 @@ def soften(V,ce,n,lam=.5):
     return V
 def warp(P,p,ce,r0):
     """softly stylised: round open eyes, a larger head on a slimmer neck and shoulders"""
-    s=p.get("eye",1.14); ku,kd=p.get("lids",(1.72,1.40)); W=P.copy()
+    s=p.get("eye",1.08); ku,kd=p.get("lids",(1.62,1.18)); W=P.copy()
     for sx in (1,-1):
-        q=(P-ce*[sx,1,1]); rho=np.linalg.norm(q,axis=1)+1e-9; w=1-smooth(1.15*r0,3.1*r0,rho); w*=q[:,2]>-.6*r0; el=np.arcsin(np.clip(q[:,1]/rho,-1,1)); az=np.arctan2(q[:,0],q[:,2]); k=np.where(el>0,ku,kd)-1
+        q=(P-ce*[sx,1,1]); rho=np.linalg.norm(q,axis=1)+1e-9; w=1-smooth(1.15*r0,2.3*r0,rho); w*=q[:,2]>-.6*r0; el=np.arcsin(np.clip(q[:,1]/rho,-1,1)); az=np.arctan2(q[:,0],q[:,2]); k=(np.where(el>0,ku,kd)-1)*(.45+.55*np.exp(-((az*sx-.05)/.55)**2))
         el2=el+w*k*el*np.exp(-(el/.85)**2); r2=rho*(1+(s-1)*w); N=np.stack([np.cos(el2)*np.sin(az),np.sin(el2),np.cos(el2)*np.cos(az)],1)*r2[:,None]; W+=(N-q)*(w>0)[:,None]
     P=W; k=p.get("headsize",1.16); w=smooth(6.55,7.35,P[:,1]+.35*np.clip(P[:,2]-.7,0,1)); o=np.array([0,7.0,.45]); H=o+(P-o)*k
     nx,sh=p.get("neck",.78),p.get("shoulder",.84); low=np.stack([P[:,0]*np.where(np.abs(P[:,0])<.7,nx,nx+(sh-nx)*smooth(.7,1.4,np.abs(P[:,0]))),P[:,1],.45+(P[:,2]-.45)*(nx+(1-nx)*(1-smooth(5.6,6.6,P[:,1])))],1); return low+(H-low)*w[:,None]
+def calmlid(V,c,r,n):
+    """takes the swelling away under the eye: plain smoothing of the ring below the lower lid"""
+    m=np.zeros(len(V)); m[BODY]=1; k=np.zeros(len(V))
+    for sx in(1,-1): q=V-c*[sx,1,1]; d=np.linalg.norm(q,axis=1); k=np.maximum(k,smooth(1.10*r,1.35*r,d)*(1-smooth(2.3*r,3.0*r,d))*smooth(.10*r,-.25*r,q[:,1])*(q[:,2]>0))
+    m*=k; i,j=_E.T; g=np.maximum(np.bincount(i,minlength=len(V))+np.bincount(j,minlength=len(V)),1)[:,None]
+    for _ in range(n): S=np.stack([np.bincount(i,V[j,a],len(V))+np.bincount(j,V[i,a],len(V)) for a in range(3)],1); V=V+.5*m[:,None]*(S/g-V)
+    return V
 def build(p,exprs=("calm",)):
     """dict name -> vertices (stylised), plus the eyes: centre and radius"""
     N=shape(p); ce,r=ballfit(N); O={}; N=soften(N,ce,p.get("simple",5))
     for e in exprs:
         U=N.copy()
         for n,w in EXPR[e].items(): add(U,n,w)
-        O[e]=warp(sym(U),p,ce,r)
-    c2=warp(ce[None],p,ce,r)[0]; k=p.get("headsize",1.16); return O,dict(c=c2,r=(r-.007)*p.get("eye",1.14)*k),N
-STUDY=dict(eye_inner_width=30.3,eye_outer_width=96.0,nasion_to_subnasale=54.1,subnasale_to_chin=65.0) # KAU, Jeddah 2015: 168 Saudi adults, mean values
-MAN=dict(age=1.,male=1.,weight=-.1,goal=dict(STUDY,nose_width=36.9,mouth_width=53.),face={"nose/nose-hump-incr":.25,"chin/chin-prominent-incr":.15,"cheek/~cheek-volume-incr":.45,"head/head-fat-incr":.25,"mouth/mouth-upperlip-volume-incr":.35,"mouth/mouth-lowerlip-volume-incr":.35,"eyebrows/eyebrows-trans-up":.35,"nose/nose-volume-incr":.2})
+        O[e]=calmlid(warp(sym(U),p,ce,r),warp(ce[None],p,ce,r)[0],r*p.get("eye",1.08)*p.get("headsize",1.16),p.get("flat",14))
+    c2=warp(ce[None],p,ce,r)[0]; k=p.get("headsize",1.16); return O,dict(c=c2,r=(r-.007)*p.get("eye",1.08)*k),N
+STUDY=dict(eye_inner_width=28.4,eye_outer_width=94.0,nasion_to_subnasale=54.1,subnasale_to_chin=65.0) # KAU, Jeddah 2015: 168 Saudi adults, mean values
+MAN=dict(age=1.,male=1.,weight=-.1,goal=dict(STUDY,nose_width=36.9,mouth_width=53.),face={"eyes/~eye-bag-incr":-.8,"nose/nose-hump-incr":.25,"chin/chin-prominent-incr":.15,"cheek/~cheek-volume-incr":.45,"head/head-fat-incr":.25,"mouth/mouth-upperlip-volume-incr":.35,"mouth/mouth-lowerlip-volume-incr":.35,"eyebrows/eyebrows-trans-up":.35,"nose/nose-volume-incr":.2})
 if __name__=="__main__":
     O,e,N=build(MAN,EXPR); print({k:round(float(v),1) for k,v in measure(N).items()}); print(e); print({k:v.shape for k,v in O.items()}); C=O["calm"]; print("left against right, largest difference:",np.abs(C-C[MIR]*[-1,1,1]).max()); print("max mirror gap",np.abs(V0[BODY]-V0[MIR][BODY]*[-1,1,1]).max())

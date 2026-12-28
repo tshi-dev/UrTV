@@ -17,9 +17,12 @@ def browmask(P,m,q):
     t,c,h=browline(P,m,q); return sm(-.06,.36,t)*(1-sm(.9,1.04,t))*np.clip(1.25-((P[:,1]-c)/h)**2,0,1)*(P[:,2]>m.c[2]-.1)
 def beardmask(P,N,m,q):
     """where the beard grows on the calm face: follows the jaw, thin at its upper edge"""
-    ax=np.abs(P[:,0]); y=P[:,1]; f=q.get("soft",.06); top=np.interp(ax,[0,m.mc[0]*1.15,.52,.74,.9],[m.st[1]-.05,m.mc[1]+.03,m.mc[1]+.17+q.get("cheek",0),m.c[1]-.12,m.c[1]+.05])
-    side=sig((top-y)/f)*sig((ax-m.mc[0]*1.16)/.018)*q.get("sides",1.); chin=sig((m.lb[1]-.075-y)/.014)*sig((m.mc[0]*1.3-ax)/.03)*q.get("chin",1.); soul=np.exp(-(ax/.05)**2)*sig((m.lb[1]-.012-y)/.01)*sig((y-m.lb[1]+.12)/.02)*.8*q.get("chin",1.)
-    ut=m.sn[1]-.008-.075*np.clip(ax/(m.mc[0]*1.35),0,1)**1.8; must=sig((ut-y)/.012)*sig((y-m.lt[1]+.03*np.clip(ax/m.mc[0],0,1)-.008)/.01)*sig((m.mc[0]*1.32-ax)/.025)*(1-.22*np.exp(-(ax/.022)**2))*q.get("must",1.); drop=sig((ax-m.mc[0]*1.09)/.014)*sig((m.mc[0]*1.55-ax)/.04)*sig((m.mc[1]+.09-y)/.02)*sig((y-m.lb[1]+.2)/.03)*min(q.get("must",1.),q.get("chin",1.))
+    ax=np.abs(P[:,0]); y=P[:,1]; f=q.get("soft",.07); mx=m.mc[0]; x0=mx*1.05; t=np.clip((ax-x0)/(.90-x0),0,1); top=m.mc[1]+.075+(m.c[1]+.05-m.mc[1]-.075)*t**1.9+q.get("cheek",0)*np.sin(t*math.pi)
+    cy=(m.st[1]+m.lb[1])/2+.01; ry=cy-m.lb[1]+.105; bare=np.hypot(ax/(mx*1.17),(y-cy)/ry); out=sig((bare-1)*.22/.022) # the free skin round the mouth is an oval, not a box
+    soul=np.exp(-(ax/(.032+.22*np.clip(m.lb[1]-.02-y,0,.2)))**2)*sig((m.lb[1]-.022-y)/.010)*sig((y-m.lb[1]+.17)/.02)*.9*q.get("chin",1.)
+    side=sig((top-y)/f)*out*sig((ax-mx*.98)/.03); chin=sig((cy-.05-y)/.03)*out*sig((mx*1.25-ax)/.05)*q.get("chin",1.)
+    if q.get("goatee"): g=sig((1-np.hypot(ax/(mx*1.60),(y-(m.st[1]-.17))/np.where(y>m.st[1]-.17,.36,.60)))*.3/.035); side=side*g; chin=chin*g
+    ut=m.sn[1]-.012-.085*np.clip(ax/(mx*1.25),0,1)**1.7; must=sig((ut-y)/.016)*sig((y-m.lt[1]+.05*np.clip(ax/mx,0,1.2)**2-.006)/.01)*sig((mx*1.24-ax)/.045)*(1-.25*np.exp(-(ax/.022)**2))*q.get("must",1.); drop=0*ax
     B=1-(1-side)*(1-chin)*(1-np.clip(must,0,1))*(1-np.clip(soul,0,1))*(1-drop); B*=(1-lips(P,m,.01))*sm(.66,.98,P[:,2]+.42*np.clip(m.mc[1]-y,0,.5))*(1-sm(.93,.97,ax)*(y>m.sn[1]-.25)); under=sm(-.02+q.get("under",0),.20+q.get("under",0),m.gn[1]-y+.55*np.clip(m.gn[2]-.25-P[:,2],0,9)*.35); return B*(1-under)*sm(-.90,-.35,N[:,1])
 def field(V,Q,N,w,n,rng):
     a,b,c,d=[V[Q[:,i]] for i in range(4)]; A=np.linalg.norm(np.cross(c-a,d-b),axis=1)*w[Q].mean(1); I=rng.choice(len(Q),n,p=A/A.sum()); u,v=rng.random((2,n,1)); W=np.concatenate([(1-u)*(1-v),u*(1-v),u*v,(1-u)*v],1); return I,W
@@ -81,7 +84,7 @@ def face(p,x="calm",sub=2):
         q=p["beard"]; w=beardmask(Pc,Nc,m,q); w=np.where(w<.03,0,w**1.15)*np.where((np.abs(Pc[:,0])<m.mc[0]*1.35)&(Pc[:,1]>m.st[1]-.02),1.9,1.); I,W=field(C,Q,Nc,w,q.get("n",60000),rng); R=at(Pc,Q,I,W); must=(R[:,1]>m.st[1]-.02)&(np.abs(R[:,0])<m.mc[0]*1.35); s=np.sign(R[:,:1]); D=np.where(must[:,None],np.concatenate([s*.95,0*s-.6,0*s],1),np.concatenate([.15*s,0*s-1,0*s+.15],1)); r=at(X,Q,I,W); n=at(Nx,Q,I,W); n/=np.linalg.norm(n,axis=1)[:,None]; dens=at(w[:,None],Q,I,W)[:,0]; dens=np.where(must,1.35,dens); strands("beard",grow(r,n,B(D),q.get("len",.045)*(.25+.75*np.clip(dens,0,1))*np.where(must,q.get("mlen",1.),1.),rng,k=4,lift=q.get("lift",.45),jit=.3),hairmat("beard",p.get("beardcol",p["hair"])),q.get("r",.0042),.0010,by=.45+.55*np.clip(dens*1.4,0,1))
     return dict(X=X,Q=Q,m=m,O=O,e=e)
 # where an end is laid by hand: the place along the front edge that is taken, then the way it goes (left side; the right side is mirrored)
-ENDS=dict(front=None,wrap=(3.6,[(.9,6.9,2.3),(-.35,6.95,1.75),(-1.0,6.85,1.0),(-1.5,6.6,-.2)],1),near=(3.3,[(1.0,7.0,1.5),(.55,6.6,1.35)],1),back=(5.2,[(2.4,6.6,1.6),(2.5,7.3,-.2),(1.5,6.2,-1.7)]),over=(6.2,[(1.6,6.4,2.7),(-1.4,6.9,2.3),(-2.5,7.3,.1),(-1.6,5.2,-1.9)]))
+ENDS=dict(front=None,wrap=(3.9,[(.9,6.9,2.3),(-.35,7.0,1.8),(-1.1,6.95,1.1),(-1.7,6.7,-.3),(-1.6,6.3,-1.0)],1),near=(3.3,[(1.0,7.0,1.5),(.55,6.6,1.35)],1),back=(5.2,[(2.4,6.6,1.6),(2.5,7.3,-.2),(1.5,6.2,-1.7)]),over=(6.2,[(1.6,6.4,2.7),(-1.4,6.9,2.3),(-2.5,7.3,.1),(-1.6,5.2,-1.9)]))
 VIEWS=dict(front=(0,1),tq=(38,3),side=(90,2),back=(180,4),below=(0,-32),tq2=(-38,3),pose=(-24,3))
 def dressed(p,x="calm",f=None):
     """everything on: head, cap, thobe, head cloth, agal"""
