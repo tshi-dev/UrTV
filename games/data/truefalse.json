@@ -1071,23 +1071,6 @@
 "verified": true
 },
 {
-"id": "geo-tf-Q252",
-"type": "truefalse",
-"category": "geography",
-"difficulty": 1,
-"age": "kids",
-"question": {
-"ar": "عاصمة إندونيسيا هي جاكرتا.",
-"en": "The capital of Indonesia is Jakarta."
-},
-"answer": true,
-"source": [
-"https://www.wikidata.org/wiki/Q252",
-"https://www.wikidata.org/wiki/Q3630"
-],
-"verified": true
-},
-{
 "id": "geo-tf-Q262",
 "type": "truefalse",
 "category": "geography",
@@ -1747,23 +1730,6 @@
 "source": [
 "https://www.wikidata.org/wiki/Q695",
 "https://www.wikidata.org/wiki/Q515229"
-],
-"verified": true
-},
-{
-"id": "geo-tf-Q697",
-"type": "truefalse",
-"category": "geography",
-"difficulty": 3,
-"age": "all",
-"question": {
-"ar": "عاصمة ناورو هي ريغا.",
-"en": "The capital of Nauru is Riga."
-},
-"answer": false,
-"source": [
-"https://www.wikidata.org/wiki/Q697",
-"https://www.wikidata.org/wiki/Q31026"
 ],
 "verified": true
 },
@@ -2930,8 +2896,8 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "عاصمة الكونغو هي برازافيل.",
-"en": "The capital of Republic of the Congo is Brazzaville."
+"ar": "عاصمة جمهورية الكونغو هي برازافيل.",
+"en": "The capital of the Republic of the Congo is Brazzaville."
 },
 "answer": true,
 "source": [
@@ -2947,7 +2913,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "عاصمة الكونغو الديمقراطية هي كينشاسا.",
+"ar": "عاصمة جمهورية الكونغو الديمقراطية هي كينشاسا.",
 "en": "The capital of DR Congo is Kinshasa."
 },
 "answer": true,
@@ -2971,23 +2937,6 @@
 "source": [
 "https://www.wikidata.org/wiki/Q977",
 "https://www.wikidata.org/wiki/Q3604"
-],
-"verified": true
-},
-{
-"id": "geo-tf-Q983",
-"type": "truefalse",
-"category": "geography",
-"difficulty": 3,
-"age": "all",
-"question": {
-"ar": "عاصمة غينيا الاستوائية هي سيوداد دي لا باز.",
-"en": "The capital of Equatorial Guinea is Ciudad de la Paz."
-},
-"answer": true,
-"source": [
-"https://www.wikidata.org/wiki/Q983",
-"https://www.wikidata.org/wiki/Q1140136"
 ],
 "verified": true
 },
