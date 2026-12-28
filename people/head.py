@@ -65,7 +65,7 @@ def soften(V,ce,n,lam=.5):
     return V
 def warp(P,p,ce,r0):
     """softly stylised: round open eyes, a larger head on a slimmer neck and shoulders"""
-    s=p.get("eye",1.18); ku,kd=p.get("lids",(2.25,1.55)); W=P.copy()
+    s=p.get("eye",1.14); ku,kd=p.get("lids",(1.72,1.40)); W=P.copy()
     for sx in (1,-1):
         q=(P-ce*[sx,1,1]); rho=np.linalg.norm(q,axis=1)+1e-9; w=1-smooth(1.15*r0,3.1*r0,rho); w*=q[:,2]>-.6*r0; el=np.arcsin(np.clip(q[:,1]/rho,-1,1)); az=np.arctan2(q[:,0],q[:,2]); k=np.where(el>0,ku,kd)-1
         el2=el+w*k*el*np.exp(-(el/.85)**2); r2=rho*(1+(s-1)*w); N=np.stack([np.cos(el2)*np.sin(az),np.sin(el2),np.cos(el2)*np.cos(az)],1)*r2[:,None]; W+=(N-q)*(w>0)[:,None]
@@ -78,7 +78,7 @@ def build(p,exprs=("calm",)):
         U=N.copy()
         for n,w in EXPR[e].items(): add(U,n,w)
         O[e]=warp(sym(U),p,ce,r)
-    c2=warp(ce[None],p,ce,r)[0]; k=p.get("headsize",1.16); return O,dict(c=c2,r=(r-.007)*p.get("eye",1.18)*k),N
+    c2=warp(ce[None],p,ce,r)[0]; k=p.get("headsize",1.16); return O,dict(c=c2,r=(r-.007)*p.get("eye",1.14)*k),N
 STUDY=dict(eye_inner_width=30.3,eye_outer_width=96.0,nasion_to_subnasale=54.1,subnasale_to_chin=65.0) # KAU, Jeddah 2015: 168 Saudi adults, mean values
 MAN=dict(age=1.,male=1.,weight=-.1,goal=dict(STUDY,nose_width=36.9,mouth_width=53.),face={"nose/nose-hump-incr":.25,"chin/chin-prominent-incr":.15,"cheek/~cheek-volume-incr":.45,"head/head-fat-incr":.25,"mouth/mouth-upperlip-volume-incr":.35,"mouth/mouth-lowerlip-volume-incr":.35,"eyebrows/eyebrows-trans-up":.35,"nose/nose-volume-incr":.2})
 if __name__=="__main__":

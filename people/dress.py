@@ -13,11 +13,11 @@ def cut(V,Q,dist,axis,sgn):
 class Ring:
     """the agal's plane: front a little higher than the back, as in the photographs"""
     def __init__(s,P,e,p):
-        s.top=P[:,1].max(); hat=P[(P[:,1]>e["c"][1]+.5)]; s.cz=(hat[:,2].min()+hat[:,2].max())/2; s.y0=e["c"][1]+p.get("agal_y",.86); s.t=p.get("agal_tilt",.13)
+        s.top=P[:,1].max(); hat=P[(P[:,1]>e["c"][1]+.5)]; s.cz=(hat[:,2].min()+hat[:,2].max())/2; s.y0=e["c"][1]+p.get("agal_y",.97); s.t=p.get("agal_tilt",.13)
     def h(s,P): return P[:,1]-(s.y0+s.t*(P[:,2]-s.cz))
 def taqiyah(P,Q,N,r,off=.03):
     low=r.h(P)+.33+.10*np.clip(-(P[:,2]-r.cz),0,2); W,f,u,o=cut(P+N*off,Q,low,1,1); W[o,1]-=low[o]; m=-np.ones(len(P),int); m[u]=np.arange(len(u)); return W[u],m[f]
-def agal(f,r,c=.092,seg=220,base=.118,col="#0E0D0D"):
+def agal(f,r,c=.098,seg=220,base=.10,col="#0E0D0D"):
     """two round cords one on the other, lying on the cloth over the cap"""
     m=mat("agal",col,.62,sheen=.12,spec=.3); a=np.linspace(0,2*math.pi,seg,endpoint=False); O=[]
     for k,hh in enumerate((-.92*c,.95*c)):
@@ -36,12 +36,12 @@ def thobe(P,Q,N,m,p):
     """body cloth over the shoulders with a standing collar and a buttoned strip. returns (vertices, faces) for the cloth to lie on"""
     ny=m.gn[1]-p.get("collar_drop",.60); col=p.get("robe","#F4F2EE"); mt=mat("thobe",col,.78,sss=.05,sheen=.2,scale=.05,radius=(1,.9,.8),spec=.2); tilt=-.32
     yy=P[:,1]-tilt*(P[:,2]-.4); low=yy<ny+.30; V,F,u=sub(P+N*(.10-.055*sm(ny-.25,ny+.2,yy))[:,None],Q,low); V=lap(V,F,60); n0=normals(V,F); x,y,z=V.T; ax=np.abs(x)
-    fold=.022*np.sin(ax*7+y*3.2)*sm(.5,1.3,ax)*sm(.1,.8,ny-y)*(z>0)+.018*np.sin(x*9+1.3*y)*sm(.3,1.2,ny-y); V=V+n0*fold[:,None]; o=mesh("thobe",B(V),F,mt); t=o.modifiers.new("t","SOLIDIFY"); t.thickness=.03
+    fold=.040*np.sin(ax*4.6+(ny-y)*6.5+.7*np.sin(ax*3))*sm(.45,1.1,ax)*sm(.05,.6,ny-y+.25*ax)*(.35+.65*(z>0))+.026*np.sin(ax*8-1.7*(ny-y))*sm(.35,1.1,ny-y); V=V+n0*fold[:,None]; o=mesh("thobe",B(V),F,mt); t=o.modifiers.new("t","SOLIDIFY"); t.thickness=.03
     if p.get('plain_robe'): return V,F
-    g,r,cz=neckring(P,ny+.12,tilt=tilt); hh=p.get("collar_h",.36); K=9; gap=.045; W=[]; a=np.concatenate([np.linspace(gap,2*math.pi-gap,150)]); ri=np.interp((a+math.pi)%(2*math.pi)-math.pi,np.r_[g,math.pi],np.r_[r,r[0]]); rows=[]
+    g,r,cz=neckring(P,ny+.12,tilt=tilt); hh=p.get("collar_h",.36); K=9; gap=.004; W=[]; a=np.concatenate([np.linspace(gap,2*math.pi-gap,150)]); ri=np.interp((a+math.pi)%(2*math.pi)-math.pi,np.r_[g,math.pi],np.r_[r,r[0]]); rows=[]
     for s_,off in((0,.085),(1,.045)):
         for j in(range(K) if not s_ else reversed(range(K))):
-            q=j/(K-1); corner=np.clip(1-np.minimum(a-gap,2*math.pi-gap-a)/.16,0,1); H_=ny-.06+q*(hh-.10*corner**2.2); R=ri+off+.015*(1-q); zz=cz+R*np.cos(a); rows.append(np.stack([R*np.sin(a),H_+tilt*(zz-.4),zz],1))
+            q=j/(K-1); corner=np.clip(1-np.minimum(a-gap,2*math.pi-gap-a)/.16,0,1); H_=ny-.06+q*(hh-.025*corner**2.2); R=ri+off+.015*(1-q); zz=cz+R*np.cos(a); rows.append(np.stack([R*np.sin(a),H_+tilt*(zz-.4),zz],1))
     n=len(a); c=mesh("collar",B(np.concatenate(rows)),[(i*n+j,i*n+j+1,(i+1)*n+j+1,(i+1)*n+j) for i in range(len(rows)-1) for j in range(n-1)],mt); s=c.modifiers.new("s","SUBSURF"); s.levels=s.render_levels=1
     front=V[(np.abs(V[:,0])<.05)&(V[:,2]>.2)]; front=front[np.argsort(-front[:,1])]; ys=np.linspace(ny-.10+tilt*(cz+ri[0]-.4),front[:,1].min()+.05,40); zf=np.interp(ys,front[::-1,1],front[::-1,2]); xs=np.linspace(-.085,.085,7); pr=.026*np.array([.0,1,1,1,1,1,.0]); L=np.concatenate([np.stack([xs,np.full(7,y_),z_+pr],1) for y_,z_ in zip(ys,zf)]); mesh("strip",B(L),[(i*7+j,i*7+j+1,(i+1)*7+j+1,(i+1)*7+j) for i in range(39) for j in range(6)],mt)
     bm=mat("button","#F7F5F0",.25,coat=.4)
