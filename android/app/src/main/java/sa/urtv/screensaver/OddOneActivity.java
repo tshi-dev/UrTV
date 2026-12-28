@@ -257,7 +257,7 @@ public class OddOneActivity extends GameActivity {
             for (int seed = 0; seed < 400; seed++) { game = new OddOneGame(java.util.Collections.singletonList(t), 4, 3, 1, false, null, null, () -> 0L, new Random(seed)); while (game.phase == OddOneGame.Phase.DEAL) { game.show(); game.hide(); } if (game.odd == 2 && game.speaker() == 0) break; }   // the first one asks, the third one was given no word
             if (s.step == 0 && !ph) { showHand(names[0], b == 0 ? null : word, S.t("الموضوع: %s", topic)); v.remote(b == 1 ? HowToScene.OK : HowToScene.NONE); return; }
             screen = s.step == 0 ? Screen.SEEN : s.step == 1 ? b == 0 ? Screen.TALK : Screen.HANDS : b == 0 ? Screen.ODD : Screen.SCORE;
-            if (s.step == 0) showIn = b; if (s.step == 1 && b > 0) { showIn = b == 1 ? 1 : b == 2 ? 2 : 4; if (!ph) sel = b == 1 ? 0 : 2; }
+            if (s.step == 0) showIn = b; if (s.step == 1 && b > 0) { showIn = b == 1 ? 1 : b == 2 ? 2 : 4; sel = ph ? 4 : b == 1 ? 0 : 2; }
             if (screen != Screen.SEEN && screen != Screen.TALK) { while (game.phase == OddOneGame.Phase.TALK) game.nextSpeaker(); if (s.step == 2) { game.accuse(2); if (b == 1) { game.afterReveal(); game.showWord(); game.guess(false); for (int i = 0; i < 4; i++) score.add(i, game.gained[i]); } } }
             if (!ph) v.remote(s.step == 1 && b == 2 ? HowToScene.NEXT : s.step == 1 && b == 3 ? HowToScene.OK : HowToScene.NONE); draw();
         } finally { game = g; score = sc; screen = on; names = n; who = w; sel = k; asked = a; }

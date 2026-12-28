@@ -1292,7 +1292,7 @@ public abstract class GameActivity extends Activity {
         }
     }
     /** a player's own colour (the one picked on the phone): the simple look shows it where the full one shows the character */
-    protected final int phoneColour(int seat) { return GameLook.SIDES[phones.room.color(seat) % GameLook.SIDES.length]; }
+    protected final int phoneColour(int seat) { return GameLook.SIDES[(phones != null ? phones.room.color(seat) : seat) % GameLook.SIDES.length]; }
     /** the colour of side `p` in the lists of points: the phone's own, else by its place */
     protected int playerColour(int p) { return GameLook.SIDES[(phones != null && p < phones.room.count() ? phones.room.color(p) : p) % GameLook.SIDES.length]; }
     /** a flat name of the simple look */
