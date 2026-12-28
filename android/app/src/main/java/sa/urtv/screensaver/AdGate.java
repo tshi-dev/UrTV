@@ -68,7 +68,7 @@ final class AdGate {
         try {
             q = app.getContentResolver().query(ASK, null, null, null, null);
             if (q == null) return here(app) ? new Answer(false, false, true) : keep(app, mine, new Answer(true, false, false));
-            if (q.getColumnIndex("takka") < 0 || !q.moveToFirst()) return new Answer(false, false, true);   // an older home app
+            if (q.getColumnIndex("takka") < 0 || !q.moveToFirst()) return keep(app, mine, new Answer(false, false, true));   // an older home app cannot say: closed, also for what asks last()
             return keep(app, mine, new Answer(q.getInt(q.getColumnIndexOrThrow("takka")) == 1, q.getInt(q.getColumnIndexOrThrow("zadhm")) == 1, q.getInt(q.getColumnIndexOrThrow("playing")) != 0));
         } catch (RuntimeException e) {
             return new Answer(false, false, true);

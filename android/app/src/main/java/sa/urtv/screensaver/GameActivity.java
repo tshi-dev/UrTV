@@ -123,12 +123,14 @@ public abstract class GameActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         h.removeCallbacks(loop); h.post(loop); scene.wake(); if (sounds != null) sounds.wake(); if (phones != null) phones.room.shown(true);
         h.removeCallbacks(outAway); if (roomServer() != null) askOutside();   // kids mode or the lock may be on since
+        InternalReceivers.register(this, maskChanged, new android.content.IntentFilter(Prefs.CHANGED));
         guestsHere(); redraw();
         if (getIntent() != null && getIntent().getBooleanExtra("room", false)) { getIntent().removeExtra("room"); phonesPicked(1); boolean same = getIntent().getBooleanExtra("again", false); if (phonesWay() != null) { if (same) restart(phonesWay()); else phonesWay().run(); } }   // another screen of the same game sent the people here to play with the phones
     }
     /** HOME or another app in front: a round is paused, and a secret on the screen goes back behind its pass screen */
     @Override protected void onPause() {
         super.onPause();
+        try { unregisterReceiver(maskChanged); } catch (IllegalArgumentException never) { /* was not registered */ }
         h.removeCallbacks(loop); if (scene != null) scene.rest(); if (sounds != null) sounds.rest(); if (phones != null) phones.room.shown(false);
         if (hand > 1) { hand = 1; handCount = null; }
         if (inPlay() && !pauseCard && hand == 0) openPause();
@@ -926,6 +928,8 @@ public abstract class GameActivity extends Activity {
         homeLine = null; if (homeSeats == null) return false;
         closeFaces(); closeSeats(); namesMode = 0; return true;
     }
+    /** the switch was pressed on a phone, with the list on the screen */
+    private final android.content.BroadcastReceiver maskChanged = new android.content.BroadcastReceiver() { @Override public void onReceive(Context c, android.content.Intent i) { if (guestsHere()) redraw(); } };
     private void closeSeats() { if (homeSeats != null) { homeSeats.close(); homeSeats = null; } }
     /** the name is written: a known one is that person again; a new one chooses a character too */
     private void newPerson() {
