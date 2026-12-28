@@ -101,6 +101,7 @@ check("what they answered is not kept in the game: only «ريموت واحد» 
       and 'asked(c); c.first("phones"); phoneRows(c);' in base)
 check("the photo comes in after the page is there, small, and is let go when nobody sees it (PhotoGround); every other picture is made on one thread that ends with the page", "new PhotoGround(this, PHOTO" in low and "BitmapFactory" not in low and "painter.shutdownNow(); page.removeAllViews(); art.close();" in low)
 check("the focus is asked for again once the page is on the screen", "if (!at.isFocused()) at.post(() -> at.requestFocus());" in low)
+check("the line under the question is on the page", re.search(r"^[^/\n]*TextView u = text\(under[^/\n]*l\.addView\(u, up\);", page, re.M))
 photo = ROOT / "android/app/src/main/assets/play/najran.jpg"
 check("the photo is in the app, light, and has its credit", photo.exists() and photo.stat().st_size < 110_000 and "`play/najran.jpg`" in (ROOT / "docs/PHOTO-CREDITS.md").read_text(encoding="utf-8"))
 cast = re.findall(r'"(\w+)(?:\.[1-6])?"', page[page.index("String[] BIG"):page.index("private static final int OFFER")])

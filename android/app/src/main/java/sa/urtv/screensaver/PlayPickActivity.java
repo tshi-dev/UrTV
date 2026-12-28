@@ -140,8 +140,8 @@ public class PlayPickActivity extends Activity {
 
     private void draw() {
         drawn++; page.removeAllViews(); boxes.clear(); answers.clear();
-        TextView title = text(S.t("وش نلعب؟"), 104, INK, display); if (android.os.Build.VERSION.SDK_INT >= 28) title.setAccessibilityHeading(true);
-        page.addView(title, at(900, 136, 110, 92));
+        String ask = S.t("وش نلعب؟"); TextView title = text(ask, fit(display, ask, 104, 980), INK, display); title.setSingleLine(true); if (android.os.Build.VERSION.SDK_INT >= 28) title.setAccessibilityHeading(true);
+        page.addView(title, at(1000, 136, 110, 92));   // beside it are the two answers
         if (step == OFFER) {
             panel(null, S.t("نختار لكم لعبة؟"), S.t("قولوا كم أنتم، ويطلع لكم اللي يناسبكم. تلقونها آخر الألعاب"));
             row(new String[] {S.t("إيه، خلّوها معنا"), S.t("لا، نختار بأنفسنا")}, 0, i -> { GamePrefs.setPlayBox(this, i == 0); if (i != 0) { finish(); return; } step = evening != null ? GAME : 1; if (step == GAME) offer(false); else draw(); }, null);
@@ -189,7 +189,8 @@ public class PlayPickActivity extends Activity {
         l.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE); l.setContentDescription((over == null ? "" : over + ": ") + big + ". " + under);
         if (over != null) l.addView(text(over, fit(medium, over, 36, w), SOFT, medium));
         TextView b = text(big, fit(display, big, 130, w), INK, display); b.setSingleLine(true); l.addView(b);
-        TextView u = text(under, fit(medium, under, 40, w), DIM, medium); LinearLayout.LayoutParams up = new LinearLayout.LayoutParams(-1, -2); up.topMargin = px(14); l.addView(u, up);
+        // the offer says it in two or three lines
+        TextView u = text(under, step == OFFER ? 38 : fit(medium, under, 40, w), DIM, medium); LinearLayout.LayoutParams up = new LinearLayout.LayoutParams(-1, -2); up.topMargin = px(14); l.addView(u, up);
         FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px(w), -1, Gravity.START); p.setMarginStart(px(70)); f.addView(l, p);
         crowd = new FrameLayout(this); crowd.setLayoutDirection(Dir.layout()); p = new FrameLayout.LayoutParams(px(900), -1, Gravity.END); p.setMarginEnd(px(60)); f.addView(crowd, p);
         crowd.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
