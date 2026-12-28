@@ -234,9 +234,8 @@ final class SchoolScreen {
             line = text(words, 28, regular, SOFT);
             for (TextView t : new TextView[] {title, line}) {
                 t.setGravity(Gravity.CENTER);
-                t.setSingleLine(true);
+                t.setSingleLine(true);   // with the font's own room: without it the dots under the last ي of وينطفي are cut
                 t.setEllipsize(TextUtils.TruncateAt.END);
-                t.setIncludeFontPadding(false);
                 float now = t.getPaint().measureText(t.getText(), 0, t.length());
                 if (now > room) t.setTextSize(TypedValue.COMPLEX_UNIT_PX, t.getTextSize() * Math.max(0.55f, room / now * 0.985f));   // whole words, smaller, before a cut
             }
