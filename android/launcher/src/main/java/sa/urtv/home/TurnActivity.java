@@ -379,7 +379,7 @@ public class TurnActivity extends MiniPage {
         finish();
     }
 
-    private void toast(String s) { android.widget.Toast.makeText(this, s, android.widget.Toast.LENGTH_SHORT).show(); }
+    private void toast(String s) { Say.make(this, s, android.widget.Toast.LENGTH_SHORT).show(); }
 
     // ---------------------------------------------------------------- a box
 

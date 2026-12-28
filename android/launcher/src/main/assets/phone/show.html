@@ -11,8 +11,8 @@
 /* 4.4 «اعرضها على التلفزيون»: the phone's own page for it (/s). Photos are picked, made small here as on «صوري» (drawn again: nothing of the camera is in them), shown and asked about
    once, and then they go up one after the other: the first is on the screen at once. The TV keeps none of them; «خلّها عندنا» puts the one on the screen into the album. The TV's QR opens
    /s#token and pairs as the main page does; a guest let in from the guests' screen may do this and nothing else (PhoneApi.guestPath). */
-:root { --bg:#1e2126; --text:#fffdf6; --dim:#c9c6bd; --go:#fffdf6; --ink:#17150f; --tile:rgba(255,253,246,.07); --bad:#f2c078 }
-:root[data-theme="light"] { --bg:#ecedef; --text:#1b1f1d; --dim:#545a57; --go:#1b1f1d; --ink:#fffdf6; --tile:#fff; --bad:#8a4f00 }
+:root { --bg:#1e2126; --text:#fffdf6; --dim:#c9c6bd; --go:#fffdf6; --ink:#17150f; --tile:rgba(255,253,246,.07); --bad:#f2c078; --acc:#d6af6b }
+:root[data-theme="light"] { --bg:#ecedef; --text:#1b1f1d; --dim:#545a57; --go:#1b1f1d; --ink:#fffdf6; --tile:#fff; --bad:#8a4f00; --acc:#8d6220 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 @font-face{font-family:'Thmanyah';font-weight:400;font-display:swap;src:url(/fonts/Thmanyah-Regular.woff2) format("woff2")}
 @font-face{font-family:'Thmanyah';font-weight:500;font-display:swap;src:url(/fonts/Thmanyah-Medium.woff2) format("woff2")}
@@ -26,7 +26,7 @@ button.b{min-height:60px;border-radius:20px;background:var(--tile);color:var(--t
 button:disabled{opacity:.55}
 .two{display:flex;gap:12px;margin:14px 0}.two button{flex:1;min-width:0}
 input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
-input[type=file]:focus-visible+label,button:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+input[type=file]:focus-visible+label,button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 input[type=text]{display:block;width:100%;min-height:56px;margin-top:6px;padding:0 16px;font:inherit;color:var(--text);background:var(--tile);border:0;border-radius:18px}
 input[type=text]:focus{outline:0;background:var(--go);color:var(--ink)}
 canvas{display:block;width:100%;height:100%;object-fit:cover}

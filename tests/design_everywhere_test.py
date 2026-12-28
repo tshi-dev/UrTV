@@ -42,7 +42,7 @@ own = {
     "BlackScreenActivity": "the black screen is black", "DoorActivity": "a door with no page of its own", "LookPanelActivity": "over the living home: its own glass",
     "WatchTimeActivity": "the sheet of the watch time over the home or the app in front: its own glass (approved pictures, 24 Dec)",
     "TakkaActivity": "Takka's page (approved)", "ZadhmActivity": "Zadhm's page (approved)", "SupportActivity": "the support page: its own photo and light (approved 27 Dec)", "GameActivity": "the games", "QuizActivity": "the games", "QuizGamesActivity": "the games",
-    "GamePacksActivity": "the games", "ChoiceActivity": "the games", "PickActivity": "the games",
+    "GamePacksActivity": "the games", "ChoiceActivity": "the games", "PickActivity": "the games", "PlayPickActivity": "the games: what shall we play, over the family's photo (approved pictures)",
 }
 bare = []
 for p, s in java.items():
