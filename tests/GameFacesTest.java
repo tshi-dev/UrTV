@@ -14,7 +14,7 @@ public final class GameFacesTest {
     public static void main(String[] a) {
         boolean same = true;
         for (int n = 1; n <= 10; n++) for (int each = 1; each <= 3; each++) {
-            if (n * each > 28) continue;
+            if (n * each > 36) continue;
             int[][] v = GamePeople.cast(null, n, each), w = GamePeople.cast(slots(), n, each);
             for (int i = 0; i < n; i++) for (int k = 0; k < each; k++) same &= v[i][k] == GamePeople.seat(i * each + k) && w[i][k] == v[i][k];
         }
@@ -32,7 +32,7 @@ public final class GameFacesTest {
         check("R-927: ... and without a choice the table is as before", Arrays.equals(t, new int[] {0, GamePeople.bot(0), GamePeople.bot(1), GamePeople.bot(2)}));
         boolean reach = true; Set<Integer> seen = new HashSet<>(); java.util.ArrayDeque<Integer> q = new java.util.ArrayDeque<>(); q.add(0); seen.add(0);
         while (!q.isEmpty()) { int at = q.poll(); for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) { int to = GamePeople.step(at, d[0], d[1]); reach &= to >= 0 && to < GamePeople.IDS.length; if (seen.add(to)) q.add(to); } }
-        check("R-927: the arrows reach all 32 and never leave the page", reach && seen.size() == GamePeople.IDS.length && GamePeople.step(7, 1, 0) == 7 && GamePeople.step(8, -1, 0) == 8 && GamePeople.step(24, 0, 1) == 24);
+        check("R-927: the arrows reach all 40 and never leave the page", reach && seen.size() == GamePeople.IDS.length && GamePeople.step(7, 1, 0) == 7 && GamePeople.step(8, -1, 0) == 8 && GamePeople.step(32, 0, 1) == 32);
         System.exit(failed == 0 ? 0 : 1);
     }
 }

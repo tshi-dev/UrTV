@@ -1464,10 +1464,9 @@ public abstract class GameActivity extends Activity {
             int p = order[i], rank = s.rank(p); boolean first = rank == 1 && best >= 0; float y = top + i * step; int words = first ? GameLook.WORD : GameLook.WHITE;
             FrameLayout row = new FrameLayout(this); row.setLayoutDirection(Dir.layout()); row.setBackground(round(first ? GameLook.GOLD : GameLook.soft(GameLook.WORD, 0x66), Math.min(26, h * .3f)));
             TextView rk = centered(num(rank), size, words, true); row.addView(rk, new FrameLayout.LayoutParams(px(84), -1, Gravity.START));
-            android.graphics.Bitmap face = full ? scene.art().person(who[p], first && !calm ? GamePeople.WON : GamePeople.CALM, px(h * 1.1f)) : null;
             FrameLayout.LayoutParams fp = new FrameLayout.LayoutParams(px(h * 1.2f), px(full ? h : h * .5f), Gravity.START | Gravity.CENTER_VERTICAL); fp.setMarginStart(px(84));
-            if (face != null) { android.widget.ImageView v = new android.widget.ImageView(this); v.setImageBitmap(face); v.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER); row.addView(v, fp); }
-            else if (!full) { View c = new View(this); c.setBackground(round(playerColour(p), 12)); fp.width = px(h * .5f); fp.setMarginStart(px(96)); row.addView(c, fp); }
+            if (full) { android.widget.ImageView v = new android.widget.ImageView(this); scene.fill(v, who[p], first && !calm ? GamePeople.WON : GamePeople.CALM, px(h * 1.1f)); v.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER); row.addView(v, fp); }
+            else { View c = new View(this); c.setBackground(round(playerColour(p), 12)); fp.width = px(h * .5f); fp.setMarginStart(px(96)); row.addView(c, fp); }
             TextView nm = text(clip(names[p], size, w - 560), size, words, true); nm.setSingleLine(true); nm.setGravity(Gravity.CENTER_VERTICAL);
             FrameLayout.LayoutParams np = new FrameLayout.LayoutParams(px(w - 540), -1, Gravity.START); np.setMarginStart(px(100 + h * 1.2f)); row.addView(nm, np);
             if (withLast && s.last[p] > 0) { TextView d = centered("+" + num(s.last[p]), size * .8f, first ? GameLook.WORD : GameLook.LAMP, false); d.setTextDirection(View.TEXT_DIRECTION_LTR); FrameLayout.LayoutParams dp = new FrameLayout.LayoutParams(px(150), -1, Gravity.END); dp.setMarginEnd(px(190)); row.addView(d, dp); }
@@ -1578,7 +1577,7 @@ public abstract class GameActivity extends Activity {
     /** a player's face inside a row, `x` from its start edge; their colour in the simple look */
     protected final void face(FrameLayout row, int look, char mood, int colour, float x, float h) {
         boolean full = scene.on(); float w = full ? h * 1.06f : 50; View v;
-        if (full) { android.widget.ImageView i = new android.widget.ImageView(this); i.setImageBitmap(scene.art().person(look, mood, px(h))); i.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER); v = i; } else { v = new View(this); v.setBackground(round(colour, 12)); }
+        if (full) { android.widget.ImageView i = new android.widget.ImageView(this); scene.fill(i, look, mood, px(h)); i.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER); v = i; } else { v = new View(this); v.setBackground(round(colour, 12)); }
         FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px(w), px(full ? h : 50), Gravity.START | Gravity.CENTER_VERTICAL); p.setMarginStart(px(x)); row.addView(v, p);
     }
     /** the characters of `n` sides: with phones (`seats`) each side's own; else the one it chose beside its name and the list's (GamePeople.cast, inSide) */

@@ -1,0 +1,460 @@
+{
+ "saad": {
+  "m": "nhs",
+  "s": "#D69B74",
+  "from": {
+   "n": "d7233790f551",
+   "h": "7968c1aabe04",
+   "s": "8cbf4f61cfb8"
+  },
+  "t": {
+   "h": "#D99A74",
+   "s": "#D99A74"
+  },
+  "u": "h"
+ },
+ "noura": {
+  "m": "n",
+  "s": "#E5B18A",
+  "from": {
+   "n": "d35c46fffd19"
+  }
+ },
+ "majed": {
+  "m": "n",
+  "s": "#C98A62",
+  "from": {
+   "n": "5aacc92122b5"
+  }
+ },
+ "reem": {
+  "m": "nhtsw",
+  "s": "#C98A5C",
+  "standin": 1,
+  "from": {
+   "n": "c8d79390a080",
+   "h": "3a84de05828b",
+   "t": "64213680ca05",
+   "s": "750eb4b465fe",
+   "w": "03919e72ea1e"
+  }
+ },
+ "fahd": {
+  "m": "n",
+  "s": "#E6B28B",
+  "from": {
+   "n": "f16b4ff342b3"
+  }
+ },
+ "lama": {
+  "m": "nhtsw",
+  "s": "#EDC09B",
+  "standin": 1,
+  "from": {
+   "n": "2fcdbc20799c",
+   "h": "edad5aad0c45",
+   "t": "4ffc2b3a0473",
+   "s": "361fca69defc",
+   "w": "e2421b422fae"
+  }
+ },
+ "jad": {
+  "m": "nhtsw",
+  "s": "#C68F66",
+  "standin": 1,
+  "from": {
+   "n": "5909df3489f0",
+   "h": "4fc533c6a3d4",
+   "t": "23e05227b176",
+   "s": "b7640932a2ce",
+   "w": "109968652154"
+  }
+ },
+ "jaddah": {
+  "m": "nhtsw",
+  "s": "#D9A67E",
+  "standin": 1,
+  "from": {
+   "n": "5ea254c3923f",
+   "h": "29f2e0e8dd0b",
+   "t": "baa13450ad4d",
+   "s": "a2b8db28c721",
+   "w": "5e05dff768d3"
+  }
+ },
+ "haya": {
+  "m": "nhtsw",
+  "s": "#E2AE86",
+  "standin": 1,
+  "from": {
+   "n": "f8176b79d215",
+   "h": "6e5caf7fd5a4",
+   "t": "18dc601e1f9e",
+   "s": "55bd93e4257d",
+   "w": "2078d0cab0d7"
+  }
+ },
+ "sultan": {
+  "m": "nhtsw",
+  "s": "#C98F62",
+  "standin": 1,
+  "from": {
+   "n": "725ebaf5f6c1",
+   "h": "63cb1325e347",
+   "t": "578059a2b0a8",
+   "s": "e190c2dddce8",
+   "w": "03d370cb39e9"
+  }
+ },
+ "aboudi": {
+  "m": "nhtsw",
+  "s": "#E3AF84",
+  "standin": 1,
+  "from": {
+   "n": "fa3c991dc0b1",
+   "h": "6ad83c6c6fc6",
+   "t": "ebbfc04b1172",
+   "s": "2936109c7ffa",
+   "w": "2a41052b59ca"
+  }
+ },
+ "lulwa": {
+  "m": "nhtsw",
+  "s": "#F0C6A2",
+  "standin": 1,
+  "from": {
+   "n": "ab445449e133",
+   "h": "3ddf4766119b",
+   "t": "238ab020c56d",
+   "s": "2972562e6d8c",
+   "w": "cf1bc9e584a7"
+  }
+ },
+ "turki": {
+  "m": "n",
+  "s": "#DB9D75",
+  "from": {
+   "n": "6970a090dc5e"
+  }
+ },
+ "shouq": {
+  "m": "nhtsw",
+  "s": "#E9B78E",
+  "standin": 1,
+  "from": {
+   "n": "becc841ed171",
+   "h": "d82fe41fa57a",
+   "t": "bc78a18cc0d8",
+   "s": "c2bb5876130d",
+   "w": "cc90af20e328"
+  }
+ },
+ "khalid": {
+  "m": "nhtsw",
+  "s": "#8E5A3A",
+  "standin": 1,
+  "from": {
+   "n": "0dfe9da50bc8",
+   "h": "cd771f4a1519",
+   "t": "ae43353f67f1",
+   "s": "18cf43487f17",
+   "w": "39d8b22eac3e"
+  }
+ },
+ "joud": {
+  "m": "nhtsw",
+  "s": "#D8A075",
+  "standin": 1,
+  "from": {
+   "n": "11733f8041b8",
+   "h": "63c786f7cb4c",
+   "t": "6dce6341f3f9",
+   "s": "50f16b422284",
+   "w": "dac423ce869e"
+  }
+ },
+ "muhandis": {
+  "m": "nhtsw",
+  "s": "#B87447",
+  "standin": 1,
+  "from": {
+   "n": "139b4115e97d",
+   "h": "d790240338aa",
+   "t": "e3769313ddbf",
+   "s": "64cf87922af3",
+   "w": "d509a2f8919a"
+  },
+  "u": "nhtsw"
+ },
+ "fannan": {
+  "m": "nhtsw",
+  "s": "#C98656",
+  "standin": 1,
+  "from": {
+   "n": "6a974b11ce1e",
+   "h": "b44ea97586bb",
+   "t": "966aa0683eb1",
+   "s": "92bf7b3263fa",
+   "w": "6aecd704f020"
+  },
+  "u": "nhtsw"
+ },
+ "chef": {
+  "m": "nhtsw",
+  "s": "#3A2A1E",
+  "standin": 1,
+  "from": {
+   "n": "f935b054859b",
+   "h": "fc115f9560ca",
+   "t": "9a0c06fee156",
+   "s": "5cc3e922926d",
+   "w": "fde865f89253"
+  },
+  "u": "nhtsw",
+  "t": {
+   "h": "#D79A6B",
+   "t": "#D79A6B",
+   "w": "#D79A6B"
+  }
+ },
+ "doctor": {
+  "m": "nhtsw",
+  "s": "#B38968",
+  "standin": 1,
+  "from": {
+   "n": "a4f053137a5a",
+   "h": "e86b168f2d6a",
+   "t": "b9daa29b382f",
+   "s": "9869852a113f",
+   "w": "b0260d232507"
+  },
+  "u": "nhtsw",
+  "t": {
+   "h": "#E4B691",
+   "w": "#E4B691"
+  }
+ },
+ "captain": {
+  "m": "nhtsw",
+  "s": "#CF935F",
+  "standin": 1,
+  "from": {
+   "n": "349b3fb1b240",
+   "h": "3a3f4098333d",
+   "t": "2f932dea285b",
+   "s": "639ce35172e5",
+   "w": "0e76069809dc"
+  },
+  "u": "nhtsw"
+ },
+ "itfai": {
+  "m": "nhtsw",
+  "s": "#BA754A",
+  "standin": 1,
+  "from": {
+   "n": "666b0bc920d1",
+   "h": "82cda9418c41",
+   "t": "c3510cd0a482",
+   "s": "813965f104c7",
+   "w": "a1204c3df5ac"
+  },
+  "u": "nhtsw"
+ },
+ "sayyad": {
+  "m": "nhtsw",
+  "s": "#9A6240",
+  "standin": 1,
+  "from": {
+   "n": "72973be59b86",
+   "h": "3bb706e34cd3",
+   "t": "2e1326a08967",
+   "s": "86c6b9412002",
+   "w": "597d42c2f925"
+  },
+  "u": "nhtsw"
+ },
+ "mikaniki": {
+  "m": "nhtsw",
+  "s": "#C48355",
+  "standin": 1,
+  "from": {
+   "n": "63a1d92050fc",
+   "h": "85da8e039168",
+   "t": "221bd7daaff9",
+   "s": "70bda56fb681",
+   "w": "8c03ea92b2ff"
+  },
+  "u": "nhtsw"
+ },
+ "hakam": {
+  "m": "nhtsw",
+  "s": "#D9A071",
+  "standin": 1,
+  "from": {
+   "n": "0ae9e8875bed",
+   "h": "be2019e1b652",
+   "t": "acb2b1d1574f",
+   "s": "cb4e9290b366",
+   "w": "8835acc604f8"
+  },
+  "u": "nhtsw"
+ },
+ "mandoob": {
+  "m": "nhtsw",
+  "s": "#AA6A42",
+  "standin": 1,
+  "from": {
+   "n": "d6847c4496df",
+   "h": "9f56088f5f8a",
+   "t": "6410df66fec1",
+   "s": "c3a018225936",
+   "w": "005662f093f4"
+  },
+  "u": "nhtsw",
+  "t": {
+   "h": "#AA6B42",
+   "t": "#AA6B42",
+   "w": "#AA6B42"
+  }
+ },
+ "muallima": {
+  "m": "nhtsw",
+  "s": "#E2AE86",
+  "standin": 1,
+  "from": {
+   "n": "10f729be8243",
+   "h": "216bcdea417c",
+   "t": "6c9e1b110229",
+   "s": "28247037ab5a",
+   "w": "5bc57b393d74"
+  },
+  "u": "nhtsw"
+ },
+ "raida": {
+  "m": "nhtsw",
+  "s": "#D8A075",
+  "standin": 1,
+  "from": {
+   "n": "d9e62ee0594a",
+   "h": "ac3adbd2fab3",
+   "t": "806391bc855b",
+   "s": "af3bd0a74b4a",
+   "w": "6e5c9fad8225"
+  }
+ },
+ "nasser": {
+  "m": "n",
+  "s": "#E4AD86",
+  "from": {
+   "n": "3580e8ed36b0"
+  }
+ },
+ "maryam": {
+  "m": "nhtsw",
+  "s": "#DDA67C",
+  "standin": 1,
+  "from": {
+   "n": "8a82ef31150f",
+   "h": "ad03a75bf306",
+   "t": "8bcdc8f176a2",
+   "s": "932b609dc0de",
+   "w": "f479458f99c2"
+  }
+ },
+ "hamza": {
+  "m": "n",
+  "s": "#E5B593",
+  "from": {
+   "n": "8a59d63b68ed"
+  }
+ },
+ "salma": {
+  "m": "n",
+  "s": "#D4946C",
+  "from": {
+   "n": "9e4c5aba7dc8"
+  }
+ },
+ "saeed": {
+  "m": "n",
+  "s": "#A56B4D",
+  "from": {
+   "n": "62b8df0543da"
+  }
+ },
+ "nouf": {
+  "m": "n",
+  "s": "#B67552",
+  "from": {
+   "n": "f88e0c9d8366"
+  }
+ },
+ "yousef": {
+  "m": "nhtsw",
+  "s": "#DBA47B",
+  "standin": 1,
+  "from": {
+   "n": "6dc62c3568c3",
+   "h": "45b4678ef63a",
+   "t": "951490f4b070",
+   "s": "8e9ae9f16d3a",
+   "w": "8048104b0aad"
+  }
+ },
+ "sara": {
+  "m": "nhtsw",
+  "s": "#E6B48C",
+  "standin": 1,
+  "from": {
+   "n": "730757480eea",
+   "h": "22f9a35f31da",
+   "t": "d8cfe10633f8",
+   "s": "094a8e57840c",
+   "w": "3afc584e7a8e"
+  }
+ },
+ "saqr": {
+  "m": "nhtsw",
+  "standin": 1,
+  "from": {
+   "n": "8135d09bb652",
+   "h": "f1139080e5a5",
+   "t": "d697a32d4b56",
+   "s": "d762561149b2",
+   "w": "f2f859cd11ad"
+  }
+ },
+ "jamal": {
+  "m": "nhtsw",
+  "standin": 1,
+  "from": {
+   "n": "ae1bad0f904b",
+   "h": "a2387bf4e693",
+   "t": "7a62f9fc3d4b",
+   "s": "7969d91cee80",
+   "w": "7c8213e17e4b"
+  }
+ },
+ "qattu": {
+  "m": "nhtsw",
+  "standin": 1,
+  "from": {
+   "n": "a4d2d1db7f2e",
+   "h": "0cec34d492de",
+   "t": "c1cddf1835f1",
+   "s": "7efd6600876c",
+   "w": "82782780d071"
+  }
+ },
+ "computer": {
+  "m": "nhtsw",
+  "standin": 1,
+  "from": {
+   "n": "a7fed983b0c0",
+   "h": "27e9f53b3827",
+   "t": "08abb1439fd4",
+   "s": "43968eb8c2ad",
+   "w": "c15dfd6642f1"
+  }
+ }
+}

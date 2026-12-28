@@ -289,10 +289,10 @@ public class NumbersActivity extends Activity {
     private void faces(HomePeople.Person p) {
         heading(S.t("اختر شخصيتك"), p.name); back = this::edit; int n = GamePeople.IDS.length, now = GamePeople.index(p.look); View first = null;
         for (int i = 0; i < n; i++) {
-            final int k = i; AdKit.Box b = plain(new AdKit.Box(this)); float x = 110 + i % 8 * 214, y = 300 + i / 8 * 178; b.setFocusable(true); b.setClickable(true); b.setBackground(ground(i == now ? CHOSEN : GLASS, 28));
+            final int k = i; AdKit.Box b = plain(new AdKit.Box(this)); float x = 110 + i % 8 * 214, y = 300 + i / 8 * 146; b.setFocusable(true); b.setClickable(true); b.setBackground(ground(i == now ? CHOSEN : GLASS, 28));
             b.setOnFocusChangeListener((v, on) -> v.setBackground(ground(on ? WHITE : k == now ? CHOSEN : GLASS, 28)));
             b.setOnClickListener(v -> { HomeStore.change(this, h -> { h.look(p.id, GamePeople.id(GamePeople.look(k, k == now ? GamePeople.tone(p.look) : 0))); return null; }); HomeStore.seats(this); pages(ME); });
-            body.put(b, x, y, 198, 162); face(body, GamePeople.IDS[i], GamePeople.CALM, 140, x + 29, y + 12); if (i == now || first == null) first = b;
+            body.put(b, x, y, 198, 134); face(body, GamePeople.IDS[i], GamePeople.CALM, 122, x + 38, y + 12); if (i == now || first == null) first = b;
         }
         focus(first);
     }

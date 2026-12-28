@@ -33,6 +33,18 @@ final class GameScene {
         ctx = c; this.root = root; this.scale = scale; this.on = on; this.moves = moves; this.rtl = rtl; art = new GameArt(c, display, low);
     }
     GameArt art() { return art; }
+
+    /** the characters' own painter: a picture is read and cut there, never on the screen's thread; one that is there already is shown at once. A test may set `painter` to one that runs at once. */
+    static java.util.concurrent.Executor painter; private java.util.concurrent.ExecutorService own; private boolean closed;
+    void fill(ImageView v, int who, char look, int w) {
+        Bitmap b = art.personKept(who, look, w); if (b != null) { v.setTag(null); v.setImageBitmap(b); return; }
+        Object turn = new Object(); v.setTag(turn); java.util.concurrent.Executor with = painter;
+        if (with == null) { if (closed) return; if (own == null) own = java.util.concurrent.Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "game-people"); t.setPriority(Thread.NORM_PRIORITY - 1); t.setDaemon(true); return t; }); with = own; }
+        with.execute(() -> { Bitmap made = art.person(who, look, w); if (made == null) return; Runnable show = () -> { if (!closed && v.getTag() == turn && !made.isRecycled()) v.setImageBitmap(made); }; if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) show.run(); else main.post(show); });
+    }
+    private final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
+    /** a view for a character, filled when its picture is there */
+    private ImageView man(int who, char look, int w) { ImageView v = picture(null); fill(v, who, look, w); return v; }
     /** true: the full look; false: the simple one */
     boolean on() { return on; }
     /** «طريقة اللعب» shows a screen of the game in a box of its own, drawn as in the simple look: no people outside the game. Undone right after (GameActivity.howtoDraw). */
@@ -66,14 +78,13 @@ final class GameScene {
         View v = new View(ctx); v.setBackground(d); v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); return v;
     }
     private ImageView picture(Bitmap b) {
-        ImageView v = new ImageView(ctx); v.setImageBitmap(b); v.setScaleType(ImageView.ScaleType.FIT_XY);
+        ImageView v = new ImageView(ctx); if (b != null) v.setImageBitmap(b); v.setScaleType(ImageView.ScaleType.FIT_XY);
         v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); v.setFocusable(false); return v;
     }
     /** a character with its shoulders at y + 222/200 of `w`; `move`: it stands, breathes, or jumps for its turn. Null in the simple look. */
     View man(int who, char look, float x, float y, float w, int move) {
         if (!on) return null;
-        Bitmap b = art.person(who, look, px(w)); if (b == null) return null;
-        ImageView v = picture(b); float k = w / 200;
+        ImageView v = man(who, look, px(w)); float k = w / 200;
         root.addView(v, box(GameArt.BOX_W * k, GameArt.BOX_H * k, x + GameArt.BOX_X * k, y));
         if (move != STILL) sway(v, move, who);
         return v;
@@ -81,8 +92,7 @@ final class GameScene {
     /** the same, sitting behind something whose edge is at `edge`: the drawing ends there, also while the character moves; the box to take away when the screen changes */
     View manBehind(int who, char look, float x, float y, float w, float edge, int move) {
         if (!on) return null;
-        Bitmap b = art.person(who, look, px(w)); if (b == null) return null;
-        ImageView v = picture(b); float k = w / 200, over = 40;   // room above for a jump
+        ImageView v = man(who, look, px(w)); float k = w / 200, over = 40;   // room above for a jump
         FrameLayout f = new FrameLayout(ctx); f.setClipChildren(true); f.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px(GameArt.BOX_W * k), px(GameArt.BOX_H * k), Gravity.LEFT | Gravity.TOP); p.topMargin = px(over); p.bottomMargin = -px(GameArt.BOX_H * k);
         f.addView(v, p); root.addView(f, box(GameArt.BOX_W * k, edge - y + over, x + GameArt.BOX_X * k, y - over));
@@ -92,8 +102,7 @@ final class GameScene {
     /** the same inside a card, its middle at `mid` from the card's left edge and its shoulders a little under `foot`, where the card cuts it; it stands still */
     void manIn(FrameLayout card, int who, char look, float mid, float foot, float w) {
         if (!on) return;
-        Bitmap b = art.person(who, look, px(w)); if (b == null) return;
-        float k = w / 200; FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px(GameArt.BOX_W * k), px(GameArt.BOX_H * k), Gravity.LEFT | Gravity.TOP); p.leftMargin = px(mid - GameArt.BOX_W * k / 2); p.topMargin = px(foot + 12) - p.height; card.addView(picture(b), p);
+        float k = w / 200; FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px(GameArt.BOX_W * k), px(GameArt.BOX_H * k), Gravity.LEFT | Gravity.TOP); p.leftMargin = px(mid - GameArt.BOX_W * k / 2); p.topMargin = px(foot + 12) - p.height; card.addView(man(who, look, px(w)), p);
     }
     /** a cushion c0 to c3 or the empty seat, `uw` x `uh` units */
     View piece(String name, float uw, float uh, float x, float y, float w) {
@@ -133,5 +142,5 @@ final class GameScene {
     void wake() { resting = false; }
     int moving() { return running.size(); }
     /** the screen is closed: its bitmaps go */
-    void close() { stop(); place = null; placeKey = ""; art.close(); }
+    void close() { closed = true; if (own != null) own.shutdownNow(); stop(); place = null; placeKey = ""; art.close(); }
 }

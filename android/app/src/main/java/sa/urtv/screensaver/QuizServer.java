@@ -19,12 +19,12 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * «الأسرع»: the game-only server (no Android: tested on a plain JVM). It is not the remote-control pairing and has no route that does anything outside the game:
- * GET /&lt;code&gt; the phone page, GET /howto.js, GET /f/&lt;font&gt;.woff2, GET /api/state, POST /api/join, /api/answer, /api/leave. It answers only addresses of the local network
+ * GET /&lt;code&gt; the phone page, GET /howto.js, GET /f/&lt;font&gt;.woff2, GET /p/&lt;a character's picture&gt;.webp, GET /api/state, POST /api/join, /api/answer, /api/leave. It answers only addresses of the local network
  * (private, link-local or loopback), takes bodies of 1 KB at most, closes every connection after one answer and keeps nothing on disk.
  */
 final class QuizServer {
     /** where the page and the fonts come from (the app's assets; a test fakes it) */
-    interface Assets { byte[] page(); byte[] font(String name); /** the moving «طريقة اللعب» of the phones (PhoneHowTo), or null */ default byte[] howto() { return null; } }
+    interface Assets { byte[] page(); byte[] font(String name); /** the moving «طريقة اللعب» of the phones (PhoneHowTo), or null */ default byte[] howto() { return null; } /** a character's picture (assets/art/people), or null */ default byte[] picture(String name) { return null; } }
 
     private final PhoneRoom room; private final Assets assets; private final boolean lanOnly;
     private ServerSocket socket; private ThreadPoolExecutor pool; private volatile boolean running;
@@ -181,6 +181,11 @@ final class QuizServer {
             if (f == null) reply(c, 404, "text/plain", "x".getBytes()); else reply(c, 200, "font/woff2", f);
             return;
         }
+        if (get && path.startsWith("/p/")) {
+            String n = path.substring(3); byte[] f = n.matches("(small/)?[a-z]{1,20}(-[a-z])?(\\.m)?\\.webp") ? assets.picture(n) : null;
+            if (f == null) reply(c, 404, "text/plain", "x".getBytes()); else reply(c, 200, "image/webp", f);
+            return;
+        }
         String j = api(get, path, get ? query : body, () -> wrongCode(ip));
         if (j != null) { json(c, j); return; }
         if (get && path.matches("/[0-9]{4}")) { wrongCode(ip); reply(c, 404, "text/html; charset=utf-8", WRONG_CODE.getBytes(StandardCharsets.UTF_8)); return; }   // an old or wrong room code
@@ -245,7 +250,7 @@ final class QuizServer {
     private void reply(Socket c, int code, String type, byte[] body) throws IOException {
         String reason = code == 200 ? "OK" : code == 404 ? "Not Found" : code == 400 ? "Bad Request" : code == 405 ? "Method Not Allowed" : code == 413 ? "Payload Too Large" : code == 403 ? "Forbidden" : code == 429 ? "Too Many Requests" : "Error";
         String h = "HTTP/1.1 " + code + " " + reason + "\r\nContent-Type: " + type + "\r\nContent-Length: " + body.length
-            + (code == 429 ? "\r\nRetry-After: 60" : "") + "\r\nCache-Control: no-store\r\nConnection: close\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\nReferrer-Policy: no-referrer\r\n"
+            + (code == 429 ? "\r\nRetry-After: 60" : "") + "\r\nCache-Control: " + (type.equals("image/webp") ? "private, max-age=604800" : "no-store") + "\r\nConnection: close\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\nReferrer-Policy: no-referrer\r\n"
             + (type.startsWith("text/html") ? "Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'\r\n" : "")
             + "\r\n";
         OutputStream o = c.getOutputStream();

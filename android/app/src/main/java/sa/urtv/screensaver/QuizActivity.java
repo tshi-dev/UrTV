@@ -234,6 +234,7 @@ public class QuizActivity extends GameActivity {
             @Override public byte[] page() { return PhoneHowTo.mark(GamePeople.page(asset(app, "quiz/play.html"), asset(app, "art/people.json"), HomeStore.json(app), GamePrefs.simple(app), ""), "quiz"); }
             @Override public byte[] howto() { return PhonePlay.howto(app, "quiz", words); }
             @Override public byte[] font(String n) { return asset(app, "fonts/" + n + ".woff2"); }
+    @Override public byte[] picture(String n) { return asset(app, "art/people/" + n); }
         }, true);
         try {
             int port = server.start(lan);

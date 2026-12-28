@@ -170,49 +170,48 @@ var HOME = ROOM.h && ROOM.h.length != null ? ROOM.h : null, HK = 'urtv.home', as
 var app = document.getElementById('app'), net = document.getElementById('net');
 var st = null, busy = false, joinErr = '', fails = 0, confirming = false, sent = {}, shown = '', timer = 0, inflight = false;
 
-/* ---- the drawings: the same steps the TV draws (assets/art/people.json), as SVG. Every pattern and gradient gets its own id, so two pictures on one page never share one. */
+/* the woven band and a few signs are SVG; the characters are pictures (man) */
 var NSVG = 'http://www.w3.org/2000/svg', uid = 0;
 function sv(tag, attrs, kids) { var e = document.createElementNS(NSVG, tag); for (var k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]); (kids || []).forEach(function (c) { if (c) e.appendChild(c); }); return e; }
-/* «saad.3» is saad in the third skin tone; `s` and `k` of a character are its own skin and the colours that change with it, tone by tone */
+/* «saad.3» is saad in the third skin tone; `s` is a character's own skin, none for an animal and the computer */
 function base(id) { return String(id || '').split('.')[0]; }
-function toned(id, t) { var p = person(id); return base(id) + (t > 0 && p && p.k ? '.' + t : ''); }
+function toned(id, t) { var p = person(id); return base(id) + (t > 0 && p && p.s ? '.' + t : ''); }
 function person(id) { if (!CAST) return null; id = base(id); for (var i = 0; i < CAST.people.length; i++) if (CAST.people[i].id === id) return CAST.people[i]; return null; }
-function hex(c) { return c.length > 7 ? [c.slice(0, 7), parseInt(c.slice(7), 16) / 255] : [c, null]; }
-function paintOf(v, defs) {
-  if (typeof v === 'string') return hex(v);
-  var id = 'g' + (++uid), m = 'matrix(' + v.m.join(' ') + ')';
-  if (v.g) {
-    var a = v.v, stops = v.s.map(function (x) { var c = hex(x[1]); return sv('stop', { offset: x[0], 'stop-color': c[0], 'stop-opacity': c[1] }); });
-    defs.appendChild(sv(v.g === 'l' ? 'linearGradient' : 'radialGradient', v.g === 'l' ? { id: id, gradientUnits: 'userSpaceOnUse', x1: a[0], y1: a[1], x2: a[2], y2: a[3], gradientTransform: m } : { id: id, gradientUnits: 'userSpaceOnUse', cx: a[0], cy: a[1], r: a[2], gradientTransform: m }, stops));
-    return ['url(#' + id + ')', null];
-  }
-  var name = v.p, op = null, st = /^stars(\d+)$/.exec(name); if (st) { op = st[1] / 100; name = 'stars'; }
-  var w = CAST.pat[name]; if (!w) return ['none', null];
-  var pat = sv('pattern', { id: id, width: w.size, height: w.size, patternUnits: 'userSpaceOnUse', patternTransform: m + ' rotate(' + w.turn + ')' });
-  w.o.forEach(function (o) { pat.appendChild(step(o, defs)); }); defs.appendChild(pat);
-  return ['url(#' + id + ')', op];
+/* a character with a face (n h t s w), `w` pixels wide, from the TV's own pictures (docs/GAMES-LOOK.md): the head in a small place, head and chest in a large one. A quiet shape stands there
+   until the picture has come, also for somebody this page does not know. Only what is seen is asked for, two at a time: the TV serves four lines to a phone. Null in the simple look. */
+var PICS = {}, todo = [], going = 0, eye = window.IntersectionObserver ? new IntersectionObserver(function (l) { l.forEach(function (x) { if (x.isIntersecting) { eye.unobserve(x.target); x.target.fill(); } }); }, { rootMargin: '160px' }) : null;
+function pic(name, then) {
+  var p = PICS[name]; if (!p) { p = PICS[name] = { u: (CAST.at || '/p/') + name + '.webp?v=' + CAST.v, to: [], n: 0 }; todo.push(p); }
+  if (p.i || p.no) then(p.i); else p.to.push(then); pull();
 }
-function step(o, defs) {
-  var a = { d: o.d, fill: 'none' }, p;
-  if (o.f) { p = paintOf(o.f, defs); a.fill = p[0]; a['fill-opacity'] = p[1]; }
-  if (o.s) { p = paintOf(o.s, defs); a.stroke = p[0]; a['stroke-opacity'] = p[1]; a['stroke-width'] = o.w; if (o.c) a['stroke-linecap'] = 'round'; if (o.j) a['stroke-linejoin'] = 'round'; if (o.k) a['stroke-dasharray'] = o.k.join(' '); }
-  return sv('path', a);
+function pull() {
+  if (going > 1 || !todo.length) return; var p = todo.shift(), i = new Image(); going++;
+  function end(ok) { going--; if (ok) p.i = i; else if (++p.n < 4) { setTimeout(function () { todo.push(p); pull(); }, 700 * p.n); return pull(); } else p.no = 1; p.to.splice(0).forEach(function (f) { f(p.i); }); pull(); }
+  i.onload = end; i.onerror = function () { end(); }; i.src = p.u; pull();
 }
-/* a character with a face (n h t s w), `w` pixels wide; nothing in the simple look or for an id this page does not know */
 function man(id, face, w) {
-  var p = simple ? null : person(id); if (!p) return null;
-  var defs = sv('defs', {}), g = [], tn = +String(id).split('.')[1] || 0, own = p.k && p.k[tn] ? p.k[0] : [], at = p.k && p.k[tn];
-  function tint(c) { var i = typeof c === 'string' ? own.indexOf(c) : -1; return i < 0 ? c : at[i]; }
-  p.sil.forEach(function (x) { g.push(sv('path', { d: x[0], fill: '#FFFDF7', stroke: '#FFFDF7', 'stroke-width': x[1], 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })); });
-  (p.e[face] || p.e.n).forEach(function (i) { var o = p.o[i], c = o; if (tn && own.length) { c = {}; for (var k in o) c[k] = o[k]; c.f = tint(o.f); c.s = tint(o.s); } g.push(step(c, defs)); });
-  var e = sv('svg', { 'class': 'man', viewBox: '-10 -8 220 230', 'aria-hidden': 'true', 'data-p': id }, [defs].concat(g)); if (w) e.style.width = w + 'px';
-  return e;
+  if (simple || !CAST || !id) return null;
+  var p = person(id), c = h('canvas', 'man', null, { 'aria-hidden': 'true', 'data-p': id }), g = c.getContext('2d'), W = c.width = Math.round((w || 110) * Math.min(3, window.devicePixelRatio || 1)), T = c.height = Math.round(W * 23 / 22), tone = CAST.tones[String(id).split('.')[1] - 1];
+  if (w) c.style.width = w + 'px';
+  g.fillStyle = 'rgba(255,255,255,.22)'; g.arc(W / 2, T * .4, W * .23, 0, 7); g.fill(); g.beginPath(); g.arc(W / 2, T * 1.1, W * .43, Math.PI, 0); g.fill(); if (!p) return c;
+  var m = p.m.indexOf(face) < 0 ? 'n' : face, big = (w || 110) > 130 || (p.u || '').indexOf(m) >= 0, r = CAST.cuts[big ? 'b' : 's'], f = p.id + (m === 'n' ? '' : '-' + m), own = p.t && p.t[m] || p.s;
+  if (!big && m === 'n') { f = 'small/' + f; r = [0, 0, 1, 1]; }
+  function put(t, i) { t.clearRect(0, 0, W, T); t.imageSmoothingQuality = 'high'; t.drawImage(i, r[0] * i.width, r[1] * i.height, r[2] * i.width, r[3] * i.height, 0, 0, W, T); return t.getImageData(0, 0, W, T); }
+  c.fill = function () { pic(f, function (i) {
+    if (i && own && tone) pic(f + '.m', function (k) {
+      var a = put(g, i), D = a.data, o = h('canvas'), M, j, u, v, x, y; if (k) { o.width = W; o.height = T; M = put(o.getContext('2d'), k).data;
+      for (u = 0; u < 3; u++) for (x = parseInt(own.substr(1 + 2 * u, 2), 16), y = parseInt(tone.substr(1 + 2 * u, 2), 16), j = u; j < D.length; j += 4) if (M[j] > 8) { v = D[j]; D[j] = v + ((v <= x || y <= x ? v * y / x : y + (v - x) * (255 - y) / (255 - x)) - v) * M[j] / 255; }
+      g.putImageData(a, 0, 0); } c.setAttribute('data-on', f); });
+    else if (i) { put(g, i); c.setAttribute('data-on', f); }
+  }); };
+  if (eye && !(PICS[f] || 0).i) eye.observe(c); else c.fill();
+  return c;
 }
 function sadu() {
   if (simple) return null;
   if (!CAST) return h('div', 'sadu');
   var defs = sv('defs', {}), w = CAST.pat.sadu, id = 'g' + (++uid), pat = sv('pattern', { id: id, width: w.size, height: w.size, patternUnits: 'userSpaceOnUse', patternTransform: 'scale(' + 26 / w.size + ')' });
-  w.o.forEach(function (o) { pat.appendChild(step(o, defs)); }); defs.appendChild(pat);
+  w.o.forEach(function (o) { pat.appendChild(sv('path', { d: o.d, fill: o.f })); }); defs.appendChild(pat);
   return sv('svg', { 'class': 'sadu', 'aria-hidden': 'true' }, [defs, sv('rect', { width: '100%', height: 26, fill: 'url(#' + id + ')' })]);
 }
 var PIP = [[], [[50, 50]], [[26, 26], [74, 74]], [[26, 26], [50, 50], [74, 74]], [[26, 26], [74, 26], [26, 74], [74, 74]], [[26, 26], [74, 26], [50, 50], [26, 74], [74, 74]], [[26, 24], [74, 24], [26, 50], [74, 50], [26, 76], [74, 76]]];
@@ -294,7 +293,7 @@ function joinScreen() {
     var show = function (f) { big.textContent = ''; big.appendChild(man(toned(prof.p, prof.s), f, 150)); };
     /* the skin: the character's own first (with a star), then light to dark; the animals and the computer have none */
     var skins = function () {
-      var p = person(prof.p); tones.textContent = ''; tones.style.display = p && p.k && CAST.tones ? '' : 'none'; if (!p || !p.k || !CAST.tones) return;
+      var p = person(prof.p); tones.textContent = ''; tones.style.display = p && p.s ? '' : 'none'; if (!p || !p.s) return;
       [p.s].concat(CAST.tones).forEach(function (c, i) { var b = h('button', 'tn', i ? null : h('span', 'ink', '★'), { type: 'button', role: 'radio', 'aria-checked': String(i === prof.s), 'aria-label': i ? S.tone + ' ' + D(i) : S.toneOwn, 'data-v': i }); b.style.background = c; tones.appendChild(b); }); inks();
     };
     skins(); radios(tones, '.tn', function (v) { prof.s = +v; show('h'); });

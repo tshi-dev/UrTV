@@ -3,14 +3,14 @@ package sa.urtv.screensaver;
 import java.nio.charset.StandardCharsets;
 
 /**
- * The 32 characters of the family games (docs/GAMES-LOOK.md), the part with no Android in it: the ids in their fixed order, who is free, and the phone page with the
+ * The 40 characters of the family games (docs/GAMES-LOOK.md), the part with no Android in it: the ids in their fixed order, who is free, and the phone page with the
  * drawings put inside. The drawings themselves are assets/art/people.json, written from games/art/people.js; tests/game_people_test.py keeps the ids the same in all.
  */
 final class GamePeople {
     private GamePeople() {}
 
     /** for ever: a phone keeps its own id for the next game. A new person goes before the falcon: the three animals and the computer stay last, in this order. */
-    static final String[] IDS = {"saad", "noura", "majed", "reem", "fahd", "lama", "jad", "jaddah", "haya", "sultan", "aboudi", "lulwa", "turki", "shouq", "khalid", "joud", "muhandis", "fannan", "chef", "doctor", "captain", "itfai", "sayyad", "mikaniki", "hakam", "mandoob", "muallima", "raida", "saqr", "jamal", "qattu", "computer"};
+    static final String[] IDS = {"saad", "noura", "majed", "reem", "fahd", "lama", "jad", "jaddah", "haya", "sultan", "aboudi", "lulwa", "turki", "shouq", "khalid", "joud", "muhandis", "fannan", "chef", "doctor", "captain", "itfai", "sayyad", "mikaniki", "hakam", "mandoob", "muallima", "raida", "nasser", "maryam", "hamza", "salma", "saeed", "nouf", "yousef", "sara", "saqr", "jamal", "qattu", "computer"};
     /** the one that plays when the TV plays: a person only gets it by choosing it */
     static final int COMPUTER = IDS.length - 1;
     /** the faces: calm, won, thinking, lost, a wink */
@@ -31,7 +31,7 @@ final class GamePeople {
     /** how a sentence speaks of a character: 1 he, 2 she, 0 an animal, the computer or nobody */
     static int gender(String id) {
         int i = index(id); if (i < 0 || i >= COMPUTER - 3) return 0;
-        return java.util.Arrays.asList("noura", "reem", "lama", "jaddah", "haya", "lulwa", "shouq", "joud", "muallima", "raida").contains(IDS[i]) ? 2 : 1;
+        return java.util.Arrays.asList("noura", "reem", "lama", "jaddah", "haya", "lulwa", "shouq", "joud", "muallima", "raida", "maryam", "salma", "nouf", "sara").contains(IDS[i]) ? 2 : 1;
     }
     /** the place of an id, -1 for anything else (an older phone, no choice, another word) */
     static int index(String id) { if (tone(id) > 0) id = id.substring(0, id.length() - 2); if (id != null) for (int i = 0; i < IDS.length; i++) if (IDS[i].equals(id)) return i; return -1; }
