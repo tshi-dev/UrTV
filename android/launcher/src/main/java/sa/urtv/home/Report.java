@@ -22,7 +22,11 @@ public final class Report {
 
     public static final String TITLE = S.n("أرسل تقرير");
     public static final String HOW = S.n("امسح الرمز بكاميرا الجوال، واكتب المشكلة بكلماتك في الصفحة اللي تفتح. وما يوصلنا شي إلا إذا ضغطت أرسل.");
-    public static final String WHAT = S.n("وش في التقرير:");
+    public static final String WHAT = S.n("وش في التقرير؟");
+    public static final String CHOICES = S.n("رجوع للاختيارات");
+    /** the two ways, one line each: a report comes to us, GitHub is for what others can help with */
+    public static final String OURS = S.n("بلاغك يوصل لخدمتنا، وما يحتاج حساب.");
+    public static final String OPEN = S.n("عندك فكرة أو عطل يقدر غيرك يساعد فيه؟ مكانه GitHub، في صفحة tshi-dev/UrTV.");
     public static final String BACK = S.n("رجوع للإعدادات");
 
     /** The report's lines: the apps' versions, the TV's Android and its WebView. */

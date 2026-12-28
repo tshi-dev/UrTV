@@ -109,9 +109,9 @@ check("the phone page starts in the soft dark (#1e2126, #eef0f2) and keeps the p
 subs = [f for f in PHONE.glob("*.html") if not f.name.startswith("index")]
 check("the phone sub-pages: the soft dark at the root, light only with data-theme=\"light\"",
       all(":root:not([data-theme=\"dark\"])" not in text(f) and "--bg:#1e2126" in text(f) and ':root[data-theme="light"]' in text(f) for f in subs), [f.name for f in subs])
-check("the party games' page and the share page: the games have their own dark ground whatever the phone is set to (docs/GAMES-LOOK.md); the share page is dark unless light is asked for",
+check("the party games' page and the share page: the games have their own dark ground whatever the phone is set to (docs/GAMES-LOOK.md); the share page the website's (tools/door.mjs there)",
       all("data-theme" not in text(ROOT / f"assets/quiz/{n}.html") for n in ("game", "play")) and "body.nx{color:#fff;background:#101A3A}" in text(ROOT / "assets/quiz/game.html") and "body{background:#101A3A;" in text(ROOT / "assets/quiz/play.html")
-      and ':root:not([data-theme="light"]) { --bg: #1e2126;' in text(ROOT / "docs/share/index.html"))
+      and "background:#0d1120;color:#fff" in text(ROOT / "docs/share/index.html"))
 os_follow = [str(p.relative_to(ROOT)) for p in list(PHONE.glob("*.html")) + [ROOT / "assets/quiz/game.html", ROOT / "assets/quiz/play.html", ROOT / "docs/share/index.html"]
              if "prefers-color-scheme" in text(p)]
 check("no page of ours follows the phone's own dark mode (the phone pages, the party games, the share page)", not os_follow, os_follow)
