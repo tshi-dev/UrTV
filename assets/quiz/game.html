@@ -40,7 +40,7 @@ button{cursor:pointer;border:0;background:none;text-align:inherit;touch-action:m
 /* the games' own look (docs/GAMES-LOOK.md): the joining, the hand of dominoes, the word under the finger, who asks whom, the vote with faces. `sm` on <html> is the TV's simple look: colours and words only. */
 body.nx{color:#fff;background:#101A3A}
 /* your turn: the whole page is lit */
-body.b-mine,body.b-mine .lnk,body.b-mine .dim{color:#16140F}.b-mine .big1+.big{font-size:52px}.b-mine .msg,.b-mine .go2.g{background:#16140F;color:#fff}
+body.b-mine,body.b-mine .lnk,body.b-mine .dim,body.b-mine .sml{color:#16140F}.b-mine .big1+.big{font-size:52px}.b-mine .msg,.b-mine .go2.g{background:#16140F;color:#fff}
 /* one edge colour (look(): page, bars, theme-color); the soft light stays inside it */
 html:not(.sm) body:before{content:"";position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;background:linear-gradient(var(--g))}
 .nx .scr{padding-bottom:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
