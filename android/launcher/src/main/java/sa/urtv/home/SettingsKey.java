@@ -7,7 +7,7 @@ package sa.urtv.home;
  * the app in front does; this says what it does with it:
  *
  * - any other key: PASS, at once, before anything is looked at or remembered (the service logs nothing about it);
- * - our home is in front: PASS, the home's own key path (RemoteKeys) answers it (a short press the TV's settings, a long one OUR settings);
+ * - our home's own screen is in front ({@link #homeScreen}: not another page of ours): PASS, the home's own key path (RemoteKeys) answers it (a short press the TV's settings, a long one OUR settings);
  * - the TV's stock home is enabled (a TV that kept it, or a later «receiver mode»): PASS, the stock receiver answers the key as the TV meant;
  * - otherwise the press (DOWN, first, not a repeat) opens the TV's settings ({@link #TV_SETTINGS_ACTIONS}); its repeats and release are
  *   consumed, so the app in front never gets half a key.
@@ -73,6 +73,18 @@ final class SettingsKey {
     /** a Settings press that opened the TV's settings, until its release */
     private boolean holding;
     private int heldCode;
+
+    /**
+     * #87: whether the window in front is the home's own screen (MainActivity), the only one of ours that answers the remote's buttons. «كل التطبيقات», the matches, the markets
+     * or the player have nothing for them, so there a button is ours to answer as over any other app. {@code ours}: a window of our home's package; {@code cls}: its class;
+     * {@code oursBefore}, {@code screenBefore}: the answers for the window before it (a dialog or a menu is as the page under it).
+     */
+    static boolean homeScreen(boolean ours, String cls, String home, boolean oursBefore, boolean screenBefore) {
+        if (!ours) return false;
+        if (cls != null && cls.equals(home + ".MainActivity")) return true;
+        if (cls != null && cls.endsWith("Activity")) return false;
+        return !oursBefore || screenBefore;
+    }
 
     static boolean isSettingsKey(int keyCode) {
         return keyCode == KEYCODE_SETTINGS || keyCode == KEYCODE_NOTIFICATION || keyCode == KEYCODE_TCL_SETTINGS;

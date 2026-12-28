@@ -30,7 +30,7 @@ check("version mismatch: the taught line travels beside KEY_APPS' line, never in
       and "b == null ? null : b.getString(ExtrasWords.TAUGHT_ALL, b.getString(ExtrasWords.TAUGHT))" in svc and "{ return KeyApps.line(keyApps(c)); }" in dock)
 check("the add-on reads the kept ones when it starts and asks again when the home is updated", "        keepExtras();\n        watchChanges();\n        watchIme();\n        watchLog(" in svc and "        filterKeys();\n        askChoices();\n    }" in svc and "main.postDelayed(ExtrasA11yService.this::askChoices, REARM_MS);" in svc)
 check("the filter: only for a taught button or while one is being taught, at most a few seconds, off by itself",
-      "TaughtKeys.filterWanted(KeyButton.taughtAllowed(), lowRam, front, !taught.isEmpty(), teaching())" in svc and re.search(r"TEACH_MS = 12_000", svc) and "s.main.postDelayed(s::filterKeys, TEACH_MS + 50)" in svc)
+      "TaughtKeys.filterWanted(KeyButton.taughtAllowed(), lowRam, homeFront, !taught.isEmpty(), teaching())" in svc and re.search(r"TEACH_MS = 12_000", svc) and "s.main.postDelayed(s::filterKeys, TEACH_MS + 50)" in svc)
 check("the person's «key-filter off» wins", "!(KeyButton.taughtAllowed() && keyFilter(c))" in svc and "!keyFilter(c)) return false" in svc)
 check("R-630: teaching and «works over apps» follow what the filter follows now, and the page says «not now», not that the TV has no such button",
       "return mayFilter() && KeyFilterRule.now(awake, pointer, firmwareKeys);" in svc and "if (!s.keysNow()) return false;" in svc.split("static boolean keysOver(")[1][:300] and "ExtrasWords.KEYS_LATER, ExtrasA11yService.keysLater(" in prov
