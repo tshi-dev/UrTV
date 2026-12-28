@@ -65,7 +65,7 @@ html:not(.sm) .big1 .man{-webkit-mask-image:linear-gradient(#000 86%,transparent
 .pc span{position:absolute;left:0;right:0;bottom:0;background:rgba(23,20,15,.8);font-size:16px;font-weight:700;line-height:1.3;padding:1px 2px 5px;white-space:nowrap}
 .hm{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));grid-gap:12px;width:100%}.hp{min-height:148px;padding:10px 4px 14px;border-radius:28px;background:rgba(23,20,15,.5);color:#fff;font-size:22px;font-weight:700;line-height:1.3;text-align:center;overflow-wrap:anywhere}.hp .man{width:92px;margin:0 auto}.sm .hp{min-height:84px}.sm .hp,.hp:active,.nx .hp:focus-visible,.hp:focus-visible{outline:0;background:#FBF8F1;color:#16140F}
 .pc[aria-checked="true"],.cl[aria-checked="true"]{box-shadow:0 0 0 5px #fff}.pc[disabled]{opacity:.3}
-.tones{display:flex;flex-wrap:wrap;justify-content:center;margin:9px -3px 0!important}.tn{width:44px;height:44px;margin:3px;border-radius:50%;border:2px solid rgba(255,255,255,.55);color:rgba(23,20,15,.72);font-size:17px;line-height:40px;padding:0;text-align:center;touch-action:manipulation}.tn[aria-checked="true"]{border-color:#16140F;box-shadow:0 0 0 4px #fff}
+.tones{display:flex;flex-wrap:wrap;justify-content:center;margin:9px -3px 0!important}.tn{width:44px;height:44px;margin:3px;border-radius:50%;border:2px solid rgba(255,255,255,.55);color:rgba(23,20,15,.72);padding:0}.tn:first-child:before{content:"";display:block;width:16px;height:16px;margin:12px;background:currentColor;clip-path:polygon(50% 0,62% 36%,100% 36%,69% 58%,81% 95%,50% 72%,19% 95%,31% 58%,0 36%,38% 36%)}.tn[aria-checked="true"]{border-color:#16140F;box-shadow:0 0 0 4px #fff}
 .cols{display:grid;grid-template-columns:repeat(4,1fr);grid-gap:14px;width:100%}.cl{height:84px;border-radius:24px;display:flex;align-items:center;justify-content:center}.cl svg{width:46px;height:42px;display:none}.cl[aria-checked="true"] svg{display:block}
 .oops{color:#16140F;background:#FFD15C;border-radius:16px;font-weight:700;font-size:20px;padding:8px 16px 10px;text-align:center;width:100%}.oops:empty{display:none}
 .stick{position:-webkit-sticky;position:sticky;bottom:0;width:100%;padding:12px 0 14px;padding-bottom:calc(14px + env(safe-area-inset-bottom));z-index:2}html:not(.sm) .stick:before{content:"";position:absolute;left:calc(-22px - env(safe-area-inset-left,0px));right:calc(-22px - env(safe-area-inset-right,0px));top:-10px;bottom:-30px;background:linear-gradient(transparent,#101A3A 34%);z-index:-1}
@@ -295,7 +295,7 @@ function joinScreen() {
     /* the skin: the character's own first (with a star), then light to dark; the animals and the computer have none */
     var skins = function () {
       var p = person(prof.p); tones.textContent = ''; tones.style.display = p && p.s ? '' : 'none'; if (!p || !p.s) return;
-      [p.s].concat(CAST.tones).forEach(function (c, i) { var b = h('button', 'tn', i ? null : h('span', 'ink', '★'), { type: 'button', role: 'radio', 'aria-checked': String(i === prof.s), 'aria-label': i ? S.tone + ' ' + D(i) : S.toneOwn, 'data-v': i }); b.style.background = c; tones.appendChild(b); }); inks();
+      [p.s].concat(CAST.tones).forEach(function (c, i) { var b = h('button', 'tn', null, { type: 'button', role: 'radio', 'aria-checked': String(i === prof.s), 'aria-label': i ? S.tone + ' ' + D(i) : S.toneOwn, 'data-v': i }); b.style.background = c; tones.appendChild(b); });
     };
     skins(); radios(tones, '.tn', function (v) { prof.s = +v; show('h'); });
     box = h('div', 'cast', CAST.people.map(function (p) {

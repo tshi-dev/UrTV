@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { playSite } from './play_site.mjs';
+import { drawn } from './people_files.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..'), app = join(root, 'android/app/src/main/java');
 const RELAY = process.env.RELAY || join(root, '../website/relay');
 if (!existsSync(join(RELAY, 'play-page/play.html'))) { console.log('SKIP the play page: no relay folder (it lives with the website)'); process.exit(0); }
@@ -44,7 +45,7 @@ try {
   check('the page finds the game and asks for a name, in the phone\'s own language', await at(a, 'join') && await at(b, 'join') && await a.pg.evaluate(() => document.documentElement.lang) === 'ar' && await b.pg.evaluate(() => document.documentElement.lang) === 'en');
   check('no people of the home on it, no way to them', !(await a.pg.$('.hp')) && await a.pg.evaluate(() => !('h' in URTV_ROOM.room)));
   check('the photo is behind, and nothing is wider than the phone', await a.pg.evaluate(() => getComputedStyle(document.body, '::before').backgroundImage.includes('p-dusk-p.webp')) && await fits(a) && await fits(b));
-  await shot(a, 'join-ar'); await shot(b, 'join-en');
+  check('the characters on the screen have their pictures, from the site\'s own folder', await a.pg.waitForFunction(drawn, null, { timeout: 10000 }).then(() => true, () => false) && site.asked.some(u => u.startsWith('/play-people/small/'))); await shot(a, 'join-ar'); await shot(b, 'join-en');
   check('two names come in', await enter(a, 'سارة', 'reem') && await enter(b, 'Omar', 'fahd') && (await tv.ask('count')) === 'COUNT 2'); await shot(a, 'lobby-ar');
   tv.say('start'); tv.say('secret 0 وردة'); tv.say('wait 1 انتظر');
   check('a secret goes to its own phone alone', await at(a, 'card-secret') && await at(b, 'card-wait') && (await a.pg.textContent('.secret')) === 'وردة' && !(await b.pg.textContent('#app')).includes('وردة')); await shot(a, 'secret-ar');
@@ -72,7 +73,7 @@ try {
 
   tv.say('close'); check('the TV leaves the game: the phone is told the room is closed', await at(back, 'closed')); await shot(back, 'closed-ar');
   await back.pg.reload(); check('…and the page loaded after it says that the room is not there', await at(back, 'gone', 20000));
-  check('only the page\'s own files were asked for, and the key was never sent to the site', !site.asked.some(u => u.includes(K)) && site.asked.every(u => /^\/(play|play-(link|quiz|game)\.(js|css)|play\.(js|css)|play-people\.json|fonts\/[\w-]+\.ttf|img\/p-dusk-p\.webp|r\/[0-9a-f]{32}\/ph|favicon\.(ico|png)|still\.js|logo\.svg)$/.test(u)), [...new Set(site.asked)].join(' '));
+  check('only the page\'s own files were asked for, and the key was never sent to the site', !site.asked.some(u => u.includes(K)) && site.asked.every(u => /^\/(play|play-(link|quiz|game)\.(js|css)|play\.(js|css)|play-people\.json|play-people\/(small\/)?[a-z]+(-[a-z])?(\.m)?\.webp\?v=\w+|fonts\/[\w-]+\.ttf|img\/p-dusk-p\.webp|r\/[0-9a-f]{32}\/ph|favicon\.(ico|png)|still\.js|logo\.svg)$/.test(u)), [...new Set(site.asked)].join(' '));
   check('no script error, nothing refused by the page\'s own rules', errs.length === 0, errs);
 } catch (e) { check('the whole way', false, String(e.stack)); }
 finally { await browser.close(); tv.kill(); relay.kill(); site.close(); }

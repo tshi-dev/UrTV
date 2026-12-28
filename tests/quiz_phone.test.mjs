@@ -4,7 +4,7 @@
 //   NODE_PATH=$(npm root -g) node tests/quiz_phone.test.mjs        (or from a checkout that has node_modules)
 import { chromium } from 'playwright';
 import { person, drawn } from './people_files.mjs';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -61,6 +61,7 @@ async function open({ lang = 'ar', theme = 'light', width = 360, height = 740, r
       if (u.pathname === '/api/leave') return json({ ok: true });
       if (u.pathname === '/api/state') return server.fail ? r.abort('failed') : json(server.live() || { ok: false, e: 'token' });
     }
+    const f = /^\/f\/([\w-]+\.woff2)$/.exec(u.pathname), at = f && [path.join(ROOT, 'assets/fonts', f[1]), path.join(ROOT, '../urtv-fonts/web', f[1])].find(existsSync); if (at) return r.fulfill({ contentType: 'font/woff2', body: readFileSync(at) });
     if (u.pathname.startsWith('/p/')) { const man = person(u.pathname); server.men.push(u.pathname.slice(3)); return man ? r.fulfill({ contentType: 'image/webp', body: man }) : r.fulfill({ status: 404, body: '' }); }
     if (/^\/\d{4}\/?$/.test(u.pathname)) return r.fulfill({ contentType: 'text/html; charset=utf-8', body: page });
     return r.fulfill({ status: 404, body: '' });
@@ -72,6 +73,14 @@ async function open({ lang = 'ar', theme = 'light', width = 360, height = 740, r
   await p.goto(ORIGIN + url + qs);
   return { p, ctx, server, errors };
 }
+// the texts on the page that the phone drew with a font of its own (only where the TV's font files are: they are not in the repository)
+const OURS = [path.join(ROOT, 'assets/fonts'), path.join(ROOT, '../urtv-fonts/web')].some(d => existsSync(path.join(d, 'Thmanyah-Regular.woff2')));
+const foreign = async p => {
+  await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300); const c = await p.context().newCDPSession(p), out = []; await c.send('DOM.enable'); await c.send('CSS.enable');
+  const { root } = await c.send('DOM.getDocument'), { nodeIds } = await c.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: 'body *' });
+  for (const nodeId of nodeIds) for (const f of (await c.send('CSS.getPlatformFontsForNode', { nodeId }).catch(() => ({ fonts: [] }))).fonts) if (!f.isCustomFont) out.push(f.familyName + ' ' + f.glyphCount);
+  await c.detach(); return out;
+};
 const at = (p, name, t = 5000) => p.waitForFunction(n => document.getElementById('app').getAttribute('data-s') === n, name, { timeout: t });
 const txt = p => p.evaluate(() => document.body.innerText);
 
@@ -447,6 +456,7 @@ for (const lang of ['ar', 'en']) await run('characters ' + lang, async () => {
   const n = JSON.parse(PEOPLE).people.length;
   check(tag + 'all of them, each a big target, and no colour squares', await p.evaluate(n => { const c = [...document.querySelectorAll('.pc')]; return c.length === n && !document.querySelector('.swb') && c.every(b => { const r = b.getBoundingClientRect(); return r.width >= 80 && r.height >= 100; }); }, n));
   let a = await audit(p); check(tag + 'join audit', !a.length, a.join('; '));
+  if (OURS) { const x = await foreign(p); check(tag + 'every letter and sign is in our own fonts, none in the phone\'s', !x.length, x.join()); }
   check(tag + 'the join button is under the thumb', await p.evaluate(() => { const r = document.querySelector('#go').getBoundingClientRect(); return r.bottom <= innerHeight && r.top > innerHeight * 0.7; }));
   check(tag + 'the characters on the screen have their pictures', await p.waitForFunction(drawn, null, { timeout: 8000 }).then(() => true, () => false));
   await p.waitForTimeout(300); const first = server.men.slice();
@@ -467,7 +477,7 @@ for (const lang of ['ar', 'en']) await run('characters ' + lang, async () => {
   server.set('lobby', { me }); await p.click('#go'); await at(p, 'lobby');
   const face = () => p.evaluate(() => document.querySelectorAll('.man').length);
   check(tag + 'the room shows my character', await face() === 1); a = await audit(p); check(tag + 'room audit', !a.length, a.join('; '));
-  const step = async (name, ph, extra, want) => { server.set(ph, { me, ...extra }); await at(p, want || ph); if (extra.rv && !extra.rv.ok) await p.waitForSelector('.hero.w'); const a = await audit(p); check(tag + name + ' audit', !a.length, a.join('; ')); };
+  const step = async (name, ph, extra, want) => { server.set(ph, { me, ...extra }); await at(p, want || ph); if (extra.rv && !extra.rv.ok) await p.waitForSelector('.hero.w'); const a = await audit(p); check(tag + name + ' audit', !a.length, a.join('; ')); if (OURS) { const x = await foreign(p); check(tag + name + ': our own fonts', !x.length, x.join()); } };
   await step('question', 'question', { q: X.q });
   check(tag + 'the four answers are in the lower half and big', await p.evaluate(() => [...document.querySelectorAll('.stamp')].every(e => { const r = e.getBoundingClientRect(); return r.height >= 110 && r.top > innerHeight * 0.35 && r.bottom <= innerHeight; })));
   const rv = { c: 2, pick: 2, ok: true, p: 820, cnt: [1, 1, 3, 1], r: 2, d: 1, st: 3, f: { n: 'سعد', k: 1, p: 'saad', me: false } };
@@ -483,7 +493,7 @@ for (const lang of ['ar', 'en']) await run('characters ' + lang, async () => {
 });
 if (process.env.SHOTS) for (const [lang, sm, w, hh] of [['ar', 0, 390, 844], ['en', 0, 390, 844], ['ar', 1, 390, 844], ['ar', 0, 320, 568]]) {
   const { p, ctx, server } = await open({ lang, page: FULL(sm), width: w, height: hh }), X = STR[lang], me = { n: lang === 'ar' ? 'ريم' : 'Reem', k: 3, p: 'reem', s: 0, r: 0, of: 6, left: false };
-  const snap = n => p.screenshot({ path: `${process.env.SHOTS}/quiz-${lang}${sm ? '-sm' : ''}-${w}-${n}.png` });
+  const snap = async n => (await p.evaluate(() => document.fonts.ready), await p.waitForTimeout(250), p).screenshot({ path: `${process.env.SHOTS}/quiz-${lang}${sm ? '-sm' : ''}-${w}-${n}.png` });
   await at(p, 'join'); await p.fill('#nm', me.n); await snap(1); server.set('lobby', { me, sm }); await p.click('#go'); await at(p, 'lobby'); await snap(2);
   server.set('question', { me, sm, q: X.q }); await at(p, 'question'); await snap(3); await p.click('.stamp >> nth=2'); await at(p, 'locked'); await snap(4);
   const rv = { c: 2, pick: 2, ok: true, p: 820, cnt: [1, 1, 3, 1], r: 2, d: 1, st: 3, f: { n: lang === 'ar' ? 'سعد' : 'Saad', k: 1, p: 'saad', me: false } };

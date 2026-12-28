@@ -40,7 +40,7 @@ html:not(.sm) .big1 .man{-webkit-mask-image:linear-gradient(#000 86%,transparent
 .pc span{position:absolute;left:0;right:0;bottom:0;background:rgba(23,20,15,.8);font-size:18px;font-weight:700;line-height:1.3;padding:1px 0 5px;white-space:nowrap}
 .hm{display:grid;grid-template-columns:1fr 1fr;grid-gap:12px;width:100%}.hp{min-height:148px;padding:10px 4px 14px;border-radius:28px;background:rgba(23,20,15,.5);color:#fff;font-size:22px;font-weight:700;line-height:1.3;text-align:center;overflow-wrap:anywhere}.hp .man{width:92px;margin:0 auto}.sm .hp,.hp:active,.hp:focus-visible{outline:0;background:#FBF8F1;color:#16140F}
 .pc[aria-checked="true"],.swb[aria-checked="true"]{box-shadow:0 0 0 5px #fff}.pc[disabled]{opacity:.3}
-.tones{display:flex;flex-wrap:wrap;justify-content:center;margin:9px -3px 0!important}.tn{width:44px;height:44px;margin:3px;border-radius:22px;border:2px solid rgba(255,255,255,.55);color:rgba(23,20,15,.72);font-size:18px;line-height:40px;padding:0;text-align:center}.tn[aria-checked="true"]{border-color:#16140F;box-shadow:0 0 0 4px #fff}
+.tones{display:flex;flex-wrap:wrap;justify-content:center;margin:9px -3px 0!important}.tn{width:44px;height:44px;margin:3px;border-radius:22px;border:2px solid rgba(255,255,255,.55);color:rgba(23,20,15,.72);padding:0}.tn:first-child:before{content:"";display:block;width:16px;height:16px;margin:12px;background:currentColor;clip-path:polygon(50% 0,62% 36%,100% 36%,69% 58%,81% 95%,50% 72%,19% 95%,31% 58%,0 36%,38% 36%)}.tn[aria-checked="true"]{border-color:#16140F;box-shadow:0 0 0 4px #fff}
 .sw{display:grid;grid-template-columns:repeat(4,1fr);grid-gap:14px;width:100%}.swb{height:84px;border-radius:24px}.swb svg{width:46px;height:42px;display:none}.swb[aria-checked="true"] svg{display:block}
 .err{color:#16140F;background:#FFD15C;border-radius:16px;font-weight:700;font-size:20px;padding:8px 16px 10px;text-align:center;width:100%}.err:empty{display:none}
 .stick{position:-webkit-sticky;position:sticky;bottom:0;width:100%;padding:12px 0 14px;padding-bottom:calc(14px + env(safe-area-inset-bottom));z-index:2}html:not(.sm) .stick:before{content:"";position:absolute;left:calc(-16px - env(safe-area-inset-left));right:calc(-16px - env(safe-area-inset-right));top:-10px;bottom:-30px;background:linear-gradient(transparent,#101A3A 34%);z-index:-1}
@@ -134,7 +134,6 @@ document.title = NAME[L];
 
 var LATIN = false;   // the TV's digits setting (state dg): 1 = 0-9 on the Arabic page too
 function D(x) { x = String(x); return AR && !LATIN ? x.replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(d); }) : x; }
-/* the room code is always 0-9, as on the TV */
 function roomLabel() { return S.room.replace('{0}', code); }
 function fmt(s) { var a = arguments; return s.replace(/\{(\d)\}/g, function (m, i) { return D(a[+i + 1]); }); }
 function ordinal(n) {
@@ -172,7 +171,7 @@ var simple = !CAST || !!ROOM.sm, taken = [];
 var HOME = ROOM.h && ROOM.h.length != null ? ROOM.h : null, HK = 'urtv.home', as = '';
 var NSVG = 'http://www.w3.org/2000/svg', U = 'userSpaceOnUse', uid = 0;
 function sv(tag, attrs, kids) { var e = document.createElementNS(NSVG, tag); for (var k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]); (kids || []).forEach(function (c) { if (c) e.appendChild(c); }); return e; }
-/* «saad.3» is saad in the third skin tone; `s` is its own skin */
+/* «saad.3»: saad in the third skin tone */
 function base(id) { return String(id || '').split('.')[0]; }
 function toned(id, t) { var p = person(id); return base(id) + (t > 0 && p && p.s ? '.' + t : ''); }
 function person(id) { return CAST && CAST.people.filter(function (p) { return p.id === base(id); })[0]; }
@@ -303,7 +302,7 @@ function joinScreen() {
     var show = function (f) { big.textContent = ''; big.appendChild(man(toned(prof.p, prof.s), f, 150)); };
     var skins = function () {   // the character's own skin first, then light to dark; animals have none
       var p = person(prof.p); tones.textContent = ''; tones.style.display = p && p.s ? '' : 'none'; if (!p || !p.s) return;
-      [p.s].concat(CAST.tones).forEach(function (c, i) { var b = h('button', 'tn', i ? null : h('span', 'ink', '★'), { type: 'button', role: 'radio', 'aria-checked': String(i === prof.s), 'aria-label': i ? S.tone + ' ' + D(i) : S.toneOwn, 'data-v': i }); b.style.background = c; tones.appendChild(b); }); inks();
+      [p.s].concat(CAST.tones).forEach(function (c, i) { var b = h('button', 'tn', null, { type: 'button', role: 'radio', 'aria-checked': String(i === prof.s), 'aria-label': i ? S.tone + ' ' + D(i) : S.toneOwn, 'data-v': i }); b.style.background = c; tones.appendChild(b); });
     };
     skins(); radios(tones, '.tn', function (v) { prof.s = +v; show('h'); });
     box = h('div', 'cast', CAST.people.map(function (p) {
@@ -523,7 +522,6 @@ app.addEventListener('click', function (ev) {
   }
 });
 
-/* wake lock and visibility */
 function wake() {
   try { if (navigator.wakeLock && !document.hidden) navigator.wakeLock.request('screen').then(function () {}, function () {}); } catch (e) {}
 }

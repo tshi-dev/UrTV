@@ -114,7 +114,9 @@ async function phone(html, state, dpr) {
     if (u.pathname.startsWith('/api/')) return J({ ok: true });
     return r.fulfill({ contentType: 'text/html; charset=utf-8', body: html }); });
   const p = await ctx.newPage(); await p.goto('http://quiz.test/1234?l=ar');
-  await p.waitForSelector('#nm'); await p.click('.pc[data-v="reem"]'); await p.waitForSelector('.tn'); await place(`the star of the skin colours, dpr ${dpr}`, p, '.tn[data-v="0"]', '.ink', ['★'], dpr, { sharp: false });
+  await p.waitForSelector('#nm'); await p.click('.pc[data-v="reem"]'); await p.waitForSelector('.tn'); // the star is drawn by us and not a letter of the phone's own font: its shape stands in the middle of its button
+  const star = await p.$eval('.tn[data-v="0"]', b => { const c = getComputedStyle(b, '::before'), s = getComputedStyle(b); return { text: b.textContent, shape: c.clipPath, off: ['Left', 'Top'].map((k, i) => parseFloat(c['margin' + k]) + parseFloat(i ? c.height : c.width) / 2 + parseFloat(s['border' + k + 'Width']) + parseFloat(s['padding' + k]) - (i ? b.offsetHeight : b.offsetWidth) / 2) }; });
+  check(`the star of the skin colours, dpr ${dpr}: ours, in the middle, on that button alone`, star.text === '' && /polygon/.test(star.shape) && star.off.every(v => Math.abs(v) <= .5) && await p.$eval('.tn[data-v="1"]', b => getComputedStyle(b, '::before').content) === 'none', JSON.stringify(star));
   await p.fill('#nm', 'Reem'); await p.click('#go');
   return { ctx, p };
 }

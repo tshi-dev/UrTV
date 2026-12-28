@@ -81,9 +81,9 @@ async function cutPerson({ src, hands, fix, skin, tones, cuts, back, small, stan
   for (let i = 0; i < N * N; i++) d[4 * i + 3] = Math.round(a[i] * 255); g.clearRect(0, 0, N, N); g.putImageData(im, 0, 0);
   const move = (from, size, q, cut, clear) => { const w = size, h = cut ? Math.round(size * cut[3] / cut[2]) : size, r = cut || [0, 0, 1, 1], [k, x] = canvas(w, h); if (!clear) { x.fillStyle = '#000'; x.fillRect(0, 0, w, h); } x.drawImage(from, (r[0] - dx) * N, r[1] * N, r[2] * N, r[3] * N, 0, 0, w, h); return k; };
   const halve = (from, size, cut, clear) => { let f = from; return move(f, size, 0, cut, clear); };
-  const pic = halve(c, 576, null, true), res = { warn, pic: await b64(pic, .74) }; let m = null;
+  const pic = halve(c, 576, null, true), res = { warn, pic: await b64(pic, .66) }; let m = null;
   if (s) { const [k, x] = canvas(N, N), im2 = x.createImageData(N, N); for (let i = 0; i < N * N; i++) { im2.data[4 * i] = im2.data[4 * i + 1] = im2.data[4 * i + 2] = Math.round(s.w[i] * 255); im2.data[4 * i + 3] = 255; } x.putImageData(im2, 0, 0); m = k; res.base = hexOf(s.base); res.mask = await b64(halve(m, 256), .6); }
-  if (small) { res.small = await b64(halve(c, 240, cuts.s, true), .84); if (m) res.smallMask = await b64(halve(m, 120, cuts.s), .6); }
+  if (small) { res.small = await b64(halve(c, 240, cuts.s, true), .78); if (m) res.smallMask = await b64(halve(m, 120, cuts.s), .6); }
   res.other = s ? s.other : []; res.wide = false;   // a hand beside the head: the head's cut would show a slice of it
   for (const e of [cuts.s[0] + .004, cuts.s[0] + cuts.s[2] - .004]) for (let y = N * .08 | 0; y < N * .48; y++) if (a[y * N + ((e - dx) * N | 0)] > .5) res.wide = true;
   res.sheet = await look(pic, s && halve(m, 576), s, tones, cuts, back, warn);

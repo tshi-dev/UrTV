@@ -1265,3 +1265,6 @@ Not regressions (they never worked); listed so a release review knows them. A fi
 | R-1356 | «اعرض صورك على التلفزيون» had no place in the screensaver's room of the new settings | the row came with another branch | 4.4 | `tests/screen_rooms_test.py` | saver-app | N |
 | R-1357 | «خلية الحروف»: «الهيدروجين» stood among the choices for a capital | the app had too few cities for some letters, so other answers filled the gap | 4.4 | `tests/HiveTest.java` | saver-app | N |
 | R-1358 | The join page, reloaded on a lying phone with a slow line, opened 59 pixels down: the row of skin colours was cut by the top edge | the browser kept its place while the row came in above it | 4.4 | `tests/phone_bars.test.mjs` | saver-app | N |
+| R-1380 | The games' page on a phone carried every drawing of every character, 380 KB, before it showed the first face | the drawings were text inside the page | 4.4 | `tests/quiz_phone.test.mjs` | phone | N |
+| R-1381 | A phone page older or newer than the TV left an empty place where a character it does not know stood | the page drew nothing for an unknown id | 4.4 | `tests/game_people_test.py` | phone | N |
+| R-1382 | The star on the skin colour button of the phone pages was in the phone's own font, not ours | our fonts have no star, so the phone took its own | 4.4 | `tests/quiz_phone.test.mjs`, `tests/letters.test.mjs` | phone | N |
