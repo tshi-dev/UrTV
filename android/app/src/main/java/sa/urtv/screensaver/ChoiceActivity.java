@@ -66,6 +66,7 @@ abstract class ChoiceActivity extends GameActivity {
         }
     }
 
+    @Override protected boolean lobbyLow() { return lobbyChips().picked("teams") == 1; }
     @Override protected int tagButton() { return 132; }   // the two teams stand under them
 
     protected final void two(String a, String b, float y) {

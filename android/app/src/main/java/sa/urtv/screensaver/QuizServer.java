@@ -36,6 +36,8 @@ final class QuizServer {
 
     QuizServer(PhoneRoom room, Assets assets, boolean lanOnly) { this.room = room; this.assets = assets; this.lanOnly = lanOnly; }
 
+    String code() { return room.code(); }
+
     /** starts on `bind` (the TV's own local address) and a free port; returns the port */
     int start(InetAddress bind) throws IOException {
         socket = new ServerSocket(0, 16, bind);

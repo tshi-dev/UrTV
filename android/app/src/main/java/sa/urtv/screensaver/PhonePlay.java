@@ -11,7 +11,7 @@ import java.util.Random;
  * Opened when the person turns the switch on and presses start, closed with the game's screen (Back from the lobby, leaving the game). Nothing is kept.
  */
 final class PhonePlay {
-    final GamePhoneRoom room; final String url, code; private final QuizServer server;
+    final GamePhoneRoom room; final String url, code; final QuizServer server;
 
     private PhonePlay(GamePhoneRoom room, QuizServer server, String url) { this.room = room; this.server = server; this.url = url; this.code = room.code; }
 

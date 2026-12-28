@@ -235,7 +235,7 @@ public class QuizActivity extends GameActivity {
             code = room.code;
             url = "http://" + lan.getHostAddress() + ":" + port + "/" + code;
         } catch (java.io.IOException e) { return false; }
-        cable = onCable(); return true;
+        cable = onCable(); askOutside(); return true;
     }
     /** it did not open: the setup page is drawn again, also when the pause card was on the screen (the switch in the middle of a round) */
     private void noRoom(String why) { closeRoom(); toast(why); show(Screen.SETUP); }
@@ -266,11 +266,13 @@ public class QuizActivity extends GameActivity {
     private void closeRoom() {
         QuizBank.playing = false; lobbyBtn = 0;
         if (room != null) { room.close(); room = null; }   // first the room: the phones hear that it is closed before nobody answers them
-        if (server != null) { server.stopSoon(); server = null; }
+        if (server != null) { server.stopSoon(); server = null; } closeOutside();
     }
 
     /** the player the host stands on in the room (-1: the buttons), and the one whose name asks «نشيله؟» */
     private int seat = -1; private String armedKick = "";
+    @Override protected QuizServer roomServer() { return server; }
+    @Override protected boolean quizPage() { return true; }
     private List<QuizRoom.Player> inRoom() { List<QuizRoom.Player> v = room.players(); v.removeIf(p -> p.left); return v; }
     private void drawLobby() {
         shownVersion = room.version(); List<QuizRoom.Player> ps = inRoom(); if (seat >= ps.size()) { seat = -1; armedKick = ""; }
@@ -286,7 +288,7 @@ public class QuizActivity extends GameActivity {
         if (dx != 0 || dy != 0) {
             armedKick = ""; boolean full = scene.on(); int next = n < QuizRoom.MAX_PLAYERS ? n + 1 : n, shown = Math.max(4, next), cols = full ? shown > 4 ? (shown + 1) / 2 : 4 : shown > 4 ? 3 : 2;   // as drawRoom sets them
             if (seat < 0) {
-                if (dy > 0 || (!full && dx > 0)) lobbyBtn = 1; else if ((dy < 0 || (!full && dx < 0)) && lobbyBtn == 1) lobbyBtn = 0; else if ((dx > 0 || dy < 0) && n > 0) seat = 0;
+                int on = lobbyStep(dy != 0 ? dy : !full || lobbyBtn == 2 && dx < 0 ? dx : 0); if (on != lobbyBtn) lobbyBtn = on; else if ((full && dx > 0 || dy < 0) && n > 0) seat = 0;
             } else {
                 int to = seat + dx + dy * cols; if (to < 0 && dy < 0) to = seat; seat = to < 0 || to >= n ? -1 : to; if (seat < 0) lobbyBtn = 0;
             }
@@ -297,6 +299,7 @@ public class QuizActivity extends GameActivity {
             QuizRoom.Player p = ps.get(seat);
             if (p.token.equals(armedKick)) { room.kick(p.token); armedKick = ""; seat = -1; } else armedKick = p.token;
             redraw();
+        } else if (outsideKey()) { return;
         } else if (lobbyBtn == 1) {
             chips.get("phones").picked = 0; GamePrefs.saveChips(this, id(), chips.save());   // remembered: this game is played on the remote now
             closeRoom(); remoteWay().run();

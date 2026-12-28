@@ -1,16 +1,18 @@
 // «الأسرع» with a full house: twelve real browsers on the real phone page against the real room and server, seven on the house's Wi-Fi and five from outside through the
-// link (the site's own link.js, RelayLink and the relay's rules; without the website's folder beside this repo all twelve are on the Wi-Fi). Six questions: everybody in the
+// link (the site's own page urtv.tv/play from website/relay/play-page, OutsideRoom, and the relay's rules with 60 ms on every message's way; without the website's folder beside this repo
+// all twelve are on the Wi-Fi). Six questions: everybody in the
 // same moment, a slow phone, a page loaded again, a phone with no internet for a while, the relay's line cut, a turned phone. The scores must be the same on the TV and on every phone.
 import { chromium } from 'playwright';
 import { spawn, execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync } from 'node:fs';
 import net from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { playSite } from './play_site.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..'), app = join(root, 'android/app/src/main/java/sa/urtv/screensaver');
-const RELAY = process.env.RELAY || join(root, '../website/relay'), linked = existsSync(join(RELAY, 'local.mjs'));
+const RELAY = process.env.RELAY || join(root, '../website/relay'), linked = existsSync(join(RELAY, 'play-page/play.html'));
 let failed = 0;
 const check = (what, ok, extra = '') => { console.log((ok ? 'PASS ' : 'FAIL ') + what + (ok ? '' : '  -> ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 600))); if (!ok) failed++; };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -26,10 +28,10 @@ const out = mkdtempSync(join(tmpdir(), 'quiz-crowd-'));
 execFileSync('javac', ['-nowarn', '-encoding', 'UTF-8', '-sourcepath', join(app, '../../..'), '-d', out, join(root, 'tests/QuizServe.java')], { stdio: 'pipe' });
 const tv = kid('java', ['-cp', out, 'sa.urtv.screensaver.QuizServe', join(root, 'assets/quiz/play.html')]);
 const port = +(await tv.line()).split(' ')[1], site = `http://127.0.0.1:${port}`;
-let relay = null, key = '', at = '';
+let relay = null, key = '', at = '', web = null;
 if (linked) {
-  relay = kid('node', [join(RELAY, 'local.mjs')], { SITE: site });
-  at = 'ws://127.0.0.1:' + (await relay.line()).split(' ')[1];
+  web = await playSite(RELAY); relay = kid('node', [join(RELAY, 'local.mjs')], { SITE: web.url, LAG: '60' });
+  web.relay = +(await relay.line()).split(' ')[1]; at = 'ws://127.0.0.1:' + web.relay;
   key = (await tv.ask('link ' + at)).split(' ')[1];
   check('the TV is on the relay', (await tv.ask('up')) === 'ok');
 }
@@ -39,18 +41,16 @@ const phones = [];
 // the server lets one address hold four lines at once: every phone of the house has its own address, as at home
 const own = i => new Promise(ok => { const d = net.createServer(c => { const u = net.connect({ port, host: '127.0.0.1', localAddress: `127.0.0.${20 + i}` }); c.on('error', () => u.destroy()); u.on('error', () => c.destroy()); c.pipe(u); u.pipe(c); }); d.unref(); d.listen(0, '127.0.0.1', () => ok(d.address().port)); });
 const make = async (name, i) => {
-  const far = linked && i >= 7, ctx = await b.newContext({ viewport: { width: i % 2 ? 360 : 412, height: 780 }, hasTouch: true, isMobile: true, bypassCSP: true }), pg = await ctx.newPage(), errs = [];
+  const far = linked && i >= 7, ctx = await b.newContext({ viewport: { width: i % 2 ? 360 : 412, height: 780 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), pg = await ctx.newPage(), errs = [];
   pg.on('pageerror', e => errs.push(e.message));
-  if (far) {   // what the site's play page does: the same page, its five questions through the link
-    await ctx.addInitScript({ content: readFileSync(join(RELAY, 'link.js'), 'utf8') + `;(() => { const plain = window.fetch.bind(window), way = URTV_LINK.open(${JSON.stringify(at)}, ${JSON.stringify(key)});
-      window.fetch = (u, o) => String(u).startsWith('/api/') ? way.then(w => w.api(String(u), o && o.body ? Object.fromEntries(new URLSearchParams(o.body)) : null)).then(j => ({ json: async () => j })) : plain(u, o); })();` });
-  }
   // the state the page itself was given last, to read its score from
-  await ctx.addInitScript(() => { const f = window.fetch; window.fetch = (u, o) => f(u, o).then(r => String(u).startsWith('/api/state') ? r.json().then(j => { window.heard = j; return { json: async () => j }; }) : r); });
-  await pg.goto(`${far ? site : 'http://127.0.0.1:' + await own(i)}/4321?l=${i === 8 || i === 9 ? 'en' : 'ar'}`);
+  await ctx.addInitScript(() => { const f = window.fetch; window.fetch = (u, o) => f(u, o).then(r => String(u).startsWith('/api/state') ? r.json().then(j => { window.heard = j; return { json: async () => j }; }) : r);
+    let room; Object.defineProperty(window, 'URTV_ROOM', { get: () => room, set: v => { const a = v.api; v.api = (u, o) => a(u, o).then(j => { if (u.startsWith('/api/state')) window.heard = j; return j; }); room = v; } }); });
+  const l = i === 8 || i === 9 ? 'en' : 'ar'; await pg.goto(far ? `${web.url}/play?l=${l}#${key}` : `http://127.0.0.1:${await own(i)}/4321?l=${l}`); await pg.waitForSelector('#app[data-s="join"]', { timeout: 20000 });
   return { name, far, ctx, pg, errs };
 };
-const enter = async p => { await p.pg.fill('input', p.name); await p.pg.click('button.go, button[type=submit], .join button, button:has-text("ادخل"), button:has-text("Join")'); };
+const enter = async p => { await p.pg.fill('input', p.name); if (p.far) await p.pg.click('.pc >> nth=' + names.indexOf(p.name));   // each a character of their own
+  await p.pg.click('button.go, button[type=submit], .join button, button:has-text("ادخل"), button:has-text("Join")'); };
 const shown = p => p.pg.evaluate(() => document.getElementById('app').getAttribute('data-s'));
 const wait = (p, s, t = 12000) => p.pg.waitForFunction(n => document.getElementById('app').getAttribute('data-s') === n, s, { timeout: t }).then(() => true, () => false);
 const all = async (s, who = phones) => { const r = await Promise.all(who.map(p => wait(p, s))); return who.filter((_, i) => !r[i]).map(p => p.name); };
@@ -115,6 +115,6 @@ try {
   const bad = phones.filter(p => p.errs.length).map(p => p.name + ': ' + p.errs[0]); check('no script error on any phone', bad.length === 0, bad);
   await tv.ask('close'); lost = await all('closed'); check('the TV leaves the game: every phone is told so', lost.length === 0, lost);
 } catch (e) { check('the whole game', false, String(e)); }
-finally { await b.close(); tv.kill(); if (relay) relay.kill(); }
+finally { await b.close(); tv.kill(); if (relay) relay.kill(); if (web) web.close(); }
 console.log(failed ? `${failed} failed` : 'all passed');
 process.exit(failed ? 1 : 0);
