@@ -143,4 +143,14 @@ final class Ui {
     static String digits(String s) {
         return sa.urtv.home.DigitsText.convert(s, sa.urtv.home.Digits.latin());   // the screensaver's «الأرقام» setting
     }
+
+    /** the row the remote stands on is seen whole: after a heading the list stepped too little, and the row was cut at the edge */
+    static void whole(android.widget.ListView list, android.view.View row) {
+        if (row == null) return;
+        list.post(() -> {
+            if (row.getParent() != list) return;
+            int under = row.getBottom() - (list.getHeight() - list.getPaddingBottom()), over = list.getPaddingTop() - row.getTop();
+            if (under > 0) list.scrollListBy(under); else if (over > 0) list.scrollListBy(-over);
+        });
+    }
 }

@@ -75,7 +75,7 @@ abstract class RowScreen extends Activity {
         adapter = new Adapter();
         list.setAdapter(adapter);
         list.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override public void onItemSelected(AdapterView<?> p, View v, int pos, long id) { if (list.hasFocus() && pos >= 0 && pos < rows.size() && !rows.get(pos).header) highlight(v); }
+            @Override public void onItemSelected(AdapterView<?> p, View v, int pos, long id) { if (list.hasFocus() && pos >= 0 && pos < rows.size() && !rows.get(pos).header) { highlight(v); Ui.whole(list, v); } }
             @Override public void onNothingSelected(AdapterView<?> p) { }
         });
         list.setOnFocusChangeListener((v, has) -> {

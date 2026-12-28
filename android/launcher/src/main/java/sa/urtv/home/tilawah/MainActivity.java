@@ -83,6 +83,7 @@ public class MainActivity extends Activity {
                 if (list.hasFocus() && position >= 0 && position < adapter.rows.size()
                         && !adapter.rows.get(position).header) {
                     highlight(view);
+                    Ui.whole(list, view);
                 }
             }
             @Override public void onNothingSelected(AdapterView<?> parent) { }
