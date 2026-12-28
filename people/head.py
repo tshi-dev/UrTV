@@ -1,6 +1,6 @@
 """one head for everybody: neutral, looking straight ahead, left and right the same. Units: 1 = 10 cm. x = the person's left, y = up, z = forward.
 The quad cage and its shapes are the CC0 MakeHuman base; proportions are fitted to averages.json, then softly stylised here."""
-import numpy as np,json,os
+import numpy as np,json,os,math
 D=os.path.dirname(os.path.abspath(__file__)); z=np.load(D+"/base.npz"); V0=z["V"].astype(float); F=z["F"].astype(int); G=z["G"].astype(str); TN={str(n):i for i,n in enumerate(z["tn"])}; TO=z["to"]; TI=z["ti"].astype(int); TD=z["td"].astype(float)
 def vs(*g): u=np.unique(F[np.isin(G,g)]); return u[u>=0]
 BODY=vs("body"); EYE=vs("helper-l-eye"); EYER=vs("helper-r-eye"); TEETH=vs("helper-upper-teeth","helper-lower-teeth"); TONGUE=vs("helper-tongue")
@@ -43,25 +43,42 @@ def shape(p):
                 if abs(g)>1e-3: add(V,n,float(np.clip((goal[key]-m)/g,-.5,.5))); V=sym(V)
     return V
 EXPR=dict(calm={},
- smile={"expr/mouth-corner-puller":.62,"expr/eye-@-slit":.22,"expr/mouth-part-later":.0},
+ smile={"expr/mouth-corner-puller":.85,"expr/mouth-parling":.32,"expr/eye-@-slit":.2,"expr/eyebrows-@-up":.12},
  laugh={"expr/mouth-corner-puller":.85,"expr/mouth-open":.42,"expr/mouth-parling":.35,"expr/eye-@-slit":.5,"expr/eyebrows-@-up":.3},
  win={"expr/mouth-corner-puller":.75,"expr/mouth-open":.25,"expr/mouth-parling":.3,"expr/eyebrows-@-up":.75,"expr/eye-@-opened-up":.5},
  lose={"expr/mouth-depression":.55,"expr/eyebrows-@-inner-up":.85,"expr/eye-@-closure":.22,"expr/mouth-compression":.2})
-def warp(P,p,ce):
-    """softly stylised: larger eyes, a slightly larger head on the shoulders. ce: centre of the left eye before the warp"""
-    P=P.copy(); s=p.get("eye",1.22); d0=np.zeros_like(P)
+C0=(V0[EYE].min(0)+V0[EYE].max(0))/2; _d=np.linalg.norm(V0[BODY]-C0,axis=1); LID=BODY[(_d>.149)&(_d<.163)&(V0[BODY][:,2]>C0[2]+.05)]; LIDS=np.concatenate([LID,MIR[LID]])
+def ballfit(V):
+    """the round eye that the lids lie on: centre and radius by least squares"""
+    P=V[LID]; A=np.concatenate([2*P,np.ones((len(P),1))],1); x=np.linalg.lstsq(A,(P**2).sum(1),rcond=None)[0]; return x[:3],math.sqrt(x[3]+x[:3]@x[:3])
+_E=np.array(sorted({(min(a,b),max(a,b)) for f in F[G=="body"] for a,b in zip(f,np.roll(f,-1)) if a>=0 and b>=0}))
+def soften(V,ce,n,lam=.5):
+    """simple forms: a light smoothing of cheeks, brow and jaw; lids, lips, nose tip and ears stay"""
+    m=np.zeros(len(V)); m[BODY]=1; P=V
+    for sx in(1,-1): m*=smooth(.20,.34,np.linalg.norm(P-ce*[sx,1,1],axis=1))
+    st=V[ST]; m*=smooth(.8,1.5,np.sqrt((P[:,0]/.32)**2+((P[:,1]-st[1])/.16)**2)+10*(P[:,2]<st[2]-.55)); m*=smooth(.8,1.5,np.sqrt((P[:,0]/.20)**2+((P[:,1]-V[TIP,1])/.20)**2)+10*(P[:,2]<st[2]-.4)); m*=1-smooth(.68,.74,np.abs(P[:,0]))*(P[:,1]>V[SN,1]-.35)*(P[:,1]<ce[1]+.35)*(P[:,2]<1.0)
+    i,j=_E.T; deg=np.bincount(i,minlength=len(V))+np.bincount(j,minlength=len(V)); deg=np.maximum(deg,1)[:,None]
+    for _ in range(n):
+        for k in(lam,-lam*.95): 
+            S=np.zeros_like(V); np.add.at(S,i,V[j]); np.add.at(S,j,V[i]); V=V+(k*m)[:,None]*(S/deg-V)
+    return V
+def warp(P,p,ce,r0):
+    """softly stylised: round open eyes, a larger head on a slimmer neck and shoulders"""
+    s=p.get("eye",1.18); ku,kd=p.get("lids",(1.9,1.5)); W=P.copy()
     for sx in (1,-1):
-        c=ce*[sx,1,1]; r=np.linalg.norm((P-c)*[1,1.05,.8],axis=1); d0+=(P-c)*(s-1)*(1-smooth(.19,.52,r))[:,None]
-    P=P+d0; k=p.get("headsize",1.10); w=smooth(6.3,7.5,P[:,1])*(k-1); o=np.array([0,7.0,.6]); return P+(P-o)*w[:,None]
+        q=(P-ce*[sx,1,1]); rho=np.linalg.norm(q,axis=1)+1e-9; w=1-smooth(1.15*r0,3.1*r0,rho); w*=q[:,2]>-.6*r0; el=np.arcsin(np.clip(q[:,1]/rho,-1,1)); az=np.arctan2(q[:,0],q[:,2]); k=np.where(el>0,ku,kd)-1
+        el2=el+w*k*el*np.exp(-(el/.85)**2); r2=rho*(1+(s-1)*w); N=np.stack([np.cos(el2)*np.sin(az),np.sin(el2),np.cos(el2)*np.cos(az)],1)*r2[:,None]; W+=(N-q)*(w>0)[:,None]
+    P=W; k=p.get("headsize",1.16); w=smooth(6.55,7.35,P[:,1]+.35*np.clip(P[:,2]-.7,0,1)); o=np.array([0,7.0,.45]); H=o+(P-o)*k
+    nx,sh=p.get("neck",.86),p.get("shoulder",.84); low=np.stack([P[:,0]*np.where(np.abs(P[:,0])<.7,nx,nx+(sh-nx)*smooth(.7,1.4,np.abs(P[:,0]))),P[:,1],.45+(P[:,2]-.45)*(nx+(1-nx)*(1-smooth(5.6,6.6,P[:,1])))],1); return low+(H-low)*w[:,None]
 def build(p,exprs=("calm",)):
     """dict name -> vertices (stylised), plus the eyes: centre and radius"""
-    N=shape(p); ce=N[EYE].mean(0); ce[2]=N[EYE][:,2].min()+.5*np.ptp(N[EYE][:,1]); r=.5*np.ptp(N[EYE][:,1]); O={}
+    N=shape(p); ce,r=ballfit(N); O={}; N=soften(N,ce,p.get("simple",5))
     for e in exprs:
-        U=N.copy(); 
+        U=N.copy()
         for n,w in EXPR[e].items(): add(U,n,w)
-        O[e]=warp(sym(U),p,ce)
-    c2=warp(ce[None],p,ce)[0]; return O,dict(c=c2,r=r*p.get("eye",1.22)*(1+(p.get("headsize",1.1)-1)*smooth(6.3,7.5,ce[1]))),N
+        O[e]=warp(sym(U),p,ce,r)
+    c2=warp(ce[None],p,ce,r)[0]; k=p.get("headsize",1.16); return O,dict(c=c2,r=(r-.007)*p.get("eye",1.18)*k),N
 STUDY=dict(eye_inner_width=30.3,eye_outer_width=96.0,nasion_to_subnasale=54.1,subnasale_to_chin=65.0) # KAU, Jeddah 2015: 168 Saudi adults, mean values
-MAN=dict(age=1.,male=1.,weight=-.1,goal=dict(STUDY,nose_width=36.9,mouth_width=53.),face={"nose/nose-hump-incr":.25,"chin/chin-prominent-incr":.2})
+MAN=dict(age=1.,male=1.,weight=-.1,goal=dict(STUDY,nose_width=36.9,mouth_width=53.),face={"nose/nose-hump-incr":.25,"chin/chin-prominent-incr":.15,"cheek/~cheek-volume-incr":.45,"head/head-fat-incr":.25,"mouth/mouth-upperlip-volume-incr":.35,"mouth/mouth-lowerlip-volume-incr":.35,"eyebrows/eyebrows-trans-up":.35,"nose/nose-volume-incr":.2})
 if __name__=="__main__":
     O,e,N=build(MAN,EXPR); print({k:round(float(v),1) for k,v in measure(N).items()}); print(e); print({k:v.shape for k,v in O.items()}); C=O["calm"]; print("left against right, largest difference:",np.abs(C-C[MIR]*[-1,1,1]).max()); print("max mirror gap",np.abs(V0[BODY]-V0[MIR][BODY]*[-1,1,1]).max())

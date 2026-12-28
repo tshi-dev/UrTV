@@ -1,0 +1,75 @@
+"""skin, eyes, teeth, brows and beard on the head"""
+from bl import *; import head as hd
+sm=hd.smooth; sig=lambda x:1/(1+np.exp(-np.clip(x,-40,40)))
+SKIN=dict(light=("#D9A27C","#C9745C","#B4614F"),tan=("#C68A60","#B2634A","#9C5041"),brown=("#9C6440","#8A4A35","#7A3E33"),deep=("#6E432B","#653226","#582C26"),fair=("#E6B898","#D88674","#C06A5C"),warm=("#D0966C","#BD6A51","#A85648"))
+class Marks:
+    """places on the calm head; everything painted is placed by these"""
+    def __init__(s,V,e):
+        s.c,s.r=e["c"],e["r"]; g=lambda i:V[i]; s.st,s.mc,s.sn,s.tip,s.gn,s.na,s.al=map(g,(hd.ST,hd.MC,hd.SN,hd.TIP,hd.GN,hd.NA,hd.AL)); s.lt,s.lb=V[455],V[2392]
+def lips(P,m,soft=.006):
+    ax=np.abs(P[:,0]); w=m.mc[0]*1.04; t=np.clip(ax/w,0,1); ym=m.st[1]+(m.mc[1]-m.st[1])*t**2
+    top=ym+(m.lt[1]-m.st[1])*np.clip(1-t**2.2,0,1)*(1-.16*np.exp(-(ax/.035)**2)); bot=ym-(m.st[1]-m.lb[1])*np.clip(1-t**2.6,0,1)
+    return sig((top-P[:,1])/soft)*sig((P[:,1]-bot)/soft)*sig((w-ax)/soft)*(P[:,2]>m.mc[2]-.12)
+def browline(P,m,q):
+    """0..1 along the brow, its middle height and half width"""
+    ax=np.abs(P[:,0]); x0,x1=q.get("in",.115),q.get("out",.66); t=(ax-x0)/(x1-x0); u=np.clip(t,0,1); c=m.c[1]+m.r*q.get("up",1.42)+q.get("arch",.075)*np.sin(u*math.pi*.78)-q.get("tail",.10)*np.clip(u-.6,0,1)*2; h=q.get("thick",.052)*(1-.68*u**1.8); return t,c,h
+def browmask(P,m,q):
+    t,c,h=browline(P,m,q); return sm(-.03,.16,t)*(1-sm(.9,1.04,t))*np.clip(1.25-((P[:,1]-c)/h)**2,0,1)*(P[:,2]>m.c[2]-.1)
+def beardmask(P,N,m,q):
+    """where the beard grows on the calm face: follows the jaw, thin at its upper edge"""
+    ax=np.abs(P[:,0]); y=P[:,1]; f=q.get("soft",.035); top=np.interp(ax,[0,m.mc[0]*1.15,.52,.74,.9],[m.st[1]-.05,m.mc[1]+.03,m.mc[1]+.17+q.get("cheek",0),m.c[1]-.12,m.c[1]+.05])
+    side=sig((top-y)/f)*sig((ax-m.mc[0]*1.22)/.018)*q.get("sides",1.); chin=sig((m.lb[1]-.075-y)/.014)*sig((m.mc[0]*1.3-ax)/.03)*q.get("chin",1.); soul=np.exp(-(ax/.05)**2)*sig((m.lb[1]-.012-y)/.01)*sig((y-m.lb[1]+.12)/.02)*.8*q.get("chin",1.)
+    ut=m.sn[1]-.03-.10*np.clip(ax/(m.mc[0]*1.35),0,1)**1.8; must=sig((ut-y)/.012)*sig((y-m.lt[1]+.03*np.clip(ax/m.mc[0],0,1)-.008)/.01)*sig((m.mc[0]*1.32-ax)/.025)*(1-.55*np.exp(-(ax/.03)**2))*q.get("must",1.); drop=sig((ax-m.mc[0]*1.05)/.014)*sig((m.mc[0]*1.42-ax)/.02)*sig((m.mc[1]+.05-y)/.02)*sig((y-m.lb[1]+.1)/.02)*min(q.get("must",1.),q.get("chin",1.))
+    B=np.maximum.reduce([side,chin,must,soul,drop]); B*=(1-lips(P,m,.01))*sm(.32,.50,P[:,2]+.10*(y>m.mc[1]+.2)); under=sm(.10,.42,m.gn[1]-y+.55*np.clip(m.gn[2]-.25-P[:,2],0,9)*.35); return B*(1-under)*sm(-.95,-.55,N[:,1])
+def field(V,Q,N,w,n,rng):
+    a,b,c,d=[V[Q[:,i]] for i in range(4)]; A=np.linalg.norm(np.cross(c-a,d-b),axis=1)*w[Q].mean(1); I=rng.choice(len(Q),n,p=A/A.sum()); u,v=rng.random((2,n,1)); W=np.concatenate([(1-u)*(1-v),u*(1-v),u*v,(1-u)*v],1); return I,W
+at=lambda X,Q,I,W:np.einsum("nij,ni->nj",X[Q[I]],W)
+def strands(name,P,mt,r0,r1=None):
+    n,k,_=P.shape; c=bpy.data.hair_curves.new(name); c.add_curves([k]*n); c.points.foreach_set("position",P.astype("f4").ravel()); t=np.linspace(0,1,k); r=r0*(1-t)+(r0*.3 if r1 is None else r1)*t; c.points.foreach_set("radius",np.tile(r,n).astype("f4")); c.materials.append(mt); o=bpy.data.objects.new(name,c); bpy.context.scene.collection.objects.link(o); return o
+def grow(P,N,D,L,rng,k=5,lift=.4,jit=.2,settle=.4):
+    n=len(P); D=D+rng.normal(0,jit,(n,3)); D-=(D*N).sum(1)[:,None]*N; D/=np.linalg.norm(D,axis=1)[:,None]+1e-9; L=np.broadcast_to(L,(n,))[:,None]*rng.uniform(.7,1.15,(n,1)); O=np.zeros((n,k,3))
+    for i,q in enumerate(np.linspace(0,1,k)): O[:,i]=P-N*.004+L*(D*q*math.cos(lift*.5)+N*lift*q*(1-settle*q))
+    return O
+def hairmat(name,col,rough=.45):
+    m=bpy.data.materials.new(name); m.use_nodes=True; b=m.node_tree.nodes["Principled BSDF"]; b.inputs["Base Color"].default_value=(*lin(col),1); b.inputs["Roughness"].default_value=rough; b.inputs["Specular IOR Level"].default_value=.35; return m
+def eyemat(p):
+    """white, iris and pupil painted by the angle from the look"""
+    m=bpy.data.materials.new("eye"); m.use_nodes=True; T=m.node_tree; b=T.nodes["Principled BSDF"]; b.inputs["Roughness"].default_value=.12; b.inputs["Coat Weight"].default_value=1; b.inputs["Coat Roughness"].default_value=.02
+    c=T.nodes.new("ShaderNodeTexCoord"); s=T.nodes.new("ShaderNodeSeparateXYZ"); T.links.new(c.outputs["Object"],s.inputs[0]); n=T.nodes.new("ShaderNodeVectorMath"); n.operation="NORMALIZE"; T.links.new(c.outputs["Object"],n.inputs[0]); T.links.new(n.outputs[0],s.inputs[0]); a=T.nodes.new("ShaderNodeMath"); a.operation="ARCCOSINE"; g=T.nodes.new("ShaderNodeMath"); g.operation="MULTIPLY"; g.inputs[1].default_value=-1; T.links.new(s.outputs[1],g.inputs[0]); T.links.new(g.outputs[0],a.inputs[0])
+    r=T.nodes.new("ShaderNodeValToRGB"); T.links.new(a.outputs[0],r.inputs[0]); e=r.color_ramp.elements; i=p.get("iris",.56); L=[(0,"#070505"),(i*.42,"#070505"),(i*.48,p.get("eyecol2","#6B3F20")),(i*.80,p.get("eyecol","#3E2212")),(i*.93,"#1C0F09"),(i*1.0,"#2A1C16"),(i*1.07,"#EDE6DE"),(1.,"#E6D9CF")]
+    while len(e)<len(L): e.new(.5)
+    for k,(q,h) in zip(e,L): k.position=q; k.color=(*lin(h),1)
+    T.links.new(r.outputs[0],b.inputs["Base Color"]); return m
+def teeth(V,m,V1,mt,low=True):
+    """two smooth rows on a curve behind the lips"""
+    O=[]
+    for up in ((1,0) if low else (1,)):
+        d=np.zeros(3) if up else (V1[2392]-V[2392])*[0,1,1]; a=np.linspace(-1.25,1.25,97); w=m.mc[0]*(.98 if up else .9); z0=min(m.st[2],m.mc[2]+.2)-.035-(0 if up else .03); dep=.34; x=w*np.sin(a); zz=z0-dep*(1-np.cos(a)); scal=.012*np.abs(np.sin(a*5.2+ (0 if up else .3)))**.5
+        y0=m.st[1]+(-.045 if up else -.055); y1=y0+(.17 if up else -.14); R=[]; J=np.linspace(0,1,7)
+        for j in J: b=.022*math.sin(j*math.pi*.9+.15); R.append(np.stack([x*(1+b*.2),np.full_like(x,y0+(y1-y0)*j)+(0 if j>.2 else (scal if not up else -scal)*(-1))*0,zz+b-(1-scal/.012)*.010],1)+d)
+        P=np.concatenate(R); n=len(a); O.append(mesh("teeth",B(P),[(i*n+j,i*n+j+1,(i+1)*n+j+1,(i+1)*n+j) for i in range(6) for j in range(n-1)],mt))
+    return O
+def skin(P,N,m,p):
+    b,r,l=[lin(h) for h in SKIN[p.get("skin","tan")]]; C=np.tile(b,(len(P),1)); mix=lambda C,c,w:C+(np.array(c)-C)*w[:,None]; ax=np.abs(P[:,0]); G=lambda x,y,sx,sy:np.exp(-((ax-x)/sx)**2-((P[:,1]-y)/sy)**2)*(P[:,2]>.6)
+    C=mix(C,r,.34*G(.46,m.sn[1]+.12,.22,.20)); C=mix(C,r,.42*G(0,m.tip[1],.15,.13)); C=mix(C,r,.35*np.clip((ax-.78)/.1,0,1)*(P[:,1]>m.sn[1]-.2)); C=mix(C,b*.62,.34*np.exp(-(np.abs(np.linalg.norm((P-m.c*np.stack([np.sign(P[:,0]),P[:,0]*0+1,P[:,0]*0+1],1))[:,:2]*[1,1.2],axis=1)-m.r*1.02)/.07)**2)*(P[:,2]>m.c[2]))
+    if p.get("beard"): C=mix(C,lin(p["hair"])*.6+b*.12,p["beard"].get("tint",.55)*beardmask(P,N,m,p["beard"]))
+    C=mix(C,lin(p["hair"])*.7+b*.2,.55*browmask(P,m,p.get("brow",{}))); C=mix(C,l*p.get("lipk",1.),.72*lips(P,m)); C=mix(C,lin("#4A1712"),sm(.03,.12,m.mc[2]+.13-P[:,2])*(ax<m.mc[0]*1.25)*(np.abs(P[:,1]-m.st[1])<.5)*(np.abs(P[:,2]-.95)<.42)*(P[:,1]>m.gn[1]+.1)*inside(P,m)); return C
+def inside(P,m): return (P[:,2]<m.mc[2]+.05)*(np.abs(P[:,0])<m.mc[0]*1.35)*1.
+def face(p,x="calm",sub=2):
+    """makes the head for one expression; gives back what cloth and dress need"""
+    rng=np.random.default_rng(p.get("seed",3)); O,e,N0=hd.build(p,{"calm",x}); fb=hd.F[hd.G=="body"]; C,Q=subdiv(B(O["calm"]),fb,sub); X=subdiv(B(O[x]),fb,sub)[0] if x!="calm" else C; m=Marks(O["calm"],e); Pc=H(C); Nc=H(normals(C,Q)); Nx=normals(X,Q)
+    sk=mat("skin",rough=.46,sss=.22,attrname="col",scale=.11,spec=.42); o=mesh("head",X,Q,sk); attr(o,"col",skin(Pc,Nc,m,p))
+    em=eyemat(p); gx,gy=p.get("look",(0,0))
+    for s in(1,-1):
+        o=ball("eye",e["c"]*[s,1,1],e["r"],em); o.rotation_euler=(gy,0,gx)
+    if x!="calm" or 1: teeth(O["calm"],m,O[x],mat("teeth","#EFE8DC",.22,sss=.1,scale=.03))
+    hm=hairmat("hair",p["hair"]); q=p.get("brow",{}); w=browmask(Pc,m,q); I,W=field(C,Q,Nc,w,q.get("n",1500),rng); R=at(Pc,Q,I,W); t,c,h=browline(R,m,q); s=np.sign(R[:,:1]); u=np.clip(1-t*2.6,0,1)[:,None]; v=((R[:,1]-c)/h)[:,None]; D=np.concatenate([s*(1-.5*u),.95*u+.12-.30*v-.35*np.clip(t[:,None]-.55,0,1),0*s-.15],1); r=at(X,Q,I,W); n=at(Nx,Q,I,W); n/=np.linalg.norm(n,axis=1)[:,None]; strands("brows",grow(r,n,B(D),q.get("len",.085),rng,lift=.18,jit=.12),hm,.0036,.0008)
+    if p.get("beard"):
+        q=p["beard"]; w=beardmask(Pc,Nc,m,q); w=np.where(w<.06,0,w); I,W=field(C,Q,Nc,w,q.get("n",26000),rng); R=at(Pc,Q,I,W); must=(R[:,1]>m.st[1]-.02)&(np.abs(R[:,0])<m.mc[0]*1.35); s=np.sign(R[:,:1]); D=np.where(must[:,None],np.concatenate([s*.95,0*s-.6,0*s],1),np.concatenate([.15*s,0*s-1,0*s+.15],1)); r=at(X,Q,I,W); n=at(Nx,Q,I,W); n/=np.linalg.norm(n,axis=1)[:,None]; dens=at(w[:,None],Q,I,W)[:,0]; strands("beard",grow(r,n,B(D),q.get("len",.045)*(.55+.45*dens),rng,k=4,lift=q.get("lift",.45),jit=.3),hairmat("beard",p.get("beardcol",p["hair"])),q.get("r",.0042),.0010)
+    return dict(X=X,Q=Q,m=m,O=O,e=e)
+VIEWS=dict(front=(0,1),tq=(38,3),side=(90,2),back=(180,4),below=(0,-32),tq2=(-38,3),pose=(-24,3))
+def run(who,exprs=("calm",),views=("front",),res=560,samples=48,over={}):
+    from cast import WHO
+    for x in exprs:
+        for v in views:
+            clear(); scene(res,1.12,samples); face({**WHO[who],**over},x); cam(*VIEWS[v]); shot(f"{who}_{x}_{v}")
