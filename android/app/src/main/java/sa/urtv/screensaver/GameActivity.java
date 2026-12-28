@@ -201,7 +201,8 @@ public abstract class GameActivity extends Activity {
         if (!(back || ok || dx != 0 || dy != 0)) return super.dispatchKeyEvent(e);
         if (e.getAction() != KeyEvent.ACTION_DOWN) return true;   // the key is ours whole: its release never reaches another screen
         if ((ok || back) && e.getRepeatCount() > 0) return true;   // held down: one press, one step (it ran through the next player's secret, the answers, the pause card); the arrows go on
-        if (howtoOpen) { if (back) closeHowTo(); else if (dy != 0 && howtoView != null) howtoView.scroll(dy); else if (dy > 0) { howtoWords = true; redraw(); } return true; }   // the panel: Back closes, ▲ ▼ scroll
+        if (howtoOpen && howtoView == null && dy > 0) { howtoWords = true; redraw(); return true; }   // from a game's own pictures to the words
+        if (howtoOpen) { if (back) closeHowTo(); else if (dy != 0 && howtoView != null) howtoView.scroll(dy); return true; }   // the panel: Back closes, ▲ ▼ scroll
         if (namesMode > 0) keyNames(back, ok, dx, dy);
         else if (joining) keyJoining(back, ok, dx != 0 ? dx : dy);
         else if (pauseCard) keyPause(back, ok, dy);

@@ -2423,7 +2423,7 @@ tvOS	tvOS
 اكتب كلمة فيها حروف	Type a word with letters
 التلميحات	Clues
 الكابتن	The captain
-الكابتن %s يختار كلمة وحدة، وكم كلمة تربط	Captain %s is choosing one word, and how many it links
+الكابتن %s: كلمة وحدة، وكم كلمة تربط؟	Captain %s: one word, and how many it links?
 الكابتن قالها	Said aloud
 الكابتن يشوف المفتاح	The captain sees the key
 الكابتن يفكر في كلمة	The captain is thinking of a word
@@ -2443,7 +2443,7 @@ tvOS	tvOS
 فتح الكلمة	Opening a word
 فريقك يختار، لا تلمّح	Your team is choosing, give no hints
 كابتن جديد من %s	a new captain of %s
-كشفتوها كلها!	You found them all!
+طلعت كل كلماتكم!	You found them all!
 كل القواعد	All the rules
 كلكم ضد الوقت	All against the clock
 كلمات ثانية	Other words
@@ -2466,8 +2466,7 @@ tvOS	tvOS
 يلا نلعب	Let’s play
 من 4 إلى 10 جوالات، أو من اثنين ضد الوقت. المفتاح على جوال الكابتن وحده، يكتب التلميح أو يقوله. والباقي يأشرون على الكلمة قبل ما تنفتح.	4 to 10 phones, or 2 and more against the clock. The key is on the captain’s phone alone, who types the clue or says it. The others point at a word before it opens.
 أول فريق يكشف كل كلماته يفوز. ومن يفتح الكلمة الممنوعة يخسر على طول.	The first team to find all its words wins. Whoever opens the forbidden word loses at once.
-فريقين من 4 إلى 10 أشخاص: كل فريق كابتن ومعه واحد يخمّن على الأقل. أو كلكم سوا ضد الوقت.	Two teams of 4 to 10 people: each has a captain and at least one who guesses. Or all of you together against the clock.
+فريقين من 4 إلى 10 أشخاص: كل فريق كابتن ومعه واحد يخمّن على الأقل. أو كلكم سوا ضد الوقت. وكل لوحة كابتن جديد.	Two teams of 4 to 10 people: each has a captain and at least one who guesses. Or all of you together against the clock. Every board has a new captain.
 الكابتن وحده يشوف المفتاح. بريموت واحد: الباقي يغطّون عيونهم لين يخفيه.	Only the captain sees the key. With one remote the others cover their eyes until it is hidden.
 يقول كلمة وحدة وكم كلمة تربط، وما تكون من كلمات اللوحة.	The captain says one word and how many words it links. It cannot be a word on the board.
 تفتحون على قد العدد، وزيادة وحدة. إذا كان صفر أو مفتوح: قد ما تبون.	You open that many, and one more. If the number is zero or open: as many as you like.
-بعد كل لوحة كابتن جديد.	A new captain after every board.

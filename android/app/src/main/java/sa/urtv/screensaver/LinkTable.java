@@ -41,8 +41,7 @@ final class LinkTable {
         Canvas c = new Canvas(b); c.scale(scale, scale); int[] k = ink(kind); Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         Path edge = new Path(); edge.addRoundRect(new RectF(0, 0, w, h), 18, 18, Path.Direction.CW); c.clipPath(edge);
         p.setShader(new RadialGradient(w / 2, h * .42f, w * .62f, k[0], k[1], Shader.TileMode.CLAMP)); c.drawRect(0, 0, w, h, p); p.setShader(null);
-        // quiet rays from behind the person: a card of a pack, not a flat box
-        p.setColor(GameLook.soft(k[2], 0x16)); for (int i = 0; i < 12; i++) { double a = Math.PI * i / 6, z = Math.PI / 14; Path r = new Path(); r.moveTo(w / 2, h * .5f); r.lineTo((float) (w / 2 + Math.cos(a - z) * w), (float) (h * .5 + Math.sin(a - z) * w)); r.lineTo((float) (w / 2 + Math.cos(a + z) * w), (float) (h * .5 + Math.sin(a + z) * w)); r.close(); c.drawPath(r, p); }
+        p.setColor(GameLook.soft(k[2], 0x24)); c.drawCircle(w / 2, (h - strip) * .56f, (h - strip) * .56f, p);   // a soft light behind the person
         if (people) person(c, kind, who, w / 2, h - strip, Math.min(w * .62f, (h - strip) * 1.18f), k, p);
         float m = people ? h * .24f : Math.min((h - strip) * .62f, w * .4f);
         if (people) mark(c, kind, m * .5f + 12, m * .5f + 10, m, p); else mark(c, kind, w / 2, (h - strip) / 2 + 2, m, p);
@@ -54,7 +53,7 @@ final class LinkTable {
         Bitmap b = scene.art().person(GamePeople.index(who), kind == LinkGame.NONE ? GamePeople.CALM : GamePeople.THINK, px(size)); if (b == null) return;
         float s = size / 200, x = mid - GameArt.BOX_W * s / 2, y = foot - 172 * s;
         c.save(); c.clipRect(0, 0, mid * 2, foot);
-        p.setColorFilter(toned(k, kind == LinkGame.END ? 1f : kind == LinkGame.NONE ? .55f : .78f)); c.drawBitmap(b, null, new RectF(x, y, x + GameArt.BOX_W * s, y + GameArt.BOX_H * s), p); p.setColorFilter(null);
+        p.setColor(0xFFFFFFFF); p.setColorFilter(toned(k, kind == LinkGame.END ? 1f : kind == LinkGame.NONE ? .55f : .78f)); c.drawBitmap(b, null, new RectF(x, y, x + GameArt.BOX_W * s, y + GameArt.BOX_H * s), p); p.setColorFilter(null);
         c.translate(x - GameArt.BOX_X * s, y); c.scale(s, s);
         if (kind == LinkGame.NONE) cup(c, 150, 150, p); else glasses(c, kind, k, p);
         c.restore();

@@ -268,7 +268,7 @@ public class LinkActivity extends PartyActivity {
         if (game.phase == LinkGame.Phase.CLUE) {
             int cap = onPhones() ? captains[game.turn - 1] : -1;
             say(game.clues == 0 && !together() ? S.t("%s يبدأون، ولهم %s كلمات", t, num(9)) : S.t("دور %s", t), 56, GameLook.LAMP, 46, 80);
-            if (cap >= 0) say(S.t("الكابتن %s يختار كلمة وحدة، وكم كلمة تربط", phones.room.name(cap)), 42, GameLook.WHITE, 126, 64);
+            if (cap >= 0) say(S.t("الكابتن %s: كلمة وحدة، وكم كلمة تربط؟", phones.room.name(cap)), 42, GameLook.WHITE, 126, 64);
             if (untouched()) hints(S.t("اختيار"), S.t("كلمات ثانية"), S.t("رجوع"), S.t("إيقاف مؤقت")); else hints(S.t("رجوع"), S.t("إيقاف مؤقت")); return;
         }
         String now = together() ? S.t("اختاروا كلمة") : S.t("%s: اختاروا كلمة", t), l = S.t("خلّصنا");
@@ -287,20 +287,20 @@ public class LinkActivity extends PartyActivity {
     private void finished() {
         if (blackAt != 0) { black(); return; }
         board(true); int w = game.winner; boolean won = w > 0;
-        say(together() ? won ? S.t("كشفتوها كلها!") : S.t("هالمرة ما ضبطت") : won ? S.t("الفوز لـ %s", names[w - 1]) : S.t("خلصت اللعبة"), 58, GameLook.LAMP, 46, 80);
+        say(together() ? won ? S.t("طلعت كل كلماتكم!") : S.t("هالمرة ما ضبطت") : won ? S.t("الفوز لـ %s", names[w - 1]) : S.t("خلصت اللعبة"), 58, GameLook.LAMP, 46, 80);
         say(game.lostByEnd ? S.t("الكلمة الممنوعة: %s!", word(last)) : game.lostByTime ? S.t("خلص الوقت") : S.t("هذا المفتاح كله"), 42, GameLook.WHITE, 126, 64);
         hints(S.t("اختيار"), S.t("النتيجة النهائية"));
     }
     /** the forbidden word's own moment: its card alone over the dark table, then the whole key */
     private void black() {
-        board(false); root.addView(rect(0xD9000000), new FrameLayout.LayoutParams(-1, -1)); FrameLayout f = opened(LinkGame.END, 0, word(last), 760, 430, 110); root.addView(f, at(760, 430, 580, 250));
+        board(false); root.addView(rect(GameLook.soft(GameLook.WORD, 0xD9)), new FrameLayout.LayoutParams(-1, -1)); FrameLayout f = opened(LinkGame.END, 0, word(last), 760, 430, 110); root.addView(f, at(760, 430, 580, 250));
         TextView t = centered(S.t("الكلمة الممنوعة"), 64, GameLook.LAMP, true); root.addView(t, at(1200, 110, 360, 720));
         if (scene.moves) { ObjectAnimator a = ObjectAnimator.ofPropertyValuesHolder(f, PropertyValuesHolder.ofFloat(View.SCALE_X, 1.5f, 1), PropertyValuesHolder.ofFloat(View.SCALE_Y, 1.5f, 1), PropertyValuesHolder.ofFloat(View.ALPHA, 0, 1)); a.setDuration(520); a.setInterpolator(new DecelerateInterpolator()); scene.once(a, () -> { f.setScaleX(1); f.setScaleY(1); f.setAlpha(1); }); }
         dealt = -1;
     }
     private void end() {
         gameGround(); int w = game.winner;
-        if (together()) { stage(w > 0 ? S.t("كشفتوها كلها!") : S.t("خلصت اللعبة"), w > 0 ? null : wordsLeft(game.remaining(1)), null, names, new String[] {cluesWord(game.clues)}, new int[] {who[0][0]}, new int[] {1}, new int[] {0}, w > 0, sel); hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد")); return; }
+        if (together()) { stage(w > 0 ? S.t("طلعت كل كلماتكم!") : S.t("خلصت اللعبة"), w > 0 ? null : wordsLeft(game.remaining(1)), null, names, new String[] {cluesWord(game.clues)}, new int[] {who[0][0]}, new int[] {1}, new int[] {0}, w > 0, sel); hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد")); return; }
         int a = w != 0 ? w - 1 : game.remaining(1) <= game.remaining(2) ? 0 : 1; boolean tie = w == 0 && game.remaining(1) == game.remaining(2); int[] rank = new int[2]; rank[a] = 1; rank[1 - a] = tie ? 1 : 2;
         stage(S.t("خلصت اللعبة"), w == 0 ? S.t("ما فاز أحد هالمرة") : S.t("الفوز لـ %s", names[a]), wins[0] + wins[1] > 1 ? S.t("%s %s، %s %s", names[0], num(wins[0]), names[1], num(wins[1])) : null, names, new String[] {wordsLeft(game.remaining(1)), wordsLeft(game.remaining(2))}, new int[] {who[0][0], who[1][0]}, rank, new int[] {a, 1 - a}, w != 0, sel);
         hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"));
