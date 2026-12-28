@@ -75,7 +75,7 @@ public final class AdhanPhone {
             case "get": case "ask": return state(c, prefs, linked);
             case "save": return save(c, prefs, who, v, linked, front);
             case "undo": return undo(c, prefs, who, linked, front);
-            case "piece": return piece(c, v, linked);
+            case "piece": return piece(c, who, v, linked);
             case "name": AudioStore.rename(c, number(v, "id"), String.valueOf(v.get("name"))); return state(c, prefs, linked);
             case "delete": {
                 AudioStore.Item it = AudioStore.get(c, number(v, "id"));
@@ -290,22 +290,28 @@ public final class AdhanPhone {
 
     /** how the last file did: "" none, "check" the TV looks at it, "done:<id>" it is in «صوتياتي», or why not */
     private static volatile String upload = "";
+    /** the phone whose file is on its way: only that one adds to it, and only that one starts it over */
+    private static volatile String upWho;
 
-    private static Map<String, Object> piece(Context c, Map<String, Object> v, boolean linked) {
+    private static Map<String, Object> piece(Context c, String who, Map<String, Object> v, boolean linked) {
         long at = (Long) v.get("at"), size = (Long) v.get("size");
         byte[] data;
         try { data = java.util.Base64.getDecoder().decode((String) v.get("d")); } catch (IllegalArgumentException e) { return fail("bad"); }
         if (data.length == 0 || data.length > AudioRules.CHUNK || at < 0) return fail("bad");
+        if (at > 0 && !who.equals(upWho)) return fail("busy");
         if (at == 0) {
+            if (who.equals(upWho)) AudioStore.uploadDrop(c);
             String why = AdhanPhoneRule.size(size, linked, AudioRules.fileMax(AudioStore.big(c)), AudioStore.free(c));
             if (why.isEmpty()) why = AudioStore.uploadStart(c, size, String.valueOf(v.get("name")));
             if (!why.isEmpty()) return fail(why);
             upload = "";
+            upWho = who;
         }
         if (at + data.length >= size) upload = "check";   // the last one: the TV looks at the whole file on a thread, the phone asks how it went
         String r = AudioStore.uploadPieceLater(c, at, data, done -> upload = done);
         if (!"check".equals(r) && "check".equals(upload)) upload = "";
         if ("order".equals(r)) return map("ok", false, "e", "order", "have", AudioStore.uploadHave(c));   // an answer was lost: the phone goes on from here
+        if (!"more".equals(r)) upWho = null;
         if ("check".equals(r)) return map("ok", true, "up", "check");
         return "more".equals(r) ? map("ok", true, "have", at + data.length) : fail(r);
     }

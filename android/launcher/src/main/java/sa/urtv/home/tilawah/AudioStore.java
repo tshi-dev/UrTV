@@ -296,6 +296,9 @@ final class AudioStore {
         return "check";
     }
 
+    /** the one that sends starts over: its half file goes, so it is not told that it is busy with itself */
+    static synchronized void uploadDrop(Context c) { upTotal = 0; upload(c).delete(); }
+
     /** how much of the upload is here: the phone goes on from there after an answer that was lost */
     static synchronized long uploadHave(Context c) { return upTotal > 0 ? upload(c).length() : 0; }
 

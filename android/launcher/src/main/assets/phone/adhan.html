@@ -42,23 +42,26 @@ a{color:var(--acc)}
 .ad .st button{flex:0 0 52px;height:52px;border-radius:14px;background:var(--tile);font-size:24px}
 .ad label{display:block;margin-top:10px;color:var(--dim);font-size:15px}
 .ad select,.ad input[type=text]{display:block;width:100%;min-height:52px;margin-top:4px;padding:0 12px;color:var(--text);background:var(--tile);border:0;border-radius:12px;font-size:16px}
+.ad select{border-inline-end:12px solid transparent}
+.ad ::placeholder{color:var(--dim);opacity:1}
 .ad select option{color:#14161a;background:#fff}
-.ad input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0;direction:ltr}
+.ad input[type=range]{position:static;opacity:1;display:block;width:100%;height:44px;accent-color:var(--acc);margin:0;direction:ltr}
 .ad .file{position:absolute;opacity:0;width:1px;height:1px}
 .ad canvas{display:block;width:100%;height:72px;margin-top:10px}
-.ad .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.ad .chips button{min-height:46px;padding:6px 16px;background:var(--tile);border-radius:14px}
+.ad .chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+@media(max-width:350px){.ad .chips{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ad .chips button{min-height:50px;padding:0;font-size:15px;background:var(--tile);border-radius:14px}
 .ad .chips button[aria-pressed="true"]{background:var(--acc);color:var(--ink);font-weight:700}
 .ad .i{display:flex;align-items:center;gap:6px;margin-top:8px;background:var(--tile);border-radius:14px;padding:6px 6px 6px 14px}
 .ad[dir=rtl] .i{padding:6px 14px 6px 6px}
 .ad .i b{flex:1;font-weight:400;overflow-wrap:anywhere;line-height:1.35}
 .ad .i button{min-width:46px;height:46px;border-radius:12px;background:var(--tile);padding:0 10px;font-size:15px}
-.ad .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ad .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.ad .two>button{margin-top:0}
 .ad .up{height:8px;border-radius:4px;background:var(--tile);margin-top:12px}.ad .up i{display:block;height:8px;width:0;border-radius:4px;background:var(--acc)}
 .ad .bar{position:fixed;z-index:4;inset-inline:0;bottom:0;padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:var(--bar,var(--bg))}
 .ad .bar>div{max-width:532px;margin:0 auto}
 .ad .bar p{margin:0;color:var(--text);font-weight:700}
-.ad .bar .two button{margin-top:8px}
+.ad .bar .two{margin-top:8px}
 /*end*/
 </style>
 </head>
@@ -84,7 +87,7 @@ function ADHAN(root, way) {
     p: ['الفجر', 'الظهر', 'العصر', 'المغرب', 'العشاء'], ask0: 'اضبط الأذان من هذا الجوال', ask1: 'دقائق الصلاة والإقامة والصوت، وأذان من ملف عندك. يسألك التلفزيون مرة وحدة.', askB: 'اسأل التلفزيون',
     wait0: 'شف التلفزيون', wait1: 'يسأل إذا كان هذا الجوال يقدر يضبط الأذان. اختر إيه بالريموت.', no0: 'التلفزيون قال لا', no1: 'إذا غيّرت رأيك: افتح تلاوة على التلفزيون، ثم الجوال والأذان.',
     times: 'الصلوات الخمس', timesL: 'اضغط على صلاة وغيّرها. ما يتغير شيء على التلفزيون إلا إذا حفظت.', adhan: 'الأذان', iqama: 'الإقامة', same: 'مثل حساب مدينتك', more: 'متأخر %s د', less: 'مقدّم %s د', after: 'بعد الأذان بـ %s د',
-    vol: 'الصوت', voice: 'مين يأذن', gen: 'مثل البقية (%s)', tv: 'مثل صوت التلفزيون', mute: 'بدون صوت', silent: 'ساكت، يطلع وقته بس', usual: 'المعتاد (%s)', own: 'أذاني الخاص', own_fajr: 'أذاني للفجر', mine: 'ملفاتي', them: 'المؤذنين', gone: 'ملف انحذف',
+    vol: 'الصوت', voice: 'المؤذن', gen: 'مثل البقية (%s)', tv: 'مثل صوت التلفزيون', mute: 'بدون صوت', silent: 'ساكت، يطلع وقته بس', usual: 'المعتاد (%s)', own: 'أذاني الخاص', own_fajr: 'أذاني للفجر', mine: 'ملفاتي', them: 'المؤذنين', gone: 'ملف انحذف',
     earlier: 'قدّم', later: 'أخّر', save: 'احفظ على التلفزيون', drop: 'خلّه مثل ما هو', changed: 'ما وصل التلفزيون للحين', saved: 'وصل للتلفزيون', undo: 'رجّعه مثل ما كان', undone: 'رجع مثل ما كان', off: 'الأذان مطفي على التلفزيون. شغّله من تلاوة، الأذان.',
     send: 'تسجيل من عندك', sendL: 'أذان تحبه أو تلاوة: mp3 أو m4a أو ogg أو wav، حتى %s.', farL: 'الملف الأكبر أرسله من صفحة الجوال وأنت على واي فاي البيت.', pick: 'اختر ملف', pick2: 'ملف ثاني', from: 'يبدأ من', to: 'ينتهي عند', hear: 'اسمعه', stop: 'وقّف', name: 'اسمه', what: 'خلّه أذان',
     none: 'بدون صلاة: يبقى مع تسجيلاتك.', go: 'أرسله للتلفزيون', whole: 'ما نقدر نفتحه على هذا الجوال، فينرسل كامل.', going: 'يرسل… %s٪', check: 'التلفزيون يتأكد منه…', there: 'وصل للتلفزيون', thereP: 'وصل للتلفزيون، وصار أذان %s',

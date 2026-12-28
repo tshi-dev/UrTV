@@ -1651,7 +1651,8 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 اختيار يشغّل، ومطوّل يضيف أو يشيل، ورجوع يرجّعك	OK plays, hold OK adds or takes out, Back returns
 تلاوات تسمعها بعدين، ومعها تسجيلاتك	Surahs to hear another time, and your recordings
 %s بالانتظار	%s waiting
-يضبط الأذان من %s؟	Set the adhan from %s?
+%s يضبط الأذان؟	May %s set the adhan?
+اختيار يجاوب، ورجوع يأجّل السؤال	OK answers, Back leaves the question for later
 الأوقات والإقامة والصوت وأذان من ملف. ترجّع أي تغيير بضغطة.	The times, the iqama, the volume and an adhan from a file. One press puts any change back.
 الجوال والأذان	Phone and adhan
 صار يقدر يضبط الأذان	It can set the adhan now
@@ -1674,10 +1675,10 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 حول الأذان	Around the adhan
 اسمع المؤذن وأنت تتنقل	Hear the muezzin as you move
 اختيار يحدد، ومطوّل على المؤذن تسمعه، ورجوع يرجّعك	OK picks, hold OK on a muezzin to hear him, Back returns
-جوال البيت	The home phone
-جوال مرتبط	A linked phone
+جوال البيت	the home phone
+جوال مرتبط	a linked phone
 ملف محذوف	A deleted file
-تغيّر الأذان من %s. تقدر ترجّعه من تلاوة، الجوال والأذان	%s changed the adhan. You can put it back in Tilawah, Phone and adhan
+تغيّر الأذان من %s. تقدر ترجّعه من تلاوة، الجوال والأذان	The adhan was changed by %s. You can put it back in Tilawah, Phone and adhan
 استخدمه لصلاة وحدة	Use it for one prayer
 والبقية على مؤذنها	The others keep their muezzin
 لأي صلاة يكون أذانها؟	Which prayer is it the adhan of?

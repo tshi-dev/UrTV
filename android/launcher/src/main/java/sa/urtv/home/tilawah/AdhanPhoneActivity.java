@@ -32,7 +32,7 @@ public class AdhanPhoneActivity extends RowScreen {
     private void question() {
         final String who = AdhanPhone.asking();
         if (!getIntent().getBooleanExtra(EXTRA_ASK, false) || who == null) return;
-        ask(S.t("يضبط الأذان من %s؟", AdhanPhone.askingName()), S.t("الأوقات والإقامة والصوت وأذان من ملف. ترجّع أي تغيير بضغطة."), false, new String[] {S.t("إيه"), S.t("لا")},
+        ask(S.t("%s يضبط الأذان؟", AdhanPhone.askingName()), S.t("الأوقات والإقامة والصوت وأذان من ملف. ترجّع أي تغيير بضغطة."), false, new String[] {S.t("إيه"), S.t("لا")},
                 new Runnable[] {() -> LinkedNames.grown(this, S.n("الجوال والأذان"), () -> { answer(who, true); }, AdhanPhone::askLater), () -> answer(who, false)});
     }
 
@@ -80,5 +80,5 @@ public class AdhanPhoneActivity extends RowScreen {
         }));
     }
 
-    @Override String hintText() { return S.t("اختيار يسمح أو يوقف، ورجوع يرجّعك"); }
+    @Override String hintText() { return getIntent().getBooleanExtra(EXTRA_ASK, false) ? S.t("اختيار يجاوب، ورجوع يأجّل السؤال") : S.t("اختيار يسمح أو يوقف، ورجوع يرجّعك"); }
 }

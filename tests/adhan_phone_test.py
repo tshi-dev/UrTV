@@ -24,6 +24,7 @@ check("what was there is kept, and one press brings it back", 'putString("undo",
 check("the TV says that a phone changed something", "changed(c, who, front);" in save)
 check("nobody's name, time or place goes to the log", "Log." not in core and "Reports." not in core)
 check("a big file from outside is refused before its first byte is kept", 0 < piece.find("AdhanPhoneRule.size(size, linked") < piece.find("AudioStore.uploadStart("))
+check("one file at a time, and a phone that starts over is not busy with itself", 'if (at > 0 && !who.equals(upWho)) return fail("busy");' in piece and "if (who.equals(upWho)) AudioStore.uploadDrop(c);" in piece)
 check("the page's sound never goes over a prayer's adhan", 'if (MusicService.adhanLive()) return fail("busy")' in order)
 check("on the home's network: behind the session, the PIN for a change", '"/api/adhan"' in body(api, "sessionPaths()") + api and 'endpoint.equals("adhan") && !java.util.Arrays.asList("get", "ask", "reciters")' in api)
 check("a linked phone: checked, never with a PIN in it", 'Schema.check("adhan"' in linked and 'containsKey("pin") ? fail("bad")' in linked)
