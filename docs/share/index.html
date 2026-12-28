@@ -27,7 +27,7 @@ textarea,#model{display:block;width:100%;border:0;border-radius:18px;background:
 #tvtext{direction:ltr;text-align:left;font:400 .875rem/1.65 Plex,system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;color:#3d3a34;background:#f1eee8;border-radius:18px;border:solid #f1eee8;border-width:14px 16px;max-height:calc(9*1.65*.875rem + 28px);overflow:auto;overscroll-behavior:contain}
 #check{display:grid;gap:4px;justify-items:center;text-align:center;background:#f1eee8;border-radius:18px;padding:18px 16px}#code{font-weight:500;font-size:min(2.125rem,9.4vw);line-height:1.4;direction:ltr}
 .b{display:grid;place-items:center;width:100%;min-height:58px;border-radius:18px;padding:8px 16px;background:#16140f;color:#fff;font-weight:500;font-size:1.1875rem;text-align:center}.b:disabled{background:#e6e3dc;color:#6b665d;cursor:default}.light{background:#f1eee8;color:#16140f}
-#said{text-align:center}#said:empty{display:none}
+#pair{display:flex;flex-wrap:wrap;gap:10px}#pair .b{flex:1 1 7.25rem;width:auto;min-width:0}#said{text-align:center}#said:empty{display:none}
 #thanks{display:grid;justify-items:center;text-align:center;gap:var(--gap);padding-block:28px var(--in)}#thanks h1{font-size:min(2.375rem,11vw)}[lang=en] #thanks h1{font-size:min(2rem,8.6vw)}#thanks .b{margin-top:4px}
 .foot{padding:0 var(--line) calc(20px + env(safe-area-inset-bottom));width:100%;max-width:480px;margin:0 auto;text-align:start;color:#ffffffd0;font-size:.875rem}.foot a{color:#fff;font-weight:500;text-decoration:none;display:inline-block;padding:10px 0;margin-inline-end:18px}
 /* the keyboard's place is a solid block. The see-through outline shows only in a system with forced colours */
@@ -55,7 +55,7 @@ textarea,#model{display:block;width:100%;border:0;border-radius:18px;background:
 <div data-for="trouble setup wish" hidden><p class="named"><span class="ar" lang="ar" dir="rtl">هذا اللي كتبه تلفزيونك</span><span class="en" lang="en" dir="ltr">What your TV wrote</span></p><pre id="tvtext" dir="ltr" tabindex="0"></pre></div>
 <div id="check" data-for="check" hidden><p id="code"></p><p id="tv" dir="auto"></p><p id="found"></p></div>
 <button type="submit" class="b" id="send"><span class="ar" lang="ar" dir="rtl">أرسل</span><span class="en" lang="en" dir="ltr">Send</span></button>
-<p id="said" role="status"></p><button type="button" class="b light" id="copy" hidden><span class="ar" lang="ar" dir="rtl">انسخ كلامك</span><span class="en" lang="en" dir="ltr">Copy your words</span></button>
+<p id="said" role="status"></p><div id="pair" hidden><button type="button" class="b light" id="copy" hidden><span class="ar" lang="ar" dir="rtl">انسخه</span><span class="en" lang="en" dir="ltr">Copy it</span></button><button type="button" class="b light" id="drop" hidden><span class="ar" lang="ar" dir="rtl">امسحه</span><span class="en" lang="en" dir="ltr">Delete it</span></button></div>
 <div><p class="quiet" id="note" data-for="free trouble setup wish"><span class="ar" lang="ar" dir="rtl">ينرسل اللي في هذه الصفحة بس. ما نحتاج اسمك ولا رقم جوالك.</span><span class="en" lang="en" dir="ltr">Only what is on this page is sent. We need no name and no phone number.</span></p>
 <p class="quiet" data-for="check" hidden><span class="ar" lang="ar" dir="rtl">ما فيه اسم الشبكة ولا عنوانك ولا حساباتك.</span><span class="en" lang="en" dir="ltr">It holds no network name, no address and no accounts.</span></p>
 <p class="quiet" id="ways" data-for="free trouble setup wish"><span class="ar" lang="ar" dir="rtl">يوصل لخدمتنا، وما يحتاج حساب. عندك فكرة أو عطل يقدر غيرك يساعد فيه؟ <a href="https://github.com/tshi-dev/UrTV/issues" rel="noreferrer">مكانه GitHub</a></span><span class="en" lang="en" dir="ltr">It reaches our own service, no account needed. An idea, or a fault others can help with? <a href="https://github.com/tshi-dev/UrTV/issues" rel="noreferrer">Its place is GitHub</a></span></p></div></form>
@@ -67,7 +67,7 @@ textarea,#model{display:block;width:100%;border:0;border-radius:18px;background:
 (function(){const $=s=>document.querySelector(s),root=document.documentElement,q=new URLSearchParams(location.search);
 const keep={get(k){try{return localStorage.getItem('urtv-'+k)}catch{return null}},set(k,v){try{v?localStorage.setItem('urtv-'+k,v):localStorage.removeItem('urtv-'+k)}catch{}}};
 const TO='https://c.urtv.tv/s',CHECK='https://c.urtv.tv/d',LEAST=5,real=/(^|\.)urtv\.tv$|^tshi-dev\.github\.io$/.test(location.hostname)||window.REPORTTEST,say=(a,e)=>root.lang==='ar'?a:e,one=s=>s.replace(/\s+/g,' ').trim();
-let tv='',check=null,no='',busy=0,last;
+let tv='',check=null,no='',busy=0,last,turn=0,gone=[];   // turn: which report is open now; an answer that comes later belongs to its own
 const words=$('#words'),model=$('#model'),kind=()=>$('[name=kind]:checked').value;
 // what came: the first line of a TV's text says it
 const what=()=>check?'check':!tv?'free':/^UrTV setup report/.test(tv)?'setup':/^UrTV (Player feature request|idea)/.test(tv)?'wish':'trouble';
@@ -86,9 +86,12 @@ function codeOf(x){const C='0123456789ABCDEFGHJKMNPQRSTVWXYZ';let v=parseInt(x.s
 const speak=l=>{root.lang=l;root.dir=l==='ar'?'rtl':'ltr';draw()};
 $('.lang').onclick=()=>{const l=say('en','ar');keep.set('lang',l);speak(l)};
 document.querySelectorAll('[name=kind]').forEach(r=>r.onchange=draw);
-const quiet=()=>{last=0;$('#said').textContent='';$('#copy').hidden=true};
-const save=()=>{keep.set('draft',words.value.trim()?words.value:'');keep.set('model',model.value.trim())};words.oninput=model.oninput=()=>{save();if(last)quiet()};
-words.value=keep.get('draft')||'';model.value=keep.get('model')||'';
+const pair=(copy,drop)=>{$('#copy').hidden=!copy;$('#drop').hidden=!drop;$('#pair').hidden=!copy&&!drop},quiet=()=>{last=0;gone=[];$('#said').textContent='';pair()};
+// A draft belongs to its own report: the free one, or a TV's text, of which only a sum is kept. It ends after a day, what waits after thirty
+const FIVE=5,DAY=864e5,MONTH=30*DAY,fresh=(x,n)=>Math.abs(Date.now()-x?.at)<n,key=()=>{if(check)return'check';if(!tv)return'free';let v=2166136261;for(let i=0;i<tv.length;i++)v=Math.imul(v^tv.charCodeAt(i),16777619);return't'+(v>>>0).toString(36)};let paper=null;
+const drafts=()=>{if(paper)return paper;const s=keep.get('draft'),m=keep.get('model');let d;try{d=JSON.parse(s)}catch{}if(!d||typeof d!=='object')d=s||m?{free:{w:s||'',m:m||'',at:Date.now()}}:{};/* the page before this one kept bare words */for(const k in d)if(!fresh(d[k],DAY))delete d[k];return d};
+const lay=d=>{const l=Object.entries(d).sort((a,b)=>b[1].at-a[1].at).slice(0,FIVE),s=l.length?JSON.stringify(Object.fromEntries(l)):'';keep.set('draft',s);keep.set('model','');paper=(keep.get('draft')||'')===s?null:Object.fromEntries(l)};
+const save=()=>{const d=drafts(),w=words.value,m=tv||check?'':model.value.trim();if(w.trim()||m)d[key()]={w,m,at:Date.now()};else delete d[key()];lay(d)},load=()=>{const x=drafts()[key()];words.value=x?.w||'';model.value=x?.m||''};words.oninput=model.oninput=()=>{save();if(last)quiet()};
 // d. + the Doctor's report, z. + a text, both raw deflate in base64url (the app's SetupReport.pack), or quoted text from older apps. Never more than a report can be
 const MAX=240000,LONG=60000;
 // the unpacking itself (RFC 1951): Safari has its own only from 16.4 on
@@ -107,35 +110,45 @@ const flat=h=>{let b=h.slice(2).replace(/-/g,'+').replace(/_/g,'/');while(b.leng
 function open(h){tv='';check=null;if(!h)return;if(h.startsWith('d.')){const r=JSON.parse(flat(h));if(!/^[0-9a-f]{64}$/.test(r.hash)||!Array.isArray(r.checks))throw Error('broken');check=r;return}const t=h.startsWith('z.')?flat(h):decodeURIComponent(h);if(t.length>LONG)throw Error('long');tv=t.trim()}
 // the code leaves the address at once, so it is not kept in the history or shared with the link. This tab remembers it for a reload
 const tab={get(){try{return sessionStorage.getItem('urtv-code')||''}catch{return''}},set(v){try{v?sessionStorage.setItem('urtv-code',v):sessionStorage.removeItem('urtv-code')}catch{}}};
-const read=()=>{const h=location.hash.slice(1)||tab.get();if(location.hash)history.replaceState(null,'',location.pathname+location.search);let good=1;try{open(h)}catch{good=0;tv='';check=null}$('#broken').hidden=!!good;tab.set(good?h:'');$('#send').disabled=false;quiet();$('#thanks').hidden=true;$('#form').hidden=$('#say').hidden=false;draw()};addEventListener('hashchange',()=>location.hash&&read());
+const read=()=>{turn++;busy=0;const h=location.hash.slice(1)||tab.get();if(location.hash)history.replaceState(null,'',location.pathname+location.search);let good=1;try{open(h)}catch{good=0;tv='';check=null}$('#broken').hidden=!!good;tab.set(good?h:'');lay(drafts());load();$('#send').disabled=false;quiet();$('#thanks').hidden=true;$('#form').hidden=$('#say').hidden=false;draw()};addEventListener('hashchange',()=>location.hash&&read());
 const text=()=>{const w=one(words.value).slice(0,800);if(tv)return w?`${tv.replace(/\n*$/,'')}\n\nFrom the owner:\n${w}\n`:tv;const m=one(model.value).slice(0,60);return`UrTV ${kind()==='idea'?'idea':'problem report'}, website\n${m?`TV: ${m}\n`:''}\nFrom the owner:\n${w}`};
-// What was sent and did not arrive waits here, five reports at most, and goes by itself when the page opens again or the internet is back. A browser that keeps nothing: only as
+// What was sent and did not arrive waits here for thirty days, five reports at most, and goes by itself when the page opens again or the internet is back. A browser that keeps nothing: only as
 // long as this page is open, and then the page says so
-const FIVE=5,WAITS='urtv-waits',flying={};let mem=null,tries=0;
-const waits=()=>{if(mem)return mem;try{const l=JSON.parse(localStorage.getItem(WAITS));return Array.isArray(l)?l.filter(w=>w&&/^\d{8}$/.test(w.id)&&typeof w.t==='string'):[]}catch{return[]}};
+const WAITS='urtv-waits',flying={};let mem=null,tries=0;
+const waits=()=>{if(mem)return mem;try{const l=JSON.parse(localStorage.getItem(WAITS));return Array.isArray(l)?l.filter(w=>w&&/^\d{8}$/.test(w.id)&&typeof w.t==='string'&&fresh(w,MONTH)):[]}catch{return[]}};
 const hold=l=>{const s=JSON.stringify(l);try{l.length?localStorage.setItem(WAITS,s):localStorage.removeItem(WAITS);if((localStorage.getItem(WAITS)||'[]')!==s)throw 0;mem=null;return true}catch{mem=l;return false}};
 const ask=async(to,type,body)=>{const stop=new AbortController,late=setTimeout(()=>stop.abort(),20000);try{return await fetch(to,{method:'POST',headers:{'content-type':type},body:JSON.stringify(body),signal:stop.signal,credentials:'omit',referrerPolicy:'no-referrer'})}catch{return null}finally{clearTimeout(late)}};
 // → its answer. 204: it is there. 400 and 413: it never will be. Anything else, or none: later. Two who ask for the same one share the one sending
 const post=w=>flying[w.id]||(flying[w.id]=ask(TO,'application/json',{v:1,id:w.id,t:w.t}).then(r=>{const c=r?.status||0,l=waits();delete flying[w.id];if([204,400,413].includes(c)&&l.some(x=>x.id===w.id))hold(l.filter(x=>x.id!==w.id));return c}));
+// a report has left, or was thrown away: its words leave with it, the words of another report stay
+const settle=w=>{const d=drafts();if(d[w.k]?.w===w.d){delete d[w.k];lay(d)}if(key()===w.k&&words.value===w.d)words.value=model.value=''},idle=()=>!busy&&!$('#form').hidden;
 // it is there. What was typed while it was on its way is not lost
-function done(n,typed,set){no=n;quiet();check=null;tv='';tab.set('');if(words.value===typed){words.value='';keep.set('draft','')}if(model.value===set)model.value='';keep.set('model',model.value.trim());$('#form').hidden=$('#say').hidden=true;$('#thanks').hidden=false;draw();window.SEEN?.('do.report');$('#thanks').focus();scrollTo(0,0)}
-async function late(){const got=[];for(const w of waits()){const c=await post(w);if(c===204)got.push(w);else if(c!==400&&c!==413){if(c===429&&tries++<3)setTimeout(late,65000);break}}
- if(!got.length||busy||$('#form').hidden)return;const mine=!check&&got.find(w=>w.t===text());if(mine)return done(mine.id,words.value,model.value);
- if(got.some(w=>w.d&&w.d===words.value)){words.value='';keep.set('draft','')}const n=got.map(w=>w.id);tell(n.length>1?'بلاغاتك السابقة وصلتنا، أرقامها '+n.join('، '):'بلاغك السابق وصلنا، رقمه '+n[0],(n.length>1?'Your earlier reports have arrived, numbers ':'Your earlier report has arrived, number ')+n.join(', '))}
-async function sendCheck(){const r=check,res=await ask(CHECK,'text/plain;charset=utf-8',{op:'report',report:r});let a;try{a=await res.json()}catch{}
- if(a?.ok===true)return done(codeOf(r.hash));
- if(a?.error&&a.error!=='rate'&&a.error!=='server'){a.error==='time'?tell('هذا فحص قديم. افحص تلفزيونك من جديد وصوّر الرمز الجديد.','This check is old. Check your TV again and scan the new code.'):tell('ما قدرنا نقبل هذا الفحص. افحص تلفزيونك من جديد وصوّر الرمز الجديد.','We could not take this check. Check your TV again and scan the new code.');return true}   // the same code will never pass
+function done(n,typed,set){const w=words.value===typed?'':words.value,m=model.value===set?'':model.value,d=drafts();delete d[key()];lay(d);no=n;quiet();check=null;tv='';tab.set('');load();if(w||m){words.value=w;model.value=m;save()}$('#form').hidden=$('#say').hidden=true;$('#thanks').hidden=false;draw();window.SEEN?.('do.report');$('#thanks').focus();scrollTo(0,0)}
+const arrived=n=>idle()&&tell(n.length>1?'بلاغاتك السابقة وصلتنا، أرقامها '+n.join('، '):'بلاغك السابق وصلنا، رقمه '+n[0],(n.length>1?'Your earlier reports have arrived, numbers ':'Your earlier report has arrived, number ')+n.join(', '));
+// not there yet: the open report, or an earlier one. Both can be thrown away
+function unsent(l,mine,many,cut){if(!idle())return;gone=l.map(w=>w.id);pair(mine,true);const kept=!mem;
+ tell((many?'وصلنا كثير الحين. ':mine?'ما انرسل للحين. ':l.length>1?'بلاغاتك السابقة ما انرسلت للحين. ':'بلاغك السابق ما انرسل للحين. ')+(kept?(mine?'كلامك محفوظ هنا شهر، ويروح':l.length>1?'محفوظة هنا شهر، وتروح':'محفوظ هنا شهر، ويروح')+' بنفسه'+(!mine&&l.length>1?'ا':'')+' إذا رجعت للصفحة والنت شغال.':mine?'هذا المتصفح ما يحفظ شي، فكلامك باقي ما دامت الصفحة مفتوحة. جرّب مرة ثانية.':'هذا المتصفح ما يحفظ شي، فخل الصفحة مفتوحة لين يرجع النت.')+(cut?' نحفظ خمسة بلاغات بس، فراح أقدمها.':''),
+  (many?'A lot is coming in right now. ':mine?'It was not sent yet. ':l.length>1?'Your earlier reports were not sent yet. ':'Your earlier report was not sent yet. ')+(kept?(mine?'Your words are saved here for 30 days, and go':l.length>1?'They are saved here for 30 days, and go':'It is saved here for 30 days, and goes')+(mine||l.length>1?' by themselves':' by itself')+' when you come back to this page with the internet on.':mine?'This browser saves nothing, so your words stay only while this page is open. Try again.':'This browser saves nothing, so keep this page open until the internet is back.')+(cut?' We keep five reports, so the oldest one is gone.':''))}
+async function late(){hold(waits());const got=[];let many;for(const w of waits()){const c=await post(w);if(c===204)got.push(w);else if(c!==400&&c!==413){many=c===429;if(many&&tries++<3)setTimeout(late,65000);break}}
+ const mine=idle()&&!check&&got.find(w=>w.t===text());if(mine){got.forEach(w=>w!==mine&&settle(w));return done(mine.id,words.value,model.value)}got.forEach(settle);if(got.length)return arrived(got.map(w=>w.id));
+ const l=waits();if(l.length&&!last)l.length===1&&!check&&l[0].t===text()?unsent(l,true,many):unsent(l,false,many)}
+async function sendCheck(){const r=check,my=turn,res=await ask(CHECK,'text/plain;charset=utf-8',{op:'report',report:r});let a;try{a=await res.json()}catch{}
+ if(my!==turn&&check?.hash!==r.hash){a?.ok===true?arrived([codeOf(r.hash)]):idle()&&tell('فحصك السابق ما انرسل. صوّر رمزه من التلفزيون مرة ثانية.','Your earlier check was not sent. Scan its code on the TV again.');return}
+ busy=0;$('#send').disabled=false;if(a?.ok===true)return done(codeOf(r.hash));
+ if(a?.error&&a.error!=='rate'&&a.error!=='server'){$('#send').disabled=true;return a.error==='time'?tell('هذا فحص قديم. افحص تلفزيونك من جديد وصوّر الرمز الجديد.','This check is old. Check your TV again and scan the new code.'):tell('ما قدرنا نقبل هذا الفحص. افحص تلفزيونك من جديد وصوّر الرمز الجديد.','We could not take this check. Check your TV again and scan the new code.')}   // the same code will never pass
  tell('ما انرسل. الفحص باقي هنا ما دامت الصفحة مفتوحة، شف النت وجرّب مرة ثانية.','It was not sent. The check stays here while this page is open. Look at the internet and try again.')}
 $('#form').onsubmit=async e=>{e.preventDefault();if(busy)return;if(!check&&!has()&&one(words.value).length<LEAST){tell('اكتب لنا سطر واحد أول.','Write one line first.');words.focus();return}
- busy=1;quiet();$('#send').disabled=true;tell('نرسله الحين.','Sending.');const typed=words.value,set=model.value,free=()=>{busy=0;$('#send').disabled=false};
- if(!real){free();return done('-',typed,set)}if(check){const never=await sendCheck();free();$('#send').disabled=never===true;return}
+ busy=1;quiet();$('#send').disabled=true;tell('نرسله الحين.','Sending.');const typed=words.value,set=model.value,my=turn;
+ if(!real){busy=0;$('#send').disabled=false;return done('-',typed,set)}if(check)return sendCheck();
  // the same words again, also after a reload, keep their number, so nothing counts twice
- const t=text(),l=waits(),w=l.find(x=>x.t===t)||{id:String(10000000+crypto.getRandomValues(new Uint32Array(1))[0]%90000000),t,d:typed};let kept=hold(l.includes(w)?l:[...l,w]);const c=await post(w);free();
- if(c===204)return done(w.id,typed,set);$('#copy').hidden=false;
- if(c===400||c===413)return tell('ما قدرنا نقرأ هذا البلاغ. كلامك باقي هنا، صوّر الرمز من التلفزيون مرة ثانية.','We could not read this report. Your words are still here. Scan the code on the TV again.');
- const all=waits(),cut=all.length>FIVE;if(cut)kept=hold(all.slice(-FIVE));const many=c===429;
- tell((many?'وصلنا كثير الحين. ':'ما انرسل للحين. ')+(kept?'كلامك محفوظ هنا، ويروح بنفسه إذا رجعت للصفحة والنت شغال.':'هذا المتصفح ما يحفظ شي، فكلامك باقي ما دامت الصفحة مفتوحة. جرّب مرة ثانية.')+(cut?' نحفظ خمسة بلاغات بس، فراح أقدمها.':''),
-  (many?'A lot is coming in right now. ':'It was not sent yet. ')+(kept?'Your words are saved here, and go by themselves when you come back to this page with the internet on.':'This browser saves nothing, so your words stay only while this page is open. Try again.')+(cut?' We keep five reports, so the oldest one is gone.':''))};
+ const t=text(),l=waits(),w=l.find(x=>x.t===t)||{id:String(10000000+crypto.getRandomValues(new Uint32Array(1))[0]%90000000),t,d:typed,k:key(),at:Date.now()};hold(l.includes(w)?l:[...l,w]);const c=await post(w);
+ const all=waits(),cut=all.length>FIVE;if(cut)hold(all.slice(-FIVE));
+ // another report was opened meanwhile: this answer is about the earlier one, and touches nothing of the open one
+ if(my!==turn&&(check||text()!==t)){if(c===204){settle(w);return arrived([w.id])}return c===400||c===413?idle()&&tell('ما قدرنا نقرأ بلاغك السابق. صوّر رمزه من التلفزيون مرة ثانية.','We could not read your earlier report. Scan its code on the TV again.'):unsent([w],false,c===429,cut)}
+ busy=0;$('#send').disabled=false;if(c===204)return done(w.id,typed,set);
+ if(c===400||c===413){pair(true);return tell('ما قدرنا نقرأ هذا البلاغ. كلامك باقي هنا، صوّر الرمز من التلفزيون مرة ثانية.','We could not read this report. Your words are still here. Scan the code on the TV again.')}
+ unsent([w],true,c===429,cut)};
+$('#drop').onclick=()=>{const l=waits(),out=l.filter(w=>gone.includes(w.id));hold(l.filter(w=>!gone.includes(w.id)));out.forEach(settle);quiet();draw();tell('انمسح.','Deleted.');$('#send').focus()};
 $('#copy').onclick=async()=>{const w=tv?text():words.value.trim();let done;try{await navigator.clipboard.writeText(w);done=1}catch{const a=document.createElement('textarea');a.value=w;a.readOnly=true;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{done=document.execCommand('copy')}catch{}a.remove()}done?tell('انتسخ كله.','All of it is copied.'):tell('ما قدرنا ننسخه، حدّده وانسخه بإصبعك.','We could not copy it. Select it and copy it by hand.')};
 $('#more').onclick=()=>{no='';$('#thanks').hidden=true;$('#form').hidden=$('#say').hidden=false;draw();words.focus()};
 speak([keep.get('lang'),q.get('lang'),/^ar/i.test(navigator.language||'ar')?'ar':'en'].find(l=>/^(ar|en)$/.test(l)));
