@@ -4,7 +4,7 @@
 
 Do not open a public GitHub issue, discussion or pull request for a security problem.
 
-Use the report form, which is anonymous and needs no account:
+Use the report script; it is anonymous and needs no account:
 
     optimize/share.sh --preview --problem --owner "<what you found, in your words>" "<what you checked>"
 

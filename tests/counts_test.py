@@ -53,7 +53,7 @@ counts, rule = code(A / "Counts.java"), code(A / "CountRule.java")
 both = counts + rule
 check("nothing that names a TV or a person can get in", not re.search(r"ANDROID_ID|Settings\.Secure|Build\.|UUID|getSerial|AdvertisingId|GamePrefs|\bnames?\(\)|cityTz|VERSION|Random|setRequestProperty\(\"(?!Content-Type|User-Agent)", both), re.findall(r"ANDROID_ID|Build\.|UUID|VERSION|Random", both))
 check("the request names no model of the TV", '"User-Agent", "urtv/2 (Android TV)"' in counts)
-check("one address, one place that sends", re.findall(r'"(https?://[^"]+)"', both) == ["https://c.zadhm.com"] and counts.count("openConnection()") == 1 and 'HOST + "/c"' in counts)
+check("one address, one place that sends", re.findall(r'"(https?://[^"]+)"', both) == ["https://c.urtv.tv"] and counts.count("openConnection()") == 1 and 'HOST + "/c"' in counts)
 check("the switch: nothing is added, sent or led through us with it off", all(x in counts for x in ("if (!sp.getBoolean(ON, true)) return;", "if (!on(app)) return;", 'return on(c) ? HOST + "/a/" + ad : site;')) and "edit().clear().putBoolean(ON, on)" in counts[counts.index("static void setOn"):][:300])
 check("off: the home app's two sums go too, and it adds nothing while it is off", '"counts_off"' in counts and "else homeOff(app, mine);" in counts and "synchronized (HOME) { if (still(mine)) try {" in counts and "READ_NOW_PLAYING" in code(H / "tilawah/NowPlayingProvider.java").split('"counts_off"')[1][:200] and "Ads.forget(getContext());" in code(H / "tilawah/NowPlayingProvider.java")
       and 'if (link(app, "").isEmpty()) sums(app).edit().clear().apply();' in code(H / "Ads.java"))
@@ -91,6 +91,6 @@ conf = code(A / "ConfigProvider.java"); part = conf[conf.index('"counts_on"'):][
 check("only our home app may ask for the link", "READ_CONFIG" in part and "SecurityException" in part)
 
 doc = (ROOT / "docs/COUNTS.md").read_text(encoding="utf-8")
-check("the docs say it", "إحصائية الاستخدام" in doc and "c.zadhm.com" in (ROOT / "docs/NETWORK.md").read_text(encoding="utf-8") and "COUNTS.md" in (ROOT / "docs/ADS.md").read_text(encoding="utf-8") and "COUNTS.md" in (ROOT / "docs/README.md").read_text(encoding="utf-8"))
+check("the docs say it", "إحصائية الاستخدام" in doc and "c.urtv.tv" in doc and "| c.urtv.tv |" in (ROOT / "docs/NETWORK.md").read_text(encoding="utf-8") and "COUNTS.md" in (ROOT / "docs/ADS.md").read_text(encoding="utf-8") and "COUNTS.md" in (ROOT / "docs/README.md").read_text(encoding="utf-8"))
 print("All good." if not failed else f"{failed} failed")
 raise SystemExit(1 if failed else 0)

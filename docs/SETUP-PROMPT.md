@@ -198,7 +198,7 @@ yet»), or an old UrTV folder is there without a working `.git`, delete that fol
   then `optimize/share.sh --preview --problem --agent "<you and your model>" --owner "<my words>" "<what you checked
   and found, two to five plain lines>"`, show me the whole text, ask «أرسله؟», and only if I say yes
   `optimize/share.sh --send`. Never open a GitHub issue, discussion, comment or pull request for me, never use `gh`
-  or the GitHub website on my behalf: the developer reads the form, and a GitHub post is public and can carry my
+  or the GitHub website on my behalf: the developer reads these reports, and a GitHub post is public and can carry my
   details. If the TV doesn't answer, send it anyway: the report says so.
   A problem report also carries what the screen shows (the front activity, the windows that dim, the WebView, the brightness setting). For a dark or black
   screen ask me «أقيس سطوع الصورة؟» and only if I say yes add `--screencap`: the picture is measured on this computer, one line of numbers is sent, the picture is deleted.

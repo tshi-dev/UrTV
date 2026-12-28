@@ -28,8 +28,8 @@ people; they are what CI cannot see (a remote's latency on a TCL, a word cut on 
 
 ## Before master moves: the services the release talks to
 
-- 4.4: the reports part of `c.zadhm.com` (`/r`, `urtv-counts/worker.js` with its `reports` table and `REPORT_LIMIT`) is deployed **before** the
-  release, with the owner's OK for that deploy. Until it answers 204 a TV keeps its report and tries again only when the setup's page is
+- 4.4: `c.urtv.tv` (`/c`, `/a`, `/r`, `/s`: `urtv-counts/worker.js` with its `reports` table and `REPORT_LIMIT`) answers **before** the
+  release and before `docs/share/` goes to GitHub Pages, with the owner's OK for that deploy. Until it answers 204 a TV keeps its report and tries again only when the setup's page is
   opened again, so nothing is lost, but nobody hears of a setup that failed.
 
 ## A gate fails after master moved
