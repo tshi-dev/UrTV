@@ -1,3 +1,4 @@
-[{"name":"a","job":{"do":"person","who":"young","exprs":["smile"],"views":["front","tq2","side"],"samples":24,"span":4.8}},
- {"name":"d","job":{"do":"person","who":"grand","exprs":["smile"],"views":["front","tq","back"],"samples":24,"span":4.8}},
+[{"name":"a","job":{"do":"person","who":"young","exprs":["calm"],"views":["front","tq","tq2"],"samples":24,"span":4.8}},
+ {"name":"b","job":{"do":"person","who":"young","exprs":["smile"],"views":["front","tq2"],"samples":24,"span":4.8,"over":{"cloth":{"kind":"shemagh","ends":["back","back"]}}}},
+ {"name":"d","job":{"do":"person","who":"grand","exprs":["laugh"],"views":["front"],"samples":24,"span":4.8}},
  {"name":"e","job":{"do":"person","who":"woman","exprs":["smile"],"views":["front","tq","side"],"samples":24,"span":4.8}}]

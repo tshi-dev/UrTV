@@ -49,10 +49,19 @@ def thobe(P,Q,N,m,p):
         if y_>ys[-1]: ball("button",np.array([0,y_,np.interp(y_,ys[::-1],zf[::-1])+.030]),.036,bm,20)
     return V,F
 def torso_solid(V,F): return B(V),F
+def slice_(V,Q,top,tilt,h0=.47,k=.10):
+    """cuts the front opening and the neck exactly along straight lines"""
+    import bmesh; t=bmesh.new(); vs=[t.verts.new(v) for v in V.tolist()]; [t.faces.new([vs[int(i)] for i in q]) for q in Q]
+    def bis(co,no,test): g=[f for f in t.faces if test(f.calc_center_median())]; bmesh.ops.bisect_plane(t,geom=g+list({e for f in g for e in f.edges})+list({v for f in g for v in f.verts}),plane_co=co,plane_no=no,dist=1e-5)
+    # yy=y-tilt*(z-.4); opening |x|=h0+k*(top-yy); neck yy=top
+    bis((0,top,.4),(0,1,-tilt),lambda c:True)
+    for s in(1,-1): bis((s*h0,top,.4),(s,k,-k*tilt),lambda c,s=s:c.z>.1 and c.x*s>-.1)
+    def out(c): yy=c.y-tilt*(c.z-.4); return yy>top or (c.z>.2 and abs(c.x)<h0+k*max(top-yy,0))
+    bmesh.ops.delete(t,geom=[f for f in t.faces if out(f.calc_center_median())],context="FACES"); bmesh.ops.triangulate(t,faces=[f for f in t.faces if len(f.verts)>4]); t.verts.index_update(); W=np.array([v.co[:] for v in t.verts]); F=[[v.index for v in f.verts] for f in t.faces]; t.free(); return W,np.array([f if len(f)==4 else f+[-1] for f in F])
 def bisht(P,Q,N,m,p,col="#3A2417",gold="#C79A3E"):
     """the cloak: hangs open from the shoulders over the thobe, a gold band along both edges and round the neck"""
     ny=m.gn[1]-p.get("collar_drop",.60); tilt=-.32; yy=P[:,1]-tilt*(P[:,2]-.4); V,F,u=sub(P+N*(.24-.12*sm(ny-.3,ny+.3,yy))[:,None],Q,yy<ny+.34); V=lap(V,F,90); n=normals(V,F); x,y,z=V.T; ax=np.abs(x); V=V+n*(.05+.03*np.sin(ax*8+y*1.5)*sm(.6,1.4,ax)*(z>0))[:,None]
-    o=mesh("b",B(V),F); W,Q2=subdiv(B(V),F,2); bpy.data.objects.remove(o); V=H(W); x,y,z=V.T; ax=np.abs(x); yy=y-tilt*(z-.4); top=ny+.20; half=.47+.10*np.clip(top-yy,0,3); side=np.where(z>.2,ax-half,9.); dn=top-yy; dist=np.minimum(side,dn); W,f,u2,o_=cut(V,Q2,dist,0,1); a1=o_[side[o_]<0]; W[a1,0]=np.where(x[a1]<0,-1,1)*half[a1]; b1=o_[dn[o_]<0]; W[b1,1]+=dn[b1]; m_=-np.ones(len(V),int); m_[u2]=np.arange(len(u2)); V2,F2=W[u2],m_[f]; dist=np.maximum(dist,0)
+    o=mesh("b",B(V),F); W,Q2=subdiv(B(V),F,2); bpy.data.objects.remove(o); V=H(W); x,y,z=V.T; ax=np.abs(x); yy=y-tilt*(z-.4); top=ny+.20; half=.47+.10*np.clip(top-yy,0,3); side=np.where(z>.2,ax-half,9.); dn=top-yy; dist=np.minimum(side,dn); V2,F2=slice_(V,Q2,top,tilt); x,y,z=V2.T; ax=np.abs(x); yy=y-tilt*(z-.4); dist=np.minimum(np.where(z>.2,ax-(.47+.10*np.clip(top-yy,0,3)),9.),top-yy); u2=np.arange(len(V2)); dist=np.maximum(dist,0)
     M=mat("bisht",col,.72,sheen=.5,spec=.25); T=M.node_tree; b=T.nodes["Principled BSDF"]; a=T.nodes.new("ShaderNodeAttribute"); a.attribute_name="edge"; r=T.nodes.new("ShaderNodeValToRGB"); r.color_ramp.interpolation="CONSTANT"; e=r.color_ramp.elements; L=[(0,gold),(.17,"#8C6420"),(.185,gold),(.215,col)]
     while len(e)<4: e.new(.5)
     for k,(q,h) in zip(e,L): k.position=q; k.color=(*lin(h),1)
