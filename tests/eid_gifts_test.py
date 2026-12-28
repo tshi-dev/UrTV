@@ -53,7 +53,7 @@ check("no network, no log, no payment, nothing told to another app", not out, ou
 check("the cards are in a file of their own", 'PREFS = "eid_gifts"' in page and set(re.findall(r"getSharedPreferences\((\w+)", page)) == {"PREFS"})
 takers = [p.name for p in list(HOME.rglob("*.java")) + list((ROOT / "android/app/src/main/java").rglob("*.java")) if p.name != "EidGiftsActivity.java" and "eid_gifts" in code(p) or p.name in ("EidEnvelope.java", "EidOpening.java") and "Preferences" in code(p)]
 check("no backup, report or other page takes them", not takers, takers)
-check("it reads that day's cards only", "EidGifts.read(prefs(this).getString(KEPT, \"\"), day)" in page and "today() != day" in body(page, "protected void onResume()"))
+check("it reads that day's cards only", "EidGifts.read(prefs(this).getString(KEPT, \"\"), day, getIntent().getLongExtra(\"first\", 0))" in page and "today() != day" in body(page, "protected void onResume()"))
 forget = body(page, "static void forget(")
 check("the home takes the cards of a day gone by away, once a day and off the UI thread", "EidGifts.gone(" in forget and "remove(KEPT)" in forget and re.search(r"day != swept.*swept = day;.*io\(\)\.execute\(\(\) -> EidGiftsActivity\.forget\(a, day\)\)", home) is not None, forget)
 check("and does it before it looks whether it is an Eid at all", home.index("EidGiftsActivity.forget") < home.index("if (now.what == EidRule.NONE "))

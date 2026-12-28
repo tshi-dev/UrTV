@@ -65,6 +65,11 @@ public final class EidGiftsRun {
         for (String s : broken) { EidGifts r = EidGifts.read(s, day); check("not whole: an empty page, no error (" + (s == null ? "null" : s.replace("\n", "/")) + ")", r.pack().equals(none.pack()), r.pack()); }
 
         // a power cut: the clock starts years back, and the day's cards wait for the right time; what is of a day gone by goes
+        EidGifts eve = EidGifts.read("", day - 1, day).write(0, "50").hide(new java.util.Random(1));
+        check("written on the evening before: for the Eid's first day, and there in the morning", eve.day == day && EidGifts.read(eve.pack(), day - 1, day).pack().equals(eve.pack()) && EidGifts.read(eve.pack(), day, day).pack().equals(eve.pack()) && !EidGifts.gone(eve.pack(), day), eve.pack());
+        check("the moon moved the Eid a day on, or back: still there", EidGifts.read(eve.pack(), day, day + 1).written() == 1 && EidGifts.read(eve.pack(), day, day + 1).day == day + 1 && EidGifts.read(eve.pack(), day - 1, day - 1).written() == 1, "");
+        check("the second day of the Eid: gone", EidGifts.read(eve.pack(), day + 1, day).written() == 0 && EidGifts.gone(eve.pack(), day + 1), "");
+        check("weeks before: that day's only", EidGifts.read("", day - 40, day).day == day - 40 && EidGifts.forDay(day - 3, day) == day && EidGifts.forDay(day - 4, day) == day - 4, "");
         check("kept of a day gone by: taken away", EidGifts.gone(h.pack(), day + 1) && EidGifts.gone(w.pack(), day + 400), "");
         check("of today, or of a later day (the clock is wrong after a power cut): it stays", !EidGifts.gone(h.pack(), day) && !EidGifts.gone(h.pack(), day - 1) && !EidGifts.gone(one.pack(), 0), "");
         check("and what is no day at all goes, nothing kept is left alone", EidGifts.gone("x\nh0\n50", day) && EidGifts.gone("99999999999999999999\nh0\n50", day) && !EidGifts.gone("", day), "");

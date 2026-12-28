@@ -7836,7 +7836,7 @@ function boot(){
   periodic(loadWeather, 30*60*1000);
   cardTimers();
   designInit();   // 4.4 the screensaver's design (info: nothing changes)
-  setTimeout(() => { EID_READY = true; eidTick(); }, OPENS ? 6000 : 1500);   // 4.5 «تهنئة العيد»: over the finished page, never in the app's opening
+  setTimeout(() => { EID_READY = true; if(CONFIG.takbeer) adhanLiveTick(); eidTick(); }, OPENS ? 6000 : 1500);   // 4.5 «تهنئة العيد»: over the finished page, never in the app's opening
   loadSchool();   // «إجازات المدارس»: only with #cd=school
   setTimeout(designTick, 2500);   // once the first prayers, weather and slot are in
   setInterval(applyNight, 60*1000);

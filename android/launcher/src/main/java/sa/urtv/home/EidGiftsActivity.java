@@ -34,7 +34,7 @@ import java.util.Random;
 /**
  * 4.5 «العيدية», just for fun, on an Eid's day from the greeting (EidScreen), and from the Eid's own page in the settings (EidActivity): a grown-up writes the cards (OK goes through the ready
  * ones, a long press writes their own words), hides and mixes them, and each child opens one envelope (EidEnvelope draws them, EidOpening is the moment itself). No money, no network; what was
- * written is in this app's own file for that day only (EidGifts), and goes with it.
+ * written is in this app's own file for that day only (EidGifts), and goes with it; written on the evenings before the Eid it waits for its first day.
  */
 public class EidGiftsActivity extends MiniPage {
     static final String PREFS = "eid_gifts", KEPT = "cards";
@@ -57,7 +57,7 @@ public class EidGiftsActivity extends MiniPage {
     private EidOpening opening;
 
     /** @param kids  «وضع الأطفال», as the home knows it: asked here it could wait for the disk */
-    static void open(Activity a, EidRule.Now now, boolean dark, boolean kids) { a.startActivity(new Intent(a, EidGiftsActivity.class).putExtra("eid", now.eid).putExtra("n", now.n).putExtra("dark", dark).putExtra("kids", kids)); }
+    static void open(Activity a, EidRule.Now now, boolean dark, boolean kids) { a.startActivity(new Intent(a, EidGiftsActivity.class).putExtra("eid", now.eid).putExtra("n", now.n).putExtra("first", now.first).putExtra("dark", dark).putExtra("kids", kids)); }
 
     private static SharedPreferences prefs(Context c) { return c.getApplicationContext().getSharedPreferences(PREFS, MODE_PRIVATE); }
 
@@ -76,7 +76,7 @@ public class EidGiftsActivity extends MiniPage {
         dark = getIntent().getBooleanExtra("dark", false);
         kids = getIntent().getBooleanExtra("kids", true);
         day = today();
-        box = EidGifts.read(prefs(this).getString(KEPT, ""), day);
+        box = EidGifts.read(prefs(this).getString(KEPT, ""), day, getIntent().getLongExtra("first", 0));
         if (kids && !box.hidden) { finish(); return; }
         moves = AdKit.moves(this) && Ram.memory(this) != Ram.LOW;   // animations off in the TV's settings, «الوضع الخفيف» or a TV with little memory: everything is where it ends at once
         paper = EidScreen.look(eid, dark);
@@ -127,6 +127,7 @@ public class EidGiftsActivity extends MiniPage {
     @Override protected void onResume() {
         super.onResume();
         if (Guests.on(this)) { finish(); return; }   // what the family wrote is not for guests
+        if (!kids && Parental.state(this).kids) { finish(); return; }   // «وضع الأطفال» came on meanwhile: the writing is not for them
         if (today() != day) { forget(this, today()); finish(); }
     }
 
@@ -251,7 +252,7 @@ public class EidGiftsActivity extends MiniPage {
 
     private void again() {
         new Ask(this, R.drawable.ic_eid, S.t("تكتبون بطاقات ثانية؟"), S.t("البطاقات هذي تروح"))
-                .answer(S.t("نعم"), () -> { keep(EidGifts.none(day)); draw(0); return true; })
+                .answer(S.t("نعم"), () -> { keep(EidGifts.none(box.day)); draw(0); return true; })
                 .answer(S.t("لا"), null).safe().show();
     }
 
@@ -305,7 +306,10 @@ public class EidGiftsActivity extends MiniPage {
         if (moves) o.animate().alpha(0f).setDuration(180).withEndAction(gone).start(); else gone.run();
     }
 
-    @Override public boolean dispatchKeyEvent(KeyEvent e) { return opening != null && opening.key(e) || super.dispatchKeyEvent(e); }
+    @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0 && !isFinishing() && today() != day) { forget(this, today()); finish(); return true; }   // midnight passed while it stood there
+        return opening != null && opening.key(e) || super.dispatchKeyEvent(e);
+    }
 
     // ---------------------------------------------------------------- pieces
 

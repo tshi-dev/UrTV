@@ -7,7 +7,7 @@ import java.util.Random;
 
 /**
  * 4.5 «العيدية», just for fun: what is on the hidden cards. A grown-up writes them, they are mixed, and each child opens one with the remote. No money moves and nothing leaves the TV. The
- * cards are that day's only: read on any other day they are none. No Android in here (tests/eid_gifts_test.py).
+ * cards are that day's only, or the Eid's first day's when they are written on the evenings before it: read on any other day they are none. No Android in here (tests/eid_gifts_test.py).
  */
 final class EidGifts {
     /** cards at the most; letters of a card's own words at the most */
@@ -131,6 +131,20 @@ final class EidGifts {
         for (boolean o : open) b.append(o ? '1' : '0');
         for (String c : cards) b.append('\n').append(c);
         return b.toString();
+    }
+
+    /** the day they are for: written up to three days before the Eid they wait for its first day, else today's */
+    static long forDay(long today, long first) { return first > today && first - today <= 3 ? first : today; }
+
+    /** what was kept for that day; also when the moon has moved the Eid by one day since. A day gone by is none */
+    static EidGifts read(String kept, long today, long first) {
+        long to = forDay(today, first);
+        for (long d = to - 1; d <= to + 1; d++) {
+            if (d == to || d < today) continue;
+            EidGifts g = read(kept, d);
+            if (g.written() > 0) return new EidGifts(to, g.cards, g.hidden, g.open);
+        }
+        return read(kept, to);
     }
 
     /** what was kept, when it is {@code today}'s and whole; else none */
