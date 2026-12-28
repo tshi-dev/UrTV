@@ -32,6 +32,11 @@ public final class RescuePlanRun {
             && !RescuePlan.keepsOurSaver("com.google.android.backdrop/.Backdrop") && !RescuePlan.keepsOurSaver("null") && !RescuePlan.keepsOurSaver(null)
             && RescuePlan.SAVER_KEPT.contains("شاشة التوقف بقيت شاشة UrTV"));
         check("a list the shell would read is never sent", !RescuePlan.plan(inst, set(), null, "a/.B;rm:" + ex).a11yChanged);
+        String safe = SetupLists.SAFE[0], safe2 = SetupLists.SAFE[1];
+        check("#89: an empty record with apps of our list off is said (set up from a computer); what the TV had off outside our list is not counted",
+            RescuePlan.unknownOff(RescuePlan.ledger("\n"), set(safe, safe2, "com.maker.own")) == 2 && RescuePlan.unknownOff(RescuePlan.ledger(""), set("com.maker.own")) == 0);
+        check("#89: ... never with a record, with a home that did not answer (its own words), or when the TV did not say what is off",
+            RescuePlan.unknownOff(RescuePlan.ledger(safe), set(safe2)) == 0 && RescuePlan.unknownOff(null, set(safe)) == 0 && RescuePlan.unknownOff(RescuePlan.ledger(""), null) == 0);
         check("packages(): the end marker is required", RescuePlan.packages("package:a\npackage:b\n") == null && RescuePlan.packages("package:a\r\nEND_OF_LIST").equals(set("a")));
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
         System.exit(bad == 0 ? 0 : 1);
