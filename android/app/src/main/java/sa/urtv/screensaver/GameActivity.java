@@ -163,13 +163,14 @@ public abstract class GameActivity extends Activity {
     protected final void redraw() {
         if (root == null) return;
         boolean on = gameOn();
-        if (on != counted) { counted = on; if (on && !again) Counts.played(this, countId(), countPhones()); }
+        boolean over = counted && !on && !again;
+        if (on != counted) { counted = on; if (on && !again) Counts.played(this, countId(), countPhones()); if (on && !again) { homeDone = homeCut = false; homeLine = null; homeBy.clear(); } }
         if (on) again = false;
         scene.stop(); look(); onColour = false; hintsAt = 96;
         if (howtoOpen) { showHowTo(); return; }
         root.removeAllViews(); handCount = null;
         root.setBackgroundColor(L.paper);
-        if (namesMode > 0) drawNames(); else if (joining) { int[] n = goesOnWith(true); drawJoin(n[0], n[1]); } else if (pauseCard) drawPause(); else if (hand > 0) drawHand(); else draw();
+        if (namesMode > 0) drawNames(); else if (joining) { int[] n = goesOnWith(true); drawJoin(n[0], n[1]); } else if (pauseCard) drawPause(); else if (hand > 0) drawHand(); else { draw(); if (over && !gameOn()) homeOver(new String[0], null); }
     }
 
     /** «الشكل البسيط» as it is saved now, for this screen and for the phones that are in: read at every drawing, so a change reaches both; the seats keep their characters */
@@ -291,7 +292,7 @@ public abstract class GameActivity extends Activity {
         int k = rows[Math.min(pauseSel, rows.length - 1)];
         if (k == GO_ON) closePause();
         else if (k == SWITCH) switchWay();
-        else if (k == END_ROUND) { gone = none = pauseCard = false; goneAt = 0; cancelHandOver(); onPauseChanged(false, System.currentTimeMillis()); onEndRound(); redraw(); }   // a hand-over that was up goes with the round
+        else if (k == END_ROUND) { gone = none = pauseCard = false; goneAt = 0; cancelHandOver(); onPauseChanged(false, System.currentTimeMillis()); homeCut = true; onEndRound(); redraw(); }   // a hand-over that was up goes with the round
         else finish();
     }
 
@@ -332,7 +333,7 @@ public abstract class GameActivity extends Activity {
         if (goesOnWith(toPhones) == null) { gone = none = pauseCard = false; goneAt = 0; cancelHandOver(); onPauseChanged(false, System.currentTimeMillis()); phonesPicked(toPhones ? 1 : 0); if (!toPhones) leaveRoom(); restart(way); return; }
         if (!toPhones) onRemote(); else if (openJoin()) { joining = phoneLobby = true; lobbyBtn = 0; redraw(); }
     }
-    private void onRemote() { phonesPicked(0); leaveRoom(); closePhones(); goOn(null); }
+    private void onRemote() { homeBy.clear(); homeBy.putAll(homeRoom()); phonesPicked(0); leaveRoom(); closePhones(); goOn(null); }
     private void goOn(String[] seats) { joining = pauseCard = gone = none = false; goneAt = 0; cancelHandOver(); onPauseChanged(false, System.currentTimeMillis()); onSwitched(seats); redraw(); }
     private void keyJoining(boolean back, boolean ok, int d) {
         if (back) { leaveRoom(); closePhones(); redraw(); return; }   // to the pause card, the round as it was
@@ -754,13 +755,14 @@ public abstract class GameActivity extends Activity {
     protected String phoneWhy(String key) { return S.t("على عدد الجوالات"); }
     /** the game's way out of the phone room: starts the same game on the one remote (null = it has no remote way, only phones) */
     protected Runnable remoteWay() { return null; }
-    private void phoneRows(GameChips c) { boolean ph = c.picked("phones") == 1; for (String k : phoneHidden()) c.hide(k, ph, phoneWhy(k)); if (!ph) onRows(c); c.names = namesKind() != null && !ph; }
+    private void phoneRows(GameChips c) { boolean ph = c.picked("phones") == 1; for (String k : phoneHidden()) c.hide(k, ph, phoneWhy(k)); if (!ph) onRows(c); c.names = namesKind() != null && !ph; if (peopleKind() != null && !ph) c.names = true; }
     /** the remote plays: rows that depend on another row (how many teams, when someone plays alone) are hidden here, with what their place says then */
     protected void onRows(GameChips c) { }
 
     /** the ready screen: up to nine rows of chips and the big start button; the focus opens on the first row, and OK on a choice that stands goes on to the button (OK twice starts with last time's choices); the game's own colours and two of its people beside the rows */
     protected final void setup(GameChips c, String startLabel) {
         if (!switching) again = false;
+        homeDone = true;   // back on this page nothing of a round is left to count
         c.hasHelp = howtoContent() != null; boolean full = scene.on();
         titleInset = c.hasHelp ? 80 : 0;   // the small line makes room for the «!» at the end corner
         boolean asks = c.get("phones") != null; int way = GameRegistry.needsPhones(id()) ? 2 : 0;
@@ -787,13 +789,14 @@ public abstract class GameActivity extends Activity {
         if (ws > 0) root.addView(centered("▲", 34, GameLook.LAMP, true), at(64, 40, 24, 244));            // more rows above
         if (ws + fit < n) root.addView(centered("▼", 34, GameLook.LAMP, true), at(64, 40, 24, 796));       // more rows below
         root.addView(pill(startLabel, fitLine(startLabel, 52, 540), c.onButton() && c.btn == 0 && !c.help, true), at(666, 122, 96 - 13, 846));
-        if (c.names) root.addView(pill(S.t("الأسماء"), fitLine(S.t("الأسماء"), 46, 380), c.onButton() && c.btn == 1 && !c.help, false), at(480, 122, 776, 846));   // «ابدأ» ends at 749: a gap that stays clear with the ring on either
+        String who = peopleWord();
+        if (c.names) root.addView(pill(clip(who, fitLine(who, 46, 380), 400), homePlays() ? fitLine(who, 46, 380) : fitLine(S.t("الأسماء"), 46, 380), c.onButton() && c.btn == 1 && !c.help, false), at(480, 122, 776, 846));   // «ابدأ» ends at 749: a gap that stays clear with the ring on either
         else if (asks && c.picked("phones") == 1) {   // the button's place says who writes the names then
             String own = S.t("كل واحد يكتب اسمه في جواله");
             TextView t = text(own, fitSize(own, 38, 460, 110, 2), GameLook.soft(GameLook.WHITE, 0xB3), false); t.setGravity(Gravity.CENTER_VERTICAL); root.addView(t, at(480, 122, 790, 846));
         }
         if (c.help) hints(S.t("اختيار"), S.t("طريقة اللعب"), "▼", S.t("الإعدادات"), S.t("رجوع"), S.t("الألعاب"));
-        else hints("▲ ▼", S.t("السطر"), "◀ ▶", S.t("الاختيار"), S.t("اختيار"), c.onButton() ? (c.btn == 1 ? S.t("الأسماء") : startLabel) : c.settled() ? S.t("كمّل") : S.t("تأكيد"), S.t("رجوع"), S.t("الألعاب"));
+        else hints("▲ ▼", S.t("السطر"), "◀ ▶", S.t("الاختيار"), S.t("اختيار"), c.onButton() ? (c.btn == 1 ? homePlays() ? S.t("مين يلعب؟") : S.t("الأسماء") : startLabel) : c.settled() ? S.t("كمّل") : S.t("تأكيد"), S.t("رجوع"), S.t("الألعاب"));
     }
     /** the white ring with its dark gap around what has the focus */
     protected final android.graphics.drawable.Drawable ringed(int fill, float radius) {
@@ -876,7 +879,8 @@ public abstract class GameActivity extends Activity {
     private String[] nameFaces = new String[0]; private boolean onFace; private GameFaces picker;
 
     private void openNames() {
-        nameKind = namesKind(); GamePrefs.setNamesAsked(this, nameKind); nameN = Math.max(1, Math.min(GameNames.SLOTS, namesCount()));
+        nameKind = peopleKind(); GamePrefs.setNamesAsked(this, nameKind); nameN = Math.max(1, Math.min(GameNames.SLOTS, namesKind() == null ? 1 : namesCount()));
+        if (homePlays()) { homeSeats = new HomeSeats(this, nameN); namesMode = 1; redraw(); return; }
         String[] saved = GamePrefs.names(this, nameKind);
         nameCur = new String[nameN];
         for (int i = 0; i < nameN; i++) nameCur[i] = saved[i];
@@ -899,9 +903,64 @@ public abstract class GameActivity extends Activity {
         final int slot = nameSel; picker = new GameFaces(this, nameCur[slot].isEmpty() ? sug[slot] : nameCur[slot], men[slot][0], with, look -> { nameFaces[slot] = GamePeople.id(look); GamePrefs.setFaces(this, nameKind, nameFaces); });
         namesMode = 3; redraw();
     }
+    // ---- the people of the home and their numbers (docs/GAMES-NUMBERS.md): off until somebody says yes, and then nothing here changes a game
+
+    private HomeSeats homeSeats; private boolean homeDone = true, homeCut; private String homeLine;
+    /** who of the home was on the phones when the round went on with the remote: name to id */
+    private final Map<String, String> homeBy = new HashMap<>();
+    /** somebody plays alone on the remote: the start screen asks who, while the home's numbers are on */
+    protected boolean homeAlone() { return false; }
+    private String peopleKind() { String k = namesKind(); return k == null && homeAlone() && HomeStore.on(this) ? "players" : k; }
+    private boolean homePlays() { return "players".equals(peopleKind()) && HomeStore.on(this); }
+    /** the names' button: who plays, when the people of the home were chosen */
+    private String peopleWord() {
+        if (!homePlays()) return S.t("الأسماء");
+        int n = namesKind() == null ? 1 : namesCount(); StringBuilder b = new StringBuilder();
+        for (int i = 0; i < n; i++) { final int k = i; String s = HomeStore.read(this, h -> h.slot(k) == null ? null : h.slot(k).name); if (s != null) b.append(b.length() == 0 ? "" : en ? ", " : "، ").append(s); }
+        return b.length() == 0 ? S.t("مين يلعب؟") : b.toString();
+    }
+    private void closeSeats() { if (homeSeats != null) { homeSeats.close(); homeSeats = null; } }
+    /** the name is written: a known one is that person again; a new one chooses a character too */
+    private void newPerson() {
+        final HomePeople.Person known = HomeStore.read(this, h -> h.byName(nameText)), p = known != null ? known : HomeStore.add(this, nameText, ""); namesMode = 1; if (p == null) return;
+        homeSeats.came(p); if (known != null || !facesOn() || !scene.on()) return;
+        String[] with = new String[GamePeople.IDS.length]; for (HomePeople.Person o : HomeStore.read(this, HomePeople::all)) if (o != p) with[GamePeople.index(o.look)] = o.name;
+        picker = new GameFaces(this, p.name, GamePeople.look(GamePeople.index(p.look), GamePeople.tone(p.look)), with, look -> { HomeStore.change(this, h -> { h.look(p.id, GamePeople.id(look)); return null; }); HomeStore.seats(this); });
+        namesMode = 3;
+    }
+    /** who of the home is on each phone of the round, by name; empty while no phones play */
+    protected Map<String, String> homeRoom() { return phones == null || phones.room.phase() != GamePhoneRoom.Phase.PLAY ? new HashMap<>() : phones.room.homeNames(); }
+    /** the person behind a name of this round, "" for a guest and for a team */
+    private String homeId(String name) {
+        Map<String, String> m = homeRoom(); if (m.isEmpty()) m = homeBy;
+        if (!m.isEmpty()) { String id = m.get(name); return id == null ? "" : id; }
+        if (!homePlays()) return "";
+        if (namesKind() == null) return seatId(0);
+        String[] v = playerNames(Math.min(GameNames.SLOTS, namesCount())); for (int i = 0; i < v.length; i++) if (v[i].equals(name)) return seatId(i);
+        return "";
+    }
+    private String seatId(int i) { return HomeStore.read(this, h -> h.slot(i) == null ? "" : h.slot(i).id); }
+    /** a question with a right answer was answered by the player called `name`: counted for a person of the home, nothing for a guest or a team */
+    protected final void homeAnswer(String name, String subject, boolean right) { if (HomeStore.on(this)) homeAnswerOf(homeId(name), subject, right); }
+    protected final void homeAnswerOf(String id, String subject, boolean right) { if (HomeStore.on(this) && !id.isEmpty()) HomeStore.change(this, h -> { h.answer(id, subject, right); return null; }); }
+    /** the end of a round, once, however often its screen is drawn: `names` its sides, `rank` their places (null: nobody won). Everybody of the home who was in the room played. */
+    private void homeOver(String[] names, int[] rank) {
+        if (homeDone) return; homeDone = true; if (!HomeStore.on(this)) { if (!homeCut) HomeStore.ended(this); return; }
+        List<String> ids = new ArrayList<>(); List<Boolean> won = new ArrayList<>();
+        for (int i = 0; i < names.length; i++) { ids.add(homeId(names[i])); won.add(rank != null && !homeCut && rank[i] == 1); }
+        for (String id : (homeRoom().isEmpty() ? homeBy : homeRoom()).values()) if (!id.isEmpty() && !ids.contains(id)) { ids.add(id); won.add(false); }
+        if (names.length == 0 && ids.isEmpty() && homePlays()) for (int i = 0; i < (namesKind() == null ? 1 : namesCount()); i++) { ids.add(seatId(i)); won.add(false); }
+        boolean[] w = new boolean[won.size()]; for (int i = 0; i < w.length; i++) w[i] = won.get(i);
+        HomePeople.Line l = HomeStore.change(this, h -> h.over(countId(), ids.toArray(new String[0]), w, HomeStore.evening()));
+        homeLine = l == null ? null : l.kind == HomePeople.Line.RUN ? S.t("%s: %s صح ورا بعض، أطول مرة", l.who.name, num(l.n)) : l.kind == HomePeople.Line.WINS ? S.t("%s: الفوز رقم %s", l.who.name, num(l.n)) : S.t("%s: باقي %s أجوبة وتطلع النسبة", l.who.name, num(l.n));
+    }
+    /** the one line the end of a game may say, at the end side */
+    private void endLine(String s, float w) { TextView t = centered(s, fitLine(s, 42, w - 50), GameLook.WORD, true); t.setSingleLine(true); t.setBackground(round(GameLook.LAMP, 24)); t.setPadding(px(20), 0, px(20), px(8)); root.addView(t, atEnd(w, 88, 96, 96)); }
+
     private void closeFaces() { if (picker != null) { picker.close(); picker = null; } }
     private void drawNames() {
         if (namesMode == 3) { picker.draw(); return; }
+        if (homeSeats != null) { if (namesMode == 1) homeSeats.draw(); else { page(S.t("شخص جديد"), null); drawKeyboard(); } return; }
         page(nameKind.equals("players") ? S.t("أسماء اللاعبين") : S.t("أسماء الفرق"), S.t("اكتبوها أنتم"));
         if (namesMode == 2) { drawKeyboard(); return; }
         boolean faces = facesOn() && scene.on(); int[][] men = GamePeople.cast(nameFaces, nameN, inSide(nameN));   // with the characters the name's button makes room in two columns; in one there is room beside it
@@ -937,11 +996,17 @@ public abstract class GameActivity extends Activity {
     }
     private TextView padKey(String s, boolean focus) { TextView v = boxed(s, 48, GameLook.WORD); v.setSingleLine(true); v.setPadding(0, 0, 0, px(6)); v.setBackground(focus ? ringed(GameLook.GOLD, 16) : new android.graphics.drawable.InsetDrawable(round(GameLook.STONE, 16), px(6))); return v; }
     private void keyNames(boolean back, boolean ok, int dx, int dy) {
+        if (homeSeats != null && namesMode == 1) {
+            int k = homeSeats.key(back, ok, dx, dy); if (k == HomeSeats.STAY) return;
+            if (k == HomeSeats.CLOSE) { closeSeats(); namesMode = 0; } else { padLang = en ? 1 : 0; pad = new GameNames.Pad(padLang == 0); nameText = ""; namesMode = 2; }
+            redraw(); return;
+        }
         if (namesMode == 2) {
             if (back) { namesMode = 1; redraw(); return; }
             if (!ok) { pad.move(dx, dy); redraw(); return; }
             int a = pad.action();
-            if (a == GameNames.DONE) { nameCur[nameSel] = GameNames.clean(nameText); saveNames(); namesMode = 1; }
+            if (a == GameNames.DONE && homeSeats != null) newPerson();
+            else if (a == GameNames.DONE) { nameCur[nameSel] = GameNames.clean(nameText); saveNames(); namesMode = 1; }
             else if (a == GameNames.LANG) { padLang = 1 - padLang; pad = new GameNames.Pad(padLang == 0); }
             else nameText = pad.press(nameText);
             redraw();
@@ -983,7 +1048,7 @@ public abstract class GameActivity extends Activity {
     /** the names of the last round's people, seat by seat, when they are all still here: «العب من جديد» starts with them at once. Null: the room is opened anew. */
     protected final String[] samePeople() { return allHere() ? phones.room.names().toArray(new String[0]) : null; }
     protected final void closePhones() { phoneLobby = joining = false; lobbyBtn = 0; seated.clear(); if (phones != null) { phones.close(); phones = null; } }
-    @Override protected void onDestroy() { closePhones(); closeFaces(); if (sounds != null) sounds.close(); if (root != null) root.removeAllViews(); if (scene != null) scene.close(); super.onDestroy(); }
+    @Override protected void onDestroy() { closePhones(); closeFaces(); closeSeats(); if (sounds != null) sounds.close(); if (root != null) root.removeAllViews(); if (scene != null) scene.close(); super.onDestroy(); }
 
     /**
      * «ابدأ» in the lobby, for every game: the ones who are in the room at this moment are the players (their names, seat by seat), checked and frozen in one step (GamePhoneRoom.start).
@@ -1213,9 +1278,11 @@ public abstract class GameActivity extends Activity {
      */
     protected boolean calm;   // a game about the Quran: the characters stay calm, nobody jumps, nothing falls from above
     protected final void scores(String head, String sub, GameScore s, String[] names, int[] who, boolean withLast, int btn) {
+        if (btn >= 0) { int[] r = new int[s.n]; for (int i = 0; i < r.length; i++) r[i] = s.rank(i); homeOver(names, s.nobody() ? null : r); }
         boolean full = scene.on(), end = btn >= 0; int[] order = s.ranked(); int n = order.length, best = s.nobody() ? -1 : order[0];
         root.addView(text(head, fitSize(head, 92, full ? 1150 : 1728, 130, 1), GameLook.WHITE, true), at(full ? 1180 : 1728, 134, 96, full ? 92 : 60));
         if (sub != null) root.addView(text(sub, fitLine(sub, 46, full ? 1120 : 1700), GameLook.LAMP, true), at(full ? 1180 : 1728, 72, 96, full ? 222 : 190));
+        if (end && homeLine != null && full) endLine(homeLine, 500);
         float top = full ? 312 : 284, room = (end ? 800 : 940) - top, step = Math.min(128, room / n), h = step - 12, w = full ? 1130 : 1728, size = Math.min(56, h * .56f);
         for (int i = 0; i < n; i++) {
             int p = order[i], rank = s.rank(p); boolean first = rank == 1 && best >= 0; float y = top + i * step; int words = first ? GameLook.WORD : GameLook.WHITE;
@@ -1314,9 +1381,9 @@ public abstract class GameActivity extends Activity {
      * end side (your best result), may be null. With one side it stands alone in the middle.
      */
     protected final void stage(String head, String sub, String more, String[] names, String[] points, int[] who, int[] rank, int[] order, boolean won, int sel) {
-        boolean full = scene.on(); int n = Math.min(3, order.length);
+        homeOver(names, won || calm ? rank : null); boolean full = scene.on(); int n = Math.min(3, order.length);
         root.addView(text(head, fitSize(head, 80, 700, 116, 1), GameLook.WHITE, true), at(720, 120, 96, 78)); if (sub != null) root.addView(text(sub, fitLine(sub, 46, 560), GameLook.LAMP, true), at(580, 74, 96, 196));
-        if (more != null) { TextView t = centered(more, fitLine(more, 42, 440), GameLook.WORD, true); t.setSingleLine(true); t.setBackground(round(GameLook.LAMP, 24)); t.setPadding(px(20), 0, px(20), px(8)); root.addView(t, atEnd(490, 88, 96, 96)); }
+        if (more != null) endLine(more, 490); else if (homeLine != null) endLine(homeLine, 760);
         float[] hs = full ? new float[] {236, 190, 156} : new float[] {470, 390, 340}, ws = {300, 250, 235}, xs = {720, 1215, 225}; int[] fill = {GameLook.GOLD, GameLook.STONE, GameLook.FOOT};   // first in the middle and tallest, second at its right hand on the screen, third at the other side
         for (int k = n - 1; k >= 0; k--) {
             int p = order[k], r = Math.min(3, rank[p]) - 1; float w = 480, x = xs[k], base = 822, h = hs[k];

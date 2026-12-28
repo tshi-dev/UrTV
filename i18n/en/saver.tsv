@@ -2281,3 +2281,111 @@ tvOS	tvOS
 رتّب الشاشة بنفسك	Arrange the screen yourself
 التخطيط، ومكان البطاقات، وكل جزء وحده	The layout, where the cards are, and each part by itself
 التخطيط، ومكان البطاقات، وكل جزء وحده.	The layout, where the cards are, and each part by itself.
+
+# «أرقام البيت» (docs/GAMES-NUMBERS.md)
+أرقام البيت	Our numbers
+نحسب أرقام البيت؟	Keep the home’s numbers?
+كل واحد باسمه: كم جاوب صح، وكم مرة فاز.	Each person by name: how many right answers, how many wins.
+تبقى في هالتلفزيون، ما تطلع منه.	They stay on this TV and never leave it.
+إيه، احسبها	Yes, keep them
+تلقاها بعدين في الإعدادات، العائلة والجوال.	You can find them later in Settings, Family and phone.
+البيت	The home
+مين في البيت؟	Who is at home?
+كل واحد يختار اسمه قبل اللعبة، وأرقامه تطلع هنا.	Everyone picks their name before the game, and their numbers show here.
+شخص جديد	New person
+جواب واحد وتطلع النسبة	answer until your percentage
+أجوبة وتطلع النسبة	answers until your percentage
+من إجاباتك صح	of your answers were right
+شخص ثاني	Someone else
+مين؟	Who?
+تعديل	Edit
+ولا لعبة	No games yet
+لعبة وحدة	1 game
+لعبتين	2 games
+%s ألعاب	%s games
+%s لعبة	%s games
+للحين	So far
+لعبتها لين النهاية	Played to the end
+فزت في وحدة منها	You won one of them
+فزت في ثنتين منها	You won two of them
+فزت في %s منها	You won %s of them
+ما بدت بعد	Not started yet
+%s ورا بعض	%s in a row
+أطول سلسلة إجابات صح	Longest run of right answers
+ما بان بعد	Too early to say
+أقوى شي عندك	Your strongest subject
+%s بطلة البيت	%s leads the home
+%s بطل البيت	%s leads the home
+الصدارة عند %s	%s is in the lead
+سهرة لعب وحدة	1 game night
+سهرتين لعب	2 game nights
+%s سهرات لعب	%s game nights
+%s سهرة لعب	%s game nights
+أول فوز من %s	First win, out of %s
+فوزين من %s	Won twice out of %s
+الفوز %s من %s	Won %s out of %s
+فازت %s من %s	Won %s out of %s
+فاز %s من %s	Won %s out of %s
+%s مرات	%s times
+%s مرة	%s times
+فوز واحد من %s	Won once out of %s
+تعادل في الصدارة	Level at the top
+السهرة الجاية تحسمها	The next game night decides it
+مين بطل البيت؟	Who leads the home?
+العبوا مع بعض، والفايز يطلع هنا	Play together, and the winner shows here
+ولا سهرة بعد	None yet
+سهرة وحدة	1 night
+سهرتين	2 nights
+%s سهرات	%s nights
+%s سهرة	%s nights
+لعبتوا مع بعض	You played together
+%s صح	%s right
+أجوبة وتطلع نسبة البيت	answers to go for the home’s percentage
+إجابات البيت كله	The whole home’s answers
+ما بانت بعد	Too early to say
+أكثر لعبة تجمعكم	The game that brings you together
+الجغرافيا	Geography
+العلوم	Science
+الإسلاميات	Islamic knowledge
+الرياضيات والمنطق	Maths and logic
+الحيوانات	Animals
+معلومات تاريخية	History
+الأكل	Food
+الرياضة	Sports
+اللغة العربية	Arabic
+لعبة ثانية	Another game
+غيّر الاسم	Rename
+الاسم مكرر؟ ضمّه لاسم ثاني	A double? Join with another
+%s نفس مين؟	Who is the same person as %s?
+نضم %s إلى %s؟	Join %s with %s?
+أرقامهم تصير لشخص واحد، وما ترجع.	Their numbers become one person’s, and this cannot be undone.
+ضمّهم	Join them
+نبدأ أرقام %s من الصفر؟	Start %s from zero?
+الاسم يبقى، والأرقام اللي راحت ما ترجع.	The name stays. The old numbers cannot come back.
+من الصفر	Start from zero
+نحذف %s؟	Delete %s?
+يروح الاسم وأرقامه، وما ترجع.	The name and its numbers go, and cannot come back.
+احذف	Delete
+لا، خله	No, keep it
+خلّوا نفس الاسم كل مرة، عشان أرقامكم تبقى لكم	Keep the same name every time, so your numbers stay yours
+الاسم	Name
+الاسم موجود عند شخص ثاني	Someone else has this name
+مين يلعب؟	Who is playing?
+%s أماكن	%s places
+يلعب أو ما يلعب	In or out
+اضغطوا على أسمائكم	Press on your names
+الباقي ضيوف، يلعبون بدون أرقام	The rest are guests and play without numbers
+الأماكن كاملة، شيلوا واحد أول	All places are taken. Take someone out first
+%s: %s صح ورا بعض، أطول مرة	%s: %s right in a row, a new best
+%s: الفوز رقم %s	%s: win number %s
+%s: باقي %s أجوبة وتطلع النسبة	%s: %s answers to go for the percentage
+كم جاوب كل واحد صح، ومين بطل البيت	How many each of you got right, and who leads the home
+مفعّل، كم جاوب كل واحد في الألعاب ومين فاز	On. Who answered right in the games, and who won
+متوقف، تحسب إجابات كل واحد في الألعاب ومين فاز	Off. Counts right answers in the games, and who won
+مقفول من الرقابة الأبوية	Locked by parental controls
+مفعّل، واختاروا أسماءكم قبل اللعبة	On. Pick your names before a game
+شوف الأرقام	See the numbers
+ابدأ من الصفر	Start from zero
+نبدأ أرقام البيت من الصفر؟	Start the home’s numbers from zero?
+الأسماء تبقى، والأرقام اللي راحت ما ترجع.	The names stay. The old numbers cannot come back.
+بدأت من الصفر	Started from zero

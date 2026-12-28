@@ -610,6 +610,8 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 —— الجوالات المسموح لها [كل التلفزيون]
    مثال للوكيل: optimize/dock.sh sleep-setup
    مثال للوكيل: optimize/dock.sh type-setup
+—— أرقام البيت [كل التلفزيون]
+   من التلفزيون فقط (بلا أمر، عن قصد)
 — اللغة والموقع
 —— اللغة [كل التلفزيون]
    مثال للوكيل: optimize/saver.sh lang en  (`ar` = Arabic, the default; anything else is refused and nothing is sent; `optimize/saver.sh show` prints `lang:`)

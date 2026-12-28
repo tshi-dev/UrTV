@@ -77,6 +77,9 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
     @Override protected boolean inPlay() { return screen == Screen.ASK || screen == Screen.REVEAL || screen == Screen.BOARD || screen == Screen.TURNS; }
     @Override protected String namesKind() { return GameTurns.namesKind(chips); }
     @Override protected int namesCount() { return GameTurns.sides(chips); }
+    @Override protected boolean homeAlone() { return chips != null && chips.picked("who") == 0; }
+    /** an answer here is right or wrong; false: it is only near or far, and no number of the home counts it */
+    protected boolean rightOrWrong() { return true; }
     @Override protected String[] phoneHidden() { return new String[] {"who", "sides"}; }
     @Override protected void onRows(GameChips c) { c.hide("sides", c.picked("who") == 0, S.t("لاعب واحد")); }
     @Override protected String phoneWhy(String key) { return key.equals("who") ? S.t("كل واحد بجواله") : super.phoneWhy(key); }
@@ -173,6 +176,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
         game.reveal(); boolean any = false; int[] of = new int[game.players()]; for (int p = 0; p < of.length; p++) of[p] = side(p);
         for (int s = 0; s < names.length; s++) { int g = team ? game.right(of, s) ? 1 : 0 : game.gained(s); if (drawn != null) g = drawn[s] ? Math.min(1, g) : 0; score.last[s] = g; score.points[s] += g; any |= g > 0; }   // a question of a draw is one point, for those who play it
         if (any) play(QuizSound.CHIME);
+        if (rightOrWrong()) for (int p = 0; p < game.players(); p++) if (game.gave(p) && plays(p)) homeAnswer(phones.room.name(p), "g:" + id(), game.gained(p) > 0);
         for (int p = 0; p < game.players(); p++) { boolean won = won(p); phoneSay(p, "", won ? S.p("صح! +%s", num(score.last[side(p)])) : S.p("شوف الجواب"), answer(), null, null, p, won ? GamePeople.WON : GamePeople.CALM); }
         go(Screen.REVEAL);
     }

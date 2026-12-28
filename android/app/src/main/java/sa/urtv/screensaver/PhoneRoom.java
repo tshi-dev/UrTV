@@ -10,6 +10,10 @@ interface PhoneRoom {
     QuizRoom.Result join(String code, String name, int color, String token);
     /** the same with the character the person chose (GamePeople.IDS, null when the page has none); a room with no characters takes the join as it always did */
     default QuizRoom.Result join(String code, String name, int color, String token, String person) { return join(code, name, color, token); }
+    /** the people of this home, while their numbers are on (HomeStore): {name, character} of an id, null for none; `add` makes a new person and gives the id, "" when it cannot */
+    interface Homes { String[] of(String id); String add(String name, String look); }
+    /** the same with who of the home it is: an id, «new» for a new person, null or anything else a guest */
+    default QuizRoom.Result join(String code, String name, int color, String token, String person, String home) { return join(code, name, color, token, person); }
     /** the characters that are taken, as a JSON list, for a phone that has just been refused one («[]» in a room without them) */
     default String takenPeople() { return "[]"; }
     /** the phone's own state as JSON, in the phone's language */

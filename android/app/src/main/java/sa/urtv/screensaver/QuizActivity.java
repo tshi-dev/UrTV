@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 /**
@@ -62,6 +63,11 @@ public class QuizActivity extends GameActivity {
     @Override protected boolean inPlay() { return screen == Screen.QUESTION || screen == Screen.REVEAL || screen == Screen.BOARD || screen == Screen.TASK; }
     @Override protected String namesKind() { return GameTurns.namesKind(chips); }
     @Override protected int namesCount() { return GameTurns.sides(chips); }
+    @Override protected boolean homeAlone() { return chips != null && chips.picked("who") == 0; }
+    @Override protected Map<String, String> homeRoom() { return room == null || room.phase == QuizRoom.Phase.LOBBY || turns != null ? new java.util.HashMap<>() : room.homeNames(); }
+    /** the answers of the question on the screen are counted once for the people of the home, also when the round was paused over it */
+    private boolean toCount;
+    private void count() { if (!toCount) return; toCount = false; QuizRoom.Q q = room.current(); if (q != null) for (QuizRoom.Player p : room.players()) if (p.lastOk != null && !p.waiting && (!p.left || p.out)) homeAnswerOf(p.home, "c:" + q.about, p.lastOk); }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -165,7 +171,7 @@ public class QuizActivity extends GameActivity {
     }
     @Override protected void onSwitched(String[] seats) {
         if (seats == null) { toRemote(); return; }
-        turns = null; seat = -1; shownPhase = room.phase; shownIndex = room.index; QuizBank.playing = true; if (room.phase == QuizRoom.Phase.END) ended(); else { effect(GameSounds.FLIP, .5f, 0); show(Screen.QUESTION); }
+        turns = null; seat = -1; toCount = true; shownPhase = room.phase; shownIndex = room.index; QuizBank.playing = true; if (room.phase == QuizRoom.Phase.END) ended(); else { effect(GameSounds.FLIP, .5f, 0); show(Screen.QUESTION); }
     }
     /** the question that was open is asked again, no other; one whose answer was shown is over */
     private void toRemote() {
@@ -203,7 +209,7 @@ public class QuizActivity extends GameActivity {
     private void start() { if (remoteOn(chips)) startTeams(); else openRoom(); }
 
     private List<QuizPick.Item> picks(int n, Random rnd) { return QuizPick.pick(bank, cat, levelValue(), kids, n, QuizBank.recent(this), rnd); }
-    private List<QuizRoom.Q> asQuestions(List<QuizPick.Item> picks, Random rnd) { List<QuizRoom.Q> qs = new ArrayList<>(); for (QuizPick.Item it : picks) qs.add(digits(QuizPick.toQ(it, rnd))); return qs; }
+    private List<QuizRoom.Q> asQuestions(List<QuizPick.Item> picks, Random rnd) { List<QuizRoom.Q> qs = new ArrayList<>(); for (QuizPick.Item it : picks) { qs.add(digits(QuizPick.toQ(it, rnd))); qs.get(qs.size() - 1).about = it.cat; } return qs; }
 
     // ---- the room: the code, the people
     private void openRoom() {
@@ -219,9 +225,9 @@ public class QuizActivity extends GameActivity {
         Random rnd = new java.security.SecureRandom();   // the room code and the players' tokens are not guessable from a seed
         room = new QuizRoom(QuizRoom.freshCode(rnd, System.currentTimeMillis()), System::currentTimeMillis, rnd);
         room.latinDigits = latin;   // «سارة 2», not «سارة ٢», when the person's digits are Latin
-        room.simple(GamePrefs.simple(this)); final Context app = getApplicationContext();
+        room.simple(GamePrefs.simple(this)); room.homes(HomeStore.homes(this)); final Context app = getApplicationContext();
         server = new QuizServer(room, new QuizServer.Assets() {
-            @Override public byte[] page() { return GamePeople.page(asset(app, "quiz/play.html"), asset(app, "art/people.json"), GamePrefs.simple(app), ""); }
+            @Override public byte[] page() { return GamePeople.page(asset(app, "quiz/play.html"), asset(app, "art/people.json"), HomeStore.json(app), GamePrefs.simple(app), ""); }
             @Override public byte[] font(String n) { return asset(app, "fonts/" + n + ".woff2"); }
         }, true);
         try {
@@ -329,8 +335,8 @@ public class QuizActivity extends GameActivity {
         if (screen == Screen.INTRO && now - introAt >= INTRO_MS) { startRound(); return; }
         if (p != shownPhase || room.index != shownIndex) {
             shownPhase = p; shownIndex = room.index;
-            if (p == QuizRoom.Phase.QUESTION) { effect(GameSounds.FLIP, .5f, 0); show(Screen.QUESTION); }
-            else if (p == QuizRoom.Phase.REVEAL) { show(Screen.REVEAL); if (room.fastest() != null) play(QuizSound.CHIME); }
+            if (p == QuizRoom.Phase.QUESTION) { toCount = true; effect(GameSounds.FLIP, .5f, 0); show(Screen.QUESTION); }
+            else if (p == QuizRoom.Phase.REVEAL) { count(); show(Screen.REVEAL); if (room.fastest() != null) play(QuizSound.CHIME); }
             else if (p == QuizRoom.Phase.END && screen != Screen.LIST) ended();
             else if (p == QuizRoom.Phase.LOBBY && screen != Screen.SETUP && screen != Screen.INTRO) { seat = -1; show(Screen.LOBBY); }
             return;

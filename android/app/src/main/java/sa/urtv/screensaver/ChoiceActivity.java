@@ -39,6 +39,11 @@ abstract class ChoiceActivity extends GameActivity {
     /** how many questions were over before this one */
     protected final int over() { return turns != null ? before + turns.asked : game.index; }
     protected final boolean alone() { return names.length == 1; }
+    /** the answers of this question, for the numbers of the home: each phone's own, or of the one who has the remote (a team is nobody) */
+    protected final void homeCount(int rightOption) {
+        if (turns != null) { if (turns.chosen >= 0 && (people || alone())) homeAnswer(names[turns.turn], "g:" + id(), turns.wasRight()); }
+        else for (int p = 0; p < game.players; p++) if (game.answered(p)) homeAnswer(phones.room.name(p), "g:" + id(), game.chosen(p) == rightOption);
+    }
     @Override protected String placeFor(int i) { return names.length < 2 ? null : names[i % names.length]; }
     protected final boolean onPhones() { return game != null && phones != null && phones.room.phase() == GamePhoneRoom.Phase.PLAY; }
     protected final boolean everyoneIn() { int n = 0; for (int p = 0; p < game.players; p++) { if (game.answered(p)) n++; else if (phones.room.connected(p)) return false; } return n > 0; }
