@@ -1011,7 +1011,6 @@
 ابدأ الوقت	Start the time
 صوّتوا من جوالاتكم	Vote on your phones
 عدّوا الأصوات	Count the votes
-عدّوا الأصوات أو الأصابع	Count the votes or the fingers
 كل واحد بجواله، والريموت للمضيف	Everyone on their phone, the remote for the host
 شافوا %s من %s	%s of %s have seen it
 لازم %s لاعبين على الأقل	At least %s players needed
@@ -1034,15 +1033,12 @@
 الكلمة تنكتب في جوال %s	The word is being typed on %s’s phone
 جواب %s: %s	%s’s answer: %s
 اختاروا حرفًا من الخلية	Pick a letter on the board
-أنت أول واحد! جاوب بصوت عالي	You were first! Answer out loud
-أول ضغطة من %s	%s buzzed first
-أول ضغطة من %s: %s	%s buzzed first: %s
 حرف %s	Letter %s
 خمسة حروف	Five letters
 %s: الكلمة خمسة حروف	%s: the word has five letters
 %s: ما نعرف هذي الكلمة	%s: we don’t know that word
 خمّن الكلمة: %s من %s	Guess the word: %s of %s
-أول جواب من %s، وباقي ثواني	First answer from %s, a few seconds left
+أول جواب، وباقي ثواني	First answer, a few seconds left
 كلمة لكل خانة تبدأ بحرف %s	A word for every box starting with %s
 أي طرف؟	Which end?
 العب من جوالك	Play from your phone
@@ -1383,7 +1379,7 @@
 من يسمّي أكثر في الموضوع؟	Who can name the most on a topic?
 جواب %s: %s من %s	%s: %s of %s
 على %s تسمية %s	%s has to name %s
-الكتابة الآن عند %s	%s is typing now
+الكتابة الآن عند	Typing now
 اكتب %s من: %s	Write %s of: %s
 كم تقدر تسمّي؟ من ١ إلى %s	How many can you name? From 1 to %s
 ما نجح: كل البقية +%s	Missed: everyone else +%s
@@ -1540,7 +1536,7 @@
 اللي يمثّل ياخذ الريموت ويشوف الكلمة وحده، ويخفيها بزر اختيار ويبدأ الوقت.	Whoever acts takes the remote and sees the word alone, then hides it with OK and the clock starts.
 زر اختيار = صح والكلمة الجاية. ◀ = تخطّي (3 مرات في الدور). ▲ تورّيك الكلمة 3 ثواني. ▼ = مخالفة (في وصّف إذا كانت مفعّلة).	OK = right and the next word. ◀ = skip (3 times a turn). ▲ shows the word for 3 seconds. ▼ = foul (in Describe It, when it is on).
 وصّلوا بين جهتي فريقكم على لوحة الخلية قبل الفريق الثاني.	Connect your team’s two sides of the board before the other team.
-في كل سؤال، أول واحد يضغط الجرس في جواله يجاوب. والجوالات تتوزع على الفريقين بالدور.	On each question, whoever presses the buzzer on their phone first answers. The phones are shared between the two teams in turn.
+في كل سؤال، أول واحد يضغط الجرس في جواله يجاوب، ولو غلط يضغط غيره. والجوالات تتوزع على الفريقين بالدور.	On each question, whoever presses the buzzer on their phone first answers. If it is wrong, someone else presses. The phones are shared between the two teams in turn.
 بدون نقاط، واللوحة تحسم.	No points: the board decides.
 أول فريق يوصّل سلسلة بين جهتيه يفوز، وتضوي السلسلة.	The first team to join its two sides with a chain wins, and the chain lights up.
 الفريق الأول يوصّل اليمين باليسار، والثاني يوصّل فوق بتحت.	The first team joins right to left, the second top to bottom.
@@ -1857,6 +1853,7 @@ tvOS	tvOS
 بصوت عالي، أو اختر سؤالًا	Out loud, or pick a question
 السؤال لك من %s	A question for you from %s
 سؤال من %s إلى %s	A question from %s to %s
+سؤال إلى %s من	A question to %s from
 جاوب بصوت عالي	Answer out loud
 اسمعوا الجواب زين	Listen well to the answer
 كسبت نقطة	You won a point
@@ -1948,7 +1945,6 @@ tvOS	tvOS
 الحروف: %s	Letters: %s
 اللي يعرف يضغط من جواله أول	Know it? Press first on your phone
 اكتبوا الجواب في جوالاتكم	Type the answer on your phones
-الأول: %s	First: %s
 صح! +%s	Right! +%s
 شوف الجواب	See the answer
 اللعبة تاخذ لين %s لاعبين	The game takes up to %s players
@@ -2033,7 +2029,7 @@ tvOS	tvOS
 تلميح بكلمة وحدة من كابتنكم يوصلكم لكلمات فريقكم قبل الفريق الثاني.	One word from your captain leads you to your team’s words before the other team finds theirs.
 ما فيه نقاط.	No points.
 كلمتكم: كمّلوا. كلمة ما هي لأحد أو للفريق الثاني: يخلص دوركم.	Your word: go on. A word of nobody or of the other team: your turn ends.
-الرسم عند %s	%s is drawing
+الرسم عند	Drawing now
 %s للرسم: %s	%s, for the drawing: %s
 ارسموا الكلمة بالإصبع، والباقي يخمّنها.	Draw the word with a finger, and the others guess it.
 من 3 إلى 10 جوالات. الجوال هو القلم، والكلمة على جوال من يرسم وحده.	3 to 10 phones. The phone is the pen, and the word is only on the phone of whoever draws.
@@ -2437,7 +2433,6 @@ tvOS	tvOS
 %s تلميحات	%s clues
 %s يبدأون، ولهم %s كلمات	%s start, with %s words
 %s. قل كلمة وحدة، وكم كلمة تربط؟	%s. Say one word, and how many it links
-%s: اختاروا كلمة	%s: pick a word
 أي واحد يفتح	Anyone opens
 إذا اتفقتوا	When you all agree
 ابعدوا عنها	Stay away from it
@@ -2447,7 +2442,7 @@ tvOS	tvOS
 اكتب كلمة فيها حروف	Type a word with letters
 التلميحات	Clues
 الكابتن	The captain
-الكابتن %s: كلمة وحدة، وكم كلمة تربط؟	Captain %s: one word, and how many it links?
+الكابتن: كلمة وحدة، وكم كلمة تربط؟	The captain: one word, and how many it links?
 الكابتن قالها	Said aloud
 الكابتن يشوف المفتاح	The captain sees the key
 الكابتن يفكر في كلمة	The captain is thinking of a word
@@ -2714,7 +2709,7 @@ tvOS	tvOS
 # 4.5 «وش نلعب؟»: its box in the row of games, its page (PlayPickActivity) and its row in the settings
 وش نلعب؟	What shall we play?
 قولوا كم أنتم، ونختار لكم لعبة	Say how many you are, and we pick a game for you
-يلا	Let's play
+يلا	Let’s play
 كم أنتم؟	How many are you?
 عدّوا الكل، الكبار والصغار	Count everyone, big and small
 %s وأكثر	%s or more
@@ -2756,11 +2751,11 @@ tvOS	tvOS
 من مترين إلى ثلاثة أمتار، المقاس الأصلي	Two to three metres, the original size
 من ثلاثة إلى أربعة أمتار، والكلام والأيقونات أكبر	Three to four metres, larger words and icons
 أكثر من أربعة أمتار، وكل شي بأكبر مقاس	Over four metres, everything at its largest
-ألوان الأيقونات	Icon colours
-كل تطبيق بألوانه	Each app in its own colours
-لون واحد هادي لكلها	One calm colour for all
-لون واحد، هادي لكل التطبيقات	One colour, calm for every app
-بألوانها، كل تطبيق مثل ما هو	Their own colours, each app as it is
+ألوان الأيقونات	Icon colors
+كل تطبيق بألوانه	Each app in its own colors
+لون واحد هادي لكلها	One calm color for all
+لون واحد، هادي لكل التطبيقات	One color, calm for every app
+بألوانها، كل تطبيق مثل ما هو	Their own colors, each app as it is
 # «يفتح على طول» (StartHome, StartApp)
 أول ما يشتغل التلفزيون	When the TV starts
 ما يفتح شي	Nothing opens
@@ -2793,6 +2788,16 @@ tvOS	tvOS
 باب	Door
 قمر	Moon
 كلمة وحدة، وكم كلمة؟	One word, and how many?
+# ---- whose turn it is, large, in every game (28 Dec 2026)
+الجواب عند	Answering now
+الدور على	Now playing
+ما أحد جابها	Nobody got it
+الجواب صح؟	Is the answer right?
+إيه، صح	Yes, right
+لا، غلط	No, wrong
+غلط، مين يعرف؟	Wrong, who knows?
+دورك	Your turn
+صح عليك	Well done
 مع بيت ثاني	Another home
 خمس أسئلة، وكل بيت يلعب بريموت واحد	Five questions, one remote per home
 أرسل رابط لصديقي	Invite a friend

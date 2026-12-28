@@ -120,7 +120,7 @@ public class OddOneActivity extends GameActivity {
     /** what player `p` alone may see on their phone: the word, or that they are the one without it */
     private String secretWord(int p) { OddOneWords.Word w = game.secretFor(p); return w == null ? S.p("أنت اللي مو معنا") : w.text(en); }
     /** the owner's word travels with their own cards during the talk, so a finger can show it again */
-    private String mine(int p, int shown) { return "{" + phonePerson(shown, GamePeople.CALM) + ",\"my\":{\"t\":" + GamePhoneRoom.esc(secretWord(p)) + "}}"; }
+    private String mine(int p, int shown) { String w = phonePerson(shown, GamePeople.CALM); return "{" + (p == game.speaker() ? w.replace("\"gr\":\"" + phoneGround(), "\"gr\":\"mine") : w) + ",\"my\":{\"t\":" + GamePhoneRoom.esc(secretWord(p)) + "}}"; }
     /** with phones: every player's word goes to their own phone at once, under their finger (the one outside gets «أنت اللي مو معنا» on the very same card: the same colours, sizes and lines, so a glance at a phone tells nothing); the TV waits until they have seen it */
     private void dealToPhones() {
         screen = Screen.SEEN; beeped = false; sel = 0; sent = ""; voted = 0;
@@ -161,7 +161,7 @@ public class OddOneActivity extends GameActivity {
     }
     private void nextTalk() {
         game.nextSpeaker(); beeped = false; asked = -1;
-        if (game.phase == OddOneGame.Phase.VOTE) { screen = Screen.HANDS; sel = 0; if (phoneVote()) voteOnPhones(); }
+        if (game.phase == OddOneGame.Phase.VOTE) { screen = Screen.HANDS; sel = phoneVote() ? game.players : 0; if (phoneVote()) voteOnPhones(); }
         redraw();
     }
     /** the moments after the vote: every phone says what the TV says, the host's has the button that goes on; the spoken guess is judged on the first phone that is not the odd one's */
@@ -206,7 +206,7 @@ public class OddOneActivity extends GameActivity {
         for (int i = 0; i < game.players; i++) phones.room.card(i, GamePhoneRoom.VOTE, "", S.p("مين اللي مو معنا؟"), "", names, null, i, "{\"who\":[" + w + "],\"ks\":[" + k + "]}");
         voted = 0;
     }
-    private boolean phoneVote() { return onPhones(); }
+    private boolean phoneVote() { return byPhones(); }
     private int voted;   // how many phones had answered when the screen was drawn
     /** the votes of the phones: the name with the most, «ما اتفقنا» when two share the most or nobody voted a name */
     private int tally() {
@@ -257,7 +257,7 @@ public class OddOneActivity extends GameActivity {
             for (int seed = 0; seed < 400; seed++) { game = new OddOneGame(java.util.Collections.singletonList(t), 4, 3, 1, false, null, null, () -> 0L, new Random(seed)); while (game.phase == OddOneGame.Phase.DEAL) { game.show(); game.hide(); } if (game.odd == 2 && game.speaker() == 0) break; }   // the first one asks, the third one was given no word
             if (s.step == 0 && !ph) { showHand(names[0], b == 0 ? null : word, S.t("الموضوع: %s", topic)); v.remote(b == 1 ? HowToScene.OK : HowToScene.NONE); return; }
             screen = s.step == 0 ? Screen.SEEN : s.step == 1 ? b == 0 ? Screen.TALK : Screen.HANDS : b == 0 ? Screen.ODD : Screen.SCORE;
-            if (s.step == 0) showIn = b; if (s.step == 1 && b > 0) { showIn = b == 1 ? 1 : b == 2 ? 2 : 4; if (!ph) sel = b == 1 ? 0 : 2; }
+            if (s.step == 0) showIn = b; if (s.step == 1 && b > 0) { showIn = b == 1 ? 1 : b == 2 ? 2 : 4; sel = ph ? 4 : b == 1 ? 0 : 2; }
             if (screen != Screen.SEEN && screen != Screen.TALK) { while (game.phase == OddOneGame.Phase.TALK) game.nextSpeaker(); if (s.step == 2) { game.accuse(2); if (b == 1) { game.afterReveal(); game.showWord(); game.guess(false); for (int i = 0; i < 4; i++) score.add(i, game.gained[i]); } } }
             if (!ph) v.remote(s.step == 1 && b == 2 ? HowToScene.NEXT : s.step == 1 && b == 3 ? HowToScene.OK : HowToScene.NONE); draw();
         } finally { game = g; score = sc; screen = on; names = n; who = w; sel = k; asked = a; }
@@ -278,7 +278,7 @@ public class OddOneActivity extends GameActivity {
     /** the talk in the majlis: who speaks sits large on one side, who is asked on the other, some of the others behind; the names and the time between them */
     private void talk() {
         boolean ph = byPhones(); int sp = game.speaker(), to = target(), n = game.players; int[] o = game.order(); int at = game.talkDone() % n;
-        String line = ph ? S.t("سؤال من %s إلى %s", names[sp], names[to]) : S.t("دور %s", names[sp]), said = !ph ? S.t("قل جملة وحدة عن الكلمة بدون ما تقولها") : asked >= 0 ? S.tv(ASK[asked]) : null;
+        String line = ph ? S.t("سؤال إلى %s من", names[to]) : S.t("الدور على"), said = !ph ? S.t("قل جملة وحدة عن الكلمة بدون ما تقولها") : asked >= 0 ? S.tv(ASK[asked]) : null;
         onGround(GameLook.BRICK);
         if (scene.on()) {
             float bw = ph ? 450 : 620;
@@ -287,10 +287,9 @@ public class OddOneActivity extends GameActivity {
             scene.man(who[sp], GamePeople.CALM, 1420, 612, 430, GameScene.ACT);
             if (ph) scene.man(who[to], GamePeople.THINK, 70, 612, 430, GameScene.BOB);
             topic();
-            float y = ph ? 846 : 770;
-            View g = new View(this); g.setBackground(raised(GameLook.CARD, 36, 8)); root.addView(g, scene.box(800, 170, 560, y));
-            root.addView(centered(line, fitLine(line, 70, 740), GameLook.WORD, true), scene.box(780, 104, 570, y + 12));
-            timer = new TimeBar(640, 18, scene.box(640, 18, 640, y + 126), GameLook.soft(GameLook.WORD, 0x22), OddOneGame.TALK_MS);
+            float y = ph ? 800 : 730;
+            speaks(line, names[sp], who[sp], GamePeople.CALM, ph ? phoneColour(sp) : playerColour(sp), 560, y, 800, 180);
+            timer = new TimeBar(640, 18, scene.box(640, 18, 640, y + 196), GameLook.soft(GameLook.WHITE, 0x44), OddOneGame.TALK_MS);
             if (said != null) {
                 Bubble b = new Bubble(this); root.addView(b, scene.box(bw, 230, 1700 - bw, 356));
                 TextView t = centered(said, fitSize(said, 58, bw - 60, 160, 2), GameLook.WORD, true); t.setMaxLines(2); root.addView(t, scene.box(bw - 40, 170, 1720 - bw, 356));
@@ -298,10 +297,10 @@ public class OddOneActivity extends GameActivity {
         } else {
             topic(); timer = new TimeBar(520, 26, scene.box(520, 26, 110, 98), GameLook.soft(GameLook.WORD, 0x33), OddOneGame.TALK_MS);
             if (ph) {
-                root.addView(tag(clip(names[sp], 130, 600), fitLine(names[sp], 130, 600), GameLook.CARD, GameLook.WORD, 300), scene.box(650, 300, 1160, 240));
-                root.addView(tag(clip(names[to], 130, 600), fitLine(names[to], 130, 600), GameLook.LAMP, GameLook.WORD, 300), scene.box(650, 300, 110, 240));
+                root.addView(tag(clip(names[sp], 130, 600), fitLine(names[sp], 130, 600), GameLook.GOLD, GameLook.WORD, 300), scene.box(650, 300, 1160, 240));
+                root.addView(tag(clip(names[to], 130, 600), fitLine(names[to], 130, 600), GameLook.CARD, GameLook.WORD, 300), scene.box(650, 300, 110, 240));
                 root.addView(white(S.t("سؤال"), fitLine(S.t("سؤال"), 88, 380), true), scene.box(400, 130, 760, 250)); root.addView(new Arrow(this), scene.box(220, 70, 850, 410));
-            } else root.addView(tag(clip(names[sp], 150, 1600), fitLine(names[sp], 150, 1600), GameLook.CARD, GameLook.WORD, 300), scene.box(1700, 300, 110, 200));
+            } else root.addView(tag(clip(names[sp], 150, 1600), fitLine(names[sp], 150, 1600), GameLook.GOLD, GameLook.WORD, 300), scene.box(1700, 300, 110, 200));
             if (said != null) { TextView t = white(said, fitSize(said, 60, 1700, 100, 1), true); t.setSingleLine(true); root.addView(t, scene.box(1700, 110, 110, ph ? 560 : 520)); }
             View g = new View(this); g.setBackground(round(GameLook.BRICK_DARK, 44)); float y = ph ? 700 : 660; root.addView(g, scene.box(1700, 250, 110, y));
             root.addView(text(S.t("الجاي"), fitLine(S.t("الجاي"), 56, 200), GameLook.WHITE, true), scene.box(210, 90, 1550, y + 76));
@@ -341,12 +340,11 @@ public class OddOneActivity extends GameActivity {
             case TALK: talk(); break;
             case HANDS: {
                 int n = game.players; ground();
-                head(S.t("مين اللي مو معنا؟"), byPhones() ? S.t("صوّت %s من %s", num(inCount()), num(n)) : S.t("أشّروا كلكم على ثلاثة"));
-                everyone(n > COLS ? 262 : 330, true);
-                String none = S.t("ما اتفقنا"), count = S.t("عدّوا الأصوات");
-                root.addView(pill(none, fitLine(none, 44, 460), sel == n, false), scene.box(540, 108, byPhones() ? 980 : 690, 858));
-                if (byPhones()) root.addView(pill(count, fitLine(count, 44, 460), sel == n + 1, true), scene.box(540, 108, 400, 858));
-                hints("◀ ▶ ▲ ▼", S.t("الاختيار"), S.t("اختيار"), byPhones() ? S.t("عدّوا الأصوات أو الأصابع") : S.t("اللي عليه أكثر الأصابع"), S.t("رجوع"), S.t("إيقاف"));
+                head(S.t("مين اللي مو معنا؟"), phoneVote() ? S.t("صوّت %s من %s", num(inCount()), num(n)) : S.t("أشّروا كلكم على ثلاثة"));
+                everyone(n > COLS ? 262 : 330, !phoneVote());   // with phones the votes decide: the remote only counts them, it names nobody
+                String none = phoneVote() ? S.t("عدّوا الأصوات") : S.t("ما اتفقنا");
+                root.addView(pill(none, fitLine(none, 44, 460), sel == n, phoneVote()), scene.box(540, 108, 690, 858));
+                if (phoneVote()) hints(S.t("اختيار"), none, S.t("رجوع"), S.t("إيقاف")); else hints("◀ ▶ ▲ ▼", S.t("الاختيار"), S.t("اختيار"), S.t("اللي عليه أكثر الأصابع"), S.t("رجوع"), S.t("إيقاف"));
                 break;
             }
             case ACCUSED: {
@@ -423,12 +421,12 @@ public class OddOneActivity extends GameActivity {
                 else if (dy > 0 && game.canRedeal()) { game.redeal(); deal(); }
                 break;
             case HANDS: {
-                int n = game.players, to = sel, last = phoneVote() ? n + 1 : n;
-                if (ok) { accuseNow(sel == n + 1 ? tally() : sel == n ? OddOneGame.NOBODY : sel); return; }
-                if (dy > 0) to = sel >= n ? last : sel / COLS < (n - 1) / COLS ? Math.min(n - 1, sel + COLS) : n;
-                else if (dy < 0) to = sel == n + 1 ? n : sel == n ? (n - 1) / COLS * COLS : sel >= COLS ? sel - COLS : sel;
+                int n = game.players, to = sel;
+                if (ok) { accuseNow(phoneVote() ? tally() : sel == n ? OddOneGame.NOBODY : sel); return; }
+                if (phoneVote()) return;
+                if (dy > 0) to = sel >= n ? n : sel / COLS < (n - 1) / COLS ? Math.min(n - 1, sel + COLS) : n;
+                else if (dy < 0) to = sel == n ? (n - 1) / COLS * COLS : sel >= COLS ? sel - COLS : sel;
                 else if (dx != 0 && sel < n) to = Math.max(0, Math.min(n - 1, sel + dx));
-                else if (dx != 0 && last == n + 1 && sel >= n) to = sel == n ? (dx > 0 ? n + 1 : n) : (dx < 0 ? n : n + 1);
                 if (to != sel) { sel = to; redraw(); }
                 break;
             }

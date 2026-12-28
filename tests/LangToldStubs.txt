@@ -28,7 +28,7 @@ package android.content.res;
 public class Resources { public Configuration getConfiguration() { return null; } }
 === android/content/res/Configuration.java
 package android.content.res;
-public class Configuration { public Configuration(Configuration c) { } public void setLocale(java.util.Locale l) { } }
+public class Configuration { public float fontScale = 1f; public Configuration(Configuration c) { } public void setLocale(java.util.Locale l) { } }
 === android/content/res/AssetManager.java
 package android.content.res;
 public class AssetManager { public String[] list(String p) { return new String[0]; } public java.io.InputStream open(String p) { return null; } }

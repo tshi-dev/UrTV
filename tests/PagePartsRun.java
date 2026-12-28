@@ -94,7 +94,7 @@ public final class PagePartsRun {
             String real = new String(Files.readAllBytes(new File(d, e ? "tv-en.html" : "tv.html").toPath()), StandardCharsets.UTF_8);
             Map<String, byte[]> got = PageParts.bring(real, e, f -> new File(d, f).isFile() ? Files.readAllBytes(new File(d, f).toPath()) : null);
             String x = e ? "-en.js" : ".js";
-            check("this checkout's " + (e ? "English" : "Arabic") + " page: its three parts, all of its own build", got != null && got.keySet().equals(new java.util.HashSet<>(Arrays.asList("iftar" + x, "eid" + x, "sports" + x))), got == null ? null : got.keySet());
+            check("this checkout's " + (e ? "English" : "Arabic") + " page: its four parts, all of its own build", got != null && got.keySet().equals(new java.util.HashSet<>(Arrays.asList("iftar" + x, "school" + x, "eid" + x, "sports" + x))), got == null ? null : got.keySet());
         }
         System.out.println(failed == 0 ? "ALL PASS" : "FAILED " + failed);
     }

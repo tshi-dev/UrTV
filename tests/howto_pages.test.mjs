@@ -12,7 +12,7 @@ import path from 'node:path';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), APP = path.join(ROOT, 'android/app/src/main/java/sa/urtv/screensaver'), { SHOTS, FONTS, ONLY } = process.env;
 let failed = 0; const check = (name, ok, detail = '') => { console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : '  -> ' + detail)); if (!ok) failed++; };
 const out = mkdtempSync(path.join(tmpdir(), 'howtopages-')), files = mkdtempSync(path.join(tmpdir(), 'howtofiles-'));
-execFileSync('javac', ['-nowarn', '-encoding', 'UTF-8', '-d', out, ...['PhoneRoom', 'GamePhoneRoom', 'PhoneTurn', 'LinkCaptains', 'GamePeople', 'QuizRoom', 'QuizServer', 'DigitsText', 'PhoneHowTo', 'HowToScript', 'HowToShow', 'GameHowTo', 'GameRegistry', 'MiniJson'].map(n => path.join(APP, n + '.java')), path.join(ROOT, 'tests/HowToServe.java')]);
+execFileSync('javac', ['-nowarn', '-encoding', 'UTF-8', '-d', out, ...['PhoneRoom', 'GamePhoneRoom', 'FirstPress', 'PhoneTurn', 'LinkCaptains', 'GamePeople', 'QuizRoom', 'QuizServer', 'DigitsText', 'PhoneHowTo', 'HowToScript', 'HowToShow', 'GameHowTo', 'GameRegistry', 'MiniJson'].map(n => path.join(APP, n + '.java')), path.join(ROOT, 'tests/HowToServe.java')]);
 execFileSync('java', ['-cp', out, 'sa.urtv.screensaver.HowToServe', ROOT, 'files', files]);
 const page = readFileSync(path.join(ROOT, 'assets/quiz/game.html'), 'utf8'), css = (page.match(/<style[^>]*>([\s\S]*?)<\/style>/) || ['', ''])[1];
 const font = FONTS ? readdirSync(FONTS).filter(f => f.endsWith('.woff2')) : [];

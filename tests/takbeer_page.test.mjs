@@ -71,7 +71,7 @@ await t.p.evaluate(() => { window.PLAYS = JSON.stringify({ live: true, prayer: 5
 check('never over an adhan', nothing(r), J(r));
 await t.p.evaluate(() => { window.PLAYS = ''; adhanLiveTick(); }); r = await t.go('Isha+32');
 check('and it is back when the adhan is over', r.card, J(r));
-await t.p.evaluate(() => { REM_NOW = { id: 'x', text: 'x' }; EID.hide(); }); r = await t.go('Isha+33');
+await t.p.evaluate(() => { REM_NOW = { id: 'x', text: 'x' }; EID.hush(); }); r = await t.go('Isha+33');
 check('one card at a time: a task’s goes first', nothing(r), J(r));
 check('no error on the page', !t.errors.length, J(t.errors));
 await t.close();

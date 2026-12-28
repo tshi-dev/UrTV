@@ -15,7 +15,7 @@ def src(n): return (APP / n).read_text(encoding="utf-8")
 def code(s): return re.sub(r"/\*.*?\*/|//[^\n]*", "", s, flags=re.S)
 if not shutil.which("javac"): print("SKIP: no javac"); sys.exit(1)
 with tempfile.TemporaryDirectory() as t:
-    c = subprocess.run(["javac", "-nowarn", "-encoding", "UTF-8", "-d", t, *(str(APP / f"{n}.java") for n in ("GameHowTo", "EngineHowTo", "HowToScript", "HowToShow", "HowToKeys", "PhoneHowTo", "QuizRoom", "PhoneRoom", "DigitsText", "GamePeople", "GameDef", "GameRegistry", "GameChips", "MiniJson")), str(ROOT / "tests/HowToTest.java")], capture_output=True, text=True)
+    c = subprocess.run(["javac", "-nowarn", "-encoding", "UTF-8", "-d", t, *(str(APP / f"{n}.java") for n in ("GameHowTo", "EngineHowTo", "HowToScript", "HowToShow", "HowToKeys", "PhoneHowTo", "QuizRoom", "FirstPress", "PhoneRoom", "DigitsText", "GamePeople", "GameDef", "GameRegistry", "GameChips", "MiniJson")), str(ROOT / "tests/HowToTest.java")], capture_output=True, text=True)
     check("the how-to texts and the «!» focus compile on a plain JVM (no Android)", c.returncode == 0, c.stderr[-600:])
     if c.returncode == 0:
         r = subprocess.run(["java", "-cp", t, "sa.urtv.screensaver.HowToTest"], capture_output=True, text=True, timeout=120)

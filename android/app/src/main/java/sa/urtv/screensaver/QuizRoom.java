@@ -133,7 +133,10 @@ final class QuizRoom implements PhoneRoom {
     private boolean simple;
     synchronized void simple(boolean on) { if (on != simple) { simple = on; bump(); } }
     /** the fastest right answer of the question that just closed, null when nobody was right */
-    synchronized Player fastest() { Player f = null; for (Player p : players) if (Boolean.TRUE.equals(p.lastOk) && (f == null || p.answerMs < f.answerMs)) f = p; return f; }
+    synchronized Player fastest() {
+        long[] at = new long[players.size()]; for (int i = 0; i < at.length; i++) at[i] = Boolean.TRUE.equals(players.get(i).lastOk) ? players.get(i).answerMs : -1;
+        int f = FirstPress.of(at, Math.max(0, index)); return f < 0 ? null : players.get(f);
+    }
 
     /** The two languages of one text: a phone reads its own, whatever the TV's is. The TV writes both halves into the card (S.p, S.both) and the room (GamePhoneRoom.stateFor) gives each phone its half; what is the same in both (a name, a question) is plain text. */
     private static final char AR = '\uE000', EN = '\uE001', END = '\uE002';   // letters that no keyboard and no content has; cleanName and `field` drop them from what a phone sends

@@ -19,7 +19,7 @@ if not shutil.which("javac"):
     print("SKIP switch points: no javac"); sys.exit(1)
 with tempfile.TemporaryDirectory() as tmp:
     c = subprocess.run(["javac", "-nowarn", "-encoding", "UTF-8", "-d", tmp, "-sourcepath", str(APP.parents[2]), str(ROOT / "tests/SwitchPointsRun.java"),
-                        *(str(APP / f"{n}.java") for n in ("QuizRoom", "QuizTeams", "GamePhoneRoom", "PhoneRoom", "GamePeople", "DigitsText", "MiniJson"))], capture_output=True, text=True)
+                        *(str(APP / f"{n}.java") for n in ("QuizRoom", "QuizTeams", "GamePhoneRoom", "FirstPress", "PhoneRoom", "GamePeople", "DigitsText", "MiniJson"))], capture_output=True, text=True)
     check("the rules compile on a plain JVM", c.returncode == 0, c.stderr[-900:])
     if c.returncode == 0:
         r = subprocess.run(["java", "-cp", tmp, "sa.urtv.screensaver.SwitchPointsRun", str(ROOT / "assets/games/odd-one.json"), str(ROOT / "assets/games/charades.json")], capture_output=True, text=True)

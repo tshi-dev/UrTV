@@ -291,12 +291,11 @@ public class LinkActivity extends PartyActivity {
         board(false); String t = names[game.turn - 1];
         if (game.phase == LinkGame.Phase.CLUE) {
             int cap = onPhones() ? captains[game.turn - 1] : -1;
-            say(game.clues == 0 && !together() ? S.t("%s يبدأون، ولهم %s كلمات", t, num(9)) : S.t("دور %s", t), 56, GameLook.LAMP, 46, 80);
-            if (cap >= 0 || showing()) say(S.t("الكابتن %s: كلمة وحدة، وكم كلمة تربط؟", showing() ? S.t("سارة") : phones.room.name(cap)), 42, GameLook.WHITE, 126, 64);
+            boolean c = cap >= 0 || showing(); speaks(c ? S.t("الكابتن: كلمة وحدة، وكم كلمة تربط؟") : "", showing() ? S.t("سارة") : cap >= 0 ? phones.room.name(cap) : game.clues == 0 && !together() ? S.t("%s يبدأون، ولهم %s كلمات", t, num(9)) : S.t("دور %s", t),
+                cap >= 0 ? phones.room.look(cap) : who[game.turn - 1][0], GamePeople.THINK, GameLook.LINK_KIND[game.turn][0], BOARD_X, 36, 1320, 156);
             if (untouched()) hints(S.t("اختيار"), S.t("كلمات ثانية"), S.t("رجوع"), S.t("إيقاف مؤقت")); else hints(S.t("رجوع"), S.t("إيقاف مؤقت")); return;
         }
-        String now = together() ? S.t("اختاروا كلمة") : S.t("%s: اختاروا كلمة", t), l = S.t("خلّصنا");
-        TextView a = text(now, fitLine(now, 50, 560), GameLook.LAMP, true), b = text(triesLeft(), fitLine(triesLeft(), 42, 560), GameLook.WHITE, false); a.setSingleLine(true); b.setSingleLine(true); root.addView(a, at(570, 76, BOARD_X + 8, 48)); root.addView(b, at(570, 62, BOARD_X + 8, 126));
+        String l = S.t("خلّصنا"); speaks(S.t("اختاروا كلمة") + S.sep() + triesLeft(), t, who[game.turn - 1][0], GamePeople.THINK, GameLook.LINK_KIND[game.turn][0], 1920 - BOARD_X - 8 - 590, 36, 590, 156);
         slip(); boolean here = sel == LinkGame.CELLS; TextView p = centered(l, fitLine(l, 44, 220), here ? GameLook.WORD : GameLook.WHITE, true); p.setSingleLine(true); p.setBackground(round(here ? GameLook.CARD : GameLook.soft(GameLook.WORD, 0x99), 26)); p.setAlpha(game.mayStop() || here ? 1 : .45f); if (here) { p.setScaleX(1.06f); p.setScaleY(1.06f); }
         root.addView(p, atEnd(236, 108, BOARD_X + 8, 70));
         hints("◀ ▶ ▲ ▼", S.t("الاختيار"), S.t("اختيار"), here ? S.t("خلص دورنا") : S.t("افتح الكلمة"), S.t("رجوع"), S.t("إيقاف مؤقت"));
@@ -392,7 +391,7 @@ public class LinkActivity extends PartyActivity {
     /** a team's side of the table: its name, its cards that are still to be laid, how many, its captain; for the team whose turn it is the clock and the key in its stand */
     private void beside(int t, boolean key) {
         int team = t + 1, n = game.remaining(team); int[] k = LinkTable.ink(team); boolean lit = game.phase != LinkGame.Phase.END && game.turn == team && screen != Screen.TURN || names.length == 1;
-        TextView nm = nameIn(names[t], 44, SIDE - 40, lit ? GameLook.WORD : GameLook.WHITE); nm.setBackground(round(lit ? GameLook.CARD : GameLook.soft(GameLook.WORD, 0x80), 22)); nm.setContentDescription(names[t] + ": " + wordsLeft(n)); put(nm, t, SIDE, 78, 0, 210);
+        TextView nm = nameIn(names[t], 44, SIDE - 40, lit ? GameLook.WORD : GameLook.WHITE); nm.setBackground(round(lit ? GameLook.GOLD : GameLook.soft(GameLook.WORD, 0x80), 22)); if (!lit) nm.setAlpha(.55f); nm.setContentDescription(names[t] + ": " + wordsLeft(n)); put(nm, t, SIDE, 78, 0, 210);
         for (int i = 0; i < n; i++) { View c = i == n - 1 ? opened(team, 9 - n, null, 212, 126, 0) : new View(this); if (i < n - 1) c.setBackground(table.paper(k[0], k[1], false)); put(c, t, 212, 126, 22, 358 - 7 * i); }
         TextView c = boxed(num(game.remaining(t + 1)), 62, k[3]); c.setBackground(round(k[0], 22)); put(c, t, 100, 92, 22, 500); String of = n == 0 ? S.t("خلصت") : S.t("باقي"); TextView w = centered(of, fitLine(of, 38, 112), GameLook.WHITE, false); w.setSingleLine(true); put(w, t, 116, 92, 130, 500);
         int cap = onPhones() ? captains[t] : -1;

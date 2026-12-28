@@ -87,14 +87,17 @@ public class ForeheadActivity extends PartyActivity {
     private String phoneTurn() { return together() ? S.both(() -> turnLine()) : S.p("دور %s", phoneName(names[game.team()])); }
     private void sync() { for (int i = 0; i < game.teams; i++) score.points[i] = game.score[i]; }
 
+    /** every phone but the one on the forehead: whose turn it is, by name when it is that person's own phone */
+    private void rest(String s) { if (own()) phones.room.others(seat, S.p("الدور على"), s); else for (int i = 0; i < phones.room.count(); i++) if (i != seat) phones.room.hold(i, s); }
+    @Override protected int speaker() { return onPhones() && screen != Screen.END && own() ? seat : -1; }
     private void ready() {
         seat = playerSeat(); String turn = phoneTurn();
-        for (int i = 0; i < phones.room.count(); i++) if (i != seat) phones.room.hold(i, own() ? turn + ": " + phones.room.name(seat) : turn);
-        phones.room.card(seat, GamePhoneRoom.ACT, turn, S.p("حط الجوال على جبينك واضغط جاهز"), "", null, new int[] {GamePhoneRoom.ACT_READY}, -1);
+        rest(turn);
+        phones.room.card(seat, GamePhoneRoom.ACT, turn, S.p("حط الجوال على جبينك واضغط جاهز"), "", null, new int[] {GamePhoneRoom.ACT_READY}, -1); phones.room.lit(seat);
         turned(); go(Screen.READY);
     }
     private void count() {
-        game.ready(); for (int i = 0; i < phones.room.count(); i++) phones.room.hold(i, i == seat ? S.p("ثبّت الجوال على جبينك") : S.p("استعدوا، الوقت يبدأ"));
+        game.ready(); rest(S.p("استعدوا، الوقت يبدأ")); phones.room.lit(seat, S.p("دورك"), S.p("ثبّت الجوال على جبينك"));
         go(Screen.COUNT);
     }
     private void sendWord() { if (!game.word.isEmpty()) phones.room.card(seat, GamePhoneRoom.TILT, phoneTurn(), game.word, "", null, new int[] {GamePhoneRoom.ACT_OK, GamePhoneRoom.ACT_SKIP}, -1); }
@@ -111,7 +114,7 @@ public class ForeheadActivity extends PartyActivity {
         if (screen == Screen.READY) { if (phones.room.replied(seat)) count(); else if (turns.gone(seat, now) && playerSeat() != seat) ready(); return; }
         if (screen != Screen.COUNT && screen != Screen.PLAY) return;
         ForeheadGame.Phase was = game.phase; game.tick();
-        if (was == ForeheadGame.Phase.COUNT && game.phase == ForeheadGame.Phase.PLAY) { sendWord(); for (int i = 0; i < phones.room.count(); i++) if (i != seat) phones.room.hold(i, S.p("وصّفوا الكلمة بدون ما تقولوها")); go(Screen.PLAY); return; }
+        if (was == ForeheadGame.Phase.COUNT && game.phase == ForeheadGame.Phase.PLAY) { sendWord(); rest(S.p("وصّفوا الكلمة بدون ما تقولوها")); go(Screen.PLAY); return; }
         if (game.phase == ForeheadGame.Phase.TURN_END) { sync(); play(QuizSound.CHIME); phones.room.waitAll(S.p("شوفوا التلفزيون")); go(Screen.TURN_END); return; }
         if (screen != Screen.PLAY) return;
         if (away(seat) && phones.room.active() > 0) { seat = playerSeat(); sendWord(); }   // the turn goes on with another phone

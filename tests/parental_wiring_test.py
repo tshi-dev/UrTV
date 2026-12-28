@@ -37,11 +37,15 @@ sites = {"launch": {"launchGuarded", "openPackage", "startSaver", "openPassthrou
          "openPackage": {"startSaver", "openPassthroughInput"}, "startSaver": set(), "openPassthroughInput": {"showInputsNow"},
          "showWatch": {"watchLook"},   # the button of the moon's page: the sheet itself asks the PIN before it shows or gives anything of the children's (tests/watch_time_test.py)
          "showSleep": set(), "openUpdates": set(), "showInputsNow": set(), "showAppMenuNow": set()}
+# two doors of their own (each looked at here): «البيت نايم» is the night's quiet for everybody and asks the lock before its question about the adhan; the guests' own photos open for a guest only while the family lets them
+OPEN = {"launch(new Intent(MainActivity.this, AsleepActivity.class));": "return AsleepNow.family(this) && !Parental.needsPin(this, ParentalPolicy.LISTEN);" in src("AsleepActivity.java"),
+        "launch(new Intent(MainActivity.this, PhoneActivity.class).putExtra(PhoneActivity.EXTRA_SHOW, true));": "if (guestDoor && !GuestsNow.photos(this)) { finish(); return; }" in src("PhoneActivity.java")}
+check("«البيت نايم» and the guests' photos keep their own doors", all(OPEN.values()), OPEN)
 for fn, inner in sites.items():
     bad = []
     for i, l in enumerate(main):
         if re.search(rf"\b{fn}\(", l) and not re.match(rf"\s+private \w+ {fn}\(", l) and not l.strip().startswith(("*", "//", "/**")):
-            if guarded_near(main, i) or enclosing(main, i) in inner:
+            if guarded_near(main, i) or enclosing(main, i) in inner or any(o in l for o in OPEN):
                 continue
             bad.append(f"{i + 1}: {l.strip()[:90]}")
     check(f"MainActivity: every {fn}(…) is behind the family lock", not bad, bad)

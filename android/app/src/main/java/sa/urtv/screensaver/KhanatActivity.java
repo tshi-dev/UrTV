@@ -283,7 +283,7 @@ public class KhanatActivity extends GameActivity {
         int secs = posing() ? SHOW_SECS : SECONDS[chips.picked("time")];
         if (secs > 0) { bar = new TimeBar(w, 18, scene.box(w, 18, 1920 - x - w, 530), GameLook.soft(GameLook.WORD, 0x66), secs * 1000L); bar.set(posing() ? showLeft : clock.leftMs(System.currentTimeMillis())); }
         boxTiles(x, w, 564);
-        if (byPhones()) { String line = firstSeat >= 0 ? S.t("أول جواب من %s، وباقي ثواني", phones.room.name(firstSeat)) : S.t("اكتبوا في جوالاتكم"); root.addView(centered(line, fitLine(line, 48, w), GameLook.LAMP, true), at(w, 80, x, 838)); }
+        if (byPhones()) { String line = S.t("اكتبوا في جوالاتكم"); if (firstSeat >= 0) speaks(S.t("أول جواب، وباقي ثواني"), phones.room.name(firstSeat), phones.room.look(firstSeat), GamePeople.WON, phoneColour(firstSeat), 1920 - x - w, 834, w, 132); else root.addView(centered(line, fitLine(line, 48, w), GameLook.LAMP, true), at(w, 80, x, 838)); }
         hints(S.t("اختيار"), S.t("خلّصنا"), S.t("رجوع"), S.t("إيقاف مؤقت"));
     }
 

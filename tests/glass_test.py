@@ -38,7 +38,7 @@ check("no screen uses a live blur (RenderEffect, RenderScript, BlurMaskFilter)",
 pages = [ROOT / "android/launcher/src/main/assets/phone/index.html"]
 css = [str(p.relative_to(ROOT)) for p in pages if re.search(r"backdrop-filter\s*:|filter\s*:\s*blur", read(p))]
 check("the phone page has no live blur either (backdrop-filter, filter: blur)", not css, css)
-blurs = [str(p.relative_to(ROOT)) for p, s in java.items() if "GlassStyle.blur(" in s and p.name not in ("GlassSource.java", "CouchGlass.java", "CouchStage.java", "TvosHome.java", "SaverOpening.java")]   # «كنبة» and «tvOS» blur their picture once, when it is read (LAYOUT.md §10, §11; tests/tvos_plan_test.py); every other look and screen: GlassSource
+blurs = [str(p.relative_to(ROOT)) for p, s in java.items() if "GlassStyle.blur(" in s and p.name not in ("GlassSource.java", "CouchGlass.java", "CouchStage.java", "TvosHome.java", "SaverOpening.java", "ShowActivity.java")]   # «كنبة» and «tvOS» blur their picture once, when it is read (LAYOUT.md §10, §11; tests/tvos_plan_test.py); every other look and screen: GlassSource. ShowActivity: the photo itself, 96 x 54, once when it is shown
 check("the backdrop is blurred in one place only: GlassSource.update, once per photo", not blurs and "GlassStyle.blur(" in source
       and 'if (key.equals(p.getString("glass_key", null)) && f.isFile() && photo(c).isFile()) return;' in source, blurs)
 opening = next(s for p, s in java.items() if p.name == "SaverOpening.java")
@@ -185,7 +185,7 @@ ringed = [n for n in ringed if not n.startswith(("Game", "Quiz"))]   # the games
 check("no other screen draws a line round anything", not ringed, ringed)
 phones = {p.name: read(p) for p in (ROOT / "android/launcher/src/main/assets/phone").glob("*.html")}
 lined = [n for n, s in phones.items() if re.search(r"--line|\b1(\.5)?px solid|inset 0 0 0 1px|::before\{[^}]*width:4px", s)]
-check("the phone's pages have no line round a box, between two rows or down the edge of one", len(phones) == 13 and not lined, lined)
+check("the phone's pages have no line round a box, between two rows or down the edge of one", len(phones) == 15 and not lined, lined)
 fields = {p.name: s.count("new EditText(") for p, s in java.items() if "/build/" not in str(p) and "new EditText(" in s}
 sets = next(s for p, s in java.items() if p.name == "SettingsActivity.java")
 check("every line to type in wears the look's block (Android's own has a thin coloured line under it): the settings' four through field(), the code's boxes and the two searches by themselves",

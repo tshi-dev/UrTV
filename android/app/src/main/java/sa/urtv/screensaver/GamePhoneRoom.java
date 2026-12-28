@@ -274,6 +274,21 @@ final class GamePhoneRoom implements PhoneRoom {
     /** what the card draws changes (the shared line of «keys»), the card and what the phone has sent stay */
     synchronized void more(int seat, String more) { Seat s = seats.get(seat); if (!s.more.equals(more)) { s.more = more; version++; } }
     synchronized void hold(int seat, String text) { card(seat, WAIT, "", text, "", null, null, -1); }
+    /**
+     * It is the turn of `by`: that phone is lit as a whole and says what to do (`mine` over `todo`), every other one closes and says whose turn it is (`label` over the name and the picture, `rest` under
+     * them). No phone has a button now, so nobody answers for somebody else.
+     */
+    synchronized void turn(int by, String mine, String todo, String label, String rest) { lit(by, mine, todo); others(by, label, rest); }
+    /** the same when `by` has a card with something to do: every phone but that one */
+    synchronized void others(int by, String label, String rest) {
+        String more = "{\"by\":{\"n\":" + esc(name(by)) + ",\"k\":" + color(by) + ",\"p\":" + esc(GamePeople.id(look(by))) + "}}";
+        for (int i = 0; i < seats.size(); i++) if (i != by) card(i, WAIT, label, rest, "", null, null, -1, more);
+    }
+    /** the phone of the one whose turn it is, lit as a whole */
+    synchronized void lit(int seat, String mine, String todo) { card(seat, WAIT, mine, todo, "", null, null, -1, ON); }
+    /** the card this phone has is its turn: the page is lit under it */
+    synchronized void lit(int seat) { more(seat, ON); }
+    private static final String ON = "{\"on\":1}";
     /** every seat waits on the same line */
     synchronized void waitAll(String text) { for (int i = 0; i < seats.size(); i++) hold(i, text); }
 
@@ -281,13 +296,20 @@ final class GamePhoneRoom implements PhoneRoom {
     synchronized int reply(int seat) { Integer a = seats.get(seat).inbox.peekFirst(); return a == null ? -1 : a; }
     /** the same, but only when it answers the card `card` (the number card() gave): an answer to any other card is an old one and counts for nothing */
     synchronized int reply(int seat, int card) { return card != 0 && seats.get(seat).cardId == card ? reply(seat) : -1; }
-    /** the seat whose phone answered its current card first (a buzzer), or -1 when none has; seats on the same millisecond: the lower seat */
+    private int first = -1, firstCard, races;   // who was named the first, on which card, and how many times someone was (the ties: FirstPress.of)
+    /** the seat whose phone answered its current card first (a buzzer), or -1 when none has. Once named it stays, also when that phone leaves, until the TV gives it another card. */
     synchronized int firstReplied() {
-        int best = -1;
-        for (int i = 0; i < seats.size(); i++) { Seat s = seats.get(i); if (!s.left && !s.inbox.isEmpty() && (best < 0 || s.firstAt < seats.get(best).firstAt)) best = i; }
-        if (best < 0 || wait == 0) return best;
+        if (first >= 0 && first < seats.size() && seats.get(first).cardId == firstCard && !seats.get(first).inbox.isEmpty()) return first;
+        long[] at = new long[seats.size()]; for (int i = 0; i < at.length; i++) { Seat s = seats.get(i); at[i] = s.left || s.inbox.isEmpty() ? -1 : s.firstAt; }
+        int best = FirstPress.of(at, races);
+        if (best < 0 || far(best)) return -1;
+        first = best; firstCard = seats.get(best).cardId; races++; return best;
+    }
+    /** the room waits a moment longer: a phone from outside may have pressed earlier */
+    private boolean far(int best) {
+        if (wait == 0) return false;
         long heard = Long.MAX_VALUE; for (Seat s : seats) if (!s.left && !s.inbox.isEmpty()) heard = Math.min(heard, s.heardAt);
-        return clock.getAsLong() - heard < wait && repliedCount() < active() ? -1 : best;
+        return clock.getAsLong() - heard < wait && repliedCount() < active();
     }
     /** somebody pressed and firstReplied() still waits for an earlier press on its way: the time that is up waits for it too */
     synchronized boolean pressed() { return wait > 0 && repliedCount() > 0; }

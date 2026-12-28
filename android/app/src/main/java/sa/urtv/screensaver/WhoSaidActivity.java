@@ -270,7 +270,9 @@ public class WhoSaidActivity extends ChoiceActivity {
     private void phonesAnswer() {
         gameGround(); line(S.tv(TOLD[q.item.ask]), 92, GameLook.WHITE, true, 1300, 130, 310, 84);
         FrameLayout f = new FrameLayout(this); f.setBackground(round(GameLook.GOLD, 44)); TextView v = centered(who(), fitLine(who(), 120, 1500), GameLook.WORD, true); v.setSingleLine(true); v.setPadding(0, 0, 0, px(8)); f.addView(v, new FrameLayout.LayoutParams(-1, -1)); root.addView(f, scene.box(1620, 210, 150, 232));
-        line(ar(q.item.about), 54, GameLook.LAMP, false, 1620, 84, 150, 456); root.addView(pill(S.t("كمّل"), 46, true, true), scene.box(380, 104, 770, 556));
+        line(ar(q.item.about), 54, GameLook.LAMP, false, 1620, 84, 150, 456); int one = alone() ? -1 : game.fastest(); if (one >= 0 && game.gained[game.team[one]] == 0) one = -1;
+        if (one >= 0) fastest(phones == null ? names[one] : phones.room.name(one), phones == null ? 2100 : game.when(one) - askedAt, phones == null ? men[one][0] : phones.room.look(one), phoneColour(one), 590, 545, 1180, 126);
+        root.addView(pill(S.t("كمّل"), 46, true, true), scene.box(380, 104, one < 0 ? 770 : 150, 556));
         everyone(680, true);
         hints(S.t("اختيار"), S.t("كمّل"), S.t("رجوع"), S.t("إيقاف مؤقت"));
     }

@@ -37,6 +37,8 @@ abstract class PartyActivity extends GameActivity {
     /** how long this screen has been up; it stands still while the pause card is open */
     protected final long age() { return (pausedAt != 0 ? pausedAt : System.currentTimeMillis()) - phaseAt; }
     @Override protected void onPauseChanged(boolean paused, long now) { if (paused) pausedAt = now; else if (pausedAt != 0) { phaseAt += now - pausedAt; pausedAt = 0; } }
+    /** the time of this screen stood still for `ms` (somebody was answering aloud) */
+    protected final void stood(long ms) { phaseAt += Math.max(0, ms); }
     /** nobody waits for player `p`: their phone has left the room */
     protected final boolean away(int p) { return onPhones() && p < phones.room.count() && phones.room.left(p); }
 
@@ -125,6 +127,8 @@ abstract class PartyActivity extends GameActivity {
         gameGround(); FrameLayout f = new FrameLayout(this); f.setBackground(scene.on() ? raised(GameLook.CARD, 36, 12) : round(GameLook.CARD, 36));
         board = new Board(this); FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px(PAPER - 40), px(PAPER - 40)); p.setMargins(px(20), px(14), px(20), 0); f.addView(board, p); board.set(ink); root.addView(f, atEnd(PAPER, PAPER, 96, 84));
     }
+    /** who draws now, on the block of whose turn it is, and what the others do */
+    protected final void drawer(int d) { speaks(S.t("الرسم عند"), names[d], who[d][0], GamePeople.THINK, playerColour(d), 1920 - LEFT - ROOM, 84, ROOM, 226); line(S.t("خمّنوا من جوالاتكم"), 58, GameLook.WHITE, 372, 90); }
     /** the ones who guess what `drawer` draws, in one row or two; saffron when they have the word */
     protected final void guessers(int drawer, Who right, String[] over) {
         List<Integer> v = new ArrayList<>(); for (int p = 0; p < names.length; p++) if (p != drawer) v.add(p);

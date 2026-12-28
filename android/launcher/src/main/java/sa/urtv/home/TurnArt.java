@@ -26,7 +26,7 @@ final class TurnArt {
     static List<TurnRule.Person> known(Context c) {
         List<TurnRule.Person> out = new ArrayList<>();
         Bundle b;
-        try { b = c.getContentResolver().call(Uri.parse("content://sa.urtv.screensaver.config"), "turn_people", null, null); } catch (RuntimeException e) { return out; }   // not installed, or older
+        try { b = !HomePage.providerIsOurs(c) ? null : c.getContentResolver().call(Uri.parse("content://sa.urtv.screensaver.config"), "turn_people", null, null); } catch (RuntimeException e) { return out; }   // not installed, or older
         List<String> names = b == null ? null : b.getStringArrayList("names");
         if (names == null) return out;
         for (String raw : names) {
