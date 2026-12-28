@@ -16,9 +16,9 @@ final class TaughtKeys {
 
     static final int MAX = 12;
 
-    /** what a button can open besides an app: the TV's settings, «مركز التحكم», the inputs, our home, or nothing at all */
-    static final String SETTINGS = "@settings", CENTER = "@center", INPUTS = "@inputs", HOME = "@home", NONE = "@none";
-    static final String[] SCREENS = {SETTINGS, CENTER, INPUTS, HOME, NONE};
+    /** what a button can open besides an app: the TV's settings, «مركز التحكم», the inputs, «وقت المشاهدة» (over the app in front), our home, or nothing at all */
+    static final String SETTINGS = "@settings", CENTER = "@center", INPUTS = "@inputs", WATCH = "@watch", HOME = "@home", NONE = "@none";
+    static final String[] SCREENS = {SETTINGS, CENTER, INPUTS, WATCH, HOME, NONE};
 
     static final class Key {
         final int code, scan;
@@ -127,11 +127,11 @@ final class TaughtKeys {
 
     /**
      * what an add-on made before the settings went through our home may have: its own code opens them past kids mode, so it does not learn of those buttons (they
-     * then do over an app what the TV does). A refused button (A, B) is in no line.
+     * then do over an app what the TV does). A refused button (A, B) is in no line, nor one for «وقت المشاهدة», which it does not know.
      */
     static List<Key> forOlder(List<Key> keys) {
         List<Key> out = new ArrayList<>();
-        for (Key k : keys) if (refusal(k.code, k.scan, false, false) == OK && !k.target.equals(SETTINGS)) out.add(k);
+        for (Key k : keys) if (refusal(k.code, k.scan, false, false) == OK && !k.target.equals(SETTINGS) && !k.target.equals(WATCH)) out.add(k);
         return out;
     }
 

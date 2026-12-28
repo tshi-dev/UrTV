@@ -49,7 +49,7 @@
 تشغيله وصوته ومؤذن الفجر	On/off, voice, Fajr muezzin
 زرها %s	Button: %s
 شاشة التوقف، الشاشة الرئيسية	Screensaver, Home screen
-مؤقت النوم والشبكة والصوت	Sleep timer, network, sound
+وقت المشاهدة والشبكة والصوت	Watch time, network, sound
 تشغيله وإيقافه وربط جوال	Turn on/off, pair a phone
 يبدأ حسب التلفزيون	Starts when the TV says
 تبدأ بعد %s	Starts after %s
@@ -141,6 +141,10 @@
 مفعّل، آية أو حديث في كل تصميم	On, a verse or a hadith in every design
 الخانة اليسرى	Left panel
 العدّ التنازلي	Countdown
+ختمة البيت	Family Khatma
+وقت الأطفال كل يوم	Children’s time every day
+كم يتفرّجون كل يوم، ويمشي وحده	How long they watch each day, by itself
+كم جزء انقرأ من الثلاثين، ومن عنده أي جزء الحين	How many of the thirty juz are read, and who has which
 الأسواق (أعلى اليسار)	Markets (top left)
 صفحة الأسواق	Markets page
 تاسي وقائمتك والذهب والعملات، ومحفظتك	TASI, your list, gold, currencies and your portfolio
@@ -185,7 +189,7 @@
 ترتيب كل التطبيقات	Arrange all apps
 تحريكها وإخفاؤها وإرجاع المخفية، أو الرجوع للترتيب الأصلي	Move, hide or bring back hidden apps, or restore the original order
 تحديث التطبيقين: يعرض الإصدار ويتحقق من التحديث	Update both apps: shows the version and checks for updates
-مؤقت النوم والشبكة والصوت وإعدادات التلفزيون	Sleep timer, network, sound, and TV settings
+وقت المشاهدة والشبكة والصوت وإعدادات التلفزيون	Watch time, network, sound, and TV settings
 رمز QR يفتح صفحة الإرسال في جوالك	A QR code opens the report page on your phone
 تفعيل أو إيقاف، ويرجع الإعداد القديم تلقائياً	Turn on or off; the old setting comes back by itself
 التصنيفات	Genres
@@ -196,6 +200,10 @@
 بدون حد	No minimum
 قائمة الأسهم	Stock list
 التوقيت	Timing
+مكان الصورة	Where the photo is from
+تذكير سورة الكهف	Surah Al-Kahf reminder
+مفعّل، سطر صغير في بطاقة الأذكار يوم الجمعة	On, one small line in the adhkar card on Fridays
+ظاهر أسفل شاشة التوقف إذا كان معروف	Shown at the foot of the screensaver, when known
 تبديل الصورة كل	Change photo every
 صوري	My photos
 بدء شاشة التوقف بعد	Start screensaver after
@@ -1434,7 +1442,10 @@
 حديث اليوم	Hadith of the day
 حديث اليوم وحده؛ وإذا معه بطاقة آية أو حديث اليوم تصير للآية	The hadith of the day alone; the Verse or hadith of the day card beside it then keeps to the verse
 إجازات المدارس	School breaks
-ما فيه تاريخ محدد. حط تاريخك في بطاقة العدّ التنازلي من بطاقاتك، أو اختر إجازات المدارس لأقرب إجازة.	No date is set. Set yours on the Countdown card in Your cards, or pick School breaks for the next break.
+الراتب	Salary
+حساب المواطن	Citizen Account
+الراتب (يوم %s)	Salary (day %s)
+حساب المواطن (يوم %s)	Citizen Account (day %s)
 مصادر البيانات	Data sources
 من وين تجي البيانات، وترخيص كل مصدر	Where the data comes from, and each source’s license
 الإعداد	Setting
@@ -1588,7 +1599,7 @@ tvOS	tvOS
 الأذان وتنبيهاته، وطريقة حساب المواقيت	The adhan and its alerts, and how the times are worked out
 فرقك ودورياتك، والأسواق، وجديد المسلسلات	Your teams and leagues, the markets and new episodes
 ما يظهر عليها، ومتى تبدأ	What it shows, and when it starts
-الرقابة الأبوية، وتصفية المواقع، والجوالات	Parental controls, safe browsing and the phones
+ختمة البيت، ورمضان، والعيد، والضيوف، والأطفال	Family Khatma, Ramadan, the Eid, guests and children
 الإصدار والتحديث، وإرسال تقرير	The version and the update, and sending a report
 عندك على الرئيسية بطاقة واحدة.	You have one card on the home.
 عندك على الرئيسية بطاقتان.	You have two cards on the home.
@@ -1639,7 +1650,7 @@ tvOS	tvOS
 الأذان والمؤذن وأذان كل صلاة، والتنبيهات والأدعية، وطريقة حساب المواقيت.	The adhan, the muezzin and each prayer’s adhan, the alerts and duas, and how prayer times are worked out.
 إضافة صورك وحذفها، وألبوم صوري، وخلفية الشاشة الرئيسية وصور شاشة التوقف.	Adding and deleting your photos, the My photos album, the home background and the screensaver’s photos.
 متى تبدأ، وتصميمها، وما بجانب الساعة، وفتحها بزر الرجوع.	When it starts, its design, what is beside the clock, and opening it with Back.
-الرقابة الأبوية، وتصفية المواقع للعائلة، والجوالات المسموح لها.	Parental controls, family site filtering and the allowed phones.
+ختمة البيت، ورمضان في البيت، والعيد، ووضع الضيوف، ووقت الأطفال والرقابة الأبوية، والجوالات.	Family Khatma, Ramadan at home, the Eid, guests mode, the children’s time and parental controls, and the phones.
 لغة التلفزيون والأرقام والتقويم، والمدينة ومنها الطقس ومواقيت الصلاة.	The TV’s language, digits and calendar, and the city, which sets the weather and prayer times.
 الأذان والمؤذن والتنبيهات والأدعية	The adhan, muezzin, alerts and duas
 أضف صورك أو احذفها، والخلفيات	Add or delete your photos, and backgrounds
@@ -1647,7 +1658,7 @@ tvOS	tvOS
 شريط التطبيقات والمخفية، والأزرار	The apps bar, hidden apps and buttons
 اللغة والأرقام، والمدينة والطقس	Language and digits, city and weather
 المفضلة والمخفية والأزرار	Favorites, hidden apps and buttons
-الرقابة الأبوية والجوالات	Parental controls and phones
+البيت والأطفال والجوالات	Home, children and phones
 أضف صوري من الجوال	Add photos from phone
 من صفحة الجوال ادخل صوري، وأضف أو احذف	On the phone page open My photos, then add or delete
 احذف صورة	Delete a photo
@@ -2053,7 +2064,7 @@ tvOS	tvOS
 بطاقاتك	Your cards
 اختر مكاناً، ثم بطاقته، بالصورة	Pick a place, then its card, by picture
 بطاقات الملعب: وش يظهر، ودوري الترتيب	The football home’s cards: what shows, and the table’s league
-كم يوم باقي على تاريخك أنت، ثم أقرب المناسبات: رمضان والعيدين والحج واليوم الوطني	Days left to your own date, then the next occasions: Ramadan, the Eids, Hajj and National Day
+كم يوم باقي على الراتب وحساب المواطن وإجازات المدارس وتاريخك أنت، ثم أقرب المناسبات	Days left to payday, Citizen Account, the school breaks and your own date, then the next occasions
 كم واحد تقدرون تسمّون؟	How many can you name?
 اكتبوا رقمكم في الجوال، وأعلى رقم يسمّي	Type your number on the phone; the highest number names them
 كفاية أرقام	Enough numbers
@@ -2281,3 +2292,14 @@ tvOS	tvOS
 رتّب الشاشة بنفسك	Arrange the screen yourself
 التخطيط، ومكان البطاقات، وكل جزء وحده	The layout, where the cards are, and each part by itself
 التخطيط، ومكان البطاقات، وكل جزء وحده.	The layout, where the cards are, and each part by itself.
+وضع الضيوف	Guests mode
+مفعّل، وأشياءك مخفية لين يروحون	On. Your things are away until they leave
+ترحيب لضيوفك، وأشياءك تختفي لين يروحون	A welcome for your guests, and your things stay away until they leave
+تهنئة العيد	Eid greeting
+مفعّل، ليلة العيد وأيامه	On, the eve and the days of Eid
+متوقف، ليلة العيد وأيامه	Off, the eve and the days of Eid
+ثلاثين جزء يتقاسمها أهل البيت، من التلفزيون ومن الجوال	Thirty juz shared by the family, from the TV and from the phone
+رمضان في البيت	Ramadan at home
+اختر مدينتك أول، عشان نعرف وقت المغرب عندك	Choose your city first, so we know your Maghrib time
+عدّ كبير آخر %s دقائق قبل المغرب	A big countdown for the last %s minutes before Maghrib
+عدّ كبير آخر %s دقيقة قبل المغرب	A big countdown for the last %s minutes before Maghrib

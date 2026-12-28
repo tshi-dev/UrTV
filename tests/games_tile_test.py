@@ -36,7 +36,7 @@ check("saved while the person cannot see it (the games off): it keeps its place"
 check("the default order has it second again", '.remove("dock").remove("dock_exact").remove("games_tile")' in fn(dock, "static void reset("))
 check("taken out on the row as it was found: saved even though the apps did not change", "|| !Dock.gamesPlaced(this)" in fn(main, "private void saveDock("))
 check("OK opens the games as «مركز التحكم» does, behind the same lock", 'GamesTile.is(app.pkg)) card.setOnClickListener(v -> guarded(ParentalPolicy.HOME_GAMES, null, app.label, () -> openOurSettings(false, "games")))' in main
-      and '@Override public void openGames() { MainActivity.this.openOurSettings(false, "games"); }' in main)
+      and '@Override public void openGames() { if (guests != null) guestGames(); else MainActivity.this.openOurSettings(false, "games"); }' in main)
 apps = fn(main, "private List<App> loadApps(")
 check("in the row where it stands, else with «كل التطبيقات», on the home's grid and in its own page", "if (Dock.gamesHere(this))" in apps and "out.add(gamesApp())" in apps
       and "Dock.gamesHere(this)" in fn(allapps, "private List<Item> items()") and "GamesTile.PKG" in fn(allapps, "private List<Item> items()"))

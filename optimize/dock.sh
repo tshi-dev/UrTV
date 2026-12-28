@@ -164,7 +164,7 @@ case "${1:-}:$#" in
     # the sleep timer's screen-off, the phone remote's keys and typing in other apps, the Settings key outside our home, the Home-button watch on a Google TV.
     # sleep-setup and type-setup are the old names of the same step.
     svc="sa.urtv.extras/sa.urtv.home.ExtrasA11yService"; what="«إضافات تلفزيونك» (UrTV Extras)"
-    done_msg="«إضافات تلفزيونك» is on: the end of «مؤقت النوم» turns the screen off, the phone remote presses keys and types in the app in front, the Settings key works in other apps, and on a Google TV the Home button comes back to UrTV"
+    done_msg="«إضافات تلفزيونك» is on: the end of «وقت المشاهدة» turns the screen off, the phone remote presses keys and types in the app in front, the Settings key works in other apps, and on a Google TV the Home button comes back to UrTV"
     if ! "$PY" -I optimize/tv.py "pm list packages sa.urtv.extras" | tr -d '\r' | grep -x "package:sa.urtv.extras" > /dev/null; then
       echo "!! «إضافات تلفزيونك» (sa.urtv.extras) is not installed on the TV: optimize/install.sh addon first, then the same command again. (Play Protect may ask: the person presses «تثبيت على أي حال».)"
       exit 1

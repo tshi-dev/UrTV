@@ -31,6 +31,9 @@ CASES = [
     ("-", "-", "city=Riyadh", "year,tasks", B + "city=Riyadh&panel=year&home_panel=year,tasks&widget=1&live=1"),    # unreadable: the last cards, live still
     ("city=Riyadh", "today,smart,stocks", "-", "-", B + "city=Riyadh&panel=today&home_panel=today,smart,stocks&widget=1&live=1"),   # «يومك» and the smart card may show a task: not live; the stocks card opens «الأسواق»
     ("city=Riyadh", "today,smart,year", "-", "-", B + "city=Riyadh&panel=today&home_panel=today,smart,year&widget=1"),   # no «المهام», no stocks: not live
+    # 4.5 «ختمة البيت»: its words are in the cards' address only where its card is one of them, so a press on a part builds the other cards never again
+    ("city=Riyadh&khatma=12%3B&own=3", "verse,tasks", "-", "-", B + "city=Riyadh&own=3&panel=verse&home_panel=verse,tasks&widget=1&live=1"),
+    ("city=Riyadh&khatma=12%3B&own=3", "verse,khatma", "-", "-", B + "city=Riyadh&khatma=12%3B&own=3&panel=verse&home_panel=verse,khatma&widget=1&live=1"),
     ("city=Riyadh", "none", "city=Riyadh", "tasks", "off"),                                                           # «بدون»: no card, so nothing live
 ]
 
@@ -57,6 +60,12 @@ four = ["CardsActivity.java", "HomeCard.java", "MatchesActivity.java", "SideCard
 card_ok = sorted(makers) == four and sorted(timers) == four and ma_ok and sc_ok and ca_ok
 print(("PASS " if card_ok else "FAIL ") + "the launcher's WebViews are HomeCard's, «المباريات»'s, «بطاقاتك»'s and «كنبة»'s side cards', each pausing the process-wide timers when it goes and resuming them when it comes"
       + ("" if card_ok else f"  -> WebViews: {makers}, pauseTimers in: {timers}; revisit HomeCard.pause()/refresh() before adding another"))
+
+main, call = ((ROOT / "android/launcher/src/main/java/sa/urtv/home" / n).read_text(encoding="utf-8") for n in ("MainActivity.java", "KhatmaCall.java"))
+wait_ok = "if (i.getBooleanExtra(HomeCard.SETTLE, false)) handler.postDelayed(cardsNow, HomeCard.SETTLE_MS); else cardsNow.run();" in main and "new Intent(HomeCard.CHANGED).putExtra(HomeCard.SETTLE, true)" in call \
+    and main.index("handler.removeCallbacks(cardsNow);") < main.index("handler.postDelayed(cardsNow,")
+print(("PASS " if wait_ok else "FAIL ") + "4.5 a press on the khatma: the home's cards follow four seconds after the last one, every other change of the cards at once")
+card_ok = card_ok and wait_ok
 
 javac, java = shutil.which("javac"), shutil.which("java")
 if not (javac and java):

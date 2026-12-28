@@ -81,10 +81,16 @@ public class ParentalActivity extends Activity {
     protected void onStop() {
         super.onStop();
         verified = false;   // coming back asks again (unless the home screen has not been to the front since)
+        if (!isChangingConfigurations() && !isFinishing() && !Front.is()) Parental.SESSION.clear();   // the TV was turned off, or something that is not ours came over it: whoever comes back is asked
     }
 
     private void open() {
         verified = true;
+        if (getIntent().getBooleanExtra("kids_time", false)) {   // 4.5 the settings' own row for it: the PIN was asked here, and BACK from there goes to the settings
+            everyDay();
+            finish();
+            return;
+        }
         screen.setVisibility(View.VISIBLE);
         render(0, 0);
         // review F153: «للصغار» of «ابدأ بـ» comes here with the PIN just asked: kids mode goes on, as the tile promises (once; the same checks as its own switch)
@@ -107,6 +113,7 @@ public class ParentalActivity extends Activity {
             View what = button(S.t("وش يتقفل؟"), v -> explain());
             View start = primary(button(S.t("فعّل الرقابة الأبوية"), v -> choosePin(false)));
             list.addView(buttons(what, start), rowParams());
+            list.addView(row(S.t("وقت الأطفال كل يوم"), null, day()), rowParams());   // 4.5: its page says why it needs the PIN, and makes one
             explainAt = list.getChildCount();
             wire();
             focusAfter(focusRow, focusRow == 0 && focusCell == 0 ? 1 : focusCell);
@@ -124,6 +131,7 @@ public class ParentalActivity extends Activity {
         kidsRow = rows.size();
         list.addView(row(S.t("وضع الأطفال"), null, state(s.kids, v -> kids())), rowParams());
         list.addView(text(S.t("يظهر في الشاشة الرئيسية التطبيقات اللي سمحت بها للأطفال فقط، والخروج منه يحتاج الرمز."), 14, "Regular", DIM), right(dp(8)));
+        list.addView(row(S.t("وقت الأطفال كل يوم"), null, day()), rowParams());
         list.addView(row(S.t("إيقاف الرقابة الأبوية"), null, button(S.t("إيقاف"), v -> Parental.confirm(this, adhan, "إيقاف الرقابة الأبوية", () -> {
             Parental.turnOff(this);
             toast(S.t("وقفت الرقابة الأبوية"));
@@ -150,6 +158,11 @@ public class ParentalActivity extends Activity {
         focusAfter(focusRow, focusRow == 0 && focusCell == 0 ? 1 : focusCell);   // the card's first button: the one at the start (the right in Arabic)
     }
 
+    /** 4.5 «وقت الأطفال كل يوم» (KidsTimeActivity): on or off, and OK opens its page */
+    private View day() { return state(WatchTime.day(this).on, v -> everyDay()); }
+
+    private void everyDay() { startActivity(new android.content.Intent(this, KidsTimeActivity.class)); }
+
     private static String pillName(String pill) {
         switch (pill) {
             case ParentalPolicy.INPUTS: return S.t("المصادر");
@@ -159,7 +172,7 @@ public class ParentalActivity extends Activity {
             case ParentalPolicy.SAVER: return S.t("شاشة التوقف");
             case ParentalPolicy.LISTEN: return S.t("تلاوة وأذان");
             case ParentalPolicy.CENTER: return S.t("مركز التحكم");
-            case ParentalPolicy.SLEEP: return S.t("مؤقت النوم");
+            case ParentalPolicy.SLEEP: return S.tv(WatchWords.NAME);
             default: return pill;
         }
     }

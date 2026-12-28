@@ -37,6 +37,16 @@ final class NowPlayingBridge {
         try { return Float.parseFloat(dark); } catch (RuntimeException e) { return 0.1f; }
     }
 
+    /** 4.5 «تهنئة العيد»: the name of «اسمك في التحية» for the page's greeting, "" for none or while there are guests; asked here, so it is never in an address */
+    @JavascriptInterface
+    public String eidName() { return GuestsMask.on(app) ? "" : new Prefs(app).greetingName(); }
+
+    /** 4.5 the iftar's countdown: the next part of the family's khatma nobody has read yet, "" with none or while there are guests; asked here, so a press on a part does not change the page's address */
+    @JavascriptInterface
+    public String khatmaNext() {
+        return GuestsMask.on(app) ? "" : KhatmaStore.next(app);
+    }
+
     /** An adhan for a prayer is playing in the launcher: {"live":true,"prayer":4,"any":false}; live false otherwise (or the launcher is not there). */
     static JSONObject adhanState(Context c) {
         JSONObject o = new JSONObject();
@@ -59,7 +69,7 @@ final class NowPlayingBridge {
         }
         try {   // 4.4 beta 4: the prayers that do not show on the screen (the launcher's «الأذان لكل صلاة»), for the page's bar; an older launcher says nothing: none hidden
             Cursor hc = c.getApplicationContext().getContentResolver().query(Uri.parse("content://sa.urtv.home.nowplaying/adhan_prayers"), null, null, null, null);
-            if (hc != null) try { if (hc.getColumnIndex("hide") >= 0 && hc.moveToFirst()) o.put("hide", hc.getInt(hc.getColumnIndex("hide"))); } finally { hc.close(); }
+            if (hc != null) try { if (hc.getColumnIndex("hide") >= 0 && hc.moveToFirst()) { o.put("hide", hc.getInt(hc.getColumnIndex("hide"))); int off = hc.getColumnIndex("iftar_off"); if (off >= 0) o.put("iftar_off", hc.getString(off)); } } finally { hc.close(); }   // 4.5: and the evening whose countdown was closed on the home
         } catch (Exception ignored) { }
         return o;
     }
@@ -270,7 +280,7 @@ final class NowPlayingBridge {
     public String adhan() {
         JSONObject o = ADHAN.ask(() -> { JSONObject a = adhanState(app); rememberAdhan(a); return a; }, ASK_MS);
         if (o == null && android.os.SystemClock.elapsedRealtime() - adhanSeenAt <= ADHAN_FRESH_MS) o = adhanSeen;   // a slow answer: what was said a moment ago stands
-        return o == null ? "" : o.optBoolean("live") || o.optInt("hide") != 0 ? o.toString() : "";   // 4.4: the prayers that do not show are said between the adhans too (the bar before one, «دعاء الوسيلة»)
+        return o == null ? "" : o.optBoolean("live") || o.optInt("hide") != 0 || !o.optString("iftar_off").isEmpty() ? o.toString() : "";   // 4.4: the prayers that do not show are said between the adhans too (the bar before one, «دعاء الوسيلة»)
     }
 
     /** true while the reminder's card is on the screen: ScreenDream then gives the keys to it (ReminderKeys) */
@@ -283,6 +293,16 @@ final class NowPlayingBridge {
 
     @JavascriptInterface
     public void reminderShown(boolean on) { card = on; }
+
+    /** 4.5 «رمضان في البيت»: the countdown was closed here for this evening ("2027-02-19"): the home does not bring it again (IftarClosed checks the word) */
+    @JavascriptInterface
+    public void iftarClosed(String evening) {
+        new Thread(() -> closedOnHome(evening), "iftar-closed").start();   // never on the page's thread: the home may be slow to answer
+    }
+
+    private void closedOnHome(String evening) {
+        try { app.getContentResolver().call(Uri.parse("content://sa.urtv.home.nowplaying"), "iftar_closed", evening, null); } catch (RuntimeException ignored) { }
+    }
 
     /**
      * 4.3 (issue #55): the page's offset for the city's zone at a moment (its WebView's tz data, newer than the TV's own): kept for this app

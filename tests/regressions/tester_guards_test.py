@@ -14,6 +14,8 @@ import json, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tests"))
+from tight import tight   # the built page has no spaces beside signs
 HOME = ROOT / "android/launcher/src/main/java/sa/urtv/home"
 SAVER = ROOT / "android/app/src/main/java/sa/urtv/screensaver"
 PHONE = ROOT / "android/launcher/src/main/assets/phone"
@@ -86,8 +88,8 @@ for name in ("src/template.html", "dist/tv.html"):
     fb = body(pg, "function fbRender(){")
     check(f"step 28: {name}: the games widget is titled «المباريات القادمة» when none of its games is today, «مباريات اليوم» otherwise",
           "upcoming:'المباريات القادمة'" in pg and "today:'مباريات اليوم'" in pg
-          and "const upcoming = list.length && !list.some(ev => fbDayOf(fbKick(ev)) === cityToday(now));" in fb
-          and "for(const id of ['fb-mt', 'fb-row'])" in fb and "t.nodeValue = upcoming ? FB_W.upcoming : FB_W.today;" in fb, fb[:300])
+          and all(tight(x) in tight(fb) for x in ("const upcoming = list.length && !list.some(ev => fbDayOf(fbKick(ev)) === cityToday(now));", "for(const id of ['fb-mt', 'fb-row'])",
+                                                  "t.nodeValue = upcoming ? FB_W.upcoming : FB_W.today;")), fb[:300])
 check("step 28: «المباريات القادمة» has its English", re.search(r"^المباريات القادمة\t\S", text(ROOT / "i18n/en/saver.tsv"), re.M))
 
 # step 38: the photo packs list was empty on next-channel builds: the index a build reads is photos/packs.json on its own branch, and it existed
@@ -153,9 +155,9 @@ for page, said in (("index.html", "اكتب الرسالة أولًا."), ("inde
         print(f"SKIP step 41: {page} under node: no node here")
 
 # step 47 (build 228): after clean mode was turned off the quick-buttons box came back narrower (x 96–240, was 104–264): not measured again
-# 4.4 «الوضع البسيط»: nothing is put back piece by piece any more: the switch builds the home again, so every box is made and measured as at a start
+# 4.4 «الوضع البسيط»: nothing is put back piece by piece any more: the switch builds the home again, so every box is made and measured as at a start. 4.5: «وضع الضيوف» is asked in the same place, first
 check("step 47: turning clean mode on or off builds the home again (recreate), once",
-      re.search(r"private boolean otherHome\(String layout\) \{ return CleanMode\.shown\(this\) != cleanShown \|\|", ma) and re.search(r"if \(otherHome\(cfg == null \? null : cfg\.homeLayout\)\) \{[^\n]*\n\s*if \(!cleanAsked\) \{ cleanAsked = true; recreate\(\); \}", ma))
+      re.search(r"private boolean otherHome\(String layout\) \{ return Guests\.on\(this\) != \(guests != null\) \|\| CleanMode\.shown\(this\) != cleanShown \|\|", ma) and re.search(r"if \(otherHome\(cfg == null \? null : cfg\.homeLayout\)\) \{[^\n]*\n\s*if \(!cleanAsked\) \{ cleanAsked = true; recreate\(\); \}", ma))
 check("step 47: …and the mask is decided only while a home is built: nothing lifts it from a home that is on the screen",
       len(re.findall(r"\bcleanShown = ", ma)) == 1 and "if (!cleanShown) return;" in body(ma, "private void applyClean() {") and "lock(false)" not in ma, re.findall(r"\bcleanShown = [^;]*", ma))
 lock = body(text(HOME / "PillBar.java"), "void lock(boolean on) {")

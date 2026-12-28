@@ -31,7 +31,7 @@ key = key[:key.index("return true;\n        }") + 12]
 check("Back on the focused card: on its release (not a cancelled one) NowPlaying.close, the focus to the pills, the card gone; the press is taken too",
       "e.getKeyCode() == KeyEvent.KEYCODE_BACK && nowCard != null && getCurrentFocus() == nowCard" in key and "e.getAction() == KeyEvent.ACTION_UP && !e.isCanceled()" in key
       and "NowPlaying.close(this);" in key and "pills.get(0).requestFocus();" in key and key.rstrip().endswith("return true;"))
-check("Back on the card is looked at before the home's own Back (backExitTakes)", main.index("// 4.4 beta 4: Back on the «يُتلى الآن» card closes it") < main.index("if (e.getKeyCode() == KeyEvent.KEYCODE_BACK && backExitTakes(e)) return true;"))
+check("Back on the card is looked at before the home's own Back (backExitTakes)", main.index("// 4.4 beta 4: Back on the «يُتلى الآن» card closes it") < main.rindex("if (e.getKeyCode() == KeyEvent.KEYCODE_BACK && backExitTakes(e)) return true;"))   # the last one: the first is the guests' screen (4.5), where no card is
 check("NowPlaying.close stops the playback (MusicService.stopAction: the source goes, CHANGED is sent)", "public static void close(Context c) { MusicService.stopAction(c); }" in np)
 check("the paused card's hint is hintPaused, the playing one's as before", "MusicService.isPlaying() || MusicService.isBuffering() ? NowPlayingText.hint(radio) : NowPlayingText.hintPaused()" in np)
 check("English: the paused hint has its line", "اختيار: تشغيل، رجوع: إغلاق، مطولًا: فتح\tOK: play, Back: close, hold: open" in (ROOT / "i18n/en/home.tsv").read_text(encoding="utf-8"))

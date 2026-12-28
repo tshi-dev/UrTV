@@ -361,8 +361,8 @@ function enDate(d, o){
     # #digits=hindi still gives Arabic-Indic digits (the table makes ٠…٩ of the code 0…9: here they are not literals it sees)
     ("const AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];", "const AR = [" + ",".join(f"'\\u{0x660 + k:04x}'" for k in range(10)) + "];", 1),
     # «التاريخ بالأرقام» (#datenum=1): the weekday's comma and the Hijri mark in English
-    ("const wd = dtf(GREG, {timeZone: CONFIG.timezone, weekday:'long'}).format(now) + '، ';\n    setText(document.getElementById('hijri'), wd + n('islamic-umalqura', hijriAt(now)) + ' هـ');",
-     "const wd = EN_DAYS[enDay(now, CONFIG.timezone).wd] + ', ';\n    setText(document.getElementById('hijri'), wd + n('islamic-umalqura', hijriAt(now)) + ' AH');", 1),
+    ("const wd = dtf(GREG, {timeZone: CONFIG.timezone, weekday:'long'}).format(now) + '، ';\n    setText(document.getElementById('hijri'), wd + n('hijri') + ' هـ');",
+     "const wd = EN_DAYS[enDay(now, CONFIG.timezone).wd] + ', ';\n    setText(document.getElementById('hijri'), wd + n('hijri') + ' AH');", 1),
     ("if(nat) setText(nl, nat.name + ' ' + ar(nat.n) + nat.unit);", "if(nat) setText(nl, nat.name + ' · ' + ar(nat.n) + ' years');", 1),
     # one day, 2 days; «2 hours, 15 min» (the parts are joined with ' و ' → ', ', which the code also splits on)
     ("""const UNIT = {
@@ -645,21 +645,26 @@ def strip_js_comments(js):
         if c in " \t\n" and "".join(out[-1:])[-1:] == "\n":   # the indentation and the empty lines (about 12 KB): out here, never inside a string or a template
             i += 1
             continue
+        if c == " ":   # beside punctuation it says nothing; between two words, or + + and - -, it does
+            p, q = "".join(out[-1:])[-1:], js[i + 1:i + 2]
+            if q == " " or q == "\n" or js.startswith("//", i + 1) or not (p.isalnum() or p in "_$") and p not in "+-/" or not (q.isalnum() or q in "_$") and q not in "+-/.":
+                i += 1
+                continue
         if not c.isspace():
             last = c; word = ""
         out.append(c); i += 1
     return "".join(out)
 
 
-def sports_js(stamp, english_page):
+def sports_js(stamp, english_page, part="sports"):
     """4.4 dist/sports.js (and sports-en.js through the table): the sports cards' and the kick-off alert's code, read by the page only when
-    it needs them; it carries the page's build stamp, and the page runs only the one of its own build"""
+    it needs them; it carries the page's build stamp, and the page runs only the one of its own build. 4.5: part="iftar" the same for src/iftar.js (Ramadan's countdown), part="eid" for src/eid.js (the Eid's greeting)"""
     import os
-    js = (ROOT / "src/sports.js").read_text(encoding="utf-8").replace("__BUILD__", stamp)
+    js = (ROOT / f"src/{part}.js").read_text(encoding="utf-8").replace("__BUILD__", stamp)
     if english_page:
         js, left = tr.translate(js, tr.load())
         if left:
-            raise SystemExit("i18n/en/page.tsv has no entry for (src/sports.js): " + " | ".join(left[:10]))
+            raise SystemExit("i18n/en/page.tsv has no entry for (src/" + part + ".js): " + " | ".join(left[:10]))
     return js if os.environ.get("URTV_JS_COMMENTS") == "keep" else strip_js_comments(js)
 
 
@@ -688,7 +693,8 @@ def main():
         entries = []
         for bg in bgs:
             u = data_uri(bg_dir / bg["file"], "image/jpeg") if inline else REPO + "assets/backgrounds/" + bg["file"]
-            entries.append(f'  {{u:"{u}", c:{js_json(bg["credit"])}, d:{bg["brightness"]}}}')
+            where = f', p:{js_json(bg["place"])}, pe:{js_json(bg["place_en"])}' if bg.get("place") else ""   # 4.5: its place, only when its own page says it (photos/index.json has the same)
+            entries.append(f'  {{u:"{u}", c:{js_json(bg["credit"])}, d:{bg["brightness"]}{where}}}')
         nights = [f'  {{u:"{REPO}assets/night/{n["file"]}", c:{js_json(n["credit"])}, d:{n.get("page", 1)}}}'   # «صور ليلية», "page": how much of its light the screensaver keeps, so its words read at 4.5 to 1 over the brightest part: never inline (the one-file page has no such setting)
                   for n in json.loads((ROOT / "assets/night/night.json").read_text(encoding="utf-8"))]
         page = page.replace("__NIGHT_SET__", ",\n".join(nights))
@@ -697,7 +703,8 @@ def main():
         keep = os.environ.get("URTV_JS_COMMENTS") == "keep"
         out.write_text((lambda h: h if keep else strip_page_js(h))(strip_css_comments(page.replace("__BG_SET__", ",\n".join(entries)))), encoding="utf-8")
         print(f"wrote {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out} ({out.stat().st_size / 1e6:.1f} MB)")
-    for name, js in (("sports.js", sports_js(stamp, False)), ("sports-en.js", sports_js(stamp, True))):
+    for name, js in (("sports.js", sports_js(stamp, False)), ("sports-en.js", sports_js(stamp, True)), ("eid.js", sports_js(stamp, False, "eid")), ("eid-en.js", sports_js(stamp, True, "eid")),
+                     ("iftar.js", sports_js(stamp, False, "iftar")), ("iftar-en.js", sports_js(stamp, True, "iftar"))):
         out = Path(os.environ.get("URTV_DIST") or ROOT / "dist") / name
         out.write_text(js, encoding="utf-8")
         print(f"wrote {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out} ({out.stat().st_size / 1e3:.1f} KB)")

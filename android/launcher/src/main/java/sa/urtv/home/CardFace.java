@@ -41,6 +41,7 @@ final class CardFace {
             for (String[] h : f.hours) col = Math.max(col, Math.max(small.measureText(h[0]), strong.measureText(h[1])));
             wide = col * f.hours.length + 16 * k * (f.hours.length - 1);
         }
+        if (f.ring >= 0) wide = 100 * k + (f.caption.isEmpty() ? 0 : 20 * k + small.measureText(f.caption));
         if (g == null) return wide;
         float x = Dir.rtl() ? l : r - wide;
         boolean dark = (Color.red(ink) + Color.green(ink) + Color.blue(ink)) < 384;   // dark words on pale glass
@@ -56,6 +57,12 @@ final class CardFace {
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeCap(Paint.Cap.ROUND);
         p.setStrokeJoin(Paint.Join.ROUND);
+        if (f.ring >= 0) {   // at the card's end, its words beside it (html .cfg.rg)
+            float half = 50 * k, cx = Dir.rtl() ? x + half : x + wide - half;
+            ring(g, cx, mid, half, f.ring, dark ? 0xFFB86A00 : 0xFFFFD08A, (ink & 0xFFFFFF) | 0x4D000000);
+            if (!f.caption.isEmpty()) mark(g, f.caption, x + (Dir.rtl() ? 120 * k + small.measureText(f.caption) / 2 : small.measureText(f.caption) / 2), mid, small);
+            return wide;
+        }
         if (f.line != null) {
             Path path = new Path();
             for (int i = 0; i < f.line.length; i++) {
@@ -81,6 +88,21 @@ final class CardFace {
         g.drawCircle(cx + radius * (float) Math.cos(a), cy + radius * (float) Math.sin(a), 9 * s, p);
         mark(g, f.caption, cx, mid + 26 * k, small);
         return wide;
+    }
+
+    /** 4.5 «ختمة البيت»: thirty equal pieces round (cx, cy) in a box of twice {@code half}, from the top the way a clock goes, the first {@code done} lit (the page's khPieces) */
+    static void ring(Canvas g, float cx, float cy, float half, int done, int lit, int rest) {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeCap(Paint.Cap.ROUND);
+        float s = half / 105;
+        p.setStrokeWidth(11 * s);
+        for (int i = 0; i < KhatmaRule.PARTS; i++) {
+            double a = Math.toRadians(12 * i - 90);
+            float c = (float) Math.cos(a), t = (float) Math.sin(a);
+            p.setColor(i < done ? lit : rest);
+            g.drawLine(cx + 72 * s * c, cy + 72 * s * t, cx + 98 * s * c, cy + 98 * s * t, p);
+        }
     }
 
     /** one line round {@code x}, its middle at {@code y} */

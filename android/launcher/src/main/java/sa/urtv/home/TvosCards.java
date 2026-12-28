@@ -67,7 +67,7 @@ final class TvosCards {
     }
 
     /** the kinds with a page of their own behind OK, as in the other looks */
-    static boolean opens(String kind) { return "tasks".equals(kind) || "stocks".equals(kind); }
+    static boolean opens(String kind) { return "tasks".equals(kind) || "stocks".equals(kind) || "khatma".equals(kind); }
 
     int now() { return at; }
 

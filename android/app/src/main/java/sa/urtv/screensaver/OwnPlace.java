@@ -11,6 +11,8 @@ final class OwnPlace {
     private OwnPlace() { }
 
     static final double NEAR_KM = 150;
+    /** 4.5: a town that left the list (merge.py's CX): one saved from the computer, without its zone, keeps its country and its hours (+7, no summer time) */
+    private static final String[] LEFT = {"-10.4217", "105.6791", "Asia/Jakarta", "CX"};
     /** a built-in Saudi city carries no zone: Prefs.TZ */
     static final String RIYADH = "Asia/Riyadh";
 
@@ -38,6 +40,7 @@ final class OwnPlace {
             try { km = km(la, lo, Double.parseDouble(c[1]), Double.parseDouble(c[2])); } catch (RuntimeException e) { continue; }
             if (km <= bestKm) { bestKm = km; best = new String[] {c.length > 3 && c[3] != null && !c[3].isEmpty() ? c[3] : RIYADH, r.country}; }
         }
+        if (best == null && km(la, lo, Double.parseDouble(LEFT[0]), Double.parseDouble(LEFT[1])) <= NEAR_KM) best = new String[] {LEFT[2], LEFT[3]};
         return best;
     }
 

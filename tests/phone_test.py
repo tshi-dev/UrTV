@@ -120,6 +120,30 @@ ph = text(ROOT / "android/launcher/src/main/assets/phone/photos.html")   # 4.4: 
 used_ph = {u for u in re.findall(r"['\"](/api/[a-z_/]+)['\"]", ph) if u in ("/api/photos", "/api/photo_del", "/api/photo_thumb/")}
 bk = text(ROOT / "android/launcher/src/main/assets/phone/backup.html")   # 4.4 «نسخة احتياطية» (/b): its file comes from /api/backup (its restore is a raw route)
 used_ph |= {u for u in re.findall(r"['\"](/api/[a-z_/]+)['\"]", bk) if u == "/api/backup"}
+gu = text(ROOT / "android/launcher/src/main/assets/phone/guests.html")   # 4.5 «وضع الضيوف» (/g): the guests' Wi-Fi typed on the phone
+used_ph |= {u for u in re.findall(r"['\"](/api/[a-z_/]+)['\"]", gu) if u == "/api/guests"}
+kh = text(ROOT / "android/launcher/src/main/assets/phone/khatma.html")   # 4.5 «ختمة البيت» (/k)
+used_ph |= {u for u in re.findall(r"['\"](/api/[a-z_/]+)['\"]", kh) if u == "/api/khatma"}
+check("khatma.html builds no HTML from data (a name is text), has one script with the nonce, sends the session the same way, takes the token out of the address bar before pairing, and keeps on the phone only which name it presses for",
+      not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function|setTimeout\(\s*['\"]", kh)
+      and kh.count("<script") == 1 and '<script nonce="__NONCE__">' in kh and "'X-UrTV-Session'" in kh and "credentials: 'same-origin'" in kh
+      and kh.index("history.replaceState") < kh.index("pairToken(m[1])") and set(re.findall(r"localStorage\.setItem\('([A-Za-z]+)', ([^)]+\))", kh)) == {("urtvKhatma", "String(me)")}
+      and re.findall(r"sessionStorage\.setItem\('([a-z]+)'", kh) == ["urtv"], set(re.findall(r"localStorage\.setItem\('([A-Za-z]+)', ([^)]+\))", kh)))
+check("guests.html builds no HTML from data, has one script with the nonce, sends the session the same way, takes the token out of the address bar before pairing and keeps nothing typed",
+      not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function|setTimeout\(\s*['\"]", gu)
+      and gu.count("<script") == 1 and '<script nonce="__NONCE__">' in gu and "'X-UrTV-Session'" in gu and "credentials: 'same-origin'" in gu
+      and gu.index("history.replaceState") < gu.index("pairToken(m[1])") and "localStorage.setItem" not in gu and "$('pw').value = ''" in gu
+      and [k for k in re.findall(r"sessionStorage\.setItem\('([a-z]+)'", gu)] == ["urtv"], "")
+wa = text(ROOT / "android/launcher/src/main/assets/phone/watch.html")   # 4.5 «وقت المشاهدة» (/w)
+used_ph |= {u for u in re.findall(r"['\"](/api/[a-z_/]+)['\"]", wa) if u == "/api/watch"}
+check("watch.html builds no HTML from data, has one script with the nonce, sends the session the same way, and keeps no PIN",
+      not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function|setTimeout\(\s*['\"]", wa)
+      and wa.count("<script") == 1 and '<script nonce="__NONCE__">' in wa and "'X-UrTV-Session'" in wa and "credentials: 'same-origin'" in wa and "Storage.setItem" not in wa, "")
+lists = lambda src, name: re.search(r"\b" + name + r" = \{([0-9, ]+)\}", src).group(1).replace(" ", "")
+sheet = text(ROOT / "android/launcher/src/main/java/sa/urtv/home/WatchTimeActivity.java"); schema = text(PHONE / "Schema.java")
+check("the phone's watch times are the sheet's own: how long, and how much more (the sheet, Schema and the page agree)",
+      lists(schema, "WATCH_MINUTES") == lists(sheet, "CHOICES") == re.search(r"\[([0-9, ]+)\]\.forEach\(function \(m\) \{ chip\('start'", wa).group(1).replace(" ", "")
+      and lists(schema, "WATCH_MORE") == lists(sheet, "MORE") == re.search(r"\[([0-9, ]+)\]\.forEach\(function \(m\) \{ chip\('more'", wa).group(1).replace(" ", ""), "")
 used = set(re.findall(r"['\"](/api/[a-z_/]+)['\"]", page)) | set(re.findall(r"['\"](/api/[a-z_/]+)['\"]", pf)) | set(re.findall(r"['\"](/api/[a-z_/]+)['\"]", text(ROOT / "android/launcher/src/main/assets/phone/adb.html"))) | set(re.findall(r"['\"](/api/[a-z_/]+)['\"]", au)) | used_ph   # 4.4 beta 3: + the pairing code page (adb.html)
 check("every call of the page (and of portfolio.html and audio.html) is an endpoint the server has, and the reverse", used == served, (used ^ served))
 check("the page says plainly what it cannot do: keys to other apps, and text outside our screens",
@@ -152,6 +176,7 @@ if not shutil.which("javac"):
     sys.exit(1 if failed else 0)
 pure = ["Json", "Schema", "PhoneMessage", "PhoneDraw", "Pairing", "Sessions", "Guard", "QrCode", "UpdateRules", "PinGate", "PinStoreGate", "Actions", "PhoneServer", "RequestLog", "PhoneControl", "PhoneApi"]
 family = [str(JAVA / "PinStore.java"), str(JAVA / "PinCrypto.java")]   # the family lock's PIN store, which the gate stands on
+family += [str(JAVA / "KhatmaRule.java"), str(JAVA / "KhatmaJson.java"), str(ROOT / "tests/KhatmaTv.java")]   # 4.5 «ختمة البيت»: the real rule behind the real server
 with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp] + [str(PHONE / f"{n}.java") for n in pure] + family + [str(ROOT / "tests/PhoneRun.java")], check=True)
     run = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-cp", tmp, "sa.urtv.home.phone.PhoneRun"], capture_output=True)

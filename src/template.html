@@ -92,6 +92,7 @@ if(/[#&](widget|pageglass)=1(&|$)/.test(location.hash)) document.documentElement
   html.couch li.cf .cfl{display:block;white-space:nowrap;font-weight:400;font-size:calc(22*var(--u)*var(--cl,1));line-height:1.5;color:var(--hsub,rgba(255,255,255,.8))}
   html.couch li.cf .cfm{display:block;white-space:nowrap;font-weight:500;font-size:calc(var(--cm,34)*var(--u));line-height:1.45;color:var(--hink,#fff)}
   html.couch li.cf .cfm.two{white-space:normal;line-height:1.35}
+  html.couch li.cf .cdl{height:calc(6*var(--u));border-radius:calc(3*var(--u));margin:calc(8*var(--u)) 0 0;background:rgba(128,128,128,.4)}html.couch li.cf .cdl b,html.hero li.hf .cdl b{border-radius:inherit;background:var(--fday,#ffd08a)}
   html.couch li.cf .cfm.txt{white-space:normal;font-weight:400;line-height:1.5;padding-top:.2em}   /* the high marks (the one over «الله») stay clear of the label */
   html.couch li.cf .cfm span{display:inline!important;overflow:visible!important;white-space:normal!important;max-width:none!important;margin:0!important;padding:0!important}
   html.couch li.cf .cfm.quran{line-height:1.75}html.couch li.cf .cfm.quran .qt{font-family:'UthmanicHafs','Thmanyah',serif;font-size:1.2em}
@@ -107,6 +108,7 @@ if(/[#&](widget|pageglass)=1(&|$)/.test(location.hash)) document.documentElement
   html.couch li.cf .cfg.arc i{position:absolute;left:0;right:0;bottom:calc(-8*var(--u));font-style:normal}
   html.couch li.cf .cfg.ln svg{width:calc(160*var(--u));height:calc(40*var(--u));margin:0 auto calc(8*var(--u))}html.couch li.cf .cfg.ln path{stroke-width:4;stroke:var(--fup)}html.couch li.cf .cfg.ln.dw path{stroke:var(--fdn)}html.couch .cfg.ln.fl path{stroke:var(--hsub,#C4C9D0)!important}html.couch li.cf .cfg.ln i{font-style:normal}
   html.couch li.cf .cfg.hrs{display:grid;grid-auto-flow:column;gap:0 calc(16*var(--u));grid-template-rows:auto auto;line-height:1.5}html.couch li.cf .cfg.hrs i{font-style:normal}html.couch li.cf .cfg.hrs b{font-weight:500;color:var(--hink,#fff)}
+  html.couch li.cf .cfg.rg{display:flex;align-items:center;color:var(--hink)}html.couch li.cf .cfg.rg i{font-style:normal;color:var(--hsub)}html.couch li.cf .rg .khr{width:calc(100*var(--u));height:calc(100*var(--u))}   /* «ختمة البيت»: its ring */
   html.couch .week.cfalb{display:flex!important;align-items:center;justify-content:space-between;padding:0 calc(28*var(--u))!important}
   html.couch .week.cfalb > .hd{display:block!important;flex:1 1 auto;padding:0!important;margin:0!important;font-weight:400;font-size:calc(22*var(--u));color:var(--hsub)}
   html.couch .week.cfalb > ul{flex:0 0 auto;width:calc(180*var(--u));height:calc(100*var(--u))!important}
@@ -149,8 +151,12 @@ if(/[#&](widget|pageglass)=1(&|$)/.test(location.hash)) document.documentElement
   html.hero li.hf .hm .orn{font-family:'NotoMarks','Noto Naskh Arabic',serif}
   html.hero li.hf .hs{font-weight:400;font-size:calc(var(--hs,30)*var(--u));line-height:1.35;margin-top:calc(12*var(--u));opacity:.86;white-space:nowrap}
   html.hero li.hf .hs.two{white-space:normal}
+  html.hero li.hf .cdl{width:calc(520*var(--u));height:calc(8*var(--u));border-radius:calc(4*var(--u));margin:calc(22*var(--u)) 0 0;background:rgba(255,255,255,.3)}
   html.hero li.hf .brk,html.hero li.hf .brk span{overflow-wrap:break-word!important}   /* a word longer than the place itself */
   html.hero li.hf .hs .cfg{display:inline-block;-webkit-margin-start:calc(24*var(--u));margin-inline-start:calc(24*var(--u));vertical-align:middle}html.hero li.hf .cfg svg{display:block;width:calc(160*var(--u));height:calc(40*var(--u));overflow:visible;fill:none;stroke:#6fe39a;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}html.hero li.hf .cfg.dw svg{stroke:#ff9a8f}
+  html.hero .week li.rg{position:relative;min-height:calc(210*var(--u));padding-right:calc(254*var(--u))!important}   /* «ختمة البيت»: its ring at the start, the words beside it (src/build.py turns the sides round for English) */
+  html.hero .rg .khr{position:absolute;right:0;top:50%;margin:calc(-105*var(--u)) 0 0;width:calc(210*var(--u));height:calc(210*var(--u));stroke-opacity:.38;--fday:#ffd08a}
+  html.hero li.hf.rg .hx *{text-align:right}
   html.hero li.hf .hdot{font-size:0}
   html.hero li.hf .hdot::before{content:'';display:inline-block;width:calc(5*var(--u));height:calc(5*var(--u));margin:0 calc(9*var(--u));border-radius:50%;background:currentColor;vertical-align:calc(8*var(--u))}
   html.hero li.hf .hx{display:flex;align-items:flex-end;margin-top:calc(18*var(--u));width:max-content}
@@ -234,8 +240,8 @@ if(/[#&](widget|pageglass)=1(&|$)/.test(location.hash)) document.documentElement
   html.hlt .week .next,html.hlt .week .next .dt,html.hlt .week .next i,html.hlt .week .yt b{color:var(--hacc)!important}
   html.hlt .week .up{color:#166A45!important}html.hlt .week .down{color:#8E2A10!important}
   /* the 4.4 cards' own light words, on a light look the look's ink; the next prayer a tint of its accent */
-  html.hlt .week .hc i,html.hlt .week .fc .hi,html.hlt .week li.np .t,html.hlt .week li.np .r,html.hlt .week ul.pgrid li:not(.next):not(.past) span,html.hlt .week li.prow .pc:not(.next):not(.past) b,html.hlt .week li.prow .pc:not(.next):not(.past) i,html.hlt .week .mg .mwhen{color:var(--hink)!important}
-  html.hlt .week li.src,html.hlt .week li.np .iq,html.hlt .week .fc .lo,html.hlt .week .past *{color:var(--hsub)!important}
+  html.hlt .week .hc i,html.hlt .week .fc .hi,html.hlt .week li.np .t,html.hlt .week li.np .r,html.hlt .week ul.pgrid li:not(.next):not(.past) span,html.hlt .week li.prow .pc:not(.next):not(.past) b,html.hlt .week li.prow .pc:not(.next):not(.past) i,html.hlt .week .mg .mwhen,html.hlt .week li.cdb .v,html.hlt .week li.cdr .k,html.hlt .week li.cdr .v{color:var(--hink)!important}
+  html.hlt .week li.src,html.hlt .week li.np .iq,html.hlt .week .fc .lo,html.hlt .week .past *,html.hlt .week li.cdb .r,html.hlt .week li.cdr .r{color:var(--hsub)!important}
   html.hlt .week ul.pgrid li.next,html.hlt .week li.prow .pc.next{background:rgba(var(--haccrgb,0,0,0),.14)!important;border-color:var(--hacc)!important}
   html.hlt .week .next *{color:var(--hacc)!important}
   html.widget .week.boxes{padding:1.7vh 1.4vw;padding:max(1.7vh,10px) max(1.4vw,14px)}   /* the prayer boxes keep a clear, even distance from the card's edge */
@@ -271,6 +277,9 @@ if(/[#&](widget|pageglass)=1(&|$)/.test(location.hash)) document.documentElement
     font-size:10px;letter-spacing:.02em;
     color:rgba(246,239,224,.30);pointer-events:none;
   }
+  /* 4.5 «مكان الصورة»: one small, quiet line at the foot of the screen, on the side the words end at; empty (no box, no room) when the photo's list has no place. In .stage: it moves with the burn-in shift */
+  #place{position:fixed;left:3.6vw;bottom:1.1vh;z-index:2;max-width:40vw;overflow:hidden;white-space:nowrap;font-size:1.75vh;line-height:1.5;color:rgba(255,248,232,.78);text-shadow:0 1px 3px rgba(0,0,0,.7);pointer-events:none}
+  html.sd-clean #place,html.sd-frame #place{color:#FFF8E8}
   .grain{
     position:fixed;top:0;right:0;bottom:0;left:0;z-index:2;pointer-events:none;opacity:.05;
     background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='.55'/></svg>");
@@ -408,7 +417,7 @@ if(/[#&](widget|pageglass)=1(&|$)/.test(location.hash)) document.documentElement
   /* 4.4 card review, batch 3 (the owner approved 12, 13, 14, 16, 17, 18: docs/cards/REVIEW.md; «الشكل السابق» keeps the old) */
   /* 12 «الأذكار» and the quotes: a long text (two lines or more) reads from the line's start again; centring stays for a short one */
   html:not(.cso) .week li.quote.q2,html:not(.cso) .week li.quote.q3,html:not(.cso) .week li.quote.q4{text-align:start}
-  html:not(.cso) .week li.adf .c{color:#E2DACA}
+  html:not(.cso) .week li.adf .c,html:not(.cso) .week li.adk{color:#E2DACA}
   /* 13 «المهام»: an open ring before each (a thing to do, not a list dot), the text a step larger; the count on the header (renderCard) */
   html:not(.cso) .week li.task::before{width:.62em;height:.62em;background:none;border:2px solid var(--gold-3);box-sizing:border-box}
   html:not(.cso) .week li.task{font-size:calc(1.25vw*var(--z,1));font-size:calc(clamp(15px,1.25vw,24px)*var(--z,1))}
@@ -475,6 +484,25 @@ if(/[#&](widget|pageglass)=1(&|$)/.test(location.hash)) document.documentElement
   .week li.td .k{font-size:.74em;color:#9C9279;white-space:nowrap}
   .week li.td .v{color:#F6EEDC;min-width:0;line-height:1.35}
   .week li.td .r{font-size:.74em;color:var(--gold-3);white-space:nowrap}
+  /* «العدّ التنازلي»: the nearest day big, with the thin line of its wait */
+  .week li.cdb{display:block;white-space:normal;padding-top:.1em}
+  .week li.cdb > span{display:block;max-width:none;overflow:visible;text-overflow:clip;padding:0;margin:0}
+  .week li.cdb .k{font-size:1em;color:var(--gold-3);line-height:1.4}
+  .week li.cdb .v{font-size:2.7em;font-weight:500;line-height:1.25;color:#FFF}
+  .week li.cdb .r{font-size:1em;color:#CFC6B2;line-height:1.5}
+  .week li.cdr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.1em .7em;align-items:baseline;white-space:normal}   /* the next ones: the name and its date, how long at the other end */
+  .week li.cdr > span{max-width:none;overflow:visible;text-overflow:clip;padding:0;margin:0}
+  .week li.cdr .k{color:#F6EEDC}.week li.cdr .r{font-size:.78em;color:#CFC6B2;white-space:nowrap}.week li.cdr .v{color:#F6EEDC;white-space:nowrap}
+  /* 4.5 «ختمة البيت»: the countdown card's rows (cdb, cdr): how many of the thirty parts are read with the ring of thirty equal pieces beside it, and who has what under them.
+     One ring in every look: the ink of its row, and that look's own gold */
+  .week li.khb{display:flex;align-items:center;justify-content:space-between}
+  .week li.khb span{display:block;max-width:none;overflow:visible;padding:0;margin:0}
+  .week li.khb .v{line-height:1.3;white-space:nowrap}.week li.khb .w{font-size:1.7em;white-space:normal}
+  .week li.khn{grid-template-columns:minmax(0,1fr) auto}.week li.khn .v{opacity:.8}.week li.khn .on{color:var(--hacc,var(--gold-3));white-space:nowrap}
+  .khr{flex:0 0 auto;width:5.4em;height:5.4em;-webkit-margin-start:.8em;margin-inline-start:.8em;overflow:visible;fill:none;stroke:currentColor;stroke-opacity:.26;stroke-width:11;stroke-linecap:round}
+  .khr .on{stroke:var(--fday,var(--hacc,var(--gold-3,#EBC77F)));stroke-opacity:1}
+  .cdl{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden;margin:.55em 0 .25em}
+  .cdl b{display:block;height:100%;border-radius:2px;background:var(--gold-3,#EBC77F)}
   .week li.past{color:#8F8670}
   .week li.next{color:var(--gold-hi)}
   .week li.next .dt{color:var(--gold-3)}
@@ -535,6 +563,7 @@ if(/[#&](widget|pageglass)=1(&|$)/.test(location.hash)) document.documentElement
   .week li.adw{border-bottom:none;color:#E6DCC4}   /* «مع العصر ٣:٠٠ م»: the adhkar card waiting beside the verse card */
   .week li.adf{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:.8em;align-items:center;
     border-bottom:none;padding:.6vh 0 0;font-size:calc(.95vw*var(--z,1));font-size:calc(clamp(12px,.95vw,18px)*var(--z,1));color:var(--gold-2)}
+  .week li.adk{border-bottom:none;padding:.4vh 0 0;font-size:calc(.95vw*var(--z,1));font-size:calc(clamp(12px,.95vw,18px)*var(--z,1));color:#B9AE96;white-space:nowrap}   /* Friday's quiet line in the adhkar card */
   .week li.adf .s{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-bottom:.3em;margin-bottom:-.3em}
   .week li.adf .c{color:#B9AE96;font-size:.92em;white-space:nowrap}
   .week li.adf .d{justify-self:end;display:flex;gap:.4em}
@@ -1205,7 +1234,7 @@ html.lowram *, html.lowram *::before, html.lowram *::after { transition: none !i
 /* …and no animation either: the photo's minute-long settle redraws the whole screen every frame, the cards' fade-ins are the same (a weak TV's CPU stayed busy: reports on C05 and two 1.5 GB sets) */
 html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip .mblock, html.lowram .week li.yr.fill .r { animation: none !important; }
   /* «الوضع البسيط» (#clean=1 the photo and the clock; =2 and the next-prayer line): a mask, the rest of the page is as it was */
-  html.clean .top,html.clean .week,html.clean .p-mid,html.clean .p-match,html.clean .ystrip,html.clean .grain,html.clean .adbar,html.clean #fb,html.clean #mp,html.clean .mkup,html.clean #np{display:none!important}
+  html.clean .top,html.clean .week,html.clean .p-mid,html.clean .p-match,html.clean .ystrip,html.clean .grain,html.clean .adbar,html.clean #place,html.clean #fb,html.clean #mp,html.clean .mkup,html.clean #np{display:none!important}
   html.clean:not(.cl2) .p-prayer{display:none!important}
   /* ===== 4.4 the screensaver's designs (#design=; the owner approved them: docs/mockups/saver-designs): «معلومات» (info, the default: the page as it
      always was), «نظيفة» (clean: the clock and the day only), «ساعة كبيرة» (big), «لوحة» (frame: the photo as a framed picture), «خط اليوم» (dayline);
@@ -1343,6 +1372,12 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
   html.frost .week li.np .r{flex-basis:100%!important;width:auto!important}
   html.frost .week li.np .r.wiq{flex-basis:auto!important;margin-inline-end:calc(10*var(--u))}   /* «بعد ٣٨ دقيقة   الإقامة ٥:٢٤ م» on one line when it fits, else two (no separator: it would start the second line) */
   html.frost .week li.np .pb{display:none!important}   /* the day's bar under the iqama read as a stray dash (the supervisor, round 1): the countdown says it in words */
+  html.frost .week li.cdb{padding:0!important}
+  html.frost .week li.cdb .k{color:var(--hacc,#E8C27A)!important}
+  html.frost .week li.cdb .v,html.frost .week li.cdr .k,html.frost .week li.cdr .v{color:var(--hink,#EEF0F2)!important}
+  html.frost .week li.cdb .r,html.frost .week li.cdr .r{color:var(--hsub,#C4C9D0)!important;font-size:.8em;font-size:max(calc(22*var(--u)),.8em)}
+  html.frost .week li.cdb .cdl{background:rgba(128,128,128,.4)}
+  html.frost .week li.khb .r{font-size:1em}
   /* «الساعات القادمة»: six columns, the hour 22, the sign 32, the degrees 28 */
   html.frost .week li.hrs{gap:calc(6*var(--u))!important;padding:calc(4*var(--u)) 0 0!important}
   html.frost .week li.hrs .hc{gap:calc(6*var(--u))!important}
@@ -1490,6 +1525,7 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
     <span class="frm"></span><span class="dia t"></span><span class="dia b"></span>
     <div class="npl" id="np-l"><span class="npe"><i></i><i></i><i></i></span><span class="npk">يُتلى الآن</span><span class="nps">،</span><b id="np-t"></b><span class="nps" id="np-s">،</span><span class="npw" id="np-w"></span></div>
   </div>
+  <div id="place" dir="auto"></div>
 
 </main>
 
@@ -1535,7 +1571,7 @@ const _num = (k, d) => { const v = parseFloat(_Q.get(k)); return isNaN(v) ? d : 
 // the city's time zone, #tz=: the clock, prayers, matches and dates all go by it
 const _tzOk = z => { try{ new Intl.DateTimeFormat('en',{timeZone:z}); return true; }catch(e){ return false; } };
 // the cards a slot can show (Prefs.PANELS in the app is the same list); «none» is the absence of one
-const CARD_KINDS = ['shows','prayers','forecast','hourly','prayerrow','nextprayer','matches','nextmatch','matchday','livenow','minitable','nextmatches','yesterday','weekend','cuppath','formula','national','verse','hadith','wisdom','adhkar','stocks','tasks','year','smart','today','countdown','fasting','album'];
+const CARD_KINDS = ['shows','prayers','forecast','hourly','prayerrow','nextprayer','matches','nextmatch','matchday','livenow','minitable','nextmatches','yesterday','weekend','cuppath','formula','national','verse','hadith','wisdom','adhkar','stocks','tasks','year','smart','today','countdown','khatma','fasting','album'];
 const CONFIG = {
   city: _Q.get('city') || 'الرياض',
   latitude: _num('lat', 24.7136),
@@ -1599,6 +1635,8 @@ const CONFIG = {
   albumFill: _Q.get('albumfit') === 'fill', albumTall: _Q.get('albumsize') === 'tall', albumTitle: _Q.get('albumtitle') !== '0',   // fill (cover, the top third kept) or fit; a taller photo; the title above it
   albumDate: _Q.get('albumdate') !== '0',
   wallDim: Math.max(0, Math.min(90, parseInt(_Q.get('walldim'), 10) || 0)),   // «تعتيم الخلفية» (0..90 %), more black over the photo
+  kahf: _Q.get('kahf') === '1',   // 4.5 «تذكير سورة الكهف»: Friday's line in the adhkar card
+  place: _Q.get('place') === '1',   // 4.5 «مكان الصورة»: the photo's place in one small line, when its list has it
   ownMode: _Q.get('ownmode') === 'only' ? 'only' : _Q.get('ownmode') === 'album' ? 'album' : 'mix',   // album: the photos are the album card's alone, out of the rotation
   // the photo packs («صور شاشة التوقف»): #packs=id:count,id:count
   // and #ours=0 when our own set is off (the app sends that only while a pack gives the screen something else)
@@ -1634,6 +1672,14 @@ const CONFIG = {
   cdName: (_Q.get('cdname') || '').trim().slice(0, 40),
   // #cd=school (4.4, a user report): the next Saudi school break from the official calendar (urtv-data calendar/sa-school.json), named
   cdSchool: _Q.get('cd') === 'school',
+  // #cdmore=salary,citizen,school: what else the card counts to, beside the own date. salary-25: the 25th in the place of the 27th
+  cdMore: (_Q.get('cdmore') || '').split(',').reduce((o, k) => {
+    const m = /^(salary|citizen|school)(?:-([1-9]|[12]\d|3[01]))?$/.exec(k);
+    if(m) o[m[1]] = m[1] === 'salary' ? +(m[2] || 27) : m[1] === 'citizen' ? 10 : 1;
+    return o;
+  }, {}),
+  // #khatma= (4.5 «ختمة البيت», KhatmaRule.card): parts read;goal and its day;the day it was finished;name~which of that name~part~t or d,… . null: there is none now
+  khatma: (q => { const f = q.split(';'), n = +(f[0] || 31); return f[3] != null && n >= 0 && n < 31 ? {n, goal: f[1], on: f[2], who: f[3].split(',').map(x => x.split('~')).filter(x => x[2] > 0 && x[2] < 31).slice(0, 3)} : null; })(_Q.get('khatma') || ''),
   // shown as always unless hidden in the settings
   // suhoor; the place stays, so nothing else moves) and #nightdim=0 keeps the night as bright as the day (no dimmer)
   occasion: _Q.get('occasion') !== '0',
@@ -1670,6 +1716,10 @@ const CONFIG = {
   months: _Q.get('months') === 'levant' ? 'levant' : 'default',
   // the slim bar before the adhan: #adhanbar=0 turns it off (anything else = on)
   adhanBar: _Q.get('adhanbar') !== '0',
+  // 4.5 «رمضان في البيت»: the minutes before Maghrib (and before the imsak) the countdown is up in Ramadan, and the mosque's taraweeh; no word: none (an app before 4.5, no city chosen)
+  iftar: [5, 10, 15, 20, 30].includes(+_Q.get('iftar')) ? +_Q.get('iftar') : 0,
+  suhoor: [15, 30, 45, 60].includes(+_Q.get('suhoor')) ? +_Q.get('suhoor') : 0,
+  taraweeh: /^([01]\d|2[0-3]):[0-5]\d$/.test(_Q.get('taraweeh') || '') ? _Q.get('taraweeh') : '',
   adhanLead: _Q.get('adhanlead') === '15' ? 15 : 10,   // 4.4 beta 4: the bar starts 15 minutes before when chosen (10 is the default)
   // «تعديل وقت الصلاة»: #adj=0,2,0,0,-1 = minutes added to الفجر الظهر العصر المغرب العشاء
   // such numbers = none). The sunrise is not a prayer and is never moved. The screensaver sends it only while the setting is on.
@@ -1770,7 +1820,7 @@ if (PARTS_OFF.size) {
   if (partGone(CONFIG.panel)) CONFIG.panel = 'none';
   if (partGone(CONFIG.panel2)) CONFIG.panel2 = 'none';
   CONFIG.cards = CONFIG.cards.filter(k => !partGone(k));
-  if (PARTS_OFF.has('prayer')) { CONFIG.adhanBar = false; CONFIG.prayerBar = false; CONFIG.sunrise = false; CONFIG.duaAdhan = false; CONFIG.nightLine = ''; if (CONFIG.bar === 'prayers') CONFIG.bar = 'none'; }
+  if (PARTS_OFF.has('prayer')) { CONFIG.iftar = CONFIG.suhoor = 0; CONFIG.adhanBar = false; CONFIG.prayerBar = false; CONFIG.sunrise = false; CONFIG.duaAdhan = false; CONFIG.nightLine = ''; if (CONFIG.bar === 'prayers') CONFIG.bar = 'none'; }
   if (PARTS_OFF.has('weather')) { CONFIG.wxAt = 'off'; CONFIG.wxMore = false; if (CONFIG.bar === 'weather') CONFIG.bar = 'none'; if (CONFIG.slot === 'weather') CONFIG.slot = 'none'; }
   if (PARTS_OFF.has('matches')) { CONFIG.football = false; if (CONFIG.slot === 'matches') CONFIG.slot = 'none'; }
   if (PARTS_OFF.has('markets')) { CONFIG.mkBar = false; if (CONFIG.slot === 'markets') CONFIG.slot = 'none'; }
@@ -1796,7 +1846,7 @@ if(CONFIG.clear){
     .replace(/(--fs:)(?:#4B514D|#5E635F)/g, '$1' + ink).replace(/(--fs:)(?:rgba\(255,255,255,\.74\)|#DADCE0)/g, '$1' + dark)
     .replace(/(--dim:)#C3B8A2/g, '$1' + dark).replace(/(^|[^-\w])(color:)#(?:B9AE96|A79C85|9C9279|8F8670|CFC5AD|D8CDB6|E6DCC4|9FB8A8)\b/gi, '$1$2' + dark);
 }
-const SNAP_LOOK = ['citynote', 'cardstyle', 'panel', 'panel2', 'week', 'clocksize', 'clockface', 'adhanbar', 'adhanlead', 'yearstrip', 'national', 'photos', 'adj', 'own', 'ownmode', 'packs', 'ours', 'gap'];
+const SNAP_LOOK = ['citynote', 'cardstyle', 'panel', 'panel2', 'week', 'clocksize', 'clockface', 'adhanbar', 'adhanlead', 'iftar', 'suhoor', 'taraweeh', 'yearstrip', 'national', 'photos', 'adj', 'own', 'ownmode', 'packs', 'ours', 'gap'];
 function snapLink(){
   return location.hash.replace(/^#/, '').split('&').filter(kv => kv && !SNAP_LOOK.includes(kv.split('=')[0])).join('&');
 }
@@ -2014,6 +2064,7 @@ function tickClock(){
   if(h24) ap.style.display = 'none';   // no ص or م on a 24-hour clock
   else setText(ap, p.h < 12 ? 'ص' : 'م');
   if(CONFIG.yearStrip) renderYearStrip();   // the day may have turned; the clock's width may have changed
+  eidTick();   // 4.5 «تهنئة العيد»
 }
 
 // 4.4 «شكل الساعة: عقارب»: the dial, once; then two attributes a minute, and the bead when the next prayer changes. HandsPlan.java says the same angles for the home
@@ -2077,18 +2128,6 @@ function nationalNow(){
   return null;
 }
 
-// «فرق التاريخ الهجري»: the instant to give the Umm al-Qura calendar
-// plus CONFIG.hijri days. At 0 it is `d` itself
-function hijriAt(d){
-  const k = CONFIG.hijri;
-  if(!k) return d;
-  const p = riyadhParts(d);
-  const t = Date.UTC(p.y, p.mo - 1, p.d + k, 12);   // noon of the target day: a spring-forward at midnight cannot move it off its day
-  return new Date(t - tzOffsetMs(t));
-}
-// the same for a date held as UTC noon of a day
-const hijriUtc = d => CONFIG.hijri ? new Date(d.getTime() + CONFIG.hijri*86400000) : d;
-
 // 4.4 beta 4 (a user: a wrong Gregorian year on the screensaver): the app compares the TV's clock with the network's (ClockCheck); when it is far
 // off, the date line says so instead of a date that is wrong. Nothing changes while it is right or not known (no app, no network yet).
 const CLOCK_OFF = 'ساعة التلفزيون غير مضبوطة';
@@ -2106,8 +2145,8 @@ function tickDates(){
   document.documentElement.classList.toggle('nat', !!nat);
   nl.hidden = !nat;
   if(nat) setText(nl, nat.name + ' ' + ar(nat.n) + nat.unit);
-  try{   // the day, month and year move with «فرق التاريخ الهجري»; the weekday is today's
-    const t = hijriOf(hijriAt(now)), en = typeof HIJRI_EN !== 'undefined';   // the English page: its own month names
+  try{   // the day, month and year move with «فرق التاريخ الهجري» and the answer to «العيد بكرة؟»; the weekday is today's
+    const t = hijriToday(), en = typeof HIJRI_EN !== 'undefined';   // the English page: its own month names
     setText(document.getElementById('hijri'), FMT_WEEKDAY.format(now) + (en ? ', ' : '، ') + ar(t.d) + ' ' + (en ? HIJRI_EN : HIJRI_MONTHS)[t.m - 1] + ' ' + ar(t.y) + (en ? ' AH' : ' هـ'));
   }catch(e){}
   try{
@@ -2116,10 +2155,10 @@ function tickDates(){
     }).format(now));
   }catch(e){}
   if(CONFIG.dateNum) try{
-    const n = (c, d) => { if(c !== 'gregory'){ const t = hijriOf(d); return ar(('0' + t.d).slice(-2) + '/' + ('0' + t.m).slice(-2) + '/' + t.y); } const p = dtf('en-u-ca-' + c + '-nu-latn', {timeZone: CONFIG.timezone, day:'2-digit', month:'2-digit', year:'numeric'})
+    const n = (c, d) => { if(c !== 'gregory'){ const t = hijriToday(); return ar(('0' + t.d).slice(-2) + '/' + ('0' + t.m).slice(-2) + '/' + t.y); } const p = dtf('en-u-ca-' + c + '-nu-latn', {timeZone: CONFIG.timezone, day:'2-digit', month:'2-digit', year:'numeric'})
       .formatToParts(d).reduce((a, x) => (a[x.type] = x.value, a), {}); return ar(p.day + '/' + p.month + '/' + parseInt(p.year)); };
     const wd = dtf(GREG, {timeZone: CONFIG.timezone, weekday:'long'}).format(now) + '، ';
-    setText(document.getElementById('hijri'), wd + n('islamic-umalqura', hijriAt(now)) + ' هـ');
+    setText(document.getElementById('hijri'), wd + n('hijri') + ' هـ');
     setText(document.getElementById('greg'), wd + n('gregory', now));
   }catch(e){}
   clockOffLine();   // last: over whichever date was written
@@ -2400,11 +2439,13 @@ function adhanLiveText(){
   return (n ? 'أذان ' + n : 'الأذان') + SEP + (ADHAN_LIVE.any ? 'أي زر يوقف الأذان' : 'اختيار: إيقاف الأذان');
 }
 function adhanLiveTick(){
-  if(CONFIG.widget || !(CONFIG.adhanBar || CONFIG.duaAdhan || HANDS) || !(window.UrtvNative && window.UrtvNative.adhan)) return;
+  if(CONFIG.widget || !(CONFIG.adhanBar || CONFIG.duaAdhan || CONFIG.iftar || CONFIG.suhoor || HANDS) || !(window.UrtvNative && window.UrtvNative.adhan)) return;
   // asked every 3 s whenever the app answers (a call to the app's provider, about a millisecond)
   let s = null;
   try{ const raw = window.UrtvNative.adhan(); s = raw ? JSON.parse(raw) : null; }catch(e){}
   ADHAN_HIDE = s && typeof s.hide === 'number' ? s.hide | 0 : 0;
+  if(s && s.iftar_off) IFTAR_SHUT = String(s.iftar_off);   // 4.5: closed on the home
+  if(IFTAR) IFTAR.heard();
   const was = ADHAN_LIVE;
   ADHAN_LIVE = s && s.live && typeof s.prayer === 'number' && isFinite(s.prayer) ? {prayer: +s.prayer, any: !!s.any, name: typeof s.name === 'string' ? s.name.slice(0, 60) : ''} : null;
   if(was && !ADHAN_LIVE && !was.name) DUA_END = {k: was.prayer, at: Date.now()};   // the TV's adhan is over: its dua now
@@ -2414,6 +2455,7 @@ function adhanLiveTick(){
 }
 function adhanBarText(){
   if(!CONFIG.adhanBar) return '';
+  if(IFTAR && IFTAR.counts() && !ADHAN_LIVE) return '';   // 4.5: the big countdown says it
   if(ADHAN_LIVE) return ADHAN_LIVE.name || !adhanHidden(ADHAN_LIVE.prayer) ? adhanLiveText() : '';   // a dua has its own name; an adhan of a prayer that does not show says nothing
   if(!PRAYERS.length) return '';
   const p = riyadhParts(), mins = p.h*60 + p.mi + p.s/60;
@@ -2504,6 +2546,7 @@ function remAct(k){   // k: 0 «تم», 1 snooze
 // a key, from the app (the screensaver) or the browser: ok / move / any other puts the card away
 function reminderKey(k){
   if(DUA_NOW){ duaKey(k); return true; }
+  if(!REM_NOW && IFTAR && IFTAR.up()) return IFTAR.key(k);
   if(!REM_NOW){ remNative('reminderShown', false); return false; }   // no card: the app's mark was a leftover, and the key is its own
   if(k === 'ok') remAct(REM_FOCUS);
   else if(k === 'move') remFocus(1 - REM_FOCUS);
@@ -2520,6 +2563,15 @@ document.addEventListener('keydown', e => {
 }, true);
 document.getElementById('rm-ok').onclick = () => remAct(0);
 document.getElementById('rm-sz').onclick = () => remAct(1);
+
+// ---- 4.5 «رمضان في البيت» (#iftar=15, #suhoor=30, #taraweeh=20:15): the countdown to the iftar. Its code and its look are src/iftar.js (dist/iftar.js), read only in Ramadan; without it nothing shows
+let IFTAR = null, IFTAR_ASKED = 0, IFTAR_SHUT = '';
+function iftarTick(){
+  if(IFTAR) return IFTAR.tick();
+  if(Math.abs(Date.now() - IFTAR_ASKED) < 300000 || hijriToday().m !== 9) return;
+  IFTAR_ASKED = Date.now();
+  loadPart('iftar', () => { if(IFTAR) IFTAR.tick(); });
+}
 
 // ---- 4.4 «دعاء الوسيلة» (#duaadhan=1, an idea from 7APTX4869 #68): when the adhan is over, its dua on the reminder's card for a few minutes. The words are
 // the app's own hadith file's (assets/shared/hadith.json, al-Bukhari 614), cut out of it by src/build.py and never typed. After the TV's own adhan
@@ -2675,13 +2727,13 @@ const OCC_TEXT = {unit:'يوم', expected:'متوقّع'};   // the moon decides
 
 // Today's occasion, or the next one with the days left and its day
 let OCC_CACHE = {day:'', val:null};
-function occasionNow(){
-  const dayKey = FMT_DATE.format(new Date());
+function occasionNow(late){   // `late`: this day's own occasion is over (Ramadan, after its last iftar)
+  const dayKey = FMT_DATE.format(new Date()) + (late || '');
   if(OCC_CACHE.day === dayKey) return OCC_CACHE.val;
   const now = riyadhParts();
   let val = null, found = {};
-  for(let i = 0; i < 400 && !val; i++){
-    const noon = Date.UTC(now.y, now.mo - 1, now.d + i, 12), d = new Date(noon - tzOffsetMs(noon)), h = hijriOf(hijriAt(d));   // the city's noon of each day: steps of 24 hours jump over a day where the clocks change
+  for(let i = late ? 1 : 0; i < 400 && !val; i++){
+    const noon = Date.UTC(now.y, now.mo - 1, now.d + i, 12), d = new Date(noon - tzOffsetMs(noon)), h = houseHijri(dayNo(now.y, now.mo, now.d) + i);   // the city's noon of each day: steps of 24 hours jump over a day where the clocks change
     if(i === 0){
       const o = OCCASIONS.find(o => h.m === o.hm && h.d >= o.hd && h.d < o.hd + o.days);
       if(o){ val = {o, today:true, hy:h.y}; break; }
@@ -2699,8 +2751,32 @@ function occasionNow(){
   return val;
 }
 
-// `raw`: the calendar's own month, without «فرق التاريخ الهجري»
-const hijriMonthNow = raw => hijriOf(raw ? new Date() : hijriAt(new Date())).m;
+// ---- 4.5 «تهنئة العيد»: the eve and the days of both Eids, over the whole screensaver; the home has the same rule in Java (EidRule.java; tests/eid_rule_test.py runs the two side by
+// side). #eid=1: on, off without it; #eidoff=1448-10: turned off for that Eid; #eidsaid=YYYY-MM-DD: what they answered to «العيد بكرة؟», the first of Shawwal in this house.
+const dayNo = (y, mo, d) => Math.floor(Date.UTC(y, mo - 1, d, 12) / 864e5), dayOf = n => { const t = new Date(n * 864e5 + 432e5); return [t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()]; };
+const EID_SAID = (m => m ? dayNo(+m[1], +m[2], +m[3]) : 0)(/^(\d{4})-(\d{2})-(\d{2})$/.exec(_Q.get('eidsaid') || ''));
+// THE ONE FUNCTION for every card: the Hijri {y, m, d} of a day (dayNo) as this house keeps it: Umm al-Qura's, «فرق التاريخ الهجري», and their own word around the Eid (EidRule.house)
+function houseHijri(n, shift = CONFIG.hijri, said = EID_SAID){
+  const h = hijriDay(...dayOf(n + shift));
+  if(!said || n < said - 1 || n > said + 3 || h.m !== 9 && h.m !== 10) return h;
+  const k = said - (n - h.d + 1);   // an answer that no longer fits the calendar is not used
+  if(h.m === 9 ? k < 29 || k > 30 : Math.abs(k) > 1) return h;
+  if(n === said - 1) return h.m === 9 ? h : {y: h.y, m: 9, d: 30};
+  return {y: h.y, m: 10, d: n - said + 1};
+}
+// today's (add = 1: tomorrow's), in the city
+const hijriToday = (add = 0) => { const p = riyadhParts(); return houseHijri(dayNo(p.y, p.mo, p.d) + add); };
+// what is drawn, and when, is dist/eid.js (src/eid.js), read only in the days an Eid can be in
+let EID = null, EID_READY = false, EID_HOUR = -1;
+function eidTick(){
+  if(!EID_READY || !PAGE_FULL || _Q.get('eid') !== '1') return;   // off until the person turns it on
+  const p = riyadhParts(), n = dayNo(p.y, p.mo, p.d), h = houseHijri(n);
+  if(EID) EID.tick(p, n);
+  else if((h.m === 9 && h.d > 28 || h.m === 10 && h.d < 4 || h.m === 12 && h.d > 8 && h.d < 14) && EID_HOUR !== p.h){ EID_HOUR = p.h; loadPart('eid', () => EID && eidTick()); }   // not there: once more the next hour
+}
+
+// `raw`: the calendar's own month, without «فرق التاريخ الهجري» and without the answer to «العيد بكرة؟»
+const hijriMonthNow = raw => raw ? hijriOf(new Date()).m : hijriToday().m;
 function tickOccasion(){
   const elL=document.getElementById('occ-label'),
         elD=document.getElementById('occ-days'),
@@ -2716,9 +2792,9 @@ function tickOccasion(){
   }
 
   // ---- Ramadan mode: iftar / suhoor instead of the countdown ----
-  if(hijriMonthNow() === 9 && PRAYERS.length){
-    const rp = riyadhParts();
-    const mins = rp.h*60 + rp.mi + rp.s/60;
+  const rp = riyadhParts(), mins = rp.h*60 + rp.mi + rp.s/60, sunset = PRAYERS.find(p => p.key === 'Maghrib'), fast = hijriMonthNow() === 9 && !!sunset;
+  const late = fast && hijriToday(1).m !== 9 && mins >= sunset.h*60 + sunset.mi;   // after the last iftar there is no imsak to wait for: the next occasion is the Eid
+  if(fast && !late){
     const fajr = PRAYERS.find(p=>p.key==='Fajr');
     const maghrib = PRAYERS.find(p=>p.key==='Maghrib');
     const fajrM = fajr.h*60 + fajr.mi, maghribM = maghrib.h*60 + maghrib.mi;
@@ -2735,7 +2811,7 @@ function tickOccasion(){
   }
 
   // ---- the occasion's day, or the countdown to the next one ----
-  const oc = occasionNow();
+  const oc = occasionNow(late);
   if(!oc){ setText(elL, ''); setText(elD, '—'); setText(elS, ''); return; }
   const o = oc.o;
   setText(elL, o.name + (o.year ? ' ' + ar(oc.hy) : ''));
@@ -2746,7 +2822,7 @@ function tickOccasion(){
   }
   setHTML(elD, ar(oc.days) + ' <span class="unit">' + unitOf(oc.days, UNIT.day) + '</span>');   // «١٠٩ أيام», «٥٧ يومًا»
   setHTML(elS, esc(gregFmt({timeZone:'UTC',weekday:'long',day:'numeric',month:'long'})
-      .format(new Date(Date.UTC(oc.y, oc.mo-1, oc.d, 12))).replace('،','') + SEP + OCC_TEXT.expected)
+      .format(new Date(Date.UTC(oc.y, oc.mo-1, oc.d, 12))).replace('،','') + (dayNo(oc.y, oc.mo, oc.d) === EID_SAID ? '' : SEP + OCC_TEXT.expected))   // they said so themselves
     + (o.note ? '<div class="note">' + esc(o.note) + '</div>' : ''));
 }
 
@@ -3666,7 +3742,7 @@ function fastReasons(hm, hd, wd){
 // the day i days from now: its date (UTC noon), its Hijri day («فرق التاريخ الهجري» in it) and why it is fasted
 function fastAhead(i, now){
   const p = riyadhParts(now), date = new Date(Date.UTC(p.y, p.mo - 1, p.d + i, 12));
-  const u = hijriUtc(date), h = hijriDay(u.getUTCFullYear(), u.getUTCMonth() + 1, u.getUTCDate());
+  const h = houseHijri(dayNo(p.y, p.mo, p.d) + i);   // and the answer to «العيد بكرة؟»: the 30th of a house that said no is a fast
   return {i, date, h, why: fastReasons(h.m, h.d, date.getUTCDay())};
 }
 // The next day to fast from `now`: {key, days (0 = today), day (Hijri), wd, date (UTC noon)}, or null.
@@ -3721,15 +3797,20 @@ function fastCard(now = new Date()){
 // the app): {source, breaks: [{name, from: YYYY-MM-DD, to}]}. The countdown goes to the next break's first day, with its name; kept a day.
 const SCHOOL_URL = 'https://raw.githubusercontent.com/tshi-dev/urtv-data/data/calendar/sa-school.json';
 let SCHOOL = null;
-function schoolNext(){
-  if(!SCHOOL || !Array.isArray(SCHOOL.breaks)) return;
+function schoolBreak(){   // the next break: {name, from}, or null
+  if(!SCHOOL || !Array.isArray(SCHOOL.breaks)) return null;
   const p = riyadhParts(), today = `${p.y}-${String(p.mo).padStart(2, '0')}-${String(p.d).padStart(2, '0')}`;
   const b = SCHOOL.breaks.filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(x.from) && x.from >= today).sort((x, y) => x.from < y.from ? -1 : 1)[0];
+  return b ? {name: String(b.name || '').trim().slice(0, 40), from: b.from} : null;
+}
+function schoolNext(){
+  if(!CONFIG.cdSchool || !SCHOOL || !Array.isArray(SCHOOL.breaks)) return;
+  const b = schoolBreak();
   CONFIG.cd = b ? b.from : '';
-  CONFIG.cdName = b ? String(b.name || '').trim().slice(0, 40) : '';
+  CONFIG.cdName = b ? b.name : '';
 }
 async function loadSchool(){
-  if(!CONFIG.cdSchool) return;
+  if(!CONFIG.cdSchool && !CONFIG.cdMore.school) return;
   try{ const c = JSON.parse(localStorage.getItem('school') || 'null'); if(c && c.at > Date.now() - DAY_MS && c.j){ SCHOOL = c.j; schoolNext(); renderSlot(); renderPanel(false, 'countdown'); return; } }catch(e){}
   try{
     const r = await fetchT(SCHOOL_URL, 15000);
@@ -3748,31 +3829,78 @@ function countdownDays(){
   const p = riyadhParts(), n = (Date.parse(CONFIG.cd + 'T00:00:00Z') - Date.UTC(p.y, p.mo - 1, p.d)) / 86400000;
   return n >= 0 ? n : null;
 }
-// ---- «العدّ التنازلي», the card: the person's own date first (#cd=, its name), then what comes next of the occasions the page already knows: Ramadan, the Eids, the Hajj,
+// a day of every month that a weekend moves: a Friday goes to the Thursday before it, a Saturday to the Sunday after it (salaries on the 27th: the Ministry of Finance;
+// «حساب المواطن» on the 10th: the programme's own questions page says the same rule). A month without that day has its last one. t: UTC noon
+function payDay(y, m, dom){   // m from 0, and past either end of the year
+  const t = Date.UTC(y, m, Math.min(dom, new Date(Date.UTC(y, m + 1, 0)).getUTCDate()), 12), w = new Date(t).getUTCDay();
+  return w === 5 ? t - DAY_MS : w === 6 ? t + DAY_MS : t;
+}
+function payNext(dom, today){   // {on: the next one, today counts, was: the one before it}
+  const d = new Date(today), all = [-2, -1, 0, 1, 2].map(i => payDay(d.getUTCFullYear(), d.getUTCMonth() + i, dom)), k = all.findIndex(t => t >= today);
+  return {on: all[k], was: all[k - 1]};
+}
+// what the person turned on, the nearest first: the own date (#cd=, its name) and #cdmore=
+const PAY_NAME = {salary:'الراتب', citizen:'حساب المواطن'};
+const cdToday = () => { const p = riyadhParts(); return Date.UTC(p.y, p.mo - 1, p.d, 12); };
+function cdChosen(){
+  const own = countdownDays(), today = cdToday(), out = [], put = (name, on, was) => out.push({name: name || SLOT_LABEL.countdown, given: name, n: Math.round((on - today) / DAY_MS), on, was, hy:0, moon:false, today:'اليوم'});
+  if(own !== null) put(CONFIG.cdName, Date.parse(CONFIG.cd + 'T12:00:00Z'));
+  const b = CONFIG.cdMore.school && !CONFIG.cdSchool && schoolBreak();
+  if(b) put(b.name, Date.parse(b.from + 'T12:00:00Z'));
+  Object.keys(PAY_NAME).forEach(k => { if(CONFIG.cdMore[k]){ const q = payNext(CONFIG.cdMore[k], today); put(PAY_NAME[k], q.on, q.was); } });
+  return out.sort((x, y) => x.n - y.n);
+}
+// the thin line: how much of the wait is behind us, 0 to 1. A monthly day from the one before it, any other over its last 30 days; further than that no line
+const cdDone = x => x.was ? (cdToday() - x.was) / (x.on - x.was) : x.n <= 30 ? 1 - x.n / 30 : null;
+// ---- «العدّ التنازلي», the card: what the person turned on first, then what comes next of the occasions the page already knows: Ramadan, the Eids, the Hajj,
 // National and Founding Day. {name, n: days, on: its day (UTC noon), hy: the Hijri year in its name, moon: only expected, today: what is said on the day}
 let CD_CACHE = {day:'', val:[]};
 function countdownList(){
-  const now = riyadhParts(), day = FMT_DATE.format(new Date()), out = [], own = countdownDays();
+  const now = riyadhParts(), day = FMT_DATE.format(new Date()), out = cdChosen();
   if(CD_CACHE.day !== day){
     const val = [], noon0 = Date.UTC(now.y, now.mo - 1, now.d, 12);
     const all = OCCASIONS.length + (CONFIG.national !== 'off' ? NATIONAL.length : 0);
     for(let i = 0; i < 390 && val.length < all; i++){
-      const noon = noon0 + i * DAY_MS, h = hijriOf(hijriAt(new Date(noon - tzOffsetMs(noon)))), g = new Date(noon);
+      const noon = noon0 + i * DAY_MS, h = houseHijri(dayNo(now.y, now.mo, now.d) + i), g = new Date(noon);
       OCCASIONS.forEach(o => { if(h.m === o.hm && h.d === o.hd && !val.some(x => x.name === o.name)) val.push({name:o.name, n:i, on:noon, hy:o.year ? h.y : 0, moon:true, today:o.today}); });
       if(CONFIG.national !== 'off') NATIONAL.forEach(e => { if(g.getUTCMonth() + 1 === e.mo && g.getUTCDate() === e.d && !val.some(x => x.name === e.short)) val.push({name:e.short, n:i, on:noon, hy:0, moon:false, today:'كل عام والوطن بخير'}); });
     }
     CD_CACHE = {day, val};
   }
-  if(own !== null) out.push({name:CONFIG.cdName || SLOT_LABEL.countdown, n:own, on:Date.parse(CONFIG.cd + 'T12:00:00Z'), hy:0, moon:false, today:'اليوم'});
-  return out.concat(CD_CACHE.val.filter(x => !out.length || x.name !== out[0].name));
+  return out.concat(CD_CACHE.val.filter(x => !out.some(y => y.name === x.name)));
 }
 const cdWhen = x => x.n === 0 ? x.today : x.n === 1 ? 'غداً' : 'بعد ' + qty(x.n, UNIT.day);
 const cdDate = x => gregFmt({timeZone:'UTC', day:'numeric', month:'long'}).format(new Date(x.on));
-const cdRows = () => countdownList().slice(0, 4).map(x => tdRow(esc(x.name) + (x.hy ? ' ' + ar(x.hy) : ''), cdWhen(x), x.n ? cdDate(x) : ''));
+const cdLong = x => gregFmt({timeZone:'UTC', weekday:'long', day:'numeric', month:'long'}).format(new Date(x.on)).replace('،', '');
+const cdLine = x => { const d = cdDone(x); return d === null ? '' : `<i class="cdl"><b style="width:${Math.round(100 * d)}%"></b></i>`; };
+const cdLabel = x => esc(x.name) + (x.hy ? ' ' + ar(x.hy) : '');
+// the nearest one big with its thin line, the next ones as lines under it («الشكل السابق»: four lines alike)
+const cdRows = () => countdownList().slice(0, 4).map((x, i) => OLD_LOOK ? tdRow(cdLabel(x), cdWhen(x), x.n ? cdDate(x) : '')
+  : i ? `<li class="cdr"><span class="k">${cdLabel(x)}</span><span class="r">${x.n ? cdDate(x) : ''}</span><span class="v">${cdWhen(x)}</span></li>` : `<li class="cdb"><span class="k">${cdLabel(x)}</span><span class="v">${cdWhen(x)}</span>${x.n ? `<span class="r">${cdLong(x)}${x.moon ? SEP + OCC_TEXT.expected : ''}</span>` : ''}${cdLine(x)}</li>`);
+// ---- 4.5 «ختمة البيت»: the family's khatma (KhatmaRule keeps it; the page only says it). Nothing here compares people or says that anyone is late: a goal is said while it lies ahead
+const khLeft = n => (n === 1 ? 'باقي جزء واحد' : n === 2 ? 'باقي جزأين' : n > 2 && n < 11 ? 'باقي %s أجزاء' : 'باقي %s جزء').replace('%s', ar(n));
+const khAt = d => Date.parse(d + 'T12:00:00Z');   // a day of the address; NaN for none
+const khDay = d => khAt(d) ? gregFmt({timeZone:'UTC', day:'numeric', month:'long'}).format(khAt(d)) : '';
+// «إلى نهاية رمضان» ends with the Ramadan of this house: the correction and the answer to «العيد بكرة؟» may have moved the day that was kept (EidRule.lastOfRamadan)
+function khLast(n){ for(let k = 0; k <= 4; k++) for(const d of k ? [n - k, n + k] : [n]) if(houseHijri(d).m === 9 && houseHijri(d + 1).m === 10) return d; return n; }
+const khGoal = (g, d) => (g[0] === 'r' && khAt(d) ? khLast(Math.floor(khAt(d) / 864e5)) * 864e5 + 432e5 : khAt(d)) >= cdToday() ? g[0] === 'r' ? 'إلى نهاية رمضان' : 'إلى %s'.replace('%s', khDay(d)) : '';
+// thirty equal pieces from the top, the way a clock goes; drawn once, still
+const khRing = n => `<svg class="khr" viewBox="-105 -105 210 210">${'x'.repeat(30).replace(/x/g, (_, i) => `<line y1="-72" y2="-98" transform="rotate(${12 * i})"${i < n ? ' class="on"' : ''}/>`)}</svg>`;
+function khWords(){   // {n, m: the strong line, s: the lines under it, w: words only, x: who has what}; KhatmaRule writes a name's own signs as %2C, one byte each
+  const k = CONFIG.khatma || {};
+  return k.n > 29 ? {n: 30, m: 'تمّت ختمتكم', s: [khDay(k.on)], w: 1, x: []} : !k.who ? {n: 0, m: 'ابدأوها سوا', s: ['ثلاثين جزء، وكل واحد ياخذ له جزء'], w: 1, x: []}
+    : {n: k.n, m: '%s من %s'.replace('%s', ar(k.n)).replace('%s', ar(30)), s: [khLeft(30 - k.n), khGoal(k.goal, k.goal.slice(1))],
+      x: k.who.map(([a, twin, part, is]) => ({k: unescape(a).slice(0, 48) + (twin > 1 ? ' ' + ar(twin) : ''), v: (is === 'd' ? 'خلص الجزء %s' : 'الجزء %s').replace('%s', ar(part)), on: is === 'd'}))};
+}
+function khRows(){
+  const f = khWords(), s = f.s.filter(Boolean).join(SEP);
+  return [`<li class="cdb khb"><span><span class="v${f.w ? ' w' : ''}">${f.m}</span>${s ? `<span class="r">${s}</span>` : ''}</span>${khRing(f.n)}</li>`]
+    .concat(f.x.map(x => `<li class="cdr khn"><span class="k"><bdi>${esc(x.k)}</bdi></span><span class="${x.on ? 'on' : 'v'}">${x.v}</span></li>`));
+}
 // what the slot shows now: matches with no team, and a countdown that has passed, show the weather
 function slotNow(){
   if(CONFIG.slot === 'none') return 'none';
-  if(CONFIG.slot === 'countdown' && countdownDays() !== null) return 'countdown';
+  if(CONFIG.slot === 'countdown' && cdChosen().length) return 'countdown';
   if(CONFIG.slot === 'markets') return 'markets';
   return CONFIG.slot === 'fasting' ? 'fasting' : SLOT_MATCHES ? 'matches' : 'weather';
 }
@@ -3808,18 +3936,18 @@ function slotHTML(s){
         + (staleMark(v) ? `${v.pct === null ? '' : SEP}<span class="old">${staleMark(v)}</span>` : '')); }).join('');
   }
   if(s === 'countdown'){
-    const n = countdownDays(), cd = new Date(CONFIG.cd + 'T12:00:00Z');
+    const x = cdChosen()[0], n = x.n, cd = new Date(x.on);   // the nearest of what is turned on
     const days = '<span class="num">' + ar(n) + '</span> <span class="unit">' + unitOf(n, UNIT.day) + '</span>';
-    if(OLD_LOOK) return slotBlock(n === 0 ? 'اليوم' : days, CONFIG.cdName ? esc(CONFIG.cdName) : gregFmt({timeZone:'UTC', day:'numeric', month:'long'}).format(cd));
+    if(OLD_LOOK) return slotBlock(n === 0 ? 'اليوم' : days, x.given ? esc(x.given) : gregFmt({timeZone:'UTC', day:'numeric', month:'long'}).format(cd));
     // 4.4: the name is the label (renderSlot), the days in words, the date under them
-    return slotBlock(n === 0 ? 'اليوم' : n === 1 ? 'غداً' : days, gregFmt({timeZone:'UTC', weekday:'long', day:'numeric', month:'long'}).format(cd).replace('،', ''));
+    return slotBlock(n === 0 ? 'اليوم' : n === 1 ? 'غداً' : days, cdLong(x));
   }
   return null;
 }
 function renderSlot(){
   const s = slotNow();
   if(s === 'none') return;
-  setText(document.getElementById('slot-label'), s === 'countdown' && CONFIG.cdName && !OLD_LOOK ? CONFIG.cdName : SLOT_LABEL[s]);
+  setText(document.getElementById('slot-label'), s === 'countdown' && !OLD_LOOK ? cdChosen()[0].name : SLOT_LABEL[s]);
   if(s === 'matches'){ renderMatches(); setText(document.getElementById('slot-label'), SLOT_LABEL.matches + (matchesStaleNote() ? SEP + matchesStaleNote() : '')); slotDots(); return; }
   const row = document.getElementById('match-row'), h = slotHTML(s);
   if(h !== null && setHTML(row, h)) fitMatches(row);
@@ -4187,9 +4315,9 @@ function rowOverflow(slots){
 // ("left,top,width,height" in CSS px, '' when no card is live) so the launcher can put its focus target over it.
 // The stocks card too (tap: OK opens «الأسواق»; the ring, no mark): (on, 'stocks'), ('stocks'). No kind: «المهام».
 const MIC_MARK = '<span class="micmark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg></span>';
-const liveCards = () => (COUCH || CONFIG.tap) && !HERO ? CARDS : CONFIG.widget && CONFIG.live ? CARDS.filter(c => c.kind === 'tasks' || c.kind === 'stocks') : [];   // «كنبة»: every card of the row takes the focus (4.4: OK opens its place in «بطاقاتك», held it moves)
+const liveCards = () => (COUCH || CONFIG.tap) && !HERO ? CARDS : CONFIG.widget && CONFIG.live ? CARDS.filter(c => ['tasks', 'stocks', 'khatma'].includes(c.kind)) : [];   // «كنبة»: every card of the row takes the focus (4.4: OK opens its place in «بطاقاتك», held it moves)
 function markLive(){
-  liveCards().forEach(c => c.kind === 'stocks' ? c.el.classList.add('tap') : c.kind === 'tasks' ? (c.el.classList.add('live'), c.el.insertAdjacentHTML('beforeend', MIC_MARK)) : COUCH || c.el.classList.add('tap'));
+  liveCards().forEach(c => c.kind === 'stocks' ? c.el.classList.add('tap') : c.kind === 'tasks' ? (c.el.classList.add('live'), c.el.insertAdjacentHTML('beforeend', MIC_MARK)) : COUCH && !HERO || c.el.classList.add('tap'));
 }
 function setLiveFocus(on, kind = 'tasks'){
   liveCards().forEach(c => c.el.classList.toggle('lf', !!on && c.kind === kind));
@@ -4247,8 +4375,8 @@ function liveRect(kind = 'tasks'){
 
 let FORECAST = [];
 try{ FORECAST = JSON.parse(localStorage.getItem(LS.forecast) || '[]') || []; }catch(e){}
-const PANEL_TITLE = {fasting:'الصيام', countdown:'العدّ التنازلي', album:'ألبوم صوري', today:'يومك', shows:'هذا الأسبوع', prayers:'مواقيت اليوم', nextprayer:'الصلاة القادمة', nextmatch:'مباراة فريقك القادمة', matchday:'مباراة اليوم', livenow:'مباشر الآن', minitable:'جدول الترتيب', nextmatches:'مباريات فرقك القادمة', yesterday:'نتائج أمس', weekend:'نهاية الأسبوع', cuppath:'طريق الكأس', formula:'فورمولا ١', national:'المنتخب', forecast:'الأيام القادمة', hourly:'الساعات القادمة', matches:CONFIG.leagues.length ? 'المباريات' : 'مباريات فرقك', tasks:'المهام', year:'السنة'};
-const LISTS = ['matches', 'stocks', 'tasks', 'shows'];   // the kinds that page through their rows
+const PANEL_TITLE = {fasting:'الصيام', countdown:'العدّ التنازلي', khatma:'ختمة البيت', album:'ألبوم صوري', today:'يومك', shows:'هذا الأسبوع', prayers:'مواقيت اليوم', nextprayer:'الصلاة القادمة', nextmatch:'مباراة فريقك القادمة', matchday:'مباراة اليوم', livenow:'مباشر الآن', minitable:'جدول الترتيب', nextmatches:'مباريات فرقك القادمة', yesterday:'نتائج أمس', weekend:'نهاية الأسبوع', cuppath:'طريق الكأس', formula:'فورمولا ١', national:'المنتخب', forecast:'الأيام القادمة', hourly:'الساعات القادمة', matches:CONFIG.leagues.length ? 'المباريات' : 'مباريات فرقك', tasks:'المهام', year:'السنة'};
+const LISTS = ['matches', 'stocks', 'tasks', 'shows', 'countdown', 'khatma'];   // the kinds that page through their rows, or leave out the last ones (the countdown)
 
 // ---- «يومك» (today): the day in one card
 // occasion. A line with nothing to say is left out.
@@ -4410,7 +4538,8 @@ function drawCard(card, animate, keepSize){
   else if(P === 'year') rows = [yearCard(card)];
   else if(P === 'album') rows = [albumCard(card)];
   else if(P === 'today'){ const q = todayCard(); paintHd(hd, q.title); rows = q.rows; }
-  else if(P === 'countdown') rows = cdRows();
+  else if(P === 'countdown') rows = cdRows().slice(0, card.cap || 4);   // too little room: the nearest day stays, the later ones go
+  else if(P === 'khatma') rows = khRows().slice(0, card.cap || 4);
   else if(P === 'fasting'){ const q = fastCard(); paintHd(hd, q.l); rows = [tdRow(q.k, q.v, q.r)].concat(q.x.map(x => tdRow(x.k, x.v))); }
   else if(P === 'tasks') rows = CONFIG.tasks.map(t => `<li class="task"><span>${esc(t)}</span></li>`);
   // 4.4 (a user report): «حديث اليوم» as its own card, so a verse and a hadith can show together; with it beside, «آية…» keeps to the verse
@@ -4659,8 +4788,8 @@ function couchPrayer(){   // the next prayer and the two after it
   const say = x => `${prayerName(x)} ${timeParts(x.h, x.mi).t}`;
   return {next: say(PRAYERS[i]), left: andSplit(untilAdhan(left)), short: (left > 60 && left % 60 >= 1 ? '' : 'بعد ') + shortHM(Math.max(60, Math.round(left * 60))), after: [1, 2].map(k => say(PRAYERS[(i + k) % n]))};
 }
-// a card's small picture, in the place of its two lines: {a: how much of the day has passed, c}, {l: the closes from 0 to 100, u: up, c}, {h: [[hour, degrees]…]}; c: its few words.
-// The launcher draws the same three from the same numbers (CardFace.figure)
+// a card's small picture, in the place of its two lines: {a: how much of the day has passed, c}, {l: the closes from 0 to 100, u: up, c}, {h: [[hour, degrees]…]}, {r: how many of the thirty parts, c}; c: its few words.
+// The launcher draws the same ones from the same numbers (CardFace.figure)
 function dayGone(){   // the day of the prayers, from one Fajr to the next
   const f = PRAYERS.find(x => x.key === 'Fajr'), p = riyadhParts();
   return f ? Math.round((p.h * 60 + p.mi - f.h * 60 - f.mi + 1440) % 1440 / 14.4) / 100 : null;
@@ -4668,6 +4797,7 @@ function dayGone(){   // the day of the prayers, from one Fajr to the next
 const figLine = c => { const lo = Math.min(...c), hi = Math.max(...c), n = Math.min(c.length, 24); return Array.from({length: n}, (_, i) => Math.round((c[Math.round(i * (c.length - 1) / (n - 1))] - lo) / (hi - lo || 1) * 100)); };
 function couchFig(g){
   const cap = g.c ? `<i dir="auto">${esc(g.c)}</i>` : '';
+  if(g.r >= 0) return `<section class="cfg rg">${cap}${khRing(g.r)}</section>`;
   if(g.h) return `<section class="cfg hrs">${g.h.map(([h, t]) => `<i>${esc(h)}</i><b>${esc(t)}</b>`).join('')}</section>`;
   if(g.l) return `<section class="cfg ln${g.u === 2 ? ' fl' : g.u ? '' : ' dw'}"><svg viewBox="0 0 160 40"><path d="M${g.l.map((y, i) => (2 + i * 156 / (g.l.length - 1)).toFixed(1) + ' ' + (37 - y * .34).toFixed(1)).join('L')}"/></svg>${cap}</section>`;
   const at = f => { const a = (-144.9 + 109.8 * f) * Math.PI / 180; return [100 + 110 * Math.cos(a), 131.25 + 110 * Math.sin(a)].map(v => v.toFixed(1)).join(' '); }, m = at(g.a), [x, y] = m.split(' ');
@@ -4708,7 +4838,8 @@ function couchForm(c){
       g: line ? {l: figLine(d.c), u: line.classList.contains('up') ? 1 : line.classList.contains('flat') ? 2 : 0, c: chg} : null};
   }
   if(P === 'fasting') return fastCard();
-  if(P === 'countdown'){ const x = countdownList()[0]; return {l: x.name, m: cdWhen(x), s: !x.n ? [] : x.hy ? [ar(x.hy)] : [cdDate(x), x.moon ? OCC_TEXT.expected : '']}; }
+  if(P === 'countdown'){ const x = countdownList()[0]; return {l: x.name, m: cdWhen(x), bar: cdLine(x), s: !x.n ? [] : x.hy ? [ar(x.hy)] : [cdDate(x), x.moon ? OCC_TEXT.expected : '']}; }
+  if(P === 'khatma'){ const f = khWords(); return {l, m: f.m, s: f.w && !f.n ? [] : f.s, g: {r: f.n, c: f.w ? '' : f.s[0]}}; }
   if(P === 'tasks') return {l, m: li.textContent.trim(), s: CONFIG.tasks.length > 1 ? [qty(CONFIG.tasks.length, UNIT.task)] : []};
   if(P === 'shows') return {l, m: txt(li, 'span'), s: [txt(li, '.ep'), txt(li, '.dt')]};
   if(P === 'today'){ const x = c.ul.children[c.page % c.ul.children.length]; return {l: txt(x, '.k'), m: txt(x, '.v').replace(SEP, ' '), s: andSplit(txt(x, '.r'))}; }
@@ -4719,7 +4850,7 @@ function couchForm(c){
   }
   if(li.classList.contains('adw')) return {l: 'أذكار', m: hd, s: dayTime(li.textContent.trim())};
   const q = c.ul.querySelector('.quote');
-  if(q) return {l: [hd, txt(c.ul, '.src')].filter(Boolean).join(SEP), t: q.textContent.replace(/\s+/g, ' ').trim(), h: q.innerHTML, q: q.classList.contains('quran')};   // the text as its own card writes it (the Quran's face, ﷺ)
+  if(q) return {l: [hd, txt(c.ul, '.src'), P === 'adhkar' && kahfDay()].filter(Boolean).join(SEP), n: hd, t: q.textContent.replace(/\s+/g, ' ').trim(), h: q.innerHTML, q: q.classList.contains('quran')};   // the text as its own card writes it (the Quran's face, ﷺ)
   const spc = c.ul.querySelector('li.spc');
   if(P === 'minitable' && spc && spc.dataset.at){   // «الهلال الأول», its points and its games: the same table the card has
     const d = spc.dataset, at = PLACE_TH[d.at - 1] || ar(d.at);
@@ -4734,7 +4865,7 @@ function couchForm(c){
   return {l: hd || l, m: parts[0] || li.textContent.trim(), s: parts.slice(1, 3)};
 }
 // a card as a small fact beside the big one: its label and one strong line; a text (a verse, a dhikr) by its name and where it is from, never a piece of it
-const couchFact = (c, f) => f.t ? {l: (c.hd.querySelector('span') || c.hd).textContent.trim(), m: txt(c.ul, '.src') || f.l, s: []} : {l: f.l, m: f.m, short: f.short, s: []};
+const couchFact = (c, f) => f.t ? {l: (c.hd.querySelector('span') || c.hd).textContent.trim(), m: txt(c.ul, '.src') || f.n || f.l, s: []} : {l: f.l, m: f.m, short: f.short, s: []};
 // what the cards say now, for the small pictures of the home (HomeMini): kind, label, strong line, side lines; a text as its fact
 function cardWords(){
   const none = c => c.kind === 'tasks' ? !CONFIG.tasks.length : !!c.ul.querySelector('li.spc') && !c.ul.querySelector('li.spc b');   // the card said that it has nothing: what it said before goes too
@@ -4756,9 +4887,9 @@ function couchCards(){
     for(let k = 0; k < 14; k++){
       let f;
       try{ f = couchForm(c); }catch(e){ f = {l: PANEL_TITLE[c.eff] || '', m: 'ما فيه بيانات الحين', s: []}; }
-      if(BIG) f = CARDS.indexOf(c) ? couchFact(c, f) : Object.assign({}, f, {em: (f.s || []).filter(Boolean).slice(0, 2).join(' '), s: [], g: null});
+      if(BIG) f = CARDS.indexOf(c) ? couchFact(c, f) : Object.assign({}, f, {em: (f.s || []).filter(Boolean).slice(0, 2).join(' '), s: [], g: f.g && f.g.r >= 0 ? {r: f.g.r, c: ''} : null});   // the ring of «ختمة البيت» stays: it is the card
       const s = (f.s || []).filter(Boolean).slice(0, 2);
-      const html = `<li class="cf"><div class="cfa"><div class="cfl" dir="auto">${esc(f.l)}</div><div class="cfm${f.t ? ' txt' : ''}${f.q ? ' quran' : ''}" dir="${f.t ? 'rtl' : 'auto'}">${f.h || esc(f.m)}${f.em && !f.t ? `<em dir="auto">${esc(f.em)}</em>` : ''}</div></div>${f.g || s.length ? `<div class="cfs">${f.g ? couchFig(f.g) : couchSides(s)}</div>` : ''}</li>`;
+      const html = `<li class="cf"><div class="cfa"><div class="cfl" dir="auto">${esc(f.l)}</div><div class="cfm${f.t ? ' txt' : ''}${f.q ? ' quran' : ''}" dir="${f.t ? 'rtl' : 'auto'}">${f.h || esc(f.m)}${f.em && !f.t ? `<em dir="auto">${esc(f.em)}</em>` : ''}</div>${f.bar || ''}</div>${f.g || s.length ? `<div class="cfs">${f.g ? couchFig(f.g) : couchSides(s)}</div>` : ''}</li>`;
       if(!setHTML(c.out, html) && c.fitW === wide(c) && c.fitted) break;
       if(!c.el.offsetParent){ c.fitted = false; break; }
       c.fitted = couchFit(c.out.firstElementChild, f);
@@ -4836,7 +4967,7 @@ function heroForm(c){
   const P = c.eff, rows = [...c.ul.children].filter(li => !li.classList.contains('empty'));
   if((P === 'nextprayer' || P === 'prayers' || P === 'prayerrow') && PRAYERS.length){ const f = heroPrayer(); if(P === 'prayers') f.s.push(nightWords()); return f; }
   if(P === 'matches'){ const m = heroMatch(c.kind !== 'nextmatch'); if(m) return m; }
-  const f = couchForm(c), out = {l: f.l, m: f.m, t: f.t, h: f.h, q: f.q, short: f.short, s: f.s || [], x: []};
+  const f = couchForm(c), out = {l: f.l, m: f.m, t: f.t, h: f.h, q: f.q, short: f.short, s: f.s || [], x: [], bar: f.bar};
   if(P === 'hourly') out.x = nextHours(5);
   else if(P === 'forecast'){
     const days = [...c.ul.querySelectorAll('li.fc')].map(x => ({k: txt(x, 'span'), v: txt(x, '.hi'), lo: txt(x, '.lo')}));
@@ -4846,9 +4977,10 @@ function heroForm(c){
   else if(P === 'countdown'){
     const [x, ...more] = countdownList();
     out.l = x.name + (x.hy ? ' ' + ar(x.hy) : '');
-    out.s = x.n ? [gregFmt({timeZone:'UTC', weekday:'long', day:'numeric', month:'long'}).format(new Date(x.on)).replace('،', ''), x.moon ? OCC_TEXT.expected : ''] : [];
+    out.s = x.n ? [cdLong(x), x.moon ? OCC_TEXT.expected : ''] : [];
     out.x = more.slice(0, 3).map(y => ({k: y.name, v: cdWhen(y)}));
-  }else if(P === 'fasting') out.x = fastCard().x;
+  }else if(P === 'khatma'){ const w = khWords(); out.s = w.s; out.ring = w.n; out.x = w.x; }
+  else if(P === 'fasting') out.x = fastCard().x;
   else if(P === 'tasks') out.s = CONFIG.tasks.slice(1, 3);
   else if(P === 'today'){ out.l = PANEL_TITLE.today; out.m = txt(rows[0], '.v').replace(SEP, ' ') || f.m; out.s = [txt(rows[0], '.r')]; out.x = rows.slice(1, 5).map(li => ({k: txt(li, '.k'), v: txt(li, '.v')})); }
   else if(P === 'shows') out.x = rows.slice(1, 4).map(li => ({k: txt(li, '.dt') || txt(li, '.ep'), v: txt(li, 'span')}));
@@ -4906,8 +5038,8 @@ function heroCards(){
     let f;
     try{ f = heroForm(c); }catch(e){ f = {l: PANEL_TITLE[c.eff] || '', m: 'ما فيه بيانات الحين', s: [], x: []}; }
     const s = f.s.filter(Boolean).join(HDOT), x = f.x.filter(p => p && p.k && p.v).slice(0, 5);
-    const html = `<li class="hf"><div class="hl" dir="auto">${heroText(f.l)}</div><div class="hm${f.t ? ' txt' : ''}${f.q ? ' quran' : ''}" dir="${f.t ? 'rtl' : 'auto'}">${f.h || esc(f.m)}</div>`
-      + (s ? `<div class="hs" dir="${hdir(s)}">${heroText(s)}${f.line ? couchFig(Object.assign({}, f.line, {c: ''})) : ''}</div>` : '') + (x.length ? `<div class="hx${x.some(p => p.on) ? ' pick' : ''}">${x.map(p => `<div${p.on ? ' class="on"' : ''}><span dir="${hdir(p.k)}">${esc(p.k)}</span><b dir="${hdir(p.v)}">${esc(p.v)}</b></div>`).join('')}</div>` : '') + '</li>';
+    const html = `<li class="hf${f.ring >= 0 ? ' rg' : ''}">${f.ring >= 0 ? khRing(f.ring) : ''}<div class="hl" dir="auto">${heroText(f.l)}</div><div class="hm${f.t ? ' txt' : ''}${f.q ? ' quran' : ''}" dir="${f.t ? 'rtl' : 'auto'}">${f.h || esc(f.m)}</div>`
+      + (s ? `<div class="hs" dir="${hdir(s)}">${heroText(s)}${f.line ? couchFig(Object.assign({}, f.line, {c: ''})) : ''}</div>` : '') + (f.bar || '') + (x.length ? `<div class="hx${x.some(p => p.on) ? ' pick' : ''}">${x.map(p => `<div${p.on ? ' class="on"' : ''}><span dir="${hdir(p.k)}">${esc(p.k)}</span><b dir="${hdir(p.v)}">${esc(p.v)}</b></div>`).join('')}</div>` : '') + '</li>';
     if(!setHTML(c.out, html) && c.fitW === innerWidth && c.fitted) return;
     if(!c.el.offsetParent){ c.fitted = false; return; }
     c.fitW = innerWidth;
@@ -4920,7 +5052,7 @@ function heroCards(){
 }
 // the largest size at which every word is inside: the headline 84 to 56 on one line, its short names, then two lines; the pairs that do not fit are left out from the end, never cut
 function heroFit(li, f, floor = 34){
-  const m = li.querySelector('.hm'), s = li.querySelector('.hs'), x = li.querySelector('.hx'), W = li.clientWidth, set = (k, v) => li.style.setProperty(k, v);
+  const m = li.querySelector('.hm'), s = li.querySelector('.hs'), x = li.querySelector('.hx'), W = (li.classList.contains('rg') ? li.querySelector('.hl') : li).clientWidth, set = (k, v) => li.style.setProperty(k, v);
   const tall = () => li.scrollHeight <= innerHeight + .5, step = (hi, lo, by = 4) => { for(let z = hi; z >= lo; z -= by){ set('--hm', z); if(m.scrollWidth <= W + .5 && tall()) return true; } return false; };
   if(s) for(let z = 30; z >= 24; z -= 2){ set('--hs', z); if(s.scrollWidth <= W + .5) break; }
   if(s && s.scrollWidth > W + .5){ s.classList.add('two'); if(s.scrollWidth > W + .5) s.classList.add('brk'); }
@@ -5577,6 +5709,13 @@ function adhkarWindow(){
   if(now >= at('Isha') || now < at('Fajr')) return late;
   return '';
 }
+// 4.5: Friday, from Fajr to Maghrib: one quiet line in the adhkar card, a plain reminder and nothing of the surah itself
+function kahfDay(){
+  if(!CONFIG.kahf || !DAY_TIMES || !isFriday()) return '';
+  const p = riyadhParts(), now = p.h * 60 + p.mi, mins = k => { const [h, mi] = String(DAY_TIMES[k]).split(':').map(Number); return h * 60 + mi; };
+  return now >= mins('Fajr') && now < mins('Maghrib') ? 'سورة الكهف يوم الجمعة' : '';
+}
+const kahfRow = () => { const k = kahfDay(); return k ? [`<li class="adk">${k}</li>`] : []; };
 function adhkarNext(card){
   card.ad.t = 0;
   card.ad.i++;
@@ -5591,7 +5730,7 @@ function adhkarNextWindow(){
 }
 function adhkarWait(){
   const [title, when] = adhkarNextWindow();
-  return {title, hd: `<span>${title}</span>`, rows: [`<li class="adw"><span>${esc(when)}</span></li>`]};
+  return {title, hd: `<span>${title}</span>`, rows: [`<li class="adw"><span>${esc(when)}</span></li>`, ...kahfRow()]};
 }
 const adhkarList = mode => ADHKAR.filter(d => mode ? d.when === (mode === 'late' ? 'evening' : mode) || (d.when === 'both' && mode !== 'night') : d.when === 'both');
 function adhkarCard(card){
@@ -5617,7 +5756,7 @@ function adhkarCard(card){
     hd: `${ADHKAR_ICON[icon] || ''}<span>${title}</span><span class="until">${esc(until)}</span>`,
     rows: [`<li class="quote${d.quran ? ' quran' : ''}${d.text.length > 560 ? ' q4' : quoteSize(d.text.length)}">${text}</li>`,
            `<li class="adf"><span class="s">${esc(ar(d.virtue ? `${d.virtue.text}${SEP}${d.virtue.source.replace(' · ', ' ')}` : d.source.replace(/ · /g, SEP)))}</span><span class="c">${ADHKAR_COUNT[d.count] || ar(d.count) + ' مرة'}</span>`
-           + (DOTS ? '</li>' : `<span class="d">${Array.from({length: dots}, (_, k) => k === on ? '<i class="on"></i>' : '<i></i>').join('')}</span></li>`)],
+           + (DOTS ? '</li>' : `<span class="d">${Array.from({length: dots}, (_, k) => k === on ? '<i class="on"></i>' : '<i></i>').join('')}</span></li>`), ...kahfRow()],
   };
 }
 
@@ -5791,7 +5930,12 @@ const ownPhotos = () => Array.from({length: CONFIG.own}, (_, k) => ({url: OWN_BA
 // (author · licence) once the pack's credits arrive; one that has not yet is shown without it.
 const PACK_BASE = 'https://packs.urtv.invalid/';
 const PACK_CREDITS = {};
-const packPhotos = () => CONFIG.packs.reduce((all, [id, n]) => all.concat(Array.from({length: n}, (_, k) => ({url: PACK_BASE + id + '/' + (k + 1) + '.jpg', b: {get c(){ return (PACK_CREDITS[id] || {})[k + 1] || ''; }}}))), []);
+const packPhotos = () => CONFIG.packs.reduce((all, [id, n]) => all.concat(Array.from({length: n}, (_, k) => ({url: PACK_BASE + id + '/' + (k + 1) + '.jpg', b: {get c(){ return (PACK_CREDITS[id] || {})[k + 1] || ''; }, get p(){ return packPlace(id, k); }}}))), []);
+// 4.5 «مكان الصورة»: where a photo was taken, only when its own title says it (docs/PHOTO-CREDITS.md; tests/friday_place_test.py reads the two together). The hosted set has it in
+// photos/index.json (p, and pe in English); the two Saudi packs here, a letter a photo in the pack's order («-»: its title does not say). Nothing is guessed, and theirs has none
+const PLACE_OF = {r:'الرياض', j:'البلد، جدة', u:'العلا', e:'جبل الفيل، العلا', t:'حي الطريف، الدرعية', a:'أبراج البيت، مكة المكرمة', h:'المسجد الحرام، مكة المكرمة', m:'مكة المكرمة', n:'المسجد النبوي، المدينة المنورة', q:'مسجد قباء، المدينة المنورة', d:'المدينة المنورة'};
+const PACK_PLACES = {'ksa-cities':'rjuta-retjnur', haramain:'nhnhqhdhnhnmqhnhn'};
+const packPlace = (id, k) => PLACE_OF[(PACK_PLACES[id] || '')[k]] || '';
 function loadPackCredits(){
   CONFIG.packs.forEach(([id]) => { fetchT(PACK_BASE + id + '/credits.json', 8000).then(r => r.ok ? r.json() : {}).then(j => { PACK_CREDITS[id] = j || {}; }).catch(() => {}); });
 }
@@ -5920,6 +6064,7 @@ function showBackground(url, b){
   if(OPENS) openPhotoNext();
   const cr = document.getElementById('credit');
   if(cr) cr.textContent = b.c ? 'الصورة: ' + b.c : '';
+  setText(document.getElementById('place'), CONFIG.place && !CONFIG.widget ? (document.documentElement.lang === 'en' && b.pe) || b.p || '' : '');
 }
 
 // ---- card style blur: a copy of the photo behind the card, blurred once per photo, never a live backdrop-filter ----
@@ -7568,26 +7713,31 @@ function bootMatchPage(){
 }
 
 // 4.4 dist/sports.js (sports-en.js for the English page): the one built with this page (its stamp must be this page's), from beside the page,
-// the app's own assets or the repository (a downloaded newer page has none beside it); once, and only when a sports card or the kick-off
+// the app's own assets or the repository (a page that updated itself brought them with it: PageParts.java); once, and only when a sports card or the kick-off
 // alert (on unless #ko=0, for followed teams) needs it
 let SPORTS = null;
 function loadSportsJs(){
   if(SPORTS || !(CONFIG.matchPage || FS.on || CONFIG.cards.some(k => SPORT_KINDS.includes(k)) || (CONFIG.teamIds.length && _Q.get('ko') !== '0' && (CONFIG.widget || APP44)))) return;   // 4.5 «المباريات»: the honours
   if(FS.on){ if(Date.now() < FS.next) return; FS.next = Date.now() + FS.wait * 60000 - 5000; FS.wait = Math.min(30, FS.wait * 2); }   // R-1097: 1, 2, 4 … 30 minutes between the asks
-  const stamp = document.querySelector('meta[name="urtv-build"]').content, f = document.documentElement.lang === 'en' ? 'sports-en.js' : 'sports.js';
+  loadPart('sports', () => {
+    if(SPORTS && CONFIG.matchPage){ mpRender(); return; }   // 4.5 the page of «المباريات» uses only its honours part (no card, no alert)
+    if(SPORTS){ renderPanel(false, ...SPORT_KINDS); if(MATCHES_LOADED) SPORTS.load(); }
+  });
+}
+function loadPart(part, then){   // a part of this page's code in a file of its own beside it: sports.js, 4.5 eid.js and iftar.js
+  const sports = part === 'sports', mark = part.toUpperCase() + '_BUILD:' + document.querySelector('meta[name="urtv-build"]').content + ':', f = part + (document.documentElement.lang === 'en' ? '-en.js' : '.js');
   const urls = [f, 'file:///android_asset/' + f, 'file:///android_asset/web/' + f, 'https://raw.githubusercontent.com/tshi-dev/UrTV/master/dist/' + f];
   const run = text => { const sc = document.createElement('script'); sc.textContent = text; document.head.appendChild(sc); return SPORTS; };
-  const same = text => String(text).includes('SPORTS_BUILD:' + stamp + ':'), kept = FS.on && localStorage.getItem('fsJs') || '';   // «الملعب» of a downloaded page: the copy from the network is kept, or a start with no network has no home
+  const same = text => String(text).includes(mark), kept = sports && FS.on && localStorage.getItem('fsJs') || '';   // «الملعب» of a downloaded page: the copy from the network is kept, or a start with no network has no home
   if(kept){ if(!same(kept)) localStorage.removeItem('fsJs'); else if(run(kept)) return fbRender(); }
   const next = i => {
-    if(i >= urls.length){ FS.miss = true; return; }   // R-1097: no drawing of this build anywhere: the home opens its own page (FootballFocus.fit)
+    if(i >= urls.length){ if(sports) FS.miss = true; return; }   // R-1097: no drawing of this build anywhere: the home opens its own page (FootballFocus.fit)
     const x = new XMLHttpRequest(), fail = () => next(i + 1);
     x.onload = () => {
       if(!same(x.responseText)) return fail();   // another build's code: never run against this page
       run(x.responseText);
-      if(SPORTS && FS.on){ if(i > 2) try{ localStorage.setItem('fsJs', x.responseText); }catch(e){} fbRender(); if(MATCHES_LOADED) fsLoad(); }
-      if(SPORTS && CONFIG.matchPage){ mpRender(); return; }   // 4.5 the page of «المباريات» uses only its honours part (no card, no alert)
-      if(SPORTS){ renderPanel(false, ...SPORT_KINDS); if(MATCHES_LOADED) SPORTS.load(); }
+      if(sports && SPORTS && FS.on){ if(i > 2) try{ localStorage.setItem('fsJs', x.responseText); }catch(e){} fbRender(); if(MATCHES_LOADED) fsLoad(); }
+      then();
     };
     x.onerror = x.ontimeout = fail;
     try{ x.open('GET', urls[i]); x.timeout = 8000; x.send(); }catch(e){ fail(); }
@@ -7661,6 +7811,7 @@ function boot(){
   reportZone();
   setInterval(reportZone, 60*60*1000);
   setInterval(adhanLiveTick, CONFIG.lowram ? 15000 : 3000);
+  if(CONFIG.iftar || CONFIG.suhoor){ adhanLiveTick(); iftarTick(); setInterval(iftarTick, 15000); }   // 4.5
   if(CONFIG.duaAdhan) setInterval(duaDraw, 15000);   // the prayer's time and the card's end, when the app does not answer
   if(REMS.length){ remDraw(); setInterval(remDraw, CONFIG.lowram ? 5000 : 1000); }
   if(CONFIG.seconds){   // the seconds turn on the second, not a drifting interval's moment
@@ -7681,6 +7832,7 @@ function boot(){
   periodic(loadWeather, 30*60*1000);
   cardTimers();
   designInit();   // 4.4 the screensaver's design (info: nothing changes)
+  setTimeout(() => { EID_READY = true; eidTick(); }, OPENS ? 6000 : 1500);   // 4.5 «تهنئة العيد»: over the finished page, never in the app's opening
   loadSchool();   // «إجازات المدارس»: only with #cd=school
   setTimeout(designTick, 2500);   // once the first prayers, weather and slot are in
   setInterval(applyNight, 60*1000);

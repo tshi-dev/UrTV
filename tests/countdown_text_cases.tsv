@@ -4,3 +4,12 @@
 2026-09-23		٢٣ سبتمبر ٢٠٢٦	no name: the date alone
 2026-13-01	رحلة	رحلة (٢٠٢٦-١٣-٠١)	a month that does not exist: the digits as they are
 soon		soon	not a date at all
+more citizen,salary		salary,citizen/27	what is counted to beside the date: one order
+more school,salary-25		salary-25,school/25	the person's own salary day
+more salary-27		salary/27	the usual day without its number
+more 		/0	nothing more
+more salary,salary-3		null/0	a thing twice
+more salary-32		null/0	no such day
+more salary-0		null/0	no such day either
+more citizen-5		null/0	only the salary has a day of its own
+more rent		null/0	not one of them

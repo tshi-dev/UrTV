@@ -46,9 +46,15 @@ final class GamePrefs {
     static int filter(Context c) { return sp(c).getInt("filter", 0) == 1 ? 1 : 0; }
     static void setFilter(Context c, int v) { sp(c).edit().putInt("filter", v == 1 ? 1 : 0).apply(); }
     /** the names the people playing gave (kind "teams" or "players"): kept on this TV for next time, "" in a slot = the game's suggestion; setNames with nothing forgets them */
-    static String[] names(Context c, String kind) { return GameNames.split(sp(c).getString("names." + kind, "")); }
+    static String[] names(Context c, String kind) {
+        if (GuestsMask.on(c)) { String g = guestNames.get(kind); return GameNames.split(g == null ? "" : g); }
+        return GameNames.split(sp(c).getString("names." + kind, ""));
+    }
+    /** 4.5 «وضع الضيوف»: the family's names are neither shown nor written over; the guests' own live while the games do */
+    private static final java.util.Map<String, String> guestNames = new java.util.concurrent.ConcurrentHashMap<>();
     static void setNames(Context c, String kind, String[] v) {
         String j = GameNames.join(v);
+        if (GuestsMask.on(c)) { guestNames.put(kind, j); return; }
         if (j.replace("\n", "").isEmpty()) sp(c).edit().remove("names." + kind).apply(); else sp(c).edit().putString("names." + kind, j).apply();
     }
     /** the characters chosen beside those names («saad.3», GamePeople.id), kept and forgotten with them; "" in a slot = the one the list gives */

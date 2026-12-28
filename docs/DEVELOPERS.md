@@ -100,7 +100,7 @@ photo N read-only, behind the signature permission `READ_CONFIG` (no world-reada
 checks and keeps them (where a TV lacks `content write` it reads the staged file in `/data/local/tmp/urtv-own/` itself).
 `slot`: what the bottom-left slot shows: `matches` (default; the weather when no team is
 followed), `weather` (the next three days), `fasting` (the next recommended voluntary fast, from the Umm al-Qura calendar),
-`countdown` (days to `cd=YYYY-MM-DD`, named `cdname`; the weather once it has passed), `markets` (the chosen markets with price and change) or `none` (the slot is hidden).
+`countdown` (days to the nearest of `cd=YYYY-MM-DD`, named `cdname`, and `cdmore=salary,citizen,school`; the weather once it has passed), `markets` (the chosen markets with price and change) or `none` (the slot is hidden).
 
 Other sports: the NBA and NFL are leagues like the football ones (their teams are in `assets/shared/teams.json` with a `sport`, Arabic names in `teams-ar.json`; `find-team ليكرز` finds them). Formula 1, UFC and boxing are events, not teams: the screen shows the next one of each chosen sport beside the teams' games (the free TheSportsDB gives one upcoming event per league; boxing has no time of day, so only the day shows). Tennis and a Saudi basketball league were looked for and are not on TheSportsDB's free API (see `teams/report.json` on the `data-team-ids-*` branch).
 

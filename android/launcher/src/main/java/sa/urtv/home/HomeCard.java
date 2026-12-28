@@ -72,6 +72,9 @@ final class HomeCard {
 
     /** Sent inside the app when the cards were changed from the phone: the home screen in front follows at once. */
     static final String CHANGED = "sa.urtv.home.CARDS_CHANGED";
+    /** 4.5 «ختمة البيت»: with CHANGED, a change that comes in presses one after another (parts taken and read, on phones too): the cards follow this long after the last one, not at each */
+    static final String SETTLE = "settle";
+    static final long SETTLE_MS = 4_000;
 
     /** The box in pixels, {width, height}, for that many cards; asked again whenever the screen is laid out. */
     /** {width, height} of the box for that many cards; with {@code row} (4.4 «التخطيط: كنبة») {width, height, its distance from the screen's bottom} of the strip above the tray */
@@ -81,7 +84,8 @@ final class HomeCard {
     /** changed(): the focus targets are other views now (or none): the home wires its ways to them again. turned(): «كنبة», another card has its turn. lost(): «tvOS», the card in focus is no longer one to stand on. */
     interface Live { void focus(View target, boolean has); void open(); default void markets() { } default void changed() { } /** the settings were read and what they ask for is on the screen (or there is no card) */ default void landed() { } default void turned() { } default void lost() { }
         /** «كنبة» and «tvOS» (4.4): OK on a card that opens nothing of its own (its place in «بطاقاتك»); OK held on any card (it is taken in the hand) */
-        default void place(int at) { } default void hold(View target) { } }
+        default void place(int at) { } default void hold(View target) { }
+        /** 4.5 OK on «ختمة البيت»: its page */ default void khatma() { } }
 
     private final Activity activity;
     private final ViewGroup parent;
@@ -264,6 +268,8 @@ final class HomeCard {
     private void addSpots() {
         for (final String k : kinds) {
             if ("tasks".equals(k) || "stocks".equals(k)) continue;
+            final boolean khatma = "khatma".equals(k);
+            if (!couch && !khatma) continue;   // the usual home: only the cards with a page of their own take the focus
             final Spot s = new Spot();
             s.kind = k;
             s.view = new View(activity);
@@ -275,13 +281,13 @@ final class HomeCard {
                 if (has) placeSpots();
                 live.focus(v, has);
             });
-            s.view.setOnClickListener(v -> live.place(kinds.indexOf(k)));
-            s.view.setOnLongClickListener(v -> { live.hold(v); return true; });
+            s.view.setOnClickListener(v -> { if (khatma) live.khatma(); else live.place(kinds.indexOf(k)); });
+            if (couch) s.view.setOnLongClickListener(v -> { live.hold(v); return true; });
             s.at = new FrameLayout.LayoutParams(params);
             parent.addView(s.view, s.at);
             spots.add(s);
         }
-        for (View v : new View[] {target, market}) if (v != null) v.setOnLongClickListener(x -> { live.hold(x); return true; });
+        if (couch) for (View v : new View[] {target, market}) if (v != null) v.setOnLongClickListener(x -> { live.hold(x); return true; });
     }
 
     /**
@@ -654,7 +660,8 @@ final class HomeCard {
                 fit = cfg.cardFit();   // 4.4 beta 2: each slot's decision (CardFit: "", wide, row4, picks, no); an older screensaver has none
             }   // else: the screensaver's settings are out of reach
             SharedPreferences sp = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-            if (frag != null && panel != null) {   // remember what was read, for when it can't be read; P6: written only when it changed, not at every return
+            boolean guests = Guests.on(activity);   // «وضع الضيوف»: what is read is a guest's; it is not remembered, and what is remembered is stripped below
+            if (!guests && frag != null && panel != null) {   // remember what was read, for when it can't be read; P6: written only when it changed, not at every return
                 if (!frag.equals(sp.getString("frag", null)) || !panel.equals(sp.getString("panel", null)) || (layout != null && !layout.equals(sp.getString("layout", null))))
                     sp.edit().putString("frag", frag).putString("panel", panel).putString("layout", layout).apply();
             }
@@ -668,7 +675,9 @@ final class HomeCard {
             String partsFrag = frag != null ? frag : sp.getString("frag", "");
             if (panel != null) panel = HomeCardChoice.withoutParts(panel, partsFrag);
             if ("football".equals(layout) && PartsHome.offIn(partsFrag, "matches")) layout = "classic";
-            String[] choice = HomeCardChoice.pick(frag, panel, sp.getString("frag", null), HomeCardChoice.withoutParts(sp.getString("panel", null), partsFrag));
+            String keptFrag = sp.getString("frag", null), keptPanel = sp.getString("panel", null);
+            if (guests) { keptFrag = GuestsRule.strip(keptFrag); keptPanel = GuestsRule.panels(keptPanel); }
+            String[] choice = HomeCardChoice.pick(frag, panel, keptFrag, HomeCardChoice.withoutParts(keptPanel, partsFrag));
             football = HomeCardChoice.football(layout, choice) && footballHost != null;   // 4.3.4: «بدون» turns the football home's widgets off too
             footballShown = football;   // «أرسل تقرير» says which layout the home had
             prayerTimes = football || HomeCardChoice.hasPrayerTimes(choice);
@@ -880,7 +889,7 @@ final class HomeCard {
         if (tvos && around != null) {
             hero = new TvosCards(activity, parent, web, params.leftMargin, params.topMargin, around, new TvosCards.Home() {
                 @Override public void focus(View t, boolean has) { live.focus(t, has); }
-                @Override public void open(String kind) { if ("stocks".equals(kind)) live.markets(); else live.open(); }
+                @Override public void open(String kind) { if ("stocks".equals(kind)) live.markets(); else if ("khatma".equals(kind)) live.khatma(); else live.open(); }
                 @Override public void changed() { live.changed(); }
                 @Override public void lost() { live.lost(); }
                 @Override public void hold(String card) { live.place(Math.max(0, kinds.indexOf(card))); }

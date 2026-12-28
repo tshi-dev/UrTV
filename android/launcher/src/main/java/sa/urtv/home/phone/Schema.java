@@ -24,8 +24,14 @@ public final class Schema {
     /** «مؤقت النوم» of the home (SleepTimer.MINUTES, and 0 = cancel) and the screensaver's idle minutes (Prefs.IDLE_MINUTES): tests/phone_test.py checks they agree. */
     public static final int[] SLEEP_MINUTES = {0, 15, 30, 60, 90};
     public static final int[] SAVER_IDLE = {1, 2, 5, 10, 15, 30};
+    /** «وقت المشاهدة»: the sheet's own choices (WatchTimeActivity.CHOICES and MORE): tests/phone_test.py checks they agree */
+    public static final int[] WATCH_MINUTES = {30, 60, 120, 180}, WATCH_MORE = {15, 30, 60};
     public static final String[] DO_OPS = {"screensaver", "sleep_cancel"};
-    public static final String[] TOOLS = {"@tasks", "@saver", "@inputs", "@settings", "@listen", "@parental"};   // 4.4 beta 3: «@parental», kids mode's way out (its screen asks the PIN on the TV)
+    /** 4.5 «ختمة البيت»: what its page may ask, beside looking */
+    static final String[] KHATMA_OPS = {"start", "stop", "unstop", "name", "rename", "drop", "undrop", "part", "share", "unshare", "goal"};
+    public static final String[] TOOLS = {"@tasks", "@saver", "@inputs", "@settings", "@listen", "@parental", "@guests"};   // 4.4 beta 3: «@parental», kids mode's way out (its screen asks the PIN on the TV)
+    /** «واي فاي الضيوف»: the longest name of a network (its own rule, in bytes, is WifiQr's) */
+    public static final int MAX_WIFI = 32;
     /** «محفظتي»: the buys of one holding (Holdings.MAX_BUYS), each a quantity and a price, Western digits and «.» */
     public static final int MAX_BUYS = 20;
     public static final String BUY = "\\d{1,9}(\\.\\d{1,4})?:\\d{1,9}(\\.\\d{1,4})?";
@@ -128,6 +134,46 @@ public final class Schema {
                 if (!c.ok()) return c;
                 if (!pin(body)) return no("bad pin");
                 if (!photoPick(body.get("id"))) return no("bad id");
+                return c;
+            }
+            case "guests": {   // 4.5 «وضع الضيوف»: its Wi-Fi, {"op":"wifi","name":"…","password":"…","open":false,"hidden":false} or {"op":"clear"}; kept on the TV, never logged, never sent back
+                Clean c = only(body, "op", "name", "password", "open", "hidden", "pin");
+                if (!c.ok()) return c;
+                if (!pin(body)) return no("bad pin");
+                if ("clear".equals(body.get("op"))) return body.containsKey("name") || body.containsKey("password") ? no("clear is alone") : c;
+                if (!"wifi".equals(body.get("op"))) return no("bad op");
+                if (!plainText(body.get("name"), MAX_WIFI, true)) return no("bad name");
+                if (body.containsKey("password") && !(body.get("password") instanceof String && ((String) body.get("password")).length() <= 2 * MAX_WIFI)) return no("bad password");
+                for (String k : new String[] {"open", "hidden"}) if (body.containsKey(k) && !(body.get(k) instanceof Boolean)) return no("bad " + k);
+                return c;
+            }
+            case "watch": {   // 4.5 «وقت المشاهدة»: {"op":"start","minutes":120,"kids":true}, {"op":"until","at":1260,"kids":false} (minutes from midnight, on a quarter), {"op":"more","minutes":30}, {"op":"day"} (start the children's day) or {"op":"stop"}
+                Clean c = only(body, "op", "minutes", "at", "kids", "pin");
+                if (!c.ok()) return c;
+                if (!pin(body)) return no("bad pin");
+                Object op = body.get("op");
+                boolean start = "start".equals(op), until = "until".equals(op), more = "more".equals(op);
+                if (!start && !until && !more && !"stop".equals(op) && !"day".equals(op)) return no("bad op");
+                if (start || more ? !oneOf(body.get("minutes"), start ? WATCH_MINUTES : WATCH_MORE) : body.containsKey("minutes")) return no("bad minutes");
+                if (until ? !range(body.get("at"), 0, 1439) || (Long) body.get("at") % 15 != 0 : body.containsKey("at")) return no("bad at");
+                if (body.containsKey("kids") && !((start || until) && body.get("kids") instanceof Boolean)) return no("bad kids");
+                return c;
+            }
+            case "khatma": {   // 4.5 «ختمة البيت»: one press: {"op":"part","id":"…","part":12,"was":"f","to":"t3"}, a name, sharing out, a goal by its word, start or stop
+                Clean c = only(body, "op", "id", "part", "was", "to", "who", "name", "goal", "share");
+                if (!c.ok()) return c;
+                Object op = body.get("op");
+                if (!Arrays.asList(KHATMA_OPS).contains(op)) return no("bad op");
+                if (body.containsKey("id") && !(body.get("id") instanceof String && ((String) body.get("id")).matches("[0-9a-z]{1,16}"))) return no("bad id");
+                if (body.containsKey("part") && !range(body.get("part"), 1, 30)) return no("bad part");
+                for (String k : new String[] {"was", "to"}) if (body.containsKey(k) && !(body.get(k) instanceof String && ((String) body.get(k)).matches("f|[td]\\d{1,9}"))) return no("bad " + k);
+                for (String k : new String[] {"who", "share"}) if (body.containsKey(k) && !range(body.get(k), 1, 999_999_999)) return no("bad " + k);
+                if (body.containsKey("name") && !plainText(body.get("name"), 80, true, true)) return no("bad name");   // a sign newer than this Android is let through: KhatmaRule.clean leaves it out
+                if (body.containsKey("goal") && !Arrays.asList("", "month", "ramadan").contains(body.get("goal"))) return no("bad goal");
+                List<String> own = "part".equals(op) ? Arrays.asList("id", "part", "was", "to") : "name".equals(op) ? Arrays.asList("name") : "rename".equals(op) ? Arrays.asList("who", "name")
+                    : "drop".equals(op) || "undrop".equals(op) ? Arrays.asList("who") : "unshare".equals(op) ? Arrays.asList("id", "share") : "goal".equals(op) ? Arrays.asList("id", "goal") : "start".equals(op) ? Arrays.<String>asList() : Arrays.asList("id");
+                for (String k : body.keySet()) if (!k.equals("op") && !own.contains(k)) return no(k + " is not of this op");
+                for (String k : own) if (!body.containsKey(k)) return no("no " + k);
                 return c;
             }
             case "message": {   // 4.3 #53: a short message for the TV's screen (up to 200 characters, a few lines)
@@ -266,7 +312,9 @@ public final class Schema {
     }
 
     /** Typed text: any character but controls, unpaired surrogates and the invisible direction overrides that could hide what is typed. */
-    public static boolean plainText(Object v, int max, boolean oneLine) {
+    public static boolean plainText(Object v, int max, boolean oneLine) { return plainText(v, max, oneLine, false); }
+
+    static boolean plainText(Object v, int max, boolean oneLine, boolean unknown) {
         if (!(v instanceof String)) return false;
         String s = (String) v;
         int n = s.codePointCount(0, s.length());
@@ -275,7 +323,7 @@ public final class Schema {
             int cp = s.codePointAt(i);
             i += Character.charCount(cp);
             int t = Character.getType(cp);
-            if (t == Character.CONTROL || t == Character.SURROGATE || t == Character.UNASSIGNED || t == Character.PRIVATE_USE) return false;
+            if (t == Character.CONTROL || t == Character.SURROGATE || t == Character.UNASSIGNED && !unknown || t == Character.PRIVATE_USE) return false;
             if (cp >= 0x202a && cp <= 0x202e || cp >= 0x2066 && cp <= 0x2069) return false;
             if (oneLine && (cp == 0x2028 || cp == 0x2029)) return false;
         }

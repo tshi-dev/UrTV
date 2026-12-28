@@ -32,13 +32,15 @@ for p, s in java.items():
             plain.setdefault(p.name, []).append(m.group(1))
 screens = {f: c for f, c in plain.items() if any(x in ("this", "a", "activity") for x in c)}
 check("no screen shows the TV's own bubble", not screens, screens)
-outside = {"UpdateCarry.java", "SetupHook.java", "ControlCenter.java", "KickoffReceiver.java", "AdhanNotice.java", "IqamaReceiver.java", "ReminderReceiver.java", "MainActivity.java"}
+outside = {"UpdateCarry.java", "SetupHook.java", "ControlCenter.java", "KickoffReceiver.java", "AdhanNotice.java", "IqamaReceiver.java", "ReminderReceiver.java", "MainActivity.java",
+           "WatchNotice.java", "RamadanActivity.java"}   # the two of 4.5: the last minutes over another app; a choice whose keeping ends after its page is closed
 check("the plain message is left only where no screen of ours is in front (receivers, the setup's notice, what outlives its screen)", set(plain) <= outside, set(plain) - outside)
 
 # ---- every screen takes its ground and its colours from the look; a screen of another kind says why
 own = {
     "SafeActivity": "the safe page: it must open when nothing else does (PlainLook)", "NightActivity": "the night's game", "MainActivity": "each app's own first screen",
     "BlackScreenActivity": "the black screen is black", "DoorActivity": "a door with no page of its own", "LookPanelActivity": "over the living home: its own glass",
+    "WatchTimeActivity": "the sheet of the watch time over the home or the app in front: its own glass (approved pictures, 24 Dec)",
     "TakkaActivity": "Takka's page (approved)", "ZadhmActivity": "Zadhm's page (approved)", "SupportActivity": "the support page: its own photo and light (approved 27 Dec)", "GameActivity": "the games", "QuizActivity": "the games", "QuizGamesActivity": "the games",
     "GamePacksActivity": "the games", "ChoiceActivity": "the games", "PickActivity": "the games",
 }

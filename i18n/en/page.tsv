@@ -291,6 +291,8 @@
 الطقس	Weather
 الصيام	Fasting
 عدّ تنازلي	Countdown
+الراتب	Salary
+حساب المواطن	Citizen Account
 الأسواق	Markets
 صيام رمضان	Ramadan fast
 تاسوعاء	Tasua
@@ -664,6 +666,19 @@
 مباريات	matches
 الأول،الثاني،الثالث،الرابع،الخامس،السادس،السابع،الثامن،التاسع،العاشر،الحادي عشر،الثاني عشر،الثالث عشر،الرابع عشر،الخامس عشر،السادس عشر،السابع عشر،الثامن عشر،التاسع عشر،العشرون	1st,2nd,3rd,4th,5th,6th,7th,8th,9th,10th,11th,12th,13th,14th,15th,16th,17th,18th,19th,20th
 العدّ التنازلي	Countdown
+ختمة البيت	Family Khatma
+باقي جزء واحد	1 juz left
+باقي جزأين	2 juz left
+باقي %s أجزاء	%s juz left
+باقي %s جزء	%s juz left
+إلى نهاية رمضان	by the end of Ramadan
+إلى %s	by %s
+خلص الجزء %s	Juz %s done
+الجزء %s	Juz %s
+ابدأوها سوا	Start it together
+ثلاثين جزء، وكل واحد ياخذ له جزء	Thirty juz, each person takes one
+تمّت ختمتكم	Khatma complete
+%s من %s	%s of %s
 صيام عرفة	Arafah fast
 صيام تاسوعاء	Tasua fast
 صيام عاشوراء	Ashura fast
@@ -751,3 +766,35 @@
 آخر نتيجة: %s	Last result: %s
 اختر فريقك	Choose your team
 %s، المركز %s، %s	%s, place %s, %s
+سورة الكهف يوم الجمعة	Surah Al-Kahf on Friday
+البلد، جدة	Al-Balad, Jeddah
+العلا	AlUla
+جبل الفيل، العلا	Elephant Rock, AlUla
+حي الطريف، الدرعية	At-Turaif, Diriyah
+أبراج البيت، مكة المكرمة	Abraj al-Bait, Makkah
+المسجد الحرام، مكة المكرمة	Al-Masjid al-Haram, Makkah
+مكة المكرمة	Makkah
+المسجد النبوي، المدينة المنورة	Al-Masjid an-Nabawi, Madinah
+مسجد قباء، المدينة المنورة	Quba Mosque, Madinah
+المدينة المنورة	Madinah
+أول أيام عيد الفطر	First day of Eid al-Fitr
+ثاني أيام عيد الفطر	Second day of Eid al-Fitr
+ثالث أيام عيد الفطر	Third day of Eid al-Fitr
+أول أيام عيد الأضحى	First day of Eid al-Adha
+أول أيام التشريق	First day of Tashreeq
+ثاني أيام التشريق	Second day of Tashreeq
+ثالث أيام التشريق	Third day of Tashreeq
+كل عام وأنتم بخير	May you be well every year
+عيدكم مبارك	Eid Mubarak
+بكرة العيد	Eid is tomorrow
+باقي على الإفطار	Time left to iftar
+باقي على الإمساك	Time left to imsak
+تقبّل الله	May Allah accept it
+أذان المغرب\u0020	Maghrib adhan\u0020
+أذان الفجر\u0020	Fajr adhan\u0020
+التراويح	Taraweeh
+مدة الصيام	Fasting hours
+\u0020ساعة	\u0020hours
+ورد اليوم	Daily Quran
+الجزء\u0020	Juz\u0020
+\u0020رمضان\u0020	\u0020Ramadan\u0020

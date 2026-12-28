@@ -341,6 +341,7 @@ final class PhoneActions implements Actions {
 
     @Override public Map<String, Object> photos() {
         Map<String, Object> m = new LinkedHashMap<>();
+        if (sa.urtv.home.GuestsNow.on(app)) { m.put("ids", new ArrayList<>()); m.put("guests", true); return m; }   // R-813: the family's photos stay away from the guests' phones too
         Bundle out = saver("phone_photo_list", null, null);
         if (out == null) return m;
         List<Object> ids = new ArrayList<>();
@@ -353,11 +354,13 @@ final class PhoneActions implements Actions {
     }
 
     @Override public byte[] photoThumb(String id) {
+        if (sa.urtv.home.GuestsNow.on(app)) return null;
         Bundle out = saver("phone_photo_thumb", id, null);
         return out == null ? null : out.getByteArray("jpeg");
     }
 
     @Override public Result photoDelete(String id) {
+        if (sa.urtv.home.GuestsNow.on(app)) return Result.fail("guests_on");
         Bundle out = saver("phone_photo_del", id, null);
         if (out == null) return Result.fail("failed");
         return "photo_deleted".equals(out.getString("result")) ? Result.ok("photo_deleted") : Result.fail("photo_moved");
@@ -390,11 +393,13 @@ final class PhoneActions implements Actions {
 
     // 4.4 «نسخة احتياطية» (sa.urtv.home.Backup): the file for the phone to save, and a file from it shown on the TV to confirm
     @Override public String[] backup() {
+        if (sa.urtv.home.GuestsNow.on(app)) return new String[] {"guests_on"};   // R-813: the names in the khatma, the greeting and the portfolio's shares are in it
         String text = sa.urtv.home.Backup.file(app);
         return text == null ? null : new String[] {sa.urtv.home.Backup.newName(), text};
     }
 
     @Override public Result restore(String text) {
+        if (sa.urtv.home.GuestsNow.on(app)) return Result.fail("guests_on");
         // Android 10+ opens no screen from behind another app, and says nothing: asked before our screen is up, so the phone is told what to do then
         boolean seen = android.os.Build.VERSION.SDK_INT < 29 || Foreground.current() != null;
         String why = sa.urtv.home.Backup.fromPhone(app, text);
@@ -406,7 +411,40 @@ final class PhoneActions implements Actions {
         return "ok".equals(r) ? Result.ok("pairing") : Result.fail(r);
     }
 
+    // 4.5 «وقت المشاهدة»: the sheet's choices from the phone (WatchTime); a change comes here after the page's own PIN question
+    @Override public Map<String, Object> watch() { return sa.urtv.home.WatchPhone.state(app); }
+
+    @Override public Result watchOp(Map<String, Object> v) {
+        boolean kids = Boolean.TRUE.equals(v.get("kids"));
+        String r;
+        switch (String.valueOf(v.get("op"))) {
+            case "start": r = sa.urtv.home.WatchPhone.start(app, ((Long) v.get("minutes")).intValue(), kids); break;
+            case "until": r = sa.urtv.home.WatchPhone.until(app, ((Long) v.get("at")).intValue(), kids); break;
+            case "day": r = sa.urtv.home.WatchPhone.day(app); break;
+            case "more": r = sa.urtv.home.WatchPhone.more(app, ((Long) v.get("minutes")).intValue()); break;
+            default: r = sa.urtv.home.WatchPhone.stop(app);
+        }
+        return "ok".equals(r) ? Result.ok("done") : Result.fail(r);
+    }
+
+    // 4.5 «وضع الضيوف»: its Wi-Fi from the phone, kept on the TV (GuestsWifi); the phone is told that there is one, never which
+    @Override public Map<String, Object> guests() {
+        Map<String, Object> m = new java.util.LinkedHashMap<>();
+        m.put("on", sa.urtv.home.GuestsNow.on(app));
+        m.put("wifi", sa.urtv.home.GuestsNow.wifi(app));
+        return m;
+    }
+
+    @Override public Map<String, Object> khatma(Map<String, Object> v) { return sa.urtv.home.KhatmaPhone.answer(app, v); }   // 4.5 «ختمة البيت»
+
+    @Override public Result guestsWifi(String name, String password, boolean open, boolean hidden) {
+        if (name == null) { sa.urtv.home.GuestsNow.clearWifi(app); return Result.ok("cleared"); }
+        String r = sa.urtv.home.GuestsNow.saveWifi(app, name, password, open, hidden);
+        return "ok".equals(r) ? Result.ok("saved") : Result.fail(r);
+    }
+
     @Override public Result message(String text) {
+        if (sa.urtv.home.GuestsNow.on(app)) return Result.fail("message_off");   // «وضع الضيوف»: nothing from the family's phones over the guests' screen
         boolean ours = Foreground.current() != null;   // our home, one of our screens, or a message already shown
         PhoneMessage.Verdict v = MESSAGES.decide(text, sa.urtv.home.MessageActivity.on(app), sa.urtv.home.MessageActivity.overApps(app), ours, android.os.SystemClock.elapsedRealtime());
         if (v != PhoneMessage.Verdict.SHOW) return Result.fail(PhoneMessage.code(v));
@@ -423,6 +461,7 @@ final class PhoneActions implements Actions {
     // ---- 4.3 #53 «ارسم»: live strokes over the TV's screen (PhoneDraw decides and holds them, MessageActivity draws them)
 
     @Override public Result draw(List<?> strokes, boolean clear) {
+        if (sa.urtv.home.GuestsNow.on(app)) return Result.fail("message_off");
         boolean ours = Foreground.current() != null;
         PhoneDraw.Verdict v = PhoneDraw.TV.decide(sa.urtv.home.MessageActivity.on(app), sa.urtv.home.MessageActivity.overApps(app), ours, android.os.SystemClock.elapsedRealtime());
         if (v != PhoneDraw.Verdict.SHOW) return Result.fail(PhoneDraw.code(v));

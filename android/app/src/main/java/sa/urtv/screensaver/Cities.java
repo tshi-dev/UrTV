@@ -1226,9 +1226,6 @@ final class Cities {
         new Region("جزيرة نورفولك", "NF", 3, unpack("NF", new String[] {
             "كينغستون|-29.0546|167.9663|Pacific/Norfolk|Kingston"
         })),
-        new Region("جزيرة كريسماس", "CX", 3, unpack("CX", new String[] {
-            "فلاينغ فيش كوف|-10.4217|105.6791|Indian/Christmas|Flying Fish Cove"
-        })),
         new Region("الفاتيكان", "VA", 3, unpack("VA", new String[] {
             "مدينة الفاتيكان|41.9027|12.4541|Europe/Vatican|Vatican City"
         })),

@@ -409,7 +409,7 @@ final class Prefs {
         {"shows", "جديد المسلسلات"}, {"prayers", "مواقيت الصلاة اليوم"}, {"forecast", "طقس الأيام القادمة"}, {"hourly", "طقس الساعات القادمة"}, {"prayerrow", "الصلوات في صف"}, {"nextprayer", "الصلاة القادمة"},
         {"matches", "مباريات فرقك القادمة"}, {"nextmatch", "مباراة فريقك القادمة"}, {"matchday", "مباراة اليوم"}, {"livenow", "مباشر الآن"}, {"minitable", "جدول الترتيب"}, {"nextmatches", "مباراة كل فريق القادمة"}, {"yesterday", "نتائج أمس"}, {"weekend", "نهاية الأسبوع"}, {"cuppath", "طريق الكأس"}, {"formula", "فورمولا ١"}, {"national", "المنتخب السعودي"}, {"verse", "آية أو حديث اليوم"}, {"hadith", "حديث اليوم"}, {"wisdom", "حكمة اليوم"},
         {"adhkar", "أذكار الصباح والمساء"}, {"stocks", "الأسهم"}, {"tasks", "المهام"}, {"year", "السنة"},
-        {"smart", "البطاقة الذكية"}, {"today", "يومك"}, {"album", "ألبوم صوري"}, {"countdown", "العدّ التنازلي"}, {"fasting", "الصيام"},
+        {"smart", "البطاقة الذكية"}, {"today", "يومك"}, {"album", "ألبوم صوري"}, {"countdown", "العدّ التنازلي"}, {"khatma", "ختمة البيت"}, {"fasting", "الصيام"},
         {"none", "ولا شي"},
     };
 
@@ -467,7 +467,8 @@ final class Prefs {
         {"smart", "تختار لك البطاقة المناسبة للوقت"},
         {"album", "صورك واحدة بعد الأخرى بتلاشٍ ناعم، وتاريخ الصورة تحتها"},
         {"today", "الصلاة القادمة ووقتها، والمباراة القادمة لفرقك، وأول مهمة مفتوحة، والمناسبة القادمة وكم يوم باقي"},
-        {"countdown", "كم يوم باقي على تاريخك أنت، ثم أقرب المناسبات: رمضان والعيدين والحج واليوم الوطني"},
+        {"countdown", "كم يوم باقي على الراتب وحساب المواطن وإجازات المدارس وتاريخك أنت، ثم أقرب المناسبات"},
+        {"khatma", "كم جزء انقرأ من الثلاثين، ومن عنده أي جزء الحين"},
         {"fasting", "الصوم الجاي: الاثنين والخميس والأيام البيض وعرفة وعاشوراء، وفي رمضان كم باقي على الإفطار والإمساك"},
         {"none", "بدون بطاقة"},
     };
@@ -702,6 +703,9 @@ final class Prefs {
     static final String SCHOOL_LABEL = "إجازات المدارس";
     String countdownName() { return sp.getString("cdName", ""); }
     void setCountdown(String date, String name) { sp.edit().putString("cd", date).putString("cdName", name).apply(); }
+    /** 4.5 what the card counts to beside that date: salary (or salary-25), citizen, school (CountdownText.more); sent as #cdmore= */
+    String countdownMore() { String v = CountdownText.more(sp.getString("cdMore", "")); return v == null ? "" : v; }
+    void setCountdownMore(String v) { sp.edit().putString("cdMore", v).apply(); }
 
     /** the value in use on this TV: "30s" saved on a TV under 2 GB (or moved from one) is 1 minute here (PhotoInterval.read) */
     String photoMinutes() { return PhotoInterval.read(sp.getString("photoMinutes", PhotoInterval.DEFAULT), ramMb(ctx)); }
@@ -837,6 +841,16 @@ final class Prefs {
     void setMatchesToday(boolean v) { sp.edit().putBoolean("matchesToday", v).apply(); }
     int adhanLead() { return sp.getInt("adhanLead", 10) == 15 ? 15 : 10; }
     void setAdhanLead(int v) { sp.edit().putInt("adhanLead", v == 15 ? 15 : 10).apply(); }
+
+    /** 4.5 «رمضان في البيت» (IftarSetting): the iftar's countdown before Maghrib in Ramadan (off), its cannon (off), the one before the imsak (off), and the mosque's taraweeh time ("" after Isha) */
+    int iftarLead() { return IftarSetting.kept(sp.getInt("iftarLead", IftarSetting.LEAD), IftarSetting.LEADS, IftarSetting.LEAD); }
+    void setIftarLead(int v) { sp.edit().putInt("iftarLead", v).apply(); }
+    boolean iftarCannon() { return sp.getBoolean("iftarCannon", false); }
+    void setIftarCannon(boolean v) { sp.edit().putBoolean("iftarCannon", v).apply(); }
+    int suhoorLead() { return IftarSetting.kept(sp.getInt("suhoorLead", 0), IftarSetting.SUHOORS, 0); }
+    void setSuhoorLead(int v) { sp.edit().putInt("suhoorLead", v).apply(); }
+    String taraweehAt() { String v = IftarSetting.taraweeh(sp.getString("taraweehAt", "")); return v == null ? "" : v; }
+    void setTaraweehAt(String v) { sp.edit().putString("taraweehAt", v).apply(); }
 
     /** From PR #28, each off by default and sent to the page only when on: the sunrise after Fajr in the bottom-right panel (#sunrise=1),
      *  the bar of the time between two prayers under it (#prayerbar=1), and the humidity and wind at the top left (#wxmore=1). */
@@ -1056,8 +1070,9 @@ final class Prefs {
      * cards never show it.
      */
     String screenUrl(Context c, boolean start) {
-        String url = dashboardUrl(c) + CleanMask.fragment(CleanMask.state(c))   // «الوضع البسيط»: the page shows the photo and the clock only
+        String url = PagePush.screen(dashboardUrl(c) + CleanMask.fragment(CleanMask.state(c)))   // «الوضع البسيط»: the page shows the photo and the clock only
             + ((kickoff() || duaAdhan()) && NowPlayingBridge.kidsOn(c) ? "&kids=1" : "");   // 4.4 kids mode: no kick-off notice over the screensaver
+        if (GuestsMask.on(c)) return GuestsRule.strip(url);   // 4.5 «وضع الضيوف»: the same page, with nothing of the family in its address, and no note for the owner
         if (!cityNoteDue()) return url;
         if (start) sp.edit().putInt("cityNoteShown", sp.getInt("cityNoteShown", 0) + 1).apply();
         return url + "&citynote=1";
@@ -1141,6 +1156,7 @@ final class Prefs {
             + rowsPart()   // 4.4 «صفوف تحت المفضلة»: only when it is not the look's own default, so the page's address is as before
             + (saverAyah() ? "" : "&ayah=0") + "&design=" + design() + "&bar=" + bar() + "&barat=" + barAt() + "&wx=" + wxAt()
             + "&adhanbar=" + (adhanBar() ? "1" : "0") + (adhanLead() == 15 ? "&adhanlead=15" : "")
+            + IftarSetting.fragment(cityChosen(), iftarLead(), iftarCannon(), suhoorLead(), taraweehAt())   // 4.5 «رمضان في البيت»
             + "&yearstrip=" + (yearStrip() ? "1" : "0")
             + ("off".equals(nightLine()) ? "" : "&nline=" + nightLine()) + (duaAdhan() ? "&duaadhan=1" : "") + (matchBig() ? "&mbig=1" : "")   // 4.4: each only when it is on
             + ("off".equals(goldCard()) ? "" : "&gold=" + goldCard() + "&goldcc=" + Uri.encode(cityCountry()))   // the gram in the city's own currency
@@ -1151,6 +1167,7 @@ final class Prefs {
             + PrayerMethod.fragment(prayerMethod(), cityCountry(), cityTz()) + PrayerMethod.asrFragment(asr(), prayerMethod())
             + HijriOffset.fragment(hijriOffset())
             + (hijriShown() ? "" : "&nohijri=1")
+            + EidMask.fragment(ctx)   // 4.5 «تهنئة العيد»: off, or the day they said the Eid is (the home's own; nothing is added when there is neither)
             + "&national=" + national()
             + "&markets=" + join(markets(), ",")
             + "&mkstyle=" + mkStyle()
@@ -1163,8 +1180,12 @@ final class Prefs {
             + "&slot=" + slot()
             + "&cd=" + countdownDate()
             + "&cdname=" + Uri.encode(countdownName())
+            + (countdownMore().isEmpty() ? "" : "&cdmore=" + countdownMore())   // only when chosen: the link is what it was otherwise
             + openTasksParam() + remindersParam()
+            + KhatmaStore.fragment(ctx)   // 4.5 «ختمة البيت»
             + (wallDim() > 0 ? "&walldim=" + wallDim() : "")
+            + (photoPlace() ? "&place=1" : "")   // 4.5 «مكان الصورة»
+            + (fridayKahf() ? "&kahf=1" : "")   // 4.5 «تذكير سورة الكهف»
             + ownParam()
             + packsParam();
     }
@@ -1522,6 +1543,13 @@ final class Prefs {
     /** «نص أوضح»: the grey words and numbers of the home and the screensaver in the look's full text colour (off by default) */
     boolean clearText() { return sp.getBoolean("clearText", false); }
     void setClearText(boolean v) { sp.edit().putBoolean("clearText", v).apply(); }
+
+    /** 4.5 «مكان الصورة»: where the screensaver's photo was taken, in one small line, when its list has it (photos/index.json, or its own title); off by default */
+    boolean photoPlace() { return sp.getBoolean("photoPlace", false); }
+    /** 4.5 «تذكير سورة الكهف»: on a Friday, one quiet line in the adhkar card; off by default */
+    boolean fridayKahf() { return sp.getBoolean("fridayKahf", false); }
+    void setFridayKahf(boolean v) { sp.edit().putBoolean("fridayKahf", v).apply(); }
+    void setPhotoPlace(boolean v) { sp.edit().putBoolean("photoPlace", v).apply(); }
 
     /** «توهّج لون التطبيق»: off (the default, for new installs and old ones alike), light or on */
     String glowMode() { String v = sp.getString("glowMode", "off"); return "on".equals(v) || "light".equals(v) ? v : "off"; }

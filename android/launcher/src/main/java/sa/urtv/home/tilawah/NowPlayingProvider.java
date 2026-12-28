@@ -18,6 +18,7 @@ import android.os.Bundle;
  * And ".../adhan_on": one row (on 1 or 0), the adhan's switch, which the screensaver's settings show on their «الأذان» button. Nothing here
  * changes it: that button opens the adhan's page through the home, behind its family lock.
  * 4.4: ".../ads", one row (takka, zadhm, playing): where the two ads may stand and whether they may move (docs/ADS.md).
+ * 4.5: ".../guests", one row (guests 1 or 0), «وضع الضيوف»: on or off, never its Wi-Fi.
  * 4.4: ".../kids", one row (on 1 or 0), kids mode, which the screensaver's page reads (no kick-off notice over it then); and
  * call("kickoff_whistle"), the whistle once for «جرّب التنبيه» (never over the adhan).
  */
@@ -63,13 +64,23 @@ public class NowPlayingProvider extends ContentProvider {
                     sa.urtv.home.SimpleNow.prayer(getContext()) ? 1 : 0});   // the saver's page keeps its next-prayer line when the home does
             return a;
         }
+        if (uri != null && "guests".equals(uri.getLastPathSegment())) {   // 4.5 «وضع الضيوف» (read only): the screensaver then hides what is the family's (its GuestsMask)
+            MatrixCursor a = new MatrixCursor(new String[]{"guests"});
+            a.addRow(new Object[]{sa.urtv.home.GuestsNow.on(getContext()) ? 1 : 0});
+            return a;
+        }
+        if (uri != null && "eid".equals(uri.getLastPathSegment())) {   // 4.5 «العيد» (read only): off, an Eid that was turned off, the day they said it is; the screensaver's copy is its EidMask
+            MatrixCursor a = new MatrixCursor(new String[]{"eid"});
+            a.addRow(new Object[]{sa.urtv.home.EidNow.words(getContext())});
+            return a;
+        }
         if (uri != null && "adhan_prayers".equals(uri.getLastPathSegment())) {
             // 4.4 beta 4 (the screensaver's settings row «الأذان لكل صلاة» and its page's bar): per prayer, the four states (PrayerScreen) as five digits in the prayers' order, and the hidden mask
             Prefs pr = new Prefs(getContext());
             StringBuilder st = new StringBuilder();
             for (int p : PrayerScreen.IDS) st.append(pr.prayerState(p));
-            MatrixCursor a = new MatrixCursor(new String[]{"states", "hide"});
-            a.addRow(new Object[]{st.toString(), pr.hideMask()});
+            MatrixCursor a = new MatrixCursor(new String[]{"states", "hide", "iftar_off"});   // 4.5: and the evening whose iftar countdown was closed on the home
+            a.addRow(new Object[]{st.toString(), pr.hideMask(), sa.urtv.home.IftarClosed.get(getContext())});
             return a;
         }
         if (uri != null && "adhan_voice".equals(uri.getLastPathSegment())) {
@@ -103,6 +114,11 @@ public class NowPlayingProvider extends ContentProvider {
         if ("stop_adhan".equals(method) && getContext() != null
                 && getContext().checkCallingPermission("sa.urtv.home.READ_NOW_PLAYING") == PackageManager.PERMISSION_GRANTED) {
             if (MusicService.adhanLive()) MusicService.stopAdhan(getContext());
+        }
+        if ("iftar_closed".equals(method) && getContext() != null   // 4.5 «رمضان في البيت»: Back on the screensaver's countdown (same key only): the home does not bring it again that evening
+                && getContext().checkCallingPermission("sa.urtv.home.READ_NOW_PLAYING") == PackageManager.PERMISSION_GRANTED) {
+            sa.urtv.home.IftarClosed.set(getContext(), arg);
+            return new Bundle();
         }
         // 4.4 «جرّب التنبيه» in the screensaver's settings (same key only): the kick-off whistle once, never over the adhan
         if ("kickoff_whistle".equals(method) && getContext() != null

@@ -777,6 +777,9 @@ public class SettingsActivity extends Activity {
                 else if (prefs.adhanLead() == 10) prefs.setAdhanLead(15);
                 else prefs.setAdhanBar(false);
                 render(); } });
+        // 4.5 «رمضان في البيت»: the home's own page (the countdown, the cannon, the taraweeh's time), which draws the screen itself
+        row("رمضان في البيت", iftarSaid(), R.drawable.ic_eye,
+            new Runnable() { public void run() { openHomePage("RamadanActivity"); } });
         // 4.4 (issue #68): the dua's card for a few minutes after the adhan, on the screensaver and the home
         row("دعاء الوسيلة", prefs.duaAdhan() ? "مفعّل، بطاقة هادية بعد الأذان" : "متوقف", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setDuaAdhan(!prefs.duaAdhan()); render(); } });
@@ -817,6 +820,11 @@ public class SettingsActivity extends Activity {
         // shown by default as always; OK hides it (and shows it again)
         row("المناسبة القادمة", prefs.occasion() ? "ظاهرة، كم باقي على رمضان والأعياد" : "مخفية، كم باقي على رمضان والأعياد", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setOccasion(!prefs.occasion()); render(); } });
+        row("تذكير سورة الكهف", prefs.fridayKahf() ? "مفعّل، سطر صغير في بطاقة الأذكار يوم الجمعة" : "متوقف", R.drawable.ic_khatma,
+            new Runnable() { public void run() { prefs.setFridayKahf(!prefs.fridayKahf()); render(); } });
+        // 4.5 «تهنئة العيد»: the home's own page (its switch, the day of the Eid, the greeting as it will be)
+        row("تهنئة العيد", EidMask.on(this) ? "مفعّل، ليلة العيد وأيامه" : "متوقف، ليلة العيد وأيامه", R.drawable.ic_eid,
+            new Runnable() { public void run() { openHomePage("EidActivity"); } });
         // 4.4 «صور ليلية»: dark pictures and soft words from Isha to Fajr, on the home and the screensaver, in place of the dimming (NightPics)
         if (prefs.nightPics()) OwnDark.soon(this, () -> runOnUiThread(() -> { if (!isDestroyed()) render(); }));
         row("صور ليلية", prefs.nightPicsLabel(), R.drawable.ic_eye,
@@ -854,7 +862,7 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() { prefs.setSeconds(!prefs.seconds()); render(); } });
         row("الخانة اليسرى", Prefs.slotLabel(prefs.slot()), R.drawable.ic_eye,
             new Runnable() { public void run() { pickSlot(); } });
-        if ("countdown".equals(prefs.slot()) || !prefs.countdownDate().isEmpty() || "countdown".equals(prefs.panel()) || prefs.homePanels().contains("countdown"))
+        if ("countdown".equals(prefs.slot()) || !prefs.countdownDate().isEmpty() || !prefs.countdownMore().isEmpty() || "countdown".equals(prefs.panel()) || prefs.homePanels().contains("countdown"))
             row("العدّ التنازلي", countdownLabel(), R.drawable.ic_eye,
                 new Runnable() { public void run() { manageCountdown(); } });
 
@@ -1134,7 +1142,7 @@ public class SettingsActivity extends Activity {
         if (Support.on() && !NowPlayingBridge.kidsOn(this)) row("ادعم UrTV", SupportActivity.supporter(this) ? S.n("أنت من الداعمين، شكرًا لك") : S.n("مجاني ويبقى مجاني، ودعمك يفرق"), R.drawable.ic_star,
             new Runnable() { public void run() { startActivity(new android.content.Intent(SettingsActivity.this, SupportActivity.class)); } });
         // two buttons of the first screen that do one thing (SettingsHub.direct): the home's «مركز التحكم», and the report's QR code
-        row("مركز التحكم", "مؤقت النوم والشبكة والصوت وإعدادات التلفزيون", R.drawable.ic_settings,
+        row("مركز التحكم", "وقت المشاهدة والشبكة والصوت وإعدادات التلفزيون", R.drawable.ic_settings,
             new Runnable() { public void run() { openHome("center"); } });
         // the first screen's last button (SettingsHub.SEARCH): type a word, pick the row, land on it in its section
         row("بحث في الإعدادات", "اكتب كلمة، مثل: صوت، لون، مدينة", R.drawable.ic_search, new Runnable() { public void run() { searchSettings(); } });
@@ -1147,6 +1155,15 @@ public class SettingsActivity extends Activity {
         row("مصادر البيانات", "من وين تجي البيانات، وترخيص كل مصدر", R.drawable.ic_report, new Runnable() { public void run() { showSources(); } });
 
         // «الرقابة الأبوية» (docs/UX-REVIEW.md): the home's own page (the PIN, the locked apps, kids mode); it asks for the PIN itself
+        // 4.5 «وضع الضيوف»: the home's own page (its switch, the guests' Wi-Fi); it asks for the PIN itself
+        row("وضع الضيوف", GuestsMask.on(this) ? "مفعّل، وأشياءك مخفية لين يروحون" : "ترحيب لضيوفك، وأشياءك تختفي لين يروحون", R.drawable.ic_guests,
+            new Runnable() { public void run() { openHomePage("GuestsActivity"); } });
+        // 4.5 «ختمة البيت»: the home's own page; the parts and the names are kept here (KhatmaStore), and changed there and from the phones
+        row("ختمة البيت", "ثلاثين جزء يتقاسمها أهل البيت، من التلفزيون ومن الجوال", R.drawable.ic_khatma,
+            new Runnable() { public void run() { openHomePage("KhatmaActivity"); } });
+        // 4.5: behind the family PIN, which «الرقابة الأبوية» asks for before it opens it
+        row("وقت الأطفال كل يوم", "كم يتفرّجون كل يوم، ويمشي وحده", R.drawable.ic_clock,
+            new Runnable() { public void run() { openKidsTime(); } });
         row("الرقابة الأبوية", "رمز يقفل التطبيقات والإعدادات، ووضع الأطفال", R.drawable.ic_lock,
             new Runnable() { public void run() { openParental("الرقابة الأبوية"); } });
         row("تصفية المواقع", "تفعيل أو إيقاف، ويرجع الإعداد القديم تلقائياً", R.drawable.ic_eye,
@@ -1179,6 +1196,8 @@ public class SettingsActivity extends Activity {
         header("التوقيت");
         row("تبديل الصورة كل", PhotoInterval.label(prefs.photoMinutes()), R.drawable.ic_sync,
             new Runnable() { public void run() { pickPhotoMinutes(); } });
+        row("مكان الصورة", prefs.photoPlace() ? "ظاهر أسفل شاشة التوقف إذا كان معروف" : "مخفي", R.drawable.ic_eye,
+            new Runnable() { public void run() { prefs.setPhotoPlace(!prefs.photoPlace()); render(); } });
         row("صور شاشة التوقف", packsLabel(), R.drawable.ic_eye,
             new Runnable() { public void run() { startActivity(new Intent(SettingsActivity.this, PhotoPacksActivity.class)); } });
         // 4.4 beta 4 (the findability review: deleting a photo took ~41 presses, adding one was never said): «صوري والخلفيات» opens with them
@@ -1686,7 +1705,7 @@ public class SettingsActivity extends Activity {
             case "saver": return idleSummary() + S.sep() + Prefs.panelLabel(prefs.panel());
             case "apps": return "المفضلة والمخفية والأزرار";
             case "content": return "الفرق " + arabicNum(prefs.teams().size()) + "، الأسواق " + (prefs.marketsOn() ? arabicNum(prefs.markets().size()) : "مخفية");
-            case "family": return "الرقابة الأبوية والجوالات";
+            case "family": return "البيت والأطفال والجوالات";
             case "lang": return langLabel() + S.sep() + Words.city(prefs.city());
             case "update": return Updater.versionLines(this)[0];
             case "search": return "اكتب كلمة وانتقل إلى الصف";
@@ -2307,7 +2326,7 @@ public class SettingsActivity extends Activity {
             }
             case SettingsHub.CONTENT: return "الفرق " + arabicNum(prefs.teams().size()) + "، الأسواق " + (prefs.marketsOn() ? arabicNum(prefs.markets().size()) : "مخفية");
             case SettingsHub.SAVER: return idleSummary();
-            case SettingsHub.FAMILY: return "الرقابة الأبوية والجوالات";
+            case SettingsHub.FAMILY: return "البيت والأطفال والجوالات";
             case SettingsHub.UPDATE: return Updater.versionLines(this)[0];
             default: return "";
         }
@@ -3303,6 +3322,15 @@ public class SettingsActivity extends Activity {
         }
     }
 
+    /** «وقت الأطفال كل يوم»: the parental page asks for the PIN, then opens it (an older home stays on the parental page, where its row is) */
+    private void openKidsTime() {
+        try {
+            startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.ParentalActivity").putExtra("kids_time", true));
+        } catch (RuntimeException e) {
+            toast("ثبّت تطبيق تلفزيونك أولاً");
+        }
+    }
+
     /** «تفاصيل التطبيقات»: Android's own list of apps, where each app's details and its uninstall are. */
     private void openAppDetails() {
         for (String action : new String[] {android.provider.Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS, android.provider.Settings.ACTION_APPLICATION_SETTINGS}) {
@@ -3514,6 +3542,12 @@ public class SettingsActivity extends Activity {
     private void openClean() { openHomePage("CleanActivity"); }
 
     /** a page of ours that lives in the home (it draws the home in small) */
+    /** «رمضان في البيت» in the list: what it does now */
+    private String iftarSaid() {
+        if (!prefs.cityChosen()) return "اختر مدينتك أول، عشان نعرف وقت المغرب عندك";
+        return prefs.iftarLead() == 0 ? "متوقف" : prefs.iftarLead() <= 10 ? S.t("عدّ كبير آخر %s دقائق قبل المغرب", prefs.iftarLead()) : S.t("عدّ كبير آخر %s دقيقة قبل المغرب", prefs.iftarLead());
+    }
+
     private void openHomePage(String page) {
         try {
             startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home." + page));
@@ -3924,26 +3958,39 @@ public class SettingsActivity extends Activity {
     }
 
     private String countdownLabel() {
-        if (prefs.countdownDate().isEmpty()) return "مو محدد";
-        if (Prefs.SCHOOL.equals(prefs.countdownDate())) return Prefs.SCHOOL_LABEL;
-        String name = prefs.countdownName();
-        return CountdownText.label(prefs.countdownDate(), name);
+        List<String> all = new ArrayList<>();
+        String more = prefs.countdownMore(), date = prefs.countdownDate();
+        if (!date.isEmpty() && !Prefs.SCHOOL.equals(date)) all.add(CountdownText.label(date, prefs.countdownName()));
+        if (CountdownText.salary(more) > 0) all.add("الراتب");
+        if (CountdownText.has(more, "citizen")) all.add("حساب المواطن");
+        if (Prefs.SCHOOL.equals(date) || CountdownText.has(more, "school")) all.add(Prefs.SCHOOL_LABEL);
+        return all.isEmpty() ? "مو محدد" : Prefs.join(all, "، ");
     }
 
-    /** The date is set on the countdown's card in «بطاقاتك» (the home's CountdownActivity) or from the computer (optimize/saver.sh countdown); here it can be cleared. */
+    /** What the card counts to, each on or off, several at once. The own date and another salary day are set on the card itself in «بطاقاتك» (the home's CountdownActivity) or from the computer (optimize/saver.sh countdown). */
     private void manageCountdown() {
-        if (prefs.countdownDate().isEmpty()) {
-            // 4.4: the next school break needs no date from anyone (the official calendar comes with the data); another date, from the computer
-            new Dlg(this).setIcon(R.drawable.ic_clock).setTitle("العدّ التنازلي")
-                .setMessage("ما فيه تاريخ محدد. حط تاريخك في بطاقة العدّ التنازلي من بطاقاتك، أو اختر إجازات المدارس لأقرب إجازة.")
-                .setPositiveButton(Prefs.SCHOOL_LABEL, (d, w) -> { prefs.setCountdown(Prefs.SCHOOL, ""); render(); })
-                .setNegativeButton("إلغاء", null).show();
-            return;
-        }
-        new Dlg(this).setIcon(R.drawable.ic_clock).setTitle("العدّ التنازلي")
-            .setMessage(countdownLabel())
-            .setPositiveButton("مسح", (d, w) -> { prefs.setCountdown("", ""); render(); })
-            .setNegativeButton("إلغاء", null).show();
+        final String more = prefs.countdownMore(), date = prefs.countdownDate();
+        final boolean own = !date.isEmpty() && !Prefs.SCHOOL.equals(date);
+        final int day = CountdownText.salary(more) > 0 ? CountdownText.salary(more) : CountdownText.SALARY;
+        String[] labels = new String[own ? 4 : 3];
+        labels[0] = String.format(java.util.Locale.ROOT, "الراتب (يوم %s)", CountdownText.digits(String.valueOf(day)));
+        labels[1] = String.format(java.util.Locale.ROOT, "حساب المواطن (يوم %s)", CountdownText.digits(String.valueOf(CountdownText.CITIZEN)));
+        labels[2] = Prefs.SCHOOL_LABEL;
+        if (own) labels[3] = CountdownText.label(date, prefs.countdownName());
+        final boolean[] on = {CountdownText.salary(more) > 0, CountdownText.has(more, "citizen"), Prefs.SCHOOL.equals(date) || CountdownText.has(more, "school"), true};
+        new Dlg(this).multi(() -> {
+                boolean kept = Prefs.SCHOOL.equals(date) && on[2];   // cd=school from before stays what it is
+                if (own ? !on[3] : !date.isEmpty() && !kept) prefs.setCountdown("", "");
+                List<String> v = new ArrayList<>();
+                if (on[0]) v.add("salary-" + day);
+                if (on[1]) v.add("citizen");
+                if (on[2] && !kept) v.add("school");
+                prefs.setCountdownMore(CountdownText.more(Prefs.join(v, ",")));
+                render();
+            })
+            .setTitle("العدّ التنازلي")
+            .setMultiChoiceItems(labels, own ? on : java.util.Arrays.copyOf(on, 3), (d, i, checked) -> on[i] = checked)
+            .show();
     }
 
     /** «اللغة» as its row and button say it: the language in use, in its own words; with Arabic, English beside it to be found */
