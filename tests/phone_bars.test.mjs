@@ -1,4 +1,4 @@
-// R-1250 to R-1252: a phone page fills the screen. Safari paints its bars (and what shows when a page is pulled) with theme-color, html's and body's background colour: every state of the
+// R-1305 to R-1307: a phone page fills the screen. Safari paints its bars (and what shows when a page is pulled) with theme-color, html's and body's background colour: every state of the
 // two games' phone pages (assets/quiz/play.html, game.html), the home's phone pages and the two small pages of QuizServer must have ONE colour there, and the page's own first and last row of
 // pixels must be it. The full and the simple look, a light and a dark phone, 320x568, 390x844, 430x932 and 844x390, the safe areas of an iPhone, and a browser without CSS variables.
 //   node tests/phone_bars.test.mjs            SHOTS=<folder> writes the pictures and bars.json (what each page tells the browser), SIZE=390x701 one other size, PAGE_LANG=en the page in English; PAGES=<another checkout> looks at its pages (no safe areas, nothing fails: the pictures from before)

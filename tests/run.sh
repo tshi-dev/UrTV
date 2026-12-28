@@ -586,7 +586,7 @@ node tests/i18n_phone_test.mjs   # phone/index.en.html in a browser: left to rig
 # «الألعاب» (docs/QUIZ.md, docs/GAMES-KIT.md, docs/GAMES-DATA.md): each game's session adds its own test right under this block's last line
 python3 tests/quiz_test.py   # «الأسرع»: the room, the picking, the server and the bank on a plain JVM, and the TV side's pins
 node tests/quiz_phone.test.mjs   # «الأسرع»: the phone page at 360 px in a browser
-node tests/phone_bars.test.mjs   # R-1250: every phone page is one colour with the phone's own bars, in every state
+node tests/phone_bars.test.mjs   # R-1305: every phone page is one colour with the phone's own bars, in every state
 node tests/home_phone_page.test.mjs   # «أرقام البيت» on the phone pages: the known people, a new person, a guest
 node tests/quiz_e2e.test.mjs   # «الأسرع»: two phones against the real room and server on the loopback
 node tests/quiz_crowd.test.mjs   # «الأسرع» with twelve real browsers at once, five of them from outside when the website's relay is beside this repo

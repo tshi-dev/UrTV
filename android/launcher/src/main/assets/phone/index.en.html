@@ -339,7 +339,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 	function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; }
 	try { sess = sessionStorage.getItem('urtv'); } catch (e) { sess = null; }
 
-	/* R-1252: the phone's own bars take the page's ground, in every look */
+	/* R-1307: the phone's own bars take the page's ground, in every look */
 	function bars() { document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).backgroundColor; }
 	function theme(t) {
 		if (t) document.documentElement.setAttribute('data-theme', t);
