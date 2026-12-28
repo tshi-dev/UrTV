@@ -47,6 +47,9 @@ final class Asleep {
         return l <= 0 || l > MOST + AGAIN ? 0 : l;
     }
 
+    /** …for the veil (AsleepVeil, the same file in both apps) */
+    static long dark(Context c) { return left(c); }
+
     static boolean on(Context c) { return left(c) > 0; }
 
     /** the home's own word, when the switch is pressed (ConfigProvider «asleep_mask») */

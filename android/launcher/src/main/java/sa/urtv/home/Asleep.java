@@ -35,6 +35,9 @@ final class Asleep {
 
     static boolean on(Context c) { return left(c) > 0; }
 
+    /** …for the veil: a light start (LightStart) draws nothing of ours over the home */
+    static long dark(Context c) { return LightStart.on() ? 0 : left(c); }
+
     /** the moment it ends, on the clock of now */
     static long until(Context c) { return System.currentTimeMillis() + left(c); }
 

@@ -59,8 +59,8 @@ final class AsleepVeil extends View implements Application.ActivityLifecycleCall
         MAIN.removeCallbacks(END);
         if (PAGES.isEmpty() && OTHERS.isEmpty()) return;   // nothing of ours is on the screen: nothing runs
         long left = 0;
-        for (Activity a : PAGES) { left = Asleep.left(a); put((ViewGroup) a.getWindow().getDecorView(), left > 0); }
-        for (ViewGroup v : OTHERS) { left = Asleep.left(v.getContext()); put(v, left > 0); }
+        for (Activity a : PAGES) { left = Asleep.dark(a); put((ViewGroup) a.getWindow().getDecorView(), left > 0); }
+        for (ViewGroup v : OTHERS) { left = Asleep.dark(v.getContext()); put(v, left > 0); }
         if (left > 0) MAIN.postDelayed(END, left + 50);
     }
 
