@@ -167,7 +167,17 @@ off. The stock launcher stays off (the owner's decision: speed); our accessibili
 How: `type_service.xml` declares `canRequestFilterKeyEvents` (the right to ask); `TypeService` sets `FLAG_REQUEST_FILTER_KEY_EVENTS` with
 `setServiceInfo` only while our home is not resumed and no stock home answers HOME, and clears it when the home comes back. While it is
 set every key passes through `onKeyEvent`, which returns at once for anything but 176/83; the TV's settings open after the key is
-answered (posted), so the TV never waits on us. Log (tag `UrTVType`): `settings key=watch|off|open|pin|failed`, fixed words only.
+answered (posted), so the TV never waits on us. Log (tag `UrTVType`): `settings key=watch|off|open|panel|pin|failed`, fixed words only.
+
+**TCL, Android 14: the key opens TCL's own quick settings** (`SettingsKey.tclPanel`). TCL's settings app has an exported service with no
+permission, `com.tcl.settings.SHOW_WINDOW` in `com.android.tv.settings`; started with `Type=quicksettings` it draws TCL's quick settings (energy
+saving and picture, sound preset, light sensor, Wi-Fi, and the way to all the settings) as a window over whatever is in front. Checked on a TCL
+Smart TV Pro (G08), Android 14, over a playing streaming app: the player stayed the focused app, its sound went on, and the focus came back to it when the
+panel closed. So the film keeps its HDR while the picture is changed, which `android.settings.SETTINGS` (another screen) cannot do (issue #37).
+The key itself arrives as 83 with a streaming app in front, and an accessibility key filter there does get it (checked on the same TV with another app's
+service). Not checked: over HDMI and Live TV, and other TCL models. To look, from the computer, with a film on:
+`am startservice -a com.tcl.settings.SHOW_WINDOW -p com.android.tv.settings --es Type quicksettings`. An older TCL, a TV without the service
+or a refusal: the TV's settings page, as before.
 
 Updating a TV where the service is already on: the enabled list (`enabled_accessibility_services`) names the component only, and Android
 re-reads the service's xml when the package is replaced, so the new capability comes with the update; **no one turns the service on

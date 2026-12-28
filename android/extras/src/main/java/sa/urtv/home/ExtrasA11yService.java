@@ -1283,10 +1283,24 @@ public class ExtrasA11yService extends AccessibilityService {
                 log("settings key=pin");
                 return;
             }
+            if (openTclPanel()) { log("settings key=panel"); return; }
             startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             log("settings key=open");
         } catch (RuntimeException e) {
             log("settings key=failed");
+        }
+    }
+
+    /** TCL's quick settings over the app in front ({@link SettingsKey#tclPanel}); false: not this TV, or it refused, and the TV's settings page opens as before */
+    private boolean openTclPanel() {
+        Intent panel = new Intent(SettingsKey.TCL_PANEL_ACTION).setPackage(SettingsKey.TCL_PANEL_PACKAGE);
+        try {
+            ResolveInfo r = getPackageManager().resolveService(panel, 0);
+            boolean open = r != null && r.serviceInfo != null && r.serviceInfo.exported && r.serviceInfo.permission == null;
+            return SettingsKey.tclPanel(Build.MANUFACTURER, Build.VERSION.SDK_INT, open)
+                && startService(panel.putExtra(SettingsKey.TCL_PANEL_EXTRA, SettingsKey.TCL_PANEL_TYPE)) != null;
+        } catch (RuntimeException e) {
+            return false;
         }
     }
 

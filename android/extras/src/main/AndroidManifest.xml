@@ -18,6 +18,8 @@
         <package android:name="sa.urtv.home" />
         <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.HOME" /></intent>
         <intent><action android:name="android.settings.SETTINGS" /></intent>
+        <!-- TCL's quick settings, what the Settings key opens over an app there (SettingsKey.TCL_PANEL_ACTION) -->
+        <intent><action android:name="com.tcl.settings.SHOW_WINDOW" /></intent>
         <intent><action android:name="android.app.action.TOGGLE_NOTIFICATION_HANDLER_PANEL" /></intent>
         <intent><action android:name="android.intent.action.SEARCH" /></intent>
         <!-- «أزرار الريموت»: the app a remote button was given, opened by its launcher entry -->
