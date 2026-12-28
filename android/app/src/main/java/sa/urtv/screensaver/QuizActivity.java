@@ -417,7 +417,7 @@ public class QuizActivity extends GameActivity {
     private QuizRoom showRoom(int n) {
         showAt = 1000; QuizRoom r = new QuizRoom("0000", () -> showAt, new Random(4)); r.simple(true); String[] who = {S.t("سارة"), S.t("فهد"), S.t("نورة")}, t = new String[3];
         for (int i = 0; i < 3; i++) t[i] = r.join("0000", who[i], i, null).player.token;
-        List<QuizRoom.Q> qs = new ArrayList<>(); qs.add(capital()); r.start(qs); long from = showAt; int[] at = {1400, 3000, 5000}, says = {1, 1, 0};
+        List<QuizRoom.Q> qs = new ArrayList<>(); for (int i = 0; i < 5; i++) qs.add(capital()); r.start(qs); long from = showAt; int[] at = {1400, 3000, 5000}, says = {1, 1, 0};
         for (int i = 0; i < n; i++) { showAt = from + at[i]; r.answer(t[i], 0, says[i]); } r.tick(); return r;
     }
     @Override protected void howtoPose(HowToScript s, HowToScene v) {
@@ -427,8 +427,8 @@ public class QuizActivity extends GameActivity {
     private void showPhones(HowToScript s, HowToScene v) {
         String[] words = new String[4]; for (int i = 0; i < 4; i++) words[i] = capital().opt(i, en);
         turns = null; int b = s.beat; room = show = showRoom(s.step == 0 ? 0 : s.step == 1 ? Math.max(0, b - 1) : 3); screen = Screen.QUESTION;
-        if (s.step == 0) { if (b == 0) showAt = 1000; else { showAt = 3200; v.look(960, 330, 1.22f); } v.answers(HowToScene.BLUE, words, -1, -1); }
-        else if (s.step == 1) { if (b < 2) showAt = 1700 + b * 500; v.look(960, 900, 1.22f); v.answers(HowToScene.BLUE, words, b < 2 ? -1 : 1, b == 1 ? 1 : -1); }
+        if (s.step == 0) { if (b == 0) showAt = 1000; else { showAt = 3200; v.look(960, 557, 1.1f); } v.answers(HowToScene.BLUE, words, -1, -1); }
+        else if (s.step == 1) { if (b < 2) showAt = 1700 + b * 500; v.look(960, 557, 1.1f); v.answers(HowToScene.BLUE, words, b < 2 ? -1 : 1, b == 1 ? 1 : -1); }
         else {
             QuizRoom.Player p = room.ranked().get(0); screen = b == 0 ? Screen.REVEAL : b == 1 ? Screen.BOARD : Screen.END; if (b == 2) room.finish();
             if (b < 2) v.says(HowToScene.GREEN, S.t("صح"), pointsWord(p.lastPoints)); else v.says(HowToScene.NIGHT, S.t("الأول"), pointsWord(p.score));
@@ -441,10 +441,10 @@ public class QuizActivity extends GameActivity {
         QuizRoom r = room; room = show; showAt = showFrom + ms; try { live(); } finally { room = r; }
     }
     private void showRemote(HowToScript s, HowToScene v) {
-        List<QuizRoom.Q> qs = new ArrayList<>(); qs.add(capital()); qs.add(showQ(S.p("كم يوم في الأسبوع؟"), 0, "7", "5", "6", "8")); if (!latin) qs.set(1, digits(qs.get(1)));
+        List<QuizRoom.Q> qs = new ArrayList<>(); qs.add(capital()); qs.add(showQ(S.p("كم يوم في الأسبوع؟"), 0, num(7), num(5), num(6), num(8)));
         QuizTeams g = new QuizTeams(new int[] {2, 2}, new int[] {2, 2}, 4, 2, null, 0, qs, 0, () -> 0); int b = s.beat;
         room = null; screen = Screen.TASK; turns = new GameTurns(this, teamNames(2), cast(2, false), true, g, new GameTurns.Look() { }, () -> { });
-        if (s.step == 0) { if (b == 1) { g.answer(1); g.next(); } v.look(960, 300, 1.12f); v.remote(HowToScene.NONE); }
+        if (s.step == 0) { if (b == 1) { g.answer(1); g.next(); } v.remote(HowToScene.NONE); }
         else if (s.step == 1) { turns.sel = b == 0 ? 0 : 1; if (b >= 2) turns.marked = 1; if (b == 3) g.answer(1); v.remote(b == 0 ? HowToScene.NONE : b == 1 ? HowToScene.NEXT : HowToScene.OK); }
         else { g.answer(1); if (b == 1) { g.next(); g.answer(1); g.next(); g.finish(); screen = Screen.RESULT; } v.remote(HowToScene.NONE); }
         draw();

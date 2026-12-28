@@ -30,7 +30,7 @@ final class HowToScene extends FrameLayout {
 
     HowToScene(GameActivity c, HowToScript script) {
         super(c); a = c; s = script; setLayoutDirection(Dir.layout());
-        window = new Window(); addView(window, a.at(W, H, X, Y)); side = new FrameLayout(c); side.setLayoutDirection(Dir.layout()); side.setClipChildren(false); setClipChildren(false); addView(side, a.at(SIDE_W, H, SIDE_X, Y));
+        window = new Window(); addView(window, a.scene.box(W, H, 1920 - X - W, Y)); side = new FrameLayout(c); side.setLayoutDirection(Dir.layout()); side.setClipChildren(false); setClipChildren(false); addView(side, a.at(SIDE_W, H, SIDE_X, Y));
         side.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS); window.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         for (int i = 0; i < marks.length; i++) { marks[i] = a.boxed(a.num(i + 1), 44, GameLook.WORD); addView(marks[i], a.at(76, 76, X + i * 88, LINE_Y + 6)); }
         line = a.text("", 60, GameLook.WHITE, true); line.setSingleLine(true); line.setGravity(Gravity.CENTER_VERTICAL); line.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE); addView(line, a.at(1728 - 296, 100, X + 296, LINE_Y - 8));
@@ -91,7 +91,7 @@ final class HowToScene extends FrameLayout {
         Remote(int key) { super(a); this.key = key; }
         @Override protected void onDraw(Canvas c) {
             c.scale(a.scale, a.scale); float x = SIDE_W / 2, y = 250, r = 128;
-            p.setColor(GameLook.CARD); c.drawRoundRect(new RectF(x - 158, 0, x + 158, H + 160), 120, 120, p);   // the body goes on under the window's edge
+            p.setColor(GameLook.CARD); c.drawRoundRect(new RectF(x - 158, 0, x + 158, H), 120, 120, p);
             p.setColor(GameLook.STONE); c.drawCircle(x, y, r, p);
             int[] keys = {UP, DOWN, 6, 7}; float[][] to = {{0, -1}, {0, 1}, {-1, 0}, {1, 0}};
             for (int i = 0; i < 4; i++) {

@@ -43,6 +43,8 @@ final class PhoneHowTo {
         return b.append("]}").toString();
     }
     private static void list(StringBuilder b, Words w, String... v) { b.append('['); for (int i = 0; i < v.length; i++) b.append(i > 0 ? "," : "").append(QuizRoom.esc(w.in(v[i]))); b.append(']'); }
+    /** the letters of the little hive, the one that is asked for in the middle */
+    private static final String AR = "سبعمدكفحرخطلنقهوجشزيغصتضذ", EN = "SBAMDKFHRCTLPQGWJIZYEONUV";
     /** the panel's own words, marked in Words.java like the others */
     static final String[] PANEL = {"طريقة اللعب", "كل القواعد", "إغلاق", "الخطوة السابقة", "الخطوة التالية", "رجوع"}, BLOCKS = {"هدف اللعبة", "كيف تلعب", "بالجوالات", "النقاط", "النهاية"};
     static final String[] QUIZ = {"وش عاصمة السعودية؟", "جدة", "الرياض", "الدمام", "أبها", "صح", "سارة", "فهد", "نورة"}, HIVE = {"شجرة يطلع منها التمر", "نخلة", "أنا!", "أنت الأول", "جاوب بصوت عالي", "فزتوا!"};
@@ -51,6 +53,6 @@ final class PhoneHowTo {
     static byte[] file(byte[] js, String id, String ar, String en) {
         if (js == null || HowToScript.lines(id, HowToScript.PHONES) == null) return null;
         String p = new String(js, StandardCharsets.UTF_8); int at = p.indexOf(MARK); if (at < 0) return null;
-        return (p.substring(0, at) + "{\"id\":" + QuizRoom.esc(id) + ",\"ar\":" + ar + ",\"en\":" + en + "}" + p.substring(at + MARK.length())).getBytes(StandardCharsets.UTF_8);
+        return (p.substring(0, at) + "{\"id\":" + QuizRoom.esc(id) + ",\"a\":[\"" + AR + "\",\"" + EN + "\"],\"ar\":" + ar + ",\"en\":" + en + "}" + p.substring(at + MARK.length())).getBytes(StandardCharsets.UTF_8);
     }
 }

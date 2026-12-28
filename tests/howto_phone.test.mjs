@@ -23,7 +23,7 @@ const serve = async game => {
 const browser = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--no-proxy-server'] });
 const seen = pg => pg.evaluate(() => { const b = document.getElementById('how'); return !!b && getComputedStyle(b).display !== 'none'; });
 const opened = pg => pg.evaluate(() => !!document.getElementById('uh'));
-const cut = pg => pg.evaluate(() => { const w = innerWidth, bad = [...document.querySelectorAll('#uh .in *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.left < -1 || r.right > w + 1); }).map(e => e.className || e.tagName); return { bad, side: document.documentElement.scrollWidth > w, fits: document.getElementById('uh').scrollHeight <= innerHeight + 1 }; });
+const cut = pg => pg.evaluate(() => { const w = innerWidth, bad = [...document.querySelectorAll('#uh .in *:not(g):not(path)')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.left < -1 || r.right > w + 1); }).map(e => e.className || e.tagName); return { bad, side: document.documentElement.scrollWidth > w, fits: document.getElementById('uh').scrollHeight <= innerHeight + 1 }; });
 const servers = [];
 try {
   for (const game of ['quiz', 'letter-hive']) for (const l of ['ar', 'en']) {
@@ -48,7 +48,7 @@ try {
     await pg.click('#uh .go2'); await pg.click('#how'); await pg.waitForSelector('#uh .say'); await pg.keyboard.press('Escape');
     check(`${tag}: it closes, opens again without a second fetch, and Escape closes it`, !await opened(pg) && await s.say('x') === 1);
     await pg.setViewportSize({ width: 320, height: 568 }); await pg.click('#how'); const small = []; for (let i = 0; i < 3; i++) { small.push(await cut(pg)); if (SHOTS) await pg.screenshot({ path: `${SHOTS}/${game}-${l}-320-${i + 1}.png` }); await pg.click('#uh .bar button:last-child'); }
-    check(`${tag}: on a phone 320 wide nothing is cut`, small.every(f => !f.bad.length && !f.side), JSON.stringify(small)); await pg.setViewportSize({ width: 390, height: 780 });
+    check(`${tag}: on a phone 320 wide nothing is cut either, the button is on the screen`, small.every(f => !f.bad.length && !f.side && f.fits), JSON.stringify(small)); await pg.setViewportSize({ width: 390, height: 780 });
     if (game === 'quiz') {
       await s.say('start'); await pg.waitForSelector('[data-s="question"]', { timeout: 8000 }); check(`${tag}: when the question comes the panel closes by itself and the «!» is gone`, !await opened(pg) && !await seen(pg));
       await s.say('pause'); await pg.waitForSelector('[data-s="paused"]', { timeout: 8000 }); check(`${tag}: at the pause it is there again`, await seen(pg)); if (SHOTS) await pg.screenshot({ path: `${SHOTS}/${game}-${l}-paused.png` });

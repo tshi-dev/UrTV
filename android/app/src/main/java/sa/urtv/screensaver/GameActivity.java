@@ -256,7 +256,7 @@ public abstract class GameActivity extends Activity {
         boolean men = peek(160, GameHowToView.BODY_Y); TextView g = text(gameName(), fitLine(gameName(), 46, 460), GameLook.LAMP, true); g.setGravity(Gravity.END); g.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_END); g.setSingleLine(true);
         root.addView(g, atEnd(470, 70, men ? 460 : 96, 112));
         howtoView = new GameHowToView(this, c); root.addView(howtoView, new FrameLayout.LayoutParams(-1, -1));
-        hints("▲ ▼", S.t("تصفّح"), S.t("رجوع"), S.t("إغلاق"));
+        hints("▲ ▼", S.t("تصفّح"), S.t("رجوع"), script != null ? S.t("الخطوات") : S.t("إغلاق"));
     }
 
     // ---------------------------------------------------------------- the pause card
