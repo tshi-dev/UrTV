@@ -20,17 +20,21 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.Executor;
 
 /**
- * «أشكال جاهزة» as a whole page (the owner approved the picture, 26 Dec 2026): the seven looks in one list by name, the line of the one the focus is on, its picture large
- * beside the list (assets/presets/KEY.jpg) and its photo behind the page (bg-KEY.jpg). Drawn in 1920 x 1080 units, as the picture is. Every row is laid out once, with room
- * for its line: a press only moves rows (translation) and shows (alpha), so nothing else changes its place. What a look sets is Prefs'; the page only asks and tells (Pick).
+ * «أشكال جاهزة» as a whole page (the owner approved the picture, 26 Dec 2026, and test44/presets/back.png on the 29th): the look of now and the earlier ones on top with their own real pictures (LookKeep), under
+ * them the seven ready looks (assets/presets/KEY.jpg); the line of the one the focus is on, its picture large beside the list and its photo behind the page (bg-KEY.jpg). Drawn in 1920 x 1080 units, as the
+ * picture is. Every row is laid out once, with room for its line: a press only moves rows (translation) and shows (alpha), so nothing else changes its place; the list runs along when it is longer than the
+ * page. What a look sets is Prefs'; the page only asks and tells (Pick).
  */
 final class LooksPage {
     interface Pick { void on(String key); }
 
-    private static final int LIST_W = 560, SIDE = 96, TOP = 206, PIC_W = 1120, PIC_H = 630, PITCH = 96, PAD = 32, FOOT = 54;
+    private static final int LIST_W = 560, SIDE = 96, TOP = 206, PIC_W = 1120, PIC_H = 630, PITCH = 94, PAD = 32, FOOT = 54, HEAD = 64;
+    private static final int NOW = 0, WAS = 1, READY = 2;   // what a row is
 
     private final Activity a;
     private final Prefs prefs;
@@ -40,8 +44,19 @@ final class LooksPage {
     private final boolean calm;     // «الوضع الخفيف»: nothing moves
     private final int block, ink, inkSub;   // the block under the focus and the words on it
     private final Typeface regular, medium;
-    private final int n = Prefs.PRESETS.length;
-    private final View[] rows = new View[n], rest = new View[n], lit = new View[n];
+    /** one row: what it is called, what stands at its far end, its line; {@code key}: the ready look whose photo is behind it (and whose picture stands while it has none of its own); {@code own}: the look itself */
+    private static final class Row {
+        final int kind;
+        final String key, own, name, tag, line;
+        Row(int kind, String key, String own, String name, String tag, String line) { this.kind = kind; this.key = key; this.own = own; this.name = name; this.tag = tag; this.line = line; }
+    }
+    private final List<Row> all = new ArrayList<>();
+    private int n, ready;           // how many rows; the first of the ready looks
+    private View[] rows, rest, lit;
+    private final View[] says = new View[3];   // the two halves of the line under the picture, for each kind of row
+    private View head;              // «أشكال جاهزة» over the ready ones
+    private int over;               // how far the list has run up
+    private boolean guests;         // their eyes: no picture of the family's own home
     private Dialog dialog;
     private Fade photo, picture;
     private int at = -1, pitch, tall;
@@ -60,18 +75,18 @@ final class LooksPage {
         inkSub = own ? look.onFocusSub : GlassStyle.over((look.base & 0x00FFFFFF) | 0xD9000000, look.text);
     }
 
-    static Dialog open(Activity a, Prefs prefs, GlassStyle.Look look, Executor io, Typeface title, Typeface regular, Typeface medium, Pick pick) {
-        return open(a, prefs, look, io, title, regular, medium, pick, "");
+    static Dialog open(Activity a, Prefs prefs, GlassStyle.Look look, Executor io, Typeface title, Typeface regular, Typeface medium, Pick pick, Pick back) {
+        return open(a, prefs, look, io, title, regular, medium, pick, back, "");
     }
 
-    /** {@code at}: the look the focus begins on; any other word: the one that is on */
-    static Dialog open(Activity a, Prefs prefs, GlassStyle.Look look, Executor io, Typeface title, Typeface regular, Typeface medium, Pick pick, String at) {
+    /** {@code pick} gets a ready look's key, {@code back} an earlier look; {@code at}: the ready look the focus begins on; any other word: the one that is on */
+    static Dialog open(Activity a, Prefs prefs, GlassStyle.Look look, Executor io, Typeface title, Typeface regular, Typeface medium, Pick pick, Pick back, String at) {
         LooksPage p = new LooksPage(a, prefs, look, io, regular, medium);
-        p.show(title, pick, at);
+        p.show(title, pick, back, at);
         return p.dialog;
     }
 
-    private void show(Typeface display, final Pick pick, String on) {
+    private void show(Typeface display, final Pick pick, final Pick back, String on) {
         final Context c = a;
         FrameLayout root = new FrameLayout(c);
         root.setLayoutDirection(Dir.layout());
@@ -97,40 +112,33 @@ final class LooksPage {
         picture.setClipToOutline(true);
         put(root, picture, PIC_W, PIC_H, 1920 - SIDE - PIC_W, TOP);
 
-        LinearLayout hints = new LinearLayout(c);
-        hints.setBaselineAligned(true);
-        TextView ok = text(Words.of("اضغط اختيار ويصير شكل شاشتك"), 30, look.sub, regular), back = text(Words.of("وترجع لشكلك متى ما بغيت"), 30, look.sub, regular);
-        back.setGravity(Dir.end());
-        fit(ok, 30, PIC_W / 2 - 12, 1, 24);
-        fit(back, 30, PIC_W / 2 - 12, 1, 24);
-        float same = Math.min(ok.getTextSize(), back.getTextSize());   // one line of two halves: one size
-        ok.setTextSize(TypedValue.COMPLEX_UNIT_PX, same);
-        back.setTextSize(TypedValue.COMPLEX_UNIT_PX, same);
-        hints.addView(ok, new LinearLayout.LayoutParams(0, -2, 1f));
-        LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(0, -2, 1f);
-        hp.setMarginStart(px(24));
-        hints.addView(back, hp);
+        FrameLayout hints = new FrameLayout(c);
+        says[NOW] = hint("هذا شكل شاشتك الحين", "اختر غيره من القائمة");
+        says[WAS] = hint("اضغط اختيار ويرجع مثل ما كان", "وشكلك الحين ينحفظ مكانه");
+        says[READY] = hint("اضغط اختيار ويصير شكل شاشتك", "وترجع لشكلك متى ما بغيت");
+        for (View v : says) { v.setAlpha(0f); hints.addView(v, new FrameLayout.LayoutParams(-1, -2)); }
         put(root, hints, PIC_W, -2, 1920 - SIDE - PIC_W, TOP + PIC_H + 28);
 
+        fill();
         FrameLayout list = new FrameLayout(c);
         list.setClipChildren(false);
-        final String now = prefs.preset();
         LinearLayout[] full = new LinearLayout[n];
-        for (int i = 0; i < n; i++) { full[i] = full(i, Prefs.PRESETS[i].equals(now)); full[i].measure(View.MeasureSpec.makeMeasureSpec(px(LIST_W), View.MeasureSpec.EXACTLY), 0); tall = Math.max(tall, full[i].getMeasuredHeight()); }
-        pitch = Math.min(px(PITCH), (px(1080 - FOOT - TOP) - tall) / (n - 1));   // large letters: the rows closer, all seven still whole on the page
+        for (int i = 0; i < n; i++) { full[i] = full(all.get(i)); full[i].measure(View.MeasureSpec.makeMeasureSpec(px(LIST_W), View.MeasureSpec.EXACTLY), 0); tall = Math.max(tall, full[i].getMeasuredHeight()); }
+        pitch = px(PITCH);
         for (int i = 0; i < n; i++) {
             final int row = i;
+            final Row it = all.get(i);
             FrameLayout r = new FrameLayout(c);
             rows[i] = r;
-            rest[i] = quiet(i, Prefs.PRESETS[i].equals(now));
+            rest[i] = quiet(it);
             lit[i] = full[i];
-            r.addView(rest[i], new FrameLayout.LayoutParams(-1, px(PITCH)));
+            r.addView(rest[i], new FrameLayout.LayoutParams(-1, pitch));
             r.addView(full[i], new FrameLayout.LayoutParams(-1, tall));
             r.setFocusable(true);
-            r.setContentDescription(says(i, Prefs.PRESETS[i].equals(now)));
+            r.setContentDescription(Words.of(it.name) + (it.tag.isEmpty() ? "" : S.sep() + Words.of(it.tag)) + ". " + Words.of(it.line));
             if (android.os.Build.VERSION.SDK_INT >= 26) r.setDefaultFocusHighlightEnabled(false);
             r.setOnFocusChangeListener((v, has) -> { if (has) to(row); });
-            r.setOnClickListener(v -> { dialog.dismiss(); pick.on(Prefs.PRESETS[row]); });
+            r.setOnClickListener(v -> { dialog.dismiss(); if (it.kind == READY) pick.on(it.key); else if (it.kind == WAS) back.on(it.own); });
             r.setOnKeyListener((v, code, e) -> {   // the rows lie over each other's room: the list says itself which is next
                 boolean down = code == KeyEvent.KEYCODE_DPAD_DOWN, up = code == KeyEvent.KEYCODE_DPAD_UP;
                 if (!down && !up) return code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT;
@@ -140,6 +148,12 @@ final class LooksPage {
             });
             list.addView(r, new FrameLayout.LayoutParams(-1, tall));
         }
+        TextView over = text("أشكال جاهزة", 28, look.sub, regular);
+        over.setPadding(px(PAD), 0, px(PAD), 0);
+        over.setGravity(Dir.start() | Gravity.BOTTOM);
+        if (android.os.Build.VERSION.SDK_INT >= 28) over.setAccessibilityHeading(true);
+        head = over;
+        list.addView(over, new FrameLayout.LayoutParams(-1, px(HEAD)));
         put(root, list, LIST_W, 1080 - TOP, SIDE, TOP);
 
         dialog = FocusGuard.dialog(new Dialog(a, android.R.style.Theme_DeviceDefault_NoActionBar_Fullscreen));
@@ -150,13 +164,56 @@ final class LooksPage {
         w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         if (calm) w.setWindowAnimations(0);
         dialog.setOnDismissListener(d -> { asked = -1; photo.release(); picture.release(); });
-        int want = java.util.Arrays.asList(Prefs.PRESETS).indexOf(on), first = want >= 0 ? want : Math.max(0, java.util.Arrays.asList(Prefs.PRESETS).indexOf(now));
-        photo.put(read(a, "presets/bg-" + Prefs.PRESETS[first] + ".jpg"), false);   // the small photo now: the page never opens on a plain colour
+        int want = java.util.Arrays.asList(Prefs.PRESETS).indexOf(on), first = want >= 0 ? ready + want : 0;
+        photo.put(read(a, "presets/bg-" + all.get(first).key + ".jpg"), false);   // the small photo now: the page never opens on a plain colour
         to(first);
-        if (android.os.Build.VERSION.SDK_INT >= 26) rows[first].setFocusedByDefault(true);   // the window's own first focus is the look that is on, not the first row
+        if (android.os.Build.VERSION.SDK_INT >= 26) rows[first].setFocusedByDefault(true);   // the window's own first focus is the look that is on, whatever Android would take
         rows[first].requestFocus();
         dialog.setOnShowListener(d -> rows[first].requestFocus());   // Android 8 and 9, and one opened by touch: once more when it stands
         dialog.show();
+        if (!guests) new Thread(() -> {   // the home kept its picture as the settings came over it: it may be here only now
+            try { LookKeep.pictures(a.getApplicationContext(), prefs); } catch (RuntimeException e) { return; }
+            a.runOnUiThread(() -> { if (asked == 0 && at == 0) pictures(0, false); });
+        }, "looks-pictures").start();
+    }
+
+    /** the rows: the look of now, the earlier ones there are (never an empty place), the ready ones */
+    private void fill() {
+        guests = GuestsMask.on(a);
+        long time = System.currentTimeMillis();
+        java.util.TimeZone zone = java.util.TimeZone.getDefault();
+        List<LookHistory.Was> was = LookKeep.shown(prefs, time);
+        String now = LookKeep.now(prefs);
+        all.add(new Row(NOW, LookKeep.preset(now), now, "شكلك الحين", "الحالي", LookKeep.about(now)));
+        for (int i = 0; i < was.size(); i++) {
+            LookHistory.Was w = was.get(i);
+            String[] when = LookHistory.when(w.left, time, zone);
+            String day = LookHistory.day(w.left, time, zone), ago = when[1].isEmpty() ? when[0] : S.tv(when[0], DigitsText.convert(when[1], DigitsText.isLatin(prefs.digits())));
+            boolean named = i >= LookHistory.STAY;   // after the two last each is called by its day, and says which look it is
+            all.add(new Row(WAS, LookKeep.preset(w.look), w.look, i == 0 ? "شكلك السابق" : i == 1 ? "اللي قبله" : day.isEmpty() ? "شكل أقدم" : day, named ? LookKeep.name(w.look) : ago, LookKeep.about(w.look)));
+        }
+        ready = all.size();
+        for (int i = 0; i < Prefs.PRESETS.length; i++) all.add(new Row(READY, Prefs.PRESETS[i], null, Prefs.PRESET_NAMES[i], "", prefs.presetAbout(Prefs.PRESETS[i])));
+        n = all.size();
+        rows = new View[n]; rest = new View[n]; lit = new View[n];
+    }
+
+    /** the line under the picture: what OK does, and what then */
+    private View hint(String does, String then) {
+        LinearLayout h = new LinearLayout(a);
+        h.setBaselineAligned(true);
+        TextView ok = text(does, 30, look.sub, regular), back = text(then, 30, look.sub, regular);
+        back.setGravity(Dir.end());
+        fit(ok, 30, PIC_W / 2 - 12, 1, 24);
+        fit(back, 30, PIC_W / 2 - 12, 1, 24);
+        float same = Math.min(ok.getTextSize(), back.getTextSize());   // one line of two halves: one size
+        ok.setTextSize(TypedValue.COMPLEX_UNIT_PX, same);
+        back.setTextSize(TypedValue.COMPLEX_UNIT_PX, same);
+        h.addView(ok, new LinearLayout.LayoutParams(0, -2, 1f));
+        LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(0, -2, 1f);
+        hp.setMarginStart(px(24));
+        h.addView(back, hp);
+        return h;
     }
 
     /** the focus on this look: its block and line at once, the rows after it make room, its picture and its photo cross over when they are here */
@@ -164,21 +221,42 @@ final class LooksPage {
         if (i == at) return;
         final boolean first = at < 0;
         at = i;
+        // the list runs up just so far that this row stands whole, with a row before it and one after it in sight
+        int room = px(1080 - FOOT - TOP), above = i == 0 ? 0 : pitch, below = i == n - 1 ? 0 : i == ready - 1 ? px(HEAD) + pitch : pitch, y0 = place(i);
+        if (i == ready && ready > 0) above += px(HEAD);
+        over = Math.max(0, Math.min(Math.max(over, y0 + tall + below - room), y0 - above));
         for (int r = 0; r < n; r++) {
             boolean on = r == i;
             lit[r].setAlpha(on ? 1f : 0f);
             rest[r].setAlpha(on ? 0f : 1f);
             rows[r].setTranslationZ(on ? 1f : 0f);   // over the one that is still moving out of its room (no outline: no shadow)
-            float y = r * pitch + (r > i ? tall - pitch + px(6) : 0);
-            rows[r].animate().cancel();
-            if (first || calm) rows[r].setTranslationY(y);
-            else if (rows[r].getTranslationY() != y) rows[r].animate().translationY(y).setDuration(Motion.MS).setInterpolator(Motion.ease()).start();
+            float y = place(r) + (r > i ? tall - pitch + px(6) : 0) - over;
+            // the last row in sight at either end is faint while there are more behind it; what is behind is not drawn over the title or the foot
+            float more = on ? 1f : y < -px(8) || y + pitch > room + px(8) ? 0f : r > 0 && y < pitch - px(8) && over > 0 || r < n - 1 && y + 2 * pitch > room + px(8) ? 0.4f : 1f;
+            move(rows[r], y, more, first);
         }
-        final String key = Prefs.PRESETS[i];
+        float hy = place(ready) - px(HEAD) + (i < ready ? tall - pitch + px(6) : 0) - over;
+        move(head, hy, hy < -px(8) || hy + px(HEAD) > room ? 0f : 1f, first);
+        for (int v = 0; v < says.length; v++) says[v].setAlpha(v == all.get(i).kind ? 1f : 0f);
+        pictures(i, first);
+    }
+
+    /** where a row stands when no row before it is open and the list has not run */
+    private int place(int r) { return r * pitch + (r >= ready ? px(HEAD) : 0); }
+
+    private void move(View v, float y, float alpha, boolean first) {
+        v.animate().cancel();
+        if (first || calm) { v.setTranslationY(y); v.setAlpha(alpha); }
+        else if (v.getTranslationY() != y || v.getAlpha() != alpha) v.animate().translationY(y).alpha(alpha).setDuration(Motion.MS).setInterpolator(Motion.ease()).start();
+    }
+
+    private void pictures(final int i, final boolean first) {
+        final Row it = all.get(i);
         asked = i;
         io.execute(() -> {
             if (asked != i) return;
-            final Bitmap big = read(a, "presets/" + key + ".jpg"), behind = first ? null : read(a, "presets/bg-" + key + ".jpg");
+            Bitmap mine = it.own == null || guests ? null : LookKeep.load(a, it.own);
+            final Bitmap big = mine != null ? mine : read(a, "presets/" + it.key + ".jpg"), behind = first ? null : read(a, "presets/bg-" + it.key + ".jpg");
             a.runOnUiThread(() -> {
                 if (asked != i) { if (big != null) big.recycle(); if (behind != null) behind.recycle(); return; }
                 picture.put(big, !calm);
@@ -187,16 +265,16 @@ final class LooksPage {
         });
     }
 
-    /** a look at rest: its name, brighter with «الحالي» when it is the one on */
-    private View quiet(int i, boolean now) {
+    /** a row at rest: its name, the one that is on brighter; at the far end when it was left */
+    private View quiet(Row it) {
         LinearLayout r = line();
-        TextView t = text(Prefs.PRESET_NAMES[i], 40, now ? look.text : look.sub, now ? medium : regular);
-        name(r, t, 40, now ? look.sub : 0);
+        boolean on = it.kind == NOW;
+        name(r, text(it.name, 40, on ? look.text : look.sub, on ? medium : regular), 40, it.tag, look.sub);
         return r;
     }
 
-    /** the look the focus is on: the solid block, its name larger, its line under it */
-    private LinearLayout full(int i, boolean now) {
+    /** the row the focus is on: the solid block, its name larger, its line under it */
+    private LinearLayout full(Row it) {
         LinearLayout b = new LinearLayout(a);
         b.setOrientation(LinearLayout.VERTICAL);
         b.setGravity(Gravity.CENTER_VERTICAL);
@@ -206,9 +284,9 @@ final class LooksPage {
         b.setBackground(d);
         LinearLayout top = line();
         top.setPadding(0, 0, 0, 0);
-        name(top, text(Prefs.PRESET_NAMES[i], 47, ink, medium), 47, now ? inkSub : 0);
+        name(top, text(it.name, it.kind == READY ? 47 : 42, ink, medium), it.kind == READY ? 47 : 42, it.tag, inkSub);
         b.addView(top, new LinearLayout.LayoutParams(-1, -2));
-        TextView s = text(prefs.presetAbout(Prefs.PRESETS[i]), 30, inkSub, regular);
+        TextView s = text(it.line, 30, inkSub, regular);
         fit(s, 30, LIST_W - 2 * PAD, 2, 26);
         if (android.os.Build.VERSION.SDK_INT >= 23) s.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_BALANCED);   // two lines of about one length, never one word alone
         b.addView(s, new LinearLayout.LayoutParams(-1, -2));
@@ -222,11 +300,11 @@ final class LooksPage {
         return r;
     }
 
-    private void name(LinearLayout r, TextView t, float size, int nowColor) {
+    private void name(LinearLayout r, TextView t, float size, String end, int endColor) {
         int room = LIST_W - 2 * PAD;
         TextView tag = null;
-        if (nowColor != 0) {
-            tag = text(Words.of("الحالي"), 28, nowColor, medium);
+        if (!end.isEmpty()) {
+            tag = text(end, 28, endColor, regular);
             tag.setSingleLine(true);
             tag.measure(0, 0);
             room -= Math.round(tag.getMeasuredWidth() / k) + 24;
@@ -235,10 +313,6 @@ final class LooksPage {
         fit(t, size, room, 1, 30);
         r.addView(t, new LinearLayout.LayoutParams(0, -2, 1f));
         if (tag != null) r.addView(tag, new LinearLayout.LayoutParams(-2, -2));
-    }
-
-    private String says(int i, boolean now) {
-        return Words.of(Prefs.PRESET_NAMES[i]) + (now ? S.sep() + Words.of("الحالي") : "") + ". " + Words.of(prefs.presetAbout(Prefs.PRESETS[i]));
     }
 
     private TextView text(String s, float size, int color, Typeface face) {

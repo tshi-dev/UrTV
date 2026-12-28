@@ -30,7 +30,7 @@ final class HomeSnapshot {
     static final long MIN_MS = 400, IDLE_MS = 10 * 60 * 1000;   // the picture stays at least this long; an idle home takes a new one this often
     static final float SCALE = 0.5f;
 
-    private static final String DIR = "home_snapshot", FILE = "home.webp", META = "home.key";
+    private static final String DIR = "home_snapshot", FILE = "home.webp", META = "home.key", LOOK = "home.look", WIPED = "wiped";
 
     /** what a picture is good for: the look, the light or dark, the screen size and the language; any change and the picture is not used */
     /** 4.4 «صور ليلية» is on the home now (MainActivity): a picture of the day is not drawn at night, nor the other way */
@@ -67,10 +67,16 @@ final class HomeSnapshot {
         FRESH.forget();
         File[] f = dir(c).listFiles();
         if (f != null) for (File x : f) x.delete();
+        c.getSharedPreferences(DIR, Context.MODE_PRIVATE).edit().putLong(WIPED, System.currentTimeMillis()).apply();   // the screensaver app lets its small ones of before go too (LookKeep.pictures)
     }
 
     static File picture(Context c) { return new File(dir(c), FILE); }
     static long taken(Context c) { File f = picture(c); return f.isFile() && new File(dir(c), META).isFile() ? f.lastModified() : 0L; }
+
+    /** the look the picture is of; "" when nobody can say */
+    static String look(Context c) { try { return new String(java.nio.file.Files.readAllBytes(new File(dir(c), LOOK).toPath()), "UTF-8"); } catch (java.io.IOException | RuntimeException e) { return ""; } }
+    /** when the pictures were last let go because something private was hidden; 0: never */
+    static long wiped(Context c) { return c.getSharedPreferences(DIR, Context.MODE_PRIVATE).getLong(WIPED, 0); }
 
     /** the picture to draw, or null (none, stale, another key, unreadable) */
     static Bitmap load(Context c, int w, int h) {
@@ -86,8 +92,9 @@ final class HomeSnapshot {
         }
     }
 
+    /** 4.4 «شكلك السابق»: {@code look}: the screensaver's name for the look on the picture (ConfigSnapshot.lookId), "" for none; kept beside it, so the picture stands for no other look. */
     /** Takes the picture of the window now (API 26 PixelCopy, off the UI thread's drawing) and keeps it; any failure keeps the old one. */
-    static void capture(Activity a, View root, String state, Runnable done) {
+    static void capture(Activity a, View root, String state, String look, Runnable done) {
         final int w = root.getWidth(), h = root.getHeight();
         if (w <= 0 || h <= 0 || a.isFinishing() || DebugFlags.on(a, "nosnapshot")) return;
         try {
@@ -103,7 +110,7 @@ final class HomeSnapshot {
                     full.recycle();
                     return;
                 }
-                if (r == PixelCopy.SUCCESS) new Thread(() -> { if (save(app, full, key) && !FRESH.kept(state, at, wipes)) clear(app); if (done != null) new Handler(Looper.getMainLooper()).post(done); }, "home-snapshot").start();
+                if (r == PixelCopy.SUCCESS) new Thread(() -> { if (save(app, full, key, look) && !FRESH.kept(state, at, wipes)) clear(app); if (done != null) new Handler(Looper.getMainLooper()).post(done); }, "home-snapshot").start();
                 else { android.util.Log.i("UrTVHome", "snapshot capture failed: PixelCopy result " + r); full.recycle(); }
             }, new Handler(Looper.getMainLooper()));
         } catch (RuntimeException | OutOfMemoryError e) { android.util.Log.i("UrTVHome", "snapshot capture failed: " + e.getClass().getSimpleName()); }
@@ -134,7 +141,7 @@ final class HomeSnapshot {
     }
 
     @SuppressWarnings("deprecation")
-    private static boolean save(Context c, Bitmap b, String key) {
+    private static boolean save(Context c, Bitmap b, String key, String look) {
         try {
             byte[] best = null;
             for (int q = 70; q >= 30; q -= 10) {
@@ -147,7 +154,9 @@ final class HomeSnapshot {
             File tmp = new File(dir(c), FILE + ".tmp");
             try (FileOutputStream out = new FileOutputStream(tmp)) { out.write(best); }
             File img = new File(dir(c), FILE);
-            if (tmp.renameTo(img)) try (FileOutputStream m = new FileOutputStream(new File(dir(c), META))) { m.write(key.getBytes("UTF-8")); android.util.Log.i("UrTVHome", "snapshot capture ok (" + best.length + " bytes)"); return true; }
+            File of = new File(dir(c), LOOK);
+            of.delete();   // first: never the new picture under the old look's name
+            if (tmp.renameTo(img)) try (FileOutputStream m = new FileOutputStream(new File(dir(c), META))) { m.write(key.getBytes("UTF-8")); try (FileOutputStream l = new FileOutputStream(of)) { l.write(look.getBytes("UTF-8")); } android.util.Log.i("UrTVHome", "snapshot capture ok (" + best.length + " bytes)"); return true; }
         } catch (Exception e) { android.util.Log.i("UrTVHome", "snapshot capture failed: " + e.getClass().getSimpleName());
         } finally { b.recycle(); }
         return false;

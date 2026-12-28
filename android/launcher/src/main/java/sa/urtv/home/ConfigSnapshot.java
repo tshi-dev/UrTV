@@ -32,6 +32,8 @@ final class ConfigSnapshot {
     String glassSize = "100", glassRows = "1";
     /** 4.4 beta 2 «محاذاة التطبيقات»: center (the default; an older screensaver says nothing), right or left */
     String appsAlign = "center";
+    /** 4.4 «شكلك السابق»: the screensaver's name for the look this answer is (LookKeep.id), told back with the home's own picture; "" for a home that is not the person's look as it stands (a preview, the simple one, the guests') */
+    String lookId = "";
     /** 4.4 speed 6: what the cards read (HomeCard, SideCards), so one return asks the screensaver once: the first card, every card ("a,b,c"), the layout as it was said, each slot's fit; null: not said */
     private String homePanel, homePanels, layoutSaid, cardFit;
     /** a real answer of the screensaver, not an old copy and not the defaults: only then do the cards follow it (else each falls back to what it kept) */
@@ -137,7 +139,7 @@ final class ConfigSnapshot {
 
     /** the values that are not the constructor's, in another copy */
     private ConfigSnapshot with(ConfigSnapshot c) {
-        c.favBar = favBar; c.tweaks = tweaks; c.pagesDark = pagesDark; c.pillsHidden = pillsHidden; c.matchApp = matchApp; c.cityChosen = cityChosen; c.homeLayout = homeLayout; c.cardsPlace = cardsPlace; c.scenePacks = scenePacks; c.sceneStay = sceneStay; c.sceneByTime = sceneByTime; c.sceneByWeather = sceneByWeather; c.homeBg = homeBg; c.homeClock = homeClock; c.appsStyle = appsStyle; c.glassSize = glassSize; c.glassRows = glassRows; c.appsAlign = appsAlign; c.uiSmooth = uiSmooth; c.homePanel = homePanel; c.homePanels = homePanels; c.layoutSaid = layoutSaid; c.cardFit = cardFit; c.keyApps = keyApps; c.greetingName = greetingName;
+        c.favBar = favBar; c.tweaks = tweaks; c.pagesDark = pagesDark; c.pillsHidden = pillsHidden; c.matchApp = matchApp; c.cityChosen = cityChosen; c.homeLayout = homeLayout; c.cardsPlace = cardsPlace; c.scenePacks = scenePacks; c.sceneStay = sceneStay; c.sceneByTime = sceneByTime; c.sceneByWeather = sceneByWeather; c.homeBg = homeBg; c.homeClock = homeClock; c.appsStyle = appsStyle; c.glassSize = glassSize; c.glassRows = glassRows; c.appsAlign = appsAlign; c.uiSmooth = uiSmooth; c.homePanel = homePanel; c.homePanels = homePanels; c.layoutSaid = layoutSaid; c.cardFit = cardFit; c.keyApps = keyApps; c.greetingName = greetingName;   // lookId is not taken along: every copy made here draws another home
         c.simple = simple; c.still = still; c.weatherLine = weatherLine; c.whole = whole;
         return c;
     }
@@ -339,7 +341,7 @@ final class ConfigSnapshot {
         boolean sceneByTime = false, sceneByWeather = false;
         String homeBg = "photos", homeClock = "plain", appsStyle = "frame", glassSize = "100", glassRows = "1", appsAlign = "center";
         boolean uiSmooth = false;
-        String homePanel = null, homePanels = null, layoutSaid = null, cardFit = null;
+        String homePanel = null, homePanels = null, layoutSaid = null, cardFit = null, lookId = "";
         try (Cursor cur = !HomePage.providerIsOurs(c) ? null : c.getContentResolver().query(URI, null, null, null, null)) {
             if (cur != null && cur.moveToFirst()) {
                 fragment = cur.getString(0);
@@ -411,6 +413,8 @@ final class ConfigSnapshot {
                 if ("scenes".equals(homeLayout)) { homeLayout = "classic"; homeBg = "scenes"; homeClock = "glass"; }   // a 4.3.3 test build's screensaver
                 int fb = cur.getColumnIndex("fav_bar");   // an older screensaver does not say: 5
                 if (fb >= 0 && cur.getString(fb) != null) favBar = cur.getString(fb);
+                int lid = cur.getColumnIndex("look_id");   // 4.4; an older screensaver keeps no earlier looks
+                if (lid >= 0 && cur.getString(lid) != null) lookId = cur.getString(lid);
                 int uc = cur.getColumnIndex("update_channel");   // 4.3.3 hotfix: kept for the UI thread (UpdateChannel.cached), read here off it
                 if (uc >= 0) sa.urtv.home.phone.UpdateChannel.remember(cur.getString(uc));
             }
@@ -440,6 +444,7 @@ final class ConfigSnapshot {
         made.glassSize = glassSize;
         made.glassRows = glassRows;
         made.appsAlign = appsAlign;
+        made.lookId = lookId;
         made.uiSmooth = uiSmooth;
         made.homePanel = homePanel;
         made.homePanels = homePanels;

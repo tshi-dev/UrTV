@@ -28,8 +28,8 @@ public final class GlassProvider extends ContentProvider {
     @Override
     public Cursor query(Uri uri, String[] projection, String selection, String[] args, String sort) {
         if (HOME.equals(uri.getPath())) {   // 4.4 «tvOS»'s settings: when the home's own picture was taken (0: none)
-            MatrixCursor c = new MatrixCursor(new String[] {"stamp"});
-            c.addRow(new Object[] {HomeSnapshot.taken(getContext())});
+            MatrixCursor c = new MatrixCursor(new String[] {"stamp", "look_id", "wiped"});   // 4.4: and which look it is of, and when such pictures were last let go
+            c.addRow(new Object[] {HomeSnapshot.taken(getContext()), HomeSnapshot.look(getContext()), HomeSnapshot.wiped(getContext())});
             return c;
         }
         if (!"/backdrop".equals(uri.getPath())) return null;

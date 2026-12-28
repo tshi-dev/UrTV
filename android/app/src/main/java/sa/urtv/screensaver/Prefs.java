@@ -1880,7 +1880,7 @@ final class Prefs {
             sp.edit().putString("presetBefore", b.append(f).append('=').append(presetField(f)).toString()).apply();
         }
     }
-    private String presetNow() {
+    String presetNow() {
         StringBuilder b = new StringBuilder();
         for (String f : PRESET_FIELDS) b.append(b.length() == 0 ? "" : "\n").append(f).append('=').append(presetField(f));
         return b.toString();
@@ -1933,6 +1933,8 @@ final class Prefs {
         String v = sp.getString("preset", "tv");
         return java.util.Arrays.asList(PRESETS).contains(v) ? v : "tv";
     }
+    /** the settings as they are stored (LookKeep) */
+    SharedPreferences store() { return sp; }
     void setPreset(String key) { setPreset(key, false); }
     /**
      * 4.4 beta 2 (the owner, docs/mockups/full-look 06): a full-design look with the cards fitted into it (noCards false: each card that does not
@@ -1964,7 +1966,7 @@ final class Prefs {
      * R-774: a look is left: what the person changed on it is kept beside it, and comes back when it is chosen again (putMine); a change they took back is not
      * kept. The very look that is on chosen again ({@code next}): the look as it comes, as before. «شكلك المعتاد» keeps its own (presetBefore).
      */
-    private void keepMine(String next) {
+    void keepMine(String next) {
         String at = lookKey(), full = FULL_DESIGN_STYLE.get(preset());
         if ("tv".equals(at)) return;
         keepTheirs();
@@ -1977,7 +1979,9 @@ final class Prefs {
     }
     /** OK on a look: the one that is on keeps all the person changed, and gets its own layout back when that was changed (R-774) */
     void chooseLook(String key, boolean noCards) {
-        if (noCards || !key.equals(lookKey())) { setPreset(key, noCards); return; }
+        // «إسلامي» was «الصلوات» with the prayers alone until 29 Dec 2026: on a TV that has it so, untouched, nothing grows by itself; OK on it does
+        boolean older = "family".equals(key) && "prayerrow".equals(homePanel()) && sp.getString("presetApplied", "").contains("cards=prayerrow\n");
+        if (noCards || older || !key.equals(lookKey())) { setPreset(key, noCards); return; }
         for (String line : sp.getString("presetApplied", "").split("\n")) if (line.startsWith("layout=") && changedFields().contains("layout")) { setLookPart("layout", line.substring(7)); return; }
     }
     /** the cards the person had on that look, which come back with it; null: none kept, or it is the look that is on */
