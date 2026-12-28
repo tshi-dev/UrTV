@@ -407,7 +407,7 @@ public class QuizActivity extends GameActivity {
     private static final int[][] SHOW_PHONES = {{2200, 2200}, {900, 600, 1500, 1500}, {2100, 1800, 2400}}, SHOW_REMOTE = {{2000, 2000}, {800, 800, 1300, 1700}, {2300, 2700}};
     private QuizRoom show; private long showAt;
     @Override protected HowToScript howtoScript() {
-        return turns != null || room == null && remoteOn(chips) ? script(HowToScript.REMOTE, SHOW_REMOTE, 0, 2, 1) : script(HowToScript.PHONES, SHOW_PHONES, 0, 2, 2);
+        return (screen == Screen.SETUP ? remoteOn(chips) : turns != null || room == null && remoteOn(chips)) ? script(HowToScript.REMOTE, SHOW_REMOTE, 0, 2, 1) : script(HowToScript.PHONES, SHOW_PHONES, 0, 2, 2);
     }
     private static QuizRoom.Q showQ(String q, int right, String... o) {
         String[][] by = new String[2][4]; for (int i = 0; i < 4; i++) { String[] h = halves(o[i]); by[0][i] = h[0]; by[1][i] = h[1]; } return new QuizRoom.Q(halves(q), by, right);
