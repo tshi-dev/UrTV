@@ -1282,7 +1282,7 @@ public class MainActivity extends Activity {
         bottomBlock = bottom;
 
         title = text(34, "sans-serif-medium", Color.WHITE);
-        title.setTextSize(TypedValue.COMPLEX_UNIT_PX, bar(FavBar.NAME_PX));   // FavBar: 30 px at 1080p, scaled by the screen's height
+        title.setTextSize(TypedValue.COMPLEX_UNIT_PX, bar(FavBar.NAME_PX * SitSize.words(S.sit())));   // FavBar: 30 px at 1080p, scaled by the screen's height
         title.setShadowLayer(dp(18), 0, 0, 0x66000000);
         title.setSingleLine(true);
         // the favourite's name, and beside it the quiet hint for the first few times (optionsHint): «اضغط مطوّلاً للخيارات»
@@ -5904,7 +5904,7 @@ public class MainActivity extends Activity {
         if (f == null) { if (zoomName != null && zoomName.getAlpha() > 0f) zoomName.animate().alpha(0f).setDuration(FavBar.MS).start(); return; }
         if (zoomName == null) {
             zoomName = text(24, "sans-serif-medium", Color.WHITE);
-            zoomName.setTextSize(TypedValue.COMPLEX_UNIT_PX, bar(FavBar.NAME_PX) * 0.8f);
+            zoomName.setTextSize(TypedValue.COMPLEX_UNIT_PX, bar(FavBar.NAME_PX * SitSize.words(S.sit())) * 0.8f);
             zoomLabel(lightNow);
             zoomName.setSingleLine(true);
             zoomName.setAlpha(0f);
@@ -5922,7 +5922,7 @@ public class MainActivity extends Activity {
         String said = tag instanceof App ? ((App) tag).label : f == allAppsCard ? S.t("كل التطبيقات") : f == settingsCard ? S.t("الإعدادات") : null;
         boolean fixed = nameBox();
         if (said != null && !said.contentEquals(zoomName.getText())) zoomName.setText(said);
-        zoomName.setTextSize(TypedValue.COMPLEX_UNIT_PX, bar(stage() != null ? CouchPlan.NAME * CouchHome.big(getResources().getConfiguration().fontScale) : FavBar.NAME_PX * 0.8f));
+        zoomName.setTextSize(TypedValue.COMPLEX_UNIT_PX, bar(stage() != null ? CouchPlan.NAME * CouchHome.big(getResources().getConfiguration().fontScale) : FavBar.NAME_PX * 0.8f * SitSize.words(S.sit())));
         zoomName.setIncludeFontPadding(stage() == null);
         nameBack();
         if (!fixed) zoomName.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);

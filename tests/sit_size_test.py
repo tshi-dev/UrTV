@@ -64,6 +64,7 @@ check("the cards go one step with it, inside their own three", 'SitSize.NEAR.equ
 check("the games' words grow only for who sits far, inside their own boxes", "GameLetters.grow(root, S.sit());" in read(A / "GameActivity.java") and "if (most <= 1f) return;" in read(A / "GameLetters.java"))
 check("nothing moves while the person is choosing: the settings are made again when the page is left, not at the choice", "a.sitSeen();" in read(A / "ScreenPage.java").split("setOnDismissListener", 1)[1][:200] and "p.setSit(v); a.redraw();" in read(A / "RoomChoices.java"))
 page = read(A / "ScreenPage.java")
+check("the focused app's name is written for the seat too, on every row of the home", read(H / "MainActivity.java").count("SitSize.words(S.sit())") == 3)
 check("R-1254: the largest letters have their room: the names under the pictures, the one line, and a game's word by its ink", "176 + Math.round((letters - 1f) * 47)" in page and "put(room, line, STAGE_W, 62," in page and "whole(v, p.height)) break;" in read(A / "GameLetters.java"))
 check("R-1255: a picture the strip has passed is not drawn over the rows, and is there again when the focus is", "setAlpha(i < off ? 0f : 1f)" in page and "for (View t : tileViews) t.setAlpha(1f);" in page)
 sh, mv, rc, bk = read("optimize/saver.sh"), read("optimize/settings_move.py"), read(A / "SaverReceiver.java"), read(H / "BackupRule.java")
