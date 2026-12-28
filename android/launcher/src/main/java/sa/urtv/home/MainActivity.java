@@ -4270,6 +4270,7 @@ public class MainActivity extends Activity {
                 launchGuarded(ParentalPolicy.SLEEP_ACCESSIBILITY, new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS), "إعدادات التلفزيون");
                 return;
             }
+            if (nudgeIsHeal) healDue = healOnScreen = false;   // #85: the setup below turns it on
             try { guarded(ParentalPolicy.WIDGET_MATCHES, null, S.t("إعداد تلفزيوني"), () -> launch(new Intent(this, sa.urtv.home.setup.SetupActivity.class))); } catch (RuntimeException ignored) { }
         });
         nudgeLater = text(NUDGE_SP, "sans-serif-medium", 0xFFFFFFFF);
@@ -4395,6 +4396,7 @@ public class MainActivity extends Activity {
         if (nudgeIsLost) { if (!lostWorks) { lostSaid(true); updateHomeNudge(false); } return; }   // R-1440 «لاحقاً»: not for this loss again
         if (nudgeIsHome) { homeDue = homeOnScreen = false; homeOffered(true); updateHomeNudge(false); return; }   // R-1018 «لا» (or Back on it)
         if (nudgeIsLite) { liteAnswer(false); return; }   // «مو الحين»: never asked again (Back on it too)
+        if (nudgeIsHeal) { healDue = healOnScreen = false; healSeen(Integer.MAX_VALUE); updateHomeNudge(false); return; }   // #85 «لاحقاً»: the person knows, and wants it so
         if (nudgeIsWhatsNew) { whatsNewAnswered(); return; }   // 4.4 «لاحقاً»: never again for this build; the settings' row stays the way in
         android.content.SharedPreferences sp = getSharedPreferences(NUDGE_PREFS, MODE_PRIVATE);
         if (nudgeIsResume) { sa.urtv.home.tilawah.MusicService.forgetCutOff(this); updateHomeNudge(false); return; }   // «لاحقاً»: the offer is dropped
@@ -4589,6 +4591,43 @@ public class MainActivity extends Activity {
     }
 
     private boolean whatsNewOnScreen;
+
+    // ---- #85: an app this TV needs was turned off by an older setup: said once after an update, on the bar, and «إعداد تلفزيوني» turns it on again. Nothing is turned on by itself:
+    // the person may have turned it off
+    private static final String HEAL_KEY = "heal_seen";   // NUDGE_PREFS: the build it was last looked at for; «لاحقاً»: Integer.MAX_VALUE, never again
+    private static volatile boolean healDue, healChecked;
+    private static final java.util.concurrent.atomic.AtomicBoolean healChecking = new java.util.concurrent.atomic.AtomicBoolean();
+    private boolean nudgeIsHeal, healOnScreen;
+
+    /** once per process, on a thread; nothing to say is remembered for this build */
+    private void checkHeal() {
+        if (healChecked || !healChecking.compareAndSet(false, true)) return;
+        final Context app = getApplicationContext();
+        new Thread(() -> {
+            try {
+                android.content.SharedPreferences np = app.getSharedPreferences(NUDGE_PREFS, MODE_PRIVATE);
+                boolean due = np.getInt(HEAL_KEY, 0) < BuildConfig.VERSION_CODE && sa.urtv.home.setup.SetupHook.neededOff(app);
+                healChecked = true;
+                if (!due) { if (np.getInt(HEAL_KEY, 0) < BuildConfig.VERSION_CODE) np.edit().putInt(HEAL_KEY, BuildConfig.VERSION_CODE).apply(); return; }
+                healDue = true;
+                runOnUiThread(() -> { if (!isDestroyed() && !isFinishing() && resumed) updateHomeNudge(false); });
+            } catch (RuntimeException ignored) {
+            } finally { healChecking.set(false); }
+        }, "heal-check").start();
+    }
+
+    /** the bar's line, when it has nothing else to say; its first showing decides this build */
+    private boolean healAsk(boolean barBusy, boolean kids, boolean quiet) {
+        checkHeal();
+        boolean ask = healDue && !barBusy && !kids && !quiet && !sa.urtv.home.setup.SetupHold.on();
+        if (ask && !healOnScreen) { healOnScreen = true; healSeen(BuildConfig.VERSION_CODE); }
+        return ask;
+    }
+
+    private void healSeen(int build) {
+        final Context app = getApplicationContext();
+        clockReads.execute(() -> app.getSharedPreferences(NUDGE_PREFS, MODE_PRIVATE).edit().putInt(HEAL_KEY, build).apply());
+    }
 
     private boolean nudgeIsHome, homeDue, homeOnScreen;   // R-1018: the bar asks whether the TV should open on UrTV (HomeNudgeRule.offer)
 
@@ -4937,6 +4976,8 @@ public class MainActivity extends Activity {
         show |= askHome;
         boolean askWhatsNew = whatsNewAsk(show, kids, quiet);   // 4.4 «الجديد في التحديث»
         show |= askWhatsNew;   // never two at once: the stock home back, the update, the add-on, then the city, then the doctor
+        boolean askHeal = healAsk(show, kids, quiet);   // #85
+        show |= askHeal;
         boolean askLite = liteAsk(show, kids, quiet);   // 4.4 «الوضع الخفيف»
         show |= askLite;
         NoticeRule.Notice notice = show || kids ? null : dueNotice();   // 4.3.3: a notice only when the bar has nothing else to say
@@ -4950,13 +4991,14 @@ public class MainActivity extends Activity {
         nudgeIsStock = askStock && !nudgeIsLost;
         nudgeIsDoctor = askDoctor;
         nudgeIsWhatsNew = askWhatsNew;
+        nudgeIsHeal = askHeal;
         nudgeIsLite = askLite;
         nudgeIsHome = askHome;
         nudgeLater.setText(askHome ? S.t("لا") : askLite ? S.tv(LiteOfferStore.NO) : S.t("لاحقاً"));
         if (!askDoctor) doctorCodeShown = false;
         nudgeIsNotice = notice != null;
         noticeFixed = notice != null && !notice.dismissible || cutWords;
-        nudgeCard.setText(notice != null ? S.t("تم") : askHome ? S.t("إيه، خلّه") : nudgeIsLost ? lostWorks ? S.t("لحظة…") : lost == sa.urtv.home.setup.SetupHook.HALF_WAY ? S.t("كمّل") : S.t("رجّع تلفزيونك") : askStock ? S.t("رجّع الواجهة الأصلية") : askResume ? (sa.urtv.home.tilawah.MusicService.cutOffWasRadio(this) ? S.t("كمّل الإذاعة") : S.t("كمّل التلاوة")) : askUpdate ? nudgeIsFinish ? S.t("كمّل") : S.t("حدّث الآن") : askExtras ? S.t("أصلحها") : askOverlay ? S.t("شغّلها") : askDoctor ? S.t("ثبّته") : askWhatsNew ? S.t("شوف") : askLite ? S.tv(LiteOfferStore.YES) : askCity ? S.t("اختر المدينة") : S.t("خلّ تلفزيونك يفتح على UrTV"));
+        nudgeCard.setText(notice != null ? S.t("تم") : askHome ? S.t("إيه، خلّه") : nudgeIsLost ? lostWorks ? S.t("لحظة…") : lost == sa.urtv.home.setup.SetupHook.HALF_WAY ? S.t("كمّل") : S.t("رجّع تلفزيونك") : askStock ? S.t("رجّع الواجهة الأصلية") : askResume ? (sa.urtv.home.tilawah.MusicService.cutOffWasRadio(this) ? S.t("كمّل الإذاعة") : S.t("كمّل التلاوة")) : askUpdate ? nudgeIsFinish ? S.t("كمّل") : S.t("حدّث الآن") : askExtras ? S.t("أصلحها") : askOverlay ? S.t("شغّلها") : askDoctor ? S.t("ثبّته") : askWhatsNew ? S.t("شوف") : askHeal ? S.t("إعداد تلفزيوني") : askLite ? S.tv(LiteOfferStore.YES) : askCity ? S.t("اختر المدينة") : S.t("خلّ تلفزيونك يفتح على UrTV"));
         if (notice != null) nudgeAsk.setText(notice.text(S.en()));
         else if (cutWords) nudgeAsk.setText(remoteCuts > 1 ? S.t("ريموتك ما يشتغل؟ افصل كهرباء التلفزيون وشغّله مرتين، وترجع شاشته الأصلية وحدها") : S.t("ريموتك ما يشتغل؟ افصل كهرباء التلفزيون وشغّله مرة ثانية، وترجع شاشته الأصلية وحدها"));
         else if (nudgeIsRemote) nudgeAsk.setText(S.t("ريموتك ما يشتغل؟"));
@@ -4967,8 +5009,9 @@ public class MainActivity extends Activity {
         else if (askHome) nudgeAsk.setText(S.t("تبي تلفزيونك يفتح على UrTV؟"));
         else if (askLite) nudgeAsk.setText(S.tv(LiteOfferStore.ASK));
         else if (askWhatsNew) nudgeAsk.setText(S.t("تحدّث تلفزيونك، شوف وش الجديد"));
+        else if (askHeal) nudgeAsk.setText(S.t("فيه تطبيقات يحتاجها تلفزيونك موقوفة، والإعداد يرجّعها"));
         else if (askUpdate) nudgeAsk.setText(card.line); else if (askExtras) nudgeAsk.setText(S.tv(ExtrasActivity.STUCK_FIX)); else if (askOverlay) nudgeAsk.setText(overlayForKey ? S.t("أزرار الريموت (يوتيوب، نتفليكس، الإعدادات) تحتاج إضافات تلفزيونك") : S.t("التنبيه فوق تطبيق آخر صار في إضافات تلفزيونك: شغّلها عشان يبقى يظهر لك")); else if (askCity) nudgeAsk.setText(S.tv(CITY_ASK));
-        nudgeAsk.setVisibility(askStock || askUpdate || askExtras || askOverlay || askResume || askWhatsNew || askLite || askHome || askCity || askDoctor || notice != null ? View.VISIBLE : View.GONE);
+        nudgeAsk.setVisibility(askStock || askUpdate || askExtras || askOverlay || askResume || askWhatsNew || askHeal || askLite || askHome || askCity || askDoctor || notice != null ? View.VISIBLE : View.GONE);
         if ((noticeFixed && nudgeCard.hasFocus() || (notice != null || cutWords) && nudgeLater.hasFocus()) && !dockCards.isEmpty()) dockCards.get(0).requestFocus();   // R-1028: the button goes: the focus goes to the first app
         nudgeCard.setVisibility(noticeFixed ? View.GONE : View.VISIBLE);
         nudgeLater.setVisibility(notice != null || cutWords ? View.GONE : View.VISIBLE);

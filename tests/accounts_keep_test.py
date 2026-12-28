@@ -55,4 +55,19 @@ for p in ("com.google.android.partnersetup", "com.tcl.usercenter", "com.google.a
     check(f"{p} is turned back on where an earlier run turned it off (SetupEngine.HEAL and disable.sh)", p in heal and p in sh_heal)
 check("SetupEngine.HEAL and disable.sh heal the same names, all on keep.txt", heal == sh_heal and set(heal) <= KEEP, (heal, sh_heal))
 
+# #85: a TV set up before those names were on the list, updated since from the TV: nobody told the person, and the record may be on a computer
+hook, main, man, ins = (Path(ROOT / p).read_text(encoding="utf-8") for p in ("android/launcher/src/main/java/sa/urtv/home/setup/SetupHook.java", "android/launcher/src/main/java/sa/urtv/home/MainActivity.java",
+    "android/launcher/src/main/AndroidManifest.xml", "optimize/install.sh"))
+off = hook.split("public static boolean neededOff(Context c) {")[1].split("\n    }\n")[0]
+check("#85: the home asks Android about the same names, only for «turned off for this person» (never one the maker ships off), and changes nothing",
+      "for (String p : SetupEngine.HEAL)" in off and "== android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER" in off and "setApplicationEnabledSetting" not in off)
+q = man.split("<queries>")[1].split("</queries>")[0]
+check("#85: ... each one is in the manifest's <queries> (Android 11+ hides the others)", all(f'<package android:name="{p}" />' in q for p in heal), [p for p in heal if f'"{p}"' not in q])
+ask, chk, bar = (main.split(h)[1].split("\n    }\n")[0] for h in ("private boolean healAsk(", "private void checkHeal() {", "private void updateHomeNudge(boolean takeFocus) {"))
+check("#85: once a build, off the UI thread, on the bar when it has nothing else to say, never in kids mode, over the adhan or in a setup; «لاحقاً» is for good; its button opens «إعداد تلفزيوني»",
+      "np.getInt(HEAL_KEY, 0) < BuildConfig.VERSION_CODE && sa.urtv.home.setup.SetupHook.neededOff(app)" in chk and "new Thread(() -> {" in chk
+      and "healDue && !barBusy && !kids && !quiet && !sa.urtv.home.setup.SetupHold.on()" in ask and "healSeen(BuildConfig.VERSION_CODE)" in ask
+      and bar.index("whatsNewAsk(show") < bar.index("healAsk(show") < bar.index("liteAsk(show") and 'askHeal ? S.t("إعداد تلفزيوني")' in bar
+      and "if (nudgeIsHeal) { healDue = healOnScreen = false; healSeen(Integer.MAX_VALUE);" in main)
+check("#85: an update from the computer runs keep.sh after the home's install, and a failure of it does not fail the update", re.search(r'if \[ "\$what" = launcher \] \|\| \[ "\$what" = all \]; then\n  optimize/keep\.sh \|\| echo "!! ', ins))
 sys.exit(1 if failed else 0)
