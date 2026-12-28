@@ -1663,8 +1663,8 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 غيّره %s، الساعة %s	Changed by %s at %s
 رجع الأذان مثل ما كان	The adhan is back as it was
 الجوالات	Phones
-أي جوال سمحت له من شبكة البيت	Any phone you allowed on the home network
-مرتبط بالموقع، من أي مكان تسمح به	Linked on the website, from anywhere you allow
+أي جوال سمحت له من شبكة البيت	any phone you allowed on the home network
+مرتبط بالموقع، من أي مكان تسمح به	linked on the website, from anywhere you allow
 اختيار يسمح أو يوقف، ورجوع يرجّعك	OK allows or stops it, Back returns
 كم دقيقة بعد الأذان، مثل مسجدكم. ولا إقامة لظهر الجمعة	How many minutes after the adhan, as at your mosque. No iqama for Friday’s Dhuhr
 وقت الإقامة	Iqama time
@@ -1686,3 +1686,5 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 طلعت من لوقت لاحق	Taken out of For later
 صارت في لوقت لاحق	Kept in For later
 القائمة ممتلئة، شيل وحدة أول	The list is full, take one out first
+المؤذن والصوت	Muezzin and volume
+%s، الساعة %s	%s, at %s

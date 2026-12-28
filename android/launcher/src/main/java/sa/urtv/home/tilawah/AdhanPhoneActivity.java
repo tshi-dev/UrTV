@@ -32,7 +32,7 @@ public class AdhanPhoneActivity extends RowScreen {
     private void question() {
         final String who = AdhanPhone.asking();
         if (!getIntent().getBooleanExtra(EXTRA_ASK, false) || who == null) return;
-        ask(S.t("%s يضبط الأذان؟", AdhanPhone.askingName()), S.t("الأوقات والإقامة والصوت وأذان من ملف. ترجّع أي تغيير بضغطة."), false, new String[] {S.t("إيه"), S.t("لا")},
+        ask(S.t("%s يضبط الأذان؟", AdhanPhone.askingName()), S.t("الأوقات والإقامة والصوت وأذان من ملف. ترجّع أي تغيير بضغطة."), false, new String[] {S.t("نعم"), S.t("لا")},
                 new Runnable[] {() -> LinkedNames.grown(this, S.n("الجوال والأذان"), () -> { answer(who, true); }, AdhanPhone::askLater), () -> answer(who, false)});
     }
 
@@ -74,11 +74,14 @@ public class AdhanPhoneActivity extends RowScreen {
 
     private void phone(List<Row> out, String who, String line) {
         boolean on = "yes".equals(AdhanPhone.may(this, who));
-        out.add(Row.of(AdhanPhone.name(who), (on ? S.t("مفعّل") : S.t("متوقف")) + S.sep() + line, () -> {
+        out.add(Row.of(title(AdhanPhone.name(who)), (on ? S.t("مفعّل") : S.t("متوقف")) + S.sep() + line, () -> {
             if (on) { AdhanPhone.allow(this, who, false); refresh(); }
             else LinkedNames.grown(this, S.n("الجوال والأذان"), () -> { AdhanPhone.allow(this, who, true); refresh(); }, this::refresh);
         }));
     }
 
     @Override String hintText() { return getIntent().getBooleanExtra(EXTRA_ASK, false) ? S.t("اختيار يجاوب، ورجوع يأجّل السؤال") : S.t("اختيار يسمح أو يوقف، ورجوع يرجّعك"); }
+
+    /** a name that opens a line starts large in English («The home phone») */
+    private static String title(String n) { return !S.en() || n.isEmpty() ? n : Character.toUpperCase(n.charAt(0)) + n.substring(1); }
 }

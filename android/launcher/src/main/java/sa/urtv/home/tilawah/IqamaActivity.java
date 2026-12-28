@@ -51,7 +51,7 @@ public class IqamaActivity extends RowScreen {
     private String after(int minutes, long adhanAt) {
         java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("HH:mm", java.util.Locale.US);
         f.setTimeZone(sa.urtv.home.ZoneFix.zone(Place.get(this).tz));
-        return PrayerTimes.remaining(minutes * 60_000L) + S.sep() + S.t("الساعة %s", PrayerTimes.clockText(f.format(new java.util.Date(adhanAt + minutes * 60_000L))));
+        return S.t("%s، الساعة %s", PrayerTimes.remaining(minutes * 60_000L), PrayerTimes.clockText(f.format(new java.util.Date(adhanAt + minutes * 60_000L))));
     }
 
     private void chooseMinutes(int i) {

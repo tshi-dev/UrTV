@@ -44,6 +44,7 @@ man = read(ROOT / "android/launcher/src/main/AndroidManifest.xml")
 check("both pages are ours alone", all(re.search(r'android:name="\.tilawah\.%s"[^>]*android:exported="false"' % n, man, re.S) for n in ("AdhanPhoneActivity", "LaterActivity")))
 rows = read(T / "RowScreen.java")
 check("a page of choices opens on the one that is set now", "show(0); int at = chosen(); if (at > 0) show(at); }" in rows and 'detail.startsWith(sa.urtv.home.S.t("الحالي"))' in rows)
+check("English: the question is answered by Yes, the name is asked for each time, and on has its mark", 'S.t("إيه")' not in read(T / "AdhanPhoneActivity.java") and "askName" not in read(T / "AdhanPhone.java").replace("askingName", "") and 'd.startsWith(w + ",")' in rows)
 page = read(ROOT / "android/launcher/src/main/assets/phone/adhan.html")
 check("the page: one script with its nonce, nothing from outside, no quote marks", page.count("<script") == 1 and '<script nonce="__NONCE__">' in page and "https://" not in page.replace("http://www.w3.org", "") and "«" not in page)
 errs = set(re.findall(r'fail\("([a-z_]+)"\)', core)) | {"too_big", "too_big_far", "room", "format", "copy", "full", "too_many", "empty"}

@@ -212,6 +212,13 @@ abstract class RowScreen extends Activity {
         @Override public long getItemId(int p) { return p; }
         @Override public boolean areAllItemsEnabled() { return false; }
         @Override public boolean isEnabled(int p) { return !rows.get(p).header; }
+        /** on, by the first word; in English «On» alone or before a comma (never «On the TV») */
+        private boolean on(String d) {
+            if (OnOff.state(d) == 1) return true;
+            String w = sa.urtv.home.S.tv(OnOff.ON_WORD);
+            return d != null && sa.urtv.home.S.en() && (d.equals(w) || d.startsWith(w + ","));
+        }
+
         @Override public int getViewTypeCount() { return 2; }
         @Override public int getItemViewType(int p) { return rows.get(p).header ? 0 : 1; }
 
@@ -237,7 +244,7 @@ abstract class RowScreen extends Activity {
             if (row.warn) name.setTextColor(WARN); else name.setTextColor(getColorStateList(R.color.sand));
             detail.setTextColor(getColorStateList(R.color.dim));
             ImageView mark = v.findViewById(R.id.mark);
-            if (mark != null) mark.setVisibility(OnOff.state(row.detail) == 1 ? View.VISIBLE : View.INVISIBLE);
+            if (mark != null) mark.setVisibility(on(row.detail) ? View.VISIBLE : View.INVISIBLE);
             return v;
         }
     }

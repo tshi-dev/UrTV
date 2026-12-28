@@ -666,7 +666,7 @@ public class MainActivity extends Activity {
                     else if (prefs.adhanOn()) detail += sa.urtv.home.S.sep() + PrayerSoundActivity.who(MainActivity.this, prefs, prayer);   // its time and who will be heard, in one look
                     rows.add(new Row(false, KIND_PRAYER, PrayerTimes.NAMES[prayer], detail, prayer, isNext));
                 }
-                rows.add(Row.header(sa.urtv.home.S.t("صوت الأذان")));   // what is looked for first stands first: who, how loud, for which prayer
+                rows.add(Row.header(sa.urtv.home.S.t("المؤذن والصوت")));   // what is looked for first stands first: who, how loud, for which prayer
                 int playVoice = prefs.playVoice(MainActivity.this);
                 rows.add(new Row(false, KIND_VOICE, getString(R.string.adhan_voice), Adhan.label(playVoice) + Adhan.keepNote(prefs, OwnAdhan.isOwn(playVoice)), -1));   // beta 3: saved on the TV, or the last adhan missed
                 rows.add(new Row(false, KIND_FAJR_VOICE, getString(R.string.adhan_fajr_voice), Adhan.label(prefs.playFajrVoice(MainActivity.this)), -1));

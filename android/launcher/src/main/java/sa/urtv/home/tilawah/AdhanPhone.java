@@ -37,7 +37,7 @@ public final class AdhanPhone {
     static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     /** the question on its way to the screen: one at a time */
-    private static volatile String askWho, askName;
+    private static volatile String askWho;
     private static volatile long askAt;
 
     private static SharedPreferences sp(Context c) { return c.getApplicationContext().getSharedPreferences("adhan_phone", Context.MODE_PRIVATE); }
@@ -50,7 +50,7 @@ public final class AdhanPhone {
     }
 
     static String asking() { return AdhanPhoneRule.fresh(askAt, System.currentTimeMillis()) ? askWho : null; }
-    static String askingName() { return askName; }
+    static String askingName() { String who = askWho; return name(who == null ? AdhanPhoneRule.HOME : who); }
     static void askLater() { askWho = null; }
 
     /** how a phone is called on this TV: a linked one by the name it has here, the others «جوال البيت» */
@@ -116,7 +116,7 @@ public final class AdhanPhone {
     private static Map<String, Object> ask(Context c, String who, Activity front) {
         String now = asking();
         if (now != null && !now.equals(who)) return fail("busy");
-        if (now == null) { askWho = who; askName = name(who); askAt = System.currentTimeMillis(); }
+        if (now == null) { askWho = who; askAt = System.currentTimeMillis(); }
         if (front != null && !LinkedNames.kids(c)) MAIN.post(() -> question(front));
         return map("ok", true, "can", "wait");
     }
