@@ -124,6 +124,9 @@ gu = text(ROOT / "android/launcher/src/main/assets/phone/guests.html")   # 4.5 �
 used_ph |= {u for u in re.findall(r"['\"](/api/[a-z_/]+)['\"]", gu) if u == "/api/guests"}
 kh = text(ROOT / "android/launcher/src/main/assets/phone/khatma.html")   # 4.5 «ختمة البيت» (/k)
 used_ph |= {u for u in re.findall(r"['\"](/api/[a-z_/]+)['\"]", kh) if u == "/api/khatma"}
+an = text(ROOT / "android/launcher/src/main/assets/phone/adhan.html")   # 4.4 «الجوال والأذان» (/n)
+used_ph |= {u for u in re.findall(r"['\"](/api/[a-z_/]+)['\"]", an) if u in ("/api/adhan", "/api/audio_piece")}
+check("adhan.html builds no HTML from data (a name is text), and the sounds' page links it", "innerHTML" not in an and "insertAdjacentHTML" not in an and 'href="/n"' in text(ROOT / "android/launcher/src/main/assets/phone/audio.html"))
 check("khatma.html builds no HTML from data (a name is text), has one script with the nonce, sends the session the same way, takes the token out of the address bar before pairing, and keeps on the phone only which name it presses for",
       not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function|setTimeout\(\s*['\"]", kh)
       and kh.count("<script") == 1 and '<script nonce="__NONCE__">' in kh and "'X-UrTV-Session'" in kh and "credentials: 'same-origin'" in kh

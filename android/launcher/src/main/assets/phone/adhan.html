@@ -267,7 +267,7 @@ function ADHAN(root, way) {
         return send({ op: 'piece', at: at, size: all.length, name: name, d: btoa(t) }).then(function (a) {
           if (dead) return { ok: false, e: 'off' };
           if (!a.ok && a.e === 'order' && a.have >= 0 && ++lost < 6) { if (a.have >= all.length) return look(); at = a.have; return next(); }
-          if (!a.ok && /^(off|rate|busy)$/.test(a.e || 'off') && ++lost < 6) return new Promise(function (r) { setTimeout(r, 1200); }).then(next);
+          if (!a.ok && /^(off|rate|busy)$/.test(a.e || 'off') && ++lost < 12) return new Promise(function (r) { setTimeout(r, 1200); }).then(next);
           if (!a.ok) return a;
           lost = 0; if (a.up === 'check') { tell(1); return look(); }
           at = a.have; tell(at / all.length); return next();
