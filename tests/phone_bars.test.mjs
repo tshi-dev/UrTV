@@ -50,8 +50,7 @@ const rgb = c => { const m = /^#(..)(..)(..)$/.exec(c.trim()); return m ? m.slic
 const same = (a, b, t = 0) => a.length === 3 && a.every((x, i) => Math.abs(x - b[i]) <= t);
 const row = (r, e) => same(r.lo, e, 3) && same(r.hi, e, 3);   // the light begins right under the edge: three steps of 255 are not seen
 const facts = p => p.evaluate(() => { const m = document.querySelector('meta[name=theme-color]'), d = document.documentElement, b = getComputedStyle(document.body);
-  return { theme: m ? m.content : '', html: getComputedStyle(d).backgroundColor, body: b.backgroundColor, wide: d.scrollWidth - innerWidth, tall: d.scrollHeight - innerHeight, over: getComputedStyle(d).overscrollBehaviorY, top: scrollY,
-    content: Math.ceil(Math.max(0, ...[...document.querySelectorAll('.app .scr > *')].map(e => e.offsetTop + (e.classList.contains('nb1') || e.classList.contains('grid') ? 0 : e.offsetHeight)))) }; });
+  return { theme: m ? m.content : '', html: getComputedStyle(d).backgroundColor, body: b.backgroundColor, wide: d.scrollWidth - innerWidth, tall: d.scrollHeight - innerHeight, over: getComputedStyle(d).overscrollBehaviorY }; });
 
 /** a browser window with a small TV behind it */
 async function phone(file, w, h, { theme = 'dark', simple = false, old = false } = {}) {
@@ -86,7 +85,7 @@ async function look(tag, it, edge, shot) {
   if (shot && SHOTS) { writeFileSync(path.join(SHOTS, shot + '.png'), png); seen[shot] = f; writeFileSync(path.join(SHOTS, 'bars.json'), JSON.stringify(seen)); }
   if (process.env.PAGES) return f;
   check(tag + ': html, body and theme-color are the state\'s one colour', same(rgb(f.html), e) && same(rgb(f.body), e) && same(rgb(f.theme), e), [edge, f.html, f.body, f.theme]);
-  check(tag + ': the first row of pixels is that colour', row(t, e), t); check(tag + ': the last row of pixels is that colour', row(b, e), b);
+  check(tag + ': the first row of pixels is that colour', row(t, e), t); if (f.tall <= 0) check(tag + ': the last row of pixels is that colour', row(b, e), b);   // a longer page goes on under the lower bar: its end is looked at below
   check(tag + ': nothing wider than the phone', f.wide <= 0, f.wide); check(tag + ': pulling the page shows nothing else', f.over === 'none' || f.over === undefined || !!it.old, f.over);
   if (f.tall > 0) { await it.p.evaluate(() => scrollTo(0, 1e6)); const [, z] = await rows(await it.p.screenshot()); check(tag + ': scrolled to its end, the last row is that colour', row(z, e), z); }
   return f;
@@ -104,18 +103,18 @@ for (const [file, name, STATES] of [['assets/quiz/play.html', 'quiz', QUIZ], ['a
   }
   check(`${name}${simple ? ' simple' : ''} ${w}x${h}: no script error`, !it.errors.length, it.errors); await it.ctx.close();
 }
-if (process.env.PAGES) { console.log('pictures only'); await browser.close(); process.exit(0); }
+const all = !process.env.PAGES && !process.env.SIZE && !process.env.ONLY;   // one size or one state: the pictures only
 
 // ---- the phone set to light, a browser that knows neither variables nor env() nor dvh, and the state changing under the open page
-for (const [tag, o] of [['a light phone', { theme: 'light' }], ['an old phone', { old: true }]]) for (const [file, STATES] of [['assets/quiz/play.html', QUIZ], ['assets/quiz/game.html', PARTY]]) {
+if (all) for (const [tag, o] of [['a light phone', { theme: 'light' }], ['an old phone', { old: true }]]) for (const [file, STATES] of [['assets/quiz/play.html', QUIZ], ['assets/quiz/game.html', PARTY]]) {
   const it = await phone(file, 390, 844, o); it.old = o.old; for (const s of Object.keys(STATES).filter(x => /^(join|lobby|question|right|wrong|end|vote|say)$/.test(x))) { await it.show(STATES[s]); await look(`${tag}: ${path.basename(file)} ${s}`, it, STATES[s].edge); } await it.ctx.close();
 }
-{ const it = await phone('assets/quiz/play.html', 390, 844); await it.show(QUIZ.question);
+if (all) { const it = await phone('assets/quiz/play.html', 390, 844); await it.show(QUIZ.question);
   for (const s of ['right', 'question', 'wrong', 'end', 'first', 'closed']) { it.state = { ...QUIZ[s].st, v: 'v' + s }; await it.p.waitForFunction(c => document.querySelector('meta[name=theme-color]').content === c, QUIZ[s].edge, { timeout: 5000 }); await look('the game goes on, ' + s, it, QUIZ[s].edge); }
   await it.ctx.close(); }
 
 // ---- an iPhone's safe areas: nothing to tap under the home bar or the notch, standing and lying
-if (!wk) for (const [file, name, STATES] of [['assets/quiz/play.html', 'quiz', QUIZ], ['assets/quiz/game.html', 'party', PARTY]]) for (const [w, h, s] of [[390, 844, { top: 59, bottom: 34, left: 0, right: 0 }], [844, 390, { top: 0, bottom: 21, left: 59, right: 59 }]]) {
+if (all && !wk) for (const [file, name, STATES] of [['assets/quiz/play.html', 'quiz', QUIZ], ['assets/quiz/game.html', 'party', PARTY]]) for (const [w, h, s] of [[390, 844, { top: 59, bottom: 34, left: 0, right: 0 }], [844, 390, { top: 0, bottom: 21, left: 59, right: 59 }]]) {
   const it = await phone(file, w, h); await it.safe(s);
   for (const [k, o] of Object.entries(STATES)) {
     await it.show(o); const f = await look(`${name} ${k} ${w}x${h} with safe areas`, it, o.edge, w === 844 || k === 'join' || k === 'question' ? `${name}-safe-${k}-${w}` : '');
@@ -141,5 +140,6 @@ for (const name of ['LOCKED_PAGE', 'WRONG_CODE']) { const src = new RegExp(name 
   for (const [w, h] of SIZES) { const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: !wk, colorScheme: 'dark' }), it = { p: await ctx.newPage(), old: true }; await it.p.setContent(src); await look(`${name} ${w}x${h}`, it, '#101A3A', w === 390 ? 'small-' + name : ''); await ctx.close(); } }
 
 console.log(`longer than the phone, so they scroll (${scrolls.length}): ` + scrolls.join(', '));
+if (process.env.PAGES) { console.log('pictures only'); process.exit(0); }
 console.log(failed ? `${failed} failed, ${passed} passed` : `all passed (${passed})`);
 await browser.close(); process.exit(failed ? 1 : 0);
