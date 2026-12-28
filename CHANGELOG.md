@@ -349,6 +349,7 @@ Newest first. `next` is where changes land first; a release is what was tested t
 - **أرقام البيت:** اختاروا مين يلعب، وتشوفون من يجاوب أكثر وفي أي نوع. مطفأ لين تشغّلونه، والأرقام تبقى في تلفزيونكم. (Your home's numbers: who answers best and in what. Off until you turn it on; the numbers stay on your TV.)
 - **جوالات من برا البيت:** قريبكم البعيد يدخل اللعبة برابط من جواله. (Phones outside the house join a game by a link.)
 - **ادعم UrTV:** صفحة في الإعدادات لمن يحب يدعم، وكل شي في UrTV مجاني مثل ما هو. (Support UrTV: a page in Settings for whoever wishes; everything stays free.)
+- **الأسرع مع بيت ثاني** العبوا بريموت لكل بيت، برابط لصديق أو ابحثوا نص دقيقة عن بيت يلعب الحين. (Fastest with another home by invitation or a 30-second search, one remote each.)
 
 ## 4.3.8
 

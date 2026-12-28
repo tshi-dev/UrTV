@@ -18,3 +18,11 @@ Who was first: a phone says how long its words are on their way (`w`, at most `P
 (`GamePhoneRoom.far`) the first press waits 400 ms for one that was pressed earlier. It is the phone's own word: enough for a game at home, not for prizes.
 
 Tests: `tests/outside_room_test.py`, `tests/play_page.test.mjs` and `tests/quiz_crowd.test.mjs` (twelve phones, five from outside, 60 ms on every message's way), `tests/relay_link.test.mjs` (needs the website's folder beside the repo, else it says SKIP), «fair» in `tests/PhoneRoomTest.java`.
+
+## Fastest with another home
+
+The third choice opens a menu only. Neither the menu nor the connection is remembered. One remote per TV, five bilingual questions from the packaged starter bank. Both TVs pick in the same order from a shared random seed and compare bank revisions before play. Going home, Back, guests, kids mode or the family lock ends the link.
+
+A friend scans the first TV's code and shares a private invitation. The second home scans its own code and pastes that invitation. The phone sends only the invitation key through the existing encrypted room to its own TV. The separate two-TV relay passes ephemeral P-256 public keys and fixed-size AES-GCM packets. The friend link's random secret also binds the exchange. Search waits 30 seconds and has no friend secret or identity check. Only built-in names appear. No chat, family profiles or question text go over the wire.
+
+The first TV decides points. The earliest correct answer wins one, equal times earn one each. It waits 400 ms for an earlier press and caps travel compensation at 600 ms. As with phones, this trusts the players. The other home leaving ends play with the current score. Both the relay routes and the site's homes page need a separate release.

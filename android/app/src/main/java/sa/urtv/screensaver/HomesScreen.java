@@ -89,10 +89,12 @@ final class HomesScreen {
             boolean again = game != null;
             close(); menu = again;
         } else if (game == null) {
-            if (ok) check(selected == 0 ? HomesGame.Mode.INVITE : HomesGame.Mode.JOIN);
-            else selected = Math.max(0, Math.min(1, selected + dx + dy));
+            if (ok) check(HomesGame.Mode.values()[selected]);
+            else selected = Math.max(0, Math.min(2, selected + dx + dy));
         } else if (shown != null) {
-            if (shown.state == HomesGame.Page.QUESTION && shown.picked < 0) {
+            if (ok && shown.state == HomesGame.Page.EMPTY) {
+                close(); menu = true; selected = 0; check(HomesGame.Mode.INVITE);
+            } else if (shown.state == HomesGame.Page.QUESTION && shown.picked < 0) {
                 if (ok) game.answer(shown.card, cursor);
                 else cursor = 2 * Math.max(0, Math.min(1, cursor / 2 + dy)) + Math.max(0, Math.min(1, cursor % 2 + dx));
             } else if (ok && (shown.state == HomesGame.Page.FAILED || shown.state == HomesGame.Page.END || shown.state == HomesGame.Page.LEFT)) {
@@ -120,7 +122,8 @@ final class HomesScreen {
             line(S.t("خمس أسئلة، وكل بيت يلعب بريموت واحد"), 246, 56, GameLook.WHITE);
             button(S.t("أرسل رابط لصديقي"), 0, 408);
             button(S.t("معي رابط من صديقي"), 1, 565);
-            line(S.t("نلعب عبر urtv.tv بدون أسماء أو محادثة"), 826, 40, GameLook.LAMP);
+            button(S.t("دوروا على بيت يلعب الحين"), 2, 722);
+            line(S.t("نلعب عبر urtv.tv بدون أسماء أو محادثة"), 880, 40, GameLook.LAMP);
             a.hints("▲ ▼", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"), S.t("رجوع"), S.t("الإعدادات"));
             return;
         }
@@ -128,6 +131,16 @@ final class HomesScreen {
         switch (shown.state) {
             case QUESTION: case REVEAL: question(); return;
             case CODE: code(); break;
+            case SEARCH:
+                a.page(S.t("مع بيت ثاني"), S.tv(QuizActivity.NAME));
+                line(S.t("ندور على بيت يلعب الحين"), 325, 72, GameLook.WHITE);
+                clock = a.centered("", 142, GameLook.LAMP, true);
+                a.root.addView(clock, a.at(1728, 230, 96, 486)); seconds = -1; updateClock(); break;
+            case EMPTY:
+                a.page(S.t("مع بيت ثاني"), S.tv(QuizActivity.NAME));
+                line(S.t("ما لقينا بيت يلعب الحين"), 350, 78, GameLook.WHITE);
+                selected = 0; button(S.t("أرسل رابط لصديقي"), 0, 630);
+                a.hints(S.t("رجوع"), S.t("إلغاء")); return;
             case CONNECT:
                 a.gameGround(); line(S.t("لحظة، نفتح الغرفة"), 422, 84, GameLook.WHITE); break;
             default:
@@ -155,7 +168,9 @@ final class HomesScreen {
         a.root.addView(a.centered(wait, a.fitLine(wait, 46, 820), GameLook.LAMP, true), a.at(846, 104, 920, 680));
     }
 
-    private String name(boolean one) { return S.t("بيت %s", a.num(one ? 1 : 2)); }
+    private String name(boolean one) {
+        if (mode == HomesGame.Mode.FIND) return one ? S.t("بيت السحاب") : S.t("بيت الرمل");
+        return S.t("بيت %s", a.num(one ? 1 : 2)); }
     private String score() {
         return name(true) + "   " + a.num(shown.one) + "     •     " + name(false) + "   " + a.num(shown.two);
     }

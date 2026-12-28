@@ -11,8 +11,8 @@ import java.util.concurrent.TimeUnit;
 /** A single match. The screen reads a snapshot and queues a press. A background thread owns
  * the cards, the clock and all writes. Leaving the screen also interrupts a blocked socket. */
 final class HomesGame implements RelayLink.Peer {
-    enum Mode { INVITE, JOIN }
-    enum Page { CONNECT, CODE, QUESTION, REVEAL, END, LEFT, FAILED }
+    enum Mode { INVITE, JOIN, FIND }
+    enum Page { CONNECT, CODE, SEARCH, EMPTY, QUESTION, REVEAL, END, LEFT, FAILED }
     interface Bank { byte[] read(); }
     static final String PAGE = "https://urtv.tv/homes#";
     private static final int READY = 1, START = 2, PRESS = 3, RESULT = 4, HEART = 5;
@@ -97,9 +97,9 @@ final class HomesGame implements RelayLink.Peer {
             show(Page.CONNECT);
             Thread.sleep(500); // let the encrypted acknowledgement reach the phone
             phone.stop(); phone = null;
-        } else invitation = HomeWire.invite();
+        } else invitation = mode == Mode.FIND ? new byte[0] : HomeWire.invite();
         String id = RelayLink.hex(RelayLink.part("homes1 room", invitation));
-        String path = "/homes/v1/" + id + (mode == Mode.INVITE ? "/host" : "/join");
+        String path = mode == Mode.FIND ? "/homes/v1/find" : "/homes/v1/" + id + (mode == Mode.INVITE ? "/host" : "/join");
         wire = new HomeWire(invitation);
         link = new RelayLink(relay, null, path, this);
         if (closed) return;
@@ -107,7 +107,10 @@ final class HomesGame implements RelayLink.Peer {
         deadline = now() + 10_000;
         while (!closed && !lost && !link.up() && now() < deadline) Thread.sleep(40);
         if (!link.up()) throw new IOException();
-        if (mode == Mode.INVITE) {
+        if (mode == Mode.FIND) {
+            deadline = now() + 30_000;
+            show(Page.SEARCH);
+        } else if (mode == Mode.INVITE) {
             deadline = now() + 120_000;
             url = PAGE + "play-" + RelayLink.b64(invitation, "-_");
             show(Page.CODE);
@@ -127,7 +130,8 @@ final class HomesGame implements RelayLink.Peer {
                 long t = now();
                 if (d != null) {
                     if (!paired) {
-                        if (d.length != 1 || d[0] != (mode == Mode.INVITE ? 1 : 2)) throw new IOException();
+                        if (page == Page.SEARCH && (t >= deadline || d.length == 1 && d[0] == 0)) { show(Page.EMPTY); return; }
+                        if (d.length != 1 || (d[0] != 1 && d[0] != 2) || mode != Mode.FIND && d[0] != (mode == Mode.INVITE ? 1 : 2)) throw new IOException();
                         paired = true; first = d[0] == 1;
                         deadline = t + 10_000;
                         url = null; show(Page.CONNECT);
@@ -142,6 +146,7 @@ final class HomesGame implements RelayLink.Peer {
                     } else if (d.length == 10) local(ByteBuffer.wrap(d));
                     else { message(wire.open(d), t); last = t; }
                 }
+                if (page == Page.SEARCH && t >= deadline) { show(Page.EMPTY); return; }
                 if (!ready) { if (t >= deadline) throw new IOException(); continue; }
                 if (t - last > 6500) throw new IOException();
                 if (t - beat >= 2000) { send(HEART, 0, 0); beat = t; }
@@ -157,9 +162,9 @@ final class HomesGame implements RelayLink.Peer {
             }
         } catch (Exception ignored) { /* fail closed, no private link or peer input in a log */ }
         finally {
-            if (!closed && page != Page.END) {
+            if (!closed && page != Page.END && page != Page.EMPTY) {
                 boolean done = page == Page.REVEAL && score.index == HomeRound.COUNT - 1;
-                show(done ? Page.END : ready ? Page.LEFT : Page.FAILED);
+                show(page == Page.SEARCH && now() >= deadline - 300 ? Page.EMPTY : done ? Page.END : ready ? Page.LEFT : Page.FAILED);
             }
             if (link != null) link.stop();
             if (phone != null) phone.stop();
