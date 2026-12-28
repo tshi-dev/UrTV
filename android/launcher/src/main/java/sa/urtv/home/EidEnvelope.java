@@ -146,14 +146,15 @@ final class EidEnvelope {
 
     static int shade(int c, float f) { return 0xFF000000 | (int) ((c >> 16 & 255) * f) << 16 | (int) ((c >> 8 & 255) * f) << 8 | (int) ((c & 255) * f); }
 
-    /** the largest size, at most {@code size}, at which the words stand whole in {@code w} x {@code h} on no more than {@code lines} lines, no word cut in two */
+    /** the largest size, at most {@code size}, at which the words stand whole in {@code w} x {@code h} on no more than {@code lines} lines, no word cut in two unless it is one long laugh that would be too small to read */
     static StaticLayout fit(String s, TextPaint t, float size, int w, float h, int lines) {
+        final float small = size * .42f;
         for (; ; size *= .96f) {
             t.setTextSize(size);
             StaticLayout l = StaticLayout.Builder.obtain(s, 0, s.length(), t, w).setAlignment(Layout.Alignment.ALIGN_CENTER).setTextDirection(TextDirectionHeuristics.FIRSTSTRONG_RTL).setIncludePad(false).setLineSpacing(0, .92f).build();
             float word = 0;
             for (String one : s.split(" ")) word = Math.max(word, t.measureText(one));
-            if (size < 2 || word <= w && l.getLineCount() <= lines && l.getHeight() <= h) return l;
+            if (size < 2 || (word <= w || size < small) && l.getLineCount() <= lines && l.getHeight() <= h) return l;
         }
     }
 

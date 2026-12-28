@@ -40,7 +40,7 @@ final class TakbeerCard {
 
         LinearLayout card = new LinearLayout(c);
         card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setPadding(px(56), px(38), px(56), px(38));
+        card.setPadding(px(56), px(28), px(56), px(28));
         GradientDrawable box = new GradientDrawable();
         box.setColor(0xF21E2127);
         box.setCornerRadius(px(40));
@@ -55,12 +55,12 @@ final class TakbeerCard {
         words.setTextAlignment(View.TEXT_ALIGNMENT_TEXT_START);
         words.setTextLocale(new java.util.Locale("ar"));
         LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(-2, -2);
-        wp.topMargin = px(4);
+        wp.topMargin = -px(9);
         say.addView(words, wp);
         card.addView(say, new LinearLayout.LayoutParams(0, -2, 1f));
         TextView ok = text(S.t("تم"), 44, medium, 0xFF17150F);
         ok.setGravity(Gravity.CENTER);
-        ok.setPadding(0, px(32), 0, px(36));
+        ok.setPadding(0, px(25), 0, px(29));
         GradientDrawable white = new GradientDrawable();
         white.setColor(0xFFFFFDF6);
         white.setCornerRadius(px(26));

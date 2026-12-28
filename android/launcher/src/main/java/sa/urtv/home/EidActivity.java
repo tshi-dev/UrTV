@@ -128,7 +128,8 @@ public class EidActivity extends MiniPage {
         root.addView(side, at(SIDE_W, -2, Dir.end(), TITLE_EDGE, top));
         draw();
         small(first());
-        (getIntent().getBooleanExtra(TAKBEER, false) ? takbeer : main).requestFocus();
+        main.requestFocus();
+        if (b == null && getIntent().getBooleanExtra(TAKBEER, false)) root.post(() -> takbeer.requestFocus());   // once the window is there: before it, Android 13 and later answer as a touch screen and a row takes no focus
         Eid.listen(this, changed, true);
     }
 
