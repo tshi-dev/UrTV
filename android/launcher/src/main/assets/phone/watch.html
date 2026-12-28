@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#1e2126">
 <title>وقت المشاهدة</title>
 <style>
 /* 4.5 «وقت المشاهدة» from the phone: the same choices as the TV's sheet, and the same more time. Each press goes to /api/watch behind the phone's session; with a
@@ -53,7 +54,7 @@ a{color:var(--acc)}
 <p id="none" class="hidden"><span id="t9">ادخل من صفحة الجوال أول.</span> <a href="/" id="t10">صفحة الجوال</a></p>
 <script nonce="__NONCE__">
 (function () {
-  try { var th = localStorage.getItem('urtvTheme'); if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th); } catch (e) { }
+  try { var th = localStorage.getItem('urtvTheme'); if (th === 'light' || th === 'dark') { document.documentElement.setAttribute('data-theme', th); document.querySelector('meta[name=theme-color]').content = th === 'light' ? '#ecedef' : '#1e2126'; } } catch (e) { }
   var EN = document.documentElement.lang === 'en';
   var W = EN ? {
     t1: 'Watch time', off: 'When the time ends the TV turns off by itself.', noOff: 'When the time ends the sound stops and the screensaver comes up. To turn the TV off, turn on UrTV Extras on the TV.',

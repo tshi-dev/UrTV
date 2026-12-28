@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#1e2126">
 <title>محفظتي</title>
 <style>
 /* «محفظتي» on the phone (docs/PROPOSALS-NOV2.md §7, notes/proposals/markets-portfolio-add-phone.png): its own page, so the main phone page keeps
@@ -77,7 +78,7 @@ input{width:100%;min-height:52px;background:var(--tile)}
   'use strict';
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
-  try { var th = localStorage.getItem('urtvTheme'); if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th); } catch (e) { }
+  try { var th = localStorage.getItem('urtvTheme'); if (th === 'light' || th === 'dark') { document.documentElement.setAttribute('data-theme', th); document.querySelector('meta[name=theme-color]').content = th === 'light' ? '#ecedef' : '#1e2126'; } } catch (e) { }
   var EN = document.documentElement.lang === 'en';
   var LOC = EN ? 'en-US' : 'ar-SA-u-nu-arab';
   var MSG = {

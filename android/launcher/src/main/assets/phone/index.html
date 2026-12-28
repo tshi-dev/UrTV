@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#070e0b">
 <title>تحكم من الجوال</title>
 <style>
 /* GlassStyle's words over the TV's photo */
@@ -20,14 +21,15 @@
 @font-face{font-family:'Thmanyah';font-weight:400;font-display:swap;src:url(/fonts/Thmanyah-Regular.woff2) format("woff2")}
 @font-face{font-family:'Thmanyah';font-weight:500 900;font-display:swap;src:url(/fonts/Thmanyah-Medium.woff2) format("woff2")}
 html,body{margin:0;color:var(--text);font:16px/1.45 'Thmanyah',system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
-html{background:var(--bg)}
+html,body{background:var(--veil)}
 #glassbg,#glassveil{position:fixed;inset:0;z-index:-1;pointer-events:none}
 #glassbg{background:var(--bg)}
 #glassbg img{width:100%;height:100%;object-fit:cover;display:block}
 #glassveil{background:radial-gradient(100% 45% at 50% 0,var(--glow),transparent),var(--veil);opacity:var(--va)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(var(--veil),transparent 90px,transparent calc(100% - 90px),var(--veil))}
 html{scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 #t-remote{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
-body{max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom));overflow-x:hidden}
+body{isolation:isolate;max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom));overflow-x:hidden}
 body.login{padding-bottom:24px}
 h1{font-size:24px;margin:8px 0 6px}
 h2{font-size:18px;margin:0 0 4px;color:var(--text)}
@@ -85,7 +87,7 @@ header.top .ttl{flex:1;min-width:0;font-weight:700}
 header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 .con{color:var(--on);font-weight:400;margin-inline-start:6px}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--on);margin-inline-end:5px}
-#bar{position:fixed;bottom:0;inset-inline:0;z-index:5;background:var(--bar);display:flex;padding:6px 8px calc(8px + env(safe-area-inset-bottom));gap:4px;max-width:560px;margin:0 auto}
+#bar{position:fixed;bottom:0;inset-inline:0;z-index:5;background:var(--veil);display:flex;padding:6px 8px calc(8px + env(safe-area-inset-bottom));gap:4px;max-width:560px;margin:0 auto}
 #bar button{flex:1 1 0;flex-direction:column;gap:3px;min-height:58px;border:0;background:none;font-size:14px;padding:4px 2px;border-radius:16px;color:var(--dim);line-height:1.3}
 #bar button svg { width:26px; height:26px; stroke-width:1.7; }
 #bar button.on { color:var(--gold); font-weight:700; }
@@ -336,8 +338,11 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 	function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; }
 	try { sess = sessionStorage.getItem('urtv'); } catch (e) { sess = null; }
 
+	/* R-1252: the phone's own bars take the page's ground, in every look */
+	function bars() { document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).backgroundColor; }
 	function theme(t) {
 		if (t) document.documentElement.setAttribute('data-theme', t);
+		bars();
 		var l = document.documentElement.getAttribute('data-theme') === 'light', b = $('theme'), i = l ? 'moon' : 'sun';
 		b.lastChild.data = l ? 'الوضع الداكن' : 'الوضع الفاتح';
 		if (b.firstChild === b.lastChild) b.setAttribute('data-i', i); else b.replaceChild(icon(i), b.firstChild);
@@ -354,7 +359,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 	var glassStamp = -1;
 	function glass(s) {
 		var st = document.documentElement.style;
-		if (typeof s.glass_look === 'string' && /^(glass|graphite|navy|clean)$/.test(s.glass_look)) document.documentElement.setAttribute('data-look', s.glass_look);
+		if (typeof s.glass_look === 'string' && /^(glass|graphite|navy|clean)$/.test(s.glass_look)) { document.documentElement.setAttribute('data-look', s.glass_look); bars(); }
 		if (typeof s.glass_dark === 'number') st.setProperty('--vd', String(s.glass_dark / 1000));
 		if (typeof s.glass_light === 'number') st.setProperty('--vl', String(s.glass_light / 1000));
 		if (typeof s.glass_stamp !== 'number' || s.glass_stamp === glassStamp) return;

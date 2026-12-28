@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#1e2126">
 <title>صوتياتي</title>
 <style>
 /* 4.4 «صوتياتي» from the phone: its own page, like «صوري». A sound file (mp3, m4a, ogg, wav) is sent in pieces of 512 KB to /api/audio_piece;
@@ -48,7 +49,7 @@ a{color:var(--acc)}
 <p id="none" class="hidden"><span id="t4">افتح صفحة الجوال وامسح الرمز من زر الجوال في الشاشة الرئيسية على التلفزيون أولًا.</span> <a href="/" id="t5">صفحة الجوال</a></p>
 <script nonce="__NONCE__">
 (function () {
-  try { var th = localStorage.getItem('urtvTheme'); if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th); } catch (e) { }
+  try { var th = localStorage.getItem('urtvTheme'); if (th === 'light' || th === 'dark') { document.documentElement.setAttribute('data-theme', th); document.querySelector('meta[name=theme-color]').content = th === 'light' ? '#ecedef' : '#1e2126'; } } catch (e) { }
   var EN = document.documentElement.lang === 'en';
   var W = EN ? {
     t1: 'My sounds on the TV', t2: 'Duas, reminders and your own adhan. The file is kept on the TV, then you pick what it is for.',

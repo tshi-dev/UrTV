@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#1e2126">
 <title>ربط التلفزيون</title>
 <style>
 /* The wireless-debugging pairing's code row (4.3.1): its own small page, like «صوري» (the main phone page keeps its 64 KB). The TV's page «تخلّص من واجهة المصنع» arms it; this page only types the six digits
@@ -44,7 +45,7 @@ a{color:var(--acc)}
 <p id="none" class="hidden"><span id="t4">افتح صفحة الجوال وامسح الرمز من زر الجوال في الشاشة الرئيسية على التلفزيون أولًا.</span> <a href="/" id="t5">صفحة الجوال</a></p>
 <script nonce="__NONCE__">
 (function () {
-  try { var th = localStorage.getItem('urtvTheme'); if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th); } catch (e) { }
+  try { var th = localStorage.getItem('urtvTheme'); if (th === 'light' || th === 'dark') { document.documentElement.setAttribute('data-theme', th); document.querySelector('meta[name=theme-color]').content = th === 'light' ? '#ecedef' : '#1e2126'; } } catch (e) { }
   var EN = document.documentElement.lang === 'en';
   var W = EN ? {
     t1: 'Pair the TV', s1: 'On the TV: open Developer options and turn on Wireless debugging.', s2: 'Press Pair device with pairing code, and a 6-digit code appears. Leave that window open.',

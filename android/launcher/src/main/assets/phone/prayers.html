@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#1e2126">
 <title>الأذان لكل صلاة</title>
 <style>
 /* 4.4 beta 4 «الأذان لكل صلاة» from the phone: its own small page (the main page is at its size limit). The five prayers, each with its sound and its
@@ -43,7 +44,7 @@ a{color:var(--acc)}
 <p id="none" class="hidden"><span id="t4">اضغط زر أسهل من الجوال في التلفزيون وامسح الرمز، ثم ارجع إلى هنا.</span> <a href="/" id="t5">صفحة الجوال</a></p>
 <script nonce="__NONCE__">
 (function () {
-  try { var th = localStorage.getItem('urtvTheme'); if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th); } catch (e) { }
+  try { var th = localStorage.getItem('urtvTheme'); if (th === 'light' || th === 'dark') { document.documentElement.setAttribute('data-theme', th); document.querySelector('meta[name=theme-color]').content = th === 'light' ? '#ecedef' : '#1e2126'; } } catch (e) { }
   var EN = document.documentElement.lang === 'en';
   var W = EN ? {
     t1: 'Adhan for each prayer', t2: 'For each prayer pick: sound and screen, sound only, screen only, or none.',

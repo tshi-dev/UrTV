@@ -120,7 +120,7 @@ try {
     for (const w of [390, 320]) { await a.pg.setViewportSize({ width: w, height: w === 390 ? 780 : 568 }); const s = await size0(a.pg); check(`${n} at ${w}: taps 48 px or more, words 16 px or more, nothing wider than the phone`, s.tap === 0 && s.text === 0 && !s.wide, JSON.stringify(s)); }
     await a.pg.setViewportSize({ width: 390, height: 780 }); await shot(n);
   }
-  check('the ground is the one the TV has in this game', (await a.pg.evaluate(() => getComputedStyle(document.body).backgroundImage)).includes('rgb(12, 62, 46)'));
+  check('the ground is the one the TV has in this game', (await a.pg.evaluate(() => getComputedStyle(document.body, '::before').backgroundImage)).includes('rgb(12, 62, 46)'));
   // ---- «خمّن الكلمة»: one line for everyone
   const KX = o => JSON.stringify({ l: '', k: '0'.repeat(31), r: [['كتابة', '31211']], m: '', ...o });
   send('keys 0 ' + KX({})); send('keys 1 ' + KX({})); await a.pg.waitForSelector('#kb'); await b.pg.waitForSelector('#kb');

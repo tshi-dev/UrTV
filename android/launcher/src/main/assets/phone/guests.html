@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#1e2126">
 <title>وضع الضيوف</title>
 <style>
 /* 4.5 «وضع الضيوف» from the phone: its own small page. The first button turns it on (or «الضيوف راحوا», where the TV asks for the family PIN when one is set);
@@ -49,7 +50,7 @@ a{color:var(--acc)}
 <p id="none" class="hidden"><span id="t9">في وضع الضيوف على التلفزيون اضغط زر اكتبها من جوالك وصوّر المربع، أو ادخل من صفحة الجوال.</span> <a href="/" id="t10">صفحة الجوال</a></p>
 <script nonce="__NONCE__">
 (function () {
-  try { var th = localStorage.getItem('urtvTheme'); if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th); } catch (e) { }
+  try { var th = localStorage.getItem('urtvTheme'); if (th === 'light' || th === 'dark') { document.documentElement.setAttribute('data-theme', th); document.querySelector('meta[name=theme-color]').content = th === 'light' ? '#ecedef' : '#1e2126'; } } catch (e) { }
   var EN = document.documentElement.lang === 'en';
   var W = EN ? {
     t1: 'Guests mode', t2: 'A welcome for your guests on the TV. Your photos, tasks and portfolio stay away until they leave.', t3: 'Guests\' Wi-Fi',
