@@ -416,7 +416,7 @@ public final class PhoneRun {
         e.actions.calls.clear();
         check("its presses, and no other", authed(e, "POST", "/api/show_op", "{\"op\":\"next\"}", s).status == 200 && authed(e, "POST", "/api/show_op", "{\"op\":\"go\",\"n\":2}", s).status == 200 && authed(e, "POST", "/api/show_op", "{\"op\":\"keep\",\"n\":0}", s).status == 200
             && e.actions.calls.equals(Arrays.asList("show_op:false:next:-1", "show_op:false:go:2", "show_op:false:keep:0")) && !ok("show", "{\"op\":\"go\"}") && !ok("show", "{\"op\":\"next\",\"n\":1}") && !ok("show", "{\"op\":\"go\",\"n\":50}") && !ok("show", "{\"op\":\"go\",\"n\":-1}")
-            && !ok("show", "{\"op\":\"delete\",\"n\":1}") && !ok("show", "{\"n\":1}") && !ok("show", "{\"op\":\"end\",\"file\":\"x\"}") && ok("show", "{\"op\":\"end\"}"), e.actions.calls + "");
+            && !ok("show", "{\"op\":\"delete\",\"n\":1}") && !ok("show", "{\"n\":1}") && !ok("show", "{\"op\":\"end\",\"file\":\"x\"}") && ok("show", "{\"op\":\"end\"}") && ok("show", "{\"op\":\"play\"}") && ok("show", "{\"op\":\"pause\"}") && !ok("show", "{\"op\":\"play\",\"n\":1}"), e.actions.calls + "");
         check("the album takes the day with the photo, as «صوري» sends it", bytes(e, "POST", "/api/photo", jpeg, "Content-Type", "image/jpeg", "Cookie", "urtv=" + s, "X-UrTV-Session", s, "X-UrTV-Taken", "2024-02-29").status == 200 && "2024-02-29".equals(e.actions.taken)
             && bytes(e, "POST", "/api/photo", jpeg, "Content-Type", "image/jpeg", "Cookie", "urtv=" + s, "X-UrTV-Session", s).status == 200 && "".equals(e.actions.taken), e.actions.taken);
         // another phone, a guest's

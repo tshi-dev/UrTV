@@ -119,7 +119,7 @@ public interface Actions {
     default Result showPhoto(String phone, boolean guest, int n, int total, String name, String taken, byte[] jpeg) { return Result.fail("failed"); }
     /** how it stands for this phone: on, at, got, total, name, keep (may a photo go to the album); why (it may not show now), busy (another phone does) */
     default Map<String, Object> show(String phone, boolean guest) { return new java.util.LinkedHashMap<>(); }
-    /** its presses (Schema "show"): next, prev, go to {@code n}, end, or keep {@code n} in the album */
+    /** its presses (Schema "show"): next, prev, go to {@code n}, play and pause (they go on by themselves), end, or keep {@code n} in the album */
     default Result showOp(String phone, boolean guest, String op, int n) { return Result.fail("failed"); }
     /** one of the photos this phone sent, for its own page after a reload; null for every other phone */
     default byte[] showBack(String phone, int n) { return null; }

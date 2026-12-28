@@ -130,7 +130,7 @@ public class ShowActivity extends Activity {
     private void follow() {
         if (isFinishing() || isDestroyed()) return;
         if (!PhotoShow.TV.on()) { finish(); return; }
-        say();
+        if (!PhotoShow.TV.quiet()) say();
         final int n = PhotoShow.TV.at(), v = PhotoShow.TV.version();
         if (reading || n == shown && v == version) return;
         reading = true;
@@ -199,6 +199,11 @@ public class ShowActivity extends Activity {
         boolean on = key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER || key == KeyEvent.KEYCODE_NUMPAD_ENTER || key == KeyEvent.KEYCODE_BUTTON_A || key == Dir.forwardKey()
             || key == KeyEvent.KEYCODE_DPAD_DOWN || key == KeyEvent.KEYCODE_MEDIA_NEXT;
         boolean back = key == Dir.backKey() || key == KeyEvent.KEYCODE_DPAD_UP || key == KeyEvent.KEYCODE_MEDIA_PREVIOUS;
+        boolean play = key == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE || key == KeyEvent.KEYCODE_MEDIA_PLAY || key == KeyEvent.KEYCODE_MEDIA_PAUSE;
+        if (play) {   // «تمشي وحدها» from the remote
+            PhotoShow.TV.go(key == KeyEvent.KEYCODE_MEDIA_PAUSE || key == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE && PhotoShow.TV.auto() ? "pause" : "play", -1, SystemClock.elapsedRealtime());
+            return true;
+        }
         if (!on && !back) return super.onKeyDown(key, e);
         PhotoShow.TV.go(on ? "next" : "prev", -1, SystemClock.elapsedRealtime());
         return true;
@@ -220,6 +225,7 @@ public class ShowActivity extends Activity {
                 PhotoShow.TV.used(now);
                 if (stopped) startActivity(new Intent(ShowActivity.this, ShowActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP));
             }
+            if (!sounds && !stopped) PhotoShow.TV.turn(now);
             ui.postDelayed(this, TICK_MS);
         }
     };

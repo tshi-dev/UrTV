@@ -58,7 +58,8 @@ a{color:var(--text)}
   <div id="big"><canvas id="bigC" width="720" height="720" role="img"></canvas></div>
   <div id="strip"></div>
   <button id="next" type="button">اللي بعدها</button>
-  <div class="two"><button id="keep" class="b" type="button">خلّها عندنا</button><button id="end" class="b" type="button">خلاص</button></div>
+  <div class="two"><button id="auto" class="b" type="button">تمشي وحدها</button><button id="keep" class="b" type="button">خلّها عندنا</button></div>
+  <button id="end" class="b" type="button">خلاص</button>
 </div>
 <div id="byeP" class="hidden">
   <h1 id="t8">رجع التلفزيون مثل ما كان</h1>
@@ -74,7 +75,7 @@ a{color:var(--text)}
   var W = EN ? {
     t1: 'Show your photos on the TV', t2: 'Pick them on your phone and they come up large on the screen. Nothing of them stays on the TV.', t3: 'Pick photos', t4: 'Photos only, up to 50. No videos.',
     t5: 'Show them on the TV?', t6: 'Whose photos? The name shows on the screen, or leave it empty', t7: 'On the TV now', t8: 'The TV is back as it was', t9: 'And none of your photos is left on it.',
-    t10: 'Scan the code on the TV, or come from the phone page.', t11: 'Phone page', yes: 'Yes', no: 'No', next: 'Next', keep: 'Keep it here', end: 'That\'s all', again: 'Show other photos',
+    t10: 'Scan the code on the TV, or come from the phone page.', t11: 'Phone page', yes: 'Yes', no: 'No', next: 'Next', auto: 'Play by itself', stay: 'Stop on this one', keep: 'Keep it here', end: 'That\'s all', again: 'Show other photos',
     small: 'Making them smaller on your phone, {n} of {all}', many: '{n} photos. Tap one to leave it out.', one: 'One photo.', odd: '{n} could not be opened and are left out.', more: 'Only the first 50 were taken.', nophoto: 'No photo here. Pick others.',
     photo: 'Photo {n} of {all}', up: 'It is coming up on the TV', kept: 'It is in My photos now', photo_full: 'My photos is full. Delete one there first.', photo_refused: 'My photos did not take this one.', photo_camera: 'My photos did not take this one.', guests_on: 'You have guests now. Keep it after they leave.',
     show_later: 'The TV needs a little rest. Try again later.', show_over: 'The TV time is over for today.', show_kids: 'Kids mode is on. Photos show when it is off.', show_guests: 'You have guests now. Photos show after they leave.',
@@ -83,7 +84,7 @@ a{color:var(--text)}
     connecting: 'Reaching the TV', waiting: 'Press Allow on the TV with the remote.', denied: 'The TV said no.', ended: 'The request ended. Scan the code again.', timeout: 'Nobody answered on the TV. Scan the code again.', no_session: 'The phone was away for long. Scan the code again.', failed: 'It did not reach the TV. Check the Wi-Fi and try again.',
     wrong: 'This code is old. Scan the new one.', busy: 'Another phone is waiting for the TV.', locked: 'The TV takes no new phone now.', slow_down: 'A little slower, then try again.', old: 'This TV does not show photos from the phone yet. Update its apps.'
   } : {
-    small: 'نصغّرها في جوالك، {n} من {all}', many: '{n} صور. اللي ما تبيها اضغطها.', one: 'صورة وحدة.', odd: '{n} ما انفتحت وتركناها.', more: 'أخذنا أول ٥٠ صورة بس.', nophoto: 'ما لقينا صورة هنا. اختر غيرها.',
+    auto: 'تمشي وحدها', stay: 'وقّفها هنا', small: 'نصغّرها في جوالك، {n} من {all}', many: '{n} صور. اللي ما تبيها اضغطها.', one: 'صورة وحدة.', odd: '{n} ما انفتحت وتركناها.', more: 'أخذنا أول ٥٠ صورة بس.', nophoto: 'ما لقينا صورة هنا. اختر غيرها.',
     photo: 'صورة {n} من {all}', up: 'طالعة على التلفزيون', kept: 'صارت في ألبوم صوري', photo_full: 'ألبوم صوري مليان. احذف منه صورة أول.', photo_refused: 'ألبوم صوري ما أخذ هالصورة.', photo_camera: 'ألبوم صوري ما أخذ هالصورة.', guests_on: 'عندكم ضيوف الحين. خلّها عندكم بعد ما يروحون.',
     show_later: 'التلفزيون يبي له راحة شوي. جرّب بعدين.', show_over: 'خلص وقت التلفزيون لليوم.', show_kids: 'وضع الأطفال شغّال. الصور تنعرض إذا انطفى.', show_guests: 'عندكم ضيوف الحين. الصور تنعرض بعد ما يروحون.',
     show_scan: 'عندكم ضيوف الحين. صوّر المربع من شاشة الضيوف وتنعرض صورك.', show_left: 'التلفزيون ما عاد ياخذ صور من الضيوف.', show_busy: 'جوال ثاني يعرض صوره الحين. دورك بعده.', show_gone: 'الصور انقفلت من التلفزيون.',
@@ -92,8 +93,8 @@ a{color:var(--text)}
     wrong: 'هالمربع قديم. صوّر الجديد.', busy: 'جوال ثاني ينتظر التلفزيون.', locked: 'التلفزيون ما ياخذ جوال جديد الحين.', slow_down: 'شوي شوي، وجرّب مرة ثانية.', old: 'هالتلفزيون ما يعرض صور الجوال للحين. حدّث تطبيقاته.'
   };
   var $ = function (id) { return document.getElementById(id); }, MAX = 1920, LIMIT = 900000, MOST = 50;
-  if (EN) { ['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8', 't9', 't10', 't11', 'yes', 'no', 'next', 'keep', 'end', 'again'].forEach(function (k) { $(k).textContent = W[k]; }); document.title = W.t1; }
-  var sess = null, poll = null, page = '', photos = [], at = -1, run = 0, album = true, asking = false;   // run: another number for every show, so what is still on its way for an old one does nothing
+  if (EN) { ['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8', 't9', 't10', 't11', 'yes', 'no', 'next', 'auto', 'keep', 'end', 'again'].forEach(function (k) { $(k).textContent = W[k]; }); document.title = W.t1; }
+  var sess = null, poll = null, page = '', photos = [], at = -1, run = 0, album = true, asking = false, plays = false;   // run: another number for every show, so what is still on its way for an old one does nothing
   try { sess = sessionStorage.getItem('urtv'); $('name').value = localStorage.getItem('urtvShowName') || ''; } catch (e) { }
   function num(n) { return EN ? String(n) : String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
   function put(t, n, all) { return t.replace('{n}', num(n)).replace('{all}', num(all)); }
@@ -209,7 +210,7 @@ a{color:var(--text)}
   function live() {
     var s = $('strip'); s.textContent = ''; at = -1;
     photos.forEach(function (p, i) { p.box.removeAttribute('aria-pressed'); p.box.setAttribute('aria-label', put(W.photo, i + 1, photos.length)); p.box.onclick = function () { op('go', i); }; s.appendChild(p.box); });
-    go('live'); $('keep').classList.toggle('hidden', !album); stand(0);
+    go('live'); $('keep').classList.toggle('hidden', !album); $('auto').classList.toggle('hidden', photos.length < 2); moving(false); stand(0);
   }
   function stand(n) {
     if (n === at || !photos[n]) return;
@@ -219,6 +220,7 @@ a{color:var(--text)}
     createImageBitmap(photos[n].blob).then(function (img) { if (at === n) { cover($('bigC'), img); $('bigC').setAttribute('aria-label', put(W.photo, n + 1, photos.length)); } img.close(); }, function () { });
     say('');
   }
+  function moving(on) { plays = on; $('auto').textContent = on ? W.stay : W.auto; }
   function bye() { run++; photos = []; at = -1; $('strip').textContent = $('grid').textContent = ''; go('bye'); }
   function op(o, n) {
     return call('/api/show_op', n === undefined ? { op: o } : { op: o, n: n }).then(function (j) {
@@ -229,6 +231,7 @@ a{color:var(--text)}
     });
   }
   $('next').onclick = function () { op('next'); };
+  $('auto').onclick = function () { op(plays ? 'pause' : 'play'); };
   $('keep').onclick = function () { op('keep', at); };
   $('end').onclick = function () { op('end'); };
   $('again').onclick = function () { go('pick'); look(); };
@@ -243,7 +246,7 @@ a{color:var(--text)}
       if (!sess || page !== was) return;
       if (!j.ok) { if (page !== 'live') { go('pick'); why(j); } return; }
       album = !!j.keep;
-      if (page === 'live') { if (!j.on) bye(); else stand(j.at); return; }
+      if (page === 'live') { if (!j.on) bye(); else { stand(j.at); moving(!!j.auto); } return; }
       if (j.on && page !== 'ask') { back(j); return; }
       if (!page) go('pick');
       if (page === 'pick' && (j.why || j.busy)) say(W[j.why || 'show_busy'] || W.failed, true);

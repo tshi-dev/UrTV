@@ -176,12 +176,12 @@ public final class Schema {
                 for (String k : own) if (!body.containsKey(k)) return no("no " + k);
                 return c;
             }
-            case "show": {   // 4.4 «اعرضها على التلفزيون»: {"op":"next"}, prev, end; {"op":"go","n":3} and {"op":"keep","n":3}: a photo by its number, from 0
+            case "show": {   // 4.4 «اعرضها على التلفزيون»: {"op":"next"}, prev, play, pause, end; {"op":"go","n":3} and {"op":"keep","n":3}: a photo by its number, from 0
                 Clean c = only(body, "op", "n");
                 if (!c.ok()) return c;
                 Object op = body.get("op");
                 boolean one = "go".equals(op) || "keep".equals(op);
-                if (!one && !"next".equals(op) && !"prev".equals(op) && !"end".equals(op)) return no("bad op");
+                if (!one && !"next".equals(op) && !"prev".equals(op) && !"play".equals(op) && !"pause".equals(op) && !"end".equals(op)) return no("bad op");
                 return one ? range(body.get("n"), 0, ShowRule.MAX - 1) ? c : no("bad n") : body.containsKey("n") ? no("n is not of this op") : c;
             }
             case "message": {   // 4.3 #53: a short message for the TV's screen (up to 200 characters, a few lines)

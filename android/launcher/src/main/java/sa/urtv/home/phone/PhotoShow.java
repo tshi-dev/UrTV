@@ -110,15 +110,33 @@ public final class PhotoShow {
 
     synchronized void kept(int n) { if (s != null && n >= 0 && n < s.got) kept[n] = true; }
 
-    /** a press on the remote or the phone: next, prev, or go with a number */
+    /** a press on the remote or the phone: next, prev, go with a number, or play and pause */
     public void go(String op, int n, long now) {
         synchronized (this) {
             if (s == null) return;
-            s.used = now;
+            s.used = s.turned = now;
+            s.quiet = false;
+            if (op.equals("play")) s.auto = true; else if (op.equals("pause")) s.auto = false;
             s.at = ShowRule.after(s, op, n, now);
         }
         changed();
     }
+
+    /** «تمشي وحدها»: the next one when its time has come (the page asks every two seconds); never counted as a press */
+    public void turn(long now) {
+        synchronized (this) {
+            if (s == null || !ShowRule.turns(s, now)) return;
+            s.turned = now;
+            s.quiet = true;
+            s.at = ShowRule.after(s, "next", -1, now);
+        }
+        changed();
+    }
+
+    public synchronized boolean auto() { return s != null && s.auto; }
+
+    /** the photo came by itself: the name and the number are not said again */
+    public synchronized boolean quiet() { return s != null && s.quiet; }
 
     /** the end, whoever asked for it: nothing of the photos is left */
     public void end() {

@@ -510,6 +510,7 @@ final class PhoneActions implements Actions {
             m.put("got", (long) tv.got());
             m.put("total", (long) tv.count(android.os.SystemClock.elapsedRealtime()));
             m.put("name", tv.name());
+            m.put("auto", tv.auto());
         }
         m.put("keep", !guest);   // the album is the family's
         String why = sa.urtv.home.ShowActivity.closed(app, guest);

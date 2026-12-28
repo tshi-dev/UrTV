@@ -13,6 +13,8 @@ public final class ShowRule {
     public static final int MAX = 50, SIDE = 2048, NAME = 20;
     /** no key and no press on the phone for this long: it ends by itself; how long the name and the number stay; a next photo not here after this long is not waited for */
     public static final long IDLE_MS = 10 * 60_000L, SAY_MS = 5_000, COMING_MS = 20_000;
+    /** «تمشي وحدها»: how long each photo stays when they go on by themselves */
+    public static final long TURN_MS = 8_000;
     /** this much of the TV's storage stays free, whatever is shown */
     public static final long ROOM = 100L * 1024 * 1024;
     /** a photo that loses no more than this much of itself fills the screen (3:2 and 16:9); the others are shown whole, their soft dark copy behind them */
@@ -24,8 +26,9 @@ public final class ShowRule {
         final boolean guest;
         final int total;
         int got, at;
-        long used, came;
-        State(String owner, boolean guest, String name, int total, long now) { this.owner = owner; this.guest = guest; this.name = name; this.total = total; used = came = now; }
+        long used, came, turned;   // turned: when the photo on the screen came
+        boolean auto, quiet;       // auto: they go on by themselves; quiet: the last change was one of those
+        State(String owner, boolean guest, String name, int total, long now) { this.owner = owner; this.guest = guest; this.name = name; this.total = total; used = came = turned = now; }
     }
 
     /**
@@ -56,13 +59,17 @@ public final class ShowRule {
     /** «٣ من ١٢»: all that were chosen; those that are here when the rest never came */
     static int count(State s, long now) { return coming(s, now) ? s.total : s.got; }
 
-    /** The photo after a press: next, prev, or go with its number. Round and round, but never to one that is still on its way. */
+    /** The photo after a press: next, prev, or go with its number; play and pause leave it. Round and round, but never to one that is still on its way. */
     static int after(State s, String op, int n, long now) {
+        if (op.equals("play") || op.equals("pause")) return s.at;
         if (op.equals("go")) return n >= 0 && n < s.got ? n : s.at;
         int to = s.at + (op.equals("prev") ? -1 : 1);
         if (to >= 0 && to < s.got) return to;
         return coming(s, now) ? s.at : to < 0 ? s.got - 1 : 0;
     }
+
+    /** is it time for the next one, when they go on by themselves? It is no press: the ten minutes go on (IDLE_MS) */
+    static boolean turns(State s, long now) { return s.auto && s.got > 1 && now - s.turned >= TURN_MS; }
 
     static boolean idle(State s, long now) { return now - s.used >= IDLE_MS; }
 

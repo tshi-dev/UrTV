@@ -101,6 +101,17 @@ public final class ShowRuleRun {
         check("and the second press has nothing left to do", !tv.keeps(0) && tv.keeps(1), "");
         tv.go("next", -1, t + 9 * MIN);
         check("a press on the remote or the phone goes on, and the ten minutes begin again", tv.at() == 1 && !tv.idle(t + 18 * MIN) && tv.idle(t + 19 * MIN), tv.at());
+        // «تمشي وحدها»
+        long g = t + 10 * MIN; tv.turn(g);
+        check("they stay where they are until somebody lets them go on by themselves", tv.at() == 1 && !tv.auto(), tv.at());
+        tv.go("play", -1, g); tv.turn(g + ShowRule.TURN_MS - 1); boolean waits = tv.at() == 1; tv.turn(g + ShowRule.TURN_MS);
+        check("then each stays its eight seconds, and one that came by itself does not say its name again", waits && tv.auto() && tv.at() == 2 && tv.quiet(), tv.at());
+        tv.go("prev", -1, g + ShowRule.TURN_MS + 5_000); tv.turn(g + 2 * ShowRule.TURN_MS);
+        check("a press gives its photo the whole eight seconds, and says its name", tv.at() == 1 && !tv.quiet() && tv.auto(), tv.at());
+        for (long k = g + 16_000; k < g + 10 * MIN; k += 2_000) tv.turn(k);
+        check("R-860: going on by itself is no press: ten minutes after the last one it is over", tv.idle(g + ShowRule.TURN_MS + 5_000 + 10 * MIN) && !tv.idle(g + 10 * MIN), "");
+        tv.go("pause", -1, g + 11 * MIN); int stays = tv.at(); tv.turn(g + 12 * MIN);
+        check("and it stops where it is", tv.at() == stays && !tv.auto(), tv.at());
         int v = tv.version();
         check("the same phone picks others: the show begins again with them, and what was kept of the first is not counted", tv.put(cache, "p", true, 0, 1, "", "", p[1], t).equals("first") && tv.got() == 1 && tv.at() == 0 && tv.version() != v && tv.keeps(0) && tv.guest() && Arrays.equals(tv.read(0), p[1]), "");
         tv.end();

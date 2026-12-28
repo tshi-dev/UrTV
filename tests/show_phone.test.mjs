@@ -59,12 +59,12 @@ async function boot(T, { en = false, w = 390, h = 844, scheme = 'dark', session 
       T.got[n] = b; T.sent.push({ n, total: +H['x-urtv-total'], name: H['x-urtv-name'], day: H['x-urtv-taken'], b });
       return json({ ok: true, result: n ? 'more' : 'first' });
     }
-    if (u.pathname === '/api/show') return json({ ok: true, on: T.on, busy: !!T.busy, keep: T.keep, ...(T.why ? { why: T.why } : {}), ...(T.on ? { at: T.at, got: T.got.length, total: T.total, name: T.name } : {}) });
+    if (u.pathname === '/api/show') return json({ ok: true, on: T.on, busy: !!T.busy, keep: T.keep, ...(T.why ? { why: T.why } : {}), ...(T.on ? { at: T.at, got: T.got.length, total: T.total, name: T.name, auto: !!T.auto } : {}) });
     if (u.pathname === '/api/show_op') {
       const b = JSON.parse(q.postData()); T.ops.push(b);
       if (!T.on) return json({ ok: false, error: 'show_gone' });
       if (T.opNo) return json({ ok: false, error: T.opNo });
-      if (b.op === 'end') T.on = false; else if (b.op === 'go') T.at = b.n; else if (b.op !== 'keep') T.at = (T.at + (b.op === 'next' ? 1 : -1) + T.got.length) % T.got.length;
+      if (b.op === 'end') T.on = false; else if (b.op === 'play' || b.op === 'pause') T.auto = b.op === 'play'; else if (b.op === 'go') T.at = b.n; else if (b.op !== 'keep') T.at = (T.at + (b.op === 'next' ? 1 : -1) + T.got.length) % T.got.length;
       return json({ ok: true, result: b.op === 'keep' ? 'photo_added' : 'done' });
     }
     return r.abort();
@@ -115,6 +115,11 @@ for (const [lang, en] of [['ar', false], ['en', true]]) {
   check(`${lang}: a small one is jumped to`, await until(async () => T.at === 2 && await S.p.locator('#strip button').nth(2).getAttribute('aria-current') === 'true'));
   T.at = 0;
   check(`${lang}: a press on the TV's remote is followed here`, await until(async () => await S.p.locator('#strip button').nth(0).getAttribute('aria-current') === 'true'));
+  const word = () => S.p.textContent('#auto'), first = await word();
+  await S.p.click('#auto');
+  check(`${lang}: they go on by themselves when asked, and the same button stops them`, await until(async () => T.auto === true && await word() !== first) && await fits(S), await word());
+  await S.p.click('#auto');
+  check(`${lang}: stopped, the button is as it was`, await until(async () => T.auto === false && await word() === first), await word());
   await S.p.click('#keep');
   check(`${lang}: the one on the screen goes to the album, only when asked`, await until(async () => (await state(S)).length > 5) && JSON.stringify(T.ops.filter(o => o.op === 'keep')) === '[{"op":"keep","n":0}]');
   await S.p.reload(); await S.p.waitForSelector('#liveP:not(.hidden)');
