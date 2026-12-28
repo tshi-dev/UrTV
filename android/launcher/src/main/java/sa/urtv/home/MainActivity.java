@@ -607,9 +607,9 @@ public class MainActivity extends Activity {
             scheduleWallpaper(WallTurn.left(prefs().getLong("wallpaperAt", 0), System.currentTimeMillis(), WALLPAPER_INTERVAL_MS));
             checkOwnChanged();   // the owner added or removed photos while another app was in front
         }
-        away = false;
         if (start != null) start.resumed(homeAsked);   // 4.4 «يفتح على طول»: last, the home as it is
         homeAsked = false;
+        away = false;
     }
 
     @Override
