@@ -93,6 +93,25 @@ public class AuthorActivity extends PartyActivity {
         if (screen == Screen.WRITE) { game.endWrite(); next(); } else if (screen == Screen.VOTE) reveal(); else onward();
     }
 
+    // ---------------------------------------------------------------- the moving «طريقة اللعب»: these same screens over a round that is only for show
+
+    @Override protected void howtoPose(HowToScript s, HowToScene v) {
+        AuthorGame g = game; Screen on = screen; long ms = writeMs; Runnable back = aside(s.step < 2 ? s.before(false) + 4000 : 0);
+        try {
+            String[] wrote = HowToShow.wrote(S::tv); AuthorGame.Prompt q = new AuthorGame.Prompt("show", S.tv("وش تاخذ معك للقمر؟"), "", true); writeMs = 60_000;
+            for (int seed = 0; ; seed++) {   // the answers are shuffled: the one that is shown is the second person's
+                game = new AuthorGame(3, new ArrayList<>(java.util.Arrays.asList(q, q, q, q, q, q)), new java.util.Random(seed)); int b = s.step == 0 ? s.beat : 9;
+                if (b >= 2) game.submit(1, wrote[1]); if (b >= 3) game.submit(0, wrote[0]); if (b == 9) { game.submit(2, wrote[2]); game.endWrite(); } if (b < 9 || game.shownWriter() == 1 || seed > 50) break;
+            }
+            screen = s.step == 0 ? Screen.WRITE : s.step == 1 ? Screen.VOTE : s.beat == 0 ? Screen.REVEAL : Screen.BOARD;
+            if (s.step == 2 || s.step == 1 && s.beat == 2) game.vote(0, 1); if (s.step == 2) { game.vote(2, 0); game.reveal(); for (int i = 0; i < 3; i++) score.add(i, game.gained[i]); }
+            draw();
+        } finally { game = g; screen = on; writeMs = ms; back.run(); }
+    }
+    @Override protected void howtoTick(HowToScript s, long ms) { if (s.step == 0) showBar(60_000, ms); }
+
+    // ---------------------------------------------------------------- the screens
+
     @Override protected void draw() {
         bar = null; String at = game == null ? "" : S.t("السؤال %s من %s", num(Math.min(game.index, game.total - 1) + 1), num(game.total));
         switch (screen) {

@@ -47,6 +47,18 @@ abstract class PartyActivity extends GameActivity {
         if (v >= 0) { if (v != sel) { sel = v; redraw(); } } else if (v == -1) again.run(); else if (v == -2) { closePhones(); settings.run(); } else finish();
     }
 
+    // ---------------------------------------------------------------- for the moving «طريقة اللعب»: what every party game puts aside while a round for show is drawn (howtoPose)
+
+    private long showAge;
+    /** three people, no points yet and a screen that has been up for `age`; the answer puts everything back */
+    protected final Runnable aside(long age) {
+        final String[] n = names; final int[][] w = who; final GameScore sc = score; final long at = phaseAt, p = pausedAt; final int k = sel;
+        names = new String[] {S.t("سارة"), S.t("فهد"), S.t("نورة")}; who = cast(3, false); score = new GameScore(3); sel = 0; pausedAt = 0; phaseAt = System.currentTimeMillis() - age; showAge = age;
+        return () -> { names = n; who = w; score = sc; phaseAt = at; pausedAt = p; sel = k; };
+    }
+    /** the bar of a show goes on between two beats */
+    protected final void showBar(long total, long ms) { if (bar != null) bar.set(Math.max(0, total - showAge - ms)); }
+
     // ---------------------------------------------------------------- the pieces
 
     /** the line at the top of a round's screen, and a smaller one at its end side */

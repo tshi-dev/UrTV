@@ -102,7 +102,7 @@ final class HowToShow {
     private static String[] w(Words w, String... v) { String[] o = new String[v.length]; for (int i = 0; i < v.length; i++) o[i] = w.in(v[i]); return o; }
 
     /** the games that have it (the engine's games: `engine`) */
-    static final String[] IDS = {"quiz", "letter-hive", "emoji", "logic", "maths", "closest", "quran-verse"};
+    static final String[] IDS = {"quiz", "letter-hive", "emoji", "logic", "maths", "closest", "quran-verse", "who-said", "reciter", "author", "draw"};
     static boolean has(String id) { return Arrays.asList(IDS).contains(id); }
 
     /** three steps of beats, or null for a game that has none */
@@ -111,7 +111,9 @@ final class HowToShow {
         switch (id) {
             case "quiz": return quiz(w);
             case "letter-hive": return hive(en, w);
-            case "emoji": case "logic": case "maths": case "closest": case "quran-verse": return ask(id, w);
+            case "emoji": case "logic": case "maths": case "closest": case "quran-verse": case "who-said": case "reciter": return ask(id, w);
+            case "author": return author(w);
+            case "draw": return draw(en, w);
             default: return null;
         }
     }
@@ -124,15 +126,59 @@ final class HowToShow {
             case "logic": return other ? new Ask(0, 3, null, w(w, "كمّل: 1، 3، 5", "7", "6", "8", "9")) : new Ask(1, 3, null, w(w, "كمّل: 2، 4، 6", "7", "8", "9", "10"));
             case "maths": return other ? new Ask(0, 3, null, "9 + 6", "15", "14", "16", "13") : new Ask(1, 3, null, "7 × 8", "54", "56", "48", "63");
             case "closest": return other ? new Ask(0, 3, null, w(w, "كم يوم في السنة الميلادية؟", "365", "355", "350", "300")) : new Ask(1, 3, null, w(w, "كم متر طول برج المملكة؟", "150", "302", "500", "700"));
+            case "who-said": return other ? new Ask(0, 3, null, w(w, "وجدتها!", "أرخميدس", "نيوتن", "أينشتاين", "غاليليو")) : new Ask(1, 3, null, w(w, "أنا أفكر، إذن أنا موجود", "أفلاطون", "ديكارت", "أرسطو", "نيوتن"));
+            case "reciter": return other ? new Ask(0, 3, null, w(w, "من القارئ؟", "سعد الغامدي", "ماهر المعيقلي", "مشاري العفاسي", "عبدالباسط عبدالصمد")) : new Ask(1, 3, null, w(w, "من القارئ؟", "ماهر المعيقلي", "مشاري العفاسي", "عبدالباسط عبدالصمد", "سعد الغامدي"));
             default: return new Ask(1, 3, null, w(w, "بداية الآية", "الأولى", "الثانية", "الثالثة", "الرابعة"));   // no word of a verse is written here: on the TV stands a verse of the game's own bank
         }
     }
+    /** something is heard: a question over a line of sound */
+    static Pic wave(String q) { Pic p = new Pic(SCREEN).t(22, 20, 436, 70, 44, WHITE, q); int[] tall = {34, 60, 92, 56, 120, 96, 70, 130, 100, 60, 110, 76, 48, 90, 50}; for (int i = 0; i < tall.length; i++) p.r(67 + i * 23.6f, 170 - tall[i] / 2f, 14, tall[i], 7, i < 9 ? GOLD : 0x59F2A93B); return p; }
+    /** something to write under a question and «أرسل»; what is written is not a number */
+    static Pic write(int[] ground, String q, String typed, String hint, String send, boolean finger) {
+        return new Pic(ground).r(14, 40, 284, 170, 24, CARD).w(26, 40, 260, 160, 44, WORD, q).r(14, 240, 284, 90, 22, CARD).t(24, 240, 264, 84, 40, typed.isEmpty() ? 0x8016140F : WORD, typed.isEmpty() ? hint : typed).r(14, 360, 284, 90, 24, GOLD).t(24, 360, 264, 82, 42, WORD, send).f(finger, 156, 418);
+    }
+    /** a question over a list of names; `picked` and `finger` as in `four` */
+    static Pic list(int[] ground, String q, String[] o, int picked, int finger) {
+        Pic p = new Pic(ground).w(14, 24, 284, 170, 46, WHITE, q);
+        for (int i = 0; i < o.length; i++) { float y = 214 + i * 104; boolean on = i == picked, off = picked >= 0 && !on; p.r(14, y, 284, 90, 24, on ? GOLD : off ? DIM : CARD).t(24, y, 264, 82, 42, off ? PALE : WORD, o[i]).f(i == finger, 200, y + 60); }
+        return p;
+    }
+    /** two drawings, a finger's strokes on a square of 1000: what a phone sends and the TV shows («ارسم وخمّن») */
+    static final String[] SUN = {"500,300 590,325 660,390 690,480 670,575 600,650 500,680 400,650 330,575 310,480 340,390 410,325 500,300", "500,210 500,90", "690,290 780,205", "780,490 900,490", "690,690 780,780", "500,770 500,890", "310,690 220,780", "220,490 100,490", "310,290 220,205"},
+        HOUSE = {"250,480 250,850 750,850 750,480", "170,520 500,180 830,520", "430,850 430,630 570,630 570,850", "330,560 400,560 400,630 330,630 330,560"};
+    /** the first `n` strokes as the TV's board takes them */
+    static List<int[]> ink(String[] s, int n) { List<int[]> v = new ArrayList<>(); for (int i = 0; i < Math.min(n, s.length); i++) { String[] xy = s[i].split("[ ,]"); int[] a = new int[xy.length]; for (int k = 0; k < a.length; k++) a[k] = Integer.parseInt(xy[k]); v.add(a); } return v; }
+    private static Pic strokes(Pic p, String[] s, int n, float x, float y, float size, float width) {
+        for (int[] a : ink(s, n)) { StringBuilder b = new StringBuilder(); for (int i = 0; i < a.length; i += 2) b.append(i > 0 ? " " : "").append(Math.round(x + a[i] * size / 1000)).append(',').append(Math.round(y + a[i + 1] * size / 1000)); p.l(width, WORD, b.toString()); }
+        return p;
+    }
+    static final int[] RUST = {0xFF7A3A1E, 0xFFB5622F};
+    private static Beat[][] draw(boolean en, Words w) {
+        String send = w.in("أرسل"), sun = w.in("شمس"), house = w.in("بيت"), hint = w.in("تخمينك"), guess = w.in("خمّن الرسمة"); int[] g = RUST; Beat[] see = new Beat[5]; int[] n = {0, 1, 4, 7, 9}, ms = {1200, 700, 700, 700, 1300};
+        for (int i = 0; i < 5; i++) see[i] = b(ms[i], board(en, SUN, n[i], w.in("سارة"), null), strokes(new Pic(g).t(14, 24, 284, 90, 60, WHITE, sun).r(14, 134, 284, 284, 26, CARD), SUN, n[i], 24, 144, 264, 8));
+        Pic drawn = board(en, HOUSE, 4, w.in("فهد"), null);
+        return new Beat[][] {see, {b(900, board(en, HOUSE, 2, w.in("فهد"), null), write(g, guess, "", hint, send, false)), b(1100, drawn, write(g, guess, house, hint, send, false)), b(700, drawn, write(g, guess, house, hint, send, true)), b(1500, drawn, says(GREEN, w.in("صح"), house))},
+            {b(2500, board(en, HOUSE, 4, w.in("فهد"), house), says(GREEN, house, "+3")), b(2500, rank(w.in("سارة"), "3", w.in("نورة"), "2", w.in("فهد"), "2"), says(NIGHT, w.in("الأول"), "3"))}};
+    }
+    /** the paper with a drawing at the end side, who draws beside it, and the word when it is out */
+    private static Pic board(boolean en, String[] s, int n, String who, String word) {
+        Pic p = new Pic(SCREEN).r(226, 14, 242, 242, 18, CARD).t(12, 50, 204, 60, 36, WHITE, who); if (word != null) p.r(22, 128, 184, 84, 16, GOLD).t(28, 128, 172, 76, 40, WORD, word); return strokes(p, s, n, en ? 232 : 18, 20, 230, 6);
+    }
+    /** what three people wrote to one question («من كاتبها؟») */
+    static String[] wrote(Words w) { return w(w, "قهوتي", "دلة وتمر", "بطانية"); }
+    private static Beat[][] author(Words w) {
+        String q = w.in("وش تاخذ معك للقمر؟"), send = w.in("أرسل"), hint = w.in("إجابتك"), me = wrote(w)[0], his = wrote(w)[1], ask = w.in("من كتب: %s؟").replace("%s", his); String[] who = w(w, "فهد", "نورة"); int[] g = BLUE; Pic asked = asks(q, w.in("اكتبوا إجاباتكم من جوالاتكم"), null), shown = asks(his, w.in("خمّنوا من كتبها في جوالاتكم"), null);
+        return new Beat[][] {{b(1700, asked, write(g, q, "", hint, send, false)), b(1200, asked, write(g, q, me, hint, send, false)), b(700, asked, write(g, q, me, hint, send, true)), b(1000, asked, says(g, w.in("وصل جوابك"), me))},
+            {b(1400, shown, list(g, ask, who, -1, -1)), b(700, shown, list(g, ask, who, -1, 0)), b(1900, shown, list(g, ask, who, 0, -1))},
+            {b(2800, turn(his, w.in("فهد")), says(GREEN, w.in("صح"), "+1")), b(2500, rank(w.in("سارة"), "1", w.in("فهد"), "1", w.in("نورة"), "0"), says(NIGHT, "1", w.in("نقطة وحدة")))}};
+    }
+
     /** the numbers three people write */
     static String[] written(String id) { return id.equals("closest") ? new String[] {"300", "280", "350"} : new String[] {"56", "56", "54"}; }
     private static Beat[][] ask(String id, Words w) {
-        Ask a = question(id, false, w); String q = a.text[0], right = w.in("صح"), plus = "+3"; String[] o = a.opts(); boolean typed = id.equals("maths") || id.equals("closest"); int[] g = id.equals("quran-verse") ? GREEN : BLUE;
+        Ask a = question(id, false, w); String q = a.text[0], right = w.in("صح"), plus = "+3"; String[] o = a.opts(); boolean typed = id.equals("maths") || id.equals("closest"); boolean heard = id.equals("reciter"); int[] g = id.equals("quran-verse") || heard ? GREEN : BLUE;
         Beat end = b(3000, rank(w.in("سارة"), "3", w.in("فهد"), "2", w.in("نورة"), id.equals("closest") ? "1" : "0"), says(NIGHT, w.in("الأول"), "3"));
-        if (!typed) { Pic asked = asks(q, o, -1); return new Beat[][] {{b(3400, asked, pick(g, q, o, -1, -1))}, {b(900, asked, pick(g, q, o, -1, -1)), b(700, asked, pick(g, q, o, -1, 1)), b(1700, asked, pick(g, q, o, 1, -1)), b(1200, asked, pick(g, q, o, 1, -1))}, {b(2800, asks(q, o, a.right), says(GREEN, right, plus)), end}}; }
+        if (!typed) { Pic asked = heard ? wave(q) : asks(q, o, -1); return new Beat[][] {{b(3400, asked, pick(g, q, o, -1, -1))}, {b(900, asked, pick(g, q, o, -1, -1)), b(700, asked, pick(g, q, o, -1, 1)), b(1700, asked, pick(g, q, o, 1, -1)), b(1200, asked, pick(g, q, o, 1, -1))}, {b(2800, asks(q, o, a.right), says(GREEN, right, plus)), end}}; }
         String me = written(id)[0], send = w.in("أرسل"); boolean en = !w.in("أرسل").equals("أرسل"); Pic asked = asks(q, w.in(id.equals("closest") ? "اكتبوا أقرب رقم في جوالاتكم" : "اكتبوا الجواب في جوالاتكم"), null), empty = keys(en, g, q, "", send, -1); Beat[] type = new Beat[me.length() + 3];
         for (int i = 0; i < me.length(); i++) type[i] = b(700, asked, keys(en, g, q, me.substring(0, i + 1), send, me.charAt(i) - '0'));
         type[me.length()] = b(600, asked, keys(en, g, q, me, send, -1)); type[me.length() + 1] = b(700, asked, keys(en, g, q, me, send, 10)); type[me.length() + 2] = b(1700, asked, says(g, w.in("وصل جوابك"), me));

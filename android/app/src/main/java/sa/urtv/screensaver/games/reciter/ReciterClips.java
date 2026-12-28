@@ -23,7 +23,7 @@ public final class ReciterClips {
 
     public static final class Clip {
         public final String reciter, id; public final int surah, ayah, startMs, endMs, kbps, hz; public final long file, first; public final boolean known;
-        Clip(String reciter, boolean known, int surah, int ayah, int startMs, int endMs, long file, long first, int kbps, int hz) {
+        public Clip(String reciter, boolean known, int surah, int ayah, int startMs, int endMs, long file, long first, int kbps, int hz) {
             this.reciter = reciter; this.known = known; this.surah = surah; this.ayah = ayah; this.startMs = startMs; this.endMs = endMs; this.file = file; this.first = first; this.kbps = kbps; this.hz = hz;
             id = reciter + "-" + surah + "-" + ayah;
         }

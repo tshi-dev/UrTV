@@ -208,6 +208,14 @@ public class WhoSaidActivity extends ChoiceActivity {
 
     @Override protected int dark() { return GameLook.CLAY_DEEP; }
     private String round1() { return S.t("السؤال %s من %s", num(number()), num(total)); }
+    // the moving «طريقة اللعب»: the question for show, and what it stands in the place of
+    private long showLeft;
+    @Override protected Runnable keepScreen() { final Screen on = screen; final WhoSaidGame.Question was = q; final long ms = askMs, at = askedAt; return () -> { screen = on; q = was; askMs = ms; askedAt = at; }; }
+    @Override protected void showScreen(int what, int nth, HowToScript s) {
+        HowToShow.Ask a = HowToShow.question(id(), nth == 1, S::tv); java.util.List<String> o = java.util.Arrays.asList(a.opts()); q = new WhoSaidGame.Question(new WhoSaidGame.Item("show", WhoSaidGame.WORLD, WhoSaidGame.SAID, a.text[0], o.get(a.right), new ArrayList<String>(), S.tv(nth == 1 ? "عالم من اليونان" : "فيلسوف من فرنسا")), o, a.right);
+        screen = what == 0 ? Screen.ASK : what == 1 ? Screen.ANSWER : Screen.END; askMs = 20_000; askedAt = System.currentTimeMillis() - s.before(true); showLeft = askMs - s.before(true);
+    }
+    @Override protected void howtoTick(HowToScript s, long ms) { if (bar != null && s.step < 2) bar.set(Math.max(0, showLeft - ms)); }
     /** the words on their card, as big as they fit */
     private void quote(float w, float h, float x, float y, float size) {
         String s = words(); boolean verse = s.indexOf('\n') > 0; int lines = verse ? 2 : 3; float in = w - 80;
