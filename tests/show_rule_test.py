@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""4.5 «اعرضها على التلفزيون»: the rule (ShowRule: who may, which photo, on and back, the ten minutes, what a photo is) and what holds the photos while they are shown (PhotoShow: no file of theirs to
+"""4.4 «اعرضها على التلفزيون»: the rule (ShowRule: who may, which photo, on and back, the ten minutes, what a photo is) and what holds the photos while they are shown (PhotoShow: no file of theirs to
 find on the TV, nothing left at the end), run as they are on a plain JVM (tests/ShowRuleRun.java).   Run: python3 tests/show_rule_test.py"""
 import shutil, subprocess, sys, tempfile
 from pathlib import Path

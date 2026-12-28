@@ -17,7 +17,7 @@ public final class Sessions {
     public static final class Info {
         public final String id, ip;
         public final long since, lastUsed;
-        /** 4.5: let in from the guests' screen: it may show its own photos and nothing else (PhoneApi.session) */
+        /** 4.4: let in from the guests' screen: it may show its own photos and nothing else (PhoneApi.session) */
         public final boolean guest;
         Info(String id, String ip, long since, long lastUsed, boolean guest) { this.id = id; this.ip = ip; this.since = since; this.lastUsed = lastUsed; this.guest = guest; }
     }
@@ -91,7 +91,7 @@ public final class Sessions {
         return id;
     }
 
-    /** 4.5: is this value a guest's phone's? One that belongs to nobody is told as a guest's: it may do less */
+    /** 4.4: is this value a guest's phone's? One that belongs to nobody is told as a guest's: it may do less */
     synchronized boolean guest(String secret, long now) {
         sweep(now);
         boolean guest = true;
@@ -99,7 +99,7 @@ public final class Sessions {
         return guest;
     }
 
-    /** 4.5: the guests left, or the family no longer lets them: their phones' sessions end; true when there was one */
+    /** 4.4: the guests left, or the family no longer lets them: their phones' sessions end; true when there was one */
     synchronized boolean dropGuests() {
         boolean any = false;
         for (int i = all.size() - 1; i >= 0; i--) if (all.get(i).guest) { all.remove(i); any = true; }

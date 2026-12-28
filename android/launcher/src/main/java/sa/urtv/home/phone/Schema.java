@@ -176,7 +176,7 @@ public final class Schema {
                 for (String k : own) if (!body.containsKey(k)) return no("no " + k);
                 return c;
             }
-            case "show": {   // 4.5 «اعرضها على التلفزيون»: {"op":"next"}, prev, end; {"op":"go","n":3} and {"op":"keep","n":3}: a photo by its number, from 0
+            case "show": {   // 4.4 «اعرضها على التلفزيون»: {"op":"next"}, prev, end; {"op":"go","n":3} and {"op":"keep","n":3}: a photo by its number, from 0
                 Clean c = only(body, "op", "n");
                 if (!c.ok()) return c;
                 Object op = body.get("op");

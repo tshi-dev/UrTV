@@ -133,7 +133,7 @@ final class GuestsScreen {
         apps = new Button(SIDE_W, S.t("التطبيقات"), null, v -> host.apps());
         LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(-1, -2);
         ap.topMargin = px(24);
-        // 4.5 «اعرضها على التلفزيون»: beside the apps, and only when the family turned it on («وضع الضيوف» in the settings)
+        // 4.4 «اعرضها على التلفزيون»: beside the apps, and only when the family turned it on («وضع الضيوف» in the settings)
         LinearLayout two = new LinearLayout(c);
         two.setLayoutDirection(Dir.layout());
         boolean shows = Guests.photos(c);

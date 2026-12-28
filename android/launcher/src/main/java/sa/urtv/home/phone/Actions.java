@@ -82,7 +82,7 @@ public interface Actions {
 
     /** 4.3: one photo for «صوري», a JPEG the phone re-encoded (no camera or location data); the screensaver keeps it (Own). */
     default Result photoAdd(byte[] jpeg) { return Result.fail("failed"); }
-    /** 4.5: and the day it was taken (2026-12-24, "" when the phone did not know it), for the album */
+    /** 4.4: and the day it was taken (2026-12-24, "" when the phone did not know it), for the album */
     default Result photoAdd(byte[] jpeg, String taken) { return photoAdd(jpeg); }
     /** 4.4 «صوري»: {"ids":["1:…","2:…"], "count":2, "max":50}; empty when the screensaver app does not answer */
     default Map<String, Object> photos() { return new java.util.LinkedHashMap<>(); }
@@ -113,7 +113,7 @@ public interface Actions {
     /** 4.5 «ختمة البيت»: what there is now ({@code v} null), or a press on it and what is there after it (KhatmaPhone); {"error": …} when it cannot be had */
     default Map<String, Object> khatma(Map<String, Object> v) { Map<String, Object> m = new java.util.LinkedHashMap<>(); m.put("error", "old"); return m; }
     /**
-     * 4.5 «اعرضها على التلفزيون»: photo {@code n} (from 0) of {@code total} for the screen, shown and not kept (PhotoShow). {@code phone}: its address, which its session is
+     * 4.4 «اعرضها على التلفزيون»: photo {@code n} (from 0) of {@code total} for the screen, shown and not kept (PhotoShow). {@code phone}: its address, which its session is
      * bound to; {@code guest}: let in from the guests' screen. ok "first" or "more", else a fixed word its page explains (ShowRule)
      */
     default Result showPhoto(String phone, boolean guest, int n, int total, String name, String taken, byte[] jpeg) { return Result.fail("failed"); }

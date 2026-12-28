@@ -371,7 +371,7 @@ final class PhoneActions implements Actions {
     @Override public Result photoAdd(byte[] jpeg, String taken) {
         Bundle in = new Bundle();
         in.putByteArray("jpeg", jpeg);
-        in.putString("taken", taken);   // 4.5: the day it was taken, "" when the phone did not know it
+        in.putString("taken", taken);   // 4.4: the day it was taken, "" when the phone did not know it
         Bundle out = saver("phone_photo_add", null, in);
         if (out == null) return Result.fail("failed");
         String r = out.getString("result", "photo_refused"), why = out.getString("why", "");
@@ -482,7 +482,7 @@ final class PhoneActions implements Actions {
         return Result.ok(PhoneDraw.code(v));
     }
 
-    // ---- 4.5 «اعرضها على التلفزيون»: a phone's photos on the screen, never kept (ShowRule decides, PhotoShow holds them, ShowActivity draws them)
+    // ---- 4.4 «اعرضها على التلفزيون»: a phone's photos on the screen, never kept (ShowRule decides, PhotoShow holds them, ShowActivity draws them)
 
     @Override public Result showPhoto(String phone, boolean guest, int n, int total, String name, String taken, byte[] jpeg) {
         String why = sa.urtv.home.ShowActivity.closed(app, guest);

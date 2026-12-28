@@ -43,7 +43,7 @@ final class Own {
     /** 4.4: photo n's mask for the glass clock (docs/OWN-PHOTO-MASK.md), a PNG beside it; it moves and goes with its photo */
     static File mask(Context c, int n) { return new File(dir(c), n + ".mask.png"); }
 
-    /** 4.5: the day photo n was taken, "2026-03-14", as the phone that sent it read it; a small file beside it that moves and goes with its photo, none when nobody knew */
+    /** 4.4: the day photo n was taken, "2026-03-14", as the phone that sent it read it; a small file beside it that moves and goes with its photo, none when nobody knew */
     private static File day(Context c, int n) { return new File(dir(c), n + ".day"); }
 
     /** a mask is taken only for the photo added last, and only this soon after it (the phone sends the two one after the other) */
@@ -122,7 +122,7 @@ final class Own {
     /** Keeps src as the next photo. null when done, else why not; src (in.tmp) is gone either way. */
     static String add(Context c, File src) { return add(c, src, ""); }
 
-    /** @param taken  4.5: the day it was taken, "" when it is not known */
+    /** @param taken  4.4: the day it was taken, "" when it is not known */
     static String add(Context c, File src, String taken) {
         String why = keep(c, src, taken);
         if (why != null && src.equals(incoming(c))) src.delete();   // never leave a refused file to be taken for the next one
@@ -132,7 +132,7 @@ final class Own {
     private static synchronized String keep(Context c, File src, String taken) {
         int twin = twin(c, src);
         if (twin > 0) {   // 4.4 beta 4: the same photo again (a phone's retry): kept once, and the add is done
-            if (date(c, twin).isEmpty() && remember(c, twin, taken)) new Prefs(c).bumpOwnRev();   // 4.5: sent again, it brings the day it was taken
+            if (date(c, twin).isEmpty() && remember(c, twin, taken)) new Prefs(c).bumpOwnRev();   // 4.4: sent again, it brings the day it was taken
             if (src.equals(incoming(c))) src.delete();
             return null;
         }
@@ -252,7 +252,7 @@ final class Own {
         new Prefs(c).bumpOwnRev();
     }
 
-    /** the day photo n was TAKEN, "2026-03-14"; "" when it is not known (sent before 4.5, by a computer or from a USB stick). It was the day it was added, which a caption under a photo does not say (R-863) */
+    /** the day photo n was TAKEN, "2026-03-14"; "" when it is not known (sent before 4.4, by a computer or from a USB stick). It was the day it was added, which a caption under a photo does not say (R-863) */
     static String date(Context c, int n) {
         byte[] b = new byte[10];
         try (java.io.DataInputStream in = new java.io.DataInputStream(new FileInputStream(day(c, n)))) { in.readFully(b); return new String(b, java.nio.charset.StandardCharsets.US_ASCII); }

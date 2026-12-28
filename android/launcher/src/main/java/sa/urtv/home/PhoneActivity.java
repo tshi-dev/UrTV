@@ -55,10 +55,10 @@ public class PhoneActivity extends Activity implements PrivateScreen {
     /** 4.5 «ختمة البيت»: the code opens its page on the phone */
     static final String EXTRA_KHATMA = "khatma";
     private boolean khatma;
-    /** 4.5 «اعرضها على التلفزيون»: the code opens the page that shows the phone's photos (/s) */
+    /** 4.4 «اعرضها على التلفزيون»: the code opens the page that shows the phone's photos (/s) */
     static final String EXTRA_SHOW = "show";
     private boolean show;
-    /** 4.5: opened from the guests' screen: the phone let in here may show its own photos and nothing else, and this page tells nothing of the family's phones */
+    /** 4.4: opened from the guests' screen: the phone let in here may show its own photos and nothing else, and this page tells nothing of the family's phones */
     private boolean guestDoor;
 
     private PhoneControl control;

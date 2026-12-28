@@ -115,7 +115,7 @@ check("portfolio.html builds no HTML from data, has one script with the nonce, s
 check("portfolio.html takes the token out of the address bar before pairing, and keeps no holding (no localStorage write, the form cleared after saving)",
       pf.index("history.replaceState") < pf.index("pairToken(m[1])") and "localStorage.setItem" not in pf and "$('buys').textContent = '';" in pf, "")
 au = text(ROOT / "android/launcher/src/main/assets/phone/audio.html")   # 4.4 «صوتياتي» (/a)
-served |= {"/api/show"} if "case PhoneServer.SHOW_PATH: return ok(" in api and 'SHOW_PATH = "/api/show"' in text(PHONE / "PhoneServer.java") else set()   # 4.5 «اعرضها على التلفزيون»
+served |= {"/api/show"} if "case PhoneServer.SHOW_PATH: return ok(" in api and 'SHOW_PATH = "/api/show"' in text(PHONE / "PhoneServer.java") else set()   # 4.4 «اعرضها على التلفزيون»
 served |= {"/api/show_photo/"} if 'static final String SHOWN_PATH = "/api/show_photo/";' in api else set()   # a photo back to its own phone
 served |= {"/api/photo_thumb/"} if 'static final String THUMB_PATH = "/api/photo_thumb/";' in api else set()   # 4.4 «صوري»: one photo's small picture
 ph = text(ROOT / "android/launcher/src/main/assets/phone/photos.html")   # 4.4: the photos on the TV and their delete (the page's other calls are raw routes)
@@ -136,7 +136,7 @@ check("guests.html builds no HTML from data, has one script with the nonce, send
       and gu.count("<script") == 1 and '<script nonce="__NONCE__">' in gu and "'X-UrTV-Session'" in gu and "credentials: 'same-origin'" in gu
       and gu.index("history.replaceState") < gu.index("pairToken(m[1])") and "localStorage.setItem" not in gu and "$('pw').value = ''" in gu
       and [k for k in re.findall(r"sessionStorage\.setItem\('([a-z]+)'", gu)] == ["urtv"], "")
-sh = text(ROOT / "android/launcher/src/main/assets/phone/show.html")   # 4.5 «اعرضها على التلفزيون» (/s; tests/show_test.py)
+sh = text(ROOT / "android/launcher/src/main/assets/phone/show.html")   # 4.4 «اعرضها على التلفزيون» (/s; tests/show_test.py)
 used_ph |= {u for u in re.findall(r"['\"](/api/[a-z_/]+)['\"]", sh) if u.startswith("/api/show")}
 wa = text(ROOT / "android/launcher/src/main/assets/phone/watch.html")   # 4.5 «وقت المشاهدة» (/w)
 used_ph |= {u for u in re.findall(r"['\"](/api/[a-z_/]+)['\"]", wa) if u == "/api/watch"}

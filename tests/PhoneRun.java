@@ -109,7 +109,7 @@ public final class PhoneRun {
         /** 4.5 «ختمة البيت»: the real rule on a shelf in memory (tests/KhatmaTv.java) */
         final sa.urtv.home.KhatmaTv khatma = new sa.urtv.home.KhatmaTv();
         @Override public Map<String, Object> khatma(Map<String, Object> v) { return khatma.answer(v); }
-        /** 4.5 «اعرضها على التلفزيون»: what holds the photos is the real one; the doors are this test's (ShowRule.closed is run in tests/ShowRuleRun.java) */
+        /** 4.4 «اعرضها على التلفزيون»: what holds the photos is the real one; the doors are this test's (ShowRule.closed is run in tests/ShowRuleRun.java) */
         final PhotoShow tv = new PhotoShow();
         final File cache = new File(System.getProperty("java.io.tmpdir"));
         boolean may;
@@ -384,7 +384,7 @@ public final class PhoneRun {
     }
 
     /** 4.5 «ختمة البيت»: the family's phones on one khatma: the first press on a part keeps it, the second is told whose it is and gets the fresh list; what is no press does nothing */
-    /** 4.5 «اعرضها على التلفزيون»: the photos go up only from a phone that was let in; a guest's phone may do that and nothing else; they leave with their phone */
+    /** 4.4 «اعرضها على التلفزيون»: the photos go up only from a phone that was let in; a guest's phone may do that and nothing else; they leave with their phone */
     static void show() throws Exception {
         Env e = started();
         final byte[] jpeg = new byte[4000];

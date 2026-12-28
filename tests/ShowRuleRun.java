@@ -5,7 +5,7 @@ import java.io.File;
 import java.nio.file.Files;
 import java.util.Arrays;
 
-/** 4.5 «اعرضها على التلفزيون»: the rule (ShowRule) and what holds the photos (PhotoShow), run as they are. Each line: a check's name, a tab, ok or what was wrong. */
+/** 4.4 «اعرضها على التلفزيون»: the rule (ShowRule) and what holds the photos (PhotoShow), run as they are. Each line: a check's name, a tab, ok or what was wrong. */
 public final class ShowRuleRun {
     static void check(String name, boolean ok, Object detail) { System.out.println(name + "\t" + (ok ? "ok" : "bad: " + detail)); }
 

@@ -39,7 +39,7 @@ public final class PhoneControl {
         default String watchHtml() { return null; }   // 4.5 «وقت المشاهدة»
         default String khatmaHtml() { return null; }   // 4.5 «ختمة البيت»
         default String backupHtml() { return null; }   // 4.4 «نسخة احتياطية»
-        default String showHtml() { return null; }   // 4.5 «اعرضها على التلفزيون»
+        default String showHtml() { return null; }   // 4.4 «اعرضها على التلفزيون»
     }
 
     public enum Start { OK, NO_NETWORK, FAILED, ALREADY_ON }
@@ -164,7 +164,7 @@ public final class PhoneControl {
         }
     }
 
-    /** 4.5: that phone's photos leave the TV with its session ({@code ip} null: every phone's), outside the lock; whatever it does, the control's own work goes on */
+    /** 4.4: that phone's photos leave the TV with its session ({@code ip} null: every phone's), outside the lock; whatever it does, the control's own work goes on */
     private void gone(String ip) {
         try {
             actions.showGone(ip);
@@ -220,7 +220,7 @@ public final class PhoneControl {
         synchronized (this) {
             if (server == null) return;
             long now = clock.now();
-            if (!actions.guestsMay()) sessions.dropGuests();   // 4.5: their screen is gone, and the way in with it
+            if (!actions.guestsMay()) sessions.dropGuests();   // 4.4: their screen is gone, and the way in with it
             int live = sessions.count(now);
             if (live != lastLive) { lastLive = live; redraw = true; }
             if (live > 0) hadSession = true;
@@ -265,7 +265,7 @@ public final class PhoneControl {
 
     public void approve() { approve(false); }
 
-    /** @param guest  4.5: the yes came from the guests' screen: that phone may show its photos and do nothing else */
+    /** @param guest  4.4: the yes came from the guests' screen: that phone may show its photos and do nothing else */
     public synchronized void approve(boolean guest) {
         if (pending != null && pending.state == Pending.WAITING) { pending.state = Pending.APPROVED; pending.guest = guest; pending.answeredAt = clock.now(); }
         changed();
@@ -360,7 +360,7 @@ public final class PhoneControl {
         return sessions != null && sessions.checkFrom(secret, clientIp, clock.now());
     }
 
-    /** 4.5: a guest's phone: let in from their screen, for its own photos only */
+    /** 4.4: a guest's phone: let in from their screen, for its own photos only */
     synchronized boolean guest(String secret) { return sessions == null || sessions.guest(secret, clock.now()); }
 
     synchronized long secondsLeft(String secret) {

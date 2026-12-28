@@ -73,7 +73,7 @@ public final class PhoneServer {
     /** 4.4: the mask of the photo just sent (docs/OWN-PHOTO-MASK.md): a black-and-white PNG the phone redrew at the photo's size; only as image/png */
     public static final String MASK_PATH = "/api/photo-mask";
     public static final int MAX_PHOTO_BODY = 1_000_000;
-    /** 4.5 «اعرضها على التلفزيون»: a photo to show, made as small as one for «صوري» */
+    /** 4.4 «اعرضها على التلفزيون»: a photo to show, made as small as one for «صوري» */
     public static final String SHOW_PATH = "/api/show";
     /** 4.4 «صوتياتي»: one piece of a sound file (application/octet-stream), at most AudioRules.CHUNK; the file comes in many such pieces */
     public static final String AUDIO_PATH = "/api/audio_piece";

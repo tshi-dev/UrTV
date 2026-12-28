@@ -206,7 +206,7 @@ public class ConfigProvider extends ContentProvider {
                     try {
                         if (!dir.isDirectory() && !dir.mkdirs()) throw new java.io.IOException("no folder");
                         try (java.io.OutputStream o = new java.io.FileOutputStream(Own.incoming(c))) { o.write(jpeg); }
-                        why = Own.add(c, Own.incoming(c), extras.getString("taken", ""));   // 4.5: the day it was taken, the one thing the phone says of it
+                        why = Own.add(c, Own.incoming(c), extras.getString("taken", ""));   // 4.4: the day it was taken, the one thing the phone says of it
                     } catch (java.io.IOException e) {
                         Own.incoming(c).delete();
                         why = "no room";

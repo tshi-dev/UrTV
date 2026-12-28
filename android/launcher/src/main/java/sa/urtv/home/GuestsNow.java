@@ -10,7 +10,7 @@ public final class GuestsNow {
 
     public static boolean pinSet(Context c) { return Parental.state(c).pinSet; }
 
-    /** 4.5: a guest's phone may show its own photos now, and nothing else (ShowRule) */
+    /** 4.4: a guest's phone may show its own photos now, and nothing else (ShowRule) */
     public static boolean photos(Context c) { return Guests.on(c) && Guests.photos(c); }
 
     public static boolean wifi(Context c) { return GuestsWifi.has(c); }

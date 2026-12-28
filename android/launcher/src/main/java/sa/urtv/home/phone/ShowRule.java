@@ -3,7 +3,7 @@ package sa.urtv.home.phone;
 import java.time.LocalDate;
 
 /**
- * 4.5 «اعرضها على التلفزيون»: the rules of a phone's photos on the TV: who may show, which photo is on, when it ends by itself, what a photo may be. One phone at a time, at most
+ * 4.4 «اعرضها على التلفزيون»: the rules of a phone's photos on the TV: who may show, which photo is on, when it ends by itself, what a photo may be. One phone at a time, at most
  * {@link #MAX} photos, and nothing of them is kept (PhotoShow holds them while they are shown). No Android in it; every time comes in as an argument.
  */
 public final class ShowRule {

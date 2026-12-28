@@ -38,7 +38,7 @@ ph = api[api.index("if (r.path.equals(PhoneServer.PHOTO_PATH))"):]
 ph = ph[:ph.index("}\n            if (r.path.equals(PhoneServer.AUDIO_PATH))")]   # 4.4: the sound piece is the next block
 check("the API: the origin checks first, then a session (401 without), then the photo; nothing but the photo, (4.4) its mask, the sound pieces and a backup file take raw bytes",
       api.index("Guard.originOk") < api.index("if (r.path.equals(PhoneServer.PHOTO_PATH))") and "if (secret == null) return json(401, err(\"no_session\"));" in ph
-      and "control.actions().photoAdd(r.raw, taken(r))" in ph and "control.actions().photoMask(r.raw)" in ph and api.count("r.raw") == 10   # two the sound piece (tests/audio_library_test.py), two the backup (tests/backup_test.py), two a photo that is only shown (4.5, tests/show_test.py)
+      and "control.actions().photoAdd(r.raw, taken(r))" in ph and "control.actions().photoMask(r.raw)" in ph and api.count("r.raw") == 10   # two the sound piece (tests/audio_library_test.py), two the backup (tests/backup_test.py), two a photo that is only shown (4.4, tests/show_test.py)
       and api.index("Guard.originOk") < api.index("if (r.path.equals(PhoneServer.RESTORE_PATH))")
       and api.index("Guard.originOk") < api.index("if (r.path.equals(PhoneServer.MASK_PATH))"))
 page = read(L / "assets/phone/photos.html")

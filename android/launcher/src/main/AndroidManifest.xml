@@ -575,7 +575,7 @@
             android:launchMode="singleTop"
             android:taskAffinity="sa.urtv.home.message"
             android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen" />
-        <!-- 4.5 «اعرضها على التلفزيون»: a phone's photos, one alone on the screen; it comes only from the phone (PhoneActions.showPhoto) and is in a task of its own, so its end is what was there before -->
+        <!-- 4.4 «اعرضها على التلفزيون»: a phone's photos, one alone on the screen; it comes only from the phone (PhoneActions.showPhoto) and is in a task of its own, so its end is what was there before -->
         <activity
             android:name=".ShowActivity"
             android:exported="false"

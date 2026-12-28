@@ -7,11 +7,11 @@
 <meta name="color-scheme" content="dark light">
 <title>اعرض صورك على التلفزيون</title>
 <style>
-/* 4.5 «اعرضها على التلفزيون»: the phone's own page for it (/s). Photos are picked, made small here as on «صوري» (drawn again: nothing of the camera is in them), shown and asked about
+/* 4.4 «اعرضها على التلفزيون»: the phone's own page for it (/s). Photos are picked, made small here as on «صوري» (drawn again: nothing of the camera is in them), shown and asked about
    once, and then they go up one after the other: the first is on the screen at once. The TV keeps none of them; «خلّها عندنا» puts the one on the screen into the album. The TV's QR opens
    /s#token and pairs as the main page does; a guest let in from the guests' screen may do this and nothing else (PhoneApi.guestPath). */
-:root { --bg:#17181c; --line:rgba(255,253,246,.16); --text:#fffdf6; --dim:#c9c6bd; --go:#fffdf6; --ink:#17150f; --tile:rgba(255,253,246,.07); --bad:#f2c078 }
-:root[data-theme="light"] { --bg:#f6f4ef; --line:#d9d4c8; --text:#1b1f1d; --dim:#545a57; --go:#1b1f1d; --ink:#fffdf6; --tile:#fff; --bad:#8a4f00 }
+:root { --bg:#17181c; --text:#fffdf6; --dim:#c9c6bd; --go:#fffdf6; --ink:#17150f; --tile:rgba(255,253,246,.07); --bad:#f2c078 }
+:root[data-theme="light"] { --bg:#f6f4ef; --text:#1b1f1d; --dim:#545a57; --go:#1b1f1d; --ink:#fffdf6; --tile:#fff; --bad:#8a4f00 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 @font-face{font-family:'Thmanyah';font-weight:400;font-display:swap;src:url(/fonts/Thmanyah-Regular.woff2) format("woff2")}
 @font-face{font-family:'Thmanyah';font-weight:500;font-display:swap;src:url(/fonts/Thmanyah-Medium.woff2) format("woff2")}
@@ -21,17 +21,18 @@ h1{font-size:30px;font-weight:500;line-height:1.3;margin:4px 0 12px}
 p{margin:8px 0;color:var(--dim)}
 .hidden{display:none !important}
 button,label.go{display:flex;align-items:center;justify-content:center;width:100%;min-height:76px;padding:8px 16px;border:0;border-radius:24px;background:var(--go);color:var(--ink);font:inherit;font-size:24px;font-weight:500;text-align:center;cursor:pointer}
-button.b{min-height:60px;border-radius:20px;background:var(--tile);color:var(--text);border:1px solid var(--line);font-size:18px}
+button.b{min-height:60px;border-radius:20px;background:var(--tile);color:var(--text);font-size:18px}
 button:disabled{opacity:.55}
 .two{display:flex;gap:12px;margin:14px 0}.two button{flex:1;min-width:0}
 input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 input[type=file]:focus-visible+label,button:focus-visible{outline:3px solid var(--text);outline-offset:3px}
-input[type=text]{display:block;width:100%;min-height:56px;margin-top:6px;padding:0 16px;font:inherit;color:var(--text);background:var(--tile);border:1px solid var(--line);border-radius:18px}
+input[type=text]{display:block;width:100%;min-height:56px;margin-top:6px;padding:0 16px;font:inherit;color:var(--text);background:var(--tile);border:0;border-radius:18px}
 canvas{display:block;width:100%;height:100%;object-fit:cover}
 #big{height:min(calc(100vw - 40px),44vh);max-height:480px;border-radius:22px;overflow:hidden;background:var(--tile)}
-.t{flex:0 0 calc((100% - 24px)/3);height:92px;min-height:0;padding:0;border-radius:14px;overflow:hidden;background:var(--tile);border:3px solid transparent}
-.t[aria-current=true]{border-color:var(--text)}
-#strip{display:flex;gap:12px;overflow-x:auto;margin:16px 0;scrollbar-width:none;position:relative}#strip::-webkit-scrollbar{display:none}
+.t{flex:0 0 calc((100% - 24px)/3);height:92px;min-height:0;padding:0;border-radius:14px;overflow:hidden;background:var(--tile)}
+#strip .t{opacity:.5;transition:opacity .15s,transform .15s}#strip .t[aria-current=true]{opacity:1;transform:scale(1.1)}
+@media (prefers-reduced-motion:reduce){#strip .t{transition:none}}
+#strip{display:flex;gap:12px;overflow-x:auto;margin:10px 0;padding:6px 8px;scrollbar-width:none;position:relative}#strip::-webkit-scrollbar{display:none}
 #grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
 #grid .t[aria-pressed=false]{opacity:.28}
 #state{color:var(--text);min-height:1.5em}#state.bad{color:var(--bad)}

@@ -1,4 +1,4 @@
-// 4.5 «اعرضها على التلفزيون»: its page on the phone (/s, assets/phone/show.html) in a real browser, offline, both languages, a small phone too. The TV is a stub that holds the photos as PhotoShow
+// 4.4 «اعرضها على التلفزيون»: its page on the phone (/s, assets/phone/show.html) in a real browser, offline, both languages, a small phone too. The TV is a stub that holds the photos as PhotoShow
 // does and keeps what it was sent. Photos are picked, made small here with nothing of the camera in them, asked about once, the first is up before the others are sent, and the remote's presses are
 // followed; every no of the TV has its own words. And the day a photo was taken, on this page and on «صوري».   node tests/show_phone.test.mjs
 import { chromium } from 'playwright';

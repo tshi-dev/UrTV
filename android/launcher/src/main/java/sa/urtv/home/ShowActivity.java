@@ -32,7 +32,7 @@ import sa.urtv.home.phone.ShowRule;
 import sa.urtv.home.tilawah.NowPlaying;
 
 /**
- * 4.5 «اعرضها على التلفزيون»: a phone's photo alone over the whole screen, whose photos and which one said for a few seconds. OK and the arrows go on and back like the phone, Back is the end, and
+ * 4.4 «اعرضها على التلفزيون»: a phone's photo alone over the whole screen, whose photos and which one said for a few seconds. OK and the arrows go on and back like the phone, Back is the end, and
  * so is leaving it any other way: Home, another app, the TV turned off, ten quiet minutes, a door that closed (ShowRule.closed). The adhan comes over it with our home, and the photos are back after it.
  * One photo is held at a time, read off the UI thread; nothing is written (PhotoShow). It comes only from a phone (PhoneActions.showPhoto), never by itself.
  */
@@ -72,7 +72,7 @@ public class ShowActivity extends Activity {
         return up;
     }
 
-    @Override protected void attachBaseContext(Context b) { super.attachBaseContext(S.box(b)); }
+    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.box(b)); }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);

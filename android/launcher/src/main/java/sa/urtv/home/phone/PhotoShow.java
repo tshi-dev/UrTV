@@ -5,7 +5,7 @@ import java.io.IOException;
 import java.io.RandomAccessFile;
 
 /**
- * 4.5 «اعرضها على التلفزيون»: the photos of the one show that is on, and which of them. They are in one file of the app's cache whose name is taken away before the first byte is
+ * 4.4 «اعرضها على التلفزيون»: the photos of the one show that is on, and which of them. They are in one file of the app's cache whose name is taken away before the first byte is
  * written: nobody can open it, it is in no list and no backup, and the TV frees it by itself at the end, when the app falls, and at the next start after a power cut. No name from the phone is
  * ever a file's name. The page on the TV (ShowActivity) and the phone's calls (PhoneActions) both come here; nothing here draws.
  */

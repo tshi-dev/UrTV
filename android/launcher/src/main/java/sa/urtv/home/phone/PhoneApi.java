@@ -59,7 +59,7 @@ final class PhoneApi implements PhoneServer.Handler {
         if (r.path.equals("/k")) return post ? json(405, err("method")) : khatmaPage();
         // 4.4 «نسخة احتياطية»: its own page, words and code only; the file comes from /api/backup and goes to /api/restore behind the session
         if (r.path.equals("/b")) return post ? json(405, err("method")) : backupPage();
-        // 4.5 «اعرضها على التلفزيون»: its own page, words and code only; the photos go to /api/show behind the session
+        // 4.4 «اعرضها على التلفزيون»: its own page, words and code only; the photos go to /api/show behind the session
         if (r.path.equals("/s")) return post ? json(405, err("method")) : showPage();
         // the fonts are no secret, and CSS asks for them without the X-UrTV-Session header: no session, like the page itself
         if (r.path.startsWith("/fonts/")) return post ? json(405, err("method")) : font(r.path.substring("/fonts/".length()));
@@ -73,7 +73,7 @@ final class PhoneApi implements PhoneServer.Handler {
                 if (secret == null) return json(401, err("no_session"));
                 return result(control.actions().photoAdd(r.raw, taken(r)));
             }
-            if (r.path.equals(PhoneServer.SHOW_PATH)) {   // 4.5: a photo to show: which of how many, whose and from which day are in its headers
+            if (r.path.equals(PhoneServer.SHOW_PATH)) {   // 4.4: a photo to show: which of how many, whose and from which day are in its headers
                 if (r.raw == null || type == null || !type.toLowerCase().trim().equals("image/jpeg")) return json(415, err("jpeg_only"));
                 String secret = session(r);
                 if (secret == null) return json(401, err("no_session"));
@@ -134,7 +134,7 @@ final class PhoneApi implements PhoneServer.Handler {
                 case "/api/audio": return ok(control.actions().audio());   // 4.4 «صوتياتي»: the list and the caps
                 case "/api/guests": return ok(control.actions().guests());   // 4.5: on or off, and whether there is a Wi-Fi; never which
                 case "/api/watch": return ok(control.actions().watch());   // 4.5 «وقت المشاهدة»: how the time stands
-                case PhoneServer.SHOW_PATH: return ok(control.actions().show(r.client, control.guest(secret)));   // 4.5 «اعرضها على التلفزيون»: how it stands
+                case PhoneServer.SHOW_PATH: return ok(control.actions().show(r.client, control.guest(secret)));   // 4.4 «اعرضها على التلفزيون»: how it stands
                 case "/api/khatma": return khatma(null);   // 4.5 «ختمة البيت»: who has which part
                 case "/api/backup": {   // 4.4 «نسخة احتياطية»: the TV's settings as the file the phone saves (no secret is in it: BackupRule)
                     String[] b = control.actions().backup();
@@ -174,7 +174,7 @@ final class PhoneApi implements PhoneServer.Handler {
             case "/api/audio": endpoint = "audio"; break;   // 4.4 «صوتياتي»: use a file, or delete it
             case "/api/khatma": endpoint = "khatma"; break;   // 4.5 «ختمة البيت»: a press on it; no family PIN: a child marks their own part, and every press has its way back
             case "/api/guests": endpoint = "guests"; break;   // 4.5 «وضع الضيوف»: its Wi-Fi, typed on the phone
-            case "/api/show_op": endpoint = "show"; break;   // 4.5 «اعرضها على التلفزيون»: the next one, the end, or one kept in the album
+            case "/api/show_op": endpoint = "show"; break;   // 4.4 «اعرضها على التلفزيون»: the next one, the end, or one kept in the album
             case "/api/watch": endpoint = "watch"; break;   // 4.5 «وقت المشاهدة»: a time, more of it, or an end to it
             case "/api/adb_pair": endpoint = "adbpair"; break;   // 4.4 beta 3: the wireless-debugging pairing's code (the TV's factory page armed it)
             case DRAW_PATH: endpoint = "draw"; break;   // 4.3 #53 «ارسم»: live strokes over the TV's screen
@@ -300,7 +300,7 @@ final class PhoneApi implements PhoneServer.Handler {
         return jpeg(control.actions().photoThumb(id));
     }
 
-    /** 4.5: a photo a phone is showing, back to its own page after a reload (its number) */
+    /** 4.4: a photo a phone is showing, back to its own page after a reload (its number) */
     static final String SHOWN_PATH = "/api/show_photo/";
 
     private static PhoneServer.Response jpeg(byte[] jpeg) {
@@ -357,7 +357,7 @@ final class PhoneApi implements PhoneServer.Handler {
         return control.guest(header) && !guestPath(r.path) ? null : header;
     }
 
-    /** 4.5: all that a guest's phone may ask for: its own photos on the screen, and to be let out. For everything else it is a phone nobody let in */
+    /** 4.4: all that a guest's phone may ask for: its own photos on the screen, and to be let out. For everything else it is a phone nobody let in */
     static boolean guestPath(String path) {
         return path.equals(PhoneServer.SHOW_PATH) || path.equals("/api/show_op") || path.startsWith(SHOWN_PATH) || path.equals("/api/logout");
     }
@@ -434,7 +434,7 @@ final class PhoneApi implements PhoneServer.Handler {
         return html == null ? json(404, err("not_found")) : page(html);
     }
 
-    /** 4.5: the day the photo was taken, the one thing the page tells of it beside the picture; "" when it is no day */
+    /** 4.4: the day the photo was taken, the one thing the page tells of it beside the picture; "" when it is no day */
     private static String taken(PhoneServer.Request r) { return ShowRule.day(r.header("x-urtv-taken"), java.time.LocalDate.now().toEpochDay()); }
 
     private PhoneServer.Response audioPage() {

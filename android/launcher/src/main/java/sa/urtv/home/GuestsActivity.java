@@ -46,7 +46,7 @@ public class GuestsActivity extends MiniPage {
         head(S.t("وضع الضيوف"), S.t("ترحيب لضيوفك، وأشياءك تختفي لين يروحون"));
         kept();
         final int top = TOP + lower();
-        rowH = big > 1.05f ? 64 : ROW_H;   // 4.5: eight of them now
+        rowH = big > 1.05f ? 64 : ROW_H;   // 4.4: eight of them now
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setLayoutDirection(Dir.layout());
@@ -81,7 +81,7 @@ public class GuestsActivity extends MiniPage {
         col.addView(hidden, row(rowH, GAP));
         clear = button(S.t("امسح الشبكة"), () -> pin(this::askClear));
         col.addView(clear, row(rowH, GAP));
-        photos = new Row(30, rowH);   // 4.5 «اعرضها على التلفزيون»: off until the family says yes
+        photos = new Row(30, rowH);   // 4.4 «اعرضها على التلفزيون»: off until the family says yes
         photos.label.setText(S.t("الضيوف يعرضون صورهم من جوالهم"));
         photos.setOnClickListener(v -> pin(() -> { Guests.photos(this, !Guests.photos(this)); draw(); }));
         View air = new View(this);

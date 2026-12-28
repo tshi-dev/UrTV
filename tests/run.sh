@@ -490,8 +490,8 @@ python3 tests/prefetch_test.py
 python3 tests/adhan_late_test.py   # Hotfix 4.3 «الأذان الساعة 12 الليل»: an adhan alarm that arrives late, early, with no prayer time or not near
 python3 tests/clean_update_43_test.py   # a TV that used 4.3's «UrTV النظيف»: every choice of it is there after the update, on and off
 python3 tests/guests_rule_test.py   # 4.5 «وضع الضيوف»: every card, word, page, button, notice and alarm of our apps is decided in GuestsRule; a new one with no decision fails here
-python3 tests/show_rule_test.py   # 4.5 «اعرضها على التلفزيون»: its whole rule run as it is: whose photos are on, the count, the ends, the ten minutes, which photo fills the screen, a photo known by its own bytes
-python3 tests/show_test.py   # 4.5 «اعرضها على التلفزيون»: only a phone starts it, nothing keeps a name on the disk, every door closes it, the adhan covers it
+python3 tests/show_rule_test.py   # 4.4 «اعرضها على التلفزيون»: its whole rule run as it is: whose photos are on, the count, the ends, the ten minutes, which photo fills the screen, a photo known by its own bytes
+python3 tests/show_test.py   # 4.4 «اعرضها على التلفزيون»: only a phone starts it, nothing keeps a name on the disk, every door closes it, the adhan covers it
 python3 tests/khatma_rule_test.py   # 4.5 «ختمة البيت»: its whole rule run as it is: parts, two phones on one part, sharing out, names, the goal, the end once
 python3 tests/khatma_days_test.py   # 4.5 «ختمة البيت»: the days a goal can be: the end of the month, the end of Ramadan, from any day of the year
 python3 tests/khatma_page_test.py   # 4.5 «ختمة البيت», the page and its doors: one press for each step, the second press said kindly, the end once and over nothing, hidden from guests, words that blame nobody
@@ -669,7 +669,7 @@ node tests/guests_phone.test.mjs   # 4.5 «وضع الضيوف»: the phone's pa
 node tests/friday_place.test.mjs   # 4.5: where a photo was taken, one small line over nothing else; Friday's line in the adhkar card, from Fajr to Maghrib only
 node tests/khatma_card.test.mjs   # 4.5 «ختمة البيت», the card: the counted words, the ring of thirty, names of every kind, a goal gone by never said, every look, Arabic and English
 node tests/guests_doors.test.mjs   # R-813: with guests in the house the pages of the backup and of «صوري» say one kind line on a phone that is connected already
-node tests/show_phone.test.mjs   # 4.5 «اعرضها على التلفزيون», the phone's page: asked once, small on the phone, the first at once, next and the end, both languages; the day of a photo and nothing else of it
+node tests/show_phone.test.mjs   # 4.4 «اعرضها على التلفزيون», the phone's page: asked once, small on the phone, the first at once, next and the end, both languages; the day of a photo and nothing else of it
 node tests/khatma_phone.test.mjs   # 4.5 «ختمة البيت», the phone's page: taking, marking and undoing by one press, a part someone was faster to, the TV off, a small phone, both languages
 node tests/countdown_card.test.mjs   # 4.5 «العدّ التنازلي»: the salary and «حساب المواطن» with their weekend rule, several days at once, the nearest one big with its thin line
 node tests/couch_form.test.mjs   # 4.4 «كنبة»: every card in the one low form (#couch=1), nothing cut, Arabic and English

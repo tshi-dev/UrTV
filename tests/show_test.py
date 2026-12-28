@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""4.5 «اعرضها على التلفزيون»: what can only be read from the source: the photos come only from a phone and never by themselves, they are written nowhere with a name, every way of leaving the page ends
+"""4.4 «اعرضها على التلفزيون»: what can only be read from the source: the photos come only from a phone and never by themselves, they are written nowhere with a name, every way of leaving the page ends
 them, the doors are asked at each photo, each press and every two seconds, a guest's phone may do this and nothing else, and it is off for guests until the family says yes.
 The rule itself: tests/show_rule_test.py; the server: tests/phone_test.py; the page on the phone: tests/show_phone.test.mjs.   Run: python3 tests/show_test.py"""
 import re, sys
@@ -64,7 +64,7 @@ guests, phone, screen = r(HOME / "Guests.java"), r(HOME / "PhoneActivity.java"),
 check("R-861: guests may show their photos only after the family turned it on; it is off until then, and their screen has the button only then", "getBoolean(PHOTOS, false)" in guests and "photos.setVisibility(shows ? View.VISIBLE : View.GONE);" in screen
       and [str(k).split("/")[-1] for k, v in java.items() if re.search(r"Guests\.photos\([^()]*, ", code(v))] == ["GuestsActivity.java"])
 check("R-861: the yes on the guests' own page lets that phone in for its photos and nothing else, and that page shows nothing of the family's phones",
-      "guestDoor = show && Guests.on(this);" in phone and "control.approve(guestDoor);" in phone and phone.index("if (guestDoor) {   // the family's phones") < phone.index('S.t("الجوالات المتصلة")'))
+      "guestDoor = show && Guests.on(this);" in phone and "if (guestDoor) { control.approve(id, true); return; }" in phone and phone.index("if (guestDoor) {   // the family's phones") < phone.index('S.t("الجوالات المتصلة")'))
 door = api[api.index("static boolean guestPath("):].split("\n    }", 1)[0]
 check("R-861: a guest's phone: the show's three addresses and its own way out; for the rest it is a phone nobody let in",
       door.count("path.") == 4 and all(w in door for w in ("PhoneServer.SHOW_PATH", '"/api/show_op"', "SHOWN_PATH", '"/api/logout"')) and "return control.guest(header) && !guestPath(r.path) ? null : header;" in api)

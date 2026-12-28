@@ -42,7 +42,7 @@ final class Guests {
         return GuestsRule.asks(on(c), p.getLong(SINCE, 0), p.getBoolean(ASKED, false), System.currentTimeMillis(), tz);
     }
 
-    /** 4.5 «اعرضها على التلفزيون»: may a guest show photos from their own phone (ShowActivity)? Off until the family says yes; it stays as chosen for the next guests */
+    /** 4.4 «اعرضها على التلفزيون»: may a guest show photos from their own phone (ShowActivity)? Off until the family says yes; it stays as chosen for the next guests */
     static boolean photos(Context c) { return prefs(c).getBoolean(PHOTOS, false); }
 
     static void photos(Context c, boolean yes) { prefs(c).edit().putBoolean(PHOTOS, yes).apply(); }
