@@ -1248,3 +1248,8 @@ Not regressions (they never worked); listed so a release review knows them. A fi
 | R-1342 | After a change of the language the title of the games page lay over «الشكل البسيط» | the page behind kept the sides of the old language; it is built again | 4.4 | `tests/games_fixes_test.py` | saver-app | N |
 | R-1343 | The numbers of the home: the big «باقي ٢٠» touched the line below | its place, higher now | 4.4 | `tests/games_fixes_test.py` | saver-app | N |
 | R-1344 | Two questions could come one after the other at one start (the home; the games page: the numbers, then «وش نلعب؟») | every feature asked by itself; one at a start now, the next waits (OneAsk) | 4.4 | `tests/over_home_test.py` | launcher + saver-app | N |
+| R-1270 | A delayed press could lose a point between homes | Judge elapsed times within the outside room allowance and ignore later presses | 4.4 | `tests/home_round_test.py` | saver-app | N |
+| R-1271 | A replayed answer or another invitation could enter a match | Fresh directional keys and ordered messages for each round | 4.4 | `tests/home_round_test.py` | saver-app | N |
+| R-1345 | Another home: Back while the phone hands the link over could close the app | the worker put the link away between two looks at it | 4.4 | `tests/home_round_test.py` | saver-app | N |
+| R-1346 | Another home: the room of phones from the round before stayed open | a match did not close it | 4.4 | `tests/home_round_test.py` | saver-app | N |
+| R-1347 | Another home: with no answer from the home app a match went on, and guests who had just come did not stop a start | the check had no end, and its answer was not looked at again | 4.4 | `tests/home_round_test.py` | saver-app | N |

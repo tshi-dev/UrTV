@@ -123,9 +123,9 @@ check("10: «الأسرع» has nine rows, all nine on the page, and the last is
 keys = code(base).split("public boolean dispatchKeyEvent(KeyEvent e) {")[1].split("\n    }")[0]
 check("a held OK or Back is one press: its repeats are swallowed before any screen gets them (the arrows go on repeating); Menu and a colour key the same",
       0 < keys.find("if ((ok || back) && e.getRepeatCount() > 0) return true;") < keys.find("if (howtoOpen) { if (back)") and "ACTION_DOWN && e.getRepeatCount() == 0) {\n                if (howtoOpen) closeHowTo();" in keys and "if (e.getRepeatCount() > 0 && colourUsed == colour) return true;" in keys)
-quiz = code(src("QuizActivity.java")); room_open = quiz.split("private void openRoom() {")[1].split("\n    }")[0]; shut = quiz.split("private void closeRoom() {")[1].split("\n    }")[0]
+quiz = code(src("QuizActivity.java")); room_open = quiz.split("private void openRoom() {")[1].split("\n    }")[0]; shut = quiz.split("void closeRoom() {")[1].split("\n    }")[0]
 check("«الأسرع» with one remote: what was asked is kept also when the round is left or goes to the phones, not only at the result",
-      "protected void onPause() { super.onPause(); asked(); }" in quiz and "if (turns != null) keep(); turns = null;" in room_open and "private void keep() { asked(); QuizBank.playing = false; }" in quiz)
+      "protected void onPause() { homes.pause(); super.onPause(); asked(); }" in quiz and "if (turns != null) keep(); turns = null;" in room_open and "private void keep() { asked(); QuizBank.playing = false; }" in quiz)
 check("a room is closed before its server, which goes by itself a moment later: the phones say «closed», not «your Wi-Fi»",
       "void close() { room.close(); server.stopSoon(); }" in src("PhonePlay.java") and 0 < shut.find("room.close();") < shut.find("server.stopSoon();"))
 check("the lobby counts its ten minutes only while the TV does not show it", "phones.room.shown(true)" in base.split("protected void onResume()")[1].split("\n    }")[0] and "phones.room.shown(false)" in base.split("protected void onPause()")[1].split("\n    }")[0])

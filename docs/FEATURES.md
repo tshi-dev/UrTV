@@ -784,3 +784,5 @@ LG: وضع المطوّر (Developer Mode) + Key Server ثم `python3 ports/webo
   ما يفتح لك شي في GitHub. **الوكيل:** `optimize/share.sh --preview --problem --owner "<كلامك>" "<ملاحظاته>"` ثم `--send`.
 
 </div>
+
+(Hidden until the server is ready: `HomesScreen.READY`.) Fastest can play one other home by friend link or a 30-second search. Each home answers with one remote. This is optional per round, closed to kids, guests and the family lock. Requires the matching website and relay update. See [the link](LINK.md).
