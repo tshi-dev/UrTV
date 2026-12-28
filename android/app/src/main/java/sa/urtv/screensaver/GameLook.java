@@ -55,6 +55,11 @@ final class GameLook {
         HIVE_WON = {{0xFF22303F, 0xFF465A70, 0xFF9FB0C2}, {0xFF1F5A94, 0xFF3F7DBB, 0xFFA9CBEE}, {0xFF6B2A2A, 0xFF98463F, 0xFFE3ABA0}}, HIVE_OUT_WON = {{0xFF143A60, 0xFF1D4B78}, {0xFF4A2027, 0xFF5E2A31}};
     /** the light round the winning chain, and the card of the team that lost, team 1's and team 2's */
     static final int[] HIVE_GLOW = {0xFF8CC6FF, 0xFFFFB3A3}, HIVE_LOST = {0xFF1F4A78, 0xFF7A3029};
+    /** «اربط الكلمات»: the table seen from above {plank, plank, plank, the gap between them}, a word card and the edge under it, the one in focus */
+    static final int[] LINK_WOOD = {0xFF5A3A24, 0xFF543521, 0xFF5F3E27, 0xFF3E2616};
+    static final int LINK_CARD = 0xFFE6DAC0, LINK_EDGE = 0xFFB8A683, LINK_SMALL = 0xFF9A8762;
+    /** its cards by LinkGame's kinds (a passer-by, team 1, team 2, the forbidden one): {face, deeper, light, words} */
+    static final int[][] LINK_KIND = {{0xFFC9AE7C, 0xFFA88B58, 0xFFF3E6C8, 0xFF16140F}, {0xFF2B6CB0, 0xFF1B4A80, 0xFFBFE0FF, 0xFFFFFFFF}, {0xFFC0432F, 0xFF8C2A1D, 0xFFFFD2C4, 0xFFFFFFFF}, {0xFF17151A, 0xFF050506, 0xFFB9B4C4, 0xFFFFFFFF}};
     /** a colour with an alpha 0..255 */
     static int soft(int c, int alpha) { return (c & 0x00FFFFFF) | (alpha << 24); }
 

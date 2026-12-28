@@ -147,15 +147,16 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 **النهاية** بعد آخر سؤال يفوز الأعلى. وإذا تعادلوا بالريموت، سؤال زيادة لكل واحد. ولحالك: التلفزيون يحفظ أفضل نتيجة لك. / After the last question the highest score wins. A tie on the remote: one more question each. On your own: the TV keeps your best result.
 
 ## 14. اربط الكلمات (Link the Words)
-**الهدف** تلميح بكلمة وحدة من كابتنكم يوصلكم لكلمات فريقكم قبل الفريق الثاني. / One word from your captain leads you to your team's words before the other team finds theirs.
+**الهدف** تلميح بكلمة وحدة من كابتنكم يوصلكم لكلمات فريقكم قبل الفريق الثاني. / One word from your captain leads you to your team’s words before the other team finds theirs.
 **كيف تلعب**
-1. فريقين من 4 إلى 10 أشخاص: كل فريق كابتن ومعه واحد يخمّن على الأقل. / Two teams of 4 to 10 people: each has a captain and at least one who guesses.
-2. بريموت واحد: الكابتن ياخذ الريموت والباقي يغطّون عيونهم، يشوف المفتاح ويحدد العدد ويخفيه. / One remote: the captain takes it while the rest cover their eyes, sees the key, picks the number and hides it.
-3. الكابتن يقول كلمة وحدة وكم كلمة تربط، والفريق يختار من اللوحة. وزر خلّصنا يوقف الدور. / The captain says one word and how many words it links, and the team picks from the board. The We are done button ends the turn.
-4. كلمتكم: كمّلوا. كلمة ما هي لأحد أو للفريق الثاني: يخلص دوركم. / Your word: go on. A word of nobody or of the other team: your turn ends.
-**بالجوالات** من 4 إلى 10 جوالات. أول جوال في كل فريق للكابتن، والمفتاح عليه وحده، والباقي يلمسون الكلمات. / 4 to 10 phones. The first phone of each team is the captain's and only it has the key; the others touch the words.
+1. فريقين من 4 إلى 10 أشخاص: كل فريق كابتن ومعه واحد يخمّن على الأقل. أو كلكم سوا ضد الوقت. وكل لوحة كابتن جديد. / Two teams of 4 to 10 people: each has a captain and at least one who guesses. Or all of you together against the clock. Every board has a new captain.
+2. الكابتن وحده يشوف المفتاح. بريموت واحد: الباقي يغطّون عيونهم لين يخفيه. / Only the captain sees the key. With one remote the others cover their eyes until it is hidden.
+3. يقول كلمة وحدة وكم كلمة تربط، وما تكون من كلمات اللوحة. / The captain says one word and how many words it links. It cannot be a word on the board.
+4. تفتحون على قد العدد، وزيادة وحدة. إذا كان صفر أو مفتوح: قد ما تبون. / You open that many, and one more. If the number is zero or open: as many as you like.
+5. كلمتكم: كمّلوا. كلمة ما هي لأحد أو للفريق الثاني: يخلص دوركم. / Your word: go on. A word of nobody or of the other team: your turn ends.
+**بالجوالات** من 4 إلى 10 جوالات، أو من اثنين ضد الوقت. المفتاح على جوال الكابتن وحده، يكتب التلميح أو يقوله. والباقي يأشرون على الكلمة قبل ما تنفتح. / 4 to 10 phones, or 2 and more against the clock. The key is on the captain’s phone alone, who types the clue or says it. The others point at a word before it opens.
 **النقاط** ما فيه نقاط. / No points.
-**النهاية** أول فريق يكشف كل كلماته يفوز. ومن يكشف كلمة النهاية يخسر على طول. / The first team to find all its words wins. Whoever opens the ending word loses at once.
+**النهاية** أول فريق يكشف كل كلماته يفوز. ومن يفتح الكلمة الممنوعة يخسر على طول. / The first team to find all its words wins. Whoever opens the forbidden word loses at once.
 
 ## 15. الذيب بيننا (Wolf Among Us): phones only
 **الهدف** القرية تكشف الذيب، والذيب ياخذ أهل القرية واحد واحد. / The village finds the wolf; the wolf takes the villagers one by one.

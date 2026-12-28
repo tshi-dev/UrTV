@@ -29,8 +29,8 @@ final class TeamTurnView {
     /** `men[i]`: the characters of side i (GamePeople.look); `dark`: the ground of a dim side and of an option, 0 for the green games' */
     TeamTurnView(GameActivity a, String[] names, int[][] men, int dark) { this.a = a; this.names = names; this.men = men; this.dark = dark == 0 ? DARK : dark; }
 
-    /** «السؤال لـ %s» with a side's name; «لـ فريق النخيل» is written «لفريق النخيل» */
-    static String to(String words, String name) { String s = S.tv(words, name); return S.en() ? s : s.replace("لـ فريق", "لفريق"); }
+    /** «السؤال لـ %s» with a side's name; «لـ فريق النخيل» is written «لفريق النخيل», «لـ الصقور» «للصقور» */
+    static String to(String words, String name) { String s = S.tv(words, name); return S.en() ? s : s.replace("لـ فريق", "لفريق").replace("لـ الل", "لل").replace("لـ ال", "لل"); }
 
     /** the sides at the edges (GameActivity.sides), the one whose question it is lit */
     private void sides(TeamTurns t) { String[] p = new String[t.sides]; for (int i = 0; i < p.length; i++) p[i] = a.pointsWord(t.score[i]); a.sides(names, p, men, t.turn, GamePeople.CALM); }
