@@ -15,13 +15,13 @@ final class CardsPlan {
     static final int PLACES = 3;
     /** each tab's cards (CardExamples.TABS), the most asked for first; «الكل» is the FIRST ones, then every other */
     private static final String[][] KINDS = {
-        {"nextprayer", "prayers", "prayerrow", "verse", "hadith", "adhkar", "fasting"},
+        {"nextprayer", "prayers", "prayerrow", "verse", "hadith", "adhkar", "fasting", "khatma"},
         {"nextmatch", "matches", "nextmatches", "matchday", "livenow", "minitable", "yesterday", "weekend", "cuppath", "national", "formula"},
         {"hourly", "forecast"},
         {"stocks"},
         {"today", "tasks", "countdown", "smart", "album", "shows", "year", "wisdom"},
     };
-    private static final String[] FIRST = {"nextprayer", "nextmatch", "hourly", "stocks", "verse", "tasks", "today", "minitable", "countdown"};
+    private static final String[] FIRST = {"nextprayer", "nextmatch", "hourly", "stocks", "verse", "tasks", "today", "minitable", "countdown", "khatma"};
 
     /** the cards under that tab, of those the settings app knows ({@code known}, null: all) and whose part is on ({@code frag}); {@code one}: a look that says «مواقيت اليوم» one way has one card for it */
     static List<String> kinds(int tab, List<String> known, String frag, boolean one) {

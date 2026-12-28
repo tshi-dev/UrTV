@@ -27,6 +27,7 @@ import sa.urtv.home.phone.Json;
  * of a newer format is refused whole; a key this version does not know, a value of the wrong type, and anything else in the file are left out (and
  * counted). An ALLOW-LIST, never a deny-list: what is not named below is never written nor taken back. Never in it, on purpose: the parental PIN
  * and locks (the home's "Parental" file is not read at all), the phone sessions, the tasks (private notes), the person's own photos and own adhan,
+ * «وقت المشاهدة» and the children's daily time (they go with the PIN: a restored TV asks the parents again),
  * the update channel and auto-update, positions and times of what played, and no web address of any kind (a value with "://" in it is dropped both
  * ways: nothing of UrTV Player's sources, nothing that would make the TV fetch from an address a file brought).
  */
@@ -45,15 +46,15 @@ public final class BackupRule {
     // ---- the allow-lists: key -> type (b i l f s); a key ending in '*' is a prefix, the rest of the key matching TAIL
 
     private static final Map<String, Character> SAVER_KEYS = keys(
-        "s", "accent appearance appsAlign appsStyle asr albumFit albumMode albumSize bar barAt cardCorner cardSize cardStyle cd cdName cityCountry cityLat cityLon cityName cityTz"
+        "s", "accent appearance appsAlign appsStyle asr albumFit albumMode albumSize bar barAt cardCorner cardSize cardStyle cd cdMore cdName cityCountry cityLat cityLon cityName cityTz"
             + " cardsPlace clockFace clockSize design digits favBar focusStyle formStyle goldCard glassRows glassSize glowMode greeting_name homeBg homeClock homeExit homeLayout homePacksOn homePanel"
-            + " homePanelHidden homePanelMine lang lite look matchApp minRating mkStyle months national nightLine packShares packsOn pageZone panel panel2 partsOff photoMinutes"
-            + " pillsHidden prayerAdj prayerMethod preset presetCombo presetBefore presetApplied presetMine_* settingsStyleBefore quoteEvery sceneStay settingsStyle sideCards slot stkChg stkPage verseKind wxAt"
+            + " homePanelHidden homePanelMine khatma khatmaPast lang lite look matchApp minRating mkStyle months national nightLine packShares packsOn pageZone panel panel2 partsOff photoMinutes"
+            + " pillsHidden prayerAdj prayerMethod preset presetCombo presetBefore presetApplied presetMine_* settingsStyleBefore quoteEvery sceneStay settingsStyle sideCards slot stkChg stkPage taraweehAt verseKind wxAt"
             + " events genres langs leagues markets scenePacks shows stocks teams tournamentsOff keyApp_* surfaceFill*",
-        "b", "adhanBar albumDate albumTitle backSaver backTwice clearText clock24 couchOn dateNum duaAdhan fbHideDone greeting hijriShown homeOursOn homePanelNever homeRows homeSame"
-            + " kickoff kickoffEnd kickoffGoal kickoffOver kickoffWhistle listenPill lookSync marketsOn matchBig matchesToday nightDim nightPics occasion oursOn pagesDark prayerAdjOn prayerBar"
+        "b", "adhanBar albumDate albumTitle backSaver backTwice clearText clock24 couchOn dateNum duaAdhan fbHideDone fridayKahf greeting hijriShown iftarCannon homeOursOn homePanelNever homeRows homeSame"
+            + " kickoff kickoffEnd kickoffGoal kickoffOver kickoffWhistle listenPill lookSync marketsOn matchBig matchesToday nightDim nightPics occasion oursOn pagesDark photoPlace prayerAdjOn prayerBar"
             + " saverAyah searchPill seconds sceneByTime sceneByWeather startSeen sunrise tasksPill tournaments uiPanel uiSmooth uiUndo updateBell watchNext wxMore yearStrip",
-        "i", "adhanLead barPercent hijriOffset teamCap wallDim surfacePercent*");
+        "i", "adhanLead barPercent hijriOffset iftarLead suhoorLead teamCap wallDim surfacePercent*");
     private static final Map<String, Character> HOME_KEYS = keys(
         "s", "dock apps_order hidden shown names input_names key_app_* sport_hide sport_league",
         "b", "dock_exact games_tile back_saver phone_message phone_message_over_apps sport_prayer_off");
@@ -159,7 +160,7 @@ public final class BackupRule {
      * buttons (an empty list would take the other TV's away), nor «ابدأ بـ» already answered: it would be asked again.
      */
     private static boolean mayUnset(String section, String key) {
-        return !DUAS.equals(section) && !TAUGHT.equals(section) && allowed(section).containsKey(key) && !"startSeen".equals(key);
+        return !DUAS.equals(section) && !TAUGHT.equals(section) && allowed(section).containsKey(key) && !"startSeen".equals(key) && !key.startsWith("khatma");   // names and days are never emptied by a copy (keepsOurs says what else stays)
     }
 
     /** the allowed keys that hold nothing here; a prefix stands for its keys that are not in the file. One that holds a value the file leaves out is not named */
@@ -375,6 +376,7 @@ public final class BackupRule {
             if (TAUGHT.equals(sec.getKey()) && otherModel(now, file)) continue;
             for (Map.Entry<String, Object> e : sec.getValue().entrySet()) {
                 if (TAUGHT.equals(sec.getKey()) && e.getKey().equals("model")) continue;
+                if (SAVER.equals(sec.getKey()) && keepsOurs(e.getKey(), have, sec.getValue())) continue;
                 Object before = have.get(e.getKey());
                 if (!e.getValue().equals(before)) out.add(new Change(sec.getKey(), e.getKey(), before, e.getValue()));
             }
@@ -416,6 +418,26 @@ public final class BackupRule {
         return false;
     }
 
+    /**
+     * 4.5 «ختمة البيت»: what a copy never takes from this TV: the khatma it has now, running or finished and not ended yet (the copy's comes only when it is that very one and further
+     * on: its changes are numbered), and a day of the ones before it.
+     */
+    private static boolean keepsOurs(String key, Map<String, ?> have, Map<String, Object> file) {
+        if (!key.startsWith("khatma")) return false;
+        if (key.equals("khatmaPast") && !KhatmaRule.past(text(file, key)).startsWith(KhatmaRule.past(text(have, key)))) return true;
+        KhatmaRule.State ours = KhatmaRule.parse(text(have, "khatma")), theirs = KhatmaRule.parse(text(file, "khatma"));
+        return ours.active() && !(theirs.id.equals(ours.id) && theirs.rev > ours.rev);
+    }
+
+    private static String text(Map<String, ?> m, String key) { Object v = m == null ? null : m.get(key); return v instanceof String ? (String) v : ""; }
+
+    /** the file has a khatma, another than the TV's, and the TV's stays: the screen says so */
+    public static boolean khatmaStays(Map<String, Map<String, ?>> now, Read file) {
+        Map<String, Object> f = file.values.get(SAVER);
+        Map<String, ?> have = now == null ? null : now.get(SAVER);
+        return KhatmaRule.parse(text(f, "khatma")).active() && !text(f, "khatma").equals(text(have, "khatma")) && keepsOurs("khatma", have, f);
+    }
+
     /** the file has taught buttons of another model of TV (or says none): they are not taken, and the screen says so */
     public static boolean otherModel(Map<String, Map<String, ?>> now, Read file) {
         Map<String, Object> t = file.values.get(TAUGHT);
@@ -446,14 +468,15 @@ public final class BackupRule {
     // the groups the confirm screen names, in this order: [group name, keys (a prefix ends in '*')]
     static final String[][] GROUPS = {
         {S.n("المدينة والموقع"), "cityName cityLat cityLon cityTz cityCountry pageZone"},
-        {S.n("الصلاة والأذان"), "prayerMethod asr prayerAdj prayerAdjOn adhanBar adhanLead duaAdhan nightLine sunrise prayerBar hijriOffset adhan_* friday_dhuhr iqama_* quiet_* pp_* ps_* pv_* reciter reciter_favs station station_order"},
+        {S.n("الصلاة والأذان"), "prayerMethod asr prayerAdj prayerAdjOn adhanBar adhanLead iftarLead iftarCannon suhoorLead taraweehAt duaAdhan nightLine sunrise prayerBar hijriOffset adhan_* friday_dhuhr iqama_* quiet_* pp_* ps_* pv_* reciter reciter_favs station station_order"},
         {S.n("المفضلة وترتيب التطبيقات"), "dock dock_exact games_tile apps_order hidden shown names input_names favBar"},
         {S.n("أزرار الريموت"), "key_app_* keyApp_* back_saver backSaver backTwice homeExit"},
         {S.n("المباريات والأسواق"), "teams leagues tournaments tournamentsOff teamCap matchApp matchesToday matchBig kickoff* formStyle fbHideDone markets stocks marketsOn mkStyle stkChg stkPage goldCard shows events genres langs minRating"},
-        {S.n("شاشة التوقف"), "design bar barAt wxAt clockSize clockFace panel panel2 slot cd cdName yearStrip occasion national saverAyah quoteEvery verseKind nightDim nightPics showWeek photoMinutes packsOn packShares oursOn wxMore"},
+        {S.n("شاشة التوقف"), "design bar barAt wxAt clockSize clockFace panel panel2 slot cd cdMore cdName yearStrip occasion national saverAyah quoteEvery verseKind nightDim nightPics showWeek photoMinutes packsOn packShares oursOn wxMore"},
         {S.n("مركز التحكم"), ""},
         {S.n("الأدعية والتذكيرات"), ""},
         {S.n("الألعاب"), ""},
+        {S.n("ختمة البيت"), "khatma khatmaPast"},   // 4.5: the family's own, in the copy on purpose
         {S.n("الشكل والشاشة الرئيسية"), "*"},
     };
 

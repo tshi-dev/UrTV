@@ -65,6 +65,9 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 —— أوقات الليل [الرئيسية وشاشة التوقف]
    الخيارات: بدون / منتصف الليل / الثلث الأخير
    مثال للوكيل: optimize/saver.sh nightline <off, mid, third>  (`mid` «منتصف الليل»: half way from Maghrib to the next Fajr; `third` «الثلث الأخير»: where the night's last third starts)
+—— تذكير سورة الكهف [الرئيسية وشاشة التوقف]
+   مثال للوكيل: optimize/saver.sh kahf on  (`off` = the default)
+     القيم المقبولة: on|off
 —— المواقيت
 ——— طريقة الحساب [كل التلفزيون]
     مثال للوكيل: optimize/saver.sh prayermethod jafari
@@ -149,6 +152,9 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     مثال للوكيل: optimize/saver.sh photos <1, 5, 10, 15, 30, 60>  (minutes; 30 = the default)
     مثال للوكيل: optimize/saver.sh photos 30s  (every 30 seconds)
       القيم المقبولة: 30s|1|5|10|15|30|60 (minutes; 30s = every 30 seconds)
+——— مكان الصورة [شاشة التوقف]
+    مثال للوكيل: optimize/saver.sh photoplace on  (`off` = the default)
+      القيم المقبولة: on|off
 — شاشتك
 —— أشكال جاهزة والتخطيط
 ——— رجّع الشكل السابق [الرئيسية وشاشة التوقف]
@@ -313,7 +319,7 @@ the phone page's key, «مركز التحكم» the control centre's row that op
    مثال للوكيل: optimize/saver.sh wx <auto, usual, clock, corner, off>  (`auto` = as the design has it, the default: its place at the top in `info` and `dayline`, hidden in the others)
 —— بجانب الساعة
 ——— المحتوى [شاشة التوقف]
-    مثال للوكيل: optimize/saver.sh card <shows, prayers, forecast, hourly, prayerrow, matches, nextmatch, matchday, livenow, minitable, nextmatches, yesterday, weekend, cuppath, formula, national, verse, hadith, wisdom, adhkar, stocks, tasks, year, smart, today, album, countdown, fasting, none>  (the app's own list, Prefs.SAVER_PANELS; `nextprayer` is a home-screen card only: `home-card`)
+    مثال للوكيل: optimize/saver.sh card <shows, prayers, forecast, hourly, prayerrow, matches, nextmatch, matchday, livenow, minitable, nextmatches, yesterday, weekend, cuppath, formula, national, verse, hadith, wisdom, adhkar, stocks, tasks, year, smart, today, album, countdown, khatma, fasting, none>  (the app's own list, Prefs.SAVER_PANELS; `nextprayer` is a home-screen card only: `home-card`)
 ——— بطاقة ثانية [شاشة التوقف]
     مثال للوكيل: optimize/saver.sh card2 <the same list as card, but never the card that is already first>  (`card2 none` = one card, the default; the second card can't repeat the first, and needs a first card: `card verse` first)
 ——— إظهار الآية والحديث [شاشة التوقف]
@@ -334,6 +340,7 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     مثال للوكيل: optimize/saver.sh countdown <YYYY-MM-DD> '<name>'
     مثال للوكيل: optimize/saver.sh slot countdown  (`countdown clear` removes it)
       القيم المقبولة: fasting
+    مثال للوكيل: optimize/saver.sh countdown more salary,citizen,school  (one or more of the three; `none` = none of them; the own date of `countdown <YYYY-MM-DD>` stays beside them)
 ——— شريط السنة تحت الساعة [شاشة التوقف]
     مثال للوكيل: optimize/saver.sh yearstrip on  (`off` = the default)
 ——— المناسبة القادمة [شاشة التوقف]
@@ -603,6 +610,18 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 ——— أقل تقييم [الرئيسية وشاشة التوقف]
     مثال للوكيل: optimize/saver.sh minrating 7
 — العائلة والجوال
+—— ختمة البيت [الرئيسية وشاشة التوقف]
+   مثال للوكيل: optimize/saver.sh home-card khatma  (or `card khatma`)
+—— رمضان في البيت [الرئيسية وشاشة التوقف]
+   مثال للوكيل: optimize/saver.sh iftar 15  (`off` = the default, `5`, `10`, `15`, `20`, `30`)
+     القيم المقبولة: off|5|10|15|20|30
+—— تهنئة العيد [الرئيسية وشاشة التوقف]
+   إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
+—— وضع الضيوف [الرئيسية وشاشة التوقف]
+   إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
+   مركز التحكم: guests
+—— وقت الأطفال كل يوم [كل التلفزيون]
+   إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
 —— الرقابة الأبوية [كل التلفزيون]
    مثال للوكيل: optimize/dock.sh pin set 1234  (4 digits; sets or changes it, never printed back)
 —— تصفية المواقع [كل التلفزيون]

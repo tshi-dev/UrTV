@@ -13,6 +13,8 @@ import java.util.List;
  */
 final class InputFav {
     static final String PREFIX = "@input:";
+    /** 4.5 «وضع الضيوف» as a tile: kept in the list as an input is (its editors keep it too), added and removed on the mode's own page; no TV input has this id (a component's name) */
+    static final String GUESTS_ID = "guests", GUESTS = PREFIX + GUESTS_ID;
 
     private InputFav() {}
 

@@ -77,9 +77,9 @@ man = text(ROOT / "android/launcher/src/main/AndroidManifest.xml")
 check("the activity is in the manifest", 'android:name=".MarketsActivity"' in man)
 card = text(HOME / "HomeCard.java")
 check("the home's stocks card is a button: its own target, the page's ring, OK opens «الأسواق»",
-      "if (stocks && !tvos) addMarket();" in card and 'return "tasks".equals(kind) || "stocks".equals(kind);' in text(HOME / "TvosCards.java") and "setLiveFocus(\" + has + \",'stocks')" in card and "market.setOnClickListener(v -> live.markets())" in card
+      "if (stocks && !tvos) addMarket();" in card and 'return "tasks".equals(kind) || "stocks".equals(kind) || "khatma".equals(kind);' in text(HOME / "TvosCards.java") and "setLiveFocus(\" + has + \",'stocks')" in card and "market.setOnClickListener(v -> live.markets())" in card
       and "launch(new Intent(MainActivity.this, MarketsActivity.class))" in text(HOME / "MainActivity.java"))
-check("the page: the stocks card gets the ring and no mic mark; with no kind, both calls still mean «المهام»",
+check("the page: the stocks card gets the ring and no mic mark (that is the tasks' only); with no kind, both calls still mean «المهام»",
       "c.kind === 'stocks' ? c.el.classList.add('tap')" in page and "function setLiveFocus(on, kind = 'tasks')" in page
       and "function liveRect(kind = 'tasks')" in page and "html.widget .week.tap.lf{" in page)
 st = text(APP / "SettingsActivity.java")
@@ -87,7 +87,7 @@ check("the settings: «افتح صفحة الأسواق» in «المباريا�
       and '{"افتح صفحة الأسواق", CONTENT}' in text(APP / "SettingsHub.java"))
 cp = text(APP / "ConfigProvider.java")
 check("the stock card's buttons change the watchlist and the bar through the screensaver's own checks (phone_set -> SaverReceiver.set)",
-      'new String[] {"stocks", "markets", "lite", "cards_place", "countdown", "cdname"}' in cp and 'getContentResolver().call(SAVER, "phone_set", null, e)' in act)
+      'new String[] {"stocks", "markets", "lite", "cards_place", "countdown", "cdname", "cdmore"}' in cp and 'getContentResolver().call(SAVER, "phone_set", null, e)' in act)
 check("the phone API cannot send stocks or markets (Schema's set has neither)", '"stocks"' not in text(HOME / "phone/Schema.java") and '"markets"' not in text(HOME / "phone/Schema.java"))
 
 # ---- the design rules

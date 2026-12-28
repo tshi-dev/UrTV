@@ -133,6 +133,8 @@ public class LetterHiveActivity extends GameActivity {
         if (!onPhones()) return;
         for (int i = 0; i < phones.room.count(); i++) phones.room.card(i, GamePhoneRoom.ACT, phoneName(names[teamOf(i)]), S.p("حرف %s", String.valueOf(game.question().letter)), "", null, new int[] {GamePhoneRoom.ACT_BUZZ}, -1);
     }
+    /** the time is up or the answer is shown, and nobody pressed: a press counts no more, so the button goes from the phones */
+    private void tooLate() { if (onPhones() && buzzed < 0) phones.room.waitAll(S.p("شوفوا التلفزيون")); }
     private void leaveGame() {
         if (game != null) GamePrefs.remember(this, id(), new ArrayList<>(game.asked()));
     }
@@ -172,8 +174,8 @@ public class LetterHiveActivity extends GameActivity {
                     if (game.phase() == HiveGame.Phase.WON) { leaveGame(); screen = Screen.WON; sel = 0; play(QuizSound.FANFARE); if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون")); }
                     else { screen = Screen.BOARD; if (who != 0) focus = nearestFree(focus); toBoardPhones(); }
                 } else if (chosen == 1) game.showOptions();
-                else if (game.reveal()) effect(GameSounds.FLIP, .5f, 0);
-                sel = game.phase() == HiveGame.Phase.JUDGE ? (buzzed >= 0 && onPhones() ? teamOf(buzzed) : game.answering() - 1) : 0;   // «من جاوب؟» starts on the team of the phone that buzzed, else the team that was answering
+                else if (game.reveal()) { effect(GameSounds.FLIP, .5f, 0); tooLate(); }
+                sel = game.phase() == HiveGame.Phase.JUDGE ? (!onPhones() ? game.answering() - 1 : buzzed >= 0 ? teamOf(buzzed) : 2) : 0;   // «من جاوب؟» starts on the team of the phone that buzzed, on «ما أحد» when none did; without phones on the team that was answering
                 redraw();
                 break;
             default:
@@ -201,7 +203,7 @@ public class LetterHiveActivity extends GameActivity {
         }
         if (screen != Screen.ASK || game == null) return;
         game.tick();
-        if (game.phase() != drawn || game.timeUp() != drawnUp) { if (game.timeUp()) play(QuizSound.LOW); redraw(); return; }
+        if (game.phase() != drawn || game.timeUp() != drawnUp) { if (game.timeUp()) { play(QuizSound.LOW); tooLate(); } redraw(); return; }
         if (tag != null && !game.timeUp()) tag.set(game.leftMs());
     }
 

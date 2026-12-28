@@ -41,6 +41,7 @@ public class Context { public static final int MODE_PRIVATE = 0; public static f
     "sa/urtv/home/NightPics": "package sa.urtv.home; class NightPics { static final int INK = 0xFFFFFFFF, SOFT = 0xFFFFFFFF; }",
     "sa/urtv/home/Ram": "package sa.urtv.home; class Ram { static void lite(android.content.Context c, String v) { } }",
     "sa/urtv/home/LiteOfferStore": "package sa.urtv.home; class LiteOfferStore { static void answered(android.content.Context c) { } }",
+    "sa/urtv/home/Guests": "package sa.urtv.home; class Guests { static boolean on(android.content.Context c) { return false; } static boolean known() { return false; } }",
     "sa/urtv/home/Digits": "package sa.urtv.home; class Digits { static void remember(android.content.Context c, ConfigSnapshot s) { } }",
     "sa/urtv/home/phone/UpdateChannel": "package sa.urtv.home.phone; public class UpdateChannel { public static void remember(String v) { } }",
     "sa/urtv/home/Run": """package sa.urtv.home;
@@ -62,7 +63,7 @@ public class Run {
   }
 }""",
 }
-REAL = ["ConfigSnapshot", "GlassStyle", "Look", "LastGood", "FragmentKeep", "CouchPlan", "FavBar", "HomeCardChoice", "ClockZone", "Tr", "tilawah/PlaceTicket"]
+REAL = ["ConfigSnapshot", "GlassStyle", "Look", "LastGood", "FragmentKeep", "CouchPlan", "FavBar", "HomeCardChoice", "ClockZone", "Tr", "GuestsRule", "tilawah/PlaceTicket"]
 if not shutil.which("javac"):
     print("SKIP the kept answer on a JVM: no javac here")
 else:

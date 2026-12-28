@@ -31,6 +31,8 @@ public final class ExtrasWords {
 
     // the add-on's calls (the home asks)
     public static final String STATUS = "status", TYPE = "type", PRESS = "press", SLEEP = "sleep", GO_HOME = "go_home", WATCH = "watch", POWER_MENU = "power_menu";
+    /** 4.5 «وقت المشاهدة»: opens its sheet over the app in front (RESULT: it did); an older add-on answers nothing */
+    public static final String WATCH_TIME = "watch_time";
     /** «أزرار الريموت»: both ways. The home tells the add-on the owner's choices when they change ("youtube=PKG,netflix=,…", KeyApps.line); the add-on asks the home for them when it starts */
     public static final String KEY_APPS = "key_apps";
     /**
@@ -100,6 +102,8 @@ public final class ExtrasWords {
      * HEAD, LINE, SUB, C1, C2, RTL; answer RESULT true when it was added to the screen), and STATUS also answers CAN_DRAW (the TV lets the add-on draw over apps).
      */
     public static final String NOTICE = "notice", CAN_DRAW = "can_draw", HEAD = "head", LINE = "line", SUB = "sub", C1 = "c1", C2 = "c2", RTL = "rtl";
+    /** beside them: a small moon stands before the words («وقت المشاهدة»); an older add-on shows the words alone */
+    public static final String MOON = "moon";
     // the home's calls (the add-on asks)
     public static final String TYPE_CHECK = "type_check", SETTINGS_PIN = "settings_pin", KEY = "key", LEDGER = "ledger";
     /** «أزرار الريموت» over another app: the family lock's answer for the app a button opens (NEEDS_PIN, HIDDEN) */

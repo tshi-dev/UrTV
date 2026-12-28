@@ -109,8 +109,8 @@ ask = main[main.index("private void askStart(ConfigSnapshot cfg)"):main.index("p
 check("R-1142: the time is on disk before the page opens, off the UI thread; a page nobody saw is not counted",
       'kept.edit().putLong("askedAt", now).commit();' in ask and ask.index(".commit();") < ask.index("launchGuarded(") and ask.index("new Thread(") < ask.index(".commit();")
       and ask.index("== StartAsk.LATER) return;") < ask.index("startAsked = true;") < ask.index("== StartAsk.NOT) return;"))
-check("once by itself: a new TV with the focus on «كامل» (F147: not on «نظيف»), never during a setup, an updated one as a welcome on «خلّه مثل ما هو»; Back is «خلّه مثل ما هو»; never in kids mode",
-      'putExtra("welcome", !fresh)' in main and "if (startAsked || !cfg.real() || cfg.startSeen() || !resumed || cleanShown || Parental.state(this).kids || sa.urtv.home.setup.SetupHook.setupRunning()) return;" in main and '"full".equals(k)) focus = t;' in start
+check("once by itself: a new TV with the focus on «كامل» (F147: not on «نظيف»), never during a setup, an updated one as a welcome on «خلّه مثل ما هو»; Back is «خلّه مثل ما هو»; never in kids mode or before guests",
+      'putExtra("welcome", !fresh)' in main and "if (startAsked || !cfg.real() || cfg.startSeen() || !resumed || cleanShown || guests != null || Parental.state(this).kids || sa.urtv.home.setup.SetupHook.setupRunning()) return;" in main and '"full".equals(k)) focus = t;' in start
       and 'choose("same");   // Back' in start and '(startSeen() ? "" : "&ask=1")' in prefs)
 check("focus: tiles grow with a shadow; rows and buttons take the look's fill (docs/ui/SIMPLE.md), no ring",
       "scaleX(has ? 1.06f : 1f)" in start and "bg.setColor(has ? look.focus : look.panel)" in start and "0x14FFFFFF" not in start and "setStroke" not in start)

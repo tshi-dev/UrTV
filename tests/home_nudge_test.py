@@ -76,7 +76,7 @@ check("settings: one row (4.5), «إعداد تلفزيوني», opens the launc
       'row("إعداد تلفزيوني", isHome ? "✓ UrTV هو الشاشة الرئيسية، ' in saver and ' : "خلّ UrTV هي الشاشة الرئيسية، ' in saver and 'row("خلّ UrTV' not in saver and '"sa.urtv.home.setup.SetupActivity"' in saver and "openSetup(\"إعداد تلفزيوني\");" in saver
       and "android.intent.category.HOME" in (ROOT / "android/app/src/main/AndroidManifest.xml").read_text(encoding="utf-8"))
 # ---- 4.3.1 the city question: the same bar, one at a time
-tail = main.split("private void updateHomeNudge", 1)[1][:5300]
+tail = main.split("private void updateHomeNudge", 1)[1][:5500]
 cc = (HOME / "ControlCenter.java").read_text(encoding="utf-8")
 if shutil.which("javac") and shutil.which("java"):
     with tempfile.TemporaryDirectory() as tmp:

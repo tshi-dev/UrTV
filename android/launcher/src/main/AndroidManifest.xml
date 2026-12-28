@@ -459,6 +459,56 @@
             android:screenOrientation="landscape"
             android:theme="@android:style/Theme.Material.NoActionBar" />
 
+        <!-- 4.5 «رمضان في البيت»: the iftar's countdown; exported only for the screensaver's settings, behind the same signature permission -->
+        <activity
+            android:name=".RamadanActivity"
+            android:exported="true"
+            android:permission="sa.urtv.home.OPEN_CLEAN"
+            android:excludeFromRecents="true"
+            android:label="رمضان في البيت"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
+        <!-- 4.5 «وضع الضيوف»: the switch and the guests' Wi-Fi; exported only for the screensaver's settings, behind the same signature permission -->
+        <activity
+            android:name=".GuestsActivity"
+            android:exported="true"
+            android:permission="sa.urtv.home.OPEN_CLEAN"
+            android:excludeFromRecents="true"
+            android:label="وضع الضيوف"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
+        <!-- 4.5 «تهنئة العيد»: its switch, the day of the Eid and the greeting as it will be; exported only for the screensaver's settings, behind the same signature permission -->
+        <activity
+            android:name=".EidActivity"
+            android:exported="true"
+            android:permission="sa.urtv.home.OPEN_CLEAN"
+            android:excludeFromRecents="true"
+            android:label="تهنئة العيد"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
+        <!-- 4.5 «العيدية»: the hidden cards of an Eid's day, for the children; opened by the greeting only. Off (EidGifts.OFFERED): it waits for the owner -->
+        <activity
+            android:name=".EidGiftsActivity"
+            android:enabled="false"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:label="العيدية"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
+        <!-- 4.5 «ختمة البيت»: the family's thirty parts; exported only for the screensaver's settings, behind the same signature permission -->
+        <activity
+            android:name=".KhatmaActivity"
+            android:exported="true"
+            android:permission="sa.urtv.home.OPEN_CLEAN"
+            android:excludeFromRecents="true"
+            android:label="ختمة البيت"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
         <!-- «ترتيب الشاشة»: where the cards are, by picture; a row of the screensaver's settings, behind the same signature permission -->
         <activity
             android:name=".LayoutsActivity"
@@ -466,6 +516,15 @@
             android:permission="sa.urtv.home.OPEN_CLEAN"
             android:excludeFromRecents="true"
             android:label="ترتيب الشاشة"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
+        <!-- 4.5 «وقت الأطفال كل يوم»: a page of «الرقابة الأبوية», which alone opens it (behind its PIN) -->
+        <activity
+            android:name=".KidsTimeActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:label="وقت الأطفال كل يوم"
             android:screenOrientation="landscape"
             android:theme="@android:style/Theme.Material.NoActionBar" />
 
@@ -621,7 +680,18 @@
             </intent-filter>
         </receiver>
 
-        <!-- «مؤقت النوم»: the alarm at the end of the timer (ours only); the screen goes off through «إضافات تلفزيونك» when it is on (Extras.sleepNow) -->
+        <!-- 4.5 «وقت المشاهدة»: the sheet at the bottom, see-through, over our home or (a taught button, through the add-on, its signature permission) over the app in front:
+             a task of its own, so that the home does not come with it. No screenOrientation: Android 8.0 closes a see-through page that asks for one (R-691) -->
+        <activity
+            android:name=".WatchTimeActivity"
+            android:exported="true"
+            android:permission="sa.urtv.permission.EXTRAS"
+            android:excludeFromRecents="true"
+            android:label="وقت المشاهدة"
+            android:launchMode="singleTop"
+            android:taskAffinity="sa.urtv.home.watch"
+            android:theme="@style/Sheet.Translucent" />
+        <!-- its alarm: a kind word, the end, the new day (ours only); the screen goes off through «إضافات تلفزيونك» when it is on (Extras.sleepNow) -->
         <receiver android:name=".SleepReceiver" android:exported="false" />
         <!-- 4.3.3: no accessibility service in the home any more (Play Protect blocked the home for them, «بيانات حساسة»). They are in the optional add-on
              «إضافات تلفزيونك» (sa.urtv.extras, ExtrasA11yService); the home asks it through its provider (Extras) and answers it here (ExtrasBridge), both
@@ -887,7 +957,7 @@
             </intent-filter>
         </receiver>
 
-        <!-- the sleep timer does not survive a restart: the saved end is forgotten at boot -->
+        <!-- «وقت المشاهدة»: a restart (the grown-ups' time is forgotten, the children's goes on), and a clock that was set (it gives neither a new day nor hours) -->
         <receiver
             android:name=".SleepBootReceiver"
             android:exported="true"
@@ -895,6 +965,8 @@
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
     </application>

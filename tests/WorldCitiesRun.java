@@ -12,7 +12,7 @@ public final class WorldCitiesRun {
                 matched++;
             }
         }
-        if (matched != 6610) throw new AssertionError("world name coverage");
+        if (matched != 6608) throw new AssertionError("world name coverage");
         System.out.println("MATCHED\t" + matched);
         for (Cities.Region r : Cities.REGIONS) for (String[] c : r.cities)
             System.out.println("CITY\t" + r.country + "\t" + c[0] + "\t" + c[1] + "\t" + c[2] + "\t"
@@ -23,5 +23,8 @@ public final class WorldCitiesRun {
         // Brussels is shared by several countries. An explicit country wins.
         if (PrayerMethod.methodId("FR", "Europe/Brussels") != 12 || PrayerMethod.methodId("IR", "Asia/Tehran") != 3
                 || !PrayerMethod.searchable("BQ") || PrayerMethod.searchable("PS") || PrayerMethod.searchable("IL") || PrayerMethod.searchable("EH")) throw new AssertionError("country choice");
+        // 4.5: CX left the list. A place saved there keeps its own calculation, and the settings call it a place of one's own.
+        if (Location.countryOf("CX", "Asia/Jakarta") != -1 || PrayerMethod.methodId("CX", "Asia/Jakarta") != 3
+                || !Location.countryLabel("CX", "Asia/Jakarta").equals("مكان من اختيارك")) throw new AssertionError("a saved place of a country that left the list");
     }
 }

@@ -47,6 +47,8 @@ import java.util.List;
  *              also stocks and markets: the home's «الأسواق» page («أضف إلى قائمتي», «أظهره في شريط الأسواق»); the phone's API never sends them
  *   phone_cities  arg = words           -> cities: the built-in names that match (at most 20)
  *   clean_mask (READ_CONFIG)  extras mask 0|1|2 -> «الوضع البسيط» as the home has it now (CleanMask)
+ *   guests_mask (READ_CONFIG)  extras mask 0|1 -> «وضع الضيوف» as the home has it now (GuestsMask)
+ *   eid_mask (READ_CONFIG)  extras eid = the page's words -> «تهنئة العيد» as the home has it now (EidMask)
  *   games_copy (READ_CONFIG) -> copy: the games' settings; phone_games_restore  extras copy -> written (GamesCopy, 4.4 «نسخة احتياطية»)
  *   phone_backup_restore  extras copy (SettingsCopyRule's text) -> written: how many values were written, -1 for none (4.4 «نسخة احتياطية»)
  * Nothing else can be set this way.
@@ -101,7 +103,7 @@ public class ConfigProvider extends ContentProvider {
             // home_panel: the first card alone (what an older launcher reads); home_panels: all of them, "a,b,c" or "none"
             List<String> cards = p.homePanels();
             MatrixCursor c = new MatrixCursor(new String[] {"fragment", "home_panel", "greeting", "home_panels", "adhan_bar", "listen_pill", "update_channel", "appearance", "update_bell", "watch_next", "look", "home_layout", "fav_bar", "pages_dark", "pills_hidden", "look_tweaks", "match_app", "page_zone", "city_chosen", "lite", "scene_packs", "scene_stay", "scene_time", "scene_weather", "home_bg", "home_clock", "apps_style", "key_apps", "kickoff", "greeting_name", "ui_smooth", "glass_size", "glass_rows", "card_fit", "apps_align", "lite_asked", "cards_place"});
-            c.addRow(new Object[] {p.fragment(), cards.isEmpty() ? "none" : cards.get(0), p.greeting() ? "1" : "0", p.homePanel(), p.adhanBar() ? "1" : "0", p.listenPill() ? "1" : "0", p.updateChannel(), p.appearance(), p.updateBell() ? "1" : "0", p.watchNext() ? "1" : "0", p.look(), p.homeLayout(), p.favBar(), p.pagesDark() ? "1" : "0", p.pillsHidden(), p.tweaks(), p.matchApp(), p.pageZone(), p.cityChosen() ? "1" : "0", p.lite(), Prefs.join(p.scenePacks(), ","), p.sceneStay(), p.sceneByTime() ? "1" : "0", p.sceneByWeather() ? "1" : "0", p.homeBg(), p.homeClock(), p.appsStyle(), p.keyApps(), p.kickoffColumn(), p.greetingName(), p.uiSmooth() ? "1" : "0", p.glassSize(), p.glassRows(), cardFit(p, cards), p.appsAlign(), p.liteAsked() ? "1" : "0", p.cardsPlace()});
+            c.addRow(new Object[] {p.fragment() + ClockCheck.fragment(getContext()), cards.isEmpty() ? "none" : cards.get(0), p.greeting() ? "1" : "0", p.homePanel(), p.adhanBar() ? "1" : "0", p.listenPill() ? "1" : "0", p.updateChannel(), p.appearance(), p.updateBell() ? "1" : "0", p.watchNext() ? "1" : "0", p.look(), p.homeLayout(), p.favBar(), p.pagesDark() ? "1" : "0", p.pillsHidden(), p.tweaks(), p.matchApp(), p.pageZone(), p.cityChosen() ? "1" : "0", p.lite(), Prefs.join(p.scenePacks(), ","), p.sceneStay(), p.sceneByTime() ? "1" : "0", p.sceneByWeather() ? "1" : "0", p.homeBg(), p.homeClock(), p.appsStyle(), p.keyApps(), p.kickoffColumn(), p.greetingName(), p.uiSmooth() ? "1" : "0", p.glassSize(), p.glassRows(), cardFit(p, cards), p.appsAlign(), p.liteAsked() ? "1" : "0", p.cardsPlace()});
             return c;
         }
     }
@@ -125,6 +127,20 @@ public class ConfigProvider extends ContentProvider {
             if (c == null || c.checkCallingPermission("sa.urtv.screensaver.READ_CONFIG") != android.content.pm.PackageManager.PERMISSION_GRANTED)
                 throw new SecurityException("the home only");
             CleanMask.keep(c, extras == null ? -1 : extras.getInt("mask", -1));
+            return new Bundle();
+        }
+        if ("guests_mask".equals(method)) {   // 4.5 «وضع الضيوف» was pressed in the home: our copy of it now (GuestsMask)
+            Context c = getContext();
+            if (c == null || c.checkCallingPermission("sa.urtv.screensaver.READ_CONFIG") != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                throw new SecurityException("the home only");
+            GuestsMask.keep(c, extras == null ? -1 : extras.getInt("mask", -1));
+            return new Bundle();
+        }
+        if ("eid_mask".equals(method)) {   // 4.5 «تهنئة العيد»: its switch, or the answer to «العيد بكرة؟», in the home: our copy of it now (EidMask)
+            Context c = getContext();
+            if (c == null || c.checkCallingPermission("sa.urtv.screensaver.READ_CONFIG") != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                throw new SecurityException("the home only");
+            EidMask.keep(c, extras == null ? null : extras.getString("eid"));
             return new Bundle();
         }
         if ("counts_on".equals(method)) {   // 4.4 «إحصائية الاستخدام»: where the QR code of Zadhm's page in the home leads (docs/COUNTS.md)
@@ -250,13 +266,15 @@ public class ConfigProvider extends ContentProvider {
                 android.content.Intent i = new android.content.Intent();
                 for (String k : new String[] {"city", "home_panel", "idle", "lang", "favbar"}) if (extras != null && extras.getString(k) != null) i.putExtra(k, extras.getString(k));
                 // the home's own pages: «الأسواق», «ترتيب الشاشة», the countdown's date (the phone's API never sends these)
-                for (String k : new String[] {"stocks", "markets", "lite", "cards_place", "countdown", "cdname"}) if (extras != null && extras.getString(k) != null) i.putExtra(k, extras.getString(k));
+                for (String k : new String[] {"stocks", "markets", "lite", "cards_place", "countdown", "cdname", "cdmore"}) if (extras != null && extras.getString(k) != null) i.putExtra(k, extras.getString(k));
                 if (extras != null && extras.getString("stocks_page") != null) i.putExtra("stocks_page", extras.getString("stocks_page"));   // R-1106: from the stocks page's own choices
+                for (String k : IftarSetting.KEYS) if (extras != null && extras.getString(k) != null) i.putExtra(k, extras.getString(k));   // 4.5: and «رمضان في البيت»
                 String r = SaverReceiver.set(c, p, i);
                 out.putBoolean("ok", r.startsWith("saved"));
                 out.putBoolean("idle_denied", r.startsWith("error: idle not allowed"));
                 return out;
             }
+            case "phone_khatma": return KhatmaStore.call(c, arg, extras);   // 4.5 «ختمة البيت»: the home's page and the phones, one change at a time (KhatmaRule)
             case "phone_follow": {   // «تابع» on «مباريات اليوم» (the launcher's MatchesActivity): arg "id:EnglishName", as saver.sh teams takes it
                 String[] kv = arg == null ? new String[0] : arg.split(":", 2);
                 boolean ok = kv.length == 2 && kv[0].matches("\\d{1,9}");
@@ -342,6 +360,7 @@ public class ConfigProvider extends ContentProvider {
         }
         if (seg.size() == 2 && "page".equals(seg.get(0)) && "r".equals(mode)) {   // the home card's page (the launcher's HomePage)
             File f = sharedPage(c, seg.get(1));
+            if (f == null) f = sharedPart(c, seg.get(1));
             if (f == null) throw new FileNotFoundException();
             return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY);
         }
@@ -365,6 +384,12 @@ public class ConfigProvider extends ContentProvider {
         File f = Updater.pageFile(c, lang);
         if (!f.isFile() || SaverNet.bad(c, f) || !PageStamp.newer(Updater.fileStamp(f), Updater.assetStamp(c, lang))) return null;
         return f;
+    }
+
+    /** .../page/eid.js: a part of that page's code (PageParts), only with the page itself: it is of the same build and lies beside it */
+    static File sharedPart(Context c, String name) {
+        File page = PageParts.file(name) ? sharedPage(c, Tr.pageName(name.endsWith("-en.js") ? Tr.EN : Tr.AR)) : null, f = page == null ? null : new File(page.getParentFile(), name);
+        return f != null && f.isFile() ? f : null;
     }
 
     private static boolean isTasks(Uri uri) {

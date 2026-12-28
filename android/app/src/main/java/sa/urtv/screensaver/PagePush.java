@@ -24,6 +24,22 @@ final class PagePush {
         return "(window.urtvMkBar?urtvMkBar(" + "on".equals(is) + "):false)";
     }
 
+    /** 4.5 «ختمة البيت»: this long after the last press on a part the page that shows its card is built again: two people marking their parts do not take it down at every press */
+    static final long SETTLE_MS = 4_000;
+
+    /** the screensaver's address: the khatma's words are in it only where one of the page's two cards shows them (never in the simple look), so a press on a part leaves every other page as it is */
+    static String screen(String url) {
+        Map<String, String> p = params(url.substring(url.indexOf('#') + 1));
+        boolean shown = !p.containsKey("clean") && ("khatma".equals(p.get("panel")) || "khatma".equals(p.get("panel2")));
+        return shown ? url : url.replaceAll("&khatma=[^&]*", "");
+    }
+
+    /** nothing but the khatma is another in the two addresses */
+    static boolean khatmaOnly(String shown, String now) {
+        if (shown == null || now == null || shown.equals(now)) return false;
+        return shown.replaceAll("&khatma=[^&]*", "").equals(now.replaceAll("&khatma=[^&]*", ""));
+    }
+
     private static Map<String, String> params(String frag) {
         Map<String, String> m = new TreeMap<>();
         for (String part : frag.split("&")) {

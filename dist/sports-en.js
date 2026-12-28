@@ -1,26 +1,26 @@
-const SP_STAMP = 'SPORTS_BUILD:20261227203810:';
-const SP_COL = {'136013':['#1E4FA1','#FFFFFF'], '136022':['#F7C600','#1B3A8A'], '136018':['#F2C200','#111111'], '137721':['#0A7A3A','#FFFFFF'],
-'136020':['#FFFFFF','#1A1A1A'], '136017':['#0B8A3E','#D4232B'], '136015':['#C8102E','#F2C200'], '136011':['#1D6B3A','#FFFFFF'], '136012':['#F2C200','#2B5BA8'],
-'139080':['#F2C200','#0A7A3A'], '147445':['#111111','#E2001A'], '136014':['#F28C00','#1A1A1A'], '137852':['#E30613','#111111'], '136200':['#E30613','#FFFFFF'],
-'147444':['#5B2C83','#FFFFFF'], '149112':['#C8102E','#FFFFFF'], '150638':['#1E4FA1','#F2C200'], '150637':['#111111','#2BB5A8'], '136137':['#0A7A3A','#FFFFFF']};
-const SP_KSA = '136137';
-const spCol = id => SP_COL[String(id)] || ['#8A8F98', '#5A5F68'];
-const spCrestOf = id => typeof CRESTS !== 'undefined' && crestSrc(String(id)) || '';
-const spCrest = (id, cls) => { const u = spCrestOf(id); return u ? `<img class="${cls}" src="${esc(u)}" alt="" onerror="this.remove()">` : ''; };
-const spSw = id => spCrest(id, 'spcr');
-const spBand = id => spCrest(id, 'spcrb');
-const spForm = f => f ? `<span class="spfm">${[...String(f).slice(0, 5)].map(x => `<i class="${x === 'w' ? 'w' : x === 'd' ? 'd' : 'l'}"></i>`).join('')}</span>` : '';
-const spName = (ev, side) => teamAr(ev['str' + side + 'Team'], ev['id' + side + 'Team']);
-const spWhen = ms => (fbDayOf(ms) === cityToday() ? '' : fbDayWord(fbDayOf(ms)) + ' ') + fbClock(ms);
-const SPW = {noToday:'Your teams don’t play today', next:'Next: %s', startsIn:'Starts in', kick:'Kick-off', venue:'Stadium', channel:'Channel', ended:'Final',
-live:'Live', minute:'Minute %s', goals:'%s goals', noLive:'No matches live now', noTable:'No table right now', noNext:'No coming matches for your teams',
-home:'At home', away:'Away', noYesterday:'No results yesterday', yours:'Your teams', noWeekend:'No matches this weekend', noCup:'No knockout rounds yet',
-noF1:'No data for the next race', race:'Race', fp1:'Practice 1', fp2:'Practice 2', fp3:'Practice 3', sq:'Sprint qualifying', sprint:'Sprint', q:'Qualifying',
-noNat:'No coming match for the national team', lastMeet:'Last meeting', place:'Place %s, %s', top:'%s top with %s', inRound:'%s in %s', countdown:'in %s',
-outIn:'%s went out in the %s', through:'Through', out:'Out', agg:'On aggregate', phase:'League phase', matchday:'Round %s of %s', placeOf:'%s of %s, %s', noScorers:'The source does not name the scorers for this game'};
-(() => {
-const st = document.createElement('style');
-st.textContent = `
+const SP_STAMP='SPORTS_BUILD:20261228063906:';
+const SP_COL={'136013':['#1E4FA1','#FFFFFF'],'136022':['#F7C600','#1B3A8A'],'136018':['#F2C200','#111111'],'137721':['#0A7A3A','#FFFFFF'],
+'136020':['#FFFFFF','#1A1A1A'],'136017':['#0B8A3E','#D4232B'],'136015':['#C8102E','#F2C200'],'136011':['#1D6B3A','#FFFFFF'],'136012':['#F2C200','#2B5BA8'],
+'139080':['#F2C200','#0A7A3A'],'147445':['#111111','#E2001A'],'136014':['#F28C00','#1A1A1A'],'137852':['#E30613','#111111'],'136200':['#E30613','#FFFFFF'],
+'147444':['#5B2C83','#FFFFFF'],'149112':['#C8102E','#FFFFFF'],'150638':['#1E4FA1','#F2C200'],'150637':['#111111','#2BB5A8'],'136137':['#0A7A3A','#FFFFFF']};
+const SP_KSA='136137';
+const spCol=id=>SP_COL[String(id)]||['#8A8F98','#5A5F68'];
+const spCrestOf=id=>typeof CRESTS!=='undefined'&&crestSrc(String(id))||'';
+const spCrest=(id,cls)=>{const u=spCrestOf(id);return u?`<img class="${cls}" src="${esc(u)}" alt="" onerror="this.remove()">`:'';};
+const spSw=id=>spCrest(id,'spcr');
+const spBand=id=>spCrest(id,'spcrb');
+const spForm=f=>f?`<span class="spfm">${[...String(f).slice(0,5)].map(x=>`<i class="${x==='w'?'w':x==='d'?'d':'l'}"></i>`).join('')}</span>`:'';
+const spName=(ev,side)=>teamAr(ev['str'+ side +'Team'],ev['id'+ side +'Team']);
+const spWhen=ms=>(fbDayOf(ms)===cityToday()?'':fbDayWord(fbDayOf(ms))+' ')+ fbClock(ms);
+const SPW={noToday:'Your teams don’t play today',next:'Next: %s',startsIn:'Starts in',kick:'Kick-off',venue:'Stadium',channel:'Channel',ended:'Final',
+live:'Live',minute:'Minute %s',goals:'%s goals',noLive:'No matches live now',noTable:'No table right now',noNext:'No coming matches for your teams',
+home:'At home',away:'Away',noYesterday:'No results yesterday',yours:'Your teams',noWeekend:'No matches this weekend',noCup:'No knockout rounds yet',
+noF1:'No data for the next race',race:'Race',fp1:'Practice 1',fp2:'Practice 2',fp3:'Practice 3',sq:'Sprint qualifying',sprint:'Sprint',q:'Qualifying',
+noNat:'No coming match for the national team',lastMeet:'Last meeting',place:'Place %s, %s',top:'%s top with %s',inRound:'%s in %s',countdown:'in %s',
+outIn:'%s went out in the %s',through:'Through',out:'Out',agg:'On aggregate',phase:'League phase',matchday:'Round %s of %s',placeOf:'%s of %s, %s',noScorers:'The source does not name the scorers for this game'};
+(()=>{
+const st=document.createElement('style');
+st.textContent=`
 .week li.spr{display:block;text-align:center}
 .spsw{display:inline-block;width:.62em;height:.62em;border-radius:.14em;margin-inline-end:.35em;vertical-align:.02em;background:linear-gradient(90deg,var(--a) 50%,var(--b) 50%)}
 .spband{display:block;width:3.2em;height:.28em;border-radius:.14em;margin:0 auto .3em;background:linear-gradient(90deg,var(--a) 50%,var(--b) 50%)}
@@ -78,429 +78,429 @@ html.hlt .week .spband,html.hlt .week .spsw,html.hlt .week .spfm i{box-shadow:0 
 oldStyle(st);
 document.head.appendChild(st);
 })();
-const SP = {lg: {}, f1: null, nat: null, told: new Set(), score: {}};
-const spUses = k => CARDS.some(c => c.kind === k);
+const SP={lg:{},f1:null,nat:null,told:new Set(),score:{}};
+const spUses=k=>CARDS.some(c=>c.kind===k);
 function spLeagueIds(){
-const ids = [];
-CONFIG.leagues.forEach(n => { const id = catId(n) || (LEAGUE_DATA[n] && ((LEAGUE_DATA[n].events || []).find(e => e && e.idLeague) || {}).idLeague); if(id) ids.push(String(id)); });
-matchEvents().filter(fbMine).forEach(ev => { if(ev.idLeague) ids.push(String(ev.idLeague)); });
-const ix = (ARCH_C[ARCH_BASE + 'index.json'] || {}).j, teams = ix && ix.teams || {};
-CONFIG.teamIds.forEach(id => ((teams[id] || {}).leagues || []).forEach(l => ids.push(String(l))));
-return [...new Set(ids)].slice(0, 6);
+const ids=[];
+CONFIG.leagues.forEach(n=>{const id=catId(n)||(LEAGUE_DATA[n]&&((LEAGUE_DATA[n].events||[]).find(e=>e&&e.idLeague)||{}).idLeague);if(id)ids.push(String(id));});
+matchEvents().filter(fbMine).forEach(ev=>{if(ev.idLeague)ids.push(String(ev.idLeague));});
+const ix=(ARCH_C[ARCH_BASE +'index.json']||{}).j,teams=ix&&ix.teams||{};
+CONFIG.teamIds.forEach(id=>((teams[id]||{}).leagues||[]).forEach(l=>ids.push(String(l))));
+return[...new Set(ids)].slice(0,6);
 }
 async function spLoad(){
-if(spUses('cuppath')) await archLoad('index.json').catch(() => null);
-if(CARDS.some(c => SPORT_KINDS.includes(c.kind) && c.kind !== 'formula' && c.kind !== 'national'))
-await Promise.all(spLeagueIds().map(async id => { const j = await archLoad('sports/' + id + '.json').catch(() => null); if(j) SP.lg[id] = j; }));
-if(spUses('formula')) SP.f1 = await archLoad('f1/next.json').catch(() => null) || SP.f1;
-if(spUses('national')) SP.nat = await archLoad('teams/' + SP_KSA + '.json').catch(() => null) || SP.nat;
-renderPanel(false, ...SPORT_KINDS);
+if(spUses('cuppath'))await archLoad('index.json').catch(()=>null);
+if(CARDS.some(c=>SPORT_KINDS.includes(c.kind)&&c.kind!=='formula'&&c.kind!=='national'))
+await Promise.all(spLeagueIds().map(async id=>{const j=await archLoad('sports/'+ id +'.json').catch(()=>null);if(j)SP.lg[id]=j;}));
+if(spUses('formula'))SP.f1=await archLoad('f1/next.json').catch(()=>null)||SP.f1;
+if(spUses('national'))SP.nat=await archLoad('teams/'+ SP_KSA +'.json').catch(()=>null)||SP.nat;
+renderPanel(false,...SPORT_KINDS);
 spHandOff();
 spSaverKick();
 spScoreWatch(Date.now());
 }
-const spEv = g => archEv(g);
+const spEv=g=>archEv(g);
 function spToday(now){
-const today = cityToday(now), mine = matchEvents().filter(ev => fbMine(ev) && !calledOff(ev) && fbDayOf(fbKick(ev)) === today).sort((a, b) => fbKick(a) - fbKick(b));
-return mine.find(ev => !fbDone(ev, now)) || mine[mine.length - 1] || null;
+const today=cityToday(now),mine=matchEvents().filter(ev=>fbMine(ev)&&!calledOff(ev)&&fbDayOf(fbKick(ev))===today).sort((a,b)=>fbKick(a)- fbKick(b));
+return mine.find(ev=>!fbDone(ev,now))||mine[mine.length - 1]||null;
 }
-function spRow(ev, id){
-const t = SP.lg[String(ev.idLeague)], rows = (t && t.table) || [], i = rows.findIndex(r => r.id === String(id));
-return i < 0 ? null : {rank: i + 1, pts: rows[i].pts, f: rows[i].f};
+function spRow(ev,id){
+const t=SP.lg[String(ev.idLeague)],rows=(t&&t.table)||[],i=rows.findIndex(r=>r.id===String(id));
+return i<0?null:{rank:i + 1,pts:rows[i].pts,f:rows[i].f};
 }
-const spGoal = x => {
-let m = /^(\d+(?:\+\d+)?)'?\s*:?\s*(.+)$/.exec(x);
-if(m) return `${m[2].trim()} ${ar(m[1])}`;
-m = /^(.+?)\s+(\d+(?:\+\d+)?)'?$/.exec(x);
-return m ? `${m[1].trim()} ${ar(m[2])}` : x;
+const spGoal=x=>{
+let m=/^(\d+(?:\+\d+)?)'?\s*:?\s*(.+)$/.exec(x);
+if(m)return`${m[2].trim()} ${ar(m[1])}`;
+m=/^(.+?)\s+(\d+(?:\+\d+)?)'?$/.exec(x);
+return m?`${m[1].trim()} ${ar(m[2])}`:x;
 };
-const spGoals = s => String(s || '').split(';').map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean).map(spGoal).join(', ');
-function spMatchday(card, now){
-const ev = spToday(now);
-document.documentElement.classList.toggle('sptake', false);
+const spGoals=s=>String(s||'').split(';').map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean).map(spGoal).join(', ');
+function spMatchday(card,now){
+const ev=spToday(now);
+document.documentElement.classList.toggle('sptake',false);
 card.el.classList.remove('sptk');
 if(!ev){
-const n = nextTeamGame(now);
-return {rows: [`<li class="spr spf">${SPW.noToday}${n ? `<div class="sps">${esc(fw(SPW.next, spName(n, 'Home') + ' × ' + spName(n, 'Away') + ', ' + spWhen(fbKick(n))))}</div>` : ''}</li>`,
+const n=nextTeamGame(now);
+return{rows:[`<li class="spr spf">${SPW.noToday}${n?`<div class="sps">${esc(fw(SPW.next,spName(n,'Home')+' × '+ spName(n,'Away')+', '+ spWhen(fbKick(n))))}</div>`:''}</li>`,
 `<li class="spc">${SPW.noToday}</li>`]};
 }
-const k = fbKick(ev), live = fbLive(ev, now), done = fbDone(ev, now), m = markOf(ev);
-const side = s => { const id = ev['id' + s + 'Team'], r = spRow(ev, id);
-return `<div class="spt">${spBand(id)}<b>${esc(spName(ev, s))}</b>${!live && !done && r ? `<span class="sps">${fw(SPW.place, ar(r.rank), mpPts(r.pts))}</span>${spForm(r.f)}` : ''}</div>`; };
-const score = `${ar(+ev.intHomeScore || 0)} - ${ar(+ev.intAwayScore || 0)}`;
-const mid = live ? `<b>${score}</b><span class="sps splive">${esc(fbStatus(ev, now))}</span>`
-: done ? `<b>${fbScored(ev) ? score : '×'}</b><span class="sps">${SPW.ended}</span>` : `<span class="sps">${SPW.startsIn}</span><b>${esc(shortRemaining(k - now))}</b>`;
-const rows = [`<li class="spr spf"><div class="spgame">${side('Home')}<div class="spm">${mid}</div>${side('Away')}</div></li>`];
-if(live) rows.push(`<li class="spr spf"><div class="spbar"><i style="width:${Math.min(100, Math.max(2, (now - k) / FB_DUR * 100)).toFixed(0)}%"></i></div></li>`);
-if(!live && !done){
+const k=fbKick(ev),live=fbLive(ev,now),done=fbDone(ev,now),m=markOf(ev);
+const side=s=>{const id=ev['id'+ s +'Team'],r=spRow(ev,id);
+return`<div class="spt">${spBand(id)}<b>${esc(spName(ev,s))}</b>${!live&&!done&&r?`<span class="sps">${fw(SPW.place,ar(r.rank),mpPts(r.pts))}</span>${spForm(r.f)}`:''}</div>`;};
+const score=`${ar(+ev.intHomeScore||0)} - ${ar(+ev.intAwayScore||0)}`;
+const mid=live?`<b>${score}</b><span class="sps splive">${esc(fbStatus(ev,now))}</span>`
+:done?`<b>${fbScored(ev)?score:'×'}</b><span class="sps">${SPW.ended}</span>`:`<span class="sps">${SPW.startsIn}</span><b>${esc(shortRemaining(k - now))}</b>`;
+const rows=[`<li class="spr spf"><div class="spgame">${side('Home')}<div class="spm">${mid}</div>${side('Away')}</div></li>`];
+if(live)rows.push(`<li class="spr spf"><div class="spbar"><i style="width:${Math.min(100,Math.max(2,(now - k)/ FB_DUR*100)).toFixed(0)}%"></i></div></li>`);
+if(!live&&!done){
 rows.push(`<li class="spr spf"><div class="spbx" style="grid-template-columns:repeat(3,1fr)"><div class="spbox"><span class="sps">${SPW.kick}</span><b>${fbClock(k)}</b></div>`
-+ `<div class="spbox"><span class="sps">${SPW.venue}</span><b>${esc(ev.strVenue ? venueName(ev.strVenue) : '—')}</b></div><div class="spbox"><span class="sps">${SPW.channel}</span><b>${esc(m ? m.mark : '—')}</b></div></div></li>`);
-const meet = h2hLine(ev);
-if(meet) rows.push(`<li class="spr spf"><span class="sps">${esc(meet)}</span></li>`);
-} else {
-const g = [['Home', ev.strHomeGoalDetails], ['Away', ev.strAwayGoalDetails]].filter(x => spGoals(x[1]));
-if(g.length) rows.push(`<li class="spr spf"><div class="spbx" style="grid-template-columns:repeat(${g.length},1fr)">${g.map(([s, d]) => `<div class="spbox"><span class="sps">${esc(fw(SPW.goals, spName(ev, s)))}</span><b>${esc(spGoals(d))}</b></div>`).join('')}</div></li>`);
-else if(+ev.intHomeScore + +ev.intAwayScore > 0) rows.push(`<li class="spr spf"><span class="sps">${SPW.noScorers}</span></li>`);
-if(!g.length && done){ const t = SP.lg[String(ev.idLeague)], r = t && t.table && t.table[0]; if(r) rows.push(`<li class="spr spf"><span class="sps">${esc(fw(SPW.top, clubNm(r.ar, r.n, r.id), mpPts(r.pts)))}</span></li>`); }
++`<div class="spbox"><span class="sps">${SPW.venue}</span><b>${esc(ev.strVenue?venueName(ev.strVenue):'—')}</b></div><div class="spbox"><span class="sps">${SPW.channel}</span><b>${esc(m?m.mark:'—')}</b></div></div></li>`);
+const meet=h2hLine(ev);
+if(meet)rows.push(`<li class="spr spf"><span class="sps">${esc(meet)}</span></li>`);
+}else{
+const g=[['Home',ev.strHomeGoalDetails],['Away',ev.strAwayGoalDetails]].filter(x=>spGoals(x[1]));
+if(g.length)rows.push(`<li class="spr spf"><div class="spbx" style="grid-template-columns:repeat(${g.length},1fr)">${g.map(([s,d])=>`<div class="spbox"><span class="sps">${esc(fw(SPW.goals,spName(ev,s)))}</span><b>${esc(spGoals(d))}</b></div>`).join('')}</div></li>`);
+else if(+ev.intHomeScore + +ev.intAwayScore>0)rows.push(`<li class="spr spf"><span class="sps">${SPW.noScorers}</span></li>`);
+if(!g.length&&done){const t=SP.lg[String(ev.idLeague)],r=t&&t.table&&t.table[0];if(r)rows.push(`<li class="spr spf"><span class="sps">${esc(fw(SPW.top,clubNm(r.ar,r.n,r.id),mpPts(r.pts)))}</span></li>`);}
 }
-rows.push(`<li class="spc"><b>${esc(spName(ev, 'Home'))} ${live || done ? score : '×'} ${esc(spName(ev, 'Away'))}</b><span class="sps">${esc(live ? SPW.live + ', ' + fbStatus(ev, now) : done ? SPW.ended : fbClock(k) + ', ' + fw(SPW.countdown, shortRemaining(k - now)))}</span></li>`);
-const take = !CONFIG.widget && now >= k - 3 * 3600000 && now <= k + FB_DUR + 3600000;
-document.documentElement.classList.toggle('sptake', take);
-card.el.classList.toggle('sptk', take);
-return {title: take ? `<span>${esc(PANEL_TITLE.matchday)}</span><span class="spclk">${esc(fbClock(now))}</span>` : '', titleHtml: take, rows};
+rows.push(`<li class="spc"><b>${esc(spName(ev,'Home'))} ${live||done?score:'×'} ${esc(spName(ev,'Away'))}</b><span class="sps">${esc(live?SPW.live +', '+ fbStatus(ev,now):done?SPW.ended:fbClock(k)+', '+ fw(SPW.countdown,shortRemaining(k - now)))}</span></li>`);
+const take=!CONFIG.widget&&now>=k - 3*3600000&&now<=k + FB_DUR + 3600000;
+document.documentElement.classList.toggle('sptake',take);
+card.el.classList.toggle('sptk',take);
+return{title:take?`<span>${esc(PANEL_TITLE.matchday)}</span><span class="spclk">${esc(fbClock(now))}</span>`:'',titleHtml:take,rows};
 }
-function spLivenow(now, card){
-const all = matchEvents().filter(ev => fbLive(ev, now) && !calledOff(ev)).sort((a, b) => (fbMine(b) - fbMine(a)) || fbKick(a) - fbKick(b)), live = all.slice(0, 4);
-const one = typeof DOTS !== 'undefined' && DOTS && !HERO && (COUCH || document.documentElement.classList.contains('row')), at = one && all.length ? card.page % all.length : 0;
-card.lvn = one ? all.length : 0;
-const say = ev => `<li class="spc"><b>${esc(spName(ev, 'Home'))} ${ar(+ev.intHomeScore || 0)} - ${ar(+ev.intAwayScore || 0)} ${esc(spName(ev, 'Away'))}</b><span class="sps">${esc(fbStatus(ev, now))}</span></li>`;
-if(!live.length) return {rows: [`<li class="spr spf">${SPW.noLive}</li>`, `<li class="spc">${SPW.noLive}</li>`]};
-return {turn: one ? [all.length, at] : null, rows: live.map(ev => `<li class="spr spf"><div class="sprow${fbMine(ev) ? ' on' : ''}"><b class="h">${spSw(ev.idHomeTeam)}${esc(spName(ev, 'Home'))}</b><b class="x">${ar(+ev.intHomeScore || 0)} - ${ar(+ev.intAwayScore || 0)}</b>`
-+ `<b class="a">${spSw(ev.idAwayTeam)}${esc(spName(ev, 'Away'))}</b><span class="sps splive">${esc(fbStatus(ev, now))}</span></div></li>`)
-.concat(typeof DOTS !== 'undefined' && DOTS && HERO ? live.map(say) : say(all[at]))};
+function spLivenow(now,card){
+const all=matchEvents().filter(ev=>fbLive(ev,now)&&!calledOff(ev)).sort((a,b)=>(fbMine(b)- fbMine(a))||fbKick(a)- fbKick(b)),live=all.slice(0,4);
+const one=typeof DOTS!=='undefined'&&DOTS&&!HERO&&(COUCH||document.documentElement.classList.contains('row')),at=one&&all.length?card.page%all.length:0;
+card.lvn=one?all.length:0;
+const say=ev=>`<li class="spc"><b>${esc(spName(ev,'Home'))} ${ar(+ev.intHomeScore||0)} - ${ar(+ev.intAwayScore||0)} ${esc(spName(ev,'Away'))}</b><span class="sps">${esc(fbStatus(ev,now))}</span></li>`;
+if(!live.length)return{rows:[`<li class="spr spf">${SPW.noLive}</li>`,`<li class="spc">${SPW.noLive}</li>`]};
+return{turn:one?[all.length,at]:null,rows:live.map(ev=>`<li class="spr spf"><div class="sprow${fbMine(ev)?' on':''}"><b class="h">${spSw(ev.idHomeTeam)}${esc(spName(ev,'Home'))}</b><b class="x">${ar(+ev.intHomeScore||0)} - ${ar(+ev.intAwayScore||0)}</b>`
++`<b class="a">${spSw(ev.idAwayTeam)}${esc(spName(ev,'Away'))}</b><span class="sps splive">${esc(fbStatus(ev,now))}</span></div></li>`)
+.concat(typeof DOTS!=='undefined'&&DOTS&&HERO?live.map(say):say(all[at]))};
 }
 function spTableOf(){
-for(const id of CONFIG.teamIds) for(const t of Object.values(SP.lg)) if((t.table || []).some(r => r.id === id) && !t.cup) return {t, me: id};
-const t = Object.values(SP.lg).find(x => (x.table || []).length && !x.cup);
-return t ? {t, me: ''} : null;
+for(const id of CONFIG.teamIds)for(const t of Object.values(SP.lg))if((t.table||[]).some(r=>r.id===id)&&!t.cup)return{t,me:id};
+const t=Object.values(SP.lg).find(x=>(x.table||[]).length&&!x.cup);
+return t?{t,me:''}:null;
 }
 function spMinitable(){
-const q = spTableOf();
-if(!q) return {rows: [`<li class="spr spf">${SPW.noTable}</li>`, `<li class="spc">${SPW.noTable}</li>`]};
-const rows = q.t.table, mi = rows.findIndex(r => r.id === q.me), pick = new Set([0, 1, 2, 3]);
-if(mi > 3){ [mi - 1, mi, mi + 1].forEach(i => { if(i >= 0 && i < rows.length) pick.add(i); }); } else [4, 5, 6].forEach(i => { if(i < rows.length) pick.add(i); });
-let prev = -1;
-const out = [...pick].sort((a, b) => a - b).map(i => { const r = rows[i], gap = prev >= 0 && i > prev + 1 ? '<div class="sps">…</div>' : ''; prev = i;
-return `${gap}<div class="sptr${i === mi ? ' on' : ''}"><span>${ar(i + 1)}</span><b>${spSw(r.id)}${esc(clubNm(r.ar, r.n, r.id))}</b>${spForm(r.f)}<b>${ar(r.pts)}</b></div>`; }).join('');
-const me = mi >= 0 ? rows[mi] : rows[0];
-return {title: lgNm(q.t.ar, q.t.id, q.t.en) || PANEL_TITLE.minitable,
-rows: [`<li class="spr spf">${out}</li>`, `<li class="spc" data-n="${esc(clubNm(me.ar, me.n, me.id))}" data-at="${(mi >= 0 ? mi : 0) + 1}" data-pts="${+me.pts || 0}" data-p="${+me.p || 0}"><b>${esc(clubNm(me.ar, me.n, me.id))} ${fw(SPW.place, ar((mi >= 0 ? mi : 0) + 1), mpPts(me.pts))}</b></li>`]};
+const q=spTableOf();
+if(!q)return{rows:[`<li class="spr spf">${SPW.noTable}</li>`,`<li class="spc">${SPW.noTable}</li>`]};
+const rows=q.t.table,mi=rows.findIndex(r=>r.id===q.me),pick=new Set([0,1,2,3]);
+if(mi>3){[mi - 1,mi,mi + 1].forEach(i=>{if(i>=0&&i<rows.length)pick.add(i);});}else[4,5,6].forEach(i=>{if(i<rows.length)pick.add(i);});
+let prev=-1;
+const out=[...pick].sort((a,b)=>a - b).map(i=>{const r=rows[i],gap=prev>=0&&i>prev + 1?'<div class="sps">…</div>':'';prev=i;
+return`${gap}<div class="sptr${i===mi?' on':''}"><span>${ar(i + 1)}</span><b>${spSw(r.id)}${esc(clubNm(r.ar,r.n,r.id))}</b>${spForm(r.f)}<b>${ar(r.pts)}</b></div>`;}).join('');
+const me=mi>=0?rows[mi]:rows[0];
+return{title:lgNm(q.t.ar,q.t.id,q.t.en)||PANEL_TITLE.minitable,
+rows:[`<li class="spr spf">${out}</li>`,`<li class="spc" data-n="${esc(clubNm(me.ar,me.n,me.id))}" data-at="${(mi>=0?mi:0)+ 1}" data-pts="${+me.pts||0}" data-p="${+me.p||0}"><b>${esc(clubNm(me.ar,me.n,me.id))} ${fw(SPW.place,ar((mi>=0?mi:0)+ 1),mpPts(me.pts))}</b></li>`]};
 }
 function spNextmatches(now){
-const games = CONFIG.teamIds.map(id => { const ev = teamNext(id).find(e => e && e.idEvent && !calledOff(e) && fbKick(e) + durMs(e) > now); return ev && {id, ev}; }).filter(Boolean).slice(0, 3);
-if(!games.length) return {rows: [`<li class="spr spf">${SPW.noNext}</li>`, `<li class="spc">${SPW.noNext}</li>`]};
-const box = ({id, ev}) => { const home = String(ev.idHomeTeam) === id, k = fbKick(ev);
-return `<div class="spbox">${spBand(id)}<b>${esc(teamAr(home ? ev.strHomeTeam : ev.strAwayTeam, id))}</b><span class="sps">× ${esc(home ? spName(ev, 'Away') : spName(ev, 'Home'))}</span>`
-+ `<b>${esc(fbDayWord(fbDayOf(k)))}</b><b>${fbClock(k)}</b><span class="sps">${esc(fbRound(ev))}</span><span class="sps">${home ? SPW.home : SPW.away}</span></div>`; };
-const f = games[0];
-return {rows: [`<li class="spr spf"><div class="spbx" style="grid-template-columns:repeat(${games.length},1fr)">${games.map(box).join('')}</div></li>`,
-`<li class="spc"><b>${esc(spName(f.ev, 'Home'))} × ${esc(spName(f.ev, 'Away'))}</b><span class="sps">${esc(spWhen(fbKick(f.ev)))}</span></li>`]};
+const games=CONFIG.teamIds.map(id=>{const ev=teamNext(id).find(e=>e&&e.idEvent&&!calledOff(e)&&fbKick(e)+ durMs(e)>now);return ev&&{id,ev};}).filter(Boolean).slice(0,3);
+if(!games.length)return{rows:[`<li class="spr spf">${SPW.noNext}</li>`,`<li class="spc">${SPW.noNext}</li>`]};
+const box=({id,ev})=>{const home=String(ev.idHomeTeam)===id,k=fbKick(ev);
+return`<div class="spbox">${spBand(id)}<b>${esc(teamAr(home?ev.strHomeTeam:ev.strAwayTeam,id))}</b><span class="sps">× ${esc(home?spName(ev,'Away'):spName(ev,'Home'))}</span>`
++`<b>${esc(fbDayWord(fbDayOf(k)))}</b><b>${fbClock(k)}</b><span class="sps">${esc(fbRound(ev))}</span><span class="sps">${home?SPW.home:SPW.away}</span></div>`;};
+const f=games[0];
+return{rows:[`<li class="spr spf"><div class="spbx" style="grid-template-columns:repeat(${games.length},1fr)">${games.map(box).join('')}</div></li>`,
+`<li class="spc"><b>${esc(spName(f.ev,'Home'))} × ${esc(spName(f.ev,'Away'))}</b><span class="sps">${esc(spWhen(fbKick(f.ev)))}</span></li>`]};
 }
 function spYesterday(now){
-const day = fbDayAdd(cityToday(now), -1), seen = new Set(), all = [];
-const take = ev => { if(ev && ev.idEvent && !seen.has(String(ev.idEvent)) && fbDayOf(fbKick(ev)) === day && fbDone(ev, now) && fbScored(ev)){ seen.add(String(ev.idEvent)); all.push(ev); } };
+const day=fbDayAdd(cityToday(now),-1),seen=new Set(),all=[];
+const take=ev=>{if(ev&&ev.idEvent&&!seen.has(String(ev.idEvent))&&fbDayOf(fbKick(ev))===day&&fbDone(ev,now)&&fbScored(ev)){seen.add(String(ev.idEvent));all.push(ev);}};
 matchEvents().forEach(take);
-Object.values(SP.lg).forEach(t => (t.last || []).map(spEv).forEach(take));
-if(!all.length) return {rows: [`<li class="spr spf">${SPW.noYesterday}</li>`, `<li class="spc">${SPW.noYesterday}</li>`]};
-const mine = all.filter(fbMine), rest = all.filter(ev => !fbMine(ev)), by = {};
-rest.forEach(ev => { const k = String(ev.idLeague || ''); (by[k] = by[k] || []).push(ev); });
-const groups = (mine.length ? [[SPW.yours, mine]] : []).concat(Object.entries(by).map(([k, v]) => [leagueName(v[0]) || '', v]));
-let n = 0;
-const line = ev => { const h = +ev.intHomeScore, a = +ev.intAwayScore;
-return `<div class="sprow${fbMine(ev) ? ' on' : ''}"><span class="h">${h > a ? '<b>' : ''}${spSw(ev.idHomeTeam)}${esc(spName(ev, 'Home'))}${h > a ? '</b>' : ''}</span><b class="x">${ar(h)} - ${ar(a)}</b>`
-+ `<span class="a">${a > h ? '<b>' : ''}${spSw(ev.idAwayTeam)}${esc(spName(ev, 'Away'))}${a > h ? '</b>' : ''}</span><span></span></div>`; };
-const html = groups.map(([name, evs]) => { const take = evs.slice(0, Math.max(0, 7 - n)); n += take.length; return take.length ? `<div class="spsec">${esc(name)}</div>` + take.map(line).join('') : ''; }).join('');
-const f = (mine[0] || all[0]);
-return {rows: [`<li class="spr spf">${html}</li>`, `<li class="spc"><b>${esc(spName(f, 'Home'))} ${ar(+f.intHomeScore)} - ${ar(+f.intAwayScore)} ${esc(spName(f, 'Away'))}</b></li>`]};
+Object.values(SP.lg).forEach(t=>(t.last||[]).map(spEv).forEach(take));
+if(!all.length)return{rows:[`<li class="spr spf">${SPW.noYesterday}</li>`,`<li class="spc">${SPW.noYesterday}</li>`]};
+const mine=all.filter(fbMine),rest=all.filter(ev=>!fbMine(ev)),by={};
+rest.forEach(ev=>{const k=String(ev.idLeague||'');(by[k]=by[k]||[]).push(ev);});
+const groups=(mine.length?[[SPW.yours,mine]]:[]).concat(Object.entries(by).map(([k,v])=>[leagueName(v[0])||'',v]));
+let n=0;
+const line=ev=>{const h=+ev.intHomeScore,a=+ev.intAwayScore;
+return`<div class="sprow${fbMine(ev)?' on':''}"><span class="h">${h>a?'<b>':''}${spSw(ev.idHomeTeam)}${esc(spName(ev,'Home'))}${h>a?'</b>':''}</span><b class="x">${ar(h)} - ${ar(a)}</b>`
++`<span class="a">${a>h?'<b>':''}${spSw(ev.idAwayTeam)}${esc(spName(ev,'Away'))}${a>h?'</b>':''}</span><span></span></div>`;};
+const html=groups.map(([name,evs])=>{const take=evs.slice(0,Math.max(0,7 - n));n +=take.length;return take.length?`<div class="spsec">${esc(name)}</div>`+ take.map(line).join(''):'';}).join('');
+const f=(mine[0]||all[0]);
+return{rows:[`<li class="spr spf">${html}</li>`,`<li class="spc"><b>${esc(spName(f,'Home'))} ${ar(+f.intHomeScore)} - ${ar(+f.intAwayScore)} ${esc(spName(f,'Away'))}</b></li>`]};
 }
 function spWeekend(now){
-const t = cityToday(now), wd = new Date(t + 'T12:00:00Z').getUTCDay(), start = fbDayAdd(t, wd >= 4 && wd <= 6 ? 4 - wd : (4 - wd + 7) % 7), days = [0, 1, 2].map(i => fbDayAdd(start, i));
-const seen = new Set(), by = {};
-const take = ev => { if(ev && ev.idEvent && !seen.has(String(ev.idEvent)) && !calledOff(ev) && days.includes(fbDayOf(fbKick(ev)))){ seen.add(String(ev.idEvent)); (by[fbDayOf(fbKick(ev))] = by[fbDayOf(fbKick(ev))] || []).push(ev); } };
+const t=cityToday(now),wd=new Date(t +'T12:00:00Z').getUTCDay(),start=fbDayAdd(t,wd>=4&&wd<=6?4 - wd:(4 - wd + 7)%7),days=[0,1,2].map(i=>fbDayAdd(start,i));
+const seen=new Set(),by={};
+const take=ev=>{if(ev&&ev.idEvent&&!seen.has(String(ev.idEvent))&&!calledOff(ev)&&days.includes(fbDayOf(fbKick(ev)))){seen.add(String(ev.idEvent));(by[fbDayOf(fbKick(ev))]=by[fbDayOf(fbKick(ev))]||[]).push(ev);}};
 matchEvents().forEach(take);
-Object.values(SP.lg).forEach(x => (x.next || []).map(spEv).forEach(take));
-const total = Object.values(by).reduce((a, v) => a + v.length, 0);
-if(!total) return {rows: [`<li class="spr spf">${SPW.noWeekend}</li>`, `<li class="spc">${SPW.noWeekend}</li>`]};
-const box = d => `<div class="spbox"><b>${esc(fbDayWord(d))}</b>${(by[d] || []).sort((a, b) => (fbMine(b) - fbMine(a)) || fbKick(a) - fbKick(b)).slice(0, 3).map(ev =>
-`<div class="${fbMine(ev) ? 'spbox on' : ''}" style="margin-top:.3em"><div style="font-weight:700;font-size:.85em">${esc(spName(ev, 'Home'))} × ${esc(spName(ev, 'Away'))}</div><span class="sps">${fbClock(fbKick(ev))}</span></div>`).join('')}</div>`;
-const first = days.map(d => (by[d] || []).sort((a, b) => fbKick(a) - fbKick(b))[0]).find(Boolean);
-return {rows: [`<li class="spr spf"><div class="spbx" style="grid-template-columns:repeat(3,1fr)">${days.map(box).join('')}</div></li>`,
-`<li class="spc"><b>${esc(fw(fbCount(total)))}</b><span class="sps">${esc(spName(first, 'Home') + ' × ' + spName(first, 'Away') + ', ' + spWhen(fbKick(first)))}</span></li>`]};
+Object.values(SP.lg).forEach(x=>(x.next||[]).map(spEv).forEach(take));
+const total=Object.values(by).reduce((a,v)=>a + v.length,0);
+if(!total)return{rows:[`<li class="spr spf">${SPW.noWeekend}</li>`,`<li class="spc">${SPW.noWeekend}</li>`]};
+const box=d=>`<div class="spbox"><b>${esc(fbDayWord(d))}</b>${(by[d]||[]).sort((a,b)=>(fbMine(b)- fbMine(a))||fbKick(a)- fbKick(b)).slice(0,3).map(ev=>
+`<div class="${fbMine(ev)?'spbox on':''}" style="margin-top:.3em"><div style="font-weight:700;font-size:.85em">${esc(spName(ev,'Home'))} × ${esc(spName(ev,'Away'))}</div><span class="sps">${fbClock(fbKick(ev))}</span></div>`).join('')}</div>`;
+const first=days.map(d=>(by[d]||[]).sort((a,b)=>fbKick(a)- fbKick(b))[0]).find(Boolean);
+return{rows:[`<li class="spr spf"><div class="spbx" style="grid-template-columns:repeat(3,1fr)">${days.map(box).join('')}</div></li>`,
+`<li class="spc"><b>${esc(fw(fbCount(total)))}</b><span class="sps">${esc(spName(first,'Home')+' × '+ spName(first,'Away')+', '+ spWhen(fbKick(first)))}</span></li>`]};
 }
-const koNm = r => { const ties = r.ties || []; return (r.r === '160' && ties.length > 1) || (r.r === '32' && ties.length === 8 && ties.every(t => (t.legs || []).length === 2)) ? SCW.play : SCH_KO[r.r] || r.ar; };
+const koNm=r=>{const ties=r.ties||[];return(r.r==='160'&&ties.length>1)||(r.r==='32'&&ties.length===8&&ties.every(t=>(t.legs||[]).length===2))?SCW.play:SCH_KO[r.r]||r.ar;};
 function spCuppath(){
-const ids = new Set(CONFIG.teamIds), mineT = t => ids.has(String(t.a)) || ids.has(String(t.b));
-const cups = Object.values(SP.lg).filter(x => x.cup && ((x.cup.rounds || []).length || x.cup.phase));
-const ko = cups.find(x => (x.cup.rounds || []).some(r => (r.ties || []).some(mineT)));
-const ph = !ko && cups.find(x => x.cup.phase && x.cup.phase.groups.some(g => g.some(r => ids.has(String(r.id)))));
-const t = ko || ph || cups[0];
-if(!t) return {rows: [`<li class="spr spf">${SPW.noCup}</li>`, `<li class="spc">${SPW.noCup}</li>`]};
-const title = lgNm(t.ar, t.id, t.en) || PANEL_TITLE.cuppath;
-const nm = (id, en) => teamAr(en, String(id));
-if(!ko && t.cup.phase && (ph || !(t.cup.rounds || []).length)){
-const p = t.cup.phase, g = p.groups.find(x => x.some(r => ids.has(String(r.id)))) || p.groups[0], mi = g.findIndex(r => ids.has(String(r.id)));
-const pick = [...new Set([0, 1, 2, ...(mi > 2 ? [mi - 1, mi] : [3, 4])])].filter(i => i >= 0 && i < g.length).sort((a, b) => a - b);
-let prev = -1;
-const rows = pick.map(i => { const r = g[i], gap = prev >= 0 && i > prev + 1 ? '<div class="sps">…</div>' : ''; prev = i;
-return `${gap}<div class="sptr${i === mi ? ' on' : ''}"><span>${ar(i + 1)}</span><b>${spSw(r.id)}${esc(clubNm(r.ar, r.n, String(r.id)))}</b>${spForm(r.f)}<b>${ar(r.pts)}</b></div>`; }).join('');
-const me = mi >= 0 ? g[mi] : null, md = fw(SPW.matchday, ar(p.md), ar(p.of));
-return {title, rows: [`<li class="spr spf"><div class="sps">${esc(SPW.phase + ', ' + md)}</div>${rows}</li>`,
-`<li class="spc"><b>${esc(me ? clubNm(me.ar, me.n, String(me.id)) + ' ' + fw(SPW.placeOf, ar(mi + 1), ar(g.length), mpPts(me.pts)) : SPW.phase)}</b><span class="sps">${esc(md)}</span></li>`]};
+const ids=new Set(CONFIG.teamIds),mineT=t=>ids.has(String(t.a))||ids.has(String(t.b));
+const cups=Object.values(SP.lg).filter(x=>x.cup&&((x.cup.rounds||[]).length||x.cup.phase));
+const ko=cups.find(x=>(x.cup.rounds||[]).some(r=>(r.ties||[]).some(mineT)));
+const ph=!ko&&cups.find(x=>x.cup.phase&&x.cup.phase.groups.some(g=>g.some(r=>ids.has(String(r.id)))));
+const t=ko||ph||cups[0];
+if(!t)return{rows:[`<li class="spr spf">${SPW.noCup}</li>`,`<li class="spc">${SPW.noCup}</li>`]};
+const title=lgNm(t.ar,t.id,t.en)||PANEL_TITLE.cuppath;
+const nm=(id,en)=>teamAr(en,String(id));
+if(!ko&&t.cup.phase&&(ph||!(t.cup.rounds||[]).length)){
+const p=t.cup.phase,g=p.groups.find(x=>x.some(r=>ids.has(String(r.id))))||p.groups[0],mi=g.findIndex(r=>ids.has(String(r.id)));
+const pick=[...new Set([0,1,2,...(mi>2?[mi - 1,mi]:[3,4])])].filter(i=>i>=0&&i<g.length).sort((a,b)=>a - b);
+let prev=-1;
+const rows=pick.map(i=>{const r=g[i],gap=prev>=0&&i>prev + 1?'<div class="sps">…</div>':'';prev=i;
+return`${gap}<div class="sptr${i===mi?' on':''}"><span>${ar(i + 1)}</span><b>${spSw(r.id)}${esc(clubNm(r.ar,r.n,String(r.id)))}</b>${spForm(r.f)}<b>${ar(r.pts)}</b></div>`;}).join('');
+const me=mi>=0?g[mi]:null,md=fw(SPW.matchday,ar(p.md),ar(p.of));
+return{title,rows:[`<li class="spr spf"><div class="sps">${esc(SPW.phase +', '+ md)}</div>${rows}</li>`,
+`<li class="spc"><b>${esc(me?clubNm(me.ar,me.n,String(me.id))+' '+ fw(SPW.placeOf,ar(mi + 1),ar(g.length),mpPts(me.pts)):SPW.phase)}</b><span class="sps">${esc(md)}</span></li>`]};
 }
-const rounds = (t.cup.rounds || []).filter(r => !ko || (r.ties || []).some(mineT)).slice(-4);
-const side = tie => { const a = ids.has(String(tie.b)) ? 1 : 0, us = a ? [tie.b, tie.bn] : [tie.a, tie.an], them = a ? [tie.a, tie.an] : [tie.b, tie.bn];
-return {us, them, ag: tie.ag ? [tie.ag[a], tie.ag[1 - a]] : null}; };
-const col = r => { const tie = (r.ties || []).find(mineT) || (r.ties || [])[0];
-if(!tie) return `<div class="spbox"><span class="sps">${esc(koNm(r))}</span></div>`;
-const s = side(tie), nxt = tie.legs.find(l => l.hs == null || l.hs === ''), legs = tie.legs.length;
-const res = s.ag ? `${ar(s.ag[0])} - ${ar(s.ag[1])}` : nxt ? esc(spWhen(Date.parse(nxt.t))) : '×';
-const verdict = !ko || !s.ag ? '' : s.ag[0] > s.ag[1] ? SPW.through : s.ag[0] < s.ag[1] ? SPW.out : '';
-return `<div class="spbox${ko ? ' on' : ''}"><span class="sps">${esc(koNm(r))}</span><b>× ${esc(nm(s.them[0], s.them[1]))}</b><b>${res}</b>`
-+ `<span class="sps">${esc([legs > 1 && s.ag ? SPW.agg : '', verdict].filter(Boolean).join(', '))}</span></div>`; };
-const last = rounds[rounds.length - 1], lt = last && ((last.ties || []).find(mineT) || null), club = lt && side(lt).us;
-const lost = lt && lt.ag && side(lt).ag[0] < side(lt).ag[1];
-return {title, rows: [`<li class="spr spf"><div class="spbx" style="grid-template-columns:repeat(${rounds.length || 1},1fr);align-items:start">${rounds.map(col).join('')}</div></li>`,
-`<li class="spc"><b>${esc(club ? fw(lost ? SPW.outIn : SPW.inRound, nm(club[0], club[1]), koNm(last)) : title)}</b></li>`]};
+const rounds=(t.cup.rounds||[]).filter(r=>!ko||(r.ties||[]).some(mineT)).slice(-4);
+const side=tie=>{const a=ids.has(String(tie.b))?1:0,us=a?[tie.b,tie.bn]:[tie.a,tie.an],them=a?[tie.a,tie.an]:[tie.b,tie.bn];
+return{us,them,ag:tie.ag?[tie.ag[a],tie.ag[1 - a]]:null};};
+const col=r=>{const tie=(r.ties||[]).find(mineT)||(r.ties||[])[0];
+if(!tie)return`<div class="spbox"><span class="sps">${esc(koNm(r))}</span></div>`;
+const s=side(tie),nxt=tie.legs.find(l=>l.hs==null||l.hs===''),legs=tie.legs.length;
+const res=s.ag?`${ar(s.ag[0])} - ${ar(s.ag[1])}`:nxt?esc(spWhen(Date.parse(nxt.t))):'×';
+const verdict=!ko||!s.ag?'':s.ag[0]>s.ag[1]?SPW.through:s.ag[0]<s.ag[1]?SPW.out:'';
+return`<div class="spbox${ko?' on':''}"><span class="sps">${esc(koNm(r))}</span><b>× ${esc(nm(s.them[0],s.them[1]))}</b><b>${res}</b>`
++`<span class="sps">${esc([legs>1&&s.ag?SPW.agg:'',verdict].filter(Boolean).join(', '))}</span></div>`;};
+const last=rounds[rounds.length - 1],lt=last&&((last.ties||[]).find(mineT)||null),club=lt&&side(lt).us;
+const lost=lt&&lt.ag&&side(lt).ag[0]<side(lt).ag[1];
+return{title,rows:[`<li class="spr spf"><div class="spbx" style="grid-template-columns:repeat(${rounds.length||1},1fr);align-items:start">${rounds.map(col).join('')}</div></li>`,
+`<li class="spc"><b>${esc(club?fw(lost?SPW.outIn:SPW.inRound,nm(club[0],club[1]),koNm(last)):title)}</b></li>`]};
 }
 function spF1(now){
-const f = SP.f1;
-if(!f || !Array.isArray(f.sessions) || !f.sessions.length) return {rows: [`<li class="spr spf">${SPW.noF1}</li>`, `<li class="spc">${SPW.noF1}</li>`]};
-const ss = f.sessions.map(s => ({k: s.k, t: Date.parse(s.t)})).filter(s => !isNaN(s.t)), race = ss.find(s => s.k === 'race') || ss[ss.length - 1];
-const show = ss.filter(s => ['q', 'sprint', 'race'].includes(s.k) || ss.length <= 3).slice(-3), nxt = ss.find(s => s.t + 2 * 3600000 > now) || race;
-const name = plNm({ar: f.ar, en: f.name});
-return {title: PANEL_TITLE.formula, rows: [`<li class="spr spf"><b style="font-size:1.2em">${esc(name)}</b><div class="sps">${esc(f.circuit || '')}</div>`
-+ `<div class="spbx" style="grid-template-columns:repeat(${show.length + 1},1fr)">${show.map(s => `<div class="spbox${s === nxt ? ' on' : ''}"><span class="sps">${esc(SPW[s.k] || s.k)}</span><b>${esc(fbDayWord(fbDayOf(s.t)))}</b><b>${fbClock(s.t)}</b></div>`).join('')}`
-+ `<div class="spbox"><span class="sps">${esc(SPW.race)}</span><b>${race.t > now ? esc(fw(SPW.countdown, shortRemaining(race.t - now).split(', ')[0])) : SPW.ended}</b></div></div></li>`,
-`<li class="spc"><b>${esc(name)}</b><span class="sps">${esc(SPW.race + ' ' + spWhen(race.t))}</span></li>`]};
+const f=SP.f1;
+if(!f||!Array.isArray(f.sessions)||!f.sessions.length)return{rows:[`<li class="spr spf">${SPW.noF1}</li>`,`<li class="spc">${SPW.noF1}</li>`]};
+const ss=f.sessions.map(s=>({k:s.k,t:Date.parse(s.t)})).filter(s=>!isNaN(s.t)),race=ss.find(s=>s.k==='race')||ss[ss.length - 1];
+const show=ss.filter(s=>['q','sprint','race'].includes(s.k)||ss.length<=3).slice(-3),nxt=ss.find(s=>s.t + 2*3600000>now)||race;
+const name=plNm({ar:f.ar,en:f.name});
+return{title:PANEL_TITLE.formula,rows:[`<li class="spr spf"><b style="font-size:1.2em">${esc(name)}</b><div class="sps">${esc(f.circuit||'')}</div>`
++`<div class="spbx" style="grid-template-columns:repeat(${show.length + 1},1fr)">${show.map(s=>`<div class="spbox${s===nxt?' on':''}"><span class="sps">${esc(SPW[s.k]||s.k)}</span><b>${esc(fbDayWord(fbDayOf(s.t)))}</b><b>${fbClock(s.t)}</b></div>`).join('')}`
++`<div class="spbox"><span class="sps">${esc(SPW.race)}</span><b>${race.t>now?esc(fw(SPW.countdown,shortRemaining(race.t - now).split(', ')[0])):SPW.ended}</b></div></div></li>`,
+`<li class="spc"><b>${esc(name)}</b><span class="sps">${esc(SPW.race +' '+ spWhen(race.t))}</span></li>`]};
 }
 function spNational(now){
-const own = teamNext(SP_KSA).find(e => e && e.idEvent && !calledOff(e) && fbKick(e) + durMs(e) > now);
-const arch = SP.nat && (SP.nat.next || []).map(g => archEv(g, SP.nat)).find(e => e && fbKick(e) + durMs(e) > now);
-const ev = own || arch;
-if(!ev) return {rows: [`<li class="spr spf">${SPW.noNat}</li>`, `<li class="spc">${SPW.noNat}</li>`]};
-const k = fbKick(ev), other = String(ev.idHomeTeam) === SP_KSA ? 'Away' : 'Home', r = h2hOf(SP_KSA, ev['id' + other + 'Team']);
-const side = s => `<div class="spt">${spBand(ev['id' + s + 'Team'])}<b>${esc(spName(ev, s))}</b>${spForm(formOf(ev['id' + s + 'Team']).join(''))}</div>`;
-const boxes = (leagueName(ev) ? [`<div class="spbox"><span class="sps">${esc(leagueName(ev))}</span><b>${esc(fbRoundNo(ev) || leagueName(ev))}</b></div>`] : [])
-.concat(r ? [`<div class="spbox"><span class="sps">${SPW.lastMeet}</span><b>${esc(h2hLine(ev).split(': ').pop())}</b></div>`] : []);
-return {rows: [`<li class="spr spf"><div class="spgame">${side('Home')}<div class="spm"><b style="font-size:1.4em">${esc(fbDayWord(fbDayOf(k)))}</b><span class="sps">${fbClock(k)}</span></div>${side('Away')}</div></li>`]
-.concat(boxes.length ? [`<li class="spr spf"><div class="spbx" style="grid-template-columns:repeat(${boxes.length},1fr)">${boxes.join('')}</div></li>`] : []).concat([
-`<li class="spc"><b>${esc(spName(ev, 'Home'))} × ${esc(spName(ev, 'Away'))}</b><span class="sps">${esc(spWhen(k))}</span></li>`])};
+const own=teamNext(SP_KSA).find(e=>e&&e.idEvent&&!calledOff(e)&&fbKick(e)+ durMs(e)>now);
+const arch=SP.nat&&(SP.nat.next||[]).map(g=>archEv(g,SP.nat)).find(e=>e&&fbKick(e)+ durMs(e)>now);
+const ev=own||arch;
+if(!ev)return{rows:[`<li class="spr spf">${SPW.noNat}</li>`,`<li class="spc">${SPW.noNat}</li>`]};
+const k=fbKick(ev),other=String(ev.idHomeTeam)===SP_KSA?'Away':'Home',r=h2hOf(SP_KSA,ev['id'+ other +'Team']);
+const side=s=>`<div class="spt">${spBand(ev['id'+ s +'Team'])}<b>${esc(spName(ev,s))}</b>${spForm(formOf(ev['id'+ s +'Team']).join(''))}</div>`;
+const boxes=(leagueName(ev)?[`<div class="spbox"><span class="sps">${esc(leagueName(ev))}</span><b>${esc(fbRoundNo(ev)||leagueName(ev))}</b></div>`]:[])
+.concat(r?[`<div class="spbox"><span class="sps">${SPW.lastMeet}</span><b>${esc(h2hLine(ev).split(': ').pop())}</b></div>`]:[]);
+return{rows:[`<li class="spr spf"><div class="spgame">${side('Home')}<div class="spm"><b style="font-size:1.4em">${esc(fbDayWord(fbDayOf(k)))}</b><span class="sps">${fbClock(k)}</span></div>${side('Away')}</div></li>`]
+.concat(boxes.length?[`<li class="spr spf"><div class="spbx" style="grid-template-columns:repeat(${boxes.length},1fr)">${boxes.join('')}</div></li>`]:[]).concat([
+`<li class="spc"><b>${esc(spName(ev,'Home'))} × ${esc(spName(ev,'Away'))}</b><span class="sps">${esc(spWhen(k))}</span></li>`])};
 }
-let spHanded = '';
+let spHanded='';
 function spHandOff(){
-if(!CONFIG.widget || _Q.get('ko') === '0') return;
-const now = Date.now(), seen = new Set();
-const list = matchEvents().filter(ev => fbMine(ev) && !calledOff(ev) && fbKick(ev) > now && fbKick(ev) - now < 8 * 86400000 && /^\d+$/.test(String(ev.idEvent)) && !seen.has(ev.idEvent) && seen.add(ev.idEvent))
-.slice(0, 12).map(ev => ({id: String(ev.idEvent), t: String(fbKick(ev)), h: spName(ev, 'Home'), a: spName(ev, 'Away'), hc: spCol(ev.idHomeTeam), ac: spCol(ev.idAwayTeam),
-lg: fbRound(ev)}));
-spHanded = JSON.stringify(list);
+if(!CONFIG.widget||_Q.get('ko')==='0')return;
+const now=Date.now(),seen=new Set();
+const list=matchEvents().filter(ev=>fbMine(ev)&&!calledOff(ev)&&fbKick(ev)>now&&fbKick(ev)- now<8*86400000&&/^\d+$/.test(String(ev.idEvent))&&!seen.has(ev.idEvent)&&seen.add(ev.idEvent))
+.slice(0,12).map(ev=>({id:String(ev.idEvent),t:String(fbKick(ev)),h:spName(ev,'Home'),a:spName(ev,'Away'),hc:spCol(ev.idHomeTeam),ac:spCol(ev.idAwayTeam),
+lg:fbRound(ev)}));
+spHanded=JSON.stringify(list);
 }
-function spKickList(){ return spHanded; }
+function spKickList(){return spHanded;}
 function spKick(json){
-let d; try{ d = typeof json === 'string' ? JSON.parse(json) : json; }catch(e){ return false; }
-if(!d || !d.h || !d.a) return false;
-const old = document.getElementById('spkick'); if(old) old.remove();
-const sw = id => id ? spCrest(id, 'kcr') : '';
-const top = d.kind === 'goal' ? (d.min ? fw(SPW.minute, ar(d.min)) : SPW.live) : d.kind === 'end' ? SPW.ended : SPW.kickoff;
-const mid = d.kind === 'start' || !d.kind ? '×' : `${ar(+d.hs || 0)} - ${ar(+d.as || 0)}`;
-document.body.insertAdjacentHTML('beforeend', `<div id="spkick" class="out${d.kind === 'goal' ? ' goal' : ''}"><div class="kt"><span>${esc(top)}</span><i>${esc(d.lg || '')}</i></div>`
-+ `<div class="km"><span>${sw(d.hid)}${esc(d.h)}</span><span>${mid}</span><span>${esc(d.a)}${sw(d.aid)}</span></div><div class="kb"></div></div>`);
-const el = document.getElementById('spkick');
-requestAnimationFrame(() => el.classList.remove('out'));
-setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 600); }, 8000);
+let d;try{d=typeof json==='string'?JSON.parse(json):json;}catch(e){return false;}
+if(!d||!d.h||!d.a)return false;
+const old=document.getElementById('spkick');if(old)old.remove();
+const sw=id=>id?spCrest(id,'kcr'):'';
+const top=d.kind==='goal'?(d.min?fw(SPW.minute,ar(d.min)):SPW.live):d.kind==='end'?SPW.ended:SPW.kickoff;
+const mid=d.kind==='start'||!d.kind?'×':`${ar(+d.hs||0)} - ${ar(+d.as||0)}`;
+document.body.insertAdjacentHTML('beforeend',`<div id="spkick" class="out${d.kind==='goal'?' goal':''}"><div class="kt"><span>${esc(top)}</span><i>${esc(d.lg||'')}</i></div>`
++`<div class="km"><span>${sw(d.hid)}${esc(d.h)}</span><span>${mid}</span><span>${esc(d.a)}${sw(d.aid)}</span></div><div class="kb"></div></div>`);
+const el=document.getElementById('spkick');
+requestAnimationFrame(()=>el.classList.remove('out'));
+setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),600);},8000);
 return true;
 }
-SPW.kickoff = 'Kick-off';
-let spSaverT = 0;
+SPW.kickoff='Kick-off';
+let spSaverT=0;
 function spSaverKick(){
-if(CONFIG.widget || _Q.get('ko') === '0' || !APP44 || _Q.get('kids') === '1' || _Q.get('matchpage') === '1') return;
+if(CONFIG.widget||_Q.get('ko')==='0'||!APP44||_Q.get('kids')==='1'||_Q.get('matchpage')==='1')return;
 clearTimeout(spSaverT);
-const now = Date.now();
-const ev = matchEvents().filter(e => fbMine(e) && !calledOff(e) && !timeTbd(e) && fbKick(e) > now - 30000 && fbKick(e) - now < 3600000).sort((a, b) => fbKick(a) - fbKick(b))[0];
-if(!ev) return;
-const id = String(ev.idEvent);
-spSaverT = setTimeout(() => {
-const now2 = Date.now(), e2 = matchEvents().find(e => String(e.idEvent) === id) || ev;
-if(SP.told.has('s' + id) || calledOff(e2) || navigator.onLine === false || Math.abs(fbKick(e2) - now2) > 900000) return;
-SP.told.add('s' + id);
-spKick({kind: 'start', h: spName(e2, 'Home'), a: spName(e2, 'Away'), hid: String(e2.idHomeTeam), aid: String(e2.idAwayTeam), lg: fbRound(e2)});
-}, Math.max(0, fbKick(ev) - now));
+const now=Date.now();
+const ev=matchEvents().filter(e=>fbMine(e)&&!calledOff(e)&&!timeTbd(e)&&fbKick(e)>now - 30000&&fbKick(e)- now<3600000).sort((a,b)=>fbKick(a)- fbKick(b))[0];
+if(!ev)return;
+const id=String(ev.idEvent);
+spSaverT=setTimeout(()=>{
+const now2=Date.now(),e2=matchEvents().find(e=>String(e.idEvent)===id)||ev;
+if(SP.told.has('s'+ id)||calledOff(e2)||navigator.onLine===false||Math.abs(fbKick(e2)- now2)>900000)return;
+SP.told.add('s'+ id);
+spKick({kind:'start',h:spName(e2,'Home'),a:spName(e2,'Away'),hid:String(e2.idHomeTeam),aid:String(e2.idAwayTeam),lg:fbRound(e2)});
+},Math.max(0,fbKick(ev)- now));
 }
 function spScoreWatch(now){
-const goal = _Q.get('kogoal') === '1', end = _Q.get('koend') === '1';
-if(!goal && !end || _Q.get('ko') === '0' || (!CONFIG.widget && _Q.get('kids') === '1')) return;
-matchEvents().filter(fbMine).forEach(ev => {
-const id = String(ev.idEvent), hs = +ev.intHomeScore || 0, as = +ev.intAwayScore || 0, live = fbLive(ev, now), done = fbDone(ev, now) && ev.intHomeScore != null && ev.intHomeScore !== '';
-const was = SP.score[id];
-SP.score[id] = {hs, as, live, done};
-if(!was || calledOff(ev)) return;
-const base = {h: spName(ev, 'Home'), a: spName(ev, 'Away'), hid: String(ev.idHomeTeam), aid: String(ev.idAwayTeam), lg: fbRound(ev), hs, as};
-if(end && done && !was.done && was.live) spKick(Object.assign({}, base, {kind: 'end'}));
-else if(goal && live && (hs + as) > (was.hs + was.as)) spKick(Object.assign({}, base, {kind: 'goal', min: String(ev.strProgress || '').replace(/\D/g, '')}));
+const goal=_Q.get('kogoal')==='1',end=_Q.get('koend')==='1';
+if(!goal&&!end||_Q.get('ko')==='0'||(!CONFIG.widget&&_Q.get('kids')==='1'))return;
+matchEvents().filter(fbMine).forEach(ev=>{
+const id=String(ev.idEvent),hs=+ev.intHomeScore||0,as=+ev.intAwayScore||0,live=fbLive(ev,now),done=fbDone(ev,now)&&ev.intHomeScore!=null&&ev.intHomeScore!=='';
+const was=SP.score[id];
+SP.score[id]={hs,as,live,done};
+if(!was||calledOff(ev))return;
+const base={h:spName(ev,'Home'),a:spName(ev,'Away'),hid:String(ev.idHomeTeam),aid:String(ev.idAwayTeam),lg:fbRound(ev),hs,as};
+if(end&&done&&!was.done&&was.live)spKick(Object.assign({},base,{kind:'end'}));
+else if(goal&&live&&(hs + as)>(was.hs + was.as))spKick(Object.assign({},base,{kind:'goal',min:String(ev.strProgress||'').replace(/\D/g,'')}));
 });
 }
-const HW = {words:'Home|Matches|Table|Clubs|Seasons', season:'%s season', roundOf:'Round %s of %s', after:'The table after round %s', nowS:'This season', leader:'Leaders: %s, %s', champIs:'Champions: %s', champMark:'champions',
-ptsGap:'%s, %s ahead of %s', ptsLevel:'%s, level with %s', finalWon:'final %s against %s', scorer:'Top scorer: %s, %s', scorers2:'Top scorers', goalsW:'1 goal|2 goals|%s goals|%s goals',
-srcChamps:'Source: match results and Wikidata', srcChampsWp:'Source: match results, Wikidata and Wikipedia (CC BY-SA 4.0)', srcScorers:'Source: Wikipedia and Wikidata (CC BY-SA 4.0)',
-seasonsSub:'Every season, its champions and top scorer: pick one for its games and table', liveNow:'Live now', champs3:'Last champions', champ1:'Last champions', versus:'%s against %s', lastGame:'Last game',
-titlesW:'one title|two titles|%s titles|%s titles', titlesLast:'%s since %s, latest %s', lastTitle:'latest %s',
-nextIn:'Next game: %s', winsW:'wins from %s|wins from %s', nums:'points|points|goals for|goals for|goals against|goals against', wdl:'Won|Drawn|Lost', gamesOf:'Games of the %s season', nth:'Game %s of %s',
-wonBy:'%s won', meets:'Head to head', meetsN:'%s between them', lastMeets:'Their last meetings', pen:'(pen.)', own:'(o.g.)'};
-const HON_BASE = DATA_OLD + 'data-honours/';
-const honWant = (kind, id) => archWant(HON_BASE + kind + '/' + id + '.json');
-const honSeasonName = x => ar(String(x));
-const honOk = x => /^\d{4}(-\d{4})?$/.test(String(x || ''));
-const honGoals = n => mpN(n, HW.goalsW);
-const honTitles = n => mpN(n, HW.titlesW);
-const honSeasons = sp => ((sp && Array.isArray(sp.seasons) && sp.seasons) || []).filter(honOk).map(String).slice(0, 8);
-function honChampList(id, sp){
-const h = honWant('champions', id), list = ((h && Array.isArray(h.seasons) && h.seasons) || []).filter(c => c && honOk(c.s));
-const have = new Set(list.map(c => String(c.s)).concat((h && h.held) || []));
-const own = ((sp && sp.champs) || []).filter(c => c && honOk(c.s) && !have.has(String(c.s))).map(c => Object.assign({src: 'archive'}, c, {en: c.n}));
-return {list: own.concat(list).sort((a, b) => String(b.s).localeCompare(String(a.s))), file: h};
+const HW={words:'Home|Matches|Table|Clubs|Seasons',season:'%s season',roundOf:'Round %s of %s',after:'The table after round %s',nowS:'This season',leader:'Leaders: %s, %s',champIs:'Champions: %s',champMark:'champions',
+ptsGap:'%s, %s ahead of %s',ptsLevel:'%s, level with %s',finalWon:'final %s against %s',scorer:'Top scorer: %s, %s',scorers2:'Top scorers',goalsW:'1 goal|2 goals|%s goals|%s goals',
+srcChamps:'Source: match results and Wikidata',srcChampsWp:'Source: match results, Wikidata and Wikipedia (CC BY-SA 4.0)',srcScorers:'Source: Wikipedia and Wikidata (CC BY-SA 4.0)',
+seasonsSub:'Every season, its champions and top scorer: pick one for its games and table',liveNow:'Live now',champs3:'Last champions',champ1:'Last champions',versus:'%s against %s',lastGame:'Last game',
+titlesW:'one title|two titles|%s titles|%s titles',titlesLast:'%s since %s, latest %s',lastTitle:'latest %s',
+nextIn:'Next game: %s',winsW:'wins from %s|wins from %s',nums:'points|points|goals for|goals for|goals against|goals against',wdl:'Won|Drawn|Lost',gamesOf:'Games of the %s season',nth:'Game %s of %s',
+wonBy:'%s won',meets:'Head to head',meetsN:'%s between them',lastMeets:'Their last meetings',pen:'(pen.)',own:'(o.g.)'};
+const HON_BASE=DATA_OLD +'data-honours/';
+const honWant=(kind,id)=>archWant(HON_BASE + kind +'/'+ id +'.json');
+const honSeasonName=x=>ar(String(x));
+const honOk=x=>/^\d{4}(-\d{4})?$/.test(String(x||''));
+const honGoals=n=>mpN(n,HW.goalsW);
+const honTitles=n=>mpN(n,HW.titlesW);
+const honSeasons=sp=>((sp&&Array.isArray(sp.seasons)&&sp.seasons)||[]).filter(honOk).map(String).slice(0,8);
+function honChampList(id,sp){
+const h=honWant('champions',id),list=((h&&Array.isArray(h.seasons)&&h.seasons)||[]).filter(c=>c&&honOk(c.s));
+const have=new Set(list.map(c=>String(c.s)).concat((h&&h.held)||[]));
+const own=((sp&&sp.champs)||[]).filter(c=>c&&honOk(c.s)&&!have.has(String(c.s))).map(c=>Object.assign({src:'archive'},c,{en:c.n}));
+return{list:own.concat(list).sort((a,b)=>String(b.s).localeCompare(String(a.s))),file:h};
 }
 function honHow(c){
-const them = c.vs || c.vn ? clubNm(c.var, c.vn, String(c.vs || '')) : '';
-return c.pts != null && them ? fw(c.gap ? HW.ptsGap : HW.ptsLevel, mpPts(c.pts), ...(c.gap ? [ar(c.gap), them] : [them])) : Array.isArray(c.score) && them ? fw(HW.finalWon, ar(c.score[0]) + '-' + ar(c.score[1]), them) : '';
+const them=c.vs||c.vn?clubNm(c.var,c.vn,String(c.vs||'')):'';
+return c.pts!=null&&them?fw(c.gap?HW.ptsGap:HW.ptsLevel,mpPts(c.pts),...(c.gap?[ar(c.gap),them]:[them])):Array.isArray(c.score)&&them?fw(HW.finalWon,ar(c.score[0])+'-'+ ar(c.score[1]),them):'';
 }
-function honScorerSeasons(sc, sp){
-const all = new Set(honSeasons(sp).concat(Object.keys((sc && sc.seasons) || {}).filter(honOk)));
-return [...all].sort((a, b) => b.localeCompare(a)).slice(0, 8);
+function honScorerSeasons(sc,sp){
+const all=new Set(honSeasons(sp).concat(Object.keys((sc&&sc.seasons)||{}).filter(honOk)));
+return[...all].sort((a,b)=>b.localeCompare(a)).slice(0,8);
 }
-const honTop = (sc, x) => ((sc && sc.seasons && sc.seasons[x] && sc.seasons[x].top) || []).filter(t => t && (t.ar || t.en) && +t.goals > 0);
-function clubLgs(id, j){
-const ix = archWant('index.json'), t = ix && ix.teams && ix.teams[id], lgs = new Set(((t && t.leagues) || []).map(String));
-((j && j.last) || []).concat((j && j.next) || []).forEach(g => g && g.lg && lgs.add(String(g.lg)));
-fbGames().forEach(ev => { if(String(ev.idHomeTeam) === id || String(ev.idAwayTeam) === id) lgs.add(String(ev.idLeague || '')); });
-return [...lgs].filter(x => /^\d+$/.test(x));
+const honTop=(sc,x)=>((sc&&sc.seasons&&sc.seasons[x]&&sc.seasons[x].top)||[]).filter(t=>t&&(t.ar||t.en)&&+t.goals>0);
+function clubLgs(id,j){
+const ix=archWant('index.json'),t=ix&&ix.teams&&ix.teams[id],lgs=new Set(((t&&t.leagues)||[]).map(String));
+((j&&j.last)||[]).concat((j&&j.next)||[]).forEach(g=>g&&g.lg&&lgs.add(String(g.lg)));
+fbGames().forEach(ev=>{if(String(ev.idHomeTeam)===id||String(ev.idAwayTeam)===id)lgs.add(String(ev.idLeague||''));});
+return[...lgs].filter(x=>/^\d+$/.test(x));
 }
-function honLastTitle(id, j){
-let best = null;
-clubLgs(id, j).forEach(lg => {
-const w = honChampList(lg, archWant('sports/' + lg + '.json')).list.find(c => String(c.id || '') === id);
-if(w && (!best || String(w.s) > best.s)) best = {lg, s: String(w.s)};
+function honLastTitle(id,j){
+let best=null;
+clubLgs(id,j).forEach(lg=>{
+const w=honChampList(lg,archWant('sports/'+ lg +'.json')).list.find(c=>String(c.id||'')===id);
+if(w&&(!best||String(w.s)>best.s))best={lg,s:String(w.s)};
 });
 return best;
 }
-const SCW = {qual:'Qualifying', play:'Play-off', rest:'Other rounds', stage:'Second stage, %s', group:'%s’s group', phase:'League phase', west:'West Asia', east:'East Asia',
+const SCW={qual:'Qualifying',play:'Play-off',rest:'Other rounds',stage:'Second stage, %s',group:'%s’s group',phase:'League phase',west:'West Asia',east:'East Asia',
 ptsAt:'Place %s, %s'};
-const SCH_GAP = 14 * DAY_MS;
-const SCH_KEEP = 8;
-function schStore(id, season){
-const path = 'store/' + id + '/' + season + '.json', u = archUrl(path);
+const SCH_GAP=14*DAY_MS;
+const SCH_KEEP=8;
+function schStore(id,season){
+const path='store/'+ id +'/'+ season +'.json',u=archUrl(path);
 if(!ARCH_C[u]){
-const old = Object.keys(ARCH_C).filter(k => /\/store\//.test(k) && !ARCH_C[k].p).sort((a, b) => ARCH_C[a].at - ARCH_C[b].at);
-old.slice(0, Math.max(0, old.length - SCH_KEEP + 1)).forEach(k => delete ARCH_C[k]);
+const old=Object.keys(ARCH_C).filter(k=>/\/store\//.test(k)&&!ARCH_C[k].p).sort((a,b)=>ARCH_C[a].at - ARCH_C[b].at);
+old.slice(0,Math.max(0,old.length - SCH_KEEP + 1)).forEach(k=>delete ARCH_C[k]);
 }
-const j = archWant(path);
-if(!j || !j.events) return j === undefined ? undefined : null;
-if(!j.evs) j.evs = Object.keys(j.events).map(k => { const g = j.events[k], ev = archEv(Object.assign({}, g, {id: g.id || k})); if(ev){ if(g.sp) ev.strSport = g.sp; if(g.pp) ev.strPostponed = 'yes'; } return ev; }).filter(Boolean);
-if(!j.far){ j.far = 1; const by = {};
-j.evs.forEach(ev => { if(+ev.intRound > 0 && fbKick(ev) > Date.now() + 21 * DAY_MS) (by[ev.intRound] = by[ev.intRound] || []).push(ev); });
-Object.values(by).filter(g => g.length > 4 && g.every(ev => fbKick(ev) === fbKick(g[0]))).forEach(g => g.forEach(ev => { if(!calledOff(ev)) ev.strStatus = 'TBD'; })); }
-const own = new Map(fbGames().map(ev => [String(ev.idEvent), ev]));
-const one = new Map();
-j.evs.forEach(e => { const ev = own.get(e.idEvent) || e, k = evKey(ev), o = one.get(k); if(!o || !fbScored(o) || fbScored(ev)) one.set(k, ev); });
-return [...one.values()].sort((a, b) => fbKick(a) - fbKick(b));
+const j=archWant(path);
+if(!j||!j.events)return j===undefined?undefined:null;
+if(!j.evs)j.evs=Object.keys(j.events).map(k=>{const g=j.events[k],ev=archEv(Object.assign({},g,{id:g.id||k}));if(ev){if(g.sp)ev.strSport=g.sp;if(g.pp)ev.strPostponed='yes';}return ev;}).filter(Boolean);
+if(!j.far){j.far=1;const by={};
+j.evs.forEach(ev=>{if(+ev.intRound>0&&fbKick(ev)>Date.now()+ 21*DAY_MS)(by[ev.intRound]=by[ev.intRound]||[]).push(ev);});
+Object.values(by).filter(g=>g.length>4&&g.every(ev=>fbKick(ev)===fbKick(g[0]))).forEach(g=>g.forEach(ev=>{if(!calledOff(ev))ev.strStatus='TBD';}));}
+const own=new Map(fbGames().map(ev=>[String(ev.idEvent),ev]));
+const one=new Map();
+j.evs.forEach(e=>{const ev=own.get(e.idEvent)||e,k=evKey(ev),o=one.get(k);if(!o||!fbScored(o)||fbScored(ev))one.set(k,ev);});
+return[...one.values()].sort((a,b)=>fbKick(a)- fbKick(b));
 }
-const schNo = ev => /^\d+$/.test(String(ev.intRound || '')) ? +ev.intRound : -1;
-const schMid = evs => fbKick(evs[evs.length >> 1]);
+const schNo=ev=>/^\d+$/.test(String(ev.intRound||''))?+ev.intRound:-1;
+const schMid=evs=>fbKick(evs[evs.length>>1]);
 function schCut(evs){
-let i = evs.length, end = evs.length;
-while(--i > 0) if(fbKick(evs[i]) - fbKick(evs[i - 1]) > SCH_GAP){ if(end - i >= evs.length / 5) return i; end = i; }
+let i=evs.length,end=evs.length;
+while(--i>0)if(fbKick(evs[i])- fbKick(evs[i - 1])>SCH_GAP){if(end - i>=evs.length / 5)return i;end=i;}
 return 0;
 }
-const schMonth = gregFmt({timeZone:CONFIG.timezone, month:'long'});
+const schMonth=gregFmt({timeZone:CONFIG.timezone,month:'long'});
 function schMonths(evs){
-const by = new Map();
-evs.forEach(ev => { const k = fbDayOf(fbKick(ev)).slice(0, 7); if(!by.has(k)) by.set(k, []); by.get(k).push(ev); });
-return [...by.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([k, games]) => { const t = schMonth.format(new Date(k + '-15T12:00:00Z')); return {k, t, name: t, games}; });
+const by=new Map();
+evs.forEach(ev=>{const k=fbDayOf(fbKick(ev)).slice(0,7);if(!by.has(k))by.set(k,[]);by.get(k).push(ev);});
+return[...by.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([k,games])=>{const t=schMonth.format(new Date(k +'-15T12:00:00Z'));return{k,t,name:t,games};});
 }
 function schRounds(evs){
-const known = evs.filter(ev => { const n = schNo(ev); return n > 0 && (n <= 60 || SCH_KO[n]); }).length;
-if(!evs.length || known < evs.length / 2) return schMonths(evs);
-const league = evs.some(ev => { const n = schNo(ev); return n > 8 && n <= 60 && !SCH_KO[n]; }), by = new Map(), qual = [], rest = [], out = [];
-const day = ev => fbDayOf(fbKick(ev)), last = Math.max(...evs.map(schNo).filter(n => n <= 60)), end = evs.filter(ev => schNo(ev) === last).map(day).sort().pop();
-const late = league ? evs.filter(ev => schNo(ev) > 0 && schNo(ev) < last && day(ev) > end) : [], usa = new Set(), two = new Map();
-if(late.length && String(late[0].idLeague) === '4346') late.forEach(ev => [1, 16, 32].indexOf(schNo(ev)) >= 0 && usa.add(ev));
-else if([1, 2].every(n => late.filter(ev => schNo(ev) === n).length > 3)) late.forEach(ev => two.has(schNo(ev)) ? two.get(schNo(ev)).push(ev) : two.set(schNo(ev), [ev]));
-const second = new Set([].concat(...two.values()));
-two.forEach((games, n) => out.push({k: 's' + n, t: ar(n), name: fw(SCW.stage, fw(FB_W.round, ar(n))), games, no: last + n}));
-evs.forEach(ev => { const n = usa.has(ev) ? -1 : schNo(ev); if(second.has(ev)) return; (league ? n > 0 && n <= 60 : n > 0 && (n <= 8 || SCH_KO[n])) ? by.has(n) ? by.get(n).push(ev) : by.set(n, [ev]) : league && SCH_KO[n] && n > 60 ? by.has(n) ? by.get(n).push(ev) : by.set(n, [ev]) : rest.push(ev); });
-by.forEach((games, n) => {
-const cut = !league && n <= 8 ? schCut(games) : 0;
-if(cut) qual.push(...games.splice(0, cut));
-const round = league ? n <= 60 : n <= 8, ties = new Set(games.map(ev => [ev.idHomeTeam, ev.idAwayTeam].sort().join())).size;
-const name = round ? fw(FB_W.round, ar(n)) : (n === 160 && (league || ties > 1)) || (n === 32 && !league && ties === 8 && games.length === 16) ? SCW.play : SCH_KO[n];
-out.push({k: 'r' + n, t: round ? ar(n) : name, name, games, no: round && league ? n : 0});
+const known=evs.filter(ev=>{const n=schNo(ev);return n>0&&(n<=60||SCH_KO[n]);}).length;
+if(!evs.length||known<evs.length / 2)return schMonths(evs);
+const league=evs.some(ev=>{const n=schNo(ev);return n>8&&n<=60&&!SCH_KO[n];}),by=new Map(),qual=[],rest=[],out=[];
+const day=ev=>fbDayOf(fbKick(ev)),last=Math.max(...evs.map(schNo).filter(n=>n<=60)),end=evs.filter(ev=>schNo(ev)===last).map(day).sort().pop();
+const late=league?evs.filter(ev=>schNo(ev)>0&&schNo(ev)<last&&day(ev)>end):[],usa=new Set(),two=new Map();
+if(late.length&&String(late[0].idLeague)==='4346')late.forEach(ev=>[1,16,32].indexOf(schNo(ev))>=0&&usa.add(ev));
+else if([1,2].every(n=>late.filter(ev=>schNo(ev)===n).length>3))late.forEach(ev=>two.has(schNo(ev))?two.get(schNo(ev)).push(ev):two.set(schNo(ev),[ev]));
+const second=new Set([].concat(...two.values()));
+two.forEach((games,n)=>out.push({k:'s'+ n,t:ar(n),name:fw(SCW.stage,fw(FB_W.round,ar(n))),games,no:last + n}));
+evs.forEach(ev=>{const n=usa.has(ev)?-1:schNo(ev);if(second.has(ev))return;(league?n>0&&n<=60:n>0&&(n<=8||SCH_KO[n]))?by.has(n)?by.get(n).push(ev):by.set(n,[ev]):league&&SCH_KO[n]&&n>60?by.has(n)?by.get(n).push(ev):by.set(n,[ev]):rest.push(ev);});
+by.forEach((games,n)=>{
+const cut=!league&&n<=8?schCut(games):0;
+if(cut)qual.push(...games.splice(0,cut));
+const round=league?n<=60:n<=8,ties=new Set(games.map(ev=>[ev.idHomeTeam,ev.idAwayTeam].sort().join())).size;
+const name=round?fw(FB_W.round,ar(n)):(n===160&&(league||ties>1))||(n===32&&!league&&ties===8&&games.length===16)?SCW.play:SCH_KO[n];
+out.push({k:'r'+ n,t:round?ar(n):name,name,games,no:round&&league?n:0});
 });
-const first = Math.min(...out.map(p => schMid(p.games)));
-rest.forEach(ev => { if(!league && fbKick(ev) < first) qual.push(ev); });
-let left = rest.filter(ev => qual.indexOf(ev) < 0);
-const parts = []; left.forEach((ev, i) => { if(!i || fbKick(ev) - fbKick(left[i - 1]) > SCH_GAP) parts.push([]); parts[parts.length - 1].push(ev); });
-if(!league && parts.map(x => x.length).join() === '4,2,1' && by.has(16) && by.get(16).length === 8){
-parts.forEach((games, i) => out.push({k: 'k' + i, t: SCH_KO[[125, 150, 200][i]], name: SCH_KO[[125, 150, 200][i]], games})); left = [];
+const first=Math.min(...out.map(p=>schMid(p.games)));
+rest.forEach(ev=>{if(!league&&fbKick(ev)<first)qual.push(ev);});
+let left=rest.filter(ev=>qual.indexOf(ev)<0);
+const parts=[];left.forEach((ev,i)=>{if(!i||fbKick(ev)- fbKick(left[i - 1])>SCH_GAP)parts.push([]);parts[parts.length - 1].push(ev);});
+if(!league&&parts.map(x=>x.length).join()==='4,2,1'&&by.has(16)&&by.get(16).length===8){
+parts.forEach((games,i)=>out.push({k:'k'+ i,t:SCH_KO[[125,150,200][i]],name:SCH_KO[[125,150,200][i]],games}));left=[];
 }
-const po = out.find(p => p.name === SCW.play);
-if(left.length && league && po){ po.games = po.games.concat(left).sort((a, b) => fbKick(a) - fbKick(b)); left = []; }
-if(left.length) out.push({k: 'rest', t: league ? SCW.play : SCW.rest, name: league ? SCW.play : SCW.rest, games: left});
-if(qual.length) out.push({k: 'qual', t: SCW.qual, name: SCW.qual, games: qual.sort((a, b) => fbKick(a) - fbKick(b))});
-out.sort((a, b) => a.no && b.no ? a.no - b.no : a.no && !b.no && league ? -1 : b.no && !a.no && league ? 1 : schMid(a.games) - schMid(b.games));
-const ko = p => league ? -1 : ['r128', 'r64', 'r32', 'r16', 'r125', 'k0', 'r150', 'k1', 'r200', 'k2'].indexOf(p.k), kos = out.filter(p => ko(p) >= 0).sort((a, b) => ko(a) - ko(b));
-return out.map(p => ko(p) >= 0 ? kos.shift() : p);
+const po=out.find(p=>p.name===SCW.play);
+if(left.length&&league&&po){po.games=po.games.concat(left).sort((a,b)=>fbKick(a)- fbKick(b));left=[];}
+if(left.length)out.push({k:'rest',t:league?SCW.play:SCW.rest,name:league?SCW.play:SCW.rest,games:left});
+if(qual.length)out.push({k:'qual',t:SCW.qual,name:SCW.qual,games:qual.sort((a,b)=>fbKick(a)- fbKick(b))});
+out.sort((a,b)=>a.no&&b.no?a.no - b.no:a.no&&!b.no&&league?-1:b.no&&!a.no&&league?1:schMid(a.games)- schMid(b.games));
+const ko=p=>league?-1:['r128','r64','r32','r16','r125','k0','r150','k1','r200','k2'].indexOf(p.k),kos=out.filter(p=>ko(p)>=0).sort((a,b)=>ko(a)- ko(b));
+return out.map(p=>ko(p)>=0?kos.shift():p);
 }
-function schNow(parts, now){
-const i = parts.findIndex(p => schMid(p.games) + DAY_MS >= now && p.games.some(ev => !fbDone(ev, now)));
-return i < 0 ? parts.length - 1 : i;
+function schNow(parts,now){
+const i=parts.findIndex(p=>schMid(p.games)+ DAY_MS>=now&&p.games.some(ev=>!fbDone(ev,now)));
+return i<0?parts.length - 1:i;
 }
-function schView(v, season, parts, mode){
-const now = Date.now(), cur = schNow(parts, now), kept = v.part && v.part.s === season ? parts.findIndex(p => p.k === v.part.k) : -1, at = kept < 0 ? cur : kept, p = parts[at], left = x => Math.max(0, x.games.findIndex(ev => !fbDone(ev, Date.now())));
-const open = parts.some(x => x.games.some(ev => !fbDone(ev, now)));
-const btns = parts.map((x, i) => ({t: x.t, n: x.name, cls: open && i === cur ? 'nw' : '', act: () => { v.part = {s: season, k: x.k}; MP.r = left(x); mpRender(); }}));
-const groups = [{key: 'sch0', name: '', games: p.games, how: mode === 3 ? 3 : 2}];
-if(mode === 4 && /^[rk]/.test(p.k) && !parts.some(x => x.no)) for(let i = at - 1, n = p.games.length; i >= 0 && n < 7 && parts[i].k !== 'qual'; i--){ groups.push({key: 'sch' + groups.length, name: parts[i].name, games: parts[i].games, how: 2}); n += parts[i].games.length; }
-return {focus: left(p), groups, btns, strip: at, cls: p.games.length > 9 && p.games.length < 13 ? 'low' : '', part: p};
+function schView(v,season,parts,mode){
+const now=Date.now(),cur=schNow(parts,now),kept=v.part&&v.part.s===season?parts.findIndex(p=>p.k===v.part.k):-1,at=kept<0?cur:kept,p=parts[at],left=x=>Math.max(0,x.games.findIndex(ev=>!fbDone(ev,Date.now())));
+const open=parts.some(x=>x.games.some(ev=>!fbDone(ev,now)));
+const btns=parts.map((x,i)=>({t:x.t,n:x.name,cls:open&&i===cur?'nw':'',act:()=>{v.part={s:season,k:x.k};MP.r=left(x);mpRender();}}));
+const groups=[{key:'sch0',name:'',games:p.games,how:mode===3?3:2}];
+if(mode===4&&/^[rk]/.test(p.k)&&!parts.some(x=>x.no))for(let i=at - 1,n=p.games.length;i>=0&&n<7&&parts[i].k!=='qual';i--){groups.push({key:'sch'+ groups.length,name:parts[i].name,games:parts[i].games,how:2});n +=parts[i].games.length;}
+return{focus:left(p),groups,btns,strip:at,cls:p.games.length>9&&p.games.length<13?'low':'',part:p};
 }
-const schWait = () => ({groups: [{key: 'sch', games: [], none: FB_W.loading}]});
-function schLeague(v, id, season){
-const evs = schStore(id, season), ix = archWant('index.json');
-return evs === undefined || ix === undefined ? schWait() : evs && evs.length ? schView(v, season, schRounds(evs), 4) : null;
+const schWait=()=>({groups:[{key:'sch',games:[],none:FB_W.loading}]});
+function schLeague(v,id,season){
+const evs=schStore(id,season),ix=archWant('index.json');
+return evs===undefined||ix===undefined?schWait():evs&&evs.length?schView(v,season,schRounds(evs),4):null;
 }
-function schClubs(id, season, sp){
-const evs = schStore(id, season), ix = archWant('index.json');
-if(evs === undefined || ix === undefined) return schWait();
-if(!evs) return null;
-const rows = sp && !sp.cup && String(sp.season) === season && Array.isArray(sp.table) ? sp.table.map(x => String(x.id)) : [], seen = new Map();
-evs.forEach(ev => ['Home', 'Away'].forEach(s => { const t = String(ev['id' + s + 'Team']); if(/^\d+$/.test(t) && !seen.has(t)) seen.set(t, fbNm(ev, s)); }));
-const list = [...seen.entries()].sort((a, b) => a[1].localeCompare(b[1], FB_EN ? 'en' : 'ar'));
-return {cls: 'clb', groups: [{key: 'clubs', games: list.map(([t, n]) => { const i = rows.indexOf(t);
-return mpItem(n, i < 0 ? '' : fw(SCW.ptsAt, ar(i + 1), mpPts(sp.table[i].pts)), () => mpGo({k: 'club', id: t}), t); }), none: FB_W.noData}]};
+function schClubs(id,season,sp){
+const evs=schStore(id,season),ix=archWant('index.json');
+if(evs===undefined||ix===undefined)return schWait();
+if(!evs)return null;
+const rows=sp&&!sp.cup&&String(sp.season)===season&&Array.isArray(sp.table)?sp.table.map(x=>String(x.id)):[],seen=new Map();
+evs.forEach(ev=>['Home','Away'].forEach(s=>{const t=String(ev['id'+ s +'Team']);if(/^\d+$/.test(t)&&!seen.has(t))seen.set(t,fbNm(ev,s));}));
+const list=[...seen.entries()].sort((a,b)=>a[1].localeCompare(b[1],FB_EN?'en':'ar'));
+return{cls:'clb',groups:[{key:'clubs',games:list.map(([t,n])=>{const i=rows.indexOf(t);
+return mpItem(n,i<0?'':fw(SCW.ptsAt,ar(i + 1),mpPts(sp.table[i].pts)),()=>mpGo({k:'club',id:t}),t);}),none:FB_W.noData}]};
 }
-function schClub(v, id){
-const ix = archWant('index.json'), t = ix && ix.teams && ix.teams[id];
-if(ix === undefined) return schWait();
-const lgs = ((t && t.leagues) || []).map(String).filter(x => /^\d+$/.test(x)).slice(0, 6), sps = lgs.map(lg => archWant('sports/' + lg + '.json'));
-if(!lgs.length || sps.every(x => x === null)) return null;
-if(sps.some(x => x === undefined)) return schWait();
-const split = sps.some(sp => honSeasons(sp).some(s => s.length > 4)), of = s => split && s.length === 4 ? s + '-' + (+s + 1) : s, all = new Map();
-sps.forEach((sp, i) => honSeasons(sp).forEach(s => { const k = of(s); if(!all.has(k)) all.set(k, []); all.get(k).push([lgs[i], s]); }));
-const list = [...all.keys()].sort((a, b) => b.localeCompare(a)).slice(v.skip || 0, 8 + (v.skip || 0));
-if(!list.length) return null;
-const chosen = list.includes(v.season) ? v.season : list[0], files = all.get(chosen).map(([lg, s]) => schStore(lg, s)), i = list.indexOf(chosen), sub = fw(HW.gamesOf, honSeasonName(chosen));
-const go = (x, end) => ({t: honSeasonName(x), act: () => { v.season = x; v.part = null; v.end = end; MP.r = 0; mpRender(); }});
-if(files.some(x => x === undefined)) return Object.assign(schWait(), {sub});
-const evs = [].concat(...files.filter(Boolean)).filter(ev => String(ev.idHomeTeam) === id || String(ev.idAwayTeam) === id).sort((a, b) => fbKick(a) - fbKick(b)), parts = schMonths(evs);
-if(!evs.length && !v.season && list[1]){ v.skip = (v.skip || 0) + 1; return schClub(v, id); }
-if(v.end && parts.length){ v.part = {s: chosen, k: parts[v.end > 0 ? 0 : parts.length - 1].k}; v.end = 0; }
-const V = parts.length ? schView(v, chosen, parts, 3) : {groups: [{key: 'sch', games: [], none: FB_W.noData}], btns: [], strip: -1};
-if(list[i + 1]){ V.btns.unshift(go(list[i + 1], -1)); V.strip++; }
-if(list[i - 1]) V.btns.push(go(list[i - 1], 1));
-if(!parts.length){ V.btns.splice(list[i + 1] ? 1 : 0, 0, {t: honSeasonName(chosen), act: () => {}}); V.strip = list[i + 1] ? 1 : 0; }
-return Object.assign(V, {sub, chosen});
+function schClub(v,id){
+const ix=archWant('index.json'),t=ix&&ix.teams&&ix.teams[id];
+if(ix===undefined)return schWait();
+const lgs=((t&&t.leagues)||[]).map(String).filter(x=>/^\d+$/.test(x)).slice(0,6),sps=lgs.map(lg=>archWant('sports/'+ lg +'.json'));
+if(!lgs.length||sps.every(x=>x===null))return null;
+if(sps.some(x=>x===undefined))return schWait();
+const split=sps.some(sp=>honSeasons(sp).some(s=>s.length>4)),of=s=>split&&s.length===4?s +'-'+(+s + 1):s,all=new Map();
+sps.forEach((sp,i)=>honSeasons(sp).forEach(s=>{const k=of(s);if(!all.has(k))all.set(k,[]);all.get(k).push([lgs[i],s]);}));
+const list=[...all.keys()].sort((a,b)=>b.localeCompare(a)).slice(v.skip||0,8 +(v.skip||0));
+if(!list.length)return null;
+const chosen=list.includes(v.season)?v.season:list[0],files=all.get(chosen).map(([lg,s])=>schStore(lg,s)),i=list.indexOf(chosen),sub=fw(HW.gamesOf,honSeasonName(chosen));
+const go=(x,end)=>({t:honSeasonName(x),act:()=>{v.season=x;v.part=null;v.end=end;MP.r=0;mpRender();}});
+if(files.some(x=>x===undefined))return Object.assign(schWait(),{sub});
+const evs=[].concat(...files.filter(Boolean)).filter(ev=>String(ev.idHomeTeam)===id||String(ev.idAwayTeam)===id).sort((a,b)=>fbKick(a)- fbKick(b)),parts=schMonths(evs);
+if(!evs.length&&!v.season&&list[1]){v.skip=(v.skip||0)+ 1;return schClub(v,id);}
+if(v.end&&parts.length){v.part={s:chosen,k:parts[v.end>0?0:parts.length - 1].k};v.end=0;}
+const V=parts.length?schView(v,chosen,parts,3):{groups:[{key:'sch',games:[],none:FB_W.noData}],btns:[],strip:-1};
+if(list[i + 1]){V.btns.unshift(go(list[i + 1],-1));V.strip++;}
+if(list[i - 1])V.btns.push(go(list[i - 1],1));
+if(!parts.length){V.btns.splice(list[i + 1]?1:0,0,{t:honSeasonName(chosen),act:()=>{}});V.strip=list[i + 1]?1:0;}
+return Object.assign(V,{sub,chosen});
 }
 function schGroups(c){
-const p = c && c.phase, gs = ((p && p.groups) || []).filter(g => Array.isArray(g) && g.length), all = [].concat(...gs), want = Math.max(1, (+(p && p.md) || 0) - 1);
-return gs.length && gs.every(g => g.length > 2) && all.reduce((n, x) => n + Math.min(+x.p || 0, want), 0) >= .95 * all.length * want ? gs : [];
+const p=c&&c.phase,gs=((p&&p.groups)||[]).filter(g=>Array.isArray(g)&&g.length),all=[].concat(...gs),want=Math.max(1,(+(p&&p.md)||0)- 1);
+return gs.length&&gs.every(g=>g.length>2)&&all.reduce((n,x)=>n + Math.min(+x.p||0,want),0)>=.95*all.length*want?gs:[];
 }
-function schPhase(id, c){
-const gs = schGroups(c), gulf = ['136013', '136022', '137721', '136015', '136016', '138050', '138029'];
-return gs.map((rows, i) => { const west = rows.some(x => gulf.includes(String(x.id)));
-const name = gs.length === 1 ? SCW.phase : id === '4719' && gs.length === 2 ? west ? SCW.west : SCW.east : fw(SCW.group, clubNm(rows[0].ar, rows[0].n, String(rows[0].id)));
-return Object.assign(mptGroup({id, rows, past: 1, name}), {key: 'g' + i}); });
+function schPhase(id,c){
+const gs=schGroups(c),gulf=['136013','136022','137721','136015','136016','138050','138029'];
+return gs.map((rows,i)=>{const west=rows.some(x=>gulf.includes(String(x.id)));
+const name=gs.length===1?SCW.phase:id==='4719'&&gs.length===2?west?SCW.west:SCW.east:fw(SCW.group,clubNm(rows[0].ar,rows[0].n,String(rows[0].id)));
+return Object.assign(mptGroup({id,rows,past:1,name}),{key:'g'+ i});});
 }
-(() => {
-const st = document.createElement('style');
-st.textContent = `
+(()=>{
+const st=document.createElement('style');
+st.textContent=`
 .pg-h{display:flex;height:100%}
 .pg-h > div{display:flex;flex-direction:column;min-width:0}
 .pg-a{flex:1}
@@ -614,253 +614,253 @@ oldStyle(st);
 document.head.appendChild(st);
 })();
 function honHas(id){
-const sp = archWant('sports/' + id + '.json'), {list} = honChampList(id, sp), sc = honWant('scorers', id);
-return {knock: !!(sp && (sp.cup ? !schGroups(sp.cup).length : Array.isArray(sp.table) && !sp.table.length)), clubs: honSeasons(sp).length > 0, champs: list.length > 0, scorers: Object.keys((sc && sc.seasons) || {}).some(x => honTop(sc, x).length)};
+const sp=archWant('sports/'+ id +'.json'),{list}=honChampList(id,sp),sc=honWant('scorers',id);
+return{knock:!!(sp&&(sp.cup?!schGroups(sp.cup).length:Array.isArray(sp.table)&&!sp.table.length)),clubs:honSeasons(sp).length>0,champs:list.length>0,scorers:Object.keys((sc&&sc.seasons)||{}).some(x=>honTop(sc,x).length)};
 }
-const pgRows = sp => sp && !sp.cup && Array.isArray(sp.table) ? sp.table.filter(x => x && /^\d+$/.test(String(x.id)) && x.p > 0) : [];
-const pgPlace = n => FB_W.places.split('|')[n - 1] || fw(FB_W.placeN, ar(n));
-const pgAct = (act, more) => Object.assign({it: 1, idEvent: '', act}, more);
-const pgLn = n => n.length > 13 ? ' ln' : '';
-const pgScore = ev => ar(+ev.intHomeScore) + ' - ' + ar(+ev.intAwayScore);
-const pgOver = (ev, now) => fbDone(ev, now) && fbScored(ev);
-const pgWdl = w => HW.wdl.split('|')['wdl'.indexOf(w)];
-const pgNum = (k, n) => HW.nums.split('|')[k + (n > 1 && n < 11 ? 1 : 0)];
-const pgName = (c, sp) => { const id = c.id ? String(c.id) : '', x = pgRows(sp).find(x => String(x.id) === id); return x ? clubNm(x.ar, x.n, id) : clubNm(c.ar, c.en || c.n, id); };
-const pgWord = k => HW.words.split('|')[k];
-function pgGoals(lg, season){
-const j = /^\d+$/.test(String(lg)) && honOk(season) ? archWant('goals/' + lg + '/' + season + '.json') : null;
-return j && j.players && typeof j.players === 'object' && (!j.lg || String(j.lg) === String(lg)) ? j : null;
+const pgRows=sp=>sp&&!sp.cup&&Array.isArray(sp.table)?sp.table.filter(x=>x&&/^\d+$/.test(String(x.id))&&x.p>0):[];
+const pgPlace=n=>FB_W.places.split('|')[n - 1]||fw(FB_W.placeN,ar(n));
+const pgAct=(act,more)=>Object.assign({it:1,idEvent:'',act},more);
+const pgLn=n=>n.length>13?' ln':'';
+const pgScore=ev=>ar(+ev.intHomeScore)+' - '+ ar(+ev.intAwayScore);
+const pgOver=(ev,now)=>fbDone(ev,now)&&fbScored(ev);
+const pgWdl=w=>HW.wdl.split('|')['wdl'.indexOf(w)];
+const pgNum=(k,n)=>HW.nums.split('|')[k +(n>1&&n<11?1:0)];
+const pgName=(c,sp)=>{const id=c.id?String(c.id):'',x=pgRows(sp).find(x=>String(x.id)===id);return x?clubNm(x.ar,x.n,id):clubNm(c.ar,c.en||c.n,id);};
+const pgWord=k=>HW.words.split('|')[k];
+function pgGoals(lg,season){
+const j=/^\d+$/.test(String(lg))&&honOk(season)?archWant('goals/'+ lg +'/'+ season +'.json'):null;
+return j&&j.players&&typeof j.players==='object'&&(!j.lg||String(j.lg)===String(lg))?j:null;
 }
-const pgMan = (j, id) => { const p = j.players[id]; return p && (typeof p.ar === 'string' || typeof p.en === 'string') ? nbName(plNm(p)) : ''; };
+const pgMan=(j,id)=>{const p=j.players[id];return p&&(typeof p.ar==='string'||typeof p.en==='string')?nbName(plNm(p)):'';};
 function pgGoalHtml(ev){
-const j = pgGoals(ev.idLeague, String(ev.strSeason || '')), list = j && j.ev && Array.isArray(j.ev[ev.idEvent]) ? j.ev[ev.idEvent] : [], by = {h: [], a: []};
-list.forEach(g => {
-if(!Array.isArray(g) || !by[g[1]] || !/^(1?\d)?\d(\+\d{1,2})?$/.test(String(g[0])) || !parseInt(g[0], 10)) return;
-const n = pgMan(j, String(g[2])), k = g[3] === 'o' ? HW.own : g[3] === 'p' ? HW.pen : '', at = ar(String(g[0])) + (k ? '\u00a0' + k : ''), was = by[g[1]].find(x => x.id === String(g[2]) && k !== HW.own && !x.own);
-if(!n) return;
-if(was) was.at.push(at); else by[g[1]].push({id: String(g[2]), n, at: [at], own: k === HW.own});
+const j=pgGoals(ev.idLeague,String(ev.strSeason||'')),list=j&&j.ev&&Array.isArray(j.ev[ev.idEvent])?j.ev[ev.idEvent]:[],by={h:[],a:[]};
+list.forEach(g=>{
+if(!Array.isArray(g)||!by[g[1]]||!/^(1?\d)?\d(\+\d{1,2})?$/.test(String(g[0]))||!parseInt(g[0],10))return;
+const n=pgMan(j,String(g[2])),k=g[3]==='o'?HW.own:g[3]==='p'?HW.pen:'',at=ar(String(g[0]))+(k?'\u00a0'+ k:''),was=by[g[1]].find(x=>x.id===String(g[2])&&k!==HW.own&&!x.own);
+if(!n)return;
+if(was)was.at.push(at);else by[g[1]].push({id:String(g[2]),n,at:[at],own:k===HW.own});
 });
-const side = k => `<div>${by[k].map(x => `<p><b>${esc(x.n)}</b> ${esc(x.at.join(', '))}</p>`).join('')}</div>`;
-return by.h.length + by.a.length ? `<div class="pg-o">${side('h')}${side('a')}</div>` : '';
+const side=k=>`<div>${by[k].map(x=>`<p><b>${esc(x.n)}</b> ${esc(x.at.join(', '))}</p>`).join('')}</div>`;
+return by.h.length + by.a.length?`<div class="pg-o">${side('h')}${side('a')}</div>`:'';
 }
-function pgTop(id, season, lastMs){
-const j = pgGoals(id, season), to = j && Date.parse(j.through + 'T23:59:59Z');
-if(!j || !Array.isArray(j.top) || !(to >= lastMs - 4 * DAY_MS)) return [];
-return j.top.filter(t => Array.isArray(t) && +t[2] > 0 && pgMan(j, String(t[0]))).slice(0, 3).map(t => ({n: pgMan(j, String(t[0])), club: /^\d+$/.test(String(t[1])) ? teamNameOf(t[1]) : '', g: +t[2]}));
+function pgTop(id,season,lastMs){
+const j=pgGoals(id,season),to=j&&Date.parse(j.through +'T23:59:59Z');
+if(!j||!Array.isArray(j.top)||!(to>=lastMs - 4*DAY_MS))return[];
+return j.top.filter(t=>Array.isArray(t)&&+t[2]>0&&pgMan(j,String(t[0]))).slice(0,3).map(t=>({n:pgMan(j,String(t[0])),club:/^\d+$/.test(String(t[1]))?teamNameOf(t[1]):'',g:+t[2]}));
 }
 function pgLeague(v){
-const id = String(v.id), sp = archWant('sports/' + id + '.json'), cur = sp && honOk(sp.season) ? String(sp.season) : '', name = lgName(id), cr = mpBadge(id);
-if(v.season === cur) v.season = undefined;
-if(v.season) return Object.assign({title: name, cr}, pgPast(v, id, sp));
-const evs = cur ? schStore(id, cur) : sp === undefined ? undefined : null, has = honHas(id), seasons = pgSeasons(id, sp);
-const keys = [6, 2].concat(evs === null ? [1] : [], has.knock ? [] : [0], has.clubs ? [5] : [], seasons.length > 1 ? [7] : []);
-let tab = v.tab == null ? 6 : v.tab === 3 || v.tab === 4 ? 7 : v.tab;
-if(!keys.includes(tab)) tab = 6;
-const words = {6: pgWord(0), 2: pgWord(1), 1: FB_W.results, 0: pgWord(2), 5: pgWord(3), 7: pgWord(4)};
-const V = {title: name, cr, sub: cur ? esc(fw(HW.season, honSeasonName(cur))) : '', tabs: keys.map(k => ({t: words[k], k, on: k === tab, act: () => { v.tab = k; v.fseen = 0; MP.r = 0; mpRender(); }}))};
-if(tab === 6) return Object.assign(V, pgHome(v, id, sp, cur, evs));
-if(tab === 2){ const q = cur && schLeague(v, id, cur);
-if(q && q.part){ const m = q.part.games.some(ev => !fbDone(ev, Date.now())) && markOf(q.part.games[0]); if(m) q.sub = V.sub + SEP + esc(fw(FB_W.allOn, m.mark)); }
-return Object.assign(V, q || mpLeagueBase(v, id, 2)); }
-if(tab === 5) return Object.assign(V, cur && schClubs(id, cur, sp) || mpLeagueBase(v, id, 0));
-if(tab === 7) return Object.assign(V, {cls: 'pgs', sub: esc(HW.seasonsSub)}, pgSeasonsView(v, id, sp, seasons));
-if(tab === 0){
-const gs = sp && sp.cup ? schPhase(id, sp.cup) : [], rows = pgRows(sp), even = rows.length && rows.every(x => x.p === rows[0].p);
-if(gs.length) return Object.assign(V, pgGroups(v, gs));
-if(even) V.sub = esc(fw(HW.after, ar(rows[0].p)));
+const id=String(v.id),sp=archWant('sports/'+ id +'.json'),cur=sp&&honOk(sp.season)?String(sp.season):'',name=lgName(id),cr=mpBadge(id);
+if(v.season===cur)v.season=undefined;
+if(v.season)return Object.assign({title:name,cr},pgPast(v,id,sp));
+const evs=cur?schStore(id,cur):sp===undefined?undefined:null,has=honHas(id),seasons=pgSeasons(id,sp);
+const keys=[6,2].concat(evs===null?[1]:[],has.knock?[]:[0],has.clubs?[5]:[],seasons.length>1?[7]:[]);
+let tab=v.tab==null?6:v.tab===3||v.tab===4?7:v.tab;
+if(!keys.includes(tab))tab=6;
+const words={6:pgWord(0),2:pgWord(1),1:FB_W.results,0:pgWord(2),5:pgWord(3),7:pgWord(4)};
+const V={title:name,cr,sub:cur?esc(fw(HW.season,honSeasonName(cur))):'',tabs:keys.map(k=>({t:words[k],k,on:k===tab,act:()=>{v.tab=k;v.fseen=0;MP.r=0;mpRender();}}))};
+if(tab===6)return Object.assign(V,pgHome(v,id,sp,cur,evs));
+if(tab===2){const q=cur&&schLeague(v,id,cur);
+if(q&&q.part){const m=q.part.games.some(ev=>!fbDone(ev,Date.now()))&&markOf(q.part.games[0]);if(m)q.sub=V.sub + SEP + esc(fw(FB_W.allOn,m.mark));}
+return Object.assign(V,q||mpLeagueBase(v,id,2));}
+if(tab===5)return Object.assign(V,cur&&schClubs(id,cur,sp)||mpLeagueBase(v,id,0));
+if(tab===7)return Object.assign(V,{cls:'pgs',sub:esc(HW.seasonsSub)},pgSeasonsView(v,id,sp,seasons));
+if(tab===0){
+const gs=sp&&sp.cup?schPhase(id,sp.cup):[],rows=pgRows(sp),even=rows.length&&rows.every(x=>x.p===rows[0].p);
+if(gs.length)return Object.assign(V,pgGroups(v,gs));
+if(even)V.sub=esc(fw(HW.after,ar(rows[0].p)));
 }
-return Object.assign(V, mpLeagueBase(v, id, tab));
+return Object.assign(V,mpLeagueBase(v,id,tab));
 }
-function pgGroups(v, gs){
-if(gs.length === 1 || gs.length > 3) return {cls: 'tb', groups: gs.map(g => Object.assign(g, {name: gs.length > 1 ? g.name : ''})), focus: gs.length === 1 ? gs[0].focus : 0};
-const at = Math.min(v.g || 0, gs.length - 1);
-return {cls: 'tb', seg: 1, strip: at, btns: gs.map((g, i) => ({t: g.name, act: () => { v.g = i; MP.r = 0; mpRender(); }})), groups: [Object.assign(gs[at], {name: ''})], focus: gs[at].focus};
+function pgGroups(v,gs){
+if(gs.length===1||gs.length>3)return{cls:'tb',groups:gs.map(g=>Object.assign(g,{name:gs.length>1?g.name:''})),focus:gs.length===1?gs[0].focus:0};
+const at=Math.min(v.g||0,gs.length - 1);
+return{cls:'tb',seg:1,strip:at,btns:gs.map((g,i)=>({t:g.name,act:()=>{v.g=i;MP.r=0;mpRender();}})),groups:[Object.assign(gs[at],{name:''})],focus:gs[at].focus};
 }
-function pgHome(v, id, sp, cur, evs){
-const now = Date.now(), of = ev => String(ev.idLeague) === id, own = fbGames().filter(of), res = evs ? null : archWant('results/' + id + '.json');
-let all = evs || own.concat(archNew(own, ((sp && sp.next) || []).concat((res && res.results) || []).map(g => archEv(g)).filter(Boolean)));
-if(evs){ const old = evs; all = old.concat(archNew(old, own.filter(ev => !cur || !ev.strSeason || String(ev.strSeason) === cur))); }
-all = all.filter(ev => !calledOff(ev)).sort((a, b) => fbKick(a) - fbKick(b));
-const T = pgRows(sp).length ? pgRows(sp) : (g => g.length === 1 ? g[0] : [])(schGroups(sp && sp.cup)), place = t => T.findIndex(x => String(x.id) === String(t)) + 1, rank = ev => (place(ev.idHomeTeam) || 40) + (place(ev.idAwayTeam) || 40);
-const best = list => list.slice().sort((a, b) => (fbMine(b) - fbMine(a)) || rank(a) - rank(b) || fbKick(a) - fbKick(b));
-const live = best(all.filter(ev => fbLive(ev, now))), soon = all.filter(ev => fbKick(ev) > now), done = all.filter(ev => pgOver(ev, now)).reverse(), parts = evs && evs.length ? schRounds(evs) : [], part = parts.length ? parts[schNow(parts, now)] : null;
-const near = soon.length ? soon.filter(ev => part && part.games.includes(ev) || (ev.intRound === soon[0].intRound && fbKick(ev) < fbKick(soon[0]) + 7 * DAY_MS)) : [];
-const hero = live[0] || soon.find(fbMine) || best(near)[0] || soon[0] || done[0], rows = [], draw = [];
-const put = x => rows.push(x) - 1;
-const on = live.filter(ev => ev !== hero).slice(0, 3), newest = done.filter(ev => ev.intRound === done[0].intRound && fbKick(ev) > fbKick(done[0]) - 14 * DAY_MS);
-let three = on.length ? on : best(newest).slice(0, 3); if(!on.length && three.length < 3) three = three.concat(done.filter(ev => !three.includes(ev)).slice(0, 3 - three.length));
-three = three.filter(ev => ev !== hero);
-if(!on.length) three.sort((a, b) => fbKick(a) - fbKick(b));
-const champs = honChampList(id, sp).list, top = done.length ? pgTop(id, cur, fbKick(done[0])) : [], mine = T.findIndex(x => fbFollowed(x.id));
-const sameRound = three.length && three.every(ev => ev.intRound === three[0].intRound) ? fbRoundNo(three[0]) : '';
-if(hero) draw.push(put(hero));
-three.forEach(ev => put(ev));
-const seasons = honSeasons(sp), cards = (top.length ? champs.slice(0, 1) : champs.slice(0, 3)).map(c => put(mpItem(pgName(c, sp), honSeasonName(c.s), pgChampAct(id, c, seasons), c.id ? String(c.id) : '')));
-let idx = T.slice(0, 10).map((x, i) => i);
-if(mine > 9){ const at = Math.min(mine, T.length - 2); idx = [0, 1, 2, 3, 4, 5, 6, at - 1, at, at + 1]; }
-const tr = idx.map(i => put(pgAct(() => mpGo({k: 'club', id: String(T[i].id)}))));
-const no = part && part.no, last = Math.max(0, ...parts.map(p => p.no || 0));
-const V = {rows, focus: 0, sub: [no ? last > no && last < 61 ? fw(HW.roundOf, ar(no), ar(last)) : fw(FB_W.round, ar(no)) : part && !/^m|^\d/.test(part.k) ? part.name : '', cur ? fw(HW.season, honSeasonName(cur)) : ''].filter(Boolean).map(esc).join(SEP)};
-if(!rows.length) return Object.assign(V, {rows: null, groups: [{key: 'h', games: [], none: sp === undefined || evs === undefined || !MATCHES_LOADED ? FB_W.loading : FB_W.noData}]});
-V.draw = () => {
-let n = hero ? 1 : 0;
-const a = (hero ? pgHero(hero, now, place) : '')
-+ (three.length ? `<h2>${on.length ? HW.liveNow : FB_W.last}${sameRound && !on.length ? ` <small>${esc(sameRound)}</small>` : ''}</h2><ul class="pg-s${on.length ? '' : ' ov'}">${three.map(ev => mpRow(ev, now, n++, 2)).join('')}</ul>` : '');
-const c = cards.length ? `<h2>${top.length ? HW.champ1 : HW.champs3}</h2><ul class="pg-s">${cards.map(i => mpItemRow(rows[i], i)).join('')}</ul>` : '';
-const s = top.length ? `<h2>${HW.scorers2}</h2><div class="pg-g">${top.map((x, i) => `<p><i>${ar(i + 1)}</i>${esc(x.n)}<small>${esc(x.club)}</small><b>${ar(x.g)}</b></p>`).join('')}</div>` : '';
-return `<div class="pg-h"><div class="pg-a" data-c="a">${a}${top.length ? `<div class="pg-r">${c ? `<div>${c}</div>` : ''}<div>${s}</div></div>` : c}</div>`
-+ (tr.length ? `<div class="pg-t" data-c="b"><h2>${pgWord(2)}</h2><ul>${tr.map((i, k) => { const x = T[idx[k]], t = String(x.id);
-return `<li class="${k && idx[k] > idx[k - 1] + 1 ? 'gp ' : ''}${fbFollowed(t) ? 'mine' : ''}${mpSel(i)}" data-r="${i}"><i>${ar(idx[k] + 1)}</i>${mpCr(t)}<span>${esc(clubNm(x.ar, x.n, t))}</span><b>${ar(+x.pts || 0)}</b></li>`; }).join('')}</ul></div>` : '') + '</div>';
+function pgHome(v,id,sp,cur,evs){
+const now=Date.now(),of=ev=>String(ev.idLeague)===id,own=fbGames().filter(of),res=evs?null:archWant('results/'+ id +'.json');
+let all=evs||own.concat(archNew(own,((sp&&sp.next)||[]).concat((res&&res.results)||[]).map(g=>archEv(g)).filter(Boolean)));
+if(evs){const old=evs;all=old.concat(archNew(old,own.filter(ev=>!cur||!ev.strSeason||String(ev.strSeason)===cur)));}
+all=all.filter(ev=>!calledOff(ev)).sort((a,b)=>fbKick(a)- fbKick(b));
+const T=pgRows(sp).length?pgRows(sp):(g=>g.length===1?g[0]:[])(schGroups(sp&&sp.cup)),place=t=>T.findIndex(x=>String(x.id)===String(t))+ 1,rank=ev=>(place(ev.idHomeTeam)||40)+(place(ev.idAwayTeam)||40);
+const best=list=>list.slice().sort((a,b)=>(fbMine(b)- fbMine(a))||rank(a)- rank(b)||fbKick(a)- fbKick(b));
+const live=best(all.filter(ev=>fbLive(ev,now))),soon=all.filter(ev=>fbKick(ev)>now),done=all.filter(ev=>pgOver(ev,now)).reverse(),parts=evs&&evs.length?schRounds(evs):[],part=parts.length?parts[schNow(parts,now)]:null;
+const near=soon.length?soon.filter(ev=>part&&part.games.includes(ev)||(ev.intRound===soon[0].intRound&&fbKick(ev)<fbKick(soon[0])+ 7*DAY_MS)):[];
+const hero=live[0]||soon.find(fbMine)||best(near)[0]||soon[0]||done[0],rows=[],draw=[];
+const put=x=>rows.push(x)- 1;
+const on=live.filter(ev=>ev!==hero).slice(0,3),newest=done.filter(ev=>ev.intRound===done[0].intRound&&fbKick(ev)>fbKick(done[0])- 14*DAY_MS);
+let three=on.length?on:best(newest).slice(0,3);if(!on.length&&three.length<3)three=three.concat(done.filter(ev=>!three.includes(ev)).slice(0,3 - three.length));
+three=three.filter(ev=>ev!==hero);
+if(!on.length)three.sort((a,b)=>fbKick(a)- fbKick(b));
+const champs=honChampList(id,sp).list,top=done.length?pgTop(id,cur,fbKick(done[0])):[],mine=T.findIndex(x=>fbFollowed(x.id));
+const sameRound=three.length&&three.every(ev=>ev.intRound===three[0].intRound)?fbRoundNo(three[0]):'';
+if(hero)draw.push(put(hero));
+three.forEach(ev=>put(ev));
+const seasons=honSeasons(sp),cards=(top.length?champs.slice(0,1):champs.slice(0,3)).map(c=>put(mpItem(pgName(c,sp),honSeasonName(c.s),pgChampAct(id,c,seasons),c.id?String(c.id):'')));
+let idx=T.slice(0,10).map((x,i)=>i);
+if(mine>9){const at=Math.min(mine,T.length - 2);idx=[0,1,2,3,4,5,6,at - 1,at,at + 1];}
+const tr=idx.map(i=>put(pgAct(()=>mpGo({k:'club',id:String(T[i].id)}))));
+const no=part&&part.no,last=Math.max(0,...parts.map(p=>p.no||0));
+const V={rows,focus:0,sub:[no?last>no&&last<61?fw(HW.roundOf,ar(no),ar(last)):fw(FB_W.round,ar(no)):part&&!/^m|^\d/.test(part.k)?part.name:'',cur?fw(HW.season,honSeasonName(cur)):''].filter(Boolean).map(esc).join(SEP)};
+if(!rows.length)return Object.assign(V,{rows:null,groups:[{key:'h',games:[],none:sp===undefined||evs===undefined||!MATCHES_LOADED?FB_W.loading:FB_W.noData}]});
+V.draw=()=>{
+let n=hero?1:0;
+const a=(hero?pgHero(hero,now,place):'')
++(three.length?`<h2>${on.length?HW.liveNow:FB_W.last}${sameRound&&!on.length?` <small>${esc(sameRound)}</small>`:''}</h2><ul class="pg-s${on.length?'':' ov'}">${three.map(ev=>mpRow(ev,now,n++,2)).join('')}</ul>`:'');
+const c=cards.length?`<h2>${top.length?HW.champ1:HW.champs3}</h2><ul class="pg-s">${cards.map(i=>mpItemRow(rows[i],i)).join('')}</ul>`:'';
+const s=top.length?`<h2>${HW.scorers2}</h2><div class="pg-g">${top.map((x,i)=>`<p><i>${ar(i + 1)}</i>${esc(x.n)}<small>${esc(x.club)}</small><b>${ar(x.g)}</b></p>`).join('')}</div>`:'';
+return`<div class="pg-h"><div class="pg-a" data-c="a">${a}${top.length?`<div class="pg-r">${c?`<div>${c}</div>`:''}<div>${s}</div></div>`:c}</div>`
++(tr.length?`<div class="pg-t" data-c="b"><h2>${pgWord(2)}</h2><ul>${tr.map((i,k)=>{const x=T[idx[k]],t=String(x.id);
+return`<li class="${k&&idx[k]>idx[k - 1]+ 1?'gp ':''}${fbFollowed(t)?'mine':''}${mpSel(i)}" data-r="${i}"><i>${ar(idx[k]+ 1)}</i>${mpCr(t)}<span>${esc(clubNm(x.ar,x.n,t))}</span><b>${ar(+x.pts||0)}</b></li>`;}).join('')}</ul></div>`:'')+'</div>';
 };
 return V;
 }
-const pgChampAct = (lg, c, seasons) => () => seasons.includes(String(c.s)) ? mpGo({k: 'league', id: lg, season: String(c.s)}) : c.id && mpGo({k: 'club', id: String(c.id)});
-function pgHero(ev, now, place){
-const side = s => { const t = String(ev['id' + s + 'Team']), n = nbName(fbNm(ev, s)); return `<div class="tm${pgLn(n)}">${mpCr(t, 1)}${esc(n)}</div>`; };
-const live = fbLive(ev, now), over = fbDone(ev, now), k = fbKick(ev), h = place(ev.idHomeTeam), a = place(ev.idAwayTeam), m = !over && markOf(ev);
-return `<div class="pg-b${mpSel(0)}" data-r="0">${side('Home')}<div class="pg-m">${live ? mpLive(ev, now) : over ? HW.lastGame + SEP + esc(mpDMY(k)) : esc(mpDM(k))}`
-+ `<b class="mpk">${(live || over) && fbScored(ev) ? pgScore(ev) : over ? FB_W.ended : timeTbd(ev) ? esc(mpDW(fbDayOf(k))) : mpClk(k)}</b>`
-+ `${[live || over ? '' : mpLeft(k), h && a && h < 21 && a < 21 ? fw(HW.versus, pgPlace(h), pgPlace(a)) : ''].filter(Boolean).map(esc).join(SEP)}${m ? `<div>${esc(m.mark)}</div>` : ''}</div>${side('Away')}</div>`;
+const pgChampAct=(lg,c,seasons)=>()=>seasons.includes(String(c.s))?mpGo({k:'league',id:lg,season:String(c.s)}):c.id&&mpGo({k:'club',id:String(c.id)});
+function pgHero(ev,now,place){
+const side=s=>{const t=String(ev['id'+ s +'Team']),n=nbName(fbNm(ev,s));return`<div class="tm${pgLn(n)}">${mpCr(t,1)}${esc(n)}</div>`;};
+const live=fbLive(ev,now),over=fbDone(ev,now),k=fbKick(ev),h=place(ev.idHomeTeam),a=place(ev.idAwayTeam),m=!over&&markOf(ev);
+return`<div class="pg-b${mpSel(0)}" data-r="0">${side('Home')}<div class="pg-m">${live?mpLive(ev,now):over?HW.lastGame + SEP + esc(mpDMY(k)):esc(mpDM(k))}`
++`<b class="mpk">${(live||over)&&fbScored(ev)?pgScore(ev):over?FB_W.ended:timeTbd(ev)?esc(mpDW(fbDayOf(k))):mpClk(k)}</b>`
++`${[live||over?'':mpLeft(k),h&&a&&h<21&&a<21?fw(HW.versus,pgPlace(h),pgPlace(a)):''].filter(Boolean).map(esc).join(SEP)}${m?`<div>${esc(m.mark)}</div>`:''}</div>${side('Away')}</div>`;
 }
-function pgSeasons(id, sp){
-const {list} = honChampList(id, sp), sc = honWant('scorers', id), all = new Set(honSeasons(sp).concat(list.map(c => String(c.s)), Object.keys((sc && sc.seasons) || {}).filter(x => honOk(x) && honTop(sc, x).length)));
-return [...all].sort((a, b) => b.localeCompare(a));
+function pgSeasons(id,sp){
+const{list}=honChampList(id,sp),sc=honWant('scorers',id),all=new Set(honSeasons(sp).concat(list.map(c=>String(c.s)),Object.keys((sc&&sc.seasons)||{}).filter(x=>honOk(x)&&honTop(sc,x).length)));
+return[...all].sort((a,b)=>b.localeCompare(a));
 }
-function pgScorer(sc, x){ const t = honTop(sc, x); return t.length === 1 ? fw(HW.scorer, plNm(t[0]), ar(+t[0].goals)).replace(/ (?=\S+$)/, '\u00a0') : ''; }
-function pgSeasonsView(v, id, sp, seasons){
-const {list} = honChampList(id, sp), sc = honWant('scorers', id), arch = honSeasons(sp), cur = sp ? String(sp.season) : '', T = pgRows(sp), rows = [];
-seasons.forEach(x => {
-const c = list.find(c => String(c.s) === x), now = x === cur && !c && Date.now() < Date.UTC(+x.slice(-4), x.length > 4 ? 7 : 12, 1), lead = now && T[0], goals = pgScorer(sc, x), tops = honTop(sc, x).length > 1;
-const t = c ? pgName(c, sp) : now ? HW.nowS : honSeasonName(x);
-const act = x === cur ? () => { v.tab = 6; v.fseen = 0; MP.r = 0; mpRender(); } : arch.includes(x) || tops ? () => mpGo({k: 'league', id, season: x, tab: arch.includes(x) ? undefined : 4}) : () => c && c.id && mpGo({k: 'club', id: String(c.id)});
-rows.push(pgAct(act, {p: c || now ? honSeasonName(x) : '', t, cr: c && c.id ? String(c.id) : lead ? String(lead.id) : '', sub: lead ? fw(HW.leader, clubNm(lead.ar, lead.n, String(lead.id)), mpPts(lead.pts)) : goals || (c ? honHow(c) : '')}));
+function pgScorer(sc,x){const t=honTop(sc,x);return t.length===1?fw(HW.scorer,plNm(t[0]),ar(+t[0].goals)).replace(/ (?=\S+$)/,'\u00a0'):'';}
+function pgSeasonsView(v,id,sp,seasons){
+const{list}=honChampList(id,sp),sc=honWant('scorers',id),arch=honSeasons(sp),cur=sp?String(sp.season):'',T=pgRows(sp),rows=[];
+seasons.forEach(x=>{
+const c=list.find(c=>String(c.s)===x),now=x===cur&&!c&&Date.now()<Date.UTC(+x.slice(-4),x.length>4?7:12,1),lead=now&&T[0],goals=pgScorer(sc,x),tops=honTop(sc,x).length>1;
+const t=c?pgName(c,sp):now?HW.nowS:honSeasonName(x);
+const act=x===cur?()=>{v.tab=6;v.fseen=0;MP.r=0;mpRender();}:arch.includes(x)||tops?()=>mpGo({k:'league',id,season:x,tab:arch.includes(x)?undefined:4}):()=>c&&c.id&&mpGo({k:'club',id:String(c.id)});
+rows.push(pgAct(act,{p:c||now?honSeasonName(x):'',t,cr:c&&c.id?String(c.id):lead?String(lead.id):'',sub:lead?fw(HW.leader,clubNm(lead.ar,lead.n,String(lead.id)),mpPts(lead.pts)):goals||(c?honHow(c):'')}));
 });
-const src = [list.length ? list.some(c => /wikipedia/.test(String(c.src || ''))) ? HW.srcChampsWp : HW.srcChamps : '', rows.some((x, i) => honTop(sc, seasons[i]).length) ? HW.srcScorers : ''].filter(Boolean);
-return {rows, draw: () => `<section><ul>${rows.map((x, i) => `<li class="mpg mpi${mpSel(i)}" data-r="${i}">${mpCr(x.cr, 1)}<div>${x.p ? `<p>${esc(x.p)}</p>` : ''}<b class="${x.t.length > 16 ? 'ln' : ''}">${esc(x.t)}</b>${x.sub ? `<i>${esc(x.sub)}</i>` : ''}</div></li>`).join('')}</ul>${src.map(x => `<div class="mpsrc">${esc(x)}</div>`).join('')}</section>`};
+const src=[list.length?list.some(c=>/wikipedia/.test(String(c.src||'')))?HW.srcChampsWp:HW.srcChamps:'',rows.some((x,i)=>honTop(sc,seasons[i]).length)?HW.srcScorers:''].filter(Boolean);
+return{rows,draw:()=>`<section><ul>${rows.map((x,i)=>`<li class="mpg mpi${mpSel(i)}" data-r="${i}">${mpCr(x.cr,1)}<div>${x.p?`<p>${esc(x.p)}</p>`:''}<b class="${x.t.length>16?'ln':''}">${esc(x.t)}</b>${x.sub?`<i>${esc(x.sub)}</i>`:''}</div></li>`).join('')}</ul>${src.map(x=>`<div class="mpsrc">${esc(x)}</div>`).join('')}</section>`};
 }
-function pgPast(v, id, sp){
-const s = v.season, f = archWant('sports/' + id + '/' + s + '.json'), sc = honWant('scorers', id), ch = honChampList(id, sp).list.find(c => String(c.s) === s) || (f && f.champ), rows = pgRows(f), gs = schGroups(f && f.cup), top = honTop(sc, s), known = honSeasons(sp).includes(s);
-const keys = (rows.length || gs.length || (f === undefined && known) ? [0] : []).concat(known ? [2] : [], top.length > 1 ? [4] : []), tab = keys.includes(v.tab) ? v.tab : keys[0], how = honHow(f && f.champ || ch || {}), best = pgScorer(sc, s);
-const V = {sub: [fw(HW.season, honSeasonName(s)), ch ? fw(HW.champIs, pgName(ch, sp)) : '', how, best].filter(Boolean).map(esc).join(SEP),
-tabs: keys.map(k => ({t: k === 0 ? pgWord(2) : k === 2 ? pgWord(1) : FB_W.scorers, k, on: k === tab, act: () => { v.tab = k; v.fseen = 0; MP.r = 0; mpRender(); }}))};
-const results = () => ((f && f.results) || []).map(g => archEv(g)).filter(Boolean).sort((a, b) => fbKick(a) - fbKick(b)), none = [{key: 't', games: [], none: f === undefined ? FB_W.loading : FB_W.noData}];
-if(tab === 4) return Object.assign(V, {groups: [{key: 's', games: top.map((t, i) => mpItem(plNm(t), honGoals(+t.goals), t.team ? () => mpGo({k: 'club', id: String(t.team)}) : null, t.team ? String(t.team) : '')), foot: HW.srcScorers}]});
-if(tab === 2){ const q = schLeague(v, id, s), r = q ? [] : results(); return Object.assign(V, q || (r.length ? schView(v, s, schRounds(r), 4) : {groups: none})); }
-if(gs.length) return Object.assign(V, pgGroups(v, schPhase(id, f.cup)));
-if(!rows.length) return Object.assign(V, {groups: none});
-const T = pgSplit(rows, results()), g = mptGroup({id, rows: T, past: 1, champ: ch && ch.id, champW: HW.champMark, view: v.tv});
-return Object.assign(V, {cls: 'tb', groups: [g], focus: g.focus}, mptWords(g, k => { v.tv = k; mpRender(); }));
+function pgPast(v,id,sp){
+const s=v.season,f=archWant('sports/'+ id +'/'+ s +'.json'),sc=honWant('scorers',id),ch=honChampList(id,sp).list.find(c=>String(c.s)===s)||(f&&f.champ),rows=pgRows(f),gs=schGroups(f&&f.cup),top=honTop(sc,s),known=honSeasons(sp).includes(s);
+const keys=(rows.length||gs.length||(f===undefined&&known)?[0]:[]).concat(known?[2]:[],top.length>1?[4]:[]),tab=keys.includes(v.tab)?v.tab:keys[0],how=honHow(f&&f.champ||ch||{}),best=pgScorer(sc,s);
+const V={sub:[fw(HW.season,honSeasonName(s)),ch?fw(HW.champIs,pgName(ch,sp)):'',how,best].filter(Boolean).map(esc).join(SEP),
+tabs:keys.map(k=>({t:k===0?pgWord(2):k===2?pgWord(1):FB_W.scorers,k,on:k===tab,act:()=>{v.tab=k;v.fseen=0;MP.r=0;mpRender();}}))};
+const results=()=>((f&&f.results)||[]).map(g=>archEv(g)).filter(Boolean).sort((a,b)=>fbKick(a)- fbKick(b)),none=[{key:'t',games:[],none:f===undefined?FB_W.loading:FB_W.noData}];
+if(tab===4)return Object.assign(V,{groups:[{key:'s',games:top.map((t,i)=>mpItem(plNm(t),honGoals(+t.goals),t.team?()=>mpGo({k:'club',id:String(t.team)}):null,t.team?String(t.team):'')),foot:HW.srcScorers}]});
+if(tab===2){const q=schLeague(v,id,s),r=q?[]:results();return Object.assign(V,q||(r.length?schView(v,s,schRounds(r),4):{groups:none}));}
+if(gs.length)return Object.assign(V,pgGroups(v,schPhase(id,f.cup)));
+if(!rows.length)return Object.assign(V,{groups:none});
+const T=pgSplit(rows,results()),g=mptGroup({id,rows:T,past:1,champ:ch&&ch.id,champW:HW.champMark,view:v.tv});
+return Object.assign(V,{cls:'tb',groups:[g],focus:g.focus},mptWords(g,k=>{v.tv=k;mpRender();}));
 }
-function pgSplit(rows, games){
-const by = {}, add = (t, k, a, b) => { const c = (by[t] = by[t] || {hm: [0, 0, 0, 0, 0, 0, 0], aw: [0, 0, 0, 0, 0, 0, 0]})[k]; c[0]++; c[a > b ? 1 : a === b ? 2 : 3]++; c[4] += a; c[5] += b; c[6] += a > b ? 3 : a === b ? 1 : 0; };
-games.filter(fbScored).forEach(ev => { const h = +ev.intHomeScore, a = +ev.intAwayScore; add(ev.idHomeTeam, 'hm', h, a); add(ev.idAwayTeam, 'aw', a, h); });
-return rows.every(x => { const c = by[x.id]; return c && c.hm[0] + c.aw[0] === +x.p; }) ? rows.map(x => Object.assign({}, x, by[x.id])) : rows;
+function pgSplit(rows,games){
+const by={},add=(t,k,a,b)=>{const c=(by[t]=by[t]||{hm:[0,0,0,0,0,0,0],aw:[0,0,0,0,0,0,0]})[k];c[0]++;c[a>b?1:a===b?2:3]++;c[4]+=a;c[5]+=b;c[6]+=a>b?3:a===b?1:0;};
+games.filter(fbScored).forEach(ev=>{const h=+ev.intHomeScore,a=+ev.intAwayScore;add(ev.idHomeTeam,'hm',h,a);add(ev.idAwayTeam,'aw',a,h);});
+return rows.every(x=>{const c=by[x.id];return c&&c.hm[0]+ c.aw[0]===+x.p;})?rows.map(x=>Object.assign({},x,by[x.id])):rows;
 }
 function pgClub(v){
-const id = String(v.id), j = archWant('teams/' + id + '.json'), name = teamNameOf(id, j), now = Date.now(), {coming, last} = mpClubGames(id, j, now), other = ev => String(ev.idHomeTeam) === id ? 'Away' : 'Home';
-const met = t => { const h = archWant('h2h/' + [id, t].sort((a, b) => a - b).join('-') + '.json'); return h === undefined ? undefined : !!(h && (h.meetings || []).length); };
-const opp = [coming[0], last[0]].concat(coming.slice(1, 4), last.slice(1, 4)).filter(Boolean).map(ev => String(ev['id' + other(ev) + 'Team'])).filter((t, i, a) => /^\d+$/.test(t) && a.indexOf(t) === i);
-const vs = String(v.vs || (v.tab === 4 ? opp.find(t => met(t) !== false) : '') || opp[0] || ''), wait = j === undefined ? FB_W.loading : FB_W.noData;
-const sch = schClub(v, id), titles = honClub(id, j), keys = [0, 1].concat(sch ? [] : [2], titles.length ? [3] : [], /^\d+$/.test(vs) ? [4] : []), tab = keys.includes(v.tab) ? v.tab : 0;
-const L = pgClubLeague(id, j), won = honLastTitle(id, j), btns = [mpClubBtn(id, j)], see = {t: fw(FB_W.see, teamNameOf(vs)), act: () => mpGo({k: 'club', id: vs, vs: id})};
-const V = {title: name, cr: mpCr(id, 1), tabs: keys.map(k => ({t: FB_W.cTabs.split('|')[k], k, on: k === tab, act: () => { v.tab = k; v.fseen = 0; MP.r = 0; mpRender(); }})),
-sub: [L ? fw(FB_W.inLg, pgPlace(L.i + 1), lgName(L.lg)) : '', won ? fw(FB_W.lastTitle, lgName(won.lg), ar(won.s)) : ''].filter(Boolean).map(esc).join(SEP)};
-if(tab === 1) return Object.assign(V, sch ? pgMonth(v, id, sch, now) : {groups: [{key: 'n', games: coming, how: 3, none: wait}]});
-if(tab === 2) return Object.assign(V, {groups: [{key: 'last', games: last, how: 3, none: wait}]});
-if(tab === 3) return Object.assign(V, {groups: titles});
-if(tab === 4){
-const h = archWant('h2h/' + [id, vs].sort((a, b) => a - b).join('-') + '.json'), ms = ((h && h.meetings) || []).map(g => archEv(g)).filter(Boolean), r = h2hAll(id, vs);
-return Object.assign(V, {btns: [see], groups: [{key: 'h2h', name: fw(FB_W.h2h, teamNameOf(vs)), html: r ? `<div class="pg-v">${pgNums(r, name, teamNameOf(vs))}</div>` : '', games: ms, how: 2, none: h === undefined ? FB_W.loading : FB_W.noData}]});
+const id=String(v.id),j=archWant('teams/'+ id +'.json'),name=teamNameOf(id,j),now=Date.now(),{coming,last}=mpClubGames(id,j,now),other=ev=>String(ev.idHomeTeam)===id?'Away':'Home';
+const met=t=>{const h=archWant('h2h/'+[id,t].sort((a,b)=>a - b).join('-')+'.json');return h===undefined?undefined:!!(h&&(h.meetings||[]).length);};
+const opp=[coming[0],last[0]].concat(coming.slice(1,4),last.slice(1,4)).filter(Boolean).map(ev=>String(ev['id'+ other(ev)+'Team'])).filter((t,i,a)=>/^\d+$/.test(t)&&a.indexOf(t)===i);
+const vs=String(v.vs||(v.tab===4?opp.find(t=>met(t)!==false):'')||opp[0]||''),wait=j===undefined?FB_W.loading:FB_W.noData;
+const sch=schClub(v,id),titles=honClub(id,j),keys=[0,1].concat(sch?[]:[2],titles.length?[3]:[],/^\d+$/.test(vs)?[4]:[]),tab=keys.includes(v.tab)?v.tab:0;
+const L=pgClubLeague(id,j),won=honLastTitle(id,j),btns=[mpClubBtn(id,j)],see={t:fw(FB_W.see,teamNameOf(vs)),act:()=>mpGo({k:'club',id:vs,vs:id})};
+const V={title:name,cr:mpCr(id,1),tabs:keys.map(k=>({t:FB_W.cTabs.split('|')[k],k,on:k===tab,act:()=>{v.tab=k;v.fseen=0;MP.r=0;mpRender();}})),
+sub:[L?fw(FB_W.inLg,pgPlace(L.i + 1),lgName(L.lg)):'',won?fw(FB_W.lastTitle,lgName(won.lg),ar(won.s)):''].filter(Boolean).map(esc).join(SEP)};
+if(tab===1)return Object.assign(V,sch?pgMonth(v,id,sch,now):{groups:[{key:'n',games:coming,how:3,none:wait}]});
+if(tab===2)return Object.assign(V,{groups:[{key:'last',games:last,how:3,none:wait}]});
+if(tab===3)return Object.assign(V,{groups:titles});
+if(tab===4){
+const h=archWant('h2h/'+[id,vs].sort((a,b)=>a - b).join('-')+'.json'),ms=((h&&h.meetings)||[]).map(g=>archEv(g)).filter(Boolean),r=h2hAll(id,vs);
+return Object.assign(V,{btns:[see],groups:[{key:'h2h',name:fw(FB_W.h2h,teamNameOf(vs)),html:r?`<div class="pg-v">${pgNums(r,name,teamNameOf(vs))}</div>`:'',games:ms,how:2,none:h===undefined?FB_W.loading:FB_W.noData}]});
 }
-if(v.vs) btns.push(see);
-const nx = coming[0], five = last.slice(0, 5), rows = [], n = L && L.rows[L.i], num = n ? [[+n.pts, pgNum(0, n.pts)], [+n.w, fw(HW.winsW.split('|')[n.w > 1 && n.w < 11 ? 1 : 0], ar(+n.p || 0))], [+n.gf, pgNum(2, n.gf)], [+n.ga, pgNum(4, n.ga)]] : [];
-if(nx) rows.push(nx);
-num.forEach(() => rows.push(pgAct(() => mpGo({k: 'league', id: L.lg, tab: 0}))));
+if(v.vs)btns.push(see);
+const nx=coming[0],five=last.slice(0,5),rows=[],n=L&&L.rows[L.i],num=n?[[+n.pts,pgNum(0,n.pts)],[+n.w,fw(HW.winsW.split('|')[n.w>1&&n.w<11?1:0],ar(+n.p||0))],[+n.gf,pgNum(2,n.gf)],[+n.ga,pgNum(4,n.ga)]]:[];
+if(nx)rows.push(nx);
+num.forEach(()=>rows.push(pgAct(()=>mpGo({k:'league',id:L.lg,tab:0}))));
 rows.push(...five);
-if(!rows.length) return Object.assign(V, {btns, groups: [{key: 'n', games: [], none: wait}]});
-return Object.assign(V, {cls: 'pgc', btns, rows, draw: () => {
-let i = 0;
-const next = ev => { const s = other(ev), k = fbKick(ev), live = fbLive(ev, now), t = fbNm(ev, s);
-return `<div class="pg-x${mpSel(i)}" data-r="${i++}"><div><div>${live ? mpLive(ev, now) : esc(fw(HW.nextIn, mpLeft(k)))}</div><b class="mpk">${live && fbScored(ev) ? pgScore(ev) : timeTbd(ev) ? esc(mpDW(fbDayOf(k))) : mpClk(k)}</b>`
-+ `<div>${esc(mpDM(k) + SEP + (s === 'Away' ? FB_W.tHome : FB_W.tAway))}</div></div><div class="o">${mpCr(String(ev['id' + s + 'Team']), 1)}${esc(nbName(t))}</div></div>`; };
-const top = (nx ? next(nx) : '') + num.map(([x, w]) => `<div class="pg-u${mpSel(i)}" data-r="${i++}"><b>${ar(x || 0)}</b>${esc(w)}</div>`).join('');
-const gap = five.some(ev => mpCr(String(ev['id' + other(ev) + 'Team']))) ? '<span class="cr"></span>' : '', one = ev => { const s = other(ev), a = +ev['int' + (s === 'Away' ? 'Home' : 'Away') + 'Score'], b = +ev['int' + s + 'Score'];
-return `<div class="${mpSel(i)}" data-r="${i++}">${mpCr(String(ev['id' + s + 'Team']), 1) || gap}<span>${esc(nbName(fbNm(ev, s)))}</span><b>${ar(a)} - ${ar(b)}</b><span class="mpr ${a > b ? 'w' : a < b ? 'l' : 'd'}">${pgWdl(a > b ? 'w' : a < b ? 'l' : 'd')}</span></div>`; };
-return `<div class="pg-c">${top ? `<div class="pg-n">${top}</div>` : ''}${five.length ? `<h2>${five.length === 5 ? FB_W.last5 : FB_W.last}</h2><div class="pg-5">${five.map(one).join('')}</div>` : ''}</div>`;
+if(!rows.length)return Object.assign(V,{btns,groups:[{key:'n',games:[],none:wait}]});
+return Object.assign(V,{cls:'pgc',btns,rows,draw:()=>{
+let i=0;
+const next=ev=>{const s=other(ev),k=fbKick(ev),live=fbLive(ev,now),t=fbNm(ev,s);
+return`<div class="pg-x${mpSel(i)}" data-r="${i++}"><div><div>${live?mpLive(ev,now):esc(fw(HW.nextIn,mpLeft(k)))}</div><b class="mpk">${live&&fbScored(ev)?pgScore(ev):timeTbd(ev)?esc(mpDW(fbDayOf(k))):mpClk(k)}</b>`
++`<div>${esc(mpDM(k)+ SEP +(s==='Away'?FB_W.tHome:FB_W.tAway))}</div></div><div class="o">${mpCr(String(ev['id'+ s +'Team']),1)}${esc(nbName(t))}</div></div>`;};
+const top=(nx?next(nx):'')+ num.map(([x,w])=>`<div class="pg-u${mpSel(i)}" data-r="${i++}"><b>${ar(x||0)}</b>${esc(w)}</div>`).join('');
+const gap=five.some(ev=>mpCr(String(ev['id'+ other(ev)+'Team'])))?'<span class="cr"></span>':'',one=ev=>{const s=other(ev),a=+ev['int'+(s==='Away'?'Home':'Away')+'Score'],b=+ev['int'+ s +'Score'];
+return`<div class="${mpSel(i)}" data-r="${i++}">${mpCr(String(ev['id'+ s +'Team']),1)||gap}<span>${esc(nbName(fbNm(ev,s)))}</span><b>${ar(a)} - ${ar(b)}</b><span class="mpr ${a>b?'w':a<b?'l':'d'}">${pgWdl(a>b?'w':a<b?'l':'d')}</span></div>`;};
+return`<div class="pg-c">${top?`<div class="pg-n">${top}</div>`:''}${five.length?`<h2>${five.length===5?FB_W.last5:FB_W.last}</h2><div class="pg-5">${five.map(one).join('')}</div>`:''}</div>`;
 }});
 }
-function pgClubLeague(id, j){
-let best = null;
-clubLgs(id, j).forEach(lg => {
-const rows = pgRows(archWant('sports/' + lg + '.json')), i = rows.findIndex(x => String(x.id) === id);
-if(i >= 0 && (!best || +rows[i].p > +best.rows[best.i].p)) best = {lg, rows, i};
+function pgClubLeague(id,j){
+let best=null;
+clubLgs(id,j).forEach(lg=>{
+const rows=pgRows(archWant('sports/'+ lg +'.json')),i=rows.findIndex(x=>String(x.id)===id);
+if(i>=0&&(!best||+rows[i].p>+best.rows[best.i].p))best={lg,rows,i};
 });
 return best;
 }
-function pgMonth(v, id, q, now){
-if(!q.part) return q;
-const games = q.part.games;
-return Object.assign(q, {cls: '', groups: null, rows: games, line: 1, draw: () => {
-const lo = v.lo = Math.max(0, Math.min(games.length - 5, Math.max(MP.r - 4, Math.min(MP.r, v.lo || 0))));
-return `<div class="pg-k">${games.slice(lo, lo + 5).map((ev, k) => {
-const i = lo + k, home = String(ev.idHomeTeam) === id, s = home ? 'Away' : 'Home', ms = fbKick(ev), n = nbName(fbNm(ev, s)), sc = (fbDone(ev, now) || fbLive(ev, now)) && fbScored(ev), a = +ev['int' + (home ? 'Home' : 'Away') + 'Score'], b = +ev['int' + s + 'Score'], w = a > b ? 'w' : a < b ? 'l' : 'd';
-const gap = games.some(ev => mpCr(String(ev.idHomeTeam) === id ? ev.idAwayTeam : ev.idHomeTeam)) ? '<span class="cr"></span>' : '';
-return `<div class="${mpSel(i)}" data-r="${i}"><div class="d"><b>${ar(+fbDayOf(ms).slice(8))}</b>${esc(FMT_WEEKDAY.format(new Date(ms)))}</div>${mpCr(String(ev['id' + s + 'Team']), 1) || gap}<strong class="${pgLn(n)}">${esc(n)}</strong><div>${home ? FB_W.tHome : FB_W.tAway}</div>`
-+ `<div class="t mpk">${sc ? ar(a) + ' - ' + ar(b) : timeTbd(ev) ? `<small>${FB_W.tbd}</small>` : mpState(ev, now)}</div>${fbLive(ev, now) && sc ? `<div>${mpLive(ev, now)}</div>` : sc ? `<div class="mpr ${w}">${pgWdl(w)}</div>` : ''}<div class="l">${fbRoundHtml(ev).replace(' <small class="rd">', '<br><small>')}</div></div>`;
-}).join('')}</div>${games.length > 5 ? `<div class="pg-w">${esc(fw(HW.nth, ar(MP.r + 1), ar(games.length)))}</div>` : ''}`;
+function pgMonth(v,id,q,now){
+if(!q.part)return q;
+const games=q.part.games;
+return Object.assign(q,{cls:'',groups:null,rows:games,line:1,draw:()=>{
+const lo=v.lo=Math.max(0,Math.min(games.length - 5,Math.max(MP.r - 4,Math.min(MP.r,v.lo||0))));
+return`<div class="pg-k">${games.slice(lo,lo + 5).map((ev,k)=>{
+const i=lo + k,home=String(ev.idHomeTeam)===id,s=home?'Away':'Home',ms=fbKick(ev),n=nbName(fbNm(ev,s)),sc=(fbDone(ev,now)||fbLive(ev,now))&&fbScored(ev),a=+ev['int'+(home?'Home':'Away')+'Score'],b=+ev['int'+ s +'Score'],w=a>b?'w':a<b?'l':'d';
+const gap=games.some(ev=>mpCr(String(ev.idHomeTeam)===id?ev.idAwayTeam:ev.idHomeTeam))?'<span class="cr"></span>':'';
+return`<div class="${mpSel(i)}" data-r="${i}"><div class="d"><b>${ar(+fbDayOf(ms).slice(8))}</b>${esc(FMT_WEEKDAY.format(new Date(ms)))}</div>${mpCr(String(ev['id'+ s +'Team']),1)||gap}<strong class="${pgLn(n)}">${esc(n)}</strong><div>${home?FB_W.tHome:FB_W.tAway}</div>`
++`<div class="t mpk">${sc?ar(a)+' - '+ ar(b):timeTbd(ev)?`<small>${FB_W.tbd}</small>`:mpState(ev,now)}</div>${fbLive(ev,now)&&sc?`<div>${mpLive(ev,now)}</div>`:sc?`<div class="mpr ${w}">${pgWdl(w)}</div>`:''}<div class="l">${fbRoundHtml(ev).replace(' <small class="rd">','<br><small>')}</div></div>`;
+}).join('')}</div>${games.length>5?`<div class="pg-w">${esc(fw(HW.nth,ar(MP.r + 1),ar(games.length)))}</div>`:''}`;
 }});
 }
-function honClub(id, j){
-const out = [], best = [];
-clubLgs(id, j).forEach(lg => {
-const sp = archWant('sports/' + lg + '.json'), {list, file} = honChampList(lg, sp), won = list.filter(c => String(c.id || '') === id), sc = honWant('scorers', lg), has = honSeasons(sp);
-const n = file && file.complete && file.titles && +file.titles[id];
-if(won.length) out.push({key: 'hon' + lg, cls: 'pg-y', nameHtml: esc(lgName(lg)) + ` <small>${esc(n > 0 && file.first ? fw(HW.titlesLast, honTitles(n), ar(+String(file.first).slice(0, 4)), honSeasonName(won[0].s)) : fw(HW.lastTitle, honSeasonName(won[0].s)))}</small>`,
-games: won.map(c => mpItem(honSeasonName(c.s), honHow(c), pgChampAct(lg, has.includes(String(c.s)) ? c : {}, has))), foot: won.some(c => /wikipedia/.test(String(c.src || ''))) ? HW.srcChampsWp : HW.srcChamps});
-Object.keys((sc && sc.seasons) || {}).filter(honOk).sort().reverse().forEach(x => { const t = honTop(sc, x); if(t.length === 1 && String(t[0].team || '') === id) best.push(mpItem(plNm(t[0]), [honSeasonName(x), honGoals(+t[0].goals), lgName(lg)].join(SEP), () => mpGo({k: 'league', id: lg, season: x, tab: 4}))); });
+function honClub(id,j){
+const out=[],best=[];
+clubLgs(id,j).forEach(lg=>{
+const sp=archWant('sports/'+ lg +'.json'),{list,file}=honChampList(lg,sp),won=list.filter(c=>String(c.id||'')===id),sc=honWant('scorers',lg),has=honSeasons(sp);
+const n=file&&file.complete&&file.titles&&+file.titles[id];
+if(won.length)out.push({key:'hon'+ lg,cls:'pg-y',nameHtml:esc(lgName(lg))+` <small>${esc(n>0&&file.first?fw(HW.titlesLast,honTitles(n),ar(+String(file.first).slice(0,4)),honSeasonName(won[0].s)):fw(HW.lastTitle,honSeasonName(won[0].s)))}</small>`,
+games:won.map(c=>mpItem(honSeasonName(c.s),honHow(c),pgChampAct(lg,has.includes(String(c.s))?c:{},has))),foot:won.some(c=>/wikipedia/.test(String(c.src||'')))?HW.srcChampsWp:HW.srcChamps});
+Object.keys((sc&&sc.seasons)||{}).filter(honOk).sort().reverse().forEach(x=>{const t=honTop(sc,x);if(t.length===1&&String(t[0].team||'')===id)best.push(mpItem(plNm(t[0]),[honSeasonName(x),honGoals(+t[0].goals),lgName(lg)].join(SEP),()=>mpGo({k:'league',id:lg,season:x,tab:4})));});
 });
-return out.concat(best.length ? [{key: 'top', name: FB_W.scorers, games: best, foot: HW.srcScorers}] : []);
+return out.concat(best.length?[{key:'top',name:FB_W.scorers,games:best,foot:HW.srcScorers}]:[]);
 }
-const pgNums = (r, a, b) => [[r.a, fw(HW.wonBy, a)], [r.d, pgWdl('d')], [r.b, fw(HW.wonBy, b)]].map(([n, t]) => `<div class="n"><b>${ar(n)}</b>${esc(t)}</div>`).join('');
-function pgGame(ev, now){
-const h = String(ev.idHomeTeam), a = String(ev.idAwayTeam), over = pgOver(ev, now), r = h2hAll(h, a), out = {goals: over ? pgGoalHtml(ev) : '', low: ''};
-if(!r) return out;
-const j = archWant('h2h/' + [h, a].sort((x, y) => x - y).join('-') + '.json'), ms = j.meetings.map(g => archEv(g)).filter(g => g && fbScored(g) && g.idEvent !== String(ev.idEvent)).slice(0, over ? 4 : 3);
-const list = ms.map(g => `<p><i>${esc(FMT_DM.format(new Date(fbKick(g))) + ' ' + ar(+fbDayOf(fbKick(g)).slice(0, 4)))}</i><span>${esc(nbName(fbNm(g, 'Home')))}</span><b>${pgScore(g)}</b><span>${esc(nbName(fbNm(g, 'Away')))}</span></p>`).join('');
-const head = `<h2>${HW.meets} <small>${esc(fw(HW.meetsN, qty(r.n, UNIT.game)))}</small></h2>`, nums = sm => `<div class="nn${sm}">${pgNums(r, fbNm(ev, 'Home'), fbNm(ev, 'Away'))}</div>`;
-out.low = over ? `<div class="pg-l">${head}${nums('')}</div>` + (list ? `<div class="pg-l"><h2>${HW.lastMeets}</h2>${list}</div>` : '') : `<div class="pg-l">${head}${nums(' sm')}${list}</div>`;
+const pgNums=(r,a,b)=>[[r.a,fw(HW.wonBy,a)],[r.d,pgWdl('d')],[r.b,fw(HW.wonBy,b)]].map(([n,t])=>`<div class="n"><b>${ar(n)}</b>${esc(t)}</div>`).join('');
+function pgGame(ev,now){
+const h=String(ev.idHomeTeam),a=String(ev.idAwayTeam),over=pgOver(ev,now),r=h2hAll(h,a),out={goals:over?pgGoalHtml(ev):'',low:''};
+if(!r)return out;
+const j=archWant('h2h/'+[h,a].sort((x,y)=>x - y).join('-')+'.json'),ms=j.meetings.map(g=>archEv(g)).filter(g=>g&&fbScored(g)&&g.idEvent!==String(ev.idEvent)).slice(0,over?4:3);
+const list=ms.map(g=>`<p><i>${esc(FMT_DM.format(new Date(fbKick(g)))+' '+ ar(+fbDayOf(fbKick(g)).slice(0,4)))}</i><span>${esc(nbName(fbNm(g,'Home')))}</span><b>${pgScore(g)}</b><span>${esc(nbName(fbNm(g,'Away')))}</span></p>`).join('');
+const head=`<h2>${HW.meets} <small>${esc(fw(HW.meetsN,qty(r.n,UNIT.game)))}</small></h2>`,nums=sm=>`<div class="nn${sm}">${pgNums(r,fbNm(ev,'Home'),fbNm(ev,'Away'))}</div>`;
+out.low=over?`<div class="pg-l">${head}${nums('')}</div>`+(list?`<div class="pg-l"><h2>${HW.lastMeets}</h2>${list}</div>`:''):`<div class="pg-l">${head}${nums(' sm')}${list}</div>`;
 return out;
 }
-const spWithCrest = r => { const c = spCrestOf(r.id); return c ? Object.assign(r, {crest: c}) : r; };
+const spWithCrest=r=>{const c=spCrestOf(r.id);return c?Object.assign(r,{crest:c}):r;};
 function spTops(n){
-n = Math.max(1, Math.min(+n || 3, 10));
-let ready = true;
-const ids = [...new Set(CONFIG.leagues.map(x => catId(x) || (LEAGUE_DATA[x] && ((LEAGUE_DATA[x].events || []).find(e => e && e.idLeague) || {}).idLeague)).filter(Boolean).map(String))];
-const leagues = [];
-ids.forEach(id => {
-const sp = archWant('sports/' + id + '.json');
-if(sp === undefined){ ready = false; return; }
-const own = sp && !sp.cup && Array.isArray(sp.table) ? sp.table.filter(r => r && /^\d+$/.test(String(r.id)) && +r.p > 0) : [];
+n=Math.max(1,Math.min(+n||3,10));
+let ready=true;
+const ids=[...new Set(CONFIG.leagues.map(x=>catId(x)||(LEAGUE_DATA[x]&&((LEAGUE_DATA[x].events||[]).find(e=>e&&e.idLeague)||{}).idLeague)).filter(Boolean).map(String))];
+const leagues=[];
+ids.forEach(id=>{
+const sp=archWant('sports/'+ id +'.json');
+if(sp===undefined){ready=false;return;}
+const own=sp&&!sp.cup&&Array.isArray(sp.table)?sp.table.filter(r=>r&&/^\d+$/.test(String(r.id))&&+r.p>0):[];
 if(own.length){
-const last = ((sp.last || []).map(g => g && g.t).filter(Boolean).sort().pop()) || sp.updated || '';
-leagues.push({id, name: lgName(id), season: String(sp.season || ''), round: Math.max(...own.map(r => +r.p || 0)), asOf: last, src: 'archive',
-rows: own.slice(0, n).map((r, i) => spWithCrest({rank: i + 1, id: String(r.id), name: clubNm(r.ar, r.n, String(r.id)), pts: +r.pts || 0, p: +r.p || 0}))});
+const last=((sp.last||[]).map(g=>g&&g.t).filter(Boolean).sort().pop())||sp.updated||'';
+leagues.push({id,name:lgName(id),season:String(sp.season||''),round:Math.max(...own.map(r=>+r.p||0)),asOf:last,src:'archive',
+rows:own.slice(0,n).map((r,i)=>spWithCrest({rank:i + 1,id:String(r.id),name:clubNm(r.ar,r.n,String(r.id)),pts:+r.pts||0,p:+r.p||0}))});
 return;
 }
-if(sp && sp.cup) return;
-const g = fbGames().find(ev => String(ev.idLeague) === id && ev.strSeason), u = g ? tableUrl(id, String(g.strSeason)) : '';
-const t = u ? archWant(u) : null;
-if(t === undefined){ ready = false; return; }
-const rows = ((t && Array.isArray(t.table) && t.table) || []).filter(x => x && /^\d+$/.test(String(x.idTeam)) && +x.intRank > 0 && +x.intPlayed > 0)
-.sort((a, b) => +a.intRank - +b.intRank);
-if(rows.length) leagues.push({id, name: lgName(id), season: String(g.strSeason), round: Math.max(...rows.map(x => +x.intPlayed || 0)), asOf: String(rows[0].dateUpdated || ''),
-src: 'thesportsdb', rows: rows.slice(0, n).map(x => spWithCrest({rank: +x.intRank, id: String(x.idTeam), name: teamAr(x.strTeam, String(x.idTeam)), pts: +x.intPoints || 0, p: +x.intPlayed || 0}))});
+if(sp&&sp.cup)return;
+const g=fbGames().find(ev=>String(ev.idLeague)===id&&ev.strSeason),u=g?tableUrl(id,String(g.strSeason)):'';
+const t=u?archWant(u):null;
+if(t===undefined){ready=false;return;}
+const rows=((t&&Array.isArray(t.table)&&t.table)||[]).filter(x=>x&&/^\d+$/.test(String(x.idTeam))&&+x.intRank>0&&+x.intPlayed>0)
+.sort((a,b)=>+a.intRank - +b.intRank);
+if(rows.length)leagues.push({id,name:lgName(id),season:String(g.strSeason),round:Math.max(...rows.map(x=>+x.intPlayed||0)),asOf:String(rows[0].dateUpdated||''),
+src:'thesportsdb',rows:rows.slice(0,n).map(x=>spWithCrest({rank:+x.intRank,id:String(x.idTeam),name:teamAr(x.strTeam,String(x.idTeam)),pts:+x.intPoints||0,p:+x.intPlayed||0}))});
 });
-return {ready, leagues};
+return{ready,leagues};
 }
-(() => {
-const st = document.createElement('style');
-st.textContent = `
+(()=>{
+const st=document.createElement('style');
+st.textContent=`
 /* ---- «الملعب» (#sport=1): the approved picture (26 Dec): the team's game large, what is live and the table beside it; 1080p lengths × --u, --b the TV's letters, --c the same for what is large already */
 #fs{position:fixed;top:0;right:0;bottom:0;left:0;color:var(--fi);font-weight:400;--b:1;--c:1;--fi:#FBF7EF;--fs:rgba(251,247,239,.78);--sc:rgba(30,29,33,.9);--sg:rgba(12,10,14,.12);--st:rgba(12,10,14,.42);--sm:rgba(251,247,239,.13)}
 html.fb-light #fs{--fi:#14161A;--fs:#3A3E46;--sc:rgba(247,246,244,.92);--sg:rgba(244,243,241,.12);--st:rgba(244,243,241,.42);--sm:rgba(20,22,26,.1)}
@@ -914,286 +914,286 @@ html[dir=ltr] #fs-mt .srcl{left:auto;right:calc(var(--u)*30)}
 .fsw i{font-style:normal;color:var(--fs)}
 .fsw.me{background:var(--sm);font-weight:500}.fsw.me i{color:inherit}
 `;
-st.textContent += '#fs-lv-in.in{animation:fslv .3s ease-out}@keyframes fslv{from{opacity:0}to{opacity:1}}#fs-lv .dots{bottom:calc(var(--u)*20)}.fsn{padding:calc(var(--u)*24) calc(var(--u)*14);text-align:center;color:var(--fs)}';
+st.textContent +='#fs-lv-in.in{animation:fslv .3s ease-out}@keyframes fslv{from{opacity:0}to{opacity:1}}#fs-lv .dots{bottom:calc(var(--u)*20)}.fsn{padding:calc(var(--u)*24) calc(var(--u)*14);text-align:center;color:var(--fs)}';
 oldStyle(st);
 document.head.appendChild(st);
 })();
-const FS_W = {
-mine:'Your team’s match', nat:'The national team’s match', big:'Today’s biggest match', next:'Next match', now:'now', tonight:'Tonight', starts:'Starts in', soon:'Starting now', hm:'hours and minutes', min:'min', mins:'minutes',
-day:'days', day1:'1 day', day2:'2 days', days:'days', live:'Live now', result:'Score', wait:'Waiting for the result', table:document.documentElement.lang === 'en' ? 'Table' : 'Leaderboard', rest:'Later today', yours:'Your teams',
-noMine:'No match soon for your team', noAny:'No matches soon', last:'Last result: %s', pick:'Choose your team', rank:'%s, place %s, %s',
+const FS_W={
+mine:'Your team’s match',nat:'The national team’s match',big:'Today’s biggest match',next:'Next match',now:'now',tonight:'Tonight',starts:'Starts in',soon:'Starting now',hm:'hours and minutes',min:'min',mins:'minutes',
+day:'days',day1:'1 day',day2:'2 days',days:'days',live:'Live now',result:'Score',wait:'Waiting for the result',table:document.documentElement.lang==='en'?'Table':'Leaderboard',rest:'Later today',yours:'Your teams',
+noMine:'No match soon for your team',noAny:'No matches soon',last:'Last result: %s',pick:'Choose your team',rank:'%s, place %s, %s',
 };
-const fsGame = ev => [ev.idHomeTeam, ev.idAwayTeam].map(String);
-const fsTeamAt = ev => Math.min(...fsGame(ev).map(x => CONFIG.teamIds.indexOf(x)).map(i => i < 0 ? 99 : i));
-const fsRank = ev => fsGame(ev).reduce((n, id) => { const i = FS.tab ? FS.tab.rows.findIndex(r => r.id === id) : -1; return n + (i < 0 ? 50 : i); }, 0);
-const fsTurn = (a, b) => fbKick(a) - fbKick(b);
+const fsGame=ev=>[ev.idHomeTeam,ev.idAwayTeam].map(String);
+const fsTeamAt=ev=>Math.min(...fsGame(ev).map(x=>CONFIG.teamIds.indexOf(x)).map(i=>i<0?99:i));
+const fsRank=ev=>fsGame(ev).reduce((n,id)=>{const i=FS.tab?FS.tab.rows.findIndex(r=>r.id===id):-1;return n +(i<0?50:i);},0);
+const fsTurn=(a,b)=>fbKick(a)- fbKick(b);
 function fsPick(now){
-const all = fbGames(), ahead = ev => !fbDone(ev, now) && (fbKick(ev) > now || timeTbd(ev)), mine = all.filter(fbMine);
+const all=fbGames(),ahead=ev=>!fbDone(ev,now)&&(fbKick(ev)>now||timeTbd(ev)),mine=all.filter(fbMine);
 if(CONFIG.teamIds.length){
-const live = mine.filter(ev => fbLive(ev, now)).sort((a, b) => fsTeamAt(a) - fsTeamAt(b) || fsTurn(a, b))[0], next = mine.filter(ahead).sort(fsTurn)[0];
-const done = CONFIG.fbHide ? null : mine.filter(ev => fbDone(ev, now) && fbKick(ev) <= now && now - fbKick(ev) < 6 * 3600000).sort(fsTurn).pop();
-const ev = live || (done && !(next && fbKick(next) - now < 3 * 3600000) ? done : next);
-return ev ? {ev, mine: true} : {mine: true, last: mine.filter(e => fbDone(e, now) && fbScored(e) && fbKick(e) <= now && now - fbKick(e) < 30 * DAY_MS).sort(fsTurn).pop()};
+const live=mine.filter(ev=>fbLive(ev,now)).sort((a,b)=>fsTeamAt(a)- fsTeamAt(b)||fsTurn(a,b))[0],next=mine.filter(ahead).sort(fsTurn)[0];
+const done=CONFIG.fbHide?null:mine.filter(ev=>fbDone(ev,now)&&fbKick(ev)<=now&&now - fbKick(ev)<6*3600000).sort(fsTurn).pop();
+const ev=live||(done&&!(next&&fbKick(next)- now<3*3600000)?done:next);
+return ev?{ev,mine:true}:{mine:true,last:mine.filter(e=>fbDone(e,now)&&fbScored(e)&&fbKick(e)<=now&&now - fbKick(e)<30*DAY_MS).sort(fsTurn).pop()};
 }
-const open = all.filter(ev => fbLive(ev, now) || ahead(ev)).sort(fsTurn), day = open.length && fbDayOf(fbKick(open[0]));
-return {ev: open.filter(ev => fbDayOf(fbKick(ev)) === day).sort((a, b) => fsRank(a) - fsRank(b) || fsTurn(a, b))[0] || null};
+const open=all.filter(ev=>fbLive(ev,now)||ahead(ev)).sort(fsTurn),day=open.length&&fbDayOf(fbKick(open[0]));
+return{ev:open.filter(ev=>fbDayOf(fbKick(ev))===day).sort((a,b)=>fsRank(a)- fsRank(b)||fsTurn(a,b))[0]||null};
 }
-function fsLeft(ev, now){
-const m = Math.ceil((fbKick(ev) - now) / 60000), few = n => n > 2 && n < 11;
-if(timeTbd(ev)) return ['', FB_W.vs, FB_W.tbd];
-if(m < 1) return ['', FB_W.vs, FS_W.soon];
-if(m < 60) return [FS_W.starts, ar(m), m > 1 ? FS_W.mins : FS_W.min];
-if(m < 1440) return [FS_W.starts, ar(Math.floor(m / 60)) + ':' + ar(pad(m % 60)), FS_W.hm];
-const d = Math.round((Date.parse(fbDayOf(fbKick(ev))) - Date.parse(cityToday(now))) / DAY_MS);
-return d < 3 ? [FS_W.starts, d < 2 ? FS_W.day1 : FS_W.day2, '', 'w'] : [FS_W.starts, ar(d), few(d) ? FS_W.days : FS_W.day];
+function fsLeft(ev,now){
+const m=Math.ceil((fbKick(ev)- now)/ 60000),few=n=>n>2&&n<11;
+if(timeTbd(ev))return['',FB_W.vs,FB_W.tbd];
+if(m<1)return['',FB_W.vs,FS_W.soon];
+if(m<60)return[FS_W.starts,ar(m),m>1?FS_W.mins:FS_W.min];
+if(m<1440)return[FS_W.starts,ar(Math.floor(m / 60))+':'+ ar(pad(m%60)),FS_W.hm];
+const d=Math.round((Date.parse(fbDayOf(fbKick(ev)))- Date.parse(cityToday(now)))/ DAY_MS);
+return d<3?[FS_W.starts,d<2?FS_W.day1:FS_W.day2,'','w']:[FS_W.starts,ar(d),few(d)?FS_W.days:FS_W.day];
 }
-const fsScore = ev => `<span>${ar(+ev.intHomeScore)}</span><i>-</i><span>${ar(+ev.intAwayScore)}</span>`;
-function fsWhen(ev, now){
-const k = fbKick(ev), day = fbDayOf(k), t = cityToday(now), hour = +hmParts(new Date(k)).hour % 24;
-const word = day === t ? (hour >= 18 ? FS_W.tonight : FB_W.tday) : day === fbDayAdd(t, 1) ? FB_W.bukra : k - now < 6 * DAY_MS ? fbDayWord(day) : mpDM(k);
-return word + (timeTbd(ev) ? '' : ' ' + fbClock(k));
+const fsScore=ev=>`<span>${ar(+ev.intHomeScore)}</span><i>-</i><span>${ar(+ev.intAwayScore)}</span>`;
+function fsWhen(ev,now){
+const k=fbKick(ev),day=fbDayOf(k),t=cityToday(now),hour=+hmParts(new Date(k)).hour%24;
+const word=day===t?(hour>=18?FS_W.tonight:FB_W.tday):day===fbDayAdd(t,1)?FB_W.bukra:k - now<6*DAY_MS?fbDayWord(day):mpDM(k);
+return word +(timeTbd(ev)?'':' '+ fbClock(k));
 }
-const fsCrests = ev => { const a = crestImg(ev, 'Home'), b = crestImg(ev, 'Away'); return a && b ? [a, b] : ['', '']; };
-function fsMain(P, now){
-const ev = P.ev, pick = CONFIG.teamIds.length ? '' : `<div id="fs-pk">${FS_W.pick}</div>`;
+const fsCrests=ev=>{const a=crestImg(ev,'Home'),b=crestImg(ev,'Away');return a&&b?[a,b]:['',''];};
+function fsMain(P,now){
+const ev=P.ev,pick=CONFIG.teamIds.length?'':`<div id="fs-pk">${FS_W.pick}</div>`;
 if(!ev){
-const id = CONFIG.teamIds[0], l = P.last, line = !MATCHES_LOADED && !l ? matchesEmptyText() : P.mine ? FS_W.noMine : FS_W.noAny;
-const was = l ? fw(FS_W.last, `${fbNm(l, 'Home')} ${ar(+l.intHomeScore)} - ${ar(+l.intAwayScore)} ${fbNm(l, 'Away')}`) : '';
-FS.say.mt = [line, was].filter(Boolean).join(SEP);
-return `<div class="fsq">${id && CRESTS_ON && crestSrc(id) ? `<img class="cr" data-t="${esc(id)}" data-b="1" alt="">` : ''}<div>${esc(line)}</div>${was ? `<small>${esc(was)}</small>` : ''}</div>${pick}`;
+const id=CONFIG.teamIds[0],l=P.last,line=!MATCHES_LOADED&&!l?matchesEmptyText():P.mine?FS_W.noMine:FS_W.noAny;
+const was=l?fw(FS_W.last,`${fbNm(l,'Home')} ${ar(+l.intHomeScore)} - ${ar(+l.intAwayScore)} ${fbNm(l,'Away')}`):'';
+FS.say.mt=[line,was].filter(Boolean).join(SEP);
+return`<div class="fsq">${id&&CRESTS_ON&&crestSrc(id)?`<img class="cr" data-t="${esc(id)}" data-b="1" alt="">`:''}<div>${esc(line)}</div>${was?`<small>${esc(was)}</small>`:''}</div>${pick}`;
 }
-const live = fbLive(ev, now), done = !live && fbDone(ev, now), today = fbDayOf(fbKick(ev)) === cityToday(now), cr = fsCrests(ev), L = fsLeft(ev, now);
-const who = P.mine ? (fsGame(ev).includes('136137') && CONFIG.teamIds.includes('136137') ? FS_W.nat : FS_W.mine) : today ? FS_W.big : FS_W.next;
-const title = live ? who + ' ' + FS_W.now : done ? who : who + SEP + (P.mine || !today ? fsWhen(ev, now) : timeTbd(ev) ? FB_W.tbd : fbClock(fbKick(ev)));
-const round = [leagueName(ev), fbRoundNo(ev)].filter(Boolean).map(fbIso).join(SEP), st = live ? fbStatus(ev, now) : '';
-const mid = live || done ? `${done ? FS_W.result : ''}<b class="fss">${fbScored(ev) ? fsScore(ev) : FB_W.vs}</b>` + (live ? `<span class="fsg">${esc(st)}</span>` : fbScored(ev) ? FB_W.ended : FS_W.wait)
-: `${L[0]}<b${L[3] ? ' class="w"' : ''}>${L[1]}</b>${L[2]}<div class="fsz"><b>${ar('00:00')}</b>${FS_W.hm}</div>`;
-const side = (s, c) => `<div class="fst${c ? '' : ' no'}">${c}<span class="nm">${esc(nbName(fbNm(ev, s)))}</span></div>`;
-FS.say.mt = [title, fbNm(ev, 'Home') + ' ' + ((live || done) && fbScored(ev) ? ar(+ev.intHomeScore) + ' - ' + ar(+ev.intAwayScore) : FB_W.vs) + ' ' + fbNm(ev, 'Away'), st || (done ? FB_W.ended : ''), round].filter(Boolean).join(SEP);
-return `<div class="fsk">${esc(title)}</div><div class="fsv">${side('Home', cr[0])}<div class="fsx">${mid}</div>${side('Away', cr[1])}</div><div class="fso">${esc(round)}</div>${pick}<span class="srcl">TheSportsDB</span>`;
+const live=fbLive(ev,now),done=!live&&fbDone(ev,now),today=fbDayOf(fbKick(ev))===cityToday(now),cr=fsCrests(ev),L=fsLeft(ev,now);
+const who=P.mine?(fsGame(ev).includes('136137')&&CONFIG.teamIds.includes('136137')?FS_W.nat:FS_W.mine):today?FS_W.big:FS_W.next;
+const title=live?who +' '+ FS_W.now:done?who:who + SEP +(P.mine||!today?fsWhen(ev,now):timeTbd(ev)?FB_W.tbd:fbClock(fbKick(ev)));
+const round=[leagueName(ev),fbRoundNo(ev)].filter(Boolean).map(fbIso).join(SEP),st=live?fbStatus(ev,now):'';
+const mid=live||done?`${done?FS_W.result:''}<b class="fss">${fbScored(ev)?fsScore(ev):FB_W.vs}</b>`+(live?`<span class="fsg">${esc(st)}</span>`:fbScored(ev)?FB_W.ended:FS_W.wait)
+:`${L[0]}<b${L[3]?' class="w"':''}>${L[1]}</b>${L[2]}<div class="fsz"><b>${ar('00:00')}</b>${FS_W.hm}</div>`;
+const side=(s,c)=>`<div class="fst${c?'':' no'}">${c}<span class="nm">${esc(nbName(fbNm(ev,s)))}</span></div>`;
+FS.say.mt=[title,fbNm(ev,'Home')+' '+((live||done)&&fbScored(ev)?ar(+ev.intHomeScore)+' - '+ ar(+ev.intAwayScore):FB_W.vs)+' '+ fbNm(ev,'Away'),st||(done?FB_W.ended:''),round].filter(Boolean).join(SEP);
+return`<div class="fsk">${esc(title)}</div><div class="fsv">${side('Home',cr[0])}<div class="fsx">${mid}</div>${side('Away',cr[1])}</div><div class="fso">${esc(round)}</div>${pick}<span class="srcl">TheSportsDB</span>`;
 }
-function fsRow(ev, now, alone){
-const live = fbLive(ev, now), today = fbDayOf(fbKick(ev)) === cityToday(now), cr = fsCrests(ev), nm = s => `<span class="nm">${esc(nbName(fbNm(ev, s)))}</span>`;
-const mid = live ? `<b><span class="fss">${fbScored(ev) ? fsScore(ev) : FB_W.vs}</span>${alone ? '' : `<small>${esc(fbStatus(ev, now))}</small>`}</b>` : `<b class="t">${esc(today && !timeTbd(ev) ? fbClock(fbKick(ev)) : fbKick(ev) - now < 6 * DAY_MS ? mpDW(fbDayOf(fbKick(ev))) : FMT_DM.format(new Date(fbKick(ev))))}</b>`;
-return `<div class="fsr"><span>${cr[0]}${nm('Home')}</span>${mid}<span>${nm('Away')}${cr[1]}</span></div>`;
+function fsRow(ev,now,alone){
+const live=fbLive(ev,now),today=fbDayOf(fbKick(ev))===cityToday(now),cr=fsCrests(ev),nm=s=>`<span class="nm">${esc(nbName(fbNm(ev,s)))}</span>`;
+const mid=live?`<b><span class="fss">${fbScored(ev)?fsScore(ev):FB_W.vs}</span>${alone?'':`<small>${esc(fbStatus(ev,now))}</small>`}</b>`:`<b class="t">${esc(today&&!timeTbd(ev)?fbClock(fbKick(ev)):fbKick(ev)- now<6*DAY_MS?mpDW(fbDayOf(fbKick(ev))):FMT_DM.format(new Date(fbKick(ev))))}</b>`;
+return`<div class="fsr"><span>${cr[0]}${nm('Home')}</span>${mid}<span>${nm('Away')}${cr[1]}</span></div>`;
 }
-const FS_TURN = 8000, FS_DOTS = 30;
-const fsDots = () => FS.glass && typeof setDots === 'function';
-function fsLive(live, many){
-if(!fsDots()) return live.slice(0, many);
-const n = Math.ceil(live.length / many), at = FS.lvId ? live.findIndex(x => x.idEvent === FS.lvId) : 0;
-FS.lvN = n; FS.lvI = n ? (at < 0 ? FS.lvI || 0 : Math.floor(at / many)) % n : 0;
-const l = live.slice(FS.lvI * many, FS.lvI * many + many);
-FS.lvNext = n > 1 ? live[(FS.lvI + 1) % n * many].idEvent : '';
-FS.lvOn = l.length ? l[0].idEvent : '';
-FS.lvId = FS.lvId && FS.lvOn;
+const FS_TURN=8000,FS_DOTS=30;
+const fsDots=()=>FS.glass&&typeof setDots==='function';
+function fsLive(live,many){
+if(!fsDots())return live.slice(0,many);
+const n=Math.ceil(live.length / many),at=FS.lvId?live.findIndex(x=>x.idEvent===FS.lvId):0;
+FS.lvN=n;FS.lvI=n?(at<0?FS.lvI||0:Math.floor(at / many))%n:0;
+const l=live.slice(FS.lvI*many,FS.lvI*many + many);
+FS.lvNext=n>1?live[(FS.lvI + 1)%n*many].idEvent:'';
+FS.lvOn=l.length?l[0].idEvent:'';
+FS.lvId=FS.lvId&&FS.lvOn;
 return l;
 }
 function fsTurnOn(again){
-if(again || !FS.lvNext || FS.focus === 'lv'){ clearTimeout(FS.lvT); FS.lvT = 0; }
-if(FS.lvNext && FS.focus !== 'lv' && !FS.lvT) FS.lvT = setTimeout(() => { FS.lvT = 0; if(document.hidden) return fsTurnOn(); FS.lvId = FS.lvNext; fsRender(); }, FS_TURN);
+if(again||!FS.lvNext||FS.focus==='lv'){clearTimeout(FS.lvT);FS.lvT=0;}
+if(FS.lvNext&&FS.focus!=='lv'&&!FS.lvT)FS.lvT=setTimeout(()=>{FS.lvT=0;if(document.hidden)return fsTurnOn();FS.lvId=FS.lvNext;fsRender();},FS_TURN);
 }
-function fsBlock(key, title, note, rows, evs, now){
-FS.say[key] = [title, ...evs.map(ev => fbNm(ev, 'Home') + ' ' + (fbLive(ev, now) && fbScored(ev) ? ar(+ev.intHomeScore) + ' - ' + ar(+ev.intAwayScore) : FB_W.vs) + ' ' + fbNm(ev, 'Away'))].join(SEP);
-FS.open[key] = evs.length === 1 ? 'event:' + evs[0].idEvent : '';
-return {h: 26 + FS.hd + 62 * rows.length, html: `<h3>${esc(title)}${note}</h3>${rows.join('')}`};
+function fsBlock(key,title,note,rows,evs,now){
+FS.say[key]=[title,...evs.map(ev=>fbNm(ev,'Home')+' '+(fbLive(ev,now)&&fbScored(ev)?ar(+ev.intHomeScore)+' - '+ ar(+ev.intAwayScore):FB_W.vs)+' '+ fbNm(ev,'Away'))].join(SEP);
+FS.open[key]=evs.length===1?'event:'+ evs[0].idEvent:'';
+return{h:26 + FS.hd + 62*rows.length,html:`<h3>${esc(title)}${note}</h3>${rows.join('')}`};
 }
-function fsTable(n, lg){
-const T = FS.tab, mi = T.rows.findIndex(r => fbFollowed(r.id)), seen = T.rows.map((r, i) => i).filter(i => i < n);
-if(mi >= n) seen.splice(n - 1, 1, mi);
-const cr = CRESTS_ON && seen.some(i => crestSrc(T.rows[i].id)), me = T.rows[mi];
-FS.say.tb = [FS_W.table, T.id !== lg ? lgName(T.id) : '', me ? fw(FS_W.rank, clubNm(me.ar, me.n, me.id), ar(mi + 1), mpPts(me.pts)) : ''].filter(Boolean).join(SEP);
-FS.open.tb = 'league:' + T.id;
-const ix = ARCH_C[archUrl('index.json')];
-if(CRESTS_ON && seen.some(i => !crestSrc(T.rows[i].id)) && (!ix || !ix.j && !ix.p && Date.now() - ix.at >= 15 * 60000)) archLoad('index.json').then(j => j && fsRender());
-if(!T.rows.length){ FS.say.tb = [FS_W.table, lgName(T.id), FB_W.noTable].join(SEP); return `<h3>${FS_W.table}<span>${esc(lgName(T.id))}</span></h3><div class="fsn">${FB_W.noTable}</div>`; }
-return `<h3>${FS_W.table}${T.id !== lg ? `<span>${esc(lgName(T.id))}</span>` : ''}</h3>` + seen.map(i => { const r = T.rows[i], c = cr && crestSrc(r.id);
-return `<div class="fsw${i === mi ? ' me' : ''}${cr ? '' : ' nc'}"><i>${ar(i + 1)}</i>${!cr ? '' : c ? `<img class="cr" data-t="${esc(r.id)}" alt="">` : '<i></i>'}<span class="nm">${esc(nbName(clubNm(r.ar, r.n, r.id)))}</span><span>${ar(r.pts)}</span></div>`; }).join('');
+function fsTable(n,lg){
+const T=FS.tab,mi=T.rows.findIndex(r=>fbFollowed(r.id)),seen=T.rows.map((r,i)=>i).filter(i=>i<n);
+if(mi>=n)seen.splice(n - 1,1,mi);
+const cr=CRESTS_ON&&seen.some(i=>crestSrc(T.rows[i].id)),me=T.rows[mi];
+FS.say.tb=[FS_W.table,T.id!==lg?lgName(T.id):'',me?fw(FS_W.rank,clubNm(me.ar,me.n,me.id),ar(mi + 1),mpPts(me.pts)):''].filter(Boolean).join(SEP);
+FS.open.tb='league:'+ T.id;
+const ix=ARCH_C[archUrl('index.json')];
+if(CRESTS_ON&&seen.some(i=>!crestSrc(T.rows[i].id))&&(!ix||!ix.j&&!ix.p&&Date.now()- ix.at>=15*60000))archLoad('index.json').then(j=>j&&fsRender());
+if(!T.rows.length){FS.say.tb=[FS_W.table,lgName(T.id),FB_W.noTable].join(SEP);return`<h3>${FS_W.table}<span>${esc(lgName(T.id))}</span></h3><div class="fsn">${FB_W.noTable}</div>`;}
+return`<h3>${FS_W.table}${T.id!==lg?`<span>${esc(lgName(T.id))}</span>`:''}</h3>`+ seen.map(i=>{const r=T.rows[i],c=cr&&crestSrc(r.id);
+return`<div class="fsw${i===mi?' me':''}${cr?'':' nc'}"><i>${ar(i + 1)}</i>${!cr?'':c?`<img class="cr" data-t="${esc(r.id)}" alt="">`:'<i></i>'}<span class="nm">${esc(nbName(clubNm(r.ar,r.n,r.id)))}</span><span>${ar(r.pts)}</span></div>`;}).join('');
 }
 function fsRender(){
-const root = document.getElementById('fs');
-if(!root) return;
-const now = Date.now(), P = fsPick(now), ev = P.ev, H = FS.end - FS.top, E = id => document.getElementById(id), used = new Set(ev ? [ev.idEvent] : []);
-FS.ev = ev; FS.say = {}; FS.open = {mt: ev ? 'event:' + ev.idEvent : '', pk: 'pick'}; FS.hd = FS.b > 1.1 ? 62 : 52;
-const no = k => FS.hide.split(',').includes(k), many = no('tb') ? Math.max(2, Math.floor((H - 26 - FS.hd) / 76)) : 2;
-if(FS.tab && ev && FS.tab.id !== fsChosen() && !fsLeagues(ev).includes(FS.tab.id)) FS.tab = null;
-const all = fbGames().filter(x => !used.has(x.idEvent)), take = l => { l.forEach(x => used.add(x.idEvent)); return l; }, ahead = x => !fbDone(x, now) && (fbKick(x) > now || timeTbd(x));
-const live = all.filter(x => fbLive(x, now)).sort((a, b) => (fbMine(b) - fbMine(a)) || fsRank(a) - fsRank(b) || fsTurn(a, b));
-if(no('lv') || !live.length) FS.lvN = 0, FS.lvNext = FS.lvId = FS.lvWas = FS.lvOn = '';
-let lv = null, l = no('lv') || !live.length ? [] : fsLive(live, fsDots() && !no('tb') ? 1 : many);
+const root=document.getElementById('fs');
+if(!root)return;
+const now=Date.now(),P=fsPick(now),ev=P.ev,H=FS.end - FS.top,E=id=>document.getElementById(id),used=new Set(ev?[ev.idEvent]:[]);
+FS.ev=ev;FS.say={};FS.open={mt:ev?'event:'+ ev.idEvent:'',pk:'pick'};FS.hd=FS.b>1.1?62:52;
+const no=k=>FS.hide.split(',').includes(k),many=no('tb')?Math.max(2,Math.floor((H - 26 - FS.hd)/ 76)):2;
+if(FS.tab&&ev&&FS.tab.id!==fsChosen()&&!fsLeagues(ev).includes(FS.tab.id))FS.tab=null;
+const all=fbGames().filter(x=>!used.has(x.idEvent)),take=l=>{l.forEach(x=>used.add(x.idEvent));return l;},ahead=x=>!fbDone(x,now)&&(fbKick(x)>now||timeTbd(x));
+const live=all.filter(x=>fbLive(x,now)).sort((a,b)=>(fbMine(b)- fbMine(a))||fsRank(a)- fsRank(b)||fsTurn(a,b));
+if(no('lv')||!live.length)FS.lvN=0,FS.lvNext=FS.lvId=FS.lvWas=FS.lvOn='';
+let lv=null,l=no('lv')||!live.length?[]:fsLive(live,fsDots()&&!no('tb')?1:many);
 take(live);
-if(no('lv')) lv = null;
-else if(l.length) lv = fsBlock('lv', FS_W.live, l.length === 1 ? `<span class="fsg">${esc(fbStatus(l[0], now))}</span>` : live.length > many && !fsDots() ? `<span>${esc(fbCount(live.length))}</span>` : '', l.map(x => fsRow(x, now, l.length === 1)), l, now);
-if(lv && FS.lvN > 1) lv.h += FS_DOTS;
-if(lv || no('lv')){}
-else if((l = CONFIG.teamIds.filter(id => !ev || !fsGame(ev).includes(id)).map(id => all.filter(x => fsGame(x).includes(id) && ahead(x)).sort(fsTurn)[0]).filter((x, i, a) => x && a.indexOf(x) === i).sort(fsTurn).slice(0, many)).length)
-lv = fsBlock('lv', FS_W.yours, '', take(l).map(x => fsRow(x, now)), l, now);
-else if((l = all.filter(x => ahead(x) && fbDayOf(fbKick(x)) === cityToday(now)).sort(fsTurn).slice(0, many)).length) lv = fsBlock('lv', FS_W.rest, '', take(l).map(x => fsRow(x, now)), l, now);
-const room = H - (lv ? lv.h + 24 : 0), n = Math.max(1, Math.floor((room - 26 - FS.hd) / 62));
-let tb = no('tb') ? '' : FS.tab ? fsTable(n, ev ? String(ev.idLeague || '') : FS.tab.id) : '';
-if(!tb && !no('tb')){ l = all.filter(x => !used.has(x.idEvent) && ahead(x)).sort((a, b) => fbDayOf(fbKick(a)) < fbDayOf(fbKick(b)) ? -1 : fbDayOf(fbKick(a)) > fbDayOf(fbKick(b)) ? 1 : (fbMine(b) - fbMine(a)) || fsTurn(a, b)).slice(0, n); if(l.length){ tb = fsBlock('tb', FB_W.coming, '', l.map(x => fsRow(x, now)), l, now).html; FS.open.tb = ''; } }
-const box = (id, on, side, w, top, h) => { const b = E('fs-' + id), k = Dir_rtl() === side ? 'right' : 'left'; b.hidden = !on; Object.assign(b.style, {left: '', right: '', width: `calc(var(--u)*${w})`, top: `calc(var(--u)*${top})`, height: `calc(var(--u)*${h})`}); b.style[k] = 'calc(var(--u)*122)'; };
-const main = fsMain(P, now), wide = !lv && !tb, lh = lv && !tb ? H : lv ? lv.h : 0;
-box('mt', true, false, wide ? 1676 : 1094, FS.top, H);
-box('lv', !!lv, true, 558, FS.top, lh);
-box('tb', !!tb, true, 558, FS.top + (lv ? lh + 24 : 0), H - (lv ? lh + 24 : 0));
-root.style.setProperty('--hd', FS.hd);
-E('fs-lv').style.setProperty('--rh', no('tb') ? 76 : 62);
-E('fs-tb').style.setProperty('--rh', Math.min(72, Math.floor((H - (lv ? lh + 24 : 0) - 38 - FS.hd) / Math.max(1, (tb.match(/class="fs[rw][ "]/g) || []).length))));
-let side = E('fs-lv'), turned = false;
+if(no('lv'))lv=null;
+else if(l.length)lv=fsBlock('lv',FS_W.live,l.length===1?`<span class="fsg">${esc(fbStatus(l[0],now))}</span>`:live.length>many&&!fsDots()?`<span>${esc(fbCount(live.length))}</span>`:'',l.map(x=>fsRow(x,now,l.length===1)),l,now);
+if(lv&&FS.lvN>1)lv.h +=FS_DOTS;
+if(lv||no('lv')){}
+else if((l=CONFIG.teamIds.filter(id=>!ev||!fsGame(ev).includes(id)).map(id=>all.filter(x=>fsGame(x).includes(id)&&ahead(x)).sort(fsTurn)[0]).filter((x,i,a)=>x&&a.indexOf(x)===i).sort(fsTurn).slice(0,many)).length)
+lv=fsBlock('lv',FS_W.yours,'',take(l).map(x=>fsRow(x,now)),l,now);
+else if((l=all.filter(x=>ahead(x)&&fbDayOf(fbKick(x))===cityToday(now)).sort(fsTurn).slice(0,many)).length)lv=fsBlock('lv',FS_W.rest,'',take(l).map(x=>fsRow(x,now)),l,now);
+const room=H -(lv?lv.h + 24:0),n=Math.max(1,Math.floor((room - 26 - FS.hd)/ 62));
+let tb=no('tb')?'':FS.tab?fsTable(n,ev?String(ev.idLeague||''):FS.tab.id):'';
+if(!tb&&!no('tb')){l=all.filter(x=>!used.has(x.idEvent)&&ahead(x)).sort((a,b)=>fbDayOf(fbKick(a))<fbDayOf(fbKick(b))?-1:fbDayOf(fbKick(a))>fbDayOf(fbKick(b))?1:(fbMine(b)- fbMine(a))||fsTurn(a,b)).slice(0,n);if(l.length){tb=fsBlock('tb',FB_W.coming,'',l.map(x=>fsRow(x,now)),l,now).html;FS.open.tb='';}}
+const box=(id,on,side,w,top,h)=>{const b=E('fs-'+ id),k=Dir_rtl()===side?'right':'left';b.hidden=!on;Object.assign(b.style,{left:'',right:'',width:`calc(var(--u)*${w})`,top:`calc(var(--u)*${top})`,height:`calc(var(--u)*${h})`});b.style[k]='calc(var(--u)*122)';};
+const main=fsMain(P,now),wide=!lv&&!tb,lh=lv&&!tb?H:lv?lv.h:0;
+box('mt',true,false,wide?1676:1094,FS.top,H);
+box('lv',!!lv,true,558,FS.top,lh);
+box('tb',!!tb,true,558,FS.top +(lv?lh + 24:0),H -(lv?lh + 24:0));
+root.style.setProperty('--hd',FS.hd);
+E('fs-lv').style.setProperty('--rh',no('tb')?76:62);
+E('fs-tb').style.setProperty('--rh',Math.min(72,Math.floor((H -(lv?lh + 24:0)- 38 - FS.hd)/ Math.max(1,(tb.match(/class="fs[rw][ "]/g)||[]).length))));
+let side=E('fs-lv'),turned=false;
 if(fsDots()){
-if(!side.firstElementChild || side.firstElementChild.id !== 'fs-lv-in') side.innerHTML = '<div id="fs-lv-in"></div>';
-setDots(side, FS.lvN || 0, FS.lvI || 0);
-side = side.firstElementChild;
-turned = FS.lvN > 1 && !!FS.lvId && FS.lvWas !== FS.lvId; FS.lvWas = FS.lvId;
+if(!side.firstElementChild||side.firstElementChild.id!=='fs-lv-in')side.innerHTML='<div id="fs-lv-in"></div>';
+setDots(side,FS.lvN||0,FS.lvI||0);
+side=side.firstElementChild;
+turned=FS.lvN>1&&!!FS.lvId&&FS.lvWas!==FS.lvId;FS.lvWas=FS.lvId;
 }
-const made = [fsPut(E('fs-mt'), main), fsPut(side, lv ? lv.html : ''), fsPut(E('fs-tb'), tb)], fit = [FS.b, H, wide, innerWidth, lh].join('|');
-if(made[0]) fsMark();
-if(made.some(x => x)) fillCrests(root);
+const made=[fsPut(E('fs-mt'),main),fsPut(side,lv?lv.html:''),fsPut(E('fs-tb'),tb)],fit=[FS.b,H,wide,innerWidth,lh].join('|');
+if(made[0])fsMark();
+if(made.some(x=>x))fillCrests(root);
 fsLarge(E('fs-mt'));
-if(fit !== FS.fit || made.some(x => x !== false)){
-FS.fit = fit;
-root.style.setProperty('--cr', (ev && !CONFIG.teamIds.length ? 150 : 200) - (FS.b > 1.1 ? 24 : 0));
+if(fit!==FS.fit||made.some(x=>x!==false)){
+FS.fit=fit;
+root.style.setProperty('--cr',(ev&&!CONFIG.teamIds.length?150:200)-(FS.b>1.1?24:0));
 fsFit(root);
 }
-if(turned && !CONFIG.lowram){ side.classList.remove('in'); void side.offsetWidth; side.classList.add('in'); }
+if(turned&&!CONFIG.lowram){side.classList.remove('in');void side.offsetWidth;side.classList.add('in');}
 fsTurnOn();
-if(FS.glass){ const at = fsRects().split(';').map(x => x.split(',', 4).join()).join(';') + (FS.lvN > 1 ? FS.say.lv : ''); if(at !== FS.at){ FS.at = at; console.log('UrTVRects sport'); } }
+if(FS.glass){const at=fsRects().split(';').map(x=>x.split(',',4).join()).join(';')+(FS.lvN>1?FS.say.lv:'');if(at!==FS.at){FS.at=at;console.log('UrTVRects sport');}}
 }
-const fsWords = el => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), l = []; while(w.nextNode()) l.push(w.currentNode); return l; };
-const fsBones = h => h.replace(/>[^<]*/g, '>');
-function fsPut(el, h){
-const was = el.__h;
-if(was === h) return false;
-if(was && h && fsBones(was) === fsBones(h)){
-const t = document.createElement('div');
-t.innerHTML = h;
-const a = fsWords(el), b = fsWords(t);
-if(a.length === b.length){ a.forEach((x, i) => { if(x.nodeValue !== b[i].nodeValue) x.nodeValue = b[i].nodeValue; }); el.__h = h; return 0; }
+const fsWords=el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),l=[];while(w.nextNode())l.push(w.currentNode);return l;};
+const fsBones=h=>h.replace(/>[^<]*/g,'>');
+function fsPut(el,h){
+const was=el.__h;
+if(was===h)return false;
+if(was&&h&&fsBones(was)===fsBones(h)){
+const t=document.createElement('div');
+t.innerHTML=h;
+const a=fsWords(el),b=fsWords(t);
+if(a.length===b.length){a.forEach((x,i)=>{if(x.nodeValue!==b[i].nodeValue)x.nodeValue=b[i].nodeValue;});el.__h=h;return 0;}
 }
-return setHTML(el, h);
+return setHTML(el,h);
 }
 function fsFit(root){
-root.querySelectorAll('.nm').forEach(x => {
-const big = x.parentElement.classList.contains('fst'), row = x.closest('.fsr,.fsw'), max = big ? 2.5 * parseFloat(getComputedStyle(x).fontSize) : row.clientHeight;
-x.style.fontSize = '';
-const at = parseFloat(getComputedStyle(x).fontSize);
-[1, .9, .8, .72, .64, .56, .5].some(k => { x.style.fontSize = at * k + 'px'; const tall = x.scrollHeight - .3 * at * k;
-return x.scrollWidth <= x.clientWidth + 1 && tall <= max && (k < .8 || big || tall < at * k * 1.9); });
+root.querySelectorAll('.nm').forEach(x=>{
+const big=x.parentElement.classList.contains('fst'),row=x.closest('.fsr,.fsw'),max=big?2.5*parseFloat(getComputedStyle(x).fontSize):row.clientHeight;
+x.style.fontSize='';
+const at=parseFloat(getComputedStyle(x).fontSize);
+[1,.9,.8,.72,.64,.56,.5].some(k=>{x.style.fontSize=at*k +'px';const tall=x.scrollHeight - .3*at*k;
+return x.scrollWidth<=x.clientWidth + 1&&tall<=max&&(k<.8||big||tall<at*k*1.9);});
 });
-const m = root.querySelector('#fs-mt'), two = [...m.querySelectorAll('.fst .nm')];
-two.forEach(x => { x.style.minHeight = x.style.marginBottom = ''; });
-const high = Math.max(0, ...two.map(x => x.offsetHeight));
-const low = .22 * Math.min(...two.map(x => parseFloat(getComputedStyle(x).fontSize)));
-two.forEach(x => { x.style.minHeight = high + 'px'; if(two.length > 1) x.style.marginBottom = -low + 'px'; });
-for(let c = parseFloat(root.style.getPropertyValue('--cr')); m.scrollHeight > m.clientHeight + 1 && c > 80; c -= 20) root.style.setProperty('--cr', c);
+const m=root.querySelector('#fs-mt'),two=[...m.querySelectorAll('.fst .nm')];
+two.forEach(x=>{x.style.minHeight=x.style.marginBottom='';});
+const high=Math.max(0,...two.map(x=>x.offsetHeight));
+const low=.22*Math.min(...two.map(x=>parseFloat(getComputedStyle(x).fontSize)));
+two.forEach(x=>{x.style.minHeight=high +'px';if(two.length>1)x.style.marginBottom=-low +'px';});
+for(let c=parseFloat(root.style.getPropertyValue('--cr'));m.scrollHeight>m.clientHeight + 1&&c>80;c -=20)root.style.setProperty('--cr',c);
 }
 function fsLarge(m){
-m.querySelectorAll('img.cr').forEach(i => {
-const c = CRESTS[i.dataset.t], u = c && c.u;
-if(!u || i.dataset.l || /^data:/.test(u)) return;
-i.dataset.l = 1;
-const big = FS.big[u];
-if(big && big.naturalWidth && !big.isConnected){ big.className = i.className; big.alt = ''; i.parentNode.replaceChild(big, i); return; }
-const b = FS.big[u] = new Image();
-b.dataset.l = 1;
-b.decoding = 'sync';
-b.onload = () => { if(i.isConnected){ b.className = i.className; b.alt = ''; i.parentNode.replaceChild(b, i); } };
-b.onerror = () => { delete FS.big[u]; setTimeout(() => { delete i.dataset.l; }, 60000); };
-b.src = /\/(tiny|small|medium|preview)$/.test(u) ? u : u + '/small';
+m.querySelectorAll('img.cr').forEach(i=>{
+const c=CRESTS[i.dataset.t],u=c&&c.u;
+if(!u||i.dataset.l||/^data:/.test(u))return;
+i.dataset.l=1;
+const big=FS.big[u];
+if(big&&big.naturalWidth&&!big.isConnected){big.className=i.className;big.alt='';i.parentNode.replaceChild(big,i);return;}
+const b=FS.big[u]=new Image();
+b.dataset.l=1;
+b.decoding='sync';
+b.onload=()=>{if(i.isConnected){b.className=i.className;b.alt='';i.parentNode.replaceChild(b,i);}};
+b.onerror=()=>{delete FS.big[u];setTimeout(()=>{delete i.dataset.l;},60000);};
+b.src=/\/(tiny|small|medium|preview)$/.test(u)?u:u +'/small';
 });
 }
-const fsLeagues = ev => [...new Set([ev && ev.idLeague, ...matchEvents().filter(fbMine).map(x => x.idLeague), ...CONFIG.leagues.map(n => catId(n) || ((LEAGUE_DATA[n] && LEAGUE_DATA[n].events || []).find(x => x && x.idLeague) || {}).idLeague)].filter(Boolean).map(String))];
+const fsLeagues=ev=>[...new Set([ev&&ev.idLeague,...matchEvents().filter(fbMine).map(x=>x.idLeague),...CONFIG.leagues.map(n=>catId(n)||((LEAGUE_DATA[n]&&LEAGUE_DATA[n].events||[]).find(x=>x&&x.idLeague)||{}).idLeague)].filter(Boolean).map(String))];
 function fsOffer(){
-const ix = archWant('index.json'), has = ix && ix.leagues;
-return [...new Set(fsLeagues(FS.ev).concat(mpLeagueIds().map(String)))].filter(id => lgName(id) && (!has || has[id]) && !/^(4387|4391)$/.test(id));
+const ix=archWant('index.json'),has=ix&&ix.leagues;
+return[...new Set(fsLeagues(FS.ev).concat(mpLeagueIds().map(String)))].filter(id=>lgName(id)&&(!has||has[id])&&!/^(4387|4391)$/.test(id));
 }
-const fsChosen = () => FS.lg && fsOffer().includes(FS.lg) ? FS.lg : '';
-const fsMenu = () => fsOffer().map(id => id + ',' + encodeURIComponent(lgName(id))).join(';');
+const fsChosen=()=>FS.lg&&fsOffer().includes(FS.lg)?FS.lg:'';
+const fsMenu=()=>fsOffer().map(id=>id +','+ encodeURIComponent(lgName(id))).join(';');
 async function fsLoad(){
-let got = null;
+let got=null;
 clearTimeout(FS.lostT);
-const ask = FS.ask = (FS.ask || 0) + 1;
-if(FS.hide.split(',').includes('tb')) return fsRender();
-const own = fsChosen();
-for(const id of [...new Set([own].concat(fsLeagues(fsPick(Date.now()).ev)))].filter(Boolean).slice(0, 3)){
-const j = await archLoad('sports/' + id + '.json').catch(() => null), mine = r => fbFollowed(r.id), groups = j && j.cup && j.cup.phase && j.cup.phase.groups || [];
-const rows = ((j && j.table && j.table.length ? j.table : groups.find(g => g.some(mine))) || []).filter(r => r && /^\d+$/.test(String(r.id)));
-if(ask !== FS.ask) return;
-const lost = !j && (ARCH_C[archUrl('sports/' + id + '.json')] || {}).lost;
-if(lost){ clearTimeout(FS.lostT); FS.lostT = setTimeout(fsAgain, 61000); }
-if(!rows.some(r => +r.p > 0)){
-if(id !== own || lost && !(FS.tab && FS.tab.id === own)) continue;
-if(!FS.tab || FS.tab.id !== own) FS.tab = {id, at: Date.now(), rows: []};
+const ask=FS.ask=(FS.ask||0)+ 1;
+if(FS.hide.split(',').includes('tb'))return fsRender();
+const own=fsChosen();
+for(const id of[...new Set([own].concat(fsLeagues(fsPick(Date.now()).ev)))].filter(Boolean).slice(0,3)){
+const j=await archLoad('sports/'+ id +'.json').catch(()=>null),mine=r=>fbFollowed(r.id),groups=j&&j.cup&&j.cup.phase&&j.cup.phase.groups||[];
+const rows=((j&&j.table&&j.table.length?j.table:groups.find(g=>g.some(mine)))||[]).filter(r=>r&&/^\d+$/.test(String(r.id)));
+if(ask!==FS.ask)return;
+const lost=!j&&(ARCH_C[archUrl('sports/'+ id +'.json')]||{}).lost;
+if(lost){clearTimeout(FS.lostT);FS.lostT=setTimeout(fsAgain,61000);}
+if(!rows.some(r=>+r.p>0)){
+if(id!==own||lost&&!(FS.tab&&FS.tab.id===own))continue;
+if(!FS.tab||FS.tab.id!==own)FS.tab={id,at:Date.now(),rows:[]};
 return fsRender();
 }
-const t = {id, at: Date.now(), rows: rows.slice(0, 40).map(r => ({id: String(r.id), n: String(r.n || ''), ar: String(r.ar || ''), pts: +r.pts || 0}))};
-if(!got || t.rows.some(mine)) got = t;
-if(id === own || !CONFIG.teamIds.length || rows.some(mine)) break;
+const t={id,at:Date.now(),rows:rows.slice(0,40).map(r=>({id:String(r.id),n:String(r.n||''),ar:String(r.ar||''),pts:+r.pts||0}))};
+if(!got||t.rows.some(mine))got=t;
+if(id===own||!CONFIG.teamIds.length||rows.some(mine))break;
 }
-if(got){ FS.tab = got; try{ localStorage.setItem('fsTab', JSON.stringify(got)); }catch(e){} }
+if(got){FS.tab=got;try{localStorage.setItem('fsTab',JSON.stringify(got));}catch(e){}}
 fsRender();
 }
-const fsAgain = () => { if(document.hidden) FS.lostT = setTimeout(fsAgain, 61000); else fsLoad(); };
-function fsMark(){ ['mt', 'lv', 'tb', 'pk'].forEach(k => { const b = document.getElementById('fs-' + k); if(b) b.classList.toggle('f', FS.focus === k); }); }
-function fsBox(top, end, hide, lg){
-const was = FS.hide + '|' + FS.lg;
-if(hide !== undefined){ FS.hide = String(hide || ''); FS.lg = String(lg || ''); }
-if(was !== FS.hide + '|' + FS.lg){ try{ localStorage.setItem('fsSet', JSON.stringify({h: FS.hide, l: FS.lg})); }catch(e){} if(MATCHES_LOADED) fsLoad(); }
+const fsAgain=()=>{if(document.hidden)FS.lostT=setTimeout(fsAgain,61000);else fsLoad();};
+function fsMark(){['mt','lv','tb','pk'].forEach(k=>{const b=document.getElementById('fs-'+ k);if(b)b.classList.toggle('f',FS.focus===k);});}
+function fsBox(top,end,hide,lg){
+const was=FS.hide +'|'+ FS.lg;
+if(hide!==undefined){FS.hide=String(hide||'');FS.lg=String(lg||'');}
+if(was!==FS.hide +'|'+ FS.lg){try{localStorage.setItem('fsSet',JSON.stringify({h:FS.hide,l:FS.lg}));}catch(e){}if(MATCHES_LOADED)fsLoad();}
 document.getElementById('fs').classList.add('on');
-FS.top = Math.max(160, Math.min(260, +top || 176)); FS.end = Math.max(FS.top + 420, Math.min(740, +end || 716)); fsRender(); return fsRects(); }
-function fsFocus(k){ const was = FS.focus; FS.focus = String(k || ''); fsMark();
-if(FS.focus === 'lv' && was !== 'lv' && FS.lvOn) FS.lvId = FS.lvWas = FS.lvOn;
-if(was !== FS.focus && [was, FS.focus].includes('lv')) fsTurnOn(true); return fsRects(); }
+FS.top=Math.max(160,Math.min(260,+top||176));FS.end=Math.max(FS.top + 420,Math.min(740,+end||716));fsRender();return fsRects();}
+function fsFocus(k){const was=FS.focus;FS.focus=String(k||'');fsMark();
+if(FS.focus==='lv'&&was!=='lv'&&FS.lvOn)FS.lvId=FS.lvWas=FS.lvOn;
+if(was!==FS.focus&&[was,FS.focus].includes('lv'))fsTurnOn(true);return fsRects();}
 function fsRects(){
-const m = document.getElementById('fs-mt');
-return ['mt', 'lv', 'tb', 'pk'].map(k => { const b = document.getElementById('fs-' + k);
-if(!b || b.hidden) return '';
-let r = b.getBoundingClientRect(), l = r.left, t = r.top, w = r.width, h = r.height;
-if(k !== 'pk'){ const s = getComputedStyle(b), W = parseFloat(s.width) || w, H = parseFloat(s.height) || h; l += (w - W) / 2; t += (h - H) / 2; w = W; h = H; }
-return k + ':' + [l, t, w, h].map(v => v.toFixed(2)).join(',') + ',' + encodeURIComponent(k === 'pk' ? FS_W.pick : FS.say[k] || '');
+const m=document.getElementById('fs-mt');
+return['mt','lv','tb','pk'].map(k=>{const b=document.getElementById('fs-'+ k);
+if(!b||b.hidden)return'';
+let r=b.getBoundingClientRect(),l=r.left,t=r.top,w=r.width,h=r.height;
+if(k!=='pk'){const s=getComputedStyle(b),W=parseFloat(s.width)||w,H=parseFloat(s.height)||h;l +=(w - W)/ 2;t +=(h - H)/ 2;w=W;h=H;}
+return k +':'+[l,t,w,h].map(v=>v.toFixed(2)).join(',')+','+ encodeURIComponent(k==='pk'?FS_W.pick:FS.say[k]||'');
 }).filter(Boolean).join(';');
 }
-const fsOpen = k => FS.open[k] || '';
-SPORTS = {
-stamp: SP_STAMP,
-tops: spTops,
-hon: {has: honHas, champList: honChampList, top: honTop, scorerSeasons: honScorerSeasons, lastTitle: honLastTitle, want: honWant},
-sch: {rounds: schRounds, months: schMonths},
-pg: {league: pgLeague, club: pgClub, game: pgGame},
-load: spLoad,
-card(card, P){
-const now = Date.now();
-const q = P === 'matchday' ? spMatchday(card, now) : P === 'livenow' ? spLivenow(now, card) : P === 'minitable' ? spMinitable() : P === 'nextmatches' ? spNextmatches(now)
-: P === 'yesterday' ? spYesterday(now) : P === 'weekend' ? spWeekend(now) : P === 'cuppath' ? spCuppath() : P === 'formula' ? spF1(now) : spNational(now);
+const fsOpen=k=>FS.open[k]||'';
+SPORTS={
+stamp:SP_STAMP,
+tops:spTops,
+hon:{has:honHas,champList:honChampList,top:honTop,scorerSeasons:honScorerSeasons,lastTitle:honLastTitle,want:honWant},
+sch:{rounds:schRounds,months:schMonths},
+pg:{league:pgLeague,club:pgClub,game:pgGame},
+load:spLoad,
+card(card,P){
+const now=Date.now();
+const q=P==='matchday'?spMatchday(card,now):P==='livenow'?spLivenow(now,card):P==='minitable'?spMinitable():P==='nextmatches'?spNextmatches(now)
+:P==='yesterday'?spYesterday(now):P==='weekend'?spWeekend(now):P==='cuppath'?spCuppath():P==='formula'?spF1(now):spNational(now);
 return q;
 },
 };
-var INKS = {};
-function ink(e) {
-var s = getComputedStyle(e), z = parseFloat(s.fontSize), t = e.textContent, k = [t, z, s.fontWeight, s.lineHeight] + '', o = INKS[k];
-if (!t) return;
-if (!o) {
-var p = e.cloneNode(true), m = document.createElement('i'), c = document.createElement('canvas'), g = c.getContext('2d'), S = Math.ceil(z * 3), W = S * 3, l = W, r = 0, u = W, v = 0, i, d, x, y;
-p.style.cssText = 'position:fixed;visibility:hidden;font:' + s.fontWeight + ' ' + z + 'px/' + s.lineHeight + ' ' + s.fontFamily; m.style.display = 'inline-block';
-p.appendChild(m); document.body.appendChild(p); d = p.getBoundingClientRect(); y = m.getBoundingClientRect().bottom - d.top - d.height / 2; document.body.removeChild(p);
-c.width = c.height = W; g.font = s.fontWeight + ' ' + z * 3 + 'px ' + s.fontFamily; g.textAlign = 'left'; g.fillText(t, S, S * 2); x = g.measureText(t).width / 2; d = g.getImageData(0, 0, W, W).data;
-for (i = 3; i < d.length; i += 4) if (d[i] > 99) { m = (i >> 2) % W; p = i / 4 / W | 0; l = Math.min(l, m); r = Math.max(r, m); u = Math.min(u, p); v = Math.max(v, p); }
-o = INKS[k] = [(x + S - (l + r + 1) / 2) / 3 / z, ((S * 2 - (u + v + 1) / 2) / 3 - y) / z];
+var INKS={};
+function ink(e){
+var s=getComputedStyle(e),z=parseFloat(s.fontSize),t=e.textContent,k=[t,z,s.fontWeight,s.lineHeight]+'',o=INKS[k];
+if(!t)return;
+if(!o){
+var p=e.cloneNode(true),m=document.createElement('i'),c=document.createElement('canvas'),g=c.getContext('2d'),S=Math.ceil(z*3),W=S*3,l=W,r=0,u=W,v=0,i,d,x,y;
+p.style.cssText='position:fixed;visibility:hidden;font:'+ s.fontWeight +' '+ z +'px/'+ s.lineHeight +' '+ s.fontFamily;m.style.display='inline-block';
+p.appendChild(m);document.body.appendChild(p);d=p.getBoundingClientRect();y=m.getBoundingClientRect().bottom - d.top - d.height / 2;document.body.removeChild(p);
+c.width=c.height=W;g.font=s.fontWeight +' '+ z*3 +'px '+ s.fontFamily;g.textAlign='left';g.fillText(t,S,S*2);x=g.measureText(t).width / 2;d=g.getImageData(0,0,W,W).data;
+for(i=3;i<d.length;i +=4)if(d[i]>99){m=(i>>2)%W;p=i / 4 / W|0;l=Math.min(l,m);r=Math.max(r,m);u=Math.min(u,p);v=Math.max(v,p);}
+o=INKS[k]=[(x + S -(l + r + 1)/ 2)/ 3 / z,((S*2 -(u + v + 1)/ 2)/ 3 - y)/ z];
 }
-e.style.left = o[0] + 'em'; e.style.top = o[1] + 'em';
+e.style.left=o[0]+'em';e.style.top=o[1]+'em';
 }
 function inkForm(){
-const h = document.createElement('div'); let st = document.getElementById('ink-form');
-if(!st){ st = document.createElement('style'); st.id = 'ink-form'; document.head.append(st); }
-INKS = {}; h.style.cssText = 'position:fixed;visibility:hidden'; h.innerHTML = `<p>${formMarks('wdl')}</p><p class="mpt">${formMarks('wdl')}</p>`; st.textContent = ''; document.body.append(h);
-st.textContent = [...h.querySelectorAll('.fbl span')].map((b, i) => {
-b.style.position = 'relative'; ink(b); const m = document.createElement('i'), k = devicePixelRatio || 1; m.style.display = 'inline-block'; b.append(m);
-const q = (m.getBoundingClientRect().bottom - b.parentNode.getBoundingClientRect().top) * k; m.remove();
-return `${i > 2 ? '.mpt ' : ''}.fbl.${'wdl'[i % 3]} span{position:relative;left:${b.style.left};top:calc(${b.style.top} + ${(Math.round(q) - q) / k}px)}`; }).join('');
+const h=document.createElement('div');let st=document.getElementById('ink-form');
+if(!st){st=document.createElement('style');st.id='ink-form';document.head.append(st);}
+INKS={};h.style.cssText='position:fixed;visibility:hidden';h.innerHTML=`<p>${formMarks('wdl')}</p><p class="mpt">${formMarks('wdl')}</p>`;st.textContent='';document.body.append(h);
+st.textContent=[...h.querySelectorAll('.fbl span')].map((b,i)=>{
+b.style.position='relative';ink(b);const m=document.createElement('i'),k=devicePixelRatio||1;m.style.display='inline-block';b.append(m);
+const q=(m.getBoundingClientRect().bottom - b.parentNode.getBoundingClientRect().top)*k;m.remove();
+return`${i>2?'.mpt ':''}.fbl.${'wdl'[i%3]} span{position:relative;left:${b.style.left};top:calc(${b.style.top} + ${(Math.round(q)- q)/ k}px)}`;}).join('');
 h.remove();
 }
 if(document.getElementById('mp')){
-inkForm(); addEventListener('resize', inkForm);
-if(document.fonts) document.fonts.addEventListener('loadingdone', inkForm);
+inkForm();addEventListener('resize',inkForm);
+if(document.fonts)document.fonts.addEventListener('loadingdone',inkForm);
 }

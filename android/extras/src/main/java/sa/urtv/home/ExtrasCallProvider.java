@@ -49,6 +49,9 @@ public class ExtrasCallProvider extends ContentProvider {
             case ExtrasWords.GO_HOME:
                 out.putBoolean(ExtrasWords.RESULT, ExtrasA11yService.goHome());
                 break;
+            case ExtrasWords.WATCH_TIME:   // 4.5: the home's sheet over the app in front
+                out.putBoolean(ExtrasWords.RESULT, ExtrasA11yService.watchTime());
+                break;
             case ExtrasWords.TRUST:   // 4.4: whether our home may be the TV's home changed (HomeTrust): off now, then asked again
                 ExtrasA11yService.trustChanged();
                 break;

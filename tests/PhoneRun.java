@@ -91,6 +91,23 @@ public final class PhoneRun {
             return m;
         }
         @Override public Map<String, Object> update(String op) { calls.add("update:" + op); Map<String, Object> m = new LinkedHashMap<>(); m.put("status", "idle"); return m; }
+        /** 4.5 «وضع الضيوف»: what the TV keeps (GuestsWifi) and what it says (GuestsNow: on or off, and that there is one) */
+        String[] net;
+        /** R-813: guests are there: PhoneActions gives the copy's name and text, or the one word why not */
+        boolean visitors;
+        @Override public String[] backup() { return visitors ? new String[] {"guests_on"} : new String[] {"urtv-backup-1.json", "the khatma's names"}; }
+        @Override public Map<String, Object> guests() { Map<String, Object> m = new LinkedHashMap<>(); m.put("on", false); m.put("wifi", net != null); return m; }
+        @Override public Result guestsWifi(String name, String password, boolean open, boolean hidden) {
+            calls.add("guestsWifi");
+            net = name == null ? null : new String[] {name, password, open + "", hidden + ""};
+            return Result.ok(name == null ? "cleared" : "saved");
+        }
+        /** 4.5 «وقت المشاهدة»: what /w asks for, as it came through the checks */
+        @Override public Map<String, Object> watch() { Map<String, Object> m = new LinkedHashMap<>(); m.put("left", 60L); return m; }
+        @Override public Result watchOp(Map<String, Object> v) { calls.add("watch:" + v.get("op") + ":" + v.get("minutes") + ":" + v.get("at") + ":" + v.get("kids") + (v.containsKey("pin") ? ":pin" : "")); return "more".equals(v.get("op")) ? Result.fail("not_running") : Result.ok("done"); }
+        /** 4.5 «ختمة البيت»: the real rule on a shelf in memory (tests/KhatmaTv.java) */
+        final sa.urtv.home.KhatmaTv khatma = new sa.urtv.home.KhatmaTv();
+        @Override public Map<String, Object> khatma(Map<String, Object> v) { return khatma.answer(v); }
         /** the TV's «محفظتي» window (Portfolio.editing): the tab open on the TV, or «أسهل من الجوال» */
         boolean editing;
         @Override public Map<String, Object> portfolio() {
@@ -256,6 +273,9 @@ public final class PhoneRun {
         controller();
         remoteV2();
         portfolio();
+        guests();
+        watch();
+        khatma();
         hardening43();
         System.out.println(failed == 0 ? "ALL PASS" : failed + " FAILED");
         System.exit(failed == 0 ? 0 : 1);
@@ -265,6 +285,152 @@ public final class PhoneRun {
      * «محفظتي» (docs/PROPOSALS-NOV2.md §7): the holdings go only to a paired phone, and only while the TV is editing them; a save is checked by
      * Schema first; /m (the page) needs no session, like /p, and carries no holding.
      */
+    /** 4.5 «وضع الضيوف»: its Wi-Fi goes to the TV behind the session and the family PIN, and no answer of the server ever has it back */
+    static void guests() throws Exception {
+        Env e = started();
+        String name = "Guest;net, \"1\"", pw = "sup3r:secret\\pw";
+        String body = "{\"op\":\"wifi\",\"name\":\"Guest;net, \\\"1\\\"\",\"password\":\"sup3r:secret\\\\pw\",\"open\":false,\"hidden\":true}";
+        check("guests: no session, no answer and nothing kept", send(e, "GET", "/api/guests", null).status == 401 && send(e, "POST", "/api/guests", body).status == 401 && e.actions.net == null, "");
+        String sess = pair(e);
+        List<String> said = new ArrayList<>();
+        Reply before = authed(e, "GET", "/api/guests", null, sess), kept = authed(e, "POST", "/api/guests", body, sess), after = authed(e, "GET", "/api/guests", null, sess);
+        check("guests: the network arrives as it was typed", kept.status == 200 && e.actions.net != null && e.actions.net[0].equals(name) && e.actions.net[1].equals(pw) && e.actions.net[2].equals("false") && e.actions.net[3].equals("true"), kept.body);
+        check("guests: the page is told on or off and that there is a network, and nothing else", Boolean.FALSE.equals(before.json().get("wifi")) && Boolean.TRUE.equals(after.json().get("wifi"))
+            && after.json().keySet().equals(new java.util.LinkedHashSet<String>(Arrays.asList("ok", "on", "wifi"))), after.body);
+        for (Reply r : new Reply[] {before, kept, after, authed(e, "GET", "/api/state", null, sess), authed(e, "GET", "/api/apps", null, sess), authed(e, "GET", "/api/family", null, sess), send(e, "GET", "/g", null)}) said.add(r.head + r.body);
+        String all = said.toString();
+        check("guests: no answer has the name or the password", !all.contains("Guest;net") && !all.contains("sup3r") && !all.contains("secret"), "");
+        e.actions.calls.clear();
+        String[] bad = {"{\"op\":\"wifi\"}", "{\"op\":\"wifi\",\"name\":\"\"}", "{\"op\":\"wifi\",\"name\":\"a\\nb\"}", "{\"op\":\"wifi\",\"name\":\"a\",\"password\":5}", "{\"op\":\"wifi\",\"name\":\"a\",\"open\":\"yes\"}",
+            "{\"op\":\"clear\",\"name\":\"a\"}", "{\"op\":\"show\"}", "{\"op\":\"wifi\",\"name\":\"a\",\"more\":1}", "{\"op\":\"wifi\",\"name\":\"" + "a".repeat(33) + "\"}"};
+        StringBuilder let = new StringBuilder();
+        for (String b : bad) if (authed(e, "POST", "/api/guests", b, sess).status == 200) let.append(b);
+        check("guests: a wrong request does nothing", let.length() == 0 && e.actions.calls.isEmpty(), let.toString());
+        Reply copy = authed(e, "GET", "/api/backup", null, sess);
+        e.actions.visitors = true;
+        Reply hidden = authed(e, "GET", "/api/backup", null, sess);
+        e.actions.visitors = false;
+        check("guests: the copy is there for the phone, and while they are in the house it gets one word instead (R-813)", copy.body.contains("the khatma's names")
+            && Boolean.FALSE.equals(hidden.json().get("ok")) && "guests_on".equals(hidden.json().get("error")) && !hidden.body.contains("names"), hidden.status + " " + hidden.body);
+        check("guests: forgotten again", "cleared".equals(authed(e, "POST", "/api/guests", "{\"op\":\"clear\"}", sess).json().get("result")) && e.actions.net == null, "");
+        e.ctl.setPinGate(new PinGate() {
+            @Override public boolean required() { return true; }
+            @Override public boolean verify(String pin) { return "1234".equals(pin); }
+        });
+        Reply none = authed(e, "POST", "/api/guests", body, sess), wrong = authed(e, "POST", "/api/guests", body.replace("{\"op\"", "{\"pin\":\"0000\",\"op\""), sess);
+        check("guests: with a family PIN the network is changed only with it", none.status == 403 && "pin_required".equals(none.json().get("error")) && wrong.status == 403 && "pin_wrong".equals(wrong.json().get("error")) && e.actions.net == null, none.body + wrong.body);
+        check("guests: and with it, it is", authed(e, "POST", "/api/guests", body.replace("{\"op\"", "{\"pin\":\"1234\",\"op\""), sess).status == 200 && e.actions.net != null, "");
+        e.ctl.stop("owner");
+    }
+
+    /** 4.5 «وقت المشاهدة»: how it stands and its choices go only to a paired phone, a change waits for the family PIN, and only the sheet's own choices pass */
+    static void watch() throws Exception {
+        Env e = started();
+        String two = "{\"op\":\"start\",\"minutes\":120}";
+        check("watch: no session, no answer and nothing done", send(e, "GET", "/api/watch", null).status == 401 && send(e, "POST", "/api/watch", two).status == 401 && e.actions.calls.isEmpty(), "");
+        String sess = pair(e);
+        e.actions.calls.clear();
+        check("watch: how it stands", Long.valueOf(60).equals(authed(e, "GET", "/api/watch", null, sess).json().get("left")), "");
+        boolean ok = true;
+        for (int m : sa.urtv.home.phone.Schema.WATCH_MINUTES) ok &= authed(e, "POST", "/api/watch", "{\"op\":\"start\",\"minutes\":" + m + ",\"kids\":true}", sess).status == 200;
+        ok &= authed(e, "POST", "/api/watch", "{\"op\":\"until\",\"at\":0}", sess).status == 200 && authed(e, "POST", "/api/watch", "{\"op\":\"until\",\"at\":1425,\"kids\":false}", sess).status == 200
+            && authed(e, "POST", "/api/watch", "{\"op\":\"day\"}", sess).status == 200 && authed(e, "POST", "/api/watch", "{\"op\":\"stop\"}", sess).status == 200;
+        check("watch: each choice arrives as it was pressed", ok && e.actions.calls.equals(Arrays.asList("watch:start:30:null:true", "watch:start:60:null:true", "watch:start:120:null:true", "watch:start:180:null:true",
+            "watch:until:null:0:null", "watch:until:null:1425:false", "watch:day:null:null:null", "watch:stop:null:null:null")), e.actions.calls.toString());
+        Reply late = authed(e, "POST", "/api/watch", "{\"op\":\"more\",\"minutes\":15}", sess);
+        check("watch: more time when it has just ended is told so", "not_running".equals(late.json().get("error")), late.body);
+        e.actions.calls.clear();
+        StringBuilder let = new StringBuilder();
+        for (String b : new String[] {"{}", "{\"op\":\"start\"}", "{\"op\":\"start\",\"minutes\":45}", "{\"op\":\"start\",\"minutes\":\"60\"}", "{\"op\":\"start\",\"minutes\":-30}", "{\"op\":\"start\",\"minutes\":60,\"at\":60}",
+                "{\"op\":\"start\",\"minutes\":60,\"kids\":1}", "{\"op\":\"until\"}", "{\"op\":\"until\",\"at\":1440}", "{\"op\":\"until\",\"at\":7}", "{\"op\":\"until\",\"at\":-15}", "{\"op\":\"until\",\"at\":60,\"minutes\":30}",
+                "{\"op\":\"more\",\"minutes\":120}", "{\"op\":\"more\",\"minutes\":15,\"kids\":true}", "{\"op\":\"stop\",\"minutes\":15}", "{\"op\":\"off\"}", "{\"op\":\"day\",\"minutes\":30}", "{\"op\":\"stop\",\"now\":true}"})
+            if (authed(e, "POST", "/api/watch", b, sess).status != 400) let.append(b);
+        check("watch: anything else does nothing", let.length() == 0 && e.actions.calls.isEmpty(), let + e.actions.calls.toString());
+        e.ctl.setPinGate(new PinGate() {
+            @Override public boolean required() { return true; }
+            @Override public boolean verify(String pin) { return "1234".equals(pin); }
+        });
+        e.now[0] += 6_000;
+        for (String b : new String[] {two, "{\"op\":\"more\",\"minutes\":60}", "{\"op\":\"stop\"}"}) {
+            Reply none = authed(e, "POST", "/api/watch", b, sess);
+            if (none.status != 403 || !"pin_required".equals(none.json().get("error"))) let.append(b);
+        }
+        Reply wrong = authed(e, "POST", "/api/watch", "{\"op\":\"stop\",\"pin\":\"9999\"}", sess);
+        check("watch: with a family PIN every change waits for it, looking does not", let.length() == 0 && "pin_wrong".equals(wrong.json().get("error")) && e.actions.calls.isEmpty()
+            && authed(e, "GET", "/api/watch", null, sess).status == 200, let + wrong.body);
+        check("watch: with it, it is done, and the PIN goes no further", authed(e, "POST", "/api/watch", "{\"op\":\"stop\",\"pin\":\"1234\"}", sess).status == 200 && e.actions.calls.equals(Arrays.asList("watch:stop:null:null:null")), e.actions.calls.toString());
+        check("watch: its page is a small page of its own, only to look at", send(e, "POST", "/w", "{}").status == 405, "");
+        e.ctl.stop("owner");
+    }
+
+    /** 4.5 «ختمة البيت»: the family's phones on one khatma: the first press on a part keeps it, the second is told whose it is and gets the fresh list; what is no press does nothing */
+    static void khatma() throws Exception {
+        Env e = started();
+        final String url = "/api/khatma";
+        check("khatma: no session, no name and no press", send(e, "GET", url, null).status == 401 && send(e, "POST", url, "{\"op\":\"start\"}").status == 401 && !(Boolean) e.actions.khatma(null).get("active"), "");
+        String one = pair(e), two = pair(e);
+        authed(e, "POST", url, "{\"op\":\"name\",\"name\":\"سالم\"}", one);
+        Reply second = authed(e, "POST", url, "{\"op\":\"name\",\"name\":\"Noura\"}", two), start = authed(e, "POST", url, "{\"op\":\"start\"}", one), again = authed(e, "POST", url, "{\"op\":\"start\"}", two);
+        String id = String.valueOf(start.json().get("id"));
+        check("khatma: two phones start it: it is one khatma, with both names", "same".equals(again.json().get("word")) && id.equals(again.json().get("id")) && ((List<?>) again.json().get("people")).size() == 2
+            && Long.valueOf(2).equals(second.json().get("who")), again.body);
+        String press = "{\"op\":\"part\",\"id\":\"" + id + "\",\"part\":12,\"was\":\"f\",\"to\":\"t";
+        Reply a = authed(e, "POST", url, press + "1\"}", one), b = authed(e, "POST", url, press + "2\"}", two);
+        check("khatma: both saw the part free: the first has it, the second is told and sees whose it is", "ok".equals(a.json().get("word")) && b.status == 200 && "late".equals(b.json().get("word"))
+            && "t1".equals(((List<?>) b.json().get("parts")).get(11)) && "t1".equals(((List<?>) authed(e, "GET", url, null, two).json().get("parts")).get(11)), b.body);
+        final java.util.concurrent.atomic.AtomicInteger won = new java.util.concurrent.atomic.AtomicInteger(), late = new java.util.concurrent.atomic.AtomicInteger();
+        final List<String> odd = java.util.Collections.synchronizedList(new ArrayList<String>());
+        for (int n = 13; n <= 30; n++) {   // the same moment, eighteen times
+            final java.util.concurrent.CyclicBarrier go = new java.util.concurrent.CyclicBarrier(2);
+            Thread[] both = new Thread[2];
+            for (int k = 0; k < 2; k++) {
+                final String who = k == 0 ? one : two, body = "{\"op\":\"part\",\"id\":\"" + id + "\",\"part\":" + n + ",\"was\":\"f\",\"to\":\"t" + (k + 1) + "\"}", mine = "t" + (k + 1);
+                final int part = n;
+                both[k] = new Thread(() -> {
+                    try {
+                        go.await();
+                        Reply r = authed(e, "POST", url, body, who);
+                        String word = String.valueOf(r.json().get("word"));
+                        boolean has = mine.equals(((List<?>) r.json().get("parts")).get(part - 1));
+                        if (word.equals("ok") && has) won.incrementAndGet(); else if (word.equals("late") && !has) late.incrementAndGet(); else odd.add(part + word + has);
+                    } catch (Exception x) { odd.add(String.valueOf(x)); }
+                });
+                both[k].start();
+            }
+            for (Thread t : both) t.join();
+        }
+        check("khatma: two phones on one part at the same moment, eighteen times: one of them has it, the other is told", won.get() == 18 && late.get() == 18 && odd.isEmpty(), won + " " + late + " " + odd);
+        String before = String.valueOf(e.actions.khatma(null));
+        String[] bad = {"{}", "{\"op\":\"seen\",\"id\":\"" + id + "\"}", "{\"op\":\"part\",\"id\":\"" + id + "\",\"part\":31,\"was\":\"f\",\"to\":\"t1\"}", "{\"op\":\"part\",\"id\":\"" + id + "\",\"part\":1,\"was\":\"f\"}",
+            "{\"op\":\"part\",\"id\":\"" + id + "\",\"part\":1,\"was\":\"f\",\"to\":\"x\"}", "{\"op\":\"part\",\"id\":\"a|b\",\"part\":1,\"was\":\"f\",\"to\":\"t1\"}", "{\"op\":\"name\",\"name\":\"\"}", "{\"op\":\"name\",\"name\":\"a\\nb\"}",
+            "{\"op\":\"name\",\"name\":\"" + "a".repeat(81) + "\"}", "{\"op\":\"name\",\"name\":\"a\",\"who\":1}", "{\"op\":\"goal\",\"id\":\"" + id + "\",\"goal\":\"m2026-12-31\"}", "{\"op\":\"drop\",\"who\":\"1\"}", "{\"op\":\"unstop\"}", "{\"op\":\"undrop\",\"id\":\"k1\"}", "{\"op\":\"unstop\",\"id\":\"k1\",\"who\":1}", "{\"op\":\"start\",\"more\":1}"};
+        StringBuilder let = new StringBuilder();
+        for (String x : bad) if (authed(e, "POST", url, x, one).status == 200) let.append(x);
+        check("khatma: a wrong request does nothing", let.length() == 0 && before.equals(String.valueOf(e.actions.khatma(null))), let.toString());
+        authed(e, "POST", url, "{\"op\":\"stop\",\"id\":\"" + id + "\"}", one);
+        Reply there = authed(e, "GET", url, null, two), back = authed(e, "POST", url, "{\"op\":\"unstop\",\"id\":\"" + id + "\"}", two), twice = authed(e, "POST", url, "{\"op\":\"unstop\",\"id\":\"" + id + "\"}", one);
+        check("khatma: ended on one phone, the other one still has the way back, and a second press of it is no fault (R-818)", id.equals(there.json().get("ended")) && "ok".equals(back.json().get("word"))
+            && before.equals(String.valueOf(e.actions.khatma(null))) && !back.json().containsKey("ended") && "same".equals(twice.json().get("word")), there.body + back.body);
+        Reply out = authed(e, "POST", url, "{\"op\":\"drop\",\"who\":2}", one), in = authed(e, "POST", url, "{\"op\":\"undrop\",\"who\":2}", two);
+        check("khatma: a name taken out on one phone comes back from the other, with its parts", "Noura".equals(String.valueOf(((java.util.Map<?, ?>) out.json().get("out")).get("name")))
+            && "ok".equals(in.json().get("word")) && before.equals(String.valueOf(e.actions.khatma(null))) && !in.json().containsKey("out"), out.body + in.body);
+        Reply unseen = authed(e, "POST", url, "{\"op\":\"name\",\"name\":\"ريم \uD83E\uDEFF\"}", one);   // a sign newer than this TV's Android (nobody's yet)
+        List<?> people = (List<?>) unseen.json().get("people");
+        check("khatma: a name with a sign this TV does not know goes in without the sign (R-817)", unseen.status == 200 && "ok".equals(unseen.json().get("word")) && people.size() == 3
+            && "ريم".equals(((java.util.Map<?, ?>) people.get(2)).get("name")), unseen.status + " " + unseen.body);
+        authed(e, "POST", url, "{\"op\":\"drop\",\"who\":3}", one);
+        e.ctl.setPinGate(new PinGate() {
+            @Override public boolean required() { return true; }
+            @Override public boolean verify(String pin) { return false; }
+        });
+        check("khatma: a child marks their part without the family PIN, and takes it back", "ok".equals(authed(e, "POST", url, "{\"op\":\"part\",\"id\":\"" + id + "\",\"part\":12,\"was\":\"t1\",\"to\":\"d1\"}", two).json().get("word"))
+            && "ok".equals(authed(e, "POST", url, "{\"op\":\"part\",\"id\":\"" + id + "\",\"part\":12,\"was\":\"d1\",\"to\":\"t1\"}", two).json().get("word")), "");
+        e.actions.khatma.guests = true;
+        Reply hid = authed(e, "GET", url, null, one);
+        check("khatma: with guests in the house the phone gets one word and no name", "guests_on".equals(hid.json().get("error")) && !hid.body.contains("سالم") && !hid.body.contains("Noura"), hid.body);
+        e.ctl.stop("owner");
+    }
+
     /** 4.3 S2 and S11: a throwing session-end callback never keeps the server up; an answered pairing request the phone never reads expires. */
     static void hardening43() throws Exception {
         Env e = started();

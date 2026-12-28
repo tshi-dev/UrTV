@@ -70,6 +70,9 @@ final class ControlCenter {
         void openSaverSettings();   // its long OK
         void openGames();           // 4.3.1 «الألعاب»: the games list of the screensaver app
         void openMatches();         // «المباريات»: our own page, locked as its button on the home is
+        boolean guestsOn();         // 4.5 «وضع الضيوف»: is it on
+        void guests();              // on, or «الضيوف راحوا» (the family PIN first)
+        void openGuests();          // its page, locked by «@urtv»
         String updateLine();        // 4.3.1: the one line when the two apps are not the same build (null: they are); its row opens «تحديث تلفزيوني»
         void openUpdate();
         void openCity();            // 4.3.1 «المدينة»: the screensaver app's city chooser
@@ -292,7 +295,7 @@ final class ControlCenter {
         };
         Item test = tile("speed", S.t("سرعة النت"), S.t("قِسها الحين"), R.drawable.ic_speed, null);
         test.action = () -> speedTest(test);
-        tile("sleep", S.t("مؤقت النوم"), sleepLine(), R.drawable.ic_sleep, () -> { dismiss(); host.openSleep(anchor); }).on = timed();
+        tile("sleep", S.tv(WatchWords.NAME), sleepLine(), R.drawable.ic_sleep, () -> { dismiss(); host.openSleep(anchor); }).on = timed();
         Item off = tile("off", S.t("أطفئ التلفزيون"), offLine(), R.drawable.ic_power, null);
         off.action = () -> turnOffNow();
         off.as(null, offBrief(), S.t("أطفئ"));
@@ -324,6 +327,9 @@ final class ControlCenter {
             tile("settings", S.t("الإعدادات"), S.t("كل الخيارات"), R.drawable.ic_settings, () -> { dismiss(); host.openSettings(); }).as(S.t("الشكل والبطاقات وكل شي"), null, null);
         }
         tile("matches", S.t("المباريات"), matchLine(), R.drawable.ic_matches, () -> { dismiss(); host.openMatches(); }).as(S.t("الجدول والنتائج والترتيب"), matchBrief(), null);
+        // 4.5 «وضع الضيوف»: one press; a long OK: its page (the guests' Wi-Fi, its tile in the favourites)
+        Item guests = tile("guests", S.t("وضع الضيوف"), host.guestsOn() ? S.t("شغّال") : S.t("رحّب بضيوفك"), R.drawable.ic_guests, () -> { dismiss(); host.guests(); });
+        guests.hold = () -> { dismiss(); host.openGuests(); };
         String upd = host.updateLine();
         if (upd != null) tile("update", upd, "", R.drawable.ic_update, () -> { dismiss(); host.openUpdate(); });
         tile("tv", S.t("إعدادات الجهاز"), S.t("إعدادات التلفزيون"), R.drawable.ic_center,
@@ -1387,7 +1393,7 @@ final class ControlCenter {
 
     private String sleepLine() {
         int left = SleepTimer.minutesLeft(act);
-        return Digits.of(left > 0 ? S.t("يعمل: باقي %s د", left) : S.t("متوقف"));
+        return left > 0 ? WatchWords.left(left) : S.t("كم نتفرّج؟");
     }
 
     /** a time as the two pictures write it: its digits alone, without «ص» or «م» */

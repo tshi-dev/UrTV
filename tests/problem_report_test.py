@@ -15,7 +15,7 @@ def check(name, ok, detail=""):
 
 src = {n: (SETUP / f"{n}.java").read_text(encoding="utf-8") for n in ("ProblemReport", "ProblemSender", "SetupRunner", "SetupActivity", "SetupHost")}
 act, send, run = src["SetupActivity"], src["ProblemSender"], src["SetupRunner"]
-check("one address, one place that sends, and it is counted", re.findall(r'"(https?://[^"]+)"', src["ProblemReport"] + send) == ["https://c.zadhm.com/r"] and send.count("openConnection()") == 1 and "NetLog.count(" in send)
+check("one address, one place that sends, and it is counted", re.findall(r'"(https?://[^"]+)"', src["ProblemReport"] + send) == ["https://c.urtv.tv/r"] and send.count("openConnection()") == 1 and "NetLog.count(" in send)
 check("nothing is kept or sent without the yes", "!ProblemReport.allowed(s)) return;" in send and "ProblemReport.allowed(s) ? ProblemReport.waiting(s) : null" in send and send.count("post(ProblemReport.body(") == 1 and "if (wrong.isEmpty() || !allowed(s)) return false;" in src["ProblemReport"])
 go = act[act.index("private void go(final boolean undoIt)"):act.index("private void goAfterPin")]
 box = act[act.index("private TextView consentBox()"):act.index("private void reportNumber()")]
@@ -32,7 +32,7 @@ check("a report that fails never ends a run, and is not made on the run's or the
 doc = (ROOT / "docs/PROBLEM-REPORTS.md").read_text(encoding="utf-8")
 log = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
 check("the changelog (the release's notes) says the tick as it is: the setup starts only with it, never «asked once»", "مربع مكتوب عليه أوافق، والإعداد ما يبدأ إلا إذا علّمت عليه" in log and "يوصلنا إذا سمحت" not in log and "only if you say yes; asked once" not in log)
-check("the docs say it", "c.zadhm.com/r" in doc and "PROBLEM-REPORTS.md" in (ROOT / "docs/NETWORK.md").read_text(encoding="utf-8"))
+check("the docs say it", "c.urtv.tv/r" in doc and "c.urtv.tv/s" in doc and "PROBLEM-REPORTS.md" in (ROOT / "docs/NETWORK.md").read_text(encoding="utf-8"))
 
 if not shutil.which("javac"):
     print("SKIP the rules on a JVM: no javac")

@@ -11,6 +11,7 @@ python3 tests/tilawah_test.py
 python3 tests/no_banned_names_test.py   # the owner: no Palestine and no Israel in any game or quiz
 python3 tests/hadith_number_test.py   # Sahih Muslim: the standard number, never the dataset index
 python3 tests/prayer_math_test.py
+node tests/adhan_port_test.mjs   # the port the crosscheck leans on
 python3 tests/prayer_crosscheck_test.py
 python3 tests/prayer_crosscheck_world_test.py
 python3 tests/prayer_cache_zone_test.py   # 4.4 beta 4: the kept prayer times are the zone's
@@ -278,6 +279,9 @@ python3 tests/task_ids_test.py
 python3 tests/task_typed_test.py
 python3 tests/render_gone_test.py
 python3 tests/sleep_boot_test.py
+python3 tests/watch_rule_test.py
+python3 tests/watch_time_test.py
+python3 tests/kids_day_test.py   # 4.5 «وقت الأطفال كل يوم»: what counts, the day at 04:00, clocks that are moved, the power button and the plug, the parents' extra time, 400 families in any order
 python3 tests/photo_prep_test.py
 python3 tests/photos_sh_test.py
 python3 tests/music_adhan_own_test.py
@@ -343,6 +347,7 @@ python3 tests/now_playing_test.py
 python3 tests/now_card_close_test.py   # 4.4 beta 4: Back closes «يُتلى الآن», paused 10 minutes it hides
 python3 tests/digits_text_test.py
 python3 tests/page_stamp_test.py
+python3 tests/page_parts_test.py   # R-820: a page that updated itself brings the parts of its code, all or nothing, from its own build's branch
 python3 tests/greeting_test.py
 python3 tests/greeting_name_test.py
 python3 tests/netgate_test.py
@@ -484,6 +489,17 @@ python3 tests/prefetch_test.py
 # 4.4: tests that existed but CI never ran (all pass on next; about 50 s together)
 python3 tests/adhan_late_test.py   # Hotfix 4.3 «الأذان الساعة 12 الليل»: an adhan alarm that arrives late, early, with no prayer time or not near
 python3 tests/clean_update_43_test.py   # a TV that used 4.3's «UrTV النظيف»: every choice of it is there after the update, on and off
+python3 tests/guests_rule_test.py   # 4.5 «وضع الضيوف»: every card, word, page, button, notice and alarm of our apps is decided in GuestsRule; a new one with no decision fails here
+python3 tests/khatma_rule_test.py   # 4.5 «ختمة البيت»: its whole rule run as it is: parts, two phones on one part, sharing out, names, the goal, the end once
+python3 tests/khatma_days_test.py   # 4.5 «ختمة البيت»: the days a goal can be: the end of the month, the end of Ramadan, from any day of the year
+python3 tests/khatma_page_test.py   # 4.5 «ختمة البيت», the page and its doors: one press for each step, the second press said kindly, the end once and over nothing, hidden from guests, words that blame nobody
+python3 tests/guests_test.py   # 4.5 «وضع الضيوف»: the guests' Wi-Fi leaves the TV in its code only (read back by a decoder), the way back, the PIN
+python3 tests/eid_rule_test.py   # 4.5 «تهنئة العيد»: which day of which Eid it is in this house: the home's rule and the page's side by side over eight years, and the 29th of Ramadan is never announced
+python3 tests/eyes_test.py   # R-843 to R-852: what a second look at the new pages of 4.5 found, each kept as a number
+node tests/eid_page.test.mjs   # 4.5 «تهنئة العيد» on the screensaver: the eve from Maghrib, each day by its name, never on the 29th, off by one word, and nothing drawn over the adhan or a reminder
+python3 tests/eid_test.py   # 4.5 «تهنئة العيد»: no network, no setting of the person's written, the name in no address, guests see no name and no photo, nothing it draws runs on, the photos are ours
+python3 tests/eid_gifts_test.py   # 4.5 «العيدية»: the hidden cards are mixed whole, opened once, that day's only; no money, no network, not for guests, and a child's mode opens them but writes none
+python3 tests/friday_place_test.py   # 4.5: a photo's place only when its own title says it; the switch; Friday's line is a plain reminder
 python3 tests/clean_mode_test.py   # 4.4 «الوضع البسيط» (until 4.3 «UrTV النظيف»): a mask over the home; off is the home as it was, for every look; three presses from a fresh TV
 python3 tests/clean_prayer_card_test.py   # the prayer card of «الوضع البسيط» (4.3's «UrTV النظيف») («بطاقة الصلاة»: بدون / سطر تحت التاريخ / بطاقة; «مكان البطاقة»: وسط / تحت الساعة
 python3 tests/clear_text_test.py   # «نص أوضح» (4.3.1): one setting that makes the grey words and numbers of the home and the screensaver as clear
@@ -642,7 +658,15 @@ node tests/sport_tops.test.mjs   # «رياضي»: SPORTS.tops(n), the top of ev
 node tests/matches_archive.test.mjs   # «المباريات» with the match archive (data-archive): every followed team, yesterday's results, a club, a league, the chooser
 node tests/add_lag.test.mjs   # 4.4 beta 2: the page's chooser of 800 leagues draws round the focus; the club search draws once the typing rests
 node tests/phone_page.test.mjs
+node tests/phone_watch.test.mjs   # 4.5 «وقت المشاهدة»: its small page on the phone (/w), what it sends to /api/watch and what it says, the PIN, both languages
 node tests/sync_cards.test.mjs   # «توحيد المظهر» on the page: the cards in the material's fill, line and ink, readable on a light look
+node tests/guests_page.test.mjs   # 4.5 «وضع الضيوف»: the pages opened with a stripped address draw nothing of the family
+node tests/guests_phone.test.mjs   # 4.5 «وضع الضيوف»: the phone's page for it: the Wi-Fi goes once and nothing of it stays or comes back, the PIN, both languages
+node tests/friday_place.test.mjs   # 4.5: where a photo was taken, one small line over nothing else; Friday's line in the adhkar card, from Fajr to Maghrib only
+node tests/khatma_card.test.mjs   # 4.5 «ختمة البيت», the card: the counted words, the ring of thirty, names of every kind, a goal gone by never said, every look, Arabic and English
+node tests/guests_doors.test.mjs   # R-813: with guests in the house the pages of the backup and of «صوري» say one kind line on a phone that is connected already
+node tests/khatma_phone.test.mjs   # 4.5 «ختمة البيت», the phone's page: taking, marking and undoing by one press, a part someone was faster to, the TV off, a small phone, both languages
+node tests/countdown_card.test.mjs   # 4.5 «العدّ التنازلي»: the salary and «حساب المواطن» with their weekend rule, several days at once, the nearest one big with its thin line
 node tests/couch_form.test.mjs   # 4.4 «كنبة»: every card in the one low form (#couch=1), nothing cut, Arabic and English
 node tests/hands.test.mjs   # 4.4 «شكل الساعة: عقارب»: the dial in every minute of the day, both digits, every size and design; nothing extra on a weak TV
 python3 tests/hands_test.py   # 4.4 «شكل الساعة: عقارب» on «كنبة»: HandsPlan's words, angles and gold bead, the same dial as the page's
@@ -735,3 +759,11 @@ node tests/linked.test.mjs   # a phone joined by the site: the real LinkedPhones
 node tests/support_test.mjs   # 4.5 the supporter card (docs/SUPPORT.md): off until the site is online, and only a signed yes for this TV counts
 python3 tests/tv745_test.py   # 4.4 the faults seen on the real TV with build 745 (R-1160 to R-1173)
 node tests/turning_height.test.mjs   # 4.4 the turning place keeps its height, nothing on the page moves
+python3 tests/iftar_test.py   # 4.5 «رمضان في البيت»: when the iftar's screen is up and what it counts, the cannon's rule, and the adhan that always comes
+python3 tests/one_calendar_test.py   # 4.5: the answer to «العيد بكرة؟» decides the day for the iftar's evening, its cannon, the khatma's goal and the date line, the home's rule and the page's side by side
+python3 tests/over_home_test.py   # 4.5: one full page at a time over the home: the children's moon, the guests, the iftar, the Eid's greeting; what opens by itself waits, Home from another app closes nothing
+python3 tests/iftar_khatma_test.py   # 4.5: the iftar's third box: the next part of the family's khatma nobody has read, or the day's part; OK opens the right page, off the UI thread
+python3 tests/page_photo_test.py   # 4.5: a photo behind every new page, clearly there, and every word on it at 4.5 to 1 over photos we ship, in every look; the khatma's page wide and calm
+python3 tests/plain_words_test.py   # 4.5: lines that were read one way and meant another: the countdown in English, the way to the phone's code, a free juz, who «we» is, one name for one thing
+node tests/iftar_page.test.mjs   # 4.5: the same rule and screen on the screensaver, second by second
+python3 tests/iftar_cannon_test.py   # 4.5 «مدفع الإفطار»: the sound measured, and the service around it

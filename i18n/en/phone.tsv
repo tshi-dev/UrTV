@@ -58,7 +58,8 @@
 شاشة التوقف	Screensaver
 شغّل شاشة التوقف الآن	Start the screensaver
 تبدأ تلقائيًا بعد	Starts by itself after
-مؤقت النوم	Sleep timer
+وقت المشاهدة	Watch time
+كم نتفرّج؟	How long do we watch?
 إلغاء	Cancel
 إعدادات سريعة	Quick settings
 الوضع الفاتح	Light mode
@@ -186,7 +187,7 @@
 ما نعرف وقت الأذان الجاي للحين.	We don’t know the next adhan time yet.
 بعد\u0020	In\u0020
 ينتهي بعد\u0020	Ends in\u0020
-المؤقت متوقف.	The timer is off.
+اختاروا كم، وتقدرون تزيدونه من هنا.	Choose how long. You can add more from here.
 إصدار تلفزيونك:\u0020	Your TV version:\u0020
 الجوالات المتصلة:\u0020	Connected phones:\u0020
 المدينة الحالية:\u0020	Current city:\u0020
@@ -276,3 +277,6 @@
 الأذان لكل صلاة	Adhan for each prayer
 جرّب مرة ثانية بعد شوي.	Try again in a while.
 احذف تطبيق ما تستخدمه وجرّب مرة ثانية.	Remove an app you do not use and try again.
+وضع الضيوف	Guests mode
+واي فاي الضيوف	Guest Wi-Fi
+ختمة البيت	Family Khatma

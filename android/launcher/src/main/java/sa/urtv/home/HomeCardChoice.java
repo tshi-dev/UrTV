@@ -97,12 +97,12 @@ final class HomeCardChoice {
     }
 
     /**
-     * The cards' page as the launcher opens it: url(), and live=1 added when «المهام» or the stocks card is among the cards (the page then
+     * The cards' page as the launcher opens it: url(), and live=1 added when «المهام», the stocks card or «ختمة البيت» is among the cards (the page then
      * draws their ring, and «المهام»'s mic mark).
      */
     static String liveUrl(String[] choice) {
         String u = url(choice);
-        return u != null && (hasTasks(choice) || hasStocks(choice)) ? u + "&live=1" : u;
+        return u != null && (hasTasks(choice) || hasStocks(choice) || place(choice, "khatma") >= 0) ? u + "&live=1" : u;
     }
 
     /**
@@ -113,7 +113,7 @@ final class HomeCardChoice {
     static String url(String[] choice) {
         if (choice == null) return PRAYERS;
         if ("none".equals(choice[1]) || choice[1].isEmpty()) return null;
-        String frag = choice[0].replaceAll("(^|&)(panel|week)=[^&]*", "");   // the screensaver's own card choice
+        String frag = choice[0].replaceAll(place(choice, "khatma") < 0 ? "(^|&)(panel|week|khatma)=[^&]*" : "(^|&)(panel|week)=[^&]*", "");   // the screensaver's own card choice; 4.5: a press on the khatma builds the cards again only where one shows it
         return base(choice[0]) + frag + "&panel=" + choice[1].split(",")[0] + "&home_panel=" + choice[1] + "&widget=1";
     }
 
@@ -122,7 +122,7 @@ final class HomeCardChoice {
      */
     static String footballUrl(String[] choice) {
         if (choice == null) return null;
-        String frag = choice[0].replaceAll("(^|&)(panel|week)=[^&]*", "");
+        String frag = choice[0].replaceAll("(^|&)(panel|week|khatma)=[^&]*", "");
         return base(choice[0]) + frag + "&widget=1&football=1&sport=1&glass=1";   // sport=1: «الملعب» as the owner's picture of 26 Dec; a home of 4.3 asks without it and gets the widgets it knows; glass=1: SportGlass draws the cards' ground, the page only their words
     }
 
@@ -133,7 +133,7 @@ final class HomeCardChoice {
 
     /** «المباريات», the page of the games, on that fragment; event opens one game's card at once (null or "" for none). */
     static String matchesUrl(String frag, String event) {
-        String f = frag == null ? "" : frag.replaceAll("(^|&)(panel|week|widget|home_panel)=[^&]*", "");
+        String f = frag == null ? "" : frag.replaceAll("(^|&)(panel|week|widget|home_panel|khatma)=[^&]*", "");
         return base(frag) + f + "&matchpage=1" + (event != null && event.matches("\\d{1,12}") ? "&event=" + event : "");
     }
 

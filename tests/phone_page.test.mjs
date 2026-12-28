@@ -85,10 +85,6 @@ async function boot({ state = NEW(), w = 360, h = 740, scheme = 'dark', hash = '
       await sleep(70); c.iconNow--;
       return route.fulfill({ status: 200, contentType: 'image/png', headers: { 'Cache-Control': 'private, max-age=86400' }, body: PNG });
     }
-    if (p === '/api/do' && c.pin && body && body.op === 'sleep_cancel') {
-      if (body.pin === undefined) return J({ ok: false, error: 'pin_required' }, 403);
-      if (body.pin !== '1234') return J({ ok: false, error: 'pin_wrong' }, 403);
-    }
     if (p === '/api/set' && c.setDelay) await sleep(c.setDelay);
     if (p === '/api/set' && c.pin) {
       if (!body || body.pin === undefined) return J({ ok: false, error: 'pin_required' }, 403);
@@ -364,17 +360,14 @@ await T('now', async () => {
   await tab(N, 'now');
   check('next adhan is shown', (await N.p.textContent('#nextA')).includes('العصر') && L(await N.p.textContent('#nextA')).includes('20 دقيقة'), await N.p.textContent('#nextA'));
   check('no adhan live: no stop button', !(await N.p.isVisible('#adhanStop2')));
-  await N.p.locator('#sleepOpts button', { hasText: '٣٠' }).click(); await until(() => posts(N, '/api/set').length);
-  check('the sleep card posts /api/set {sleep_minutes: 30}', JSON.stringify(posts(N, '/api/set')[0].body) === '{"sleep_minutes":30}', JSON.stringify(posts(N, '/api/set')[0].body));
-  const opts = await N.p.$$eval('#sleepOpts button', bs => bs.map(b => b.textContent.trim())).then(a => a.map(L));
-  check('sleep options 15/30/60/90', opts.length === 4 && ['15', '30', '60', '90'].every((m, i) => opts[i].startsWith(m)), opts.join());
-  await N.p.click('#sleepCancel'); await until(() => posts(N, '/api/do').length);
-  check('«إلغاء» posts /api/do {op: sleep_cancel}', JSON.stringify(posts(N, '/api/do')[0].body) === '{"op":"sleep_cancel"}');
-  await N.p.click('#saverGo'); await until(() => posts(N, '/api/do').length === 2);
-  check('screensaver card posts /api/do {op: screensaver}', JSON.stringify(posts(N, '/api/do')[1].body) === '{"op":"screensaver"}');
+  // 4.5: the sleep timer became «وقت المشاهدة»; its choices, more time and an end to it are on their own small page (tests/phone_watch.test.mjs), the card says how it stands and opens it
+  check('the watch time card: it says what is left and opens /w', L(await N.p.textContent('#sleepNow')).includes('10') && await N.p.getAttribute('a[href="/w"]', 'href') === '/w' && await N.p.isVisible('a[href="/w"]'), await N.p.textContent('#sleepNow'));
+  check('and nothing on the card starts or ends a time by itself', !(await N.p.$('#sleepOpts')) && !(await N.p.$('#sleepCancel')));
+  await N.p.click('#saverGo'); await until(() => posts(N, '/api/do').length === 1);
+  check('screensaver card posts /api/do {op: screensaver}', JSON.stringify(posts(N, '/api/do')[0].body) === '{"op":"screensaver"}');
   check('idle picker shows the current value', (await N.p.inputValue('#saverIdle')) === '10');
-  await N.p.selectOption('#saverIdle', '5'); await until(() => posts(N, '/api/set').length === 2);
-  check('idle minutes post /api/set {saver_idle: 5} as a number', JSON.stringify(posts(N, '/api/set')[1].body) === '{"saver_idle":5}', JSON.stringify(posts(N, '/api/set')[1].body));
+  await N.p.selectOption('#saverIdle', '5'); await until(() => posts(N, '/api/set').length === 1);
+  check('idle minutes post /api/set {saver_idle: 5} as a number', JSON.stringify(posts(N, '/api/set')[0].body) === '{"saver_idle":5}', JSON.stringify(posts(N, '/api/set')[0].body));
   await N.ctx.close();
 });
 
@@ -423,17 +416,12 @@ await T('settings', async () => {
   await N.ctx.close();
 });
 
-// ---- sleep cancel is PIN-protected like /api/set
-await T('sleep cancel pin', async () => {
+// ---- the screensaver asks no PIN (the watch time does: its own page, tests/phone_watch.test.mjs)
+await T('the screensaver and the pin', async () => {
   const S = await boot({ cfg: { pin: true } });
   await tab(S, 'now');
-  await S.p.click('#sleepCancel'); await S.p.waitForSelector('#dlg:not(.hidden)');
-  check('do sleep_cancel answered pin_required opens the PIN prompt', posts(S, '/api/do').length === 1 && !('pin' in posts(S, '/api/do')[0].body));
-  await S.p.fill('#pin', '1234'); await S.p.click('#pinOk');
-  await until(() => posts(S, '/api/do').length === 2); await sleep(150);
-  check('and is resent with the pin', JSON.stringify(posts(S, '/api/do')[1].body) === '{"op":"sleep_cancel","pin":"1234"}' && !(await S.p.isVisible('#dlg')), JSON.stringify(posts(S, '/api/do')[1].body));
-  await S.p.click('#saverGo'); await until(() => posts(S, '/api/do').length === 3);
-  check('do screensaver carries no pin prompt', JSON.stringify(posts(S, '/api/do')[2].body.op) === '"screensaver"' && !(await S.p.isVisible('#dlg')) || posts(S, '/api/do')[2].body.op === 'screensaver');
+  await S.p.click('#saverGo'); await until(() => posts(S, '/api/do').length === 1); await sleep(150);
+  check('do screensaver carries no pin prompt', posts(S, '/api/do')[0].body.op === 'screensaver' && !(await S.p.isVisible('#dlg')));
   await S.ctx.close();
 });
 
@@ -713,7 +701,7 @@ await T('counting and the delay', async () => {
   const sel = (await p.$$eval('#saverIdle option', os => os.map(o => [o.value, o.textContent, o.selected]))).map(([v, t, on]) => [v, L(t), on]);
   check('a 45 s delay is shown as the current choice «45 ثانية», the minutes after it', JSON.stringify(sel[0]) === '["","45 ثانية",true]' && sel.length === 7, JSON.stringify(sel));
   check('the minutes counted right: دقيقة, دقيقتين, 5 دقائق, 10 دقائق, 15 دقيقة', sel.slice(1).map(o => o[1]).join('|') === 'دقيقة|دقيقتين|5 دقائق|10 دقائق|15 دقيقة|30 دقيقة', sel.map(o => o[1]).join('|'));
-  check('the sleep timer chips: 15 دقيقة … 90 دقيقة', L(await p.textContent('#sleepOpts')).includes('15 دقيقة'));
+  check('the watch time card: 10 دقائق left', L(await p.textContent('#sleepNow')).includes('10 دقائق'), await p.textContent('#sleepNow'));
   const before = posts(S, '/api/set').length;
   await p.selectOption('#saverIdle', '2'); await until(() => posts(S, '/api/set').length > before);
   check('choosing a minute still saves it', JSON.stringify(posts(S, '/api/set').pop().body) === '{"saver_idle":2}');
@@ -769,18 +757,21 @@ for (const scheme of ['dark', 'light']) for (const w of [320, 360]) await T(`on 
   const box = sel => p.evaluate(sel => [...document.querySelectorAll(sel)].map(e => { const b = e.getBoundingClientRect(), c = getComputedStyle(e);
     return { href: e.getAttribute('href'), w: b.width, h: b.height, l: b.left, r: b.right, radius: c.borderTopLeftRadius, svg: e.querySelectorAll('svg').length, text: e.textContent, deco: c.textDecorationLine, chev: getComputedStyle(e, '::after').width }; }), sel);
   const card = await p.evaluate(() => { const c = document.getElementById('msgCard'); return { head: c.querySelector('h2').textContent, kids: [...c.children].map(e => e.id || e.className), ph: document.getElementById('msgT').placeholder, in: c.closest('#t-remote') !== null }; });
-  check(`${scheme} ${w}: one card «على الشاشة» on the remote tab: heading, the field, the button, then four rows (4.4: «الأذان لكل صلاة» and «صوتياتي»)`, card.in && card.head === 'على الشاشة' && card.kids.join() === 'ch,msgT,msgGo,rw,rw,aRw,rw' && card.ph === 'اكتب رسالة للتلفزيون', JSON.stringify(card));
+  check(`${scheme} ${w}: one card «على الشاشة» on the remote tab: heading, the field, the button, then four rows (4.4: «الأذان لكل صلاة» and «صوتياتي») and 4.5's «وضع الضيوف»`, card.in && card.head === 'على الشاشة' && card.kids.join() === 'ch,msgT,msgGo,gst,rw,rw,aRw,rw' && card.ph === 'اكتب رسالة للتلفزيون', JSON.stringify(card));
   const rows = await box('#msgCard a.rw');
   check(`${scheme} ${w}: «ارسم» opens /d, «صوري» /u, «الأذان لكل صلاة» /y and «صوتياتي» /a, each with its icon, label, short line and chevron`, rows.length === 4 && rows[0].href === '/d' && rows[1].href === '/u' && rows[2].href === '/y' && rows[3].href === '/a' && rows[0].text === 'ارسماكتب بإصبعك على الشاشة' && rows[1].text === 'صوريخلفيات وصور التلفزيون' && rows[2].text === 'الأذان لكل صلاةصوت وشاشة' && rows[3].text === 'صوتياتيأدعية وأذاني' && rows.every(r => r.svg === 1 && r.chev === '8px' && r.deco === 'none'), JSON.stringify(rows));
   check(`${scheme} ${w}: the rows are 56 px, one line each, as wide as the field, 16 px corners`, rows.every(r => r.h >= 56 && r.h < 60 && r.radius === '16px' && r.l >= 0 && r.r <= w) && Math.abs(rows[0].w - (await box('#msgT'))[0].w) < 1, JSON.stringify(rows));
   await p.fill('#msgT', '  أهلًا  بكم '); await p.click('#msgGo');
   await until(() => posts(S, '/api/message').length === 1);
   check(`${scheme} ${w}: the message still goes as before (/api/message {text})`, posts(S, '/api/message')[0].body.text === 'أهلًا بكم');
+  await p.click('#gst');
+  await until(() => posts(S, '/api/launch').length === 1);
+  check(`${scheme} ${w}: 4.5 «وضع الضيوف» is one press: /api/launch {target:'@guests'}`, posts(S, '/api/launch')[0]?.body.target === '@guests');
   await tab(S, 'settings');
   const two = await box('#t-settings .q button'), wallet = await box('#t-settings > a.rw');
   check(`${scheme} ${w}: light/dark and the language are two real buttons, 52 px, icon and label, side by side`, two.length === 2 && two.every(b => b.h >= 52 && b.w >= 120 && b.svg === 1 && b.radius === '16px') && Math.abs(two[0].w - two[1].w) < 1
     && two[0].text === (scheme === 'light' ? 'الوضع الداكن' : 'الوضع الفاتح') && two[1].text === 'English', JSON.stringify(two));
-  check(`${scheme} ${w}: «محفظتي» is a full row to /m`, wallet.length === 1 && wallet[0].href === '/m' && wallet[0].text === 'محفظتي' && wallet[0].h >= 56 && wallet[0].w >= w - 33 && wallet[0].svg === 1, JSON.stringify(wallet));
+  check(`${scheme} ${w}: «محفظتي» is a full row to /m, and 4.5's «واي فاي الضيوف» one to /g, «ختمة البيت» one to /k`, wallet.length === 3 && wallet[2].href === '/k' && wallet[2].text === 'ختمة البيت' && wallet[2].h >= 56 && wallet[2].w === wallet[0].w && wallet[2].svg === 1 && wallet[1].href === '/g' && wallet[1].text === 'واي فاي الضيوف' && wallet[1].h >= 56 && wallet[1].svg === 1 && wallet[0].href === '/m' && wallet[0].text === 'محفظتي' && wallet[0].h >= 56 && wallet[0].w >= w - 33 && wallet[0].svg === 1, JSON.stringify(wallet));
   const page = await p.evaluate(() => ({ lnk: document.querySelectorAll('.lnk').length, bare: [...document.querySelectorAll('a')].filter(a => !a.classList.contains('rw')).length, sw: document.documentElement.scrollWidth, pills: [...document.querySelectorAll('.rw, .q button')].filter(e => e.getBoundingClientRect().height > 0 && parseFloat(getComputedStyle(e).borderTopLeftRadius) * 2 >= e.getBoundingClientRect().height).length }));
   check(`${scheme} ${w}: no bare text link left, no pill shape among the new controls, no sideways scroll`, page.lnk === 0 && page.bare === 0 && page.pills === 0 && page.sw <= w, JSON.stringify(page));
   await S.ctx.close();

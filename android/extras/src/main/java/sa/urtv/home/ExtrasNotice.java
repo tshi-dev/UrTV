@@ -103,11 +103,22 @@ final class ExtrasNotice {
             mid.setPadding(0, (int) (16 * u), 0, 0);
             mid.addView(text(c, line, CREAM, 38 * u, true));   // the clubs' names on the flat fill: no colour square (the UI review; the app keeps no crest)
             box.addView(mid);
-        } else {   // a head and one line (the iqama)
-            box.addView(text(c, head, GOLD, 24 * u, false));
+        } else {   // a head and one line (the iqama), with the moon before them («وقت المشاهدة»)
+            LinearLayout words = box;
+            if (in.getBoolean(ExtrasWords.MOON, false)) {
+                box.setOrientation(LinearLayout.HORIZONTAL);
+                box.setGravity(Gravity.CENTER_VERTICAL);
+                LinearLayout.LayoutParams m = new LinearLayout.LayoutParams((int) (64 * u), (int) (64 * u));
+                m.setMarginEnd((int) (24 * u));
+                box.addView(new MoonArt.Dot(c), m);
+                words = new LinearLayout(c);
+                words.setOrientation(LinearLayout.VERTICAL);
+                box.addView(words);
+            }
+            words.addView(text(c, head, GOLD, 24 * u, false));
             TextView l = text(c, line, CREAM, 34 * u, true);
             l.setPadding(0, (int) (12 * u), 0, 0);
-            box.addView(l);
+            words.addView(l);
         }
         return box;
     }

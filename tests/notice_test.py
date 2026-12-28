@@ -24,7 +24,7 @@ upd = m[m.index("private void updateHomeNudge(boolean takeFocus)"):]
 upd = upd[:upd.index("\n    }\n")]
 check("the bar's own messages first: a notice only when the update, the city and the nudge say nothing, never in kids mode",
       "NoticeRule.Notice notice = show || kids ? null : dueNotice();" in upd and upd.index("boolean show = ") < upd.index("dueNotice()"))
-check("«الوضع البسيط»: no notices (the bar is hidden before anything is asked)", upd.index("if (cleanShown)") < upd.index("dueNotice()"))
+check("«الوضع البسيط» and «وضع الضيوف»: no notices (the bar is hidden before anything is asked)", upd.index("if (cleanShown || guests != null)") < upd.index("dueNotice()"))
 check("never over playback: not while our tilawah or adhan plays", "if (sa.urtv.home.tilawah.MusicService.carryOurPlaying()) return null;" in m)
 check("once per id: marked seen as it first appears, kept only for this visit (onPause ends it)",
       'np.edit().putStringSet("notice_seen", s).apply();' in m and "noticeOnScreen = null;   // 4.3.3: a notice was seen on this visit" in m)

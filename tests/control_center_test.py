@@ -51,7 +51,7 @@ check("one page (4.4, the owner's yes of 26 Dec 2026): the whole screen over the
       and "in.animate().alpha(1f).translationY(0f).setDuration(OPEN_MS).setInterpolator(Motion.ease())" in center and "final boolean fade = Ram.low(anchor.getContext());" in center and "if (!fade) in.setTranslationY(px(RISE));" in center
       and "ScrollView" not in center and "setScrollY" not in center and center.count("Bitmap.create") == 1 and "Bitmap.createBitmap(ControlTint.larger(" in center and "ControlLayout" not in center and not (HOME / "ControlLayout.java").exists())
 check("four large blocks (the games with their joystick, the matches, the screensaver, the settings) and one line of eight round ones under them, each with its line (ControlShape); what there is no place for is on the second page",
-      'BIG = {"games", "matches", "saver", "settings"}' in shape and 'SMALL = {"net", "sound", "bluetooth", "sleep", "speed", "city", "tv", "off", "adhan", "mirror", "restart", "apps"}' in shape and "LARGE = 4, PLACES = 8, ROUNDS = 8;" in shape
+      'BIG = {"games", "matches", "saver", "settings"}' in shape and 'SMALL = {"net", "sound", "bluetooth", "sleep", "speed", "city", "tv", "off", "adhan", "guests", "mirror", "restart", "apps"}' in shape and "LARGE = 4, PLACES = 8, ROUNDS = 8;" in shape
       and "new GamesMark(" in center
       and 'S.t("المزيد"), () -> showMore(null)' in center and "TruncateAt.END" in center and "decodeResource" not in center and "ControlText.networkDetail" not in center)
 check("the focus: a solid fill in the look's colours with its ink, coming in over the one motion (Motion: 200 ms, couch-tv's curve)",
@@ -154,8 +154,8 @@ check("PR #18 «إدارة التطبيقات»: the apps actions in order, each
 check("Wi-Fi and Bluetooth side by side, first (docs/UX-REVIEW.md): the network tile, then Bluetooth, then the rest",
       center.index('tile("net"') < center.index('tile("bluetooth"') < center.index('tile("sound"') < center.index('tile("speed"')
       < center.index('tile("sleep"') < center.index('tile("off"') < center.index('tile("mirror"') < center.index('tile("saver"'))
-check("eighteen things at most: «المباريات» (4.4, the one page), «إعادة التشغيل» (PR #65, only while the add-on is on), «الإعدادات» (4.4 beta 4), «إدارة التطبيقات» (PR #18), sleep, off, network, speed, sound, «الأذان والإقامة» (4.3.3), mirroring, Bluetooth, screensaver, the city, the games, the build line, the TV's settings, and (4.4 #62, only while something plays) the black screen",
-      len(re.findall(r'tile\("[a-z]+"', center)) == 18, re.findall(r'tile\("[a-z]+"', center))
+check("nineteen things at most: «المباريات» (4.4, the one page), «إعادة التشغيل» (PR #65, only while the add-on is on), «الإعدادات» (4.4 beta 4), «إدارة التطبيقات» (PR #18), sleep, off, network, speed, sound, «الأذان والإقامة» (4.3.3), mirroring, Bluetooth, screensaver, the city, the games, «وضع الضيوف» (4.5), the build line, the TV's settings, and (4.4 #62, only while something plays) the black screen",
+      len(re.findall(r'tile\("[a-z]+"', center)) == 19, re.findall(r'tile\("[a-z]+"', center))
 # ---- no traffic before OK
 check("the only network code is the speed test's, and it is started by the tile's OK on a worker thread",
       "new SpeedTest()" in center and "HttpURLConnection" not in center and "new Thread(" in center.split("private void speedTest")[1]

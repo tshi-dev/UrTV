@@ -24,7 +24,7 @@ check("the home's bar: the mask goes into the bar's text (before and to the iqam
       "PrayerScreen.mask(c));" in adhan and "PrayerScreen.hiddenNow(NowPlaying.adhanPrayer())" in adhan and "if (hide != 0 && (hide >> HIDE_BIT[i] & 1) != 0) continue;" in bar)
 check("the receiver: PRAYER_SCREEN and PRAYER_STATE are checked, set, and said in the status (prayer_screen=)",
       '"sa.urtv.home.PRAYER_SCREEN"' in mr and '"sa.urtv.home.PRAYER_STATE"' in mr and '"|prayer_screen=" + prayerScreens(prefs)' in mr.replace('\n                + ', '') or "|prayer_screen=" in mr)
-check("the provider answers adhan_prayers: the five states and the hidden mask", '"adhan_prayers".equals(uri.getLastPathSegment())' in prov and 'new String[]{"states", "hide"}' in prov)
+check("the provider answers adhan_prayers: the five states and the hidden mask", '"adhan_prayers".equals(uri.getLastPathSegment())' in prov and 'new String[]{"states", "hide", "iftar_off"}' in prov)   # 4.5: a third column, the evening whose iftar countdown was closed on the home
 sh = rd(ROOT / "optimize/music.sh")
 check("music.sh: adhan screen <prayer> on|off and adhan state <prayer> both|sound|screen|none, in the usage and the status", "      screen)" in sh and "      state)" in sh and "sa.urtv.home.PRAYER_SCREEN" in sh and "sa.urtv.home.PRAYER_STATE" in sh and "prayer_screen=" in sh)
 br, tpl = rd(ROOT / "android/app/src/main/java/sa/urtv/screensaver/NowPlayingBridge.java"), rd(ROOT / "src/template.html")

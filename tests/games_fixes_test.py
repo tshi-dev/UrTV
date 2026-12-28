@@ -48,6 +48,8 @@ sets = re.findall(r"new GameLook\((?:false|true), (0x[0-9A-Fa-f]{8}), (0x[0-9A-F
 sets = [[int(x, 16) for x in s] for s in sets]   # paper, ink, tile, deep, tickOff, saff, onSaff
 side_sets = [[int(x, 16) for x in re.findall(r"0x[0-9A-Fa-f]{8}", m)] for m in re.findall(r"SIDES(?:_NIGHT)? = \{([^}]*)\}", look)]
 hive = src("LetterHiveActivity.java")
+check("R-1225: the hive takes the button off the phones when the time is up or the answer is shown, and nobody pressed starts on «ما أحد»",
+      "play(QuizSound.LOW); tooLate(); }" in hive and "effect(GameSounds.FLIP, .5f, 0); tooLate(); }" in hive and "buzzed < 0) phones.room.waitAll(" in hive and "buzzed >= 0 ? teamOf(buzzed) : 2) : 0" in hive)
 # 4.4: the free cell is paper day and night now (it was the tile's colour, dark at night). R-1176: the owner's drawing has white letters on a team's own cell: deeper colours, so the large letter reads at 3:1 or more
 cells = [[int(x, 16) for x in re.findall(r"0x[0-9A-Fa-f]{8}", r)] for r in re.findall(r"\{(0x[^{}]*)\}", re.search(r"HIVE_CELL = \{(.*?)\}\},", look, re.S).group(0))]
 word = int(re.search(r"\bWORD = (0x[0-9A-Fa-f]{8})", look).group(1), 16)

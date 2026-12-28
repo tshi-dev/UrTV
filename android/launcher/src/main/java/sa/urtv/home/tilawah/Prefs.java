@@ -231,6 +231,9 @@ final class Prefs {
      */
     long lastDue() { return sp.getLong("adhan_due", 0); }
     void setLastDue(long due) { sp.edit().putLong("adhan_due", due).apply(); }
+    /** 4.5: the evening the iftar cannon last sounded for (IftarPlan.key); on the disk before it sounds */
+    String cannonEvening() { return sp.getString("cannon_evening", ""); }
+    boolean setCannonEvening(String key) { return sp.edit().putString("cannon_evening", key).commit(); }
     /** An alarm that came without its time (one set by an older version): when it played, for a five-minute guard. */
     long lastAlarmAt() { return sp.getLong("adhan_alarm_at", 0); }
     void setLastAlarmAt(long at) { sp.edit().putLong("adhan_alarm_at", at).apply(); }

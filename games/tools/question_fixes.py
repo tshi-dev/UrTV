@@ -18,6 +18,7 @@ QUESTIONS = {
 }
 
 COUNTRIES = "المغرب|السودان|جنوب السودان|الصومال|السنغال|النيجر|الرأس الأخضر"
+CONGO_NAMES = {"DR Congo": "جمهورية الكونغو الديمقراطية", "Republic of the Congo": "جمهورية الكونغو"}   # two countries: by the English name, never by the Arabic one
 GLOSS = {"نمر": "tiger", "ظبي": "antelope", "صرصور": "cockroach", "نقانق": "sausages"}
 
 
@@ -34,6 +35,7 @@ def fix_quiz_item(item):
     if key == "sg-oryx":
         q["ar"] = q["ar"].replace("ذو القرنين", "ذي القرنين")
     q["ar"] = re.sub(rf"تقع ({COUNTRIES})(؟|$)", r"يقع \1\2", q["ar"])
+    q["en"] = re.sub(r"\b(of|is) Gambia\?", r"\1 The Gambia?", q["en"])
     if key.startswith("an-class-"):
         match = re.fullmatch(r"إلى أي مجموعة ينتمي حيوان (.+)؟", q["ar"])
         if match:
@@ -48,10 +50,12 @@ def fix_quiz_item(item):
         q["ar"] = re.sub(r"(?:جمهورية )?الكونغو(?: الديمقراطية)?", country, q["ar"])
         q["en"] = re.sub(r"(?<!the )Republic of the Congo", "the Republic of the Congo", q["en"])
     for pair in [item["answer"], *item["wrong"]]:
-        if pair["en"] == "Valletta":
+        if key.startswith("qu-") and pair["en"] == "Valletta":
+            pair.update(ar="البلد", en="Al-Balad")   # surah 90: the word swap meant for Malta's capital had changed it (R-1212)
+        elif pair["en"] == "Valletta":
             pair["ar"] = "فاليتا"
-        if pair["ar"] in {"الكونغو", "الكونغو الديمقراطية"}:
-            pair["ar"] = "جمهورية الكونغو الديمقراطية" if "democratic" in pair["en"].lower() else "جمهورية الكونغو"
+        if pair["en"] in CONGO_NAMES:
+            pair["ar"] = CONGO_NAMES[pair["en"]]
         if key == "mt-unit-adb3a1" and pair["en"] == "51":
             pair.update(ar="٧٢", en="72")
         if pair["ar"] in GLOSS:
@@ -59,8 +63,16 @@ def fix_quiz_item(item):
     return item
 
 
+def congo(text):
+    """the two Congos by their whole names in a sentence of the missing word or true and false"""
+    ar = re.sub(r"(?:جمهورية )?الكونغو(?= )", "جمهورية الكونغو", text["ar"])
+    en = re.sub(r"(?<!the )Republic of the Congo", "the Republic of the Congo", text["en"])
+    text.update(ar=ar, en=en)
+
+
 def fix_truefalse_item(item):
     q = item["question"]
+    congo(q)
     if "Valletta" in q["en"]:
         q["ar"] = q["ar"].replace("البلد", "فاليتا")
         q["en"] = q["en"].replace("of United States", "of the United States")

@@ -19,7 +19,7 @@ import java.util.Comparator;
 final class PhotoCache {
     static final String REPO = "https://raw.githubusercontent.com/tshi-dev/UrTV/" + BuildConfig.BRANCH + "/";
     private static final String BUNDLED = REPO + "assets/backgrounds/", NIGHT = REPO + "assets/night/", HOSTED = REPO + "photos/",
-        FONTS = REPO + "assets/fonts/";
+        FONTS = REPO + "assets/fonts/", PARTS = REPO + "dist/";
     /** the owner's own photos (Own): not a real address, the page asks for N.jpg here and only this app answers */
     static final String OWN = "https://own.urtv.invalid/";
     /** the downloaded photo packs (PackStore): not a real address either; the page asks for ID/N.jpg and ID/credits.json here */
@@ -53,6 +53,13 @@ final class PhotoCache {
                     return jpeg(new java.io.ByteArrayInputStream(small));
                 }
                 return jpeg(new FileInputStream(f));
+            }
+            if (!url.equals(requested) && url.startsWith(PARTS)) {   // a part of the page's code that is not beside it, in a build from another branch: that branch's, not master's (R-820)
+                String name = url.substring(PARTS.length());
+                byte[] js = PageParts.file(name) ? Updater.part(name) : null;
+                java.util.Map<String, String> h = new java.util.HashMap<>();
+                h.put("Access-Control-Allow-Origin", "*");
+                return js == null ? null : new WebResourceResponse("text/javascript", "UTF-8", 200, "OK", h, new java.io.ByteArrayInputStream(js));
             }
             if (url.startsWith(PACKS)) return pack(c, url.substring(PACKS.length()));
             if (url.startsWith(BUNDLED)) {

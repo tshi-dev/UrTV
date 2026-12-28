@@ -12,7 +12,7 @@
 #   optimize/saver.sh find-team الهلال             a club's id (Arabic or English name): id:Name | league
 #   optimize/saver.sh teams 136013:Al-Hilal 150643:Al-Zulfi    followed teams in order (up to the TV's limit, 40 unless teamcap raised it; more are left out and listed; past 20 the TV warns once when the person adds one, an agent's list is taken as it is);
 #                                                  `teams none` (or `teams ""`) follows no team: the defaults (الهلال، المنتخب السعودي) go
-#   optimize/saver.sh card prayers                 beside the clock: shows prayers forecast hourly prayerrow matches nextmatch matchday livenow minitable nextmatches yesterday weekend cuppath formula national verse wisdom adhkar stocks tasks year smart today album countdown fasting none
+#   optimize/saver.sh card prayers                 beside the clock: shows prayers forecast hourly prayerrow matches nextmatch matchday livenow minitable nextmatches yesterday weekend cuppath formula national verse wisdom adhkar stocks tasks year smart today album countdown khatma fasting none
 #   optimize/saver.sh card2 hourly                 a second card beside the clock, shown only while the clock is small (clocksize small):
 #                                                  the same choices but nextprayer and the first card; card2 none = one card (default)
 #   optimize/saver.sh home-card verse,hourly,year  on the home screen (launcher): up to 3 cards, same choices and nextprayer (home only), in this order
@@ -39,6 +39,8 @@
 #   optimize/saver.sh surface tray 100 graphite    home, with looksync off: one surface (quick, cards or tray) on its own: its strength 30 to 100, its fill look, glass or graphite
 #   optimize/saver.sh albummode ten                «ألبوم صوري» (card album): a photo every 4 s (seconds, default), every 10 s (ten) or one a minute (minute)
 #   optimize/saver.sh glow off|light|on            «توهّج لون التطبيق»: the coloured wash behind the focused app on the home: off (default) | light (a third of the strength) | on
+#   optimize/saver.sh photoplace on                «مكان الصورة»: where the screensaver's photo was taken, one small line when its list has it: on or off (default)
+#   optimize/saver.sh kahf on                      «تذكير سورة الكهف»: on a Friday, one quiet line in the adhkar card: on or off (default)
 #   optimize/saver.sh cleartext on                 «نص أوضح»: the grey words and numbers on the home and the screensaver in the look's full text colour (white, or the dark ink on a light look): on | off (default off)
 #   optimize/saver.sh albumtitle off               «ألبوم صوري»: the title above the photo: on (default) or off
 #   optimize/saver.sh albumfit fill                «ألبوم صوري»: fit (the whole photo, default) or fill (the card is filled, the top third kept so faces stay in)
@@ -107,6 +109,10 @@
 #   optimize/saver.sh cardstyle glass1             look of the card beside the clock: current dark1 glass1 dark3 glass3 boxes classic
 #   optimize/saver.sh matchbig on                 «تكبير مباراة فريقك»: the live game big and the card's other games under it (off, the default: alone)
 #   optimize/saver.sh nightline mid               «أوقات الليل» under today's prayers: mid («منتصف الليل»), third («الثلث الأخير»), off (default)
+#   optimize/saver.sh iftar 15                    «رمضان في البيت»: the countdown over the screen in the last minutes before Maghrib in Ramadan (off = the default, 5, 10, 15, 20, 30)
+#   optimize/saver.sh cannon on                   its one soft boom just before that Maghrib adhan (off by default; never without the adhan)
+#   optimize/saver.sh suhoor 30                   the same screen before the imsak, only while the TV is on (off by default; 15, 30, 45, 60)
+#   optimize/saver.sh taraweeh 20:15              the taraweeh's time at their mosque, on that screen (isha = «بعد العشاء», the default)
 #   optimize/saver.sh duaadhan on                 «دعاء الوسيلة»: its card for a few minutes after the adhan (off by default)
 #   optimize/saver.sh goldcard only               «الذهب بالعيار» in the stocks card: with (your stocks), only (gold alone), off (default)
 #   optimize/saver.sh formstyle boxes              «شكل آخر المباريات», a club's last five in the league's table: boxes-letters (default) dots boxes
@@ -154,6 +160,8 @@
 #   optimize/saver.sh slot fasting                 the bottom-left slot: matches (default; the weather when no team is followed)
 #                                                  weather fasting countdown markets none
 #   optimize/saver.sh countdown 2026-12-01 'رحلة الصيف'    the date and name slot=countdown counts down to ("clear" removes it)
+#   optimize/saver.sh countdown more salary,citizen,school  what the card counts to beside it: the salary (the 27th; salary-25 = the 25th), حساب المواطن (the 10th),
+#                                                  the next school break ("none" = nothing more). A Friday goes to Thursday, a Saturday to Sunday
 #   optimize/saver.sh leagues 'Saudi-Arabian Pro League'   whole leagues, up to 24 (the TV warns once past 8 when the person adds one), by English or Arabic name (دوري روشن السعودي) or a catalogue id (id4719);
 #                                                  every game of every club in them joins the teams' games ("" = none)
 #   optimize/saver.sh events f1,ufc               other sports beside the teams' games: f1 ufc boxing  ("" = none)
@@ -319,6 +327,8 @@ case "${1:-}" in
   surface) set1 surface "${2:?usage: optimize/saver.sh surface quick|cards|tray 30..100 look|glass|graphite}:${3:?usage: optimize/saver.sh surface quick|cards|tray 30..100 look|glass|graphite}:${4:?usage: optimize/saver.sh surface quick|cards|tray 30..100 look|glass|graphite}" ;;
   albummode) case "${2:-}" in seconds|ten|minute) set1 albummode "$2" ;; *) echo "usage: optimize/saver.sh albummode seconds|ten|minute"; exit 1 ;; esac ;;
   glow) case "${2:-}" in off|light|on) set1 glow "$2" ;; *) echo "usage: optimize/saver.sh glow off|light|on"; exit 1 ;; esac ;;
+  kahf) case "${2:-}" in on|off) set1 kahf "$2" ;; *) echo "usage: optimize/saver.sh kahf on|off"; exit 1 ;; esac ;;
+  photoplace) case "${2:-}" in on|off) set1 photoplace "$2" ;; *) echo "usage: optimize/saver.sh photoplace on|off"; exit 1 ;; esac ;;
   cleartext) case "${2:-}" in on|off) set1 cleartext "$2" ;; *) echo "usage: optimize/saver.sh cleartext on|off"; exit 1 ;; esac ;;
   albumtitle) case "${2:-}" in on|off) set1 albumtitle "$2" ;; *) echo "usage: optimize/saver.sh albumtitle on|off"; exit 1 ;; esac ;;
   albumfit) case "${2:-}" in fit|fill) set1 albumfit "$2" ;; *) echo "usage: optimize/saver.sh albumfit fit|fill"; exit 1 ;; esac ;;
@@ -348,6 +358,10 @@ case "${1:-}" in
   scenetime)  set1 scenetime "${2:?usage: optimize/saver.sh scenetime on|off}" ;;
   sceneweather) set1 sceneweather "${2:?usage: optimize/saver.sh sceneweather on|off}" ;;
   adhanbar) set1 adhanbar "${2:?usage: optimize/saver.sh adhanbar on|off}" ;;
+  iftar)    set1 iftar "${2:?usage: optimize/saver.sh iftar off|5|10|15|20|30}" ;;   # 4.5 «رمضان في البيت» (off by default)
+  cannon)   set1 cannon "${2:?usage: optimize/saver.sh cannon on|off}" ;;
+  suhoor)   set1 suhoor "${2:?usage: optimize/saver.sh suhoor off|15|30|45|60}" ;;
+  taraweeh) set1 taraweeh "${2:?usage: optimize/saver.sh taraweeh isha|HH:MM}" ;;
   adhanlead) set1 adhanlead "${2:?usage: optimize/saver.sh adhanlead 10|15}" ;;
   updatechannel) ch="${2:?usage: optimize/saver.sh updatechannel beta|latest|next   (stable is another word for latest; next is testing only)}"; [ "$ch" != stable ] || ch=latest; set1 updatechannel "$ch" ;;
   reciter-fav)
@@ -451,11 +465,14 @@ case "${1:-}" in
     set1 stocks "$(IFS=,; echo "$*")" ;;
   slot)     set1 slot "${2:?usage: optimize/saver.sh slot fasting}" ;;
   countdown)
-    [ $# -ge 2 ] && [ $# -le 3 ] || { echo "usage: optimize/saver.sh countdown 2026-12-01 'name' | school | clear"; exit 1; }
-    v=$(quote "$2") || exit 1
-    extra="--es countdown $v"
-    if [ $# -eq 3 ]; then v=$(quote "$3") || exit 1; extra="$extra --es cdname $v"; fi
-    send SET "$extra" ;;
+    [ $# -ge 2 ] && [ $# -le 3 ] || { echo "usage: optimize/saver.sh countdown 2026-12-01 'name' | school | clear | more salary,citizen,school"; exit 1; }
+    if [ "$2" = more ]; then set1 cdmore "${3:?usage: optimize/saver.sh countdown more salary,citizen,school (salary-25 = the 25th) | none}"
+    else
+      v=$(quote "$2") || exit 1
+      extra="--es countdown $v"
+      if [ $# -eq 3 ]; then v=$(quote "$3") || exit 1; extra="$extra --es cdname $v"; fi
+      send SET "$extra"
+    fi ;;
   national) set1 national "${2:?usage: optimize/saver.sh national auto|off}" ;;
   digits)   set1 digits "${2:?usage: optimize/saver.sh digits hindi|latin}" ;;
   hijrioffset)

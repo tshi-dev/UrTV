@@ -102,7 +102,7 @@ await T('english page', async () => {
   check('the header: «25 min left»', (await p.textContent('#left')) === '25 min left', await p.textContent('#left'));
   await tab(S, 'now');
   check('the next adhan: «In 1 hour, 1 min» with an English time', (await p.textContent('#nextA')).endsWith('In 1 hour, 1 min') && /\d (AM|PM)/.test(await p.textContent('#nextA')), await p.textContent('#nextA'));
-  check('the sleep timer: «Ends in 10 min», chips «15 min»…', (await p.textContent('#sleepNow')) === 'Ends in 10 min' && (await p.textContent('#sleepOpts button')) === '15 min', await p.textContent('#sleepNow'));
+  check('the watch time: «Ends in 10 min», and one press to its own page', (await p.textContent('#sleepNow')) === 'Ends in 10 min' && (await p.textContent('a[href="/w"]')).startsWith('How long do we watch?'), await p.textContent('#sleepNow') + ' | ' + await p.textContent('a[href="/w"]'));
   check('the playing card: «Nothing playing», «Pick a reciter and a surah, then Play.»', (await p.textContent('#npT')) === 'Nothing playing' && (await p.textContent('#playerNow')) === 'Pick a reciter and a surah, then press Play.');
   check('the screensaver delay in English minutes', (await p.$$eval('#saverIdle option', o => o.map(x => x.textContent))).join() === '1 min,2 min,5 min,10 min');
   await tab(S, 'apps');

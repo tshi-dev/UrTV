@@ -44,7 +44,7 @@ for f in ("SaverCardsRun.java", "LooksKeepRun.java"):
     shutil.copy(ROOT / "tests" / f, src / f)
 hsrc = Path(tmp) / "src/sa/urtv/home"   # the home's own backup rule, as tests/backup_test.py builds it
 (hsrc / "phone").mkdir(parents=True)
-for f in (ROOT / "tests/i18n_home_stub/S.java", HOME / "Tr.java", HOME / "DigitsText.java", HOME / "BackupRule.java", ROOT / "tests/LooksBackupRun.java"):
+for f in (ROOT / "tests/i18n_home_stub/S.java", HOME / "Tr.java", HOME / "DigitsText.java", HOME / "BackupRule.java", HOME / "KhatmaRule.java", ROOT / "tests/LooksBackupRun.java"):
     shutil.copy(f, hsrc / f.name)
 shutil.copy(HOME / "phone/Json.java", hsrc / "phone/Json.java")
 (Path(tmp) / "src/android/util").mkdir(parents=True)

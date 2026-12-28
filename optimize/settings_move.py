@@ -45,7 +45,7 @@ MIGRATIONS = {}
 # TODO(parental PIN, branch work/parental): the PIN must NEVER be added here, and must never be exported by any other way.
 ALLOWED_TOP = ("schema", "city", "digits", "prayer", "hijri_offset", "clock24", "clock_size", "clock_face", "card_style", "form_style", "cards",
                "greeting", "listen_pill", "update_bell", "markets", "teams", "adhan", "sunrise", "prayerbar", "wxmore", "months",
-               "lang", "fav_bar", "reciter_favs", "pagesdark", "matchestoday", "matchbig", "duaadhan", "night_line", "gold_card", "pills_hidden", "home_photos", "home_packs", "home_ours", "album_mode", "album_date", "album_title", "album_fit", "album_size", "clear_text", "glow",
+               "lang", "fav_bar", "reciter_favs", "pagesdark", "matchestoday", "matchbig", "duaadhan", "night_line", "gold_card", "pills_hidden", "home_photos", "home_packs", "home_ours", "album_mode", "album_date", "album_title", "album_fit", "album_size", "clear_text", "photo_place", "friday_kahf", "glow",
                "accent", "bar_opacity", "wall_dim", "focus_style", "look_sync")
 # NEVER here: the hidden update-channel switch (updatechannel) and the parental PIN. tests/settings_move_test.py checks both.
 
@@ -80,7 +80,7 @@ SWITCHES = ("greeting", "sunrise", "prayerbar", "wxmore", "pagesdark", "matchest
 MARKETS = ("tasi", "aramco", "spx", "btc", "gold", "gold21", "silver", "oil", "xrp")
 MAX_MARKETS = 4
 PANELS = ("shows", "prayers", "forecast", "hourly", "prayerrow", "nextprayer", "matches", "nextmatch", "matchday", "livenow", "minitable", "nextmatches", "yesterday", "weekend", "cuppath", "formula", "national", "verse", "hadith", "wisdom", "adhkar",
-          "stocks", "tasks", "year", "smart", "today", "album", "countdown", "fasting", "none")
+          "stocks", "tasks", "year", "smart", "today", "album", "countdown", "khatma", "fasting", "none")
 HOME_ONLY = ("nextprayer",)   # Prefs.homeOnly: offered on the home cards, never as the screensaver's panel
 HOME_CARDS = 3
 MAX_TEAMS = 40   # 4.4 the ceiling (FollowLimit.MAX_TEAMS; past 20 the TV warns once when the person adds one)
@@ -211,6 +211,10 @@ def read_tv(keep_own=False):
         s["glow"] = g["glow"]
     if g.get("cleartext") in ("on", "off"):   # 4.3.1 «نص أوضح»
         s["clear_text"] = g["cleartext"] == "on"
+    if g.get("photoplace") in ("on", "off"):   # 4.5 «مكان الصورة»
+        s["photo_place"] = g["photoplace"] == "on"
+    if g.get("kahf") in ("on", "off"):   # 4.5 «تذكير سورة الكهف»
+        s["friday_kahf"] = g["kahf"] == "on"
     if g.get("albumtitle") in ("on", "off"):
         s["album_title"] = g["albumtitle"] == "on"
     if g.get("albumfit") in ALBUM_FITS:
@@ -327,7 +331,7 @@ def flat(s):
         if "country" in c:
             out["city"] += (c["country"],)
     for k in ("digits", "clock24", "clock_size", "clock_face", "card_style", "form_style", "greeting", "listen_pill", "update_bell", "hijri_offset", "sunrise", "prayerbar", "wxmore", "months",
-              "lang", "fav_bar", "pagesdark", "matchestoday", "matchbig", "duaadhan", "night_line", "gold_card", "home_photos", "home_ours", "album_mode", "album_date", "album_title", "album_fit", "album_size", "clear_text", "glow",
+              "lang", "fav_bar", "pagesdark", "matchestoday", "matchbig", "duaadhan", "night_line", "gold_card", "home_photos", "home_ours", "album_mode", "album_date", "album_title", "album_fit", "album_size", "clear_text", "photo_place", "friday_kahf", "glow",
               "accent", "bar_opacity", "wall_dim", "focus_style", "look_sync"):
         if k in s:
             out[k] = s[k]
@@ -544,7 +548,7 @@ def validate(d):
             errs.append(f"home_packs must be a list of up to {MAX_HOME_PACKS} different photo pack ids (empty: none)")
         else:
             out["home_packs"] = v
-    for key in ("clock24", "greeting", "listen_pill", "update_bell", "sunrise", "prayerbar", "wxmore", "pagesdark", "matchestoday", "matchbig", "duaadhan", "home_ours", "album_date", "album_title", "clear_text", "look_sync"):
+    for key in ("clock24", "greeting", "listen_pill", "update_bell", "sunrise", "prayerbar", "wxmore", "pagesdark", "matchestoday", "matchbig", "duaadhan", "home_ours", "album_date", "album_title", "clear_text", "photo_place", "friday_kahf", "look_sync"):
         if key in d:
             n = len(errs)
             boolean(d[key], key, errs)
@@ -799,6 +803,10 @@ def ops(values, names):
             es("glow", v)
         elif p == "clear_text":
             es("cleartext", flag(v))
+        elif p == "photo_place":
+            es("photoplace", flag(v))
+        elif p == "friday_kahf":
+            es("kahf", flag(v))
         elif p == "album_title":
             es("albumtitle", flag(v))
         elif p == "album_fit":
