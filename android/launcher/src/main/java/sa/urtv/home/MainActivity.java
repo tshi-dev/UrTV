@@ -3015,7 +3015,7 @@ public class MainActivity extends Activity {
             return p;
         }
         if (couch != null && way.equals(appsLook)) gap = bar(CouchPlan.tray(n, couch.cardsInRow())[2]);   // «كنبة»: the icons spread over the tray's width
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(FavBar.cellW(way, h, FavBar.seated(FavBar.shown(barSetting, favs)), i), -2);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(couch != null && FavBar.ICONS.equals(way) ? bar(CouchPlan.icon()) : FavBar.cellW(way, h, FavBar.seated(FavBar.shown(barSetting, favs)), i), -2);   // «كنبة»: the icon its tray is measured for
         p.setMarginStart(i == 0 ? 0 : gap / 2);
         p.setMarginEnd(i == n - 1 ? 0 : gap - gap / 2);
         return p;

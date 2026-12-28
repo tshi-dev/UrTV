@@ -68,6 +68,10 @@ check("the focused app's name is written for the seat too, on every row of the h
 check("R-1254: the largest letters have their room: the names under the pictures, the one line, and a game's word by its ink", "176 + Math.round((letters - 1f) * 47)" in page and "put(room, line, STAGE_W, 62," in page and "whole(v, p.height)) break;" in read(A / "GameLetters.java"))
 check("R-1256: the name under a «كنبة» icon gets its whole box, also when that was asked for inside a layout pass", "if (zoomName.getWidth() != zoomName.getLayoutParams().width) zoomName.requestLayout();" in read(H / "MainActivity.java"))
 check("R-1255: a picture the strip has passed is not drawn over the rows, and is there again when the focus is", "setAlpha(i < off ? 0f : 1f)" in page and "for (View t : tileViews) t.setAlpha(1f);" in page)
+cell = read(H / "MainActivity.java").split("LayoutParams dockCell(int i, int n, int favs, String way) {", 1)[1].split("\n    }", 1)[0]
+check("R-1326: an icon of «كنبة» is as wide as its tray is measured for", "couch != null && FavBar.ICONS.equals(way) ? bar(CouchPlan.icon()) : FavBar.cellW(" in cell)
+check("R-1326: «كل التطبيقات» grows its icons with the seat, and a page in a process of its own reads the seat again with the language",
+      "dp(56 * SitSize.things(S.sit()))" in read(H / "AllAppsActivity.java") and 'sit = SitSize.of(sp.getString("sit", null));' in read(H / "S.java").split("void reread(", 1)[1].split("\n    }", 1)[0])
 sh, mv, rc, bk = read("optimize/saver.sh"), read("optimize/settings_move.py"), read(A / "SaverReceiver.java"), read(H / "BackupRule.java")
 check("a command, the settings file and the backup carry both settings", "  sit) case" in sh and "  iconlook) case" in sh and '"sit", "icon_look"' in mv and 'getStringExtra("sit")' in rc and 'getStringExtra("iconlook")' in rc and " sit iconLook " in bk)
 print("done" if not failed else f"{failed} failed")
