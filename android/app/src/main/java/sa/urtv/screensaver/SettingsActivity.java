@@ -1292,6 +1292,10 @@ public class SettingsActivity extends Activity {
             openFound(rows.get(i));
         });
         dialog.setOnDismissListener(d -> h.removeCallbacks(look_));
+        in.setOnKeyListener((v, code, e) -> {   // nothing found yet: DOWN goes to «بحث», not across to «إلغاء»
+            if (code != android.view.KeyEvent.KEYCODE_DPAD_DOWN || e.getAction() != android.view.KeyEvent.ACTION_DOWN || !adapter.isEmpty()) return false;
+            return dialog.getButton(AlertDialog.BUTTON_POSITIVE).requestFocus();
+        });
         dialog.show();
         in.requestFocus();
     }
