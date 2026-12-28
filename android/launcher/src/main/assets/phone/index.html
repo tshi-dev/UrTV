@@ -21,7 +21,7 @@
 @font-face{font-family:'Thmanyah';font-weight:400;font-display:swap;src:url(/fonts/Thmanyah-Regular.woff2) format("woff2")}
 @font-face{font-family:'Thmanyah';font-weight:500 900;font-display:swap;src:url(/fonts/Thmanyah-Medium.woff2) format("woff2")}
 html,body{margin:0;color:var(--text);font:16px/1.45 'Thmanyah',system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
-html{background:var(--bg)}
+html,body{background:var(--bg)}
 #glassbg,#glassveil{position:fixed;inset:0;z-index:-1;pointer-events:none}
 #glassbg{background:var(--bg)}
 #glassbg img{width:100%;height:100%;object-fit:cover;display:block}
@@ -29,7 +29,7 @@ html{background:var(--bg)}
 body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(var(--bg),transparent 90px,transparent calc(100% - 90px),var(--bg))}
 html{scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 #t-remote{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
-body{max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom));overflow-x:hidden}
+body{isolation:isolate;max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom));overflow-x:hidden}
 body.login{padding-bottom:24px}
 h1{font-size:24px;margin:8px 0 6px}
 h2{font-size:18px;margin:0 0 4px;color:var(--text)}
