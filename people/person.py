@@ -105,7 +105,7 @@ def worn(p,x,f,head,robe,P,N,m):
     q=dict(p["wear"]); what=q.pop("what"); col=q.pop("col","#F3F1EC"); C,Q=head; r=dr.Ring(P,f["e"],dict(agal_y=q.pop("agal_y",1.08),agal_tilt=q.pop("agal_tilt",.26))); cv,cf=dr.taqiyah(P,Q,N,r,off=.02); mesh("cap",B(cv),cf,mat("cap",col if what=="hijab" else "#F5F3EE",.85)); S=cl.Field([(C,Q),(B(cv),cf),(B(robe[0]),robe[1])])
     fn=os.path.join(OUT,"worn_%s.npz"%hashlib.md5(json.dumps([p.get("wear"),p.get("face"),p.get("goal")],sort_keys=True).encode()).hexdigest()[:8]); ST={}
     snap=lambda n,X,F:ST.__setitem__(n,X.copy()); g=wear.shemagh(S,r,snap=snap,**q) if what=="shemagh" else wear.hijab(S,r,m.gn,f['e']['c'],snap=snap,**q); np.savez_compressed(fn,F=g[2],UV=g[1],**ST)
-    mt=cl.clothmat("cloth","shemagh" if what=="shemagh" else "plain",col=col); o=cl.cloth_object(g[0],g[1],g[2],mt,hem="#D9B4AF" if what=="shemagh" else col)
+    mt=cl.squaremat(q.get("side",9.2)) if what=="shemagh" else cl.clothmat("cloth","plain",col=col); o=cl.cloth_object(g[0],g[1],g[2],mt,hem="#EADAD3" if what=="shemagh" else col,even=1 if what=="shemagh" else 3)
     if what=="shemagh":
         am=mat("agal","#0D0C0C",.95,sheen=.05,spec=.12)
         for R in g[3]: v,ff=wear.tube(R,q.get("c",.074)*1.04,40,twist=46,amp=.05); mesh("agal",B(v),ff,am)
@@ -122,5 +122,5 @@ def run(who,exprs=("calm",),views=("front",),res=560,samples=48,over={},dress=Tr
     from cast import WHO
     for x in exprs:
         clear(); scene(res,1.12,samples); p={**WHO[who],**over}; dressed(p,x) if dress else face(p,x)
-        for v in views: cam(*VIEWS[v],span=span,**({"at":(0,-.4,8.35)} if v=="below" else {})); shot(f"{who}_{x}_{v}")
+        for v in views: cam(*VIEWS[v],span=span,**({"at":(0,-.4,8.35)} if v=="below" else {"at":(0,-.4,7.35)} if p.get('wear') else {})); shot(f"{who}_{x}_{v}")
         if blend: bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT,f"{who}_{x}.blend"),compress=True)

@@ -45,7 +45,7 @@ class Cloth:
                 for c in cur:
                     for p in c.keyframe_points: p.interpolation="LINEAR"
         md=o.modifiers.new("Cloth","CLOTH"); q=md.settings; q.quality=quality; q.bending_model="ANGULAR"
-        P=dict(cotton=(.20,20,20,8,bend or .15),crepe=(.12,14,14,4,bend or .03))[s.kind]; q.mass,q.tension_stiffness,q.compression_stiffness,q.shear_stiffness,q.bending_stiffness=P; q.tension_damping=q.compression_damping=6; q.shear_damping=4; q.bending_damping=.5; q.air_damping=damp
+        P=dict(cotton=(.20,20,20,8,bend or .15),crepe=(.12,14,14,4,bend or .05))[s.kind]; q.mass,q.tension_stiffness,q.compression_stiffness,q.shear_stiffness,q.bending_stiffness=P; q.tension_damping=q.compression_damping=6; q.shear_damping=4; q.bending_damping=.5; q.air_damping=damp
         q.rest_shape_key=o.data.shape_keys.key_blocks["flat"]
         if hands: q.vertex_group_mass="pin"; q.pin_stiffness=1.
         c=md.collision_settings; c.use_collision=True; c.collision_quality=4; c.distance_min=.0015; c.use_self_collision=selfc; c.self_distance_min=.0028; c.self_friction=6; c.self_impulse_clamp=.4; c.impulse_clamp=.6; md.point_cache.frame_start=1; md.point_cache.frame_end=frames

@@ -28,7 +28,7 @@ def calm(X,a,b,f,h,A=1.9,Bm=1.0,sg=.22,peak=.10):
         r=np.nonzero(rows==c)[0]; r=r[np.argsort(a[r])]; Z=X[r]; M=(Z+Z[::-1]*[-1,1,1])/2; d=(a[r][:,None]-a[r][None]); K=np.exp(-.5*(d/sg)**2); K/=K.sum(1)[:,None]; G=K@M; G=G+K@(M-G); t=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1)); w=(1-t((np.abs(a[r])-A*.55)/(A*.45)))*(1-t((b[r]-Bm*.4)/(Bm*.6))); G=G+np.array([0,1.,.35])*(peak*np.exp(-(np.abs(a[r])/.20)**1.6)*np.exp(-(b[r]/.30)**2))[:,None]; Y[r]=Z+(G-Z)*w[:,None]
     for _ in range(4): d,g=f(Y,True); Y=Y+g*np.maximum(.045-d,0)[:,None]
     return Y
-def shemagh(f,r,side=13.4,h=.11,front=1.62,style=("front","front"),c=.074,gap=.07,snap=None,kind="cotton",folds=4,band_w=3.0,wide=1.0,x0=.98,fq=1.,bend=None,hold_rest=False):
+def shemagh(f,r,side=9.2,h=.09,front=1.62,style=("front","front"),c=.074,gap=.07,snap=None,kind="cotton",folds=3,band_w=1.9,wide=.80,x0=1.02,v0=3.2,y0=7.45,ga=4.3,fq=1.,bend=None,hold_rest=False):
     UV,F,a,b=sim.triangle(side,h); X=np.stack([a,0*a+r.top+.13,r.cz+front-b],1); q=sim.Cloth(X,F,X.copy(),kind); q.collider(*f.mesh); rr=np.hypot(a,front-b); say=snap or (lambda *_:0)
     crown=np.nonzero(rr<.24)[0]; edge={s:np.nonzero((np.abs(a-s*2.7)<.30)&(b<.35))[0] for s in(1,-1)}
     H_=[(crown,path(X[crown],[(0,r.top+.05,r.cz)]))]+[(edge[s],path(X[edge[s]],[(s*2.3,9.5,2.0),(s*1.6,8.3,1.8),(s*1.22,7.85,1.45)])) for s in(1,-1)]
@@ -40,9 +40,9 @@ def shemagh(f,r,side=13.4,h=.11,front=1.62,style=("front","front"),c=.074,gap=.0
     lvl=np.abs(q.X[:,1]-(r.y0+r.t*(q.X[:,2]-r.cz))); band=np.nonzero((lvl<.10)&(rr<2.3))[0]; Hb=[(band,hold(q.X[band]))]; print("under the agal",len(band)); HH=list(Hb)
     for s,k in zip((1,-1),style):
         if k=="front": # folds run along the edge, from the cheek down over the chest
-            v0=2.9; I=np.nonzero((s*a>v0)&(s*a<7.4)&(b<band_w))[0]; I=I[(I%2==0)|(b[I]<.12)]; x,z=pleat(b[I],band_w,folds,wide); ys=np.linspace(7.75,3.3,60); ln=lane(f,(x0,x0+wide*.5,x0+wide),ys,.10); y=7.75-(s*a[I]-v0); E=np.stack([s*(x0+x),y,np.interp(-y,-ys,ln)+z],1); M=(q.X[I]+E)/2+np.array([s*.5,.35,1.0]); HH.append((I,blend(q.X[I],M,E)))
+            I=np.nonzero((s*a>v0)&(s*a<7.4)&(b<band_w))[0]; x,z=pleat(b[I],band_w,folds,wide); ys=np.linspace(y0,3.3,60); ln=lane(f,(x0,x0+wide*.5,x0+wide),ys,.10); y=y0-(s*a[I]-v0); E=np.stack([s*(x0+x),y,np.interp(-y,-ys,ln)+z],1); M=(q.X[I]+E)/2+np.array([s*.5,.35,1.0]); HH.append((I,blend(q.X[I],M,E)))
         else: # taken over the shoulder to the back
-            I=np.nonzero((np.abs(s*a-5.0)<.75)&(b<1.6))[0]; HH.append((I,path(q.X[I],[(s*2.3,7.3,2.0),(s*2.35,8.0,.6),(s*1.9,over(f,1.5,-.4)+.55,-.8),(s*1.25,6.9,-1.5)])))
+            I=np.nonzero((np.abs(s*a-ga)<.6)&(b<1.3))[0]; HH.append((I,path(q.X[I],[(s*2.3,7.3,2.0),(s*2.35,8.0,.6),(s*1.9,over(f,1.5,-.4)+.55,-.8),(s*1.25,6.9,-1.5)])))
     q.stage("ends",int(60*fq),HH,bend=bend); say("3ends",q.X,F); q.stage("rest",int(44*fq),Hb,damp=2.,bend=bend); say("4rest",q.X,F); X=calm(q.X,a,b,f,h); return X,UV,F,rings,(a,b)
 def oval(f,eye,chin,rx=.86,up=.80):
     """the way of the scarf's edge round the face, from the hairline to under the chin; and how long it is"""
@@ -51,9 +51,9 @@ def oval(f,eye,chin,rx=.86,up=.80):
     C=np.stack([x,y,z],1); return C,np.r_[0,np.cumsum(np.linalg.norm(np.diff(C,axis=0),axis=1))]
 def hijab(f,r,chin,eye,L=18.5,Wd=7.2,short=7.0,h=.11,front=1.40,snap=None,fq=1.,take=5.6,folds=5,gather=3.4,bend=None):
     UV,F=sim.grid(int(L/h),int(Wd/h),h); a=UV[:,0]-short; b=UV[:,1]; X=np.stack([a,0*a+r.top+.13,r.cz+front-b],1); q=sim.Cloth(X,F,X.copy(),"crepe"); q.collider(*f.mesh,thick=.03); say=snap or (lambda *_:0)
-    crown=np.nonzero(np.hypot(a,front-b)<.40)[0]; C,ln=oval(f,eye,chin); I0=np.nonzero((np.abs(a)<ln[-1])&(b<h*.6))[0]; t=np.abs(a[I0]); E=np.stack([np.interp(t,ln,C[:,i]) for i in range(3)],1); s=np.where(a[I0]<0,-1.,1.); low=np.clip((t-ln[-1]+.7)/.7,0,1); E[:,0]=s*np.maximum(E[:,0],.05); E+=low[:,None]*np.where(s[:,None]>0,1,0)*np.array([0,-.02,.11]); M=(X[I0]+E)/2+np.stack([s*(.35+.9*np.sin(np.clip(t/ln[-1],0,1)*math.pi)),.2+0*t,.9*np.clip(t/ln[-1],0,1)],1)
+    crown=np.nonzero(np.hypot(a,front-b)<.40)[0]; C,ln=oval(f,eye,chin); I0=np.nonzero((np.abs(a)<ln[-1])&(b<.27))[0]; t=np.abs(a[I0]); E=np.stack([np.interp(t,ln,C[:,i]) for i in range(3)],1); s=np.where(a[I0]<0,-1.,1.); low=np.clip((t-ln[-1]+.7)/.7,0,1); oc=(C[:,1].max()+C[:,1].min())/2; ou=np.stack([E[:,0],(E[:,1]-oc)*.7,0*t],1); ou/=np.linalg.norm(ou,axis=1)[:,None]+1e-9; ou=ou*.62+np.array([0,0,-.78]); ou=ou*(1-low[:,None])+low[:,None]*np.array([0,-.75,-.3]); E+=ou*b[I0][:,None]; E[:,0]=s*np.maximum(E[:,0],.05); E+=low[:,None]*np.where(s[:,None]>0,1,0)*np.array([0,-.02,.11]); M=(X[I0]+E)/2+np.stack([s*(.35+.9*np.sin(np.clip(t/ln[-1],0,1)*math.pi)),.2+0*t,.9*np.clip(t/ln[-1],0,1)],1)
     q.stage("lay",int(64*fq),[(crown,path(X[crown],[(0,r.top+.05,r.cz)])),(I0,blend(X[I0],M,E))],bend=bend); say("1lay",q.X,F)
     I=np.nonzero((np.abs(a-take)<.34)&(b<gather))[0]; v=a[I]-take; x,z=pleat(b[I],gather,folds,.62); yy=max(over(f,-1.0,.35),over(f,-1.6,.35))
-    E2=np.stack([-1.02-x,yy+.10+z*.9,.40-v],1); M2=(q.X[I]*.45+E2*.55)+np.array([.2,.45,1.9]); hc=[(I0,hold(q.X[I0])),(crown,hold(q.X[crown]))]
+    E2=np.stack([-1.02-x,yy+.10+z*.9,.40-v],1); M2=(q.X[I]*.45+E2*.55)+np.array([.2,.15,1.7]); hc=[(I0,hold(q.X[I0])),(crown,hold(q.X[crown]))]
     q.stage("wrap",int(70*fq),hc+[(I,blend(q.X[I],M2,E2))],bend=bend); say("2wrap",q.X,F)
     q.stage("rest",int(50*fq),[hc[0],(I[np.abs(v)<.06],hold(q.X[I[np.abs(v)<.06]]))],damp=2.,bend=bend); say("3rest",q.X,F); return q.X,UV,F,(a,b)

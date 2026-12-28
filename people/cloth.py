@@ -97,6 +97,18 @@ def shemagh_image(px=128,red="#B23A44",white="#F1E6DF",reps=1):
         for k in(-1,1): m=np.maximum(m,((np.abs(u-k*.27)<.045)&(np.abs(v)<.10)))
     for _ in range(2): m=(m+np.roll(m,1,0)+np.roll(m,-1,0)+np.roll(m,1,1)+np.roll(m,-1,1))/5
     c=lin(white)*(1-m[...,None])+lin(red)*m[...,None]; im=bpy.data.images.new("weave",px,px,float_buffer=True); im.colorspace_settings.name="Linear Rec.709"; im.pixels.foreach_set(np.concatenate([c,np.ones((px,px,1))],2).astype("f4").ravel()); im.pack(); return im
+def square_image(side,period,px=30,red="#A92C38",white="#F1E8E0"):
+    """the whole flat cloth as one picture: the check inside, near the hem a denser zigzag band between red lines, then a plain white edge"""
+    n=int(side/period*px); g=(np.arange(n)+.5)/px; m=np.zeros((n,n),"f4"); U_,V_=np.meshgrid(g,g,indexing="xy"); x=U_%1; y=V_%1
+    for ox,oy in((0,0),(.5,.5),(1,1),(1,0),(0,1),(-.5,.5),(.5,-.5),(1.5,.5),(.5,1.5)):
+        u,v=x-ox,y-oy; m=np.maximum(m,(np.abs(u+.25*v)<.235)&(np.abs(v)<.185))
+        for k in(-1,1): m=np.maximum(m,(np.abs(v)<.095)&(np.abs(u-k*.25-(v-k*.25)*.9)<.055)); m=np.maximum(m,(np.abs(u-k*.27)<.045)&(np.abs(v)<.10))
+    D=np.minimum(np.minimum(U_,V_),n/px-np.maximum(U_,V_))*period; along=np.where(np.minimum(U_,n/px-U_)<np.minimum(V_,n/px-V_),V_,U_); zz=np.abs(((along*1.6+0*D)%1)-.5)*2; band=(np.abs(((D/.13+zz*.9)%1)-.5)<.27)
+    m=np.where(D<1.02,band,m); 
+    for a_,b_,val in((0,.14,0),(.14,.20,1),(.20,.25,0),(.25,.36,1),(.36,.42,0),(.90,.96,0),(.96,1.05,1),(1.05,1.10,0)): m=np.where((D>=a_)&(D<b_),val,m)
+    m=m.astype("f4"); m=(m*2+np.roll(m,1,0)+np.roll(m,-1,0)+np.roll(m,1,1)+np.roll(m,-1,1))/6; c=lin(white)*(1-m[...,None])+lin(red)*m[...,None]; im=bpy.data.images.new("square",n,n,float_buffer=True); im.colorspace_settings.name="Linear Rec.709"; im.pixels.foreach_set(np.concatenate([c,np.ones((n,n,1))],2).astype("f4").ravel()); im.pack(); print("cloth picture",n); return im
+def squaremat(side,period=.105):
+    m=mat("cloth","#F3F1EC",.88,sss=.05,sheen=.15,scale=.04,radius=(1,.9,.8),spec=.12); T=m.node_tree; uv=T.nodes.new("ShaderNodeUVMap"); uv.uv_map="uv"; mp=T.nodes.new("ShaderNodeMapping"); T.links.new(uv.outputs[0],mp.inputs[0]); mp.inputs["Scale"].default_value=(1/side,)*3; t=T.nodes.new("ShaderNodeTexImage"); t.image=square_image(side,period); t.extension="EXTEND"; T.links.new(mp.outputs[0],t.inputs[0]); T.links.new(t.outputs[0],T.nodes["Principled BSDF"].inputs["Base Color"]); return m
 def clothmat(name,kind,period=.082,side=13.,col="#F3F1EC"):
     m=mat(name,col,.82,sss=.06,sheen=.25,scale=.05,radius=(1,.9,.8),spec=.2); T=m.node_tree; b=T.nodes["Principled BSDF"]; uv=T.nodes.new("ShaderNodeUVMap"); uv.uv_map="uv"; mp=T.nodes.new("ShaderNodeMapping"); T.links.new(uv.outputs[0],mp.inputs[0]); mp.inputs["Scale"].default_value=(1/period,)*3
     if kind=="plain": b.inputs["Roughness"].default_value=.92; b.inputs["Sheen Weight"].default_value=.10; b.inputs["Specular IOR Level"].default_value=.08
@@ -104,6 +116,7 @@ def clothmat(name,kind,period=.082,side=13.,col="#F3F1EC"):
         t=T.nodes.new("ShaderNodeTexImage"); t.image=shemagh_image(); T.links.new(mp.outputs[0],t.inputs[0]); mx=T.nodes.new("ShaderNodeMix"); mx.data_type="RGBA"; mx.inputs[7].default_value=(*lin("#F4EEE6"),1); T.links.new(t.outputs[0],mx.inputs[6])
         s=T.nodes.new("ShaderNodeSeparateXYZ"); T.links.new(uv.outputs[0],s.inputs[0]); mi=T.nodes.new("ShaderNodeMath"); mi.operation="MINIMUM"; T.links.new(s.outputs[0],mi.inputs[0]); T.links.new(s.outputs[1],mi.inputs[1]); lt=T.nodes.new("ShaderNodeMath"); lt.operation="LESS_THAN"; lt.inputs[1].default_value=.0; T.links.new(mi.outputs[0],lt.inputs[0]); T.links.new(lt.outputs[0],mx.inputs[0]); T.links.new(mx.outputs[2],b.inputs["Base Color"])
     n=T.nodes.new("ShaderNodeTexWave"); n.inputs["Scale"].default_value=9; n.inputs["Distortion"].default_value=.0; T.links.new(uv.outputs[0],n.inputs[0]); bp=T.nodes.new("ShaderNodeBump"); bp.inputs["Strength"].default_value=0 if kind=="plain" else .03; bp.inputs["Distance"].default_value=.01; T.links.new(n.outputs[1],bp.inputs["Height"]); T.links.new(bp.outputs[0],b.inputs["Normal"]); return m
-def cloth_object(X,UV,Fc,mt,thick=.026,hem="#D9B4AF"):
+def cloth_object(X,UV,Fc,mt,thick=.026,hem="#D9B4AF",even=0):
     o=mesh("cloth",B(X),Fc,mt); l=o.data.uv_layers.new(name="uv"); vi=np.zeros(len(o.data.loops),"i4"); o.data.loops.foreach_get("vertex_index",vi); l.data.foreach_set("uv",UV[vi].astype("f4").ravel())
+    k=o.modifiers.new('k','SMOOTH'); k.factor=.5; k.iterations=even
     s=o.modifiers.new("s","SUBSURF"); s.levels=s.render_levels=2; t=o.modifiers.new("t","SOLIDIFY"); t.thickness=thick; t.offset=0; m2=mat("hem",hem,.85,sheen=.2); o.data.materials.append(m2); t.material_offset_rim=1; return o
