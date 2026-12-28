@@ -107,6 +107,8 @@ photo = ROOT / "android/app/src/main/assets/play/najran.jpg"
 check("the photo is in the app, light, and has its credit", photo.exists() and photo.stat().st_size < 110_000 and "`play/najran.jpg`" in (ROOT / "docs/PHOTO-CREDITS.md").read_text(encoding="utf-8"))
 cast = re.findall(r'"(\w+)(?:\.[1-6])?"', page[page.index("String[] BIG"):page.index("private static final int OFFER")])
 check("our own people stand on it, and none in red beside green", set(cast) <= set(re.findall(r'"(\w+)"', src("GamePeople.java"))) and not {"joud", "reem", "majed", "mandoob"} & set(cast), cast)
+check("R-1334: the offer is an offer until it is answered, also when the page is made anew", 'getBooleanExtra("offer", false) && !GamePrefs.playBox(this)) step = OFFER;' in low)
+check("R-1335: «الأسرع» keeps «للأطفال» with its questions, not what this one evening was told", 'QuizBank.save(this, cat, level, countIdx, c.kept("kids") == 1, sound);' in src("QuizActivity.java"))
 check("no quote marks, stiff words or shouting in its words", not re.search(r'S\.[tn]\("[^"]*(«|»|!|جاري|تم )', low))
 print("FAILED" if failed else "OK", failed)
 sys.exit(1 if failed else 0)

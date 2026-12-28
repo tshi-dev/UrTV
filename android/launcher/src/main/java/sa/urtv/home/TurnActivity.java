@@ -26,7 +26,7 @@ import java.util.function.Consumer;
  * the end of its sheet: TurnRule is the rule, WatchTime counts and tells, and nothing here is a timer. The first time the family says who is in the house and how long a turn is, and nothing
  * of it is seen anywhere before that.
  *
- * Where the TV is the children's (WatchTime.theirs) a child may look: the names, the length, who is on, and «اللي بعده» before the time ask the family PIN. Guests never see it (GuestsRule).
+ * Where the TV is the children's (WatchTime.theirs, or a time that was started for them: WatchTime.kids) a child may look: the names, the length, who is on, and «اللي بعده» before the time ask the family PIN. Guests never see it (GuestsRule).
  */
 public class TurnActivity extends MiniPage {
     static final String NAME = S.n("دور مين؟");
@@ -97,7 +97,7 @@ public class TurnActivity extends MiniPage {
 
     /** the family PIN first where the TV is the children's */
     private void parent(Runnable go, Runnable not) {
-        if (WatchTime.theirs(this)) Parental.confirm(this, adhan, NAME, go, not); else go.run();
+        if (WatchTime.kids(this) || WatchTime.theirs(this)) Parental.confirm(this, adhan, NAME, go, not); else go.run();
     }
 
     private void face(char now) {

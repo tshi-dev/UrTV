@@ -67,20 +67,28 @@ final class PlayRuleRun {
         // ---- the game opens as they answered
         GameChips c = new GameChips().add("phones", "", new String[] {"r", "p"}, 1).add("players", "", new String[] {"٣", "٤", "٥", "٦"}, 1).add("kids", "", new String[] {"لا", "نعم"}, 0).add("level", "", new String[] {"سهل", "صعب"}, 1);
         PlayRule.suit(c, 6, "٦", true);
-        say("its number of players, and its words for small ones; the switch and the level stay", c.save().equals("phones=1;players=3;kids=1;level=1"), c.save());
+        say("its number of players, and its words for small ones; the switch and the level stay", now(c).equals("phones=1;players=3;kids=1;level=1"), now(c));
         PlayRule.suit(c, 8, "٨", false);
-        say("a number it has not stays as it was, and with no small ones it is for grown-ups", c.save().equals("phones=1;players=3;kids=0;level=1"), c.save());
+        say("a number it has not stays as it was, and with no small ones it is for grown-ups", now(c).equals("phones=1;players=3;kids=0;level=1"), now(c));
         GameChips m = new GameChips().add("who", "", new String[] {"لحالي", "فرق", "أفراد"}, 1).add("sides", "", new String[] {"2", "3"}, 1).add("level", "", new String[] {"سهل", "متوسط", "صعب"}, 1);
         PlayRule.suit(m, 1, "1", true);
-        say("one alone plays alone, and the sums are the easy ones for small ones", m.save().equals("who=0;sides=1;level=0"), m.save());
+        say("one alone plays alone, and the sums are the easy ones for small ones", now(m).equals("who=0;sides=1;level=0"), now(m));
         PlayRule.suit(m, 4, "4", false);
-        say("more than one are never left on «لحالي»", m.save().equals("who=1;sides=1;level=0"), m.save());
+        say("more than one are never left on «لحالي»", now(m).equals("who=1;sides=1;level=0"), now(m));
         m.get("who").picked = 2; PlayRule.suit(m, 4, "4", false);
-        say("each for themselves stays", m.picked("who") == 2, m.save());
+        say("each for themselves stays", m.picked("who") == 2, now(m));
         GameChips t = new GameChips().add("age", "", new String[] {"للجميع", "للأطفال"}, 0); PlayRule.suit(t, 4, "4", true);
-        say("«بدون كلام» has its row for them under another key", t.picked("age") == 1, t.save());
+        say("«بدون كلام» has its row for them under another key", t.picked("age") == 1, now(t));
         GameChips w = new GameChips().add("sides", "", new String[] {"لحالي", "فريقين", "٣ فرق"}, 1); PlayRule.suit(w, 1, "١", false); int one = w.picked("sides"); PlayRule.suit(w, 5, "٥", false);
-        say("the games whose first row of sides is «لحالي» too", one == 0 && w.picked("sides") == 1, w.save());
+        say("the games whose first row of sides is «لحالي» too", one == 0 && w.picked("sides") == 1, now(w));
+
+        // R-1335: only for this evening
+        say("what they answered is on the page and not in what is kept", c.save().equals("phones=1;players=1;kids=0;level=1"), c.save());
+        c.row = 2; c.col = 1; c.pick();
+        say("a row somebody chooses in is kept, and only that one", c.save().equals("phones=1;players=1;kids=1;level=1"), c.save());
+        GameChips g = new GameChips().add("who", "", new String[] {"لحالي", "فرق", "أفراد"}, 1).add("sides", "", new String[] {"2", "3", "4", "5", "6"}, 2); PlayRule.suit(g, 2, "2", false); String two = now(g); PlayRule.suit(g, 3, "3", false); String three = now(g);
+        g = new GameChips().add("who", "", new String[] {"لحالي", "فرق", "أفراد"}, 1).add("sides", "", new String[] {"2", "3", "4", "5", "6"}, 2); PlayRule.suit(g, 6, "6", false); String six = now(g); PlayRule.suit(w, 5, "5", false); w.get("sides").picked = 2; PlayRule.suit(w, 2, "2", false);
+        say("never more teams than people", two.equals("who=1;sides=0") && three.equals("who=1;sides=0") && six.equals("who=1;sides=2") && w.picked("sides") == 1, two + " " + three + " " + six + " " + now(w));
 
         // ---- one evening
         long now = 1_800_000_000_000L; PlayRule.Evening e = new PlayRule.Evening(); e.people = 6; e.small = true; e.at = now; e.seen.addAll(Arrays.asList("quiz", "emoji"));
@@ -90,4 +98,7 @@ final class PlayRuleRun {
         String broken = ""; for (String s : new String[] {null, "", "|||", "6|1", "x|1|5|", "0|1|" + now + "|", "9|1|" + now + "|", "6|1|y|quiz", "6|1|" + now + "|a|b"}) if (PlayRule.Evening.of(s, now) != null) broken += s + " ";
         say("nothing kept, or something broken, is nothing", broken.isEmpty() && PlayRule.Evening.of("1|0|" + now + "|", now).seen.isEmpty(), broken);
     }
+
+    /** the page as it stands (`save` is what is remembered) */
+    static String now(GameChips c) { StringBuilder b = new StringBuilder(); for (GameChips.Row r : c.rows) b.append(b.length() > 0 ? ";" : "").append(r.key).append('=').append(r.picked); return b.toString(); }
 }
