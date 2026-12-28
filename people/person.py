@@ -40,7 +40,7 @@ def eyemat(p):
     while len(e)<len(L): e.new(.5)
     for k,(q,h) in zip(e,L): k.position=q; k.color=(*lin(h),1)
     T.links.new(r.outputs[0],b.inputs["Base Color"]); return m
-def teeth(V,m,V1,mt,low=True,p_show=.078):
+def teeth(V,m,V1,mt,low=True,p_show=.095):
     """two smooth rows on a curve behind the lips"""
     O=[]
     for up in ((1,0) if low else (1,)):

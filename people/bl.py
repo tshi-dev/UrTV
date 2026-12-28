@@ -42,7 +42,7 @@ def light(loc,size,power,col,at):
 def scene(res=560,ratio=1.12,samples=48,bg=None,key=1.):
     s=bpy.context.scene; s.render.engine="CYCLES"; s.cycles.samples=samples; s.cycles.use_denoising=True; s.cycles.max_bounces=6; s.render.resolution_x=res; s.render.resolution_y=int(res*ratio); s.render.film_transparent=True
     s.view_settings.view_transform="AgX"; s.view_settings.look="AgX - Medium High Contrast"
-    w=bpy.data.worlds.new("w"); s.world=w; w.use_nodes=True; g=w.node_tree.nodes["Background"]; g.inputs[0].default_value=(*lin("#F6EDE0"),1); g.inputs[1].default_value=.55
+    w=bpy.data.worlds.new("w"); s.world=w; w.use_nodes=True; g=w.node_tree.nodes["Background"]; g.inputs[0].default_value=(*lin("#F6EDE0"),1); g.inputs[1].default_value=.40
     at=(0,-.8,8.0); light((-6,-9.5,14.5),6.5,1750*key,"#FFF0DC",at); light((9,-7,8),8,330*key,"#E4ECFF",at); light((5.5,8.5,13),4,1300*key,"#FFE6C4",at); light((-7,7,10),4,500*key,"#FFFFFF",at)
 def cam(yaw,pitch=0,span=4.4,at=(0,-.4,7.75),dist=26.):
     s=bpy.context.scene; c=bpy.data.cameras.new("c"); o=bpy.data.objects.new("c",c); s.collection.objects.link(o); a,p=math.radians(yaw),math.radians(pitch); at=mathutils.Vector(at)
