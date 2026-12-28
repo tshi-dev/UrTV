@@ -13,6 +13,7 @@ public final class LiquidGlassRun {
     public static void main(String[] a) throws Exception {
         if (a[0].equals("paint")) { paint(a[1], a[2]); return; }
         if (a[0].equals("time")) { time(a[1]); return; }
+        if (a[0].equals("home")) { home(a); return; }
         for (int level = 0; level < 3; level++) {
             for (String f : a) if (new File(f).isFile()) say(new File(f).getName(), read(f), level);
             for (Object[] p : plain()) say((String) p[0], (int[]) p[1], level);
@@ -68,6 +69,40 @@ public final class LiquidGlassRun {
             row = Math.min(row, GlassStyle.contrast(INK, lit));
         }
         System.out.printf(java.util.Locale.US, "%s %s=%.2f %.2f %.2f %.2f%n", name, GlassStyle.CARD_GLASS[level], ink, warm, quiet, row);
+    }
+
+    /**
+     * tests/glass_align.test.mjs: home, photo, out, level, the screen's w and h, its density, the cards "l,t,r,b;…" (whole px of that screen, SportChoice.edges), whether the photo is under them (else the cards
+     * alone on nothing): the glass as CardGlass draws it there. Says each card's ground as the page is told it (glassGround).
+     */
+    static void home(String[] a) throws Exception {
+        int level = Integer.parseInt(a[3]), w = Integer.parseInt(a[4]), h = Integer.parseInt(a[5]);
+        float d = Float.parseFloat(a[6]), to = 1080f / h;
+        BufferedImage b = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        java.awt.Graphics2D g = b.createGraphics();
+        g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        if (a[8].equals("photo")) { BufferedImage in = ImageIO.read(new File(a[1])); double k = Math.max(w / (double) in.getWidth(), h / (double) in.getHeight()); int pw = (int) Math.ceil(in.getWidth() * k), ph = (int) Math.ceil(in.getHeight() * k); g.drawImage(in, (w - pw) / 2, (h - ph) / 2, pw, ph, null); }
+        int[] s = LiquidGlass.sheet(read(a[1]), LiquidGlass.W, LiquidGlass.H, level);
+        StringBuilder say = new StringBuilder();
+        for (String one : a[7].split(";")) {
+            String[] p = one.split(",");
+            int l = Integer.parseInt(p[0]), t = Integer.parseInt(p[1]), r = Integer.parseInt(p[2]), z = Integer.parseInt(p[3]);
+            int cw = LiquidGlass.size((r - l) * to), ch = LiquidGlass.size((z - t) * to);
+            int[] px = LiquidGlass.card(s, LiquidGlass.W, LiquidGlass.H, l * to, t * to, r * to, z * to, 36, level, cw, ch);
+            BufferedImage c = new BufferedImage(cw, ch, BufferedImage.TYPE_INT_ARGB);
+            c.setRGB(0, 0, cw, ch, px, 0, cw);
+            BufferedImage big = new BufferedImage(r - l, z - t, BufferedImage.TYPE_INT_ARGB);
+            java.awt.Graphics2D q = big.createGraphics();
+            q.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            q.drawImage(c, 0, 0, r - l, z - t, null);
+            g.setPaint(new java.awt.TexturePaint(big, new java.awt.Rectangle(l, t, r - l, z - t)));
+            g.fill(new java.awt.geom.RoundRectangle2D.Float(l, t, r - l, z - t, 72 / to, 72 / to));
+            say.append(say.length() == 0 ? "" : ";").append(Math.round(l / d)).append(',').append(Math.round(t / d)).append(',').append(Math.round((r - l) / d)).append(',').append(Math.round((z - t) / d)).append(',');
+            for (int y = 0; y < 4; y++) for (int x = 0; x < 8; x++) say.append(String.format("%06x", LiquidGlass.mean(px, cw, ch, x / 8f, y / 4f, (x + 1) / 8f, (y + 1) / 4f) & 0xFFFFFF));
+        }
+        ImageIO.write(b, "png", new File(a[2]));
+        System.out.println(say);
     }
 
     /** for the eye: the photo with the three cards, in the three levels */

@@ -1202,6 +1202,7 @@ function fsFit(root){
     [1, .9, .8, .72, .64, .56, .5].some(k => { x.style.fontSize = at * k + 'px'; const tall = x.scrollHeight - .3 * at * k;   // without the room for the dots (R-1205)
       return x.scrollWidth <= x.clientWidth + 1 && tall <= max && (k < .8 || big || tall < at * k * 1.9); });
   });
+  root.querySelectorAll('.fsr,.fsv').forEach(r => { const n = [...r.querySelectorAll('.nm')], k = Math.min(...n.map(x => parseFloat(x.style.fontSize))); n.forEach(x => { const s = parseFloat(x.style.fontSize); x.style.fontSize = Math.min(s, Math.max(k, .72 * s)) + 'px'; }); });   // R-1424 two clubs, one size: their names stand on one line (beside a very long name the short one stays large enough to read)
   const m = root.querySelector('#fs-mt'), two = [...m.querySelectorAll('.fst .nm')];   // the two names one height, so the two crests stand level
   two.forEach(x => { x.style.minHeight = x.style.marginBottom = ''; });
   const high = Math.max(0, ...two.map(x => x.offsetHeight));
@@ -1220,7 +1221,7 @@ function fsLarge(m){
     if(big && big.naturalWidth && !big.isConnected){ big.className = i.className; big.alt = ''; i.parentNode.replaceChild(big, i); return; }   // it came before: the same picture stands at once, nothing is asked again
     const b = FS.big[u] = new Image();
     b.dataset.l = 1;
-    b.dataset.t = i.dataset.t;   // R-1421: whose it is, for its light
+    b.dataset.c = i.dataset.t;   // R-1421: whose it is, for its light (data-t would have it filled with the small copy)
     b.decoding = 'sync';
     b.onload = () => { if(i.isConnected){ b.className = i.className; b.alt = ''; i.parentNode.replaceChild(b, i); } };
     b.onerror = () => { delete FS.big[u]; setTimeout(() => { delete i.dataset.l; }, 60000); };   // R-1137: it did not come (the TV started with no network): asked for again a minute later

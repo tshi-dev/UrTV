@@ -660,6 +660,7 @@ node tests/sources_rule.test.mjs   # 4.4 the owner's rule: a source on a card is
 node tests/cards_batch3.test.mjs   # 4.4 card review batch 3 (12 adhkar, 13 tasks, 14 now playing, 16 year, 17 today, 18 shows): new look by default, the old one with «الشكل السابق»
 node tests/tafsir_short.test.mjs   # 4.4 the tafsir card short: the Muyassar whole, «التفسير الميسر، صفحة N» under it, the pages stored per verse
 node tests/football_look.test.mjs   # R-952 the matches pages' look and keys: no line, ring or pill on any screen in any look, a solid readable focus, nothing cut, no dead end; the goals' file
+node tests/glass_align.test.mjs   # R-1424 the matches' cards measured in px in the three levels of glass, Arabic and English, 1080p and 720p: edges, gaps, crests, names, columns, and the glass on its card
 node tests/sport_page.test.mjs   # R-1090 to R-1095 «الملعب»: the football home as the picture: the team's game, live, the table, the quiet states; 4.3's home as it was
 node tests/dots.test.mjs   # R-1130 to R-1134 one card that turns through several things: the dots of the cards, the strips, the tafsir and the adhkar; an older app sees none
 node tests/control_match.test.mjs   # R-1072 the control centre's match block: the next game, the live score, a game on another day, none
