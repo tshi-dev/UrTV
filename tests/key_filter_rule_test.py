@@ -34,6 +34,7 @@ check("the screen's off drops the filter at once; the wake takes it back after a
       and svc.split("protected void onServiceConnected() {")[1].index("awake = screenOn();") < svc.split("protected void onServiceConnected() {")[1].index("filterKeys();"))
 check("a mouse or gamepad that comes or goes judges the filter again; not readable = no filter", all(f"onInputDevice{x}(int id) {{ look(); }}" in svc for x in ("Added", "Removed", "Changed"))
       and "if (p != pointer) { pointer = p; filterKeys(); }" in svc and "catch (RuntimeException e) { return true; }" in svc.split("boolean pointerNow()")[1].split("\n")[0])
+check("a mouse built into the TV is told from one connected to it (isExternal, Android 10+)", "boolean external = Build.VERSION.SDK_INT < 29 || d.isExternal();" in kb and "KeyFilterRule.pointer(true, d.isVirtual(), external, " in kb)
 caught = svc.split("private boolean homeKeyCaught(KeyEvent e) {")[1].split("\n    }\n")[0]
 check("a cancelled Home press opens nothing", caught.index("e.isCanceled()") < caught.index("startActivity("))
 check("each use asks the same rule with this TV's own names", "KeyFilterRule.tv(TV, Build.MANUFACTURER, Build.BRAND, Build.MODEL, Build.VERSION.SDK_INT)" in kb and "KeyFilterRule.may(use, TV, Build.MANUFACTURER, Build.BRAND, Build.MODEL, Build.VERSION.SDK_INT)" in kb

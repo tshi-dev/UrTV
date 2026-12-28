@@ -55,7 +55,8 @@ final class KeyButton {
             InputDevice d = InputDevice.getDevice(id);
             if (d == null) continue;
             boolean points = d.supportsSource(InputDevice.SOURCE_MOUSE) || d.supportsSource(InputDevice.SOURCE_TOUCHPAD) || d.supportsSource(InputDevice.SOURCE_GAMEPAD) || d.supportsSource(InputDevice.SOURCE_JOYSTICK);
-            if (points && KeyFilterRule.pointer(true, d.isVirtual(), d.hasKeys(KeyEvent.KEYCODE_DPAD_CENTER)[0], strict)) return true;
+            boolean external = Build.VERSION.SDK_INT < 29 || d.isExternal();   // before Android 10 it cannot be asked: every one counts, as before
+            if (points && KeyFilterRule.pointer(true, d.isVirtual(), external, d.hasKeys(KeyEvent.KEYCODE_DPAD_CENTER)[0], strict)) return true;
         }
         return false;
     }
