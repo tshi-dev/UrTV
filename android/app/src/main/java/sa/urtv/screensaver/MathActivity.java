@@ -41,5 +41,6 @@ public class MathActivity extends AskActivity {
     @Override protected void send(int seat) { MathGame.Question q = q(); phones.room.card(seat, GamePhoneRoom.TEXT, "", sum(q), said(seat, q.ar + "  " + q.en), new String[] {S.p("الجواب")}, null, 1); }   // self = 1: the phone shows a number pad
     @Override protected String wrote(int p) { MathGame g = (MathGame) game; return g.gave(p) ? shown(g.givenBy(p)) : null; }
     /** as big as the card */
-    @Override public View question(GameActivity a, QuizRoom.Q q, float w, float h) { TextView v = card(q.text(en), 190, GameLook.CARD, w, h, 1); v.setTextDirection(latin ? View.TEXT_DIRECTION_LTR : View.TEXT_DIRECTION_RTL); return v; }
+    @Override public View question(GameActivity a, QuizRoom.Q q, float w, float h) { TextView v = card(q.text(en), 230, GameLook.CARD, w, h, 1); v.setTextDirection(latin ? View.TEXT_DIRECTION_LTR : View.TEXT_DIRECTION_RTL); return v; }
+    @Override public float size() { return 108; }
 }

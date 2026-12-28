@@ -65,7 +65,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
     protected String variant() { return "0"; }
     protected final Set<String> recent() { return new HashSet<>(GamePrefs.recent(this, id())); }
     /** the answer of a question the phones wrote, under the question */
-    protected void written() { TextView f = card(answer(), 110, GameLook.GOLD, 1000, 156, 1); root.addView(f, at(1000, 156, 460, 484)); scene.pop(f); }
+    protected void written() { TextView f = card(answer(), 150, GameLook.GOLD, 1300, 216, 1); root.addView(f, at(1300, 216, 310, 442)); scene.pop(f); }
     /** what player `p` wrote, over their head once the answer is shown; null: nothing */
     protected String wrote(int p) { return null; }
     /** the line over the answer: `f` was first (-1: nobody) */
@@ -252,7 +252,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
     private int first() { int f = -1; for (int p = 0; p < game.players(); p++) if (won(p) && game.gained(p) > 0 && (f < 0 || game.gained(p) > game.gained(f))) f = p; return f; }
 
     private void drawAsk(boolean reveal) {
-        QuizRoom.Q q = now(); boolean typed = typed(), timed = askMs > 0; int f = reveal ? first() : -1; float h = lines() ? 190 : 262, y = 196 + h; String note = reveal ? note(q) : null;
+        QuizRoom.Q q = now(); boolean typed = typed(), timed = askMs > 0; int f = reveal ? first() : -1; float h = lines() ? 172 : !typed ? 262 : reveal ? 224 : 344, y = 196 + h; String note = reveal ? note(q) : null;   // where the phones write the answer the page has room: the question takes it
         String head = !reveal ? drawn != null ? S.t("سؤال كسر التعادل") : S.t("السؤال %s من %s", num(before + game.index() + 1), num(planned)) : told(f < 0 ? f : side(f), alone());
         root.addView(text(head, fitLine(head, 58, 1400), GameLook.LAMP, true), at(1400, 92, 96, 92));
         root.addView(question(this, q, 1728, h), at(1728, h, 96, 196));
@@ -261,18 +261,18 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
             bar = new TimeBar(1728, 20, scene.box(1728, 20, 96, y + 18), GameLook.soft(GameLook.WORD, 0x66), askMs);
         }
         if (note != null) root.addView(white(note, fitLine(note, 44, 1728), false), at(1728, 56, 96, y + 2));
-        if (typed) { if (reveal) written(); else { String s = howToAnswer(); root.addView(white(s, fitLine(s, 84, 1700), true), at(1728, 150, 96, 590)); } }
+        if (typed) { if (reveal) written(); else { String s = howToAnswer(); root.addView(white(s, fitLine(s, 84, 1700), true), at(1728, 130, 96, 584)); } }
         else options(q, reveal);
         if (!reveal || typed) strip(reveal);
         if (!reveal) live(timed ? Math.max(0, askMs - ((pausedAt != 0 ? pausedAt : System.currentTimeMillis()) - phaseAt)) : 0);
         hints(S.t("اختيار"), !reveal ? S.t("اكشف الجواب") : alone() ? S.t("السؤال الجاي") : S.t("الترتيب"), S.t("رجوع"), S.t("إيقاف مؤقت"));
     }
     private void options(QuizRoom.Q q, boolean reveal) {
-        boolean lines = lines(); float tw = lines ? 1728 : 864, th = lines ? reveal ? 112 : 96 : reveal ? 172 : 152;
+        boolean lines = lines(); float tw = lines ? 1728 : 864, th = lines ? reveal ? 130 : 108 : reveal ? 172 : 152;
         for (int i = 0; i < 4; i++) {
             boolean right = reveal && i == q.correct; List<Integer> chose = new ArrayList<>(); if (reveal) for (int p = 0; p < game.players(); p++) if (choiceOf(p) == i) chose.add(p);
-            float w = lines ? 76 : 84, x = lines ? 96 : 96 + (i % 2) * tw, y = lines ? (reveal ? 452 : 430) + i * (th - 2) : 506 + (i / 2) * th, step = chose.size() > 5 ? 340f / chose.size() : 74, room = chose.isEmpty() ? 0 : step * chose.size() + 20;
-            root.addView(choice(letter(i), q.opt(i, en), right ? STAMP_RIGHT : reveal ? STAMP_WRONG : STAMP, tw, th, room), at(tw, th, x, y));
+            float w = lines && !reveal ? 76 : 84, x = lines ? 96 : 96 + (i % 2) * tw, y = lines ? (reveal ? 434 : 412) + i * (th - 3) : 506 + (i / 2) * th, step = chose.size() > 5 ? 340f / chose.size() : 74, room = chose.isEmpty() ? 0 : step * chose.size() + 20;
+            root.addView(choice(letter(i), q.opt(i, en), right ? STAMP_RIGHT : reveal ? STAMP_WRONG : STAMP, tw, th, room, size()), at(tw, th, x, y));
             for (int k = 0; k < chose.size(); k++) {   // who chose it, at the end side of the answer
                 int p = chose.get(k); float px0 = 1920 - x - tw + 32 + (chose.size() - 1 - k) * step;
                 if (scene.on()) scene.man(face(p), right ? GamePeople.WON : GamePeople.LOST, px0, y + (th - w) / 2, w, GameScene.STILL); else { View v = new View(this); v.setBackground(round(playerColour(p), 12)); root.addView(v, scene.box(Math.min(56, step - 8), 56, px0, y + th / 2 - 28)); }
@@ -281,13 +281,13 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
     }
     /** everyone over the line of keys: dim until their phone has answered; with the answer shown, the ones who were right lit with what they won */
     private void strip(boolean reveal) {
-        int n = game.players(); boolean full = scene.on(), big = typed(); float each = Math.min(big ? 300 : 230, 1728f / n), left = 960 + each * n / 2f, w = Math.min(big ? 200 : 112, each - 16), ph = big ? 62 : 50, size = big ? 38 : 30;
+        int n = game.players(); boolean full = scene.on(), big = typed(); float each = Math.min(big ? 340 : 230, 1728f / n), left = 960 + each * n / 2f, w = Math.min(big ? 232 : lines() ? 96 : 112, each - 16), ph = big ? 66 : lines() ? 46 : 50, size = big ? 42 : 30;
         for (int p = 0; p < n; p++) {
             boolean won = reveal && won(p); float x = left - (p + 1) * each; View m = scene.man(face(p), reveal ? won ? GamePeople.WON : GamePeople.CALM : GamePeople.THINK, x + (each - w) / 2, 962 - ph - w * .86f, w, GameScene.STILL);
             String name = won ? name(p) + " \u2066+" + num(score.last[side(p)]) + "\u2069" : name(p);
             TextView t = full ? plate(name, size, won, each - 8) : tag(clip(name, big ? 44 : 36, each - 40), big ? 44 : 36, playerColour(p), GameLook.WORD, 84);
             root.addView(t, full ? scene.box(each - 8, ph, x + 4, 962 - ph) : scene.box(each - 14, 84, x + 7, 862));
-            String wrote = reveal ? wrote(p) : null; if (wrote != null) root.addView(white(wrote, fitLine(wrote, 46, each - 16), true), scene.box(each - 8, 66, x + 4, full ? 662 : 780));
+            String wrote = reveal ? wrote(p) : null; if (wrote != null) root.addView(white(wrote, fitLine(wrote, 60, each - 16), true), scene.box(each - 8, 80, x + 4, full ? 962 - ph - w * .86f - 72 : 768));
             if (reveal) { if (!won) { t.setAlpha(.6f); if (m != null) m.setAlpha(.6f); } } else strip.add(new View[] {m, t});
         }
     }

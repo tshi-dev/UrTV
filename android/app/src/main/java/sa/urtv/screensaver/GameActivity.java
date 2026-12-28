@@ -1398,14 +1398,16 @@ public abstract class GameActivity extends Activity {
     /** an answer: a dark tile with its letter; the focus has the white ring, a marked one is saffron too; the right one saffron with a check, the wrong one pale with a cross */
     protected final FrameLayout choice(String tab, String words, int state, float w, float hgt) { return choice(tab, words, state, w, hgt, 0); }
     /** `keep`: room at the end side for who chose it */
-    protected final FrameLayout choice(String tab, String words, int state, float w, float hgt, float keep) {
+    protected final FrameLayout choice(String tab, String words, int state, float w, float hgt, float keep) { return choice(tab, words, state, w, hgt, keep, 62); }
+    /** `most`: the largest the words may be; a tile up to 130 high is one line */
+    protected final FrameLayout choice(String tab, String words, int state, float w, float hgt, float keep, float most) {
         boolean gold = state == STAMP_RIGHT || state == MARKED, ring = state == STAMP_FOCUS || state == MARKED, off = state == STAMP_WRONG, paper = gold || state == STAMP_FOCUS;
         int fill = gold ? GameLook.GOLD : state == STAMP_FOCUS ? GameLook.STONE : GameLook.soft(GameLook.WORD, off ? 0x33 : 0x80), ink = paper ? GameLook.WORD : GameLook.WHITE; boolean slim = w < 560; float tabW = Math.min(slim ? 76 : 96, hgt - 60), in = slim ? 26 : 32;
         FrameLayout f = new FrameLayout(this); f.setLayoutDirection(Dir.layout()); f.setBackground(ring ? ringed(fill, 26) : new android.graphics.drawable.InsetDrawable(round(fill, 26), px(11)));
         FrameLayout t = new FrameLayout(this); t.setBackground(round(paper ? GameLook.WORD : GameLook.soft(GameLook.WHITE, 0x26), 20)); boolean sign = state == STAMP_RIGHT || state == MARKED;
         t.addView(sign ? new Mark(this, true) : new QuizActivity.InkLetter(this, tab, tabW * .56f * scale, GameLook.WHITE, display()), new FrameLayout.LayoutParams(-1, -1));
         FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(px(tabW), px(tabW), Gravity.START | Gravity.CENTER_VERTICAL); tp.setMarginStart(px(in)); f.addView(t, tp);
-        TextView a = text(words, fitSize(words, 62, w - tabW - 2 * in - 36 - keep, hgt < 120 ? hgt - 28 : hgt - 44, hgt < 120 ? 1 : hgt < 180 ? 2 : 3, 32), ink, true); a.setMaxLines(3); a.setLineSpacing(0, .98f); a.setEllipsize(android.text.TextUtils.TruncateAt.END); a.setGravity(Gravity.CENTER_VERTICAL);
+        TextView a = text(words, fitSize(words, most, w - tabW - 2 * in - 36 - keep, hgt <= 130 ? hgt - 28 : hgt - 44, hgt <= 130 ? 1 : hgt < 180 ? 2 : 3, 32), ink, true); a.setMaxLines(3); a.setLineSpacing(0, .98f); a.setEllipsize(android.text.TextUtils.TruncateAt.END); a.setGravity(Gravity.CENTER_VERTICAL);
         FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-1, -1); p.setMarginStart(px(tabW + in + 20)); p.setMarginEnd(px(in + keep)); p.bottomMargin = px(6); f.addView(a, p);
         if (off) f.setAlpha(.6f); f.setContentDescription(tab + ". " + words); return f;
     }

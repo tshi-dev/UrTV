@@ -36,6 +36,7 @@ public class ClosestActivity extends AskActivity {
     @Override protected QuizRoom.Q now() { return new QuizRoom.Q(digits(item().text(en)), new String[0], 0); }
     private String whole(ClosestGame.Item it) { String u = it.unit(en); return groups(it.value) + (u.isEmpty() ? "" : " " + u); }
     @Override protected String answer() { return whole(item()); }
+    @Override public float size() { return 96; }
     /** the exact number, not the nearest of the four */
     @Override public String answer(GameActivity a, QuizRoom.Q q) { for (ClosestGame.Item it : items) if (digits(it.text(en)).equals(q.text(en))) return whole(it); return q.opt(q.correct, en); }
     @Override protected String howToAnswer() { return S.t("اكتبوا أقرب رقم في جوالاتكم"); }

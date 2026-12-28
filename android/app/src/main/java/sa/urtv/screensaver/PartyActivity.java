@@ -78,6 +78,11 @@ abstract class PartyActivity extends GameActivity {
     protected final int[] all() { int[] v = new int[names.length]; for (int i = 0; i < v.length; i++) v[i] = i; return v; }
     /** everyone in one row over the line of keys: faint until `in` says they are done */
     protected final void row(Who in) { float room = Math.min(1728, names.length * 260); people(all(), 960 - room / 2, room, scene.on() ? 896 : 866, 124, GamePeople.CALM, in, p -> !in.test(p), null); }
+    /** the same row on a page that has the room: the characters large, their names readable from the sofa; ten people go back to the small one */
+    protected final void bigRow(Who in) {
+        int n = names.length; float room = Math.min(1728, n * 340); boolean big = Math.min(200, room / n - 14) >= 180;
+        people(all(), 960 - room / 2, room, scene.on() ? big ? 872 : 896 : big ? 800 : 866, big ? 200 : 158, GamePeople.CALM, in, p -> !in.test(p), null);
+    }
     /** the points after a round, with what each has just won */
     protected final void points(String big, String small) { gameGround(); int[] v = new int[who.length]; for (int i = 0; i < v.length; i++) v[i] = who[i][0]; scores(big, small, score, names, v, true, -1); }
 

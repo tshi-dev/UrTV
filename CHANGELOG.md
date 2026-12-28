@@ -350,6 +350,7 @@ Newest first. `next` is where changes land first; a release is what was tested t
 - **جوالات من برا البيت:** قريبكم البعيد يدخل اللعبة برابط من جواله. (Phones outside the house join a game by a link.)
 - **ادعم UrTV:** صفحة في الإعدادات لمن يحب يدعم، وكل شي في UrTV مجاني مثل ما هو. (Support UrTV: a page in Settings for whoever wishes; everything stays free.)
 - **دومينو على طاولة خشب:** طاولة حقيقية بدل الصفحة الخضراء، وأحجار كبيرة، وكل لاعب على بطاقته، وأحجار السحب قدامكم، ومكان الحجر الجاي منوّر على الطرفين. والشكل البسيط يبقي الطاولة ويشيل الأشخاص بس. (Dominoes on a real wooden table: big tiles, everyone on their own card, the tiles to draw in sight, and the place for the next tile lit at both ends. The simple look keeps the table and only leaves the people out.)
+- **ألعاب صفحتها كانت فاضية وكلامها صغير:** الحساب، وأقرب رقم، ومن كاتبها، وكم تقدر، ووصل الأزواج، وخمّن الكلمة، ومن قالها، والآيات: السؤال أكبر، والأرقام تقريبًا ضعف حجمها، والناس أوضح تحتها. الشكل البسيط يبقي المكان ويشيل الناس بس. (Eight games had half-empty pages and small words: the question is larger, numbers are about twice their size and the people stand clearer; the simple look keeps the place and loses only the people.)
 
 ## 4.3.8
 

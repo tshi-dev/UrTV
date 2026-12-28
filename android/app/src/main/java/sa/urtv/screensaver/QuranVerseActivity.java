@@ -26,5 +26,6 @@ public class QuranVerseActivity extends PickActivity {
     @Override protected List<EmojiGame.Puzzle> pick(int n) { return EmojiGame.pick(bank, n, false, recent(), rnd); }
     @Override protected String words(String s) { return s; }   // the text as it is stored
     @Override public boolean lines() { return true; }
+    @Override public float size() { return 70; }
     @Override public String note(QuizRoom.Q q) { for (EmojiGame.Puzzle p : bank) if (p.emoji.equals(q.text(false)) && p.answer(false).equals(q.opt(q.correct, false))) { String w = QuranItems.where(p.id); return w == null ? null : DigitsText.convert(w, latin); } return null; }
 }
