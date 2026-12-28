@@ -33,25 +33,41 @@ if a == ["--id"]:
     print(tv.unique_id(tv.parse_identity(out)))
 '''
 
-def run(serial, host, saved=None, boot="", aid=""):
+aside = []   # the folders set aside by the last run
+def run(serial, host, saved=None, boot="", aid="", kept_for=None, mark=".aside"):   # kept_for: a folder set aside earlier for that id
     t = Path(tempfile.mkdtemp()); run_dir = t / "run"; run_dir.mkdir()
     (t / "optimize").mkdir(); (t / "optimize/.tv_host").write_text("")
     (t / "helper.py").write_text(HELPER)
     for f in ("backup.txt", "tweaks-journal.txt"): (run_dir / f).write_text("x\n")
     (run_dir / ".done-backup").write_text("")
     if saved is not None: (run_dir / ".tv").write_text(saved + "\n")
+    if kept_for:
+        (t / "run-20261001-120000").mkdir()
+        for f, v in ((".tv", kept_for), (mark, ""), ("disabled-by-us.txt", "com.tcl.one")): (t / "run-20261001-120000" / f).write_text(v + "\n")
     (t / "py").write_text('#!/bin/sh\nexec python3 "' + str(t / "helper.py") + '" "$@"\n'); (t / "py").chmod(0o755)
     stub = 'PY="' + str(t / "py") + '"\ntv() { "$PY" -I optimize/tv.py "$@"; }\n'
     script = 'RUN="' + str(run_dir) + '"\ncd "' + str(t) + '"\n' + stub + block
     r = subprocess.run(["bash", "-c", script], capture_output=True, text=True, env={"PATH": "/usr/bin:/bin:" + str(Path(sys.executable).parent), "SERIAL": serial, "BOOT": boot, "AID": aid, "TV_HOST": host})
+    global ledger
+    ledger = (run_dir / "disabled-by-us.txt").read_text().strip() if (run_dir / "disabled-by-us.txt").exists() else ""
+    aside.clear(); aside.extend(sorted(t.glob("run-*")))
     return r.stdout + r.stderr, (run_dir / "backup.txt").exists() and (run_dir / "tweaks-journal.txt").exists(), (run_dir / ".tv").read_text().strip(), (run_dir / ".done-backup").exists()
 
 out, kept, ident, marks = run("ABC123", "192.0.2.1")
 check("a real serial is the id", ident == "ABC123", ident)
 out, kept, ident, marks = run("ABC123", "192.0.2.2", saved="ABC123")
-check("the same serial at another address: the same TV, nothing wiped", kept and marks and ident == "ABC123", out)
+check("the same serial at another address: the same TV, nothing wiped", kept and marks and ident == "ABC123" and not aside, out)
 out, kept, ident, marks = run("ABC123", "192.0.2.2", saved="ZZZ999")
-check("another real serial: a different TV, marks and journals wiped", not kept and not marks and "A different TV" in out, out)
+check("another real serial: a different TV, its folder starts empty", not kept and not marks and "A different TV" in out, out)
+check("#90 ... and the last TV's record is set aside with its id, never deleted", len(aside) == 1 and all((aside[0] / f).exists() for f in ("backup.txt", "tweaks-journal.txt"))
+      and (aside[0] / ".tv").read_text().strip() == "ZZZ999" and aside[0].name in out, f"{aside} {out}")
+out, kept, ident, marks = run("ABC123", "192.0.2.2", saved="ZZZ999", kept_for="ABC123")
+check("#90 back to a TV that was here before: its own record comes back, and the last one's is set aside", ledger == "com.tcl.one" and not kept and not marks and len(aside) == 1
+      and (aside[0] / ".tv").read_text().strip() == "ZZZ999" and "its own record is back" in out, f"{ledger} {aside} {out}")
+out, kept, ident, marks = run("ABC123", "192.0.2.2", saved="ZZZ999", kept_for="OTHER7")
+check("#90 ... never another TV's", ledger == "" and len(aside) == 2, f"{ledger} {aside} {out}")
+out, kept, ident, marks = run("ABC123", "192.0.2.2", saved="ZZZ999", kept_for="ABC123", mark="summary.md")
+check("#90 ... nor one a reset already undid (it has no .aside mark)", ledger == "" and len(aside) == 2, f"{ledger} {aside} {out}")
 for ph in ("unknown", "0123456789ABCDEF", "null", "1234567890", ""):
     out, kept, ident, marks = run(ph, "192.0.2.1", aid="deadbeef01234567")
     check(f"placeholder serial «{ph}»: the Android id is the id", ident == "aid:deadbeef01234567", ident)

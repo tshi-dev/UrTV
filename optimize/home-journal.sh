@@ -12,6 +12,34 @@ jwrite() {   # nonce state stock role_holder_before wizard_before stock_before
   printf '{\n  "nonce": "%s",\n  "state": "%s",\n  "stock": "%s",\n  "role_holder_before": "%s",\n  "wizard_before": "%s",\n  "stock_before": "%s",\n  "safety_switch": "armed",\n  "written": "%s",\n  "step": "armed"\n}\n' \
     "$1" "$2" "$3" "$4" "$5" "$6" "$(date '+%Y-%m-%d %H:%M:%S')" > "$f.tmp" && mv "$f.tmp" "$f"
 }
+
+# #90: two TVs set up from one folder. The run folder's record (what was turned off, the backup, the journals) is another TV's when both ids are known and differ; an
+# address or a placeholder says nothing about which TV it is. Read-only on the TV, and nothing is asked when the folder has no id.
+other_tv() {   # prints this TV's id when the record in the run folder is another TV's
+  local saved now
+  saved=$(cat "${URTV_RUN_DIR:-optimize/run}/.tv" 2> /dev/null | tr -d '\r\n ' || true)
+  [ -n "$saved" ] || return 1
+  now=$("$PY" -I optimize/tv.py --id 2> /dev/null | tr -d '\r\n ' || true)
+  [ -n "$now" ] && [ "$now" != "$saved" ] || return 1
+  local id
+  for id in "$saved" "$now"; do
+    ! [[ "$id" =~ ^[0-9]+(\.[0-9]+){3}(:[0-9]+)?$ || "$id" =~ ^[A-Za-z0-9.-]+:[0-9]+$ && "$id" != aid:* ]] || return 1
+    ! "$PY" -I optimize/tv.py --is-placeholder "$id" 2> /dev/null || return 1
+  done
+  echo "$now"
+}
+# The record to undo from: the run folder's when it is this TV's (or nobody can tell), else the newest one set aside for this TV. 1: the folder is another TV's and this TV has none here
+own_record() {
+  local now d mine=""
+  now=$(other_tv) || return 0
+  for d in "${URTV_RUN_DIR:-optimize/run}"-*/; do   # their names end with the date: the last is the newest
+    [ "$(cat "$d.tv" 2> /dev/null | tr -d '\r\n ' || true)" = "$now" ] && mine=${d%/}
+  done
+  [ -n "$mine" ] || return 1
+  export URTV_RUN_DIR=$mine
+  echo "Note: ${mine%-*-*} is the record of another TV; this TV's own is $mine, and that one is used."
+}
+
 jstate() {   # new state, if there is a journal
   local f; f=$(jfile); [ -f "$f" ] || return 0
   sed "s/^  \"state\": \".*\",/  \"state\": \"$1\",/" "$f" > "$f.tmp" && mv "$f.tmp" "$f"

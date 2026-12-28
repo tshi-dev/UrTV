@@ -7,6 +7,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 PY="${PY:-optimize/venv/bin/python}"
 . optimize/home-journal.sh
+if ! own_record; then   # #90
+  echo "!! reset: ${URTV_RUN_DIR:-optimize/run} is the record of another TV, and there is none of this TV on this computer, so nothing was changed."
+  echo "   To go by the lists alone (every package of them is turned on, no app but ours is removed): URTV_RUN_DIR=optimize/run-none optimize/reset.sh"
+  exit 1
+fi
 stock_re='launcherx|tvlauncher'; stockpkg=$(jget stock | cut -d/ -f1); [[ "$stockpkg" =~ ^[A-Za-z0-9_.]+$ ]] && stock_re="$stock_re|$stockpkg"   # a TV with its own home app
 tv() { "$PY" -I optimize/tv.py "$@"; }
 
@@ -161,13 +166,14 @@ if [ "${from_journal:-0}" != 1 ] && [ -f "${URTV_RUN_DIR:-optimize/run}/backup.t
     fi
   } | tv --batch > /dev/null
 fi
-[ -d "${URTV_RUN_DIR:-optimize/run}" ] && mv "${URTV_RUN_DIR:-optimize/run}" "${URTV_RUN_DIR:-optimize/run}-$(date +%Y%m%d-%H%M%S)"   # keep the old results apart
+if [ "$restore_rc" != 0 ]; then rm -f "${URTV_RUN_DIR:-optimize/run}"/.done-*   # #90: restore.sh needs the record when it is run again: it stays where it is, without the marks of the steps
+elif [ -d "${URTV_RUN_DIR:-optimize/run}" ]; then mv "${URTV_RUN_DIR:-optimize/run}" "${URTV_RUN_DIR:-optimize/run}-$(date +%Y%m%d-%H%M%S)"; fi   # keep the old results apart
 
 "$PY" -I optimize/offlist.py clear 2> /dev/null || true   # the apps kept on by request: a reset starts like new
 echo "Done. Still disabled on this TV (made so by the manufacturer, or by something else):"
 optimize/settle.sh wait 2> /dev/null || true
 tv "pm list packages -d" | sed 's/^package:/   /'
 if [ "$restore_rc" != 0 ]; then
-  echo "!! reset: everything else was done, but optimize/restore.sh reported a problem (the !! line above): fix it, then run optimize/restore.sh again."
+  echo "!! reset: everything else was done, but optimize/restore.sh reported a problem (the !! line above): fix it, then run optimize/restore.sh again (what the setup turned off is still recorded in ${URTV_RUN_DIR:-optimize/run})."
   exit "$restore_rc"
 fi
