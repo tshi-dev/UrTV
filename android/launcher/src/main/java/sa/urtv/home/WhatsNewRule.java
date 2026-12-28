@@ -8,7 +8,7 @@ import sa.urtv.home.phone.Json;
 
 /**
  * 4.4 «الجديد في التحديث» (a user and the owner): what changed for the person, per version, in a small file of the APK (assets/whatsnew/4.4.json; a
- * later version only adds its file), shown on WhatsNewActivity, and offered ONCE in the home's top bar after an update («تحدّث تلفزيونك ✨ شوف وش
+ * later version only adds its file), shown on WhatsNewActivity, and offered ONCE in the home's top bar after an update («تحدّث تلفزيونك، شوف وش
  * الجديد», «شوف» / «لاحقاً»). Plain Java (tests/WhatsNewRun.java).
  *
  * The file: {"v": 1, "version": "4.4", "ar": {"new": [...], "better": [...], "fixed": [...]}, "en": {...}}: lines of «جديد», «تحسّن», «انصلح»,

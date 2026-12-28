@@ -119,7 +119,7 @@ bar = fn(main, "private void updateHomeNudge(boolean takeFocus)")
 check("in the top bar (never over the favourites), only when the bar has nothing else to ask (it waits, unseen); never in kids mode, over the adhan or the recitation, or in a setup",
       "boolean ask = whatsNewDue && !barBusy && !kids && !quiet && !sa.urtv.home.setup.SetupHold.on();" in fn(main, "private boolean whatsNewAsk(") and "show |= askWhatsNew;" in bar
       and bar.index("boolean show = askStock") < bar.index("boolean askWhatsNew = whatsNewAsk(show, kids, quiet);") < bar.index("dueNotice()"))
-check("its words: «تحدّث تلفزيونك ✨ شوف وش الجديد», «شوف» opens the page, «لاحقاً» lets it go", 'S.t("تحدّث تلفزيونك ✨ شوف وش الجديد")' in bar and 'askWhatsNew ? S.t("شوف")' in bar
+check("its words: «تحدّث تلفزيونك، شوف وش الجديد», «شوف» opens the page, «لاحقاً» lets it go", 'S.t("تحدّث تلفزيونك، شوف وش الجديد")' in bar and 'askWhatsNew ? S.t("شوف")' in bar
       and "if (nudgeIsWhatsNew) { whatsNewAnswered(); guarded(ParentalPolicy.GRID, null, S.t(\"الجديد في التحديث\"), () -> launch(new Intent(this, WhatsNewActivity.class))); return; }" in main
       and "if (nudgeIsWhatsNew) { whatsNewAnswered(); return; }" in fn(main, "private void snoozeNudge()"))
 check("decided for this build the first time it shows: never again for that version, whatever the answer; it never takes the focus by itself",
