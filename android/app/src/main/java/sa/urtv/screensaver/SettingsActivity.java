@@ -1132,6 +1132,8 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() { prefs.setHomeRows(!prefs.homeRows()); render(); } });
         row("أسماء المصادر", "غيّر اسم كل مصدر، مثل PS5", R.drawable.ic_settings,
             new Runnable() { public void run() { openInputNames(); } });
+        // 4.4 «يفتح على طول»: one of the favourites opens by itself when the TV starts on our home; a TV that starts on its last source or its maker's home is not ours to change, and the row says so
+        row("أول ما يشتغل التلفزيون", startAppLabel(), R.drawable.ic_play, new Runnable() { public void run() { pickStartApp(); } });
         row("تعديل المفضلة", "تحريك التطبيقات على الشاشة الرئيسية وحذفها", R.drawable.ic_star,
             new Runnable() { public void run() { openDockEdit(); } });
         // first in «الجوال والتحديث» (TV6 row 21: a tester did not find it, and phone control stayed on). This app cannot see the home's
@@ -3428,6 +3430,36 @@ public class SettingsActivity extends Activity {
         } catch (RuntimeException e) {   // not installed, or an older launcher without the screen
             toast("حدّث تطبيق تلفزيونك أو ثبّته أولاً");
         }
+    }
+
+    private String startAppLabel() {
+        String name = homeValue("start_app", "name", "-");
+        return "-".equals(name) ? "ما يفتح شي. إذا كان تلفزيونك يبدأ من شاشتنا، اختر وش يفتح" : S.t("يفتح %s، إذا بدأ التلفزيون من شاشتنا", name);
+    }
+
+    /** nothing, or one of the favourites as the home names them: asked on a thread, and told the same way */
+    private void pickStartApp() {
+        final android.content.Context app = getApplicationContext();
+        new Thread(() -> {
+            final android.os.Bundle got = NowPlayingBridge.startApp(app, null);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                if (got == null) { toast("حدّث تطبيق تلفزيونك أو ثبّته أولاً"); return; }
+                final String[] entries = got.getStringArray("entries"), names = got.getStringArray("names"), labels = new String[entries.length + 1];
+                labels[0] = "ما يفتح شي";
+                System.arraycopy(names, 0, labels, 1, names.length);
+                new Dlg(this).setTitle("أول ما يشتغل التلفزيون")
+                    .setSingleChoiceItems(labels, java.util.Arrays.asList(entries).indexOf(got.getString("chosen")) + 1, (d, i) -> {
+                        d.dismiss();
+                        homeSeen.put("start_app", i == 0 ? "-" : names[i - 1]);
+                        getSharedPreferences("hub_seen", MODE_PRIVATE).edit().putString("home_start_app", homeSeen.get("start_app")).apply();
+                        new Thread(() -> NowPlayingBridge.startApp(app, i == 0 ? "" : entries[i - 1]), "start-app").start();
+                        render();
+                    })
+                    .setNegativeButton("إلغاء", null)
+                    .show();
+            });
+        }, "start-app").start();
     }
 
     /** «أسماء المصادر» lives in the launcher (it owns the sources list). */

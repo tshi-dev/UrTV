@@ -2601,3 +2601,8 @@ tvOS	tvOS
 لون واحد هادي لكلها	One calm colour for all
 لون واحد، هادي لكل التطبيقات	One colour, calm for every app
 بألوانها، كل تطبيق مثل ما هو	Their own colours, each app as it is
+# «يفتح على طول» (StartHome, StartApp)
+أول ما يشتغل التلفزيون	When the TV starts
+ما يفتح شي	Nothing opens
+ما يفتح شي. إذا كان تلفزيونك يبدأ من شاشتنا، اختر وش يفتح	Nothing opens. If your TV starts on our home, choose what opens
+يفتح %s، إذا بدأ التلفزيون من شاشتنا	Opens %s, if the TV starts on our home

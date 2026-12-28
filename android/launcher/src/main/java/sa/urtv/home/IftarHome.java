@@ -64,6 +64,13 @@ final class IftarHome {
     void pause() { resumed = false; handler.removeCallbacks(look); handler.removeCallbacks(second); }
     void destroy() { pause(); if (screen != null) screen.close(); screen = null; }
 
+    /** its time is there and nobody closed it this evening: it is up, or comes at the first quiet moment (what would open by itself meanwhile waits: StartHome) */
+    boolean due() {
+        if (screen != null) return true;
+        int p = now(System.currentTimeMillis());
+        return p != IftarPlan.OFF && !IftarPlan.key(day.date, p == IftarPlan.SUHOOR).equals(IftarClosed.get(a));
+    }
+
     /** Home was pressed: the home itself, for this evening */
     void home() { if (screen != null) close(true); }
 

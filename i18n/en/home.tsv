@@ -1664,3 +1664,14 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 %s موجود في القائمة	%s is on the list already
 غيّروا الاسم	Change the name
 وقفت الأدوار، والأسماء باقية للمرة الجاية	Turns are off. The names stay for next time
+# «يفتح على طول» (StartHome, StartApp)
+نفتح لك %s	Opening %s
+نستنى النت ونفتح لك %s	Waiting for the internet, then opening %s
+%s مطفي، شغّله من ريموته	%s is off. Turn it on with its remote
+أي زر يخلّيك هنا	Any button keeps you here
+%s ما عاد موجود، فما نفتح شي أول ما يشتغل التلفزيون	%s is no longer here, so nothing opens when the TV starts
+افتحه أول ما يشتغل التلفزيون	Open it when the TV starts
+لا تفتحه أول ما يشتغل التلفزيون	Stop opening it when the TV starts
+إذا بدأ التلفزيون من شاشتنا نفتح لك %s	When the TV starts on our home, %s opens by itself
+ما نفتح شي أول ما يشتغل التلفزيون	Nothing opens when the TV starts
+يفتح أول ما يشتغل التلفزيون	Opens when the TV starts

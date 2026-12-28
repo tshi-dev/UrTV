@@ -33,6 +33,7 @@ final class AppOptions {
     /** the words: the rows, and the two icon buttons' names for a screen reader */
     static final String MOVE = S.n("انقل"), HIDE = S.n("أخفِ"), LOCK = S.n("اقفل"), UNLOCK = S.n("افتح القفل"),
             ADD_FAV = S.n("أضف للمفضلة"), REMOVE_FAV = S.n("شيله من المفضلة"), INFO = S.n("تفاصيل التطبيق"),
+            START = S.n("افتحه أول ما يشتغل التلفزيون"), NO_START = S.n("لا تفتحه أول ما يشتغل التلفزيون"),
             UNINSTALL = S.n("إلغاء التثبيت"), STORE = S.n("صفحته في المتجر"), ICON_ROW = S.n("الاسم والأيقونة"), ALL_APPS = S.n("كل التطبيقات");
 
     /** What the box offers for this app, and what each does (null: the row is not there; kids mode moves and hides nothing). */
@@ -42,7 +43,8 @@ final class AppOptions {
         Runnable store;       // null: not offered (no Play Store on this TV)
         Runnable allApps;     // «الوضع البسيط»: «كل التطبيقات» in the place of «انقل» (null: not offered)
         Runnable icon;        // «الاسم والأيقونة»: every look (R-1086), never in kids mode (null: not offered)
-        boolean locked, favouriteNow;
+        Runnable start;       // «يفتح على طول»: what is in the favourites, never in kids mode (null: not offered)
+        boolean locked, favouriteNow, startNow;
         String lockLabel;     // null: «اقفل» / «افتح القفل»; kids mode: «الرقابة الأبوية» (the way out, behind the PIN)
     }
 
@@ -78,6 +80,7 @@ final class AppOptions {
         if (s.move != null) rows.add(row(a, d, l, dialog, medium, R.drawable.ic_move, MOVE, s.move, pw));
         if (s.hide != null) rows.add(row(a, d, l, dialog, medium, R.drawable.ic_hide, HIDE, s.hide, pw));
         if (s.lock != null) rows.add(row(a, d, l, dialog, medium, R.drawable.ic_lock, s.lockLabel != null ? s.lockLabel : s.locked ? UNLOCK : LOCK, s.lock, pw));
+        if (s.start != null) rows.add(row(a, d, l, dialog, medium, R.drawable.ic_power, s.startNow ? NO_START : START, s.start, pw));
         if (s.icon != null) rows.add(row(a, d, l, dialog, medium, R.drawable.ic_image, ICON_ROW, s.icon, pw));
         if (s.store != null) rows.add(row(a, d, l, dialog, medium, R.drawable.ic_store, STORE, s.store, pw));
         if (s.uninstall != null) rows.add(row(a, d, l, dialog, medium, R.drawable.ic_delete, UNINSTALL, s.uninstall, pw));
@@ -96,7 +99,7 @@ final class AppOptions {
         LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(0, rowH, 1f);
         ip.setMarginStart(px(GAP, d));
         icons.addView(star, sp);
-        if (s.info != null) icons.addView(info, ip);   // null: not an app («الألعاب»)
+        if (s.info != null) icons.addView(info, ip);   // null: not an app («الألعاب», a source): ★ alone, the whole row
         LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(-1, rowH);
         if (!rows.isEmpty()) rp.topMargin = px(GAP, d);
         box.addView(icons, rp);
@@ -117,6 +120,8 @@ final class AppOptions {
         star.setNextFocusRightId(Dir.rtl() ? star.getId() : side);
         info.setNextFocusRightId(Dir.rtl() ? star.getId() : info.getId());
         info.setNextFocusLeftId(Dir.rtl() ? info.getId() : star.getId());
+
+        if (s.info == null) { star.setNextFocusLeftId(star.getId()); star.setNextFocusRightId(star.getId()); }
 
         int widest = 0;
         for (View r : rows) {   // a row: its pads, the icon and its gap, the words (never cut: the box grows instead)

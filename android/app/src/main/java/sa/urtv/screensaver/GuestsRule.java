@@ -104,6 +104,7 @@ final class GuestsRule {
         {"row:favourites", STAYS, "the apps"}, {"row:apps", STAYS, "the apps"}, {"row:kinds", STAYS, "the apps by kind"}, {"row:watchnext", HIDDEN, "continue watching"},
         {"row:greeting", PARTLY, "without the name"}, {"row:wallpaper", PARTLY, "our photos, never their own"}, {"row:nowplaying", STAYS, "the surah that plays"},
         {"row:snapshot", HIDDEN, "the home's last picture, drawn at a start"},
+        {"row:onstart", HIDDEN, "nothing opens by itself with guests there, and no box says its name"},
         // ---- the control centre
         {"control:net", STAYS, "settings"}, {"control:bluetooth", STAYS, "settings"}, {"control:sound", STAYS, "sound"}, {"control:adhan", STAYS, "adhan"}, {"control:speed", STAYS, "speed"},
         {"control:sleep", STAYS, "sleep"}, {"control:off", STAYS, "power"}, {"control:black", STAYS, "Quran"}, {"control:mirror", STAYS, "mirroring"}, {"control:saver", STAYS, "the screensaver"},
@@ -121,7 +122,7 @@ final class GuestsRule {
         {"notice:HomeCard", PARTLY, "the cards above"}, {"notice:nudge", HIDDEN, "the home's strip for the owner, said later"}, {"notice:start", HIDDEN, "where to start, for the owner, said later"},
         // ---- the receivers of our apps
         {"alarm:ReminderReceiver", PARTLY, "one line without the reminder's words"}, {"alarm:KickoffReceiver", STAYS, "matches"}, {"alarm:tilawah.AdhanReceiver", STAYS, "adhan"},
-        {"alarm:tilawah.IqamaReceiver", STAYS, "adhan"}, {"alarm:tilawah.DuaReceiver", STAYS, "adhkar"}, {"alarm:tilawah.MusicReceiver", STAYS, "Quran"}, {"alarm:SleepReceiver", STAYS, "sleep"},
+        {"alarm:tilawah.IqamaReceiver", STAYS, "adhan"}, {"alarm:tilawah.DuaReceiver", STAYS, "adhkar"}, {"alarm:tilawah.MusicReceiver", STAYS, "Quran"}, {"alarm:StartApp$Later", STAYS, "counts the start, shows nothing"}, {"alarm:SleepReceiver", STAYS, "sleep"},
         {"alarm:SleepBootReceiver", STAYS, "sleep"}, {"alarm:DockReceiver", STAYS, "the computer's commands"}, {"alarm:SaverReceiver", STAYS, "the computer's commands"},
         {"alarm:A11yHeal", STAYS, "nothing on the screen"}, {"alarm:ExtrasReplaced", STAYS, "nothing on the screen"}, {"alarm:BootReceiver", STAYS, "nothing on the screen"},
         {"alarm:phone.PhoneInstallReceiver", STAYS, "updates"}, {"alarm:setup.SetupRevertReceiver", STAYS, "nothing on the screen"}, {"alarm:setup.RestOverReceiver", STAYS, "nothing on the screen"},
