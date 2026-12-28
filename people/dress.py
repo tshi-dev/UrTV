@@ -36,7 +36,7 @@ def thobe(P,Q,N,m,p):
     """body cloth over the shoulders with a standing collar and a buttoned strip. returns (vertices, faces) for the cloth to lie on"""
     ny=m.gn[1]-p.get("collar_drop",.60); col=p.get("robe","#F4F2EE"); mt=mat("thobe",col,.78,sss=.05,sheen=.2,scale=.05,radius=(1,.9,.8),spec=.2); tilt=-.32
     yy=P[:,1]-tilt*(P[:,2]-.4); low=yy<ny+.30; V,F,u=sub(P+N*(.10-.055*sm(ny-.25,ny+.2,yy))[:,None],Q,low); V=lap(V,F,60); n0=normals(V,F); x,y,z=V.T; ax=np.abs(x)
-    fold=.075*(np.abs(np.sin((ax*4.6+(ny-y)*6.5+.7*np.sin(ax*3))/2))**.7*2-1)*sm(.45,1.1,ax)*sm(.05,.6,ny-y+.25*ax)*(.35+.65*(z>0))+.045*np.sin(ax*8-1.7*(ny-y))*sm(.35,1.1,ny-y); V=V+n0*(.055*sm(.05,.6,ny-y)+np.maximum(fold,-.05))[:,None]; o=mesh("thobe",B(V),F,mt); t=o.modifiers.new("t","SOLIDIFY"); t.thickness=.03
+    fold=.028*(np.abs(np.sin((ax*4.6+(ny-y)*6.5+.7*np.sin(ax*3))/2))**.7*2-1)*sm(.45,1.1,ax)*sm(.05,.6,ny-y+.25*ax)*(.35+.65*(z>0))+.016*np.sin(ax*8-1.7*(ny-y))*sm(.35,1.1,ny-y); V=V+n0*(.03*sm(.05,.6,ny-y)+np.maximum(fold,-.05))[:,None]; o=mesh("thobe",B(V),F,mt); t=o.modifiers.new("t","SOLIDIFY"); t.thickness=.03
     if p.get('plain_robe'): return V,F
     g,r,cz=neckring(P,ny+.12,tilt=tilt); hh=p.get("collar_h",.36); K=9; gap=.004; W=[]; a=np.concatenate([np.linspace(gap,2*math.pi-gap,150)]); ri=np.interp((a+math.pi)%(2*math.pi)-math.pi,np.r_[g,math.pi],np.r_[r,r[0]]); rows=[]
     for s_,off in((0,.062),(1,.028)):
