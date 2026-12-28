@@ -17,7 +17,7 @@ import java.util.Map;
 final class GameLetters {
     private GameLetters() { }
 
-    private static final float STEP = 0.05f, ROOM = 0.94f;   // a word may change under us by a digit or two: a little of the box stays free
+    private static final float STEP = 0.05f, ROOM = 0.94f, BLOCK = 0.88f;   // a word may change under us by a digit or two: a little of the box stays free
 
     static void grow(ViewGroup root, String sit) {
         float most = SitSize.words(sit);
@@ -54,10 +54,21 @@ final class GameLetters {
             if (lay(v, p) > lines || v.getLayout() == null || v.getLayout().getHeight() > h) continue;
             float wide = 0;
             for (int i = 0; i < v.getLineCount(); i++) wide = Math.max(wide, v.getLayout().getLineWidth(i));
-            if (wide <= w * ROOM) break;
+            if (wide <= w * (v.getBackground() != null ? BLOCK : ROOM) && whole(v, p.height)) break;
         }
         v.setTextSize(TypedValue.COMPLEX_UNIT_PX, size);
         return Math.max(1f, f);
+    }
+
+    /** the ink itself inside the box: the tail of «ع» goes under its line, and the box cuts there */
+    private static boolean whole(TextView v, int height) {
+        android.text.Layout l = v.getLayout();
+        int stand = v.getGravity() & android.view.Gravity.VERTICAL_GRAVITY_MASK, free = height - v.getPaddingTop() - v.getPaddingBottom() - l.getHeight();
+        int top = v.getPaddingTop() + (stand == android.view.Gravity.CENTER_VERTICAL ? free / 2 : stand == android.view.Gravity.BOTTOM ? free : 0), last = l.getLineCount() - 1;
+        String s = l.getText().toString();
+        android.graphics.Rect ink = new android.graphics.Rect();
+        v.getPaint().getTextBounds(s, l.getLineStart(last), l.getLineEnd(last), ink);
+        return top + l.getLineBaseline(last) + ink.bottom <= height;
     }
 
     private static int lay(TextView v, ViewGroup.LayoutParams p) {

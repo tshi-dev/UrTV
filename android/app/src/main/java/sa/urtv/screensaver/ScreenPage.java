@@ -169,7 +169,7 @@ final class ScreenPage {
         put(room, stage, STAGE_W, STAGE_H, EDGE + ROW_W + 50, TOP);
         line = one("", 29, look.text, regular, STAGE_W, 22);
         line.setGravity(Dir.start() | Gravity.CENTER_VERTICAL);
-        put(room, line, STAGE_W, 54, EDGE + ROW_W + 50, LINE_Y);
+        put(room, line, STAGE_W, 62, EDGE + ROW_W + 50, LINE_Y - 4);   // R-1254: as high as the largest letters, its middle where it was
         strip = new FrameLayout(a);
         strip.setClipChildren(false);
         put(room, strip, STAGE_W, 190, EDGE + ROW_W + 50, STRIP_Y - 10);
@@ -387,7 +387,7 @@ final class ScreenPage {
         for (int i = 0; i < choices.size(); i++) {
             View t = tile(i, w);
             tileViews.add(t);
-            put(strip, t, w + 20, 176, i * (w + 20) - 10, 0);
+            put(strip, t, w + 20, 176 + Math.round((letters - 1f) * 47), i * (w + 20) - 10, 0);   // R-1254: the tail of a large name was cut
         }
         if (had && mode == ScreenRooms.STRIP && !tileViews.isEmpty()) { at = Math.min(at, tileViews.size() - 1); slide(); tileViews.get(at).requestFocus(); }
         else if (had && mode == ScreenRooms.STRIP) go(ScreenRooms.LIST, row);   // its last picture went: the focus back on the row
@@ -546,8 +546,9 @@ final class ScreenPage {
     private void slide() {
         if (mode == ScreenRooms.STRIP) {
             int w = tileW() + 20, whole = (STAGE_W + 20) / w, off = Math.max(0, at - whole + 1);
+            for (int i = 0; i < tileViews.size(); i++) tileViews.get(i).setAlpha(i < off ? 0f : 1f);   // R-1255: what the strip has passed never lies on the rows
             move(strip, px(off * w) * (Dir.rtl() ? 1 : -1), true);
-        } else if (mode == ScreenRooms.LIST) move(strip, 0, true);
+        } else if (mode == ScreenRooms.LIST) { for (View t : tileViews) t.setAlpha(1f); move(strip, 0, true); }
         else if (mode == ScreenRooms.MORE) move(moreBox, -px(Math.max(0, at - SHOWN) * PITCH), false);
     }
 
