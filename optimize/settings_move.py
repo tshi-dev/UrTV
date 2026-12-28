@@ -45,7 +45,7 @@ MIGRATIONS = {}
 # TODO(parental PIN, branch work/parental): the PIN must NEVER be added here, and must never be exported by any other way.
 ALLOWED_TOP = ("schema", "city", "digits", "prayer", "hijri_offset", "clock24", "clock_size", "clock_face", "card_style", "form_style", "cards",
                "greeting", "listen_pill", "update_bell", "markets", "teams", "adhan", "sunrise", "prayerbar", "wxmore", "months",
-               "lang", "fav_bar", "reciter_favs", "pagesdark", "matchestoday", "matchbig", "duaadhan", "night_line", "gold_card", "pills_hidden", "home_photos", "home_packs", "home_ours", "album_mode", "album_date", "album_title", "album_fit", "album_size", "clear_text", "photo_place", "friday_kahf", "sit", "icon_look", "glow",
+               "lang", "fav_bar", "reciter_favs", "pagesdark", "matchestoday", "matchbig", "duaadhan", "night_line", "gold_card", "pills_hidden", "home_photos", "home_packs", "home_ours", "album_mode", "album_date", "album_title", "album_fit", "album_size", "clear_text", "photo_place", "friday_kahf", "sit", "icon_look", "card_glass", "glow",
                "accent", "bar_opacity", "wall_dim", "focus_style", "look_sync")
 # NEVER here: the hidden update-channel switch (updatechannel) and the parental PIN. tests/settings_move_test.py checks both.
 
@@ -57,6 +57,7 @@ ASR_TIMES = ("standard", "hanafi")
 CARD_STYLES = ("current", "dark1", "glass1", "dark3", "glass3", "boxes", "classic")
 NIGHT_LINES = ("off", "mid", "third")   # 4.4 «أوقات الليل»
 GOLD_CARDS = ("off", "with", "only")   # 4.4 «الذهب بالعيار»
+CARD_GLASS = ("look", "dark", "clear", "liquid")   # R-1420 «زجاج البطاقات»; look: each look's own
 SITS, ICON_LOOKS = ("near", "usual", "far", "farther"), ("own", "calm")   # 4.4 «مكان جلوسك», «ألوان الأيقونات»
 FORM_STYLES = ("dots", "boxes", "boxes-letters")   # 4.4 beta 5 «شكل آخر المباريات»
 CLOCK_SIZES = ("large", "medium", "small")
@@ -171,7 +172,7 @@ def read_tv(keep_own=False):
         s["city"] = {"name": m.group(1), "lat": float(m.group(2)), "lon": float(m.group(3)), "tz": g["timezone"]}
         if "country" in g and re.fullmatch(r"(?:[A-Z]{2})?", g["country"]):
             s["city"]["country"] = g["country"]
-    for key, name in (("digits", "digits"), ("clock_size", "clocksize"), ("clock_face", "clockface"), ("card_style", "cardstyle"), ("form_style", "formstyle"), ("night_line", "nightline"), ("gold_card", "goldcard"), ("sit", "sit"), ("icon_look", "iconlook")):
+    for key, name in (("digits", "digits"), ("clock_size", "clocksize"), ("clock_face", "clockface"), ("card_style", "cardstyle"), ("form_style", "formstyle"), ("night_line", "nightline"), ("gold_card", "goldcard"), ("sit", "sit"), ("icon_look", "iconlook"), ("card_glass", "cardglass")):
         if name in g:
             s[key] = g[name]
     if "clock24" in g:
@@ -332,7 +333,7 @@ def flat(s):
         if "country" in c:
             out["city"] += (c["country"],)
     for k in ("digits", "clock24", "clock_size", "clock_face", "card_style", "form_style", "greeting", "listen_pill", "update_bell", "hijri_offset", "sunrise", "prayerbar", "wxmore", "months",
-              "lang", "fav_bar", "pagesdark", "matchestoday", "matchbig", "duaadhan", "night_line", "gold_card", "home_photos", "home_ours", "album_mode", "album_date", "album_title", "album_fit", "album_size", "clear_text", "photo_place", "friday_kahf", "sit", "icon_look", "glow",
+              "lang", "fav_bar", "pagesdark", "matchestoday", "matchbig", "duaadhan", "night_line", "gold_card", "home_photos", "home_ours", "album_mode", "album_date", "album_title", "album_fit", "album_size", "clear_text", "photo_place", "friday_kahf", "sit", "icon_look", "card_glass", "glow",
               "accent", "bar_opacity", "wall_dim", "focus_style", "look_sync"):
         if k in s:
             out[k] = s[k]
@@ -511,7 +512,7 @@ def validate(d):
                 out["city"] = {k: c[k] for k in ("name", "lat", "lon", "tz")}
                 if "country" in c:
                     out["city"]["country"] = c["country"].upper()
-    for key, allowed in (("digits", DIGITS), ("clock_size", CLOCK_SIZES), ("clock_face", CLOCK_FACES), ("card_style", CARD_STYLES), ("form_style", FORM_STYLES), ("night_line", NIGHT_LINES), ("gold_card", GOLD_CARDS), ("sit", SITS), ("icon_look", ICON_LOOKS)):
+    for key, allowed in (("digits", DIGITS), ("clock_size", CLOCK_SIZES), ("clock_face", CLOCK_FACES), ("card_style", CARD_STYLES), ("form_style", FORM_STYLES), ("night_line", NIGHT_LINES), ("gold_card", GOLD_CARDS), ("sit", SITS), ("icon_look", ICON_LOOKS), ("card_glass", CARD_GLASS)):
         if key in d and choice(d[key], allowed, key, errs):
             out[key] = d[key]
     if "months" in d and choice(d["months"], MONTHS, "months", errs):
@@ -821,6 +822,8 @@ def ops(values, names):
             es("photoplace", flag(v))
         elif p == "sit":
             es("sit", v)
+        elif p == "card_glass":
+            es("cardglass", v)
         elif p == "icon_look":
             es("iconlook", v)
         elif p == "friday_kahf":

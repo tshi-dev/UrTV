@@ -1,4 +1,4 @@
-const SP_STAMP='SPORTS_BUILD:20261228194405:';
+const SP_STAMP='SPORTS_BUILD:20261228203135:';
 const SP_COL={'136013':['#1E4FA1','#FFFFFF'],'136022':['#F7C600','#1B3A8A'],'136018':['#F2C200','#111111'],'137721':['#0A7A3A','#FFFFFF'],
 '136020':['#FFFFFF','#1A1A1A'],'136017':['#0B8A3E','#D4232B'],'136015':['#C8102E','#F2C200'],'136011':['#1D6B3A','#FFFFFF'],'136012':['#F2C200','#2B5BA8'],
 '139080':['#F2C200','#0A7A3A'],'147445':['#111111','#E2001A'],'136014':['#F28C00','#1A1A1A'],'137852':['#E30613','#111111'],'136200':['#E30613','#FFFFFF'],
@@ -866,7 +866,7 @@ st.textContent=`
 html.fb-light #fs{--fi:#14161A;--fs:#3A3E46;--sc:rgba(247,246,244,.92);--sg:rgba(244,243,241,.12);--st:rgba(244,243,241,.42);--sm:rgba(20,22,26,.1)}
 /* #glass=1 (the home of 4.4): the launcher draws the cards' ground, soft glass over its own photo, and the shade (SportGlass): here only the words, and the card with the focus. They come together (fsBox) */
 html.fsgl #fs{opacity:0}html.fsgl #fs.on{opacity:1;transition:opacity .2s}html.fsgl.lowram #fs.on{transition:none}
-html.fsgl .fscd:not(.f){background:none}html.fsgl #fs-sh{display:none}
+html.fsgl .fscd:not(.f){background:none;--fi:#fff;--fs:rgba(255,255,255,.9);text-shadow:0 1px calc(var(--u)*10) rgba(20,16,40,.35)}html.fsgl.lowram .fscd{text-shadow:none}html.fsgl #fs-sh{display:none}
 #fs-sh{position:absolute;top:0;right:0;left:0;height:calc(var(--u)*832);background:linear-gradient(var(--st),var(--sg) 45%,var(--sg) 76%,transparent)}
 .fscd{position:absolute;box-sizing:border-box;background:var(--sc);border-radius:calc(var(--u)*36);overflow:hidden;transition:transform .2s cubic-bezier(.2,.8,.2,1);font-size:calc(var(--u)*33*var(--b))}
 html.lowram .fscd{transition:none}
@@ -1097,6 +1097,7 @@ const big=FS.big[u];
 if(big&&big.naturalWidth&&!big.isConnected){big.className=i.className;big.alt='';i.parentNode.replaceChild(big,i);return;}
 const b=FS.big[u]=new Image();
 b.dataset.l=1;
+b.dataset.t=i.dataset.t;
 b.decoding='sync';
 b.onload=()=>{if(i.isConnected){b.className=i.className;b.alt='';i.parentNode.replaceChild(b,i);}};
 b.onerror=()=>{delete FS.big[u];setTimeout(()=>{delete i.dataset.l;},60000);};

@@ -34,8 +34,6 @@ final class FootballFocus {
         /** what the person hid (SportChoice.HIDE), and the table's league, "" for the game's own */
         String hidden();
         String league();
-        /** the scene behind the cards (SportGlass) */
-        SportGlass.Scene scene();
     }
 
     /** the team's game, live now (or the other games), the table (or the coming games), and «اختر فريقك» inside the first while no team is chosen */
@@ -61,7 +59,7 @@ final class FootballFocus {
         this.webParams = webParams;
         this.host = host;
         this.again = before;
-        glass = new SportGlass(activity, host.light(), host.scene());
+        glass = new SportGlass(activity, host.light(), web);
         parent.addView(glass, parent.indexOfChild(web), new FrameLayout.LayoutParams(webParams));
         web.setWebChromeClient(new android.webkit.WebChromeClient() {   // the page says when a card came, went or moved: its glass and its focus follow at once
             @Override public boolean onConsoleMessage(android.webkit.ConsoleMessage m) {
@@ -136,7 +134,8 @@ final class FootballFocus {
     /** the last look at a page that has had its time: still nothing drawn is as good as never */
     void late() { if (!drawn && !removed) host.missing(); }
 
-    void light(boolean on) { glass.light(on); js("typeof fbLight==='function'?fbLight(" + on + "):''", null); }
+    /** R-1420: the cards' words are white on the glass in the light look too; only the shade on the photo follows it */
+    void light(boolean on) { glass.light(on); js("typeof fbLight==='function'?fbLight(false):''", null); }
 
     /** Each target exactly over its card, as the page says ("mt:l,t,w,h,<its words>;lv:…" in CSS px, the words URI-encoded); a card it leaves out has none. */
     private void place(String value) {

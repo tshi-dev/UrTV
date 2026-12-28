@@ -33,7 +33,7 @@ final class HomeMini {
     private final Context c;
     private final ConfigSnapshot cfg;
     private final Typeface light, regular, medium;
-    private final boolean pale;   // the home is in its light
+    private final boolean pale, darkInk;   // the home is in its light; its cards' words are dark ones (R-1420: never on the person's own glass)
     private final CouchStage.Still still;
     private final int aside;   // CouchPlan.aside
     private final String hello, day, shortDay;   // with the Hijri date, and without it
@@ -47,6 +47,7 @@ final class HomeMini {
         regular = font(c, "Regular");
         medium = font(c, "Medium");
         pale = GlassSource.light(c);
+        darkInk = GlassStyle.cardsLight(pale);
         String tz = cfg.cityZone() == null ? java.util.TimeZone.getDefault().getID() : cfg.cityZone()[1];
         Calendar now = ClockZone.at(System.currentTimeMillis(), tz);
         String time = AdhanBar.clock(c, cfg, now);
@@ -107,7 +108,7 @@ final class HomeMini {
         words(g, (CleanMode.shortDay(c) ? shortDay : day) + after);
         row(g, icons, 0, false);
         if (match != null) {
-            Paint p = ink(medium, CouchPlan.LINE, CouchPlan.ink(pale));
+            Paint p = ink(medium, CouchPlan.LINE, CouchPlan.ink(darkInk));
             float w = Math.min(p.measureText(match) + 60 * K, W - 2 * CouchPlan.SIDE * K), h = CouchPlan.LINE_H * K, foot = H - (CouchPlan.CARD_BOTTOM + 12) * K;
             RectF r = new RectF((W - w) / 2, foot - h, (W + w) / 2, foot);
             glass(g, r, h / 2, CouchPlan.CARD);
@@ -193,7 +194,7 @@ final class HomeMini {
     void card(Canvas g, int[] r, CardWords w, int pad) {
         float l = (r[0] + pad) * K, rt = (r[0] + r[2] - pad) * K, mid = (r[1] + r[3] / 2f) * K;
         if (w == null) { bars(g, l, rt, mid); return; }
-        CardFace.draw(g, l, rt, mid, w, regular, medium, CouchPlan.ink(pale), CouchPlan.soft(pale), K);
+        CardFace.draw(g, l, rt, mid, w, regular, medium, CouchPlan.ink(darkInk), CouchPlan.soft(darkInk), K);
     }
 
     /** the first card big, the others as its small facts at the end */
@@ -202,7 +203,7 @@ final class HomeMini {
         for (int i = cards.size() - 1; i > 0; i--) {   // from the end edge inwards
             CardWords w = words.get(cards.get(i));
             if (w == null) continue;
-            Paint a = ink(regular, 22, CouchPlan.soft(pale)), b = ink(medium, 30, CouchPlan.ink(pale));
+            Paint a = ink(regular, 22, CouchPlan.soft(darkInk)), b = ink(medium, 30, CouchPlan.ink(darkInk));
             float wide = Math.min(320 * K, Math.max(a.measureText(w.label), b.measureText(w.main)));
             float x0 = Dir.rtl() ? l : rt - wide, x1 = x0 + wide;
             CardFace.line(g, w.label, x0, x1, mid - 22 * K, a, true, wide);
@@ -211,16 +212,16 @@ final class HomeMini {
         }
         CardWords w = words.get(cards.get(0));
         if (w == null) { bars(g, l, rt, mid); return; }
-        Paint strong = ink(medium, 52, CouchPlan.ink(pale));
-        CardFace.line(g, w.label, l, rt, mid - 33 * K, ink(regular, 24, CouchPlan.soft(pale)), true, rt - l);
+        Paint strong = ink(medium, 52, CouchPlan.ink(darkInk));
+        CardFace.line(g, w.label, l, rt, mid - 33 * K, ink(regular, 24, CouchPlan.soft(darkInk)), true, rt - l);
         float used = CardFace.line(g, w.main, l, rt, mid + 17 * K, strong, true, rt - l) + 28 * K;
         String more = String.join(" ", w.side);
-        if (!more.isEmpty() && used < rt - l) CardFace.line(g, more, Dir.rtl() ? l : l + used, Dir.rtl() ? rt - used : rt, mid + 22 * K, ink(regular, 28, CouchPlan.soft(pale)), true, rt - l - used);
+        if (!more.isEmpty() && used < rt - l) CardFace.line(g, more, Dir.rtl() ? l : l + used, Dir.rtl() ? rt - used : rt, mid + 22 * K, ink(regular, 28, CouchPlan.soft(darkInk)), true, rt - l - used);
     }
 
     private void bars(Canvas g, float l, float r, float mid) {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setColor(CouchPlan.soft(pale) & 0xFFFFFF | 0x38000000);
+        p.setColor(CouchPlan.soft(darkInk) & 0xFFFFFF | 0x38000000);
         for (int i = 0; i < 2; i++) {
             float w = (i == 0 ? 130 : 260) * K, h = (i == 0 ? 14 : 22) * K, x = Dir.rtl() ? r - w : l, y = mid + (i == 0 ? -34 : 6) * K;
             g.drawRoundRect(x, y, x + w, y + h, h / 2, h / 2, p);
@@ -258,7 +259,22 @@ final class HomeMini {
         middle(g, line, W / 2f + aside * K, (CouchPlan.DATE_TOP + CouchPlan.DATE / 2f) * K, p);
     }
 
+    /** a card in the level the person chose (CardGlass), made here and now: these pictures are drawn on a thread */
+    private int[] sheet;
+
+    private void liquid(Canvas g, RectF r, float radius, int level) {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        if (sheet == null && still != null && !Ram.low(c)) try {
+            sheet = CouchGlass.small(still.baked);
+            if (sheet != null) LiquidGlass.sheet(sheet, LiquidGlass.W, LiquidGlass.H, level);
+        } catch (RuntimeException | OutOfMemoryError e) { sheet = null; }
+        if (sheet == null) { p.setColor(GlassStyle.CARD_BLOCKS[level]); g.drawRoundRect(r, radius, radius, p); return; }
+        Bitmap b = CardGlass.picture(sheet, r.left / K, r.top / K, r.right / K, r.bottom / K, radius / K, level);
+        CardGlass.show(g, p, new Matrix(), new BitmapShader(b, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP), b, r, radius, 255);
+    }
+
     private void glass(Canvas g, RectF r, float radius, int kind) {
+        if (kind == CouchPlan.CARD && GlassStyle.cardGlass() >= 0) { liquid(g, r, radius, GlassStyle.cardGlass()); return; }
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         Bitmap blur = still == null ? null : still.baked.blur;
         int tint = still == null ? CouchPlan.tint(null) : still.baked.tint;

@@ -30,6 +30,8 @@ final class CouchGlass {
         final boolean dark;   // the words at the top are dark over it (a pale sky), and how strong the shade behind them is (CouchPlan.top)
         final float top, lift;   // lift: what the digits need over a bright sky (CouchPlan.sky)
         Baked(Bitmap blur, int tint) { this(blur, tint, new float[] {0, 0, CouchPlan.SHADE_TOP}); }
+        java.lang.ref.WeakReference<Bitmap> photo;   // R-1420: the picture itself, for as long as the stage shows it: the cards' own glass is made from it
+        Baked of(Bitmap b) { photo = new java.lang.ref.WeakReference<>(b); return this; }
         boolean night;   // 4.4 «صور ليلية»: the words over it are in the soft white (CouchHome, TvosHome); set as it is made
         final int[] seen, soft;   // «tvOS» (TvosHome.bake): the photo under its shade, small, as it is and blurred, to measure words on; null in «كنبة»
         Baked(Bitmap blur, int tint, float[] sky) { this(blur, tint, sky, null, null); }
@@ -86,26 +88,54 @@ final class CouchGlass {
             }
             float[] sky = CouchPlan.sky(px, in, w, h, tint, digitsTop, pale, Dir.rtl(), night, aside);
             if (weak) return new Baked(null, tint, sky);
-            px = CouchPlan.dimmed(px, w, h, tint, sky[0]);
-            int[] shade = CouchPlan.shade(tint, sky[2]);
-            for (int y = 0; y < h; y++) {
-                float at = (y + 0.5f) / h;
-                float a = at < CouchPlan.SHADE_AT[1] ? (shade[0] >>> 24) / 255f * (1 - at / CouchPlan.SHADE_AT[1])
-                        : at < CouchPlan.SHADE_AT[2] ? 0f : (shade[3] >>> 24) / 255f * (at - CouchPlan.SHADE_AT[2]) / (1 - CouchPlan.SHADE_AT[2]);
-                if (a <= 0f) continue;
-                int over = Math.round(a * 255) << 24 | tint;
-                for (int x = 0; x < w; x++) px[y * w + x] = Look.over(over, px[y * w + x]);
-            }
-            return new Baked(Bitmap.createBitmap(GlassStyle.blur(px, w, h, 2), w, h, Bitmap.Config.ARGB_8888), tint, sky);
+            px = shaded(px, w, h, tint, sky[0], sky[2]);
+            return new Baked(Bitmap.createBitmap(GlassStyle.blur(px, w, h, 2), w, h, Bitmap.Config.ARGB_8888), tint, sky).of(photo);
         } catch (RuntimeException | OutOfMemoryError e) {
             return new Baked(null, CouchPlan.tint(null));
         }
     }
 
+    /** the photo as the screen shows it, under the look's shade */
+    private static int[] shaded(int[] px, int w, int h, int tint, float lift, float top) {
+        px = CouchPlan.dimmed(px, w, h, tint, lift);
+        int[] shade = CouchPlan.shade(tint, top);
+        for (int y = 0; y < h; y++) {
+            float at = (y + 0.5f) / h;
+            float a = at < CouchPlan.SHADE_AT[1] ? (shade[0] >>> 24) / 255f * (1 - at / CouchPlan.SHADE_AT[1])
+                    : at < CouchPlan.SHADE_AT[2] ? 0f : (shade[3] >>> 24) / 255f * (at - CouchPlan.SHADE_AT[2]) / (1 - CouchPlan.SHADE_AT[2]);
+            if (a <= 0f) continue;
+            int over = Math.round(a * 255) << 24 | tint;
+            for (int x = 0; x < w; x++) px[y * w + x] = Look.over(over, px[y * w + x]);
+        }
+        return px;
+    }
+
+    // ---- R-1420 «زجاج البطاقات»: the cards alone wear the level the person chose; the tray and the buttons stay this look's glass
+
+    /** what stands behind the cards: this look's picture under its own shade, as LiquidGlass takes it; null when it is gone. On a thread */
+    static int[] small(Baked b) {
+        Bitmap p = b.photo == null ? null : b.photo.get();
+        int[] px = CardGlass.small(p, null, 0, 0, GlassStyle.dimPercent());
+        if (px == null) return null;
+        return b.seen != null ? TvosPlan.shaded(px, LiquidGlass.W, LiquidGlass.H, Dir.rtl()) : shaded(px, LiquidGlass.W, LiquidGlass.H, b.tint, b.lift, b.top);
+    }
+
+    private final CardGlass.Ground ground = new CardGlass.Ground() {
+        private volatile Baked of;
+        @Override public String key() { Baked b = of = now; return b.photo == null ? null : "baked" + System.identityHashCode(b) + "/" + GlassStyle.dimPercent(); }
+        @Override public int[] small() { return CouchGlass.small(of); }
+    };
+
+    /** the cards' glass is there, or another one: what the page's crests stand on may be said again */
+    Runnable made;
+
     int tint() { return now.tint; }
 
     /** no fade of the panes on its way */
-    boolean settled() { return was == null; }
+    boolean settled() {
+        if (GlassStyle.cardGlass() >= 0) for (Pane p : panes) if (p.liquid != null && p.host.isShown() && !p.liquid.settled()) return false;
+        return was == null;
+    }
 
     /** a new scene (or photo): the panes take its glass, fading as long as the scene does (0: at once) */
     void scene(Baked b, long ms) {
@@ -128,7 +158,8 @@ final class CouchGlass {
 
     private Shader shader(Baked b) { return b.blur == null || flat ? null : new BitmapShader(b.blur, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP); }
 
-    void light(boolean on) { if (on != light) { light = on; redraw(); } }
+    /** the home's light, or the cards' own glass (GlassStyle.cardGlass), may be another one now */
+    void light(boolean on) { light = on; redraw(); }
 
     /** the home goes behind an app: a fade on its way ends now */
     void still() { if (fade != null) fade.end(); }
@@ -163,8 +194,20 @@ final class CouchGlass {
 
         @Override public void draw(Canvas c) { box.set(getBounds()); draw(c, box, radius); }
 
-        /** the glass in {@code r} (the host's own px) */
-        void draw(Canvas c, RectF r, float radius) {
+        void draw(Canvas c, RectF r, float radius) { draw(c, 0, r, radius); }
+
+        CardGlass liquid;   // a card's, while the person has chosen a level
+
+        /** the glass in {@code r} (the host's own px); {@code i}: which of the host's cards */
+        void draw(Canvas c, int i, RectF r, float radius) {
+            int level = kind == CouchPlan.CARD ? GlassStyle.cardGlass() : -1;
+            if (level >= 0) {
+                if (liquid == null) liquid = new CardGlass(host, ground, () -> { if (made != null) made.run(); });
+                liquid.draw(c, i, r, radius, level);
+                if (dim != 0) { fill.setColor(dim); c.drawRoundRect(r, radius, radius, fill); }
+                return;
+            }
+            liquid = null;
             if (nowShader != null) {
                 host.getLocationInWindow(at);
                 if (wasShader != null && mix < 1f) picture(c, r, radius, wasShader, was.blur, 255);

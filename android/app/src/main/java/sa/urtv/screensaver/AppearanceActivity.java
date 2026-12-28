@@ -190,10 +190,11 @@ public class AppearanceActivity extends Activity {
                 cells.add(tile("sync:on", new Mock(Mock.SYNC, "on", home), w(OnOff.ON_WORD), on, v -> { prefs.setLookSync(true); render(); }));
                 cells.add(tile("sync:off", new Mock(Mock.SYNC, "off", home), w(OnOff.OFF_WORD), !on, v -> { prefs.setLookSync(false); render(); }));
                 grid(cells, 3);
-                col.addView(text(w(on ? "مفعّل: الأزرار العلوية والبطاقات وشريط التطبيقات بشكل واحد. غيّر شفافية الشريط أو اللون وتتغيّر كلها سوا."
+                col.addView(text(w(on && GlassStyle.cardGlass() >= 0 ? "مفعّل: الأزرار العلوية وشريط التطبيقات بشكل واحد، والبطاقات لها زجاجها." : on ? "مفعّل: الأزرار العلوية والبطاقات وشريط التطبيقات بشكل واحد. غيّر شفافية الشريط أو اللون وتتغيّر كلها سوا."
                         : "متوقف: كل سطح له شفافيته وتعبئته. الشكل واللون وشكل التركيز واحد للكل."), 16, "Regular", look.sub), line(dp(16)));
                 if (!on) for (int i = 0; i < GlassStyle.SURFACES.length; i++) {
                     final int s = i;
+                    if (s == GlassStyle.CARDS && GlassStyle.cardGlass() >= 0) continue;   // R-1420: the cards wear the level chosen in «زجاج البطاقات»: these two would change nothing
                     col.addView(stepper("surface" + s, w(GlassStyle.SURFACE_NAMES[s]) + "، " + w("الشفافية"), prefs.surfacePercent(s), 30, 100, 10, v -> { prefs.setSurfacePercent(s, v); render(); }), line(dp(8)));
                     List<View> fills = new ArrayList<>();
                     for (int k = 0; k < GlassStyle.FILLS.length; k++) {

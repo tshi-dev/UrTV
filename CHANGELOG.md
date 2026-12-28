@@ -369,6 +369,7 @@ Newest first. `next` is where changes land first; a release is what was tested t
 - **تكبير العيد:** بطاقة هادية بعد الصلاة ليلة الفطر ومن فجر عرفة إلى عصر اليوم الثالث عشر، وصفحة كبيرة على شاشة التوقف. بدون صوت، ومتوقف لين تشغّله من الإعدادات، العائلة والجوال. (The Eid takbir: a quiet card after the prayer on the eve of al-Fitr and from Fajr of Arafah to Asr of the thirteenth, and a large page on the screensaver. No sound, and off until you turn it on in Settings.)
 - **الدور باسمك:** في كل الألعاب، أول واحد يضغط أو اللي عليه الدور يطلع اسمه كبير ومضوّي بصورته ولونه، وجواله يضوي كله. الضغطة المتأخرة ما تسوي شي، وما أحد يجاوب عن غيره، ولو كان الجواب غلط يضغط الباقين. وفي أسئلة السرعة يطلع اسم الأسرع ووقته. (Your turn, by name: in every game the first to press, or whoever has the turn, stands large and lit with their picture and colour, and their whole phone lights up. A late press does nothing, nobody answers for somebody else, and after a wrong answer the others press again. In the speed questions the fastest is named with the time.)
 <!-- waits for the server (HomesScreen.READY): - **الأسرع مع بيت ثاني:** العبوا بريموت لكل بيت، برابط لصديق أو ابحثوا نص دقيقة عن بيت يلعب الحين. (Fastest with another home by invitation or a 30-second search, one remote each.) -->
+- **زجاج البطاقات:** اختر زجاج بطاقاتك: داكن أو شفاف أو سائل بحواف تلمع. اختيارك يبقى مع كل شكل، والكلام واضح فوق أي صورة. (Card glass: dark, clear, or liquid with bright edges. Your choice stays with every look, and the words stay clear over any photo.)
 
 ## 4.3.8
 

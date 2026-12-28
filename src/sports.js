@@ -976,7 +976,7 @@ function spTops(n){
 html.fb-light #fs{--fi:#14161A;--fs:#3A3E46;--sc:rgba(247,246,244,.92);--sg:rgba(244,243,241,.12);--st:rgba(244,243,241,.42);--sm:rgba(20,22,26,.1)}
 /* #glass=1 (the home of 4.4): the launcher draws the cards' ground, soft glass over its own photo, and the shade (SportGlass): here only the words, and the card with the focus. They come together (fsBox) */
 html.fsgl #fs{opacity:0}html.fsgl #fs.on{opacity:1;transition:opacity .2s}html.fsgl.lowram #fs.on{transition:none}
-html.fsgl .fscd:not(.f){background:none}html.fsgl #fs-sh{display:none}
+html.fsgl .fscd:not(.f){background:none;--fi:#fff;--fs:rgba(255,255,255,.9);text-shadow:0 1px calc(var(--u)*10) rgba(20,16,40,.35)}html.fsgl.lowram .fscd{text-shadow:none}html.fsgl #fs-sh{display:none}
 #fs-sh{position:absolute;top:0;right:0;left:0;height:calc(var(--u)*832);background:linear-gradient(var(--st),var(--sg) 45%,var(--sg) 76%,transparent)}
 .fscd{position:absolute;box-sizing:border-box;background:var(--sc);border-radius:calc(var(--u)*36);overflow:hidden;transition:transform .2s cubic-bezier(.2,.8,.2,1);font-size:calc(var(--u)*33*var(--b))}
 html.lowram .fscd{transition:none}
@@ -1220,6 +1220,7 @@ function fsLarge(m){
     if(big && big.naturalWidth && !big.isConnected){ big.className = i.className; big.alt = ''; i.parentNode.replaceChild(big, i); return; }   // it came before: the same picture stands at once, nothing is asked again
     const b = FS.big[u] = new Image();
     b.dataset.l = 1;
+    b.dataset.t = i.dataset.t;   // R-1421: whose it is, for its light
     b.decoding = 'sync';
     b.onload = () => { if(i.isConnected){ b.className = i.className; b.alt = ''; i.parentNode.replaceChild(b, i); } };
     b.onerror = () => { delete FS.big[u]; setTimeout(() => { delete i.dataset.l; }, 60000); };   // R-1137: it did not come (the TV started with no network): asked for again a minute later

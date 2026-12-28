@@ -1348,6 +1348,7 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
      The launcher draws the glass behind each card itself (CardFrost: the home's photo blurred once, the cards' material over it, a 1 px edge), at the
      rects this page reports (cardRects()); the page draws only the words. One card anatomy for every kind: a label (24 px at 1080p, the second ink,
      no hairline, no ornament), the primary line (36 to 44 px), the secondary line (24 px, never under 22). --u is one 1080p pixel in this page's px. */
+  img.cr.lit{filter:drop-shadow(0 0 calc(var(--u,.5px)*9) rgba(255,255,255,.8))}   /* R-1421: a soft light behind a crest the glass would hide */
   html.frost{--u:.5px;--pad:calc(24*var(--u));--gapu:calc(28*var(--u))}
   html.frost .week,html.frost[class] .week.stocks{background:transparent!important;border:none!important;box-shadow:none!important;border-radius:calc(24*var(--u))!important;
     padding:var(--pad)!important;zoom:1!important;transform:none!important;backdrop-filter:none!important}
@@ -5293,7 +5294,30 @@ function fillCrests(root){   // the rows carry the club's id only; the picture i
     if(!/^data:/.test(src)) i.onerror = () => i.remove();   // an address that shows nothing (gone, or no picture): the name alone
     if(i.getAttribute('src') !== src){ i.decoding = 'sync'; i.src = src; }   // 4.4 beta 4: a kept copy is drawn in the same frame, never a blank one
   });
+  if(GLASS_AT.length) setTimeout(crestLight);
 }
+// R-1421: the launcher says what glass is under each card (l,t,w,h and 8 x 4 colours): a crest that would be lost on it (dark blue on blue) gets a soft light behind it, and only that one
+let GLASS_AT = [], CREST_DOTS = {};
+const glab = (r, g, b) => { [r, g, b] = [r, g, b].map(v => (v /= 255) <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4)); const f = t => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116, y = .2126 * r + .7152 * g + .0722 * b, k = f(y);
+  return [116 * k - 16, 500 * (f((.4124 * r + .3576 * g + .1805 * b) / .9505) - k), 200 * (k - f((.0193 * r + .1192 * g + .9505 * b) / 1.089)), y + .05]; };
+function crestDots(id){   // the crest's own colours, from the copy kept here
+  const d = (CRESTS[id] || {}).d, im = new Image();
+  if(!d) return [];
+  im.onload = () => { const c = document.createElement('canvas'), g = c.getContext('2d'), n = c.width = c.height = 16, o = []; g.drawImage(im, 0, 0, n, n); const p = g.getImageData(0, 0, n, n).data;
+    for(let i = 0; i < p.length; i += 4) if(p[i + 3] > 199) o.push(glab(p[i], p[i + 1], p[i + 2])); CREST_DOTS[id] = o; crestLight(); };
+  im.src = d;
+  return [];
+}
+function crestLight(){
+  if(GLASS_AT.length) document.querySelectorAll('img.cr').forEach(i => {
+    const r = i.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, k = GLASS_AT.find(k => x >= k[0] && x < k[0] + k[2] && y >= k[1] && y < k[1] + k[3]), id = i.dataset.t;
+    if(!k) return;
+    const at = (Math.floor((y - k[1]) / k[3] * 4) * 8 + Math.floor((x - k[0]) / k[2] * 8)) * 6, u = glab(...[0, 2, 4].map(n => parseInt(k[4].substr(at + n, 2), 16))), d = CREST_DOTS[id] || (CREST_DOTS[id] = crestDots(id));
+    i.classList.toggle('lit', d.length > 0 && d.filter(c => Math.max(c[3], u[3]) / Math.min(c[3], u[3]) >= 1.7 || Math.hypot(c[0] - u[0], c[1] - u[1], c[2] - u[2]) >= 62).length / d.length < .4);
+  });
+}
+function glassGround(s){ GLASS_AT = String(s).split(';').map(x => x.split(',').map((v, i) => i < 4 ? +v : v)); crestLight(); }
+
 function crestShrink(blob){   // -> a data: URI no larger than CREST_PX, '' when it is not a picture
   return new Promise(done => {
     const url = URL.createObjectURL(blob), im = new Image();

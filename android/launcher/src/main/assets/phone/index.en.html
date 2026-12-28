@@ -227,6 +227,10 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 <div class="ad"><div><h2 class="k">Next adhan</h2><div id="nextA"></div></div></div>
 <button id="adhanStop2" class="gold wide hidden" data-i="bell">Stop the adhan</button>
 </div>
+<div class="card hidden" id="glassCard">
+<h2>Card glass</h2>
+<p>The home screen's cards, in every look</p><select id="cardGlass" aria-label="Card glass"><option value="" disabled>From the look</option><option value="dark">Dark</option><option value="clear">Clear</option><option value="liquid">Liquid</option></select>
+</div>
 <div class="card hidden" id="saverCard">
 <div class="ch"><span class="ic" data-i="moon"></span><h2>Screensaver</h2></div>
 <button id="saverGo" class="gold wide">Start the screensaver</button>
@@ -618,6 +622,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 			var left = st.left_seconds || 0;
 			$('sleepNow').textContent = left > 0 ? 'Ends in ' + dur(left) : 'Choose how long. You can add more from here.';
 		}
+		$('glassCard').classList.toggle('hidden', s.card_glass == null); if (document.activeElement !== $('cardGlass')) $('cardGlass').value = s.card_glass || '';
 		$('saverCard').classList.toggle('hidden', !s.saver_idle_options);
 		if (s.family) famDraw(s.family); else if (!famSeen) $('famCard').classList.add('hidden');
 		$('ver').textContent = s.version ? 'Your TV version: ' + s.version : '';
@@ -703,6 +708,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 	$('aFajr').onchange = function () { set({ adhan_fajr_voice: parseInt(this.value, 10) }); };
 	$('aVol').oninput = function () { $('aVolN').textContent = this.value + '%'; };
 	$('aVol').onchange = function () { set({ adhan_volume: parseInt(this.value, 10) }); };
+	$('cardGlass').onchange = function () { if (this.value) set({ card_glass: this.value }); };
 	$('saverIdle').onchange = function () { if (this.value) set({ saver_idle: parseInt(this.value, 10) }); };
 	$('saverGo').onclick = function () { api('/api/do', { op: 'screensaver' }).then(function (j) { say(j); }); };
 	function stopAdhan() { api('/api/adhan_stop', {}).then(function (j) { say(j); setTimeout(refresh, 800); }); }
