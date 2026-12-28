@@ -67,7 +67,16 @@ def face(p,x="calm",sub=2):
     if p.get("beard"):
         q=p["beard"]; w=beardmask(Pc,Nc,m,q); w=np.where(w<.06,0,w)*np.where((np.abs(Pc[:,0])<m.mc[0]*1.35)&(Pc[:,1]>m.st[1]-.02),1.9,1.); I,W=field(C,Q,Nc,w,q.get("n",26000),rng); R=at(Pc,Q,I,W); must=(R[:,1]>m.st[1]-.02)&(np.abs(R[:,0])<m.mc[0]*1.35); s=np.sign(R[:,:1]); D=np.where(must[:,None],np.concatenate([s*.95,0*s-.6,0*s],1),np.concatenate([.15*s,0*s-1,0*s+.15],1)); r=at(X,Q,I,W); n=at(Nx,Q,I,W); n/=np.linalg.norm(n,axis=1)[:,None]; dens=at(w[:,None],Q,I,W)[:,0]; dens=np.where(must,1.35,dens); strands("beard",grow(r,n,B(D),q.get("len",.045)*(.55+.45*dens),rng,k=4,lift=q.get("lift",.45),jit=.3),hairmat("beard",p.get("beardcol",p["hair"])),q.get("r",.0042),.0010)
     return dict(X=X,Q=Q,m=m,O=O,e=e)
-ENDS=dict(back=lambda x:[(x*2.9,5.2,1.6),(x*2.7,7.5,.3),(x*1.7,7.3,-1.5),(x*1.0,5.6,-1.9)],over=lambda x:[(x*2.4,5.6,2.2),(x*.4,6.4,2.1),(-x*1.6,7.4,1.0),(-x*2.0,6.9,-.9),(-x*1.9,5.2,-1.6)])
+def hands(S,ends):
+    """how each half of the front edge is laid by hand. x=1 the left half, x=-1 the right half. The numbers: distance along the edge from the middle, places, until when held"""
+    def on(x,z): # the height of the shoulder there
+        ys=np.linspace(8,3.6,240); d=S(np.stack([ys*0+x,ys,ys*0+z],1)); return float(ys[np.argmax(d<.13)])
+    O=[]
+    for x,k in zip((1,-1),ends):
+        if k=="front": O+=[(x*3.25,[(x*1.9,7.2,1.6),(x*1.30,on(x*1.30,.62)+.02,.62)],1.)]
+        elif k=="back": O+=[(x*3.25,[(x*2.5,7.6,1.3),(x*2.2,7.4,-.3),(x*1.45,on(x*1.45,-.35)+.02,-.35)],1.),(x*8.2,[(x*3.6,5.5,1.0),(x*3.2,6.0,-1.6),(x*1.5,3.6,-2.3)],.62)]
+        elif k=="over": O+=[(x*3.0,[(x*1.9,7.2,1.6),(x*1.15,on(x*1.15,.7)+.02,.7)],1.),(x*8.2,[(x*2.0,6.2,2.6),(-x*1.2,7.0,2.2),(-x*2.4,7.4,.2),(-x*1.6,4.6,-2.0)],1.)]
+    return O
 VIEWS=dict(front=(0,1),tq=(38,3),side=(90,2),back=(180,4),below=(0,-32),tq2=(-38,3),pose=(-24,3))
 def dressed(p,x="calm",f=None):
     """everything on: head, cap, thobe, head cloth, agal"""
@@ -76,7 +85,7 @@ def dressed(p,x="calm",f=None):
     if not p.get("cloth"): return f
     q=dict(p["cloth"]); kind=q.pop("kind","shemagh"); r=dr.Ring(P,f["e"],q); [q.pop(k,0) for k in("agal_y","agal_tilt")]; cv,cf=dr.taqiyah(P,Q,N,r); mesh("cap",B(cv),cf,mat("cap","#F5F3EE",.8,sss=.05,scale=.05)).modifiers.new("t","SOLIDIFY").thickness=.02
     key=json.dumps([p.get("cloth"),p.get("face"),p.get("age"),p.get("male")],sort_keys=True); fn=os.path.join(OUT,"drape_%s.npz"%hashlib.md5(key.encode()).hexdigest()[:8])
-    S=cl.Field([(C,Q),(B(cv),cf),(B(tv),tf)]); fill=q.pop("fill",1.); q["ends"]=[ENDS[k](x) if k else None for k,x in zip(q.pop("ends",(None,None)),(1,-1))]
+    S=cl.Field([(C,Q),(B(cv),cf),(B(tv),tf)]); fill=q.pop("fill",1.); q["hands"]=hands(S,q.pop("ends",("front","front")))
     if os.path.exists(fn): zc=np.load(fn); X,UV,Fc=zc["X"],zc["UV"],zc["F"]
     else: X,UV,Fc=cl.drape(S,(r.h,r.cz,r.top),**q); np.savez_compressed(fn,X=X,UV=UV,F=Fc)
     cl.cloth_object(X,UV,Fc,cl.clothmat("cloth",kind)); dr.agal(S,r); return f

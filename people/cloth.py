@@ -28,15 +28,15 @@ def sheet(side,n,front,top,wob,rng,cz):
     Fc=[]
     for i in range(n):
         for j in range(n-i): Fc.append((idx[i,j],idx[i+1,j],idx[i+1,j+1],idx[i,j+1]) if i+j<n-1 else (idx[i,j],idx[i+1,j],idx[i,j+1],-1))
-    X=np.array(X); X[:,1]+=rng.normal(0,wob,len(X)); return X,np.array(UV),np.array(Fc),idx
-def drape(f,ring,side=13.,n=96,front=2.0,thick=.115,steps=(260,100,330),bend=.09,shear=.30,iters=20,seed=1,ends=(None,None),grav=5.5,fric=.45,stand=None):
+    X=np.array(X); X[:,1]+=wob*np.sin(np.abs(X[:,0])*5+X[:,2]*3+rng.uniform(0,6)); return X,np.array(UV),np.array(Fc),idx
+def drape(f,ring,side=13.,n=96,front=2.0,thick=.115,steps=(260,100,520),bend=.09,shear=.30,iters=20,seed=1,hands=(),grav=5.5,fric=.45,stand=None):
     """ring: function(P)->height over the agal's plane, centre z. ends: for the left (+x) and right (-x) corner a path of places, None = falls by itself"""
     rng=np.random.default_rng(seed); q=2**-.5; hr,cz,top=ring; X,UV,Fc,idx=sheet(side,n,front,top+.12,.004,rng,cz); I,J=np.nonzero(idx>=0); C=[]
     def con(di,dj,key,k):
         ii,jj=I+di,J+dj; ok=(ii<=n)&(jj<=n)&(ii>=0)&(jj>=0); a0=idx[I[ok],J[ok]]; e=idx[ii[ok],jj[ok]]; c=key(I[ok],J[ok]); g=e>=0; a0,e,c=a0[g],e[g],c[g]
         for v in np.unique(c): m=c==v; C.append((a0[m],e[m],np.linalg.norm(X[a0[m]]-X[e[m]],axis=1),k))
     con(1,0,lambda i,j:i%2,1.); con(0,1,lambda i,j:j%2,1.); con(1,1,lambda i,j:i%2,shear); con(1,-1,lambda i,j:i%2,shear); con(2,0,lambda i,j:(i//2)%2,bend*1.5); con(0,2,lambda i,j:(j//2)%2,bend*1.5); con(4,0,lambda i,j:(i//4)%2,bend); con(0,4,lambda i,j:(j//4)%2,bend)
-    O=X.copy(); w=np.ones(len(X)); crown=np.nonzero(np.hypot(X[:,0],X[:,2]-cz)<.30)[0]; w[crown]=0; T1=steps[0]; T2=T1+steps[1]; T3=T2+steps[2]; dt=1/60/2; G=np.array([0,-grav*10,0]); t0=time.time(); cor=[idx[n,0],idx[0,n]]; near=[np.nonzero(np.linalg.norm(UV-UV[c],axis=1)<.35)[0] for c in cor]; st={}; band=None
+    A_=(UV[:,0]-UV[:,1])*q; B_=side*q-(UV[:,0]+UV[:,1])*q; O=X.copy(); w=np.ones(len(X)); crown=np.nonzero(np.hypot(X[:,0],X[:,2]-cz)<.30)[0]; w[crown]=0; T1=steps[0]; T2=T1+steps[1]; T3=T2+steps[2]; dt=1/60/2; G=np.array([0,-grav*10,0]); t0=time.time(); st={}; band=None
     for s in range(T3):
         vel=np.clip((X-O)*(.985 if s<T2+steps[2]*.6 else .94),-.22,.22); O=X.copy(); X=X+vel+(G*dt*dt)*(w>0)[:,None]
         if s<60: X[crown]-=[0,.12/60,0]; O[crown]=X[crown]
@@ -54,10 +54,14 @@ def drape(f,ring,side=13.,n=96,front=2.0,thick=.115,steps=(260,100,330),bend=.09
             if stand is not None and it%4==1: X=stand(X,UV,s/T3)
         if s==T2-1: m=np.abs(hr(X[band]))<.11; w[crown]=1; w[band[m]]=0; print("agal holds",m.sum())
         if s>=T2:
-            for c,e in enumerate(ends):
-                if not e or s>=T2+steps[2]*.72: continue
-                if c not in st: st[c]=X[cor[c]].copy()
-                K=[st[c]]+[np.array(v,float) for v in e]; t=min(1,(s-T2)/(steps[2]*.6))*(len(K)-1); a=min(int(t),len(K)-2); r=t-a; r=r*r*(3-2*r); X[near[c]]+=K[a]*(1-r)+K[a+1]*r-X[cor[c]]
+            u_=(s-T2)/steps[2]
+            for n_,(aa,path,until) in enumerate(hands):
+                if u_>until: 
+                    if until>=1: pass
+                    else: continue
+                if n_ not in st: i0=int(np.argmin((A_-aa)**2+(B_-.1)**2)); st[n_]=(i0,np.nonzero((np.abs(A_-aa)<.34)&(B_<.5))[0],X[i0].copy())
+                i0,N_,p0=st[n_]; K=[p0]+[np.array(v,float) for v in path]; t=min(1,u_/.55)*(len(K)-1); a=min(int(t),len(K)-2); r=t-a; r=r*r*(3-2*r); X[N_]+=(K[a]*(1-r)+K[a+1]*r-X[i0])*(1. if u_<.6 else .25)
+            m=(np.abs(A_)<1.0)&(B_<1.1); dd,g=f(X[m],True); lim=thick+.05+.17*np.clip(1-B_[m]/.9,0,1); X[m]-=g*(np.maximum(dd-lim,0)*.10)[:,None]
         if s%120==0: print("cloth",s,round(time.time()-t0,1),"s",X.min(0).round(1),X.max(0).round(1),flush=True)
     X=crease(settle(X,f,C,thick,w),UV,side,f); a,e,L,k=C[0]; print("stretch %.3f"%np.abs(np.linalg.norm(X[e]-X[a],axis=1)/L-1).mean(),"deepest",f(X).min().round(3)); return X,UV,Fc
 def settle(X,f,C,thick,w):
