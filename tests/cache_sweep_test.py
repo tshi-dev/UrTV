@@ -45,7 +45,7 @@ fn = st[st.index("private void clearCaches()"):].split("\n    }\n")[0]
 check("the row is in «حول» and asks first with the size, then clears and says what was freed; the sizes off the UI thread",
       'row("مسح الملفات المؤقتة"' in st and '{"مسح الملفات المؤقتة", UPDATE}' in (APP / "SettingsHub.java").read_text(encoding="utf-8")
       and "new Thread(() -> {" in fn and fn.index('homeCache("cache_size")') < fn.index('.setPositiveButton("امسح"') < fn.index('homeCache("clear_cache")')
-      and 'setNegativeButton("إلغاء", null)' in fn and '"مُسح " + megabytes(freed)' in fn)
+      and 'setNegativeButton("إلغاء", null)' in fn and '"تم مسح " + megabytes(freed)' in fn)
 check("this app's caches: its cache folder and the hosted photos; never Own (the person's photos) or PackStore (the packs)",
       'return new java.io.File[] {getCacheDir(), new java.io.File(getFilesDir(), "photos")};' in st
       and 'new File(c.getFilesDir(), "own")' in (APP / "Own.java").read_text(encoding="utf-8") and 'new File(c.getFilesDir(), "packs")' in (APP / "PackStore.java").read_text(encoding="utf-8"))

@@ -11,7 +11,7 @@ Nothing personal: no city, clubs, favourites or apps of theirs, no names, networ
     optimize/share.sh --send
 
 A problem any time later (the owner says «بلّغ المطوّر عن مشكلة», or something broke): --problem marks it as one and
-works without this computer's setup results too (the TV is then read live, if it answers). It goes to the same form:
+works without this computer's setup results too (the TV is then read live, if it answers). It goes to the same service:
 the agent never opens a GitHub issue, comment or pull request for the owner.
 
     optimize/share.sh --preview --problem --agent "…" --owner "what the owner said happened" "what the agent checked"
@@ -22,13 +22,14 @@ the agent never opens a GitHub issue, comment or pull request for the owner.
 import argparse
 import base64
 import datetime
+import hashlib
+import json
 import os
 import platform
 import re
 import shutil
 import subprocess
 import sys
-import urllib.parse
 import urllib.request
 import zlib
 from pathlib import Path
@@ -40,17 +41,16 @@ for stream in (sys.stdout, sys.stderr):   # Windows writes pipes in its own code
 RUN = Path(__file__).resolve().parent / "run"
 OUT = RUN / "share.md"
 QR = RUN / "share-qr.png"
-# The author's Google Form (anonymous, no sign-in): each summary becomes a row in the author's sheet. The same two
-# values are in docs/share/index.html.
-FORM_ID = "1FAIpQLSfDJFfy1NgiB-ZMXoBI29n_KTdYnGadn1-iOqXJOxaQJEr-ZQ"   # from the form's link: docs.google.com/forms/d/e/<FORM_ID>/viewform
-FORM_FIELD = "1457112794"   # the question's number: entry.<FORM_FIELD>=… in the form's pre-filled link
-# Without the form, or offline: the QR code opens this page (docs/share/, GitHub Pages) with the summary after the #
+# Our own small service (docs/PROBLEM-REPORTS.md; anonymous, no sign-in), the same address as in docs/share/index.html
+SERVICE = "https://c.urtv.tv/s"
+MOST = 12_000   # the longest text it takes, in UTF-16 units (as JavaScript and Java count)
+# When it cannot be sent from this computer: the QR code opens this page (docs/share/, GitHub Pages) with the summary after the #
 PAGE = "https://tshi-dev.github.io/UrTV/share/"
 PACKED = "z."   # a packed text after the # (pack()); docs/share/ still reads a plain quoted one
 
 
 # --- what a report may contain -------------------------------------------------------------------------------------
-# (the first line says what kind of report it is, so the sheet tells them apart: «UrTV problem report, …» and «UrTV setup report, …» from the TV's apps and this
+# (the first line says what kind of report it is, so the owner's desk tells them apart: «UrTV problem report, …» and «UrTV setup report, …» from the TV's apps and this
 #  script, «UrTV Player problem report, …» and «UrTV Player feature request, …» from UrTV Player)
 # 1. ALLOWLIST: every line the script builds must start like one of these (the fields above: TV, computer, steps, ADB,
 #    memory, checks). A line that does not is dropped, whatever it says. Only the agent's notes and the owner's words are
@@ -482,7 +482,7 @@ def main():
         if not OUT.exists():
             sys.exit(f"!! Nothing to send: {OUT.relative_to(RUN.parent.parent)} is not there yet. "
                      "Run optimize/share.sh --preview \"<notes>\" first, show the owner the text, then --send.")
-        deliver(scrub(restrict(OUT.read_text(encoding="utf-8"))))
+        deliver(fit(scrub(restrict(OUT.read_text(encoding="utf-8")))))
         return
     notes = " ".join(args.notes).strip()
     summary = RUN / "summary.md"
@@ -506,7 +506,7 @@ def main():
         parts += ["", "Notes from the agent:", notes]
     if args.owner.strip():
         parts += ["", "From the owner:", args.owner.strip()]
-    text = scrub(restrict("\n".join(parts))) + "\n"
+    text = fit(scrub(restrict("\n".join(parts))) + "\n")
     OUT.write_text(text, encoding="utf-8")
     print(text)
     print(f"Saved in {OUT.relative_to(RUN.parent.parent)}.")
@@ -521,6 +521,8 @@ def deliver(text):
     if send(text):
         print("Sent to the author. Thank you!")
         return
+    if OUT.exists():   # it stays here, whole; its number comes from its words, so a second send of the same text is the same report
+        print(f"It is kept in {OUT.relative_to(RUN.parent.parent)}: optimize/share.sh --send tries again.")
     # not sent from here (no internet?): a QR code carries it to the phone, whose page sends it
     if qr(link(text)):
         print(f"QR code: {QR.relative_to(RUN.parent.parent)}" + (" (open on this screen)" if show(QR) else ""))
@@ -546,13 +548,39 @@ def link(text):
     return PAGE + "#" + PACKED + pack(text)
 
 
+def units(text):
+    return len(text.encode("utf-16-le")) // 2
+
+
+def fit(text):
+    """Never longer than the service takes: the agent's notes are cut first (the owner's words and the report's own lines stay), then the end."""
+    if units(text) <= MOST:
+        return text
+    notes, owner = (f"\n{h}\n" for h in FREE_HEADINGS)
+    head, sep, rest = text.partition(notes)
+    said, sep2, words = rest.partition(owner)
+    if sep:
+        room = MOST - units(head + sep + sep2 + words) - 2
+        text = head + (sep + clip(said, room).rstrip() + "\n" if room > 0 else "") + sep2 + words
+    return clip(text, MOST)
+
+
+def clip(text, most):
+    return text.encode("utf-16-le")[:2 * most].decode("utf-16-le", errors="ignore")
+
+
+def body(text):
+    """What is sent: the text and a random-looking number of eight digits made from the text itself. The same text again is the same number: one report."""
+    number = 10_000_000 + int(hashlib.sha256(text.encode("utf-8")).hexdigest()[:12], 16) % 90_000_000
+    return json.dumps({"v": 1, "id": str(number), "t": text}, ensure_ascii=False).encode("utf-8")
+
+
 def send(text):
-    """Into the author's Google Form, anonymously; False if it didn't go through."""
-    url = f"https://docs.google.com/forms/d/e/{FORM_ID}/formResponse"
-    data = urllib.parse.urlencode({f"entry.{FORM_FIELD}": text}).encode()
+    """To our own service, anonymously; False if it didn't go through (it has the report only when it answers 204)."""
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, data=data), timeout=30) as r:
-            return r.status == 200
+        q = urllib.request.Request(SERVICE, data=body(text), headers={"Content-Type": "application/json", "User-Agent": "urtv-share"})
+        with urllib.request.urlopen(q, timeout=30) as r:
+            return r.status == 204
     except Exception as e:  # noqa: BLE001
         print(f"(couldn't send it from this computer: {e})")
         return False

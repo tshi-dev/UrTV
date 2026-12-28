@@ -12,7 +12,10 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 ## شجرة واحدة لكل أشكال شاشة الإعدادات (أزرار، كنبة، tvOS)
 
 ٤.٤ التجريبية ٤ (مراجعة سهولة الوصول، docs/research/SETTINGS-FINDABILITY.md): الأقسام التسعة نفسها في كل شكل؛ «أزرار» وtvOS تعرضها أزرارًا في أول شاشة،
-و«كنبة» قائمة جانبية. لا شيء أعمق من: القسم ← الصف ← اختياره.
+و«كنبة» قائمة جانبية. لا شيء أعمق من: القسم ← الصف ← اختياره، إلا صفوف الشغلة الواحدة: صف واحد يفتح صفحتها (٤.٥، SettingsHub.GROUPS)، ورجوع يرجّع للصف نفسه.
+
+٤.٤: صفوف «شاشتك» و«شاشة التوقف» و«صوري والخلفيات» تطلع في التلفزيون في مكان واحد، «شاشتك»، ببابين: الشاشة الرئيسية وشاشة التوقف. ستة صفوف في كل باب والباقي تحت «خيارات أكثر»
+(ScreenRooms). هنا مرتبة بأقسامها في الكود.
 
 ```text
 الإعدادات
@@ -29,11 +32,15 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 —— الأذان [كل التلفزيون]
    مثال للوكيل: optimize/music.sh adhan
    صفحة الجوال: adhan_on, adhan_short, adhan_stopkey, adhan_voice, adhan_fajr_voice, adhan_volume
-—— المؤذن [كل التلفزيون]
-   مثال للوكيل: optimize/music.sh adhan add FILE  (or `--fajr FILE`)
-   مثال للوكيل: optimize/music.sh adhan
-—— أذاني من ملف [كل التلفزيون]
-   إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
+—— أصوات الأذان [كل التلفزيون]
+   صف يفتح صفحة فيها الصفوف التي تحته
+——— المؤذن [كل التلفزيون]
+    مثال للوكيل: optimize/music.sh adhan add FILE  (or `--fajr FILE`)
+    مثال للوكيل: optimize/music.sh adhan
+——— أذاني من ملف [كل التلفزيون]
+    إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
+——— صوتياتي [كل التلفزيون]
+    مثال للوكيل: optimize/music.sh adhan add FILE
 —— الأدعية والتذكيرات [كل التلفزيون]
    إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
 —— الأذان لكل صلاة [كل التلفزيون]
@@ -47,8 +54,6 @@ the phone page's key, «مركز التحكم» the control centre's row that op
      القيم المقبولة: on|off
    مثال للوكيل: optimize/saver.sh adhanlead 15  (or `10`, the default)
      القيم المقبولة: 10|15
-—— صوتياتي [كل التلفزيون]
-   مثال للوكيل: optimize/music.sh adhan add FILE
 —— دعاء الوسيلة [الرئيسية وشاشة التوقف]
    مثال للوكيل: optimize/saver.sh duaadhan on  (`off` = the default)
      القيم المقبولة: on|off
@@ -60,9 +65,19 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 —— أوقات الليل [الرئيسية وشاشة التوقف]
    الخيارات: بدون / منتصف الليل / الثلث الأخير
    مثال للوكيل: optimize/saver.sh nightline <off, mid, third>  (`mid` «منتصف الليل»: half way from Maghrib to the next Fajr; `third` «الثلث الأخير»: where the night's last third starts)
+—— تذكير سورة الكهف [الرئيسية وشاشة التوقف]
+   مثال للوكيل: optimize/saver.sh kahf on  (`off` = the default)
+     القيم المقبولة: on|off
 —— المواقيت
 ——— طريقة الحساب [كل التلفزيون]
     مثال للوكيل: optimize/saver.sh prayermethod jafari
+——— وقت العصر [كل التلفزيون]
+    الخيارات: جمهور العلماء / المذهب الحنفي
+    الأصل: جمهور العلماء
+    مثال للوكيل: optimize/saver.sh asr hanafi
+      القيم المقبولة: standard|hanafi
+    مثال للوكيل: optimize/saver.sh asr standard
+      القيم المقبولة: standard|hanafi
 ——— تعديل وقت الصلاة [كل التلفزيون]
     مثال للوكيل: optimize/saver.sh prayeradj fajr +2 maghrib -1 …  (fajr dhuhr asr maghrib isha, whole minutes from -20 to +20, the others stay)
     مثال للوكيل: optimize/saver.sh prayeradj on
@@ -138,38 +153,43 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     مثال للوكيل: optimize/saver.sh photos 30s  (every 30 seconds)
       القيم المقبولة: 30s|1|5|10|15|30|60 (minutes; 30s = every 30 seconds)
 ——— مكان الصورة [شاشة التوقف]
-    مثال للوكيل: optimize/saver.sh photoplace off  (`on` = the default)
+    مثال للوكيل: optimize/saver.sh photoplace on  (`off` = the default)
       القيم المقبولة: on|off
-— الشكل
+— شاشتك
 —— أشكال جاهزة والتخطيط
-——— المظهر على الرئيسية [الرئيسية]
-    مثال للوكيل: optimize/saver.sh lookpanel
 ——— رجّع الشكل السابق [الرئيسية وشاشة التوقف]
     مثال للوكيل: optimize/saver.sh lookback
 ——— أشكال جاهزة [الرئيسية وشاشة التوقف]
-    الخيارات: شكلك المعتاد / كنبة / tvOS / صورة فقط / مواقيت يومي / مباريات اليوم / ليل هادئ
-    مثال للوكيل: optimize/saver.sh preset family  (tv, couch, clean, family, sport, calm, or a mix: couch-prayers, clean-icons, sport-night, tv-glass)
-      القيم المقبولة: tv|couch|tvos|clean|family|sport|calm|couch-prayers|clean-icons|sport-night|tv-glass
-——— تخصيص [الرئيسية وشاشة التوقف]
-    مثال للوكيل: optimize/saver.sh preset tv
+    الخيارات: تلفزيونك / كنبة / tvOS / الملعب / الصلوات / ليل هادئ / صورة وساعة
+    مثال للوكيل: optimize/saver.sh preset family  (tv, couch, tvos, sport, family, calm, clean, or a mix: couch-prayers, clean-icons, sport-night, tv-glass)
       القيم المقبولة: tv|couch|tvos|clean|family|sport|calm|couch-prayers|clean-icons|sport-night|tv-glass
 ——— رجّع بطاقاتك [الرئيسية]
     مثال للوكيل: optimize/saver.sh preset tv  (the person's own look and cards back)
       القيم المقبولة: tv|couch|tvos|clean|family|sport|calm|couch-prayers|clean-icons|sport-night|tv-glass
-——— شكل كنبة [الرئيسية]
-    الخيارات: مفعّل / متوقف
-    الأصل: متوقف
-    تشغيله يضبط مرة وحدة: التخطيط كنبة، الخلفية الآفاق، الساعة زجاجية، شكل التطبيقات أيقونات، ويحفظ اختياراتك؛ وإيقافه يرجّعها كما كانت. وتغيير أي واحد منها وهو مفعّل يبقيه مفعّلًا ويقول «مخصّص»
-    مثال للوكيل: optimize/saver.sh couch on
-      القيم المقبولة: on|off
-——— التخطيط [الرئيسية]
-    الخيارات: تلفزيونك / كنبة / كرة القدم / tvOS
-    الأصل: تلفزيونك
-    مثال للوكيل: optimize/saver.sh homelayout classic  (تلفزيونك, the default)
-      القيم المقبولة: classic|couch|football
-——— ترتيب الشاشة [الرئيسية]
-    مثال للوكيل: optimize/saver.sh cards-place row  («صف بطاقات», the default: as it was)
-      القيم المقبولة: row|one|side|none
+——— رتّب الشاشة بنفسك [الرئيسية]
+    صف يفتح صفحة فيها الصفوف التي تحته
+———— التخطيط [الرئيسية]
+     الخيارات: تلفزيونك / كنبة / كرة القدم / tvOS
+     الأصل: تلفزيونك
+     مثال للوكيل: optimize/saver.sh homelayout classic  (تلفزيونك, the default)
+       القيم المقبولة: classic|couch|football
+———— ترتيب الشاشة [الرئيسية]
+     مثال للوكيل: optimize/saver.sh cards-place row  («صف بطاقات», the default: as it was)
+       القيم المقبولة: row|one|side|none
+———— تخصيص [الرئيسية وشاشة التوقف]
+     مثال للوكيل: optimize/saver.sh preset tv
+       القيم المقبولة: tv|couch|tvos|clean|family|sport|calm|couch-prayers|clean-icons|sport-night|tv-glass
+———— شكل كنبة [الرئيسية]
+     الخيارات: مفعّل / متوقف
+     الأصل: متوقف
+     تشغيله يضبط مرة وحدة: التخطيط كنبة، الخلفية الآفاق، الساعة زجاجية، شكل التطبيقات أيقونات، ويحفظ اختياراتك؛ وإيقافه يرجّعها كما كانت. وتغيير أي واحد منها وهو مفعّل يبقيه مفعّلًا ويقول «مخصّص»
+     مثال للوكيل: optimize/saver.sh couch on
+       القيم المقبولة: on|off
+———— المظهر على الرئيسية [الرئيسية]
+     مثال للوكيل: optimize/saver.sh lookpanel
+———— لوحة المظهر على الرئيسية [الرئيسية]
+     مثال للوكيل: optimize/saver.sh lookpanelrow on  (or `off`)
+       القيم المقبولة: on|off
 ——— ابدأ من جديد [كل التلفزيون]
     مثال للوكيل: optimize/saver.sh start full  (`couch`, `prayer`, `sport`, `kids`, `same`; `clean` and `simple` are `simple on`)
 ——— أجزاء UrTV [كل التلفزيون]
@@ -207,7 +227,7 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     مثال للوكيل: optimize/saver.sh watchnext off  (`on`, the default)
       القيم المقبولة: on|off
 ——— صفوف تحت المفضلة [الرئيسية]
-    مثال للوكيل: optimize/saver.sh homerows off  (`on`, the default)
+    مثال للوكيل: optimize/saver.sh homerows on
       القيم المقبولة: on|off
 —— الساعة والنص
 ——— الساعة [الرئيسية]
@@ -236,19 +256,19 @@ the phone page's key, «مركز التحكم» the control centre's row that op
       القيم المقبولة: on|off
 —— التطبيقات
 ——— شكل التطبيقات [الرئيسية]
-    الخيارات: بنرات / أيقونات / مربعات ملونة / tvOS
+    الخيارات: بنرات / أيقونات / مربعات ملونة / شريط زجاجي
     الأصل: مربعات ملونة
     مثال للوكيل: optimize/saver.sh appsstyle tiles  («مربعات ملونة», the default: today's tray of tiles, its focus as it was: the ring, or `zoom` where that was chosen)
       القيم المقبولة: tiles|banners|icons|glass
 ——— محاذاة التطبيقات [الرئيسية]
     مثال للوكيل: optimize/saver.sh appsalign center  (or `right`, `left`)
       القيم المقبولة: center|right|left
-——— حجم شريط tvOS [الرئيسية]
+——— حجم الشريط الزجاجي [الرئيسية]
     الخيارات: 50 / 60 / 70 / 80 / 90 / 100 / 110 / 120 / 130 / 140 / 150
     الأصل: 100
     مثال للوكيل: optimize/saver.sh glasssize 70  (50 to 150 in steps of 10; `100` the default)
       القيم المقبولة: 50..150 (steps of 10; 100 the default)
-——— صفوف شريط tvOS [الرئيسية]
+——— صفوف الشريط الزجاجي [الرئيسية]
     الخيارات: صف واحد / صفّان / ثلاثة صفوف
     الأصل: صف واحد
     مثال للوكيل: optimize/saver.sh glassrows 2  (`1` the default, to `3`; «tvOS» only)
@@ -263,13 +283,10 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 ——— صفحات الأسهم والمباريات داكنة [الرئيسية]
     مثال للوكيل: optimize/saver.sh pagesdark on
       القيم المقبولة: on|off
-——— لوحة المظهر على الرئيسية [الرئيسية]
-    مثال للوكيل: optimize/saver.sh lookpanelrow on  (or `off`)
-      القيم المقبولة: on|off
 ——— زر رجّع الشكل السابق [الرئيسية وشاشة التوقف]
     مثال للوكيل: optimize/saver.sh lookundo on  (or `off`)
       القيم المقبولة: on|off
-——— تبديل الشكل بلا وميض [الرئيسية]
+——— تبديل الشكل بدون وميض [الرئيسية]
     مثال للوكيل: optimize/saver.sh smoothlook on  (or `off`)
       القيم المقبولة: on|off
 — شاشة التوقف
@@ -281,7 +298,7 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 —— إذن شاشة التوقف [شاشة التوقف]
    مثال للوكيل: optimize/saver.sh overlay allow  (only on such a TV whose own screen hides «الظهور فوق التطبيقات»; `overlay` alone says the state)
 —— تصميم شاشة التوقف [شاشة التوقف]
-   الخيارات: معلومات / نظيفة / ساعة كبيرة / لوحة / خط اليوم
+   الخيارات: معلومات / هادي / ساعة كبيرة / لوحة / يومك
    الأصل: معلومات
    مثال للوكيل: optimize/saver.sh design <info, clean, big, frame, dayline>  (`info` = «معلومات», the screensaver as it always was, the default)
 —— حجم الساعة [شاشة التوقف]
@@ -305,6 +322,9 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     مثال للوكيل: optimize/saver.sh card <shows, prayers, forecast, hourly, prayerrow, matches, nextmatch, matchday, livenow, minitable, nextmatches, yesterday, weekend, cuppath, formula, national, verse, hadith, wisdom, adhkar, stocks, tasks, year, smart, today, album, countdown, khatma, fasting, none>  (the app's own list, Prefs.SAVER_PANELS; `nextprayer` is a home-screen card only: `home-card`)
 ——— بطاقة ثانية [شاشة التوقف]
     مثال للوكيل: optimize/saver.sh card2 <the same list as card, but never the card that is already first>  (`card2 none` = one card, the default; the second card can't repeat the first, and needs a first card: `card verse` first)
+——— إظهار الآية والحديث [شاشة التوقف]
+    مثال للوكيل: optimize/saver.sh ayah off
+      القيم المقبولة: on|off
 ——— تبديل الآية والحديث [الرئيسية وشاشة التوقف]
     مثال للوكيل: optimize/saver.sh verse 3
       القيم المقبولة: day|3|10
@@ -339,13 +359,13 @@ the phone page's key, «مركز التحكم» the control centre's row that op
       القيم المقبولة: on|off
 — التطبيقات والأزرار
 —— الشاشة الرئيسية للتلفزيون
-——— خلّ UrTV هي الشاشة الرئيسية [كل التلفزيون]
+——— إعداد تلفزيوني [كل التلفزيون]
     إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
 ——— تخلّص من واجهة المصنع [كل التلفزيون]
     إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
 ——— رجّع واجهة المصنع [كل التلفزيون]
     إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
-——— قبل ما تحذف التطبيق… [كل التلفزيون]
+——— قبل ما تحذف التطبيق [كل التلفزيون]
     إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
 ——— الخروج من تلفزيونك [كل التلفزيون]
     مثال للوكيل: optimize/saver.sh backexit hold  (a long Back, about a second, leaves)
@@ -353,25 +373,29 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     مثال للوكيل: optimize/saver.sh backexit hold
       القيم المقبولة: press|hold|three
 —— شريط التطبيقات
-——— التطبيقات المخفية [الرئيسية]
-    إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
+——— إظهار التطبيقات وإخفاؤها [الرئيسية]
+    صف يفتح صفحة فيها الصفوف التي تحته
+———— التطبيقات المخفية [الرئيسية]
+     إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
+———— تعديل المفضلة [الرئيسية]
+     مثال للوكيل: optimize/dock.sh set
 ——— تطبيقات في الشريط [الرئيسية]
     الخيارات: 5 / 6 / 7 / 8 / 9 / 10 / all
     الأصل: 5
     مثال للوكيل: optimize/saver.sh favbar 7
       القيم المقبولة: 5|6|7|8|9|10|all
     صفحة الجوال: fav_bar
-——— ترتيب التطبيقات المفضلة [الرئيسية]
-    مثال للوكيل: optimize/dock.sh apps
-    مثال للوكيل: optimize/dock.sh set <pkg> …
-    مثال للوكيل: optimize/dock.sh show
-    مثال للوكيل: optimize/dock.sh reset
-——— تعديل المفضلة [الرئيسية]
-    مثال للوكيل: optimize/dock.sh set
+——— ترتيب التطبيقات [الرئيسية]
+    صف يفتح صفحة فيها الصفوف التي تحته
+———— ترتيب المفضلة [الرئيسية]
+     مثال للوكيل: optimize/dock.sh apps
+     مثال للوكيل: optimize/dock.sh set <pkg> …
+     مثال للوكيل: optimize/dock.sh show
+     مثال للوكيل: optimize/dock.sh reset
+———— ترتيب كل التطبيقات [الرئيسية]
+     إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
 ——— تطبيقات مقترحة [الرئيسية]
     من التلفزيون فقط (بلا أمر، عن قصد)
-——— ترتيب كل التطبيقات [الرئيسية]
-    إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
 ——— أسماء المصادر [الرئيسية]
     إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
 ——— قفل التطبيقات [كل التلفزيون]
@@ -417,68 +441,70 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     مثال للوكيل: optimize/install.sh addon
     مثال للوكيل: optimize/dock.sh extras-setup
     مثال للوكيل: optimize/dock.sh home-watch on
-——— زر يوتيوب في الريموت [الرئيسية]
-    مثال للوكيل: optimize/dock.sh key youtube org.smarttube.stable
-    مثال للوكيل: optimize/dock.sh key youtube default
-——— زر نتفليكس في الريموت [الرئيسية]
-    مثال للوكيل: optimize/dock.sh key netflix org.smarttube.stable
-    مثال للوكيل: optimize/dock.sh key netflix default
-——— زر Prime Video في الريموت [الرئيسية]
-    مثال للوكيل: optimize/dock.sh key prime org.smarttube.stable
-    مثال للوكيل: optimize/dock.sh key prime default
-——— زر ديزني بلس في الريموت [الرئيسية]
-    مثال للوكيل: optimize/dock.sh key disney org.smarttube.stable
-    مثال للوكيل: optimize/dock.sh key disney default
-——— زر Paramount Plus في الريموت [الرئيسية]
-    مثال للوكيل: optimize/dock.sh key paramount org.smarttube.stable
-    مثال للوكيل: optimize/dock.sh key paramount default
-——— زر Free TV في الريموت [الرئيسية]
-    مثال للوكيل: optimize/dock.sh key freetv org.smarttube.stable
-    مثال للوكيل: optimize/dock.sh key freetv default
-——— الزر المخصص ★ في الريموت [الرئيسية]
-    مثال للوكيل: optimize/dock.sh key star org.smarttube.stable
-    مثال للوكيل: optimize/dock.sh key star default
-——— زر BRAVIA CORE في الريموت [الرئيسية]
-    مثال للوكيل: optimize/dock.sh key core org.smarttube.stable
-    مثال للوكيل: optimize/dock.sh key core default
-——— زر Crunchyroll في الريموت [الرئيسية]
-    مثال للوكيل: optimize/dock.sh key crunchyroll org.smarttube.stable
-    مثال للوكيل: optimize/dock.sh key crunchyroll default
-——— زر Google Play في الريموت [الرئيسية]
-    مثال للوكيل: optimize/dock.sh key play org.smarttube.stable
-    مثال للوكيل: optimize/dock.sh key play default
-——— زر SonyLIV في الريموت [الرئيسية]
-    مثال للوكيل: optimize/dock.sh key sonyliv org.smarttube.stable
-    مثال للوكيل: optimize/dock.sh key sonyliv default
-——— زر Tabii في الريموت [الرئيسية]
-    مثال للوكيل: optimize/dock.sh key tabii org.smarttube.stable
-    مثال للوكيل: optimize/dock.sh key tabii default
-——— زر TCL Channel في الريموت [الرئيسية]
-    مثال للوكيل: optimize/dock.sh key tclchannel org.smarttube.stable
-    مثال للوكيل: optimize/dock.sh key tclchannel default
-——— زر Okko في الريموت [الرئيسية]
-    مثال للوكيل: optimize/dock.sh key okko org.smarttube.stable
-    مثال للوكيل: optimize/dock.sh key okko default
-——— زر VK في الريموت [الرئيسية]
-    مثال للوكيل: optimize/dock.sh key vk org.smarttube.stable
-    مثال للوكيل: optimize/dock.sh key vk default
-——— زر Rutube في الريموت [الرئيسية]
-    مثال للوكيل: optimize/dock.sh key rutube org.smarttube.stable
-    مثال للوكيل: optimize/dock.sh key rutube default
-——— زر KION في الريموت [الرئيسية]
-    مثال للوكيل: optimize/dock.sh key kion org.smarttube.stable
-    مثال للوكيل: optimize/dock.sh key kion default
-——— زر Wink في الريموت [الرئيسية]
-    مثال للوكيل: optimize/dock.sh key wink org.smarttube.stable
-    مثال للوكيل: optimize/dock.sh key wink default
-——— زر IVI في الريموت [الرئيسية]
-    مثال للوكيل: optimize/dock.sh key ivi org.smarttube.stable
-    مثال للوكيل: optimize/dock.sh key ivi default
-——— علّم زر جديد [الرئيسية]
-    مثال للوكيل: optimize/dock.sh key learn  (UrTV's home comes to the front and the TV waits 10 seconds for the press; then I choose on the TV what it opens)
-    مثال للوكيل: optimize/dock.sh key list  (`CODE:SCAN=target`)
-    مثال للوكيل: optimize/dock.sh key learn CODE:SCAN <pkg>
-    مثال للوكيل: optimize/dock.sh key forget CODE:SCAN
+——— وش تفتح أزرار الريموت [الرئيسية]
+    صف يفتح صفحة فيها الصفوف التي تحته
+———— زر يوتيوب في الريموت [الرئيسية]
+     مثال للوكيل: optimize/dock.sh key youtube org.smarttube.stable
+     مثال للوكيل: optimize/dock.sh key youtube default
+———— زر نتفليكس في الريموت [الرئيسية]
+     مثال للوكيل: optimize/dock.sh key netflix org.smarttube.stable
+     مثال للوكيل: optimize/dock.sh key netflix default
+———— زر Prime Video في الريموت [الرئيسية]
+     مثال للوكيل: optimize/dock.sh key prime org.smarttube.stable
+     مثال للوكيل: optimize/dock.sh key prime default
+———— زر ديزني بلس في الريموت [الرئيسية]
+     مثال للوكيل: optimize/dock.sh key disney org.smarttube.stable
+     مثال للوكيل: optimize/dock.sh key disney default
+———— زر Paramount Plus في الريموت [الرئيسية]
+     مثال للوكيل: optimize/dock.sh key paramount org.smarttube.stable
+     مثال للوكيل: optimize/dock.sh key paramount default
+———— زر Free TV في الريموت [الرئيسية]
+     مثال للوكيل: optimize/dock.sh key freetv org.smarttube.stable
+     مثال للوكيل: optimize/dock.sh key freetv default
+———— الزر المخصص ★ في الريموت [الرئيسية]
+     مثال للوكيل: optimize/dock.sh key star org.smarttube.stable
+     مثال للوكيل: optimize/dock.sh key star default
+———— زر BRAVIA CORE في الريموت [الرئيسية]
+     مثال للوكيل: optimize/dock.sh key core org.smarttube.stable
+     مثال للوكيل: optimize/dock.sh key core default
+———— زر Crunchyroll في الريموت [الرئيسية]
+     مثال للوكيل: optimize/dock.sh key crunchyroll org.smarttube.stable
+     مثال للوكيل: optimize/dock.sh key crunchyroll default
+———— زر Google Play في الريموت [الرئيسية]
+     مثال للوكيل: optimize/dock.sh key play org.smarttube.stable
+     مثال للوكيل: optimize/dock.sh key play default
+———— زر SonyLIV في الريموت [الرئيسية]
+     مثال للوكيل: optimize/dock.sh key sonyliv org.smarttube.stable
+     مثال للوكيل: optimize/dock.sh key sonyliv default
+———— زر Tabii في الريموت [الرئيسية]
+     مثال للوكيل: optimize/dock.sh key tabii org.smarttube.stable
+     مثال للوكيل: optimize/dock.sh key tabii default
+———— زر TCL Channel في الريموت [الرئيسية]
+     مثال للوكيل: optimize/dock.sh key tclchannel org.smarttube.stable
+     مثال للوكيل: optimize/dock.sh key tclchannel default
+———— زر Okko في الريموت [الرئيسية]
+     مثال للوكيل: optimize/dock.sh key okko org.smarttube.stable
+     مثال للوكيل: optimize/dock.sh key okko default
+———— زر VK في الريموت [الرئيسية]
+     مثال للوكيل: optimize/dock.sh key vk org.smarttube.stable
+     مثال للوكيل: optimize/dock.sh key vk default
+———— زر Rutube في الريموت [الرئيسية]
+     مثال للوكيل: optimize/dock.sh key rutube org.smarttube.stable
+     مثال للوكيل: optimize/dock.sh key rutube default
+———— زر KION في الريموت [الرئيسية]
+     مثال للوكيل: optimize/dock.sh key kion org.smarttube.stable
+     مثال للوكيل: optimize/dock.sh key kion default
+———— زر Wink في الريموت [الرئيسية]
+     مثال للوكيل: optimize/dock.sh key wink org.smarttube.stable
+     مثال للوكيل: optimize/dock.sh key wink default
+———— زر IVI في الريموت [الرئيسية]
+     مثال للوكيل: optimize/dock.sh key ivi org.smarttube.stable
+     مثال للوكيل: optimize/dock.sh key ivi default
+———— علّم زر جديد [الرئيسية]
+     مثال للوكيل: optimize/dock.sh key learn  (UrTV's home comes to the front and the TV waits 10 seconds for the press; then I choose on the TV what it opens)
+     مثال للوكيل: optimize/dock.sh key list  (`CODE:SCAN=target`)
+     مثال للوكيل: optimize/dock.sh key learn CODE:SCAN <pkg>
+     مثال للوكيل: optimize/dock.sh key forget CODE:SCAN
 — المباريات والأسواق
 —— المباريات
 ——— مباريات اليوم [كل التلفزيون]
@@ -488,6 +514,27 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     مثال للوكيل: optimize/saver.sh teams <id:Name> …
     مثال للوكيل: optimize/saver.sh teams none  (`teams ""` does the same)
     مثال للوكيل: optimize/saver.sh teams 136013:Al-Hilal
+——— تنبيه بداية المباراة [الرئيسية وشاشة التوقف]
+    مثال للوكيل: optimize/saver.sh kickoff on
+      القيم المقبولة: on|off|silent|whistle
+——— صوت التنبيه [الرئيسية وشاشة التوقف]
+    مثال للوكيل: optimize/saver.sh kickoff silent  (no sound)
+      القيم المقبولة: on|off|silent|whistle
+    مثال للوكيل: optimize/saver.sh kickoff whistle  (the short whistle, which comes with the alert)
+      القيم المقبولة: on|off|silent|whistle
+——— عند الهدف [الرئيسية وشاشة التوقف]
+    مثال للوكيل: optimize/saver.sh kickoffgoal on  (`off`, the default)
+      القيم المقبولة: on|off
+——— صافرة النهاية [الرئيسية وشاشة التوقف]
+    مثال للوكيل: optimize/saver.sh kickoffend on  (`off`, the default)
+      القيم المقبولة: on|off
+——— فوق تطبيق آخر [كل التلفزيون]
+    مثال للوكيل: optimize/saver.sh kickoffover on  (`off`, the default)
+      القيم المقبولة: on|off
+    مثال للوكيل: optimize/install.sh addon
+    مثال للوكيل: optimize/dock.sh overlay on
+——— جرّب التنبيه [الرئيسية وشاشة التوقف]
+    إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
 ——— حد الفرق [الرئيسية وشاشة التوقف]
     مثال للوكيل: optimize/saver.sh teamcap 80  (`40` the default, `0` no limit; only when the person asked, after telling them it can slow the TV down; `saver.sh show` says `teamcap:`)
 ——— تطبيق المباريات [الرئيسية]
@@ -516,56 +563,42 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 ——— إخفاء المباريات المنتهية [الرئيسية]
     مثال للوكيل: optimize/saver.sh fbhide on  (`off`, the default: an ended game stays with its score)
       القيم المقبولة: on|off
-——— تنبيه بداية المباراة [الرئيسية وشاشة التوقف]
-    مثال للوكيل: optimize/saver.sh kickoff off  (`on`, the default; `silent` = on with no sound, `whistle` = on with the short whistle)
-      القيم المقبولة: on|off|silent|whistle
-——— صوت التنبيه [الرئيسية وشاشة التوقف]
-    مثال للوكيل: optimize/saver.sh kickoff silent  (no sound)
-      القيم المقبولة: on|off|silent|whistle
-    مثال للوكيل: optimize/saver.sh kickoff whistle  (the short whistle, the default)
-      القيم المقبولة: on|off|silent|whistle
-——— عند الهدف [الرئيسية وشاشة التوقف]
-    مثال للوكيل: optimize/saver.sh kickoffgoal on  (`off`, the default)
-      القيم المقبولة: on|off
-——— صافرة النهاية [الرئيسية وشاشة التوقف]
-    مثال للوكيل: optimize/saver.sh kickoffend on  (`off`, the default)
-      القيم المقبولة: on|off
-——— فوق تطبيق آخر [كل التلفزيون]
-    مثال للوكيل: optimize/saver.sh kickoffover on  (`off`, the default)
-      القيم المقبولة: on|off
-    مثال للوكيل: optimize/install.sh addon
-    مثال للوكيل: optimize/dock.sh overlay on
-——— جرّب التنبيه [الرئيسية وشاشة التوقف]
-    إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
 —— صفحة الأسواق
 ——— افتح صفحة الأسواق [الرئيسية]
     إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
-——— شريط الأسواق [شاشة التوقف]
-    مثال للوكيل: optimize/saver.sh markets off
-      القيم المقبولة: tasi,gold,btc | off | on
-——— الأسواق [شاشة التوقف]
-    مثال للوكيل: optimize/saver.sh markets <up to 4 of tasi, aramco, spx, btc, gold, gold21, silver, oil, xrp>  (`oil` = Brent, in dollars per barrel; `gold` = the 24-carat gram in riyals, `gold21` = the 21-carat gram, both can be shown)
-    مثال للوكيل: optimize/saver.sh home-card … stocks
-    مثال للوكيل: optimize/saver.sh stocks
-    مثال للوكيل: optimize/saver.sh markets
-      القيم المقبولة: tasi,gold,btc | off | on
-——— عرض الأسواق [شاشة التوقف]
-    الخيارات: الاتجاه فقط ▲▼ / السعر والنسبة
-    الأصل: الاتجاه فقط ▲▼
-    مثال للوكيل: optimize/saver.sh mkstyle prices  (`arrows` is the default)
-      القيم المقبولة: prices
-—— الأسهم
-——— قائمة الأسهم [الرئيسية وشاشة التوقف]
-    مثال للوكيل: optimize/saver.sh stocks 2222 1120 AAPL
-——— تغيّر الأسهم [الرئيسية وشاشة التوقف]
-    الخيارات: بالنسبة ٪ / بالمبلغ
-    الأصل: بالنسبة ٪
-    مثال للوكيل: optimize/saver.sh stkchg amount
-      القيم المقبولة: pct|amount
-——— الذهب بالعيار [الرئيسية وشاشة التوقف]
-    الخيارات: بدون / مع أسهمك / الذهب وحده
-    مثال للوكيل: optimize/saver.sh goldcard <off, with, only>  (`with`: the four karats above the person's stocks; `only`: gold alone in the card)
-    مثال للوكيل: optimize/saver.sh card stocks
+——— أجزاء صفحة الأسواق [الرئيسية]
+    صف يفتح صفحة فيها الصفوف التي تحته
+———— الشريط المتحرك [الرئيسية]
+     مثال للوكيل: optimize/saver.sh stocks-page companies  (`line,companies`, both, is the default; `none` hides both)
+       القيم المقبولة: line,companies|line|companies|none
+———— الشركات الكبيرة [الرئيسية]
+     مثال للوكيل: optimize/saver.sh stocks-page line  (`line,companies` is the default)
+       القيم المقبولة: line,companies|line|companies|none
+——— الأسواق على شاشة التوقف [شاشة التوقف]
+    صف يفتح صفحة فيها الصفوف التي تحته
+———— شريط الأسواق [شاشة التوقف]
+     مثال للوكيل: optimize/saver.sh markets off
+       القيم المقبولة: tasi,gold,btc | off | on
+———— أسواق الشريط [شاشة التوقف]
+     مثال للوكيل: optimize/saver.sh markets <up to 4 of tasi, aramco, spx, btc, gold, gold21, silver, oil, xrp>  (`oil` = Brent, in dollars per barrel; `gold` = the 24-carat gram in riyals, `gold21` = the 21-carat gram, both can be shown)
+———— السعر أو الاتجاه [شاشة التوقف]
+     الخيارات: الاتجاه فقط ▲▼ / السعر والنسبة
+     الأصل: الاتجاه فقط ▲▼
+     مثال للوكيل: optimize/saver.sh mkstyle prices  (`arrows` is the default)
+       القيم المقبولة: prices
+——— بطاقة الأسهم [الرئيسية وشاشة التوقف]
+    صف يفتح صفحة فيها الصفوف التي تحته
+———— قائمة الأسهم [الرئيسية وشاشة التوقف]
+     مثال للوكيل: optimize/saver.sh stocks 2222 1120 AAPL
+———— تغيّر الأسهم [الرئيسية وشاشة التوقف]
+     الخيارات: بالنسبة ٪ / بالمبلغ
+     الأصل: بالنسبة ٪
+     مثال للوكيل: optimize/saver.sh stkchg amount
+       القيم المقبولة: pct|amount
+———— الذهب بالعيار [الرئيسية وشاشة التوقف]
+     الخيارات: بدون / مع أسهمك / الذهب وحده
+     مثال للوكيل: optimize/saver.sh goldcard <off, with, only>  (`with`: the four karats above the person's stocks; `only`: gold alone in the card)
+     مثال للوكيل: optimize/saver.sh card stocks
 —— جديد المسلسلات
 ——— التصنيفات [الرئيسية وشاشة التوقف]
     مثال للوكيل: optimize/saver.sh genres Drama,Comedy
@@ -580,7 +613,7 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 —— ختمة البيت [الرئيسية وشاشة التوقف]
    مثال للوكيل: optimize/saver.sh home-card khatma  (or `card khatma`)
 —— رمضان في البيت [الرئيسية وشاشة التوقف]
-   مثال للوكيل: optimize/saver.sh iftar 15  (`off`, `5`, `10`, `15` = the default, `20`, `30`)
+   مثال للوكيل: optimize/saver.sh iftar 15  (`off` = the default, `5`, `10`, `15`, `20`, `30`)
      القيم المقبولة: off|5|10|15|20|30
 —— تهنئة العيد [الرئيسية وشاشة التوقف]
    إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
@@ -591,6 +624,8 @@ the phone page's key, «مركز التحكم» the control centre's row that op
    من التلفزيون فقط (بلا أمر، عن قصد)
 —— وقت الأطفال كل يوم [كل التلفزيون]
    إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
+—— دور مين؟ [كل التلفزيون]
+   إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
 —— الرقابة الأبوية [كل التلفزيون]
    مثال للوكيل: optimize/dock.sh pin set 1234  (4 digits; sets or changes it, never printed back)
 —— تصفية المواقع [كل التلفزيون]
@@ -598,6 +633,8 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 —— الجوالات المسموح لها [كل التلفزيون]
    مثال للوكيل: optimize/dock.sh sleep-setup
    مثال للوكيل: optimize/dock.sh type-setup
+—— أرقام البيت [كل التلفزيون]
+   من التلفزيون فقط (بلا أمر، عن قصد)
 — اللغة والموقع
 —— اللغة [كل التلفزيون]
    مثال للوكيل: optimize/saver.sh lang en  (`ar` = Arabic, the default; anything else is refused and nothing is sent; `optimize/saver.sh show` prints `lang:`)
@@ -643,23 +680,25 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     مثال للوكيل: optimize/saver.sh wxmore on  (`off` = the default)
       القيم المقبولة: on|off
 — حول والتحديث
-—— تحديث تلفزيوني [كل التلفزيون]
-   إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
+—— التحديثات [كل التلفزيون]
+   صف يفتح صفحة فيها الصفوف التي تحته
+——— تحديث تلفزيوني [كل التلفزيون]
+    إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
+——— التحديث التلقائي للصفحة [الرئيسية وشاشة التوقف]
+    من التلفزيون فقط (بلا أمر، عن قصد)
+——— تحديث صفحة شاشة التوقف [الرئيسية وشاشة التوقف]
+    مثال للوكيل: optimize/saver.sh update  (it also updates by itself; keep «التحديث التلقائي للصفحة» on)
+    مثال للوكيل: optimize/saver.sh update
 —— الجديد في التحديث [كل التلفزيون]
-   مثال للوكيل: optimize/dock.sh whatsnew again  (the offer once more at the home's next start)
-—— التحديث التلقائي للصفحة [الرئيسية وشاشة التوقف]
-   من التلفزيون فقط (بلا أمر، عن قصد)
-—— تحديث صفحة شاشة التوقف [الرئيسية وشاشة التوقف]
-   مثال للوكيل: optimize/saver.sh update  (it also updates by itself; keep «التحديث التلقائي للصفحة» on)
-   مثال للوكيل: optimize/saver.sh update
+   مثال للوكيل: optimize/dock.sh whatsnew again  (once more at the home's next start)
+—— ادعم UrTV [كل التلفزيون]
+   إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
 —— النسخ التجريبية [كل التلفزيون]
    مثال للوكيل: optimize/saver.sh updatechannel beta
      القيم المقبولة: beta|latest|next   (stable is another word for latest; next is testing only)
 —— أرسل ملاحظة عن النسخة التجريبية [كل التلفزيون]
    إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
-—— إعداد تلفزيوني [كل التلفزيون]
-   إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
-—— ريموتي ما يشتغل [كل التلفزيون]
+—— رجّع شاشة التلفزيون الأصلية [كل التلفزيون]
    من التلفزيون فقط (بلا أمر، عن قصد)
 —— نسخة احتياطية [كل التلفزيون]
    من التلفزيون فقط (بلا أمر، عن قصد)

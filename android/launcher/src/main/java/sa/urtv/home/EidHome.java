@@ -144,16 +144,16 @@ final class EidHome {
             @Override public void stop() {
                 if (now != null && now.what != EidRule.NONE) Eid.stop(a, now);   // the change itself takes the greeting away (changed)
                 down();
-                Toast.makeText(a, S.t("انطفت تهنئة العيد، وترجع العيد الجاي"), Toast.LENGTH_LONG).show();
+                Say.make(a, S.t("انطفت تهنئة العيد، وترجع العيد الجاي"), Toast.LENGTH_LONG).show();
             }
-            @Override public void gifts() { if (now != null && screen != null) EidGiftsActivity.open(a, now, screen.dark, host.kids()); }
+            @Override public void gifts() { if (EidGifts.OFFERED && now != null && screen != null) EidGiftsActivity.open(a, now, screen.dark, host.kids()); }
         };
     }
 
     private void show(EidScreen.Words w) {
         final boolean first = screen == null, had = first || slot.hasFocus();
         if (screen != null) { screen.close(); slot.removeAllViews(); }
-        final EidScreen s = screen = new EidScreen(a, w, doors(), !host.kids(), w.n > 0 && !Guests.on(a) && (!host.kids() || EidGiftsActivity.hidden(a)), host.font("display"), host.font("medium"), host.font("regular"));
+        final EidScreen s = screen = new EidScreen(a, w, doors(), !host.kids(), EidGifts.OFFERED && w.n > 0 && !Guests.on(a) && (!host.kids() || EidGiftsActivity.hidden(a)), host.font("display"), host.font("medium"), host.font("regular"));
         slot.addView(s.view, new FrameLayout.LayoutParams(-1, -1));
         slot.setVisibility(View.VISIBLE);
         if (first) {

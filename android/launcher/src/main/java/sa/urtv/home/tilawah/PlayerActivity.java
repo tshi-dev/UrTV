@@ -51,6 +51,7 @@ public class PlayerActivity extends Activity {
     @Override protected void onCreate(Bundle state) {
         setTheme(Ui.theme(this));   // «المظهر»: the look and the light of now, before anything is drawn
         super.onCreate(state);
+        Ui.oneLanguage(this);
         sa.urtv.home.Digits.init(this);   // the screensaver's «الأرقام» setting
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         setContentView(R.layout.activity_player);
@@ -101,7 +102,7 @@ public class PlayerActivity extends Activity {
             case MotionEvent.ACTION_MOVE:
                 dragging = true;
                 progress.setProgress(part);
-                pos.setText(Ui.time(SeekTouch.at(part, duration)));
+                pos.setText(Ui.digits(Ui.time(SeekTouch.at(part, duration))));
                 return true;
             case MotionEvent.ACTION_UP:
                 dragging = false;
@@ -165,8 +166,8 @@ public class PlayerActivity extends Activity {
 
             int duration = MusicService.currentDuration();
             int position = MusicService.currentPosition();
-            if (!dragging) pos.setText(Ui.time(position));
-            dur.setText(duration > 0 ? Ui.time(duration) : "--:--");
+            if (!dragging) pos.setText(Ui.digits(Ui.time(position)));
+            dur.setText(duration > 0 ? Ui.digits(Ui.time(duration)) : "--:--");
             if (!dragging) progress.setProgress(duration > 0 ? (int) Math.min(1000L, 1000L * position / duration) : 0);
         }
 
@@ -261,6 +262,7 @@ public class PlayerActivity extends Activity {
         for (int i = 0; i < labels.length; i++) {
             if (i % 2 == 0) {
                 pair = new LinearLayout(this);
+                pair.setLayoutDirection(sa.urtv.home.Dir.layout());   // R-1049: the first choice stands first: on the right in Arabic
                 items.addView(pair, new LinearLayout.LayoutParams(-1, -2));
             }
             TextView row = (TextView) getLayoutInflater().inflate(R.layout.item_sleep, items, false);
@@ -292,7 +294,7 @@ public class PlayerActivity extends Activity {
             case 2: {
                 int minutes = new int[]{30, 60, 90}[which];
                 MusicService.sleep(this, minutes);
-                Toast.makeText(this, Ui.str(this, R.string.sleep_left, Ui.arabic(minutes)),
+                sa.urtv.home.Say.make(this, Ui.str(this, R.string.sleep_left, Ui.arabic(minutes)),
                         Toast.LENGTH_SHORT).show();
                 break;
             }

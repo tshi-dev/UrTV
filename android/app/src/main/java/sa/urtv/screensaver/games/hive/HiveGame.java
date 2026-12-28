@@ -31,10 +31,10 @@ public final class HiveGame {
     public enum Kind { BANK, CATEGORY, NAME }
 
     public static final int LEVEL_MIXED = 0, LEVEL_EASY = 1, LEVEL_MEDIUM = 2;
-    public static final int[] SECONDS = {15, 20, 30};
+    public static final int[] SECONDS = {15, 20, 30, 0};   // 0: no time (last, so the choice kept on a TV stays what it was)
 
     public static final class Settings {
-        public int level = LEVEL_MIXED, seconds = 15;
+        public int level = LEVEL_MIXED, seconds = 15;   // seconds 0: the question waits for the host's OK, however long; a steal, which begins when the time ends, never comes
         public boolean kids, challenge, steal, english;
         /** false (the default): the team that answered right picks the next letter, and when nobody did the turn passes to the other team. true: the turns alternate whoever answered. */
         public boolean alternate;
@@ -59,7 +59,7 @@ public final class HiveGame {
     public final Settings settings;
     private final HiveBank bank; private final LongSupplier clock; private final Random rnd;
     private final Set<String> used = new HashSet<>();
-    private final Set<String> recent = new HashSet<>();
+    private final Set<String> recent = new java.util.LinkedHashSet<>();
     private final List<String> asked = new ArrayList<>();
     private final Question[] kept = new Question[HiveBoard.CELLS];
 
@@ -83,7 +83,14 @@ public final class HiveGame {
         return n;
     }
 
-    /** the 25 letters of a game, shuffled: the letters with no question for this filter are left out first, then a letter is the likelier to stay out the fewer questions it has */
+    /** how ready a letter is to stay out: by its different answers, squared (R-1219: ث has ten questions and two answers) */
+    private static double thin(HiveBank bank, char letter, Settings s) {
+        Set<String> v = new HashSet<>();
+        for (HiveBank.Item it : bank.of(letter)) if (!s.kids || it.kids) v.add(fold(it.a[s.english ? 1 : 0]));
+        return 1.0 / ((1 + v.size()) * (1 + v.size()));
+    }
+
+    /** the 25 letters of a game, shuffled: the letters with no question for this filter are left out first, then a letter is the likelier to stay out the fewer different answers it has */
     public static char[] draw(HiveBank bank, Settings settings, Random rnd) {
         List<Character> in = new ArrayList<>(), none = new ArrayList<>();
         for (char c : (settings.english ? HiveBank.EN : HiveBank.AR).toCharArray()) (count(bank, c, settings.kids) == 0 ? none : in).add(c);
@@ -91,10 +98,10 @@ public final class HiveGame {
         while (in.size() < HiveBoard.CELLS) in.add(none.remove(none.size() - 1));   // more empty letters than may stay out: some play with the category question
         while (in.size() > HiveBoard.CELLS) {
             double total = 0;
-            for (char c : in) total += 1.0 / (1 + count(bank, c, settings.kids));
+            for (char c : in) total += thin(bank, c, settings);
             double at = rnd.nextDouble() * total;
             int out = in.size() - 1;
-            for (int i = 0; i < in.size(); i++) { at -= 1.0 / (1 + count(bank, in.get(i), settings.kids)); if (at < 0) { out = i; break; } }
+            for (int i = 0; i < in.size(); i++) { at -= thin(bank, in.get(i), settings); if (at < 0) { out = i; break; } }
             in.remove(out);
         }
         Collections.shuffle(in, rnd);
@@ -121,7 +128,7 @@ public final class HiveGame {
     public boolean timeUp() { return timeUp; }
     public int winner() { return winner; }
     public int[] chain() { return chain; }
-    public long leftMs() { return phase == Phase.ASK || phase == Phase.STEAL ? Math.max(0, deadline - clock.getAsLong()) : 0; }
+    public long leftMs() { return settings.seconds > 0 && (phase == Phase.ASK || phase == Phase.STEAL) ? Math.max(0, deadline - clock.getAsLong()) : 0; }
 
     private static int other(int team) { return team == HiveBoard.TEAM_SIDES ? HiveBoard.TEAM_TOP : HiveBoard.TEAM_SIDES; }
 
@@ -136,11 +143,33 @@ public final class HiveGame {
         return true;
     }
 
+    private String answerOf(String id, char letter) {
+        for (HiveBank.Item it : bank.of(letter)) if (it.id.equals(id)) return fold(it.a[settings.english ? 1 : 0]);
+        return null;
+    }
+
     private Question next(char letter) {
-        List<HiveBank.Item> level = new ArrayList<>(), any = new ArrayList<>();
+        List<HiveBank.Item> level = new ArrayList<>(), any = new ArrayList<>(), four = new ArrayList<>();
         for (HiveBank.Item it : bank.of(letter)) {
             if (used.contains(it.id) || (settings.kids && !it.kids) || !HiveBank.starts(letter, it.a[settings.english ? 1 : 0])) continue;   // never a question whose answer is not of the cell's letter (an index error would mix letters)
             any.add(it);
+            if (near(bank, it, letter, settings.english, settings.kids, rnd).size() >= MAX_CHOICES - 1) four.add(it);
+        }
+        // the owner, 27 Dec: four choices of one letter; a question whose four would not be of one kind is asked only when the letter has no other left. R-1219: or when all that is
+        // left has an answer that was just heard (ث: a dozen animals, all of them «ثدييات»): a new answer comes before one kind, and before an answer of the last games
+        Set<String> heard = new HashSet<>(); int l = settings.english ? 1 : 0;
+        for (HiveBank.Item it : bank.of(letter)) if (used.contains(it.id) || recent.contains(it.id)) heard.add(fold(it.a[l]));
+        List<HiveBank.Item> newFour = new ArrayList<>(), newAny = new ArrayList<>();
+        for (HiveBank.Item it : four) if (!heard.contains(fold(it.a[l]))) newFour.add(it);
+        if (newFour.isEmpty()) for (HiveBank.Item it : any) if (!heard.contains(fold(it.a[l])) && wrongChoices(bank, it, letter, settings.english, settings.kids, rnd).length + 1 >= MIN_CHOICES) newAny.add(it);
+        if (newFour.isEmpty() && newAny.isEmpty()) {   // every answer was heard: not the last one again
+            String last = null;
+            for (int i = asked.size() - 1; last == null && i >= 0; i--) last = answerOf(asked.get(i), letter);
+            for (String id : recent) { if (last != null) break; last = answerOf(id, letter); }   // the last game's are first (GamePrefs.remember)
+            for (HiveBank.Item it : any) if (!fold(it.a[l]).equals(last) && wrongChoices(bank, it, letter, settings.english, settings.kids, rnd).length + 1 >= MIN_CHOICES) newAny.add(it);
+        }
+        any = !newFour.isEmpty() ? newFour : !newAny.isEmpty() ? newAny : !four.isEmpty() ? four : any;
+        for (HiveBank.Item it : any) {
             if (settings.level == LEVEL_MIXED || it.level == settings.level) level.add(it);
         }
         List<HiveBank.Item> pool = level.isEmpty() ? any : level;
@@ -163,24 +192,37 @@ public final class HiveGame {
     }
 
     /** the fewest and the most choices «خيارات» shows (the right one included): every choice starts with the cell's letter, so with fewer than MIN_CHOICES such answers the cell is answered open */
-    public static final int MIN_CHOICES = 3, MAX_CHOICES = 4;
+    public static final int MIN_CHOICES = 4, MAX_CHOICES = 4;
 
     /**
-     * The wrong choices of a question: answers of OTHER questions that start with the same letter (HiveBank.starts, the letter index's own folding; the question's language), the same
-     * category first, then any category; never the right answer or the same text twice (compared folded); a kids game only from kids' questions. Up to MAX_CHOICES - 1; fewer when the letter has no more.
+     * The wrong choices of a question, all starting with its letter (HiveBank.starts, the letter index's own folding; the question's language): its own three, else words of its kind
+     * (a city among cities), then answers of the same category, then any; never the right answer or the same text twice (compared folded); a kids game only from kids' questions. Up to MAX_CHOICES - 1; fewer when the letter has no more.
      */
     public static String[][] wrongChoices(HiveBank bank, HiveBank.Item it, char letter, boolean english, boolean kids, Random rnd) {
         int l = english ? 1 : 0;
-        List<String[]> same = new ArrayList<>(), other = new ArrayList<>(); Set<String> seen = new HashSet<>();
-        seen.add(fold(it.a[l]));
+        List<String[]> first = near(bank, it, letter, english, kids, rnd), same = new ArrayList<>(), other = new ArrayList<>(); Set<String> seen = new HashSet<>();
+        seen.add(fold(it.a[l])); for (String[] w : first) seen.add(fold(w[l]));
         for (HiveBank.Item o : bank.of(letter)) {
             if (o == it || o.id.equals(it.id) || (kids && !o.kids)) continue;
             String t = o.a[l];
             if (t == null || t.isEmpty() || !HiveBank.starts(letter, t) || !seen.add(fold(t))) continue;
             (o.cat.equals(it.cat) ? same : other).add(new String[] {o.a[0], o.a[1]});
         }
-        Collections.shuffle(same, rnd); Collections.shuffle(other, rnd); same.addAll(other);
-        return same.subList(0, Math.min(MAX_CHOICES - 1, same.size())).toArray(new String[0][]);
+        Collections.shuffle(same, rnd); Collections.shuffle(other, rnd); same.addAll(other); first.addAll(same);
+        return first.subList(0, Math.min(MAX_CHOICES - 1, first.size())).toArray(new String[0][]);
+    }
+    /** the wrong choices that fit the question: its own, or others of its kind; of a kind nobody named, the category's answers */
+    private static List<String[]> near(HiveBank bank, HiveBank.Item it, char letter, boolean english, boolean kids, Random rnd) {
+        int l = english ? 1 : 0; String kind = bank.kindOf(it.id);
+        List<String[]> all = new ArrayList<>(), out = new ArrayList<>(); Set<String> seen = new HashSet<>(); seen.add(fold(it.a[l]));
+        for (String w : bank.ownOf(it.id, english)) all.add(new String[] {w, w});
+        if (all.isEmpty()) {
+            for (HiveBank.Item o : bank.of(letter)) if (o != it && !(kids && !o.kids) && (kind == null ? o.cat.equals(it.cat) : kind.equals(bank.kindOf(o.id)))) all.add(o.a);
+            if (kind != null) all.addAll(bank.wordsOf(kind));
+            Collections.shuffle(all, rnd);
+        }
+        for (String[] w : all) if (w[l] != null && !w[l].isEmpty() && HiveBank.starts(letter, w[l]) && seen.add(fold(w[l]))) out.add(new String[] {w[0], w[1]});
+        return out;
     }
     private static String fold(String s) { return s.replaceAll("[\\u064B-\\u0670\\u0640]", "").replace('\u0623', '\u0627').replace('\u0625', '\u0627').replace('\u0622', '\u0627').replace('\u0629', '\u0647').replace('\u0649', '\u064A').trim().toLowerCase(java.util.Locale.ROOT); }
 
@@ -193,7 +235,7 @@ public final class HiveGame {
 
     /** call it a few times a second: the time running out */
     public void tick() {
-        if ((phase != Phase.ASK && phase != Phase.STEAL) || timeUp || clock.getAsLong() < deadline) return;
+        if (settings.seconds <= 0 || (phase != Phase.ASK && phase != Phase.STEAL) || timeUp || clock.getAsLong() < deadline) return;
         if (phase == Phase.ASK && settings.steal) {
             phase = Phase.STEAL; answering = other(turn);
             deadline = clock.getAsLong() + settings.seconds * 1000L;

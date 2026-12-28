@@ -114,7 +114,7 @@ final class IftarHome {
         String city = zone == null ? "" : S.tv(zone[0]);
         screen.top(IftarText.date(day.day, day.year, latin), air == null ? city : city + S.sep() + air[0]);
         screen.show(p, IftarText.label(p), IftarText.line(p, day.fajrClock, day.maghribClock, h24, latin),
-                IftarText.boxes(p, day.fajrClock, day.maghribClock, day.ishaClock, IftarPlan.taraweeh(cfg.fragment), day.day, IftarPlan.lastEvening(day.tomorrowsMonth), khatma(), h24, latin));
+                IftarText.boxes(p, p == IftarPlan.SUHOOR ? day.fajrClock : day.nextFajrClock, day.maghribClock, day.ishaClock, IftarPlan.taraweeh(cfg.fragment), day.day, IftarPlan.lastEvening(day.tomorrowsMonth), khatma(), h24, latin));
     }
 
     /** the digits, and the next change of them; the clock is read again each time, so a late tick or a clock that was set shows the true second */

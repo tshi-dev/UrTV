@@ -40,6 +40,7 @@ public class SurahActivity extends Activity {
     @Override protected void onCreate(Bundle state) {
         setTheme(Ui.theme(this));   // «المظهر»: the look and the light of now, before anything is drawn
         super.onCreate(state);
+        Ui.oneLanguage(this);
         sa.urtv.home.Digits.init(this);   // the screensaver's «الأرقام» setting
         cat = Catalog.get(this);
         int index = getIntent().getIntExtra("reciter", -1);
@@ -62,7 +63,7 @@ public class SurahActivity extends Activity {
         grid.setAdapter(new SurahAdapter());
         grid.setOnItemClickListener((parent, view, position, id) -> {
             if (!reciter.has(position + 1)) {   // 4.3.3: nothing to play; said, and the grid stays
-                android.widget.Toast.makeText(this, sa.urtv.home.S.t("هذه السورة غير متوفرة بصوت هذا القارئ"), android.widget.Toast.LENGTH_SHORT).show();
+                sa.urtv.home.Say.make(this, sa.urtv.home.S.t("هذه السورة غير متوفرة بصوت هذا القارئ"), android.widget.Toast.LENGTH_SHORT).show();
                 return;
             }
             MusicService.playSurah(this, reciter.id, position + 1);

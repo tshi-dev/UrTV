@@ -46,7 +46,7 @@ check("tv-en.html: the English title", "<title>Your TV Screen</title>" in en and
 markup = re.sub(r"<script>.*?</script>|<style>.*?</style>|<!--.*?-->", "", en, flags=re.S)
 check("tv-en.html: no Arabic in the markup", not AR.search(markup), AR.findall(markup)[:5])
 script = en[en.index("<script>"):]
-code = re.sub(r"^(?:const|let) (ADHKAR|DUA|VERSES|HADITH|WISDOM|EVENTS|TEAM_AR|TEAM_BY_ID|BGS|BROADCAST)\b.*$", "", script, flags=re.M)
+code = re.sub(r"^(?:const|let) (ADHKAR|DUA|VERSES|HADITH|WISDOM|EVENTS|TEAM_AR|TEAM_BY_ID|BGS|BROADCAST|SURAH_EN)\b.*$", "", script, flags=re.M)
 # 4.5 «مكان الصورة»: a photo's place is data in both languages, side by side (p and pe); the English page writes pe
 places = re.findall(r', ?p:("[^"]*"), ?pe:("[^"]*")\}', code)
 check("tv-en.html: every photo's place has its English beside it", places and len(re.findall(', ?p:"', code)) == len(places) and not any(AR.search(e) or e == '""' for _, e in places), places)
@@ -62,15 +62,15 @@ check("tv-en.html: Latin digits unless #digits=hindi", tight("digits: _Q.get('di
 check("tv-en.html: the Hijri months transliterated, the Gregorian ones in English", all(m in en for m in build.HIJRI_EN) and tight("const EN_MONTHS = ['January',") in tight(en))
 # Intl's words differ between ICU versions («Monday, 2 November» or «Monday 2 November»), so between WebViews: the English page takes only
 # numbers from Intl (and the shared code's numeric en-GB formatters, FMT_ALL and FMT_HM), and writes the names itself
-words_intl = [m.group(0) for m in re.finditer(r"new Intl\.DateTimeFormat\((?:GREG|'en-GB'|'en-US')[^;]*?(?:weekday|month:'long'|month:'short')[^;]*", en)
-              if "weekday:'short'}).format(new Date())==='Fri'" not in tight(m.group(0)) and "America/New_York" not in m.group(0)]
+words_intl = [m.group(0) for m in re.finditer(r"(?:new Intl\.DateTimeFormat|dtf)\((?:GREG|'en-GB'|'en-US')[^;]*?(?:weekday|month:'long'|month:'short')[^;]*", en)
+              if "America/New_York" not in m.group(0)]
 check("tv-en.html: no day or month name from Intl (fixed English names, the same on every WebView)",
-      not words_intl and "new Intl.DateTimeFormat(GREG" not in en and tight("'en-GB',{timeZone: CONFIG.timezone, weekday") not in tight(en), words_intl[:3])
+      not words_intl and "new Intl.DateTimeFormat(GREG" not in en and "dtf(GREG" not in en and tight("'en-GB',{timeZone: CONFIG.timezone, weekday") not in tight(en), words_intl[:3])
 
 # ---- the generator's own rules
 check("every piece of EN_CODE is in the template the times it says (else the build stops)", all(text("src/template.html").count(a) == n for a, _, n in build.EN_CODE))
 check("no piece of EN_CODE writes Arabic (the English page's words are the table's)", not [b for _, b, _ in build.EN_CODE if AR.search(b)])
-check("EN_CODE leaves no Arabic literal without an entry", not tr.translate(build.english(text("src/template.html")), tr.load())[1])
+check("EN_CODE leaves no Arabic literal without an entry", not tr.translate(re.sub(r"^const SURAH_EN = .*$", "", build.english(text("src/template.html")), flags=re.M), tr.load())[1])
 css = en[en.index("<style>"):en.index("</style>")]
 check("the style is laid out left to right: the date block on the left, the prayer bar fills from the left, centring kept",
       ".dates{text-align:left;" in css and ".pbar{" in css and "direction:ltr}" in css[css.index(".pbar{"):css.index(".pbar{") + 200]

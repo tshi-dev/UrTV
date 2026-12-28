@@ -239,7 +239,7 @@ public class SafeActivity extends Activity {
                 say(S.tv(ENABLING));
                 final Context app = getApplicationContext();
                 new Thread(() -> {
-                    boolean on = sa.urtv.home.setup.SetupHook.enableStock(app, off);
+                    boolean on = sa.urtv.home.setup.SetupHook.enableStockHomeStays(app, off);   // R-1035: Android 8 and 9 forget the chosen home when a new one appears
                     on(mine, () -> { if (on && stockHome() != null) launch(); else none(manual(off)); });
                 }, "safe-stock").start();
                 handler.postDelayed(() -> { if (mine == asks) none(manual(off)); }, STEP_MS);   // R-752: the TV's adb may keep it waiting for minutes: the way by hand meanwhile
@@ -305,14 +305,15 @@ public class SafeActivity extends Activity {
         HOMES.execute(() -> quiet(() -> { if (left(app) == 0) rest(app); }));   // whichever way this list came: ours rests while it is here, or the two would take turns
         OFF.execute(() -> quiet(() -> {
             final boolean locks = locks(app), over = WatchTime.overKept(app);   // «وقت المشاهدة»: no app then, only what repairs the TV
-            final boolean tv = over && !Parental.state(app).locked.contains(ParentalPolicy.TV_SETTINGS);
+            final ParentalPolicy.State owner = Parental.state(app);
+            final boolean tv = over && !owner.kids && !owner.locked.contains(ParentalPolicy.TV_SETTINGS);
             final List<SafePage.App> row = over ? null : row(app, found(app));
             on(mine, () -> {
                 if (stage != LISTS) return;
                 family = locks;
                 if (over) {
                     String said = String.valueOf(state.getText());
-                    family = !tv;   // the TV's settings stay open while the time is over (WatchTime.locks), but where the owner locked them
+                    family = !tv;   // the TV's settings stay open while the time is over (WatchTime.locks), but where the owner locked them, and never in kids mode (R-910)
                     draw(OVER_TITLE, OWN_BODY, new java.util.ArrayList<>(), retry(), settings());   // no app is on its way: no place is kept for them
                     family = locks;
                     state.setText(said);
@@ -426,17 +427,24 @@ public class SafeActivity extends Activity {
     private boolean hasStock() { return stockHome() != null || disabledStock() != null; }
 
     private String manual(String pkg) {
+        return String.format(S.tv(MANUAL), label(this, pkg));
+    }
+
+    /** an app's name as the TV's settings show it, also of one that is off */
+    public static String label(Context c, String pkg) {
         String label = null;
-        try { label = String.valueOf(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(pkg, android.content.pm.PackageManager.MATCH_DISABLED_COMPONENTS))); } catch (Exception ignored) { }
-        return String.format(S.tv(MANUAL), label == null || label.trim().isEmpty() ? "Google TV Home" : label.trim());
+        try { label = String.valueOf(c.getPackageManager().getApplicationLabel(c.getPackageManager().getApplicationInfo(pkg, android.content.pm.PackageManager.MATCH_DISABLED_COMPONENTS))); } catch (Exception ignored) { }
+        return label == null || label.trim().isEmpty() ? "Google TV Home" : label.trim();
     }
 
     /** a known stock home (StockHome.KNOWN) that is installed but turned off; null when none */
-    private String disabledStock() {
+    private String disabledStock() { return disabledStock(this); }
+
+    public static String disabledStock(Context c) {
         java.util.Set<String> off = new java.util.HashSet<>();
         for (String k : StockHome.KNOWN) {
             try {
-                android.content.pm.ApplicationInfo ai = getPackageManager().getApplicationInfo(k, android.content.pm.PackageManager.MATCH_DISABLED_COMPONENTS);
+                android.content.pm.ApplicationInfo ai = c.getPackageManager().getApplicationInfo(k, android.content.pm.PackageManager.MATCH_DISABLED_COMPONENTS);
                 if (!ai.enabled) off.add(k);
             } catch (Exception notInstalled) { }
         }

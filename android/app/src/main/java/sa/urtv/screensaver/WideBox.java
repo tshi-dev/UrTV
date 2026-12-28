@@ -74,11 +74,24 @@ final class WideBox {
             box.addView(todo, p);
         }
         content.addView(box, new FrameLayout.LayoutParams(-1, -2));
+        if (list && d.getListView() != null) at(d.getListView(), d.getListView().getCheckedItemPosition());
         // the list (on the choice of now) or the field first, a question's first button else. Asked here: the framework gives a list its rows after its own focus step, and Android 8 and 9 have no such step
         if (!(panel && own.requestFocus()) && first != null) first.requestFocus();
         if (title != null) d.getWindow().setTitle(title);   // what a screen reader says as it opens
         d.getWindow().setBackgroundDrawable(GlassPaint.fill(c, GlassStyle.over(look.dialog, look.base), 22, look.line));
         d.getWindow().setLayout(width(c), ViewGroup.LayoutParams.WRAP_CONTENT);
+    }
+
+    /**
+     * R-1039 (the owner's TV): a list opens on its chosen row, with the end of the one above it. With the chosen row itself at the top edge that edge's fade lay over it, nothing said that
+     * there is more above, and the first UP only moved the list by the fade's height.
+     */
+    static void at(final android.widget.ListView list, final int position) {
+        if (position < 0) return;
+        final int top = position == 0 ? 0 : Math.max(list.getVerticalFadingEdgeLength(), dp(list.getContext(), 40));
+        list.setSelectionFromTop(position, top);
+        // a window that takes its width in the same step (the pickers with a preview): Android keeps the row, but at the place of the one before it, the top edge. Once more after that layout
+        list.post(() -> { if (list.getSelectedItemPosition() == position) list.setSelectionFromTop(position, top); });
     }
 
     static int width(Context c) {
@@ -120,11 +133,16 @@ final class WideBox {
             col.addView(t, p);
         }
         final ScrollView s = new ScrollView(c);
-        s.setFocusable(false);
-        s.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> { boolean more = v.canScrollVertically(1) || v.canScrollVertically(-1); if (v.isFocusable() != more) v.post(() -> v.setFocusable(more)); });
-        s.setOnFocusChangeListener((v, has) -> v.setBackground(has ? GlassPaint.fill(c, 0, 14, look.focus) : null));   // the D-pad is on the words: seen
+        reading(s, look);
         s.addView(col, new FrameLayout.LayoutParams(-1, -2));
         return s;
+    }
+
+    /** words that may be longer than their place: the D-pad goes on them only when they are, and it is seen there; else the box's first button has the focus (R-1046) */
+    static void reading(ScrollView s, GlassStyle.Look look) {
+        s.setFocusable(false);
+        s.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> { boolean more = v.canScrollVertically(1) || v.canScrollVertically(-1); if (v.isFocusable() != more) v.post(() -> v.setFocusable(more)); });
+        s.setOnFocusChangeListener((v, has) -> v.setBackground(has ? GlassPaint.fill(v.getContext(), 0, 14, look.focus) : null));   // the D-pad is on the words: seen
     }
 
     private static TextView line(Context c, CharSequence s, int sp, int color, String face) {

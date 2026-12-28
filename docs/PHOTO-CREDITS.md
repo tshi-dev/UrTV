@@ -7,6 +7,12 @@ The photos are not credited on screen; they are credited here.
 Five of the hosted photos below, copied into `assets/backgrounds/`:
 `9hWJs7iblh8.jpg` `XDtzu1D2P8c.jpg` `t3dlLOhdEzs.jpg` `LAj90eAXOZA.jpg` `f5ZB0LHwi0s.jpg` 
 
+The pictures of the ready looks (`android/app/src/main/assets/presets/`, made by `.github/tools/look_pictures.py`) show and stand on five photos of the
+hosted set, `t3dlLOhdEzs` `LAj90eAXOZA` `01u4zLK54tE` `uqAUg1zvMXQ` `WpOMM4uE-F8`, and on the scene «night» of the scene pack (its credits are in the pack),
+and on `scenes/saudi/riyadh.jpg` (B.alotaby, CC BY-SA 4.0: `sport.jpg` and `bg-sport.jpg` are made from it and carry its licence).
+
+`android/app/src/main/assets/numbers/RlktmDy3Ec.jpg`, behind «أرقام البيت», is `photos/-RlktmDy3Ec.jpg` of the hosted set (NEOM), made smaller.
+
 ## Hosted set (`photos/`)
 
 From [Unsplash](https://unsplash.com), under the [Unsplash License](https://unsplash.com/license).
@@ -110,7 +116,7 @@ the hosted set has none and shows no line. `tests/friday_place_test.py` reads th
 No file of their own: the page after a failed home and the light home show a smaller copy of `scenes/saudi/riyadh.jpg` (B.alotaby, CC BY-SA 4.0), the screensaver's plain clock one of
 `night/seX13AzLqls.jpg` (NEOM, Unsplash; `photos/seX13AzLqls.jpg` above). Both are read from the app at half the size or less, with a dark shade drawn over them.
 
-## Behind «وش نلعب؟» (4.5, `android/app/src/main/assets/`)
+## Behind «وش نلعب؟» (4.4, `android/app/src/main/assets/`)
 
 A copy of the photo of `scenes/saudi/najran.jpg` below, made smaller (960x540) and compressed; the app draws a dark shade over it.
 

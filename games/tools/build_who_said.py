@@ -16,7 +16,27 @@ def ask(x):
     if x["k"] == "poem" or " / " in x["q"]: return VERSE
     if x["k"] == "world" and re.search("رواية|رواياته|كتابه|مسرحية|كتبها|مقدمته", x["about"]): return WROTE
     return SAID
-def rows(items): return [[ident(x["q"]), KINDS[x["k"]], ask(x), x["q"].strip(), x["a"].strip(), *(w.strip() for w in x["w"]), x["about"].strip()] for x in items]
+# Keep the original stable id when replacing the mixed lines with the opening verse.
+REVIEWED_VERSE_ID = "4e4a8d5c"
+REVIEWED_VERSE = "أيهذا الشاكي وما بك داء / كيف تغدو إذا غدوت عليلا"
+REVIEWED_VERSE_SOURCE = "https://www.aldiwan.net/quote1079.html"
+
+
+def reviewed_row(item):
+    q = item["q"].strip()
+    key = ident(q)
+    about = item["about"].strip()
+    if key == REVIEWED_VERSE_ID or key == ident(REVIEWED_VERSE):
+        key, q = REVIEWED_VERSE_ID, REVIEWED_VERSE
+    if key == "752ee0df":
+        about = about.replace("مطلع قصيدته", "من قصيدته")
+    return [key, KINDS[item["k"]], ask(item), q, item["a"].strip(), *(w.strip() for w in item["w"]), about]
+
+
+def rows(items):
+    return [reviewed_row(item) for item in items]
+
+
 def problems(items):
     bad, seen = [], set()
     for n, x in enumerate(items):
@@ -35,5 +55,5 @@ if __name__ == "__main__":
     if len(sys.argv) > 3:
         head = ("# «من قالها؟»: where each item was checked\n\nThe words and the names are in the bundle (`assets/games/who-said.gb`), not here (docs/LICENSE-CONTENT.md): an item is named by its id. "
                 "To see one: `python3 games/tools/pack_bundle.py --open who-said assets/games/who-said.gb`. Made by `games/tools/build_who_said.py`; this file is not in the APK.\n\n| Id | Kind | Source |\n|---|---|---|\n")
-        open(sys.argv[3], "w", encoding="utf-8").write(head + "".join(f"| `{r[0]}` | {x['k']} | <{x['src'].replace('|', '%7C')}> |\n" for r, x in zip(rows(items), items)))
+        open(sys.argv[3], "w", encoding="utf-8").write(head + "".join(f"| `{r[0]}` | {x['k']} | <{(REVIEWED_VERSE_SOURCE if r[0] == REVIEWED_VERSE_ID else x['src']).replace('|', '%7C')}> |\n" for r, x in zip(rows(items), items)))
     print(len(items), "items", {k: sum(x["k"] == k for x in items) for k in KINDS})

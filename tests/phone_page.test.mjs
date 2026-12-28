@@ -274,7 +274,7 @@ await T('note', async () => {
   const own = await mk({}), a = await mk({ foreground: 'other' }), b = await mk({ foreground: 'other', keys_everywhere: false, dpad_everywhere: false });
   const c = await mk({ foreground: 'other', keys_everywhere: true, dpad_everywhere: false });
   check('no note while our screen is in front', !own.shown);
-  check('other app + a service on that reaches everything: the short note', a.shown && a.t === 'الأسهم والاختيار والرجوع والرئيسية تعمل في التطبيق الذي أمامك' && !a.warn, a.t);
+  check('other app + a service on that reaches everything: the short note', a.shown && a.t === 'الأسهم والاختيار والرجوع والرئيسية تشتغل في التطبيق اللي قدامك' && !a.warn, a.t);
   check('other app, service on but the arrows not reaching it (before Android 13, no typing/remote service): Back and Home, and what the arrows need', c.shown && c.t.includes('الرجوع والرئيسية تعمل في كل التطبيقات') && c.t.includes('أندرويد ١٣') && c.t.includes('إضافات تلفزيونك') && !c.warn, c.t);
   check('other app, no service: the warning with the service\'s name and where to turn it on', b.shown && b.t.includes('فعّل إضافات تلفزيونك') && b.t.includes('تسهيل الاستخدام') && b.warn, b.t);
   const S = await boot({ state: OLD({ foreground: 'other' }) });
@@ -298,13 +298,13 @@ await T('apps', async () => {
   check('the icons are requested as /api/icon/<package> paths, once each', ireq.length === 4 && ireq.every(r => r.session === 'SESS1' && !r.url.includes('?')), ireq.map(r => r.path).join());
   await p.fill('#appQ', 'ن'); await p.fill('#appQ', ''); await sleep(300);
   check('the icons are cached in memory: a new search does not fetch them again', S.reqs.filter(r => r.path.startsWith('/api/icon/')).length === 4 && await p.$$eval('#grid img', is => is.length === 4 && is.every(i => (i.getAttribute('src') || '').startsWith('data:'))));
-  check('the first letter is the tile fallback', await p.$eval('#grid .app .tile', t => t.firstChild.nodeType === 3 || t.textContent.length >= 1));
+  check('the first letter is the tile fallback', await p.$$eval('#grid .app .tile', l => l.length === 4 && l.every(t => t.firstChild.tagName === 'SPAN' && (t.textContent.length === 1 || (t.querySelector('img') || {}).naturalWidth > 0))));   // the letter until (or without) the picture; its place: tests/letters.test.mjs
   check('only the locked app has 🔒', items.map(i => i.lock).join() === 'false,false,true,false');
   check('app names from the TV are text, never HTML', items[3].name.includes('<b>x</b>') && !items[3].bold, items[3].name);
   await p.fill('#appQ', 'يوتيوب');
   check('search filters by name', (await p.locator('#grid .app').count()) === 1 && (await p.textContent('#grid .app')).includes('يوتيوب'));
   await p.fill('#appQ', 'zzz');
-  check('search with no match says so', (await p.locator('#grid .app').count()) === 0 && (await p.textContent('#grid')).includes('لا توجد'));
+  check('search with no match says so', (await p.locator('#grid .app').count()) === 0 && (await p.textContent('#grid')).includes('ما فيه نتيجة'));
   await p.fill('#appQ', '');
   await p.click('[data-pkg="com.a.one"]'); await until(() => posts(S, '/api/launch').length);
   check('launching posts /api/launch {target: package}', posts(S, '/api/launch')[0].body.target === 'com.a.one' && Object.keys(posts(S, '/api/launch')[0].body).length === 1);
@@ -406,7 +406,7 @@ await T('settings', async () => {
   await q.selectOption('#aVoice', '1'); await q.locator('#aOn').click(); await until(() => posts(N, '/api/set').length >= 4);
   check('adhan voice and on/off post their keys', posts(N, '/api/set').slice(2).some(r => r.body.adhan_voice === 1) && posts(N, '/api/set').slice(2).some(r => r.body.adhan_on === false));
   await q.click('#upCheck'); await q.waitForSelector('#upGo:not(.hidden)');
-  check('update: check, then «ثبّت» appears with the status word', posts(N, '/api/update')[0].body.op === 'check' && (await q.textContent('#upState')).includes('فيه تحديث جديد') && L(await q.textContent('#upState')).includes('42'));
+  check('update: check, then «ثبّت» appears with the status word (R-947: no version named, its name is not known yet)', posts(N, '/api/update')[0].body.op === 'check' && (await q.textContent('#upState')).includes('فيه تحديث جديد') && !/\d/.test(L(await q.textContent('#upState'))));
   await q.click('#upGo'); await until(() => posts(N, '/api/update').length === 2);
   check('update install posts op install', posts(N, '/api/update')[1].body.op === 'install');
   N.cfg.update = { ok: true, status: 'error', reason: 'offline' }; await q.click('#upCheck'); await sleep(300);
@@ -595,8 +595,10 @@ for (const fonts of ['stub', 'missing']) await T(`fonts ${fonts}`, async () => {
 // ---- on/off: the owner's choice I (notes/settings-proto/v5-toggle-I.png): no switch; on = three DGA-green triangles and «مفعّل» in green,
 // off = «متوقف» in the dim colour and no triangles; still the real checkboxes, 48 px to tap
 for (const scheme of ['dark', 'light']) await T(`switches ${scheme}`, async () => {
-  const tv = { short: false };   // what the TV says; the page draws the switches from it
-  const S = await boot({ w: 390, h: 844, scheme, state: () => NEW({ adhan: { on: true, voice: 1, fajr_voice: 2, short: tv.short, stopkey: true, volume: 60 } }) });
+  let S = null;
+  // what the TV says; the page draws the switches from it. Like the real TV it keeps the value before it answers /api/set
+  const tv = { get short() { return S !== null && posts(S, '/api/set').some(r => r.body && r.body.adhan_short === true); } };
+  S = await boot({ w: 390, h: 844, scheme, state: () => NEW({ adhan: { on: true, voice: 1, fajr_voice: 2, short: tv.short, stopkey: true, volume: 60 } }) });
   const { p } = S;
   await tab(S, 'settings');
   if (scheme === 'light') await p.click('#theme');
@@ -621,7 +623,7 @@ for (const scheme of ['dark', 'light']) await T(`switches ${scheme}`, async () =
   const sets = posts(S, '/api/set').length;
   await p.locator('#aShort').click();
   const sent = await until(() => posts(S, '/api/set').length > sets && posts(S, '/api/set').pop().body.adhan_short === true);
-  tv.short = true; await sleep(1200);
+  await sleep(1200);
   const tapped = await look('aShort');
   check(`switches ${theme}: a tap sends the change, and it turns on: the triangles and «مفعّل»`, sent && tapped.checked && tapped.mark === 'visible' && tapped.word === '"مفعّل"',
     JSON.stringify(tapped) + JSON.stringify(posts(S, '/api/set').map(r => r.body)));
@@ -709,6 +711,17 @@ await T('counting and the delay', async () => {
   check('«بعد ساعة و دقيقتين»', (await Q.p.textContent('#nextA')).includes('بعد ساعة و دقيقتين'), await Q.p.textContent('#nextA'));
   check('a whole-minute delay: no extra choice, the TV\'s one chosen', (await Q.p.inputValue('#saverIdle')) === '10' && (await Q.p.$$('#saverIdle option')).length === 6);
   await Q.ctx.close();
+  // R-1045 (the owner's TV): the TV sends whole seconds left, cut, so the page's own clock came to some milliseconds before the minute and showed 12:05 for an adhan at 12:06
+  const at = Math.ceil(Date.now() / 60000) * 60000 + 3 * 3600000;
+  const R = await boot({ state: NEW({ next_adhan: { prayer: 'الظهر', in_seconds: Math.floor((at - Date.now()) / 1000) } }) });
+  await tab(R, 'now');
+  const want = await R.p.evaluate(ms => new Date(ms).toLocaleTimeString('ar-u-nu-latn', { hour: 'numeric', minute: '2-digit' }), at);
+  const big = await R.p.textContent('#nextA .big');
+  check('R-1045: the next adhan is on its own minute, never the one before it', L(big).includes(L(want)), big + ' / ' + want);
+  const sent = posts(R, '/api/text').length;
+  await R.p.evaluate(() => { document.getElementById('txt').value = '  '; document.getElementById('txtGo').click(); });
+  check('R-1045: «أرسل» with nothing written says what is missing and sends nothing', (await R.p.textContent('#msg')) === 'اكتب شي أولًا.' && posts(R, '/api/text').length === sent, await R.p.textContent('#msg'));
+  await R.ctx.close();
 });
 await T('a11y stuck', async () => {
   const S = await boot({ state: NEW({ foreground: 'other', a11y_stuck: true, keys_everywhere: false, dpad_everywhere: false, typing_service: false }), cfg: { keyAnswer: { ok: false, error: 'a11y_stuck' } } });

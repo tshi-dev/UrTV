@@ -71,6 +71,29 @@ final class Ui {
         say(root);
     }
 
+    private static final Map<Activity, String> MADE = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    /**
+     * R-994: a page is in one language. The screensaver's answer comes on a thread (Digits.init) and could change «اللغة» in the middle of onCreate: the
+     * surahs were Arabic already and the words after them English, until the page was opened again. First in onCreate: the page remembers the language it
+     * began in, and is made again when that changes.
+     */
+    static void oneLanguage(Activity a) {
+        sa.urtv.home.S.init(a);
+        MADE.put(a, sa.urtv.home.S.lang());
+        sa.urtv.home.S.changed = () -> new android.os.Handler(android.os.Looper.getMainLooper()).post(Ui::languageChanged);
+    }
+
+    private static void languageChanged() {
+        Map<Activity, String> all;
+        synchronized (MADE) { all = new HashMap<>(MADE); }
+        for (Map.Entry<Activity, String> e : all.entrySet()) {
+            Activity a = e.getKey();
+            if (a.isDestroyed() || a.isFinishing() || e.getValue().equals(sa.urtv.home.S.lang())) continue;
+            a.recreate();
+        }
+    }
+
     /** every text and spoken name under v said in «اللغة» (a dialog's layout too); with Arabic nothing changes */
     static void say(View v) {
         if (!sa.urtv.home.S.en() || v == null) return;

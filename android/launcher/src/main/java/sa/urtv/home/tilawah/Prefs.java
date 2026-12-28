@@ -151,8 +151,8 @@ final class Prefs {
         return PrayerSound.voice(prayerSound(prayer), prayer, playVoiceFor(c, prayer == PrayerTimes.FAJR), OwnAdhan.exists(c), OwnAdhan.fajrExists(c), friday);
     }
 
-    /** 4.4 touch «أذان الجمعة»: on by default: a Dhuhr set silent is still heard on Fridays (it matters only when Dhuhr is silent) */
-    boolean fridayDhuhr() { return sp.getBoolean("friday_dhuhr", true); }
+    /** 4.4 touch «أذان الجمعة»: off until the person says yes (R-934): a prayer made silent stays silent. On, a Dhuhr set silent is still heard on Fridays */
+    boolean fridayDhuhr() { return sp.getBoolean("friday_dhuhr", false); }
     void setFridayDhuhr(boolean on) { sp.edit().putBoolean("friday_dhuhr", on).apply(); }
 
     /**

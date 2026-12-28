@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * 4.5 «وش نلعب؟»: which game is offered to the people in the room (no Android here, tests/PlayRuleRun.java). Two answers, how many they are and whether small ones are with them, and the
+ * 4.4 «وش نلعب؟»: which game is offered to the people in the room (no Android here, tests/PlayRuleRun.java). Two answers, how many they are and whether small ones are with them, and the
  * switch «كيف تلعبون؟» of the game they opened last. How many play a game, how long it takes and whether small ones can is GameRegistry's. No game comes twice before every one that
  * fits was seen.
  */

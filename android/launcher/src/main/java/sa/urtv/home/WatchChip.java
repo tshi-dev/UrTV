@@ -47,9 +47,8 @@ final class WatchChip extends LinearLayout {
 
     void dress(boolean has) {
         GradientDrawable d = new GradientDrawable();
-        d.setColor(has ? WHITE : fill);
+        d.setColor(has ? WHITE : GlassStyle.lit(fill, line));
         d.setCornerRadius(radius);
-        if (!has && line != 0) d.setStroke(1, line);
         setBackground(d);
         title.setTextColor(has ? INK : WHITE);
         if (sub != null) sub.setTextColor(has ? INK_SOFT : SOFT);

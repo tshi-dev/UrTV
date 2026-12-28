@@ -33,7 +33,7 @@ public final class PrayerScreen {
         switch (state) {
             case SOUND_ONLY: return sa.urtv.home.S.t("صوت فقط");
             case SCREEN_ONLY: return sa.urtv.home.S.t("شاشة فقط");
-            case NONE: return sa.urtv.home.S.t("لا شيء");
+            case NONE: return sa.urtv.home.S.t("ولا شي");
             default: return sa.urtv.home.S.t("صوت وشاشة");
         }
     }

@@ -30,7 +30,7 @@ check("4.4 beta 2: «شكل شاشة الإعدادات» is its own setting, «
 check("only existing styles are offered (no dead option), from the one list the row, the command and the check read",
       "pickOne(\"شكل شاشة الإعدادات\", Prefs.SETTINGS_STYLE_NAMES" in st and "Prefs.SETTINGS_STYLES" in (APP / "SaverReceiver.java").read_text(encoding="utf-8"))
 check("a look or a mix opens the settings again only when it changed their style (a full-design look); «شكل كنبة» never does: drawn again in place",
-      "private void afterLook(String styleBefore)" in st and st.count("afterLook(style);") == 2
+      "private void afterLook(String styleBefore)" in st and st.count("afterLook(style);") == 1 and "else applyPreset(pick);" in st
       and re.search(r"private void flipCouch\(\) \{\s*prefs\.setCouch\(!prefs\.couchOn\(\)\);\s*render\(\);", st) is not None
       and "wasClassic" not in st)
 if not shutil.which("javac"):
@@ -43,7 +43,8 @@ with tempfile.TemporaryDirectory() as tmp:
                          check=True, capture_output=True).stdout.decode("utf-8")
 rows = [l.split("\t")[1:] for l in out.splitlines() if l.startswith("row\t")]
 tiles = [l.split("\t")[1:] for l in out.splitlines() if l.startswith("tile\t")]
-RENAMED = {"\u2066UrTV\u2069 النظيف": "الوضع البسيط"}   # 4.4 one simple mode: the row has another name (and is the first of all)
+RENAMED = {"\u2066UrTV\u2069 النظيف": "الوضع البسيط", "قبل ما تحذف التطبيق…": "قبل ما تحذف التطبيق", "حجم شريط tvOS": "حجم الشريط الزجاجي", "صفوف شريط tvOS": "صفوف الشريط الزجاجي",
+           "الأسواق": "أسواق الشريط", "عرض الأسواق": "السعر أو الاتجاه", "خلّ UrTV هي الشاشة الرئيسية": "إعداد تلفزيوني"}   # R-836 no name ends in dots; 4.4 one simple mode: the row has another name (and is the first of all)
 hub = (APP / "SettingsHub.java").read_text(encoding="utf-8")
 lost = [r[0] for r in rows if r[2] == "null" and f'{{"{RENAMED.get(r[0])}", ' not in hub]
 check(f"every one of the hub's {len(rows)} rows is a row of the one form (none lost)", len(rows) >= 140 and not lost, lost)

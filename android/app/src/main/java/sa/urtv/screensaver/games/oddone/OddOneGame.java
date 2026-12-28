@@ -93,6 +93,8 @@ public final class OddOneGame {
     /** «نعيد التوزيع»: someone missed his word and nobody has spoken yet: the remote goes round again with the same word and the same odd one */
     public boolean canRedeal() { return phase == Phase.TALK && talkAt == 0; }
     public void redeal() { if (canRedeal()) { phase = Phase.DEAL; dealAt = 0; shown = false; } }
+    /** the words go round once more from the first player: the remote took over while the phones showed them */
+    public void redealAll() { if (phase == Phase.DEAL) { dealAt = 0; shown = false; } }
     public long secretLeftMs() { return secretShown() ? Math.max(0, SECRET_MS - (now() - shownAt)) : 0; }
 
     // ---- TALK
@@ -174,6 +176,8 @@ public final class OddOneGame {
         for (int i = 0; i < players; i++) score[i] += gained[i];
         wordShown = true; phase = Phase.SCORE;
     }
+    /** before the vote is closed the same round begins again with a new word and a new odd one (other phones hold the words now); the word of before does not come back, the points stay */
+    public void again() { if (phase == Phase.DEAL || phase == Phase.TALK || phase == Phase.VOTE) { round--; deal(); } }
     public boolean lastRound() { return round + 1 >= rounds; }
     /** OK on the points: the next round, or the end */
     public void nextRound() { if (phase == Phase.SCORE) { if (lastRound()) phase = Phase.END; else deal(); } }

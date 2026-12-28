@@ -67,14 +67,9 @@ public final class MarketsRun {
         check("known: one of the 30 even with no price, or a code the file has; nothing else", d.known("4300") && d.known("AAPL") && d.known("9999") && !d.known("MSFT") && !d.known("12"), "");
         int[] b = d.breadth();
         check("breadth: over the 30 we fetch only, a company with no close before left out (9999 is not one of the 30)", Arrays.equals(b, new int[] {3, 1, 1}), Arrays.toString(b));
-        check("movers: the most up first, the most down first", d.movers(true, 3).equals(Arrays.asList("2350", "1120", "2222")) && d.movers(false, 3).equals(Arrays.asList("8010")),
-            d.movers(true, 3) + " " + d.movers(false, 3));
-        check("most active: by volume, only those CI kept it for (none: empty, and the card is not shown)", d.active(5).equals(Arrays.asList("2222", "1120"))
-            && MarketData.parse("{\"quotes\":{\"2222.SR\":{\"p\":1,\"v\":1,\"c\":[]}}}").active(5).isEmpty(), d.active(5));
         List<String> codes = d.codes();
         check("codes for the phone's search: the 30 first, then the file's others", codes.size() == 30 + 2 && codes.get(0).equals("2222") && codes.contains("AAPL") && codes.contains("9999")
             && !codes.contains("^TASI") && !codes.contains("GC=F"), codes);
-        check("the pegs: fixed, four, dollar 3.75", MarketData.PEGS.length == 4 && "3.7500".equals(MarketData.PEGS[0][1]), "");
     }
 
     /** live mode («مباشر»): the pace and its backoff, what is fresh, the labels' kinds, Yahoo's answer read, and put over the file's prices */
@@ -317,5 +312,10 @@ public final class MarketsRun {
         check("a live answer's closes replace the file's day line: the open and range are today's session", nq.open() == 341.57 && nq.low() == 341.0 && nq.high() == 341.9 && nq.t == tue1530utc && old.open() != 341.57, nq.open());
         check("an index the file does not keep comes from the live line alone", withL.quotes.get("^GSPC") != null && withL.quotes.get("^GSPC").p == 6800 && fileD.quotes.get("^GSPC") == null, "");
         check("parseLive keeps the answer's closes", MarketData.parseLive("{\"spark\":{\"result\":[{\"symbol\":\"AAPL\",\"response\":[{\"meta\":{\"regularMarketPrice\":2.5,\"chartPreviousClose\":2},\"timestamp\":[1,2],\"indicators\":{\"quote\":[{\"close\":[2.1,2.5]}]}}]}]}}").get("AAPL").c.length == 2, "");
-        check("names of the US indices", "S&P 500".equals(MarketData.name("^GSPC")) && "ناسداك".equals(MarketData.name("^IXIC")) && "داو جونز".equals(MarketData.name("^DJI")), "");    }
+        java.util.TimeZone rh = java.util.TimeZone.getTimeZone("Asia/Riyadh"), ny = java.util.TimeZone.getTimeZone("America/New_York");
+        long morning = MarketData.time("2026-12-25T06:00:00+00:00"), night = MarketData.time("2026-12-24T19:01:00+00:00");   // 9:00 on Friday, 10:01 PM the evening before
+        check("R-993: 10:01 PM read at 9 in the morning is yesterday's, by the date and not by 24 hours", MarketData.daysAgo(night, morning, rh) == 1 && MarketData.daysAgo(morning, morning + 3600_000L, rh) == 0
+            && MarketData.daysAgo(night - 7 * 86_400_000L, morning, rh) == 8 && MarketData.daysAgo(morning + 60_000L, morning, rh) == 0, MarketData.daysAgo(night, morning, rh));
+        check("R-993: the night the clocks change is one day too", MarketData.daysAgo(MarketData.time("2026-11-01T03:00:00+00:00"), MarketData.time("2026-11-02T04:30:00+00:00"), ny) == 1, "");
+        check("the name of the American index on the moving line", "S&P 500".equals(MarketData.name("^GSPC")), "");    }
 }

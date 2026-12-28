@@ -169,7 +169,7 @@ public class YourTvHubActivity extends Activity {
         setContentView(root);
         String want = getIntent().getStringExtra("open");   // 4.3.1: the home's «الألعاب» opens its window at once
         getIntent().removeExtra("open");
-        if ("games".equals(want) || "matches".equals(want) || "markets".equals(want)) { final String w = want; root.post(new Runnable() { public void run() { open(w); } }); }
+        if ("games".equals(want) || "matches".equals(want) || "markets".equals(want)) { final String w = want; root.post(new Runnable() { public void run() { if (open(w)) finish(); } }); }   // R-948: asked for from the home, so Back leads there, not to a hub nobody opened
         cards.get(0).requestFocus();
     }
 
@@ -209,10 +209,8 @@ public class YourTvHubActivity extends Activity {
         v.setText(Words.of(live(w[0])));
         if ("matches".equals(w[0])) nextMatchLine(v);
         v.setTextColor(look.sub);
-        v.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+        v.setTextSize(TypedValue.COMPLEX_UNIT_SP, large() ? 15 : 18);
         v.setTypeface(font("Thmanyah-Regular"));
-        v.setMaxLines(large() ? 1 : 2);
-        v.setEllipsize(android.text.TextUtils.TruncateAt.END);
         v.setTextDirection(Dir.text());
         LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(-2, -2);
         vp.topMargin = dp(large() ? 0 : 6);
@@ -246,19 +244,22 @@ public class YourTvHubActivity extends Activity {
         }
     }
 
-    private void open(String key) {
+    /** false: nothing opened (the hub stays, and says why) */
+    private boolean open(String key) {
         try {
             switch (key) {
                 case "markets": startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.MarketsActivity")); break;
                 case "matches": startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.MatchesActivity")); break;
                 case "games":
                     if (GAMES_READY) { startActivity(new Intent(this, QuizGamesActivity.class)); break; }
-                    Toast.makeText(this, Words.of("قريبًا"), Toast.LENGTH_SHORT).show();
-                    break;
+                    Say.make(this, Words.of("قريبًا"), Toast.LENGTH_SHORT).show();
+                    return false;
                 default: startActivity(new Intent(this, SettingsActivity.class));
             }
+            return true;
         } catch (RuntimeException e) {   // the home app missing or older: the window says so, the hub stays
-            Toast.makeText(this, Words.of("ما انفتح"), Toast.LENGTH_SHORT).show();
+            Say.make(this, Words.of("ما انفتح"), Toast.LENGTH_SHORT).show();
+            return false;
         }
     }
 

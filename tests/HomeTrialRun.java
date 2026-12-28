@@ -187,12 +187,13 @@ public final class HomeTrialRun {
             try {
                 SetupRunner.Session s = open(0, null, x -> { });
                 engine = s.engine();
-                SetupRunner.Context c = new SetupRunner.Context(engine, s.shell(), store, new SetupRunner.Options(), said::add, new SetupRunner(), this);
+                SetupRunner.Context c = new SetupRunner.Context(engine, s.shell(), store, new SetupRunner.Options(), said::add, runner, this);
                 c.session = s;
                 result = trial.run(c);
             } catch (IOException e) { error = true; } catch (Gone g) { gone = true; }
             passedAt = trust().state == HomeTrust.State.PASSED ? elapsed : -1;
         }
+        final SetupRunner runner = new SetupRunner();
         SetupEngine.Result result;
         boolean error, gone;
         String engineSays() { return String.valueOf(store.get("home-switch.json")).replaceAll("(?s).*\"state\": \"([a-z]*)\".*", "$1"); }
@@ -258,6 +259,30 @@ public final class HomeTrialRun {
         }
     }
 
+    /**
+     * R-1033 (fake Android 12): «ريموتي ما يشتغل», the TV's own home is opened, and our home, the setup's page and the trial's page come over it, so it was «not seen» and Home stayed with
+     * ours; «السماح» without «دائماً»: no other connection could put it right. {@code covers}: how many looks find our page there although nobody asks for it any more (it was on its way)
+     */
+    static final class Covered extends World {
+        int covers, starts, ended; boolean askedBack, cutNow;
+        Covered(SetupEngineRun.FakeTv tv, int covers) { super(Kind.FINE, Cut.NONE, 0, tv, new Disk(HomeTrust.State.NONE)); this.covers = covers; oneConnection = true; }
+        private boolean giving() { return trust().state == HomeTrust.State.FAILED; }
+        @Override SetupEngine.Shell shell() {
+            final SetupEngine.Shell to = super.shell();
+            return cmd -> {
+                if (giving() && cutNow) throw new IOException("Connection reset");
+                if (giving() && cmd.equals("pm enable " + tv.stockPkg) && !tv.off.contains(tv.stockPkg)) ended++;   // Android ends the TV's own home, which is in front
+                if (giving() && cmd.startsWith("am start -a android.intent.action.MAIN -c android.intent.category.HOME")) starts++;
+                if (giving() && cmd.startsWith("dumpsys activity activities")) {
+                    askedBack |= runner.takeReopen(store);   // our home was in front for a moment: does it open the setup's page again?
+                    if (askedBack || trial.live() || covers-- > 0) return new AdbClient.Result("  mResumedActivity: ActivityRecord{abc u0 sa.urtv.home/.setup.TrialActivity t5}\n", 0);
+                }
+                return to.run(cmd);
+            };
+        }
+        @Override boolean remote() { return trial.stage() != HomeTrial.Stage.KEYS_AFTER && super.remote(); }
+    }
+
     static World world(Kind k, Cut c, int at) {
         SetupEngineRun.FakeTv tv = SetupEngineRun.tv();
         tv.roleHolder = tv.stockPkg;
@@ -286,10 +311,19 @@ public final class HomeTrialRun {
         w.store.put("home-switch.json", "{\n  \"state\": \"done\",\n  \"stock\": \"" + tv.stockPkg + "/.home.HomeActivity\",\n  \"role_holder_before\": \"" + tv.stockPkg + "\"\n}\n");
         return w;
     }
+    static String covered(int covers, boolean cut) {
+        SetupEngineRun.FakeTv tv = SetupEngineRun.tv(); tv.roleHolder = tv.stockPkg;
+        Covered w = new Covered(tv, covers); w.mouseSaysNo = true; w.cutNow = cut;
+        w.run();
+        String page = " page=" + w.runner.takeReopen(w.store) + " live=" + w.trial.live() + " next=" + (w.trial.takeHand() && w.trial.live());   // a trial after it has its page
+        if (cut) return "error=" + w.error + page;
+        return w.result.status + " " + w.trust().get("why") + " role=" + (tv.roleHolder.equals(tv.stockPkg) ? "stock" : tv.roleHolder) + " owed=" + w.trust().owed() + " starts=" + w.starts + " ended=" + w.ended + page;
+    }
     static boolean oursHolds(World w) { return w.tv.home().startsWith("sa.urtv.home/"); }
 
     /** what Codex's review of the first round asked for: one writer, late words, the rescue killed, a debt that stays, a pick by hand */
     static void more() {
+        line("COVERED " + covered(0, false) + " / " + covered(2, false) + " / " + covered(9, false) + " / " + covered(0, true));
         // an alarm of a trial that passed, and of an older one while a new one lives
         World p = world(Kind.FINE, Cut.NONE, 0); p.run();
         String passed = p.trust().get("id"), before = p.store.get(HomeTrust.FILE); int cmds = p.tv.log.size();
@@ -424,6 +458,9 @@ public final class HomeTrialRun {
         World g = world(Kind.FINE, Cut.NONE, 0); g.tv.refuseSwitch = true;   // a Google TV: Home opens its own home until the add-on's watch is on
         g.run(); g.after();
         line("GOOGLE " + g.result.status + " steps=" + String.join(",", g.steps) + " extras=" + g.tv.installed.contains("sa.urtv.extras") + " told=" + g.wanted + " end=" + g.trust().state);
+        World na = world(Kind.FINE, Cut.NONE, 0); na.tv.refuseSwitch = true; na.tv.refuseBinds = 99;   // R-1000: the same TV, and it never starts the add-on
+        na.run(); na.after();
+        line("NOADDON " + na.result.status + " " + na.result.message.equals(HomeTrial.NO_ADDON) + " " + na.end());
         for (boolean stubborn : new boolean[] {false, true}) {
             SetupEngineRun.FakeTv tv = SetupEngineRun.tv(); tv.roleHolder = tv.stockPkg;
             World mk = new Maker(tv, stubborn); mk.run(); mk.after();
@@ -453,6 +490,13 @@ public final class HomeTrialRun {
         line("NOSTOCK " + ns.result.status + " " + ns.result.message.equals(HomeTrial.NO_STOCK) + " armed=" + ns.armed + " changes=" + ns.tv.count("cmd role add"));
         World keep = world(Kind.FINE, Cut.NONE, 0); keep.tv.props.put("ro.CVT_EN_COMMON_HOME_INTENT", "1"); keep.run();
         line("KEEPS " + keep.result.status + " " + keep.result.message.equals(HomeKeep.LINE) + " armed=" + keep.armed + " changes=" + keep.tv.count("cmd role add"));
+        // R-1034: the TCL Percee OTT box (Android 8.0) is off home-keep.txt: tried like any TV; a remote that dies there on our home, at once, at Home or later: TCL's home by itself
+        StringBuilder pc = new StringBuilder("PERCEE");
+        for (Kind k : new Kind[] {Kind.FINE, Kind.K1_HELPER, Kind.K3_AFTER_HOME, Kind.K5_HANG}) {
+            World p = world(k, Cut.NONE, 0); p.tv.sdk = "26"; p.tv.device = "tcl_eu"; p.tv.buildId = "OTT1.180130.001"; p.run(); p.after();
+            pc.append(' ').append(k).append('=').append(p.result.status).append(',').append(p.armed > 0 ? "tried" : "never").append(',').append(p.end());
+        }
+        line(pc.toString());
         // a failed trial, then a new one that is fine
         World again = world(Kind.FINE, Cut.POWER, 60); again.run(); again.after(); String e1 = again.end();
         World second = new World(Kind.FINE, Cut.NONE, 0, again.tv, again.store); second.boot = again.boot; second.run(); second.after();

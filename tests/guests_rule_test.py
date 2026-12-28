@@ -64,7 +64,7 @@ check("the cards that hold something of the family are hidden", {k for k, d in c
 reads = set(re.findall(r"_Q\.(?:get|has)\('([a-z_0-9]+)'\)", page + read(ROOT / "src/sports.js") + read(ROOT / "src/eid.js")))   # and the scripts that stand beside the page
 sent = set()
 for f in glob.glob(str(SAVER / "*.java")):
-    if not f.endswith(("Arabic.java", "PrayerTimes.java")):   # their own services' addresses, not our page's
+    if not f.endswith(("Arabic.java", "PrayerTimes.java", "Support.java")):   # their own services' addresses, not our page's
         for text in re.findall(r'"([^"\n]*)"', code(f)):
             sent |= set(re.findall(r"(?:^|&)([a-z_0-9]+)=" if f.endswith("/Prefs.java") else r"&([a-z_0-9]+)=", text))
 sent -= {"accent", "layout", "name", "language", "apps", "cards", "settings"}   # a kept look's own text and the filter of a list, never in an address
@@ -96,15 +96,15 @@ pills = set(re.findall(r"\b([a-zA-Z]+)Pill\b(?=[ ,;=])", "\n".join(re.findall(r"
 decided("the buttons of the top row", pills, places, "pill:", 10)
 gone("the buttons", pills, places, "pill:")
 arr = lambda text, name: re.findall(r'"([^"]+)"', text.split(name, 1)[1].split("{", 1)[1].split("}", 1)[0])
-rows = arr(center, "static final String[] ROWS =") + arr(center, "static final String[] TOGGLES =")
-decided("the control centre's rows and toggles", rows, places, "control:", 14)
+rows = sorted(set(re.findall(r'tile\("([a-z]+)"', center)) | set(arr(read(HOME / "ControlShape.java"), "static final String[] BIG =")) | set(arr(read(HOME / "ControlShape.java"), "static final String[] SMALL =")))
+decided("the control centre's things, large and round", rows, places, "control:", 14)
 gone("the control centre", set(rows) | {"settings", "update"}, places, "control:")   # the settings' and the update's own lines at its foot
 asked = arr(schema, "String[] TOOLS =") + arr(schema, "String[] DO_OPS =") + [k for k in ("message", "draw") if f'case "{k}"' in schema]
 decided("what the phone asks of the TV", asked, places, "phone:", 10)
 gone("the phone", set(asked), places, "phone:")
 
 # ---- what comes over a screen by itself: every class with such a name, unless it is one of these
-SHAPES = {"FavBar", "GlassBar", "PillBar", "CalmBar"}   # rows and glass the home draws, not notices
+SHAPES = {"FavBar", "GlassBar", "PillBar", "CalmBar", "LevelBar"}   # rows and glass the home draws, not notices
 SEEN = {"UpdatesBell": "pill:bell", "AdhanNotice": "alarm:tilawah.AdhanReceiver", "ResumeOffer": "row:nowplaying"}
 names = {Path(f).stem for f in glob.glob(str(HOME / "**/*.java"), recursive=True) if re.search(r"(Notice|Overlay|Banner|Nudge|Offer|Notes|Note|Card|Bar|Bell)$", Path(f).stem)}
 decided("what comes by itself", names - SHAPES - set(SEEN), places, "notice:", 12)

@@ -32,7 +32,7 @@ async function boot({ en = false, w = 390, scheme = 'dark', tv = {}, session = t
       else { S.tv.left = b.op === 'more' ? S.tv.left + b.minutes * 60 : (b.minutes || 100) * 60; S.tv.over = false; S.tv.ends = en ? '9:15 PM' : '٩:١٥ م'; S.tv.kids = !!b.kids; }
       return json({ ok: true, result: 'done' });
     }
-    return json({ ok: true, left: S.tv.left, ends: S.tv.ends, kids: S.tv.kids, over: S.tv.over, pin: !!S.tv.pin, off: S.tv.off, day: S.tv.day, begin: S.tv.begin });
+    return json({ ok: true, left: S.tv.left, ends: S.tv.ends, kids: S.tv.kids, over: S.tv.over, pin: !!S.tv.pin, off: S.tv.off, day: S.tv.day, begin: S.tv.begin, turn: S.tv.turn, after: S.tv.after });
   });
   const p = S.p = await ctx.newPage();
   p.on('pageerror', e => S.errors.push(e.message));
@@ -48,7 +48,7 @@ const fits = S => S.p.evaluate(() => document.documentElement.scrollWidth <= inn
 
 for (const en of [false, true]) {
   const l = en ? 'en' : 'ar', S = await boot({ en }), { p } = S;
-  check(`${l}: no time runs: how long, and nothing to stop`, await text(S, 't3') === (en ? 'How long do you watch?' : 'كم تتفرّجون؟') && !(await p.isVisible('#run')) && (await p.$$('#start button')).length === 4);
+  check(`${l}: no time runs: how long, and nothing to stop`, await text(S, 't3') === (en ? 'How long do we watch?' : 'كم نتفرّج؟') && !(await p.isVisible('#run')) && (await p.$$('#start button')).length === 4);
   check(`${l}: no family PIN: the children's switch is not there, and it says where to make one`, !(await p.isVisible('#kids')) && await p.isVisible('#noPin'));
   check(`${l}: it says the TV turns off by itself`, (await text(S, 't2')).includes(en ? 'the TV turns off by itself' : 'ينطفي التلفزيون وحده'));
   check(`${l}: nothing runs off the page, every button is at least 44 px`, await fits(S));
@@ -113,10 +113,26 @@ for (const en of [false, true]) {
   const N = await boot({ session: false });
   check('a phone the TV does not know sees no buttons, only the way to the phone page', !(await N.p.isVisible('#app')) && await N.p.getAttribute('#t10', 'href') === '/');
   await N.ctx.close();
+  // R-851: a phone in its light mode with our page in its dark one: the field's own clock mark is the page's kind, not black on black; and three lengths leave no empty half
+  const L = await boot({ tv: { left: 7200, ends: '9:15 م' } }), kind = p => p.evaluate(() => getComputedStyle(document.getElementById('at')).colorScheme);
+  check('the field of the hour is dark on the dark page, whatever the phone is', await kind(L.p) === 'dark', await kind(L.p));
+  check('and light on the light page', await L.p.evaluate(() => { const r = document.documentElement; r.setAttribute('data-theme', 'light'); const k = getComputedStyle(document.getElementById('at')).colorScheme; r.removeAttribute('data-theme'); return k; }) === 'light');
+  check('the third length fills its line', await L.p.evaluate(() => { const g = document.getElementById('more'), b = [...g.children]; return b.length === 3 && Math.abs(b[2].getBoundingClientRect().width - g.getBoundingClientRect().width) < 1; }));
+  await L.ctx.close();
   const T = await boot({ w: 320, scheme: 'light', tv: { pin: '4821' } });
   check('a narrow, light phone: nothing runs off the page', await fits(T));
   await shot(T, 'phone-watch-ar-light-320');
   await T.ctx.close();
+}
+for (const en of [false, true]) {   // «دور مين؟»
+  const l = en ? 'en' : 'ar', S = await boot({ en, w: 320, tv: { turn: 'سارة', after: 'عبدالرحمن بن خالد' } });
+  check(`${l}: whose turn it is and who is next, in one line that stays on a narrow phone`, await S.p.isVisible('#turn') && (await text(S, 'turn')).includes('سارة') && (await text(S, 'turn')).includes('عبدالرحمن بن خالد') && await fits(S), await text(S, 'turn'));
+  await shot(S, `phone-watch-turn-${l}`);
+  await S.ctx.close();
+  const O = await boot({ en, tv: { turn: '', after: '' } }), X = await boot({ en, tv: { turn: '<img src=x>', after: '$1' } });
+  check(`${l}: nobody takes turns: no line and no empty place`, !(await O.p.isVisible('#turn')) && await text(O, 'turn') === '');
+  check(`${l}: a name is only ever words`, (await text(X, 'turn')).includes('<img src=x>') && (await text(X, 'turn')).includes('$1') && await X.p.evaluate(() => !document.querySelector('#turn img')), await text(X, 'turn'));
+  await O.ctx.close(); await X.ctx.close();
 }
 await browser.close();
 console.log(failed ? `${failed} FAILED` : 'ALL PASS');

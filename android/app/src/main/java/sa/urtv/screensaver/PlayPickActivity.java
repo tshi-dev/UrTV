@@ -24,23 +24,32 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * 4.5 «وش نلعب؟», from its box in the row of games (QuizGamesActivity): how many they are, whether small ones are with them, then one game that suits them (the approved picture
+ * 4.4 «وش نلعب؟», from its box in the row of games (QuizGamesActivity): how many they are, whether small ones are with them, then one game that suits them (the approved picture
  * ideas2/5-play.png). Which game is PlayRule's; what is on the page comes in after it is there (the photo, the people, what is ready to play here).
  */
 public class PlayPickActivity extends Activity {
-    private static final int INK = 0xFFFFFDF6, SOFT = 0xC8FFFDF6, DIM = 0xB8FFFDF6, DARK = 0xFF17150F, PANEL = 0x99121316, BOX = 0xA8181A1F, EDGE = 0x1FFFFFFF;
+    private static final int INK = 0xFFFFFDF6, SOFT = 0xC8FFFDF6, DIM = 0xB8FFFDF6, DARK = 0xFF17150F, PANEL = 0x99121316, BOX = 0xA8181A1F;
     /** the mud towers of Najran (docs/PHOTO-CREDITS.md): their rows' own colours, and the dark over them that the words stand on */
     private static final String PHOTO = "play/najran.jpg";
     private static final int[] COLORS = {0xFF65ABFF, 0xFF6DB2FF, 0xFF79B5F8, 0xFF81A4CF, 0xFF848792, 0xFF7E705F, 0xFF6A5F41, 0xFF5F5B35, 0xFF49701F}, SHADE = {0x8C0A0C14, 0x730A0C14, 0xBF0A0C14};
     /** who stands on the page, by how many they are; with small ones, every second one is small */
     private static final String[] BIG = {"saad", "jaddah", "noura", "khalid", "jad", "haya", "sultan", "shouq"}, LITTLE = {"aboudi", "lama", "aboudi.5", "lama.4"};
-    private static final int GAME = 3, NONE = 4;   // the steps: 1 how many, 2 the small ones, then a game, or none
+    private static final int OFFER = 0, GAME = 3, NONE = 4;   // the steps: the offer (once), 1 how many, 2 the small ones, then a game, or none
 
     private final List<View> boxes = new ArrayList<>(), answers = new ArrayList<>();
     private final Random rnd = new Random();
     private final ExecutorService painter = Executors.newSingleThreadExecutor();
     private FrameLayout root, page, crowd; private float scale; private Typeface display, medium; private GameArt art; private boolean simple, leaving, played, more;
     private PlayRule.Evening evening; private List<String> here; private boolean phonesCan; private int step = 1, people = 4, drawn; private String game;
+
+    /**
+     * The one offer, when they open the games to choose one and have played here before; true when it opened. It counts as asked at once, so it never comes twice. Never beside another
+     * question of the same page, and not to guests (QuizGamesActivity.adAsk asks it last, and only where kids mode and the lock are off).
+     */
+    static boolean askNow(Context c) {
+        if (GamePrefs.playBox(c) || GamePrefs.playAsked(c) || GuestsMask.on(c) || GamePrefs.last(c).isEmpty()) return false;
+        GamePrefs.setPlayAsked(c); c.startActivity(new Intent(c, PlayPickActivity.class).putExtra("offer", true)); return true;
+    }
 
     @Override protected void attachBaseContext(Context base) {
         Context e = S.wrap(base);
@@ -64,6 +73,7 @@ public class PlayPickActivity extends Activity {
         setContentView(root);
         evening = PlayRule.Evening.of(GamePrefs.play(this), System.currentTimeMillis());
         if (evening != null) { people = evening.people; step = GAME; }
+        if (getIntent().getBooleanExtra("offer", false) && b == null) step = OFFER;
         draw();
         painter.execute(() -> {   // away from the keys: files are read
             List<String> ready = here(); boolean net = QuizActivity.lanAddress() != null;
@@ -132,7 +142,11 @@ public class PlayPickActivity extends Activity {
         drawn++; page.removeAllViews(); boxes.clear(); answers.clear();
         TextView title = text(S.t("وش نلعب؟"), 104, INK, display); if (android.os.Build.VERSION.SDK_INT >= 28) title.setAccessibilityHeading(true);
         page.addView(title, at(900, 136, 110, 92));
-        if (step == 1) {
+        if (step == OFFER) {
+            panel(null, S.t("نختار لكم لعبة؟"), S.t("قولوا كم أنتم، ويطلع لكم اللي يناسبكم. تلقونها آخر الألعاب"));
+            row(new String[] {S.t("إيه، خلّوها معنا"), S.t("لا، نختار بأنفسنا")}, 0, i -> { GamePrefs.setPlayBox(this, i == 0); if (i != 0) { finish(); return; } step = evening != null ? GAME : 1; if (step == GAME) offer(false); else draw(); }, null);
+            crowd(4, true);
+        } else if (step == 1) {
             panel(null, S.t("كم أنتم؟"), S.t("عدّوا الكل، الكبار والصغار"));
             String[] n = new String[PlayRule.MANY]; for (int i = 1; i <= n.length; i++) n[i - 1] = i == n.length ? S.t("%s وأكثر", num(i)) : num(i);
             row(n, people - 1, i -> { if (i == 0) answered(1, false); else if (evening != null && evening.people > 1) answered(i + 1, evening.small); else { people = i + 1; step = 2; draw(); } }, i -> crowd(i + 1, false));
@@ -170,7 +184,7 @@ public class PlayPickActivity extends Activity {
     /** the wide glass box in the middle: a small line, the big one, the line under it, and the people at its other end */
     private void panel(String over, String big, String under) {
         FrameLayout f = new FrameLayout(this); f.setLayoutDirection(Dir.layout()); f.setBackground(glass(PANEL, 40)); f.setClipToOutline(true); page.addView(f, at(1700, 480, 110, 290));
-        float w = step == NONE ? 1560 : step == GAME ? 640 : 600;
+        float w = step == NONE ? 1560 : step == GAME || step == OFFER ? 640 : 600;
         LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); l.setGravity(Gravity.CENTER_VERTICAL); l.setLayoutDirection(Dir.layout());
         l.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE); l.setContentDescription((over == null ? "" : over + ": ") + big + ". " + under);
         if (over != null) l.addView(text(over, fit(medium, over, 36, w), SOFT, medium));
@@ -184,6 +198,7 @@ public class PlayPickActivity extends Activity {
     private void crowd(int n, boolean small) {
         crowd.removeAllViews(); int now = drawn;
         if (simple) {
+            if (step == OFFER) return;
             if (step != GAME) { TextView t = text(num(n) + (n == PlayRule.MANY ? "+" : ""), 300, INK, display); t.setTextDirection(View.TEXT_DIRECTION_LTR); crowd.addView(t, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER)); return; }
             ImageView v = picture(); crowd.addView(v, new FrameLayout.LayoutParams(px(720), px(290), Gravity.CENTER)); String id = game; paint(v, () -> art.sign(id, px(720), true), now); return;
         }
@@ -242,5 +257,5 @@ public class PlayPickActivity extends Activity {
         v.setTextDirection(Dir.text()); v.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START); return v;
     }
     private ImageView picture() { ImageView v = new ImageView(this); v.setScaleType(ImageView.ScaleType.FIT_CENTER); return v; }
-    private GradientDrawable glass(int fill, float r) { GradientDrawable g = new GradientDrawable(); g.setColor(fill); g.setCornerRadius(px(r)); if (fill != INK) g.setStroke(Math.max(1, px(1)), EDGE); return g; }
+    private GradientDrawable glass(int fill, float r) { GradientDrawable g = new GradientDrawable(); g.setColor(fill); g.setCornerRadius(px(r)); return g; }
 }

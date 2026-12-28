@@ -2,9 +2,11 @@
    A game: c its colour, prop(what stands on the table, in a box of 240 x 190), people [who, x, y, width, expression] in the big scene. No people in the two Quran games. */
 import { at, cup, dallah, dates, lamp, sadu, stars, tile } from './things.js';
 const t = (s, x, y, z, f = '#fff') => `<text x="${x}" y="${y}" font-size="${z}" fill="${f}">${s}</text>`;
+/** one letter or sign alone in a box: (x, y) is the middle of the box, and the TV puts the middle of its ink there (R-1185) */
+const mid = (s, x, y, z, f = '#fff') => t(s, x, y, z, f).replace('<text', '<text mid="1"');
 const rot = (svg, a, x, y) => `<g transform="rotate(${a} ${x} ${y})">${svg}</g>`;
-const block = (s, x, y, c, a, w = 60, h = 76, z = 46, f = '#16140F') => rot(`<rect x="${x}" y="${y + 5}" width="${w}" height="${h}" rx="14" fill="#0003"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="${c}"/>` + t(s, x + w / 2, y + h / 2 + z * .33, z, f), a, x + w / 2, y + h / 2);
-const hex = (l, x, y, c, f) => `<path d="M${x} ${y - 42} ${x + 36} ${y - 21}V${y + 21}L${x} ${y + 42} ${x - 36} ${y + 21}V${y - 21}Z" fill="${c}"/>` + (l ? t(l, x, y + 14, 42, f) : '');
+const block = (s, x, y, c, a, w = 60, h = 76, z = 46, f = '#16140F') => rot(`<rect x="${x}" y="${y + 5}" width="${w}" height="${h}" rx="14" fill="#0003"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="${c}"/>` + mid(s, x + w / 2, y + h / 2, z, f), a, x + w / 2, y + h / 2);
+const hex = (l, x, y, c, f) => `<path d="M${x} ${y - 42} ${x + 36} ${y - 21}V${y + 21}L${x} ${y + 42} ${x - 36} ${y + 21}V${y - 21}Z" fill="${c}"/>` + (l ? mid(l, x, y, 42, f) : '');
 const bubble = (x, y, w, h, c, left) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="22" fill="${c}"/><path d="M${left ? x + 26 : x + w - 26} ${y + h - 6}V${y + h + 26}L${left ? x + 62 : x + w - 62} ${y + h - 6}Z" fill="${c}"/>`;
 const smile = (x, y, r, m) => at(`<circle cx="50" cy="50" r="48" fill="#FFD15C"/><path d="M84 18C100 44 92 88 50 98C96 100 112 48 84 18Z" fill="#E0A23A"/>` + m, x - r, y - r, r / 50);
 const node = (x, y, c) => `<rect x="${x}" y="${y + 4}" width="58" height="44" rx="12" fill="#0003"/><rect x="${x}" y="${y}" width="58" height="44" rx="12" fill="${c}"/>`;
@@ -14,7 +16,7 @@ const house = (x, y, w, h, c) => `<path d="M${x} ${y + h}V${y}H${x + 12}V${y - 1
 const PROPS = {
   quiz: '<path d="M144 2 56 112H112L90 188 194 74H130Z" fill="#FFD15C" stroke="#17140f" stroke-width="7" stroke-linejoin="round"/>',
   khanat: ['ح', 'ن', 'ج', 'ب', 'ا'].map((l, i) => block(l, 180 - i * 44, 50 + i % 2 * 24, ['#FFD15C', '#7BD88F', '#F2705A', '#5AA9F0', '#FBF8F1'][i], [8, -6, 5, -8, 6][i], 54, 74)).join(''),
-  'missing-word': '<rect x="14" y="26" width="212" height="142" rx="20" fill="#0003"/><rect x="14" y="20" width="212" height="142" rx="20" fill="#FBF8F1"/><path d="M118 56H204M36 56H92M172 92H204M60 128H204" stroke="#16140F" stroke-width="11" stroke-linecap="round" fill="none"/><rect x="36" y="72" width="118" height="40" rx="12" fill="#F2A93B" stroke="#16140F" stroke-width="4" stroke-dasharray="9 7"/>' + t('؟', 95, 106, 38, '#16140F'),
+  'missing-word': '<rect x="14" y="26" width="212" height="142" rx="20" fill="#0003"/><rect x="14" y="20" width="212" height="142" rx="20" fill="#FBF8F1"/><path d="M118 56H204M36 56H92M172 92H204M60 128H204" stroke="#16140F" stroke-width="11" stroke-linecap="round" fill="none"/><rect x="36" y="72" width="118" height="40" rx="12" fill="#F2A93B" stroke="#16140F" stroke-width="4" stroke-dasharray="9 7"/>' + mid('؟', 95, 92, 38, '#16140F'),
   'odd-one': '<path d="M72 190V92C72 26 168 26 168 92V190Z" fill="#17140f"/>' + t('؟', 120, 138, 92),
   charades: '<path d="M48 40Q118 62 188 40Q196 172 118 184Q40 172 48 40Z" fill="#FBF8F1"/><path d="M118 52V184Q196 172 188 40Q152 52 118 52Z" fill="#E9E1CF"/><path d="M70 90Q86 74 102 90M134 90Q150 74 166 90" stroke="#16140F" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M80 118H156Q150 158 118 158T80 118Z" fill="#C8372D"/><path d="M48 46Q18 60 12 96M188 46Q218 60 224 96" stroke="#FFD15C" stroke-width="7" stroke-linecap="round" fill="none"/>',
   'letter-hive': [['ك', 84, 56, '#FBF8F1', '#16140F'], ['م', 160, 56, '#1F7A5C'], ['ن', 46, 122, '#C8372D'], ['ر', 122, 122, '#FBF8F1', '#16140F'], ['س', 198, 122, '#1F7A5C']].map(h => hex(...h)).join(''),
@@ -34,7 +36,6 @@ const PROPS = {
   maths: block('+', 14, 8, '#FFD15C', -7, 92, 80, 70) + block('×', 128, 2, '#7BD88F', 6, 92, 80, 70) + block('÷', 22, 100, '#5AA9F0', 5, 92, 80, 70) + block('−', 132, 98, '#F2705A', -5, 92, 80, 70),
   logic: '<path d="M120 6C76 6 50 38 50 76C50 108 78 118 84 146H156C162 118 190 108 190 76C190 38 164 6 120 6Z" fill="#FFD15C"/><path d="M100 146 92 88 108 98 120 84 132 98 148 88 140 146" stroke="#A66D12" stroke-width="6" fill="none" stroke-linejoin="round"/><path d="M88 146H152V162H88Z" fill="#C9D1DB"/><path d="M94 166H146L136 184H104Z" fill="#7d848f"/><path d="M20 76H34M206 76H220M44 14 54 24M196 14 186 24" stroke="#FFD15C" stroke-width="8" stroke-linecap="round"/><path d="M72 66Q76 36 104 28" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"/>',
   packs: '<rect x="20" y="86" width="100" height="98" rx="10" fill="#E0A23A"/><path d="M20 104H120" stroke="#A66D12" stroke-width="6"/><path d="M62 86H78V184H62Z" fill="#C8372D"/><rect x="128" y="100" width="92" height="84" rx="10" fill="#5AA9F0"/><path d="M168 100H182V184H168Z" fill="#FBF8F1"/><rect x="66" y="10" width="104" height="72" rx="10" fill="#7BD88F"/><path d="M110 10H126V82H110Z" fill="#FBF8F1"/><path d="M118 10Q92-18 86 0T118 10Q144-18 150 0T118 10Z" fill="#FBF8F1"/>',
-  play: block('', 24, 34, '#5AA9F0', -14, 92, 128) + block('', 124, 34, '#E0A23A', 14, 92, 128) + block('؟', 68, 16, '#FBF8F1', 0, 104, 146, 96),
   other: '<path d="M62 56H178C218 56 236 96 230 146C226 180 196 176 180 142H60C44 176 14 180 10 146C4 96 22 56 62 56Z" fill="#FBF8F1"/><path d="M70 78V122M48 100H92" stroke="#16140F" stroke-width="13" stroke-linecap="round"/><circle cx="160" cy="86" r="10" fill="#C8372D"/><circle cx="186" cy="100" r="10" fill="#1F7A5C"/><circle cx="160" cy="116" r="10" fill="#5AA9F0"/><circle cx="136" cy="100" r="10" fill="#F2A93B"/>',
 };
 /* who sits in the big scene: three of the people, and never the same three twice in a row */
@@ -50,16 +51,16 @@ const GAMES = {
   night: ['#26304D', '#101A3A', '#3A3560', P('jad', 'haya', 'khalid', 't')], draw: ['#2F6DB0', '#173A5E', '#3A7AAE', P('joud', 'saad', 'jamal', 'h')],
   'quran-verse': ['#0E5A45', '#08382B', '#14705A', []], reciter: ['#17715A', '#0B3B30', '#1B7F66', []], 'who-said': ['#A8611C', '#5A2A10', '#9A5A1E', P('saqr', 'reem', 'khalid', 't')], maths: ['#B8432E', '#5A1E12', '#A84A2A', P('aboudi', 'lulwa', 'computer', 'h')],
   logic: ['#6A4AA8', '#2A1C50', '#5A48A0', P('saqr', 'sultan', 'noura', 't')], packs: ['#1F7A5C', '#0C3E2E', '#1F6A5C', P('majed', 'jamal', 'lama', 'h')],
-  play: ['#26304D', '#141A30', '#33406A', P('jaddah', 'khalid', 'qattu', 'h')],   // «وش نلعب؟», no game: the box that offers one
   other: ['#26304D', '#141A30', '#33406A', P('qattu', 'turki', 'computer', 'h')],
 };
 const rays = '<g fill="#ffffff1f"><path d="M160 130-40-60H60ZM160 130 120-60H200ZM160 130 260-60H380ZM160 130 380 40V130ZM160 130 380 220 340 340ZM160 130 200 340H110ZM160 130 20 340-60 280ZM160 130-40 180V80Z"/></g>';
 const ghosts = [[30, 70], [270, 70], [310, 139], [110, 1], [190, 1], [110, 208], [190, 208], [350, 70], [30, 208], [270, 208]].map(([x, y]) => hex('', x, y, '#ffffff24')).join('');
 /** the simple look's one flat sign of a game, white and ink, in a box of 200 x 150 (a domino keeps its tile) */
 const R = (x, y, w, h, f, r = 8) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`, W = '#FFFFFF', K = '#16140F', ln = (d, c = W, w = 14) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const slots = (x, step, y, w, h, r) => [0, 1, 2, 3, 4].map(i => R(x + i * step, y, w, h, i === 2 ? '#FFD15C' : W, r)).join('');
 const SIGNS = {
   quiz: '<path d="M114 0 46 86H94L82 150 154 58H104Z" fill="#FFFFFF"/>',
-  khanat: [0, 1, 2, 3, 4].map(i => R(-31 + i * 54, 48, 48, 56, i === 2 ? '#FFD15C' : W, 10)).join(''),
+  khanat: slots(0, 41, 55, 36, 42, 8),
   'missing-word': R(10, 20, 180, 22, W, 11) + R(10, 64, 60, 22, W, 11) + R(82, 56, 108, 38, K, 12) + R(10, 108, 130, 22, W, 11),
   'odd-one': [0, 1, 2, 3, 4, 5].map(i => R(i % 3 * 70, 10 + (i > 2 ? 70 : 0), 60, 60, i === 4 ? K : W, 14)).join(''),
   charades: '<path d="M34 12Q100 32 166 12Q174 132 100 146Q26 132 34 12Z" fill="#FFFFFF"/>' + ln('M58 58Q72 44 86 58M114 58Q128 44 142 58', K, 9) + '<path d="M66 86H134Q128 122 100 122T66 86Z" fill="#16140F"/>',
@@ -80,16 +81,17 @@ const SIGNS = {
   maths: ln('M22 38H78M50 10V66M126 14 174 62M174 14 126 62M22 112H78') + '<circle cx="50" cy="86" r="8" fill="#FFFFFF"/><circle cx="50" cy="138" r="8" fill="#FFFFFF"/>' + ln('M124 112H176', K),
   logic: '<path d="M100 0C62 0 40 26 40 58C40 84 62 92 68 112H132C138 92 160 84 160 58C160 26 138 0 100 0Z" fill="#FFFFFF"/>' + R(72, 118, 56, 14, K, 7) + R(80, 136, 40, 12, K, 6),
   packs: R(20, 66, 76, 80, W, 10) + R(104, 66, 76, 80, W, 10) + R(62, 6, 76, 54, K, 10),
-  play: rot(R(18, 16, 76, 112, '#FFFFFF66', 12), -12, 56, 72) + rot(R(106, 16, 76, 112, '#FFFFFF66', 12), 12, 144, 72) + R(54, 0, 92, 146, W, 14) + t('؟', 100, 104, 84, K),
   other: '<path d="M52 26H148C186 26 200 62 196 106C192 138 164 134 150 104H50C36 134 8 138 4 106C0 62 14 26 52 26Z" fill="#FFFFFF"/>' + ln('M56 50V86M38 68H74', K, 11) + '<circle cx="132" cy="58" r="9" fill="#16140F"/><circle cx="154" cy="78" r="9" fill="#16140F"/>',
 };
+/** a sign that has more room in the page's top than in the 200 of a tile (R-1170: the row cut its first and last box) */
+const WIDE = { khanat: slots(-31, 54, 48, 48, 56, 10) };
 /** the Quran's games: no people and no coffee around the mushaf */
 const QURAN = new Set(['quran-verse', 'reciter']);
 /** a card's ground, in a box of 352 x 314 */
 const ground = { quiz: rays, 'letter-hive': ghosts, 'odd-one': stars(0, 0, 352, 314, 120, .1) + sadu(0, 0, 352, 36), charades: '<path d="M0 0H352V26Q330 60 308 26Q286 60 264 26Q242 60 220 26Q198 60 176 26Q154 60 132 26Q110 60 88 26Q66 60 44 26Q22 60 0 26Z" fill="#6E1812"/><path d="M0 0H46Q50 180 0 314ZM352 0H306Q302 180 352 314Z" fill="#7E2018"/>', night: '<g fill="#fff"><circle cx="40" cy="40" r="3"/><circle cx="96" cy="22" r="2"/><circle cx="292" cy="50" r="3"/><circle cx="318" cy="124" r="2"/><circle cx="24" cy="124" r="2"/></g>' };
 export const games = Object.fromEntries(Object.entries(GAMES).map(([id, [c, top, low, people]]) => [id, {
   c, g: [top, low], people, sign: SIGNS[id],
-  big: id === 'domino' ? tile(6, 4, 54, 90, 120, 1) + tile(4, 4, 300, 30, 120, 0) + tile(4, 1, 426, 90, 120, 1) : at(SIGNS[id], 160, -4, 1.9),
+  big: id === 'domino' ? tile(6, 4, 54, 90, 120, 1) + tile(4, 4, 300, 30, 120, 0) + tile(4, 1, 426, 90, 120, 1) : at(WIDE[id] || SIGNS[id], 160, -4, 1.9),
   card: (ground[id] || stars(0, 0, 352, 314, 110, .13)) + (id === 'domino' ? dallah(26, 64, 92) + tile(6, 5, 158, 40, 70, 0, 12) + tile(2, 2, 244, 74, 62, 0, 24) : id === 'odd-one' ? at(PROPS[id], 162, 52, .78) : at(PROPS[id], 66, 30, .92)),
   faces: id === 'odd-one' ? [['noura', 108, 66, 100, 'n'], ['lama', 24, 84, 96, 'n']] : [],
   back: stars(0, 0, 1728, 440, 150, .06) + sadu(0, 0, 1728, 58) + lamp(60, 70, 64),
@@ -98,7 +100,7 @@ export const games = Object.fromEntries(Object.entries(GAMES).map(([id, [c, top,
     + (QURAN.has(id) ? '' : dallah(84, 262, 100) + cup(620, 316, 60)),
 }]));
 
-const lights = (w, y, s, L) => { const st = w / 4; let o = '', p = `M${L} ${y}`; for (let i = 0; i < 4; i++) { p += `Q${L + st * i + st / 2} ${y + s} ${L + st * (i + 1)} ${y}`; for (let k = 1; k < 6; k++) { const u = k / 6, X = L + st * (i + u), Y = y + 2 * u * (1 - u) * s; o += `<circle cx="${X}" cy="${Y + 12}" r="17" fill="#FFD98A22"/><circle cx="${X}" cy="${Y + 12}" r="11" fill="${['#FFD15C', '#F2705A', '#7BD88F', '#FBF8F1'][(i + k) % 4]}"/>`; } } return `<path d="${p}" fill="none" stroke="#17140f" stroke-width="4"/>${o}`; };
+const lights = (w, y, s, L) => { const st = w / 4; let o = '', p = `M${L} ${y}`; for (let i = 0; i < 4; i++) { p += `Q${L + st * i + st / 2} ${y + s} ${L + st * (i + 1)} ${y}`; for (let k = 1; k < 6; k++) { const u = k / 6, X = L + st * (i + u), Y = y + 2 * u * (1 - u) * s; o += `<circle cx="${X}" cy="${Y + 12}" r="17" fill="#FFD98A22"/><circle cx="${X}" cy="${Y + 12}" r="11" fill="#FFD15C"/>`; } } return `<path d="${p}" fill="none" stroke="#17140f" stroke-width="4"/>${o}`; };
 const table = (y, h) => `<rect x="-60" y="${y - 14}" width="2040" height="${h}" rx="96" fill="#00000030"/><rect x="-60" y="${y}" width="2040" height="${h}" rx="90" fill="url(#wood)"/><rect x="0" y="${y + 92}" width="1920" height="${h}" rx="64" fill="#0A3B2D"/><rect x="0" y="${y + 102}" width="1920" height="${h}" rx="64" fill="url(#felt)"/>` + stars(0, y + 110, 1920, 1080 - y - 110, 190, .06);
 const arch = x => `<g transform="translate(${x} 150)"><path d="M0 380V130Q0 0 130 0T260 130V380Z" fill="#FBE3B8"/><path d="M18 380V134Q18 18 130 18T242 134V380Z" fill="#1B2A55"/><path d="M130 60A46 46 0 1 0 172 126 38 38 0 0 1 130 60Z" fill="#FFE9B8"/><path d="M18 330Q80 280 140 322T242 310V380H18Z" fill="#6B3A3E"/><path d="M130 18V380M18 200H242" stroke="#FBE3B8" stroke-width="10"/></g>`;
 const defs = '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1080"><stop offset="0" stop-color="#101A3A"/><stop offset=".45" stop-color="#2B2E5E"/><stop offset=".78" stop-color="#8A4A5E"/></linearGradient><linearGradient id="wall" x1="0" y1="0" x2="0" y2="486"><stop offset="0" stop-color="#5A2A1E"/><stop offset="1" stop-color="#8A4A2A"/></linearGradient><linearGradient id="room" x1="0" y1="0" x2="0" y2="1080"><stop offset="0" stop-color="#B8432E"/><stop offset="1" stop-color="#8E2A22"/></linearGradient><linearGradient id="wood" x1="0" y1="410" x2="0" y2="1080"><stop offset="0" stop-color="#A8672F"/><stop offset="1" stop-color="#7A431A"/></linearGradient><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1080"><stop offset="0" stop-color="#0D1530"/><stop offset=".6" stop-color="#2C2856"/><stop offset="1" stop-color="#6A3B58"/></linearGradient><linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1080"><stop offset="0" stop-color="#5E9FC4"/><stop offset=".55" stop-color="#F4C98A"/><stop offset="1" stop-color="#E9A45E"/></linearGradient><radialGradient id="felt" cx="960" cy="730" r="980"><stop offset="0" stop-color="#1B8265"/><stop offset=".78" stop-color="#0F5642"/><stop offset="1" stop-color="#0C4C3A"/></radialGradient>';

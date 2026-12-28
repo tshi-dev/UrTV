@@ -33,6 +33,16 @@ recv = (HOME / "SleepReceiver.java").read_text(encoding="utf-8")
 check("4.4 review F6: the alarm's receiver holds goAsync() and finishes it when the thread that asks the add-on ends (on every path)",
       "goAsync()" in recv and "WatchTime.look(c, " in recv and "SleepTimer.fire(app, end)" in watch and "pr.finish()" in recv and "finally {" in timer
       and "if (!later && end != null) end.run();" in timer and timer.count("end.run()") == 2)
+main = (HOME / "MainActivity.java").read_text(encoding="utf-8")
+sheet, words = ((HOME / n).read_text(encoding="utf-8") for n in ("WatchTimeActivity.java", "WatchWords.java"))
+more, pick = sheet[sheet.index("private void more() {"):sheet.index("private void tell() {")], sheet[sheet.index("private void choose() {"):sheet.index("private void today(")]
+check("R-841: the sheet says how long is left while a time runs, with the way to stop it in the same row", "WatchTimeActivity.class" in main
+      and "WatchWords.left(WatchRule.minutes(left))" in sheet and "if (who) who(); else if (running || over) more(); else choose();" in sheet
+      and "أوقف الوقت" in more and "WatchTime.stop(this)" in more and '"باقي %s"' in words)
+check("R-841: each length says at what hour, and only what will happen: off where the TV can be turned off, else the plain hour, and a line says that the sound stops and the screensaver comes",
+      pick.count(".whenFocused(() -> side(ends(") == 2 and "WatchWords.endsAt(WatchWords.clock(wall), WatchTime.turnsOff())" in sheet
+      and "ينطفي التلفزيون الساعة %s" in words and "إلى الساعة %s" in words and "View off = cannot();" in pick
+      and "if (WatchTime.turnsOff()) return null;" in sheet and "إذا خلص الوقت نوقف الصوت وتطلع شاشة التوقف" in sheet and "عشان ينطفي التلفزيون وحده، شغّل إضافات تلفزيونك" in sheet)
 if not shutil.which("javac"):
     print("SKIP sleep window: no javac here")
     sys.exit(1 if failed else 0)

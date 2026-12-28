@@ -31,7 +31,7 @@ check("at boot: the rule first, then our own write where we may, then the home's
       and at.index("reapplyMs") < at.index("canWriteSettings") < at.index("NowPlayingBridge.setIdle("))
 logs = [l for l in at.splitlines() if "Log.i(" in l]
 check("the boot log has fixed words only (no value joined in)", len(logs) == 3 and not any(" + " in l.split("Log.i(")[1] for l in logs), logs)
-st = act.split("private void setIdle(final String minutes) {")[1].split("\n    static final String IDLE_NO_LINK")[0]
+st = act.split("    void setIdle(final String minutes) {")[1].split("\n    static final String IDLE_NO_LINK")[0]
 check("the row keeps the minutes once they were written (both ways)", st.count("IdleKeep.keep(") == 2
       and st.index("putInt") < st.index("IdleKeep.keep(") and 'if ("ok".equals(r)) { IdleKeep.keep(' in st)
 check("SET idle keeps the minutes after the TV took them", recv.index("the TV did not take the change") < recv.index("IdleKeep.keep(c, idle)"))

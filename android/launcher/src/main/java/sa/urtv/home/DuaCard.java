@@ -28,7 +28,6 @@ final class DuaCard {
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(0xB81C1C24);
         bg.setCornerRadius(dp(c, 20));
-        bg.setStroke(dp(c, 1), 0x38FFFFFF);
         view.setBackground(bg);
         view.setElevation(dp(c, 6));
         LinearLayout words = new LinearLayout(c);

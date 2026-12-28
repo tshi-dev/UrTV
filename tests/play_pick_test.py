@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""4.5 «وش نلعب؟»: which game suits the people in the room (PlayRule and the facts in GameRegistry, run as they are), those facts against what each game really does (its rows, its
+"""4.4 «وش نلعب؟»: which game suits the people in the room (PlayRule and the facts in GameRegistry, run as they are), those facts against what each game really does (its rows, its
 numbers at the start), and what is promised about the box and its page: it is the last of the games and never the first thing, it goes away with one row of the settings and leaves
 nothing, no game waits behind it that the row would not open, and nothing about the people is kept but how many they are for one evening.
 Run: python3 tests/play_pick_test.py"""
@@ -75,10 +75,18 @@ check("the minutes are what the game's own numbers at the start come to, to the 
 # ---- the box in the row
 shown = body(hub, "private java.util.List<GameRegistry.Game> shown()")
 check("one box of the row, after every game and before «حزم المحتوى»; the registry of games does not know it", shown.index("GameReleaseStore.games()") < shown.index("GamePrefs.playBox(this)") and 'PLAY = "play"' in hub and 'new Game("play"' not in reg and '"play"' not in reg)
-check("it is never the game played last, so the focus begins on the games as it did", "if (!g.id.equals(PLAY)) GamePrefs.setLast(this, g.id);" in hub and "sel = GameRegistry.firstFocus(shown(), GamePrefs.last(this));" in hub)
+check("it is never the game played last, so the focus begins on the games as it did", "&& !g.id.equals(PLAY)) GamePrefs.setLast(this, g.id);" in hub and "sel = GameRegistry.firstFocus(shown(), GamePrefs.last(this));" in hub)
 check("one row of the settings takes it away and brings it back, it goes with «الألعاب» of «أجزاء UrTV», and is in the backup", 'row("وش نلعب؟"' in src("SettingsActivity.java") and "GamePrefs.setPlayBox(SettingsActivity.this, !playBox)" in src("SettingsActivity.java")
       and '{"وش نلعب؟", GAMES}' in src("Parts.java") and '{"playBox", "games", "playbox", "b"}' in src("GamesCopy.java"))
 check("the answers are in no backup", '"play"' not in src("GamesCopy.java") and 'putString("play", v)' in prefs)
+
+check("off until a yes: nothing stands in the row before it, and a yes or a no is kept", 'getBoolean("playbox", false)' in prefs and "setPlayBox(this, i == 0); if (i != 0) { finish(); return; }" in page)
+offer, ask = body(page, "static boolean askNow(Context c)"), body(hub, "private void adAsk()")
+check("offered once, to a home that has played before, never to guests, and it counts as asked before it is seen", "if (GamePrefs.playBox(c) || GamePrefs.playAsked(c) || GuestsMask.on(c) || GamePrefs.last(c).isEmpty()) return false;" in offer and offer.index("setPlayAsked(c)") < offer.index("startActivity(")
+      and 'putBoolean("playbox", on).putBoolean("playasked", true)' in prefs)
+check("asked last, when they open the games and not on the way back from one, before any key, and not with kids mode or the lock", ask.index("NumbersActivity.askNow") < ask.index("SupportActivity.askNow") < ask.index("PlayPickActivity.askNow") and "a.free && front && drawn > 0 && !keyed && opened && PlayPickActivity.askNow(this)" in ask)
+check("its drawing is the app's own file: nothing of it in the games the phones get", (ROOT / "assets/art/play.json").exists() and "نلعب" not in (ROOT / "games/art/scenes.js").read_text(encoding="utf-8") and 'json("play.json")' in src("GameArt.java"))
+check("no line round a box", "setStroke" not in page)
 
 # ---- the page
 low = code(page)
@@ -87,7 +95,7 @@ check("the page is ours alone, and guests may play", re.search(r'android:name="\
 check("only what the row would open: ready, not held back, and «من القارئ؟» only with its clips here", "g.ready && GameRegistry.minutes(g.id) > 0 && (!GameRegistry.held(g.id) || GameReleaseStore.nativeOn(g.id)) && (!g.id.equals(\"reciter\") || ReciterStore.of(this).pack.complete())" in low)
 check("files and the network are looked at away from the keys", "painter.execute(() -> {" in body(low, "protected void onCreate(") and low.count("here()") == 2 and low.count("lanAddress()") == 1 and "lanAddress" in body(low, "protected void onCreate("))
 check("no network: nobody is offered a game that needs phones", "return phonesCan ? PlayRule.way(last, GamePrefs.chips(this, last)) : PlayRule.REMOTE;" in low)
-check("two questions and no third: how many, and whether small ones are with them", low.count('S.t("كم أنتم؟")') == 1 and low.count('S.t("معكم صغار؟")') == 1 and len(re.findall(r'S\.t\("[^"]*؟"\)', low)) == 3)
+check("two questions and no third: how many, and whether small ones are with them", low.count('S.t("كم أنتم؟")') == 1 and low.count('S.t("معكم صغار؟")') == 1 and len(re.findall(r'S\.t\("[^"]*؟"\)', low)) == 4)
 check("the game opens once, is kept as the one played last, and its answers go with it", "if (leaving || game == null) return;" in low and "GamePrefs.setLast(this, g.id); leaving = played = true;" in low and all(f"putExtra(PlayRule.{k}," in low for k in ("PEOPLE", "LITTLE", "ONE_REMOTE")))
 check("what they answered is not kept in the game: only «ريموت واحد» is, as if it was picked there, and before the rest is put in", (lambda b: b.index("GamePrefs.saveChips") < b.index("PlayRule.suit") and b.count("saveChips") == 1)(body(base, "private void asked(GameChips c)"))
       and 'asked(c); c.first("phones"); phoneRows(c);' in base)
@@ -95,7 +103,7 @@ check("the photo comes in after the page is there, small, and is let go when nob
 check("the focus is asked for again once the page is on the screen", "if (!at.isFocused()) at.post(() -> at.requestFocus());" in low)
 photo = ROOT / "android/app/src/main/assets/play/najran.jpg"
 check("the photo is in the app, light, and has its credit", photo.exists() and photo.stat().st_size < 110_000 and "`play/najran.jpg`" in (ROOT / "docs/PHOTO-CREDITS.md").read_text(encoding="utf-8"))
-cast = re.findall(r'"(\w+)(?:\.[1-6])?"', page[page.index("String[] BIG"):page.index("private static final int GAME")])
+cast = re.findall(r'"(\w+)(?:\.[1-6])?"', page[page.index("String[] BIG"):page.index("private static final int OFFER")])
 check("our own people stand on it, and none in red beside green", set(cast) <= set(re.findall(r'"(\w+)"', src("GamePeople.java"))) and not {"joud", "reem", "majed", "mandoob"} & set(cast), cast)
 check("no quote marks, stiff words or shouting in its words", not re.search(r'S\.[tn]\("[^"]*(«|»|!|جاري|تم )', low))
 print("FAILED" if failed else "OK", failed)

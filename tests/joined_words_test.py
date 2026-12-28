@@ -140,7 +140,7 @@ for m in re.finditer(r"\brow\(", st):
 rows = sorted(set(rows))
 scopes = sorted(set(re.findall(r'"([^"]*[ء-ي][^"]*)"', src["SettingsHub.java"][src["SettingsHub.java"].index("static String scopeWords"):].split("\n    }\n")[0])))
 check(f"the settings' rows were read ({seen} rows, {len(rows)} different Arabic values, {len(scopes)} places)", seen > 100 and len(rows) > 150 and len(scopes) == 2, (seen, len(rows), scopes))
-for v in ("متوقف، أقرب مباريات الأسبوع", "مفعّل لفرقك", "الأيام والدوريات، وفرقك أولاً"):
+for v in ("متوقف، أقرب مباريات الأسبوع", "مفعّل، ملاحظة صغيرة وقت تبدأ مباراة فريقك", "الأيام والدوريات، وفرقك أولاً"):
     check(f"…the reported «{v}» among them", v in rows, "")
 
 RUN = r'''package sa.urtv.screensaver;

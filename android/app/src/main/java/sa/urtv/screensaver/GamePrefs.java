@@ -36,10 +36,12 @@ final class GamePrefs {
     static boolean simple(Context c) { return sp(c).getBoolean("simple", false); }
     static void setSimple(Context c, boolean on) { sp(c).edit().putBoolean("simple", on).apply(); }
 
-    /** 4.5 «وش نلعب؟»: is its box at the end of the row of games (the settings' row of the same name turns it off and on) */
-    static final boolean PLAY_BOX = true;
-    static boolean playBox(Context c) { return sp(c).getBoolean("playbox", PLAY_BOX); }
-    static void setPlayBox(Context c, boolean on) { sp(c).edit().putBoolean("playbox", on).apply(); }
+    /** 4.4 «وش نلعب؟»: is its box at the end of the row of games. Off until they said yes, to the one question (PlayPickActivity.askNow) or in the settings' row of the same name */
+    static boolean playBox(Context c) { return sp(c).getBoolean("playbox", false); }
+    static void setPlayBox(Context c, boolean on) { sp(c).edit().putBoolean("playbox", on).putBoolean("playasked", true).apply(); }   // chosen in the settings: nothing is left to ask
+    /** was it offered: once, whatever they answered */
+    static boolean playAsked(Context c) { return sp(c).getBoolean("playasked", false); }
+    static void setPlayAsked(Context c) { sp(c).edit().putBoolean("playasked", true).apply(); }
     /** the evening's answers and the games it has offered (PlayRule.Evening), "" for none */
     static String play(Context c) { return sp(c).getString("play", ""); }
     static void setPlay(Context c, String v) { sp(c).edit().putString("play", v).apply(); }
@@ -64,6 +66,17 @@ final class GamePrefs {
         String j = GameNames.join(v);
         if (GuestsMask.on(c)) { guestNames.put(kind, j); return; }
         if (j.replace("\n", "").isEmpty()) sp(c).edit().remove("names." + kind).apply(); else sp(c).edit().putString("names." + kind, j).apply();
+    }
+    /** the characters chosen beside those names («saad.3», GamePeople.id), kept and forgotten with them; "" in a slot = the one the list gives */
+    static String[] faces(Context c, String kind) {
+        String[] v = new String[GameNames.SLOTS], s = (GuestsMask.on(c) ? guestNames.containsKey("faces." + kind) ? guestNames.get("faces." + kind) : "" : sp(c).getString("faces." + kind, "")).split(",", -1);
+        for (int i = 0; i < v.length; i++) v[i] = i < s.length && GamePeople.index(s[i]) >= 0 ? s[i] : "";
+        return v;
+    }
+    static void setFaces(Context c, String kind, String[] v) {
+        String j = String.join(",", v);
+        if (GuestsMask.on(c)) { guestNames.put("faces." + kind, j); return; }
+        if (j.replace(",", "").isEmpty()) sp(c).edit().remove("faces." + kind).apply(); else sp(c).edit().putString("faces." + kind, j).apply();
     }
     /** were the names of this kind ever asked for on this TV (the first start asks; after that they are kept and changed with «الأسماء») */
     static boolean namesAsked(Context c, String kind) { return sp(c).getBoolean("names.asked." + kind, false); }

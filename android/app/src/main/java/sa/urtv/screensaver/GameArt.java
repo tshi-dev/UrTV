@@ -32,13 +32,13 @@ final class GameArt {
     static final float BOX_W = 220, BOX_H = 230, BOX_X = -10;
 
     /** one step: a path with its fill and its line, or a word */
-    private static final class Step { Path path; Object fill, line; float w; boolean cap, join; float[] dash; String text; float x, y, size, turn; }
-    private static final class Person { int back; List<int[]> tones = new ArrayList<>(); List<Step> edge = new ArrayList<>(); Map<Character, List<Step>> faces = new HashMap<>(); }
+    private static final class Step { Path path; Object fill, line; float w; boolean cap, join; float[] dash; String text; float x, y, size, turn; boolean mid; }
+    private static final class Person { int back, skin; List<int[]> tones = new ArrayList<>(); List<Step> edge = new ArrayList<>(); Map<Character, List<Step>> faces = new HashMap<>(); }
     private static final class Weave { float size, turn; List<Step> steps; }
     /** a game's card and big scene */
     static final class Game { int colour, top, low; List<Step> card, front, sign, big; List<Object[]> people = new ArrayList<>(), faces = new ArrayList<>(); }
 
-    private static final class Data { final Map<String, Weave> weaves = new HashMap<>(); final List<Person> people = new ArrayList<>(); }
+    private static final class Data { int[] tones = new int[0]; final Map<String, Weave> weaves = new HashMap<>(); final List<Person> people = new ArrayList<>(); }
     private static final class Places { final Map<String, List<Step>> all = new HashMap<>(); final Map<String, Game> games = new HashMap<>(); List<Step> back; }
 
     private final Context ctx; private final Typeface face; private final long room;
@@ -74,13 +74,18 @@ final class GameArt {
         List<Step> r = new ArrayList<>(steps.size());
         for (Step s : steps) {
             Object f = tint(s.fill, own, tone), l = tint(s.line, own, tone); if (f == s.fill && l == s.line) { r.add(s); continue; }
-            Step t = new Step(); t.path = s.path; t.fill = f; t.line = l; t.w = s.w; t.cap = s.cap; t.join = s.join; t.dash = s.dash; t.text = s.text; t.x = s.x; t.y = s.y; t.size = s.size; t.turn = s.turn; r.add(t);
+            Step t = new Step(); t.path = s.path; t.fill = f; t.line = l; t.w = s.w; t.cap = s.cap; t.join = s.join; t.dash = s.dash; t.text = s.text; t.x = s.x; t.y = s.y; t.size = s.size; t.turn = s.turn; t.mid = s.mid; r.add(t);
         }
         return r;
     }
     private static Object tint(Object c, int[] own, int[] tone) { if (c instanceof Integer) for (int i = 0; i < own.length; i++) if (own[i] == (Integer) c) return tone[i]; return c; }
     /** the colour behind a character */
     int back(int who) { Data d = data(); who = GamePeople.who(who); return d == null || who < 0 || who >= d.people.size() ? 0xFF55585E : d.people.get(who).back; }
+
+    /** the character's own skin, 0 for one that has no tones (an animal, the computer) */
+    int skin(int who) { Data d = data(); who = GamePeople.who(who); return d == null || who < 0 || who >= d.people.size() ? 0 : d.people.get(who).skin; }
+    /** the colour of a tone, 1 to GamePeople.TONES */
+    int tone(int i) { Data d = data(); return d == null || i < 1 || i > d.tones.length ? 0xFF55585E : d.tones[i - 1]; }
 
     /** a whole place, its layers one over the other; `flip`: seen from the other side (English); not kept: the screen holds it */
     Bitmap place(int w, int h, boolean flip, boolean solid, String... names) {
@@ -134,13 +139,16 @@ final class GameArt {
         draw(c, g.front, k);
         return keep(key, b);
     }
+    /** the big signs reach from -4 to 300 in their 290: drawn this much smaller they stand whole (R-1207) */
+    static final float BIG = .93f;
     /** the simple look: a game's one flat sign (200 x 150 units), or the big one of the page's top (720 x 290) */
     Bitmap sign(String id, int w, boolean large) {
         String key = (large ? "b" : "g") + id + w; Bitmap b = kept(key);
         if (b != null) return b;
         Game g = game(id); if (g == null) return null;
         float k = w / (large ? 720f : 240f); b = blank(w, Math.round((large ? 290 : 170) * k), true); if (b == null) return null;
-        Canvas c = new Canvas(b); c.scale(k, k); c.translate(large ? 0 : 20, large ? 0 : 8); draw(c, large ? g.big : g.sign, k);
+        Canvas c = new Canvas(b); c.scale(k, k); if (large) { c.translate(25, 7); c.scale(BIG, BIG); } else c.translate(20, 8);
+        draw(c, large ? g.big : g.sign, large ? k * BIG : k);
         return keep(key, b);
     }
     /** nothing is drawn outside the box's round corners (the view cuts them too; this holds where a TV does not) */
@@ -169,7 +177,7 @@ final class GameArt {
         while (bytes > room && kept.size() > 1 && it.hasNext()) { Bitmap old = it.next().getValue(); if (old == b) continue; bytes -= old.getByteCount(); it.remove(); }
         return b;
     }
-    private static Bitmap blank(int w, int h, boolean clear) {
+    static Bitmap blank(int w, int h, boolean clear) {
         try { return Bitmap.createBitmap(Math.max(1, w), Math.max(1, h), clear ? Bitmap.Config.ARGB_8888 : Bitmap.Config.RGB_565); }
         catch (OutOfMemoryError e) { return null; }   // a TV with no room left shows the plain screen, never a crash
     }
@@ -182,7 +190,7 @@ final class GameArt {
         if (s.text != null) {
             paint.setShader(null); paint.setPathEffect(null); paint.setStyle(Paint.Style.FILL); paint.setColor((Integer) s.fill);
             paint.setTypeface(face); paint.setTextSize(s.size); paint.setTextAlign(Paint.Align.CENTER);
-            c.save(); c.rotate(s.turn, s.x, s.y); c.drawText(s.text, s.x, s.y, paint); c.restore();
+            c.save(); c.rotate(s.turn, s.x, s.y); float[] at = s.mid ? InkText.middle(paint, s.text, 0, 0) : new float[2]; c.drawText(s.text, s.x + at[0], s.y + at[1], paint); c.restore();   // a letter in a box: by its ink (R-1185)
             return;
         }
         if (s.fill != null && colour(s.fill, k)) { paint.setPathEffect(null); paint.setStyle(Paint.Style.FILL); c.drawPath(s.path, paint); }
@@ -263,12 +271,13 @@ final class GameArt {
     }
     private Data readPeople() {
         Object o = json("people.json"); if (!(o instanceof Map)) return null;
-        Data d = new Data(); Map<?, ?> all = (Map<?, ?>) o;
+        Data d = new Data(); Map<?, ?> all = (Map<?, ?>) o; List<?> tn = (List<?>) all.get("tones"); d.tones = new int[tn.size()]; for (int i = 0; i < d.tones.length; i++) d.tones[i] = parse((String) tn.get(i));
         for (Map.Entry<?, ?> e : ((Map<?, ?>) all.get("pat")).entrySet()) { Map<?, ?> v = (Map<?, ?>) e.getValue(); Weave w = new Weave(); w.size = num(v.get("size")); w.turn = num(v.get("turn")); w.steps = steps(v.get("o")); d.weaves.put((String) e.getKey(), w); }
         for (Object x : (List<?>) all.get("people")) {
             Map<?, ?> v = (Map<?, ?>) x; Person p = new Person(); p.back = parse((String) v.get("b"));
             for (Object y : (List<?>) v.get("sil")) { Step s = new Step(); s.path = path((String) ((List<?>) y).get(0)); s.w = num(((List<?>) y).get(1)); s.fill = s.line = 0xFFFFFDF7; s.cap = s.join = true; p.edge.add(s); }
             if (v.get("k") instanceof List) for (Object row : (List<?>) v.get("k")) { List<?> l = (List<?>) row; int[] c = new int[l.size()]; for (int i = 0; i < c.length; i++) c[i] = parse((String) l.get(i)); p.tones.add(c); }
+            if (p.tones.size() > 1 && v.get("s") instanceof String) p.skin = parse((String) v.get("s"));
             List<Step> own = steps(v.get("o"));
             for (Map.Entry<?, ?> f : ((Map<?, ?>) v.get("e")).entrySet()) { List<Step> l = new ArrayList<>(); for (Object n : (List<?>) f.getValue()) l.add(own.get(((Number) n).intValue())); p.faces.put(((String) f.getKey()).charAt(0), l); }
             d.people.add(p);
@@ -279,7 +288,8 @@ final class GameArt {
         Object o = json("scenes.json"); if (!(o instanceof Map)) return null;
         Places p = new Places(); Map<?, ?> all = (Map<?, ?>) o; p.back = steps(all.get("back"));
         for (Map.Entry<?, ?> e : ((Map<?, ?>) all.get("places")).entrySet()) p.all.put((String) e.getKey(), steps(e.getValue()));
-        for (Map.Entry<?, ?> e : ((Map<?, ?>) all.get("games")).entrySet()) {
+        Object box = json("play.json");   // «وش نلعب؟», the box that is no game: drawn beside the games' own file, which comes from games/art
+        for (Object o2 : new Object[] {all, box}) if (o2 instanceof Map) for (Map.Entry<?, ?> e : ((Map<?, ?>) ((Map<?, ?>) o2).get("games")).entrySet()) {
             Map<?, ?> v = (Map<?, ?>) e.getValue(); Game g = new Game(); List<?> two = (List<?>) v.get("g");
             g.colour = parse((String) v.get("c")); g.top = parse((String) two.get(0)); g.low = parse((String) two.get(1)); g.card = steps(v.get("card")); g.front = steps(v.get("front")); g.sign = steps(v.get("sign")); g.big = steps(v.get("big"));
             for (Object f : (List<?>) v.get("people")) g.people.add(((List<?>) f).toArray());
@@ -293,7 +303,7 @@ final class GameArt {
         for (Object x : (List<?>) list) {
             Map<?, ?> v = (Map<?, ?>) x; Step s = new Step();
             s.fill = v.get("f") instanceof String ? (Object) parse((String) v.get("f")) : v.get("f");
-            if (v.get("t") != null) { s.text = (String) v.get("t"); s.x = num(v.get("x")); s.y = num(v.get("y")); s.size = num(v.get("z")); s.turn = num(v.get("r")); r.add(s); continue; }
+            if (v.get("t") != null) { s.text = (String) v.get("t"); s.x = num(v.get("x")); s.y = num(v.get("y")); s.size = num(v.get("z")); s.turn = num(v.get("r")); s.mid = v.get("i") != null; r.add(s); continue; }
             s.path = path((String) v.get("d")); s.line = v.get("s") instanceof String ? (Object) parse((String) v.get("s")) : v.get("s");
             s.w = num(v.get("w")); s.cap = v.get("c") != null; s.join = v.get("j") != null; s.dash = v.get("k") == null ? null : floats(v.get("k"));
             r.add(s);

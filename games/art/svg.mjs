@@ -75,7 +75,7 @@ export function colour(c, o = 1) {
   return '#' + h.slice(0, 6).toUpperCase() + (a === 255 ? '' : a.toString(16).padStart(2, '0').toUpperCase());
 }
 
-/** the markup as steps: {d, f?, s?, w?, c?, j?, k?} or {t, x, y, z, f}; a paint is a colour, or {p: pattern, m} or {g: 'l' | 'r', v, s: stops, m} */
+/** the markup as steps: {d, f?, s?, w?, c?, j?, k?} or {t, x, y, z, f, i? (x, y is the middle of its ink)}; a paint is a colour, or {p: pattern, m} or {g: 'l' | 'r', v, s: stops, m} */
 export function steps(svg, base = '') {
   const defs = {}, out = [], stack = [{ m: I, fill: '#000', o: 1, width: 1 }];
   let def = null, text = null;
@@ -105,7 +105,7 @@ export function steps(svg, base = '') {
     else if (tag === 'circle') put(ell(n('cx'), n('cy'), n('r'), n('r')), a, st);
     else if (tag === 'ellipse') put(ell(n('cx'), n('cy'), n('rx'), n('ry')), a, st);
     else if (tag === 'rect') put(box(n('x'), n('y'), n('width'), n('height'), n('rx')), a, st);
-    else if (tag === 'text') { const z = Number(a['font-size']), k = Math.hypot(st.m[0], st.m[1]), t = Math.atan2(st.m[1], st.m[0]) * 180 / Math.PI; const [x, y] = [st.m[0] * n('x') + st.m[2] * n('y') + st.m[4], st.m[1] * n('x') + st.m[3] * n('y') + st.m[5]]; out.push({ t: chars, x: r1(x), y: r1(y), z: r1(z * k), r: r1(t), f: colour(st.fill, st.o) }); }
+    else if (tag === 'text') { const z = Number(a['font-size']), k = Math.hypot(st.m[0], st.m[1]), t = Math.atan2(st.m[1], st.m[0]) * 180 / Math.PI; const [x, y] = [st.m[0] * n('x') + st.m[2] * n('y') + st.m[4], st.m[1] * n('x') + st.m[3] * n('y') + st.m[5]]; out.push({ t: chars, x: r1(x), y: r1(y), z: r1(z * k), r: r1(t), f: colour(st.fill, st.o), ...(a.mid ? { i: 1 } : {}) }); }
     else throw new Error('tag ' + tag);
   }
   if (stack.length !== 1) throw new Error('a <g> is not closed');

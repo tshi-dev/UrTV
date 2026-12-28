@@ -75,8 +75,8 @@ check("ONE BOX: the setup, update, factory, install, add-on and rescue screens a
 check("the box is always as wide as the safe area (Compact.BOX_W_DP) and as low as its words, never taller than the safe area, where they scroll",
       "new FrameLayout.LayoutParams(width(c), -2, Gravity.CENTER)" in box and "Compact.BOX_W_DP * " in box and "page.setPadding(padX, padY, padX, padY);" in box
       and "words.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));" in box and "colLp" not in srcs["SetupActivity"])
-check("the box's title is fixed above the words, which scroll inside it with a scroll bar that stays, and «⌄» while there is more",
-      "title.setTextSize(TypedValue.COMPLEX_UNIT_SP, Compact.TITLE_SP);" in box and "scroll.setScrollbarFadingEnabled(false);" in box and 'more.setText("⌄");' in box
+check("the box's title is fixed above the words, which scroll inside it and fade where they go on, with «⌄» while there is more and no thin bar",
+      "title.setTextSize(TypedValue.COMPLEX_UNIT_SP, Compact.TITLE_SP);" in box and "scroll.setVerticalScrollBarEnabled(false);" in box and "scroll.setVerticalFadingEdgeEnabled(true);" in box and 'more.setText("⌄");' in box
       and "more.setVisibility(canScrollVertically(1) || isFocused() ? View.VISIBLE : View.INVISIBLE)" in box)
 rs = box[box.index("public boolean dispatchKeyEvent(KeyEvent e)"):box.index("View firstButtonInView()")]
 check("READ BEFORE FOCUS: with the words longer than the box, the reading area takes the focus first; DOWN scrolls them; only at their end does DOWN go to the button",
@@ -111,7 +111,7 @@ check("no page or dialog of the home is a narrow column or window (450 to 829 dp
 wide, ask = text(HOME / "Wide.java"), text(HOME / "Ask.java")
 bx, teach, rep, up = (text(HOME / f) for f in ("Box.java", "TeachKeyActivity.java", "ReportActivity.java", "UpdateActivity.java"))
 check("R-689: the report's code stands right under the title, so large letters never cut it; the words under it scroll when they are cut",
-      "page.head.addView(qrBox, 1, qp);" in rep and "v.setFocusable(more); v.setVerticalScrollBarEnabled(more);" in wide)
+      "page.head.addView(qrBox, 1, qp);" in rep and "v.post(() -> v.setFocusable(more));" in wide and "setVerticalScrollBarEnabled(true)" not in wide)
 check("R-689: the box's row gives way first, so a line under it (the taught keys' way out) is always whole; a name alone in its row is as tall as the others",
       "box.addView(row, new LinearLayout.LayoutParams(-1, 0, 1f));" in bx and "View empty = new android.widget.Space(this);" in teach and "LayoutParams(0, 1, 1f)" not in teach)
 check("R-689: after long words DOWN goes to the button the page chose (the safe answer), then to the first beside them",
@@ -119,12 +119,12 @@ check("R-689: after long words DOWN goes to the button the page chose (the safe 
 pin, par, cc, home = (text(HOME / f) for f in ("PinPrompt.java", "ParentalActivity.java", "ControlCenter.java", "MainActivity.java"))
 check("R-690: the focus is never left on words that all show: it goes to the page's button after each layout (the update's page opened with no focus to be seen)",
       "if (!read && (now == scroll || now == null) && scroll.then != null && scroll.then.isShown() && scroll.then.requestFocus()) scroll.setFocusable(false);" in bx)
-check("R-690: whole with large letters: the keypad's «إلغاء», the parental page's two buttons, the control centre's second line under a round toggle",
+check("R-690: whole with large letters: the keypad's «إلغاء», the parental page's two buttons, the control centre's lines (as large as their block lets them be)",
       "new LinearLayout.LayoutParams(-1, dp(a, 48))" not in pin and "cancel.setTextSize(17);" in pin and "LayoutParams(dp(200), dp(44))" not in par and "c.setMinimumHeight(dp(44));" in par
-      and cc.count("toggleHigh(needsOn(it))") == 2 and "getConfiguration().fontScale" in cc)
+      and "fs = Math.max(0.85f, Math.min(1.35f, act.getResources().getConfiguration().fontScale));" in cc and "if (l.getLineCount() <= lines && tall <= h) return at;" in cc and "if (widest > w) continue;" in cc)
 check("R-690: the bar on the home waits while the favourites are arranged (it lay over that mode's own line), and comes back after",
       "if (edit != null) { nudge.setVisibility(View.GONE); return; }" in home and home.index("edit = new FavEdit(row") < home.index("updateHomeNudge(false);   // the bar waits") and "updateHomeNudge(false);   // what the bar had to say comes back" in home)
-check("R-689: the update's page says which version is offered", "UpdateText.offered(newest, S::tv)" in up)
+check("R-689, R-947: the update's page says which parts have an update, and why when the version is the same", "UpdateText.found(apps, S::tv)" in up and "UpdateText.foundWhy(" in up)
 check("the wide page: one box as wide as the safe area, what it is beside its list, and the list scrolls inside",
       "new FrameLayout.LayoutParams(Box.width(a), -2, Gravity.CENTER)" in wide and "panel.addView(words, new LinearLayout.LayoutParams(dp(a, headDp), -2));" in wide and "panel.addView(scroll, p);" in wide)
 for n in ("ParentalActivity", "InputNamesActivity", "DockActivity", "TasksActivity", "TaskReminderActivity", "ReportActivity"):
@@ -151,9 +151,9 @@ check("R-692: an empty line takes no room on the setup's page (it made the page 
       "private void detail(String t) { detail.setText(t); detail.setVisibility(t.isEmpty() ? View.GONE : View.VISIBLE); }" in sa and sa.count("detail.setText(") == 1 and "page.content.addView(detail, right(0));\n        detail.setVisibility(View.GONE);" in sa)
 check("R-692: after the language changes the focus is on its button, and DOWN still leads to the tick box or «ابدأ»",
       "page.focusFirst(agreed ? start : consent);" in sa and "again.requestFocus();" in sa and sa.index("page.focusFirst(agreed ? start : consent);") < sa.index("again.requestFocus();"))
-check("R-692: with large letters: what is said stands over «ابدأ», the tick brings «ابدأ» into view, and a longer column shows its bar and a faded edge",
+check("R-692: with large letters: what is said stands over «ابدأ», the tick brings «ابدأ» into view, and a longer column shows an arrow and a faded edge",
       sa.index("side.addView(note, right(dp(8)));") < sa.index("side.addView(start, right(0));") and "start.requestRectangleOnScreen(" in sa
-      and "s.setScrollbarFadingEnabled(false);" in side and "s.setVerticalFadingEdgeEnabled(true);" in side)
+      and "s.setVerticalScrollBarEnabled(false);" in side and "s.canScrollVertically(1) ? View.VISIBLE : View.INVISIBLE" in side and "s.setVerticalFadingEdgeEnabled(true);" in side)
 check("R-692: a setup that stopped says «press ابدأ again», so its page has «ابدأ», first",
       'if ((full || r.kind() == null) && e.bad) {' in sa and "page.focusFirst(again != null ? again : ok);" in sa)
 rm = text(ROOT / "android/rescue/src/main/AndroidManifest.xml")
@@ -167,7 +167,7 @@ check("R-694: a stopped setup read back from the disk (no kind) has «ابدأ»
       "if ((full || r.kind() == null) && e.bad) {" in sa and sa.count("undo.getText())") == 3 and "زر التراجع" not in sa and "if (!usbShown && e != null && e.text.startsWith(" in sa)
 page_src = text(ROOT / "src/template.html")
 check("R-696: Back and the arrows close the quick view's question with it; the installer names today's button",
-      "if(MP.qv){ MP.qv = null; MP.ask = ''; MP.note = '';" in page_src and "if(/^Arrow/.test(k)) MP.ask = MP.note = '';" in page_src and "«جهّز كل شي»" not in text(ROOT / "optimize/install.sh"))
+      "function mpBack(){" in page_src and page_src.split("function mpBack(){")[1].split("if(MP.qv){ MP.qv = null;")[0].count("MP.ask = MP.note = '';") == 1 and "if(arrow) MP.ask = MP.note = '';" in page_src and "arrow = /^Arrow/.test(k)" in page_src and "«جهّز كل شي»" not in text(ROOT / "optimize/install.sh"))
 check("R-696: the last two tries of the PIN are said as they are said", '"الرمز غلط، باقي محاولة وحدة"' in text(HOME / "Parental.java") and '"الرمز غلط، باقي محاولتين"' in text(HOME / "Parental.java"))
 bx, wd = text(HOME / "Box.java"), text(HOME / "Wide.java")
 check("R-697: while the words have the focus the arrow under them is a solid pill, seen to the end of the words; with nothing to press the words let the focus go",
@@ -182,14 +182,14 @@ rs, au, wd, rp, cc = (text(HOME / f) for f in ("tilawah/RowScreen.java", "tilawa
 APP = ROOT / "android/app/src/main/java/sa/urtv/screensaver"
 sa, lg = text(APP / "SettingsActivity.java"), text(APP / "LeaguesActivity.java")
 check("R-708: the line of an audio page stands beside its title only when it fits there in one line, else under it across the page",
-      "head.setOrientation(beside ? android.widget.LinearLayout.HORIZONTAL : android.widget.LinearLayout.VERTICAL);" in rs and "<= m.widthPixels - sides;" in rs and "tagline.setText(p.tagline());\n        placeLine();" in rs)
+      "head.setOrientation(beside ? android.widget.LinearLayout.HORIZONTAL : android.widget.LinearLayout.VERTICAL);" in rs and "<= m.widthPixels - sides;" in rs and "tagline.setText(LevelBar.drawn(p.tagline()));\n        placeLine();" in rs and "Layout.getDesiredWidth(tagline.getText()" in rs)
 check("R-709: the numbers in the pickers, the leagues' count and the sounds' sizes have the digits the person chose",
       "conv(Prefs.favBarLabel(" in sa and "names[k] = conv(Prefs.glassSizeLabel(" in sa and 'countView.setText(conv(S.t("اخترت %s من %s"' in lg
       and au.count("AudioRules.size(") == 1 and 'return sa.urtv.home.Digits.of(AudioRules.size(bytes).replace(".0 MB", " MB"));' in au)
 pre = sa[sa.index("    private void pickWithPreview("):][:2600]
-check("R-710: with large letters nothing is cut in the middle: the wide page's two columns and the looks beside their preview fade at the edge, the code leaves room for its words, a value of the control centre takes two lines in a taller row",
+check("R-710: with large letters nothing is cut in the middle: the wide page's two columns and the looks beside their preview fade at the edge, the code leaves room for its words, a value of the control centre takes two lines when one of smaller letters is not enough",
       wd.count("soft(words);") == 1 and wd.count("soft(scroll);") == 1 and "s.setVerticalFadingEdgeEnabled(true);" in wd and "lv.setVerticalFadingEdgeEnabled(true);" in pre
-      and "fontScale > 1.15f && code.size <= 125 ? 200 : 260" in rp and "value.setSingleLine(false);" in cc and "value.setMaxLines(2);" in cc and cc.count("rowHigh())") == 2)
-check("R-711: a refused file's words have the chosen digits too, and the control centre's lines that may shrink are looked at in their width",
-      "toast(sa.urtv.home.Digits.of(AudioStore.refusal(this, a.why)" in au and "t.setSingleLine(false); t.setMaxLines(1);" in cc and cc.count("fits(name);") == 2 and cc.count("fits(note);") == 1)
+      and "Report.side(code.size, roomForCode(page))" in rp and "high -= v.getMeasuredHeight();" in rp and "largest(value.getTypeface(), s, size, Math.round((round ? 22 : 20) * fs), valueW, valueH, 1);" in cc and "valueW, valueH, living ? 1 : 2);" in cc)
+check("R-711: a refused file's words have the chosen digits too, and the control centre's lines that may shrink are looked at in their width, word by word",
+      "toast(sa.urtv.home.Digits.of(AudioStore.refusal(this, a.why)" in au and "widest = Math.max(widest, pen.measureText(word));" in cc and "setSingleLine" not in cc)
 sys.exit(1 if failed else 0)

@@ -67,6 +67,8 @@ final class WatchRule {
         long restEnd, restSince;
         /** the TV's zone when it was started, in millis from UTC (another zone set later brings no 04:00 nearer); -1: not known (a line of an older version) */
         long zone = -1;
+        /** that zone's name, so a clock that changes in the night (summer time) still ends it at 04:00 */
+        String zoneId = "";
         /** a children's time was running when the TV lost its power, and how long it was off is not known yet (WatchClock.guess) */
         boolean cut;
         /** a children's time ended because the TV was off too long: the sheet says so until then (our clock); 0: no */
@@ -147,6 +149,7 @@ final class WatchRule {
         s.day = s.overDay = s.cut = false;
         s.restEnd = s.lost = 0;
         s.zone = n.zone.getOffset(n.wall);
+        s.zoneId = n.zone.getID();
     }
 
     /** «زيادة»: more minutes on the running time, or a new kids' time after it was over. Nothing running and nothing over: nothing. */
@@ -244,7 +247,7 @@ final class WatchRule {
         return moved;
     }
 
-    private static TimeZone zone(State s, Now n) { return s.zone == -1 ? n.zone : new java.util.SimpleTimeZone((int) s.zone, "TV"); }
+    private static TimeZone zone(State s, Now n) { return s.zone == -1 ? n.zone : !s.zoneId.isEmpty() ? ZoneFix.zone(s.zoneId) : new java.util.SimpleTimeZone((int) s.zone, "TV"); }
 
     static Do look(State s, Now n) {
         settle(s, n);
@@ -373,7 +376,7 @@ final class WatchRule {
                 + ";end=" + s.end + ";since=" + s.since + ";total=" + s.total + ";until=" + (s.until ? 1 : 0) + ";kids=" + (s.kids ? 1 : 0)
                 + ";from=" + s.from + ";warned=" + s.warned + ";over=" + s.over + ";off=" + s.offUp + ";held=" + s.held
                 + ";day=" + (s.day ? 1 : 0) + ";od=" + (s.overDay ? 1 : 0) + ";re=" + s.restEnd + ";rs=" + s.restSince
-                + ";guess=" + (s.clock.guess ? 1 : 0) + ";z=" + s.zone + ";cut=" + (s.cut ? 1 : 0) + ";lost=" + s.lost
+                + ";guess=" + (s.clock.guess ? 1 : 0) + ";z=" + s.zone + ";zi=" + s.zoneId + ";cut=" + (s.cut ? 1 : 0) + ";lost=" + s.lost
                 + ";m=" + s.lastMinutes + ";a=" + s.lastAt + ";k=" + (s.lastKids ? 1 : 0);
     }
 
@@ -385,6 +388,7 @@ final class WatchRule {
             for (String part : line.split(";")) {
                 int eq = part.indexOf('=');
                 if (eq < 0) continue;
+                if (part.startsWith("zi=")) { s.zoneId = part.substring(3); continue; }
                 long v = Long.parseLong(part.substring(eq + 1));
                 switch (part.substring(0, eq)) {
                     case "at": s.clock.at = v; break;

@@ -141,7 +141,7 @@ for (const en of [false, true]) {
   check('320 px, twelve long names: nothing runs off, the twelfth is the last', await ok(S) && await S.p.locator('#names button').count() === 12 && await S.p.locator('#names button[aria-pressed="true"]').textContent() === 'أبو محمد ٢');
   await shot(S, 'phone-khatma-small-light'); await S.ctx.close();
   S = await boot(tv(FAMILY)); await tile(S, 4).click(); await rest(S);
-  check('nobody chosen yet: the page asks for whom, and nothing is sent', S.posts.length === 0 && await text(S, 'state') === 'تقرأ باسم مين؟'); await S.ctx.close();
+  check('nobody chosen yet: the page asks for whom, and nothing is sent', S.posts.length === 0 && await text(S, 'state') === 'اختر اسمك'); await S.ctx.close();
   S = await boot(tv()); await tile(S, 4).click(); await rest(S);
   check('no names at all: a press is a part read', S.T.parts[3] === 'd0'); await tile(S, 4).click(); await rest(S); check('… and back', S.T.parts[3] === 'f'); await S.ctx.close();
   S = await boot(tv(FAMILY), { session: false, hash: '#' + 'a'.repeat(32) }); await S.p.waitForTimeout(1500);

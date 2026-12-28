@@ -84,6 +84,12 @@ final class GameScene {
         if (move != STILL) sway(v, move, who);
         return f;
     }
+    /** the same inside a card, its middle at `mid` from the card's left edge and its shoulders a little under `foot`, where the card cuts it; it stands still */
+    void manIn(FrameLayout card, int who, char look, float mid, float foot, float w) {
+        if (!on) return;
+        Bitmap b = art.person(who, look, px(w)); if (b == null) return;
+        float k = w / 200; FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px(GameArt.BOX_W * k), px(GameArt.BOX_H * k), Gravity.LEFT | Gravity.TOP); p.leftMargin = px(mid - GameArt.BOX_W * k / 2); p.topMargin = px(foot + 12) - p.height; card.addView(picture(b), p);
+    }
     /** a cushion c0 to c3 or the empty seat, `uw` x `uh` units */
     View piece(String name, float uw, float uh, float x, float y, float w) {
         if (!on) return null;
@@ -110,6 +116,10 @@ final class GameScene {
         if (resting) { end.run(); return; }
         a.addListener(new android.animation.AnimatorListenerAdapter() { @Override public void onAnimationEnd(android.animation.Animator x) { running.remove(a); end.run(); } });
         running.add(a); a.start();
+    }
+    /** what sways in `group` stops: it leaves the screen while the rest stays */
+    void still(android.view.ViewGroup group) {
+        for (ValueAnimator a : new ArrayList<>(running)) { Object v = a instanceof ObjectAnimator ? ((ObjectAnimator) a).getTarget() : null; if (v instanceof View && ((View) v).getParent() == group) { running.remove(a); a.cancel(); } }
     }
     /** nothing moves any more: the screen is about to be drawn again, or left the front */
     void stop() { List<ValueAnimator> was = new ArrayList<>(running); running.clear(); for (ValueAnimator a : was) a.cancel(); }

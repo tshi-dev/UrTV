@@ -17,7 +17,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 final class Counts {
     private Counts() { }
 
-    static final String HOST = "https://c.zadhm.com";
+    static final String HOST = "https://c.urtv.tv";
     private static final String ON = "on", BAG = "bag", DAY = "day", TRY = "try", ZADHM_SHOWN = "zshown", ZADHM_OPEN = "zopen", ZADHM_NEW = "zfrom";
     private static final Object LOCK = new Object(), HOME = new Object();
     private static final AtomicBoolean BUSY = new AtomicBoolean();

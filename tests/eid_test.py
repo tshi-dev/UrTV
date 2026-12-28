@@ -41,6 +41,9 @@ eid_js = read(ROOT / "src/eid.js")
 main, state, home, screen, photos, mask = code(HOME / "MainActivity.java"), java["Eid.java"], java["EidHome.java"], java["EidScreen.java"], java["EidPhotos.java"], java["EidMask.java"]
 check("all of it is found", len(files) >= 10, [p.name for p in files])
 
+# ---- off until the person turns it on (the owner, 28 Dec 2026: no new thing by itself)
+check("off by itself, on the home and on the page", "getBoolean(ON, false)" in state and "_Q.get('eid') === '1'" in eid_js and "_Q.get('eid') !== '1') return;" in page[page.index("function eidTick()"):][:200])
+
 # ---- nothing of the network, no log, no setting of the person's
 net = re.findall(r"HttpURL\w*|new URL\(|https?://|Socket|DownloadManager|WebView|Log\.\w\(|printStackTrace|System\.(?:out|err)", every)
 check("the home's side asks nothing of the network and writes no log", not net, net)
@@ -58,9 +61,9 @@ provider = code(SAVER / "ConfigProvider.java")
 take = provider[provider.index('"eid_mask".equals(method)'):][:420]
 check("only the home may tell it", "checkCallingPermission" in take and "READ_CONFIG" in take and "SecurityException" in take and take.index("SecurityException") < take.index("EidMask.keep"), take)
 parts = dict(re.findall(r'(OFF|SAID) = "([^"]+)"', mask))
-shape = re.compile("|".join(["", "eid=0", parts["OFF"], parts["SAID"], parts["OFF"] + "&" + parts["SAID"]]).replace("\\\\", "\\"))
-good, bad = ["", "eid=0", "eidoff=1448-10", "eidsaid=2027-03-10", "eidoff=1448-12&eidsaid=2027-03-10"], ["eid=1", "eidoff=1448-11", "eidsaid=2027-3-1", "eidoff=1448-10&eid=0", "x", "eidsaid=2027-03-10&city=x", "eidoff=1448-10#", " eid=0", "eidsaid=2027-03-10\n"]
-check("it is three words in one shape, whole", 'matches("|eid=0|" + OFF + "|" + SAID + "|" + OFF + "&" + SAID)' in mask and all(shape.fullmatch(x) for x in good) and not any(shape.fullmatch(x) for x in bad), [x for x in bad if shape.fullmatch(x)] + [x for x in good if not shape.fullmatch(x)])
+shape = re.compile("|".join(["", "eid=1(&" + parts["OFF"] + ")?(&" + parts["SAID"] + ")?"]).replace("\\\\", "\\"))
+good, bad = ["", "eid=1", "eid=1&eidoff=1448-10", "eid=1&eidsaid=2027-03-10", "eid=1&eidoff=1448-12&eidsaid=2027-03-10"], ["eid=0", "eid=2", "eidoff=1448-10", "eid=1&eidoff=1448-11", "eid=1&eidsaid=2027-3-1", "eidoff=1448-10&eid=1", "x", "eid=1&eidsaid=2027-03-10&city=x", "eid=1&eidoff=1448-10#", " eid=1", "eid=1&eidsaid=2027-03-10\n"]
+check("it is three words in one shape, whole", 'matches("|eid=1(&" + OFF + ")?(&" + SAID + ")?")' in mask and all(shape.fullmatch(x) for x in good) and not any(shape.fullmatch(x) for x in bad), [x for x in bad if shape.fullmatch(x)] + [x for x in good if not shape.fullmatch(x)])
 check("nothing else is kept", "if (!valid(words)" in body(mask, "static synchronized void keep"))
 check("the settings never wait for the home", "query(" not in body(mask, "static String fragment").replace("ask(app)", "") and "new Thread" in body(mask, "static String fragment"))
 bridge = body(code(SAVER / "NowPlayingBridge.java"), "public String eidName()")
@@ -118,10 +121,10 @@ if shutil.which("javac"):
             files[-1].write_text(text, encoding="utf-8")
         subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(SAVER / "EidMask.java"), str(SAVER / "GuestsMask.java"), *map(str, files)], check=True)
         got = dict(l.split("\t") for l in subprocess.run(["java", "-cp", tmp, "sa.urtv.screensaver.EidMaskRun"], capture_output=True, encoding="utf-8", check=True, timeout=120).stdout.splitlines())
-    said = "&eidoff=1448-10&eidsaid=2027-03-10"
-    check("the family's answer is kept as the home says it, and followed when it changes", got["said"] == said and got["changed"] == "&eid=0", got)
-    check("a home that is being updated or cannot answer now: the last answer stays, the greeting does not come back", got["away"] == said and got["fails"] == said and got["away2"] == "&eid=0", got)
-    check("an older home, or none on this TV: there is no such answer, the page follows the calendar", got["older"] == "" and got["gone"] == "", got)
+    said = "&eid=1&eidoff=1448-10&eidsaid=2027-03-10"
+    check("the family's answer is kept as the home says it, and followed when it changes", got["said"] == said and got["changed"] == "&eid=1", got)
+    check("a home that is being updated or cannot answer now: the last answer stays, the greeting does not come back", got["away"] == said and got["fails"] == said and got["away2"] == "&eid=1", got)
+    check("an older home, or none on this TV: there is no such answer, and no greeting; turned off, it is off here too", got["older"] == "" and got["gone"] == "" and got["off"] == "", got)
     check("the guests' switch keeps to the same rule", got["guests"] == "truetruefalse", got)
 else:
     print("SKIP the screensaver's copy of the words: no javac here")

@@ -103,8 +103,8 @@ check("the phone: the join page offers ع / EN (reloads with ?l=), answers carry
 check("server: a locked address gets a page or a 429 JSON, the body is read first, a busy or flooding connection is told 429, never cut silently",
       "LOCKED_PAGE" in srv and "reply(c, 429," in srv and "private static void drain(" in srv and "busy(s)" in srv)
 # ---- step 52
-check("drawing: the answer letters are drawn on the glyph's ink bounds (InkLetter: getTextBounds, baseline = box/2 - (top+bottom)/2), not centred by the font's line box",
-      "static final class InkLetter extends View" in act and "static float baseline(float boxH, int inkTop, int inkBottom) { return boxH / 2f - (inkTop + inkBottom) / 2f; }" in act
+check("drawing: the answer letters are drawn on the glyph's ink bounds (InkLetter: InkText.middle, measured in tests/letters_test.py), not centred by the font's line box",
+      "static final class InkLetter extends View" in act and "float[] at = InkText.middle(p, t, getWidth(), getHeight()); cv.drawText(t, at[0], at[1], p);" in act
       and "new QuizActivity.InkLetter(this, tab," in kit and "choice(letter(i)," in act)
 check("end: «ما فاز أحد هالمرة» when the best has 0, a tie for first is said; «الكل جاوب» when the question ended early; places are the shared ones (p.rank)",
       '!won ? n > 1 ? S.t("ما فاز أحد هالمرة")' in act and 'S.t("تعادل في المركز الأول")' in act and 'room.endedEarly ? S.t("الكل جاوب")' in act and "rank[i] = p.rank;" in act and "num(p.rank)" in act)
@@ -124,6 +124,9 @@ check("the bank: the downloaded copy is used only when it is at least as new as 
       'sp(c).getLong("rev", 0) >= BUNDLED_REV' in bk and bk.index('asset(c, "quiz/bank.json")') < bk.index('asset(c, "quiz/starter.json")') and "Net." not in bk[bk.index("static List<QuizPick.Item> load"):bk.index("private static List<QuizPick.Item> asset")])
 check("the bank: the background check asks for rev.txt first, at most once a day, never while a round is on, at the lowest priority, and downloads only a newer build",
       "CHECK_MS = 24L * 3600 * 1000" in bk and "long remote = fetchRev();" in bk and "if (remote > have)" in bk and "if (playing) return;" in bk and "Thread.MIN_PRIORITY" in bk)
+import re as _re2
+check("R-1201: the bundled bank counts as newer than the published build 2026122711, which holds the questions from before their check: no TV swaps the corrected questions for the old ones",
+      int(_re2.search(r"BUNDLED_REV = (\d+)L", bk).group(1)) > 2026122711)
 check("the quiz marks a round as on and the workflow publishes rev.txt after the verify",
       "QuizBank.playing = true;" in act and "QuizBank.playing = false;" in act and wf.index("--verify out out/quiz/quiz.json") < wf.index("out/quiz/rev.txt"))
 import json as _j2
