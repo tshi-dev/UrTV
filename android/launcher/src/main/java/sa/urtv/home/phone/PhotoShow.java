@@ -110,6 +110,12 @@ public final class PhotoShow {
 
     synchronized void kept(int n) { if (s != null && n >= 0 && n < s.got) kept[n] = true; }
 
+    /** is one of them in the album now? The phone's last page then does not say that none is left */
+    synchronized boolean anyKept() {
+        for (int i = 0; s != null && i < s.got; i++) if (kept[i]) return true;
+        return false;
+    }
+
     /** a press on the remote or the phone: next, prev, go with a number, or play and pause */
     public void go(String op, int n, long now) {
         synchronized (this) {

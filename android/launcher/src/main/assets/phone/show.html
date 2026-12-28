@@ -95,7 +95,8 @@ a{color:var(--text)}
   };
   var $ = function (id) { return document.getElementById(id); }, MAX = 1920, LIMIT = 900000, MOST = 50;
   if (EN) { ['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8', 't9', 't10', 't11', 'yes', 'no', 'next', 'auto', 'keep', 'end', 'again'].forEach(function (k) { $(k).textContent = W[k]; }); document.title = W.t1; }
-  var sess = null, poll = null, page = '', photos = [], at = -1, run = 0, album = true, asking = false, plays = false;   // run: another number for every show, so what is still on its way for an old one does nothing
+  var sess = null, poll = null, page = '', photos = [], at = -1, run = 0, album = true, asking = false, plays = false, stays = false;   // stays: one of them went into the album, so the end does not say that none is left
+    // run: another number for every show, so what is still on its way for an old one does nothing
   try { sess = sessionStorage.getItem('urtv'); $('name').value = localStorage.getItem('urtvShowName') || ''; } catch (e) { }
   function num(n) { return EN ? String(n) : String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
   function put(t, n, all) { return t.replace('{n}', num(n)).replace('{all}', num(all)); }
@@ -222,13 +223,13 @@ a{color:var(--text)}
     say('');
   }
   function moving(on) { plays = on; $('auto').textContent = on ? W.stay : W.auto; }
-  function bye() { run++; photos = []; at = -1; $('strip').textContent = $('grid').textContent = ''; go('bye'); }
+  function bye() { $('t9').classList.toggle('hidden', stays); stays = false; run++; photos = []; at = -1; $('strip').textContent = $('grid').textContent = ''; go('bye'); }
   function op(o, n) {
     return call('/api/show_op', n === undefined ? { op: o } : { op: o, n: n }).then(function (j) {
       if (!sess) return;
       if (j.error === 'show_gone') { bye(); return; }
       if (!j.ok) { why(j); return; }
-      if (o === 'end') bye(); else if (o === 'keep') say(W.kept); else look();
+      if (o === 'end') bye(); else if (o === 'keep') { stays = true; say(W.kept); } else look();
     });
   }
   $('next').onclick = function () { op('next'); };
@@ -246,7 +247,7 @@ a{color:var(--text)}
       asking = false;
       if (!sess || page !== was) return;
       if (!j.ok) { if (page !== 'live') { go('pick'); why(j); } return; }
-      album = !!j.keep;
+      album = !!j.keep; if (j.on) stays = !!j.kept;
       if (page === 'live') { if (!j.on) bye(); else { stand(j.at); moving(!!j.auto); } return; }
       if (j.on && page !== 'ask') { back(j); return; }
       if (!page) go('pick');

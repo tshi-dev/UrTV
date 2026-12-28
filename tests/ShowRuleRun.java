@@ -98,7 +98,7 @@ public final class ShowRuleRun {
         check("another phone is refused while it is on", tv.put(cache, "q", false, 0, 1, "", "", p[0], t).equals("show_busy") && tv.mine("p"), "");
         check("the day each was taken is its own, for the album", tv.day(0).equals("2026-12-24") && tv.day(1).isEmpty() && tv.day(9).isEmpty(), "");
         check("«خلّها عندنا» once for each photo", tv.keeps(0) && !tv.keeps(7), ""); tv.kept(0);
-        check("and the second press has nothing left to do", !tv.keeps(0) && tv.keeps(1), "");
+        check("and the second press has nothing left to do", !tv.keeps(0) && tv.keeps(1) && tv.anyKept(), "");
         tv.go("next", -1, t + 9 * MIN);
         check("a press on the remote or the phone goes on, and the ten minutes begin again", tv.at() == 1 && !tv.idle(t + 18 * MIN) && tv.idle(t + 19 * MIN), tv.at());
         // «تمشي وحدها»
@@ -118,7 +118,7 @@ public final class ShowRuleRun {
         check("R-859: the end, and nothing is left: no show, no photo, no name, no file", !tv.on() && !tv.mine("p") && tv.read(0) == null && tv.name().isEmpty() && tv.day(0).isEmpty() && cache.list().length == 0 && tv.idle(t), "");
         check("a photo that comes after the end does not bring it back", tv.put(cache, "p", false, 1, 3, "", "", p[1], t).equals("show_gone") && !tv.on(), "");
         tv.go("next", -1, t); tv.end(); tv.used(t);
-        check("presses after the end do nothing", !tv.on() && tv.count(t) == 0, "");
+        check("presses after the end do nothing", !tv.on() && !tv.anyKept() && tv.count(t) == 0, "");
         check("a storage that cannot be written to: a kind no, and nothing half open", tv.put(new File(cache, "none"), "p", false, 0, 1, "", "", p[1], t).equals("show_full") && !tv.on(), "");
         boolean many = true;
         for (int i = 0; i < ShowRule.MAX; i++) many &= !tv.put(cache, "p", false, i, ShowRule.MAX, "", "", jpeg(640, 480, 2_000 + i, i), t).startsWith("show_");
