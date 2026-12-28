@@ -38,7 +38,7 @@ check("R-884 one gate: the quiet hours or the house asleep", "boolean quietNow(C
 for f in ("DuaReceiver", "IqamaReceiver", "Whistle"):
     check(f"R-884 {f} asks the gate", "quietNow(" in read(T / f"{f}.java"))
 check("R-884 the kick-off's whistle too", "Whistle.quietNow(app)" in read(HOME / "KickoffReceiver.java"))
-check("R-884 the soft chimes, on the home and on the screensaver", "!Asleep.on(c)) chime();" in read(HOME / "ReminderCard.java") and "if (Asleep.on(app)) return;" in read(APP / "NowPlayingBridge.java").split("void reminderChime()")[1][:80])
+check("R-884 the soft chimes, on the home and on the screensaver", "!Asleep.on(c)) chime();" in read(HOME / "ReminderCard.java") and "if (Asleep.sure(app)) return;" in read(APP / "NowPlayingBridge.java").split("void reminderChime()")[1][:80])
 check("R-884 the games are told that something plays, so they are silent", "MusicService.carryOurPlaying() || sa.urtv.home.AsleepNow.on(getContext())" in provider and "Ads.playbackChanged(c)" in read(HOME / "Asleep.java"))
 check("R-884 the verse of «من القارئ؟» waits", "if (!live && !asleep && (held" in read(APP / "ReciterVoice.java") and "voice.asleep()" in read(APP / "QuranReciterActivity.java"))
 SOUNDS = {"ReminderCard.java", "DuaSound.java", "CannonSound.java", "Playback.java", "AudioActivity.java", "ReciterVoice.java", "GameSounds.java", "QuizSound.java", "NowPlayingBridge.java"}
@@ -52,9 +52,11 @@ check("R-885 no cannon while the house sleeps, unless the adhan is as always", "
 page = read(HOME / "AsleepActivity.java")
 q = page[page.index("private void question("):page.index("private void done(")]
 check("R-885 seen is answered: kept as it is before the box is drawn, and the focus starts there", q.index("Asleep.asked(this, AsleepRule.ASIS)") < q.index("new Ask(") and "AsleepRule.CARD, AsleepRule.ASIS}" in q and "ask.safe()" in q)
-check("R-885 asked once, never of guests, children or behind the PIN", "heard && !Asleep.asked(this) && mayAsk()" in page and "!Guests.on(this) && !Parental.state(this).kids && !Parental.needsPin(this, ParentalPolicy.LISTEN)" in page)
+check("R-885 asked once, never of guests, children or behind the PIN", "heard && !Asleep.asked(this) && mayAsk()" in page and "AsleepNow.family(this) && !Parental.needsPin(this, ParentalPolicy.LISTEN)" in page)
 check("R-885 soft: the opening alone, never above their own level", "int length = soft ? AdhanVoices.TAKBIR" in music and "if (soft) want = sa.urtv.home.AsleepNow.softStep(want, savedVolume, max);" in music)
-check("R-885 turning it on never stops an adhan", "if (MusicService.adhanLive() && MusicService.duaName() == null) MusicService.stayQuiet(); else MusicService.stopIfPlaying(c);" in read(T / "AsleepAdhan.java"))
+check("R-885 turning it on never stops an adhan", "case ACTION_HUSH: if (source == Prefs.SOURCE_ADHAN && adhanLive && duaNow == null) staysQuiet = true; else stopPlayback(); break;" in music and "MusicService.hush(c);" in read(T / "AsleepAdhan.java"))
+check("R-884 a station that waits for another sound to end does not come back into the quiet", "if (playing || buffering || waitingFocus) start(c, intent(c, ACTION_HUSH));" in music)
+check("R-885 the row is the family's: not for guests, not for children", "if (sa.urtv.home.AsleepNow.family(MainActivity.this)) rows.add(new Row(false, KIND_ASLEEP" in read(T / "MainActivity.java") and "return !Guests.on(c) && !Parental.state(c).kids;" in read(HOME / "AsleepNow.java"))
 check("R-885 a TV with a fixed volume is promised short, not quiet", "isVolumeFixed()" in read(HOME / "AsleepWords.java") and 'fixed(c) ? S.t("قصير")' in read(HOME / "AsleepWords.java"))
 check("R-885 the choice is a row of the adhan's settings", "KIND_ASLEEP" in read(T / "MainActivity.java") and "AsleepNow.nextAdhan(this)" in read(T / "MainActivity.java"))
 
@@ -63,6 +65,7 @@ store = read(HOME / "Asleep.java")
 check("R-886 no alarm, no service, no wake: nothing to be left behind", not re.search(r"AlarmManager|startService|WakeLock|JobScheduler", store + page + read(HOME / "AsleepVeil.java")))
 check("R-886 off removes its line", "if (kept == null) e.remove(LINE);" in store)
 check("R-886 nobody's settings are written", set(re.findall(r'getSharedPreferences\(([^,]+),', store + page)) == {"PREFS"})
+check("R-886 over is over: its line goes with it", "if (l <= 0) { kept = null; prefs(c).edit().remove(LINE).apply(); }" in store)
 
 # R-887: the veil
 veil = read(HOME / "AsleepVeil.java")
@@ -96,6 +99,8 @@ check("R-888 no thin line round a box", "small, 44, 28, FILL, 0)" in page)
 mask = read(APP / "Asleep.java")
 check("R-889 only the home may say it", "asleep_mask" in read(APP / "ConfigProvider.java") and 'READ_CONFIG' in read(APP / "ConfigProvider.java").split('"asleep_mask".equals(method)')[1][:300])
 check("R-889 after a power cut the copy is not believed until the home says it", "prefs(c).getInt(BOOT, -1) == boot(c) && boot(c) != 0" in mask)
+check("R-889 before the first sound the home is asked and waited for, on a thread", "Asleep.sure(app); h.post(" in read(APP / "ReciterVoice.java") and "asked = heard;" in mask)
+check("R-889 a first word of the home after a start is compared with what is kept", re.search(r"heard = true;\s+read\(c\);\s+if \(to < 0", mask) is not None)
 check("R-889 it is over by itself and never longer than a night", "l <= 0 || l > MOST + AGAIN ? 0 : l" in mask)
 check("the control centre has it last, so no block moved", re.search(r'"apps", "asleep"\};', read(HOME / "ControlShape.java")) is not None and 'tile("asleep"' in read(HOME / "ControlCenter.java"))
 sys.exit(1 if failed else 0)

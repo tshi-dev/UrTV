@@ -20,6 +20,9 @@ public final class AsleepNow {
 
     public static int softStep(int ownStep, int tv, int max) { return AsleepRule.softStep(ownStep, tv, max); }
 
+    /** the adhan's choice is the family's: no guest sees it, and no child */
+    public static boolean family(Context c) { return !Guests.on(c) && !Parental.state(c).kids; }
+
     /** «الأذان والبيت نايم»: the choice as the adhan's settings show it, and the next one */
     public static String adhanWord(Context c) { return AsleepWords.row(c, Asleep.adhanMode(c)); }
     public static void nextAdhan(Context c) { Asleep.asked(c, (Asleep.adhanMode(c) + 1) % AsleepRule.WORDS.length); }

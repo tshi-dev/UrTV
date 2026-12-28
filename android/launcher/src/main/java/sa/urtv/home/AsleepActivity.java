@@ -130,7 +130,7 @@ public class AsleepActivity extends MiniPage {
     }
 
     /** the adhan is the family's: never a guest's question, nor one of a child's TV or of a TV whose adhan is behind the PIN (it stays as it is, and may be asked another day) */
-    private boolean mayAsk() { return !Guests.on(this) && !Parental.state(this).kids && !Parental.needsPin(this, ParentalPolicy.LISTEN); }
+    private boolean mayAsk() { return AsleepNow.family(this) && !Parental.needsPin(this, ParentalPolicy.LISTEN); }
 
     private void question(final boolean toFajr) {
         Asleep.asked(this, AsleepRule.ASIS);   // seen is answered: Back, Home or a power cut now leave it as it is

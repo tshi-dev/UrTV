@@ -365,7 +365,7 @@ final class ControlCenter {
         page.setClipChildren(false);
         if (android.os.Build.VERSION.SDK_INT >= 28) page.setAccessibilityPaneTitle(S.tv(ControlText.NAME));   // a screen reader says that the page opened
         root.addView(page, new FrameLayout.LayoutParams(-1, -1));
-        if (Asleep.dark(act) > 0) { AsleepVeil veil = new AsleepVeil(act); veil.setAlpha(AsleepVeil.share(Asleep.dark(act))); root.addView(veil, new FrameLayout.LayoutParams(-1, -1)); }   // its own window: as dark as the home under it
+        AsleepVeil.window(root, true);   // its own window: as dark as the home under it
 
         // The popup's own decor view takes Back before any view of ours does (it starts tracking on the press and dismisses on the release), so a key listener on a cell
         // never sees it: dismiss() is overridden, and Back ends what is open here first (a menu, a move, the second page); every other close is a real one (closeNow)
@@ -376,6 +376,7 @@ final class ControlCenter {
             }
         };
         pw.setOnDismissListener(() -> {
+            AsleepVeil.window(root, false);
             if (speed != null) speed.cancel();   // nothing keeps running behind a closed page
             speed = null;
             ui.removeCallbacksAndMessages(null);
@@ -405,6 +406,7 @@ final class ControlCenter {
         try {
             pw.showAtLocation(anchor.getRootView(), Gravity.NO_GRAVITY, 0, 0);   // the whole screen, from its corner
         } catch (android.view.WindowManager.BadTokenException | IllegalStateException e) {   // #67: the window went between the check and the show
+            AsleepVeil.window(root, false);
             pw = null;
             worker.shutdown();
             worker = null;

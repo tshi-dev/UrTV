@@ -30,7 +30,10 @@ final class Asleep {
     /** how long the house still sleeps, in ms; 0: it does not */
     static synchronized long left(Context c) {
         if (!read) { kept = AsleepRule.parse(prefs(c).getString(LINE, "")); read = true; }
-        return kept == null ? 0 : AsleepRule.left(kept, System.currentTimeMillis(), SystemClock.elapsedRealtime(), boot(c));
+        if (kept == null) return 0;
+        long l = AsleepRule.left(kept, System.currentTimeMillis(), SystemClock.elapsedRealtime(), boot(c));
+        if (l <= 0) { kept = null; prefs(c).edit().remove(LINE).apply(); }   // over is over: a clock that is wrong after the next power cut does not bring it back
+        return l;
     }
 
     static boolean on(Context c) { return left(c) > 0; }

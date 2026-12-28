@@ -16,6 +16,6 @@ public final class AsleepAdhan {
     /** an adhan is heard on this TV at all: else there is nothing to ask */
     public static boolean heard(Context c) { return new Prefs(c).adhanOn() && !sa.urtv.home.PartsHome.off(c, "prayer"); }
 
-    /** a surah or a station of ours stops; an adhan that is on is never touched (what it paused stays quiet after it) */
-    public static void hush(Context c) { if (MusicService.adhanLive() && MusicService.duaName() == null) MusicService.stayQuiet(); else MusicService.stopIfPlaying(c); }
+    /** a surah or a station of ours stops, also one that waits for another sound to end; an adhan that is on is never touched (what it paused stays quiet after it) */
+    public static void hush(Context c) { MusicService.hush(c); }
 }

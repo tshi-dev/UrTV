@@ -152,7 +152,9 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
     private boolean resumeAfterAdhan;
     /** «البيت نايم» was turned on during an adhan: what that adhan paused does not come back after it */
     private static volatile boolean staysQuiet;
-    static void stayQuiet() { staysQuiet = true; }
+    /** «البيت نايم» was turned on: decided inside the service, after what is already on its way there, so an adhan that begins now is never the one that stops */
+    static final String ACTION_HUSH = "sa.urtv.home.HUSH";
+    static void hush(Context c) { if (playing || buffering || waitingFocus) start(c, intent(c, ACTION_HUSH)); }
     private int adhanVoice = 1;
     private boolean adhanFromCache;
     /** the adhan on is a preview (a few seconds of a muezzin or of the volume), not the one for a prayer */
@@ -451,13 +453,14 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
             case ACTION_SEEK_BY: seekBy(intent.getIntExtra(EXTRA_DELTA, 0)); break;
             case ACTION_SLEEP: setSleep(intent.getIntExtra(EXTRA_MINUTES, 0)); break;
             case ACTION_STOP: stopPlayback(); break;
+            case ACTION_HUSH: if (source == Prefs.SOURCE_ADHAN && adhanLive && duaNow == null) staysQuiet = true; else stopPlayback(); break;
             case ACTION_STOP_ADHAN: if (source == Prefs.SOURCE_ADHAN) finishAdhan(); break;   // what it paused comes back, as when it ends by itself
             case ACTION_KEEP: break;   // foreground() above did it
             default: break;
         }
         // a command that started nothing (a pause with nothing loaded, a timer of 0, an unknown reciter) must not leave the service
         // foreground for good; a command that plays (radio, adhan) is left to its own course
-        boolean mayLeaveNothing = !ACTION_PLAY_RADIO.equals(action) && !ACTION_PLAY_ADHAN.equals(action) && !ACTION_PLAY_DUA.equals(action) && !ACTION_STOP.equals(action);
+        boolean mayLeaveNothing = !ACTION_PLAY_RADIO.equals(action) && !ACTION_PLAY_ADHAN.equals(action) && !ACTION_PLAY_DUA.equals(action) && !ACTION_STOP.equals(action) && !ACTION_HUSH.equals(action);
         if (IdleCommand.leavesNothing(mayLeaveNothing, source == Prefs.SOURCE_NONE, player != null, sleepUntil)) stopIdle();
         return START_NOT_STICKY;
     }

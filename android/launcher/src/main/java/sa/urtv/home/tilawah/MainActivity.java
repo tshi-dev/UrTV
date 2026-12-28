@@ -666,7 +666,7 @@ public class MainActivity extends Activity {
                         duasOn == 0 ? sa.urtv.home.S.t("أصوات تختارها وتشتغل في وقتها، مثل الأذان") : sa.urtv.home.S.t("%s مفعّلة", Ui.arabic(duasOn)), -1));
                 // 4.4 «ساعات الهدوء»: no dua at night; the adhan in it as the person chose
                 rows.add(new Row(false, KIND_QUIET, sa.urtv.home.S.t("ساعات الهدوء"), QuietActivity.summary(prefs), -1));
-                rows.add(new Row(false, KIND_ASLEEP, sa.urtv.home.S.t("الأذان والبيت نايم"), sa.urtv.home.AsleepNow.adhanWord(MainActivity.this), -1));   // 4.4: heard as always unless they choose
+                if (sa.urtv.home.AsleepNow.family(MainActivity.this)) rows.add(new Row(false, KIND_ASLEEP, sa.urtv.home.S.t("الأذان والبيت نايم"), sa.urtv.home.AsleepNow.adhanWord(MainActivity.this), -1));   // 4.4: heard as always unless they choose
                 rows.add(new Row(false, KIND_IQAMA, sa.urtv.home.S.t("الإقامة"), IqamaActivity.summary(MainActivity.this, prefs), -1));   // 4.4: a sound and a notice at the iqama
                 // 4.4: the person's own sound files (USB or the phone), and from them «أذاني الخاص» and the Fajr one
                 rows.add(new Row(false, KIND_AUDIO, sa.urtv.home.S.t("صوتياتي وأذاني الخاص"), sa.urtv.home.S.t("من فلاشة USB أو من الجوال"), -1));

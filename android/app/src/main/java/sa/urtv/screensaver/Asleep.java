@@ -18,6 +18,7 @@ final class Asleep {
     private static final long MOST = 14 * 3_600_000L, AGAIN = 60_000L;
     private static long until = -1;   // -1: not read yet
     private static int boot = -1, said;
+    private static boolean heard;   // the home has answered since we started
     private static long askedAt = Long.MIN_VALUE / 2;
 
     private static SharedPreferences prefs(Context c) { return c.getApplicationContext().getSharedPreferences("hub_seen", Context.MODE_PRIVATE); }
@@ -27,6 +28,18 @@ final class Asleep {
         return boot;
     }
 
+    private static void read(Context c) { if (until < 0) until = prefs(c).getInt(BOOT, -1) == boot(c) && boot(c) != 0 ? prefs(c).getLong(UNTIL, 0) : 0; }
+
+    /** before a sound of ours, on a thread: the first time in this start the home is asked and waited for, so nothing sounds on a guess */
+    static boolean sure(Context c) {
+        Context app = c.getApplicationContext();
+        int before;
+        boolean asked;
+        synchronized (Asleep.class) { read(app); before = said; asked = heard; }
+        if (!asked) { long got = ask(app); if (got >= 0) keep(app, got, before); }
+        return on(app);
+    }
+
     /** how long the house still sleeps, in ms, as the home last said; 0: it does not. Never a query here: the home is asked again on a thread */
     static long left(Context c) {
         long now = SystemClock.elapsedRealtime(), l;
@@ -34,7 +47,7 @@ final class Asleep {
         final int before;
         boolean ask;
         synchronized (Asleep.class) {
-            if (until < 0) until = prefs(c).getInt(BOOT, -1) == boot(c) && boot(c) != 0 ? prefs(c).getLong(UNTIL, 0) : 0;
+            read(c);
             l = until - now;
             ask = now - askedAt >= AGAIN;
             if (ask) askedAt = now;
@@ -60,6 +73,8 @@ final class Asleep {
         synchronized (Asleep.class) {
             if (before >= 0 && before != said) return;
             if (before < 0) said++;
+            heard = true;
+            read(c);
             if (to < 0 || Math.abs(to - until) < 1500) return;   // the same end, read a moment later
             until = to;
             prefs(c).edit().putLong(UNTIL, to).putInt(BOOT, boot(c)).apply();

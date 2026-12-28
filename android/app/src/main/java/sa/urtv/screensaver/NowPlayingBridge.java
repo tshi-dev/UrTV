@@ -353,7 +353,7 @@ final class NowPlayingBridge {
     /** the soft chime of «صوت خفيف»: one short two-note tone at a low volume, no file and no permission */
     @JavascriptInterface
     public void reminderChime() {
-        if (Asleep.on(app)) return;   // «البيت نايم»: the card alone
+        if (Asleep.sure(app)) return;   // «البيت نايم»: the card alone
         try {
             final android.media.ToneGenerator g = new android.media.ToneGenerator(android.media.AudioManager.STREAM_NOTIFICATION, 35);
             g.startTone(android.media.ToneGenerator.TONE_PROP_ACK, 400);

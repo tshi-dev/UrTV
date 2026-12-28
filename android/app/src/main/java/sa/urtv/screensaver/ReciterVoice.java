@@ -48,7 +48,7 @@ final class ReciterVoice {
     private void ask() {
         final int n = ++asked; h.removeCallbacks(again);
         if (!gate.mayAsk() || closed) return;
-        Thread t = new Thread(() -> { boolean live = NowPlayingBridge.adhanState(app).optBoolean("live", false); h.post(() -> { if (n == asked && !closed) answer(live); }); }, "reciter-adhan");   // the launcher is another app: never asked on the screen's thread
+        Thread t = new Thread(() -> { boolean live = NowPlayingBridge.adhanState(app).optBoolean("live", false); Asleep.sure(app); h.post(() -> { if (n == asked && !closed) answer(live); }); }, "reciter-adhan");   // the launcher is another app: never asked on the screen's thread
         t.setDaemon(true); t.start();
     }
     private final Runnable again = this::ask;
