@@ -142,6 +142,18 @@ final class RescuePlan {
     static final String SAVER = "sa.urtv.screensaver";
     static final String SAVER_KEPT = "شاشة التوقف بقيت شاشة UrTV.\nتغيّرها من إعدادات التلفزيون ← شاشة التوقف.";
 
+    /**
+     * #89: a TV set up from a computer keeps its record there (optimize/run/), so the home answers an empty ledger, and what was turned off stays off. How many apps of our own
+     * lists are off now with nobody to say who turned them off: 0 when there is a ledger, when the home did not answer (that has its own words), or when none is off.
+     */
+    static int unknownOff(List<String> ledger, Set<String> off) {
+        if (ledger == null || !ledger.isEmpty() || off == null) return 0;
+        int n = 0;
+        for (String s : SetupLists.SAFE) if (off.contains(s)) n++;
+        return n;
+    }
+    static final String NO_RECORD = "ما عندنا سجل باللي أوقفه الإعداد، وفيه تطبيقات من قائمتنا موقوفة للحين. إذا جهّزت تلفزيونك من كمبيوتر رجّعها منه، أو شغّلها من إعدادات التلفزيون ← التطبيقات.";
+
     /** a «pm list packages…; echo END_OF_LIST» answer: the names, or null when the end marker is missing (the TV did not say: never «nothing») */
     static Set<String> packages(String out) {
         if (out == null || !out.contains("END_OF_LIST")) return null;

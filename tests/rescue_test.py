@@ -48,6 +48,7 @@ check("R-1526, R-1527: the plan is made with the homes of the TV's own that answ
 check("R-1581: the makers' homes are one list, which the rescue app is built with", "'StockHome.java'" in gradle.split("def sharedHome")[1].split("\n")[0] and "StockHome.known()" in plan and "com.tcl." not in plan)
 check("R-1582: the rescue says that its screen is kept on only when it was read back as on; where nothing of the TV's own answers Home it is turned on first",
       0 < act.find("boolean net = opened || p.home.isEmpty() || net(adb, image);") < act.find("RescuePlan.notSeen(net)") and "RescuePlan.NOT_SEEN" not in act)
+check("#89: the rescue says it has no record when apps of our list stay off after an empty answer", "if (RescuePlan.unknownOff(ledger, after) > 0) said.append('(').append(RescuePlan.NO_RECORD)" in act)
 check("the home answers its ledger (what our setup turned off) to our key only", 'case ExtrasWords.LEDGER:' in text(SETUP.parent / "ExtrasBridge.java") and "public static String ledger(Context c)" in text(SETUP / "SetupHook.java"))
 wf = text(ROOT / ".github/workflows/android.yml")
 check("CI builds it and publishes urtv-rescue.apk with the others", "cp android/rescue/build/outputs/apk/release/rescue-release.apk urtv-rescue.apk" in wf and wf.count("            urtv-rescue.apk") == 4)   # the artifact, apk-latest, the numbered release, apk-next
