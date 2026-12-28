@@ -1170,6 +1170,7 @@ final class Prefs {
             + (fbHideDone() ? "&fbhide=1" : "") + (kickoff() ? "" : "&ko=0") + (kickoffGoal() ? "&kogoal=1" : "") + (kickoffEnd() ? "&koend=1" : "") + (dateNum() ? "&datenum=1" : "") + (searchPill() ? "&searchpill=1" : "")   // the football home without the games that ended
             + "&cardstyle=" + cardStyle() + "&ng=1"   // R-1111: the cards' ground without green (the page of the network serves 4.3 too, which does not say it)
             + "&formstyle=" + formStyle()   // review F151: ALWAYS sent (the letters are the default, but an older screensaver app that omitted «dots» as its default must not make a newer page read the letters: a page with no value reads «dots»)
+            + ("family".equals(preset()) ? "&islam=1" : "")
             + ("m".equals(cardStep()) ? "" : "&csize=" + cardStep()) + ("style".equals(cardCorner()) ? "" : "&ccorner=" + cardCorner())
             + ("off".equals(sideCards()) ? "" : "&sidecards=" + sideCards())
             + (tasksPill() && partOff(Parts.TASKS) ? "&taskspill=0" : "")   // the tasks part off hides the button too
@@ -1767,16 +1768,18 @@ final class Prefs {
     static final boolean CLEAN_HIDES_BUTTONS = true;      // «صورة وساعة» hides the home's round buttons (they stay in the control centre and the menu key)
     /** the ready looks in the order of their page (LooksPage), with their names (the owner, 26 Dec 2026). The keys are what is stored; nothing keeps a look by its place */
     static final String[] PRESETS = {"tv", "couch", "tvos", "sport", "family", "calm", "clean"};
-    static final String[] PRESET_NAMES = {"تلفزيونك", "كنبة", "tvOS", "الملعب", "الصلوات", "ليل هادئ", "صورة وساعة"};
+    static final String[] PRESET_NAMES = {"تلفزيونك", "كنبة", "tvOS", "الملعب", "إسلامي", "ليل هادئ", "صورة وساعة"};
     /** what the look looks like, true of its picture (assets/presets/KEY.jpg); two short lines at most */
     static final String[] PRESET_ABOUT = {
         "شكلك المعتاد: ساعتك وبطاقاتك والتطبيقات تحت",
         "ساعة كبيرة ورا الجبل، وثلاث بطاقات فوق التطبيقات",
         "بطاقة وحدة كبيرة تتبدل، وتطبيقات عريضة",
         "مباراة فريقك كبيرة في الوسط، والمباشر والترتيب جنبها",
-        "أوقات الصلوات كلها قدامك، والجاية منوّرة",
+        "كل الصلوات والجاية منوّرة، وآية اليوم وختمة البيت",
         "شاشة معتّمة والصلاة الجاية بس، للسهر والنوم",
         "صورتك والساعة والتطبيقات بس، بدون أي بطاقة"};
+    /** «إسلامي» (key "family", «الصلوات» until 29 Dec 2026): the day's prayers in one wide band, the ayah and the khatma under it (the page's #islam=1) */
+    static final String ISLAM_CARDS = "prayerrow,verse,khatma";
     /** what a look sets, in this order; its Arabic names for the «مخصّص» line */
     static final String[] PRESET_FIELDS = {"layout", "bg", "clock", "apps", "cards", "greeting", "buttons", "appearance", "nightDim", "saverPanel", "clockSize", "wallDim"};
     static final String[] PRESET_FIELD_NAMES = {"التخطيط", "الخلفية", "الساعة", "شكل التطبيقات", "البطاقات", "التحية والطقس", "الأزرار", "الإضاءة", "تعتيم الليل",
@@ -1787,7 +1790,7 @@ final class Prefs {
         {"couch", "scenes", "glass", "icons", null, null, null, "dark", null, "none", null, null},
         {"tvos", "photos", "plain", "glass", null, null, null, null, null, null, null, null},
         {"football", null, "plain", null, "livenow,nextmatches,minitable", null, null, "dark", null, "matchday", null, null},
-        {"classic", null, "glass", null, "prayerrow", null, null, null, null, "prayers", null, null},
+        {"classic", null, "glass", null, ISLAM_CARDS, null, null, null, null, "prayers", null, null},
         {"classic", null, "plain", null, "nextprayer", "false", null, "dark", "true", "none", "large", "40"},
         {"classic", null, "glass", null, "none", "false", CLEAN_HIDES_BUTTONS ? "hidden" : null, null, null, "none", null, null}};
     /** «صورة وساعة» (the owner): the sources, the tasks, the recitation, the markets, the games, the phone and the search hidden; the control centre (the way
