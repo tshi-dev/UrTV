@@ -72,7 +72,7 @@ final class EidOpening extends FrameLayout {
         hint = new LinearLayout(c);
         hint.setOrientation(LinearLayout.VERTICAL);
         hint.setLayoutDirection(Dir.layout());
-        TextView ok = text(S.t("اضغط موافق"), 40 * big, medium, 0xFFFFFDF6), next = text(last ? S.t("كل عام وأنتم بخير") : S.t("والدور على اللي بعدك"), 34 * big, regular, 0xD9FFFDF6);
+        TextView ok = text(S.t("اضغط اختيار"), 40 * big, medium, 0xFFFFFDF6), next = text(last ? S.t("كل عام وأنتم بخير") : S.t("والدور على اللي بعدك"), 34 * big, regular, 0xD9FFFDF6);
         hint.addView(ok);
         hint.addView(next);
         LayoutParams hp = new LayoutParams(-2, -2, Gravity.BOTTOM | Dir.start());
@@ -149,7 +149,7 @@ final class EidOpening extends FrameLayout {
 
     /** under the hint, over everything before it */
     private void add(View v, int x, int y, int w, int h) {
-        LayoutParams p = new LayoutParams(px(w), px(h), Gravity.TOP | Gravity.LEFT);
+        LayoutParams p = new LayoutParams(px(w), px(h), Gravity.TOP);
         p.leftMargin = Math.round((getResources().getDisplayMetrics().widthPixels - px(w)) / 2f);
         p.topMargin = px(y);
         addView(v, indexOfChild(hint), p);

@@ -51,7 +51,7 @@ final class TakbeerCard {
         say.addView(name, new LinearLayout.LayoutParams(-2, -2));
         words = text("", 64, display, 0xFFFFFDF6);
         words.setLineSpacing(0, 1.12f);
-        words.setTextDirection(View.TEXT_DIRECTION_RTL);   // Arabic in every language: its two lines begin at one edge, their own
+        words.setTextDirection(View.TEXT_DIRECTION_ANY_RTL);   // Arabic in every language: its two lines begin at one edge, their own
         words.setTextAlignment(View.TEXT_ALIGNMENT_TEXT_START);
         words.setTextLocale(new java.util.Locale("ar"));
         LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(-2, -2);

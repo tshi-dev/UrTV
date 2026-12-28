@@ -334,7 +334,7 @@ public class EidGiftsActivity extends MiniPage {
             setOnLongClickListener(v -> { if (box.hidden) return false; own(this); return true; });
             float mid = getResources().getDisplayMetrics().widthPixels / 2f + (Dir.rtl() ? -1 : 1) * px(EidGifts.middle(i, many) - 960);
             float cx = (EidEnvelope.SIDE + EidEnvelope.W / 2) * k, cy = (EidEnvelope.UP + EidEnvelope.H) * k;
-            FrameLayout.LayoutParams at = new FrameLayout.LayoutParams(Math.round(2 * cx), Math.round(cy + EidEnvelope.DOWN * k), Gravity.TOP | Gravity.LEFT);
+            FrameLayout.LayoutParams at = new FrameLayout.LayoutParams(Math.round(2 * cx), Math.round(cy + EidEnvelope.DOWN * k), Gravity.TOP);
             at.leftMargin = Math.round(mid - cx);
             at.topMargin = Math.round(px(foot) - cy);
             setPivotX(cx);
@@ -349,7 +349,7 @@ public class EidGiftsActivity extends MiniPage {
             name.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
             FrameLayout hold = new FrameLayout(getContext());
             hold.addView(name, new FrameLayout.LayoutParams(-2, px(56 * big), Gravity.CENTER_HORIZONTAL));
-            FrameLayout.LayoutParams np = new FrameLayout.LayoutParams(px(step), -2, Gravity.TOP | Gravity.LEFT);
+            FrameLayout.LayoutParams np = new FrameLayout.LayoutParams(px(step), -2, Gravity.TOP);
             np.leftMargin = Math.round(mid - px(step) / 2f);
             np.topMargin = px(foot + (box.hidden ? 16 : 6));
             row.addView(hold, np);

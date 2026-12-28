@@ -69,7 +69,7 @@ final class Takbeer {
             ByteArrayOutputStream b = new ByteArrayOutputStream();
             byte[] buf = new byte[1024];
             for (int n; (n = in.read(buf)) > 0; ) b.write(buf, 0, n);
-            return new org.json.JSONObject(b.toString("UTF-8")).getString("text").replace("، ", "،\n");
+            return new org.json.JSONObject(b.toString("UTF-8")).getString("text").replace((char) 0x60C + " ", (char) 0x60C + "\n");
         } catch (Exception e) { return ""; }
     }
 }
