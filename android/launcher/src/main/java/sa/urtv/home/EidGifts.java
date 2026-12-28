@@ -10,6 +10,8 @@ import java.util.Random;
  * cards are that day's only: read on any other day they are none. No Android in here (tests/eid_gifts_test.py).
  */
 final class EidGifts {
+    /** the owner wants another «العيدية» (27 Dec 2026) and has not said yes to this one: its button is not drawn, nothing opens its page, and the manifest keeps the page off */
+    static final boolean OFFERED = false;
     /** cards at the most; letters of a card's own words at the most */
     static final int MOST = 8, LONG = 24;
     /** a card that is not an amount: a present; and the mark before the grown-up's own words */

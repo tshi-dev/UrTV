@@ -11,7 +11,7 @@ public final class PrayerMethodRun {
 
     public static void main(String[] args) {
         check("parse: jafari and auto, in any case and with spaces", "jafari".equals(PrayerMethod.parse(" Jafari ")) && "auto".equals(PrayerMethod.parse("AUTO")), "");
-        check("parse: anything else is null", PrayerMethod.parse("shia") == null && PrayerMethod.parse("") == null && PrayerMethod.parse(null) == null && PrayerMethod.parse("4") == null, "");
+        check("parse: anything that is no choice is null", PrayerMethod.parse("shia") == null && PrayerMethod.parse("") == null && PrayerMethod.parse(null) == null && PrayerMethod.parse("7") == null && PrayerMethod.parse("1004") == null && PrayerMethod.parse("4 5") == null, "");
         check("fragment: nothing for auto (the page is then as it was), #pm=jafari for the Ja'fari",
                 PrayerMethod.fragment("auto").isEmpty() && PrayerMethod.fragment(null).isEmpty() && "&pm=jafari".equals(PrayerMethod.fragment("jafari")) && "&pm=gulf".equals(PrayerMethod.fragment("gulf")), "");
         check("gulf: the Gulf method can be chosen by hand (parse, label), and Oman's own default is its ministry's",

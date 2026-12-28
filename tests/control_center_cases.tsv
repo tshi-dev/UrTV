@@ -20,8 +20,8 @@ output	10				مضخم أو ساوند بار	ARC
 output	29				مضخم أو ساوند بار	eARC says the same
 output	2,8,8				بلوتوث	the speakers are not where the sound goes while a Bluetooth device is there; named once
 output	8				بلوتوث	Bluetooth
-output	0,15,16				لا يُعرف	types that are not outputs a person names
-output					لا يُعرف	the TV said nothing
+output	0,15,16				مو معروف	types that are not outputs a person names
+output					مو معروف	the TV said nothing
 output	8	JBL Flip 5			بلوتوث: JBL Flip 5	the product name the device reports
 output	10	Sony HT-A7000			HDMI ARC: Sony HT-A7000	the soundbar's own name on ARC
 output	29	HDMI			مضخم أو ساوند بار	a name that only repeats the kind is left out
@@ -29,7 +29,13 @@ output	2,9	TCL 4K TV|HDMI			سماعات التلفزيون	the TV's own model n
 output	9	HDMI			HDMI	plain HDMI is all there is
 output	2,10	TCL 4K TV|			مضخم أو ساوند بار	ARC connected: the speakers are not named
 output	11	   			USB	a blank name is no name
-output	11	Logitech Z407 Speaker System Extra Long Name Here			USB: Logitech Z407 Speaker Sy…	a long name is cut
+output	11	Logitech Z407 Speaker System Extra Long Name Here			Logitech Z407 Speaker	a long name is said alone, in whole words and without dots (R-837)
+output	10	Samsung HW-Q990C Soundbar			Samsung HW-Q990C	a sound bar's long name takes the place of its kind
+output	10	Sonos Arc Ultra Living Room Speaker			Sonos Arc Ultra Living	whole words only
+output	8	WWWWWWWWWWWWWWWWWWWWWWWWWWWWWW			WWWWWWWWWWWWWWWWWWWWWWWW	one endless word is cut at the limit
+output	10,8	Samsung HW-Q990C Soundbar|Bose QuietComfort Ultra			مضخم أو ساوند بار، بلوتوث	two long names: their kinds
+output	10,8,3	Samsung HW-Q990C|JBL Flip 6|			مضخم أو ساوند بار، بلوتوث، سماعة بسلك	three: their kinds
+output	10,8,3,22	Samsung HW-Q990C|JBL Flip 6||Razer Kraken			مضخم أو ساوند بار، بلوتوث، سماعة بسلك وغيرها	more than two lines hold: the first ones, and that there are more
 output	8,22	Buds|Headset X			بلوتوث: Buds، USB: Headset X	two devices, each with its name
 bluetooth	android.settings.BLUETOOTH_SETTINGS,com.google.android.intent.action.CONNECT_INPUT				android.settings.BLUETOOTH_SETTINGS	both resolve: Android's Bluetooth settings first
 bluetooth	com.google.android.intent.action.CONNECT_INPUT				com.google.android.intent.action.CONNECT_INPUT	no Bluetooth settings action: Android TV's accessories action
@@ -56,3 +62,13 @@ apps	android.settings.MANAGE_ALL_APPLICATIONS_SETTINGS,android.settings.APPLICAT
 apps	android.settings.APPLICATION_SETTINGS				android.settings.APPLICATION_SETTINGS	only the older apps action
 apps	android.settings.SETTINGS				none	none resolves: no tile (the TV's settings have their own)
 apps					none	nothing resolves: no tile
+# today (4.4, the matches block): now (hours of the day), the kick-offs, -, -, which one is named and «الليلة» or «اليوم», note
+today	19	21,23.5			0 night	two games tonight: the first
+today	19	23.5,21			1 night	whatever their order
+today	10	16			0 day	an afternoon game: «اليوم»
+today	19	15			none	it has begun: the line is the plain one
+today	19	25			0 night	01:00 after midnight is still this evening
+today	19	45			none	tomorrow's game is not tonight's
+today	2	2.5,20			0 night	at 02:00 the evening goes on until 04:00
+today	2	20			none	and the next evening's game is not said yet
+today	19				none	no game kept on the TV: the plain line

@@ -41,7 +41,7 @@ else:
 KEEP = "FLAG_KEEP_SCREEN_ON"
 pa, ua, su = text(HOME + "PhoneActivity.java"), text(HOME + "UpdateActivity.java"), text(HOME + "setup/SetupActivity.java")
 check("the phone screen keeps the screen on while it shows the pairing code or the «سماح/رفض» prompt, and lets go when it pauses",
-      "keepAwake(control.isOn());" in pa and re.search(r"void onPause\(\)[^}]*keepAwake\(false\)", pa, re.S) and KEEP in pa and "clearFlags" in pa)
+      "keepAwake(control.isOn() || offerUrl != null);" in pa and re.search(r"void onPause\(\)[^}]*keepAwake\(false\)", pa, re.S) and KEEP in pa and "clearFlags" in pa)
 check("the update screen keeps it on from onResume and clears it in onPause",
       re.search(r"void onResume\(\).*?addFlags\([^)]*" + KEEP, ua, re.S) and re.search(r"void onPause\(\).*?clearFlags\([^)]*" + KEEP, ua, re.S))
 check("setup keeps it on only while it is running (not from onCreate)", su.count("addFlags(WindowManager.LayoutParams." + KEEP + ")") == 1

@@ -19,10 +19,13 @@ final class InputNames {
      * the joiners U+200C and U+200D that Arabic and Persian names need are fine; the same rule as the settings export), and no bar (it separates
      * the columns of «input-names»). Empty (or only spaces) is "": it brings the TV's own name back.
      */
-    static String clean(String raw) {
+    static String clean(String raw) { return clean(raw, MAX_LEN); }
+
+    /** the same rule for a name of up to {@code max} characters (AppNames.put) */
+    static String clean(String raw, int max) {
         if (raw == null) return null;
         String s = raw.trim();
-        if (s.codePointCount(0, s.length()) > MAX_LEN) return null;
+        if (s.codePointCount(0, s.length()) > max) return null;
         if (s.indexOf('|') >= 0 || !plain(s)) return null;
         return s;
     }

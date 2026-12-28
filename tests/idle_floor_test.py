@@ -41,6 +41,8 @@ check("Google TV is known by its home (launcherx), once per process", 'getPackag
 check("the row: the shorter choices are shown unavailable, the line is the title, and one of them is never written",
       'IdleFloor.unavailable(offered[i], gtv) ? "، غير متاح" : ""' in pick and "setTitle(gtv ? IdleFloor.LINE :" in pick
       and "if (IdleFloor.unavailable(offered[i], gtv)) { toast(IdleFloor.LINE); return; }" in pick and "setIdle(offered[i]);" in pick)
+rooms = (APP / "RoomChoices.java").read_text(encoding="utf-8")
+check("R-1220: «شاشتك» shows only the times this TV keeps", "if (IdleFloor.unavailable(m, gtv)) continue;" in rooms)
 check("saver.sh idle, the phone page (both through SaverReceiver) and the kept minutes are raised to 6 on a Google TV",
       "idle = IdleFloor.clamp(idle, gtv);" in rec and "idleKept = IdleFloor.clamp(idleKept, gtv);" in rec and "IdleFloor.clamp(kept(c), Prefs.googleTv(c))" in keep)
 check("saver.sh idle says it and raises it on the shell's own path too",

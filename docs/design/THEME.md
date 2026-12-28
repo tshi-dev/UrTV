@@ -34,7 +34,7 @@ ARGB as the code writes them; `#RRGGBB` with the alpha in words for web.
 |---|---|---|---|
 | `page` | `#1E2126` (slate) | `#ECEDEF` | the screen behind everything; also the veil's colour over the home's photo |
 | `box` | `#25292F` (`#262A30` at 85 % over `page`) | `#FCFCFD` (`#FFFFFF` at 85 % over `page`) | the one box, dialogs |
-| `line` | `#FFFFFF` at 16 % | `#14161A` at 12 % | hairlines round the box, buttons and cards |
+| `line` | `#FFFFFF` at 16 % | `#14161A` at 12 % | not drawn on any page since R-968 (no line round a box, a row or a tab): half of its light goes into a see-through fill (`GlassStyle.lit`); the home's frosted cards keep it as their glass edge |
 | `text` | `#EEF0F2` (soft white) | `#14161A` | titles, body |
 | `sub` | `#C4C9D0` | `#3A3E46` | second lines, hints |
 | `accent` | `#EEF0F2` | `#14161A` | the glass look's accent (the ink itself) |
@@ -64,8 +64,8 @@ Every text keeps 4.5:1 against what it stands on (GlassStyle.MIN_CONTRAST, `test
 
 The focus is a **solid fill** in `focus` with the words in `onFocus` (the home's own way, `GlassPaint.card`). Where a ring is drawn (a look's
 «شكل التركيز» frame or glow, the phone page's keyboard focus) it is **3 px** (`Theme.FOCUS_RING_PX`; the phone pages' `outline: 3px solid`).
-Where the owner's rule says «scale and shadow, never an outline» (the league table's rows), the focus also has a **6 px bar** in the focus green at
-the row's start edge, at least 3:1 against both neighbours (design review B2). No other focus colour (the old blue `#7FB2FF` ring of the rescue
+On the matches pages too (R-952): a card, a table's row or a button in focus is the solid block, with no bar at its edge, no underline and no
+outline. No other focus colour (the old blue `#7FB2FF` ring of the rescue
 and add-on screens is gone).
 
 ## 5. Type

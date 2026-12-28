@@ -143,9 +143,11 @@ public class InputNamesActivity extends Activity {
         q.answer(InputFav.has(Dock.saved(this), id) ? S.t("شيله من المفضلة") : S.t("أضفه للمفضلة"), () -> {   // the input as a favourite tile (InputFav)
             java.util.List<String> before = Dock.saved(this);
             boolean had = InputFav.has(before, id);
-            java.util.List<String> after = InputFav.toggle(before, id, Dock.MAX);
+            java.util.List<String> after = InputFav.toggle(before, id, GamesTile.max(before, Dock.MAX));
             if (!had && !InputFav.has(after, id)) { toast(S.t("%s كحد أقصى", Digits.of(String.valueOf(Dock.MAX)))); return false; }
-            Dock.prefs(this).edit().putString("dock", android.text.TextUtils.join(",", after)).apply();
+            android.content.SharedPreferences.Editor e = Dock.prefs(this).edit();
+            Dock.putRow(this, e, after);
+            e.apply();
             sendBroadcast(new android.content.Intent(Dock.CHANGED).setPackage(getPackageName()));
             toast(had ? S.t("انشال من المفضلة") : S.t("انضاف للمفضلة"));
             return true;
@@ -188,13 +190,13 @@ public class InputNamesActivity extends Activity {
         return p;
     }
 
-    private void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_SHORT).show(); }
+    private void toast(String s) { Say.make(this, s, Toast.LENGTH_SHORT).show(); }
 
     private int dp(float v) { return Math.round(v * getResources().getDisplayMetrics().density); }
 
     /** The glass look on this page (GlassSource: the home's photo under its veil, or the look's solid colour), and this screen's colours from it. */
     private void glass(View page) {
-        look = GlassSource.page(this, page);
+        look = GlassSource.behindBox(this, page);
         GOLD = look.accent; INK = look.onFocus; TEXT = look.text; DIM = look.sub;
     }
 }

@@ -76,9 +76,9 @@ check("a hand never stays on the screen behind the pause card or when the app le
       and "if (st == DominoTable.State.HANDOVER) {" in ac and "new TileView" not in ac.split("if (st == DominoTable.State.HANDOVER) {")[1].split("return;")[0])
 check("Back at the table opens the pause card (or leaves the choice of the end); the screen draws no rule of its own: every move goes through DominoTable",
       "if (tb.back()) { chain.sync(); keys(); } else openPause();" in ac and not re.search(r"\.play\(\w+, |\.draw\(\w+\)|\.pass\(", ac.replace("play(QuizSound", "")))
-check("the three tables on the screen are the ones the snake was tested on: 1728 x 480 at 132 (the remote), 440 at 140 (phones), 560 at 160 (phones, the simple look)", "TABLE_H = 480" in ac and "UNIT = 132" in ac and "PHONE_H = 440" in ac and "PHONE_UNIT = 140" in ac and "SIMPLE_H = 560" in ac and "SIMPLE_UNIT = 160" in ac and "Snake.lay(list, anchor, px(1728), px(high), px(most))" in ac
+check("the three tables on the screen are the ones the snake was tested on: 1728 x 440 at 132 (the remote), 440 at 140 (phones), 560 at 160 (phones, the simple look)", "TABLE_H = 440" in ac and "UNIT = 132" in ac and "PHONE_H = 440" in ac and "PHONE_UNIT = 140" in ac and "SIMPLE_H = 560" in ac and "SIMPLE_UNIT = 160" in ac and "Snake.lay(list, anchor, px(1728), px(high), px(most))" in ac
       and "{{440, 140, 56}, {560, 160, 68}}" in (ROOT / "tests/DominoTest.java").read_text(encoding="utf-8")
-      and "H = 480" in (ROOT / "tests/DominoTest.java").read_text(encoding="utf-8"))
+      and "H = 440" in (ROOT / "tests/DominoTest.java").read_text(encoding="utf-8"))
 check("every number through the person's digits (num), every word through S.t; nothing kept about the players", not re.search(r'String\.valueOf|Integer\.toString|"\s*\+\s*g\.count|getSharedPreferences|FileOutputStream', ac) and "countWord(tb.game.count(i))" in ac and 'S.t("%s أحجار", num(n))' in ac)
 check("no «·» or «•» on the screen", not re.search("[·•]", ac))
 sys.exit(1 if failed else 0)

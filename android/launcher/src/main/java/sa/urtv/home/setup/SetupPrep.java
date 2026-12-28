@@ -185,7 +185,7 @@ final class SetupPrep {
      * owner's TCL (Android 14) TclAppBoot also checks ASSOC_START: without it our receivers were blocked after an update (the adhan, A11yHeal).
      */
     SetupEngine.Result autostart() throws IOException {
-        if (!isTcl()) return done("ليس تلفزيون TCL: لا حاجة لإذن التشغيل التلقائي.");
+        if (!isTcl()) return done("تلفزيونك ما يحتاج إذن التشغيل التلقائي.");
         List<String> present = new ArrayList<>();
         for (String p : OURS) if (tv.installed(p)) present.add(p);
         String saved = store.get(AUTOSTART);
@@ -209,8 +209,8 @@ final class SetupPrep {
         }
         if (line.isEmpty()) return done("تطبيقاتنا غير مثبّتة بعد، فلا إذن تشغيل تلقائي نعطيه.");
         if (!silent.isEmpty() && bad.isEmpty()) return failed("لم يقل التلفزيون إن كان يسمح لتطبيقاتنا بالعمل عند التشغيل؛ بعد إعادة التشغيل قد لا يعمل الأذان. اضغط ابدأ مرة ثانية.");
-        if (!bad.isEmpty()) return failed("لم يسمح التلفزيون لتطبيقاتنا بالعمل عند التشغيل؛ بعد إعادة التشغيل قد لا يعمل الأذان ولا مؤقت النوم.");
-        return done("سمح التلفزيون لتطبيقاتنا بالعمل عند التشغيل (الأذان ومؤقت النوم بعد إعادة التشغيل).");
+        if (!bad.isEmpty()) return failed("لم يسمح التلفزيون لتطبيقاتنا بالعمل عند التشغيل؛ بعد إعادة التشغيل قد لا يعمل الأذان ولا وقت المشاهدة.");
+        return done("سمح التلفزيون لتطبيقاتنا بالعمل عند التشغيل (الأذان ووقت المشاهدة بعد إعادة التشغيل).");
     }
 
     /** The undo: each op back to the mode it had (an op the build does not know, or one the TV did not say, is left). */

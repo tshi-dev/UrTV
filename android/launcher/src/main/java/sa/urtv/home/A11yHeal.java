@@ -91,7 +91,7 @@ public final class A11yHeal extends BroadcastReceiver {
     }
 
     /** 4.4: «إضافات تلفزيونك» is in the TV's list (turned on), bound or not */
-    static boolean listed(Context c) { return A11yList.has(read(c, LIST), TYPE); }
+    public static boolean listed(Context c) { return A11yList.has(read(c, LIST), TYPE); }
 
     /** 4.4: we may write the list (WRITE_SECURE_SETTINGS, granted with Family DNS): then a refused or lost bind is healed by us, else the person turns it off and on */
     static boolean canHeal(Context c) { return c.checkSelfPermission(android.Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED; }

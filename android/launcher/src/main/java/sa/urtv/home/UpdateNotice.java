@@ -14,7 +14,7 @@ import sa.urtv.home.phone.UpdateRules;
  * The home says on the TV that an update is worth opening «تحديث تلفزيوني» for (4.3; 4.4: always on, all three apps): the home, the screensaver app or «إضافات تلفزيونك»
  * (where it is installed) is older than another of them or than the newest build of the person's channel (version.txt of apk-latest, or apk-next for a tester), read at
  * start and at most every 6 hours, off the main thread, only its first 64 bytes, quietly when offline, never while our recitation or the adhan plays. Two ways say it: the
- * «تحديث» pill in the top row (while anything is behind), and once the card «في تحديث لـ …» (UpdateNoticeRule.cardDue: again only for a newer build or after 3 days); OK
+ * «تحديث» pill in the top row (while anything is behind), and once the card «فيه تحديث لـ …» (UpdateNoticeRule.cardDue: again only for a newer build or after 3 days); OK
  * opens the update screen, which does everything (nothing is installed from here). The rules are plain Java (tests/UpdateNoticeRun.java).
  */
 final class UpdateNotice {
@@ -73,7 +73,7 @@ final class UpdateNotice {
         long t = UpdateNoticeRule.target(code(c, c.getPackageName()), code(c, SAVER), code(c, ExtrasWords.PACKAGE), newest(c));
         SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         if (!UpdateNoticeRule.cardDue(b, t, sp.getLong("card_target", 0), sp.getLong("card_at", 0), onScreen, now)) return null;
-        return new Card(S.t("في تحديث لـ %s", names(b)), t);
+        return new Card(S.t("فيه تحديث لـ %s", names(b)), t);
     }
 
     /** the card appeared: it is not shown again for this build until 3 days pass */

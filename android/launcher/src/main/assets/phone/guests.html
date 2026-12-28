@@ -10,8 +10,8 @@
 /* 4.5 «وضع الضيوف» from the phone: its own small page. The first button turns it on (or «الضيوف راحوا», where the TV asks for the family PIN when one is set);
    under it the guests' Wi-Fi is typed once: it goes to the TV (/api/guests), is kept there only, and never comes back here: this page is told that there is
    one, not which. The TV's QR opens /g#token and pairs as the main page does; a phone already paired comes with its session. */
-:root { --bg:#1e2126; --card:rgba(42,46,53,.92); --line:rgba(255,255,255,.12); --acc:#54c08a; --text:#eef0f2; --dim:#c4c9d0; --ink:#1e2126; --bad:#ff8a80 }
-:root[data-theme="light"] { --bg:#f6f4ef; --card:#fff; --line:#e3dfd5; --acc:#166a45; --text:#1b1f1d; --dim:#545a57; --ink:#fff; --bad:#b3261e }
+:root { color-scheme:dark; --bg:#1e2126; --card:rgba(42,46,53,.92); --tile:rgba(255,255,255,.1); --acc:#d6af6b; --text:#eef0f2; --dim:#c4c9d0; --ink:#1e2126; --bad:#ff8a80 }
+:root[data-theme="light"] { color-scheme:light; --bg:#ecedef; --card:#fff; --tile:rgba(20,22,26,.07); --acc:#8d6220; --text:#14161a; --dim:#3a3e46; --ink:#fff; --bad:#b3261e }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 @font-face{font-family:'Thmanyah';font-weight:400;font-display:swap;src:url(/fonts/Thmanyah-Regular.woff2) format("woff2")}
 html,body{margin:0;color:var(--text);background:var(--bg);font:16px/1.45 'Thmanyah',system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
@@ -19,13 +19,13 @@ body{max-width:560px;margin:0 auto;padding:24px 16px calc(32px + env(safe-area-i
 h1{font-size:24px;margin:16px 0 4px}
 p{margin:8px 0;color:var(--dim);font-size:14px}
 .hidden{display:none !important}
-.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:14px 0}
+.box{background:var(--card);border-radius:18px;padding:14px 16px;margin:14px 0}
 .box b{display:block;font-size:17px;margin-bottom:4px}
 .box span{color:var(--dim);font-size:15px}
 button{display:block;width:100%;min-height:56px;background:var(--acc);color:var(--ink);font:inherit;font-weight:700;border:0;border-radius:16px;margin:12px 0 4px;cursor:pointer}
-button.alt{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+button.alt{background:var(--tile);color:var(--acc)}
 label{display:block;margin:12px 0 0;font-size:15px}
-input[type=text]{display:block;width:100%;min-height:52px;margin-top:6px;padding:0 14px;font:inherit;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:12px}
+input[type=text]{display:block;width:100%;min-height:52px;margin-top:6px;padding:0 14px;font:inherit;color:var(--text);background:var(--tile);border:0;border-radius:12px}
 label.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
 label.sw input{width:26px;height:26px;accent-color:var(--acc)}
 #state{font-weight:700;color:var(--text);min-height:1.5em}
@@ -46,7 +46,7 @@ a{color:var(--acc)}
     <button id="save" type="submit">احفظ</button><button id="clear" class="alt hidden" type="button">امسح الشبكة من التلفزيون</button></form>
 </div>
 <p id="state" role="status"></p>
-<p id="none" class="hidden"><span id="t9">امسح الرمز من صفحة وضع الضيوف في التلفزيون، أو ادخل من صفحة الجوال.</span> <a href="/" id="t10">صفحة الجوال</a></p>
+<p id="none" class="hidden"><span id="t9">في وضع الضيوف على التلفزيون اضغط زر اكتبها من جوالك وصوّر المربع، أو ادخل من صفحة الجوال.</span> <a href="/" id="t10">صفحة الجوال</a></p>
 <script nonce="__NONCE__">
 (function () {
   try { var th = localStorage.getItem('urtvTheme'); if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th); } catch (e) { }
@@ -54,22 +54,22 @@ a{color:var(--acc)}
   var W = EN ? {
     t1: 'Guests mode', t2: 'A welcome for your guests on the TV. Your photos, tasks and portfolio stay away until they leave.', t3: 'Guests\' Wi-Fi',
     t4: 'Type it once: the TV shows a code your guest scans to connect. It is kept on the TV only.', t5: 'Network name', t6: 'Password', t7: 'No password', t8: 'Hidden network',
-    save: 'Save', clear: 'Remove the network from the TV', t9: 'Scan the code from Guests mode on the TV, or come from the phone page.', t10: 'Phone page',
+    save: 'Save', clear: 'Remove the network from the TV', t9: 'In Guests mode on the TV press the button Type it on your phone and scan the code, or come from the phone page.', t10: 'Phone page',
     is_on: 'It is on now', is_on2: 'When they leave, everything comes back as it was.', is_off: 'It is off now', is_off2: 'One press, and the TV is ready for them.', start: 'Turn on guests mode', stop: 'The guests left',
     has: 'There is a network on the TV. To change it, type the new one.',
     connecting: 'Connecting to the TV…', waiting: 'Waiting for the TV: press Allow with the remote.', denied: 'The TV said no.', ended: 'The request ended.', timeout: 'Time ran out.',
     opened: 'Done ✓', pin_on_tv: 'Type the family PIN on the TV.', saved: 'Saved on the TV ✓', cleared: 'Removed ✓', pin: 'The family PIN (4 digits):', pin_wrong: 'The PIN is not right.',
     no_name: 'Type the network name.', long_name: 'The network name is longer than allowed.', short_password: 'The password is 8 characters or more.', long_password: 'The password is longer than allowed.',
-    odd_password: 'The password is English letters, digits and marks only.', not_found: 'This is not available on the TV right now.',
+    odd_password: 'Type the password in English, not in Arabic.', not_found: 'This is not available on the TV right now.',
     no_session: 'The session ended. Scan the code again.', failed: 'It did not work: check the Wi-Fi and try again.', wrong: 'The code is wrong or expired.', busy: 'Another phone is waiting for the TV.',
     locked: 'Phone control stopped after too many wrong tries.', slow_down: 'Too many requests, slow down.', old: 'This TV has not got guests mode: update its apps.'
   } : {
-    is_on: 'شغّال الحين', is_on2: 'إذا راحوا يرجع كل شي مثل ما كان.', is_off: 'موقّف الحين', is_off2: 'ضغطة وحدة ويكون التلفزيون جاهز لهم.', start: 'شغّل وضع الضيوف', stop: 'الضيوف راحوا',
+    is_on: 'شغّال الحين', is_on2: 'إذا راحوا يرجع كل شي مثل ما كان.', is_off: 'متوقف الحين', is_off2: 'ضغطة وحدة ويكون التلفزيون جاهز لهم.', start: 'شغّل وضع الضيوف', stop: 'الضيوف راحوا',
     has: 'فيه شبكة محفوظة في التلفزيون. إذا بتغيّرها اكتب الجديدة.',
     connecting: 'جاري الاتصال بالتلفزيون…', waiting: 'ننتظر موافقتك: اضغط سماح بالريموت.', denied: 'رفض التلفزيون الطلب.', ended: 'انتهى الطلب.', timeout: 'خلص الوقت.',
     opened: 'تم ✓', pin_on_tv: 'اكتب رمز الرقابة على التلفزيون.', saved: 'انحفظت في التلفزيون ✓', cleared: 'انمسحت ✓', pin: 'رمز الرقابة الأبوية (٤ أرقام):', pin_wrong: 'الرمز غلط.',
     no_name: 'اكتب اسم الشبكة.', long_name: 'اسم الشبكة أطول من المسموح.', short_password: 'الرقم السري ٨ خانات أو أكثر.', long_password: 'الرقم السري أطول من المسموح.',
-    odd_password: 'الرقم السري حروف إنجليزية وأرقام بس.', not_found: 'هذا مو متاح في التلفزيون الحين.',
+    odd_password: 'اكتب الرقم السري بالإنجليزي، مو بالعربي.', not_found: 'هذا مو متاح في التلفزيون الحين.',
     no_session: 'انتهت الجلسة. امسح الرمز من جديد.', failed: 'ما نجح: تأكد من الواي فاي وجرّب مرة ثانية.', wrong: 'الرمز غلط أو انتهى.', busy: 'فيه جوال ثاني ينتظر موافقة التلفزيون.',
     locked: 'وقف التحكم: محاولات غلط كثيرة.', slow_down: 'شوي شوي، طلبات كثيرة.', old: 'هذا التلفزيون ما عنده وضع الضيوف: حدّث تطبيقاته.'
   };

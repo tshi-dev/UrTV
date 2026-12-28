@@ -23,7 +23,7 @@ code = lambda s: re.sub(r"/\*.*?\*/|//[^\n]*", "", s, flags=re.S)
 trial, act, runner, host = code(read("HomeTrial.java")), code(read("TrialActivity.java")), code(read("SetupRunner.java")), code(read("SetupHost.java"))
 check("the trial sends no key and never opens a screen by adb while the remote is asked", "keyevent" not in trial and "keyevent" not in act)
 check("a mouse cannot do a square: they take keys, and the start needs OK", "setOnClickListener" not in act.split("class Grid")[1].split("private int dp")[0] and "SystemClock.uptimeMillis() - okAt < OK_CLICK_MS" in act and "HomeTrial.LIVE.byMouse()" in act)
-check("every stage after the switch has the way out for a mouse", re.search(r'S\.t\("ريموتي ما يشتغل"\), v -> \{\s*long now = SystemClock\.uptimeMillis\(\);\s*if \(now - okAt < OK_CLICK_MS && now - shownAt < STRAY_MS\) return;[^\n]*\n\s*HomeTrial\.LIVE\.no\(\);', act) is not None)   # the one press that does not count is a key's (okAt), never a mouse's
+check("every stage after the switch has the way out for a mouse", re.search(r'S\.t\("رجّع الشاشة الأصلية"\), v -> \{\s*long now = SystemClock\.uptimeMillis\(\);\s*if \(now - okAt < OK_CLICK_MS && now - shownAt < STRAY_MS\) return;[^\n]*\n\s*HomeTrial\.LIVE\.no\(\);', act) is not None)   # the one press that does not count is a key's (okAt), never a mouse's
 check("the screensaver does not start over it", "PowerManager.SCREEN_BRIGHT_WAKE_LOCK" in read("SetupService.java"))   # the setup's service holds the screen for the whole run (fix7_test: no window flag of its own)
 check("every new user is offered the trial in the setup (the owner, 22 Dec 2026), or a downloaded UrTV never becomes the home; a TV of home-keep.txt is answered before it", "public boolean trialOffered(boolean tested) { return true; }" in host
       and "p.trial = !may && c.host.trialOffered(p.tested) && !c.engine.keepsOwnHome();" in runner and trial.index("c.engine.home()") < trial.index("h.trialOffered("))
@@ -61,6 +61,7 @@ g = lambda k: got.get(k, "")
 check("a TV that is fine: squares, Home, squares, a minute, squares; then ours is the home. No key was sent by us, the extra apps went off after the first squares, and the TV's timer was taken back",
       g("HEALTHY") == "DONE true steps=ASK,KEYS,HOME,KEYS_AFTER,WAIT,KEYS_LATE end=ours journal=done wanted=1 sentKeys=0 off=17 early=0 timer= disarmed=true", g("HEALTHY"))
 check("a Google TV that keeps the Home key: the add-on is set up inside the trial, Home is asked again, then it passes", g("GOOGLE") == "DONE steps=ASK,KEYS,HOME,WORKING,HOME_AGAIN,KEYS_AFTER,WAIT,KEYS_LATE extras=true told=[true] end=PASSED", g("GOOGLE"))
+check("R-1000: a TV that never starts the add-on: not passed, its home is back, and the page says it was the add-on and what to do", g("NOADDON").startswith("FAILED true stock"), g("NOADDON"))
 check("R-621: a maker's home that opens itself over ours after each press of Home: the add-on's watch is turned on, Home is asked again, and only then it passes", g("MAKER") == "DONE steps=ASK,KEYS,HOME,KEYS_AFTER,WORKING,HOME_AGAIN,KEYS_AFTER,WAIT,KEYS_LATE told=[true] why= ours", g("MAKER"))
 check("... one that wins over the watch too: not passed, its home is back", g("MAKER_STUBBORN") == "FAILED steps=ASK,KEYS,HOME,KEYS_AFTER,WORKING,HOME_AGAIN,KEYS_AFTER told=[true] why=keys_after_home stock", g("MAKER_STUBBORN"))
 check("... ours chosen by hand on such a TV: no adb to turn the watch on, so not passed", g("MAKER_HAND") == "false keys_after_home", g("MAKER_HAND"))
@@ -70,6 +71,12 @@ sl = [l[9:] for l in run.stdout.splitlines() if l.startswith("SLOWLOOK ")]
 check("a slow look before a command over the add-on: looked again under a new mark that covers the command to its last moment; always slow: nothing is sent", sl == ["1 cut sent=true covered=true mark=true", "99 STOPPED sent=false covered=false mark=false"], sl)
 check("the mark's time: an old mark, not yet, over, the TV started again since, not readable", g("SETTLED") == "true false true true true", g("SETTLED"))
 check("the add-on takes no command the home has given up on (an older home sends no time)", g("PAIRLATE") == "false false true" and "ExtrasWords.pairLate(extras.getLong(ExtrasWords.PAIR_AT)" in (ROOT / "android/extras/src/main/java/sa/urtv/home/ExtrasCallProvider.java").read_text(encoding="utf-8"), g("PAIRLATE"))
+cov = g("COVERED").split(" / ")
+check("R-1033: the remote is dead, and our home comes to the front while the TV's own home is put back: neither the trial's page nor the setup's comes over it, it is seen, and Home is the TV's own (with «السماح» for one connection only); it is on, so nothing writes its state and Android does not end it",
+      cov[0] == "FAILED keys_after_home role=stock owed=false starts=1 ended=0 page=true live=false next=true", g("COVERED"))
+check("... a page of ours that was on its way: the TV's own home is opened again until it is seen", cov[1:2] == ["FAILED keys_after_home role=stock owed=false starts=3 ended=0 page=true live=false next=true"], g("COVERED"))
+check("... never seen at all: ours stays (no TV without a home that works), and the debt stays open", cov[2:3] == ["FAILED keys_after_home role=sa.urtv.home owed=true starts=4 ended=0 page=true live=false next=true"], g("COVERED"))
+check("... the connection is cut meanwhile: the setup's page still comes back, and the next trial has its own", cov[3:] == ["error=true page=true live=false next=true"], g("COVERED"))
 check("a slow person passes", g("SLOW") == "DONE ours", g("SLOW"))
 check("... and one who needs the extra time, given once", g("MORE") == "DONE again=false ours", g("MORE"))
 check("nobody there: no switch, nothing changed", g("AWAY") == "SKIPPED true armed=0 changes=0 NONE stock", g("AWAY"))
@@ -77,6 +84,8 @@ check("started with a mouse: no switch, nothing changed", g("MOUSE") == "SKIPPED
 check("a TV nobody tested: an app and a screensaver, its own home stays", g("UNKNOWN") == "DONE true armed=0 changes=0 stock", g("UNKNOWN"))
 check("a TV whose own home does not come up is never switched: nothing could be given back", g("NOSTOCK") == "SKIPPED true armed=0 changes=0", g("NOSTOCK"))
 check("a TV of home-keep.txt is not even asked", g("KEEPS") == "SKIPPED true armed=0 changes=0", g("KEEPS"))
+check("R-1034: the TCL Percee OTT box (Android 8.0) gets the trial: a remote that lives makes ours the home, one that stops on our home brings TCL's back by itself",
+      g("PERCEE") == "FINE=DONE,tried,ours K1_HELPER=FAILED,tried,stock K3_AFTER_HOME=FAILED,tried,stock K5_HANG=FAILED,tried,stock", g("PERCEE"))
 check("the power pulled in a trial of a healthy TV: its own home, and a new trial passes later", g("AGAIN") == "stock DONE ours", g("AGAIN"))
 WHAT = {"FINE": "no fault", "K1_HELPER": "a maker's helper that only the TV's own home starts", "K2_FILTER": "a key filter that eats the keys", "K3_AFTER_HOME": "the remote dies at the first real Home press", "K4_CHOOSER": "an invisible chooser over our home takes the keys",
         "K5_HANG": "our home hangs", "K6_MOUSE_FILTER": "a mouse with a key filter", "K7_VENDOR_APP": "a vendor app the remote needs", "K8_LATER": "the remote dies later"}
@@ -96,7 +105,7 @@ check("passed, but the adb was gone before the timer was taken back: the apps ar
 check("a list that failed is not written as done, and the next setup does not say its apps are off", g("HALF").endswith("saidOff=false") and "safe" not in g("HALF").split()[0], g("HALF"))
 check("adb lost in the middle of the first list: the person is told to keep «تصحيح USB» on, every time", g("OWED").startswith("true "), g("OWED"))
 act = code(read("TrialActivity.java"))
-check("a stray OK of the squares does not say «ريموتي ما يشتغل» on the page after them; a mouse always does", "if (now - okAt < OK_CLICK_MS && now - shownAt < STRAY_MS) return;" in act and "HomeTrial.LIVE.no();" in act.split("STRAY_MS) return;")[1][:60], act.count("STRAY_MS"))
+check("a stray OK of the squares does not press «رجّع الشاشة الأصلية» on the page after them; a mouse always does", "if (now - okAt < OK_CLICK_MS && now - shownAt < STRAY_MS) return;" in act and "HomeTrial.LIVE.no();" in act.split("STRAY_MS) return;")[1][:60], act.count("STRAY_MS"))
 check("«السماح» without «دائماً»: the setup's own connection gives all back, and nothing stays owed (R-618)", g("ONCE") == "FAILED owed=false alarm=false off=0", g("ONCE"))
 check("the person gave the TV its own home back by hand after adb was gone: nothing owed, and the switch's record is closed too (R-620)", g("HAND").startswith("true "), g("HAND"))
 check("a TV that does not take the timer: no app goes off", g("NO_TIMER") == "DONE off=0 ours", g("NO_TIMER"))
@@ -129,7 +138,7 @@ check("the first OK after a mouse starts the trial, it is not spent on leaving t
 hook = code(read("SetupHook.java"))
 check("a Google TV that names its own home while ours holds the role: ours is the home, the wish for it stays after a passed trial",
       "ROLE_OURS.equals(sa.urtv.home.Extras.homeRole(c))) return true;" in hook[hook.index("static boolean oursIsDefault"):][:220])
-check("an OK too many while it asks for Home, or waits, does not say «ريموتي ما يشتغل»", "first = dead" not in act and "first = col.getChildAt(0);" in act)
+check("an OK too many while it asks for Home, or waits, does not press «رجّع الشاشة الأصلية»", "first = dead" not in act and "first = col.getChildAt(0);" in act)
 check("the page is back in front: the ten seconds of «another home came» start again", "HomeTrial.LIVE.back();" in act[act.index("void onResume()"):][:120] and "void back() { awayFor = -1; }" in trial)
 check("an arrow too many at the squares' edge stays there; under them the harmless button comes first",
       "if (!squares.move(way) && way == HomeTrial.Squares.DOWN) return super.dispatchKeyEvent(e);" in act and "grid.setNextFocusDownId(MORE);" in act and "more.setId(MORE);" in act)

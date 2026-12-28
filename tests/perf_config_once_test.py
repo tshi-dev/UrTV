@@ -20,11 +20,13 @@ for n, s in (("the cards", card), ("the side cards", side)):
 check("ConfigSnapshot asks in one place", snap.count("getContentResolver()") == 1)
 check("only a real answer reaches the cards (no old copy, not the defaults): else each falls back to what it kept, as before",
       "boolean real() { return !stale && fragment != null; }" in snap and "if (cfg.real()) {" in card and "if (!cfg.real()) return null;" in side)
+heard = main.split("private final BroadcastReceiver cardsChanged")[1][:700]   # 4.5: a press on the khatma waits a moment (SETTLE), the copy is dropped at once either way
 check("the return drops the copy first, before anything reads; so does «the cards changed» from the phone",
-      all(w not in res.split("ConfigSnapshot.expire();")[0] for w in ("updateClock(", "homeCard.refresh(", "refreshSideCards(", "buildApps(", "ConfigSnapshot.")) and "updateClock();" in res.split("ConfigSnapshot.expire();")[1] and "{ ConfigSnapshot.expire(); if (resumed) { homeCard.refresh(); refreshSideCards();" in main)
+      all(w not in res.split("ConfigSnapshot.expire();")[0] for w in ("updateClock(", "homeCard.refresh(", "refreshSideCards(", "buildApps(", "ConfigSnapshot.")) and "updateClock();" in res.split("ConfigSnapshot.expire();")[1] and "private void cardsNow() { if (resumed) { homeCard.refresh(); refreshSideCards();" in main
+      and 0 < heard.find("ConfigSnapshot.expire();") < heard.find("cardsNow.run();") < heard.find("private final Runnable cardsNow = this::cardsNow;"))
 made = re.search(r"private static ConfigSnapshot query\(Context c\) \{(.*?)\n    \}\n", snap, re.S)[1]
 for f, col in (("homePanel", "cur.getString(1)"), ("homePanels", 'getColumnIndex("home_panels")'), ("layoutSaid", 'getColumnIndex("home_layout")'), ("cardFit", 'getColumnIndex("card_fit")')):
-    check(f"{f}: read from its column, and in every copy of the snapshot (3)", col in made and f"made.{f} = {f};" in made and snap.count(f"c.{f} = {f};") == 3)
+    check(f"{f}: read from its column, and in every copy of the snapshot (2: asStale and with)", col in made and f"made.{f} = {f};" in made and snap.count(f"c.{f} = {f};") == 2)
 if shutil.which("javac"):
     with tempfile.TemporaryDirectory() as tmp:
         r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(H / "LastGood.java"), str(ROOT / "tests/PerfConfigRun.java")], capture_output=True, text=True)

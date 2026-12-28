@@ -41,7 +41,7 @@ final class GuestsRule {
         {"teams", STAYS, "matches"}, {"events", STAYS, "matches"}, {"leagues", STAYS, "matches"}, {"lgn", STAYS, "the leagues' names"}, {"tour", STAYS, "matches"}, {"tourx", STAYS, "matches"},
         {"mtoday", STAYS, "matches"}, {"mbig", STAYS, "matches"}, {"fbhide", STAYS, "matches"}, {"ko", STAYS, "matches"}, {"kogoal", STAYS, "matches"}, {"koend", STAYS, "matches"},
         {"national", STAYS, "matches"}, {"week", STAYS, "the card beside the clock"}, {"genres", STAYS, "episodes"}, {"langs", STAYS, "episodes"}, {"shows", STAYS, "episodes"},
-        {"minrating", STAYS, "episodes"}, {"photos", STAYS, "how often the photo turns"}, {"place", STAYS, "where one of our photos was taken"}, {"packs", STAYS, "our photo packs"}, {"ours", STAYS, "our photos"},
+        {"minrating", STAYS, "episodes"}, {"photos", STAYS, "how often the photo turns"}, {"place", STAYS, "where one of our photos was taken"}, {"kahf", STAYS, "Friday's reminder"}, {"packs", STAYS, "our photo packs"}, {"ours", STAYS, "our photos"},
         {"walldim", STAYS, "look"}, {"nightdim", STAYS, "look"}, {"nightpics", STAYS, "look"}, {"digits", STAYS, "look"}, {"clock", STAYS, "look"}, {"lang", STAYS, "language"},
         {"versemin", STAYS, "verse"}, {"versekind", STAYS, "verse"}, {"seconds", STAYS, "clock"}, {"clockoff", STAYS, "a TV whose clock is far from right"}, {"clear", STAYS, "look"}, {"lowram", STAYS, "a weak TV"}, {"midram", STAYS, "a weak TV"},
         {"backexit", STAYS, "the Back key"}, {"backsaver", STAYS, "the Back key"}, {"backtwice", STAYS, "the Back key"}, {"occasion", STAYS, "occasions"}, {"datenum", STAYS, "date"},
@@ -53,8 +53,10 @@ final class GuestsRule {
         {"mkstyle", STAYS, "public prices"}, {"mkbar", STAYS, "public prices"}, {"clocksize", STAYS, "look"}, {"clockface", STAYS, "look"}, {"slot", STAYS, "the bottom line; its countdown is an occasion then"},
         {"clean", STAYS, "the simple mode"}, {"kids", STAYS, "kids mode"},
         {"eid", STAYS, "the Eid is everybody's; the greeting has no name and no photos of theirs then"}, {"eidoff", STAYS, "an Eid whose greeting was turned off"}, {"eidsaid", STAYS, "the day of the Eid"},
+        {"asr", STAYS, "prayer times"}, {"ayah", STAYS, "the screensaver's verse"}, {"ng", STAYS, "look"}, {"stocks_page", STAYS, "which parts the markets' page has"},
         // what the home adds to the address of its cards
-        {"widget", STAYS, "the home's page"},
+        {"widget", STAYS, "the home's page"}, {"glass", STAYS, "look"}, {"pageglass", STAYS, "look"}, {"letters", STAYS, "the size of the words"}, {"tap", STAYS, "every card is a button"},
+        {"sport", STAYS, "matches"}, {"open", STAYS, "matches: the table, the choice of a team"},
     };
 
     /**
@@ -85,7 +87,8 @@ final class GuestsRule {
         // ---- the screensaver app's pages: the screensaver without the hidden words, the games, the settings
         {"page:YourTvHubActivity", STAYS, "the games' door"}, {"page:SettingsActivity", STAYS, "settings"}, {"page:StartActivity", STAYS, "settings"}, {"page:LookPanelActivity", STAYS, "settings"},
         {"page:PhotoPacksActivity", STAYS, "settings"}, {"page:AppearanceActivity", STAYS, "settings"}, {"page:LeaguesActivity", STAYS, "settings"}, {"page:UpdateCover", STAYS, "updates"},
-        {"page:QuizGamesActivity", STAYS, "games"}, {"page:TakkaActivity", STAYS, "an app's page"}, {"page:GamePacksActivity", STAYS, "games"},
+        {"page:NumbersActivity", HIDDEN, "the family's names and their numbers; the games count nothing then"},
+        {"page:SupportActivity", HIDDEN, "for the owner"}, {"page:QuizGamesActivity", STAYS, "games"}, {"page:TakkaActivity", STAYS, "an app's page"}, {"page:GamePacksActivity", STAYS, "games"},
         {"page:QuizActivity", PARTLY, "a game: the family's kept names are not shown"}, {"page:KhanatActivity", PARTLY, "a game"}, {"page:MissingWordActivity", PARTLY, "a game"},
         {"page:EngineGameActivity", PARTLY, "a game"}, {"page:ForeheadActivity", PARTLY, "a game"}, {"page:AuthorActivity", PARTLY, "a game"}, {"page:ClosestActivity", PARTLY, "a game"},
         {"page:LiarActivity", PARTLY, "a game"}, {"page:EmojiActivity", PARTLY, "a game"}, {"page:LinkActivity", PARTLY, "a game"}, {"page:NightActivity", PARTLY, "a game"},
@@ -104,7 +107,7 @@ final class GuestsRule {
         // ---- the control centre
         {"control:net", STAYS, "settings"}, {"control:bluetooth", STAYS, "settings"}, {"control:sound", STAYS, "sound"}, {"control:adhan", STAYS, "adhan"}, {"control:speed", STAYS, "speed"},
         {"control:sleep", STAYS, "sleep"}, {"control:off", STAYS, "power"}, {"control:black", STAYS, "Quran"}, {"control:mirror", STAYS, "mirroring"}, {"control:saver", STAYS, "the screensaver"},
-        {"control:city", STAYS, "settings"}, {"control:games", STAYS, "games"}, {"control:settings", STAYS, "settings"}, {"control:update", STAYS, "updates"}, {"control:tv", STAYS, "settings"},
+        {"control:city", STAYS, "settings"}, {"control:games", STAYS, "games"}, {"control:matches", STAYS, "matches"}, {"control:settings", STAYS, "settings"}, {"control:update", STAYS, "updates"}, {"control:tv", STAYS, "settings"},
         {"control:restart", STAYS, "power"}, {"control:apps", STAYS, "settings"}, {"control:guests", STAYS, "the mode itself"},
         // ---- the phone page, whose phone the owner allowed
         {"phone:@tasks", HIDDEN, "tasks on the TV"}, {"phone:@saver", STAYS, "the screensaver"}, {"phone:@inputs", STAYS, "the inputs"}, {"phone:@settings", STAYS, "settings"},

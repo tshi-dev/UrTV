@@ -33,9 +33,9 @@ for page in ("src/template.html", "dist/tv.html", "dist/tv-en.html"):
 check("tests/run.sh runs the browser half", "node tests/mkbar_push.test.mjs" in (ROOT / "tests/run.sh").read_text(encoding="utf-8"))
 
 prev, prefs = (APP / "MainActivity.java").read_text(encoding="utf-8"), (APP / "Prefs.java").read_text(encoding="utf-8")
-for name, src in (("the dream", dream), ("the preview", prev)):
+for name, src, now in (("the dream", dream, "now"), ("the preview", prev, "p.screenUrl(this, false)")):
     check(f"4.5 {name}: a press on the khatma waits until nobody has pressed for four seconds, and is forgotten when the page goes",
-          "if (!waited && PagePush.khatmaOnly(shownUrl, now)) { snapHandler.postDelayed(settled, PagePush.SETTLE_MS); return; }" in src and src.count("snapHandler.removeCallbacks(settled);") + src.count("snapHandler.removeCallbacksAndMessages(null);") >= 2)
+          f"if (!waited && PagePush.khatmaOnly(shownUrl, {now})) {{ snapHandler.postDelayed(settled, PagePush.SETTLE_MS); return; }}" in src and src.count("snapHandler.removeCallbacks(settled);") + src.count("snapHandler.removeCallbacksAndMessages(null);") >= 2)
 check("4.5 the screensaver's address goes through PagePush.screen; the home's (fragment) keeps the khatma, for its end page", "PagePush.screen(dashboardUrl(c) + " in prefs and "+ KhatmaStore.fragment(ctx)" in prefs)
 if not shutil.which("javac"):
     print("SKIP page push: no javac here")

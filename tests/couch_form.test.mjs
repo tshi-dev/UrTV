@@ -123,11 +123,11 @@ for (const file of ['tv.html', 'tv-en.html']) for (const data of [true, false]) 
 // 4.4 «الصيام»: the next fast, or in Ramadan what is left; never a fast on the Eids or the days of Tashreeq; every state whole in the narrowest card. (Riyadh's times)
 const F = (d, t) => Date.parse(`${d}T${t}:00+03:00`);
 for (const [what, file, extra, at, l, m, side] of [
-  ['tomorrow, Monday', 'tv.html', '', F('2026-12-27', '10:00'), 'الصيام', /^غدًا صيام الإثنين$/, /^الفجر,٥:١[٠-٩]$/], ['the same in English', 'tv-en.html', '', F('2026-12-27', '10:00'), 'Fasting', /^Tomorrow: Monday fast$/, /^Fajr,5:1\d$/],
-  ['the day itself: its Maghrib', 'tv.html', '', F('2026-12-28', '12:00'), 'الصيام', /^اليوم صيام الإثنين$/, /^المغرب,٥:[٠-٩][٠-٩]$/], ['the day itself before Fajr', 'tv.html', '', F('2026-12-28', '03:00'), 'الصيام', /^اليوم صيام الإثنين$/, /^الفجر,/],
+  ['tomorrow, Monday', 'tv.html', '', F('2026-12-27', '10:00'), 'الصيام', /^غدًا صيام الاثنين$/, /^الفجر,٥:١[٠-٩]$/], ['the same in English', 'tv-en.html', '', F('2026-12-27', '10:00'), 'Fasting', /^Tomorrow: Monday fast$/, /^Fajr,5:1\d$/],
+  ['the day itself: its Maghrib', 'tv.html', '', F('2026-12-28', '12:00'), 'الصيام', /^اليوم صيام الاثنين$/, /^المغرب,٥:[٠-٩][٠-٩]$/], ['the day itself before Fajr', 'tv.html', '', F('2026-12-28', '03:00'), 'الصيام', /^اليوم صيام الاثنين$/, /^الفجر,/],
   ['after its Maghrib: the next one', 'tv.html', '', F('2026-12-28', '20:00'), 'الصيام', /^صيام الخميس$/, /^بعد ٣ أيام,٣١ ديسمبر$/],
   ['the longest name', 'tv-en.html', '', F('2026-12-21', '19:00'), 'Fasting', /^Tomorrow: White Days fast$/, /^Fajr,/], ['the white days', 'tv.html', '', F('2026-12-21', '19:00'), 'الصيام', /^غدًا صيام الأيام البيض$/, /^الفجر,/],
-  ['«فرق التاريخ الهجري» moves them', 'tv.html', '&hijri=1', F('2026-12-21', '12:00'), 'الصيام', /^اليوم صيام الأيام البيض$/, /^المغرب,/], ['…the other way: the day itself is only a Monday', 'tv.html', '&hijri=-1', F('2026-12-21', '12:00'), 'الصيام', /^اليوم صيام الإثنين$/, /^المغرب,/],
+  ['«فرق التاريخ الهجري» moves them', 'tv.html', '&hijri=1', F('2026-12-21', '12:00'), 'الصيام', /^اليوم صيام الأيام البيض$/, /^المغرب,/], ['…the other way: the day itself is only a Monday', 'tv.html', '&hijri=-1', F('2026-12-21', '12:00'), 'الصيام', /^اليوم صيام الاثنين$/, /^المغرب,/],
   ['the eve of Ramadan', 'tv.html', '', F('2027-02-07', '21:00'), 'الصيام', /^غدًا أول رمضان$/, /^متوقّع$/], ['…a day later with the offset', 'tv.html', '&hijri=-1', F('2027-02-08', '12:00'), 'الصيام', /^غدًا أول رمضان$/, /^متوقّع$/],
   ['Ramadan: to the iftar', 'tv.html', '', F('2027-02-20', '17:05'), 'رمضان', /^الإفطار بعد ٤[٠-٩] دقيقة$/, /^المغرب,٥:٥[٠-٩]$/], ['…with hours', 'tv.html', '', F('2027-02-20', '09:03'), 'رمضان', /^الإفطار بعد (٨ ساعات و ٤[٠-٩] دقيقة|٨ س و ٤[٠-٩] د)$/, /^المغرب,٥:٥[٠-٩]$/],
   ['…in English', 'tv-en.html', '', F('2027-02-20', '09:03'), 'Ramadan', /^Iftar in 8 h(ours)?, 4\d m(in)?$/, /^Maghrib,5:5\d$/], ['at the iftar', 'tv.html', '', F('2027-02-20', '17:55'), 'رمضان', /^حان وقت الإفطار$/, /^المغرب,/],
@@ -147,7 +147,7 @@ for (const [what, file, extra, at, l, m, side] of [
         CONFIG.hijri = k;
         for (let d = 0; d < 1100; d++) for (const h of [2, 9, 18]) {
           const now = new Date(Date.UTC(2026, 11, 1 + d, h)), f = fastCard(now), t = riyadhParts(now), i = /^غدًا/.test(f.m) || f.s[0] === 'لا صيام غدًا' ? 1 : 0, u = fastAhead(i, now), banned = u.h.m === 10 && u.h.d === 1 || u.h.m === 12 && u.h.d >= 10 && u.h.d <= 13;
-          const says = /صيام (الإثنين|الخميس|الأيام|عرفة|تاسوعاء|عاشوراء)|رمضان|الإفطار|الإمساك/.test(f.m) && /^(غدًا|اليوم|الإفطار|الإمساك|حان)/.test(f.m);
+          const says = /صيام (الاثنين|الخميس|الأيام|عرفة|تاسوعاء|عاشوراء)|رمضان|الإفطار|الإمساك/.test(f.m) && /^(غدًا|اليوم|الإفطار|الإمساك|حان)/.test(f.m);
           if (!f.m || /undefined|NaN/.test(JSON.stringify(f)) || banned && says || says && !u.why.length || f.x.some(x => !x.k || !x.v)) out.push([k, now.toISOString(), f.m, f.s, u.h]);
           if (u.h.m === 9 && i === 0 && t.h >= 6 && t.h < 17 && !/^الإفطار بعد/.test(f.m)) out.push(['no iftar', k, now.toISOString(), f.m]);
         }
@@ -162,7 +162,7 @@ for (const [what, file, extra, at, l, m, side] of [
 {   // no prayer times: still the day, without a time
   const { ctx, p, errors } = await open('tv.html', 'fasting', { width: 497, at: F('2026-12-27', '10:00') });
   const f = await p.evaluate(() => { PRAYERS = []; return [fastCard(), fastCard(new Date('2027-02-20T17:05:00+03:00'))]; });
-  check('the fasts: with no prayer times, the day alone', !errors.length && f[0].m === 'غدًا صيام الإثنين' && !f[0].s.length && f[1].m === 'اليوم ١٣ رمضان' && !f[1].x.length, JSON.stringify(f));
+  check('the fasts: with no prayer times, the day alone', !errors.length && f[0].m === 'غدًا صيام الاثنين' && !f[0].s.length && f[1].m === 'اليوم ١٣ رمضان' && !f[1].x.length, JSON.stringify(f));
   await ctx.close();
 }
 // «العدّ التنازلي»: the person's own date first, else what comes next; the day itself has its own words; no digit of an occasion's day is made up (the moon decides it)
@@ -238,6 +238,12 @@ for (const [file, kinds] of [['tv.html', 'nextprayer,nextmatch,hourly'], ['tv-en
   const x = s => s.split(' ').map(v => v.split(':')[2]).join();
   check('every card takes the focus, its ring drawn (inset, 4 px)', /inset/.test(r.ring) && /4px/.test(r.ring), r.ring);
   check('a card in the hand changes places with the next one: the places stay, the words and the focus go with their card', r.a.startsWith('nextprayer:0:') && r.b.replace(/:[^ ]*/g, '') === 'nextprayer hourly nextmatch' && / hourly:1:.* nextmatch:2:/.test(r.b) && x(r.a) === x(r.b) && r.held === 1 && r.left === 0, JSON.stringify(r));
+  await ctx.close();
+}
+for (const file of ['tv.html', 'tv-en.html']) {   // R-1040: the owner's TV, UP from the apps to the stocks: the row's own rule for the two cards that open a page is as strong as the look's and stands later
+  const { p, ctx } = await open(file, 'stocks,tasks,nextmatch', {});
+  const r = await p.evaluate(() => ['stocks', 'tasks', 'nextmatch'].map(k => { setLiveFocus(true, k); const c = CARDS.find(x => x.kind === k), s = getComputedStyle(c.el); return [k, c.el.className, s.boxShadow]; }));
+  check(`${file} the stocks and the tasks show their ring too, the same as every card's`, r.every(x => /inset/.test(x[2]) && /4px/.test(x[2]) && x[2] === r[2][2]), JSON.stringify(r));
   await ctx.close();
 }
 // a card's small picture: the day's arc, the next hours, a share's line; the words they stand for are in cardWords for the launcher, and back in the card where a picture does not fit

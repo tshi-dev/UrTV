@@ -110,10 +110,10 @@
 ما فيه أذان الحين.	No adhan is playing.
 تمت الكتابة في التطبيق	Typed in the app
 فتحنا البحث في التطبيق بكلماتك	Searched the app for your words
-التطبيق اللي قدامك ما فيه خانة نقدر نكتب فيها. نسخنا النص على التلفزيون، والصقه من داخل التطبيق لو تقدر.	This app has no field we can type in. We copied the text on the TV: paste it in the app if you can.
+التطبيق اللي قدامك ما فيه خانة نقدر نكتب فيها. نسخنا النص على التلفزيون، وألصقه من داخل التطبيق لو تقدر.	This app has no field we can type in. We copied the text on the TV: paste it in the app if you can.
 تمت الكتابة، والبحث يحتاج أندرويد ١١ أو أحدث	Typed. Search needs Android 11 or later
 تم الحفظ.	Saved.
-أُرسل.	Sent.
+انرسل.	Sent.
 جاري الفحص…	Checking…
 تلفزيونك محدّث.	Your TV is up to date.
 فيه تحديث جديد.	An update is available.
@@ -124,13 +124,13 @@
 تعذّر التحديث.	Update failed.
 ما فيه إنترنت، أو الملف مو موجود.	No internet, or the file isn’t there.
 انرفض: توقيع الملف غير توقيع التطبيق المثبّت.	Refused: the file’s signature differs from the installed app’s.
-رُفض: الملف ليس للتطبيق المطلوب.	Refused: the file is for another app.
+انرفض: الملف مو للتطبيق المطلوب.	Refused: the file is for another app.
 انرفض: الملف أو التطبيق ما له توقيع نقارنه.	Refused: the file or the app has no signature to compare.
-رُفض: تعذّرت قراءة الملف.	Refused: the file can’t be read.
+انرفض: ما قدرنا نقرأ الملف.	Refused: the file can’t be read.
 اسمح لتطبيق تلفزيونك بالتثبيت من إعدادات التلفزيون وجرّب مرة ثانية.	Allow Your TV to install apps in the TV’s settings, then try again.
-التحديث من التلفزيون ما يشتغل على هذا الجهاز. اطلب من مساعد الذكاء الاصطناعي على جهازك: حدّث تلفزيوني (github.com/tshi-dev/UrTV)	Updating from the TV doesn’t work on this device. Ask the AI assistant on your computer: update my TV (github.com/tshi-dev/UrTV)
-ما تم التحديث. اطلب من مساعد الذكاء الاصطناعي على جهازك: حدّث تلفزيوني (github.com/tshi-dev/UrTV)	The update didn’t finish. Ask the AI assistant on your computer: update my TV (github.com/tshi-dev/UrTV)
-ألغيت التثبيت على التلفزيون.	You cancelled the install on the TV.
+التحديث من هنا ما مشى على هذا التلفزيون. افتح تطبيق Downloader على التلفزيون، اكتب 9378345 وثبّت.	The update didn’t work from here on this TV. Open the Downloader app on the TV, type 9378345 and install.
+ما تم التحديث. افتح تطبيق Downloader على التلفزيون، اكتب 9378345 وثبّت.	The update didn’t finish. Open the Downloader app on the TV, type 9378345 and install.
+ألغيت التثبيت على التلفزيون.	You canceled the install on the TV.
 رفض مثبّت أندرويد الملف.	Android’s installer refused the file.
 المساحة ما تكفي.	Not enough storage.
 تعذّر تنزيل ملف التحديث.	Couldn’t download the update file.
@@ -168,18 +168,18 @@
 التطبيقات	Apps
 يعمل الآن	Now playing
 إذاعة القرآن الكريم	Quran Radio
-الأذان يُرفع	Adhan playing
+الأذان شغّال	Adhan playing
 سورة\u0020	Surah\u0020
 تلاوة	Recitation
 بقي\u0020	Time left:\u0020
-الأسهم والاختيار والرجوع والرئيسية تعمل في التطبيق الذي أمامك	Arrows, OK, Back and Home work in the app on screen
+الأسهم والاختيار والرجوع والرئيسية تشتغل في التطبيق اللي قدامك	Arrows, OK, Back and Home work in the app on screen
 الرجوع والرئيسية تعمل في كل التطبيقات؛ الأسهم والاختيار تحتاج أندرويد ١٣ أو خدمة إضافات تلفزيونك	Back and Home work in every app. Arrows and OK need Android 13 or the UrTV Extras service
 فيه تطبيق ثاني على الشاشة. فعّل إضافات تلفزيونك (الإعدادات ← تسهيل الاستخدام) عشان تشتغل فيه الأسهم والاختيار والرجوع والرئيسية. الصوت وتشغيل/إيقاف تشتغل دايم.	Another app is on screen. Turn on UrTV Extras (Settings → Accessibility) so the arrows, OK, Back and Home work in it. Volume and Play/Pause always work.
 الأذان الآن	Adhan now
 على التلفزيون الآن	On the TV now
 بث مباشر	Live
 يُتلى الآن على التلفزيون	Playing on the TV
-لا شيء يُشغَّل	Nothing playing
+ما فيه شي شغّال	Nothing playing
 يعمل	On
 متوقف مؤقتًا	Paused
 اختر القارئ والسورة ثم اضغط تشغيل.	Pick a reciter and a surah, then press Play.
@@ -187,7 +187,7 @@
 ما نعرف وقت الأذان الجاي للحين.	We don’t know the next adhan time yet.
 بعد\u0020	In\u0020
 ينتهي بعد\u0020	Ends in\u0020
-اختاروا كم، وزيدوا عليه من الجوال.	Choose how long, and add to it from the phone.
+اختاروا كم، وتقدرون تزيدونه من هنا.	Choose how long. You can add more from here.
 إصدار تلفزيونك:\u0020	Your TV version:\u0020
 الجوالات المتصلة:\u0020	Connected phones:\u0020
 المدينة الحالية:\u0020	Current city:\u0020
@@ -207,10 +207,9 @@
 تطبيقًا	apps
 \u0020من أزرار التلفزيون	\u0020TV buttons
 بطاقة\u0020	Card\u0020
-لا توجد نتيجة.	No results.
+ما فيه نتيجة.	No results.
 حدّث تطبيق تلفزيونك على التلفزيون لتظهر التطبيقات هنا.	Update Your TV on the TV to see the apps here.
 مقفل بالرقم السري	PIN-locked
-الإصدار\u0020	build\u0020
 تم الخروج.	Signed out.
 # the labels of an element that ends its tag (aria-label="…">)
 الرمز	Code
@@ -239,7 +238,7 @@
 المجموع	Total
 المتوسط المحسوب	Worked-out average
 احفظ في التلفزيون	Save on the TV
-تُحفظ في التلفزيون فقط، ولا تبقى في الجوال بعد الحفظ. لا تُرسل في أي تقرير ولا تنتقل مع الإعدادات.	Saved on the TV only, nothing stays on the phone after saving. Never sent in a report, never moved with the settings.
+تنحفظ في التلفزيون بس، وما تبقى في الجوال بعد الحفظ. وما تنرسل في أي تقرير ولا تنتقل مع الإعدادات.	Saved on the TV only, nothing stays on the phone after saving. Never sent in a report, never moved with the settings.
 افتح محفظتي على التلفزيون أولًا، ثم أعد المحاولة.	Open My portfolio on the TV first, then try again.
 انتهت الجلسة. اضغط زر أسهل من الجوال في التلفزيون وامسح الرمز مرة ثانية.	The session ended. Choose Easier from the phone on the TV and scan the code again.
 ما وجدنا هذا الرمز في ملف الأسعار.	This code is not in the price file.
@@ -253,7 +252,7 @@
 عدّل في محفظتي	Edit in my portfolio
 السعر بالدولار	Price in dollars
 احذف هذه العملية	Delete this buy
-حُفظ في التلفزيون.	Saved on the TV.
+انحفظ في التلفزيون.	Saved on the TV.
 افتح محفظتي على التلفزيون واضغط زر أسهل من الجوال، ثم امسح الرمز. أو ادخل من صفحة الجوال ثم اختر محفظتي.	Open My portfolio on the TV, choose Easier from the phone and scan the code. Or sign in on the phone page, then choose My portfolio.
 أحذف %s من محفظتك؟	Delete %s from your portfolio?
 رسالة للتلفزيون	Message for the TV
@@ -263,6 +262,7 @@
 التلفزيون يعرض تطبيقاً الآن.	The TV is showing an app right now.
 صوري	My photos
 اكتب الرسالة أولًا.	Type your message first.
+اكتب شي أولًا.	Type something first.
 ارسم	Draw
 على الشاشة	On the screen
 اكتب رسالة للتلفزيون	Write a message for the TV

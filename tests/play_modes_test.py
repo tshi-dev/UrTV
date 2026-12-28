@@ -33,14 +33,14 @@ def remote(gid, phones_only): return gid in remote_way if phones_only else gid i
 # what keeps each secret safe, by game: the phone road (the player's own seat only) and, where there is one, the remote road
 SECRET_PHONE = {
     "odd-one": ("OddOneActivity.java", ["phones.room.card(p, GamePhoneRoom.HOLD, names[p], secretWord(p)", 'S.t("شوفوا كلماتكم في جوالاتكم")']),
-    "charades": ("CharadesActivity.java", ['phones.room.card(actor, GamePhoneRoom.SECRET, S.t("الكلمة لك وحدك"), game.word.text(en)', "if (onPhones()) return; game.peek();"]),
+    "charades": ("CharadesActivity.java", ['phones.room.card(actor, GamePhoneRoom.SECRET, S.p("الكلمة لك وحدك"), game.word.text(en)', "if (onPhones()) return; game.peek();"]),
     "domino": ("DominoActivity.java", ["phones.room.card(i, GamePhoneRoom.TILES,", "// the hands are on the phones, never on the TV"]),
-    "forehead": ("ForeheadActivity.java", ["phones.room.card(seat, GamePhoneRoom.TILT, turnLine(), game.word", 'S.t("الكلمة على الجوال فقط")']),
-    "liar": ("LiarActivity.java", ['if (!game.isTeller(i)) phones.room.hold(i,', 'else phones.room.card(i, GamePhoneRoom.SECRET, names[i], game.liarIs(i) ? S.t("اكذب: ألّف قصة") : S.t("احكِ قصة حقيقية")']),
-    "link": ("LinkActivity.java", ["phones.room.card(s, GamePhoneRoom.KEY, colour(team), game.keyString()", "if (s == captains[team - 1])"]),
+    "forehead": ("ForeheadActivity.java", ["phones.room.card(seat, GamePhoneRoom.TILT, phoneTurn(), game.word", 'S.t("الكلمة على الجوال فقط")']),
+    "liar": ("LiarActivity.java", ['if (!game.isTeller(i)) phones.room.hold(i,', 'else phones.room.card(i, GamePhoneRoom.SECRET, names[i], game.liarIs(i) ? S.p("اكذب: ألّف قصة") : S.p("احكِ قصة حقيقية")']),
+    "link": ("LinkActivity.java", ["phones.room.card(s, GamePhoneRoom.KEY, S.both(() -> colour(team)), game.keyString()", "if (s == captains[team - 1])"]),
     "night": ("NightActivity.java", ["cards[p] = phones.room.card(p, GamePhoneRoom.HOLD, names[p], word,", "secret(i, roleWord(i), roleNote(i),"]),
-    "draw": ("DrawActivity.java", ["if (i == d) phones.room.card(i, GamePhoneRoom.DRAW, S.t(\"ارسم\"), w.text(en)"]),
-    "author": ("AuthorActivity.java", ['S.t("اكتب إجابة قصيرة، ولا أحد يعرف أنها لك")', 'S.t("الإجابة لك؟ اختر أي اسم، وما ينحسب")']),
+    "draw": ("DrawActivity.java", ["if (i == d) phones.room.card(i, GamePhoneRoom.DRAW, S.p(\"ارسم\"), w.text(en)"]),
+    "author": ("AuthorActivity.java", ['S.p("اكتب إجابة قصيرة، ولا أحد يعرف أنها لك")', 'S.p("الإجابة لك؟ اختر أي اسم، وما ينحسب")']),
 }
 SECRET_REMOTE = {
     "odd-one": ("OddOneActivity.java", ['handOver(names[p], w == null ? S.t("أنت برا السالفة") : w.text(en)']),
@@ -93,7 +93,7 @@ ask, turns = src("AskActivity.java"), src("GameTurns.java")
 check("the question games with one remote: the question belongs to one side, OK marks and OK again confirms, nothing opens over the question, the time only tells (GameTurns, the same one «الأسرع» uses)",
       "new GameTurns(this," in ask and "new GameTurns(this," in src("QuizActivity.java") and "if (marked != sel) { marked = sel; a.redraw(); return; }" in turns and "if (g.answer(sel))" in turns and "g.leftMs() == 0) { rang = true; a.play(QuizSound.LOW); }" in turns)
 check("the question games with phones: one phone is enough, a phone that left is not waited for, alone the best result is kept",
-      "takeSeats(1, most()," in ask and "drawPhoneLobby(1, most())" in ask and "game.gave(p) || phones.room.left(p)" in ask and "alone() && whole) more = bestLine(" in ask)
+      "takeSeats(1, most()," in ask and "drawPhoneLobby(1, most())" in ask and "game.gave(p) || phones.room.left(p)" in ask and "alone() && whole && before == 0) more = bestLine(" in ask)
 
 # the doc's table is the registry's
 doc = (ROOT / "docs/games/PLAY-MODES.md").read_text(encoding="utf-8")
@@ -105,7 +105,7 @@ want = {g: (remote(g, p), g in phone_list, g in secret) for g, _, _, p in GAMES}
 check("docs/games/PLAY-MODES.md: one row per game, its remote / phones / secret columns as the registry says", rows == want, {k: (rows.get(k), v) for k, v in want.items() if rows.get(k) != v})
 # the review of 23 December 2026
 join = base.split("private void keyJoining(")[1].split("\n    }")[0]
-check("«نلعب بالريموت» in the room that opened over a paused remote round only goes back to that round: nothing is switched (the choice games crashed there)", "if (lobbyBtn == 1) { closePhones(); closePause(); return; }" in join and "onRemote()" not in join)
+check("«نلعب بالريموت» in the room that opened over a paused remote round only goes back to that round: nothing is switched (the choice games crashed there)", "if (lobbyBtn == 1) { leaveRoom(); closePhones(); closePause(); return; }" in join and "onRemote()" not in join)
 check("every phone left: the card has no «متابعة» and Back stays on it, until a phone comes back; phones that are only silent keep both", "none ? new int[] {SWITCH, END_ROUND, HOME} :" in base and "if (back) { if (!none) closePause(); return; }" in base and "if (none != (in[0] == 0)) { none = !none;" in base)
 check("a game with phones only («الذيب بيننا», «من كاتبها؟», «ارسم وخمّن», the engine's) stops too when nobody is there: the same card, whose rows without a remote are «إنهاء الجولة» and «الرئيسية»",
       "int[] in = !(inPlay() || gone) ? null : phonesHere();" in base and "none && otherWay() == null ? new int[] {END_ROUND, HOME} :" in base)

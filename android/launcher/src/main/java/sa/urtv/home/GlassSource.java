@@ -5,6 +5,8 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 
 import java.io.File;
@@ -82,12 +84,25 @@ public final class GlassSource {
     static String lookNameNow(Context c) { return GlassStyle.look(ConfigSnapshot.read(c).look()); }
 
     /** The look of now: «الشكل» in the light or the dark of now. */
-    public static GlassStyle.Look look(Context c) { return GlassStyle.of(lookName(c), light(c)); }
+    public static GlassStyle.Look look(Context c) {
+        // R-1122: a page asks several times while it is made (its box, its words, its rows), and the settings' fresh answer comes on a thread in between:
+        // a dark box with dark words. One answer for a page in one turn of the main thread. The home itself turns its light in a turn: always asked
+        if (!(c instanceof Activity) || c instanceof MainActivity || Looper.myLooper() != Looper.getMainLooper()) return GlassStyle.of(lookName(c), light(c));
+        if (turnOf != c) {
+            turnOf = c;
+            turnLook = GlassStyle.of(lookName(c), light(c));
+            new Handler(Looper.getMainLooper()).postAtFrontOfQueue(() -> { turnOf = null; turnLook = null; });
+        }
+        return turnLook;
+    }
+
+    private static Context turnOf;   // for this turn only, so no page is held
+    private static GlassStyle.Look turnLook;
 
     /** A screen's page: the backdrop under its veil, in the look of now. Returns that look, for the screen's own colours. */
     public static GlassStyle.Look page(Activity a, View root) {
         GlassStyle.Look l = look(a);
-        paint(a, root, l);
+        paint(a, root, l, pageScrim(a, l), false);
         return l;
     }
 
@@ -96,29 +111,47 @@ public final class GlassSource {
      * decodes the file: the file is read on a thread, and when it brings another picture (the first screen of a process, or the home changed
      * its photo) the background is painted again under the same look.
      */
-    /** rc7: a page in the soft dark is the slate (docs/design/THEME.md), not the photo's tint: the veil is at least this over the photo */
+    /** rc7: a page in the soft dark is the slate (docs/design/THEME.md), not the photo's tint; R-950: and the photo is seen in it, as clear as the words on it allow (SeenVeil) */
     static float pageScrim(Context c, GlassStyle.Look l) {
         float s = scrim(c, l);
-        return l.base == 0xFF1E2126 ? Math.max(s, 0.92f) : s;
+        int[] b = bounds(c);
+        return l.base == 0xFF1E2126 ? Math.max(s, SeenVeil.least(l, b[0], b[1])) : s;
     }
 
-    private static void paint(final Activity a, final View root, final GlassStyle.Look l) {
+    private static void paint(final Activity a, final View root, final GlassStyle.Look l, final float veil, final boolean ours) {
         final Bitmap known = backdropKnown();
-        root.setBackground(GlassPaint.page(a, known, l, pageScrim(a, l)));
+        root.setBackground(GlassPaint.page(a, known, l, veil));
         final Context app = a.getApplicationContext();
         new Thread(new Runnable() {
             @Override public void run() {
-                final Bitmap now;
-                try { now = backdrop(app); } catch (RuntimeException | OutOfMemoryError e) { return; }
+                Bitmap b;
+                try { b = backdrop(app); if (b == null && ours) b = riyadh(app); } catch (java.io.IOException | RuntimeException | OutOfMemoryError e) { return; }
+                final Bitmap now = b;
                 if (now == known) return;
                 a.runOnUiThread(new Runnable() {
                     @Override public void run() {
                         if (a.isDestroyed() || a.isFinishing()) return;
-                        root.setBackground(GlassPaint.page(a, now, l, pageScrim(a, l)));
+                        root.setBackground(GlassPaint.page(a, now, l, veil));
                     }
                 });
             }
         }, "glass-backdrop").start();
+    }
+
+    /**
+     * R-950 the page of the one box (Wide, Box): the photo is clearly there round the box, as in the approved pictures 480 to 485; the box's own face is solid, so nothing is harder to read.
+     * No photo of the home yet (the setup of a new TV): Riyadh in the evening, blurred, which comes with the app. A page with words outside its box: {@link #page}.
+     */
+    public static GlassStyle.Look behindBox(Activity a, View root) {
+        GlassStyle.Look l = look(a);
+        paint(a, root, l, SeenVeil.BOX, true);
+        return l;
+    }
+
+    private static Bitmap riyadh(Context c) throws java.io.IOException {
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inSampleSize = 4;   // 240 x 135, as the home's own
+        try (java.io.InputStream in = c.getAssets().open("scenes/saudi/riyadh-glass.jpg")) { return BitmapFactory.decodeStream(in, null, o); }
     }
 
     /**
@@ -128,7 +161,7 @@ public final class GlassSource {
     public static GlassStyle.Look pageFor(Activity a, View root) {
         if (!ConfigSnapshot.ui(a).pagesDark) return page(a, root);
         GlassStyle.Look l = GlassStyle.DARK;
-        paint(a, root, l);
+        paint(a, root, l, pageScrim(a, l), false);
         return l;
     }
 
@@ -174,6 +207,15 @@ public final class GlassSource {
         prefs(c).edit().putBoolean("glass_home_light", light).apply();
     }
 
+    /** a photo small (GlassStyle.W x H) and blurred; off the main thread */
+    static int[] blurred(Bitmap photo) {
+        Bitmap small = Bitmap.createScaledBitmap(photo, GlassStyle.W * 2, GlassStyle.H * 2, true);
+        int[] px = new int[GlassStyle.W * 2 * GlassStyle.H * 2];
+        small.getPixels(px, 0, GlassStyle.W * 2, 0, 0, GlassStyle.W * 2, GlassStyle.H * 2);
+        if (small != photo) small.recycle();
+        return GlassStyle.blur(GlassStyle.downscale(px, GlassStyle.W * 2, GlassStyle.H * 2), GlassStyle.W, GlassStyle.H);
+    }
+
     /** the photo's middle, as the home fills its screen with it */
     private static void keep(Context c, Bitmap photo) throws java.io.IOException {
         Bitmap b = Bitmap.createBitmap(PHOTO_W, PHOTO_H, Bitmap.Config.RGB_565);
@@ -196,11 +238,7 @@ public final class GlassSource {
         File f = file(c);
         if (key.equals(p.getString("glass_key", null)) && f.isFile() && photo(c).isFile()) return;
         try {
-            Bitmap small = Bitmap.createScaledBitmap(photo, GlassStyle.W * 2, GlassStyle.H * 2, true);
-            int[] px = new int[GlassStyle.W * 2 * GlassStyle.H * 2];
-            small.getPixels(px, 0, GlassStyle.W * 2, 0, 0, GlassStyle.W * 2, GlassStyle.H * 2);
-            if (small != photo) small.recycle();
-            int[] blurred = GlassStyle.blur(GlassStyle.downscale(px, GlassStyle.W * 2, GlassStyle.H * 2), GlassStyle.W, GlassStyle.H);
+            int[] blurred = blurred(photo);
             int[] b = GlassStyle.bounds(blurred);
             Bitmap out = Bitmap.createBitmap(blurred, GlassStyle.W, GlassStyle.H, Bitmap.Config.ARGB_8888);
             File dir = f.getParentFile();

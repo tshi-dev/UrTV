@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """docs/SETTINGS-TREE.md, made from the code (never by hand): every setting of the TV as an indented tree with its full path, read from SettingsHub.java
 (the sections, their headers and rows, in the order the person meets them), with each row's choices and default from Prefs.java, its command from
-docs/SETTINGS.md (the agent's way), and where the phone page (phone/Schema.java «set») and the control centre (ControlCenter.ROWS) reach the same row.
+docs/SETTINGS.md (the agent's way), and where the phone page (phone/Schema.java «set») and the control centre (ControlShape.BIG and SMALL) reach the same row.
 
     python3 .github/tools/settings_tree.py            writes docs/SETTINGS-TREE.md
     python3 .github/tools/settings_tree.py --check    exit 1 when the file is not what the code says now (tests/settings_tree_test.py)
@@ -23,8 +23,8 @@ CHOICES = {
     "الخلفية": ("HOME_BGS", "HOME_BG_NAMES", "homeBg"),
     "الساعة": ("HOME_CLOCKS", "HOME_CLOCK_NAMES", "homeClock"),
     "شكل التطبيقات": ("HOME_APPS", "HOME_APPS_NAMES", "appsStyle"),
-    "حجم شريط tvOS": ("GLASS_SIZES", None, "glassSize"),
-    "صفوف شريط tvOS": ("GLASS_ROWS", "GLASS_ROWS_NAMES", "glassRows"),
+    "حجم الشريط الزجاجي": ("GLASS_SIZES", None, "glassSize"),
+    "صفوف الشريط الزجاجي": ("GLASS_ROWS", "GLASS_ROWS_NAMES", "glassRows"),
     "حزم الآفاق": ("SCENE_PACKS", None, None),
     "بقاء كل أفق": ("SCENE_STAYS", "SCENE_STAY_NAMES", "sceneStay"),
     "الأفق يتبع الوقت": (None, None, "sceneByTime"),
@@ -33,6 +33,7 @@ CHOICES = {
     "أوقات الليل": ("NIGHT_LINES", None, "nightLine"),
     "الذهب بالعيار": ("GOLD_CARDS", None, "goldCard"),
     "شكل آخر المباريات": ("FORM_STYLES", None, "formStyle"),
+    "وقت العصر": ("ASR", None, "asr"),
     "حجم البطاقات": ("CARD_SIZES", "CARD_SIZE_NAMES", "cardSize"),
     "زوايا البطاقات": ("CARD_CORNERS", "CARD_CORNER_NAMES", "cardCorner"),
     "حجم الساعة": ("CLOCK_SIZES", None, "clockSize"),
@@ -41,7 +42,7 @@ CHOICES = {
     "الشريط في الوسط": ("SAVER_BARS", None, "bar"),
     "مكان الشريط": ("BAR_PLACES", None, "barAt"),
     "مكان الطقس": ("WX_PLACES", None, "wxAt"),
-    "عرض الأسواق": ("MK_STYLES", None, "mkStyle"),
+    "السعر أو الاتجاه": ("MK_STYLES", None, "mkStyle"),
     "تغيّر الأسهم": ("STK_CHG", None, "stkChg"),
     "الخانة اليسرى": ("SLOTS", None, "slot"),
     "المناسبات الوطنية": ("NATIONAL", None, "national"),
@@ -51,8 +52,9 @@ CHOICES = {
 PHONE = {"city": "المدينة", "home_cards": "البطاقة الأولى", "adhan_on": "الأذان", "adhan_short": "الأذان", "adhan_stopkey": "الأذان", "adhan_voice": "الأذان",
          "adhan_fajr_voice": "الأذان", "adhan_volume": "الأذان", "adhan_prayers": "الأذان لكل صلاة", "sleep_minutes": None, "saver_idle": "بدء شاشة التوقف بعد", "lang": "اللغة",
          "fav_bar": "تطبيقات في الشريط"}
-# the control centre's rows (ControlCenter.ROWS) that open a setting's row; the others are actions or screens of their own
-CONTROL = {"net": None, "sound": None, "speed": None, "ours": None, "games": None, "city": "المدينة", "tv": None, "guests": "وضع الضيوف", "apps": None, "saver": None, "adhan": None, "black": None, "restart": None}
+# the control centre's blocks (ControlShape.BIG and SMALL) that open a setting's row; the others are actions or screens of their own
+CONTROL = {"games": None, "matches": None, "saver": None, "settings": None, "net": None, "sound": None, "bluetooth": None, "sleep": None, "speed": None, "city": "المدينة", "tv": None, "guests": "وضع الضيوف", "off": None,
+           "adhan": None, "mirror": None, "restart": None, "apps": None}
 YES, NO = "مفعّل", "متوقف"
 # a row's command where docs/SETTINGS.md names its place another way: an example each (the subcommand must be a case of optimize/saver.sh: checked)
 MORE_CMDS = {
@@ -74,11 +76,11 @@ MORE_CMDS = {
 for _id, _title in re.findall(r'b\("([a-z]+)", "([^"]+)"', (ROOT / "android/app/src/main/java/sa/urtv/screensaver/RemoteButtons.java").read_text(encoding="utf-8")):
     MORE_CMDS[_title] = [f"optimize/dock.sh key {_id} org.smarttube.stable", f"optimize/dock.sh key {_id} default"]
 # rows that are an action or open a screen of their own, not a value to set (nothing for a command to set)
-ACTIONS = {"أذاني من ملف", "الأدعية والتذكيرات", "صوتياتي", "أضف صوري من الجوال", "احذف صورة", "التطبيقات المخفية", "المظهر على الرئيسية", "خلّ UrTV هي الشاشة الرئيسية", "جرّب التنبيه", "تخلّص من واجهة المصنع", "رجّع واجهة المصنع", "قبل ما تحذف التطبيق…", "تفاصيل التطبيقات", "افتح تلاوة وأذان",
-           "مباريات اليوم", "افتح صفحة الأسواق", "معاينة الشاشة", "تحديث تلفزيوني", "إعداد تلفزيوني", "مسح الملفات المؤقتة", "أرسل تقرير", "أرسل ملاحظة عن النسخة التجريبية", "مركز التحكم", "بحث في الإعدادات",
-           "تعديل المفضلة", "ترتيب التطبيقات المفضلة", "ترتيب كل التطبيقات", "أسماء المصادر", "وضع الضيوف", "تهنئة العيد", "ختمة البيت", "وقت الأطفال كل يوم"}
+ACTIONS = {"أذاني من ملف", "الأدعية والتذكيرات", "صوتياتي", "أضف صوري من الجوال", "احذف صورة", "التطبيقات المخفية", "المظهر على الرئيسية", "جرّب التنبيه", "تخلّص من واجهة المصنع", "رجّع واجهة المصنع", "قبل ما تحذف التطبيق", "تفاصيل التطبيقات", "افتح تلاوة وأذان",
+           "مباريات اليوم", "افتح صفحة الأسواق", "معاينة الشاشة", "تحديث تلفزيوني", "إعداد تلفزيوني", "مسح الملفات المؤقتة", "أرسل تقرير", "ادعم UrTV", "أرسل ملاحظة عن النسخة التجريبية", "مركز التحكم", "بحث في الإعدادات",
+           "تعديل المفضلة", "ترتيب المفضلة", "ترتيب كل التطبيقات", "أسماء المصادر", "وضع الضيوف", "تهنئة العيد", "ختمة البيت", "وقت الأطفال كل يوم"}
 # rows the code gives no command (no saver.sh case, no receiver extra): set from the TV only
-TV_ONLY = {"مسلسلات مختارة", "إحصائية الاستخدام", "التحديث التلقائي للصفحة"}
+TV_ONLY = {"أرقام البيت", "مسلسلات مختارة", "إحصائية الاستخدام", "التحديث التلقائي للصفحة"}
 # what a row's choices cannot say by themselves
 NOTES = {"شكل كنبة": "تشغيله يضبط مرة وحدة: التخطيط كنبة، الخلفية الآفاق، الساعة زجاجية، شكل التطبيقات أيقونات، ويحفظ اختياراتك؛ وإيقافه يرجّعها كما كانت. وتغيير أي واحد منها وهو مفعّل يبقيه مفعّلًا ويقول «مخصّص»"}
 
@@ -198,6 +200,16 @@ def scopes():
     return {strings('"' + r + '"')[0]: k for r, k in re.findall(r'\{"([^"]+)", "(home|saver|both|tv)"\}', m.group(1))}
 
 
+def groups():
+    """a row inside a group -> the group's row (SettingsHub.GROUPS: the group, its line, its rows)"""
+    src = read(APP / "SettingsHub.java")
+    out = {}
+    for g in re.findall(r"\{([^{}]*)\}", src[src.index("GROUPS = {") + 10:src.index("};", src.index("GROUPS = {"))]):
+        names = strings(g)
+        out.update({m: names[0] for m in names[2:]})
+    return out
+
+
 def hub():
     """[(category name, [(level, text, is_header)])] in the first screen's order; a row of ROWS that ORDER does not name goes at its section's end"""
     src = read(APP / "SettingsHub.java")
@@ -222,14 +234,15 @@ def hub():
 
 def build():
     prefs = read(APP / "Prefs.java")
-    cmds, uses, scope = commands(), usages(), scopes()
+    cmds, uses, scope, inside = commands(), usages(), scopes(), groups()
     cases = set(re.findall(r"^  ([a-z0-9-]+)\)", read(ROOT / "optimize/saver.sh"), re.M))
     bad = [c for v in MORE_CMDS.values() for c in v if c.startswith("optimize/saver.sh ") and c.split()[1] not in cases]
     if bad:
         sys.exit("settings_tree: no such saver.sh command: " + ", ".join(bad))
     schema = read(ROOT / "android/launcher/src/main/java/sa/urtv/home/phone/Schema.java")
     phone_keys = re.findall(r'case "([a-z_]+)":', schema[schema.index("private static Clean set("):])
-    control_rows = strings(re.search(r"static final String\[\] ROWS = (\{[^}]*\})", read(ROOT / "android/launcher/src/main/java/sa/urtv/home/ControlCenter.java")).group(1))
+    shape = read(ROOT / "android/launcher/src/main/java/sa/urtv/home/ControlShape.java")
+    control_rows = [k for name in ("BIG", "SMALL") for k in strings(re.search(r"static final String\[\] " + name + r" = (\{[^}]*\})", shape).group(1))]
     unknown = [k for k in phone_keys if k not in PHONE] + [r for r in control_rows if r not in CONTROL]
     if unknown:
         sys.exit("settings_tree: say which row these reach (PHONE / CONTROL): " + ", ".join(unknown))
@@ -248,12 +261,15 @@ def build():
                 lines.append("—" * (top + 1) + " " + text)
                 depth = top + 2
                 continue
-            row(text, depth, lines)
+            row(text, depth + (text in inside), lines)   # a row of a group: one step inside it
     def row(text, depth, lines):
         if True:
                 c = choices(prefs, text)
                 lines.append("—" * depth + " " + text + (f" [{SCOPE_WORDS[scope[text]]}]" if text in scope else ""))
                 pad = " " * (depth + 1)
+                if text in inside.values():
+                    lines.append(pad + "صف يفتح صفحة فيها الصفوف التي تحته")
+                    return
                 if c:
                     names, d = c
                     lines.append(pad + "الخيارات: " + " / ".join(names))
@@ -289,7 +305,7 @@ def build():
             "the phone page's key, «مركز التحكم» the control centre's row that opens it; «من التلفزيون فقط» a row with no command on purpose.\n\n")
     return (head + "## شجرة واحدة لكل أشكال شاشة الإعدادات (أزرار، كنبة، tvOS)\n\n"
             + "٤.٤ التجريبية ٤ (مراجعة سهولة الوصول، docs/research/SETTINGS-FINDABILITY.md): الأقسام التسعة نفسها في كل شكل؛ «أزرار» وtvOS تعرضها أزرارًا في أول شاشة،\n"
-            + "و«كنبة» قائمة جانبية. لا شيء أعمق من: القسم ← الصف ← اختياره.\n\n```text\n" + "\n".join(lines) + "\n```\n")
+            + "و«كنبة» قائمة جانبية. لا شيء أعمق من: القسم ← الصف ← اختياره، إلا صفوف الشغلة الواحدة: صف واحد يفتح صفحتها (٤.٥، SettingsHub.GROUPS)، ورجوع يرجّع للصف نفسه.\n\n٤.٤: صفوف «شاشتك» و«شاشة التوقف» و«صوري والخلفيات» تطلع في التلفزيون في مكان واحد، «شاشتك»، ببابين: الشاشة الرئيسية وشاشة التوقف. ستة صفوف في كل باب والباقي تحت «خيارات أكثر»\n(ScreenRooms). هنا مرتبة بأقسامها في الكود.\n\n```text\n" + "\n".join(lines) + "\n```\n")
 
 
 def main():

@@ -69,7 +69,7 @@ public final class SuggestedApps {
     public static final App[] ALL = {
         new App("tvbro", TVBRO, "TV Bro", "متصفح إنترنت يشتغل بالريموت", Kind.GITHUB,
             "truefedex/tv-bro", "tvbro-[0-9.]+-generic-geckoExcluded\\.apk", 21, true),
-        new App("smarttube", SMARTTUBE, "SmartTube", "يوتيوب بلا إعلانات، مصمَّم للريموت", Kind.GITHUB,
+        new App("smarttube", SMARTTUBE, "SmartTube", "يوتيوب بدون إعلانات، مصمَّم للريموت", Kind.GITHUB,
             "yuliskov/SmartTube", "SmartTube_stable_[0-9.]+_{abi}\\.apk", 21, true),
         new App("vlc", VLC, "VLC", "يشغّل الفيديو والصوت من ذاكرة USB ومن الشبكة", Kind.STORE, null, null, 21, false),
         // 4.3.1 Open Shelf (GPL-3.0, Android 9+): a store of open-source TV apps that installs from each project's GitHub releases. We only offer its own release file (one universal

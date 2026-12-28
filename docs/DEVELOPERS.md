@@ -9,7 +9,7 @@ Everything is scriptable over ADB, made for slow Wi-Fi (retries, resumable uploa
 | | |
 |---|---|
 | `optimize/find-tv.sh` | `--check`: can this terminal reach the home network at all (not from a cloud or sandbox) · then finds the TV (Windows, Mac, Linux) · `pair <IP:port> <code>` and `connect <IP:port>`: Android 11+ «Wireless debugging» for a TV that keeps port 5555 closed (needs `adb`) |
-| `optimize/precheck.sh` | is it an Android TV (leanback; Samsung Tizen, LG webOS, phones are refused) and is its WebView 80 or newer · `webview-store` opens the update page on the TV |
+| `optimize/precheck.sh` | is it an Android TV (leanback; Samsung Tizen, LG webOS, phones are refused) and is its WebView 58 or newer · `webview-store` opens the update page on the TV |
 | `optimize/run.sh` | the whole setup; run again after any failure to continue · `status` · `again` after a TV system update (redo all, settings kept) |
 | [`docs/FEATURES.md`](FEATURES.md) | كل ميزة بالعربي: وش تسوي، ووين تغيّرها، ووش يكتب الوكيل |
 | [`AGENTS.md`](../AGENTS.md) | for AI agents, read first: where to start and the rules agents broke in reports |
@@ -79,7 +79,7 @@ the time of the last update).
 **«المهام»** are kept on the TV, no account: up to 12 of 60 characters in the screensaver app's settings, nothing
 shown until one is added or the card is picked. Add them with `optimize/saver.sh tasks add 'نص'` (also `list`,
 `done N`, `del N`, `clear`; N is the number `list` shows), or in the home app: the «المهام» pill lists them (OK marks
-one done, «حذف» removes it) and its «🎤 تكلّم» button uses the TV's speech recognizer: «أضف مهمة …», «خلصت …»,
+one done, «حذف» removes it) and its «تكلّم» button uses the TV's speech recognizer: «أضف مهمة …», «خلصت …»,
 «احذف …», always confirmed on screen first (no recognizer: the button is hidden). The home app reaches the list
 through the screensaver's ConfigProvider (`/tasks`), writes guarded by the signature permission `WRITE_TASKS`.
 *Where a sync would plug in (not built):* Microsoft To Do or Todoist would read and write the same list through

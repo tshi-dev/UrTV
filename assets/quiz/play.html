@@ -11,7 +11,7 @@
 @font-face{font-family:Th;font-weight:700;font-display:swap;src:url(/f/ThmanyahDisplay-Bold.woff2) format("woff2")}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
-/* the games' look (docs/GAMES-LOOK.md): its own dark grounds whatever the phone is set to; `sm` on <html> is the TV's simple look: colours and words only */
+/* docs/GAMES-LOOK.md; `sm` on <html> = the TV's simple look: colours and words only */
 body{background:#101A3A;color:#fff;font:400 18px/1.4 Th,system-ui,"Segoe UI",Tahoma,sans-serif;min-height:100vh;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
 html:not(.sm) body.b-night{background:linear-gradient(#101A3A,#5A3A66 60%,#8F5236) fixed}
 body.b-quiz{background:#1F4A80}html:not(.sm) body.b-quiz{background:linear-gradient(#17396A,#2A5C96) fixed}
@@ -29,7 +29,7 @@ button:focus-visible,input:focus-visible{outline:5px solid #FFD15C;outline-offse
 .go2{display:flex;align-items:center;justify-content:center;width:100%;min-height:72px;padding:6px 14px 10px;border-radius:24px;background:#F2A93B;color:#16140F;font-size:28px;font-weight:700;line-height:1.3;box-shadow:0 5px 0 rgba(0,0,0,.28);text-align:center}
 .go2:active{transform:translateY(3px)}.go2[disabled]{opacity:.45}.sm .go2{box-shadow:none}
 .push{margin-top:auto!important;padding-top:14px;width:100%;text-align:center}
-.lnk{min-height:48px;padding:0 20px;font-size:20px;font-weight:500;text-decoration:underline;text-underline-offset:4px;color:#fff;margin:4px auto 0}
+.lnk{min-height:48px;padding:0 20px;font-size:20px;font-weight:500;color:#fff;margin:4px auto 0}
 .lang{min-height:48px;min-width:72px;padding:0 20px 4px;margin:0 auto 14px;font-size:22px;font-weight:700;text-align:center;border-radius:18px;background:rgba(255,255,255,.18)}
 .man{display:block;height:auto;flex:none}
 .inp2{width:100%;height:72px;border:0;border-radius:24px;background:#FBF8F1;color:#16140F;padding:0 24px 6px;font-size:32px;font-weight:700;outline:none}
@@ -38,17 +38,19 @@ button:focus-visible,input:focus-visible{outline:5px solid #FFD15C;outline-offse
 .pc{position:relative;height:128px;border-radius:24px;overflow:hidden;text-align:center;color:#fff}
 .pc .man{position:absolute;left:50%;top:10px;width:84px;margin-left:-42px}
 .pc span{position:absolute;left:0;right:0;bottom:0;background:rgba(23,20,15,.8);font-size:18px;font-weight:700;line-height:1.3;padding:1px 0 5px;white-space:nowrap}
+.hm{display:grid;grid-template-columns:1fr 1fr;grid-gap:12px;width:100%}.hp{min-height:148px;padding:10px 4px 14px;border-radius:28px;background:rgba(23,20,15,.5);color:#fff;font-size:22px;font-weight:700;line-height:1.3;text-align:center;overflow-wrap:anywhere}.hp .man{width:92px;margin:0 auto}.sm .hp,.hp:active,.hp:focus-visible{outline:0;background:#FBF8F1;color:#16140F}
 .pc[aria-checked="true"],.swb[aria-checked="true"]{box-shadow:0 0 0 5px #fff}.pc[disabled]{opacity:.3}
 .tones{display:flex;flex-wrap:wrap;justify-content:center;margin:9px -3px 0!important}.tn{width:44px;height:44px;margin:3px;border-radius:22px;border:2px solid rgba(255,255,255,.55);color:rgba(23,20,15,.72);font-size:18px;line-height:40px;padding:0;text-align:center}.tn[aria-checked="true"]{border-color:#16140F;box-shadow:0 0 0 4px #fff}
 .sw{display:grid;grid-template-columns:repeat(4,1fr);grid-gap:14px;width:100%}.swb{height:84px;border-radius:24px;display:flex;align-items:center;justify-content:center}.swb svg{width:46px;height:42px;display:none}.swb[aria-checked="true"] svg{display:block}
 .err{color:#16140F;background:#FFD15C;border-radius:16px;font-weight:700;font-size:20px;padding:8px 16px 10px;text-align:center;width:100%}.err:empty{display:none}
 .stick{position:-webkit-sticky;position:sticky;bottom:0;width:100%;padding:12px 0 14px;z-index:2}html:not(.sm) .stick:before{content:"";position:absolute;left:-16px;right:-16px;top:-10px;bottom:-30px;background:linear-gradient(rgba(58,30,60,0),rgba(58,30,60,.96) 34%);z-index:-1}
 .nmtag{border-radius:24px;padding:8px 26px 14px;font-size:44px;font-weight:700;color:#16140F;background:#FBF8F1;text-align:center;overflow-wrap:anywhere;max-width:100%;line-height:1.3}
-/* the question: read at the top, answered at the bottom, where the thumb is */
+/* the question on top, the answers by the thumb */
 .hd{padding:12px 16px 0;flex:none}
 .qrow{display:flex;justify-content:space-between;align-items:center}
 .qn{color:#FFD15C;font-weight:700;font-size:22px}
-.timer{background:#F2A93B;color:#16140F;min-width:76px;height:54px;padding:0 10px 4px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:700;direction:ltr;flex:none}
+.ink{display:inline-block;position:relative}
+.timer{background:#F2A93B;color:#16140F;min-width:76px;height:54px;padding:0 10px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:700;direction:ltr;flex:none}
 .qt{background:#FBF8F1;color:#16140F;border-radius:24px;font-size:26px;font-weight:700;line-height:1.4;margin:10px 0 12px;padding:14px 18px 20px;text-align:center;overflow-wrap:anywhere}
 .qt.l{font-size:22px}
 .ticks{display:flex;height:14px;border-radius:7px;overflow:hidden;background:rgba(23,20,15,.4)}
@@ -58,7 +60,7 @@ button:focus-visible,input:focus-visible{outline:5px solid #FFD15C;outline-offse
 .grid{display:grid;grid-template-columns:1fr 1fr;grid-gap:12px;padding:12px 16px 6px;margin-top:auto}
 .stamp{position:relative;display:flex;align-items:center;justify-content:center;min-height:120px;min-height:clamp(120px,25vh,200px);width:100%;padding:50px 10px 14px;border-radius:26px;background:#FBF8F1;color:#16140F;text-align:center;box-shadow:0 5px 0 rgba(0,0,0,.28)}
 button.stamp:active{transform:translateY(3px)}.sm .stamp{box-shadow:none}
-.tab{position:absolute;top:10px;left:10px;width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#16140F;color:#fff;font-size:24px;font-weight:700;line-height:1;padding-bottom:3px}
+.tab{position:absolute;top:10px;left:10px;width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#16140F;color:#fff;font-size:24px;font-weight:700;line-height:1}
 [dir=rtl] .tab{left:auto;right:10px}
 .at{width:100%;font-size:28px;font-weight:700;line-height:1.25;overflow-wrap:anywhere;word-break:normal}
 .stamp.pick{background:#F2A93B;box-shadow:0 0 0 5px #fff}
@@ -66,7 +68,7 @@ button.stamp:active{transform:translateY(3px)}.sm .stamp{box-shadow:none}
 .stamp.ok{background:#F2A93B;color:#16140F;box-shadow:none}
 .rvg .stamp{min-height:104px}.rvg .stamp.pick{background:#FBF8F1;box-shadow:0 0 0 4px #FFD15C}.rvg .at{font-size:22px}
 .sg{position:absolute;top:13px;left:60px;width:36px;height:36px}[dir=rtl] .sg{left:auto;right:60px}
-.cnt{position:absolute;top:12px;right:12px;min-width:36px;height:36px;border-radius:12px;background:rgba(23,20,15,.16);text-align:center;font-size:22px;font-weight:700;line-height:33px}[dir=rtl] .cnt{right:auto;left:12px}
+.cnt{position:absolute;top:12px;right:12px;min-width:36px;height:36px;border-radius:12px;background:rgba(23,20,15,.16);text-align:center;font-size:22px;font-weight:700;line-height:36px}[dir=rtl] .cnt{right:auto;left:12px}
 .hero{padding:14px 20px 4px;display:flex;align-items:center;justify-content:center;flex:none}
 .hero .man{width:132px;margin:0 6px}
 .hero>div{min-width:0;padding:0 10px;text-align:center}
@@ -79,7 +81,7 @@ button.stamp:active{transform:translateY(3px)}.sm .stamp{box-shadow:none}
 .rk{font-size:20px}.rk div{font-weight:700}
 .arr{display:inline-block;width:16px;height:14px;background:currentColor;vertical-align:middle;margin:0 5px}
 .arr.u{clip-path:polygon(50% 0,100% 100%,0 100%)}.arr.d{clip-path:polygon(0 0,100% 0,50% 100%)}
-.endn{background:#F2A93B;color:#16140F;border-radius:34px;font-size:110px;font-weight:700;line-height:1.15;padding:0 44px 14px;text-align:center}
+.endn{background:#F2A93B;color:#16140F;border-radius:34px;font-size:110px;font-weight:700;line-height:1.15;padding:7px 44px;text-align:center}
 .box{width:100%;border-radius:28px;background:#FBF8F1;color:#16140F;font-size:30px;font-weight:700;line-height:1.4;padding:22px 18px 28px;text-align:center;overflow-wrap:anywhere}.box .dim{font-weight:400}
 #net{position:fixed;left:0;right:0;bottom:0;padding:10px 16px;text-align:center;font-size:20px;font-weight:700;z-index:9;display:none;color:#16140F;background:#FFD15C}
 #net.b{background:#0E5A45;color:#fff}
@@ -97,7 +99,7 @@ button.stamp:active{transform:translateY(3px)}.sm .stamp{box-shadow:none}
 'use strict';
 var NAME = { ar: 'الأسرع', en: 'Fastest' };
 var T = {
-  ar: { room: 'الغرفة {0}', yourName: 'اسمك', yourColour: 'لونك', join: 'ادخل', joining: 'لحظة', loading: 'لحظة', choose: 'اختر شخصيتك', tone: 'لون البشرة', toneOwn: 'لون البشرة الأصلي', e_taken: 'أحد سبقك لها، اختر شخصية ثانية', fast: '{0}: {1}', fastMe: 'أنت أول من جاوب صح',
+  ar: { room: 'الغرفة {0}', yourName: 'اسمك', whoYou: 'مين يلعب؟', newOne: 'شخص جديد', guest: 'ضيف', keep: 'خلّ نفس الاسم دايم، عشان تبقى أرقامك', other: 'الأسماء', e_in: 'الاسم داخل من جوال ثاني', yourColour: 'لونك', join: 'ادخل', joining: 'لحظة', choose: 'اختر شخصيتك', tone: 'لون البشرة', toneOwn: 'لون البشرة الأصلي', e_taken: 'أحد سبقك لها، اختر شخصية ثانية', fast: '{0}: {1}', fastMe: 'أنت أول من جاوب صح',
     inn: 'أنت داخل', ready: 'جاهزين؟', waitStart: 'ننتظر أن تبدأ اللعبة', inRoom: 'في الغرفة: {0}',
     leave: 'خروج', leaveSure: 'اضغط مرة ثانية للخروج', qn: 'السؤال {0} / {1}', go: 'انطلقوا', saved: 'سجّلنا جوابك',
     timeup: 'خلص الوقت', answered: 'أجاب {0} من {1}', waitNext: 'انتظر السؤال الجاي', waitNextSub: 'دخلت بعد ما بدأ السؤال',
@@ -109,7 +111,7 @@ var T = {
     e_rate: 'بسرعة شوي، حاول مرة ثانية', e_net: 'تعذّر الاتصال، حاول مرة ثانية',
     ord: ['', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر', 'الحادي عشر', 'الثاني عشر'],
     letters: ['أ', 'ب', 'ج', 'د'] },
-  en: { room: 'Room {0}', yourName: 'Your name', yourColour: 'Your colour', join: 'Join', joining: 'One moment', loading: 'One moment', choose: 'Pick your character', tone: 'Skin tone', toneOwn: 'The original skin tone', e_taken: 'Someone took that one, pick another', fast: '{0}: {1}', fastMe: 'You were the first to get it right',
+  en: { room: 'Room {0}', yourName: 'Your name', whoYou: 'Who is playing?', newOne: 'New person', guest: 'Guest', keep: 'Keep the same name, so your numbers stay yours', other: 'The names', e_in: 'Already in from another phone', yourColour: 'Your colour', join: 'Join', joining: 'One moment', choose: 'Pick your character', tone: 'Skin tone', toneOwn: 'The original skin tone', e_taken: 'Someone took that one, pick another', fast: '{0}: {1}', fastMe: 'You were the first to get it right',
     inn: "You're in", ready: 'Ready?', waitStart: 'Waiting for the game to start', inRoom: 'In the room: {0}',
     leave: 'Leave', leaveSure: 'Tap again to leave', qn: 'Question {0} / {1}', go: 'Go', saved: 'Answer saved',
     timeup: "Time's up", answered: '{0} of {1} answered', waitNext: 'Wait for the next question', waitNextSub: 'You joined after this question began',
@@ -133,7 +135,7 @@ document.title = NAME[L];
 
 var LATIN = false;   // the TV's digits setting (state dg): 1 = 0-9 on the Arabic page too
 function D(x) { x = String(x); return AR && !LATIN ? x.replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(d); }) : x; }
-/* the room code is always 0-9 (the TV shows it so), whatever the page's digits */
+/* the room code is always 0-9, as on the TV */
 function roomLabel() { return S.room.replace('{0}', code); }
 function fmt(s) { var a = arguments; return s.replace(/\{(\d)\}/g, function (m, i) { return D(a[+i + 1]); }); }
 function ordinal(n) {
@@ -160,17 +162,19 @@ var TK = 'urtv.quiz.t.' + code, PK = 'urtv.quiz.me';
 var token = code ? (sg(TK) || '') : '';
 var prof = { n: '', k: Math.floor(Math.random() * 8) };
 try { var pp = JSON.parse(sg(PK) || 'null'); if (pp && typeof pp.n === 'string') { prof.n = pp.n.slice(0, 12); if (pp.k >= 0 && pp.k < 8) prof.k = pp.k | 0; } } catch (e) {}
-var CAST = "@people@", ROOM = "@room@";   // the TV puts its drawings and its look here (GamePeople.page); a page without them shows names and colours
+var CAST = "@people@", ROOM = "@room@";   // the TV puts its drawings and its look here (GamePeople.page)
 if (typeof CAST === 'string') CAST = null;
 if (typeof ROOM === 'string') ROOM = { sm: 1, g: '' };
 prof.p = ''; prof.s = 0;
 try { if (pp && typeof pp.p === 'string' && person(pp.p)) prof.p = base(pp.p); if (pp && CAST && CAST.tones && pp.s > 0 && pp.s <= CAST.tones.length) prof.s = pp.s | 0; } catch (e) {}
 if (CAST && !prof.p) prof.p = CAST.people[Math.floor(Math.random() * (CAST.people.length - 1))].id;
 var simple = !CAST || !!ROOM.sm, taken = [];
-/* ---- the drawings: the same steps the TV draws (assets/art/people.json), as SVG. Every pattern and gradient gets its own id, so two pictures on one page never share one. */
+/* the home's people (own Wi-Fi only). as: an id, 'new', 'guest', '' = not said */
+var HOME = ROOM.h && ROOM.h.length != null ? ROOM.h : null, HK = 'urtv.home', as = '';
+/* the drawings: the TV's own steps (assets/art/people.json) as SVG; every gradient has its own id */
 var NSVG = 'http://www.w3.org/2000/svg', uid = 0;
 function sv(tag, attrs, kids) { var e = document.createElementNS(NSVG, tag); for (var k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]); (kids || []).forEach(function (c) { if (c) e.appendChild(c); }); return e; }
-/* «saad.3» is saad in the third skin tone; `s` and `k` of a character are its own skin and the colours that change with it, tone by tone */
+/* «saad.3» = saad in the third skin tone; `s`, `k`: a character's skin and the colours that follow it */
 function base(id) { return String(id || '').split('.')[0]; }
 function toned(id, t) { var p = person(id); return base(id) + (t > 0 && p && p.k ? '.' + t : ''); }
 function person(id) { if (!CAST) return null; id = base(id); for (var i = 0; i < CAST.people.length; i++) if (CAST.people[i].id === id) return CAST.people[i]; return null; }
@@ -195,7 +199,7 @@ function step(o, defs) {
   if (o.s) { p = paintOf(o.s, defs); a.stroke = p[0]; a['stroke-opacity'] = p[1]; a['stroke-width'] = o.w; if (o.c) a['stroke-linecap'] = 'round'; if (o.j) a['stroke-linejoin'] = 'round'; if (o.k) a['stroke-dasharray'] = o.k.join(' '); }
   return sv('path', a);
 }
-/* a character with a face (n h t s w), `w` pixels wide; nothing in the simple look or for an id this page does not know */
+/* a character with a face (n h t s w), `w` pixels wide; nothing in the simple look or for an unknown id */
 function man(id, face, w) {
   var p = simple ? null : person(id); if (!p) return null;
   var defs = sv('defs', {}), g = [], tn = +String(id).split('.')[1] || 0, own = p.k && p.k[tn] ? p.k[0] : [], at = p.k && p.k[tn];
@@ -223,30 +227,52 @@ var mode = 'loading', st = null, running = false, inflight = false, timer = 0;
 var joinErr = '', busy = false, locked = {}, deadline = 0, zero = false, lastKey = '';
 var conn = 'ok', fails = 0, backUntil = 0, hiddenAt = 0, confirmT = 0, confirming = false, refs = {};
 
+var ways = [];   // the last round trips, ms
 function api(path, body, ms) {
   var ctl = typeof AbortController === 'function' ? new AbortController() : null;
   var tm = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 5000);
   var o = { cache: 'no-store' };
   if (ctl) o.signal = ctl.signal;
+  var t0 = Date.now();
   if (body) {
+    if (body.q != null) body.w = Math.round((ways.length ? Math.min.apply(0, ways) : 0) / 2);   // this phone's way there, so a far phone is not later than a near one
+   
     o.method = 'POST';
     o.headers = { 'Content-Type': 'application/x-www-form-urlencoded' };
     o.body = new URLSearchParams(body).toString();
   }
-  return fetch(path, o).then(function (r) { clearTimeout(tm); return r.json(); }, function (e) { clearTimeout(tm); throw e; });
+  return fetch(path, o).then(function (r) { clearTimeout(tm); ways.push(Date.now() - t0); if (ways.length > 8) ways.shift(); return r.json(); }, function (e) { clearTimeout(tm); throw e; });
 }
 function remaining() { return Math.max(0, deadline - performance.now()); }
 function pickOf(q) { return q.pick >= 0 ? q.pick : (locked[q.i] != null ? locked[q.i] : -1); }
 
-/* ---------- screens ---------- */
-/* the join page's own language switch: ع / EN (the page otherwise follows the phone's language) */
+/* the join page's language switch: ع / EN */
 function langSwitch() {
   var other = L === 'en' ? 'ar' : 'en';
   var b = h('button', 'lang', L === 'en' ? 'ع' : 'EN', { type: 'button', id: 'lang', 'aria-label': other === 'en' ? 'English' : 'العربية', lang: other });
   b.addEventListener('click', function () { try { location.replace(location.pathname + '?l=' + other); } catch (e) { location.search = '?l=' + other; } });
   return b;
 }
-function scr(name, kids) { var e = h('div', 'scr', kids); app.textContent = ''; app.appendChild(e); app.setAttribute('data-s', name); return e; }
+/* R-1187: one letter (or a number) alone in a box stands by its INK, its dots too, in the middle of the box, both ways: not by the font's line box. Measured once for each letter,
+   font and size on a small canvas, and kept; the same text in assets/quiz/play.html, assets/quiz/game.html and src/sports.js (tests/letters.test.mjs) */
+var INKS = {};
+function ink(e) {
+  var s = getComputedStyle(e), z = parseFloat(s.fontSize), t = e.textContent, k = [t, z, s.fontWeight, s.lineHeight] + '', o = INKS[k];
+  if (!t) return;
+  if (!o) {
+    var p = e.cloneNode(true), m = document.createElement('i'), c = document.createElement('canvas'), g = c.getContext('2d'), S = Math.ceil(z * 3), W = S * 3, l = W, r = 0, u = W, v = 0, i, d, x, y;
+    p.style.cssText = 'position:fixed;visibility:hidden;font:' + s.fontWeight + ' ' + z + 'px/' + s.lineHeight + ' ' + s.fontFamily; m.style.display = 'inline-block';
+    p.appendChild(m); document.body.appendChild(p); d = p.getBoundingClientRect(); y = m.getBoundingClientRect().bottom - d.top - d.height / 2; document.body.removeChild(p);
+    c.width = c.height = W; g.font = s.fontWeight + ' ' + z * 3 + 'px ' + s.fontFamily; g.textAlign = 'left'; g.fillText(t, S, S * 2); x = g.measureText(t).width / 2; d = g.getImageData(0, 0, W, W).data;
+    for (i = 3; i < d.length; i += 4) if (d[i] > 99) { m = (i >> 2) % W; p = i / 4 / W | 0; l = Math.min(l, m); r = Math.max(r, m); u = Math.min(u, p); v = Math.max(v, p); }
+    o = INKS[k] = [(x + S - (l + r + 1) / 2) / 3 / z, ((S * 2 - (u + v + 1) / 2) / 3 - y) / z];
+  }
+  e.style.left = o[0] + 'em'; e.style.top = o[1] + 'em';
+}
+function inks() { [].forEach.call(document.querySelectorAll('.ink'), ink); }
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { INKS = {}; inks(); });
+window.addEventListener('resize', inks);
+function scr(name, kids) { var e = h('div', 'scr', kids); app.textContent = ''; app.appendChild(e); app.setAttribute('data-s', name); inks(); return e; }
 function msgScreen(name, title, sub) {
   var me = st && st.me || {}; look(name === 'paused' ? 'quiz' : 'night');
   scr(name, [sadu(), h('div', 'nb1', [h('div', 'ttl', NAME[L]), code && name !== 'bad' ? h('div', 'sml', roomLabel()) : null, me.p ? h('div', 'big1', [man(me.p, 't', 190)]) : null, h('div', 'box', [title, sub ? h('div', 'dim', sub) : null])])]);
@@ -254,12 +280,18 @@ function msgScreen(name, title, sub) {
 function leaveBtn() { return h('button', 'lnk', confirming ? S.leaveSure : S.leave, { type: 'button', id: 'leave' }); }
 function nameTag(n, k) { var t = h('div', 'nmtag', n); if (simple) t.style.background = COLORS[k] || COLORS[0]; return t; }
 
+function whoScreen() {
+  var mine = sg(HK), box = h('div', 'hm', HOME.slice().sort(function (a, b) { return (b.i === mine) - (a.i === mine); }).concat({ i: 'new', n: S.newOne }, { i: 'guest', n: S.guest }).map(function (p) { return h('button', 'hp', [man(p.p, 'n'), p.n], { 'data-h': p.i }); }));
+  box.addEventListener('click', function (ev) { var b = ev.target.closest('.hp'); if (!b || busy) return; joinErr = ''; as = b.getAttribute('data-h'); if (homeOf(as)) doJoin(); else { if (as === 'new') prof.n = ''; joinScreen(); } });
+  scr('who', [sadu(), h('div', 'nb1', [h('div', 'ttl', S.whoYou), oops(), box]), langSwitch()]);
+}
 function joinScreen() {
   look('night');
+  if (HOME && as !== 'new' && as !== 'guest') { whoScreen(); return; }
   var inp = h('input', 'inp2', null, { type: 'text', id: 'nm', maxlength: '12', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': S.yourName, placeholder: S.yourName, enterkeyhint: 'go' });
   inp.value = prof.n;
   inp.addEventListener('input', function () { prof.n = inp.value.slice(0, 12); });
-  var go = h('button', 'go2', busy ? S.joining : S.join, { type: 'submit', id: 'go' }), err = h('div', 'err', joinErr ? (S['e_' + joinErr] || S.e_net) : '', { role: 'alert' }), kids, box;
+  var go = h('button', 'go2', busy ? S.joining : S.join, { type: 'submit', id: 'go' }), err = oops(), kids, box;
   if (busy) go.disabled = true;
   if (simple) {
     box = h('div', 'sw', COLORS.map(function (c, i) {
@@ -271,9 +303,9 @@ function joinScreen() {
   } else {
     var big = h('div', 'big1', [man(toned(prof.p, prof.s), 'n', 150)]), tones = h('div', 'tones', [], { role: 'radiogroup', 'aria-label': S.tone, id: 'tones' });
     var show = function (f) { big.textContent = ''; big.appendChild(man(toned(prof.p, prof.s), f, 150)); };
-    var skins = function () {   // the character's own skin first (with a star), then light to dark; the animals and the computer have none
+    var skins = function () {   // the character's own skin first, then light to dark; animals have none
       var p = person(prof.p); tones.textContent = ''; tones.style.display = p && p.k && CAST.tones ? '' : 'none'; if (!p || !p.k || !CAST.tones) return;
-      [p.s].concat(CAST.tones).forEach(function (c, i) { var b = h('button', 'tn', i ? null : '★', { type: 'button', role: 'radio', 'aria-checked': String(i === prof.s), 'aria-label': i ? S.tone + ' ' + D(i) : S.toneOwn, 'data-v': i }); b.style.background = c; tones.appendChild(b); });
+      [p.s].concat(CAST.tones).forEach(function (c, i) { var b = h('button', 'tn', i ? null : h('span', 'ink', '★'), { type: 'button', role: 'radio', 'aria-checked': String(i === prof.s), 'aria-label': i ? S.tone + ' ' + D(i) : S.toneOwn, 'data-v': i }); b.style.background = c; tones.appendChild(b); }); inks();
     };
     skins(); radios(tones, '.tn', function (v) { prof.s = +v; show('h'); });
     box = h('div', 'cast', CAST.people.map(function (p) {
@@ -282,6 +314,10 @@ function joinScreen() {
     }), { role: 'radiogroup', 'aria-label': S.choose });
     radios(box, '.pc', function (v) { prof.p = v; show('h'); skins(); });
     kids = [big, tones, inp, err, h('div', 'lb', S.choose), box];
+  }
+  if (HOME) {
+    if (as === 'new') kids.splice(kids.indexOf(inp) + 1, 0, h('div', 'sml', S.keep));
+    var no = h('button', 'lang', S.other, { type: 'button' }); no.addEventListener('click', function () { as = joinErr = ''; joinScreen(); }); kids.push(no);
   }
   var form = h('form', 'nb1', kids.concat([h('div', 'stick', [go])]), { novalidate: '' });
   form.addEventListener('submit', function (ev) { ev.preventDefault(); doJoin(); });
@@ -309,8 +345,8 @@ function stamps(q, rv) {
     if (rv) cls += i === rv.c ? ' ok' : i === pick ? ' pick' : ' off';
     else if (pick >= 0) cls += i === pick ? ' pick' : ' off';
     g.appendChild(h(rv ? 'div' : 'button', cls, [
-      h('span', 'tab', S.letters[i]),
-      rv && rv.cnt ? h('span', 'cnt', D(rv.cnt[i] || 0)) : null,
+      h('span', 'tab', h('span', 'ink', S.letters[i])),
+      rv && rv.cnt ? h('span', 'cnt', h('span', 'ink', D(rv.cnt[i] || 0))) : null,
       rv && (i === rv.c || i === pick) ? sign(i === rv.c) : null,
       h('span', 'at', txt)
     ], rv ? { 'data-i': i } : { type: 'button', 'data-i': i, 'aria-pressed': String(i === pick) }));
@@ -320,11 +356,11 @@ function stamps(q, rv) {
 function qHead(q, withTicks) {
   var ts = h('div', 'ticks'), tks = [];
   for (var i = 0; i < 20; i++) { var t = h('div', 'tk'); tks.push(t); ts.appendChild(t); }
-  var sec = h('div', 'timer', '0');
+  var sec = h('span', 'ink', '0');
   var statEl = h('div', 'stat'), sub = h('div', 'sub2', fmt(S.answered, q.ans || 0, q.of || 0));
   refs = { tks: tks, sec: sec, stat: statEl, q: q, ticks: withTicks };
   return h('div', 'hd', [
-    h('div', 'qrow', [h('div', 'qn', fmt(S.qn, (q.i || 0) + 1, q.n || 0)), withTicks ? sec : null]),
+    h('div', 'qrow', [h('div', 'qn', fmt(S.qn, (q.i || 0) + 1, q.n || 0) + (st.me && st.me.tm ? (AR ? '، ' : ', ') + st.me.tm : '')), withTicks ? h('div', 'timer', sec) : null]),
     h('div', 'qt' + (q.t.length > 90 ? ' l' : ''), q.t), withTicks ? ts : null, statEl, sub
   ]);
 }
@@ -359,7 +395,7 @@ function endScreen() {
   scr('end', [sadu(), h('div', 'nb1', [
     h('div', 'sml', S.over), h('div', 'big1', [man(me.p, r === 1 && en.s > 0 ? 'h' : r <= 3 ? 'n' : 'w', 200)]),
     many ? h('div', 'ttl', r ? (o ? fmt(S.you, o) : fmt(S.rankN, r)) : S.over) : null,
-    r && many ? h('div', 'endn', D(r)) : null,
+    r && many ? h('div', 'endn', h('span', 'ink', D(r))) : null,
     h('div', 'ttl', fmt(S.score, en.s != null ? en.s : 0)),
     many ? h('div', 'sml', fmt(S.outOf, en.of || st.pl || 0)) : null,
     h('div', 'push', [leaveBtn()])
@@ -378,7 +414,7 @@ function render(force) {
   if (mode === 'join') joinScreen();
   else if (mode === 'bad') msgScreen('bad', S.bad);
   else if (mode === 'closed') msgScreen('closed', S.closed, S.closedSub);
-  else if (mode === 'loading') msgScreen('loading', S.loading);
+  else if (mode === 'loading') msgScreen('loading', S.joining);
   else {
     var ph = st.ph;
     if (ph === 'question' && st.q) questionScreen();
@@ -393,23 +429,21 @@ function tick(first) {
   var q = refs.q, dur = q.dur || 20000, l = remaining();
   var n = Math.ceil(l / dur * 20);
   refs.tks.forEach(function (t, i) { t.classList.toggle('on', i < n); });
-  refs.sec.textContent = D(Math.ceil(l / 1000));
+  var left = D(Math.ceil(l / 1000)); if (refs.sec.textContent !== left) { refs.sec.textContent = left; ink(refs.sec); }
   var pick = pickOf(q);
   refs.stat.textContent = pick >= 0 ? S.saved : l <= 0 ? S.timeup : (dur - l < 1500 ? S.go : '');
   var z = l <= 0;
   if (z !== zero) { zero = z; render(true); }
 }
 
-/* ---------- banner ---------- */
 function banner() {
   var t = conn === 'lost' ? S.lost : Date.now() < backUntil ? S.back : '';
   net.textContent = t; net.className = conn === 'lost' ? '' : 'b'; net.style.display = t ? 'block' : 'none';
 }
 function flashBack() { backUntil = Date.now() + 2000; banner(); setTimeout(banner, 2050); }
 
-/* ---------- network ---------- */
 function toJoin() {
-  token = ''; ss(TK, null); running = false; st = null; mode = 'join'; confirming = false; render(true);
+  token = ''; ss(TK, null); running = false; st = null; mode = 'join'; as = ''; confirming = false; render(true);
 }
 function onState(r) {
   if (!r || r.ok !== true) {
@@ -444,16 +478,17 @@ function poll() {
 }
 function doJoin() {
   if (busy) return;
-  var n = prof.n.trim();
+  var who = homeOf(as), n = who ? who.n : prof.n.trim();
   if (!n) { joinErr = 'name0'; render(true); return; }
   busy = true; joinErr = ''; render(true);
   var b = { c: code, n: n, k: prof.k, t: token || '', l: L }; if (!simple) b.p = toned(prof.p, prof.s);
+  if (who) b.p = who.p; if (HOME) b.h = as === 'guest' ? '' : as;
   api('/api/join', b, 6000).then(function (r) {
     busy = false;
     if (r && r.ok) {
       token = r.t || ''; ss(TK, token);
-      prof.n = (r.n || n).slice(0, 12); if (r.k >= 0 && r.k < 8) prof.k = r.k | 0;
-      ss(PK, JSON.stringify({ n: prof.n, k: prof.k, p: prof.p, s: prof.s }));
+      if (r.h) ss(HK, r.h);
+      if (!who) { prof.n = (r.n || n).slice(0, 12); if (r.k >= 0 && r.k < 8) prof.k = r.k | 0; ss(PK, JSON.stringify({ n: prof.n, k: prof.k, p: prof.p, s: prof.s })); }
       mode = 'loading'; running = true; fails = 0; render(true); poll();
       return;
     }
@@ -463,6 +498,8 @@ function doJoin() {
     render(true);
   }, function () { busy = false; joinErr = 'net'; render(true); });
 }
+function oops() { return h('div', 'err', joinErr ? (S['e_' + joinErr] || S.e_net) : '', { role: 'alert' }); }
+function homeOf(id) { return (HOME || []).filter(function (p) { return p.i === id; })[0]; }
 function answer(i) {
   var q = st && st.q;
   if (!q || st.ph !== 'question' || q.wait || pickOf(q) >= 0 || remaining() <= 0) return;
@@ -488,7 +525,7 @@ app.addEventListener('click', function (ev) {
   }
 });
 
-/* ---------- wake lock and visibility ---------- */
+/* wake lock and visibility */
 function wake() {
   try { if (navigator.wakeLock && !document.hidden) navigator.wakeLock.request('screen').then(function () {}, function () {}); } catch (e) {}
 }
@@ -502,7 +539,6 @@ document.addEventListener('visibilitychange', function () {
 setInterval(tick, 200);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (mode === 'game') render(true); });
 
-/* ---------- start ---------- */
 wake();
 if (!code) { mode = 'bad'; render(true); }
 else if (token) { mode = 'loading'; running = true; render(true); poll(); }

@@ -281,12 +281,13 @@ body = tick.split("\n", 1)[1]
 first = [l.strip() for l in body.splitlines() if l.strip() and not l.strip().startswith("//")]
 check("off (the default): sceneTick's first step after reading the layout returns when the scenes are off and nothing of them exists",
       first[0].startswith('boolean on = "scenes".equals(cfg.homeBg);') and first[1] == 'boolean glass = glassClock(cfg.homeClock, homeCard != null && homeCard.shownCards() > 0, homeCard != null && homeCard.inRow());'
-      and first[2] == "photoGlassTick(cfg, !on && glass);" and first[3].startswith("if (!on && sceneHome == null && !scenesOn) return;"), first[:4])
+      and first[2].startswith("if (sport != null) glass = false;")   # R-1090: the football home has its own clock; it only turns the glass one off
+      and first[3] == "photoGlassTick(cfg, !on && glass);" and first[4].startswith("if (!on && sceneHome == null && !scenesOn) return;"), first[:5])
 check("off: the scene layer is not made at the home's start, only in sceneTick when chosen; turned off, it is shut down and removed whole",
       main.count("new SceneHome(") == 1 and "if (on && sceneHome == null) {" in tick and tick.index("if (on && sceneHome == null) {") < tick.index("new SceneHome(")
       and "sceneHome.shutdown();" in tick and "sceneBackdrop.removeView(sceneHome);" in tick and "sceneHome = null;" in tick
       and "new SceneHome(" not in main[main.index("private View buildUi()") if "private View buildUi()" in main else 0:main.index("private void sceneTick(")])
-check("off: every other use of the layer waits for it to exist (start, stop, trim)", main.count("if (sceneHome != null) sceneHome.") == 3)
+check("off: every other use of the layer waits for it to exist (start, stop, trim, and R-1127 the picture kept for the other screens)", main.count("if (sceneHome != null) sceneHome.") == 4)
 users = sorted(Path(f).name for f in glob.glob(str(HOME / "**/*.java"), recursive=True)
                if re.search(r"\b(SceneHome|SceneDownload|SceneClock)\b", read(Path(f))) and Path(f).name not in ("SceneHome.java", "SceneDownload.java", "SceneClock.java", "ScenePlan.java", "PhotoGlass.java"))
 check("off: only the home's screen (and 4.4's glass clock over the photos, made only while chosen: tests/photo_glass_test.py) knows the scene classes (nothing else can start a read, a download or a timer)", users == ["CouchStage.java", "MainActivity.java"]
@@ -319,7 +320,7 @@ check("«حزم الآفاق» (the owner's «الآفاق», was «المشاه
       and 'row("حزم الآفاق"' in st
       and 'H + "الخلفيات", "الخلفية", "حزم الآفاق", "بقاء كل أفق", "الأفق يتبع الوقت", "الأفق يتبع الطقس",' in hub
       and all(f'{{"{r}", PHOTOS}}' in hub for r in ("الخلفية", "حزم الآفاق", "بقاء كل أفق", "الأفق يتبع الوقت", "الأفق يتبع الطقس"))
-      and all(f'{{"{r}", LOOK}}' in hub for r in ("الساعة", "شكل التطبيقات", "محاذاة التطبيقات", "حجم شريط tvOS", "صفوف شريط tvOS")))
+      and all(f'{{"{r}", LOOK}}' in hub for r in ("الساعة", "شكل التطبيقات", "محاذاة التطبيقات", "حجم الشريط الزجاجي", "صفوف الشريط الزجاجي")))
 check("«بقاء كل أفق», «الأفق يتبع الوقت», «الأفق يتبع الطقس»: rows in «المظهر», off by default (20 s), given to the home, which picks night by the prayer times and fog by the greeting's weather",
       'row("بقاء كل أفق"' in st and 'row("الأفق يتبع الوقت"' in st and 'row("الأفق يتبع الطقس"' in st and 'sp.getBoolean("sceneByTime", false)' in prefs
       and 'sp.getBoolean("sceneByWeather", false)' in prefs and 'sp.getString("sceneStay", "20")' in prefs and '"scene_stay", "scene_time", "scene_weather"' in prov
@@ -343,7 +344,7 @@ main_tile = main[main.index("card.setOnFocusChangeListener((v, has) -> {"):main.
 # 4.4 «شكل التطبيقات» became the row's three ways (the owner approved them; tests/apps_look_test.py has the rest): the stored values of the first
 # version (frame, the default ring; zoom, «تكبير وظل») are today's tiles with that focus, and «تكبير وظل» is how the focused app shows in A and B
 check("4.4 «شكل التطبيقات»: بنرات, أيقونات or مربعات ملونة (today's, the default with its ring); تكبير وظل (larger with a soft shadow, no ring, the name under the row) for A and B, and for the tiles where it was chosen",
-      'HOME_APPS = {"banners", "icons", "tiles", "glass"};' in prefs and '{"بنرات", "أيقونات", "مربعات ملونة", "tvOS"}' in prefs and 'APPS_STORED = {"banners", "icons", "frame", "zoom", "glass"};' in prefs
+      'HOME_APPS = {"banners", "icons", "tiles", "glass"};' in prefs and '{"بنرات", "أيقونات", "مربعات ملونة", "شريط زجاجي"}' in prefs and 'APPS_STORED = {"banners", "icons", "frame", "zoom", "glass"};' in prefs
       and 'sp.getString("appsStyle", "frame")' in prefs and 'row("شكل التطبيقات"' in st
       and '"apps_style"' in prov and 'getStringExtra("appsstyle")' in recv and "appsstyle) " in read(ROOT / "optimize/saver.sh")
       and "final boolean zoom = inDock && appsZoom;" in main_tile and "FavBar.ZOOM_SCALE" in main_tile and "shine.setAlpha(0f);   // the owner (19 Nov): no outline" in main_tile

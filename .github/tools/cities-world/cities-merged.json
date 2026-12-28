@@ -46186,20 +46186,6 @@
 "method": "MWL"
 },
 {
-"country": "CX",
-"country_ar": "جزيرة كريسماس",
-"name_ar": "فلاينغ فيش كوف",
-"name_en": "Flying Fish Cove",
-"lat": -10.4217,
-"lon": 105.6791,
-"tz": "Indian/Christmas",
-"population": 500,
-"capital": true,
-"geonameid": 2078127,
-"order": 225,
-"method": "MWL"
-},
-{
 "country": "VA",
 "name_ar": "مدينة الفاتيكان",
 "name_en": "Vatican City",

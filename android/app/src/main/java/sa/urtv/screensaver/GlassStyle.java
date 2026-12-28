@@ -61,6 +61,22 @@ public final class GlassStyle {
 
     public static Look of(boolean light) { return clearer(light ? LIGHT : DARK); }
 
+    /** the chosen tab while the focus is elsewhere: a lighter solid block, no ring */
+    public static int chosen(Look l) { return l.light ? 0x3314161A : 0x3DFFFFFF; }
+
+    /**
+     * R-968 (the owner, 25 Dec 2026: the line round the boxes looks made by a machine): no page of any look draws a thin line round its boxes;
+     * a see-through tile takes half of that line's light (or ink) into its fill, so that it stands out on a box and on the photo. A whole box stays as it is.
+     */
+    public static int lit(int fill, int line) {
+        int a = fill >>> 24;
+        if (line == 0 || a == 0 || a == 0xFF) return fill;
+        float top = (line >>> 24) / 2f / 255f, under = a / 255f * (1 - top), all = top + under;
+        int out = Math.round(all * 255) << 24;
+        for (int s = 16; s >= 0; s -= 8) out |= Math.round(((line >> s & 0xFF) * top + (fill >> s & 0xFF) * under) / all) << s;
+        return out;
+    }
+
     // ---------------------------------------------------------------- the other looks («المظهر ← الشكل»; the mockups in docs/dev/BACKLOG.md)
     // Each keeps the same backdrop under a strong veil of its own colour, so every look reads by the same rules over every photo.
 
@@ -423,13 +439,14 @@ public final class GlassStyle {
     private static int[][] backgrounds(Look l, float alpha, int hi, int lo) {
         int s = scrimColor(l, alpha);
         int pageHi = over(s, hi), pageLo = over(s, lo);
-        int panelHi = over(l.panel, pageHi), panelLo = over(l.panel, pageLo);
+        int tile = lit(l.panel, l.line);   // as GlassPaint draws it
+        int panelHi = over(tile, pageHi), panelLo = over(tile, pageLo);
         int dialogHi = over(l.dialog, pageHi), dialogLo = over(l.dialog, pageLo);
         return new int[][] {
             {pageHi, pageLo, 0}, {panelHi, panelLo, 0}, {dialogHi, dialogLo, 0}, {over(l.hint, pageHi), over(l.hint, pageLo), 0},
-            {over(l.panel, dialogHi), over(l.panel, dialogLo), 0},   // a tile on a dialog (the Control Center's)
+            {over(tile, dialogHi), over(tile, dialogLo), 0},   // a tile on a dialog (the Control Center's)
             {over(l.focus, panelHi), over(l.focus, panelLo), 1}, {over(l.focus, dialogHi), over(l.focus, dialogLo), 1},
-            {over(l.focus, over(l.panel, dialogHi)), over(l.focus, over(l.panel, dialogLo)), 1},
+            {over(l.focus, over(tile, dialogHi)), over(l.focus, over(tile, dialogLo)), 1},
         };
     }
 

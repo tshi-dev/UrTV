@@ -388,3 +388,5 @@ Checked includes the new capitals. Fixed counts changes to existing names only. 
 ## After the review
 
 The owner's rule: the app never lists «إسرائيل» as a country (Palestine has its own checked list), and Western Sahara is not a separate country (its cities are Morocco's). `merge.py` drops IL and EH (one row each), and the test checks the data, the list, the page and CITIES.md.
+
+Since 4.5 `merge.py` drops CX too (one row): an island named after another people's feast, and the app shows no such name. A place saved there keeps its coordinates, its hours and its calculation (`OwnPlace`, `tests/own_place_test.py`).

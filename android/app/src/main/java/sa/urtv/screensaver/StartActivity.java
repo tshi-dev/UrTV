@@ -24,7 +24,7 @@ import java.util.List;
  * 4.4 «ابدأ بـ» (the owner, docs/mockups/start-presets/ 01, 02, 08, 09): how the TV starts. Four tiles, the owner's three («الوضع البسيط», «كامل», «كنبة»)
  * and «المزيد» (the other three); under them what the focused one turns on and off. OK applies it (Prefs.applyStart); «كامل» first asks which parts
  * to take out (02); Back is «خلّه مثل ما هو» (nothing changes). A TV that got 4.4 as an update sees it once as a welcome, the focus on «خلّه مثل
- * ما هو» (EXTRA_WELCOME); a new TV on «كامل». After that it lives in «الإعدادات ← الشكل ← ابدأ من جديد». The pictures are small JPGs in the
+ * ما هو» (EXTRA_WELCOME); a new TV on «كامل». After that it lives in «الإعدادات ← شاشتك ← الشكل ← ابدأ من جديد». The pictures are small JPGs in the
  * app (assets/starts), decoded once, off nothing heavy: a screen opened by a person, not the home.
  */
 public class StartActivity extends Activity {
@@ -39,7 +39,7 @@ public class StartActivity extends Activity {
     private boolean welcome, more, full;
     private final List<TextView> words = new ArrayList<>();   // the page's words and their sizes (sp), and its pictures: fitPage
     private final List<Integer> sizes = new ArrayList<>();
-    private final List<View> shots = new ArrayList<>();
+    private final List<ImageView> shots = new ArrayList<>();
     private final java.util.Map<String, Typeface> fonts = new java.util.HashMap<>();
 
     /** R-722: our home opens this page by itself, in front of it: stuck, it would hold the TV until a key; the app ends and the home is there */
@@ -59,7 +59,7 @@ public class StartActivity extends Activity {
         page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
         page.setLayoutDirection(Dir.layout());
-        int safeY = Math.round(getResources().getDisplayMetrics().heightPixels * 0.06f), safeX = Math.round(getResources().getDisplayMetrics().widthPixels * 0.045f);
+        int safeY = Math.round(getResources().getDisplayMetrics().heightPixels * 0.06f), safeX = Math.round(getResources().getDisplayMetrics().widthPixels * SIDE);
         page.setPadding(safeX, safeY, safeX, safeY);
         root.addView(page, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
@@ -73,7 +73,7 @@ public class StartActivity extends Activity {
         sizes.clear();
         shots.clear();
         if (full) { drawFull(); return; }
-        TextView title = text(more ? "المزيد" : "ابدأ بـ", 34, look.text, "Bold");
+        TextView title = text(more ? "المزيد" : "ابدأ من جديد".equals(getIntent().getStringExtra(SettingsActivity.ROW)) ? "ابدأ من جديد" : "ابدأ بـ", 34, look.text, "Bold");
         page.addView(title);
         TextView sub = text("اختر كيف يبدأ تلفزيونك. تقدر تغيّره بعدين.", 17, look.sub, "Regular");
         page.addView(sub, lp(-2, -2, 4, 0));
@@ -85,7 +85,7 @@ public class StartActivity extends Activity {
         for (String k : keys) {
             View t = tile(k);
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1f);
-            p.setMarginEnd(dp(16));
+            p.setMarginEnd(dp(GAP));
             grid.addView(t, p);
             if (first == null) first = t;
             if (!more && !welcome && "full".equals(k)) focus = t;   // F147: a fresh TV: the focus is on «كامل» (it asks which parts to take out first), never on «نظيف» (now «الوضع البسيط»), where one reflex OK turned the adhan and the rest off
@@ -111,7 +111,7 @@ public class StartActivity extends Activity {
             page.addView(same, lp(dp(360), -2, 0, 12));
             focus = same;
         }
-        TextView hint = text(more ? "رجوع يرجّعك للبدايات الثلاث" : "رجوع يخلّي تلفزيونك مثل ما هو. وتلقى هذي الشاشة في الإعدادات ← الشكل ← ابدأ من جديد", 14, look.sub, "Regular");
+        TextView hint = text(more ? "رجوع يرجّعك للبدايات الثلاث" : "رجوع يخلّي تلفزيونك مثل ما هو. وتلقى هذي الشاشة في الإعدادات ← شاشتك ← الشكل ← ابدأ من جديد", 14, look.sub, "Regular");
         page.addView(hint);
         fitPage(keys);
         View f = focus != null ? focus : first;
@@ -121,9 +121,10 @@ public class StartActivity extends Activity {
     /** the whole page on the screen, whichever tile has the focus (its lines are under the grid): StartFit; a page that fits is not touched */
     private void fitPage(String[] keys) {
         final android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
-        StartFit.fit(dm.heightPixels, getResources().getConfiguration().fontScale, (pic, w) -> {
+        final int whole = picture(keys.length);
+        StartFit.fit(dm.heightPixels, getResources().getConfiguration().fontScale, whole, (pic, w) -> {
             for (int i = 0; i < words.size(); i++) words.get(i).setTextSize(TypedValue.COMPLEX_UNIT_SP, sizes.get(i) * w);
-            for (View s : shots) { s.getLayoutParams().height = dp(pic); s.requestLayout(); }
+            for (ImageView s : shots) { s.getLayoutParams().height = dp(pic); s.setScaleType(pic == whole ? ImageView.ScaleType.CENTER_CROP : ImageView.ScaleType.FIT_CENTER); s.requestLayout(); }   // as wide as its tile, else smaller and still whole
             int tall = 0;
             for (String k : keys) {
                 say(k);
@@ -136,7 +137,13 @@ public class StartActivity extends Activity {
         offLine.setText("");
     }
 
-    /** a start's tile: its picture, its name, its line; focus is a scale and a shadow (the owner), no ring */
+    /** the pictures' height in dp: 16:9 as wide as their tile, nothing cut away */
+    private int picture(int tiles) { android.util.DisplayMetrics dm = getResources().getDisplayMetrics(); return StartFit.whole(dm.widthPixels / dm.density, dm.widthPixels * SIDE / dm.density, tiles, GAP); }
+
+    private static final float SIDE = 0.045f;
+    private static final int GAP = 16;
+
+    /** a start's tile: its picture, its name, its line; the focus is the look's whole solid block as on every page (R-980), a little larger, no ring */
     private View tile(final String key) {
         LinearLayout t = new LinearLayout(this);
         t.setOrientation(LinearLayout.VERTICAL);
@@ -150,22 +157,23 @@ public class StartActivity extends Activity {
         t.setBackground(bg);
         t.setClipToOutline(true);
         ImageView pic = new ImageView(this);
-        pic.setScaleType(ImageView.ScaleType.CENTER_CROP);
         Bitmap bm = pics.get(key);
         if (bm != null) pic.setImageBitmap(bm); else load(key, pic);
-        t.addView(pic, new LinearLayout.LayoutParams(-1, dp(StartFit.PIC)));
+        t.addView(pic, new LinearLayout.LayoutParams(-1, dp(StartFit.PIC_LEAST)));   // its height: fitPage
         shots.add(pic);
         String[] st = "more".equals(key) ? null : Parts.start(key);
-        TextView name = text(st == null ? "المزيد" : st[1], 22, look.text, "Bold");
+        final TextView name = text(st == null ? "المزيد" : st[1], 22, look.text, "Bold");
         name.setPadding(dp(14), dp(10), dp(14), 0);
         t.addView(name);
-        TextView line = text(st == null ? "مصلّي، رياضة، للصغار" : st[2], 14, look.sub, "Regular");
+        final TextView line = text(st == null ? "مصلّي، رياضة، للصغار" : st[2], 14, look.sub, "Regular");
         line.setPadding(dp(14), dp(2), dp(14), dp(12));
         t.addView(line);
         t.setOnFocusChangeListener((v, has) -> {
             v.animate().cancel();
             v.animate().scaleX(has ? 1.06f : 1f).scaleY(has ? 1.06f : 1f).translationZ(has ? dp(12) : 0).setDuration(150).start();
-            ((GradientDrawable) v.getBackground()).setColor(has ? look.dialog : look.panel);
+            ((GradientDrawable) v.getBackground()).setColor(has ? look.focus : look.panel);
+            name.setTextColor(has ? look.onFocus : look.text);
+            line.setTextColor(has ? look.onFocusSub : look.sub);
             if (has) say(key);
         });
         t.setOnClickListener(v -> choose(key));
@@ -194,14 +202,14 @@ public class StartActivity extends Activity {
     /** another start chosen while the simple mode is on: it is kept, and seen once the mode is off, so its page comes with the words for it (the family PIN is asked there) */
     private boolean simpleOn(String key) {
         if ("same".equals(key) || CleanMask.state(this) == CleanMask.OFF) return false;
-        android.widget.Toast.makeText(this, conv("انحفظ. يظهر على شاشتك لما تطفّي الوضع البسيط"), android.widget.Toast.LENGTH_LONG).show();
+        Say.make(this, conv("انحفظ. يظهر على شاشتك لما تطفّي الوضع البسيط"), android.widget.Toast.LENGTH_LONG).show();
         return true;
     }
 
     /** the switch, what stays and the picture of the home: the launcher's page (CleanActivity) */
     private void simplePage() {
         try { startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.CleanActivity")); }
-        catch (RuntimeException e) { android.widget.Toast.makeText(this, conv("حدّث تطبيق تلفزيونك أو ثبّته أولاً"), android.widget.Toast.LENGTH_LONG).show(); }
+        catch (RuntimeException e) { Say.make(this, conv("حدّث تطبيق تلفزيونك أو ثبّته أولاً"), android.widget.Toast.LENGTH_LONG).show(); }
     }
 
     private void choose(String key) {
@@ -232,9 +240,9 @@ public class StartActivity extends Activity {
                     finish();
                     return;
                 }
-                android.widget.Toast.makeText(this, conv("للصغار يحتاج رمزًا: حط الرمز، ثم اختر شكل للصغار مرة ثانية"), android.widget.Toast.LENGTH_LONG).show();
+                Say.make(this, conv("للصغار يحتاج رمزًا: حط الرمز، ثم اختر شكل للصغار مرة ثانية"), android.widget.Toast.LENGTH_LONG).show();
                 try { startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.ParentalActivity")); }
-                catch (RuntimeException e) { android.widget.Toast.makeText(this, conv("ثبّت تطبيق تلفزيونك أولاً"), android.widget.Toast.LENGTH_LONG).show(); }
+                catch (RuntimeException e) { Say.make(this, conv("ثبّت تطبيق تلفزيونك أولاً"), android.widget.Toast.LENGTH_LONG).show(); }
             });
         }, "kids-pin").start();
     }

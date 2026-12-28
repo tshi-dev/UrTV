@@ -52,12 +52,33 @@ final class Guests {
     /** the settings app's copy (its GuestsMask), told on a thread: each telling says what stands when its turn comes, so the last one is right */
     static void tell(Context c) {
         final Context app = c.getApplicationContext();
+        final int mine;
+        synchronized (WAIT) { mine = ++asked; }
         new Thread(() -> {
             synchronized (Guests.class) {
                 Bundle b = new Bundle();
                 b.putInt("mask", on(app) ? 1 : 0);
-                try { app.getContentResolver().call(Uri.parse("content://sa.urtv.screensaver.config"), "guests_mask", null, b); } catch (RuntimeException ignored) { }   // not installed, or older: it asks by itself
+                try { Bundle told = !HomePage.providerIsOurs(app) ? null : app.getContentResolver().call(Uri.parse("content://sa.urtv.screensaver.config"), "guests_mask", null, b); } catch (RuntimeException ignored) { }   // not installed, or older: it asks by itself
             }
+            synchronized (WAIT) { said = Math.max(said, mine); }
+            MAIN.post(Guests::go);
         }, "guests-tell").start();
+    }
+
+    private static final android.os.Handler MAIN = new android.os.Handler(android.os.Looper.getMainLooper());
+    private static final Object WAIT = new Object();
+    private static int asked, said;
+    private static Runnable next;   // the UI thread only
+
+    /** the screensaver, once its app knows of the switch pressed a moment ago (its first page would still show the family's things, R-1240); never later than two seconds */
+    static void whenTold(Runnable start) {
+        next = start;
+        go();
+        if (next != null) MAIN.postDelayed(() -> { if (next == start) { next = null; start.run(); } }, 2000);
+    }
+    private static void go() {
+        synchronized (WAIT) { if (said < asked) return; }
+        Runnable r = next; next = null;
+        if (r != null) r.run();
     }
 }

@@ -90,6 +90,9 @@ public final class DominoTable {
         game.pass(p); return after(HAND);
     }
 
+    /** The round in hand is dealt again (DominoGame.redeal): the hands were on the phones and one remote plays on. */
+    public boolean redeal() { if (!game.redeal()) return false; enter(); return true; }
+
     /** The button under the hand in TURN: DRAW, PASS, or -1 when a tile fits (no button). */
     public int button() {
         if (state != State.TURN) return -1;

@@ -49,7 +49,7 @@ final class PrayerMath {
      * 101  Libya (Tripoli, Benghazi: Africa/Tripoli): Fajr 18°, Isha 17°, Dhuhr a minute later, sunrise, Asr and Maghrib untouched. **Ours too** (Aladhan has
      *      none; before this Libya was given the Egyptian method, whose Fajr is 8 minutes early there). The figures are fitted to the Benghazi 2026 prayer
      *      table of pull request 23 (all 365 days): Fajr, Asr, Maghrib and Isha within a minute every day, Dhuhr exactly a minute later than the sun's noon.
-     * Asr is the shadow-length-one (Shafi'i) Asr for all of them; Maghrib is sunset (0.833°) except for the Ja'fari.
+     * Asr is the shadow-length-one (Shafi'i) Asr for all of them, unless the person chose the Hanafi one ({@link #HANAFI}); Maghrib is sunset (0.833°) except for the Ja'fari.
      */
     static final class Method {
         final int id;
@@ -100,10 +100,19 @@ final class PrayerMath {
     };
 
     /** Does Aladhan have this method under this id? Ours (OMAN) it has not: the times are computed here only. */
-    static boolean aladhanKnows(int id) { return id < OMAN; }
+    static boolean aladhanKnows(int id) { return base(id) < OMAN; }
+
+    /**
+     * R-1031 «وقت العصر» الحنفي: the Asr when a thing's shadow is twice as long as the thing. It travels as a part of the method's number (4 is Umm al-Qura,
+     * 1004 the same with the Hanafi Asr), so the day's kept times, the alarm's identity and Aladhan's answer are never mixed with the other Asr's.
+     */
+    static final int HANAFI = 1000;
+    static int withAsr(int id, boolean hanafi) { return hanafi && id != JAFARI ? id + HANAFI : id; }
+    static boolean hanafi(int id) { return id >= HANAFI; }
+    static int base(int id) { return id % HANAFI; }
 
     static Method method(int id) {
-        for (Method m : METHODS) if (m.id == id) return m;
+        for (Method m : METHODS) if (m.id == base(id)) return m;
         return METHODS[1];
     }
 
@@ -195,7 +204,7 @@ final class PrayerMath {
         double fajr = adj(angleTime(jd0, calcLat, m.fajr, 5, true), tzHours, lng);
         double sunrise = adj(angleTime(jd0, calcLat, .833, 6, true), tzHours, lng);
         double dhuhr = adj(noon(jd0, 12), tzHours, lng);
-        double asr = adj(asrTime(jd0, calcLat, 13), tzHours, lng);
+        double asr = adj(asrTime(jd0, calcLat, 13, hanafi(methodId) ? 2 : 1), tzHours, lng);
         double sunset = adj(angleTime(jd0, calcLat, .833, 18, false), tzHours, lng);
         double maghrib = adj(angleTime(jd0, calcLat, m.maghrib, 18, false), tzHours, lng);
         double night = fix(sunrise - sunset, 24);
@@ -319,9 +328,9 @@ final class PrayerMath {
         return a;
     }
 
-    private static double asrTime(double jd0, double lat, double t) {
+    private static double asrTime(double jd0, double lat, double t, int shadow) {
         double decl = sun(jd0, t / 24)[0];
-        double a = -Math.atan(1 / (1 + Math.tan(Math.abs(lat - decl) * RAD))) / RAD;
+        double a = -Math.atan(1 / (shadow + Math.tan(Math.abs(lat - decl) * RAD))) / RAD;
         return angleTime(jd0, lat, a, t, false);
     }
 

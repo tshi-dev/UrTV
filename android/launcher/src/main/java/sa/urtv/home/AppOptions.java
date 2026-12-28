@@ -34,16 +34,16 @@ final class AppOptions {
     static final String MOVE = S.n("انقل"), HIDE = S.n("أخفِ"), LOCK = S.n("اقفل"), UNLOCK = S.n("افتح القفل"),
             ADD_FAV = S.n("أضف للمفضلة"), REMOVE_FAV = S.n("شيله من المفضلة"), INFO = S.n("تفاصيل التطبيق"),
             START = S.n("افتحه أول ما يشتغل التلفزيون"), NO_START = S.n("لا تفتحه أول ما يشتغل التلفزيون"),
-            UNINSTALL = S.n("إلغاء التثبيت"), STORE = S.n("صفحته في المتجر"), ICON_ROW = S.n("تغيير الأيقونة"), ALL_APPS = S.n("كل التطبيقات");
+            UNINSTALL = S.n("إلغاء التثبيت"), STORE = S.n("صفحته في المتجر"), ICON_ROW = S.n("الاسم والأيقونة"), ALL_APPS = S.n("كل التطبيقات");
 
     /** What the box offers for this app, and what each does (null: the row is not there; kids mode moves and hides nothing). */
     static final class Spec {
-        Runnable move, hide, lock, favourite, info;
+        Runnable move, hide, lock, favourite, info;   // lock, info null: not offered («الألعاب»)
         Runnable uninstall;   // null: not offered (a system app, or ours)
         Runnable store;       // null: not offered (no Play Store on this TV)
         Runnable allApps;     // «الوضع البسيط»: «كل التطبيقات» in the place of «انقل» (null: not offered)
-        Runnable icon;        // 4.5 «تغيير الأيقونة»: «زجاجي» only, never in kids mode (null: not offered)
-        Runnable start;       // 4.5 «يفتح على طول»: what is in the favourites, never in kids mode (null: not offered)
+        Runnable icon;        // «الاسم والأيقونة»: every look (R-1086), never in kids mode (null: not offered)
+        Runnable start;       // «يفتح على طول»: what is in the favourites, never in kids mode (null: not offered)
         boolean locked, favouriteNow, startNow;
         String lockLabel;     // null: «اقفل» / «افتح القفل»; kids mode: «الرقابة الأبوية» (the way out, behind the PIN)
     }
@@ -66,7 +66,6 @@ final class AppOptions {
         GradientDrawable bg = new GradientDrawable();
         bg.setCornerRadius(px(BOX_RADIUS, d));
         bg.setColor(dialog);
-        bg.setStroke(Math.max(1, px(0.5f, d)), l.line);
         box.setBackground(bg);
 
         final PopupWindow[] pw = new PopupWindow[1];
@@ -100,7 +99,7 @@ final class AppOptions {
         LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(0, rowH, 1f);
         ip.setMarginStart(px(GAP, d));
         icons.addView(star, sp);
-        if (s.info != null) icons.addView(info, ip);   // a source has no page of details: ★ alone, the whole row
+        if (s.info != null) icons.addView(info, ip);   // null: not an app («الألعاب», a source): ★ alone, the whole row
         LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(-1, rowH);
         if (!rows.isEmpty()) rp.topMargin = px(GAP, d);
         box.addView(icons, rp);
@@ -116,8 +115,9 @@ final class AppOptions {
         }
         info.setNextFocusUpId(rows.isEmpty() ? info.getId() : rows.get(rows.size() - 1).getId());
         info.setNextFocusDownId(info.getId());
-        star.setNextFocusLeftId(Dir.rtl() ? info.getId() : star.getId());
-        star.setNextFocusRightId(Dir.rtl() ? star.getId() : info.getId());
+        int side = s.info != null ? info.getId() : star.getId();
+        star.setNextFocusLeftId(Dir.rtl() ? side : star.getId());
+        star.setNextFocusRightId(Dir.rtl() ? star.getId() : side);
         info.setNextFocusRightId(Dir.rtl() ? star.getId() : info.getId());
         info.setNextFocusLeftId(Dir.rtl() ? info.getId() : star.getId());
 

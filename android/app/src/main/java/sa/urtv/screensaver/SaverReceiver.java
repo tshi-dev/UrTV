@@ -20,7 +20,7 @@ import java.util.Locale;
  *   am broadcast -n sa.urtv.screensaver/.SaverReceiver -a sa.urtv.screensaver.CITIES
  *   am broadcast -n sa.urtv.screensaver/.SaverReceiver -a sa.urtv.screensaver.SET
  *       [--es city 'الرس'] [--es lat 25.86 --es lon 43.49 --es tz Asia/Kuwait]   (tz is needed for a place that is not in the list) [--es teams '136013:Al-Hilal,150643:Al-Zulfi']
- *       [--es panel prayers] [--es panel2 hourly|none] [--es home_panel prayers,hourly,verse|none] [--es greeting on|off] [--es matchestoday on|off] [--es matchbig on|off] [--es nightline off|mid|third] [--es duaadhan on|off] [--es goldcard off|with|only] [--es teamcap 40|80|0] [--es greetingname NAME|off] [--es homephotos same|own] [--es homepacks id,id|none] [--es homeours on|off] [--es albummode seconds|ten|minute] [--es albumtitle on|off] [--es albumfit fit|fill] [--es albumsize normal|tall] [--es cleartext on|off] [--es photoplace on|off] [--es looksync on|off] [--es surface quick|cards|tray:30..100:look|glass|graphite] [--es accent amber|gold|green|teal|sky|violet|rose|coral|default] [--es baropacity 30..100] [--es walldim 0..90] [--es focusstyle solid|frame|glow] [--es albummode seconds|minute] [--es albumdate on|off] [--es pillshidden markets,matches,center|none] [--es listenpill on|off] [--es updatebell on|off] [--es watchnext on|off] [--es appearance dark|light|auto] [--es look glass|graphite|navy|clean] [--es homelayout classic|couch|football] [--es favbar 5|6|7|8|all] [--es pagesdark on|off] [--es adhanbar on|off] [--es yearstrip on|off] [--es minrating 7]
+ *       [--es panel prayers] [--es panel2 hourly|none] [--es home_panel prayers,hourly,verse|none] [--es greeting on|off] [--es matchestoday on|off] [--es matchbig on|off] [--es nightline off|mid|third] [--es duaadhan on|off] [--es goldcard off|with|only] [--es teamcap 40|80|0] [--es greetingname NAME|off] [--es homephotos same|own] [--es homepacks id,id|none] [--es homeours on|off] [--es albummode seconds|ten|minute] [--es albumtitle on|off] [--es albumfit fit|fill] [--es albumsize normal|tall] [--es cleartext on|off] [--es photoplace on|off] [--es kahf on|off] [--es looksync on|off] [--es surface quick|cards|tray:30..100:look|glass|graphite] [--es accent amber|gold|green|teal|sky|violet|rose|coral|default] [--es baropacity 30..100] [--es walldim 0..90] [--es focusstyle solid|frame|glow] [--es albummode seconds|minute] [--es albumdate on|off] [--es pillshidden markets,matches,center|none] [--es listenpill on|off] [--es updatebell on|off] [--es watchnext on|off] [--es appearance dark|light|auto] [--es look glass|graphite|navy|clean] [--es homelayout classic|couch|football] [--es favbar 5|6|7|8|all] [--es pagesdark on|off] [--es adhanbar on|off] [--es yearstrip on|off] [--es minrating 7]
  *       [--es sunrise on|off] [--es prayerbar on|off] [--es wxmore on|off] [--es months default|levant] [--es verse day|3|10] [--es versekind both|verse|hadith] [--es seconds on|off] [--es backexit press|hold|three] [--es occasion on|off] [--es nightdim on|off] [--es nightpics on|off] [--es taskspill on|off] [--es backsaver on|off] [--es genres Drama,Comedy] [--es langs English]
  *       [--es photos 30] [--es idle 10] [--es digits hindi|latin] [--es hijrioffset -2..2] [--es hijriline on|off] [--es clock24 on|off] [--es ramtier low|mid|normal|auto] [--es lite auto|on|off] [--es lang ar|en]
  *       [--es design info|clean|big|frame|dayline] [--es bar none|prayers|slot|weather] [--es barat bottom|clock] [--es wx auto|usual|clock|corner|off]
@@ -50,7 +50,7 @@ import java.util.Locale;
  * matchestoday = the «المباريات» card shows only today's games, in the city's day (on), or the week's as always (off, the default).
  * pagesdark = the home's markets and matches pages in the dark look (on, the default) or in the home's look (off).
  * watchnext = «كمّل المشاهدة» under the home screen's favourites (on, the default, or off); it needs the home app's TV listings permission.
- * homerows = 4.4 «صفوف تحت المفضلة»: ▼ past the favourites shows rows of the apps by kind (on, the default, or off).
+ * homerows = 4.4 «صفوف تحت المفضلة»: ▼ past the favourites shows rows of the apps by kind (on or off; until chosen: on in «كنبة» and «tvOS», off in our first look).
  * updatebell = the «جرس التحديثات» on the home screen (on, the default, or off: only the bell goes; it shows only while the Play Store has updates waiting).
  * greetingname = a name after the home's greeting («صباح الخير، علاء»), at most 30 letters on one line, or off (the default: the greeting alone).
  * greeting = the greeting and the weather line above the home screen's clock (on, the default, or off: the plain good-morning).
@@ -60,6 +60,7 @@ import java.util.Locale;
  * months = default («أكتوبر») or levant («تشرين الأول»), the Gregorian month's names on both screens.
  * occasion, nightdim, taskspill = on (the default, as always) or off: «المناسبة القادمة» at the bottom middle of the screensaver (the
  * countdown to Ramadan and the feasts), «تعتيم الليل» (the screensaver darker at night), the «المهام» button on the home screen.
+ * ayah = on (the default) or off: «إظهار الآية والحديث», the ayah's and the hadith's area in the screensaver's designs (#ayah=0 when off).
  * nightpics = on or off (the default): «صور ليلية» (NightPics), dark pictures and soft words on the home and the screensaver from Isha to Fajr, in place of nightdim.
  * backtwice = on or off (the default): «رجوع مرتين يفتح شاشة التوقف», Back twice within a second on our home starts the screensaver
  * backsaver = on or off (the default): «الرجوع يفتح شاشة التوقف», Back on our home starts the screensaver; the home follows it when it
@@ -75,9 +76,10 @@ import java.util.Locale;
  * national = auto (as always from now: the quiet green look on National Day, 21-25 September, and Founding Day, 20-24 February) or off.
  * cardstyle = the look of the card beside the clock (Prefs.CARD_STYLES; current is the plain card).
  * sidecards = off|a|b: «كنبة»'s side cards (4.4 beta 4, «b» by default since the owner's pick of 28 Nov 2026: Prefs.SIDE_CARDS_DEFAULT).
+ * asr = «وقت العصر»: standard (the majority, the default) or hanafi.
  * nightline = «أوقات الليل»: a line under today's prayers, half of the night (mid) or its last third (third), from Maghrib to the next Fajr; off is the default.
- * iftar = «رمضان في البيت»: the countdown over the screen in the last minutes before Maghrib in Ramadan (15 the default, off, 5 to 30); cannon = its one soft boom before that
- * adhan (on the default); suhoor = the same before the imsak, when the TV is on (off the default); taraweeh = the mosque's time, or isha.
+ * iftar = «رمضان في البيت»: the countdown over the screen in the last minutes before Maghrib in Ramadan (off the default, 5 to 30); cannon = its one soft boom before that
+ * adhan (off the default); suhoor = the same before the imsak, when the TV is on (off the default); taraweeh = the mosque's time, or isha.
  * duaadhan = «دعاء الوسيلة»: its card for a few minutes after the adhan, on the screensaver and the home; off is the default, never in kids mode.
  * goldcard = «الذهب بالعيار»: 24, 22, 21 and 18 in the stocks card, with the stocks (with) or alone (only), a gram in the city's currency.
  * matchbig = «تكبير مباراة فريقك»: a followed team's live game big and the card's other games under it; off (the default) shows it alone.
@@ -89,6 +91,7 @@ import java.util.Locale;
  * first one, or none (the default). Kept with any clock size; the page shows it only beside the small clock.
  * mkbar = the markets line at the top, on (default) or off (the weather stays; the list is kept); clocksize = the screensaver's clock.
  * markets = up to four of Prefs.MARKETS at the top left, in order; mkstyle = arrows only (as always) or the price and the day's change.
+ * stocks_page = what the home's stocks page shows besides the list and the chart: line,companies (the default), one of them, or none.
  * stocks = the watchlist of the stocks card (panel stocks): up to Prefs.MAX_STOCKS Tadawul codes (4 digits) or US tickers.
  * stkchg = «تغيّر الأسهم»: every stock's change as a percentage (pct, the default) or an amount.
  * clock24 = «ساعة ٢٤»: every time of day as 24-hour (on) or 12-hour with ص and م (off, the default; ClockSetting).
@@ -254,7 +257,9 @@ public class SaverReceiver extends BroadcastReceiver {
             return "error: prayeradj is one of on off";
         String prayerMethod = i.getStringExtra("prayermethod");
         if (prayerMethod != null && PrayerMethod.parse(prayerMethod) == null)
-            return "error: prayermethod is one of jafari gulf auto";
+            return "error: prayermethod is one of " + String.join(" ", PrayerMethod.CHOICES);
+        String asr = i.getStringExtra("asr");
+        if (asr != null && !isChoice(Prefs.ASR, asr)) return "error: asr is one of " + choices(Prefs.ASR);
         int[] adj = null;   // «تعديل وقت الصلاة»: each given prayer is a whole number of minutes, −20..20; the rest stay
         for (int k = 0; k < PrayerAdj.COUNT; k++) {
             String v = i.getStringExtra("adj_" + PrayerAdj.KEYS[k]);
@@ -283,8 +288,9 @@ public class SaverReceiver extends BroadcastReceiver {
         if (kickoffOn != null && !kickoffOn.matches("on|off|silent|whistle")) return "error: kickoff is one of on off silent whistle";
         for (String[] x : new String[][] {{"kickoffgoal", kickoffGoal}, {"kickoffend", kickoffEnd}, {"kickoffover", kickoffOver}})
             if (x[1] != null && !"on".equals(x[1]) && !"off".equals(x[1])) return "error: " + x[0] + " is one of on off";
+        String ayah = i.getStringExtra("ayah");
         String backSaver = i.getStringExtra("backsaver"), backTwice = i.getStringExtra("backtwice"), fbHide = i.getStringExtra("fbhide"), dateNum = i.getStringExtra("datenum"), searchPill = i.getStringExtra("searchpill"), hijriLine = i.getStringExtra("hijriline");
-        for (String[] x : new String[][] {{"occasion", occasion}, {"nightdim", nightDim}, {"nightpics", nightPics}, {"taskspill", tasksPill}, {"backsaver", backSaver}, {"backtwice", backTwice}, {"fbhide", fbHide}, {"datenum", dateNum}, {"searchpill", searchPill}, {"hijriline", hijriLine}})
+        for (String[] x : new String[][] {{"occasion", occasion}, {"ayah", ayah}, {"nightdim", nightDim}, {"nightpics", nightPics}, {"taskspill", tasksPill}, {"backsaver", backSaver}, {"backtwice", backTwice}, {"fbhide", fbHide}, {"datenum", dateNum}, {"searchpill", searchPill}, {"hijriline", hijriLine}})
             if (x[1] != null && !"on".equals(x[1]) && !"off".equals(x[1])) return "error: " + x[0] + " is one of on off";
         String verse = i.getStringExtra("verse");
         if (verse != null && !QuoteEvery.valid(verse)) return "error: verse is one of day 3 10";
@@ -330,6 +336,8 @@ public class SaverReceiver extends BroadcastReceiver {
         if (clearText != null && !"on".equals(clearText) && !"off".equals(clearText)) return "error: cleartext is one of on off";
         String place = i.getStringExtra("photoplace");   // 4.5 «مكان الصورة»
         if (place != null && !"on".equals(place) && !"off".equals(place)) return "error: photoplace is one of on off";
+        String kahf = i.getStringExtra("kahf");   // 4.5 «تذكير سورة الكهف»
+        if (kahf != null && !"on".equals(kahf) && !"off".equals(kahf)) return "error: kahf is one of on off";
         String glowMode = i.getStringExtra("glow");   // «توهّج لون التطبيق»
         if (glowMode != null && !"off".equals(glowMode) && !"light".equals(glowMode) && !"on".equals(glowMode)) return "error: glow is one of off light on";
         String albumTitle = i.getStringExtra("albumtitle");
@@ -505,6 +513,8 @@ public class SaverReceiver extends BroadcastReceiver {
             if (stocks.isEmpty() || stocks.size() > Prefs.MAX_STOCKS)
                 return "error: stocks is 1 to " + Prefs.MAX_STOCKS + " codes or tickers";
         }
+        String stocksPage = i.getStringExtra("stocks_page");
+        if (stocksPage != null && !Prefs.stocksPageOk(stocksPage)) return "error: stocks_page is line,companies or one of them or none";
         String slot = i.getStringExtra("slot");
         if (slot != null && !isChoice(Prefs.SLOTS, slot))
             return "error: slot is one of " + choices(Prefs.SLOTS);
@@ -582,6 +592,7 @@ public class SaverReceiver extends BroadcastReceiver {
         if (albumTitle != null) p.setAlbumTitle("on".equals(albumTitle));
         if (clearText != null) p.setClearText("on".equals(clearText));
         if (place != null) p.setPhotoPlace("on".equals(place));
+        if (kahf != null) p.setFridayKahf("on".equals(kahf));
         if (glowMode != null) p.setGlowMode(glowMode);
         if (albumFit != null) p.setAlbumFit(albumFit);
         if (albumSize != null) p.setAlbumSize(albumSize);
@@ -644,6 +655,7 @@ public class SaverReceiver extends BroadcastReceiver {
         if (seconds != null) p.setSeconds("on".equals(seconds));
         if (backExit != null) p.setHomeExit(backExit);
         if (occasion != null) p.setOccasion("on".equals(occasion));
+        if (ayah != null) p.setSaverAyah("on".equals(ayah));
         if (nightDim != null) p.setNightDim("on".equals(nightDim));
         if (nightPics != null) p.setNightPics("on".equals(nightPics));
         if (tasksPill != null) p.setTasksPill("on".equals(tasksPill));
@@ -658,6 +670,7 @@ public class SaverReceiver extends BroadcastReceiver {
         if (hijriLine != null) p.setHijriShown("on".equals(hijriLine));
         if (searchPill != null) p.setSearchPill("on".equals(searchPill));
         if (prayerMethod != null) p.setPrayerMethod(PrayerMethod.parse(prayerMethod));
+        if (asr != null) p.setAsr(asr);
         if (adj != null) p.setPrayerAdj(adj);
         if (hijriOffset != null) p.setHijriOffset(hijriOffset);
         if (prayerAdj != null) p.setPrayerAdjOn("on".equals(prayerAdj));
@@ -689,6 +702,7 @@ public class SaverReceiver extends BroadcastReceiver {
         if (clockFace != null) p.setClockFace(clockFace);
         if (stocks != null) p.setStocks(stocks);
         if (stkChg != null) p.setStkChg(stkChg);
+        if (stocksPage != null) p.setStocksPage(stocksPage);
         if (slot != null) p.setSlot(slot);
         if (cd != null) {
             if ("clear".equals(cd)) p.setCountdown("", "");
@@ -836,7 +850,7 @@ public class SaverReceiver extends BroadcastReceiver {
             + "\ngreeting: " + (p.greeting() ? "on" : "off")
             + "\ngreetingname: " + (p.greetingName().isEmpty() ? "off" : p.greetingName())
             + "\nlistenpill: " + (p.listenPill() ? "on" : "off")
-            + "\nhomephotos: " + (p.homePhotosSame() ? "same" : "own") + "\nhomepacks: " + (p.homePacksOn().isEmpty() ? "none" : PhotoPacks.joinOn(p.homePacksOn())) + "\nhomeours: " + (p.homeOursOn() ? "on" : "off") + "\nhomemine: " + (p.homeMine() == null ? "same" : p.homeMine()) + "\nalbummode: " + p.albumMode() + "\nalbumdate: " + (p.albumDate() ? "on" : "off") + "\nalbumtitle: " + (p.albumTitle() ? "on" : "off") + "\nalbumfit: " + p.albumFit() + "\nalbumsize: " + p.albumSize() + "\ncleartext: " + (p.clearText() ? "on" : "off") + "\nphotoplace: " + (p.photoPlace() ? "on" : "off") + "\nglow: " + p.glowMode()
+            + "\nhomephotos: " + (p.homePhotosSame() ? "same" : "own") + "\nhomepacks: " + (p.homePacksOn().isEmpty() ? "none" : PhotoPacks.joinOn(p.homePacksOn())) + "\nhomeours: " + (p.homeOursOn() ? "on" : "off") + "\nhomemine: " + (p.homeMine() == null ? "same" : p.homeMine()) + "\nalbummode: " + p.albumMode() + "\nalbumdate: " + (p.albumDate() ? "on" : "off") + "\nalbumtitle: " + (p.albumTitle() ? "on" : "off") + "\nalbumfit: " + p.albumFit() + "\nalbumsize: " + p.albumSize() + "\ncleartext: " + (p.clearText() ? "on" : "off") + "\nphotoplace: " + (p.photoPlace() ? "on" : "off") + "\nkahf: " + (p.fridayKahf() ? "on" : "off") + "\nglow: " + p.glowMode()
             + "\npillshidden: " + (p.pillsHidden().isEmpty() ? "none" : p.pillsHidden()) + "\nmatchapp: " + p.matchApp() + "\nkeyapps: " + p.keyApps()
             + "\nupdatebell: " + (p.updateBell() ? "on" : "off")
             + "\nwatchnext: " + (p.watchNext() ? "on" : "off")
@@ -863,9 +877,9 @@ public class SaverReceiver extends BroadcastReceiver {
             + "\nsunrise: " + (p.sunrise() ? "on" : "off") + "\nprayerbar: " + (p.prayerBar() ? "on" : "off")
             + "\nwxmore: " + (p.wxMore() ? "on" : "off") + "\nmonths: " + p.months() + "\nverse: " + p.quoteEvery()
             + "\nversekind: " + p.verseKind() + "\nseconds: " + (p.seconds() ? "on" : "off") + "\nbackexit: " + p.homeExit()
-            + "\noccasion: " + (p.occasion() ? "on" : "off") + "\nnightdim: " + (p.nightDim() ? "on" : "off") + "\nnightpics: " + (p.nightPics() ? "on" : "off") + "\ntaskspill: " + (p.tasksPill() ? "on" : "off")
+            + "\noccasion: " + (p.occasion() ? "on" : "off") + "\nayah: " + (p.saverAyah() ? "on" : "off") + "\nnightdim: " + (p.nightDim() ? "on" : "off") + "\nnightpics: " + (p.nightPics() ? "on" : "off") + "\ntaskspill: " + (p.tasksPill() ? "on" : "off")
             + "\nbacksaver: " + (p.backSaver() ? "on" : "off") + "\nbacktwice: " + (p.backTwice() ? "on" : "off") + "\nfbhide: " + (p.fbHideDone() ? "on" : "off") + "\nkickoff: " + (!p.kickoff() ? "off" : p.kickoffWhistle() ? "on (whistle)" : "on (silent)") + "\nkickoffgoal: " + (p.kickoffGoal() ? "on" : "off") + "\nkickoffend: " + (p.kickoffEnd() ? "on" : "off") + "\nkickoffover: " + (p.kickoffOver() ? "on" : "off") + "\ndatenum: " + (p.dateNum() ? "on" : "off") + "\nsearchpill: " + (p.searchPill() ? "on" : "off")
-            + "\nprayermethod: " + p.prayerMethod()
+            + "\nprayermethod: " + p.prayerMethod() + "\nasr: " + p.asr()
             + "\nprayeradj: " + (p.prayerAdjOn() ? "on" : "off") + " " + PrayerAdj.describe(p.prayerAdj())
             + "\nhijrioffset: " + HijriOffset.describe(p.hijriOffset())
             + "\nhijriline: " + (p.hijriShown() ? "on" : "off")
@@ -882,7 +896,7 @@ public class SaverReceiver extends BroadcastReceiver {
             + "\ncardsize: " + p.cardSize() + "\ncardcorner: " + p.cardCorner() + "\ncards_place: " + p.cardsPlace() + "\nsidecards: " + p.sideCards() + "\nparts off: " + (p.partsOff().isEmpty() ? "none" : p.partsOff()) + "\nstart: " + (p.startSeen() ? (p.start().isEmpty() ? "same" : p.start()) : "not asked yet")
             + "\ndesign: " + p.design() + "\nbar: " + p.bar() + "\nbarat: " + p.barAt() + "\nwx: " + p.wxAt()
             + "\nmarkets: " + (p.marketsOn() ? "" : "off ") + Prefs.join(p.markets(), ",") + "\nclocksize: " + p.clockSize() + "\nclockface: " + p.clockFace() + "\nmkstyle: " + p.mkStyle()
-            + "\nstocks: " + Prefs.join(p.stocks(), ",") + "\nstkchg: " + p.stkChg()
+            + "\nstocks: " + Prefs.join(p.stocks(), ",") + "\nstkchg: " + p.stkChg() + "\nstocks_page: " + p.stocksPage()
             + "\nslot: " + p.slot()
             + "\ncountdown: " + (p.countdownDate().isEmpty() ? "none" : p.countdownDate() + " " + p.countdownName()) + "\ncdmore: " + (p.countdownMore().isEmpty() ? "none" : p.countdownMore())
             + "\nidle: " + idle(Prefs.idleMs(c))

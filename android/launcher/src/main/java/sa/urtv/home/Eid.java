@@ -19,7 +19,8 @@ public final class Eid {
 
     private static SharedPreferences prefs(Context c) { return c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
 
-    static boolean on(Context c) { return prefs(c).getBoolean(ON, true); }
+    /** off until the person turns it on in its page (the owner: no new thing by itself) */
+    static boolean on(Context c) { return prefs(c).getBoolean(ON, false); }
     static String off(Context c) { return prefs(c).getString(OFF, ""); }
     static long said(Context c) { return prefs(c).getLong(SAID, 0); }
 
@@ -72,7 +73,7 @@ public final class Eid {
             synchronized (Eid.class) {
                 Bundle b = new Bundle();
                 b.putString("eid", EidNow.words(app));
-                try { app.getContentResolver().call(Uri.parse("content://sa.urtv.screensaver.config"), "eid_mask", null, b); } catch (RuntimeException ignored) { }   // not installed, or older: it asks by itself
+                try { Bundle told = !HomePage.providerIsOurs(app) ? null : app.getContentResolver().call(Uri.parse("content://sa.urtv.screensaver.config"), "eid_mask", null, b); } catch (RuntimeException ignored) { }   // not installed, or older: it asks by itself
             }
         }, "eid-tell").start();
     }

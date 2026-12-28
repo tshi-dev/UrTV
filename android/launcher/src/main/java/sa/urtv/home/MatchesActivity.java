@@ -31,7 +31,7 @@ import android.webkit.WebViewClient;
  * pauses them in onPause, as HomeCard does; the home and this page are never both in front (tests/home_card_test.py).
  */
 public class MatchesActivity extends Activity {
-    static final String EXTRA_EVENT = "event";
+    static final String EXTRA_EVENT = "event", EXTRA_VIEW = "view";
     private static final Uri CONFIG = Uri.parse("content://sa.urtv.screensaver.config");
     private static final Uri TASKS = Uri.parse("content://sa.urtv.screensaver.config/tasks");
     private WebView web;
@@ -50,11 +50,11 @@ public class MatchesActivity extends Activity {
         getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(ground));   // and the window's, so no other colour shows while the view is not yet drawn
         web = WebViews.make(this);
         if (web == null) {   // 4.3.5: no WebView on this TV: say so and go back, never a crash
-            android.widget.Toast.makeText(this, S.t("هذا التلفزيون ما فيه متصفح النظام، فالصفحة ما تفتح"), android.widget.Toast.LENGTH_LONG).show();
+            Say.make(this, S.t("هذا التلفزيون ما فيه متصفح النظام، فالصفحة ما تفتح"), android.widget.Toast.LENGTH_LONG).show();
             finish();
             return;
         }
-        web.setBackgroundColor(ground);
+        web.setBackgroundColor(Color.TRANSPARENT);   // R-783: the page lies on the home's photo, as every page of ours; a page of an older build paints its own ground over it
         web.setAlpha(0f);   // not shown (alpha, not INVISIBLE: a view that is not drawn gets no visual-state callback) until the page has painted its first frame
         final Runnable reveal = () -> { if (web != null) web.setAlpha(1f); };
         web.setVerticalScrollBarEnabled(false);
@@ -91,17 +91,22 @@ public class MatchesActivity extends Activity {
                 return super.shouldInterceptRequest(v, r);
             }
         });
-        setContentView(web);
+        android.widget.FrameLayout root = new android.widget.FrameLayout(this);   // R-783: the home's photo, blurred and under the page's veil (GlassSource.pageFor), not a plain dark screen
+        GlassSource.pageFor(this, root);
+        root.addView(web, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        setContentView(root);
         web.postDelayed(reveal, 1500);   // a page that never finishes still shows what it has
-        String event = getIntent().getStringExtra(EXTRA_EVENT);
+        final String event = getIntent().getStringExtra(EXTRA_EVENT), view = getIntent().getStringExtra(EXTRA_VIEW);
         final android.content.Context syncApp = getApplicationContext();   // 4.4 (QA-9, R1): handed over on a thread (a query and calls to the screensaver)
-        new Thread(() -> HomeFollows.sync(syncApp), "follows-sync").start();   // 4.3.3 what the home kept while the screensaver could not take it goes to it now
-        String frag = HomeFollows.fragment(this, cfg.fragment);   // …and what it still keeps joins the page's lists
         // 4.4 QA-12: the freshest copy of the page (a question to the screensaver and, when it carries a newer one, a file copy) is found on a thread;
         // the page loads when it is here, over the ground the screen already shows (the window and the web view are in the page's own ground colour)
-        final String wanted = HomeCardChoice.matchesUrl(frag, event) + (dark ? "&pagedark=1" : "");   // «صفحات الأسهم والمباريات داكنة»: the page in its dark theme
+        // R-976: the teams and leagues are asked for there too, not taken from the home's last answer: one changed a moment ago is on the page at its first opening
+        final String look = HomeCardChoice.openAt(view) + (dark ? "&pagedark=1" : "") + "&pageglass=1";   // «صفحات الأسهم والمباريات داكنة»: the page in its dark theme
         new Thread(() -> {
-            final String url = HomePage.fresh(syncApp, wanted);
+            HomeFollows.sync(syncApp);   // 4.3.3 what the home kept while the screensaver could not take it goes to it first (R-963: beside the reading, a follow handed over between the two was in neither list)
+            ConfigSnapshot.expire();
+            String frag = HomeFollows.fragment(syncApp, ConfigSnapshot.read(syncApp).fragment);   // what the home still keeps joins the page's lists
+            final String url = HomePage.fresh(syncApp, HomeCardChoice.matchesUrl(frag, event) + look);
             runOnUiThread(() -> { if (web != null && !isDestroyed()) { page = url; web.loadUrl(ScreenFit.page(web, url)); } });
         }, "matches-page").start();
         web.requestFocus();

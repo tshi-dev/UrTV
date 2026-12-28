@@ -89,8 +89,8 @@ final class HomeMini {
         Map<String, String> apps = Dock.launchable(c);
         for (String p : Dock.shown(c, apps)) {
             if (out.size() == n) break;
-            Bitmap b = null;
-            String face = CouchFaces.face(p);
+            Bitmap b = IconStore.read(c, p);   // R-1086: the person's own first
+            String face = b != null ? null : CouchFaces.face(p);
             if (face != null) try (InputStream in = c.getAssets().open(CouchFaces.asset(face))) { b = BitmapFactory.decodeStream(in); } catch (IOException | RuntimeException | OutOfMemoryError e) { b = null; }
             if (b == null) try { b = GlassArt.appIcon(AppArt.icon(c, p, apps.get(p), size * 2, light), size * 2); } catch (RuntimeException | OutOfMemoryError e) { b = null; }
             if (b != null) out.add(b);
@@ -292,7 +292,7 @@ final class HomeMini {
                 r.inset(-grow, -grow);
                 r.offset(0, -CouchPlan.LIFT * K);
             }
-            if (i >= gear) gear(g, r, i == gear); else icon(g, icons.get(i), r, i == 0);
+            if (i >= gear) gear(g, r, i == gear, !tray); else icon(g, icons.get(i), r, i == 0);
         }
     }
 
@@ -315,9 +315,9 @@ final class HomeMini {
         g.drawRoundRect(new RectF(r.left + in, r.top + in, r.right - in, r.bottom - in), radius - in, radius - in, p);
     }
 
-    private void gear(Canvas g, RectF r, boolean settings) {
+    private void gear(Canvas g, RectF r, boolean settings, boolean bare) {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setColor(CouchPlan.tile(pale));
+        p.setColor(CouchPlan.tile(pale, bare));
         g.drawRoundRect(r, CouchPlan.ICON_RADIUS * K, CouchPlan.ICON_RADIUS * K, p);
         if (!settings) {   // three dots
             p.setColor(CouchPlan.ink(pale));

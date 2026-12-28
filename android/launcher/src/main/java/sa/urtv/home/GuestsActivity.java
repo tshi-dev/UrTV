@@ -139,9 +139,9 @@ public class GuestsActivity extends MiniPage {
         box.setLayoutDirection(Dir.layout());
         box.setPadding(px(32), px(28), px(32), px(30));
         box.setBackground(GlassPaint.fill(this, panel(), 14, 0));
-        part(box, S.t("يختفي لين يروحون"), S.t("صورك وألبوماتك، المهام، المحفظة، تابع المشاهدة، اسمك، مواعيدك، ورسائل الجوال"), 0);
+        part(box, S.t("يختفي لين يروحون"), S.t("صورك وألبوماتك، المهام، محفظتك، كمّل المشاهدة، اسمك، مواعيدك، ورسائل الجوال"), 0);
         part(box, S.t("يبقى مثل ما هو"), S.t("الصلاة والأذان، الأدعية، الطقس، المباريات، التطبيقات والألعاب"), 22);
-        if (!large) part(box, S.t("إذا راحوا"), S.t("اضغط الضيوف راحوا، ويرجع كل شي مثل ما كان"), 22);
+        if (!large) part(box, S.t("إذا راحوا"), S.t("اضغط زر الضيوف راحوا، ويرجع كل شي مثل ما كان"), 22);
         side.addView(box, new LinearLayout.LayoutParams(-1, -2));
         root.addView(side, at(SIDE_W, -2, Dir.end(), TITLE_EDGE, top));
     }
@@ -258,7 +258,7 @@ public class GuestsActivity extends MiniPage {
         return r;
     }
 
-    private void toast(String s) { android.widget.Toast.makeText(this, s, android.widget.Toast.LENGTH_LONG).show(); }
+    private void toast(String s) { Say.make(this, s, android.widget.Toast.LENGTH_LONG).show(); }
 
     /** the family PIN once for this page, when one is set (the home's own guard may have asked it already) */
     private void pin(final Runnable go) {

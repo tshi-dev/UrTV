@@ -21,7 +21,7 @@ public final class Report {
     public static final int MAX_BYTES = 2953;
 
     public static final String TITLE = S.n("أرسل تقرير");
-    public static final String HOW = S.n("امسح الرمز بكاميرا الجوال وتفتح لك صفحة فيها هذا التقرير. اكتب فيها المشكلة بكلماتك، ولا يوصلنا شيء إلا إذا ضغطت أرسل.");
+    public static final String HOW = S.n("امسح الرمز بكاميرا الجوال، واكتب المشكلة بكلماتك في الصفحة اللي تفتح. وما يوصلنا شي إلا إذا ضغطت أرسل.");
     public static final String WHAT = S.n("وش في التقرير:");
     public static final String BACK = S.n("رجوع للإعدادات");
 
@@ -86,6 +86,12 @@ public final class Report {
             l.remove(l.size() - 1);
         }
         return null;
+    }
+
+    /** R-982: the side of a code of so many squares in this room: each square the same whole number of pixels, with no idle white round it (it filled 60 % of its place on a 720 lines TV) */
+    static int side(int squares, int room) {
+        int n = squares + 8;   // the four empty squares a code needs on each side
+        return room >= n ? room / n * n : room;
     }
 
     /** Python's urllib.parse.quote(text): UTF-8, everything but letters, digits, _ . - ~ and / as %XX (upper case). */

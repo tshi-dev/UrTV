@@ -82,7 +82,7 @@ final class AudioRules {
     /** "12.4 MB", "340 KB" with Arabic digits as the screens say sizes */
     static String size(long bytes) {
         if (bytes >= MB) return (Math.round(bytes * 10.0 / MB) / 10.0) + " MB";
-        return Math.max(1, (bytes + 1023) / 1024) + " KB";
+        return Math.max(0, (bytes + 1023) / 1024) + " KB";   // nothing kept is 0, not 1
     }
 
     /** 4.4: another upload is still coming: it sent a piece in the last BUSY_MS */

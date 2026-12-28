@@ -82,12 +82,11 @@ public class SetupActivity extends Activity {
         // cut off) and «جهّز كل شي» sat at the bottom edge.
         // 4.4 (the owner: «ONE BOX for everything»): the same box as every setup, update, install and rescue screen (sa.urtv.home.Box): one size always,
         // the title fixed at its top, the page under it scrolling inside with a scroll bar and «⌄»; long words are read before the focus goes to a button
-        FrameLayout probe = new FrameLayout(this);
-        glass(probe);   // the glass look's colours (the home's photo under its veil)
+        glass(null);   // the glass look's colours, before the box is made with them
         int sw = getResources().getDisplayMetrics().widthPixels;
         screenW = sw;
         page = sa.urtv.home.Box.make(this, sa.urtv.home.GlassPaint.fill(this, sa.urtv.home.GlassStyle.over(look.dialog, look.base), 22, look.line), TEXT, DIM, typeface("Medium"), Dir.layout());
-        page.page.setBackground(probe.getBackground());
+        glass(page.page);   // the home's photo behind it, Riyadh on a new TV
         setTitle(S.t("إعداد تلفزيوني"));
         this.col = page.box;
         page.title.setTextSize(TypedValue.COMPLEX_UNIT_SP, sa.urtv.home.Compact.HERO_SP);
@@ -148,7 +147,7 @@ public class SetupActivity extends Activity {
 
     /** «ريموتي ما يشتغل»: in the trial it ends the trial (the TV's own home comes back); else the rescue's page, which asks first */
     private void deadRemote() {
-        if (HomeTrial.LIVE.live()) { HomeTrial.LIVE.no(); return; }
+        if (HomeTrial.LIVE.stage() != HomeTrial.Stage.NONE) { HomeTrial.LIVE.no(); return; }   // (said already, and being put back: nothing more to ask)
         // with a family PIN set, the PIN first: the page gives the TV's own home and settings back (a child could leave kids mode with it)
         SetupGate.guard(this, () -> RescueActivity.open(this), () -> { });
     }
@@ -219,7 +218,8 @@ public class SetupActivity extends Activity {
     }
 
     private void buildStart(SetupRunner r) {
-        hero(S.t("خلّنا نجهّز تلفزيونك"), S.t("دقايق قليلة، وتلفزيونك يصير أحلى وأسرع."));
+        String row = getIntent().getStringExtra("row");   // R-839: opened from a row of the settings, it has that row's name; the first time, its welcome
+        hero("إعداد تلفزيوني".equals(row) ? S.t("إعداد تلفزيوني") : "خلّ UrTV هي الشاشة الرئيسية".equals(row) ? S.t("خلّ UrTV هي الشاشة الرئيسية") : S.t("خلّنا نجهّز تلفزيونك"), S.t("دقايق قليلة، وتلفزيونك يصير أحلى وأسرع."));
         TextView lang = langToggle();
         head.addView(lang, new LinearLayout.LayoutParams(-2, -2));
         FileStore files = new FileStore(this);
@@ -230,7 +230,7 @@ public class SetupActivity extends Activity {
         offers.addView(fact(sa.urtv.home.R.drawable.ln_home, S.t("شاشة رئيسية جديدة"), S.t("تطبيقاتك وصلاتك ومبارياتك قدامك")), right(dp(8)));
         offers.addView(fact(sa.urtv.home.R.drawable.ln_moon, S.t("شاشة توقّف حلوة"), S.t("صور وساعة إذا ارتاح التلفزيون")), right(dp(8)));
         offers.addView(fact(sa.urtv.home.R.drawable.ln_fast, S.t("تلفزيون أخف"), S.t("نوقف التطبيقات الزايدة")), right(dp(8)));
-        offers.addView(fact(sa.urtv.home.R.drawable.ln_back, S.t("ترجع متى ما بغيت"), S.t("كل شي يرجع زي ما كان بضغطة")), right(0));
+        offers.addView(fact(sa.urtv.home.R.drawable.ln_back, S.t("ترجع متى ما بغيت"), S.t("بضغطة، ولو ما اشتغل ريموتك ترجع وحدها")), right(0));
         if (!goesOn && !helped) add(offers, 0);
         reportNumber();
         undo = under(S.t("تراجع"));
@@ -383,7 +383,9 @@ public class SetupActivity extends Activity {
                 boolean on = !have && picks.contains(a.id);
                 row.setCompoundDrawablesRelativeWithIntrinsicBounds(new TickBox(on, look.accent, look.sub, look.light ? 0xFFFFFFFF : 0xFF14161A), null, null, null);
                 if (android.os.Build.VERSION.SDK_INT >= 30) row.setStateDescription(on ? S.t("معلّم") : S.t("غير معلّم"));
-                summary.setText(digits(S.t("%s تطبيقات مختارة", String.valueOf(chosenCount(picks, haveIds)))));   // 4.4 (step 88): an app already on the TV is not «chosen» (it said 2 with both boxes empty)
+                int n = chosenCount(picks, haveIds);
+                summary.setText(digits(S.t("%s تطبيقات مختارة", String.valueOf(n))));   // 4.4 (step 88): an app already on the TV is not «chosen» (it said 2 with both boxes empty)
+                summary.setVisibility(n == 0 ? View.GONE : View.VISIBLE);   // R-1005: «٠» looked like a dot; the boxes say it already
             } };
             paint.run();
             row.setOnClickListener(new View.OnClickListener() {
@@ -404,7 +406,7 @@ public class SetupActivity extends Activity {
         TextView no = button(S.t("إلغاء"));
         no.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { SetupRunner.get().cancel(); } });
         both.addView(no, share(1, dp(12)));
-        side.addView(both, right(0));
+        SideCol.foot(side, both);
         page.focusFirst(begin);
         say("", GOLD);
     }
@@ -420,21 +422,51 @@ public class SetupActivity extends Activity {
 
     static final int RESULT_RECHECK = 10;
 
-    /** the result page's Home row, as it is now; again in a second while either is not yet fine and {@code left} seconds remain, then every five seconds while the page shows (R-746: the add-on can start late, and the line stayed wrong). {@code failed}: the home step did not finish (its words are on the page) */
-    private void homeLines(final TextView roleLine, final TextView watchLine, final boolean failed, final int left) {
-        if (isFinishing() || isDestroyed()) return;
-        boolean ours = SetupHook.oursIsDefault(this), bound = extrasBound(), extras = sa.urtv.home.Extras.installed(this);
-        roleLine.setText(!ours ? S.t("الشاشة الأصلية للتلفزيون") : failed ? S.t("ما خلص تبديلها") : S.t("تلفزيونك"));
-        watchLine.setText(bound ? S.t("إضافات تلفزيونك شغّالة، وهي اللي ترجّعك لتلفزيونك من زر الرئيسية") : extras ? S.t("إضافات تلفزيونك مثبّتة لكنها ما هي شغّالة") : failed ? S.t("إضافات تلفزيونك ما هي مثبّتة") : "");
-        watchLine.setVisibility(bound || ours && (extras || failed) ? View.VISIBLE : View.GONE);   // the TV's own home is the home: the add-on has nothing to do there
-        watchLine.setTextColor(bound || !ours ? DIM : GOLD);
-        if ((ours && bound) || !extras || left < RESULT_RECHECK && !watchLine.isAttachedToWindow()) return;
-        watchLine.postDelayed(new Runnable() { public void run() { homeLines(roleLine, watchLine, failed, left - 1); } }, left > 0 ? 1000 : 5000);
-    }
+    /** the result page's rows that can change while it shows (R-746, R-1001): null on every other page */
+    private EndLook endLook;
 
-    /** «إضافات تلفزيونك» is running now: Android's list of running accessibility services has it (read only) */
-    private boolean extrasBound() {
-        return SetupHook.extrasBound(this);
+    /**
+     * The home, the add-on and the apps as they are now (EndFacts), never as they were when the page was built: once a second for RESULT_RECHECK looks, then every five seconds while the
+     * page is in front, and at once when it comes back (the rescue may have given everything back meanwhile). The facts are read on a thread.
+     */
+    private final class EndLook implements Runnable {
+        private final TextView role = text(" ", 14, "Regular", DIM), watch = text("", 14, "Regular", DIM), apps = text(" ", 17, "Medium", TEXT), appsLine = text(" ", 14, "Regular", DIM);
+        /** the home step did not finish (its words are on the page) */
+        private final boolean failed;
+        /** the page's line «كل شي اشتغل», which must not stand beside an add-on that stopped; null on a page that does not say it */
+        private final TextView fine;
+        private final String fineWords;
+        private int left = RESULT_RECHECK, missed;
+        private boolean reading;
+
+        EndLook(boolean failed, TextView fine) { this.failed = failed; this.fine = fine; fineWords = fine == null ? "" : fine.getText().toString(); }
+
+        @Override public void run() {
+            role.removeCallbacks(this);
+            if (endLook != this || !resumedNow || reading || isFinishing() || isDestroyed()) return;   // not in front: onResume looks again
+            reading = true;
+            final android.content.Context app = getApplicationContext();
+            new Thread(new Runnable() { @Override public void run() {
+                final EndFacts f = SetupHook.endFacts(app);
+                runOnUiThread(new Runnable() { @Override public void run() { reading = false; if (endLook == EndLook.this) show(f); } });
+            } }, "end-facts").start();
+        }
+
+        private void show(EndFacts f) {
+            missed = f.missed(missed);
+            boolean ours = f.ours(missed), stopped = f.stopped(missed);
+            role.setText(!ours ? S.t("الشاشة الأصلية للتلفزيون") : failed ? S.t("ما خلص تبديلها") : S.t("تلفزيونك"));
+            String w = f.bound && ours ? S.t("إضافات تلفزيونك شغّالة، وهي اللي ترجّعك لتلفزيونك من زر الرئيسية") : stopped && (ours || f.wanted) ? S.t("إضافات تلفزيونك مثبّتة لكنها ما هي شغّالة")
+                : ours && failed && !f.extras ? S.t("إضافات تلفزيونك ما هي مثبّتة") : "";   // the TV's own home is the home by the person's wish: the add-on has nothing to do there
+            watch.setText(w);
+            watch.setVisibility(w.isEmpty() ? View.GONE : View.VISIBLE);
+            watch.setTextColor(f.bound ? DIM : GOLD);
+            if (fine != null) fine.setText(stopped && (ours || f.wanted) ? S.t("باقي شي واحد: إضافات تلفزيونك وقفت. أعد تشغيل التلفزيون وترجع تشتغل.") : fineWords);
+            apps.setText(f.off == 0 ? S.t("تطبيقات تلفزيونك") : digits(appsAreOff(f.off)));
+            appsLine.setText(f.off == 0 ? S.t("ما أوقفنا منها شي") : S.t("ترجع متى ما بغيت"));
+            if (left > 0) left--;
+            role.postDelayed(this, left > 0 ? 1000 : 5000);
+        }
     }
 
     /** the boxes that are ticked: picked AND not already on the TV (those show an empty box and are left) */
@@ -454,7 +486,7 @@ public class SetupActivity extends Activity {
         p.setPadding(dp(12), dp(8), dp(12), dp(8));
         p.setBackground(sa.urtv.home.GlassPaint.panel(this, look, 18));
         p.addView(qrBeside(words, RescueInfo.DOC_URL, sa.urtv.home.Compact.QR_DP), right(0));
-        side.addView(p, right(dp(12)));
+        side.addView(p, right(dp(4)));
     }
 
     /** the three steps to «إنقاذ تلفزيونك», and a photo of them asked for */
@@ -496,7 +528,7 @@ public class SetupActivity extends Activity {
 
     /** RescueInfo's words, said in «اللغة» (S.tv above) */
     @SuppressWarnings("unused") private static final String[] RESCUE_WORDS = {
-        S.n("قبل ما نبدأ: لو صار شيء"), S.n("1. اضغط زر الإعدادات في الريموت ← التطبيقات ← Downloader ← فتح."), S.n("2. اكتب الكود %s وثبّت إنقاذ تلفزيونك."),
+        S.n("قبل ما نبدأ: لو صار شي"), S.n("1. اضغط زر الإعدادات في الريموت ← التطبيقات ← Downloader ← فتح."), S.n("2. اكتب الكود %s وثبّت إنقاذ تلفزيونك."),
         S.n("2. ثبّت إنقاذ تلفزيونك برابطه في الدليل (امسح الرمز)."), S.n("3. افتحه واضغط رجّع التلفزيون كما كان."), S.n("صوّر هذه الشاشة بجوالك الحين، عشان تكون عندك لو احتجتها."),
     };
 
@@ -504,7 +536,7 @@ public class SetupActivity extends Activity {
     @SuppressWarnings("unused") private static final String[] HOME_KEEP_WORDS = {
         S.n("هذا التلفزيون (ريموته أو تشغيله) ما يضبط إلا مع شاشته الأصلية، فخلّيناها هي الرئيسية. افتح تلفزيونك من أيقونته في صف التطبيقات."),
         S.n("ما أوقفنا أي تطبيق في هذا التلفزيون: ما جرّبنا نظامه بعد، وبعض التطبيقات يحتاجها الريموت أو المداخل."),
-        S.n("ما نعطّل واجهة المصنع في هذا التلفزيون: ما جرّبنا نظامه بعد، وتعطيلها في بعض التلفزيونات يوقف الريموت أو التشغيل. ما تغيّر شيء."),
+        S.n("ما نعطّل واجهة المصنع في هذا التلفزيون: ما جرّبنا نظامه بعد، وتعطيلها في بعض التلفزيونات يوقف الريموت أو التشغيل. ما تغيّر شي."),
     };
 
     /** 4.4 HomeTrial's words, and the rescue's, said in «اللغة» (S.tv) */
@@ -512,11 +544,12 @@ public class SetupActivity extends Activity {
         S.n("الشاشة الأصلية بقيت كما هي: تلفزيونك ما يصير الشاشة الرئيسية إلا بعد تجربة الريموت. افتحه من أيقونته في صف التطبيقات."),
         S.n("الشاشة الأصلية بقيت كما هي في هذا التلفزيون: ما جرّبنا تلفزيونك شاشة رئيسية على هذا الموديل بعد. افتح تلفزيونك من أيقونته في صف التطبيقات، وشاشة التوقف تشتغل كالعادة."),
         S.n("ما بدأت تجربة الريموت، فبقيت الشاشة الأصلية كما هي. افتح تلفزيونك من أيقونته في صف التطبيقات."),
-        S.n("التجربة تبدأ بزر اختيار من ريموت التلفزيون. ما وصلنا منه شيء، فبقيت الشاشة الأصلية كما هي."),
+        S.n("التجربة تبدأ بزر اختيار من ريموت التلفزيون. ما وصلنا منه شي، فبقيت الشاشة الأصلية مثل ما هي."),
         S.n("ما شفنا الشاشة الأصلية تفتح في هذا التلفزيون، فما بدّلنا الشاشة الرئيسية. افتح تلفزيونك من أيقونته في صف التطبيقات."),
         S.n("ما قدرنا نضبط مفتاح الأمان، فما بدّلنا الشاشة الرئيسية."),
         S.n("الريموت يشتغل مع تلفزيونك، وصار هو الشاشة الرئيسية."),
         S.n("ما خلصت تجربة الريموت، فرجّعنا الشاشة الأصلية للتلفزيون. تلفزيونك يبقى تطبيق تفتحه من أيقونته."),
+        S.n("إضافات تلفزيونك ما اشتغلت، فرجّعنا الشاشة الأصلية للتلفزيون. أعد تشغيل التلفزيون وجهّزه مرة ثانية."),
         S.n("التطبيقات الزايدة موقوفة من تجربة الريموت."),
         S.n("خلّ تصحيح USB شغّال لين ترجع تطبيقات التلفزيون كلها، نرجعها وحدنا."),
         S.n("تركنا التطبيقات الزايدة شغّالة: المرة اللي قبل ما خلصت تجربة الريموت بعد إيقافها، فما نجرّبها مرة ثانية على هذا التلفزيون."),
@@ -531,12 +564,12 @@ public class SetupActivity extends Activity {
         S.n("الشاشة الأصلية تبقى كما هي في هذا التلفزيون، وتلفزيونك تطبيق تفتحه من أيقونته."),
         S.n("نجرّب الريموت معك دقيقتين وتلفزيونك هو الشاشة الرئيسية. إذا ما خلصت التجربة ترجع الشاشة الأصلية وحدها."),
         S.n("رجّعنا الشاشة الأصلية للتلفزيون وتأكدنا منها."),
-        S.n("الشاشة الأصلية لم تُرجَّع، افتح إعداد تلفزيوني"),
+        S.n("الشاشة الأصلية ما رجعت، افتح إعداد تلفزيوني"),
         S.n("ما تأكدنا أن الشاشة الأصلية رجعت، ونعيد المحاولة وحدنا. إذا ما ظهرت اضغط تراجع مرة ثانية."),
         S.n("ما تأكدنا أن الشاشة الأصلية رجعت، ونعيد المحاولة وحدنا."),
-        S.n("لم نتأكد من رجوع الشاشة الرئيسية الأصلية. إن لم تظهر فاضغط تراجع مرة ثانية."),
-        S.n("لم نتأكد من رجوع الشاشة الأصلية. اضغط رجّع واجهة المصنع مرة ثانية."),
-        S.n("حاولنا إرجاع الشاشة الأصلية ولم نتأكد منها بعد؛ سنعيد المحاولة تلقائياً."),
+        S.n("ما تأكدنا من رجوع الشاشة الرئيسية الأصلية. إذا ما ظهرت اضغط تراجع مرة ثانية."),
+        S.n("ما تأكدنا من رجوع الشاشة الأصلية. اضغط رجّع واجهة المصنع مرة ثانية."),
+        S.n("حاولنا نرجّع الشاشة الأصلية وما تأكدنا منها للحين، وبنحاول مرة ثانية لحالنا."),
         S.n("ما عرفنا الشاشة الرئيسية الأصلية لهذا التلفزيون. افتح إعدادات التلفزيون، التطبيقات، ثم التطبيقات الافتراضية."),
     };
 
@@ -661,7 +694,7 @@ public class SetupActivity extends Activity {
         m.share = digits(m.percent + (Dir.rtl() ? "٪" : "%"));
         m.stepName = now != null ? now(now.id) : r.kind() == SetupRunner.Kind.UNDO ? now("undo") : now("");
         List<SetupRunner.Line> lines = r.linesSince(Math.max(0, r.lastSeq() - 1));
-        m.doing = lines.isEmpty() ? "" : digits(lines.get(lines.size() - 1).text);
+        m.doing = lines.isEmpty() ? "" : digits(doing(lines.get(lines.size() - 1).text));
         SetupRunner.Preview pv = r.preview();
         boolean restarting = now != null && ("before".equals(now.id) || "after".equals(now.id)) && pv != null && pv.restarts;
         m.restart = restarting ? S.t("بيطفي التلفزيون ويشتغل، ونرجع نجهّزه وحدنا.") : "";
@@ -678,6 +711,12 @@ public class SetupActivity extends Activity {
         m.artAllow = S.t("السماح");
         m.calm = r.kind() == SetupRunner.Kind.UNDO ? S.t("لا تطفي التلفزيون لين نخلّص.") : S.t("تقدر ترتاح، ما نحتاج منك شي الحين. بس لا تطفي التلفزيون.");
         return m;
+    }
+
+    /** R-1041: the run's newest line in «اللغة»; one the table does not have stays off an English screen (it stood there in Arabic) */
+    private static String doing(String line) {
+        String said = SetupRunner.said(line, TR);
+        return S.en() && said.matches("(?s).*[\\u0600-\\u06FF].*") ? "" : said;
     }
 
     private void updateProgress(SetupRunner r) {
@@ -729,23 +768,29 @@ public class SetupActivity extends Activity {
         S.n("نقيس الذاكرة قبل الإعداد وبعده قراءةً سريعة، بدون إعادة تشغيل التلفزيون."),
         S.n("نعطي تلفزيونك أذوناته (الموقع، منبّهات الأذان، التحديثات)."),
         S.n("نوقف تطبيقات القائمة الآمنة (إعلانات وتتبّع وعروض)، ونسجّلها لنرجعها بزر واحد."),
-        S.n("القائمة الآمنة: لا شيء منها شغّال في هذا التلفزيون."),
+        S.n("القائمة الآمنة: ما فيه شي منها شغّال في هذا التلفزيون."),
         S.n("نوقف %s تطبيقاً من القائمة الآمنة (إعلانات وتتبّع وعروض)، ونسجّلها لنرجعها بزر واحد."),
-        S.n("نطابق قائمة المجتمع لطراز تلفزيونك إن وُجدت، ونترك المشكوك فيه شغّال. بدون إنترنت نتركها."),
+        S.n("نطابق قائمة المجتمع لطراز تلفزيونك إذا لقيناها، ونترك المشكوك فيه شغّال. بدون إنترنت نتركها."),
         S.n("بعد إيقافها نتأكد من الريموت مرة ثانية، وإذا ما خلصت التجربة نرجعها كلها وحدنا."),
         S.n("نسرّع التلفزيون: حركات أقصر، ومتجر Play لا يعمل في الخلفية."),
-        S.n("نحدّث شاشة التوقف إن وُجدت نسخة أحدث، ونفعّلها."),
+        S.n("نحدّث شاشة التوقف إذا فيه نسخة أحدث، ونفعّلها."),
         S.n("نثبّت شاشة التوقف من إصداراتنا (بعد التأكد أنها موقّعة بمفتاحنا)، ونفعّلها."),
-        S.n("نسمح لتطبيقاتنا بالعمل عند تشغيل التلفزيون (الأذان ومؤقت النوم بعد إعادة التشغيل)."),
+        S.n("نسمح لتطبيقاتنا بالعمل عند تشغيل التلفزيون (الأذان ووقت المشاهدة بعد إعادة التشغيل)."),
         S.n("تلفزيونك هو الشاشة الرئيسية أصلاً."),
-        S.n("نجعل تلفزيونك الشاشة الرئيسية. إن ما اشتغلت خلال 5 دقائق ترجع الأصلية وحدها."),
+        S.n("نخلي تلفزيونك هي الشاشة الرئيسية. إذا ما اشتغلت خلال 5 دقائق ترجع الأصلية وحدها."),
         S.n("وقبلها نطلب منك نسيان شبكة الواي فاي والاتصال بها من جديد (هذا التلفزيون يحفظها باسم وسيط الإعداد)."),
-        S.n("نكتب تقريراً بلا أي معلومة شخصية، وتقدر ترسله برمز QR إن أردت."),
+        S.n("نكتب تقرير بدون أي معلومة شخصية، وتقدر ترسله برمز QR إذا حبيت."),
+        // R-1041: the run's lines every setup shows, and the one that asks for something
+        S.n("Play Protect ما قبل التثبيت، فوقّفنا فحصه لهذا التثبيت بس ونرجّعه بعده على طول. إذا طلعت لك رسالة منه اضغط تثبيت على أي حال."),
+        S.n("نشوف ذاكرة تلفزيونك، لحظات."),
+        S.n("المساحة في تلفزيونك تكفي."),
+        S.n("المساحة قليلة، فنظّفنا الملفات المؤقتة."),
+        S.n("نجرّب زر الرئيسية: تطلع إعدادات التلفزيون لحظة وترجع وحدها. لا تضغط شي."),
         S.n("TV Bro و SmartTube مثبّتان من قبل: نتركهما."),
-        S.n("ثبّت أيضاً TV Bro (متصفح) و SmartTube (يوتيوب بلا إعلانات)"),
+        S.n("ثبّت أيضاً TV Bro (متصفح) و SmartTube (يوتيوب بدون إعلانات)"),
         S.n("التلفزيون يسأل عن السماح بتصحيح USB: اختر السماح دائماً بالريموت."),
         S.n("ما ظهرت الرسالة؟ أعد تشغيل التلفزيون وافتح إعداد تلفزيوني واضغط ابدأ وخلك عند التلفزيون"),
-        S.n("ما بدأنا الإعداد، وما تغيّر شيء في التلفزيون."),
+        S.n("ما بدأنا الإعداد، وما تغيّر شي في التلفزيون."),
         S.n("قبل تبديل الشاشة الرئيسية: شبكة الواي فاي محفوظة باسم وسيط الإعداد في هذا التلفزيون، وإيقافه يمسحها. افتح إعدادات التلفزيون ← الشبكة، واختر انسَ الشبكة، ثم اتصل بها من جديد بنفس كلمة المرور (خلّها قدامك قبل). ما ظهر خيار انسَ الشبكة أو ما رضي (مجرّبة على شاومي)؟ اتصل أول بنقطة اتصال من جوالك، بعدها انسَ شبكة البيت وارجع اتصل بها من الإعدادات. بعدها ارجع هنا واضغط كمّل. ما تبي؟ اضغط كمّل بدونها، ونمشي والوسيط شغّال."),
     };
 
@@ -753,15 +798,15 @@ public class SetupActivity extends Activity {
     static final String[] HOME_WORDS = {
         S.n("تلفزيونك صار الشاشة الرئيسية."),
         S.n("اضغط ابدأ ونرجع لها."),
-        S.n("انقطعت هذه الخطوة (أُعيد تشغيل التلفزيون أو أُغلق التطبيق) فما أعدناها وحدها."),
-        S.n("لم يقل التلفزيون قائمة تطبيقاته، فما بدّلنا الشاشة الرئيسية."),
+        S.n("انقطعت هذه الخطوة (التلفزيون اشتغل من جديد أو التطبيق تقفّل) فما أعدناها وحدها."),
+        S.n("التلفزيون ما عطانا قائمة تطبيقاته، فما بدّلنا الشاشة الرئيسية."),
         S.n("ما عرفنا ما الشاشة الرئيسية الأصلية لهذا التلفزيون، فتركناها كما هي."),
-        S.n("لم نعرف أي تطبيق هو الشاشة الرئيسية الآن، فما بدّلناها."),
+        S.n("ما عرفنا أي تطبيق هو الشاشة الرئيسية الآن، فما بدّلناها."),
         S.n("ما قدرنا نضبط مفتاح الأمان، فما بدّلنا الشاشة الرئيسية."),
         S.n("ما قبل التلفزيون تعيين تلفزيونك شاشة رئيسية."),
         S.n("هذا الجهاز لا يسمح بإيقاف شاشته الرئيسية الأصلية."),
         S.n("ما قبل التلفزيون إيقاف الشاشة الرئيسية الأصلية."),
-        S.n("الشاشة الرئيسية لم تفتح تلفزيونك."),
+        S.n("الشاشة الرئيسية ما فتحت تلفزيونك."),
         S.n("الواي فاي ما بقي كما كان بعد إيقاف وسيط الإعداد، فأوقفنا التبديل."),
         S.n("تلفزيونك ما ظهر في الواجهة لما شغّلناه."),
         S.n("تركنا وسيط الإعداد شغّالاً عشان ما تضيع شبكة الواي فاي المحفوظة باسمه."),
@@ -770,7 +815,7 @@ public class SetupActivity extends Activity {
         S.n("افتح تلفزيونك من صف التطبيقات."),
         S.n("اضغط زر الرئيسية في الريموت للتأكد."),
         S.n("انتظر 5 دقائق ثم اضغط زر الرئيسية في الريموت."),
-        S.n("إن انقطع الواي فاي فاتصل به من إعدادات التلفزيون ← الشبكة."),
+        S.n("إذا انقطع الواي فاي اتصل به من إعدادات التلفزيون ← الشبكة."),
     };
 
     /** Why it stopped before any change (SetupEngine.precheck, SetupPrep.backup), shown on that page (R-703). */
@@ -782,12 +827,25 @@ public class SetupActivity extends Activity {
         S.n("صار شي ما توقعناه ووقفنا عنده. اضغط تراجع وجرّب من جديد."),   // SetupRunner's own fault, on the same page
     };
 
+    /** R-996: an end that is the connection's own word (SetupRunner.friendly, cutText): a cancelled or unanswered question, a cut line */
+    static final String[] CUTS = {
+        S.n("ما ظهرت رسالة السماح؟ أعد تشغيل التلفزيون ثم اضغط ابدأ مرة ثانية. ما تغيّر شي في التلفزيون."),
+        S.n("ضغطت إلغاء. اضغط ابدأ مرة ثانية واختر السماح دائماً. ما تغيّر شي في التلفزيون."),
+        S.n("ما وصلنا ردّ على سؤال السماح بتصحيح USB. اضغط ابدأ مرة ثانية واختر السماح دائماً. إذا ما ظهرت الرسالة أصلاً: أعد تشغيل التلفزيون ثم جرّب. ما تغيّر شي في التلفزيون."),
+        S.n("انقطع الاتصال بالتلفزيون. إذا كنا في نص تبديل الشاشة الرئيسية ترجع الأصلية وحدها بعد 5 دقائق. جرّب مرة ثانية."),
+        S.n("انقطع الاتصال بالتلفزيون أثناء تبديل الشاشة الرئيسية. مفتاح الأمان يرجّع الشاشة الأصلية وحده خلال 5 دقائق. إذا ما رجعت اضغط تراجع. وبعدها اضغط ابدأ ونمشي من وين وقفنا."),
+        S.n("انقطع الاتصال بالتلفزيون، والشاشة الرئيسية كما هي (ما كنا في منتصف تبديلها). اضغط ابدأ ونمشي من وين وقفنا."),
+        S.n("تصحيح USB مطفأ في التلفزيون. فعّله (خيارات المطوّر ← تصحيح USB) ثم اضغط ابدأ."),
+        S.n("هذا التلفزيون يطلب التصحيح اللاسلكي؛ استخدم تصحيح USB العادي."),
+        S.n("ما رجع الاتصال بالتلفزيون بعد إعادة تشغيله. تأكد أن تصحيح USB ما زال مفعّلاً، ثم اضغط ابدأ ونمشي من وين وقفنا."),
+    };
+
     /** The ends SetupRunner.endOf says in fixed words, marked for the table (the done screen shows them with S.tv; tests/tester_fixes_test.py). */
     static final String[] ENDS = {
         S.n("تم الرجوع. أطفئ تصحيح USB من خيارات المطوّر، واختر إلغاء تراخيص تصحيح USB لتنظيف التلفزيون."),
         S.n("انتهى الرجوع مع ملاحظات"),
         S.n("توقّفنا قبل أي تغيير."),
-        S.n("انتهى الإعداد. اضغط زر الرئيسية في الريموت. ثم أطفئ تصحيح USB من خيارات المطوّر واختر إلغاء تراخيص تصحيح USB إن لم تحتجهما (التراجع من هنا يحتاجهما)."),
+        S.n("انتهى الإعداد. اضغط زر الرئيسية في الريموت. ثم أطفئ تصحيح USB من خيارات المطوّر واختر إلغاء تراخيص تصحيح USB إذا ما تحتاجها (التراجع من هنا يحتاجها)."),
     };
 
     private static SetupRunner.State stateOf(List<SetupRunner.Step> steps, String id) {
@@ -817,7 +875,7 @@ public class SetupActivity extends Activity {
         final List<SetupRunner.Step> steps = r.steps();
         final FileStore files = new FileStore(this);
         final boolean whole = !e.bad && SetupRunner.DONE_TEXT.equals(e.text), good = whole || undone && SetupRunner.UNDONE_TEXT.equals(e.text);
-        final boolean ours = SetupHook.oursIsDefault(this);
+        final boolean ours = SetupHook.oursIsDefault(this) || SetupHook.oursWanted(this);   // R-1001: Android 8 and 9 and a Google TV name their own home also when Home opens ours
         String title, line;
         if (whole) {
             title = S.t("تلفزيونك جاهز");
@@ -832,7 +890,7 @@ public class SetupActivity extends Activity {
         if (count) line = undone ? S.t("رجّعنا اللي قدرنا عليه، وفيه شي ما رجع. اضغط تراجع مرة ثانية.") : leftLine(left.size());
         android.widget.ImageView badge = icon(good ? sa.urtv.home.R.drawable.ic_check : sa.urtv.home.R.drawable.ic_info, 56, good);
         over.addView(badge, new LinearLayout.LayoutParams(dp(56), dp(56)));
-        hero(title, digits(line));
+        final TextView said = hero(title, digits(line));
         if (!good) for (SetupRunner.Step s : steps) if (SetupRunner.gate(s.id) && s.state == SetupRunner.State.FAILED && !s.reason.isEmpty()) add(text(digits(S.tv(s.reason)), 14, "Regular", DIM), dp(12));   // it stopped before any change: why
         String home = full ? SetupRunner.homeNotice(steps, files, TR) : "";
         if (!home.isEmpty()) {
@@ -874,32 +932,37 @@ public class SetupActivity extends Activity {
         undo.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(true); } });
         both.addView(undo, share(1, dp(12)));
         add(both, dp(8));
-        if (full || whole) facts(steps, files);
+        if (full || whole) facts(steps, whole ? said : null);
         readReport(files);
+        if (full && stateOf(steps, "extras") == SetupRunner.State.FAILED) {   // R-1004: the apps that did not come have a page of their own, with a button each
+            TextView apps = under(S.t("جرّب التطبيقات مرة ثانية"));
+            apps.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+                SetupGate.guard(SetupActivity.this, () -> startActivity(new android.content.Intent(SetupActivity.this, sa.urtv.home.SuggestedAppsActivity.class)), () -> { });
+            } });
+        }
         detailsButton(S.t("التفاصيل والتقرير"), new Runnable() { public void run() { doneDetails(full || whole, steps, elapsedText(SetupRunner.get(), true)); } });
         page.focusFirst(again != null ? again : ok);
         say("", GOLD);
     }
 
     private static String leftLine(int n) {
-        return n == 1 ? S.t("فيه شي واحد ما تم، والباقي تمام. تبي ترجّع كل شي؟ اضغط تراجع.") : n == 2 ? S.t("فيه شيئين ما تمّت، والباقي تمام. تبي ترجّع كل شي؟ اضغط تراجع.")
+        return n == 1 ? S.t("فيه شي واحد ما تم، والباقي تمام. تبي ترجّع كل شي؟ اضغط تراجع.") : n == 2 ? S.t("فيه خطوتين ما تمّت، والباقي تمام. تبي ترجّع كل شي؟ اضغط تراجع.")
              : S.t("فيه %s أشياء ما تمّت، والباقي تمام. تبي ترجّع كل شي؟ اضغط تراجع.", String.valueOf(n));
     }
 
     /** beside the result: the home, the screensaver and the apps as they really are now */
-    private void facts(List<SetupRunner.Step> steps, FileStore files) {
+    private void facts(List<SetupRunner.Step> steps, TextView fine) {
         LinearLayout p = column();
         p.setPadding(dp(16), dp(16), dp(16), dp(4));
         p.setBackground(sa.urtv.home.GlassPaint.panel(this, look, 18));
-        final TextView roleLine = text("", 14, "Regular", DIM), watchLine = text("", 14, "Regular", DIM);
-        p.addView(fact(sa.urtv.home.R.drawable.ln_home, S.t("الشاشة الرئيسية"), roleLine, watchLine), right(dp(12)));
-        // 4.4 (build 413, T1): read right after the run it said «الشاشة الأصلية» while all was fine a moment later:
-        // read again once a second for up to RESULT_RECHECK seconds, until the add-on is bound and ours is the default home
-        homeLines(roleLine, watchLine, stateOf(steps, "home") == SetupRunner.State.FAILED, RESULT_RECHECK);
-        SetupRunner.State saver = stateOf(steps, "screensaver");
-        if (saver != null) p.addView(fact(sa.urtv.home.R.drawable.ln_moon, S.t("شاشة التوقف"), saver == SetupRunner.State.DONE ? S.t("شغّالة") : S.t("ما اشتغلت، وتقدر تختارها من إعدادات التلفزيون")), right(dp(12)));
-        int off = SetupEngine.ledgerNames(files.get(SetupCommunity.LEDGER)).size();
-        p.addView(fact(sa.urtv.home.R.drawable.ln_fast, off == 0 ? S.t("تطبيقات تلفزيونك") : digits(appsAreOff(off)), off == 0 ? S.t("ما أوقفنا منها شي") : S.t("ترجع متى ما بغيت")), right(dp(12)));
+        endLook = new EndLook(stateOf(steps, "home") == SetupRunner.State.FAILED, fine);
+        p.addView(fact(sa.urtv.home.R.drawable.ln_home, S.t("الشاشة الرئيسية"), endLook.role, endLook.watch), right(dp(12)));
+        SetupRunner.Step saver = null;
+        for (SetupRunner.Step s : steps) if ("screensaver".equals(s.id)) saver = s;
+        if (saver != null) p.addView(fact(sa.urtv.home.R.drawable.ln_moon, S.t("شاشة التوقف"), saver.state == SetupRunner.State.DONE ? S.t("شغّالة")
+            : SetupEngine.asksWebView(saver.reason) ? S.t("تنتظر تحديث Android System WebView من متجر Play") : S.t("ما اشتغلت، وتقدر تختارها من إعدادات التلفزيون")), right(dp(12)));   // R-1002: one reason, the same as beside it
+        p.addView(fact(sa.urtv.home.R.drawable.ln_fast, endLook.apps, endLook.appsLine), right(dp(12)));
+        endLook.run();
         SideCol.fresh(page).addView(p, right(0));
     }
 
@@ -919,7 +982,7 @@ public class SetupActivity extends Activity {
         if (url != null) {
             // the owner: «too big and dense». The packed report (SetupReport.pack) needs a far smaller code; it sits in a white card (its quiet zone), its words beside it
             LinearLayout words = column();
-            words.addView(text(S.t("امسح الرمز بجوالك لترى تقرير الإعداد وترسله للمطوّر إن أردت (بلا أي معلومة شخصية)."), 14, "Regular", TEXT), right(dp(8)));
+            words.addView(text(S.t("امسح الرمز بجوالك وتشوف تقرير الإعداد، وترسله للمطوّر إذا حبيت (بدون أي معلومة شخصية)."), 14, "Regular", TEXT), right(dp(8)));
             if (!took.isEmpty()) words.addView(text(took, 14, "Regular", DIM), right(0));
             longer.addView(qrBeside(words, url, QR_DP), right(dp(16)));
         }
@@ -1010,6 +1073,7 @@ public class SetupActivity extends Activity {
             if (!usbShown && e != null && e.text.startsWith("تصحيح USB مطفأ")) dismissed = e;   // it is on now: the line that says it is off goes
         }
         show();   // a run started before this screen was opened (or while it was closed) is shown as it is now
+        if (endLook != null) endLook.run();   // the result page came back: its rows as they are now
     }
 
     /**
@@ -1061,16 +1125,41 @@ public class SetupActivity extends Activity {
         body.setVisibility(View.VISIBLE);
         longerBy = null;
         offers = null;
+        endLook = null;
         note = null;
         foot.removeAllViews();
-        TextView dead = under(S.t("ريموتي ما يشتغل"));   // 4.4 (R-594): on every page of the setup, for a mouse too
+        dead = null;
+        if (mouse) deadButton();
+    }
+
+    /**
+     * R-594, R-1022 (the owner: a remote that is dead cannot press it): «ريموتي ما يشتغل» stands under the words of every page from the moment a mouse moves here. Without one there is
+     * nothing to press: before the remote's trial nothing is changed yet, and the trial gives the TV's own home back by itself.
+     */
+    private void deadButton() {
+        dead = under(S.t("ريموتي ما يشتغل"));
         dead.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { deadRemote(); } });
     }
 
+    private TextView dead;
+    private boolean mouse;
+
+    private void mouseHere(android.view.MotionEvent e) {
+        if (mouse || foot == null || !e.isFromSource(android.view.InputDevice.SOURCE_MOUSE)) return;
+        mouse = true;
+        if (dead == null) deadButton();
+    }
+
+    @Override public boolean dispatchGenericMotionEvent(android.view.MotionEvent e) { mouseHere(e); return super.dispatchGenericMotionEvent(e); }
+
+    @Override public boolean dispatchTouchEvent(android.view.MotionEvent e) { mouseHere(e); return super.dispatchTouchEvent(e); }
+
     /** the page's big first line and the short one under it */
-    private void hero(String title, String line) {
+    private TextView hero(String title, String line) {
         page.title.setText(title);
-        if (!line.isEmpty()) add(text(line, 17, "Regular", DIM), dp(16));
+        TextView t = text(line, 17, "Regular", DIM);
+        if (!line.isEmpty()) add(t, dp(16));
+        return t;
     }
 
     /** a quiet button in the row under the words */
@@ -1137,12 +1226,13 @@ public class SetupActivity extends Activity {
     private View fact(int res, String big, String small) { return fact(res, big, text(small, 14, "Regular", DIM)); }
 
     /** an icon and what it says: a few words, and a shorter line or two under them */
-    private View fact(int res, String big, TextView... small) {
+    private View fact(int res, String big, TextView... small) { return fact(res, text(big, 17, "Medium", TEXT), small); }
+    private View fact(int res, TextView big, TextView... small) {
         LinearLayout r = row();
         r.setGravity(Gravity.CENTER_VERTICAL);
         r.addView(icon(res, 40, false), new LinearLayout.LayoutParams(dp(40), dp(40)));
         LinearLayout words = column();
-        words.addView(text(big, 17, "Medium", TEXT), right(0));
+        words.addView(big, right(0));
         for (TextView t : small) words.addView(t, right(0));
         r.addView(words, share(1, dp(16)));
         return r;
@@ -1260,7 +1350,7 @@ public class SetupActivity extends Activity {
 
     /** The glass look on this page (GlassSource: the home's photo under its veil, or the look's solid colour), and this screen's colours from it. */
     private void glass(View page) {
-        look = sa.urtv.home.GlassSource.page(this, page);
+        look = page == null ? sa.urtv.home.GlassSource.look(this) : sa.urtv.home.GlassSource.behindBox(this, page);
         GOLD = look.accent; INK = look.onFocus; TEXT = look.text; DIM = look.sub; RED = look.warn;
     }
 }

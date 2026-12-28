@@ -151,10 +151,17 @@ public class GamesKitTest {
         check("score: ten default team names, all different", GameScore.TEAMS.length == GameScore.MAX && new HashSet<>(Arrays.asList(GameScore.TEAMS)).size() == 10);
     }
 
+    static boolean next(GameChips c) { c.next(); return true; }
     static void chips() {
         GameChips c = new GameChips().add("rounds", "الجولات", new String[]{"3", "5", "8"}, 1).add("time", "الوقت", new String[]{"60", "90", "0"}, 1);
-        check("chips: the focus starts on the start button, so OK starts with last time's choices", c.onButton() && !c.pick() && c.picked("rounds") == 1);
+        check("chips: before the page opens the focus is on the start button", c.onButton() && !c.pick() && c.picked("rounds") == 1);
         check("chips: up reaches the rows on the picked chip; an arrow at an edge does not move", c.move(0, -1) && c.row == 1 && c.col == 1 && c.move(1, 0) && c.col == 2 && !c.move(1, 0) && c.pick() && c.picked("time") == 2 && c.move(0, 1) && c.onButton() && !c.move(0, 1) && !c.move(1, 0));
+        GameChips o = new GameChips().add("phones", "", new String[]{"a", "b"}, 1).add("rounds", "", new String[]{"3", "5"}, 0); o.top();
+        check("R-1204 chips: a setup opens on its first row, on what is picked there; OK there goes on to the button, so OK twice starts; another chip is picked and the focus stays",
+            o.row == 0 && o.col == 1 && !o.onButton() && o.settled() && o.move(-1, 0) && !o.settled() && o.pick() && o.settled() && o.row == 0 && next(o) && o.onButton() && !o.settled());
+        o.hide("phones", true); o.hasHelp = true; o.top();
+        check("R-1204 chips: a row that is not in use is passed over, and up from the first row still reaches the «!»", o.row == 1 && o.move(0, -1) && o.help && !o.settled());
+        GameChips none = new GameChips(); none.top(); check("R-1204 chips: with no row the button has the focus", none.onButton());
         check("chips: saved as keys and indexes only", c.save().equals("rounds=1;time=2"));
         GameChips d = new GameChips().add("rounds", "", new String[]{"3", "5", "8"}, 1).add("time", "", new String[]{"60", "90", "0"}, 1);
         d.load("time=2;rounds=7;junk;x=1;rounds=abc");
@@ -263,20 +270,20 @@ public class GamesKitTest {
             && new MissingWord.Item("x", "fact", 1, false, new String[]{"a ___", "a ___"}, new String[]{"الفرج", "Relief"}).firstLetter(true).equals("R"));
 
         MissingWord.Engine e = new MissingWord.Engine(2, ten.subList(0, 4), true);
-        check("missing word: the first team is asked the first statement", e.phase == MissingWord.Engine.Phase.ASK && e.turn == 0 && e.index == 0 && e.total() == 4 && e.worth() == 10);
+        check("missing word: the first team is asked the first statement", e.phase == MissingWord.Engine.Phase.ASK && e.turn == 0 && e.index == 0 && e.total() == 4);
         e.judge(MissingWord.Engine.CORRECT);
         check("missing word: no verdict before the word is shown", e.index == 0 && e.score.points[0] == 0);
         e.reveal(); e.judge(MissingWord.Engine.CORRECT);
-        check("missing word: right = 10, then the next team's turn with the next statement", e.score.points[0] == 10 && e.turn == 1 && e.index == 1 && e.lastSide == 0 && e.lastPoints == 10);
-        check("missing word: the hint is once per statement and halves the points", e.hint() && !e.hint() && e.worth() == 5);
+        check("missing word (R-925): right = 1 point, then the next team's turn with the next statement", e.score.points[0] == 1 && e.turn == 1 && e.index == 1 && e.lastSide == 0 && e.lastPoints == 1);
+        check("missing word: the hint is once per statement", e.hint() && !e.hint());
         e.reveal();
         check("missing word: no hint once the word is shown", !e.hint());
         e.judge(MissingWord.Engine.CORRECT);
-        check("missing word: right after the hint = 5; the hint is new for the next statement", e.score.points[1] == 5 && !e.hinted && e.turn == 0);
+        check("missing word (R-925): right after the hint is still 1 point; the hint is new for the next statement", e.score.points[1] == 1 && !e.hinted && e.turn == 0);
         e.reveal(); e.judge(MissingWord.Engine.STOLEN);
-        check("missing word: stolen = 5 to the NEXT team, nothing to the team whose turn it was", e.score.points[1] == 10 && e.score.points[0] == 10 && e.lastSide == 1);
+        check("missing word (R-925): stolen = 1 point to the NEXT team, nothing to the team whose turn it was", e.score.points[1] == 2 && e.score.points[0] == 1 && e.lastSide == 1);
         e.reveal(); e.judge(MissingWord.Engine.WRONG);
-        check("missing word: wrong = 0, and after the last statement the game ends", e.phase == MissingWord.Engine.Phase.END && e.current() == null && e.score.tie() && e.lastSide == -1);
+        check("missing word: wrong = nothing, and after the last statement the game ends", e.phase == MissingWord.Engine.Phase.END && e.current() == null && e.score.points[0] == 1 && e.score.points[1] == 2 && e.lastSide == -1);
         MissingWord.Engine solo = new MissingWord.Engine(1, ten, true);
         solo.reveal(); solo.judge(MissingWord.Engine.STOLEN);
         check("missing word: one team alone: nothing to steal", !solo.canSteal() && solo.score.points[0] == 0 && solo.turn == 0 && solo.index == 1);
