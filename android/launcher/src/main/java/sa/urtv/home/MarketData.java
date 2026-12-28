@@ -2,7 +2,6 @@ package sa.urtv.home;
 
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,9 +34,6 @@ final class MarketData {
         {"2350", "كيان"}, {"4013", "الحبيب"}, {"4190", "جرير"}, {"7020", "موبايلي"}, {"7030", "زين"}, {"7203", "علم"}, {"4030", "البحري"},
         {"1810", "سيرا"}, {"8010", "التعاونية"}, {"4300", "دار الأركان"},
     };
-
-    /** The fixed pegs against the riyal (riyals for one unit): they need no source. Names as the screens show them. */
-    static final String[][] PEGS = {{"الدولار", "3.7500"}, {"الدرهم الإماراتي", "1.0211"}, {"الريال القطري", "1.0302"}, {"الدينار البحريني", "9.9734"}};
 
     /** One symbol's quote. */
     static final class Quote {
@@ -281,6 +277,14 @@ final class MarketData {
     /** trading days in a week and in a month (Tadawul and New York both trade five days a week) */
     static final int WEEK_DAYS = 5, MONTH_DAYS = 21;
 
+    /** R-993: how many dates ago {@code at} was in this zone: 0 today, 1 yesterday. A time alone, «آخر تحديث ١٠:٠١ م» read at 9 in the morning, says something that has not been yet */
+    static int daysAgo(long at, long now, java.util.TimeZone zone) {
+        java.util.Calendar a = java.util.Calendar.getInstance(zone), b = java.util.Calendar.getInstance(zone);
+        a.setTimeInMillis(at); b.setTimeInMillis(now);
+        for (java.util.Calendar c : new java.util.Calendar[] {a, b}) { c.set(java.util.Calendar.HOUR_OF_DAY, 12); c.set(java.util.Calendar.MINUTE, 0); c.set(java.util.Calendar.SECOND, 0); c.set(java.util.Calendar.MILLISECOND, 0); }
+        return (int) Math.max(0, Math.round((b.getTimeInMillis() - a.getTimeInMillis()) / 86_400_000.0));
+    }
+
     /** One range of a quote: its line, the value it is measured from (the dashed line), its first day (the year's only, else 0) and its last. */
     static final class Range {
         final double[] line;
@@ -345,8 +349,6 @@ final class MarketData {
         String more = MarketNames.get(code);   // 4.4 (GitHub #60): the page's other codes, generated from its map (.github/tools/market_names.py)
         if (more != null) return more;
         if ("^GSPC".equals(code)) return "S&P 500";
-        if ("^IXIC".equals(code)) return "ناسداك";
-        if ("^DJI".equals(code)) return "داو جونز";
         return code;
     }
 
@@ -380,28 +382,6 @@ final class MarketData {
             if (d > 0) up++; else if (d < 0) down++; else same++;
         }
         return new int[] {up, same, down};
-    }
-
-    /** the n that rose most (up) or fell most, of the 30 */
-    List<String> movers(boolean up, int n) {
-        List<String> all = new ArrayList<>();
-        for (String[] t : TADAWUL) {
-            Quote q = of(t[0]);
-            if (q != null && q.hasPrev() && (up ? q.pct() > 0 : q.pct() < 0)) all.add(t[0]);
-        }
-        Collections.sort(all, (a, b) -> Double.compare(up ? of(b).pct() : of(a).pct(), up ? of(a).pct() : of(b).pct()));
-        return all.subList(0, Math.min(n, all.size()));
-    }
-
-    /** «الأكثر نشاطًا» of the 30 by volume; empty while the file has no volume (CI keeps it from the same answer) */
-    List<String> active(int n) {
-        List<String> all = new ArrayList<>();
-        for (String[] t : TADAWUL) {
-            Quote q = of(t[0]);
-            if (q != null && !Double.isNaN(q.vol) && q.vol > 0) all.add(t[0]);
-        }
-        Collections.sort(all, (a, b) -> Double.compare(of(b).vol, of(a).vol));
-        return all.subList(0, Math.min(n, all.size()));
     }
 
     // ---------------------------------------------------------------- Tadawul's hours (public facts)

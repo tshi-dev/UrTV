@@ -46,9 +46,9 @@ check("2. the Home step is judged after the add-on is bound (up to 30 s since th
 bw = eng.split("boolean boundWithin(int ms) throws IOException {")[1].split("\n    }\n")[0]
 check("2. bound is Android's own answer, read once a second", "dumpsys accessibility | grep -m1 'Bound services:'" in bw and "sleeper.sleep(1000);" in bw and "if (waited >= ms) return false;" in bw)
 sa = read("android/launcher/src/main/java/sa/urtv/home/setup/SetupActivity.java")
-hl = sa.split("private void homeLines(")[1].split("\n    }\n")[0]
-check("2. the result page reads the role and the add-on again once a second, up to 10 s, then every five seconds while the page shows (R-746), until both are fine", "homeLines(roleLine, watchLine, stateOf(steps, \"home\") == SetupRunner.State.FAILED, RESULT_RECHECK);" in sa and "RESULT_RECHECK = 10;" in sa
-      and "if ((ours && bound) || !extras || left < RESULT_RECHECK && !watchLine.isAttachedToWindow()) return;" in hl and "left > 0 ? 1000 : 5000" in hl and "postDelayed(" in hl and "left - 1" in hl)
+hl = sa.split("private final class EndLook implements Runnable {")[1].split("\n    }\n")[0]
+check("2. the result page reads the home and the add-on again once a second, up to 10 s, then every five seconds while the page shows (R-746, R-1001)", "RESULT_RECHECK = 10;" in sa and "left = RESULT_RECHECK" in hl
+      and "left > 0 ? 1000 : 5000" in hl and "postDelayed(" in hl and "SetupHook.endFacts(app)" in hl)
 check("3. the guard window is 4 s", "static final long WINDOW_MS = 4_000," in read("android/launcher/src/main/java/sa/urtv/home/HomeWatch.java"))
 box = read("android/launcher/src/main/java/sa/urtv/home/Box.java")
 fs = box.split("void focusSelf() {")[1].split("\n        }\n")[0]

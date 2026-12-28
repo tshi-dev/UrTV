@@ -36,7 +36,7 @@ public class KidsTimeActivity extends MiniPage {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         adhan = Parental.adhanFirst(this);
-        head(S.t("وقت الأطفال كل يوم"), S.t("يختار الأهل كم، والقمر يقول لهم متى يوقفون"));
+        head(S.t("وقت الأطفال كل يوم"), S.t("تختارون كم، والقمر يقول لهم متى يوقفون"));
         final int top = TOP + lower();
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
@@ -59,10 +59,10 @@ public class KidsTimeActivity extends MiniPage {
         rows.setLayoutDirection(Dir.layout());
         col.addView(rows, new LinearLayout.LayoutParams(-1, -2));
         when = new Row(30, ROW_H);
-        choice(when, ROWS_W, S.t("متى يبدأ"), () -> two(), () -> bit(day().press), v -> keep(d -> d.press = v.equals("1")), v -> v.equals("1") ? S.t("إذا بدأناه إحنا") : S.t("مع وضع الأطفال"));
+        choice(when, ROWS_W, S.t("متى يبدأ"), () -> two(), () -> bit(day().press), v -> keep(d -> d.press = v.equals("1")), v -> v.equals("1") ? S.t("إذا بدأتوه أنتم") : S.t("مع وضع الأطفال"));
         rows.addView(when, row(ROW_H, GAP));
         how = new Row(30, ROW_H);
-        choice(how, ROWS_W, S.t("كيف نحسبه"), () -> two(), () -> bit(day().hour), v -> { keep(d -> d.hour = v.equals("1")); school.paint.run(); weekend.paint.run(); }, v -> v.equals("1") ? S.t("إلى ساعة معيّنة") : S.t("مدة في اليوم"));
+        choice(how, ROWS_W, S.t("كيف نحسبه"), () -> two(), () -> bit(day().hour), v -> { keep(d -> d.hour = v.equals("1")); school.paint.run(); weekend.paint.run(); }, v -> v.equals("1") ? S.t("إلى ساعة معيّنة") : S.t("مدة كل يوم"));
         rows.addView(how, row(ROW_H, GAP));
         school = of(S.t("أيام المدرسة"), false);
         weekend = of(S.t("الجمعة والسبت"), true);
@@ -233,11 +233,11 @@ public class KidsTimeActivity extends MiniPage {
         today.setText(!d.on ? S.t("القمر ينزل مع وقتهم") : d.free ? S.t("اليوم مفتوح لهم") : left <= 0 ? S.t("خلص وقتهم اليوم") : S.t("باقي لهم اليوم %s", WatchWords.span(left)));
         sky.invalidate();
         boolean off = WatchTime.turnsOff(), on = Extras.enabled();
-        end.setText(off ? S.t("ينام القمر ونص دقيقة وينطفي التلفزيون. وقت زيادة برقمكم السري، وبكرة يبدأ من جديد") : S.t("ينام القمر ويوقف الفيلم. وقت زيادة برقمكم السري، وبكرة يبدأ من جديد"));
+        end.setText(off ? S.t("ينام القمر، وبعد نص دقيقة ينطفي التلفزيون. وقت زيادة برقمكم السري، وبكرة يبدأ من جديد") : S.t("ينام القمر ويوقف الفيلم. وقت زيادة برقمكم السري، وبكرة يبدأ من جديد"));
         helper.setText(on ? S.t("التنبيه الهادي يطلع فوق أي تطبيق، وبعد النهاية ما يفتح تطبيق إلا برقمكم")
                 : S.t("بدون إضافات تلفزيونك ما نقدر نوقف تطبيق مفتوح: يطلع لهم سطر صغير، والقمر يشوفونه إذا رجعوا للشاشة الرئيسية"));
         extras.setVisibility(on || android.os.Build.VERSION.SDK_INT < 28 && Extras.installed(this) ? View.GONE : View.VISIBLE);
     }
 
-    private void toast(String s) { android.widget.Toast.makeText(this, s, android.widget.Toast.LENGTH_SHORT).show(); }
+    private void toast(String s) { Say.make(this, s, android.widget.Toast.LENGTH_SHORT).show(); }
 }

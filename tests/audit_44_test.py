@@ -19,9 +19,10 @@ main, card, choice, greet = read(HOME / "MainActivity.java"), read(HOME / "HomeC
 til, page, tpl = read(HOME / "tilawah/MainActivity.java"), read(ROOT / "android/launcher/src/main/assets/phone/index.html"), read(ROOT / "src/template.html")
 
 # ---- settings
-check("settings: a row's name is whole (it takes what it needs, up to 60 % of the pane) and the value wraps beside it in the rest",
-      "texts.addView(name, new LinearLayout.LayoutParams(-2, -2));" in sa and "name.setMaxWidth(Math.round((pageWidth - sideWidth) * 0.6f));" in sa
-      and "val.setMaxWidth(" not in sa and "LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(0, -2, 1f);" in sa)
+row_text = read(APP / "RowText.java")   # R-836: nothing of a row is cut (tests/settings_rows_whole_test.py)
+check("settings: a row's name is whole (it takes what it needs) and the value wraps beside it in the rest, or under it over the whole width",
+      "new RowText(this, name, full == null ? null : val, dp(16), 0)" in sa and "name.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.AT_MOST), any);" in row_text
+      and "int left = w - gap - name.getMeasuredWidth();" in row_text and "val.setMaxWidth(" not in sa and "name.setMaxWidth(" not in sa)
 check("settings: no hint over the first row on every screen", "hint.setVisibility(View.GONE);" in sa and 'hint.setText(Words.of("اختيار يفتح' not in sa)
 check("settings: the buttons hub has one title", 'title.setText(Words.of(screen == null ? "الإعدادات" : SettingsHub.name(screen)));' in sa and 'Words.of("تلفزيونك")' not in sa)
 check("settings: no photos is said once (by «صوري»), not again by «احذف صورة»", 'row("احذف صورة", Own.count(this) == 0 ? null : "اختر من صورك",' in sa)
@@ -70,13 +71,13 @@ check("phone page P7 (the owner): the numbers it shows in Arabic-Indic digits as
 check("phone page P2: the update card says it in one line, no signatures and no Android installer", "<p>ننزّل التحديث ونتأكد منه، وأنت تثبّته بالريموت.</p>" in page and "موقّعة بنفس توقيع" not in page)
 
 # ---- the home
-check("home H1: the football widgets start under the clock column's lowest drawn line, and again when the zone line comes or goes",
-      "int column = clockBlock.getTop() + (clockBlock instanceof ViewGroup ? shownBottom((ViewGroup) clockBlock) : clockBlock.getHeight());" in main
+check("home H1: the football home's cards start under the top line (the clock's column with its zone line is not shown there), and the home is laid again when the zone line comes or goes",
+      "Math.max(bar(176), head.getTop() + pillRow.getBottom() + bar(24));" in main and "clockBlock.setVisibility(want || stage() != null ? View.INVISIBLE : View.VISIBLE);" in main
       and "if (zoneWas != other && homeCard != null) handler.post(homeCard::fit);" in main)
 check("home H2: under a tall header the football weather card's padding is less, so its last row stays inside it",
       "document.documentElement.classList.toggle('fb-short', FB.top > 280);" in tpl and "html.fb-short #fb-wx .fbc{padding-block:calc(var(--u)*10)}" in tpl)
 check("home H11: the focused football widget grows with a shadow, no ring",
-      ".fbw.f .fbc{transform:scale(1.03);" in tpl and "inset 0 0 0 calc(var(--u)*3) var(--fring),0 18px 36px" not in tpl.split(".fbw.f .fbc{")[1].split("}")[0])
+      ".fbw.f .fbc{transform:scale(1.03);" in tpl and "inset" not in tpl.split(".fbw.f .fbc{")[1].split("}")[0] and "box-shadow" not in tpl.split(".fcd.sel{")[1].split("}")[0])
 check("home H5: with today's prayer times on the screen (a prayer card, or the football home), «الغروب» is not said beside «المغرب»",
       "static boolean hasPrayerTimes(String[] choice)" in choice and '"prayers".equals(k) || "prayerrow".equals(k) || "nextprayer".equals(k)' in choice
       and "prayerTimes = football || HomeCardChoice.hasPrayerTimes(choice);" in card

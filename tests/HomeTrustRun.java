@@ -113,6 +113,11 @@ public final class HomeTrustRun {
         ok("one good start in between begins again", ShortStarts.at(new ShortStarts(20, 2), 20, 21).shorts == 0 && ShortStarts.at(new ShortStarts(20, 2), 19, 21).shorts == 3);
         ok("a factory reset, a start we did not see, a TV that does not number its starts: nothing counted", ShortStarts.at(new ShortStarts(20, 2), -1, 1).shorts == 0 && ShortStarts.at(new ShortStarts(20, 2), -1, 25).shorts == 0 && ShortStarts.at(new ShortStarts(-1, 0), -1, -1).shorts == 0);
         ok("R-747: the hold ends after ten minutes; with nobody at the page it lasts for the whole start", ShortStarts.holds(599_000, false) && !ShortStarts.holds(600_000, false) && ShortStarts.holds(9 * 3_600_000L, true));
+        ok("R-1022: after one short start two more cuts are missing, after two one; none after a good start and none when the page is here",
+            new ShortStarts(10, 0).left() == 0 && new ShortStarts(11, 1).left() == 2 && new ShortStarts(12, 2).left() == 1 && new ShortStarts(13, 3).left() == 0 && new ShortStarts(14, 4).left() == 0);
+        ShortStarts told = ShortStarts.at(ShortStarts.at(new ShortStarts(20, 0), -1, 21), -1, 22);
+        for (int more = 1, n = told.left(); more <= n; more++) told = ShortStarts.at(told, -1, 22 + more);
+        ok("R-1022: ... and after as many as it says the page is there", told.held(-1));
         ok("the line reads back", ShortStarts.parse(s.text()).shorts == 3 && ShortStarts.parse(s.text()).boot == 13 && ShortStarts.parse("a b").shorts == 0);
     }
 }

@@ -22,7 +22,7 @@ final class S {
     private static volatile Context app;
 
     /** the Arabic text in the setting's language, with %s (or %1$s…) filled from args */
-    static String t(String ar, Object... args) { return Tr.t(lang, Tr.EN.equals(lang) ? table() : null, ar, args); }
+    static String t(String ar, Object... args) { String lang = now(); return Tr.t(lang, Tr.EN.equals(lang) ? table() : null, ar, args); }
 
     /**
      * A word kept for later, e.g. a label in a constant array: S.n("هندية ١٢٣") is the text itself, and marks it for the table (the build
@@ -31,10 +31,33 @@ final class S {
     static String n(String ar) { return ar; }
 
     /** t() for a value that is not a literal here: a text marked with S.n, or one the code got from the table's own words */
-    static String tv(String ar, Object... args) { return Tr.t(lang, Tr.EN.equals(lang) ? table() : null, ar, args); }
+    static String tv(String ar, Object... args) { String lang = now(); return Tr.t(lang, Tr.EN.equals(lang) ? table() : null, ar, args); }
 
-    static String lang() { return lang; }
-    static boolean en() { return Tr.EN.equals(lang); }
+    static String lang() { return now(); }
+    static boolean en() { return Tr.EN.equals(now()); }
+
+    // ---- both languages at once: the games' phones each read their own, whatever the TV's is (QuizRoom.half gives a phone its part)
+
+    /** the language this thread writes in for a moment (both), else the setting's */
+    private static final ThreadLocal<String> side = new ThreadLocal<>();
+    private static String now() { String s = side.get(); return s != null ? s : lang; }
+    interface Say { String say(); }
+
+    /** t() for a card of a phone: the text in both languages. A name or a question among `args` goes in as it is, one that has two halves with the right one, a number in the digits of each. */
+    static String p(String ar, Object... args) {
+        Object[] en = args.clone(); for (int i = 0; i < en.length; i++) if (en[i] instanceof String && !letters((String) en[i])) en[i] = DigitsText.convert((String) en[i], true);
+        return QuizRoom.both(Tr.t(Tr.AR, null, ar, args), Tr.t(Tr.EN, table(), ar, en));
+    }
+    /** the same for words that a method of the TV's own screens puts together: S.both(() -> pointsWord(n)) */
+    static String both(Say words) { return QuizRoom.both(as(Tr.AR, words), as(Tr.EN, words)); }
+    /** the TV's own half of a text that was written for the phones and is on the TV too */
+    static String here(String both) { return QuizRoom.half(both, en()); }
+    /** the English half is being written: its digits are 123 */
+    static boolean forEnglish() { return Tr.EN.equals(side.get()); }
+    private static String as(String l, Say words) { side.set(l); try { return words.say(); } finally { side.remove(); } }
+    private static boolean letters(String s) { for (int i = 0; i < s.length(); i++) if (Character.isLetter(s.charAt(i))) return true; return false; }
+    /** a room opens: the English words are read now, on a thread of their own, before the first card needs them */
+    static void ready() { if (table == null) new Thread(() -> table(), "words-en").start(); }
 
     /** Between two parts of one line: «، » with Arabic, ", " with English (4.4: no «·» or «•» on a screen) */
     static String sep() { return en() ? ", " : "، "; }

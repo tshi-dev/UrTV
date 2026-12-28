@@ -1,6 +1,8 @@
 package sa.urtv.screensaver;
 
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Typeface;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -45,7 +47,7 @@ final class PlainClock extends FrameLayout {
     }
 
     private TextView line(float px, String font, float shadow) {
-        TextView t = new TextView(getContext());
+        TextView t = px > 200 ? new Drawn(getContext()) : new TextView(getContext());
         t.setTextColor(0xFFFFFDF6);
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, px);
         t.setSingleLine(true);
@@ -56,6 +58,32 @@ final class PlainClock extends FrameLayout {
         try { t.setTypeface(Typeface.createFromAsset(getContext().getAssets(), "fonts/" + font + ".otf")); } catch (RuntimeException ignored) { /* the TV's own */ }
         words.addView(t, new LinearLayout.LayoutParams(-2, -2));
         return t;
+    }
+
+    /**
+     * R-1124: words of over 256 px, drawn once a minute by the CPU into a picture of their own box, which the GPU only copies: a letter that large is a path to it, and Android 8 and 9 cut
+     * a path in triangles, whose thin lines crossed the digits.
+     */
+    private static final class Drawn extends TextView {
+        private Bitmap done;
+        private String of = "";
+
+        Drawn(Context c) { super(c); }
+
+        @Override protected void onDraw(Canvas c) {
+            int x = getScrollX(), y = getScrollY();   // one line of Arabic is laid out far to the right and scrolled to
+            String now = getText() + "/" + getWidth() + "x" + getHeight() + "/" + x + "," + y;
+            if (done == null || !now.equals(of)) {
+                of = now;
+                try {
+                    done = Bitmap.createBitmap(getWidth(), getHeight(), Bitmap.Config.ARGB_8888);
+                    Canvas own = new Canvas(done);
+                    own.translate(-x, -y);
+                    super.onDraw(own);
+                } catch (RuntimeException | OutOfMemoryError e) { done = null; }
+            }
+            if (done == null) super.onDraw(c); else c.drawBitmap(done, x, y, null);
+        }
     }
 
     @Override protected void onAttachedToWindow() { super.onAttachedToWindow(); ground.setVisible(true, false); draw(); }

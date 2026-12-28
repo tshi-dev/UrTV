@@ -43,6 +43,8 @@ public class SetupEngineRun {
         boolean makerNamesService;  // a maker's Android that writes the component; plain Android (every fake Google TV) writes only the label
         int refuseBinds;            // 4.4: how many times the TV refuses to bind «إضافات تلفزيونك» (a TCL's TclAppBoot); a put of the list with it is one try
         int extrasListPuts;
+        int emptyLists;   // R-1000: the list's question gets an empty answer this many times
+        boolean muteSettings;   // ... and every «settings get» says nothing at all
         // the Wi-Fi (read only by the setup): connected, how many networks are saved; lost when the wizard goes off (wifiGoesWithWizard)
         boolean wifiConnected = true, wifiGoesWithWizard, homeNotInFront, wifiSilent;
         int savedNetworks = 1;
@@ -97,6 +99,7 @@ public class SetupEngineRun {
         final Map<String, String> backFiles = new java.util.TreeMap<>();   // a list's file: the number in it
         String backFile() { return String.join(",", backFiles.values()); }
         boolean noTimer;   // the TV does not take it
+        boolean forgetsHome;   // R-1035, Android 8 and 9: a new home on the TV, and the chosen one is forgotten (a chooser of «android» answers Home)
         void tick() {
             for (Object[] t : new ArrayList<>(timers)) if (clock.getAsLong() >= (Long) t[0]) { timers.remove(t); if (t[1].equals(backFiles.get(t[3]))) for (String p : ((String) t[2]).split(" ")) if (!stuck.contains(p)) off.remove(p); }
         }
@@ -193,13 +196,15 @@ public class SetupEngineRun {
             }
             if (c.equals(RescueHome.ARM)) { if (installed.contains(RescueHome.PKG) && !rescueRefuses) rescueArmed = true; return ""; }
             if (c.startsWith("pm disable " + RescueHome.ALIAS)) { rescueArmed = false; return ""; }
-            if (c.startsWith("pm enable ")) { String p = c.substring(c.lastIndexOf(' ') + 1); if (!stuck.contains(p)) off.remove(p); return "Package " + p + " new state: enabled\n"; }
+            if (c.startsWith("pm enable ")) { String p = c.substring(c.lastIndexOf(' ') + 1); if (forgetsHome && off.contains(p) && p.equals(stockPkg)) roleHolder = "android"; if (!stuck.contains(p)) off.remove(p); return "Package " + p + " new state: enabled\n"; }
             if (c.startsWith("pm grant ")) return "";
             if (c.startsWith("appops get sa.urtv.home SCHEDULE_EXACT_ALARM")) return "SCHEDULE_EXACT_ALARM: " + exactAlarm + "; time=+1d\n";
             if (c.startsWith("appops set sa.urtv.home SCHEDULE_EXACT_ALARM ")) { if (!appopRefused) exactAlarm = c.substring(c.lastIndexOf(' ') + 1); return ""; }
             if (c.startsWith("appops get sa.urtv.home REQUEST_INSTALL_PACKAGES")) return appops.containsKey("REQUEST_INSTALL_PACKAGES") ? "REQUEST_INSTALL_PACKAGES: " + appops.get("REQUEST_INSTALL_PACKAGES") + "\n" : "No operations.\n";
             if (c.startsWith("appops set sa.urtv.home REQUEST_INSTALL_PACKAGES ")) { if (!appopRefused) appops.put("REQUEST_INSTALL_PACKAGES", c.substring(c.lastIndexOf(' ') + 1)); return ""; }
             if (c.startsWith("dumpsys webviewupdate")) return webview + "\n";
+            if (muteSettings && c.startsWith("settings get ")) return "\n";
+            if (c.equals("settings get secure enabled_accessibility_services") && emptyLists > 0) { emptyLists--; return "\n"; }
             if (c.startsWith("settings get ")) { String[] w = c.split(" "); return settings.getOrDefault(w[2] + "/" + w[3], "null") + "\n"; }
             if (c.startsWith("settings put ")) { String[] w = c.split(" "); settings.put(w[2] + "/" + w[3], w[4].replace("'", "")); if (c.contains("ExtrasA11yService")) extrasListPuts++; return ""; }
             if (c.startsWith("dumpsys accessibility")) return extrasBound() ? (makerNamesService ? "  Bound services:{Service[label=x, component=ComponentInfo{sa.urtv.extras/sa.urtv.home.ExtrasA11yService}]}\n" : "     Bound services:{Service[label=إضافات تلفزيونك, feedbackType[FEEDBACK_GENERIC], capabilities=1, eventTypes=TYPE_WINDOW_STATE_CHANGED, notificationTimeout=0, requestA11yBtn=false]}\n") : "  Bound services:{}\n";
@@ -220,7 +225,7 @@ public class SetupEngineRun {
                 return "";
             }
             if (c.startsWith("cmd package resolve-activity")) return home() + "\n";
-            if (c.startsWith("cmd package query-activities")) return "2 activities found:\n  Activity #0:\n    priority=0\n    " + stockPkg + "/.home.HomeActivity\n"
+            if (c.startsWith("cmd package query-activities")) return "2 activities found:\n  Activity #0:\n    priority=0\n" + (off.contains(stockPkg) ? "" : "    " + stockPkg + "/.home.HomeActivity\n")   // Android leaves out what is off
                 + (wizardAnswersHome ? "  Activity #1:\n    com.google.android.tungsten.setupwraith/.RecoveryActivity\n" : "") + otherHomes
                 + (rescueArmed ? "    " + RescueHome.ALIAS + "\n" : "");
             if (c.equals("cmd wifi status")) return wifiSilent ? "" : wifiConnected ? "Wifi is enabled\nWifi is connected to \"net\"\n" : "Wifi is enabled\nWifi is not connected\n";
@@ -391,10 +396,12 @@ public class SetupEngineRun {
         SetupEngine.Result re = ee.home();
         line("E " + re.status + " " + te.roleHolder + " stockOff=" + te.off.contains(te.stockPkg) + " state=" + ee.journal("state") + " disarmed=" + de2.disarmed);
         // F: the WebView is too old, or unknown: the screensaver is left alone
-        FakeTv tf = tv(); tf.webview = "Current WebView package (name, version): (com.google.android.webview, 66.0.3359.158)"; Mem mf = new Mem();
+        FakeTv tf = tv(); tf.webview = "Current WebView package (name, version): (com.google.android.webview, 53.0.2785.124)"; Mem mf = new Mem();
         SetupEngine.Result rf = engine(tf, mf, new Dead(), new ArrayList<>()).screensaver();
         FakeTv tg = tv(); tg.webview = ""; SetupEngine.Result rg = engine(tg, new Mem(), new Dead(), new ArrayList<>()).screensaver();
         FakeTv th = tv(); th.installed.remove("sa.urtv.screensaver"); SetupEngine.Result rh = engine(th, new Mem(), new Dead(), new ArrayList<>()).screensaver();
+        FakeTv t58 = tv(); t58.webview = "Current WebView package (name, version): (com.android.webview, 58.0.3029.125)";
+        line("F58 " + engine(t58, new Mem(), new Dead(), new ArrayList<>()).screensaver().status);   // R-1002: the first Android 8 brings 58, and the page is whole there
         line("F " + rf.status + " " + rg.status + " " + rh.status + " puts=" + (tf.count("settings put") + tg.count("settings put") + th.count("settings put")));
         // G: the wizard answers Home and owns the saved Wi-Fi: it is left on
         FakeTv tw = tv(); tw.wizardAnswersHome = true; tw.wizardOwnsWifi = true;
@@ -506,6 +513,12 @@ public class SetupEngineRun {
         FakeTv tk38 = tv(); tk38.roleHolder = "sa.urtv.home"; tk38.off.add(GOOGLE_TV); tk38.otherHomes = "    com.persons.home/.Main\n"; tk38.installed.add("com.persons.home"); tk38.stockPkg = "com.persons.home";
         Mem mk38 = new Mem(); mk38.put("disabled-by-us.txt", GOOGLE_TV + "\n");
         line("O7b " + own37 + " byUs=" + engine(tk38, mk38, new Dead(), new ArrayList<>()).stockHome());
+        // O7c (R-1035): a computer's old setup turned Google TV's home off, nothing is written down and no other home is there, only first-run helpers and a tvlauncher that answers nothing: Google's is given back
+        FakeTv tk41 = tv(); tk41.roleHolder = "sa.urtv.home"; tk41.off.add(GOOGLE_TV); tk41.installed.add("com.google.android.tvlauncher"); tk41.installed.add("com.android.provision"); tk41.installed.add("com.android.sdksetup");
+        tk41.otherHomes = "    com.android.provision/.DefaultActivity\n"; Mem mk41 = new Mem(HomeTrust.State.FAILED);
+        SetupEngine e41 = engine(tk41, mk41, new Dead(), new ArrayList<>());
+        String own41 = e41.stockHome(); SetupEngine.Result r41 = e41.rescueBack();
+        line("O7c " + own41 + " " + r41.status + " home=" + tk41.home() + " off=" + tk41.off.contains(GOOGLE_TV));
         // O8 (R-620): «تراجع» on a TV whose HOME role does not leave us is not called done. O8b: a role nobody holds is not the next one's holder
         FakeTv tk39 = tv(); tk39.refuseSwitch = true; tk39.roleStays = true; tk39.roleHolder = "sa.urtv.home"; Mem mk39 = new Mem();
         FakeTv tk40 = tv(); tk40.oldRoleCmd = true; tk40.roleHolder = ""; tk40.rolesTail = "      }\n      {\n        name=android.app.role.HOME\n        holders=sa.urtv.home\n";
@@ -676,15 +689,15 @@ public class SetupEngineRun {
         // 4.3.3 (A17): the wizard owns the saved Wi-Fi: nothing says so on the start screen, and «تخلّص من واجهة المصنع» is offered (the wizard is never turned off)
         FakeTv s7 = factoryTv(); s7.wizardAnswersHome = true; s7.wizardOwnsWifi = true; SetupEngine se7 = engine(s7, factoryMem(), new Dead(), new ArrayList<>());
         SetupEngine.FactoryOffer fo7 = se7.factoryOffer();
-        // R-560: a TCL Percee OTT box (home-keep.txt): the switch is never made; where ours holds Home already, the stock home gets it back; another device on 8.0 is switched
+        // R-560: a TV of home-keep.txt: the switch is never made; where ours holds Home already, it stays; another device is switched; R-1034: the TCL Percee OTT box too, after a trial that passed (its trial: HomeTrialRun, PERCEE)
         boolean keptStock = SetupEngine.KEEP_STOCK_ON; SetupEngine.KEEP_STOCK_ON = true;   // the switch every build makes
-        FakeTv pk = tv(); pk.sdk = "26"; pk.device = "tcl_eu"; pk.buildId = "OTT1.180130.001"; Dead pd = new Dead();
+        FakeTv pk = tv(); pk.device = "R3_GTV"; Dead pd = new Dead();
         SetupEngine.Result pr = engine(pk, new Mem(), pd, new ArrayList<>()).home();
         line("PK " + pr.status + " " + pr.message.equals(HomeKeep.LINE) + " home=" + pk.home() + " armed=" + pd.armed + " off=" + pk.off.contains("com.google.android.apps.tv.launcherx"));
-        FakeTv pb = tv(); pb.sdk = "26"; pb.device = "tcl_eu"; pb.buildId = "OTT1.180130.001"; pb.roleHolder = "sa.urtv.home";
+        FakeTv pb = tv(); pb.device = "R3_GTV"; pb.roleHolder = "sa.urtv.home";
         SetupEngine.Result pbr = engine(pb, new Mem(), new Dead(), new ArrayList<>()).home();
         line("PB " + pbr.status + " home=" + pb.home());
-        FakeTv po = tv(); po.sdk = "26"; po.device = "other_eu"; po.buildId = "OTT1.180130.001";
+        FakeTv po = tv(); po.sdk = "26"; po.device = "tcl_eu"; po.buildId = "OTT1.180130.001";
         SetupEngine.Result por = engine(po, new Mem(), new Dead(), new ArrayList<>()).home();
         line("PO " + por.status + " home=" + po.home());
         // T3: a CVTE board that starts its home before the first unlock, and a set whose own home is on the list: no switch; and the factory step refuses there too
@@ -714,6 +727,20 @@ public class SetupEngineRun {
         Set<String> xh = Collections.singleton("com.xgimi.home");
         line("PV " + HomeKeep.listed(kv, base, null) + " " + HomeKeep.listed(kv, hu, null) + " " + HomeKeep.listed(kv, rp, null) + " " + HomeKeep.listed(kv, vi, null) + " " + HomeKeep.listed(kv, v3, null)
             + " " + HomeKeep.listed(kv, base, xh) + " " + HomeKeep.listed(kv, bo, null) + " " + HomeKeep.listed(kv, new String[] {"", "", "", "", "", "", "", ""}, Collections.<String>emptySet()));
+        // R-1000: Android 8 and 9 leave an EMPTY list («», not «null») where an app with an accessibility service was removed: that is «none». Never read so when the TV did not say
+        final String A11Y = "secure/enabled_accessibility_services", OURS = sa.urtv.home.ExtrasWords.SERVICE;
+        FakeTv e8 = tv(); e8.installed.add("sa.urtv.extras"); e8.settings.put(A11Y, ""); e8.settings.put("secure/accessibility_enabled", "0"); Mem me8 = new Mem();
+        SetupEngine.Result r8 = engine(e8, me8, new Dead(), new ArrayList<>()).enableWatch();
+        line("E8 " + r8.status + " " + OURS.equals(e8.settings.get(A11Y)) + " " + e8.settings.get("secure/accessibility_enabled"));
+        FakeTv o8 = tv(); o8.installed.add("sa.urtv.extras"); o8.settings.put(A11Y, "com.example.keys/.Svc:" + OURS); o8.settings.put("secure/accessibility_enabled", "1"); o8.emptyLists = 2;
+        engine(o8, new Mem(), new Dead(), new ArrayList<>()).undo();   // read as «none», the undo would leave ours on
+        line("E8o " + o8.settings.get(A11Y));
+        FakeTv k8 = tv(); k8.installed.add("sa.urtv.extras"); k8.settings.put(A11Y, "com.example.keys/.Svc:com.other.reader/com.other.reader.Talk"); k8.settings.put("secure/accessibility_enabled", "1");   // R-1021: a key mapper and a reader are on
+        SetupEngine.Result keys8 = engine(k8, new Mem(), new Dead(), new ArrayList<>()).enableWatch();
+        line("E8k " + keys8.status + " " + k8.settings.get(A11Y).equals("com.example.keys/.Svc:com.other.reader/com.other.reader.Talk:" + OURS));
+        FakeTv m8 = tv(); m8.installed.add("sa.urtv.extras"); m8.settings.put(A11Y, "com.example.keys/.Svc"); m8.muteSettings = true;
+        SetupEngine.Result mute8 = engine(m8, new Mem(), new Dead(), new ArrayList<>()).enableWatch();
+        line("E8m " + mute8.status + " " + m8.settings.get(A11Y) + " puts=" + (m8.count("settings put") + m8.count("settings delete")));
         line("S7 owns=" + se7.wizardOwnsWifi() + " refusal=" + (fo7.refusal == null ? "none" : "yes") + " wizardInPlan=" + fo7.packages.contains(WR) + " wizardOff=" + s7.off.contains(WR));
     }
 }

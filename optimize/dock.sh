@@ -48,7 +48,7 @@
 #   optimize/dock.sh pin off               no PIN: nothing asks, kids mode ends; the apps chosen stay for the next PIN
 #   optimize/dock.sh pin reset             the PIN was forgotten: everything parental back to nothing (the PIN, the locks, kids mode, the wrong tries), and «محفظتي» is wiped
 #   optimize/dock.sh ramtier low|mid|normal|auto   a test switch: the memory tier the home uses (auto = the TV's real one); counts from the next start of the home
-#   optimize/dock.sh whatsnew again|status   4.4 «الجديد في التحديث»: again = the home offers «تحدّث تلفزيونك ✨ شوف وش الجديد» once more at its next start
+#   optimize/dock.sh whatsnew again|status   4.4 «الجديد في التحديث»: again = the home opens the page of what is new once more by itself at its next calm start
 #                                          (as after an update), status = what was decided and for which build. A tester's switch; nothing else changes
 #   optimize/dock.sh lite-signals clear|status   4.4: the signs of a weak TV, for which the home offers «الوضع الخفيف» (never on by itself). clear: forgotten,
 #                                          the TV as before a test (an answer already given stays); counts from the next start of the home
@@ -93,12 +93,12 @@ case "${1:-}:$#" in
     what=$(tr '[:lower:]' '[:upper:]' <<< "$1")
     shift
     [ $# -gt 0 ] || { echo "usage: optimize/dock.sh hide|show PKG ..."; exit 1; }
-    for p in "$@"; do [[ "$p" =~ ^[A-Za-z0-9_.]+$ ]] || { echo "not a package name: $p"; exit 1; }; done
+    for p in "$@"; do [[ "$p" =~ ^(@games|[A-Za-z0-9_.]+)$ ]] || { echo "not a package name: $p"; exit 1; }; done
     send "$what" "--es apps $(IFS=,; echo "$*")" ;;
   set:*)
     shift
     [ $# -gt 0 ] || { echo "usage: optimize/dock.sh set PKG1 PKG2 ..."; exit 1; }
-    for p in "$@"; do [[ "$p" =~ ^[A-Za-z0-9_.]+$ ]] || { echo "not a package name: $p"; exit 1; }; done
+    for p in "$@"; do [[ "$p" =~ ^(@games|[A-Za-z0-9_.]+)$ ]] || { echo "not a package name: $p"; exit 1; }; done
     send SET_DOCK "--es apps $(IFS=,; echo "$*")" ;;
   key:1) send KEY_APP ;;
   key:2)
@@ -164,14 +164,20 @@ case "${1:-}:$#" in
     # the sleep timer's screen-off, the phone remote's keys and typing in other apps, the Settings key outside our home, the Home-button watch on a Google TV.
     # sleep-setup and type-setup are the old names of the same step.
     svc="sa.urtv.extras/sa.urtv.home.ExtrasA11yService"; what="«إضافات تلفزيونك» (UrTV Extras)"
-    done_msg="«إضافات تلفزيونك» is on: the end of «مؤقت النوم» turns the screen off, the phone remote presses keys and types in the app in front, the Settings key works in other apps, and on a Google TV the Home button comes back to UrTV"
+    done_msg="«إضافات تلفزيونك» is on: the end of «وقت المشاهدة» turns the screen off, the phone remote presses keys and types in the app in front, the Settings key works in other apps, and on a Google TV the Home button comes back to UrTV"
     if ! "$PY" -I optimize/tv.py "pm list packages sa.urtv.extras" | tr -d '\r' | grep -x "package:sa.urtv.extras" > /dev/null; then
       echo "!! «إضافات تلفزيونك» (sa.urtv.extras) is not installed on the TV: optimize/install.sh addon first, then the same command again. (Play Protect may ask: the person presses «تثبيت على أي حال».)"
       exit 1
     fi
     cur=$("$PY" -I optimize/tv.py "settings get secure enabled_accessibility_services; settings get secure accessibility_enabled" | tr -d '\r')
     now=$(sed -n 1p <<< "$cur")
-    # only the word «null» means no service is on; an empty answer is «the TV did not say», and the person's own list must not be overwritten
+    # «null» means no service is on. So does an empty line over a switch that is a number (R-1000: Android 8 and 9 leave the list empty when an app with such a service is
+    # removed), asked twice; otherwise the TV did not say, and the person's own list must not be overwritten
+    if [ -z "$now" ] && [[ "$(sed -n 2p <<< "$cur")" =~ ^[0-9]+$ ]]; then
+      cur=$("$PY" -I optimize/tv.py "settings get secure enabled_accessibility_services; settings get secure accessibility_enabled" | tr -d '\r')
+      now=$(sed -n 1p <<< "$cur")
+      if [ -z "$now" ] && [[ "$(sed -n 2p <<< "$cur")" =~ ^[0-9]+$ ]]; then now=null; fi
+    fi
     if [ -z "$now" ] || [ -z "$(sed -n 2p <<< "$cur")" ]; then
       echo "!! enabled_accessibility_services: the TV did not say which accessibility services are on, so $what was NOT added and nothing was changed. Run the same command again."
       exit 1

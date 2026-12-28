@@ -6,7 +6,7 @@ import java.util.Set;
 /**
  * 4.4 beta 3, the security of the paired route (the supervisor's hard condition): the add-on's PAIR_* calls give an adb shell on the TV, so
  * 1. only our home may call them: the calling uid's one package is sa.urtv.home AND its signing certificate's SHA-256 is the add-on's own ({@link #caller});
- * 2. only the setup's own commands pass ({@link #allowed}): a command's SHAPE (package-like names become P, a run of them P+, numbers N; nothing else may vary)
+ * 2. only the setup's own commands pass ({@link #allowed}): a command's SHAPE (package-like names become P, a run of them P+, a list of them joined by «:» P:P, numbers N; nothing else may vary)
  *    must be one of {@link PairCommandShapes#SHAPES}, made from every command the setup's scenarios send (tests/pair_commands_test.py keeps the list exact).
  *    A placeholder matches letters, digits, «_», «.» and «/» only, so no quote, «;», «|», «$(», «`», «&», «>» or space can be slipped in through it.
  * Shared by the home (it refuses before sending) and the add-on (it enforces). No Android in here (tests/PairGuardRun.java).
@@ -25,8 +25,12 @@ public final class PairGuard {
         String s = command.replaceAll(NAME, "P");
         s = s.replaceAll("\\b[0-9]+\\b", "N");
         s = s.replaceAll("P( P)+", "P+");
+        s = s.replaceAll("P(:P)+", "P:P");   // R-1021: the TV's list of accessibility services, ours beside the ones the person has
         return s;
     }
+
+    /** the list of services once more, whole: a service that is a class inside a class has a «$» in its name (WatchList.SAFE), which says nothing to a shell inside single quotes */
+    private static final String SERVICES = "settings put secure enabled_accessibility_services '[A-Za-z0-9_.$/:]+'";
 
     private static volatile Set<String> shapes;
 
@@ -38,7 +42,7 @@ public final class PairGuard {
 
     /** the command is one of the setup's own (by shape); anything else is refused */
     public static boolean allowed(String command) {
-        return command != null && command.indexOf('\n') < 0 && command.indexOf('\0') < 0 && shapes().contains(shape(command));
+        return command != null && command.indexOf('\n') < 0 && command.indexOf('\0') < 0 && (shapes().contains(shape(command)) || command.matches(SERVICES));
     }
 
     /**

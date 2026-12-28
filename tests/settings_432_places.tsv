@@ -1,6 +1,7 @@
 # The 4.3.2 settings screen (the classic hub, «أزرار» until 4.4 beta 4), frozen when its tables left SettingsHub: every row with its old section,
 # every button with its name and the row it ran at once. tests/settings_one_form_test.py checks each lands in the one tree (an old link keeps working).
 renamed	وضع الألوان	الألوان والإضاءة
+renamed	ترتيب التطبيقات المفضلة	ترتيب المفضلة
 row	الأذان	adhan
 row	الأذان لكل صلاة	adhan
 row	الدولة	place
@@ -18,7 +19,7 @@ row	زر تلاوة وأذان	listen
 row	المظهر على الرئيسية	look
 row	لوحة المظهر على الرئيسية	look
 row	زر رجّع الشكل السابق	look
-row	تبديل الشكل بلا وميض	look
+row	تبديل الشكل بدون وميض	look
 row	رجّع الشكل السابق	look
 row	أشكال جاهزة	look
 row	شكل شاشة الإعدادات	look

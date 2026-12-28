@@ -20,7 +20,7 @@ public final class PlainLook {
     private PlainLook() { }
 
     public static final int PAGE = Color.rgb(0x17, 0x18, 0x1B);
-    private static final int CARD = Color.rgb(0x26, 0x29, 0x30), LINE = Color.rgb(0x3A, 0x3E, 0x47);
+    private static final int CARD = Color.rgb(0x38, 0x3C, 0x45);
 
     private static int dp(Context c, int v) { return Math.round(v * c.getResources().getDisplayMetrics().density); }
 
@@ -45,8 +45,8 @@ public final class PlainLook {
         b.setPadding(dp(c, 20), dp(c, 10), dp(c, 20), dp(c, 10));
         b.setStateListAnimator(null);
         StateListDrawable look = new StateListDrawable();
-        look.addState(new int[] {android.R.attr.state_focused}, box(c, Color.WHITE, Color.WHITE));
-        look.addState(new int[0], box(c, CARD, LINE));
+        look.addState(new int[] {android.R.attr.state_focused}, box(c, Color.WHITE));
+        look.addState(new int[0], box(c, CARD));
         b.setBackground(look);
         b.setTextColor(new ColorStateList(new int[][] {{android.R.attr.state_focused}, {}}, new int[] {PAGE, Color.WHITE}));
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
@@ -55,14 +55,19 @@ public final class PlainLook {
         return b;
     }
 
-    /** the box of a plain page: a little lighter than the page, as the home's own box */
-    static GradientDrawable panel(Context c) { return box(c, Color.rgb(0x1F, 0x21, 0x26), LINE); }
+    /** the box of a plain page over its photo: dark enough for white words on any part of it */
+    public static GradientDrawable panel(Context c) { GradientDrawable g = box(c, Color.argb(0xE0, 0x1B, 0x1D, 0x22)); g.setCornerRadius(dp(c, 24)); return g; }
 
-    private static GradientDrawable box(Context c, int fill, int line) {
+    /** the photo behind a plain page (PhotoGround: its colours first, never waited for, never the page's end); {@code mark}: the page's own. A photo that ended the home or the safe page is not asked again here */
+    public static android.graphics.drawable.Drawable photo(Context c, String mark) {
+        final Context app = c.getApplicationContext();
+        return PhotoGround.dusk(app, mark, () -> !PhotoGround.left(app, "home") && !PhotoGround.left(app, "safe"));
+    }
+
+    private static GradientDrawable box(Context c, int fill) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(fill);
         g.setCornerRadius(dp(c, 14));
-        g.setStroke(dp(c, 1), line);
         return g;
     }
 

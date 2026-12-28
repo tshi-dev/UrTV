@@ -144,7 +144,7 @@ final class EidHome {
             @Override public void stop() {
                 if (now != null && now.what != EidRule.NONE) Eid.stop(a, now);   // the change itself takes the greeting away (changed)
                 down();
-                Toast.makeText(a, S.t("انطفت تهنئة العيد، وترجع العيد الجاي"), Toast.LENGTH_LONG).show();
+                Say.make(a, S.t("انطفت تهنئة العيد، وترجع العيد الجاي"), Toast.LENGTH_LONG).show();
             }
             @Override public void gifts() { if (now != null && screen != null) EidGiftsActivity.open(a, now, screen.dark, host.kids()); }
         };

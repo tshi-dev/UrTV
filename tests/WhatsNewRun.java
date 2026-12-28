@@ -13,6 +13,18 @@ public final class WhatsNewRun {
         return b.toString();
     }
 
+    static String keys(java.util.List<String[]> tiles) {
+        StringBuilder b = new StringBuilder();
+        for (String[] t : tiles) b.append(b.length() == 0 ? "" : " ").append(t[0]);
+        return b.toString();
+    }
+
+    static String words() {
+        StringBuilder b = new StringBuilder();
+        for (String[] t : WhatsNewTiles.TILES) for (int i = 1; i < t.length; i++) b.append(" | ").append(t[i]);
+        return b.toString();
+    }
+
     public static void main(String[] args) throws Exception {
         // the offer: a fresh install none, an update one, a second start none, a version with no page none, a tester's «again» one
         put("fresh_install", WhatsNewRule.decide(0, 440, false, true));
@@ -32,6 +44,20 @@ public final class WhatsNewRun {
         put("address", page(WhatsNewRule.parse(ok.replace("\"c2\"", "\"see https://x.example\""), false)));
         put("newer_format", page(WhatsNewRule.parse(ok.replace("\"v\":1", "\"v\":2"), false)));
         put("junk", page(WhatsNewRule.parse("nope", false)));
+        // the page with pictures: which tiles a TV has, and when the home opens it by itself
+        java.util.function.Predicate<String> none = x -> false;
+        put("tiles_all", keys(WhatsNewTiles.shown(false, false, true, none, p -> false)));
+        put("tiles_kids", keys(WhatsNewTiles.shown(true, true, true, none, p -> false)));
+        put("tiles_no_saver", keys(WhatsNewTiles.shown(false, false, false, none, p -> false)));
+        put("tiles_parts_off", keys(WhatsNewTiles.shown(false, false, true, "games,matches,markets"::contains, p -> false)));
+        put("tiles_center_hidden", keys(WhatsNewTiles.shown(false, false, true, "center"::equals, p -> false)));
+        ParentalPolicy.State pin = ParentalPolicy.stateFrom(true, false, "@urtv", ""), centre = ParentalPolicy.stateFrom(true, false, "@center", "");
+        put("tiles_settings_locked", keys(WhatsNewTiles.shown(false, true, true, none, p -> ParentalPolicy.needsPin(pin, new ParentalPolicy.Session(), ParentalPolicy.targets(p, null)))));
+        put("tiles_center_locked", keys(WhatsNewTiles.shown(false, true, true, none, p -> ParentalPolicy.needsPin(centre, new ParentalPolicy.Session(), ParentalPolicy.targets(p, null)))));
+        put("opens", WhatsNewTiles.opens("", "4.4") + " " + WhatsNewTiles.opens("4.4", "4.4") + " " + WhatsNewTiles.opens("4.3", "4.4") + " " + WhatsNewTiles.opens("4.4", "4.5"));
+        long now = 1_800_000_000_000L;
+        put("just_now", WhatsNewTiles.justNow(0, now) + " " + WhatsNewTiles.justNow(now - 60_000, now) + " " + WhatsNewTiles.justNow(now + 60_000, now) + " " + WhatsNewTiles.justNow(now - 3_600_000, now));
+        put("words", words());
         for (int i = 0; i < args.length; i++) {
             String text = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(args[i])), "UTF-8");
             put("asset" + i + "_ar", page(WhatsNewRule.parse(text, false)));

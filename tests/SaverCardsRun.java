@@ -35,6 +35,7 @@ public final class SaverCardsRun {
       public void sendBroadcast(Intent i){}
       public String getPackageName(){return "sa.urtv.screensaver";}
       public Context getApplicationContext(){return this;}
+      public java.io.File getFilesDir(){return new java.io.File("/nonexistent");}   // no photo of the person's own (Prefs.theirPhotos)
     };
     // the owner's sequence: a card, then «بدون» (the phone page sends "none" for an empty list), then three cards, then the empty string
     String[][] steps = {{"nextprayer", "nextprayer"}, {"none", "none"}, {"verse,hourly,prayers", "verse,hourly,prayers"}, {"", "none"}, {"nextprayer", "nextprayer"}, {"none", "none"}};
@@ -81,6 +82,25 @@ public final class SaverCardsRun {
     p.setPreset("sport");
     p.setPreset("couch");
     say("couch after another look: the approved row again", String.join(",", p.homePanels()), three);
+    // R-1014: the walk through a new TV's pages (fake TVs, round 37): the tvOS home had its photo and no card, and its settings said «البطاقات: بدون»
+    sp.m.clear();
+    say("tvos: its preview shows the cards it comes with", p.lookOf("tvos")[5], three);
+    p.setPreset("tvos");
+    say("tvos on a new TV: the same three, one at a time", String.join(",", p.homePanels()), three);
+    p.setPreset("tv");
+    say("...and none on the usual look again", p.homePanels(), new ArrayList<String>());
+    p.setPreset("couch"); p.setPreset("tv"); p.setPreset("tvos");
+    say("...tried after «كنبة» and the usual look: still its cards", String.join(",", p.homePanels()), three);
+    sp.m.clear();
+    p.setPreset("couch"); p.restorePreviousLook();
+    say("«رجّع الشكل السابق» to the usual look: no card", p.homePanels(), new ArrayList<String>());
+    p.setPreset("tvos");
+    say("...and a full design after it comes with its cards", String.join(",", p.homePanels()), three);
+    sp.m.clear();
+    p.setHomePanels(new ArrayList<String>());
+    say("tvos: «بدون» chosen before: the preview has none", p.lookOf("tvos")[5], "none");
+    p.setPreset("tvos");
+    say("tvos: «بدون» chosen before stays without cards", p.homePanels(), new ArrayList<String>());
   }
 
   static String look(Prefs p) { return p.preset() + " " + p.homeLayout() + " " + p.homeClock() + " " + p.appsStyle() + " " + p.homePanel() + " " + p.settingsStyle(); }
@@ -101,7 +121,7 @@ public final class SaverCardsRun {
     p.setPreset("tv");
     say("kept: the usual look has none of them (the settings screen is the person's own choice, as before)", look(p), usual.replace("buttons", "tvos"));
     p.setPreset("tvos");
-    say("kept: nor has another look", look(p), "tvos tvos plain glass none tvos");
+    say("kept: nor has another look", look(p), "tvos tvos plain glass nextprayer,nextmatch,hourly tvos");
     String[] seen = p.lookOf("couch");
     p.setPreset("couch");
     say("kept: chosen again, the changes are back", look(p), mine);
@@ -154,6 +174,17 @@ public final class SaverCardsRun {
     say("kept: a mix and its look do not share changes", p.lookKey() + " " + p.homeClock(), "couch glass");
     p.setPreset("couch-prayers");
     say("kept: the mix has its own back", p.lookKey() + " " + p.homeClock() + " " + p.homePanel(), "couch-prayers plain prayerrow");
+    // R-1081: the mixes are off the page; the one that is on is its look's «الحالي», and OK there keeps it whole
+    say("a mix that is on: its look is the one marked, with the mix's own line", p.preset() + " " + p.presetAbout("couch").equals(Prefs.combo("couch-prayers")[2]) + " " + p.presetAbout("tv").equals(Prefs.PRESET_ABOUT[0]), "couch true true");
+    p.chooseLook(p.pickKey("couch"), false);
+    say("a mix that is on: OK on «الحالي» keeps it", p.lookKey() + " " + p.homeClock() + " " + p.homePanel(), "couch-prayers plain prayerrow");
+    say("a mix that is on: another look is itself", p.pickKey("sport") + " " + p.pickKey("tv"), "sport tv");
+    p.chooseLook(p.pickKey("tv"), false);
+    p.setPreset("tv-glass");
+    p.chooseLook(p.pickKey("tv"), false);
+    say("a mix over «تلفزيونك»: OK on «الحالي» keeps it", p.lookKey() + " " + p.homeClock(), "tv-glass glass");
+    p.setPreset("tv");
+    say("...and with no mix a look is itself", p.pickKey("tv") + " " + p.presetAbout("tv").equals(Prefs.PRESET_ABOUT[0]), "tv true");
     sp.m.clear();
   }
 

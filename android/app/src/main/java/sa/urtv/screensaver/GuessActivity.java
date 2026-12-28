@@ -57,26 +57,26 @@ public class GuessActivity extends PartyActivity {
     private void toBid() {
         if (game.phase == GuessGame.Phase.END) { toEnd(); return; }
         seen = 0; GuessGame.Topic t = game.topic();
-        for (int i = 0; i < game.players; i++) phones.room.card(i, GamePhoneRoom.TEXT, "", t.text(en), S.t("كم تقدر تسمّي؟ من ١ إلى %s", num(game.cap())), new String[] {S.t("العدد")}, null, 1);   // self = 1: a number pad
+        for (int i = 0; i < game.players; i++) phones.room.card(i, GamePhoneRoom.TEXT, "", t.text(en), S.p("كم تقدر تسمّي؟ من ١ إلى %s", num(game.cap())), new String[] {S.p("العدد")}, null, 1);   // self = 1: a number pad
         turned(); go(Screen.BID);
     }
     private void toAnswer() {
         game.endBids(); typed = new String[0];
         if (game.phase == GuessGame.Phase.REVEAL) { toReveal(); return; }
-        String[] f = new String[game.topBid]; for (int i = 0; i < f.length; i++) f[i] = num(i + 1);
+        String[] f = new String[game.topBid]; for (int i = 0; i < f.length; i++) f[i] = phoneNum(i + 1);
         for (int i = 0; i < game.players; i++) {
-            if (i == game.winner) phones.room.card(i, GamePhoneRoom.TEXT, "", S.t("اكتب %s من: %s", num(game.topBid), game.topic().text(en)), "", f, null, -1);
-            else phones.room.hold(i, S.t("الكتابة الآن عند %s", names[game.winner]));
+            if (i == game.winner) phones.room.card(i, GamePhoneRoom.TEXT, "", S.p("اكتب %s من: %s", num(game.topBid), game.topic().text(en)), "", f, null, -1);
+            else phones.room.hold(i, S.p("الكتابة الآن عند %s", names[game.winner]));
         }
         go(Screen.ANSWER);
     }
     private void toReveal() {
         for (int i = 0; i < game.players; i++) { score.points[i] = game.score[i]; score.last[i] = game.gained[i]; }
-        if (game.succeeded()) play(QuizSound.CHIME); phones.room.waitAll(S.t("شوفوا التلفزيون")); go(Screen.REVEAL);
+        if (game.succeeded()) play(QuizSound.CHIME); phones.room.waitAll(S.p("شوفوا التلفزيون")); go(Screen.REVEAL);
     }
     private void answered(List<String> t) { game.answer(t); toReveal(); }
     private void onward() { if (screen == Screen.REVEAL) { go(Screen.BOARD); return; } game.next(); toBid(); }
-    private void toEnd() { keep(); play(QuizSound.FANFARE); if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون")); go(Screen.END); }
+    private void toEnd() { keep(); play(QuizSound.FANFARE); if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون")); go(Screen.END); }
     @Override protected void onEndRound() { if (game != null) { game.finish(); toEnd(); } }
 
     @Override protected void onTick(long now) {
@@ -84,7 +84,7 @@ public class GuessActivity extends PartyActivity {
         if (screen == Screen.BID) {
             boolean all = true;
             for (int p = 0; p < game.players; p++) { String[] t = phones.room.typed(p); if (t != null) { Long n = ClosestGame.number(t[0]); if (n != null && n <= GuessGame.BID_CAP) game.bid(p, (int) (long) n);
-                if (game.bidOf(p) < 0) phones.room.again(p, S.t("اكتب رقم من %s إلى %s", num(1), num(game.cap()))); }   // zero or more than the topic takes: the phone writes again, or «بدون وقت» waits for it for ever
+                if (game.bidOf(p) < 0) phones.room.again(p, S.p("اكتب رقم من %s إلى %s", num(1), num(game.cap()))); }   // zero or more than the topic takes: the phone writes again, or «بدون وقت» waits for it for ever
                 all &= game.bidOf(p) >= 0 || away(p); }
             if (all || bidMs > 0 && age >= bidMs) { toAnswer(); return; }
             if (seen != game.bidsIn()) { came(); seen = game.bidsIn(); redraw(); } else if (bar != null) bar.set(Math.max(0, bidMs - age));

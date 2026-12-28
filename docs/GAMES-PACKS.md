@@ -8,7 +8,7 @@ Anything big (a large bank, emoji or picture sets, later audio) is a **downloada
 
 ## On the TV
 - A game that needs a pack asks for it when it opens (never during a round). The index is fetched, the pack downloaded only if it is missing or older, **only when the TV has room** (three times the pack and 400 MB free), only after its sha256 matches, and written whole before it is used. A game always has its bundled bank to play with while a pack is not there.
-- Per pack the person chooses, in «حزم المحتوى» (the last tile of the games list): **«خلّه دايم»** (kept) or **«تلقائي»** (the default: a pack nobody opened for **14 days** deletes itself and downloads again when its game opens). The row shows the size and has «حذف الآن». The list sweeps expired packs when it opens.
+- Per pack the person chooses, in «حزم المحتوى» (the last tile of the games list): **«خلّه دايم»** (kept) or **«تلقائي»** (the default: a pack nobody opened for **14 days** deletes itself and downloads again when its game opens). The row shows the size and has «حذف الآن». The page is a page of the games like the others (the games' colour and its people), five rows at a time over the whole width; its second line says what packs are, and the line under the rows says what the button under the focus does. The list sweeps expired packs when it opens.
 - Nothing about the TV is sent: a plain GET of two public files.
 - **The clips of «من القارئ؟» are not a pack of ours** (docs/GAMES-QURAN.md): the TV makes them itself from the public recitations, a hundred at a time, after a yes. They have a row in «حزم المحتوى» like a pack, with the same size, «خلّه دايم» / «تلقائي», 14 days and «حذف الآن»; they live in the app's own files under `reciter/` (`ReciterStore`, `ReciterPack`).
 

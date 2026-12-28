@@ -45,8 +45,19 @@ final class GameLook {
         BRICK = 0xFFB8432E, BRICK_DARK = 0xFF8F3120, FLOOR = 0xFF6E211B, NIGHT_GROUND = 0xFF24201A, SWITCH_ON = 0xFF1F7A5C, LAMP = 0xFFFFD15C, FOOT = 0xFFCFC4AC, LEAF = 0xFF7BD88F, PIN = 0xFFC98A1E,
         VILLAGE_NIGHT = 0xFF241A3C, VILLAGE_DAY = 0xFF7E4A22, MOON = 0xFFFFE9B8,   // «الذيب بيننا»: the dune by night, and its shadow in the morning (white words stand on both)
         GREEN_DEEP = 0xFF0A3027, CLAY_DEEP = 0xFF4A200C;   // the cards on the ground of «من القارئ؟» and of «من قالها؟»
+    /** «خلية الحروف»: the dark between the cells, the teams' cards, paper with its foot, the foot of saffron, a button with its foot, the band's ground */
+    static final int HIVE_GAP = 0xFF16202E, HIVE_BLUE = 0xFF2E78BD, HIVE_RED = 0xFFB94632, HIVE_PAPER = 0xFFFFFDF8, HIVE_PAPER_FOOT = 0xFFD8CDB8, HIVE_GOLD_FOOT = 0xFFB97511, HIVE_TILE = 0xFF235887, HIVE_TILE_FOOT = 0xFF143A5D, HIVE_BAND = 0xFF7A1F17;
+    /** its cells {face, soft edge, foot}: free, team 1's, team 2's, the one in focus; then the outer ones {face, edge}: right and left, above and below, and a letter's place behind the kit's pages. At the end the same go dark round the chain: {face, edge, letter} and {face, edge} */
+    static final int[][] HIVE_CELL = {{0xFFFFFDF8, 0xFFE3D8C2, 0xFFBFB299}, {0xFF2E8BE6, 0xFF7DBBF7, 0xFF1B5EA3}, {0xFFE4573F, 0xFFF79A86, 0xFF9C3322}, {0xFFF6AE3C, 0xFFFFE3AE, 0xFFB97511}},
+        HIVE_OUT = {{0xFF1D4E80, 0xFF2C639B}, {0xFF9E3A2A, 0xFFB64B38}, {0xFF22303F, 0xFF465A70}},
+        HIVE_WON = {{0xFF22303F, 0xFF465A70, 0xFF9FB0C2}, {0xFF1F5A94, 0xFF3F7DBB, 0xFFA9CBEE}, {0xFF6B2A2A, 0xFF98463F, 0xFFE3ABA0}}, HIVE_OUT_WON = {{0xFF143A60, 0xFF1D4B78}, {0xFF4A2027, 0xFF5E2A31}};
+    /** the light round the winning chain, and the card of the team that lost, team 1's and team 2's */
+    static final int[] HIVE_GLOW = {0xFF8CC6FF, 0xFFFFB3A3}, HIVE_LOST = {0xFF1F4A78, 0xFF7A3029};
     /** a colour with an alpha 0..255 */
     static int soft(int c, int alpha) { return (c & 0x00FFFFFF) | (alpha << 24); }
+
+    /** from `a` to `b`, `f` 0..1, no alpha */
+    static int mix(int a, int b, float f) { int r = 0xFF000000; for (int k = 0; k <= 16; k += 8) { int x = a >> k & 255, y = b >> k & 255; r |= Math.round(x + (y - x) * f) << k; } return r; }
 
     /** the colour an engine game names for its accent («saff», «ok», «pink», «deep», «ink», «side0» to «side9») in this look */
     static int accent(GameLook l, String name) {

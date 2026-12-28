@@ -48,6 +48,11 @@ public final class UpdateOrder {
     /** The step is the launcher's: the process that runs the update is replaced by it. */
     public static boolean replacesUs(String pkg) { return LAUNCHER.equals(pkg); }
 
+    /** an app's name for a person */
+    public static String name(String pkg) {
+        return SAVER.equals(pkg) ? "شاشة التوقف" : EXTRAS.equals(pkg) ? "إضافات تلفزيونك" : RESCUE.equals(pkg) ? "تطبيق الإنقاذ" : "الشاشة الرئيسية";
+    }
+
     /** The step's name on the screen. */
     public static String label(String step) {
         if (SAVER.equals(step)) return "تحديث شاشة التوقف";

@@ -41,7 +41,7 @@ public final class KhatmaCall {
         Bundle in = new Bundle();
         for (int i = 0; i + 1 < words.length; i += 2) if (words[i + 1] != null) in.putString(words[i], words[i + 1]);
         try {
-            Bundle b = c.getContentResolver().call(Uri.parse("content://sa.urtv.screensaver.config"), "phone_khatma", how, in);
+            Bundle b = !HomePage.providerIsOurs(c) ? null : c.getContentResolver().call(Uri.parse("content://sa.urtv.screensaver.config"), "phone_khatma", how, in);   // R-789: the family's names go to our own app only
             if (b == null || b.getString("state") == null) return null;
             ConfigSnapshot cfg = ConfigSnapshot.known();
             Got g = new Got(b, HijriShift.fromFragment(cfg == null ? null : cfg.fragment), Eid.said(c));

@@ -25,9 +25,12 @@ for (const extra of ['', '&lowram=1']) {
   const tag = extra ? ' (lite)' : '';
   check(`the widgets are there${tag}`, rest.every(Boolean), JSON.stringify(rest));
   if (rest.every(Boolean)) {
+    const lines = await p.evaluate(() => { fbFocus('mt'); const bad = [...document.querySelectorAll('#fb, #fb *')].filter(e => { const c = getComputedStyle(e); return ['Top', 'Right', 'Bottom', 'Left'].some(s => parseFloat(c['border' + s + 'Width']) > 0 && c['border' + s + 'Style'] !== 'none' && !/, 0\)$/.test(c['border' + s + 'Color'])) || (c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) > 0) || /inset/.test(c.boxShadow) || /underline/.test(c.textDecorationLine); }).map(e => e.className || e.id);
+      const f = document.querySelector('.fcd.sel'), out = [bad.join(), f ? getComputedStyle(f).backgroundColor : 'no row']; fbFocus('pr'); return out; });
+    check(`R-956 no line, edge, ring or underline on any card of the football home, the focused game a solid block${tag}`, !lines[0] && /^rgb\((238, 240, 242|20, 22, 26)\)$|^no row$/.test(lines[1]), JSON.stringify(lines));
     check(`at rest: no scale${tag}`, rest.every(x => x.t === 'none'), JSON.stringify(rest));
     check(`the focused card is 3 % larger${tag}`, /^matrix\(1\.03, 0, 0, 1\.03/.test(on[0].t), on[0].t);
-    check(`the focused card has no ring: only the top light and its drop shadow${tag}`, (on[0].sh.match(/inset/g) || []).length === 1 && !/inset 0px 0px 0px/.test(on[0].sh), on[0].sh);
+    check(`the focused card has no ring and no line: only its drop shadow (R-952)${tag}`, !/inset/.test(on[0].sh) && on[0].sh.split('rgb').length === 2, on[0].sh);
     check(`the other card stays as it was${tag}`, on[1].t === 'none' && on[1].sh === rest[1].sh, JSON.stringify(on[1]));
   }
   check(`no page error${tag}`, errors.length === 0, errors.join(' | '));

@@ -76,12 +76,14 @@ public final class Box {
         tp.bottomMargin = dp(d, 12);
         words.addView(title, tp);
         scroll = new ReadScroll(c);
-        scroll.setVerticalScrollBarEnabled(true);
-        scroll.setScrollbarFadingEnabled(false);
+        scroll.setVerticalScrollBarEnabled(false);   // R-986: no thin line in the middle of a page (the owner's rule): the words fade where they go on, and the arrow under them says so
+        scroll.setVerticalFadingEdgeEnabled(true);
+        scroll.setFadingEdgeLength(dp(d, 28));
         scroll.setFillViewport(false);
         content = new LinearLayout(c);
         content.setOrientation(LinearLayout.VERTICAL);
         content.setLayoutDirection(direction);
+        content.setPaddingRelative(0, 0, dp(d, 14), 0);   // R-969: the bar stands beside the words, not on their last letters
         scroll.addView(content, new FrameLayout.LayoutParams(-1, -2));
         words.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
         more = new TextView(c);

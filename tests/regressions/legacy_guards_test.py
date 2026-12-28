@@ -26,15 +26,15 @@ check("#1 the manifest may see LAUNCHER apps (package visibility, target 30+)", 
 
 # 4.3.2: deleting UrTV after «تخلّص من واجهة المصنع» left a TV with no home (black screen)
 st = text(SAVER / "SettingsActivity.java")
-check("4.3.2 the settings warn «قبل ما تحذف التطبيق…» and offer «رجّع واجهة المصنع»",
-      'row("قبل ما تحذف التطبيق…"' in st and "رجّع واجهة المصنع" in st and 'setTitle("قبل ما تحذف التطب' in st)
+check("4.3.2 the settings warn «قبل ما تحذف التطبيق» and offer «رجّع واجهة المصنع»",
+      'row("قبل ما تحذف التطبيق"' in st and "رجّع واجهة المصنع" in st and 'setTitle("قبل ما تحذف التطب' in st)
 check("4.3.2 …and README says it too", "واجهة المصنع" in text(ROOT / "README.md"))
 
 # 4.3.2: the matches page's source line touched its title
 tpl = text(ROOT / "src/template.html")
-hdr = re.search(r"#mp header\{([^}]*)\}", tpl)
-check("4.3.2 the matches page header keeps a gap and wraps (the source line never touches the title)",
-      hdr and "gap:" in hdr.group(1) and "flex-wrap:wrap" in hdr.group(1), hdr and hdr.group(1))
+age = re.search(r"#mp-age\{([^}]*)\}", tpl)   # R-952: under the title now, a line of its own
+check("4.3.2 the matches page's source line is a line of its own under the title, with a gap (it never touches it)",
+      age and "margin-top:.08rem" in age.group(1) and '<div><h1 id="mp-h"></h1><div id="mp-age"></div></div>' in tpl, age and age.group(1))
 
 # GitHub #35 (4.0): the Quran and the adhan stuttered or played over other sound: no audio focus
 ms = text(HOME / "tilawah/MusicService.java")

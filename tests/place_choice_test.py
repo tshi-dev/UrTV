@@ -50,7 +50,7 @@ check("the last good fragment is kept in this app's own preferences (loaded once
       'getSharedPreferences("place", Context.MODE_PRIVATE)' in place and "if (!fresh.equals(lastGood)) { lastGood = fresh; store.save(fresh); }" in text(T + "PlaceMemory.java") and "ticket >= accepted" in text(T + "PlaceMemory.java"))
 check("a read that failed and used the last good place says so once per streak (tag UrTVAdhan, fixed words, no place)",
       'Log.i("UrTVAdhan", "place read failed: the last good place is used")' in place and "MEMORY.streakStarted(PlaceFragment.parse(fragment) == null, pick.remembered)" in place and "UrTVAdhan" not in text(T + "AdhanSync.java"))
-check("the bundled place is marked, and its identity is '' (no real place matches it)", "this.bundled = bundled;" in place and "SchedIdentity.of(bundled," in place and "new int[PrayerAdjust.COUNT], null, true)" in place)
+check("the bundled place is marked, and its identity is '' (no real place matches it)", "this.bundled = bundled;" in place and "SchedIdentity.of(bundled," in place and "new int[PrayerAdjust.COUNT], null, false, true)" in place)
 sync = text(T + "AdhanSync.java")
 on = sync[sync.index("public static void onConfig"):sync.index("/** The shell asks")]
 check("the ticket travels with the settings read: ConfigSnapshot takes it before the provider is asked, a cached or old copy keeps it, and every place caller passes placeTicket() with placeFragment()",

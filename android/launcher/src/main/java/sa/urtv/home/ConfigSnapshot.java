@@ -48,11 +48,15 @@ final class ConfigSnapshot {
         for (String k : m.group(1).split(",")) if (k.equals(id)) return true;
         return false;
     }
-    /** 4.4 «صفوف تحت المفضلة»: on unless the screensaver's fragment says «&rows=0» (an older screensaver says nothing: on) */
-    boolean rowsOn() { return fragment == null || !java.util.regex.Pattern.compile("(?:^|&)rows=0(?:&|$)").matcher(fragment).find(); }
+    /** 4.4 «صفوف تحت المفضلة»: what the person chose («&rows=1» or «&rows=0» in the screensaver's fragment), else by the look (Prefs.rowsByLook, R-933) */
+    boolean rowsOn() {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?:^|&)rows=([01])(?:&|$)").matcher(fragment == null ? "" : fragment);
+        return m.find() ? "1".equals(m.group(1)) : rowsByLook(homeLayout);
+    }
+    static boolean rowsByLook(String layout) { return "couch".equals(layout) || "tvos".equals(layout); }
     /** 4.4 «ابدأ بـ» was answered on this TV: the fragment says «&ask=1» until it is (an older screensaver says nothing: no welcome then) */
     boolean startSeen() { return fragment == null || !java.util.regex.Pattern.compile("(?:^|&)ask=1(?:&|$)").matcher(fragment).find(); }
-    /** 4.4 beta 2 «تبديل الشكل بلا وميض» (the screensaver's switch, off by default; an older screensaver says nothing: off) */
+    /** 4.4 beta 2 «تبديل الشكل بدون وميض» (the screensaver's switch, off by default; an older screensaver says nothing: off) */
     boolean uiSmooth;
     boolean sceneByTime, sceneByWeather;   // «الأفق يتبع الوقت», «الأفق يتبع الطقس»: off unless the screensaver says on
     /** «أزرار الريموت»: "youtube=PKG,netflix=,prime=" from the screensaver's settings; null = an older screensaver said nothing */
@@ -85,9 +89,6 @@ final class ConfigSnapshot {
         this.updateBellOn = updateBellOn;
         this.appearance = Look.mode(appearance);
     }
-
-    /** The same values with another fragment (the one kept on disk). */
-    private ConfigSnapshot withFragment(String f) { ConfigSnapshot c = new ConfigSnapshot(f, greetingOn, adhanBarOn, listenPillOn, updateBellOn, appearance, watchNextOn, look, stale, placeTicket); c.favBar = favBar; c.tweaks = tweaks; c.pagesDark = pagesDark; c.pillsHidden = pillsHidden; c.matchApp = matchApp; c.cityChosen = cityChosen; c.homeLayout = homeLayout; c.cardsPlace = cardsPlace; c.scenePacks = scenePacks; c.sceneStay = sceneStay; c.sceneByTime = sceneByTime; c.sceneByWeather = sceneByWeather; c.homeBg = homeBg; c.homeClock = homeClock; c.appsStyle = appsStyle; c.glassSize = glassSize; c.glassRows = glassRows; c.appsAlign = appsAlign; c.uiSmooth = uiSmooth; c.homePanel = homePanel; c.homePanels = homePanels; c.layoutSaid = layoutSaid; c.cardFit = cardFit; c.greetingName = greetingName; return c; }
 
     private static volatile String savedFragment;   // what this process last wrote (or read) of the kept fragment
 
@@ -318,9 +319,9 @@ final class ConfigSnapshot {
         // return as soon as the screensaver answers; with no older copy at all, the defaults as before
         if (r.value == null) {
             ConfigSnapshot d = none[0] != null ? none[0] : query(c);
-            // 4.3.2: nothing in memory either (the home just started while the screensaver app cannot answer): the last real answer kept on disk, marked old
-            String kept = keptFragment(c);
-            if (d.fragment == null && FragmentKeep.usedKept(null, kept)) return d.withFragment(kept).asStale();
+            // 4.3.2: nothing in memory either (the home just started while the screensaver app cannot answer): the last real answer kept on disk, marked old.
+            // R-936: the whole of it (the bar's size, the look, the buttons), as the first draw has it (ui), never the defaults with only the kept fragment in them
+            if (d.fragment == null && FragmentKeep.usedKept(null, keptFragment(c))) return kept(c);
             return d;
         }
         return r.stale ? r.value.asStale() : r.value;
@@ -422,7 +423,7 @@ final class ConfigSnapshot {
         ConfigSnapshot made = new ConfigSnapshot(fragment, greeting, bar, listenPill, updateBell, appearance, watchNext, look, false, ticket);
         made.favBar = favBar;
         made.tweaks = tweaks;
-        GlassStyle.setTweaks(tweaks);   // the glass of every home piece reads it (accent, focus style, bar strength, dimming)
+        if (fragment != null) GlassStyle.setTweaks(tweaks);   // the glass of every home piece reads it (accent, focus style, bar strength, dimming); no answer: as it is
         made.pagesDark = pagesDark;
         made.pillsHidden = pillsHidden;
         made.matchApp = matchApp;

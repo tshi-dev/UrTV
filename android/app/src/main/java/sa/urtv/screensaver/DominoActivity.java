@@ -30,11 +30,11 @@ import sa.urtv.screensaver.games.domino.Tile;
  */
 public class DominoActivity extends GameActivity {
     enum Screen { SETUP, LOBBY, PLAY, ROUND, END }
-    static final String[] LEVELS = {S.n("سهل"), S.n("وسط"), S.n("صعب")};
+    static final String[] LEVELS = {S.n("سهل"), S.n("متوسط"), S.n("صعب")};
     /** a computer player waits this long before it moves, and its tile slides this long: 600 ms together */
     static final int BOT_MS = 350, MOVE_MS = 250, SETTLE_MS = 900;
-    /** the 1920 x 1080 design with the remote alone: the people and their plates, the table, the hand (a half tile is 64), the button row, the keys */
-    static final int PLATE_Y = 194, PLATE_H = 88, TABLE_Y = 284, TABLE_H = 480, HAND_Y = 768, HAND_U = 64, ROW_Y = 902, UNIT = 132;
+    /** the 1920 x 1080 design with the remote alone: the people and their plates, the table, the hand (a half tile is 90, less only when more than 17 stones are held), the button row, the keys */
+    static final int PLATE_Y = 194, PLATE_H = 88, TABLE_Y = 284, TABLE_H = 440, HAND_Y = 730, HAND_U = 90, ROW_Y = 914, UNIT = 132;
     /** the table when the hands are on the phones: lower and with bigger tiles in the simple look, under the people and their plates in the full one */
     static final int PHONE_Y = 520, PHONE_H = 440, PHONE_UNIT = 140, SIMPLE_Y = 196, SIMPLE_H = 560, SIMPLE_UNIT = 160;
     static final int PLAIN = 0, FOCUSED = 1, DIM = 2;
@@ -67,7 +67,7 @@ public class DominoActivity extends GameActivity {
     /** two to four at the table: the computer chips that would make fewer or more are switched off */
     @Override protected void onChips(GameChips c) {
         int people = c.picked("people") + 1;
-        for (int bots = 0; bots <= 3; bots++) c.setOff("bots", bots, people + bots < 2 || people + bots > 4);
+        c.offer("bots", 2 - people, 4 - people);
     }
     /** the app leaves the front: with two people or more a hand on the screen goes back behind «دور ...» */
     @Override protected void onPause() { if (tb != null && screen == Screen.PLAY) tb.hide(); super.onPause(); }
@@ -82,6 +82,7 @@ public class DominoActivity extends GameActivity {
     private void later(Runnable r, int ms) { ui.removeCallbacksAndMessages(null); pending = r; if (r != null && !paused()) ui.postDelayed(r, ms); }
 
     @Override protected String namesKind() { return "teams"; }
+    @Override protected int inSide(int n) { return 1; }
     @Override protected int namesCount() { return chips.picked("people") + 1; }
 
     // ---------------------------------------------------------------- with phones: every person's hand is on their own phone
@@ -93,6 +94,7 @@ public class DominoActivity extends GameActivity {
     private void freshHands() { sentKeys = new String[0]; handCards = new int[0]; resultKey = ""; }
     @Override protected String phoneGround() { return "felt"; }
     @Override protected String[] phoneHidden() { return new String[] {"people", "bots"}; }
+    @Override protected String phoneWhy(String key) { return key.equals("bots") ? S.t("يدخل إذا كنت لحالك") : super.phoneWhy(key); }
     @Override protected Runnable remoteWay() { return () -> { screen = Screen.SETUP; redraw(); start(); }; }
     @Override protected GameChips lobbyChips() { return chips; }
     private void start() {
@@ -107,6 +109,20 @@ public class DominoActivity extends GameActivity {
         String[] in = takeSeats(2, 4, S.t("اللعبة تاخذ أربعة لاعبين")); if (in == null) return;
         begin(in.length, in);
     }
+    // the switch keeps the names, the points and the round. To the phones: the table stays as it lies and each hand goes to its owner's phone. To one remote: with two people or more the hands were secret, so the round is dealt again.
+    @Override protected int[] goesOnWith(boolean toPhones) { return tb == null || !inPlay() ? null : new int[] {tb.people(), tb.people()}; }
+    @Override protected String placeFor(int i) { return tb != null && i < tb.people() ? names[i] : null; }
+    private boolean dealsAgain(boolean toPhones) { return !toPhones && tb.people() > 1 && screen == Screen.PLAY && tb.game.phase() == DominoGame.Phase.PLAY; }
+    @Override protected String switchNote(boolean toPhones) { return goesOnWith(toPhones) != null && dealsAgain(toPhones) ? S.t("بنفس النقاط، وأحجار جديدة") : super.switchNote(toPhones); }
+    @Override protected void onSwitched(String[] seats) {
+        freshHands(); goneShown = false;
+        if (seats != null) for (int i = 0; i < seats.length; i++) { names[i] = seats[i]; who[i] = phones.room.look(i); }
+        else if (dealsAgain(false)) { later(null, 0); tb.redeal(); effect(GameSounds.SHUFFLE); }
+    }
+    /** a name on a phone: a computer player's in the phone's language */
+    private String seatName(int i) { int bots = tb.game.players - tb.people(); return i < tb.people() ? names[i] : bots == 1 ? S.p("الكمبيوتر") : S.p("الكمبيوتر %s", num(i - tb.people() + 1)); }
+    /** who has the turn, also a computer player, who has no phone */
+    private String turnPerson(int i, char face) { return i < phones.room.count() ? phonePerson(i, face) : "\"w\":\"" + GamePeople.id(who[i]) + "\",\"f\":\"" + face + "\",\"k\":" + i + ",\"gr\":\"" + phoneGround() + "\""; }
     /**
      * Every phone holds its own hand, also while it waits: seat i gets the tiles of player i and of nobody else. On its turn the tiles that fit say on which ends (1 left, 2 right,
      * 3 both: the phone asks which when the ends differ), and with none that fits there is one button, draw or pass.
@@ -125,10 +141,10 @@ public class DominoActivity extends GameActivity {
                 if (ask) { acts.add(k * 4 + 1); acts.add(k * 4 + 2); } else if (fit > 0) acts.add(k * 4);
             }
             if (press != -1) acts.add(PRESS);
-            String title = on ? S.t("دورك يا %s", names[i]) : S.t("دور %s", names[turn]);
-            String note = on ? press == DominoGame.DRAW ? S.t("ما عندك حجر يركب، اسحب") : press == DominoGame.PASS ? S.t("ما عندك حجر يركب، مرّر") : S.t("اضغط حجر مضوّي") : (turn + 1) % n == i ? S.t("الدور الجاي لك") : S.t("أحجارك قدامك");
-            String x = "{" + phonePerson(turn, on ? GamePeople.CALM : GamePeople.THINK) + ",\"on\":" + (on ? 1 : 0) + ",\"l\":" + g.left() + ",\"r\":" + g.right() + ",\"h\":[" + t + "]"
-                + (press == -1 ? "" : ",\"b\":" + GamePhoneRoom.esc(press == DominoGame.DRAW ? S.t("سحب") : S.t("تمرير"))) + "}";
+            String title = on ? S.p("دورك يا %s", names[i]) : S.p("دور %s", seatName(turn));
+            String note = on ? press == DominoGame.DRAW ? S.p("ما عندك حجر يركب، اسحب") : press == DominoGame.PASS ? S.p("ما عندك حجر يركب، مرّر") : S.p("اضغط حجر مضوّي") : (turn + 1) % g.players == i ? S.p("الدور الجاي لك") : S.p("أحجارك قدامك");
+            String x = "{" + turnPerson(turn, on ? GamePeople.CALM : GamePeople.THINK) + ",\"on\":" + (on ? 1 : 0) + ",\"l\":" + g.left() + ",\"r\":" + g.right() + ",\"h\":[" + t + "]"
+                + (press == -1 ? "" : ",\"b\":" + GamePhoneRoom.esc(press == DominoGame.DRAW ? S.p("سحب") : S.p("تمرير"))) + "}";
             String key = g.round() + ":" + (on ? g.events().size() : 0) + title + note + x + over; if (key.equals(sentKeys[i])) continue; sentKeys[i] = key;
             int[] a = new int[acts.size()]; for (int k = 0; k < a.length; k++) a[k] = acts.get(k);
             handCards[i] = phones.room.card(i, GamePhoneRoom.TILES, title, "", note, null, a, -1, x);
@@ -155,8 +171,8 @@ public class DominoActivity extends GameActivity {
         DominoGame.RoundResult r = tb.game.lastRound(); boolean end = screen == Screen.END; resultHost = host;
         for (int i = 0; i < phones.room.count(); i++) {
             boolean won = end ? score.rank(i) == 1 && !score.nobody() : r != null && r.winner == i;
-            String head = end ? score.rank(i) == 1 && !score.nobody() ? S.t("أنت الأول") : S.t("مركزك %s", num(score.rank(i))) : r.winner < 0 ? S.t("تعادل") : won ? S.t("كسبت الجولة") : S.t("الجولة لـ %s", names[r.winner]);
-            phoneSay(i, head, S.t("نقاطك: %s", num(score.points[i])), "", i == host ? new String[] {end ? S.t("العب من جديد") : S.t("الجولة الجاية")} : null, i == host ? new int[] {1} : null, i, won ? GamePeople.WON : GamePeople.CALM);
+            String head = end ? score.rank(i) == 1 && !score.nobody() ? S.p("أنت الأول") : S.p("مركزك %s", num(score.rank(i))) : r.winner < 0 ? S.p("تعادل") : won ? S.p("كسبت الجولة") : S.p("الجولة لـ %s", seatName(r.winner));
+            phoneSay(i, head, S.p("نقاطك: %s", num(score.points[i])), "", i == host ? new String[] {end ? S.p("العب من جديد") : S.p("الجولة الجاية")} : null, i == host ? new int[] {1} : null, i, won ? GamePeople.WON : GamePeople.CALM);
         }
         resultCard = phones.room.stateId(host);
     }
@@ -186,7 +202,7 @@ public class DominoActivity extends GameActivity {
         }
         tb = new DominoTable(levels, DominoGame.TARGETS[chips.picked("target")], new Random(), new Random());
         score = new GameScore(n);
-        who = new int[n]; for (int i = 0; i < n; i++) who[i] = phoneNames != null ? phones.room.look(i) : i < people ? GamePeople.seat(i) : GamePeople.bot(i - people);
+        who = GamePeople.table(chosenFaces("teams"), people, n - people); if (phoneNames != null) for (int i = 0; i < n; i++) who[i] = phones.room.look(i);
         freshHands(); goneShown = false; effect(GameSounds.SHUFFLE);
         screen = Screen.PLAY;
         redraw();
@@ -294,16 +310,16 @@ public class DominoActivity extends GameActivity {
                 return;
             }
             if (shown < 0) {
-                if (st == DominoTable.State.BOT) root.addView(white(S.t("يلعب %s", names[turn]), 56, true), at(1728, 128, 96, HAND_Y));
+                if (st == DominoTable.State.BOT) root.addView(white(S.t("يلعب %s", names[turn]), 56, true), at(1728, 2 * HAND_U, 96, HAND_Y));
                 return;
             }
             List<Tile> h = tb.game.hand(shown);
             boolean mine = st == DominoTable.State.TURN || st == DominoTable.State.CHOOSE_END;
-            float step = Math.min(HAND_U + 16, 1728f / Math.max(1, h.size())), x0 = 96 + (1728 - (h.size() * step - (step - HAND_U))) / 2;
+            float step = Math.min(HAND_U * 9 / 8f, 1728f / Math.max(1, h.size())), u = step * 8 / 9, x0 = 96 + (1728 - (h.size() * step - (step - u))) / 2;   // as big as the row allows: 17 stones stand whole at the full size, and 21 (seven and the whole boneyard) still do, smaller
             for (int i = 0; i < h.size(); i++) {
                 TileView v = new TileView(DominoActivity.this);
-                v.set(h.get(i).low, h.get(i).high, true, px(HAND_U), mine ? (i == tb.focus() ? FOCUSED : tb.fits(i) ? PLAIN : DIM) : PLAIN);
-                root.addView(v, at(HAND_U, 2 * HAND_U, x0 + i * step, HAND_Y));
+                v.set(h.get(i).low, h.get(i).high, true, px(u), mine ? (i == tb.focus() ? FOCUSED : tb.fits(i) ? PLAIN : DIM) : PLAIN);
+                root.addView(v, at(u, 2 * u, x0 + i * step, HAND_Y + HAND_U - u));
                 handTiles.add(v);
             }
         } });
@@ -329,8 +345,8 @@ public class DominoActivity extends GameActivity {
             }
             if (b != -1) {
                 String w = b == DominoGame.DRAW ? S.t("سحب") : S.t("تمرير");
-                root.addView(pill(w, 42, true, true), at(380, 94, 88, ROW_Y - 14));
-                TextView why = text(b == DominoGame.DRAW ? S.t("ما عندك حجر يركب، اسحب") : S.t("ما عندك حجر يركب ولا سحب، مرّر"), 38, GameLook.WHITE, false); root.addView(why, at(760, 60, 490, ROW_Y + 6));
+                root.addView(pill(w, 42, true, true), at(380, 86, 770, ROW_Y + 6));   // in the middle under the stones: the reason stands before it, the line of keys ends well before it
+                TextView why = text(b == DominoGame.DRAW ? S.t("ما عندك حجر يركب، اسحب") : S.t("ما عندك حجر يركب ولا سحب، مرّر"), 38, GameLook.WHITE, false); root.addView(oneLine(why, 640), at(650, 60, 96, ROW_Y + 6));
             } else if (said != null) root.addView(text(said, 42, GameLook.WHITE, true), at(1000, 62, 96, ROW_Y + 2));
             root.addView(text(target, 38, GameLook.PALE, false), atEnd(260, 60, 96, ROW_Y + 6));
             if (left != null) root.addView(text(left, 38, GameLook.PALE, false), atEnd(250, 60, 96 + 260 + 24, ROW_Y + 6));
@@ -366,7 +382,7 @@ public class DominoActivity extends GameActivity {
                 else if (ok) nextRound();
                 return;
             case END: {
-                if (back) { closePhones(); screen = Screen.SETUP; redraw(); return; }
+                if (back) { finish(); return; }
                 if (!ok && dx == 0) return;
                 int v = keyButtons(endSel, 3, ok, dx);
                 if (v >= 0) { if (v != endSel) { endSel = v; redraw(); } return; }

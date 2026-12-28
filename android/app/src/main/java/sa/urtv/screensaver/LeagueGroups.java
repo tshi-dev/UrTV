@@ -7,7 +7,7 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * 4.3.1 «اختر دورياتك» (LeaguesActivity): which of the four sections a league belongs to, and the search. Plain Java (tests/league_groups_test.py runs it).
+ * 4.3.1 «الدوريات كاملة» (LeaguesActivity): which of the four sections a league belongs to, and the search. Plain Java (tests/league_groups_test.py runs it).
  * Order of the screen: «البطولات الكبرى» (the switch and its members), then SAUDI, EUROPE, ASIA_AFRICA, WORLD.
  */
 final class LeagueGroups {

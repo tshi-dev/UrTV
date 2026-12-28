@@ -38,9 +38,11 @@ public final class CouchShowRun {
             if (!((Shot) now).scene.equals(photo)) bad.add("the clock of " + ((Shot) now).scene + " on the photo of " + photo);
             front = (Shot) now;
         }
-        @Override public void later(long ms, Runnable x) { timer = x; }
+        @Override public void later(long ms, Runnable x) { timer = x; wait = ms; }
         @Override public void stopLater() { timer = null; }
         @Override public void none(boolean n) { none = n; }
+        long quiet = 1_000_000, wait;
+        @Override public long quiet() { return quiet; }
         void step() { if (!off.isEmpty() && (ui.isEmpty() || r.nextBoolean())) off.poll().run(); else if (!ui.isEmpty()) ui.poll().run(); }
         void drain() { while (!off.isEmpty() || !ui.isEmpty()) step(); }
         void whole(String after, boolean began) {
@@ -134,6 +136,17 @@ public final class CouchShowRun {
         CouchShow kb = new CouchShow(hb, ScenePlan.NORMAL);
         kb.stay(CouchShow.HOLD); kb.time("8:47"); kb.scenes(scenes("night", "golden")); kb.start(); hb.drain();
         System.out.println("hold\t" + still + "\t" + (h.timer != null) + "\t" + (hb.none && hb.timer != null));
+        // R-775: the turn waits for a quiet hand: no change while keys are pressed, the change comes three quiet seconds after the last one
+        World q = new World(1, 0, "");
+        CouchShow t2 = new CouchShow(q, ScenePlan.NORMAL);
+        t2.time("8:47"); t2.scenes(scenes("night", "golden")); t2.start(); q.drain();
+        long stay = q.wait; int before = q.shows;
+        q.quiet = 400; Runnable due = q.timer; q.timer = null; due.run(); q.drain();
+        boolean held = q.shows == before && q.timer != null && q.wait == 2600;
+        q.quiet = 0; due = q.timer; q.timer = null; due.run(); q.drain();
+        held &= q.shows == before && q.timer != null && q.wait == 3000;
+        q.quiet = 3000; due = q.timer; q.timer = null; due.run(); q.drain();
+        System.out.println("hand\t" + (stay == 20_000) + "\t" + held + "\t" + (q.shows == before + 1 && q.wait == 20_000));
         // the minute over the home's own photo is said twice (couchMinute and CouchHome.tick): one clock is made; another photo or minute, or one that failed: again
         CouchShow.Once m = new CouchShow.Once();
         Object photo = new Object(), other = new Object();

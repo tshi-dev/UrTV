@@ -19,7 +19,7 @@ public class PrayerSoundActivity extends RowScreen {
     @Override Page first() {
         return new Page() {
             @Override public String title() { return S.t("الأذان لكل صلاة"); }
-            @Override public String tagline() { return S.t("لكل صلاة: صوتها وظهورها على الشاشة (الشريط والتنبيه)، كلٌّ على حدة"); }
+            @Override public String tagline() { return S.t("لكل صلاة: صوتها وظهورها على الشاشة (الشريط والتنبيه)، كل شي لحاله"); }
             @Override public void rows(List<Row> out) {
                 // 4.4: the common wish in one OK: every prayer heard, Fajr silent (its time, card and notice stay); OK again: all five heard
                 out.add(Row.of(S.t("كل الصلوات بصوت عدا الفجر"), allButFajr(prefs) ? S.t("مفعّل") : S.t("متوقف"), () -> {
@@ -33,7 +33,7 @@ public class PrayerSoundActivity extends RowScreen {
                 out.add(Row.head(S.t("كل صلاة")));
                 for (int p : PrayerTimes.PRAYERS) out.add(Row.of(S.tv(PrayerTimes.NAMES[p]), PrayerScreen.word(prefs.prayerState(p)), () -> choose(p)));
                 // touch «أذان الجمعة»: a silent Dhuhr is heard on Fridays
-                out.add(Row.of(S.t("أذان الجمعة"), prefs.fridayDhuhr() ? S.t("مفعّل: الظهر يُسمع يوم الجمعة ولو كان صامتًا") : S.t("متوقف"),
+                out.add(Row.of(S.t("أذان الجمعة"), prefs.fridayDhuhr() ? S.t("مفعّل: الظهر ينسمع يوم الجمعة حتى لو كان صامت") : S.t("متوقف"),
                         () -> { prefs.setFridayDhuhr(!prefs.fridayDhuhr()); refresh(); }));
             }
         };

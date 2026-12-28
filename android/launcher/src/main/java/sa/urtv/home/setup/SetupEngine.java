@@ -29,7 +29,8 @@ final class SetupEngine {
     static final String ROLE_HOLDERS = "cmd role get-role-holders --user 0 android.app.role.HOME 2> /dev/null";
     static final Pattern PKG = Pattern.compile("[A-Za-z0-9_.]+");
     static final Pattern COMPONENT = Pattern.compile("[A-Za-z0-9_.]+/[A-Za-z0-9_.$]+");
-    static final int MIN_WEBVIEW = 80, SAFETY_SECONDS = 300;
+    /** R-1002: the page is kept whole on Chrome 58, what the first Android 8 brings (tests/old_webview.test.mjs; seen on fake TVs with 58, 61 and 66), and SaverNet stands behind it. Until 4.4 this was 80; optimize/precheck.py says the same number */
+    static final int MIN_WEBVIEW = 58, SAFETY_SECONDS = 300;
     /** install.sh's wifi-ask.txt: the person was asked once to forget the Wi-Fi and join it again («wifi-changed» added when the safe order saw it change). */
     static final String WIFI_ASK = "wifi-ask.txt";
 
@@ -391,13 +392,16 @@ final class SetupEngine {
 
     // ---- 4. the screensaver (optimize/install.sh saver) -----------------------------------------------------------------------------
 
+    /** the reason asks the person to update the WebView; a TV that did not say its version needs no update that we know of */
+    static boolean asksWebView(String reason) { return reason != null && reason.contains("حدّث Android System WebView"); }
+
     Result screensaver() throws IOException {
         Set<String> pk = packages("pm list packages");
         if (pk == null) return failed("لم يقل التلفزيون قائمة تطبيقاته، فما غيّرنا شاشة التوقف.");
         if (!pk.contains(SAVER)) return skipped("شاشة التوقف غير مثبّتة بعد: ثبّتها من تحديث تلفزيوني ثم أعد الإعداد. ما غيّرنا شيئاً.");
         int web = webviewMajor(text("dumpsys webviewupdate"));
         if (web < 0) return skipped("لم يقل التلفزيون نسخة WebView، فتركنا شاشة التوقف كما هي (النسخة القديمة لا تشغّلها). جرّب مرة ثانية.");
-        if (web < MIN_WEBVIEW) return skipped("نسخة WebView في التلفزيون قديمة (" + web + ") وشاشة التوقف تحتاج 80 أو أحدث. حدّث Android System WebView من متجر Play ثم أعد الإعداد.");
+        if (web < MIN_WEBVIEW) return skipped("نسخة WebView في التلفزيون قديمة (" + web + ") وشاشة التوقف تحتاج " + MIN_WEBVIEW + " أو أحدث. حدّث Android System WebView من متجر Play ثم أعد الإعداد.");
         // what the TV had, once, before anything is changed (null = it was never set)
         String savedBefore = store.get("screensaver-before.txt");
         if (savedBefore == null || savedBefore.trim().isEmpty()) {
@@ -494,7 +498,8 @@ final class SetupEngine {
     static boolean realHome(String s) {
         if (!COMPONENT.matcher(s).matches()) return false;
         String pkg = s.substring(0, s.indexOf('/'));
-        if (pkg.startsWith("sa.urtv.") || pkg.equals(WRAITH) || pkg.equals("com.android.settings") || pkg.equals("com.android.tv.settings")) return false;
+        if (pkg.startsWith("sa.urtv.") || pkg.equals(WRAITH)) return false;
+        for (String n : RescueHome.NOT_A_STOCK_HOME) if (n.equals(pkg)) return false;   // the settings apps, and Android's first-run helpers (R-764; here since R-1035: one of them was taken for the TV's own home)
         if (s.matches(".*/([A-Za-z0-9_.]*\\.)?FallbackHome")) return false;
         for (String c : SetupLists.CORE) if (pkg.matches(c)) return false;
         return true;
@@ -517,9 +522,10 @@ final class SetupEngine {
         }
         if (res.startsWith(SELF + "/") && COMPONENT.matcher(was).matches() && realHome(was) && !neverUsed(was, off) && pk.contains(was.substring(0, was.indexOf('/')))) return was;   // ours holds Home: what an earlier switch wrote down
         if (makerOff) {   // R-620: ours was chosen by hand or by a computer, so nothing is written down: the home that still answers, never the one its maker turned off
-            String other = otherHome(pk);
+            String all = text(RescueHome.HOMES), other = otherHome(all, pk);
             if (other != null) return other;
-            if (g.equals(LAUNCHERX_HOME) && pk.contains(TVLAUNCHER) && !off.contains(TVLAUNCHER)) return TVLAUNCHER_HOME;
+            if (g.equals(LAUNCHERX_HOME) && pk.contains(TVLAUNCHER) && !off.contains(TVLAUNCHER) && all != null && all.contains(TVLAUNCHER + "/")) return TVLAUNCHER_HOME;
+            // none answers: an earlier setup from a computer turned Google's off (R-1035), and the TV has no other home to give back
         }
         return g;
     }
@@ -715,11 +721,11 @@ final class SetupEngine {
 
     private Result homeSwitch(boolean trial) throws IOException {
         Set<String> pk = packages("pm list packages");
-        if (pk == null) return failed("لم يقل التلفزيون قائمة تطبيقاته، فما بدّلنا الشاشة الرئيسية." + CHECK_HOME);
+        if (pk == null) return failed("التلفزيون ما عطانا قائمة تطبيقاته، فما بدّلنا الشاشة الرئيسية." + CHECK_HOME);
         String res = resolveHome(), stock = ownHome(pk, res);
         if (stock == null) return skipped("ما عرفنا ما الشاشة الرئيسية الأصلية لهذا التلفزيون، فتركناها كما هي." + CHECK_HOME);
         String stockPkg = stock.substring(0, stock.indexOf('/'));
-        if (keepsOwnHome()) {   // R-560: a TV of home-keep.txt (the TCL Percee OTT box) never gets the switch; if ours holds Home already, the stock home gets it back
+        if (keepsOwnHome()) {   // R-560: a TV of home-keep.txt never gets the switch
             // 4.4: where ours holds Home already and works (an update of a TV set up before the list knew it), nothing is moved: on such a TV the switch itself is the danger
             return res.startsWith(SELF + "/") && trust().mayTake() ? done(HomeKeep.OURS_STAYS) : skipped(HomeKeep.LINE);
         }
@@ -760,7 +766,7 @@ final class SetupEngine {
         String holder = roleHolder();
         if (holder.equals(SELF) || holder.isEmpty()) holder = journalHolder(stock);
         if (holder.isEmpty()) {
-            if (res.isEmpty()) return failed("لم نعرف أي تطبيق هو الشاشة الرئيسية الآن، فما بدّلناها." + CHECK_HOME);
+            if (res.isEmpty()) return failed("ما عرفنا أي تطبيق هو الشاشة الرئيسية الآن، فما بدّلناها." + CHECK_HOME);
             String pkg = res.contains("/") ? res.substring(0, res.indexOf('/')) : "";
             holder = pkg.equals(stockPkg) ? pkg : "";   // only the stock home counts as «before»; anything else: a restore goes to the stock home
         }
@@ -791,6 +797,7 @@ final class SetupEngine {
         if (given == HomeSwitch.Give.REFUSED) return abort(stock, stockPkg, holder, "ما قبل التلفزيون تعيين تلفزيونك شاشة رئيسية." + wifiNote, false);
         if (trial) { journalStep("trial"); return new Result(Status.DONE, "trial"); }
         if (KEEP_STOCK_ON) {   // ours holds Home; the stock home and the wizard are left as they are
+            sayHomeKeyTry();
             sh.run("am force-stop com.android.tv.settings");
             sh.run("input keyevent KEYCODE_HOME");
             // 4.4: the check is the person's: another app in front, the Home key, then who is in front. With the stock home on, Google TV's launcherx keeps the Home key
@@ -833,7 +840,7 @@ final class SetupEngine {
         if (!wok) {
             String a = store.get(WIFI_ASK);
             store.put(WIFI_ASK, (a == null ? "" : a) + "wifi-changed " + stamp + "\n");   // the next run keeps the wizard on, as before, never this order again
-            return abort(stock, stockPkg, holder, "الواي فاي ما بقي كما كان بعد إيقاف وسيط الإعداد، فأوقفنا التبديل.", false, " إن انقطع الواي فاي فاتصل به من إعدادات التلفزيون ← الشبكة.");
+            return abort(stock, stockPkg, holder, "الواي فاي ما بقي كما كان بعد إيقاف وسيط الإعداد، فأوقفنا التبديل.", false, " إذا انقطع الواي فاي اتصل به من إعدادات التلفزيون ← الشبكة.");
         }
         journalStep("home_start");
         String started = text("am start -W -a android.intent.action.MAIN -c android.intent.category.HOME -n " + q(HOME_ACTIVITY));
@@ -926,6 +933,16 @@ final class SetupEngine {
     /** the switch waits for the add-on's Home watch (SetupRunner sets it up, then finishWatch) */
     boolean watchPending() { return watchFor != null; }
 
+    /** R-1041: said before the TV's settings come over the page by themselves (a person took it for a fault), and how long it stands there first */
+    static final String HOME_KEY_TRY = "نجرّب زر الرئيسية: تطلع إعدادات التلفزيون لحظة وترجع وحدها. لا تضغط شي.";
+    static final int HOME_KEY_SAID_MS = 3000;
+
+    /** while the setup's page is still in front: the Home press that follows a switch covers it */
+    private void sayHomeKeyTry() throws IOException {
+        out.line(HOME_KEY_TRY);
+        sleeper.sleep(HOME_KEY_SAID_MS);
+    }
+
     /**
      * the real check: the TV's settings in front, then the Home key (up to three presses, 3 s apart): true only when our home is in front. On a Google TV
      * the Home key always goes to its own home whatever the role says (the Home doctor, step 87): what brings ours is the add-on's watch, so this is
@@ -1000,6 +1017,17 @@ final class SetupEngine {
         return resolveHome().startsWith(SELF + "/");
     }
 
+    /**
+     * R-1035 (RescueActivity with nobody there, and the safe page): the TV's own home, turned off by an earlier setup, is turned on so that it can be opened; Home stays whose it was. Android 8 and 9 forget the
+     * chosen home when a new one appears and would ask with a chooser no dead remote can answer: then it is given to ours again.
+     */
+    boolean stockOnHomeStays(String pkg, String[] known) throws IOException {
+        boolean ours = resolveHome().startsWith(SELF + "/");
+        if (!StockEnable.run(sh, pkg, known)) return false;
+        if (ours && !resolveHome().startsWith(SELF + "/")) giveUs(seen(pkg));
+        return true;
+    }
+
     /** 4.4: «1» while the person's chosen home is ours (set when a switch is confirmed; cleared when the stock home is put back or by «تراجع») */
     static final String HOME_WANTED = "home-wanted.txt";
 
@@ -1032,6 +1060,7 @@ final class SetupEngine {
         // 4.4 (step 86 B): Home still opening the stock home is not a broken TV. Our home holds the role and opens from its tile, so nothing is put back
         // (that undid the owner's switch two minutes later); the switch is confirmed and the person told plainly. Only a TV left with no home is put back.
         Result r;
+        if (watchOk) sayHomeKeyTry();
         if (watchOk && boundWithin(BOUND_WAIT_MS) && homeKeyOpensOurs()) r = finishHome(null, WATCH_OK);
         else {
             confirmOurs();
@@ -1067,14 +1096,29 @@ final class SetupEngine {
     static final String WATCH_FAILED = "ما قدرنا نخلي زر الرئيسية يفتح تلفزيونك على هذا التلفزيون، وكل شيء غيره يشتغل: افتح تلفزيونك من أيقونته في صف التطبيقات. تلفزيونك بقي الشاشة الرئيسية، وزر التراجع يرجّع الأصلية.";
 
     /**
+     * R-1000: the TV's list of services that are on; "" or "null": none; null: the TV did not say, and then nothing is written (another app's service would be lost). Android 8 and 9
+     * leave the list EMPTY, not «null», when an app with such a service is removed: read as «did not say», no setup after a removal could turn the add-on on. So an empty answer is «none»
+     * when it comes three times and the switch beside it is a number (it was on once).
+     */
+    private String services() throws IOException {
+        for (int i = 0; ; i++) {
+            String list = lastLine(text("settings get secure enabled_accessibility_services")).trim();
+            if (!list.isEmpty()) return list;
+            if (!lastLine(text("settings get secure accessibility_enabled")).trim().matches("[0-9]+")) return null;
+            if (i == 2) return "";
+            sleeper.sleep(1000);
+        }
+    }
+
+    /**
      * The add-on's service on, over this adb: what the TV had is kept once (EXTRAS_A11Y, «تراجع» puts it back), our entry added (the home's own entries of 4.3.2 and before
      * leave the list), the switch on; then Android's own answer (Bound services) is read, and while ours is not in it the list goes off and on again (a TCL's TclAppBoot
      * refused the first bind), twice at most. DONE only when it is bound.
      */
     Result enableWatch() throws IOException {
         String svc = sa.urtv.home.ExtrasWords.SERVICE;
-        String list = lastLine(text("settings get secure enabled_accessibility_services")).trim(), sw = lastLine(text("settings get secure accessibility_enabled")).trim();
-        if (list.isEmpty() || sw.isEmpty()) return failed("التلفزيون لم يقل أي خدمات تسهيل الاستخدام مشغّلة، فما غيّرنا شيئاً.");
+        String list = services(), sw = lastLine(text("settings get secure accessibility_enabled")).trim();
+        if (list == null || sw.isEmpty()) return failed("التلفزيون لم يقل أي خدمات تسهيل الاستخدام مشغّلة، فما غيّرنا شيئاً.");
         String had = store.get(EXTRAS_A11Y);
         if (had == null || had.trim().isEmpty()) store.put(EXTRAS_A11Y, "list=" + list + "\nswitch=" + sw + "\n");
         String now = WatchList.with(list, svc);
@@ -1105,8 +1149,8 @@ final class SetupEngine {
     private void undoWatch() throws IOException {
         String had = store.get(EXTRAS_A11Y);
         if (had == null) had = "";
-        String list = lastLine(text("settings get secure enabled_accessibility_services")).trim();
-        if (list.isEmpty()) return;   // the TV did not say: left for the next «تراجع»
+        String list = services();
+        if (list == null) return;   // the TV did not say: left for the next «تراجع»
         String rest = WatchList.without(list, sa.urtv.home.ExtrasWords.SERVICE);
         if (!rest.equals(WatchList.without(list, ""))) {
             if (rest.isEmpty()) sh.run("settings delete secure enabled_accessibility_services");
@@ -1128,7 +1172,7 @@ final class SetupEngine {
             sh.run("input keyevent KEYCODE_HOME");
             ok = verifyHome();
         }
-        if (!ok) return abort(stock, stockPkg, holder, "الشاشة الرئيسية لم تفتح تلفزيونك." + wifiNote, false);
+        if (!ok) return abort(stock, stockPkg, holder, "الشاشة الرئيسية ما فتحت تلفزيونك." + wifiNote, false);
         confirmOurs();   // done: a later run starts afresh (install.sh removes wifi-ask.txt here)
         if (!KEEP_STOCK_ON) for (String h : SetupLists.HOME_HELPERS) if (pk.contains(h)) sh.run("pm disable-user --user 0 " + h);   // only now: the stock home's helpers are dead weight
         if (safeOrder) out.line("وسيط الإعداد موقوف، والواي فاي بقي متصلاً وشبكته محفوظة (تأكدنا بعد إيقاف الوسيط وقبل إيقاف الشاشة الأصلية).");
@@ -1207,9 +1251,9 @@ final class SetupEngine {
             return done("سجّلنا أن تلفزيونك صار الشاشة الرئيسية بعد تبديل انقطع (لم نفحص الشاشة بعد). اضغط زر الرئيسية للتأكد.");
         }
         String stock = COMPONENT.matcher(journal("stock")).matches() ? stockHome(res) : "";
-        if (stock == null) return failed("حاولنا إرجاع الشاشة الأصلية ولم نتأكد منها بعد؛ سنعيد المحاولة تلقائياً.");
+        if (stock == null) return failed("حاولنا نرجّع الشاشة الأصلية وما تأكدنا منها للحين، وبنحاول مرة ثانية لحالنا.");
         if (stock.isEmpty()) return failed("سجل التبديل ناقص، فاضغط تراجع.");
-        if (!homes.back(was, stock, journalHolder(stock), false)) return failed("حاولنا إرجاع الشاشة الأصلية ولم نتأكد منها بعد؛ سنعيد المحاولة تلقائياً.");
+        if (!homes.back(was, stock, journalHolder(stock), false)) return failed("حاولنا نرجّع الشاشة الأصلية وما تأكدنا منها للحين، وبنحاول مرة ثانية لحالنا.");
         return done("كان تبديل الشاشة الرئيسية قد انقطع؛ رجّعنا الشاشة الأصلية وتأكدنا منها.");
     }
 
@@ -1235,12 +1279,15 @@ final class SetupEngine {
         return seen;
     }
 
-    /** a home that is on is opened (by its component when that is known) and seen in front */
+    /** a home that is on is opened (by its component when that is known) and seen in front; opened again when a page of ours is there instead (R-1033), never while it is only slow to start */
     boolean opens(String pkg, String component) throws IOException {
-        sh.run("am start -a android.intent.action.MAIN -c android.intent.category.HOME " + (component.startsWith(pkg + "/") ? "-n " + q(component) : "-p " + pkg));
+        boolean start = true;
         for (int i = 0; i < 4; i++) {
+            if (start) sh.run("am start -a android.intent.action.MAIN -c android.intent.category.HOME " + (component.startsWith(pkg + "/") ? "-n " + q(component) : "-p " + pkg));
             sleeper.sleep(2500);
-            if (text("dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | head -n 1").contains(" " + pkg + "/")) return true;
+            String top = text("dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | head -n 1");
+            if (top.contains(" " + pkg + "/")) return true;
+            start = top.contains(" " + SELF + "/");
         }
         return false;
     }
@@ -1289,7 +1336,7 @@ final class SetupEngine {
         String stock = stockHome();
         if (stock.isEmpty()) return failed("ما عرفنا الشاشة الرئيسية الأصلية لهذا التلفزيون. افتح إعدادات التلفزيون، التطبيقات، ثم التطبيقات الافتراضية.");
         boolean home = homes.back(was, stock, journalHolder(stock), true);
-        String notYet = homes.stockShut ? STOCK_NOT_SEEN : "حاولنا إرجاع الشاشة الأصلية ولم نتأكد منها بعد؛ سنعيد المحاولة تلقائياً.";
+        String notYet = homes.stockShut ? STOCK_NOT_SEEN : "حاولنا نرجّع الشاشة الأصلية وما تأكدنا منها للحين، وبنحاول مرة ثانية لحالنا.";
         if (!home && !was.trust.same(trust())) return failed(notYet);
         // the apps come on whether Home was read back or not: the remote, or the TV's own home, may be waiting for one of them
         List<String> ledger = turnedOff(store);
@@ -1297,7 +1344,7 @@ final class SetupEngine {
         Set<String> off = ledger.isEmpty() ? new HashSet<>() : packages("pm list packages -d");
         if (off != null) for (String p : ledger) if (off.contains(p)) sh.run("pm enable --user 0 " + p);
         if (off != null && !ledger.isEmpty()) off = packages("pm list packages -d");
-        if (off == null) return failed("حاولنا إرجاع الشاشة الأصلية ولم نتأكد منها بعد؛ سنعيد المحاولة تلقائياً.");
+        if (off == null) return failed("حاولنا نرجّع الشاشة الأصلية وما تأكدنا منها للحين، وبنحاول مرة ثانية لحالنا.");
         if (!home) return failed(notYet);
         if (!was.trust.same(trust())) return skipped(NOT_OWED);   // another try paid it, and the list may be a new setup's
         ledger.retainAll(off);
@@ -1324,7 +1371,7 @@ final class SetupEngine {
         if (stock == null) return failed("لم يقل التلفزيون قائمة تطبيقاته، فلم نمسّ الشاشة الرئيسية. جرّب التراجع مرة ثانية.");
         if (!stock.isEmpty()) {
             if (!homes.back(was, stock, journalHolder(stock), true)) problems.add(triedAgain() ? "ما تأكدنا أن الشاشة الأصلية رجعت، ونعيد المحاولة وحدنا. إذا ما ظهرت اضغط تراجع مرة ثانية."
-                : "لم نتأكد من رجوع الشاشة الرئيسية الأصلية. إن لم تظهر فاضغط تراجع مرة ثانية.");
+                : "ما تأكدنا من رجوع الشاشة الرئيسية الأصلية. إذا ما ظهرت اضغط تراجع مرة ثانية.");
         } else {
             problems.add("ما عرفنا الشاشة الرئيسية الأصلية، فاضغط زر الرئيسية؛ وإن لم يفتح شيء فاختر الشاشة من إعدادات التلفزيون (التطبيقات، التطبيقات الافتراضية).");
         }
@@ -1475,7 +1522,7 @@ final class SetupEngine {
         if (stock == null) return failed("لم يقل التلفزيون قائمة تطبيقاته، فلم نمسّ شيئاً. اضغط رجّع واجهة المصنع مرة ثانية.");
         if (!stock.isEmpty()) {
             if (!homes.back(was, stock, journalHolder(stock), true)) problems.add(triedAgain() ? "ما تأكدنا أن الشاشة الأصلية رجعت، ونعيد المحاولة وحدنا."
-                : "لم نتأكد من رجوع الشاشة الأصلية. اضغط رجّع واجهة المصنع مرة ثانية.");
+                : "ما تأكدنا من رجوع الشاشة الأصلية. اضغط رجّع واجهة المصنع مرة ثانية.");
         } else {
             problems.add("ما عرفنا الشاشة الأصلية؛ اضغط زر الرئيسية، وإن لم يفتح شيء فاختر الشاشة من إعدادات التلفزيون.");
         }

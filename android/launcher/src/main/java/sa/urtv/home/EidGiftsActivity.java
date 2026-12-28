@@ -244,7 +244,7 @@ public class EidGiftsActivity extends MiniPage {
     // ---------------------------------------------------------------- what is pressed
 
     private void hide() {
-        if (box.written() == 0) { android.widget.Toast.makeText(this, S.t("اكتب بطاقة وحدة على الأقل"), android.widget.Toast.LENGTH_SHORT).show(); return; }
+        if (box.written() == 0) { Say.make(this, S.t("اكتب بطاقة وحدة على الأقل"), android.widget.Toast.LENGTH_SHORT).show(); return; }
         keep(box.hide(new Random()));
         draw(0);
     }

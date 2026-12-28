@@ -13,7 +13,8 @@ const check = (name, ok, detail = '') => { console.log((ok ? 'PASS ' : 'FAIL ') 
 if (process.env.SHOTS) mkdirSync(process.env.SHOTS, { recursive: true });
 const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 
-async function open(hash, { size = [1920, 1080], en = false, at = '2026-12-25T06:20:00Z', photo = 'f5ZB0LHwi0s', app = false, shot = '' } = {}) {
+async function open(hash0, { size = [1920, 1080], en = false, at = '2026-12-25T06:20:00Z', photo = 'f5ZB0LHwi0s', app = false, shot = '' } = {}) {
+  const hash = /kahf=/.test(hash0) ? hash0 : hash0 + '&kahf=1';   // «تذكير سورة الكهف» is off until the person turns it on
   const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] }, timezoneId: 'Asia/Riyadh' });
   await ctx.route(/^https?:/, r => {
     const u = r.request().url(), i = u.indexOf('/master/'), rel = i > 0 ? decodeURIComponent(u.slice(i + 8)) : '', any = path.join(ROOT, 'photos', HERE.f);
@@ -86,6 +87,7 @@ for (const size of [[1920, 1080], [1280, 720], [960, 540]]) {
 }
 {
   const g = await open('panel=verse'), en = await open('panel=adhkar', { en: true, shot: 'friday-en' });
+  check('off until the person turns it on: no line on a Friday', (await open('panel=adhkar&kahf=0')).adk === '' && (await open('panel=adhkar&kahf=')).adk === '');
   check('no adhkar card on the screen: no line of it anywhere', g.adk === '' && !g.errors.length);
   check('English: the reminder in English', en.adk === 'Surah Al-Kahf on Friday' && en.whole, say(en));
   for (const [form, h] of [['«كنبة»', 'widget=1&live=1&row=1&couch=1&u=1&home_panel=adhkar,prayers'], ['tvOS', 'widget=1&live=1&hero=1&u=1&home_panel=adhkar']]) {

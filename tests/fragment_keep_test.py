@@ -29,6 +29,6 @@ if shutil.which("javac"):
 else:
     print("SKIP fragment keep (JVM half): no javac here")
 check("ConfigSnapshot writes every real answer (keep) and, with no answer and nothing in memory, uses the kept one marked old (asStale: it never becomes the place or moves the alarm)",
-      "keep(c, fragment);" in cs and "d.withFragment(kept).asStale()" in cs and "FragmentKeep.usedKept(null, kept)" in cs and "placeFragment() { return stale ? null : fragment; }" in cs)
+      "keep(c, fragment);" in cs and "FragmentKeep.usedKept(null, keptFragment(c))) return kept(c);" in cs and "placeFragment() { return stale ? null : fragment; }" in cs)
 check("it is a plain file of the home's own preferences (config_last), no personal data beyond the settings fragment the home already reads", '"config_last"' in cs)
 sys.exit(1 if failed else 0)

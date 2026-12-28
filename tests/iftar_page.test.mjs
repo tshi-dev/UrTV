@@ -65,12 +65,12 @@ const hindi = s => s.replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 const ON = 'iftar=15';
 
 {   // an evening in the middle of Ramadan 1448, second by second
-  const o = await open(await at('2027-02-19', 252), ON), [m, f, i] = await day('2027-02-19');
+  const o = await open(await at('2027-02-19', 252), ON), [m, , i] = await day('2027-02-19'), [, f] = await day('2027-02-20');
   let r = await o.read();
   check('four minutes and twelve seconds before Maghrib: the countdown', r && r.ph === 'iftar' && r.n === '٠٤:١٢' && r.l === 'باقي على الإفطار', JSON.stringify(r));
   const t = s => { const [h, mi] = s.split(':'); return hindi(`${+h % 12 || 12}:${mi}`); };
   check('the adhan with its time, the day and the city', r.a === `أذان المغرب ${t(m)} م` && r.d === '١٢ رمضان ١٤٤٨' && r.c.startsWith('الرياض'), JSON.stringify(r));
-  check('the three boxes: التراويح after Isha with Isha\'s time, الإمساك today\'s Fajr, ورد اليوم the day\'s part', r.b.join('|') === `التراويح=بعد العشاء ${t(i)} م|الإمساك=${t(f)} ص|ورد اليوم=الجزء ١٢`, r.b.join('|'));
+  check('the three boxes: التراويح after Isha with Isha\'s time, الإمساك tomorrow\'s Fajr, ورد اليوم the day\'s part', r.b.join('|') === `التراويح=بعد العشاء ${t(i)} م|الإمساك=${t(f)} ص|ورد اليوم=الجزء ١٢`, r.b.join('|'));
   check('the thin bar does not say the same adhan', await o.p.evaluate(() => document.getElementById('adbar').hidden));
   await shot(o, 'saver-iftar-ar-1080');
   // only a digit changes: what is written in ten seconds
@@ -143,7 +143,7 @@ await seen('closed on the home this evening: not here either', '2027-02-19', 300
 await seen('closed yesterday: it comes', '2027-02-19', 300, ON, up('iftar'), { native: 'window.UrtvNative = {adhan: () => JSON.stringify({live: false, iftar_off: "2027-02-18"})};' });
 await seen('the prayer part is off: nothing', '2027-02-19', 300, ON + '&off=prayer', none);
 await seen('the mosque\'s own time', '2027-02-19', 300, ON + '&taraweeh=20:15', r => !!r && r.b[0] === 'التراويح=٨:١٥ م');
-await seen('English, and it fits', '2027-02-19', 300, ON, r => !!r && r.l === 'Time to iftar' && /^After Isha /.test(r.b[0].split('=')[1]) && r.b[2] === 'Daily Quran=Juz 12', { en: true, shot: 'saver-iftar-en-1080' });
+await seen('English, and it fits', '2027-02-19', 300, ON, r => !!r && r.l === 'Time left to iftar' && /^After Isha /.test(r.b[0].split('=')[1]) && r.b[2] === 'Daily Quran=Juz 12', { en: true, shot: 'saver-iftar-en-1080' });
 await seen('720 lines', '2027-02-19', 300, ON, up('iftar'), { width: 1280, height: 720, shot: 'saver-iftar-ar-720' });
 await seen('English at 720', '2027-02-19', 300, ON, up('iftar'), { en: true, width: 1280, height: 720, shot: 'saver-iftar-en-720' });
 await seen('a weak TV', '2027-02-19', 300, ON + '&lowram=1', up('iftar'));
@@ -219,7 +219,7 @@ await seen('a weak TV', '2027-02-19', 300, ON + '&lowram=1', up('iftar'));
 {   // 4.5: one full page at a time. On the last evening the countdown and its calm line are first; the Eid's greeting comes the moment they have gone
   const eid = o => o.p.evaluate(() => { const e = document.querySelector('body > .eid'); return e ? e.querySelector('.eid-title').textContent : ''; });
   for (const [date, said, which] of [['2027-03-08', '2027-03-09', 'the 29th, and they said the Eid is tomorrow'], ['2027-03-09', '2027-03-10', 'the 30th they said they fast']]) {
-    const o = await open(await at(date, 40), ON + '&eidsaid=' + said);
+    const o = await open(await at(date, 40), ON + '&eid=1&eidsaid=' + said);
     let r = await o.read();
     check(which + ': the countdown alone', r && r.ph === 'last' && await eid(o) === '', JSON.stringify(r));
     await o.tick(90000);
@@ -229,7 +229,7 @@ await seen('a weak TV', '2027-02-19', 300, ON + '&lowram=1', up('iftar'));
     check(which + ': when it goes the greeting is there', await o.read() === null && await eid(o) === 'بكرة العيد', await eid(o));
     await o.ctx.close();
   }
-  const o = await open(await at('2027-03-08', -120), ON + '&eidsaid=2027-03-09');   // turned on two minutes after Maghrib
+  const o = await open(await at('2027-03-08', -120), ON + '&eid=1&eidsaid=2027-03-09');   // turned on two minutes after Maghrib
   const r = await o.read();
   check('turned on in between: the calm line, never the two over each other', r && r.ph === 'after' && await eid(o) === '', JSON.stringify([r, await eid(o)]));
   check('Back closes the line and the greeting comes', await o.p.evaluate(() => reminderKey('back')) === true && await o.read() === null && await eid(o) === 'بكرة العيد', await eid(o));

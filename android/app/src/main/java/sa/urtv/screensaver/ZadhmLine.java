@@ -17,7 +17,7 @@ final class ZadhmLine extends AdKit.Box {
 
     /** `tv`: the «tvOS» settings' own drawing, null in the other styles */
     ZadhmLine(Context c, TvosHub tv, OnClickListener open) {
-        this(c, tv, open, new AdKit.Card(c.getResources().getDisplayMetrics().widthPixels / 1920f, 0xFF172228, 24, 2, 0x88C59B47, 0, 0, tv != null ? 0 : AdKit.Card.room(0)).ring(0xFFE3BE6B));
+        this(c, tv, open, new AdKit.Card(c.getResources().getDisplayMetrics().widthPixels / 1920f, 0xFF172228, 24, 0, 0, 0, 0, tv != null ? 0 : AdKit.Card.room(0)).ring(0xFFE3BE6B));
     }
     private ZadhmLine(Context c, TvosHub tv, OnClickListener open, AdKit.Card card) {
         super(c, card);

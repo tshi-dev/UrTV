@@ -215,7 +215,8 @@ final class Net {
         }
     }
 
-    private static Socket tls(Socket plain, String host, int port, int timeoutMs) throws IOException {
+    /** also RelayLink's: the same certificate check */
+    static Socket tls(Socket plain, String host, int port, int timeoutMs) throws IOException {
         plain.setSoTimeout(timeoutMs);
         javax.net.ssl.SSLSocket ssl = (javax.net.ssl.SSLSocket) ((javax.net.ssl.SSLSocketFactory) javax.net.ssl.SSLSocketFactory.getDefault()).createSocket(plain, host, port, true);
         try {   // the certificate is checked against the host name by the TLS layer itself (Android 7 and newer, and every JVM)
