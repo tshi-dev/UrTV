@@ -5,7 +5,7 @@ window.urHow = (function () {
   if (!W) return function () {};
   var QUIZ = DATA.id === 'quiz', still = /\bsm\b/.test(H.className) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   var box, body, step = 0, beat = 0, timer = 0, again = 0, all = false, from;
-  var BEATS = QUIZ ? [[1500, 2200], [1500, 500, 2600], [2000, 2800]] : [[1500, 2400], [1500, 500, 2800], [1600, 3000]];
+  var BEATS = QUIZ ? [[3700], [1500, 500, 2600], [2000, 2800]] : [[1500, 2400], [1500, 500, 2800], [1600, 3000]];
   // the page of «الأسرع» has the digits of the TV (LATIN), the page of the other games those of its language
   function num(n) { n = String(n); return AR && window.LATIN !== true ? n.replace(/\d/g, function (d) { return String.fromCharCode(1632 + +d); }) : n; }
   function el(tag, cls, kids, at) {
@@ -50,7 +50,7 @@ window.urHow = (function () {
   function picture() {
     var w = W.w, b = still ? BEATS[step].length - 1 : beat, names;
     if (QUIZ) {
-      if (step === 0) return tv([el('div', 'q', w[0]), el('div', 'tm', el('i')), el('div', 'o' + (b ? '' : ' in1'), [1, 2, 3, 4].map(function (i) { return el('span', null, w[i]); }))], b ? '' : 'in1');
+      if (step === 0) return tv([el('div', 'q', w[0]), el('div', 'tm', el('i')), el('div', 'o in1', [1, 2, 3, 4].map(function (i) { return el('span', null, w[i]); }))], 'in1');
       if (step === 1) return phone([el('div', 'g4', [1, 2, 3, 4].map(function (i) { return el('b', b < 2 ? '' : i === 2 ? 'on' : 'off', w[i]); })), b === 1 ? finger(AR ? 27 : 73, 34) : null]);
       if (b === 0) return phone([el('div', 'big pop', w[5]), el('div', 'mid', '+' + num(965))], ' ok');
       names = [[w[6], 965], [w[7], 925], [w[8], 0]]; return el('div', 'rk', names.map(function (n, i) { return el('div', (i ? '' : 'on ') + 'in1', [el('em', null, num(i + 1)), el('u', null, n[0]), el('span', null, num(n[1]))], { style: 'animation-delay:' + i * 0.12 + 's' }); }));

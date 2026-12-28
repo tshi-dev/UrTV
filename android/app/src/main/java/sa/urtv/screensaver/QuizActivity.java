@@ -404,7 +404,7 @@ public class QuizActivity extends GameActivity {
 
     // ---------------------------------------------------------------- the moving «طريقة اللعب»: these same screens over a round that is only for show
 
-    private static final int[][] SHOW_PHONES = {{2200, 2200}, {900, 600, 1500, 1500}, {2200, 1900, 2600}}, SHOW_REMOTE = {{2000, 2000}, {800, 800, 1300, 1700}, {2300, 2700}};
+    private static final int[][] SHOW_PHONES = {{2200, 2200}, {900, 600, 1500, 1500}, {2100, 1800, 2400}}, SHOW_REMOTE = {{2000, 2000}, {800, 800, 1300, 1700}, {2300, 2700}};
     private QuizRoom show; private long showAt;
     @Override protected HowToScript howtoScript() {
         return turns != null || room == null && remoteOn(chips) ? script(HowToScript.REMOTE, SHOW_REMOTE, 0, 2, 1) : script(HowToScript.PHONES, SHOW_PHONES, 0, 2, 2);

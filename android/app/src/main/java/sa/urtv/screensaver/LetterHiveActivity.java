@@ -374,7 +374,7 @@ public class LetterHiveActivity extends GameActivity {
 
     // ---------------------------------------------------------------- the moving «طريقة اللعب»: these same screens over a board that is only for show
 
-    private static final int[][] SHOW = {{1900, 2300}, {900, 700, 1700, 1500, 1500}, {1900, 3000}}, SHOW_PHONES = {{1900, 2300}, {1500, 600, 1900, 1700}, {1900, 3000}};
+    private static final int[][] SHOW = {{1900, 2300}, {900, 700, 1700, 1500, 1500}, {1700, 2800}}, SHOW_PHONES = {{1900, 2300}, {1500, 600, 1900, 1700}, {1900, 3000}};
     @Override protected HowToScript howtoScript() { return chips.picked("phones") == 1 ? script(HowToScript.PHONES, SHOW_PHONES, 1, 2, 1) : script(HowToScript.REMOTE, SHOW, 1, 3, 1); }
     /** the blue team is two letters from the other side; the one in the middle is asked for, then the last */
     private HiveGame showGame(int blue) {

@@ -118,12 +118,12 @@ final class HowToScene extends FrameLayout {
 
     /** the four answers on the phone: `picked` is saffron and the others go dim, `finger` is under a finger just now; -1 none */
     void answers(int[] ground, String[] words, int picked, int finger) {
-        FrameLayout in = phone(ground[0], ground[1]); float w = 136, h = 250;
+        FrameLayout in = phone(ground[0], ground[1]); float w = 136, h = 250, size = 38; for (String t : words) size = Math.min(size, a.fitLine(t, 38, w - 16));
         for (int i = 0; i < 4; i++) {
             float x = 14 + (i % 2) * (w + 12), y = 36 + (i / 2) * (h + 14); boolean on = i == picked, off = picked >= 0 && !on;
             FrameLayout f = new FrameLayout(a); f.setLayoutDirection(Dir.layout()); f.setBackground(a.round(on ? GameLook.GOLD : off ? GameLook.soft(GameLook.WORD, 0x61) : GameLook.CARD, 26));
             TextView tab = a.boxed(a.letter(i), 34, GameLook.WHITE); tab.setBackground(a.round(off ? GameLook.soft(GameLook.WHITE, 0x33) : GameLook.WORD, 16)); put(f, tab, 54, 54, 12, 12);
-            TextView t = a.centered(words[i], a.fitLine(words[i], 38, w - 16), off ? GameLook.soft(GameLook.WHITE, 0xD0) : GameLook.WORD, true); t.setSingleLine(true); put(f, t, w, 70, 0, 124); put(in, f, w, h, x, y);
+            TextView t = a.centered(words[i], size, off ? GameLook.soft(GameLook.WHITE, 0xD0) : GameLook.WORD, true); t.setSingleLine(true); put(f, t, w, 70, 0, 124); put(in, f, w, h, x, y);
             if (i == finger) finger(in, x + w / 2, y + 176);
         }
     }
