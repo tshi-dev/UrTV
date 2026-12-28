@@ -24,8 +24,9 @@ import sa.urtv.home.tilawah.AsleepAdhan;
  */
 public class AsleepActivity extends MiniPage {
     /** px of 1920 x 1080 */
-    private static final int EDGE = 110, FOOT = 78, GAP = 22, TALL = 140, FILL = 0xD0282C34;
+    private static final int EDGE = 110, FOOT = 78, GAP = 22, TALL = 140, MOON = 760, FILL = 0xD0282C34;
     private static final String PHOTO = "asleep/kafd-night.webp";
+    // MOON: as wide as a name in the middle may be before it reaches the moon of the photo (1362)
     /** the boxes wait for Fajr's time this long, then stand without it: they never move after that */
     private static final long WAIT_MS = 1500;
 
@@ -62,7 +63,7 @@ public class AsleepActivity extends MiniPage {
         lp.topMargin = px(16);
         words.addView(line, lp);
         FrameLayout.LayoutParams wp = new FrameLayout.LayoutParams(-1, -2, Gravity.TOP);
-        wp.topMargin = px(300);
+        wp.topMargin = px(title.getPaint().measureText(title.getText().toString()) > px(MOON) ? 110 : 300);   // a long name stands over the moon, not on it
         root.addView(words, wp);
 
         heard = AsleepAdhan.heard(this);
