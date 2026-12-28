@@ -45,8 +45,9 @@ final class GameScene {
     }
 
     /** the place behind everything, drawn once while the screen stays in it; false when there is none (the simple look, or no memory for it): the caller's plain ground shows */
-    boolean place(String... names) {
-        if (!on) return false;
+    boolean place(String... names) { return on && table(names); }
+    /** a place that is the game itself (a table to play on): the simple look keeps it and loses only the people (R-1261) */
+    boolean table(String... names) {
         String key = String.join("+", names);
         if (!key.equals(placeKey)) { place = null; place = art.place(px(1920), px(1080), !rtl, true, names); placeKey = place == null ? "" : key; }
         if (place == null) return false;

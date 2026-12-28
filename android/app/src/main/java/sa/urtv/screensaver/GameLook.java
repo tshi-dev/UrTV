@@ -45,6 +45,8 @@ final class GameLook {
         BRICK = 0xFFB8432E, BRICK_DARK = 0xFF8F3120, FLOOR = 0xFF6E211B, NIGHT_GROUND = 0xFF24201A, SWITCH_ON = 0xFF1F7A5C, LAMP = 0xFFFFD15C, FOOT = 0xFFCFC4AC, LEAF = 0xFF7BD88F, PIN = 0xFFC98A1E,
         VILLAGE_NIGHT = 0xFF241A3C, VILLAGE_DAY = 0xFF7E4A22, MOON = 0xFFFFE9B8,   // «الذيب بيننا»: the dune by night, and its shadow in the morning (white words stand on both)
         GREEN_DEEP = 0xFF0A3027, CLAY_DEEP = 0xFF4A200C;   // the cards on the ground of «من القارئ؟» and of «من قالها؟»
+    /** «دومينو»: the plain ground under the wooden table, the other players' cards, the tray and its edge, a stone's side, its line, the side of the chosen one, a stone that does not fit and its side, the back of a stone, its side and its mark */
+    static final int WOOD = 0xFF5A371E, SEAT = 0xFF8C3227, TRAY = 0xFF4A2A15, TRAY_EDGE = 0xFF8A5A35, STONE_SIDE = 0xFFC9BB9F, STONE_LINE = 0xFF8E8268, STONE_ON = 0xFFB97511, STONE_OFF = 0xFFB9AC97, STONE_OFF_SIDE = 0xFF8D7F66, STONE_BACK = 0xFFEADFC8, STONE_BACK_SIDE = 0xFF8F8065, STONE_MARK = 0xFFB94632;
     /** «خلية الحروف»: the dark between the cells, the teams' cards, paper with its foot, the foot of saffron, a button with its foot, the band's ground */
     static final int HIVE_GAP = 0xFF16202E, HIVE_BLUE = 0xFF2E78BD, HIVE_RED = 0xFFB94632, HIVE_PAPER = 0xFFFFFDF8, HIVE_PAPER_FOOT = 0xFFD8CDB8, HIVE_GOLD_FOOT = 0xFFB97511, HIVE_TILE = 0xFF235887, HIVE_TILE_FOOT = 0xFF143A5D, HIVE_BAND = 0xFF7A1F17;
     /** its cells {face, soft edge, foot}: free, team 1's, team 2's, the one in focus; then the outer ones {face, edge}: right and left, above and below, and a letter's place behind the kit's pages. At the end the same go dark round the chain: {face, edge, letter} and {face, edge} */

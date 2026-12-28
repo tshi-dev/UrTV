@@ -1,5 +1,6 @@
 package sa.urtv.screensaver.games.domino;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -26,7 +27,22 @@ public final class Snake {
     /** Rows above and below the first tile's row. */
     public final int up, down;
 
-    private Snake(float unit, Slot[] slots, int up, int down) { this.unit = unit; this.slots = slots; this.up = up; this.down = down; }
+    /** The empty places at the left and the right end where the next tile goes (half 1 touches the chain); null when the chain was laid without them. */
+    public final Slot left, right;
+
+    private Snake(float unit, Slot[] slots, int up, int down) { this(unit, slots, up, down, null, null); }
+    private Snake(float unit, Slot[] slots, int up, int down, Slot left, Slot right) { this.unit = unit; this.slots = slots; this.up = up; this.down = down; this.left = left; this.right = right; }
+
+    /** What stands at an open end instead of a tile. */
+    private static final Tile FREE = new Tile(0, 1);
+    /** The chain with room for one more tile at each end: the places never depend on which tile is held, so nothing on the table moves while one is chosen. */
+    public static Snake open(List<DominoGame.Placed> chain, int anchor, float w, float h, int max) {
+        int n = chain.size(); if (n == 0) return lay(chain, anchor, w, h, max);
+        List<DominoGame.Placed> v = new ArrayList<>(n + 2); v.add(new DominoGame.Placed(FREE, 0, 1)); v.addAll(chain); v.add(new DominoGame.Placed(FREE, 0, 1));
+        Snake s = lay(v, anchor + 1, w, h, max); if (s.slots.length != n + 2) return s;
+        Slot[] own = new Slot[n]; System.arraycopy(s.slots, 1, own, 0, n);
+        return new Snake(s.unit, own, s.up, s.down, s.slots[0], s.slots[n + 1]);
+    }
 
     /** The largest unit from max down in steps of 2 (never under 8) at which the chain fits a table of w by h pixels. */
     public static Snake lay(List<DominoGame.Placed> chain, int anchor, float w, float h, int max) {
@@ -51,7 +67,7 @@ public final class Snake {
             float dx = (s.x2 - s.x1) / 2 * k, dy = (s.y2 - s.y1) / 2 * k;
             r[i] = new Slot(s.tile, x - dx, y - dy, s.v1, x + dx, y + dy, s.v2);
         }
-        return new Snake(u, r, up, down);
+        return new Snake(u, r, up, down, left, right);
     }
     private Slot at(Tile t) { for (Slot s : slots) if (s.tile.equals(t)) return s; return null; }
 
@@ -95,7 +111,7 @@ public final class Snake {
             } else {
                 boolean dbl = t.tile.isDouble();
                 float room = h > 0 ? half - px : px + half;
-                if (room - (dbl ? 1 : 2) >= 1) {                 // in the row, and a corner still fits after it
+                if (room - (dbl ? 1 : 2) >= (t.tile == FREE ? 0 : 1)) {   // in the row, and a corner still fits after it (nothing comes after a free place)
                     if (dbl) { x1 = px + 0.5f * h; y1 = py - 0.5f; x2 = x1; y2 = py + 0.5f; px += h; }
                     else { x1 = px + 0.5f * h; y1 = py; x2 = px + 1.5f * h; y2 = py; px += 2 * h; }
                 } else {                                         // the corner: upright, down to the next row

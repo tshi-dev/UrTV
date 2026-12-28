@@ -130,17 +130,19 @@ for g in games:   # the keys of an end page are the ones that end in its three b
 for g in ("PartyActivity", "QuizActivity"): ends_with_finish(g, body(code(raw(g)), "void keyEnd("))
 check("R-834: Back on the end page is one rule in every game: it goes to the games («تغيير الإعدادات» on the page is the way to the setup)", not bad and shared >= 6, (bad, shared))
 
-# ---- R-835: the stones of a hand on the TV (one remote)
+# ---- R-835 and R-1261: the stones of a hand on the TV (one remote), on the new table
 dom = code(raw("DominoActivity")); C = {k: int(v) for k, v in re.findall(r"\b([A-Z_]+) = (\d+)", dom)}
-m = re.search(r"float step = Math\.min\(HAND_U \* 9 / 8f, 1728f / Math\.max\(1, h\.size\(\)\)\), u = step \* 8 / 9", dom)
-size = lambda k: min(C["HAND_U"] * 9 / 8, 1728 / k) * 8 / 9
+m = "float u = many ? Math.min(MANY_U, (1920 - 2 * EDGE - 60) / (n * 1.14f)) : HAND_U, step = many ? u * 1.14f : HAND_U + (n > 6 ? 20 : 26)" in dom
+size = lambda n: min(C["MANY_U"], (1920 - 2 * C["EDGE"] - 60) / (n * 1.14)) if n > C["MANY"] else C["HAND_U"]
+wide = lambda n: n * size(n) * 1.14 if n > C["MANY"] else n * (C["HAND_U"] + 26)
 most = 7 + 14   # two players: seven stones and the whole boneyard
-check("R-835: a stone of the hand is 90 px a half, 180 high (it was 64), up to seventeen of them", m is not None and C["HAND_U"] >= 90 and size(17) == C["HAND_U"], C["HAND_U"])
-check("R-835: the most a hand can hold, 21, still stands whole in one row, and each is bigger than any stone was before", m is not None and size(most) >= 70 and most * size(most) * 9 / 8 <= 1728.01, size(most))
-check("R-835: they stand between the table and the line under them, and touch neither", C["TABLE_Y"] + C["TABLE_H"] <= C["HAND_Y"] and C["HAND_Y"] + 2 * C["HAND_U"] < C["ROW_Y"], C)
-b = re.search(r"at\((\d+), (\d+), (\d+), ROW_Y ([+-]) (\d+)\)\)", dom[dom.index("S.t(\"تمرير\");\n"):]); bw, bh, bx, by = int(b.group(1)), int(b.group(2)), int(b.group(3)), C["ROW_Y"] + int(b.group(4) + b.group(5))
-keys_y = int(re.search(r"root\.addView\(row, at\(-1, 48, hintsAt, (\d+)\)\);", kit).group(1))
-check("R-835: «سحب» and «تمرير» touch neither the stones over them nor the line of keys (which ends before 700), nor the count of stones left at the other end", by >= C["HAND_Y"] + 2 * C["HAND_U"] + 8 and (by + bh + 4 <= keys_y or bx >= 750) and bx + bw <= 1920 - 380 - 250 and by + bh <= 1026, (bx, by, bw, bh, keys_y))
+check("R-835: a stone of the hand is 112 px a half up to seven of them, 90 up to seventeen (it was 64)", m and C["HAND_U"] == 112 and C["MANY"] == 7 and size(8) == size(17) == 90, C)
+check("R-835: the most a hand can hold, 21, still stands whole in one row, and each is bigger than any stone was before", m and size(most) >= 70 and wide(most) <= 1920 - 2 * C["EDGE"], size(most))
+top = lambda n: C["HAND_FOOT"] - 2 * size(n) - C["LIFT"]
+check("R-835: they stand between the table and the end of the screen, the chosen one too, and touch neither", all(C["TABLE_Y"] + C["TABLE_H"] <= top(n) for n in (1, 7, 8, 21)) and C["HAND_FOOT"] + C["HAND_U"] * .14 <= 1048, (C, top(7)))
+few, lots = re.search(r"pill\(more, 50, true, true\), at\((\d+), (\d+), EDGE - 13, (\d+)\)", dom), re.search(r"pill\(more, 42, true, true\), at\((\d+), (\d+), EDGE - 13, (\d+)\)", dom)
+fw, fh, fy = map(int, few.groups()); lw, lh, ly = map(int, lots.groups()); tray = max(620, 7 * 138 + 72)
+check("R-835: «سحب» and «تمرير» touch no stone and no tray: beside the tray with seven stones, over the stones with more", C["EDGE"] - 13 + fw <= 960 - tray / 2 + 0.5 and fy + fh <= 1066 and ly + lh <= C["HAND_FOOT"] - 2 * C["MANY_U"], (fw, tray, ly, lh))
 # ---- R-1175 to R-1181: «خلية الحروف» as in the owner's drawing (docs/GAMES-LOOK.md): the whole screen is the hive
 R_, CW = num(re.search(r"\bR = (\d+)", hive).group(1)), num(re.search(r"CW = ([\d.]+)f", hive).group(1)); X0, Y0 = 960 + CW * 2.25, num(re.search(r"Y0 = (\d+)", hive).group(1))
 half = lambda k, grow: (CW / 2 - 6) * k - 12 + grow            # half the width of a cell's shape: hex(k, grow)

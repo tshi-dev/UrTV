@@ -349,6 +349,7 @@ Newest first. `next` is where changes land first; a release is what was tested t
 - **أرقام البيت:** اختاروا مين يلعب، وتشوفون من يجاوب أكثر وفي أي نوع. مطفأ لين تشغّلونه، والأرقام تبقى في تلفزيونكم. (Your home's numbers: who answers best and in what. Off until you turn it on; the numbers stay on your TV.)
 - **جوالات من برا البيت:** قريبكم البعيد يدخل اللعبة برابط من جواله. (Phones outside the house join a game by a link.)
 - **ادعم UrTV:** صفحة في الإعدادات لمن يحب يدعم، وكل شي في UrTV مجاني مثل ما هو. (Support UrTV: a page in Settings for whoever wishes; everything stays free.)
+- **دومينو على طاولة خشب:** طاولة حقيقية بدل الصفحة الخضراء، وأحجار كبيرة، وكل لاعب على بطاقته، وأحجار السحب قدامكم، ومكان الحجر الجاي منوّر على الطرفين. والشكل البسيط يبقي الطاولة ويشيل الأشخاص بس. (Dominoes on a real wooden table: big tiles, everyone on their own card, the tiles to draw in sight, and the place for the next tile lit at both ends. The simple look keeps the table and only leaves the people out.)
 
 ## 4.3.8
 

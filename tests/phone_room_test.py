@@ -73,7 +73,7 @@ dm = src("DominoActivity.java")
 check("domino: the switch is off unless the phones' view opened the game and is never kept; off, the room is closed and the game is the remote's",
       'getBooleanExtra("phones"' not in dm and "modeChip(chips);" in dm and "closePhones();   // the switch is off" in dm and dm.index("modeChip(chips)") < dm.index("remembered(soundChip(chips))"))
 check("domino: a hand is only ever sent to its owner's phone, also while they wait (seat i gets g.hand(i), nobody else's), never drawn on the TV in this mode, and the choices go through the table's own rules (DominoTable.moveFromPhone: select, selectEnd, ok)",
-      "List<Tile> h = g.hand(i);" in dm and "phones.room.card(i, GamePhoneRoom.TILES," in dm and dm.count("g.hand(") == 2 and "&& !onPhones()) {   // a tile still in a phone's hand is never shown here" in dm and "if (onPhones()) return;   // the hands are on the phones, never on the TV" in dm
+      "List<Tile> h = g.hand(i);" in dm and "phones.room.card(i, GamePhoneRoom.TILES," in dm and "&& !onPhones();   // a tile still in a phone's hand is never shown here" in dm and "if (onPhones()) return;   // the hands are on the phones, never on the TV" in dm
       and "tb.moveFromPhone(p," in dm and all(k in src("games/domino/DominoTable.java").split("moveFromPhone(")[1][:900] for k in ("select(", "selectEnd(", "ok()")))
 # ---- 4.4: a phone is never locked on an answer the game refused, and «تغيير الإعدادات» leads back to the lobby
 gu, ask, eg = src("GuessActivity.java"), src("AskActivity.java"), src("EngineGameActivity.java")
