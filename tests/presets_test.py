@@ -115,7 +115,7 @@ check("the row opens the page, and the page tells what was picked: it writes not
       and "this::pickLook, this::backLook);" in st and not re.search(r"prefs\.(set|choose)", page) and "pick.on(it.key);" in page)
 to = page[page.index("    private void to(final int i) {"):page.index("    /** a row at rest:")]   # and what it calls: place, move, pictures
 check("nothing jumps: every row is laid out once with room for its line (the tallest look's), a press moves rows and shows, never lays out; the title, the picture and the hints take no part in it",
-      "tall = Math.max(tall, full[i].getMeasuredHeight());" in page and "translationY(y).setDuration(Motion.MS).setInterpolator(Motion.ease())" in to
+      "tall = Math.max(tall, full[i].getMeasuredHeight());" in page and "translationY(y).alpha(alpha).setDuration(Motion.MS).setInterpolator(Motion.ease())" in to
       and not re.search(r"setLayoutParams|requestLayout|addView|removeView|setText\(|setTextSize|setPadding|title|hints", to))
 check("the block and the line answer in the press itself; the picture and the photo are read on the pictures' thread, and one that comes late is dropped",
       "lit[r].setAlpha(on ? 1f : 0f);" in to and to.index("lit[r].setAlpha") < to.index("io.execute(") and "if (asked != i) return;" in to and to.count("asked != i") == 2 and "inPreferredConfig = Bitmap.Config.RGB_565" in page)
