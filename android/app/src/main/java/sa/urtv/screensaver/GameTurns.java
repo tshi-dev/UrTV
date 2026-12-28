@@ -74,7 +74,8 @@ final class GameTurns {
         if (to != sel) { sel = to; marked = -1; a.redraw(); return; }
         if (!ok) return;
         if (marked != sel) { marked = sel; a.redraw(); return; }   // OK marks, OK again on the same one is final: nothing opens over the question, and a slip of the thumb costs nothing
-        if (g.answer(sel)) { if (g.right) a.play(QuizSound.CHIME); a.redraw(); }
+        int by = g.side(); QuizRoom.Q q = g.current();
+        if (g.answer(sel)) { if (!asTeams) a.homeAnswer(names[by], q.about.isEmpty() ? "g:" + a.countId() : "c:" + q.about, g.right); if (g.right) a.play(QuizSound.CHIME); a.redraw(); }
     }
 
     // ---- the screens

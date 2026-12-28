@@ -27,6 +27,7 @@ final class QuizRoom implements PhoneRoom {
     static final class Q {
         /** the question and its four options in both languages (index 0 Arabic, 1 English), in ONE shown order: `correct` is the same place in both */
         final String[] texts; final String[][] optsBy; final int correct;
+        /** the subject it is about (a category of the bank), for the numbers of the home; "" none */ String about = "";
         final String text; final String[] opts;   // the Arabic ones (the one-language form the older code and the tests use)
         Q(String text, String[] opts, int correct) { this(new String[] {text, text}, new String[][] {opts, opts}, correct); }
         Q(String[] texts, String[][] optsBy, int correct) { this.texts = texts; this.optsBy = optsBy; this.correct = correct; this.text = texts[0]; this.opts = optsBy[0]; }
@@ -36,7 +37,7 @@ final class QuizRoom implements PhoneRoom {
 
     static final class Player {
         final String token; String name; int color; int score, streak, rank, prevRank, answer = -1, lastPoints, lastDelta;
-        int missed; long answerMs = -1, lastSeen, joinedAt; boolean left, waiting, lastKnown, out; Boolean lastOk; /** the character (GamePeople) and its skin tone */ int person, tone; final long order;
+        int missed; long answerMs = -1, lastSeen, joinedAt; boolean left, waiting, lastKnown, out; Boolean lastOk; /** the character (GamePeople) and its skin tone */ int person, tone; /** who of the home it is (HomePeople), "" a guest */ String home = ""; final long order;
         /** a place of a round that came from the remote and has no phone yet: its points wait for the first new phone (`goOn`) */ boolean absent;
         final ArrayDeque<Long> sent = new ArrayDeque<>();
         Player(String token, String name, int color, long order) { this.token = token; this.name = name; this.color = color; this.order = order; }
@@ -75,7 +76,12 @@ final class QuizRoom implements PhoneRoom {
     /** the code is checked here too: 5 wrong codes lock joining for 60 s, 20 join attempts a minute for the room, 12 players, a late join waits for the next question */
     @Override public Result join(String c, String name, int color, String token) { return join(c, name, color, token, null); }
     /** `person`: the character the phone chose; one that somebody in the room has is refused («taken»), none chosen gets a free one */
-    @Override public synchronized Result join(String c, String name, int color, String token, String person) {
+    @Override public Result join(String c, String name, int color, String token, String person) { return join(c, name, color, token, person, null); }
+    private Homes homes; synchronized void homes(Homes h) { homes = h; }
+    private boolean inRoom(String home) { for (Player p : players) if (!p.left && !home.isEmpty() && p.home.equals(home)) return true; return false; }
+    /** who of the home is behind each name of the round, "" for a guest */
+    synchronized java.util.Map<String, String> homeNames() { java.util.Map<String, String> m = new java.util.LinkedHashMap<>(); for (Player p : players) if (!p.absent) m.put(p.name, p.home); return m; }
+    @Override public synchronized Result join(String c, String name, int color, String token, String person, String home) {
         long now = clock.getAsLong();
         if (phase == Phase.CLOSED || (phase == Phase.END && now - endAt > CODE_LIFE_AFTER_END_MS)) return new Result(false, "closed", null);
         if (now < lockedUntil) return new Result(false, "locked", null);
@@ -93,15 +99,17 @@ final class QuizRoom implements PhoneRoom {
             return new Result(true, null, known);
         }
         if (phase == Phase.END) return new Result(false, "closed", null);
-        String n = cleanName(name);
+        String[] mine = homes == null || home == null || home.isEmpty() ? null : homes.of(home);
+        if (mine != null && inRoom(home)) return new Result(false, "in", null);   // this person is here on another phone
+        String n = mine != null ? mine[0] : cleanName(name);
         if (n.isEmpty()) return new Result(false, "name", null);
         if (activeCount() >= MAX_PLAYERS) return new Result(false, "full", null);
-        int who = GamePeople.index(person);
-        if (who >= 0 && sits(who)) return new Result(false, "taken", null);   // two people on one character: the second one chooses again
+        int who = GamePeople.index(mine != null ? mine[1] : person), tone = GamePeople.tone(mine != null ? mine[1] : person);
+        if (who >= 0 && sits(who)) { if (mine == null) return new Result(false, "taken", null); who = -1; tone = 0; }   // two people on one character: the second one chooses again; somebody of the home gets a free one this time
         int at = -1; for (int i = 0; i < players.size(); i++) if (players.get(i).absent && (at < 0 || players.get(i).name.equals(n))) at = i;   // a place that waits: the one with this name, else the first one
         Player place = at < 0 ? null : players.get(at); if (place != null) place.name = "";
         Player p = new Player(newToken(), uniqueName(n), color >= 0 && color < COLORS ? color : (int) (nextOrder % COLORS), nextOrder++);
-        p.person = who >= 0 ? who : GamePeople.free(people()); p.tone = GamePeople.tone(person); p.lastSeen = now; p.joinedAt = now; p.waiting = phase != Phase.LOBBY; if (place != null) p.score = place.score; if (teams > 0) p.score = teamScore[players.size() % teams];
+        p.person = who >= 0 ? who : GamePeople.free(people()); p.tone = tone; if (mine != null) p.home = home; else if (homes != null && "new".equals(home)) { String id = homes.add(n, GamePeople.id(GamePeople.look(p.person, p.tone))); if (!inRoom(id)) p.home = id; } p.lastSeen = now; p.joinedAt = now; p.waiting = phase != Phase.LOBBY; if (place != null) p.score = place.score; if (teams > 0) p.score = teamScore[players.size() % teams];
         if (place != null) players.set(at, p); else players.add(p);
         rerank(); bump();
         return new Result(true, null, p);

@@ -85,6 +85,7 @@ public class QuranReciterActivity extends ChoiceActivity {
     private void rows() { boolean ph = byPhones(), team = !ph && remoteSides() > 1; chips.hide("sides", ph); chips.hide("teams", !ph); chips.hide("count", team); chips.hide("each", !team); }
     @Override protected String namesKind() { return byPhones() || remoteSides() == 1 ? null : "teams"; }
     @Override protected int namesCount() { return remoteSides(); }
+    @Override protected boolean homeAlone() { return !byPhones() && remoteSides() == 1; }
     @Override protected String phoneGround() { return "felt"; }
     @Override protected GameChips lobbyChips() { return chips; }
     @Override protected Runnable remoteWay() { return () -> { screen = Screen.SETUP; redraw(); start(); }; }
@@ -180,7 +181,7 @@ public class QuranReciterActivity extends ChoiceActivity {
     private void reveal() { if (game.reveal()) answered(); }
     /** the answer comes: only now does the clip count as played */
     private void answered() {
-        store.pack.played(q.clip, System.currentTimeMillis()); screen = Screen.ANSWER; sel = 0; sent = ""; score.newRound();
+        store.pack.played(q.clip, System.currentTimeMillis()); screen = Screen.ANSWER; sel = 0; sent = ""; score.newRound(); homeCount(q.right);
         if (turns != null) { view.sel = 0; if (turns.wasRight()) { score.add(turns.turn, TeamTurns.POINTS); right++; } }
         else { for (int s = 0; s < game.sides; s++) score.add(s, game.gained[s]); if (game.gained[0] > 0) right++; }
         redraw();

@@ -17,7 +17,7 @@ button{cursor:pointer;border:0;background:none;text-align:inherit;touch-action:m
 .app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto}
 .scr{display:flex;flex-direction:column;flex:1}
 .lang{display:block;margin:12px auto 24px;min-height:48px;min-width:72px;padding:0 20px 4px;font-size:22px;font-weight:700;text-align:center;color:#fff;border-radius:18px;background:rgba(255,255,255,.18)}
-.lnk{display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:500;text-decoration:underline;text-underline-offset:4px}
+.lnk{display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:500;}
 #net{position:fixed;left:0;right:0;bottom:0;padding:10px 16px;text-align:center;font-size:20px;font-weight:700;z-index:9;display:none;color:#16140F;background:#FFD15C}
 /* the plain cards (a word, buttons, a choice, a form, a wait): the words at the top, what a thumb taps at the bottom */
 .who{display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700}.who .man{width:64px;margin:0 10px}
@@ -62,6 +62,7 @@ body.b-brick{background:#B8432E}html:not(.sm) body.b-brick{background:linear-gra
 .pc{position:relative;height:126px;border-radius:24px;overflow:hidden;text-align:center;color:#fff}
 .pc .man{position:absolute;left:50%;top:10px;width:84px;margin-left:-42px}
 .pc span{position:absolute;left:0;right:0;bottom:0;background:rgba(23,20,15,.8);font-size:16px;font-weight:700;line-height:1.3;padding:1px 2px 5px;white-space:nowrap}
+.hm{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));grid-gap:12px;width:100%}.hp{min-height:148px;padding:10px 4px 14px;border-radius:28px;background:rgba(23,20,15,.5);color:#fff;font-size:22px;font-weight:700;line-height:1.3;text-align:center;overflow-wrap:anywhere}.hp .man{width:92px;margin:0 auto}.sm .hp{min-height:84px}.sm .hp,.hp:active,.nx .hp:focus-visible,.hp:focus-visible{outline:0;background:#FBF8F1;color:#16140F}
 .pc[aria-checked="true"],.cl[aria-checked="true"]{box-shadow:0 0 0 5px #fff}.pc[disabled]{opacity:.3}
 .tones{display:flex;flex-wrap:wrap;justify-content:center;margin:9px -3px 0!important}.tn{width:44px;height:44px;margin:3px;border-radius:50%;border:2px solid rgba(255,255,255,.55);color:rgba(23,20,15,.72);font-size:17px;line-height:40px;padding:0;text-align:center;touch-action:manipulation}.tn[aria-checked="true"]{border-color:#16140F;box-shadow:0 0 0 4px #fff}
 .cols{display:grid;grid-template-columns:repeat(4,1fr);grid-gap:14px;width:100%}.cl{height:84px;border-radius:24px;display:flex;align-items:center;justify-content:center}.cl svg{width:46px;height:42px;display:none}.cl[aria-checked="true"] svg{display:block}
@@ -107,13 +108,13 @@ html:not(.sm) .b-night .fc:not([aria-checked="true"]){background:#2A2550}
 'use strict';
 var NAME = { ar: 'اللعب بالجوالات', en: 'Phone play' };
 var T = {
-  ar: { room: 'الغرفة {0}', yourName: 'اسمك', yourColour: 'لونك', join: 'ادخل', joining: 'لحظة', loading: 'لحظة',
+  ar: { room: 'الغرفة {0}', yourName: 'اسمك', whoYou: 'مين يلعب؟', newOne: 'شخص جديد', guest: 'ضيف', keep: 'خلّ نفس الاسم دايم، عشان تبقى أرقامك', other: 'الأسماء', e_in: 'الاسم داخل من جوال ثاني', yourColour: 'لونك', join: 'ادخل', joining: 'لحظة',
     inn: 'أنت داخل', ready: 'جاهزين؟', waitStart: 'ننتظر أن تبدأ اللعبة', inRoom: 'في الغرفة: {0}', leave: 'خروج', leaveSure: 'اضغط مرة ثانية للخروج',
     seen: 'شفتها', seenSub: 'اضغط بعد ما تحفظها', hidden: 'تمام، ننتظر الباقين', ok: 'صح', skip: 'تخطّي', foul: 'مخالفة', buzz: 'أنا!', ready: 'جاهز', tiltOn: 'فعّل الإمالة', tiltHint: 'نزّل الجوال = صح، ارفعه = تخطّي', got: 'صح {0}', skipped: 'تخطّي {0}', dunno: 'ما أدري', clear: 'امسح',
     voted: 'سجّلنا اختيارك', send: 'أرسل', enter: 'إدخال', del: 'حذف', sent: 'وصلت إجابتك', e_taken: 'أحد سبقك لها، اختر شخصية ثانية', choose: 'اختر شخصيتك', tone: 'لون البشرة', toneOwn: 'لون البشرة الأصلي', whichEnd: 'أي طرف؟', bothFit: 'يركب على الاثنين', left: 'اليسار', right: 'اليمين', backTiles: 'رجوع للأحجار', endsT: 'أطراف الطاولة', holdMe: 'اضغط مطوّلًا وشوف كلمتك', again: 'اضغط مطوّلًا لو نسيت كلمتك', lift: 'ارفع إصبعك وتختفي', vote: 'صوّت', orderHint: 'اضغط بالترتيب الصح', undo: 'تراجع', typeHere: 'اكتب هنا', pick: 'اختر واحدًا', closed: 'أُغلقت الغرفة', closedSub: 'شكرًا للعب', bad: 'الرمز غلط', lost: 'انقطع الاتصال، تأكد إنك على واي فاي التلفزيون', back: 'رجعنا',
     e_name0: 'اكتب اسمك أول', e_full: 'الغرفة ممتلئة', e_locked: 'محاولات كثيرة، انتظر دقيقة', e_gone: 'خرجت من الغرفة، ادخل من جديد', e_name: 'اختر اسمًا ثانيًا',
     e_closed: 'اللعبة بدأت أو أُغلقت الغرفة', e_code: 'الرمز غلط', e_rate: 'بسرعة شوي، حاول مرة ثانية', e_net: 'تعذّر الاتصال، تأكد إنك على واي فاي التلفزيون' },
-  en: { room: 'Room {0}', yourName: 'Your name', yourColour: 'Your colour', join: 'Join', joining: 'One moment', loading: 'One moment',
+  en: { room: 'Room {0}', yourName: 'Your name', whoYou: 'Who is playing?', newOne: 'New person', guest: 'Guest', keep: 'Keep the same name, so your numbers stay yours', other: 'The names', e_in: 'Already in from another phone', yourColour: 'Your colour', join: 'Join', joining: 'One moment',
     inn: "You're in", ready: 'Ready?', waitStart: 'Waiting for the game to start', inRoom: 'In the room: {0}', leave: 'Leave', leaveSure: 'Tap again to leave',
     seen: 'Got it', seenSub: 'Tap once you have it', hidden: 'Good, waiting for the others', ok: 'Right', skip: 'Skip', foul: 'Foul', buzz: 'Me!', ready: 'Ready', tiltOn: 'Turn on tilting', tiltHint: 'Tilt down = right, tilt up = skip', got: 'Right {0}', skipped: 'Skipped {0}', dunno: "Don't know", clear: 'Clear',
     voted: 'Your choice is in', send: 'Send', enter: 'Enter', del: 'Delete', sent: 'Your answer is in', e_taken: 'Someone took that one, pick another', choose: 'Pick your character', tone: 'Skin tone', toneOwn: 'The original skin tone', whichEnd: 'Which end?', bothFit: 'It fits both', left: 'Left', right: 'Right', backTiles: 'Back to your tiles', endsT: 'Ends of the table', holdMe: 'Press and hold to see your word', again: 'Press and hold if you forgot your word', lift: 'Lift your finger to hide it', vote: 'Vote', orderHint: 'Tap them in the right order', undo: 'Undo', typeHere: 'Type here', pick: 'Pick one', closed: 'The room is closed', closedSub: 'Thanks for playing', bad: 'The code is not right', lost: 'Connection lost, check you are on the TV’s Wi-Fi', back: 'Back',
@@ -153,6 +154,8 @@ prof.p = ''; prof.s = 0;
 try { if (pp && typeof pp.p === 'string' && person(pp.p)) prof.p = base(pp.p); if (pp && CAST && CAST.tones && pp.s > 0 && pp.s <= CAST.tones.length) prof.s = pp.s | 0; } catch (e) {}
 if (CAST && !prof.p) prof.p = CAST.people[Math.floor(Math.random() * (CAST.people.length - 1))].id;
 var simple = !CAST || !!ROOM.sm, taken = [];
+/* the home's people (own Wi-Fi only). as: an id, 'new', 'guest', '' = not said */
+var HOME = ROOM.h && ROOM.h.length != null ? ROOM.h : null, HK = 'urtv.home', as = '';
 var app = document.getElementById('app'), net = document.getElementById('net');
 var st = null, busy = false, joinErr = '', fails = 0, confirming = false, sent = {}, shown = '', timer = 0, inflight = false;
 
@@ -251,8 +254,14 @@ function leaveBtn() { return h('button', 'lnk', confirming ? S.leaveSure : S.lea
 function radios(box, sel, pick) {   /* one of many: a tap picks it, the arrows of a keyboard move */
   box.addEventListener('click', function (ev) { var b = ev.target.closest ? ev.target.closest(sel) : null; if (!b || b.disabled) return; pick(b.getAttribute('data-v')); [].forEach.call(box.children, function (x) { x.setAttribute('aria-checked', String(x === b)); }); });
 }
+function whoScreen() {
+  var mine = sg(HK), box = h('div', 'hm', HOME.slice().sort(function (a, b) { return (b.i === mine) - (a.i === mine); }).concat({ i: 'new', n: S.newOne }, { i: 'guest', n: S.guest }).map(function (p) { return h('button', 'hp', [man(p.p, 'n'), p.n], { 'data-h': p.i }); }));
+  box.addEventListener('click', function (ev) { var b = ev.target.closest('.hp'); if (!b || busy) return; joinErr = ''; as = b.getAttribute('data-h'); if (homeOf(as)) doJoin(); else { if (as === 'new') prof.n = ''; joinScreen(); } });
+  scr('who', [sadu(), h('div', 'nb1', [h('div', 'ttl', S.whoYou), h('div', 'oops', joinErr ? (S['e_' + joinErr] || S.e_net) : '', { role: 'alert' }), box])]);
+}
 function joinScreen() {
   look('night');
+  if (HOME && as !== 'new' && as !== 'guest') { whoScreen(); return; }
   var inp = h('input', 'inp2', null, { type: 'text', id: 'nm', maxlength: '12', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': S.yourName, placeholder: S.yourName, enterkeyhint: 'go' });
   inp.value = prof.n;
   inp.addEventListener('input', function () { prof.n = inp.value.slice(0, 12); });
@@ -282,19 +291,24 @@ function joinScreen() {
     radios(box, '.pc', function (v) { prof.p = v; show('h'); skins(); });
     kids = [big, tones, inp, err, h('div', 'lb', S.choose), box];
   }
+  if (HOME) {
+    if (as === 'new') kids.splice(kids.indexOf(inp) + 1, 0, h('div', 'sml', S.keep));
+    var no = h('button', 'lang', S.other, { type: 'button' }); no.addEventListener('click', function () { as = joinErr = ''; joinScreen(); }); kids.push(no);
+  }
   var form = h('form', 'nb1', kids.concat([h('div', 'stick', [go])]), { novalidate: '' });
   form.addEventListener('submit', function (ev) { ev.preventDefault(); doJoin(); });
   scr('join', [sadu(), form]);
 }
 function doJoin() {
-  var n = prof.n.trim();
+  var who = homeOf(as), n = who ? who.n : prof.n.trim();
   if (!n) { joinErr = 'name0'; joinScreen(); return; }
   if (busy) return;
   busy = true; joinErr = ''; var bt = document.getElementById('go'); if (bt) { bt.disabled = true; bt.textContent = S.joining; }
   var b = { c: code, n: n, k: prof.k, t: token }; if (!simple) b.p = toned(prof.p, prof.s);
+  if (who) b.p = who.p; if (HOME) b.h = as === 'guest' ? '' : as;
   api('/api/join', b).then(function (r) {
     busy = false;
-    if (r.ok) { token = r.t; ss(TK, token); ss(PK, JSON.stringify({ n: n, k: simple ? r.k : prof.k, p: prof.p, s: prof.s })); fails = 0; poll(); }
+    if (r.ok) { token = r.t; ss(TK, token); if (r.h) ss(HK, r.h); if (!who) ss(PK, JSON.stringify({ n: n, k: simple ? r.k : prof.k, p: prof.p, s: prof.s })); fails = 0; poll(); }
     else {
       joinErr = r.e || 'net';
       if (r.e === 'taken' && r.tk && !simple) { taken = r.tk; for (var i = 0; i < CAST.people.length; i++) if (taken.indexOf(CAST.people[i].id) < 0) { prof.p = CAST.people[i].id; break; } }
@@ -302,6 +316,7 @@ function doJoin() {
     }
   }, function () { busy = false; joinErr = 'net'; joinScreen(); });
 }
+function homeOf(id) { return (HOME || []).filter(function (p) { return p.i === id; })[0]; }
 
 function nameTag(n, k) { var t = h('div', 'nmtag', n); if (simple) t.style.background = COLORS[k] || COLORS[0]; return t; }
 function lobbyScreen() {
@@ -602,7 +617,7 @@ function render(force) {
   var lv = document.getElementById('leave');
   if (lv) lv.addEventListener('click', function () {
     if (!confirming) { confirming = true; render(true); setTimeout(function () { confirming = false; render(true); }, 3000); return; }
-    api('/api/leave', { c: code, t: token }).then(function () {}, function () {}); ss(TK, null); token = ''; st = null; shown = ''; taken = []; joinScreen();
+    api('/api/leave', { c: code, t: token }).then(function () {}, function () {}); ss(TK, null); token = ''; st = null; shown = ''; taken = []; as = ''; joinScreen();
   });
 }
 function netBar(on) { net.style.display = on ? 'block' : 'none'; net.textContent = S.lost; }
@@ -622,7 +637,7 @@ function poll() {
   }, function () { inflight = false; if (++fails >= 3) netBar(true); timer = setTimeout(poll, 1500); });
 }
 look('night');
-if (!code) msgScreen('bad', S.bad); else if (token) { msgScreen('loading', S.loading); poll(); } else joinScreen();
+if (!code) msgScreen('bad', S.bad); else if (token) { msgScreen('loading', S.joining); poll(); } else joinScreen();
 document.addEventListener('visibilitychange', function () { if (!document.hidden && token) poll(); });
 })();
 </script>

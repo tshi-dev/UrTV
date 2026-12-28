@@ -65,6 +65,7 @@ public class WhoSaidActivity extends ChoiceActivity {
     private void rows() { boolean ph = byPhones(), team = !ph && remoteSides() > 1; chips.hide("sides", ph); chips.hide("teams", !ph); chips.hide("count", team); chips.hide("each", !team); chips.hide("kind", true); }
     @Override protected String namesKind() { return byPhones() || remoteSides() == 1 ? null : "teams"; }
     @Override protected int namesCount() { return remoteSides(); }
+    @Override protected boolean homeAlone() { return !byPhones() && remoteSides() == 1; }
     @Override protected String phoneGround() { return "game"; }
     @Override protected GameChips lobbyChips() { return chips; }
     @Override protected Runnable remoteWay() { return () -> { screen = Screen.SETUP; redraw(); start(); }; }
@@ -139,7 +140,7 @@ public class WhoSaidActivity extends ChoiceActivity {
         effect(GameSounds.FLIP, .5f, 0); redraw();
     }
     private void answered() {
-        screen = Screen.ANSWER; sel = 0; sent = ""; score.newRound(); boolean ok = false;
+        screen = Screen.ANSWER; sel = 0; sent = ""; score.newRound(); homeCount(q.right); boolean ok = false;
         if (turns != null) { view.sel = 0; ok = turns.wasRight(); if (ok) { score.add(turns.turn, TeamTurns.POINTS); right++; } }
         else { for (int s = 0; s < game.sides; s++) { score.add(s, game.gained[s]); ok |= game.gained[s] > 0; } if (game.gained[0] > 0) right++; }
         if (ok) play(QuizSound.CHIME);   // a wrong answer has no sound: a name of honour is on the screen

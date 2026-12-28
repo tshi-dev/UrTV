@@ -99,7 +99,9 @@ public class EngineGameActivity extends PartyActivity {
     }
     private static int[] range(int n) { int[] r = new int[n]; for (int i = 0; i < n; i++) r[i] = i; return r; }
 
-    private void toReveal() { if (eng.item().t.equals("draw")) strokes = phones.room.strokes(eng.drawer()); eng.reveal(); boolean any = false; for (int p = 0; p < eng.players; p++) any |= eng.rightOf(p); shown(any); }
+    private void toReveal() { if (eng.item().t.equals("draw")) strokes = phones.room.strokes(eng.drawer()); eng.reveal(); boolean any = false; for (int p = 0; p < eng.players; p++) any |= eng.rightOf(p); homeCount(); shown(any); }
+    /** a question that has a right answer, for the numbers of the home: not a vote, a drawing, a buzzer or the closest number */
+    private void homeCount() { if (java.util.Arrays.asList("choose", "odd", "tf", "word", "blank").contains(eng.item().t)) for (int p = 0; p < eng.players; p++) if (eng.hasAnswered(p)) homeAnswer(phones.room.name(p), "g:" + countId(), eng.rightOf(p)); }
     private void shown(boolean right) { sync(); if (right) play(QuizSound.CHIME); phones.room.waitAll(S.p("شوفوا التلفزيون")); go(Screen.REVEAL); }
     private void onward() { if (screen == Screen.REVEAL) { go(Screen.BOARD); return; } eng.next(); if (eng.phase == GameEngine.Phase.ASK) toAsk(); else toEnd(); }
     private void toEnd() { keep(); play(QuizSound.FANFARE); if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون")); go(Screen.END); }

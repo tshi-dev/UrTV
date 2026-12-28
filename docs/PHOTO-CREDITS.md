@@ -11,6 +11,8 @@ The pictures of the ready looks (`android/app/src/main/assets/presets/`, made by
 hosted set, `t3dlLOhdEzs` `LAj90eAXOZA` `01u4zLK54tE` `uqAUg1zvMXQ` `WpOMM4uE-F8`, and on the scene «night» of the scene pack (its credits are in the pack),
 and on `scenes/saudi/riyadh.jpg` (B.alotaby, CC BY-SA 4.0: `sport.jpg` and `bg-sport.jpg` are made from it and carry its licence).
 
+`android/app/src/main/assets/numbers/RlktmDy3Ec.jpg`, behind «أرقام البيت», is `photos/-RlktmDy3Ec.jpg` of the hosted set (NEOM), made smaller.
+
 ## Hosted set (`photos/`)
 
 From [Unsplash](https://unsplash.com), under the [Unsplash License](https://unsplash.com/license).

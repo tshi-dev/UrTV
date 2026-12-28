@@ -28,6 +28,11 @@ final class GamePeople {
     /** the tone in a phone's word, 0 for none or for anything that is not one of ours */
     static int tone(String id) { int n = id == null ? -1 : id.length() - 2; if (n < 1 || id.charAt(n) != '.') return 0; int t = id.charAt(n + 1) - '0'; return t >= 1 && t <= TONES ? t : 0; }
 
+    /** how a sentence speaks of a character: 1 he, 2 she, 0 an animal, the computer or nobody */
+    static int gender(String id) {
+        int i = index(id); if (i < 0 || i >= COMPUTER - 3) return 0;
+        return java.util.Arrays.asList("noura", "reem", "lama", "jaddah", "haya", "lulwa", "shouq", "joud", "muallima", "raida").contains(IDS[i]) ? 2 : 1;
+    }
     /** the place of an id, -1 for anything else (an older phone, no choice, another word) */
     static int index(String id) { if (tone(id) > 0) id = id.substring(0, id.length() - 2); if (id != null) for (int i = 0; i < IDS.length; i++) if (IDS[i].equals(id)) return i; return -1; }
 
@@ -72,11 +77,13 @@ final class GamePeople {
     }
 
     /** the same with the TV's look now and the game's name: the page a phone opens to join already knows them */
-    static byte[] page(byte[] page, byte[] people, boolean simple, String game) {
+    static byte[] page(byte[] page, byte[] people, boolean simple, String game) { return page(page, people, "", simple, game); }
+    /** `home`: the people of the home as a JSON list (HomePeople.json), "" while their numbers are off */
+    static byte[] page(byte[] page, byte[] people, String home, boolean simple, String game) {
         byte[] b = page(page, people); if (b == null) return null;
         String p = new String(b, StandardCharsets.UTF_8); int at = p.indexOf(ROOM); if (at < 0) return b;
         String both = game == null ? "" : game.replace("<", ""), ar = QuizRoom.half(both, false), name = QuizRoom.half(both, true);   // the game's name in the page's own language
-        return (p.substring(0, at) + "{\"sm\":" + (simple ? 1 : 0) + ",\"g\":" + QuizRoom.esc(ar) + (name.equals(ar) ? "" : ",\"e\":" + QuizRoom.esc(name)) + "}" + p.substring(at + ROOM.length())).getBytes(StandardCharsets.UTF_8);
+        return (p.substring(0, at) + "{\"sm\":" + (simple ? 1 : 0) + ",\"g\":" + QuizRoom.esc(ar) + (name.equals(ar) ? "" : ",\"e\":" + QuizRoom.esc(name)) + (home.isEmpty() ? "" : ",\"h\":" + home.replace("<", "\\u003c")) + "}" + p.substring(at + ROOM.length())).getBytes(StandardCharsets.UTF_8);
     }
     /** the page with the drawings inside it; a page or drawings that cannot be read leave the page as it is (it then shows names only) */
     static byte[] page(byte[] page, byte[] people) {

@@ -100,6 +100,7 @@ public class QuizGamesActivity extends Activity {
     /** Takka's small banner (docs/ADS.md) in the banner's place, moving only while this page is in front: the home app is asked at every return, and with kids mode or the lock on it goes */
     private void adAsk() {
         AdGate.ask(this, a -> {
+            if (a.free && front && drawn > 0 && NumbersActivity.askNow(this)) return;   // the numbers of the home, offered once (docs/GAMES-NUMBERS.md)
             if ((a.takka || a.zadhm) && front && drawn > 0 && SupportActivity.askNow(this)) return;   // back from the fifth game: one kind question. Not with kids mode, the lock or the ads off
             if (!a.takka) { if (ad != null) { ad.stop(); ad = null; banner(null, null); } return; }
             if (!front) return;
@@ -169,8 +170,10 @@ public class QuizGamesActivity extends Activity {
         int at = v.size() - 1;   // the games of the engine (GameReleaseStore: only the ones that are on) stand before the last tile, «حزم المحتوى»
         for (GameRegistry.Game g : v) if (g.id.equals("packs")) at = v.indexOf(g);
         for (GameDef.Def d : GameReleaseStore.games()) v.add(Math.max(0, at++), new GameRegistry.Game("e:" + d.id, d.name.get(S.en()), d.line.get(S.en()), "EngineGameActivity", true, true));
+        if (HomeStore.on(this)) v.add(0, NUMBERS);   // the numbers of the home, only where somebody said yes (docs/GAMES-NUMBERS.md)
         return v;
     }
+    private static final GameRegistry.Game NUMBERS = new GameRegistry.Game("numbers", S.n("أرقام البيت"), S.n("كم جاوب كل واحد صح، ومين بطل البيت"), "NumbersActivity", true, true);
     private boolean ar() { return Dir.rtl(); }
     private GradientDrawable round(int fill, float r) { GradientDrawable g = new GradientDrawable(); g.setColor(fill); g.setCornerRadius(px(r)); return g; }
     /** a box whose drawing is cut at its rounded corners */
@@ -205,6 +208,7 @@ public class QuizGamesActivity extends Activity {
 
     /** the colour of a game: the drawing's, or an engine game's own accent */
     private int colour(GameRegistry.Game g) {
+        if (g.id.equals("numbers")) return 0xFF6B4630;
         if (g.id.startsWith("e:")) { GameDef.Def d = GameReleaseStore.def(g.id.substring(2)); return shade(d == null ? GameLook.FELT : GameLook.accent(GameLook.PAPER, d.accent), d != null && !d.accent.equals("deep") && !d.accent.equals("ink") ? 62 : 100); }
         GameArt.Game a = scene.art().game(g.id); return a == null ? GameLook.FELT : a.colour;
     }
@@ -273,6 +277,15 @@ public class QuizGamesActivity extends Activity {
     /** the game's people and its table, into `f`; null: their pictures are only made */
     private void figures(Part of, FrameLayout f, GameRegistry.Game g) {
         GameArt.Game a = scene.art().game(g.id);
+        if (g.id.equals("numbers")) {   // the people of this home stand here themselves, the first three
+            java.util.List<HomePeople.Person> home = HomeStore.read(this, h -> h.ranked().size() > 2 ? h.ranked() : h.all()); int n = Math.min(3, home.size()); float w = 300;
+            for (int i = 0; i < n; i++) {
+                final int look = GamePeople.look(GamePeople.index(home.get(i).look), GamePeople.tone(home.get(i).look)); android.widget.ImageView v = f == null ? null : picture(); float k = w / 200, x = 450 + (i - (n - 1) / 2f) * 230 - w / 2;
+                if (f != null) f.addView(v, inner(GameArt.BOX_W * k, GameArt.BOX_H * k, x + GameArt.BOX_X * k, 130, 0, 900));
+                paint(of, v, () -> scene.art().person(look, GamePeople.CALM, px(w))); if (f != null) scene.sway(v, GameScene.BOB, i);
+            }
+            return;
+        }
         if (a != null) for (Object[] p : a.people) {
             final int who = GamePeople.index((String) p[0]); final float w = ((Number) p[3]).floatValue(), x = ((Number) p[1]).floatValue(); final char look = ((String) p[4]).charAt(0);
             android.widget.ImageView v = f == null ? null : picture(); float k = w / 200;
@@ -286,7 +299,7 @@ public class QuizGamesActivity extends Activity {
         boolean full = scene.on(), engine = g.id.startsWith("e:"); Act a = new Act(); FrameLayout f = a.people = new FrameLayout(this); f.setLayoutDirection(View.LAYOUT_DIRECTION_LTR); stage.addView(f, new FrameLayout.LayoutParams(-1, -1));
         if (full) figures(a, f, g);
         else { android.widget.ImageView sign = picture(); f.addView(sign, inner(720, 290, 110, 66, 0, 940)); paint(a, sign, () -> scene.art().sign(g.id, px(720), true)); }
-        if (engine) { GameDef.Def d = GameReleaseStore.def(g.id.substring(2)); EngineIcons mark = new EngineIcons(this, d == null ? "star" : d.icon, GameLook.WHITE); f.addView(mark, full ? inner(150, 150, 330, 262, 0, 900) : inner(290, 290, 325, 66, 0, 940)); }
+        if (engine || !full && g.id.equals("numbers")) { GameDef.Def d = engine ? GameReleaseStore.def(g.id.substring(2)) : null; EngineIcons mark = new EngineIcons(this, d == null ? "star" : d.icon, GameLook.WHITE); f.addView(mark, full ? inner(150, 150, 330, 262, 0, 900) : inner(290, 290, 325, 66, 0, 940)); }
 
         FrameLayout words = a.words = new FrameLayout(this) { @Override public boolean hasOverlappingRendering() { return false; } };   // nothing in it lies over another: its fade needs no layer of its own
         words.setLayoutDirection(Dir.layout());
@@ -298,7 +311,7 @@ public class QuizGamesActivity extends Activity {
         words.addView(n, at(w, 172, 0, full ? 62 : 46));
         TextView line = text(about, fit(medium, about, 38, full ? 750 : w, 56, 1, 1f), full ? 0xFFF3DFC6 : GameLook.soft(GameLook.WHITE, 0xE6), false); line.setMaxLines(2); line.setGravity(Gravity.CENTER_VERTICAL);
         words.addView(line, at(w, 64, 2, 232));
-        boolean packs = g.id.equals("packs");
+        boolean packs = g.id.equals("packs") || g.id.equals("numbers");
         TextView go = text(g.ready ? (packs ? S.t("افتح") : S.t("ابدأ")) : S.t("قريبًا"), 44, GameLook.WORD, true); go.setGravity(Gravity.CENTER); go.setTextAlignment(View.TEXT_ALIGNMENT_CENTER); go.setSingleLine(true); go.setBackground(round(g.ready ? GameLook.GOLD : GameLook.STONE, 22));
         words.addView(go, at(220, 84, 0, 314));
         if (!packs) {   // how it is played, in a few words: how many people, and «ريموت», «جوالات» or «ريموت أو جوالات»
@@ -334,7 +347,7 @@ public class QuizGamesActivity extends Activity {
         FrameLayout box = c.box = new FrameLayout(this); FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(px(w + 2 * pad), px(h + 2 * pad), Gravity.LEFT | Gravity.TOP); bp.topMargin = px(694 - pad); line.addView(box, bp);
         c.ring = new View(this); GradientDrawable r = round(0, 42); r.setStroke(px(7.3f), L.ink); c.ring.setBackground(r); box.addView(c.ring, new FrameLayout.LayoutParams(px(w + 24), px(h + 24), Gravity.CENTER));
         FrameLayout tile = cut(round(colour(g), 34)); tile.setAlpha(live ? 1f : .6f); tile.setContentDescription(S.tv(g.name)); box.addView(tile, new FrameLayout.LayoutParams(px(w), px(h), Gravity.CENTER));
-        if (g.id.startsWith("e:")) { GameDef.Def d = GameReleaseStore.def(g.id.substring(2)); EngineIcons mark = new EngineIcons(this, d == null ? "star" : d.icon, GameLook.WHITE); FrameLayout.LayoutParams mp = new FrameLayout.LayoutParams(px(150), px(150), Gravity.CENTER_HORIZONTAL | Gravity.TOP); mp.topMargin = px(46); tile.addView(mark, mp); }
+        if (g.id.startsWith("e:") || g.id.equals("numbers")) { GameDef.Def d = g.id.startsWith("e:") ? GameReleaseStore.def(g.id.substring(2)) : null; EngineIcons mark = new EngineIcons(this, d == null ? "star" : d.icon, GameLook.WHITE); FrameLayout.LayoutParams mp = new FrameLayout.LayoutParams(px(150), px(150), Gravity.CENTER_HORIZONTAL | Gravity.TOP); mp.topMargin = px(46); tile.addView(mark, mp); }
         else if (full) { c.art = picture(); tile.addView(c.art, new FrameLayout.LayoutParams(-1, -1)); paint(c, c.art, () -> scene.art().card(g.id, px(w), px(h))); }
         else { android.widget.ImageView art = picture(); FrameLayout.LayoutParams ap = new FrameLayout.LayoutParams(px(240), px(170), Gravity.CENTER_HORIZONTAL | Gravity.TOP); ap.topMargin = px(34); tile.addView(art, ap); paint(c, art, () -> scene.art().sign(g.id, px(240), false)); }
         String title = S.tv(g.name);
@@ -399,7 +412,7 @@ public class QuizGamesActivity extends Activity {
         boolean opened = false;
         if (g.ready) {
             try { Intent go = new Intent().setClassName(this, getClass().getPackage().getName() + "." + g.activity); if (g.id.startsWith("e:")) go.putExtra("game", g.id.substring(2)); startActivity(go);
-                 GamePrefs.setLast(this, g.id); opened = true; }
+                 if (!g.id.equals("numbers")) GamePrefs.setLast(this, g.id); opened = true; }
             catch (RuntimeException notThere) { /* a game marked ready whose screen is not in this build: «قريبًا» */ }
         }
         if (!opened) Say.make(this, S.t("قريبًا"), Toast.LENGTH_SHORT).show();
