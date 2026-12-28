@@ -29,6 +29,8 @@ check("«يعيد الاتصال…» while it joins again (a quiet stall restar
       'RECONNECTING = sa.urtv.home.S.n("يعيد الاتصال…")' in svc and ": reconnecting ? RECONNECTING : null;" in svc
       and svc.count("reconnecting = true;") == 2)
 check("the Wi-Fi lock is taken while it joins again too", "acquireWifi();   // 4.4" in svc)
+check("#83 the TV's sleep timer asks the same rule", "if (NetReconnect.mayComeBack(source, playing, buffering, waitingFocus, error != null)) stopAction(c);" in svc
+      and "MusicService.stopIfPlaying(c)" in read(T.parent / "SleepTimer.java"))
 check("music.sh status: reconnects=", "|reconnects=" in read(T / "MusicReceiver.java"))
 if shutil.which("javac"):
     run = """package sa.urtv.home.tilawah;
@@ -45,6 +47,10 @@ public static void main(String[] a) {
       && NetReconnect.onNetworkBack(Prefs.SOURCE_NONE, true, false, true, M) == NetReconnect.Act.NOTHING);
   out("one reconnect per flap (5 s)", NetReconnect.onNetworkBack(Prefs.SOURCE_RADIO, true, false, true, 4_999) == NetReconnect.Act.NOTHING
       && NetReconnect.onNetworkBack(Prefs.SOURCE_RADIO, true, false, true, 5_000) == NetReconnect.Act.RADIO);
+  out("#83 the sleep timer stops what plays or loads", NetReconnect.mayComeBack(Prefs.SOURCE_RADIO, true, false, false, false) && NetReconnect.mayComeBack(Prefs.SOURCE_SURAH, false, true, false, false));
+  out("#83 ... a station silent between two tries", NetReconnect.mayComeBack(Prefs.SOURCE_RADIO, false, false, false, true));
+  out("#83 ... and what waits for another app's sound to end", NetReconnect.mayComeBack(Prefs.SOURCE_SURAH, false, false, true, false));
+  out("#83 ... not what the person paused, nor nothing", !NetReconnect.mayComeBack(Prefs.SOURCE_SURAH, false, false, false, false) && !NetReconnect.mayComeBack(Prefs.SOURCE_NONE, false, false, true, true));
 } }"""
     with tempfile.TemporaryDirectory() as tmp:
         Path(tmp, "NetRun.java").write_text(run)
@@ -57,5 +63,5 @@ public static void main(String[] a) {
             for line in out.splitlines():
                 name, res = line.rsplit("\t", 1)
                 check(name, res == "ok")
-            check("every case ran", len(out.splitlines()) == 8, len(out.splitlines()))
+            check("every case ran", len(out.splitlines()) == 12, len(out.splitlines()))
 sys.exit(1 if failed else 0)

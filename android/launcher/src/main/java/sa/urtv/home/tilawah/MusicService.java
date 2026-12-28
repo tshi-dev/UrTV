@@ -379,8 +379,8 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
     public static void keepForeground(Context c) {
         if (FocusRule.promote(playing || buffering || waitingFocus, inForeground)) start(c, intent(c, ACTION_KEEP));
     }
-    /** For the TV's sleep timer (outside this package): stops whatever is playing; does nothing when nothing is. */
-    public static void stopIfPlaying(Context c) { if (playing || buffering) stopAction(c); }
+    /** For the TV's sleep timer (outside this package): stops whatever is playing or waits to come back by itself (#83); does nothing when nothing is. */
+    public static void stopIfPlaying(Context c) { if (NetReconnect.mayComeBack(source, playing, buffering, waitingFocus, error != null)) stopAction(c); }
     static void sleep(Context c, int minutes) { start(c, intent(c, ACTION_SLEEP).putExtra(EXTRA_MINUTES, minutes)); }
     static void seekBy(Context c, int delta) { start(c, intent(c, ACTION_SEEK_BY).putExtra(EXTRA_DELTA, delta)); }
 
