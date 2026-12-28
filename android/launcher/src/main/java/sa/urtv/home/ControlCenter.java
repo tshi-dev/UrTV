@@ -279,6 +279,7 @@ final class ControlCenter {
         adhanAt = next >= 0 ? times[next] : 0;
         String adhanValue = ControlText.ADHAN_HINT;
         if (next >= 0) {
+            sa.urtv.home.tilawah.PrayerScreen.mask(act);   // the iqama's minutes of this home are loaded with it
             long iq = ControlText.iqamaAt(times, next);
             adhanValue = ControlText.adhanLine(S.tv(ControlText.prayerName(next, times)), host.clock(times[next]), iq > 0 ? host.clock(iq) : "");
         }

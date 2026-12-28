@@ -59,9 +59,9 @@ public final class BackupRule {
         "s", "dock apps_order hidden shown names input_names key_app_* sport_hide sport_league",
         "b", "dock_exact games_tile back_saver phone_message phone_message_over_apps sport_prayer_off");
     private static final Map<String, Character> ADHAN_KEYS = keys(
-        "b", "adhan_on adhan_short adhan_stopkey adhan_takbir adhan_notice adhan_saver_only adhan_saver_at adhan_volume_tv friday_dhuhr iqama_notice quiet_on ps_*",
+        "b", "adhan_on adhan_short adhan_stopkey adhan_takbir adhan_notice adhan_saver_only adhan_saver_at adhan_volume_tv friday_dhuhr iqama_notice quiet_on adhan_hear ps_*",
         "i", "adhan_voice adhan_fajr_voice adhan_volume iqama_volume quiet_adhan quiet_from quiet_to station station_order",
-        "s", "reciter reciter_favs iqama_sound pp_* pv_*");
+        "s", "reciter reciter_favs iqama_sound iqama_min pp_* pv_*");
     /** «مركز التحكم»: the blocks' order, what is hidden; and the older panel's rows and shape */
     private static final Map<String, Character> CONTROL_KEYS = keys("s", "blocks rows off known layout");
     private static final Map<String, Character> DUAS_KEYS = keys("s", "items");
@@ -142,7 +142,7 @@ public final class BackupRule {
         if (!safe(typeOf(section, key), v, max(section))) return false;
         if (ICONS.equals(section)) return ((String) v).matches(PICTURE);
         if (!ADHAN.equals(section)) return true;
-        return !(key.equals("iqama_sound") && ((String) v).matches("a[0-9]+") || key.equals("station") && (Integer) v < 0);
+        return !(key.equals("iqama_sound") && ((String) v).matches("a[0-9]+") || key.startsWith("pp_") && ((String) v).matches("f[0-9]+") || key.equals("reciter") && ((String) v).startsWith("own:") || key.equals("station") && (Integer) v < 0);
     }
 
     /** What a section keeps of what a file or the TV gives: allowed keys of the right type and safe values only, sorted by key. */

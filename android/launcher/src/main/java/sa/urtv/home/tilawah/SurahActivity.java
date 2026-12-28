@@ -70,6 +70,17 @@ public class SurahActivity extends Activity {
             startActivity(new Intent(this, PlayerActivity.class));
         });
 
+        grid.setOnItemLongClickListener((parent, view, position, id) -> {   // «لوقت لاحق»: put aside, or taken out again
+            if (!reciter.has(position + 1)) return false;
+            Prefs p = new Prefs(this);
+            String item = "r:" + reciter.id + ":" + (position + 1);
+            boolean in = LaterList.parse(p.later()).contains(item);
+            p.setLater(in ? LaterList.without(p.later(), item) : LaterList.add(p.later(), item));
+            boolean now = LaterList.parse(p.later()).contains(item);
+            sa.urtv.home.Say.make(this, in ? sa.urtv.home.S.t("طلعت من لوقت لاحق") : now ? sa.urtv.home.S.t("صارت في لوقت لاحق") : sa.urtv.home.S.t("القائمة ممتلئة، شيل وحدة أول"), android.widget.Toast.LENGTH_SHORT).show();
+            return true;
+        });
+
         Prefs prefs = new Prefs(this);
         int asked = getIntent().getIntExtra(EXTRA_SURAH, 0);
         if (asked >= 1 && asked <= SurahSet.LAST) grid.post(() -> grid.setSelection(asked - 1));

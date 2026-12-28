@@ -79,7 +79,7 @@ final class GuestsRule {
         {"page:tilawah.MainActivity", STAYS, "Quran and adhan"}, {"page:tilawah.SurahActivity", STAYS, "Quran"}, {"page:tilawah.PlayerActivity", STAYS, "Quran"},
         {"page:tilawah.BlackScreenActivity", STAYS, "Quran"}, {"page:tilawah.QuietActivity", STAYS, "adhan"}, {"page:tilawah.PrayerSoundActivity", STAYS, "adhan"},
         {"page:tilawah.AdhanVolumeActivity", STAYS, "adhan"}, {"page:tilawah.IqamaActivity", STAYS, "adhan"}, {"page:tilawah.DuaActivity", STAYS, "adhkar"},
-        {"page:tilawah.AudioActivity", HIDDEN, "their own sound files"}, {"page:tilawah.AdhanActivity", STAYS, "adhan"},
+        {"page:tilawah.AudioActivity", HIDDEN, "their own sound files"}, {"page:tilawah.AdhanPhoneActivity", HIDDEN, "the names of their phones"}, {"page:tilawah.LaterActivity", HIDDEN, "their own recordings"}, {"page:tilawah.AdhanActivity", STAYS, "adhan"},
         {"page:SafeActivity", STAYS, "the way back when the home cannot start"}, {"page:UpdateActivity", STAYS, "updates"}, {"page:ReportActivity", STAYS, "a report"},
         {"page:WhatsNewActivity", STAYS, "news of an update"}, {"page:ExtrasActivity", STAYS, "settings"}, {"page:SuggestedAppsActivity", STAYS, "apps"},
         {"page:InstallPlayerActivity", STAYS, "apps"}, {"page:InstallSaverActivity", STAYS, "apps"}, {"page:IconEditorActivity", STAYS, "settings"}, {"page:DockActivity", STAYS, "settings"},

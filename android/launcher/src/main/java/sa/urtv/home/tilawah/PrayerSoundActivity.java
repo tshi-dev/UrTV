@@ -31,7 +31,7 @@ public class PrayerSoundActivity extends RowScreen {
                     refresh();
                 }));
                 out.add(Row.head(S.t("كل صلاة")));
-                for (int p : PrayerTimes.PRAYERS) out.add(Row.of(S.tv(PrayerTimes.NAMES[p]), PrayerScreen.word(prefs.prayerState(p)), () -> choose(p)));
+                for (int p : PrayerTimes.PRAYERS) out.add(Row.of(S.tv(PrayerTimes.NAMES[p]), line(p), () -> choose(p)));
                 // touch «أذان الجمعة»: a silent Dhuhr is heard on Fridays
                 out.add(Row.of(S.t("أذان الجمعة"), prefs.fridayDhuhr() ? S.t("مفعّل: الظهر ينسمع يوم الجمعة حتى لو كان صامت") : S.t("متوقف"),
                         () -> { prefs.setFridayDhuhr(!prefs.fridayDhuhr()); refresh(); }));
@@ -39,15 +39,18 @@ public class PrayerSoundActivity extends RowScreen {
         };
     }
 
-    @Override String hintText() { return S.t("اختيار يبدّل: صامت، أو مثل العام، أو مؤذن، أو تسجيلي"); }
+    @Override String hintText() { return S.t("اختيار يحدد، ومطوّل على المؤذن تسمعه، ورجوع يرجّعك"); }
 
-    private String word(int prayer) {
-        String c = prefs.prayerSound(prayer);
-        int general = prefs.playVoiceFor(this, prayer == PrayerTimes.FAJR);
-        if (c.isEmpty()) return S.t("مثل الأذان العام (%s)", Adhan.name(general));
-        if (c.equals("silent")) return S.t("صامت");
-        int v = prefs.playFor(this, prayer);
-        return v == PrayerSound.SILENT ? S.t("صامت") : Adhan.name(v);
+    /** what will sound at this prayer, in one look: its muezzin or file by name, or «صامت» (the adhan tab's row and this page's) */
+    static String who(android.content.Context c, Prefs prefs, int prayer) {
+        int v = prefs.playFor(c, prayer);
+        return v == PrayerSound.SILENT ? S.t("صامت") : Adhan.name(c, v);
+    }
+
+    /** the row of a prayer: its state, and who will be heard when it has a sound */
+    private String line(int p) {
+        String state = PrayerScreen.word(prefs.prayerState(p));
+        return prefs.soundOff(p) ? state : state + S.sep() + who(this, prefs, p);
     }
 
     private void choose(int prayer) {
@@ -61,21 +64,33 @@ public class PrayerSoundActivity extends RowScreen {
                     out.add(Row.of(PrayerScreen.word(st), st == now ? S.t("الحالي") : "", () -> { prefs.setPrayerState(prayer, st); back(); }));
                 out.add(Row.head(S.t("المؤذن")));
                 int general = prefs.playVoiceFor(PrayerSoundActivity.this, prayer == PrayerTimes.FAJR);
-                out.add(Row.of(S.t("مثل الأذان العام"), Adhan.name(general), () -> set(prayer, "")));
-                if (OwnAdhan.exists(PrayerSoundActivity.this)) out.add(Row.of(S.tv(OwnAdhanText.NAME), "", () -> set(prayer, "own")));
-                if (OwnAdhan.fajrExists(PrayerSoundActivity.this)) out.add(Row.of(S.tv(OwnAdhanText.NAME_FAJR), "", () -> set(prayer, "own_fajr")));
+                final String has = prefs.prayerSound(prayer);
+                out.add(Row.of(S.t("مثل الأذان العام"), mark(has.isEmpty(), Adhan.name(general)), () -> set(prayer, "")).onLong(() -> hear(general)));
+                if (OwnAdhan.exists(PrayerSoundActivity.this)) out.add(Row.of(S.tv(OwnAdhanText.NAME), mark(has.equals("own"), ""), () -> set(prayer, "own")).onLong(() -> hear(Prefs.OWN)));
+                if (OwnAdhan.fajrExists(PrayerSoundActivity.this)) out.add(Row.of(S.tv(OwnAdhanText.NAME_FAJR), mark(has.equals("own_fajr"), ""), () -> set(prayer, "own_fajr")).onLong(() -> hear(Prefs.OWN_FAJR)));
+                for (AudioStore.Item it : AudioStore.list(PrayerSoundActivity.this)) {   // a file of theirs for this prayer alone, short enough for an adhan
+                    if (it.ms > OwnAdhanText.MAX_MS) continue;
+                    final String c = "f" + it.id;
+                    out.add(Row.of(it.name, mark(has.equals(c), S.t("من صوتياتي")), () -> set(prayer, c)).onLong(() -> hear(Prefs.FILE + it.id)));
+                }
                 for (int v = 1; v <= Adhan.VOICES; v++) {
                     if (AdhanVoices.isFajr(v) && prayer != PrayerTimes.FAJR) continue;   // «الصلاة خير من النوم»: Fajr only
                     final String c = "v" + v;
                     final int voice = v;
-                    out.add(Row.of(Adhan.name(v), "", () -> set(prayer, c)).onLong(() -> MusicService.adhan(PrayerSoundActivity.this, voice, Adhan.name(voice), 6)));
+                    out.add(Row.of(Adhan.name(v), mark(has.equals(c), Adhan.place(v)), () -> set(prayer, c)).onLong(() -> hear(voice)));
                 }
             }
         });
     }
 
+    /** the one in use says so in front of its line */
+    private static String mark(boolean chosen, String line) { return !chosen ? line : line.isEmpty() ? S.t("الحالي") : S.t("الحالي") + S.sep() + line; }
+
+    private void hear(int voice) { MusicService.adhan(this, voice, Adhan.name(this, voice), 6); }
+
     private void set(int prayer, String choice) {
         prefs.setPrayerSound(prayer, choice);
+        Adhan.prefetchChosen(this);   // its muezzin on the TV now, not at the prayer (off the screen's thread)
         back();
     }
 

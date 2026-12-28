@@ -38,6 +38,7 @@ public final class PhoneControl {
         default String guestsHtml() { return null; }   // 4.5 «وضع الضيوف»
         default String watchHtml() { return null; }   // 4.5 «وقت المشاهدة»
         default String khatmaHtml() { return null; }   // 4.5 «ختمة البيت»
+        default String adhanHtml() { return null; }   // «الجوال والأذان»
         default String backupHtml() { return null; }   // 4.4 «نسخة احتياطية»
         default String showHtml() { return null; }   // 4.4 «اعرضها على التلفزيون»
     }

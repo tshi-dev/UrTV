@@ -28,7 +28,7 @@ check("kept in the tilawah prefs: adhan_volume 0-100 (an older app reads under 1
 check("the row: left/right step it by 5 (AdhanLevel.step), OK opens «مستوى صوت الأذان»", "AdhanLevel.step(was, dir)" in main and "changeVolume(keyCode == sa.urtv.home.Dir.forwardKey() ? 1 : -1);" in main
       and "startActivity(new Intent(this, AdhanVolumeActivity.class));" in main and 'volumeText(prefs.adhanVolumeLevel())' in main)
 check("the page: all prayers, then each, «مثل العام», «مثل صوت التلفزيون», 0 to 100; every change heard for two seconds",
-      'S.t("لكل الصلوات")' in act and 'S.t("مثل العام")' in act and 'S.t("مثل صوت التلفزيون")' in act and "MusicService.adhan(this, voice, Adhan.name(voice), 2, prayer);" in act
+      'S.t("لكل الصلوات")' in act and 'S.t("مثل العام")' in act and 'S.t("مثل صوت التلفزيون")' in act and "MusicService.adhan(this, voice, Adhan.name(this, voice), 2, prayer);" in act
       and "for (int v = AdhanLevel.MIN; v <= AdhanLevel.MAX; v += 10)" in act)
 check("the page is in the manifest", ".tilawah.AdhanVolumeActivity" in read(ROOT / "android/launcher/src/main/AndroidManifest.xml"))
 check("«كل الصلوات بصوت عدا الفجر»: one OK (Fajr silent, the others heard, their muezzin kept), again: all five heard",

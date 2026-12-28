@@ -97,8 +97,8 @@ public class NowPlayingProvider extends ContentProvider {
             Prefs pr = new Prefs(getContext());
             StringBuilder st = new StringBuilder();
             for (int p : PrayerScreen.IDS) st.append(pr.prayerState(p));
-            MatrixCursor a = new MatrixCursor(new String[]{"states", "hide", "iftar_off"});   // 4.5: and the evening whose iftar countdown was closed on the home
-            a.addRow(new Object[]{st.toString(), pr.hideMask(), sa.urtv.home.IftarClosed.get(getContext())});
+            MatrixCursor a = new MatrixCursor(new String[]{"states", "hide", "iftar_off", "iqama"});   // 4.5: and the evening whose iftar countdown was closed on the home
+            a.addRow(new Object[]{st.toString(), pr.hideMask(), sa.urtv.home.IftarClosed.get(getContext()), pr.iqamaMoved() ? sa.urtv.home.IqamaMinutes.text(pr.iqamaMinutes()) : ""});
             return a;
         }
         if (uri != null && "adhan_voice".equals(uri.getLastPathSegment())) {

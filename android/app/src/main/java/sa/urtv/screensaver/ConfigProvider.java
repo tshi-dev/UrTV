@@ -291,6 +291,8 @@ public class ConfigProvider extends ContentProvider {
                 // the home's own pages: «الأسواق», «ترتيب الشاشة», the countdown's date (the phone's API never sends these)
                 for (String k : new String[] {"stocks", "markets", "lite", "cards_place", "countdown", "cdname", "cdmore"}) if (extras != null && extras.getString(k) != null) i.putExtra(k, extras.getString(k));
                 if (extras != null && extras.getString("stocks_page") != null) i.putExtra("stocks_page", extras.getString("stocks_page"));   // R-1106: from the stocks page's own choices
+                // the prayer times' minutes, all five at once, from the home's «الجوال والأذان» (an accepted phone); SaverReceiver.set checks them again
+                if (extras != null && extras.getString("prayeradj") != null) { i.putExtra("prayeradj", extras.getString("prayeradj")); for (String k : PrayerAdj.KEYS) if (extras.getString("adj_" + k) != null) i.putExtra("adj_" + k, extras.getString("adj_" + k)); }
                 for (String k : IftarSetting.KEYS) if (extras != null && extras.getString(k) != null) i.putExtra(k, extras.getString(k));   // 4.5: and «رمضان في البيت»
                 String r = SaverReceiver.set(c, p, i);
                 out.putBoolean("ok", r.startsWith("saved"));

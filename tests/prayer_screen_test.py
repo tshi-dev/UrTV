@@ -19,12 +19,12 @@ rd = lambda p: Path(p).read_text(encoding="utf-8")
 prefs, rcv, adhan, bar, prov, mr = rd(T / "Prefs.java"), rd(T / "AdhanReceiver.java"), rd(H / "AdhanBar.java"), rd(H / "AdhanBarText.java"), rd(T / "NowPlayingProvider.java"), rd(T / "MusicReceiver.java")
 check("Prefs: a prayer shows unless its flag is off; the state is sound and screen together; setting it keeps the mask current",
       'sp.getBoolean("ps_" + prayer, true)' in prefs and "int prayerState(int prayer)" in prefs and "PrayerScreen.cache(hideMask());" in prefs and "setScreenOn(prayer, PrayerScreen.screen(state));" in prefs)
-check("the notice «تنبيه عند الأذان» is shown only for a prayer that shows on the screen", "boolean notice = prefs.adhanNotice() && prefs.screenOn(prayer);" in rcv)
+check("the notice «تنبيه عند الأذان» is shown only for a prayer that shows on the screen", "&& prefs.screenOn(prayer);" in rcv.split("boolean notice = ")[1].split("\n")[0] and "boolean notice = (prefs.adhanNotice() ||" in rcv)
 check("the home's bar: the mask goes into the bar's text (before and to the iqama), the adhan playing says nothing for a hidden prayer",
       "PrayerScreen.mask(c));" in adhan and "PrayerScreen.hiddenNow(NowPlaying.adhanPrayer())" in adhan and "if (hide != 0 && (hide >> HIDE_BIT[i] & 1) != 0) continue;" in bar)
 check("the receiver: PRAYER_SCREEN and PRAYER_STATE are checked, set, and said in the status (prayer_screen=)",
       '"sa.urtv.home.PRAYER_SCREEN"' in mr and '"sa.urtv.home.PRAYER_STATE"' in mr and '"|prayer_screen=" + prayerScreens(prefs)' in mr.replace('\n                + ', '') or "|prayer_screen=" in mr)
-check("the provider answers adhan_prayers: the five states and the hidden mask", '"adhan_prayers".equals(uri.getLastPathSegment())' in prov and 'new String[]{"states", "hide", "iftar_off"}' in prov)   # 4.5: a third column, the evening whose iftar countdown was closed on the home
+check("the provider answers adhan_prayers: the five states and the hidden mask", '"adhan_prayers".equals(uri.getLastPathSegment())' in prov and 'new String[]{"states", "hide", "iftar_off", "iqama"}' in prov)   # 4.5: a third column, the evening whose iftar countdown was closed on the home; 4.4: a fourth, this home's iqama minutes
 sh = rd(ROOT / "optimize/music.sh")
 check("music.sh: adhan screen <prayer> on|off and adhan state <prayer> both|sound|screen|none, in the usage and the status", "      screen)" in sh and "      state)" in sh and "sa.urtv.home.PRAYER_SCREEN" in sh and "sa.urtv.home.PRAYER_STATE" in sh and "prayer_screen=" in sh)
 br, tpl = rd(ROOT / "android/app/src/main/java/sa/urtv/screensaver/NowPlayingBridge.java"), rd(ROOT / "src/template.html")

@@ -23,6 +23,21 @@ final class IqamaPlan {
         return adhanAt + MINUTES[prayer] * 60_000L;
     }
 
+    /** the same with the minutes of this home: `five` is Fajr, Dhuhr, Asr, Maghrib, Isha (IqamaMinutes) */
+    static long at(int prayer, long adhanAt, boolean friday, int[] five) {
+        long usual = at(prayer, adhanAt, friday);
+        if (usual < 0 || five == null) return usual;
+        int i = prayer == PrayerTimes.FAJR ? 0 : prayer - 1;   // the five in their order, without the sunrise
+        if (i >= 0 && i < five.length) return adhanAt + five[i] * 60_000L;
+        return usual;
+    }
+
+    /** the prayer whose adhan has been and whose iqama is still to come, by these times (PrayerTimes.at, six); -1 when there is none */
+    static int waiting(long[] at, long now, boolean friday, int[] five) {
+        for (int p = MINUTES.length - 1; p >= 0; p--) if (at[p] > 0 && at[p] <= now && at(p, at[p], friday, five) > now) return p;
+        return -1;
+    }
+
     static boolean validSound(String s) {
         return s != null && (s.isEmpty() || s.equals("chime") || s.matches("a[0-9]{1,9}"));
     }

@@ -6,7 +6,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 
-/** 4.4 «الإقامة»: one alarm at the next iqama, set by the adhan's alarm when it goes off (IqamaPlan.at); none is made up after a reboot. */
+/** 4.4 «الإقامة»: one alarm at the next iqama, set by the adhan's alarm when it goes off (IqamaPlan.at); none is made up after a reboot.
+ * Another city, other minutes: the one that waits is of the times before, so it is taken away and set again (again()). */
 final class IqamaScheduler {
     private IqamaScheduler() { }
 
@@ -14,11 +15,35 @@ final class IqamaScheduler {
     static final String EXTRA_DUE = "due", EXTRA_PRAYER = "prayer";
     private static final int REQUEST = 53;
 
+    /** the times or the minutes changed between an adhan and its iqama: the old alarm goes, and a new one comes only when an iqama is still ahead. Off the UI thread. */
+    static void again(Context c, Place place) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        am.cancel(pending(c, 0, -1));
+        Prefs prefs = new Prefs(c);
+        if (!IqamaPlan.wanted(prefs.iqamaSound(), prefs.iqamaNotice())) return;
+        java.util.Calendar cal = java.util.Calendar.getInstance(sa.urtv.home.ZoneFix.zone(place.tz), java.util.Locale.US);
+        boolean friday = cal.get(java.util.Calendar.DAY_OF_WEEK) == java.util.Calendar.FRIDAY;
+        long[] at = PrayerTimes.today(c, place).at;
+        int p = IqamaPlan.waiting(at, System.currentTimeMillis(), friday, prefs.iqamaMinutes());
+        if (p >= 0) set(c, p, IqamaPlan.at(p, at[p], friday, prefs.iqamaMinutes()));
+    }
+
+    /** the same from a screen: on a thread of its own */
+    static void againSoon(Context c) {
+        final Context app = c.getApplicationContext();
+        new Thread(() -> { try { again(app, Place.get(app)); } catch (RuntimeException ignored) { } }, "iqama-again").start();
+    }
+
+    private static PendingIntent pending(Context c, long at, int prayer) {
+        Intent i = new Intent(c, IqamaReceiver.class).setAction(ACTION).putExtra(EXTRA_DUE, at).putExtra(EXTRA_PRAYER, prayer);
+        return PendingIntent.getBroadcast(c, REQUEST, i, PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
+    }
+
     static void set(Context c, int prayer, long at) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null || at <= System.currentTimeMillis()) return;
-        Intent i = new Intent(c, IqamaReceiver.class).setAction(ACTION).putExtra(EXTRA_DUE, at).putExtra(EXTRA_PRAYER, prayer);
-        PendingIntent p = PendingIntent.getBroadcast(c, REQUEST, i, PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
+        PendingIntent p = pending(c, at, prayer);
         try {
             if (AdhanScheduler.exactAllowed(c)) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, p);
             else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, p);

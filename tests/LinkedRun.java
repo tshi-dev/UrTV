@@ -15,9 +15,11 @@ public final class LinkedRun implements LinkedPhones.Tv {
     String grant = "first";
     public String grant() { return grant; }
     volatile int presses, stops, enables;
+    volatile String adhan = "";
     String room = LinkCrypto.hex(LinkCrypto.random(16)), owner = LinkCrypto.hex(LinkCrypto.random(32));
     Actions actions = (Actions) Proxy.newProxyInstance(Actions.class.getClassLoader(), new Class<?>[]{Actions.class}, (p, m, a) -> {
         if (m.getName().equals("key")) presses++;
+        if (m.getName().equals("adhan")) { adhan = a[0] + " " + a[1] + " " + ((Map<?, ?>) a[2]).get("op"); return new LinkedHashMap<String, Object>(Collections.singletonMap("ok", (Object) true)); }
         return Actions.Result.ok(m.getName().equals("text") ? "typed" : "opened");
     });
     LinkedPhones phones = new LinkedPhones(this, actions, room, Collections.emptyList());
@@ -94,6 +96,28 @@ public final class LinkedRun implements LinkedPhones.Tv {
         check(!phones.offering() && !phones.approve(null));
         System.out.println("PASS JVM permissions, replay, 500 ms release, expired pairing, revocation");
     }
+    /** «الجوال والأذان»: one flat order, checked as the network's is, said to be this phone's and from outside; never with a PIN in it; a whole piece fits an envelope */
+    void adhanTest() throws Exception {
+        String who = LinkCrypto.hex(id), get = "{\"adhan\":{\"op\":\"get\"}}";
+        phones = new LinkedPhones(this, actions, room, Collections.singleton(new LinkedPhones.Phone(who, keys, "one")));
+        session = "";
+        session = (String) result(ask(1, "{\"state\":true}", false)).get("session");
+        check("no".equals(result(ask(2, get, false)).get("e")) && adhan.isEmpty());   // no «allow from anywhere» yet
+        check(phones.change(who, "one", false, true));
+        check((Boolean) result(ask(3, get, false)).get("ok") && adhan.equals(who + " true get"));
+        int n = 4;
+        for (String wrong : new String[] {"{\"op\":\"save\",\"iqama\":\"25,20,20,10,20\",\"pin\":\"1234\"}", "{\"op\":\"erase\"}", "{\"op\":\"get\",\"name\":\"x\"}", "{\"op\":\"piece\",\"at\":0}"})
+            check("bad".equals(result(ask(n++, "{\"adhan\":" + wrong + "}", false)).get("e")));
+        StringBuilder name = new StringBuilder(), data = new StringBuilder();
+        for (int i = 0; i < 44; i++) name.append('\u0627');
+        for (int i = 0; i < 3600; i++) data.append('A');
+        String piece = "{\"adhan\":{\"op\":\"piece\",\"at\":3000000,\"size\":3145728,\"name\":\"" + name + "\",\"d\":\"" + data + "\"}}";
+        check((Boolean) result(ask(n++, piece, false)).get("ok") && adhan.endsWith("piece"));   // answer() refuses an envelope over 4096 bytes
+        kids = true;
+        check("busy".equals(result(ask(n, get, false)).get("e")));   // the children's time: only a parent's phone
+        kids = false;
+        System.out.println("PASS JVM the adhan's orders of a linked phone");
+    }
     void connect(String url) throws Exception {
         socket = new LinkedSocket(url, room, owner, b -> phones.answer(b, false));
         socket.start();
@@ -102,7 +126,7 @@ public final class LinkedRun implements LinkedPhones.Tv {
     }
     public static void main(String[] args) throws Exception {
         LinkedRun tv = new LinkedRun();
-        if (args.length == 0) { tv.test(); return; }
+        if (args.length == 0) { tv.test(); new LinkedRun().adhanTest(); return; }
         tv.connect(args[0]);
         System.out.println(tv.phones.begin());
         BufferedReader input = new BufferedReader(new InputStreamReader(System.in));

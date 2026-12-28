@@ -89,6 +89,7 @@ public class AudioActivity extends RowScreen {
                 out.add(Row.of(S.t("استمع"), S.t("أول ١٥ ثانية"), () -> listen(it)));
                 out.add(Row.of(S.t("استخدمه لأذاني الخاص"), S.t("لكل الصلوات، والفجر إذا ما له تسجيل"), () -> use(it, "own")));
                 out.add(Row.of(S.t("استخدمه لأذان الفجر الخاص"), S.t("للفجر فقط"), () -> use(it, "own_fajr")));
+                out.add(Row.of(S.t("استخدمه لصلاة وحدة"), S.t("والبقية على مؤذنها"), () -> onePrayer(it)));
                 String use = AudioUse.of(AudioActivity.this, it.id);
                 if ("own".equals(use) || "own_fajr".equals(use)) out.add(Row.of(S.t("أوقف استخدامه للأذان"), S.t("يرجع الأذان لمؤذنه"), () -> use(it, "none")));
                 out.add(Row.red(S.t("حذف"), S.t("من التلفزيون"), () -> ask(S.t("تحذف %s؟", it.name), S.t("ما نحذف شي من الفلاشة ولا الجوال"), false,
@@ -110,6 +111,22 @@ public class AudioActivity extends RowScreen {
                 refresh();
             });
         }, "audio-use").start();
+    }
+
+    /** which prayers have this file as their adhan; OK on one gives it or takes it back */
+    private void onePrayer(AudioStore.Item it) {
+        if (it.ms > OwnAdhanText.MAX_MS) { toast(S.t("الأذان خمس دقائق على الأكثر")); return; }
+        final Prefs prefs = new Prefs(this);
+        open(new Page() {
+            @Override public String title() { return it.name; }
+            @Override public String tagline() { return S.t("لأي صلاة يكون أذانها؟"); }
+            @Override public void rows(List<Row> out) {
+                for (int p : PrayerTimes.PRAYERS) {
+                    final boolean mine = PrayerSound.fileId(prefs.prayerSound(p)) == it.id;
+                    out.add(Row.of(S.tv(PrayerTimes.NAMES[p]), mine ? S.t("مفعّل: هذا أذانها") : PrayerSoundActivity.who(AudioActivity.this, prefs, p), () -> { prefs.setPrayerSound(p, mine ? "" : "f" + it.id); refresh(); }));
+                }
+            }
+        });
     }
 
     private void hand(AudioStore.Item it) {

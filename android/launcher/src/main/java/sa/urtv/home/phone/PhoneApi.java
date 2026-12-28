@@ -57,6 +57,8 @@ final class PhoneApi implements PhoneServer.Handler {
         if (r.path.equals("/w")) return post ? json(405, err("method")) : watchPage();
         // 4.5 «ختمة البيت»: its own page, words and code only; the parts and the names come from /api/khatma behind the session
         if (r.path.equals("/k")) return post ? json(405, err("method")) : khatmaPage();
+        // «الجوال والأذان»: its own page, words and code only; everything it shows and changes goes through /api/adhan behind the session, once the TV said yes
+        if (r.path.equals("/n")) return post ? json(405, err("method")) : adhanPage();
         // 4.4 «نسخة احتياطية»: its own page, words and code only; the file comes from /api/backup and goes to /api/restore behind the session
         if (r.path.equals("/b")) return post ? json(405, err("method")) : backupPage();
         // 4.4 «اعرضها على التلفزيون»: its own page, words and code only; the photos go to /api/show behind the session
@@ -172,6 +174,7 @@ final class PhoneApi implements PhoneServer.Handler {
             case "/api/message": endpoint = "message"; break;   // 4.3 #53: a short message shown on the TV
             case "/api/photo_del": endpoint = "photodel"; break;   // 4.4 «صوري»: delete one photo (its pick)
             case "/api/audio": endpoint = "audio"; break;   // 4.4 «صوتياتي»: use a file, or delete it
+            case "/api/adhan": endpoint = "adhan"; break;   // «الجوال والأذان»
             case "/api/khatma": endpoint = "khatma"; break;   // 4.5 «ختمة البيت»: a press on it; no family PIN: a child marks their own part, and every press has its way back
             case "/api/guests": endpoint = "guests"; break;   // 4.5 «وضع الضيوف»: its Wi-Fi, typed on the phone
             case "/api/show_op": endpoint = "show"; break;   // 4.4 «اعرضها على التلفزيون»: the next one, the end, or one kept in the album
@@ -187,6 +190,7 @@ final class PhoneApi implements PhoneServer.Handler {
         // cancelling the sleep timer is a change like the others: a child's phone must not undo a parent's bedtime timer (the screensaver, which only opens a screen, is not)
         boolean protectedChange = endpoint.equals("set") || endpoint.equals("guests") || endpoint.equals("watch") || (endpoint.equals("update") && "install".equals(v.get("op")))
             || (endpoint.equals("do") && "sleep_cancel".equals(v.get("op")))
+            || endpoint.equals("adhan") && !java.util.Arrays.asList("get", "ask", "reciters").contains(v.get("op"))   // the family PIN for a change of the adhan, as for /api/set
             || endpoint.equals("photodel") || endpoint.equals("audio");   // R-788: deleting a photo or a sound, or making a sound the adhan: on the TV these pages are behind the family PIN
         PinGate gate = control.pinGate();
         if (protectedChange && gate.required()) {
@@ -222,6 +226,7 @@ final class PhoneApi implements PhoneServer.Handler {
             case "watch": return result(a.watchOp(v));
             case "show": return result(a.showOp(r.client, control.guest(secret), (String) v.get("op"), v.get("n") == null ? -1 : ((Long) v.get("n")).intValue()));
             case "khatma": return khatma(v);
+            case "adhan": return json(200, a.adhan("home", false, v));
             case "guests": return "clear".equals(v.get("op")) ? result(a.guestsWifi(null, null, false, false))
                 : result(a.guestsWifi((String) v.get("name"), v.get("password") == null ? "" : (String) v.get("password"), Boolean.TRUE.equals(v.get("open")), Boolean.TRUE.equals(v.get("hidden"))));
             case "adbpair": return result(a.adbPair((String) v.get("code")));
@@ -413,6 +418,11 @@ final class PhoneApi implements PhoneServer.Handler {
         return html == null ? json(404, err("not_found")) : page(html);
     }
 
+    private PhoneServer.Response adhanPage() {
+        String html = control.page().adhanHtml();
+        return html == null ? json(404, err("not_found")) : page(html);
+    }
+
     private PhoneServer.Response khatmaPage() {
         String html = control.page().khatmaHtml();
         return html == null ? json(404, err("not_found")) : page(html);
@@ -512,7 +522,7 @@ final class PhoneApi implements PhoneServer.Handler {
     /** For tests: the endpoints that need a session. */
     static List<String> sessionPaths() {
         List<String> l = new ArrayList<>();
-        for (String p : new String[] {"/api/state", "/api/key", "/api/text", "/api/set", "/api/quran", "/api/cities", "/api/update", "/api/launch", "/api/adhan_stop", "/api/do", "/api/apps", "/api/family", "/api/icon/com.example.app", "/api/backdrop", "/api/logout", "/api/portfolio", "/api/audio", PhoneServer.AUDIO_PATH, "/api/adb_pair", "/api/guests", "/api/watch", "/api/khatma", "/api/photos", "/api/photo_thumb/1:1", "/api/photo_del", "/api/backup", PhoneServer.RESTORE_PATH, PhoneServer.SHOW_PATH, "/api/show_op", SHOWN_PATH + "0"}) l.add(p);
+        for (String p : new String[] {"/api/state", "/api/key", "/api/text", "/api/set", "/api/quran", "/api/cities", "/api/update", "/api/launch", "/api/adhan_stop", "/api/do", "/api/apps", "/api/family", "/api/icon/com.example.app", "/api/backdrop", "/api/logout", "/api/portfolio", "/api/audio", PhoneServer.AUDIO_PATH, "/api/adb_pair", "/api/guests", "/api/watch", "/api/khatma", "/api/adhan", "/api/photos", "/api/photo_thumb/1:1", "/api/photo_del", "/api/backup", PhoneServer.RESTORE_PATH, PhoneServer.SHOW_PATH, "/api/show_op", SHOWN_PATH + "0"}) l.add(p);
         return l;
     }
 }

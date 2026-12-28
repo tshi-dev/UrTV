@@ -94,6 +94,20 @@ final class AudioStore {
         return null;
     }
 
+    /** the name of a file by its number, from the list alone (no file looked at); "" when it is not there */
+    static String nameOf(Context c, int id) { JSONObject o = record(c, id); return o == null ? "" : o.optString("name", ""); }
+
+    /** its file by its number; one that is not in the list is a name that does not exist */
+    static File fileOf(Context c, int id) { JSONObject o = record(c, id); return new File(new File(c.getFilesDir(), "audio"), "a" + id + "." + (o == null ? "none" : o.optString("ext", "mp3"))); }
+
+    private static JSONObject record(Context c, int id) {
+        try {
+            JSONArray a = new JSONArray(sp(c).getString("items", "[]"));
+            for (int i = 0; i < a.length(); i++) if (a.getJSONObject(i).getInt("id") == id) return a.getJSONObject(i);
+        } catch (Exception ignored) { }
+        return null;
+    }
+
     static long used(Context c) {
         long n = 0;
         for (Item it : list(c)) n += it.bytes;
@@ -109,7 +123,13 @@ final class AudioStore {
     }
 
     /** May a file of this size come in now? "" yes, else AudioRules' word (checked again when it is added). */
-    static String mayAdd(Context c, long size) { return AudioRules.refuse(size, used(c), list(c).size(), big(c)); }
+    static String mayAdd(Context c, long size) {
+        String why = AudioRules.refuse(size, used(c), list(c).size(), big(c));
+        return why.isEmpty() && !AudioRules.room(size, free(c)) ? "room" : why;
+    }
+
+    /** what is free on the TV where the files are kept */
+    static long free(Context c) { return dir(c).getUsableSpace(); }
 
     /**
      * Copies `in` (size bytes, from a stick or a finished phone upload) into the library under `name`. Refused before any byte is written
@@ -179,6 +199,7 @@ final class AudioStore {
         DuaStore.soundGone(c, id);   // 4.4: the duas that played it are turned off (they stay; the person picks another sound)
         DuaScheduler.schedule(c);
         Prefs prefs = new Prefs(c);
+        prefs.fileGone(id);   // a prayer that had it: the general adhan again
         if (("a" + id).equals(prefs.iqamaSound())) {   // 4.4: the iqama had it: no sound now (its notice stays as chosen)
             prefs.setIqamaSound("");
             AdhanScheduler.schedule(c);
@@ -220,6 +241,7 @@ final class AudioStore {
             case "full": return sa.urtv.home.S.t("ما بقي مكان: الحد لكل الصوتيات %s", unit(AudioRules.size(AudioRules.totalMax(big)).replace(".0 MB", " MB")));
             case "too_many": return sa.urtv.home.S.t("وصلت الحد: %s ملفًا", String.valueOf(AudioRules.MAX_FILES));
             case "format": return sa.urtv.home.S.t("هذا مو ملف صوت يشتغل على التلفزيون");
+            case "room": return sa.urtv.home.S.t("مساحة التلفزيون ما تكفي لهذا الملف");
             case "empty": return sa.urtv.home.S.t("الملف فارغ");
             default: return sa.urtv.home.S.t("تعذّر نسخ الملف");
         }
@@ -257,6 +279,28 @@ final class AudioStore {
         whole.delete();
         return a.item != null ? "done:" + a.item.id : a.why;
     }
+
+    interface Done { void of(String result); }
+
+    /** the same for a phone that waits a few seconds only for an answer: the last piece answers "check" at once, and `done` gets how it went from a thread */
+    static String uploadPieceLater(Context c, long offset, byte[] data, Done done) {
+        String[] name = new String[1];
+        Object r = piece(c, offset, data, name);
+        if (r instanceof String) return (String) r;
+        final File whole = (File) r;
+        new Thread(() -> {
+            Added a = add(c, whole, name[0]);
+            whole.delete();
+            done.of(a.item != null ? "done:" + a.item.id : a.why);
+        }, "audio-check").start();
+        return "check";
+    }
+
+    /** the one that sends starts over: its half file goes, so it is not told that it is busy with itself */
+    static synchronized void uploadDrop(Context c) { upTotal = 0; upload(c).delete(); }
+
+    /** how much of the upload is here: the phone goes on from there after an answer that was lost */
+    static synchronized long uploadHave(Context c) { return upTotal > 0 ? upload(c).length() : 0; }
 
     private static synchronized Object piece(Context c, long offset, byte[] data, String[] name) {
         File part = upload(c);

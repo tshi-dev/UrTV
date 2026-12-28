@@ -127,6 +127,8 @@ public interface Actions {
     default void showGone(String phone) { }
     /** may a guest's phone show its photos now: guests are here, and the family allowed it */
     default boolean guestsMay() { return false; }
+    /** «الجوال والأذان» (tilawah.AdhanPhone): one order of a phone, "home" or a linked phone's number; {ok, …} or {ok: false, e: …}. An implementation that has none says "old" */
+    default Map<String, Object> adhan(String who, boolean linked, Map<String, Object> v) { Map<String, Object> m = new java.util.LinkedHashMap<>(); m.put("ok", false); m.put("e", "old"); return m; }
     /** 4.4 «نسخة احتياطية»: the TV's settings as a backup file: {its name, its text}, or null when they could not be read, or one word why not («guests_on») */
     default String[] backup() { return null; }
     /** 4.4: a backup file the phone sent (its text): checked, then shown on the TV for the person to confirm («on_tv»); nothing is written from here */

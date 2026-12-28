@@ -71,7 +71,7 @@ public class AdhanReceiver extends BroadcastReceiver {
         if (!IqamaPlan.wanted(prefs.iqamaSound(), prefs.iqamaNotice())) return;
         java.util.Calendar cal = java.util.Calendar.getInstance(sa.urtv.home.ZoneFix.zone(Place.get(c).tz), java.util.Locale.US);
         cal.setTimeInMillis(due);
-        long at = IqamaPlan.at(prayer, due, cal.get(java.util.Calendar.DAY_OF_WEEK) == java.util.Calendar.FRIDAY);
+        long at = IqamaPlan.at(prayer, due, cal.get(java.util.Calendar.DAY_OF_WEEK) == java.util.Calendar.FRIDAY, prefs.iqamaMinutes());
         if (at > 0) IqamaScheduler.set(c, prayer, at);
     }
 

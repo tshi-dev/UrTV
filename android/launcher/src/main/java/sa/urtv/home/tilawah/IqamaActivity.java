@@ -2,6 +2,7 @@ package sa.urtv.home.tilawah;
 
 import java.util.List;
 
+import sa.urtv.home.IqamaMinutes;
 import sa.urtv.home.S;
 
 /**
@@ -19,7 +20,7 @@ public class IqamaActivity extends RowScreen {
     @Override Page first() {
         return new Page() {
             @Override public String title() { return S.t("الإقامة"); }
-            @Override public String tagline() { return S.t("الفجر بعد ٢٥ دقيقة من الأذان، والمغرب بعد ١٠، والبقية بعد ٢٠، ولا إقامة لظهر الجمعة"); }
+            @Override public String tagline() { return S.t("كم دقيقة بعد الأذان، مثل مسجدكم. ولا إقامة لظهر الجمعة"); }
             @Override public void rows(List<Row> out) {
                 out.add(Row.of(S.t("صوت الإقامة"), soundName(IqamaActivity.this, prefs.iqamaSound()), () -> chooseSound()));
                 out.add(Row.of(S.t("مستوى صوت الإقامة"), MainActivity.volumeText(prefs.iqamaVolume()), () -> hear()).onStep(d -> {
@@ -31,8 +32,42 @@ public class IqamaActivity extends RowScreen {
                     AdhanScheduler.schedule(IqamaActivity.this);   // the adhan's alarm sets the iqama's: it is wanted now
                     refresh();
                 }));
+                // each prayer's minutes, with the time they make today: left and right a minute, OK the usual ones to pick from
+                out.add(Row.head(S.t("وقت الإقامة")));
+                PrayerTimes t = PrayerTimes.today(IqamaActivity.this);
+                int[] five = prefs.iqamaMinutes();
+                for (int i = 0; i < PrayerTimes.PRAYERS.length; i++) {
+                    final int k = i, p = PrayerTimes.PRAYERS[i];
+                    out.add(Row.of(S.tv(PrayerTimes.NAMES[p]), after(five[i], t.at[p]), () -> chooseMinutes(k)).onStep(d -> minutes(IqamaMinutes.step(prefs.iqamaMinutes(), k, d))));
+                }
+                if (prefs.iqamaMoved()) out.add(Row.of(S.t("رجّعها مثل الأصل"), S.t("الفجر ٢٥، والمغرب ١٠، والبقية ٢٠"), () -> { minutes(null); refresh(); }));
             }
         };
+    }
+
+    private void minutes(int[] five) { prefs.setIqamaMinutes(five); IqamaScheduler.againSoon(this); }   // one that waits moves with them
+
+    /** «بعد ٢٥ دقيقة، الساعة ٥:٣٠ ص» */
+    private String after(int minutes, long adhanAt) {
+        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("HH:mm", java.util.Locale.US);
+        f.setTimeZone(sa.urtv.home.ZoneFix.zone(Place.get(this).tz));
+        return S.t("%s، الساعة %s", PrayerTimes.remaining(minutes * 60_000L), PrayerTimes.clockText(f.format(new java.util.Date(adhanAt + minutes * 60_000L))));
+    }
+
+    private void chooseMinutes(int i) {
+        final int p = PrayerTimes.PRAYERS[i];
+        open(new Page() {
+            @Override public String title() { return S.t("إقامة %s", S.tv(PrayerTimes.NAMES[p])); }
+            @Override public String tagline() { return ""; }
+            @Override public void rows(List<Row> out) {
+                long at = PrayerTimes.today(IqamaActivity.this).at[p];
+                int now = prefs.iqamaMinutes()[i];
+                for (int m = 5; m <= 45; m += 5) {
+                    final int minutes = m;
+                    out.add(Row.of(after(m, at), m == now ? S.t("الحالي") : "", () -> { int[] v = prefs.iqamaMinutes(); v[i] = minutes; minutes(v); back(); }));
+                }
+            }
+        });
     }
 
     @Override String hintText() { return S.t("اختيار يحدد، ويمين ويسار يغيّره وتسمعه، ورجوع يرجّعك"); }
