@@ -1074,7 +1074,7 @@ const now=Date.now(),r=remCurrent(now),card=document.getElementById('rm');
 if(!card)return;
 if(!r){if(REM_NOW){REM_NOW=null;card.hidden=true;remNative('reminderShown',false);if(MORNING)MORNING.back();}return;}
 duaHide();
-if(EID)EID.hide();
+if(EID)EID.hush();
 if(!REM_NOW||REM_NOW.id!==r.id){
 REM_NOW=r;remFocus(0);
 setText(document.getElementById('rm-t'),r.text);

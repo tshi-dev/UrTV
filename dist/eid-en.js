@@ -253,4 +253,4 @@ setText(el.querySelector('.tk-now b'),t.t);
 setText(el.querySelector('.tk-now span'),t.u);
 el.querySelector('.eid-in').style.transform=(document.querySelector('.stage')||{style:{}}).style.transform||'';
 }
-EID={tick:(p,n)=>{eidDraw(p,n);tkDraw(p,n);},up:()=>!!TK_NOW,hide:tkHide,away:tkAway};
+EID={tick:(p,n)=>{eidDraw(p,n);tkDraw(p,n);},up:()=>!!TK_NOW,hush:tkHide,away:tkAway};
