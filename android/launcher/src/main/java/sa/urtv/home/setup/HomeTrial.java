@@ -22,17 +22,20 @@ final class HomeTrial {
 
     static final String NOT_OFFERED = "الشاشة الأصلية بقيت كما هي في هذا التلفزيون: ما جرّبنا تلفزيونك شاشة رئيسية على هذا الموديل بعد. افتح تلفزيونك من أيقونته في صف التطبيقات، وشاشة التوقف تشتغل كالعادة.",
         NOT_STARTED = "ما بدأت تجربة الريموت، فبقيت الشاشة الأصلية كما هي. افتح تلفزيونك من أيقونته في صف التطبيقات.",
-        BY_MOUSE = "التجربة تبدأ بزر اختيار من ريموت التلفزيون. ما وصلنا منه شيء، فبقيت الشاشة الأصلية كما هي.",
+        BY_MOUSE = "التجربة تبدأ بزر اختيار من ريموت التلفزيون. ما وصلنا منه شي، فبقيت الشاشة الأصلية مثل ما هي.",
         NO_STOCK = "ما شفنا الشاشة الأصلية تفتح في هذا التلفزيون، فما بدّلنا الشاشة الرئيسية. افتح تلفزيونك من أيقونته في صف التطبيقات.",
         NOT_ARMED = "ما قدرنا نضبط مفتاح الأمان، فما بدّلنا الشاشة الرئيسية.",
         OWED = "باقي نرجّع الشاشة الأصلية من التجربة السابقة، وبعدها تقدر تجرّب الريموت من جديد. خلّ التلفزيون شغال وجرّب بعد شوي.",
         PASSED = "الريموت يشتغل مع تلفزيونك، وصار هو الشاشة الرئيسية.",
+        NO_ADDON = "إضافات تلفزيونك ما اشتغلت، فرجّعنا الشاشة الأصلية للتلفزيون. أعد تشغيل التلفزيون وجهّزه مرة ثانية.",
         BACK = "ما خلصت تجربة الريموت، فرجّعنا الشاشة الأصلية للتلفزيون. تلفزيونك يبقى تطبيق تفتحه من أيقونته.";
 
     private Stage stage = Stage.NONE;
     private Answer answer;
     private long left, awayFor = -1;
     private boolean moreUsed, hand, refused;
+    /** the trial did not pass and the TV's own home is being put back: no page of ours comes over it any more (R-1033) */
+    private boolean over;
     /** R-621: the trial's page is in front; our home came at Home and another screen took its place; the add-on's watch may still be tried for that */
     private boolean page, gone, watchLeft;
     /** this trial's number (HomeBook): every word about it carries it, so a word that comes late counts for no other trial. Only the trial's own thread uses it */
@@ -42,7 +45,7 @@ final class HomeTrial {
     synchronized Stage stage() { return stage; }
     synchronized int secondsLeft() { return (int) (left / 1000); }
     synchronized boolean moreLeft() { return !moreUsed && stage != Stage.ASK && stage != Stage.WAIT && stage != Stage.WORKING && stage != Stage.NONE; }
-    synchronized boolean live() { return stage != Stage.NONE; }
+    synchronized boolean live() { return stage != Stage.NONE && !over; }
     /** the person picked our home by hand in the TV's settings; this is no part of a setup */
     synchronized boolean byHand() { return hand; }
     /** the state, with the person's no to the trial by hand: it counts from the moment they said it, also while the disk does not take the word */
@@ -77,7 +80,7 @@ final class HomeTrial {
 
     private void set(Stage s, long ms) {
         Runnable l;
-        synchronized (this) { stage = s; answer = null; left = ms; awayFor = -1; l = listener; }
+        synchronized (this) { stage = s; answer = null; left = ms; awayFor = -1; if (s == Stage.NONE) over = false; l = listener; }
         if (l != null) l.run();
     }
 
@@ -128,7 +131,7 @@ final class HomeTrial {
             SetupEngine.Result sw = c.engine.trialSwitch(id);
             if (sw.status != SetupEngine.Status.DONE || !c.engine.trust().mayAnswer()) return failed(c, "switch", BACK);
             String broke = proof(h, c);
-            if (broke != null) return failed(c, broke, BACK);
+            if (broke != null) return failed(c, broke, "watch".equals(broke) ? NO_ADDON : BACK);
             armed = false;
             try {
                 c.engine.confirmTrial();
@@ -215,9 +218,11 @@ final class HomeTrial {
     }
 
     private SetupEngine.Result failed(SetupRunner.Context c, String step, String why) throws IOException {
+        synchronized (this) { over = true; }   // R-1033: our own pages came back over the TV's home while it was looked for, so it was «not seen», and Home stayed with ours
         c.host.trialFail(id, step);            // FAILED is written, the add-on told, the TV's own home opened, and the rescue goes on by itself from here
-        c.runner.wantScreen();
-        SetupEngine.Result back = c.engine.rescueBack();   // the same give-back at once over the connection that is open now
+        SetupEngine.Result back;
+        try { back = c.engine.rescueBack(); }   // the same give-back at once over the connection that is open now
+        finally { c.runner.wantScreen(); }      // only now: our home opens the setup's page again as soon as it is asked for
         if (back.status == SetupEngine.Status.DONE) c.host.trialBack();   // the rescue's own connection may never open: «السماح» without «دائماً» counts for this one only (R-618)
         if (SetupRunner.appsOwed(c) && back.status != SetupEngine.Status.DONE && c.engine.trust().owed()) c.out.line(SetupRunner.KEEP_USB);
         return said(c, SetupEngine.Status.FAILED, why);

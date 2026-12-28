@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 4.5 «دور مين؟», every rule of it, with no Android in it (tests/TurnRuleRun.java runs it): who is in the house (two to six names, each with one of our drawn characters), how long a
+ * 4.4 «دور مين؟», every rule of it, with no Android in it (tests/TurnRuleRun.java runs it): who is in the house (two to six names, each with a colour of their own), how long a
  * turn is, who is on and who comes after. It is a face of «وقت المشاهدة» and not a second timer: WatchTime's one look asks it, its next look is that one's alarm, and it changes
  * nothing of the time that runs. A turn only tells: it locks nothing, ends nothing and never makes the watching time longer.
  *
@@ -15,8 +15,8 @@ final class TurnRule {
     private TurnRule() { }
 
     static final int LEAST = 2, MOST = 6;
-    /** our drawn characters (assets/art/people.json, in GamePeople's order); the last one is the computer */
-    static final int LOOKS = 32;
+    /** the colours of TurnArt: one for each who can take turns */
+    static final int LOOKS = MOST;
     /** the lengths of a turn, in minutes; 0: only whose turn it is */
     static final int[] LENGTHS = {0, 15, 20, 30, 45, 60};
     /** a kind word of the watching time came in the same moment: this one a little after it */
@@ -153,7 +153,7 @@ final class TurnRule {
         return -1;
     }
 
-    /** the first character nobody here has, from {@code wish} on */
+    /** the first colour nobody here has, from {@code wish} on */
     static int free(List<Person> people, int wish) {
         for (int k = 0; k < LOOKS; k++) {
             int look = Math.floorMod(wish + k, LOOKS);
@@ -162,13 +162,6 @@ final class TurnRule {
             if (!taken) return look;
         }
         return 0;
-    }
-
-    /** the person at {@code i} gets this character; whoever had it gets theirs, so no two are alike */
-    static void look(List<Person> people, int i, int look) {
-        Person me = people.get(i);
-        for (int k = 0; k < people.size(); k++) if (k != i && people.get(k).look == look) people.set(k, new Person(people.get(k).name, me.look));
-        people.set(i, new Person(me.name, look));
     }
 
     static int length(int m) { int best = 0; for (int l : LENGTHS) if (Math.abs(l - m) < Math.abs(best - m)) best = l; return best; }

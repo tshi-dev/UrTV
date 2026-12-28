@@ -29,6 +29,18 @@ public final class HiveBank {
     private final Map<Character, List<String>> hints = new HashMap<>();
     private final Set<String> ids = new HashSet<>();
 
+    /** for the wrong choices (hive-near.json): the kind of a question by the start of its id (city, currency, surah…), more words of each kind, and some questions' own three ({ar[], en[]}) */
+    private final Map<String, String> kinds = new HashMap<>();
+    private final Map<String, List<String[]>> words = new HashMap<>();
+    private final Map<String, String[][]> own = new HashMap<>();
+    public void kind(String start, String kind) { kinds.put(start, kind); }
+    public void word(String kind, String ar, String en) { List<String[]> v = words.get(kind); if (v == null) words.put(kind, v = new ArrayList<>()); v.add(new String[] {ar, en}); }
+    public void own(String id, String[] ar, String[] en) { own.put(id, new String[][] {ar, en}); }
+    private static String start(String id) { int at = id.lastIndexOf('-'); return at < 0 ? id : id.substring(0, at); }
+    String kindOf(String id) { return kinds.get(start(id)); }
+    List<String[]> wordsOf(String kind) { List<String[]> v = words.get(kind); return v == null ? Collections.<String[]>emptyList() : v; }
+    String[] ownOf(String id, boolean english) { String[][] v = own.get(id); if (v == null) v = own.get(start(id)); return v == null ? new String[0] : v[english ? 1 : 0]; }
+
     public int size() { return ids.size(); }
     /** the questions whose answer starts with this letter (an Arabic letter, or a Latin capital in an English game) */
     public List<Item> of(char letter) { List<Item> v = byLetter.get(letter); return v == null ? Collections.<Item>emptyList() : v; }
@@ -47,13 +59,15 @@ public final class HiveBank {
         return true;
     }
 
-    /** does `text` start with `letter` the way the letter index counts it (docs/GAMES-DATA.md): marks and tatweel dropped, أ إ آ ٱ as ا, ة as ه, ى as ي, a leading «ال» skipped; an English letter is the first letter, capital or not */
+    /** does `text` start with `letter` the way the letter index counts it (docs/GAMES-DATA.md): marks and tatweel dropped, أ إ آ ٱ as ا, ة as ه, ى as ي, a leading «ال» skipped (not the أل of «ألمانيا»: that is its own first letter); an English letter is the first letter, capital or not */
     public static boolean starts(char letter, String text) {
         if (text == null) return false;
         if (letter >= 'A' && letter <= 'Z') {
             for (int i = 0; i < text.length(); i++) { char c = text.charAt(i); if (Character.isLetter(c)) return Character.toUpperCase(c) == letter; }
             return false;
         }
+        text = text.trim();
+        boolean article = text.startsWith("\u0627");
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < text.length(); i++) {
             char c = text.charAt(i);
@@ -61,7 +75,7 @@ public final class HiveBank {
             b.append(c == '\u0623' || c == '\u0625' || c == '\u0622' || c == '\u0671' ? '\u0627' : c == '\u0629' ? '\u0647' : c == '\u0649' ? '\u064A' : c);
         }
         String n = b.toString().trim();
-        if (n.startsWith("\u0627\u0644") && n.length() > 3) n = n.substring(2);
+        if (article && n.startsWith("\u0627\u0644") && n.length() > 3) n = n.substring(2);
         return !n.isEmpty() && n.charAt(0) == letter;
     }
 

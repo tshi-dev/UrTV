@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""4.5 «دور مين؟» on the TV's side: a face of «وقت المشاهدة» and not a second timer, off until the family writes its names, the family PIN's places, guests, the one soft sound and the quiet hours, and
+"""4.4 «دور مين؟» on the TV's side: a face of «وقت المشاهدة» and not a second timer, off until the family writes its names, the family PIN's places, guests, the one soft sound and the quiet hours, and
 its words. The rule itself runs in tests/turn_rule_test.py. Run: python3 tests/turn_page_test.py"""
-import json, re, sys
+import re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -63,7 +63,7 @@ for base, name in ((HOME, "home"), (SAVER, "screensaver")):
 check("R-879: nor does a phone say them then, and the settings app gives none", "boolean turns = t.on && !Guests.on(c);" in phone and phone.count('turns ? ') == 2 and "if (GuestsMask.on(c)) return out;" in people)
 check("R-879: no turn is counted or told while guests are in the house", "!Guests.on(app), d.warn > 0)" in watch)
 call = provider[provider.index('"turn_people".equals(method)'):]
-check("R-879: the names and pictures are given to our home alone", 0 < call.index("READ_CONFIG") < call.index("SecurityException") < call.index("TurnPeople.call(c, arg)"))
+check("R-879: the names are given to our home alone", 0 < call.index("READ_CONFIG") < call.index("SecurityException") < call.index("TurnPeople.names(c)"))
 
 # ---- the sound and the word (R-880)
 told = body(notice, "static void turn(Context app, String was, String now)")
@@ -72,17 +72,18 @@ check("R-880: it is said the watching time's own way, on a lit screen only", "sa
 check("R-880: the sound lets its player go", "g::release" in src("ReminderCard.java"))
 
 # ---- the page itself
-check("the pictures and the names are asked for off the UI thread, and a page that is gone draws nothing", "TurnArt.picture(" in page[page.index("io.execute(() -> {\n            if (mine != visit"):] and page.count("TurnArt.picture(") == 1
-      and page.count("TurnArt.known(") == 1 and page.index("io.execute(") < page.index("TurnArt.known(") and page.count("if (isDestroyed()) return;") == 2)
-check("no settings app, or an older one: the letters, and the page works", "return null; }" in body(art, "private static Bundle ask(Context c, String arg)") and "else noArt = true;" in page)
+check("the names are asked for off the UI thread, and a page that is gone draws nothing", page.count("TurnArt.known(") == 1 and page.index("io.execute(") < page.index("TurnArt.known(") and page.count("if (isDestroyed()) return;") == 1)
+check("no settings app, or an older one: no names are offered, and the page works", "catch (RuntimeException e) { return out; }" in body(art, "static List<TurnRule.Person> known(Context c)"))
+check("the games' characters stay in the games", not re.search(r"GameArt|GamePeople|people\.json|Bitmap", page + art + people))
+check("no line round a box: the focus is white, the chosen one a brighter block", "look.ring" not in page and "look.accent" not in page and "look.line" not in page)
 check("what it registered is let go", page.count("registerReceiver(changed)") == 1 and page.count("InternalReceivers.register(this, changed") == 1)
-check("as many characters as the games have", len(json.loads((ROOT / "assets/art/people.json").read_text(encoding="utf-8"))["people"]) == int(re.search(r"LOOKS = (\d+)", rule)[1]))
+check("a colour for each who can take turns", len(re.findall(r"0xFF[0-9A-F]{6}", art[art.index("TINTS = {"):art.index("};")])) == int(re.search(r"MOST = (\d+)", rule)[1]) and "LOOKS = MOST" in rule)
 settings = src("SettingsActivity.java", SAVER)
 check("the settings have one row for it", settings.count('openHomePage("TurnActivity")') == 1)
 
 # ---- the words (R-881)
 en = {}
-for f in ("home.tsv", "saver.tsv"):
+for f in ("home.tsv", "saver.tsv", "page.tsv"):
     for l in (ROOT / "i18n/en" / f).read_text(encoding="utf-8").split("\n"):
         if "\t" in l: en.setdefault(l.split("\t")[0], l.split("\t")[1])
 words = re.findall(r'S\.[tn]\("([^"]+)"', page + box + told)

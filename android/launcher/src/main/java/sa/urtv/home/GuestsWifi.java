@@ -48,7 +48,7 @@ final class GuestsWifi {
             case LONG_NAME: return S.t("اسم الشبكة أطول من المسموح");
             case SHORT_PASSWORD: return S.t("الرقم السري %s خانات أو أكثر", Digits.of("8"));
             case LONG_PASSWORD: return S.t("الرقم السري أطول من المسموح");
-            case ODD_PASSWORD: return S.t("الرقم السري حروف إنجليزية وأرقام بس");
+            case ODD_PASSWORD: return S.t("اكتب الرقم السري بالإنجليزي، مو بالعربي");
             default: return "";
         }
     }

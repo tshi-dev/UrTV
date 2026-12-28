@@ -102,6 +102,8 @@ public class AppearanceActivity extends Activity {
 
     /** null: the page of the categories; else the one open (look, accent, light, sync, cards, wall, density) */
     private String sub;
+    /** 4.5: opened from «شاشتك», where light, dark and by the time are chosen one step back: not here a second time */
+    static final String NO_LIGHT = "noLight";
     private static final String[][] CATS = {{"look", "الشكل"}, {"accent", "اللون"}, {"light", "الإضاءة"}, {"sync", "توحيد المظهر"}, {"cards", "البطاقات"}, {"wall", "الخلفية والصور"}, {"density", "الحجم والكثافة"}};
 
     @Override public void onBackPressed() {
@@ -122,20 +124,21 @@ public class AppearanceActivity extends Activity {
 
     /** «المظهر»: one place for the look of both apps; each category is a tile with a picture of what is chosen now */
     private void renderMain() {
-        col.addView(text(w("المظهر"), 28, "Medium", look.text), line(dp(8)));
+        col.addView(text(w("الألوان والإضاءة"), 28, "Medium", look.text), line(dp(8)));
         col.addView(text(w("كل شي يخص شكل التلفزيون في مكان واحد، وتشوفه قبل ما تختاره."), 16, "Regular", look.sub), line(dp(24)));
         boolean light = "light".equals(prefs.appearance());
         List<View> cells = new ArrayList<>();
         for (final String[] c : CATS) {
+            if ("light".equals(c[0]) && getIntent().getBooleanExtra(NO_LIGHT, false)) continue;
             Mock m; String value;
             switch (c[0]) {
-                case "look": m = new Mock(Mock.HOME, prefs.look(), GlassStyle.of(prefs.look(), light)); value = Prefs.lookLabel(prefs.look()); break;
+                case "look": m = new Mock(Mock.HOME, prefs.look(), GlassStyle.of(prefs.look(), light)); value = w(Prefs.lookLabel(prefs.look())); break;
                 case "accent": m = new Mock(Mock.DOTS, "all", look); value = prefs.accent().isEmpty() ? w("حسب الشكل") : accentName(prefs.accent()); break;
-                case "light": m = new Mock(Mock.HOME, prefs.look(), GlassStyle.of(prefs.look(), false), GlassStyle.of(prefs.look(), true)); value = Prefs.appearanceLabel(prefs.appearance()); break;
+                case "light": m = new Mock(Mock.HOME, prefs.look(), GlassStyle.of(prefs.look(), false), GlassStyle.of(prefs.look(), true)); value = w(Prefs.appearanceLabel(prefs.appearance())); break;
                 case "sync": m = new Mock(Mock.SYNC, prefs.lookSync() ? "on" : "off", GlassStyle.of(prefs.look(), light)); value = w(prefs.lookSync() ? OnOff.ON_WORD : OnOff.OFF_WORD); break;
                 case "cards": m = new Mock(Mock.CARD, prefs.cardStyle(), GlassStyle.of(prefs.look(), false)); value = w(cardStyleName()); break;
                 case "wall": m = new Mock(Mock.PHOTOS, "own", look); value = w("تعتيم الخلفية") + " " + prefs.wallDim() + "٪"; break;
-                default: m = new Mock(Mock.BARS, prefs.favBar(), look); value = Prefs.favBarLabel(prefs.favBar()); break;
+                default: m = new Mock(Mock.BARS, prefs.favBar(), look); value = w(Prefs.favBarLabel(prefs.favBar())); break;
             }
             cells.add(category("cat:" + c[0], m, w(c[1]), conv(value), v -> { sub = c[0]; render(); }));
         }
@@ -149,7 +152,7 @@ public class AppearanceActivity extends Activity {
     private void renderSub() {
         String title = "";
         for (String[] c : CATS) if (c[0].equals(sub)) title = c[1];
-        col.addView(text(w("المظهر") + " ‹ " + w(title), 28, "Medium", look.text), line(dp(24)));
+        col.addView(text(w("الألوان والإضاءة") + " ‹ " + w(title), 28, "Medium", look.text), line(dp(24)));
         boolean light = "light".equals(prefs.appearance());
         List<View> cells = new ArrayList<>();
         switch (sub) {
@@ -422,8 +425,6 @@ public class AppearanceActivity extends Activity {
         mark.setVisibility(on ? View.VISIBLE : View.GONE);
         head.addView(mark, new LinearLayout.LayoutParams(dp(7), dp(22)));
         TextView n = text(name, 16, "Medium", look.text);
-        n.setSingleLine(true);
-        n.setEllipsize(android.text.TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(0, -2, 1f);
         if (on) np.setMarginStart(dp(8));
         head.addView(n, np);
@@ -640,7 +641,7 @@ public class AppearanceActivity extends Activity {
         return p;
     }
 
-    private void toast(String s) { Toast.makeText(this, conv(s), Toast.LENGTH_LONG).show(); }
+    private void toast(String s) { Say.make(this, conv(s), Toast.LENGTH_LONG).show(); }
 
     private Typeface font(String name) {
         Typeface tf = fonts.get(name);

@@ -38,7 +38,7 @@ public final class Ask {
         Wide.big(box);
         box.title.setText(title);
         box.lead(Wide.icon(a, look, icon, 64));
-        if (line != null) box.content.addView(Wide.text(a, line, Compact.BODY_SP, "Regular", look.sub));
+        if (line != null && !line.isEmpty()) box.content.addView(Wide.text(a, line, Compact.BODY_SP, "Regular", look.sub));
     }
 
     /** a line to type in, under the words; its keyboard opens with the question */

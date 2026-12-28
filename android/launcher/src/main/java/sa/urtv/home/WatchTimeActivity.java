@@ -115,9 +115,9 @@ public class WatchTimeActivity extends Activity {
     /** the children's day waits: is it still theirs? The first box is, and so is no answer */
     private void who() {
         sheet(true, S.t("مين يتفرّج الحين؟"));
-        side(S.t("إذا ما رد أحد نحسبه وقت العيال"));
+        side(S.t("إذا ما رد أحد نحسبه من وقت الأطفال"));
         WatchChip[] row = {
-                chip(2, S.t("العيال"), S.t("باقي لهم اليوم %s", WatchWords.span(Math.max(1, WatchTime.dayLeft(this)))), () -> answer(false)),
+                chip(2, S.t("الأطفال"), S.t("باقي لهم اليوم %s", WatchWords.span(Math.max(1, WatchTime.dayLeft(this)))), () -> answer(false)),
                 chip(2, S.t("الكبار"), KidsNow.on(this) ? S.t("برقمكم السري، ونطلع من وضع الأطفال") : S.t("برقمكم السري"), () -> {
                     pin = true;
                     Parental.confirm(this, adhan, WatchWords.NAME, () -> answer(true), () -> { pin = false; if (!WatchTime.asking(this)) finish(); });
@@ -138,12 +138,11 @@ public class WatchTimeActivity extends Activity {
         panel.setClickable(true);   // a finger beside the buttons does not close it
         panel.setFocusable(false);
         GradientDrawable d = new GradientDrawable();
-        d.setColor(PANEL);
+        d.setColor(GlassStyle.lit(PANEL, LINE));
         d.setCornerRadius(ui.px(40));
-        d.setStroke(1, LINE);
         panel.setBackground(d);
         panel.setPadding(ui.px(56), ui.px(46), ui.px(56), ui.px(44));
-        panel.setClipToPadding(false);   // the white of a line under the focus begins a little before the boxes
+        panel.setClipToPadding(false);   // the white field of a line under the boxes is whole, its round corners too
         LinearLayout head = new LinearLayout(this);
         head.setLayoutDirection(Dir.layout());
         head.setGravity(Gravity.CENTER_VERTICAL);
@@ -218,6 +217,7 @@ public class WatchTimeActivity extends Activity {
         LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(-1, -2);
         fp.topMargin = ui.px(20);
         fp.setMarginStart(ui.px(-14));   // the switch stands under the first box; its white field reaches a little past it
+        fp.setMarginEnd(ui.px(-24));   // and so what is left of their day, under the last one
         panel.addView(foot, fp);
         if (WatchTime.lost(this)) soft(S.t("خلص وقت الأطفال لأن التلفزيون انطفى أكثر من ساعة"));
         View off = cannot(), last = turns(off != null ? off : turn);
@@ -355,7 +355,8 @@ public class WatchTimeActivity extends Activity {
         box.addView(less, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_VERTICAL | Dir.start()));
         box.addView(hour, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
         box.addView(plus, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_VERTICAL | Dir.end()));
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, ui.px(150));
+        box.setMinimumHeight(ui.px(150));   // the TV's large font makes the hour taller than that
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
         p.topMargin = ui.px(38);
         panel.addView(box, p);
         TextView how = ui.text(S.t("الأسهم تزيد وتنقص ربع ساعة، وزر الاختيار يبدأ"), 30, ui.regular, WatchChip.SOFT);
@@ -462,7 +463,7 @@ public class WatchTimeActivity extends Activity {
             setId(View.generateViewId());
             setFocusable(true);
             setClickable(true);
-            setPadding(ui.px(14), 0, ui.px(28), 0);
+            setPaddingRelative(ui.px(14), 0, ui.px(28), 0);   // the switch's side is where the reading starts
             LayoutParams p = new LayoutParams(ui.px(104), ui.px(58));
             p.setMarginEnd(ui.px(28));
             addView(knob, p);

@@ -18,6 +18,20 @@ final class IdleRule {
         return ms % 60000 == 0 ? MINUTES : SECONDS;
     }
 
+    static final int OURS = 0, OFF = 1, OTHER = 2;
+
+    /**
+     * R-937: which screensaver the TV starts when the delay is over, from its own three settings: OFF (its switch is off: none), OTHER (another
+     * one is chosen in the TV, or none is and its default is another), else OURS, also when the TV does not say (no claim without its word).
+     */
+    static int who(String enabled, String chosen, String byDefault) {
+        if (enabled != null && enabled.trim().equals("0")) return OFF;
+        String c = blank(chosen) ? byDefault : chosen;
+        return blank(c) || c.contains("sa.urtv.screensaver/") ? OURS : OTHER;
+    }
+
+    private static boolean blank(String v) { return v == null || v.trim().isEmpty() || v.trim().equals("null"); }
+
     /**
      * 4.4 (R-400, IdleKeep): the delay to write back at boot, in ms, or 0: nothing kept, a kept value that is not one of {@code offered}, or the
      * TV's delay is not «never» now (a delay the person set in the TV's own settings stays theirs).

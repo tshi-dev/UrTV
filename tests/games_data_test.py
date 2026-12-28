@@ -19,7 +19,7 @@ pr = m.verify(str(ROOT / "assets/games"), str(quiz), minimum=False)
 check("the bundled starters pass the same verification as the published files (cross-checked against the quiz starter's ids)", pr == [], pr)
 size = sum(p.stat().st_size for p in (ROOT / "assets/games").glob("*.json")) + quiz.stat().st_size
 check("the starters of all games together, with the quiz starter, stay under 300 KB", size < 300_000, size)
-check("a starter per game exists", sorted(p.stem for p in (ROOT / "assets/games").glob("*.json")) == sorted(m.LIMITS), [p.name for p in (ROOT / "assets/games").glob("*.json")])
+check("a starter per game exists", sorted(p.stem for p in (ROOT / "assets/games").glob("*.json")) == sorted([*m.LIMITS, "hive-near"]), [p.name for p in (ROOT / "assets/games").glob("*.json")])
 
 hv = json.loads((ROOT / "assets/games/letter-hive.json").read_text(encoding="utf-8"))
 have = {i["i"] for i in json.loads(quiz.read_text(encoding="utf-8"))} | set(hv["q"])

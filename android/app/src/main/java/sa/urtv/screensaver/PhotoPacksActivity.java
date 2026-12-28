@@ -108,13 +108,13 @@ public class PhotoPacksActivity extends Activity {
             }
             grid.addView(row, new LinearLayout.LayoutParams(-1, -2));
         }
-        if (loaded && packs.isEmpty()) grid.addView(text(w("لا توجد مجموعات للتنزيل الآن."), 16, "Regular", look.sub), line(dp(16)));
+        if (loaded && packs.isEmpty()) grid.addView(text(w("ما فيه مجموعات للتنزيل الآن."), 16, "Regular", look.sub), line(dp(16)));
         if (!loaded) grid.addView(text(w("جاري التحميل…"), 16, "Regular", look.sub), line(dp(16)));
 
         LinearLayout foot = new LinearLayout(this);
         foot.setLayoutDirection(Dir.layout());
         foot.setGravity(Gravity.CENTER_VERTICAL);
-        TextView note = text(w("بلا أشخاص، ومصدر كل صورة ورخصتها في حقوق الصور."), 14, "Regular", look.sub);
+        TextView note = text(w("بدون أشخاص، ومصدر كل صورة ورخصتها في حقوق الصور."), 14, "Regular", look.sub);
         foot.addView(note, new LinearLayout.LayoutParams(0, -2, 1f));
         free = text(conv(w("المساحة الفاضية: %s", freeText())), 14, "Regular", look.sub);
         foot.addView(free, new LinearLayout.LayoutParams(-2, -2));
@@ -184,7 +184,6 @@ public class PhotoPacksActivity extends Activity {
         mark.setVisibility(active ? View.VISIBLE : View.INVISIBLE);
         head.addView(mark, new LinearLayout.LayoutParams(dp(9), dp(28)));
         TextView n = text(name, 20, "Medium", look.text);
-        n.setSingleLine(true);
         LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(0, -2, 1f);
         np.setMarginStart(dp(8));
         head.addView(n, np);
@@ -195,7 +194,7 @@ public class PhotoPacksActivity extends Activity {
         body.addView(text(meta, 14, "Regular", look.sub), line(dp(4)));
         body.addView(text(source, 14, "Regular", look.sub), line(0));
         // «بلا أشخاص» on each card (haramain: the mosques' own people are not in the picture's front, so «في الواجهة»)
-        body.addView(text(w(p != null && "haramain".equals(p.id) ? "بدون أشخاص قريبين" : "بلا أشخاص"), 14, "Regular", look.sub), line(dp(4)));
+        body.addView(text(w(p != null && "haramain".equals(p.id) ? "بدون أشخاص قريبين" : "بدون أشخاص"), 14, "Regular", look.sub), line(dp(4)));
         card.addView(body, new LinearLayout.LayoutParams(-1, -2));
         GlassPaint.card(card, look, 14);
         return card;
@@ -292,6 +291,9 @@ public class PhotoPacksActivity extends Activity {
 
     private String shareLabel(int pct) { return pct <= 0 ? w("تلقائي") : pct + "٪"; }
 
+    /** the photographers of the app's own set (docs/PHOTO-CREDITS.md, «Hosted set»: photo_packs_test compares) */
+    static final String[] OURS = {"NEOM", "Kemo Sahab", "Hala AlGhanim", "Rabah Al Shammary", "RAKAN ALREQABI", "YUNUS A KHALIFAH", "BASHAER", "imran sm", "Tomasz Zuczek", "Stijn te Strake", "Damir Babacic"};
+
     /** «حقوق الصور»: every photo of the packs on the TV with its author, licence and link; and the app's own set */
     private void showCredits() {
         // 4.4 QA-13: the packs' credit files are read on a thread; the dialog opens when the text is made
@@ -306,7 +308,9 @@ public class PhotoPacksActivity extends Activity {
                 for (String[] r : rows) sb.append("  ").append(PhotoPacks.isolate(r[0])).append(S.sep()).append(PhotoPacks.creditLine(r[1], r[2])).append(S.sep()).append(r[3]).append('\n');
                 sb.append('\n');
             }
-            sb.append(w("صورنا: Unsplash، وكل صورة في docs/PHOTO-CREDITS.md"));
+            StringBuilder names = new StringBuilder();
+            for (String n : OURS) names.append(names.length() == 0 ? "" : S.sep()).append(PhotoPacks.isolate(n));
+            sb.append(w("صور التطبيق من Unsplash، وهذي أسماء المصورين:")).append('\n').append(names);
             final String text = sb.toString();
             runOnUiThread(() -> { if (!isFinishing() && !isDestroyed()) creditsDialog(text); });
         }, "pack-credits").start();
@@ -317,6 +321,7 @@ public class PhotoPacksActivity extends Activity {
         TextView body = text(sb.toString(), 14, "Regular", look.text);
         body.setPadding(dp(24), dp(16), dp(24), dp(8));
         ScrollView sv = new ScrollView(this);
+        WideBox.reading(sv, look);
         sv.addView(body);
         android.app.AlertDialog d = new WordsBuilder(this, look).setTitle(w("حقوق الصور")).setView(sv)
             .setPositiveButton(w("إغلاق"), null).create();
@@ -376,7 +381,7 @@ public class PhotoPacksActivity extends Activity {
         return p;
     }
 
-    private void toast(String s) { Toast.makeText(this, conv(s), Toast.LENGTH_LONG).show(); }
+    private void toast(String s) { Say.make(this, conv(s), Toast.LENGTH_LONG).show(); }
 
     private Typeface font(String name) {
         Typeface tf = fonts.get(name);

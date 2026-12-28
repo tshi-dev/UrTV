@@ -4,7 +4,8 @@
 #   <ro.product.device>@<ro.build.version.sdk>@<start of ro.build.id>      all three must match
 #   key=value, joined with + when several must match, any case, _ for a space: maker (manufacturer or brand), device, sdk, board (ro.board.platform)
 #   equal; model its start; app a package on the TV; cvte the value of ro.CVT_EN_COMMON_HOME_INTENT
-tcl_eu@26@OTT1                         # TCL «Percee TV» OTT box, Android 8.0: the remote stops answering while another app is the default Home, and comes back with TCL's home (report rows 765, 846; R-560)
+# Not here any more (R-1034): the TCL «Percee TV» box (tcl_eu, Android 8.0, OTT1; report rows 765, 846). Its remote stopped on our home; that was most likely our own
+# Android 8.0 freeze, repaired in 4.4. It gets the remote's trial like every other TV: a remote that stops there brings TCL's home back by itself.
 
 # CVTE boards (many cheap brands) that start their home as MAIN + HOME + COMMON_HOME before the first unlock: our home does not answer that, so with the
 # stock home off such a TV stops at its logo with adb closed (the check is Free My TV's, BootHome.java and HomeMode.java, github.com/simbasjungles/free-my-tv, MIT)

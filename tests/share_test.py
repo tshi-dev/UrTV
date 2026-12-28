@@ -74,6 +74,7 @@ run2 = Path(tempfile.mkdtemp())
 (run2 / "tv.txt").write_text("ro.product.model = Test TV\n", encoding="utf-8")
 share.RUN, share.OUT, share.QR = run2, run2 / "share.md", run2 / "share-qr.png"
 sent = []
+REAL_SEND = share.send
 share.send = lambda text: sent.append(text) or True
 share.qr = lambda link: False
 
@@ -221,6 +222,26 @@ screen_ok = (_scr[0].startswith("Screen: front ") and "PinPrompt 0.72" in _scr[1
              and _none[3] == "Screen: brightness setting unknown" and "rm -rf" not in " ".join(_none) and "StatusBar" not in _scr[1]
              and all(share.restrict("UrTV problem report, 2026-01-01, UrTV abc\n\nTV: Test TV\n" + l + "\n").count(l) == 1 for l in _scr))
 print("share: " + ("a dark-screen report carries the front activity, the dimming windows, the WebView and the brightness setting, nothing else; --screencap (only with the owner's yes) adds one measured line" if screen_ok else "WRONG: the screen lines"))
-_extra = not (not net_leaks and own and allowed and send_ok and free_ok and ip_ok and wifi_ok and ask_ok and player_ok and page_ok and screen_ok)
+# ---- 4.4 the sending: our own service, a number made from the text, never longer than it takes, «sent» only when it says 204
+import http.server, json as _json, threading
+_got, _code = [], [204]
+class _H(http.server.BaseHTTPRequestHandler):
+    def do_POST(self):
+        _got.append((self.path, dict(self.headers), self.rfile.read(int(self.headers["Content-Length"])))); self.send_response(_code[0]); self.end_headers()
+    def log_message(self, *a): pass
+_srv = http.server.HTTPServer(("127.0.0.1", 0), _H); threading.Thread(target=_srv.serve_forever, daemon=True).start()
+_src = Path(share.__file__).read_text(encoding="utf-8")
+_ours = "google.com/forms" not in _src and "FORM_ID" not in _src and share.SERVICE == "https://c.urtv.tv/s" and f'"{share.SERVICE}"' in page
+share.SERVICE = f"http://127.0.0.1:{_srv.server_port}/s"
+_text = "UrTV problem report, 2026-01-01, UrTV abc\n\nFrom the owner:\nالأذان ما اشتغل\n"
+with contextlib.redirect_stdout(io.StringIO()):
+    _a = REAL_SEND(_text), REAL_SEND(_text); _code[0] = 429; _b = REAL_SEND(_text); _code[0] = 200; _b = _b or REAL_SEND(_text); _srv.shutdown(); _srv.server_close(); _b = _b or REAL_SEND(_text)
+_j = [_json.loads(x[2]) for x in _got]
+_long = share.fit("UrTV problem report, x\nTV: Test TV\n\nNotes from the agent:\n" + "ن" * 15000 + "\n\nFrom the owner:\nكلامي كامل\n")
+_long2 = share.fit("UrTV problem report, x\n" + "- ok: line 😀\n" * 3000)
+sent_ok = (_ours and _a == (True, True) and not _b and _j[0] == _j[1] and _j[0]["t"] == _text and _j[0]["v"] == 1 and len(_j[0]["id"]) == 8 and _j[0]["id"].isdigit() and _got[0][1]["Content-Type"] == "application/json"
+           and share.units(_long) <= 12000 and _long.startswith("UrTV problem report, x\nTV: Test TV\n") and _long.endswith("\nFrom the owner:\nكلامي كامل\n") and share.units(_long2) <= 12000 and share.fit(_text) == _text)
+print("share: " + ("the report goes to our own service as JSON, the same text is the same number, only a 204 is «sent», a long one loses the notes first" if sent_ok else f"WRONG sending {_ours} {_a} {_b} {len(_j)} {share.units(_long)} {share.units(_long2)}"))
+_extra = not (sent_ok and not net_leaks and own and allowed and send_ok and free_ok and ip_ok and wifi_ok and ask_ok and player_ok and page_ok and screen_ok)
 if _extra: sys.exit(1)
 sys.exit(1 if leaks or not counts or not alarm or not ok or bad_win or not versions_ok else 0)

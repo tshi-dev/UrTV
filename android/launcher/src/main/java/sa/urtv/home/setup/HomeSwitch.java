@@ -136,9 +136,11 @@ final class HomeSwitch {
         // off when the TV came to us: the maker's doing, and it would ask for Home. Nothing written down (R-620): a computer's setup may have turned it off on a TV whose home is Google's
         String wizard = e.journal("wizard_before");
         if ("enabled".equals(wizard) || !"disabled".equals(wizard) && (stockPkg.equals(SetupEngine.LAUNCHERX) || stockPkg.equals(SetupEngine.TVLAUNCHER))) e.run("pm enable " + SetupEngine.WRAITH);
-        e.run("pm enable " + stockPkg);
-        if (!back.equals(stockPkg)) e.run("pm enable " + back);
+        // R-1033: only what is off (or when the TV does not say). «pm enable» writes a state also for an app that is on, and Android ends that app the first time: the TV's own home, opened a
+        // moment ago by the rescue, went away, and ours came up in its place
         Set<String> off = e.packages("pm list packages -d");
+        for (String p : new java.util.LinkedHashSet<>(java.util.Arrays.asList(stockPkg, back))) if (off == null || off.contains(p)) e.run("pm enable " + p);
+        off = e.packages("pm list packages -d");
         if (off == null) return false;
         String h = e.resolveHome();
         if (SetupEngine.realHome(h) && !pkg(h).equals(pkg(s.home)) && (s.home.isEmpty() || !pkg(h).equals(back))) {   // not ours: it stays

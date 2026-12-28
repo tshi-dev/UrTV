@@ -1,10 +1,8 @@
 package sa.urtv.home;
 
 import android.content.Context;
-import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
-import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.net.Uri;
@@ -15,51 +13,37 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 4.5 «دور مين؟», its pictures: our drawn characters, drawn by the settings app (GameArt, the games' one engine) and brought here small, and the names that app already has. A TV whose settings app
- * is missing or older shows a calm disc with the name's first letter, and the page works all the same.
+ * «دور مين؟», its signs: a calm disc for each person, in a colour of their own with the first letter of their name (the games' characters stay inside the games), and the names this TV already has,
+ * which the settings app keeps. A TV whose settings app is missing or older offers no names, and the page works all the same.
  */
 final class TurnArt {
     private TurnArt() { }
 
-    /** a character is drawn in a box this wide and high, for a width of 200 (GameArt.BOX_W, BOX_H); here it stands on the page, so the white line under its foot is not shown */
-    private static final float BOX_W = 220, BOX_H = 230, SEEN = 222;
-    static final char CALM = 'n', HAPPY = 'h';
+    /** earth, sea and evening; cream letters read on each of them. As many as people can take turns */
+    private static final int[] TINTS = {0xFF2C5A66, 0xFF8A4B32, 0xFF35507F, 0xFF7A5A1E, 0xFF654A6E, 0xFF84404E};
 
-    static int high(int w) { return Math.round(w * SEEN / BOX_W); }
-
-    /** a character in a box {@code w} px wide; null when it cannot be had. Never on the UI thread */
-    static Bitmap picture(Context c, int look, char face, int w) {
-        Bundle b = ask(c, look + "/" + face + "/" + Math.round(w * 200 / BOX_W));
-        return b == null ? null : (Bitmap) b.getParcelable("picture");
-    }
-
-    /** the names this TV has already, each with a character; {@code look} -1: none of its own. Never on the UI thread */
+    /** the names this TV has already, each with a colour. Never on the UI thread */
     static List<TurnRule.Person> known(Context c) {
         List<TurnRule.Person> out = new ArrayList<>();
-        Bundle b = ask(c, null);
+        Bundle b;
+        try { b = c.getContentResolver().call(Uri.parse("content://sa.urtv.screensaver.config"), "turn_people", null, null); } catch (RuntimeException e) { return out; }   // not installed, or older
         List<String> names = b == null ? null : b.getStringArrayList("names");
-        List<Integer> looks = b == null ? null : b.getIntegerArrayList("looks");
-        if (names == null || looks == null) return out;
-        for (int i = 0; i < names.size() && i < looks.size(); i++) {
-            String n = TurnRule.name(names.get(i));
-            if (!n.isEmpty() && TurnRule.find(out, n) < 0) out.add(new TurnRule.Person(n, looks.get(i) < 0 ? TurnRule.free(out, i) : looks.get(i)));
+        if (names == null) return out;
+        for (String raw : names) {
+            String n = TurnRule.name(raw);
+            if (!n.isEmpty() && TurnRule.find(out, n) < 0) out.add(new TurnRule.Person(n, out.size() % TurnRule.LOOKS));
         }
         return out;
     }
 
-    private static Bundle ask(Context c, String arg) {
-        try { return c.getContentResolver().call(Uri.parse("content://sa.urtv.screensaver.config"), "turn_people", arg, null); } catch (RuntimeException e) { return null; }   // not installed, or older
-    }
-
-    /** one character on the page: the letter's disc until its picture is there */
+    /** one person's disc; the large one has the time of the turn round it, a broad band that gets shorter */
     static final class Face extends View {
-        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-        private final RectF to = new RectF();
-        private final Rect from = new Rect();
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF band = new RectF();
         private final Typeface face;
-        private Bitmap picture;
         private String letter = "";
-        private boolean waits;
+        private int tint;
+        private float left = -1;
 
         Face(Context c, Typeface face) {
             super(c);
@@ -67,34 +51,36 @@ final class TurnArt {
             setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         }
 
-        /** {@code waits}: its picture is asked for and not here yet, so nothing else is drawn meanwhile */
-        void show(TurnRule.Person who, Bitmap b, boolean waits) {
+        /** {@code left}: how much of the turn is left, 0 to 1; under 0: no time, the disc alone */
+        void show(TurnRule.Person who, float left) {
             letter = who.name.isEmpty() ? "" : who.name.substring(0, who.name.offsetByCodePoints(0, 1));
-            picture = b;
-            this.waits = waits;
+            tint = TINTS[who.look % TINTS.length];
+            this.left = Math.min(1, left);
             invalidate();
         }
 
         @Override protected void onDraw(Canvas g) {
-            int w = getWidth(), h = getHeight();
-            if (picture != null) {
-                int foot = Math.round(picture.getHeight() * SEEN / BOX_H);
-                float k = Math.min(w / (float) picture.getWidth(), h / (float) foot), pw = picture.getWidth() * k, ph = foot * k;
-                from.set(0, 0, picture.getWidth(), foot);
-                to.set((w - pw) / 2, h - ph, (w + pw) / 2, h);   // it stands on the box's foot
-                p.setColor(0xFF000000);
-                g.drawBitmap(picture, from, to, p);
-                return;
+            float x = getWidth() / 2f, y = getHeight() / 2f, r = Math.min(x, y);
+            if (left >= 0) {
+                float wide = r * 0.11f;
+                band.set(x - r + wide / 2, y - r + wide / 2, x + r - wide / 2, y + r - wide / 2);
+                p.setStyle(Paint.Style.STROKE);
+                p.setStrokeWidth(wide);
+                p.setStrokeCap(Paint.Cap.ROUND);
+                p.setColor(0x33FFFDF6);
+                g.drawOval(band, p);
+                p.setColor(0xFFFFFDF6);
+                if (left > 0) g.drawArc(band, -90, 360 * left, false, p);
+                p.setStyle(Paint.Style.FILL);
+                r -= wide * 1.7f;
             }
-            if (waits) return;
-            float r = Math.min(w, h) * 0.42f;
-            p.setColor(0xFF2C5A66);
-            g.drawCircle(w / 2f, h / 2f, r, p);
+            p.setColor(tint);
+            g.drawCircle(x, y, r, p);
             p.setColor(0xFFFFFDF6);
             p.setTypeface(face);
             p.setTextAlign(Paint.Align.CENTER);
             p.setTextSize(r * 0.95f);
-            g.drawText(letter, w / 2f, h / 2f - (p.descent() + p.ascent()) / 2, p);
+            g.drawText(letter, x, y - (p.descent() + p.ascent()) / 2, p);
         }
     }
 }

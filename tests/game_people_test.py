@@ -43,6 +43,16 @@ games = re.findall(r'new Game\("([\w-]+)", "[^"]+", "[^"]+", "(\w+)"', reg)
 check("every game of the registry has its scene, its card, its sign and its colours, and only characters of the list sit in it",
       all(g in places["games"] and places["games"][g]["card"] and places["games"][g]["sign"] and places["games"][g]["big"] and all(p[0] in ids for p in places["games"][g]["people"]) for g, _ in games),
       [g for g, _ in games if g not in places["games"]])
+def reach(steps):   # the ends of a drawing's points, with half its lines' width: its curves stay inside them here
+    xs, ys = [], []
+    for st in steps:
+        n = [float(v) for v in re.findall(r"-?\d+\.?\d*", st["d"])]; pad = st.get("w", 0) / 2 if "s" in st else 0   # make_art.mjs writes M, L, C and Q with absolute points only
+        xs += [v - pad for v in n[::2]] + [v + pad for v in n[::2]]; ys += [v - pad for v in n[1::2]] + [v + pad for v in n[1::2]]
+    return min(xs), max(xs), min(ys), max(ys)
+out = {g: reach(p["sign"]) for g, p in places["games"].items()}
+check("R-1170 the simple look's row: every game's sign lies whole in its picture on the tile (240 x 170 with 20 and 8 before it: GameArt.sign)",
+      "else c.translate(20, 8);" in art and all(set(re.findall("[A-Za-z]", st["d"])) <= set("MLCQZ") for p in places["games"].values() for st in p["sign"]) and all(a >= -20 and b <= 220 and c >= -8 and d <= 162 for a, b, c, d in out.values()),
+      {g: v for g, v in out.items() if v[0] < -20 or v[1] > 220 or v[2] < -8 or v[3] > 162})
 def const(text, act):
     m = re.fullmatch(r"\d+", text.strip())
     if m: return int(text)

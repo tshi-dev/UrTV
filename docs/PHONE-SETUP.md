@@ -49,7 +49,7 @@ Path 1 needs no other device at all, so it is also the answer for an iPad that c
 | safe list | inside the remote's trial, after its first squares (`HomeTrial`, `ClearGuard`: a timer in the TV's own shell turns them on again unless the trial passes). `tcl-safe.txt` (telemetry, ads, promos): only what is installed and on, never `keep.txt` or Android's core (`core.txt`); written to the ledger `disabled-by-us.txt` before the commands |
 | community | with the safe list, inside the trial; on a firmware we have not tested only what UAD-ng itself rates «Recommended». The CleanYourTV list for exactly this model, with `optimize/community.sh`'s filters and UAD-ng's «Unsafe» rating. **Offline: nothing of it is applied** («تُرك») |
 | tweaks | `optimize/tweaks.sh` with its journal: animations at half length, the Play Store kept from the background (its standby bucket on Android 11+ only); caches trimmed only when storage is low |
-| screensaver | downloaded from `apk-latest`, installed only when its signer is this app's own (a fresh install) or the installed one's (an update), streamed to `cmd package install -S` (no file on the TV); then set if WebView is 80 or newer |
+| screensaver | downloaded from `apk-latest`, installed only when its signer is this app's own (a fresh install) or the installed one's (an update), streamed to `cmd package install -S` (no file on the TV); then set if WebView is 58 or newer |
 | extras | TV Bro and SmartTube from their own GitHub releases (the TV's processor's build), unless unticked; one that fails never holds the setup up |
 | auto-start | on a TCL: AUTO_START / APP_AUTO_START and ASSOC_START allowed for both apps, then `appops write-settings` (`optimize/autostart.sh`); after the screensaver is installed, so it covers it too |
 | home | Home becomes the home app, with `install.sh`'s guards (below) |
@@ -157,7 +157,3 @@ optimize/run.sh
 - **Not tested:** a real iSH (no registry or device here): the `apk add` names above come from Alpine's package index and were not run on iSH; `py3-cryptography` has to exist for 32-bit x86 in the Alpine
   that iSH uses (if `apk` cannot find it, `optimize/setup.sh` stops with a clear line, and the answer is path 1); `android-tools` (the `adb` program, needed only for Wireless-debugging pairing) may be missing for iSH.
 - **If something does not work on iSH, use path 1:** it needs no other device at all, and the TV does the work itself.
-
-### The TV test this path still needs
-
-See the work branch's report (work/phone-setup): a from-scratch run on a TCL after `optimize/reset.sh`, with only `urtv-home.apk` installed.

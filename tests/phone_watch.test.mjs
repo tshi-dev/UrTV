@@ -48,7 +48,7 @@ const fits = S => S.p.evaluate(() => document.documentElement.scrollWidth <= inn
 
 for (const en of [false, true]) {
   const l = en ? 'en' : 'ar', S = await boot({ en }), { p } = S;
-  check(`${l}: no time runs: how long, and nothing to stop`, await text(S, 't3') === (en ? 'How long do you watch?' : 'كم تتفرّجون؟') && !(await p.isVisible('#run')) && (await p.$$('#start button')).length === 4);
+  check(`${l}: no time runs: how long, and nothing to stop`, await text(S, 't3') === (en ? 'How long do we watch?' : 'كم نتفرّج؟') && !(await p.isVisible('#run')) && (await p.$$('#start button')).length === 4);
   check(`${l}: no family PIN: the children's switch is not there, and it says where to make one`, !(await p.isVisible('#kids')) && await p.isVisible('#noPin'));
   check(`${l}: it says the TV turns off by itself`, (await text(S, 't2')).includes(en ? 'the TV turns off by itself' : 'ينطفي التلفزيون وحده'));
   check(`${l}: nothing runs off the page, every button is at least 44 px`, await fits(S));
@@ -113,6 +113,12 @@ for (const en of [false, true]) {
   const N = await boot({ session: false });
   check('a phone the TV does not know sees no buttons, only the way to the phone page', !(await N.p.isVisible('#app')) && await N.p.getAttribute('#t10', 'href') === '/');
   await N.ctx.close();
+  // R-851: a phone in its light mode with our page in its dark one: the field's own clock mark is the page's kind, not black on black; and three lengths leave no empty half
+  const L = await boot({ tv: { left: 7200, ends: '9:15 م' } }), kind = p => p.evaluate(() => getComputedStyle(document.getElementById('at')).colorScheme);
+  check('the field of the hour is dark on the dark page, whatever the phone is', await kind(L.p) === 'dark', await kind(L.p));
+  check('and light on the light page', await L.p.evaluate(() => { const r = document.documentElement; r.setAttribute('data-theme', 'light'); const k = getComputedStyle(document.getElementById('at')).colorScheme; r.removeAttribute('data-theme'); return k; }) === 'light');
+  check('the third length fills its line', await L.p.evaluate(() => { const g = document.getElementById('more'), b = [...g.children]; return b.length === 3 && Math.abs(b[2].getBoundingClientRect().width - g.getBoundingClientRect().width) < 1; }));
+  await L.ctx.close();
   const T = await boot({ w: 320, scheme: 'light', tv: { pin: '4821' } });
   check('a narrow, light phone: nothing runs off the page', await fits(T));
   await shot(T, 'phone-watch-ar-light-320');

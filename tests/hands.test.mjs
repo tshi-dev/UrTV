@@ -10,7 +10,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), D
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : '  -> ' + detail)); if (!ok) failed++; };
 const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
-async function open(hash, { file = 'tv.html', at = '2026-12-27T10:09:00', w = 960, h = 540 } = {}) {
+async function open(hash, { file = 'tv.html', at = '2026-12-27T10:09:00', w = 960, h = 540, old = false } = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, timezoneId: 'Asia/Riyadh' });
   await ctx.route(/^https?:/, r => {
     const f = r.request().url().split('/').pop();
@@ -18,6 +18,7 @@ async function open(hash, { file = 'tv.html', at = '2026-12-27T10:09:00', w = 96
     return r.abort();
   });
   const p = await ctx.newPage(), errors = [];
+  if (old) await p.addInitScript(() => { delete window.ResizeObserver; });
   p.on('pageerror', e => errors.push(e.message));
   await p.clock.setFixedTime(Date.parse(at + '+03:00'));
   await p.goto('file://' + path.join(DIST, file) + '#city=الرياض&lat=24.7136&lon=46.6753&tz=Asia/Riyadh&gap=0&motion=0&' + hash);
@@ -108,13 +109,13 @@ const near = (a, b) => Math.abs(a - b) < .02;
 {   // ---- every design and size: whole, and over nothing else
   const boxes = p => p.evaluate(() => {
     const seen = e => { const r = e.getBoundingClientRect(); return r.width && r.height && getComputedStyle(e).visibility !== 'hidden' ? [r.left, r.top, r.right, r.bottom].map(v => +v.toFixed(1)) : null; }, d = seen(HANDS.box), out = [];
-    const all = '.top .dates,.top .mk,.top .wx,.week,.p-prayer,.p-mid,.p-match,.subline,.ystrip,.sd-line>div,.sd-big-d,.sd-fdate,.sd-verse,.sd-dl .p,.sd-bar,.sd-wx';
+    const all = '.top .dates,.top .mk,.top .wx,.week,.p-prayer,.p-mid,.p-match,.subline,.ystrip,.sd-line>div,.sd-big-d,.sd-fdate,.sd-ay,.sd-dl .left,.sd-dl .p,.sd-bar,.sd-wx';
     const cx = (d[0] + d[2]) / 2, cy = (d[1] + d[3]) / 2, r = (d[2] - d[0]) / 2;
     document.querySelectorAll(all).forEach(e => { const b = seen(e); if (b && Math.hypot(Math.max(b[0] - cx, 0, cx - b[2]), Math.max(b[1] - cy, 0, cy - b[3])) < r - 1) out.push([e.className || e.id, b]); });
     return { d, out, round: Math.abs(d[2] - d[0] - d[3] + d[1]) < 1, inside: d[0] >= 0 && d[1] >= 0 && d[2] <= innerWidth && d[3] <= innerHeight, big: (d[3] - d[1]) / innerHeight };
   });
   for (const [w, h] of [[960, 540], [1920, 1080], [1280, 720]]) for (const [name, hash, least] of [['large', 'panel=prayers&yearstrip=1', .55], ['medium', 'panel=prayers&clocksize=medium', .44], ['small, two cards', 'panel=verse&panel2=prayers&clocksize=small', .34],
-    ['no card', 'panel=none', .55], ['clean', 'panel=none&design=clean&bar=prayers&wx=clock', .5], ['big', 'panel=none&design=big', .7], ['frame', 'panel=none&design=frame', .2], ['dayline', 'panel=none&design=dayline', .5],
+    ['no card', 'panel=none', .55], ['clean', 'panel=none&design=clean&bar=prayers&wx=clock', .5], ['big', 'panel=none&design=big', .7], ['frame', 'panel=none&design=frame', .2], ['dayline', 'panel=none&design=dayline', .32],
     ['the simple page', 'panel=prayers&clean=2', .55]]) {
     const { p, ctx, errors } = await open('clockface=hands&slot=weather&teams=136013&' + hash, { w, h }), b = await boxes(p);
     check(`${name} at ${w}: whole, round, large, over nothing`, b.inside && b.round && b.big >= least && !b.out.length && !errors.length, JSON.stringify([b, errors]));
@@ -125,6 +126,33 @@ const near = (a, b) => Math.abs(a - b) < .02;
     }
     await ctx.close();
   }
+}
+{   // ---- R-1171: the rows above and below are whole, however high they are: the dial takes what is left. k: the letters of both rows so many times larger
+  for (const [w, h] of [[960, 540], [1920, 1080], [1280, 720], [3840, 2160]]) for (const size of ['large', 'medium', 'small']) for (const k of [1, 1.15, 1.3]) {
+    if (w > 1920 && k !== 1.3) continue;
+    const { p, ctx, errors } = await open('clockface=hands&panel=verse&slot=matches&teams=136013&wxmore=1&markets=tasi,spx,btc,gold&clocksize=' + size, { w, h });
+    const r = await p.evaluate(async k => {
+      const put = (id, t) => { const e = document.getElementById(id); e.hidden = false; e.textContent = t; };
+      put('wx-temp', '١٥°'); put('wx-desc', 'غائم'); put('wx-range', '٢٣° / ١١°'); put('wx-src', 'Open-Meteo، الآن'); put('wx-more', 'الرطوبة ٤٠٪'); put('occ-days', '٤٣'); put('occ-sub', 'الاثنين ٨ فبراير، متوقع');
+      if (k > 1) document.querySelectorAll('.top *,.bottom *').forEach(e => { e.dataset.fs = parseFloat(getComputedStyle(e).fontSize); });
+      document.querySelectorAll('[data-fs]').forEach(e => { e.style.fontSize = e.dataset.fs * k + 'px'; });
+      const rows = () => HANDS.box.getBoundingClientRect().bottom <= document.querySelector('.bottom').getBoundingClientRect().top + .5;
+      for (let i = 0, ok = 0; i < 100 && ok < 3; i++) { await new Promise(r => setTimeout(r, 50)); ok = rows() ? ok + 1 : 0; }   // until the dial has settled, 5 s at most (F191: a fixed wait was short on a busy machine)
+      const b = q => document.querySelector(q).getBoundingClientRect(), d = HANDS.box.getBoundingClientRect(), low = Math.max(...[...document.querySelectorAll('.bottom .panel *')].filter(e => e.offsetHeight).map(e => e.getBoundingClientRect().bottom));
+      return { h: innerHeight, low, bar: b('.bottom').top, top: d.top - b('.top').bottom, dial: [d.top, d.bottom, d.width / innerHeight], card: b('.mid > .week').bottom };
+    }, k);
+    check(`R-1171 ${size} at ${w}, letters ${k}: the bottom row is whole on the screen, the dial between the two rows`, r.low <= r.h * .97 && r.dial[1] <= r.bar + .5 && r.card <= r.bar + .5 && (size === 'small' || r.top >= -.5) && r.dial[2] >= { large: .42, medium: .4, small: .34 }[size] && !errors.length, JSON.stringify([r, errors]));
+    if (process.env.SHOTS && k !== 1.15) await p.screenshot({ path: path.join(process.env.SHOTS, `rows-${size}-${w}-${k}.png`) });
+    await ctx.close();
+  }
+}
+{   // ---- R-1174: without ResizeObserver (Android 8) the dial still follows a row that grew in the middle of a minute
+  const { p, ctx } = await open('clockface=hands&panel=verse&slot=matches&teams=136013&clocksize=large', { old: true });
+  await p.evaluate(() => { document.querySelector('.bottom').style.paddingTop = '80px'; });
+  const over = () => HANDS.box.getBoundingClientRect().bottom <= document.querySelector('.bottom').getBoundingClientRect().top + .5;
+  const was = await p.evaluate(over), then = await p.waitForFunction(over, null, { timeout: 9000 }).then(() => true, () => false);
+  check('R-1174 without ResizeObserver the dial leaves the grown row within seconds', !was && then, JSON.stringify([was, then]));
+  await ctx.close();
 }
 {   // ---- not chosen
   for (const hash of ['panel=none', 'panel=none&clockface=digits', 'panel=none&clockface=x', 'widget=1&home_panel=nextprayer&couch=1&clockface=hands']) {

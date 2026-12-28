@@ -33,7 +33,8 @@ One constant each. `false` takes the ad out of every place, its page too:
 
 ## The remote
 
-The first focus is what it was before: a game, a reciter, a setting. An arrow up reaches the ad, an arrow down gives the focus back, the arrows that lead nowhere stay on it.
+The games page and the settings open on their ad (the owner, 27 Dec 2026), once for each opening and only when no key was pressed yet; the settings opened at one place
+of theirs (a card, a search) stay there, and a return from a game stays on that game. «تلاوة» opens on its reciter. An arrow up reaches the ad, an arrow down gives the focus back, the arrows that lead nowhere stay on it.
 On a page the X has the focus; it and Back close the page, and the ad behind it has the focus again.
 **No ad's view names a next focus** (`nextFocusUpId` and the rest), itself least of all: that froze Android 8.0 (`FocusLoop`). In the 4.3.2 and the «tvOS» settings the top buttons lead up to `R.id.ad_line` instead,
 and no button there names itself: at an edge the way is empty and the key ends (`TvosHub.ends`).

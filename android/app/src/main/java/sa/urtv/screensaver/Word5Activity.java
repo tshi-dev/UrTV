@@ -33,12 +33,13 @@ public class Word5Activity extends GameActivity {
     private Word5Game game;
     private Word5Words.Answer answer;
     private final Word5Keys keys = new Word5Keys();
-    private String message = "";
+    private String message = "";   // with phones in both languages: they show it too
     private boolean shake;
     private int sel; private String more;
     private View[] faces = new View[0];
 
     @Override protected String id() { return "word5"; }
+    @Override protected String[] effects() { return new String[] {GameSounds.FLIP}; }
     @Override protected boolean inPlay() { return screen == Screen.PLAY; }
 
     @Override protected void onCreate(Bundle b) {
@@ -66,11 +67,13 @@ public class Word5Activity extends GameActivity {
         for (int i = 0; i < game.row(); i++) { rows.append(i > 0 ? "," : "").append('[').append(GamePhoneRoom.esc(game.guessShown(i))).append(",\""); for (int c : game.colours(i)) rows.append(c); rows.append("\"]"); }
         return "{\"l\":" + GamePhoneRoom.esc(game.typingShown()) + ",\"k\":\"" + k + "\",\"r\":[" + rows + "],\"m\":" + GamePhoneRoom.esc(message) + "}";
     }
+    /** a word that is on the TV and, with phones, on them too */
+    private String both(S.Say w) { return onPhones() ? S.both(w) : w.say(); }
     private String tryLine() { return S.t("المحاولة %s من %s", num(Math.min(game.row() + 1, game.tries)), num(game.tries)); }
     /** a new row: a new card, so a tap that was meant for the row before counts for nothing */
     private void sendCards() {
         if (!onPhones() || game == null || game.over()) return;
-        String x = board(); for (int i = 0; i < phones.room.count(); i++) phones.room.card(i, GamePhoneRoom.KEYS, "", tryLine(), "", null, TAPS, -1, x);
+        String x = board(); for (int i = 0; i < phones.room.count(); i++) phones.room.card(i, GamePhoneRoom.KEYS, "", S.both(() -> tryLine()), "", null, TAPS, -1, x);
     }
     /** a letter came or went: the same card, its line written again */
     private void sendLine() {
@@ -106,7 +109,7 @@ public class Word5Activity extends GameActivity {
         GamePrefs.remember(this, id(), Collections.singletonList(answer.word));
         game = new Word5Game(words, answer.word, Word5Game.TRIES[chips.picked("tries")]);
         keys.set(0); message = ""; shake = false;
-        maybe = ""; more = null; screen = Screen.PLAY;
+        maybe = ""; more = null; screen = Screen.PLAY; effect(GameSounds.FLIP, .5f, 0);
         sendCards();
         redraw();
     }
@@ -146,20 +149,20 @@ public class Word5Activity extends GameActivity {
     }
     private void enterGuess() {
         if (game.typing().length() == Word5Text.LENGTH && !words.accepts(game.typing()) && !game.typing().equals(maybe)) {   // not in the list (a typo like «ابتثج»): said once, nothing is lost; the same word entered again is taken
-            maybe = game.typing(); maybeAt = System.currentTimeMillis(); message = S.t("مو في قائمة الكلمات، إدخال مرة ثانية إذا أنت متأكد"); shake = true; play(QuizSound.LOW); sendLine(); redraw(); return;
+            maybe = game.typing(); maybeAt = System.currentTimeMillis(); message = both(() -> S.t("مو في قائمة الكلمات، إدخال مرة ثانية إذا أنت متأكد")); shake = true; play(QuizSound.LOW); sendLine(); redraw(); return;
         }
         maybe = "";
         Word5Game.Entered e = game.enter();
-        if (e == Word5Game.Entered.SHORT) { message = S.t("الكلمة خمسة حروف"); play(QuizSound.LOW); refreshLine(); sendLine(); return; }
-        if (e == Word5Game.Entered.UNKNOWN) { message = S.t("ما نعرف هذي الكلمة"); shake = true; keys.set(Word5Keys.DELETE); play(QuizSound.LOW); sendLine(); }
-        else if (e == Word5Game.Entered.NEXT) { message = ""; keys.set(0); play(QuizSound.CHIME); sendCards(); }
+        if (e == Word5Game.Entered.SHORT) { message = both(() -> S.t("الكلمة خمسة حروف")); play(QuizSound.LOW); refreshLine(); sendLine(); return; }
+        if (e == Word5Game.Entered.UNKNOWN) { message = both(() -> S.t("ما نعرف هذي الكلمة")); shake = true; keys.set(Word5Keys.DELETE); play(QuizSound.LOW); sendLine(); }
+        else if (e == Word5Game.Entered.NEXT) { message = ""; keys.set(0); effect(GameSounds.FLIP, .5f, 0); sendCards(); }
         else { play(e == Word5Game.Entered.WON ? QuizSound.FANFARE : QuizSound.LOW); ended(); }
         redraw();
     }
     /** the word is found, the rows are used up or the round was ended: the same end. Someone alone (the remote, or one phone) has their best result kept: the fewest tries. */
     private void ended() {
         screen = Screen.END; sel = 0; more = null;
-        if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون"));
+        if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون"));
         if (onPhones() && phones.room.active() > 1) return;
         String kind = "tries." + game.tries + (chips.picked("kids") == 1 ? ".kids" : ""); int old = GamePrefs.best(this, id() + "." + kind);
         more = bestLine(kind, game.won() ? 100 - game.row() : 0, S.t("%s من %s", num(100 - old), num(game.tries)));
@@ -264,7 +267,7 @@ public class Word5Activity extends GameActivity {
 
     private void refreshLine() {
         if (lineView == null) return;
-        boolean say = !message.isEmpty(); String t = say ? message : tryLine();
+        boolean say = !message.isEmpty(); String t = say ? S.here(message) : tryLine();
         lineView.setText(t); lineView.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, fitLine(t, 48, keyW - 60) * scale);
         lineView.setTextColor(say ? GameLook.WORD : GameLook.WHITE); lineView.setBackground(say ? round(GameLook.LAMP, 22) : null); lineView.setPadding(px(say ? 26 : 0), 0, px(say ? 26 : 0), px(8));
     }

@@ -19,11 +19,20 @@ public final class Json {
     private final String s;
     private int i;
 
+    private int digitsLimit = 9;
     private Json(String s) { this.s = s; }
 
     /** Map (LinkedHashMap), List, String, Long, Boolean or null. */
     public static Object parse(String text) throws Bad {
+        return parse(text, 9);
+    }
+
+    /** Linked envelopes carry epoch milliseconds. Leave the existing phone API at nine digits. */
+    public static Object parseEnvelope(String text) throws Bad { return parse(text, 13); }
+
+    private static Object parse(String text, int digits) throws Bad {
         Json p = new Json(text);
+        p.digitsLimit = digits;
         p.ws();
         Object v = p.value(0);
         p.ws();
@@ -104,7 +113,7 @@ public final class Json {
         int digits = i;
         while (i < s.length() && s.charAt(i) >= '0' && s.charAt(i) <= '9') i++;
         int n = i - digits;
-        if (n == 0 || n > 9 || (n > 1 && s.charAt(digits) == '0')) throw new Bad("number");
+        if (n == 0 || n > digitsLimit || (n > 1 && s.charAt(digits) == '0')) throw new Bad("number");
         if (i < s.length() && (s.charAt(i) == '.' || s.charAt(i) == 'e' || s.charAt(i) == 'E')) throw new Bad("number");
         return Long.valueOf(s.substring(start, i));
     }

@@ -118,22 +118,22 @@ check("no page of ours follows the phone's own dark mode (the phone pages, the p
 
 # ---- the design review (docs/design/REVIEW-44.md on work/design-review): B2 and B3
 tpl = text(ROOT / "src/template.html")
-check("B2: a league table row's focus has a 6 px bar in the focus green at its start edge (the fill alone was 1.22:1 in light), still no outline or border",
-      ".mpt li.f::before{content:'';position:absolute;top:0;bottom:0;right:0;width:calc(var(--u)*6);background:var(--fring)}" in tpl
-      and "html[dir=ltr] .mpt li.f::before{right:auto;left:0}" in tpl)
+check("B2: a focused row of the league's table is a solid block of the other look's ground with its ink (R-952), no bar, outline or border",
+      "html.mpage .f{background:var(--sol)!important;color:var(--fi)!important}" in tpl and "--sol:#EEF0F2" in tpl and "--sol:#14161A" in tpl and ".mpt li.f" not in tpl)
 start, allapps, icons = text(SAVER / "StartActivity.java"), text(HOME / "AllAppsActivity.java"), text(HOME / "IconEditorActivity.java")
 settings = text(SAVER / "SettingsActivity.java")
-check("B3: «ابدأ بـ», «كل التطبيقات», the icon editor and «تركيبات مقترحة» take the look's panel, line and focus, not white on a light page",
+check("B3: «ابدأ بـ», «كل التطبيقات», the icon editor and «تركيبات مقترحة» take the look's panel and focus, not white on a light page",
       "0x14FFFFFF" not in start and "0x26FFFFFF" not in start and "bg.setColor(look.panel);" in start
-      and "0xE6FFFFFF" not in allapps and "on.setStroke(Math.max(2, dp(2)), look.focus);" in allapps
+      and "0xE6FFFFFF" not in allapps and allapps.count("on.setColor(look.focus);") == 2 and allapps.count("setTextColor(ink(") == 2
       and not re.search(r"0x(24|26|40|4D|E6)FFFFFF", icons) and "0xF2161210" not in settings)
 
 # ---- rc7 (the tester's rc5 round): a page in the soft dark is the slate, not the photo's tint; the games follow «الإضاءة» until the person chose
 gsl, gsa = text(HOME / "GlassSource.java"), text(SAVER / "GlassSource.java")
 cs, ts = text(SAVER / "CouchStyle.java"), text(SAVER / "TvosStyle.java")
-check("a page in the soft dark takes at least a 0.92 veil over the photo (the slate shows, 14,17,18 was the photo), in both apps",
-      "l.base == 0xFF1E2126 ? Math.max(s, 0.92f) : s" in gsl and "GlassPaint.page(a, known, l, pageScrim(a, l))" in gsl
-      and "l.base == SLATE ? Math.max(s, SLATE_VEIL) : s" in gsa and "SLATE_VEIL = 0.92f" in gsa)
+check("a page in the soft dark takes at least three quarters of the slate over the photo (14,17,18 was the photo; page_ground_test measures the rest), in both apps",
+      "l.base == 0xFF1E2126 ? Math.max(s, SeenVeil.least(l, b[0], b[1])) : s" in gsl and gsl.count("paint(a, root, l, pageScrim(a, l), false);") == 2
+      and "l.base == SLATE ? Math.max(s, bounded ? SeenVeil.least(l, hi, lo) : SeenVeil.MOST) : s" in gsa
+      and all("LEAST = 0.75f, MOST = 0.92f;" in text(d / "SeenVeil.java") for d in (HOME, SAVER)))
 check("the settings' couch and tvOS veils are the slate (#1E2126), not black",
       "VEIL = 0xE61E2126, VEIL_LITE = 0xFF1E2126" in cs and "VEIL" not in ts and "if (cs == null && ts == null || root == null) return 0;" in text(SAVER / "SettingsActivity.java"))   # LAYOUT.md §11: «tvOS» has «كنبة»'s veil, not one of its own
 check("settings in light (the owner, 1 Dec): the couch style swaps to THEME.md's light tokens (page #ECEDEF, words #14161A, rows white 62 %, focus an ink fill with white words) and the tvOS style takes the glass look's light side",
@@ -147,6 +147,6 @@ check("the games follow «الإضاءة» (rc8): light = THEME.md's light page 
       and "static boolean chose(Context c)" in gp and "GlassSource.light(c) ? NIGHT_OFF : NIGHT_ON" in gp)
 
 pf = text(SAVER / "Prefs.java")
-check("a change of «الإضاءة» is told to the home at once, whatever «تبديل الشكل بلا وميض» says (rc8: the screens stayed dark until a force-stop)",
+check("a change of «الإضاءة» is told to the home at once, whatever «تبديل الشكل بدون وميض» says (rc8: the screens stayed dark until a force-stop)",
       "if (ctx == null || (!uiSmooth() && !appearanceMoved())) return;" in pf and 'sp.getString("appearanceTold", "dark")' in pf and "private boolean appearanceMoved()" in pf)
 sys.exit(1 if failed else 0)

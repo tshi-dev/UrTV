@@ -35,7 +35,7 @@ final class GameTurns {
         c.add("who", S.t("نوع اللعب"), new String[] {S.t("لحالي"), S.t("فرق"), S.t("أفراد")}, 1).add("sides", S.t("العدد"), n, 0);
     }
     /** at most four teams */
-    static void offers(GameChips c) { for (int i = 0; i < SIDES.length; i++) c.setOff("sides", i, c.picked("who") == 1 && SIDES[i] > 4); }
+    static void offers(GameChips c) { int last = SIDES.length - 1; if (c.picked("who") == 1) while (SIDES[last] > 4) last--; c.offer("sides", 0, last); }
     static String namesKind(GameChips c) { int w = c == null ? 0 : c.picked("who"); return w == 1 ? "teams" : w == 2 ? "players" : null; }
     static int sides(GameChips c) { return c.picked("who") == 0 ? 1 : SIDES[c.picked("sides")]; }
     /** how many questions to pick for `count` of them, the ones of a draw too */
@@ -46,11 +46,17 @@ final class GameTurns {
         this.a = a; this.look = look; this.over = over; int n = sides(c); asTeams = c.picked("who") == 1;
         g = new QuizTeams(n, count, qs, timeMs, System::currentTimeMillis); score = new GameScore(g.n);
         names = n == 1 ? new String[] {S.t("أنت")} : asTeams ? a.teamNames(n) : a.playerNames(n);
-        int each = !asTeams ? 1 : n == 2 ? 3 : 2; who = new int[n][each]; for (int i = 0; i < n; i++) for (int k = 0; k < each; k++) who[i][k] = GamePeople.seat(i * each + k);
+        who = GamePeople.cast(n == 1 ? null : a.chosenFaces(asTeams ? "teams" : "players"), n, !asTeams ? 1 : n == 2 ? 3 : 2);
     }
+    /** a round that comes over from the phones: its people and points (QuizTeams' second constructor) */
+    GameTurns(GameActivity a, String[] names, int[][] who, boolean asTeams, QuizTeams g, Look look, Runnable over) {
+        this.a = a; this.names = names; this.who = who; this.asTeams = asTeams; this.g = g; this.look = look; this.over = over; score = new GameScore(g.n, g.n); mixed = true;
+    }
+    /** a part of it was played on the phones: it is no best result of this way of playing */
+    private boolean mixed;
     /** nothing to ask */
     boolean empty() { return g.phase == QuizTeams.Phase.END; }
-    int asked() { int k = 0; for (int v : g.asked) k += v; return k; }
+    int asked() { return g.seen(); }
 
     void tick() {   // the time is a guide: one soft tone, nothing is lost
         if (g.phase != QuizTeams.Phase.ASK || bar == null) return;
@@ -68,7 +74,8 @@ final class GameTurns {
         if (to != sel) { sel = to; marked = -1; a.redraw(); return; }
         if (!ok) return;
         if (marked != sel) { marked = sel; a.redraw(); return; }   // OK marks, OK again on the same one is final: nothing opens over the question, and a slip of the thumb costs nothing
-        if (g.answer(sel)) { if (g.right) a.play(QuizSound.CHIME); a.redraw(); }
+        int by = g.side(); QuizRoom.Q q = g.current();
+        if (g.answer(sel)) { if (!asTeams) a.homeAnswer(names[by], q.about.isEmpty() ? "g:" + a.countId() : "c:" + q.about, g.right); if (g.right) a.play(QuizSound.CHIME); a.redraw(); }
     }
 
     // ---- the screens
@@ -95,7 +102,7 @@ final class GameTurns {
     }
     private void answer() {
         QuizRoom.Q q = g.current(); int s = g.side(), next = g.nextSide(); boolean one = g.n == 1; String note = look.note(q);
-        String line = !g.right ? S.t("غلط، شوفوا الجواب الصح") : one ? S.t("صح، نقطة لك") : asTeams ? S.t("صح، نقطة لفريق %s", bare(s)) : S.t("صح، نقطة لـ %s", names[s]);
+        String line = !g.right ? S.t("غلط، شوفوا الجواب الصح") : g.worth > 1 ? S.t("صح! +%s", a.num(g.worth)) : one ? S.t("صح، نقطة لك") : asTeams ? S.t("صح، نقطة لفريق %s", bare(s)) : S.t("صح، نقطة لـ %s", names[s]);
         float[] m = frame(line, g.right ? GamePeople.WON : GamePeople.LOST, 272); float x = m[0], w = m[1];
         TextView f = a.card(look.answer(a, q), 110, GameLook.GOLD, w, 236, 2); a.root.addView(f, a.at(w, 236, x, 500)); a.scene.pop(f);
         String under = note != null ? note : g.right ? null : one ? S.t("جوابك: %s", q.opt(g.picked, a.en)) : S.t("جوابكم: %s", q.opt(g.picked, a.en));
@@ -107,11 +114,11 @@ final class GameTurns {
     /** the round is done: alone, every question answered, it is a result to keep (`variant`: the level) */
     void result(String variant) {
         String k = "one." + g.each + "." + variant;
-        more = g.n == 1 && g.asked[0] == g.each && g.picked >= 0 ? a.bestLine(k, g.points[0], S.t("%s من %s", a.num(GamePrefs.best(a, a.id() + "." + k)), a.num(g.each))) : null;
+        more = !mixed && g.n == 1 && g.asked[0] == g.each && g.picked >= 0 ? a.bestLine(k, g.points[0], S.t("%s من %s", a.num(GamePrefs.best(a, a.id() + "." + k)), a.num(g.each))) : null;
     }
     void end(int btn) {
         a.gameGround(); int n = g.n; System.arraycopy(g.points, 0, score.points, 0, n); int[] order = score.ranked(), rank = new int[n], w = new int[n]; for (int i = 0; i < n; i++) { rank[i] = score.rank(i); w[i] = who[i][0]; }
-        String sub = n == 1 ? S.t("%s من %s", a.num(g.points[0]), a.num(g.asked[0])) : score.nobody() ? S.t("ما فاز أحد هالمرة") : score.tie() ? S.t("تعادل في المركز الأول") : asTeams ? S.t("الفوز لفريق %s", bare(order[0])) : S.t("الفوز لـ %s", names[order[0]]);
+        String sub = n == 1 && g.worth > 1 ? null : n == 1 ? S.t("%s من %s", a.num(g.points[0]), a.num(g.asked[0])) : score.nobody() ? S.t("ما فاز أحد هالمرة") : score.tie() ? S.t("تعادل في المركز الأول") : asTeams ? S.t("الفوز لفريق %s", bare(order[0])) : S.t("الفوز لـ %s", names[order[0]]);
         a.stage(S.t("خلصت اللعبة"), sub, more, labels(), a.pointLines(score), w, rank, order, !score.nobody(), btn);
         a.hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"));
     }

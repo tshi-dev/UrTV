@@ -18,14 +18,52 @@ final class CityKeep {
     static final String[] KEYS = {"cityName", "cityLat", "cityLon", "cityTz", "cityCountry"};
 
     /** the city just chosen, kept too (values in KEYS' order); false when the file could not be written */
-    static boolean save(Context c, String... values) {
+    static synchronized boolean save(Context c, String... values) {
         SharedPreferences.Editor e = c.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit();
         for (int i = 0; i < KEYS.length; i++) e.putString(KEYS[i], i < values.length && values[i] != null ? values[i] : "");
         return e.commit();
     }
 
     /** a restored backup had no city chosen: no kept one either (SettingsCopy.applyBackup); false when the file could not be written */
-    static boolean forget(Context c) { return c.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().clear().commit(); }
+    static synchronized boolean forget(Context c) {
+        followed = true;   // a copy still on its way in this process would keep the city that is being forgotten
+        return c.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().clear().commit();
+    }
+
+    private static volatile boolean followed;
+
+    /**
+     * R-1029: a city chosen before 4.4 (4.3.8 updated over) or come from a backup had no kept copy, or an older one, until it was chosen again: every
+     * start of the app the kept copy is made what the settings say, once, off the caller's thread. Settings without a city change nothing.
+     */
+    static void followSoon(final Context c, final SharedPreferences settings) {
+        if (followed) return;
+        try { new Thread(() -> { try { follow(c, settings); } catch (RuntimeException ignored) { } }, "city-follow").start(); }
+        catch (RuntimeException ignored) { }
+    }
+
+    static synchronized void follow(Context c, SharedPreferences settings) {
+        if (followed) return;
+        followed = true;
+        if (!settings.contains("cityName")) return;
+        SharedPreferences k = c.getSharedPreferences(FILE, Context.MODE_PRIVATE);
+        boolean same = k.contains("cityName");
+        String[] now = new String[KEYS.length];
+        for (int i = 0; i < KEYS.length; i++) {
+            now[i] = settings.getString(KEYS[i], "");
+            same &= now[i].equals(k.getString(KEYS[i], ""));
+        }
+        if (!same) save(c, now);
+    }
+
+    /** many settings came at once (a restored backup, the home's copy): the kept copy is made what they say now, not at the next start; no city in them changes nothing */
+    static synchronized void again(Context c, SharedPreferences settings) {
+        followed = false;
+        follow(c, settings);
+    }
+
+    /** tests only: the next follow is a new process's */
+    static void newProcess() { followed = false; }
 
     /** the settings file has no city: the kept one is written back into it (now); true when it was */
     static boolean restore(Context c, SharedPreferences settings) {

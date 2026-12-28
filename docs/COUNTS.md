@@ -2,7 +2,7 @@
 
 So that we know which games people play, and what the two ads (docs/ADS.md) are worth, a TV adds up a few numbers and sends the sums once a day.
 
-**What is sent** (`CountRule.body`, one small `POST https://c.zadhm.com/c`), whole numbers only:
+**What is sent** (`CountRule.body`, one small `POST https://c.urtv.tv/c`), whole numbers only:
 
 | Name | What |
 |---|---|
@@ -20,10 +20,10 @@ TV, and it tries again after six hours at the earliest. If an answer is lost on 
 **The switch:** «إحصائية الاستخدام» in the settings, under «تحديث تلفزيوني», on by default. Off throws away what is on the TV, in both apps, and from then on
 nothing is added and nothing is sent.
 
-**The QR codes:** the codes on the two ads' pages lead to `https://c.zadhm.com/a/takka` and `/a/zadhm`, which add one to `ad.<name>.scan` and send the phone on to the website. With the switch off
+**The QR codes:** the codes on the two ads' pages lead to `https://c.urtv.tv/a/takka` and `/a/zadhm`, which add one to `ad.<name>.scan` and send the phone on to the website. With the switch off
 they lead to the website itself.
 
-**The service** is ours, on Cloudflare: one table of (day, name, sum). It has no address that reads the numbers; only the owner sees them, in their own account. It takes known names only, with a
+**The service** is ours, on Cloudflare: one table of (day, name, sum). No public address reads the numbers; only the owner sees them, on a page of their own that opens to nobody else. The betas of 4.4 knew it as `c.zadhm.com`, which stays the same service. It takes known names only, with a
 limit for each (what is over it is not counted), so a faked request stays small; the numbers are still what TVs say, not a proof.
 
 Zadhm's banner in «تلاوة» and its page are in the home app: it keeps two sums that only grow, and the screensaver app reads them with the ads' answer (`zadhm_shown`, `zadhm_open`). A new game is

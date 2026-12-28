@@ -89,6 +89,12 @@ public final class DominoGame {
         deal(); return true;
     }
 
+    /** the round in hand is dealt again (its tiles were seen, or may be): the same round, the points of the finished ones stay; false when none is being played */
+    public boolean redeal() {
+        if (phase != Phase.PLAY) return false;
+        round--; deal(); return true;
+    }
+
     private void deal() {
         List<Tile> all = Tile.set();
         aside = null;

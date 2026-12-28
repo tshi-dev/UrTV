@@ -62,6 +62,12 @@ for app, key, types in rows:
     if n > REMOVES_43.get((app, key), 0): removed.append(f"{app}:{key} ({n} removes, 4.3.6 had {REMOVES_43.get((app, key), 0)})")
 check("every key 4.3.6 wrote is still named in 4.4 (nothing renamed away)", not lost, lost)
 check("4.4 reads each with the type 4.3.6 wrote", not typed, typed)
+# R-1014: the row a full design's first visit wrote is taken away again, only when no card row was there before that visit (homePanelNever), so nothing 4.3.6 wrote can go: every such remove stands behind that question
+OURS_AGAIN = {("app", "homePanel"): 'sp.getBoolean("homePanelNever", false) && homePanels().isEmpty()) sp.edit().remove("homePanel")'}
+for (app, key), guarded in OURS_AGAIN.items():
+    n = len(re.findall(r'\.remove\(\s*"' + re.escape(key) + r'"\s*\)', src[app]))
+    if n and n == src[app].count(guarded) and 'if (before == null) sp.edit().putBoolean("homePanelNever", !sp.contains("homePanel")).apply();' in src[app]:
+        removed = [x for x in removed if not x.startswith(f"{app}:{key} ")]
 check("4.4 adds no remove of a key 4.3.6 wrote (an update must not drop a setting)", not removed, removed)
 un = (ROOT / "android/launcher/src/main/java/sa/urtv/home/UpdateNotice.java").read_text(encoding="utf-8")
 nw = un.split("private static int newest(Context c) {")[1].split("\n    }\n")[0] if "private static int newest(Context c) {" in un else ""

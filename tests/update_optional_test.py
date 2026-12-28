@@ -46,7 +46,7 @@ upd = text(PHONE / "PhoneUpdater.java")
 prepare = upd.split("private static void prepare")[1].split("private static boolean downloadAndVerify")[0]
 download = upd.split("private static boolean downloadAndVerify")[1].split("interface Job")[0]
 check("the check compares the lowest build of the packages that count (not the add-on whose file is absent)",
-      "UpdateRules.lowestInstalled(" in upd and "lowestInstalled(c, missingOptional(c, base))" in prepare and prepare.index("UpdateFlow.versionRead(") < prepare.index("missingOptional("))
+      "UpdateRules.lowestInstalled(" in upd and "gone = missingOptional(c, base);" in prepare and "lowestInstalled(c, gone)" in prepare and prepare.index("UpdateFlow.versionRead(") < prepare.index("missingOptional("))
 check("the download list drops an optional package whose file is missing, with a log note", "UpdateRules.wanted(" in download and 'Log.i(TAG, "skipped' in upd)
 check("missing is decided by a 404 of the probe (sizeOf), a network error stays a failure", "UpdateRules.MISSING" in upd and "UpdateRules.assetMissing(" in upd)
 check("the probe runs on the update thread (never the UI thread)", 'guarded("tv-update-check"' in upd)

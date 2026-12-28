@@ -83,6 +83,7 @@ check("board: 25 cells, every neighbour link goes both ways, 56 links in all (5 
         for (char l : HiveBank.AR.toCharArray()) if (l != 'ظ' && l != 'ث') for (int n = 0; n < 3; n++) items.append(line("q-" + (int) l + "-" + n, "" + l, n == 0 ? "A" : n == 1 ? "B" : "", n + 1, n == 0 ? 1 : 0));
         String hints = "ت\tتمساح\tتونس\nA\tAnt\n";
         HiveBank small = bank(items.toString(), hints);
+        for (char l : HiveBank.AR.toCharArray()) { small.kind("q-" + (int) l, "word"); small.word("word", l + "زيادة", "Extra"); }   // three answers and one word more of the kind: four choices
         check("bank: parses; a question is found under its Arabic letter and its English one; hints by letter",
             small != null && small.size() == 78 && small.of('ب').size() == 3 && small.of('A').size() == 26 && small.of('B').size() == 26 && small.of('C').isEmpty() && small.of('ظ').isEmpty()
             && small.hints('ت').length == 2 && small.hints('ث').length == 0);
@@ -132,6 +133,54 @@ check("board: 25 cells, every neighbour link goes both ways, 56 links in all (5 
             check("choices, played: 400 games, every question of every cell (" + played + ") and every choice shown starts with the cell's letter", asked && played > 1000);
         }
 
+        {   // the owner, 27 Dec 2026: every question has four choices of one first letter («ال» skipped); the WHOLE published bank with its index, and the words for the wrong choices
+            byte[] near = Files.readAllBytes(Paths.get(a[3])), whole = Files.readAllBytes(Paths.get(a[4])), full = Files.readAllBytes(Paths.get(a[5]));
+            for (byte[][] f : new byte[][][] {{quiz, index}, {whole, full}}) for (boolean english : new boolean[] {false, true}) {
+                HiveBank fb = sa.urtv.screensaver.GamesBoardData.hive(f[0], f[1], khanat, near); HiveGame.Settings fs = new HiveGame.Settings(); fs.english = english;
+                int played = 0, open = 0, wrong = 0, twice = 0; Set<String> odd = new java.util.TreeSet<>();
+                for (long seed = 0; seed < 600; seed++) {
+                    HiveGame pg = new HiveGame(fb, fs, HiveBoard.TEAM_SIDES, () -> now[0], new Random(seed));
+                    for (int c2 = 0; c2 < HiveBoard.CELLS; c2++) {
+                        if (!pg.pick(c2)) continue;
+                        HiveGame.Question q = pg.question();
+                        if (q.kind == HiveGame.Kind.BANK) {
+                            played++; Set<String> seen = new HashSet<>();
+                            if (q.choices() != 4) { open++; odd.add(q.item.id); }
+                            for (int i = 0; i < q.choices(); i++) { if (!HiveBank.starts(q.letter, q.option(i, english))) wrong++; if (!seen.add(q.option(i, english))) twice++; }
+                        }
+                        pg.skip();
+                    }
+                }
+                check("four of one letter: " + (f[0] == whole ? "the whole published bank" : "the bundled one") + (english ? " in English" : "") + ", 600 games, " + played + " questions, every one with four different choices of its letter", played > 5000 && open == 0 && wrong == 0 && twice == 0);
+                if (open + wrong + twice > 0) System.out.println("     " + open + " open, " + wrong + " of another letter, " + twice + " twice: " + odd);
+            }
+            HiveBank fb = sa.urtv.screensaver.GamesBoardData.hive(whole, full, khanat, near); int kinds = 0, mixed = 0;
+            for (char l : HiveBank.AR.toCharArray()) for (HiveBank.Item it : fb.of(l)) if (it.id.startsWith("geo-cap")) for (String[] w : HiveGame.wrongChoices(fb, it, l, false, false, new Random(3))) { kinds++; if (w[0].contains("فرنك") || w[0].contains("دولار") || w[0].endsWith("يوم")) mixed++; }
+            check("four of one kind: a capital stands among cities, never among currencies or elements (" + kinds + " looked at)", kinds > 300 && mixed == 0);
+            int again = 0, asked10 = 0; Map<String, Integer> tha = new TreeMap<>();   // R-1219: ten evenings in a row, every letter: an answer comes back only when the letter has no other
+            for (long run = 0; run < 40; run++) {
+                List<String> last = new ArrayList<>(); Map<Character, List<String>> said = new HashMap<>();
+                for (int g10 = 0; g10 < 10; g10++) {
+                    HiveGame pg = new HiveGame(fb, new HiveGame.Settings(), HiveBoard.TEAM_SIDES, () -> now[0], new Random(run * 10 + g10)); pg.avoid(last);
+                    for (int c2 = 0; c2 < HiveBoard.CELLS; c2++) {
+                        if (!pg.pick(c2)) continue;
+                        HiveGame.Question q = pg.question();
+                        if (q.kind == HiveGame.Kind.BANK) {
+                            List<String> before = said.computeIfAbsent(q.letter, x -> new ArrayList<>()); String an = q.item.a[0]; asked10++;
+                            if (!before.isEmpty() && before.get(before.size() - 1).equals(an)) again++;
+                            if (q.letter == 'ث') tha.merge(an, 1, Integer::sum);
+                            before.add(an);
+                        }
+                        pg.skip();
+                    }
+                    List<String> now10 = new ArrayList<>(pg.asked()); for (String x : last) if (!now10.contains(x)) now10.add(x); last = now10.size() > 100 ? new ArrayList<>(now10.subList(0, 100)) : now10;   // GamePrefs.remember
+                }
+            }
+            check("ten games in a row: the same answer never twice running for a letter (" + again + " of " + asked10 + "), and ث, with two answers only, is on fewer than half of the boards: " + tha, again * 200 < asked10 && tha.values().stream().mapToInt(x -> x).sum() < 200);
+            check("the letter: the أل of «ألمانيا» is its own, the «ال» of «البحر» is not; a slip of the index is put right when it is read", HiveBank.starts('ا', "ألمانيا") && !HiveBank.starts('م', "ألمانيا") && HiveBank.starts('ب', "البحر")
+                && fb.of('م').stream().noneMatch(it -> it.a[0].equals("ألمانيا")) && fb.of('ا').stream().anyMatch(it -> it.a[0].equals("ألمانيا")));
+        }
+
         // ---- a game
         HiveGame.Settings s = new HiveGame.Settings(); s.alternate = true;   // the older checks below are about the turns alternating (the setting «بالتناوب»)
         HiveGame g = game(small, s, 1, "بت");
@@ -153,9 +202,9 @@ check("board: 25 cells, every neighbour link goes both ways, 56 links in all (5 
         check("turn: picking a free hexagon asks a question of its letter, options hidden, 15 seconds on the clock", g.pick(c) && g.phase() == HiveGame.Phase.ASK && g.question().kind == HiveGame.Kind.BANK
             && g.question().item.ar == 'ب' && !g.optionsShown() && g.leftMs() == 15000 && !g.pick(c) && !g.judge(true));
         int rp = g.question().rightPlace();
-        check("turn: «خيارات» shows the choices once a turn (three here: the letter has three answers), the right one in its place in both languages", g.canShowOptions() && g.showOptions() && g.optionsShown() && !g.showOptions()
+        check("turn: «خيارات» shows the choices once a turn (four: three answers of the letter and one word more of the kind), the right one in its place in both languages", g.canShowOptions() && g.showOptions() && g.optionsShown() && !g.showOptions()
             && g.question().option(rp, false).equals(g.question().item.a[0]) && g.question().option(rp, true).equals(g.question().item.a[1])
-            && g.question().choices() == 3 && new HashSet<>(Arrays.asList(g.question().option(0, false), g.question().option(1, false), g.question().option(2, false))).size() == 3);
+            && g.question().choices() == 4 && new HashSet<>(Arrays.asList(g.question().option(0, false), g.question().option(1, false), g.question().option(2, false), g.question().option(3, false))).size() == 4);
         {   // ---- owner feedback R-480: EVERY choice starts with the cell's letter
             StringBuilder many = new StringBuilder();
             for (char l : "بتج".toCharArray()) for (int n = 0; n < 6; n++) many.append(line("m-" + (int) l + "-" + n, "" + l, n < 5 ? "" + (char) ('A' + (l - 'ب') % 3) : "", 1 + n % 3, 0));
@@ -171,7 +220,7 @@ check("board: 25 cells, every neighbour link goes both ways, 56 links in all (5 
             HiveGame.Settings st = new HiveGame.Settings();
             boolean fewer = true, open = true;
             for (HiveBank.Item it : mb.of('د')) { String[][] w = HiveGame.wrongChoices(mb, it, 'د', false, false, new Random(1)); fewer &= w.length == 1; }
-            check("choices: a letter with two answers gives one wrong choice: fewer than three choices means no «خيارات» for that cell (an open answer), never a choice of another letter", fewer && HiveGame.MIN_CHOICES == 3 && HiveGame.MAX_CHOICES == 4);
+            check("choices: a letter with two answers gives one wrong choice: fewer than four choices means no «خيارات» for that cell (an open answer), never a choice of another letter", fewer && HiveGame.MIN_CHOICES == 4 && HiveGame.MAX_CHOICES == 4);
             HiveGame og = null; for (long seed = 0; og == null; seed += 7) { HiveGame t = new HiveGame(mb, st, HiveBoard.TEAM_SIDES, () -> now[0], new Random(seed)); if (new String(t.board.letter).indexOf('د') >= 0 && new String(t.board.letter).indexOf('ب') >= 0) og = t; }
             og.pick(cellOf(og, 'د')); boolean openCell = og.question().kind == HiveGame.Kind.BANK && og.question().choices() == 0 && !og.canShowOptions() && !og.showOptions();
             check("choices: the open cell offers no «خيارات» and still plays (the question, the answer, the host's judge)", openCell && og.reveal() && og.judge(true));
@@ -205,6 +254,10 @@ check("board: 25 cells, every neighbour link goes both ways, 56 links in all (5 
         c = cellOf(g, 'د'); g.pick(c); kept = g.question().item.id;
         check("skip: leaving a question from the pause card passes the turn without showing the answer, and the hexagon keeps that same question for whoever picks it next",
             g.skip() && g.turn() == HiveBoard.TEAM_SIDES && g.board.owner[c] == 0 && g.pick(c) && g.question().item.id.equals(kept) && g.canShowOptions());
+        s = new HiveGame.Settings(); s.steal = true; s.seconds = 0;
+        g = game(small, s, 7, "ج"); c = cellOf(g, 'ج'); g.pick(c); now[0] += 24L * 3600 * 1000; g.tick();
+        check("no time (R-926): a day later the question still waits, no time is up, no steal begins and nothing is left to count", !g.timeUp() && g.phase() == HiveGame.Phase.ASK && g.leftMs() == 0 && HiveGame.SECONDS[HiveGame.SECONDS.length - 1] == 0);
+        check("no time (R-926): the round goes on by the host: the answer is shown, the team that said it gets the letter", g.reveal() && g.judge(HiveBoard.TEAM_TOP) && g.board.owner[c] == HiveBoard.TEAM_TOP && g.phase() == HiveGame.Phase.PICK);
         s = new HiveGame.Settings(); s.steal = true; s.seconds = 20; s.alternate = true;
         g = game(small, s, 4, "رز"); c = cellOf(g, 'ر'); g.pick(c); kept = g.question().item.id; g.showOptions();
         now[0] += 20000; g.tick();

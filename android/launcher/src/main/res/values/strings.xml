@@ -5,7 +5,7 @@
     <string name="reciters">القرّاء</string>
     <string name="stations">الإذاعات</string>
     <string name="continue_listening">متابعة التلاوة</string>
-    <string name="continue_detail">سورة %1$s — %2$s</string>
+    <string name="continue_detail">سورة %1$s، %2$s</string>
     <string name="surah_count">%1$s سورة</string>
     <string name="choose_surah">اختر سورة</string>
     <string name="live">بث مباشر</string>
@@ -59,5 +59,5 @@
     <string name="adhan_exact_title">قد يتأخر الأذان دقائق</string>
     <string name="adhan_exact_detail">فعّل المنبّهات الدقيقة، اختيار يفتح الإعداد</string>
     <string name="adhan_chosen">%1$s، الصوت المختار</string>
-    <string name="adhan_hint">اختيار يجرّب ١٢ ثانية ويحفظ الاختيار، التسجيلات: أرشيف الإنترنت، ملكية عامة، رجوع</string>
+    <string name="adhan_hint">اختيار يحفظه وتسمعه ١٢ ثانية، ورجوع يرجّعك. التسجيلات من أرشيف الإنترنت، ملكية عامة</string>
 </resources>

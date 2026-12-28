@@ -28,7 +28,7 @@ check("3. pairing: leaving with nobody connected stops control only when the per
 check("3. pairing: «left» comes from Android's user-leaving hint (the screensaver does not give it) and is cleared on every return",
       re.search(r"void onUserLeaveHint\(\) \{\s*super\.onUserLeaveHint\(\);\s*left = true;", pa) is not None
       and re.search(r"void onResume\(\) \{\s*super\.onResume\(\);\s*left = false;", pa) is not None)
-check("3. pairing: the screen is still kept awake while control is on, and let go on pause", "keepAwake(control.isOn());" in pa and "keepAwake(false);" in pause)
+check("3. pairing: the screen is still kept awake while control is on, and let go on pause", "keepAwake(control.isOn() || offerUrl != null);" in pa and "keepAwake(false);" in pause)
 
 su = text(HOME + "setup/SetupActivity.java")
 check("setup: «ابدأ» is focused after the screen is laid out (one OK presses it); 4.4: through the box, posted, after the words when they are longer than the box (read before focus)",

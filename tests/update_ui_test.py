@@ -25,7 +25,7 @@ def text(p):
 ua, pu = text(HOME / "UpdateActivity.java"), text(HOME / "phone/PhoneUpdater.java")
 check("the card: a solid surface of the look's dialog fill, the one box of the setup and install screens (4.4: Box, the same size always, in the 5 % safe area)",
       "GlassPaint.fill(this, GlassStyle.over(look.dialog, look.base), 22, look.line)" in ua and "box = Box.make(this," in ua and "setContentView(box.page);" in ua)
-check("the steps «تنزيل · تحقق · تثبيت · تم» are a line and four dots (a custom view), laid out the way the language reads, with no pill",
+check("the steps «تنزيل · تحقق · تثبيت · تم» are four dots (a custom view), laid out the way the language reads, with no pill",
       'S.t("تنزيل"), S.t("تحقق"), S.t("تثبيت"), S.t("تم")' in ua and "private final class Stepper extends View" in ua and "boolean rtl = Dir.rtl();" in ua and "setBackground" not in ua.split("class Stepper")[1].split("// ----")[0])
 check("the bar: an 8 dp track with the share in the accent colour, «٤٥٪ · ١٢٫٦ من ٢٨٫٠ م.ب» under it; nothing when the size is unknown",
       "new CalmBar(this, look.line, GOLD)" in ua and 'S.t("%s من %s م.ب"' in ua and "if (total <= 0) return;" in ua)
@@ -65,4 +65,8 @@ check("setup: «تم» on the done screen opens the home and closes the screen (
       "dismissed = e;\n                // it ends the setup" in sa_ and "sa.urtv.home.MainActivity.class).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP));\n                finish();" in sa_)
 check("the redesigned setup is shot in the glass look, dark and light, Arabic, in seven states, including the USB prompt card and its 20 s notice",
       'for state in start plan progress restart prompt promptlate done; do' in sh and 'for appearance in dark light; do' in sh and '"after-setup-glass-$appearance-ar-$state"' in sh)
+pu, ua = text(HOME / "phone/PhoneUpdater.java"), text(HOME / "UpdateActivity.java")
+check("R-947: only what is behind is offered by its name, worked out where the check runs (never on the drawing thread), and no installed name stands for the new one",
+      'installedCode(c, UpdateOrder.LAUNCHER) < newest ? "" : late(c, newest, gone)' in pu and 'm.put("behind", behind)' in pu and "UpdateText.found(apps, S::tv)" in ua
+      and "late(" not in ua and 'm.put("version"' not in pu and "u.version" not in text(ROOT / "android/launcher/src/main/assets/phone/index.html"))
 sys.exit(1 if failed else 0)

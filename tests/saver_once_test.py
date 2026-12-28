@@ -49,6 +49,8 @@ class Prefs {
   boolean duaAdhan() { return false; }
   @PREFS@
 }
+class GuestsMask { static boolean on(Context c) { return false; } }
+class GuestsRule { static String strip(String u) { return u; } }
 class CleanMask { static int state(Context c) { return 0; } static String fragment(int s) { return ""; } }
 class NowPlayingBridge { static void clearCard() { } static boolean kidsOn(Context c) { return false; } }
 class SaverSnapshot { static final long FIRST_MS = 1; }
@@ -67,7 +69,7 @@ class Net { void begins(String u) { } void contentSet() { } void noPage(Throwabl
 class Queue { final ArrayDeque<Runnable> q = new ArrayDeque<>(); void post(Runnable r) { q.add(r); } void postDelayed(Runnable r, long ms) { } void removeCallbacks(Runnable r) { } }
 class Window { void setBackgroundDrawable(Object o) { } }
 class Screen extends Context {
-  boolean attached = true, alive = true; WebView web; String shownUrl; int snapTries; final Runnable snapTick = null; final Net net = new Net(); final Queue snapHandler = new Queue(); final StartGate gate = new StartGate();
+  boolean attached = true, alive = true; WebView web; String shownUrl; int snapTries; final Runnable snapTick = null; final Net net = new Net(); final Queue snapHandler = new Queue(); boolean waited; final Runnable settled = () -> { }; final StartGate gate = new StartGate();
   Window getWindow() { return new Window(); } void setContentView(android.view.View v) { } void gone(WebView w) { } boolean isFinishing() { return false; }
 }
 """,

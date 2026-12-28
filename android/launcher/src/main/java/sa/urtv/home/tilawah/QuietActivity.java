@@ -31,7 +31,7 @@ public class QuietActivity extends RowScreen {
     @Override String hintText() { return S.t("اختيار يغيّر، ويمين ويسار للوقت، ورجوع يرجّعك"); }
 
     static String adhanWord(int p) {
-        return p == QuietHours.ADHAN_SILENT ? S.t("صامت") : p == QuietHours.ADHAN_FAJR_ONLY ? S.t("الفجر فقط") : S.t("يُسمع");
+        return p == QuietHours.ADHAN_SILENT ? S.t("صامت") : p == QuietHours.ADHAN_FAJR_ONLY ? S.t("الفجر فقط") : S.t("مسموع");
     }
 
     private void set(boolean on, int from, int to, int adhan) {

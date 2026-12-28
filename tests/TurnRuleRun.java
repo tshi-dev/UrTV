@@ -243,18 +243,13 @@ public final class TurnRuleRun {
         v = tv().begin(45, "سارة", "سارة", "Sara", "sara");
         check("one name once", v.t.people.size() == 2);
         List<TurnRule.Person> p = new ArrayList<>(v.t.people);
-        int mine = p.get(0).look, theirs = p.get(1).look;
-        TurnRule.look(p, 0, theirs);
-        check("a character somebody has: the two change places", p.get(0).look == theirs && p.get(1).look == mine && p.size() == 2);
-        TurnRule.look(p, 0, 31);
-        check("one nobody has: theirs alone", p.get(0).look == 31 && p.get(1).look == mine);
-        check("no two begin alike, and the computer comes last", mine != theirs && TurnRule.free(p, 30) == 30 && TurnRule.free(p, 0) != 31);
+        check("no two have one colour, also when somebody in the middle left", p.get(0).look != p.get(1).look && TurnRule.free(p, 0) == 1 && TurnRule.free(p, 5) == 5);
         check("a name with the line's own signs is kept whole", TurnRule.name(" سارة;|  لولو\n").equals("سارة لولو") && TurnRule.name(null).isEmpty());
         v = tv().begin(20, "a=b", "x:y");
         check("and comes back from the line", TurnRule.parse(TurnRule.line(v.t)).people.get(0).name.equals("a=b") && TurnRule.parse(TurnRule.line(v.t)).people.get(1).name.equals("x:y"));
         check("a broken line is nobody's turn", !TurnRule.parse("on=1;min=x").on && !TurnRule.parse("on=1;who=9;people=1:a").on && !TurnRule.parse("on=1;runs=1;people=:|x").runs);
         TurnRule.State t = TurnRule.parse("on=1;min=17;who=9;left=99999999999;runs=1;people=99:a|-4:b");
-        check("numbers out of their place are put right", t.on && t.minutes == 15 && t.who == 0 && t.left == 15 * MIN && t.people.get(0).look == 31 && t.people.get(1).look == 0);
+        check("numbers out of their place are put right", t.on && t.minutes == 15 && t.who == 0 && t.left == 15 * MIN && t.people.get(0).look == TurnRule.LOOKS - 1 && t.people.get(1).look == 0);
         check("the lengths of the approved words", TurnRule.length(0) == 0 && TurnRule.length(20) == 20 && TurnRule.length(400) == 60 && TurnRule.length(-3) == 0);
     }
 

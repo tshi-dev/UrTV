@@ -15,6 +15,9 @@ public final class HomeNudgeRun {
         check("a third «لاحقاً» hides it for good (the settings' row stays the way in)", HomeNudgeRule.laterUntil(now, 2) == HomeNudgeRule.NEVER && !HomeNudgeRule.show(false, false, HomeNudgeRule.NEVER, now + 5000 * d) && HomeNudgeRule.laterUntil(now, 9) == HomeNudgeRule.NEVER);
         check("the one-argument form is the first press", HomeNudgeRule.laterUntil(now) == HomeNudgeRule.laterUntil(now, 0));
         check("a clock set far back does not hide it for ever", HomeNudgeRule.show(false, false, HomeNudgeRule.laterUntil(now, 0), now - 30 * d) && HomeNudgeRule.show(false, false, HomeNudgeRule.laterUntil(now, 1), now - 60 * d));
+        check("R-1018: a TV that opens on its own home, where nothing was ever tried: asked on three visits, not on a fourth", HomeNudgeRule.offer(false, true, 0, 0) && HomeNudgeRule.offer(false, true, 2, now) && !HomeNudgeRule.offer(false, true, 3, 0));
+        check("R-1018: UrTV is the home, a trial was made here before, «لا», or 4.3's third «لاحقاً»: never", !HomeNudgeRule.offer(true, true, 0, 0) && !HomeNudgeRule.offer(false, false, 0, 0) && !HomeNudgeRule.offer(false, true, HomeNudgeRule.REFUSED, 0)
+            && !HomeNudgeRule.offer(false, true, 0, HomeNudgeRule.NEVER));
         long s = 1000L;
         check("R-594: a mouse for 20 s and no key ever: the bar offers the TV's own home", HomeNudgeRule.remoteDead(5 * s, false, false, 25 * s) && !HomeNudgeRule.remoteDead(5 * s, false, false, 24 * s));
         check("R-594: one key, no mouse, or «لاحقاً» on it before: never", !HomeNudgeRule.remoteDead(5 * s, true, false, 90 * s) && !HomeNudgeRule.remoteDead(0, false, false, 90 * s) && !HomeNudgeRule.remoteDead(5 * s, false, true, 90 * s));

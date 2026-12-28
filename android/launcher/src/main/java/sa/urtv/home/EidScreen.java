@@ -98,7 +98,7 @@ final class EidScreen {
         photos.setBackgroundColor(fitr ? 0xFF2B3550 : 0xFF3A241B);   // until they are read, and when none can be
         view.addView(photos, at(1920, GROUND + 4, Gravity.TOP | Dir.start(), 0, 0));
         View veil = new View(c);   // the time and the date are read over any photo
-        veil.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[] {0xC008090C, 0x6E08090C, 0x0008090C}));
+        veil.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[] {0xC008090C, 0x9008090C, 0x0008090C}));
         view.addView(veil, at(1920, 260, Gravity.TOP | Dir.start(), 0, 0));
         View ground = new View(c);
         ground.setBackgroundColor(look[0]);
@@ -116,7 +116,7 @@ final class EidScreen {
         }
 
         time = text("", 40, medium, WHITE);
-        day = text("", 40, regular, 0xE0FFFDF6);
+        day = text("", 40, regular, WHITE);
         view.addView(time, at(-2, -2, Dir.start() | Gravity.TOP, EDGE, 72));
         view.addView(day, at(-2, -2, Dir.end() | Gravity.TOP, EDGE, 72));
 
@@ -340,9 +340,8 @@ final class EidScreen {
 
     private GradientDrawable round(int color, int line) {
         GradientDrawable d = new GradientDrawable();
-        d.setColor(color);
+        d.setColor(GlassStyle.lit(color, line));   // no line round it: its light goes into the fill
         d.setCornerRadius(px(26));
-        if (line != 0) d.setStroke(Math.max(1, px(1)), line);
         return d;
     }
 

@@ -12,7 +12,7 @@ from babel import Locale
 from geonamescache import GeonamesCache
 HERE = Path(__file__).resolve().parent
 
-EXCLUDED = {'IL', 'EH'}
+EXCLUDED = {'IL', 'EH', 'CX'}
 
 def read(name):
     return json.loads((HERE / name).read_text(encoding='utf-8'))
@@ -111,7 +111,8 @@ def build():
         if not arabic(row['name_ar']) or not arabic(row['country_ar']): raise ValueError(f'non-Arabic name: {key}')
     unused = overrides.keys() - used
     if unused: raise ValueError(f'unused overrides: {sorted(unused)}')
-    # never in the app (the owner's rule): no «إسرائيل» (Palestine has its own checked list), and Western Sahara's cities are Morocco's
+    # never in the app (the owner's rule): no «إسرائيل» (Palestine has its own checked list), and Western Sahara's cities are Morocco's;
+    # 4.5: CX, one island (one town of 500) named after another people's feast
     result = [r for r in result if r['country'] not in EXCLUDED]
     present = [cc for cc in present if cc not in EXCLUDED]
     for cc in present:
