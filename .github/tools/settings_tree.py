@@ -53,7 +53,7 @@ PHONE = {"city": "المدينة", "home_cards": "البطاقة الأولى", 
          "adhan_fajr_voice": "الأذان", "adhan_volume": "الأذان", "adhan_prayers": "الأذان لكل صلاة", "sleep_minutes": None, "saver_idle": "بدء شاشة التوقف بعد", "lang": "اللغة",
          "fav_bar": "تطبيقات في الشريط"}
 # the control centre's blocks (ControlShape.BIG and SMALL) that open a setting's row; the others are actions or screens of their own
-CONTROL = {"games": None, "matches": None, "saver": None, "settings": None, "net": None, "sound": None, "bluetooth": None, "sleep": None, "speed": None, "city": "المدينة", "tv": None, "guests": "وضع الضيوف", "off": None,
+CONTROL = {"games": None, "matches": None, "saver": None, "settings": None, "net": None, "sound": None, "bluetooth": None, "sleep": None, "speed": None, "city": "المدينة", "tv": None, "guests": "وضع الضيوف", "asleep": "البيت نايم", "off": None,
            "adhan": None, "mirror": None, "restart": None, "apps": None}
 YES, NO = "مفعّل", "متوقف"
 # a row's command where docs/SETTINGS.md names its place another way: an example each (the subcommand must be a case of optimize/saver.sh: checked)

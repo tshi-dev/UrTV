@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""4.4 «البيت نايم» (R-884 to R-889): one press and nothing of ours sounds until its time; it ends by itself, also after a power cut; the adhan is as it always is unless the family chose
+otherwise; every page a step darker with a small moon. AsleepRule runs for real (tests/AsleepRuleRun.java); the source checks say every sound of ours asks.
+    python3 tests/asleep_test.py"""
+import re, shutil, subprocess, sys, tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+HOME = ROOT / "android/launcher/src/main/java/sa/urtv/home"
+APP = ROOT / "android/app/src/main/java/sa/urtv/screensaver"
+read = lambda p: p.read_text(encoding="utf-8")
+failed = 0
+
+
+def check(name, ok, detail=""):
+    global failed
+    print(("PASS " if ok else "FAIL ") + name + ("" if ok else "  -> " + str(detail)))
+    failed += not ok
+
+
+if shutil.which("javac"):
+    with tempfile.TemporaryDirectory() as tmp:
+        r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(HOME / "AsleepRule.java"), str(ROOT / "tests/AsleepRuleRun.java")], capture_output=True, text=True)
+        check("AsleepRule compiles on its own (plain Java)", r.returncode == 0, r.stderr)
+        if r.returncode == 0:
+            lines = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.AsleepRuleRun"], capture_output=True, text=True).stdout.splitlines()
+            for line in lines:
+                name, res = line.rsplit("\t", 1)
+                check(name, res == "ok")
+            check("every case ran", len(lines) == 14, len(lines))
+else:
+    print("SKIP the run: no javac")
+
+T = HOME / "tilawah"
+prefs, adhan, music, provider = read(T / "Prefs.java"), read(T / "AdhanReceiver.java"), read(T / "MusicService.java"), read(T / "NowPlayingProvider.java")
+# R-884: one quiet, and every sound of ours asks it
+check("R-884 one gate: the quiet hours or the house asleep", "boolean quietNow(Context c) { return sa.urtv.home.AsleepNow.on(c) || quietHoursNow(c); }" in prefs)
+for f in ("DuaReceiver", "IqamaReceiver", "Whistle"):
+    check(f"R-884 {f} asks the gate", "quietNow(" in read(T / f"{f}.java"))
+check("R-884 the kick-off's whistle too", "Whistle.quietNow(app)" in read(HOME / "KickoffReceiver.java"))
+check("R-884 the soft chimes, on the home and on the screensaver", "!Asleep.on(c)) chime();" in read(HOME / "ReminderCard.java") and "if (Asleep.on(app)) return;" in read(APP / "NowPlayingBridge.java").split("void reminderChime()")[1][:80])
+check("R-884 the games are told that something plays, so they are silent", "MusicService.carryOurPlaying() || sa.urtv.home.AsleepNow.on(getContext())" in provider and "Ads.playbackChanged(c)" in read(HOME / "Asleep.java"))
+check("R-884 the verse of «من القارئ؟» waits", "if (!live && !asleep && (held" in read(APP / "ReciterVoice.java") and "voice.asleep()" in read(APP / "QuranReciterActivity.java"))
+SOUNDS = {"ReminderCard.java", "DuaSound.java", "CannonSound.java", "Playback.java", "AudioActivity.java", "ReciterVoice.java", "GameSounds.java", "QuizSound.java", "NowPlayingBridge.java"}
+found = {p.name for d in (HOME, APP) for p in d.rglob("*.java") if re.search(r"new MediaPlayer\(|new ToneGenerator\(|new android\.media\.ToneGenerator\(|new SoundPool|new AudioTrack\.", read(p))}
+check("R-884 no new sound that nobody asked about (a new one: ask Asleep, then add it here)", found <= SOUNDS, found - SOUNDS)
+
+# R-885: the adhan is the family's
+check("R-885 the quiet hours' word about the adhan is theirs alone, the house asleep has its own question", "QuietHours.silencesAdhan(prefs.quietOn(), prefs.quietHoursNow(context), prefs.quietAdhan(), prayer)" in adhan and "AsleepNow.adhan(context, due)" in adhan and "prefs.quietNow(" not in adhan)
+check("R-885 a card only where the adhan would have been heard, and never on a prayer with no screen", "asleep == sa.urtv.home.AsleepNow.CARD && heard) && prefs.screenOn(prayer)" in adhan)
+check("R-885 no cannon while the house sleeps, unless the adhan is as always", "play && asleep == sa.urtv.home.AsleepNow.ASIS" in adhan)
+page = read(HOME / "AsleepActivity.java")
+q = page[page.index("private void question("):page.index("private void done(")]
+check("R-885 seen is answered: kept as it is before the box is drawn, and the focus starts there", q.index("Asleep.asked(this, AsleepRule.ASIS)") < q.index("new Ask(") and "AsleepRule.CARD, AsleepRule.ASIS}" in q and "ask.safe()" in q)
+check("R-885 asked once, never of guests, children or behind the PIN", "heard && !Asleep.asked(this) && mayAsk()" in page and "!Guests.on(this) && !Parental.state(this).kids && !Parental.needsPin(this, ParentalPolicy.LISTEN)" in page)
+check("R-885 soft: the opening alone, never above their own level", "int length = soft ? AdhanVoices.TAKBIR" in music and "if (soft) want = sa.urtv.home.AsleepNow.softStep(want, savedVolume, max);" in music)
+check("R-885 turning it on never stops an adhan", "if (MusicService.adhanLive() && MusicService.duaName() == null) MusicService.stayQuiet(); else MusicService.stopIfPlaying(c);" in read(T / "AsleepAdhan.java"))
+check("R-885 a TV with a fixed volume is promised short, not quiet", "isVolumeFixed()" in read(HOME / "AsleepWords.java") and 'fixed(c) ? S.t("قصير")' in read(HOME / "AsleepWords.java"))
+check("R-885 the choice is a row of the adhan's settings", "KIND_ASLEEP" in read(T / "MainActivity.java") and "AsleepNow.nextAdhan(this)" in read(T / "MainActivity.java"))
+
+# R-886: it ends by itself, and off leaves nothing
+store = read(HOME / "Asleep.java")
+check("R-886 no alarm, no service, no wake: nothing to be left behind", not re.search(r"AlarmManager|startService|WakeLock|JobScheduler", store + page + read(HOME / "AsleepVeil.java")))
+check("R-886 off removes its line", "if (kept == null) e.remove(LINE);" in store)
+check("R-886 nobody's settings are written", set(re.findall(r'getSharedPreferences\(([^,]+),', store + page)) == {"PREFS"})
+
+# R-887: the veil
+veil = read(HOME / "AsleepVeil.java")
+check("R-887 the two apps have the same veil and the same moon", veil.replace("package sa.urtv.home;", "") == read(APP / "AsleepVeil.java").replace("package sa.urtv.screensaver;", "")
+      and read(HOME / "MoonArt.java").replace("package sa.urtv.home;", "") == read(APP / "MoonArt.java").replace("package sa.urtv.screensaver;", ""))
+check("R-887 it takes no focus, no press and is silent to a screen reader", "setFocusable(false)" in veil and "setClickable(false)" in veil and "IMPORTANT_FOR_ACCESSIBILITY_NO" in veil)
+check("R-887 a page that stopped is let go", "onActivityStopped(Activity a) { PAGES.remove(a);" in veil and "onActivityDestroyed(Activity a) { PAGES.remove(a); }" in veil)
+dream = read(APP / "ScreenDream.java")
+check("R-887 the screensaver has it from its first frame to its end", dream.count("AsleepVeil.window(") == 2 and "setContentView(v); AsleepVeil.changed();" in dream)
+check("R-887 a darker picture is never kept for the next start", "if (Asleep.on(this)) return false;" in read(HOME / "MainActivity.java") and all("!Asleep.on(" + n + ".this) && SaverSnapshot" in read(APP / f"{n}.java") for n in ("ScreenDream", "MainActivity")))
+
+# R-888: the page says only what is true
+words = read(HOME / "AsleepWords.java")
+check("R-888 «منا» is ours, and the page says that other apps keep their sound", "ما يطلع منا أي صوت" in words and "وصوت تطبيقاتك الثانية ما يتغيّر" in page and "نسكت التلفزيون" not in page + words)
+check("R-888 until Fajr only with a city and the prayers", "cityChosen && !PartsHome.off(app, \"prayer\")" in page)
+check("R-888 no thin line round a box", "small, 44, 28, FILL, 0)" in page)
+
+# R-889: the screensaver's copy
+mask = read(APP / "Asleep.java")
+check("R-889 only the home may say it", "asleep_mask" in read(APP / "ConfigProvider.java") and 'READ_CONFIG' in read(APP / "ConfigProvider.java").split('"asleep_mask".equals(method)')[1][:300])
+check("R-889 after a power cut the copy is not believed until the home says it", "prefs(c).getInt(BOOT, -1) == boot(c) && boot(c) != 0" in mask)
+check("R-889 it is over by itself and never longer than a night", "l <= 0 || l > MOST + AGAIN ? 0 : l" in mask)
+check("the control centre has it last, so no block moved", re.search(r'"apps", "asleep"\};', read(HOME / "ControlShape.java")) is not None and 'tile("asleep"' in read(HOME / "ControlCenter.java"))
+sys.exit(1 if failed else 0)

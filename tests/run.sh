@@ -319,6 +319,7 @@ python3 tests/music_adhan_state_test.py   # 4.4 beta 4: `music.sh adhan state <p
 python3 tests/setup_cancel_test.py   # 4.4 beta 4 review F87 (R-262): «إلغاء» is its own message with its retry, also when the paired route exists
 python3 tests/extras_trust_test.py   # 4.4 beta 4 review F88: the add-on's provider is called only when its owner is the add-on signed as the home
 python3 tests/quiet_hours_test.py   # 4.4 touch «ساعات الهدوء»
+python3 tests/asleep_test.py   # 4.4 «البيت نايم»: every sound of ours asks, the adhan is the family's, it ends by itself after a power cut too, a step darker with a small moon
 python3 tests/kahf_template_test.py   # 4.4 touch: the Friday Kahf, ready
 python3 tests/fade_in_test.py   # 4.4 touch «يبدأ بهدوء»
 python3 tests/friday_dhuhr_test.py   # 4.4 touch «أذان الجمعة»

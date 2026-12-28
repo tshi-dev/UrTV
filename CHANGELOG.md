@@ -349,6 +349,7 @@ Newest first. `next` is where changes land first; a release is what was tested t
 - **أرقام البيت:** اختاروا مين يلعب، وتشوفون من يجاوب أكثر وفي أي نوع. مطفأ لين تشغّلونه، والأرقام تبقى في تلفزيونكم. (Your home's numbers: who answers best and in what. Off until you turn it on; the numbers stay on your TV.)
 - **جوالات من برا البيت:** قريبكم البعيد يدخل اللعبة برابط من جواله. (Phones outside the house join a game by a link.)
 - **ادعم UrTV:** صفحة في الإعدادات لمن يحب يدعم، وكل شي في UrTV مجاني مثل ما هو. (Support UrTV: a page in Settings for whoever wishes; everything stays free.)
+- **البيت نايم:** ضغطة من مركز التحكم وما يطلع منا أي صوت ساعة أو ساعتين أو إلى الفجر، وشاشتنا أغمق وفوقها قمر صغير، ويرجع كل شي وحده. والأذان مثل ما هو إلا إذا اخترتوا غيره. (The house is asleep: one press in the control centre and not a sound from us for one hour, two, or until Fajr. Our screens are darker with a small moon, and it all comes back by itself. The adhan stays as it is unless you choose otherwise.)
 
 ## 4.3.8
 
