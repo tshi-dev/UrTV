@@ -36,10 +36,10 @@ def thobe(P,Q,N,m,p):
     """body cloth over the shoulders with a standing collar and a buttoned strip. returns (vertices, faces) for the cloth to lie on"""
     ny=m.gn[1]-p.get("collar_drop",.60); col=p.get("robe","#F4F2EE"); mt=mat("thobe",col,.78,sss=.05,sheen=.2,scale=.05,radius=(1,.9,.8),spec=.2); tilt=-.32
     yy=P[:,1]-tilt*(P[:,2]-.4); low=yy<ny+.30; V,F,u=sub(P+N*(.10-.055*sm(ny-.25,ny+.2,yy))[:,None],Q,low); V=lap(V,F,60); n0=normals(V,F); x,y,z=V.T; ax=np.abs(x)
-    fold=.040*np.sin(ax*4.6+(ny-y)*6.5+.7*np.sin(ax*3))*sm(.45,1.1,ax)*sm(.05,.6,ny-y+.25*ax)*(.35+.65*(z>0))+.026*np.sin(ax*8-1.7*(ny-y))*sm(.35,1.1,ny-y); V=V+n0*fold[:,None]; o=mesh("thobe",B(V),F,mt); t=o.modifiers.new("t","SOLIDIFY"); t.thickness=.03
+    fold=.075*(np.abs(np.sin((ax*4.6+(ny-y)*6.5+.7*np.sin(ax*3))/2))**.7*2-1)*sm(.45,1.1,ax)*sm(.05,.6,ny-y+.25*ax)*(.35+.65*(z>0))+.045*np.sin(ax*8-1.7*(ny-y))*sm(.35,1.1,ny-y); V=V+n0*fold[:,None]; o=mesh("thobe",B(V),F,mt); t=o.modifiers.new("t","SOLIDIFY"); t.thickness=.03
     if p.get('plain_robe'): return V,F
     g,r,cz=neckring(P,ny+.12,tilt=tilt); hh=p.get("collar_h",.36); K=9; gap=.004; W=[]; a=np.concatenate([np.linspace(gap,2*math.pi-gap,150)]); ri=np.interp((a+math.pi)%(2*math.pi)-math.pi,np.r_[g,math.pi],np.r_[r,r[0]]); rows=[]
-    for s_,off in((0,.085),(1,.045)):
+    for s_,off in((0,.062),(1,.028)):
         for j in(range(K) if not s_ else reversed(range(K))):
             q=j/(K-1); corner=np.clip(1-np.minimum(a-gap,2*math.pi-gap-a)/.16,0,1); H_=ny-.06+q*(hh-.025*corner**2.2); R=ri+off+.015*(1-q); zz=cz+R*np.cos(a); rows.append(np.stack([R*np.sin(a),H_+tilt*(zz-.4),zz],1))
     n=len(a); c=mesh("collar",B(np.concatenate(rows)),[(i*n+j,i*n+j+1,(i+1)*n+j+1,(i+1)*n+j) for i in range(len(rows)-1) for j in range(n-1)],mt); s=c.modifiers.new("s","SUBSURF"); s.levels=s.render_levels=1
@@ -66,12 +66,12 @@ def clip(V,F,g):
             if (g[i]>0)!=(g[j]>0): q.append(mid(i,j))
         if len(q)>2: O.append(q+[-1]*(5-len(q)))
     u=np.unique([i for f in O for i in f if i>=0]); m=-np.ones(len(W)+1,int); m[u]=np.arange(len(u)); return np.array(W)[u],m[np.array(O)],np.array(D)[u]
-def bisht(P,Q,N,m,p,col="#3A2417",gold="#C79A3E"):
+def bisht(P,Q,N,m,p,col="#3A2417",gold="#B9924A"):
     """the cloak: hangs open from the shoulders over the thobe, a gold band along both edges and round the neck"""
     ny=m.gn[1]-p.get("collar_drop",.60); tilt=-.32; yy=P[:,1]-tilt*(P[:,2]-.4); V,F,u=sub(P+N*(.24-.12*sm(ny-.3,ny+.3,yy))[:,None],Q,yy<ny+.34); V=lap(V,F,90); n=normals(V,F); x,y,z=V.T; ax=np.abs(x); V=V+n*(.05+.03*np.sin(ax*8+y*1.5)*sm(.6,1.4,ax)*(z>0))[:,None]
-    o=mesh("b",B(V),F); W,Q2=subdiv(B(V),F,2); bpy.data.objects.remove(o); V=H(W); x,y,z=V.T; ax=np.abs(x); yy=y-tilt*(z-.4); top=ny+.20; V2,F2,dist=clip(V,Q2,rounded(ax-(.36+.16*np.clip(top-yy,0,3))+3*np.maximum(.45-z,0),top-yy,.75)); u2=np.arange(len(V2))
-    M=mat("bisht",col,.72,sheen=.5,spec=.25); T=M.node_tree; b=T.nodes["Principled BSDF"]; a=T.nodes.new("ShaderNodeAttribute"); a.attribute_name="edge"; r=T.nodes.new("ShaderNodeValToRGB"); r.color_ramp.interpolation="CONSTANT"; e=r.color_ramp.elements; L=[(0,gold),(.080,"#8C6420"),(.090,gold),(.108,col)]
+    o=mesh("b",B(V),F); W,Q2=subdiv(B(V),F,2); bpy.data.objects.remove(o); V=H(W); x,y,z=V.T; ax=np.abs(x); yy=y-tilt*(z-.4); top=ny+.20; V2,F2,dist=clip(V,Q2,rounded(ax-(.33+.10*np.clip(top-yy,0,3))+3*np.maximum(.45-z,0),top-yy,.55)); u2=np.arange(len(V2))
+    M=mat("bisht",col,.72,sheen=.5,spec=.25); T=M.node_tree; b=T.nodes["Principled BSDF"]; a=T.nodes.new("ShaderNodeAttribute"); a.attribute_name="edge"; r=T.nodes.new("ShaderNodeValToRGB"); r.color_ramp.interpolation="CONSTANT"; e=r.color_ramp.elements; L=[(0,gold),(.058,"#7A5A24"),(.066,gold),(.080,col)]
     while len(e)<4: e.new(.5)
     for k,(q,h) in zip(e,L): k.position=q; k.color=(*lin(h),1)
-    T.links.new(a.outputs["Fac"],r.inputs[0]); T.links.new(r.outputs[0],b.inputs["Base Color"]); mt=T.nodes.new("ShaderNodeMath"); mt.operation="LESS_THAN"; mt.inputs[1].default_value=.108; T.links.new(a.outputs["Fac"],mt.inputs[0]); k=T.nodes.new("ShaderNodeMath"); k.operation="MULTIPLY"; k.inputs[1].default_value=.55; T.links.new(mt.outputs[0],k.inputs[0]); T.links.new(k.outputs[0],b.inputs["Metallic"])
+    T.links.new(a.outputs["Fac"],r.inputs[0]); T.links.new(r.outputs[0],b.inputs["Base Color"]); mt=T.nodes.new("ShaderNodeMath"); mt.operation="LESS_THAN"; mt.inputs[1].default_value=.080; T.links.new(a.outputs["Fac"],mt.inputs[0]); k=T.nodes.new("ShaderNodeMath"); k.operation="MULTIPLY"; k.inputs[1].default_value=.55; T.links.new(mt.outputs[0],k.inputs[0]); T.links.new(k.outputs[0],b.inputs["Metallic"])
     o=mesh("bisht",B(V2),F2,M); attr(o,"edge",dist[u2],"FLOAT"); s=o.modifiers.new("t","SOLIDIFY"); s.thickness=.045; return V2,F2

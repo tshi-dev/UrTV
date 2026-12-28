@@ -12,15 +12,15 @@ def lips(P,m,soft=.006):
     return sig((top-P[:,1])/soft)*sig((P[:,1]-bot)/soft)*sig((w-ax)/soft)*(P[:,2]>m.mc[2]-.12)
 def browline(P,m,q):
     """0..1 along the brow, its middle height and half width"""
-    ax=np.abs(P[:,0]); x0,x1=q.get("in",.085),q.get("out",.80); t=(ax-x0)/(x1-x0); u=np.clip(t,0,1); c=m.c[1]+m.r*q.get("up",1.16)-q.get("inner",.04)*(1-u)**2+q.get("arch",.035)*np.sin(u*math.pi*.78)-q.get("tail",.09)*np.clip(u-.6,0,1)*2; h=q.get("thick",.062)*(1-.52*u**2.2); return t,c,h
+    ax=np.abs(P[:,0]); x0,x1=q.get("in",.085),q.get("out",.74); t=(ax-x0)/(x1-x0); u=np.clip(t,0,1); c=m.c[1]+m.r*q.get("up",1.12)-q.get("inner",.04)*(1-u)**2+q.get("arch",.035)*np.sin(u*math.pi*.78)-q.get("tail",.09)*np.clip(u-.6,0,1)*2; h=q.get("thick",.062)*(1-.52*u**2.2); return t,c,h
 def browmask(P,m,q):
     t,c,h=browline(P,m,q); return sm(-.06,.36,t)*(1-sm(.9,1.04,t))*np.clip(1.25-((P[:,1]-c)/h)**2,0,1)*(P[:,2]>m.c[2]-.1)
 def beardmask(P,N,m,q):
     """where the beard grows on the calm face: follows the jaw, thin at its upper edge"""
     ax=np.abs(P[:,0]); y=P[:,1]; f=q.get("soft",.06); top=np.interp(ax,[0,m.mc[0]*1.15,.52,.74,.9],[m.st[1]-.05,m.mc[1]+.03,m.mc[1]+.17+q.get("cheek",0),m.c[1]-.12,m.c[1]+.05])
-    side=sig((top-y)/f)*sig((ax-m.mc[0]*1.22)/.018)*q.get("sides",1.); chin=sig((m.lb[1]-.075-y)/.014)*sig((m.mc[0]*1.3-ax)/.03)*q.get("chin",1.); soul=np.exp(-(ax/.05)**2)*sig((m.lb[1]-.012-y)/.01)*sig((y-m.lb[1]+.12)/.02)*.8*q.get("chin",1.)
-    ut=m.sn[1]-.03-.10*np.clip(ax/(m.mc[0]*1.35),0,1)**1.8; must=sig((ut-y)/.012)*sig((y-m.lt[1]+.03*np.clip(ax/m.mc[0],0,1)-.008)/.01)*sig((m.mc[0]*1.32-ax)/.025)*(1-.22*np.exp(-(ax/.022)**2))*q.get("must",1.); drop=sig((ax-m.mc[0]*1.08)/.022)*sig((m.mc[0]*1.36-ax)/.035)*sig((m.mc[1]+.05-y)/.02)*sig((y-m.lb[1]+.1)/.02)*min(q.get("must",1.),q.get("chin",1.))
-    B=np.maximum.reduce([side,chin,must,soul,drop]); B*=(1-lips(P,m,.01))*sm(.66,.98,P[:,2]+.42*np.clip(m.mc[1]-y,0,.5))*(1-sm(.93,.97,ax)*(y>m.sn[1]-.25)); under=sm(-.02+q.get("under",0),.20+q.get("under",0),m.gn[1]-y+.55*np.clip(m.gn[2]-.25-P[:,2],0,9)*.35); return B*(1-under)*sm(-.90,-.35,N[:,1])
+    side=sig((top-y)/f)*sig((ax-m.mc[0]*1.16)/.018)*q.get("sides",1.); chin=sig((m.lb[1]-.075-y)/.014)*sig((m.mc[0]*1.3-ax)/.03)*q.get("chin",1.); soul=np.exp(-(ax/.05)**2)*sig((m.lb[1]-.012-y)/.01)*sig((y-m.lb[1]+.12)/.02)*.8*q.get("chin",1.)
+    ut=m.sn[1]-.008-.075*np.clip(ax/(m.mc[0]*1.35),0,1)**1.8; must=sig((ut-y)/.012)*sig((y-m.lt[1]+.03*np.clip(ax/m.mc[0],0,1)-.008)/.01)*sig((m.mc[0]*1.32-ax)/.025)*(1-.22*np.exp(-(ax/.022)**2))*q.get("must",1.); drop=sig((ax-m.mc[0]*1.09)/.014)*sig((m.mc[0]*1.55-ax)/.04)*sig((m.mc[1]+.09-y)/.02)*sig((y-m.lb[1]+.2)/.03)*min(q.get("must",1.),q.get("chin",1.))
+    B=1-(1-side)*(1-chin)*(1-np.clip(must,0,1))*(1-np.clip(soul,0,1))*(1-drop); B*=(1-lips(P,m,.01))*sm(.66,.98,P[:,2]+.42*np.clip(m.mc[1]-y,0,.5))*(1-sm(.93,.97,ax)*(y>m.sn[1]-.25)); under=sm(-.02+q.get("under",0),.20+q.get("under",0),m.gn[1]-y+.55*np.clip(m.gn[2]-.25-P[:,2],0,9)*.35); return B*(1-under)*sm(-.90,-.35,N[:,1])
 def field(V,Q,N,w,n,rng):
     a,b,c,d=[V[Q[:,i]] for i in range(4)]; A=np.linalg.norm(np.cross(c-a,d-b),axis=1)*w[Q].mean(1); I=rng.choice(len(Q),n,p=A/A.sum()); u,v=rng.random((2,n,1)); W=np.concatenate([(1-u)*(1-v),u*(1-v),u*v,(1-u)*v],1); return I,W
 at=lambda X,Q,I,W:np.einsum("nij,ni->nj",X[Q[I]],W)
@@ -94,7 +94,7 @@ def dressed(p,x="calm",f=None):
     S=cl.Field([(C,Q),(B(cv),cf),(B(tv),tf)]); q["ends"]=[ENDS[k] for k in q.pop("ends",("front","front"))]; hem=q.pop("hem",None)
     if os.path.exists(fn): zc=np.load(fn); X,UV,Fc=zc["X"],zc["UV"],zc["F"]
     else: X,UV,Fc=cl.hang(S,(r.h,r.cz,r.top),**q); np.savez_compressed(fn,X=X,UV=UV,F=Fc)
-    cl.cloth_object(X,UV,Fc,cl.clothmat("cloth",kind,col=colr),hem=hem or "#EFE6DE"); (dr.agal(S,r) if kind!="plain" else 0); return f
+    cl.cloth_object(X,UV,Fc,cl.clothmat("cloth",kind,col=colr),hem=hem or (colr if kind!="shemagh" else "#D9B4AF")); (dr.agal(S,r) if kind!="plain" else 0); return f
 def run(who,exprs=("calm",),views=("front",),res=560,samples=48,over={},dress=True,blend=False,span=4.4):
     from cast import WHO
     for x in exprs:
