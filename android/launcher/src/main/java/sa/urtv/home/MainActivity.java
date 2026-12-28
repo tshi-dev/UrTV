@@ -5925,6 +5925,7 @@ public class MainActivity extends Activity {
         zoomName.setTextSize(TypedValue.COMPLEX_UNIT_PX, bar(stage() != null ? CouchPlan.NAME * CouchHome.big(getResources().getConfiguration().fontScale) : FavBar.NAME_PX * 0.8f * SitSize.words(S.sit())));
         zoomName.setIncludeFontPadding(stage() == null);
         nameBack();
+        if (fixed && zoomName.getWidth() != zoomName.getLayoutParams().width) zoomName.post(() -> { if (zoomName.getWidth() != zoomName.getLayoutParams().width) zoomName.requestLayout(); });   // R-1256: asked for inside a layout pass the box's width was lost, and the name stood letter under letter
         if (!fixed) zoomName.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
         int[] a = new int[2], h = new int[2], t = new int[2];
         f.getLocationInWindow(a);
