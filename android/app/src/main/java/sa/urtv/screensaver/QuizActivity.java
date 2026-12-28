@@ -41,6 +41,7 @@ public class QuizActivity extends GameActivity {
     enum Screen { SETUP, LOBBY, INTRO, QUESTION, REVEAL, BOARD, END, LIST, TASK, RESULT }
 
     private List<QuizPick.Item> bank = new ArrayList<>(); private GameChips chips;
+    private final HomesScreen homes = new HomesScreen(this);
     private Screen screen = Screen.SETUP; private int sel;
     // the choices
     private String cat; private int level, countIdx; private boolean kids;
@@ -92,8 +93,10 @@ public class QuizActivity extends GameActivity {
         chips.get("cat").picked = catIndex(); chips.get("level").picked = level; chips.get("count").picked = countIdx; chips.get("kids").picked = kids ? 1 : 0;   // the questions' choices are kept with the bank (QuizBank), the category by its key
         offers();
     }
+    @Override protected void onResume() { super.onResume(); if (screen == Screen.SETUP) homes.resume(chips); }
+    @Override protected GameHowTo.Content howtoContent() { return homes.active() ? null : super.howtoContent(); }
     @Override protected void onDestroy() { closeRoom(); super.onDestroy(); }
-    @Override protected void onPause() { super.onPause(); asked(); }   // the screen may not come back
+    @Override protected void onPause() { homes.pause(); super.onPause(); asked(); }   // the screen may not come back
 
     // ---------------------------------------------------------------- the choices
 
@@ -239,7 +242,7 @@ public class QuizActivity extends GameActivity {
     }
     /** it did not open: the setup page is drawn again, also when the pause card was on the screen (the switch in the middle of a round) */
     private void noRoom(String why) { closeRoom(); toast(why); show(Screen.SETUP); }
-    private static byte[] asset(Context c, String name) {
+    static byte[] asset(Context c, String name) {
         try (java.io.InputStream in = c.getAssets().open(name)) { return Bounded.readAll(in, 4 << 20); } catch (Exception e) { return null; }
     }
     /** the TV hangs on a cable: the phones are then on the home's Wi-Fi, not on «the TV's» */
@@ -264,6 +267,7 @@ public class QuizActivity extends GameActivity {
         } catch (java.net.SocketException e) { return null; }
     }
     private void closeRoom() {
+        homes.close();
         QuizBank.playing = false; lobbyBtn = 0;
         if (room != null) { room.close(); room = null; }   // first the room: the phones hear that it is closed before nobody answers them
         if (server != null) { server.stopSoon(); server = null; } closeOutside();
@@ -314,7 +318,7 @@ public class QuizActivity extends GameActivity {
         shownPhase = null;   // onTick draws the first question
     }
     /** the bank's Arabic text stores Arabic-Indic digits: with Latin digits set, the question and the four answers (on the TV and on the phones) use 0-9; a sum inside the Arabic sentence is isolated left to right */
-    private QuizRoom.Q digits(QuizRoom.Q q) {
+    QuizRoom.Q digits(QuizRoom.Q q) {
         String[] tx = {fixAr(q.texts[0]), q.texts[1]};   // the English text is left as it is
         String[][] ob = new String[2][4];
         for (int p = 0; p < 4; p++) { ob[0][p] = fixAr(q.optsBy[0][p]); ob[1][p] = q.optsBy[1][p]; }
@@ -327,6 +331,7 @@ public class QuizActivity extends GameActivity {
 
     private long netCheckAt;
     @Override protected void onTick(long now) {
+        if (homes.active()) { homes.tick(); return; }
         if (screen == Screen.TASK && turns != null) { turns.tick(); return; }
         if (room == null) return;
         if (now - netCheckAt > 2000) {   // the TV lost its local network: the room closes (the phones cannot reach it any more and say so)
@@ -359,6 +364,7 @@ public class QuizActivity extends GameActivity {
     // ---------------------------------------------------------------- keys
 
     @Override protected void onKey(boolean back, boolean ok, int dx, int dy) {
+        if (screen == Screen.SETUP && homes.key(chips, back, ok, dx, dy)) return;
         switch (screen) {
             case SETUP: if (keySetup(chips, back, ok, dx, dy)) start(); break;
             case LOBBY: keyLobby(back, ok, dx, dy); break;
@@ -386,7 +392,7 @@ public class QuizActivity extends GameActivity {
     @Override protected void draw() {
         bar = null; secs = null; shownSecs = -1; strip.clear(); stripOf.clear();
         switch (screen) {
-            case SETUP: setup(chips, chips.picked("phones") == 1 ? S.t("افتح الغرفة") : S.t("ابدأ")); break;
+            case SETUP: if (homes.active()) { homes.draw(); break; } setup(chips, chips.picked("phones") == 1 ? S.t("افتح الغرفة") : S.t("ابدأ")); break;
             case LOBBY: drawLobby(); break;
             case INTRO: drawIntro(); break;
             case QUESTION: drawQuestion(false); break;

@@ -62,6 +62,8 @@ final class AdGate {
     }
 
     /** the home app's answer; no home app on this TV: no kids mode and no lock, so the games' ad alone; no answer: no ad */
+    static boolean homes(Context app) { return read(app).free && GuestsMask.clearForPlay(app); }
+
     private static Answer read(Context app) {
         final int mine = ASKED.incrementAndGet();
         Cursor q = null;

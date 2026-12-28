@@ -1,0 +1,190 @@
+package sa.urtv.screensaver;
+
+import android.os.SystemClock;
+import android.widget.TextView;
+
+/** Fastest's optional third way. It opens a menu, never a saved selection. */
+final class HomesScreen {
+    private final QuizActivity a;
+    private GameChips chips;
+    private GameChips.Row normal;
+    private boolean allowed, menu, checking;
+    private int generation, selected, cursor;
+    private long checkAt;
+    private HomesGame game;
+    private HomesGame.Mode mode;
+    private HomesGame.View shown;
+    private TextView clock;
+    private int seconds;
+
+    HomesScreen(QuizActivity activity) { a = activity; }
+    boolean active() { return menu; }
+    void resume(GameChips c) {
+        chips = c;
+        if (normal == null) normal = c.get("phones");
+        check(null);
+    }
+    void pause() { generation++; checking = false; close(); allow(false); }
+    void close() {
+        generation++; checking = false;
+        if (game != null) game.stop();
+        game = null; shown = null; clock = null; menu = false;
+    }
+
+    private void allow(boolean yes) {
+        if (allowed == yes || normal == null) return;
+        allowed = yes;
+        GameChips.Row old = chips.get("phones");
+        GameChips.Row next = yes ? new GameChips.Row(normal.key, normal.label,
+                new String[] {normal.opts[0], normal.opts[1], S.t("مع بيت ثاني")}, normal.def) : normal;
+        next.picked = old.picked;
+        int i = chips.rows.indexOf(old);
+        chips.rows.set(i, next);
+        if (chips.row == i && chips.col >= next.end) chips.col = next.picked;
+        if (!yes) close();
+    }
+
+    /** Fresh answers before opening either link, and while this room is up. */
+    private void check(HomesGame.Mode requested) {
+        if (checking && requested == null) return;
+        checking = true;
+        int mine = ++generation;
+        checkAt = SystemClock.elapsedRealtime() + 1500;
+        Thread worker = new Thread(() -> {
+            boolean yes = AdGate.homes(a.getApplicationContext());
+            a.runOnUiThread(() -> {
+                if (generation != mine || a.isFinishing() || a.isDestroyed()) return;
+                checking = false;
+                boolean changed = yes != allowed;
+                allow(yes);
+                if (allowed && menu && requested != null && game == null) {
+                    mode = requested;
+                    game = new HomesGame(OutsideRoom.RELAY, mode, () -> QuizActivity.asset(a, "quiz/starter.json"));
+                    game.start();
+                    changed = true;
+                }
+                if (changed) a.redraw();
+            });
+        }, "homes-check");
+        worker.setDaemon(true); worker.start();
+    }
+
+    void tick() {
+        if (SystemClock.elapsedRealtime() >= checkAt) {
+            if (GuestsMask.on(a)) { allow(false); a.redraw(); return; }
+            check(null);
+        }
+        if (game == null) return;
+        HomesGame.View v = game.view();
+        if (v != shown) { if (shown == null || shown.card != v.card) cursor = 0; a.redraw(); }
+        else updateClock();
+    }
+
+    boolean key(GameChips c, boolean back, boolean ok, int dx, int dy) {
+        if (!menu) {
+            if (!allowed || !ok || c.help || c.onButton() || c.rows.get(c.row) != c.get("phones") || c.col != 2) return false;
+            menu = true; selected = 0; check(null); a.redraw(); return true;
+        }
+        if (back) {
+            boolean again = game != null;
+            close(); menu = again;
+        } else if (game == null) {
+            if (ok) check(selected == 0 ? HomesGame.Mode.INVITE : HomesGame.Mode.JOIN);
+            else selected = Math.max(0, Math.min(1, selected + dx + dy));
+        } else if (shown != null) {
+            if (shown.state == HomesGame.Page.QUESTION && shown.picked < 0) {
+                if (ok) game.answer(shown.card, cursor);
+                else cursor = 2 * Math.max(0, Math.min(1, cursor / 2 + dy)) + Math.max(0, Math.min(1, cursor % 2 + dx));
+            } else if (ok && (shown.state == HomesGame.Page.FAILED || shown.state == HomesGame.Page.END || shown.state == HomesGame.Page.LEFT)) {
+                close(); menu = true;
+            }
+        }
+        a.redraw();
+        return true;
+    }
+
+    private void line(String s, int y, int size, int ink) {
+        a.root.addView(a.centered(s, a.fitLine(s, size, 1690), ink, true), a.at(1728, size * 1.7f, 96, y));
+    }
+
+    private void button(String s, int i, int y) {
+        boolean focus = selected == i;
+        a.root.addView(a.tag(s, a.fitLine(s, 52, 1410), focus ? GameLook.WHITE : 0x9917140F,
+                focus ? GameLook.WORD : GameLook.WHITE, 126), a.at(1490, 126, 215, y));
+    }
+
+    void draw() {
+        clock = null;
+        if (game == null) {
+            a.page(S.t("مع بيت ثاني"), S.tv(QuizActivity.NAME));
+            line(S.t("خمس أسئلة، وكل بيت يلعب بريموت واحد"), 246, 56, GameLook.WHITE);
+            button(S.t("أرسل رابط لصديقي"), 0, 408);
+            button(S.t("معي رابط من صديقي"), 1, 565);
+            line(S.t("نلعب عبر urtv.tv بدون أسماء أو محادثة"), 826, 40, GameLook.LAMP);
+            a.hints("▲ ▼", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"), S.t("رجوع"), S.t("الإعدادات"));
+            return;
+        }
+        shown = game.view();
+        switch (shown.state) {
+            case QUESTION: case REVEAL: question(); return;
+            case CODE: code(); break;
+            case CONNECT:
+                a.gameGround(); line(S.t("لحظة، نفتح الغرفة"), 422, 84, GameLook.WHITE); break;
+            default:
+                a.page(S.t("مع بيت ثاني"), S.tv(QuizActivity.NAME));
+                if (shown.state == HomesGame.Page.FAILED) line(S.t("ما فتح الرابط، جرّبوا مرة ثانية"), 360, 74, GameLook.WHITE);
+                else {
+                    String title = shown.state == HomesGame.Page.LEFT ? S.t("البيت الثاني طلع، يعطيكم العافية") :
+                            shown.one == shown.two ? S.t("تعادل") : S.t("الفوز لـ %s", name(shown.one > shown.two));
+                    line(title, 300, 82, GameLook.WHITE);
+                    line(score(), 510, 64, GameLook.LAMP);
+                }
+                selected = 0; button(S.t("رجوع للغرفة"), 0, 756); return;
+        }
+        a.hints(S.t("رجوع"), S.t("إلغاء"));
+    }
+
+    private void code() {
+        boolean send = mode == HomesGame.Mode.INVITE;
+        a.page(send ? S.t("أرسل رابط لصديقي") : S.t("معي رابط من صديقي"), S.tv(QuizActivity.NAME));
+        a.root.addView(a.card("", 40, GameLook.WHITE, 644, 644, 1), a.at(644, 644, 180, 262));
+        a.root.addView(new QuizActivity.QrView(a, QrCode.encode(shown.qr)), a.at(508, 508, 248, 330));
+        String how = send ? S.t("صوّر الكود بجوالك وشارك الرابط مع صديقك") : S.t("صوّر الكود بجوالك والصق رابط صديقك");
+        a.root.addView(a.card(how, 60, GameLook.CARD, 846, 318, 3), a.at(846, 318, 920, 320));
+        String wait = S.t("ننتظر البيت الثاني دقيقتين");
+        a.root.addView(a.centered(wait, a.fitLine(wait, 46, 820), GameLook.LAMP, true), a.at(846, 104, 920, 680));
+    }
+
+    private String name(boolean one) { return S.t("بيت %s", a.num(one ? 1 : 2)); }
+    private String score() {
+        return name(true) + "   " + a.num(shown.one) + "     •     " + name(false) + "   " + a.num(shown.two);
+    }
+    private void updateClock() {
+        if (clock == null) return;
+        int n = Math.max(0, (int) ((shown.until - System.nanoTime() / 1_000_000L + 999) / 1000));
+        if (n != seconds) { seconds = n; clock.setText(a.num(n)); }
+    }
+    private void question() {
+        a.gameGround();
+        boolean reveal = shown.state == HomesGame.Page.REVEAL;
+        String headline = S.t("السؤال %s من %s", a.num(shown.card + 1), a.num(HomeRound.COUNT));
+        if (reveal) headline = shown.winner == HomeRound.NONE ? S.t("ما أحد جاوب صح") :
+                shown.winner == HomeRound.TIE ? S.t("نقطة لكل بيت") : S.t("الأسرع %s", name(shown.winner == HomeRound.FIRST));
+        a.root.addView(a.text(headline, a.fitLine(headline, 54, 960), GameLook.LAMP, true), a.at(970, 92, 96, 92));
+        if (!reveal) {
+            clock = a.tag("", 64, GameLook.GOLD, GameLook.WORD, 92);
+            a.root.addView(clock, a.at(160, 92, 1664, 82)); seconds = -1; updateClock();
+        }
+        String who = S.t("أنتم %s", name(shown.host));
+        a.root.addView(a.centered(who, a.fitLine(who, 44, 490), GameLook.WHITE, true), a.at(500, 90, 1110, 92));
+        QuizRoom.Q q = a.digits(shown.question);
+        a.root.addView(a.card(q.text(a.en), 92, GameLook.CARD, 1728, 262, 3), a.at(1728, 262, 96, 196));
+        for (int i = 0; i < 4; i++) {
+            int state = reveal ? i == q.correct ? GameActivity.STAMP_RIGHT : GameActivity.STAMP_WRONG :
+                    shown.picked == i ? GameActivity.MARKED : shown.picked < 0 && cursor == i ? GameActivity.STAMP_FOCUS : GameActivity.STAMP;
+            a.root.addView(a.choice(a.letter(i), q.opt(i, a.en), state, 864, 172), a.at(864, 172, 96 + i % 2 * 864, 486 + i / 2 * 172));
+        }
+        line(score(), 852, 46, GameLook.WHITE);
+        a.hints(S.t("اختيار"), S.t("تأكيد"), S.t("رجوع"), S.t("خروج"));
+    }
+}

@@ -52,6 +52,8 @@ final class GuestsMask {
     }
 
     /** the home's answer (a query to its process: only on a thread); -1 when it did not answer: as it last said */
+    static boolean clearForPlay(Context app) { return ask(app) == 0 && !kept(app); }
+
     private static int ask(Context c) {
         Cursor q = null;
         try {
