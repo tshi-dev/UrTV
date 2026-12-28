@@ -435,8 +435,9 @@ public class PhoneActivity extends Activity implements PrivateScreen {
             below.addView(back, bp);
             return focus != null ? focus : back;
         }
-        below.addView(text(S.t("الجوالات المتصلة"), 16, "Medium", GOLD, Dir.start()), right(dp(4)));
-        if (phones.isEmpty()) below.addView(text(S.t("ما فيه جوال متصل."), 14, "Regular", DIM, Dir.start()), right(dp(8)));
+        boolean list = !show || !phones.isEmpty();   // the photos' page says it only when there is one
+        if (list) below.addView(text(S.t("الجوالات المتصلة"), 16, "Medium", GOLD, Dir.start()), right(dp(4)));
+        if (list && phones.isEmpty()) below.addView(text(S.t("ما فيه جوال متصل."), 14, "Regular", DIM, Dir.start()), right(dp(8)));
         int n = 0;
         for (final Sessions.Info s : phones) {
             n++;

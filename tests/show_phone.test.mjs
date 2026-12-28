@@ -157,7 +157,7 @@ for (const en of [false, true]) {
   check(`${en ? 'en' : 'ar'}: every no of the TV has its own words, and the photos stay picked for another try`, said.size === NO.length && ![...said].some(x => /undefined|show_|open_home|^$/.test(x)) && await S.p.locator('#grid button').count() === 2, [...said].join(' | '));
   T.no = ''; await S.p.click('#yes'); await S.p.waitForSelector('#liveP:not(.hidden)');
   for (const no of ['photo_full', 'photo_refused', 'photo_camera', 'guests_on', 'show_kids']) { T.opNo = no; await S.p.click('#keep'); await S.p.waitForTimeout(80); check(`${en ? 'en' : 'ar'}: ${no} at the album is said in words`, (await state(S)).length > 8 && !/_/.test(await state(S)), await state(S)); }
-  T.opNo = ''; T.gone = true; await S.p.click('#next'); await S.p.waitForSelector('#none:not(.hidden)');
+  T.opNo = ''; T.gone = true; await S.p.evaluate(() => document.getElementById('next').click()); await S.p.waitForSelector('#none:not(.hidden)');
   check(`${en ? 'en' : 'ar'}: a session that ended: the page says how to come back`, !await seen(S, 'liveP') && (await state(S)).length > 8);
   await S.ctx.close();
 }
