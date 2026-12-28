@@ -25,7 +25,8 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
     protected Screen screen = Screen.SETUP; protected GameChips chips; protected AskRound game; protected String[] names = new String[0]; protected final Random rnd = new Random();
     /** the ids of the questions in the order they are asked (null: made by code, nothing to remember), for «nothing repeats on this TV» */
     protected final List<String> ids = new ArrayList<>();
-    private GameTurns turns; private GameScore score; private int[][] who = new int[0][]; private String more; private int sel; private long phaseAt, askMs, pausedAt; private TimeBar bar; private TextView secs; private int shownSecs;
+    private GameTurns turns; private GameScore score; private int[][] who = new int[0][]; private String more; private int sel; private long phaseAt, askMs, pausedAt; private long[] took = new long[0];   // how long each phone needed for this question
+    private TimeBar bar; private TextView secs; private int shownSecs;
     private final List<View[]> strip = new ArrayList<>();
     /**
      * A round goes on when it moves between the phones and the remote. The sides are the same ones, with their names, characters and points: people, or teams (`team`; then the phones play for them in turns
@@ -91,7 +92,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
     /** what player `p` wrote, over their head once the answer is shown; null: nothing */
     protected String wrote(int p) { return null; }
     /** the line over the answer: `f` was first (-1: nobody) */
-    protected String told(int f, boolean alone) { return f < 0 ? alone ? S.t("غلط، شوفوا الجواب الصح") : S.t("ما أحد عرفها") : alone ? S.t("صح، نقطة لك") : S.t("الأول: %s", names[f]); }
+    protected String told(int f, boolean alone) { return f < 0 ? alone ? S.t("غلط، شوفوا الجواب الصح") : S.t("ما أحد عرفها") : S.t("صح، نقطة لك"); }
     private boolean typed() { return now().optsBy[0].length == 0; }
 
     // ---------------------------------------------------------------- the frame
@@ -196,7 +197,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
     private void ask() {
         if (game.over()) { ended(true); return; }
         for (int i = 0; i < game.players(); i++) if (plays(i)) send(i); else phones.room.hold(i, S.p("شوفوا التلفزيون"));
-        effect(GameSounds.FLIP, .5f, 0); go(Screen.ASK);
+        took = new long[game.players()]; effect(GameSounds.FLIP, .5f, 0); go(Screen.ASK);
     }
     private void reveal() {
         game.reveal(); boolean any = false; int[] of = new int[game.players()]; for (int p = 0; p < of.length; p++) of[p] = side(p);
@@ -224,10 +225,10 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
         long age = now - phaseAt;
         if (screen == Screen.ASK) {
             boolean all = true, typed = typed(), came = false;
-            for (int p = 0; p < game.players(); p++) {
-                boolean had = game.gave(p);
-                if (typed) { String[] t = phones.room.typed(p); if (t != null && !had && !game.give(p, -1, t[0], now)) phones.room.again(p, S.p("اكتب رقم فقط")); } else { int a = phones.room.reply(p); if (a >= 0) game.give(p, a, null, phones.room.repliedAt(p)); }
-                came |= !had && game.gave(p); all &= game.gave(p) || phones.room.left(p) || !plays(p);
+            for (int k = 0; k < game.players(); k++) {   // the places take turns: on the same millisecond it is not always the same one that is first (FirstPress)
+                int p = (k + game.index()) % game.players(); boolean had = game.gave(p);
+                if (typed) { String[] t = phones.room.typed(p); if (t != null && !had && !game.give(p, -1, t[0], phones.room.repliedAt(p))) phones.room.again(p, S.p("اكتب رقم فقط")); } else { int a = phones.room.reply(p); if (a >= 0) game.give(p, a, null, phones.room.repliedAt(p)); }
+                if (!had && game.gave(p)) { came = true; took[p] = phones.room.repliedAt(p) - phaseAt; } all &= game.gave(p) || phones.room.left(p) || !plays(p);
             }
             if (came) effect(GameSounds.TAP, .4f, 0);
             if (all || askMs > 0 && age >= askMs) { reveal(); return; }
@@ -280,7 +281,9 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
     private void drawAsk(boolean reveal) {
         QuizRoom.Q q = now(); boolean typed = typed(), timed = askMs > 0; int f = reveal ? first() : -1; float h = lines() ? 172 : !typed ? 262 : reveal ? 224 : 344, y = 196 + h; String note = reveal ? note(q) : null;   // where the phones write the answer the page has room: the question takes it
         String head = !reveal ? drawn != null ? S.t("سؤال كسر التعادل") : S.t("السؤال %s من %s", num(before + game.index() + 1), num(planned)) : told(f < 0 ? f : side(f), alone());
-        root.addView(text(head, fitLine(head, 58, 1400), GameLook.LAMP, true), at(1400, 92, 96, 92));
+        if (f >= 0 && rightOrWrong() && !alone()) fastest(name(f), took[f], face(f), playerColour(f), 96, 58, 1728, 126);
+        else if (f >= 0 && !alone()) speaks("", head, face(f), GamePeople.WON, playerColour(f), 96, 58, 1728, 126);   // the nearest number, not the quickest
+        else root.addView(text(head, fitLine(head, 58, 1400), GameLook.LAMP, true), at(1400, 92, 96, 92));
         root.addView(question(this, q, 1728, h), at(1728, h, 96, 196));
         if (!reveal && timed) {
             secs = boxed("", 72, GameLook.WORD); secs.setBackground(round(GameLook.GOLD, 28)); root.addView(secs, atEnd(170, 96, 96, 82));

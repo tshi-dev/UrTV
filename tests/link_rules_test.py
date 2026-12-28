@@ -13,7 +13,7 @@ DUMP = """package sa.urtv.screensaver; public class LinkDump { public static voi
  o.print(new String(GameBundle.open("link", java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(a[0]))), "UTF-8")); } }"""
 with tempfile.TemporaryDirectory() as t:
     (pathlib.Path(t) / "LinkDump.java").write_text(DUMP, encoding="utf-8")
-    srcs = [G / "LinkGame.java", G / "LinkClue.java", G / "LinkPicks.java", *(APP / f"{n}.java" for n in ("LinkCaptains", "PhoneRoom", "GamePhoneRoom", "PhoneTurn", "GamePeople", "QuizRoom", "DigitsText", "GameBundle", "MiniJson")), ROOT / "tests/LinkRulesTest.java", pathlib.Path(t) / "LinkDump.java"]
+    srcs = [G / "LinkGame.java", G / "LinkClue.java", G / "LinkPicks.java", *(APP / f"{n}.java" for n in ("LinkCaptains", "PhoneRoom", "GamePhoneRoom", "FirstPress", "PhoneTurn", "GamePeople", "QuizRoom", "DigitsText", "GameBundle", "MiniJson")), ROOT / "tests/LinkRulesTest.java", pathlib.Path(t) / "LinkDump.java"]
     c = subprocess.run(["javac", "-nowarn", "-encoding", "UTF-8", "-d", t, *map(str, srcs)], capture_output=True, text=True); check("the rules compile without Android", c.returncode == 0, c.stderr[-600:])
     if c.returncode: sys.exit(1)
     r = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", t, "sa.urtv.screensaver.LinkRulesTest", str(ROOT / "assets/games/link.gb")], capture_output=True, text=True)

@@ -104,9 +104,10 @@ public class MissingWordActivity extends GameActivity {
     private void ask() {
         timeUp = false; typed = null; clock.start(MissingWord.SECONDS[chips.picked("time")] * 1000L, System.currentTimeMillis()); effect(GameSounds.FLIP, .5f, game.index > 0 ? 350 : 0); go(Screen.ASK);   // the next statement: a card put down, after the tone of the verdict
         if (onPhones() && game.current() != null) {   // the statement goes to the phone of the team whose turn it is; the others wait
-            for (int i = 0; i < phones.room.count(); i++) {
-                if (i == game.turn) phones.room.card(i, GamePhoneRoom.TEXT, "", digits(game.current().text(en)).replace(MissingWord.BLANK, "_____"), S.p("اكتبوا الكلمة الناقصة"), new String[]{S.p("الكلمة")}, null, -1);
-                else phones.room.hold(i, S.p("دور %s", phoneName(names[game.turn])));
+            phones.room.others(game.turn, S.p("الدور على"), S.p("شوفوا التلفزيون"));
+            if (game.turn < phones.room.count()) {
+                phones.room.card(game.turn, GamePhoneRoom.TEXT, "", digits(game.current().text(en)).replace(MissingWord.BLANK, "_____"), S.p("اكتبوا الكلمة الناقصة"), new String[]{S.p("الكلمة")}, null, -1);
+                phones.room.lit(game.turn);
             }
         }
     }

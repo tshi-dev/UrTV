@@ -51,13 +51,17 @@ public class PhoneChoice {
         return best;
     }
     public boolean sideRight(int side) { return sideAnswer(side) == right; }
+    /** the player who was right first, -1: nobody */
+    public int fastest() { int f = -1; for (int k = 0; k < players; k++) { int p = (k + index) % players; if (chosen[p] == right && (f < 0 || at[p] < at[f])) f = p; } return f; }
+    /** when `player` answered, on the clock of `answer` */
+    public long when(int player) { return at[player]; }
     /** the answer comes: false while it is held */
     public boolean reveal() {
         if (phase != Phase.ASK || held) return false;
         phase = Phase.ANSWER;
         if (teams > 0) { for (int s = 0; s < sides; s++) if (sideRight(s)) gained[s] = 1; }
         else for (int p = 0; p < players; p++) if (chosen[p] == right) {
-            int before = 0; for (int o = 0; o < players; o++) if (o != p && chosen[o] == right && (at[o] < at[p] || (at[o] == at[p] && o < p))) before++;
+            int before = 0; for (int o = 0; o < players; o++) if (o != p && chosen[o] == right && (at[o] < at[p] || (at[o] == at[p] && Math.floorMod(o - index, players) < Math.floorMod(p - index, players)))) before++;
             gained[p] = players == 1 ? 1 : before == 0 ? 3 : before == 1 ? 2 : 1;
         }
         if (drawn != null) for (int s = 0; s < sides; s++) gained[s] = drawn[s] ? Math.min(1, gained[s]) : 0;

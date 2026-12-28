@@ -69,7 +69,7 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 3. جاوبوا بصوت عالي، بوقت أو بدون وقت. زر خيارات فيه خيارات كلها تبدأ بحرف الخلية، وزر اكشف الجواب يبيّنه. / Answer out loud, with a timer or without. The Options button gives choices that all start with the cell's letter, and Show the answer reveals it.
 4. اختاروا مين جاوب صح، والخلية له. وإذا اخترتوا ما أحد تبقى فاضية. / Pick who was right, and the cell is theirs. If it was nobody, the cell stays free.
 5. من جاوب صح يختار الحرف التالي (أو بالتناوب، حسب الإعداد). / Whoever was right picks the next letter (or by turns, per the setting).
-**بالجوالات** في كل سؤال، أول واحد يضغط الجرس في جواله يجاوب. والجوالات تتوزع على الفريقين بالدور. / On each question, whoever presses the buzzer on their phone first answers. The phones are shared between the two teams in turn.
+**بالجوالات** في كل سؤال، أول واحد يضغط الجرس في جواله يجاوب، ولو غلط يضغط غيره. والجوالات تتوزع على الفريقين بالدور. / On each question, whoever presses the buzzer on their phone first answers. The phones are shared between the two teams in turn.
 **النقاط** بدون نقاط، واللوحة تحسم. / No points: the board decides.
 **النهاية** أول فريق يوصّل سلسلة بين جهتيه يفوز، وتضوي السلسلة. / The first team to join its two sides with a chain wins, and the chain lights up.
 

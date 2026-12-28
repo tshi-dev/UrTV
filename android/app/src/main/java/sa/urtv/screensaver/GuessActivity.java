@@ -69,8 +69,9 @@ public class GuessActivity extends PartyActivity {
         String[] f = new String[game.topBid]; for (int i = 0; i < f.length; i++) f[i] = phoneNum(i + 1);
         for (int i = 0; i < game.players; i++) {
             if (i == game.winner) phones.room.card(i, GamePhoneRoom.TEXT, "", S.p("اكتب %s من: %s", num(game.topBid), game.topic().text(en)), "", f, null, -1);
-            else phones.room.hold(i, S.p("الكتابة الآن عند %s", names[game.winner]));
+            else phones.room.others(game.winner, S.p("الكتابة الآن عند"), "");
         }
+        phones.room.lit(game.winner);
         go(Screen.ANSWER);
     }
     private void toReveal() {
@@ -125,7 +126,7 @@ public class GuessActivity extends PartyActivity {
                 hints(S.t("اختيار"), S.t("كفاية أرقام"), S.t("رجوع"), S.t("إيقاف مؤقت")); return;
             case ANSWER: {
                 topic(S.t("أعلى رقم: %s", num(game.topBid)), round(), 306); time(96, 1728, 522, answerMs);
-                said(S.t("الكتابة الآن عند %s", names[game.winner]), 556); people(new int[] {game.winner}, 96, 1728, scene.on() ? 872 : 790, 250, GamePeople.THINK, p -> true, null, null);
+                speaks(S.t("الكتابة الآن عند"), names[game.winner], phones.room.look(game.winner), GamePeople.THINK, phoneColour(game.winner), 360, 616, 1200, 240);
                 hints(S.t("اختيار"), S.t("كفاية، نشوف النتيجة"), S.t("رجوع"), S.t("إيقاف مؤقت")); return;
             }
             case REVEAL: reveal(); return;

@@ -24,7 +24,7 @@ full = Path(tempfile.mkdtemp()) / "full.json"
 full.write_text(json.dumps({"v": 1, "L": "".join(ix["letters"]), "S": "".join(ix["short_letters"]), "a": ix["index"], "e": ix["en_index"]}, ensure_ascii=False), encoding="utf-8")
 for pkg, test, data, parts in RUNS:
     engine = [GAMES / pkg / f"{pkg.capitalize()}{p}.java" for p in parts]
-    loader = [APP / f for f in ("GamesBoardData.java", "MiniJson.java", "QuizBankCheck.java", "QuizPick.java", "QuizRoom.java", "GamePeople.java", "PhoneRoom.java", "DigitsText.java")] + sorted(p for d in ("hive", "word5") for p in (GAMES / d).glob("*.java") if d != pkg)
+    loader = [APP / f for f in ("GamesBoardData.java", "MiniJson.java", "QuizBankCheck.java", "QuizPick.java", "QuizRoom.java", "FirstPress.java", "GamePeople.java", "PhoneRoom.java", "DigitsText.java")] + sorted(p for d in ("hive", "word5") for p in (GAMES / d).glob("*.java") if d != pkg)
     with tempfile.TemporaryDirectory() as tmp:
         c = subprocess.run(["javac", "-nowarn", "-d", tmp, *map(str, engine), *map(str, loader), str(ROOT / f"tests/{test}.java")], capture_output=True, text=True)
         check(f"{pkg}: the engine compiles on a plain JVM", c.returncode == 0, c.stderr[-800:])
