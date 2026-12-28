@@ -67,3 +67,30 @@ def bisht(P,Q,N,m,p,col="#3A2417",gold="#C79A3E"):
     for k,(q,h) in zip(e,L): k.position=q; k.color=(*lin(h),1)
     T.links.new(a.outputs["Fac"],r.inputs[0]); T.links.new(r.outputs[0],b.inputs["Base Color"]); mt=T.nodes.new("ShaderNodeMath"); mt.operation="LESS_THAN"; mt.inputs[1].default_value=.215; T.links.new(a.outputs["Fac"],mt.inputs[0]); k=T.nodes.new("ShaderNodeMath"); k.operation="MULTIPLY"; k.inputs[1].default_value=.55; T.links.new(mt.outputs[0],k.inputs[0]); T.links.new(k.outputs[0],b.inputs["Metallic"])
     o=mesh("bisht",B(V2),F2,M); attr(o,"edge",dist[u2],"FLOAT"); s=o.modifiers.new("t","SOLIDIFY"); s.thickness=.045; return V2,F2
+
+def cutout(V,F,g,grad):
+    """keeps where g>0; the border is drawn exactly onto g=0"""
+    pos=g>0; k=(pos[F]).sum(1)>=3; f=F[k]; E=np.sort(np.concatenate([f[:,[i,(i+1)%4]] for i in range(4)]),1); e,c=np.unique(E,axis=0,return_counts=True); b=np.unique(e[c==1]); b=b[np.abs(g[b])<.12]; W=V.copy(); W[b]-=grad[b]*g[b][:,None]; u=np.unique(f); m=-np.ones(len(V),int); m[u]=np.arange(len(u)); return W[u],m[f],b
+def solid(parts,vox,n):
+    import bmesh; from cloth import Field
+    b=bmesh.new()
+    for v,f in parts:
+        t=bmesh.new(); vs=[t.verts.new(x) for x in v.tolist()]; [t.faces.new([vs[int(i)] for i in q if i>=0]) for q in f]; bmesh.ops.holes_fill(t,edges=[e for e in t.edges if e.is_boundary],sides=0); bmesh.ops.triangulate(t,faces=[q for q in t.faces if len(q.verts)>4]); bmesh.ops.recalc_face_normals(t,faces=t.faces[:]); me=bpy.data.meshes.new("t"); t.to_mesh(me); t.free(); b.from_mesh(me)
+    me=bpy.data.meshes.new("s"); b.to_mesh(me); b.free(); o=bpy.data.objects.new("s",me); bpy.context.scene.collection.objects.link(o); r=o.modifiers.new("r","REMESH"); r.mode="VOXEL"; r.voxel_size=vox; bpy.context.view_layer.update(); e=o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); W=np.zeros(len(e.vertices)*3,"f4"); e.vertices.foreach_get("co",W); L=np.zeros(len(e.loops),"i4"); e.loops.foreach_get("vertex_index",L); W=H(W.reshape(-1,3).astype(float)); Q=L.reshape(-1,4).copy(); bpy.data.objects.remove(o); return lap(W,Q,n),Q
+def shayla(C,Q,robe,m,p,col="#1B1A1E"):
+    """the scarf: close round the face, soft folds from the chin backwards, one gathered turn round the neck"""
+    from cloth import clothmat,Field
+    mt=mat("shayla",col,.62,sheen=.45,spec=.3); eye,ch=m.c,m.gn; V,F=solid([(C,Q),(B(robe[0]),robe[1])],.045,45); n=normals(V,F); n=-n if (n*(V-V.mean(0))).sum()<0 else n; x,y,z=V.T
+    dy,dz=y-(ch[1]-.1),z-(ch[2]-.35); ph=np.arctan2(dy,-dz); dist=np.hypot(dy,dz); fo=.030*np.maximum(0,np.sin(ph*11+.5*np.sin(ph*3)))*sm(.45,1.0,dist)*(1-sm(1.5,2.3,dist))*sm(.35,.7,np.abs(x)); hat=.03*sm(eye[1]+.5,eye[1]+1.2,y)
+    V=V+n*(.085+fo+hat)[:,None]; x,y,z=V.T; top,bot=eye[1]+.76,ch[1]-.03; cy,ry=(top+bot)/2,(top-bot)/2; rx=p.get("oval",.80); q=np.maximum(((np.abs(x)/rx)**2.3+(np.abs(y-cy)/ry)**2.3),1e-9)**(1/2.3); g=np.where(z>.35,(q-1)*rx,9.); gr=np.stack([x,y-cy,0*x],1); gr/=np.linalg.norm(gr,axis=1)[:,None]+1e-9
+    low=y-(ch[1]-1.25); g2=np.where(low<0,-9.,g); W,f,b=cutout(V,F,g2,gr); o=mesh("hood",B(W),f,mt); s=o.modifiers.new("s","SMOOTH"); s.factor=.5; s.iterations=2; t=o.modifiers.new("t","SOLIDIFY"); t.thickness=.045; t.offset=1
+    # the turn round the neck
+    S=Field([(C,Q),(B(robe[0]),robe[1])]); T=np.linspace(0,2*math.pi,241); J=np.linspace(0,1,64); R=np.zeros((64,241))
+    for i,s_ in enumerate(J):
+        yy=ch[1]-.30-.98*s_-.10*np.cos(T)+.16*np.sin(T+.5)*(s_-.3); rr=np.linspace(2.6,.2,140); d=np.stack([S(np.stack([np.sin(T)*r,yy,.42+np.cos(T)*r],1)) for r in rr]); k=np.argmax(d<.13,0); R[i]=rr[k]
+    R=np.minimum(R,1.55); K=np.hanning(15); K/=K.sum()
+    for _ in range(3): R=np.apply_along_axis(lambda a:np.convolve(np.pad(a[:-1],7,"wrap"),K,"valid"),1,R); R=np.concatenate([R,R[:,:1]],1); R=np.apply_along_axis(lambda a:np.convolve(np.pad(a,7,"edge"),K,"valid"),0,R)
+    P=[]
+    for i,s_ in enumerate(J):
+        yy=ch[1]-.30-.98*s_-.10*np.cos(T)+.16*np.sin(T+.5)*(s_-.3); env=math.sin(math.pi*min(1,max(0,s_)))**.5; w=s_*5.2+.35*np.sin(T+1)+.12*np.sin(3*T); pl=np.abs(np.sin(w*math.pi/1.3))**.8; r=R[i]+.05+.13*env+.075*pl*env+.02*np.sin(T*5+s_*7)*env; P.append(np.stack([np.sin(T)*r,yy+.03*pl,.42+np.cos(T)*r],1))
+    P=np.concatenate(P); o=mesh("turn",B(P),[(i*241+j,i*241+j+1,(i+1)*241+j+1,(i+1)*241+j) for i in range(63) for j in range(240)],mt); s=o.modifiers.new("s","SUBSURF"); s.levels=s.render_levels=1; t=o.modifiers.new("t","SOLIDIFY"); t.thickness=.04

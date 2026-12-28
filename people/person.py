@@ -45,7 +45,7 @@ def teeth(V,m,V1,mt,low=True):
     O=[]
     for up in ((1,0) if low else (1,)):
         d=np.zeros(3) if up else (V1[2392]-V[2392])*[0,1,1]; a=np.linspace(-1.25,1.25,97); w=m.mc[0]*(.98 if up else .9); z0=min(m.st[2],m.mc[2]+.2)-.035-(0 if up else .03); dep=.34; x=w*np.sin(a); zz=z0-dep*(1-np.cos(a)); scal=.012*np.abs(np.sin(a*5.2+ (0 if up else .3)))**.5
-        y0=m.st[1]+(-.045 if up else -.055); y1=y0+(.17 if up else -.14); R=[]; J=np.linspace(0,1,7)
+        y0=(V1[493][1]-.080) if up else m.st[1]-.055; y1=y0+(.17 if up else -.14); R=[]; J=np.linspace(0,1,7)
         for j in J: b=.022*math.sin(j*math.pi*.9+.15); R.append(np.stack([x*(1+b*.2),np.full_like(x,y0+(y1-y0)*j)+(0 if j>.2 else (scal if not up else -scal)*(-1))*0,zz+b-(1-scal/.012)*.010],1)+d)
         P=np.concatenate(R); n=len(a); O.append(mesh("teeth",B(P),[(i*n+j,i*n+j+1,(i+1)*n+j+1,(i+1)*n+j) for i in range(6) for j in range(n-1)],mt))
     return O
@@ -103,6 +103,7 @@ def dressed(p,x="calm",f=None):
     import cloth as cl,dress as dr
     f=f or face(p,x); C=subdiv(B(f["O"]["calm"]),hd.F[hd.G=="body"],2)[0]; P=H(C); Q=f["Q"]; N=H(normals(C,Q)); m=f["m"]; tv,tf=dr.thobe(P,Q,N,m,p)
     if p.get('bisht') is not None: tv,tf=dr.bisht(P,Q,N,m,p,**p['bisht'])
+    if p.get('shayla') is not None: dr.shayla(C,Q,(tv,tf),m,p,**p['shayla']); return f
     if not p.get("cloth"): return f
     q=dict(p["cloth"]); kind=q.pop("kind","shemagh"); colr=q.pop("col","#F3F1EC"); r=dr.Ring(P,f["e"],q); [q.pop(k,0) for k in("agal_y","agal_tilt")]; cv,cf=dr.taqiyah(P,Q,N,r); mesh("cap",B(cv),cf,mat("cap",colr if kind=="plain" else "#F5F3EE",.8,sss=.05,scale=.05)).modifiers.new("t","SOLIDIFY").thickness=.02
     key=json.dumps([p.get("cloth"),p.get("face"),p.get("age"),p.get("male")],sort_keys=True); fn=os.path.join(OUT,"drape_%s.npz"%hashlib.md5(key.encode()).hexdigest()[:8])
