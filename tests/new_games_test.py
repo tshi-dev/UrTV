@@ -60,9 +60,9 @@ check("emoji: the puzzles come from the bundled bank, nothing repeats on this TV
 check("the bundled emoji bank is a bundle", (ROOT / "assets/games/emoji.gb").read_bytes()[:3] == b"GB1" and "كبسة".encode() not in (ROOT / "assets/games/emoji.gb").read_bytes())
 lk = src("LinkActivity.java")
 check("link: the key goes only to the two captains' phones (a key card), the rest get the words to touch or a wait line; the TV shows the key only on the end screen; nothing repeats on this TV",
-      "GamePhoneRoom.KEY" in lk and "if (s == captains[team - 1])" in lk and "boolean open = key || game.shown[i]" in lk and len(re.findall(r"board\([^;]*, true\)", lk)) == 2 and "keep(); last = -1; turn();" in lk and 'GameBundles.load(this, "link")' in lk)
+      "GamePhoneRoom.KEY" in lk and "if (s == captains[team - 1])" in lk and "boolean open = key || game.shown[i]" in lk and len(re.findall(r"\bboard\(true\)", lk)) == 2 and "keep(); last = dealt = -1;" in lk and 'GameBundles.load(this, "link")' in lk)
 check("the phone page and room: a key card is a grid of the words coloured by the key, with number buttons only when the card offers them; it takes answers only for those numbers",
-      "c.kind === 'key'" in page and ".kc{" in page and "case KEY:" in room)
+      "c.kind === 'keys' ? linkPoint(c) : linkKey(c, got)" in page and "now = c.acts.length > 0" in page and "case KEY:" in room)
 check("the bundled link words are a bundle", (ROOT / "assets/games/link.gb").read_bytes()[:3] == b"GB1" and "بحر".encode() not in (ROOT / "assets/games/link.gb").read_bytes())
 ni = src("NightActivity.java")
 ncards = ni[ni.index("the phones' cards"):ni.index("// ---------------------------------------------------------------- the clock")]
@@ -78,7 +78,7 @@ check("night: the night ends for everyone together, a fixed while after the LAST
 check("night: a refused choice, or one that is being changed, holds the night open (within its 60 s), and the TV counts the refused one like any other: the number tells nothing",
       "screen == Screen.NIGHT ? game.stands(i) : phones.room.replied(i)" in ni and "if (!all()) allAt = 0; else if (allAt == 0) allAt = now;" in ni and "boolean ok = game.choose(p, target); chosen[p] = true;" in ni and "chosen[p] = false; game.change(p);" in ni)
 fh, ch, od = src("ForeheadActivity.java"), src("CharadesActivity.java"), src("OddOneActivity.java")
-check("link: the captains come from LinkCaptains, and whoever saw the key gets no words to touch for the rest of the round", "caps.settle(" in lk and "caps.tell(s);" in lk and lk.index("caps.knows(s)) phones.room.hold(") < lk.index("GamePhoneRoom.PICK") and "caps.round(); seats(); begin();" in lk)
+check("link: the captains come from LinkCaptains, and whoever saw the key gets no words to touch for the rest of the round", "caps.settle(" in lk and "caps.tell(s);" in lk and lk.index("caps.knows(s)) phones.room.hold(") < lk.index("GamePhoneRoom.KEYS") and "caps.round(nth, names.length);" in lk)
 check("forehead, charades: the turn goes past a phone that is not there (PhoneTurn), and past the one that has it when it does not come", "turns.next(mine, game.round())" in fh and "turns.gone(seat, now) && playerSeat() != seat" in fh and "turns.next(mine, nth / step)" in ch and "turns.gone(actor, now)" in ch and "phones.room.left(actor)" in ch)
 check("odd-one: «العب من جديد» goes on at once only when nobody has left; else the room opens again and nobody who is gone is dealt a word", "if (onPhones() && phones.room.active() == phones.room.count()) { begin(" in od)
 gu = src("GuessActivity.java")

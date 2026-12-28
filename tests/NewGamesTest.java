@@ -204,7 +204,7 @@ public final class NewGamesTest {
         LinkGame g = new LinkGame(LinkGame.pick(all, new HashSet<>(), new Random(4)), new Random(4));
         int[] c = new int[4]; for (int k : g.key) c[k]++;
         check("link: the key has 9 words for the team that starts, 8 for the other, 7 neutral, 1 ending word; the key string says the same", c[g.starter] == 9 && c[g.other(g.starter)] == 8 && c[LinkGame.NONE] == 7 && c[LinkGame.END] == 1 && g.keyString().length() == 25 && g.keyString().chars().filter(ch -> ch == 'x').count() == 1);
-        check("link: the starting team plays first; a clue needs a number from 1 to 9; no touching before the clue", g.turn == g.starter && g.phase == LinkGame.Phase.CLUE && !g.guess(0) && !g.clue(0) && !g.clue(10) && g.clue(2) && g.guessesLeft == 3);
+        check("link: the starting team plays first; a clue is 1 to 9, none (0) or open (10); no touching before the clue", g.turn == g.starter && g.phase == LinkGame.Phase.CLUE && !g.guess(0) && !g.clue(-1) && !g.clue(11) && g.clue(2) && g.guessesLeft == 3);
         int mine = -1, neutral = -1, theirs = -1;
         for (int i = 0; i < 25; i++) { if (g.key[i] == g.turn && mine < 0) mine = i; else if (g.key[i] == LinkGame.NONE && neutral < 0) neutral = i; else if (g.key[i] == g.other(g.turn) && theirs < 0) theirs = i; }
         int team = g.turn;

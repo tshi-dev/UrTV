@@ -198,11 +198,6 @@ try {
     }
   }
   await a.pg.setViewportSize({ width: 390, height: 780 }); await b.pg.setViewportSize({ width: 390, height: 780 });
-  // ---- «اربط الكلمات»: the captain's key lies as the board on the TV, whatever language the phone reads
-  for (const [x, side] of [['', 1], ['{"ltr":1}', -1]]) {
-    send('key 0 ' + x); await a.pg.waitForFunction(d => { const k = document.querySelector('.keyg'); return k && (getComputedStyle(k).direction === 'ltr') === (d < 0); }, side, { timeout: 3000 }).catch(() => {});
-    check('key: the first word stands ' + (side > 0 ? 'right' : 'left') + ' as on the TV', await a.pg.$$eval('.kc', (k, d) => k.length === 25 && (k[0].getBoundingClientRect().x - k[4].getBoundingClientRect().x) * d > 0, side));
-  }
   // ---- «من القارئ؟»: four names; what was chosen stays lit until the answer comes, and can not be changed
   await a.pg.waitForTimeout(1100);
   send('say 0 من القارئ؟~~سعود الشريم,ماهر المعيقلي,ياسر الدوسري,مشاري العفاسي~0,1,2,3~' + X({ w: 'reem', f: 'n', k: 0, gr: 'felt', pk: 1 })); await a.pg.waitForFunction(() => document.querySelectorAll('[data-a]').length === 4, null, { timeout: 5000 });

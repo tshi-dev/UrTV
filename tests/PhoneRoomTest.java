@@ -17,6 +17,7 @@ public final class PhoneRoomTest {
 
     /** `serve <page.html>`: the real phone page behind the real server on the loopback, driven by lines on stdin (tests/phone_page.test.mjs):
      *  `start`, `secret <seat> <text>`, `vote <seat>`, `act <seat> <text>`, `wait <seat> <text>`, `reply <seat>` (prints the first answer), `take <seat>`, `count`. */
+    private static int[] ints(String s) { if (s.isEmpty()) return new int[0]; String[] v = s.split(","); int[] r = new int[v.length]; for (int i = 0; i < r.length; i++) r[i] = Integer.parseInt(v[i]); return r; }
     static void serve(String pagePath, String peoplePath) throws Exception {
         final byte[] page = Files.readAllBytes(Paths.get(pagePath)), people = peoplePath == null ? null : Files.readAllBytes(Paths.get(peoplePath));
         final GamePhoneRoom r = new GamePhoneRoom("4321", System::currentTimeMillis, new Random(3));
@@ -34,7 +35,9 @@ public final class PhoneRoomTest {
                 case "act": r.card(seat, GamePhoneRoom.ACT, "act", txt, "", null, new int[]{0, 1, 2}, -1); break;
                 case "order": r.card(seat, GamePhoneRoom.ORDER, "", "order these", "note", new String[]{"first", "second", "third"}, null, -1); break;
                 case "wait": r.hold(seat, txt); break;
-                case "key": { String[] o = new String[25]; for (int i = 0; i < 25; i++) o[i] = "w" + i; r.card(seat, GamePhoneRoom.KEY, "t", "1122nx1122n1122n1122n1122", "", o, new int[0], -1, txt); break; }
+                case "key": { String[] o = txt.split("~"); r.card(seat, GamePhoneRoom.KEY, o[0], o[1], o[2], o[3].split(","), ints(o[4]), -1, o[5]); break; }   // «اربط الكلمات»: `<title>~<key>~<note>~<25 words,>~<numbers,>~<x json>`
+                case "point": { String[] o = txt.split("~"); r.card(seat, GamePhoneRoom.KEYS, o[0], o[1], o[2], o[3].split(","), java.util.stream.IntStream.range(0, 27).toArray(), -1, o[4]); break; }
+                case "again": r.again(seat, txt); break;
                 case "pick": r.card(seat, GamePhoneRoom.PICK, "", "tiles", "note", new String[]{"3|5", "1|1", "6|2"}, new int[]{0, 2}, -1); break;
                 case "text": r.card(seat, GamePhoneRoom.TEXT, "", "who?", "", txt.isEmpty() ? new String[]{"one"} : txt.split(","), null, -1); break;
                 case "typed": { String[] t = r.typed(seat); System.out.println("TYPED " + (t == null ? "none" : String.join("|", t))); break; }

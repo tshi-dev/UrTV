@@ -349,6 +349,7 @@ Newest first. `next` is where changes land first; a release is what was tested t
 - **أرقام البيت:** اختاروا مين يلعب، وتشوفون من يجاوب أكثر وفي أي نوع. مطفأ لين تشغّلونه، والأرقام تبقى في تلفزيونكم. (Your home's numbers: who answers best and in what. Off until you turn it on; the numbers stay on your TV.)
 - **جوالات من برا البيت:** قريبكم البعيد يدخل اللعبة برابط من جواله. (Phones outside the house join a game by a link.)
 - **ادعم UrTV:** صفحة في الإعدادات لمن يحب يدعم، وكل شي في UrTV مجاني مثل ما هو. (Support UrTV: a page in Settings for whoever wishes; everything stays free.)
+- **اربط الكلمات صارت لعبة كاملة:** طاولة وبطاقات ومفتاح سري عند الكابتن. يكتب تلميحه في جواله أو يقوله، والفريق يأشّر على الكلمة وتنفتح إذا اتفقوا. وتقدرون تلعبونها كلكم سوا ضد الوقت من شخصين، وفيها كلمات للأطفال ووقت للدور إذا تبون. (Link the Words is the whole game now: a table with cards and a secret key; the captain types or says the clue, the team points at a word and it opens when they agree. Play it together against the clock from two people, with words for children and a clock for each turn if you like.)
 
 ## 4.3.8
 

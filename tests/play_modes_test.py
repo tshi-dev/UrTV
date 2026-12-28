@@ -48,7 +48,7 @@ SECRET_REMOTE = {
     "domino": ("DominoActivity.java", ['S.t("الباقين: غطّوا عيونكم")', "if (st == DominoTable.State.HANDOVER) {   // no hand on the screen until its owner says so"]),
     "forehead": ("ForeheadActivity.java", ['putExtra("behind", true)']),   # the word is on the TV for the describers, the guesser's back is to it
     "liar": ("LiarActivity.java", ["handOver(names[p], game.liarIs(p) ?"]),
-    "link": ("LinkActivity.java", ['handOver(S.t("كابتن %s", names[game.turn - 1]), null, null,', "if (screen == Screen.KEY) { if (age() >= KEY_MS) turn(); return; }", "if (!paused && screen == Screen.KEY) turn();", "case KEY:\n                if (back) turn();"]),
+    "link": ("LinkActivity.java", ['handOver(together() ? S.t("الكابتن")', 'S.t("كابتن %s", t), null, null, () ->', "if (screen == Screen.KEY) { if (age() >= KEY_MS) turn(); return; }", "if (!paused && screen == Screen.KEY) turn();", "case KEY:\n                if (back) turn();"]),
 }
 
 for gid, name, act, phones_only in GAMES:

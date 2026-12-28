@@ -52,7 +52,7 @@ final class GameRegistry {
             case "reciter": case "who-said": return new int[] {1, 10};
             case "domino": return new int[] {2, 4};
             case "odd-one": case "author": case "draw": case "liar": case "night": return new int[] {3, 10};
-            case "link": return new int[] {4, 10};
+            case "link": return new int[] {2, 10};
             default: return null;
         }
     }
