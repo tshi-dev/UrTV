@@ -28,9 +28,11 @@ final class PinPrompt {
         boolean take(KeyEvent e);
     }
 
-    private static java.lang.ref.WeakReference<Dialog> visible = new java.lang.ref.WeakReference<>(null);
+    private static volatile java.lang.ref.WeakReference<Dialog> visible = new java.lang.ref.WeakReference<>(null);
 
     private PinPrompt() {}
+
+    static boolean showing() { Dialog d = visible.get(); return d != null && d.isShowing(); }
 
     static void dismiss(Activity a) {
         Dialog d = visible.get();
@@ -60,7 +62,7 @@ final class PinPrompt {
         root.setGravity(Gravity.CENTER_VERTICAL);
         root.setPadding(dp(a, 28), dp(a, 28), dp(a, 28), dp(a, 28));
         PinUi.look(a);   // the glass look of now
-        root.setBackground(PinUi.panel(a, PinUi.BG, PinUi.LINE));
+        root.setBackground(PinUi.panel(a, PinUi.BG, 0));
         LinearLayout keypad = new LinearLayout(a);
         keypad.setOrientation(LinearLayout.VERTICAL);
         keypad.setClipChildren(false);
@@ -85,7 +87,7 @@ final class PinPrompt {
         mp.topMargin = dp(a, 24);
         mp.bottomMargin = dp(a, 12);
         info.addView(masked, mp);
-        info.addView(PinUi.text(a, S.t("يُفتح تلقائياً بعد الرقم الرابع\nاستخدم أرقام الريموت أو الأسهم"), 16, PinUi.MUTED), new LinearLayout.LayoutParams(-1, -2));
+        info.addView(PinUi.text(a, S.t("ينفتح لحاله بعد الرقم الرابع\nاستخدم أرقام الريموت أو الأسهم"), 16, PinUi.MUTED), new LinearLayout.LayoutParams(-1, -2));
         Runnable redraw = () -> {
             StringBuilder dots = new StringBuilder();
             for (int i = 0; i < 4; i++) dots.append(i > 0 ? " " : "").append(i < pin.shown() ? '●' : '○');

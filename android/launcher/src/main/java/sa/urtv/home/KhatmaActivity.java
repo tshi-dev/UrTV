@@ -159,11 +159,11 @@ public class KhatmaActivity extends MiniPage {
             case KhatmaRule.LATE: {
                 int n = Integer.parseInt(value(words, "part"));
                 KhatmaRule.State s = g.state;
-                if (s.how[n - 1] == KhatmaRule.FREE) return S.t("الجزء %s رجع فاضي قبل شوي", KhatmaCall.digits(n));
+                if (s.how[n - 1] == KhatmaRule.FREE) return S.t("الجزء %s رجع متاح قبل شوي", KhatmaCall.digits(n));
                 if (s.how[n - 1] == KhatmaRule.DONE || s.who[n - 1] == 0) return S.t("الجزء %s خلص قبل شوي", KhatmaCall.digits(n));
                 return S.t("الجزء %1$s صار مع %2$s قبل شوي", KhatmaCall.digits(n), KhatmaCall.name(s, s.who[n - 1]));
             }
-            case KhatmaRule.OLD: return S.t("الختمة تغيّرت من جوال ثاني، وهذا الجديد");
+            case KhatmaRule.OLD: return S.t("أحد غيّر الختمة قبل شوي، وهذي هي الحين");
             case KhatmaRule.FULL: return S.t("%s كحد أقصى", KhatmaCall.digits(KhatmaRule.PEOPLE));
             case KhatmaRule.UNNAMED: return S.t("اكتبوا الاسم أول");
             case KhatmaRule.NOBODY: return S.t("هذا الاسم انشال قبل شوي");
@@ -273,7 +273,7 @@ public class KhatmaActivity extends MiniPage {
         else if (next == EMPTY) empty();
         else if (next == WHOLE) whole();
         else {
-            sub.setText(S.t("ختمة البيت تحتاج تطبيق شاشة التوقف بآخر نسخة"));
+            sub.setText(S.t("حدّث تطبيق شاشة التوقف وتفتح لكم ختمة البيت"));
             Row r = button(S.t("رجوع"), () -> finish());
             body.addView(r, at(420, 84, Dir.start(), EDGE, TOP + 30 + lower()));
             first(r);
@@ -474,7 +474,7 @@ public class KhatmaActivity extends MiniPage {
         t.setContentDescription(mine ? words + S.sep() + S.t("مختار") : words);
         Runnable paint = () -> {
             boolean has = t.isFocused();
-            t.setBackground(GlassPaint.fill(this, has ? look.focus : mine ? PageVeil.gilt(look) : mode == EMPTY ? PageVeil.raised(look) : rest(), 11, mine && !has ? gold() : 0));
+            t.setBackground(GlassPaint.fill(this, has ? look.focus : mine ? PageVeil.gilt(look) : mode == EMPTY ? PageVeil.within(look) : rest(), 11, mine && !has ? gold() : 0));
             t.setTextColor(has ? look.onFocus : look.text);
             t.setElevation(has ? px(12) : 0);
         };
@@ -499,7 +499,7 @@ public class KhatmaActivity extends MiniPage {
 
     private void askEdit(final KhatmaRule.Person p) {
         final String who = String.valueOf(p.id);
-        Ask q = new Ask(this, R.drawable.ic_khatma, KhatmaCall.name(state, p.id), S.t("إذا انشال الاسم، أجزاؤه اللي ما خلصت ترجع فاضية"));
+        Ask q = new Ask(this, R.drawable.ic_khatma, KhatmaCall.name(state, p.id), S.t("إذا انشال الاسم، أجزاؤه اللي ما خلصت ترجع متاحة"));
         final EditText f = q.field(p.name, S.t("الاسم"));
         f.setFilters(new android.text.InputFilter[] {new android.text.InputFilter.LengthFilter(KhatmaRule.NAME)});
         q.answer(S.t("احفظ"), () -> {
@@ -544,7 +544,7 @@ public class KhatmaActivity extends MiniPage {
     }
 
     private void askGoal() {
-        Ask q = new Ask(this, R.drawable.ic_khatma, S.t("إلى متى"), S.t("موعد هادي لكم كلكم، وتقدرون تغيّرونه أي وقت"));
+        Ask q = new Ask(this, R.drawable.ic_khatma, S.t("إلى متى"), S.t("موعد يناسبكم كلكم، وتقدرون تغيّرونه أي وقت"));
         for (final String kind : goals()) {
             q.answer(goalName(kind), () -> { setGoal(kind); return true; });
             if (kind.equals(goalNow())) q.safe();
@@ -553,7 +553,7 @@ public class KhatmaActivity extends MiniPage {
     }
 
     private void askStop() {
-        new Ask(this, R.drawable.ic_khatma, S.t("تنهون هذه الختمة؟"), S.t("الأجزاء ترجع فاضية، والأسماء تبقى للختمة الجاية"))
+        new Ask(this, R.drawable.ic_khatma, S.t("تنهون هذه الختمة؟"), S.t("الأجزاء ترجع متاحة، والأسماء تبقى للختمة الجاية"))
                 .answer(S.t("أنهوها"), () -> { back = null; parts = false; send("stop", "id", state.id); return true; }).warn()
                 .answer(S.t("خلّوها"), null).safe().show();
     }
@@ -565,7 +565,7 @@ public class KhatmaActivity extends MiniPage {
         if (listening) q.answer(S.t("اسمعوه"), () -> { listen(n); return true; });
         if (how == KhatmaRule.FREE && me > 0) q.answer(S.t("خلص، باسم %s", KhatmaCall.name(state, me)), () -> { part(n, "d" + me); return true; });
         if (how != KhatmaRule.FREE && me > 0 && me != who) q.answer(S.t("خلّوه مع %s", KhatmaCall.name(state, me)), () -> { part(n, "" + how + me); return true; });
-        if (how != KhatmaRule.FREE) q.answer(S.t("خلّوه فاضي"), () -> { part(n, "f"); return true; });
+        if (how != KhatmaRule.FREE) q.answer(S.t("خلّوه متاح"), () -> { part(n, "f"); return true; });
         q.answer(S.t("رجوع"), null).show();
     }
 
@@ -656,7 +656,7 @@ public class KhatmaActivity extends MiniPage {
         return p;
     }
 
-    private void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_LONG).show(); }
+    private void toast(String s) { Say.make(this, s, Toast.LENGTH_LONG).show(); }
 
     /** thirty pieces, drawn again only when the number changed; the count in its middle */
     private final class Ring extends View {
@@ -723,7 +723,7 @@ public class KhatmaActivity extends MiniPage {
             how = h;
             name = who;
             String part = S.t("الجزء %s", KhatmaCall.digits(n));
-            setContentDescription(part + S.sep() + (how == KhatmaRule.FREE ? S.t("فاضي") : how == KhatmaRule.DONE ? S.t("خلص") : S.t("مع %s", name)) + (how == KhatmaRule.DONE && !name.isEmpty() ? S.sep() + name : ""));
+            setContentDescription(part + S.sep() + (how == KhatmaRule.FREE ? S.t("متاح") : how == KhatmaRule.DONE ? S.t("خلص") : S.t("مع %s", name)) + (how == KhatmaRule.DONE && !name.isEmpty() ? S.sep() + name : ""));
             dress();
         }
 

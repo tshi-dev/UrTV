@@ -40,6 +40,9 @@ final class PhotoGround extends Drawable {
     static final String NIGHT = "night/seX13AzLqls.jpg";
     static final int[] NIGHT_COLORS = {0xFF232623, 0xFF2C2E2B, 0xFF353431, 0xFF2F2823, 0xFF201610, 0xFF1F1712, 0xFF30261E, 0xFF2E241C, 0xFF1B1511}, NIGHT_SHADE = {0x59060812, 0x0D060812, 0x8C060812};
     static final float NIGHT_AT = 0.5f;
+    /** a man lifts a small flame under the stars (docs/PHOTO-CREDITS.md): the support page */
+    static final String FLAME = "night/rVC6O_gDE0Q.jpg";
+    static final int[] FLAME_COLORS = {0xFF1B1C19, 0xFF1F211D, 0xFF232520, 0xFF282A24, 0xFF2C2D27, 0xFF2E2D26, 0xFF29251C, 0xFF1D1911, 0xFF1B1309}, FLAME_SHADE = {0x33070912, 0x1A070912, 0x33070912};
 
     static final int MOST_W = 960, MOST_H = 540;
     static final long FADE_MS = 250;
@@ -74,6 +77,7 @@ final class PhotoGround extends Drawable {
     static PhotoGround home(Context c, String mark, May may) { return new PhotoGround(c, DUSK, DUSK_COLORS, new int[] {0, 0, 0}, DUSK_AT, mark, may); }
 
     static PhotoGround night(Context c, String mark, May may) { return new PhotoGround(c, NIGHT, NIGHT_COLORS, NIGHT_SHADE, NIGHT_AT, mark, may); }
+    static PhotoGround flame(Context c, String mark, May may) { return new PhotoGround(c, FLAME, FLAME_COLORS, FLAME_SHADE, 0.5f, mark, may); }
 
     /** another page's photo ({@code mark}) ended its process, or stood there for less than two seconds when that ended: this version's */
     static boolean left(Context c, String mark) {

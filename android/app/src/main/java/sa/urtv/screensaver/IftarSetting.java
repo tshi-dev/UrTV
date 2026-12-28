@@ -11,7 +11,7 @@ final class IftarSetting {
     static final String[] KEYS = {"iftar", "cannon", "suhoor", "taraweeh"};
     /** minutes before Maghrib (0: off), and before the imsak */
     static final int[] LEADS = {0, 5, 10, 15, 20, 30}, SUHOORS = {0, 15, 30, 45, 60};
-    static final int LEAD = 15;   // the default: on
+    static final int LEAD = 0;   // off until the person turns it on (the owner: no new thing by itself)
 
     /** the kept number when it is one that is offered, else {@code def} */
     static int kept(int v, int[] all, int def) { for (int n : all) if (n == v) return n; return def; }

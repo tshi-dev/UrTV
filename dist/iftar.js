@@ -1,4 +1,4 @@
-const IFT_STAMP='IFTAR_BUILD:20261224201205:';
+const IFT_STAMP='IFTAR_BUILD:20261228075752:';
 const IFT_AFTER=600000,IFT_FLOOR=Date.UTC(2026,11,1);
 let IFT='',IFT_OF='',IFT_EL=null,IFT_T=0,IFT_SAID='',IFT_KEY='',IFT_CARD=false;
 function iftarPhase(now,fajr,maghrib,month,lead,suhoor){
@@ -17,6 +17,11 @@ return{f,m,i,date:p.y +'-'+ pad(p.mo)+'-'+ pad(p.d),fajr:midnight +(f.h*60 + f.m
 lead:adhanHidden(ADHAN_BIT.Maghrib)?0:CONFIG.iftar,suhoor:adhanHidden(ADHAN_BIT.Fajr)?0:CONFIG.suhoor};
 }
 function iftarKhatma(){try{const n=+window.UrtvNative.khatmaNext();return n>0&&n<31?n:0;}catch(e){return 0;}}
+function iftarDawn(d){
+const[y,mo,da]=d.date.split('-').map(Number),x=new Date(Date.UTC(y,mo - 1,da + 1)),at=q=>{const[h,m]=String(computePrayers(q).Fajr).split(':').map(Number);return h*60 + m;};
+const m=(d.f.h*60 + d.f.mi +(at({y:x.getUTCFullYear(),mo:x.getUTCMonth()+ 1,d:x.getUTCDate()})- at({y,mo,d:da})+ 2160)%1440 - 720 + 1440)%1440;
+return m>=0?{h:Math.floor(m / 60),mi:m%60}:d.f;
+}
 function iftarWords(ph,d,h){
 const T=x=>fmtTime(x.h,x.mi),tomorrow=hijriToday(1).m;
 const k=iftarKhatma(),wird=[k?'ختمة البيت':'ورد اليوم','الجزء '+ ar(k||Math.max(1,Math.min(30,h.d)))];
@@ -24,9 +29,9 @@ if(ph==='suhoor'){
 const m=d.m.h*60 + d.m.mi - d.f.h*60 - d.f.mi;
 return{l:'باقي على الإمساك',a:'أذان الفجر '+ T(d.f),b:[['الإفطار',T(d.m)],['مدة الصيام',ar(Math.floor(m / 60)+':'+ pad(m%60))+' ساعة'],wird]};
 }
-const tw=CONFIG.taraweeh.split(':');
-return{l:'باقي على الإفطار',a:'أذان المغرب '+ T(d.m),b:tomorrow!==9?[['العشاء',T(d.i)],['الفجر',T(d.f)],wird]
-:[['التراويح',CONFIG.taraweeh?fmtTime(+tw[0],+tw[1]):'بعد العشاء '+ T(d.i)],['الإمساك',T(d.f)],wird]};
+const tw=CONFIG.taraweeh.split(':'),dawn=iftarDawn(d);
+return{l:'باقي على الإفطار',a:'أذان المغرب '+ T(d.m),b:tomorrow!==9?[['العشاء',T(d.i)],['الفجر',T(dawn)],wird]
+:[['التراويح',CONFIG.taraweeh?fmtTime(+tw[0],+tw[1]):'بعد العشاء '+ T(d.i)],['الإمساك',T(dawn)],wird]};
 }
 function iftarDraw(){
 clearTimeout(IFT_T);

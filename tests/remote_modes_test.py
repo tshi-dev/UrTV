@@ -43,9 +43,9 @@ check("«ريموت واحد» is the choice of the first row «كيف تلعب�
       and {f.name for f in APP.glob("*Activity.java") if "modeChip(chips, 1)" in f.read_text(encoding="utf-8")} == party | {"QuizActivity.java", "QuranReciterActivity.java", "WhoSaidActivity.java"}
       and all(re.search(r"class \w+ extends (AskActivity|PickActivity)\b", src(f)) for f in asked))   # «الأسرع» since 23 Dec 2026: teams in turns
 check("the question games with one remote (the owner, 23 Dec 2026): the question belongs to one team, someone alone or people in turns (GameTurns over QuizTeams); the room's «نلعب بالريموت» takes the same road",
-      "if (remoteOn(chips)) {" in ask and "turns = new GameTurns(this, chips, n, questions(GameTurns.wanted(chips, n)), askMs, this, this::result);" in ask and "protected Runnable remoteWay() { return () -> { screen = Screen.SETUP; start(); }; }" in ask)
+      "if (remoteOn(chips)) {" in ask and "deal(GameTurns.wanted(chips, n)); turns = new GameTurns(this, chips, n, questions(0), askMs, this, this::result);" in ask and "protected Runnable remoteWay() { return () -> { screen = Screen.SETUP; start(); }; }" in ask)
 check("«على جبيني» and «واحد يكذب» leave the phone road as it was unless «ريموت واحد» is picked, and the room takes the same road",
-      "if (remoteOn(chips)) {   // «ريموت واحد»: «على جبيني» is a mode of «بدون كلام»" in fo and "if (remoteOn(chips)) { startRemote(); return; }" in li
+      "if (remoteOn(chips)) { toRemote(switching() || carried != null); return; }" in fo and "/** «ريموت واحد»: «على جبيني» is a mode of «بدون كلام»" in fo and "if (remoteOn(chips)) { startRemote(); return; }" in li
       and all("protected Runnable remoteWay() { return () -> { screen = Screen.SETUP; redraw(); start(); }; }" in src(f) for f in ("LiarActivity.java", "ForeheadActivity.java")))
 check("the old «نادوا الجواب» and the paper of «أقرب رقم» are gone: no screen, no rules, nothing in the manifest",
       not (APP / "CallAloudActivity.java").exists() and not (APP / "games/remote/CallAloudRound.java").exists() and not (APP / "games/closest/PaperPlaces.java").exists() and "CallAloud" not in manifest)

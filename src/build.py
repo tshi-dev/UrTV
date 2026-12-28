@@ -348,22 +348,20 @@ function enDate(d, o){
   const date = [dm, o.year ? ar(p.y) : ''].filter(Boolean).join(' ');
   return wd && date ? wd + (o.year ? ', ' : ' ') + date : wd || date;
 }""", 1),
-    ("const gregFmt = opts => { const f = new Intl.DateTimeFormat(GREG, opts); return {format: d => gm(f.format(d))}; };",
+    ("const gregFmt = opts => { const f = dtf(GREG, opts); return {format: d => gm(f.format(d))}; };",
      "const gregFmt = opts => ({format: d => enDate(d, opts)});", 1),
     ("const FMT_WEEKDAY = new Intl.DateTimeFormat(GREG,{timeZone:CONFIG.timezone,weekday:'long'});",
      "const FMT_WEEKDAY = gregFmt({timeZone:CONFIG.timezone,weekday:'long'});", 1),
-    ("const dayName = d => new Intl.DateTimeFormat(GREG, {timeZone:'UTC', weekday:'long'}).format(d);",
+    ("const dayName = d => dtf(GREG, {timeZone:'UTC', weekday:'long'}).format(d);",
      "const dayName = d => enDate(d, {timeZone:'UTC', weekday:'long'});", 1),
-    ("new Intl.DateTimeFormat(GREG,{timeZone:CONFIG.timezone,weekday:'short'}).format(new Date(o.date+'T12:00:00Z'))",
+    ("dtf(GREG,{timeZone:CONFIG.timezone,weekday:'short'}).format(new Date(o.date+'T12:00:00Z'))",
      "enDate(new Date(o.date+'T12:00:00Z'), {timeZone:CONFIG.timezone, weekday:'short'})", 1),
-    ("new Intl.DateTimeFormat(GREG, {timeZone:'UTC', weekday:'long'}).format(new Date(d.date + 'T12:00:00Z'))",
-     "enDate(new Date(d.date + 'T12:00:00Z'), {timeZone:'UTC', weekday:'long'})", 1),
     ("new Intl.NumberFormat('ar-SA-u-nu-' + NU,", "new Intl.NumberFormat('en-US-u-nu-' + NU,", 1),
     ("const arDigits = s => String(s).replace(/[0-9]/g, d => AR[+d]);", "const arDigits = s => ar(s);", 1),
     # #digits=hindi still gives Arabic-Indic digits (the table makes ٠…٩ of the code 0…9: here they are not literals it sees)
     ("const AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];", "const AR = [" + ",".join(f"'\\u{0x660 + k:04x}'" for k in range(10)) + "];", 1),
     # «التاريخ بالأرقام» (#datenum=1): the weekday's comma and the Hijri mark in English
-    ("const wd = new Intl.DateTimeFormat(GREG, {timeZone: CONFIG.timezone, weekday:'long'}).format(now) + '، ';\n    setText(document.getElementById('hijri'), wd + n('hijri') + ' هـ');",
+    ("const wd = dtf(GREG, {timeZone: CONFIG.timezone, weekday:'long'}).format(now) + '، ';\n    setText(document.getElementById('hijri'), wd + n('hijri') + ' هـ');",
      "const wd = EN_DAYS[enDay(now, CONFIG.timezone).wd] + ', ';\n    setText(document.getElementById('hijri'), wd + n('hijri') + ' AH');", 1),
     ("if(nat) setText(nl, nat.name + ' ' + ar(nat.n) + nat.unit);", "if(nat) setText(nl, nat.name + ' · ' + ar(nat.n) + ' years');", 1),
     # one day, 2 days; «2 hours, 15 min» (the parts are joined with ' و ' → ', ', which the code also splits on)
@@ -397,6 +395,7 @@ const qty = (n, u) => `${ar(n)} ${unitOf(n, u)}`;""", 1),
     # 4.5 a name the data has in both: the English one first (the Arabic only when the data has no English)
     ("const clubNm = (a, en, id) => a || teamAr(en, id);", "const clubNm = (a, en, id) => teamAr(en, id) || a;", 1),
     ("const plNm = x => x.ar || x.en || '';", "const plNm = x => x.en || x.ar || '';", 1),
+    ("const lgNm = (a, id, en) => a || leagueName({idLeague: id, strLeague: en});", "const lgNm = (a, id, en) => leagueName({idLeague: id, strLeague: en}) || a;", 1),
     ("function translit(en){\n", "function translit(en){ return String(en || ''); }\nfunction translitAr(en){\n", 1),
     ("'morocco':'المغرب'}", "'morocco':'Morocco'}", 1),
     # the games
@@ -414,6 +413,8 @@ const qty = (n, u) => `${ar(n)} ${unitOf(n, u)}`;""", 1),
     ("m: `اليوم ${ar(y.day)} من ${ar(y.total)}`", "m: `Day ${ar(y.day)} of ${ar(y.total)}`", 1),
     ("\">بعد ${left}</span>`", "\">in ${left}</span>`", 1),
     ("`${prayerName(n)} بعد ${shortHM(", "`${prayerName(n)} in ${shortHM(", 1),
+    # «Surah Aal-Imran · verse 145» (SURAH_EN, below)
+    ("esc(v.surah) + SEP + 'الآية' + ' ' + ar(v.ayah)", "esc(surahEn(v.surah)) + SEP + 'verse ' + ar(v.ayah)", 2),
     ("return m < 1 ? 'الآن' : m < 60 ? 'قبل ' + ar(m) + ' د' : 'قبل ' + ar(Math.floor(m / 60)) + ' س';",
      "return m < 1 ? 'now' : m < 60 ? ar(m) + ' min ago' : ar(Math.floor(m / 60)) + ' h ago';", 1),
 ]
@@ -452,7 +453,9 @@ def english(template, table=None):
     out, left = tr.translate(html, tr.load() if table is None else table)
     if left:
         raise SystemExit("i18n/en/page.tsv has no entry for: " + " | ".join(left[:10]))
-    return out
+    names = json.loads((ROOT / "android/launcher/src/main/assets/quran/surahs.json").read_text(encoding="utf-8"))["surahs"]
+    return out.replace("const HIJRI_EN = ", "const SURAH_EN = " + json.dumps({x["name"]: x["en"] for x in names}, ensure_ascii=False, separators=(",", ":"))
+                       + ";\nconst surahEn = s => { const n = String(s || '').replace(/\\u0640/g, '').replace(/^\\S+ /, ''); return SURAH_EN[n] ? 'Surah ' + SURAH_EN[n] : s; };\nconst HIJRI_EN = ", 1)
 
 
 def us_short_en(clubs):
@@ -494,7 +497,7 @@ def fill(html, clubs, english_page):
         html = html.replace("__TEAMS_AR__", js_json(teams))
         # by TheSportsDB id: "Al-Faisaly" and "Al Faisaly" are different clubs under one name key
         by_id = {c["id"]: c["ar"] for c in clubs if c.get("id") and c.get("ar")}
-        html = html.replace("__TEAMS_BY_ID__", js_json(by_id))
+        html = html.replace("__TEAMS_BY_ID__", re.sub(r'"(\d+)":', r"\1:", js_json(by_id)))
         html = html.replace("__TEAMS_SHORT__", js_json(us_short(clubs)))
     # leagues of Formula 1, UFC, boxing and tennis, found by CI (.github/tools/team_ids.py); {} until a run delivers them
     html = html.replace("__EVENTS__", js_json(json.loads((ROOT / "assets/shared/events.json").read_text(encoding="utf-8"))))
@@ -551,7 +554,7 @@ def quotes_inline(html, whole):
 
 def strip_css_comments(html):
     """The pages' <style> blocks without their /* comments */ and their lines' indentation (about 11 KB of the 740 KB budget; the template keeps them for the people who read it)"""
-    return re.sub(r"(<style[^>]*>)(.*?)(</style>)", lambda m: m.group(1) + re.sub(r"\n\s+", "\n", re.sub(r"/\*.*?\*/", "", m.group(2), flags=re.S)) + m.group(3), html, flags=re.S)
+    return re.sub(r"(<style[^>]*>)(.*?)(</style>)", lambda m: m.group(1) + re.sub(r"\s*\n\s*(\}?)", r"\n\1", re.sub(r"/\*.*?\*/", "", m.group(2), flags=re.S)).replace(";}", "}").replace("}\n", "}") + m.group(3), html, flags=re.S)
 
 
 REGEX_AFTER = set("(,=:[!&|?{};+-*%<>~^")

@@ -6,6 +6,7 @@ downloads only when a page that needs them opens (a team's page, a head-to-head)
   build     merge data-leagues (and a live patch) into the store; write the derived files and health.json. Seconds, no API call.
   live      the games of the store that are in play or ended in the last 30 minutes: their newest copy from TheSportsDB (lookupevent.php,
             one request each, at most LIVE_MAX, 2.5 s apart, a 429 waited out); writes a patch for build. Exits at once when none is live.
+  again     the past games still without a final word (the source stopped at Q3 or 2H): their newest copy, by the same request; a patch for build
   backfill  past seasons from openfootball/football.json (public domain, CC0) for the leagues it has, names mapped to TheSportsDB ids by
             teams.json and archive_names.json (edit that file by hand for a name that is not found; the report lists them).
 
@@ -39,18 +40,35 @@ import sports_files   # noqa: E402  (4.4: sports/<league>.json, f1/next.json)
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 TEAMS = ROOT / "assets/shared/teams.json"
+# one club, two ids at TheSportsDB (4.4, found on the season pages): its games came twice, every opponent had two games too many in the table
+SAME_CLUB = {"138279": "133734"}   # «RCD Espanyol de Barcelona» is Espanyol
 NAMES = HERE / "archive_names.json"   # openfootball name -> TheSportsDB id, by hand (the report lists the names not found)
+CLUB_BADGES = HERE / "club_badges.json"   # the crest file of the clubs whose games the kept league files do not show (club id -> file name, TheSportsDB, unchanged)
+BADGE = re.compile(r"^https://(?:r2|www)\.thesportsdb\.com/images/media/team/badge/([\w-]+\.png)(?:/\w+)?$", re.A)
+CLUB_AR = HERE / "club_ar.json"   # the Arabic names of the teams teams.json has none for (Wikidata, CC0); it does not ship in the app
 FINAL = {"FT", "AET", "PEN", "MATCH FINISHED", "AOT", "AP"}
+# R-919 the source often stops telling: a game of long ago with a score whose status is empty, extra time or penalties was played to its end, and an
+# awarded one has its winner; the files say so («was» keeps the source's own word). Q1, 1H, HT, 2H… stopped in the middle: their score is not the result,
+# they keep their word (the page: a live word on a game over 4 hours old is «no result») and are asked again (again()).
+ENDED = {"": "FT", "ET": "AET", "P": "PEN", "PEN LIVE": "PEN", "AWD": "FT"}
+ENDED_H = 6
+OFF = {"CANC", "ABD", "AWD", "PST", "POST"}   # called off, or given without a game: nothing was stopped in the middle
+FIXES = HERE / "archive_fixes.json"   # games the source has wrong, by hand: event id -> what is true, and the page that says so
+SUPER_CUPS = {"5650"}   # the Saudi Super Cup: the source gives all three games round 0, so the rounds are named here
 DUR_H = {"Soccer": 2.5, "Basketball": 3.0, "American Football": 3.75}
 LAST, NEXT, H2H_MAX, RESULTS_MAX = 10, 5, 100, 30
 V = 1   # the files' format; new fields may appear without a change here, a field changing meaning or going away raises it
 LIVE_MAX, LIVE_GAP = 40, 2.5
+AGAIN_MAX, AGAIN_H = 60, 4   # again(): at most 60 requests a run, for games that began more than 4 hours ago
 KEEP_SEASONS = 8         # a league keeps its last 8 seasons in the store
 SIZE_CAP = 150_000_000   # over this, health.json says so (a problem, not a red run)
 LEAGUE_AR = {"4668": "دوري روشن السعودي", "5627": "دوري يلو", "4328": "الدوري الإنجليزي", "4335": "الدوري الإسباني", "4332": "الدوري الإيطالي",
              "4331": "الدوري الألماني", "4334": "الدوري الفرنسي", "4344": "الدوري البرتغالي", "4337": "الدوري الهولندي", "4339": "الدوري التركي",
              "4829": "الدوري المصري", "4678": "الدوري الإماراتي", "4663": "الدوري القطري", "5056": "دوري نجوم العراق",
-             "4719": "دوري أبطال آسيا للنخبة", "4480": "دوري أبطال أوروبا", "4346": "الدوري الأمريكي", "4387": "NBA", "4391": "NFL"}
+             "4719": "دوري أبطال آسيا للنخبة", "4480": "دوري أبطال أوروبا", "4346": "الدوري الأمريكي", "4387": "NBA", "4391": "NFL",
+             "4520": "الدوري المغربي", "5649": "كأس خادم الحرمين الشريفين", "5650": "كأس السوبر السعودي", "4481": "الدوري الأوروبي",   # the catalogue's names (league_catalogue.py)
+             "5071": "دوري المؤتمر الأوروبي", "4490": "دوري الأمم الأوروبية", "4720": "دوري أبطال أفريقيا", "5520": "تصفيات كأس الأمم الأفريقية",
+             "4482": "كأس الاتحاد الإنجليزي", "4483": "كأس ملك إسبانيا", "4484": "كأس فرنسا", "4485": "كأس ألمانيا", "4506": "كأس إيطاليا"}
 # openfootball's competitions -> TheSportsDB league ids
 OPENFOOTBALL = {"en.1": "4328", "es.1": "4335", "de.1": "4331", "it.1": "4332", "fr.1": "4334", "pt.1": "4344", "nl.1": "4337", "tr.1": "4339",
                 "uefa.cl": "4480", "mls": "4346"}
@@ -114,20 +132,54 @@ def season_of(e):
     return t[:4] if t else "unknown"
 
 
+def fixes():
+    """archive_fixes.json: {event id: {"set": {field: value}, "why", "src"}}; only the fields of a game a source can have wrong"""
+    d = json.loads(FIXES.read_text(encoding="utf-8")) if FIXES.is_file() else {}
+    for i, x in d.items():
+        if not set(x.get("set") or {"?": 0}) <= {"h", "a", "hn", "an", "hs", "as", "st"} or not str(x.get("src") or "").startswith("https://"):
+            raise ValueError(f"archive_fixes.json: {i}: {x}")
+    return d
+
+
+def one_club(e):
+    """the event with a club's second id (SAME_CLUB) written as its first"""
+    if e.get("h") in SAME_CLUB or e.get("a") in SAME_CLUB:
+        return dict(e, h=SAME_CLUB.get(e["h"], e["h"]), a=SAME_CLUB.get(e["a"], e["a"]))
+    return e
+
+
 class Store:
     def __init__(self):
         self.leagues = {}   # (lg, season) -> {key: event}
         self.meta = {}      # lg -> {"en": name}
+        self.fixes = fixes()
         self.merged = 0     # 4.4 (#70, review F90) copies put() removed from another season of the same game: counted as dropped by the guard
 
     def load(self, root):
         n = 0
         for f in sorted((root / "store").glob("*/*.json")) if (root / "store").is_dir() else []:
             d = json.loads(f.read_text(encoding="utf-8"))   # a broken file is a real breakage: the run fails (red), nothing is pushed
-            self.leagues[(d["id"], d["season"])] = d["events"]
+            self.leagues[(d["id"], d["season"])] = self.one_club_each(d["events"])
             self.meta.setdefault(d["id"], {"en": d.get("league", "")})
             n += len(d["events"])
         return n
+
+    def one_club_each(self, events):
+        """a stored season with every club under one id: a backfilled copy whose game TheSportsDB gave too goes (counted as dropped by the guard)"""
+        for e in events.values():   # settle()'s word gives way to the source's own: a newer copy is measured against that
+            if "was" in e:
+                e["st"] = e.pop("was")
+            e.update((self.fixes.get(e.get("id")) or {}).get("set") or {})
+        if not any(e.get("h") in SAME_CLUB or e.get("a") in SAME_CLUB for e in events.values()):
+            return events
+        out = {}
+        for k, e in events.items():
+            e = one_club(e)
+            out[key_of(e) if k.startswith("d:") else k] = e
+        have = {date_key(e) for e in out.values() if e.get("src") == "tsdb"}
+        kept = {k: e for k, e in out.items() if not (k.startswith("d:") and k in have)}
+        self.merged += len(events) - len(kept)
+        return kept
 
     def put(self, e, league_name=""):
         """Merge one event; returns "new", "updated" or "".
@@ -135,6 +187,7 @@ class Store:
         A TheSportsDB copy of a game the backfill had (same date and teams) replaces it."""
         if not e.get("h") or not e.get("a") or not e.get("t"):
             return ""
+        e = one_club(dict(e, **((self.fixes.get(e.get("id")) or {}).get("set") or {})))
         lg, season = e["lg"] or "0", season_of(e)
         bucket = self.leagues.setdefault((lg, season), {})
         if league_name and not self.meta.get(lg, {}).get("en"):
@@ -204,6 +257,54 @@ class Store:
                 dropped += len(self.leagues.pop((lg, s)))
         return dropped
 
+    def not_yet(self, now):
+        """R-974 a game the feed calls finished though its day is still to come (Iraq's of 21 May 2027, in December 2026): one that has not started. Left as
+        it was, it would be the newest result of its clubs and count in the table."""
+        n = 0
+        for e in self.events():
+            if stage(e) == 3 and (kickoff_t(e) or now) > now + dt.timedelta(days=1):
+                e.update({"hs": None, "as": None, "st": "NS"})
+                n += 1
+        return n
+
+    def twins(self):
+        """R-938 one game under two ids, often with its clubs the other way round (Iraq's eleventh round of 2024-25 twice): two clubs do not meet twice in
+        a day. The finished copy stays, then the one whose home side is not also the home side of their other game, then the newer. Returns how many went."""
+        n = 0
+        for b in self.leagues.values():
+            day, homes = {}, {}
+            for k, e in b.items():
+                day.setdefault((e["t"][:10], frozenset((e["h"], e["a"]))), []).append(k)
+                homes[(e["h"], e["a"])] = homes.get((e["h"], e["a"]), 0) + 1
+            for ks in day.values():
+                if len(ks) > 1:
+                    ks.sort(key=lambda k: (-stage(b[k]), homes[(b[k]["h"], b[k]["a"])], -int(k) if k.isdigit() else 0))
+                    for k in ks[1:]:
+                        del b[k]
+                        n += 1
+        return n
+
+    def settle(self, now):
+        """R-919 the status word the files give a game that ended without the source saying so, and R-930 the rounds of a super cup (the source: all 0):
+        its final is the last game when both its clubs played one before it. Returns the ids of the games stopped in the middle, newest first."""
+        stopped = []
+        for (lg, _), b in self.leagues.items():
+            for e in b.values():
+                st, t = (e.get("st") or "").upper(), kickoff_t(e)
+                if not t or not scored(e) or st in FINAL or now - t < dt.timedelta(hours=ENDED_H):
+                    continue
+                if st in ENDED and not (st == "AWD" and e["hs"] == e["as"]):   # an award has a winner: a level one is not the result
+                    e["was"], e["st"] = e.get("st") or "", ENDED[st]
+                elif st not in OFF:
+                    stopped.append(e)
+            if lg in SUPER_CUPS:
+                es = sorted(b.values(), key=lambda e: e["t"])
+                before = {x for e in es[:-1] for x in (e["h"], e["a"])}
+                last = len(es) > 2 and es[-1]["h"] in before and es[-1]["a"] in before
+                for e in es:
+                    e["r"] = "200" if last and e is es[-1] else "150" if last or len(es) == 2 else e["r"]
+        return [e["id"] for e in sorted(stopped, key=lambda e: e["t"], reverse=True)]
+
     def events(self):
         for v in self.leagues.values():
             yield from v.values()
@@ -240,6 +341,15 @@ def teams_table():
     return {str(r["id"]): r for r in rows}
 
 
+def with_club_ar(table):
+    """teams_table() and, only for a team with no Arabic name there, the one of club_ar.json"""
+    try:
+        more = json.loads(CLUB_AR.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return table
+    return {**table, **{i: {**table.get(i, {}), "ar": c["ar"]} for i, c in more.items() if not table.get(i, {}).get("ar")}}
+
+
 def game(e):
     """A finished game as h2h and results give it."""
     return {"id": e["id"] or key_of(e), "lg": e["lg"], "s": e["s"], "t": e["t"], "r": e["r"], "h": e["h"], "a": e["a"], "hn": e["hn"],
@@ -254,8 +364,31 @@ def brief(e, team):
             "st": e["st"], "r": e["r"]}
 
 
-def derive(store, out, prev, now, stamp):
-    table = teams_table()
+def crest_files(prev, leagues):
+    """{club id: its crest's file name}: the hand file, then what the last index had, then the newest league files. The page puts the address together."""
+    out = {}
+    try:
+        out.update(json.loads(CLUB_BADGES.read_text(encoding="utf-8")))
+    except (OSError, ValueError):
+        pass
+    try:
+        out.update({t: r["b"] for t, r in json.loads((prev / "index.json").read_text(encoding="utf-8"))["teams"].items() if r.get("b")})
+    except (OSError, ValueError, KeyError, AttributeError):
+        pass
+    for f in sorted(leagues.glob("*.json")) if leagues.is_dir() else []:
+        if f.name.endswith("report.json"):
+            continue
+        for e in json.loads(f.read_text(encoding="utf-8")).get("events") or []:
+            for side in ("Home", "Away"):
+                m = BADGE.match(str(e.get(f"str{side}TeamBadge") or ""))
+                if m and e.get(f"id{side}Team"):
+                    t = str(e[f"id{side}Team"])
+                    out[SAME_CLUB.get(t, t)] = m.group(1)
+    return out
+
+
+def derive(store, out, prev, now, stamp, crests=None):
+    table = with_club_ar(teams_table())
     per_team, pairs, names = {}, {}, {}
     for e in store.events():
         for side, name in ((e["h"], e["hn"]), (e["a"], e["an"])):
@@ -292,7 +425,8 @@ def derive(store, out, prev, now, stamp):
                 "results": [game(e) for e in evs]}
         emit(out, prev, f"results/{lg}.json", body)
     index = {"v": V, "updated": stamp,
-             "teams": {t: {"en": table.get(t, {}).get("en") or n["en"], "ar": table.get(t, {}).get("ar", ""), "leagues": sorted(n["leagues"])}
+             "teams": {t: {"en": table.get(t, {}).get("en") or n["en"], "ar": table.get(t, {}).get("ar", ""), "leagues": sorted(n["leagues"]),
+                           **({"b": crests[t]} if (crests or {}).get(t) else {})}
                        for t, n in sorted(names.items())},
              "leagues": {lg: {"en": store.name(lg), "ar": LEAGUE_AR.get(lg, "")} for lg in sorted(store.meta)}}
     emit(out, prev, "index.json", index)
@@ -393,7 +527,9 @@ def build(args):
             r = store.put(e)
             if r:
                 counts[r] += 1
-    dropped = store.prune(now) + store.dedupe() + store.merged   # 4.4 (#70, F90) every copy removed, by put() or dedupe(), counts as dropped
+    ahead = store.not_yet(now)   # said in health.json, not one of its problems: a problem opens an issue, and this mends itself
+    dropped = store.prune(now) + store.dedupe() + store.twins() + store.merged   # 4.4 (#70, F90) every copy removed, by put() or dedupe(), counts as dropped
+    stopped = store.settle(now)   # after the copies are out: a super cup's three games are its rounds
     after = store.total()
     if after < before - dropped:   # the store only grows (a season past KEEP_SEASONS aside): anything else is a bug, and nothing is pushed
         raise SystemExit(f"the store shrank from {before} to {after} events: not pushed")
@@ -403,13 +539,15 @@ def build(args):
         shutil.rmtree(out)
     out.mkdir(parents=True, exist_ok=True)
     store.write(out, prev, stamp)
-    teams, pairs = derive(store, out, prev, now, stamp)
+    teams, pairs = derive(store, out, prev, now, stamp, crest_files(prev, Path(args.leagues)))
     if (prev / "f1").is_dir() and prev != out:   # the F1 file is asked once a day (sports_files.py f1): every other run carries it over
         shutil.copytree(prev / "f1", out / "f1", dirs_exist_ok=True)
+    if (prev / "goals").is_dir() and prev != out:   # 4.4 who scored (football_goals.py): not made here, carried over as it is
+        shutil.copytree(prev / "goals", out / "goals", dirs_exist_ok=True)
     size = sum(f.stat().st_size for f in out.rglob("*.json"))
     health = {"updated": stamp, "events": after, "new": counts["new"], "updated_events": counts["updated"], "pruned": dropped,
               "leagues": len({lg for lg, _ in store.leagues}), "seasons": len(store.leagues), "teams": teams, "pairs": pairs,
-              "bytes": size, "seconds": round(time.time() - t0, 2), "problems": problems,
+              "ahead": ahead, "stopped": stopped, "bytes": size, "seconds": round(time.time() - t0, 2), "problems": problems,
               "last_live": old_health.get("last_live", ""), "live_requests": old_health.get("live_requests", 0)}
     if args.live_note and Path(args.live_note).is_file():
         health.update(json.loads(Path(args.live_note).read_text(encoding="utf-8")))
@@ -456,26 +594,49 @@ def live(args):
     if not want:
         print("nothing live")
         return 0
-    sys.path.insert(0, str(HERE))
-    import team_ids as ti   # the same fetch as the other jobs: a 429 waited out, the free key
-    got = []
-    for i in want[:LIVE_MAX]:
-        try:
-            d = ti.fetch(ti.API + f"lookupevent.php?id={i}", pause=LIVE_GAP) or {}
-        except Exception:   # noqa: BLE001 - one game not read this time: the next run asks again
-            continue
-        got += [e for e in (d.get("events") or []) if str(e.get("idEvent")) == i]
-    note["live_requests"] = ti.STATS.get("thesportsdb", 0)
+    got, note["live_requests"] = newest(want[:LIVE_MAX])
     Path(args.note).write_text(json.dumps(note) + "\n", encoding="utf-8")
     Path(args.out).write_text(json.dumps({"events": got}, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"{len(want)} live, {len(got)} fetched, {note['live_requests']} requests")
     return 0
 
 
+def again(args):
+    """R-919 every past game the store has without a final word (stopped at Q3 or 2H, still «not started» weeks later): its newest copy asked by its id,
+    those with a score first, then the newest; AGAIN_MAX a run. Asked on every run until the source says the end."""
+    now = now_utc()
+    store = Store()
+    store.load(Path(args.prev))
+    store.settle(now)   # a game that ended without the source's word is not asked again on every run
+    past = [(kickoff_t(e), e) for e in store.events() if e.get("id") and stage(e) != 3 and (e.get("st") or "").upper() not in {"CANC", "ABD", "AWD"}]
+    past = [x for x in past if x[0] and now - x[0] > dt.timedelta(hours=AGAIN_H)]
+    want = [e["id"] for _, e in sorted(past, key=lambda x: (scored(x[1]), x[0]), reverse=True)][:AGAIN_MAX]
+    got, asked = newest(want) if want else ([], 0)
+    Path(args.out).write_text(json.dumps({"events": got}, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"{len(past)} past games without their end, {len(got)} read again, {sum(stage(compact(e)) == 3 for e in got)} final now, {asked} requests")
+    return 0
+
+
+def newest(ids):
+    """(each game's newest copy from lookupevent.php, the requests made)"""
+    sys.path.insert(0, str(HERE))
+    import team_ids as ti   # the same fetch as the other jobs: a 429 waited out, the free key
+    got = []
+    for i in ids:
+        try:
+            d = ti.fetch(ti.API + f"lookupevent.php?id={i}", pause=LIVE_GAP) or {}
+        except Exception:   # noqa: BLE001 - one game not read this time: the next run asks again
+            continue
+        got += [e for e in (d.get("events") or []) if str(e.get("idEvent")) == i]
+    return got, ti.STATS.get("thesportsdb", 0)
+
+
 OF_ZONE = {"en.1": "Europe/London", "pt.1": "Europe/Lisbon", "tr.1": "Europe/Istanbul", "mls": "America/New_York"}   # openfootball's times are local; the rest CET
 LEAGUE_EN = {"4328": "English Premier League", "4335": "Spanish La Liga", "4331": "German Bundesliga", "4332": "Italian Serie A",
              "4334": "French Ligue 1", "4344": "Portuguese Primeira Liga", "4337": "Dutch Eredivisie", "4339": "Turkish Super Lig",
-             "4480": "UEFA Champions League"}
+             "4480": "UEFA Champions League", "4481": "UEFA Europa League", "5071": "UEFA Conference League", "4490": "UEFA Nations League",
+             "4720": "CAF Champions League", "5520": "African Cup of Nations Qualifying", "5650": "Saudi Super Cup", "4482": "FA Cup",
+             "4483": "Copa del Rey", "4484": "Coupe de France", "4485": "DFB-Pokal", "4506": "Coppa Italia"}
 
 
 def clean_name(name):
@@ -919,6 +1080,9 @@ def main():
     lv.add_argument("--prev", required=True)
     lv.add_argument("--out", required=True)
     lv.add_argument("--note", required=True)
+    ag = sub.add_parser("again")
+    ag.add_argument("--prev", required=True)
+    ag.add_argument("--out", required=True)
     bf = sub.add_parser("backfill")
     bf.add_argument("--out", required=True)
     bf.add_argument("--report", required=True)
@@ -946,7 +1110,7 @@ def main():
     mh.add_argument("--state-out", dest="state_out", required=True)
     mh.add_argument("--report", required=True)
     a = p.parse_args()
-    return {"build": build, "live": live, "backfill": backfill, "history": history, "plan": plan, "merge-history": merge_history}[a.cmd](a)
+    return {"build": build, "live": live, "again": again, "backfill": backfill, "history": history, "plan": plan, "merge-history": merge_history}[a.cmd](a)
 
 
 if __name__ == "__main__":

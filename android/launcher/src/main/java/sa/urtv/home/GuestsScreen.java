@@ -73,7 +73,7 @@ final class GuestsScreen {
         view.addView(veil, new FrameLayout.LayoutParams(-1, -1));
 
         time = text("", 40, medium, WHITE);
-        day = text("", 40, regular, SOFT);
+        day = text("", 40, regular, WHITE);   // over the sky, the lightest part of the photo
         view.addView(time, at(-2, -2, Dir.start() | Gravity.TOP, EDGE, 80));
         view.addView(day, at(-2, -2, Dir.end() | Gravity.TOP, EDGE, 80));
 
@@ -279,9 +279,8 @@ final class GuestsScreen {
 
     private GradientDrawable round(int color, float radius, int line) {
         GradientDrawable d = new GradientDrawable();
-        d.setColor(color);
+        d.setColor(GlassStyle.lit(color, line));   // no line round it: its light goes into the fill
         d.setCornerRadius(px(radius));
-        if (line != 0) d.setStroke(Math.max(1, px(1)), line);
         return d;
     }
 

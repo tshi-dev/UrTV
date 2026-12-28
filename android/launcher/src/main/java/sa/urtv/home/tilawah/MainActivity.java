@@ -61,6 +61,7 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle state) {
         setTheme(Ui.theme(this));   // «المظهر»: the look and the light of now, before anything is drawn
         super.onCreate(state);
+        Ui.oneLanguage(this);
         sa.urtv.home.Digits.init(this);   // the screensaver's «الأرقام» setting
         setContentView(R.layout.activity_main);
         Ui.localize(this);   // «اللغة»: English reads left to right, the layout's words in English
@@ -272,7 +273,7 @@ public class MainActivity extends Activity {
                 // this app does not take the link: the next one
             }
         }
-        android.widget.Toast.makeText(this, Ui.str(this, R.string.haram_live_none), android.widget.Toast.LENGTH_LONG).show();
+        sa.urtv.home.Say.make(this, Ui.str(this, R.string.haram_live_none), android.widget.Toast.LENGTH_LONG).show();
     }
 
     /** The tab changes what the list holds; the selected row becomes the first one of that section. */
@@ -428,13 +429,10 @@ public class MainActivity extends Activity {
         MusicService.adhan(this, prefs.voice(), Adhan.name(prefs.voice()), 2);
     }
 
-    /** ٣٠٪ and a bar of ten: the filled part starts at the right, as the page does; 4.4: «مثل صوت التلفزيون» for AdhanLevel.TV */
+    /** ٣٠٪ and a bar of ten (one mark, drawn by Ui.line: LevelBar); 4.4: «مثل صوت التلفزيون» for AdhanLevel.TV */
     static String volumeText(int value) {
         if (value == AdhanLevel.TV) return sa.urtv.home.S.t("مثل صوت التلفزيون");
-        int filled = Math.max(0, Math.min(10, value / 10));
-        StringBuilder bar = new StringBuilder();
-        for (int i = 0; i < 10; i++) bar.append(i < filled ? '█' : '░');
-        return percent(value) + "  " + bar;
+        return percent(value) + "  " + LevelBar.mark(value);
     }
 
     /** From Android 12 exact alarms are the user's to allow: the system screen for it, else the app's own page. */
@@ -454,7 +452,7 @@ public class MainActivity extends Activity {
     }
 
     /** ٣٠٪ (or 30%): the adhan volume in the digits the rest of the screen uses. */
-    private static String percent(int value) {
+    static String percent(int value) {
         return Ui.digits(value + "%");
     }
 
@@ -504,7 +502,7 @@ public class MainActivity extends Activity {
         letters.removeAllViews();
         for (int i = 0; i < alphabet.length; i++) {
             final int which = i;
-            TextView t = new TextView(this);
+            TextView t = new Letter(this);
             t.setText(alphabet[i]);
             t.setTypeface(Ui.font(this, "Thmanyah-Medium.otf"));
             t.setTextSize(16);   // 16 sp at least (11 was unreadable on a TV, step 28); the letters no reciter starts with are not drawn, so the lit ones have the room
@@ -521,6 +519,24 @@ public class MainActivity extends Activity {
             letterViews[i] = t;
         }
         paintLetters();
+    }
+
+    /**
+     * R-983: one letter of the column, drawn by its own ink in the middle of its share of the height, so nothing of it is cut: a line of text is taller than its letter, and with large letters
+     * on a 720 lines TV twelve lines did not fit (every letter lost its foot, ب its dot). A letter whose ink is taller than its share is drawn smaller, never cut.
+     */
+    private static final class Letter extends TextView {
+        private final android.graphics.Rect ink = new android.graphics.Rect();
+        Letter(android.content.Context c) { super(c); }
+        @Override protected void onDraw(android.graphics.Canvas c) {
+            String s = getText().toString();
+            android.text.TextPaint p = new android.text.TextPaint(getPaint());
+            p.setColor(getCurrentTextColor());
+            p.getTextBounds(s, 0, s.length(), ink);
+            float room = getHeight() * 0.9f;
+            if (ink.height() > room && room > 0) p.setTextSize(p.getTextSize() * room / ink.height());
+            sa.urtv.home.InkText.draw(c, s, getWidth() / 2f, getHeight() / 2f, p);   // R-1186: across too
+        }
     }
 
     /** lit letters: those a reciter's name starts with; the others are dimmed and cannot take the focus (the D-pad skips them) */
@@ -643,7 +659,7 @@ public class MainActivity extends Activity {
                 int duasOn = 0;
                 for (DuaStore.Dua d : DuaStore.list(MainActivity.this)) if (d.on) duasOn++;
                 rows.add(new Row(false, KIND_DUAS, sa.urtv.home.S.t("الأدعية والتذكيرات"),
-                        duasOn == 0 ? sa.urtv.home.S.t("أصوات تختارها تُشغَّل في وقتها، مثل الأذان") : sa.urtv.home.S.t("%s مفعّلة", Ui.arabic(duasOn)), -1));
+                        duasOn == 0 ? sa.urtv.home.S.t("أصوات تختارها وتشتغل في وقتها، مثل الأذان") : sa.urtv.home.S.t("%s مفعّلة", Ui.arabic(duasOn)), -1));
                 // 4.4 «ساعات الهدوء»: no dua at night; the adhan in it as the person chose
                 rows.add(new Row(false, KIND_QUIET, sa.urtv.home.S.t("ساعات الهدوء"), QuietActivity.summary(prefs), -1));
                 rows.add(new Row(false, KIND_IQAMA, sa.urtv.home.S.t("الإقامة"), IqamaActivity.summary(MainActivity.this, prefs), -1));   // 4.4: a sound and a notice at the iqama
@@ -682,7 +698,7 @@ public class MainActivity extends Activity {
             if (row.header) {
                 TextView header = (TextView) (convertView != null ? convertView
                         : inflater.inflate(R.layout.item_header, parent, false));
-                header.setText(Ui.line(row.title));
+                header.setText(LevelBar.drawn(Ui.line(row.title)));
                 header.setTypeface(Ui.font(MainActivity.this, "Thmanyah-Medium.otf"));
                 return header;
             }
@@ -690,8 +706,8 @@ public class MainActivity extends Activity {
             resetRow(view);
             TextView name = view.findViewById(R.id.name);
             TextView detail = view.findViewById(R.id.detail);
-            name.setText(Ui.line(row.title));   // the rows keep our Arabic words (OnOff reads them below); the screen says them in «اللغة»
-            detail.setText(Ui.line(row.detail));
+            name.setText(LevelBar.drawn(Ui.line(row.title)));   // the rows keep our Arabic words (OnOff reads them below); the screen says them in «اللغة»
+            detail.setText(LevelBar.drawn(Ui.line(row.detail)));
             name.setTypeface(Ui.font(MainActivity.this, "Thmanyah-Medium.otf"));
             detail.setTypeface(Ui.font(MainActivity.this, "Thmanyah-Light.otf"));
             name.setTextColor(getColorStateList(row.next ? R.color.gold : R.color.sand));   // the focus ink when selected

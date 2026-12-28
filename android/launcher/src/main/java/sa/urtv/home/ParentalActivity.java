@@ -50,7 +50,7 @@ public class ParentalActivity extends Activity {
         Wide page = Wide.page(this, 232);   // what it is, and its rows beside it (24 Dec 2026)
         glass(page.root);   // the glass look: the home's photo, small and blurred once, under its veil
         ScrollView scroll = page.scroll;
-        page.say(S.t("الرقابة الأبوية"), S.t("قفل عائلي على اللي تفتحه من شاشة تلفزيونك، مو قفل كامل للتلفزيون."));
+        page.say("قفل التطبيقات".equals(getIntent().getStringExtra("row")) ? S.t("قفل التطبيقات") : S.t("الرقابة الأبوية"), S.t("قفل عائلي على اللي تفتحه من شاشة تلفزيونك، مو قفل كامل للتلفزيون."));
         list = page.list;
         // the D-pad ids of these rows are left-to-right: pinned, so a TV set to Arabic does not mirror the rows under them. English is the
         // mirror of the Arabic screen: the same rows laid out right to left, their margins at the start and their ◀▶ ids swapped (wire)
@@ -109,7 +109,7 @@ public class ParentalActivity extends Activity {
 
         // the card and its two buttons (docs/UX-REVIEW.md): off, «فعّل الرقابة الأبوية» and «وش يتقفل؟»; on, «التطبيقات المقفلة» and «غيّر الرمز»
         if (!s.pinSet) {
-            list.addView(card(S.t("الرقابة الأبوية متوقفة"), S.t("حط رمز من أربعة أرقام، واختر وش يتقفل. بدون رمز ما يتقفل شيء، والشاشة الرئيسية مثل ما هي.")), cardParams());
+            list.addView(card(S.t("الرقابة الأبوية متوقفة"), S.t("حط رمز من أربعة أرقام، واختر وش يتقفل. بدون رمز ما يتقفل شي، والشاشة الرئيسية مثل ما هي.")), cardParams());
             View what = button(S.t("وش يتقفل؟"), v -> explain());
             View start = primary(button(S.t("فعّل الرقابة الأبوية"), v -> choosePin(false)));
             list.addView(buttons(what, start), rowParams());
@@ -134,7 +134,7 @@ public class ParentalActivity extends Activity {
         list.addView(row(S.t("وقت الأطفال كل يوم"), null, day()), rowParams());
         list.addView(row(S.t("إيقاف الرقابة الأبوية"), null, button(S.t("إيقاف"), v -> Parental.confirm(this, adhan, "إيقاف الرقابة الأبوية", () -> {
             Parental.turnOff(this);
-            toast(S.t("أُوقفت الرقابة الأبوية"));
+            toast(S.t("وقفت الرقابة الأبوية"));
             render(0, 0);
         }, () -> { }))), rowParams());
 
@@ -279,8 +279,6 @@ public class ParentalActivity extends Activity {
             r.addView(c, p);
         }
         TextView name = text(label, 16, "Medium", TEXT);
-        name.setSingleLine(true);
-        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(0, -2, 1f);
         np.setMarginStart(dp(12));
         r.addView(name, np);
@@ -408,13 +406,13 @@ public class ParentalActivity extends Activity {
         return p;
     }
 
-    private void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_SHORT).show(); }
+    private void toast(String s) { Say.make(this, s, Toast.LENGTH_SHORT).show(); }
 
     private int dp(float v) { return Math.round(v * getResources().getDisplayMetrics().density); }
 
     /** The glass look on this page (GlassSource: the home's photo under its veil, or the look's solid colour), and this screen's colours from it. */
     private void glass(View page) {
-        look = GlassSource.page(this, page);
+        look = GlassSource.behindBox(this, page);
         GOLD = look.accent; INK = look.onFocus; TEXT = look.text; DIM = look.sub;
     }
 }

@@ -37,6 +37,9 @@ Phase 0 (this file's commit) is the plumbing only. Nothing a person sees changes
    - `S.t(` and `S.n(` take **one plain literal** first; the test fails on `S.t(name)` or `S.t("أ" + b)`, because it could not see the
      text. A label in a constant array: write it `S.n("هندية ١٢٣")` (gives the text back, marks it for the table) and show it with
      `S.tv(label)`. Data (city, team, muezzin and station names) is not UI: it uses the English names we already have, never the table.
+   - **A phone in the games reads its own language, whatever the TV's is** (4.4, R-799): the words of a card go through `S.p("…", args)`
+     (the same one plain literal), a line that one of the TV's own methods puts together through `S.both(() -> pointsWord(n))`. Both write
+     the two languages into the card and the room gives each phone its half. A name or a question among `args` stays as it is.
    - Digits: wrap first, convert after, as today: `Digits.of(S.t("بقي %s دقيقة", n))`.
 3. **Direction.** Replace a hard-coded side with `Dir`, never with `Gravity.START/END` (those follow the view's own direction, which on
    the Arabic screens is not always RTL today):

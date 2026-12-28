@@ -171,7 +171,7 @@ public class EidGiftsActivity extends MiniPage {
     private void say(String just) {
         boolean over = box.over();
         String t = over ? S.t("عيدكم مبارك") : just != null ? S.t("عيدك مبارك") : S.t("العيدية");
-        String l = over ? S.t("انفتحت البطاقات كلها") : just != null ? just : box.hidden ? S.t("كل واحد يختار بطاقة ويفتحها") : S.t("اختيار يبدّل البطاقة، واضغط مطوّل تكتب كلامك");
+        String l = over ? S.t("انفتحت البطاقات كلها") : just != null ? just : box.hidden ? S.t("كل واحد يختار بطاقة ويفتحها") : S.t("كل ضغطة تبدّل المبلغ، واضغط مطوّل وتكتب كلامك");
         put(title, t, px(76));
         put(line, l, px(32) * big);
     }
@@ -192,7 +192,7 @@ public class EidGiftsActivity extends MiniPage {
     // ---------------------------------------------------------------- what is pressed
 
     private void hide() {
-        if (box.written() == 0) { android.widget.Toast.makeText(this, S.t("اكتب بطاقة وحدة على الأقل"), android.widget.Toast.LENGTH_SHORT).show(); return; }
+        if (box.written() == 0) { Say.make(this, S.t("اكتب بطاقة وحدة على الأقل"), android.widget.Toast.LENGTH_SHORT).show(); return; }
         keep(box.hide(new Random()));
         draw(0);
     }
@@ -328,9 +328,8 @@ public class EidGiftsActivity extends MiniPage {
         }
         private void dress(boolean has) {
             android.graphics.drawable.GradientDrawable d = new android.graphics.drawable.GradientDrawable();
-            d.setColor(has ? paper[6] : paper[4]);
+            d.setColor(has ? paper[6] : GlassStyle.lit(paper[4], paper[5]));
             d.setCornerRadius(px(26));
-            if (!has) d.setStroke(Math.max(1, px(1)), paper[5]);
             setBackground(d);
             name.setTextColor(has ? paper[7] : paper[1]);
             words.setTextColor(has ? paper[8] : paper[3]);

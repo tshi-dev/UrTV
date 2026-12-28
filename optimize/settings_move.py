@@ -45,14 +45,15 @@ MIGRATIONS = {}
 # TODO(parental PIN, branch work/parental): the PIN must NEVER be added here, and must never be exported by any other way.
 ALLOWED_TOP = ("schema", "city", "digits", "prayer", "hijri_offset", "clock24", "clock_size", "clock_face", "card_style", "form_style", "cards",
                "greeting", "listen_pill", "update_bell", "markets", "teams", "adhan", "sunrise", "prayerbar", "wxmore", "months",
-               "lang", "fav_bar", "reciter_favs", "pagesdark", "matchestoday", "matchbig", "duaadhan", "night_line", "gold_card", "pills_hidden", "home_photos", "home_packs", "home_ours", "album_mode", "album_date", "album_title", "album_fit", "album_size", "clear_text", "photo_place", "glow",
+               "lang", "fav_bar", "reciter_favs", "pagesdark", "matchestoday", "matchbig", "duaadhan", "night_line", "gold_card", "pills_hidden", "home_photos", "home_packs", "home_ours", "album_mode", "album_date", "album_title", "album_fit", "album_size", "clear_text", "photo_place", "friday_kahf", "glow",
                "accent", "bar_opacity", "wall_dim", "focus_style", "look_sync")
 # NEVER here: the hidden update-channel switch (updatechannel) and the parental PIN. tests/settings_move_test.py checks both.
 
 # The same lists the apps validate (android/app/src/main/java/sa/urtv/screensaver/Prefs.java; tests/settings_move_test.py
 # reads that file and fails if these drift from it).
 DIGITS = ("hindi", "latin")
-PRAYER_METHODS = ("auto", "gulf", "jafari")
+PRAYER_METHODS = ("auto", "gulf", "jafari") + tuple("4 3 5 9 10 16 100 23 21 19 18 101 13 1 20 17 11 2 12 14 15".split())   # the numbers: PrayerMethod.CHOICES
+ASR_TIMES = ("standard", "hanafi")
 CARD_STYLES = ("current", "dark1", "glass1", "dark3", "glass3", "boxes", "classic")
 NIGHT_LINES = ("off", "mid", "third")   # 4.4 «أوقات الليل»
 GOLD_CARDS = ("off", "with", "only")   # 4.4 «الذهب بالعيار»
@@ -212,6 +213,8 @@ def read_tv(keep_own=False):
         s["clear_text"] = g["cleartext"] == "on"
     if g.get("photoplace") in ("on", "off"):   # 4.5 «مكان الصورة»
         s["photo_place"] = g["photoplace"] == "on"
+    if g.get("kahf") in ("on", "off"):   # 4.5 «تذكير سورة الكهف»
+        s["friday_kahf"] = g["kahf"] == "on"
     if g.get("albumtitle") in ("on", "off"):
         s["album_title"] = g["albumtitle"] == "on"
     if g.get("albumfit") in ALBUM_FITS:
@@ -227,6 +230,8 @@ def read_tv(keep_own=False):
     prayer = {}
     if "prayermethod" in g:
         prayer["method"] = g["prayermethod"]
+    if "asr" in g:
+        prayer["asr"] = g["asr"]
     if g.get("prayeradj"):
         words = g["prayeradj"].split()
         prayer["adjust_on"] = words[0] == "on"
@@ -326,7 +331,7 @@ def flat(s):
         if "country" in c:
             out["city"] += (c["country"],)
     for k in ("digits", "clock24", "clock_size", "clock_face", "card_style", "form_style", "greeting", "listen_pill", "update_bell", "hijri_offset", "sunrise", "prayerbar", "wxmore", "months",
-              "lang", "fav_bar", "pagesdark", "matchestoday", "matchbig", "duaadhan", "night_line", "gold_card", "home_photos", "home_ours", "album_mode", "album_date", "album_title", "album_fit", "album_size", "clear_text", "photo_place", "glow",
+              "lang", "fav_bar", "pagesdark", "matchestoday", "matchbig", "duaadhan", "night_line", "gold_card", "home_photos", "home_ours", "album_mode", "album_date", "album_title", "album_fit", "album_size", "clear_text", "photo_place", "friday_kahf", "glow",
               "accent", "bar_opacity", "wall_dim", "focus_style", "look_sync"):
         if k in s:
             out[k] = s[k]
@@ -543,7 +548,7 @@ def validate(d):
             errs.append(f"home_packs must be a list of up to {MAX_HOME_PACKS} different photo pack ids (empty: none)")
         else:
             out["home_packs"] = v
-    for key in ("clock24", "greeting", "listen_pill", "update_bell", "sunrise", "prayerbar", "wxmore", "pagesdark", "matchestoday", "matchbig", "duaadhan", "home_ours", "album_date", "album_title", "clear_text", "photo_place", "look_sync"):
+    for key in ("clock24", "greeting", "listen_pill", "update_bell", "sunrise", "prayerbar", "wxmore", "pagesdark", "matchestoday", "matchbig", "duaadhan", "home_ours", "album_date", "album_title", "clear_text", "photo_place", "friday_kahf", "look_sync"):
         if key in d:
             n = len(errs)
             boolean(d[key], key, errs)
@@ -552,11 +557,13 @@ def validate(d):
     if "hijri_offset" in d and ranged(d["hijri_offset"], -HIJRI_MAX, HIJRI_MAX, "hijri_offset", errs):
         out["hijri_offset"] = d["hijri_offset"]
     if "prayer" in d:
-        p = obj(d["prayer"], "prayer", ("method", "adjust_on", "adjust"), errs, notes)
+        p = obj(d["prayer"], "prayer", ("method", "asr", "adjust_on", "adjust"), errs, notes)
         if p is not None:
             o = {}
             if "method" in p and choice(p["method"], PRAYER_METHODS, "prayer.method", errs):
                 o["method"] = p["method"]
+            if "asr" in p and choice(p["asr"], ASR_TIMES, "prayer.asr", errs):
+                o["asr"] = p["asr"]
             if "adjust_on" in p:
                 n = len(errs)
                 boolean(p["adjust_on"], "prayer.adjust_on", errs)
@@ -798,6 +805,8 @@ def ops(values, names):
             es("cleartext", flag(v))
         elif p == "photo_place":
             es("photoplace", flag(v))
+        elif p == "friday_kahf":
+            es("kahf", flag(v))
         elif p == "album_title":
             es("albumtitle", flag(v))
         elif p == "album_fit":
@@ -816,6 +825,8 @@ def ops(values, names):
             es("hijrioffset", signed(v))
         elif p == "prayer.method":
             es("prayermethod", v)
+        elif p == "prayer.asr":
+            es("asr", v)
         elif p == "prayer.adjust_on":
             es("prayeradj", flag(v))
         elif p.startswith("prayer.adjust."):
@@ -857,7 +868,7 @@ def values_for(changes, which):
 
 
 def rescheduled(changes):
-    return any(c[0] == "prayer.method" or c[0].startswith("prayer.adjust") for c in changes)
+    return any(c[0] in ("prayer.method", "prayer.asr") or c[0].startswith("prayer.adjust") for c in changes)
 
 
 def reschedule():

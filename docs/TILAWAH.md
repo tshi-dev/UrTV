@@ -1,27 +1,27 @@
-# Tilawah «تلاوة» — the Quran, the radio and the adhan
+# «تلاوة وأذان»: the Quran, the radio and the adhan
 
-The «تلاوة» screen is part of the **home app** (`sa.urtv.home`), not an app of its own: the pill in the top bar
-opens it, and it is never listed among the TV's apps. It plays the Quran only — forty-two reciters' Hafs
-murattal (114 surahs each) and live Quran radio — plus the five daily adhans at Umm al-Qura times.
+The «تلاوة وأذان» screen is part of the **home app** (`sa.urtv.home`), not an app of its own: the pill in the top bar
+opens it, and it is never listed among the TV's apps. It plays the Quran only: forty-three reciters' Hafs
+murattal (114 surahs each, one reciter 107) and live Quran radio, plus the five daily adhans at your city's times.
 There is no local/USB music, no Spotify or YouTube Music, no account and no analytics (how often the ad below is shown is added up without an id: [COUNTS.md](COUNTS.md)). The screen has one quiet ad
 in its empty corner, for a friend's site and not paid for, still and silent, that sends nothing ([ADS.md](ADS.md)).
 
-Package `sa.urtv.home` · classes `sa.urtv.home.tilawah` · label «تلاوة» · minSdk 26, targetSdk 34.
+Package `sa.urtv.home` · classes `sa.urtv.home.tilawah` · label «تلاوة وأذان» · minSdk 26, targetSdk 34.
 
 ## What is in here
 
 | | |
 |---|---|
 | <img src="screenshots/02-tilawah-reciters.jpg" alt="The reciters tab" width="320"> | <img src="screenshots/03-adhan-times.jpg" alt="The adhan tab" width="320"> |
-| The **«القرّاء»** tab — forty-two reciters, 114 surahs each, and «متابعة التلاوة» when a surah is paused | The **«الأذان»** tab — today's five times at Umm al-Qura, the next one in gold with the time left |
+| The **«القرّاء»** tab: forty-three reciters, and «متابعة التلاوة» when a surah is paused | The **«الأذان»** tab: today's five times at your city, and the next one with the time left |
 | <img src="screenshots/05-muezzins.jpg" alt="The muezzins" width="320"> | <img src="screenshots/07-surah-grid.jpg" alt="The surah grid" width="320"> |
-| The **«المؤذن»** list — 21 named recordings; the chosen one in gold with its city | The **«سورة»** grid — the 114 surahs of a reciter, six columns, right to left |
+| The **«المؤذن»** list: 21 named recordings, each with its city | The **«سورة»** grid — the 114 surahs of a reciter, six columns, right to left |
 | <img src="screenshots/06-adhan-player.jpg" alt="The adhan in the player" width="320"> | <img src="screenshots/08-player.jpg" alt="A surah in the player" width="320"> |
 | During an adhan — «الأذان» and the muezzin's name; the skip buttons are gone and the arrows do not seek | A surah — title, reciter, progress and the transport row |
 
 ## Where it lives
 
-- The «تلاوة» pill in the home screen's top bar opens `tilawah.MainActivity`.
+- The «تلاوة وأذان» button in the home screen's top bar opens `tilawah.MainActivity`.
 - The four `tilawah` screens are `exported="false"` and have no `LEANBACK_LAUNCHER` category, so
   Android TV never shows them in the app grid; Back returns to the home screen.
 - `res/values/config.xml`: `<bool name="show_listening">false</bool>` takes the pill away.
@@ -33,13 +33,13 @@ Package `sa.urtv.home` · classes `sa.urtv.home.tilawah` · label «تلاوة»
   screen; Down (or OK on the tab) enters the list and
   Up from the first row goes back to the tabs, and Up from the tabs reaches the ad in the corner
   (Down comes back). «القرّاء» holds «متابعة التلاوة» when a surah is
-  paused, then the forty-two reciters; «الإذاعات» holds the eleven live stations (and the resume row when
-  a station was playing); «الأذان» holds today's five times (the next one in gold with the time left,
+  paused, then the forty-three reciters; «الإذاعات» holds the eleven live stations (and the resume row when
+  a station was playing); «الأذان» holds today's five times (the next one with the time left,
   OK plays that adhan now), «الأذان التلقائي» (OK switches it on or off), «المؤذن» (OK opens the 21
   recordings) and «صوت الأذان» (Left/Right set it in steps of 10, 10 % to 100 %, thirty by default, with a bar
   and two seconds of the adhan at the new level; OK does nothing). When exact alarms are not allowed (Android 12+) a row
-  «قد يتأخر الأذان دقائق: فعّل المنبّهات الدقيقة» appears under the switch; OK opens the system screen for it. The selected row has a
-  solid dark card, a thick gold frame and a gold chevron at the end, so it is visible from the couch.
+  «قد يتأخر الأذان دقائق: فعّل المنبّهات الدقيقة» appears under the switch; OK opens the system screen for it. The selected row is
+  one solid block, so it is visible from the couch.
 - **Surah grid**: the 114 surahs in reading order, right to left; OK opens the player.
 - **Player**: title, reciter/station, progress, and a transport row. The transport controls stay
   left-to-right (previous, play/pause, next) with universal icons; the rest of the screen is RTL.
@@ -48,7 +48,7 @@ Package `sa.urtv.home` · classes `sa.urtv.home.tilawah` · label «تلاوة»
 - **The muezzins**: twenty-one recordings from the public-domain «Azaan of World Mosques» collection —
   seven muezzins of Makkah (عبدالملك الملا، عبدالرحمن خاشقجي، عبدالعزيز بخاري and others), ناجي قزاز
   of Jerusalem, and the mosques and cities: الحرم المكي، المسجد الأقصى، القاهرة، عجمان، أم القيوين،
-  عُمان، تونس، ماليزيا، المالديف. The chosen one is in gold with its city under the name; OK picks it
+  عُمان، تونس، ماليزيا، المالديف. Each has its city under the name; OK picks it
   and plays twelve seconds of it.
 
 | Key | Action |
@@ -180,7 +180,7 @@ python3 .github/tools/fetch_quran.py           # regenerate the three JSON files
 python3 .github/tools/fetch_quran.py --check   # ranged GET of every stream URL
 ```
 
-- **Reciters** are forty-two curated Hafs murattal entries from [mp3quran.net](https://mp3quran.net);
+- **Reciters** are forty-three curated Hafs murattal entries from [mp3quran.net](https://mp3quran.net);
   the app builds `server + 001.mp3 … 114.mp3` from the server field.
 - **Surahs** come from [api.alquran.cloud](https://alquran.cloud); names are stripped of the
   «سُورَةُ» prefix, vowel marks and tatweel.

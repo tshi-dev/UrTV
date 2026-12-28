@@ -197,11 +197,15 @@ public final class UpdateRun {
         check("the version is isolated inside the Arabic line", UpdateText.installed("4.0").contains("⁧" + "4.0" + "⁩"), "");
         check("no network: «ما فيه اتصال بالإنترنت»", "ما فيه اتصال بالإنترنت".equals(UpdateText.OFFLINE), "");
         check("available: «فيه تحديث جديد»", "فيه تحديث جديد".equals(UpdateText.available()), "");
+        check("R-947: a newer version is never called by this one's name (version.txt has only the build)", UpdateText.found(null, UpdateText.ARABIC).equals("فيه تحديث جديد")
+            && UpdateText.foundWhy(null, UpdateText.ARABIC).equals("فيه نسخة أحدث من اللي عندك"), UpdateText.foundWhy(null, UpdateText.ARABIC));
+        check("R-947: the home is current and another of our apps is not: it is named, and nobody is told that a new version is out", UpdateText.found(UpdateOrder.name(UpdateOrder.RESCUE), UpdateText.ARABIC).equals("باقي ما تحدّث: تطبيق الإنقاذ")
+            && UpdateText.foundWhy("x", UpdateText.ARABIC).startsWith("تلفزيونك على آخر نسخة"), UpdateText.found(UpdateOrder.name(UpdateOrder.RESCUE), UpdateText.ARABIC));
         check("done: «تم التحديث ✓ 3.N»", "تم التحديث ✓ 3.52".equals(bare(UpdateText.done("3.52"))), "");
         check("not completed: «ما تم التحديث», and the step", "ما تم التحديث".equals(UpdateText.NOT_DONE) && UpdateText.failedStep(UpdateOrder.label(UpdateOrder.LAUNCHER)).contains("الواجهة")
             && !UpdateOrder.label(UpdateOrder.SAVER).equals(UpdateOrder.label(UpdateOrder.LAUNCHER)), "");
         check("the message for a TV that can't update itself is exactly the three lines",
-            "التحديث من التلفزيون ما يشتغل على هذا الجهاز.\nاطلب من مساعد الذكاء الاصطناعي على جهازك:\nحدّث تلفزيوني".equals(UpdateText.AI_MESSAGE), UpdateText.AI_MESSAGE);
+            "التحديث من هنا ما مشى على هذا التلفزيون.\nافتح تطبيق Downloader، اكتب 9378345 وثبّت.\nإعداداتك تبقى مثل ما هي.".equals(UpdateText.AI_MESSAGE), UpdateText.AI_MESSAGE);
         check("and the repository address under it", "github.com/tshi-dev/UrTV".equals(UpdateText.REPO), "");
         check("the screen's name and button", "تحديث تلفزيوني".equals(UpdateText.TITLE) && "تحقق من التحديث".equals(UpdateText.CHECK), "");
         check("the installed version line carries the version", bare(UpdateText.installed("3.51")).endsWith("3.51"), "");

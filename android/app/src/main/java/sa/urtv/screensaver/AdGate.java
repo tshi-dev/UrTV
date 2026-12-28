@@ -19,8 +19,9 @@ final class AdGate {
     static final boolean TAKKA = true;
 
     static final class Answer {
+        /** neither kids mode nor the family lock, whatever becomes of the ad: the numbers of the home are changed only then (docs/GAMES-NUMBERS.md) */ final boolean free;
         final boolean takka, zadhm, plays;   // zadhm: its line in the settings; plays: something plays, or nobody can say
-        Answer(boolean takka, boolean zadhm, boolean plays) { this.takka = TAKKA && takka; this.zadhm = zadhm; this.plays = plays; }
+        Answer(boolean takka, boolean zadhm, boolean plays) { this.takka = TAKKA && takka; free = takka; this.zadhm = zadhm; this.plays = plays; }
     }
     interface Got { void answer(Answer a); }
 
@@ -66,15 +67,23 @@ final class AdGate {
         Cursor q = null;
         try {
             q = app.getContentResolver().query(ASK, null, null, null, null);
-            if (q == null) return here(app) ? new Answer(false, false, true) : keep(app, mine, new Answer(true, false, false));
-            if (q.getColumnIndex("takka") < 0 || !q.moveToFirst()) return new Answer(false, false, true);   // an older home app
+            if (q == null) return here(app) ? silent(app, mine) : keep(app, mine, new Answer(true, false, false));
+            if (q.getColumnIndex("takka") < 0 || !q.moveToFirst()) return silent(app, mine);   // an older home app
             return keep(app, mine, new Answer(q.getInt(q.getColumnIndexOrThrow("takka")) == 1, q.getInt(q.getColumnIndexOrThrow("zadhm")) == 1, q.getInt(q.getColumnIndexOrThrow("playing")) != 0));
         } catch (RuntimeException e) {
-            return new Answer(false, false, true);
+            return silent(app, mine);
         } finally {
             if (q != null) try { q.close(); } catch (RuntimeException ignored) { }
         }
     }
+    /** the home app is there and gave no answer: no ad, its place stays as it was, and the people of the home are closed for changes until it says otherwise */
+    private static synchronized Answer silent(Context app, int mine) {
+        if (mine >= kept) { kept = mine; kept(app).edit().putBoolean(FREE, false).apply(); }
+        return new Answer(false, false, true);
+    }
+    /** what the last question brought: neither kids mode nor the lock, for sure */
+    static boolean free(Context c) { return kept(c).getBoolean(FREE, false); }
+    private static final String FREE = "ad_free";
     private static final java.util.concurrent.atomic.AtomicInteger ASKED = new java.util.concurrent.atomic.AtomicInteger();
     private static int kept;
     /** a slow answer from before the lock is never kept over a newer one */
@@ -82,6 +91,7 @@ final class AdGate {
         if (mine < kept) return a;
         kept = mine;
         SharedPreferences sp = kept(app);
+        if (sp.getBoolean(FREE, false) != a.free || !sp.contains(FREE)) sp.edit().putBoolean(FREE, a.free).apply();
         if (!sp.contains(TAKKA_KEY) || sp.getBoolean(TAKKA_KEY, false) != a.takka || sp.getBoolean(ZADHM_KEY, false) != a.zadhm) sp.edit().putBoolean(TAKKA_KEY, a.takka).putBoolean(ZADHM_KEY, a.zadhm).apply();
         return a;
     }

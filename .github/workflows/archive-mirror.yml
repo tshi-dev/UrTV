@@ -37,6 +37,7 @@ jobs:
           git archive FETCH_HEAD football/archive | tar -x -C "$t"
           python3 -c "import json,sys; n=json.load(open(sys.argv[1])).get('events', 0); print('urtv-data:', n, 'games'); sys.exit(0 if n > 0 else 1)" "$t/football/archive/health.json"
           cp -r "$t/football/archive/." out/
+          if [ ! -d out/f1 ] && [ -d prev/f1 ]; then cp -r prev/f1 out/f1; fi   # f1/next.json is made here once a day (League fixtures): the copy never drops it
           if [ -f prev/health.json ] && diff -rq prev out >/dev/null; then echo "data-archive is already the same"; exit 0; fi
           cd out
           git init -q -b data-archive

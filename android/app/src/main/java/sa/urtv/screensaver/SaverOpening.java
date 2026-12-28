@@ -48,6 +48,7 @@ final class SaverOpening extends View {
         java.util.TimeZone zone = ZoneFix.tvZone();
         boolean h24, latin;
         String am = "\u0635", pm = "\u0645", url = "";
+        final java.util.Map<String, Stamp> stamps = new java.util.HashMap<>();   // R-1124: the big digits, made here on the thread for the minute that comes on
     }
 
     private final Seen seen;
@@ -103,17 +104,88 @@ final class SaverOpening extends View {
 
     private void digits(Canvas g, int hour, int min, int w, int h) {
         OpenClock.Wide wide = t -> { ink.setTextSize(200); return ink.measureText(t) / 200; };
-        List<OpenClock.Letter> at = letters(clock, hour, min, w, h, wide), to = next == null ? at : letters(next, hour, min, w, h, wide);
+        List<OpenClock.Letter> at = letters(seen, clock, hour, min, w, h, wide), to = next == null ? at : letters(seen, next, hour, min, w, h, wide);
         for (int i = 0; i < at.size(); i++) {
             OpenClock.Letter l = next == null || to.size() != at.size() ? at.get(i) : at.get(i).to(to.get(i), glide);
+            if (l.size > Stamp.FROM) {
+                Stamp s = stamp(seen, at.get(i));
+                if (s != null) { s.draw(g, l, ink); continue; }
+            }
             ink.setTextSize(l.size);
             ink.setColor(l.color);
-            ink.setShadowLayer(Math.min(60, l.size * 0.16f), 0, l.size * 0.012f, 0x73000000);
+            ink.setShadowLayer(Stamp.reach(l.size), 0, l.size * Stamp.DROP, Stamp.SHADE);
             g.drawText(l.text, l.x, l.base, ink);
         }
     }
 
-    private List<OpenClock.Letter> letters(OpenClock c, int hour, int min, int w, int h, OpenClock.Wide wide) {
+    private static Stamp stamp(Seen seen, OpenClock.Letter l) {
+        String key = l.text + "/" + l.size;
+        Stamp s = seen.stamps.get(key);
+        if (s == null && !seen.stamps.containsKey(key)) seen.stamps.put(key, s = Stamp.of(l, seen.face));
+        return s;
+    }
+
+    /**
+     * R-1124: a large letter (the digits) as two small masks made once by the CPU: its shape at its real size, and its soft shadow at a quarter of it. A letter over 256 px is a
+     * path to the GPU, and Android 8 and 9 cut a path in triangles: thin lines crossed the big clocks, and its shadow was blurred again in every frame.
+     */
+    static final class Stamp {
+        static final float FROM = 200, DROP = 0.012f;
+        static final int SHADE = 0x73000000, SMALL = 4;
+        private final Bitmap shape, shadow;
+        private final float size;
+        private final int left, top, reach;   // the shape's corner from the letter's own foot; the room round it in the shadow's mask
+
+        private Stamp(Bitmap shape, Bitmap shadow, float size, int left, int top, int reach) { this.shape = shape; this.shadow = shadow; this.size = size; this.left = left; this.top = top; this.reach = reach; }
+
+        static float reach(float size) { return Math.min(60, size * 0.16f); }
+
+        /** null: nothing to draw, or no memory for it */
+        static Stamp of(OpenClock.Letter l, Typeface face) {
+            try {
+                Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+                if (face != null) p.setTypeface(face);
+                p.setFontFeatureSettings("tnum");
+                p.setTextSize(l.size);
+                android.graphics.Path path = new android.graphics.Path();
+                p.getTextPath(l.text, 0, l.text.length(), 0, 0, path);
+                RectF b = new RectF();
+                path.computeBounds(b, true);
+                if (b.isEmpty()) return null;
+                int left = (int) Math.floor(b.left) - 1, top = (int) Math.floor(b.top) - 1, w = (int) Math.ceil(b.right) + 2 - left, h = (int) Math.ceil(b.bottom) + 2 - top;
+                int reach = (int) Math.ceil(reach(l.size) * 2 / SMALL) * SMALL;
+                Bitmap shape = Bitmap.createBitmap(w, h, Bitmap.Config.ALPHA_8);
+                Canvas c = new Canvas(shape);
+                c.translate(-left, -top);
+                c.drawPath(path, p);
+                Bitmap shadow = Bitmap.createBitmap((w + 2 * reach) / SMALL + 1, (h + 2 * reach) / SMALL + 1, Bitmap.Config.ALPHA_8);
+                c = new Canvas(shadow);
+                c.scale(1f / SMALL, 1f / SMALL);
+                float off = 2 * (w + 2 * reach);   // the letter itself stands outside the mask, only its shadow falls in it
+                c.translate(reach - left - off, reach - top);
+                p.setShadowLayer(reach(l.size), off, 0, 0xFF000000);
+                c.drawPath(path, p);
+                return new Stamp(shape, shadow, l.size, left, top, reach);
+            } catch (RuntimeException | OutOfMemoryError e) { return null; }
+        }
+
+        /** at the letter's place and size: at its own size pixel for pixel, on the way to another a little larger or smaller */
+        void draw(Canvas g, OpenClock.Letter l, Paint ink) {
+            float k = l.size / size;
+            g.save();
+            if (k == 1) g.translate(Math.round(l.x), Math.round(l.base)); else { g.translate(l.x, l.base); g.scale(k, k); }
+            ink.clearShadowLayer();
+            ink.setFilterBitmap(true);
+            ink.setColor(SHADE);
+            float x = left - reach, y = top - reach + size * DROP;
+            g.drawBitmap(shadow, null, new RectF(x, y, x + shadow.getWidth() * SMALL, y + shadow.getHeight() * SMALL), ink);
+            ink.setColor(l.color);
+            g.drawBitmap(shape, left, top, ink);
+            g.restore();
+        }
+    }
+
+    private static List<OpenClock.Letter> letters(Seen seen, OpenClock c, int hour, int min, int w, int h, OpenClock.Wide wide) {
         int h12 = hour % 12 == 0 ? 12 : hour % 12;
         String hh = seen.h24 ? two(hour) : String.valueOf(h12);
         return c.letters(DigitsText.convert(hh, seen.latin), DigitsText.convert(two(min), seen.latin), seen.h24 ? "" : hour < 12 ? seen.am : seen.pm, w, h, wide);
@@ -216,6 +288,14 @@ final class SaverOpening extends View {
             s.zone = ZoneFix.zone(p.cityTz());
             if ("en".equals(OpenClock.value(url, "lang"))) { s.am = "AM"; s.pm = "PM"; }   // not S.t: that reads the whole English table before the first picture
             if (s.clock != null) s.face = Typeface.createFromAsset(c.getAssets(), "fonts/" + s.clock.font + ".otf");
+            if (s.clock != null && !s.clock.dial) {   // R-1124: this minute's big digits are ready before the first frame
+                Paint p200 = new Paint();
+                p200.setTypeface(s.face);
+                p200.setFontFeatureSettings("tnum");
+                p200.setTextSize(200);
+                Calendar now = new GregorianCalendar(s.zone);
+                for (OpenClock.Letter l : letters(s, s.clock, now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE), w, h, t -> p200.measureText(t) / 200)) if (l.size > Stamp.FROM) stamp(s, l);
+            }
         } catch (Exception | OutOfMemoryError e) { android.util.Log.w("UrTVSaver", "opening: " + e.getClass().getSimpleName()); if (s.face == null) s.clock = null; }   // no letters: the picture alone
         return s;
     }

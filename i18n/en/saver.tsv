@@ -32,13 +32,13 @@
 المباريات والأسواق	Matches & markets
 ما تعرضه البطاقات: فرقك ودورياتك، والأسواق، والأسهم.	What the cards show: your teams and leagues, markets, and stocks.
 التطبيقات والمفضلة	Apps & favorites
-ترتيب التطبيقات المفضلة وتعديلها، وترتيب كل التطبيقات، وأسماء مصادر التلفزيون مثل PS5.	Order and edit your favorites, arrange all apps, and rename TV inputs like PS5.
+ترتيب المفضلة وتعديلها، وترتيب كل التطبيقات، وأسماء مصادر التلفزيون مثل PS5.	Order and edit your favorites, arrange all apps, and rename TV inputs like PS5.
 جديد المسلسلات	New episodes
 ما تعرضه بطاقة المسلسلات: التصنيفات واللغات والمسلسلات المختارة.	What the shows card shows: genres, languages, and picked shows.
 الرقابة الأبوية	Parental controls
 الرمز والتطبيقات المقفلة	The PIN and the locked apps
 قفل التطبيقات	Lock apps
-اختر التطبيقات التي تطلب الرمز	Choose the apps that ask for the PIN
+اختر التطبيقات اللي تطلب الرمز	Choose the apps that ask for the PIN
 تفاصيل التطبيقات	App details
 قائمة التلفزيون: التخزين والأذونات والحذف	The TV’s list: storage, permissions, uninstall
 ما قدرنا نفتح قائمة التطبيقات في التلفزيون	Couldn’t open the TV’s app list
@@ -65,20 +65,23 @@
 الدولة	Country
 المدينة	City
 طريقة الحساب	Calculation method
+وقت العصر	Asr time
+جمهور العلماء	Most schools
+المذهب الحنفي	Hanafi
 تعديل وقت الصلاة	Adjust prayer times
-مفعّل، لكل صلاة دقائقها من −٢٠ إلى +٢٠ (الشروق ثابت)	On, Minutes per prayer, −20 to +20 (sunrise stays)
-متوقف، الأوقات كما تُحسب	Off, Times as calculated
-فيه تصحيح معلن لأوقات اليوم، وتعديلك لأي صلاة هو اللي يمشي	There is a published correction for today's times; your own change to a prayer always wins
+مفعّل، لكل صلاة دقائقها من −٢٠ إلى +٢٠ (الشروق ثابت)	On, minutes per prayer, −20 to +20 (sunrise stays)
+متوقف، الأوقات مثل ما نحسبها	Off, times as calculated
+فيه تصحيح معلن لأوقات اليوم، وتعديلك لأي صلاة هو اللي يمشي	There is a published correction for today’s times; your own change to a prayer always wins
 المباريات	Matches
 الفرق المتابعة	Followed teams
 حد الفرق	Teams limit
 إذن شاشة التوقف	Screensaver permission
 غير متاح	Not available
-أقل وقت في هالتلفزيون ٦ دقايق	This TV's shortest is 6 minutes
+أقل وقت في هالتلفزيون ٦ دقايق	This TV’s shortest is 6 minutes
 شاشة التوقف تحتاج إذنك	The screensaver needs your permission
 عشان تشتغل شاشة التوقف بعد كل تشغيل	So the screensaver works after every restart
 فعّل الظهور فوق التطبيقات لـUrTV	Turn on Display over other apps for UrTV
-التلفزيون يخفي هذا الإذن، يُعطى من الكمبيوتر	This TV hides it; it is given from a computer
+التلفزيون يخفي هذا الإذن، تعطيه من الكمبيوتر	This TV hides it; it is given from a computer
 اسمح	Allow
 مو الحين	Not now
 ٤٠ فريقًا	40 teams
@@ -94,7 +97,7 @@
 تنبيه قبل الأذان	Adhan alert
 الشروق بعد الفجر	Sunrise after Fajr
 شريط الوقت بين الصلاتين	Prayer progress bar
-مفعّل، خط رفيع تحت الصلاة الجاية يمتلي لين يجي وقتها	On, A thin line under the next prayer fills until its time
+مفعّل، خط رفيع تحت الصلاة الجاية يمتلي لين يجي وقتها	On, a thin line under the next prayer fills until its time
 الرطوبة والرياح	Humidity & wind
 أسماء الأشهر الميلادية	Gregorian month names
 شريط السنة تحت الساعة	Year strip under the clock
@@ -102,14 +105,14 @@
 مخفية، كم باقي على رمضان والأعياد	Hidden, days to Ramadan and Eid
 رجّع الشكل السابق	Previous look
 المظهر على الرئيسية	Looks on the home screen
-الأشكال الجاهزة والتخطيط والخلفية والساعة وشكل التطبيقات، تراها على الرئيسية قبل ما تختار	Looks, layout, background, clock and app style, seen on the home screen before you choose
+الأشكال الجاهزة والتخطيط والخلفية والساعة وشكل التطبيقات، تراها على الرئيسية قبل ما تختار	Looks, layout, background, clock and apps, seen on the home before you choose
 وقّف على الشكل وتشوفه على الرئيسية. اختيار يثبّته، ورجوع يلغيه	Stop on a look to see it on the home. OK keeps it, Back undoes it
 كل جزء وحده	Each part on its own
 اختيار يثبّت، ورجوع يرجّع الشكل المحفوظ	OK keeps it, Back puts the saved look back
 لوحة المظهر على الرئيسية	Looks panel on home
 زر رجّع الشكل السابق	Previous look button
 مفعّل، أول صف بعد تغيير الشكل	On, the first row after the look changes
-تبديل الشكل بلا وميض	Switch looks without flicker
+تبديل الشكل بدون وميض	Switch looks without flicker
 شكل شاشة الإعدادات	Settings screen style
 أزرار	Buttons
 متوقف، كما كان	Off, as it was
@@ -125,19 +128,21 @@
 مفعّل من ٨ مساءً إلى ٥ الفجر، صورك الغامقة وصورنا	On from 8 PM to 5 AM, your dark photos and ours
 الصور الليلية تعمل بدله	Night pictures work in its place
 تعتيم الليل	Night dimming
-متوقف، نفس الإضاءة طول الليل	Off, Same brightness all night
+متوقف، نفس الإضاءة طول الليل	Off, same brightness all night
 المناسبات الوطنية	National days
 حجم الساعة	Clock size
 شكل الساعة	Clock face
 أرقام	Digits
 عقارب	Hands
-الصوم الجاي: الإثنين والخميس والأيام البيض وعرفة وعاشوراء، وفي رمضان كم باقي على الإفطار والإمساك	The next fast: Monday, Thursday, the White Days, Arafah and Ashura; in Ramadan, the time left to iftar and imsak
+الصوم الجاي: الاثنين والخميس والأيام البيض وعرفة وعاشوراء، وفي رمضان كم باقي على الإفطار والإمساك	The next fast: Monday, Thursday, the White Days, Arafah and Ashura; in Ramadan, the time left to iftar and imsak
 نظام الساعة	Clock format
 إظهار الثواني	Show seconds
+إظهار الآية والحديث	Show the verse or hadith
+مفعّل، آية أو حديث في كل تصميم	On, a verse or a hadith in every design
 الخانة اليسرى	Left panel
 العدّ التنازلي	Countdown
 ختمة البيت	Family Khatma
-وقت الأطفال كل يوم	Children's time every day
+وقت الأطفال كل يوم	Children’s time every day
 كم يتفرّجون كل يوم، ويمشي وحده	How long they watch each day, by itself
 كم جزء انقرأ من الثلاثين، ومن عنده أي جزء الحين	How many of the thirty juz are read, and who has which
 الأسواق (أعلى اليسار)	Markets (top left)
@@ -145,10 +150,11 @@
 تاسي وقائمتك والذهب والعملات، ومحفظتك	TASI, your list, gold, currencies and your portfolio
 حدّث تطبيق تلفزيونك عشان تطلع صفحة الأسواق	Update the Your TV app to get the markets page
 شريط الأسواق	Markets bar
-مخفي، يبقى طقس اليوم فقط	Hidden, Today’s weather only
+مخفي، يبقى طقس اليوم فقط	Hidden, today’s weather only
 الأسواق	Markets
-عرض الأسواق	Markets style
+السعر أو الاتجاه	Price or direction
 بجانب الساعة	Beside the clock
+المحتوى بجانب الساعة	Content beside the clock
 المحتوى	Content
 بطاقة ثانية	Second card
 شكل البطاقة	Card style
@@ -163,15 +169,15 @@
 افتح تلاوة وأذان	Open Quran and Adhan
 القرآن والإذاعات ومواقيت الأذان	Quran, radio, and adhan times
 زر تلاوة وأذان	Quran and Adhan button
-مخفي، والأذان والتلاوة تعمل، وتفتح شاشتها من خيار افتح تلاوة وأذان أو من بطاقة يُتلى الآن	Hidden, Adhan and Quran still play; open their screen with Open Quran and Adhan or from the Now Playing card
+مخفي، والأذان والتلاوة شغّالة، وتفتح شاشتها من خيار افتح تلاوة وأذان أو من بطاقة يُتلى الآن	Hidden; Adhan and Quran still play. Open them from the Open Quran and Adhan row
 زر المهام	Tasks button
-مخفي، والمهام تبقى في بطاقتها وفي الجوال	Hidden, Tasks stay in the Tasks card and on the phone
+مخفي، والمهام تبقى في بطاقتها وفي الجوال	Hidden, tasks stay in the Tasks card and on the phone
 الرجوع يفتح شاشة التوقف	Back starts screensaver
 رجوع مرتين يفتح شاشة التوقف	Back twice starts screensaver
 الخروج من تلفزيونك	Leaving Your TV
 جرس التحديثات	Updates bell
 ظاهر عند وجود تحديثات للتطبيقات	Shown when app updates are waiting
-ترتيب التطبيقات المفضلة	Order favorites
+ترتيب المفضلة	Arrange favorites
 قائمة ترتّب فيها المفضلة بالأسهم	Arrange your favorites with the arrows
 كمّل المشاهدة	Continue watching
 أسماء المصادر	Input names
@@ -195,6 +201,8 @@
 قائمة الأسهم	Stock list
 التوقيت	Timing
 مكان الصورة	Where the photo is from
+تذكير سورة الكهف	Surah Al-Kahf reminder
+مفعّل، سطر صغير في بطاقة الأذكار يوم الجمعة	On, one small line in the adhkar card on Fridays
 ظاهر أسفل شاشة التوقف إذا كان معروف	Shown at the foot of the screensaver, when known
 تبديل الصورة كل	Change photo every
 صوري	My photos
@@ -202,15 +210,15 @@
 التطبيق	App
 التحديث التلقائي للصفحة	Auto-update the page
 تحديث صفحة شاشة التوقف	Update screensaver page
-ينزّل أحدث صفحة للشاشة فقط، ولتحديث التطبيقين ادخل تحديث تلفزيوني في نفس القسم	Gets the latest page only. To update the apps, open Update Your TV in this section
+صفحة الشاشة فقط، ولتحديث التطبيقين ادخل تحديث تلفزيوني	The page only. To update the apps, open Update Your TV
 النسخ التجريبية	Beta versions
 أرسل ملاحظة عن النسخة التجريبية	Send a note about the beta
-رمز QR يفتح صفحة الإرسال في جوالك، وتكتب ملاحظتك هناك	A QR code opens the send page on your phone, and you type your note there
+رمز QR يفتح صفحة الإرسال في جوالك، وتكتب ملاحظتك هناك	A QR code opens the send page on your phone; type your note there
 بترجع للنسخة العادية لما توصل لنفس الرقم أو أعلى	It goes back to the normal version once that reaches the same number or higher
 البطاقة الأولى	First card
 البطاقة الثانية	Second card
 البطاقة الثالثة	Third card
-لا شيء	None
+ولا شي	None
 بدون	None
 # ---- on and off (OnOff)
 يعمل	On
@@ -225,8 +233,7 @@
 مخفية	Hidden
 # ---- the place pickers
 بحث عن مدينة أو قرية	Search for a city or town
-ابحث على الإنترنت…	Search the internet…
-المنطقة	Region
+ابحث على الإنترنت	Search the internet
 بحث	Search
 اسم المدينة أو القرية	City or town name
 ما فيه نتائج	No results
@@ -235,7 +242,7 @@
 المدينة تحدد الوقت والطقس؛ طريقة الحساب تحدد مواقيت الصلاة	The city sets the time and weather; the method sets the prayer times
 المدينة: %s. لتغييرها: الإعدادات ثم اللغة والموقع	City: %s. To change it: Settings, then Language and location
 # ---- teams, leagues, shows
-ما تتابع أي فريق	You don't follow any team
+ما تتابع أي فريق	You don’t follow any team
 الفرق المتابعة (شيل الصح للحذف)	Followed teams (untick to remove)
 إضافة فريق	Add a team
 صرت تتابع %s	Following %s
@@ -253,18 +260,17 @@
 تعذّر تحميل هذا الدوري، جرّب البحث عن الفريق	Couldn’t load this league. Try searching for the team
 لو ما اخترت: الكل	none picked: all
 الدوريات كاملة (حتى %s، لو ما اخترت: بدون)	Whole leagues (up to %s, none picked: none)
-كل الدوريات…	All leagues…
 كل الدوريات	All leagues
 الأشهر	The best known
 كل الدول	All countries
 حتى %s دوريات	Up to %s leagues
-لا توجد مسلسلات مختارة	No picked shows
+ما اخترت مسلسلات	No picked shows
 المسلسلات المختارة (شيل الصح للحذف)	Picked shows (untick to remove)
 إضافة مسلسل	Add a show
 اسم المسلسل	Show name
 اختر المسلسل	Choose the show
 مضاف من قبل	Already added
-تمت إضافة %s	Added %s
+انضاف %s	Added %s
 نجيب الاسم بالعربي…	Getting the Arabic name…
 # ---- the home app's screens
 ما قدرنا نفتح تصفية المواقع: حدّث تطبيق تلفزيونك	Couldn’t open the site filter: update the Your TV app
@@ -283,23 +289,23 @@
 مثال: علاء	For example: Sarah
 اسمك في التحية (حتى %s حرفًا)	Your name in the greeting (up to %s letters)
 اختر من سوق إلى %s أسواق	Pick 1 to %s markets
-الأسواق (حتى %s)	Markets (up to %s)
+أسواق الشريط (حتى %s)	Markets in the bar (up to %s)
 مثال: ⁦2222 1120 AAPL NVDA⁩	Example: 2222 1120 AAPL NVDA
 قائمة الأسهم (رمز تداول من ٤ أرقام أو اسم الشركة أو رمز أمريكي، حتى %s)	Stock list (4-digit Tadawul code, company name or US ticker, up to %s)
 الأسهم: %s	Stocks: %s
-تغيّر الأسهم	Stocks' change
+تغيّر الأسهم	Stocks’ change
 بالنسبة ٪	As a percentage
 بالمبلغ	As an amount
 رمز غير صالح: %s	Invalid code: %s
 أدخل من رمز إلى %s رموز	Enter 1 to %s codes
 مو محدد	Not set
-لم يُحدَّد تاريخ. يحدده المساعد على الكمبيوتر.	No date set. Your assistant sets it from the computer.
+ما تحدد التاريخ. يحدده المساعد على الكمبيوتر.	No date set. Your assistant sets it from the computer.
 تمام	OK
 مسح	Clear
 # ---- photos and timing
-لا توجد صور، يضيفها مساعدك الذكي	No photos, Your AI assistant adds them
+ما فيه صور، يضيفها مساعدك الذكي	No photos, your AI assistant adds them
 صوري فقط	My photos only
-تُضاف إلى صور التطبيق	Mixed with the app’s photos
+تنضاف إلى صور التطبيق	Mixed with the app’s photos
 اطلب من مساعدك الذكي إضافة صورك (حتى ١٠)	Ask your AI assistant to add your photos (up to 10)
 حذف كل صوري	Delete all my photos
 حذف كل صوري؟	Delete all my photos?
@@ -310,6 +316,8 @@
 نحتاج نضبطها من الرئيسية: شغّل إعداد تلفزيوني من إعدادات الرئيسية مرة ووافق على سؤال تصحيح USB، ثم اختر الوقت هنا من جديد.	The home has to set it: run Your TV setup once from the home’s settings and accept the USB debugging question, then choose the time here again.
 أبداً (التلفزيون أوقف شاشة التوقف)	Never (the TV turned the screensaver off)
 ما تشتغل: التلفزيون موقّف شاشة التوقف	Does not start: the TV turned the screensaver off
+التلفزيون يشغّل شاشة توقف ثانية	The TV starts another screensaver
+الوقت انضبط، بس التلفزيون مختار شاشة توقف ثانية. عشان تشتغل شاشتنا: شغّل إعداد تلفزيوني من إعدادات الرئيسية.	The time is set, but another screensaver is chosen in the TV. To use ours: run Your TV setup from the home’s settings.
 حسب التلفزيون	Set by the TV
 %s ثانية	%s sec
 دقيقة واحدة	1 minute
@@ -319,7 +327,7 @@
 ٣٠ ثانية	30 seconds
 جاري التحقق…	Checking…
 جاري البحث…	Searching…
-ما فيه اتصال	No connection
+ما قدرنا نوصل، جرّب مرة ثانية	We could not connect, try again
 تعذرت قراءة النتائج	Couldn’t read the results
 # ---- the look
 الشكل: %s	Style: %s
@@ -536,8 +544,8 @@
 الصفحة المرفقة أحدث من المنزّلة	The built-in page is newer than the download
 ما انحفظ	Couldn’t save
 تم التحديث	Updated
-لم يُفحص بعد	Not checked yet
-لا يوجد أحدث	None newer
+ما فحصنا للحين	Not checked yet
+ما فيه أحدث	None newer
 الإصدار الحالي: %s	Current version: %s
 الإصدار المتاح: %s	Available version: %s
 طريقة التحديث: اطلب من مساعد الذكاء الاصطناعي يحدّث تلفزيونك، وإعداداتك كلها تبقى.	To update: ask your AI assistant to update your TV; all your settings stay.
@@ -553,8 +561,8 @@
 تشغيل	Turn on
 إغلاق	Close
 حقوق الصور	Photo credits
-لا توجد مجموعات للتنزيل الآن.	No packs to download right now.
-بلا أشخاص، ومصدر كل صورة ورخصتها في حقوق الصور.	No people, and every photo’s source and licence are in Photo credits.
+ما فيه مجموعات للتنزيل الآن.	No packs to download right now.
+بدون أشخاص، ومصدر كل صورة ورخصتها في حقوق الصور.	No people, and every photo’s source and license are in Photo credits.
 المساحة الفاضية: %s	Free space: %s
 النسبة: %s	Share: %s
 %s صورة، %s م.ب	%s photos, %s MB
@@ -563,8 +571,8 @@
 الملف مو مطابق، فما استخدمناه	The file did not match, so we did not use it
 المساحة ما تكفي	Not enough space
 المجموعة خربانة	The pack is broken
-ما نزلت، تأكد من الإنترنت	Didn't download. Check the internet
-صورنا: Unsplash، وكل صورة في docs/PHOTO-CREDITS.md	Ours: Unsplash, and every photo in docs/PHOTO-CREDITS.md
+ما نزلت، تأكد من الإنترنت	Didn’t download. Check the internet
+صور التطبيق من Unsplash، وهذي أسماء المصورين:	The app’s photos are from Unsplash, by these photographers:
 صورنا، مجموعة واحدة	Our photos, 1 pack
 صورنا، مجموعتان	Our photos, 2 packs
 صورنا، %s مجموعات	Our photos, %s packs
@@ -583,19 +591,19 @@
 زر البحث	Search button
 الأيام والدوريات، وفرقك أولاً	Days and leagues, your teams first
 تطبيقات في الشريط	Apps in the bar
-كل المفضلة	All favourites
+كل المفضلة	All favorites
 صفحات الأسهم والمباريات داكنة	Dark stocks & matches pages
 مفعّل، بالمظهر الداكن دائمًا	On, always dark
-متوقف، تتبع مظهر الرئيسية	Off, follows the home's look
-بلا أشخاص	No people
+متوقف، تتبع مظهر الرئيسية	Off, follows the home’s look
+بدون أشخاص	No people
 بدون أشخاص قريبين	No people up close
 زر الأسواق	Markets button
 زر المباريات	Matches button
 زر مركز التحكم	Control Center button
-مخفي، يفتح من زر الإعدادات السريعة في الريموت	Hidden, opens from the remote's Quick Settings key
+مخفي، يفتح من زر الإعدادات السريعة في الريموت	Hidden, opens from the remote’s Quick Settings key
 زر الجوال	Phone button
 المظهر والخلفيات	Look and backgrounds
-شكل شاشة التوقف وشكل الشاشة الرئيسية وصورهما، كلٌّ على حدة.	The screensaver's and the home's look and photos, each on its own.
+شكل شاشة التوقف وشكل الشاشة الرئيسية وصورهم، كل وحدة لحالها.	The screensaver’s and the home’s look and photos, each on its own.
 شكل البطاقات	Card style
 الصور في الشاشة الرئيسية	Photos on the home screen
 مجموعات الصور	Photo packs
@@ -603,7 +611,7 @@
 ما عندك صور. أضفها من الجوال.	No photos yet. Add them from the phone.
 مثل شاشة التوقف	Same as the screensaver
 مجموعات خاصة بها	Its own packs
-شكل الشاشتين وصورهما، كلٌّ على حدة	The look and photos of both screens, each on its own
+شكل الشاشتين وصورهم، كل وحدة لحالها	The look and photos of both screens, each on its own
 الشكل والصور لشاشة التوقف وللشاشة الرئيسية.	The look and the photos of the screensaver and of the home screen.
 الصور	Photos
 الشكل	Look
@@ -619,16 +627,16 @@
 ظاهر فوق الصورة	Shown above the photo
 شكل صورة ألبوم صوري	Album photo shape
 تعبّي البطاقة ويبان أعلاها	Fills the card, the top stays
-كاملة بلا قص	Whole, not cropped
+كاملة بدون قص	Whole, not cropped
 حجم ألبوم صوري	Album size
 نص أوضح	Clearer text
-توهّج لون التطبيق	App colour glow
+توهّج لون التطبيق	App color glow
 الوضع الخفيف	Light mode
 تلقائي، ومفعّل على هذا التلفزيون	Auto, on for this TV
 تلقائي، ومطفأ على هذا التلفزيون	Auto, off for this TV
 مطفأ	Off
 خفيف	Light
-مفعّل الكلام الرمادي بلون النص الكامل	On: the grey words in the full text colour
+مفعّل الكلام الرمادي بلون النص الكامل	On: the gray words in the full text color
 طويل بضعف الارتفاع	Tall, twice the height
 عادي	Normal
 للألبوم فقط	Album only
@@ -639,10 +647,8 @@
 جاري التحديث… ترجع الشاشة الرئيسية بعد لحظات	Updating… the home screen is back in a moment
 تطبيقات نرشّحها، وتثبّتها من هنا	Apps we suggest, installed from here
 تطبيقات مقترحة	Suggested apps
-ما نزل، جرّب مرة ثانية	Didn't download. Try again
+ما نزل، جرّب مرة ثانية	Didn’t download. Try again
 خلّ UrTV هي الشاشة الرئيسية	Make UrTV your home screen
-✓ UrTV هو الشاشة الرئيسية	✓ UrTV is your home screen
-اضغط وخلّص إعداد تلفزيوني (دقيقتين)	Press and finish Set Up Your TV (two minutes)
 سينمائي	Cinema
 أفق	Horizon
 شفق	Dawn
@@ -656,13 +662,13 @@
 وردي	Rose
 مرجاني	Coral
 تطبيق المباريات	Match app
-تلقائي (UrTV Player إن كان مثبّتاً)	Automatic (UrTV Player if installed)
+تلقائي (UrTV Player إذا كان مثبّت)	Automatic (UrTV Player if installed)
 الافتراضي	Default
 الحجم والكثافة	Size and density
 الخلفية والصور	Wallpaper and photos
-اللون	Colour
+اللون	Color
 الواجهة	Layout
-بطاقات الشاشة الرئيسية وشريطها من لون الشكل نفسه، فتتناسق في كل شكل.	The home’s cards and tray take their colours from the look itself, so they match in every look.
+بطاقات الشاشة الرئيسية وشريطها من لون الشكل نفسه، فتتناسق في كل شكل.	The home’s cards and tray take their colors from the look itself, so they match in every look.
 تعتيم الخلفية	Wallpaper dimming
 حسب الشكل	From the look
 شفافية الشريط	Tray strength
@@ -677,7 +683,7 @@
 السوق مغلق	Market closed
 اختر فرقك	Pick your teams
 فرقك أولًا	Your teams first
-ما انفتح	Couldn't open it
+ما انفتح	Couldn’t open it
 بدون صوري	No photos of mine
 الأسرع	Fastest
 صامت	Off
@@ -704,7 +710,7 @@
 ما انفتحت الغرفة	Could not open the room
 الكل يجاوب من جواله، والأسرع يكسب	Everyone answers on their phone, the fastest wins
 لاعبين	players
-امسح الرمز بكاميرا الجوال. ما فتح؟ اكتب العنوان في متصفح الجوال	Scan the code with the phone's camera. Didn't open? Type the address in the phone's browser
+امسح الرمز بكاميرا الجوال. ما فتح؟ اكتب العنوان في متصفح الجوال	Scan the code with the phone’s camera. Didn’t open? Type the address in the phone’s browser
 هذي اللعبة تحتاج جوالات، ادخلوا بالجوال	This game needs phones, join with your phone
 نشيله؟	Remove?
 ابدأ (لاعبان على الأقل)	Start (2 players at least)
@@ -771,7 +777,7 @@
 خمس خانات	Five Boxes
 حرف واحد، وخانة لكل من حيوان ونبات وجماد وبلاد واسم	One letter, five boxes: animal, plant, object, country, name
 الكلمة المفقودة	Missing Word
-جملة ناقصة كلمة، من يكملها؟	A sentence with one word missing. Who can finish it?
+جملة ناقصها كلمة، مين يعرفها؟	A sentence with one word missing. Who knows it?
 الكل يعرف الكلمة إلا واحد، مين؟	Everyone knows the word but one. Who is it?
 مثّل الكلمة وفريقك يخمّنها	Act the word and your team guesses it
 خلية الحروف	Letter Hive
@@ -799,7 +805,7 @@
 نعيد توزيع الكلمات	Deal the words again
 مين اللي مو معنا؟	Who is the odd one?
 أشّروا كلكم على ثلاثة	Everyone point on three
-ما اتفقنا	We can't agree
+ما اتفقنا	We can’t agree
 اللي عليه أكثر الأصابع	The most pointed-at
 ما اتفقتوا على أحد	You did not agree on anyone
 اخترتوا %s	You chose %s
@@ -814,7 +820,7 @@
 خمّن الكلمة بصوت عالي	Guess the word out loud
 اكشف الكلمة	Show the word
 الكلمة	The word
-تخمين %s صح؟	Is %s's guess right?
+تخمين %s صح؟	Is %s’s guess right?
 صح	Right
 غلط	Wrong
 تأكيد	Confirm
@@ -865,7 +871,7 @@
 الخانة الجاية	Next box
 أمثلة	Examples
 لا أمثلة لهذا الحرف	No examples for this letter
-اتفقوا بصوت عالي، وعلّموا لكل فريق: صحيحة، مكررة مع غيره، أو بدون	Agree out loud, then mark each team: right, same as another team's, or none
+اتفقوا بصوت عالي، وعلّموا لكل فريق: صحيحة، مكررة مع غيره، أو بدون	Agree out loud, then mark each team: right, same as another team’s, or none
 غيّر الحكم	Change the mark
 النتيجة	Score
 %s خلّصوا أول: %s نقاط زيادة	%s finished first: %s extra points
@@ -874,13 +880,13 @@
 النوع	Kind
 الخطف	Steal
 أول حرف ظاهر	First letter shown
-تلميح بنصف النقاط	Hint for half the points
+تلميح: أول حرف	Hint: first letter
 قولوا الكلمة بصوت عالي	Say the word out loud
 دور %s: قولوا الكلمة بصوت عالي	%s to play: say the word out loud
 تلميح	Hint
 خطف %s	Steal: %s
-قلتوا الكلمة؟ الصح بـ %s نقاط	Did you say the word? Right is worth %s points
-جواب %s صح؟ الصح بـ %s نقاط	Is %s's answer right? Right is worth %s points
+قلتوا الكلمة؟ الصح بنقطة	Did you say the word? Right is 1 point
+جواب %s صح؟ الصح بنقطة	Is %s’s answer right? Right is 1 point
 
 الشهب	Meteors
 الروّاد	Pioneers
@@ -891,7 +897,7 @@
 أفراد	Individuals
 العدد	How many
 الأول %s: %s نقاط زيادة	%s was first: %s extra points
-اتفقوا بصوت عالي، وعلّموا لكل لاعب: صحيحة، مكررة مع غيره، أو بدون	Agree out loud, then mark each player: right, same as another player's, or none
+اتفقوا بصوت عالي، وعلّموا لكل لاعب: صحيحة، مكررة مع غيره، أو بدون	Agree out loud, then mark each player: right, same as another player’s, or none
 # ---- «خلية الحروف» and «خمّن الكلمة» (LetterHiveActivity, Word5Activity)
 أطفال	Kids
 وقت السؤال	Time per question
@@ -900,32 +906,43 @@
 من يختار الحرف	Who picks the letter
 من يجاوب صح يختار الحرف	The team that answers right picks
 بالتناوب	In turns
-من اليمين إلى اليسار	Side to side
-من الأعلى إلى الأسفل	Top to bottom
-حددوا حرفًا ثم اضغطوا اختيار	Pick a letter, then press OK
+من اليمين لليسار	Side to side
+من فوق لتحت	Top to bottom
+قريبين	So close
+وصلتوا من اليمين لليسار	You joined side to side
+وصلتوا من فوق لتحت	You joined top to bottom
+فزتوا!	You won!
+جولة ثانية	Play again
+دوركم	Your turn
+ينتظرون	Waiting
+أول ضغطة تجاوب	First to press answers
+الفرصة لكم	Your chance
+خلص وقتهم	Out of time
+الفرصة لـ %s	%s can steal
+من جاوب؟	Who answered?
+من جاوب؟ أي جواب صح ينحسب	Who answered? Any correct answer counts
+ثانية وحدة	1 second
+ثانيتين	2 seconds
+%s ثواني	%s seconds
 الحرف	Letter
 السؤال	Question
 توقف	Pause
-حرف %s، فرصة %s	Letter %s, %s can steal
-حرف %s، دور %s	Letter %s, %s to play
 قل دولة أو مدينة أو حيوان يبدأ بحرف %s	Name a country, a city or an animal that starts with %s
 قل اسم يبدأ بحرف %s	Say a name that starts with %s
 جاوبوا بصوت عالي	Say your answer out loud
-الحكم لكم: أي جواب صح ينحسب	You are the judge: any correct answer counts
 أمثلة: %s	Examples: %s
 اكشف الجواب	Show the answer
 وضع ليلي	Night mode
 تلقائي بعد المغرب	Auto after Maghrib
-ألوان الليل	Night colours
+ألوان الليل	Night colors
 فحم دافئ	Warm charcoal
 ليل أزرق	Blue-black
 بيج خافت	Dim sepia
-حرف %s، من جاوب؟	Letter %s, who answered?
 ما أحد	Nobody
 خيارات	Options
 المحاولات	Tries
 الكلمة خمسة حروف	The word has five letters
-ما نعرف هذي الكلمة	We don't know that word
+ما نعرف هذي الكلمة	We don’t know that word
 المحاولة %s من %s	Try %s of %s
 إدخال	Enter
 اكتب	Type
@@ -935,7 +952,7 @@
 اللاعبون	Players
 الكمبيوتر	Computer
 مستوى الكمبيوتر	Computer level
-وسط	Medium
+وسط	Center
 الهدف	Target
 الكمبيوتر %s	Computer %s
 أظهر أحجاري	Show my tiles
@@ -961,31 +978,30 @@
 توحيد المظهر	Match the design
 الأزرار العلوية	Upper buttons
 شريط التطبيقات	Apps bar
-لون الشكل	The look’s colour
+لون الشكل	The look’s color
 الشفافية	Strength
-مفعّل: الأزرار العلوية والبطاقات وشريط التطبيقات بشكل واحد. غيّر شفافية الشريط أو اللون وتتغيّر كلها سوا.	On: the upper buttons, the cards and the apps bar look the same. Change the bar's strength or the colour and all of them change together.
-متوقف: كل سطح له شفافيته وتعبئته. الشكل واللون وشكل التركيز واحد للكل.	Off: each surface has its own strength and fill. The look, the colour and the focus style stay for all.
+مفعّل: الأزرار العلوية والبطاقات وشريط التطبيقات بشكل واحد. غيّر شفافية الشريط أو اللون وتتغيّر كلها سوا.	On: the upper buttons, the cards and the apps bar look the same. Change the bar’s strength or the color and all of them change together.
+متوقف: كل سطح له شفافيته وتعبئته. الشكل واللون وشكل التركيز واحد للكل.	Off: each surface has its own strength and fill. The look, the color and the focus style stay for all.
 رجّع واجهة المصنع	Restore factory home
-تخلّص من واجهة المصنع	Drop the factory home
+تخلّص من واجهة المصنع	Replace the factory home
 مفعّل واجهة المصنع معطّلة، وبضغطة ترجع	On, the factory interface is off; one press brings it back
 عطّل واجهة المصنع وخلّ UrTV هو الأساس، وبضغطة ترجع	Turn off the factory interface and make UrTV the base; one press brings it back
-اختر دورياتك	Choose your leagues
 ابحث عن دوري أو بطولة	Search a league or tournament
 البطولات الكبرى	Big tournaments
 كل البطولات الكبرى	All the big tournaments
 اخترت %s من %s	Chosen %s of %s
+البطولات الكبرى شغّالة، وتقدر تضيف حتى %s دوري	The big tournaments are on, and you can add up to %s leagues
 اكتب أكثر لترى بقية النتائج	Type more to see the other results
 أوروبا	Europe
 آسيا وأفريقيا	Asia and Africa
 العالم	World
 إعداد تلفزيوني	Your TV setup
-شغّل الإعداد من جديد، أو رجّع اللي غيّره	Run the setup again, or undo its changes
 تغيير المدينة	Change city
-قبل ما تحذف التطبيق…	Before you delete the app…
+قبل ما تحذف التطبيق	Before you delete the app
 واجهة المصنع معطّلة الحين: رجّعها قبل ما تحذف UrTV	The factory interface is off now: turn it back on before deleting UrTV
 اقرأ هذا قبل ما تحذف UrTV من التلفزيون	Read this before you delete UrTV from the TV
-واجهة المصنع معطّلة الحين، وUrTV هو الشاشة الرئيسية. إذا حذفت UrTV وهي معطّلة يبقى التلفزيون بلا شاشة رئيسية، وتطلع شاشة سوداء. رجّع واجهة المصنع أولاً، ثم احذف.	The factory interface is off now and UrTV is the home screen. If you delete UrTV while it is off, the TV is left with no home screen and shows a black screen. Bring back the factory interface first, then delete.
-إذا تخلّصت من واجهة المصنع ثم حذفت UrTV، يبقى التلفزيون بلا شاشة رئيسية وتطلع شاشة سوداء. وإذا كانت معطّلة، رجّعها قبل الحذف من هنا، أو اختر تراجع من إعداد تلفزيوني.	If you got rid of the factory interface and then delete UrTV, the TV is left with no home screen and shows a black screen. If it is off, bring it back from here before deleting, or choose Undo in TV setup.
+واجهة المصنع معطّلة الحين، وUrTV هو الشاشة الرئيسية. إذا حذفت UrTV وهي معطّلة يبقى التلفزيون بدون شاشة رئيسية، وتطلع شاشة سوداء. رجّع واجهة المصنع أولاً، ثم احذف.	The factory interface is off now and UrTV is the home screen. If you delete UrTV while it is off, the TV is left with no home screen and shows a black screen. Bring back the factory interface first, then delete.
+إذا تخلّصت من واجهة المصنع ثم حذفت UrTV، يبقى التلفزيون بدون شاشة رئيسية وتطلع شاشة سوداء. وإذا كانت معطّلة، رجّعها قبل الحذف من هنا، أو اختر تراجع من إعداد تلفزيوني.	If you got rid of the factory interface and then delete UrTV, the TV is left with no home screen and shows a black screen. If it is off, bring it back from here before deleting, or choose Undo in TV setup.
 اللعب بالجوالات	Phone play
 شوفوا التلفزيون	Look at the TV
 شوفوا كلماتكم في جوالاتكم	Look at your word on your phone
@@ -1005,6 +1021,10 @@
 أسماء الفرق	Team names
 أسماء اللاعبين	Player names
 أسماء جديدة	New names
+اختر شخصيتك	Pick your character
+لون البشرة	Skin tone
+غيّر الشخصية	Change the character
+هذي الشخصية مع %s	%s has this character
 اكتب الاسم	Write the name
 اكتبوها أنتم	You write them
 الأسماء	Names
@@ -1012,8 +1032,8 @@
 مسافة	Space
 اكتبوا الكلمة الناقصة	Type the missing word
 اللعبة تاخذ أربعة فرق	The game takes four teams
-الكلمة تنكتب في جوال %s	The word is being typed on %s's phone
-جواب %s: %s	%s's answer: %s
+الكلمة تنكتب في جوال %s	The word is being typed on %s’s phone
+جواب %s: %s	%s’s answer: %s
 اختاروا حرفًا من الخلية	Pick a letter on the board
 أنت أول واحد! جاوب بصوت عالي	You were first! Answer out loud
 أول ضغطة من %s	%s buzzed first
@@ -1021,7 +1041,7 @@
 حرف %s	Letter %s
 خمسة حروف	Five letters
 %s: الكلمة خمسة حروف	%s: the word has five letters
-%s: ما نعرف هذي الكلمة	%s: we don't know that word
+%s: ما نعرف هذي الكلمة	%s: we don’t know that word
 خمّن الكلمة: %s من %s	Guess the word: %s of %s
 أول جواب من %s، وباقي ثواني	First answer from %s, a few seconds left
 كلمة لكل خانة تبدأ بحرف %s	A word for every box starting with %s
@@ -1037,8 +1057,8 @@
 التحكم والجوال	Control & phone
 التحديث وحول	Update & about
 بحث في الإعدادات	Search the settings
-الشكل والألوان والإضاءة، والخلفية والصور، وشكل الساعة والبطاقات، والنص الأوضح وتوهّج التطبيق.	The look, colours and light, the background and photos, the clock and the cards, clearer text and the app glow.
-بطاقاتها وأزرارها، والتطبيقات المفضلة وترتيبها، وواجهة المصنع، والوضع البسيط.	Its cards and buttons, the favourite apps and their order, the factory interface, and Simple mode.
+الشكل والألوان والإضاءة، والخلفية والصور، وشكل الساعة والبطاقات، والنص الأوضح وتوهّج التطبيق.	The look, colors and light, the background and photos, the clock and the cards, clearer text and the app glow.
+بطاقاتها وأزرارها، والتطبيقات المفضلة وترتيبها، وواجهة المصنع، والوضع البسيط.	Its cards and buttons, the favorite apps and their order, the factory interface, and Simple mode.
 ما يظهر على شاشة التوقف: الساعة والبطاقة بجانبها، ومتى تبدأ.	What the screensaver shows: the clock, the card beside it, and when it starts.
 الأذان وتنبيهاته، وطريقة حساب المواقيت، وشاشة التلاوة.	The adhan and its alerts, how prayer times are worked out, and the recitation screen.
 ما تعرضه البطاقات: فرقك ودورياتك، والأسواق والأسهم، وجديد المسلسلات.	What the cards show: your teams and leagues, the markets and stocks, and new series.
@@ -1047,7 +1067,7 @@
 تحديث التطبيقين وإصدارهما، وتحديث صفحة شاشة التوقف، وإرسال تقرير.	Updating both apps and their version, the screensaver page, and sending a report.
 مركز التحكم والجوال والرقابة الأبوية	Control center, phone and parental controls
 اكتب كلمة وانتقل إلى الصف	Type a word and jump to the row
-اكتب كلمة، مثل: صوت، لون، مدينة	Type a word, such as: sound, colour, city
+اكتب كلمة، مثل: صوت، لون، مدينة	Type a word, such as: sound, color, city
 ما فيه صف بهذا الاسم	No setting by that name
 الأزرار	Buttons
 فرق التاريخ الهجري	Hijri date shift
@@ -1056,20 +1076,20 @@
 كما هو (أم القرى)	As is (Umm al-Qura)
 يوم بعد	A day later
 يومان بعد	Two days later
-لغة التلفزيون، والأرقام والتقويم ونظام الساعة.	The TV's language, the digits, the calendar and the 12 or 24 hour clock.
+لغة التلفزيون، والأرقام والتقويم ونظام الساعة.	The TV’s language, the digits, the calendar and the 12 or 24 hour clock.
 الموقع والطقس	Location & weather
 المدينة هنا فقط: منها الطقس ومواقيت الصلاة والتحية وشاشة التوقف ومواعيد المباريات.	The city is set here only: it drives the weather, the prayer times, the greeting, the screensaver and the match times.
-الواجهة والألوان، والساعة والنص، والبطاقات والصور.	The home style and the colours, the clock and the text, the cards and the photos.
+الواجهة والألوان، والساعة والنص، والبطاقات والصور.	The home style and the colors, the clock and the text, the cards and the photos.
 التطبيقات	Apps
 شريط التطبيقات وترتيبه وأقفاله، وواجهة المصنع.	The app row, its order and its locks, and the factory home.
 الأزرار السريعة	Quick buttons
-أزرار الشاشة الرئيسية ومركز التحكم.	The home screen's buttons and the control center.
+أزرار الشاشة الرئيسية ومركز التحكم.	The home screen’s buttons and the control center.
 الصلاة والأذان	Prayer and adhan
 فرقك ودورياتك، والأسواق والأسهم، وجديد المسلسلات.	Your teams and leagues, the markets and stocks, and new series.
 العائلة والأمان	Family & safety
 الرقابة الأبوية، وتصفية المواقع للعائلة، والجوالات المرتبطة.	The parental lock, the family site filter, and the linked phones.
 حول	About
-الإصدار والتحديث، وإعداد التلفزيون، وإرسال تقرير.	The version and updates, the TV's setup, and sending a report.
+الإصدار والتحديث، وإعداد التلفزيون، وإرسال تقرير.	The version and updates, the TV’s setup, and sending a report.
 شريط التطبيقات وترتيبه وأقفاله	The app row, its order and locks
 أزرار الرئيسية ومركز التحكم	Home buttons and the control center
 الرقابة الأبوية وتصفية المواقع والجوالات	Parental lock, site filter and phones
@@ -1077,18 +1097,19 @@
 الأذان يعمل	Adhan on
 الأذان متوقف	Adhan off
 الساعة والنص	Clock & text
-الشاشة الرئيسية للتلفزيون	The TV's home screen
+الشاشة الرئيسية للتلفزيون	The TV’s home screen
 حزم الآفاق	Horizon packs
 آفاق السعودية	Saudi horizons
 آفاق عالمية	World horizons
 الآفاق	Horizons
 لو ما اخترت: آفاق السعودية	none picked: Saudi horizons
 مسح الملفات المؤقتة	Clear temporary files
-الصور والبيانات المؤقتة للتطبيقين؛ الإعدادات وصورك والحزم تبقى	Both apps' temporary pictures and data; the settings, your photos and the packs stay
+الصور والبيانات المؤقتة للتطبيقين؛ الإعدادات وصورك والحزم تبقى	Clears temporary files only; your settings and photos stay
 امسح	Clear
 تم	Done
-تُمسح %s ميغابايت من الصور والبيانات المؤقتة، وتنزل من جديد وقت الحاجة. الإعدادات وصورك وحزم الصور والمشاهد وصوت الأذان تبقى.	%s MB of temporary pictures and data will be cleared; they download again when needed. The settings, your photos, the photo and scene packs and the adhan sound stay.
-مُسح %s ميغابايت.	%s MB cleared.
+بنمسح %s ميغابايت من الصور والبيانات المؤقتة، وتنزل من جديد وقت الحاجة. الإعدادات وصورك وحزم الصور والمشاهد وصوت الأذان تبقى.	%s MB of temporary pictures and data will be cleared; they download again when needed. The settings, your photos, the photo and scene packs and the adhan sound stay.
+تم مسح %s ميغابايت.	%s MB cleared.
+ما فيه ملفات مؤقتة الآن.	There are no temporary files right now.
 بقاء كل أفق	Each horizon stays
 الأفق يتبع الوقت	Horizon follows the time
 الأفق يتبع الطقس	Horizon follows the weather
@@ -1107,18 +1128,22 @@
 شكل تلفزيونك	UrTV look
 شكل كنبة	Couch look
 مخصّص	Custom
-الألوان	Colours
+الألوان	Colors
 كنبة	Couch
 مربعات	Boxes
-مواقيت اليوم مربعات في صف، والصلاة القادمة مضيئة وتحتها كم باقي	Today's prayers as boxes in a row, the next one lit with the time left under it
+مواقيت اليوم مربعات في صف، والصلاة القادمة مضيئة وتحتها كم باقي	Today’s prayers as boxes in a row, the next one lit with the time left under it
 الشكل السابق	Previous look
 مواقيت اليوم في صف والمباريات والعدّ التنازلي كما كانت قبل ٤٫٤	The prayer row, the games and the countdown as they were before 4.4
 شكل التطبيقات	Apps look
 تكبير وظل	Larger, with a shadow
 
-وضع الألوان	Colour mode
+وضع الألوان	Color mode
 الجوالات المسموح لها	Phones allowed
 افتح صفحة الأسواق	Open the markets page
+الشريط المتحرك	Moving line
+ظاهر فوق الصفحة	Shown at the top of the page
+الشركات الكبيرة	Big companies
+ظاهرة تحت الصفحة	Shown at the bottom of the page
 شكل كنبة والتخطيط	Couch look and layout
 الخلفية والآفاق	Background and horizons
 الرئيسية	Home
@@ -1128,25 +1153,25 @@
 الشكل: %s، والإضاءة: %s	Look: %s, lighting: %s
 مفعّل (التخطيط كنبة، الخلفية الآفاق، الساعة زجاجية، التطبيقات أيقونات؛ إيقافه يرجّع اختياراتك)	On (layout Couch, background horizons, glass clock, apps as icons; turning it off brings your own choices back)
 مفعّل (مخصّص: غيّرت صفًا من الأربعة؛ إيقافه يرجّع اختياراتك قبل التشغيل)	On (custom: you changed one of the four rows; turning it off brings back your choices from before)
-زر يوتيوب في الريموت	Remote's YouTube button
-زر نتفليكس في الريموت	Remote's Netflix button
-زر Prime Video في الريموت	Remote's Prime Video button
-زر ديزني بلس في الريموت	Remote's Disney+ button
+زر يوتيوب في الريموت	Remote’s YouTube button
+زر نتفليكس في الريموت	Remote’s Netflix button
+زر Prime Video في الريموت	Remote’s Prime Video button
+زر ديزني بلس في الريموت	Remote’s Disney+ button
 زر Paramount Plus في الريموت	Paramount Plus button
-زر Free TV في الريموت	Remote's Free TV button
-الزر المخصص ★ في الريموت	Remote's custom button ★
+زر Free TV في الريموت	Remote’s Free TV button
+الزر المخصص ★ في الريموت	Remote’s custom button ★
 زر BRAVIA CORE في الريموت	BRAVIA CORE button
-زر Crunchyroll في الريموت	Remote's Crunchyroll button
-زر Google Play في الريموت	Remote's Google Play button
-زر SonyLIV في الريموت	Remote's SonyLIV button
-زر Tabii في الريموت	Remote's Tabii button
-زر TCL Channel في الريموت	Remote's TCL Channel button
-زر Okko في الريموت	Remote's Okko button
-زر VK في الريموت	Remote's VK button
-زر Rutube في الريموت	Remote's Rutube button
-زر KION في الريموت	Remote's KION button
-زر Wink في الريموت	Remote's Wink button
-زر IVI في الريموت	Remote's IVI button
+زر Crunchyroll في الريموت	Remote’s Crunchyroll button
+زر Google Play في الريموت	Remote’s Google Play button
+زر SonyLIV في الريموت	Remote’s SonyLIV button
+زر Tabii في الريموت	Remote’s Tabii button
+زر TCL Channel في الريموت	Remote’s TCL Channel button
+زر Okko في الريموت	Remote’s Okko button
+زر VK في الريموت	Remote’s VK button
+زر Rutube في الريموت	Remote’s Rutube button
+زر KION في الريموت	Remote’s KION button
+زر Wink في الريموت	Remote’s Wink button
+زر IVI في الريموت	Remote’s IVI button
 الأصل	default
 %s، على الشاشة الرئيسية فقط في هذا التلفزيون	%s, on the home screen only on this TV
 %s، على الشاشة الرئيسية فقط (وفوق التطبيقات مع إضافات تلفزيونك)	%s, on the home screen only (over other apps with UrTV Extras)
@@ -1161,46 +1186,50 @@
 جرّب التنبيه	Try the alert
 يظهر الآن بفريقين للتجربة	Shows now, with two sample teams
 بدأت المباراة	Kick-off
+# ---- «أشكال جاهزة»: the page of the looks
+وش شكل شاشتك؟	Which look for your screen?
+اضغط اختيار ويصير شكل شاشتك	Press OK and your screen looks like this
+وترجع لشكلك متى ما بغيت	Go back to your own any time
+الملعب	Stadium
+صورة وساعة	Photo and clock
+شكلك المعتاد: ساعتك وبطاقاتك والتطبيقات تحت	Your usual look: your clock and cards, the apps below
+ساعة كبيرة ورا الجبل، وثلاث بطاقات فوق التطبيقات	A large clock behind the mountain, three cards above the apps
+بطاقة وحدة كبيرة تتبدل، وتطبيقات عريضة	One large card that changes, and wide apps
+مباراة فريقك كبيرة في الوسط، والمباشر والترتيب جنبها	Your team’s match large in the middle, live scores and the table beside it
+أوقات الصلوات كلها قدامك، والجاية منوّرة	All the prayer times in front of you, the next one lit
+شاشة معتّمة والصلاة الجاية بس، للسهر والنوم	A dim screen with only the next prayer, for late nights and sleep
+صورتك والساعة والتطبيقات بس، بدون أي بطاقة	Only your photo, the clock and the apps, no cards
+كنبة + الصلوات	Couch + prayers
+كنبة، وأوقات الصلوات كلها مكان البطاقات	Couch, with all the prayer times in place of the cards
+صورة وساعة + أيقونات	Photo and clock + icons
+صورتك والساعة بس، والتطبيقات أيقونات	Only your photo and the clock, the apps as icons
+الملعب + ليل هادئ	Stadium + quiet night
+الملعب، وصورته معتّمة لليل	Stadium, its photo dimmed for the night
+تلفزيونك + الساعة الزجاجية	Your TV + the glass clock
+شكلك المعتاد، والساعة زجاجية فوق صورتك	Your usual look, with a glass clock over your photo
+رجّع تلفزيونك	Back to Your TV
 أشكال جاهزة	Ready looks
 أشكال جاهزة والتخطيط	Ready looks and layout
 أشكال جاهزة والتخطيط، والخلفية والآفاق، والساعة والنص، والتطبيقات، والبطاقات، والصور.	Ready looks and layout, background and horizons, clock and text, apps, cards and photos.
-شكلك المعتاد	Your usual look
-صورة فقط	Photo only
-مواقيت يومي	My prayer day
 ليل هادئ	Quiet night
-اختياراتك كما كانت قبل أي شكل، والتطبيقات مربعات ملونة	Your own choices as they were before any look, the apps as coloured tiles
-تخطيط كنبة، الآفاق، ساعة زجاجية خلف الصورة، التطبيقات أيقونات، داكن	Couch layout, horizons, a glass clock behind the photo, the apps as icons, dark
-الصورة والساعة الزجاجية فقط، بلا بطاقات ولا تحية ولا أزرار	Only the photo and the glass clock: no cards, no greeting, no buttons
-الصورة والساعة الزجاجية فقط، بلا بطاقات ولا تحية	Only the photo and the glass clock: no cards, no greeting
-ساعة زجاجية، والصلوات الست في صف، ومواقيت اليوم في شاشة التوقف	A glass clock, the six prayers in a row, and today's prayer times on the screensaver
-تخطيط كرة القدم، مباشر الآن ومباريات فرقك والترتيب، داكن	Football layout: live now, your teams' games and the table, dark
-الصورة معتّمة، ساعة كبيرة، الصلاة القادمة فقط، داكن مع تعتيم الليل	The photo dimmed, a large clock, only the next prayer, dark with night dimming
 بطاقة شاشة التوقف	Screensaver card
 تعتيم الصورة	Photo dimming
 مخصّص (%s، وتغيّر: %s)	Custom (%s, changed: %s)
 مخصّص (%s، وتغيّر أكثر من صف)	Custom (%s, more than one row changed)
-زر المصادر	Sources button
-مخفي، والمصادر تنفتح من زرّها في الريموت ومن مركز التحكم	Hidden, sources open from the remote's input key and from the control centre
-تركيبات مقترحة	Suggested mixes
-شكل جاهز مع تغيير أو اثنين	A ready look with a change or two
-كل واحدة شكل جاهز مع تغيير أو اثنين؛ اختيارها يضبطها كلها	Each is a ready look with a change or two; choosing it sets it all
-كنبة + مواقيت اليوم	Couch + today's prayers
-الآفاق، ومربعات المواقيت في الصف	Horizons, and the prayer boxes in the row
-صورة فقط + أيقونات التطبيقات	Photo only + app icons
-الصورة والساعة، والتطبيقات أيقونات	The photo and the clock, the apps as icons
-مباريات اليوم + ليل هادئ	Today's matches + quiet night
-المباريات في الليل، خافتة	The matches at night, dimmed
-شكلك المعتاد + الساعة الزجاجية	Your usual look + the glass clock
-اختياراتك، والساعة خلف الصورة	Your own choices, the clock behind the photo
-اختر صورة لحذفها	Pick a photo to delete
-الصورة تغيّرت أو حُذفت من الجوال، افتح القائمة مرة ثانية	The photo changed or was deleted from the phone; open the list again
+زر المصادر	Inputs button
+مخفي، والمصادر تنفتح من زرّها في الريموت ومن مركز التحكم	Hidden, inputs open from the remote’s input key and from the control center
+الصورة تغيّرت أو انحذفت من الجوال، افتح القائمة مرة ثانية	The photo changed or was deleted from the phone; open the list again
 حذف هذه الصورة؟	Delete this photo?
 صورة	Photo
 
 حزم المحتوى	Content packs
 حجم اللي حمّلتوه للألعاب، تخلّونه أو تحذفونه	How much you downloaded for the games. Keep it or delete it
-المحتوى الكبير يتحمّل، وما يجي مع التطبيق	Big content is downloaded separately
+أسئلة ومقاطع زيادة للألعاب. تنزل لحالها، وأنت تختار وش يبقى	Extra questions and clips for the games. They come by themselves, you choose what stays
 ما فيه حزم الآن	No packs right now
+تنزل أول ما تفتحون لعبة تحتاجها والنت شغّال	They come when a game needs them and the TV is online
+تبقى على التلفزيون دايم	Stays on the TV for good
+تنحذف لحالها إذا ما فتحتوها ١٤ يوم	Deleted by itself after 14 days without use
+تنحذف الحين، وتقدر ترجّعها من لعبتها	Deleted now. You can get it back from its game
 محمّلة	Downloaded
 غير محمّلة	Not downloaded
 خلّه دايم	Always keep
@@ -1218,7 +1247,7 @@
 الوقت يبدأ بعد لحظات	The time starts in a moment
 على جبيني	On my forehead
 الجوال على جبينك، والفريق يوصف لك الكلمة	The phone on your forehead, your team describes the word
-الجوال على جبين %s	The phone is on %s's forehead
+الجوال على جبين %s	The phone is on %s’s forehead
 دور %s: %s	%s to play: %s
 تخطّينا %s	Skipped %s
 الدور الجاي	Next turn
@@ -1256,7 +1285,7 @@
 شوفوا أدواركم في جوالاتكم، واحد منكم يكذب	See your roles on your phones, one of you is lying
 مين يكذب؟	Who is lying?
 وقت الحكاية	Telling time
-واحد يكذب	Who's Lying
+واحد يكذب	Who’s Lying
 ثلاثة يحكون وواحد منهم يكذب، مين هو؟	Three tell stories and one of them is lying. Who?
 كل واحد يحكي قصته، والباقي يسألون	Each tells their story, the others ask questions
 نصوّت	Vote
@@ -1271,10 +1300,10 @@
 ما أحد عرفها	Nobody knew it
 اختاروا كلمة	Pick a word
 الكابتن يعطي التلميح	The captain gives the clue
-دور الفريق الثاني	The other team's turn
+دور الفريق الثاني	The other team’s turn
 قل التلميح بصوت عالٍ، ثم اختر عدد الكلمات	Say the clue aloud, then pick the number of words
 اربط الكلمات	Link the Words
-تلميح بكلمة واحدة يربط كلمات فريقك على اللوحة	A one-word clue links your team's words on the board
+تلميح بكلمة واحدة يربط كلمات فريقك على اللوحة	A one-word clue links your team’s words on the board
 باقي %s	%s left
 دور %s: الكابتن يعطي التلميح	%s to play: the captain gives the clue
 الفوز لـ %s: الكلمة الأخيرة وقعت على الثاني	%s won: the other team touched the ending word
@@ -1330,9 +1359,9 @@
 ما سألت عن أحد	You asked about nobody
 %s ذيب	%s is a wolf
 %s مو ذيب	%s is not a wolf
-هذا جواب قصّاص الأثر	This is the tracker's answer
+هذا جواب قصّاص الأثر	This is the tracker’s answer
 اسمع الكل قبل ما تصوّت	Hear everyone before you vote
-اضغط مطوّلًا وشوف خبر الصباح	Press and hold for the morning's news
+اضغط مطوّلًا وشوف خبر الصباح	Press and hold for the morning’s news
 تكلموا الحين	Talk now
 كسبت القرية	The village wins
 كسب الذيب	The wolf wins
@@ -1380,7 +1409,7 @@
 الدور %s من %s	Turn %s of %s
 خمّنوا: %s	Guessed: %s
 صح! %s	Right! %s
-أكمل الآية من أربعة خيارات	Finish the verse from four choices
+اختاروا تكملة الآية من أربعة	Finish the verse from four choices
 اختاروا تمام الآية من جوالاتكم	Pick the end of the verse on your phones
 اختر تمام الآية	Pick the end of the verse
 تمام الآية	The end of the verse
@@ -1397,21 +1426,19 @@
 
 # ---- 4.4 the screensaver designs
 تصميم شاشة التوقف	Screensaver design
-الشريط في الوسط	Centre bar
+الشريط في الوسط	Center bar
 مكان الشريط	Bar position
 مكان الطقس	Weather position
 معلومات	Info
-نظيفة	Clean
 ساعة كبيرة	Big clock
 لوحة	Frame
-خط اليوم	Day line
 الصلوات	Prayers
 أسفل الشاشة	Bottom of the screen
 تحت الساعة	Under the clock
 كما في التصميم	As the design has it
 مكانه المعتاد	Its usual place
 في الزاوية	In the corner
-ما يناسب هذا الشكل	Doesn't suit this look
+ما يناسب هذا الشكل	Doesn’t suit this look
 حديث اليوم	Hadith of the day
 حديث اليوم وحده؛ وإذا معه بطاقة آية أو حديث اليوم تصير للآية	The hadith of the day alone; the Verse or hadith of the day card beside it then keeps to the verse
 إجازات المدارس	School breaks
@@ -1420,30 +1447,30 @@
 الراتب (يوم %s)	Salary (day %s)
 حساب المواطن (يوم %s)	Citizen Account (day %s)
 مصادر البيانات	Data sources
-من وين تجي البيانات، وترخيص كل مصدر	Where the data comes from, and each source's licence
+من وين تجي البيانات، وترخيص كل مصدر	Where the data comes from, and each source’s license
 الإعداد	Setting
 كتب السنة	The books of Sunnah
 المصورون	The photographers
 الطقس والغبار، والساعات والأيام القادمة، وبحث المدن	The weather and dust, the coming hours and days, and the city search
-ترخيص CC BY 4.0: اسمه يبقى صغيرًا تحت الطقس	CC BY 4.0 licence: its name stays, small, under the weather
-مواقيت الصلاة بطريقة الحساب المختارة، وبلا إنترنت تُحسب على التلفزيون	Prayer times by the chosen method; without internet they are calculated on the TV
-المباريات ونتائجها وشعارات الأندية	Matches, their results and the clubs' crests
+ترخيص CC BY 4.0: اسمه يبقى صغيرًا تحت الطقس	CC BY 4.0 license: its name stays, small, under the weather
+مواقيت الصلاة بطريقة الحساب المختارة، وبدون إنترنت نحسبها على التلفزيون	Prayer times by the chosen method; without internet they are calculated on the TV
+المباريات ونتائجها وشعارات الأندية	Matches, their results and the clubs’ crests
 الأسواق والأسهم والعملات، بأسعار متأخرة	Markets, stocks and currencies, at delayed prices
-نص الآيات والتفسير الميسر من مجمع الملك فهد لطباعة المصحف الشريف	The verses' text and the Muyassar tafsir from the King Fahd Glorious Quran Printing Complex
+نص الآيات والتفسير الميسر من مجمع الملك فهد لطباعة المصحف الشريف	The verses’ text and the Muyassar tafsir from the King Fahd Glorious Quran Printing Complex
 يُنشر كما هو بلا تعديل، مع ذكر الناشر والمصدر	Published as it is, unchanged, naming the publisher and the source
-الأسماء العربية للفرق	The teams' Arabic names
-ترخيص CC0	CC0 licence
+الأسماء العربية للفرق	The teams’ Arabic names
+ترخيص CC0	CC0 license
 الحديث والأذكار والحكمة، وتحت كل نص مصدره	The hadith, the adhkar and the wisdom, each text with its source under it
 نصوص مأثورة، لكل نص مصدره	Transmitted texts, each with its source
-صور شاشة التوقف والآفاق، ولكل صورة مصوّرها وترخيصها في حقوق الصور	The screensaver's photos and horizons; each photo's photographer and licence are in Photo credits
-حسب ترخيص كل صورة	Under each photo's licence
-حسب شروط الموقع: aladhan.com	Under the site's terms: aladhan.com
-حسب شروط الموقع: thesportsdb.com/documentation	Under the site's terms: thesportsdb.com/documentation
-بيانات للعرض فقط، حسب شروط الموقعين: coingecko.com/en/api_terms	For display only, under the two sites' terms: coingecko.com/en/api_terms
-ترخيص CC BY-SA 4.0، واسمه صغيرًا على بطاقة المسلسلات: tvmaze.com	CC BY-SA 4.0 licence, its name small on the series card: tvmaze.com
+صور شاشة التوقف والآفاق، ولكل صورة مصوّرها وترخيصها في حقوق الصور	The screensaver’s photos and horizons; each photo’s photographer and license are in Photo credits
+حسب ترخيص كل صورة	Under each photo’s license
+حسب شروط الموقع: aladhan.com	Under the site’s terms: aladhan.com
+حسب شروط الموقع: thesportsdb.com/documentation	Under the site’s terms: thesportsdb.com/documentation
+بيانات للعرض فقط، حسب شروط الموقعين: coingecko.com/en/api_terms	For display only, under the two sites’ terms: coingecko.com/en/api_terms
+ترخيص CC BY-SA 4.0، واسمه صغيرًا على بطاقة المسلسلات: tvmaze.com	CC BY-SA 4.0 license, its name small on the series card: tvmaze.com
 بنرات	Banners
 أيقونات	Icons
-مربعات ملونة	Coloured tiles
+مربعات ملونة	Colored tiles
 
 جديد	New
 %s سؤال	%s questions
@@ -1478,7 +1505,7 @@
 اكتب الرمز	Type the code
 # ---- «طريقة اللعب»: the games' how-to panel (the texts are docs/mockups/howto/TEXTS.md)
 الكل يجاوب من جواله، والأسرع والأدق ياخذ نقاط أكثر.	Everyone answers on their own phone; the fastest right answers score most.
-كل واحد يجاوب من جواله، والأسرع ياخذ أكثر. وبريموت واحد السؤال لفريق واحد بالدور: زر اختيار يحدد الجواب، ومرة ثانية يأكده، والصح بنقطة.	Everyone answers on their own phone and the fastest gets the most. With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it, and a right one is a point.
+كل واحد يجاوب من جواله، والأسرع ياخذ أكثر. وبريموت واحد السؤال لفريق واحد بالدور: زر اختيار يحدد الجواب، ومرة ثانية يؤكده، والصح بنقطة.	Everyone answers on their own phone and the fastest gets the most. With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it, and a right one is a point.
 الجواب الصح 500، ومعه لين 500 حسب الوقت الباقي. ثلاث إجابات صح ورا بعض: +50، والرابعة +100، والخامسة وما بعدها +150. الغلط أو بدون جواب: صفر.	A right answer is 500, plus up to 500 for the time left. Three right in a row: +50, the fourth +100, the fifth and on +150. Wrong or no answer: 0.
 بعد آخر سؤال يطلع أول ثلاثة (▼ للقائمة كاملة)، وبعدها تلعبون من جديد أو تغيّرون الإعدادات أو تطلعون.	After the last question the top three show (▼ for the full list). Then play again, change the settings or leave.
 اختاروا الفئة والمستوى وعدد الأسئلة بالأسهم وزر اختيار، ثم افتحوا الغرفة.	Pick the category, level and number of questions, then open the room.
@@ -1492,38 +1519,38 @@
 اختاروا الجولات والوقت ونوع اللعب (فرق أو أفراد) ثم اضغطوا ابدأ.	Pick rounds, time and teams or individuals, then start.
 الحرف يلف ثم يوقف: اكتبوا على ورقة أو قولوا أجوبتكم.	The letter spins and stops: write on paper, or just say your answers.
 من يخلّص أول يضغط زر اختيار ويقول خلّصنا، ثم تختارون من خلّص أول.	Whoever finishes first presses OK; then you pick who it was.
-نكشف الخانات وحدة وحدة: اتفقوا بصوت عالي، وعلّموا على جواب كل فريق بزر اختيار: صحيحة أو مكررة أو بدون. وزر أمثلة يساعدكم.	The boxes open one by one. Agree out loud and mark each team's answer with OK: right, same or none. The Examples button helps you.
+نكشف الخانات وحدة وحدة: اتفقوا بصوت عالي، وعلّموا على جواب كل فريق بزر اختيار: صحيحة أو مكررة أو بدون. وزر أمثلة يساعدكم.	The boxes open one by one. Agree out loud and mark each team’s answer with OK: right, same or none. The Examples button helps you.
 جملة ناقصة كلمة: قولوا الكلمة الصحيحة.	A sentence with a word missing: say the word.
 كل فريق يكتب الكلمة من جواله. الصح ينحسب على طول، وغيره يحكم فيه اللي معه الريموت.	Each team types the word on its phone. A right word counts at once; whoever has the remote judges the rest.
-صح: 10 نقاط، وبعد التلميح 5. الخطف: 5 للفريق اللي خطف.	Right: 10 points, 5 after the hint. Steal: 5 to the team that stole it.
+الجواب الصح بنقطة، حتى بعد التلميح. والغلط ما عليه شي. والخطف: نقطة للفريق اللي خطف.	A right answer is 1 point, even after the hint. A wrong one costs nothing. Steal: 1 point to the team that stole it.
 بعد آخر سؤال (5 أو 10 أو 15) يفوز الأعلى نقاطًا.	After the last question (5, 10 or 15) the highest score wins.
 اختاروا النوع (حكمة ومثل، معلومة) وعدد الفرق والأسئلة والوقت، ثم اضغطوا ابدأ. وتقدر تلعب لحالك وتكسر رقمك.	Choose the kind (sayings, facts), the number of teams, the questions and the time, then Start. You can also play on your own and beat your best.
-تطلع جملة وفيها فراغ، والفريق اللي عليه الدور يقول الكلمة قبل ما يخلص الوقت.	A sentence comes up with a blank, and the team whose turn it is says the word before the time runs out.
+تطلع جملة وفيها فراغ، والفريق اللي عليه الدور يقول الكلمة قبل ما يخلص الوقت. وتقدرون تلعبون بدون وقت.	A sentence comes up with a blank, and the team whose turn it is says the word before the time runs out. You can also play with no timer.
 زر تلميح (مرة لكل سؤال) يبيّن أول حرف، وزر اكشف الكلمة يبيّن الجواب.	The Hint button (once a question) shows the first letter, and Show the word shows the answer.
 اللي معه الريموت يختار صح أو غلط، ومع الخطف يجرّب فريق ثاني.	Whoever has the remote marks it right or wrong. With steal on, another team tries.
-الكل يعرف الكلمة إلا واحد. اكشفوه، وإذا كنت أنت هو لا تبيّن إنك ما تدري.	Everyone knows the word but one. Find them, and if it is you, don't show that you don't know it.
+الكل يعرف الكلمة إلا واحد. اكشفوه، وإذا كنت أنت هو لا تبيّن إنك ما تدري.	Everyone knows the word but one. Find them, and if it is you, don’t show that you don’t know it.
 كل واحد يشوف كلمته في جواله، ويصوّت منه.	Everyone sees their word on their phone, and votes there.
 انكشف وخمّن غلط: نقطة لكل واحد غيره. انكشف وخمّن صح: نقطة له. ما انكشف: نقطتين له.	Caught and guessed wrong: 1 point to each of the others. Caught but guessed right: 1 to the odd one. Not caught: 2 to the odd one.
 بعد آخر جولة (3 أو 5) يفوز الأعلى، والمتعادلين سوا.	After the last round (3 or 5) the highest score wins; a tie is shared.
 من 3 إلى 10 لاعبين، ثم اختاروا الجولات والكلام (لفّة أو لفّتان) واضغطوا ابدأ.	3 to 10 players, rounds and talk laps, then start.
 الريموت يمشي بين اللاعبين: كل واحد يشوف كلمته وحده ويخفيها بزر اختيار. اللي برا السالفة يشوف الموضوع بس.	The remote goes round: each one sees their word alone and hides it with OK. The odd one sees only the topic.
 كل واحد يتكلم عن الكلمة بدون أن يقولها، وزر اختيار ينقل الدور.	Each talks about the word without saying it; OK moves on.
-الكل يأشّر على اللي يشك فيه، واختاروا اللي عليه أصابع أكثر، أو ما اتفقنا إذا اختلفتوا.	Everyone points at who they suspect. Pick the most pointed at, or We can't agree when you are split.
+الكل يأشّر على اللي يشك فيه، واختاروا اللي عليه أصابع أكثر، أو ما اتفقنا إذا اختلفتوا.	Everyone points at who they suspect. Pick the most pointed at, or We can’t agree when you are split.
 إذا انكشف يحاول تخمين الكلمة.	If caught, the odd one guesses the word.
 مثّل الكلمة (أو وصّفها) وفريقك يخمّن قبل لا يخلص الوقت.	Act the word (or describe it) and your team guesses before the time runs out.
-الكلمة تطلع على جوال الممثل بس، وما تطلع على التلفزيون.	The word shows only on the actor's phone, never on the TV.
+الكلمة تطلع على جوال الممثل بس، وما تطلع على التلفزيون.	The word shows only on the actor’s phone, never on the TV.
 نقطة لكل كلمة صح، والمخالفة تنقص نقطة (وما تنزل عن الصفر).	A point for each right word. A foul takes 1 off, never below 0.
 كل فريق يلعب 3 أدوار. التعادل في الصدارة: كلمة واحدة لكل فريق متعادل في 30 ثانية. وإذا لعبتوا كلكم سوا: ثلاثة أدوار، والتلفزيون يحفظ أفضل نتيجة لكم.	Each team plays 3 turns. A tie for first: one word each in 30 seconds. Playing all together: three turns, and the TV keeps your best result.
 اختاروا الطريقة (بدون كلام أو وصّف)، والفرق (2 إلى 4، أو كلكم سوا إذا كنتم قليل)، والوقت (45 أو 60 أو 90 ثانية)، ثم اضغطوا ابدأ.	Choose the way (No talking or Describe), the teams (2 to 4, or all together when you are few) and the time (45, 60 or 90 seconds), then press Start.
 اللي يمثّل ياخذ الريموت ويشوف الكلمة وحده، ويخفيها بزر اختيار ويبدأ الوقت.	Whoever acts takes the remote and sees the word alone, then hides it with OK and the clock starts.
 زر اختيار = صح والكلمة الجاية. ◀ = تخطّي (3 مرات في الدور). ▲ تورّيك الكلمة 3 ثواني. ▼ = مخالفة (في وصّف إذا كانت مفعّلة).	OK = right and the next word. ◀ = skip (3 times a turn). ▲ shows the word for 3 seconds. ▼ = foul (in Describe It, when it is on).
-وصّلوا بين جهتي فريقكم على لوحة الخلية قبل الفريق الثاني.	Connect your team's two sides of the board before the other team.
+وصّلوا بين جهتي فريقكم على لوحة الخلية قبل الفريق الثاني.	Connect your team’s two sides of the board before the other team.
 في كل سؤال، أول واحد يضغط الجرس في جواله يجاوب. والجوالات تتوزع على الفريقين بالدور.	On each question, whoever presses the buzzer on their phone first answers. The phones are shared between the two teams in turn.
 بدون نقاط، واللوحة تحسم.	No points: the board decides.
 أول فريق يوصّل سلسلة بين جهتيه يفوز، وتضوي السلسلة.	The first team to join its two sides with a chain wins, and the chain lights up.
 الفريق الأول يوصّل اليمين باليسار، والثاني يوصّل فوق بتحت.	The first team joins right to left, the second top to bottom.
-الفريق اللي عليه الدور يروح بالأسهم لخلية فاضية ويضغط اختيار، ويطلع سؤال جوابه يبدأ بحرف الخلية.	The team whose turn it is moves to a free cell with the arrows and presses OK. A question comes up whose answer starts with the cell's letter.
-جاوبوا بصوت عالي. زر خيارات فيه خيارات كلها تبدأ بحرف الخلية، وزر اكشف الجواب يبيّنه.	Answer out loud. The Options button gives choices that all start with the cell's letter, and Show the answer reveals it.
+الفريق اللي عليه الدور يروح بالأسهم لخلية فاضية ويضغط اختيار، ويطلع سؤال جوابه يبدأ بحرف الخلية.	The team whose turn it is moves to a free cell with the arrows and presses OK. A question comes up whose answer starts with the cell’s letter.
+جاوبوا بصوت عالي، بوقت أو بدون وقت. زر خيارات فيه خيارات كلها تبدأ بحرف الخلية، وزر اكشف الجواب يبيّنه.	Answer out loud, with a timer or without. The Options button gives choices that all start with the cell’s letter, and Show the answer reveals it.
 اختاروا مين جاوب صح، والخلية له. وإذا اخترتوا ما أحد تبقى فاضية.	Pick who was right, and the cell is theirs. If it was nobody, the cell stays free.
 من جاوب صح يختار الحرف التالي (أو بالتناوب، حسب الإعداد).	Whoever was right picks the next letter (or by turns, per the setting).
 خمّنوا كلمة عربية من خمسة حروف، ولكم 6 محاولات إلا إذا غيّرتوها.	Guess a five-letter Arabic word. You have 6 tries unless you change that.
@@ -1532,11 +1559,11 @@
 تفوزون إذا عرفتوا الكلمة، وتطلع لكم في الآخر فزتوا أو لا.	Find the word and you win. It shows at the end, win or lose.
 اختاروا المحاولات (6 أو 5 أو 7) والفئة (للجميع أو أطفال) ثم اضغطوا ابدأ. التلفزيون يختار الكلمة وما يشوفها أحد.	Pick the tries (6, 5 or 7) and who it is for (everyone or kids), then press Start. The TV picks the word and nobody sees it.
 تنقّلوا بين الحروف بالأسهم واكتبوا بزر اختيار. زر حذف يمسح حرف، وزر إدخال يرسل التخمين.	Move between the letters with the arrows and type with OK. Delete removes a letter, Enter sends the guess.
-بعد كل تخمين: أخضر = الحرف في مكانه، أصفر = في الكلمة بس مو مكانه، رمادي = مو فيها.	After each guess: green = the letter is in its place, yellow = in the word but somewhere else, grey = not in it.
-إذا التلفزيون ما عرف الكلمة يقول لكم، وما تنحسب محاولة.	If the TV doesn't know the word it tells you, and it costs no try.
+بعد كل تخمين: أخضر = الحرف في مكانه، أصفر = في الكلمة بس مو مكانه، رمادي = مو فيها.	After each guess: green = the letter is in its place, yellow = in the word but somewhere else, gray = not in it.
+إذا التلفزيون ما عرف الكلمة يقول لكم، وما تنحسب محاولة.	If the TV doesn’t know the word it tells you, and it costs no try.
 خلّص أحجارك أول واحد، أو خلّ مجموع نقاطها أقل ما يمكن.	Be the first to play all your tiles, or keep their total as low as you can.
 أحجارك في جوالك، والتلفزيون يعرض الطاولة وكم حجر مع كل لاعب.	Your tiles are on your phone. The TV shows the table and how many tiles each player has.
-اللي يخلّص أحجاره ياخذ مجموع نقاط أحجار الباقين. وإذا قفلت الجولة يفوز الأقل نقاط وياخذ مجموع الباقين.	Whoever plays all their tiles gets the total of the others' tiles. If the round is blocked, the lowest count wins and gets the others' total.
+اللي يخلّص أحجاره ياخذ مجموع نقاط أحجار الباقين. وإذا قفلت الجولة يفوز الأقل نقاط وياخذ مجموع الباقين.	Whoever plays all their tiles gets the total of the others’ tiles. If the round is blocked, the lowest count wins and gets the others’ total.
 أول واحد يوصل الهدف يفوز.	The first to reach the target wins.
 اختاروا اللاعبين (1 إلى 4) والكمبيوتر ومستواه والهدف (50 أو 100 أو 150) ثم اضغطوا ابدأ.	Pick players, computer players and level, and the target, then start.
 الريموت يمشي بين اللاعبين: اضغط أظهر أحجاري، واختر الحجر بـ◀ ▶ وحطّه بزر اختيار.	The remote goes round: press Show my tiles, pick a tile with ◀ ▶ and lay it with OK.
@@ -1549,7 +1576,7 @@
 بالليل الكل يختار واحد من جواله: الذيب ياخذه، والحارس يحميه، وقصّاص الأثر يسأل هو ذيب ولا لا، والباقي يخمّن.	At night everyone picks someone: the wolf takes them, the guard protects them, the tracker asks if they are a wolf, the rest guess.
 الصباح تعرفون مين راح وتتكلمون 90 ثانية. إذا كنتم 3 أو 4 فأول ليلة ما ياخذ الذيب أحد.	In the morning you learn who is gone and talk for 90 seconds. With 3 or 4 players the wolf takes nobody the first night.
 ثم تصوّتون من جوالاتكم، والتعادل ما يطلّع أحد.	Then vote on your phones; a tie sends nobody away.
-أكمل الآية باختيار تمامها من أربعة.	Finish the verse by picking its end from four.
+تطلع لكم آية، واختاروا تكملتها من أربعة.	A verse comes up, and you pick its ending from four.
 احسب المسألة قبل الباقين.	Work out the sum before the others.
 فكّروا وحلّوا اللغز قبل الباقين.	Think and solve the puzzle before the others.
 طريقة اللعب	How to play
@@ -1558,29 +1585,26 @@
 النقاط	Scoring
 النهاية	The end
 تصفّح	Scroll
-حجم شريط tvOS	tvOS bar size
-صفوف شريط tvOS	tvOS bar rows
+حجم الشريط الزجاجي	Glass bar size
+صفوف الشريط الزجاجي	Glass bar rows
+شريط زجاجي	Glass bar
 صف واحد	One row
 صفّان	Two rows
 ثلاثة صفوف	Three rows
 tvOS	tvOS
-لغة التلفزيون، والأرقام، والتقويم، ونظام الساعة	The TV's language, the digits, the calendar and the clock
+لغة التلفزيون، والأرقام، والتقويم، ونظام الساعة	The TV’s language, the digits, the calendar and the clock
 المدينة، ومنها الطقس ومواقيت الصلاة	The city, and from it the weather and the prayer times
 الأشكال الجاهزة، والتخطيط، والخلفية، والساعة، والتطبيقات	The ready looks, the layout, the background, the clock and the apps
-أزرار الشاشة الرئيسية ومركز التحكم	The home screen's buttons and the control centre
+أزرار الشاشة الرئيسية ومركز التحكم	The home screen’s buttons and the control center
 الأذان وتنبيهاته، وطريقة حساب المواقيت	The adhan and its alerts, and how the times are worked out
 فرقك ودورياتك، والأسواق، وجديد المسلسلات	Your teams and leagues, the markets and new episodes
 ما يظهر عليها، ومتى تبدأ	What it shows, and when it starts
 ختمة البيت، ورمضان، والعيد، والضيوف، والأطفال	Family Khatma, Ramadan, the Eid, guests and children
 الإصدار والتحديث، وإرسال تقرير	The version and the update, and sending a report
-تصميم كامل	Full design
-الرئيسية والتطبيقات والساعة والخلفية وشاشة الإعدادات	The home, the apps, the clock, the background and the settings screen
-أشكال بسيطة	Simple looks
-الرئيسية فقط، والإعدادات كما هي	The home only, the settings as they are
 عندك على الرئيسية بطاقة واحدة.	You have one card on the home.
 عندك على الرئيسية بطاقتان.	You have two cards on the home.
 خلّ بطاقاتي داخل التصميم	Keep my cards in the design
-الساعة والتطبيقات بس. بطاقاتك محفوظة، وترجّعها من المظهر	The clock and the apps only. Your cards are kept; bring them back from Appearance
+الساعة والتطبيقات بس. بطاقاتك محفوظة، وترجّعها من الشكل	The clock and the apps only. Your cards are kept; bring them back from Look
 عندك على الرئيسية %s بطاقات.	You have %s cards on the home.
 بطاقة %s ما تناسب %s، فبنحط مكانها %s.	The %s card does not fit %s, so %s takes its place.
 %s بدون بطاقات	%s without cards
@@ -1588,21 +1612,16 @@ tvOS	tvOS
 %s: وش تبي مع بطاقاتك؟	%s: what about your cards?
 رجّع بطاقاتك	Bring your cards back
 بطاقاتك قبل التصميم، بنفس ترتيبها	Your cards from before the design, in the same order
-تخصيص	Customise
+تخصيص	Customize
 التخطيط والخلفية والساعة والتطبيقات والبطاقات	The layout, the background, the clock, the apps and the cards
-رجّع شكلك المعتاد	Back to your usual look
 غيّرت: %s	Changed: %s
 %s، غيّرتها	%s, changed by you
-أربع تركيبات، كل وحدة شكل جاهز مع تغيير أو اثنين؛ اختيارها يضبطها كلها	Four mixes, each a ready look with a change or two; choosing one sets it all
 الحالي	Current
-التركيبة %s من %s	Mix %s of %s
-الحالي، %s	Current, %s
-تصميم tvOS كامل: بطاقة كبيرة وحدة فوق صورتك تتبدل لحالها، وتطبيقات عريضة، وإعدادات tvOS	A full tvOS design: one large card over your photo that changes by itself, wide app tiles, tvOS settings
 محاذاة التطبيقات	Apps alignment
 يمين	Right
 يسار	Left
 بطاقة المباريات لليوم فقط	Matches card: today only
-متوقف، أقرب مباريات الأسبوع	Off, the week's next matches
+متوقف، أقرب مباريات الأسبوع	Off, the week’s next matches
 جعفري (شيعة)	Jafari (Shia)
 الأذان لكل صلاة	Adhan for each prayer
 الصوت والشاشة لكل صلاة على حدة	Sound and screen for each prayer on its own
@@ -1611,6 +1630,7 @@ tvOS	tvOS
 صوت فقط	Sound only
 شاشة فقط	Screen only
 %s مختلفة	%s different
+و%s غيرها	%s more
 الفجر	Fajr
 الظهر	Dhuhr
 العصر	Asr
@@ -1627,21 +1647,17 @@ tvOS	tvOS
 أزرار الريموت	Remote buttons
 فتحها بزر الرجوع	Opening it with Back
 الأداء	Performance
-الأذان والمؤذن وأذان كل صلاة، والتنبيهات والأدعية، وطريقة حساب المواقيت.	The adhan, the muezzin and each prayer's adhan, the alerts and duas, and how prayer times are worked out.
-إضافة صورك وحذفها، وألبوم صوري، وخلفية الشاشة الرئيسية وصور شاشة التوقف.	Adding and deleting your photos, the My photos album, the home background and the screensaver's photos.
-أشكال جاهزة والتخطيط، والألوان والإضاءة، والبطاقات، والساعة، والتطبيقات.	Presets and layout, colours and lighting, cards, the clock and the apps.
+الأذان والمؤذن وأذان كل صلاة، والتنبيهات والأدعية، وطريقة حساب المواقيت.	The adhan, the muezzin and each prayer’s adhan, the alerts and duas, and how prayer times are worked out.
+إضافة صورك وحذفها، وألبوم صوري، وخلفية الشاشة الرئيسية وصور شاشة التوقف.	Adding and deleting your photos, the My photos album, the home background and the screensaver’s photos.
 متى تبدأ، وتصميمها، وما بجانب الساعة، وفتحها بزر الرجوع.	When it starts, its design, what is beside the clock, and opening it with Back.
-واجهة التلفزيون، وشريط التطبيقات والمخفية والأقفال، والأزرار السريعة وأزرار الريموت.	The TV's home, the apps bar, hidden apps and locks, the quick buttons and the remote's buttons.
-ختمة البيت، ورمضان في البيت، والعيد، ووضع الضيوف، ووقت الأطفال والرقابة الأبوية، والجوالات.	Family Khatma, Ramadan at home, the Eid, guests mode, the children's time and parental controls, and the phones.
-لغة التلفزيون والأرقام والتقويم، والمدينة ومنها الطقس ومواقيت الصلاة.	The TV's language, digits and calendar, and the city, which sets the weather and prayer times.
-الإصدار والتحديث، وإعداد التلفزيون، وإرسال تقرير، والأداء.	Version and updates, TV setup, sending a report, and performance.
+ختمة البيت، ورمضان في البيت، والعيد، ووضع الضيوف، ووقت الأطفال والرقابة الأبوية، والجوالات.	Family Khatma, Ramadan at home, the Eid, guests mode, the children’s time and parental controls, and the phones.
+لغة التلفزيون والأرقام والتقويم، والمدينة ومنها الطقس ومواقيت الصلاة.	The TV’s language, digits and calendar, and the city, which sets the weather and prayer times.
 الأذان والمؤذن والتنبيهات والأدعية	The adhan, muezzin, alerts and duas
 أضف صورك أو احذفها، والخلفيات	Add or delete your photos, and backgrounds
-الأشكال الجاهزة، والألوان، والبطاقات، والساعة	Presets, colours, cards and the clock
 متى تبدأ، وما يظهر عليها	When it starts, and what it shows
 شريط التطبيقات والمخفية، والأزرار	The apps bar, hidden apps and buttons
 اللغة والأرقام، والمدينة والطقس	Language and digits, city and weather
-المفضلة والمخفية والأزرار	Favourites, hidden apps and buttons
+المفضلة والمخفية والأزرار	Favorites, hidden apps and buttons
 البيت والأطفال والجوالات	Home, children and phones
 أضف صوري من الجوال	Add photos from phone
 من صفحة الجوال ادخل صوري، وأضف أو احذف	On the phone page open My photos, then add or delete
@@ -1649,7 +1665,7 @@ tvOS	tvOS
 اختر من صورك	Pick from your photos
 ما فيه صور بعد	No photos yet
 ما فيه صور بعد: أضفها من الجوال	No photos yet: add them from the phone
-لا توجد صور، أضفها من الجوال	No photos, add them from the phone
+ما فيه صور، أضفها من الجوال	No photos, add them from the phone
 أضف صورك أول من خيار أضف صوري من الجوال	Add your photos first with Add photos from phone
 أرجع تطبيقًا أخفيته	Bring back an app you hid
 حجم البطاقات	Card size
@@ -1660,9 +1676,9 @@ tvOS	tvOS
 حادة	Sharp
 ناعمة	Soft
 أنعم	Softer
-الألوان والإضاءة	Colours and lighting
+الألوان والإضاءة	Colors and lighting
 أضف من فلاشة أو التنزيلات	Add from USB or Downloads
-صور من فلاشة USB أو من التنزيلات تُضاف إلى صوري	Photos from a USB stick or from Downloads are added to My photos
+صور من فلاشة USB أو من التنزيلات تنضاف إلى صوري	Photos from a USB stick or Downloads go into My photos
 ريموت	Remote
 جوالات	Phones
 ريموت أو جوالات	Remote or phones
@@ -1675,20 +1691,20 @@ tvOS	tvOS
 الممثل: اضغط اختيار لتشوفها	Actor: press OK to see it
 الباقين: غطّوا عيونكم قبل ما يضغط	Everyone else: cover your eyes before they press
 مو في قائمة الكلمات، إدخال مرة ثانية إذا أنت متأكد	Not in our word list. Press Enter again if you are sure
-ما فتح؟ اكتب هذا العنوان في متصفح الجوال	Did not open? Type this address in the phone's browser
-امسح الرمز بكاميرا الجوال	Scan the code with the phone's camera
+ما فتح؟ اكتب هذا العنوان في متصفح الجوال	Did not open? Type this address in the phone’s browser
+امسح الرمز بكاميرا الجوال	Scan the code with the phone’s camera
 المؤذن	Muezzin
 اختر صوت المؤذن	Pick the muezzin
 الأدعية والتذكيرات	Duas and reminders
 أدعية وتذكيرات بوقتها، بصوتك أو بصوتنا	Duas and reminders at their time, with your sound or ours
 صوتياتي	My sounds
-أدعيتك وأذاني من ملفاتك	Your duas and your adhan, from your files
+أدعيتك وأذانك من ملفاتك	Your duas and your adhan, from your files
 جديد من الجوال: %s	New from the phone: %s
 خيارات أخرى للشكل	More look options
 أذاني من ملف	My adhan from a file
 من فلاشة أو التنزيلات أو الجوال، ويصير هو الأذان	From a USB stick, Downloads or the phone; it becomes the adhan
 ابدأ من جديد	Start over
-أجزاء UrTV	UrTV's parts
+أجزاء UrTV	UrTV’s parts
 بسيط، كامل، كنبة، والمزيد	Simple, Full, Couch, and more
 كلها مفعّلة	All on
 الجزء مقفل، فعّله	This part is off: turn it on
@@ -1698,17 +1714,17 @@ tvOS	tvOS
 تلاوة	Recitation
 القرّاء والإذاعات، وبطاقة يُتلى الآن	Reciters and stations, and the Now playing card
 المباريات والأندية	Matches and clubs
-مباريات اليوم، وفرقك، وتخطيط كرة القدم	Today's matches, your teams, the football layout
+مباريات اليوم، وفرقك، وتخطيط كرة القدم	Today’s matches, your teams, the football layout
 الأسهم، وشريط الأسواق، ومحفظتي	Stocks, the markets bar, My portfolio
 الطقس تحت التحية وفي شاشة التوقف	Weather under the greeting and on the screensaver
 البطاقات جنب الساعة وفي الصف	Cards beside the clock and in the row
-متوقفة: تشتغل شاشة توقف التلفزيون نفسه	Off: the TV's own screensaver runs
+متوقفة: تشتغل شاشة توقف التلفزيون نفسه	Off: the TV’s own screensaver runs
 ألعاب العائلة بالريموت والجوالات	Family games with the remote and phones
 المهام والتذكيرات	Tasks and reminders
 زر المهام، والتذكير على الشاشة بوقته	The tasks button, and the reminder on screen on time
 الأدعية	Duas
 الأدعية والتذكيرات بأوقاتها	Duas and reminders at their times
-ساعة وتطبيقاتك، وبس	A clock and your apps, that's all
+ساعة وتطبيقاتك، وبس	A clock and your apps, that’s all
 يبقى: الساعة والتاريخ وتطبيقاتك، ومعها الصلاة والطقس لو تبي	Stays: the clock, the date and your apps, with the prayer and the weather if you like
 ينطفي في أي وقت، وترجع شاشتك مثل ما كانت	Turn it off any time and your screen is back as it was
 انحفظ. يظهر على شاشتك لما تطفّي الوضع البسيط	Saved. It shows on your screen once Simple mode is off
@@ -1718,19 +1734,19 @@ tvOS	tvOS
 ساعة كبيرة في الوسط	A big clock in the middle
 مصلّي	Prayer
 المواقيت والأذان وتلاوة	Prayer times, adhan and recitation
-مباريات اليوم وفرقك	Today's matches and your teams
+مباريات اليوم وفرقك	Today’s matches and your teams
 للصغار	For kids
 تطبيقاتهم والألعاب، والباقي مقفول	Their apps and games, the rest locked
 خلّه مثل ما هو	Keep it as it is
 ما يتغيّر شي	Nothing changes
 ابدأ بـ	Start with
 اختر كيف يبدأ تلفزيونك. تقدر تغيّره بعدين.	Choose how your TV starts. You can change it later.
-رجوع يخلّي تلفزيونك مثل ما هو. وتلقى هذي الشاشة في الإعدادات ← الشكل ← ابدأ من جديد	Back keeps your TV as it is. This screen is in Settings → Look → Start over
+رجوع يخلّي تلفزيونك مثل ما هو. وتلقى هذي الشاشة في الإعدادات ← شاشتك ← الشكل ← ابدأ من جديد	Back keeps your TV as it is. This screen is in Settings → Your screen → Look → Start over
 رجوع يرجّعك للبدايات الثلاث	Back returns to the three starts
 ثلاث بدايات ثانية	Three more starts
 مصلّي، رياضة، للصغار	Prayer, Sport, For kids
 كامل: وش تبي فيه؟	Full: what do you want in it?
-شيل الصح عن اللي ما تبيه. يختفي من كل مكان، وإعداداته تبقى لو رجّعته.	Untick what you don't want. It disappears everywhere, and its settings stay if you bring it back.
+شيل الصح عن اللي ما تبيه. يختفي من كل مكان، وإعداداته تبقى لو رجّعته.	Untick what you don’t want. It disappears everywhere, and its settings stay if you bring it back.
 يشتغل: %s	On: %s
 ما يشتغل، وتضيفه متى ما تبي: %s	Off, add any time: %s
 %s (متوقف)	%s (off)
@@ -1747,9 +1763,9 @@ tvOS	tvOS
 مفعّل، آخر ١٠ دقائق قبل الأذان	On, the last 10 minutes before the adhan
 مفعّل، كل ٦ ساعات	On, every 6 hours
 مفعّل، لكنه يحتاج إضافات تلفزيونك	On, but it needs UrTV Extras
-مفعّل، اللي ما خلّصته، تحت المفضلة	On, what you haven't finished, under the favourites
+مفعّل، اللي ما خلّصته، تحت المفضلة	On, what you haven’t finished, under the favorites
 مفعّل، كل مباراة في يومها	On, each game on its own day
-مفعّل، نقاط السنة واليوم يلمع	On, the year's dots with today lit
+مفعّل، نقاط السنة واليوم يلمع	On, the year’s dots with today lit
 مفعّل، يحتاج السماح مرة واحدة: اختيار	On, it needs your OK once: press OK
 مفعّل، تشوف الشكل على الرئيسية قبل ما تختار	On, you see the look on the home before you choose
 مفعّل، تجيك التحديثات قبل الكل، وفيها أخطاء أحيانًا	On, updates before everyone, sometimes with small bugs
@@ -1774,7 +1790,7 @@ tvOS	tvOS
 صح والكلمة اللي بعدها	Right, and the next word
 اختاروا فريقًا آخر	Choose another team
 اكتبوا رقمكم على الورقة	Write your number on the paper
-كل واحد يكتب عددًا صحيحًا، ولا أحد يشوف ورقة غيره	Everyone writes a whole number, and nobody sees another's paper
+كل واحد يكتب عددًا صحيحًا، ولا أحد يشوف ورقة غيره	Everyone writes a whole number, and nobody sees another’s paper
 اكشف الرقم	Show the number
 الأقرب يأخذ %s، وبالضبط %s	The closest gets %s, an exact number %s
 نحدد الترتيب	Pick the order
@@ -1794,21 +1810,22 @@ tvOS	tvOS
 هذا التلفزيون بطيء شوي. الوضع الخفيف يخفف الحركات والصور حتى يمشي أسرع. تبي نشغّله؟	This TV is a little slow. Light mode cuts the animations and the photo work so it runs faster. Turn it on?
 شغّله	Turn it on
 اختيار للتغيير، رجوع للخروج	OK to change, Back to leave
+اختيار للتغيير، رجوع للصفحة السابقة	OK to change, Back to the page before
 اختيار يحدد، رجوع للصفحة السابقة	OK to choose, Back to the page before
 ثابت في شكل كنبة	fixed in the Couch look
 ثابت في شكل tvOS	fixed in the tvOS look
 # 4.4 «صفوف تحت المفضلة» and «نسخة احتياطية» (the settings rows; the screens are the home's: i18n/en/home.tsv)
-صفوف تحت المفضلة	Rows under the favourites
-مفعّل، تظهر لما تنزل تحت المفضلة	On, shown when you go down past the favourites
-ريموتي ما يشتغل	My remote does not work
-رجّع شاشة التلفزيون الأصلية	Bring back the TV's own home
+صفوف تحت المفضلة	Rows under the favorites
+مفعّل، تظهر لما تنزل تحت المفضلة	On, shown when you go down past the favorites
+لو ما ناسبك ريموتك مع تلفزيونك	If your remote doesn’t suit UrTV
+رجّع شاشة التلفزيون الأصلية	Back to the TV’s own home
 نسخة احتياطية	Backup
 احفظ إعداداتك في ملف أو في جوالك، ورجّعها	Save your settings to a file or your phone, and restore them
 الجديد في التحديث	What’s new
 وش تغيّر في هذا الإصدار، باختصار	What changed in this version, in short
 إضافات تلفزيونك	UrTV Extras
 شغّالة	On
-يوتيوب ونتفليكس والإعدادات في الريموت تحتاجها. اضغط لتشغيلها	The remote's YouTube, Netflix and Settings buttons need it. Press to turn it on
+يوتيوب ونتفليكس والإعدادات في الريموت تحتاجها. اضغط لتشغيلها	The remote’s YouTube, Netflix and Settings buttons need it. Press to turn it on
 علّم زر جديد	Teach a new button
 اضغط أي زر في الريموت، واختر وش يفتح	Press any button on the remote and choose what it opens
 عشان التطبيق المقفل يطلب الرمز من أي زر. اضغط لتشغيلها	So a locked app asks for the PIN whatever button opens it. Press to turn it on
@@ -1828,7 +1845,7 @@ tvOS	tvOS
 %s أحجار	%s tiles
 %s حجر	%s tiles
 اللعب لـ %s	Playing to %s
-جوال %s مو متصل، خلّ الكمبيوتر يلعب الدور	%s's phone is not connected, let the computer play this turn
+جوال %s مو متصل، خلّ الكمبيوتر يلعب الدور	%s’s phone is not connected, let the computer play this turn
 وين تلقاه؟	Where do you find it?
 متى آخر مرة شفته؟	When did you last see it?
 عندك منه في البيت؟	Do you have it at home?
@@ -1839,7 +1856,7 @@ tvOS	tvOS
 مين يحبه أكثر، الصغار ولا الكبار؟	Who likes it more, kids or adults?
 كم حجمه؟	How big is it?
 أنت اللي مو معنا	You are the odd one
-لا تبيّن!	Don't show it!
+لا تبيّن!	Don’t show it!
 خلصنا	Done
 اسأل %s	Ask %s
 بصوت عالي، أو اختر سؤالًا	Out loud, or pick a question
@@ -1850,7 +1867,7 @@ tvOS	tvOS
 كسبت نقطة	You won a point
 كسبت نقطتين	You won 2 points
 الجولة الجاية لك	The next round is yours
-التخمين الحين عند %s	%s's turn to guess the word
+التخمين الحين عند %s	%s’s turn to guess the word
 سؤال	asks
 الجاي	Next
 افتح	Open
@@ -1863,50 +1880,46 @@ tvOS	tvOS
 الجوالات على نفس الواي فاي	Phones on the same Wi-Fi
 أو اكتب العنوان في المتصفح	Or type the address in the browser
 كل الجوالات على نفس واي فاي التلفزيون	Every phone on the same Wi-Fi as the TV
-كل الجوالات على واي فاي البيت نفسه	Every phone on the same home Wi-Fi
+كل الجوالات على واي فاي البيت	Every phone on your home Wi-Fi
 ما فتحت الصفحة؟ طفّ بيانات الجوال والـVPN	Page not opening? Turn off mobile data and VPN
-غيّر شكل الرئيسية والبطاقات والمناظر.	Change the look of the home, its cards and scenes.
-تشوف التغيير هنا قبل ما تعتمده.	You see the change here before you keep it.
 اختر وش يظهر على الرئيسية.	Choose what shows on the home.
 المباراة المباشرة والصلاة القريبة تجي أول.	A live match and a prayer that is near come first.
-الصور والمناظر	Photos and scenes
 صورك أو مناظر السعودية ورا الرئيسية.	Your photos or scenes of Saudi Arabia behind the home.
-وصور شاشة التوقف من هنا.	The screensaver's photos are here too.
+وصور شاشة التوقف من هنا.	The screensaver’s photos are here too.
 الوضع البسيط	Simple mode
-ساعة وتطبيقاتك، وبس.	A clock and your apps, that's all.
+ساعة وتطبيقاتك، وبس.	A clock and your apps, that’s all.
 وبضغطة ترجع شاشتك مثل ما كانت.	One press brings your screen back as it was.
 الأذان والمؤذن والتنبيهات.	The adhan, its voice and the reminders.
-ومواقيت مدينتك وطريقة حسابها.	Your city's times and how they are worked out.
-المباريات والأسهم	Matches and stocks
+ومواقيت مدينتك وطريقة حسابها.	Your city’s times and how they are worked out.
 فرقك ودورياتك وأسهمك.	Your teams, leagues and stocks.
 وتنبيه بداية المباراة والأهداف.	Alerts for kick-off and goals.
-المفضلة وترتيبها، والتطبيقات المخفية.	Your favourites and their order, and hidden apps.
+المفضلة وترتيبها، والتطبيقات المخفية.	Your favorites and their order, and hidden apps.
 وقفل التطبيقات اللي تبيها.	Lock the apps you choose.
-العائلة والقفل	Family and lock
 رمز يقفل التطبيقات والإعدادات.	A PIN that locks apps and settings.
 ووضع الأطفال، والجوالات المسموح لها.	Kids mode, and the phones allowed.
 الريموت والأزرار	Remote and buttons
 الأزرار السريعة فوق الرئيسية.	The quick buttons on the home.
-وأزرار الريموت وش تفتح.	What the remote's buttons open.
-اللغة والمدينة	Language and city
+وأزرار الريموت وش تفتح.	What the remote’s buttons open.
 العربية أو الإنجليزية، والأرقام.	Arabic or English, and the digits.
 ومدينتك للطقس ومواقيت الصلاة.	Your city, for the weather and prayer times.
 متى تبدأ، وتصميمها.	When it starts, and its design.
 ووش يظهر بجانب الساعة.	What shows beside the clock.
 الإصدار والتحديث والنسخة الاحتياطية.	The version, updates and backup.
 وإرسال تقرير.	Send a report.
-اكتب كلمة، مثل: صوت، لون، مدينة.	Type a word, such as: sound, colour, city.
+اكتب كلمة، مثل: صوت، لون، مدينة.	Type a word, such as: sound, color, city.
 وتوصل للصف على طول.	It takes you straight to the row.
 بطاقة واحدة	1 card
 بطاقتين	2 cards
 %s بطاقات	%s cards
 كل خيارات الشكل	All look options
-الألوان والبطاقات والساعة والتطبيقات.	Colours, cards, clock and apps.
+الألوان والبطاقات والساعة والتطبيقات.	Colors, cards, clock and apps.
 كل خيار لحاله.	Each option on its own.
 كمّلوا بالريموت	Go on with the remote
 كمّلوا بالجوالات	Go on with the phones
 كمّلوا	Go on
 بنفس النقاط	The points stay
+بنفس النقاط، وكلمة جديدة	The points stay, with a new word
+بنفس النقاط، وأحجار جديدة	The points stay, with new tiles
 الجولة تبدأ من جديد	The round starts again
 ما بقي جوال في اللعبة	No phone is left
 نقطة وحدة	1 point
@@ -1945,10 +1958,10 @@ tvOS	tvOS
 شوف الجواب	See the answer
 اللعبة تاخذ لين %s لاعبين	The game takes up to %s players
 كل واحد يكتب الجواب بلوحة الأرقام في جواله، ويكفي جوال واحد.	Everyone types the answer on the number pad of their phone; one phone is enough.
-بريموت واحد: نقطة لكل جواب صح. بالجوالات: الأول 3، الثاني 2، والباقي 1. الخطأ ما يخصم شيء.	One remote: a point for each right answer. Phones: 3 for the first, 2 for the second, 1 for the rest. A wrong answer costs nothing.
+بريموت واحد: نقطة لكل جواب صح. بالجوالات: الأول 3، الثاني 2، والباقي 1. الغلط ما يخصم شي.	One remote: a point for each right answer. Phones: 3 for the first, 2 for the second, 1 for the rest. A wrong answer costs nothing.
 بعد آخر سؤال يفوز الأعلى. وإذا تعادلوا بالريموت، سؤال زيادة لكل واحد. ولحالك: التلفزيون يحفظ أفضل نتيجة لك.	After the last question the highest score wins. A tie on the remote: one more question each. On your own: the TV keeps your best result.
 اختاروا ريموت واحد أو جوالات، ومن يلعب: لحالي أو فرق أو أفراد.	Pick one remote or phones, and who plays: on your own, teams or individuals.
-بريموت واحد السؤال لفريق واحد بالدور: زر اختيار يحدد الجواب، ومرة ثانية يأكده.	With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it.
+بريموت واحد السؤال لفريق واحد بالدور: زر اختيار يحدد الجواب، ومرة ثانية يؤكده.	With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it.
 اختاروا المستوى (سهل، متوسط، صعب) والوقت، أو العبوا بدون وقت.	Pick the level (easy, medium, hard) and the time, or play with no time.
 كل واحد يختار الجواب من أربعة في جواله، ويكفي جوال واحد.	Everyone picks the answer from four on their phone; one phone is enough.
 الألغاز: من الأطول أو الأقصر، العدد التالي، العدد المختلف، والأعمار.	Puzzles: who is tallest or shortest, the next number, the odd number out, and ages.
@@ -1957,7 +1970,7 @@ tvOS	tvOS
 قريب، نقطة لك	Near, a point for you
 الأقرب: %s	Nearest: %s
 مثال: 🍚🍗 = كبسة.	Example: 🍚🍗 = Kabsa.
-بعد كل سؤال يظهر اسم السورة ورقم الآية. وهذه اللعبة بدون أي صوت.	After each question the surah's name and the verse number show. This game has no sound at all.
+بعد كل سؤال يظهر اسم السورة ورقم الآية. وهذه اللعبة بدون أي صوت.	After each question the surah’s name and the verse number show. This game has no sound at all.
 سؤال جوابه رقم: جيبوا أقرب رقم له.	The answer is a number: get the nearest one to it.
 كل واحد يكتب رقمه في جواله، ويكفي جوال واحد.	Everyone types their number on their phone; one phone is enough.
 بريموت واحد: نقطة لأقرب رقم من الأربعة. بالجوالات: الأقرب 3 (5 إذا كان بالضبط)، ثم 2، ثم 1.	One remote: a point for the nearest of the four numbers. Phones: 3 for the nearest (5 if it is exact), then 2, then 1.
@@ -1984,7 +1997,7 @@ tvOS	tvOS
 تخطّيتوا %s	Skipped %s
 خمّن الكلمة اللي على جبينك، والباقين يوصفونها بدون ما يقولونها.	Guess the word on your forehead while the others describe it without saying it.
 حط الجوال على جبينك واضغط جاهز. نزّله: صح. ارفعه: تخطّي. ويكفي جوال واحد.	Hold the phone to your forehead and press Ready. Tilt it down: right. Tilt it up: skip. One phone is enough.
-نقطة لكل كلمة صح. التخطّي ما يخصم شيء.	A point for each right word. Skipping costs nothing.
+نقطة لكل كلمة صح. التخطّي ما يخصم شي.	A point for each right word. Skipping costs nothing.
 بعد آخر دور يفوز الأعلى. وإذا لعبتوا كلكم سوا، التلفزيون يحفظ أفضل نتيجة لكم.	After the last turn the highest score wins. Playing all together, the TV keeps your best result.
 اختاروا ريموت واحد أو جوالات، وفريقين إلى أربعة، أو كلكم سوا إذا كنتم قليل.	Pick one remote or phones, and two to four teams, or all together when you are few.
 بريموت واحد: اللي يخمّن يعطي ظهره للتلفزيون، والكلمة على الشاشة للباقين.	One remote: the one who guesses turns their back to the TV, and the word is on the screen for the others.
@@ -2003,8 +2016,8 @@ tvOS	tvOS
 تطلع الإجابات وحدة وحدة بدون أسماء، وتخمّنون الكاتب.	The answers come up one by one with no names, and you guess the writer.
 إذا كانت إجابتك، اختر أي اسم. ما ينحسب، وما أحد يدري.	If it is your own answer, pick any name. It does not count, and nobody knows.
 الإجابة الجاية	The next answer
-كلمات فريقك بالأزرق	Your team's words are blue
-كلمات فريقك بالأحمر	Your team's words are red
+كلمات فريقك بالأزرق	Your team’s words are blue
+كلمات فريقك بالأحمر	Your team’s words are red
 كشفوا كل كلماتهم	All words found
 باقي كلمة وحدة	1 word left
 باقي كلمتين	2 words left
@@ -2025,8 +2038,8 @@ tvOS	tvOS
 آخر محاولة	Last try
 هذا المفتاح كله	This is the whole key
 شفت المفتاح، خلّ فريقك يخمّن	You have seen the key, let your team guess
-تلميح بكلمة وحدة من كابتنكم يوصلكم لكلمات فريقكم قبل الفريق الثاني.	One word from your captain leads you to your team's words before the other team finds theirs.
-من 4 إلى 10 جوالات. أول جوال في كل فريق للكابتن، والمفتاح عليه وحده، والباقي يلمسون الكلمات.	4 to 10 phones. The first phone of each team is the captain's and only it has the key; the others touch the words.
+تلميح بكلمة وحدة من كابتنكم يوصلكم لكلمات فريقكم قبل الفريق الثاني.	One word from your captain leads you to your team’s words before the other team finds theirs.
+من 4 إلى 10 جوالات. أول جوال في كل فريق للكابتن، والمفتاح عليه وحده، والباقي يلمسون الكلمات.	4 to 10 phones. The first phone of each team is the captain’s and only it has the key; the others touch the words.
 ما فيه نقاط.	No points.
 أول فريق يكشف كل كلماته يفوز. ومن يكشف كلمة النهاية يخسر على طول.	The first team to find all its words wins. Whoever opens the ending word loses at once.
 فريقين من 4 إلى 10 أشخاص: كل فريق كابتن ومعه واحد يخمّن على الأقل.	Two teams of 4 to 10 people: each has a captain and at least one who guesses.
@@ -2046,10 +2059,11 @@ tvOS	tvOS
 صف بطاقات	A row of cards
 بطاقة كبيرة	One big card
 بطاقات على الجنب	Cards at the side
-بلا بطاقات	No cards
+بدون بطاقات	No cards
 صف بطاقات أو بطاقة كبيرة أو على الجنب	A row, one big card, or at the side
 بطاقاتك	Your cards
 اختر مكاناً، ثم بطاقته، بالصورة	Pick a place, then its card, by picture
+بطاقات الملعب: وش يظهر، ودوري الترتيب	The football home’s cards: what shows, and the table’s league
 كم يوم باقي على الراتب وحساب المواطن وإجازات المدارس وتاريخك أنت، ثم أقرب المناسبات	Days left to payday, Citizen Account, the school breaks and your own date, then the next occasions
 كم واحد تقدرون تسمّون؟	How many can you name?
 اكتبوا رقمكم في الجوال، وأعلى رقم يسمّي	Type your number on the phone; the highest number names them
@@ -2059,13 +2073,13 @@ tvOS	tvOS
 %s: +%s	%s: +%s
 العدد ناقص: نقطة لكل واحد من الباقين	Not enough names: a point for everyone else
 تسمعون آية كاملة وتعرفون من القارئ من بين أربعة.	Hear a whole verse and name its reciter from four.
-كل واحد يختار من جواله، لحاله أو مع فريقه. جواب الفريق هو اختيار أغلبه.	Everyone picks on their own phone, alone or with a team. A team's answer is what most of it picked.
+كل واحد يختار من جواله، لحاله أو مع فريقه. جواب الفريق هو اختيار أغلبه.	Everyone picks on their own phone, alone or with a team. A team’s answer is what most of it picked.
 كل واحد لحاله: أول صح 3، الثاني 2، والباقي 1. الفرق: نقطة لكل فريق صح. الخطأ ما ينقص شي.	Each alone: first right 3, second 2, the rest 1. Teams: a point for each right team. A wrong answer takes nothing.
 بعد آخر مقطع يفوز الأعلى. بالريموت وعند التعادل: مقطع زيادة لكل فريق متعادل.	After the last clip the highest wins. On the remote a draw gives each tied team one more clip.
 اختاروا الجوالات أو الريموت، وفريقين أو كل واحد لحاله، ثم اضغطوا ابدأ. واللي لحاله يلعب ويحفظ أفضل نتيجة له.	Pick phones or the remote, two teams or each alone, then start. Someone alone plays for their own best result.
 أول مرة يسألكم التلفزيون قبل ما ينزّل 100 مقطع. ما ينزل شي إلا إذا وافقتوا.	The first time, the TV asks before it downloads 100 clips. Nothing comes unless you agree.
 الآية تنسمع لآخرها، والجواب ما يطلع إلا بعدها. وزر نعيدها يعيدها مرة وحدة.	The verse is heard to its end, and the answer comes only after it. The Again button plays it once more.
-بالريموت كل مقطع لفريق: زر اختيار مرة يعلّم الجواب، ومرة ثانية يأكده.	On the remote each clip is one team's: OK marks the answer, a second OK confirms it.
+بالريموت كل مقطع لفريق: زر اختيار مرة يعلّم الجواب، ومرة ثانية يؤكده.	On the remote each clip is one team’s: OK marks the answer, a second OK confirms it.
 بعد الجواب يطلع اسم القارئ والسورة ورقم الآية.	The answer shows the reciter, the surah and the verse number.
 من القارئ؟	The Reciter
 اسمعوا آية كاملة واعرفوا القارئ	Hear a whole verse and name its reciter
@@ -2081,7 +2095,7 @@ tvOS	tvOS
 الجواب بعد ما تخلص الآية	The answer comes after the verse
 جاوبت %s من %s	You got %s of %s
 فريقكم الأول	Your team came first
-نقاط فريقك: %s	Your team's points: %s
+نقاط فريقك: %s	Your team’s points: %s
 جواب فريقك صح	Your team was right
 جوابك صح	You were right
 ما فيه جواب	No answer
@@ -2105,14 +2119,15 @@ tvOS	tvOS
 القارئ هو	The reciter is
 ما صابت، القارئ هو	Not this time. The reciter is
 القارئ	Reciter
-نزّل مقاطع اللعبة	Download the game's clips
+نزّل مقاطع اللعبة	Download the game’s clips
 %s مقطع، حوالي %s ميجا. ما ينزل شي إلا إذا وافقت	%s clips, about %s MB. Nothing comes unless you agree
-إذا لعبتوها كلها، تنحذف وتنزل %s جديدة مكانها	When you've played them all, %s new ones take their place
+إذا لعبتوها كلها، تنحذف وتنزل %s جديدة مكانها	When you’ve played them all, %s new ones take their place
 لا، شكرًا	No, thanks
 خلصت مقاطع السهل	The easy clips are finished
-سمعتوا المقاطع كلها	You've heard every clip
+سمعتوا المقاطع كلها	You’ve heard every clip
 تبون %s مقطع جديد؟	Want %s new clips?
 باقي %s مقطع في المستوى الصعب، من الإعدادات	%s clips are left in the hard level, from the settings
+باقي %s مقاطع في المستوى الصعب، من الإعدادات	%s clips are left in the hard level, from the settings
 المقاطع القديمة تنحذف، والجديدة تاخذ مكانها	The old clips are deleted and the new ones take their place
 يعني ما تزيد المساحة على التلفزيون	So they take no more room on the TV
 نزّل الجديدة	Get the new ones
@@ -2124,6 +2139,7 @@ tvOS	tvOS
 انقطع النت، وإذا رجع نمشي من نفس المكان	The internet dropped. It goes on from where it stopped
 التنزيل واقف	The download is stopped
 تبدأ اللعبة أول ما يجهز %s مقطع	The game starts when %s clips are ready
+تبدأ اللعبة أول ما تجهز %s مقاطع	The game starts when %s clips are ready
 %s من %s ميجا	%s of %s MB
 رجوع للإعدادات	Back to settings
 نزّل الباقي	Go on downloading
@@ -2135,7 +2151,7 @@ tvOS	tvOS
 بعد آخر سؤال يفوز الأعلى. بالريموت وعند التعادل: سؤال زيادة لكل فريق متعادل.	After the last question the highest wins. On the remote a draw gives each tied team one more question.
 بعدها اختاروا وش تبون: كلمات سعودية، شعر، أمثال، من العالم، أو خلطة من كل شي.	Then choose what you want: Saudi sayings, poetry, proverbs, the world, or a mix of everything.
 الكلمة تطلع على التلفزيون، والأسماء الأربعة على الجوالات. والمثل نسأل عن أول من يقال إنه قاله.	The words show on the TV and the four names on the phones. For a proverb we ask who is said to have said it first.
-بالريموت كل سؤال لفريق: زر اختيار مرة يعلّم الجواب، ومرة ثانية يأكده.	On the remote each question is one team's: OK marks the answer, a second OK confirms it.
+بالريموت كل سؤال لفريق: زر اختيار مرة يعلّم الجواب، ومرة ثانية يؤكده.	On the remote each question is one team’s: OK marks the answer, a second OK confirms it.
 بعد الجواب يطلع الاسم الصحيح ومعلومة قصيرة عن الكلمة.	The answer shows the right name and a short line about the words.
 خلطة	A mix
 من كل شي	A bit of everything
@@ -2161,7 +2177,7 @@ tvOS	tvOS
 أوقات الليل	Night times
 منتصف الليل	Midnight (Islamic)
 الثلث الأخير	Last third of the night
-تكبير مباراة فريقك	Enlarge your team's match
+تكبير مباراة فريقك	Enlarge your team’s match
 مفعّل، وباقي المباريات تحتها	On, the other matches under it
 متوقف، مباراة فريقك وحدها	Off, your team’s match alone
 الذهب بالعيار	Gold by karat
@@ -2173,16 +2189,236 @@ tvOS	tvOS
 أو ارفع الحد من خيار حد الفرق	Or raise the limit in Teams limit
 حطّينا %s لأنها تناسب هذا الشكل أكثر	Now showing %s: it suits this look better
 %s مكان %s	%s instead of %s
+شغّالة. تطفيها من إعدادات التلفزيون، تسهيل الاستخدام	On. Turn it off in the TV’s settings, Accessibility
+على عدد الجوالات	One for each phone
+كل واحد بجواله	Everyone on their own phone
+%s ثانية لكل سؤال	%s seconds a question
+لاعب واحد	One player
+يدخل إذا كنت لحالك	Joins if you are alone
+تحتاج وقت للسؤال	Needs a question time
+كل واحد يكتب اسمه في جواله	Everyone types their name on their phone
+# ---- the supporter card (docs/SUPPORT.md)
+عجبك UrTV؟	Enjoying UrTV?
+هو مجاني لك كامل، وبيبقى كذا.	It is all free, and it stays that way.
+ولو ودك تدعمه، حيّاك الله.	If you would like to support it, you are welcome.
+كمّل اللعب	Keep playing
+عندي كود	I have a code
+صوّره بجوالك	Scan it with your phone
+نوّرتنا	You lit up the place
+شكرًا من القلب.	Thank you, from the heart.
+كودك، خله عندك	Your code, keep it
+ادعم UrTV	Support UrTV
+أنت من الداعمين، شكرًا لك	You are a supporter, thank you
+مجاني ويبقى مجاني، ودعمك يفرق	Free, and it stays free. Your support helps
+الكود ثمانية حروف وأرقام	The code has eight letters and numbers
+الكود مستخدم على ٣ تلفزيونات	The code is already used on 3 TVs
+الكود غير صحيح	The code is not right
+ما قدرنا نتأكد، جرّب بعد شوي	We could not check. Try again soon
+شاشتك	Your screen
+وش ودك تغيّر؟	What would you like to change?
+الشكل والبطاقات والساعة والتطبيقات	Look, cards, clock and apps
+التصميم والصور والساعة والآية	Design, photos, clock and verse
+تظهر	Shown
+خيارات أكثر	More options
+باقي الخيارات اللي ما تحتاجها كل يوم	The other options, the ones you rarely need
+الصورة أول، والوقت فوقها، والباقي صغير تحت	The photo first, the time on it, the rest small below
+كل شي قدامك: الصلاة والطقس والأسواق وبطاقتك	Everything at once: prayers, weather, markets and your card
+الساعة تملأ الشاشة، والتاريخ تحتها	The clock fills the screen, the date under it
+صورتك في برواز على الجدار، والوقت جنبها	Your photo framed on a wall, the time beside it
+صلوات يومك على خط، والشمس وين وصلت	The day’s prayers on a line, and where the sun is now
+صورك وصورنا ورا الرئيسية، وتتبدل لحالها	Your photos and ours behind the home, changing by themselves
+مناظر كبيرة ورا الرئيسية، وتتبدل لحالها	Large scenes behind the home, changing by themselves
+ساعة واضحة فوق الصورة	A clear clock over the photo
+ساعة كبيرة من زجاج، ورا المنظر	A large glass clock, behind the scene
+كل تطبيق بصورته العريضة	Each app with its wide picture
+أيقونات مربعة، وتطبيقات أكثر في الصف	Square icons, more apps in the row
+مربعات، كل تطبيق بلونه	Tiles, each app in its color
+التطبيقات على شريط عريض من زجاج	The apps on a wide bar of glass
+داكن دائمًا، وأريح للعين في الليل	Always dark, easier on the eyes at night
+فاتح دائمًا	Always light
+فاتح في النهار، وداكن بعد المغرب	Light by day, dark after Maghrib
+الساعة أكبر شي على الشاشة	The clock is the largest thing on the screen
+ساعة أصغر، ومكان أوسع للبطاقة	A smaller clock, more room for the card
+ساعة صغيرة، ومكان لبطاقتين جنبها	A small clock, with room for two cards beside it
+اختر وش يظهر في كل مكان على الرئيسية	Choose what shows in each place on the home
+اختر الصور اللي تمر ورا الساعة	Choose the photos behind the clock
+وش يظهر جنب الساعة وتحتها	What shows beside the clock and under it
+حجم الساعة لتصميم معلومات، وباقي التصاميم لها حجمها	The size is for the Information design, the others have their own
+آية أو حديث مع الساعة، في كل تصميم	A verse or a hadith by the clock, in every design
+الصورة والوقت بس، بدون آية ولا حديث	Only the photo and the time, no verse or hadith
+تبدأ لحالها إذا تركت التلفزيون هالمدة	Starts by itself when the TV is left this long
+التصميم	Design
+حول الساعة	Around the clock
+متى تبدأ	When it starts
+الرئيسية وشاشة التوقف: الشكل والصور والساعة والبطاقات والألوان.	The home and the screensaver: look, photos, clock, cards and colors.
+شكل الرئيسية وشاشة التوقف، بالصورة	The home and the screensaver, in pictures
+الرئيسية وشاشة التوقف في مكان واحد.	The home and the screensaver in one place.
+تشوف التغيير قبل ما تعتمده.	See the change before you keep it.
+هادي	Calm
+مفعّل، ملاحظة صغيرة وقت تبدأ مباراة فريقك	On, a small note when your team’s match starts
+مفعّل، صافرة قصيرة مع التنبيه	On, a short whistle with the alert
+مفعّل، تنبيه مع كل هدف في مباراة فريقك	On, an alert with every goal in your team’s match
+مفعّل، تنبيه إذا انتهت مباراة فريقك	On, an alert when your team’s match ends
+مفعّل، ترحيب وطقس اليوم على الرئيسية	On, a greeting and today’s weather on the home
+أسواق الشريط	Markets in the bar
+أجزاء صفحة الأسواق	Parts of the markets page
+الشريط المتحرك والشركات الكبيرة	The moving line and the big companies
+الأسواق على شاشة التوقف	Markets on the screensaver
+إظهارها، وأي أسواق، والسعر أو الاتجاه	Show them, which markets, price or direction
+بطاقة الأسهم	Stocks card
+قائمة أسهمك، وتغيّرها، والذهب بالعيار	Your stock list, its change, and gold by karat
+وش يظهر في صفحة الأسواق مع قائمتك.	What the markets page shows with your list.
+شريط الأسعار فوق في شاشة التوقف.	The line of prices at the top of the screensaver.
+بطاقة أسهمك على الرئيسية وشاشة التوقف.	Your stocks card on the home and the screensaver.
+إظهار التطبيقات وإخفاؤها	Show and hide apps
+التطبيقات المخفية، وتعديل المفضلة	Hidden apps, and editing the favorites
+أرجع تطبيقًا أخفيته، أو احذف من المفضلة.	Bring back an app you hid, or remove one from the favorites.
+ترتيب التطبيقات	App order
+المفضلة، أو كل التطبيقات	The favorites, or all apps
+المفضلة وحدها، أو كل التطبيقات.	The favorites alone, or all apps.
+أصوات الأذان	Adhan sounds
+المؤذن، وأذانك من ملف، وصوتياتك	The muezzin, your adhan from a file, and your sounds
+المؤذن، أو أذانك أنت من ملف، وصوتياتك.	The muezzin, or your own adhan from a file, and your sounds.
+التحديثات	Updates
+تطبيقا تلفزيونك، وصفحة شاشة التوقف، ورقم إصدارك تحتها.	Your TV’s two apps and the screensaver’s page, with your version under them.
+التطبيقان، وصفحة شاشة التوقف، وإصدارك	The two apps, the screensaver’s page, and your version
+✓ UrTV هو الشاشة الرئيسية، وتقدر تعيد الإعداد أو ترجّع اللي غيّره	✓ UrTV is your home screen; you can run the setup again or undo it
+خلّ UrTV هي الشاشة الرئيسية، وجهّز تلفزيونك (دقيقتين)	Make UrTV your home screen and set up your TV (two minutes)
+إعداد التلفزيون، وشريط التطبيقات والمخفية والأقفال، والأزرار السريعة وأزرار الريموت.	TV setup, the apps bar, hidden apps and locks, quick buttons and the remote’s buttons.
+الإصدار والتحديث، وإرسال تقرير، والنسخة الاحتياطية، والأداء.	Version and updates, sending a report, backup, and performance.
+وش تفتح أزرار الريموت	What remote buttons open
+اختر التطبيق اللي يفتحه كل زر في ريموتك.	Choose the app each button of your remote opens.
+يوتيوب ونتفليكس وغيرها، وعلّم زر جديد	YouTube, Netflix and others, and teach a new button
+رتّب الشاشة بنفسك	Arrange the screen yourself
+التخطيط، ومكان البطاقات، وكل جزء وحده	The layout, where the cards are, and each part by itself
+التخطيط، ومكان البطاقات، وكل جزء وحده.	The layout, where the cards are, and each part by itself.
 وضع الضيوف	Guests mode
+مخفية لين يروح الضيوف	Hidden until the guests leave
 مفعّل، وأشياءك مخفية لين يروحون	On. Your things are away until they leave
-ترحيب لضيوفك، وأشياءك تختفي لين يروحون	A welcome for your guests, and your things stay away until they leave
+ترحيب لضيوفك، وأشياءك تختفي لين يروحون	Welcomes your guests and hides your things until they leave
 تهنئة العيد	Eid greeting
 مفعّل، ليلة العيد وأيامه	On, the eve and the days of Eid
 متوقف، ليلة العيد وأيامه	Off, the eve and the days of Eid
-ثلاثين جزء يتقاسمها أهل البيت، من التلفزيون ومن الجوال	Thirty juz shared by the family, from the TV and from the phone
+ثلاثين جزء يتقاسمها أهل البيت، من التلفزيون ومن الجوال	Thirty juz shared by the family, by TV or phone
 رمضان في البيت	Ramadan at home
-اختر مدينتك أول، ويعرف وقت المغرب عندك	Choose your city first, so it knows your Maghrib time
+اختر مدينتك أول، عشان نعرف وقت المغرب عندك	Choose your city first, so we know your Maghrib time
 عدّ كبير آخر %s دقائق قبل المغرب	A big countdown for the last %s minutes before Maghrib
 عدّ كبير آخر %s دقيقة قبل المغرب	A big countdown for the last %s minutes before Maghrib
+
+# «أرقام البيت» (docs/GAMES-NUMBERS.md)
+أرقام البيت	Our numbers
+نحسب أرقام البيت؟	Keep the home’s numbers?
+كل واحد باسمه: كم جاوب صح، وكم مرة فاز.	Each person by name: how many right answers, how many wins.
+تبقى في هالتلفزيون، ما تطلع منه.	They stay on this TV and never leave it.
+إيه، احسبها	Yes, keep them
+تلقاها بعدين في الإعدادات، العائلة والجوال.	You can find them later in Settings, Family and phone.
+البيت	The home
+مين في البيت؟	Who is at home?
+كل واحد يختار اسمه قبل اللعبة، وأرقامه تطلع هنا.	Everyone picks their name before the game, and their numbers show here.
+شخص جديد	New person
+جواب واحد وتطلع النسبة	answer until your percentage
+أجوبة وتطلع النسبة	answers until your percentage
+من إجاباتك صح	of your answers were right
+شخص ثاني	Someone else
+مين؟	Who?
+تعديل	Edit
+ولا لعبة	No games yet
+لعبة وحدة	1 game
+لعبتين	2 games
+%s ألعاب	%s games
+%s لعبة	%s games
+للحين	So far
+لعبتها لين النهاية	Played to the end
+فزت في وحدة منها	You won one of them
+فزت في ثنتين منها	You won two of them
+فزت في %s منها	You won %s of them
+ما بدت بعد	Not started yet
+%s ورا بعض	%s in a row
+أطول سلسلة إجابات صح	Longest run of right answers
+ما بان بعد	Too early to say
+أقوى شي عندك	Your strongest subject
+%s بطلة البيت	%s leads the home
+%s بطل البيت	%s leads the home
+الصدارة عند %s	%s is in the lead
+سهرة لعب وحدة	1 game night
+سهرتين لعب	2 game nights
+%s سهرات لعب	%s game nights
+%s سهرة لعب	%s game nights
+أول فوز من %s	First win, out of %s
+فوزين من %s	Won twice out of %s
+الفوز %s من %s	Won %s out of %s
+فازت %s من %s	Won %s out of %s
+فاز %s من %s	Won %s out of %s
+%s مرات	%s times
+%s مرة	%s times
+فوز واحد من %s	Won once out of %s
+تعادل في الصدارة	Level at the top
+السهرة الجاية تحسمها	The next game night decides it
+مين بطل البيت؟	Who leads the home?
+العبوا مع بعض، والفايز يطلع هنا	Play together, and the winner shows here
+ولا سهرة بعد	None yet
+سهرة وحدة	1 night
+سهرتين	2 nights
+%s سهرات	%s nights
+%s سهرة	%s nights
+لعبتوا مع بعض	You played together
+%s صح	%s right
+أجوبة وتطلع نسبة البيت	answers to go for the home’s percentage
+إجابات البيت كله	The whole home’s answers
+ما بانت بعد	Too early to say
+أكثر لعبة تجمعكم	The game that brings you together
+الجغرافيا	Geography
+العلوم	Science
+الإسلاميات	Islamic knowledge
+الرياضيات والمنطق	Maths and logic
+الحيوانات	Animals
+معلومات تاريخية	History
+الأكل	Food
+الرياضة	Sports
+اللغة العربية	Arabic
+لعبة ثانية	Another game
+غيّر الاسم	Rename
+الاسم مكرر؟ ضمّه لاسم ثاني	A double? Join with another
+%s نفس مين؟	Who is the same person as %s?
+نضم %s إلى %s؟	Join %s with %s?
+أرقامهم تصير لشخص واحد، وما ترجع.	Their numbers become one person’s, and this cannot be undone.
+ضمّهم	Join them
+نبدأ أرقام %s من الصفر؟	Start %s from zero?
+الاسم يبقى، والأرقام اللي راحت ما ترجع.	The name stays. The old numbers cannot come back.
+من الصفر	Start from zero
+نحذف %s؟	Delete %s?
+يروح الاسم وأرقامه، وما ترجع.	The name and its numbers go, and cannot come back.
+احذف	Delete
+لا، خله	No, keep it
+خلّوا نفس الاسم كل مرة، عشان أرقامكم تبقى لكم	Keep the same name every time, so your numbers stay yours
+الاسم	Name
+الاسم موجود عند شخص ثاني	Someone else has this name
+مين يلعب؟	Who is playing?
+%s أماكن	%s places
+يلعب أو ما يلعب	In or out
+اضغطوا على أسمائكم	Press on your names
+الباقي ضيوف، يلعبون بدون أرقام	The rest are guests and play without numbers
+الأماكن كاملة، شيلوا واحد أول	All places are taken. Take someone out first
+%s: %s صح ورا بعض، أطول مرة	%s: %s right in a row, a new best
+%s: الفوز رقم %s	%s: win number %s
+%s: باقي %s أجوبة وتطلع النسبة	%s: %s answers to go for the percentage
+كم جاوب كل واحد صح، ومين بطل البيت	How many each of you got right, and who leads the home
+مفعّل، كم جاوب كل واحد في الألعاب ومين فاز	On. Who answered right in the games, and who won
+متوقف، تحسب إجابات كل واحد في الألعاب ومين فاز	Off. Counts right answers in the games, and who won
+مقفول من الرقابة الأبوية	Locked by parental controls
+مفعّل، واختاروا أسماءكم قبل اللعبة	On. Pick your names before a game
+شوف الأرقام	See the numbers
+ابدأ من الصفر	Start from zero
+نبدأ أرقام البيت من الصفر؟	Start the home’s numbers from zero?
+الأسماء تبقى، والأرقام اللي راحت ما ترجع.	The names stay. The old numbers cannot come back.
+بدأت من الصفر	Started from zero
+جوالات من برا البيت بعد	Phones from outside too
+الغرفة تمر من urtv.tv مقفولة، ما يقراها أحد	The room goes through urtv.tv, closed, nobody can read it
+كل الجوالات، من أي مكان	Every phone, from anywhere
+لحظة، نفتح الطريق لهم	One moment, opening the way
+ما وصلنا لـ urtv.tv الحين	urtv.tv is out of reach now
+الكود لجوالات البيت، ونحاول مرة ثانية	The code is for the home’s phones, we keep trying
+ومن واي فاي البيت، اكتب	Or type this on the home Wi-Fi
+# 4.4 «اعرض صورك على التلفزيون»
 اعرض صورك على التلفزيون	Show your photos on the TV
 من جوالك، وتطلع على الشاشة بدون ما تنحفظ	From your phone. They come up on the screen and are not saved

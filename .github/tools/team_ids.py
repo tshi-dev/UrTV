@@ -57,6 +57,9 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import name_ar   # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 # The key: the repository secret THESPORTSDB_KEY when a workflow passes it (a paid month for the archive's history), else the free key 123.
 # It is part of every request's address, so an address is never printed or written as it is: redact() takes the key out.
@@ -723,7 +726,7 @@ def arabic_names(teams, wd, report):
         else:
             options.append((last.get(team_key(t["en"]), ""), "curated"))
         if w:
-            options += [(clean_ar(w[0]), "wikidata"), (clean_ar(w[1]), "wikidata")]
+            options.append((name_ar.club(t["en"], clean_ar(w[0]), clean_ar(w[1])), "wikidata"))   # open to everybody: an insult is not a name (R-970)
         options += [(a, "thesportsdb") for a in alt_ar]
         if not arabic_speaking(t):
             options.append((translit(t["en"]), "translit"))

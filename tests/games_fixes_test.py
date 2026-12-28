@@ -48,9 +48,16 @@ sets = re.findall(r"new GameLook\((?:false|true), (0x[0-9A-Fa-f]{8}), (0x[0-9A-F
 sets = [[int(x, 16) for x in s] for s in sets]   # paper, ink, tile, deep, tickOff, saff, onSaff
 side_sets = [[int(x, 16) for x in re.findall(r"0x[0-9A-Fa-f]{8}", m)] for m in re.findall(r"SIDES(?:_NIGHT)? = \{([^}]*)\}", look)]
 hive = src("LetterHiveActivity.java")
-# 4.4: the free cell is paper day and night now (it was the tile's colour, dark at night), so every cell is bright and its letter is always the dark word
-check("4: «خلية الحروف»: every cell is bright (paper, saffron, a team's colour) and its letter is the dark word",
-      "focused ? GameLook.GOLD : GameLook.CARD);" in hive and "ink.setColor(GameLook.WORD);" in hive and "ink.setColor(L." not in hive)
+check("R-1225: the hive takes the button off the phones when the time is up or the answer is shown, and nobody pressed starts on «ما أحد»",
+      "play(QuizSound.LOW); tooLate(); }" in hive and "effect(GameSounds.FLIP, .5f, 0); tooLate(); }" in hive and "buzzed < 0) phones.room.waitAll(" in hive and "buzzed >= 0 ? teamOf(buzzed) : 2) : 0" in hive)
+# 4.4: the free cell is paper day and night now (it was the tile's colour, dark at night). R-1176: the owner's drawing has white letters on a team's own cell: deeper colours, so the large letter reads at 3:1 or more
+cells = [[int(x, 16) for x in re.findall(r"0x[0-9A-Fa-f]{8}", r)] for r in re.findall(r"\{(0x[^{}]*)\}", re.search(r"HIVE_CELL = \{(.*?)\}\},", look, re.S).group(0))]
+word = int(re.search(r"\bWORD = (0x[0-9A-Fa-f]{8})", look).group(1), 16)
+check("4: «خلية الحروف»: the cells are the same by day and by night; the dark word on paper and saffron at 7:1 or more, the white one on a team's colour at 3:1 or more",
+      len(cells) == 4 and ratio(word, cells[0][0]) >= 7 and ratio(word, cells[3][0]) >= 7 and all(ratio(0xFFFFFF, c[0]) >= 3 for c in cells[1:3])
+      and "int word = free ? GameLook.WORD : GameLook.WHITE;" in hive and "ink.setColor(word);" in hive and "ink.setColor(L." not in hive, [round(ratio(word, cells[i][0]), 1) for i in (0, 3)] + [round(ratio(0xFFFFFF, c[0]), 1) for c in cells[1:3]])
+won = [[int(x, 16) for x in re.findall(r"0x[0-9A-Fa-f]{8}", r)] for r in re.findall(r"\{(0x[^{}]*)\}", re.search(r"HIVE_WON = \{(.*?)\}\},", look, re.S).group(0))]
+check("4: at its end the dark cells' letters read too (4:1 or more)", len(won) == 3 and all(ratio(c[2], c[0]) >= 4 for c in won), [round(ratio(c[2], c[0]), 1) for c in won])
 check("4: and on all five palettes (the paper, the three night ones and rc7's slate) on the tile and the dark word on every side's colour and on saffron read at 4.5:1 or more",
       len(sets) == 5 and all(ratio(s[1], s[2]) >= 4.5 and ratio(s[6], s[5]) >= 4.5 for s in sets)
       and all(ratio(sets[i][6], c) >= 4.5 for i, sd in ((0, side_sets[0]), (1, side_sets[1]), (2, side_sets[1]), (3, side_sets[1]), (4, side_sets[1])) for c in sd),
@@ -91,21 +98,22 @@ check("9: the lobby says it in two short lines on the code's own card («صوّ�
 check("9: its words have their English", all(tsv.get(w) for w in ("صوّروا الكود", "أو اكتب العنوان في المتصفح")))
 
 check("9: the Wi-Fi rule has a band of its own in both looks, with what to do when the page does not open, and all of it has its English",
-      "lobbyWifi(scene.on());" in lob and all(f'S.t("{w}")' in lob and tsv.get(w) for w in ("كل الجوالات على نفس واي فاي التلفزيون", "كل الجوالات على واي فاي البيت نفسه", "ما فتحت الصفحة؟ طفّ بيانات الجوال والـVPN")))
+      "lobbyWifi(scene.on());" in lob and all(f'S.t("{w}")' in lob and tsv.get(w) for w in ("كل الجوالات على نفس واي فاي التلفزيون", "كل الجوالات على نفس واي فاي التلفزيون", "ما فتحت الصفحة؟ طفّ بيانات الجوال والـVPN")))
 
 # 10: the rows are never under the fold
 su = base[base.index("protected final void setup("):base.index("private float chipRow")]
-check("10: every row of the setup page fits above the start button (a row is 96 down to 66 px high: the new look has bigger words), so «اللعب بالجوالات» and «الصوت» are never under the fold; the scroll stays for a game with more than eight rows",
+check("10: every row of the setup page fits above the start button (a row is 96 down to 66 px high: the new look has bigger words), so «اللعب بالجوالات» and «الصوت» are never under the fold; nine rows stand closer (8 px between two rows down to 1) and all fit; the scroll stays for a game with more than nine",
       "float rowH = Math.min(96, Math.max(66, (840 - y) / Math.max(1, n) - gap))" in su and "(int) ((840 - y) / step + 0.02f)" in su and 'centered("▼"' in su)
 # the rows' height by the same arithmetic, for each game's setup (the rows each game really has are counted from its chips)
-def fits(n): y = 236; h = min(96, max(66, (840 - y) / n - 8)); return int((840 - y) / (h + 8) + 0.02) >= n
+check("10: the gap of nine rows", "gap = Math.max(1, Math.min(8, (840 - y) / Math.max(1, n) - 66))" in su)
+def fits(n): y = 236; g = max(1, min(8, (840 - y) / n - 66)); h = min(96, max(66, (840 - y) / n - g)); return int((840 - y) / (h + g) + 0.02) >= n
 counts = {}
 for f in sorted(APP.glob("*Activity.java")):
     t = f.read_text(encoding="utf-8"); n = len(re.findall(r"chips\.add\(|\.add\(\"", t))
     if "extends GameActivity" in t: counts[f.name] = n
 check("10: with the sound row and the phones row, a game's rows (counted from its chips.add calls) all fit: nine or fewer", all(fits(n + 2 if n else 2) for g, n in counts.items() if n + 2 <= 9 and g != "QuizActivity.java") and max(counts.values()) <= 9, counts)
-qz = (APP / "QuizActivity.java").read_text(encoding="utf-8")   # «الأسرع» asks six things with phones; with one remote it also asks who plays, how many and the time: nine, and only the ninth, «الصوت», waits under the arrow
-check("10: «الأسرع» has nine rows with one remote and the last is «الصوت»; with phones three of them are hidden", counts["QuizActivity.java"] == 5 and src("GameTurns.java").count('.add("') == 2 and fits(8) and 'return new String[] {"who", "sides", "time"};' in qz and qz.index("modeChip(chips, 1);") < qz.index("remembered(soundChip(chips));"))
+qz = (APP / "QuizActivity.java").read_text(encoding="utf-8")   # «الأسرع» asks six things with phones; with one remote it also asks who plays, how many and the time: nine, and all nine are on the page
+check("10: «الأسرع» has nine rows, all nine on the page, and the last is «الصوت»; with phones three of them only say what is true then", counts["QuizActivity.java"] == 5 and src("GameTurns.java").count('.add("') == 2 and fits(9) and not fits(10) and 'return new String[] {"who", "sides", "time"};' in qz and qz.index("modeChip(chips, 1);") < qz.index("remembered(soundChip(chips));"))
 
 # the review of 23 December 2026 (R-657 to R-667)
 keys = code(base).split("public boolean dispatchKeyEvent(KeyEvent e) {")[1].split("\n    }")[0]

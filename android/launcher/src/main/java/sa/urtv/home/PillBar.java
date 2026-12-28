@@ -64,6 +64,20 @@ final class PillBar extends LinearLayout {
         apply();
     }
 
+    /** «الملعب»: what stands on the row's other half gives way to the open row */
+    void beside(View v) {
+        if (date == v) return;
+        if (date != null) date.setAlpha(1f);
+        date = v;
+        aside();
+    }
+
+    /** …and is gone: another look's words may stand there already */
+    void leave(View v) { if (date == v) { date.setAlpha(1f); date = null; } }
+
+    /** the row shows only the buttons that stay */
+    boolean closed() { return open == 0f; }
+
     private int size = CouchPlan.BUTTON, side = CouchPlan.SIDE, up = CouchPlan.BUTTON_TOP;   // the one button and its place (px of 1080): «كنبة»'s
 
     /** another look's button: its size, how far from the screen's edge, how far from the top («tvOS»: beside its clock) */

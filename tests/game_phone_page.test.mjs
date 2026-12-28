@@ -28,6 +28,7 @@ const port = (await nextLine()).split(' ')[1];
 
 const browser = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--no-proxy-server'] });   // the loopback is never behind a proxy
 const url = `http://127.0.0.1:${port}/4321?l=ar`;
+const inEnglish = url.replace('?l=ar', '?l=en');
 const phone = async (name, who, wait = true) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 780 } });
   const pg = await ctx.newPage();
@@ -42,6 +43,12 @@ const phone = async (name, who, wait = true) => {
   return { pg, errs };
 };
 try {
+  { const ctx = await browser.newContext({ viewport: { width: 390, height: 780 } }), pg = await ctx.newPage(); const name = async u => { await pg.goto(u); await pg.waitForSelector('.ttl', { timeout: 5000 }); return pg.textContent('.ttl'); };
+    send('simple 1'); await ask('count'); const en = await name(inEnglish), ar = await name(url); send('simple 0'); await ask('count');   // the simple look's form has the name on top
+    check('language: the game\'s name over the join form is in the phone\'s language', en === 'Dominoes' && ar === 'دومينو', en + ' / ' + ar); await ctx.close(); }
+  const speaks = async (locale, q) => { const ctx = await browser.newContext({ locale }), pg = await ctx.newPage(); await pg.goto(url.replace('?l=ar', q)); const l = await pg.evaluate(() => document.documentElement.lang); await ctx.close(); return l; };
+  const said = [await speaks('en-GB', ''), await speaks('ar-SA', ''), await speaks('ar-SA', '?tv=en'), await speaks('en-US', '?tv=en'), await speaks('fr-FR', '?tv=en'), await speaks('fr-FR', '')].join();
+  check('language: the page is in the phone\'s language whatever the TV\'s is (the code beside an English TV too); a phone in neither reads the TV\'s', said === 'en,ar,ar,en,en,ar', said);
   const a = await phone('Sara', 'reem'), b = await phone('Omar', 'reem', false);
   // two people on the same character: the second one is told, and the taken one is off
   await b.pg.waitForFunction(() => document.querySelector('.oops') && document.querySelector('.oops').textContent, null, { timeout: 5000 });
@@ -235,6 +242,13 @@ try {
   to(0, role('ما ينفع الليلة', 'ذيب معك، غيّر اختيارك', answer)); to(1, role('اخترت Sara', 'تقدر تغيّره قبل الصباح', answer)); await both(p => p.waitForSelector('[data-s="card-role"] #seen:not([disabled])', { timeout: 5000 })); await a.pg.waitForTimeout(600);
   await same('a refused choice and a good one, closed'); await both(down); await same('a refused choice and a good one, under the finger'); await both(p => p.mouse.up());
   await a.pg.waitForTimeout(700); await both(p => p.click('#seen')); await a.pg.waitForTimeout(400); check('night: «أغيّر اختياري» needs no look first and reaches the TV', (await ask('reply 0')) === 'REPLY 0');
+  // ---- R-799: one phone in English and one in Arabic at the same table
+  await b.pg.goto(inEnglish); send('both 0 دورك يا Sara~Your turn, Sara~اضغط حجر مضوّي~Tap a lit tile~كمّل~Go on'); send('both 1 دور Sara~Sara is playing~أحجارك قدامك~Your tiles are in front of you~كمّل~Go on');
+  await both(p => p.waitForSelector('[data-a="3"]', { timeout: 5000 })); await b.pg.waitForFunction(() => document.querySelector('.app').textContent.includes('Sara is playing'), null, { timeout: 5000 });
+  const words = await b.pg.textContent('.app'), arWords = await a.pg.textContent('.app');
+  check('language: at the same table the phone in English reads English only and the one in Arabic Arabic only', words.includes('Your tiles are in front of you') && words.includes('Go on') && !/[\u0600-\u06FF\uE000-\uE002]/.test(words) && arWords.includes('اضغط حجر مضوّي') && !/Tap|Go on|[\uE000-\uE002]/.test(arWords), words + ' / ' + arWords);
+  await b.pg.goto(url); await b.pg.waitForFunction(() => document.querySelector('.app').textContent.includes('أحجارك قدامك'), null, { timeout: 5000 });
+  check('language: the same phone in Arabic again gets the Arabic words of the same card', true);
   // ---- «الشكل البسيط» switched on the TV while the phones are in
   send('say 0 دورك~x~كمّل~1~' + X({ w: 'fahd', f: 'n', k: 2, gr: 'felt' })); await a.pg.waitForSelector('[data-a="1"]', { timeout: 5000 });
   const full = (await a.pg.$$('.big1 svg')).length; send('simple 1'); await a.pg.waitForFunction(() => document.documentElement.className === 'sm', null, { timeout: 5000 });

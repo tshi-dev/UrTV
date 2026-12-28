@@ -60,6 +60,8 @@ manifest = (ROOT / "android/launcher/src/main/AndroidManifest.xml").read_text(en
 entry = manifest[manifest.index('android:name=".EidGiftsActivity"'):].split("/>")[0]
 check("its page opens from the home only", 'android:exported="false"' in entry and "intent-filter" not in entry, entry)
 opened = [p.name for p in HOME.rglob("*.java") if "EidGiftsActivity.open(" in code(p) or "EidGiftsActivity.class" in code(p) and p.name != "EidGiftsActivity.java"]
+check("the owner has not said yes to this page: no button, no way in, and off in the manifest (28 Dec 2026)", "static final boolean OFFERED = false;" in rule and 'android:enabled="false"' in entry
+      and "EidGifts.OFFERED && w.n > 0" in home and home.count("EidGiftsActivity.open(") == 1 and "if (EidGifts.OFFERED && now != null && screen != null) EidGiftsActivity.open(" in home, entry)
 check("and from the greeting only", opened == ["EidHome.java"], opened)
 check("the button is there on the days, not for guests, and for a child's mode only when cards are hidden", "w.n > 0 && !Guests.on(a) && (!host.kids() || EidGiftsActivity.hidden(a))" in home)
 check("guests do not see the page either", "Guests.on(this)" in body(page, "protected void onResume()"))

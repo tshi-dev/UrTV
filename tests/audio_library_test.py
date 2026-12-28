@@ -29,7 +29,7 @@ add = add[:add.index("\n    }\n")]
 check("an add is refused before a byte is written, stops past the cap while copying, and is judged by its bytes and by Android's reader",
       add.index("mayAdd(c, size)") < add.index("new FileOutputStream(tmp)") and "if (wrote > cap)" in add and "AudioRules.kind(head, headN)" in add and "length(tmp)" in add)
 check("the stick: only listed sound files, the big ones shown but not copied, the copy off the screen's thread",
-      "AudioRules.listed(f.getName())" in act and 'S.t("أكبر من %s: لا يُنسخ"' in act and '"audio-copy"' in act and "AudioStore.add(this, f, f.getName())" in act)
+      "AudioRules.listed(f.getName())" in act and 'S.t("أكبر من %s: ما ننسخه"' in act and '"audio-copy"' in act and "AudioStore.add(this, f, f.getName())" in act)
 check("nothing on the stick is played: the preview plays the copy in the app",
       "AudioStore.file(this, it).getPath()" in act and act.count("setDataSource(") == 1)
 check("the stick's files are read only after the person allows it (READ_MEDIA_AUDIO, or READ_EXTERNAL_STORAGE up to Android 12)",

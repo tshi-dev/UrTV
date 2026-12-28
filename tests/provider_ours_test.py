@@ -37,7 +37,8 @@ for f in sorted(HOME.rglob("*.java")):
         else:
             bare.add(f.name)
 MUST = {"PhoneActions.java": 2, "UpdateChannel.java": 1, "ConfigSnapshot.java": 1, "TasksActivity.java": 2, "TaskReminderActivity.java": 1, "ReminderStore.java": 1,
-        "MatchesActivity.java": 1, "MarketsActivity.java": 1, "PhotoAddActivity.java": 1, "HomeFollows.java": 2}
+        "MatchesActivity.java": 1, "MarketsActivity.java": 1, "PhotoAddActivity.java": 1, "HomeFollows.java": 2,
+        "KhatmaCall.java": 1, "Guests.java": 1, "Eid.java": 1}
 check("the photos, tasks and settings from the phone, the settings the home shows, the update channel, and what a person writes on the TV: only for our own app",
       all(guarded.get(k, 0) >= n for k, n in MUST.items()), str({k: guarded.get(k, 0) for k in MUST}))
 # these hand over nothing of the family's (a language, a light mode, a layout, a question) or have a check of their own (Backup, Ads); a new file asks first

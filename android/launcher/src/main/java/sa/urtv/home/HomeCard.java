@@ -185,6 +185,25 @@ final class HomeCard {
 
     boolean isFootball() { return web != null && footballFocus != null; }
 
+    /** «الملعب»: the home shows another photo, its cards' glass follows (UI thread) */
+    void photo() { if (footballFocus != null) footballFocus.photo(); }
+
+    /** «الملعب»'s menu over the big game, from the settings; false: its cards are not here yet */
+    boolean sportMenu() {
+        if (footballFocus == null || loading || !resumed) return false;
+        footballFocus.hold(FootballFocus.MT);
+        return true;
+    }
+
+    /** the football home by what was read last, its page on its way or here */
+    boolean footballChosen() { return football; }
+
+    /** «الملعب» draws its letters by the TV's own size (1 to 1.3), as the rest of the home */
+    private String sized(String u) {
+        float k = Math.max(1f, Math.min(1.3f, activity.getResources().getConfiguration().fontScale));
+        return u == null || k == 1f ? u : u + "&letters=" + String.format(java.util.Locale.ROOT, "%.2f", k);
+    }
+
     /** A football widget's focus target ("wx", "pr", "mt"), null when the layout is off. */
     View footballTarget(String key) { return footballFocus == null ? null : footballFocus.target(key); }
 
@@ -214,7 +233,7 @@ final class HomeCard {
         return all;
     }
 
-    // ---- «كنبة» (4.4 «بطاقاتك»): every card of the row takes the focus, like «المهام» and the stocks card always did: OK opens its place in «بطاقاتك», OK held takes it in the
+    // ---- «كنبة» (4.4 «بطاقاتك») and, since R-1062, «كلاسيكي» (there OK held opens the card's place in «بطاقاتك»; nothing is taken in the hand): every card of the row takes the focus, like «المهام» and the stocks card always did: OK opens its place in «بطاقاتك», OK held takes it in the
     // hand, the arrows then move it and OK puts it down. The page moves the words at once (couchSwap); the settings app is told when it is put down.
 
     /** the cards the page shows, in order (a kind each) */
@@ -222,6 +241,14 @@ final class HomeCard {
     private static final class Spot { String kind; View view; FrameLayout.LayoutParams at; }
     private final java.util.List<Spot> spots = new java.util.ArrayList<>();
     private String held;   // the card in the hand
+    private String sportAgain;   // the same of «الملعب»'s cards
+    /** R-1097: the downloaded page could not draw «الملعب» (no drawing of its build within reach): the launcher's own page, whole on this TV, until the next start */
+    private static volatile boolean ownSport;
+    void sportMissing() {
+        if (ownSport || footballFocus == null || url == null || url.startsWith(HomeCardChoice.BASE) || url.startsWith(HomeCardChoice.BASE_EN)) return;
+        ownSport = true;
+        if (resumed) refresh();
+    }
     private int again = -1;   // the place that had the focus as its page went (another card was chosen in «بطاقاتك»)
 
     private View viewOf(String kind) {
@@ -261,6 +288,17 @@ final class HomeCard {
             spots.add(s);
         }
         if (couch) for (View v : new View[] {target, market}) if (v != null) v.setOnLongClickListener(x -> { live.hold(x); return true; });
+    }
+
+    /**
+     * R-1160: which card has the focus now, said to the page again. The focus target takes the focus as it is made, before its page is there (a page let go
+     * behind another screen, a changed choice): what its listener said then went to an empty page, and the card stood in the focus with no sign of it.
+     */
+    private void sayFocus() {
+        if (web == null || loading || football || hero != null) return;
+        String k = null;
+        for (View t : targets()) if (t.hasFocus()) k = kindOf(t);
+        web.evaluateJavascript("typeof setLiveFocus==='function'&&setLiveFocus(" + (k != null) + ",'" + (k == null ? "tasks" : k) + "')", null);
     }
 
     private void placeSpots() { if (web != null) for (Spot s : spots) place(s.view, s.at, "liveRect('" + s.kind + "')"); }
@@ -420,6 +458,7 @@ final class HomeCard {
         if (hero != null) { hero.front(true); if (!loading) { hero.ask(0); askYoung(); } }
         if (web != null && !loading) { idle.removeCallbacks(kickPull); idle.postDelayed(kickPull, 5_000); }
         if (web != null) resumeWeb();
+        sayFocus();
         final int gen = ++refreshGen;
         new Thread(new Runnable() {
             @Override public void run() {
@@ -483,7 +522,7 @@ final class HomeCard {
         web.onResume();
         web.resumeTimers();
         ConfigSnapshot k = ConfigSnapshot.known();
-        if (android.os.Build.VERSION.SDK_INT >= 23 && k != null && k.uiSmooth) {   // 4.4 beta 2 «تبديل الشكل بلا وميض»: a new page is shown from its first drawn frame (onPageCommitVisible), never as an empty (black) box while it loads
+        if (android.os.Build.VERSION.SDK_INT >= 23 && k != null && k.uiSmooth) {   // 4.4 beta 2 «تبديل الشكل بدون وميض»: a new page is shown from its first drawn frame (onPageCommitVisible), never as an empty (black) box while it loads
             final WebView w = web;
             w.setAlpha(0f);
             w.postDelayed(new Runnable() { @Override public void run() { w.setAlpha(1f); } }, HomeLook.WAIT_MS);   // at the latest
@@ -582,7 +621,8 @@ final class HomeCard {
         idle.removeCallbacks(kickPull);
         idle.removeCallbacks(night);
         again = -1;
-        java.util.List<View> were = couch ? targets() : java.util.Collections.<View>emptyList();
+        sportAgain = footballFocus == null ? null : footballFocus.focused();
+        java.util.List<View> were = hero == null ? targets() : java.util.Collections.<View>emptyList();
         for (int i = 0; i < were.size(); i++) if (were.get(i).hasFocus()) again = i;   // the next page's card in that place takes it back
         for (Spot s : spots) { pointNowhere(s.view); parent.removeView(s.view); }
         spots.clear();
@@ -641,7 +681,7 @@ final class HomeCard {
             football = HomeCardChoice.football(layout, choice) && footballHost != null;   // 4.3.4: «بدون» turns the football home's widgets off too
             footballShown = football;   // «أرسل تقرير» says which layout the home had
             prayerTimes = football || HomeCardChoice.hasPrayerTimes(choice);
-            if (football) { cards = 0; tasks = false; stocks = false; stocksFirst = false; row = false; couch = false; layoutRead = true; tvos = false; return withGlass(HomePage.fresh(activity, HomeCardChoice.footballUrl(choice))); }
+            if (football) { cards = 0; tasks = false; stocks = false; stocksFirst = false; row = false; couch = false; layoutRead = true; tvos = false; String home = HomeCardChoice.footballUrl(choice); return withGlass(sized(ownSport ? home : HomePage.fresh(activity, home))); }
             row = "couch".equals(layout);
             couch = row;
             place = couch ? cfg.cardsPlace : CouchPlan.ROW;   // 4.4 «ترتيب الشاشة»
@@ -653,11 +693,12 @@ final class HomeCard {
             stocksFirst = HomeCardChoice.stocksFirst(choice);
             tasksAt = HomeCardChoice.place(choice, "tasks");
             stocksAt = HomeCardChoice.place(choice, "stocks");
-            kinds = (couch || tvos || HomeCardChoice.place(choice, "khatma") >= 0) && choice != null ? CardsPlan.list(choice[1]) : java.util.Collections.<String>emptyList();
+            kinds = choice != null ? CardsPlan.list(choice[1]) : java.util.Collections.<String>emptyList();
             if (CouchPlan.NONE.equals(place)) { cards = 0; tasks = stocks = false; return null; }   // «بلا بطاقات»: no page is made; the cards chosen are kept in the settings
             String u = HomePage.fresh(activity, HomeCardChoice.liveUrl(choice));   // the screensaver's newer page when it has one
             if (tvos && u != null && u.contains("#")) return u + heroQuery(activity);
             if (couch && u != null && u.contains("#")) return u + "&row=1" + (CouchPlan.ONE.equals(place) ? "&big=1" : CouchPlan.SIDES.equals(place) ? "&col=1" : "") + couchQuery(activity, lightNow);
+            if (u != null && u.contains("#")) u += "&tap=1";   // R-1062: the page rings whichever card has the focus
             return withGlass(row && u != null && u.contains("#") ? u + "&row=1" : u);
         }
     }
@@ -736,6 +777,9 @@ final class HomeCard {
         if (resumed) idle.postDelayed(this, KICK_PULL_MS);
     } };
 
+    /** R-1072: one question to the page for «مركز التحكم» (ControlMatch.ASK), answered on the main thread; null while there is no page */
+    void ask(String js, ValueCallback<String> to) { if (web == null) to.onReceiveValue(null); else web.evaluateJavascript(js, to); }
+
     /** what the home's pages read from file:// and the fonts' address, answered here (S1: the page reads its own file and the assets only; the fonts from
      *  the APK); null for anything else. HomeCard's page and «كنبة»'s side cards (SideCards) both ask it, {@code page} being the page now loaded. */
     static WebResourceResponse served(Activity a, WebResourceRequest r, String page) {
@@ -793,11 +837,13 @@ final class HomeCard {
                 idle.postDelayed(kickPull, 20_000);   // 4.4 the page has read its games by then
                 if (footballFocus != null) {   // the widgets are laid out once the page is: where they start, the look, the targets
                     footballFocus.fit();
-                    v.postDelayed(() -> { if (footballFocus != null) footballFocus.fit(); }, 1500);
+                    for (long ms : new long[] {1500, 4000, 9000, 20_000}) v.postDelayed(() -> { if (footballFocus != null && v == web) { footballFocus.fit(); if (ms == 20_000) v.postDelayed(() -> { if (footballFocus != null && v == web && resumed) footballFocus.late(); }, 1000); } }, ms);   // the games and the table come after it: the cards with them
                     return;
                 }
-                if (hero != null) { young = 0; askYoung(); return; }
+                if (hero != null) { if (stocks) MarketFile.warm(activity); young = 0; askYoung(); return; }
                 if (couch && turn > 0) v.evaluateJavascript("typeof couchTurn==='function'&&couchTurn(" + turn + ")", null);   // the turn moved while the page was coming
+                sayFocus();
+                if (stocks) MarketFile.warm(activity);   // R-1163
                 v.postDelayed(HomeCard.this::placeSpots, 300);
                 v.postDelayed(HomeCard.this::placeSpots, 2500);
                 if (target == null && market == null) return;
@@ -838,7 +884,8 @@ final class HomeCard {
         } else place(sizer.box(cards, row));
         parent.addView(web, params);
         if (!football && u.contains("frost=1")) { frost = CardFrost.behind(web); frost.id = row ? "row" : "cards"; frost.watch(web); }   // LAYOUT.md: the glass behind the cards
-        if (football) footballFocus = new FootballFocus(activity, parent, web, params, footballHost);
+        if (football) footballFocus = new FootballFocus(activity, parent, web, params, sportAgain, footballHost);
+        sportAgain = null;
         if (tvos && around != null) {
             hero = new TvosCards(activity, parent, web, params.leftMargin, params.topMargin, around, new TvosCards.Home() {
                 @Override public void focus(View t, boolean has) { live.focus(t, has); }
@@ -851,8 +898,8 @@ final class HomeCard {
         }
         if (tasks && !tvos) addTarget();
         if (stocks && !tvos) addMarket();
-        if (!tvos && !football) addSpots();
-        if (couch && again >= 0 && !targets().isEmpty()) { java.util.List<View> l = targets(); l.get(Math.min(again, l.size() - 1)).requestFocus(); }
+        if (!tvos) addSpots();   // R-1062: every card is a button in «كلاسيكي» too
+        if (!tvos && again >= 0 && !targets().isEmpty()) { java.util.List<View> l = targets(); l.get(Math.min(again, l.size() - 1)).requestFocus(); }
         again = -1;
         turn = 0;
         shownTargets();

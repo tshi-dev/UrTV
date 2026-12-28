@@ -1,5 +1,7 @@
 # 4.4: what is left before it goes out
 
+**Old page, from November (betas 4 and 5).** It is kept as a record; the status lines below are not today's.
+
 The way a release goes is `docs/dev/RELEASE.md` (six steps, in order, on the exact commit). This page is 4.4's own list: each gate, who owns it, its status on the
 heads now, and what is still to do. **Keep it updated** (the supervisor reads it; whoever changes a gate's status changes its line here, with the sha and the run).
 

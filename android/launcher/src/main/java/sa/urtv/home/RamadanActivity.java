@@ -25,7 +25,7 @@ import sa.urtv.home.tilawah.RamadanDay;
  * once by the settings app's own checks (LayoutsActivity.write). With no city chosen there is nothing to set yet: the page says so and opens the city.
  */
 public class RamadanActivity extends MiniPage {
-    private static final int TOP = 220, ROWS_W = 800, ROW_H = 100, GAP = 12, SHOT_W = 840, SHOT_H = 472;
+    private static final int EDGE = 98, TOP = 220, ROWS_W = 840, ROW_H = 100, GAP = 12, SHOT_W = 800, SHOT_H = 450;
     private static final int SAMPLE_DAY = 12;
     private static final long KEEP_MS = 500;
 
@@ -62,7 +62,7 @@ public class RamadanActivity extends MiniPage {
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setLayoutDirection(Dir.layout());
-        root.addView(col, at(ROWS_W, -2, Dir.start(), TITLE_EDGE, top));
+        root.addView(col, at(ROWS_W, -2, Dir.start(), EDGE, top));
         Row first = new Row(32, ROW_H);
         choice(first, ROWS_W, S.t("العدّ قبل المغرب"), () -> words(IftarPlan.LEADS), () -> String.valueOf(lead), v -> { lead = Integer.parseInt(v); put("iftar", v); }, this::before);
         col.addView(first, row(ROW_H, GAP));
@@ -107,13 +107,13 @@ public class RamadanActivity extends MiniPage {
 
     /** nothing is guessed: without the city there is no Maghrib to count to */
     private void noCity(int top) {
-        TextView t = text(S.t("اختر مدينتك أول، ويعرف وقت المغرب عندك"), 34, regular, look.text);
+        TextView t = text(S.t("اختر مدينتك أول، عشان نعرف وقت المغرب عندك"), 34, regular, look.text);
         t.setBackground(GlassPaint.fill(this, panel(), 14, 0));
         t.setPadding(px(32), px(24), px(32), px(26));
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setLayoutDirection(Dir.layout());
-        root.addView(col, at(ROWS_W, -2, Dir.start(), TITLE_EDGE, top));
+        root.addView(col, at(ROWS_W, -2, Dir.start(), EDGE, top));
         col.addView(t, new LinearLayout.LayoutParams(-1, -2));
         Row r = button(S.t("اختر مدينتك"), () -> {
             Intent i = new Intent(Intent.ACTION_MAIN).setClassName(SAVER, SAVER + ".SettingsActivity").putExtra("pickCity", true);
@@ -173,7 +173,7 @@ public class RamadanActivity extends MiniPage {
         String city = zone == null ? "" : S.tv(zone[0]);
         s.top(IftarText.date(now ? day.day : SAMPLE_DAY, day.month > IftarPlan.RAMADAN ? day.year + 1 : day.year, Digits.latin()), air == null ? city : city + S.sep() + air[0]);
         s.show(phase, IftarText.label(phase), IftarText.line(phase, day.fajrClock, day.maghribClock, cfg.clock24(), Digits.latin()),
-                IftarText.boxes(phase, day.fajrClock, day.maghribClock, day.ishaClock, taraweeh, now ? day.day : SAMPLE_DAY, now && IftarPlan.lastEvening(day.tomorrowsMonth), KhatmaCall.next(cfg.fragment), cfg.clock24(), Digits.latin()));
+                IftarText.boxes(phase, phase == IftarPlan.SUHOOR ? day.fajrClock : day.nextFajrClock, day.maghribClock, day.ishaClock, taraweeh, now ? day.day : SAMPLE_DAY, now && IftarPlan.lastEvening(day.tomorrowsMonth), KhatmaCall.next(cfg.fragment), cfg.clock24(), Digits.latin()));
     }
 
     private void draw() {
@@ -181,7 +181,7 @@ public class RamadanActivity extends MiniPage {
         dress(shot, only ? IftarPlan.SUHOOR : IftarPlan.IFTAR);
         shot.left((only ? suhoor : lead == 0 ? IftarPlan.LEADS[3] : lead) * 60 - 1);
         shot.view.setAlpha(lead == 0 && suhoor == 0 ? 0.35f : 1f);
-        note.setText(cannon && !sounds ? S.t("المدفع يطلع مع أذان المغرب بس، والأذان عندك بدون صوت") : lead == 0 && suhoor == 0 ? S.t("ما يطلع شي على شاشتك قبل المغرب")
+        note.setText(cannon && !sounds ? S.t("ما راح تسمع المدفع، لأن أذان المغرب عندك بدون صوت") : lead == 0 && suhoor == 0 ? S.t("ما يطلع شي على شاشتك قبل المغرب")
                 : S.t("يطلع وحده على شاشتك وشاشة التوقف، وفوق تطبيق ثاني ما يطلع"));
     }
 

@@ -44,8 +44,12 @@ final class PrayerTimes {
         final int index;
         final long at;
         final String clock;
-        Next(int index, long at, String clock) { this.index = index; this.at = at; this.clock = clock; }
+        /** R-993: a Friday's Dhuhr, which the home calls «الجمعة» */
+        final boolean friday;
+        Next(int index, long at, String clock, boolean friday) { this.index = index; this.at = at; this.clock = clock; this.friday = friday; }
         String name() { return NAMES[index]; }
+        /** the name a person reads: «الجمعة» on a Friday, as on the home (name() is the key the computer reads) */
+        String shown() { return friday ? sa.urtv.home.S.n("الجمعة") : name(); }
     }
 
     // ---------------------------------------------------------------- the times
@@ -108,10 +112,24 @@ final class PrayerTimes {
         return t;
     }
 
-    private static PrayerTimes todayCopy;
-    private static String todayKey;
+    /** tomorrow's, the same way: the evening's «الفجر» and «الإمساك» are the coming ones */
+    static synchronized PrayerTimes tomorrow(Context c, Place place) {
+        Calendar day = Calendar.getInstance(ZoneFix.zone(place.tz), Locale.US);
+        day.add(Calendar.DAY_OF_MONTH, 1);
+        String key = key(day, place), copyKey = key + "|" + PrayerAdjust.text(place.adj);
+        if (tomorrowCopy != null && copyKey.equals(tomorrowKey)) return tomorrowCopy;
+        PrayerTimes t = of(day, place);
+        String saved = prefs(c).getString(key, null);
+        if (saved != null) t.apply(saved);
+        tomorrowCopy = t;
+        tomorrowKey = copyKey;
+        return t;
+    }
 
-    private static synchronized void forgetToday() { todayCopy = null; todayKey = null; }
+    private static PrayerTimes todayCopy, tomorrowCopy;
+    private static String todayKey, tomorrowKey;
+
+    private static synchronized void forgetToday() { todayCopy = tomorrowCopy = null; todayKey = tomorrowKey = null; }
 
     /** every prayer moment of yesterday, today and tomorrow (the saved Aladhan times applied, as next() reads them): what an adhan alarm must be near to sound (AdhanLate) */
     static long[] aroundToday(Context c) {
@@ -155,7 +173,7 @@ final class PrayerTimes {
                 if (saved != null) t.apply(saved);
             }
             int i = PrayerMath.firstAfter(t.at, PRAYERS, now + aheadMs);
-            if (i >= 0) return new Next(i, t.at[i], t.clock[i]);
+            if (i >= 0) return new Next(i, t.at[i], t.clock[i], i == DHUHR && day.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY);
             day.add(Calendar.DAY_OF_MONTH, 1);
         }
         return null;
@@ -236,7 +254,7 @@ final class PrayerTimes {
         try {
             String url = "https://api.aladhan.com/v1/timings/" + PrayerMath.aladhanDate(day.getTimeInMillis(), place.tz)
                     + "?latitude=" + place.lat + "&longitude=" + place.lng
-                    + "&latitudeAdjustmentMethod=3&method=" + place.method + "&timezonestring=" + URLEncoder.encode(place.tz, "UTF-8");
+                    + "&latitudeAdjustmentMethod=3&method=" + PrayerMath.base(place.method) + (PrayerMath.hanafi(place.method) ? "&school=1" : "") + "&timezonestring=" + URLEncoder.encode(place.tz, "UTF-8");
             HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
             sa.urtv.home.NetLog.count(String.valueOf(con.getURL()));   // G3: the request log (NetLog)
             con.setConnectTimeout(6000);

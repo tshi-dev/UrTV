@@ -20,7 +20,7 @@ public class AdhanVolumeActivity extends RowScreen {
     @Override Page first() {
         return new Page() {
             @Override public String title() { return S.t("مستوى صوت الأذان"); }
-            @Override public String tagline() { return S.t("من أعلى صوت التلفزيون، ويعود صوت التلفزيون كما كان بعد الأذان"); }
+            @Override public String tagline() { return S.t("من أعلى صوت التلفزيون، وبعد الأذان يرجع صوت التلفزيون مثل ما كان"); }
             @Override public void rows(List<Row> out) {
                 out.add(Row.of(S.t("لكل الصلوات"), MainActivity.volumeText(prefs.adhanVolumeLevel()), () -> choose(-1)).onStep(d -> {
                     prefs.setAdhanVolumeLevel(AdhanLevel.step(prefs.adhanVolumeLevel(), d));
@@ -43,7 +43,10 @@ public class AdhanVolumeActivity extends RowScreen {
     /** a prayer's line: «مثل العام (٣٠٪)» or its own */
     private String word(int prayer) {
         String c = prefs.prayerVolume(prayer);
-        if (c.isEmpty()) return S.t("مثل العام (%s)", MainActivity.volumeText(prefs.adhanVolumeLevel()));
+        if (c.isEmpty()) {
+            int all = prefs.adhanVolumeLevel();
+            return all == AdhanLevel.TV ? S.t("مثل العام (%s)", MainActivity.volumeText(all)) : S.t("مثل العام (%s)", MainActivity.percent(all)) + "  " + LevelBar.mark(all);   // the bar after the bracket, not in it
+        }
         return MainActivity.volumeText(prefs.volumeFor(prayer));
     }
 

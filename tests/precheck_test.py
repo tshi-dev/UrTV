@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""optimize/precheck.sh + precheck.py: is it an Android TV, and is the WebView 80 or newer. Canned answers of the TV (a fake
+"""optimize/precheck.sh + precheck.py: is it an Android TV, and is the WebView 58 or newer. Canned answers of the TV (a fake
 tv.py); what only a real TV can confirm is what `pm list features` and `dumpsys webviewupdate` print on each make.
 
     python3 tests/precheck_test.py
@@ -36,27 +36,29 @@ rc, out = run_py("check", batch("", "LG"))
 check("no features at all (the TV did not answer): stops, but says so (exit 5), not «this is a phone»", rc == 5 and "did not say what it is" in out and "Tizen" not in out and "nothing was changed" in out, out)
 rc, out = run_py("check", batch(TV_FEATS + "feature:amazon.hardware.fire_tv\n", "Amazon", UPD.format("com.amazon.webview.chromium", "92.0.4515.1")))
 check("Fire TV: goes on, says it may work partly and the home switch may be refused", rc == 0 and "Fire TV" in out and "may work partly" in out and "refused" in out, out)
+rc, out = run_py("check", batch(TV_FEATS, webviewupdate=UPD.format("com.google.android.webview", "53.0.2785.124")))
+check("WebView 53: goes on, a !! line, the Arabic words, the Play Store page",
+      rc == 0 and "!! WebView: system WebView is 53" in out and "Android System WebView" in out and "تحديث" in out and "webview-store" in out, out)
+rc, out = run_py("check", batch(TV_FEATS, webviews=[("com.android.webview", "57.0.2987.132")]))
+check("WebView 57 read from the package list (no webviewupdate): too old", "!! WebView" in out and "57" in out, out)
+rc, out = run_py("check", batch(TV_FEATS, webviews=[("com.android.webview", "58.0.3029.125")]))
+check("R-1002: WebView 58 exactly (the first Android 8): new enough", rc == 0 and "!!" not in out and "58" in out, out)
 rc, out = run_py("check", batch(TV_FEATS, webviewupdate=UPD.format("com.google.android.webview", "66.0.3359.158")))
-check("WebView 66 (the report): goes on, a !! line, the Arabic words, the Play Store page",
-      rc == 0 and "!! WebView: system WebView is 66" in out and "Android System WebView" in out and "تحديث" in out and "webview-store" in out, out)
-rc, out = run_py("check", batch(TV_FEATS, webviews=[("com.android.webview", "79.0.3945.116")]))
-check("WebView 79 read from the package list (no webviewupdate): too old", "!! WebView" in out and "79" in out, out)
-rc, out = run_py("check", batch(TV_FEATS, webviews=[("com.android.webview", "80.0.3987.162")]))
-check("WebView 80 exactly: new enough", rc == 0 and "!!" not in out and "80" in out, out)
-rc, out = run_py("check", batch(TV_FEATS, webviews=[("com.tcl.android.webview", "88.0.4324.93"), ("com.android.webview", "66.0.1")]))
-check("two WebViews, no webviewupdate: the system one (com.android.webview) counts before the maker's", "66" in out, out)
+check("R-1002: WebView 66 (Android 9): new enough, the page draws whole there", rc == 0 and "!!" not in out and "66" in out, out)
+rc, out = run_py("check", batch(TV_FEATS, webviews=[("com.tcl.android.webview", "88.0.4324.93"), ("com.android.webview", "53.0.1")]))
+check("two WebViews, no webviewupdate: the system one (com.android.webview) counts before the maker's", "53" in out, out)
 rc, out = run_py("check", batch(TV_FEATS, webviews=[("com.tcl.android.webview", "88.0.4324.93")]))
 check("the TV's own WebView alone: its version counts", rc == 0 and "88" in out and "!!" not in out, out)
 rc, out = run_py("check", batch(TV_FEATS))
 check("no WebView version readable: goes on, says it could not read it", rc == 0 and "does not say" in out and "!!" not in out, out)
 rc, out = run_py("report", batch(TV_FEATS, webviewupdate=UPD.format("com.google.android.webview", "120.0.6099.144")))
 check("report lines", out.splitlines() == ["Device: Android TV / Google TV", "WebView: 120 (com.google.android.webview)"], out)
-rc, out = run_py("report", batch(TV_FEATS, webviewupdate=UPD.format("com.google.android.webview", "66.0.1")))
-check("report line for an old WebView starts with !!", out.splitlines()[1].startswith("!! WebView: system WebView is 66"), out)
+rc, out = run_py("report", batch(TV_FEATS, webviewupdate=UPD.format("com.google.android.webview", "53.0.1")))
+check("report line for an old WebView starts with !!", out.splitlines()[1].startswith("!! WebView: system WebView is 53"), out)
 rc, out = run_py("report", batch(PHONE))
 check("report line for a non-TV", out.splitlines()[0].startswith("Device: !!"), out)
 
-rc, out = run_py("held", batch(TV_FEATS, webviewupdate=UPD.format("com.google.android.webview", "66.0.1")))
+rc, out = run_py("held", batch(TV_FEATS, webviewupdate=UPD.format("com.google.android.webview", "53.0.1")))
 check("held: an old WebView exits 4, silently", rc == 4 and out == "", f"{rc} {out}")
 rc, out = run_py("held", batch(TV_FEATS, webviewupdate=UPD.format("com.google.android.webview", "120.0.1")))
 check("held: a new WebView exits 0", rc == 0 and out == "", f"{rc} {out}")

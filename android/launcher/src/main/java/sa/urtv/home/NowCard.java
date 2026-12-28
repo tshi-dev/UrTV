@@ -46,7 +46,6 @@ final class NowCard extends LinearLayout {
         setPadding(Math.round(12 * d), 0, Math.round(14 * d), 0);
         bg.setCornerRadius(HEIGHT / 2f * d);
         bg.setColor(0x66000000);
-        bg.setStroke(Math.round(d), 0x66D4AF6A);
         setBackground(bg);
 
         play = playIcon.mutate();

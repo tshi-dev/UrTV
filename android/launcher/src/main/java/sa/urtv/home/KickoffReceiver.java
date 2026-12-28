@@ -46,14 +46,14 @@ public class KickoffReceiver extends BroadcastReceiver {
         }, "kickoff").start();
     }
 
-    /** the settings: {on, whistle, over}; the screensaver app missing or older: on, the whistle, not over other apps */
+    /** the settings: {on, whistle, over}; the screensaver app missing or older: off until a yes (R-932), the whistle, not over other apps */
     static boolean[] settings(Context c) {
-        boolean[] s = {true, true, false};
+        boolean[] s = {false, true, false};
         try (Cursor cur = c.getContentResolver().query(CONFIG, null, null, null, null)) {
             int i = cur == null ? -1 : cur.getColumnIndex("kickoff");
             if (i >= 0 && cur.moveToFirst() && cur.getString(i) != null) {
                 String[] v = cur.getString(i).split("\\|", -1);
-                s[0] = !"0".equals(v[0]);
+                s[0] = "1".equals(v[0]);
                 s[1] = v.length < 2 || !"none".equals(v[1]);
                 s[2] = v.length > 2 && "1".equals(v[2]);
             }
