@@ -1238,6 +1238,9 @@ public class SettingsActivity extends Activity {
         // 4.4 beta 4 (the findability review: deleting a photo took ~41 presses, adding one was never said): «صوري والخلفيات» opens with them
         row("أضف صوري من الجوال", "من صفحة الجوال ادخل صوري، وأضف أو احذف", R.drawable.ic_phone,
             new Runnable() { public void run() { openPhoneControl("أضف صوري من الجوال"); } });
+        // 4.4: only a way to its page on the phone; the photos show when the phone starts it, and none is kept
+        row("اعرض صورك على التلفزيون", "من جوالك، وتطلع على الشاشة بدون ما تنحفظ", R.drawable.ic_phone,
+            new Runnable() { public void run() { openPhoneControl("اعرض صورك على التلفزيون"); } });
         row("احذف صورة", Own.count(this) == 0 ? null : "اختر من صورك", R.drawable.ic_eye,
             new Runnable() { public void run() { if (Own.count(SettingsActivity.this) == 0) toast("ما فيه صور بعد: أضفها من الجوال"); else pickOwnToDelete(); } });
         row("صوري (" + arabicNum(Own.count(this)) + "/" + arabicNum(Own.max(this)) + ")", ownLabel(), R.drawable.ic_eye,

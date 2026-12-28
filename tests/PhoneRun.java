@@ -1,6 +1,7 @@
 package sa.urtv.home.phone;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.InetAddress;
@@ -108,6 +109,23 @@ public final class PhoneRun {
         /** 4.5 «ختمة البيت»: the real rule on a shelf in memory (tests/KhatmaTv.java) */
         final sa.urtv.home.KhatmaTv khatma = new sa.urtv.home.KhatmaTv();
         @Override public Map<String, Object> khatma(Map<String, Object> v) { return khatma.answer(v); }
+        /** 4.4 «اعرضها على التلفزيون»: what holds the photos is the real one; the doors are this test's (ShowRule.closed is run in tests/ShowRuleRun.java) */
+        final PhotoShow tv = new PhotoShow();
+        final File cache = new File(System.getProperty("java.io.tmpdir"));
+        boolean may;
+        String taken;
+        byte[] album;
+        @Override public Result photoAdd(byte[] jpeg, String day) { calls.add("photo_add:" + day); taken = day; album = jpeg; return next; }
+        @Override public Result showPhoto(String phone, boolean guest, int n, int total, String name, String day, byte[] jpeg) {
+            calls.add("show:" + guest + ":" + n + "/" + total + ":" + name + ":" + day);
+            String r = tv.put(cache, phone, guest, n, total, name, day, jpeg, 0);
+            return r.startsWith("show_") ? Result.fail(r) : Result.ok(r);
+        }
+        @Override public Map<String, Object> show(String phone, boolean guest) { Map<String, Object> m = new LinkedHashMap<>(); m.put("on", tv.mine(phone)); m.put("keep", !guest); return m; }
+        @Override public Result showOp(String phone, boolean guest, String op, int n) { calls.add("show_op:" + guest + ":" + op + ":" + n); if (op.equals("end")) tv.end(); return Result.ok("done"); }
+        @Override public byte[] showBack(String phone, int n) { return tv.mine(phone) ? tv.read(n) : null; }
+        @Override public void showGone(String phone) { calls.add("show_gone:" + (phone == null ? "all" : "one")); if (phone == null || tv.mine(phone)) tv.end(); }
+        @Override public boolean guestsMay() { return may; }
         /** the TV's «محفظتي» window (Portfolio.editing): the tab open on the TV, or «أسهل من الجوال» */
         boolean editing;
         @Override public Map<String, Object> portfolio() {
@@ -176,8 +194,12 @@ public final class PhoneRun {
         if (source != null) s.bind(new java.net.InetSocketAddress(InetAddress.getByName(source), 0));
         s.connect(new java.net.InetSocketAddress(InetAddress.getByAddress(LOOP), port));
         s.setSoTimeout(6000);
-        s.getOutputStream().write(request);
-        s.getOutputStream().flush();
+        try {
+            s.getOutputStream().write(request);
+            s.getOutputStream().flush();
+        } catch (IOException e) {
+            // it refused a big body from its headers alone and closed; its answer is read below
+        }
         ByteArrayOutputStream all = new ByteArrayOutputStream();
         InputStream in = s.getInputStream();
         byte[] buf = new byte[4096];
@@ -200,7 +222,9 @@ public final class PhoneRun {
     }
 
     /** A request with the headers a browser's page would send; null removes a default. */
-    static Reply send(Env e, String method, String path, String body, String... extra) throws IOException {
+    static Reply send(Env e, String method, String path, String body, String... extra) throws IOException { return bytes(e, method, path, body == null ? new byte[0] : body.getBytes(StandardCharsets.UTF_8), extra); }
+
+    static Reply bytes(Env e, String method, String path, byte[] b, String... extra) throws IOException {
         Map<String, String> h = new LinkedHashMap<>();
         h.put("Host", "127.0.0.1:" + e.port);
         if (method.equals("POST")) {
@@ -210,7 +234,6 @@ public final class PhoneRun {
         for (int i = 0; i + 1 < extra.length; i += 2) {
             if (extra[i + 1] == null) h.remove(extra[i]); else h.put(extra[i], extra[i + 1]);
         }
-        byte[] b = body == null ? new byte[0] : body.getBytes(StandardCharsets.UTF_8);
         StringBuilder q = new StringBuilder(method + " " + path + " HTTP/1.1\r\n");
         for (Map.Entry<String, String> x : h.entrySet()) q.append(x.getKey()).append(": ").append(x.getValue()).append("\r\n");
         if (method.equals("POST")) q.append("Content-Length: ").append(b.length).append("\r\n");
@@ -276,6 +299,7 @@ public final class PhoneRun {
         guests();
         watch();
         khatma();
+        show();
         hardening43();
         System.out.println(failed == 0 ? "ALL PASS" : failed + " FAILED");
         System.exit(failed == 0 ? 0 : 1);
@@ -361,6 +385,95 @@ public final class PhoneRun {
         check("watch: with it, it is done, and the PIN goes no further", authed(e, "POST", "/api/watch", "{\"op\":\"stop\",\"pin\":\"1234\"}", sess).status == 200 && e.actions.calls.equals(Arrays.asList("watch:stop:null:null:null")), e.actions.calls.toString());
         check("watch: its page is a small page of its own, only to look at", send(e, "POST", "/w", "{}").status == 405, "");
         e.ctl.stop("owner");
+    }
+
+    /** 4.4 «اعرضها على التلفزيون»: the photos go up only from a phone that was let in; a guest's phone may do that and nothing else; they leave with their phone */
+    static void show() throws Exception {
+        Env e = started();
+        final byte[] jpeg = new byte[4000];
+        int[] head = {0xFF, 0xD8, 0xFF, 0xC0, 0, 17, 8, 4, 56, 7, 128, 3};
+        for (int i = 0; i < head.length; i++) jpeg[i] = (byte) head[i];
+        String[] none = {"Content-Type", "image/jpeg", "X-UrTV-Offset", "0", "X-UrTV-Total", "3"};
+        check("R-858: a photo from a phone nobody let in is not shown", bytes(e, "POST", "/api/show", jpeg, none).status == 401 && send(e, "GET", "/api/show", null).status == 401 && send(e, "POST", "/api/show_op", "{\"op\":\"next\"}").status == 401
+            && send(e, "GET", "/api/show_photo/0", null).status == 401 && e.actions.calls.isEmpty(), e.actions.calls + "");
+        String s = pair(e);
+        String[] h = {"Content-Type", "image/jpeg", "Cookie", "urtv=" + s, "X-UrTV-Session", s, "X-UrTV-Offset", "0", "X-UrTV-Total", "3", "X-UrTV-Name", "%D9%86%D9%88%D8%B1%D8%A9%0A", "X-UrTV-Taken", "2024-02-29"};
+        Reply r = bytes(e, "POST", "/api/show", jpeg, h);
+        check("a phone the owner let in shows one: its number, whose it is and the day it was taken come with it", r.status == 200 && e.actions.calls.contains("show:false:0/3:نورة:2024-02-29"), r.status + " " + e.actions.calls);
+        check("the photo goes back to its own phone only, never kept by the browser", bytes(e, "GET", "/api/show_photo/0", new byte[0], "Cookie", "urtv=" + s, "X-UrTV-Session", s).status == 200
+            && authed(e, "GET", "/api/show_photo/0", null, s).header("Cache-Control").contains("no-store") && authed(e, "GET", "/api/show_photo/1", null, s).status == 404 && authed(e, "GET", "/api/show_photo/..%2F..%2Fx", null, s).status == 404
+            && authed(e, "GET", "/api/show_photo/9999999999", null, s).status == 404, "");
+        boolean bad = true;
+        for (String[] x : new String[][] {{"-1", "3"}, {"3", null}, {"x", "3"}, {"0", "0"}, {"0", "51"}, {"50", "51"}, {"99999999999", "3"}, {null, "3"}}) {
+            String[] g = h.clone(); g[7] = x[0]; g[9] = x[1];
+            bad &= bytes(e, "POST", "/api/show", jpeg, g).status == 400;
+        }
+        check("a number that is none is refused before anything is read", bad, "");
+        String[] j = h.clone(); j[1] = "application/json";
+        String[] o = Arrays.copyOf(h, h.length + 2); o[h.length] = "Origin"; o[h.length + 1] = "http://evil.example";
+        check("only a JPEG, only from the TV's own page, at most 1 MB", bytes(e, "POST", "/api/show", "{}".getBytes(StandardCharsets.UTF_8), j).status == 415 && bytes(e, "POST", "/api/show", jpeg, o).status == 403 && bytes(e, "POST", "/api/show", new byte[1_000_001], h).status == 413, "");
+        String[] w = h.clone(); w[13] = "2024-02-30";
+        w[11] = "..%2F..%2Fetc%2Fpasswd";
+        bytes(e, "POST", "/api/show", jpeg, w);
+        check("a day that never was is none; a name is only words for the screen, never a place", e.actions.calls.contains("show:false:0/3:../../etc/passwd:") && !new File(e.actions.cache, "passwd").exists(), e.actions.calls + "");
+        e.actions.calls.clear();
+        check("its presses, and no other", authed(e, "POST", "/api/show_op", "{\"op\":\"next\"}", s).status == 200 && authed(e, "POST", "/api/show_op", "{\"op\":\"go\",\"n\":2}", s).status == 200 && authed(e, "POST", "/api/show_op", "{\"op\":\"keep\",\"n\":0}", s).status == 200
+            && e.actions.calls.equals(Arrays.asList("show_op:false:next:-1", "show_op:false:go:2", "show_op:false:keep:0")) && !ok("show", "{\"op\":\"go\"}") && !ok("show", "{\"op\":\"next\",\"n\":1}") && !ok("show", "{\"op\":\"go\",\"n\":50}") && !ok("show", "{\"op\":\"go\",\"n\":-1}")
+            && !ok("show", "{\"op\":\"delete\",\"n\":1}") && !ok("show", "{\"n\":1}") && !ok("show", "{\"op\":\"end\",\"file\":\"x\"}") && ok("show", "{\"op\":\"end\"}") && ok("show", "{\"op\":\"play\"}") && ok("show", "{\"op\":\"pause\"}") && !ok("show", "{\"op\":\"play\",\"n\":1}"), e.actions.calls + "");
+        check("the album takes the day with the photo, as «صوري» sends it", bytes(e, "POST", "/api/photo", jpeg, "Content-Type", "image/jpeg", "Cookie", "urtv=" + s, "X-UrTV-Session", s, "X-UrTV-Taken", "2024-02-29").status == 200 && "2024-02-29".equals(e.actions.taken)
+            && bytes(e, "POST", "/api/photo", jpeg, "Content-Type", "image/jpeg", "Cookie", "urtv=" + s, "X-UrTV-Session", s).status == 200 && "".equals(e.actions.taken), e.actions.taken);
+        // another phone, a guest's
+        e.actions.may = true;
+        source = "127.0.0." + 9;
+        Pairing.Offer of = e.ctl.offer();
+        String id = (String) send(e, "POST", "/api/pair", "{\"token\":\"" + of.token + "\"}").json().get("id");
+        e.ctl.approve(true);
+        String g = sessionOf(send(e, "POST", "/api/pair/status", "{\"id\":\"" + id + "\"}"));
+        List<String> open = new ArrayList<>();
+        for (String p : PhoneApi.sessionPaths()) for (String m : new String[] {"GET", "POST"}) {
+            String kind = p.equals(PhoneServer.AUDIO_PATH) || p.equals(PhoneServer.RESTORE_PATH) ? "application/octet-stream" : "application/json";
+            if (!p.equals("/api/logout") && send(e, m, p, m.equals("GET") ? null : "{}", "Cookie", "urtv=" + g, "X-UrTV-Session", g, "Content-Type", kind).status != 401) open.add(m + " " + p);
+        }
+        open.removeAll(Arrays.asList("GET /api/show", "POST /api/show", "GET /api/show_op", "POST /api/show_op", "GET /api/show_photo/0", "POST /api/show_photo/0"));
+        String[] gh = {"Content-Type", "image/jpeg", "Cookie", "urtv=" + g, "X-UrTV-Session", g, "X-UrTV-Offset", "0", "X-UrTV-Total", "1"};
+        check("R-861: a guest's phone may show its photos, and to everything else it is a phone nobody let in: no settings, no keys, no album, no photos of the family", open.isEmpty(), open + "");
+        check("... with a raw body too", bytes(e, "POST", "/api/photo", jpeg, gh).status == 401 && bytes(e, "POST", "/api/photo-mask", jpeg, "Content-Type", "image/png", "Cookie", "urtv=" + g, "X-UrTV-Session", g).status == 401, "");
+        check("... and while the family's phone shows, the guest's is told so and gets none of its photos", "show_busy".equals(bytes(e, "POST", "/api/show", jpeg, gh).json().get("error")) && authed(e, "GET", "/api/show_photo/0", null, g).status == 404
+            && Boolean.FALSE.equals(authed(e, "GET", "/api/show", null, g).json().get("on")) && Boolean.FALSE.equals(authed(e, "GET", "/api/show", null, g).json().get("keep")), "");
+        boolean told = false;
+        for (Sessions.Info i : e.ctl.phones()) told |= i.guest;
+        e.actions.may = false;
+        e.ctl.tick();
+        check("R-861: the guests left, or the family turned it off: their phones are out at once, the family's stay", told && authed(e, "GET", "/api/show", null, g).status == 401 && e.ctl.phones().size() == 1 && !e.ctl.phones().get(0).guest, e.ctl.phones().size() + "");
+        source = null;
+        // the phone goes
+        bytes(e, "POST", "/api/show", jpeg, h);
+        boolean on = e.actions.tv.on();
+        authed(e, "POST", "/api/logout", "{}", s);
+        check("R-859: a phone that leaves takes its photos off the TV", on && !e.actions.tv.on() && e.actions.calls.contains("show_gone:one"), e.actions.calls + "");
+        e.ctl.stop("owner");
+
+        e = started();
+        s = pair(e);
+        h[3] = "urtv=" + s; h[5] = s;
+        bytes(e, "POST", "/api/show", jpeg, h);
+        on = e.actions.tv.on();
+        e.ctl.revoke(e.ctl.phones().get(0).id);
+        check("R-859: the owner cancels that phone on the TV: its photos go", on && !e.actions.tv.on(), "");
+        e = started();
+        s = pair(e);
+        h[3] = "urtv=" + s; h[5] = s;
+        bytes(e, "POST", "/api/show", jpeg, h);
+        e.ctl.stop("owner");
+        check("R-859: the owner turns phone control off: every phone's photos go", !e.actions.tv.on() && e.actions.calls.contains("show_gone:all"), "");
+        e = started();
+        s = pair(e);
+        h[3] = "urtv=" + s; h[5] = s;
+        bytes(e, "POST", "/api/show", jpeg, h);
+        e.now[0] += Sessions.IDLE_MS;
+        e.ctl.tick();
+        check("a phone that was only quiet while the remote goes on: its photos stay until the page's own ten minutes", !e.ctl.isOn() && e.actions.tv.on(), e.ctl.lastStop());
+        e.actions.tv.end();
     }
 
     /** 4.5 «ختمة البيت»: the family's phones on one khatma: the first press on a part keeps it, the second is told whose it is and gets the fresh list; what is no press does nothing */

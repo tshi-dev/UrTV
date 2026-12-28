@@ -39,6 +39,7 @@ public final class PhoneControl {
         default String watchHtml() { return null; }   // 4.5 «وقت المشاهدة»
         default String khatmaHtml() { return null; }   // 4.5 «ختمة البيت»
         default String backupHtml() { return null; }   // 4.4 «نسخة احتياطية»
+        default String showHtml() { return null; }   // 4.4 «اعرضها على التلفزيون»
     }
 
     public enum Start { OK, NO_NETWORK, FAILED, ALREADY_ON }
@@ -163,6 +164,15 @@ public final class PhoneControl {
         }
     }
 
+    /** 4.4: that phone's photos leave the TV with its session ({@code ip} null: every phone's), outside the lock; whatever it does, the control's own work goes on */
+    private void gone(String ip) {
+        try {
+            actions.showGone(ip);
+        } catch (RuntimeException e) {
+            System.err.println("UrTVPhone: the show's end failed: " + e);
+        }
+    }
+
     /** 4.3 S2: the server is torn down FIRST, then the callback (inside try/catch): the LAN server never stays up because a callback threw. */
     public void stop(String reason) {
         synchronized (this) {
@@ -179,6 +189,7 @@ public final class PhoneControl {
             pinFails.clear();
             lastStop = reason;
         }
+        if (!reason.equals("ended")) gone(null);   // "ended": nobody stopped it, the last phone was only quiet for half an hour; the remote may still be going through its photos
         sessionEnded();
         changed();
     }
@@ -209,6 +220,7 @@ public final class PhoneControl {
         synchronized (this) {
             if (server == null) return;
             long now = clock.now();
+            if (!actions.guestsMay()) sessions.dropGuests();   // 4.4: their screen is gone, and the way in with it
             int live = sessions.count(now);
             if (live != lastLive) { lastLive = live; redraw = true; }
             if (live > 0) hadSession = true;
@@ -251,14 +263,19 @@ public final class PhoneControl {
         return pending;
     }
 
-    public synchronized void approve() {
-        if (pending != null && pending.state == Pending.WAITING) { pending.state = Pending.APPROVED; pending.answeredAt = clock.now(); }
+    public void approve() { approve(false); }
+
+    /** @param guest  4.4: the yes came from the guests' screen: that phone may show its photos and do nothing else */
+    public synchronized void approve(boolean guest) {
+        if (pending != null && pending.state == Pending.WAITING) { pending.state = Pending.APPROVED; pending.guest = guest; pending.answeredAt = clock.now(); }
         changed();
     }
 
     /** The answer to one request only: another phone that took its place while the PIN was typed is not allowed by it. */
-    public synchronized void approve(String id) {
-        if (pending != null && pending.id.equals(id) && !pending.expired(clock.now())) approve();
+    public void approve(String id) { approve(id, false); }
+
+    public synchronized void approve(String id, boolean guest) {
+        if (pending != null && pending.id.equals(id) && !pending.expired(clock.now())) approve(guest);
         else changed();
     }
 
@@ -272,10 +289,13 @@ public final class PhoneControl {
     }
 
     public void revoke(String id) {
+        String phone;
         synchronized (this) {
             if (sessions == null) return;
+            phone = sessions.ipOf(id);
             sessions.revoke(id);
         }
+        if (phone != null) gone(phone);
         sessionEnded();
         tick();
     }
@@ -288,6 +308,7 @@ public final class PhoneControl {
         public final String id, ip;
         final long createdAt;
         int state = WAITING;
+        boolean guest;
         /** 4.3 S11: when the TV answered; an answer the phone never comes to read goes after PENDING_MS (it no longer blocks a new phone) */
         long answeredAt = -1;
         Pending(String id, String ip, long createdAt) { this.id = id; this.ip = ip; this.createdAt = createdAt; }
@@ -325,10 +346,10 @@ public final class PhoneControl {
         long now = clock.now();
         if (pending.expired(now)) { pending = null; changed(); return new String[] {"gone", null}; }   // 4.3 S11: an old approval issues no session
         if (pending.state == Pending.WAITING) return new String[] {"waiting", null};
-        boolean approved = pending.state == Pending.APPROVED;
+        boolean approved = pending.state == Pending.APPROVED, guest = pending.guest;
         pending = null;   // an answer is read once
         if (!approved) { changed(); return new String[] {"denied", null}; }
-        String secret = sessions.issue(clientIp, now);
+        String secret = sessions.issue(clientIp, now, guest);
         if (secret == null) return new String[] {"full", null};
         hadSession = true;
         changed();
@@ -338,6 +359,9 @@ public final class PhoneControl {
     synchronized boolean sessionOk(String secret, String clientIp) {
         return sessions != null && sessions.checkFrom(secret, clientIp, clock.now());
     }
+
+    /** 4.4: a guest's phone: let in from their screen, for its own photos only */
+    synchronized boolean guest(String secret) { return sessions == null || sessions.guest(secret, clock.now()); }
 
     synchronized long secondsLeft(String secret) {
         if (sessions == null) return 0;
@@ -351,11 +375,13 @@ public final class PhoneControl {
 
     /** Ends the session this secret belongs to (the phone's own «خروج»). */
     void logout(String secret) {
+        String phone = null;
         synchronized (this) {
             if (sessions == null) return;
             String id = sessions.idOf(secret, clock.now());
-            if (id != null) sessions.revoke(id);
+            if (id != null) { phone = sessions.ipOf(id); sessions.revoke(id); }
         }
+        if (phone != null) gone(phone);
         sessionEnded();
         tick();
     }
@@ -363,6 +389,7 @@ public final class PhoneControl {
     /** A wrong PIN from this session; at the fifth the session ends. Returns true when it ended. */
     boolean pinFailed(String secret) {
         boolean ended = false;
+        String phone = null;
         synchronized (this) {
             if (sessions == null) return false;
             String id = sessions.idOf(secret, clock.now());
@@ -371,9 +398,10 @@ public final class PhoneControl {
             for (String[] r : pinFails) if (r[0].equals(id)) row = r;
             if (row == null) { row = new String[] {id, "0"}; pinFails.add(row); }
             row[1] = String.valueOf(Integer.parseInt(row[1]) + 1);
-            if (Integer.parseInt(row[1]) >= 5) { sessions.revoke(id); ended = true; }
+            if (Integer.parseInt(row[1]) >= 5) { phone = sessions.ipOf(id); sessions.revoke(id); ended = true; }
         }
         if (ended) {
+            if (phone != null) gone(phone);
             sessionEnded();
             tick();
         }

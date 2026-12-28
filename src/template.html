@@ -5096,9 +5096,9 @@ function yearFacts(){
 }
 
 // ---- «السنة»: a dot for every day of this Gregorian year
-// ---- «ألبوم الصور» (C17): the owner's own photos («صوري») as a small rotating album, fitted (never cropped), with the day each was added when that is on
+// ---- «ألبوم الصور» (C17): the owner's own photos («صوري») as a small rotating album, fitted (never cropped), with the day each was taken when that is on and known
 const ALBUM_HINT = 'أضف صورك من صفحة الجوال ← صوري';
-let ALBUM_DATES = null, ALBUM_READY = null;   // the day each photo was added (YYYY-MM-DD), from the app (dates.json)
+let ALBUM_DATES = null, ALBUM_READY = null;   // the day each photo was taken (YYYY-MM-DD, '' when nobody knew), from the app (dates.json)
 const FMT_ALBUM = gregFmt({timeZone:'UTC', day:'numeric', month:'long', year:'numeric'});   // a calendar day, not a moment: no zone may move it
 function albumCard(card){
   if(!CONFIG.own) return `<li class="alb none">${ALBUM_HINT}</li>`;

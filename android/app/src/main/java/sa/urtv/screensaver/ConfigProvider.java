@@ -86,7 +86,7 @@ public class ConfigProvider extends ContentProvider {
         }
         if (isOwn(uri)) {
             MatrixCursor o = new MatrixCursor(new String[] {"n", "mode", "rev", "dates", "home", "dark"});
-            StringBuilder dates = new StringBuilder();   // «ألبوم صوري»: the day each photo was added, comma separated, in the list's order; read (a stat of each file) only when the query asks for it
+            StringBuilder dates = new StringBuilder();   // «ألبوم صوري»: the day each photo was taken, comma separated, in the list's order, empty where nobody knew; read (a small file each) only when the query asks for it
             int count = Own.count(getContext());
             if (projection == null || java.util.Arrays.asList(projection).contains("dates")) for (int k = 1; k <= count; k++) dates.append(k > 1 ? "," : "").append(Own.date(getContext(), k));
             o.addRow(new Object[] {count, Own.mode(getContext()), p.ownRev(), dates.toString(), p.homeMineEffective(), p.nightPics() ? OwnDark.list(getContext()) : ""});   // «dark»: 4.4 «صور ليلية», the numbers of the dark ones (each measured once; never on the UI thread); «home»: what the HOME does with «صوري» (its own choice, else the mode above)
@@ -229,7 +229,7 @@ public class ConfigProvider extends ContentProvider {
                     try {
                         if (!dir.isDirectory() && !dir.mkdirs()) throw new java.io.IOException("no folder");
                         try (java.io.OutputStream o = new java.io.FileOutputStream(Own.incoming(c))) { o.write(jpeg); }
-                        why = Own.add(c, Own.incoming(c));
+                        why = Own.add(c, Own.incoming(c), extras.getString("taken", ""));   // 4.4: the day it was taken, the one thing the phone says of it
                     } catch (java.io.IOException e) {
                         Own.incoming(c).delete();
                         why = "no room";
