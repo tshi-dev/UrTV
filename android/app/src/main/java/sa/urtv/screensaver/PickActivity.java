@@ -18,7 +18,7 @@ abstract class PickActivity extends AskActivity {
     /** false: made by code, there is nothing to remember */
     protected boolean kept(String id) { return true; }
 
-    @Override protected void onCreate(Bundle b) { super.onCreate(b); bank = load(); }
+    @Override protected void onCreate(Bundle b) { bank = load(); super.onCreate(b); }   // before the page: it says which kinds and levels there are enough of
     @Override protected boolean ready() { return bank != null; }
     @Override protected int most() { return EmojiGame.MAX_PLAYERS; }
     @Override protected int[] counts() { return EmojiGame.QUESTIONS; }

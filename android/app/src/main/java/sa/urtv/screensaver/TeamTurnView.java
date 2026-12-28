@@ -23,6 +23,8 @@ final class TeamTurnView {
     private final GameActivity a; private final String[] names; private final int[][] men; private final int dark;
     /** the option (or the button) with the focus; `count` options, then the extra button */
     int sel;
+    /** how much further down the line and the options stand, for a game whose own piece needs the room */
+    float low;
 
     /** `men[i]`: the characters of side i (GamePeople.look); `dark`: the ground of a dim side and of an option, 0 for the green games' */
     TeamTurnView(GameActivity a, String[] names, int[][] men, int dark) { this.a = a; this.names = names; this.men = men; this.dark = dark == 0 ? DARK : dark; }
@@ -41,9 +43,9 @@ final class TeamTurnView {
      */
     void ask(TeamTurns t, String head, String[] options, String line, String extra) {
         sides(t); head(head);
-        TextView l = a.centered(line, a.fitLine(line, 44, MID_W), GameLook.WHITE, false); l.setSingleLine(true); a.root.addView(l, a.scene.box(MID_W, 64, MID_X, FOOT + 10));
-        for (int i = 0; i < options.length; i++) option(options[i], sel == i, t.marked == i, t.locked() && t.marked != i, MID_X + (i % 2 == 0 ? 546 : 0), 538 + i / 2 * 156);
-        if (extra != null) a.root.addView(a.pill(extra, a.fitLine(extra, 42, 440), sel == options.length, false), a.scene.box(522, 104, MID_X + 273, 852));
+        TextView l = a.centered(line, a.fitLine(line, 44, MID_W), GameLook.WHITE, false); l.setSingleLine(true); a.root.addView(l, a.scene.box(MID_W, 64, MID_X, FOOT + 10 + low));
+        for (int i = 0; i < options.length; i++) option(options[i], sel == i, t.marked == i, t.locked() && t.marked != i, MID_X + (i % 2 == 0 ? 546 : 0), 538 + low + i / 2 * 156);
+        if (extra != null) a.root.addView(a.pill(extra, a.fitLine(extra, 42, 440), sel == options.length, false), a.scene.box(522, 104, MID_X + 273, 852 + low));
     }
     private void option(String s, boolean focus, boolean on, boolean faint, float x, float y) {
         boolean two = a.measure(s, 38) > 452 && s.indexOf(' ') > 0;   // a long name takes two lines before it gets small

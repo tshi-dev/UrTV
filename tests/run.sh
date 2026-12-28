@@ -571,6 +571,7 @@ python3 tests/safety_net_test.py   # R-713 to R-717: never a blank screen: every
 python3 tests/safe_look_test.py   # 4.4 the safe pages: one packed photo after the first picture, whatever fails leaves the colours, none after a light home fell; the row of 0, 3 and 40 apps; the D-pad
 python3 tests/safe_stock_test.py   # 4.4 (step 100): «افتح الشاشة الأصلية» turns a stock home an earlier setup turned off back on (our key), else says the way by hand; never silent
 python3 tests/api28_compile_test.py   # 4.3.5: the home compiles against Android 9 with every newer API behind a Build.VERSION check; the reports name the WebView
+python3 tests/android5_api_test.py   # R-1260: the app (android/app) asks Android 5 and 6 for nothing they do not have (its minSdk is 21)
 python3 tests/api26_compile_test.py   # 4.3.6: the home against Android 8.0 (its minSdk): every newer API behind a version check for 27 or newer (a Percee OTT box)
 node tests/i18n_page_test.mjs   # dist/tv-en.html in a browser: left to right, no Arabic in its own words on any card
 #

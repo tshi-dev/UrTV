@@ -4485,8 +4485,10 @@ public class SettingsActivity extends Activity {
     }
 
 
+    /** saves the choice (Android 5 has no java.util.function, R-1260) */
+    private interface Chosen { void accept(int at); }
     /** one of a few choices, saved at once, the list drawn again */
-    private void pickOne(String title, String[] labels, int at, java.util.function.IntConsumer save) {
+    private void pickOne(String title, String[] labels, int at, Chosen save) {
         new Dlg(this).setTitle(title)
             .setSingleChoiceItems(labels, at, (d, k) -> { save.accept(k); d.dismiss(); render(); })
             .setNegativeButton("إلغاء", null)

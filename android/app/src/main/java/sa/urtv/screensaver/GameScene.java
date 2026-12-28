@@ -45,8 +45,9 @@ final class GameScene {
     }
 
     /** the place behind everything, drawn once while the screen stays in it; false when there is none (the simple look, or no memory for it): the caller's plain ground shows */
-    boolean place(String... names) {
-        if (!on) return false;
+    boolean place(String... names) { return on && table(names); }
+    /** a place that is the game itself (a table to play on): the simple look keeps it and loses only the people (R-1261) */
+    boolean table(String... names) {
         String key = String.join("+", names);
         if (!key.equals(placeKey)) { place = null; place = art.place(px(1920), px(1080), !rtl, true, names); placeKey = place == null ? "" : key; }
         if (place == null) return false;
@@ -54,8 +55,10 @@ final class GameScene {
         return true;
     }
     /** a woven pattern over a whole box, cells of `cell` design pixels: the page's quiet stars, the band under it */
-    View weave(String name, float cell) {
-        Bitmap b = on ? art.weave(name, px(cell)) : null; if (b == null) return null;
+    View weave(String name, float cell) { return on ? ground(name, cell) : null; }
+    /** the same as the ground a game is played on: the simple look keeps it (R-1262) */
+    View ground(String name, float cell) {
+        Bitmap b = art.weave(name, px(cell)); if (b == null) return null;
         android.graphics.drawable.BitmapDrawable d = new android.graphics.drawable.BitmapDrawable(ctx.getResources(), b);
         d.setTargetDensity(ctx.getResources().getDisplayMetrics()); b.setDensity(ctx.getResources().getDisplayMetrics().densityDpi); d.setTileModeXY(android.graphics.Shader.TileMode.REPEAT, android.graphics.Shader.TileMode.REPEAT);
         View v = new View(ctx); v.setBackground(d); v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); return v;

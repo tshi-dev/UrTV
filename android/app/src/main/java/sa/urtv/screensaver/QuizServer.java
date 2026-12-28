@@ -96,17 +96,18 @@ final class QuizServer {
         return a.isSiteLocalAddress() || a.isLoopbackAddress() || a.isLinkLocalAddress();
     }
 
+    private static int count(java.util.Map<String, Integer> m, String ip) { Integer n = m.get(ip); return n == null ? 0 : n; }
     private synchronized boolean enter(String ip) {
-        int n = open.getOrDefault(ip, 0);
+        int n = count(open, ip);
         if (n >= PER_IP) return false;
         open.put(ip, n + 1);
         return true;
     }
-    private synchronized void leave(String ip) { int n = open.getOrDefault(ip, 1) - 1; if (n <= 0) open.remove(ip); else open.put(ip, n); }
+    private synchronized void leave(String ip) { int n = (open.containsKey(ip) ? open.get(ip) : 1) - 1; if (n <= 0) open.remove(ip); else open.put(ip, n); }
     private synchronized boolean banned(String ip) { Long t = lockedUntil.get(ip); if (t == null) return false; if (System.currentTimeMillis() >= t) { lockedUntil.remove(ip); return false; } return true; }
     /** a request carried a wrong room code: five of them lock that one address for 60 s (a stale page on a phone cannot lock the others out) */
     private synchronized void wrongCode(String ip) {
-        int n = wrong.getOrDefault(ip, 0) + 1;
+        int n = count(wrong, ip) + 1;
         if (n >= IP_WRONG) { lockedUntil.put(ip, System.currentTimeMillis() + IP_LOCK_MS); wrong.remove(ip); } else wrong.put(ip, n);
     }
 

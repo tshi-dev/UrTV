@@ -5,6 +5,7 @@ import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -24,7 +25,7 @@ final class ReciterVoice {
 
     ReciterVoice(Context c) {
         app = c.getApplicationContext(); am = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
-        focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT).setAudioAttributes(HOW).setWillPauseWhenDucked(true).setOnAudioFocusChangeListener(this::changed, h).build();
+        focus = Build.VERSION.SDK_INT < 26 ? null : new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT).setAudioAttributes(HOW).setWillPauseWhenDucked(true).setOnAudioFocusChangeListener(this::changed, h).build();
     }
     /** the verse from its beginning, as soon as it may sound */
     void play(File f) { file = f; broken = false; drop(); gate.want(); ask(); }
@@ -53,8 +54,14 @@ final class ReciterVoice {
     private void answer(boolean live) {
         adhan = live;
         if (!gate.mayAsk()) return;
-        if (!live && (held || am == null || am.requestAudioFocus(focus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED)) { held = true; if (gate.granted()) start(); return; }
+        if (!live && (held || am == null || take())) { held = true; if (gate.granted()) start(); return; }
         h.postDelayed(again, AGAIN_MS);
+    }
+    private final AudioManager.OnAudioFocusChangeListener before8 = this::changed;   // one object, so that giving it back finds it
+    @SuppressWarnings("deprecation")
+    private boolean take() {
+        if (Build.VERSION.SDK_INT >= 26) return am.requestAudioFocus(focus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
+        return am.requestAudioFocus(before8, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
     }
     private void start() {
         drop();
@@ -81,6 +88,6 @@ final class ReciterVoice {
     private void look() { final int n = asked; Thread t = new Thread(() -> { boolean live = NowPlayingBridge.adhanState(app).optBoolean("live", false); h.post(() -> { if (n == asked) adhan = live; }); }, "reciter-adhan"); t.setDaemon(true); t.start(); }
 
     /** silence now (the pause card, another screen); the sound goes back to who had it */
-    void release() { asked++; h.removeCallbacks(again); drop(); gate.idle(); adhan = false; if (am != null) am.abandonAudioFocusRequest(focus); held = false; }
+    void release() { asked++; h.removeCallbacks(again); drop(); gate.idle(); adhan = false; if (am != null) { if (Build.VERSION.SDK_INT >= 26) am.abandonAudioFocusRequest(focus); else am.abandonAudioFocus(before8); } held = false; }
     void close() { release(); closed = true; }
 }

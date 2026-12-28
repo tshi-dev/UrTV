@@ -40,8 +40,30 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
     /** how many questions, and how many seconds each (0: no time) */
     protected abstract int[] counts();
     protected abstract int[] times();
-    /** rows of its own (the level, for kids) */
+    /** rows of its own (for kids) */
     protected void rows(GameChips c) { }
+    /** the choice every question game has in one form, «الفئة» and «المستوى»: the names of the kinds, the first is everything; */
+    protected abstract String[] kinds();
+    /** which levels there are (false: every question is of one level, and the row says so); the chip a new TV starts with */
+    protected boolean levels() { return true; }
+    protected int usual() { return ANY; }
+    /** and how many questions there are of a kind (0: every one) and a level (0 to 2, ANY: every one). A chip with fewer than a round needs is switched off. Made by code: no end of them. */
+    protected int many(int kind, int level) { return Integer.MAX_VALUE; }
+    /** «متنوع», the last chip of QuizPick.LEVELS */
+    static final int ANY = 3;
+    /** what this round is played with: they stay as they are however the round goes on */
+    protected int kind, level = ANY;
+    /** the level as the banks count it: 1 to 3, 0 for any */
+    protected final int levelValue() { return QuizPick.LEVEL_VALUE[level]; }
+    /** the same for the best result: the questions of a kind and a level are not measured against others; everything keeps the key it always had */
+    protected final String sort() { return kind == 0 && level == ANY ? "" : "." + kind + "." + level; }
+    private void offers(GameChips c) {
+        GameTurns.offers(c); int n = counts()[c.picked("count")], need = remoteOn(c) ? QuizTeams.each(n, GameTurns.sides(c)) * GameTurns.sides(c) : n; GameChips.Row k = c.get("kind"), l = c.get("level");
+        for (int i = 1; i < k.opts.length; i++) c.setOff("kind", i, many(i, ANY) < need);
+        if (!levels()) return;
+        int at = c.picked("kind"); if (l.picked != ANY && many(at, l.picked) < need) l.picked = ANY;   // to «متنوع», never to another level
+        for (int i = 0; i < ANY; i++) c.setOff("level", i, many(at, i) < need);
+    }
     /** false: the questions are not on this TV */
     protected boolean ready() { return true; }
     /** `n` more questions for this round, one `ids` each; one that is in it already never comes again. An empty `ids` begins a new round. */
@@ -65,7 +87,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
     protected String variant() { return "0"; }
     protected final Set<String> recent() { return new HashSet<>(GamePrefs.recent(this, id())); }
     /** the answer of a question the phones wrote, under the question */
-    protected void written() { TextView f = card(answer(), 110, GameLook.GOLD, 1000, 156, 1); root.addView(f, at(1000, 156, 460, 484)); scene.pop(f); }
+    protected void written() { TextView f = card(answer(), 130, GameLook.GOLD, 1300, 176, 1); root.addView(f, at(1300, 176, 310, 438)); scene.pop(f); }
     /** what player `p` wrote, over their head once the answer is shown; null: nothing */
     protected String wrote(int p) { return null; }
     /** the line over the answer: `f` was first (-1: nobody) */
@@ -83,7 +105,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
     @Override protected String[] phoneHidden() { return new String[] {"who", "sides"}; }
     @Override protected void onRows(GameChips c) { c.hide("sides", c.picked("who") == 0, S.t("لاعب واحد")); }
     @Override protected String phoneWhy(String key) { return key.equals("who") ? S.t("كل واحد بجواله") : super.phoneWhy(key); }
-    @Override protected void onChips(GameChips c) { GameTurns.offers(c); }
+    @Override protected void onChips(GameChips c) { offers(c); }
     @Override protected GameChips lobbyChips() { return chips; }
     @Override protected Runnable remoteWay() { return () -> { screen = Screen.SETUP; start(); }; }
 
@@ -92,10 +114,12 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
         String[] n = new String[counts().length], t = new String[times().length];
         for (int i = 0; i < n.length; i++) n[i] = num(counts()[i]);
         for (int i = 0; i < t.length; i++) t[i] = times()[i] == 0 ? S.t("بدون وقت") : S.t("%s ثانية", num(times()[i]));
-        chips = new GameChips(); GameTurns.rows(this, chips); rows(chips);
+        chips = new GameChips(); GameTurns.rows(this, chips); String[] l = new String[QuizPick.LEVELS.length]; for (int i = 0; i < l.length; i++) l[i] = S.tv(QuizPick.LEVELS[i]);
+        chips.add("kind", S.t("الفئة"), kinds(), 0).add("level", S.t("المستوى"), l, usual()); if (!levels()) chips.hide("level", true, S.t("مستوى واحد"));
+        rows(chips);
         chips.add("count", S.t("الأسئلة"), n, 0).add("time", S.t("الوقت"), t, 1);
         modeChip(chips, 1); if (!quiet()) soundChip(chips); else sound = false;
-        remembered(chips); GameTurns.offers(chips);
+        remembered(chips); offers(chips);
     }
     /** a game over which no sound is played */
     protected boolean quiet() { return false; }
@@ -111,6 +135,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
 
     private void start() {
         if (!ready()) { toast(S.t("قريبًا")); go(Screen.SETUP); return; }
+        kind = chips.picked("kind"); level = !levels() ? ANY : chips.picked("level");
         keep(); game = null; turns = null; more = null; ids.clear(); team = false; before = extras = 0; drawn = null; askMs = times()[chips.picked("time")] * 1000L;
         if (remoteOn(chips)) {
             closePhones(); int n = counts()[chips.picked("count")];
@@ -252,7 +277,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
     private int first() { int f = -1; for (int p = 0; p < game.players(); p++) if (won(p) && game.gained(p) > 0 && (f < 0 || game.gained(p) > game.gained(f))) f = p; return f; }
 
     private void drawAsk(boolean reveal) {
-        QuizRoom.Q q = now(); boolean typed = typed(), timed = askMs > 0; int f = reveal ? first() : -1; float h = lines() ? 190 : 262, y = 196 + h; String note = reveal ? note(q) : null;
+        QuizRoom.Q q = now(); boolean typed = typed(), timed = askMs > 0; int f = reveal ? first() : -1; float h = lines() ? 172 : !typed ? 262 : reveal ? 224 : 344, y = 196 + h; String note = reveal ? note(q) : null;   // where the phones write the answer the page has room: the question takes it
         String head = !reveal ? drawn != null ? S.t("سؤال كسر التعادل") : S.t("السؤال %s من %s", num(before + game.index() + 1), num(planned)) : told(f < 0 ? f : side(f), alone());
         root.addView(text(head, fitLine(head, 58, 1400), GameLook.LAMP, true), at(1400, 92, 96, 92));
         root.addView(question(this, q, 1728, h), at(1728, h, 96, 196));
@@ -261,18 +286,18 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
             bar = new TimeBar(1728, 20, scene.box(1728, 20, 96, y + 18), GameLook.soft(GameLook.WORD, 0x66), askMs);
         }
         if (note != null) root.addView(white(note, fitLine(note, 44, 1728), false), at(1728, 56, 96, y + 2));
-        if (typed) { if (reveal) written(); else { String s = howToAnswer(); root.addView(white(s, fitLine(s, 84, 1700), true), at(1728, 150, 96, 590)); } }
+        if (typed) { if (reveal) written(); else { String s = howToAnswer(); root.addView(white(s, fitLine(s, 84, 1700), true), at(1728, 130, 96, 584)); } }
         else options(q, reveal);
         if (!reveal || typed) strip(reveal);
         if (!reveal) live(timed ? Math.max(0, askMs - ((pausedAt != 0 ? pausedAt : System.currentTimeMillis()) - phaseAt)) : 0);
         hints(S.t("اختيار"), !reveal ? S.t("اكشف الجواب") : alone() ? S.t("السؤال الجاي") : S.t("الترتيب"), S.t("رجوع"), S.t("إيقاف مؤقت"));
     }
     private void options(QuizRoom.Q q, boolean reveal) {
-        boolean lines = lines(); float tw = lines ? 1728 : 864, th = lines ? reveal ? 112 : 96 : reveal ? 172 : 152;
+        boolean lines = lines(); float tw = lines ? 1728 : 864, th = lines ? reveal ? 130 : 108 : reveal ? 172 : 152;
         for (int i = 0; i < 4; i++) {
             boolean right = reveal && i == q.correct; List<Integer> chose = new ArrayList<>(); if (reveal) for (int p = 0; p < game.players(); p++) if (choiceOf(p) == i) chose.add(p);
-            float w = lines ? 76 : 84, x = lines ? 96 : 96 + (i % 2) * tw, y = lines ? (reveal ? 452 : 430) + i * (th - 2) : 506 + (i / 2) * th, step = chose.size() > 5 ? 340f / chose.size() : 74, room = chose.isEmpty() ? 0 : step * chose.size() + 20;
-            root.addView(choice(letter(i), q.opt(i, en), right ? STAMP_RIGHT : reveal ? STAMP_WRONG : STAMP, tw, th, room), at(tw, th, x, y));
+            float w = lines && !reveal ? 76 : 84, x = lines ? 96 : 96 + (i % 2) * tw, y = lines ? (reveal ? 434 : 412) + i * (th - 3) : 506 + (i / 2) * th, step = chose.size() > 5 ? 340f / chose.size() : 74, room = chose.isEmpty() ? 0 : step * chose.size() + 20;
+            root.addView(choice(letter(i), q.opt(i, en), right ? STAMP_RIGHT : reveal ? STAMP_WRONG : STAMP, tw, th, room, size()), at(tw, th, x, y));
             for (int k = 0; k < chose.size(); k++) {   // who chose it, at the end side of the answer
                 int p = chose.get(k); float px0 = 1920 - x - tw + 32 + (chose.size() - 1 - k) * step;
                 if (scene.on()) scene.man(face(p), right ? GamePeople.WON : GamePeople.LOST, px0, y + (th - w) / 2, w, GameScene.STILL); else { View v = new View(this); v.setBackground(round(playerColour(p), 12)); root.addView(v, scene.box(Math.min(56, step - 8), 56, px0, y + th / 2 - 28)); }
@@ -281,13 +306,13 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
     }
     /** everyone over the line of keys: dim until their phone has answered; with the answer shown, the ones who were right lit with what they won */
     private void strip(boolean reveal) {
-        int n = game.players(); boolean full = scene.on(), big = typed(); float each = Math.min(big ? 300 : 230, 1728f / n), left = 960 + each * n / 2f, w = Math.min(big ? 200 : 112, each - 16), ph = big ? 62 : 50, size = big ? 38 : 30;
+        int n = game.players(); boolean full = scene.on(), big = typed(); float each = Math.min(big ? 340 : 230, 1728f / n), left = 960 + each * n / 2f, w = Math.min(big ? 232 : lines() ? 96 : 112, each - 16), ph = big ? 66 : lines() ? 46 : 50, size = big ? 42 : 30;
         for (int p = 0; p < n; p++) {
             boolean won = reveal && won(p); float x = left - (p + 1) * each; View m = scene.man(face(p), reveal ? won ? GamePeople.WON : GamePeople.CALM : GamePeople.THINK, x + (each - w) / 2, 962 - ph - w * .86f, w, GameScene.STILL);
             String name = won ? name(p) + " \u2066+" + num(score.last[side(p)]) + "\u2069" : name(p);
             TextView t = full ? plate(name, size, won, each - 8) : tag(clip(name, big ? 44 : 36, each - 40), big ? 44 : 36, playerColour(p), GameLook.WORD, 84);
             root.addView(t, full ? scene.box(each - 8, ph, x + 4, 962 - ph) : scene.box(each - 14, 84, x + 7, 862));
-            String wrote = reveal ? wrote(p) : null; if (wrote != null) root.addView(white(wrote, fitLine(wrote, 46, each - 16), true), scene.box(each - 8, 66, x + 4, full ? 662 : 780));
+            String wrote = reveal ? wrote(p) : null; if (wrote != null) root.addView(white(wrote, fitLine(wrote, 60, each - 16), true), scene.box(each - 8, 80, x + 4, full ? 962 - ph - w * .86f - 72 : 768));
             if (reveal) { if (!won) { t.setAlpha(.6f); if (m != null) m.setAlpha(.6f); } } else strip.add(new View[] {m, t});
         }
     }

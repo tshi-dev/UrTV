@@ -29,7 +29,7 @@ public final class GameEngineTest {
         return b.toString();
     }
     public static void main(String[] a) throws Exception {
-        release(); crypto(); crossLanguage(); defs(); engine(); layout(); examples(a); System.exit(failed == 0 ? 0 : 1);
+        release(); crypto(); crossLanguage(); defs(); engine(); layout(); pairsLayout(); examples(a); System.exit(failed == 0 ? 0 : 1);
     }
 
     // ------------------------------------------------------------------ the release switch
@@ -215,6 +215,15 @@ public final class GameEngineTest {
         float[] one = EngineLayout.rect(0, 3), two = EngineLayout.rect(0, 4);
         check("layout: up to three stand in one full-width column, four to six in two columns; a column is filled before the next (so the first is at the start edge)", one[2] > 1700 && two[2] < 900 && EngineLayout.rect(0, 6)[0] == EngineLayout.rect(1, 6)[0] && EngineLayout.rect(3, 6)[0] > EngineLayout.rect(0, 6)[0]);
         check("layout: six stamps in two columns of three keep their height at 132 or the room allows; two stamps are not taller than 132", EngineLayout.rect(0, 2)[3] <= 132 && EngineLayout.rect(0, 6)[3] >= 120);
+    }
+
+    /** a pairs item: two columns that face each other (R-1262) */
+    static void pairsLayout() {
+        boolean fits = true, reads = true;
+        for (int n = GameDef.PAIRS_MIN; n <= GameDef.PAIRS_MAX; n++) { float h = EngineLayout.pairH(n); fits &= EngineLayout.PAIR_TOP + n * h <= EngineLayout.BOTTOM + .01f; reads &= (h - 22) * 2f / 3f >= 54; }
+        check("layout: 3 to 5 pairs fill the page down to the line of keys and never go under it", fits);
+        check("layout at 1280 x 720: the tile of a pair is 54 px high at the least", reads);
+        check("layout: the two columns of pairs leave a gap between them for what joins them", 2 * EngineLayout.PAIR_W + 100 <= EngineLayout.RIGHT - EngineLayout.LEFT);
     }
 
     // ------------------------------------------------------------------ the engine

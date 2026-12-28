@@ -110,19 +110,19 @@ public class GuessActivity extends PartyActivity {
     // ---- the screens
     private String round() { return S.t("الجولة %s من %s", num(game.index + 1), num(game.total)); }
     /** what is said on top and the topic on its card */
-    private void topic(String line, String small) { gameGround(); head(line, small); String t = game.topic().text(en); root.addView(card(t, 100, GameLook.CARD, 1728, 230, 2), at(1728, 230, 96, 196)); }
-    private void said(String s, float y) { root.addView(centered(s, fitLine(s, 60, 1728), GameLook.WHITE, true), at(1728, 100, 96, y)); }
+    private void topic(String line, String small, float h) { gameGround(); head(line, small); String t = game.topic().text(en); root.addView(card(t, h > 250 ? 140 : 100, GameLook.CARD, 1728, h, 2), at(1728, h, 96, 196)); }
+    private void said(String s, float y) { root.addView(centered(s, fitLine(s, 68, 1728), GameLook.WHITE, true), at(1728, 104, 96, y)); }
     @Override protected void draw() {
         bar = null;
         switch (screen) {
             case SETUP: setup(chips, S.t("افتح الغرفة")); return;
             case LOBBY: drawPhoneLobby(GuessGame.MIN_PLAYERS, GuessGame.MAX_PLAYERS); return;
             case BID:
-                topic(S.t("كم واحد تقدرون تسمّون؟"), round()); time(96, 1728, 444, bidMs); said(S.t("اكتبوا رقمكم في الجوال، وأعلى رقم يسمّي"), 540); row(p -> game.bidOf(p) >= 0);
+                topic(S.t("كم واحد تقدرون تسمّون؟"), round(), 306); time(96, 1728, 522, bidMs); said(S.t("اكتبوا رقمكم في الجوال، وأعلى رقم يسمّي"), 572); bigRow(p -> game.bidOf(p) >= 0);
                 hints(S.t("اختيار"), S.t("كفاية أرقام"), S.t("رجوع"), S.t("إيقاف مؤقت")); return;
             case ANSWER: {
-                topic(S.t("أعلى رقم: %s", num(game.topBid)), round()); time(96, 1728, 444, answerMs);
-                said(S.t("الكتابة الآن عند %s", names[game.winner]), 480); people(new int[] {game.winner}, 96, 1728, 860, 270, GamePeople.THINK, p -> true, null, null);
+                topic(S.t("أعلى رقم: %s", num(game.topBid)), round(), 306); time(96, 1728, 522, answerMs);
+                said(S.t("الكتابة الآن عند %s", names[game.winner]), 556); people(new int[] {game.winner}, 96, 1728, scene.on() ? 872 : 790, 250, GamePeople.THINK, p -> true, null, null);
                 hints(S.t("اختيار"), S.t("كفاية، نشوف النتيجة"), S.t("رجوع"), S.t("إيقاف مؤقت")); return;
             }
             case REVEAL: reveal(); return;
@@ -132,17 +132,17 @@ public class GuessActivity extends PartyActivity {
     }
     /** every name that was typed on its own tile: saffron when it is on the list */
     private void reveal() {
-        boolean none = game.winner < 0; topic(none ? S.t("ما أحد كتب رقم") : S.t("جواب %s: %s من %s", names[game.winner], num(game.counted), num(game.topBid)), round());
+        boolean none = game.winner < 0; topic(none ? S.t("ما أحد كتب رقم") : S.t("جواب %s: %s من %s", names[game.winner], num(game.counted), num(game.topBid)), round(), 230);
         List<Integer> v = new ArrayList<>(); for (int i = 0; i < typed.length && i < game.topBid; i++) if (!typed[i].isEmpty()) v.add(i);
         int cols = v.size() > 5 ? (v.size() + 1) / 2 : Math.max(1, v.size()); float w = 1740f / Math.max(3, cols), x = 960 - w * cols / 2;   // six and more stand in two even rows
         for (int k = 0; k < v.size(); k++) {
             int i = v.get(k); boolean ok = game.valid(i); FrameLayout f = cell(ok ? GameLook.GOLD : GameLook.soft(GameLook.WORD, 0x80), false, 22);
-            TextView t = nameIn(typed[i], 46, w - 40, ok ? GameLook.WORD : GameLook.WHITE); f.addView(t, new FrameLayout.LayoutParams(-1, -1));
-            root.addView(f, at(w, 116, x + (k % cols) * w, 460 + k / cols * 116));
+            TextView t = nameIn(typed[i], 60, w - 40, ok ? GameLook.WORD : GameLook.WHITE); f.addView(t, new FrameLayout.LayoutParams(-1, -1));
+            root.addView(f, at(w, 132, x + (k % cols) * w, 452 + k / cols * 132));
         }
-        if (!none) said(game.succeeded() ? S.t("%s: +%s", names[game.winner], num(game.topBid)) : S.t("العدد ناقص: نقطة لكل واحد من الباقين"), 706);
+        if (!none) said(game.succeeded() ? S.t("%s: +%s", names[game.winner], num(game.topBid)) : S.t("العدد ناقص: نقطة لكل واحد من الباقين"), 724);
         StringBuilder e = new StringBuilder(); for (String s : game.examples(8)) e.append(e.length() > 0 ? en ? ", " : "، " : "").append(s);
-        if (e.length() > 0) { String s = S.t("من الجواب: %s", e.toString()); TextView t = centered(s, fitSize(s, 46, 1728, 130, 2), GameLook.LAMP, false); t.setMaxLines(2); root.addView(t, at(1728, 140, 96, 816)); }
+        if (e.length() > 0) { String s = S.t("من الجواب: %s", e.toString()); TextView t = centered(s, fitSize(s, 52, 1728, 130, 2), GameLook.LAMP, false); t.setMaxLines(2); root.addView(t, at(1728, 140, 96, 828)); }
         hints(S.t("اختيار"), S.t("الترتيب"), S.t("رجوع"), S.t("إيقاف مؤقت"));
     }
 }

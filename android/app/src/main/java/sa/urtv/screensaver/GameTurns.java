@@ -21,6 +21,8 @@ final class GameTurns {
         default String answer(GameActivity a, QuizRoom.Q q) { return q.opt(q.correct, a.en); }
         /** long answers: four lines one under the other instead of two by two */
         default boolean lines() { return false; }
+        /** the largest the words of an answer may be, and of the right one on its own card */
+        default float size() { return 62; }
     }
 
     final QuizTeams g; final String[] names; final int[][] who; final boolean asTeams;
@@ -91,20 +93,20 @@ final class GameTurns {
     void draw() { bar = null; if (g.phase == QuizTeams.Phase.ASK) task(); else answer(); }
     private void task() {
         QuizRoom.Q q = g.current(); int s = g.side(); boolean one = g.n == 1, lines = look.lines();
-        String count = g.extra() ? S.t("سؤال كسر التعادل") : S.t("السؤال %s من %s", a.num(g.number()), a.num(g.total())); float h = lines ? 206 : 272;
+        String count = g.extra() ? S.t("سؤال كسر التعادل") : S.t("السؤال %s من %s", a.num(g.number()), a.num(g.total())); float h = lines ? 172 : 272;
         float[] m = frame(one ? count : asTeams ? S.t("السؤال لفريق %s", bare(s)) : S.t("السؤال لـ %s", names[s]), GamePeople.THINK, h); float x = m[0], w = m[1], y = 196 + h + 20;
         if (g.timed()) { bar = a.new TimeBar(w, 18, a.scene.box(w, 18, 1920 - x - w, y), GameLook.soft(GameLook.WORD, 0x66), g.timeMs()); bar.set(g.leftMs()); }
-        y += 28; float cw = lines ? w : w / 2, step = lines ? 109 : 180, ch = lines ? 113 : 184;
-        for (int i = 0; i < 4; i++) a.root.addView(a.choice(a.letter(i), q.opt(i, a.en), i == marked ? GameActivity.MARKED : i == sel ? GameActivity.STAMP_FOCUS : GameActivity.STAMP, cw, ch), a.at(cw, ch, lines ? x : x + (i % 2) * cw, y + (lines ? i : i / 2) * step));
+        y += 28; float cw = lines ? w : w / 2, step = lines ? 120 : 180, ch = lines ? 124 : 184;
+        for (int i = 0; i < 4; i++) a.root.addView(a.choice(a.letter(i), q.opt(i, a.en), i == marked ? GameActivity.MARKED : i == sel ? GameActivity.STAMP_FOCUS : GameActivity.STAMP, cw, ch, 0, look.size()), a.at(cw, ch, lines ? x : x + (i % 2) * cw, y + (lines ? i : i / 2) * step));
         String low = marked >= 0 ? S.t("اضغط مرة ثانية للتأكيد") : one ? null : count;
-        if (low != null) a.root.addView(a.centered(low, a.fitLine(low, 44, w), marked >= 0 ? GameLook.LAMP : GameLook.WHITE, marked >= 0), a.at(w, 70, x, lines ? 892 : 888));
+        if (low != null) a.root.addView(a.centered(low, a.fitLine(low, 44, w), marked >= 0 ? GameLook.LAMP : GameLook.WHITE, marked >= 0), a.at(w, 70, x, lines ? 896 : 888));
         a.hints(lines ? "▲ ▼" : "◀ ▶ ▲ ▼", S.t("الجواب"), S.t("اختيار"), marked >= 0 ? S.t("تأكيد") : S.t("اختيار الجواب"), S.t("رجوع"), S.t("إيقاف مؤقت"));
     }
     private void answer() {
         QuizRoom.Q q = g.current(); int s = g.side(), next = g.nextSide(); boolean one = g.n == 1; String note = look.note(q);
         String line = !g.right ? S.t("غلط، شوفوا الجواب الصح") : g.worth > 1 ? S.t("صح! +%s", a.num(g.worth)) : one ? S.t("صح، نقطة لك") : asTeams ? S.t("صح، نقطة لفريق %s", bare(s)) : S.t("صح، نقطة لـ %s", names[s]);
         float[] m = frame(line, g.right ? GamePeople.WON : GamePeople.LOST, 272); float x = m[0], w = m[1];
-        TextView f = a.card(look.answer(a, q), 110, GameLook.GOLD, w, 236, 2); a.root.addView(f, a.at(w, 236, x, 500)); a.scene.pop(f);
+        TextView f = a.card(look.answer(a, q), Math.max(110, look.size() * 1.6f), GameLook.GOLD, w, 236, 2); a.root.addView(f, a.at(w, 236, x, 500)); a.scene.pop(f);
         String under = note != null ? note : g.right ? null : one ? S.t("جوابك: %s", q.opt(g.picked, a.en)) : S.t("جوابكم: %s", q.opt(g.picked, a.en));
         if (under != null) a.root.addView(a.white(a.clip(under, 44, w), 44, false), a.at(w, 74, x, 744));
         String after = next < 0 ? S.t("خلصت الأسئلة") : one ? null : asTeams ? S.t("السؤال الجاي لفريق %s", bare(next)) : S.t("السؤال الجاي لـ %s", names[next]);

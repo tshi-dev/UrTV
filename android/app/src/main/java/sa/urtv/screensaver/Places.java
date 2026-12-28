@@ -132,7 +132,7 @@ final class Places {
         countries = pairs(COUNTRIES);
         first = pairs(FIRST);
         Map<String, String> n = new HashMap<>();
-        for (Cities.Region r : Cities.REGIONS) for (String[] c : r.cities) if (c.length > 4 && c[4] != null && !c[4].isEmpty()) n.putIfAbsent(c[0], c[4]);
+        for (Cities.Region r : Cities.REGIONS) for (String[] c : r.cities) if (c.length > 4 && c[4] != null && !c[4].isEmpty() && !n.containsKey(c[0])) n.put(c[0], c[4]);
         n.putAll(first);
         for (String[] c : Cities.countries()) { String en = countries.get(c[0]); if (en != null) n.put(c[1], en); }   // a country before a city of its name
         for (Cities.Region r : Cities.REGIONS) {

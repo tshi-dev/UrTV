@@ -46,7 +46,7 @@ final class Reminders {
     static List<Task> showing(List<Task> v, long now) {
         List<Task> out = new ArrayList<>();
         for (Task t : v) if (has(t) && fireAt(t) <= now && now < Math.max(t.due, t.snooze) + GRACE) out.add(t);
-        out.sort((a, b) -> Long.compare(a.due, b.due));
+        java.util.Collections.sort(out, (a, b) -> Long.compare(a.due, b.due));
         return out;
     }
 

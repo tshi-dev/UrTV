@@ -23,8 +23,15 @@ public class QuranVerseActivity extends PickActivity {
         List<EmojiGame.Puzzle> v = new ArrayList<>(); for (EmojiGame.Puzzle p : all) if (p.answer(false).split(" ").length <= WORDS_MOST) v.add(p);
         return v;
     }
-    @Override protected List<EmojiGame.Puzzle> pick(int n) { return EmojiGame.pick(bank, n, false, recent(), rnd); }
+    @Override protected List<EmojiGame.Puzzle> pick(int n) { return EmojiGame.pick(half(kind), n, false, recent(), rnd); }
+    /** where the verses are from: everywhere, the first fifteen juz (they end with 18:74), the last fifteen */
+    @Override protected String[] kinds() { return new String[] {S.t("مزيج"), S.t("الأجزاء %s إلى %s", num(1), num(15)), S.t("الأجزاء %s إلى %s", num(16), num(30))}; }
+    @Override protected boolean levels() { return false; }
+    @Override protected int many(int kind, int level) { return bank == null ? 0 : half(kind).size(); }
+    @Override protected String variant() { return "0" + sort(); }
+    private List<EmojiGame.Puzzle> half(int k) { return k == 0 ? bank : QuranItems.half(bank, k == 1); }
     @Override protected String words(String s) { return s; }   // the text as it is stored
     @Override public boolean lines() { return true; }
+    @Override public float size() { return 70; }
     @Override public String note(QuizRoom.Q q) { for (EmojiGame.Puzzle p : bank) if (p.emoji.equals(q.text(false)) && p.answer(false).equals(q.opt(q.correct, false))) { String w = QuranItems.where(p.id); return w == null ? null : DigitsText.convert(w, latin); } return null; }
 }

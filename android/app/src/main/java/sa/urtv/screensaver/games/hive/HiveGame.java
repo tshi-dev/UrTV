@@ -6,7 +6,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
-import java.util.function.LongSupplier;
 
 /**
  * «خلية الحروف»: one game's rules (no Android, a clock and a Random are handed in; tests/HiveTest.java). games/letter-hive/SPEC.md, the remote-only flow:
@@ -57,7 +56,9 @@ public final class HiveGame {
 
     public final HiveBoard board = new HiveBoard();
     public final Settings settings;
-    private final HiveBank bank; private final LongSupplier clock; private final Random rnd;
+    /** what time it is (Android 5 has no java.util.function, R-1260) */
+    public interface Clock { long getAsLong(); }
+    private final HiveBank bank; private final Clock clock; private final Random rnd;
     private final Set<String> used = new HashSet<>();
     private final Set<String> recent = new java.util.LinkedHashSet<>();
     private final List<String> asked = new ArrayList<>();
@@ -70,7 +71,7 @@ public final class HiveGame {
     private long deadline;
     private int[] chain;
 
-    public HiveGame(HiveBank bank, Settings settings, int firstTeam, LongSupplier clock, Random rnd) {
+    public HiveGame(HiveBank bank, Settings settings, int firstTeam, Clock clock, Random rnd) {
         this.bank = bank; this.settings = settings; this.clock = clock; this.rnd = rnd;
         this.turn = firstTeam == HiveBoard.TEAM_TOP ? HiveBoard.TEAM_TOP : HiveBoard.TEAM_SIDES;
         char[] letters = draw(bank, settings, rnd);

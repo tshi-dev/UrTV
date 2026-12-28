@@ -35,7 +35,7 @@ check("2: OK on «ابدأ» starts the game; the names are only the «الأس�
 # 3: Domino: the opponents' tiles are drawn backs
 dom = src("DominoActivity.java"); 
 check("3: the other players' hands are said in words under their names, «٥ أحجار» (the approved drawing; the little backs were once read as missing glyphs)",
-      "private String countWord(int n)" in dom and "root.addView(seatCard(names[i], seatLine(i), on" in dom and "CountsView" not in dom)
+      "private String countWord(int n)" in dom and "String sub = seatLine(i, on);" in dom and "CountsView" not in dom)
 
 # 4: the hex letters are readable on every palette
 look = src("GameLook.java")

@@ -32,7 +32,7 @@ public class MissingWordActivity extends GameActivity {
         if (v != null) all = v;
         GameData.refresh(this, "missing-word", MissingWord.PUBLISHED, MissingWord.BYTES_MAX);
         chips = new GameChips()
-            .add("deck", S.t("النوع"), new String[]{S.tv(DECK_WORDS[0]), S.tv(DECK_WORDS[1]), S.tv(DECK_WORDS[2])}, 0)
+            .add("deck", S.t("الفئة"), new String[]{S.tv(DECK_WORDS[0]), S.tv(DECK_WORDS[1]), S.tv(DECK_WORDS[2])}, 0)
             .add("teams", S.t("الفرق"), new String[]{S.t("لحالي"), num(2), num(3), num(4)}, 1)
             .add("count", S.t("الأسئلة"), new String[]{num(5), num(10), num(15)}, 1)
             .add("time", S.t("الوقت"), new String[]{S.t("%s ثانية", num(10)), S.t("%s ثانية", num(15)), S.t("%s ثانية", num(30)), S.t("بدون وقت")}, 1)

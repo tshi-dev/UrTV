@@ -80,6 +80,25 @@ public final class DominoTest {
         return null;
     }
 
+    /** The free places at the two ends: there, inside the table, on no tile and not on each other, and touching the end tile's open half. */
+    static String freeBad(DominoGame g, Snake s, float w, float h) {
+        if (s.left == null || s.right == null) return "no free place";
+        float u = s.unit, e = .01f; Snake.Slot[] two = {s.left, s.right};
+        for (int q = 0; q < 2; q++) {
+            Snake.Slot f = two[q]; float[] x = {f.x1, f.x2}, y = {f.y1, f.y2};
+            for (int k = 0; k < 2; k++) {
+                if (x[k] - u / 2 < -e || x[k] + u / 2 > w + e || y[k] - u / 2 < -e || y[k] + u / 2 > h + e) return "a free place is outside";
+                for (Snake.Slot o : s.slots) if ((Math.abs(x[k] - o.x1) < u - e && Math.abs(y[k] - o.y1) < u - e) || (Math.abs(x[k] - o.x2) < u - e && Math.abs(y[k] - o.y2) < u - e)) return "a free place lies on a tile";
+                Snake.Slot z = two[1 - q]; if ((Math.abs(x[k] - z.x1) < u - e && Math.abs(y[k] - z.y1) < u - e) || (Math.abs(x[k] - z.x2) < u - e && Math.abs(y[k] - z.y2) < u - e)) return "the free places overlap";
+            }
+            Snake.Slot n = s.slots[q == 0 ? 0 : s.slots.length - 1]; int open = q == 0 ? g.left() : g.right(); boolean joins = false;
+            for (int k = 0; k < 2; k++) if ((k == 0 ? n.v1 : n.v2) == open) joins |= Math.abs(Math.abs(f.x1 - (k == 0 ? n.x1 : n.x2)) + Math.abs(f.y1 - (k == 0 ? n.y1 : n.y2)) - u) < e;
+            joins |= n.tile.isDouble() && Math.abs(Math.abs(f.x1 - n.cx()) + Math.abs(f.y1 - n.cy()) - u) < e;
+            if (!joins) return "a free place does not touch its end";
+        }
+        return null;
+    }
+
     /** One step by a computer player of the given level; false when its action was refused (never). */
     static boolean step(DominoGame g, int level, Random r) {
         int p = g.turn();
@@ -306,7 +325,7 @@ public final class DominoTest {
 
         // ---- the snake: where the chain lies on the table
         {
-        final float W = 1728, H = 440;   // the table on a 1080p screen (DominoActivity.TABLE_H): inside the 5 % safe area, between the tile counts and the hand
+        final float W = 1728, H = 460;   // the table on a 1080p screen (DominoActivity.TABLE_H): inside the 5 % safe area, between the tile counts and the hand
         boolean ok = true; int looked = 0, moved = 0, rounds = 0, smallest = 999, tall = 0; String why = "";
         for (int seed = 0; seed < 1500 && ok; seed++) {
             int n = 2 + seed % 3;
@@ -318,8 +337,8 @@ public final class DominoTest {
                 if (g.chain().size() == size) continue;
                 size = g.chain().size();
                 DominoGame.Event e = g.events().get(g.events().size() - (g.phase() == DominoGame.Phase.PLAY || g.events().get(g.events().size() - 1).kind == DominoGame.PLAY ? 1 : 2));
-                Snake s = Snake.lay(g.chain(), g.anchor(), W, H, 132);
-                String bad = snakeBad(g.chain(), s, W, H, true);
+                Snake s = Snake.open(g.chain(), g.anchor(), W, H, 132);
+                String bad = snakeBad(g.chain(), s, W, H, true); if (bad == null) bad = freeBad(g, s, W, H);
                 if (bad != null) { ok = false; why = "seed " + seed + " at " + size + " tiles: " + bad; }
                 if (before != null && e.kind == DominoGame.PLAY) {   // the tiles that lay there before: did any move?
                     int shift = e.end == DominoGame.LEFT ? 1 : 0; boolean same = true;
@@ -330,12 +349,12 @@ public final class DominoTest {
             }
             rounds++;
         }
-        System.out.println("INFO the snake on a 1728 x 440 table: " + looked + " positions of " + rounds + " rounds, the unit never under " + smallest + " px, at most " + tall + " rows, the laid tiles moved " + moved + " times in all (a new row or a smaller unit)");
-        check("the snake: in 1500 rounds, after every tile, each tile is whole and inside the table, no two overlap, the halves that touch carry the same number, a double in a row lies across; the unit never goes under 64 px (" + smallest + ") " + why, ok && smallest >= 64);
+        System.out.println("INFO the snake on a 1728 x 460 table: " + looked + " positions of " + rounds + " rounds, the unit never under " + smallest + " px, at most " + tall + " rows, the laid tiles moved " + moved + " times in all (a new row or a smaller unit)");
+        check("the snake: in 1500 rounds, after every tile, each tile and the free place at each open end is whole and inside the table, no two overlap, the halves that touch carry the same number, a double in a row lies across; the unit never goes under 64 px (" + smallest + ") " + why, ok && smallest >= 64);
         check("the snake: a tile that is laid stays where it is; the table moves only when a row is added or the unit shrinks (" + moved + " times in " + rounds + " rounds: at most 5 a round, now that it starts large)", ok && moved <= 5 * rounds);
         // the worst chains: everything on one arm, and every table size down to a small one
         boolean fits = true; int least = 999;
-        float[][] tables = {{1728, 480}, {1728, 440}, {1728, 400}, {1200, 400}, {864, 300}, {640, 240}};
+        float[][] tables = {{1728, 480}, {1728, 460}, {1728, 400}, {1200, 400}, {864, 300}, {640, 240}};
         for (float[] tb : tables) for (int arm = 0; arm < 3; arm++) for (int len = 1; len <= 28; len++) {
             List<DominoGame.Placed> c = new ArrayList<>();
             for (int i = 0; i < len; i++) { Tile x = Tile.set().get((i * 5 + arm) % 28); c.add(new DominoGame.Placed(x, x.low, x.high)); }
@@ -346,30 +365,30 @@ public final class DominoTest {
             if (tb[1] == H) least = Math.min(least, (int) s.unit);
         }
         check("the snake always fits: 28 tiles all on the right arm, all on the left, or half and half, on tables from 1728 x 480 down to 640 x 240; on the real table the unit never goes under 56 px (" + least + ")", fits && least >= 56);
-        // with phones the hands are not on the TV and the table is another size (DominoActivity.PHONE_H at PHONE_UNIT, and the simple look's SIMPLE_H at SIMPLE_UNIT)
-        for (float[] ph : new float[][] {{440, 140, 56}, {560, 160, 68}}) {
+        // with phones the hands are not on the TV and the table is another size (DominoActivity.PHONE_H at PHONE_UNIT)
+        for (float[] ph : new float[][] {{600, 160, 72}}) {
             boolean good = true; int low = 999; String said = "";
             for (int seed = 0; seed < 600 && good; seed++) {
                 DominoGame g = new DominoGame(2 + seed % 3, 1000000, new Random(seed)); Random r = new Random(seed); int size = 0;
                 while (g.phase() == DominoGame.Phase.PLAY && good) {
                     step(g, 1 + seed % 3, r); if (g.chain().size() == size) continue; size = g.chain().size();
-                    Snake s = Snake.lay(g.chain(), g.anchor(), W, ph[0], (int) ph[1]); String bad = snakeBad(g.chain(), s, W, ph[0], true);
+                    Snake s = Snake.open(g.chain(), g.anchor(), W, ph[0], (int) ph[1]); String bad = snakeBad(g.chain(), s, W, ph[0], true); if (bad == null) bad = freeBad(g, s, W, ph[0]);
                     if (bad != null) { good = false; said = "seed " + seed + " at " + size + ": " + bad; } low = Math.min(low, (int) s.unit);
                 }
             }
-            check("the snake on the phones' table 1728 x " + (int) ph[0] + " at " + (int) ph[1] + ": 600 rounds, every tile whole, inside and joined; the unit never under " + (int) ph[2] + " (" + low + ") " + said, good && low >= ph[2]);
+            check("the snake on the phones' table 1728 x " + (int) ph[0] + " at " + (int) ph[1] + ": 600 rounds, every tile and both free places whole, inside and joined; the unit never under " + (int) ph[2] + " (" + low + ") " + said, good && low >= ph[2]);
         }
         Snake one = Snake.lay(new DominoGame(2, 100, new Random(1)).chain(), 0, W, H, 132);
         check("the snake of an empty table is empty", one.slots.length == 0);
         // few tiles are large, and they get smaller only as the chain grows; on the way a tile glides from where it lay to where it will lie
         String big = ""; boolean down = true, glide = true;
-        for (float[] tb : new float[][] {{440, 132}, {440, 140}, {560, 160}}) {
+        for (float[] tb : new float[][] {{460, 132}, {600, 160}}) {
             int four = 999, eight = 999;
             for (int seed = 0; seed < 400; seed++) {
                 DominoGame g = new DominoGame(2 + seed % 3, 1000000, new Random(seed)); Random r = new Random(seed); Snake was = null; int size = 0;
                 while (g.phase() == DominoGame.Phase.PLAY) {
                     step(g, 1 + seed % 3, r); if (g.chain().size() == size) continue; if (g.chain().size() < size) break; size = g.chain().size();
-                    Snake s = Snake.lay(g.chain(), g.anchor(), W, tb[0], (int) tb[1]);
+                    Snake s = Snake.open(g.chain(), g.anchor(), W, tb[0], (int) tb[1]);
                     if (size <= 4) four = Math.min(four, (int) s.unit); if (size <= 8) eight = Math.min(eight, (int) s.unit);
                     if (was != null) {
                         down &= s.unit <= was.unit;
@@ -383,9 +402,9 @@ public final class DominoTest {
                     was = s;
                 }
             }
-            big += " " + (int) tb[0] + ": " + four + "/" + eight; down &= four >= 110 && eight >= 110;
+            big += " " + (int) tb[0] + ": " + four + "/" + eight; down &= four >= 110 && eight >= 100;   // the free places at both ends take their room too
         }
-        check("few tiles are large and shrink only as the chain grows, on the three tables (least unit with 4 / 8 tiles, table by height:" + big + ")", down);
+        check("few tiles are large and shrink only as the chain grows, on the two tables (least unit with 4 / 8 tiles, table by height:" + big + ")", down);
         check("on the way to a smaller table every tile starts where it lay, ends where it lies and keeps its numbers", glide);
         }
         // ---- one remote at the table: turns, the hand-over, the focus

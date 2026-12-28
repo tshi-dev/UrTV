@@ -47,6 +47,13 @@ public final class EmojiGame implements AskRound {
         return out.size() >= ITEMS_MIN ? out : null;
     }
 
+    /** the puzzles of a category (null: every one) and a level (1 to 3; 0: any) */
+    public static List<Puzzle> of(List<Puzzle> all, String cat, int level) {
+        List<Puzzle> v = new ArrayList<>();
+        for (Puzzle p : all) if ((level == 0 || p.diff == level) && (cat == null || p.cat.equals(cat))) v.add(p);
+        return v;
+    }
+
     public static List<Puzzle> pick(List<Puzzle> all, int n, boolean kids, Set<String> recent, Random rnd) {
         List<Puzzle> fresh = new ArrayList<>(), old = new ArrayList<>();
         for (Puzzle p : all) if (!kids || p.kids) (recent.contains(p.id) ? old : fresh).add(p);
@@ -99,7 +106,7 @@ public final class EmojiGame implements AskRound {
         if (phase != Phase.ASK) return;
         List<Integer> okOnes = new ArrayList<>();
         for (int p = 0; p < players; p++) if (choice[p] == right) okOnes.add(p);
-        okOnes.sort((a, b) -> Long.compare(at[a], at[b]));
+        java.util.Collections.sort(okOnes, (a, b) -> Long.compare(at[a], at[b]));
         for (int i = 0; i < okOnes.size(); i++) gained[okOnes.get(i)] = players == 1 ? 1 : i == 0 ? 3 : i == 1 ? 2 : 1;
         for (int p = 0; p < players; p++) score[p] += gained[p];
         phase = Phase.REVEAL;

@@ -288,6 +288,7 @@ final class GameArt {
         Object o = json("scenes.json"); if (!(o instanceof Map)) return null;
         Places p = new Places(); Map<?, ?> all = (Map<?, ?>) o; p.back = steps(all.get("back"));
         for (Map.Entry<?, ?> e : ((Map<?, ?>) all.get("places")).entrySet()) p.all.put((String) e.getKey(), steps(e.getValue()));
+        Object t = json("tables.json"); if (t instanceof Map) for (Map.Entry<?, ?> e : ((Map<?, ?>) ((Map<?, ?>) t).get("places")).entrySet()) p.all.put((String) e.getKey(), steps(e.getValue()));   // the tables that lie under a game (.github/tools/make_game_tables.py)
         for (Map.Entry<?, ?> e : ((Map<?, ?>) all.get("games")).entrySet()) {
             Map<?, ?> v = (Map<?, ?>) e.getValue(); Game g = new Game(); List<?> two = (List<?>) v.get("g");
             g.colour = parse((String) v.get("c")); g.top = parse((String) two.get(0)); g.low = parse((String) two.get(1)); g.card = steps(v.get("card")); g.front = steps(v.get("front")); g.sign = steps(v.get("sign")); g.big = steps(v.get("big"));

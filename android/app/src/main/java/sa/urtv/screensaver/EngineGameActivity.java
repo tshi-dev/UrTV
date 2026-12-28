@@ -205,13 +205,14 @@ public class EngineGameActivity extends PartyActivity {
             switch (it.t) {
                 case "choose": case "odd": { String[] o = new String[n]; for (int i = 0; i < n; i++) o[i] = it.o.get(i).get(en); stamps(o, it.a, reveal); break; }
                 case "tf": stamps(new String[] {S.t("صح"), S.t("غلط")}, it.tf ? 0 : 1, reveal); n = 2; break;
-                case "order": case "pairs": list(it, reveal); n = it.t.equals("pairs") ? it.pairs.size() : n; break;
+                case "order": list(it, reveal); break;
+                case "pairs": pairs(it, reveal); n = 0; break;
                 case "vote": if (reveal) { String[] v = new String[eng.players]; for (int i = 0; i < v.length; i++) v[i] = num(eng.votesFor(i)); people(all(), 96, 1728, 800, 300, GamePeople.CALM, p -> eng.topVoted().contains(p), null, v); } break;
                 case "buzz": if (spoke) { middleLine(S.t("جاوب صح؟"), 440); people(new int[] {eng.buzzer}, 96, 1728, 846, 300, GamePeople.THINK, p -> true, null, null); } else if (!reveal) middleLine(S.t("اضغطوا زر أنا في جوالاتكم، وأسرعكم يجاوب"), 540); else if (!it.answers.isEmpty()) answerCard(it.answers.get(0)); break;
                 default:   // word, blank, closest
                     if (reveal) answerCard(it.t.equals("closest") ? digits(trim(it.num)) + (it.unit.isEmpty() ? "" : " " + it.unit) : it.answers.get(0)); else middleLine(it.t.equals("closest") ? S.t("اكتبوا الرقم من جوالاتكم") : S.t("اكتبوا الإجابة من جوالاتكم"), 540);
             }
-            boolean room = n != 3 && n < 5 && !spoke && !(reveal && it.t.equals("vote"));   // three rows of answers leave no room for the people
+            boolean room = n != 3 && n < 5 && !spoke && !it.t.equals("pairs") && !(reveal && it.t.equals("vote"));   // three rows of answers, or two facing columns, leave no room for the people
             if (room) row(p -> reveal ? eng.rightOf(p) : buzz ? !eng.lockedOut(p) : eng.hasAnswered(p));
         }
         hints(S.t("اختيار"), reveal ? S.t("الترتيب") : spoke ? S.t("صح") : S.t("كفاية، نشوف النتيجة"), spoke ? "▼" : S.t("رجوع"), spoke ? S.t("غلط") : S.t("إيقاف مؤقت"));
@@ -228,15 +229,18 @@ public class EngineGameActivity extends PartyActivity {
             root.addView(choice(tab(i), digits(o[i]), !reveal ? STAMP : i == right ? STAMP_RIGHT : STAMP_WRONG, r[2], r[3]), at(r[2], r[3], r[0], r[1]));
         }
     }
-    /** an order or a pairs item: the things as they were shown, numbered, and once revealed in the right order */
+    /** an order item: the things as they were shown, and once revealed numbered in the right order */
     private void list(GameDef.Item it, boolean reveal) {
-        int n = it.t.equals("order") ? it.o.size() : it.pairs.size(); int[] sh = eng.shown();
+        int n = it.o.size(); int[] sh = eng.shown();
+        for (int k = 0; k < n; k++) { float[] r = EngineLayout.rect(k, n); root.addView(choice(reveal ? num(k + 1) : tab(k), digits(it.o.get(reveal ? k : sh[k]).get(en)), STAMP, r[2], r[3]), at(r[2], r[3], r[0], r[1])); }
+    }
+    /** two columns that face each other down the whole page: the numbered things, and what fits them with its letter; once revealed each stands beside its own, joined in saffron */
+    private void pairs(GameDef.Item it, boolean reveal) {
+        int n = it.pairs.size(); int[] sh = eng.shown(); float h = EngineLayout.pairH(n), w = EngineLayout.PAIR_W, end = EngineLayout.RIGHT - w;
         for (int k = 0; k < n; k++) {
-            String s;
-            if (it.t.equals("order")) s = it.o.get(reveal ? k : sh[k]).get(en);
-            else s = reveal ? it.pairs.get(k)[0].get(en) + "  =  " + it.pairs.get(k)[1].get(en) : it.pairs.get(k)[0].get(en) + "      " + it.pairs.get(sh[k])[1].get(en);
-            float[] r = EngineLayout.rect(k, n);
-            root.addView(choice(it.t.equals("order") && !reveal ? tab(k) : num(k + 1), digits(s), STAMP, r[2], r[3]), at(r[2], r[3], r[0], r[1]));
+            float y = EngineLayout.PAIR_TOP + k * h; String a = it.pairs.get(k)[0].get(en), b = it.pairs.get(reveal ? k : sh[k])[1].get(en);
+            if (reveal) { View join = new View(this); join.setBackground(round(GameLook.GOLD, 0)); root.addView(join, at(end - EngineLayout.LEFT - w + 40, 20, EngineLayout.LEFT + w - 20, y + h / 2 - 10)); }
+            root.addView(choice(num(k + 1), digits(a), reveal ? STAMP_RIGHT : STAMP, w, h, 0, 76), at(w, h, EngineLayout.LEFT, y)); root.addView(choice(tab(k), digits(b), reveal ? STAMP_RIGHT : STAMP, w, h, 0, 76), at(w, h, end, y));
         }
     }
     private static String trim(double v) { return v == Math.rint(v) && Math.abs(v) < 1e15 ? String.valueOf((long) v) : String.valueOf(v); }

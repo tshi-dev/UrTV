@@ -10,6 +10,10 @@ final class EngineLayout {
 
     static final float TOP = 440, BOTTOM = 960, LEFT = 96, RIGHT = 1824, GAP = 20;
 
+    /** two facing columns for a pairs item: each `PAIR_W` wide, rows that touch (a tile keeps its own margin) */
+    static final float PAIR_TOP = 432, PAIR_W = 800;
+    static float pairH(int n) { return Math.min(164, (BOTTOM - PAIR_TOP) / n); }
+
     /** the stamp `i` of `n` (2 to 6): {x from the start edge, y, w, h} in design pixels */
     static float[] rect(int i, int n) {
         int cols = n <= 3 ? 1 : 2, rows = (n + cols - 1) / cols;

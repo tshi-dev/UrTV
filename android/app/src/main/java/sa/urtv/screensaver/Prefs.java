@@ -343,7 +343,8 @@ final class Prefs {
     /** …and unfollowed: false when it was not followed */
     boolean removeLeague(String id, String en) {
         List<String> v = leagues();
-        boolean had = v.removeIf(s -> sameLeague(s, id, en));
+        boolean had = false;
+        for (java.util.Iterator<String> it = v.iterator(); it.hasNext(); ) if (sameLeague(it.next(), id, en)) { it.remove(); had = true; }
         if (had) setList("leagues", v);
         return had;
     }
@@ -399,7 +400,8 @@ final class Prefs {
     /** «شيل … من فرقي» on a game's card: false when the team was not followed */
     boolean removeTeam(String id) {
         List<String> v = teams();
-        boolean had = v.removeIf(t -> t.startsWith(id + "|"));
+        boolean had = false;
+        for (java.util.Iterator<String> it = v.iterator(); it.hasNext(); ) if (it.next().startsWith(id + "|")) { it.remove(); had = true; }
         if (had) setList("teams", v);
         return had;
     }
