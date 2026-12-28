@@ -371,5 +371,12 @@ public final class WatchRuleRun {
         check("a broken line is no time at all", WatchRule.parse("at=1;end=x;;over").end == 0 && WatchRule.parse("").over == 0 && WatchRule.parse(null).end == 0);
         check("the last choice is remembered", t.s.lastMinutes == 0 && t.s.lastAt == 21 * 60 && t.s.lastKids);
         check("minutes are rounded up, and never none while it runs", WatchRule.minutes(1) == 1 && WatchRule.minutes(61_000) == 1 && WatchRule.minutes(90_000) == 2 && WatchRule.minutes(0) == 0);
+        {   // R-1229: summer time begins in the night (Berlin, 28 March 2027, 02:00 is 03:00)
+            Calendar c = Calendar.getInstance(TimeZone.getTimeZone("Europe/Berlin")); c.set(2027, Calendar.MARCH, 27, 23, 0, 0); c.set(Calendar.MILLISECOND, 0);
+            Tv x = new Tv(20, 0); x.zone = c.getTimeZone(); x.started += c.getTimeInMillis() - x.real; x.real = c.getTimeInMillis();
+            WatchRule.start(x.s, x.now(), 30, true); x.pass(31 * MIN);
+            c.set(2027, Calendar.MARCH, 28, 4, 0, 0);
+            check("the clock changes in the night: over until 04:00 as the wall says it", x.s.over == c.getTimeInMillis());
+        }
     }
 }

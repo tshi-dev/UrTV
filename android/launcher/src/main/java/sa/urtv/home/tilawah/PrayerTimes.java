@@ -112,10 +112,24 @@ final class PrayerTimes {
         return t;
     }
 
-    private static PrayerTimes todayCopy;
-    private static String todayKey;
+    /** tomorrow's, the same way: the evening's «الفجر» and «الإمساك» are the coming ones */
+    static synchronized PrayerTimes tomorrow(Context c, Place place) {
+        Calendar day = Calendar.getInstance(ZoneFix.zone(place.tz), Locale.US);
+        day.add(Calendar.DAY_OF_MONTH, 1);
+        String key = key(day, place), copyKey = key + "|" + PrayerAdjust.text(place.adj);
+        if (tomorrowCopy != null && copyKey.equals(tomorrowKey)) return tomorrowCopy;
+        PrayerTimes t = of(day, place);
+        String saved = prefs(c).getString(key, null);
+        if (saved != null) t.apply(saved);
+        tomorrowCopy = t;
+        tomorrowKey = copyKey;
+        return t;
+    }
 
-    private static synchronized void forgetToday() { todayCopy = null; todayKey = null; }
+    private static PrayerTimes todayCopy, tomorrowCopy;
+    private static String todayKey, tomorrowKey;
+
+    private static synchronized void forgetToday() { todayCopy = tomorrowCopy = null; todayKey = tomorrowKey = null; }
 
     /** every prayer moment of yesterday, today and tomorrow (the saved Aladhan times applied, as next() reads them): what an adhan alarm must be near to sound (AdhanLate) */
     static long[] aroundToday(Context c) {

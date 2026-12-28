@@ -48,10 +48,13 @@ final class ProblemSender {
         FileStore s = new FileStore(c);
         String[] w = ProblemReport.allowed(s) ? ProblemReport.waiting(s) : null;
         if (w == null || !BUSY.compareAndSet(false, true)) return;
-        try { ProblemReport.answered(s, w, post(ProblemReport.body(w[0], w[1]))); } catch (IOException | RuntimeException ignored) { } finally { BUSY.set(false); }
+        try { ProblemReport.answered(s, w, post(ProblemReport.body(w[0], w[1]), () -> still(s, w[0]))); } catch (IOException | RuntimeException ignored) { } finally { BUSY.set(false); }
     }
 
-    private static int post(String body) {
+    /** asked once more with the line open, just before a word goes: a «no» said meanwhile, or another report in its place, and nothing is sent */
+    private static boolean still(FileStore s, String number) { String[] now = ProblemReport.allowed(s) ? ProblemReport.waiting(s) : null; return now != null && now[0].equals(number); }
+
+    private static int post(String body, java.util.function.BooleanSupplier still) {
         HttpURLConnection con = null;
         try {
             con = (HttpURLConnection) new URL(URL).openConnection();
@@ -62,6 +65,8 @@ final class ProblemSender {
             con.setRequestMethod("POST"); con.setDoOutput(true); con.setFixedLengthStreamingMode(b.length);
             con.setRequestProperty("Content-Type", "application/json");
             con.setRequestProperty("User-Agent", "urtv/2 (Android TV)");
+            con.connect();
+            if (!still.getAsBoolean()) return -1;
             try (java.io.OutputStream o = con.getOutputStream()) { o.write(b); }
             return con.getResponseCode();
         } catch (IOException | RuntimeException e) {

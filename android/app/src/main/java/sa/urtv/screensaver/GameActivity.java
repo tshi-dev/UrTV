@@ -123,7 +123,7 @@ public abstract class GameActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         h.removeCallbacks(loop); h.post(loop); scene.wake(); if (sounds != null) sounds.wake(); if (phones != null) phones.room.shown(true);
         h.removeCallbacks(outAway); if (roomServer() != null) askOutside();   // kids mode or the lock may be on since
-        redraw();
+        guestsHere(); redraw();
         if (getIntent() != null && getIntent().getBooleanExtra("room", false)) { getIntent().removeExtra("room"); phonesPicked(1); boolean same = getIntent().getBooleanExtra("again", false); if (phonesWay() != null) { if (same) restart(phonesWay()); else phonesWay().run(); } }   // another screen of the same game sent the people here to play with the phones
     }
     /** HOME or another app in front: a round is paused, and a secret on the screen goes back behind its pass screen */
@@ -920,11 +920,17 @@ public abstract class GameActivity extends Activity {
         for (int i = 0; i < n; i++) { final int k = i; String s = HomeStore.read(this, h -> h.slot(k) == null ? null : h.slot(k).name); if (s != null) b.append(b.length() == 0 ? "" : en ? ", " : "، ").append(s); }
         return b.length() == 0 ? S.t("مين يلعب؟") : b.toString();
     }
+    /** «وضع الضيوف» came on while the people of the home stood on the screen: they go, and so does the line about one of them (R-1227) */
+    private boolean guestsHere() {
+        if (homeSeats == null && homeLine == null || HomeStore.on(this)) return false;
+        homeLine = null; if (homeSeats == null) return false;
+        closeFaces(); closeSeats(); namesMode = 0; return true;
+    }
     private void closeSeats() { if (homeSeats != null) { homeSeats.close(); homeSeats = null; } }
     /** the name is written: a known one is that person again; a new one chooses a character too */
     private void newPerson() {
         final HomePeople.Person known = HomeStore.read(this, h -> h.byName(nameText)), p = known != null ? known : HomeStore.add(this, nameText, ""); namesMode = 1; if (p == null) return;
-        homeSeats.came(p); if (known != null || !facesOn() || !scene.on()) return;
+        homeSeats.came(p); if (known != null || HomeStore.closed(this) || !facesOn() || !scene.on()) return;
         String[] with = new String[GamePeople.IDS.length]; for (HomePeople.Person o : HomeStore.read(this, HomePeople::all)) if (o != p) with[GamePeople.index(o.look)] = o.name;
         picker = new GameFaces(this, p.name, GamePeople.look(GamePeople.index(p.look), GamePeople.tone(p.look)), with, look -> { HomeStore.change(this, h -> { h.look(p.id, GamePeople.id(look)); return null; }); HomeStore.seats(this); });
         namesMode = 3;
@@ -997,9 +1003,10 @@ public abstract class GameActivity extends Activity {
     }
     private TextView padKey(String s, boolean focus) { TextView v = boxed(s, 48, GameLook.WORD); v.setSingleLine(true); v.setPadding(0, 0, 0, px(6)); v.setBackground(focus ? ringed(GameLook.GOLD, 16) : new android.graphics.drawable.InsetDrawable(round(GameLook.STONE, 16), px(6))); return v; }
     private void keyNames(boolean back, boolean ok, int dx, int dy) {
+        if (guestsHere()) { redraw(); return; }
         if (homeSeats != null && namesMode == 1) {
             int k = homeSeats.key(back, ok, dx, dy); if (k == HomeSeats.STAY) return;
-            if (k == HomeSeats.CLOSE) { closeSeats(); namesMode = 0; } else { padLang = en ? 1 : 0; pad = new GameNames.Pad(padLang == 0); nameText = ""; namesMode = 2; }
+            if (k == HomeSeats.CLOSE) { closeSeats(); namesMode = 0; } else if (HomeStore.closed(this)) { toast(S.t("مقفول من الرقابة الأبوية")); return; } else { padLang = en ? 1 : 0; pad = new GameNames.Pad(padLang == 0); nameText = ""; namesMode = 2; }
             redraw(); return;
         }
         if (namesMode == 2) {

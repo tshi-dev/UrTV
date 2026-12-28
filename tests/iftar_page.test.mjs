@@ -65,12 +65,12 @@ const hindi = s => s.replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 const ON = 'iftar=15';
 
 {   // an evening in the middle of Ramadan 1448, second by second
-  const o = await open(await at('2027-02-19', 252), ON), [m, f, i] = await day('2027-02-19');
+  const o = await open(await at('2027-02-19', 252), ON), [m, , i] = await day('2027-02-19'), [, f] = await day('2027-02-20');
   let r = await o.read();
   check('four minutes and twelve seconds before Maghrib: the countdown', r && r.ph === 'iftar' && r.n === '٠٤:١٢' && r.l === 'باقي على الإفطار', JSON.stringify(r));
   const t = s => { const [h, mi] = s.split(':'); return hindi(`${+h % 12 || 12}:${mi}`); };
   check('the adhan with its time, the day and the city', r.a === `أذان المغرب ${t(m)} م` && r.d === '١٢ رمضان ١٤٤٨' && r.c.startsWith('الرياض'), JSON.stringify(r));
-  check('the three boxes: التراويح after Isha with Isha\'s time, الإمساك today\'s Fajr, ورد اليوم the day\'s part', r.b.join('|') === `التراويح=بعد العشاء ${t(i)} م|الإمساك=${t(f)} ص|ورد اليوم=الجزء ١٢`, r.b.join('|'));
+  check('the three boxes: التراويح after Isha with Isha\'s time, الإمساك tomorrow\'s Fajr, ورد اليوم the day\'s part', r.b.join('|') === `التراويح=بعد العشاء ${t(i)} م|الإمساك=${t(f)} ص|ورد اليوم=الجزء ١٢`, r.b.join('|'));
   check('the thin bar does not say the same adhan', await o.p.evaluate(() => document.getElementById('adbar').hidden));
   await shot(o, 'saver-iftar-ar-1080');
   // only a digit changes: what is written in ten seconds

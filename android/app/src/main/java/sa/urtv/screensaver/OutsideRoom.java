@@ -16,7 +16,7 @@ final class OutsideRoom {
 
     OutsideRoom(String relay, QuizServer server, String hello, long now) {
         good = now;
-        link = new RelayLink(relay, (get, path, text) -> path.equals("/api/hello") ? get ? hello : null : server.api(get, path, path.equals("/api/join") ? guest(text) : text, () -> { }));
+        link = new RelayLink(relay, (get, path, text) -> path.equals("/api/hello") ? get ? hello : null : server.api(get, path, path.equals("/api/join") ? "o=1&" + guest(text) : text, () -> { }));
         link.start();
     }
 

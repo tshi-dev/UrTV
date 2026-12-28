@@ -49,13 +49,14 @@ public class NumbersActivity extends Activity {
     static void open(Context c) { c.startActivity(new Intent(c, NumbersActivity.class)); }
     /** the one question, after a game on the games' page; true when it opened. It counts as asked at once, so it never comes twice. */
     static boolean askNow(Context c) {
-        if (HomeStore.on(c) || HomeStore.asked(c) || !HomeStore.played(c)) return false;
+        if (HomeStore.chosen(c) || GuestsMask.on(c) || HomeStore.asked(c) || !HomeStore.played(c)) return false;
         HomeStore.setAsked(c); c.startActivity(new Intent(c, NumbersActivity.class).putExtra("offer", true)); return true;
     }
 
     @Override protected void attachBaseContext(Context base) { super.attachBaseContext(S.wrap(base)); }
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        if (GuestsMask.on(this)) { finish(); return; }   // the family's names (GuestsRule)
         getWindow().setWindowAnimations(0); setTitle(S.t("أرقام البيت"));
         try { display = Typeface.createFromAsset(getAssets(), "fonts/ThmanyahDisplay-Bold.otf"); medium = Typeface.createFromAsset(getAssets(), "fonts/Thmanyah-Medium.otf"); }
         catch (RuntimeException e) { display = Typeface.DEFAULT_BOLD; medium = Typeface.DEFAULT; }
@@ -65,6 +66,7 @@ public class NumbersActivity extends Activity {
     }
     @Override protected void onResume() {
         super.onResume();
+        if (GuestsMask.on(this)) { finish(); return; }   // the family's names (GuestsRule)
         AdGate.ask(this, a -> { if (offer && !a.free) { finish(); return; } if (locked == !a.free) return; locked = !a.free; if (tabs != null) show(tab); else if (locked && !offer) pages(ME); });
     }
     @Override protected void onDestroy() { drawn = -1; painter.shutdownNow(); super.onDestroy(); }

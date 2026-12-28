@@ -16,6 +16,7 @@ def check(name, ok, detail=""):
 src = {n: (SETUP / f"{n}.java").read_text(encoding="utf-8") for n in ("ProblemReport", "ProblemSender", "SetupRunner", "SetupActivity", "SetupHost")}
 act, send, run = src["SetupActivity"], src["ProblemSender"], src["SetupRunner"]
 check("one address, one place that sends, and it is counted", re.findall(r'"(https?://[^"]+)"', src["ProblemReport"] + send) == ["https://c.urtv.tv/r"] and send.count("openConnection()") == 1 and "NetLog.count(" in send)
+check("R-1228 a «no» said while the line opens still stops it: asked again just before the first word", "if (!still.getAsBoolean()) return -1;\n            try (java.io.OutputStream" in send and "now != null && now[0].equals(number)" in send)
 check("nothing is kept or sent without the yes", "!ProblemReport.allowed(s)) return;" in send and "ProblemReport.allowed(s) ? ProblemReport.waiting(s) : null" in send and send.count("post(ProblemReport.body(") == 1 and "if (wrong.isEmpty() || !allowed(s)) return false;" in src["ProblemReport"])
 go = act[act.index("private void go(final boolean undoIt)"):act.index("private void goAfterPin")]
 box = act[act.index("private TextView consentBox()"):act.index("private void reportNumber()")]
