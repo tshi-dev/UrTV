@@ -49,7 +49,7 @@ check("R-1237: every search of the settings leaves out the stocks card's rows wh
 check("R-1237: part of a row's old name still finds it", "fold(o[0]).contains(q)" in hub)
 
 check("R-1221: a page opened on a row keeps the focus there when a late answer builds the list again before the first key, and DOWN on the last row of a short page stays",
-      "if (!keyed && aimed != null && forceWant == null && page == null) forceWant = aimed;" in st and "keyed = true; aimed = null;" in st and "low.setNextFocusDownId(low.getId());" in st)
+      "if (!keyed && aimed != null && forceWant == null && page == null) forceWant = aimed;" in st and "keyed = true; aimed = null;" in st and "lowRow != null && lowRow.isFocused()) {\n            scroll.arrowScroll(View.FOCUS_DOWN);\n            return true;" in st)
 
 if not shutil.which("javac"):
     print("SKIP the rows of 4.4: no javac here")

@@ -42,6 +42,7 @@ public class SettingsActivity extends Activity {
     private Prefs prefs;
     private LinearLayout list;
     private ScrollView scroll;
+    private View lowRow;   // the last row of the page that is shown
     private int sideWidth, pageWidth;   // px, fixed in onCreate: the side pane and the whole page
     private int gapPx;                  // px between the side and the rows
     private TvosHub th;                 // its views (LAYOUT.md §11), with ts
@@ -451,6 +452,11 @@ public class SettingsActivity extends Activity {
     @Override public boolean dispatchKeyEvent(android.view.KeyEvent e) {
         if (e.getAction() == android.view.KeyEvent.ACTION_DOWN) returnWant = null;   // the person moves: the focus is theirs again
         if (e.getAction() == android.view.KeyEvent.ACTION_DOWN) { keyed = true; aimed = null; }   // 4.4 beta 4: from now on a redraw keeps the row the person is on
+        // R-1221: a page's last row keeps DOWN, what is under it scrolls up (Android went across to the side list, and that opened another section)
+        if (e.getAction() == android.view.KeyEvent.ACTION_DOWN && e.getKeyCode() == android.view.KeyEvent.KEYCODE_DPAD_DOWN && lowRow != null && lowRow.isFocused()) {
+            scroll.arrowScroll(View.FOCUS_DOWN);
+            return true;
+        }
         if (okHold.key(e.getKeyCode(), e.getAction(), android.os.SystemClock.uptimeMillis())) {
             // a build waited for this release: the row that saw the press takes its click first, then the list is built
             boolean done = super.dispatchKeyEvent(e);
@@ -1208,11 +1214,8 @@ public class SettingsActivity extends Activity {
         if (group != null && rows().isEmpty()) { group = null; aimed = null; forceWant = null; render(); return; }   // none of its rows is here now (a card or a part that is off): the section
         arrange();   // the rows in their section's order, with its headers
         if (!classic && roomsFor(screen)) roomRows();
-        if (!classic) {   // R-1221: a short page: DOWN on its last row stays there (Android went across to the side list, and that opened another section)
-            View low = null;
-            for (int i = 0; i < list.getChildCount(); i++) if (list.getChildAt(i).isFocusable()) low = list.getChildAt(i);
-            if (low != null) { if (low.getId() == View.NO_ID) low.setId(View.generateViewId()); low.setNextFocusDownId(low.getId()); }
-        }
+        lowRow = null;
+        if (!classic) for (int i = 0; i < list.getChildCount(); i++) if (list.getChildAt(i).isFocusable()) lowRow = list.getChildAt(i);
         if (tiles && ts != null) { tvosHub(want, wasIndex); return; }   // «tvOS»: its own first screen
         if (tiles) { hub(want, wasIndex); return; }   // 4.3.2: a screen of buttons, after the rows were made (none of them is shown on it)
         if (sideFocus) {   // the focus stays on (or goes to) the section's item in the side list: the rows are only shown

@@ -50,7 +50,7 @@ async function open(file, hash, { width = 1920, height = 1080 } = {}) {
 }
 // the page's own words: everything a person reads but the Arabic content (and the hidden parts)
 const ownText = p => p.evaluate(() => {
-  const skip = 'li.quote, li.src, li.tafsir, li.adf .s, [hidden], script, style';
+  const skip = 'li.quote, li.src, li.tafsir, li.adf .s, .sd-ay, [hidden], script, style';
   const walk = (el, out) => {
     if (el.matches && el.matches(skip)) return;
     if (el.nodeType === 1 && getComputedStyle(el).display === 'none') return;
