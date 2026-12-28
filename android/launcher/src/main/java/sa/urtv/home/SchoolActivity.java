@@ -53,7 +53,7 @@ public class SchoolActivity extends MiniPage implements TextTarget {
         if (cfg == null) cfg = ConfigSnapshot.ui(this);
         day = now();
         head(S.t("صباح المدرسة"), S.t("كم باقي وتطلعون، كبير على شاشتك وشاشة التوقف"));
-        final int top = TOP + lower(), h = big > 1.05f ? 74 : 82;
+        final int top = TOP + lower(), h = big > 1.05f ? 74 : 90;
         SchoolRule.Plan p = School.plan(this);
 
         LinearLayout col = column(ROWS_W, Dir.start(), EDGE, top);
@@ -74,6 +74,7 @@ public class SchoolActivity extends MiniPage implements TextTarget {
         LinearLayout side = column(SIDE_W, Dir.end(), EDGE, top);
         for (int i = 0; i < 7; i++) { typed[i] = p.words[i]; days[i] = day(side, h - 6, i); }
         note = text("", 25, regular, look.sub);
+        note.setMinLines(2);   // one line or two, the box stays as it is
         note.setBackground(GlassPaint.fill(this, panel(), 14, 0));
         note.setPadding(px(26), px(14), px(26), px(16));
         LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(-1, -2);

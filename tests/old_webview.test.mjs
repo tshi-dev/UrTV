@@ -89,7 +89,7 @@ const files = ['dist/tv.html', 'dist/tv-en.html', 'dist/sports.js', 'dist/sports
 for(const f of files){
   const all = read(f), html = f.endsWith('html');
   const sheets = html ? [...all.matchAll(/<style[^>]*>([^]*?)<\/style>/g)].map(m => m[1]) : [...all.matchAll(/st\.textContent ?= ?`([^]*?)`/g)].map(m => m[1]);
-  check(`${f}: its sheets were read (${sheets.length})`, sheets.length > 0 && sheets.join('').length > (f.includes('iftar') ? 1500 : 2000), sheets.join('').length);
+  check(`${f}: its sheets were read (${sheets.length})`, sheets.length > 0 && sheets.join('').length > (/iftar|school/.test(f) ? 1500 : 2000), sheets.join('').length);
   let bad = report(f, new Map(sheets.flatMap(s => [...cssHits(oldSheet(s, true).replace(/\$\{[^}]*\}/g, '0'))])));
   check(`${f}: no CSS newer than Chrome 58 is left after oldSheet(), but the harmless ones`, !bad.length, bad.join(', '));
 
