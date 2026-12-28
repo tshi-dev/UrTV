@@ -1181,6 +1181,9 @@ public class SettingsActivity extends Activity {
         final boolean playBox = GamePrefs.playBox(this);
         row("وش نلعب؟", playBox ? "مفعّل، آخر الألعاب: تقولون كم أنتم، ويختار لكم لعبة" : "متوقف، يختار لكم لعبة تناسبكم", R.drawable.ic_hub_games,
             new Runnable() { public void run() { GamePrefs.setPlayBox(SettingsActivity.this, !playBox); render(); } });
+        // 4.4 «البيت نايم»: the home's own page (how long)
+        row("البيت نايم", Asleep.on(this) ? "مفعّل، ويرجع كل شي وحده" : "ساعة أو ساعتين أو إلى الفجر، ما يطلع منا أي صوت", R.drawable.ic_asleep,
+            new Runnable() { public void run() { openHomePage("AsleepActivity"); } });
         // 4.5 «ختمة البيت»: the home's own page; the parts and the names are kept here (KhatmaStore), and changed there and from the phones
         row("ختمة البيت", "ثلاثين جزء يتقاسمها أهل البيت، من التلفزيون ومن الجوال", R.drawable.ic_khatma,
             new Runnable() { public void run() { openHomePage("KhatmaActivity"); } });

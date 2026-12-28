@@ -47,12 +47,15 @@ public class AdhanReceiver extends BroadcastReceiver {
             int front = AdhanFront.now(context);
             int voice = prayer < 0 ? prefs.playVoiceFor(context, false) : prefs.playFor(context, prayer);   // 4.4 «أذان كل صلاة»
             boolean silent = voice == PrayerSound.SILENT
-                    || QuietHours.silencesAdhan(prefs.quietOn(), prefs.quietNow(context), prefs.quietAdhan(), prayer);   // 4.4 «ساعات الهدوء»
+                    || QuietHours.silencesAdhan(prefs.quietOn(), prefs.quietHoursNow(context), prefs.quietAdhan(), prayer);   // 4.4 «ساعات الهدوء»
+            boolean heard = prefs.adhanOn() && !silent && AdhanPlan.mayPlay(prefs.adhanSaverOnly(), front);   // it would sound now
+            int asleep = sa.urtv.home.AsleepNow.adhan(context, due);   // 4.4 «البيت نايم»: as always, unless the family chose another way for these hours
+            if (asleep == sa.urtv.home.AsleepNow.CARD) silent = true;
             boolean play = prefs.adhanOn() && AdhanPlan.mayPlay(prefs.adhanSaverOnly(), front) && !silent;
-            boolean notice = prefs.adhanNotice() && prefs.screenOn(prayer);   // 4.4 beta 4: a prayer set to no screen has no notice either
-            boolean cannon = RamadanDay.cannon(context, prefs, play, prayer, due, now);   // 4.5 «مدفع الإفطار»: once, just before this adhan; never without it
-            if (play) MusicService.adhan(context, voice, null, 0, prayer, cannon);
-            else if (prefs.adhanOn() && silent) Log.i("UrTVAdhan", "adhan silent: this prayer is set to no sound (its time and card stay)");
+            boolean notice = (prefs.adhanNotice() || asleep == sa.urtv.home.AsleepNow.CARD && heard) && prefs.screenOn(prayer);   // 4.4 beta 4: a prayer set to no screen has no notice either
+            boolean cannon = RamadanDay.cannon(context, prefs, play && asleep == sa.urtv.home.AsleepNow.ASIS, prayer, due, now);   // 4.5 «مدفع الإفطار»: once, just before this adhan; never without it
+            if (play) MusicService.adhan(context, voice, null, 0, prayer, cannon, asleep == sa.urtv.home.AsleepNow.SOFT);
+            else if (prefs.adhanOn() && silent) Log.i("UrTVAdhan", "adhan silent: this prayer (or this hour) is set to no sound (its time and card stay)");
             else if (prefs.adhanOn()) Log.i("UrTVAdhan", "adhan skipped: another app is in front (saver-only is on)");
             if (notice) AdhanNotice.show(context, prayer);
             boolean saver = AdhanPlan.startSaver(prefs.adhanSaverAt(), front) && AdhanSaver.start(context);   // after the adhan and the notice: nothing waits for it

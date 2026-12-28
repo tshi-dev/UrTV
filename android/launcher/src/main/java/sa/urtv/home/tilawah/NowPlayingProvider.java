@@ -20,6 +20,7 @@ import android.os.Bundle;
  * 4.4: ".../ads", one row (takka, zadhm, playing): where the two ads may stand and whether they may move (docs/ADS.md).
  * 4.5: ".../guests", one row (guests 1 or 0), «وضع الضيوف»: on or off, never its Wi-Fi.
  * 4.5: ".../start_app", one row (name), what opens by itself when the TV starts («-»: nothing); call("start_app") hands its choices and takes one (StartApp).
+ * 4.4: ".../asleep", one row (until), «البيت نايم»: until when, 0 for off.
  * 4.4: ".../kids", one row (on 1 or 0), kids mode, which the screensaver's page reads (no kick-off notice over it then); and
  * call("kickoff_whistle"), the whistle once for «جرّب التنبيه» (never over the adhan).
  */
@@ -41,7 +42,7 @@ public class NowPlayingProvider extends ContentProvider {
         }
         if (uri != null && "ads".equals(uri.getLastPathSegment())) {   // 4.4 the two ads (read only, docs/ADS.md): whether Takka and Zadhm's line in the settings may be shown (AdRule), and whether anything plays (nothing moves then; Ads.playbackChanged says when it changes)
             MatrixCursor k = new MatrixCursor(new String[]{"takka", "zadhm", "playing", "zadhm_shown", "zadhm_open"});
-            k.addRow(new Object[]{sa.urtv.home.Ads.games(getContext()) ? 1 : 0, sa.urtv.home.Ads.line(getContext()) ? 1 : 0, MusicService.carryOurPlaying() ? 1 : 0, sa.urtv.home.Ads.shown(getContext()), sa.urtv.home.Ads.opened(getContext())});
+            k.addRow(new Object[]{sa.urtv.home.Ads.games(getContext()) ? 1 : 0, sa.urtv.home.Ads.line(getContext()) ? 1 : 0, MusicService.carryOurPlaying() || sa.urtv.home.AsleepNow.on(getContext()) /* «البيت نايم»: the games stay silent */ ? 1 : 0, sa.urtv.home.Ads.shown(getContext()), sa.urtv.home.Ads.opened(getContext())});
             return k;
         }
         if (uri != null && "pin_set".equals(uri.getLastPathSegment())) {   // «ابدأ بـ» «للصغار» waits for a PIN (read only: set or not, never the PIN)
@@ -74,6 +75,11 @@ public class NowPlayingProvider extends ContentProvider {
             String[] now = sa.urtv.home.StartApp.now(getContext());
             MatrixCursor a = new MatrixCursor(new String[]{"name"});
             a.addRow(new Object[]{now[0].isEmpty() ? "-" : now[1]});
+            return a;
+        }
+        if (uri != null && "asleep".equals(uri.getLastPathSegment())) {   // 4.4 «البيت نايم» (read only): until when, by the time since the TV started, 0 when it is off; the screensaver's copy is its AsleepMask
+            MatrixCursor a = new MatrixCursor(new String[]{"until"});
+            a.addRow(new Object[]{sa.urtv.home.AsleepNow.untilUp(getContext())});
             return a;
         }
         if (uri != null && "eid".equals(uri.getLastPathSegment())) {   // 4.5 «العيد» (read only): off, an Eid that was turned off, the day they said it is; the screensaver's copy is its EidMask

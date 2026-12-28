@@ -48,6 +48,7 @@ import java.util.List;
  *   phone_cities  arg = words           -> cities: the built-in names that match (at most 20)
  *   clean_mask (READ_CONFIG)  extras mask 0|1|2 -> «الوضع البسيط» as the home has it now (CleanMask)
  *   guests_mask (READ_CONFIG)  extras mask 0|1 -> «وضع الضيوف» as the home has it now (GuestsMask)
+ *   asleep_mask (READ_CONFIG)  extras until = its end, by the time since the TV started, 0 for off -> «البيت نايم» (Asleep)
  *   eid_mask (READ_CONFIG)  extras eid = the page's words -> «تهنئة العيد» as the home has it now (EidMask)
  *   turn_people (READ_CONFIG) -> names («دور مين؟», TurnPeople)
  *   school_mask (READ_CONFIG)  extras on 0|1 -> «صباح المدرسة» as the home has it now (SchoolMask)
@@ -136,6 +137,13 @@ public class ConfigProvider extends ContentProvider {
             if (c == null || c.checkCallingPermission("sa.urtv.screensaver.READ_CONFIG") != android.content.pm.PackageManager.PERMISSION_GRANTED)
                 throw new SecurityException("the home only");
             GuestsMask.keep(c, extras == null ? -1 : extras.getInt("mask", -1));
+            return new Bundle();
+        }
+        if ("asleep_mask".equals(method)) {   // 4.4 «البيت نايم» was pressed in the home: until when, 0 for off (Asleep)
+            Context c = getContext();
+            if (c == null || c.checkCallingPermission("sa.urtv.screensaver.READ_CONFIG") != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                throw new SecurityException("the home only");
+            Asleep.keep(c, extras == null ? -1 : extras.getLong("until", -1));
             return new Bundle();
         }
         if ("eid_mask".equals(method)) {   // 4.5 «تهنئة العيد»: its switch, or the answer to «العيد بكرة؟», in the home: our copy of it now (EidMask)

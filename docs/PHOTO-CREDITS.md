@@ -265,3 +265,9 @@ looked at before it was picked (`photos/covers/sheet-<id>.jpg` shows a pack as i
 | File | Title | Author | Licence |
 |---|---|---|---|
 | school/dunes.jpg | [Sand Dunes sa](https://commons.wikimedia.org/wiki/File:Sand_Dunes_sa.jpg) | Meshari Alawfi | CC BY 4.0 ([licence](https://creativecommons.org/licenses/by/4.0); cropped to 16:9 and resized to 1920×1080) |
+
+## The house asleep (4.4 «البيت نايم»), in the home app: assets/asleep
+
+| File | Title | Author | Licence |
+|---|---|---|---|
+| kafd-night.webp | [King Abdullah Financial District (KAFD), Riyadh, Saudi Arabia, 2026](https://commons.wikimedia.org/wiki/File:King_Abdullah_Financial_District_(KAFD),_Riyadh,_Saudi_Arabia,_2026.jpg) | Saudi Press Agency | CC BY-SA 4.0 ([licence](https://creativecommons.org/licenses/by-sa/4.0); cropped to 16:9 and resized to 1920×1080) |

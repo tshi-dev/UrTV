@@ -20,7 +20,7 @@ import sa.urtv.screensaver.games.reciter.VerseGate;
 final class ReciterVoice {
     private static final int AGAIN_MS = 1500, RETRY_MS = 2000;
     private final Context app; private final AudioManager am; private final Handler h = new Handler(Looper.getMainLooper()); private final VerseGate gate = new VerseGate();
-    private final AudioFocusRequest focus; private MediaPlayer mp; private File file; private boolean held, adhan, broken, closed; private int asked;
+    private final AudioFocusRequest focus; private MediaPlayer mp; private File file; private boolean held, adhan, asleep, broken, closed; private int asked;
     private static final AudioAttributes HOW = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build();
 
     ReciterVoice(Context c) {
@@ -34,6 +34,8 @@ final class ReciterVoice {
     boolean needsOk() { return gate.needsOk(); }
     /** it waits because of an adhan (or a dua) */
     boolean adhan() { return adhan && gate.state() == VerseGate.State.WAIT; }
+    /** …or because the house is asleep («البيت نايم»): the verse comes when it is over */
+    boolean asleep() { return asleep && gate.state() == VerseGate.State.WAIT; }
     /** the file does not play on this TV: it failed twice in a row */
     boolean broken() { return broken; }
     /** OK while another app keeps the sound */
@@ -47,14 +49,15 @@ final class ReciterVoice {
     private void ask() {
         final int n = ++asked; h.removeCallbacks(again);
         if (!gate.mayAsk() || closed) return;
-        Thread t = new Thread(() -> { boolean live = NowPlayingBridge.adhanState(app).optBoolean("live", false); h.post(() -> { if (n == asked && !closed) answer(live); }); }, "reciter-adhan");   // the launcher is another app: never asked on the screen's thread
+        Thread t = new Thread(() -> { boolean live = NowPlayingBridge.adhanState(app).optBoolean("live", false); Asleep.sure(app); h.post(() -> { if (n == asked && !closed) answer(live); }); }, "reciter-adhan");   // the launcher is another app: never asked on the screen's thread
         t.setDaemon(true); t.start();
     }
     private final Runnable again = this::ask;
     private void answer(boolean live) {
         adhan = live;
+        asleep = Asleep.on(app);
         if (!gate.mayAsk()) return;
-        if (!live && (held || am == null || take())) { held = true; if (gate.granted()) start(); return; }
+        if (!live && !asleep && (held || am == null || take())) { held = true; if (gate.granted()) start(); return; }
         h.postDelayed(again, AGAIN_MS);
     }
     private final AudioManager.OnAudioFocusChangeListener before8 = this::changed;   // one object, so that giving it back finds it

@@ -150,6 +150,11 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
 
     // what was on when the adhan started, so it comes back afterwards
     private boolean resumeAfterAdhan;
+    /** «البيت نايم» was turned on during an adhan: what that adhan paused does not come back after it */
+    private static volatile boolean staysQuiet;
+    /** «البيت نايم» was turned on: decided inside the service, after what is already on its way there, so an adhan that begins now is never the one that stops */
+    static final String ACTION_HUSH = "sa.urtv.home.HUSH";
+    static void hush(Context c) { if (playing || buffering || waitingFocus) start(c, intent(c, ACTION_HUSH)); }
     private int adhanVoice = 1;
     private boolean adhanFromCache;
     /** the adhan on is a preview (a few seconds of a muezzin or of the volume), not the one for a prayer */
@@ -338,12 +343,13 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
     static void adhan(Context c, int voice, String name, int previewSeconds) { adhan(c, voice, name, previewSeconds, -1); }
 
     /** `prayer`: PrayerTimes' number of the prayer this adhan is for (the bars name it), -1 when none */
-    static void adhan(Context c, int voice, String name, int previewSeconds, int prayer) { adhan(c, voice, name, previewSeconds, prayer, false); }
+    static void adhan(Context c, int voice, String name, int previewSeconds, int prayer) { adhan(c, voice, name, previewSeconds, prayer, false, false); }
 
-    /** `cannon`: 4.5, the iftar's cannon goes before it (RamadanDay.cannon decided) */
-    static void adhan(Context c, int voice, String name, int previewSeconds, int prayer, boolean cannon) {
+    /** `cannon`: 4.5, the iftar's cannon goes before it (RamadanDay.cannon decided); `soft`: 4.4 «البيت نايم», its opening alone, at a low level (AsleepRule) */
+    static void adhan(Context c, int voice, String name, int previewSeconds, int prayer, boolean cannon, boolean soft) {
         start(c, intent(c, ACTION_PLAY_ADHAN)
                 .putExtra("cannon", cannon)
+                .putExtra("soft", soft)
                 .putExtra("prayer", prayer)
                 .putExtra(EXTRA_VOICE, voice)
                 .putExtra(EXTRA_SECONDS, previewSeconds)
@@ -420,6 +426,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         foreground();
 
         cannonFirst = intent.getBooleanExtra("cannon", false);   // 4.5: only an adhan's own start says it (AdhanReceiver)
+        softFirst = intent.getBooleanExtra("soft", false);
         switch (action) {
             case ACTION_PLAY_SURAH: {   // 4.4: a surah heard half way goes on from its place (SurahPlaces); the next surah after an end starts at 0
                 String rid = intent.getStringExtra(EXTRA_RECITER);
@@ -446,13 +453,14 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
             case ACTION_SEEK_BY: seekBy(intent.getIntExtra(EXTRA_DELTA, 0)); break;
             case ACTION_SLEEP: setSleep(intent.getIntExtra(EXTRA_MINUTES, 0)); break;
             case ACTION_STOP: stopPlayback(); break;
+            case ACTION_HUSH: if (source == Prefs.SOURCE_ADHAN && adhanLive && duaNow == null) staysQuiet = true; else stopPlayback(); break;
             case ACTION_STOP_ADHAN: if (source == Prefs.SOURCE_ADHAN) finishAdhan(); break;   // what it paused comes back, as when it ends by itself
             case ACTION_KEEP: break;   // foreground() above did it
             default: break;
         }
         // a command that started nothing (a pause with nothing loaded, a timer of 0, an unknown reciter) must not leave the service
         // foreground for good; a command that plays (radio, adhan) is left to its own course
-        boolean mayLeaveNothing = !ACTION_PLAY_RADIO.equals(action) && !ACTION_PLAY_ADHAN.equals(action) && !ACTION_PLAY_DUA.equals(action) && !ACTION_STOP.equals(action);
+        boolean mayLeaveNothing = !ACTION_PLAY_RADIO.equals(action) && !ACTION_PLAY_ADHAN.equals(action) && !ACTION_PLAY_DUA.equals(action) && !ACTION_STOP.equals(action) && !ACTION_HUSH.equals(action);
         if (IdleCommand.leavesNothing(mayLeaveNothing, source == Prefs.SOURCE_NONE, player != null, sleepUntil)) stopIdle();
         return START_NOT_STICKY;
     }
@@ -611,6 +619,8 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         pendingDua = null;
         final boolean withCannon = cannonFirst;   // 4.5: for this one call only
         cannonFirst = false;
+        final boolean softly = softFirst;   // 4.4 «البيت نايم»: for this one call only
+        softFirst = false;
         handler.removeCallbacks(previewStop);
         handler.removeCallbacks(shortTick);
         // the owner's choice (step 28b): a muted TV is unmuted for the adhan and muted again when it ends (adhanVolumeBack, every way the adhan can end).
@@ -631,7 +641,8 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         cannon.drop();   // what was to start after an earlier one does not
         final boolean gone = OwnAdhan.isOwn(wanted) && !OwnAdhan.existsOf(this, wanted);   // the recording was removed: a numbered voice
         final int voice = gone ? prefs.voice() : wanted;
-        int length = previewSeconds == 0 ? AdhanVoices.length(prefs.adhanTakbir(), prefs.adhanShort()) : AdhanVoices.FULL;
+        soft = softly;
+        int length = soft ? AdhanVoices.TAKBIR : previewSeconds == 0 ? AdhanVoices.length(prefs.adhanTakbir(), prefs.adhanShort()) : AdhanVoices.FULL;
         adhanCutMs = duaUrl != null ? 0 : AdhanVoices.cutMs(length, voice);   // a dua plays whole
         adhanFadeMs = duaUrl != null ? 0 : AdhanVoices.fadeMs(length);
         if (gone && duaUrl == null) name = null;
@@ -639,6 +650,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         Log.i("UrTVAdhan", "adhan start: prayer=" + prayer + (previewSeconds > 0 ? " preview=" + previewSeconds + "s" : " live") + " tv_muted_before=" + mutedBefore);   // before the unmute: the first read
         adhanVolumeUp();
         boolean comeBack = prepareAdhanPause();   // false when an adhan was already on
+        if (!wasAdhan) staysQuiet = false;
         if (!wasAdhan) resumeAfterAdhan = comeBack;   // the first adhan's answer stays: what it paused still waits
         adhanPreview = previewSeconds > 0;
         source = Prefs.SOURCE_ADHAN;
@@ -690,6 +702,8 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
     // ---- 4.5 «مدفع الإفطار»: one soft boom before the Maghrib adhan in Ramadan, at the adhan's own level
 
     private boolean cannonFirst;
+    /** 4.4 «البيت نايم»: the adhan asked for now is the quiet opening; and the one that plays is */
+    private boolean softFirst, soft;
     private final IftarCannon cannon = new IftarCannon(new IftarCannon.Clock() {
         @Override public boolean in(Runnable r, long ms) { return handler.postDelayed(r, ms); }
         @Override public void cancel(Runnable r) { handler.removeCallbacks(r); }
@@ -771,7 +785,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         handler.removeCallbacks(shortTick);
         adhanCutMs = 0;
         adhanVolumeBack();
-        boolean resume = resumeAfterAdhan;
+        boolean resume = resumeAfterAdhan && !staysQuiet;
         resumeAfterAdhan = false;
         adhanName = null; adhanLive = false; adhanPrayer = -1; duaNow = null;
         if (resume && pausedSource == Prefs.SOURCE_SURAH) {
@@ -808,6 +822,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
             prefs.setSavedTvVolume(savedVolume);
         }
         int want = AdhanLevel.index(volumePercent, max);   // the adhan's own level, or a dua's (4.4); -1 «مثل صوت التلفزيون»: left as it is
+        if (soft) want = sa.urtv.home.AsleepNow.softStep(want, savedVolume, max);   // «هادي وقصير»: never louder than the family's own level
         if (want >= 0) {
             audio.setStreamVolume(AudioManager.STREAM_MUSIC, want, 0);
             sa.urtv.home.MuteKeep.ours(this, "adhan_volume_set");   // a volume set can end a mute by itself on some TVs: the state after it is in the log

@@ -692,6 +692,7 @@ public class MainActivity extends Activity {
         if (eidUp() || schoolUp()) return false;   // the home's last picture is of the home, not of a greeting over it
         if (iftarUp()) return false;   // 4.5: the next cold start does not open on yesterday's iftar
         if (watchUp()) return false;   // nor on the children's moon
+        if (Asleep.on(this)) return false;   // 4.4 «البيت نايم»: nor on a darker one
         boolean back = stage() != null && (scenesOn || !ownSettled()) ? ownSettled() : scenesOn && sceneHome != null ? sceneHome.settled() : wallFront.getDrawable() != null && wallFront.getAlpha() >= 1f;   // the fade is over
         return WallFirstFrame.snapshotSettled(homeLook != null && homeLook.busy() || snapGoing != null && snapGoing.getParent() != null, back, homeCard.settled(), sideCards == null || sideCards.settled(),
                 appsSettled() && simpleDrawn == simpleAsked && prayerDrawn == prayerAsked, ownSettings().equals(drawnWith));
@@ -2261,6 +2262,7 @@ public class MainActivity extends Activity {
             @Override public boolean guestsOn() { return Guests.on(MainActivity.this); }
             @Override public void guests() { guestsSwitch(); }
             @Override public void openGuests() { openGuestsPage(); }
+            @Override public void openAsleep() { launch(new Intent(MainActivity.this, AsleepActivity.class)); }
             @Override public String updateLine() { return MainActivity.this.buildMismatchLine(); }
             @Override public void openUpdate() { launchGuarded(ParentalPolicy.PILL_UPDATES, new Intent(MainActivity.this, UpdateActivity.class), "تحديث تلفزيوني"); }
             @Override public void openSleep(View anchor) { guarded(ParentalPolicy.PILL_SLEEP, null, WatchWords.NAME, () -> showWatch()); }
