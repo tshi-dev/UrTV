@@ -89,7 +89,7 @@ check("forehead, charades: the turn goes past a phone that is not there (PhoneTu
 check("odd-one: «العب من جديد» goes on at once only when nobody has left; else the room opens again and nobody who is gone is dealt a word", "if (onPhones() && phones.room.active() == phones.room.count()) { begin(" in od)
 gu = src("GuessActivity.java")
 check("guess: every phone bids on a number pad (a text card, self = 1), only the top bid gets the typing fields, the others wait; the topics come from the bundled bank and nothing repeats on this TV; points only",
-      "GamePhoneRoom.TEXT" in gu and ", null, 1)" in gu and "phones.room.hold(i," in gu and 'GameBundles.load(this, "guess")' in gu and "GamePrefs.remember(this, id(), r)" in gu and "money" not in gu.lower())
+      "GamePhoneRoom.TEXT" in gu and ", null, 1)" in gu and "phones.room.others(game.winner, " in gu and 'GameBundles.load(this, "guess")' in gu and "GamePrefs.remember(this, id(), r)" in gu and "money" not in gu.lower())
 check("guess: built but HIDDEN (no registry entry, no filter entry) until its topic lists are checked against sources; the activity stays in the manifest", "GuessActivity" in manifest and "GuessActivity" not in reg and '"guess"' not in reg)
 check("the bundled guess topics are a bundle", (ROOT / "assets/games/guess.gb").read_bytes()[:3] == b"GB1" and "فواكه".encode() not in (ROOT / "assets/games/guess.gb").read_bytes())
 dr = src("DrawActivity.java"); srv = src("QuizServer.java")

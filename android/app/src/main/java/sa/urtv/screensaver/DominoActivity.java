@@ -274,7 +274,7 @@ public class DominoActivity extends GameActivity {
         group(barViews, new Runnable() { @Override public void run() {
             DominoTable.State st = tb.state();
             int turn = st == DominoTable.State.ROUND_END || st == DominoTable.State.GAME_END ? -1 : tb.game.turn();
-            for (int i = 0; i < tb.game.players; i++) root.addView(seat(i, i == turn), scene.box(seatW(), SEAT_H + 14, seatX(i), SEAT_Y));
+            for (int i = 0; i < tb.game.players; i++) { View v = seat(i, i == turn); if (turn >= 0 && i != turn) v.setAlpha(.55f); root.addView(v, scene.box(seatW(), SEAT_H + 14, seatX(i), SEAT_Y)); }
             if (tb.game.players != 2) return;
             int left = tb.game.boneyard(); String t = left == 0 ? S.t("ما بقي حجر للسحب") : S.t("السحب: %s", num(left));
             if (left > 0) root.addView(new PileView(DominoActivity.this, Math.min(4, left)), scene.box(300, 160, 810, 86));
@@ -343,7 +343,8 @@ public class DominoActivity extends GameActivity {
                 goneShown = gone(); String go = goneShown ? S.t("جوال %s مو متصل، خلّ الكمبيوتر يلعب الدور", names[g.turn()]) : null;
                 if (go != null) { root.addView(pill(go, fitLine(go, 44, 1100), true, true), scene.box(1240, 110, 340, 926)); return; }
                 String head = over ? S.t("خلصت الجولة") : S.t("دور %s", names[g.turn()]);
-                root.addView(oneLine(text(head, 60, GameLook.WHITE, true), 860), at(880, 96, EDGE, 942));
+                if (over) root.addView(oneLine(text(head, 60, GameLook.WHITE, true), 860), at(880, 96, EDGE, 942));
+                else speaks("", head, who[g.turn()], GamePeople.THINK, playerColour(g.turn()), 1920 - EDGE - 880, 922, 880, 126);
                 end(said == null ? target : said + S.sep() + target, 36, 880, 960); return;
             }
             boolean many = tb.shown() >= 0 && g.count(tb.shown()) > MANY; String head, more = null;

@@ -1011,7 +1011,6 @@
 ابدأ الوقت	Start the time
 صوّتوا من جوالاتكم	Vote on your phones
 عدّوا الأصوات	Count the votes
-عدّوا الأصوات أو الأصابع	Count the votes or the fingers
 كل واحد بجواله، والريموت للمضيف	Everyone on their phone, the remote for the host
 شافوا %s من %s	%s of %s have seen it
 لازم %s لاعبين على الأقل	At least %s players needed
@@ -1039,7 +1038,7 @@
 %s: الكلمة خمسة حروف	%s: the word has five letters
 %s: ما نعرف هذي الكلمة	%s: we don’t know that word
 خمّن الكلمة: %s من %s	Guess the word: %s of %s
-أول جواب من %s، وباقي ثواني	First answer from %s, a few seconds left
+أول جواب، وباقي ثواني	First answer, a few seconds left
 كلمة لكل خانة تبدأ بحرف %s	A word for every box starting with %s
 أي طرف؟	Which end?
 العب من جوالك	Play from your phone
@@ -1380,7 +1379,7 @@
 من يسمّي أكثر في الموضوع؟	Who can name the most on a topic?
 جواب %s: %s من %s	%s: %s of %s
 على %s تسمية %s	%s has to name %s
-الكتابة الآن عند %s	%s is typing now
+الكتابة الآن عند	Typing now
 اكتب %s من: %s	Write %s of: %s
 كم تقدر تسمّي؟ من ١ إلى %s	How many can you name? From 1 to %s
 ما نجح: كل البقية +%s	Missed: everyone else +%s
@@ -1854,6 +1853,7 @@ tvOS	tvOS
 بصوت عالي، أو اختر سؤالًا	Out loud, or pick a question
 السؤال لك من %s	A question for you from %s
 سؤال من %s إلى %s	A question from %s to %s
+سؤال إلى %s من	A question to %s from
 جاوب بصوت عالي	Answer out loud
 اسمعوا الجواب زين	Listen well to the answer
 كسبت نقطة	You won a point
@@ -2433,7 +2433,6 @@ tvOS	tvOS
 %s تلميحات	%s clues
 %s يبدأون، ولهم %s كلمات	%s start, with %s words
 %s. قل كلمة وحدة، وكم كلمة تربط؟	%s. Say one word, and how many it links
-%s: اختاروا كلمة	%s: pick a word
 أي واحد يفتح	Anyone opens
 إذا اتفقتوا	When you all agree
 ابعدوا عنها	Stay away from it
@@ -2443,7 +2442,7 @@ tvOS	tvOS
 اكتب كلمة فيها حروف	Type a word with letters
 التلميحات	Clues
 الكابتن	The captain
-الكابتن %s: كلمة وحدة، وكم كلمة تربط؟	Captain %s: one word, and how many it links?
+الكابتن: كلمة وحدة، وكم كلمة تربط؟	The captain: one word, and how many it links?
 الكابتن قالها	Said aloud
 الكابتن يشوف المفتاح	The captain sees the key
 الكابتن يفكر في كلمة	The captain is thinking of a word

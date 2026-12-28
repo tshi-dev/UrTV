@@ -534,6 +534,7 @@ python3 tests/add_lag_test.py   # 4.4 beta 2: adding leagues and clubs never fre
 python3 tests/match_teams_button_test.py   # 4.3.1: «فرقي» in the matches page's header opens the settings' teams chooser (the page is made again on return
 python3 tests/net_test.py   # Net: the small GET the apps use for their own data files (IPv4 first, 4 s per address, a deadline, a size cap,
 python3 tests/phone_room_test.py   # «اللعب بالجوالات»: the generic phone room of the party games and the game-only server on a plain JVM (tests/Ph
+python3 tests/first_press_test.py   # whose turn it is stands large and lit in every game, the first press is decided once, nobody answers for somebody else (R-1330 to R-1334)
 python3 tests/radio_fault_test.py   # 4.3.1 «الإذاعة»: why a station stopped, in one plain line (no internet / the station did not answer / format n
 python3 tests/settings_sections_test.py   # 4.3.2 «الإعدادات تكون مضبوطة»: every option lives in the one section it belongs to, in a set order, found by a
 python3 tests/settings_findability_test.py   # 4.4 beta 4 (the owner, the findability review): one tree in every settings style, every audited row reachable within section ← row ← picker, the hidden features found by their words

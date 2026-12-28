@@ -422,7 +422,7 @@ function holdCard(c, got) {
 }
 function dot(k) { var d = h('div', 'dot'); d.style.background = COLORS[k] || COLORS[0]; return d; }
 function sayCard(c, got) {
-  var x = c.x || {}, one = c.opts.length === 1, many = c.opts.length > 2; look(/^(night|felt|brick|game)$/.test(x.gr) ? x.gr : ground);
+  var x = c.x || {}, one = c.opts.length === 1, many = c.opts.length > 2; look(/^(night|felt|brick|game|mine)$/.test(x.gr) ? x.gr : ground);
   var btns = c.opts.map(function (o, i) { var a = c.acts[i], b = h('button', 'go2' + (one || a === 9 ? ' g' : ''), x.pk ? unbroken(o) : o, { type: 'button', 'data-a': a }); if (got != null) b.disabled = true; if (x.pk && got === a) { b.className += ' on'; b.setAttribute('aria-pressed', 'true'); } b.addEventListener('click', function () { send(a); }); return b; });
   scr('card-say', [sadu(), h('div', 'nb1', [h('div', 'big1', [man(x.w, x.f, many ? 112 : c.opts.length ? 170 : 210)]), simple && x.k != null && c.opts.length < 3 ? dot(x.k) : null, h('div', 'ttl' + (many && c.title.length > 34 ? ' lg' + (/\n/.test(c.title) && /.{29}/.test(c.title) ? ' vs' : '') : ''), c.title), c.text ? h('div', many ? 'sml' : 'box', c.text) : null, c.note && !x.pk ? h('div', 'sml', c.note) : null, h('div', 'push', btns.concat([c.note && x.pk ? h('div', 'sml', c.note) : null, x.my ? holdBox(x.my.t, null, S.again, true) : null, leaveBtn()]))])]);
 }
@@ -611,7 +611,7 @@ function cardScreen() {
   } else if (c.kind === 'act') {
     kids = [h('div', 'dim', c.title), h('div', 'actw' + (String(c.text).length > 14 ? ' l' : ''), c.text), c.note ? h('div', 'dim', c.note) : null];
     var names = [S.ok, S.skip, S.foul, S.buzz, S.ready], many = c.acts.length;
-    c.acts.forEach(function (a) { var b = h('button', 'go2' + (a === 0 || many === 1 ? ' g' : ''), names[a], { type: 'button', 'data-a': a }); b.addEventListener('click', function () { api('/api/answer', { c: code, t: token, q: c.id, a: a }).then(function () {}, function () {}); }); if (a === 3) b.style.minHeight = '34vh'; put(b); });
+    c.acts.forEach(function (a) { var b = h('button', 'go2' + (a === 0 || many === 1 ? ' g' : ''), names[a], { type: 'button', 'data-a': a }); b.addEventListener('click', function () { api('/api/answer', { c: code, t: token, q: c.id, a: a }).then(function () {}, function () {}); }); if (a === 3) { b.style.minHeight = '34vh'; b.style.fontSize = '17vh'; } put(b); });
   } else if (c.kind === 'tilt') {
     kids = [h('div', 'dim', c.title), h('div', 'secret', c.text), h('div', 'dim', S.tiltHint)];
     [0, 1].forEach(function (a) { var b = h('button', 'go2' + (a === 0 ? ' g' : ''), a === 0 ? S.ok : S.skip, { type: 'button', 'data-a': a }); b.addEventListener('click', function () { fire(a); }); put(b); });

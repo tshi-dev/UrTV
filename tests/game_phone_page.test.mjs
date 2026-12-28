@@ -244,6 +244,15 @@ try {
   check('language: at the same table the phone in English reads English only and the one in Arabic Arabic only', words.includes('Your tiles are in front of you') && words.includes('Go on') && !/[\u0600-\u06FF\uE000-\uE002]/.test(words) && arWords.includes('اضغط حجر مضوّي') && !/Tap|Go on|[\uE000-\uE002]/.test(arWords), words + ' / ' + arWords);
   await b.pg.goto(url); await b.pg.waitForFunction(() => document.querySelector('.app').textContent.includes('أحجارك قدامك'), null, { timeout: 5000 });
   check('language: the same phone in Arabic again gets the Arabic words of the same card', true);
+  // ---- R-1333: the first press, and whose turn it is
+  send('buzz 0'); await both(p => p.waitForSelector('[data-a="3"]', { timeout: 5000 })); await b.pg.click('[data-a="3"]'); await b.pg.waitForTimeout(300); await a.pg.click('[data-a="3"]'); await a.pg.waitForTimeout(300);
+  check('first press: the later one changes nothing', (await ask('first')) === 'FIRST 1');
+  send('turn 1'); const turnPage = p => p.evaluate(() => ({ lit: document.body.className.includes('b-mine') || !!document.querySelector('.b-mine'), t: document.querySelector('.app').textContent, n: [...document.querySelectorAll('.app button')].filter(x => x.getBoundingClientRect().height > 0 && !x.disabled && x.dataset.a !== undefined).length }));
+  await b.pg.waitForFunction(() => document.querySelector('.app').textContent.includes('جاوب بصوت عالي'), null, { timeout: 5000 }); await a.pg.waitForFunction(() => document.querySelector('.app').textContent.includes('الجواب عند'), null, { timeout: 5000 });
+  let mine = await turnPage(b.pg), rest = await turnPage(a.pg);
+  check('turn: the phone of the first one is lit as a whole; the other names them, is not lit and has no button', mine.lit && !rest.lit && rest.t.includes('Omar') && mine.n === 0 && rest.n === 0, JSON.stringify([mine, rest]));
+  await a.pg.reload(); await a.pg.waitForFunction(() => document.querySelector('.app').textContent.includes('الجواب عند'), null, { timeout: 5000 }); rest = await turnPage(a.pg);
+  check('turn: a reload gives the same closed page, never a second try', !rest.lit && rest.t.includes('Omar') && rest.n === 0, JSON.stringify(rest));
   // ---- «الشكل البسيط» switched on the TV while the phones are in
   send('say 0 دورك~x~كمّل~1~' + X({ w: 'fahd', f: 'n', k: 2, gr: 'felt' })); await a.pg.waitForSelector('[data-a="1"]', { timeout: 5000 });
   const full = (await a.pg.$$('.big1 svg')).length; send('simple 1'); await a.pg.waitForFunction(() => document.documentElement.className === 'sm', null, { timeout: 5000 });

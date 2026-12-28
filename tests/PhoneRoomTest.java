@@ -37,6 +37,9 @@ public final class PhoneRoomTest {
                 case "wait": r.hold(seat, txt); break;
                 case "key": { String[] o = txt.split("~"); r.card(seat, GamePhoneRoom.KEY, o[0], o[1], o[2], o[3].split(","), ints(o[4]), -1, o[5]); break; }   // «اربط الكلمات»: `<title>~<key>~<note>~<25 words,>~<numbers,>~<x json>`
                 case "point": { String[] o = txt.split("~"); r.card(seat, GamePhoneRoom.KEYS, o[0], o[1], o[2], o[3].split(","), java.util.stream.IntStream.range(0, 27).toArray(), -1, o[4]); break; }
+                case "turn": r.turn(seat, "دورك", "جاوب بصوت عالي", "الجواب عند", "اسمعوا"); break;
+                case "buzz": for (int i = 0; i < r.count(); i++) r.card(i, GamePhoneRoom.ACT, "سؤال", "مين يعرف؟", "", null, new int[]{3}, -1); break;
+                case "first": System.out.println("FIRST " + r.firstReplied()); break;
                 case "again": r.again(seat, txt); break;
                 case "pick": r.card(seat, GamePhoneRoom.PICK, "", "tiles", "note", new String[]{"3|5", "1|1", "6|2"}, new int[]{0, 2}, -1); break;
                 case "text": r.card(seat, GamePhoneRoom.TEXT, "", "who?", "", txt.isEmpty() ? new String[]{"one"} : txt.split(","), null, -1); break;
