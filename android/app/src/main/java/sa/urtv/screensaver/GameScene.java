@@ -24,7 +24,7 @@ import java.util.List;
  */
 final class GameScene {
     static final int STILL = 0, BOB = 1, ACT = 2;
-    private boolean on; final boolean moves; private final boolean rtl; private final float scale; private final Context ctx; private final GameArt art; private final FrameLayout root;
+    private boolean on; final boolean moves; private final boolean rtl; private final float scale; private final Context ctx; private final GameArt art; private FrameLayout root;
     private final List<ValueAnimator> running = new ArrayList<>(); private boolean resting;
     private String placeKey = ""; private Bitmap place;
 
@@ -35,6 +35,8 @@ final class GameScene {
     GameArt art() { return art; }
     /** true: the full look; false: the simple one */
     boolean on() { return on; }
+    /** «طريقة اللعب» shows a screen of the game in a box of its own, drawn as in the simple look: no people outside the game. Undone right after (GameActivity.howtoDraw). */
+    private boolean was; void into(FrameLayout r, boolean plain) { root = r; if (plain) { was = on; on = false; } else on = was; }
     void on(boolean v) { if (v != on) { stop(); on = v; place = null; placeKey = ""; } }
     private int px(float v) { return Math.round(v * scale); }
 

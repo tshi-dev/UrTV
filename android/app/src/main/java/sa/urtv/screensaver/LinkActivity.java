@@ -75,7 +75,9 @@ public class LinkActivity extends PartyActivity {
 
     @Override protected Runnable remoteWay() { return () -> { screen = Screen.SETUP; redraw(); start(); }; }
     /** new people, or the same ones who chose something else: nobody has won yet and any team may start */
-    private void anew() { nth = first = wins[0] = wins[1] = 0; if (GamePrefs.learnt(this, id())) start(); else go(Screen.LEARN); }
+    /** the three pictures were seen on this TV: they come by themselves once. A name of their own: a game's id is marked the moment «ابدأ» is pressed (GameActivity.keySetup), before they would show */
+    private static final String TAUGHT = "link.pictures";
+    private void anew() { nth = first = wins[0] = wins[1] = 0; if (GamePrefs.learnt(this, TAUGHT)) start(); else go(Screen.LEARN); }
     private void start() {
         keep(); game = null;
         if (bank == null) { closePhones(); toast(S.t("قريبًا")); go(Screen.SETUP); return; }
@@ -226,7 +228,7 @@ public class LinkActivity extends PartyActivity {
     @Override protected void onKey(boolean back, boolean ok, int dx, int dy) {
         switch (screen) {
             case SETUP: if (keySetup(chips, back, ok, dx, dy)) anew(); return;
-            case LEARN: if (back) go(Screen.SETUP); else if (ok) { GamePrefs.setLearnt(this, id()); start(); } return;
+            case LEARN: if (back) go(Screen.SETUP); else if (ok) { GamePrefs.setLearnt(this, TAUGHT); start(); } return;
             case LOBBY: if (back) { closePhones(); go(Screen.SETUP); } else if (ok) startWithPhones(); return;
             case KEY:
                 if (back) turn(); else if (ok) clue(NUMBERS[number - 1], ""); else if (dx != 0 || dy != 0) { mark(); int v = Math.max(1, Math.min(NUMBERS.length, number + (dx != 0 ? dx : -dy))); if (v != number) { number = v; redraw(); } }
