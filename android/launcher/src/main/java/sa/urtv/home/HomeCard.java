@@ -186,6 +186,14 @@ final class HomeCard {
     boolean isFootball() { return web != null && footballFocus != null; }
 
     /** the home shows another photo or scene: the cards' glass follows (UI thread) */
+    /** R-1421: what stands under the page's crests */
+    void ground(View host, CardGlass glass, float[][] cards) {
+        CardGlass.tell(web, host, glass, cards);
+        stands = glass == null || cards.length == 0 ? null : () -> CardGlass.tell(web, host, glass, cards);
+    }
+    private Runnable stands;
+    /** the page is a new one: it is told again */
+    private void standsAgain() { if (footballFocus != null) footballFocus.ground(); else if (frost != null) frost.tell(); else if (stands != null) stands.run(); }
     void photo() { if (footballFocus != null) footballFocus.photo(); if (frost != null) frost.photo(); }
 
     /** «الملعب»'s menu over the big game, from the settings; false: its cards are not here yet */
@@ -838,6 +846,7 @@ final class HomeCard {
             public void onPageFinished(WebView v, String u) {
                 loading = false;
                 idle.removeCallbacks(kickPull);
+                v.postDelayed(() -> { if (v == web) standsAgain(); }, 1500);
                 idle.postDelayed(kickPull, 20_000);   // 4.4 the page has read its games by then
                 if (footballFocus != null) {   // the widgets are laid out once the page is: where they start, the look, the targets
                     footballFocus.fit();

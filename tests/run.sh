@@ -799,3 +799,4 @@ python3 tests/iftar_cannon_test.py   # 4.5 «مدفع الإفطار»: the soun
 python3 tests/sit_size_test.py   # 4.4 «مكان جلوسك»: one size setting by how far the person sits; «المعتاد» is the old size to the pixel, nothing is cut at the largest
 node tests/sit_size.test.mjs   # 4.4 «مكان جلوسك» on the page: every design at each place, both languages, 1080 and 720
 python3 tests/calm_icon_test.py   # 4.4 «ألوان الأيقونات»: each app's own mark in one calm colour, off until chosen, a person's own picture never touched
+python3 tests/liquid_glass_test.py   # R-1420..R-1423 «زجاج البطاقات»: the three levels of the cards' glass, read over any photo, made once, one setting for every look

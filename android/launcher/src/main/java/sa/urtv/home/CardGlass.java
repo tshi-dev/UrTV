@@ -201,7 +201,8 @@ final class CardGlass {
      * soft light behind it. {@code cards}: left, top, right, bottom in {@code host}'s px.
      */
     static void tell(android.webkit.WebView page, View host, CardGlass glass, float[][] cards) {
-        if (page == null || glass == null) return;
+        if (page == null) return;
+        if (glass == null || cards.length == 0) { page.evaluateJavascript("typeof glassGround==='function'&&glassGround('')", null); return; }   // the look's own glass, or no card: no light is needed
         float d = host.getResources().getDisplayMetrics().density;
         int[] h = new int[2], p = new int[2];
         host.getLocationInWindow(h);

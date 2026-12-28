@@ -121,10 +121,13 @@ final class CardFrost extends View {
 
     /** the level and what stands behind the cards, as one word; "": the look's own glass */
     private String glassNow() {
-        if (GlassStyle.cardGlass() < 0) { glass = null; return ""; }
-        if (glass == null) glass = CardGlass.home(this, () -> CardGlass.tell(watched, this, glass, cards));
+        if (GlassStyle.cardGlass() < 0) { if (glass != null) { glass = null; CardGlass.tell(watched, this, null, cards); } return ""; }
+        if (glass == null) glass = CardGlass.home(this, this::tell);
         return GlassStyle.cardGlass() + "/" + glass.key();
     }
+
+    /** R-1421: the page is told what its crests stand on */
+    void tell() { if (glass != null) CardGlass.tell(watched, this, glass, cards); }
 
     /** the scene behind is another one, or the level: not at the next look but now */
     void photo() { glassOf = glassNow(); invalidate(); }

@@ -6751,6 +6751,7 @@ public class MainActivity extends Activity {
                 @Override public void digitsMoved() { if (couch != null && pillBar != null) pillBar.digits(couch.stage.digits()); }
                 @Override public void rowChanged() { handler.post(() -> { if (couch == null || isDestroyed()) return; if (homeCard != null) homeCard.fit(); if (dockRow != null) relayDock(); fitTray(); wireFocus(); }); }
                 @Override public int cards() { return homeCard == null || cleanShown ? 0 : homeCard.shownCards(); }
+                @Override public void ground(View host, CardGlass glass, float[][] cards) { if (homeCard != null) homeCard.ground(host, glass, cards); }
             });
             if (couch != null) { couch.noticeIn(nudge); couchAway(scroll.getScrollY()); }
             stage().night(nightOn);   // R-638: before its first photo, or that one has the day's glass and words
@@ -6775,6 +6776,7 @@ public class MainActivity extends Activity {
         Bitmap last = stage().picture();
         boolean photo = wallFront.getDrawable() != null;
         if (couch != null) couch.shutdown(); else tvLeave();
+        if (homeCard != null) homeCard.ground(null, null, new float[0][]);
         couch = null;
         tv = null;
         scenesOn = false;
@@ -6788,6 +6790,7 @@ public class MainActivity extends Activity {
     private void tvEnter() {
         tv = new TvosHome(this, hero, sceneBackdrop, sceneBackdrop.indexOfChild(wallFront) + 1, font("regular"), font("medium"), new TvosHome.Host() {
             @Override public void photos(boolean wanted) { couchPhotos(wanted); }
+            @Override public void ground(View host, CardGlass glass, float[][] cards) { if (homeCard != null) homeCard.ground(host, glass, cards); }
             @Override public void clockMoved(int side) { if (tv != null && pillBar != null) { pillBar.at(TvosPlan.BAR, side, TvosPlan.TOP); keepNudgeClear(); } }
         });
         homeCard.around(tv);

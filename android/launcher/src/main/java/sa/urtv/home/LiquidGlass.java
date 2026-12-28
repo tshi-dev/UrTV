@@ -3,7 +3,7 @@ package sa.urtv.home;
 /**
  * «زجاج البطاقات» (R-1420, the owner's yes of 29 Dec): the cards' glass in three levels, dark, clear and liquid, one setting for the cards of every look. No Android in here: a small copy of
  * the photo goes in and a small picture of each card comes out, made ONCE on a thread when the photo, the level or a card's place changes, then only shown, scaled up. Nothing is worked out
- * per frame, no RenderEffect and no gradient of the graphics chip (R-1127, R-1144), so Android 5 shows the same glass as Android 14.
+ * per frame, no live effect and no gradient of the graphics chip (R-1127, R-1144), so Android 5 shows the same glass as Android 14.
  *
  * <p>In this order, as in the picture he chose: the photo blurred, bent inwards within {@link #EDGE} px of the card's edge, its colours and light set, a thin white tint, then a soft light at
  * the edges (no line). White words always read: the light behind each card is measured and taken down until they do ({@link #MOST}), over snow and a white sky as well.

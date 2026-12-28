@@ -115,6 +115,7 @@ final class FootballFocus {
 
     /** the home shows another photo */
     void photo() { glass.read(); }
+    void ground() { glass.tell(); }
 
     /** The page is loaded or the home laid out again, and each minute: the cards' room, the look, and the targets over them. */
     void fit() {

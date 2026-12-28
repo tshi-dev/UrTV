@@ -70,23 +70,6 @@ final class ControlGlass extends Drawable {
         return new Sheet(ControlTint.glass(px, l), new RectF(x, y, x + pw * k, y + ph * k), l, b, w, h);
     }
 
-    /**
-     * R-1110 the same picture for a home whose photo fills the screen with no veil over it («الملعب», SportGlass); off the main thread, null when there is no small copy yet.
-     * R-1127 {@code scene}: the scene of «الآفاق» that shows now, and {@code frame} the part of it on the screen: its glass is made here (the home's small copy is of an older photo);
-     * null while one of the wall photos shows.
-     */
-    static Sheet home(Context c, GlassStyle.Look l, int w, int h, Bitmap scene, int[] frame) {
-        if (scene != null) {
-            float[] at = ScenePlan.under(scene.getWidth(), scene.getHeight(), frame, w, h);
-            return new Sheet(ControlTint.glass(GlassSource.blurred(scene), l, 0), new RectF(at[0], at[1], at[2], at[3]), l, scene, w, h);
-        }
-        Bitmap b = GlassSource.backdrop(c);
-        if (b == null || b.isRecycled() || b.getWidth() != GlassStyle.W || b.getHeight() != GlassStyle.H) return null;
-        int[] px = new int[GlassStyle.W * GlassStyle.H];
-        b.getPixels(px, 0, GlassStyle.W, 0, 0, GlassStyle.W, GlassStyle.H);
-        return new Sheet(ControlTint.glass(px, l, 0), new RectF(0, 0, w, h), l, b, w, h);
-    }
-
     private final Paint glass = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG), over = new Paint(Paint.ANTI_ALIAS_FLAG), ring = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF box = new RectF();
     private final float radius;   // under 0: round

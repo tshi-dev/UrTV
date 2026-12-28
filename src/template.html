@@ -5311,7 +5311,7 @@ function crestDots(id){   // the crest's own colours, from the copy kept here
 function crestLight(){
   if(GLASS_AT.length) document.querySelectorAll('img.cr').forEach(i => {
     const r = i.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, k = GLASS_AT.find(k => x >= k[0] && x < k[0] + k[2] && y >= k[1] && y < k[1] + k[3]), id = i.dataset.t;
-    if(!k) return;
+    if(!k) return i.classList.remove('lit');
     const at = (Math.floor((y - k[1]) / k[3] * 4) * 8 + Math.floor((x - k[0]) / k[2] * 8)) * 6, u = glab(...[0, 2, 4].map(n => parseInt(k[4].substr(at + n, 2), 16))), d = CREST_DOTS[id] || (CREST_DOTS[id] = crestDots(id));
     i.classList.toggle('lit', d.length > 0 && d.filter(c => Math.max(c[3], u[3]) / Math.min(c[3], u[3]) >= 1.7 || Math.hypot(c[0] - u[0], c[1] - u[1], c[2] - u[2]) >= 62).length / d.length < .4);
   });

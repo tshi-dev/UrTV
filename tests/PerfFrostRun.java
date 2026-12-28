@@ -38,6 +38,9 @@ public final class PerfFrostRun {
         frost.y = 40; run("moved", 1);
         frost.trim(); run("after-a-trim", 1);
         run("idle-again", 15);
+        GlassStyle.level = 1; run("level-chosen", 1); run("level-idle", 15);
+        CardGlass.word = "b"; run("level-photo", 1);
+        GlassStyle.level = -1; run("level-gone", 1);
         web.answer = "10,10,100,190"; said("data-came", "UrTVRects {\"id\":\"cards\"}");
         int before = web.asked;
         said("other-lines", "hello");
