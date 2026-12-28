@@ -35,7 +35,7 @@ public class SchoolActivity extends MiniPage implements TextTarget {
 
     private ConfigSnapshot cfg;
     private long day;
-    private Row main, first, second, ramadan, today, tomorrow;
+    private Row main, first, second, ramadan, today, tomorrow, see;
     private final Row[] days = new Row[7];
     private final String[] typed = new String[7];   // a word of their own stays among the ready ones while they look
     private TextView note;
@@ -67,7 +67,7 @@ public class SchoolActivity extends MiniPage implements TextTarget {
         ramadan = time(col, h, S.t("في رمضان"), "ramadan", () -> times(LATE, School.plan(this).ramadan), S.t("نفس الوقت"));
         today = free(col, h, S.t("اليوم ما فيه مدرسة"), 0);
         tomorrow = free(col, h, S.t("غداً ما فيه مدرسة"), 1);
-        Row see = new Row(30, h);
+        see = new Row(30, h);
         see.bare(S.t("شوفها الحين"));
         see.setOnClickListener(v -> look());
         col.addView(see, row(h, 0));
@@ -81,6 +81,7 @@ public class SchoolActivity extends MiniPage implements TextTarget {
         np.topMargin = px(6);
         side.addView(note, np);
 
+        root.getViewTreeObserver().addOnGlobalFocusChangeListener((was, is) -> tell());
         draw();
         (getIntent().getBooleanExtra(RAMADAN, false) ? ramadan : main).requestFocus();
         School.listen(this, changed, true);
@@ -221,8 +222,25 @@ public class SchoolActivity extends MiniPage implements TextTarget {
         for (Row r : days) r.paint.run();
         today.on(why(day) != SchoolRule.SCHOOL);
         tomorrow.on(why(day + 1) != SchoolRule.SCHOOL);
-        note.setText(S.t("تطلع قبل الوقت بـ%s دقيقة، إذا التلفزيون شغّال.", Digits.of(String.valueOf(SchoolRule.BEFORE))) + " " + holidays());
+        tell();
     }
+
+    /** one plain line about the row that is chosen, in one place under the days, so that nothing moves */
+    private void tell() {
+        if (note == null || first == null || tomorrow == null) return;
+        String before = Digits.of(String.valueOf(SchoolRule.BEFORE)), s;
+        if (first.isFocused()) s = S.t("وقت ما تطلعون من البيت. العدّ يبدأ قبله بـ%s دقيقة.", before);
+        else if (second.isFocused()) s = S.t("إذا أحد يطلع بعدكم أو قبلكم، العدّ يطلع له بعد.");
+        else if (ramadan.isFocused()) s = S.t("لرمضان بس، وبعده يرجع وقتكم وحده.");
+        else if (today.isFocused()) s = S.t("اليوم بس، وتطلع في يوم المدرسة الجاي.") + " " + holidays();
+        else if (tomorrow.isFocused()) s = S.t("بكرة بس، وتطلع في يوم المدرسة اللي بعده.") + " " + holidays();
+        else if (see.isFocused()) s = S.t("تشوفون الصفحة مثل ما تطلع الصبح. زر الرجوع يرجّعكم هنا.");
+        else if (onDay()) s = S.t("الأسهم على الكلمات الجاهزة، واختيار تكتب كلمتكم، من الريموت أو الجوال.");
+        else s = S.t("تطلع قبل الوقت بـ%s دقيقة، إذا التلفزيون شغّال.", before) + " " + holidays();
+        note.setText(s);
+    }
+
+    private boolean onDay() { for (Row r : days) if (r != null && r.isFocused()) return true; return false; }
 
     /** the next break we know, and what is known when none came */
     private String holidays() {
@@ -246,7 +264,7 @@ public class SchoolActivity extends MiniPage implements TextTarget {
         if (whole != null) return;
         long of = day;
         for (int i = 0; i < 7 && why(of) != SchoolRule.SCHOOL; i++) of++;   // the next morning of school, with its word
-        SchoolScreen.Words w = SchoolHome.words(School.plan(this), SchoolRule.weekday(of), Greeting.air(this, cfg));
+        SchoolScreen.Words w = SchoolHome.words(School.plan(this), of, Greeting.air(this, cfg));
         w.left = 12;
         w.off = WatchTime.turnsOff();
         w.saver = !w.off;

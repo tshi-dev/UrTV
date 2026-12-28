@@ -1643,6 +1643,15 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 جوال %s	Phone %s
 # 4.5 صباح المدرسة
 أقرب إجازة %s.	Next break: %s.
+آخر يوم	Last day
+وبعده إجازة	Then a break
+وقت ما تطلعون من البيت. العدّ يبدأ قبله بـ%s دقيقة.	When you leave home. The count starts %s minutes before.
+إذا أحد يطلع بعدكم أو قبلكم، العدّ يطلع له بعد.	If someone leaves earlier or later, there is a count for them too.
+لرمضان بس، وبعده يرجع وقتكم وحده.	For Ramadan only. Your usual time comes back after it.
+اليوم بس، وتطلع في يوم المدرسة الجاي.	Today only. It is back on the next school day.
+بكرة بس، وتطلع في يوم المدرسة اللي بعده.	Tomorrow only. It is back on the school day after.
+تشوفون الصفحة مثل ما تطلع الصبح. زر الرجوع يرجّعكم هنا.	The page as it is in the morning. Back brings you here.
+الأسهم على الكلمات الجاهزة، واختيار تكتب كلمتكم، من الريموت أو الجوال.	The arrows go through the ready words. OK writes your own, on the remote or the phone.
 إجازة من قبل	No school that day anyway
 إيه، وقت ثاني	Yes, another time
 اختبار	Test

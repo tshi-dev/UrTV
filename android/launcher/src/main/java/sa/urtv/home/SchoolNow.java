@@ -34,11 +34,11 @@ public final class SchoolNow {
                 int wait = SchoolRule.day(p, day, hijri, School.breaks()) == SchoolRule.SCHOOL ? SchoolRule.wait(p, day, minute, hijri[1] == IftarPlan.RAMADAN, MOST) : MOST;
                 return o.put("wait", Math.max(1, wait)).toString();
             }
-            String[] w = SchoolRule.word(p.words[SchoolRule.weekday(day)]);
+            String[] w = SchoolHome.word(p, day);
             String temp = asked.getQueryParameter("temp"), code = asked.getQueryParameter("code");
             if (temp != null && code != null) o.put("take", SchoolRule.take(Double.parseDouble(temp), Integer.parseInt(code)));
             Extras.enabledNow();   // a process that was just started for this question has not asked the add-on yet
-            return o.put("left", n.left).put("leave", n.leave).put("what", S.tv(w[0])).put("whose", w[1].isEmpty() ? S.tv(CountdownActivity.DAYS[SchoolRule.weekday(day)]) : w[1])
+            return o.put("left", n.left).put("leave", n.leave).put("what", w[0]).put("whose", w[1])
                     .put("off", WatchTime.turnsOff()).put("kids", KidsNow.on(c)).toString();
         } catch (JSONException | RuntimeException e) {
             return "{\"wait\":" + MOST + "}";   // a question we do not know: no page

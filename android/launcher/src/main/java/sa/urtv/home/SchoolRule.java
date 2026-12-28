@@ -69,6 +69,17 @@ final class SchoolRule {
         return d[1] == 9 && d[2] == 23 ? NATIONAL : d[1] == 2 && d[2] == 22 ? FOUNDING : SCHOOL;
     }
 
+    /** the last day of school before a break of the ministry's: the next day of their week that is not free by itself is the break's */
+    static boolean last(Plan p, long day, long[][] breaks) {
+        if (breaks == null) return false;
+        for (long d = day + 1; d <= day + 7; d++) {
+            if ((p.days >> weekday(d) & 1) == 0) continue;
+            for (long[] b : breaks) if (d >= b[0] && d <= b[1]) return day < b[0];
+            return false;
+        }
+        return false;
+    }
+
     /** the breaks of the kept file (urtv-data calendar/sa-school.json, MiniJson's); one that is not a date, ends before it begins or is longer than a summer is left out */
     static long[][] breaks(Object file) {
         Object all = file instanceof Map ? ((Map<?, ?>) file).get("breaks") : null;

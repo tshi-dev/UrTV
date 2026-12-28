@@ -85,7 +85,7 @@ final class SchoolHome {
     void again() { if (cfg != null) tick(cfg, at); }
 
     private SchoolScreen.Words words(SchoolRule.Plan p) {
-        SchoolScreen.Words w = words(p, SchoolRule.weekday(day), Greeting.air(a, cfg));
+        SchoolScreen.Words w = words(p, day, Greeting.air(a, cfg));
         w.left = now.left;
         w.off = WatchTime.turnsOff();
         w.saver = !w.off && cfg.fragment != null;   // no settings: no screensaver of ours to start
@@ -93,17 +93,25 @@ final class SchoolHome {
     }
 
     /** the two calm boxes: {@code air} is Greeting's (null: not known, then no box) */
-    static SchoolScreen.Words words(SchoolRule.Plan p, int weekday, double[] air) {
+    static SchoolScreen.Words words(SchoolRule.Plan p, long day, double[] air) {
         SchoolScreen.Words w = new SchoolScreen.Words();
         if (air != null) {
             int take = SchoolRule.take(air[0], (int) air[1]);
             w.temp = Digits.of(Math.round(air[0]) + "°");
             w.take = take == SchoolRule.UMBRELLA ? S.t("خذوا المظلة") : take == SchoolRule.JACKET ? S.t("خذوا الجاكيت") : take == SchoolRule.WATER ? S.t("حر، خذوا موية") : GreetingText.brief((int) air[1], air[2]);
         }
-        String[] s = SchoolRule.word(p.words[weekday]);
+        String[] s = word(p, day);
         w.what = s[0];
-        w.whose = s[1].isEmpty() ? S.tv(CountdownActivity.DAYS[weekday]) : s[1];
+        w.whose = s[1];
         return w;
+    }
+
+    /** the word of the day and the line under it, for both screens: what the family wrote, else the last day before a school break says so by itself; {"", ""}: no box */
+    static String[] word(SchoolRule.Plan p, long day) {
+        int d = SchoolRule.weekday(day);
+        String[] s = SchoolRule.word(p.words[d]);
+        if (s[0].isEmpty()) return SchoolRule.last(p, day, School.breaks()) ? new String[] {S.t("آخر يوم"), S.t("وبعده إجازة")} : new String[] {"", ""};
+        return new String[] {S.tv(s[0]), s[1].isEmpty() ? S.tv(CountdownActivity.DAYS[d]) : s[1]};
     }
 
     private void show(SchoolScreen.Words w) {
