@@ -243,6 +243,21 @@ for (const e of ['done', 'closed']) await run('lock ' + e, async () => {
   check(`lock: server says ${e}, still shown as locked and not resent`, await p.getAttribute('#app', 'data-s') === 'locked' && server.of('/api/answer').length === 1);
   await ctx.close();
 });
+await run('a second game', async () => {   // R-1242
+  const { p, ctx, server } = await open({});
+  await p.fill('#nm', 'Reem'); await p.click('#go');
+  server.set('question', { q: { ...QA, x: 'game1' } });
+  await at(p, 'question');
+  await p.locator('.stamp').nth(1).click(); await at(p, 'locked');
+  server.set('end', { rank: [] }); await p.waitForTimeout(700);
+  server.set('question', { q: { ...QA, x: 'game2' } });   // «العب من جديد»: the same number, another question
+  await p.waitForTimeout(900);
+  check('a second game: its question of the same number is open, not answered by the game before', await p.getAttribute('#app', 'data-s') === 'question');
+  await p.locator('.stamp').nth(3).click({ timeout: 1500 }).catch(() => {}); await p.waitForTimeout(400);
+  const a = server.of('/api/answer');
+  check('a second game: the new answer is sent with the new mark', a.length === 2 && a[1].form.x === 'game2' && a[1].form.a === '3', JSON.stringify(a.map(z => z.form)));
+  await ctx.close();
+});
 await run('time over', async () => {
   const { p, ctx, server } = await open({});
   await p.fill('#nm', 'Reem'); await p.click('#go');

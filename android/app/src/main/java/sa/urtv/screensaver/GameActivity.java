@@ -260,7 +260,7 @@ public abstract class GameActivity extends Activity {
     /** the ground of the kit's own pages (the setup, the pause, the names): the game's colours from the games list, its stars and the sadu band; one flat colour in the simple look. With the title and a small line at the end side (may be null). */
     protected final void page(String big, String small) {
         gameGround();
-        root.addView(text(big, fitSize(big, 92, 1080, 130, 1), GameLook.WHITE, true), at(1100, 134, 96, 84));
+        root.addView(text(big, fitSize(big, 92, 1080, 130, 1), GameLook.WHITE, true), at(1100, 170, 96, 84));   // R-1243: room for the dots under a ي
         if (small != null) { TextView s = text(small, fitLine(small, 42, 520), GameLook.LAMP, true); s.setGravity(Gravity.END); s.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_END); s.setSingleLine(true); root.addView(s, atEnd(540, 64, 96 + titleInset, 112)); }
     }
     /** whose colours and people the screens have */
@@ -423,8 +423,6 @@ public abstract class GameActivity extends Activity {
     protected String gameName() { GameRegistry.Game g = GameRegistry.byId(id()); return g == null ? "" : S.tv(g.name); }
     protected final void toast(String s) { Say.make(this, s, Toast.LENGTH_SHORT).show(); }
     /** one of the existing tones (QuizSound.TICK, CHIME, LOW, FANFARE), when the sound chip is on and neither the Quran, the radio nor an adhan plays (GameSounds) */
-    /** the fanfare of one turn's result: the game itself goes on */
-    protected final void fanfare() { if (sounds != null) sounds.tone(sound, QuizSound.FANFARE); }
     protected final void play(int which) { if (which == QuizSound.FANFARE) SupportActivity.gameEnded(this); if (sounds != null) sounds.tone(sound, which); }
     private GameSounds sounds;
     /** one of the game's `effects()`, when the sound chip is on and nothing else on the TV may be disturbed; `after` milliseconds from now */
@@ -966,7 +964,7 @@ public abstract class GameActivity extends Activity {
         if (names.length == 0 && ids.isEmpty() && homePlays()) for (int i = 0; i < (namesKind() == null ? 1 : namesCount()); i++) { ids.add(seatId(i)); won.add(false); }
         boolean[] w = new boolean[won.size()]; for (int i = 0; i < w.length; i++) w[i] = won.get(i);
         HomePeople.Line l = HomeStore.change(this, h -> h.over(countId(), ids.toArray(new String[0]), w, HomeStore.evening()));
-        homeLine = l == null ? null : l.kind == HomePeople.Line.RUN ? S.t("%s: %s صح ورا بعض، أطول مرة", l.who.name, num(l.n)) : l.kind == HomePeople.Line.WINS ? S.t("%s: الفوز رقم %s", l.who.name, num(l.n)) : S.t("%s: باقي %s أجوبة وتطلع النسبة", l.who.name, num(l.n));
+        homeLine = l == null ? null : l.kind == HomePeople.Line.RUN ? S.t("%s: %s صح ورا بعض، أطول مرة", l.who.name, num(l.n)) : l.kind == HomePeople.Line.WINS ? S.t("%s: الفوز رقم %s", l.who.name, num(l.n)) : HomePeople.many(l.n) ? S.t("%s: باقي %s جواب وتطلع النسبة", l.who.name, num(l.n)) : S.t("%s: باقي %s أجوبة وتطلع النسبة", l.who.name, num(l.n));
     }
     /** the one line the end of a game may say, at the end side */
     private void endLine(String s, float w) { TextView t = centered(s, fitLine(s, 42, w - 50), GameLook.WORD, true); t.setSingleLine(true); t.setBackground(round(GameLook.LAMP, 24)); t.setPadding(px(20), 0, px(20), px(8)); root.addView(t, atEnd(w, 88, 96, 96)); }

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """4.4 (the owner, 22 Dec 2026): «الوضع الخفيف» never turns itself on. A TV that looks weak (little memory, few cores, a slow processor, an old graphics chip, its
-own signs) gets one small message on the home's bar, «شغّله» / «مو الحين»: never the focus, twice at most, never over the adhan or a video, never after an
+own signs) gets one small message on the home's bar, «شغّله» / «مو الحين»: twice at most, never over the adhan or a video, never after an
 answer; a TV that already had it keeps it. The rule runs (tests/LiteOfferRun.java), the wiring is read.
 Run: python3 tests/lite_offer_test.py"""
 import re, shutil, subprocess, sys, tempfile
@@ -21,7 +21,14 @@ def body(s, head): return s.split(head, 1)[1].split("\n    }\n", 1)[0]
 ma, st, ram, cs = (text(HOME / f) for f in ("MainActivity.java", "LiteOfferStore.java", "Ram.java", "ConfigSnapshot.java"))
 cp, pf = text(APP / "ConfigProvider.java"), text(APP / "Prefs.java")
 nudge = body(ma, "private void updateHomeNudge(boolean takeFocus) {")
-check("never the focus by itself: the bar's first focus is not given while it offers light mode", "&& notice == null && !askLite) nudge.post(" in nudge)
+check("not the bar's quick first focus while it offers light mode", "&& notice == null && !askLite) nudge.post(" in nudge)
+lf = ma.split("private final Runnable liteFocus = () -> {", 1)[1].split("\n    };\n", 1)[0]
+check("R-1246 it can be pressed: the focus once, on «مو الحين» (a stray OK changes nothing), only when no key came for LiteOffer.STILL",
+      "LiteOffer.STILL - (SystemClock.uptimeMillis() - CouchStage.keyAt)" in lf and "this.nudgeLater.requestFocus()" in lf and "nudgeCard" not in lf and "this.liteFocused" in lf and "hasWindowFocus()" in lf
+      and "if (askLite && !liteFocused) handler.postDelayed(liteFocus, LiteOffer.STILL);" in nudge)
+check("R-1246 a home with no button on the top row: ▲ from the cards and the apps is the message, ▼ from it the apps",
+      "return nudgeCard;" in body(ma, "private View upPill() {") and "upPill() == nudgeCard || upPill() == pillRow) wireFocus();" in nudge
+      and "pills.isEmpty()" not in body(ma, "private void wireNudge() {") and "first != nudgeCard ? first.getId()" in body(ma, "private void wireNudge() {"))
 check("last of the bar's questions: only when nothing else asks, not in kids mode, not over the adhan or our recitation (quiet), a kick-off notice or the setup",
       "boolean askLite = liteAsk(show, kids, quiet);" in nudge and nudge.index("whatsNewAsk(show") < nudge.index("liteAsk(show") < nudge.index("dueNotice()")
       and "liteDue && !barBusy && !kids && !quiet && !KickoffOverlay.showing() && !sa.urtv.home.setup.SetupHold.on()" in body(ma, "private boolean liteAsk("))

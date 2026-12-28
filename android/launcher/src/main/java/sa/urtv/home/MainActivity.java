@@ -3147,6 +3147,7 @@ public class MainActivity extends Activity {
     private View upPill() {
         if (onTopRow(centerPill)) return centerPill;   // in the row and not hidden (isShown is false before the window is there: the first wiring)
         for (View p : pills) if (onTopRow(p) && pillBar.stays(p)) return p;
+        if (couch == null && nudge != null && nudge.getVisibility() == View.VISIBLE && !noticeFixed) return nudgeCard;   // R-1246: every button is hidden: ▲ is the message
         return pillRow;
     }
 
@@ -4359,8 +4360,15 @@ public class MainActivity extends Activity {
         });
     }
 
-    // 4.4 «الوضع الخفيف» offered to a TV that looks weak (LiteOffer): decided on a thread at each return, at most twice ever, never the focus
-    private boolean nudgeIsLite, liteDue, liteOnScreen;
+    // 4.4 «الوضع الخفيف» offered to a TV that looks weak (LiteOffer): decided on a thread at each return, at most twice ever
+    private boolean nudgeIsLite, liteDue, liteOnScreen, liteFocused;
+    /** R-1246: the focus once, on «مو الحين», when no key came for LiteOffer.STILL: an OK that was on its way changes nothing, and every home look has a way to it */
+    private final Runnable liteFocus = () -> {
+        if (!this.nudgeIsLite || this.liteFocused || !this.resumed || !hasWindowFocus() || this.nudge.getVisibility() != View.VISIBLE) return;
+        long wait = LiteOffer.STILL - (SystemClock.uptimeMillis() - CouchStage.keyAt);
+        if (wait > 0) { this.handler.postDelayed(this.liteFocus, wait); return; }
+        this.liteFocused = this.nudgeLater.requestFocus();
+    };
 
     private void checkLiteOffer() {
         if (!resumed || liteDue || guests != null || !isInstalled(SAVER_PKG)) return;   // the row that turns it off again is the screensaver's
@@ -4504,10 +4512,12 @@ public class MainActivity extends Activity {
      */
     private void wireNudge() {
         if (nudge != null && couch != null) { couch.row(); return; }   // a card of the row: its glass and place here (with no button on the top row too), its arrows in wireFocus
-        if (nudge == null || pills == null || pills.isEmpty()) return;
+        if (nudge == null || pills == null) return;
         boolean on = nudge.getVisibility() == View.VISIBLE && !noticeFixed;   // a notice without a button: nothing up there to reach
         for (View p : pills) p.setNextFocusUpId(on ? nudgeCard.getId() : p.getId());
-        int pill0 = upPill().getId();   // the first one may be closed: DOWN then fell through the row to the card
+        if (!on) { HomeCard.pointNowhere(nudgeCard); HomeCard.pointNowhere(nudgeLater); return; }   // hidden: it leads nowhere (Android 8.0 follows a hidden view's own arrows for ever)
+        View first = upPill();   // the first one may be closed: DOWN then fell through the row to the card
+        int pill0 = first != nudgeCard ? first.getId() : dockCards.isEmpty() ? View.NO_ID : dockCards.get(0).getId();   // R-1246: no button on the top row: the apps
         nudgeCard.setOnKeyListener(null);
         nudgeLater.setOnKeyListener(null);
         nudgeCard.setNextFocusUpId(nudgeCard.getId());
@@ -4692,7 +4702,10 @@ public class MainActivity extends Activity {
         }
         nudge.setVisibility(!show ? View.GONE : nudgeBelow(scroll == null ? 0 : scroll.getScrollY()) ? View.INVISIBLE : View.VISIBLE);
         if (couch != null) { couch.row(); wireFocus(); }
+        else if (upPill() == nudgeCard || upPill() == pillRow) wireFocus();   // R-1246: no button on the top row: the cards' and the apps' ▲ is the message, or nothing again
         else wireNudge();
+        handler.removeCallbacks(liteFocus);
+        if (askLite && !liteFocused) handler.postDelayed(liteFocus, LiteOffer.STILL);
         if (show && takeFocus && !nudgeFocused && notice == null && !askLite) nudge.post(() -> { if (nudge.getVisibility() == View.VISIBLE && !nudgeFocused) { nudgeFocused = true; nudgeCard.requestFocus(); } });
         else if (!show && was && (nudgeCard.hasFocus() || nudgeLater.hasFocus()) && !dockCards.isEmpty()) dockCards.get(0).requestFocus();
     }

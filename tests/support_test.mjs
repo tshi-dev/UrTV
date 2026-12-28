@@ -18,6 +18,7 @@ try {
   const at = (n, step) => Array.from({ length: n }, (_, i) => String(i * step));
   check('R-1216: the heading is one line that fits in both languages, and the code\'s field has no padding that cuts its letters', (src('SupportActivity').match(/page\.put\(heading\(/g) || []).length === 2 && /v\.setSingleLine\(true\);\s*while \(size > 60/.test(src('SupportActivity')) && /in\.setPadding\(0, 0, 0, 0\)/.test(src('SupportActivity')));
   check('the kind question comes after the fifth game and after every five more', run('games', ...at(16, 600)) === '5 10 15', run('games', ...at(16, 600)));
+  check('a round with one remote counts as a game too (R-1244)', ['QuizActivity', 'AskActivity'].every(f => /turns\.result\([^;]*\); play\(QuizSound\.FANFARE\);/.test(src(f))));
   check('two fanfares of one game are one game', run('games', '0', '10', '600', '610', '1200', '1210', '1800', '2400') === '8');
   check('…not for a supporter, not with kids mode or the lock, never twice', /static boolean askNow\(Context c\) \{\s*if \(!Support\.on\(\) \|\| supporter\(c\)/.test(src('SupportActivity')) && /putInt\("games", 0\)\.apply\(\);\s*c\.startActivity/.test(src('SupportActivity')) && /\(a\.takka \|\| a\.zadhm\) && front && drawn > 0 && SupportActivity\.askNow/.test(src('QuizGamesActivity')) && /FANFARE\) SupportActivity\.gameEnded/.test(src('GameActivity')));
   if (existsSync(SITE)) {
