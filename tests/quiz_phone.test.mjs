@@ -469,7 +469,7 @@ for (const lang of ['ar', 'en']) await run('characters ' + lang, async () => {
   await step('wrong', 'reveal', { q: { ...X.q, i: 3, pick: 0 }, rv: { ...rv, pick: 0, ok: false, p: 0, f: null } });
   check(tag + 'wrong: brick ground and a sign that is not a colour', await p.evaluate(() => document.body.className === 'b-wrong' && document.querySelectorAll('.sg svg').length === 2));
   server.set('lobby', { me, sm: 1 }); await at(p, 'lobby');
-  check(tag + 'the simple look, switched on the TV: no drawing, a flat ground', await face() === 0 && await p.evaluate(() => getComputedStyle(document.body).backgroundImage === 'none' && !document.querySelector('.sadu rect, .sadu path')));
+  check(tag + 'the simple look, switched on the TV: no drawing, a flat ground', await face() === 0 && await p.evaluate(() => getComputedStyle(document.body).backgroundImage === 'none' && getComputedStyle(document.body, '::before').backgroundImage === 'none' && !document.querySelector('.sadu rect, .sadu path')));
   a = await audit(p); check(tag + 'simple room audit', !a.length, a.join('; '));
   check(tag + 'no script errors, nothing from outside', !errors.length && [...server.hosts].every(h => h === 'quiz.test'), errors.join('; '));
   await ctx.close();

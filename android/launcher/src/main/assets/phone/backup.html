@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#1e2126">
 <title>نسخة احتياطية</title>
 <style>
 /* 4.4 «نسخة احتياطية» from the phone: its own small page. «نزّل النسخة» saves the TV's settings as a file on the phone (/api/backup); «رجّع نسخة»
@@ -42,7 +43,7 @@ a{color:var(--acc)}
 <p id="none" class="hidden"><span id="t8">امسح الرمز من صفحة النسخة الاحتياطية في إعدادات التلفزيون، أو ادخل من صفحة الجوال.</span> <a href="/" id="t9">صفحة الجوال</a></p>
 <script nonce="__NONCE__">
 (function () {
-  try { var th = localStorage.getItem('urtvTheme'); if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th); } catch (e) { }
+  try { var th = localStorage.getItem('urtvTheme'); if (th === 'light' || th === 'dark') { document.documentElement.setAttribute('data-theme', th); document.querySelector('meta[name=theme-color]').content = th === 'light' ? '#ecedef' : '#1e2126'; } } catch (e) { }
   var EN = document.documentElement.lang === 'en';
   var W = EN ? {
     t1: 'Backup', t2: 'All your TV settings in a file on your phone: the look, the favorites, the apps’ names and the pictures you chose for them, the city, the adhan and the screensaver. No family PIN, none of your other photos, no tasks.',

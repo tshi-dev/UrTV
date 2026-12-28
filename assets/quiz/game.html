@@ -4,21 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#101A3A">
 <title>Game</title>
 <style>
 @font-face{font-family:Th;font-weight:400;font-display:swap;src:url(/f/Thmanyah-Regular.woff2) format("woff2")}
 @font-face{font-family:Th;font-weight:500;font-display:swap;src:url(/f/Thmanyah-Medium.woff2) format("woff2")}
 @font-face{font-family:Th;font-weight:700;font-display:swap;src:url(/f/ThmanyahDisplay-Bold.woff2) format("woff2")}
 *{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-text-size-adjust:100%}
-body{font:400 18px/1.4 Th,system-ui,"Segoe UI",Tahoma,sans-serif;min-height:100vh;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;background:#101A3A;overscroll-behavior:none}
+body{font:400 18px/1.4 Th,system-ui,"Segoe UI",Tahoma,sans-serif;min-height:100vh;min-height:100dvh;overflow-x:hidden;isolation:isolate;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;text-align:inherit;touch-action:manipulation}
-.app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto}
+.app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 .scr{display:flex;flex-direction:column;flex:1}
 .lang{display:block;margin:12px auto 24px;min-height:48px;min-width:72px;padding:0 20px 4px;font-size:22px;font-weight:700;text-align:center;color:#fff;border-radius:18px;background:rgba(255,255,255,.18)}
 .lnk{display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:500;}
-#net{position:fixed;left:0;right:0;bottom:0;padding:10px 16px;text-align:center;font-size:20px;font-weight:700;z-index:9;display:none;color:#16140F;background:#FFD15C}
+#net{position:fixed;left:12px;right:12px;bottom:12px;bottom:calc(12px + env(safe-area-inset-bottom));border-radius:18px;padding:10px 16px;text-align:center;font-size:20px;font-weight:700;z-index:9;display:none;color:#16140F;background:#FFD15C}
 /* the plain cards (a word, buttons, a choice, a form, a wait): the words at the top, what a thumb taps at the bottom */
 .who{display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700}.who .man{width:64px;margin:0 10px}
 .big{font-size:30px;font-weight:700;line-height:1.35;white-space:pre-line;text-align:center;overflow-wrap:anywhere;padding-bottom:4px;width:100%}
@@ -40,9 +41,8 @@ button{cursor:pointer;border:0;background:none;text-align:inherit;touch-action:m
 .rw i.c1,.kb .c1 span{background:rgba(23,20,15,.62);color:rgba(255,255,255,.8)}.rw i.c2,.kb .c2 span{background:#F2A93B;color:#16140F}.rw i.c3,.kb .c3 span{background:#7BD88F;color:#16140F}
 /* the games' own look (docs/GAMES-LOOK.md): the joining, the hand of dominoes, the word under the finger, who asks whom, the vote with faces. `sm` on <html> is the TV's simple look: colours and words only. */
 body.nx{color:#fff;background:#101A3A}
-body.b-night{background:#101A3A}html:not(.sm) body.b-night{background:linear-gradient(#101A3A,#5A3A66 60%,#8F5236) fixed}
-body.b-felt{background:#0F5B47}html:not(.sm) body.b-felt{background:radial-gradient(ellipse at 50% 55%,#1B8265,#0C4C3A) fixed}html.sm body.b-felt,html.sm body.b-night{background:#14735A}
-body.b-brick{background:#B8432E}html:not(.sm) body.b-brick{background:linear-gradient(#B8432E,#8E2A22) fixed}
+/* one edge colour (look(): page, bars, theme-color); the soft light stays inside it */
+html:not(.sm) body:before{content:"";position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;background:linear-gradient(var(--g))}
 .nx .scr{padding-bottom:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 .sadu,.bulbs{height:26px;width:100%;flex:none;display:block}
 .nb1{padding:0 22px;display:flex;flex-direction:column;align-items:center;flex:1;width:100%}
@@ -67,7 +67,7 @@ body.b-brick{background:#B8432E}html:not(.sm) body.b-brick{background:linear-gra
 .tones{display:flex;flex-wrap:wrap;justify-content:center;margin:9px -3px 0!important}.tn{width:44px;height:44px;margin:3px;border-radius:50%;border:2px solid rgba(255,255,255,.55);color:rgba(23,20,15,.72);font-size:17px;line-height:40px;padding:0;text-align:center;touch-action:manipulation}.tn[aria-checked="true"]{border-color:#16140F;box-shadow:0 0 0 4px #fff}
 .cols{display:grid;grid-template-columns:repeat(4,1fr);grid-gap:14px;width:100%}.cl{height:84px;border-radius:24px;display:flex;align-items:center;justify-content:center}.cl svg{width:46px;height:42px;display:none}.cl[aria-checked="true"] svg{display:block}
 .oops{color:#16140F;background:#FFD15C;border-radius:16px;font-weight:700;font-size:20px;padding:8px 16px 10px;text-align:center;width:100%}.oops:empty{display:none}
-.stick{position:-webkit-sticky;position:sticky;bottom:0;width:100%;padding:12px 0 14px;z-index:2}html:not(.sm) .stick:before{content:"";position:absolute;left:-16px;right:-16px;top:-10px;bottom:-30px;background:linear-gradient(rgba(58,30,60,0),rgba(58,30,60,.96) 34%);z-index:-1}
+.stick{position:-webkit-sticky;position:sticky;bottom:0;width:100%;padding:12px 0 14px;padding-bottom:calc(14px + env(safe-area-inset-bottom));z-index:2}html:not(.sm) .stick:before{content:"";position:absolute;left:-16px;right:-16px;top:-10px;bottom:-30px;background:linear-gradient(rgba(16,26,58,0),#101A3A 34%);z-index:-1}
 .dot{width:96px;height:96px;border-radius:28px;margin-top:28px!important}
 .nmtag{border-radius:24px;padding:8px 26px 14px;font-size:44px;font-weight:700;color:#16140F;background:#FBF8F1;text-align:center;overflow-wrap:anywhere;max-width:100%;line-height:1.3}
 .top{position:relative;overflow:hidden;flex:none;min-height:132px;background:#6B3322;display:flex;align-items:center;justify-content:space-between;width:100%}
@@ -210,9 +210,12 @@ function tile(a, b) { return sv('svg', { viewBox: '0 0 100 206', 'aria-hidden': 
 function half(n) { return sv('svg', { viewBox: '0 0 100 100', role: 'img', 'aria-label': D(n) }, [sv('rect', { width: 100, height: 100, rx: 18, fill: '#FBF8F1' })].concat(pips(n, 0))); }
 /* the page's ground: night (joining), felt (domino), brick (the odd one); '' = the older games' own */
 var ground = 'night';
+/* [the edge, the light in the middle, the simple look's one colour] */
+var LOOK = { night: ['#101A3A', '#5A3A66', '#14735A'], felt: ['#0C4C3A', '#1B8265', '#14735A'], brick: ['#8E2A22', '#B8432E', '#B8432E'] };
 function look(g) {   // 'game': the ground the TV has in this game (state.gd, its two colours)
-  ground = g; H.className = simple ? 'sm' : ''; document.body.className = 'nx b-' + g; var c = g === 'game' && /^#[0-9a-f]{6},#[0-9a-f]{6}$/.test(st && st.gd) ? st.gd.split(',') : null;
-  document.body.style.background = c ? simple ? c[0] : 'linear-gradient(' + c[0] + ',' + c[1] + ') fixed' : '';
+  var c = g === 'game' && /^#[0-9a-f]{6},#[0-9a-f]{6}$/.test(st && st.gd) ? st.gd.split(',') : LOOK[g] || ['#101A3A', '#101A3A'], b = document.body, e = simple && c[2] || c[0];
+  ground = g; H.className = simple ? 'sm' : ''; b.className = 'nx b-' + g;
+  H.style.background = b.style.background = document.querySelector('[name=theme-color]').content = e; H.style.setProperty('--g', c[0] + ',' + c[1] + ',' + c[0]);
 }
 var ways = [];   // the last round trips, ms
 function api(path, body) {

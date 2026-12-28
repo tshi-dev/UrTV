@@ -349,6 +349,7 @@ Newest first. `next` is where changes land first; a release is what was tested t
 - **أرقام البيت:** اختاروا مين يلعب، وتشوفون من يجاوب أكثر وفي أي نوع. مطفأ لين تشغّلونه، والأرقام تبقى في تلفزيونكم. (Your home's numbers: who answers best and in what. Off until you turn it on; the numbers stay on your TV.)
 - **جوالات من برا البيت:** قريبكم البعيد يدخل اللعبة برابط من جواله. (Phones outside the house join a game by a link.)
 - **ادعم UrTV:** صفحة في الإعدادات لمن يحب يدعم، وكل شي في UrTV مجاني مثل ما هو. (Support UrTV: a page in Settings for whoever wishes; everything stays free.)
+- **صفحة الجوال تملا الشاشة:** في كل لعبة وفي صفحات التحكم من الجوال، لون الصفحة نفسه فوق وتحت، بدون شريط بلون ثاني، ويتغير معها في الصح والغلط. والأزرار فوق خط الآيفون السفلي، والجوال واقف أو نايم. (The phone page fills the screen: in every game and in the phone's control pages the page's own colour goes on above and below, with no strip of another colour, and it changes with right and wrong. The buttons stand above the iPhone's home bar, the phone upright or on its side.)
 
 ## 4.3.8
 
