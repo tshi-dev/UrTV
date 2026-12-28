@@ -90,7 +90,8 @@ watch is NOT bound). Never turn `launcherx` off (some Google TVs then cannot sta
 7.55.87, UrTV 4.3.8, an old setup's `launcherx` off, 28 Dec 2026): the remote's microphone hears «افتح يوتيوب» and «ابحث في أفلام كوميدية» right, Google sends its `provider.OPEN`
 answer and marks it done, and no activity starts: our home stays in front, with no message. With `launcherx` turned on for three minutes and nothing else changed, the same
 commands started `launcherx/.gateway.LauncherDeepLink` in half a second and Google TV's screen came up. The answer names `launcherx`, so no other home can take it. An old setup's
-TV gets that home back once «إضافات تلفزيونك» runs (`SetupHook.migrate`); until then the home says so once (`StockMigration.VOICE_OFF`).
+TV gets that home back once «إضافات تلفزيونك» runs (`SetupHook.migrate`); until then the home says so once (`StockMigration.VOICE_OFF`). With the add-on running, its Home watch
+leaves that screen alone when it comes through Google's `GatewayActivity`, the voice's way in (`HomeWatch.answer`); before, it would have put UrTV over the answer.
 
 ## When the setup wizard owns the Wi-Fi (TCL G08/G10/G14, Google TV sets)
 

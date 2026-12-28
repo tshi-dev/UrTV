@@ -120,6 +120,17 @@ final class HomeWatch {
     /** R-629: the person asked for the TV's own home from our own page: it is no fight, so it stays as in a pause */
     void aside(long now) { pausedUntil = now + PAUSE_MS; openingUntil = now + OPENING_MS; }
 
+    /**
+     * #92: the window through which Google's voice opens Google TV's home («افتح يوتيوب», a search): it comes just before that home's own screen, which then shows the
+     * answer (on a TCL 65Q6C, G08, Android 14: 0.5 s and 0.15 s before). The Home key does not go through it.
+     */
+    static boolean answer(String pkg, String cls) {
+        return "com.google.android.apps.tv.launcherx".equals(pkg) && "com.google.apps.tiktok.nav.gateway.GatewayActivity".equals(cls);
+    }
+
+    /** #92: the home screen that comes next is the voice's answer, which the person asked for: left alone (no pause: after it every Home press is brought as before) */
+    void answering(long now) { openingUntil = now + OPENING_MS; }
+
     boolean paused(long now) { return now < pausedUntil; }
 
     /**

@@ -69,6 +69,13 @@ public final class HomeWatchRun {
         HomeWatch loop = new HomeWatch();
         boolean tripped = false;
         for (int i = 0; i < 40 && !tripped; i++) { loop.decide(true, lx, home, stock, true, 1_000 + i * 700L); tripped = loop.paused(1_000 + i * 700L); }
+        String door = "com.google.apps.tiktok.nav.gateway.GatewayActivity";
+        HomeWatch voice = new HomeWatch(), plain = new HomeWatch();
+        check("#92: Google TV's window for a voice answer is known by its class, only in Google TV's home", HomeWatch.answer(lx, door) && !HomeWatch.answer(lx, home) && !HomeWatch.answer(lx, null) && !HomeWatch.answer("com.other.app", door));
+        check("#92: without it that home over the voice's window, or over ours, is brought away", plain.decide(true, lx, home, stock, true, 1_490, false) && plain.decide(true, lx, home, stock, true, 1_490, true));
+        voice.answering(1_000);
+        check("#92: the home screen right after it is the answer: left alone, whatever was in front before", !voice.decide(true, lx, home, stock, true, 1_490, false) && !voice.decide(true, lx, home, stock, true, 1_150, true));
+        check("#92: later a Home press brings ours again, over an app and over ours; nothing was paused", !voice.paused(1_490) && voice.decide(true, lx, home, stock, true, 1_000 + HomeWatch.OPENING_MS, false) && voice.decide(true, lx, home, stock, true, 1_000 + HomeWatch.OPENING_MS, true));
         HomeWatch aside = new HomeWatch();
         aside.aside(1_000);
         check("R-669: told to stand aside, the TV's own home that opens over ANOTHER app stays too", !aside.decide(true, lx, home, stock, true, 1_200, false) && !aside.decide(true, lx, home, stock, true, 5_900, false));
