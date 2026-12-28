@@ -171,7 +171,7 @@ public class NightActivity extends GameActivity {
     @Override protected void onEndRound() { if (game != null) { game.finish(); toEnd(); } }
 
     /** how many of the living have answered; `all`: every living player whose phone is there has (a phone that left is not waited for). A refused choice counts as an answer on the TV, or the number would tell who has a role; the night only waits for the new one */
-    private int answers() { int n = 0; for (int i = 0; i < game.players; i++) if (game.alive[i] && (screen == Screen.NIGHT ? chosen[i] : phones.room.replied(i))) n++; return n; }
+    private int answers() { int n = 0; for (int i = 0; i < game.players; i++) if (game.alive[i] && (showing() ? i < showIn : screen == Screen.NIGHT ? chosen[i] : phones.room.replied(i))) n++; return n; }
     private boolean all() { boolean any = false; for (int i = 0; i < game.players; i++) if (game.alive[i] && phones.room.connected(i)) { any = true; if (!(screen == Screen.NIGHT ? game.stands(i) : phones.room.replied(i))) return false; } return any; }
     private void recount() { int n = answers(); if (n == count) return; if (n > count && screen == Screen.VOTE) effect(GameSounds.TAP, .7f, 0); count = n; redraw(); }
 
@@ -266,6 +266,23 @@ public class NightActivity extends GameActivity {
     }
     private String wolves() { int w = NightGame.wolvesFor(game.players); return w == 1 ? S.t("بينكم ذيب واحد") : w == 2 ? S.t("بينكم ذيبين") : S.t("بينكم ثلاث ذيابة"); }
 
+    // ---------------------------------------------------------------- the moving «طريقة اللعب»: these same screens over a round that is only for show
+
+    private int showIn;
+    @Override protected void howtoPose(HowToScript s, HowToScene v) {
+        NightGame g = game; Screen on = screen; String[] n = names; int[] w = who; long at = phaseAt, pa = pausedAt; int k = sel, sec = second, b = s.beat; TextView c = clock;
+        try {
+            names = showNames(5); int[][] own = GamePeople.cast(null, 5, 1); who = new int[5]; for (int i = 0; i < 5; i++) who[i] = own[i][0]; sel = 0; pausedAt = 0; phaseAt = System.currentTimeMillis() - 9000;
+            for (int seed = 0; seed < 400; seed++) { game = new NightGame(5, new Random(seed)); if (game.role[0] == NightGame.GUARD && game.role[1] == NightGame.WOLF) break; }   // you are the guard, the second one is the wolf
+            showIn = s.step == 0 ? b * 2 : s.step == 1 ? b == 2 || b == 5 ? 3 : 0 : 5; boolean day = s.step == 2 || b >= 3;
+            if (s.step > 0) { game.choose(0, 2); game.choose(1, 2); if (day) { game.endNight(); game.startVote(); } }   // the guard saves the one the wolf wants
+            if (s.step == 2) { for (int i = 0; i < 5; i++) if (i != 1) game.vote(i, 1); game.endVote(); }
+            screen = s.step == 0 ? Screen.ROLES : s.step == 1 ? day ? Screen.VOTE : Screen.NIGHT : b == 0 ? Screen.VOTED : Screen.END; draw();
+        } finally { game = g; screen = on; names = n; who = w; phaseAt = at; pausedAt = pa; sel = k; second = sec; clock = c; }
+    }
+
+    // ---------------------------------------------------------------- the screens
+
     @Override protected void draw() {
         clock = null; second = -1;
         switch (screen) {
@@ -286,7 +303,7 @@ public class NightActivity extends GameActivity {
                 break;
             case VOTE: {
                 head(true, S.t("مين الذيب؟"), S.t("صوّتوا من جوالاتكم"), S.t("صوّت %s من %s", num(answers()), num(game.aliveCount())));
-                boolean[] on = new boolean[game.players]; for (int i = 0; i < on.length; i++) on[i] = game.alive[i] && phones != null && phones.room.replied(i); village(on, null);
+                boolean[] on = new boolean[game.players]; for (int i = 0; i < on.length; i++) on[i] = game.alive[i] && (showing() ? i < showIn : phones != null && phones.room.replied(i)); village(on, null);
                 hints(S.t("اختيار"), S.t("عدّوا الأصوات"), S.t("رجوع"), S.t("إيقاف مؤقت"));
                 break;
             }

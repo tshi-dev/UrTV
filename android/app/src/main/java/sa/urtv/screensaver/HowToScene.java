@@ -114,7 +114,7 @@ final class HowToScene extends FrameLayout {
         private void put(FrameLayout in, Object[] o) {
             char k = (Character) o[0];
             if (k == 'r') { View v = new View(a); v.setBackground(a.round((Integer) o[6], f(o[5]))); in.addView(v, a.at(f(o[3]), f(o[4]), f(o[1]), f(o[2]))); }
-            else if (k == 'w') { String t = a.en ? (String) o[7] : DigitsText.convert((String) o[7], a.latin); TextView v = a.centered(t, a.fitSize(t, f(o[5]), f(o[3]) - 4, f(o[4]), 2), (Integer) o[6], true); v.setMaxLines(2); in.addView(v, a.at(f(o[3]), f(o[4]), f(o[1]), f(o[2]))); }
+            else if (k == 'w') { String t = a.en ? (String) o[7] : DigitsText.convert((String) o[7], a.latin); TextView v = a.centered(t, a.wordSize(t, f(o[5]), f(o[3]) - 4, f(o[4]), 2, 16), (Integer) o[6], true); v.setMaxLines(2); in.addView(v, a.at(f(o[3]), f(o[4]), f(o[1]), f(o[2]))); }
             else if (k == 't' || k == 's') {
                 String t = a.en ? (String) o[7] : DigitsText.convert((String) o[7], a.latin); float w = f(o[3]), size = a.fitLine(t, f(o[5]), w - 4); TextView v = k == 't' ? a.centered(t, size, (Integer) o[6], true) : a.text(t, size, (Integer) o[6], true);
                 v.setSingleLine(true); v.setGravity(k == 't' ? Gravity.CENTER : Gravity.CENTER_VERTICAL | Gravity.START); in.addView(v, a.at(w, f(o[4]), f(o[1]), f(o[2])));

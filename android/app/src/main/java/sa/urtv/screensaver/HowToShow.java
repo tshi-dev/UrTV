@@ -102,7 +102,7 @@ final class HowToShow {
     private static String[] w(Words w, String... v) { String[] o = new String[v.length]; for (int i = 0; i < v.length; i++) o[i] = w.in(v[i]); return o; }
 
     /** the games that have it (the engine's games: `engine`) */
-    static final String[] IDS = {"quiz", "letter-hive", "emoji", "logic", "maths", "closest", "quran-verse", "who-said", "reciter", "author", "draw"};
+    static final String[] IDS = {"quiz", "letter-hive", "emoji", "logic", "maths", "closest", "quran-verse", "who-said", "reciter", "author", "draw", "forehead", "charades", "liar", "night", "missing-word"};
     static boolean has(String id) { return Arrays.asList(IDS).contains(id); }
 
     /** three steps of beats, or null for a game that has none */
@@ -114,6 +114,11 @@ final class HowToShow {
             case "emoji": case "logic": case "maths": case "closest": case "quran-verse": case "who-said": case "reciter": return ask(id, w);
             case "author": return author(w);
             case "draw": return draw(en, w);
+            case "forehead": return forehead(w);
+            case "charades": return charades(w);
+            case "liar": return liar(w);
+            case "night": return night(w);
+            case "missing-word": return missing(w);
             default: return null;
         }
     }
@@ -171,6 +176,47 @@ final class HowToShow {
         return new Beat[][] {{b(1700, asked, write(g, q, "", hint, send, false)), b(1200, asked, write(g, q, me, hint, send, false)), b(700, asked, write(g, q, me, hint, send, true)), b(1000, asked, says(g, w.in("وصل جوابك"), me))},
             {b(1400, shown, list(g, ask, who, -1, -1)), b(700, shown, list(g, ask, who, -1, 0)), b(1900, shown, list(g, ask, who, 0, -1))},
             {b(2800, turn(his, w.in("فهد")), says(GREEN, w.in("صح"), "+1")), b(2500, rank(w.in("سارة"), "1", w.in("فهد"), "1", w.in("نورة"), "0"), says(NIGHT, "1", w.in("نقطة وحدة")))}};
+    }
+
+    /** what only one person may read: a dark box, and under the finger the word and a line */
+    static Pic secret(int[] ground, String hint, String word, String note, boolean open, boolean finger) {
+        Pic p = new Pic(ground).r(14, 70, 284, 400, 36, open ? CARD : WORD); if (open) p.w(26, 120, 260, 160, 64, WORD, word).w(26, 290, 260, 130, 36, WORD, note); else p.w(30, 150, 252, 190, 44, WHITE, hint); return p.f(finger, 156, 430);
+    }
+    /** a word on its card with a line over it, and one button or two */
+    static Pic act(int[] ground, String over, String word, String yes, String no, boolean finger) {
+        Pic p = new Pic(ground).w(14, 20, 284, 90, 32, WHITE, over).r(14, 120, 284, 190, 30, CARD).w(24, 120, 264, 180, 74, WORD, word).r(14, 340, 284, no == null ? 150 : 90, 26, GOLD).t(24, 340, 264, no == null ? 140 : 82, 46, WORD, yes); if (no != null) p.r(14, 444, 284, 80, 26, 0x59171410).t(24, 444, 264, 72, 34, WHITE, no); return p.f(finger, 156, no == null ? 450 : 400);
+    }
+    /** what the TV says to the room: a card, and under it whose turn it is or how it went */
+    static Pic tell(String card, String low) { Pic p = new Pic(SCREEN).r(22, 30, 436, 110, 18, CARD).w(34, 30, 412, 102, 40, WORD, card); return low == null ? p : p.r(22, 158, 436, 84, 18, GOLD).t(34, 158, 412, 76, 44, WORD, low); }
+    private static Beat[][] forehead(Words w) {
+        String put = w.in("حط الجوال على جبينك واضغط جاهز"), only = w.in("الكلمة على الجوال فقط"), got = w.in("جبتوا %s"), coffee = w.in("قهوة"), camel = w.in("جمل"), team = w.in("الصقور"); Pic wait = tell(put, team), none = tell(only, got.replace("%s", "0")), one = tell(only, got.replace("%s", "1"));
+        return new Beat[][] {{b(1500, wait, button(BLUE, put, w.in("جاهز"), false)), b(700, wait, button(BLUE, put, w.in("جاهز"), true)), b(1900, none, new Pic(BLUE).r(14, 60, 284, 432, 36, CARD).w(24, 60, 264, 420, 96, WORD, coffee))},
+            {b(1300, none, new Pic(BLUE).r(14, 60, 284, 432, 36, CARD).w(24, 60, 264, 420, 96, WORD, coffee)), b(1500, one, says(GREEN, w.in("صح"), coffee)), b(1500, one, new Pic(BLUE).r(14, 60, 284, 432, 36, CARD).w(24, 60, 264, 420, 96, WORD, camel))},
+            {b(2400, tell(w.in("خلص الوقت"), got.replace("%s", "3")), says(NIGHT, "3", w.in("خلص الوقت"))), b(2500, rank(team, "3", w.in("النجوم"), "2"), says(NIGHT, w.in("فزتوا!"), null))}};
+    }
+    private static Beat[][] charades(Words w) {
+        String mine = w.in("الكلمة لك وحدك"), mime = w.in("مثّلها بدون كلام"), got = w.in("جبتوا %s"), fish = w.in("سمكة"), lion = w.in("أسد"), seen = w.in("شفتها"), right = w.in("صح"), skip = w.in("تخطّي"), team = w.in("الصقور"); Pic cover = tell(w.in("الممثل يشوف الكلمة في جواله"), w.in("سارة")), none = tell(mime, got.replace("%s", "0")), one = tell(mime, got.replace("%s", "1"));
+        return new Beat[][] {{b(2600, cover, act(BLUE, mine, fish, seen, null, false)), b(700, cover, act(BLUE, mine, fish, seen, null, true))},
+            {b(2300, none, act(BLUE, mime, fish, right, skip, false)), b(700, none, act(BLUE, mime, fish, right, skip, true)), b(1900, one, act(BLUE, mime, lion, right, skip, false))},
+            {b(2400, tell(w.in("خلص الوقت"), got.replace("%s", "3")), says(NIGHT, "3", w.in("خلص الوقت"))), b(2500, rank(team, "3", w.in("النجوم"), "2"), says(NIGHT, w.in("فزتوا!"), null))}};
+    }
+    private static Beat[][] liar(Words w) {
+        String topic = w.in("أغرب شي أكلته"), who = w.in("مين يكذب؟"), fahad = w.in("فهد"); int[] g = BLUE; Pic asked = tell(topic, null), vote = tell(who, null); String[] o = {fahad, w.in("نورة")};
+        return new Beat[][] {{b(1500, asked, secret(g, w.in("اضغط مطوّلًا وشوف سرك"), null, null, false, true)), b(2600, asked, secret(g, null, w.in("احكِ قصة حقيقية"), topic, true, true))},
+            {b(1500, asked, says(g, w.in("احكِ قصتك"), w.in("وجاوب على الأسئلة"))), b(1300, vote, list(g, who, o, -1, -1)), b(700, vote, list(g, who, o, -1, 0)), b(1600, vote, list(g, who, o, 0, -1))},
+            {b(2600, tell(w.in("الكذّاب"), fahad), says(GREEN, w.in("صح"), "+1")), b(2500, rank(w.in("سارة"), "1", w.in("ماجد"), "1", fahad, "0"), says(NIGHT, "1", w.in("نقطة وحدة")))}};
+    }
+    static final int[] DARK = {0xFF14112E, 0xFF2A2550};
+    private static Beat[][] night(Words w) {
+        String who = w.in("مين الذيب؟"), one = w.in("اختر واحد الليلة"); String[] o = w(w, "فهد", "نورة", "ماجد", "ريم"); int[] g = DARK; Pic dark = new Pic(DARK).w(30, 60, 420, 140, 56, WHITE, w.in("القرية نايمة")).c(410, 50, 22, LAMP), day = tell(w.in("طلع الصباح"), who), roles = new Pic(DARK).w(30, 60, 420, 140, 44, WHITE, w.in("شوفوا أدواركم في جوالاتكم"));
+        return new Beat[][] {{b(1400, roles, secret(g, w.in("اضغط مطوّلًا وشوف دورك"), null, null, false, true)), b(2500, roles, secret(g, null, w.in("أنت الحارس"), w.in("كل ليلة تحمي واحد من الذيب"), true, true))},
+            {b(1100, dark, pick(g, one, o, -1, -1)), b(600, dark, pick(g, one, o, -1, 1)), b(1200, dark, pick(g, one, o, 1, -1)), b(1000, day, pick(g, who, o, -1, -1)), b(600, day, pick(g, who, o, -1, 0)), b(1200, day, pick(g, who, o, 0, -1))},
+            {b(2300, tell(w.in("برا القرية: %s").replace("%s", o[0]), w.in("ذيب")), says(g, o[0], w.in("طلع هو الذيب"))), b(2400, tell(w.in("كسبت القرية"), null), says(GREEN, w.in("فزتوا!"), w.in("كسبت القرية")))}};
+    }
+    private static Beat[][] missing(Words w) {
+        String q = w.in("في التأني ___").replace("___", "…"), word = w.in("السلامة"), whole = w.in("في التأني ___").replace("___", word), send = w.in("أرسل"), hint = w.in("الكلمة"), team = w.in("سارة"); int[] g = BLUE; Pic asked = tell(q, w.in("دور %s").replace("%s", team)), next = tell(w.in("الصديق وقت ___").replace("___", "…"), w.in("دور %s").replace("%s", w.in("فهد")));
+        return new Beat[][] {{b(3200, asked, write(g, q, "", hint, send, false))}, {b(900, asked, write(g, q, "", hint, send, false)), b(1300, asked, write(g, q, word, hint, send, false)), b(700, asked, write(g, q, word, hint, send, true)), b(1500, asked, says(g, w.in("وصل جوابك"), word))},
+            {b(2600, next, says(GREEN, w.in("صح"), "+1")), b(2600, rank(team, "3", w.in("فهد"), "2"), says(NIGHT, w.in("الأول"), "3"))}};
     }
 
     /** the numbers three people write */

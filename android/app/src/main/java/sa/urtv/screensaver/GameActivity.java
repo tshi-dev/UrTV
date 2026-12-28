@@ -242,6 +242,10 @@ public abstract class GameActivity extends Activity {
     static String[] halves(String both) { return new String[] {QuizRoom.half(both, false), QuizRoom.half(both, true)}; }
     /** a screen is drawn for show: nothing of it is counted, kept or heard */
     protected final boolean posing() { return posing; }
+    /** … and it is the way with phones: there is no room then, so a screen that asks who is on the phones asks this first */
+    protected final boolean showing() { return posing && script != null && script.way.equals(HowToScript.PHONES); }
+    /** the four people of a show, `n` of them */
+    protected final String[] showNames(int n) { return java.util.Arrays.copyOf(new String[] {S.t("سارة"), S.t("فهد"), S.t("نورة"), S.t("ماجد"), S.t("ريم")}, n); }
     final void howtoDraw(HowToScript s, HowToScene v, FrameLayout into) {
         FrameLayout r = root; boolean p = pauseCard, d = homeDone, c = confetti, g = onColour; PhonePlay ph = phones; int inset = titleInset;
         root = into; scene.into(into, true); posing = homeDone = true; pauseCard = confetti = false; phones = null;
@@ -620,6 +624,8 @@ public abstract class GameActivity extends Activity {
      * clips what is taller than its box, which cut the dots of a big letter and the line under a short block (the time bar's ticks sit right under it). The kit's one answer, so no game clips.
      */
     protected final float fitSize(CharSequence words, float size, float w, float h, int maxLines) { return fitSize(words, size, w, h, maxLines, 40); }
+    /** the same down to `least`, and never so large that a word is cut in two */
+    protected final float wordSize(String s, float size, float w, float h, int lines, float least) { float f = size; for (String one : s.split("\\s")) while (f > least && measure(one, f) > w) f -= 1; return fitSize(s, f, w, h, lines, least); }
     private float fitSize(CharSequence words, float size, float w, float h, int maxLines, float least) {
         android.text.TextPaint paint = new android.text.TextPaint(); paint.setTypeface(display());
         for (float f = size; f > least; f -= 4) {

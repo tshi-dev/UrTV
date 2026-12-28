@@ -50,10 +50,11 @@ abstract class PartyActivity extends GameActivity {
     // ---------------------------------------------------------------- for the moving «طريقة اللعب»: what every party game puts aside while a round for show is drawn (howtoPose)
 
     private long showAge;
-    /** three people, no points yet and a screen that has been up for `age`; the answer puts everything back */
-    protected final Runnable aside(long age) {
+    /** three people (or `people`), no points yet and a screen that has been up for `age`; the answer puts everything back */
+    protected final Runnable aside(long age) { return aside(age, 3); }
+    protected final Runnable aside(long age, int people) {
         final String[] n = names; final int[][] w = who; final GameScore sc = score; final long at = phaseAt, p = pausedAt; final int k = sel;
-        names = new String[] {S.t("سارة"), S.t("فهد"), S.t("نورة")}; who = cast(3, false); score = new GameScore(3); sel = 0; pausedAt = 0; phaseAt = System.currentTimeMillis() - age; showAge = age;
+        names = showNames(people); who = GamePeople.cast(null, people, 1); score = new GameScore(people); sel = 0; pausedAt = 0; phaseAt = System.currentTimeMillis() - age; showAge = age;
         return () -> { names = n; who = w; score = sc; phaseAt = at; pausedAt = p; sel = k; };
     }
     /** the bar of a show goes on between two beats */
