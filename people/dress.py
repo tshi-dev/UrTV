@@ -12,15 +12,15 @@ class Ring:
     def __init__(s,P,e,p):
         s.top=P[:,1].max(); hat=P[(P[:,1]>e["c"][1]+.5)]; s.cz=(hat[:,2].min()+hat[:,2].max())/2; s.y0=e["c"][1]+p.get("agal_y",.86); s.t=p.get("agal_tilt",.13)
     def h(s,P): return P[:,1]-(s.y0+s.t*(P[:,2]-s.cz))
-def taqiyah(P,Q,N,r,off=.045):
+def taqiyah(P,Q,N,r,off=.03):
     low=r.h(P)+.33+.10*np.clip(-(P[:,2]-r.cz),0,2); V,F,u=sub(P+N*off,Q,low>0); return lap(V,F,3),F
-def agal(f,r,c=.098,seg=220,base=.09,col="#0E0D0D"):
+def agal(f,r,c=.092,seg=220,base=.135,col="#0E0D0D"):
     """two round cords one on the other, lying on the cloth over the cap"""
     m=mat("agal",col,.62,sheen=.5,spec=.35); a=np.linspace(0,2*math.pi,seg,endpoint=False); O=[]
     for k,hh in enumerate((-.92*c,.95*c)):
         R=np.zeros(seg)+.9; d=np.stack([np.sin(a),0*a,np.cos(a)],1); lo,hi=np.full(seg,.3),np.full(seg,1.8)
         pt=lambda R:np.stack([d[:,0]*R,r.y0+hh+r.t*d[:,2]*R,r.cz+d[:,2]*R],1)
-        for _ in range(24): R=(lo+hi)/2; o=f(pt(R))>base+c*.72; hi=np.where(o,R,hi); lo=np.where(o,lo,R)
+        for _ in range(24): R=(lo+hi)/2; o=f(pt(R))>base+c*.80; hi=np.where(o,R,hi); lo=np.where(o,lo,R)
         F=np.fft.rfft(R); F[7:]=0; R=np.fft.irfft(F,seg)+(0 if k else .012); P=pt(R); t=np.roll(P,-1,0)-np.roll(P,1,0); t/=np.linalg.norm(t,axis=1)[:,None]; n=np.cross(t,[0,1,0]); n/=np.linalg.norm(n,axis=1)[:,None]; b=np.cross(n,t); J=20; q=np.linspace(0,2*math.pi,J,endpoint=False); V=np.concatenate([P+c*(n*math.cos(x)+b*math.sin(x)) for x in q]); O.append(mesh("agal",B(V),[(i*seg+j,i*seg+(j+1)%seg,((i+1)%J)*seg+(j+1)%seg,((i+1)%J)*seg+j) for i in range(J) for j in range(seg)],m))
         T=m.node_tree
         if k==0: # fine wound thread
