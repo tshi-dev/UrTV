@@ -3081,7 +3081,7 @@ public class MainActivity extends Activity {
         shine.setAlpha(0f);
         card.addView(shine, new FrameLayout.LayoutParams(-1, -1));
         addEditMarks(card, ring, shine);   // the × of «تعديل المفضلة» and «تعديل التطبيقات», shown only in the mode
-        if (inDock && guests == null && app.pkg.equals(StartApp.chosen(this)) && !Parental.state(this).kids) card.addView(startMark(app), lp(bar(38), bar(38), Gravity.TOP | Gravity.END, bar(10), bar(10), bar(10), 0));   // 4.5: a small quiet sign: this one opens when the TV starts
+        if (inDock && guests == null && app.pkg.equals(StartApp.chosen(this)) && !Parental.state(this).kids) card.addView(startMark(app), lp(bar(34), bar(34), Gravity.TOP | Gravity.END, bar(7), bar(7), bar(7), 0));   // 4.5: a small quiet sign: this one opens when the TV starts
         if (inDock && !glassy && couch == null && (tv == null || tv.light())) {   // LAYOUT.md §5: every tile has an edge, so a white tile (Netflix) on the light dock is still a tile
             GradientDrawable edge = new GradientDrawable();
             edge.setCornerRadius(corner);

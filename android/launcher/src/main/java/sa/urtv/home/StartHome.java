@@ -221,8 +221,8 @@ final class StartHome {
         view.setLayoutDirection(Dir.layout());
         view.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         veil(new int[] {0x0D060812, 0x33060812, 0xB3060812}, -1, 0);   // the photo and the clock stay, a little darker down
-        veil(new int[] {0x000F0C1A, 0xF20F0C1A}, ui.px(100), ui.px(390));   // and the favourites under the box are not read through it
-        veil(new int[] {0xF20F0C1A, 0xF20F0C1A}, ui.px(390), 0);
+        veil(new int[] {0x000F0C1A, 0xFB0F0C1A}, ui.px(100), ui.px(390));   // and the favourites under the box are not read through it
+        veil(new int[] {0xFB0F0C1A, 0xFB0F0C1A}, ui.px(390), 0);
 
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);

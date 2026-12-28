@@ -182,13 +182,14 @@ public final class StartApp {
         catch (PackageManager.NameNotFoundException | RuntimeException e) { return false; }
     }
 
-    /** for the settings' row: what may be chosen, the favourites as they are named there, {entry, name} each, in their order */
+    /** for the settings' row: what may be chosen, the favourites as they are named there, {entry, name} each, in their order, then the TV's other sources */
     public static String[][] choices(Context c) {
         List<String[]> out = new ArrayList<>();
         Map<String, String> apps = Dock.launchable(c), given = InputLabels.given(c);
         List<TvInputInfo> inputs = InputLabels.reported(c);
         List<String> row = new ArrayList<>(Dock.saved(c));
         row.remove(GamesTile.PKG);   // a page of ours, not an app or a source
+        for (TvInputInfo i : inputs) if (InputFav.usable(InputLabels.key(i)) && !row.contains(InputFav.token(InputLabels.key(i)))) row.add(InputFav.token(InputLabels.key(i)));   // the receiver of most homes is in no favourites
         String now = chosen(c);
         if (now != null && !row.contains(now)) row.add(now);   // it was taken out of the favourites since
         for (String e : row) {
