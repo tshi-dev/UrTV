@@ -18,6 +18,13 @@ final class SoundRule {
     /** the TV whose sound screen is known to crash: a TCL on Android 11 */
     static boolean crashes(String maker, int sdk) { return maker != null && maker.trim().equalsIgnoreCase("TCL") && sdk == 30; }
 
+    /**
+     * TCL's own sound settings: a panel at the side over what is playing, where the public action opens Google's full page «Display & Sound».
+     * Seen on a TCL Smart TV Pro (G08, Android 14), open to any app; used from that Android on, and only where the TV has it.
+     */
+    static final String TCL_PANEL = "com.android.tv.action.VIEW_SOUND_SETTINGS";
+    static boolean tclPanel(String maker, int sdk) { return maker != null && maker.trim().equalsIgnoreCase("TCL") && sdk >= 34; }
+
     /** the quick returns in a row, this one counted: {@code away} how long the page was open, {@code before} the ones just before it, {@code since} how long ago the last of them was */
     static int quick(boolean crashes, long away, int before, long since) {
         if (away < 0 || away >= (crashes ? SLOW_FAIL_MS : FAIL_MS)) return 0;   // (< 0: the clock moved back)
