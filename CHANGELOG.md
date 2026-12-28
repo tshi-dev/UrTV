@@ -349,6 +349,8 @@ Newest first. `next` is where changes land first; a release is what was tested t
 - **أرقام البيت:** اختاروا مين يلعب، وتشوفون من يجاوب أكثر وفي أي نوع. مطفأ لين تشغّلونه، والأرقام تبقى في تلفزيونكم. (Your home's numbers: who answers best and in what. Off until you turn it on; the numbers stay on your TV.)
 - **جوالات من برا البيت:** قريبكم البعيد يدخل اللعبة برابط من جواله. (Phones outside the house join a game by a link.)
 - **ادعم UrTV:** صفحة في الإعدادات لمن يحب يدعم، وكل شي في UrTV مجاني مثل ما هو. (Support UrTV: a page in Settings for whoever wishes; everything stays free.)
+- **مكان جلوسك:** قل لنا كم تبعد عن التلفزيون: قريب أو المعتاد أو بعيد أو بعيد مرة، والكلام والأيقونات والبطاقات وشاشة التوقف والألعاب كلها تصير على قد مكانك، وتشوف المثال قدامك وأنت تختار. من شاشتك، الشاشة الرئيسية. (Where you sit: say how far you are from the TV, and the words, icons, cards, screensaver and games take the size that suits it, with a live example while you choose.)
+- **ألوان الأيقونات:** تقدر تخلي كل تطبيقاتك بلون واحد هادي، وشعار كل تطبيق مثل ما هو. والصورة اللي حطيتها أنت لتطبيق ما تتغير. مطفأ لين تختاره. (Icon colours: all your apps in one calm colour, each with its own mark. A picture you gave an app stays. Off until you choose it.)
 
 ## 4.3.8
 

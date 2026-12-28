@@ -1267,7 +1267,7 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
   html.sd-info .bottom{border-top-color:transparent!important}html.sd-info .bottom::before,html.sd-info .bottom::after{display:none!important}
   html.sd-info .greg,html.sd-info .wxsub,html.sd-info .mk{font-size:2.5vh;color:#EFE7D8}
   html.sd-info .label{font-size:2.5vh;color:#EFE7D8}html.sd-info .bottom .sub{font-size:2.4vh;color:#EFE7D8}html.sd-info .bottom .sub.when{font-size:2.1vh}html.sd-info .subline{font-size:2.3vh;color:#EFE7D8}
-  html.sd-info .sd-ay{left:50%;right:auto;width:74vh;margin-left:-37vh;top:4.4vh;bottom:auto;text-align:center}
+  html.sd-info .sd-ay{left:0;right:0;width:74vh;margin:0 auto;top:4.4vh;bottom:auto;text-align:center}
   /* the prayer's name and its time never touch (the owner): the time is its own isolated run, a real gap before it */
   .pt{unicode-bidi:isolate;direction:rtl;margin-inline-start:.3em}
   /* «نظيفة»'s depth (the owner approved it): the photo's scenery cut out and drawn over the glass clock, the photo held still under it (a moving
@@ -1279,6 +1279,7 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
   html.sd-big .clock{font-family:'Thmanyah',sans-serif;font-weight:400;font-size:62vh;line-height:.86;direction:ltr;color:#fff;text-shadow:0 2px 30px rgba(0,0,0,.25)}
   html.sd-big .clock .ampm{display:none}
   html.sd-big .sd-ay{width:66vh}
+  html.sit-b .sd-line{max-width:62vh}html.sit-b.sd-clean .sd-ay{width:90vh}html.sit-b.sd-info .sd-ay{width:60vh}html[lang=en].sd-info .sd-ay{right:38vw;left:26vw;width:auto}   /* «مكان جلوسك», larger words: the next prayer stays one line, the ayah off the day beside it */
   @media (max-aspect-ratio:3/2){.sd-ay{display:none!important}}   /* a square screen has no room beside the day */
   /* the calm half of the photo has the clock: when the bottom is the empty one, the words go to the top */
   html.sd-big.sd-low .clockwrap{top:auto;bottom:4vh}
@@ -6438,7 +6439,7 @@ function sdAyah(n = quoteTurn()){
   e.hidden = !CONFIG.sdAyah;
   if(e.hidden) return;
   quotes();
-  const kind = CONFIG.verseKind, half = kind === 'both' ? Math.floor(n / 2) : n, most = SD_AY[CONFIG.design];
+  const kind = CONFIG.verseKind, half = kind === 'both' ? Math.floor(n / 2) : n, most = SD_AY[CONFIG.design].map(m => m / (CONFIG.sitBig || 1) ** 3);   // larger letters («مكان جلوسك»): the shorter ones
   const fit = (list, len, max) => { const l = list.filter(x => len(x) <= max); return l.length ? l[half % l.length] : null; };   // of the ones that fit, so no day repeats the one before it
   const v = VERSES.length && (kind === 'verse' || (kind === 'both' && n % 2 === 0)) ? fit(VERSES, x => x.text.length, most[0]) : null;
   if(v){ setHTML(e, '<div class="q"><span class="o">﴿</span>' + esc(v.text) + '<span class="o">﴾</span></div><div class="s">' + esc(v.surah) + SEP + 'الآية' + ' ' + ar(v.ayah) + '</div>'); return; }
@@ -7855,6 +7856,13 @@ function addCardStyle(){
   { const z = _Q.get('csize'), r = _Q.get('ccorner');
     if(z === 's' || z === 'l') document.documentElement.classList.add('csz-' + z);
     if(r === 'sharp' || r === 'soft' || r === 'round') document.documentElement.classList.add('ccr-' + r); }
+  // 4.4 «مكان جلوسك» (#sit=near|far|farther): every word of the page that has a size of its own (vh, vw) times one number; the cards have their own step
+  // (csize) and the clock is large already. Absent: no rule is touched.
+  { const f = {near: .9, far: 1.12, farther: 1.25}[_Q.get('sit')];
+    if(f > 1){ CONFIG.sitBig = f; document.documentElement.classList.add('sit-b'); }
+    if(f) for(const sh of document.styleSheets) for(const r of sh.cssRules){
+      const v = r.style && r.style.fontSize;
+      if(v && /v[hw]/.test(v) && !/week|clock|couch|hero|widget|html\.row|ck-/.test(r.selectorText)) r.style.setProperty('font-size', 'calc(' + v + '*' + f + ')', r.style.getPropertyPriority('font-size')); } }
 }
 
 // The launcher's cards: the chosen ones only

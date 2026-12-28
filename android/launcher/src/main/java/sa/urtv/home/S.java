@@ -43,6 +43,12 @@ public final class S {
     public static String lang() { return lang; }
     public static boolean en() { return Tr.EN.equals(lang); }
 
+    private static volatile String sit = SitSize.USUAL;
+    /** «مكان جلوسك» as the screensaver said it last (SitSize) */
+    static String sit() { return sit; }
+    /** what a screen is made for: the language and the size; another one and it is made again */
+    public static String made() { return SitSize.USUAL.equals(sit) ? lang : lang + "|" + sit; }
+
     /** Between two parts of one line: «، » with Arabic, ", " with English (4.4: no «·» or «•» on a screen) */
     public static String sep() { return en() ? ", " : "، "; }
 
@@ -53,6 +59,7 @@ public final class S {
         if (loaded) return;
         SharedPreferences sp = a.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         lang = Tr.norm(sp.getString("lang", Tr.AR));
+        sit = SitSize.of(sp.getString("sit", null));
         untold = sp.getString("untold", null);
         loaded = true;
     }
@@ -111,10 +118,12 @@ public final class S {
         if (setAt != 0 && android.os.SystemClock.elapsedRealtime() - setAt < 10_000) return;   // 4.4 review: the person's own choice just now beats an answer the screensaver gave before it heard it
         String now = snap.lang(), mine = untold;
         if (mine != null) { sa.urtv.home.setup.SetupLang.tell(c, mine); return; }
-        if (now.equals(lang)) return;
+        String seat = SitSize.fromFragment(snap.fragment);
+        if (now.equals(lang) && seat.equals(sit)) return;
         lang = now;
+        sit = seat;
         SharedPreferences sp = c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        sp.edit().putString("lang", now).apply();
+        sp.edit().putString("lang", now).putString("sit", seat).apply();
         Runnable r = changed;
         if (r != null) r.run();
     }
@@ -129,6 +138,7 @@ public final class S {
     public static Context wrap(Context base) {
         init(base);
         base = ScreenFit.fit(base);   // a TV that says twice its density
+        base = SitSize.fit(base, sit);   // «مكان جلوسك»
         if (!en()) return base;
         Configuration cfg = new Configuration(base.getResources().getConfiguration());
         cfg.setLocale(Locale.ENGLISH);

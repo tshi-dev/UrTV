@@ -80,7 +80,7 @@ final class Ui {
      */
     static void oneLanguage(Activity a) {
         sa.urtv.home.S.init(a);
-        MADE.put(a, sa.urtv.home.S.lang());
+        MADE.put(a, sa.urtv.home.S.made());
         sa.urtv.home.S.changed = () -> new android.os.Handler(android.os.Looper.getMainLooper()).post(Ui::languageChanged);
     }
 
@@ -89,7 +89,7 @@ final class Ui {
         synchronized (MADE) { all = new HashMap<>(MADE); }
         for (Map.Entry<Activity, String> e : all.entrySet()) {
             Activity a = e.getKey();
-            if (a.isDestroyed() || a.isFinishing() || e.getValue().equals(sa.urtv.home.S.lang())) continue;
+            if (a.isDestroyed() || a.isFinishing() || e.getValue().equals(sa.urtv.home.S.made())) continue;
             a.recreate();
         }
     }

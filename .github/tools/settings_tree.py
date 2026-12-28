@@ -23,6 +23,8 @@ CHOICES = {
     "الخلفية": ("HOME_BGS", "HOME_BG_NAMES", "homeBg"),
     "الساعة": ("HOME_CLOCKS", "HOME_CLOCK_NAMES", "homeClock"),
     "شكل التطبيقات": ("HOME_APPS", "HOME_APPS_NAMES", "appsStyle"),
+    "مكان جلوسك": ("SITS", "SIT_NAMES", "sit"),
+    "ألوان الأيقونات": ("ICON_LOOKS", "ICON_LOOK_NAMES", None),
     "حجم الشريط الزجاجي": ("GLASS_SIZES", None, "glassSize"),
     "صفوف الشريط الزجاجي": ("GLASS_ROWS", "GLASS_ROWS_NAMES", "glassRows"),
     "حزم الآفاق": ("SCENE_PACKS", None, None),

@@ -51,7 +51,7 @@ final class LooksPage {
         this.a = a; this.prefs = prefs; this.look = look; this.io = io; this.regular = regular; this.medium = medium;
         android.util.DisplayMetrics m = a.getResources().getDisplayMetrics();
         k = Math.min(m.widthPixels / 1920f, m.heightPixels / 1080f);
-        letters = Math.max(1f, a.getApplicationContext().getResources().getConfiguration().fontScale);   // the person's own; the page is in the screen's px, so the settings' fit to a small screen (TextScale) is not asked again
+        letters = Math.max(1f, S.letters(a));   // the person's own; the page is in the screen's px, so the settings' fit to a small screen (TextScale) is not asked again
         calm = Motion.lite(a);
         // the block alone says where the focus is, no line round it: a look whose own is close to its page («رملي» light, «بسيط» dark: they draw a ring) has its words' colour as the block
         boolean own = GlassStyle.contrast(look.focus | 0xFF000000, look.base) >= 3;

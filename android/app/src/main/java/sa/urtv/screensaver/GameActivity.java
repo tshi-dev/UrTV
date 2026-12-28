@@ -174,6 +174,7 @@ public abstract class GameActivity extends Activity {
         root.removeAllViews(); handCount = null; roomShown = false;
         root.setBackgroundColor(L.paper);
         if (namesMode > 0) drawNames(); else if (joining) { int[] n = goesOnWith(true); drawJoin(n[0], n[1]); } else if (pauseCard) drawPause(); else if (hand > 0) drawHand(); else { draw(); if (over && !gameOn()) homeOver(new String[0], null); }
+        GameLetters.grow(root, S.sit());   // «مكان جلوسك»: only for who sits far
     }
 
     /** «الشكل البسيط» as it is saved now, for this screen and for the phones that are in: read at every drawing, so a change reaches both; the seats keep their characters */

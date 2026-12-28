@@ -139,6 +139,7 @@ public class SettingsActivity extends Activity {
     @Override
     protected void attachBaseContext(android.content.Context base) {
         android.content.Context en = S.wrap(base);
+        madeSit = S.sit();
         if (S.en()) { super.attachBaseContext(TextScale.fit(en)); return; }   // 4.4 beta 4: the words scaled to the screen (TextScale)
         android.content.res.Configuration c = new android.content.res.Configuration(en.getResources().getConfiguration());
         c.setLocale(new java.util.Locale("ar"));
@@ -169,8 +170,11 @@ public class SettingsActivity extends Activity {
         final boolean askCity = getIntent().getBooleanExtra("pickCity", false);   // the home's «المدينة» (control center, the question bar): 4.3.3 the one city row, its chooser open
         getIntent().removeExtra("pickCity");
         if (askCity) cityRow();
-        final String room = roomed(screen) ? screen : null, roomWant = room == null ? null : forceWant;   // 4.4 «شاشتك»: an old link to a row of the look or of the screensaver opens its room, on it
+        final boolean again = getIntent().getBooleanExtra("sitAgain", false);   // sitSeen: the first screen on «شاشتك», not its page again
+        getIntent().removeExtra("sitAgain");
+        final String room = !again && roomed(screen) ? screen : null, roomWant = room == null ? null : forceWant;   // 4.4 «شاشتك»: an old link to a row of the look or of the screensaver opens its room, on it
         if (room != null) { forceWant = null; screen = classic ? null : SettingsHub.LOOK; hubAt = SettingsHub.LOOK; sideFocus = !classic; }
+        if (again) { screen = classic ? null : SettingsHub.LOOK; hubAt = SettingsHub.LOOK; sideFocus = !classic; }
         if (screen == null && !classic) { screen = SettingsHub.PRAY; sideFocus = true; }   // the side list: the first section shown, the focus on its item there
         final boolean askTeams = getIntent().getBooleanExtra("manageTeams", false);   // 4.3.1: the matches page's «فرقي»
         getIntent().removeExtra("manageTeams");
@@ -607,6 +611,15 @@ public class SettingsActivity extends Activity {
     /** a choice of «شاشتك» was kept: the settings (and the page over them) say it */
     void redraw() { render(); }
 
+    private String madeSit = SitSize.USUAL;   // «مكان جلوسك» this screen was made for
+
+    /** «شاشتك» closed with another place chosen on it: the settings again in that size, on the same item; nothing moves while the person is choosing */
+    void sitSeen() {
+        if (isFinishing() || isDestroyed() || madeSit.equals(prefs.sit())) return;
+        startActivity(new Intent(this, SettingsActivity.class).putExtra("sitAgain", true));
+        finish();
+    }
+
     /** «الإضاءة» was chosen there: this screen at once, the home and the others as they come up */
     void lookSeen() {
         look = GlassSource.page(this, root, couchVeil()); tvosVeil();
@@ -979,6 +992,10 @@ public class SettingsActivity extends Activity {
             pickOne("الساعة", Prefs.HOME_CLOCK_NAMES, java.util.Arrays.asList(Prefs.HOME_CLOCKS).indexOf(prefs.homeClock()), i -> prefs.setLookPart("clock", Prefs.HOME_CLOCKS[i])); } });
         row("شكل التطبيقات", Prefs.appsStyleLabel(prefs.appsStyle()) + couchFixed(), R.drawable.ic_eye, new Runnable() { public void run() {
             pickOne("شكل التطبيقات", Prefs.HOME_APPS_NAMES, java.util.Arrays.asList(Prefs.HOME_APPS).indexOf(Prefs.appsWay(prefs.appsStyle())), i -> prefs.setLookPart("apps", Prefs.HOME_APPS[i])); } });
+        row("مكان جلوسك", Prefs.sitName(prefs.sit()), R.drawable.ic_eye, new Runnable() { public void run() {
+            pickOne("مكان جلوسك", Prefs.SIT_NAMES, java.util.Arrays.asList(Prefs.SITS).indexOf(prefs.sit()), i -> { prefs.setSit(Prefs.SITS[i]); root.post(() -> sitSeen()); }); } });
+        row("ألوان الأيقونات", prefs.iconsCalm() ? "لون واحد، هادي لكل التطبيقات" : "بألوانها، كل تطبيق مثل ما هو", R.drawable.ic_eye, new Runnable() { public void run() {
+            pickOne("ألوان الأيقونات", Prefs.ICON_LOOK_NAMES, prefs.iconsCalm() ? 1 : 0, i -> prefs.setIconLook(Prefs.ICON_LOOKS[i])); } });
         // 4.4 beta 2 (the owner): «محاذاة التطبيقات», the apps row in the middle (the default), right or left, in every look; the clock never moves
         row("محاذاة التطبيقات", Prefs.appsAlignLabel(prefs.appsAlign()) + (tvosFixed().isEmpty() ? couchFixed() : ""), R.drawable.ic_eye, new Runnable() { public void run() {
             pickOne("محاذاة التطبيقات", Prefs.APPS_ALIGN_NAMES, java.util.Arrays.asList(Prefs.APPS_ALIGNS).indexOf(prefs.appsAlign()), i -> { prefs.setAppsAlign(Prefs.APPS_ALIGNS[i]); prefs.lookChanged(); }); } });

@@ -15,6 +15,11 @@ final class CouchPlan {
     static final int ICON = 112, ICON_GAP = 26, ICON_GAP_MAX = 64, ICON_RADIUS = 28, TRAY_X = 28, TRAY_Y = 22, TRAY_H = ICON + 2 * TRAY_Y, TRAY_RADIUS = 44, TRAY_BOTTOM = 54;
     /** the focused icon: grown about its centre, a little up, a white ring round it; its name under the tray */
     static final float FOCUS = 1.16f;
+    /** «مكان جلوسك»: the icon in the same tray (up to 1.13: the grown one with its ring still stands inside it), the room over and under it, and how far the focus lifts it */
+    static volatile float sit = 1f;   // SitSize.things, as FavBar.sit
+    static int icon() { return sit == 1f ? ICON : Math.round(ICON * Math.min(1.13f, sit)); }
+    static float trayY() { return (TRAY_H - icon()) / 2f; }
+    static int lift() { return Math.min(LIFT, (int) ((TRAY_H - icon() * FOCUS) / 2) - RING); }
     static final int LIFT = 8, RING = 4, NAME = 22, NAME_GAP = 5, NAME_W = 900, NAME_H = 48;
     static final long FOCUS_MS = 240;
 
@@ -24,7 +29,7 @@ final class CouchPlan {
     /** «الوضع البسيط»: the team's match, one line in its own small glass where the cards would be */
     static final int LINE = 30, LINE_H = 64;
     /** where the free band between the clock and the apps ends on a screen of {@code h}: the focused icon's top, or the match's line */
-    static int linesFoot(int h, boolean match) { return px(1080 - (match ? CARD_BOTTOM + 12 + LINE_H : TRAY_BOTTOM + TRAY_H - TRAY_Y + LIFT + Math.round(ICON * (FOCUS - 1) / 2)), h); }
+    static int linesFoot(int h, boolean match) { return px(1080 - (match ? CARD_BOTTOM + 12 + LINE_H : TRAY_BOTTOM + TRAY_H - Math.round(trayY()) + lift() + Math.round(icon() * (FOCUS - 1) / 2)), h); }
 
     // ---- «ترتيب الشاشة» (the owner's «yes» on v-layouts, 22 Dec): where the look's cards are. A row (as it always was), one big card with the others as small
     // facts at its end, a column at the start side with the clock moved over, or none. Every number is the approved pictures' own
@@ -116,9 +121,9 @@ final class CouchPlan {
      * row: more icons scroll in it.
      */
     static int[] tray(int icons, int cards) {
-        int n = Math.max(1, icons), own = n * ICON + (n - 1) * ICON_GAP + 2 * TRAY_X;
+        int n = Math.max(1, icons), own = n * icon() + (n - 1) * ICON_GAP + 2 * TRAY_X;
         int w = cards >= 2 ? WIDTH : Math.min(WIDTH, own), gap = ICON_GAP;
-        if (n > 1 && own < w) gap = Math.min(ICON_GAP_MAX, (w - 2 * TRAY_X - n * ICON) / (n - 1));
+        if (n > 1 && own < w) gap = Math.min(ICON_GAP_MAX, (w - 2 * TRAY_X - n * icon()) / (n - 1));
         return new int[] {(1920 - w) / 2, w, gap};
     }
 

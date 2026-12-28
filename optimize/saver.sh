@@ -40,6 +40,8 @@
 #   optimize/saver.sh albummode ten                «ألبوم صوري» (card album): a photo every 4 s (seconds, default), every 10 s (ten) or one a minute (minute)
 #   optimize/saver.sh glow off|light|on            «توهّج لون التطبيق»: the coloured wash behind the focused app on the home: off (default) | light (a third of the strength) | on
 #   optimize/saver.sh photoplace on                «مكان الصورة»: where the screensaver's photo was taken, one small line when its list has it: on or off (default)
+#   optimize/saver.sh sit far                      «مكان جلوسك»: how far the person sits; words, cards and icons of our screens follow: near, usual (default), far or farther
+#   optimize/saver.sh iconlook calm                «ألوان الأيقونات»: the home's apps in one calm form, white on a dark tile: own (default) or calm
 #   optimize/saver.sh kahf on                      «تذكير سورة الكهف»: on a Friday, one quiet line in the adhkar card: on or off (default)
 #   optimize/saver.sh cleartext on                 «نص أوضح»: the grey words and numbers on the home and the screensaver in the look's full text colour (white, or the dark ink on a light look): on | off (default off)
 #   optimize/saver.sh albumtitle off               «ألبوم صوري»: the title above the photo: on (default) or off
@@ -328,6 +330,8 @@ case "${1:-}" in
   albummode) case "${2:-}" in seconds|ten|minute) set1 albummode "$2" ;; *) echo "usage: optimize/saver.sh albummode seconds|ten|minute"; exit 1 ;; esac ;;
   glow) case "${2:-}" in off|light|on) set1 glow "$2" ;; *) echo "usage: optimize/saver.sh glow off|light|on"; exit 1 ;; esac ;;
   kahf) case "${2:-}" in on|off) set1 kahf "$2" ;; *) echo "usage: optimize/saver.sh kahf on|off"; exit 1 ;; esac ;;
+  sit) case "${2:-}" in near|usual|far|farther) set1 sit "$2" ;; *) echo "usage: optimize/saver.sh sit near|usual|far|farther"; exit 1 ;; esac ;;
+  iconlook) case "${2:-}" in own|calm) set1 iconlook "$2" ;; *) echo "usage: optimize/saver.sh iconlook own|calm"; exit 1 ;; esac ;;
   photoplace) case "${2:-}" in on|off) set1 photoplace "$2" ;; *) echo "usage: optimize/saver.sh photoplace on|off"; exit 1 ;; esac ;;
   cleartext) case "${2:-}" in on|off) set1 cleartext "$2" ;; *) echo "usage: optimize/saver.sh cleartext on|off"; exit 1 ;; esac ;;
   albumtitle) case "${2:-}" in on|off) set1 albumtitle "$2" ;; *) echo "usage: optimize/saver.sh albumtitle on|off"; exit 1 ;; esac ;;
