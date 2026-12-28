@@ -1,0 +1,4 @@
+[{"name":"clay-a","job":{"do":"clay","exprs":["calm"],"views":["front","tq","side"]}},
+ {"name":"clay-b","job":{"do":"clay","exprs":["calm"],"views":["back","below","tq2"]}},
+ {"name":"clay-c","job":{"do":"clay","exprs":["smile","laugh"],"views":["front","tq"]}},
+ {"name":"clay-d","job":{"do":"clay","exprs":["win","lose"],"views":["front","tq"]}}]
