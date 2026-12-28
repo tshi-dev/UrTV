@@ -98,13 +98,16 @@ abstract class RowScreen extends Activity {
     }
 
     /** a new page on top (Back closes it) */
-    void open(Page p) { pages.add(p); show(0); }
+    void open(Page p) { left.add(Math.max(0, list == null ? 0 : list.getSelectedItemPosition())); pages.add(p); show(0); }
+
+    /** the row each page was left on: Back lands there, not on the first row again */
+    private final List<Integer> left = new ArrayList<>();
 
     /** the page on top goes; the one under it is made again */
     void back() {
         if (pages.size() <= 1) { finish(); return; }
         pages.remove(pages.size() - 1);
-        show(0);
+        show(left.isEmpty() ? 0 : left.remove(left.size() - 1));
     }
 
     /** the same page made again (what it shows changed), the focus kept on the same row */

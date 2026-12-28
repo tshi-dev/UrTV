@@ -42,6 +42,10 @@ final class Prefs {
                 .putInt("station", station).putInt("station_order", STATION_ORDER).putInt("position", position).apply();
     }
 
+    /** «لوقت لاحق» (LaterList) */
+    String later() { return LaterList.text(LaterList.parse(sp.getString("later", ""))); }
+    void setLater(String text) { sp.edit().putString("later", LaterList.text(LaterList.parse(text))).apply(); }
+
     // ---- the adhan ----
 
     /** Off until the user turns it on; there is a switch row for it in «تلاوة». */
@@ -109,6 +113,10 @@ final class Prefs {
     String prayerSound(int prayer) { String c = sp.getString("pp_" + prayer, ""); return PrayerSound.valid(c) ? c : ""; }
     void setPrayerSound(int prayer, String choice) { sp.edit().putString("pp_" + prayer, PrayerSound.valid(choice) ? choice : "").apply(); }
 
+    /** in the list of muezzins, the one the focus stands on is heard after a moment (off until the person turns it on; a long OK always plays one) */
+    boolean hearOnFocus() { return sp.getBoolean("adhan_hear", false); }
+    void setHearOnFocus(boolean on) { sp.edit().putBoolean("adhan_hear", on).apply(); }
+
     /** the muezzins kept on the TV: the general one, the Fajr one, and each prayer's own (AdhanKeep) */
     int[] keptVoices(int count) {
         String[] each = new String[PrayerTimes.PRAYERS.length];
@@ -116,7 +124,7 @@ final class Prefs {
         return AdhanKeep.withEach(AdhanKeep.wanted(voice(), fajrVoice(), count), each, count);
     }
     /** a file of «صوتياتي» was deleted: the prayers that had it go back to the general adhan */
-    void fileGone(int id) { for (int p : PrayerTimes.PRAYERS) if (PrayerSound.fileId(prayerSound(p)) == id) setPrayerSound(p, ""); }
+    void fileGone(int id) { for (int p : PrayerTimes.PRAYERS) if (PrayerSound.fileId(prayerSound(p)) == id) setPrayerSound(p, ""); setLater(LaterList.without(later(), "a:" + id)); }
 
     /** 4.4 beta 4: does this prayer show on the screen (the bar, «تنبيه عند الأذان»)? On unless its flag is off; a prayer of no number (an older alarm) shows. */
     boolean screenOn(int prayer) { return prayer < 0 || prayer > 5 || sp.getBoolean("ps_" + prayer, true); }
@@ -217,6 +225,14 @@ final class Prefs {
     void setIqamaSound(String s) { sp.edit().putString("iqama_sound", IqamaPlan.validSound(s) ? s : "").apply(); }
     int iqamaVolume() { int v = sp.getInt("iqama_volume", 30); return v < 10 || v > 100 ? 30 : v; }
     void setIqamaVolume(int v) { sp.edit().putInt("iqama_volume", Math.max(10, Math.min(100, v))).apply(); }
+    /** the minutes from each adhan to its iqama (IqamaMinutes); the usual ones until they are set here or from an accepted phone */
+    int[] iqamaMinutes() { int[] v = sa.urtv.home.IqamaMinutes.parse(sp.getString("iqama_min", "")); return v == null ? sa.urtv.home.IqamaMinutes.usual() : v; }
+    boolean iqamaMoved() { return sa.urtv.home.IqamaMinutes.parse(sp.getString("iqama_min", "")) != null; }
+    void setIqamaMinutes(int[] v) {
+        boolean usual = v == null || java.util.Arrays.equals(v, sa.urtv.home.IqamaMinutes.usual());
+        if (usual) sp.edit().remove("iqama_min").apply(); else sp.edit().putString("iqama_min", sa.urtv.home.IqamaMinutes.text(v)).apply();
+        sa.urtv.home.IqamaMinutes.cache(usual ? null : v);
+    }
     boolean iqamaNotice() { return sp.getBoolean("iqama_notice", false); }
     void setIqamaNotice(boolean on) { sp.edit().putBoolean("iqama_notice", on).apply(); }
 

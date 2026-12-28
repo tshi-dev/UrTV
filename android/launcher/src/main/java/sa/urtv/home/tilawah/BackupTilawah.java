@@ -24,7 +24,7 @@ public final class BackupTilawah {
     public static void migrate(Context c) { new Prefs(c).station(); }
 
     /** the adhan's choices came back from a backup: the hidden prayers the home remembers are read again */
-    public static void refresh(Context c) { PrayerScreen.cache(new Prefs(c).hideMask()); }
+    public static void refresh(Context c) { Prefs p = new Prefs(c); sa.urtv.home.IqamaMinutes.cache(p.iqamaMinutes()); PrayerScreen.cache(p.hideMask()); }
 
     /** the duas by their id, without what only this TV knows (when each last played); "" when there is none */
     public static String duas(Context c) {

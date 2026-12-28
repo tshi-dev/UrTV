@@ -323,6 +323,13 @@ final class PhoneActions implements Actions {
 
     // ---- 4.3 «صوري» from the phone: the screensaver keeps it (its provider checks it: a JPEG, its size, no camera data, room)
 
+    // ---- «الجوال والأذان»: the adhan's times, iqama, volumes and files from a phone somebody said yes to on the TV
+
+    @Override public Map<String, Object> adhan(String who, boolean linked, Map<String, Object> v) {
+        Activity a = Foreground.current();
+        return sa.urtv.home.tilawah.AdhanPhone.order(app, who, linked, v, a == null || a instanceof PrivateScreen ? null : a);
+    }
+
     // ---- 4.4 «صوتياتي»: the person's sound files, kept in the app (AudioBridge)
 
     @Override public Map<String, Object> audio() { return sa.urtv.home.tilawah.AudioBridge.state(app); }

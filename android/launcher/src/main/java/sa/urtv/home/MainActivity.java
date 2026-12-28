@@ -590,6 +590,7 @@ public class MainActivity extends Activity {
         if (last != null) last.requestFocus();
         focusTop();
         WatchTime.resumed(this);
+        AfterFrame.run(getWindow().getDecorView(), () -> { if (resumed && guests == null) sa.urtv.home.tilawah.AdhanPhone.resumed(this); });   // «الجوال والأذان»: a phone's question, or one line of what it changed
         watchLook(true);   // 4.5 «وقت المشاهدة»: the moon's page while the children's time is over
         if ("open".equals(getIntent().getStringExtra("bar")) && pillBar != null) { barHeld = true; pillBar.focusInside(true); }   // a picture of the open row (DebugBarShot); nothing else sets it
         updateHomeNudge(!kept);   // R-1168: someone who comes back to their place keeps it; the bar takes the focus only where nothing had it. The bar: an update of ours (4.4), the city, a notice (no bar asks to make UrTV the home any more)

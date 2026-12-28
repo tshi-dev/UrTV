@@ -53,6 +53,10 @@ final class AudioRules {
         return "";
     }
 
+    /** left free on the TV after a file (0 bytes free: Android did not say, nothing is refused for it) */
+    static final long SPARE = 150 * MB;
+    static boolean room(long size, long free) { return free <= 0 || free - size >= SPARE; }
+
     /** turning «سعة أكبر» off is refused while what is kept is already over the usual caps (nothing is deleted for it) */
     static boolean mayShrink(long used, long largest) { return used <= TOTAL_MAX && largest <= FILE_MAX; }
 

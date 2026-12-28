@@ -2438,12 +2438,19 @@ function adhanLiveText(){
   const n = ADHAN_LIVE.prayer === 2 && isFriday() ? 'الجمعة' : ADHAN_PRAYER_NAMES[ADHAN_LIVE.prayer];
   return (n ? 'أذان ' + n : 'الأذان') + SEP + (ADHAN_LIVE.any ? 'أي زر يوقف الأذان' : 'اختيار: إيقاف الأذان');
 }
+// the home's own iqama minutes (the launcher's «الإقامة»): five numbers, 1 to 60; anything else leaves the usual ones
+function iqamaMinutes(s){
+  const m = s && /^\d{1,2}(,\d{1,2}){4}$/.test(s.iqama || '') ? s.iqama.split(',').map(Number) : [25, 20, 20, 10, 20];
+  if(m.every(x => x > 0 && x <= 60)) ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].forEach((k, i) => { CONFIG.iqama[k] = m[i]; });
+}
+try{ if(!CONFIG.widget && window.UrtvNative && window.UrtvNative.adhan) iqamaMinutes(JSON.parse(window.UrtvNative.adhan())); }catch(e){}   // once at the start, also with the bar off
 function adhanLiveTick(){
   if(CONFIG.widget || !(CONFIG.adhanBar || CONFIG.duaAdhan || CONFIG.iftar || CONFIG.suhoor || HANDS) || !(window.UrtvNative && window.UrtvNative.adhan)) return;
   // asked every 3 s whenever the app answers (a call to the app's provider, about a millisecond)
   let s = null;
   try{ const raw = window.UrtvNative.adhan(); s = raw ? JSON.parse(raw) : null; }catch(e){}
   ADHAN_HIDE = s && typeof s.hide === 'number' ? s.hide | 0 : 0;
+  iqamaMinutes(s);
   if(s && s.iftar_off) IFTAR_SHUT = String(s.iftar_off);   // 4.5: closed on the home
   if(IFTAR) IFTAR.heard();
   const was = ADHAN_LIVE;

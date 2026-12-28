@@ -44,6 +44,8 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
 
     static final String ACTION_PLAY_SURAH = "sa.urtv.home.PLAY_SURAH";
     static final String ACTION_PLAY_RADIO = "sa.urtv.home.PLAY_RADIO";
+    /** one item of «لوقت لاحق» (LaterList), or "later": the list from its first */
+    static final String ACTION_PLAY_ITEM = "sa.urtv.home.PLAY_ITEM";
     static final String ACTION_PLAY_ADHAN = "sa.urtv.home.PLAY_ADHAN";
     static final String ACTION_PAUSE = "sa.urtv.home.PAUSE";
     static final String ACTION_RESUME = "sa.urtv.home.RESUME";
@@ -330,6 +332,9 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         start(c, intent(c, ACTION_PLAY_SURAH).putExtra(EXTRA_RECITER, reciterId).putExtra(EXTRA_SURAH, surah));
     }
 
+    /** a surah or a recording of the person's own by its words in LaterList; "later" the whole list */
+    static void playItem(Context c, String item) { start(c, intent(c, ACTION_PLAY_ITEM).putExtra("item", item)); }
+
     static void playRadio(Context c, int index) {
         start(c, intent(c, ACTION_PLAY_RADIO).putExtra(EXTRA_STATION, index));
     }
@@ -427,6 +432,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
                 playSurahById(rid, n, SurahPlaces.get(prefs.surahPlaces(), rid, n));
                 break;
             }
+            case ACTION_PLAY_ITEM: playItem(intent.getStringExtra("item")); break;
             case ACTION_PLAY_RADIO:
                 playRadio(intent.getIntExtra(EXTRA_STATION, 0));
                 break;
@@ -476,6 +482,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         if (session != null) { session.release(); session = null; }
         inForeground = false;
         waitingFocus = false;
+        ownTrack = 0;
         source = Prefs.SOURCE_NONE;   // 4.4: the home's card reads these: a service Android ended is not «يُتلى الآن» any more
         playing = false;
         buffering = false;
@@ -486,7 +493,60 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
 
     // ---- playing ----
 
+    /** AudioStore's number of the person's own recording while it is what plays as a recitation, 0 for everything else (source is SOURCE_SURAH, reciter -1) */
+    private static volatile int ownTrack;
+    private static volatile String ownTitle = "";
+    private int pausedOwn;
+    private boolean pausedLater;
+    /** what plays came from «لوقت لاحق»: the next one of it follows, and an empty list ends quietly */
+    private boolean fromLater;
+
+    /** the recording's name while one of the person's own plays, else "" */
+    static String ownTitle() { return ownTrack > 0 ? ownTitle : ""; }
+
+    private void playItem(String item) {
+        boolean list = "later".equals(item);
+        if (list) item = nextLater();
+        if (item == null || !LaterList.valid(item)) { if (source != Prefs.SOURCE_ADHAN) stopPlayback(); return; }
+        boolean inList = LaterList.parse(prefs.later()).contains(item);
+        prefs.setLater(LaterList.without(prefs.later(), item));
+        int file = LaterList.file(item);
+        if (file > 0) playOwn(file, 0);
+        else playSurahById(LaterList.reciter(item), LaterList.surah(item), SurahPlaces.get(prefs.surahPlaces(), LaterList.reciter(item), LaterList.surah(item)));
+        fromLater = list || inList;
+    }
+
+    /** the first of the list that can still be played (a deleted file is dropped), null when there is none */
+    private String nextLater() {
+        for (String i : LaterList.parse(prefs.later())) {
+            if (AdhanPhone.playable(this, i)) return i;
+            prefs.setLater(LaterList.without(prefs.later(), i));
+        }
+        return null;
+    }
+
+    /** a recording of the person's own, from the app's folder, as a recitation: paused, moved in and carried on like a surah */
+    private void playOwn(int id, int startAt) {
+        java.io.File f = AudioStore.fileOf(this, id);
+        if (f.length() == 0) { if (source != Prefs.SOURCE_ADHAN) stopPlayback(); return; }
+        leaveAdhan();
+        source = Prefs.SOURCE_SURAH;
+        reciter = -1;
+        surah = 1;
+        station = -1;
+        retries = 0;
+        pendingSeek = Math.max(0, startAt);
+        surahRecover.reset();
+        wish.ask();
+        ownTrack = id;
+        ownTitle = AudioStore.nameOf(this, id);
+        fromLater = false;
+        prefs.save(source, "own:" + id, surah, station, pendingSeek);
+        startUrl(f.getAbsolutePath());
+    }
+
     private void playSurahById(String id, int n, int startAt) {
+        if (id != null && id.matches("own:[0-9]{1,6}")) { playOwn(Integer.parseInt(id.substring(4)), startAt); return; }
         int index = id == null ? -1 : cat.reciterIndex(id);
         if (index < 0) {
             error = Ui.str(this, R.string.no_connection);
@@ -505,6 +565,8 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         n = SurahSet.atOrAfter(n, r.missing);   // 4.3.3: a surah the reciter has no recording of is stepped over (the next one it has)
         if (n != asked) startAt = 0;   // (a remembered place belongs to the surah it was in)
         source = Prefs.SOURCE_SURAH;
+        ownTrack = 0;
+        fromLater = false;
         reciter = index;
         surah = n;
         station = -1;
@@ -520,6 +582,8 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         if (index < 0 || index >= cat.stations.size()) return;
         leaveAdhan();
         source = Prefs.SOURCE_RADIO;
+        ownTrack = 0;
+        fromLater = false;
         station = index;
         reciter = -1;
         surah = 1;
@@ -768,6 +832,8 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         pausedSource = source;
         pausedReciter = reciter;
         pausedSurah = surah;
+        pausedOwn = ownTrack;
+        pausedLater = fromLater;
         pausedStation = station;
         pausedPosition = position;
         boolean wasPlaying = FocusRule.onBeforeAdhan(playing, buffering && wish.wants(), resumeOnFocus && wish.wants());   // loading, or waiting for another sound to end, counts
@@ -810,7 +876,8 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         resumeAfterAdhan = false;
         adhanName = null; adhanLive = false; adhanPrayer = -1; duaNow = null;
         if (resume && pausedSource == Prefs.SOURCE_SURAH) {
-            playSurah(pausedReciter, pausedSurah, pausedPosition);
+            if (pausedOwn > 0) playOwn(pausedOwn, pausedPosition); else playSurah(pausedReciter, pausedSurah, pausedPosition);
+            fromLater = pausedLater;
         } else if (resume && pausedSource == Prefs.SOURCE_RADIO) {
             playRadio(pausedStation);
         } else {
@@ -886,7 +953,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         duration = 0;
         foreground();
 
-        player = Playback.create(this, url, source == Prefs.SOURCE_RADIO, source == Prefs.SOURCE_SURAH);   // 4.4: a surah through ExoPlayer too (its file buffer)
+        player = Playback.create(this, url, source == Prefs.SOURCE_RADIO, source == Prefs.SOURCE_SURAH && ownTrack == 0);   // 4.4: a surah through ExoPlayer too (its file buffer)
         playerKind = player.kind();
         stall.newPlayer();
         player.setAudioAttributes(MEDIA_ATTRS);   // minSdk 26; USAGE_MEDIA is STREAM_MUSIC, the stream the adhan's own volume (adhanVolumeUp) sets
@@ -1240,6 +1307,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
 
     void next() {
         if (source == Prefs.SOURCE_ADHAN) return;
+        if (source == Prefs.SOURCE_SURAH && (fromLater || ownTrack > 0)) { playItem("later"); return; }   // the next of «لوقت لاحق»; none left: it ends quietly
         if (source == Prefs.SOURCE_SURAH && reciter >= 0) {
             playSurahAgain(reciter, SurahSet.next(surah, cat.reciters.get(reciter).missing));   // after 114 from 1; a missing surah stepped over
         } else if (source == Prefs.SOURCE_RADIO && station >= 0) {
@@ -1258,6 +1326,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
 
     void prev() {
         if (source == Prefs.SOURCE_ADHAN) return;
+        if (source == Prefs.SOURCE_SURAH && ownTrack > 0) { seekTo(0); return; }
         if (source == Prefs.SOURCE_SURAH && reciter >= 0) {
             if (position > 5000) { seekTo(0); return; }
             playSurahAgain(reciter, SurahSet.prev(surah, cat.reciters.get(reciter).missing));
@@ -1383,6 +1452,8 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         duration = 0;
         error = null;
         source = Prefs.SOURCE_NONE;
+        ownTrack = 0;
+        fromLater = false;
         adhanName = null; adhanLive = false; adhanPrayer = -1; duaNow = null;
         handler.removeCallbacks(sleepStart);
         handler.removeCallbacks(fade);
@@ -1439,6 +1510,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
 
     private void save() {
         if (source == Prefs.SOURCE_ADHAN) return;   // «متابعة» must still point at the surah, not the adhan
+        if (ownTrack > 0 && source == Prefs.SOURCE_SURAH) { prefs.save(source, "own:" + ownTrack, surah, station, position); lastSaved = SystemClock.elapsedRealtime(); return; }
         String id = reciter >= 0 && reciter < cat.reciters.size() ? cat.reciters.get(reciter).id : "";
         prefs.save(source, id, surah, station, position);
         if (source == Prefs.SOURCE_SURAH && !id.isEmpty() && prepared) prefs.setSurahPlaces(SurahPlaces.put(prefs.surahPlaces(), id, surah, position, duration));   // 4.4
@@ -1450,6 +1522,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
     private long lastSaved;
 
     private void forgetPlace() {
+        if (ownTrack > 0) { position = 0; return; }   // the recording ended: the next time it starts from its beginning
         String id = reciter >= 0 && reciter < cat.reciters.size() ? cat.reciters.get(reciter).id : "";
         if (!id.isEmpty()) prefs.setSurahPlaces(SurahPlaces.forget(prefs.surahPlaces(), id, surah));
     }
@@ -1607,7 +1680,8 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         announce();
         if (session == null) return;
         String title = sa.urtv.home.S.t("تلاوة"), artist = "";
-        if (source == Prefs.SOURCE_SURAH && reciter >= 0 && reciter < cat.reciters.size()) {
+        if (source == Prefs.SOURCE_SURAH && ownTrack > 0) title = ownTitle;
+        else if (source == Prefs.SOURCE_SURAH && reciter >= 0 && reciter < cat.reciters.size()) {
             title = sa.urtv.home.S.t("سورة %s", cat.surahName(surah));
             artist = cat.reciters.get(reciter).name;
         } else if (source == Prefs.SOURCE_RADIO && station >= 0 && station < cat.stations.size()) {
@@ -1674,7 +1748,8 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
 
     private Notification buildNotification() {
         String title = sa.urtv.home.S.t("تلاوة"), text = "";
-        if (source == Prefs.SOURCE_SURAH && reciter >= 0 && reciter < cat.reciters.size()) {
+        if (source == Prefs.SOURCE_SURAH && ownTrack > 0) title = ownTitle;
+        else if (source == Prefs.SOURCE_SURAH && reciter >= 0 && reciter < cat.reciters.size()) {
             title = sa.urtv.home.S.t("سورة %s", cat.surahName(surah));
             text = cat.reciters.get(reciter).name;
         } else if (source == Prefs.SOURCE_RADIO && station >= 0 && station < cat.stations.size()) {

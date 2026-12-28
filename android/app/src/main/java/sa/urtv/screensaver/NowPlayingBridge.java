@@ -69,7 +69,7 @@ final class NowPlayingBridge {
         }
         try {   // 4.4 beta 4: the prayers that do not show on the screen (the launcher's «الأذان لكل صلاة»), for the page's bar; an older launcher says nothing: none hidden
             Cursor hc = c.getApplicationContext().getContentResolver().query(Uri.parse("content://sa.urtv.home.nowplaying/adhan_prayers"), null, null, null, null);
-            if (hc != null) try { if (hc.getColumnIndex("hide") >= 0 && hc.moveToFirst()) { o.put("hide", hc.getInt(hc.getColumnIndex("hide"))); int off = hc.getColumnIndex("iftar_off"); if (off >= 0) o.put("iftar_off", hc.getString(off)); } } finally { hc.close(); }   // 4.5: and the evening whose countdown was closed on the home
+            if (hc != null) try { if (hc.getColumnIndex("hide") >= 0 && hc.moveToFirst()) { o.put("hide", hc.getInt(hc.getColumnIndex("hide"))); int off = hc.getColumnIndex("iftar_off"); if (off >= 0) o.put("iftar_off", hc.getString(off)); int iq = hc.getColumnIndex("iqama"); if (iq >= 0 && hc.getString(iq) != null && !hc.getString(iq).isEmpty()) o.put("iqama", hc.getString(iq)); } } finally { hc.close(); }   // 4.5: and the evening whose countdown was closed on the home
         } catch (Exception ignored) { }
         return o;
     }

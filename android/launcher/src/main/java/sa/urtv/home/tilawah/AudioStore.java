@@ -123,7 +123,13 @@ final class AudioStore {
     }
 
     /** May a file of this size come in now? "" yes, else AudioRules' word (checked again when it is added). */
-    static String mayAdd(Context c, long size) { return AudioRules.refuse(size, used(c), list(c).size(), big(c)); }
+    static String mayAdd(Context c, long size) {
+        String why = AudioRules.refuse(size, used(c), list(c).size(), big(c));
+        return why.isEmpty() && !AudioRules.room(size, free(c)) ? "room" : why;
+    }
+
+    /** what is free on the TV where the files are kept */
+    static long free(Context c) { return dir(c).getUsableSpace(); }
 
     /**
      * Copies `in` (size bytes, from a stick or a finished phone upload) into the library under `name`. Refused before any byte is written
@@ -235,6 +241,7 @@ final class AudioStore {
             case "full": return sa.urtv.home.S.t("ما بقي مكان: الحد لكل الصوتيات %s", unit(AudioRules.size(AudioRules.totalMax(big)).replace(".0 MB", " MB")));
             case "too_many": return sa.urtv.home.S.t("وصلت الحد: %s ملفًا", String.valueOf(AudioRules.MAX_FILES));
             case "format": return sa.urtv.home.S.t("هذا مو ملف صوت يشتغل على التلفزيون");
+            case "room": return sa.urtv.home.S.t("مساحة التلفزيون ما تكفي لهذا الملف");
             case "empty": return sa.urtv.home.S.t("الملف فارغ");
             default: return sa.urtv.home.S.t("تعذّر نسخ الملف");
         }
@@ -272,6 +279,25 @@ final class AudioStore {
         whole.delete();
         return a.item != null ? "done:" + a.item.id : a.why;
     }
+
+    interface Done { void of(String result); }
+
+    /** the same for a phone that waits a few seconds only for an answer: the last piece answers "check" at once, and `done` gets how it went from a thread */
+    static String uploadPieceLater(Context c, long offset, byte[] data, Done done) {
+        String[] name = new String[1];
+        Object r = piece(c, offset, data, name);
+        if (r instanceof String) return (String) r;
+        final File whole = (File) r;
+        new Thread(() -> {
+            Added a = add(c, whole, name[0]);
+            whole.delete();
+            done.of(a.item != null ? "done:" + a.item.id : a.why);
+        }, "audio-check").start();
+        return "check";
+    }
+
+    /** how much of the upload is here: the phone goes on from there after an answer that was lost */
+    static synchronized long uploadHave(Context c) { return upTotal > 0 ? upload(c).length() : 0; }
 
     private static synchronized Object piece(Context c, long offset, byte[] data, String[] name) {
         File part = upload(c);

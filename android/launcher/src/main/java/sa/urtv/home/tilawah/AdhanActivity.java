@@ -61,10 +61,14 @@ public class AdhanActivity extends Activity {
         list.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 highlight(view);
+                hearSoon(position);
             }
             @Override public void onNothingSelected(AdapterView<?> parent) { }
         });
+        list.setOnItemLongClickListener((parent, view, position, id) -> { if (position == fileRow()) return false; hear(voiceAt(position)); return true; });   // heard, nothing chosen
         list.setOnItemClickListener((parent, view, position, id) -> {
+            soon.removeCallbacksAndMessages(null);
+            heard = false;   // what plays from here on is the chosen one
             if (position == fileRow()) {   // 4.4 beta 4 «أذاني من ملف»: «صوتياتي» opens to add a file, and it becomes this adhan
                 startActivity(new Intent(this, AudioActivity.class).putExtra(AudioActivity.EXTRA_USE, fajr ? "own_fajr" : "own"));
                 return;
@@ -88,6 +92,31 @@ public class AdhanActivity extends Activity {
             list.requestFocus();
             highlight(list.getSelectedView());
         });
+    }
+
+    private final android.os.Handler soon = new android.os.Handler(android.os.Looper.getMainLooper());
+    /** something of this page's is playing: it stops when the page is left without a choice */
+    private boolean heard;
+    private int lastHeard = -1;
+
+    /** «اسمع المؤذن وأنت تتنقل»: a moment on a row plays it; the row the page opens on is left quiet */
+    private void hearSoon(int position) {
+        soon.removeCallbacksAndMessages(null);
+        if (lastHeard < 0) { lastHeard = position; return; }
+        if (position == lastHeard || position == fileRow() || !prefs.hearOnFocus()) return;
+        soon.postDelayed(() -> { lastHeard = position; hear(voiceAt(position)); }, 900);
+    }
+
+    private void hear(int voice) {
+        heard = true;
+        MusicService.adhan(this, voice, Adhan.name(this, voice), 12);
+    }
+
+    @Override protected void onPause() {
+        super.onPause();
+        soon.removeCallbacksAndMessages(null);
+        if (heard && !MusicService.adhanLive()) MusicService.stopAdhan(this);   // never the adhan of a prayer
+        heard = false;
     }
 
     @Override protected void onResume() {
