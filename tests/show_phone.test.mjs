@@ -43,6 +43,7 @@ async function boot(T, { en = false, w = 390, h = 844, scheme = 'dark', session 
     if (HTML[u.pathname]) return r.fulfill({ status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': CSP }, body: (en ? HTML[u.pathname].replace('<html lang="ar" dir="rtl">', '<html lang="en" dir="ltr">') : HTML[u.pathname]).replace('__NONCE__', NONCE) });
     if (u.pathname.startsWith('/fonts/') && process.env.FONTS_DIR) return r.fulfill({ path: path.join(process.env.FONTS_DIR, path.basename(u.pathname)) }).catch(() => r.abort());
     if (!u.pathname.startsWith('/api/') || T.off) return r.abort();
+    if (u.pathname === '/api/pair') (T.pairs = T.pairs || []).push(JSON.parse(q.postData() || '{}'));
     if (u.pathname === '/api/pair') return json(T.pair || { ok: true, id: 'x' });
     if (u.pathname === '/api/pair/status') return json(T.pairing || { ok: true, status: 'approved', session: 's1' });
     if (H['x-urtv-session'] !== 's1' || T.gone) return json({ ok: false, error: 'no_session' });
@@ -212,6 +213,12 @@ for (const [w, h, scheme, en] of [[320, 568, 'dark', false], [360, 640, 'light',
   }
   const N = await boot(tv(), { session: false });
   check('no session and no code: where to find one', await seen(N, 'none') && !await seen(N, 'pickP'));
+  await N.p.fill('#code', '12 3'); await N.p.click('#codeGo');
+  check('R-1325: a code that is not six digits is said here, and the TV is not asked', (await state(N)).includes('ستة') && !(N.T.pairs || []).length);
+  N.T.pair = { ok: false, error: 'wrong' }; await N.p.fill('#code', '١٢٣ ٤٥٦'); await N.p.click('#codeGo');
+  check('R-1325: the six digits the TV shows are sent as they are, in either numbers; a wrong one is said', await until(async () => (await state(N)).includes('الرمز غلط')) && N.T.pairs[0].code === '123456');
+  N.T.pair = null; await N.p.click('#codeGo');
+  check('R-1325: and after the yes on the TV it is ready', await until(() => seen(N, 'pickP')) && !await seen(N, 'none'));
   await N.ctx.close();
 }
 // ---- «صوري»: the same day goes to the album with the photo (R-863), and the one wide way to this page

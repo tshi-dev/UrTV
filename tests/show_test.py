@@ -53,7 +53,7 @@ check("R-860: one rule for the doors: the children's time, kids mode, guests, a 
 show = act[act.index("@Override public Result showPhoto("):act.index("@Override public byte[] showBack(")]
 check("R-860: asked at every photo before it is taken, at every press, and every two seconds while it is up", show.index("ShowActivity.closed(app, guest)") < show.index("PhotoShow.TV.put(") and show.count("ShowActivity.closed(app, guest)") == 3
       and "PhotoShow.TV.idle(now) || closed(ShowActivity.this, PhotoShow.TV.guest()) != null) { finish(); return; }" in page and "TICK_MS = 2_000" in page)
-check("R-860: ten minutes without a key or a press end it; the phone's own looking (GET) is not a press", "IDLE_MS = 10 * 60_000L" in r(HOME / "phone/ShowRule.java") and ".used(" not in show and "s.used = now" in hold)
+check("R-860: ten minutes without a key or a press end it; the phone's own looking (GET) is not a press", "IDLE_MS = 10 * 60_000L" in r(HOME / "phone/ShowRule.java") and ".used(" not in show and "s.used = now" in hold and "s.came = s.used" not in hold)
 check("R-862: the screensaver does not come over it, an adhan does, with our home, and the photos are back after it only when nobody went elsewhere",
       "FLAG_KEEP_SCREEN_ON" in page and "if (sounds && !adhan)" in page and "MainActivity.class" in page and "if (stopped && !Front.home()) { finish(); return; }" in page)
 check("it does not come up over an adhan, on a TV that is off, or over a film when «فوق التطبيقات» is off; and the phone is told when Android kept it behind",
@@ -68,7 +68,7 @@ check("R-861: the yes on the guests' own page lets that phone in for its photos 
 door = api[api.index("static boolean guestPath("):].split("\n    }", 1)[0]
 check("R-861: a guest's phone: the show's three addresses and its own way out; for the rest it is a phone nobody let in",
       door.count("path.") == 4 and all(w in door for w in ("PhoneServer.SHOW_PATH", '"/api/show_op"', "SHOWN_PATH", '"/api/logout"')) and "return control.guest(header) && !guestPath(r.path) ? null : header;" in api)
-check("R-861: the album is the family's: a guest's photo is never put into it", show.index('if (guest) return Result.fail("guests_on");') < show.index("photoAdd(jpeg, "))
+check("R-861: the album is the family's: a guest's photo is never put into it", show.index('if (guest) return Result.fail("guests_on");') < show.index("photoAdd(p.jpeg, "))
 rules = [r(HOME / "GuestsRule.java"), r(ROOT / "android/app/src/main/java/sa/urtv/screensaver/GuestsRule.java")]
 check("both copies of the guests' rule name the page", all('{"page:ShowActivity", PARTLY,' in x for x in rules))
 
@@ -79,7 +79,7 @@ check("R-863: the day a photo was taken is read the same way on both pages, and 
 check("R-863: what goes to the TV is drawn again on the phone, with the day alone beside it", "c.toBlob(res, 'image/jpeg', q[i])" in web and "MAX = 1920, LIMIT = 900000" in web and "'X-UrTV-Taken'" in web and "'X-UrTV-Taken'" in photos)
 check("«صوري» has the one wide way to it, and it is not the page's first button", photos.index('for="pick" id="t3"') < photos.index('<a class="sec" id="t6" href="/s">'))
 check("show.html builds no HTML from data, has one script with the nonce, asks nobody but the TV, takes the token out of the address bar before pairing and keeps nothing but the session and the name",
-      ".innerHTML" not in web and web.count('<script nonce="__NONCE__">') == 1 and not re.search(r"https?://", web) and web.index("history.replaceState(null, '', '/s')") < web.index("pairToken(m[1])")
+      ".innerHTML" not in web and web.count('<script nonce="__NONCE__">') == 1 and not re.search(r"https?://", web) and web.index("history.replaceState(null, '', '/s')") < web.index("pair({ token: m[1] })")
       and sorted(set(re.findall(r"(?:local|session)Storage\.setItem\('(\w+)'", web))) == ["urtv", "urtvShowName"])
 said = web[web.index("  } : {"):web.index("  var $ = function")]
 words = re.findall(r": '([^']*)'", said) + re.findall(r">([^<>]*[\u0600-\u06FF][^<>]*)<", web[web.index("<body>"):web.index("<script")])

@@ -501,7 +501,7 @@ final class PhoneActions implements Actions {
             if (power != null && !power.isInteractive()) return Result.fail("show_off");
             if (Foreground.current() == null && !sa.urtv.home.MessageActivity.overApps(app)) return Result.fail("open_home");   // «فوق التطبيقات» is off: a film stays a film
         }
-        String r = PhotoShow.TV.put(app.getCacheDir(), phone, guest, n, total, name, taken, jpeg, now);
+        String r = PhotoShow.TV.put(app.getCacheDir(), whose(phone, guest), guest, n, total, name, taken, jpeg, now);
         if (r.equals("first") && !sa.urtv.home.ShowActivity.open(app)) { PhotoShow.TV.end(); return Result.fail("open_home"); }
         return r.equals("first") || r.equals("more") ? Result.ok(r) : Result.fail(r);
     }
@@ -509,7 +509,7 @@ final class PhoneActions implements Actions {
     @Override public Map<String, Object> show(String phone, boolean guest) {
         Map<String, Object> m = new LinkedHashMap<>();
         PhotoShow tv = PhotoShow.TV;
-        boolean mine = tv.mine(phone);
+        boolean mine = tv.mine(whose(phone, guest));
         m.put("on", mine);
         m.put("busy", !mine && tv.on());
         if (mine) {
@@ -527,23 +527,29 @@ final class PhoneActions implements Actions {
     }
 
     @Override public Result showOp(String phone, boolean guest, String op, int n) {
-        if (!PhotoShow.TV.mine(phone)) return op.equals("end") ? Result.ok("show_ended") : Result.fail("show_gone");
+        if (!PhotoShow.TV.mine(whose(phone, guest))) return op.equals("end") ? Result.ok("show_ended") : Result.fail("show_gone");
         if (op.equals("end")) { PhotoShow.TV.end(); return Result.ok("show_ended"); }
         String why = sa.urtv.home.ShowActivity.closed(app, guest);
         if (why != null) return Result.fail(why);
         if (!op.equals("keep")) { PhotoShow.TV.go(op, n, android.os.SystemClock.elapsedRealtime()); return Result.ok("done"); }
         if (guest) return Result.fail("guests_on");
-        byte[] jpeg = PhotoShow.TV.read(n);
-        if (jpeg == null) return Result.fail("show_gone");
-        if (!PhotoShow.TV.keeps(n)) return Result.ok("photo_added");
-        Result r = photoAdd(jpeg, PhotoShow.TV.day(n));
-        if (r.ok) PhotoShow.TV.kept(n);
+        PhotoShow.Photo p = PhotoShow.TV.take(whose(phone, false), n);   // the bytes, the day and the show in one: another show meanwhile is never the one that is kept
+        if (p == null) return Result.fail("show_gone");
+        if (p.kept) return Result.ok("photo_added");
+        Result r = photoAdd(p.jpeg, p.day);
+        if (r.ok) PhotoShow.TV.kept(p.show, n);
         return r;
     }
 
-    @Override public byte[] showBack(String phone, int n) { return PhotoShow.TV.mine(phone) ? PhotoShow.TV.read(n) : null; }
+    @Override public byte[] showBack(String phone, boolean guest, int n) {
+        PhotoShow.Photo p = PhotoShow.TV.take(whose(phone, guest), n);
+        return p == null ? null : p.jpeg;
+    }
 
-    @Override public void showGone(String phone) { if (phone == null || PhotoShow.TV.mine(phone)) PhotoShow.TV.end(); }
+    @Override public void showGone(String phone) { if (phone == null || PhotoShow.TV.mine(whose(phone, false)) || PhotoShow.TV.mine(whose(phone, true))) PhotoShow.TV.end(); }
+
+    /** whose photos: behind a Wi-Fi extender the family's phones and a guest's can have one address, and a guest's phone never gets a photo of the family's */
+    private static String whose(String phone, boolean guest) { return guest ? "guest " + phone : phone; }
 
     @Override public boolean guestsMay() { return sa.urtv.home.GuestsNow.photos(app); }
 

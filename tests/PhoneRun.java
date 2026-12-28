@@ -123,7 +123,7 @@ public final class PhoneRun {
         }
         @Override public Map<String, Object> show(String phone, boolean guest) { Map<String, Object> m = new LinkedHashMap<>(); m.put("on", tv.mine(phone)); m.put("keep", !guest); return m; }
         @Override public Result showOp(String phone, boolean guest, String op, int n) { calls.add("show_op:" + guest + ":" + op + ":" + n); if (op.equals("end")) tv.end(); return Result.ok("done"); }
-        @Override public byte[] showBack(String phone, int n) { return tv.mine(phone) ? tv.read(n) : null; }
+        @Override public byte[] showBack(String phone, boolean guest, int n) { return tv.mine(phone) ? tv.read(n) : null; }
         @Override public void showGone(String phone) { calls.add("show_gone:" + (phone == null ? "all" : "one")); if (phone == null || tv.mine(phone)) tv.end(); }
         @Override public boolean guestsMay() { return may; }
         /** the TV's «محفظتي» window (Portfolio.editing): the tab open on the TV, or «أسهل من الجوال» */

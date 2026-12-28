@@ -69,7 +69,12 @@ a{color:var(--text)}
   <button id="again" type="button">اعرض صور ثانية</button>
 </div>
 <p id="state" role="status"></p>
-<p id="none" class="hidden"><span id="t10">صوّر المربع من التلفزيون، أو ادخل من صفحة الجوال.</span> <a href="/" id="t11">صفحة الجوال</a></p>
+<div id="none" class="hidden">
+  <p id="t10">صوّر المربع من التلفزيون، أو اكتب الرمز اللي جنبه.</p>
+  <input id="code" type="text" dir="ltr" inputmode="numeric" maxlength="9" autocomplete="off" aria-labelledby="t10">
+  <div class="two"><button id="codeGo" class="b" type="button">يلا</button></div>
+  <p><a href="/" id="t11">صفحة الجوال</a></p>
+</div>
 <script nonce="__NONCE__">
 (function () {
   try { var th = localStorage.getItem('urtvTheme'); if (th === 'light' || th === 'dark') { document.documentElement.setAttribute('data-theme', th); document.querySelector('meta[name=theme-color]').content = th === 'light' ? '#ecedef' : '#1e2126'; } } catch (e) { }
@@ -77,7 +82,7 @@ a{color:var(--text)}
   var W = EN ? {
     t1: 'Show your photos on the TV', t2: 'Pick them on your phone and they come up large on the screen. Nothing of them stays on the TV.', t3: 'Pick photos', t4: 'Photos only, up to 50. No videos.',
     t5: 'Show them on the TV?', t6: 'Whose photos? The name shows on the screen, or leave it empty', t7: 'On the TV now', t8: 'The TV is back as it was', t9: 'And none of your photos is left on it.',
-    t10: 'Scan the code on the TV, or come from the phone page.', t11: 'Phone page', yes: 'Yes', no: 'No', next: 'Next', auto: 'Play by itself', stay: 'Stop on this one', keep: 'Keep it here', end: 'That\'s all', again: 'Show other photos',
+    t10: 'Scan the square on the TV, or type the six digits next to it.', t11: 'Phone page', codeGo: 'Go', digits: 'The code is six digits.', wrongCode: 'This code is not right, or it is old. Look at the TV again.', yes: 'Yes', no: 'No', next: 'Next', auto: 'Play by itself', stay: 'Stop on this one', keep: 'Keep it here', end: 'That\'s all', again: 'Show other photos',
     small: 'Making them smaller on your phone, {n} of {all}', many: '{n} photos. Tap one to leave it out.', one: 'One photo.', odd: '{n} could not be opened and are left out.', more: 'Only the first 50 were taken.', nophoto: 'No photo here. Pick others.',
     photo: 'Photo {n} of {all}', up: 'It is coming up on the TV', kept: 'It is in My photos now', photo_full: 'My photos is full. Delete one there first.', photo_refused: 'My photos did not take this one.', photo_camera: 'My photos did not take this one.', guests_on: 'You have guests now. Keep it after they leave.',
     show_later: 'The TV needs a little rest. Try again later.', show_over: 'The TV time is over for today.', show_kids: 'Kids mode is on. Photos show when it is off.', show_guests: 'You have guests now. Photos show after they leave.',
@@ -86,7 +91,7 @@ a{color:var(--text)}
     connecting: 'Reaching the TV', waiting: 'Press Allow on the TV with the remote.', denied: 'The TV said no.', ended: 'The request ended. Scan the code again.', timeout: 'Nobody answered on the TV. Scan the code again.', no_session: 'The phone was away for long. Scan the code again.', failed: 'It did not reach the TV. Check the Wi-Fi and try again.',
     wrong: 'This code is old. Scan the new one.', busy: 'Another phone is waiting for the TV.', locked: 'The TV takes no new phone now.', slow_down: 'A little slower, then try again.', old: 'This TV does not show photos from the phone yet. Update its apps.'
   } : {
-    auto: 'تمشي وحدها', stay: 'وقّفها هنا', small: 'نصغّرها في جوالك، {n} من {all}', many: '{n} صور. اللي ما تبيها اضغطها.', one: 'صورة وحدة.', odd: '{n} ما انفتحت وتركناها.', more: 'أخذنا أول ٥٠ صورة بس.', nophoto: 'ما لقينا صورة هنا. اختر غيرها.',
+    digits: 'الرمز ستة أرقام.', wrongCode: 'الرمز غلط أو قديم. شوف التلفزيون مرة ثانية.', auto: 'تمشي وحدها', stay: 'وقّفها هنا', small: 'نصغّرها في جوالك، {n} من {all}', many: '{n} صور. اللي ما تبيها اضغطها.', one: 'صورة وحدة.', odd: '{n} ما انفتحت وتركناها.', more: 'أخذنا أول ٥٠ صورة بس.', nophoto: 'ما لقينا صورة هنا. اختر غيرها.',
     photo: 'صورة {n} من {all}', up: 'طالعة على التلفزيون', kept: 'صارت في ألبوم صوري', photo_full: 'ألبوم صوري مليان. احذف منه صورة أول.', photo_refused: 'ألبوم صوري ما أخذ هالصورة.', photo_camera: 'ألبوم صوري ما أخذ هالصورة.', guests_on: 'عندكم ضيوف الحين. خلّها عندكم بعد ما يروحون.',
     show_later: 'التلفزيون يبي له راحة شوي. جرّب بعدين.', show_over: 'خلص وقت التلفزيون لليوم.', show_kids: 'وضع الأطفال شغّال. الصور تنعرض إذا انطفى.', show_guests: 'عندكم ضيوف الحين. الصور تنعرض بعد ما يروحون.',
     show_scan: 'عندكم ضيوف الحين. صوّر المربع من شاشة الضيوف وتنعرض صورك.', show_left: 'التلفزيون ما عاد ياخذ صور من الضيوف.', show_busy: 'جوال ثاني يعرض صوره الحين. دورك بعده.', show_gone: 'الصور انقفلت من التلفزيون.',
@@ -95,7 +100,7 @@ a{color:var(--text)}
     wrong: 'هالمربع قديم. صوّر الجديد.', busy: 'جوال ثاني ينتظر التلفزيون.', locked: 'التلفزيون ما ياخذ جوال جديد الحين.', slow_down: 'شوي شوي، وجرّب مرة ثانية.', old: 'هالتلفزيون ما يعرض صور الجوال للحين. حدّث تطبيقاته.'
   };
   var $ = function (id) { return document.getElementById(id); }, MAX = 1920, LIMIT = 900000, MOST = 50;
-  if (EN) { ['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8', 't9', 't10', 't11', 'yes', 'no', 'next', 'auto', 'keep', 'end', 'again'].forEach(function (k) { $(k).textContent = W[k]; }); document.title = W.t1; }
+  if (EN) { ['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8', 't9', 't10', 't11', 'codeGo', 'yes', 'no', 'next', 'auto', 'keep', 'end', 'again'].forEach(function (k) { $(k).textContent = W[k]; }); document.title = W.t1; }
   var sess = null, poll = null, page = '', photos = [], at = -1, run = 0, album = true, asking = false, plays = false, stays = false;   // stays: one of them went into the album, so the end does not say that none is left
     // run: another number for every show, so what is still on its way for an old one does nothing
   try { sess = sessionStorage.getItem('urtv'); $('name').value = localStorage.getItem('urtvShowName') || ''; } catch (e) { }
@@ -269,10 +274,17 @@ a{color:var(--text)}
   document.addEventListener('visibilitychange', function () { if (page === 'live' && !document.hidden) look(); });
 
   // ---- pairing: the TV's QR opens /s#token; the TV asks «سماح»
-  function pairToken(token) {
+  // or, where the camera did not open it, somebody types the address and the six digits
+  $('codeGo').onclick = function () {
+    var c = $('code').value.replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/\D/g, '');
+    if (c.length !== 6) { say(W.digits, true); return; }
+    pair({ code: c });
+  };
+  $('code').onkeydown = function (e) { if (e.key === 'Enter') $('codeGo').onclick(); };
+  function pair(body) {
     say(W.connecting);
-    call('/api/pair', { token: token }).then(function (j) {
-      if (!j.ok) { why(j); return; }
+    call('/api/pair', body).then(function (j) {
+      if (!j.ok) { if (body.code && j.error === 'wrong') say(W.wrongCode, true); else why(j); return; }
       say(W.waiting);
       var end = Date.now() + 70000;
       clearInterval(poll);
@@ -285,14 +297,14 @@ a{color:var(--text)}
             if (sess) return;
             sess = s.session;
             try { sessionStorage.setItem('urtv', sess); } catch (e) { }
-            say(''); look();
+            say(''); $('none').classList.add('hidden'); $('code').value = ''; look();
           } else say(s.status === 'denied' ? W.denied : W.ended, true);
         });
       }, 1200);
     });
   }
   var m = /^#([0-9a-f]{32})$/.exec(location.hash);
-  if (m) { sess = null; history.replaceState(null, '', '/s'); pairToken(m[1]); }
+  if (m) { sess = null; history.replaceState(null, '', '/s'); pair({ token: m[1] }); }
   else if (sess) look();
   else $('none').classList.remove('hidden');
 })();
