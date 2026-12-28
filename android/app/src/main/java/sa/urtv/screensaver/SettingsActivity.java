@@ -1158,12 +1158,19 @@ public class SettingsActivity extends Activity {
         // 4.5 «وضع الضيوف»: the home's own page (its switch, the guests' Wi-Fi); it asks for the PIN itself
         row("وضع الضيوف", GuestsMask.on(this) ? "مفعّل، وأشياءك مخفية لين يروحون" : "ترحيب لضيوفك، وأشياءك تختفي لين يروحون", R.drawable.ic_guests,
             new Runnable() { public void run() { openHomePage("GuestsActivity"); } });
+        // 4.4 «وش نلعب؟»: its box at the end of the row of games (GamePrefs.playBox)
+        final boolean playBox = GamePrefs.playBox(this);
+        row("وش نلعب؟", playBox ? "مفعّل، آخر الألعاب: تقولون كم أنتم، ويختار لكم لعبة" : "متوقف، يختار لكم لعبة تناسبكم", R.drawable.ic_hub_games,
+            new Runnable() { public void run() { GamePrefs.setPlayBox(SettingsActivity.this, !playBox); render(); } });
         // 4.5 «ختمة البيت»: the home's own page; the parts and the names are kept here (KhatmaStore), and changed there and from the phones
         row("ختمة البيت", "ثلاثين جزء يتقاسمها أهل البيت، من التلفزيون ومن الجوال", R.drawable.ic_khatma,
             new Runnable() { public void run() { openHomePage("KhatmaActivity"); } });
         // 4.5: behind the family PIN, which «الرقابة الأبوية» asks for before it opens it
         row("وقت الأطفال كل يوم", "كم يتفرّجون كل يوم، ويمشي وحده", R.drawable.ic_clock,
             new Runnable() { public void run() { openKidsTime(); } });
+        // 4.4: the home's own page (TurnActivity), a face of its watching time; nothing of it is seen anywhere until names are chosen there
+        row("دور مين؟", "أسماء البيت بالدور، ومين بعده", R.drawable.ic_turn,
+            new Runnable() { public void run() { openHomePage("TurnActivity"); } });
         row("الرقابة الأبوية", "رمز يقفل التطبيقات والإعدادات، ووضع الأطفال", R.drawable.ic_lock,
             new Runnable() { public void run() { openParental("الرقابة الأبوية"); } });
         row("تصفية المواقع", "تفعيل أو إيقاف، ويرجع الإعداد القديم تلقائياً", R.drawable.ic_eye,

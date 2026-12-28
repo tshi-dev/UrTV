@@ -282,6 +282,8 @@ python3 tests/sleep_boot_test.py
 python3 tests/watch_rule_test.py
 python3 tests/watch_time_test.py
 python3 tests/kids_day_test.py   # 4.5 «وقت الأطفال كل يوم»: what counts, the day at 04:00, clocks that are moved, the power button and the plug, the parents' extra time, 400 families in any order
+python3 tests/turn_rule_test.py   # 4.4 «دور مين؟»: whose turn, what counts, beside the watching time and never longer than it, an hour with nobody, the plug, a moved clock, 400 families
+python3 tests/turn_page_test.py   # 4.4 «دور مين؟»: one timer and one alarm, off until the names are written, the PIN, guests, the soft sound, its words
 python3 tests/photo_prep_test.py
 python3 tests/photos_sh_test.py
 python3 tests/music_adhan_own_test.py
@@ -610,6 +612,7 @@ node tests/letters.test.mjs   # the same on the TV page and the phones' pages, m
 python3 tests/remote_modes_test.py   # «اللعب بالريموت بس»: the question games in turns, «على الظهر», «واحد يكذب» by hands: the rules on a JVM and the wiring by source
 python3 tests/reciter_test.py   # «من القارئ؟»: its table of verses, the rules on phones and in turns on one remote, the clips' store against a small server, and the respect rules by source (docs/GAMES-QURAN.md)
 python3 tests/who_said_test.py   # «من قالها؟»: the bundled bank whole, how each kind is asked, never the same question before the others, the four places, and the respect rules by source (docs/GAMES-WHO-SAID.md)
+python3 tests/play_pick_test.py   # 4.4 «وش نلعب؟»: which game suits the people in the room (the rule and the games' facts run as they are), its box in the row and its page
 python3 tests/play_modes_test.py   # the owner's rule of 1 Dec 2026: every game on phones, «نلعب بالريموت» only for a game with a remote way, a secret on its player's own phone only (docs/games/PLAY-MODES.md)
 python3 tests/switch_points_test.py   # R-920 to R-924: the points, names and place in the round stay when a game goes from the phones to one remote or back, in all 18 games
 python3 tests/home_people_test.py   # «أرقام البيت»: the people of the home and their numbers: percent, runs, a new name, a double, a guest, from zero, the rooms; off by default, nothing leaves the TV

@@ -81,7 +81,7 @@ public class QuizActivity extends GameActivity {
         });
         QuizBank.refresh(this);
         useMeta();   // games/meta.json: the chips' names and groups from the data (the built-in lists are the offline default)
-        cat = QuizBank.category(this); level = QuizBank.level(this); countIdx = QuizBank.count(this); kids = QuizBank.kids(this);
+        cat = QuizBank.category(this); level = QuizBank.level(this); countIdx = QuizBank.count(this); kids = getIntent().getBooleanExtra(PlayRule.LITTLE, getIntent().hasExtra(PlayRule.PEOPLE) ? false : QuizBank.kids(this));   // «وش نلعب؟» has asked it
         String[] times = new String[TIMES.length];
         for (int i = 0; i < times.length; i++) times[i] = TIMES[i] == 0 ? S.t("بدون وقت") : S.t("%s ثانية", num(TIMES[i]));
         chips = new GameChips(); GameTurns.rows(this, chips);

@@ -331,11 +331,12 @@ final class ReminderCard {
         }
     }
 
-    private void chime() {
+    /** the one soft sound of our notices, from any thread (the end of a turn sounds it too: WatchNotice) */
+    static void chime() {
         try {
             final android.media.ToneGenerator g = new android.media.ToneGenerator(android.media.AudioManager.STREAM_NOTIFICATION, 35);
             g.startTone(android.media.ToneGenerator.TONE_PROP_ACK, 400);
-            card.postDelayed(g::release, 900);
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(g::release, 900);
         } catch (RuntimeException ignored) { }
     }
 

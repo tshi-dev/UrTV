@@ -509,6 +509,16 @@
             android:screenOrientation="landscape"
             android:theme="@android:style/Theme.Material.NoActionBar" />
 
+        <!-- 4.4 «دور مين؟»: a face of «وقت المشاهدة»; the end of its sheet and a row of the settings, behind the same signature permission -->
+        <activity
+            android:name=".TurnActivity"
+            android:exported="true"
+            android:permission="sa.urtv.home.OPEN_CLEAN"
+            android:excludeFromRecents="true"
+            android:label="دور مين؟"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
         <!-- «ترتيب الشاشة»: where the cards are, by picture; a row of the screensaver's settings, behind the same signature permission -->
         <activity
             android:name=".LayoutsActivity"

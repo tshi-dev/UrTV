@@ -46,5 +46,5 @@ final class WatchWords {
     /** a minute of the day as the home's clock writes it */
     static String clock(int at) { return ClockText.time(at / 60, at % 60, Digits.clock24(), Digits.latin()); }
 
-    private static String n(int n) { return Digits.of(String.valueOf(n)); }
+    static String n(int n) { return Digits.of(String.valueOf(n)); }
 }

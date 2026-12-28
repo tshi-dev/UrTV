@@ -59,7 +59,9 @@ public class LinkActivity extends PartyActivity {
         chips.add("clock", S.t("وقت الدور"), new String[] {S.t("بدون وقت"), S.t("دقيقة واحدة"), S.t("دقيقة ونص"), S.t("دقيقتين")}, 0);
         chips.add("race", S.t("الوقت كله"), new String[] {S.t("%s دقائق", num(3)), S.t("%s دقائق", num(5)), S.t("%s دقائق", num(8)), S.t("بدون وقت")}, 1);
         chips.add("open", S.t("فتح الكلمة"), new String[] {S.t("إذا اتفقتوا"), S.t("أي واحد يفتح")}, 0);
-        remembered(soundChip(chips)); rows();
+        remembered(soundChip(chips));
+        int people = getIntent().getIntExtra(PlayRule.PEOPLE, 0); if (people > 0 && people < LinkGame.MIN_PLAYERS) chips.get("kind").picked = 1;   // «وش نلعب؟» offers it to two or three as well: they play it together
+        rows();
     }
     /** the two clocks take turns in one place; who opens a word is a matter of the phones */
     private void rows() { chips.hide("clock", together()); chips.hide("race", !together()); chips.hide("open", remoteOn(chips), S.t("من اللوحة، بالريموت")); }
@@ -74,9 +76,9 @@ public class LinkActivity extends PartyActivity {
     private String numberWord(int n) { return n == LinkGame.UNLIMITED ? S.t("مفتوح") : num(n); }
 
     @Override protected Runnable remoteWay() { return () -> { screen = Screen.SETUP; redraw(); start(); }; }
-    /** new people, or the same ones who chose something else: nobody has won yet and any team may start */
     /** the three pictures were seen on this TV: they come by themselves once. A name of their own: a game's id is marked the moment «ابدأ» is pressed (GameActivity.keySetup), before they would show */
     private static final String TAUGHT = "link.pictures";
+    /** new people, or the same ones who chose something else: nobody has won yet and any team may start */
     private void anew() { nth = first = wins[0] = wins[1] = 0; if (GamePrefs.learnt(this, TAUGHT)) start(); else go(Screen.LEARN); }
     private void start() {
         keep(); game = null;
@@ -307,7 +309,7 @@ public class LinkActivity extends PartyActivity {
         gameGround(); int w = game.winner;
         if (together()) { stage(w > 0 ? S.t("طلعت كل كلماتكم!") : S.t("خلصت اللعبة"), w > 0 ? null : wordsLeft(game.remaining(1)), null, names, new String[] {cluesWord(game.clues)}, new int[] {who[0][0]}, new int[] {1}, new int[] {0}, w > 0, sel); hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد")); return; }
         int a = w != 0 ? w - 1 : game.remaining(1) <= game.remaining(2) ? 0 : 1; boolean tie = w == 0 && game.remaining(1) == game.remaining(2); int[] rank = new int[2]; rank[a] = 1; rank[1 - a] = tie ? 1 : 2;
-        stage(S.t("خلصت اللعبة"), w == 0 ? S.t("ما فاز أحد هالمرة") : TeamTurnView.to(S.n("الفوز لـ %s"), names[a]), wins[0] + wins[1] > 1 ? S.t("%s %s، %s %s", names[0], num(wins[0]), names[1], num(wins[1])) : null, names, new String[] {wordsLeft(game.remaining(1)), wordsLeft(game.remaining(2))}, new int[] {who[0][0], who[1][0]}, rank, new int[] {a, 1 - a}, w != 0, sel);
+        stage(S.t("خلصت اللعبة"), w == 0 ? S.t("ما فاز أحد هالمرة") : TeamTurnView.to(S.n("الفوز لـ %s"), names[a]), wins[0] + wins[1] > 1 ? names[0] + " " + num(wins[0]) + S.sep() + names[1] + " " + num(wins[1]) : null, names, new String[] {wordsLeft(game.remaining(1)), wordsLeft(game.remaining(2))}, new int[] {who[0][0], who[1][0]}, rank, new int[] {a, 1 - a}, w != 0, sel);
         hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"));
     }
     private String cluesWord(int n) { return n == 0 ? S.t("بدون تلميحات") : n == 1 ? S.t("تلميح واحد") : n == 2 ? S.t("تلميحين") : n <= 10 ? S.t("%s تلميحات", num(n)) : S.t("%s تلميح", num(n)); }

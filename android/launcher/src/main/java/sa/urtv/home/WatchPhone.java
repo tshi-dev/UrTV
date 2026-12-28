@@ -24,6 +24,10 @@ public final class WatchPhone {
         int day = WatchTime.dayLeft(c);
         m.put("day", (long) day);
         m.put("begin", d.press && !d.started && day > 0);
+        TurnRule.State t = WatchTime.turn(c);   // «دور مين؟»: whose turn, only while they take turns, and never with guests in the house
+        boolean turns = t.on && !Guests.on(c);
+        m.put("turn", turns ? TurnRule.on(t).name : "");
+        m.put("after", turns ? TurnRule.after(t).name : "");
         return m;
     }
 
