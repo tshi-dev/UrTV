@@ -60,7 +60,7 @@ check("the status: urtv-data's stations/status.json first, UrTV's data-stations 
       'URL = DataHost.OLD + "data-stations/stations/status.json"' in feed and "ContentFile.refreshFrom(app, URL, NAME," in feed and "ContentFile.read(" in feed
       and "fetch(c, name, maxAgeMs, () -> DataHost.get(oldUrl, 15000, 20000, MAX_BYTES));" in cf and '{"data-stations/stations/", "stations/"},' in dh
       and "if (r.status == 200) return r;" in dh)
-check("refresh() for the other content files is as before (urtv-data only)", "fetch(c, name, maxAgeMs, () -> Net.get(DataHost.NEW + path, null, 15000, 20000, MAX_BYTES));" in cf)
+check("refresh() for the other content files: urtv-data's address (no old branch; tests/data_host_test.py runs it), then the last door", "fetch(c, name, maxAgeMs, () -> DataHost.get(DataHost.NEW + path, 15000, 20000, MAX_BYTES));" in cf)
 check("the list leaves a dead station out, never the one in use", "StationStatus.hidden(sa.urtv.home.StationFeed.status(MainActivity.this), keys," in act
       and "prefs.source() == Prefs.SOURCE_RADIO ? prefs.station() : -1" in act and "if (gone[i]) continue;" in act)
 check("next and previous step over a dead station", "playRadio(StationStatus.step(station, 1, hiddenStations()));" in svc and "playRadio(StationStatus.step(station, -1, hiddenStations()));" in svc)
@@ -113,7 +113,7 @@ public class FeedRun { public static void main(String[] a) throws Exception {
   HttpServer s = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
   StringBuilder asked = new StringBuilder();
   s.createContext("/", x -> { String p = x.getRequestURI().getPath(); synchronized (asked) { asked.append(p).append(' '); }
-    byte[] b = ("got " + p).getBytes(StandardCharsets.UTF_8); int code = p.startsWith("/old/data-stations/") || p.equals("/new/stations/report.json") ? 200 : 404;
+    byte[] b = ("{\"got\":\"" + p + "\"}").getBytes(StandardCharsets.UTF_8); int code = p.startsWith("/old/data-stations/") || p.equals("/new/stations/report.json") ? 200 : 404;
     x.sendResponseHeaders(code, b.length); x.getResponseBody().write(b); x.close(); });
   s.start();
   String base = "http://127.0.0.1:" + s.getAddress().getPort();
@@ -127,6 +127,6 @@ public class FeedRun { public static void main(String[] a) throws Exception {
         check("the launcher's DataHost compiles on a plain JVM", r.returncode == 0, r.stderr[-600:])
         if r.returncode == 0:
             out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.FeedRun"], capture_output=True, text=True, timeout=60).stdout
-            check("status.json: a 404 at urtv-data, then UrTV's data-stations answers", "FALLBACK got /old/data-stations/stations/status.json" in out, out)
+            check("status.json: a 404 at urtv-data, then UrTV's data-stations answers", 'FALLBACK {"got":"/old/data-stations/stations/status.json"}' in out, out)
             check("asked in that order: urtv-data's stations/ first", "ASKED /new/stations/status.json /old/data-stations/stations/status.json" in out, out)
 sys.exit(1 if failed else 0)

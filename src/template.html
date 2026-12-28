@@ -3086,7 +3086,7 @@ function archLoad(path){
   if(c.p) return c.p;
   if(Date.now() - c.at < 15 * 60000) return Promise.resolve(c.j);
   let lost = false;   // R-971 no answer (the network, not a 404): asked again after a minute, not after 15
-  return c.p = fetchData(u, 12000).then(r => r.ok ? r.json() : r.status === 404 ? null : (lost = true, c.j)).catch(() => (lost = true, c.j)).then(j => {
+  return c.p = fetchData(u, 12000).then(r => r.ok ? r.json().then(j => olderCopy(r, j, c.j) ? c.j : j) : r.status === 404 ? null : (lost = true, c.j)).catch(() => (lost = true, c.j)).then(j => {
     c.j = j && typeof j === 'object' && (j.v === 1 || !u.startsWith(ARCH_BASE)) ? j : null;   // a failed ask keeps the copy it had
     c.at = Date.now() - (lost ? 14 * 60000 : 0); c.p = null; c.lost = lost;
     if(c.j && c.j.table && /\/sports\/(4387|4391)[./]/.test(u)) c.j.table = [];   // R-964 the archive has a part of the NBA's and the NFL's games: a table of them, at 3 points a win, was false
@@ -3252,12 +3252,12 @@ async function loadLeagues(step, ready){
       const r = await fetchData(LEAGUE_BASE + leagueSlug(name) + '.json', 12000);
       if(!r.ok) return;
       const j = await r.json();
-      if(j && Array.isArray(j.events)){ LEAGUE_DATA[name] = {updated: j.updated, events: j.events}; got++; }
+      if(j && Array.isArray(j.events) && !olderCopy(r, j, LEAGUE_DATA[name])){ LEAGUE_DATA[name] = {updated: j.updated, events: j.events}; got++; }
     }catch(e){}
   })]);
   if(CONFIG.tour) try{
     const r = await fetchData(LEAGUE_BASE + 'tournaments.json', 12000), j = r.ok && await r.json();
-    if(j && Array.isArray(j.events)){ LEAGUE_DATA.tournaments = {updated: j.updated, events: j.events, names: j.names || {}}; got++; }
+    if(j && Array.isArray(j.events) && !olderCopy(r, j, LEAGUE_DATA.tournaments)){ LEAGUE_DATA.tournaments = {updated: j.updated, events: j.events, names: j.names || {}}; got++; }
   }catch(e){}
   try{ localStorage.setItem('leagueData', JSON.stringify(LEAGUE_DATA)); }catch(e){}
   return got;
@@ -3839,7 +3839,7 @@ async function loadSchool(){
   if(!CONFIG.cdSchool && !CONFIG.cdMore.school) return;
   try{ const c = JSON.parse(localStorage.getItem('school') || 'null'); if(c && c.at > Date.now() - DAY_MS && c.j){ SCHOOL = c.j; schoolNext(); renderSlot(); renderPanel(false, 'countdown'); return; } }catch(e){}
   try{
-    const r = await fetchT(SCHOOL_URL, 15000);
+    const r = await fetchData(SCHOOL_URL, 15000);
     if(!r.ok) return;
     SCHOOL = await r.json();
     try{ localStorage.setItem('school', JSON.stringify({at: Date.now(), j: SCHOOL})); }catch(e){}
@@ -4040,13 +4040,22 @@ function dataUrls(u){
   const r = u.slice(DATA_OLD.length), m = u.startsWith(DATA_OLD) && DATA_MAP.find(m => r.startsWith(m[0]));
   return m ? [DATA_NEW + m[1] + r.slice(m[0].length), u] : [u];
 }
-// the first ok answer, else the last answer or error
+// the first ok answer, else the last answer or error. 4.4 the last door: data.urtv.tv, a copy a few hours old, only when GitHub itself
+// failed at every address (no answer, 403, 429, 5xx, no JSON), never after a 404. `door` on the answer: olderCopy() before it is taken
+const DATA_DOOR = 'https://data.urtv.tv/';
 async function fetchData(url, ms){
-  let r, e;
-  for(const u of dataUrls(url)){ try{ r = await fetchT(u, ms); if(r.ok) return r; }catch(x){ e = x; } }
+  const v = dataUrls(url), end = Date.now() + v.length * ms;
+  let r, e, down = true;
+  const ask = async (u, t) => { const x = await fetchT(u, t); if(!x.ok || !/\.json$/.test(u)) return x; const j = await x.json(); return {ok: true, status: x.status, json: async () => j}; };
+  for(const u of v){ try{ r = await ask(u, ms); if(r.ok) return r; if(r.status !== 403 && r.status !== 429 && r.status < 500) down = false; }catch(x){ e = x; } }
+  if(down && v[0].startsWith(DATA_NEW)) try{
+    const x = await ask(DATA_DOOR + v[0].slice(DATA_NEW.length), Math.max(2000, ms / 3, Math.min(ms, end - Date.now())));
+    if(x.ok){ x.door = true; return x; }
+  }catch(x){}
   if(r) return r;
   throw e;
 }
+const olderCopy = (r, j, had) => !!(r.door && j && had && Date.parse(j.updated) < Date.parse(had.updated));
 
 // ---- prices. First the file CI keeps (.github/tools/market_prices.py, branch data-markets)
 // common stocks, so the TVs do not each ask Yahoo
@@ -4056,7 +4065,7 @@ let MARKET_FILE = null;   // {updated, quotes: {symbol: {p, v, c, t}}}
 async function loadMarketFile(){
   try{
     const r = await fetchData(MARKET_URL, 12000);
-    if(r.ok){ const j = await r.json(); if(j && j.quotes && Date.parse(j.updated)) MARKET_FILE = j; }
+    if(r.ok){ const j = await r.json(); if(j && j.quotes && Date.parse(j.updated) && !olderCopy(r, j, MARKET_FILE)) MARKET_FILE = j; }
   }catch(e){}                                  // offline: the copy from before, which fileQuote() trusts for 3 hours only
 }
 // GitHub drops cron runs: while its exchange is open a file older than 20 minutes is not trusted

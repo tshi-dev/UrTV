@@ -20,6 +20,7 @@ final class ContentFile {
     private ContentFile() { }
 
     static final int MAX_BYTES = 64 * 1024;
+    private static final long DOOR_AFTER_MS = 24 * 3600_000L;
     private static final Set<String> fetching = Collections.synchronizedSet(new HashSet<String>());
 
     static File kept(Context c, String name) { return new File(new File(c.getFilesDir(), "content"), name); }
@@ -64,7 +65,7 @@ final class ContentFile {
 
     /** a background fetch of urtv-data's {@code path} into the kept {@code name} when the copy is older than {@code maxAgeMs} (or missing) */
     static void refresh(final Context c, final String path, final String name, long maxAgeMs) {
-        fetch(c, name, maxAgeMs, () -> Net.get(DataHost.NEW + path, null, 15000, 20000, MAX_BYTES));
+        fetch(c, name, maxAgeMs, () -> DataHost.get(DataHost.NEW + path, 15000, 20000, MAX_BYTES));
     }
 
     /**
@@ -77,7 +78,7 @@ final class ContentFile {
 
     /** refresh() that tells when the attempt is over (done, failed or not needed, on a thread of its own or the caller's): the caller reads the kept copy again then; the games' release file uses it */
     static void refresh(final Context c, final String path, final String name, long maxAgeMs, final Runnable after) {
-        fetch(c, name, maxAgeMs, () -> Net.get(DataHost.NEW + path, null, 15000, 20000, MAX_BYTES), after);
+        fetch(c, name, maxAgeMs, () -> DataHost.get(DataHost.NEW + path, 15000, 20000, MAX_BYTES), after);
     }
 
     private interface Fetch { Net.Reply get() throws Exception; }
@@ -92,6 +93,7 @@ final class ContentFile {
             try {
                 Net.Reply r = how.get();
                 if (r.status != 200 || valid(MiniJson.parse(r.text())) == null) return;
+                if (DataHost.fromDoor(r) && f.isFile() && System.currentTimeMillis() - f.lastModified() < DOOR_AFTER_MS) return;   // the copy at data.urtv.tv may be older than the one kept
                 File dir = f.getParentFile();
                 if (!dir.isDirectory() && !dir.mkdirs()) return;
                 File tmp = new File(dir, name + ".tmp");

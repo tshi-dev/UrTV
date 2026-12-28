@@ -2784,7 +2784,7 @@ for (const [width, height] of [[1920, 1080], [1280, 720], [960, 540]]) {
   const hosts = [...new Set(asked.map(u => new URL(u).host))].sort();
   const forecast = asked.filter(u => /api\.open-meteo\.com\/v1\/forecast/.test(u));
   check('smart card: only the requests of the cards it shows (prayers, matches, the forecast with its hours), one forecast request',
-    hosts.every(h => ['api.aladhan.com', 'www.thesportsdb.com', 'api.open-meteo.com', 'raw.githubusercontent.com', 'api.coingecko.com', 'query1.finance.yahoo.com'].includes(h) || /thesportsdb\.com$/.test(h))
+    hosts.every(h => ['api.aladhan.com', 'www.thesportsdb.com', 'api.open-meteo.com', 'raw.githubusercontent.com', 'data.urtv.tv' /* GitHub is cut here: its files' last door */, 'api.coingecko.com', 'query1.finance.yahoo.com'].includes(h) || /thesportsdb\.com$/.test(h))
     && forecast.length === 1 && /hourly=/.test(forecast[0]) && !asked.some(u => /air-quality|tvmaze|wikidata/.test(u)), asked.join(' '));
   await o.ctx.close();
 }

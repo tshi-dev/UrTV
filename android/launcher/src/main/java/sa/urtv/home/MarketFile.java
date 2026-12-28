@@ -126,7 +126,7 @@ final class MarketFile {
         then.setTimeInMillis(have.lastModified());
         if (have.isFile() && now.get(java.util.Calendar.YEAR) == then.get(java.util.Calendar.YEAR)
                 && now.get(java.util.Calendar.DAY_OF_YEAR) == then.get(java.util.Calendar.DAY_OF_YEAR)) return;
-        String text = download(c, MarketData.DAILY_URL);
+        String text = download(c, MarketData.DAILY_URL, DAILY);
         if (text != null && text.contains("\"daily\"")) save(c, DAILY, text);
     }
 
@@ -145,7 +145,7 @@ final class MarketFile {
         then.setTimeInMillis(have.lastModified());
         if (have.isFile() && now.get(java.util.Calendar.YEAR) == then.get(java.util.Calendar.YEAR)
                 && now.get(java.util.Calendar.DAY_OF_YEAR) == then.get(java.util.Calendar.DAY_OF_YEAR)) return;
-        String text = download(c, MarketData.FX_URL);
+        String text = download(c, MarketData.FX_URL, FX);
         long t = System.currentTimeMillis();
         // CI's file is missing, has no rate or is older than MarketData.FX_STALE_MS (the data branch had none for a while: a TV installed then showed
         // «لا أسعار بعد» for hours, steps 27, 28b and 182): the app asks Yahoo itself, the way it asks for the live prices. We get here only when the copy
@@ -187,17 +187,19 @@ final class MarketFile {
             MarketData d = cached(c);
             if (d != null) return d;
         }
-        String text = download(c, MarketData.URL);
+        String text = download(c, MarketData.URL, NAME);
         if (text != null && MarketData.parse(text) != null) save(c, NAME, text);
         return cached(c);
     }
 
-    /** the file's text, or null (offline, a timeout, not 200, the back-off after a failure) */
-    private static String download(Context c, String url) {
+    /** the file's text, or null (offline, a timeout, not 200, the back-off after a failure, or data.urtv.tv's copy when it is older than the one kept as `name`) */
+    private static String download(Context c, String url, String name) {
         try {
             // urtv-data, then the old branch (DataHost); IPv4 first, 4 s per address, a deadline; G3: with the copy's ETag (an unchanged file is a 304), the markets page and the card asking at once make one request
             Net.Reply r = DataHost.cached(new File(c.getCacheDir(), "net"), url, TIMEOUT_MS, 2 * TIMEOUT_MS, 4 << 20, 0, true);
-            return r.status == 200 ? r.text() : null;
+            if (r.status != 200) return null;
+            String text = r.text();
+            return DataHost.fromDoor(r) && DataHost.older(text, file(c, name)) ? null : text;
         } catch (Exception e) {
             return null;
         }
