@@ -50,12 +50,12 @@ def cut(a, b, s=page): return s[s.index(a):s.index(b, s.index(a))]
 
 
 JS = ("let DAY = 0, SHIFT = 0; const CONFIG = {hijri: 0, taraweeh: ''}, _Q = new URLSearchParams(''), pad = n => String(n).padStart(2, '0'), ar = String, fmtTime = (h, m) => h + ':' + pad(m);\n"
-      "const riyadhParts = () => { const [y, mo, d] = dayOf(DAY); return {y, mo, d}; }, khDay = d => d, cdToday = () => DAY * 864e5 + 432e5;\n"
+      "const riyadhParts = () => { const [y, mo, d] = dayOf(DAY); return {y, mo, d}; }, khDay = d => d, cdToday = () => DAY * 864e5 + 432e5, computePrayers = () => ({Fajr: '05:00'});\n"   # the dawn's own minute is iftar's own test
       + cut("const UQ = [", "const hijriOf = d =>") + cut("const dayNo = (y, mo, d)", "// what is drawn, and when, is dist/eid.js").replace("const EID_SAID", "let EID_SAID")
       + cut("const khAt = ", "const khDay") + cut("function khLast(", "// thirty equal pieces") + cut("const IFT_AFTER =", "function iftarDay(", iftar) + cut("function iftarKhatma(", "function iftarDraw(", iftar) + r"""
 process.stdout.write(JSON.parse(require('fs').readFileSync(0, 'utf8')).map(([n, k, said, goal]) => {
   DAY = n; CONFIG.hijri = k; EID_SAID = said;
-  const h = hijriToday(), mid = n * 864e5, f = mid + 18e6, m = mid + 648e5, d = {f: {h: 5, mi: 0}, m: {h: 18, mi: 0}, i: {h: 20, mi: 0}};
+  const h = hijriToday(), mid = n * 864e5, f = mid + 18e6, m = mid + 648e5, d = {date: new Date(mid).toISOString().slice(0, 10), f: {h: 5, mi: 0}, m: {h: 18, mi: 0}, i: {h: 20, mi: 0}};
   const ev = iftarPhase(m - 3e5, f, m, h.m, 15, 30), nt = iftarPhase(f - 3e5, f, m, h.m, 15, 30), w = ev && iftarWords(ev, d, h).b;
   const last = khLast(khAt(goal) / 864e5 - .5), said1 = khGoal('r' + goal, goal);
   if(!!said1 !== (last >= n)) return 'the goal is said past its day';

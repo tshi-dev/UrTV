@@ -4691,6 +4691,8 @@ const CARD_KINDS_TEST = ['shows','prayers','forecast','hourly','prayerrow','next
     try { at = git('merge-base', 'HEAD', BASE_REF).trim() || BASE_REF; } catch (e) {}
     base = path.join(mkdtempSync(path.join(tmpdir(), 'urtv-base-')), 'tv.html');
     writeFileSync(base, git('show', at + ':dist/tv.html'));
+    // the page reads its verses from quotes.json beside it: without that commit's file the base shows its few built-in verses, and another verse is not another layout
+    try { writeFileSync(path.join(path.dirname(base), 'quotes.json'), git('show', at + ':dist/quotes.json')); } catch (e) {}
   } catch (e) { base = null; why = String(e.message).split('\n')[0]; }
   check(`large clock: the page of ${BASE_REF} to compare with`, !!base, why);
   // the pixels that differ and by how much at most (0-255 a channel). Two loads of one page are not always the same to the last
