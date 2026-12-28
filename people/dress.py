@@ -29,11 +29,12 @@ def agal(f,r,c=.092,seg=220,base=.118,col="#0E0D0D"):
 def neckring(P,y,zc=None,tilt=0,seg=96):
     """outline of the neck at a height, smooth: radius by angle around its own middle"""
     yy=P[:,1]-tilt*(P[:,2]-.4); b=P[(np.abs(yy-y)<.05)&(np.abs(P[:,0])<.95)&(P[:,2]>-1.2)]; c=np.array([0,(b[:,2].min()+b[:,2].max())/2]); a=np.arctan2(b[:,0],b[:,2]-c[1]); R=np.hypot(b[:,0],b[:,2]-c[1]); g=np.linspace(-math.pi,math.pi,seg,endpoint=False); r=np.array([np.median(R[np.argsort(np.abs((a-x+math.pi)%(2*math.pi)-math.pi))[:12]]) for x in g]); F=np.fft.rfft(r); F[6:]=0; return g,np.fft.irfft(F,seg),c[1]
-def thobe(P,Q,N,m,p,col="#F4F2EE"):
+def thobe(P,Q,N,m,p):
     """body cloth over the shoulders with a standing collar and a buttoned strip. returns (vertices, faces) for the cloth to lie on"""
-    ny=m.gn[1]-p.get("collar_drop",.60); mt=mat("thobe",col,.78,sss=.05,sheen=.2,scale=.05,radius=(1,.9,.8),spec=.2); tilt=-.32
-    low=P[:,1]-tilt*(P[:,2]-.4)<ny+.06; V,F,u=sub(P+N*.10,Q,low); V=lap(V,F,60); n0=normals(V,F); x,y,z=V.T; ax=np.abs(x)
+    ny=m.gn[1]-p.get("collar_drop",.60); col=p.get("robe","#F4F2EE"); mt=mat("thobe",col,.78,sss=.05,sheen=.2,scale=.05,radius=(1,.9,.8),spec=.2); tilt=-.32
+    yy=P[:,1]-tilt*(P[:,2]-.4); low=yy<ny+.16; V,F,u=sub(P+N*(.10-.055*sm(ny-.35,ny+.1,yy))[:,None],Q,low); V=lap(V,F,60); n0=normals(V,F); x,y,z=V.T; ax=np.abs(x)
     fold=.022*np.sin(ax*7+y*3.2)*sm(.5,1.3,ax)*sm(.1,.8,ny-y)*(z>0)+.018*np.sin(x*9+1.3*y)*sm(.3,1.2,ny-y); V=V+n0*fold[:,None]; o=mesh("thobe",B(V),F,mt); t=o.modifiers.new("t","SOLIDIFY"); t.thickness=.03
+    if p.get('plain_robe'): return V,F
     g,r,cz=neckring(P,ny+.12,tilt=tilt); hh=p.get("collar_h",.36); K=9; gap=.045; W=[]; a=np.concatenate([np.linspace(gap,2*math.pi-gap,150)]); ri=np.interp((a+math.pi)%(2*math.pi)-math.pi,np.r_[g,math.pi],np.r_[r,r[0]]); rows=[]
     for s_,off in((0,.085),(1,.045)):
         for j in(range(K) if not s_ else reversed(range(K))):
@@ -45,3 +46,12 @@ def thobe(P,Q,N,m,p,col="#F4F2EE"):
         if y_>ys[-1]: ball("button",np.array([0,y_,np.interp(y_,ys[::-1],zf[::-1])+.030]),.036,bm,20)
     return V,F
 def torso_solid(V,F): return B(V),F
+def bisht(P,Q,N,m,p,col="#3A2417",gold="#C79A3E"):
+    """the cloak: hangs open from the shoulders over the thobe, a gold band along both edges and round the neck"""
+    ny=m.gn[1]-p.get("collar_drop",.60); tilt=-.32; yy=P[:,1]-tilt*(P[:,2]-.4); V,F,u=sub(P+N*.24,Q,yy<ny-.02); V=lap(V,F,90); n=normals(V,F); x,y,z=V.T; ax=np.abs(x); V=V+n*(.05+.03*np.sin(ax*8+y*1.5)*sm(.6,1.4,ax)*(z>0))[:,None]
+    o=mesh("b",B(V),F); W,Q2=subdiv(B(V),F,2); bpy.data.objects.remove(o); V=H(W); x,y,z=V.T; ax=np.abs(x); top=ny-.02; yy=y-tilt*(z-.4); half=.40+.16*np.clip(top-yy,0,3); dist=np.where(z>.35,ax-half,9.); dn=(top-.10)-yy; dist=np.minimum(dist,dn); keep=dist>0; V2,F2,u2=sub(V,Q2,keep)
+    M=mat("bisht",col,.72,sheen=.5,spec=.25); T=M.node_tree; b=T.nodes["Principled BSDF"]; a=T.nodes.new("ShaderNodeAttribute"); a.attribute_name="edge"; r=T.nodes.new("ShaderNodeValToRGB"); r.color_ramp.interpolation="CONSTANT"; e=r.color_ramp.elements; L=[(0,gold),(.17,"#8C6420"),(.185,gold),(.215,col)]
+    while len(e)<4: e.new(.5)
+    for k,(q,h) in zip(e,L): k.position=q; k.color=(*lin(h),1)
+    T.links.new(a.outputs["Fac"],r.inputs[0]); T.links.new(r.outputs[0],b.inputs["Base Color"]); mt=T.nodes.new("ShaderNodeMath"); mt.operation="LESS_THAN"; mt.inputs[1].default_value=.215; T.links.new(a.outputs["Fac"],mt.inputs[0]); k=T.nodes.new("ShaderNodeMath"); k.operation="MULTIPLY"; k.inputs[1].default_value=.55; T.links.new(mt.outputs[0],k.inputs[0]); T.links.new(k.outputs[0],b.inputs["Metallic"])
+    o=mesh("bisht",B(V2),F2,M); attr(o,"edge",dist[u2],"FLOAT"); s=o.modifiers.new("t","SOLIDIFY"); s.thickness=.045; return V2,F2
