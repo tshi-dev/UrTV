@@ -26,7 +26,7 @@ import sa.urtv.screensaver.games.link.LinkGame;
  */
 final class LinkTable {
     /** who is on the cards of a passer-by, team 1, team 2; the forbidden card has one figure, all dark */
-    private static final String[][] WHO = {{"jad", "lulwa", "mandoob", "jaddah", "sayyad", "fannan", "joud"}, {"majed", "noura", "sultan", "lama", "khalid", "haya", "turki", "raida", "doctor"}, {"saad", "reem", "fahd", "shouq", "captain", "muallima", "muhandis", "hakam", "aboudi"}, {"majed"}};
+    private static final String[][] WHO = {{"jad", "lulwa", "mandoob", "jaddah", "sayyad", "fannan"}, {"majed", "noura", "sultan", "lama", "khalid", "haya", "turki", "raida", "doctor"}, {"saad", "reem", "fahd", "shouq", "captain", "muallima", "muhandis", "hakam", "aboudi"}, {"sultan"}};
     private final GameScene scene; private final float scale; private final Map<String, Bitmap> kept = new HashMap<>();
     LinkTable(GameScene scene, float scale) { this.scene = scene; this.scale = scale; }
     private int px(float v) { return Math.round(v * scale); }

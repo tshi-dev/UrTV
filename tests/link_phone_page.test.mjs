@@ -32,7 +32,7 @@ const open = (...c) => [...shut].map((x, i) => c.includes(i) ? KEYS[i] : x).join
 const key = (seat, acts, x, note = both('كلمة وحدة تربط كلماتكم، وكم كلمة؟', 'One word that links your words, and how many?')) => send(`key ${seat} ${both('كلمات فريقك بالأزرق', 'Your team’s words are blue')}~${KEYS}~${note}~${WORDS}~${acts}~${JSON.stringify({ lk: 1, o: shut, st: 1, ...x })}`);
 const X = o => JSON.stringify({ lk: 1, o: open(2, 0), st: 1, m: [], me: -1, go: 0, e: 0, ...o });
 const point = (seat, x) => send(`point ${seat} ${both('الصقور', 'Falcons')}~سفر  2~${both('باقي محاولتين', '2 tries left')}~${WORDS}~${x}`);
-const until = async (l, want) => { let v = ''; for (let i = 0; i < 40; i++) { v = await ask(l); if (v === want) return true; await new Promise(r => setTimeout(r, 100)); } console.log('     ' + l + ': ' + v); return false; };   // a busy computer may need a moment
+const until = async (l, want) => { let v = ''; for (let i = 0; i < 40; i++) { v = (await ask(l)).replace(/\|+$/, ''); if (v === want) return true; await new Promise(r => setTimeout(r, 100)); } console.log('     ' + l + ': ' + v); return false; };   // a busy computer may need a moment
 const NUM = '1,2,3,4,5,6,7,8,9,0,10';
 const size = p => p.evaluate(() => ({ tap: [...document.querySelectorAll('button:not([disabled])')].map(e => e.getBoundingClientRect()).filter(r => r.width < 47.9 || r.height < 45.9).length,
   text: [...document.querySelectorAll('.app *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && !e.closest('svg') && parseFloat(getComputedStyle(e).fontSize) < 13).length,

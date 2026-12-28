@@ -56,7 +56,7 @@ public class LinkActivity extends PartyActivity {
         modeChip(chips, 1);
         chips.add("kind", S.t("اللعب"), new String[] {S.t("فريقين"), S.t("كلكم ضد الوقت")}, 0);
         chips.add("words", S.t("الكلمات"), new String[] {S.t("للكل"), S.t("للأطفال")}, 0);
-        chips.add("clock", S.t("وقت الدور"), new String[] {S.t("بدون وقت"), S.t("دقيقة"), S.t("دقيقة ونص"), S.t("دقيقتين")}, 0);
+        chips.add("clock", S.t("وقت الدور"), new String[] {S.t("بدون وقت"), S.t("دقيقة واحدة"), S.t("دقيقة ونص"), S.t("دقيقتين")}, 0);
         chips.add("race", S.t("الوقت كله"), new String[] {S.t("%s دقائق", num(3)), S.t("%s دقائق", num(5)), S.t("%s دقائق", num(8)), S.t("بدون وقت")}, 1);
         chips.add("open", S.t("فتح الكلمة"), new String[] {S.t("إذا اتفقتوا"), S.t("أي واحد يفتح")}, 0);
         remembered(soundChip(chips)); rows();
@@ -361,7 +361,7 @@ public class LinkActivity extends PartyActivity {
         FrameLayout f = new FrameLayout(this); int[] k = LinkTable.ink(kind); if (s != null) f.setContentDescription(s); Bitmap b = table.card(kind, person, w - 8, h - 10, s == null ? 0 : strip); FrameLayout.LayoutParams p;
         f.setBackground(table.paper(k[0], k[1], false));
         if (b != null) { ImageView v = new ImageView(this); v.setImageBitmap(b); v.setScaleType(ImageView.ScaleType.FIT_XY); p = new FrameLayout.LayoutParams(px(w - 8), px(h - 10), Gravity.TOP | Gravity.CENTER_HORIZONTAL); p.topMargin = px(4); f.addView(v, p); }
-        if (s != null) { float z = strip * .76f; TextView v = centered(s, fitLine(s, z, w - 40), k[3], true); v.setSingleLine(true); p = new FrameLayout.LayoutParams(-1, px(strip), Gravity.BOTTOM); p.bottomMargin = px(6 + strip * .06f); f.addView(v, p); }
+        if (s != null) { float z = strip * (strip > 60 ? .66f : .76f); TextView v = centered(s, fitLine(s, z, w - 40), k[3], true); v.setSingleLine(true); p = new FrameLayout.LayoutParams(-1, px(strip + 24), Gravity.BOTTOM); p.bottomMargin = px(strip * .06f - 6); f.addView(v, p); }
         return f;
     }
     private void put(View v, int t, float w, float h, float x, float y) { root.addView(v, t == 0 ? at(w, h, SIDE_X + x, y) : atEnd(w, h, SIDE_X + x, y)); }
