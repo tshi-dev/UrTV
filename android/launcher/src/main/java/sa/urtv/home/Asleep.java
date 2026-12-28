@@ -80,7 +80,7 @@ final class Asleep {
             synchronized (AsleepRule.class) {   // one after the other, each with what stands now
                 Bundle b = new Bundle();
                 b.putLong("until", untilUp(app));
-                try { if (HomePage.providerIsOurs(app)) app.getContentResolver().call(Uri.parse("content://sa.urtv.screensaver.config"), "asleep_mask", null, b); }
+                try { Bundle told = !HomePage.providerIsOurs(app) ? null : app.getContentResolver().call(Uri.parse("content://sa.urtv.screensaver.config"), "asleep_mask", null, b); }
                 catch (RuntimeException ignored) { }   // not installed, or older: it asks by itself
             }
         }, "asleep-tell").start();

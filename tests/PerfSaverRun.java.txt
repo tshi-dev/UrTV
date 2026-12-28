@@ -9,6 +9,7 @@ public final class PerfSaverRun {
         static boolean capture(Object c, Object win, String url, Object page, Saved done) { asked++; if (now < paintedAt) return false; boolean ok = asked > bad; if (ok) made++; done.kept(ok); return true; }
     }
     static final class NowPlayingBridge { static boolean reminderCard() { return now < cardUntil; } }
+    static final class Asleep { static boolean on(Object c) { return false; } }
     static long now, paintedAt, cardUntil;
     static final class Handler {
         Runnable next; long at;

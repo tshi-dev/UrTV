@@ -22,7 +22,7 @@ own = (APP / "Own.java").read_text(encoding="utf-8")
 prov = (APP / "ConfigProvider.java").read_text(encoding="utf-8")
 keep = own[own.index("private static synchronized String keep("):]
 keep = keep[:keep.index("\n    }\n")]
-check("Own.keep looks for the twin first (before «full», before the copy), and drops the incoming file", "twin(c, src) > 0" in keep
+check("Own.keep looks for the twin first (before «full», before the copy), and drops the incoming file", "int twin = twin(c, src);\n        if (twin > 0) {" in keep
       and keep.index("twin(c, src)") < keep.index("count(c) >= max(c)") and "src.delete()" in keep[:keep.index("count(c) >= max(c)")])
 check("a twin is a done add (null), so the phone and photos.sh report it kept", "return null;" in keep[:keep.index("count(c) >= max(c)")])
 check("Own.twin compares with every kept photo, 1.jpg to the count", "PhotoTwin.find(src, kept)" in own and "kept[i] = file(c, i + 1)" in own)

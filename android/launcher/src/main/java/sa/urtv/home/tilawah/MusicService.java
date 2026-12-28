@@ -975,8 +975,8 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         duration = 0;
         foreground();
 
-        if (ownTrack != 0) player = Playback.create(this, url, false, false);   // a file of the person's own is on the TV already
-        else player = Playback.create(this, url, source == Prefs.SOURCE_RADIO, source == Prefs.SOURCE_SURAH);   // 4.4: a surah through ExoPlayer too (its file buffer)
+        boolean net = ownTrack == 0;   // a file of the person's own is on the TV already
+        player = Playback.create(this, url, net && source == Prefs.SOURCE_RADIO, net && source == Prefs.SOURCE_SURAH);   // 4.4: a surah through ExoPlayer too (its file buffer)
         playerKind = player.kind();
         stall.newPlayer();
         player.setAudioAttributes(MEDIA_ATTRS);   // minSdk 26; USAGE_MEDIA is STREAM_MUSIC, the stream the adhan's own volume (adhanVolumeUp) sets

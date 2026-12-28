@@ -115,7 +115,7 @@ final class School {
             synchronized (TELL) {   // a lock of its own: the page reads the breaks under the class's, on the UI thread, and this waits for another app
                 Bundle b = new Bundle();
                 b.putInt("on", on(app) ? 1 : 0);
-                try { app.getContentResolver().call(Uri.parse("content://sa.urtv.screensaver.config"), "school_mask", null, b); } catch (RuntimeException ignored) { }   // not installed, or older: it asks by itself
+                try { Bundle told = !HomePage.providerIsOurs(app) ? null : app.getContentResolver().call(Uri.parse("content://sa.urtv.screensaver.config"), "school_mask", null, b); } catch (RuntimeException ignored) { }   // not installed, or older: it asks by itself
             }
         }, "school-tell").start();
     }

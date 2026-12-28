@@ -279,7 +279,7 @@ public final class AdhanPhone {
         String[] keys = {"fajr", "dhuhr", "asr", "maghrib", "isha"}, five = AdhanPhoneRule.five(adj);
         for (int i = 0; i < keys.length; i++) b.putString("adj_" + keys[i], five[i]);
         try {
-            Bundle r = c.getContentResolver().call(SAVER, "phone_set", null, b);
+            Bundle r = !sa.urtv.home.PhoneApps.saverIsOurs(c) ? null : c.getContentResolver().call(SAVER, "phone_set", null, b);
             if (r == null || !r.getBoolean("ok")) return false;
         } catch (RuntimeException e) { return false; }
         return adj.equals(PrayerAdjust.text(Place.get(c).adj));

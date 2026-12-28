@@ -2557,7 +2557,7 @@ tvOS	tvOS
 # 4.5 «وش نلعب؟»: its box in the row of games, its page (PlayPickActivity) and its row in the settings
 وش نلعب؟	What shall we play?
 قولوا كم أنتم، ونختار لكم لعبة	Say how many you are, and we pick a game for you
-يلا	Let's play
+يلا	Let’s play
 كم أنتم؟	How many are you?
 عدّوا الكل، الكبار والصغار	Count everyone, big and small
 %s وأكثر	%s or more
@@ -2599,11 +2599,11 @@ tvOS	tvOS
 من مترين إلى ثلاثة أمتار، المقاس الأصلي	Two to three metres, the original size
 من ثلاثة إلى أربعة أمتار، والكلام والأيقونات أكبر	Three to four metres, larger words and icons
 أكثر من أربعة أمتار، وكل شي بأكبر مقاس	Over four metres, everything at its largest
-ألوان الأيقونات	Icon colours
-كل تطبيق بألوانه	Each app in its own colours
-لون واحد هادي لكلها	One calm colour for all
-لون واحد، هادي لكل التطبيقات	One colour, calm for every app
-بألوانها، كل تطبيق مثل ما هو	Their own colours, each app as it is
+ألوان الأيقونات	Icon colors
+كل تطبيق بألوانه	Each app in its own colors
+لون واحد هادي لكلها	One calm color for all
+لون واحد، هادي لكل التطبيقات	One color, calm for every app
+بألوانها، كل تطبيق مثل ما هو	Their own colors, each app as it is
 # «يفتح على طول» (StartHome, StartApp)
 أول ما يشتغل التلفزيون	When the TV starts
 ما يفتح شي	Nothing opens

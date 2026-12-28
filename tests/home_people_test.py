@@ -36,12 +36,12 @@ check("off: no name goes into the join page, no room knows a person, nothing is 
 net = re.compile(r"\bNet\.|HttpURLConnection|URLConnection|RelayLink|Socket|okhttp|Reports?\.")
 check("nothing leaves the TV: the numbers, their store and their page touch no network", not [n for n, s in (("HomeStore", store), ("HomePeople", people), ("NumbersActivity", page)) if net.search(code(s))])
 users = sorted(n for n, s in java.items() if re.search(r"\bHome(Store|People)\b", code(s)))
-allowed = {"HomeStore", "HomePeople", "HomeSeats", "NumbersActivity", "GameActivity", "QuizActivity", "QuizGamesActivity", "PhonePlay", "SettingsActivity"}
+allowed = {"HomeStore", "HomePeople", "HomeSeats", "NumbersActivity", "GameActivity", "QuizActivity", "QuizGamesActivity", "PhonePlay", "SettingsActivity", "TurnPeople"}   # TurnPeople: «دور مين؟» on this TV offers the names of the house, none with guests
 check("…and nobody else reads them (a new reader is looked at first)", set(users) <= allowed, sorted(set(users) - allowed))
 check("the usage count, the reports and the phone's settings page know nothing of it", not [n for n, s in java.items() if n != "MoveExportRule" and n != "HomeStore" and '"homepeople"' in s])
 check("the room gives the phones no number: names and characters only", "asked" not in re.search(r"String json\(\) \{.*?\n    \}", people, re.S).group(0))
 check("offered once: after two rounds, never again whatever the answer, and never with kids mode or the lock",
-      "if (HomeStore.chosen(c) || GuestsMask.on(c) || HomeStore.asked(c) || !HomeStore.played(c)) return false;\n        HomeStore.setAsked(c);" in page and "if (a.free && front && drawn > 0 && NumbersActivity.askNow(this)) return;" in hub and "if (offer && !a.free) { finish(); return; }" in page)
+      "if (HomeStore.chosen(c) || GuestsMask.on(c) || HomeStore.asked(c) || !HomeStore.played(c)) return false;\n        HomeStore.setAsked(c);" in page and "if (a.free && front && drawn > 0 && NumbersActivity.askNow(this)) { opened = false; return; }" in hub and "if (offer && !a.free) { finish(); return; }" in page)
 check("with kids mode or the family lock nobody is changed, removed or begun from zero, on the page and in the settings",
       "private boolean latin, full, locked = true" in page and 'if (!locked) { String s = S.t("تعديل")' in page and "if (p == null || locked) { pages(ME); return; }" in page and "if (!locked) { go.run();" in page and "if (n.isEmpty() || locked) return;" in page
       and re.search(r"private void homeNumbers\(\) \{\s*if \(GuestsMask\.on\(this\)\) \{[^}]*return; \}\s*AdGate\.ask\(this, a -> \{\s*if \(!a\.free\)", st) and "free = takka;" in src("AdGate"))

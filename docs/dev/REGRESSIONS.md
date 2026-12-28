@@ -1253,3 +1253,5 @@ Not regressions (they never worked); listed so a release review knows them. A fi
 | R-1345 | Another home: Back while the phone hands the link over could close the app | the worker put the link away between two looks at it | 4.4 | `tests/home_round_test.py` | saver-app | N |
 | R-1346 | Another home: the room of phones from the round before stayed open | a match did not close it | 4.4 | `tests/home_round_test.py` | saver-app | N |
 | R-1347 | Another home: with no answer from the home app a match went on, and guests who had just come did not stop a start | the check had no end, and its answer was not looked at again | 4.4 | `tests/home_round_test.py` | saver-app | N |
+| R-1355 | The names for «دور مين؟», «صباح المدرسة» and the volume from the phone were asked of any app that took our screensaver's name | new places of the join did not ask whose app it is first (HomePage.providerIsOurs) | 4.4 | `tests/provider_ours_test.py` | launcher | N |
+| R-1356 | «اعرض صورك على التلفزيون» had no place in the screensaver's room of the new settings | the row came with another branch | 4.4 | `tests/screen_rooms_test.py` | saver-app | N |
