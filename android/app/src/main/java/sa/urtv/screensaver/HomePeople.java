@@ -72,6 +72,8 @@ final class HomePeople {
 
     HomePeople() { java.util.Arrays.fill(slots, ""); }
 
+    /** «١٧ جواب» and «٧ أجوبة» */
+    static boolean many(int n) { int k = n % 100; return k < 3 || k > 10; }
     static int percent(int asked, int right) { return asked < ENOUGH ? -1 : (int) Math.round(100.0 * right / asked); }
     private static int sum(Map<String, int[]> m, int i) { int s = 0; for (int[] v : m.values()) s += v[i]; return s; }
 

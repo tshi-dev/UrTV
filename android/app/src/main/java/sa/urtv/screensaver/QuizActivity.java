@@ -517,7 +517,7 @@ public class QuizActivity extends GameActivity {
     private void keep() { asked(); QuizBank.playing = false; }
     private void result() {
         if (turns == null) { show(Screen.SETUP); return; }
-        keep(); turns.result(String.valueOf(levelValue())); fanfare(); show(Screen.RESULT);
+        keep(); turns.result(String.valueOf(levelValue())); play(QuizSound.FANFARE); show(Screen.RESULT);
     }
 
     // ---------------------------------------------------------------- small views

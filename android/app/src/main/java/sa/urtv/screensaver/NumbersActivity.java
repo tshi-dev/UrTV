@@ -120,7 +120,7 @@ public class NumbersActivity extends Activity {
     }
     private void card(int i, String big, String small) {
         float w = 546, x = 110 + i * 577; View g = new View(this); g.setBackground(ground(CARD, 36)); body.put(g, x, 840, w, 176);
-        body.put(line(big, 62, 36, 0xFFFFFFFF, display, Gravity.START, w - 72), x + 36, 856, w - 72, 92);
+        body.put(line(big, 62, 36, 0xFFFFFFFF, display, Gravity.START, w - 72), x + 36, 838, w - 72, 128);
         body.put(line(small, 29, 22, 0xD9FFFFFF, medium, Gravity.START, w - 72), x + 36, 946, w - 72, 46);
     }
 
@@ -128,7 +128,7 @@ public class NumbersActivity extends Activity {
 
     private void offer() {
         fresh(evening());
-        body.put(line(S.t("نحسب أرقام البيت؟"), 118, 60, 0xFFFFFFFF, display, Gravity.START, 1500), 130, 290, 1500, 170);
+        body.put(line(S.t("نحسب أرقام البيت؟"), 118, 60, 0xFFFFFFFF, display, Gravity.START, 1500), 130, 255, 1500, 240);
         body.put(line(S.t("كل واحد باسمه: كم جاوب صح، وكم مرة فاز."), 44, 28, SOFT, medium, Gravity.START, 1500), 130, 480, 1500, 70);
         body.put(line(S.t("تبقى في هالتلفزيون، ما تطلع منه."), 44, 28, SOFT, medium, Gravity.START, 1500), 130, 550, 1500, 70);
         String yes = S.t("إيه، احسبها"), no = S.t("لا، شكرًا"); float w = wide(yes);
@@ -159,7 +159,7 @@ public class NumbersActivity extends Activity {
         final HomePeople.Person p = HomeStore.read(this, h -> h.byId(who) != null ? h.byId(who) : h.isEmpty() ? null : h.all().get(0));
         if (p == null) {
             body.put(new Dune(this, false, 0, page.scale), 0, 0, 1920, 1080);
-            body.put(line(S.t("مين في البيت؟"), 118, 60, 0xFFFFFFFF, display, Gravity.START, 1300), 110, 210, 1300, 160);
+            body.put(line(S.t("مين في البيت؟"), 118, 60, 0xFFFFFFFF, display, Gravity.START, 1300), 110, 170, 1300, 240);
             body.put(line(S.t("كل واحد يختار اسمه قبل اللعبة، وأرقامه تطلع هنا."), 44, 28, SOFT, medium, Gravity.START, 1500), 110, 380, 1500, 70);
             if (!locked) { String s = S.t("شخص جديد"); body.put(button(s, wide(s), () -> name(null)), 110, 490, wide(s), 84); }
             return;
@@ -168,13 +168,13 @@ public class NumbersActivity extends Activity {
         body.put(new Dune(this, true, at, page.scale), 0, 0, 1920, 1080);
         face(body, p.look, left == 0 && at >= 70 ? GamePeople.WON : GamePeople.CALM, 170, 1920 - x0 - 85, y0 + sink - 162); View d = body.put(new Dune(this, false, at, page.scale), 0, 0, 1920, 1080);   // the hill in front: the person stands behind its edge
         if (left > 0) {
-            body.put(line(S.t("باقي %s", num(left)), 170, 90, 0xFFFFFFFF, display, Gravity.START, 1000), 110, 176, 1000, 226);
-            body.put(line(left == 1 ? S.t("جواب واحد وتطلع النسبة") : S.t("أجوبة وتطلع النسبة"), 44, 28, SOFT, medium, Gravity.START, 900), 110, 412, 900, 70);
+            body.put(line(S.t("باقي %s", num(left)), 170, 90, 0xFFFFFFFF, display, Gravity.START, 1000), 110, 119, 1000, 340);
+            body.put(line(left == 1 ? S.t("جواب واحد وتطلع النسبة") : HomePeople.many(left) ? S.t("جواب وتطلع النسبة") : S.t("أجوبة وتطلع النسبة"), 44, 28, SOFT, medium, Gravity.START, 900), 110, 412, 900, 70);
         } else {
             body.put(line(percent(at), 210, 120, 0xFFFFFFFF, display, Gravity.START, 900), 110, 164, 900, 240);
             body.put(line(S.t("من إجاباتك صح"), 44, 28, SOFT, medium, Gravity.START, 900), 110, 412, 900, 70);
         }
-        body.put(line(p.name, 74, 44, GOLD, display, Gravity.END, 900), 910, 150, 900, 112);
+        body.put(line(p.name, 74, 44, GOLD, display, Gravity.END, 900), 910, 126, 900, 160);
         float x = 110; if (HomeStore.read(this, h -> h.all().size()) > 1) { String s = S.t("شخص ثاني"); body.put(button(s, wide(s), () -> people(S.t("مين؟"), null, q -> { who = q.id; pages(ME); })), x, 520, wide(s), 84); x += wide(s) + 18; }
         if (!locked) { String s = S.t("تعديل"); body.put(button(s, wide(s), this::edit), x, 520, wide(s), 84); }
         int won = p.won(), played = p.played();
@@ -198,7 +198,7 @@ public class NumbersActivity extends Activity {
             if (n == 1 && all > 1) sub = S.t("فوز واحد من %s", of);
         } else if (!top.isEmpty()) { head = S.t("تعادل في الصدارة"); sub = S.t("السهرة الجاية تحسمها"); }
         else { head = S.t("مين بطل البيت؟"); sub = S.t("العبوا مع بعض، والفايز يطلع هنا"); }
-        body.put(line(head, 118, 60, 0xFFFFFFFF, display, Gravity.START, top.isEmpty() ? 1600 : 770), 110, 210, top.isEmpty() ? 1600 : 770, 170);
+        body.put(line(head, 118, 60, 0xFFFFFFFF, display, Gravity.START, top.isEmpty() ? 1600 : 770), 110, 175, top.isEmpty() ? 1600 : 770, 240);
         body.put(line(sub, 44, 28, SOFT, medium, Gravity.START, top.isEmpty() ? 1600 : 770), 110, 376, top.isEmpty() ? 1600 : 770, 70);
         float[] x = {1210, 1500, 920}, tall = {440, 250, 190};
         for (int i = 0; i < top.size(); i++) {
@@ -210,7 +210,7 @@ public class NumbersActivity extends Activity {
             body.put(line(num(wins), 64, 40, rank == 0 ? 0xFF2A1A10 : 0xFFFFFFFF, display, Gravity.CENTER, 250), x[i] + 10, y + 84, 250, 84);
         }
         card(0, all == 0 ? S.t("ولا سهرة بعد") : count(all, S.t("سهرة وحدة"), S.t("سهرتين"), S.t("%s سهرات"), S.t("%s سهرة")), S.t("لعبتوا مع بعض"));
-        int left = Math.max(0, HomePeople.ENOUGH - h.asked()); card(1, left > 0 ? S.t("باقي %s", num(left)) : S.t("%s صح", percent(h.percent())), left > 0 ? S.t("أجوبة وتطلع نسبة البيت") : S.t("إجابات البيت كله"));
+        int left = Math.max(0, HomePeople.ENOUGH - h.asked()); card(1, left > 0 ? S.t("باقي %s", num(left)) : S.t("%s صح", percent(h.percent())), left > 0 ? HomePeople.many(left) ? S.t("جواب وتطلع نسبة البيت") : S.t("أجوبة وتطلع نسبة البيت") : S.t("إجابات البيت كله"));
         String g = h.gathers(); card(2, g == null ? S.t("ما بانت بعد") : game(g), S.t("أكثر لعبة تجمعكم"));
     }
 
@@ -245,7 +245,7 @@ public class NumbersActivity extends Activity {
     private HomePeople.Person person() { return HomeStore.read(this, h -> h.byId(who)); }
     private void heading(String head, String sub) {
         fresh(PhotoGround.flame(this, "numbers", null)); View v = new View(this); v.setBackgroundColor(0x66070912); body.put(v, 0, 0, 1920, 1080);
-        body.put(line(head, 92, 50, 0xFFFFFFFF, display, Gravity.START, 1700), 110, 84, 1700, 130); if (sub != null) body.put(line(sub, 40, 26, SOFT, medium, Gravity.START, 1700), 110, 216, 1700, 62);
+        body.put(line(head, 92, 50, 0xFFFFFFFF, display, Gravity.START, 1700), 110, 54, 1700, 190); if (sub != null) body.put(line(sub, 40, 26, SOFT, medium, Gravity.START, 1700), 110, 216, 1700, 62);
     }
     private void edit() {
         final HomePeople.Person p = person(); if (p == null || locked) { pages(ME); return; }

@@ -236,7 +236,6 @@ function api(path, body, ms) {
   var t0 = Date.now();
   if (body) {
     if (body.q != null) body.w = Math.round((ways.length ? Math.min.apply(0, ways) : 0) / 2);   // this phone's way there, so a far phone is not later than a near one
-   
     o.method = 'POST';
     o.headers = { 'Content-Type': 'application/x-www-form-urlencoded' };
     o.body = new URLSearchParams(body).toString();
@@ -244,7 +243,7 @@ function api(path, body, ms) {
   return fetch(path, o).then(function (r) { clearTimeout(tm); ways.push(Date.now() - t0); if (ways.length > 8) ways.shift(); return r.json(); }, function (e) { clearTimeout(tm); throw e; });
 }
 function remaining() { return Math.max(0, deadline - performance.now()); }
-function pickOf(q) { return q.pick >= 0 ? q.pick : (locked[q.i] != null ? locked[q.i] : -1); }
+function pickOf(q) { var l = locked[q.x]; return q.pick >= 0 ? q.pick : l != null ? l : -1; }
 
 /* the join page's language switch: ع / EN */
 function langSwitch() {
@@ -503,11 +502,11 @@ function homeOf(id) { return (HOME || []).filter(function (p) { return p.i === i
 function answer(i) {
   var q = st && st.q;
   if (!q || st.ph !== 'question' || q.wait || pickOf(q) >= 0 || remaining() <= 0) return;
-  locked[q.i] = i; render(true);
+  locked[q.x] = i; render(true);
   api('/api/answer', { c: code, t: token, q: q.i, a: i, x: q.x || '' }).then(function (r) {
     if (r && r.ok) return;
-    if (r && r.e === 'rate') { delete locked[q.i]; render(true); }
-  }, function () { delete locked[q.i]; render(true); });
+    if (r && r.e === 'rate') { delete locked[q.x]; render(true); }
+  }, function () { delete locked[q.x]; render(true); });
 }
 function doLeave() {
   try { api('/api/leave', { c: code, t: token }).catch(function () {}); } catch (e) {}

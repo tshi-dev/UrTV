@@ -16,6 +16,7 @@ public final class HomePeopleTest {
         answers(h, noura.id, "c:geography", 19, 17);
         check("under 20 answers no percentage is said, only how many are left", noura.percent() == -1 && noura.left() == 1 && saad.left() == 20);
         h.answer(noura.id, "c:science", true);
+        check("١٧ جواب, ٧ أجوبة, ٢ جواب", HomePeople.many(17) && !HomePeople.many(7) && !HomePeople.many(3) && !HomePeople.many(10) && HomePeople.many(11) && HomePeople.many(2));
         check("from the twentieth answer on: right answers of a hundred, rounded", noura.percent() == 90 && noura.left() == 0 && HomePeople.percent(200, 133) == 67 && HomePeople.percent(20, 0) == 0 && HomePeople.percent(20, 20) == 100);
         check("the strongest subject has five answers at least and the best share", "c:geography".equals(noura.strongest()) && saad.strongest() == null);
         answers(h, noura.id, "c:islamic", 5, 5); check("…a better share with five answers takes over", "c:islamic".equals(noura.strongest()));

@@ -6,9 +6,10 @@ public class LiteOfferRun {
     static void check(String n, boolean ok) { System.out.println((ok ? "PASS " : "FAIL ") + n); if (!ok) bad++; }
     public static void main(String[] a) {
         long t = 1_800_000_000_000L, day = 86_400_000L;
-        check("weak: little memory or few cores, a slow processor, OpenGL ES 2.0 only, or its own signs; each alone is enough",
-            LiteOffer.weak(true, false, 0x30002, false) && LiteOffer.weak(false, true, 0x30002, false) && LiteOffer.weak(false, false, 0x20000, false) && LiteOffer.weak(false, false, 0x30002, true));
-        check("not weak: ES 3.0 and up, and a chip that says nothing (0)", !LiteOffer.weak(false, false, 0x30000, false) && !LiteOffer.weak(false, false, 0x30002, false) && !LiteOffer.weak(false, false, 0, false));
+        check("R-1246 weak parts and its own signs together: little memory or few cores, a slow processor, or OpenGL ES 2.0 only",
+            LiteOffer.weak(true, false, 0x30002, true) && LiteOffer.weak(false, true, 0x30002, true) && LiteOffer.weak(false, false, 0x20000, true));
+        check("R-1246 a TV that runs well is never asked, whatever its parts; nor a strong one with signs", !LiteOffer.weak(true, true, 0x20000, false) && !LiteOffer.weak(true, false, 0x30002, false)
+            && !LiteOffer.weak(false, false, 0x30002, true) && !LiteOffer.weak(false, false, 0, true) && !LiteOffer.weak(false, false, 0, false));
         check("due on «تلقائي» on a weak TV, never shown", LiteOffer.due("auto", false, true, false, 0, 0, t));
         check("never where the person chose, where it is on already, or on a TV that is not weak",
             !LiteOffer.due("on", false, true, false, 0, 0, t) && !LiteOffer.due("off", false, true, false, 0, 0, t) && !LiteOffer.due("auto", true, true, false, 0, 0, t) && !LiteOffer.due("auto", false, false, false, 0, 0, t));

@@ -2318,6 +2318,7 @@ tvOS	tvOS
 شخص جديد	New person
 جواب واحد وتطلع النسبة	answer until your percentage
 أجوبة وتطلع النسبة	answers until your percentage
+جواب وتطلع النسبة	answers until your percentage
 من إجاباتك صح	of your answers were right
 شخص ثاني	Someone else
 مين؟	Who?
@@ -2364,6 +2365,7 @@ tvOS	tvOS
 لعبتوا مع بعض	You played together
 %s صح	%s right
 أجوبة وتطلع نسبة البيت	answers to go for the home’s percentage
+جواب وتطلع نسبة البيت	answers to go for the home’s percentage
 إجابات البيت كله	The whole home’s answers
 ما بانت بعد	Too early to say
 أكثر لعبة تجمعكم	The game that brings you together
@@ -2402,6 +2404,7 @@ tvOS	tvOS
 %s: %s صح ورا بعض، أطول مرة	%s: %s right in a row, a new best
 %s: الفوز رقم %s	%s: win number %s
 %s: باقي %s أجوبة وتطلع النسبة	%s: %s answers to go for the percentage
+%s: باقي %s جواب وتطلع النسبة	%s: %s answers to go for the percentage
 كم جاوب كل واحد صح، ومين بطل البيت	How many each of you got right, and who leads the home
 مفعّل، كم جاوب كل واحد في الألعاب ومين فاز	On. Who answered right in the games, and who won
 متوقف، تحسب إجابات كل واحد في الألعاب ومين فاز	Off. Counts right answers in the games, and who won
