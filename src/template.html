@@ -355,6 +355,8 @@ if(/[#&](widget|pageglass)=1(&|$)/.test(location.hash)) document.documentElement
   html:not(.cso) .week.nm1 li.mg .mr .mwhen{order:5;flex:0 0 auto;text-align:start;font-size:1em;color:#F1E7D0}
   html:not(.cso) .week.nm1 li.mg .mr .dt{order:6;flex:1 0 auto;font-size:1em}
   html:not(.cso) .week.nm1 li.mg .mr::after{content:'';order:4;flex:0 0 100%}
+  .week li.h2l span:first-child{max-width:none;white-space:normal;text-align:start}   /* the last meetings, whole: two lines where one is too short, broken between two clubs (R-1361) */
+  .week li.h2l i{display:inline-block;max-width:100%;font-style:normal}
   .week li .dt{flex:1 1 auto;color:#CFC6B2;font-size:.72em;min-width:3.2em;text-align:left}
   .week li .tm .cr{width:1.25em;height:1.25em;object-fit:contain;vertical-align:middle;margin-block:-.25em}
   .week li .tm .crgap{display:inline-block;flex:0 0 auto;width:1.25em;height:1.25em}   /* a club with no crest, beside clubs that have one */
@@ -1360,6 +1362,7 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
   html.frost .week .hd{font-size:calc(24*var(--u))!important;font-weight:500!important;line-height:1.25!important;color:var(--hsub,#C4C9D0)!important;
     margin:0 0 calc(8*var(--u))!important;padding:0!important;gap:calc(12*var(--u))!important;justify-content:flex-start!important}
   html.frost .week .hd::after{display:none!important}
+  html.frost .week .spbox .sps{font-size:calc(24*var(--u))!important}
   html.frost .week .hd .until{font-size:1em!important;color:var(--hsub,#C4C9D0)!important;font-weight:400!important}
   html.frost .week .hd .until::before{content:'·';margin-inline-end:calc(12*var(--u))}
   html.frost .week li{font-size:calc(30*var(--u)*var(--z,1))!important;font-size:max(calc(22*var(--u)),calc(30*var(--u)*var(--z,1)))!important;border-bottom:none!important;padding:calc(6*var(--u)) 0!important;color:var(--hink,#EEF0F2)!important}
@@ -1398,6 +1401,12 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
   html.frost .week.nm1 li.mg .mr .tm .nm,html.frost .week.nm1 li.mg .mr .x,html.frost .week.nm1 li.mg .sc{font-size:calc(30*var(--u))!important}
   html.frost .week.nm1 li.mg .mr .mwhen,html.frost .week.nm1 li.mg .mr .dt{font-size:calc(24*var(--u))!important;flex:0 0 auto!important}
   html.frost .week li.mg .mr{font-size:calc(30*var(--u))!important}
+  /* a card too narrow for a game's one line (frostTwo): the clubs, and under them the day, the time and «بعد…» together; air before the next game (R-1363) */
+  html.frost .week li.two .mr{column-gap:calc(12*var(--u))!important}
+  html.frost .week li.two .mr::after{content:'';order:4;flex:0 0 100%}
+  html.frost .week li.two .mwhen,html.frost .week li.two .dt{flex:0 0 auto!important;min-width:0!important}
+  html.frost .week li.two + li.mg{padding-top:calc(18*var(--u))!important}
+  html.frost .week li.h2l{justify-content:flex-start;font-size:calc(24*var(--u))!important;color:var(--hsub,#C4C9D0)!important}
   html.frost .week li.mg img{height:calc(30*var(--u))!important;width:auto!important}
   /* «الأسهم»: one ticker a line, the name, the line of the day, the price and the change on one baseline; never a lone ticker across the screen */
   html.frost .week li.stk{gap:calc(10*var(--u))!important;font-size:calc(28*var(--u))!important;padding:calc(8*var(--u)) 0!important}
@@ -3603,6 +3612,7 @@ function shortenRows(ul){
   games.forEach(fitGameRow);
   const k = Math.min(1, ...games.map(li => parseFloat(li.firstElementChild.style.fontSize) || 1));   // the games of a card share one size
   if(k < 1) games.forEach(li => { li.firstElementChild.style.fontSize = k + 'em'; });
+  frostTwo(games.filter(li => li.firstElementChild.matches('.mr')));
   ul.querySelectorAll('li:not(.mg)').forEach(li => {
     const sp = li.firstElementChild;   // the other sports' rows (a race weekend, the next event): the names, then smaller, never «…»
     if(!sp || !sp.matches('span') || fits(sp)) return;
@@ -3612,11 +3622,24 @@ function shortenRows(ul){
   });
 }
 
+// R-1363: the home's frosted card is too narrow for one line: all its games in two lines (html.frost li.two), the day's short form where the second line is too long too
+const wraps = r => { const a = r.firstElementChild.getBoundingClientRect(), b = r.lastElementChild.getBoundingClientRect(); return b.width > 0 && b.top + b.height / 2 > a.bottom; };
+const gamePlain = r => { r.children[2].style.webkitMarginEnd = ''; r.lastElementChild.style.minWidth = ''; };
+function frostTwo(games){
+  games.forEach(li => { li.classList.remove('two'); gamePlain(li.firstElementChild); });
+  if(!FROST || !games.some(li => wraps(li.firstElementChild))) return;
+  games.forEach(li => {
+    li.classList.add('two');
+    const r = li.firstElementChild, w = r.querySelector('.mwhen');
+    if(w && w.dataset.s && r.lastElementChild.getBoundingClientRect().top > w.getBoundingClientRect().bottom) w.textContent = w.dataset.s;
+  });
+}
+
 // 4.4: the games' day and time in one column, centred: each row's date starts where the widest clubs of the card end, and «بعد …» has one
 // width, so every date is centred in the same place (in em, so the card's size steps keep it); a row it would push out keeps its own
 function alignGames(card){
-  const rows = OLD_LOOK || card.el.classList.contains('nm1') ? [] : [...card.ul.querySelectorAll('li.mg > .mr')].filter(r => r.querySelector('.mwhen'));
-  rows.forEach(r => { r.children[2].style.webkitMarginEnd = ''; r.lastElementChild.style.minWidth = ''; });
+  const rows = OLD_LOOK || card.el.classList.contains('nm1') ? [] : [...card.ul.querySelectorAll('li.mg:not(.two) > .mr')].filter(r => r.querySelector('.mwhen'));
+  rows.forEach(gamePlain);
   if(rows.length < 2) return;
   const rtl = getComputedStyle(rows[0]).direction === 'rtl', edge = (r, e) => { const a = r.getBoundingClientRect(), b = e.getBoundingClientRect(); return rtl ? a.right - b.left : b.right - a.left; };
   const clubs = rows.map(r => edge(r, r.children[2])), when = rows.map(r => r.lastElementChild.getBoundingClientRect().width);
@@ -3625,7 +3648,7 @@ function alignGames(card){
     const em = parseFloat(getComputedStyle(r).fontSize) || 16;
     r.children[2].style.webkitMarginEnd = ((W - clubs[i]) / em).toFixed(3) + 'em';
     r.lastElementChild.style.minWidth = (D / parseFloat(getComputedStyle(r.lastElementChild).fontSize || em)).toFixed(3) + 'em';
-    if(!fits(r)){ r.children[2].style.webkitMarginEnd = ''; r.lastElementChild.style.minWidth = ''; }   // to the fraction: scrollWidth let 1-2 px past the card
+    if(!fits(r) || FROST && wraps(r)) gamePlain(r);   // to the fraction: scrollWidth let 1-2 px past the card
   });
 }
 
@@ -4558,7 +4581,7 @@ function drawCard(card, animate, keepSize){
   else if(P === 'matches'){
     rows = matchRows(card);
     const n = card.kind === 'nextmatch' && rows.length && nextTeamGame(Date.now()), meet = n && !fbLive(n, Date.now()) && h2hLine(n);
-    if(meet) rows = rows.concat(`<li class="h2l"><span>${esc(meet)}</span></li>`);   // under it the two clubs' last meetings
+    if(meet) rows = rows.concat(`<li class="h2l"><span><i>${esc(meet).replace(/([،,]) /g, '$1</i> <i>')}</i></span></li>`);   // under it the two clubs' last meetings
   }
   else if(SPORT_KINDS.includes(P)){ const q = SPORTS ? SPORTS.card(card, P) : {rows: [`<li class="empty">${matchesEmptyText()}</li>`]}; rows = q.rows; card.dn = q.turn; if(q.titleHtml) paintHd(hd, '', q.title); else paintHd(hd, q.title || PANEL_TITLE[P]); }   // its own heading (a league's name, the takeover's time); the table of titles is never changed
   else if(P === 'year') rows = [yearCard(card)];

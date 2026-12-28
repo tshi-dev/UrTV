@@ -1,4 +1,4 @@
-const SP_STAMP='SPORTS_BUILD:20261228194405:';
+const SP_STAMP='SPORTS_BUILD:20261228203135:';
 const SP_COL={'136013':['#1E4FA1','#FFFFFF'],'136022':['#F7C600','#1B3A8A'],'136018':['#F2C200','#111111'],'137721':['#0A7A3A','#FFFFFF'],
 '136020':['#FFFFFF','#1A1A1A'],'136017':['#0B8A3E','#D4232B'],'136015':['#C8102E','#F2C200'],'136011':['#1D6B3A','#FFFFFF'],'136012':['#F2C200','#2B5BA8'],
 '139080':['#F2C200','#0A7A3A'],'147445':['#111111','#E2001A'],'136014':['#F28C00','#1A1A1A'],'137852':['#E30613','#111111'],'136200':['#E30613','#FFFFFF'],
@@ -36,6 +36,7 @@ st.textContent=`
 .sps{font-size:.78em;opacity:.8}
 .spbx{display:grid;gap:.4em;margin-top:.5em}
 .spbox{border:1px solid transparent;border-radius:.55em;background:rgba(255,255,255,.1);padding:.35em .3em;text-align:center;min-width:0}
+.week li .spbox .sps{display:block;white-space:normal;line-height:1.25;max-width:none;overflow:visible;padding:0;margin:0}
 .spbox b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .spbox.on{background:#EBC77F;color:#1A1712}.spbox.on .sps{color:#4A3F2A;opacity:1}
 .sprow{display:grid;grid-template-columns:1fr auto 1fr auto;align-items:center;gap:.6em;padding:.18em .5em}
@@ -181,7 +182,7 @@ const games=CONFIG.teamIds.map(id=>{const ev=teamNext(id).find(e=>e&&e.idEvent&&
 if(!games.length)return{rows:[`<li class="spr spf">${SPW.noNext}</li>`,`<li class="spc">${SPW.noNext}</li>`]};
 const box=({id,ev})=>{const home=String(ev.idHomeTeam)===id,k=fbKick(ev);
 return`<div class="spbox">${spBand(id)}<b>${esc(teamAr(home?ev.strHomeTeam:ev.strAwayTeam,id))}</b><span class="sps">× ${esc(home?spName(ev,'Away'):spName(ev,'Home'))}</span>`
-+`<b>${esc(fbDayWord(fbDayOf(k)))}</b><b>${fbClock(k)}</b><span class="sps">${esc(fbRound(ev))}</span><span class="sps">${home?SPW.home:SPW.away}</span></div>`;};
++`<b>${esc(fbDayWord(fbDayOf(k)))}</b><b>${fbClock(k)}</b><span class="sps">${esc(fbRound(ev)).replace(/ (\S*[\d٠-٩]\S*)$/,'\u00a0$1')}</span><span class="sps">${home?SPW.home:SPW.away}</span></div>`;};
 const f=games[0];
 return{rows:[`<li class="spr spf"><div class="spbx" style="grid-template-columns:repeat(${games.length},1fr)">${games.map(box).join('')}</div></li>`,
 `<li class="spc"><b>${esc(spName(f.ev,'Home'))} × ${esc(spName(f.ev,'Away'))}</b><span class="sps">${esc(spWhen(fbKick(f.ev)))}</span></li>`]};

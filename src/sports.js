@@ -44,6 +44,7 @@ const SPW = {noToday:'فرقك ما تلعب اليوم', next:'القادمة: 
 .sps{font-size:.78em;opacity:.8}
 .spbx{display:grid;gap:.4em;margin-top:.5em}
 .spbox{border:1px solid transparent;border-radius:.55em;background:rgba(255,255,255,.1);padding:.35em .3em;text-align:center;min-width:0}
+.week li .spbox .sps{display:block;white-space:normal;line-height:1.25;max-width:none;overflow:visible;padding:0;margin:0}
 .spbox b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .spbox.on{background:#EBC77F;color:#1A1712}.spbox.on .sps{color:#4A3F2A;opacity:1}
 .sprow{display:grid;grid-template-columns:1fr auto 1fr auto;align-items:center;gap:.6em;padding:.18em .5em}
@@ -205,7 +206,7 @@ function spNextmatches(now){
   if(!games.length) return {rows: [`<li class="spr spf">${SPW.noNext}</li>`, `<li class="spc">${SPW.noNext}</li>`]};
   const box = ({id, ev}) => { const home = String(ev.idHomeTeam) === id, k = fbKick(ev);
     return `<div class="spbox">${spBand(id)}<b>${esc(teamAr(home ? ev.strHomeTeam : ev.strAwayTeam, id))}</b><span class="sps">× ${esc(home ? spName(ev, 'Away') : spName(ev, 'Home'))}</span>`
-      + `<b>${esc(fbDayWord(fbDayOf(k)))}</b><b>${fbClock(k)}</b><span class="sps">${esc(fbRound(ev))}</span><span class="sps">${home ? SPW.home : SPW.away}</span></div>`; };
+      + `<b>${esc(fbDayWord(fbDayOf(k)))}</b><b>${fbClock(k)}</b><span class="sps">${esc(fbRound(ev)).replace(/ (\S*[\d٠-٩]\S*)$/, '\u00a0$1')}</span><span class="sps">${home ? SPW.home : SPW.away}</span></div>`; };
   const f = games[0];
   return {rows: [`<li class="spr spf"><div class="spbx" style="grid-template-columns:repeat(${games.length},1fr)">${games.map(box).join('')}</div></li>`,
     `<li class="spc"><b>${esc(spName(f.ev, 'Home'))} × ${esc(spName(f.ev, 'Away'))}</b><span class="sps">${esc(spWhen(fbKick(f.ev)))}</span></li>`]};
