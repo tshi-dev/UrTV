@@ -91,6 +91,7 @@ def dressed(p,x="calm",f=None):
     import cloth as cl,dress as dr
     f=f or face(p,x); C=subdiv(B(f["O"]["calm"]),hd.F[hd.G=="body"],2)[0]; P=H(C); Q=f["Q"]; N=H(normals(C,Q)); m=f["m"]; tv,tf=dr.thobe(P,Q,N,m,p); dr.under(p,m)
     if p.get('bisht') is not None: dr.bisht(P,Q,N,m,p,**p['bisht']); tv=tv+H(normals(B(tv),tf))*.22 # the cloth lies on this closed form, not on the open cloak
+    if p.get("wear"): return worn(p,x,f,(C,Q),(tv,tf),P,N,m)
     if not p.get("cloth"): return f
     q=dict(p["cloth"]); kind=q.pop("kind","shemagh"); colr=q.pop("col","#F3F1EC"); r=dr.Ring(P,f["e"],q); [q.pop(k,0) for k in("agal_y","agal_tilt")]; cv,cf=dr.taqiyah(P,Q,N,r); mesh("cap",B(cv),cf,mat("cap",q.pop("cap",colr) if kind=="plain" else "#F5F3EE",.8,sss=.05,scale=.05)).modifiers.new("t","SOLIDIFY").thickness=.02
     key=json.dumps([p.get("cloth"),p.get("face"),p.get("age"),p.get("male")],sort_keys=True); fn=os.path.join(OUT,"drape_%s.npz"%hashlib.md5(key.encode()).hexdigest()[:8])
@@ -98,6 +99,25 @@ def dressed(p,x="calm",f=None):
     if os.path.exists(fn): zc=np.load(fn); X,UV,Fc=zc["X"],zc["UV"],zc["F"]
     else: X,UV,Fc=cl.hang(S,(r.h,r.cz,r.top),**q); np.savez_compressed(fn,X=X,UV=UV,F=Fc)
     cl.cloth_object(X,UV,Fc,cl.clothmat("cloth",kind,col=colr),hem=hem or (colr if kind!="shemagh" else "#D9B4AF")); (dr.agal(S,r) if kind!="plain" else 0); return f
+def worn(p,x,f,head,robe,P,N,m):
+    """cloth laid by the real solver"""
+    import cloth as cl,dress as dr,wear,sim
+    q=dict(p["wear"]); what=q.pop("what"); col=q.pop("col","#F3F1EC"); C,Q=head; r=dr.Ring(P,f["e"],dict(agal_y=q.pop("agal_y",1.0),agal_tilt=q.pop("agal_tilt",.26))); cv,cf=dr.taqiyah(P,Q,N,r,off=.02); mesh("cap",B(cv),cf,mat("cap",col if what=="hijab" else "#F5F3EE",.85)); S=cl.Field([(C,Q),(B(cv),cf),(B(robe[0]),robe[1])])
+    fn=os.path.join(OUT,"worn_%s.npz"%hashlib.md5(json.dumps([p.get("wear"),p.get("face"),p.get("goal")],sort_keys=True).encode()).hexdigest()[:8]); ST={}
+    snap=lambda n,X,F:ST.__setitem__(n,X.copy()); g=wear.shemagh(S,r,snap=snap,**q) if what=="shemagh" else wear.hijab(S,r,m.gn,snap=snap,**q); np.savez_compressed(fn,F=g[2],UV=g[1],**ST)
+    mt=cl.clothmat("cloth","shemagh" if what=="shemagh" else "plain",col=col); o=cl.cloth_object(g[0],g[1],g[2],mt,hem="#D9B4AF" if what=="shemagh" else col)
+    if what=="shemagh":
+        am=mat("agal","#0D0C0C",.95,sheen=.05,spec=.12)
+        for R in g[3]: v,ff=wear.tube(R,q.get("c",.078),28); mesh("agal",B(v),ff,am)
+    if p.get("steps"): # small pictures of every step
+        s=bpy.context.scene; rx,ry=s.render.resolution_x,s.render.resolution_y; s.render.resolution_x,s.render.resolution_y=260,291
+        o.hide_render=True
+        for n,X in ST.items():
+            t=mesh("t",B(X),g[2],mt); t.data.uv_layers.new(name="uv")
+            for v in("front","side"): cam(*VIEWS[v],span=6.4); shot("step_%s_%s"%(n,v))
+            bpy.data.objects.remove(t)
+        o.hide_render=False; s.render.resolution_x,s.render.resolution_y=rx,ry
+    return f
 def run(who,exprs=("calm",),views=("front",),res=560,samples=48,over={},dress=True,blend=False,span=4.4):
     from cast import WHO
     for x in exprs:

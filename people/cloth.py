@@ -8,7 +8,7 @@ class Field:
         for v,f in parts: # every part is closed first: an open shell lets the cloth slip inside
             t=bmesh.new(); vs=[t.verts.new(x) for x in v.tolist()]; [t.faces.new([vs[int(i)] for i in q if i>=0]) for q in f]; bmesh.ops.holes_fill(t,edges=[e for e in t.edges if e.is_boundary],sides=0); bmesh.ops.triangulate(t,faces=[q for q in t.faces if len(q.verts)>4]); bmesh.ops.recalc_face_normals(t,faces=t.faces[:]); me=bpy.data.meshes.new("t"); t.to_mesh(me); t.free(); b.from_mesh(me)
         me=bpy.data.meshes.new("solid"); b.to_mesh(me); b.free(); o=bpy.data.objects.new("solid",me); bpy.context.scene.collection.objects.link(o); m=o.modifiers.new("r","REMESH"); m.mode="VOXEL"; m.voxel_size=vox; bpy.context.view_layer.update(); e=o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
-        W=np.zeros(len(e.vertices)*3,"f4"); e.vertices.foreach_get("co",W); W=H(W.reshape(-1,3).astype(float)); P=[tuple(p.vertices) for p in e.polygons]; T=BVHTree.FromPolygons(W.tolist(),P); bpy.data.objects.remove(o)
+        W=np.zeros(len(e.vertices)*3,"f4"); e.vertices.foreach_get("co",W); W=H(W.reshape(-1,3).astype(float)); P=[tuple(p.vertices) for p in e.polygons]; s.mesh=(W,np.array([p if len(p)==4 else p+(-1,) for p in P])); T=BVHTree.FromPolygons(W.tolist(),P); bpy.data.objects.remove(o)
         s.lo=np.array(lo); s.h=h; s.n=((np.array(hi)-s.lo)/h).astype(int)+1; D=np.zeros(s.n)
         for i in range(s.n[0]):
             for j in range(s.n[1]):
