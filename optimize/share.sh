@@ -5,7 +5,7 @@
 #   optimize/share.sh --preview "what went wrong, how long it cost, how it was fixed"
 #   optimize/share.sh --send
 # --preview writes optimize/run/share.md and prints exactly what would be sent; nothing is sent. Show the owner that
-# text and ask. --send then sends the file as it is to the author's Google Form (anonymous, no account); without a
+# text and ask. --send then sends the file as it is to our own small service (anonymous, no account); without a
 # file it says so. If it can't send, a QR code takes it to the phone: docs/share/ (GitHub Pages) shows it with a
 # button that sends it. Without either flag it does both in one go (older instructions).
 set -euo pipefail
