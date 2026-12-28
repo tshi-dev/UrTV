@@ -51,7 +51,7 @@ def teeth(V,m,V1,mt,low=True):
     return O
 def skin(P,N,m,p):
     b,r,l=[lin(h) for h in SKIN[p.get("skin","tan")]]; C=np.tile(b,(len(P),1)); mix=lambda C,c,w:C+(np.array(c)-C)*w[:,None]; ax=np.abs(P[:,0]); G=lambda x,y,sx,sy:np.exp(-((ax-x)/sx)**2-((P[:,1]-y)/sy)**2)*(P[:,2]>.6)
-    C=mix(C,r,.34*G(.46,m.sn[1]+.12,.22,.20)); C=mix(C,r,.42*G(0,m.tip[1],.15,.13)); C=mix(C,r,.35*np.clip((ax-.78)/.1,0,1)*(P[:,1]>m.sn[1]-.2)); C=mix(C,b*.62,.34*np.exp(-(np.abs(np.linalg.norm((P-m.c*np.stack([np.sign(P[:,0]),P[:,0]*0+1,P[:,0]*0+1],1))[:,:2]*[1,1.2],axis=1)-m.r*1.02)/.07)**2)*(P[:,2]>m.c[2]))
+    C=mix(C,r,.34*G(.46,m.sn[1]+.12,.22,.20)); C=mix(C,r,.42*G(0,m.tip[1],.15,.13)); C=mix(C,r,.35*np.clip((ax-.78)/.1,0,1)*(P[:,1]>m.sn[1]-.2)); C=mix(C,b*.66,p.get('lidshade',.26)*np.exp(-(np.abs(np.linalg.norm((P-m.c*np.stack([np.sign(P[:,0]),P[:,0]*0+1,P[:,0]*0+1],1))[:,:2]*[1,1.2],axis=1)-m.r*1.02)/.07)**2)*(P[:,2]>m.c[2]))
     if p.get("beard"): C=mix(C,lin(p["hair"])*.6+b*.12,p["beard"].get("tint",.55)*beardmask(P,N,m,p["beard"]))
     C=mix(C,lin(p["hair"])*.7+b*.2,.55*browmask(P,m,p.get("brow",{}))); C=mix(C,l*p.get("lipk",1.),.72*lips(P,m)); C=mix(C,lin("#4A1712"),sm(.03,.12,m.mc[2]+.13-P[:,2])*(ax<m.mc[0]*1.25)*(np.abs(P[:,1]-m.st[1])<.5)*(np.abs(P[:,2]-.95)<.42)*(P[:,1]>m.gn[1]+.1)*inside(P,m)); return C
 def inside(P,m): return (P[:,2]<m.mc[2]+.05)*(np.abs(P[:,0])<m.mc[0]*1.35)*1.
@@ -76,7 +76,7 @@ def face(p,x="calm",sub=2):
         o=ball("eye",e["c"]*[s,1,1],e["r"],em); o.rotation_euler=(gy,0,gx)
     if x!="calm" or 1: teeth(O["calm"],m,O[x],mat("teeth","#EFE8DC",.22,sss=.1,scale=.03))
     lash(X,Q,e,p,rng)
-    hm=hairmat("hair",p["hair"]); q=p.get("brow",{}); w=browmask(Pc,m,q); I,W=field(C,Q,Nc,w,q.get("n",2600),rng); R=at(Pc,Q,I,W); t,c,h=browline(R,m,q); s=np.sign(R[:,:1]); u=np.clip(1-t*2.6,0,1)[:,None]; v=((R[:,1]-c)/h)[:,None]; D=np.concatenate([s*(1-.5*u),.55*u+.10-.30*v-.35*np.clip(t[:,None]-.55,0,1),0*s-.15],1); r=at(X,Q,I,W); n=at(Nx,Q,I,W); n/=np.linalg.norm(n,axis=1)[:,None]; strands("brows",grow(r,n,B(D),q.get("len",.085),rng,lift=.18,jit=.12),hm,.0036,.0008)
+    hm=hairmat("hair",p["hair"]); q=p.get("brow",{}); w=browmask(Pc,m,q); I,W=field(C,Q,Nc,w,q.get("n",2600),rng); R=at(Pc,Q,I,W); t,c,h=browline(R,m,q); s=np.sign(R[:,:1]); u=np.clip(1-t*2.6,0,1)[:,None]; v=((R[:,1]-c)/h)[:,None]; D=np.concatenate([s*(1-.5*u),.55*u+.10-.30*v-.35*np.clip(t[:,None]-.55,0,1),0*s-.15],1); r=at(X,Q,I,W); n=at(Nx,Q,I,W); n/=np.linalg.norm(n,axis=1)[:,None]; strands("brows",grow(r,n,B(D),q.get("len",.085),rng,lift=.18,jit=.07),hm,.0036,.0008)
     if p.get("beard"):
         q=p["beard"]; w=beardmask(Pc,Nc,m,q); w=np.where(w<.06,0,w)*np.where((np.abs(Pc[:,0])<m.mc[0]*1.35)&(Pc[:,1]>m.st[1]-.02),1.9,1.); I,W=field(C,Q,Nc,w,q.get("n",60000),rng); R=at(Pc,Q,I,W); must=(R[:,1]>m.st[1]-.02)&(np.abs(R[:,0])<m.mc[0]*1.35); s=np.sign(R[:,:1]); D=np.where(must[:,None],np.concatenate([s*.95,0*s-.6,0*s],1),np.concatenate([.15*s,0*s-1,0*s+.15],1)); r=at(X,Q,I,W); n=at(Nx,Q,I,W); n/=np.linalg.norm(n,axis=1)[:,None]; dens=at(w[:,None],Q,I,W)[:,0]; dens=np.where(must,1.35,dens); strands("beard",grow(r,n,B(D),q.get("len",.045)*(.55+.45*dens)*np.where(must,q.get("mlen",1.),1.),rng,k=4,lift=q.get("lift",.45),jit=.3),hairmat("beard",p.get("beardcol",p["hair"])),q.get("r",.0042),.0010)
     return dict(X=X,Q=Q,m=m,O=O,e=e)
@@ -86,13 +86,16 @@ def hands(S,ends,eye,chin):
         ys=np.linspace(8,3.6,240); d=S(np.stack([ys*0+x,ys,ys*0+z],1)); return float(ys[np.argmax(d<.13)])
     O=[]
     for x,k in zip((1,-1),ends):
-        if k!='scarf': O+=[(x*1.50,[(x*1.12,eye[1]+.62,1.05),(x*1.08,eye[1]+.42,.90)],.75)]
-        if k=="front": O+=[(x*3.25,[(x*1.9,7.2,1.6),(x*1.30,on(x*1.30,.62)+.02,.62)],.8)]
-        elif k=="back": O+=[(x*3.25,[(x*2.5,7.6,1.3),(x*2.1,7.4,-.3),(x*1.25,on(x*1.25,-.35)+.02,-.35)],.8),(x*8.2,[(x*3.6,5.5,1.0),(x*3.2,6.0,-1.6),(x*1.5,3.6,-2.3)],.62)]
+        if k!="scarf": O+=[(x*1.40,[(x*1.12,eye[1]+.66,1.05),(x*1.10,eye[1]+.46,.86)],1.)]
+        if k=="front": O+=[(x*3.10,[(x*2.0,7.2,1.6),(x*1.52,on(x*1.52,.50)+.02,.50)],.85)]
+        elif k=="back": O+=[(x*3.10,[(x*2.5,7.6,1.3),(x*2.1,7.4,-.3),(x*1.25,on(x*1.25,-.35)+.02,-.35)],.8),(x*8.2,[(x*3.6,5.5,1.0),(x*3.2,6.0,-1.6),(x*1.5,3.6,-2.3)],.62)]
         elif k=="over": O+=[(x*3.0,[(x*1.9,7.2,1.6),(x*1.15,on(x*1.15,.7)+.02,.7)],1.),(x*8.2,[(x*2.0,6.2,2.6),(-x*1.2,7.0,2.2),(-x*2.4,7.4,.2),(-x*1.6,4.6,-2.0)],1.)]
-        elif k=="scarf": # both sides meet under the chin, one end goes across to the other shoulder
-            O+=[(x*1.45,[(x*1.0,chin[1]+.5,1.5),(x*.42,chin[1]-.10,chin[2]-.02-(x<0)*.05)],1.)]
-            O+=[(x*4.2,[(x*1.2,chin[1]-.6,2.4),(-x*.6,chin[1]-.7,2.2),(-x*1.35,on(-x*1.35,.2)+.06,.2)],1.),(x*8.5,[(x*2.,4.6,3.),(-x*2.0,5.5,2.6),(-x*2.6,7.2,.2),(-x*1.5,4.6,-1.9)],.8)] if x>0 else [(x*3.4,[(x*1.3,6.6,1.9),(x*.55,on(x*.55,1.)+.04,1.)],1.)]
+        elif k=="scarf": # the edge follows the oval of the face; both ends cross the neck to the other shoulder and fall behind
+            top,bot=eye[1]+.74,chin[1]-.13; th=np.linspace(0,math.pi,60); X_=.80*np.sin(th)**.92; Y_=(top+bot)/2+(top-bot)/2*np.cos(th); zs=np.linspace(2.6,0,260); Z_=[]
+            for a_,b_ in zip(X_,Y_): d=S(np.stack([zs*0+x*a_,zs*0+b_,zs],1)); Z_.append(zs[np.argmax(d<.115)] if (d<.115).any() else .8)
+            Z_=np.convolve(np.pad(np.minimum(Z_,1.45),3,"edge"),np.ones(7)/7,"valid"); C_=np.stack([x*X_,Y_,Z_],1); L_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(C_,axis=0),axis=1))]
+            for f_ in np.linspace(.06,1,11): i=int(np.argmin(np.abs(L_-f_*L_[-1]))); O+=[(x*L_[i],[tuple(C_[i]+[x*.25,0,.35]),tuple(C_[i])],1.,.13)]
+            E_=L_[-1]; w_=.07*(x>0); O+=[(x*(E_+.95),[(x*.9,chin[1]-.5,2.7+w_*3),(-x*.72,on(-x*.72,.72)+.10+w_,.74+w_)],1.,.3),(x*(E_+1.95),[(x*1.6,chin[1]-.9,3.2+w_*3),(-x*1.5,chin[1]-.7,2.4),(-x*1.20,on(-x*1.20,-.15)+.08+w_,-.15)],1.,.3),(x*(E_+4.6),[(x*2.4,5.0,3.6),(-x*2.4,6.2,2.9),(-x*2.8,7.2,.2),(-x*1.1,4.6,-1.9)],.8,.3)]
     return O
 VIEWS=dict(front=(0,1),tq=(38,3),side=(90,2),back=(180,4),below=(0,-32),tq2=(-38,3),pose=(-24,3))
 def dressed(p,x="calm",f=None):

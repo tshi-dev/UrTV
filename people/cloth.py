@@ -40,6 +40,7 @@ def drape(f,ring,rect=None,side=13.,n=96,front=1.78,thick=.115,steps=(260,100,52
         for v in np.unique(c): m=c==v; C.append((a0[m],e[m],np.linalg.norm(X[a0[m]]-X[e[m]],axis=1),k))
     con(1,0,lambda i,j:i%2,1.); con(0,1,lambda i,j:j%2,1.); con(1,1,lambda i,j:i%2,shear); con(1,-1,lambda i,j:i%2,shear); con(2,0,lambda i,j:(i//2)%2,bend*1.5); con(0,2,lambda i,j:(j//2)%2,bend*1.5); con(4,0,lambda i,j:(i//4)%2,bend); con(0,4,lambda i,j:(j//4)%2,bend)
     A_,B_=(UV[:,0]-rect[0]/2,UV[:,1]) if rect else ((UV[:,0]-UV[:,1])*q,side*q-(UV[:,0]+UV[:,1])*q); O=X.copy(); w=np.ones(len(X)); crown=np.nonzero(np.hypot(X[:,0],X[:,2]-cz)<.30)[0]; w[crown]=0; T1=steps[0]; T2=T1+steps[1]; T3=T2+steps[2]; dt=1/60/2; G=np.array([0,-grav*10,0]); t0=time.time(); st={}; band=None
+    TH=np.full(len(X),thick)+(.07*np.clip((A_-2.4)/.6,0,1) if rect else 0)
     for s in range(T3):
         vel=np.clip((X-O)*(.985 if s<T2+steps[2]*.6 else .94),-.22,.22); O=X.copy(); X=X+vel+(G*dt*dt)*(w>0)[:,None]
         if s<60: X[crown]-=[0,.12/60,0]; O[crown]=X[crown]
@@ -48,8 +49,8 @@ def drape(f,ring,rect=None,side=13.,n=96,front=1.78,thick=.115,steps=(260,100,52
                 if k<1 and it%3==1: continue
                 d=X[e]-X[a]; l=np.linalg.norm(d,axis=1)+1e-9; W=w[a]+w[e]; g=(k*(l-L)/l/np.maximum(W,1e-9))[:,None]*d; X[a]+=g*w[a][:,None]; X[e]-=g*w[e][:,None]
             if it%3==2 or it==iters-1:
-                d=f(X); m=(d<thick)&(w>0)
-                if m.any(): dd,g=f(X[m],True); Y=X[m]+g*(thick-dd)[:,None]; mv=Y-O[m]; tn=mv-(mv*g).sum(1)[:,None]*g; X[m]=Y-tn*fric
+                d=f(X); m=(d<TH)&(w>0)
+                if m.any(): dd,g=f(X[m],True); Y=X[m]+g*(TH[m]-dd)[:,None]; mv=Y-O[m]; tn=mv-(mv*g).sum(1)[:,None]*g; X[m]=Y-tn*fric
             if T1<=s<T2:
                 if band is None: band=np.nonzero((np.abs(hr(X))<.55)&(f(X)<.9)&(X[:,1]>top-2.2))[0]
                 k=min(1,(s-T1+1)/(steps[1]*.6)); Y=X[band]; m=np.abs(hr(Y))<.13; 
@@ -58,15 +59,15 @@ def drape(f,ring,rect=None,side=13.,n=96,front=1.78,thick=.115,steps=(260,100,52
         if s==T2-1: m=np.abs(hr(X[band]))<.11; w[crown]=1; w[band[m]]=0; print("agal holds",m.sum())
         if s>=T2:
             u_=(s-T2)/steps[2]
-            for n_,(aa,path,until) in enumerate(hands):
+            for n_,(aa,path,until,*rr) in enumerate(hands):
                 if u_>until: 
                     if until>=1: pass
                     else: continue
-                if n_ not in st: i0=int(np.argmin((A_-aa)**2+(B_-.1)**2)); st[n_]=(i0,np.nonzero((np.abs(A_-aa)<.34)&(B_<.5))[0],X[i0].copy())
+                if n_ not in st: i0=int(np.argmin((A_-aa)**2+(B_-.1)**2)); st[n_]=(i0,np.nonzero((np.abs(A_-aa)<(rr[0] if rr else .34))&(B_<(rr[0]*1.4 if rr else .5)))[0],X[i0].copy())
                 i0,N_,p0=st[n_]; K=[p0]+[np.array(v,float) for v in path]; t=min(1,u_/.55)*(len(K)-1); a=min(int(t),len(K)-2); r=t-a; r=r*r*(3-2*r); X[N_]+=(K[a]*(1-r)+K[a+1]*r-X[i0])*(1. if u_<.6 else .25)
-            m=((np.abs(A_)<1.75)&(B_<1.6)) if rect else ((np.abs(A_)<1.0)&(B_<1.1)); dd,g=f(X[m],True); lim=thick+(.02 if rect else .05+.17*np.clip(1-B_[m]/.9,0,1)); X[m]-=g*(np.maximum(dd-lim,0)*(.3 if rect else .10))[:,None]
+            m=((np.abs(A_)<2.2)&(B_<1.3)) if rect else ((np.abs(A_)<1.0)&(B_<1.1)); dd,g=f(X[m],True); lim=thick+(.02 if rect else .05+.17*np.clip(1-B_[m]/.9,0,1)); X[m]-=g*(np.maximum(dd-lim,0)*(.3 if rect else .10))[:,None]
         if s%120==0: print("cloth",s,round(time.time()-t0,1),"s",X.min(0).round(1),X.max(0).round(1),flush=True)
-    X=settle(X,f,C,thick,w); X=X if rect else crease(X,UV,side,f); a,e,L,k=C[0]; print("stretch %.3f"%np.abs(np.linalg.norm(X[e]-X[a],axis=1)/L-1).mean(),"deepest",f(X).min().round(3)); return X,UV,Fc
+    X=settle(X,f,C,TH,w); X=X if rect else crease(X,UV,side,f); a,e,L,k=C[0]; print("stretch %.3f"%np.abs(np.linalg.norm(X[e]-X[a],axis=1)/L-1).mean(),"deepest",f(X).min().round(3)); return X,UV,Fc
 def settle(X,f,C,thick,w):
     """last: smooth away the small shakes, keep off the body"""
     for _ in range(6):

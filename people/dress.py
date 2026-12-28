@@ -7,13 +7,16 @@ def lap(V,Q,n,mask=None,lam=.5):
     return V
 def sub(V,Q,keep):
     f=Q[keep[Q].all(1)]; u=np.unique(f); m=-np.ones(len(V),int); m[u]=np.arange(len(u)); return V[u],m[f],u
+def cut(V,Q,dist,axis,sgn):
+    """keep where dist>0 and draw the last row exactly onto the line, so that the edge is clean"""
+    k=(dist[Q]>0).any(1); f=Q[k]; u=np.unique(f); W=V.copy(); o=u[dist[u]<0]; return W,f,u,o
 class Ring:
     """the agal's plane: front a little higher than the back, as in the photographs"""
     def __init__(s,P,e,p):
         s.top=P[:,1].max(); hat=P[(P[:,1]>e["c"][1]+.5)]; s.cz=(hat[:,2].min()+hat[:,2].max())/2; s.y0=e["c"][1]+p.get("agal_y",.86); s.t=p.get("agal_tilt",.13)
     def h(s,P): return P[:,1]-(s.y0+s.t*(P[:,2]-s.cz))
 def taqiyah(P,Q,N,r,off=.03):
-    low=r.h(P)+.33+.10*np.clip(-(P[:,2]-r.cz),0,2); V,F,u=sub(P+N*off,Q,low>0); return lap(V,F,3),F
+    low=r.h(P)+.33+.10*np.clip(-(P[:,2]-r.cz),0,2); W,f,u,o=cut(P+N*off,Q,low,1,1); W[o,1]-=low[o]; m=-np.ones(len(P),int); m[u]=np.arange(len(u)); return W[u],m[f]
 def agal(f,r,c=.092,seg=220,base=.118,col="#0E0D0D"):
     """two round cords one on the other, lying on the cloth over the cap"""
     m=mat("agal",col,.62,sheen=.12,spec=.3); a=np.linspace(0,2*math.pi,seg,endpoint=False); O=[]
@@ -48,8 +51,8 @@ def thobe(P,Q,N,m,p):
 def torso_solid(V,F): return B(V),F
 def bisht(P,Q,N,m,p,col="#3A2417",gold="#C79A3E"):
     """the cloak: hangs open from the shoulders over the thobe, a gold band along both edges and round the neck"""
-    ny=m.gn[1]-p.get("collar_drop",.60); tilt=-.32; yy=P[:,1]-tilt*(P[:,2]-.4); V,F,u=sub(P+N*.24,Q,yy<ny-.02); V=lap(V,F,90); n=normals(V,F); x,y,z=V.T; ax=np.abs(x); V=V+n*(.05+.03*np.sin(ax*8+y*1.5)*sm(.6,1.4,ax)*(z>0))[:,None]
-    o=mesh("b",B(V),F); W,Q2=subdiv(B(V),F,2); bpy.data.objects.remove(o); V=H(W); x,y,z=V.T; ax=np.abs(x); top=ny-.02; yy=y-tilt*(z-.4); half=.40+.16*np.clip(top-yy,0,3); dist=np.where(z>.35,ax-half,9.); dn=(top-.10)-yy; dist=np.minimum(dist,dn); keep=dist>0; V2,F2,u2=sub(V,Q2,keep)
+    ny=m.gn[1]-p.get("collar_drop",.60); tilt=-.32; yy=P[:,1]-tilt*(P[:,2]-.4); V,F,u=sub(P+N*(.24-.12*sm(ny-.3,ny+.3,yy))[:,None],Q,yy<ny+.34); V=lap(V,F,90); n=normals(V,F); x,y,z=V.T; ax=np.abs(x); V=V+n*(.05+.03*np.sin(ax*8+y*1.5)*sm(.6,1.4,ax)*(z>0))[:,None]
+    o=mesh("b",B(V),F); W,Q2=subdiv(B(V),F,2); bpy.data.objects.remove(o); V=H(W); x,y,z=V.T; ax=np.abs(x); yy=y-tilt*(z-.4); top=ny+.20; half=.47+.10*np.clip(top-yy,0,3); side=np.where(z>.2,ax-half,9.); dn=top-yy; dist=np.minimum(side,dn); W,f,u2,o_=cut(V,Q2,dist,0,1); a1=o_[side[o_]<0]; W[a1,0]=np.where(x[a1]<0,-1,1)*half[a1]; b1=o_[dn[o_]<0]; W[b1,1]+=dn[b1]; m_=-np.ones(len(V),int); m_[u2]=np.arange(len(u2)); V2,F2=W[u2],m_[f]; dist=np.maximum(dist,0)
     M=mat("bisht",col,.72,sheen=.5,spec=.25); T=M.node_tree; b=T.nodes["Principled BSDF"]; a=T.nodes.new("ShaderNodeAttribute"); a.attribute_name="edge"; r=T.nodes.new("ShaderNodeValToRGB"); r.color_ramp.interpolation="CONSTANT"; e=r.color_ramp.elements; L=[(0,gold),(.17,"#8C6420"),(.185,gold),(.215,col)]
     while len(e)<4: e.new(.5)
     for k,(q,h) in zip(e,L): k.position=q; k.color=(*lin(h),1)
