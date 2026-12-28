@@ -201,7 +201,7 @@ public abstract class GameActivity extends Activity {
         if (!(back || ok || dx != 0 || dy != 0)) return super.dispatchKeyEvent(e);
         if (e.getAction() != KeyEvent.ACTION_DOWN) return true;   // the key is ours whole: its release never reaches another screen
         if ((ok || back) && e.getRepeatCount() > 0) return true;   // held down: one press, one step (it ran through the next player's secret, the answers, the pause card); the arrows go on
-        if (howtoOpen) { if (back) closeHowTo(); else if (dy != 0 && howtoView != null) howtoView.scroll(dy); return true; }   // the panel: Back closes, ▲ ▼ scroll
+        if (howtoOpen) { if (back) closeHowTo(); else if (dy != 0 && howtoView != null) howtoView.scroll(dy); else if (dy > 0) { howtoWords = true; redraw(); } return true; }   // the panel: Back closes, ▲ ▼ scroll
         if (namesMode > 0) keyNames(back, ok, dx, dy);
         else if (joining) keyJoining(back, ok, dx != 0 ? dx : dy);
         else if (pauseCard) keyPause(back, ok, dy);
@@ -216,11 +216,15 @@ public abstract class GameActivity extends Activity {
     protected GameHowTo.Content howtoContent() { return GameHowTo.of(GameRegistry.howto(id())); }
     protected final boolean howtoShown() { return howtoOpen; }
     protected final void openHowTo() { if (howtoOpen || howtoContent() == null) return; howtoOpen = true; redraw(); }
-    private void closeHowTo() { howtoOpen = false; howtoView = null; redraw(); }
+    /** a game that shows itself in pictures draws them here; ▼ then opens the words */
+    protected boolean drawHowTo() { return false; }
+    private boolean howtoWords;
+    private void closeHowTo() { howtoOpen = howtoWords = false; howtoView = null; redraw(); }
     private void showHowTo() {
         GameHowTo.Content c = howtoContent();
         if (c == null) { howtoOpen = false; redraw(); return; }
         root.removeAllViews(); handCount = null; page(S.t("طريقة اللعب"), null);
+        if (!howtoWords && drawHowTo()) { hints("▼", S.t("كل القواعد"), S.t("رجوع"), S.t("إغلاق")); return; }
         boolean men = peek(160, GameHowToView.BODY_Y); TextView g = text(gameName(), fitLine(gameName(), 46, 460), GameLook.LAMP, true); g.setGravity(Gravity.END); g.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_END); g.setSingleLine(true);
         root.addView(g, atEnd(470, 70, men ? 460 : 96, 112));
         howtoView = new GameHowToView(this, c); root.addView(howtoView, new FrameLayout.LayoutParams(-1, -1));

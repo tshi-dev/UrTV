@@ -1299,15 +1299,11 @@
 اقرأ الإيموجي	Read the emoji
 ما أحد عرفها	Nobody knew it
 اختاروا كلمة	Pick a word
-الكابتن يعطي التلميح	The captain gives the clue
-دور الفريق الثاني	The other team’s turn
-قل التلميح بصوت عالٍ، ثم اختر عدد الكلمات	Say the clue aloud, then pick the number of words
 اربط الكلمات	Link the Words
 تلميح بكلمة واحدة يربط كلمات فريقك على اللوحة	A one-word clue links your team’s words on the board
 باقي %s	%s left
 دور %s: الكابتن يعطي التلميح	%s to play: the captain gives the clue
 الفوز لـ %s: الكلمة الأخيرة وقعت على الثاني	%s won: the other team touched the ending word
-فريقك يخمّن، باقي %s	Your team is guessing, %s left
 دور %s: باقي %s	%s to play: %s left
 أنهِ الدور	End the turn
 أنت الحارس	You are the guard
@@ -2024,27 +2020,19 @@ tvOS	tvOS
 باقي %s كلمات	%s words left
 كابتن %s	the captain of %s
 %s خلّصوا دورهم	%s ended their turn
-كلمة النهاية: %s!	%s is the ending word!
 صح! كلمة %s لكم	Right! %s is yours
 كلمة %s ما هي لأحد	%s belongs to nobody
 كلمة %s من كلمات %s	%s belongs to %s
 الدور على %s	%s are next
-قل كلمة وحدة تربطها، وكم كلمة؟	Say one word that links them. How many?
 عدد الكلمات	How many words
 أخفِ المفتاح وابدأوا	Hide the key and start
-الكابتن: %s	Captain: %s
 باقي محاولتين	2 tries left
 باقي %s محاولات	%s tries left
 آخر محاولة	Last try
 هذا المفتاح كله	This is the whole key
 شفت المفتاح، خلّ فريقك يخمّن	You have seen the key, let your team guess
 تلميح بكلمة وحدة من كابتنكم يوصلكم لكلمات فريقكم قبل الفريق الثاني.	One word from your captain leads you to your team’s words before the other team finds theirs.
-من 4 إلى 10 جوالات. أول جوال في كل فريق للكابتن، والمفتاح عليه وحده، والباقي يلمسون الكلمات.	4 to 10 phones. The first phone of each team is the captain’s and only it has the key; the others touch the words.
 ما فيه نقاط.	No points.
-أول فريق يكشف كل كلماته يفوز. ومن يكشف كلمة النهاية يخسر على طول.	The first team to find all its words wins. Whoever opens the ending word loses at once.
-فريقين من 4 إلى 10 أشخاص: كل فريق كابتن ومعه واحد يخمّن على الأقل.	Two teams of 4 to 10 people: each has a captain and at least one who guesses.
-بريموت واحد: الكابتن ياخذ الريموت والباقي يغطّون عيونهم، يشوف المفتاح ويحدد العدد ويخفيه.	One remote: the captain takes it while the rest cover their eyes, sees the key, picks the number and hides it.
-الكابتن يقول كلمة وحدة وكم كلمة تربط، والفريق يختار من اللوحة. وزر خلّصنا يوقف الدور.	The captain says one word and how many words it links, and the team picks from the board. The We are done button ends the turn.
 كلمتكم: كمّلوا. كلمة ما هي لأحد أو للفريق الثاني: يخلص دوركم.	Your word: go on. A word of nobody or of the other team: your turn ends.
 الرسم عند %s	%s is drawing
 %s للرسم: %s	%s, for the drawing: %s
@@ -2419,3 +2407,67 @@ tvOS	tvOS
 ما وصلنا لـ urtv.tv الحين	urtv.tv is out of reach now
 الكود لجوالات البيت، ونحاول مرة ثانية	The code is for the home’s phones, we keep trying
 ومن واي فاي البيت، اكتب	Or type this on the home Wi-Fi
+# ---- «اربط الكلمات»: the table with its cards
+%s %s، %s %s	%s %s, %s %s
+%s تلميح	%s clues
+%s تلميحات	%s clues
+%s يبدأون، ولهم %s كلمات	%s start, with %s words
+%s. قل كلمة وحدة، وكم كلمة تربط؟	%s. Say one word, and how many it links
+%s: اختاروا كلمة	%s: pick a word
+أي واحد يفتح	Anyone opens
+إذا اتفقتوا	When you all agree
+ابعدوا عنها	Stay away from it
+افتح الكلمة	Open the word
+افتحوا قد ما تبون	Open as many as you like
+افتحوا كلمة أول	Open a word first
+اكتب كلمة فيها حروف	Type a word with letters
+التلميحات	Clues
+الكابتن	The captain
+الكابتن %s يختار كلمة وحدة، وكم كلمة تربط	Captain %s is choosing one word, and how many it links
+الكابتن قالها	Said aloud
+الكابتن يشوف المفتاح	The captain sees the key
+الكابتن يفكر في كلمة	The captain is thinking of a word
+الكلمة الممنوعة	The forbidden word
+الكلمة الممنوعة: %s!	%s is the forbidden word!
+الوقت كله	Time for all
+باقي	left
+بحر	Sea
+بدون تلميحات	No clues
+تلميح واحد	1 clue
+تلميحين	2 clues
+خلص دورنا	End our turn
+خلصت	Done
+دقيقة ونص	A minute and a half
+رمل	Sand
+سمكة	Fish
+فتح الكلمة	Opening a word
+فريقك يختار، لا تلمّح	Your team is choosing, give no hints
+كابتن جديد من %s	a new captain of %s
+كشفتوها كلها!	You found them all!
+كل القواعد	All the rules
+كلكم ضد الوقت	All against the clock
+كلمات ثانية	Other words
+كلماتكم بالأزرق	Your words are blue
+كلمة تربط أكثر من كلمة لكم	A word that links several of yours
+كلمة جديدة من الكابتن	A new word from the captain
+كلمة وحدة بس	One word only
+كلمة وحدة تربط كلماتكم، وكم كلمة؟	One word that links your words, and how many?
+كلمتكم؟ كمّلوا. والسوداء تخسّركم على طول	Yours? Go on. The black one loses at once
+للكل	Everyone
+من اللوحة، بالريموت	On the board, with the remote
+موج	Wave
+نفس الكابتن، تلميح جديد	Same captain, a new clue
+هالكلمة على اللوحة، اختر غيرها	That word is on the board, pick another
+هالمرة ما ضبطت	Not this time
+وحده يعرف كلمات فريقه	The only one who knows the team’s words
+وأنتم تفتحون الكلمات	You open the words
+وقت الدور	Time for a turn
+يقول كلمة وحدة وعدد	Then says one word and a number
+يلا نلعب	Let’s play
+من 4 إلى 10 جوالات، أو من اثنين ضد الوقت. المفتاح على جوال الكابتن وحده، يكتب التلميح أو يقوله. والباقي يأشرون على الكلمة قبل ما تنفتح.	4 to 10 phones, or 2 and more against the clock. The key is on the captain’s phone alone, who types the clue or says it. The others point at a word before it opens.
+أول فريق يكشف كل كلماته يفوز. ومن يفتح الكلمة الممنوعة يخسر على طول.	The first team to find all its words wins. Whoever opens the forbidden word loses at once.
+فريقين من 4 إلى 10 أشخاص: كل فريق كابتن ومعه واحد يخمّن على الأقل. أو كلكم سوا ضد الوقت.	Two teams of 4 to 10 people: each has a captain and at least one who guesses. Or all of you together against the clock.
+الكابتن وحده يشوف المفتاح. بريموت واحد: الباقي يغطّون عيونهم لين يخفيه.	Only the captain sees the key. With one remote the others cover their eyes until it is hidden.
+يقول كلمة وحدة وكم كلمة تربط، وما تكون من كلمات اللوحة.	The captain says one word and how many words it links. It cannot be a word on the board.
+تفتحون على قد العدد، وزيادة وحدة. إذا كان صفر أو مفتوح: قد ما تبون.	You open that many, and one more. If the number is zero or open: as many as you like.
+بعد كل لوحة كابتن جديد.	A new captain after every board.

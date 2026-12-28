@@ -132,7 +132,7 @@ final class GamePhoneRoom implements PhoneRoom {
             case ACT: case TILT: case KEYS: ok = false; for (int t : s.acts) if (t == a) ok = true; break;   // a tilt card is an action card the phone also answers by tilting
             case SECRET: case HOLD: ok = a == 0 && s.inbox.isEmpty(); break;
             case TILES: case SAY: { boolean on = false; for (int t : s.acts) if (t == a) on = true; ok = on && s.inbox.isEmpty(); break; }   // one tap per card: a second one, or two at once, changes nothing
-            case KEY: { boolean on = false; for (int t : s.acts) if (t == a) on = true; ok = on && s.inbox.isEmpty(); break; }   // a key may carry numbers to choose (the captain's clue number)
+            case KEY: { boolean on = false; for (int t : s.acts) if (t == a) on = true; ok = on && s.inbox.isEmpty(); if (ok && x != null) { String f = form(x, 1); if (f != null) s.posted.addLast(f); } break; }   // a key may carry numbers to choose (the captain's clue number) and the clue itself, typed
             case PICK: { boolean on = false; for (int t : s.acts) if (t == a) on = true; ok = on && a >= 0 && a < s.opts.length && s.inbox.isEmpty(); break; }
             case ORDER: {   // «x» is the options' numbers in the order the phone chose, «2,0,1»: a permutation of 0..n-1, once
                 ok = a == 0 && permutation(x, s.opts.length) && s.posted.isEmpty();

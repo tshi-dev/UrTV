@@ -71,6 +71,9 @@ final class GamePrefs {
     /** were the names of this kind ever asked for on this TV (the first start asks; after that they are kept and changed with «الأسماء») */
     static boolean namesAsked(Context c, String kind) { return sp(c).getBoolean("names.asked." + kind, false); }
     static void setNamesAsked(Context c, String kind) { sp(c).edit().putBoolean("names.asked." + kind, true).apply(); }
+    /** the pictures that teach a game were seen on this TV: they come by themselves once */
+    static boolean learnt(Context c, String id) { return sp(c).getBoolean("learnt." + id, false); }
+    static void setLearnt(Context c, String id) { sp(c).edit().putBoolean("learnt." + id, true).apply(); }
     /** which night palette: 0 warm charcoal, 1 blue-black, 2 dim sepia (the default: the owner chose it) */
     static final int PALETTE_DEFAULT = 2;
     static int palette(Context c) { int v = sp(c).getInt("palette", PALETTE_DEFAULT); return v < 0 || v >= PALETTES ? PALETTE_DEFAULT : v; }
