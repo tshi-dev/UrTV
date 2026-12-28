@@ -1068,7 +1068,7 @@ public abstract class GameActivity extends Activity {
             TextView f = pill(clip(empty ? sug[i] : nameCur[i], 44, own - 90), 44, nameSel == i && !(faces && onFace), false);
             if (empty && (nameSel != i || faces && onFace)) f.setAlpha(.6f);   // the suggestion, kept only if nobody writes
             float x = 83 + (i / per) * (w + 10), y = 226 + (i % per) * 102; root.addView(f, at(own, 112, x, y)); if (!faces) continue;
-            int look = men[i][0]; FrameLayout c = new FrameLayout(this); c.setBackground(rimmed(round(scene.art().back(look), 24), nameSel == i && onFace)); face(c, look, GamePeople.CALM, 0, 23, 84); root.addView(c, at(136, 112, x + own + 2, y));
+            int look = men[i][0]; FrameLayout c = new FrameLayout(this); c.setBackground(rimmed(round(scene.art().back(look), 24), nameSel == i && onFace)); face(c, look, GamePeople.CALM, 0, 10, 84); root.addView(c, at(136, 112, x + own + 2, y));
         }
         root.addView(pill(S.t("أسماء جديدة"), fitLine(S.t("أسماء جديدة"), 46, 540), nameSel == nameN, true), at(640, 116, 83, 850));
         hints(faces ? "◀ ▶ ▲ ▼" : "▲ ▼", S.t("الاختيار"), S.t("اختيار"), nameSel == nameN ? S.t("أسماء جديدة") : faces && onFace ? S.t("غيّر الشخصية") : S.t("اكتب الاسم"), S.t("رجوع"), S.t("تم"));

@@ -14,7 +14,6 @@
 html{-webkit-text-size-adjust:100%;background:#101A3A;overscroll-behavior:none;overflow-anchor:none}
 /* docs/GAMES-LOOK.md; `sm` on <html> = the TV's simple look: colours and words only */
 body{background:#101A3A;color:#fff;font:400 18px/1.4 Th,system-ui,"Segoe UI",Tahoma,sans-serif;min-height:100vh;min-height:100dvh;overflow-x:hidden;isolation:isolate;-webkit-tap-highlight-color:transparent}
-/* look() sets the one edge colour; the light stays inside */
 html:not(.sm) body:before{content:"";position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;background:linear-gradient(var(--g))}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;text-align:inherit;touch-action:manipulation}
@@ -32,6 +31,7 @@ button:focus-visible,input:focus-visible{outline:5px solid #FFD15C;outline-offse
 .lnk{min-height:48px;padding:0 20px;font-size:20px;font-weight:500;color:#fff;margin:4px auto 0}
 .lang{min-height:48px;min-width:72px;padding:0 20px 4px;margin:0 auto 14px;font-size:22px;font-weight:700;text-align:center;border-radius:18px;background:rgba(255,255,255,.18)}
 .man{display:block;height:auto;flex:none}
+html:not(.sm) .big1 .man{-webkit-mask-image:linear-gradient(#000 86%,transparent)}
 .inp2{width:100%;height:72px;border:0;border-radius:24px;background:#FBF8F1;color:#16140F;padding:0 24px 6px;font-size:32px;font-weight:700;outline:none}
 .lb{width:100%;font-size:20px;text-align:center}
 .cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));grid-gap:12px;width:100%}
@@ -45,7 +45,6 @@ button:focus-visible,input:focus-visible{outline:5px solid #FFD15C;outline-offse
 .err{color:#16140F;background:#FFD15C;border-radius:16px;font-weight:700;font-size:20px;padding:8px 16px 10px;text-align:center;width:100%}.err:empty{display:none}
 .stick{position:-webkit-sticky;position:sticky;bottom:0;width:100%;padding:12px 0 14px;padding-bottom:calc(14px + env(safe-area-inset-bottom));z-index:2}html:not(.sm) .stick:before{content:"";position:absolute;left:calc(-16px - env(safe-area-inset-left));right:calc(-16px - env(safe-area-inset-right));top:-10px;bottom:-30px;background:linear-gradient(transparent,#101A3A 34%);z-index:-1}
 .nmtag{border-radius:24px;padding:8px 26px 14px;font-size:44px;font-weight:700;color:#16140F;background:#FBF8F1;text-align:center;overflow-wrap:anywhere;max-width:100%;line-height:1.3}
-/* the question on top, the answers by the thumb */
 .hd{padding:12px 16px 0;flex:none}
 .qrow{display:flex;justify-content:space-between;align-items:center}
 .qn{color:#FFD15C;font-weight:700;font-size:22px}
@@ -171,14 +170,13 @@ if (CAST && !prof.p) prof.p = CAST.people[Math.floor(Math.random() * (CAST.peopl
 var simple = !CAST || !!ROOM.sm, taken = [];
 /* the home's people (own Wi-Fi only). as: an id, 'new', 'guest', '' = not said */
 var HOME = ROOM.h && ROOM.h.length != null ? ROOM.h : null, HK = 'urtv.home', as = '';
-/* the woven band and a few signs are SVG; the characters are pictures (man) */
 var NSVG = 'http://www.w3.org/2000/svg', U = 'userSpaceOnUse', uid = 0;
 function sv(tag, attrs, kids) { var e = document.createElementNS(NSVG, tag); for (var k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]); (kids || []).forEach(function (c) { if (c) e.appendChild(c); }); return e; }
-/* «saad.3» is saad in the third skin tone; `s` is a character's own skin, none for an animal and the computer */
+/* «saad.3» is saad in the third skin tone; `s` is its own skin */
 function base(id) { return String(id || '').split('.')[0]; }
 function toned(id, t) { var p = person(id); return base(id) + (t > 0 && p && p.s ? '.' + t : ''); }
-function person(id) { if (!CAST) return null; id = base(id); for (var i = 0; i < CAST.people.length; i++) if (CAST.people[i].id === id) return CAST.people[i]; return null; }
-/* a character, `w` wide, with a face (n h t s w); the same in game.html, where it is explained */
+function person(id) { return CAST && CAST.people.filter(function (p) { return p.id === base(id); })[0]; }
+/* a character: explained in game.html */
 var PICS = {}, todo = [], going = 0, eye = window.IntersectionObserver ? new IntersectionObserver(function (l) { l.forEach(function (x) { if (x.isIntersecting) { eye.unobserve(x.target); x.target.fill(); } }); }, { rootMargin: '160px' }) : null;
 function pic(name, then) {
   var p = PICS[name]; if (!p) { p = PICS[name] = { u: (CAST.at || '/p/') + name + '.webp?v=' + CAST.v, to: [], n: 0 }; todo.push(p); }

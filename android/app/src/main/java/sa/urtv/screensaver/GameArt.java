@@ -38,7 +38,7 @@ final class GameArt {
     /** `moods`: the faces that have a picture; `wide`: those where a hand is up beside the head; `base`: the skin's own colour in each picture */
     private static final class Person { String id, moods, wide; int back; final Map<Character, Integer> base = new HashMap<>(); }
     /** narrower than this (design pixels) a character is its head, from LARGE on it is the half figure */
-    static final float SMALL = 131, LARGE = 300;
+    static final float SMALL = 131, LARGE = 250;
     private static final class Weave { float size, turn; List<Step> steps; }
     /** a game's card and big scene */
     static final class Game { int colour, top, low; List<Step> card, front, sign, big; List<Object[]> people = new ArrayList<>(), faces = new ArrayList<>(); }
@@ -75,7 +75,13 @@ final class GameArt {
         if (cut == 's' && mood == GamePeople.CALM) { file = "small/" + file; part = WHOLE; }
         b = cutOut(file + ".webp", part, bw, bh); if (b == null) return null;
         if (tone > 0) { Bitmap skin = cutOut(file + ".m.webp", part, bw, bh); if (skin != null) { toned(b, skin, p.base.get(mood), d.tones[tone - 1]); skin.recycle(); } }
+        if (cut == 'h') fade(b);
         return keep(key, b);
+    }
+    /** a half figure stands free on the page: its lower end goes out softly, never in a cut line */
+    private static void fade(Bitmap b) {
+        int w = b.getWidth(), h = b.getHeight(); Paint pen = new Paint(); pen.setShader(new LinearGradient(0, h * .88f, 0, h, 0xFF000000, 0, Shader.TileMode.CLAMP));
+        pen.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_IN)); new Canvas(b).drawRect(0, h * .88f, w, h, pen);
     }
     private static final float[] WHOLE = {0, 0, 1, 1};
     /** a part of a picture file, w x h pixels, read no larger than that needs */
