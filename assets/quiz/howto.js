@@ -57,7 +57,7 @@ window.urHow = (function () {
     if (!box || !body || all) return; var used = 0, room, w, tall = 0; body.say.style.minHeight = ''; W.l.forEach(function (t) { body.say.textContent = t; tall = Math.max(tall, body.say.offsetHeight); }); body.say.style.minHeight = tall + 'px'; body.say.textContent = W.l[step];   // room for the longest line: nothing moves from step to step
     body.tv.style.width = body.tv.style.height = body.ph.style.width = body.ph.style.height = '0px';
     [].forEach.call(body.pic.children, function (c) { used += c.offsetHeight; }); [].forEach.call(body.pic.parentNode.children, function (c) { if (c !== body.pic) used += c.offsetHeight; });
-    room = Math.max(190, box.clientHeight - used - 48); w = Math.min(box.clientWidth - 60, 340);
+    room = Math.max(190, box.clientHeight - used - 54); w = Math.min(box.clientWidth - 60, 340);
     var th = Math.min(room * .36, w * .5625), ph = Math.min(room - th, 430);
     body.tv.style.height = Math.round(th) + 'px'; body.tv.style.width = Math.round(th / .5625) + 'px'; body.ph.style.height = Math.round(ph) + 'px'; body.ph.style.width = Math.round(ph * 312 / 552) + 'px';
   }

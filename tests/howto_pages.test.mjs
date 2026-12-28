@@ -27,7 +27,7 @@ const look = () => {
     const host = e.closest('.scr1'); if (!host) continue; const r = document.createRange(); r.selectNodeContents(e); const q = r.getBoundingClientRect(), h = host.getBoundingClientRect();
     if (q.width && (q.left < h.left - 2 || q.right > h.right + 2 || q.top < h.top - 4 || q.bottom > h.bottom + 4)) bad.push('out: ' + s);
   }
-  const m = /MISSING.{0,40}/.exec(document.getElementById('uh').textContent); if (m) bad.push(m[0]); if (document.documentElement.scrollWidth > w) bad.push('wide');
+  const m = /MISSING.{0,40}/.exec(document.getElementById('uh').textContent); if (m) bad.push(m[0]); if (document.documentElement.scrollWidth > w) bad.push('wide'); const u = document.getElementById('uh'); if (document.querySelector('#uh .tv') && u.scrollHeight > u.clientHeight + 1) bad.push('scrolls ' + (u.scrollHeight - u.clientHeight));
   return { bad, place: JSON.stringify([...document.querySelectorAll('#uh .tv,#uh .ph,#uh .nm2,#uh .bar,#uh .go2')].map(box)), step: [...document.querySelectorAll('#uh .dots span')].findIndex(x => x.className === 'on'), line: document.querySelector('#uh .say') && document.querySelector('#uh .say').textContent };
 };
 try {
