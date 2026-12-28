@@ -156,7 +156,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
     private static volatile boolean staysQuiet;
     /** «البيت نايم» was turned on: decided inside the service, after what is already on its way there, so an adhan that begins now is never the one that stops */
     static final String ACTION_HUSH = "sa.urtv.home.HUSH";
-    static void hush(Context c) { if (playing || buffering || waitingFocus) start(c, intent(c, ACTION_HUSH)); }
+    static void hush(Context c) { if (playing || buffering || waitingFocus || error != null && source != Prefs.SOURCE_NONE /* it waits to try the network again */) start(c, intent(c, ACTION_HUSH)); }
     private int adhanVoice = 1;
     private boolean adhanFromCache;
     /** the adhan on is a preview (a few seconds of a muezzin or of the volume), not the one for a prayer */

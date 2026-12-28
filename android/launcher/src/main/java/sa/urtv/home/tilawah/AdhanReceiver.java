@@ -49,7 +49,7 @@ public class AdhanReceiver extends BroadcastReceiver {
             boolean silent = voice == PrayerSound.SILENT
                     || QuietHours.silencesAdhan(prefs.quietOn(), prefs.quietHoursNow(context), prefs.quietAdhan(), prayer);   // 4.4 «ساعات الهدوء»
             boolean heard = prefs.adhanOn() && !silent && AdhanPlan.mayPlay(prefs.adhanSaverOnly(), front);   // it would sound now
-            int asleep = sa.urtv.home.AsleepNow.adhan(context, due);   // 4.4 «البيت نايم»: as always, unless the family chose another way for these hours
+            int asleep = sa.urtv.home.AsleepNow.adhan(context, due, prayer == PrayerTimes.FAJR, prefs.screenOn(prayer));   // 4.4 «البيت نايم»: as always, unless the family chose another way for these hours
             if (asleep == sa.urtv.home.AsleepNow.CARD) silent = true;
             boolean play = prefs.adhanOn() && AdhanPlan.mayPlay(prefs.adhanSaverOnly(), front) && !silent;
             boolean notice = (prefs.adhanNotice() || asleep == sa.urtv.home.AsleepNow.CARD && heard) && prefs.screenOn(prayer);   // 4.4 beta 4: a prayer set to no screen has no notice either

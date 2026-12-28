@@ -124,8 +124,8 @@ public class AsleepActivity extends MiniPage {
     }
 
     private void choose(long length, boolean toFajr) {
-        if (length <= 0) return;   // Fajr came while the page stood open
-        Asleep.set(this, length);
+        if (length <= 0) { recreate(); return; }   // Fajr is too near now, the page stood open: the same page without that box
+        Asleep.set(this, length, toFajr);
         if (heard && !Asleep.asked(this) && mayAsk()) question(toFajr); else done(toFajr);
     }
 
@@ -149,7 +149,7 @@ public class AsleepActivity extends MiniPage {
     }
 
     private void wake() {
-        Asleep.set(this, 0);
+        Asleep.set(this, 0, false);
         Say.make(this, S.t("صحي البيت، ورجعت شاشتك مثل ما كانت"), android.widget.Toast.LENGTH_LONG).show();
         finish();
     }

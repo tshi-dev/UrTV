@@ -38,6 +38,9 @@ final class Asleep {
 
     static boolean on(Context c) { return left(c) > 0; }
 
+    /** it was asked for until Fajr */
+    static synchronized boolean toFajr(Context c) { return left(c) > 0 && kept != null && kept.fajr; }
+
     /** …for the veil: a light start (LightStart) draws nothing of ours over the home */
     static long dark(Context c) { return LightStart.on() ? 0 : left(c); }
 
@@ -45,9 +48,9 @@ final class Asleep {
     static long until(Context c) { return System.currentTimeMillis() + left(c); }
 
     /** on for this long, or off (0). What we were playing by ourselves stops; what somebody starts after this is theirs */
-    static void set(Context c, long length) {
+    static void set(Context c, long length, boolean toFajr) {
         synchronized (Asleep.class) {
-            kept = length <= 0 ? null : AsleepRule.start(System.currentTimeMillis(), SystemClock.elapsedRealtime(), boot(c), length);
+            kept = length <= 0 ? null : AsleepRule.start(System.currentTimeMillis(), SystemClock.elapsedRealtime(), boot(c), length, toFajr);
             read = true;
             SharedPreferences.Editor e = prefs(c).edit();
             if (kept == null) e.remove(LINE); else e.putString(LINE, AsleepRule.line(kept));

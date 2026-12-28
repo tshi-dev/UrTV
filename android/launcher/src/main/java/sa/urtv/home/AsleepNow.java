@@ -13,9 +13,9 @@ public final class AsleepNow {
 
     public static long untilUp(Context c) { try { return Asleep.untilUp(c); } catch (RuntimeException e) { return 0; } }
 
-    /** what the adhan due at {@code due} does now: as it is, unless the family chose another way for these hours */
-    public static int adhan(Context c, long due) {
-        try { return AsleepRule.adhan(Asleep.adhanMode(c), Asleep.left(c), System.currentTimeMillis(), due); } catch (RuntimeException e) { return ASIS; }
+    /** what the adhan due at {@code due} does now: as it is, unless the family chose another way for these hours. {@code dawn}: it is Fajr; {@code shows}: it has a card on this TV */
+    public static int adhan(Context c, long due, boolean dawn, boolean shows) {
+        try { return AsleepRule.adhan(Asleep.adhanMode(c), Asleep.left(c), System.currentTimeMillis(), due, Asleep.toFajr(c), dawn, shows); } catch (RuntimeException e) { return ASIS; }
     }
 
     public static int softStep(int ownStep, int tv, int max) { return AsleepRule.softStep(ownStep, tv, max); }
