@@ -91,6 +91,10 @@ check("7: the words have their English", all(tsv.get(w) for w in ("مو في ق�
 hv = src("GameHowToView.java")
 check("8: a step's text keeps its last line whole (font padding on, 12 px under it, no clip), so the next number box never covers it", "s.setIncludeFontPadding(true); s.setPadding(0, 0, 0, px(12));" in hv and "step.setClipChildren(false)" in hv)
 
+check("R-1330: the panel takes its listeners out of the window when it goes", hv.count("getViewTreeObserver().add") == 2 and hv.count("getViewTreeObserver().remove") == 2 and "body.getViewTreeObserver()" not in hv)
+check("R-1331: a round that goes from the phones' room to the remote counts its questions anew", "if (remoteOn(chips)) offers(chips);" in src("AskActivity.java").split("private void start() {")[1].split("kind = ")[0])
+check("R-1332: the pairs shown at the end keep the letters people answered with", "was[sh[k]] = k;" in src("EngineGameActivity.java") and "choice(tab(reveal ? was[k] : k), digits(b)" in src("EngineGameActivity.java"))
+
 # 9: the room page
 lob = base[base.index("protected final void drawPhoneLobby"):]
 check("9: the lobby says it in two short lines on the code's own card («صوّروا الكود», «أو اكتب العنوان في المتصفح»: the approved drawing) with the ADDRESS under them, never wider than the card (shrunk to fit), Latin digits, the code inside it: no separate code box",

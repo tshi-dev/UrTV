@@ -135,6 +135,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
 
     private void start() {
         if (!ready()) { toast(S.t("قريبًا")); go(Screen.SETUP); return; }
+        if (remoteOn(chips)) offers(chips);   // from the phones' room to the remote: more questions are needed, and a level with too few gives way as on the setup page
         kind = chips.picked("kind"); level = !levels() ? ANY : chips.picked("level");
         keep(); game = null; turns = null; more = null; ids.clear(); team = false; before = extras = 0; drawn = null; askMs = times()[chips.picked("time")] * 1000L;
         if (remoteOn(chips)) {
