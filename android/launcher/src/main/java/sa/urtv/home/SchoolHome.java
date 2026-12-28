@@ -82,7 +82,12 @@ final class SchoolHome {
     }
 
     /** look now, not at the next minute: something was changed, or the home is itself again */
-    void again() { if (cfg != null) tick(cfg, at); }
+    void again() {
+        if (cfg == null) return;
+        Calendar c = (Calendar) at.clone();   // the city's clock now, not at the last minute it was looked at: the home may have been away since
+        c.setTimeInMillis(System.currentTimeMillis());
+        tick(cfg, c);
+    }
 
     private SchoolScreen.Words words(SchoolRule.Plan p) {
         SchoolScreen.Words w = words(p, day, Greeting.air(a, cfg));
@@ -170,7 +175,11 @@ final class SchoolHome {
         if (!SchoolRule.asks(p, tomorrow, School.asked(a)) || ask != null && ask.isShowing() || host.kids() || !a.hasWindowFocus()) return;
         School.keep(a, "asked", tomorrow[0]);
         ask = new Ask(a, R.drawable.ic_school, S.t("في رمضان تطلعون في وقت ثاني؟"), S.t("الحين تطلعون للمدرسة الساعة %s", ClockText.time(p.first / 60, p.first % 60, cfg.clock24(), Digits.latin())))
-                .answer(S.t("إيه، وقت ثاني"), () -> { a.startActivity(new Intent(a, SchoolActivity.class).putExtra(SchoolActivity.RAMADAN, true)); return true; })
+                .answer(S.t("إيه، وقت ثاني"), () -> {   // a page of our settings: behind the family's lock when they locked them
+                    Parental.guard(a, Parental.adhanFirst(a), S.t("صباح المدرسة"), ParentalPolicy.targets(ParentalPolicy.OUR_SETTINGS, null),
+                            () -> a.startActivity(new Intent(a, SchoolActivity.class).putExtra(SchoolActivity.RAMADAN, true)), () -> { });
+                    return true;
+                })
                 .answer(S.t("نفس الوقت"), null).safe().show();
     }
 

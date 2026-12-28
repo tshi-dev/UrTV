@@ -227,11 +227,11 @@ await seen('another build\'s code is never run', '06:18', ON, (r, o) => r === nu
   await o.tick(1000);
   const z = await o.p.evaluate(() => { const n = c => +getComputedStyle(document.querySelector(c)).zIndex; return [n('.scm'), n('.adbar'), n('.rm'), n('.dimmer')]; });
   check('the adhan\'s bar is over it, a card over both, the night\'s dimmer over all', z[0] < z[1] && z[1] < z[2] && z[2] < z[3], z.join());
-  await o.p.evaluate(() => { REM_NOW = { id: 1, text: 'x' }; MORNING.heard(); });
+  await o.p.evaluate(() => { REM_NOW = { id: 1, text: 'x' }; remNative('reminderShown', true); });
   await o.said();
-  check('a card that is up has the keys, not the page under it', await o.key('up') === true && (await o.said()).indexOf('press') < 0 && (await o.read()).on === 'on');
-  await o.p.evaluate(() => { REM_NOW = null; MORNING.heard(); });
-  check('after it they are this page\'s again', (await o.said()).endsWith('shown true') && await o.key('up') === true && /scm-no/.test((await o.read()).on));
+  const shut = await o.key('up'), heard = await o.said();   // any key puts the card away: the card's own end, nothing called by hand
+  check('a card that is up has the keys, not the page under it', shut === true && heard.indexOf('press') < 0 && (await o.read()).on === 'on' && await o.p.evaluate(() => REM_NOW === null));
+  check('R-1337: the moment it is gone the keys are this page\'s again, not a minute later', heard.endsWith('shown false,shown true') && await o.key('up') === true && /scm-no/.test((await o.read()).on), heard);
   await o.ctx.close();
 }
 {   // the clock is put back an hour while it is up (a TV that got the time from the network)
