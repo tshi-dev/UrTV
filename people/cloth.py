@@ -55,7 +55,7 @@ def edge(X,idx,A_,B_,f,TH,sg=3.2):
         r=np.array([idx[i,n-c-i] for i in range(n-c+1)]); Z=X[r]; M=(Z+Z[::-1]*[-1,1,1])/2; S=G(M); S=S+G(M-S); w=np.exp(-(B_[r]/.9)**2)*(1-step(2.1,3.2,np.abs(A_[r]))); Y[r]=Z+(S-Z)*w[:,None]
     for _ in range(4): d,g=f(Y,True); Y=Y+g*np.maximum(TH-d,0)[:,None]
     return Y
-def hang(f,ring,side=13.,n=104,front=1.66,thick=.115,pleats=17,depth=.24,steps=300,bend=.03,shear=.25,iters=22,grav=5.5,fric=.5,seed=1,ends=(None,None),soft=.2,puff=.34,visor=.34,folds=.085):
+def hang(f,ring,side=13.,n=104,front=1.66,thick=.115,pleats=17,depth=.24,steps=300,bend=.03,shear=.25,iters=22,grav=5.5,fric=.5,seed=1,ends=(None,None),soft=.11,puff=.34,visor=.34,folds=.125):
     """lays the folded square along those ways, gathers what is too much into pleats, then lets it fall and rest"""
     rng=np.random.default_rng(seed); q=2**-.5; hr,cz,top=ring; X0,UV,Fc,idx=sheet(side,n,front,top+.12,0,rng,cz); C=links(idx,X0,bend,shear); A_=(UV[:,0]-UV[:,1])*q; B_=side*q-(UV[:,0]+UV[:,1])*q; r=np.hypot(A_,front-B_); ph=np.arctan2(A_,front-B_)
     a,ds,R=fall(f,ring,thick,puff,visor); na=len(a); u=(ph%(2*math.pi))/(2*math.pi)*na; i=u.astype(int)%na; t=(u-u.astype(int))[:,None]; s=np.clip(r/ds,0,R.shape[1]-1.01); j=s.astype(int); w=(s-j)[:,None]; at=lambda ii:R[ii,j]*(1-w)+R[ii,j+1]*w; X=at(i)*(1-t)+at((i+1)%na)*t
@@ -87,7 +87,7 @@ def settle(X,f,C,thick,w):
     return X
 def crease(X,UV,side,f,front_len=1.0,amp=.085,wide=.17):
     """the ironed fold that runs back from the middle of the front edge (mirzam)"""
-    q=2**-.5; a=(UV[:,0]-UV[:,1])*q; b=side*q-(UV[:,0]+UV[:,1])*q; w=np.exp(-(a/wide)**2)*np.clip(1-b/front_len,0,1)**.5; d,g=f(X,True); return X+g*(amp*w)[:,None]
+    q=2**-.5; a=(UV[:,0]-UV[:,1])*q; b=side*q-(UV[:,0]+UV[:,1])*q; w=np.exp(-(a/wide)**2)*np.clip(1-b/front_len,0,1)**.5; d,g=f(X,True); return X+g*(amp*w)[:,None]+np.array([0,1.,0])*(.13*np.exp(-(np.abs(a)/.26)**1.5)*np.exp(-(b/.45)**2))[:,None]
 def shemagh_image(px=128,red="#B23A44",white="#F1E6DF",reps=1):
     """one repeat of the weave: blocks in a chequer, tied by slanting threads"""
     y,x=(np.mgrid[0:px,0:px]+.5)/px; m=np.zeros((px,px))

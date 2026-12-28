@@ -43,8 +43,8 @@ def shape(p):
                 m=measure(V)[key]; U=V.copy(); add(U,n,.1); g=(measure(sym(U))[key]-m)/.1
                 if abs(g)>1e-3: add(V,n,float(np.clip((goal[key]-m)/g,-.5,.5))); V=sym(V)
     e=(V[EYE].min(0)+V[EYE].max(0))/2; k=p.get("grow",1.); V=(V-e*[0,1,1])*k+e*[0,1,1]; V[:,1]+=EY0-e[1]; V[:,2]+=EZ0-e[2]; return V # everybody's eyes at one height
-EXPR=dict(calm={"expr/mouth-corner-puller":.10},
- smile={"expr/mouth-corner-puller":.9,"expr/mouth-parling":.62,"expr/mouth-open":.05,"expr/eye-@-slit":.18,"expr/eyebrows-@-up":.10,"expr/eyebrows-@-inner-up":.25},
+EXPR=dict(calm={"expr/mouth-corner-puller":.18},
+ smile={"expr/mouth-corner-puller":.9,"expr/mouth-parling":.62,"expr/mouth-open":.05,"expr/eye-@-slit":.08,"expr/eyebrows-@-up":.10,"expr/eyebrows-@-inner-up":.25},
  laugh={"expr/mouth-corner-puller":.95,"expr/mouth-open":.31,"expr/mouth-parling":.42,"expr/eye-@-slit":.3,"expr/eyebrows-@-up":.2,"expr/eyebrows-@-inner-up":.35},
  win={"expr/mouth-corner-puller":.75,"expr/mouth-open":.25,"expr/mouth-parling":.3,"expr/eyebrows-@-up":.45,"expr/eyebrows-@-inner-up":.55,"expr/eye-@-opened-up":.5},
  lose={"expr/mouth-depression":.55,"expr/eyebrows-@-inner-up":1.25,"expr/eye-@-closure":.22,"expr/mouth-compression":.2})

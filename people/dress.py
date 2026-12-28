@@ -17,7 +17,7 @@ class Ring:
     def h(s,P): return P[:,1]-(s.y0+s.t*(P[:,2]-s.cz))
 def taqiyah(P,Q,N,r,off=.03):
     low=r.h(P)+.33+.10*np.clip(-(P[:,2]-r.cz),0,2); W,f,u,o=cut(P+N*off,Q,low,1,1); W[o,1]-=low[o]; m=-np.ones(len(P),int); m[u]=np.arange(len(u)); return W[u],m[f]
-def agal(f,r,c=.068,seg=220,base=.072,col="#0E0D0D"):
+def agal(f,r,c=.066,seg=220,base=.058,col="#0E0D0D"):
     """two round cords one on the other, lying on the cloth over the cap"""
     m=mat("agal",col,.62,sheen=.12,spec=.3); a=np.linspace(0,2*math.pi,seg,endpoint=False); O=[]
     for k,hh in enumerate((-.90*c,.90*c)):
