@@ -467,7 +467,7 @@ public class PhoneActivity extends Activity implements PrivateScreen {
         sp.topMargin = below == col ? dp(18) : dp(4);
         below.addView(stop, sp);
         if (focus == null) focus = stop;
-        col.addView(text(S.t("الجلسة تنتهي بعد %s دقيقة بدون استخدام، أو %s ساعات بالكثير، وما ينحفظ شي بعد إعادة التشغيل.", Digits.of("30"), Digits.of("4")), 12, "Regular", DIM, Dir.start()), right(dp(6)));
+        if (!show) col.addView(text(S.t("الجلسة تنتهي بعد %s دقيقة بدون استخدام، أو %s ساعات بالكثير، وما ينحفظ شي بعد إعادة التشغيل.", Digits.of("30"), Digits.of("4")), 12, "Regular", DIM, Dir.start()), right(dp(6)));
         return focus;
     }
 

@@ -59,12 +59,12 @@ public class GuestsActivity extends MiniPage {
         scroll.addView(col, new FrameLayout.LayoutParams(-1, -2));
         root.addView(scroll, at(ROWS_W + 48, -1, Dir.start(), EDGE - 24, top));
 
-        main = new Row(36, rowH + 34);
+        main = new Row(36, rowH + 22);
         main.setOnClickListener(v -> flip());
-        col.addView(main, row(rowH + 34, 24));
+        col.addView(main, row(rowH + 22, 14));
         TextView net = plate(text(S.t("واي فاي الضيوف"), 26, medium, look.sub));
         LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(-2, -2);
-        np.bottomMargin = px(12);
+        np.bottomMargin = px(8);
         col.addView(net, np);
         name = value(S.t("اسم الشبكة"), () -> typedName.isEmpty() ? S.t("اكتبه") : typedName, () -> pin(this::askName));
         col.addView(name, row(rowH, GAP));
