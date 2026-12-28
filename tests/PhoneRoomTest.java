@@ -21,7 +21,8 @@ public final class PhoneRoomTest {
     static void serve(String pagePath, String peoplePath) throws Exception {
         final byte[] page = Files.readAllBytes(Paths.get(pagePath)), people = peoplePath == null ? null : Files.readAllBytes(Paths.get(peoplePath));
         final GamePhoneRoom r = new GamePhoneRoom("4321", System::currentTimeMillis, new Random(3));
-        QuizServer s = new QuizServer(r, new QuizServer.Assets() { public byte[] page() { return GamePeople.page(page, people, r.simple(), QuizRoom.both("دومينو", "Dominoes")); } public byte[] font(String n) { return null; } }, true);
+        QuizServer s = new QuizServer(r, new QuizServer.Assets() { public byte[] page() { return GamePeople.page(page, people, r.simple(), QuizRoom.both("دومينو", "Dominoes")); } public byte[] font(String n) { return null; }
+            public byte[] picture(String n) { try { return peoplePath == null ? null : Files.readAllBytes(Paths.get(peoplePath).resolveSibling("people").resolve(n)); } catch (IOException e) { return null; } } }, true);
         System.setOut(new PrintStream(new FileOutputStream(FileDescriptor.out), true, "UTF-8"));
         System.out.println("PORT " + s.start(InetAddress.getLoopbackAddress())); System.out.flush();
         BufferedReader in = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));

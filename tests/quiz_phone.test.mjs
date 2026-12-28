@@ -3,6 +3,7 @@
 //
 //   NODE_PATH=$(npm root -g) node tests/quiz_phone.test.mjs        (or from a checkout that has node_modules)
 import { chromium } from 'playwright';
+import { person, drawn } from './people_files.mjs';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -26,7 +27,7 @@ const AD = s => String(s).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 
 // ---------- the fake server ----------
 function makeServer() {
-  const s = { calls: [], hosts: new Set(), ver: 0, fail: false, joinReply: { ok: true, t: 'TOK1', n: 'Reem', k: 3 }, answerReply: { ok: true }, state: null };
+  const s = { calls: [], men: [], hosts: new Set(), ver: 0, fail: false, joinReply: { ok: true, t: 'TOK1', n: 'Reem', k: 3 }, answerReply: { ok: true }, state: null };
   s.set = (ph, extra = {}) => { s.t0 = Date.now(); s.state = { ok: true, v: ++s.ver, ph, me: { n: 'Reem', k: 3, s: 0, r: 0, of: 6, left: false }, pl: 6, ...extra }; };
   s.live = () => {   // like the TV: the milliseconds left go down with the time
     const x = s.state;
@@ -60,6 +61,7 @@ async function open({ lang = 'ar', theme = 'light', width = 360, height = 740, r
       if (u.pathname === '/api/leave') return json({ ok: true });
       if (u.pathname === '/api/state') return server.fail ? r.abort('failed') : json(server.live() || { ok: false, e: 'token' });
     }
+    if (u.pathname.startsWith('/p/')) { const man = person(u.pathname); server.men.push(u.pathname.slice(3)); return man ? r.fulfill({ contentType: 'image/webp', body: man }) : r.fulfill({ status: 404, body: '' }); }
     if (/^\/\d{4}\/?$/.test(u.pathname)) return r.fulfill({ contentType: 'text/html; charset=utf-8', body: page });
     return r.fulfill({ status: 404, body: '' });
   });
@@ -446,6 +448,11 @@ for (const lang of ['ar', 'en']) await run('characters ' + lang, async () => {
   check(tag + 'all of them, each a big target, and no colour squares', await p.evaluate(n => { const c = [...document.querySelectorAll('.pc')]; return c.length === n && !document.querySelector('.swb') && c.every(b => { const r = b.getBoundingClientRect(); return r.width >= 80 && r.height >= 100; }); }, n));
   let a = await audit(p); check(tag + 'join audit', !a.length, a.join('; '));
   check(tag + 'the join button is under the thumb', await p.evaluate(() => { const r = document.querySelector('#go').getBoundingClientRect(); return r.bottom <= innerHeight && r.top > innerHeight * 0.7; }));
+  check(tag + 'the characters on the screen have their pictures', await p.waitForFunction(drawn, null, { timeout: 8000 }).then(() => true, () => false));
+  await p.waitForTimeout(300); const first = server.men.slice();
+  check(tag + 'only the pictures that are seen are asked for, the small ones, each once', first.length < n / 2 + 6 && first.filter(f => !f.startsWith('small/')).length <= 2 && new Set(first).size === first.length, first.join(' '));
+  await p.evaluate(() => scrollTo(0, 1e5)); const rest = await p.waitForFunction(() => [...document.querySelectorAll('.pc .man')].slice(-3).every(e => e.dataset.on), null, { timeout: 25000 }).then(() => true, () => false);
+  check(tag + 'the rest come as the page is moved', rest && server.men.length > first.length, await p.evaluate(() => scrollY + ' ' + document.documentElement.scrollHeight + ' ' + [...document.querySelectorAll('.pc .man')].filter(e => !e.dataset.on).map(e => e.dataset.p).join()) + ' ' + first.length + ' ' + server.men.length); await p.evaluate(() => scrollTo(0, 0));
   const ids = await p.evaluate(() => { const i = [...document.querySelectorAll('svg [id]')].map(e => e.id); return i.length - new Set(i).size; });
   check(tag + 'no drawing id twice', ids === 0, String(ids));
   await p.fill('#nm', 'Reem');

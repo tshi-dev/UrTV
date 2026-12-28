@@ -3,6 +3,7 @@
 // Each letter is measured from pictures: the box with its letter and without it. At most 1 px or 3 % of the box off; the same measure without the page's move must find letters
 // further off, so this file cannot pass by looking at nothing.
 //   node tests/letters.test.mjs        LETTER_FONTS=<a folder with the Thmanyah woff2 files> measures with the real font; SHOTS=<folder> keeps the pictures
+import { person } from './people_files.mjs';
 import { chromium } from 'playwright';
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -107,6 +108,7 @@ async function phone(html, state, dpr) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: dpr, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
   await ctx.route(/.*/, r => { const u = new URL(r.request().url()), J = o => r.fulfill({ contentType: 'application/json', body: JSON.stringify(o) });
     if (u.pathname.startsWith('/f/')) { const f = fontOf(u.href); return f ? r.fulfill(f) : r.fulfill({ status: 404, body: '' }); }
+    const man = person(u.pathname); if (man) return r.fulfill({ contentType: 'image/webp', body: man });
     if (u.pathname === '/api/join') return J({ ok: true, t: 'TOK1', n: 'Reem', k: 3 });
     if (u.pathname === '/api/state') return J(state());
     if (u.pathname.startsWith('/api/')) return J({ ok: true });
