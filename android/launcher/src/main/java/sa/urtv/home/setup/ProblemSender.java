@@ -12,7 +12,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 final class ProblemSender {
     private ProblemSender() { }
 
-    static final String URL = "https://c.zadhm.com/r";
+    static final String URL = "https://c.urtv.tv/r";
     private static final AtomicBoolean BUSY = new AtomicBoolean();
 
     static String tv() {

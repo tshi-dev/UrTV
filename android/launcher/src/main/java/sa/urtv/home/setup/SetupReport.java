@@ -17,7 +17,8 @@ import java.util.regex.Pattern;
  * How the setup went, in exactly the form optimize/share.py writes it for the owner to send if they want to: only share.py's allowlist of lines
  * (the TV, the steps and their times, memory before and after, the checks), and nothing personal (no city, team, apps of theirs, names, addresses or
  * serials: none of these is ever read here). Saved as files/setup/report.md. shareUrl() is the link share.py puts in its QR code: docs/share/ (GitHub
- * Pages) with the report after the #, so the done screen can show it and the person sends it from the phone if they want. Plain Java.
+ * Pages) with the report after the #, so the done screen can show it and the person sends it from the phone if they want (that page sends it to our own
+ * service, https://c.urtv.tv/s; nothing goes from here). Plain Java.
  */
 final class SetupReport {
     static final String FILE = "report.md", STEPS = "steps.log";
