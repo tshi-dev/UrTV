@@ -70,7 +70,7 @@ public class NowPlayingProvider extends ContentProvider {
             a.addRow(new Object[]{sa.urtv.home.GuestsNow.on(getContext()) ? 1 : 0});
             return a;
         }
-        if (uri != null && "start_app".equals(uri.getLastPathSegment())) {   // 4.5 «يفتح على طول» (read only): the settings' row says what is chosen
+        if (uri != null && "start_app".equals(uri.getLastPathSegment())) {   // 4.4 «يفتح على طول» (read only): the settings' row says what is chosen
             String[] now = sa.urtv.home.StartApp.now(getContext());
             MatrixCursor a = new MatrixCursor(new String[]{"name"});
             a.addRow(new Object[]{now[0].isEmpty() ? "-" : now[1]});
@@ -177,7 +177,7 @@ public class NowPlayingProvider extends ContentProvider {
             b.putString("result", sa.urtv.home.LiteAutoStore.rowLine(getContext()));
             return b;
         }
-        // 4.5 «يفتح على طول» in the screensaver's settings (same key only): one of the favourites or "" for none sets it, null only asks; the answer is what may be chosen and what is
+        // 4.4 «يفتح على طول» in the screensaver's settings (same key only): one of the favourites or "" for none sets it, null only asks; the answer is what may be chosen and what is
         if ("start_app".equals(method) && getContext() != null
                 && getContext().checkCallingPermission("sa.urtv.home.READ_NOW_PLAYING") == PackageManager.PERMISSION_GRANTED) {
             if (arg != null) sa.urtv.home.StartApp.set(getContext(), arg);

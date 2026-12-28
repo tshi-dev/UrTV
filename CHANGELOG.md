@@ -349,6 +349,7 @@ Newest first. `next` is where changes land first; a release is what was tested t
 - **أرقام البيت:** اختاروا مين يلعب، وتشوفون من يجاوب أكثر وفي أي نوع. مطفأ لين تشغّلونه، والأرقام تبقى في تلفزيونكم. (Your home's numbers: who answers best and in what. Off until you turn it on; the numbers stay on your TV.)
 - **جوالات من برا البيت:** قريبكم البعيد يدخل اللعبة برابط من جواله. (Phones outside the house join a game by a link.)
 - **ادعم UrTV:** صفحة في الإعدادات لمن يحب يدعم، وكل شي في UrTV مجاني مثل ما هو. (Support UrTV: a page in Settings for whoever wishes; everything stays free.)
+- **يفتح على طول:** إذا بدأ التلفزيون من شاشتنا يفتح لك اللي تختاره من المفضلة، الرسيفر أو أي تطبيق، بعد خمس ثواني، وأي زر يخلّيك على شاشتك. اضغط مطوّلاً على مربعه واختر افتحه أول ما يشتغل التلفزيون. مطفأ لين تختار. ومعها علامة النت صارت تعرف إذا الراوتر شغّال والنت مقطوع. (Opens by itself: when the TV starts on our home it opens the receiver or the app you chose from your favourites after five seconds, and any button keeps you on your home. Hold OK on its box to choose it; off until you do. The internet sign now also knows a router that is on with its line cut.)
 
 ## 4.3.8
 

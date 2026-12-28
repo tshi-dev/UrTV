@@ -37,7 +37,7 @@ final class AdhanBar {
         return HandsPlan.words(h, mi, next, Digits.latin());
     }
 
-    /** 4.5 «يفتح على طول»: the adhan or a dua plays, the adhan is a minute away, or it is not the iqama yet; whether the bar is shown or not. No prayer part in the home: only what plays */
+    /** 4.4 «يفتح على طول»: the adhan or a dua plays, the adhan is a minute away, or it is not the iqama yet; whether the bar is shown or not. No prayer part in the home: only what plays */
     static boolean prayer(Context c, ConfigSnapshot snap) {
         if (NowPlaying.adhanLive() || NowPlaying.duaName() != null) return true;
         if (snap == null || snap.partOff("prayer")) return false;

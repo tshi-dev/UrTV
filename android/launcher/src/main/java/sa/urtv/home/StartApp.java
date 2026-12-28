@@ -20,7 +20,7 @@ import sa.urtv.home.setup.HomeDoor;
 import sa.urtv.home.setup.HomeState;
 
 /**
- * 4.5 «يفتح على طول», the Android side of StartRule: the one app or source the person chose (nothing until they do, and then nothing here runs), the TV's sleep and wake as MuteKeep
+ * 4.4 «يفتح على طول», the Android side of StartRule: the one app or source the person chose (nothing until they do, and then nothing here runs), the TV's sleep and wake as MuteKeep
  * hears them, and how the chosen one stands now. The choice is this TV's own: it is in no backup, so another TV never opens something by itself. StartHome is the box on the home.
  */
 public final class StartApp {
@@ -60,6 +60,23 @@ public final class StartApp {
 
     private static long now() { return SystemClock.elapsedRealtime(); }
     static StartRule.Wake wake() { return wake; }
+
+    /**
+     * It opens now. After a start of the TV nobody presses a button on our home then, and a start without one counts as short until ten minutes are over (ShortStarts), which our process
+     * may not see on a TV with little memory: three evenings of a TV that is switched off at the wall, and the page of the dead remote would come. So it is started once more then
+     */
+    static void opens(Context c) {
+        if (wake == null || !wake.boot) return;
+        try {
+            ((android.app.AlarmManager) c.getSystemService(Context.ALARM_SERVICE)).set(android.app.AlarmManager.ELAPSED_REALTIME, HomeState.CUTS_MS + 1_000,
+                android.app.PendingIntent.getBroadcast(c, 0, new Intent(c, Later.class), android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE));
+        } catch (RuntimeException ignored) { }
+    }
+
+    /** ten minutes after a start that opened something by itself: the process it wakes looks at the time itself (HomeApp, HomeState.startIsFineLater) */
+    public static final class Later extends android.content.BroadcastReceiver {
+        @Override public void onReceive(Context c, Intent i) { }
+    }
     static void brought() { broughtAt = now(); }
 
     /** the process started (never a bare start: MuteKeep.start). With the TV, or again in a TV that is on, or that sleeps: the disk says which */
@@ -71,11 +88,12 @@ public final class StartApp {
             final boolean known = boot >= 0 ? p.getLong(BOOT, -1) == boot : p.contains(UP) && at >= p.getLong(UP, 0);   // an Android 6 TV does not count its starts
             final boolean sleeps = known && p.contains(OFF) && !NetGateAndroid.displayOn(app), was = p.getBoolean(HERE, false);
             final long since = p.getLong(OFF, -1);
+            final boolean cuts = !known && HomeState.cutsLeft(app) > 0;
             p.edit().putLong(BOOT, boot).putLong(UP, at).apply();
             MAIN.post(() -> {
                 if (wake != null || asleep) return;   // it was heard meanwhile
                 if (sleeps) { asleep = true; off = since; here = was; }
-                else begin(StartRule.started(known, at));
+                else begin(StartRule.started(known, cuts, at));
             });
         }, "start-app").start();
     }
@@ -170,6 +188,7 @@ public final class StartApp {
         Map<String, String> apps = Dock.launchable(c), given = InputLabels.given(c);
         List<TvInputInfo> inputs = InputLabels.reported(c);
         List<String> row = new ArrayList<>(Dock.saved(c));
+        row.remove(GamesTile.PKG);   // a page of ours, not an app or a source
         String now = chosen(c);
         if (now != null && !row.contains(now)) row.add(now);   // it was taken out of the favourites since
         for (String e : row) {

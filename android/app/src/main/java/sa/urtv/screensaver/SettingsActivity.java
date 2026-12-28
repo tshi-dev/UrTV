@@ -1115,7 +1115,7 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() { prefs.setHomeRows(!prefs.homeRows()); render(); } });
         row("أسماء المصادر", "غيّر اسم كل مصدر، مثل PS5", R.drawable.ic_settings,
             new Runnable() { public void run() { openInputNames(); } });
-        // 4.5 «يفتح على طول»: one of the favourites opens by itself when the TV starts on our home; a TV that starts on its last source or its maker's home is not ours to change, and the row says so
+        // 4.4 «يفتح على طول»: one of the favourites opens by itself when the TV starts on our home; a TV that starts on its last source or its maker's home is not ours to change, and the row says so
         row("أول ما يشتغل التلفزيون", startAppLabel(), R.drawable.ic_play, new Runnable() { public void run() { pickStartApp(); } });
         row("تعديل المفضلة", "تحريك التطبيقات على الشاشة الرئيسية وحذفها", R.drawable.ic_star,
             new Runnable() { public void run() { openDockEdit(); } });

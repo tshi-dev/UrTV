@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""4.5 «يفتح على طول»: what the person chose opens by itself when the TV starts or wakes on our home, after a box any button stops. StartRule runs for real
+"""4.4 «يفتح على طول»: what the person chose opens by itself when the TV starts or wakes on our home, after a box any button stops. StartRule runs for real
 (tests/StartRuleRun.java), then the home's side of it in the source.
 Run: python3 tests/start_rule_test.py"""
 import shutil, subprocess, sys, tempfile
@@ -43,7 +43,7 @@ busy = body(main, "@Override public boolean busy()").split("}", 1)[0]
 check("it waits for a page over the home, an iftar whose time is there, a question, an arranging, a card, a goal and the home's own first picture",
       all(w in busy for w in ("!appsShown", "page()", "iftar.due()", "!hasWindowFocus()", "edit != null", "appsEdit != null", "snapOverlay != null", "reminder.showing()", "KickoffOverlay.showing()")), busy)
 check("the prayer is the bar's own rule, from a minute before the adhan to the iqama", "AdhanBarText.text(" in body(read(H + "AdhanBar.java"), "static boolean prayer(") and "false, 1, " in body(read(H + "AdhanBar.java"), "static boolean prayer("))
-opens = main.split("private StartHome.Host startHost(", 1)[1].split("\n    }\n", 1)[0].split("public void open(", 1)[1].split("@Override", 1)[0]
+opens = main.split("private StartHome.Host startHost(", 1)[1].split("\n    }\n", 1)[0].split("public boolean open(", 1)[1].split("@Override", 1)[0]
 check("it opens as OK on its box does: the family's lock asks", "guarded(ParentalPolicy.TILE, entry, name, () -> openPackage(entry))" in opens and "openFavouriteInput(in)" in opens and "startActivity" not in box + app, opens)
 keys = body(main, "private boolean dispatchKey(KeyEvent e)")
 check("any button is the box's, after the adhan's and before every other", keys.index("adhanTakes(e)") < keys.index("start.key(e)") < keys.index("reminder.key(e)") < keys.index("VoiceKeys.is("))
@@ -51,7 +51,7 @@ check("so is a click and a touch", main.count("start != null && start.touch(e) |
 check("Home with the box up only takes it away", "start.home() && sa.urtv.home.setup.HomeDoor.homePress(intent)) return;" in body(main, "protected void onNewIntent("))
 check("a light start makes no box at all", "if (!LightStart.on()) start = new StartHome(" in main)
 check("one choice: another one takes its place", body(app, "static void choose(").count("putString(APP, entry)") == 1 and "e.clear()" in body(app, "static void choose("))
-check("it is offered on a box of the favourites, never in kids mode nor with guests there", "if (!kids && guests == null && (inDock || pkg.equals(StartApp.chosen(this)))) startChoice(" in main)
+check("it is offered on a box of the favourites, never in kids mode nor with guests there", "if (!kids && !games && guests == null && (inDock || pkg.equals(StartApp.chosen(this)))) startChoice(" in main)
 check("a source is off only in its device's own word", "stateOf(tim, d.getId()) == TvInputManager.INPUT_STATE_CONNECTED_STANDBY" in body(read(H + "InputLabels.java"), "static boolean asleep(") and "InputLabels.asleep(" in app)
 check("what is read is read on a thread", 'new Thread(() -> {\n            final StartApp.Thing got = StartApp.look(app, entry);' in box and "StartApp.look(" not in main)
 check("the five seconds are the clock's, not an animation's", "w.gone(SystemClock.elapsedRealtime())" in box and "Animator" not in box)
@@ -59,6 +59,12 @@ check("the choice is this TV's alone: no backup carries it", "start_app" not in 
 saver = "android/app/src/main/java/sa/urtv/screensaver/"
 check("the settings say what is chosen and where it cannot work, and turn it off", "إذا بدأ التلفزيون من شاشتنا" in body(read(saver + "SettingsActivity.java"), "private String startAppLabel()") and "ما يفتح شي" in body(read(saver + "SettingsActivity.java"), "private void pickStartApp()"))
 check("only our settings may change it", "READ_NOW_PLAYING" in read(H + "tilawah/NowPlayingProvider.java").split('"start_app".equals(method)', 1)[1][:200])
+check("the dead remote's way out comes first: after a power cut with no key, and with its line in the bar, nothing opens; and a start that opened something by itself is counted as a good one after ten minutes, also when our process ended",
+      "HomeState.cutsLeft(app) > 0" in body(app, "static void started(") and "nudgeIsRemote" in never and "HomeState.CUTS_MS" in body(app, "static void opens(") and "StartApp.opens(a);" in box and '".StartApp$Later"' in read("android/launcher/src/main/AndroidManifest.xml"))
+check("the page of what is new waits for it", "!StartRule.waits(StartApp.wake())" in body(main, "private boolean whatsNewCalm("))
+check("the PIN page has no box over it", "return PinPrompt.showing();" in opens and "if (host.open(entry, name(entry))) close();" in box)
+check("«الألعاب» is a page of ours, no app and no source: it is not offered", "!games && guests == null && (inDock" in main and "row.remove(GamesTile.PKG)" in body(app, "static String[][] choices("))
+check("no outline and no clip of the views: the line is cut to the box where it is drawn", "setStroke" not in box and "ClipToOutline" not in box and "Path.Op.INTERSECT" in box)
 check("nothing of it in the add-on", "StartApp" not in "".join(p.read_text(encoding="utf-8") for p in (ROOT / "android/extras/src/main").rglob("*.java")))
 check("tests/run.sh runs this test", "tests/start_rule_test.py" in read("tests/run.sh"))
 sys.exit(1 if failed else 0)

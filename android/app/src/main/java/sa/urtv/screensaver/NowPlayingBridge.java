@@ -198,7 +198,7 @@ final class NowPlayingBridge {
         } catch (Exception ignored) { return null; }
     }
 
-    /** 4.5 «يفتح على طول»: what may open when the TV starts (entries, names) and what is chosen; {@code set}: one of the entries, "" for none, null only to ask. null: no answer. Never on the UI thread. */
+    /** 4.4 «يفتح على طول»: what may open when the TV starts (entries, names) and what is chosen; {@code set}: one of the entries, "" for none, null only to ask. null: no answer. Never on the UI thread. */
     static android.os.Bundle startApp(Context c, String set) {
         try {
             android.os.Bundle b = c.getApplicationContext().getContentResolver().call(Uri.parse("content://sa.urtv.home.nowplaying"), "start_app", set, null);

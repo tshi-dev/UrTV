@@ -693,6 +693,8 @@
             android:theme="@style/Sheet.Translucent" />
         <!-- its alarm: a kind word, the end, the new day (ours only); the screen goes off through «إضافات تلفزيونك» when it is on (Extras.sleepNow) -->
         <receiver android:name=".SleepReceiver" android:exported="false" />
+        <!-- 4.4 «يفتح على طول»: the start of the TV that opened something by itself is counted as a good one after ten minutes (StartApp) -->
+        <receiver android:name=".StartApp$Later" android:exported="false" />
         <!-- 4.3.3: no accessibility service in the home any more (Play Protect blocked the home for them, «بيانات حساسة»). They are in the optional add-on
              «إضافات تلفزيونك» (sa.urtv.extras, ExtrasA11yService); the home asks it through its provider (Extras) and answers it here (ExtrasBridge), both
              guarded by the signature permission sa.urtv.permission.EXTRAS. -->

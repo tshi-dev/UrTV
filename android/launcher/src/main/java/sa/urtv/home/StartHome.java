@@ -3,8 +3,8 @@ package sa.urtv.home;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.Outline;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
@@ -15,13 +15,12 @@ import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.ViewOutlineProvider;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /**
- * 4.5 «يفتح على طول» on the home (the approved picture, 24 Dec 2026): the home comes as always, and one wide box at its foot says what opens, with a thin line that runs out in five
+ * 4.4 «يفتح على طول» on the home (the approved picture, 24 Dec 2026): the home comes as always, and one wide box at its foot says what opens, with a thin line that runs out in five
  * seconds. Any button takes the box away and does nothing else. StartRule decides; this looks twice a second while a wake is open, and not at all on every other day of the home.
  */
 final class StartHome {
@@ -38,8 +37,8 @@ final class StartHome {
         int place();
         /** the name on its box in the favourites; null: it is not among them */
         String name(String entry);
-        /** as OK on its box: the family's PIN asks when it is locked */
-        void open(String entry, String name);
+        /** as OK on its box: the family's PIN asks when it is locked (true: it asks now) */
+        boolean open(String entry, String name);
         /** one line of the home's own */
         void tell(String line);
         Typeface font(String family);
@@ -156,7 +155,8 @@ final class StartHome {
                 show(StartRule.RUNS, name(entry));
                 opened = true;   // the box stays until the other screen is there, so the home under it does not blink
                 handler.postDelayed(close, 1500);
-                host.open(entry, name(entry));
+                StartApp.opens(a);
+                if (host.open(entry, name(entry))) close();
                 return;
             default: show(say, name(entry));
         }
@@ -221,8 +221,8 @@ final class StartHome {
         view.setLayoutDirection(Dir.layout());
         view.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         veil(new int[] {0x0D060812, 0x33060812, 0xB3060812}, -1, 0);   // the photo and the clock stay, a little darker down
-        veil(new int[] {0x000F0C1A, 0xF20F0C1A}, ui.px(90), ui.px(350));   // and the favourites under the box are not read through it
-        veil(new int[] {0xF20F0C1A, 0xF20F0C1A}, ui.px(350), 0);
+        veil(new int[] {0x000F0C1A, 0xF20F0C1A}, ui.px(100), ui.px(390));   // and the favourites under the box are not read through it
+        veil(new int[] {0xF20F0C1A, 0xF20F0C1A}, ui.px(390), 0);
 
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -231,18 +231,10 @@ final class StartHome {
         bg.setCornerRadius(radius);
         bg.setColor(0xF01E2127);
         box.setBackground(bg);
-        GradientDrawable edge = new GradientDrawable();
-        edge.setCornerRadius(radius);
-        edge.setColor(0);
-        edge.setStroke(Math.max(1, ui.px(1)), 0x24FFFFFF);
-        box.setClipToOutline(true);
-        box.setOutlineProvider(new ViewOutlineProvider() {
-            @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), radius); }
-        });
         LinearLayout words = new LinearLayout(a);
         words.setLayoutDirection(Dir.layout());
         words.setGravity(Gravity.CENTER_VERTICAL);
-        words.setPadding(ui.px(60), ui.px(34), ui.px(60), ui.px(30));
+        words.setPadding(ui.px(60), ui.px(30), ui.px(60), ui.px(26));
         title = ui.text("", 58, ui.medium, WHITE);
         size = title.getTextSize();
         TextView hint = ui.text(S.t("أي زر يخلّيك هنا"), 36, ui.regular, SOFT);
@@ -252,14 +244,11 @@ final class StartHome {
         hp.setMarginStart(ui.px(48));
         words.addView(hint, hp);
         box.addView(words, new LinearLayout.LayoutParams(-1, -2));
-        line = new Line(a);
+        line = new Line(a, radius);
         box.addView(line, new LinearLayout.LayoutParams(-1, ui.px(12)));
-        FrameLayout rim = new FrameLayout(a);
-        rim.addView(box, new FrameLayout.LayoutParams(-1, -2));
-        rim.setForeground(edge);
         FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
         bp.setMargins(ui.px(96), 0, ui.px(96), ui.px(54));
-        view.addView(rim, bp);
+        view.addView(box, bp);
         root.addView(view, host.place(), new FrameLayout.LayoutParams(-1, -1));
         view.setAlpha(0f);
         view.animate().alpha(1f).setDuration(Motion.MS).start();
@@ -289,18 +278,28 @@ final class StartHome {
     /** the thin line: whole at first, and it runs out towards where the words begin. By the clock, not by an animation: a TV with its animations off still has its five seconds */
     private static final class Line extends View {
         static final int NONE = 0, WHOLE = 1, RUNS = 2;
-        private final Paint p = new Paint();
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path box = new Path(), part = new Path();
+        private final int radius;
         private int what;
-        Line(Context c) { super(c); }
+        Line(Context c, int radius) { super(c); this.radius = radius; }
+        /** it lies in the box's own round foot, and is cut to it here: a clip of the views does not do it on every TV */
+        @Override protected void onSizeChanged(int w, int h, int ow, int oh) { box.reset(); box.addRoundRect(0, h - 3 * radius, w, h, radius, radius, Path.Direction.CW); }
+        private void bar(Canvas c, float from, float to, int color) {
+            part.reset();
+            part.addRect(from, 0, to, getHeight(), Path.Direction.CW);
+            part.op(box, Path.Op.INTERSECT);
+            p.setColor(color);
+            c.drawPath(part, p);
+        }
         void set(int now) { if (now != what) { what = now; invalidate(); } }
         @Override protected void onDraw(Canvas c) {
-            p.setColor(0x1AFFFFFF);
-            c.drawRect(0, 0, getWidth(), getHeight(), p);
+            if (what == NONE) return;
+            bar(c, 0, getWidth(), 0x1AFFFFFF);
             StartRule.Wake w = StartApp.wake();
-            float left = what == NONE ? 0f : what == WHOLE || w == null ? 1f : 1f - w.gone(SystemClock.elapsedRealtime());
-            p.setColor(GOLD);
+            float left = what == WHOLE || w == null ? 1f : 1f - w.gone(SystemClock.elapsedRealtime());
             float x = getWidth() * left;
-            if (Dir.rtl()) c.drawRect(getWidth() - x, 0, getWidth(), getHeight(), p); else c.drawRect(0, 0, x, getHeight(), p);
+            if (left > 0) bar(c, Dir.rtl() ? getWidth() - x : 0, Dir.rtl() ? getWidth() : x, GOLD);
             if (what == RUNS && left > 0) { if (Ram.low(getContext())) postInvalidateDelayed(100); else postInvalidateOnAnimation(); }
         }
     }

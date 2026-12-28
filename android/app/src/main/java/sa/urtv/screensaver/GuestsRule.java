@@ -121,7 +121,7 @@ final class GuestsRule {
         {"notice:HomeCard", PARTLY, "the cards above"}, {"notice:nudge", HIDDEN, "the home's strip for the owner, said later"}, {"notice:start", HIDDEN, "where to start, for the owner, said later"},
         // ---- the receivers of our apps
         {"alarm:ReminderReceiver", PARTLY, "one line without the reminder's words"}, {"alarm:KickoffReceiver", STAYS, "matches"}, {"alarm:tilawah.AdhanReceiver", STAYS, "adhan"},
-        {"alarm:tilawah.IqamaReceiver", STAYS, "adhan"}, {"alarm:tilawah.DuaReceiver", STAYS, "adhkar"}, {"alarm:tilawah.MusicReceiver", STAYS, "Quran"}, {"alarm:SleepReceiver", STAYS, "sleep"},
+        {"alarm:tilawah.IqamaReceiver", STAYS, "adhan"}, {"alarm:tilawah.DuaReceiver", STAYS, "adhkar"}, {"alarm:tilawah.MusicReceiver", STAYS, "Quran"}, {"alarm:StartApp$Later", STAYS, "counts the start, shows nothing"}, {"alarm:SleepReceiver", STAYS, "sleep"},
         {"alarm:SleepBootReceiver", STAYS, "sleep"}, {"alarm:DockReceiver", STAYS, "the computer's commands"}, {"alarm:SaverReceiver", STAYS, "the computer's commands"},
         {"alarm:A11yHeal", STAYS, "nothing on the screen"}, {"alarm:ExtrasReplaced", STAYS, "nothing on the screen"}, {"alarm:BootReceiver", STAYS, "nothing on the screen"},
         {"alarm:phone.PhoneInstallReceiver", STAYS, "updates"}, {"alarm:setup.SetupRevertReceiver", STAYS, "nothing on the screen"}, {"alarm:setup.RestOverReceiver", STAYS, "nothing on the screen"},

@@ -132,7 +132,7 @@ final class InputLabels {
     }
 
     /**
-     * 4.5 «يفتح على طول»: the device behind it sleeps, in the device's own word over CEC. Never the port's word alone: a port the TV knows nothing about may say «standby» with the
+     * 4.4 «يفتح على طول»: the device behind it sleeps, in the device's own word over CEC. Never the port's word alone: a port the TV knows nothing about may say «standby» with the
      * device on, so without a device that speaks the answer is no.
      */
     static boolean asleep(Context c, TvInputInfo t) {

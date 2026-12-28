@@ -1,7 +1,7 @@
 package sa.urtv.home;
 
 /**
- * 4.5 «يفتح على طول»: when the TV starts or wakes on our home, the one app or source the person chose opens by itself, after a box of five seconds that any button stops. Every rule of
+ * 4.4 «يفتح على طول»: when the TV starts or wakes on our home, the one app or source the person chose opens by itself, after a box of five seconds that any button stops. Every rule of
  * it, with no Android in it (tests/StartRuleRun.java runs it): what a new wake is, whether the home that comes to the front belongs to it, what makes it wait and what ends it. All
  * times are the time since the TV started (elapsedRealtime: it goes on while the TV sleeps and nobody can set it). StartApp is the Android side, StartHome the box.
  */
@@ -64,8 +64,11 @@ final class StartRule {
     /** the screen went off at {@code now}: when this sleep began. A dark moment right after the TV came on goes on with the sleep before it */
     static long slept(Wake w, long before, long now) { return w != null && !w.boot && !w.spent && before >= 0 && now - w.at < BLINK ? before : now; }
 
-    /** the TV started ({@code known}: an earlier process of ours lived in this start already, so this one was only started again) */
-    static Wake started(boolean known, long now) { return known || now > BOOT ? null : new Wake(true, false, now); }
+    /**
+     * the TV started ({@code known}: an earlier process of ours lived in this start already, so this one was only started again). {@code cuts}: the power was just cut on a home that got no
+     * key: the remote may be dead there, so the home stays and says how the TV's own one comes back (HomeState.cutsLeft). Any key in it and the next start opens again
+     */
+    static Wake started(boolean known, boolean cuts, long now) { return known || cuts || now > BOOT ? null : new Wake(true, false, now); }
 
     /** the screen came on; {@code off}: when it went off (-1: nobody heard it) */
     static Wake woke(long off, boolean here, long now) { return off < 0 || off > now || now - off < SLEPT ? null : new Wake(false, here, now); }
@@ -88,6 +91,9 @@ final class StartRule {
         if (d <= WOKE_KEY || !person && d <= (w.boot ? BOOT_FRONT : w.here ? HERE_FRONT : AWAY_FRONT)) w.arrived = true;
         else w.spent = true;
     }
+
+    /** the wake is still open: what else would come over the home by itself waits for it */
+    static boolean waits(Wake w) { return w != null && !w.spent && w.arrived; }
 
     /** something else came in front of it: only the TV itself may still bring it back for this wake */
     static void left(Wake w) {

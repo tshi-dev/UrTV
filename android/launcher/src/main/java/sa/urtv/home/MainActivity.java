@@ -324,7 +324,7 @@ public class MainActivity extends Activity {
             keyAppRequested(getIntent());   // «أزرار الريموت» over another app, when the button's app needs the PIN
             keyTargetRequested(getIntent());   // 4.4: a taught button that opens one of our screens
         }
-        homeAsked = b == null && StartApp.person(getIntent(), false);   // 4.5 «يفتح على طول»: our tile or a page of ours opened this home, not the TV
+        homeAsked = b == null && StartApp.person(getIntent(), false);   // 4.4 «يفتح على طول»: our tile or a page of ours opened this home, not the TV
         wantEdit = getIntent() != null && getIntent().getBooleanExtra(EXTRA_EDIT, false);   // the settings' «تعديل المفضلة»
         if (b == null) appsRequested(getIntent());   // the settings' «ترتيب كل التطبيقات» (not again after a restore)
         firstLook();
@@ -608,7 +608,7 @@ public class MainActivity extends Activity {
             checkOwnChanged();   // the owner added or removed photos while another app was in front
         }
         away = false;
-        if (start != null) start.resumed(homeAsked);   // 4.5 «يفتح على طول»: last, the home as it is
+        if (start != null) start.resumed(homeAsked);   // 4.4 «يفتح على طول»: last, the home as it is
         homeAsked = false;
     }
 
@@ -1069,7 +1069,7 @@ public class MainActivity extends Activity {
             return;
         }
         if (sa.urtv.home.setup.HomeDoor.handled(this, intent)) return;   // 4.4: passed on to the TV's own home
-        if (StartApp.person(intent, !away)) {   // 4.5 «يفتح على طول»: somebody asked for the home; with its box up the press is the box's and nothing else
+        if (StartApp.person(intent, !away)) {   // 4.4 «يفتح على طول»: somebody asked for the home; with its box up the press is the box's and nothing else
             homeAsked = true;
             if (!away && start != null && start.home() && sa.urtv.home.setup.HomeDoor.homePress(intent)) return;
         }
@@ -1394,7 +1394,7 @@ public class MainActivity extends Activity {
             }
         });
         iftar = new IftarHome(this, root, clockReads, iftarHost(root));   // 4.5 «رمضان في البيت»
-        if (!LightStart.on()) start = new StartHome(this, root, startHost(root));   // 4.5 «يفتح على طول»
+        if (!LightStart.on()) start = new StartHome(this, root, startHost(root));   // 4.4 «يفتح على طول»
         if (guests != null) guestsFront(true);
         return root;
     }
@@ -1502,14 +1502,14 @@ public class MainActivity extends Activity {
         };
     }
 
-    // ---- 4.5 «يفتح على طول» (StartRule, StartApp, StartHome): what the person chose opens by itself when the TV wakes on this home, after a box that any button stops
+    // ---- 4.4 «يفتح على طول» (StartRule, StartApp, StartHome): what the person chose opens by itself when the TV wakes on this home, after a box that any button stops
     private StartHome start;   // null: a light start opens nothing by itself
     private boolean homeAsked;   // a person asked for the home since it was in front last
 
     private StartHome.Host startHost(final FrameLayout root) {
         return new StartHome.Host() {
             @Override public boolean never() {
-                return LightStart.on() || CrashLoopStore.suspect() || Parental.state(MainActivity.this).kids || guests != null || Guests.on(MainActivity.this) || WatchTime.over(MainActivity.this)
+                return LightStart.on() || CrashLoopStore.suspect() || nudgeIsRemote || Parental.state(MainActivity.this).kids || guests != null || Guests.on(MainActivity.this) || WatchTime.over(MainActivity.this)
                         || sa.urtv.home.setup.SetupHook.setupRunning() || lastCfg != null && !lastCfg.startSeen();
             }
             @Override public boolean page() { return overHome() != OverHome.HOME; }
@@ -1523,12 +1523,13 @@ public class MainActivity extends Activity {
                 for (View c : dockCards) if (c.getTag() instanceof App && entry.equals(((App) c.getTag()).pkg)) return ((App) c.getTag()).label;
                 return null;
             }
-            @Override public void open(String entry, String name) {
-                if (!InputFav.isInput(entry)) { guarded(ParentalPolicy.TILE, entry, name, () -> openPackage(entry)); return; }
+            @Override public boolean open(String entry, String name) {
+                if (!InputFav.isInput(entry)) { guarded(ParentalPolicy.TILE, entry, name, () -> openPackage(entry)); return PinPrompt.showing(); }
                 App in = new App();
                 in.pkg = entry;
                 in.label = name;
                 openFavouriteInput(in);
+                return PinPrompt.showing();
             }
             @Override public void tell(String line) { HomeNotice.show(homeRoot, line, font("regular"), Ram.low(MainActivity.this)); }
             @Override public Typeface font(String family) { return MainActivity.this.font(family); }
@@ -4346,7 +4347,7 @@ public class MainActivity extends Activity {
 
     /** nothing is in front of the home and nothing asks, speaks or runs: no adhan, no recitation, no setup, no dialog or number pad (they take the window's focus), no question, no arranging */
     private boolean whatsNewCalm() {
-        return resumed && hasWindowFocus() && !LightStart.on() && !isDestroyed() && !isFinishing() && appsShown && snapOverlay == null && !cleanShown && edit == null && appsEdit == null
+        return resumed && hasWindowFocus() && !LightStart.on() && !StartRule.waits(StartApp.wake()) && !isDestroyed() && !isFinishing() && appsShown && snapOverlay == null && !cleanShown && edit == null && appsEdit == null
             && !Parental.state(this).kids && !sa.urtv.home.tilawah.MusicService.carryOurPlaying() && !sa.urtv.home.tilawah.NowPlaying.adhanLive()
             && !sa.urtv.home.setup.SetupHold.on() && !KickoffOverlay.showing() && !(control != null && control.showing()) && noticeOnScreen == null
             && RoleNotice.pending() == null && sa.urtv.home.setup.SaverKeep.pending() == null && (nudge == null || nudge.getVisibility() != View.VISIBLE);
@@ -5479,25 +5480,13 @@ public class MainActivity extends Activity {
     private void showAppMenuNow(View anchor, String pkg, boolean inDock) {
         List<String> dock = dockPackages();
         int i = dock.indexOf(pkg);
-        boolean kids = Parental.state(this).kids, games = GamesTile.is(pkg);   // «الألعاب» is no app: no details, lock (it has the settings' own), store or icon
+        boolean kids = Parental.state(this).kids, games = GamesTile.is(pkg), source = InputFav.isInput(pkg), app = !games && !source;   // 4.4: a source is moved, taken out of the favourites and opened when the TV starts, and has nothing else of an app. «الألعاب» is no app: no details, lock (it has the settings' own), store or icon
         AppOptions.Spec o = new AppOptions.Spec();
-        if (!kids && guests == null && (inDock || pkg.equals(StartApp.chosen(this)))) startChoice(o, pkg, anchor.getTag() instanceof App ? ((App) anchor.getTag()).label : labelOf(pkg));   // 4.5 «يفتح على طول»
-        if (InputFav.isInput(pkg)) {   // 4.5: a source in the favourites: moved, out of them, and opened when the TV starts; the rest of the box is an app's
-            if (simpleApps > 0) o.allApps = this::openAllApps; else o.move = () -> beginEdit(pkg);
-            o.favouriteNow = true;
-            o.favourite = () -> {
-                if (dock.size() <= MIN_DOCK) { toast(S.t("المفضلة لا تقل عن %s", arabicDigits(String.valueOf(MIN_DOCK)))); return; }
-                dock.remove(pkg);
-                saveDock(dock, dock.get(Math.max(0, i - 1)));
-            };
-            if (appOptions != null) appOptions.dismiss();
-            appOptions = AppOptions.show(this, anchor, 1.12f, homeGlass(), font("sans-serif-medium"), o);
-            return;
-        }
+        if (!kids && !games && guests == null && (inDock || pkg.equals(StartApp.chosen(this)))) startChoice(o, pkg, anchor.getTag() instanceof App ? ((App) anchor.getTag()).label : labelOf(pkg));   // 4.4 «يفتح على طول»
         if (!kids) {
             if (simpleApps > 0) o.allApps = this::openAllApps;   // «الوضع البسيط»: the way to the others
             else o.move = () -> { if (inDock) beginEdit(pkg); else beginAppsEdit(pkg); };
-            o.hide = () -> {
+            if (!source) o.hide = () -> {
                 if (inDock && !GamesTile.mayGo(dock, pkg, MIN_DOCK)) { toast(S.t("المفضلة لا تقل عن %s", arabicDigits(String.valueOf(MIN_DOCK)))); return; }
                 if (inDock) { dock.remove(pkg); saveDock(dock, GamesTile.beside(dock, i)); }
                 Dock.hideOrShow(this, Collections.singletonList(pkg), true);   // back from «تعديل التطبيقات» ← «المخفية»
@@ -5506,7 +5495,7 @@ public class MainActivity extends Activity {
         }
         ParentalPolicy.State family = Parental.state(this);
         o.locked = family.locked.contains(pkg);
-        if (!games) o.lock = () -> {
+        if (app) o.lock = () -> {
             if (!Parental.state(this).pinSet) {   // no PIN yet: the family lock's own page sets one first
                 launchGuarded(ParentalPolicy.PARENTAL_SCREEN, new Intent(this, ParentalActivity.class), "الرقابة الأبوية");
                 return;
@@ -5535,14 +5524,14 @@ public class MainActivity extends Activity {
             }
         };
         Intent details = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", pkg, null));
-        if (!games) o.info = () -> guarded(ParentalPolicy.MENU_APP, pkg, AppActions.DETAILS, () -> launch(details));
-        if (!kids && !games && AppStore.canUninstall(this, pkg)) {   // «إلغاء التثبيت»: Android's own question (never for a system app, ours, or in kids mode); the family PIN first when it asks
+        if (app) o.info = () -> guarded(ParentalPolicy.MENU_APP, pkg, AppActions.DETAILS, () -> launch(details));
+        if (!kids && app && AppStore.canUninstall(this, pkg)) {   // «إلغاء التثبيت»: Android's own question (never for a system app, ours, or in kids mode); the family PIN first when it asks
             Intent del = new Intent(Intent.ACTION_DELETE, Uri.fromParts("package", pkg, null)).putExtra(Intent.EXTRA_RETURN_RESULT, false);
             o.uninstall = () -> guarded(ParentalPolicy.MENU_APP, pkg, S.t("إلغاء التثبيت"), () -> launch(del));
         }
-        Intent shop = games ? null : AppStore.storeIntent(this, pkg);
+        Intent shop = !app ? null : AppStore.storeIntent(this, pkg);
         if (!kids && shop != null) o.store = () -> guarded(ParentalPolicy.MENU_APP, pkg, S.t("صفحته في المتجر"), () -> launch(shop));
-        if (!kids && !games) o.icon = () -> editIcon(pkg);   // «الاسم والأيقونة»: R-1086, in every look and every kind of row
+        if (!kids && app) o.icon = () -> editIcon(pkg);   // «الاسم والأيقونة»: R-1086, in every look and every kind of row
         if (appOptions != null) appOptions.dismiss();
         appOptions = AppOptions.show(this, anchor, inDock ? 1.12f : 1.1f, homeGlass(), font("sans-serif-medium"), o);
     }
@@ -8444,7 +8433,7 @@ public class MainActivity extends Activity {
     private boolean dispatchKey(KeyEvent e) {
         // while the adhan plays: OK on its bar stops it, and with «إيقاف الأذان بأي زر» any key does; that press is consumed whole
         if (adhanTakes(e)) return true;
-        if (start != null && start.key(e)) return true;   // 4.5 «يفتح على طول»: any button keeps the home, and that press does nothing else
+        if (start != null && start.key(e)) return true;   // 4.4 «يفتح على طول»: any button keeps the home, and that press does nothing else
         if (reminder != null && reminder.key(e)) return true;   // a reminder's card is up: the first press is the card's
         if (iftar != null && iftar.key(e)) return true;   // 4.5: the iftar's screen has the arrows, OK and Back while it is up
         if (cardKey(e)) return true;   // «كنبة»: a card is in the hand
