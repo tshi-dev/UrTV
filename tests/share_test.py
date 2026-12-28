@@ -210,7 +210,7 @@ fake = share.restrict("UrTV Player secret report, 2026-01-01\n\nTV: Test TV\n")
 player_ok = kept.startswith("UrTV Player problem report, ") and req.startswith("UrTV Player feature request, ") and not fake.startswith("UrTV Player secret")
 print("share: " + ("the allowlist keeps «UrTV Player problem report, …» and «UrTV Player feature request, …» as first lines and drops a kind that is not listed" if player_ok else "WRONG: the Player's first lines"))
 page = (Path(here).parent / "docs/share/index.html").read_text(encoding="utf-8")
-page_ok = ("function isRequest(t) { return /^UrTV Player feature request, /.test(t); }" in page and "اكتب طلبك أولاً" in page and "وش تبي نضيف أو نغيّر؟" in page and "MIN_WORDS = 5" in page)
+page_ok = "UrTV (Player feature request|idea)" in page and "وش تتمنى؟" in page and "LEAST=5" in page
 print("share: " + ("the page asks for a request in the person's own words (the Player sends none), with the same required minimum as a problem" if page_ok else "WRONG: the page's request wording"))
 # ---- 4.4 the sending: our own service, a number made from the text, never longer than it takes, «sent» only when it says 204
 import http.server, json as _json, threading
@@ -221,7 +221,7 @@ class _H(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a): pass
 _srv = http.server.HTTPServer(("127.0.0.1", 0), _H); threading.Thread(target=_srv.serve_forever, daemon=True).start()
 _src = Path(share.__file__).read_text(encoding="utf-8")
-_ours = "google.com/forms" not in _src and "FORM_ID" not in _src and share.SERVICE == "https://c.urtv.tv/s" and f'"{share.SERVICE}"' in page
+_ours = "google.com/forms" not in _src and "FORM_ID" not in _src and share.SERVICE == "https://c.urtv.tv/s" and f"'{share.SERVICE}'" in page
 share.SERVICE = f"http://127.0.0.1:{_srv.server_port}/s"
 _text = "UrTV problem report, 2026-01-01, UrTV abc\n\nFrom the owner:\nالأذان ما اشتغل\n"
 with contextlib.redirect_stdout(io.StringIO()):

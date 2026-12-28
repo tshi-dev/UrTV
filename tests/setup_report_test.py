@@ -24,7 +24,7 @@ check("the allowlist is share.py's ALLOWED_LINE, to the letter", java_allowed ==
 check("the page is share.py's PAGE", f'PAGE = "{share.PAGE}"' in src)
 docs = (ROOT / "docs/share/index.html").read_text(encoding="utf-8")
 check("docs/share/ reads the report from the #: packed («z.», raw deflate, base64url) or, from older apps, quoted",
-      "unpack(location.hash.slice(1))" in docs and 'new DecompressionStream("deflate-raw")' in docs and "decodeURIComponent(hash)" in docs)
+      "h.startsWith('z.')?flat(h):decodeURIComponent(h)" in docs and "location.hash.slice(1)" in docs and "function inflate(b)" in docs)
 
 if not shutil.which("javac"):
     print("SKIP the report on a JVM: no javac")
@@ -75,12 +75,12 @@ check("share.py gets the very report back from that link", share.unpack(frag) ==
 check("share.py's own link round-trips (Arabic, tabs, signs)", share.unpack(urllib.parse.urlsplit(share.link(tricky.read_text(encoding="utf-8"))).fragment) == tricky.read_text(encoding="utf-8"))
 import shutil as _sh
 if _sh.which("node"):
-    js = re.search(r"(function unpack\(hash\) \{.*?\n  \})", docs, re.S).group(1)
-    prog = js + "\nconst h = process.argv.slice(1);\nPromise.all(h.map(unpack)).then(r => process.stdout.write(JSON.stringify(r)));"
+    js = re.search(r"(const MAX=240000.*?)\n// the code leaves the address", docs, re.S).group(1)   # the page's own: unpacking and open()
+    prog = js + "\nlet tv = '', check = null;\nprocess.stdout.write(JSON.stringify(process.argv.slice(1).map(h => { open(h); return tv; })));"
     import json as _json
     r = subprocess.run(["node", "-e", prog, frag, urllib.parse.urlsplit(legacy).fragment], capture_output=True, text=True, timeout=60)
     back = _json.loads(r.stdout) if r.returncode == 0 and r.stdout else None
-    check("docs/share/'s own unpack() gets the very report back: from the packed link and from an older app's quoted one", back == [rep, rep], (r.stderr[-300:], back and [b[:60] for b in back]))
+    check("docs/share/'s own script gets the very report back: from the packed link and from an older app's quoted one", back == [rep.strip(), rep.strip()], (r.stderr[-300:], back and [b[:60] for b in back]))
 else:
     print("SKIP node is not installed: the page's unpack()")
 try:
