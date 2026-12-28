@@ -149,8 +149,8 @@ for (const dpr of [2, 3]) await T('word' + dpr, async () => {
   await place(`word game on a phone, its keyboard as it is, dpr ${dpr}`, p, '#kb button:not(.w2) span', '.ink', [], dpr, { set: false });
   await place(`word game on a phone, the line being written, dpr ${dpr}`, p, '.rw.me i', '.ink', LETTERS, dpr);
   await place(`word game on a phone, the lines before, dpr ${dpr}`, p, '.old .rw i', '.ink', LETTERS, dpr);
-  st = { ...st, v: 2, card: card(2, { kind: 'key', acts: [1, 2, 3, 4, 5, 6, 7, 8, 9] }) }; await p.waitForSelector('.nb'); await p.waitForTimeout(WARM);
-  await place(`the number buttons on a phone, dpr ${dpr}`, p, '.nb', '.ink', [], dpr, { set: false, sharp: false });
+  st = { ...st, v: 2, card: card(2, { kind: 'key', acts: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], text: '1'.repeat(25), opts: Array(25).fill('كلمة'), x: { o: '.'.repeat(25), st: 1, lk: 1 } }) }; await p.waitForSelector('.nr button'); await p.waitForTimeout(WARM);
+  await place(`the number buttons on a phone, dpr ${dpr}`, p, '.nr button:not(:last-child)', '.ink', [], dpr, { set: false, sharp: false });
   await ctx.close();
 });
 
