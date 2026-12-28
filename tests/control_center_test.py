@@ -181,6 +181,9 @@ check("4.3.3 «الأذان والإقامة»: the next prayer and its iqama fr
       "final long[] times = host.adhanTimes();" in center and "ControlText.nextPrayer(times, System.currentTimeMillis())" in center and "AdhanPreview.play(act, sa.urtv.home.tilawah.AdhanPreview.prayerOf(next))" in center
       and "public static final int SECONDS = 15;" in prev and "MusicService.adhan(app, v, Adhan.name(app, v), SECONDS, prayer)" in prev and "p.playFor(app, prayer)" in prev and "\"adhan-preview\").start();" in prev   # 4.4 (QA-8): picked on a thread
       and "DayParts.now(MainActivity.this, lastCfg.placeFragment(), lastCfg.placeTicket())" in main)
+tile = center.split("final Item adhan = tile(")[1].split('Item test = tile("speed"')[0]
+check("#82 the adhan's tile gets its own line back when the clip ends, however many times it was pressed (never «شغّال الآن» read back from the tile), and one end at a time",
+      "final String line = adhanValue;" in tile and "adhan.setValue(line); };" in tile and "adhan.value" not in tile and tile.index("ui.removeCallbacks(over);") < tile.index("ui.postDelayed(over, "))
 check("PR #65 «إعادة التشغيل»: the TV's own power menu through the add-on (an app cannot restart Android), only while its service is on, asked off the UI thread; no menu: a line about the remote's power key; on the second page",
       center.split('tile("restart"')[0].rstrip().endswith("if (Extras.enabled())") and 'LATE_OFF = {"apps", "restart"}' in center and '"mirror", "restart", "apps", "asleep"};' in shape
       and "new Thread(() -> {\n            if (Extras.powerMenu()) return;" in center and "Toast.LENGTH_LONG" in center.split("private void powerMenu()")[1]
