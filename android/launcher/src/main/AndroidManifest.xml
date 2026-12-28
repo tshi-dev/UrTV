@@ -509,10 +509,9 @@
             android:screenOrientation="landscape"
             android:theme="@android:style/Theme.Material.NoActionBar" />
 
-        <!-- 4.5 «العيدية»: the hidden cards of an Eid's day, for the children; opened by the greeting only. Off (EidGifts.OFFERED): it waits for the owner -->
+        <!-- 4.5 «العيدية»: the hidden cards of an Eid's day, for the children; opened by the greeting and by the Eid's own page only -->
         <activity
             android:name=".EidGiftsActivity"
-            android:enabled="false"
             android:exported="false"
             android:excludeFromRecents="true"
             android:label="العيدية"

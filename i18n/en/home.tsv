@@ -1309,22 +1309,33 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 رقمها السري	Password
 العيدية	Eidiya
 للصغار، بس للوناسة	For the kids, for fun
-بطاقات ثانية	New cards
-تنكتب من جديد	Write them again
 خبّها واخلطها	Hide and mix
-وكل واحد يفتح بطاقة	Then each one opens a card
-عيدك مبارك	Eid Mubarak to you
-انفتحت البطاقات كلها	Every card is open
-كل واحد يختار بطاقة ويفتحها	Everyone picks a card and opens it
-كل ضغطة تبدّل المبلغ، واضغط مطوّل وتكتب كلامك	OK changes the amount, hold OK for your own words
-هدية	A gift
+ظروف ثانية	New envelopes
+كل واحد يختار ظرفه ويفتحه	Everyone picks an envelope and opens it
+افتحه	Open it
+انفتحت الظروف كلها	Every envelope is open
+اكتبوا البطاقات قبل يجون الصغار	Write the cards before the kids come
+ضغطة طويلة تكتب كلامك	Hold OK to write your own words
+اكتبها	Write it
+غيّرها	Change it
 %s ريال	%s riyals
+اضغط اختيار	Press OK
+والدور على اللي بعدك	Now it is the next one's turn
+نجدي	Najdi
+روشان	Roshan
+سدو	Sadu
+نخلة	Palm
+خوص	Khous
+عسيري	Asiri
+ورد طائفي	Taif rose
+شماغ	Shemagh
+عيدك مبارك	Eid Mubarak to you
+هدية	Gift
 اكتب بطاقة وحدة على الأقل	Write at least one card
 تكتبون بطاقات ثانية؟	Write new cards?
 البطاقات هذي تروح	These cards go away
 وش في البطاقة؟	What is on the card?
 مثلاً: مشوار للبحر	For example: a trip to the beach
-البطاقة %s	Card %s
 فاضية	Empty
 أول أيام عيد الفطر	First day of Eid al-Fitr
 ثاني أيام عيد الفطر	Second day of Eid al-Fitr
@@ -1354,6 +1365,12 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 شوفها من الحين	See it now
 ليلة العيد	Eid eve
 أيام التشريق	Days of Tashreeq
+تكبير العيد	Eid takbir
+نذكّركم بتكبير العيد؟	Remind you of the Eid takbir?
+بطاقة هادية بعد الصلاة، بدون صوت	A quiet card after the prayer, with no sound
+الصيغة من فتوى الشيخ ابن باز، رقم %s	Its words are from Sheikh Ibn Baz, fatwa %s
+بعد الصلاة أيام العيد	After the prayer in the days of Eid
+بطاقة هادية على الشاشة الرئيسية وصفحة على شاشة التوقف، بدون صوت. من مغرب ليلة الفطر إلى صلاة العيد، ومن فجر عرفة إلى عصر ثالث أيام التشريق	A quiet card on the home screen and a page on the screensaver, with no sound. From Maghrib on the eve of Eid al-Fitr to the Eid prayer, and from Fajr on Arafah Day to Asr on the third day of Tashreeq
 تجي من مغرب ليلة العيد، وصورك فوقها إذا عندك ألبوم. زر واحد يطفيها لهذا العيد	It comes at sunset on the eve, with your own photos over it if you have an album. One button turns it off for this Eid
 وقت المشاهدة	Watch time
 كم نتفرّج؟	How long do we watch?

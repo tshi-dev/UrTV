@@ -508,6 +508,9 @@ python3 tests/eyes_test.py   # R-843 to R-852: what a second look at the new pag
 node tests/eid_page.test.mjs   # 4.5 «تهنئة العيد» on the screensaver: the eve from Maghrib, each day by its name, never on the 29th, off by one word, and nothing drawn over the adhan or a reminder
 python3 tests/eid_test.py   # 4.5 «تهنئة العيد»: no network, no setting of the person's written, the name in no address, guests see no name and no photo, nothing it draws runs on, the photos are ours
 python3 tests/eid_gifts_test.py   # 4.5 «العيدية»: the hidden cards are mixed whole, opened once, that day's only; no money, no network, not for guests, and a child's mode opens them but writes none
+python3 tests/takbeer_rule_test.py   # «تكبير العيد»: after which prayers of which days, the home's rule and the page's side by side, minute by minute
+python3 tests/takbeer_test.py   # «تكبير العيد»: its words by their hash and in one place, off until yes, offered once, no sound, and what goes before it
+node tests/takbeer_page.test.mjs   # «تكبير العيد» on the screensaver: its card and its page, a key, an adhan, off by itself, English and 720
 python3 tests/friday_place_test.py   # 4.5: a photo's place only when its own title says it; the switch; Friday's line is a plain reminder
 python3 tests/clean_mode_test.py   # 4.4 «الوضع البسيط» (until 4.3 «UrTV النظيف»): a mask over the home; off is the home as it was, for every look; three presses from a fresh TV
 python3 tests/clean_prayer_card_test.py   # the prayer card of «الوضع البسيط» (4.3's «UrTV النظيف») («بطاقة الصلاة»: بدون / سطر تحت التاريخ / بطاقة; «مكان البطاقة»: وسط / تحت الساعة

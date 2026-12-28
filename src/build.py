@@ -665,6 +665,7 @@ def sports_js(stamp, english_page, part="sports"):
         js, left = tr.translate(js, tr.load())
         if left:
             raise SystemExit("i18n/en/page.tsv has no entry for (src/" + part + ".js): " + " | ".join(left[:10]))
+    js = js.replace("__TAKBEER__", js_json(json.loads((ROOT / "assets/shared/takbeer.json").read_text(encoding="utf-8"))["text"].replace("، ", "،\n")))   # after the table: its words are the same in every language
     return js if os.environ.get("URTV_JS_COMMENTS") == "keep" else strip_js_comments(js)
 
 
