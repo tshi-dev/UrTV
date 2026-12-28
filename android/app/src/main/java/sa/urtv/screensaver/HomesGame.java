@@ -12,7 +12,7 @@ import java.util.concurrent.TimeUnit;
  * the cards, the clock and all writes. Leaving the screen also interrupts a blocked socket. */
 final class HomesGame implements RelayLink.Peer {
     enum Mode { INVITE, JOIN, FIND }
-    enum Page { CONNECT, CODE, SEARCH, EMPTY, QUESTION, REVEAL, END, LEFT, FAILED }
+    enum Page { CONNECT, CODE, SEARCH, EMPTY, QUESTION, REVEAL, END, LEFT, FAILED, OLD }
     interface Bank { byte[] read(); }
     static final String PAGE = "https://urtv.tv/homes#";
     private static final int READY = 1, START = 2, PRESS = 3, RESULT = 4, HEART = 5;
@@ -99,7 +99,8 @@ final class HomesGame implements RelayLink.Peer {
             phone.stop(); phone = null;
         } else invitation = mode == Mode.FIND ? new byte[0] : HomeWire.invite();
         String id = RelayLink.hex(RelayLink.part("homes1 room", invitation));
-        String path = mode == Mode.FIND ? "/homes/v1/find" : "/homes/v1/" + id + (mode == Mode.INVITE ? "/host" : "/join");
+        String path = mode == Mode.FIND ? "/homes/v1/find/" + String.format(java.util.Locale.ROOT, "%08x", fingerprint) :   // only a home with the same questions
+                 "/homes/v1/" + id + (mode == Mode.INVITE ? "/host" : "/join");
         wire = new HomeWire(invitation);
         link = new RelayLink(relay, null, path, this);
         if (closed) return;
@@ -125,8 +126,9 @@ final class HomesGame implements RelayLink.Peer {
             items = QuizPick.forLang(items, true);
             fingerprint = ByteBuffer.wrap(RelayLink.part("homes1 bank", raw)).getInt();
             connect();
-            while (!closed && !lost) {
+            while (!closed) {
                 byte[] d = inbox.poll(30, TimeUnit.MILLISECONDS);
+                if (d == null && lost) break;   // what came before the end still counts
                 long t = now();
                 if (d != null) {
                     if (!paired) {
@@ -162,7 +164,7 @@ final class HomesGame implements RelayLink.Peer {
             }
         } catch (Exception ignored) { /* fail closed, no private link or peer input in a log */ }
         finally {
-            if (!closed && page != Page.END && page != Page.EMPTY) {
+            if (!closed && page != Page.END && page != Page.EMPTY && page != Page.OLD) {
                 boolean done = page == Page.REVEAL && score.index == HomeRound.COUNT - 1;
                 show(page == Page.SEARCH && now() >= deadline - 300 ? Page.EMPTY : done ? Page.END : ready ? Page.LEFT : Page.FAILED);
             }
@@ -196,7 +198,8 @@ final class HomesGame implements RelayLink.Peer {
     private void message(ByteBuffer m, long t) throws Exception {
         int kind = m.get(), card = m.get(), value = m.get(), ms = m.getInt();
         if (!ready) {
-            if (kind != READY || ms != fingerprint) throw new IOException();
+            if (kind != READY) throw new IOException();
+            if (ms != fingerprint) { show(Page.OLD); throw new IOException(); }   // another version of UrTV has other questions
             ready = true;
             if (first) begin(t);
         } else if (kind == START && !first) {

@@ -61,9 +61,10 @@ final class AdGate {
         try { app.getContentResolver().registerContentObserver(ASK, false, change); return true; } catch (RuntimeException e) { return !here(app); }
     }
 
-    /** the home app's answer; no home app on this TV: no kids mode and no lock, so the games' ad alone; no answer: no ad */
+    /** playing with another home: no kids mode, no lock, no guests, asked now (only on a thread); no answer: no */
     static boolean homes(Context app) { return read(app).free && GuestsMask.clearForPlay(app); }
 
+    /** the home app's answer; no home app on this TV: no kids mode and no lock, so the games' ad alone; no answer: no ad */
     private static Answer read(Context app) {
         final int mine = ASKED.incrementAndGet();
         Cursor q = null;

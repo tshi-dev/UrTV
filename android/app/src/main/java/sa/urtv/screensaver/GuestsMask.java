@@ -51,9 +51,10 @@ final class GuestsMask {
         try { c.getPackageManager().getPackageInfo("sa.urtv.home", 0); return true; } catch (android.content.pm.PackageManager.NameNotFoundException e) { return false; }
     }
 
-    /** the home's answer (a query to its process: only on a thread); -1 when it did not answer: as it last said */
+    /** surely no guests now (only on a thread); no answer: no */
     static boolean clearForPlay(Context app) { return ask(app) == 0 && !kept(app); }
 
+    /** the home's answer (a query to its process: only on a thread); -1 when it did not answer: as it last said */
     private static int ask(Context c) {
         Cursor q = null;
         try {

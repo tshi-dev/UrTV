@@ -208,7 +208,7 @@ public class QuizActivity extends GameActivity {
         if (room != null) { if (paused) room.pause(); else room.resume(); } else if (turns != null) { if (paused) turns.g.pause(); else turns.g.resume(); }
     }
     @Override protected void onEndRound() { if (room != null) { room.finish(); shownPhase = room.phase; ended(); } else if (turns != null) { turns.g.finish(); result(); } }
-    private void show(Screen s) { if (s != screen) sel = 0; screen = s; redraw(); }
+    private void show(Screen s) { if (s != screen) { sel = 0; if (s == Screen.SETUP) homes.resume(chips); } screen = s; redraw(); }
     private void start() { if (remoteOn(chips)) startTeams(); else openRoom(); }
 
     private List<QuizPick.Item> picks(int n, Random rnd) { return QuizPick.pick(bank, cat, levelValue(), kids, n, QuizBank.recent(this), rnd); }

@@ -90,14 +90,14 @@ final class HomesScreen {
             close(); menu = again;
         } else if (game == null) {
             if (ok) check(HomesGame.Mode.values()[selected]);
-            else selected = Math.max(0, Math.min(2, selected + dx + dy));
+            else selected = Math.max(0, Math.min(2, selected + dy));
         } else if (shown != null) {
             if (ok && shown.state == HomesGame.Page.EMPTY) {
                 close(); menu = true; selected = 0; check(HomesGame.Mode.INVITE);
             } else if (shown.state == HomesGame.Page.QUESTION && shown.picked < 0) {
                 if (ok) game.answer(shown.card, cursor);
                 else cursor = 2 * Math.max(0, Math.min(1, cursor / 2 + dy)) + Math.max(0, Math.min(1, cursor % 2 + dx));
-            } else if (ok && (shown.state == HomesGame.Page.FAILED || shown.state == HomesGame.Page.END || shown.state == HomesGame.Page.LEFT)) {
+            } else if (ok && (shown.state == HomesGame.Page.FAILED || shown.state == HomesGame.Page.OLD || shown.state == HomesGame.Page.END || shown.state == HomesGame.Page.LEFT)) {
                 close(); menu = true;
             }
         }
@@ -146,6 +146,7 @@ final class HomesScreen {
             default:
                 a.page(S.t("مع بيت ثاني"), S.tv(QuizActivity.NAME));
                 if (shown.state == HomesGame.Page.FAILED) line(S.t("ما فتح الرابط، جرّبوا مرة ثانية"), 360, 74, GameLook.WHITE);
+                else if (shown.state == HomesGame.Page.OLD) line(S.t("حدّثوا UrTV في البيتين وتلعبون مع بعض"), 360, 74, GameLook.WHITE);
                 else {
                     String title = shown.state == HomesGame.Page.LEFT ? S.t("البيت الثاني طلع، يعطيكم العافية") :
                             shown.one == shown.two ? S.t("تعادل") : S.t("الفوز لـ %s", name(shown.one > shown.two));

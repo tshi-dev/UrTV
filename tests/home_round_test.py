@@ -8,3 +8,15 @@ with tempfile.TemporaryDirectory() as out:
     subprocess.run(["javac", "-encoding", "UTF-8", "-sourcepath", "android/app/src/main/java",
                     "-d", out, "tests/HomeRoundTest.java"], cwd=root, check=True)
     subprocess.run(["java", "-cp", out, "sa.urtv.screensaver.HomeRoundTest"], cwd=root, check=True)
+
+app = root / "android/app/src/main/java/sa/urtv/screensaver"
+src = {f.name: f.read_text(encoding="utf-8") for f in app.glob("*.java")}
+screen, game, quiz = src["HomesScreen.java"], src["HomesGame.java"], src["QuizActivity.java"]
+def check(name, ok):
+    print(("PASS " if ok else "FAIL ") + name)
+    assert ok, name
+check("a match is opened in one place, after a fresh yes of both gates and the person's own press", [n for n in src if "new HomesGame(" in src[n]] == ["HomesScreen.java"]
+      and "boolean yes = AdGate.homes(" in screen and "if (allowed && menu && requested != null && game == null) {" in screen
+      and "return read(app).free && GuestsMask.clearForPlay(app);" in src["AdGate.java"] and "return ask(app) == 0 && !kept(app);" in src["GuestsMask.java"])
+check("nothing of it is kept, and nothing of the home is read", not any(w in screen + game + src["HomeWire.java"] + src["HomeRound.java"] for w in ("Prefs", "HomeStore", "GamePeople", "Build.", "Log.")))
+check("leaving the screen or closing the room ends the link", "homes.pause(); super.onPause()" in quiz and "homes.close();" in quiz[quiz.index("private void closeRoom()"):][:120])
