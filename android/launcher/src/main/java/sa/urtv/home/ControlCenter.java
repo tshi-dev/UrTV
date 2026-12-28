@@ -282,13 +282,15 @@ final class ControlCenter {
             adhanValue = ControlText.adhanLine(S.tv(ControlText.prayerName(next, times)), host.clock(times[next]), iq > 0 ? host.clock(iq) : "");
         }
         final Item adhan = tile("adhan", ControlText.ADHAN, adhanValue, R.drawable.ic_listen, null);
+        final String line = adhanValue;
+        final Runnable over = () -> { adhan.setOn(false); adhan.setValue(line); };   // #82: its own line, not what it said at the press: a second press while it plays read «شغّال الآن» and kept it
         adhan.action = () -> {
             try {
                 sa.urtv.home.tilawah.AdhanPreview.play(act, sa.urtv.home.tilawah.AdhanPreview.prayerOf(next));   // 4.4: that prayer's own muezzin and level (Fajr's for Fajr, today's or tomorrow's)
-                final String was = adhan.value;
                 adhan.setValue(S.t("شغّال الآن"));
                 adhan.setOn(true);
-                ui.postDelayed(() -> { adhan.setOn(false); adhan.setValue(was); }, sa.urtv.home.tilawah.AdhanPreview.SECONDS * 1000L);
+                ui.removeCallbacks(over);   // pressed again: the clip begins again, and so does its end
+                ui.postDelayed(over, sa.urtv.home.tilawah.AdhanPreview.SECONDS * 1000L);
             } catch (RuntimeException e) {
                 android.util.Log.w("UrTVControl", "adhan preview failed " + e.getClass().getSimpleName());
             }
