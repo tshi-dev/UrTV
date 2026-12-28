@@ -680,6 +680,26 @@ final class Prefs {
 
     String cardSize() { String v = sp.getString("cardSize", "m"); return java.util.Arrays.asList(CARD_SIZES).contains(v) ? v : "m"; }
     void setCardSize(String v) { if (java.util.Arrays.asList(CARD_SIZES).contains(v)) sp.edit().putString("cardSize", v).apply(); }
+    /** the cards' size step as it is drawn: the person's own, one step larger far from the TV and one smaller near it («مكان جلوسك») */
+    String cardStep() {
+        int i = java.util.Arrays.asList(CARD_SIZES).indexOf(cardSize()), d = SitSize.NEAR.equals(sit()) ? -1 : SitSize.USUAL.equals(sit()) ? 0 : 1;
+        return CARD_SIZES[Math.max(0, Math.min(CARD_SIZES.length - 1, i + d))];
+    }
+
+    /** 4.4 «مكان جلوسك» (SitSize): how far the person sits, and with it the size of everything of ours; «المعتاد» is as it always was */
+    static final String[] SITS = {"near", "usual", "far", "farther"};
+    static final String[] SIT_NAMES = {"قريب", "المعتاد", "بعيد", "بعيد مرة"},
+        SIT_LINES = {"أقل من مترين، وكل شي أصغر شوي", "من مترين إلى ثلاثة أمتار، المقاس الأصلي", "من ثلاثة إلى أربعة أمتار، والكلام والأيقونات أكبر", "أكثر من أربعة أمتار، وكل شي بأكبر مقاس"};
+    String sit() { return SitSize.of(sp.getString("sit", "usual")); }
+    void setSit(String v) { sp.edit().putString("sit", SitSize.of(v)).apply(); }
+    static String sitName(String v) { return SIT_NAMES[java.util.Arrays.asList(SITS).indexOf(SitSize.of(v))]; }
+
+    /** 4.4 «ألوان الأيقونات»: every app on the home in one calm form, white on a dark tile (the home's CalmIcon); off by default */
+    static final String[] ICON_LOOKS = {"own", "calm"};
+    static final String[] ICON_LOOK_NAMES = {"كل تطبيق بألوانه", "لون واحد هادي لكلها"};
+    boolean iconsCalm() { return "calm".equals(sp.getString("iconLook", "own")); }
+    void setIconLook(String v) { if (java.util.Arrays.asList(ICON_LOOKS).contains(v)) sp.edit().putString("iconLook", v).apply(); }
+
     String cardCorner() { String v = sp.getString("cardCorner", "style"); return java.util.Arrays.asList(CARD_CORNERS).contains(v) ? v : "style"; }
     void setCardCorner(String v) { if (java.util.Arrays.asList(CARD_CORNERS).contains(v)) sp.edit().putString("cardCorner", v).apply(); }
     static String cardSizeLabel(String v) { int i = java.util.Arrays.asList(CARD_SIZES).indexOf(v); return CARD_SIZE_NAMES[i < 0 ? 1 : i]; }
@@ -1150,7 +1170,7 @@ final class Prefs {
             + (fbHideDone() ? "&fbhide=1" : "") + (kickoff() ? "" : "&ko=0") + (kickoffGoal() ? "&kogoal=1" : "") + (kickoffEnd() ? "&koend=1" : "") + (dateNum() ? "&datenum=1" : "") + (searchPill() ? "&searchpill=1" : "")   // the football home without the games that ended
             + "&cardstyle=" + cardStyle() + "&ng=1"   // R-1111: the cards' ground without green (the page of the network serves 4.3 too, which does not say it)
             + "&formstyle=" + formStyle()   // review F151: ALWAYS sent (the letters are the default, but an older screensaver app that omitted «dots» as its default must not make a newer page read the letters: a page with no value reads «dots»)
-            + ("m".equals(cardSize()) ? "" : "&csize=" + cardSize()) + ("style".equals(cardCorner()) ? "" : "&ccorner=" + cardCorner())
+            + ("m".equals(cardStep()) ? "" : "&csize=" + cardStep()) + ("style".equals(cardCorner()) ? "" : "&ccorner=" + cardCorner())
             + ("off".equals(sideCards()) ? "" : "&sidecards=" + sideCards())
             + (tasksPill() && partOff(Parts.TASKS) ? "&taskspill=0" : "")   // the tasks part off hides the button too
             + (partsOff().isEmpty() ? "" : "&off=" + partsOff())   // 4.4 «أجزاء UrTV»: the pages leave out what is off (only when one is)
@@ -1187,6 +1207,7 @@ final class Prefs {
             + KhatmaStore.fragment(ctx)   // 4.5 «ختمة البيت»
             + (wallDim() > 0 ? "&walldim=" + wallDim() : "")
             + (photoPlace() ? "&place=1" : "")   // 4.5 «مكان الصورة»
+            + (SitSize.USUAL.equals(sit()) ? "" : "&sit=" + sit()) + (iconsCalm() ? "&icons=calm" : "")   // «مكان جلوسك» (the page and the home), «ألوان الأيقونات» (the home reads it, the page does not)
             + (fridayKahf() ? "&kahf=1" : "")   // 4.5 «تذكير سورة الكهف»
             + ownParam()
             + packsParam();

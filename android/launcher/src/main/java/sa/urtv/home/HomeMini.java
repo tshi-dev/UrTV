@@ -90,10 +90,11 @@ final class HomeMini {
         for (String p : Dock.shown(c, apps)) {
             if (out.size() == n) break;
             Bitmap b = IconStore.read(c, p);   // R-1086: the person's own first
+            boolean own = b != null;
             String face = b != null ? null : CouchFaces.face(p);
             if (face != null) try (InputStream in = c.getAssets().open(CouchFaces.asset(face))) { b = BitmapFactory.decodeStream(in); } catch (IOException | RuntimeException | OutOfMemoryError e) { b = null; }
             if (b == null) try { b = GlassArt.appIcon(AppArt.icon(c, p, apps.get(p), size * 2, light), size * 2); } catch (RuntimeException | OutOfMemoryError e) { b = null; }
-            if (b != null) out.add(b);
+            if (b != null) out.add(own ? b : GlassArt.calm(c, b));
         }
         return out;
     }
@@ -183,7 +184,7 @@ final class HomeMini {
         for (int[] r : panes) glass(g, new RectF(r[0] * K, r[1] * K, (r[0] + r[2]) * K, (r[1] + r[3]) * K), (r[3] == CouchPlan.BIG_H ? CouchPlan.BIG_RADIUS : CouchPlan.CARD_RADIUS) * K, CouchPlan.CARD);
         if (CouchPlan.ONE.equals(place) && n > 0) big(g, panes[0], cards.subList(0, n), words);
         else for (int i = 0; i < n; i++) card(g, panes[i], words.get(cards.get(i)), 28);
-        int over = CouchPlan.over(place, n, false), room = (CouchPlan.WIDTH - 2 * CouchPlan.TRAY_X + CouchPlan.ICON_GAP) / (CouchPlan.ICON + CouchPlan.ICON_GAP) - 2;
+        int over = CouchPlan.over(place, n, false), room = (CouchPlan.WIDTH - 2 * CouchPlan.TRAY_X + CouchPlan.ICON_GAP) / (CouchPlan.icon() + CouchPlan.ICON_GAP) - 2;
         row(g, icons.subList(0, Math.min(room, icons.size())), over, true);
         return b;
     }
@@ -282,15 +283,15 @@ final class HomeMini {
     private void row(Canvas g, List<Bitmap> icons, int cards, boolean tray) {
         int n = icons.size() + (tray ? 2 : 1), gear = icons.size();   // «كل التطبيقات» after the gear, as the home's own tray
         int[] t = CouchPlan.tray(n, cards);
-        float top = H - (CouchPlan.TRAY_BOTTOM + CouchPlan.TRAY_H) * K, w = n * CouchPlan.ICON + (n - 1) * t[2];
+        float top = H - (CouchPlan.TRAY_BOTTOM + CouchPlan.TRAY_H) * K, w = n * CouchPlan.icon() + (n - 1) * t[2];
         if (tray) glass(g, new RectF(t[0] * K, top, (t[0] + t[1]) * K, top + CouchPlan.TRAY_H * K), CouchPlan.TRAY_RADIUS * K, CouchPlan.TRAY);
         for (int i = n - 1; i >= 0; i--) {   // the focused one last: over its neighbour
-            float at = (1920 - w) / 2 + (Dir.rtl() ? n - 1 - i : i) * (CouchPlan.ICON + t[2]);
-            RectF r = new RectF(at * K, top + CouchPlan.TRAY_Y * K, (at + CouchPlan.ICON) * K, top + (CouchPlan.TRAY_Y + CouchPlan.ICON) * K);
+            float at = (1920 - w) / 2 + (Dir.rtl() ? n - 1 - i : i) * (CouchPlan.icon() + t[2]);
+            RectF r = new RectF(at * K, top + CouchPlan.trayY() * K, (at + CouchPlan.icon()) * K, top + (CouchPlan.trayY() + CouchPlan.icon()) * K);
             if (i == 0) {
                 float grow = r.width() * (CouchPlan.FOCUS - 1) / 2;
                 r.inset(-grow, -grow);
-                r.offset(0, -CouchPlan.LIFT * K);
+                r.offset(0, -CouchPlan.lift() * K);
             }
             if (i >= gear) gear(g, r, i == gear, !tray); else icon(g, icons.get(i), r, i == 0);
         }
@@ -304,7 +305,7 @@ final class HomeMini {
         m.postTranslate(r.left, r.top);
         s.setLocalMatrix(m);
         p.setShader(s);
-        float radius = CouchPlan.ICON_RADIUS * K * r.width() / (CouchPlan.ICON * K);
+        float radius = CouchPlan.ICON_RADIUS * K * r.width() / (CouchPlan.icon() * K);
         g.drawRoundRect(r, radius, radius, p);
         if (!focused) return;
         p.setShader(null);

@@ -779,3 +779,6 @@ python3 tests/page_photo_test.py   # 4.5: a photo behind every new page, clearly
 python3 tests/plain_words_test.py   # 4.5: lines that were read one way and meant another: the countdown in English, the way to the phone's code, a free juz, who «we» is, one name for one thing
 node tests/iftar_page.test.mjs   # 4.5: the same rule and screen on the screensaver, second by second
 python3 tests/iftar_cannon_test.py   # 4.5 «مدفع الإفطار»: the sound measured, and the service around it
+python3 tests/sit_size_test.py   # 4.4 «مكان جلوسك»: one size setting by how far the person sits; «المعتاد» is the old size to the pixel, nothing is cut at the largest
+node tests/sit_size.test.mjs   # 4.4 «مكان جلوسك» on the page: every design at each place, both languages, 1080 and 720
+python3 tests/calm_icon_test.py   # 4.4 «ألوان الأيقونات»: each app's own mark in one calm colour, off until chosen, a person's own picture never touched

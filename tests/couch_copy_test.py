@@ -22,7 +22,7 @@ check("«أيقونات» ends with the two tiles too (not only «زجاجي»),
 check("«كنبة» (the tester, build 654: the row ended at the last app): every way of the row ends with «الإعدادات», in the apps' own card shape; «كل التطبيقات» stays the glass's and the icons'",
       "boolean gear = icons || appsCouch;" in add and "if (simpleApps > 0 || !glassWay() && !icons) { relayDock(); return; }" in add   # 4.4 «الوضع البسيط»: the row ends with «الإعدادات» there too
       
-      and "boolean couchNow = couch != null;" in main and 'boolean want = "couch".equals(cfg.homeLayout), wantTv =' in main and "} else if (gearNew && wayNow.equals(appsLook)) {\n            buildApps();" in main
+      and "boolean couchNow = couch != null;" in main and 'boolean want = "couch".equals(cfg.homeLayout), wantTv =' in main and "} else if ((gearNew || calmNew) && wayNow.equals(appsLook)) {\n            buildApps();" in main
       and "boolean couch() { return couch; }" in (H / "HomeCard.java").read_text(encoding="utf-8"))
 st = main[main.index("    private void addSettingsTile(int corner, float ratio) {"):main.index("    private int sh() {")]
 check("«الإعدادات»: a flat frosted square with the gear, no ring; OK opens our settings; the focus is the size and a soft lift",

@@ -96,6 +96,17 @@ final class GlassArt {
         return TileArt.ground(px, b.getWidth(), b.getHeight());
     }
 
+    /** the icon in the calm form when «ألوان الأيقونات» asks for it (off the main thread) */
+    static Bitmap calm(android.content.Context c, Bitmap b) {
+        ConfigSnapshot k = ConfigSnapshot.known();
+        if (b == null || !CalmIcon.on((k != null ? k : ConfigSnapshot.ui(c)).fragment)) return b;
+        int w = b.getWidth(), h = b.getHeight();
+        int[] px = new int[w * h], out;
+        b.getPixels(px, 0, w, 0, 0, w, h);
+        out = CalmIcon.calm(px, w, h);
+        return Bitmap.createBitmap(out != null ? out : CalmIcon.grey(px, w, h), w, h, Bitmap.Config.ARGB_8888);
+    }
+
     /** the icon without the transparent margin round it (tvOS Launcher's trimTransparentPadding), so it fills the shape; the same bitmap when there is none */
     static Bitmap trim(Bitmap b) {
         if (b == null) return null;

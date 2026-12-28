@@ -17,7 +17,7 @@ snap = (HOME / "HomeSnapshot.java").read_text(encoding="utf-8")
 main = (HOME / "MainActivity.java").read_text(encoding="utf-8")
 card = (HOME / "HomeCard.java").read_text(encoding="utf-8")
 check("the key is the look, light or dark, the screen size and the language: any change and the picture is not used",
-      'GlassSource.lookName(c) + "|" + (GlassSource.light(c) ? "l" : "d") + "|" + w + "x" + h + "|" + S.lang()' in snap and "madeKey.equals(nowKey)" in snap)
+      'GlassSource.lookName(c) + "|" + (GlassSource.light(c) ? "l" : "d") + "|" + w + "x" + h + "|" + S.made()' in snap and "madeKey.equals(nowKey)" in snap)
 check("stale guard: older than 24 h (or from the future) is not drawn, the skeleton is", "MAX_AGE_MS = 24L * 60 * 60 * 1000" in snap and "now - madeAt <= MAX_AGE_MS" in snap and "now - madeAt >= 0" in snap)
 check("half size, WebP, at most 300 KB (the quality steps down; too heavy at the lowest means nothing is kept)",
       "SCALE = 0.5f" in snap and "CompressFormat.WEBP" in snap and "MAX_BYTES = 300 * 1024" in snap and "best.length > MAX_BYTES) {" in snap)

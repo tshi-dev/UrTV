@@ -200,6 +200,11 @@ the phone page's key, «مركز التحكم» the control centre's row that op
       القيم المقبولة: glass|graphite|navy|clean|sand
     مثال للوكيل: optimize/saver.sh appearance auto
       القيم المقبولة: dark|light|auto
+——— مكان جلوسك [كل التلفزيون]
+    الخيارات: قريب / المعتاد / بعيد / بعيد مرة
+    الأصل: المعتاد
+    مثال للوكيل: optimize/saver.sh sit far  (`near`, `usual` = the default, `far`, `farther`)
+      القيم المقبولة: near|usual|far|farther
 —— البطاقات
 ——— بطاقاتك [الرئيسية]
     مثال للوكيل: optimize/saver.sh home-card nextprayer,nextmatch,hourly  (the same list as the three rows «البطاقة الأولى، الثانية، الثالثة»)
@@ -260,6 +265,11 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     الأصل: مربعات ملونة
     مثال للوكيل: optimize/saver.sh appsstyle tiles  («مربعات ملونة», the default: today's tray of tiles, its focus as it was: the ring, or `zoom` where that was chosen)
       القيم المقبولة: tiles|banners|icons|glass
+——— ألوان الأيقونات [الرئيسية]
+    الخيارات: كل تطبيق بألوانه / لون واحد هادي لكلها
+    الأصل: كل تطبيق بألوانه
+    مثال للوكيل: optimize/saver.sh iconlook calm  (`own` = the default)
+      القيم المقبولة: own|calm
 ——— محاذاة التطبيقات [الرئيسية]
     مثال للوكيل: optimize/saver.sh appsalign center  (or `right`, `left`)
       القيم المقبولة: center|right|left

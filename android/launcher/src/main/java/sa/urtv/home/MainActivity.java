@@ -92,6 +92,7 @@ public class MainActivity extends Activity {
         boolean named;   // R-1087: its name is one the person gave
         /** 4.4 beta 2: no banner, so its art is its icon composed on a neutral tile (TileArt), drawn full-bleed like a banner */
         boolean composed;
+        boolean calm;           // «ألوان الأيقونات»: its art is CalmIcon's
         boolean iconComposed;   // «أيقونات»: icon is its square composed by TileArt (full-bleed)
         boolean monogram;   // LAYOUT.md §8: no picture of its own: its monogram (AppArt), never the system's robot
         int color;
@@ -297,7 +298,8 @@ public class MainActivity extends Activity {
         sa.urtv.home.setup.SetupHook.atHomeStart(this);   // a home switch that was cut off is put back (it never throws)
         Digits.init(this);   // the screensaver's «الأرقام» setting, for every number this screen writes
         { final Context app = getApplicationContext(); clockReads.execute(() -> DeviceDefaults.apply(app)); clockReads.execute(() -> { for (String[] f : HomeDrawn.FILES) app.getSharedPreferences(f[0], MODE_PRIVATE).getAll(); }); }   // the second: our settings files in memory before the first ownSettings(); 4.3.3: this model's published defaults, only where nothing is set (devices.json); 4.4 QA-13: its file is read on a thread
-        langBuilt = S.lang();   // the language this screen is built in (updateClock rebuilds it when «اللغة» changes)
+        FavBar.sit = CouchPlan.sit = SitSize.things(S.sit());   // «مكان جلوسك»: before anything of the row is measured; the home is made again when it changes (S.made)
+        langBuilt = S.made();   // the language and the size («مكان جلوسك») this screen is built in (updateClock rebuilds it when «اللغة» changes)
         dockApps = loadDock();
         // G4: the TV's live TV app and source picker are not looked for here (a dozen package manager calls on the main thread before the first frame): the inputs list and «التلفزيون» ask each time they open
         cols = getResources().getInteger(R.integer.columns);
@@ -1280,7 +1282,7 @@ public class MainActivity extends Activity {
         bottomBlock = bottom;
 
         title = text(34, "sans-serif-medium", Color.WHITE);
-        title.setTextSize(TypedValue.COMPLEX_UNIT_PX, bar(FavBar.NAME_PX));   // FavBar: 30 px at 1080p, scaled by the screen's height
+        title.setTextSize(TypedValue.COMPLEX_UNIT_PX, bar(FavBar.NAME_PX * SitSize.words(S.sit())));   // FavBar: 30 px at 1080p, scaled by the screen's height
         title.setShadowLayer(dp(18), 0, 0, 0x66000000);
         title.setSingleLine(true);
         // the favourite's name, and beside it the quiet hint for the first few times (optionsHint): «اضغط مطوّلاً للخيارات»
@@ -2339,10 +2341,11 @@ public class MainActivity extends Activity {
         simpleApps = fewApps(k);
         if (cleanShown && homeCard != null) homeCard.hide(true);
         lookNow = k.look();
+        iconsCalm = CalmIcon.on(k.fragment);
         lightNow = GlassSource.light(this);   // what the home last showed; applyLook still paints everything (paletteLook is null) and builds again only if it was wrong
         appsCouch = "couch".equals(k.homeLayout);
         if (couchTick(k)) { ownLight(lightNow); lightNow = false; }   // «كنبة»: its whole look before the row is built (its tray, its gear, its light), so the first minute finds nothing to turn
-        glassK = FavBar.glassK(k.glassSize);
+        glassK = FavBar.sized(k.glassSize);
         glassRowsN = FavBar.glassRowsFit(getResources().getDisplayMetrics().heightPixels, glassK, FavBar.glassRows(k.glassRows));
         appsZoom = FavBar.zoom(k.appsStyle);
         appsLook = ownWay(k);
@@ -2367,16 +2370,57 @@ public class MainActivity extends Activity {
                 android.util.Log.w("UrTVHome", "an app's picture could not be read: " + e.getClass().getName());
                 app = lettered(ri, given);
             }
-            if (app != null) out.add(app);
+            if (app != null) out.add(calm(app, ri, pm));
         }
         for (String w : wanted) {   // an input the owner put in the favourites («أسماء المصادر»): a tile of its own (InputFav)
             App in = InputFav.isInput(w) ? inputApp(w) : null;
-            if (in != null) out.add(in);
+            if (in != null) out.add(calm(in, null, pm));
         }
         if (Dock.gamesHere(this)) {   // «الألعاب»: in the row where it stands, else with «كل التطبيقات»
-            try { out.add(gamesApp()); } catch (RuntimeException | OutOfMemoryError e) { android.util.Log.w("UrTVHome", "the games' picture could not be read: " + e.getClass().getName()); }
+            try { out.add(calm(gamesApp(), null, pm)); } catch (RuntimeException | OutOfMemoryError e) { android.util.Log.w("UrTVHome", "the games' picture could not be read: " + e.getClass().getName()); }
         }
         return out;
+    }
+
+    /**
+     * 4.4 «ألوان الأيقونات»: the app's pictures in the one calm form (CalmIcon), made here on the loader once and kept as the others are. The picture the
+     * person gave an app is theirs: it stays. A banner that is a scene: the app's icon and its name in its place, else the banner without its colours.
+     */
+    private App calm(App a, ResolveInfo ri, PackageManager pm) {
+        if (!iconsCalm || a == null || IconStore.stamp(this, a.pkg) != 0) return a;
+        try {
+            String key = "c:" + a.pkg + ":" + a.label + ":" + S.en() + ":" + (a.monogram && lightNow);
+            Drawable wide = artCache.get(key);
+            if (wide == null) {
+                wide = calmArt(a.art, false);
+                if (wide == null && ri != null && a.isBanner) wide = calmArt(composeTile(sharpIcon(ri, pm), a.label), false);
+                if (wide == null) wide = calmArt(a.art, true);
+                if (wide != null) artCache.put(key, wide);
+            }
+            Drawable square = a.icon == null ? null : artCache.get(key + ":" + appsLook);
+            if (square == null && a.icon != null) {
+                square = calmArt(a.icon, false);
+                if (square == null) square = calmArt(a.icon, true);
+                if (square != null) artCache.put(key + ":" + appsLook, square);
+            }
+            if (wide == null || a.icon != null && square == null) return a;
+            a.art = wide;
+            a.icon = square;
+            a.calm = a.composed = true;
+            a.iconComposed = square != null;
+            a.color = 0xFF9AA0A8;   // the light under it has no colour of its own either
+        } catch (RuntimeException | OutOfMemoryError e) { android.util.Log.w("UrTVHome", "an app's calm picture could not be made: " + e.getClass().getName()); }
+        return a;
+    }
+
+    private Drawable calmArt(Drawable d, boolean grey) {
+        if (d == null) return null;
+        Bitmap b = GlassArt.bitmapOf(d, 480);
+        int w = b.getWidth(), h = b.getHeight();
+        int[] px = new int[w * h];
+        b.getPixels(px, 0, w, 0, 0, w, h);
+        int[] out = grey ? CalmIcon.grey(px, w, h) : CalmIcon.calm(px, w, h);
+        return out == null ? null : new BitmapDrawable(getResources(), Bitmap.createBitmap(out, w, h, Bitmap.Config.ARGB_8888));
     }
 
     /** «الألعاب» as a tile (GamesTile): a joystick with its name on a wide tile, alone in a square (GamesMark); a screen reader hears the name */
@@ -2748,7 +2792,7 @@ public class MainActivity extends Activity {
             for (App d : dock) have.add(d.pkg);
             for (App x : rest) other.add(x.pkg);
             other.remove(GamesTile.PKG);   // the person took it out: it never fills the row
-            int least = tv != null && !Dock.chosen(this) ? TvosPlan.TILES : GamesTile.floor(have, java.util.Arrays.asList(wanted), Dock.gamesPlaced(this), MIN_DOCK);   // R-1075: nor does another app in its place
+            int least = tv != null && !Dock.chosen(this) ? TvosPlan.tiles() : GamesTile.floor(have, java.util.Arrays.asList(wanted), Dock.gamesPlaced(this), MIN_DOCK);   // R-1075: nor does another app in its place
             for (String p : AppsEdit.topUp(have, other, AppsEdit.floor(Dock.exact(this), have.size(), least))) for (App x : new ArrayList<>(rest)) if (x.pkg.equals(p)) { rest.remove(x); dock.add(x); }   // AppsEdit.topUp: by package, not by label
         }
         dockAll = new ArrayList<>();
@@ -2892,14 +2936,14 @@ public class MainActivity extends Activity {
             return p;
         }
         if (tv != null) {   // «tvOS»: always the same wide tile
-            gap = bar(TvosPlan.TILE_GAP);
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(bar(TvosPlan.TILE_W), -2);
+            gap = bar(TvosPlan.tileGap());
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(bar(TvosPlan.tileW()), -2);
             p.setMarginStart(i == 0 ? 0 : gap / 2);
             p.setMarginEnd(i == n - 1 ? 0 : gap - gap / 2);
             return p;
         }
         if (couch != null && way.equals(appsLook)) gap = bar(CouchPlan.tray(n, couch.cardsInRow())[2]);   // «كنبة»: the icons spread over the tray's width
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(FavBar.cellW(way, h, FavBar.shown(barSetting, favs), i), -2);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(FavBar.cellW(way, h, FavBar.seated(FavBar.shown(barSetting, favs)), i), -2);
         p.setMarginStart(i == 0 ? 0 : gap / 2);
         p.setMarginEnd(i == n - 1 ? 0 : gap - gap / 2);
         return p;
@@ -2908,7 +2952,7 @@ public class MainActivity extends Activity {
     /** «تطبيقات في الشريط» (the screensaver's setting, read with the rest): how many tiles the tray shows whole; the count of favourites matters for "all" */
     private String barSetting = "5";
 
-    private int barShown() { return tv != null ? TvosPlan.TILES : FavBar.shown(barSetting, dockCards.size()); }
+    private int barShown() { return tv != null ? TvosPlan.tiles() : FavBar.seated(FavBar.shown(barSetting, dockCards.size())); }
 
     private int lift() { return FavBar.lift(getResources().getDisplayMetrics().heightPixels, barShown()); }
 
@@ -2943,7 +2987,7 @@ public class MainActivity extends Activity {
 
     private LinearLayout.LayoutParams rowCell(int i, int n, int height) {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, height, 1f);
-        int half = tv != null ? bar(TvosPlan.TILE_GAP / 2f) : dp(6);   // «tvOS»: under the tray's own tiles
+        int half = tv != null ? bar(TvosPlan.tileGap() / 2f) : dp(6);   // «tvOS»: under the tray's own tiles
         p.setMarginStart(i == 0 ? 0 : half);   // 6 + 6 dp = 24 px apart at 1080p: the same gap as the favourites tray (FavBar.GAP)
         p.setMarginEnd(i == n - 1 ? 0 : half);
         return p;
@@ -2986,7 +3030,7 @@ public class MainActivity extends Activity {
             }
         });
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(app.isBanner && !icons ? 0xFF1C1C1E : app.composed && !icons || icons && app.iconComposed ? 0 : TileArt.LIGHT);   // 4.4 beta 2 (the owner): never a dark tint of the app's colour
+        bg.setColor(app.isBanner && !icons && !app.calm ? 0xFF1C1C1E : app.composed && !icons || icons && app.iconComposed ? 0 : TileArt.LIGHT);   // 4.4 beta 2 (the owner): never a dark tint of the app's colour
         if (glassy) bg.setColor(0);   // the squircle has its own colour
         card.setBackground(bg);
 
@@ -3101,7 +3145,7 @@ public class MainActivity extends Activity {
         long ms = Motion.move(this) == 0 || !motionOn() ? 0 : CouchPlan.FOCUS_MS;
         float s = has ? CouchPlan.FOCUS : 1f;
         scaleSprings.remove(v);   // one mover at a time: this animation here, the spring while a tile is carried (scaleTo)
-        v.animate().scaleX(s).scaleY(s).translationY(has ? -bar(CouchPlan.LIFT) : 0).translationZ(has ? dp(2 * GlowLook.LIFT_DP) : 0)
+        v.animate().scaleX(s).scaleY(s).translationY(has ? -bar(CouchPlan.lift()) : 0).translationZ(has ? dp(2 * GlowLook.LIFT_DP) : 0)
                 .setInterpolator(Motion.ease()).setStartDelay(0).setDuration(ms).setUpdateListener(a -> ring.show(has ? a.getAnimatedFraction() : 1f - a.getAnimatedFraction()))
                 .withEndAction(() -> { v.animate().setUpdateListener(null); ring.show(v.hasFocus() ? 1f : 0f); if (has) placeName(); }).start();
         if (!has) return;
@@ -3794,7 +3838,7 @@ public class MainActivity extends Activity {
             @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), dp(10)); }
         });
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(app.isBanner ? 0xFF1C1C1E : app.composed ? 0 : TileArt.LIGHT);   // as the apps' own tiles
+        bg.setColor(app.isBanner && !app.calm ? 0xFF1C1C1E : app.composed ? 0 : TileArt.LIGHT);   // as the apps' own tiles
         card.setBackground(bg);
         Drawable.ConstantState cs = app.art == null ? null : app.art.getConstantState();
         Drawable art = cs == null ? null : cs.newDrawable(getResources());
@@ -5564,6 +5608,7 @@ public class MainActivity extends Activity {
     private volatile boolean appsZoom;
     /** 4.4 «شكل التطبيقات»: FavBar.BANNERS, ICONS or TILES (today's tray); read off the main thread by appOf */
     private volatile String appsLook = FavBar.TILES;
+    private volatile boolean iconsCalm;   // «ألوان الأيقونات»: CalmIcon
 
     /** A and B have no tray (the row stands on the photo); C wears the home's material as always; the row's height is the way's own */
     private void applyAppsLook() {
@@ -5587,8 +5632,8 @@ public class MainActivity extends Activity {
         } else if (dockRow != null) {
             dockRow.glass(null, 1, 0, 0, 0);
             dockRow.setPadding(side, bar(FavBar.PAD_TOP), side, bar(FavBar.PAD_TOP));
-            if (couch != null) dockRow.setPadding(bar(CouchPlan.TRAY_X), bar(CouchPlan.TRAY_Y), bar(CouchPlan.TRAY_X), bar(CouchPlan.TRAY_Y));
-            if (tv != null) dockRow.setPadding(bar(TvosPlan.TRAY_X), bar(TvosPlan.TRAY_Y), bar(TvosPlan.TRAY_X), bar(TvosPlan.TRAY_Y));
+            if (couch != null) dockRow.setPadding(bar(CouchPlan.TRAY_X), bar(CouchPlan.trayY()), bar(CouchPlan.TRAY_X), bar(CouchPlan.trayY()));
+            if (tv != null) dockRow.setPadding(bar(TvosPlan.TRAY_X), bar(TvosPlan.trayY()), bar(TvosPlan.TRAY_X), bar(TvosPlan.trayY()));
         }
         applyTrayHeight();
         fitTray();
@@ -5872,7 +5917,7 @@ public class MainActivity extends Activity {
         if (f == null) { if (zoomName != null && zoomName.getAlpha() > 0f) zoomName.animate().alpha(0f).setDuration(FavBar.MS).start(); return; }
         if (zoomName == null) {
             zoomName = text(24, "sans-serif-medium", Color.WHITE);
-            zoomName.setTextSize(TypedValue.COMPLEX_UNIT_PX, bar(FavBar.NAME_PX) * 0.8f);
+            zoomName.setTextSize(TypedValue.COMPLEX_UNIT_PX, bar(FavBar.NAME_PX * SitSize.words(S.sit())) * 0.8f);
             zoomLabel(lightNow);
             zoomName.setSingleLine(true);
             zoomName.setAlpha(0f);
@@ -5890,9 +5935,10 @@ public class MainActivity extends Activity {
         String said = tag instanceof App ? ((App) tag).label : f == allAppsCard ? S.t("كل التطبيقات") : f == settingsCard ? S.t("الإعدادات") : null;
         boolean fixed = nameBox();
         if (said != null && !said.contentEquals(zoomName.getText())) zoomName.setText(said);
-        zoomName.setTextSize(TypedValue.COMPLEX_UNIT_PX, bar(stage() != null ? CouchPlan.NAME * CouchHome.big(getResources().getConfiguration().fontScale) : FavBar.NAME_PX * 0.8f));
+        zoomName.setTextSize(TypedValue.COMPLEX_UNIT_PX, bar(stage() != null ? CouchPlan.NAME * CouchHome.big(getResources().getConfiguration().fontScale) : FavBar.NAME_PX * 0.8f * SitSize.words(S.sit())));
         zoomName.setIncludeFontPadding(stage() == null);
         nameBack();
+        if (fixed && zoomName.getWidth() != zoomName.getLayoutParams().width) zoomName.post(() -> { if (zoomName.getWidth() != zoomName.getLayoutParams().width) zoomName.requestLayout(); });   // R-1256: asked for inside a layout pass the box's width was lost, and the name stood letter under letter
         if (!fixed) zoomName.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
         int[] a = new int[2], h = new int[2], t = new int[2];
         f.getLocationInWindow(a);
@@ -6652,7 +6698,7 @@ public class MainActivity extends Activity {
             @Override public void clockMoved(int side) { if (tv != null && pillBar != null) { pillBar.at(TvosPlan.BAR, side, TvosPlan.TOP); keepNudgeClear(); } }
         });
         homeCard.around(tv);
-        cols = TvosPlan.TILES;
+        cols = TvosPlan.tiles();
         appsGrid(bar(TvosPlan.SIDE + TvosPlan.TRAY_X), -bar(1080 - TvosPlan.ROW2_TOP), bar(TvosPlan.TRAY_X));
     }
 
@@ -6979,8 +7025,8 @@ public class MainActivity extends Activity {
         String tvTz = java.util.TimeZone.getDefault().getID();
         // one read of the screensaver's settings (its ConfigProvider, same signing key) for the whole tick; null zone = it is missing: the TV's own
         Digits.remember(this, cfg);   // a change of the setting reaches the next tick
-        if (langBuilt != null && !langBuilt.equals(S.lang())) {   // «اللغة» changed while this screen was up (tester step 20: the words, the
-            langBuilt = S.lang();                                 // favourites' direction and the names stayed as built): built again in it
+        if (langBuilt != null && !langBuilt.equals(S.made())) {   // «اللغة» changed while this screen was up (tester step 20: the words, the
+            langBuilt = S.made();                                 // favourites' direction and the names stayed as built): built again in it
             recreate();
             return;
         }
@@ -7022,19 +7068,21 @@ public class MainActivity extends Activity {
         boolean gearNew = couchNow != appsCouch;   // the layout turned «كنبة» (or left it): «الإعدادات» joins the row's end (or leaves it)
         appsCouch = couchNow;
         gearNew |= gamesTurned();   // «الألعاب» came to the row or left it
-        float kNow = FavBar.glassK(cfg.glassSize);
+        float kNow = FavBar.sized(cfg.glassSize);
         int rowsNow = FavBar.glassRowsFit(getResources().getDisplayMetrics().heightPixels, kNow, FavBar.glassRows(cfg.glassRows));   // as many as fit at this size
         boolean glassNew = FavBar.GLASS.equals(wayNow) && wayNow.equals(appsLook) && (kNow != glassK || rowsNow != glassRowsN);   // 4.5 «زجاجي»: another size or rows
         glassK = kNow;
         glassRowsN = rowsNow;
         if (couchTurned) appsLook = "";   // the row, its tray and its place made again
+        boolean calmNew = iconsCalm != CalmIcon.on(cfg.fragment);   // «ألوان الأيقونات» turned: the row's art again
+        iconsCalm = CalmIcon.on(cfg.fragment);
         int few = fewApps(cfg);   // «الوضع البسيط» came, went or has another number of apps
         boolean fewNew = few != simpleApps;
         simpleApps = few;
         if (glassNew || fewNew && wayNow.equals(appsLook)) {
             applyAppsLook();
             buildApps();
-        } else if (gearNew && wayNow.equals(appsLook)) {
+        } else if ((gearNew || calmNew) && wayNow.equals(appsLook)) {
             buildApps();
         } else if (!wayNow.equals(appsLook)) {   // 4.4 «شكل التطبيقات»: another way of the row: its tray, its cells and their art made again
             appsLook = wayNow;

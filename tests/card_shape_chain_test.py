@@ -16,7 +16,7 @@ corners = re.search(r"CARD_CORNERS\s*=\s*\{([^}]*)\}", prefs).group(1)
 sz = re.findall(r'"(\w+)"', sizes); cr = re.findall(r'"(\w+)"', corners)
 check("the settings offer the sizes s, m, l and the corners style, sharp, soft, round", sz == ["s", "m", "l"] and cr == ["style", "sharp", "soft", "round"], (sz, cr))
 check("the URL fragment carries a size other than the middle one and a corner other than «as the style» (and nothing otherwise)",
-      '("m".equals(cardSize()) ? "" : "&csize=" + cardSize())' in prefs and '("style".equals(cardCorner()) ? "" : "&ccorner=" + cardCorner())' in prefs)
+      '("m".equals(cardStep()) ? "" : "&csize=" + cardStep())' in prefs and '("style".equals(cardCorner()) ? "" : "&ccorner=" + cardCorner())' in prefs)
 check("the page reads #csize= and #ccorner= and puts csz-<size> / ccr-<corner> on <html> for exactly the values the settings can send",
       "_Q.get('csize')" in tpl and "_Q.get('ccorner')" in tpl and "z === 's' || z === 'l'" in tpl and "r === 'sharp' || r === 'soft' || r === 'round'" in tpl
       and "classList.add('csz-' + z)" in tpl and "classList.add('ccr-' + r)" in tpl)
