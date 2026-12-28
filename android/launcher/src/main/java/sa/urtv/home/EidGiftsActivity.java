@@ -39,8 +39,8 @@ import java.util.Random;
 public class EidGiftsActivity extends MiniPage {
     static final String PREFS = "eid_gifts", KEPT = "cards";
     /** px of 1920 x 1080: the photo's foot; the chosen envelope is this much larger, and stands this much higher */
-    private static final int EDGE = EidScreen.EDGE, BAND = 470, WRITE_FOOT = 846, RISE = 26;
-    private static final float UP = 1.09f;
+    private static final int EDGE = EidScreen.EDGE, BAND = 470, WRITE_FOOT = 846, RISE = 30;
+    private static final float UP = 1.14f;
 
     private int eid, n;
     private boolean dark, kids, moves;
@@ -366,12 +366,12 @@ public class EidGiftsActivity extends MiniPage {
             if (now.equals(shown) || io.isShutdown()) return;
             shown = now;
             final EidEnvelope.Words w = shut() || card.isEmpty() ? null : words(card);
-            final boolean empty = !shut() && card.isEmpty();
             final int mine = ++turn;
+            if (now.equals("=")) { face = null; invalidate(); return; }   // an empty place: a plain block and a plus (onDraw)
             io.execute(() -> {
                 if (mine != turn) return;   // pressed on meanwhile
                 Bitmap b = null;
-                try { b = empty ? EidEnvelope.empty(k, paper[4], paper[2]) : EidEnvelope.draw(i, k, w, display, medium); } catch (OutOfMemoryError e) { }   // then its plain colour stands there
+                try { b = EidEnvelope.draw(i, k, w, display, medium); } catch (OutOfMemoryError e) { }   // then its plain colour stands there
                 final Bitmap done = b;
                 runOnUiThread(() -> { if (mine == turn && !isDestroyed()) { face = done; invalidate(); } });
             });
@@ -400,16 +400,13 @@ public class EidGiftsActivity extends MiniPage {
 
         @Override protected void onDraw(Canvas c) {
             float in = EidEnvelope.SIDE * k, top = EidEnvelope.UP * k, w = EidEnvelope.W * k, h = EidEnvelope.H * k;
-            if (isFocused() && "shut=".contains(String.valueOf(shown))) {
-                p.setStyle(Paint.Style.STROKE);
-                p.setStrokeWidth(6.5f * k);
-                p.setColor(paper[6]);
-                c.drawRoundRect(in - 11 * k, top - 11 * k, in + w + 11 * k, top + h + 11 * k, 24 * k, 24 * k, p);
-            }
-            p.setStyle(Paint.Style.FILL);
             if (face != null) { p.setColor(0xFFFFFFFF); c.drawBitmap(face, 0, 0, p); return; }
-            p.setColor("=".equals(shown) ? paper[4] : EidEnvelope.BASE[i]);
+            boolean empty = "=".equals(shown);
+            p.setColor(!empty ? EidEnvelope.BASE[i] : isFocused() ? paper[6] : paper[4]);
             c.drawRoundRect(in, top, in + w, top + h, 14 * k, 14 * k, p);
+            if (!empty) return;
+            p.setColor(isFocused() ? paper[7] : paper[2]);
+            for (float a = 22, b = 3; a > 0; a -= 19, b += 19) c.drawRoundRect(in + w / 2 - a * k, top + h / 2 - b * k, in + w / 2 + a * k, top + h / 2 + b * k, 3 * k, 3 * k, p);
         }
 
         @Override protected void onFocusChanged(boolean has, int dir, android.graphics.Rect from) {

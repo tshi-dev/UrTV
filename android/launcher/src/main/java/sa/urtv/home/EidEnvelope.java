@@ -2,7 +2,6 @@ package sa.urtv.home;
 
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
-import android.graphics.DashPathEffect;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.PorterDuff;
@@ -20,7 +19,7 @@ import android.text.TextPaint;
 final class EidEnvelope {
     private EidEnvelope() { }
 
-    /** the body, and the room around it for the ring, the shadow, the open flap and the card: in the envelope's own measure */
+    /** the body, and the room around it for the shadow, the open flap and the card: in the envelope's own measure */
     static final float W = 200, H = 320, SIDE = 22, UP = 92, DOWN = 26;
 
     private static final int CREAM = 0xFFFFFDF6, INK = 0xFF17150F, GOLD = 0xFFD9A441;
@@ -72,8 +71,6 @@ final class EidEnvelope {
         v.fill(dark);
         v.round(0, 0, W, 40, 14, dark);
         v.round(14, -68, 186, 120, 10, CREAM);
-        v.path().addRoundRect(21, -61, 179, 107, 6, 6, Path.Direction.CW);
-        v.line(GOLD, 1.6f);
         if (card.small != null) {
             v.text(card.large, display, 62, INK, 100, -78, 140, 104, 1);
             v.text(card.small, medium, 25, 0xFF6B5A33, 100, -2, 120, 44, 1);
@@ -84,21 +81,6 @@ final class EidEnvelope {
         v.only(all);
         v.path().moveTo(0, 22); v.t.lineTo(88, 92); v.t.quadTo(100, 101, 112, 92); v.t.lineTo(W, 22);
         v.line(0x47000000, 2.5f);
-        return b;
-    }
-
-    /** an empty place while the cards are written: a dashed outline and a plus */
-    static Bitmap empty(float k, int fill, int mark) {
-        Bitmap b = Bitmap.createBitmap(Math.round((W + 2 * SIDE) * k), Math.round((UP + H + DOWN) * k), Bitmap.Config.ARGB_8888);
-        Pen v = new Pen(b, k);
-        v.c.translate(SIDE, UP);
-        v.round(1.5f, 1.5f, W - 1.5f, H - 1.5f, 14, fill);
-        v.path().addRoundRect(1.5f, 1.5f, W - 1.5f, H - 1.5f, 14, 14, Path.Direction.CW);
-        v.p.setPathEffect(new DashPathEffect(new float[] {13, 11}, 0));
-        v.line(mark & 0xFFFFFF | 0x73000000, 3.2f);
-        v.p.setPathEffect(null);
-        v.path().moveTo(78, 160); v.t.lineTo(122, 160); v.t.moveTo(100, 138); v.t.lineTo(100, 182);
-        v.line(mark & 0xFFFFFF | 0xBF000000, 5.5f);
         return b;
     }
 
@@ -153,8 +135,6 @@ final class EidEnvelope {
         Bitmap b = Bitmap.createBitmap(Math.round(CARD_W * s), Math.round(CARD_H * s), Bitmap.Config.ARGB_8888);
         Pen v = new Pen(b, s);
         v.round(0, 0, CARD_W, CARD_H, 30, CREAM);
-        v.path().addRoundRect(22, 22, CARD_W - 22, CARD_H + 40, 18, 18, Path.Direction.CW);
-        v.line(GOLD, 4);
         for (int i = 0; i < 13; i++) v.diamond(60 + i * 50, 56, 8, GOLD);
         v.text(hello, medium, 54, 0xFF8A5A12, CARD_W / 2f, 96, 620, 100, 1);
         if (w.small != null) {
