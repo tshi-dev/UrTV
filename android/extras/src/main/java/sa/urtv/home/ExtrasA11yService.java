@@ -545,6 +545,7 @@ public class ExtrasA11yService extends AccessibilityService {
             if (!stockPackages.contains(pkg)) return;   // any other app's window: nothing read further, nothing logged
             if (!homeKeyFiltering() && homeKeyActive()) filterKeys();   // beta 2: the catch went off while ours was being installed; on again for the next press
             if (android.os.SystemClock.uptimeMillis() - roleAskedAt > ROLE_REASK_MS) refreshRole();   // beta 2: the role asked again (a thread), for the next press
+            if (HomeWatch.answer(pkg, cls)) { watch.answering(System.currentTimeMillis()); Log.i("UrTVWatch", "a voice answer left"); return; }   // #92: ours over it would hide what the person asked for
             // 4.4 (step 86 B): every decision on a stock home's window is logged (the stock home's own class only), so a tester sees why. The watch
             // brings ours while the person's home is ours: Android's default (the role), or the setup's word (WANTED) when the TV took the role back
             boolean on = watchOn(this) && mayTake(), chosen = oursChosen(), wantedNow = wanted(this), homeScreen = HomeWatch.homeScreen(pkg, cls, stockHomes);
