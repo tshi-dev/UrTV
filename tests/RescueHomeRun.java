@@ -17,6 +17,8 @@ public final class RescueHomeRun {
             + " " + RescueHome.stockHomeOn(Arrays.asList("sa.urtv.rescue", STOCK)) + " " + RescueHome.stockHomeOn(Collections.<String>emptyList()) + " " + RescueHome.stockHomeOn(null));
         System.out.println("PKGS " + RescueHome.packages("2 activities found:\n  Activity #0:\n    priority=0\n    " + STOCK + "/.home.HomeActivity\n    sa.urtv.rescue/sa.urtv.home.setup.RescueHome\n"));
         LinkedHashSet<String> both = new LinkedHashSet<>(Arrays.asList(STOCK, TVL));
+        System.out.println("VOICE " + StockMigration.voiceDue(true, false, null, null) + " " + StockMigration.voiceDue(false, false, null, null) + " " + StockMigration.voiceDue(true, true, null, null)
+            + " " + StockMigration.voiceDue(true, false, "on 1", null) + " " + StockMigration.voiceDue(true, false, null, "told\n"));
         System.out.println("GOOGLE " + StockMigration.googleStockOff(both, both, STOCK, TVL) + " " + StockMigration.googleStockOff(both, new LinkedHashSet<>(Collections.singletonList(TVL)), STOCK, TVL)
             + " " + StockMigration.googleStockOff(both, new LinkedHashSet<String>(), STOCK, TVL) + " " + StockMigration.googleStockOff(new LinkedHashSet<>(Collections.singletonList("com.tcl.home")), new LinkedHashSet<>(Collections.singletonList("com.tcl.home")), STOCK, TVL));
 

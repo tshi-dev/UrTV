@@ -86,6 +86,12 @@ answer: its Home watch brings UrTV forward after each Home press («the person's
 `optimize/dock.sh home-watch on`). The in-TV setup's report says `Google TV: Home works through the add-on's watch…` (or that the
 watch is NOT bound). Never turn `launcherx` off (some Google TVs then cannot start). On Xiaomi the add-on's Home key catch is off (R-310: its remote's app buttons and volume), except on the Xiaomi Google TVs listed in `RemoteButtons.XIAOMI_GTV_HOME_CATCH` (MiTV-AFMU0/1, MiTV-AXTU0, MiTV-MZTU0, MiTV-AXFU0; R-405, R-566): add a model there only from a report of that TV.
 
+**With Google TV's home off, Google's voice commands open nothing.** Seen on a TCL 65Q6C (Smart TV Pro G08, Android 14, build AU02, 2.4 GB, remote BT_RC813A, Google app
+7.55.87, UrTV 4.3.8, an old setup's `launcherx` off, 28 Dec 2026): the remote's microphone hears «افتح يوتيوب» and «ابحث في أفلام كوميدية» right, Google sends its `provider.OPEN`
+answer and marks it done, and no activity starts: our home stays in front, with no message. With `launcherx` turned on for three minutes and nothing else changed, the same
+commands started `launcherx/.gateway.LauncherDeepLink` in half a second and Google TV's screen came up. The answer names `launcherx`, so no other home can take it. An old setup's
+TV gets that home back once «إضافات تلفزيونك» runs (`SetupHook.migrate`); until then the home says so once (`StockMigration.VOICE_OFF`).
+
 ## When the setup wizard owns the Wi-Fi (TCL G08/G10/G14, Google TV sets)
 
 On many TCL sets (G08, G10, G14; Android 12–14) and other Google TV sets (a G7max), the Wi-Fi network was saved during the

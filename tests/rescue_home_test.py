@@ -98,6 +98,10 @@ check("at the home's start, a TV switched from the PC: asked of the app's own pa
       "queryIntentActivities(" in nj and nj.index("if (!AdbKeys.exists(app))") < nj.index("SetupSession.openAny(") and "StockMigration.TOLD_MARK" in nj and "googleHome(app) && !extrasBound(app) ? StockMigration.TOLD_FIRST : StockMigration.TOLD" in nj and "migrateStockNoJournal()" in nj
       and "noJournal(app, store);" in hook)
 
+tell = hook[hook.index("private static void tellVoice("):].split("\n    }\n")[0]
+check("Google's voice opens nothing with Google TV's home off: said once, on both ways, before the return that leaves that home off; written down before it is shown",
+      mig.index("tellVoice(app, store);") < mig.index("if (googleHome(app) && !extrasBound(app)) return;") and nj.index("if (!AdbKeys.exists(app))") < nj.index("tellVoice(app, store);") < nj.index("if (googleHome(app) && !extrasBound(app)) return;")
+      and "getApplicationInfo(SetupEngine.LAUNCHERX, 0).enabled" in tell and tell.index("store.put(StockMigration.VOICE_MARK") < tell.index("S.tv(StockMigration.VOICE_OFF)"))
 if not shutil.which("javac"):
     print("SKIP the rescue home scenarios: no javac"); sys.exit(1 if failed else 0)
 with tempfile.TemporaryDirectory() as tmp:
@@ -116,6 +120,7 @@ for l in steps.stdout.splitlines():
 check("armed(): the alias's line, whatever the spacing; nothing or another home: not armed", got.get("ARMED") == "ARMED true false false", got.get("ARMED"))
 check("stockHomeOn(): ours, the rescue, Settings and the setup wizard are not a stock home", got.get("STOCKON") == "STOCKON false true false false", got.get("STOCKON"))
 check("packages(): the components' packages of the answer", got.get("PKGS") == f"PKGS [{STOCK}, sa.urtv.rescue]", got.get("PKGS"))
+check("voiceDue(): Google TV's home off and no add-on; never with that home on, the add-on running, the person's own «عطّل واجهة المصنع», or said already", got.get("VOICE") == "VOICE true false false false false", got.get("VOICE"))
 check("googleStockOff(): launcherx first, else tvlauncher; another maker's home is never guessed", got.get("GOOGLE") == f"GOOGLE {STOCK} com.google.android.tvlauncher null null", got.get("GOOGLE"))
 check("R1 the step arms the alias before the stock home goes; Home stays ours", got.get("R1") == "R1 DONE armed=true armBeforeStockOff=true stockOff=true homeOurs=true", (got.get("R1"), out.stderr[-500:]))
 check("R2 the one-press restore: the stock home back, the alias off", got.get("R2") == "R2 DONE armed=false stockOn=true", got.get("R2"))
