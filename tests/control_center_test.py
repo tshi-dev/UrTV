@@ -51,7 +51,7 @@ check("one page (4.4, the owner's yes of 26 Dec 2026): the whole screen over the
       and "in.animate().alpha(1f).translationY(0f).setDuration(OPEN_MS).setInterpolator(Motion.ease())" in center and "final boolean fade = Ram.low(anchor.getContext());" in center and "if (!fade) in.setTranslationY(px(RISE));" in center
       and "ScrollView" not in center and "setScrollY" not in center and center.count("Bitmap.create") == 1 and "Bitmap.createBitmap(ControlTint.larger(" in center and "ControlLayout" not in center and not (HOME / "ControlLayout.java").exists())
 check("four large blocks (the games with their joystick, the matches, the screensaver, the settings) and one line of eight round ones under them, each with its line (ControlShape); what there is no place for is on the second page",
-      'BIG = {"games", "matches", "saver", "settings"}' in shape and 'SMALL = {"net", "sound", "bluetooth", "sleep", "speed", "city", "tv", "off", "adhan", "guests", "mirror", "restart", "apps"}' in shape and "LARGE = 4, PLACES = 8, ROUNDS = 8;" in shape
+      'BIG = {"games", "matches", "saver", "settings"}' in shape and 'SMALL = {"net", "sound", "bluetooth", "sleep", "speed", "city", "tv", "off", "adhan", "guests", "mirror", "restart", "apps", "asleep"}' in shape and "LARGE = 4, PLACES = 8, ROUNDS = 8;" in shape
       and "new GamesMark(" in center
       and 'S.t("المزيد"), () -> showMore(null)' in center and "TruncateAt.END" in center and "decodeResource" not in center and "ControlText.networkDetail" not in center)
 check("the focus: a solid fill in the look's colours with its ink, coming in over the one motion (Motion: 200 ms, couch-tv's curve)",
@@ -146,16 +146,16 @@ check("R-563: OK on «البلوتوث» tries each Bluetooth screen that resolv
       and "guarded(path, packageOf(tries.get(0)), name, () -> { for (Intent i : tries) if (launch(i)) return; });" in lfg
       and "} catch (RuntimeException e) {\n            return false;" in main[main.find("private boolean launch(Intent i) {"):][:400], lfg)
 apps_block = text[text.index("static final String[] APPS_ACTIONS = {"):text.index("};", text.index("static final String[] APPS_ACTIONS = {"))]
-check("PR #18 «إدارة التطبيقات»: the apps actions in order, each in the manifest's <queries>, the block only when one resolves, behind the TV settings' lock, the last one of the second page",
+check("PR #18 «إدارة التطبيقات»: the apps actions in order, each in the manifest's <queries>, the block only when one resolves, behind the TV settings' lock, the last of the second page before «البيت نايم»",
       re.findall(r'"([A-Za-z0-9_.]+)"', apps_block) == ["android.settings.MANAGE_ALL_APPLICATIONS_SETTINGS", "android.settings.MANAGE_APPLICATIONS_SETTINGS", "android.settings.APPLICATION_SETTINGS"]
       and all(f'<action android:name="{a}" />' in manifest.split("<queries>")[1].split("</queries>")[0] for a in re.findall(r'"([A-Za-z0-9_.]+)"', apps_block))
       and "final Intent apps = appsIntent();" in center and "if (apps != null)" in center and "host.launchGuarded(ParentalPolicy.PILL_TV_SETTINGS, apps, ControlText.APPS)" in center
-      and '"mirror", "restart", "apps"};' in shape and 'LATE_OFF = {"apps", "restart"}' in center and 'putString("known"' in center)
+      and '"mirror", "restart", "apps", "asleep"};' in shape and 'LATE_OFF = {"apps", "restart"}' in center and 'putString("known"' in center)
 check("Wi-Fi and Bluetooth side by side, first (docs/UX-REVIEW.md): the network tile, then Bluetooth, then the rest",
       center.index('tile("net"') < center.index('tile("bluetooth"') < center.index('tile("sound"') < center.index('tile("speed"')
       < center.index('tile("sleep"') < center.index('tile("off"') < center.index('tile("mirror"') < center.index('tile("saver"'))
-check("nineteen things at most: «المباريات» (4.4, the one page), «إعادة التشغيل» (PR #65, only while the add-on is on), «الإعدادات» (4.4 beta 4), «إدارة التطبيقات» (PR #18), sleep, off, network, speed, sound, «الأذان والإقامة» (4.3.3), mirroring, Bluetooth, screensaver, the city, the games, «وضع الضيوف» (4.5), the build line, the TV's settings, and (4.4 #62, only while something plays) the black screen",
-      len(re.findall(r'tile\("[a-z]+"', center)) == 19, re.findall(r'tile\("[a-z]+"', center))
+check("twenty things at most: «البيت نايم» (4.4), «المباريات» (4.4, the one page), «إعادة التشغيل» (PR #65, only while the add-on is on), «الإعدادات» (4.4 beta 4), «إدارة التطبيقات» (PR #18), sleep, off, network, speed, sound, «الأذان والإقامة» (4.3.3), mirroring, Bluetooth, screensaver, the city, the games, «وضع الضيوف» (4.5), the build line, the TV's settings, and (4.4 #62, only while something plays) the black screen",
+      len(re.findall(r'tile\("[a-z]+"', center)) == 20, re.findall(r'tile\("[a-z]+"', center))
 # ---- no traffic before OK
 check("the only network code is the speed test's, and it is started by the tile's OK on a worker thread",
       "new SpeedTest()" in center and "HttpURLConnection" not in center and "new Thread(" in center.split("private void speedTest")[1]
@@ -178,10 +178,10 @@ check("the phone remote and the accessibility service are untouched by it (the s
 prev = (ROOT / "android/launcher/src/main/java/sa/urtv/home/tilawah/AdhanPreview.java").read_text(encoding="utf-8")
 check("4.3.3 «الأذان والإقامة»: the next prayer and its iqama from the home's own times (the adhan bar's DayParts, no thread at the panel's opening); OK plays SECONDS of that prayer's muezzin (Fajr's own for Fajr; 4.4: its own choice and level) the voice picker's way",
       "final long[] times = host.adhanTimes();" in center and "ControlText.nextPrayer(times, System.currentTimeMillis())" in center and "AdhanPreview.play(act, sa.urtv.home.tilawah.AdhanPreview.prayerOf(next))" in center
-      and "public static final int SECONDS = 15;" in prev and "MusicService.adhan(app, v, Adhan.name(v), SECONDS, prayer)" in prev and "p.playFor(app, prayer)" in prev and "\"adhan-preview\").start();" in prev   # 4.4 (QA-8): picked on a thread
+      and "public static final int SECONDS = 15;" in prev and "MusicService.adhan(app, v, Adhan.name(app, v), SECONDS, prayer)" in prev and "p.playFor(app, prayer)" in prev and "\"adhan-preview\").start();" in prev   # 4.4 (QA-8): picked on a thread
       and "DayParts.now(MainActivity.this, lastCfg.placeFragment(), lastCfg.placeTicket())" in main)
 check("PR #65 «إعادة التشغيل»: the TV's own power menu through the add-on (an app cannot restart Android), only while its service is on, asked off the UI thread; no menu: a line about the remote's power key; on the second page",
-      center.split('tile("restart"')[0].rstrip().endswith("if (Extras.enabled())") and 'LATE_OFF = {"apps", "restart"}' in center and '"mirror", "restart", "apps"};' in shape
+      center.split('tile("restart"')[0].rstrip().endswith("if (Extras.enabled())") and 'LATE_OFF = {"apps", "restart"}' in center and '"mirror", "restart", "apps", "asleep"};' in shape
       and "new Thread(() -> {\n            if (Extras.powerMenu()) return;" in center and "Toast.LENGTH_LONG" in center.split("private void powerMenu()")[1]
       and "call(ExtrasWords.POWER_MENU, null, null)" in src("Extras.java") and "performGlobalAction(GLOBAL_ACTION_POWER_DIALOG)" in (ROOT / "android/extras/src/main/java/sa/urtv/home/ExtrasA11yService.java").read_text(encoding="utf-8")
       and "case ExtrasWords.POWER_MENU:" in (ROOT / "android/extras/src/main/java/sa/urtv/home/ExtrasCallProvider.java").read_text(encoding="utf-8") and "permission.REBOOT" not in manifest)

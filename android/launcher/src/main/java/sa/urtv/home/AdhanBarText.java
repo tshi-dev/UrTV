@@ -10,6 +10,8 @@ final class AdhanBarText {
     static final int BEFORE_MIN = 10;
     /** minutes from adhan to iqama for Fajr, Dhuhr, Asr, Maghrib and Isha: what the page's «الإقامة بعد» has always used */
     static final int[] IQAMA = {25, 20, 20, 10, 20};
+    /** the minutes in use: the same until the person sets their mosque's (IqamaMinutes) */
+    static volatile int[] iqama = IQAMA;
     /** the bar's prayers (Fajr, Dhuhr, Asr, Maghrib, Isha) as PrayerTimes numbers, for the hidden mask */
     private static final int[] HIDE_BIT = {0, 2, 3, 4, 5};
 
@@ -35,7 +37,7 @@ final class AdhanBarText {
             double toAdhan = (adhan[i] - now) / 60000.0;
             String name = S.tv(i == 1 && friday ? "الجمعة" : NAMES[i]);
             if (toAdhan > 0 && toAdhan <= lead) return S.t("أذان %s بعد %s", name, minutes((int) Math.ceil(toAdhan), latin));
-            int gap = i == 1 && friday ? 0 : IQAMA[i];
+            int gap = i == 1 && friday ? 0 : iqama[i];
             double toIqama = (adhan[i] + gap * 60000L - now) / 60000.0;
             if (now >= adhan[i] && toIqama > 0) return S.t("إقامة %s بعد %s", name, minutes((int) Math.ceil(toIqama), latin));
         }

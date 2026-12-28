@@ -20,7 +20,7 @@ import java.util.Map;
 import sa.urtv.screensaver.games.link.LinkGame;
 
 /**
- * What lies on the table of «اربط الكلمات» (docs/GAMES-LOOK.md): the wood, the agents' cards, the little key card in its stand. Our own drawing: the agents are the people of our games
+ * What lies on the table of «الكلمة المخفية» (docs/GAMES-LOOK.md): the wood, the agents' cards, the little key card in its stand. Our own drawing: the agents are the people of our games
  * in one colour of their team, with their own eyes (no dark glasses). Every kind has a mark of its own too (`mark`), so nobody needs the colour. The simple look has the same cards without people. The bitmaps are kept
  * while the screen is open.
  */

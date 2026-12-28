@@ -48,7 +48,10 @@ import java.util.List;
  *   phone_cities  arg = words           -> cities: the built-in names that match (at most 20)
  *   clean_mask (READ_CONFIG)  extras mask 0|1|2 -> «الوضع البسيط» as the home has it now (CleanMask)
  *   guests_mask (READ_CONFIG)  extras mask 0|1 -> «وضع الضيوف» as the home has it now (GuestsMask)
+ *   asleep_mask (READ_CONFIG)  extras until = its end, by the time since the TV started, 0 for off -> «البيت نايم» (Asleep)
  *   eid_mask (READ_CONFIG)  extras eid = the page's words -> «تهنئة العيد» as the home has it now (EidMask)
+ *   turn_people (READ_CONFIG) -> names («دور مين؟», TurnPeople)
+ *   school_mask (READ_CONFIG)  extras on 0|1 -> «صباح المدرسة» as the home has it now (SchoolMask)
  *   games_copy (READ_CONFIG) -> copy: the games' settings; phone_games_restore  extras copy -> written (GamesCopy, 4.4 «نسخة احتياطية»)
  *   phone_backup_restore  extras copy (SettingsCopyRule's text) -> written: how many values were written, -1 for none (4.4 «نسخة احتياطية»)
  * Nothing else can be set this way.
@@ -83,7 +86,7 @@ public class ConfigProvider extends ContentProvider {
         }
         if (isOwn(uri)) {
             MatrixCursor o = new MatrixCursor(new String[] {"n", "mode", "rev", "dates", "home", "dark"});
-            StringBuilder dates = new StringBuilder();   // «ألبوم صوري»: the day each photo was added, comma separated, in the list's order; read (a stat of each file) only when the query asks for it
+            StringBuilder dates = new StringBuilder();   // «ألبوم صوري»: the day each photo was taken, comma separated, in the list's order, empty where nobody knew; read (a small file each) only when the query asks for it
             int count = Own.count(getContext());
             if (projection == null || java.util.Arrays.asList(projection).contains("dates")) for (int k = 1; k <= count; k++) dates.append(k > 1 ? "," : "").append(Own.date(getContext(), k));
             o.addRow(new Object[] {count, Own.mode(getContext()), p.ownRev(), dates.toString(), p.homeMineEffective(), p.nightPics() ? OwnDark.list(getContext()) : ""});   // «dark»: 4.4 «صور ليلية», the numbers of the dark ones (each measured once; never on the UI thread); «home»: what the HOME does with «صوري» (its own choice, else the mode above)
@@ -136,11 +139,31 @@ public class ConfigProvider extends ContentProvider {
             GuestsMask.keep(c, extras == null ? -1 : extras.getInt("mask", -1));
             return new Bundle();
         }
+        if ("asleep_mask".equals(method)) {   // 4.4 «البيت نايم» was pressed in the home: until when, 0 for off (Asleep)
+            Context c = getContext();
+            if (c == null || c.checkCallingPermission("sa.urtv.screensaver.READ_CONFIG") != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                throw new SecurityException("the home only");
+            Asleep.keep(c, extras == null ? -1 : extras.getLong("until", -1));
+            return new Bundle();
+        }
         if ("eid_mask".equals(method)) {   // 4.5 «تهنئة العيد»: its switch, or the answer to «العيد بكرة؟», in the home: our copy of it now (EidMask)
             Context c = getContext();
             if (c == null || c.checkCallingPermission("sa.urtv.screensaver.READ_CONFIG") != android.content.pm.PackageManager.PERMISSION_GRANTED)
                 throw new SecurityException("the home only");
             EidMask.keep(c, extras == null ? null : extras.getString("eid"));
+            return new Bundle();
+        }
+        if ("turn_people".equals(method)) {   // 4.4 «دور مين؟»: the names this TV already has (TurnPeople)
+            Context c = getContext();
+            if (c == null || c.checkCallingPermission("sa.urtv.screensaver.READ_CONFIG") != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                throw new SecurityException("the home only");
+            return TurnPeople.names(c);
+        }
+        if ("school_mask".equals(method)) {   // 4.5 «صباح المدرسة»: its switch in the home: our copy of it now (SchoolMask)
+            Context c = getContext();
+            if (c == null || c.checkCallingPermission("sa.urtv.screensaver.READ_CONFIG") != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                throw new SecurityException("the home only");
+            SchoolMask.told(c, extras != null && extras.getInt("on") == 1);
             return new Bundle();
         }
         if ("counts_on".equals(method)) {   // 4.4 «إحصائية الاستخدام»: where the QR code of Zadhm's page in the home leads (docs/COUNTS.md)
@@ -206,7 +229,7 @@ public class ConfigProvider extends ContentProvider {
                     try {
                         if (!dir.isDirectory() && !dir.mkdirs()) throw new java.io.IOException("no folder");
                         try (java.io.OutputStream o = new java.io.FileOutputStream(Own.incoming(c))) { o.write(jpeg); }
-                        why = Own.add(c, Own.incoming(c));
+                        why = Own.add(c, Own.incoming(c), extras.getString("taken", ""));   // 4.4: the day it was taken, the one thing the phone says of it
                     } catch (java.io.IOException e) {
                         Own.incoming(c).delete();
                         why = "no room";
@@ -268,6 +291,8 @@ public class ConfigProvider extends ContentProvider {
                 // the home's own pages: «الأسواق», «ترتيب الشاشة», the countdown's date (the phone's API never sends these)
                 for (String k : new String[] {"stocks", "markets", "lite", "cards_place", "countdown", "cdname", "cdmore"}) if (extras != null && extras.getString(k) != null) i.putExtra(k, extras.getString(k));
                 if (extras != null && extras.getString("stocks_page") != null) i.putExtra("stocks_page", extras.getString("stocks_page"));   // R-1106: from the stocks page's own choices
+                // the prayer times' minutes, all five at once, from the home's «الجوال والأذان» (an accepted phone); SaverReceiver.set checks them again
+                if (extras != null && extras.getString("prayeradj") != null) { i.putExtra("prayeradj", extras.getString("prayeradj")); for (String k : PrayerAdj.KEYS) if (extras.getString("adj_" + k) != null) i.putExtra("adj_" + k, extras.getString("adj_" + k)); }
                 for (String k : IftarSetting.KEYS) if (extras != null && extras.getString(k) != null) i.putExtra(k, extras.getString(k));   // 4.5: and «رمضان في البيت»
                 String r = SaverReceiver.set(c, p, i);
                 out.putBoolean("ok", r.startsWith("saved"));

@@ -79,7 +79,7 @@ public class MainActivity extends Activity {
     private final Runnable snapTick = new Runnable() {
         @Override public void run() {
             if (!alive || ++snapTries > SaverSnapshot.TRIES) return;
-            if (web != null && !net.covered() && !NowPlayingBridge.reminderCard() && SaverSnapshot.capture(MainActivity.this, getWindow(), shownUrl, web, ok -> {
+            if (web != null && !net.covered() && !NowPlayingBridge.reminderCard() && !Asleep.on(MainActivity.this) && SaverSnapshot.capture(MainActivity.this, getWindow(), shownUrl, web, ok -> {
                 if (ok || !alive) return;
                 snapHandler.removeCallbacks(this);
                 snapHandler.postDelayed(this, SaverSnapshot.AGAIN_MS);   // nothing was saved: again, TRIES at most

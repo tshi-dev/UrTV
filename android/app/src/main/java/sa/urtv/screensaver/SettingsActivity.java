@@ -139,6 +139,7 @@ public class SettingsActivity extends Activity {
     @Override
     protected void attachBaseContext(android.content.Context base) {
         android.content.Context en = S.wrap(base);
+        madeSit = S.sit();
         if (S.en()) { super.attachBaseContext(TextScale.fit(en)); return; }   // 4.4 beta 4: the words scaled to the screen (TextScale)
         android.content.res.Configuration c = new android.content.res.Configuration(en.getResources().getConfiguration());
         c.setLocale(new java.util.Locale("ar"));
@@ -169,8 +170,11 @@ public class SettingsActivity extends Activity {
         final boolean askCity = getIntent().getBooleanExtra("pickCity", false);   // the home's «المدينة» (control center, the question bar): 4.3.3 the one city row, its chooser open
         getIntent().removeExtra("pickCity");
         if (askCity) cityRow();
-        final String room = roomed(screen) ? screen : null, roomWant = room == null ? null : forceWant;   // 4.4 «شاشتك»: an old link to a row of the look or of the screensaver opens its room, on it
+        final boolean again = getIntent().getBooleanExtra("sitAgain", false);   // sitSeen: the first screen on «شاشتك», not its page again
+        getIntent().removeExtra("sitAgain");
+        final String room = !again && roomed(screen) ? screen : null, roomWant = room == null ? null : forceWant;   // 4.4 «شاشتك»: an old link to a row of the look or of the screensaver opens its room, on it
         if (room != null) { forceWant = null; screen = classic ? null : SettingsHub.LOOK; hubAt = SettingsHub.LOOK; sideFocus = !classic; }
+        if (again) { screen = classic ? null : SettingsHub.LOOK; hubAt = SettingsHub.LOOK; sideFocus = !classic; }
         if (screen == null && !classic) { screen = SettingsHub.PRAY; sideFocus = true; }   // the side list: the first section shown, the focus on its item there
         final boolean askTeams = getIntent().getBooleanExtra("manageTeams", false);   // 4.3.1: the matches page's «فرقي»
         getIntent().removeExtra("manageTeams");
@@ -607,6 +611,15 @@ public class SettingsActivity extends Activity {
     /** a choice of «شاشتك» was kept: the settings (and the page over them) say it */
     void redraw() { render(); }
 
+    private String madeSit = SitSize.USUAL;   // «مكان جلوسك» this screen was made for
+
+    /** «شاشتك» closed with another place chosen on it: the settings again in that size, on the same item; nothing moves while the person is choosing */
+    void sitSeen() {
+        if (isFinishing() || isDestroyed() || madeSit.equals(prefs.sit())) return;
+        startActivity(new Intent(this, SettingsActivity.class).putExtra("sitAgain", true));
+        finish();
+    }
+
     /** «الإضاءة» was chosen there: this screen at once, the home and the others as they come up */
     void lookSeen() {
         look = GlassSource.page(this, root, couchVeil()); tvosVeil();
@@ -825,6 +838,9 @@ public class SettingsActivity extends Activity {
         // 4.5 «تهنئة العيد»: the home's own page (its switch, the day of the Eid, the greeting as it will be)
         row("تهنئة العيد", EidMask.on(this) ? "مفعّل، ليلة العيد وأيامه" : "متوقف، ليلة العيد وأيامه", R.drawable.ic_eid,
             new Runnable() { public void run() { openHomePage("EidActivity"); } });
+        // 4.5 «تكبير العيد»: its switch is on the same page, under the greeting's
+        row("تكبير العيد", EidMask.takbeer(this) ? "مفعّل، بعد الصلاة أيام العيد" : "متوقف، بعد الصلاة أيام العيد", R.drawable.ic_eid,
+            new Runnable() { public void run() { openHomePage("EidActivity", "takbeer"); } });
         // 4.4 «صور ليلية»: dark pictures and soft words from Isha to Fajr, on the home and the screensaver, in place of the dimming (NightPics)
         if (prefs.nightPics()) OwnDark.soon(this, () -> runOnUiThread(() -> { if (!isDestroyed()) render(); }));
         row("صور ليلية", prefs.nightPicsLabel(), R.drawable.ic_eye,
@@ -979,6 +995,10 @@ public class SettingsActivity extends Activity {
             pickOne("الساعة", Prefs.HOME_CLOCK_NAMES, java.util.Arrays.asList(Prefs.HOME_CLOCKS).indexOf(prefs.homeClock()), i -> prefs.setLookPart("clock", Prefs.HOME_CLOCKS[i])); } });
         row("شكل التطبيقات", Prefs.appsStyleLabel(prefs.appsStyle()) + couchFixed(), R.drawable.ic_eye, new Runnable() { public void run() {
             pickOne("شكل التطبيقات", Prefs.HOME_APPS_NAMES, java.util.Arrays.asList(Prefs.HOME_APPS).indexOf(Prefs.appsWay(prefs.appsStyle())), i -> prefs.setLookPart("apps", Prefs.HOME_APPS[i])); } });
+        row("مكان جلوسك", Prefs.sitName(prefs.sit()), R.drawable.ic_eye, new Runnable() { public void run() {
+            pickOne("مكان جلوسك", Prefs.SIT_NAMES, java.util.Arrays.asList(Prefs.SITS).indexOf(prefs.sit()), i -> { prefs.setSit(Prefs.SITS[i]); root.post(() -> sitSeen()); }); } });
+        row("ألوان الأيقونات", prefs.iconsCalm() ? "لون واحد، هادي لكل التطبيقات" : "بألوانها، كل تطبيق مثل ما هو", R.drawable.ic_eye, new Runnable() { public void run() {
+            pickOne("ألوان الأيقونات", Prefs.ICON_LOOK_NAMES, prefs.iconsCalm() ? 1 : 0, i -> prefs.setIconLook(Prefs.ICON_LOOKS[i])); } });
         // 4.4 beta 2 (the owner): «محاذاة التطبيقات», the apps row in the middle (the default), right or left, in every look; the clock never moves
         row("محاذاة التطبيقات", Prefs.appsAlignLabel(prefs.appsAlign()) + (tvosFixed().isEmpty() ? couchFixed() : ""), R.drawable.ic_eye, new Runnable() { public void run() {
             pickOne("محاذاة التطبيقات", Prefs.APPS_ALIGN_NAMES, java.util.Arrays.asList(Prefs.APPS_ALIGNS).indexOf(prefs.appsAlign()), i -> { prefs.setAppsAlign(Prefs.APPS_ALIGNS[i]); prefs.lookChanged(); }); } });
@@ -1115,6 +1135,8 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() { prefs.setHomeRows(!prefs.homeRows()); render(); } });
         row("أسماء المصادر", "غيّر اسم كل مصدر، مثل PS5", R.drawable.ic_settings,
             new Runnable() { public void run() { openInputNames(); } });
+        // 4.4 «يفتح على طول»: one of the favourites opens by itself when the TV starts on our home; a TV that starts on its last source or its maker's home is not ours to change, and the row says so
+        row("أول ما يشتغل التلفزيون", startAppLabel(), R.drawable.ic_play, new Runnable() { public void run() { pickStartApp(); } });
         row("تعديل المفضلة", "تحريك التطبيقات على الشاشة الرئيسية وحذفها", R.drawable.ic_star,
             new Runnable() { public void run() { openDockEdit(); } });
         // first in «الجوال والتحديث» (TV6 row 21: a tester did not find it, and phone control stayed on). This app cannot see the home's
@@ -1158,12 +1180,25 @@ public class SettingsActivity extends Activity {
         // 4.5 «وضع الضيوف»: the home's own page (its switch, the guests' Wi-Fi); it asks for the PIN itself
         row("وضع الضيوف", GuestsMask.on(this) ? "مفعّل، وأشياءك مخفية لين يروحون" : "ترحيب لضيوفك، وأشياءك تختفي لين يروحون", R.drawable.ic_guests,
             new Runnable() { public void run() { openHomePage("GuestsActivity"); } });
+        // 4.4 «وش نلعب؟»: its box at the end of the row of games (GamePrefs.playBox)
+        final boolean playBox = GamePrefs.playBox(this);
+        row("وش نلعب؟", playBox ? "مفعّل، آخر الألعاب: تقولون كم أنتم، ويختار لكم لعبة" : "متوقف، يختار لكم لعبة تناسبكم", R.drawable.ic_hub_games,
+            new Runnable() { public void run() { GamePrefs.setPlayBox(SettingsActivity.this, !playBox); render(); } });
+        // 4.4 «البيت نايم»: the home's own page (how long)
+        row("البيت نايم", Asleep.on(this) ? "مفعّل، ويرجع كل شي وحده" : "ساعة أو ساعتين أو إلى الفجر، ما يطلع منا أي صوت", R.drawable.ic_asleep,
+            new Runnable() { public void run() { openHomePage("AsleepActivity"); } });
         // 4.5 «ختمة البيت»: the home's own page; the parts and the names are kept here (KhatmaStore), and changed there and from the phones
         row("ختمة البيت", "ثلاثين جزء يتقاسمها أهل البيت، من التلفزيون ومن الجوال", R.drawable.ic_khatma,
             new Runnable() { public void run() { openHomePage("KhatmaActivity"); } });
+        // 4.5 «صباح المدرسة»: the home's own page; off until it is turned on there, and offered nowhere else
+        row("صباح المدرسة", SchoolMask.on(this) ? "مفعّل، كم باقي وتطلعون للمدرسة" : "كم باقي وتطلعون للمدرسة، كبير على شاشتك", R.drawable.ic_school,
+            new Runnable() { public void run() { openHomePage("SchoolActivity"); } });
         // 4.5: behind the family PIN, which «الرقابة الأبوية» asks for before it opens it
         row("وقت الأطفال كل يوم", "كم يتفرّجون كل يوم، ويمشي وحده", R.drawable.ic_clock,
             new Runnable() { public void run() { openKidsTime(); } });
+        // 4.4: the home's own page (TurnActivity), a face of its watching time; nothing of it is seen anywhere until names are chosen there
+        row("دور مين؟", "أسماء البيت بالدور، ومين بعده", R.drawable.ic_turn,
+            new Runnable() { public void run() { openHomePage("TurnActivity"); } });
         row("الرقابة الأبوية", "رمز يقفل التطبيقات والإعدادات، ووضع الأطفال", R.drawable.ic_lock,
             new Runnable() { public void run() { openParental("الرقابة الأبوية"); } });
         row("تصفية المواقع", "تفعيل أو إيقاف، ويرجع الإعداد القديم تلقائياً", R.drawable.ic_eye,
@@ -1206,6 +1241,9 @@ public class SettingsActivity extends Activity {
         // 4.4 beta 4 (the findability review: deleting a photo took ~41 presses, adding one was never said): «صوري والخلفيات» opens with them
         row("أضف صوري من الجوال", "من صفحة الجوال ادخل صوري، وأضف أو احذف", R.drawable.ic_phone,
             new Runnable() { public void run() { openPhoneControl("أضف صوري من الجوال"); } });
+        // 4.4: only a way to its page on the phone; the photos show when the phone starts it, and none is kept
+        row("اعرض صورك على التلفزيون", "من جوالك، وتطلع على الشاشة بدون ما تنحفظ", R.drawable.ic_phone,
+            new Runnable() { public void run() { openPhoneControl("اعرض صورك على التلفزيون"); } });
         row("احذف صورة", Own.count(this) == 0 ? null : "اختر من صورك", R.drawable.ic_eye,
             new Runnable() { public void run() { if (Own.count(SettingsActivity.this) == 0) toast("ما فيه صور بعد: أضفها من الجوال"); else pickOwnToDelete(); } });
         row("صوري (" + arabicNum(Own.count(this)) + "/" + arabicNum(Own.max(this)) + ")", ownLabel(), R.drawable.ic_eye,
@@ -3406,6 +3444,42 @@ public class SettingsActivity extends Activity {
         }
     }
 
+    private String startAppLabel() {
+        String name = homeValue("start_app", "name", "-");
+        return "-".equals(name) ? "ما يفتح شي. إذا كان تلفزيونك يبدأ من شاشتنا، اختر وش يفتح" : S.t("يفتح %s، إذا بدأ التلفزيون من شاشتنا", name);
+    }
+
+    /** nothing, or one of the favourites as the home names them: asked on a thread, and told the same way */
+    private void pickStartApp() {
+        final android.content.Context app = getApplicationContext();
+        new Thread(() -> {
+            final android.os.Bundle got = NowPlayingBridge.startApp(app, null);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                if (got == null) { toast("حدّث تطبيق تلفزيونك أو ثبّته أولاً"); return; }
+                final String[] entries = got.getStringArray("entries"), names = got.getStringArray("names"), labels = new String[entries.length + 1];
+                labels[0] = "ما يفتح شي";
+                System.arraycopy(names, 0, labels, 1, names.length);
+                new Dlg(this).setTitle("أول ما يشتغل التلفزيون")
+                    .setSingleChoiceItems(labels, java.util.Arrays.asList(entries).indexOf(got.getString("chosen")) + 1, (d, i) -> {
+                        d.dismiss();
+                        final String entry = i == 0 ? "" : entries[i - 1];
+                        new Thread(() -> {
+                            final android.os.Bundle now = NowPlayingBridge.startApp(app, entry);   // the row says what the home answered, never what was only asked for
+                            runOnUiThread(() -> {
+                                if (now == null || !entry.equals(now.getString("chosen"))) { toast("ما انحفظ"); return; }
+                                homeSeen.put("start_app", i == 0 ? "-" : names[i - 1]);
+                                getSharedPreferences("hub_seen", MODE_PRIVATE).edit().putString("home_start_app", homeSeen.get("start_app")).apply();
+                                if (!isFinishing() && !isDestroyed()) render();
+                            });
+                        }, "start-app").start();
+                    })
+                    .setNegativeButton("إلغاء", null)
+                    .show();
+            });
+        }, "start-app").start();
+    }
+
     /** «أسماء المصادر» lives in the launcher (it owns the sources list). */
     private void openInputNames() {
         try {
@@ -3569,9 +3643,13 @@ public class SettingsActivity extends Activity {
         return prefs.iftarLead() == 0 ? "متوقف" : prefs.iftarLead() <= 10 ? S.t("عدّ كبير آخر %s دقائق قبل المغرب", prefs.iftarLead()) : S.t("عدّ كبير آخر %s دقيقة قبل المغرب", prefs.iftarLead());
     }
 
-    private void openHomePage(String page) {
+    private void openHomePage(String page) { openHomePage(page, null); }
+
+    /** {@code row}: where on that page to stand; null: where it stands by itself */
+    private void openHomePage(String page, String row) {
         try {
-            startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home." + page));
+            Intent i = new Intent().setClassName("sa.urtv.home", "sa.urtv.home." + page);
+            startActivity(row == null ? i : i.putExtra(row, true));
         } catch (RuntimeException e) {
             toast("حدّث تطبيق تلفزيونك أو ثبّته أولاً");
         }

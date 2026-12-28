@@ -40,6 +40,8 @@ final class WatchTime {
     private static WatchRule.State kept;
     /** the children's every day (KidsDay), beside it in the same file */
     private static KidsDay.Day day;
+    /** «دور مين؟» (TurnRule), in the same file too */
+    private static TurnRule.State turn;
     /** the time is over, as last looked: read by the locks at every press, so never from the disk */
     private static volatile long overUntil;
 
@@ -50,6 +52,7 @@ final class WatchTime {
         if (kept == null) {
             kept = WatchRule.parse(prefs(c).getString("line", ""));
             day = KidsDay.parse(prefs(c).getString("day", ""));
+            turn = TurnRule.parse(prefs(c).getString("turn", ""));
             overUntil = kept.over;
             SharedPreferences old = c.getApplicationContext().getSharedPreferences("sleep", Context.MODE_PRIVATE);
             long end = old.getLong("end", 0), now = System.currentTimeMillis();
@@ -64,7 +67,7 @@ final class WatchTime {
 
     private static void keep(Context c) {
         overUntil = kept.over;
-        prefs(c).edit().putString("line", WatchRule.line(kept)).putString("day", KidsDay.line(day)).apply();
+        prefs(c).edit().putString("line", WatchRule.line(kept)).putString("day", KidsDay.line(day)).putString("turn", TurnRule.line(turn)).apply();
     }
 
     /** the TV as it is now. Read under the class's lock: a look must never bring a time before the last one */
@@ -87,7 +90,7 @@ final class WatchTime {
         return n;
     }
 
-    private static synchronized boolean counts() { return day != null && day.on; }
+    private static synchronized boolean counts() { return day != null && (day.on || TurnRule.ticks(turn)); }
 
     /** our screensaver is on, so nobody watches. While something else plays it cannot be, and it is not asked (its process would be started for nothing) */
     private static boolean saver(Context c) {
@@ -140,7 +143,11 @@ final class WatchTime {
 
     /** nothing runs and nothing is over: the TV as it always is */
     static void stop(Context c) {
-        synchronized (WatchTime.class) { KidsDay.stop(day, state(c), now(c)); }
+        synchronized (WatchTime.class) {
+            WatchRule.State s = state(c);
+            if (s.over > 0) TurnRule.rest(turn);   // after the children's time was over it is the grown-ups who have the TV
+            KidsDay.stop(day, s, now(c));
+        }
         look(c);
     }
 
@@ -179,6 +186,32 @@ final class WatchTime {
         if (!day.on || !n.pin) return -1;
         long now = s.clock.now(n.wall, n.up, n.boot, n.auto);
         return day.ends == 0 || now >= day.ends ? -1 : WatchRule.minutes(KidsDay.left(day, now));
+    }
+
+    // ---- «دور مين؟» (TurnRule)
+
+    interface TurnDo { void on(TurnRule.State t, WatchRule.Now n, long now); }
+
+    /** a press on its page: kept, and everything that shows it hears it */
+    static void turn(Context c, TurnDo what) {
+        synchronized (WatchTime.class) {
+            WatchRule.State s = state(c);
+            WatchRule.Now n = now(c);
+            what.on(turn, n, s.clock.now(n.wall, n.up, n.boot, n.auto));
+        }
+        look(c);
+    }
+
+    /** who takes turns, and whose it is now (a copy) */
+    static synchronized TurnRule.State turn(Context c) { state(c); return TurnRule.parse(TurnRule.line(turn)); }
+
+    /** what is left of this turn, in minutes: never more than the watching time has. 0: it has no time, or it waits for a press */
+    static synchronized int turnLeft(Context c) {
+        WatchRule.State s = state(c);
+        if (!TurnRule.ticks(turn)) return 0;
+        WatchRule.Now n = now(c);
+        long left = TurnRule.left(turn, n), end = s.end == 0 ? 0 : WatchRule.left(s, n);
+        return Math.max(1, WatchRule.minutes(end > 0 ? Math.min(left, end) : left));
     }
 
     /** kids mode was turned on or off, or the PIN is gone: the day begins or rests now, not at the next minute */
@@ -253,7 +286,7 @@ final class WatchTime {
     static void resumed(Context c) {
         synchronized (WatchTime.class) {
             WatchRule.State s = state(c);
-            if (s.end == 0 && s.over == 0 && !day.on) return;
+            if (s.end == 0 && s.over == 0 && !day.on && !TurnRule.ticks(turn)) return;
         }
         look(c);
     }
@@ -277,6 +310,7 @@ final class WatchTime {
     /** What is due is done, and the next look is planned. {@code idle}: our screensaver is on, so nobody watches (only a thread asks it) */
     private static void look(final Context app, final Runnable end, boolean idle) {
         final WatchRule.Do d;
+        final TurnRule.Do t;
         final boolean was, is, kids;
         synchronized (WatchTime.class) {
             WatchRule.State s = state(app);
@@ -284,6 +318,8 @@ final class WatchTime {
             if (idle) n.using = false;
             was = overUntil > 0;
             d = KidsDay.look(day, s, n);
+            t = TurnRule.look(turn, n, s.clock.at, s.over == 0 && day.asked == 0 && !d.end && !d.off && !Guests.on(app), d.warn > 0);
+            if (t.next >= 0 && (d.next < 0 || t.next < d.next && (n.using || !d.wake))) d.next = t.next;   // the sooner of the two; a sleeping TV is woken for the time's end alone
             kids = s.kids;
             keep(app);
             is = s.over > 0;
@@ -295,7 +331,7 @@ final class WatchTime {
             Dock.tellExtras(app);   // the add-on's watch holds the apps while it is over (locks)
         }
         app.sendBroadcast(new Intent(SleepTimer.CHANGED).setPackage(app.getPackageName()));
-        if (d.warn == 0 && !d.page && !d.end && !d.off && !d.ask) {
+        if (d.warn == 0 && !d.page && !d.end && !d.off && !d.ask && t.now == null) {
             if (end != null) end.run();
             return;
         }
@@ -303,6 +339,7 @@ final class WatchTime {
             boolean handed = false;
             try {
                 if (d.warn > 0 && awake(app)) WatchNotice.say(app, d.warn, kids);
+                if (t.now != null && awake(app)) WatchNotice.turn(app, t.was, t.now);
                 if (d.page && awake(app)) page(app);
                 if (d.ask && awake(app)) ask(app);
                 if ((d.end || d.off) && awake(app)) {

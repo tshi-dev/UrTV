@@ -29,7 +29,7 @@ public final class AdhanPreview {
             int voice = prayer < 0 ? p.playVoiceFor(app, false) : p.playFor(app, prayer);
             if (voice == PrayerSound.SILENT) voice = p.playVoiceFor(app, prayer == PrayerTimes.FAJR);
             final int v = voice;
-            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> MusicService.adhan(app, v, Adhan.name(v), SECONDS, prayer));
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> MusicService.adhan(app, v, Adhan.name(app, v), SECONDS, prayer));
         }, "adhan-preview").start();
     }
 

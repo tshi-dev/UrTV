@@ -159,6 +159,7 @@ public class PlayerActivity extends Activity {
             title.setText(sa.urtv.home.S.t("سورة %s", cat.surahName(MusicService.currentSurah())));
             int index = MusicService.reciterIndex();
             if (index >= 0 && index < cat.reciters.size()) artist.setText(cat.reciters.get(index).name);
+            if (!MusicService.ownTitle(this).isEmpty()) { title.setText(MusicService.ownTitle(this)); artist.setText(sa.urtv.home.S.t("من صوتياتي")); }   // a recording of the person's own
             kind.setText(Ui.str(this, R.string.now_playing));
             kind.setVisibility(View.VISIBLE);
             live.setVisibility(View.GONE);

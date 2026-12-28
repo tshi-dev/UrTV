@@ -787,6 +787,15 @@
 كل عام وأنتم بخير	May you be well every year
 عيدكم مبارك	Eid Mubarak
 بكرة العيد	Eid is tomorrow
+تكبير العيد	Eid takbir
+ليلة العيد، وقت التكبير	Eid eve, the time of the takbir
+صباح العيد، وقت التكبير	Eid morning, the time of the takbir
+يوم عرفة، بعد الصلاة	The day of Arafah, after the prayer
+ليلة العيد، بعد الصلاة	Eid eve, after the prayer
+يوم العيد، بعد الصلاة	The day of Eid, after the prayer
+أيام التشريق، بعد الصلاة	The days of Tashreeq, after the prayer
+إلى صلاة العيد	Until the Eid prayer
+من فجر عرفة إلى عصر اليوم الثالث عشر	From Fajr on Arafah day to Asr on the thirteenth
 باقي على الإفطار	Time left to iftar
 باقي على الإمساك	Time left to imsak
 تقبّل الله	May Allah accept it
@@ -798,3 +807,14 @@
 ورد اليوم	Daily Quran
 الجزء\u0020	Juz\u0020
 \u0020رمضان\u0020	\u0020Ramadan\u0020
+# 4.5 صباح المدرسة (src/school.js)
+خذوا المظلة	Take an umbrella
+خذوا الجاكيت	Take a jacket
+حر، خذوا موية	Hot, take water
+يلا نطلع	Let’s go
+طلعنا	We’re off
+وينطفي التلفزيون	Turns the TV off
+الله يحفظكم	Take care
+زر الرجوع يخفيها اليوم	Back hides it for today
+ما نبيها	Stop this page
+باقي ونطلع	We leave in

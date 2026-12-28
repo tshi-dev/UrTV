@@ -73,6 +73,8 @@ public final class PhoneServer {
     /** 4.4: the mask of the photo just sent (docs/OWN-PHOTO-MASK.md): a black-and-white PNG the phone redrew at the photo's size; only as image/png */
     public static final String MASK_PATH = "/api/photo-mask";
     public static final int MAX_PHOTO_BODY = 1_000_000;
+    /** 4.4 «اعرضها على التلفزيون»: a photo to show, made as small as one for «صوري» */
+    public static final String SHOW_PATH = "/api/show";
     /** 4.4 «صوتياتي»: one piece of a sound file (application/octet-stream), at most AudioRules.CHUNK; the file comes in many such pieces */
     public static final String AUDIO_PATH = "/api/audio_piece";
     public static final int MAX_AUDIO_BODY = 512 * 1024;
@@ -232,7 +234,7 @@ public final class PhoneServer {
         if (p[0].equals("POST")) {
             String cl = h.get("content-length");
             String ct = String.valueOf(h.get("content-type")).toLowerCase(Locale.ROOT).trim();
-            boolean photo = target.equals(PHOTO_PATH) && "image/jpeg".equals(ct) || target.equals(MASK_PATH) && "image/png".equals(ct);
+            boolean photo = target.equals(PHOTO_PATH) && "image/jpeg".equals(ct) || target.equals(SHOW_PATH) && "image/jpeg".equals(ct) || target.equals(MASK_PATH) && "image/png".equals(ct);
             boolean audio = target.equals(AUDIO_PATH) && "application/octet-stream".equals(ct);
             boolean restore = target.equals(RESTORE_PATH) && "application/octet-stream".equals(ct);
             if (cl == null || !cl.matches(photo || audio || restore ? "[0-9]{1,7}" : "[0-9]{1,5}")) fail(411);

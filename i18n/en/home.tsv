@@ -305,7 +305,7 @@
 إيقاف التشغيل الآن	Stop now
 يتوقف بعد %1$s دقيقة	Stops in %1$s min
 يمين/يسار بين الأقسام، اختيار للفتح، رجوع للواجهة	Left/right: sections, OK: open, Back: home
-اختيار يشغّل السورة، رجوع للقرّاء	OK: play the surah, Back: the reciters
+اختيار يشغّل السورة، ومطوّل يضيفها لوقت لاحق، رجوع للقرّاء	OK: play the surah, hold OK: keep it for later, Back: the reciters
 اختيار: تشغيل/إيقاف، يمين/يسار: ١٠ ثوانٍ، أسفل مؤقت النوم، رجوع للقائمة	OK: play/pause, Left/right: 10 seconds, Down: sleep timer, Back: list
 اختيار: إيقاف/تشغيل، أسفل مؤقت النوم، رجوع للقائمة	OK: stop/play, Down: sleep timer, Back: list
 رجوع	Back
@@ -845,8 +845,6 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 تذكير	Reminder
 اختيار يوقفه، والتلاوة تعود بعده	OK stops it; the recitation comes back after
 %s، صامت	%s, silent
-اختيار يبدّل: صامت، أو مثل العام، أو مؤذن، أو تسجيلي	OK: choose silent, like the general adhan, a muezzin or my recording
-مثل الأذان العام (%s)	Like the general adhan (%s)
 مثل الأذان العام	Like the general adhan
 ساعات الهدوء	Quiet hours
 لا أدعية ولا تذكيرات وقت النوم، والأذان كما تختار	No duas or reminders at bedtime; the adhan as you choose
@@ -886,7 +884,6 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 مثل صوت التلفزيون	Like the TV’s volume
 من أعلى صوت التلفزيون، وبعد الأذان يرجع صوت التلفزيون مثل ما كان	Of the TV’s highest volume; the TV’s volume comes back after the adhan
 %s، مع تنبيه	%s, with a notice
-الفجر بعد ٢٥ دقيقة من الأذان، والمغرب بعد ١٠، والبقية بعد ٢٠، ولا إقامة لظهر الجمعة	Fajr 25 minutes after the adhan, Maghrib 10, the others 20; no iqama for Friday’s Dhuhr
 بدون صوت	No sound
 تنبيه الإقامة	Iqama notice
 جرس هادئ من نغمتين	A soft two-note bell
@@ -1312,22 +1309,33 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 رقمها السري	Password
 العيدية	Eidiya
 للصغار، بس للوناسة	For the kids, for fun
-بطاقات ثانية	New cards
-تنكتب من جديد	Write them again
 خبّها واخلطها	Hide and mix
-وكل واحد يفتح بطاقة	Then each one opens a card
-عيدك مبارك	Eid Mubarak to you
-انفتحت البطاقات كلها	Every card is open
-كل واحد يختار بطاقة ويفتحها	Everyone picks a card and opens it
-كل ضغطة تبدّل المبلغ، واضغط مطوّل وتكتب كلامك	OK changes the amount, hold OK for your own words
-هدية	A gift
+ظروف ثانية	New envelopes
+كل واحد يختار ظرفه ويفتحه	Everyone picks an envelope and opens it
+افتحه	Open it
+انفتحت الظروف كلها	Every envelope is open
+اكتبوا البطاقات قبل يجون الصغار	Write the cards before the kids come
+ضغطة طويلة تكتب كلامك	Hold OK to write your own words
+اكتبها	Write it
+غيّرها	Change it
 %s ريال	%s riyals
+اضغط اختيار	Press OK
+والدور على اللي بعدك	Now it is the next one's turn
+نجدي	Najdi
+روشان	Roshan
+سدو	Sadu
+نخلة	Palm
+خوص	Khous
+عسيري	Asiri
+ورد طائفي	Taif rose
+شماغ	Shemagh
+عيدك مبارك	Eid Mubarak to you
+هدية	Gift
 اكتب بطاقة وحدة على الأقل	Write at least one card
 تكتبون بطاقات ثانية؟	Write new cards?
 البطاقات هذي تروح	These cards go away
 وش في البطاقة؟	What is on the card?
 مثلاً: مشوار للبحر	For example: a trip to the beach
-البطاقة %s	Card %s
 فاضية	Empty
 أول أيام عيد الفطر	First day of Eid al-Fitr
 ثاني أيام عيد الفطر	Second day of Eid al-Fitr
@@ -1357,6 +1365,12 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 شوفها من الحين	See it now
 ليلة العيد	Eid eve
 أيام التشريق	Days of Tashreeq
+تكبير العيد	Eid takbir
+نذكّركم بتكبير العيد؟	Remind you of the Eid takbir?
+بطاقة هادية بعد الصلاة، بدون صوت	A quiet card after the prayer, with no sound
+الصيغة من فتوى الشيخ ابن باز، رقم %s	Its words are from Sheikh Ibn Baz, fatwa %s
+بعد الصلاة أيام العيد	After the prayer in the days of Eid
+بطاقة هادية على الشاشة الرئيسية وصفحة على شاشة التوقف، بدون صوت. من مغرب ليلة الفطر إلى صلاة العيد، ومن فجر عرفة إلى عصر ثالث أيام التشريق	A quiet card on the home screen and a page on the screensaver, with no sound. From Maghrib on the eve of Eid al-Fitr to the Eid prayer, and from Fajr on Arafah Day to Asr on the third day of Tashreeq
 تجي من مغرب ليلة العيد، وصورك فوقها إذا عندك ألبوم. زر واحد يطفيها لهذا العيد	It comes at sunset on the eve, with your own photos over it if you have an album. One button turns it off for this Eid
 وقت المشاهدة	Watch time
 كم نتفرّج؟	How long do we watch?
@@ -1641,3 +1655,172 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 إزالة كل الجوالات	Remove all phones
 باقي دقيقة ونرجع لشاشة الأطفال	One minute left before we return to the kids home screen
 جوال %s	Phone %s
+دور مين؟	Whose turn?
+خلص دور %1$s، الحين %2$s	%1$s’s turn is over, now %2$s
+الحين دور %s	Now: %s’s turn
+دور مين الحين؟	Whose turn is it now?
+الدور الجاي	Next turn
+دور %1$s	%1$s’s turn
+الأسهم تغيّر الاسم، وزر الاختيار يبدأ الدور	The arrows change the name, and OK starts the turn
+بعدين %s	Then %s
+الأسماء والوقت	Names and time
+ابدأ الدور	Start the turn
+اللي بعده	Next player
+مين في البيت؟	Who is at home?
+من اثنين إلى ستة، وتدور عليهم بالترتيب	Two to six people, in this order
++ أول اسم	+ First name
+كم الدور الواحد؟	How long is a turn?
+نرجع للدور	Back to the turn
+يلا نبدأ	Let’s start
+اكتبوا اسمين ونبدأ	Write two names to start
+اسم ثاني ونبدأ	One more name to start
+بدون أدوار	No turns
+%s موجود في القائمة	%s is on the list already
+غيّروا الاسم	Change the name
+وقفت الأدوار، والأسماء باقية للمرة الجاية	Turns are off. The names stay for next time
+# «يفتح على طول» (StartHome, StartApp)
+نفتح لك %s	Opening %s
+نستنى النت ونفتح لك %s	Waiting for the internet, then opening %s
+%s مطفي، شغّله من ريموته	%s is off. Turn it on with its remote
+أي زر يخلّيك هنا	Any button keeps you here
+%s ما عاد موجود، فما نفتح شي أول ما يشتغل التلفزيون	%s is no longer here, so nothing opens when the TV starts
+افتحه أول ما يشتغل التلفزيون	Open it when the TV starts
+لا تفتحه أول ما يشتغل التلفزيون	Stop opening it when the TV starts
+إذا بدأ التلفزيون من شاشتنا نفتح لك %s	When the TV starts on our home, %s opens by itself
+ما نفتح شي أول ما يشتغل التلفزيون	Nothing opens when the TV starts
+يفتح أول ما يشتغل التلفزيون	Opens when the TV starts
+# 4.5 صباح المدرسة
+أقرب إجازة %s.	Next break: %s.
+آخر يوم	Last day
+وبعده إجازة	Then a break
+وقت ما تطلعون من البيت. العدّ يبدأ قبله بـ%s دقيقة.	When you leave home. The count starts %s minutes before.
+إذا أحد يطلع بعدكم أو قبلكم، العدّ يطلع له بعد.	If someone leaves earlier or later, there is a count for them too.
+لرمضان بس، وبعده يرجع وقتكم وحده.	For Ramadan only. Your usual time comes back after it.
+اليوم بس، وتطلع في يوم المدرسة الجاي.	Today only. It is back on the next school day.
+بكرة بس، وتطلع في يوم المدرسة اللي بعده.	Tomorrow only. It is back on the school day after.
+تشوفون الصفحة مثل ما تطلع الصبح. زر الرجوع يرجّعكم هنا.	The page as it is in the morning. Back brings you here.
+الأسهم على الكلمات الجاهزة، واختيار تكتب كلمتكم، من الريموت أو الجوال.	The arrows go through the ready words. OK writes your own, on the remote or the phone.
+إجازة من قبل	No school that day anyway
+إيه، وقت ثاني	Yes, another time
+اختبار	Test
+الحين إجازة إلى %s.	A school break now, until %s.
+الحين تطلعون للمدرسة الساعة %s	Now you leave for school at %s
+الله يحفظكم	Take care
+اليوم ما فيه مدرسة	No school today
+انطفى صباح المدرسة. ترجّعه من الإعدادات، العائلة والجوال	School morning is off. Turn it on again in Settings, Family and phone
+باقي ونطلع	We leave in
+تطفي صباح المدرسة	Turns School morning off
+تطلع قبل الوقت بـ%s دقيقة، إذا التلفزيون شغّال.	It comes %s minutes before the time, if the TV is on.
+تقويم الإجازات ما وصل للحين، والأعياد نعرفها.	The school calendar is not here yet. The Eids are known.
+حاسب	Computer
+حر، خذوا موية	Hot, take water
+خذوا الجاكيت	Take a jacket
+خذوا المظلة	Take an umbrella
+رحلة	Trip
+رياضة	Sports
+رياضة، سارة	Sports, Sara
+زر الرجوع يخفيها اليوم	Back hides it for today
+صباح المدرسة	School morning
+طلعنا	We’re off
+غداً ما فيه مدرسة	No school tomorrow
+فنية	Art
+في رمضان	In Ramadan
+في رمضان تطلعون في وقت ثاني؟	Do you leave at another time in Ramadan?
+كلمة %s	Word for %s
+كم باقي وتطلعون، كبير على شاشتك وشاشة التوقف	The minutes until you leave, large on your home and screensaver
+ما فيه مدرسة	No school
+ما نبيها	Stop this page
+مثل رياضة، سارة. اكتبها هنا أو من جوالك	Like Sports, Sara. Type it here or on your phone
+مدرسة	School
+مكتبة	Library
+نطلع الساعة	We leave at
+نفس الوقت	Same time
+وتشتغل شاشة التوقف	Starts the screensaver
+وقت ثاني لأهل البيت	A second time
+وما تطلع في الإجازات والأعياد.	It stays away on school breaks and Eids.
+وينطفي التلفزيون	Turns the TV off
+يلا نطلع	Let’s go
+البيت نايم	The house is asleep
+ما يطلع منا أي صوت إلى الفجر	Not a sound from us until Fajr
+ما يطلع منا أي صوت إلى الساعة %s	Not a sound from us until %s
+ما يطلع منا أي صوت، وشاشتنا أهدى للعين	Not a sound from us. Dimmer screens.
+الأذان: %s. وصوت تطبيقاتك الثانية ما يتغيّر	The adhan: %s. The sound of your other apps does not change
+وصوت تطبيقاتك الثانية ما يتغيّر	The sound of your other apps does not change
+إلى الفجر	Until Fajr
+صحّيناه	We are up
+هادي وقصير	Quiet and short
+قصير	Short
+بطاقة بدون صوت	A card, no sound
+مثل ما هو	As it is
+الأذان وهم نايمين؟	The adhan while they sleep?
+الهادي أول التكبير بس، بصوت واطي.	Quiet is the opening takbir only, at a low volume.
+القصير أول التكبير بس.	Short is the opening takbir only.
+البطاقة تكتب وقت الصلاة بدون صوت.	The card shows the prayer time with no sound.
+وتقدر تغيّره من إعدادات الأذان.	You can change it in the adhan settings.
+البيت نايم إلى الفجر، %s	The house is asleep until Fajr, %s
+البيت نايم إلى الساعة %s	The house is asleep until %s
+صحي البيت، ورجعت شاشتك مثل ما كانت	Good to see you up. Your screen is as it was
+هدوء لين تصحّونه	Quiet until you wake it
+الأذان والبيت نايم	The adhan while the house sleeps
+قصير، أول التكبير بس	Short, the opening takbir only
+هادي وقصير، أول التكبير بصوت واطي	Quiet and short, the opening takbir at a low volume
+بطاقة بدون صوت، تكتب وقت الصلاة	A card without sound that shows the prayer time
+مثل ما هو كل يوم	As it is every day
+# 4.4 «اعرض صورك على التلفزيون»
+صور من الجوال	Photos from the phone
+صور %s	%s’s photos
+اعرض صورك على التلفزيون	Show your photos on the TV
+اعرض صورك	Show photos
+جوال يبي يعرض صوره هنا	A phone wants to show its photos here
+يعرض صوره وبس، وما يشوف ولا يغيّر شي ثاني.	It shows its own photos and nothing else. It sees and changes nothing here.
+الضيوف يعرضون صورهم من جوالهم	Guests show photos from their phones
+أذان من ملفاتي	An adhan from my files
+مساحة التلفزيون ما تكفي لهذا الملف	The TV has too little free space for this file
+من صوتياتي	From my sounds
+لوقت لاحق	For later
+تشتغل وحدة بعد الثانية، واللي ينسمع يطلع من القائمة	They play one after the other; what was heard leaves the list
+القائمة فاضية	The list is empty
+اضغط مطوّل على أي سورة وتنضاف هنا	Hold OK on any surah to put it here
+شغّل القائمة	Play the list
+من أولها	From the first one
+ما لقينا هذا التسجيل	This recording is no longer here
+اختيار يشغّل، ومطوّل يضيف أو يشيل، ورجوع يرجّعك	OK plays, hold OK adds or takes out, Back returns
+تلاوات تسمعها بعدين، ومعها تسجيلاتك	Surahs to hear another time, and your recordings
+%s بالانتظار	%s waiting
+%s يضبط الأذان؟	May %s set the adhan?
+اختيار يجاوب، ورجوع يأجّل السؤال	OK answers, Back leaves the question for later
+الأوقات والإقامة والصوت وأذان من ملف. ترجّع أي تغيير بضغطة.	The times, the iqama, the volume and an adhan from a file. One press puts any change back.
+الجوال والأذان	Phone and adhan
+صار يقدر يضبط الأذان	It can set the adhan now
+طيب، ما نسألك مرة ثانية	All right, we will not ask again
+أي جوال يقدر يضبط أوقات الأذان والإقامة وصوته	Which phone may set the adhan’s times, iqama and volume
+آخر تغيير	The last change
+رجّع الأذان مثل ما كان	Put the adhan back as it was
+غيّره %s، الساعة %s	Changed by %s at %s
+رجع الأذان مثل ما كان	The adhan is back as it was
+الجوالات	Phones
+أي جوال سمحت له من شبكة البيت	any phone you allowed on the home network
+مرتبط بالموقع، من أي مكان تسمح به	linked on the website, from anywhere you allow
+اختيار يسمح أو يوقف، ورجوع يرجّعك	OK allows or stops it, Back returns
+كم دقيقة بعد الأذان، مثل مسجدكم. ولا إقامة لظهر الجمعة	How many minutes after the adhan, as at your mosque. No iqama for Friday’s Dhuhr
+وقت الإقامة	Iqama time
+رجّعها مثل الأصل	Put them back to the usual
+الفجر ٢٥، والمغرب ١٠، والبقية ٢٠	Fajr 25, Maghrib 10, the others 20
+إقامة %s	%s iqama
+ترسل أذان وتضبط الأوقات من جوالك	Send an adhan and set the times from your phone
+حول الأذان	Around the adhan
+اسمع المؤذن وأنت تتنقل	Hear the muezzin as you move
+اختيار يحدد، ومطوّل على المؤذن تسمعه، ورجوع يرجّعك	OK picks, hold OK on a muezzin to hear him, Back returns
+جوال البيت	the home phone
+جوال مرتبط	a linked phone
+ملف محذوف	A deleted file
+تغيّر الأذان من %s. تقدر ترجّعه من تلاوة، الجوال والأذان	The adhan was changed by %s. You can put it back in Tilawah, Phone and adhan
+استخدمه لصلاة وحدة	Use it for one prayer
+والبقية على مؤذنها	The others keep their muezzin
+لأي صلاة يكون أذانها؟	Which prayer is it the adhan of?
+مفعّل: هذا أذانها	On: this is its adhan
+طلعت من لوقت لاحق	Taken out of For later
+صارت في لوقت لاحق	Kept in For later
+القائمة ممتلئة، شيل وحدة أول	The list is full, take one out first
+المؤذن والصوت	Muezzin and volume
+%s، الساعة %s	%s, at %s

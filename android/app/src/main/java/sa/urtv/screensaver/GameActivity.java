@@ -177,6 +177,7 @@ public abstract class GameActivity extends Activity {
         root.removeAllViews(); handCount = null; roomShown = false;
         root.setBackgroundColor(L.paper);
         if (namesMode > 0) drawNames(); else if (joining) { int[] n = goesOnWith(true); drawJoin(n[0], n[1]); } else if (pauseCard) drawPause(); else if (hand > 0) drawHand(); else { draw(); if (over && !gameOn()) homeOver(new String[0], null); }
+        GameLetters.grow(root, S.sit());   // «مكان جلوسك»: only for who sits far
     }
 
     /** «الشكل البسيط» as it is saved now, for this screen and for the phones that are in: read at every drawing, so a change reaches both; the seats keep their characters */
@@ -431,7 +432,7 @@ public abstract class GameActivity extends Activity {
     /**
      * One person must see `secret` and the others must not (games/COMMON.md). The pass screen names who takes the remote; OK, a two-second count, the
      * secret alone and large; OK hides it and runs `done`. Back on the secret hides it first; a secret left up hides by itself; never two secrets at once.
-     * `note` is a short line under the secret (may be empty). A null `secret`: after the count `done` runs, and the game draws its own secret page (the colour key of «اربط الكلمات»).
+     * `note` is a short line under the secret (may be empty). A null `secret`: after the count `done` runs, and the game draws its own secret page (the colour key of «الكلمة المخفية»).
      */
     protected final void handOver(String name, String secret, String note, Runnable done) {
         handName = name; handSecret = secret; handNote = note == null ? "" : note; handDone = done; hand = 1;
@@ -813,7 +814,17 @@ public abstract class GameActivity extends Activity {
     /** the chips every game shares: «الصوت» (one switch for all the remote-only games) */
     protected final GameChips soundChip(GameChips c) { c.add("sound", S.t("الصوت"), new String[]{S.tv(SOUND_OPTS[0]), S.tv(SOUND_OPTS[1])}, 0); c.get("sound").picked = sound ? 0 : 1; return c; }
     /** the chips of last time for this game (call after every add) */
-    protected final GameChips remembered(GameChips c) { c.load(GamePrefs.chips(this, id())); if (c.get("sound") != null) c.get("sound").picked = sound ? 0 : 1; c.first("phones"); phoneRows(c); c.opens = true; return c; }
+    protected final GameChips remembered(GameChips c) { c.load(GamePrefs.chips(this, id())); if (c.get("sound") != null) c.get("sound").picked = sound ? 0 : 1; asked(c); c.first("phones"); phoneRows(c); c.opens = true; return c; }
+    /**
+     * Opened from «وش نلعب؟» (PlayPickActivity): its rows begin with what they answered. With one remote is kept as if it was picked here («كيف تلعبون؟» is the switch the next offer
+     * reads); how many they are and whether small ones are with them only while this screen is open. Every row is still there to change.
+     */
+    private void asked(GameChips c) {
+        android.content.Intent i = getIntent(); int people = i.getIntExtra(PlayRule.PEOPLE, 0);
+        if (people < 1) return;
+        if (i.getBooleanExtra(PlayRule.ONE_REMOTE, false) && c.get("phones") != null && c.picked("phones") != 0) { c.get("phones").picked = 0; GamePrefs.saveChips(this, id(), c.save()); }
+        PlayRule.suit(c, people, num(people), i.getBooleanExtra(PlayRule.LITTLE, false));
+    }
     /** the tag's words for `GameRegistry.way`: «ريموت», «ريموت أو جوالات», «جوالات» (one quiet outlined style on the list's tile and on the setup page) */
     static String wayWord(int way) { return way == 2 ? S.t("جوالات") : way == 1 ? S.t("ريموت أو جوالات") : S.t("ريموت"); }
     /** the first row of the older games, «كيف تلعبون؟»: one remote or the phones; kept per game like every chip (add it before `remembered`) */

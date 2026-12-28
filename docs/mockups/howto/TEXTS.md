@@ -146,7 +146,7 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 **النقاط** بريموت واحد: نقطة لكل جواب صح. بالجوالات: الأول 3، الثاني 2، والباقي 1. الغلط ما يخصم شي. / One remote: a point for each right answer. Phones: 3 for the first, 2 for the second, 1 for the rest. A wrong answer costs nothing.
 **النهاية** بعد آخر سؤال يفوز الأعلى. وإذا تعادلوا بالريموت، سؤال زيادة لكل واحد. ولحالك: التلفزيون يحفظ أفضل نتيجة لك. / After the last question the highest score wins. A tie on the remote: one more question each. On your own: the TV keeps your best result.
 
-## 14. اربط الكلمات (Link the Words)
+## 14. الكلمة المخفية (The Hidden Word)
 **الهدف** تلميح بكلمة وحدة من كابتنكم يوصلكم لكلمات فريقكم قبل الفريق الثاني. / One word from your captain leads you to your team’s words before the other team finds theirs.
 **كيف تلعب**
 1. فريقين من 4 إلى 10 أشخاص: كل فريق كابتن ومعه واحد يخمّن على الأقل. أو كلكم سوا ضد الوقت. وكل لوحة كابتن جديد. / Two teams of 4 to 10 people: each has a captain and at least one who guesses. Or all of you together against the clock. Every board has a new captain.

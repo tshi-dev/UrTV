@@ -32,6 +32,7 @@ final class GuestsScreen {
         void apps();
         void leave();
         void wifi();
+        void photos();
     }
 
     private static final String PHOTO = "guests/rijal-almaa.webp";
@@ -48,7 +49,7 @@ final class GuestsScreen {
     private final LinearLayout code;
     private final QrView qr;
     private final View add;
-    private final Button games, apps, gone;
+    private final Button games, apps, gone, photos;
     private boolean closed;   // the view's end: a photo or a code that comes later is dropped
 
     GuestsScreen(Context c, final Host host, Typeface display, Typeface medium, Typeface regular) {
@@ -132,15 +133,26 @@ final class GuestsScreen {
         apps = new Button(SIDE_W, S.t("التطبيقات"), null, v -> host.apps());
         LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(-1, -2);
         ap.topMargin = px(24);
-        end.addView(apps, ap);
+        // 4.4 «اعرضها على التلفزيون»: beside the apps, and only when the family turned it on («وضع الضيوف» in the settings)
+        LinearLayout two = new LinearLayout(c);
+        two.setLayoutDirection(Dir.layout());
+        boolean shows = Guests.photos(c);
+        photos = new Button((SIDE_W - 24) / 2, S.t("اعرض صورك"), null, v -> host.photos());
+        photos.setVisibility(shows ? View.VISIBLE : View.GONE);
+        LinearLayout.LayoutParams one = new LinearLayout.LayoutParams(0, -1, 1f), late = new LinearLayout.LayoutParams(0, -1, 1f);
+        late.setMarginStart(px(24));
+        two.addView(apps, one);
+        two.addView(photos, late);
+        end.addView(two, ap);
         view.addView(end, at(SIDE_W, -2, Dir.end() | Gravity.BOTTOM, EDGE, FOOT));
 
-        for (View v : new View[] {games, gone, add, apps}) v.setId(View.generateViewId());
+        for (View v : new View[] {games, gone, add, apps, photos}) v.setId(View.generateViewId());
         // ◀ ▶ by hand: a right to left layout looks for the focus the other way round
         int forward = Dir.rtl() ? View.FOCUS_LEFT : View.FOCUS_RIGHT, back = Dir.rtl() ? View.FOCUS_RIGHT : View.FOCUS_LEFT;
         way(games, forward, gone); way(games, back, games); way(games, View.FOCUS_UP, games); way(games, View.FOCUS_DOWN, games);
         way(gone, forward, apps); way(gone, back, games); way(gone, View.FOCUS_UP, gone); way(gone, View.FOCUS_DOWN, gone);
-        way(apps, forward, apps); way(apps, back, gone); way(apps, View.FOCUS_UP, apps); way(apps, View.FOCUS_DOWN, apps);
+        way(apps, forward, photos); way(apps, back, gone); way(apps, View.FOCUS_UP, apps); way(apps, View.FOCUS_DOWN, apps);
+        way(photos, forward, photos); way(photos, back, apps); way(photos, View.FOCUS_UP, photos); way(photos, View.FOCUS_DOWN, photos);
         way(add, forward, add); way(add, back, gone); way(add, View.FOCUS_UP, add); way(add, View.FOCUS_DOWN, apps);
     }
 
@@ -176,6 +188,7 @@ final class GuestsScreen {
         code.setVisibility(q == null ? View.GONE : View.VISIBLE);
         add.setVisibility(q == null ? View.VISIBLE : View.GONE);
         way(apps, View.FOCUS_UP, q == null ? add : apps);
+        way(photos, View.FOCUS_UP, q == null ? add : photos);
         if (onAdd && q != null) apps.requestFocus();
     }
 
@@ -185,6 +198,12 @@ final class GuestsScreen {
         if (Ram.tight(c)) o.inPreferredConfig = Bitmap.Config.RGB_565;
         try (InputStream in = c.getAssets().open(PHOTO)) { return BitmapFactory.decodeStream(in, null, o); }
         catch (IOException | RuntimeException | OutOfMemoryError e) { return null; }   // the dark page then
+    }
+
+    /** the family turned the guests' photos on or off: the button beside the apps comes or goes */
+    void photos(boolean on) {
+        if (!on && photos.hasFocus()) apps.requestFocus();
+        photos.setVisibility(on ? View.VISIBLE : View.GONE);
     }
 
     void close() { closed = true; photo.setImageDrawable(null); }
@@ -231,6 +250,7 @@ final class GuestsScreen {
             setOnClickListener(go);
             setPadding(px(38), px(words == null ? 14 : 26), px(38), px(words == null ? 14 : 26));
             title = text(name, words == null ? 36 : 44, medium, WHITE);
+            if (words == null) title.setTextSize(TypedValue.COMPLEX_UNIT_PX, fit(title, name, px(wide - 78), px(36) * big));
             title.setMaxLines(2);
             addView(title);
             line = words == null ? null : text(words, 28, regular, SOFT);

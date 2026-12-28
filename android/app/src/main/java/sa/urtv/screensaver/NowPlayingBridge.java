@@ -47,6 +47,30 @@ final class NowPlayingBridge {
         return GuestsMask.on(app) ? "" : KhatmaStore.next(app);
     }
 
+    private static final ShortAsk<String> SCHOOL = new ShortAsk<>();
+
+    /** 4.5 «صباح المدرسة»: what the home says of this minute (its SchoolNow), "" when it does not answer; {@code asked} is "day=..&min=..", numbers only. Asked by the page once a minute in its minutes */
+    @JavascriptInterface
+    public String school(String asked) {
+        if (GuestsMask.on(app)) return "{\"wait\":10}";   // an answer, not silence: over silence the page counts on
+        if (asked == null || !asked.matches("[a-z0-9=&.-]{1,120}")) return "";
+        String s = SCHOOL.ask(() -> {
+            try (Cursor q = app.getContentResolver().query(Uri.parse("content://sa.urtv.home.nowplaying/school?" + asked), null, null, null, null)) {
+                return q != null && q.getColumnIndex("now") == 0 && q.moveToFirst() ? q.getString(0) : "";   // an older home answers with another row
+            } catch (RuntimeException e) { return ""; }
+        }, ASK_MS);
+        return s == null ? "" : s;
+    }
+
+    /** a press on that page: gone, today or never (the home checks the word) */
+    @JavascriptInterface
+    public void schoolPress(String what, int day, int leave) {
+        final android.os.Bundle b = new android.os.Bundle();
+        b.putLong("day", day);
+        b.putInt("leave", leave);
+        new Thread(() -> { try { app.getContentResolver().call(Uri.parse("content://sa.urtv.home.nowplaying"), "school_press", what, b); } catch (RuntimeException ignored) { } }, "school-press").start();   // never on the page's thread
+    }
+
     /** An adhan for a prayer is playing in the launcher: {"live":true,"prayer":4,"any":false}; live false otherwise (or the launcher is not there). */
     static JSONObject adhanState(Context c) {
         JSONObject o = new JSONObject();
@@ -69,7 +93,7 @@ final class NowPlayingBridge {
         }
         try {   // 4.4 beta 4: the prayers that do not show on the screen (the launcher's «الأذان لكل صلاة»), for the page's bar; an older launcher says nothing: none hidden
             Cursor hc = c.getApplicationContext().getContentResolver().query(Uri.parse("content://sa.urtv.home.nowplaying/adhan_prayers"), null, null, null, null);
-            if (hc != null) try { if (hc.getColumnIndex("hide") >= 0 && hc.moveToFirst()) { o.put("hide", hc.getInt(hc.getColumnIndex("hide"))); int off = hc.getColumnIndex("iftar_off"); if (off >= 0) o.put("iftar_off", hc.getString(off)); } } finally { hc.close(); }   // 4.5: and the evening whose countdown was closed on the home
+            if (hc != null) try { if (hc.getColumnIndex("hide") >= 0 && hc.moveToFirst()) { o.put("hide", hc.getInt(hc.getColumnIndex("hide"))); int off = hc.getColumnIndex("iftar_off"); if (off >= 0) o.put("iftar_off", hc.getString(off)); int iq = hc.getColumnIndex("iqama"); if (iq >= 0 && hc.getString(iq) != null && !hc.getString(iq).isEmpty()) o.put("iqama", hc.getString(iq)); } } finally { hc.close(); }   // 4.5: and the evening whose countdown was closed on the home
         } catch (Exception ignored) { }
         return o;
     }
@@ -195,6 +219,14 @@ final class NowPlayingBridge {
         try {
             android.os.Bundle b = c.getApplicationContext().getContentResolver().call(Uri.parse("content://sa.urtv.home.nowplaying"), "lite_line", null, null);
             return b == null ? null : b.getString("result");
+        } catch (Exception ignored) { return null; }
+    }
+
+    /** 4.4 «يفتح على طول»: what may open when the TV starts (entries, names) and what is chosen; {@code set}: one of the entries, "" for none, null only to ask. null: no answer. Never on the UI thread. */
+    static android.os.Bundle startApp(Context c, String set) {
+        try {
+            android.os.Bundle b = c.getApplicationContext().getContentResolver().call(Uri.parse("content://sa.urtv.home.nowplaying"), "start_app", set, null);
+            return b == null || b.getStringArray("entries") == null || b.getStringArray("names") == null ? null : b;
         } catch (Exception ignored) { return null; }
     }
 
@@ -353,6 +385,7 @@ final class NowPlayingBridge {
     /** the soft chime of «صوت خفيف»: one short two-note tone at a low volume, no file and no permission */
     @JavascriptInterface
     public void reminderChime() {
+        if (Asleep.sure(app)) return;   // «البيت نايم»: the card alone
         try {
             final android.media.ToneGenerator g = new android.media.ToneGenerator(android.media.AudioManager.STREAM_NOTIFICATION, 35);
             g.startTone(android.media.ToneGenerator.TONE_PROP_ACK, 400);

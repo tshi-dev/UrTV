@@ -35,10 +35,11 @@ Verdicts: **ok** = already held the rule · **fixed** = changed by this audit ·
 | Settings previews (`ScreenView.createPreview`) | the card's data hosts | the settings' pickers | while the settings screen is open | as the card | ok |
 | Phone remote update (`PhoneUpdater`, `UpdateFlow`) | github.com release files (`version.txt`, the APKs) | the owner pressed «افحص التحديث» / «ثبّت» on the phone | by request, with the screen on (a confirm on the TV) | nothing | exempt (the owner started it) |
 | Family DNS check (`FamilyDnsAndroid`) | connectivitycheck.gstatic.com | the owner turned it on | by request, up to about 40 s | nothing (the 204 check of Android) | ok |
+| Is there really internet (`NetSign`, `NetGateAndroid.network`): the home's internet sign, and an app that opens when the TV starts (`StartHome`) | none | Android's own word for the network (validated or not) is read | the home in front; no request of ours | none | ok |
 | Sleep timer (`SleepTimer`, AlarmManager) | none | the owner set it | an alarm; no request | none | ok |
 | Adhan alarm (`AdhanScheduler`, AlarmManager) | none | computed times | rings with the display on, network or not; scheduling never waits for a request | none | ok |
 
-**Counts:** 25 rows: 16 ok, 5 fixed, 4 exempt.
+**Counts:** 26 rows: 17 ok, 5 fixed, 4 exempt.
 
 **Behaviour changes of this audit** (nothing new is asked, nothing sent changed): the weather and dust, the hosted photo list and photos, the
 Aladhan refinement, the adhan recordings' prefetch and the page and version check now wait for «display on» (and, for the weather and the

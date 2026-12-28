@@ -1298,7 +1298,7 @@
 اقرأ الإيموجي	Read the emoji
 ما أحد عرفها	Nobody knew it
 اختاروا كلمة	Pick a word
-اربط الكلمات	Link the Words
+الكلمة المخفية	The Hidden Word
 تلميح بكلمة واحدة يربط كلمات فريقك على اللوحة	A one-word clue links your team’s words on the board
 باقي %s	%s left
 دور %s: الكابتن يعطي التلميح	%s to play: the captain gives the clue
@@ -1645,7 +1645,7 @@ tvOS	tvOS
 الأذان والمؤذن وأذان كل صلاة، والتنبيهات والأدعية، وطريقة حساب المواقيت.	The adhan, the muezzin and each prayer’s adhan, the alerts and duas, and how prayer times are worked out.
 إضافة صورك وحذفها، وألبوم صوري، وخلفية الشاشة الرئيسية وصور شاشة التوقف.	Adding and deleting your photos, the My photos album, the home background and the screensaver’s photos.
 متى تبدأ، وتصميمها، وما بجانب الساعة، وفتحها بزر الرجوع.	When it starts, its design, what is beside the clock, and opening it with Back.
-ختمة البيت، ورمضان في البيت، والعيد، ووضع الضيوف، ووقت الأطفال والرقابة الأبوية، والجوالات.	Family Khatma, Ramadan at home, the Eid, guests mode, the children’s time and parental controls, and the phones.
+ختمة البيت، ورمضان في البيت، والعيد، ووضع الضيوف، وصباح المدرسة، والبيت نايم، ووقت الأطفال والرقابة الأبوية، والجوالات.	Family Khatma, Ramadan at home, the Eid, guests mode, the school morning, the house asleep, the children’s time and parental controls, and the phones.
 لغة التلفزيون والأرقام والتقويم، والمدينة ومنها الطقس ومواقيت الصلاة.	The TV’s language, digits and calendar, and the city, which sets the weather and prayer times.
 الأذان والمؤذن والتنبيهات والأدعية	The adhan, muezzin, alerts and duas
 أضف صورك أو احذفها، والخلفيات	Add or delete your photos, and backgrounds
@@ -2286,6 +2286,9 @@ tvOS	tvOS
 تهنئة العيد	Eid greeting
 مفعّل، ليلة العيد وأيامه	On, the eve and the days of Eid
 متوقف، ليلة العيد وأيامه	Off, the eve and the days of Eid
+تكبير العيد	Eid takbir
+مفعّل، بعد الصلاة أيام العيد	On, after the prayer in the days of Eid
+متوقف، بعد الصلاة أيام العيد	Off, after the prayer in the days of Eid
 ثلاثين جزء يتقاسمها أهل البيت، من التلفزيون ومن الجوال	Thirty juz shared by the family, by TV or phone
 رمضان في البيت	Ramadan at home
 اختر مدينتك أول، عشان نعرف وقت المغرب عندك	Choose your city first, so we know your Maghrib time
@@ -2429,8 +2432,7 @@ tvOS	tvOS
 الأجزاء %s إلى %s	Juz %s to %s
 أسئلتها ما تكفي لهالعدد، قللوا الأسئلة أو اختاروا مزيج	Not enough questions for this many. Ask for fewer, or choose Mixed
 أعداد	Numbers
-# ---- «اربط الكلمات»: the table with its cards
-%s %s، %s %s	%s %s, %s %s
+# ---- «الكلمة المخفية»: the table with its cards
 %s تلميح	%s clues
 %s تلميحات	%s clues
 %s يبدأون، ولهم %s كلمات	%s start, with %s words
@@ -2548,7 +2550,6 @@ tvOS	tvOS
 الخطوات	The steps
 العب	Play
 متابعة	Continue
-كل القواعد	All the rules
 الخطوة السابقة	The step before
 الخطوة التالية	The next step
 فريقك	Your team
@@ -2708,3 +2709,71 @@ tvOS	tvOS
 مين أكثر واحد يضحك؟	Who laughs the most?
 أسرعكم يجاوب	The fastest one answers
 تعرف الجواب؟	Know the answer?
+دور مين؟	Whose turn?
+أسماء البيت بالدور، ومين بعده	The family’s names in turn, and who is next
+# 4.5 «وش نلعب؟»: its box in the row of games, its page (PlayPickActivity) and its row in the settings
+وش نلعب؟	What shall we play?
+قولوا كم أنتم، ونختار لكم لعبة	Say how many you are, and we pick a game for you
+يلا	Let's play
+كم أنتم؟	How many are you?
+عدّوا الكل، الكبار والصغار	Count everyone, big and small
+%s وأكثر	%s or more
+معكم صغار؟	Any little ones?
+نختار لعبة يقدرون عليها	We pick a game they can play too
+إيه، معنا صغار	Yes, little ones too
+لا، كلنا كبار	No, all grown up
+هذي تناسبكم	This one suits you all
+هذي تناسبك	This one suits you
+%s، وبدون جوال	%s, no phones needed
+%s، وبالجوالات	%s, with your phones
+خمس دقايق	5 minutes
+عشر دقايق	10 minutes
+ربع ساعة	15 minutes
+ثلث ساعة	20 minutes
+غيرها	Another one
+كل الألعاب	All the games
+من جديد	Start again
+شخص واحد	One person
+شخصين	Two people
+%s أشخاص	%s people
+معنا صغار	With little ones
+بدون صغار	No little ones
+ما لقينا لعبة تناسبكم كلكم	We found no game for all of you
+شوفوا كل الألعاب، واختاروا منها	Look at all the games and choose one
+مفعّل، آخر الألعاب: تقولون كم أنتم، ويختار لكم لعبة	On, at the end of the games: say how many you are and it picks one
+متوقف، يختار لكم لعبة تناسبكم	Off, it picks a game that suits you
+نختار لكم لعبة؟	Shall we pick a game?
+قولوا كم أنتم، ويطلع لكم اللي يناسبكم. تلقونها آخر الألعاب	Say how many you are, and see what suits you. It is at the end of the games
+إيه، خلّوها معنا	Yes, add it
+لا، نختار بأنفسنا	No, we choose ourselves
+# ---- 4.4 «مكان جلوسك» and «ألوان الأيقونات»
+مكان جلوسك	Where you sit
+قريب	Near
+المعتاد	Usual
+بعيد	Far
+بعيد مرة	Very far
+أقل من مترين، وكل شي أصغر شوي	Under two metres, everything a little smaller
+من مترين إلى ثلاثة أمتار، المقاس الأصلي	Two to three metres, the original size
+من ثلاثة إلى أربعة أمتار، والكلام والأيقونات أكبر	Three to four metres, larger words and icons
+أكثر من أربعة أمتار، وكل شي بأكبر مقاس	Over four metres, everything at its largest
+ألوان الأيقونات	Icon colours
+كل تطبيق بألوانه	Each app in its own colours
+لون واحد هادي لكلها	One calm colour for all
+لون واحد، هادي لكل التطبيقات	One colour, calm for every app
+بألوانها، كل تطبيق مثل ما هو	Their own colours, each app as it is
+# «يفتح على طول» (StartHome, StartApp)
+أول ما يشتغل التلفزيون	When the TV starts
+ما يفتح شي	Nothing opens
+ما يفتح شي. إذا كان تلفزيونك يبدأ من شاشتنا، اختر وش يفتح	Nothing opens. If your TV starts on our home, choose what opens
+يفتح %s، إذا بدأ التلفزيون من شاشتنا	Opens %s, if the TV starts on our home
+# صباح المدرسة
+صباح المدرسة	School morning
+كم باقي وتطلعون للمدرسة، كبير على شاشتك	Minutes until school, large on your screen
+مفعّل، كم باقي وتطلعون للمدرسة	On, the minutes until school
+البيت نايم	The house is asleep
+مفعّل، ويرجع كل شي وحده	On, and it ends by itself
+ساعة أو ساعتين أو إلى الفجر، ما يطلع منا أي صوت	One hour, two, or until Fajr: not a sound from us
+البيت نايم، ونسمّعكم الآية إذا صحي	The house is asleep. You will hear the verse when it is up
+# 4.4 «اعرض صورك على التلفزيون»
+اعرض صورك على التلفزيون	Show your photos on the TV
+من جوالك، وتطلع على الشاشة بدون ما تنحفظ	From your phone. They come up on the screen and are not saved

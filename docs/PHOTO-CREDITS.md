@@ -116,6 +116,14 @@ the hosted set has none and shows no line. `tests/friday_place_test.py` reads th
 No file of their own: the page after a failed home and the light home show a smaller copy of `scenes/saudi/riyadh.jpg` (B.alotaby, CC BY-SA 4.0), the screensaver's plain clock one of
 `night/seX13AzLqls.jpg` (NEOM, Unsplash; `photos/seX13AzLqls.jpg` above). Both are read from the app at half the size or less, with a dark shade drawn over them.
 
+## Behind «وش نلعب؟» (4.4, `android/app/src/main/assets/`)
+
+A copy of the photo of `scenes/saudi/najran.jpg` below, made smaller (960x540) and compressed; the app draws a dark shade over it.
+
+| File | Photo | Photographer | Licence | Source |
+|---|---|---|---|---|
+| `play/najran.jpg` | Mud architecture of Najran, Saudi Arabia | Richard Mortel | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Mud_architecture_of_Najran,_Saudi_Arabia.jpg |
+
 ## The scene home's Saudi pack (4.4: Riyadh in `android/launcher/src/main/assets/scenes/saudi/`, the ten others in urtv-data `scenes/saudi.zip`)
 
 Each photo kept as it is (resized to 1920x1080, cut to the screen's shape where it was another, and compressed); its glass copy and its cut-out are made from it and carry its licence
@@ -251,3 +259,15 @@ looked at before it was picked (`photos/covers/sheet-<id>.jpg` shows a pack as i
 | File | Title | Author | Licence |
 |---|---|---|---|
 | rijal-almaa.webp | [Rijal Almaa village 2021](https://commons.wikimedia.org/wiki/File:Rijal_Almaa_village_2021.jpg) | Richard Mortel | CC BY 2.0 ([licence](https://creativecommons.org/licenses/by/2.0); cropped to 16:9 and resized to 1920×1080) |
+
+## The school morning (4.5 «صباح المدرسة»), in both apps: assets/school
+
+| File | Title | Author | Licence |
+|---|---|---|---|
+| school/dunes.jpg | [Sand Dunes sa](https://commons.wikimedia.org/wiki/File:Sand_Dunes_sa.jpg) | Meshari Alawfi | CC BY 4.0 ([licence](https://creativecommons.org/licenses/by/4.0); cropped to 16:9 and resized to 1920×1080) |
+
+## The house asleep (4.4 «البيت نايم»), in the home app: assets/asleep
+
+| File | Title | Author | Licence |
+|---|---|---|---|
+| kafd-night.webp | [King Abdullah Financial District (KAFD), Riyadh, Saudi Arabia, 2026](https://commons.wikimedia.org/wiki/File:King_Abdullah_Financial_District_(KAFD),_Riyadh,_Saudi_Arabia,_2026.jpg) | Saudi Press Agency | CC BY-SA 4.0 ([licence](https://creativecommons.org/licenses/by-sa/4.0); cropped to 16:9 and resized to 1920×1080) |

@@ -38,6 +38,15 @@ final class FavBar {
     static final int MAX_SHOWN = 10;
     /** 4.3.1 (the owner): up to ten tiles show whole at once, with no scrolling: 9 and 10 are smaller (151 and 141 px wide at 1080p, 16:9), the default stays five at 304. Step 28 had cut it to eight as too small to read. */
 
+    /** «مكان جلوسك» (SitSize.things; the home sets it before it is built, 1 at «المعتاد»): how much larger or smaller the apps' row is, whichever way it is drawn */
+    static volatile float sit = 1f;
+
+    /** the glass bar's own size setting and the seat together, inside the range the bar is made for */
+    static float sized(String pct) { return sit == 1f ? glassK(pct) : Math.max(0.5f, Math.min(1.5f, glassK(pct) * sit)); }
+
+    /** {@code shown} and the seat: more, smaller tiles near the TV, fewer and larger ones far from it, always between five and ten */
+    static int seated(int shown) { return sit == 1f ? shown : Math.max(SHOWN, Math.min(MAX_SHOWN, Math.round(shown / sit))); }
+
     /**
      * How many tiles the tray shows whole at once: the setting ("5" to "10", or "all": every favourite, up to 10, so never a scroll), at least five (the tray never
      * shows fewer than the tiles it was drawn for) and never more than ten. An unknown word is five.
@@ -206,8 +215,8 @@ final class FavBar {
 
     /** the width of cell {@code i} of {@code n} shown: A and B their own size, C the tray's share (tileW) */
     static int cellW(String look, int screenH, int n, int i) {
-        if (BANNERS.equals(look)) return px(BANNER_W, screenH);
-        if (ICONS.equals(look)) return px(ICON, screenH);
+        if (BANNERS.equals(look)) return px(BANNER_W * sit, screenH);
+        if (ICONS.equals(look)) return px(ICON * sit, screenH);
         return tileW(screenH, n, i);
     }
 
@@ -222,8 +231,8 @@ final class FavBar {
 
     /** the row's height: its cells with the same 24 above and below (room for the focused one to grow), or the tray's (trayH) */
     static int rowH(String look, int screenH, int n) {
-        if (BANNERS.equals(look)) return px(BANNER_H, screenH) + 2 * px(PAD_TOP, screenH);
-        if (ICONS.equals(look)) return px(ICON, screenH) + 2 * px(PAD_TOP, screenH);
+        if (BANNERS.equals(look)) return px(BANNER_H * sit, screenH) + 2 * px(PAD_TOP, screenH);
+        if (ICONS.equals(look)) return px(ICON * sit, screenH) + 2 * px(PAD_TOP, screenH);
         return trayH(screenH, n);
     }
 

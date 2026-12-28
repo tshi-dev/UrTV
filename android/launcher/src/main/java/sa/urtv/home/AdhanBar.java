@@ -37,6 +37,18 @@ final class AdhanBar {
         return HandsPlan.words(h, mi, next, Digits.latin());
     }
 
+    /** 4.4 «يفتح على طول»: the adhan or a dua plays, the adhan is a minute away, or it is not the iqama yet; whether the bar is shown or not. No prayer part in the home: only what plays */
+    static boolean prayer(Context c, ConfigSnapshot snap) {
+        if (NowPlaying.adhanLive() || NowPlaying.duaName() != null) return true;
+        if (snap == null || snap.partOff("prayer")) return false;
+        try {
+            DayParts d = DayParts.now(c, snap.placeFragment(), snap.placeTicket());
+            return AdhanBarText.text(System.currentTimeMillis(), new long[]{d.fajr, d.dhuhr, d.asr, d.maghrib, d.isha}, d.friday, false, 1, NowPlaying.unsaid(c)) != null;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
     /** What the bar says now, or null: it is off, nothing is near, or the times are out of reach. */
     static String text(Context c, ConfigSnapshot snap) {
         if (!snap.adhanBarOn) return null;

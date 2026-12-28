@@ -18,7 +18,10 @@ fav, main, names = src("InputFav.java"), src("MainActivity.java"), src("InputNam
 check("no Android in InputFav", "import android" not in fav)
 check("the home builds a tile for each favourite input, from the TV's reported inputs", "InputFav.isInput(w) ? inputApp(w) : null" in main and "InputLabels.reported(this)" in main.split("private App inputApp(String entry)")[1][:600])
 check("OK on it switches to that input behind the «المصادر» lock (the tuner through openLiveTv)", "openFavouriteInput(app)" in main and "guarded(ParentalPolicy.PILL_INPUTS, null, app.label" in main and "openPassthroughInput(t)" in main.split("private void openFavouriteInput")[1][:700])
-check("no app menu on an input tile (long OK and the Menu key both go through showAppMenu)", "if (InputFav.isInput(pkg)) return;" in main.split("private void showAppMenu(")[1][:300])
+menu = main.split("private void showAppMenuNow(")[1].split("\n    }\n", 1)[0]
+check("a source's box (a long OK and the Menu key had none before 4.4) offers only what a source has: move, out of the favourites, and open it when the TV starts",
+      "source = InputFav.isInput(pkg), app = !games && !source;" in menu and "if (!source) o.hide =" in menu and all(w in menu for w in ("if (app) o.lock =", "if (app) o.info =", "!kids && app && AppStore.canUninstall", "Intent shop = !app ? null", "if (!kids && app) o.icon =")), menu)
+check("no box on the guests' tile, and none on a source in kids mode", "if (InputFav.GUESTS.equals(pkg) || InputFav.isInput(pkg) && Parental.state(this).kids) return;" in main.split("private void showAppMenu(")[1][:300])
 check("saving the favourites keeps a favourite input (it is not a package)", "isInstalled(p) || InputFav.isInput(p)" in main)
 check("«أسماء المصادر» adds or takes it off from the name box, at most Dock.MAX, and tells the home", "InputFav.toggle(before, id, GamesTile.max(before, Dock.MAX))" in names and "new android.content.Intent(Dock.CHANGED)" in names)
 en = (ROOT / "i18n/en/home.tsv").read_text(encoding="utf-8")

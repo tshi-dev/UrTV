@@ -25,8 +25,9 @@ final class ScreenSketch {
         String layout, bg, clock, apps, light;   // Prefs' own words for them
         String[] cards = {};                     // the cards' names, as shown
         int lit = -1;                            // the card the choice is about
-        String time = "";
-        String key() { return layout + "|" + bg + "|" + clock + "|" + apps + "|" + light + "|" + android.text.TextUtils.join(",", cards) + "|" + lit + "|" + time; }
+        String time = "", sit = SitSize.USUAL;   // «مكان جلوسك»
+        boolean calm;                            // «ألوان الأيقونات»: one colour for all
+        String key() { return layout + "|" + bg + "|" + clock + "|" + apps + "|" + light + "|" + android.text.TextUtils.join(",", cards) + "|" + lit + "|" + time + "|" + sit + calm; }
     }
 
     static final String PHOTO = "backgrounds/LAj90eAXOZA.jpg", SCENE = "scenes/saudi/riyadh.jpg";
@@ -82,11 +83,12 @@ final class ScreenSketch {
         v.drawRect(0, 480, 1920, 1080, p);
         p.setShader(null);
         int ink = light ? 0xFF14161A : 0xFFFFFFFF, sub = light ? 0x8014161A : 0x99FFFFFF, panel = light ? 0x9EFFFFFF : 0x59262A30, lit = light ? 0xFFFFFFFF : 0x80FFFFFF;
+        final float letters = SitSize.words(s.sit), things = SitSize.things(s.sit);
         boolean couch = "couch".equals(s.layout), glass = "glass".equals(s.clock) || couch;
 
         p.setTypeface(display);
         p.setColor(glass ? (light ? 0xCC14161A : 0xCCFFFFFF) : ink);
-        p.setTextSize(glass ? 330 : 150);
+        p.setTextSize(glass ? 330 : 150 * letters);
         p.setTextAlign(glass ? Paint.Align.CENTER : Paint.Align.RIGHT);
         v.drawText(s.time, glass ? 960 : 1795, glass ? 380 : 270, p);
         p.setColor(sub);
@@ -97,12 +99,12 @@ final class ScreenSketch {
             int r = 1795 - i * 560;
             boolean on = i == s.lit;
             p.setColor(on ? lit : panel);
-            box(v, p, r - 530, top, r, top + 230, 34);
+            box(v, p, r - 530, top, r, top + 230 * Math.min(1.1f, things), 34);
             int words = on && !light ? 0xFF16140F : ink;
             p.setColor(words);
             p.setTypeface(medium);
             p.setTextAlign(Paint.Align.RIGHT);
-            float size = 46;
+            float size = 46 * letters;
             p.setTextSize(size);
             while (size > 26 && p.measureText(s.cards[i]) > 470) p.setTextSize(--size);
             v.drawText(s.cards[i], r - 30, top + 78, p);
@@ -116,15 +118,16 @@ final class ScreenSketch {
         p.setColor(tv ? (light ? 0xCCFFFFFF : 0x73FFFFFF) : panel);
         box(v, p, 125, 770, 1795, 985, tv ? 56 : 34);
         int n = icons ? 7 : tiles ? 6 : 5, gap = icons ? 70 : 26, h = icons ? 136 : 160, w = icons ? 136 : (1610 - gap * (n - 1)) / n;
+        if (things != 1f) { h = Math.round(h * things); w = Math.round(w * things); n = Math.min(n + (things < 1f ? 1 : 0), (1610 + gap) / (w + gap)); }
         int start = 1920 / 2 + (n * w + (n - 1) * gap) / 2;
         for (int i = 0; i < n; i++) {
             int r = start - i * (w + gap), grow = i == 0 ? 10 : 0, y = 877 - h / 2;
-            p.setColor(tiles || tv ? TILES[i % TILES.length] : 0xFFF4F4F2);
+            p.setColor(s.calm ? 0xFF34383E : tiles || tv ? TILES[i % TILES.length] : 0xFFF4F4F2);
             box(v, p, r - w - grow, y - grow, r + grow, y + h + grow, icons || tv ? 38 : 18);
             if (tiles || tv) { p.setColor(0xE6FFFFFF); v.drawCircle(r - w / 2f, 877, 30, p); continue; }
-            p.setColor(TILES[(i + 1) % TILES.length]);
+            p.setColor(s.calm ? 0xFFF4F4F2 : TILES[(i + 1) % TILES.length]);
             v.drawCircle(icons ? r - w / 2f : r - 58, 877, 32, p);
-            if (!icons) { p.setColor(0xB316140F); box(v, p, r - w + 36, 866, r - 110, 888, 11); }
+            if (!icons) { p.setColor(s.calm ? 0xB3F4F4F2 : 0xB316140F); box(v, p, r - w + 36, 866, r - 110, 888, 11); }
         }
     }
 

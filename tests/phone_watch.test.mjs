@@ -32,7 +32,7 @@ async function boot({ en = false, w = 390, scheme = 'dark', tv = {}, session = t
       else { S.tv.left = b.op === 'more' ? S.tv.left + b.minutes * 60 : (b.minutes || 100) * 60; S.tv.over = false; S.tv.ends = en ? '9:15 PM' : '٩:١٥ م'; S.tv.kids = !!b.kids; }
       return json({ ok: true, result: 'done' });
     }
-    return json({ ok: true, left: S.tv.left, ends: S.tv.ends, kids: S.tv.kids, over: S.tv.over, pin: !!S.tv.pin, off: S.tv.off, day: S.tv.day, begin: S.tv.begin });
+    return json({ ok: true, left: S.tv.left, ends: S.tv.ends, kids: S.tv.kids, over: S.tv.over, pin: !!S.tv.pin, off: S.tv.off, day: S.tv.day, begin: S.tv.begin, turn: S.tv.turn, after: S.tv.after });
   });
   const p = S.p = await ctx.newPage();
   p.on('pageerror', e => S.errors.push(e.message));
@@ -123,6 +123,16 @@ for (const en of [false, true]) {
   check('a narrow, light phone: nothing runs off the page', await fits(T));
   await shot(T, 'phone-watch-ar-light-320');
   await T.ctx.close();
+}
+for (const en of [false, true]) {   // «دور مين؟»
+  const l = en ? 'en' : 'ar', S = await boot({ en, w: 320, tv: { turn: 'سارة', after: 'عبدالرحمن بن خالد' } });
+  check(`${l}: whose turn it is and who is next, in one line that stays on a narrow phone`, await S.p.isVisible('#turn') && (await text(S, 'turn')).includes('سارة') && (await text(S, 'turn')).includes('عبدالرحمن بن خالد') && await fits(S), await text(S, 'turn'));
+  await shot(S, `phone-watch-turn-${l}`);
+  await S.ctx.close();
+  const O = await boot({ en, tv: { turn: '', after: '' } }), X = await boot({ en, tv: { turn: '<img src=x>', after: '$1' } });
+  check(`${l}: nobody takes turns: no line and no empty place`, !(await O.p.isVisible('#turn')) && await text(O, 'turn') === '');
+  check(`${l}: a name is only ever words`, (await text(X, 'turn')).includes('<img src=x>') && (await text(X, 'turn')).includes('$1') && await X.p.evaluate(() => !document.querySelector('#turn img')), await text(X, 'turn'));
+  await O.ctx.close(); await X.ctx.close();
 }
 await browser.close();
 console.log(failed ? `${failed} FAILED` : 'ALL PASS');

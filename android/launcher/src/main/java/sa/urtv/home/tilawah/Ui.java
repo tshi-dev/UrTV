@@ -80,7 +80,7 @@ final class Ui {
      */
     static void oneLanguage(Activity a) {
         sa.urtv.home.S.init(a);
-        MADE.put(a, sa.urtv.home.S.lang());
+        MADE.put(a, sa.urtv.home.S.made());
         sa.urtv.home.S.changed = () -> new android.os.Handler(android.os.Looper.getMainLooper()).post(Ui::languageChanged);
     }
 
@@ -89,7 +89,7 @@ final class Ui {
         synchronized (MADE) { all = new HashMap<>(MADE); }
         for (Map.Entry<Activity, String> e : all.entrySet()) {
             Activity a = e.getKey();
-            if (a.isDestroyed() || a.isFinishing() || e.getValue().equals(sa.urtv.home.S.lang())) continue;
+            if (a.isDestroyed() || a.isFinishing() || e.getValue().equals(sa.urtv.home.S.made())) continue;
             a.recreate();
         }
     }
@@ -142,5 +142,15 @@ final class Ui {
     /** "05:12" -> "٠٥:١٢" (or as it is when the digits are latin) */
     static String digits(String s) {
         return sa.urtv.home.DigitsText.convert(s, sa.urtv.home.Digits.latin());   // the screensaver's «الأرقام» setting
+    }
+
+    /** the row the remote stands on is seen whole: after a heading the list stepped too little, and the row was cut at the edge */
+    static void whole(android.widget.ListView list, android.view.View row) {
+        if (row == null) return;
+        list.post(() -> {
+            if (row.getParent() != list) return;
+            int under = row.getBottom() - (list.getHeight() - list.getPaddingBottom()), over = list.getPaddingTop() - row.getTop();
+            if (under > 0) list.scrollListBy(under); else if (over > 0) list.scrollListBy(-over);
+        });
     }
 }

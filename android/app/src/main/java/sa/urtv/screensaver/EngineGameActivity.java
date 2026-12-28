@@ -275,13 +275,13 @@ public class EngineGameActivity extends PartyActivity {
         int n = it.o.size(); int[] sh = eng.shown();
         for (int k = 0; k < n; k++) { float[] r = EngineLayout.rect(k, n); root.addView(choice(reveal ? num(k + 1) : tab(k), digits(it.o.get(reveal ? k : sh[k]).get(en)), STAMP, r[2], r[3]), at(r[2], r[3], r[0], r[1])); }
     }
-    /** two columns that face each other down the whole page: the numbered things, and what fits them with its letter; once revealed each stands beside its own, joined in saffron */
+    /** two columns that face each other down the whole page: the numbered things, and what fits them with its letter; once revealed each stands beside its own with the letter it had, joined in saffron */
     private void pairs(GameDef.Item it, boolean reveal) {
-        int n = it.pairs.size(); int[] sh = eng.shown(); float h = EngineLayout.pairH(n), w = EngineLayout.PAIR_W, end = EngineLayout.RIGHT - w;
+        int n = it.pairs.size(); int[] sh = eng.shown(), was = new int[n]; for (int k = 0; k < n; k++) was[sh[k]] = k; float h = EngineLayout.pairH(n), w = EngineLayout.PAIR_W, end = EngineLayout.RIGHT - w;
         for (int k = 0; k < n; k++) {
             float y = EngineLayout.PAIR_TOP + k * h; String a = it.pairs.get(k)[0].get(en), b = it.pairs.get(reveal ? k : sh[k])[1].get(en);
             if (reveal) { View join = new View(this); join.setBackground(round(GameLook.GOLD, 0)); root.addView(join, at(end - EngineLayout.LEFT - w + 40, 20, EngineLayout.LEFT + w - 20, y + h / 2 - 10)); }
-            root.addView(choice(num(k + 1), digits(a), reveal ? STAMP_RIGHT : STAMP, w, h, 0, 76), at(w, h, EngineLayout.LEFT, y)); root.addView(choice(tab(k), digits(b), reveal ? STAMP_RIGHT : STAMP, w, h, 0, 76), at(w, h, end, y));
+            root.addView(choice(num(k + 1), digits(a), reveal ? STAMP_RIGHT : STAMP, w, h, 0, 76), at(w, h, EngineLayout.LEFT, y)); root.addView(choice(tab(reveal ? was[k] : k), digits(b), reveal ? STAMP_RIGHT : STAMP, w, h, 0, 76), at(w, h, end, y));
         }
     }
     private static String trim(double v) { return v == Math.rint(v) && Math.abs(v) < 1e15 ? String.valueOf((long) v) : String.valueOf(v); }

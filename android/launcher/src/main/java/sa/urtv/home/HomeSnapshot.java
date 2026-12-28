@@ -37,7 +37,7 @@ final class HomeSnapshot {
     static volatile boolean night;
 
     static String key(Context c, int w, int h) {
-        return GlassSource.lookName(c) + "|" + (GlassSource.light(c) ? "l" : "d") + "|" + w + "x" + h + "|" + S.lang() + (night ? "|night" : "");
+        return GlassSource.lookName(c) + "|" + (GlassSource.light(c) ? "l" : "d") + "|" + w + "x" + h + "|" + S.made() + (night ? "|night" : "");
     }
 
     /** true when a picture made at {@code madeAt} with {@code madeKey} may be drawn now under {@code nowKey} */

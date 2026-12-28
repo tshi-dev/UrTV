@@ -109,7 +109,7 @@ final class ControlText {
     static long iqamaAt(long[] times, int i) {
         boolean friday = times.length > 5 && times[5] == 1;
         if (i < 0 || i >= 5 || (i == 1 && friday)) return 0;
-        return times[i] + AdhanBarText.IQAMA[i] * 60_000L;
+        return times[i] + AdhanBarText.iqama[i] * 60_000L;
     }
 
     /** our Arabic word for prayer i (said with S.tv); a Friday's Dhuhr is «الجمعة» */

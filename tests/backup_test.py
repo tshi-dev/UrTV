@@ -251,7 +251,7 @@ check("another app in front on Android 10+ (no screen opens from behind it): the
       pr.index("SDK_INT < 29 || Foreground.current() != null") < pr.index("Backup.fromPhone(app, text)") and 'Result.fail("open_home")' in pr and page.count("open_home: '") == 2)
 check("the body of /api/restore is capped (256 KB) and only that route takes one that big", "MAX_RESTORE_BODY = 256 * 1024" in server
       and 'boolean restore = target.equals(RESTORE_PATH) && "application/octet-stream".equals(ct);' in server)
-check("/api/backup and /api/restore need a session (PhoneApi.sessionPaths)", '"/api/backup", PhoneServer.RESTORE_PATH}' in api and 'case "/api/backup":' in api)
+check("/api/backup and /api/restore need a session (PhoneApi.sessionPaths)", '"/api/backup", PhoneServer.RESTORE_PATH, ' in api.split("sessionPaths()")[1] and 'case "/api/backup":' in api)
 check("a file from the phone waits at most 5 minutes, read once", "PENDING_MS = 5 * 60_000L" in backup and "pending = null;" in fn(backup, "static synchronized String takePending()"))
 check("the page: pairs from the TV's QR (/b#token) or the main page's session, downloads a file made on the TV, sends one back raw, asks the PIN when the TV wants it",
       "/^#([0-9a-f]{32})$/" in page and "history.replaceState(null, '', '/b')" in page and "sessionStorage.getItem('urtv')" in page and "call('/api/backup')" in page

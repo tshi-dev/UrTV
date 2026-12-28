@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * «اربط الكلمات» with phones: which seat is each team's captain (even seats are team 0, odd ones team 1; together, everybody is team 0). Each new board the next phone of the team is first
+ * «الكلمة المخفية» with phones: which seat is each team's captain (even seats are team 0, odd ones team 1; together, everybody is team 0). Each new board the next phone of the team is first
  * in line (`shift`), so everybody is the captain in turn. Whoever was sent the key has seen it for the whole round, so they may be the
  * captain again but never guess; they are known by name, for a switch to the remote and back gives new seats. A captain stays the captain while the phone only sleeps: another one is
  * looked for when their clue is waited for and the phone has left, or was silent for PhoneTurn.WAIT_MS. It is one who knows the key, or else a guesser, but only when the team then still has one
@@ -21,6 +21,8 @@ final class LinkCaptains {
     void round(int nth, int t) { told.clear(); seat[0] = seat[1] = -1; shift = Math.max(0, nth); teams = t; }
     /** the phones of `r` play this board */
     void room(GamePhoneRoom r) { room = r; turn = new PhoneTurn(r); seat[0] = seat[1] = -1; }
+    /** `r` is the room the captains are of */
+    boolean in(GamePhoneRoom r) { return room == r; }
     /** the key was sent to `s` */
     void tell(int s) { told.add(room.name(s)); }
     boolean knows(int s) { return told.contains(room.name(s)); }

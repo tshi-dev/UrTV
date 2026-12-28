@@ -18,6 +18,11 @@ final class TvosPlan {
     // ---- the tray: six whole tiles from edge to edge (6 x 240 + 5 x 36 + 2 x 28 = 1676); the other apps' first row begins at ROW2_TOP, in the same cells
     static final int TILE_W = 240, TILE_H = 144, TILE_GAP = 36, TILE_RADIUS = 20, TILES = 6;
     static final int TRAY_TOP = 752, TRAY_H = 200, TRAY_X = 28, TRAY_Y = 28, TRAY_RADIUS = 36, TRAY_BOTTOM = 1080 - TRAY_TOP - TRAY_H, ROW2_TOP = 988;
+    /** «مكان جلوسك»: as many whole tiles in the same tray, seven smaller or five larger; the tray, the card and the row under it stay where they are */
+    static int tiles() { return CouchPlan.sit < 1f ? 7 : CouchPlan.sit > 1f ? 5 : TILES; }
+    static int tileW() { return CouchPlan.sit < 1f ? 205 : CouchPlan.sit > 1f ? 276 : TILE_W; }
+    static int tileGap() { return CouchPlan.sit < 1f ? 30 : CouchPlan.sit > 1f ? 60 : TILE_GAP; }
+    static float trayY() { return CouchPlan.sit == 1f ? TRAY_Y : (TRAY_H - tileW() * (float) TILE_H / TILE_W) / 2f; }
     static final float FOCUS = 1.14f;
     static final long FOCUS_MS = 240, TURN_MS = 12_000, FADE_MS = 350;
     static final int NAME_GAP = 3, NAME_BACK = 0x7308080E, ROW_GAP = 18;

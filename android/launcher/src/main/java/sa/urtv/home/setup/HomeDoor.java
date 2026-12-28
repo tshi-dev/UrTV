@@ -35,7 +35,7 @@ public final class HomeDoor {
     private static volatile Look last;
 
     public static boolean homePress(Intent i) { return i != null && Intent.ACTION_MAIN.equals(i.getAction()) && i.hasCategory(Intent.CATEGORY_HOME); }
-    static boolean marked(Intent i) { return i != null && i.getBooleanExtra(FROM_KEY, false); }
+    public static boolean marked(Intent i) { return i != null && i.getBooleanExtra(FROM_KEY, false); }
 
     /** at the start of the home's process: the first read, on a thread, and the ear for later changes */
     public static void warm(Context c) {

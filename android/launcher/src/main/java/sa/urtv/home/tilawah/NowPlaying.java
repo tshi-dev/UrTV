@@ -80,6 +80,8 @@ public final class NowPlaying {
         } catch (RuntimeException e) { return null; }
     }
 
+    private static String ownLine() { return sa.urtv.home.S.t("من صوتياتي"); }
+
     public static State read(Context c) {
         int source = MusicService.currentSource();
         boolean radio = source == Prefs.SOURCE_RADIO;
@@ -88,6 +90,8 @@ public final class NowPlaying {
         int reciter = MusicService.reciterIndex(), station = MusicService.currentStation();
         String stationName = station >= 0 && station < cat.stations.size() ? cat.stations.get(station).name : "";
         String reciterName = reciter >= 0 && reciter < cat.reciters.size() ? cat.reciters.get(reciter).name : "";
+        String own = MusicService.ownTitle(c);   // a recording of the person's own: its name, and nobody else's beside it
+        if (!radio && !own.isEmpty()) return new State(true, MusicService.isPlaying(), false, own, ownLine(), MusicService.isPlaying() ? NowPlayingText.hint(false) : NowPlayingText.hintPaused(), "");
         long until = MusicService.sleepAt();
         int minutes = until > 0 ? (int) Math.max(1, (until - System.currentTimeMillis() + 59_999) / 60_000) : 0;
         return new State(true, MusicService.isPlaying(), radio,
@@ -97,6 +101,8 @@ public final class NowPlaying {
                 NowPlayingText.who(radio, reciterName));
     }
 
+    /** the prayers neither shown nor heard on this TV, as PrayerScreen's mask */
+    public static int unsaid(android.content.Context c) { return new Prefs(c).unsaidMask(); }
     /** an adhan for a prayer is playing (not a preview, not a surah): the home's bar says so and how to stop it */
     public static boolean adhanLive() { return MusicService.adhanLive(); }
 

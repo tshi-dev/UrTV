@@ -38,7 +38,7 @@ public class WatchTimeActivity extends Activity {
     private PinPrompt.Before adhan;
     private FrameLayout root;
     private LinearLayout panel;
-    private TextView title, side;
+    private TextView title, side, whose;
     private boolean kids, over, who, pin, picking, running, done;   // who: the question is up; pin: a grown-up is typing the PIN for it
     private int at;
 
@@ -69,6 +69,7 @@ public class WatchTimeActivity extends Activity {
             if (who || WatchTime.asking(WatchTimeActivity.this)) { if (WatchTime.asking(WatchTimeActivity.this) != who) { if (who) finish(); else draw(); } return; }   // half a minute without an answer: the children
             if (WatchTime.over(WatchTimeActivity.this) != over || running != WatchTime.left(WatchTimeActivity.this) > 0) finish();
             else if (running) tell();
+            if (whose != null && WatchTime.turn(WatchTimeActivity.this).on) whose.setText(turnWords(WatchTime.turn(WatchTimeActivity.this)));   // somebody else's turn began
         }
     };
 
@@ -132,6 +133,7 @@ public class WatchTimeActivity extends Activity {
 
     private void sheet(boolean moon, String words) {
         root.removeAllViews();
+        whose = null;
         panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setLayoutDirection(Dir.layout());
@@ -220,12 +222,13 @@ public class WatchTimeActivity extends Activity {
         fp.setMarginEnd(ui.px(-24));   // and so what is left of their day, under the last one
         panel.addView(foot, fp);
         if (WatchTime.lost(this)) soft(S.t("خلص وقت الأطفال لأن التلفزيون انطفى أكثر من ساعة"));
-        View off = cannot();
+        View off = cannot(), last = turns(off != null ? off : turn);
+        if (off != null && last != null) off.setNextFocusDownId(last.getId());
         WatchChip.row(null, turn, row);
         turn.setNextFocusUpId(row[focus].getId());
         turn.setNextFocusLeftId(turn.getId());
         turn.setNextFocusRightId(turn.getId());
-        turn.setNextFocusDownId(off == null ? turn.getId() : off.getId());
+        turn.setNextFocusDownId((off != null ? off : last != null ? last : turn).getId());
         if (off != null) off.setNextFocusUpId(turn.getId());
         today(foot, turn, row[focus]);
         for (WatchChip w : row) w.setOnFocusChangeListener((v, has) -> { if (has) turn.setNextFocusUpId(v.getId()); });
@@ -275,6 +278,29 @@ public class WatchTimeActivity extends Activity {
                 () -> { try { startActivity(Extras.intent(this, "sleep")); } catch (RuntimeException ignored) { } }, () -> { }));
         return t;
     }
+
+    /** «دور مين؟» (TurnActivity), a face of this time: the last and the smallest thing here, under all that was here before it. {@code up}: what stands over it. Null for guests, and for the children while nobody takes turns */
+    private View turns(View up) {
+        TurnRule.State t = WatchTime.turn(this);
+        if (over || Guests.on(this) || !t.on && WatchTime.theirs(this)) return null;
+        final TextView w = whose = soft(turnWords(t));
+        w.setBackground(round(WatchChip.FILL, 24));
+        LinearLayout.LayoutParams p = (LinearLayout.LayoutParams) w.getLayoutParams();
+        p.setMarginStart(0);   // a box, so it stands in line with those above it
+        p.topMargin = ui.px(20);
+        w.setId(View.generateViewId());
+        w.setFocusable(true);
+        w.setClickable(true);
+        w.setNextFocusLeftId(w.getId());
+        w.setNextFocusRightId(w.getId());
+        w.setNextFocusUpId(up.getId());
+        w.setNextFocusDownId(w.getId());
+        w.setOnFocusChangeListener((v, has) -> { v.setBackground(round(has ? WatchChip.WHITE : WatchChip.FILL, 24)); w.setTextColor(has ? WatchChip.INK : WatchChip.SOFT); });
+        w.setOnClickListener(v -> { startActivity(new Intent(this, TurnActivity.class)); finish(); });
+        return w;
+    }
+
+    private static String turnWords(TurnRule.State t) { return t.on && (t.runs || t.minutes == 0) ? S.t("الحين دور %s", TurnRule.on(t).name) : S.t("دور مين؟"); }
 
     /** one soft line under the rest */
     private TextView soft(String words) {
@@ -358,7 +384,7 @@ public class WatchTimeActivity extends Activity {
         row[3] = over ? chip(4, S.t("بدون وقت"), S.t("التلفزيون يفتح عادي"), () -> { WatchTime.stop(this); finish(); })
                 : chip(4, S.t("أوقف الوقت"), S.t("التلفزيون ما ينطفي"), () -> parent(() -> { WatchTime.stop(this); finish(); }));
         chips(row);
-        WatchChip.row(null, null, row);
+        WatchChip.row(null, turns(row[1]), row);
         tell();
         WatchChip.focus(row[1]);
     }

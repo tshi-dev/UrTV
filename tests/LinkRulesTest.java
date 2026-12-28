@@ -9,7 +9,7 @@ import sa.urtv.screensaver.games.link.LinkClue;
 import sa.urtv.screensaver.games.link.LinkGame;
 import sa.urtv.screensaver.games.link.LinkPicks;
 
-/** «اربط الكلمات» on a plain JVM (tests/link_rules_test.py): the rules, may this clue be given, who points at what, the captains in turn, whole games by chance, the bundled words. */
+/** «الكلمة المخفية» on a plain JVM (tests/link_rules_test.py): the rules, may this clue be given, who points at what, the captains in turn, whole games by chance, the bundled words. */
 public class LinkRulesTest {
     static int failed;
     static void check(String what, boolean ok) { System.out.println((ok ? "PASS " : "FAIL ") + what); if (!ok) failed++; }

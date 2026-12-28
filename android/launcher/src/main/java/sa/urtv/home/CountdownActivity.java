@@ -33,7 +33,7 @@ public class CountdownActivity extends MiniPage {
     static final String[] NAMES = {S.n("رحلتي"), S.n("إجازتي"), S.n("زواجي"), S.n("تخرّجي"), S.n("اختباراتي"), S.n("يوم ميلاد"), S.n("موعد مهم")};
     private static final String[] MONTHS = {S.n("يناير"), S.n("فبراير"), S.n("مارس"), S.n("أبريل"), S.n("مايو"), S.n("يونيو"), S.n("يوليو"), S.n("أغسطس"), S.n("سبتمبر"), S.n("أكتوبر"), S.n("نوفمبر"), S.n("ديسمبر")};
 
-    private static final String[] DAYS = {S.n("الأحد"), S.n("الاثنين"), S.n("الثلاثاء"), S.n("الأربعاء"), S.n("الخميس"), S.n("الجمعة"), S.n("السبت")};
+    static final String[] DAYS = {S.n("الأحد"), S.n("الاثنين"), S.n("الثلاثاء"), S.n("الأربعاء"), S.n("الخميس"), S.n("الجمعة"), S.n("السبت")};
 
     private String name;
     private int day, month, salary;

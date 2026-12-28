@@ -28,8 +28,8 @@ rows = [x[1:] for x in lines if x[0] == "row"]
 find = {x[1]: x[2:] for x in lines if x[0] == "find"}
 walk = next(x for x in lines if x[0] == "walk")
 
-check("two rooms of six rows, in the order and with the names the owner approved",
-      [r[2] for r in rows if r[0] == "home"] == ["الشكل", "الخلفية", "الساعة", "البطاقات", "التطبيقات", "الألوان"]
+check("two rooms of six rows, in the order and with the names the owner approved, and «مكان جلوسك» (his yes of 26 Dec) under the home's",
+      [r[2] for r in rows if r[0] == "home"] == ["الشكل", "الخلفية", "الساعة", "البطاقات", "التطبيقات", "الألوان", "مكان جلوسك"]
       and [r[2] for r in rows if r[0] == "saver"] == ["التصميم", "الصور", "الساعة", "الآية والحديث", "حول الساعة", "متى تبدأ"], [r[2] for r in rows])
 theirs = {k: v for k, v in find.items() if v[0] in ("look", "saver", "photos")}
 check("no old row was lost: every row of the look's, the screensaver's and the photos' sections has its place in a room", len(theirs) >= 65 and all(v[1] != "-" for v in theirs.values()),

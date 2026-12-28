@@ -54,7 +54,7 @@ ENUM = {"digits": ["hindi", "latin"], "clocksize": ["large", "medium", "small"],
         "cardstyle": ["current", "dark1", "glass1", "dark3", "glass3"], "formstyle": ["dots", "boxes", "boxes-letters"], "prayermethod": ["auto", "gulf", "jafari", "1", "5"], "asr": ["standard", "hanafi"],
         "sunrise": ["on", "off"], "prayerbar": ["on", "off"], "wxmore": ["on", "off"], "pagesdark": ["on", "off"], "matchestoday": ["on", "off"], "matchbig": ["on", "off"], "duaadhan": ["on", "off"], "nightline": ["off", "mid", "third"], "clockface": ["digits", "hands"], "goldcard": ["off", "with", "only"], "months": ["default", "levant"],
         "greeting": ["on", "off"], "listenpill": ["on", "off"], "updatebell": ["on", "off"], "adhanbar": ["on", "off"], "clock24": ["on", "off"], "mkbar": ["on", "off"], "prayeradj": ["on", "off"],
-        "favbar": ["5", "6", "7", "8", "9", "10", "all"], "homephotos": ["same", "own"], "homeours": ["on", "off"], "albummode": ["seconds", "ten", "minute"], "albumdate": ["on", "off"], "albumtitle": ["on", "off"], "cleartext": ["on", "off"], "photoplace": ["on", "off"], "kahf": ["on", "off"], "albumfit": ["fit", "fill"], "albumsize": ["normal", "tall"],
+        "favbar": ["5", "6", "7", "8", "9", "10", "all"], "homephotos": ["same", "own"], "homeours": ["on", "off"], "albummode": ["seconds", "ten", "minute"], "albumdate": ["on", "off"], "albumtitle": ["on", "off"], "cleartext": ["on", "off"], "photoplace": ["on", "off"], "sit": ["near", "usual", "far", "farther"], "iconlook": ["own", "calm"], "kahf": ["on", "off"], "albumfit": ["fit", "fill"], "albumsize": ["normal", "tall"],
         "accent": ["default", "amber", "gold", "green", "teal", "sky", "violet", "rose", "coral"], "focusstyle": ["solid", "frame", "glow"]}
 if "SaverReceiver" in cmd and cmd.endswith(".GET"):
     s = st["saver"]
@@ -69,7 +69,7 @@ if "SaverReceiver" in cmd and cmd.endswith(".GET"):
         f"mkstyle: {s['mkstyle']}", "stocks: 2222", "slot: matches", "countdown: none", "idle: 10", "genres: ", "langs: ", "events: ",
         "leagues: ", "autoupdate: on", "pin: 4321", "wifi: HomeNet", "tasks: buy milk", "updatechannel: " + s.get("updatechannel", "stable"), "favbar: " + s.get("favbar", "5")]
         + ([f"country: {s['country']}"] if "country" in s else [])
-        + [f"{k}: {s[k]}" for k in ("homephotos", "homepacks", "homeours", "pillshidden", "albummode", "albumdate", "albumtitle", "albumfit", "albumsize", "cleartext", "photoplace", "kahf", "accent", "baropacity", "walldim", "focusstyle", "matchestoday", "matchbig", "duaadhan", "nightline", "goldcard", "clockface") if k in s]   # 4.3: only a screensaver that has them says them
+        + [f"{k}: {s[k]}" for k in ("homephotos", "homepacks", "homeours", "pillshidden", "albummode", "albumdate", "albumtitle", "albumfit", "albumsize", "cleartext", "photoplace", "kahf", "sit", "iconlook", "accent", "baropacity", "walldim", "focusstyle", "matchestoday", "matchbig", "duaadhan", "nightline", "goldcard", "clockface") if k in s]   # 4.3: only a screensaver that has them says them
         + ([] if st.get("old_app") else [f"panel2: {s['panel2']}", f"sunrise: {s['sunrise']}", f"prayerbar: {s['prayerbar']}",
                                           f"wxmore: {s['wxmore']}", f"pagesdark: {s.get('pagesdark', 'on')}", f"months: {s['months']}"])))
 if "SaverReceiver" in cmd and re.search(r"screensaver\.SET( |$)", cmd):
@@ -139,7 +139,7 @@ BASE = {
               "adj": {"fajr": 0, "dhuhr": 0, "asr": 0, "maghrib": 0, "isha": 0}, "hijri": "0", "digits": "hindi", "clock24": "off",
               "cardstyle": "current", "formstyle": "dots", "markets": ["tasi", "spx", "btc"], "mkbar": "on", "clocksize": "large", "mkstyle": "arrows",
               "panel2": "none", "sunrise": "off", "prayerbar": "off", "wxmore": "off", "pagesdark": "on", "months": "default", "updatechannel": "stable", "favbar": "5",
-              "homephotos": "same", "homepacks": "none", "homeours": "on", "pillshidden": "none", "albummode": "seconds", "albumdate": "on", "albumtitle": "on", "albumfit": "fit", "albumsize": "normal", "cleartext": "off", "photoplace": "off", "kahf": "off",
+              "homephotos": "same", "homepacks": "none", "homeours": "on", "pillshidden": "none", "albummode": "seconds", "albumdate": "on", "albumtitle": "on", "albumfit": "fit", "albumsize": "normal", "cleartext": "off", "photoplace": "off", "kahf": "off", "sit": "usual", "iconlook": "own",
               "accent": "default", "baropacity": "100", "walldim": "0", "focusstyle": "solid", "matchestoday": "off", "matchbig": "off", "duaadhan": "off", "nightline": "off", "goldcard": "off", "clockface": "digits"},
     "adhan": {"on": "on", "voice": 1, "fajr_voice": 10, "short": "off", "stopkey": "on", "volume": 70},
 }
@@ -149,7 +149,7 @@ CONFIGURED["saver"].update({"city": ["الدوحة", "25.2854", "51.531"], "tz":
                             "prayermethod": "1", "asr": "hanafi", "prayeradj": "on", "hijri": "-1", "digits": "latin", "clock24": "on",
                             "cardstyle": "glass1", "formstyle": "boxes-letters", "markets": ["gold", "btc"], "mkbar": "off", "clocksize": "medium", "mkstyle": "prices",
                             "panel2": "hourly", "sunrise": "on", "prayerbar": "on", "wxmore": "on", "pagesdark": "off", "months": "levant", "favbar": "7",
-                            "homephotos": "own", "homepacks": "nature,sea", "homeours": "off", "pillshidden": "markets,center", "albummode": "minute", "albumdate": "off", "albumtitle": "off", "albumfit": "fill", "albumsize": "tall", "cleartext": "on", "photoplace": "on", "kahf": "on",
+                            "homephotos": "own", "homepacks": "nature,sea", "homeours": "off", "pillshidden": "markets,center", "albummode": "minute", "albumdate": "off", "albumtitle": "off", "albumfit": "fill", "albumsize": "tall", "cleartext": "on", "photoplace": "on", "kahf": "on", "sit": "far", "iconlook": "calm",
                             "accent": "teal", "baropacity": "70", "walldim": "30", "focusstyle": "frame", "matchestoday": "on", "matchbig": "on", "duaadhan": "on", "nightline": "third", "goldcard": "only", "clockface": "hands"})
 CONFIGURED["saver"]["adj"] = {"fajr": 2, "dhuhr": 0, "asr": -3, "maghrib": 1, "isha": 0}
 CONFIGURED["favs"] = ["afasy", "sudais"]
@@ -671,7 +671,7 @@ for key, name in (("matchbig", "matchbig"), ("duaadhan", "duaadhan"), ("night_li
 # ---- C17 «ألبوم صوري»: the card kind album and its two settings
 exp = json.loads(Tv("al1", CONFIGURED).run("export")[1])
 check("export: album_mode, album_date and the three of 4.3.1 (album_title, album_fit, album_size) are in the file", exp.get("album_mode") == "minute" and exp.get("album_date") is False
-      and exp.get("album_title") is False and exp.get("album_fit") == "fill" and exp.get("album_size") == "tall" and exp.get("clear_text") is True and exp.get("photo_place") is True and exp.get("friday_kahf") is True, exp)
+      and exp.get("album_title") is False and exp.get("album_fit") == "fill" and exp.get("album_size") == "tall" and exp.get("clear_text") is True and exp.get("photo_place") is True and exp.get("friday_kahf") is True and exp.get("sit") == "far" and exp.get("icon_look") == "calm", exp)
 t = Tv("al2", BASE)
 rc, out, err = t.run("import", write("al2.json", {"schema": 1, "album_mode": "ten", "album_date": False, "album_title": False, "album_fit": "fill", "album_size": "tall", "clear_text": True, "cards": {"panel": "album", "home": ["album", "verse"]}}), "--yes")
 d = t.data()["saver"]
@@ -680,6 +680,8 @@ check("import: albummode (the 10 s one too), albumdate, albumtitle, albumfit, al
 refused("album_fit unknown", lambda d: d.update(album_fit="stretch"), "album_fit must be one of")
 refused("album_size unknown", lambda d: d.update(album_size="huge"), "album_size must be one of")
 refused("album_title text", lambda d: d.update(album_title="off"), "album_title must be true or false")
+refused("sit unknown (4.4 «مكان جلوسك»)", lambda d: d.update(sit="on"), "sit must be one of")
+refused("icon_look unknown (4.4 «ألوان الأيقونات»)", lambda d: d.update(icon_look="on"), "icon_look must be one of")
 refused("photo_place text (4.5 «مكان الصورة»)", lambda d: d.update(photo_place="on"), "photo_place must be true or false")
 refused("clear_text text", lambda d: d.update(clear_text="on"), "clear_text must be true or false")
 refused("album_mode unknown", lambda d: d.update(album_mode="hour"), "album_mode must be one of")

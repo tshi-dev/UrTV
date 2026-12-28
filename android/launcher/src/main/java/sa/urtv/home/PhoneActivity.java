@@ -55,6 +55,11 @@ public class PhoneActivity extends Activity implements PrivateScreen {
     /** 4.5 «ختمة البيت»: the code opens its page on the phone */
     static final String EXTRA_KHATMA = "khatma";
     private boolean khatma;
+    /** 4.4 «اعرضها على التلفزيون»: the code opens the page that shows the phone's photos (/s) */
+    static final String EXTRA_SHOW = "show";
+    private boolean show;
+    /** 4.4: opened from the guests' screen: the phone let in here may show its own photos and nothing else, and this page tells nothing of the family's phones */
+    private boolean guestDoor;
 
     private PhoneControl control;
     private LinearLayout col;
@@ -78,6 +83,8 @@ public class PhoneActivity extends Activity implements PrivateScreen {
         backup = getIntent().getBooleanExtra(EXTRA_BACKUP, false);
         guests = getIntent().getBooleanExtra(EXTRA_GUESTS, false);
         khatma = getIntent().getBooleanExtra(EXTRA_KHATMA, false);
+        show = getIntent().getBooleanExtra(EXTRA_SHOW, false) || "اعرض صورك على التلفزيون".equals(getIntent().getStringExtra("row"));
+        guestDoor = show && Guests.on(this);
         control.setOnSessionEnd(Portfolio::closeEditing);   // a phone revoked, logged out or control stopped: «محفظتي»'s window closes
         control.setPinGate(new sa.urtv.home.phone.PinStoreGate(Parental.pin(this), android.os.SystemClock::elapsedRealtime));   // with a family PIN, the phone's changes ask for it (same lockout as the TV's keypad)
         ScrollView scroll = new ScrollView(this);
@@ -103,6 +110,7 @@ public class PhoneActivity extends Activity implements PrivateScreen {
     protected void onResume() {
         super.onResume();
         left = false;
+        if (guestDoor && !GuestsNow.photos(this)) { finish(); return; }   // the guests left, or the family turned it off
         if (portfolio) authorizePortfolio();   // the extra is a wish: «محفظتي» opens only as its own tab would (the PIN, with «اقفل محفظتي»)
         PhoneHost.setUi(new Runnable() {
             @Override public void run() { runOnUiThread(new Runnable() { @Override public void run() { render(); } }); }
@@ -158,6 +166,7 @@ public class PhoneActivity extends Activity implements PrivateScreen {
     /** R-1217: with a family PIN, «سماح» for a new phone asks for it: a child with the TV's remote and a phone can't allow that phone. Only the phone that was asked about. */
     private void allow(String id) {
         if (asking) return;
+        if (guestDoor) { control.approve(id, true); return; }   // no PIN: the family said yes to guests' photos, and this phone can do nothing else
         if (!Parental.state(this).pinSet) { control.approve(id); return; }
         asking = true;
         Parental.confirm(this, Parental.adhanFirst(this), S.n("تحكم من الجوال"), () -> {
@@ -193,6 +202,7 @@ public class PhoneActivity extends Activity implements PrivateScreen {
 
     /** R-839: the settings open this page from two rows; it has the name of the one pressed */
     private String name() {
+        if (show) return S.t("اعرض صورك على التلفزيون");
         String row = getIntent().getStringExtra("row");
         return "أضف صوري من الجوال".equals(row) ? S.t("أضف صوري من الجوال") : "الجوالات المسموح لها".equals(row) ? S.t("الجوالات المسموح لها") : S.t("تحكم من الجوال");
     }
@@ -222,7 +232,7 @@ public class PhoneActivity extends Activity implements PrivateScreen {
         } else {
             focus = renderOn();
         }
-        if (!portfolio && !backup && control.pending() == null) {
+        if (!portfolio && !backup && !show && control.pending() == null) {
             LinkedControl link = LinkedControl.get();
             boolean parent = false;
             if (link != null) for (LinkedPhones.Phone p : link.phones.list()) parent |= link.phones.parent(p.id);
@@ -355,8 +365,8 @@ public class PhoneActivity extends Activity implements PrivateScreen {
         View focus = null;
         LinearLayout below = col;   // where the phones and «إيقاف» go: under the code, in the right column, when the code is shown
         if (pending != null && pending.waiting()) {
-            LinearLayout[] two = question(R.drawable.ic_phone, S.t("جوال جديد يطلب التحكم"));
-            two[0].addView(text(S.t("العنوان: %s. اضغط سماح فقط إذا كان هذا جوالك.", ltr(pending.ip)), 17, "Regular", TEXT, Dir.start()), right(0));
+            LinearLayout[] two = question(R.drawable.ic_phone, guestDoor ? S.t("جوال يبي يعرض صوره هنا") : S.t("جوال جديد يطلب التحكم"));
+            two[0].addView(text(guestDoor ? S.t("يعرض صوره وبس، وما يشوف ولا يغيّر شي ثاني.") : S.t("العنوان: %s. اضغط سماح فقط إذا كان هذا جوالك.", ltr(pending.ip)), 17, "Regular", TEXT, Dir.start()), right(0));
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
             View deny = button(S.t("رفض"), RED, new View.OnClickListener() {
@@ -387,7 +397,7 @@ public class PhoneActivity extends Activity implements PrivateScreen {
                 LinearLayout info = new LinearLayout(this);
                 info.setOrientation(LinearLayout.VERTICAL);
                 info.addView(text(S.t("افتح هذا العنوان في متصفح الجوال"), 15, "Regular", DIM, Dir.start()), right(dp(6)));
-                info.addView(boxed(ltr(control.address() + (portfolioShown() ? "/m" : backup ? "/b" : guests ? "/g" : khatma ? "/k" : "/p")), 28, GOLD, 0f), right(dp(14)));
+                info.addView(boxed(ltr(control.address() + (portfolioShown() ? "/m" : backup ? "/b" : guests ? "/g" : khatma ? "/k" : show ? "/s" : "/p")), 28, GOLD, 0f), right(dp(14)));
                 info.addView(text(S.t("واكتب هذا الرمز"), 15, "Regular", DIM, Dir.start()), right(dp(6)));
                 info.addView(boxed(ltr(spaced(o.code)), 48, TEXT, 0.08f), right(dp(8)));
                 countdown = text("", 13, "Regular", DIM, Dir.start());
@@ -399,7 +409,7 @@ public class PhoneActivity extends Activity implements PrivateScreen {
                 qrCol.setGravity(Gravity.CENTER_HORIZONTAL);
                 qrCol.addView(text(S.t("أو امسح الرمز بكاميرا الجوال"), 15, "Regular", DIM, Gravity.CENTER), new LinearLayout.LayoutParams(-1, -2));
                 QrView qr = new QrView(this);
-                qr.setCode(QrCode.encode(portfolioShown() ? control.pairUrl(o).replace("/p#", "/m#") : backup ? control.pairUrl(o).replace("/p#", "/b#") : guests ? control.pairUrl(o).replace("/p#", "/g#") : khatma ? control.pairUrl(o).replace("/p#", "/k#") : control.pairUrl(o)));
+                qr.setCode(QrCode.encode(portfolioShown() ? control.pairUrl(o).replace("/p#", "/m#") : backup ? control.pairUrl(o).replace("/p#", "/b#") : guests ? control.pairUrl(o).replace("/p#", "/g#") : khatma ? control.pairUrl(o).replace("/p#", "/k#") : show ? control.pairUrl(o).replace("/p#", "/s#") : control.pairUrl(o)));
                 LinearLayout.LayoutParams qp = new LinearLayout.LayoutParams(dp(240), dp(240));
                 qp.topMargin = dp(8);
                 qrCol.addView(qr, qp);
@@ -416,8 +426,18 @@ public class PhoneActivity extends Activity implements PrivateScreen {
             }
         }
 
-        below.addView(text(S.t("الجوالات المتصلة"), 16, "Medium", GOLD, Dir.start()), right(dp(4)));
-        if (phones.isEmpty()) below.addView(text(S.t("ما فيه جوال متصل."), 14, "Regular", DIM, Dir.start()), right(dp(8)));
+        if (guestDoor) {   // the family's phones, and the stop that is theirs too, are not a guest's
+            View back = button(S.t("رجوع"), TEXT, new View.OnClickListener() {
+                @Override public void onClick(View v) { finish(); }
+            });
+            LinearLayout.LayoutParams bp = button();
+            bp.topMargin = dp(8);
+            below.addView(back, bp);
+            return focus != null ? focus : back;
+        }
+        boolean list = !show || !phones.isEmpty();   // the photos' page says it only when there is one
+        if (list) below.addView(text(S.t("الجوالات المتصلة"), 16, "Medium", GOLD, Dir.start()), right(dp(4)));
+        if (list && phones.isEmpty()) below.addView(text(S.t("ما فيه جوال متصل."), 14, "Regular", DIM, Dir.start()), right(dp(8)));
         int n = 0;
         for (final Sessions.Info s : phones) {
             n++;
@@ -448,12 +468,13 @@ public class PhoneActivity extends Activity implements PrivateScreen {
         sp.topMargin = below == col ? dp(18) : dp(4);
         below.addView(stop, sp);
         if (focus == null) focus = stop;
-        col.addView(text(S.t("الجلسة تنتهي بعد %s دقيقة بدون استخدام، أو %s ساعات بالكثير، وما ينحفظ شي بعد إعادة التشغيل.", Digits.of("30"), Digits.of("4")), 12, "Regular", DIM, Dir.start()), right(dp(6)));
+        if (!show) col.addView(text(S.t("الجلسة تنتهي بعد %s دقيقة بدون استخدام، أو %s ساعات بالكثير، وما ينحفظ شي بعد إعادة التشغيل.", Digits.of("30"), Digits.of("4")), 12, "Regular", DIM, Dir.start()), right(dp(6)));
         return focus;
     }
 
     /** Once a second: the countdown of the code, and a new code when it ran out. */
     private void update() {
+        if (guestDoor && !GuestsNow.photos(this)) { finish(); return; }
         if (managing) {
             LinkedControl link = LinkedControl.get();
             if (link != null && offerUrl != null && !link.phones.offering()) { cancelLink(); render(); }

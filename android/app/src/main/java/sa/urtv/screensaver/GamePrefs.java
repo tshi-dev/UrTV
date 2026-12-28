@@ -40,6 +40,16 @@ final class GamePrefs {
     static boolean learnt(Context c, String id) { return sp(c).getBoolean("learnt." + id, false); }
     static void setLearnt(Context c, String id) { sp(c).edit().putBoolean("learnt." + id, true).apply(); }
 
+    /** 4.4 «وش نلعب؟»: is its box at the end of the row of games. Off until they said yes, to the one question (PlayPickActivity.askNow) or in the settings' row of the same name */
+    static boolean playBox(Context c) { return sp(c).getBoolean("playbox", false); }
+    static void setPlayBox(Context c, boolean on) { sp(c).edit().putBoolean("playbox", on).putBoolean("playasked", true).apply(); }   // chosen in the settings: nothing is left to ask
+    /** was it offered: once, whatever they answered */
+    static boolean playAsked(Context c) { return sp(c).getBoolean("playasked", false); }
+    static void setPlayAsked(Context c) { sp(c).edit().putBoolean("playasked", true).apply(); }
+    /** the evening's answers and the games it has offered (PlayRule.Evening), "" for none */
+    static String play(Context c) { return sp(c).getString("play", ""); }
+    static void setPlay(Context c, String v) { sp(c).edit().putString("play", v).apply(); }
+
     /** the night look: 0 off (the default), 1 on. There is no automatic state: dark or light, the person chooses (an old «automatic» value reads as off). */
     static final int NIGHT_OFF = 0, NIGHT_ON = 1, PALETTES = 3;
     /** did the person ever switch «ليلي» (on or off) here: if not, the games follow «الإضاءة» (GameLook.of) */

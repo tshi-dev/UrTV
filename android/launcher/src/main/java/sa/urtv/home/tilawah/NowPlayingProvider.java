@@ -19,6 +19,8 @@ import android.os.Bundle;
  * changes it: that button opens the adhan's page through the home, behind its family lock.
  * 4.4: ".../ads", one row (takka, zadhm, playing): where the two ads may stand and whether they may move (docs/ADS.md).
  * 4.5: ".../guests", one row (guests 1 or 0), «وضع الضيوف»: on or off, never its Wi-Fi.
+ * 4.5: ".../start_app", one row (name), what opens by itself when the TV starts («-»: nothing); call("start_app") hands its choices and takes one (StartApp).
+ * 4.4: ".../asleep", one row (until), «البيت نايم»: until when, 0 for off.
  * 4.4: ".../kids", one row (on 1 or 0), kids mode, which the screensaver's page reads (no kick-off notice over it then); and
  * call("kickoff_whistle"), the whistle once for «جرّب التنبيه» (never over the adhan).
  */
@@ -40,7 +42,7 @@ public class NowPlayingProvider extends ContentProvider {
         }
         if (uri != null && "ads".equals(uri.getLastPathSegment())) {   // 4.4 the two ads (read only, docs/ADS.md): whether Takka and Zadhm's line in the settings may be shown (AdRule), and whether anything plays (nothing moves then; Ads.playbackChanged says when it changes)
             MatrixCursor k = new MatrixCursor(new String[]{"takka", "zadhm", "playing", "zadhm_shown", "zadhm_open"});
-            k.addRow(new Object[]{sa.urtv.home.Ads.games(getContext()) ? 1 : 0, sa.urtv.home.Ads.line(getContext()) ? 1 : 0, MusicService.carryOurPlaying() ? 1 : 0, sa.urtv.home.Ads.shown(getContext()), sa.urtv.home.Ads.opened(getContext())});
+            k.addRow(new Object[]{sa.urtv.home.Ads.games(getContext()) ? 1 : 0, sa.urtv.home.Ads.line(getContext()) ? 1 : 0, MusicService.carryOurPlaying() || sa.urtv.home.AsleepNow.on(getContext()) /* «البيت نايم»: the games stay silent */ ? 1 : 0, sa.urtv.home.Ads.shown(getContext()), sa.urtv.home.Ads.opened(getContext())});
             return k;
         }
         if (uri != null && "pin_set".equals(uri.getLastPathSegment())) {   // «ابدأ بـ» «للصغار» waits for a PIN (read only: set or not, never the PIN)
@@ -69,9 +71,25 @@ public class NowPlayingProvider extends ContentProvider {
             a.addRow(new Object[]{sa.urtv.home.GuestsNow.on(getContext()) ? 1 : 0});
             return a;
         }
+        if (uri != null && "start_app".equals(uri.getLastPathSegment())) {   // 4.4 «يفتح على طول» (read only): the settings' row says what is chosen
+            String[] now = sa.urtv.home.StartApp.now(getContext());
+            MatrixCursor a = new MatrixCursor(new String[]{"name"});
+            a.addRow(new Object[]{now[0].isEmpty() ? "-" : now[1]});
+            return a;
+        }
+        if (uri != null && "asleep".equals(uri.getLastPathSegment())) {   // 4.4 «البيت نايم» (read only): until when, by the time since the TV started, 0 when it is off; the screensaver's copy is its AsleepMask
+            MatrixCursor a = new MatrixCursor(new String[]{"until"});
+            a.addRow(new Object[]{sa.urtv.home.AsleepNow.untilUp(getContext())});
+            return a;
+        }
         if (uri != null && "eid".equals(uri.getLastPathSegment())) {   // 4.5 «العيد» (read only): off, an Eid that was turned off, the day they said it is; the screensaver's copy is its EidMask
-            MatrixCursor a = new MatrixCursor(new String[]{"eid"});
-            a.addRow(new Object[]{sa.urtv.home.EidNow.words(getContext())});
+            MatrixCursor a = new MatrixCursor(new String[]{"eid", "school"});   // «صباح المدرسة»: with it, only that it is on (the screensaver's SchoolMask)
+            a.addRow(new Object[]{sa.urtv.home.EidNow.words(getContext()), sa.urtv.home.SchoolNow.on(getContext()) ? 1 : 0});
+            return a;
+        }
+        if (uri != null && "school".equals(uri.getLastPathSegment())) {   // 4.5 «صباح المدرسة»: what the screensaver's page draws this minute, asked in its minutes only
+            MatrixCursor a = new MatrixCursor(new String[]{"now"});
+            a.addRow(new Object[]{sa.urtv.home.SchoolNow.words(getContext(), uri)});
             return a;
         }
         if (uri != null && "adhan_prayers".equals(uri.getLastPathSegment())) {
@@ -79,8 +97,8 @@ public class NowPlayingProvider extends ContentProvider {
             Prefs pr = new Prefs(getContext());
             StringBuilder st = new StringBuilder();
             for (int p : PrayerScreen.IDS) st.append(pr.prayerState(p));
-            MatrixCursor a = new MatrixCursor(new String[]{"states", "hide", "iftar_off"});   // 4.5: and the evening whose iftar countdown was closed on the home
-            a.addRow(new Object[]{st.toString(), pr.hideMask(), sa.urtv.home.IftarClosed.get(getContext())});
+            MatrixCursor a = new MatrixCursor(new String[]{"states", "hide", "iftar_off", "iqama"});   // 4.5: and the evening whose iftar countdown was closed on the home
+            a.addRow(new Object[]{st.toString(), pr.hideMask(), sa.urtv.home.IftarClosed.get(getContext()), pr.iqamaMoved() ? sa.urtv.home.IqamaMinutes.text(pr.iqamaMinutes()) : ""});
             return a;
         }
         if (uri != null && "adhan_voice".equals(uri.getLastPathSegment())) {
@@ -118,6 +136,11 @@ public class NowPlayingProvider extends ContentProvider {
         if ("iftar_closed".equals(method) && getContext() != null   // 4.5 «رمضان في البيت»: Back on the screensaver's countdown (same key only): the home does not bring it again that evening
                 && getContext().checkCallingPermission("sa.urtv.home.READ_NOW_PLAYING") == PackageManager.PERMISSION_GRANTED) {
             sa.urtv.home.IftarClosed.set(getContext(), arg);
+            return new Bundle();
+        }
+        if ("school_press".equals(method) && getContext() != null   // 4.5 «صباح المدرسة»: a press on the screensaver's page (same key only)
+                && getContext().checkCallingPermission("sa.urtv.home.READ_NOW_PLAYING") == PackageManager.PERMISSION_GRANTED) {
+            if (extras != null) sa.urtv.home.SchoolNow.press(getContext(), arg, extras.getLong("day"), extras.getInt("leave"));
             return new Bundle();
         }
         // 4.4 «جرّب التنبيه» in the screensaver's settings (same key only): the kick-off whistle once, never over the adhan
@@ -168,6 +191,19 @@ public class NowPlayingProvider extends ContentProvider {
                 && getContext().checkCallingPermission("sa.urtv.home.READ_NOW_PLAYING") == PackageManager.PERMISSION_GRANTED) {
             Bundle b = new Bundle();
             b.putString("result", sa.urtv.home.LiteAutoStore.rowLine(getContext()));
+            return b;
+        }
+        // 4.4 «يفتح على طول» in the screensaver's settings (same key only): one of the favourites or "" for none sets it, null only asks; the answer is what may be chosen and what is
+        if ("start_app".equals(method) && getContext() != null
+                && getContext().checkCallingPermission("sa.urtv.home.READ_NOW_PLAYING") == PackageManager.PERMISSION_GRANTED) {
+            if (arg != null) sa.urtv.home.StartApp.set(getContext(), arg);
+            String[][] all = sa.urtv.home.StartApp.choices(getContext());
+            String[] entries = new String[all.length], names = new String[all.length];
+            for (int i = 0; i < all.length; i++) { entries[i] = all[i][0]; names[i] = all[i][1]; }
+            Bundle b = new Bundle();
+            b.putStringArray("entries", entries);
+            b.putStringArray("names", names);
+            b.putString("chosen", sa.urtv.home.StartApp.now(getContext())[0]);
             return b;
         }
         // 4.4 «بدء شاشة التوقف بعد» in the screensaver's settings (same key only): the TV's idle delay over our adb (SetupHook.setIdle), the answer in "result"

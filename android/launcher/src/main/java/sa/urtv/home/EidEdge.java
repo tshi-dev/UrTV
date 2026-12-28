@@ -19,7 +19,7 @@ final class EidEdge extends View {
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path t = new Path();
 
-    /** @param colors  the parapet: {the ground}; the weave: {its cloth, its dark thread, its light thread, its bright one} */
+    /** @param colors  the parapet: {the ground}, and {its gold dots} when they only stand there; the weave: {its cloth, its dark thread, its light thread, its bright one} */
     EidEdge(Context x, boolean sadu, int... colors) {
         super(x);
         this.sadu = sadu;
@@ -35,6 +35,10 @@ final class EidEdge extends View {
             v.drawRect(0, h - Math.round(20 * k), getWidth(), h, p);
             for (int i = 0; i <= 1920 / POINT; i++)
                 for (int s = 1; s <= 3; s++) v.drawRect(Math.round((i * POINT - 12 * (4 - s)) * k), h - Math.round((20 + 16 * s) * k), Math.round((i * POINT + 12 * (4 - s)) * k), h, p);
+            if (c.length < 2) return;
+            p.setAntiAlias(true);
+            p.setColor(c[1]);
+            for (int i = 0; i <= 1920 / POINT; i++) diamond(v, i * POINT * k, h - 23 * k, 9 * k);
             return;
         }
         p.setColor(c[0]);

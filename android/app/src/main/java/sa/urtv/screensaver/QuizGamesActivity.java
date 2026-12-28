@@ -36,7 +36,7 @@ public class QuizGamesActivity extends Activity {
         S.n("أقرب رقم"), S.n("خمّنوا الرقم، والأقرب يكسب"),
         S.n("واحد يكذب"), S.n("ثلاثة يحكون وواحد منهم يكذب، مين هو؟"),
         S.n("اقرأ الإيموجي"), S.n("إيموجي يدل على كلمة، والأسرع يعرفها"),
-        S.n("اربط الكلمات"), S.n("تلميح بكلمة واحدة يربط كلمات فريقك على اللوحة"),
+        S.n("الكلمة المخفية"), S.n("تلميح بكلمة واحدة يربط كلمات فريقك على اللوحة"),
         S.n("الذيب بيننا"), S.n("واحد منكم ذيب، من يكشفه؟"),
         S.n("ارسم وخمّن"), S.n("ارسم بإصبعك والباقي يخمّن"),
         S.n("كمّل الآية"), S.n("اختاروا تكملة الآية من أربعة"),
@@ -46,6 +46,9 @@ public class QuizGamesActivity extends Activity {
         S.n("ألغاز المنطق"), S.n("فكّروا قبل لا يسبقكم غيركم"),
         S.n("حزم المحتوى"), S.n("حجم اللي حمّلتوه للألعاب، تخلّونه أو تحذفونه"),
     };
+    /** 4.4 «وش نلعب؟», no game of the registry: a box of the row that asks two things and offers one of them (PlayPickActivity); the settings' row «وش نلعب؟» takes it away */
+    static final String PLAY = "play";
+    static final String[] PLAY_WORDS = {S.n("وش نلعب؟"), S.n("قولوا كم أنتم، ونختار لكم لعبة")};
     /** the words of the little buttons (spoken by TalkBack, never drawn): «وضع ليلي» is off or on (no automatic state), the three night palettes */
     static final String[] NIGHT_WORDS = {S.n("وضع ليلي"), S.n("ألوان الليل"), S.n("فحم دافئ"), S.n("ليل أزرق"), S.n("بيج خافت")};
     static final String[] NIGHT_STATES = {S.n("إيقاف"), S.n("تشغيل")}, PALETTE_NAMES = {NIGHT_WORDS[2], NIGHT_WORDS[3], NIGHT_WORDS[4]};
@@ -54,6 +57,7 @@ public class QuizGamesActivity extends Activity {
     /** the banner's place beside the title, from the end edge (docs/GAMES-LOOK.md): kept only while there is a banner */
     static final int SLOT_W = 800, SLOT_H = 128, SLOT_X = 96, SLOT_Y = 46;
     private FrameLayout root, page; private float scale; private int sel, head; private Typeface display, medium; private GameLook L; private GameScene scene; private boolean dark, front;
+    private boolean opened = true;   // this page was just opened, and is not a return from a game
     private boolean keyed;   // a key was pressed on this page: from then on nothing takes the place from under the finger
     private View banner; private Runnable bannerOpen; private TakkaStrip ad;
     private final java.util.concurrent.ExecutorService painter = java.util.concurrent.Executors.newSingleThreadExecutor(); private int drawn; private boolean read;
@@ -102,6 +106,8 @@ public class QuizGamesActivity extends Activity {
         AdGate.ask(this, a -> {
             if (a.free && front && drawn > 0 && NumbersActivity.askNow(this)) return;   // the numbers of the home, offered once (docs/GAMES-NUMBERS.md)
             if ((a.takka || a.zadhm) && front && drawn > 0 && SupportActivity.askNow(this)) return;   // back from the fifth game: one kind question. Not with kids mode, the lock or the ads off
+            if (a.free && front && drawn > 0 && !keyed && opened && PlayPickActivity.askNow(this)) { opened = false; return; }   // they come to choose a game: the box that chooses is offered once
+            opened = false;
             if (!a.takka) { if (ad != null) { ad.stop(); ad = null; banner(null, null); } return; }
             if (!front) return;
             if (ad != null) { ad.start(); return; }
@@ -170,6 +176,7 @@ public class QuizGamesActivity extends Activity {
         int at = v.size() - 1;   // the games of the engine (GameReleaseStore: only the ones that are on) stand before the last tile, «حزم المحتوى»
         for (GameRegistry.Game g : v) if (g.id.equals("packs")) at = v.indexOf(g);
         for (GameDef.Def d : GameReleaseStore.games()) v.add(Math.max(0, at++), new GameRegistry.Game("e:" + d.id, d.name.get(S.en()), d.line.get(S.en()), "EngineGameActivity", true, true));
+        if (GamePrefs.playBox(this)) v.add(Math.max(0, at), new GameRegistry.Game(PLAY, PLAY_WORDS[0], PLAY_WORDS[1], "PlayPickActivity", false, true));   // after every game
         if (HomeStore.on(this)) v.add(0, NUMBERS);   // the numbers of the home, only where somebody said yes (docs/GAMES-NUMBERS.md)
         return v;
     }
@@ -311,10 +318,10 @@ public class QuizGamesActivity extends Activity {
         words.addView(n, at(w, 172, 0, full ? 62 : 46));
         TextView line = text(about, fit(medium, about, 38, full ? 750 : w, 56, 1, 1f), full ? 0xFFF3DFC6 : GameLook.soft(GameLook.WHITE, 0xE6), false); line.setMaxLines(2); line.setGravity(Gravity.CENTER_VERTICAL);
         words.addView(line, at(w, 64, 2, 232));
-        boolean packs = g.id.equals("packs") || g.id.equals("numbers");
-        TextView go = text(g.ready ? (packs ? S.t("افتح") : S.t("ابدأ")) : S.t("قريبًا"), 44, GameLook.WORD, true); go.setGravity(Gravity.CENTER); go.setTextAlignment(View.TEXT_ALIGNMENT_CENTER); go.setSingleLine(true); go.setBackground(round(g.ready ? GameLook.GOLD : GameLook.STONE, 22));
+        boolean packs = g.id.equals("packs") || g.id.equals("numbers"), play = g.id.equals(PLAY);
+        TextView go = text(g.ready ? (packs ? S.t("افتح") : play ? S.t("يلا") : S.t("ابدأ")) : S.t("قريبًا"), 44, GameLook.WORD, true); go.setGravity(Gravity.CENTER); go.setTextAlignment(View.TEXT_ALIGNMENT_CENTER); go.setSingleLine(true); go.setBackground(round(g.ready ? GameLook.GOLD : GameLook.STONE, 22));
         words.addView(go, at(220, 84, 0, 314));
-        if (!packs) {   // how it is played, in a few words: how many people, and «ريموت», «جوالات» or «ريموت أو جوالات»
+        if (!packs && !play) {   // how it is played, in a few words: how many people, and «ريموت», «جوالات» or «ريموت أو جوالات»
             int way = GameRegistry.way(g.id); int[] many = GameRegistry.players(g.id);
             String how = (many == null ? "" : playersWord(many[0], many[1]) + S.sep()) + GameActivity.wayWord(way);
             TextView mark = text(how, fit(medium, how, 34, w - 256, 60, 1, 1f), GameLook.WHITE, false); mark.setSingleLine(true); mark.setGravity(Gravity.CENTER_VERTICAL); mark.setContentDescription(how);
@@ -412,7 +419,7 @@ public class QuizGamesActivity extends Activity {
         boolean opened = false;
         if (g.ready) {
             try { Intent go = new Intent().setClassName(this, getClass().getPackage().getName() + "." + g.activity); if (g.id.startsWith("e:")) go.putExtra("game", g.id.substring(2)); startActivity(go);
-                 if (!g.id.equals("numbers")) GamePrefs.setLast(this, g.id); opened = true; }
+                 if (!g.id.equals("numbers") && !g.id.equals(PLAY)) GamePrefs.setLast(this, g.id); opened = true; }
             catch (RuntimeException notThere) { /* a game marked ready whose screen is not in this build: «قريبًا» */ }
         }
         if (!opened) Say.make(this, S.t("قريبًا"), Toast.LENGTH_SHORT).show();

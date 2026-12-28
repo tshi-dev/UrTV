@@ -75,7 +75,7 @@ abstract class RowScreen extends Activity {
         adapter = new Adapter();
         list.setAdapter(adapter);
         list.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override public void onItemSelected(AdapterView<?> p, View v, int pos, long id) { if (list.hasFocus() && pos >= 0 && pos < rows.size() && !rows.get(pos).header) highlight(v); }
+            @Override public void onItemSelected(AdapterView<?> p, View v, int pos, long id) { if (list.hasFocus() && pos >= 0 && pos < rows.size() && !rows.get(pos).header) { highlight(v); Ui.whole(list, v); } }
             @Override public void onNothingSelected(AdapterView<?> p) { }
         });
         list.setOnFocusChangeListener((v, has) -> {
@@ -98,13 +98,22 @@ abstract class RowScreen extends Activity {
     }
 
     /** a new page on top (Back closes it) */
-    void open(Page p) { pages.add(p); show(0); }
+    void open(Page p) { left.add(Math.max(0, list == null ? 0 : list.getSelectedItemPosition())); pages.add(p); show(0); int at = chosen(); if (at > 0) show(at); }
+
+    /** a page of choices opens on the one that is set now, so «a little more» is one press and not a walk from the top; 0 = nothing is set here */
+    private int chosen() {
+        for (int i = 0; i < rows.size(); i++) if (rows.get(i).detail != null && rows.get(i).detail.startsWith(sa.urtv.home.S.t("الحالي"))) return i;
+        return 0;
+    }
+
+    /** the row each page was left on: Back lands there, not on the first row again */
+    private final List<Integer> left = new ArrayList<>();
 
     /** the page on top goes; the one under it is made again */
     void back() {
         if (pages.size() <= 1) { finish(); return; }
         pages.remove(pages.size() - 1);
-        show(0);
+        show(left.isEmpty() ? 0 : left.remove(left.size() - 1));
     }
 
     /** the same page made again (what it shows changed), the focus kept on the same row */
@@ -203,6 +212,13 @@ abstract class RowScreen extends Activity {
         @Override public long getItemId(int p) { return p; }
         @Override public boolean areAllItemsEnabled() { return false; }
         @Override public boolean isEnabled(int p) { return !rows.get(p).header; }
+        /** on, by the first word; in English «On» alone or before a comma (never «On the TV») */
+        private boolean on(String d) {
+            if (OnOff.state(d) == 1) return true;
+            String w = sa.urtv.home.S.tv(OnOff.ON_WORD);
+            return d != null && sa.urtv.home.S.en() && (d.equals(w) || d.startsWith(w + ","));
+        }
+
         @Override public int getViewTypeCount() { return 2; }
         @Override public int getItemViewType(int p) { return rows.get(p).header ? 0 : 1; }
 
@@ -228,7 +244,7 @@ abstract class RowScreen extends Activity {
             if (row.warn) name.setTextColor(WARN); else name.setTextColor(getColorStateList(R.color.sand));
             detail.setTextColor(getColorStateList(R.color.dim));
             ImageView mark = v.findViewById(R.id.mark);
-            if (mark != null) mark.setVisibility(OnOff.state(row.detail) == 1 ? View.VISIBLE : View.INVISIBLE);
+            if (mark != null) mark.setVisibility(on(row.detail) ? View.VISIBLE : View.INVISIBLE);
             return v;
         }
     }

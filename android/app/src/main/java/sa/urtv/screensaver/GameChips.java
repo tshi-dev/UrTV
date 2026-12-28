@@ -11,6 +11,8 @@ import java.util.List;
 final class GameChips {
     static final class Row {
         final String key, label; final String[] opts; final int def; int picked; boolean[] off; boolean hidden;
+        /** what is remembered in place of `picked`, which is only for this time (`lend`); -1: `picked` itself */
+        int kept = -1;
         /** what its place says while the row is hidden; null: the place goes too */
         String why;
         /** the chips from here on are not drawn: this way of playing never has them (`offer`) */
@@ -92,7 +94,7 @@ final class GameChips {
         if (onButton()) return false;
         Row r = rows.get(row);
         if (r.off[col]) return false;
-        r.picked = col;
+        r.picked = col; r.kept = -1;   // chosen here by hand: this one is remembered
         return true;
     }
 
@@ -112,10 +114,15 @@ final class GameChips {
         r.end = Math.max(1, Math.min(r.opts.length, to + 1));
     }
 
+    /** the row begins with `to` this time (what «وش نلعب؟» was told); what is remembered stays as it was until somebody picks in this row */
+    static void lend(Row r, int to) { if (r.picked == to) return; if (r.kept < 0) r.kept = r.picked; r.picked = to; }
+    private static int kept(Row r) { return r.kept >= 0 ? r.kept : r.picked; }
+    int kept(String key) { Row r = get(key); return r == null ? 0 : kept(r); }
+
     /** "key=index;key=index": only the keys, never a name or a score */
     String save() {
         StringBuilder b = new StringBuilder();
-        for (Row r : rows) { if (b.length() > 0) b.append(';'); b.append(r.key).append('=').append(r.picked); }
+        for (Row r : rows) { if (b.length() > 0) b.append(';'); b.append(r.key).append('=').append(kept(r)); }
         return b.toString();
     }
 

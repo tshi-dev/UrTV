@@ -115,6 +115,8 @@ check("portfolio.html builds no HTML from data, has one script with the nonce, s
 check("portfolio.html takes the token out of the address bar before pairing, and keeps no holding (no localStorage write, the form cleared after saving)",
       pf.index("history.replaceState") < pf.index("pairToken(m[1])") and "localStorage.setItem" not in pf and "$('buys').textContent = '';" in pf, "")
 au = text(ROOT / "android/launcher/src/main/assets/phone/audio.html")   # 4.4 «صوتياتي» (/a)
+served |= {"/api/show"} if "case PhoneServer.SHOW_PATH: return ok(" in api and 'SHOW_PATH = "/api/show"' in text(PHONE / "PhoneServer.java") else set()   # 4.4 «اعرضها على التلفزيون»
+served |= {"/api/show_photo/"} if 'static final String SHOWN_PATH = "/api/show_photo/";' in api else set()   # a photo back to its own phone
 served |= {"/api/photo_thumb/"} if 'static final String THUMB_PATH = "/api/photo_thumb/";' in api else set()   # 4.4 «صوري»: one photo's small picture
 ph = text(ROOT / "android/launcher/src/main/assets/phone/photos.html")   # 4.4: the photos on the TV and their delete (the page's other calls are raw routes)
 used_ph = {u for u in re.findall(r"['\"](/api/[a-z_/]+)['\"]", ph) if u in ("/api/photos", "/api/photo_del", "/api/photo_thumb/")}
@@ -124,6 +126,9 @@ gu = text(ROOT / "android/launcher/src/main/assets/phone/guests.html")   # 4.5 �
 used_ph |= {u for u in re.findall(r"['\"](/api/[a-z_/]+)['\"]", gu) if u == "/api/guests"}
 kh = text(ROOT / "android/launcher/src/main/assets/phone/khatma.html")   # 4.5 «ختمة البيت» (/k)
 used_ph |= {u for u in re.findall(r"['\"](/api/[a-z_/]+)['\"]", kh) if u == "/api/khatma"}
+an = text(ROOT / "android/launcher/src/main/assets/phone/adhan.html")   # 4.4 «الجوال والأذان» (/n)
+used_ph |= {u for u in re.findall(r"['\"](/api/[a-z_/]+)['\"]", an) if u in ("/api/adhan", "/api/audio_piece")}
+check("adhan.html builds no HTML from data (a name is text), and the sounds' page links it", "innerHTML" not in an and "insertAdjacentHTML" not in an and 'href="/n"' in text(ROOT / "android/launcher/src/main/assets/phone/audio.html"))
 check("khatma.html builds no HTML from data (a name is text), has one script with the nonce, sends the session the same way, takes the token out of the address bar before pairing, and keeps on the phone only which name it presses for",
       not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function|setTimeout\(\s*['\"]", kh)
       and kh.count("<script") == 1 and '<script nonce="__NONCE__">' in kh and "'X-UrTV-Session'" in kh and "credentials: 'same-origin'" in kh
@@ -134,6 +139,8 @@ check("guests.html builds no HTML from data, has one script with the nonce, send
       and gu.count("<script") == 1 and '<script nonce="__NONCE__">' in gu and "'X-UrTV-Session'" in gu and "credentials: 'same-origin'" in gu
       and gu.index("history.replaceState") < gu.index("pairToken(m[1])") and "localStorage.setItem" not in gu and "$('pw').value = ''" in gu
       and [k for k in re.findall(r"sessionStorage\.setItem\('([a-z]+)'", gu)] == ["urtv"], "")
+sh = text(ROOT / "android/launcher/src/main/assets/phone/show.html")   # 4.4 «اعرضها على التلفزيون» (/s; tests/show_test.py)
+used_ph |= {u for u in re.findall(r"['\"](/api/[a-z_/]+)['\"]", sh) if u.startswith("/api/show")}
 wa = text(ROOT / "android/launcher/src/main/assets/phone/watch.html")   # 4.5 «وقت المشاهدة» (/w)
 used_ph |= {u for u in re.findall(r"['\"](/api/[a-z_/]+)['\"]", wa) if u == "/api/watch"}
 check("watch.html builds no HTML from data, has one script with the nonce, sends the session the same way, and keeps no PIN",
@@ -174,7 +181,7 @@ check("the gate asks PinStore.verify (the shared lockout), never a PIN of its ow
 if not shutil.which("javac"):
     print("SKIP phone control logic: no javac here")
     sys.exit(1 if failed else 0)
-pure = ["Json", "Schema", "PhoneMessage", "PhoneDraw", "Pairing", "Sessions", "Guard", "QrCode", "UpdateRules", "PinGate", "PinStoreGate", "Actions", "PhoneServer", "RequestLog", "PhoneControl", "PhoneApi"]
+pure = ["Json", "Schema", "ShowRule", "PhotoShow", "PhoneMessage", "PhoneDraw", "Pairing", "Sessions", "Guard", "QrCode", "UpdateRules", "PinGate", "PinStoreGate", "Actions", "PhoneServer", "RequestLog", "PhoneControl", "PhoneApi"]
 family = [str(JAVA / "PinStore.java"), str(JAVA / "PinCrypto.java")]   # the family lock's PIN store, which the gate stands on
 family += [str(JAVA / "KhatmaRule.java"), str(JAVA / "KhatmaJson.java"), str(ROOT / "tests/KhatmaTv.java")]   # 4.5 «ختمة البيت»: the real rule behind the real server
 with tempfile.TemporaryDirectory() as tmp:

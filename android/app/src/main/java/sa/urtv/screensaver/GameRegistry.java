@@ -29,7 +29,7 @@ final class GameRegistry {
         new Game("closest", "أقرب رقم", "خمّنوا الرقم، والأقرب يكسب", "ClosestActivity", true, true),
         new Game("liar", "واحد يكذب", "ثلاثة يحكون وواحد منهم يكذب، مين هو؟", "LiarActivity", true, true),
         new Game("emoji", "اقرأ الإيموجي", "إيموجي يدل على كلمة، والأسرع يعرفها", "EmojiActivity", true, true),
-        new Game("link", "اربط الكلمات", "تلميح بكلمة واحدة يربط كلمات فريقك على اللوحة", "LinkActivity", true, true),
+        new Game("link", "الكلمة المخفية", "تلميح بكلمة واحدة يربط كلمات فريقك على اللوحة", "LinkActivity", true, true),
         new Game("night", "الذيب بيننا", "واحد منكم ذيب، من يكشفه؟", "NightActivity", true, true),
         new Game("draw", "ارسم وخمّن", "ارسم بإصبعك والباقي يخمّن", "DrawActivity", true, true),
         new Game("quran-verse", "كمّل الآية", "اختاروا تكملة الآية من أربعة", "QuranVerseActivity", true, true),
@@ -56,6 +56,26 @@ final class GameRegistry {
             default: return null;
         }
     }
+
+    /**
+     * 4.4 «وش نلعب؟»: about how long a game takes with the choices it starts with, in minutes to the nearest five (tests/play_pick_test.py works them out again from the games' own numbers);
+     * 0: nothing is said, and it is never offered (the packs, an engine game).
+     */
+    static int minutes(String id) {
+        switch (id) {
+            case "quiz": case "missing-word": case "word5": case "closest": case "emoji": case "quran-verse": case "who-said": case "maths": return 5;
+            case "odd-one": case "charades": case "letter-hive": case "forehead": case "night": case "draw": case "reciter": case "logic": return 10;
+            case "khanat": case "domino": case "liar": case "link": return 15;
+            case "author": return 20;
+            default: return 0;
+        }
+    }
+    /**
+     * can small ones play it: it has words or questions for them (its row «للأطفال», the easy sums) or needs none (the dominoes), and nobody has to type, or to keep a secret that they read alone.
+     * «بدون كلام» stays: a word for children is short, and whoever sits beside them whispers it.
+     */
+    static final String[] SMALL = {"quiz", "missing-word", "charades", "letter-hive", "word5", "domino", "forehead", "closest", "emoji", "maths"};
+    static boolean small(String id) { for (String g : SMALL) if (g.equals(id)) return true; return false; }
 
     /** the games that can be played with the phones (every game that has a phone mode: «الأسرع», the party games and the older games' phase 1): the list's tag and the «بالجوالات» filter use this list, so every game with the phone picture stays when the list is filtered; a game whose phone mode is added later goes here */
     static final String[] PHONE_GAMES = {"quiz", "khanat", "missing-word", "letter-hive", "word5", "odd-one", "charades", "domino", "forehead", "author", "closest", "liar", "emoji", "link", "night", "draw", "quran-verse", "reciter", "who-said", "maths", "logic"};

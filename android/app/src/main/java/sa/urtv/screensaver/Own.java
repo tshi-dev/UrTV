@@ -43,6 +43,9 @@ final class Own {
     /** 4.4: photo n's mask for the glass clock (docs/OWN-PHOTO-MASK.md), a PNG beside it; it moves and goes with its photo */
     static File mask(Context c, int n) { return new File(dir(c), n + ".mask.png"); }
 
+    /** 4.4: the day photo n was taken, "2026-03-14", as the phone that sent it read it; a small file beside it that moves and goes with its photo, none when nobody knew */
+    private static File day(Context c, int n) { return new File(dir(c), n + ".day"); }
+
     /** a mask is taken only for the photo added last, and only this soon after it (the phone sends the two one after the other) */
     static final long MASK_WINDOW_MS = 2 * 60 * 1000;
 
@@ -117,14 +120,19 @@ final class Own {
     }
 
     /** Keeps src as the next photo. null when done, else why not; src (in.tmp) is gone either way. */
-    static String add(Context c, File src) {
-        String why = keep(c, src);
+    static String add(Context c, File src) { return add(c, src, ""); }
+
+    /** @param taken  4.4: the day it was taken, "" when it is not known */
+    static String add(Context c, File src, String taken) {
+        String why = keep(c, src, taken);
         if (why != null && src.equals(incoming(c))) src.delete();   // never leave a refused file to be taken for the next one
         return why;
     }
 
-    private static synchronized String keep(Context c, File src) {
-        if (twin(c, src) > 0) {   // 4.4 beta 4: the same photo again (a phone's retry): kept once, and the add is done
+    private static synchronized String keep(Context c, File src, String taken) {
+        int twin = twin(c, src);
+        if (twin > 0) {   // 4.4 beta 4: the same photo again (a phone's retry): kept once, and the add is done
+            if (date(c, twin).isEmpty() && remember(c, twin, taken)) new Prefs(c).bumpOwnRev();   // 4.4: sent again, it brings the day it was taken
             if (src.equals(incoming(c))) src.delete();
             return null;
         }
@@ -151,8 +159,16 @@ final class Own {
         } finally {
             tmp.delete();
         }
+        remember(c, count(c), taken);
         new Prefs(c).bumpOwnRev();
         return null;
+    }
+
+    private static boolean remember(Context c, int n, String taken) {
+        day(c, n).delete();
+        if (taken == null || !taken.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}")) return false;
+        try (OutputStream o = new FileOutputStream(day(c, n))) { o.write(taken.getBytes(java.nio.charset.StandardCharsets.US_ASCII)); return true; }
+        catch (IOException e) { day(c, n).delete(); return false; }   // the photo without its date
     }
 
     /** 4.4 beta 4: the number of the kept photo with src's bytes, 0 when none (PhotoTwin) */
@@ -186,9 +202,11 @@ final class Own {
         if (n < 1 || n > all) return false;
         file(c, n).delete();
         mask(c, n).delete();
+        day(c, n).delete();
         for (int k = n + 1; k <= all; k++) {
             file(c, k).renameTo(file(c, k - 1));
             if (mask(c, k).isFile()) mask(c, k).renameTo(mask(c, k - 1));
+            if (day(c, k).isFile()) day(c, k).renameTo(day(c, k - 1));
         }
         new Prefs(c).bumpOwnRev();
         return true;
@@ -234,9 +252,11 @@ final class Own {
         new Prefs(c).bumpOwnRev();
     }
 
-    /** the day photo n was added, "2026-03-14" (the file's time; a photo is not renamed when the list moves, so it keeps it) */
+    /** the day photo n was TAKEN, "2026-03-14"; "" when it is not known (sent before 4.4, by a computer or from a USB stick). It was the day it was added, which a caption under a photo does not say (R-863) */
     static String date(Context c, int n) {
-        return new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date(file(c, n).lastModified()));
+        byte[] b = new byte[10];
+        try (java.io.DataInputStream in = new java.io.DataInputStream(new FileInputStream(day(c, n)))) { in.readFully(b); return new String(b, java.nio.charset.StandardCharsets.US_ASCII); }
+        catch (IOException e) { return ""; }
     }
 
     /** "245 KB 1920x1080" */

@@ -81,7 +81,7 @@ public class QuizActivity extends GameActivity {
         });
         QuizBank.refresh(this);
         useMeta();   // games/meta.json: the chips' names and groups from the data (the built-in lists are the offline default)
-        cat = QuizBank.category(this); level = QuizBank.level(this); countIdx = QuizBank.count(this); kids = QuizBank.kids(this);
+        cat = QuizBank.category(this); level = QuizBank.level(this); countIdx = QuizBank.count(this); kids = getIntent().getBooleanExtra(PlayRule.LITTLE, getIntent().hasExtra(PlayRule.PEOPLE) ? false : QuizBank.kids(this));   // «وش نلعب؟» has asked it
         String[] times = new String[TIMES.length];
         for (int i = 0; i < times.length; i++) times[i] = TIMES[i] == 0 ? S.t("بدون وقت") : S.t("%s ثانية", num(TIMES[i]));
         chips = new GameChips(); GameTurns.rows(this, chips);
@@ -89,7 +89,7 @@ public class QuizActivity extends GameActivity {
             .add("time", S.t("الوقت"), times, 1).add("kids", S.t("للأطفال"), new String[] {S.tv(ON_OFF[0]), S.tv(ON_OFF[1])}, kids ? 1 : 0);
         modeChip(chips, 1);
         remembered(soundChip(chips));
-        chips.get("cat").picked = catIndex(); chips.get("level").picked = level; chips.get("count").picked = countIdx; chips.get("kids").picked = kids ? 1 : 0;   // the questions' choices are kept with the bank (QuizBank), the category by its key
+        chips.get("cat").picked = catIndex(); chips.get("level").picked = level; chips.get("count").picked = countIdx; chips.get("kids").picked = kids ? 1 : 0; chips.get("kids").kept = getIntent().hasExtra(PlayRule.PEOPLE) ? QuizBank.kids(this) ? 1 : 0 : -1;   // the questions' choices are kept with the bank (QuizBank), the category by its key
         offers();
     }
     @Override protected void onDestroy() { closeRoom(); super.onDestroy(); }
@@ -115,7 +115,7 @@ public class QuizActivity extends GameActivity {
     }
     @Override protected void onChips(GameChips c) {
         cat = cats[c.picked("cat")][0]; level = c.picked("level"); countIdx = c.picked("count"); kids = c.picked("kids") == 1; offers();
-        QuizBank.save(this, cat, level, countIdx, kids, sound);
+        QuizBank.save(this, cat, level, countIdx, c.kept("kids") == 1, sound);   // what «وش نلعب؟» was told is for this time only
     }
 
     /** the category chips: «مزيج» and the built-in ones, or, when games/meta.json is on the TV, the groups and categories it names (the data's names in UrTV's language) */

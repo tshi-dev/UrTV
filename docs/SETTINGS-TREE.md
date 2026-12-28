@@ -89,6 +89,8 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 —— صوري
 ——— أضف صوري من الجوال [الرئيسية وشاشة التوقف]
     إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
+——— اعرض صورك على التلفزيون [كل التلفزيون]
+    من التلفزيون فقط (بلا أمر، عن قصد)
 ——— أضف من فلاشة أو التنزيلات [الرئيسية وشاشة التوقف]
     مثال للوكيل: optimize/photos.sh add <files they named>
 ——— احذف صورة [الرئيسية وشاشة التوقف]
@@ -200,6 +202,11 @@ the phone page's key, «مركز التحكم» the control centre's row that op
       القيم المقبولة: glass|graphite|navy|clean|sand
     مثال للوكيل: optimize/saver.sh appearance auto
       القيم المقبولة: dark|light|auto
+——— مكان جلوسك [كل التلفزيون]
+    الخيارات: قريب / المعتاد / بعيد / بعيد مرة
+    الأصل: المعتاد
+    مثال للوكيل: optimize/saver.sh sit far  (`near`, `usual` = the default, `far`, `farther`)
+      القيم المقبولة: near|usual|far|farther
 —— البطاقات
 ——— بطاقاتك [الرئيسية]
     مثال للوكيل: optimize/saver.sh home-card nextprayer,nextmatch,hourly  (the same list as the three rows «البطاقة الأولى، الثانية، الثالثة»)
@@ -260,6 +267,11 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     الأصل: مربعات ملونة
     مثال للوكيل: optimize/saver.sh appsstyle tiles  («مربعات ملونة», the default: today's tray of tiles, its focus as it was: the ring, or `zoom` where that was chosen)
       القيم المقبولة: tiles|banners|icons|glass
+——— ألوان الأيقونات [الرئيسية]
+    الخيارات: كل تطبيق بألوانه / لون واحد هادي لكلها
+    الأصل: كل تطبيق بألوانه
+    مثال للوكيل: optimize/saver.sh iconlook calm  (`own` = the default)
+      القيم المقبولة: own|calm
 ——— محاذاة التطبيقات [الرئيسية]
     مثال للوكيل: optimize/saver.sh appsalign center  (or `right`, `left`)
       القيم المقبولة: center|right|left
@@ -398,6 +410,8 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     من التلفزيون فقط (بلا أمر، عن قصد)
 ——— أسماء المصادر [الرئيسية]
     إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
+——— أول ما يشتغل التلفزيون [كل التلفزيون]
+    من التلفزيون فقط (بلا أمر، عن قصد)
 ——— قفل التطبيقات [كل التلفزيون]
     مثال للوكيل: optimize/dock.sh pin lock com.netflix.ninja
 ——— تفاصيل التطبيقات [كل التلفزيون]
@@ -617,10 +631,21 @@ the phone page's key, «مركز التحكم» the control centre's row that op
      القيم المقبولة: off|5|10|15|20|30
 —— تهنئة العيد [الرئيسية وشاشة التوقف]
    إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
+—— تكبير العيد [الرئيسية وشاشة التوقف]
+   من التلفزيون فقط (بلا أمر، عن قصد)
 —— وضع الضيوف [الرئيسية وشاشة التوقف]
    إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
    مركز التحكم: guests
+—— البيت نايم [الرئيسية وشاشة التوقف]
+   من التلفزيون فقط (بلا أمر، عن قصد)
+   مركز التحكم: asleep
+—— صباح المدرسة [الرئيسية وشاشة التوقف]
+   من التلفزيون فقط (بلا أمر، عن قصد)
+—— وش نلعب؟ [كل التلفزيون]
+   من التلفزيون فقط (بلا أمر، عن قصد)
 —— وقت الأطفال كل يوم [كل التلفزيون]
+   إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
+—— دور مين؟ [كل التلفزيون]
    إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
 —— الرقابة الأبوية [كل التلفزيون]
    مثال للوكيل: optimize/dock.sh pin set 1234  (4 digits; sets or changes it, never printed back)
