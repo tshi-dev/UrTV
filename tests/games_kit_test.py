@@ -167,7 +167,7 @@ last = sum(map(int, hx.groups()[1:4])) + int(hx.group(6)) + int(hx.group(5)) if 
 slot = 1920 - 96 - 800 - 12   # where the banner's view begins: SLOT_X, SLOT_W, TakkaStrip.PAD
 check("the banner beside the title touches no button: with the night on, the palette ends before the banner's ring", hx and "SLOT_W = 800, SLOT_H = 128, SLOT_X = 96" in qg and "PAD = 12" in src("TakkaStrip.java") and last + 8 <= slot, (last, slot))
 check("a late answer about the games finds the one in focus by the row that was drawn, and the keys go by that row too; OK held down opens a game once",
-      "gs = row = shown();" in qg and "row.get(sel).id : null" in qg and "row.get(sel);" in qg and qg.count("shown()") == 4 and "dy > 0 || e.getRepeatCount() > 0) return true;" in qg)
+      "gs = row = shown();" in qg and "row.get(sel).id : null" in qg and "row.get(sel);" in qg and qg.count("shown()") == 3 and "dy > 0 || e.getRepeatCount() > 0) return true;" in qg)
 check("the list has no phones filter (the games' own first row «كيف تلعبون؟» chooses): no filter, no phones extra; every game that has a phone mode is still in PHONE_GAMES, only the packs page is not",
       "filter" not in qg and 'putExtra("phones"' not in qg and "FILTER_WORDS" not in qg
       and {"quiz", "khanat", "missing-word", "letter-hive", "word5", "odd-one", "charades", "domino"} <= set(re.findall(r'"([a-z0-9-]+)"', re.search(r"PHONE_GAMES = \{([^}]*)\}", src("GameRegistry.java")).group(1)))

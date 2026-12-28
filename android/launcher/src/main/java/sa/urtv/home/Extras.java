@@ -46,6 +46,9 @@ public final class Extras {
         return known;
     }
 
+    /** the kept answer is a few seconds old at the most (R-1366: what is said about the add-on is said from a new one) */
+    static boolean fresh() { return askedAt != 0 && android.os.SystemClock.elapsedRealtime() - askedAt < 3 * FRESH_MS; }
+
     /** off the UI thread only (the phone page's server threads): asks the add-on now */
     public static boolean enabledNow() { return Boolean.TRUE.equals(askNow()); }
 

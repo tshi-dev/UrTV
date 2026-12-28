@@ -223,7 +223,7 @@ if no_javac:
 cases = [l.split("\t") for l in (ROOT / "tests/control_center_cases.tsv").read_text(encoding="utf-8").split("\n") if l and not l.startswith("#")]
 with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(ROOT / "tests/i18n_home_stub/S.java"), str(ROOT / "android/launcher/src/main/java/sa/urtv/home/Tr.java"), str(HOME / "ControlText.java"), str(HOME / "AdhanBarText.java"), str(HOME / "GreetingText.java"), str(HOME / "ClockText.java"), str(HOME / "PillText.java"), str(HOME / "DigitsText.java"),
-                    str(HOME / "SpeedTest.java"), str(ROOT / "tests/ControlTextRun.java"), str(ROOT / "tests/SpeedTestRun.java")], check=True, capture_output=True)
+                    str(HOME / "SpeedTest.java"), str(HOME / "phone/UpdateRules.java"), str(ROOT / "tests/ControlTextRun.java"), str(ROOT / "tests/SpeedTestRun.java")], check=True, capture_output=True)
     out = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-cp", tmp, "sa.urtv.home.ControlTextRun", str(ROOT / "tests/control_center_cases.tsv")],
                          check=True, capture_output=True).stdout
     got = out.decode("utf-8").split("\n")
@@ -238,6 +238,13 @@ with tempfile.TemporaryDirectory() as tmp:
         check("speed test: " + l.split(" ", 1)[1], l.startswith("ok "))
     check("speed test run ended well", r.returncode == 0, r.stderr[-300:])
 cc = (ROOT / "android/launcher/src/main/java/sa/urtv/home/ControlCenter.java").read_text(encoding="utf-8")
+_sp = cc.split("private void speedTest(Item t) {")[1].split("\n    }\n")[0]
+check("R-1365: a double press starts the speed test and does not stop it: what comes within 2 s of the start is dropped before anything else is asked; a later OK stops it",
+      "SPEED_HOLD_MS = 2000;" in text and 0 < _sp.index("if (speedAt != 0 && now - speedAt < ControlText.SPEED_HOLD_MS) return;") < _sp.index("speed.cancel();"))
+check("R-1365: its answer stands large in the disc until the page closes, in the icon's place, with the unit under the name; TalkBack still hears the whole of it",
+      "t.answer(big, result);" in _sp and "numeral(big);" in cc and "fit(numeral, n, 56, 26, px(DISC - 14), px(DISC), 1);" in cc and cc.count(".big = ") + cc.count(" big = number;") == 1 and "S.t(\"ميجابت/ث\")" in cc)
+check("R-1365: why it failed goes into the log and the report as fixed words, never an address or an exception's text",
+      '"speed test: " + test.how()' in _sp and "putString(SPEED_HOW, test.how())" in _sp and "getMessage" not in _sp + speed and "speedFailed(test.reason())" in _sp)
 check("Back inside a menu, a move or the second page goes back to the page, not out of it (the popup's own decor takes Back first, so dismiss() is overridden); every other close is a real one",
       "pw = new PopupWindow(root, W, H, true) {" in cc and "if (!closeNow && page != null && back()) return;" in cc and "void dismiss() { if (pw != null) { closeNow = true;" in cc)
 check("R-780: a block's line is whole at every letter size: smaller letters, then a second line, never dots while it can still shrink; the title and the names shrink before they are cut too",

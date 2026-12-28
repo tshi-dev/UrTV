@@ -77,6 +77,13 @@ public final class Report {
         return l;
     }
 
+    /** R-1365: how the last speed test went, when it did not go well at once («no-name.ok», «answer-403.cut»: SpeedTest.how, fixed words), before the long lines a full code would drop */
+    public static List<String> withSpeed(List<String> lines, String how) {
+        List<String> l = new ArrayList<>(lines);
+        if (how != null && !how.isEmpty() && !"ok".equals(how)) l.add(Math.min(4, l.size()), "Extras: speed=" + safe(how, 40));
+        return l;
+    }
+
     /** The link for the QR code, or null when not even the first two lines fit. */
     public static String url(List<String> lines) {
         List<String> l = new ArrayList<>(lines);

@@ -22,6 +22,20 @@ final class NudgeFit {
         return Math.max(how, was);
     }
 
+    /**
+     * R-1364: ◀ or ▶ over the end of the buttons' row or of the strip goes on to the other one, whichever side the row stands on: the place of the button
+     * nearest to where the focus comes from, -1 when none can take it. {@code x}: the middle of each; {@code can}: it can take the focus now;
+     * {@code right}: the arrow pressed (the nearest is then the leftmost)
+     */
+    static int door(float[] x, boolean[] can, boolean right) {
+        int best = -1;
+        for (int i = 0; i < x.length; i++) if (can[i] && (best < 0 || (right ? x[i] < x[best] : x[i] > x[best]))) best = i;
+        return best;
+    }
+
+    /** …and only toward the other one: the row stands at the screen's left or right, the strip on its inner side (or under it, from its outer edge on) */
+    static boolean toward(boolean fromStrip, boolean barLeft, boolean right) { return fromStrip ? right != barLeft : right == barLeft; }
+
     /** the free px between the row of buttons and the words at the other end: {left, right} of each, {@code gap} beside both; without words, to the screen's edge {@code edge} px in */
     static float room(float[] bar, float[] words, float screen, float edge, float gap) {
         boolean left = (bar[0] + bar[1]) / 2 < screen / 2;

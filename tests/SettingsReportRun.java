@@ -18,5 +18,6 @@ public final class SettingsReportRun {
         StringBuilder sides = new StringBuilder("sides");   // squares, room -> side: 720 lines, 1080 lines, a long report, no room at all
         for (int[] q : new int[][] {{85, 381}, {81, 405}, {85, 608}, {117, 405}, {177, 100}}) sides.append(' ').append(Report.side(q[0], q[1]));
         System.out.println(sides);
+        System.out.println("speed " + Report.withSpeed(l, "answer-403.no-connection").get(4) + " | " + Report.withSpeed(l, "answer-403.no-connection").size() + " " + Report.withSpeed(l, "ok").size() + " " + Report.withSpeed(l, null).size());
     }
 }

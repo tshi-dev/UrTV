@@ -21,6 +21,14 @@ public final class HomeNudgeRun {
         long s = 1000L;
         check("R-594: a mouse for 20 s and no key ever: the bar offers the TV's own home", HomeNudgeRule.remoteDead(5 * s, false, false, 25 * s) && !HomeNudgeRule.remoteDead(5 * s, false, false, 24 * s));
         check("R-594: one key, no mouse, or «لاحقاً» on it before: never", !HomeNudgeRule.remoteDead(5 * s, true, false, 90 * s) && !HomeNudgeRule.remoteDead(0, false, false, 90 * s) && !HomeNudgeRule.remoteDead(5 * s, false, true, 90 * s));
+        long m = 60 * s, t0 = 180 * s;   // R-1366: three minutes after an update
+        long first = HomeNudgeRule.stuckSince(0, true, t0);
+        check("R-1366: the add-on is found stopped once: nothing is said, a second look is due two minutes later", first == t0 && !HomeNudgeRule.stuckSays(first, true, t0) && !HomeNudgeRule.stuckSays(first, true, t0 + 2 * m - 1)
+            && HomeNudgeRule.stuckLookIn(first, true, false, t0) == 2 * m);
+        check("R-1366: it runs in between (the owner's TV: under a minute): forgotten, and a later stop waits its own two minutes", HomeNudgeRule.stuckSince(first, false, t0 + m) == 0 && HomeNudgeRule.stuckSince(0, true, t0 + 5 * m) == t0 + 5 * m);
+        check("R-1366: still stopped at the second look: said, but only from a new answer", HomeNudgeRule.stuckSince(first, true, t0 + 2 * m) == first && HomeNudgeRule.stuckSays(first, true, t0 + 2 * m) && !HomeNudgeRule.stuckSays(first, false, t0 + 2 * m)
+            && HomeNudgeRule.stuckLookIn(first, false, false, t0 + 2 * m) < s);
+        check("R-1366: while the line stands it is looked at every few seconds, and goes when the service runs", HomeNudgeRule.stuckLookIn(first, true, true, t0 + 3 * m) == 5 * s && !HomeNudgeRule.stuckSays(HomeNudgeRule.stuckSince(first, false, t0 + 3 * m), true, t0 + 3 * m));
         System.out.println(failed == 0 ? "ALL PASS" : "FAILED " + failed);
         if (failed != 0) System.exit(1);
     }

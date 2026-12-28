@@ -642,6 +642,7 @@ public class MainActivity extends Activity {
         if (appsEdit != null) leaveAppsEdit();   // the same for «تعديل التطبيقات»
         handler.removeCallbacks(rotateWallpaper);
         handler.removeCallbacks(whatsNewOpen);
+        handler.removeCallbacks(stuckLook);
         handler.removeCallbacks(snapTick);
         if (guests == null && snapOverlay == null && WallFirstFrame.snapshotWorthKeeping(backShown(), appsShown, wallTrimmed) && snapSettled() && !HomeSnapshot.fresh(snapState())) HomeSnapshot.capture(this, homeRoot, snapState(), null);   // the picture the next cold start draws first: never one without the photo or the apps bar
         unregisterReceiver(tick);
@@ -2633,9 +2634,10 @@ public class MainActivity extends Activity {
         a.named = given.containsKey(a.pkg);
         if (ownArt(a)) return a;   // R-1086: the person's picture before the app's own, in every look
         boolean drawn = OwnArt.is(a.pkg);   // R-1063: our own drawing for it, on the wide tile and the square
-        Drawable banner = artCache.get("b:" + a.pkg);
+        boolean arabic = S.en() && AppNames.SAVER.equals(a.pkg);   // R-1362: our screensaver's picture says «شاشة التوقف»: in English its icon and its English name
+        Drawable banner = arabic ? null : artCache.get("b:" + a.pkg);
         if (banner == null && drawn) artCache.put("b:" + a.pkg, banner = OwnArt.wide(this, Math.round(getResources().getDisplayMetrics().widthPixels / (float) MIN_DOCK * 1.12f)));
-        if (banner == null) {
+        if (banner == null && !arabic) {
             banner = ai.loadBanner(pm);
             if (banner == null) banner = ai.applicationInfo.loadBanner(pm);
             if (banner != null) artCache.put("b:" + a.pkg, banner = fitted(banner, true));
@@ -4590,6 +4592,17 @@ public class MainActivity extends Activity {
     private static final java.util.concurrent.atomic.AtomicBoolean overlayChecking = new java.util.concurrent.atomic.AtomicBoolean();
     private long overlayShownAt;   // when this visit first showed the bar (elapsedRealtime)
     private boolean overlayOnScreen;   // this visit shows the offer (it was marked seen as it first appeared)
+    private static long stuckSince;   // the first look that found the add-on's service stopped (elapsedRealtime), 0: it runs
+    private final Runnable stuckLook = () -> { if (this.resumed && !isDestroyed()) Extras.ask(() -> { if (this.resumed && !isDestroyed()) updateHomeNudge(false); }); };
+    /** R-1366: only when a second look two minutes later finds it so too (after an update the TV starts it by itself, a little late); the line goes as soon as it runs */
+    private boolean stuckStill(boolean kids, long upMs) {
+        boolean fresh = Extras.fresh();
+        stuckSince = HomeNudgeRule.stuckSince(stuckSince, !kids && android.os.SystemClock.elapsedRealtime() > 90_000 && A11yHeal.stuck(this), upMs);
+        boolean says = HomeNudgeRule.stuckSays(stuckSince, fresh || nudgeIsExtras, upMs);
+        handler.removeCallbacks(stuckLook);
+        if (stuckSince > 0) handler.postDelayed(stuckLook, HomeNudgeRule.stuckLookIn(stuckSince, fresh, says, upMs));
+        return says;
+    }
     private boolean nudgeIsExtras;    // 4.4: the bar says «إضافات تلفزيونك» is on but not running (A11yHeal.stuck), OK fixes it
     private long updateCardOnScreen = -1;   // 4.4: the build the card asks for while this visit shows it (-1: none); it stays up for the visit, then it was seen
     private boolean nudgeIsNotice, noticeFixed;   // 4.3.3: the bar shows a published notice (NoticeRule); fixed: one that is not dismissible (no button)
@@ -4651,8 +4664,8 @@ public class MainActivity extends Activity {
         int pill0 = first != nudgeCard ? first.getId() : dockCards.isEmpty() ? View.NO_ID : dockCards.get(0).getId();   // R-1246: no button on the top row: the apps
         nudgeCard.setOnKeyListener(null);
         nudgeLater.setOnKeyListener(null);
-        nudgeCard.setNextFocusUpId(nudgeCard.getId());
-        nudgeLater.setNextFocusUpId(nudgeLater.getId());
+        nudgeCard.setNextFocusUpId(first == nudgeCard ? nudgeCard.getId() : pill0);   // R-1364: ▲ too, whether the strip stands beside the buttons or under them
+        nudgeLater.setNextFocusUpId(first == nudgeCard ? nudgeLater.getId() : pill0);
         nudgeCard.setNextFocusDownId(pill0);
         nudgeLater.setNextFocusDownId(pill0);
         boolean rtl = Dir.rtl();   // the card is first in the row: at the start side (the right in Arabic)
@@ -4768,8 +4781,7 @@ public class MainActivity extends Activity {
         boolean askUpdate = card != null;
         if (card != null && updateCardOnScreen != card.target) { updateCardOnScreen = card.target; UpdateNotice.shown(this, card.target, nowMs); }
         // 4.4: «إضافات تلفزيونك» turned on but Android does not run it (a TCL refused the bind; a force-stop): the one-line fix, once the TV has been up a while
-        boolean askExtras = !askStock && !askUpdate && !kids && android.os.SystemClock.elapsedRealtime() > 90_000 && A11yHeal.stuck(this)
-            && HomeNudgeRule.show(false, false, np.getLong("extras_later_until", 0), nowMs);
+        boolean askExtras = stuckStill(kids, upMs) && !askStock && !askUpdate && HomeNudgeRule.show(false, false, np.getLong("extras_later_until", 0), nowMs);
         // 4.4: «فوق تطبيق آخر» moved to the add-on: offered once to whoever used it (checkOverlayOffer), after the problems above, before the city
         boolean askOverlay = (overlayDue || overlayOnScreen) && !askStock && !askUpdate && !askExtras && !kids && !quiet && !sa.urtv.home.setup.SetupHold.on();
         if (askOverlay && !overlayOnScreen) { overlayOnScreen = true; overlayShownAt = android.os.SystemClock.elapsedRealtime(); }   // marked seen when the person answers it or leaves after a few seconds of seeing it (onPause), not on first appearance
@@ -8784,6 +8796,10 @@ public class MainActivity extends Activity {
         boolean rtl = row.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;   // the row as it is drawn (Dir.layout() when it was built)
         int next = FavBar.sideStep(index, row.getChildCount(), right, rtl);
         if (row instanceof DockGrid && ((DockGrid) row).rows() > 1) next = FavBar.glassSideStep(index, row.getChildCount(), ((DockGrid) row).rows(), right, rtl);   // «زجاجي» in rows: never round to the next row
+        if ((row == pillRow || row == nudge) && couch == null) {   // R-1364: past what is not there (the «يُتلى الآن» card) and the strip's own words, to the other of the two
+            while (next >= 0 && (row.getChildAt(next).getVisibility() == View.GONE || row == nudge && !row.getChildAt(next).isFocusable())) next = FavBar.sideStep(next, row.getChildCount(), right, rtl);
+            if (next < 0) { View over = overTheEnd(row == nudge, right); if (over != null) over.requestFocus(); return true; }
+        }
         if (next < 0) return true;   // the edge of the row: stay put
         View target = row.getChildAt(next);
         if (target == null || target.getVisibility() != View.VISIBLE) return true;
@@ -8801,6 +8817,26 @@ public class MainActivity extends Activity {
         if (!toFocus.isFocusable() || toFocus.getVisibility() != View.VISIBLE) return true;
         toFocus.requestFocus();
         return true;
+    }
+
+    /** R-1364: the button of the other one, the strip or the row of buttons, that ◀ ▶ goes on to; null: there is none this way */
+    private View overTheEnd(boolean fromStrip, boolean right) {
+        if (nudge == null || pillRow == null || nudge.getVisibility() != View.VISIBLE || noticeFixed || pillBar.getVisibility() != View.VISIBLE) return null;
+        float[] bar = across(pillBar);
+        boolean barLeft = (bar[0] + bar[1]) / 2 < getResources().getDisplayMetrics().widthPixels / 2f;   // as keepNudgeClear
+        if (!NudgeFit.toward(fromStrip, barLeft, right)) return null;
+        LinearLayout to = fromStrip ? pillRow : nudge;
+        int n = to.getChildCount();
+        float[] x = new float[n];
+        boolean[] can = new boolean[n];
+        for (int i = 0; i < n; i++) {
+            View v = to.getChildAt(i);
+            float[] at = across(v);
+            x[i] = (at[0] + at[1]) / 2;
+            can[i] = v.isFocusable() && v.getVisibility() == View.VISIBLE;   // a button of the closed row cannot (PillBar.shape)
+        }
+        int door = NudgeFit.door(x, can, right);
+        return door < 0 ? null : to.getChildAt(door);
     }
 
     /** 16:9 container. */

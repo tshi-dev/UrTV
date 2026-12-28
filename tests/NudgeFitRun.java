@@ -25,6 +25,13 @@ public class NudgeFitRun {
             clear &= w <= room;
         }
         ok("never wider than its room", clear);
+        // R-1364: the arrows between the row of buttons and the strip, both ways and both languages
+        float[] x = {100, 150, 200, 250};
+        boolean[] all = {true, true, true, true}, closed = {false, true, true, false}, none = new boolean[4];
+        ok("R-1364: ◀ comes in at the rightmost button that can take it, ▶ at the leftmost", NudgeFit.door(x, all, false) == 3 && NudgeFit.door(x, all, true) == 0 && NudgeFit.door(x, closed, false) == 2 && NudgeFit.door(x, closed, true) == 1);
+        ok("R-1364: none can: nowhere", NudgeFit.door(x, none, true) == -1 && NudgeFit.door(new float[0], new boolean[0], false) == -1);
+        ok("R-1364: Arabic (the row at the left): ◀ from the strip, ▶ from the row", NudgeFit.toward(true, true, false) && !NudgeFit.toward(true, true, true) && NudgeFit.toward(false, true, true) && !NudgeFit.toward(false, true, false));
+        ok("R-1364: English (the row at the right): the other way round", NudgeFit.toward(true, false, true) && !NudgeFit.toward(true, false, false) && NudgeFit.toward(false, false, false) && !NudgeFit.toward(false, false, true));
         System.out.println(failed == 0 ? "ALL PASS" : failed + " FAILED");
     }
 }
