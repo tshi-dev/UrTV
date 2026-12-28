@@ -73,6 +73,7 @@ final class ControlCenter {
         boolean guestsOn();         // 4.5 «وضع الضيوف»: is it on
         void guests();              // on, or «الضيوف راحوا» (the family PIN first)
         void openGuests();          // its page, locked by «@urtv»
+        void openAsleep();          // «البيت نايم»: its page, never locked
         String updateLine();        // 4.3.1: the one line when the two apps are not the same build (null: they are); its row opens «تحديث تلفزيوني»
         void openUpdate();
         void openCity();            // 4.3.1 «المدينة»: the screensaver app's city chooser
@@ -333,7 +334,7 @@ final class ControlCenter {
         // 4.4 «البيت نايم»: its page; a child may turn it on, and off as well (nothing of the settings changes)
         final boolean asleep = Asleep.on(act);
         tile("asleep", S.tv(AsleepWords.NAME), asleep ? S.t("إلى الساعة %s", WatchWords.clock(Asleep.until(act))) : S.t("هدوء لين تصحّونه"), R.drawable.ic_asleep,
-                () -> { dismiss(); act.startActivity(new Intent(act, AsleepActivity.class)); }).on = asleep;
+                () -> { dismiss(); host.openAsleep(); }).on = asleep;
         String upd = host.updateLine();
         if (upd != null) tile("update", upd, "", R.drawable.ic_update, () -> { dismiss(); host.openUpdate(); });
         tile("tv", S.t("إعدادات الجهاز"), S.t("إعدادات التلفزيون"), R.drawable.ic_center,

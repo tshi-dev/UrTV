@@ -2190,6 +2190,7 @@ public class MainActivity extends Activity {
             @Override public boolean guestsOn() { return Guests.on(MainActivity.this); }
             @Override public void guests() { guestsSwitch(); }
             @Override public void openGuests() { openGuestsPage(); }
+            @Override public void openAsleep() { launch(new Intent(MainActivity.this, AsleepActivity.class)); }
             @Override public String updateLine() { return MainActivity.this.buildMismatchLine(); }
             @Override public void openUpdate() { launchGuarded(ParentalPolicy.PILL_UPDATES, new Intent(MainActivity.this, UpdateActivity.class), "تحديث تلفزيوني"); }
             @Override public void openSleep(View anchor) { guarded(ParentalPolicy.PILL_SLEEP, null, WatchWords.NAME, () -> showWatch()); }
