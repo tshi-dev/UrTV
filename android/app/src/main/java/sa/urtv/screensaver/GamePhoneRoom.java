@@ -56,7 +56,12 @@ final class GamePhoneRoom implements PhoneRoom {
     // ---------------------------------------------------------------- the phones: join, state, answer, leave
 
     @Override public QuizRoom.Result join(String c, String name, int color, String token) { return join(c, name, color, token, null); }
-    @Override public synchronized QuizRoom.Result join(String c, String name, int color, String token, String person) {
+    @Override public QuizRoom.Result join(String c, String name, int color, String token, String person) { return join(c, name, color, token, person, null); }
+    private Homes homes; synchronized void homes(Homes h) { homes = h; }
+    private boolean inRoom(String home) { for (Seat s : seats) if (!s.left && !home.isEmpty() && s.who.home.equals(home)) return true; return false; }
+    /** who of the home is behind each name of the round, "" for a guest */
+    synchronized java.util.Map<String, String> homeNames() { java.util.Map<String, String> m = new java.util.LinkedHashMap<>(); for (Seat s : seats) m.put(s.who.name, s.who.home); return m; }
+    @Override public synchronized QuizRoom.Result join(String c, String name, int color, String token, String person, String home) {
         long now = clock.getAsLong();
         if (phase == Phase.CLOSED || (phase == Phase.LOBBY && hiddenAt != 0 && now - hiddenAt > LOBBY_LIFE_MS)) return new QuizRoom.Result(false, "closed", null);
         if (now < lockedUntil) return new QuizRoom.Result(false, "locked", null);
@@ -72,13 +77,15 @@ final class GamePhoneRoom implements PhoneRoom {
         if (known != null && known.left && phase == Phase.LOBBY && active() >= limit) return new QuizRoom.Result(false, "full", null);   // it left, and someone else took the last place meanwhile
         if (known != null) { known.left = false; known.lastSeen = now; version++; if (sitsElse(known)) known.person = GamePeople.free(people()); if (GamePeople.index(person) == known.person) known.tone = GamePeople.tone(person); return new QuizRoom.Result(true, null, known.who); }   // the same phone coming back keeps its seat
         if (phase != Phase.LOBBY) return new QuizRoom.Result(false, "closed", null);   // a game in play takes no one new
-        String n = QuizRoom.cleanName(name);
+        String[] mine = homes == null || home == null || home.isEmpty() ? null : homes.of(home);
+        if (mine != null && inRoom(home)) return new QuizRoom.Result(false, "in", null);   // this person is here on another phone
+        String n = mine != null ? mine[0] : QuizRoom.cleanName(name);
         if (n.isEmpty()) return new QuizRoom.Result(false, "name", null);
         if (active() >= limit) return new QuizRoom.Result(false, "full", null);
-        int who = GamePeople.index(person);
-        if (who >= 0 && sits(who)) return new QuizRoom.Result(false, "taken", null);   // two people on the same character: the second one chooses again
+        int who = GamePeople.index(mine != null ? mine[1] : person), tone = GamePeople.tone(mine != null ? mine[1] : person);
+        if (who >= 0 && sits(who)) { if (mine == null) return new QuizRoom.Result(false, "taken", null); who = -1; tone = 0; }   // two people on one character: the second one chooses again; somebody of the home gets a free one this time
         QuizRoom.Player p = new QuizRoom.Player(newToken(), unique(n), colour(color, who >= 0), seats.size());
-        Seat s = new Seat(p); s.lastSeen = now; s.person = who >= 0 ? who : GamePeople.free(people()); s.tone = GamePeople.tone(person); seats.add(s); version++;
+        Seat s = new Seat(p); s.lastSeen = now; s.person = who >= 0 ? who : GamePeople.free(people()); s.tone = tone; if (mine != null) p.home = home; else if (homes != null && "new".equals(home)) { String id = homes.add(n, GamePeople.id(GamePeople.look(s.person, s.tone))); if (!inRoom(id)) p.home = id; } seats.add(s); version++;
         return new QuizRoom.Result(true, null, p);
     }
 

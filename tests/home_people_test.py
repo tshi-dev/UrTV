@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""«أرقام البيت» (docs/GAMES-NUMBERS.md): the people of the home and their numbers on a plain JVM (tests/HomePeopleTest.java), and what the owner asked for by the source: off until
+somebody says yes, offered once, nothing leaves the TV, kids mode and the family lock, a line at the end of a game at most, off = the games as before."""
+import re, shutil, subprocess, sys, tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+APP = ROOT / "android/app/src/main/java/sa/urtv/screensaver"
+failed = 0
+def check(what, ok, extra=""):
+    global failed
+    print(("PASS " if ok else "FAIL ") + what + ("" if ok else "  -> " + str(extra)[:600]))
+    if not ok: failed += 1
+def src(n): return (APP / f"{n}.java").read_text(encoding="utf-8")
+def code(s): return re.sub(r"/\*.*?\*/|//[^\n]*", "", s, flags=re.S)
+
+if not shutil.which("javac"):
+    print("SKIP the numbers of the home: no javac"); sys.exit(1)
+with tempfile.TemporaryDirectory() as tmp:
+    files = [str(APP / f"{n}.java") for n in ("HomePeople", "PhoneRoom", "GamePhoneRoom", "GamePeople", "GameNames", "QuizRoom", "DigitsText")] + [str(ROOT / "tests/HomePeopleTest.java")]
+    c = subprocess.run(["javac", "-nowarn", "-encoding", "UTF-8", "-d", tmp, *files], capture_output=True, text=True)
+    check("the people of the home need no Android", c.returncode == 0, c.stderr[-600:])
+    if c.returncode == 0:
+        r = subprocess.run(["java", "-cp", tmp, "sa.urtv.screensaver.HomePeopleTest"], capture_output=True, text=True, timeout=120)
+        for l in r.stdout.splitlines():
+            if l.startswith(("PASS", "FAIL")):
+                print(l); failed += l.startswith("FAIL")
+        check("the JVM test ran to the end", r.returncode == 0 or "FAIL" in r.stdout, r.stderr[-600:])
+
+store, people, page, game, hub, st = src("HomeStore"), src("HomePeople"), src("NumbersActivity"), src("GameActivity"), src("QuizGamesActivity"), src("SettingsActivity")
+java = {p.stem: p.read_text(encoding="utf-8") for p in APP.glob("**/*.java")}
+check("off until somebody says yes, kept in a file of its own", 'sp(c).getBoolean("on", false)' in store and 'getSharedPreferences("homepeople"' in store)
+check("off: no name goes into the join page, no room knows a person, nothing is counted",
+      'return on(c) ? read(c, HomePeople::json) : ""' in store and "return !on(c) ? null : new PhoneRoom.Homes()" in store and game.count("if (HomeStore.on(this)) homeAnswerOf(") == 1
+      and "if (HomeStore.on(this) && !id.isEmpty()) HomeStore.change" in game and "if (!HomeStore.on(this)) { if (!homeCut) HomeStore.ended(this); return; }" in game)
+net = re.compile(r"\bNet\.|HttpURLConnection|URLConnection|RelayLink|Socket|okhttp|Reports?\.")
+check("nothing leaves the TV: the numbers, their store and their page touch no network", not [n for n, s in (("HomeStore", store), ("HomePeople", people), ("NumbersActivity", page)) if net.search(code(s))])
+users = sorted(n for n, s in java.items() if re.search(r"\bHome(Store|People)\b", code(s)))
+allowed = {"HomeStore", "HomePeople", "HomeSeats", "NumbersActivity", "GameActivity", "QuizActivity", "QuizGamesActivity", "PhonePlay", "SettingsActivity"}
+check("…and nobody else reads them (a new reader is looked at first)", set(users) <= allowed, sorted(set(users) - allowed))
+check("the usage count, the reports and the phone's settings page know nothing of it", not [n for n, s in java.items() if n != "MoveExportRule" and n != "HomeStore" and '"homepeople"' in s])
+check("the room gives the phones no number: names and characters only", "asked" not in re.search(r"String json\(\) \{.*?\n    \}", people, re.S).group(0))
+check("offered once: after two rounds, never again whatever the answer, and never with kids mode or the lock",
+      "if (HomeStore.on(c) || HomeStore.asked(c) || !HomeStore.played(c)) return false;\n        HomeStore.setAsked(c);" in page and "if (a.free && front && drawn > 0 && NumbersActivity.askNow(this)) return;" in hub and "if (offer && !a.free) { finish(); return; }" in page)
+check("with kids mode or the family lock nobody is changed, removed or begun from zero, on the page and in the settings",
+      "private boolean latin, full, locked = true" in page and 'if (!locked) { String s = S.t("تعديل")' in page and "if (p == null || locked) { pages(ME); return; }" in page and "if (!locked) { go.run();" in page and "if (n.isEmpty() || locked) return;" in page
+      and re.search(r"private void homeNumbers\(\) \{\s*AdGate\.ask\(this, a -> \{\s*if \(!a\.free\)", st) and "free = takka;" in src("AdGate"))
+check("the settings row: on and off, the numbers, from zero after a question", 'row("أرقام البيت", HomeStore.on(this)' in st and '"شوف الأرقام", "ابدأ من الصفر", "إيقاف"' in st and 'setTitle("نبدأ أرقام البيت من الصفر؟")' in st)
+check("at most one line at the end of a game: the game's own best result first, else the home's", "if (more != null) endLine(more, 490); else if (homeLine != null) endLine(homeLine, 760);" in game and game.count("endLine(homeLine") == 2)
+check("a round is counted once, however often its end is drawn, and not again when the people move between the phones and the remote",
+      "if (homeDone) return; homeDone = true;" in game and "if (on && !again) { homeDone = homeCut = false; homeLine = null; homeBy.clear(); }" in game and "homeBy.clear(); homeBy.putAll(homeRoom()); phonesPicked(0);" in game)
+closest = src("ClosestActivity")
+check("a question with no right answer counts for nobody: the closest number, votes, drawings, buzzers", "protected boolean rightOrWrong() { return false; }" in closest and "if (rightOrWrong()) for" in src("AskActivity") and '"choose", "odd", "tf", "word", "blank"' in src("EngineGameActivity"))
+check("the first time one line says to keep the same name, on the TV and on the phone", 'first ? S.t("خلّوا نفس الاسم كل مرة، عشان أرقامكم تبقى لكم")' in src("HomeSeats") and all("keep:" in (ROOT / f"assets/quiz/{f}.html").read_text(encoding="utf-8") for f in ("game", "play")))
+check("no underline, no « » and no outline in the new pages", not re.search(r"setStroke|UNDERLINE", page + src("HomeSeats")) and not re.search(r'"[^"\n]*[«»]', code(page + src("HomeSeats"))))
+sys.exit(1 if failed else 0)

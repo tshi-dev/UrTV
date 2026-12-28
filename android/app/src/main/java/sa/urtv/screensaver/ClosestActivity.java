@@ -11,6 +11,7 @@ import sa.urtv.screensaver.games.closest.ClosestGame;
  * or to someone alone, who picks the nearest of four numbers. The rules and the items are ClosestGame (no Android); the items are the bundled bank assets/games/closest.gb, nothing repeats on this TV.
  */
 public class ClosestActivity extends AskActivity {
+    @Override protected boolean rightOrWrong() { return false; }
     private List<ClosestGame.Item> bank; private final List<ClosestGame.Item> items = new ArrayList<>();   // items: those of this round in the order they are asked
     @Override protected String id() { return "closest"; }
     @Override protected void onCreate(android.os.Bundle b) { super.onCreate(b); bank = ClosestGame.parse(GameBundles.load(this, "closest")); }

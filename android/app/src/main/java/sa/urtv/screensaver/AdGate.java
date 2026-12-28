@@ -19,8 +19,9 @@ final class AdGate {
     static final boolean TAKKA = true;
 
     static final class Answer {
+        /** neither kids mode nor the family lock, whatever becomes of the ad: the numbers of the home are changed only then (docs/GAMES-NUMBERS.md) */ final boolean free;
         final boolean takka, zadhm, plays;   // zadhm: its line in the settings; plays: something plays, or nobody can say
-        Answer(boolean takka, boolean zadhm, boolean plays) { this.takka = TAKKA && takka; this.zadhm = zadhm; this.plays = plays; }
+        Answer(boolean takka, boolean zadhm, boolean plays) { this.takka = TAKKA && takka; free = takka; this.zadhm = zadhm; this.plays = plays; }
     }
     interface Got { void answer(Answer a); }
 
