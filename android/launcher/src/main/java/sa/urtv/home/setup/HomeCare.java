@@ -40,8 +40,10 @@ public final class HomeCare {
         Rescue.endHome(c);
         HomeRest r = HomeState.rest(c);
         long now = System.currentTimeMillis();
-        if (!r.resting(now)) { r.rest(now); HomeStateProvider.write(c, r); SetupHook.lostNote(c, HomeLost.RESTS); }
+        boolean rested = r.resting(now);
+        if (!r.resting(now)) { r.rest(now); HomeStateProvider.write(c, r); }
         HomeStateProvider.changed(c);
+        if (!rested) SetupHook.lostNote(c, HomeLost.RESTS);   // R-1442: last, the reports only
         Rescue.tellAddon(c);
         RestOverReceiver.in(c, r.until - now);
         return r.until - now + HomeRest.HOUR;
