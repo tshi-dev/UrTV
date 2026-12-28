@@ -214,8 +214,8 @@ public class WhoSaidActivity extends ChoiceActivity {
         TextView v = centered(s, fitSize(s, size, in, h - 28, lines), GameLook.WORD, true); v.setMaxLines(lines); v.setLineSpacing(0, .98f); v.setPadding(0, 0, 0, px(8));
         FrameLayout f = new FrameLayout(this); f.setBackground(round(GameLook.CARD, 44)); f.addView(v, new FrameLayout.LayoutParams(px(in), -1, android.view.Gravity.CENTER)); root.addView(f, scene.box(w, h, x, y));
     }
-    /** the words of the question get this much more height on the remote */
-    private static final float LOW = 66;
+    /** how much lower the answers stand on the remote: the words get most of it, the time stands under them */
+    private static final float LOW = 84;
     private void timeAt(float w, float x, float y) { if (askMs > 0) { bar = new TimeBar(w, 18, scene.box(w, 18, x, y), GameLook.soft(GameLook.WHITE, 0x33), askMs); bar.set(Math.max(0, askMs - (System.currentTimeMillis() - askedAt))); } }
 
     @Override protected void draw() {
@@ -244,7 +244,7 @@ public class WhoSaidActivity extends ChoiceActivity {
         gameGround(); view.low = LOW; boolean mark = turns.marked >= 0;
         String head = alone() ? asked() : turns.draw() ? S.t("تعادل! سؤال زيادة: %s", names[turns.turn]) : TeamTurnView.to("السؤال لـ %s", names[turns.turn]);
         view.ask(turns, head, options(), mark ? S.t("اضغط اختيار مرة ثانية للتأكيد") : alone() ? S.t("اختر الجواب") : turns.draw() ? asked() : round1() + (en ? ": " : "، ") + asked(), null);
-        quote(TeamTurnView.MID_W, 212 + LOW, TeamTurnView.MID_X, 240, 110); timeAt(640, 640, 219);
+        quote(TeamTurnView.MID_W, 280, TeamTurnView.MID_X, 232, 110); timeAt(TeamTurnView.MID_W, TeamTurnView.MID_X, 524);
         if (alone()) badge(round1());
         hintsAt = 96; hints("◀ ▶ ▲ ▼", S.t("الاختيار"), S.t("اختيار"), mark && turns.marked == view.sel ? S.t("تأكيد") : S.t("اختر"), S.t("رجوع"), S.t("إيقاف مؤقت"));
     }

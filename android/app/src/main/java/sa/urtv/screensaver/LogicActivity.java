@@ -15,7 +15,7 @@ public class LogicActivity extends PickActivity {
     @Override protected String id() { return "logic"; }
     @Override protected int most() { return 8; }
     @Override protected List<EmojiGame.Puzzle> load() { return LogicItems.bank(GameBundles.load(this, "logic")); }
-    @Override protected String[] kinds() { return new String[] {S.t("مزيج"), S.t("ألغاز"), S.t("أرقام"), S.t("مين أطول ومين أكبر")}; }
+    @Override protected String[] kinds() { return new String[] {S.t("مزيج"), S.t("ألغاز"), S.t("أعداد"), S.t("مين أطول ومين أكبر")}; }
     @Override protected boolean levels() { return false; }
     @Override protected int many(int kind, int level) { return kind == LogicItems.WRITTEN ? bank == null ? 0 : bank.size() : Integer.MAX_VALUE; }
     @Override protected String variant() { return "0" + sort(); }

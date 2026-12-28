@@ -239,7 +239,7 @@ public class Word5Activity extends GameActivity {
         int[] cs = r < game.row() ? game.colours(r) : null;
         boolean current = r == game.row() && !end;
         for (int i = 0; i < 5; i++) {
-            boolean filled = i < shown.length(); int fill = cs != null ? fill(cs[i]) : filled ? GameLook.CARD : GameLook.soft(GameLook.WHITE, current ? 0x66 : 0x30);   // an empty tile is light: the page is not a dark wall, and a letter that is not in the word stays the only dark one
+            boolean filled = i < shown.length(); int fill = cs != null ? fill(cs[i]) : filled ? GameLook.CARD : current && i == shown.length() ? GameLook.STONE : GameLook.soft(GameLook.WHITE, current ? 0x66 : 0x30);   // an empty tile is light: the page is not a dark wall, and a letter that is not in the word stays the only dark one
             final FrameLayout t = cell(fill, current && i == shown.length(), 26);
             if (filled) t.addView(glyph(String.valueOf(shown.charAt(i)), tile * .66f, cs == null ? GameLook.WORD : ink(cs[i])), new FrameLayout.LayoutParams(-1, -1));
             root.addView(t, at(tile, tile, 96 + col(i, tile, gridW, 5), 96 + r * tile));
