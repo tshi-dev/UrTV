@@ -11,7 +11,7 @@
 @font-face{font-family:Th;font-weight:500;font-display:swap;src:url(/f/Thmanyah-Medium.woff2) format("woff2")}
 @font-face{font-family:Th;font-weight:700;font-display:swap;src:url(/f/ThmanyahDisplay-Bold.woff2) format("woff2")}
 *{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-text-size-adjust:100%;background:#101A3A;overscroll-behavior:none}
+html{-webkit-text-size-adjust:100%;background:#101A3A;overscroll-behavior:none;overflow-anchor:none}
 /* docs/GAMES-LOOK.md; `sm` on <html> = the TV's simple look: colours and words only */
 body{background:#101A3A;color:#fff;font:400 18px/1.4 Th,system-ui,"Segoe UI",Tahoma,sans-serif;min-height:100vh;min-height:100dvh;overflow-x:hidden;isolation:isolate;-webkit-tap-highlight-color:transparent}
 /* look() sets the one edge colour; the light stays inside */
@@ -231,7 +231,7 @@ var mode = 'loading', st = null, running = false, inflight = false, timer = 0;
 var joinErr = '', busy = false, locked = {}, deadline = 0, zero = false, lastKey = '';
 var conn = 'ok', fails = 0, backUntil = 0, hiddenAt = 0, confirmT = 0, confirming = false, refs = {};
 
-var ways = [];   // the last round trips, ms
+var ways = [];   // round trips, ms
 function api(path, body, ms) {
   var ctl = typeof AbortController === 'function' ? new AbortController() : null;
   var tm = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 5000);

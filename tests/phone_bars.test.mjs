@@ -83,6 +83,7 @@ async function phone(file, w, h, { theme = 'dark', simple = false, old = false }
   return it;
 }
 async function look(tag, it, edge, shot) {
+  if (/ join /.test(tag)) check(tag + ': it opens at its top', await it.p.evaluate(() => scrollY === 0 && getComputedStyle(document.documentElement).overflowAnchor !== 'auto'));   // R-1358
   const e = rgb(edge), png = await it.p.screenshot(), f = await facts(it.p), [t, b] = await rows(png);
   if (shot && SHOTS) { writeFileSync(path.join(SHOTS, shot + '.png'), png); seen[shot] = f; writeFileSync(path.join(SHOTS, 'bars.json'), JSON.stringify(seen)); }
   if (process.env.PAGES) return f;
