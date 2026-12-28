@@ -53,7 +53,7 @@ final class GameHowToView extends FrameLayout {
         addView(body, a.at(-1, BODY_H, 0, BODY_Y));
         more = cue("▼"); less = cue("▲");
         addView(more, a.at(68, 52, 1134, BODY_Y + BODY_H - 60)); addView(less, a.at(68, 52, 1134, BODY_Y + 8));   // between the two columns, over no words
-        body.setOnScrollChangeListener((v, x, y, ox, oy) -> cues());
+        body.getViewTreeObserver().addOnScrollChangedListener(this::cues);   // not View's own listener: Android 6 (R-1260)
         body.getViewTreeObserver().addOnGlobalLayoutListener(this::cues);
         cues();
     }

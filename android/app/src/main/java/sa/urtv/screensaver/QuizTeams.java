@@ -2,7 +2,6 @@ package sa.urtv.screensaver;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.LongSupplier;
 
 /**
  * «الأسرع» with one remote (no Android, tests/QuizTeamsTest.java; docs/QUIZ.md): each question belongs to ONE side, in turns. Right is a point, wrong is nothing and the right answer is
@@ -15,7 +14,7 @@ final class QuizTeams {
     enum Phase { ASK, SHOWN, END }
 
     final int n, each; final int[] points, asked;
-    private final List<QuizRoom.Q> qs; private final LongSupplier clock; private final long timeMs;
+    private final List<QuizRoom.Q> qs; private final QuizRoom.Clock clock; private final long timeMs;
     Phase phase = Phase.ASK; int picked = -1; boolean right;
     /** what a right answer is worth: a round of «الأسرع» that began on the phones counts in hundreds */
     int worth = 1;
@@ -27,7 +26,7 @@ final class QuizTeams {
     static int wanted(int count, int sides) { return each(count, sides) * sides + (sides > 1 ? sides * EXTRA : 0); }
 
     /** `timeMs` 0: no time. Fewer questions than asked for (a small category): every side still gets the same number. */
-    QuizTeams(int sides, int count, List<QuizRoom.Q> questions, long timeMs, LongSupplier clock) {
+    QuizTeams(int sides, int count, List<QuizRoom.Q> questions, long timeMs, QuizRoom.Clock clock) {
         n = Math.max(1, Math.min(MAX, sides)); each = Math.max(0, Math.min(each(count, n), questions.size() / n)); qs = new ArrayList<>(questions);
         points = new int[n]; asked = new int[n]; this.timeMs = timeMs; this.clock = clock;
         for (int r = 0; r < each; r++) for (int s = 0; s < n; s++) turn.add(s);
@@ -38,7 +37,7 @@ final class QuizTeams {
      * The round goes on from the phones: the `points` of the sides, how many questions each had to itself (`asked`), how many are over (`before`) and how many are `left`. Who had fewest is asked first,
      * until all had the same number. `drawn`: the sides that still play for a draw, in its extra round number `extras`; null: questions of the round, for everybody.
      */
-    QuizTeams(int[] points, int[] asked, int before, int left, boolean[] drawn, int extras, List<QuizRoom.Q> questions, long timeMs, LongSupplier clock) {
+    QuizTeams(int[] points, int[] asked, int before, int left, boolean[] drawn, int extras, List<QuizRoom.Q> questions, long timeMs, QuizRoom.Clock clock) {
         n = points.length; each = 0; qs = new ArrayList<>(questions); this.points = points.clone(); this.asked = asked.clone(); this.timeMs = timeMs; this.clock = clock; this.before = before;
         if (drawn != null) { extra = extras; for (int s = 0; s < n; s++) if (drawn[s] && turn.size() < qs.size()) turn.add(s); plain = 0; }
         else { int[] k = asked.clone(); while (left > 0 && turn.size() < qs.size() && (turn.size() < left || !same(k))) { int s = 0; for (int i = 1; i < n; i++) if (k[i] < k[s]) s = i; k[s]++; turn.add(s); } plain = turn.size(); }

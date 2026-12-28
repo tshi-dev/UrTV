@@ -119,7 +119,7 @@ public final class ClosestGame implements AskRound {
         java.util.Arrays.fill(gained, 0);
         ranking = new ArrayList<>();
         for (int p = 0; p < players; p++) if (guess[p] != null) ranking.add(p);
-        ranking.sort((a, b) -> Long.compare(Math.abs(guess[a] - v), Math.abs(guess[b] - v)));
+        java.util.Collections.sort(ranking, (a, b) -> Long.compare(Math.abs(guess[a] - v), Math.abs(guess[b] - v)));
         int place = 0; long last = -1;
         for (int p : ranking) {
             long d = Math.abs(guess[p] - v);

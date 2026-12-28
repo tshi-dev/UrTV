@@ -36,6 +36,9 @@ final class SaverSnapshot {
         return madeKey != null && madeKey.equals(nowKey) && madeAt > 0 && now - madeAt >= 0 && now - madeAt <= MAX_AGE_MS && madeAt / SAME_MINUTE_MS == now / SAME_MINUTE_MS;
     }
 
+    /** the note beside the picture (java.nio.file is Android 8, R-1260) */
+    private static String read(File f) throws java.io.IOException { try (java.io.FileInputStream in = new java.io.FileInputStream(f)) { return new String(Bounded.readAll(in, 1 << 16), "UTF-8"); } }
+
     private static File dir(Context c) { File d = new File(c.getCacheDir(), DIR); d.mkdirs(); return d; }
 
     static void clear(Context c) {
@@ -48,7 +51,7 @@ final class SaverSnapshot {
         try {
             File img = new File(dir(c), FILE), meta = new File(dir(c), META);
             if (!img.isFile() || !meta.isFile()) return "none saved yet";
-            String madeKey = new String(java.nio.file.Files.readAllBytes(meta.toPath()), "UTF-8");
+            String madeKey = read(meta);
             long age = System.currentTimeMillis() - img.lastModified();
             if (!madeKey.equals(key(url, w, h))) return "found, but made for another page address or screen size (age " + age / 1000 + " s, " + img.length() + " bytes): not used";
             if (!usable(madeKey, img.lastModified(), key(url, w, h), System.currentTimeMillis())) return "found, too old (" + age / 1000 + " s): not used";
@@ -60,7 +63,7 @@ final class SaverSnapshot {
         try {
             File img = new File(dir(c), FILE), meta = new File(dir(c), META);
             if (!img.isFile() || !meta.isFile()) return null;
-            String madeKey = new String(java.nio.file.Files.readAllBytes(meta.toPath()), "UTF-8");
+            String madeKey = read(meta);
             if (!usable(madeKey, img.lastModified(), key(url, w, h), System.currentTimeMillis())) return null;
             return BitmapFactory.decodeFile(img.getPath());
         } catch (Exception | OutOfMemoryError e) {

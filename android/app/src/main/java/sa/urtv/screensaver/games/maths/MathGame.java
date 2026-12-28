@@ -105,7 +105,7 @@ public final class MathGame implements AskRound {
     @Override public void reveal() {
         if (phase != Phase.ASK) return;
         List<Integer> ok = new ArrayList<>(); for (int p = 0; p < players; p++) if (right(p)) ok.add(p);
-        ok.sort((x, y) -> Long.compare(at[x], at[y]));
+        java.util.Collections.sort(ok, (x, y) -> Long.compare(at[x], at[y]));
         Arrays.fill(gained, 0);
         for (int i = 0; i < ok.size(); i++) gained[ok.get(i)] = players == 1 ? 1 : i == 0 ? 3 : i == 1 ? 2 : 1;
         for (int p = 0; p < players; p++) score[p] += gained[p];

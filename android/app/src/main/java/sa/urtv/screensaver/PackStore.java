@@ -144,7 +144,7 @@ final class PackStore {
                 con.setReadTimeout(30000);
                 try {
                     if (con.getResponseCode() != HttpURLConnection.HTTP_OK) return "net";
-                    long len = con.getContentLengthLong();
+                    long len = con.getContentLength();   // not getContentLengthLong: Android 7 (R-1260); a pack is far under 2 GB
                     if (len > PhotoPacks.ZIP_MAX) return "bad";
                     try (InputStream in = con.getInputStream(); FileOutputStream out = new FileOutputStream(zip)) {
                         byte[] buf = new byte[16384];

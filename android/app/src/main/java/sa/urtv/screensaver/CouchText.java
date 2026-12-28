@@ -11,6 +11,9 @@ final class CouchText {
     /** at most this many characters at the row's far end; a longer value goes under the name */
     static final int SHORT = 26;
 
+    /** puts one part into the screen's language (Android 5 has no java.util.function, R-1260) */
+    interface Put { String apply(String part); }
+
     static boolean short_(String v) { return v != null && !v.isEmpty() && v.length() <= SHORT && v.indexOf('\n') < 0; }
 
     /**
@@ -18,7 +21,7 @@ final class CouchText {
      * that), then where the row shows. Each part is put into the language whole, before it is cut or joined: a piece has no entry of its own, and the
      * English settings showed eleven of them in Arabic (4.4, the emulator matrix). Null for nothing.
      */
-    static String rowValue(String value, boolean onOff, String where, java.util.function.UnaryOperator<String> words, String sep) {
+    static String rowValue(String value, boolean onOff, String where, Put words, String sep) {
         String v = value == null ? "" : words.apply(value);
         if (onOff) {
             v = after(v, OnOff.wordEnd(v));

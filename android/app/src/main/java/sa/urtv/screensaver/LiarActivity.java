@@ -138,7 +138,7 @@ public class LiarActivity extends PartyActivity {
     // ---- the screens
     private String round() { return S.t("الجولة %s من %s", num(game.index + 1), num(game.total)); }
     /** the topic on its card and the three who tell */
-    private void three(String line, char face, java.util.function.IntPredicate lit) {
+    private void three(String line, char face, Who lit) {
         gameGround(); head(line, round()); String t = game.topic().text(en);
         root.addView(card(t, 76, GameLook.CARD, 1728, 210, 2), at(1728, 210, 96, 196));
         people(game.tellers(), 210, 1500, 790, 300, face, lit, null, null);

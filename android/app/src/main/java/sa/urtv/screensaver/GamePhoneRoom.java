@@ -4,7 +4,6 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import java.util.function.LongSupplier;
 
 /**
  * «اللعب بالجوالات» (docs/GAMES-PHONES.md): the generic room of the party games. The TV owns the game and decides what each phone shows; a phone only joins,
@@ -34,7 +33,7 @@ final class GamePhoneRoom implements PhoneRoom {
         Seat(QuizRoom.Player who) { this.who = who; }
     }
 
-    private final LongSupplier clock; private final Random rnd; final String code;
+    private final QuizRoom.Clock clock; private final Random rnd; final String code;
     /** the TV's «simple look» (GamePrefs.simple): the phones leave the characters and the decoration out too */
     private boolean simple;
     synchronized void simple(boolean on) { if (on != simple) { simple = on; version++; } }
@@ -47,7 +46,7 @@ final class GamePhoneRoom implements PhoneRoom {
     private final List<Seat> seats = new ArrayList<>(); private final ArrayDeque<Long> joins = new ArrayDeque<>();
     private final java.util.LinkedHashSet<String> gone = new java.util.LinkedHashSet<>();
 
-    GamePhoneRoom(String code, LongSupplier clock, Random rnd) { this.code = code; this.clock = clock; this.rnd = rnd; }
+    GamePhoneRoom(String code, QuizRoom.Clock clock, Random rnd) { this.code = code; this.clock = clock; this.rnd = rnd; }
     /** the TV shows the room's screen, or something else stands before it (HOME). While the code can be read the room stays open; a forgotten one behind another screen takes nobody after LOBBY_LIFE_MS. */
     synchronized void shown(boolean on) { if (on) hiddenAt = 0; else if (hiddenAt == 0) hiddenAt = clock.getAsLong(); }
 

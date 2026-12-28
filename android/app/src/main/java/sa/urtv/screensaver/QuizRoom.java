@@ -2,10 +2,10 @@ package sa.urtv.screensaver;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
-import java.util.function.LongSupplier;
 
 /**
  * «الأسرع», the rules of one live-quiz game in one object (no Android, no network: tests/quiz_test.py runs it on a plain JVM with a fake clock).
@@ -48,7 +48,9 @@ final class QuizRoom implements PhoneRoom {
         Result(boolean ok, String error, Player player) { this.ok = ok; this.error = error; this.player = player; }
     }
 
-    private final LongSupplier clock; private final Random rnd;
+    /** what time it is (Android 5 and 6 have no java.util.function: every game with phones closed there, R-1260) */
+    interface Clock { long getAsLong(); }
+    private final Clock clock; private final Random rnd;
     final String code; Phase phase = Phase.LOBBY; int version;
     private final List<Player> players = new ArrayList<>(); private long nextOrder;
     private List<Q> questions = new ArrayList<>(); int index = -1; private long qStart, qLeftWhenPaused; private Phase pausedFrom;
@@ -57,14 +59,14 @@ final class QuizRoom implements PhoneRoom {
 
     @Override public String code() { return code; }
 
-    QuizRoom(String code, LongSupplier clock, Random rnd) { this.code = code; this.clock = clock; this.rnd = rnd; }
+    QuizRoom(String code, Clock clock, Random rnd) { this.code = code; this.clock = clock; this.rnd = rnd; }
 
     static String newCode(Random r) { return String.format(java.util.Locale.ROOT, "%04d", r.nextInt(10000)); }
 
     private static final java.util.Map<String, Long> USED = new java.util.HashMap<>();
     /** a room code not used in the last hour (the same code is never reused within the hour; with 10,000 codes a draw almost always succeeds at once) */
     static synchronized String freshCode(Random r, long now) {
-        USED.values().removeIf(t -> now - t > 3600000L);
+        for (java.util.Iterator<Long> it = USED.values().iterator(); it.hasNext(); ) if (now - it.next() > 3600000L) it.remove();
         String c = newCode(r);
         for (int i = 0; i < 300 && USED.containsKey(c); i++) c = newCode(r);
         USED.put(c, now);
@@ -225,7 +227,7 @@ final class QuizRoom implements PhoneRoom {
      */
     synchronized String[] goOn(List<Q> qs, int from, String[] places, int[] points, int teams, boolean small, boolean[] drawn, int extras) {
         if (!canStart() || activeCount() < teams) return null;
-        List<Player> in = new ArrayList<>(players); in.removeIf(p -> p.left); List<String> names = new ArrayList<>(); for (Player p : in) names.add(p.name);
+        List<Player> in = new ArrayList<>(); for (Player p : players) if (!p.left) in.add(p); List<String> names = new ArrayList<>(); for (Player p : in) names.add(p.name);
         this.teams = teams; this.small = small; this.drawn = drawn; this.extras = extras; teamScore = teams > 0 ? points.clone() : new int[0]; players.clear();
         if (teams > 0) for (Player p : in) { p.score = points[players.size() % teams]; players.add(p); }
         else { int at = 0; for (int k : order(places, names)) {
@@ -245,7 +247,7 @@ final class QuizRoom implements PhoneRoom {
     /** the points of a round that began on the remote: 3, 2 and 1 for the first right ones, one for each right team (what most of it chose, then what was chosen first), one for everybody in a draw */
     private void smallPoints(int correct) {
         List<Player> ok = new ArrayList<>(); for (Player p : players) if (Boolean.TRUE.equals(p.lastOk)) ok.add(p);
-        ok.sort(Comparator.comparingLong(p -> p.answerMs));
+        Collections.sort(ok, (a, b) -> Long.compare(a.answerMs, b.answerMs));
         if (teams == 0) { for (int i = 0; i < ok.size(); i++) { Player p = ok.get(i); p.lastPoints = drawn != null || players.size() == 1 ? 1 : i == 0 ? 3 : i == 1 ? 2 : 1; p.score += p.lastPoints; } return; }
         for (int t = 0; t < teams; t++) {
             int best = -1, most = 0; long first = 0;
@@ -365,9 +367,14 @@ final class QuizRoom implements PhoneRoom {
         return p + (streak >= 5 ? 150 : streak == 4 ? 100 : streak == 3 ? 50 : 0);
     }
 
+    /** who answered first (no answer last), then who came first */
+    private static final Comparator<Player> SOONEST = (a, b) -> {
+        long x = a.answerMs < 0 ? Long.MAX_VALUE : a.answerMs, y = b.answerMs < 0 ? Long.MAX_VALUE : b.answerMs;
+        return x != y ? Long.compare(x, y) : Long.compare(a.order, b.order);
+    };
     private void rerank() {
         List<Player> v = new ArrayList<>(players);
-        v.sort(Comparator.<Player>comparingInt(p -> -p.score).thenComparingLong(p -> p.answerMs < 0 ? Long.MAX_VALUE : p.answerMs).thenComparingLong(p -> p.order));
+        Collections.sort(v, (a, b) -> a.score != b.score ? Integer.compare(b.score, a.score) : SOONEST.compare(a, b));
         int r = 0, shown = 0, prev = Integer.MIN_VALUE;
         if (teams > 0) { for (Player p : players) { p.rank = 1; for (int s : teamScore) if (s > p.score) p.rank++; } return; }   // the place of the team
         for (Player p : v) { r++; if (p.score != prev) { shown = r; prev = p.score; } p.rank = shown; }   // players on the same score share the place
@@ -379,7 +386,7 @@ final class QuizRoom implements PhoneRoom {
         for (Player o : players) if (o != p && !o.left && o.rank < p.rank) r++;
         return r;
     }
-    synchronized List<Player> ranked() { List<Player> v = new ArrayList<>(players); v.sort(Comparator.<Player>comparingInt(p -> p.rank).thenComparingLong(p -> p.answerMs < 0 ? Long.MAX_VALUE : p.answerMs).thenComparingLong(p -> p.order)); return v; }
+    synchronized List<Player> ranked() { List<Player> v = new ArrayList<>(players); Collections.sort(v, (a, b) -> a.rank != b.rank ? Integer.compare(a.rank, b.rank) : SOONEST.compare(a, b)); return v; }
 
     synchronized void skipReveal() { if (phase == Phase.REVEAL) next(); }
     synchronized void pause() { if (phase == Phase.QUESTION || phase == Phase.REVEAL) { qLeftWhenPaused = leftMs(); pausedFrom = phase; if (phase == Phase.REVEAL) qLeftWhenPaused = revealLeftMs(); phase = Phase.PAUSED; bump(); } }
@@ -394,7 +401,7 @@ final class QuizRoom implements PhoneRoom {
     /** «العب من جديد»: the same players, scores at 0, back to the lobby */
     synchronized void playAgain() {
         if (phase != Phase.END) return;
-        plain(); players.removeIf(p -> p.absent);
+        plain(); for (java.util.Iterator<Player> it = players.iterator(); it.hasNext(); ) if (it.next().absent) it.remove();
         for (Player p : players) { p.score = 0; p.streak = 0; p.waiting = false; p.lastOk = null; p.answer = -1; p.rank = 0; p.prevRank = 0; }
         rerank(); index = -1; phase = Phase.LOBBY; bump();
     }

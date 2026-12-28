@@ -47,8 +47,10 @@ final class QuizBank {
         return v == null ? new ArrayList<>() : v;
     }
 
+    /** gets the whole bank (Android 5 has no java.util.function, R-1260) */
+    interface Ready { void accept(List<QuizPick.Item> bank); }
     /** a thread adds the installed packs of questions to `base` and `ready` runs on the main thread with the whole bank (not at all when there is no pack: the screen has what it needs). */
-    static void withExtras(Context c, final List<QuizPick.Item> base, final java.util.function.Consumer<List<QuizPick.Item>> ready) {
+    static void withExtras(Context c, final List<QuizPick.Item> base, final Ready ready) {
         final Context app = c.getApplicationContext();
         Thread t = new Thread(() -> {
             try {

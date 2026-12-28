@@ -193,7 +193,7 @@ public class QuizActivity extends GameActivity {
     /** `n` more questions for this round, none that is in it already */
     private void more(int n, Random rnd) {
         if (n <= 0) return; java.util.Set<String> in = new java.util.HashSet<>(); for (QuizPick.Item it : remembered) in.add(it.id);
-        List<QuizPick.Item> rest = new ArrayList<>(bank); rest.removeIf(it -> in.contains(it.id));
+        List<QuizPick.Item> rest = new ArrayList<>(); for (QuizPick.Item it : bank) if (!in.contains(it.id)) rest.add(it);
         remembered = new ArrayList<>(remembered); remembered.addAll(QuizPick.pick(rest, cat, levelValue(), kids, n, QuizBank.recent(this), rnd));
     }
     @Override protected int[] phonesHere() {
@@ -273,7 +273,7 @@ public class QuizActivity extends GameActivity {
     private int seat = -1; private String armedKick = "";
     @Override protected QuizServer roomServer() { return server; }
     @Override protected boolean quizPage() { return true; }
-    private List<QuizRoom.Player> inRoom() { List<QuizRoom.Player> v = room.players(); v.removeIf(p -> p.left); return v; }
+    private List<QuizRoom.Player> inRoom() { List<QuizRoom.Player> v = new ArrayList<>(); for (QuizRoom.Player p : room.players()) if (!p.left) v.add(p); return v; }
     private void drawLobby() {
         shownVersion = room.version(); List<QuizRoom.Player> ps = inRoom(); if (seat >= ps.size()) { seat = -1; armedKick = ""; }
         List<Sitter> in = sitters(ps);
@@ -465,7 +465,7 @@ public class QuizActivity extends GameActivity {
             for (int s : room.teamScore) if (s > t.score) t.rank++;
             for (int k = i; k < ps.size(); k += room.teams) t.lastPoints = Math.max(t.lastPoints, ps.get(k).lastPoints);
         }
-        v.sort(java.util.Comparator.comparingInt(p -> p.rank)); return v;
+        java.util.Collections.sort(v, (a, b) -> Integer.compare(a.rank, b.rank)); return v;
     }
     private void drawBoard() {
         gameGround(); List<QuizRoom.Player> r = standing(); int n = Math.min(BOARD_ROWS, r.size());

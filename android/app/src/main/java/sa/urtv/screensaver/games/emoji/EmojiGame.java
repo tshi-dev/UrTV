@@ -99,7 +99,7 @@ public final class EmojiGame implements AskRound {
         if (phase != Phase.ASK) return;
         List<Integer> okOnes = new ArrayList<>();
         for (int p = 0; p < players; p++) if (choice[p] == right) okOnes.add(p);
-        okOnes.sort((a, b) -> Long.compare(at[a], at[b]));
+        java.util.Collections.sort(okOnes, (a, b) -> Long.compare(at[a], at[b]));
         for (int i = 0; i < okOnes.size(); i++) gained[okOnes.get(i)] = players == 1 ? 1 : i == 0 ? 3 : i == 1 ? 2 : 1;
         for (int p = 0; p < players; p++) score[p] += gained[p];
         phase = Phase.REVEAL;

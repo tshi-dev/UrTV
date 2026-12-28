@@ -47,7 +47,7 @@ final class ReciterStore {
     /** the table's clips whose reciter is in the list */
     static List<ReciterClips.Clip> clips(String table, Map<String, Reciter> r) {
         List<ReciterClips.Clip> v = ReciterClips.parse(table); if (v == null) return null;
-        v.removeIf(c -> !r.containsKey(c.reciter));
+        for (java.util.Iterator<ReciterClips.Clip> it = v.iterator(); it.hasNext(); ) if (!r.containsKey(it.next().reciter)) it.remove();
         return v.size() < ReciterPack.SIZE ? null : v;
     }
     /** changes whenever a clip came or the download ended: the screens draw again then */

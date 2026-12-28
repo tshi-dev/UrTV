@@ -12,7 +12,6 @@ import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import java.util.function.IntPredicate;
 
 /**
  * What the party games with rounds share (docs/GAMES-LOOK.md): «واحد يكذب», «مين كتبها؟», «ارسم وخمّن», «على جبيني»: the clock of a screen, the people in a row and the keys of the end.
@@ -63,7 +62,7 @@ abstract class PartyActivity extends GameActivity {
      * People side by side with their names, the first at the start side of a room `room` wide that begins `x` from the start edge: the characters (`w` wide at most) stand on `y`, the names under
      * them. `lit`: whose name is saffron; `dim`: who is faint; `over`: a line over each head; each may be null. The simple look has the names alone, in their colours.
      */
-    protected final void people(int[] ps, float x, float room, float y, float w, char face, IntPredicate lit, IntPredicate dim, String[] over) {
+    protected final void people(int[] ps, float x, float room, float y, float w, char face, Who lit, Who dim, String[] over) {
         int n = ps.length; float each = room / n, mw = Math.min(w, each - 14), nw = Math.min(each - 14, 420); boolean big = mw >= 180, full = scene.on(); float ph = full ? big ? 84 : 58 : big ? 150 : 84, size = full ? big ? 48 : 34 : big ? 64 : 40, top = full ? y + ph - 18 - mw * 1.11f : y;
         for (int k = 0; k < n; k++) {
             int p = ps[k]; boolean on = lit != null && lit.test(p), off = dim != null && dim.test(p); float at = x + each * (k + .5f), left = 1920 - at;
@@ -74,9 +73,11 @@ abstract class PartyActivity extends GameActivity {
             if (off) { if (m == null) t.setAlpha(.55f); else m.setAlpha(.4f); }
         }
     }
+    /** is it so for player p? (Android 5 has no java.util.function, R-1260) */
+    protected interface Who { boolean test(int p); }
     protected final int[] all() { int[] v = new int[names.length]; for (int i = 0; i < v.length; i++) v[i] = i; return v; }
     /** everyone in one row over the line of keys: faint until `in` says they are done */
-    protected final void row(IntPredicate in) { float room = Math.min(1728, names.length * 260); people(all(), 960 - room / 2, room, scene.on() ? 896 : 866, 124, GamePeople.CALM, in, p -> !in.test(p), null); }
+    protected final void row(Who in) { float room = Math.min(1728, names.length * 260); people(all(), 960 - room / 2, room, scene.on() ? 896 : 866, 124, GamePeople.CALM, in, p -> !in.test(p), null); }
     /** the points after a round, with what each has just won */
     protected final void points(String big, String small) { gameGround(); int[] v = new int[who.length]; for (int i = 0; i < v.length; i++) v[i] = who[i][0]; scores(big, small, score, names, v, true, -1); }
 
@@ -107,7 +108,7 @@ abstract class PartyActivity extends GameActivity {
         board = new Board(this); FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px(PAPER - 40), px(PAPER - 40)); p.setMargins(px(20), px(14), px(20), 0); f.addView(board, p); board.set(ink); root.addView(f, atEnd(PAPER, PAPER, 96, 84));
     }
     /** the ones who guess what `drawer` draws, in one row or two; saffron when they have the word */
-    protected final void guessers(int drawer, IntPredicate right, String[] over) {
+    protected final void guessers(int drawer, Who right, String[] over) {
         List<Integer> v = new ArrayList<>(); for (int p = 0; p < names.length; p++) if (p != drawer) v.add(p);
         int n = v.size(), first = n > 5 ? (n + 1) / 2 : n; int[] a = new int[first], b = new int[n - first]; for (int i = 0; i < n; i++) if (i < first) a[i] = v.get(i); else b[i - first] = v.get(i);
         boolean two = b.length > 0, full = scene.on(); float room = two ? ROOM : Math.min(ROOM, n * 260), y = two ? full ? 676 : 700 : full ? 800 : 760;
