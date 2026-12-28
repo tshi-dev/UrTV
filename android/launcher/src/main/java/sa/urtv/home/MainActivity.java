@@ -8162,7 +8162,7 @@ public class MainActivity extends Activity {
     private void startSaver() {
         Intent i = new Intent().setComponent(new ComponentName(SAVER_PKG, SAVER_PKG + ".MainActivity"))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);   // fresh each time, with today's settings
-        if (getPackageManager().resolveActivity(i, 0) != null) launch(i); else openPackage(SAVER_PKG);
+        Guests.whenTold(() -> { if (getPackageManager().resolveActivity(i, 0) != null) launch(i); else openPackage(SAVER_PKG); });
     }
 
     static final int GOLD = 0xFFD6AF6B;

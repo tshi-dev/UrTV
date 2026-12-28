@@ -195,7 +195,7 @@ final class QuizServer {
         if (!get && path.equals("/api/join")) {
             Map<String, String> p = form(text);
             if (!room.code().equals(p.get("c"))) wrong.run();
-            QuizRoom.Result r = room.join(p.get("c"), p.get("n"), num(p.get("k"), -1), p.get("t"), p.get("p"), p.get("h"));
+            QuizRoom.Result r = room.join(p.get("c"), p.get("n"), num(p.get("k"), -1), p.get("t"), p.get("p"), p.get("h")); if (r.ok && "1".equals(p.get("o"))) r.player.outside = true;   // OutsideRoom says it of each phone it brings
             return r.ok ? "{\"ok\":true,\"t\":" + QuizRoom.esc(r.player.token) + ",\"n\":" + QuizRoom.esc(r.player.name) + ",\"k\":" + r.player.color + (r.player.home.isEmpty() ? "" : ",\"h\":" + QuizRoom.esc(r.player.home)) + "}" : "{\"ok\":false,\"e\":\"" + r.error + "\"" + ("taken".equals(r.error) ? ",\"tk\":" + room.takenPeople() : "") + "}";
         }
         if (!get && path.equals("/api/answer")) {

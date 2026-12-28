@@ -17,6 +17,11 @@ return{f,m,i,date:p.y +'-'+ pad(p.mo)+'-'+ pad(p.d),fajr:midnight +(f.h*60 + f.m
 lead:adhanHidden(ADHAN_BIT.Maghrib)?0:CONFIG.iftar,suhoor:adhanHidden(ADHAN_BIT.Fajr)?0:CONFIG.suhoor};
 }
 function iftarKhatma(){try{const n=+window.UrtvNative.khatmaNext();return n>0&&n<31?n:0;}catch(e){return 0;}}
+function iftarDawn(d){
+const[y,mo,da]=d.date.split('-').map(Number),x=new Date(Date.UTC(y,mo - 1,da + 1)),at=q=>{const[h,m]=String(computePrayers(q).Fajr).split(':').map(Number);return h*60 + m;};
+const m=(d.f.h*60 + d.f.mi +(at({y:x.getUTCFullYear(),mo:x.getUTCMonth()+ 1,d:x.getUTCDate()})- at({y,mo,d:da})+ 2160)%1440 - 720 + 1440)%1440;
+return m>=0?{h:Math.floor(m / 60),mi:m%60}:d.f;
+}
 function iftarWords(ph,d,h){
 const T=x=>fmtTime(x.h,x.mi),tomorrow=hijriToday(1).m;
 const k=iftarKhatma(),wird=[k?'Family Khatma':'Daily Quran','Juz '+ ar(k||Math.max(1,Math.min(30,h.d)))];
@@ -24,9 +29,9 @@ if(ph==='suhoor'){
 const m=d.m.h*60 + d.m.mi - d.f.h*60 - d.f.mi;
 return{l:'Time left to imsak',a:'Fajr adhan '+ T(d.f),b:[['Iftar',T(d.m)],['Fasting hours',ar(Math.floor(m / 60)+':'+ pad(m%60))+' hours'],wird]};
 }
-const tw=CONFIG.taraweeh.split(':');
-return{l:'Time left to iftar',a:'Maghrib adhan '+ T(d.m),b:tomorrow!==9?[['Isha',T(d.i)],['Fajr',T(d.f)],wird]
-:[['Taraweeh',CONFIG.taraweeh?fmtTime(+tw[0],+tw[1]):'After Isha '+ T(d.i)],['Imsak',T(d.f)],wird]};
+const tw=CONFIG.taraweeh.split(':'),dawn=iftarDawn(d);
+return{l:'Time left to iftar',a:'Maghrib adhan '+ T(d.m),b:tomorrow!==9?[['Isha',T(d.i)],['Fajr',T(dawn)],wird]
+:[['Taraweeh',CONFIG.taraweeh?fmtTime(+tw[0],+tw[1]):'After Isha '+ T(d.i)],['Imsak',T(dawn)],wird]};
 }
 function iftarDraw(){
 clearTimeout(IFT_T);

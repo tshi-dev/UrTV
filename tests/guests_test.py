@@ -161,4 +161,7 @@ en = read(ROOT / "i18n/en/home.tsv")
 check("the guests' screen has its English", all(f"{t}\t" in en for t in ("حياكم الله", "نوّرتوا البيت", "نلعب؟", "الضيوف راحوا", "أضف واي فاي الضيوف", "صوّر المربع بجوالك وتتصل على طول")))
 check("the photo behind it is ours to show, and says whose it is", (ROOT / "android/launcher/src/main/assets/guests/CREDITS.txt").exists() and "rijal-almaa" in read(ROOT / "docs/PHOTO-CREDITS.md").lower())
 print("guests: " + ("OK" if not failed else f"{failed} FAILED"))
+_h = ROOT / "android/launcher/src/main/java/sa/urtv/home"
+_g, _m = (_h / "Guests.java").read_text(encoding="utf-8"), (_h / "MainActivity.java").read_text(encoding="utf-8")
+check("R-1240 the screensaver starts only after its app knows of the switch, two seconds at most", "Guests.whenTold(() -> { if (getPackageManager().resolveActivity(i, 0)" in _m and "if (said < asked) return;" in _g and "}, 2000);" in _g)
 sys.exit(1 if failed else 0)

@@ -23,6 +23,17 @@ public final class OutsideRoomTest {
             String r = srv.api(false, "/api/join", OutsideRoom.guest("c=4321&k=1&n=Ali&h=" + who), () -> { });
             check("from outside «" + who + "» sits down as a guest: no id, and the home's people are never asked", r.startsWith("{\"ok\":true") && !r.contains("\"h\"") && asked[0] == 0, r + asked[0]);
         }
+        {   // R-1228: somebody of the home answers first: the home's phones hear who, a phone from outside does not
+            final long[] at = {1000}; QuizRoom r = new QuizRoom("77", () -> at[0], new Random(1));
+            r.homes(new PhoneRoom.Homes() { public String[] of(String id) { return new String[] {"نورة", "noura"}; } public String add(String name, String look) { return ""; } });
+            QuizServer s = new QuizServer(r, new QuizServer.Assets() { public byte[] page() { return new byte[0]; } public byte[] font(String n) { return null; } }, true);
+            String home = r.join("77", "x", 1, null, null, "p1").player.token; s.api(false, "/api/join", OutsideRoom.guest("c=77&k=2&n=Ali&o=0") + "&o=1", () -> { });
+            QuizRoom.Player far = null; for (QuizRoom.Player p : r.players()) if (p.outside) far = p;
+            check("the one who came through urtv.tv is known as such, nobody else", far != null && far.name.equals("Ali") && !r.byToken(home).outside, r.players().size());
+            r.start(java.util.Arrays.asList(new QuizRoom.Q("?", new String[] {"a", "b", "c", "d"}, 2))); at[0] += 500; r.answer(home, 0, 2); at[0] += 500; r.answer(far.token, 0, 2); r.reveal();
+            String near = r.stateFor(home), away = r.stateFor(far.token);
+            check("the fastest of the home is named to the home's phones, never to one from outside", near.contains("\"f\":{") && near.contains("نورة") && away.contains("\"rv\":{") && !away.contains("\"f\":{") && !away.contains("نورة"), away);
+        }
         long now = 1_000_000;
         OutsideRoom out = new OutsideRoom("ws://127.0.0.1:9", srv, h, now);   // nobody listens there
         check("the code is the page's address and 22 letters after the #", out.url().matches("https://urtv\\.tv/play#[A-Za-z0-9_-]{22}"), out.url());

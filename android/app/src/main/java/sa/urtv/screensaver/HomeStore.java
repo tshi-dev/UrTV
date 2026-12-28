@@ -48,7 +48,10 @@ final class HomeStore {
         T v = r.of(of(c)); sp(c).edit().putString("people", of(c).save()).apply(); return v;
     }
 
-    static synchronized HomePeople.Person add(Context c, String name, String look) { return change(c, h -> h.add(name, look, RND)); }
+    /** kids mode or the family lock is on: the people of the home stay as they are (the home app's last answer) */
+    static boolean closed(Context c) { return !AdGate.last(c).free; }
+    /** null while the home is closed for changes */
+    static synchronized HomePeople.Person add(Context c, String name, String look) { if (closed(c)) return null; return change(c, h -> h.add(name, look, RND)); }
     /** the places of the remote are the names and characters the games read (GamePrefs), so every game shows the people as they are now; a guest's place is empty there */
     static synchronized void seats(Context c) {
         String[] n = new String[GameNames.SLOTS], f = new String[GameNames.SLOTS];

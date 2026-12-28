@@ -58,8 +58,13 @@ public final class HomePeopleTest {
 
         // ---- kept and read again
         g.sit(3, j); HomePeople k = HomePeople.load(g.save()); check("kept and read again it is the same", k.save().equals(g.save()) && k.byId(n).percent() == g.byId(n).percent() && k.slot(3).id.equals(j) && k.champion() != null == (g.champion() != null));
-        HomePeople bad = HomePeople.load("1\np\tid1\tسعد\tsaad\t1\t2\t0\ns\tc:science\tx\ty\ns\tc:food\t3\t9\nzz\np\tid1\tمرتين\tsaad\t0\t0\t0\n");
+        HomePeople bad = HomePeople.load("1\np\tid1\tسعد\tsaad\t1\t2\t\ns\tid1\tc:science\tx\ty\ns\tid1\tc:food\t3\t9\nzz\np\tid1\tمرتين\tsaad\t0\t0\t\np\tid2\t\nnoura\ns\tid2\tc:food\t9\t9\ng\tid2\tquiz\t9\t9\n");
         check("a line that cannot be read is left out, the rest stays, and right is never more than asked", bad.all().size() == 1 && bad.byId("id1").asked() == 3 && bad.byId("id1").right() == 3 && HomePeople.load(null).isEmpty() && HomePeople.load("").isEmpty());
+
+        HomePeople tie = new HomePeople(); String ta = tie.add("أ", "noura", R).id, tb = tie.add("ب", "saad", R).id, tc = tie.add("ج", "lama", R).id;
+        tie.over("quiz", new String[] {ta, tb, tc}, new boolean[] {true, true, false}, 1); tie.over("quiz", new String[] {ta, tc}, new boolean[] {false, true}, 2); tie.over("quiz", new String[] {ta, tc}, new boolean[] {false, true}, 3);
+        tie = HomePeople.load(tie.save()); tie.merge(ta, tb);
+        check("two who won one evening together and are one person: that evening counts once, after others too", tie.evenings() == 3 && tie.evenings(tie.byId(tb)) == 1 && tie.evenings(tie.byId(tc)) == 2);
 
         // ---- from zero
         g.reset(n); check("one person from zero: the name and the character stay", g.byId(n).asked() == 0 && g.byId(n).played() == 0 && g.byId(n).longest == 0 && g.byId(n).look.equals("noura"));

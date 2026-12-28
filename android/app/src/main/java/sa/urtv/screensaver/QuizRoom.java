@@ -37,7 +37,7 @@ final class QuizRoom implements PhoneRoom {
 
     static final class Player {
         final String token; String name; int color; int score, streak, rank, prevRank, answer = -1, lastPoints, lastDelta;
-        int missed; long answerMs = -1, lastSeen, joinedAt; boolean left, waiting, lastKnown, out; Boolean lastOk; /** the character (GamePeople) and its skin tone */ int person, tone; /** who of the home it is (HomePeople), "" a guest */ String home = ""; final long order;
+        int missed; long answerMs = -1, lastSeen, joinedAt; boolean left, waiting, lastKnown, out; Boolean lastOk; /** the character (GamePeople) and its skin tone */ int person, tone; /** who of the home it is (HomePeople), "" a guest */ String home = ""; /** it came through urtv.tv: it hears no name of the home */ boolean outside; final long order;
         /** a place of a round that came from the remote and has no phone yet: its points wait for the first new phone (`goOn`) */ boolean absent;
         final ArrayDeque<Long> sent = new ArrayDeque<>();
         Player(String token, String name, int color, long order) { this.token = token; this.name = name; this.color = color; this.order = order; }
@@ -455,7 +455,7 @@ final class QuizRoom implements PhoneRoom {
                 b.append(",\"rv\":{\"c\":").append(q.correct).append(",\"ok\":").append(p.lastOk == null ? "null" : p.lastOk.toString()).append(",\"p\":").append(p.lastPoints)
                     .append(",\"st\":").append(p.streak).append(",\"r\":").append(activeRank(p)).append(",\"d\":").append(p.lastDelta).append(",\"cnt\":[")
                     .append(counts[0]).append(',').append(counts[1]).append(',').append(counts[2]).append(',').append(counts[3]).append(']');
-                Player f = fastest(); if (f != null) b.append(",\"f\":{\"n\":").append(esc(f.name)).append(",\"k\":").append(f.color).append(",\"p\":").append(esc(GamePeople.id(GamePeople.look(f.person, f.tone)))).append(",\"me\":").append(f == p).append('}');
+                Player f = fastest(); if (f != null && (f.home.isEmpty() || !p.outside)) b.append(",\"f\":{\"n\":").append(esc(f.name)).append(",\"k\":").append(f.color).append(",\"p\":").append(esc(GamePeople.id(GamePeople.look(f.person, f.tone)))).append(",\"me\":").append(f == p).append('}');
                 b.append('}');
             }
         }

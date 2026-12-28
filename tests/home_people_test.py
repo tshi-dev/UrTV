@@ -57,4 +57,8 @@ check("R-1226 guests mode: the names and numbers are off everywhere, the page cl
       "static boolean on(Context c) { return chosen(c) && !GuestsMask.on(c); }" in store and "if (!chosen(c) && !asked(c) && !GuestsMask.on(c))" in store and page.count("if (GuestsMask.on(this)) { finish(); return; }") == 2
       and "return !on(c) ? null : read(" in store and "!on(c) ? null : HomeStore.add(" in store and '{"page:NumbersActivity", HIDDEN' in src("GuestsRule")
       and not [n for n, s in java.items() if n not in ("HomeStore", "NumbersActivity", "SettingsActivity") and "HomeStore.chosen(" in s])
+check("R-1227 guests mode comes on while «مين يلعب؟» is open: the list goes with the next look at the screen and with the next key",
+      "guestsHere(); redraw();" in game and "if (guestsHere()) { redraw(); return; }" in game and "closeFaces(); closeSeats(); namesMode = 0; return true;" in game)
+check("R-1227 kids mode or the lock: nobody new, from the remote or from a phone", "HomePeople.Person add(Context c, String name, String look) { if (closed(c)) return null;" in store and "!AdGate.last(c).free" in store and "else if (HomeStore.closed(this)) {" in game)
+check("Android 5 and 6: no Map.merge, List.sort, removeIf, getOrDefault in what the numbers use", not [n for n in ("HomePeople", "HomeStore", "HomeSeats", "NumbersActivity") if re.search(r"\.(merge\([^)]*::|sort\(\(|removeIf\(|getOrDefault\(|computeIf\w+\(|putIfAbsent\()", re.sub(r"Collections\.sort\(v, \(", "", src(n)))])
 sys.exit(1 if failed else 0)
