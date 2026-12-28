@@ -488,10 +488,10 @@ final class PhoneActions implements Actions {
         String why = sa.urtv.home.ShowActivity.closed(app, guest);
         if (why != null) return Result.fail(why);
         long now = android.os.SystemClock.elapsedRealtime();
+        if (n == 0 && NowPlaying.adhanLive()) return Result.fail("show_adhan");   // other photos chosen while the first ones wait under the adhan too
         if (n == 0 && !PhotoShow.TV.on()) {
             android.os.PowerManager power = (android.os.PowerManager) app.getSystemService(Context.POWER_SERVICE);
             if (power != null && !power.isInteractive()) return Result.fail("show_off");
-            if (NowPlaying.adhanLive()) return Result.fail("show_adhan");
             if (Foreground.current() == null && !sa.urtv.home.MessageActivity.overApps(app)) return Result.fail("open_home");   // «فوق التطبيقات» is off: a film stays a film
         }
         String r = PhotoShow.TV.put(app.getCacheDir(), phone, guest, n, total, name, taken, jpeg, now);

@@ -249,6 +249,10 @@ public class ShowActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        if (!isFinishing()) {   // taken away by Android while it stood under the adhan: its photos go too
+            PhotoShow.TV.screen(null);
+            PhotoShow.TV.end();
+        }
         super.onDestroy();
         ui.removeCallbacksAndMessages(null);
         io.shutdownNow();
