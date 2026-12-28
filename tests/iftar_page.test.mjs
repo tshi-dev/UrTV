@@ -219,7 +219,7 @@ await seen('a weak TV', '2027-02-19', 300, ON + '&lowram=1', up('iftar'));
 {   // 4.5: one full page at a time. On the last evening the countdown and its calm line are first; the Eid's greeting comes the moment they have gone
   const eid = o => o.p.evaluate(() => { const e = document.querySelector('body > .eid'); return e ? e.querySelector('.eid-title').textContent : ''; });
   for (const [date, said, which] of [['2027-03-08', '2027-03-09', 'the 29th, and they said the Eid is tomorrow'], ['2027-03-09', '2027-03-10', 'the 30th they said they fast']]) {
-    const o = await open(await at(date, 40), ON + '&eidsaid=' + said);
+    const o = await open(await at(date, 40), ON + '&eid=1&eidsaid=' + said);
     let r = await o.read();
     check(which + ': the countdown alone', r && r.ph === 'last' && await eid(o) === '', JSON.stringify(r));
     await o.tick(90000);
@@ -229,7 +229,7 @@ await seen('a weak TV', '2027-02-19', 300, ON + '&lowram=1', up('iftar'));
     check(which + ': when it goes the greeting is there', await o.read() === null && await eid(o) === 'بكرة العيد', await eid(o));
     await o.ctx.close();
   }
-  const o = await open(await at('2027-03-08', -120), ON + '&eidsaid=2027-03-09');   // turned on two minutes after Maghrib
+  const o = await open(await at('2027-03-08', -120), ON + '&eid=1&eidsaid=2027-03-09');   // turned on two minutes after Maghrib
   const r = await o.read();
   check('turned on in between: the calm line, never the two over each other', r && r.ph === 'after' && await eid(o) === '', JSON.stringify([r, await eid(o)]));
   check('Back closes the line and the greeting comes', await o.p.evaluate(() => reminderKey('back')) === true && await o.read() === null && await eid(o) === 'بكرة العيد', await eid(o));

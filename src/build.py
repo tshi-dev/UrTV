@@ -529,7 +529,7 @@ def sounds():
     return {f.stem: "file:///android_asset/recordings/" + f.name for f in sorted((ROOT / "assets/recordings").glob("*.mp3"))}
 
 
-QUOTES_STARTER = 8   # verses and hadith each kept in tv.html for when dist/quotes.json cannot be read (template.html quotes())
+QUOTES_STARTER = 20   # verses and hadith each kept in tv.html for when dist/quotes.json cannot be read (template.html quotes())
 
 
 def quotes_file():
