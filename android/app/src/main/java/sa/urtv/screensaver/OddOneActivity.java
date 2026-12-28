@@ -120,7 +120,7 @@ public class OddOneActivity extends GameActivity {
     /** what player `p` alone may see on their phone: the word, or that they are the one without it */
     private String secretWord(int p) { OddOneWords.Word w = game.secretFor(p); return w == null ? S.p("أنت اللي مو معنا") : w.text(en); }
     /** the owner's word travels with their own cards during the talk, so a finger can show it again */
-    private String mine(int p, int shown) { return "{" + phonePerson(shown, GamePeople.CALM) + ",\"my\":{\"t\":" + GamePhoneRoom.esc(secretWord(p)) + "}}"; }
+    private String mine(int p, int shown) { String w = phonePerson(shown, GamePeople.CALM); return "{" + (p == game.speaker() ? w.replace("\"gr\":\"" + phoneGround(), "\"gr\":\"mine") : w) + ",\"my\":{\"t\":" + GamePhoneRoom.esc(secretWord(p)) + "}}"; }
     /** with phones: every player's word goes to their own phone at once, under their finger (the one outside gets «أنت اللي مو معنا» on the very same card: the same colours, sizes and lines, so a glance at a phone tells nothing); the TV waits until they have seen it */
     private void dealToPhones() {
         screen = Screen.SEEN; beeped = false; sel = 0; sent = ""; voted = 0;
@@ -153,7 +153,7 @@ public class OddOneActivity extends GameActivity {
     }
     private void say(int seat, String title, String words, List<String> opts, List<Integer> acts, int shown) {
         int[] a = new int[acts.size()]; for (int i = 0; i < a.length; i++) a[i] = acts.get(i);
-        phones.room.card(seat, GamePhoneRoom.SAY, title, words, "", opts.toArray(new String[0]), a, -1, seat == game.speaker() ? mine(seat, shown).replace("\"gr\":\"" + phoneGround() + "\"", "\"gr\":\"mine\"") : mine(seat, shown));   // whose turn it is: that phone is lit
+        phones.room.card(seat, GamePhoneRoom.SAY, title, words, "", opts.toArray(new String[0]), a, -1, mine(seat, shown));
     }
     private void talkFromPhones() {
         int from = game.speaker(), a = phones.room.reply(from); if (a < 0) a = phones.room.reply(host()); if (a < 0) return;
