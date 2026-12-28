@@ -64,12 +64,12 @@ def soften(V,ce,n,lam=.5):
     return V
 def warp(P,p,ce,r0):
     """softly stylised: round open eyes, a larger head on a slimmer neck and shoulders"""
-    s=p.get("eye",1.18); ku,kd=p.get("lids",(1.9,1.5)); W=P.copy()
+    s=p.get("eye",1.18); ku,kd=p.get("lids",(2.25,1.55)); W=P.copy()
     for sx in (1,-1):
         q=(P-ce*[sx,1,1]); rho=np.linalg.norm(q,axis=1)+1e-9; w=1-smooth(1.15*r0,3.1*r0,rho); w*=q[:,2]>-.6*r0; el=np.arcsin(np.clip(q[:,1]/rho,-1,1)); az=np.arctan2(q[:,0],q[:,2]); k=np.where(el>0,ku,kd)-1
         el2=el+w*k*el*np.exp(-(el/.85)**2); r2=rho*(1+(s-1)*w); N=np.stack([np.cos(el2)*np.sin(az),np.sin(el2),np.cos(el2)*np.cos(az)],1)*r2[:,None]; W+=(N-q)*(w>0)[:,None]
     P=W; k=p.get("headsize",1.16); w=smooth(6.55,7.35,P[:,1]+.35*np.clip(P[:,2]-.7,0,1)); o=np.array([0,7.0,.45]); H=o+(P-o)*k
-    nx,sh=p.get("neck",.86),p.get("shoulder",.84); low=np.stack([P[:,0]*np.where(np.abs(P[:,0])<.7,nx,nx+(sh-nx)*smooth(.7,1.4,np.abs(P[:,0]))),P[:,1],.45+(P[:,2]-.45)*(nx+(1-nx)*(1-smooth(5.6,6.6,P[:,1])))],1); return low+(H-low)*w[:,None]
+    nx,sh=p.get("neck",.78),p.get("shoulder",.84); low=np.stack([P[:,0]*np.where(np.abs(P[:,0])<.7,nx,nx+(sh-nx)*smooth(.7,1.4,np.abs(P[:,0]))),P[:,1],.45+(P[:,2]-.45)*(nx+(1-nx)*(1-smooth(5.6,6.6,P[:,1])))],1); return low+(H-low)*w[:,None]
 def build(p,exprs=("calm",)):
     """dict name -> vertices (stylised), plus the eyes: centre and radius"""
     N=shape(p); ce,r=ballfit(N); O={}; N=soften(N,ce,p.get("simple",5))
