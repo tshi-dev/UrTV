@@ -81,6 +81,6 @@ def step(f, *a, **k):
 
 def run():
     quiet_home()
-    set_("--es preset tvos --es part weather:off")   # its weather pill names the city
-    step(home, "tvos", "nextmatch", "a", n=2)
-    step(home, "tvos", "stocks", "b", n=2)
+    set_("--es preset tv --es appsstyle glass --es part weather:off")   # the small icons in the short dock (s25_homes: 25-small-bar)
+    step(home, "small", "stocks,matches", "a", n=2)
+    step(home, "small", "stocks,nextmatch", "b", n=2)
