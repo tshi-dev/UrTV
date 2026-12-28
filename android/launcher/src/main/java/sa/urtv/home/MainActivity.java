@@ -550,6 +550,7 @@ public class MainActivity extends Activity {
         ownStart();
         checkCuts();   // R-1022: a start after a power cut, and no key
         AfterFrame.run(getWindow().getDecorView(), this::checkHomeOffer);   // R-1018: a TV that opens on its own home is asked once
+        AfterFrame.run(getWindow().getDecorView(), this::checkLost);   // R-1440
         Extras.refresh();   // 4.4 (QA-6): the add-on's state, asked on a thread (the screens read the kept answer)
         if (RoleNotice.pending() != null) AfterFrame.run(getWindow().getDecorView(), this::roleNotice);   // 4.4 (R-401): a boot found the TV took Home back
         if (sa.urtv.home.setup.SaverKeep.pending() != null) AfterFrame.run(getWindow().getDecorView(), this::saverKeepNotice);   // 4.4 (R-475): the TV reset the screensaver
@@ -625,6 +626,7 @@ public class MainActivity extends Activity {
             if (android.os.SystemClock.elapsedRealtime() - overlayShownAt >= 4000) { overlayDue = false; markOverlayOffered(); }
             overlayOnScreen = false;
         }
+        lostLeft();
         homeDue = homeOnScreen = false;   // R-1018: asked again at the next return, three visits in all
         noticeOnScreen = null;   // 4.3.3: a notice was seen on this visit; it does not come back
         if (iftar != null) iftar.pause();
@@ -4205,6 +4207,7 @@ public class MainActivity extends Activity {
                 else guarded(ParentalPolicy.WIDGET_MATCHES, null, S.t("إعداد تلفزيوني"), () -> launch(new Intent(this, sa.urtv.home.setup.SetupActivity.class)));
                 return;
             }
+            if (nudgeIsLost) { SetupGate.guard(this, this::homeBack, () -> { }); return; }   // R-1440
             if (nudgeIsOverlay) { launchGuarded(ParentalPolicy.PILL_TV_SETTINGS, Extras.intent(this, overlayForKey ? "settingskey" : "overlay"), "إضافات تلفزيونك"); overlayAfterOffer(); return; }   // 4.4: the add-on's own offer for «فوق تطبيق آخر»; the bar is done either way
             if (nudgeIsExtras) {   // 4.4: we heal it where we may write the list; else the TV's accessibility settings, behind the sleep lock
                 if (A11yHeal.canHeal(this)) { A11yHeal.check(getApplicationContext(), "fix-nudge"); Say.make(this, S.t("شغّلنا إضافات تلفزيونك من جديد"), android.widget.Toast.LENGTH_LONG).show(); handler.postDelayed(() -> updateHomeNudge(false), 4000); return; }
@@ -4331,6 +4334,7 @@ public class MainActivity extends Activity {
     private void snoozeNudge() {
         if (nudgeIsNotice) { if (!noticeFixed) dismissNotice(); return; }   // 4.3.3: Back on a notice is «تم»
         if (nudgeIsDoctor) { DoctorOfferStore.dismiss(this, BuildConfig.VERSION_CODE); doctorCodeShown = false; updateHomeNudge(false); return; }   // 4.3.7: «لاحقاً» = never again for this build
+        if (nudgeIsLost) { if (!lostWorks) { lostSaid(true); updateHomeNudge(false); } return; }   // R-1440 «لاحقاً»: not for this loss again
         if (nudgeIsHome) { homeDue = homeOnScreen = false; homeOffered(true); updateHomeNudge(false); return; }   // R-1018 «لا» (or Back on it)
         if (nudgeIsLite) { liteAnswer(false); return; }   // «مو الحين»: never asked again (Back on it too)
         if (nudgeIsWhatsNew) { whatsNewAnswered(); return; }   // 4.4 «لاحقاً»: never again for this build; the settings' row stays the way in
@@ -4344,6 +4348,63 @@ public class MainActivity extends Activity {
         int presses = sp.getInt(k + "later_count", 0);
         sp.edit().putLong(k + "later_until", HomeNudgeRule.laterUntil(System.currentTimeMillis(), presses)).putInt(k + "later_count", presses + 1).apply();
         updateHomeNudge(false);
+    }
+
+    // R-1440: our home was the TV's home and is not now, or its step was cut half way (HomeLost): said once per loss, one button
+    private boolean nudgeIsLost, lostLooks, lostLooked, lostWorks, lostChose;
+    private int lost;
+    private long lostShownAt;
+
+    private void checkLost() {
+        if (!resumed || lostLooks) return;
+        lostLooks = true;
+        final Context app = getApplicationContext();
+        new Thread(() -> {
+            final int found = sa.urtv.home.setup.SetupHook.lookLost(app);
+            runOnUiThread(() -> {
+                lostLooks = false;
+                lostLooked = true;
+                if (!resumed || isDestroyed() || isFinishing()) return;
+                if (lost != found) { lost = found; updateHomeNudge(found != 0 && !keyedSinceHome); }
+                if (RoleNotice.pending() != null) { if (nudgeIsLost) RoleNotice.shown(); else roleNotice(); }   // the bar says the same, with the button
+            });
+        }, "home-lost").start();
+    }
+
+    /** on its bar long enough to be read, and left without an answer: said */
+    private void lostLeft() {
+        if (lost != 0 && lostShownAt != 0 && !lostChose && !lostWorks && SystemClock.elapsedRealtime() - lostShownAt >= 4000) lostSaid(false);
+        lostShownAt = 0;
+    }
+
+    private void lostSaid(boolean no) { lost = 0; sa.urtv.home.setup.SetupHook.lostTold(this, no); }
+
+    /** «رجّع تلفزيونك» */
+    private void homeBack() {
+        if (lostWorks) return;
+        final Runnable setup = () -> { lostSaid(false); launch(new Intent(this, sa.urtv.home.setup.SetupActivity.class)); };
+        if (lost == sa.urtv.home.setup.SetupHook.HALF_WAY || lostChose) { lostChose = false; setup.run(); return; }
+        lostWorks = true;
+        updateHomeNudge(false);
+        final Context app = getApplicationContext();
+        new Thread(() -> {
+            final int way = sa.urtv.home.setup.SetupHook.homeBack(app);
+            runOnUiThread(() -> {
+                lostWorks = false;
+                if (isDestroyed() || isFinishing()) return;
+                Intent homes = new Intent(android.provider.Settings.ACTION_HOME_SETTINGS);
+                if (way == sa.urtv.home.setup.SetupHook.HERE || way == sa.urtv.home.setup.SetupHook.AT_PRESS) {
+                    lostSaid(false);
+                    Say.make(this, way == sa.urtv.home.setup.SetupHook.HERE ? S.t("رجع تلفزيونك، وإعداداتك مثل ما هي") : S.t("اضغط زر الرئيسية، ويفتح لك تلفزيونك"), android.widget.Toast.LENGTH_LONG).show();
+                } else if (!resumed) { }   // they went on: it is asked at the next return
+                else if (way == sa.urtv.home.setup.SetupHook.CHOOSE && getPackageManager().resolveActivity(homes, 0) != null) {
+                    lostChose = true;   // still another home when they are back: the button opens the setup
+                    Say.make(this, S.t("اختر تلفزيونك من القائمة"), android.widget.Toast.LENGTH_LONG).show();
+                    launch(homes);
+                } else setup.run();
+                if (resumed) updateHomeNudge(false);
+            });
+        }, "home-back").start();
     }
 
     private boolean nudgeIsDoctor;    // 4.3.7: the bar offers «فحص تلفزيونك» after an update (DoctorOfferRule); OK says Downloader's code
@@ -4777,6 +4838,9 @@ public class MainActivity extends Activity {
         if (cutWords) handler.postDelayed(cutsOver, sa.urtv.home.setup.HomeState.CUTS_MS - upMs + 500);
         nudgeIsRemote = (remoteAsk || cutWords) && !remoteKeyed;   // 4.4 (R-594): a mouse, and no key ever: the same bar and place, its own words and page
         askStock |= nudgeIsRemote;
+        nudgeIsLost = lost != 0 && !askStock && !kids && !quiet && !KickoffOverlay.showing() && !sa.urtv.home.setup.SetupHold.on();   // R-1440: before everything but a home that does not open
+        if (nudgeIsLost && lostShownAt == 0) lostShownAt = upMs;
+        askStock |= nudgeIsLost;   // the same place in the order
         UpdateNotice.Card card = kids || quiet || askStock ? null : UpdateNotice.card(this, updateCardOnScreen, nowMs);
         boolean askUpdate = card != null;
         if (card != null && updateCardOnScreen != card.target) { updateCardOnScreen = card.target; UpdateNotice.shown(this, card.target, nowMs); }
@@ -4807,7 +4871,7 @@ public class MainActivity extends Activity {
         nudgeIsExtras = askExtras;
         nudgeIsOverlay = askOverlay;
         nudgeIsResume = askResume;
-        nudgeIsStock = askStock;
+        nudgeIsStock = askStock && !nudgeIsLost;
         nudgeIsDoctor = askDoctor;
         nudgeIsWhatsNew = askWhatsNew;
         nudgeIsLite = askLite;
@@ -4816,10 +4880,11 @@ public class MainActivity extends Activity {
         if (!askDoctor) doctorCodeShown = false;
         nudgeIsNotice = notice != null;
         noticeFixed = notice != null && !notice.dismissible || cutWords;
-        nudgeCard.setText(notice != null ? S.t("تم") : askHome ? S.t("إيه، خلّه") : askStock ? S.t("رجّع الواجهة الأصلية") : askResume ? (sa.urtv.home.tilawah.MusicService.cutOffWasRadio(this) ? S.t("كمّل الإذاعة") : S.t("كمّل التلاوة")) : askUpdate ? S.t("حدّث الآن") : askExtras ? S.t("أصلحها") : askOverlay ? S.t("شغّلها") : askDoctor ? S.t("ثبّته") : askWhatsNew ? S.t("شوف") : askLite ? S.tv(LiteOfferStore.YES) : askCity ? S.t("اختر المدينة") : S.t("خلّ تلفزيونك يفتح على UrTV"));
+        nudgeCard.setText(notice != null ? S.t("تم") : askHome ? S.t("إيه، خلّه") : nudgeIsLost ? lostWorks ? S.t("لحظة…") : lost == sa.urtv.home.setup.SetupHook.HALF_WAY ? S.t("كمّل") : S.t("رجّع تلفزيونك") : askStock ? S.t("رجّع الواجهة الأصلية") : askResume ? (sa.urtv.home.tilawah.MusicService.cutOffWasRadio(this) ? S.t("كمّل الإذاعة") : S.t("كمّل التلاوة")) : askUpdate ? S.t("حدّث الآن") : askExtras ? S.t("أصلحها") : askOverlay ? S.t("شغّلها") : askDoctor ? S.t("ثبّته") : askWhatsNew ? S.t("شوف") : askLite ? S.tv(LiteOfferStore.YES) : askCity ? S.t("اختر المدينة") : S.t("خلّ تلفزيونك يفتح على UrTV"));
         if (notice != null) nudgeAsk.setText(notice.text(S.en()));
         else if (cutWords) nudgeAsk.setText(remoteCuts > 1 ? S.t("ريموتك ما يشتغل؟ افصل كهرباء التلفزيون وشغّله مرتين، وترجع شاشته الأصلية وحدها") : S.t("ريموتك ما يشتغل؟ افصل كهرباء التلفزيون وشغّله مرة ثانية، وترجع شاشته الأصلية وحدها"));
         else if (nudgeIsRemote) nudgeAsk.setText(S.t("ريموتك ما يشتغل؟"));
+        else if (nudgeIsLost) nudgeAsk.setText((lost == sa.urtv.home.setup.SetupHook.HALF_WAY ? S.t("ما اكتملت خطوة الشاشة الرئيسية. إعداداتك محفوظة.") : S.t("التلفزيون رجع لواجهة المصنع. إعداداتك محفوظة.")).replaceFirst("\\. ", ".\n"));   // two short sentences, a line each
         else if (askStock) nudgeAsk.setText(S.t("تلفزيونك ما فتح بعد آخر تشغيلين للتلفزيون"));
         else if (askResume) nudgeAsk.setText(sa.urtv.home.tilawah.MusicService.cutOffWasRadio(this) ? S.t("وقفت الإذاعة") : S.t("وقفت التلاوة"));
         else if (askDoctor) nudgeAsk.setText(doctorCodeShown ? S.t("افتح Downloader واكتب الرمز") + " " + doctorOn.code : S.t("ساعدنا نحسّن UrTV، ثبّت فحص تلفزيونك، مجاني"));
@@ -8400,6 +8465,7 @@ public class MainActivity extends Activity {
     private void roleNotice() {
         String text = RoleNotice.pending();
         if (text == null || !resumed || guests != null || isDestroyed() || isFinishing()) return;
+        if (!lostLooked) return;   // R-1440: checkLost first: its bar says the same, with the button
         if (NowPlaying.adhanLive() || KickoffOverlay.showing()) return;
         if (HomeNotice.show(homeRoot, text, font("regular"), Ram.low(this))) RoleNotice.shown();
     }

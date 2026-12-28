@@ -50,7 +50,7 @@ public final class HomeState {
     }
 
     /** nothing was ever tried here: an app and a screensaver beside the TV's own home (R-1018); not while Android does not say yet who Home is */
-    public static boolean untried(Context c) { try { HomeTrust t = read(c); return t.state == HomeTrust.State.NONE && !"1".equals(t.get("wait")); } catch (RuntimeException e) { return false; } }
+    public static boolean untried(Context c) { try { HomeTrust t = read(c); return t.state == HomeTrust.State.NONE && !"1".equals(t.get("wait")) && !"1".equals(t.get("lost")); } catch (RuntimeException e) { return false; } }
     /** R-1018: the person went through the setup, its undo or the way back to the TV's own home: that is their answer, the home does not ask about it again (the settings' row stays) */
     public static void answered(Context c) {
         try { c.getApplicationContext().getSharedPreferences("home_nudge", Context.MODE_PRIVATE).edit().putInt("home_offer", 99).apply(); } catch (RuntimeException ignored) { }   // HomeNudgeRule.REFUSED
@@ -61,7 +61,7 @@ public final class HomeState {
 
     /** the line of the problem report (HomeTrust.reportLine), also after a rescue with no adb */
     public static String reportLine(Context c) {
-        try { FileStore f = new FileStore(c); return HomeTrust.reportLine(read(c), f.get(ShortStarts.FILE)); } catch (RuntimeException e) { return "- Home trial: not readable"; }
+        try { FileStore f = new FileStore(c); return HomeTrust.reportLine(read(c), f.get(ShortStarts.FILE)) + "\n" + SetupHook.lostLine(c); } catch (RuntimeException e) { return "- Home trial: not readable"; }
     }
 
     /** the first look is written down, once, and a debt that somebody settled is paid; blocks (never on the UI thread) */
@@ -167,7 +167,7 @@ public final class HomeState {
     public static void startIsFine(final Context c) { fine(c, true); }
 
     /** R-736: the page after short starts opened the TV's own home by itself: from here only a key makes this start a good one. A TV that is on for ten minutes with its own home says nothing about the remote on ours, and the next start would be dead again */
-    static void nobodyCame(Context c) { try { new FileStore(c).put(ShortStarts.ALONE_FILE, boot(c) + "\n"); HomeStateProvider.changed(c); } catch (java.io.IOException ignored) { } }
+    static void nobodyCame(Context c) { SetupHook.lostNote(c, HomeLost.SHORT_STARTS); try { new FileStore(c).put(ShortStarts.ALONE_FILE, boot(c) + "\n"); HomeStateProvider.changed(c); } catch (java.io.IOException ignored) { } }
 
     /** R-747: that was in this start of the TV: ours stays held back for all of it, not for ten minutes, or the add-on's watch brought the dead remote back */
     static boolean alone(Context c) { long b = boot(c); return b >= 0 && number(new FileStore(c), ShortStarts.ALONE_FILE) == b; }
