@@ -855,7 +855,7 @@ public class SettingsActivity extends Activity {
         row("فرق التاريخ الهجري", HIJRI_CHOICES[prefs.hijriOffset() + HijriOffset.MAX], R.drawable.ic_clock,
             new Runnable() { public void run() { pickHijri(); } });
         // 4.4 «شكل الساعة»: digits, or a dial with hands (the screensaver, and «كنبة» with its simple mode)
-        row("شكل الساعة", Prefs.labelOf(Prefs.CLOCK_FACES, prefs.clockFace()), R.drawable.ic_clock,
+        row("شكل الساعة", Prefs.labelOf(Prefs.CLOCK_FACES, prefs.clockFace()) + handsWhere(), R.drawable.ic_clock,
             new Runnable() { public void run() { pickChoice("شكل الساعة", Prefs.CLOCK_FACES, prefs.clockFace(), v -> prefs.setClockFace(v)); } });
         // «إظهار الثواني» (off by default): the seconds on the screensaver's clock, small beside the minutes
         row("إظهار الثواني", prefs.seconds() ? "مفعّل" : "متوقف", R.drawable.ic_eye,
@@ -1855,6 +1855,9 @@ public class SettingsActivity extends Activity {
     // ---- 4.4 «كنبة»: the settings in couch-tv's style (CouchStyle; docs/mockups/settings-couchtv/, approved by the owner) ----
 
     /** 4.4 «كنبة» draws its clock, tray and cards one way (docs/design/LAYOUT.md §10): these rows keep the person's choice for the other looks and say so */
+    /** #98: the home draws the hands in «كنبة» only: with them chosen in another look the row says so (its digits stay, and the row alone read as broken) */
+    private String handsWhere() { return "hands".equals(prefs.clockFace()) && !"couch".equals(prefs.homeLayout()) ? "، وعلى الرئيسية في شكل كنبة" : ""; }
+
     String couchFixed() { return "couch".equals(prefs.homeLayout()) ? "، ثابت في شكل كنبة" : tvosFixed(); }
     private String tvosFixed() { return Prefs.TVOS_LAYOUT.equals(prefs.homeLayout()) ? "، ثابت في شكل tvOS" : ""; }   // the same in «tvOS» (§11): its clock, its one large card and its wide tiles
 
