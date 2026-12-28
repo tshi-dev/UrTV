@@ -3,7 +3,7 @@ Axes of head.py while simulating (y up)."""
 from bl import *; import time; from mathutils.bvhtree import BVHTree
 class Field:
     """distance to the body on a grid; closed solid made by voxel remesh so that no hole can leak"""
-    def __init__(s,parts,lo=(-3.4,3.2,-2.6),hi=(3.4,11.2,3.6),h=.085,vox=.055):
+    def __init__(s,parts,lo=(-4.25,3.2,-3.4),hi=(4.25,11.2,3.6),h=.085,vox=.055):
         import bmesh; b=bmesh.new()
         for v,f in parts: # every part is closed first: an open shell lets the cloth slip inside
             t=bmesh.new(); vs=[t.verts.new(x) for x in v.tolist()]; [t.faces.new([vs[int(i)] for i in q if i>=0]) for q in f]; bmesh.ops.holes_fill(t,edges=[e for e in t.edges if e.is_boundary],sides=0); bmesh.ops.triangulate(t,faces=[q for q in t.faces if len(q.verts)>4]); bmesh.ops.recalc_face_normals(t,faces=t.faces[:]); me=bpy.data.meshes.new("t"); t.to_mesh(me); t.free(); b.from_mesh(me)
