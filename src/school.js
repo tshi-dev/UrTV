@@ -2,7 +2,7 @@
 // what it counts is the home app's to say (SchoolRule.java, through UrtvNative.school): this page tells it the city's day and minute, the house's Hijri day and its own weather once a minute, and
 // only draws the answer. Built into dist/school.js (and school-en.js) by src/build.py, read by the page (morningTick, loadPart) from four in the morning on. Nothing here has a timer.
 const SCM_STAMP = 'SCHOOL_BUILD:__BUILD__:', SCM_EN = document.documentElement.lang === 'en';
-let SCM = null, SCM_EL = null, SCM_AT = -1, SCM_NEXT = 0, SCM_SINCE = 0, SCM_FOCUS = 0, SCM_MINE = false;
+let SCM = null, SCM_EL = null, SCM_AT = -1, SCM_NEXT = 0, SCM_SINCE = 0, SCM_FOCUS = 0, SCM_MINE = false, SCM_GONE = 0;
 function scmAsk(day, min){
   const h = hijriToday();
   let q = 'day=' + day + '&min=' + min + '&hy=' + h.y + '&hm=' + h.m + '&hd=' + h.d;
@@ -14,8 +14,8 @@ function scmTick(p){
   if(at !== SCM_AT && (at >= SCM_NEXT || at < SCM_AT)){   // once a minute in its minutes, else when the home said; a clock that was put back asks anew
     const was = SCM;
     let s = clockOff() ? {wait: 10} : scmAsk(day, min);
-    if(!s && was && was.day === day && min <= was.leave) s = Object.assign({}, was, {left: was.leave - min});   // the home was slow this once
-    SCM = s && typeof s.left === 'number' ? Object.assign(s, {day}) : null;
+    if(!s && was && was.day === day && at > SCM_AT && min <= was.leave) s = Object.assign({}, was, {left: was.leave - min});   // the home was slow this once
+    SCM = s && typeof s.left === 'number' && day * 1440 + s.leave > SCM_GONE ? Object.assign(s, {day}) : null;
     SCM_NEXT = at + (s && s.wait > 0 ? s.wait : 1);
     if(SCM && !was) adhanLiveTick();
   }
@@ -93,8 +93,9 @@ function scmKey(k){
   if(Date.now() - SCM_SINCE < 1000) return true;   // pressed for what was there before it: its button turns the TV off
   if(k === 'move' || k === 'up' || k === 'down'){ if(!SCM.kids) scmFocus(k === 'up' ? 1 : k === 'down' ? 0 : 1 - SCM_FOCUS); return true; }
   remNative('schoolPress', k === 'back' ? 'today' : SCM_FOCUS ? 'never' : 'gone', SCM.day, SCM.leave);
+  SCM_GONE = SCM.day * 1440 + (k === 'back' || SCM_FOCUS ? 1440 : SCM.leave);   // not again, also while the home is still writing it; the second time of the day may still come
   SCM = null;
-  SCM_NEXT = SCM_AT + 2;   // the home has written it by then; the second time of the day may still come
+  SCM_NEXT = SCM_AT + 1;
   scmHide();
   eidTick();   // on such a morning the greeting was waiting for this
   return true;

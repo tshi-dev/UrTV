@@ -18,7 +18,15 @@ final class SchoolMask {
 
     static String fragment(Context c) { return on(c) ? "&school=1" : ""; }
 
-    static synchronized void keep(Context c, boolean on) {
+    private static long told;   // when the home last said it by itself
+
+    /** the home says it was pressed there */
+    static synchronized void told(Context c, boolean on) { told = android.os.SystemClock.elapsedRealtime(); keep(c, on); }
+
+    /** its answer to a question that went out at {@code since}: older than what it said meanwhile, it changes nothing */
+    static synchronized void heard(Context c, boolean on, long since) { if (since > told) keep(c, on); }
+
+    private static void keep(Context c, boolean on) {
         if (on == on(c)) return;
         prefs(c).edit().putBoolean(KEPT, on).apply();   // before the broadcast: the next fragment() is this one
         c.sendBroadcast(new android.content.Intent(Prefs.CHANGED).setPackage(c.getPackageName()));

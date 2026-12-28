@@ -51,8 +51,7 @@ public class SchoolActivity extends MiniPage implements TextTarget {
         super.onCreate(b);
         cfg = ConfigSnapshot.known();
         if (cfg == null) cfg = ConfigSnapshot.ui(this);
-        String[] zone = cfg.cityZone();
-        day = Eid.dayOf(ClockZone.at(System.currentTimeMillis(), zone == null ? java.util.TimeZone.getDefault().getID() : zone[1]));
+        day = now();
         head(S.t("صباح المدرسة"), S.t("كم باقي وتطلعون، كبير على شاشتك وشاشة التوقف"));
         final int top = TOP + lower(), h = big > 1.05f ? 74 : 82;
         SchoolRule.Plan p = School.plan(this);
@@ -146,11 +145,18 @@ public class SchoolActivity extends MiniPage implements TextTarget {
 
     private int why(long of) { return SchoolRule.day(School.plan(this), of, Eid.house(this, cfg.fragment, of), School.breaks()); }
 
+    /** the city's day: asked at each press and drawing, a page left open goes past midnight */
+    private long now() {
+        String[] zone = cfg.cityZone();
+        return Eid.dayOf(ClockZone.at(System.currentTimeMillis(), zone == null ? java.util.TimeZone.getDefault().getID() : zone[1]));
+    }
+
     /** one press: no school on that day; a day that has none anyway says so */
     private Row free(LinearLayout col, int h, String words, final int ahead) {
         final Row r = new Row(30, h);
         r.label.setText(words);
         r.setOnClickListener(v -> {
+            if (day != now()) { draw(); return; }   // midnight went by: the rows say the new day first
             int w = why(day + ahead);
             if (w == SchoolRule.SCHOOL || w == SchoolRule.PRESSED) School.free(this, day, day + ahead, w == SchoolRule.SCHOOL);
             else Say.make(this, S.t("إجازة من قبل"), Toast.LENGTH_SHORT).show();
@@ -217,6 +223,7 @@ public class SchoolActivity extends MiniPage implements TextTarget {
 
     private void draw() {
         if (isDestroyed()) return;
+        day = now();
         main.on(School.on(this));
         for (Row r : new Row[] {first, second, ramadan}) r.paint.run();
         for (Row r : days) r.paint.run();
@@ -262,7 +269,7 @@ public class SchoolActivity extends MiniPage implements TextTarget {
 
     private void look() {
         if (whole != null) return;
-        long of = day;
+        long of = day = now();
         for (int i = 0; i < 7 && why(of) != SchoolRule.SCHOOL; i++) of++;   // the next morning of school, with its word
         SchoolScreen.Words w = SchoolHome.words(School.plan(this), of, Greeting.air(this, cfg));
         w.left = 12;

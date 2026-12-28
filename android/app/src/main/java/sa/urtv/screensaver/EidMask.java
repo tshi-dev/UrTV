@@ -52,11 +52,12 @@ final class EidMask {
     /** the home's answer (a query to its process: only on a thread); null when it did not answer: as it last said */
     private static String ask(Context c) {
         Cursor q = null;
+        final long since = android.os.SystemClock.elapsedRealtime();
         try {
             q = c.getContentResolver().query(Uri.parse("content://sa.urtv.home.nowplaying/eid"), null, null, null, null);
             if (q == null) return GuestsMask.homeHere(c) ? null : "";   // it is here and cannot answer now (it is being updated, or could not start): as it last said
             boolean row = q.moveToFirst();
-            SchoolMask.keep(c, row && q.getColumnIndex("school") >= 0 && q.getInt(q.getColumnIndex("school")) == 1);   // «صباح المدرسة» comes with it: one question a minute, not two
+            SchoolMask.heard(c, row && q.getColumnIndex("school") >= 0 && q.getInt(q.getColumnIndex("school")) == 1, since);   // «صباح المدرسة» comes with it: one question a minute, not two
             return !row || q.getColumnIndex("eid") < 0 ? "" : q.getString(q.getColumnIndex("eid"));
         } catch (RuntimeException e) {
             return null;

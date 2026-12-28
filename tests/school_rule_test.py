@@ -59,6 +59,9 @@ check("no thin line round a box, on either screen", "setStroke" not in screen an
 
 # ---- R-871: never on a wrong day
 check("R-871: a clock that is known to be wrong has no page, on both", "IftarPlan.clockOff(cfg.fragment)" in tick and "IftarPlan.CLOCK_FLOOR" in tick and "< IftarPlan.CLOCK_FLOOR) return o.put(" in now and "clockOff() ? {wait: 10}" in part)
+check("settings left open past midnight speak of the new day", "day = now();" in body(page, "private void draw()") and "if (day != now()) { draw(); return; }" in page)
+check("the UI thread never waits for the screensaver app: its telling has a lock of its own", "synchronized (TELL)" in body(store, "private static void tell(") and "School.class" not in store)
+check("an answer older than a press does not undo it", "if (since > told) keep(c, on);" in mask and "SchoolMask.told(c," in code(S / "ConfigProvider.java") and "SchoolMask.heard(c," in code(S / "EidMask.java"))
 check("the breaks are read before the first page of a day, on a thread", tick.find("if (read != day) { breaks(came); return; }") < tick.find("SchoolRule.now(") and "host.io().execute" in body(home, "private void breaks(") and "read = of;" in body(home, "private void breaks("))
 check("the breaks are the countdown's own file, asked for only while this is on", 'PATH = "calendar/sa-school.json"' in store and "urtv-data/data/calendar/sa-school.json'" in tpl and "School.load(" in home and not any("School.load(" in t for f, t in java.items() if not f.name.startswith("School")))
 check("the Hijri day is the house's own (its correction, its answer about the Eid), on both", tick.count("Eid.house(a, cfg.fragment, day)") == 1 and "hijriToday()" in part)
@@ -73,7 +76,7 @@ check("a key that was meant for what was there before is not a press of it", "ke
 check("one rule: the screensaver asks the home and works out nothing", "SchoolRule.now(" in home and "SchoolRule.now(" in now and not re.search(r"\b(45|390|11000)\b", re.sub(r"`.*?`", "", part, flags=re.S)))
 check("the adhan and what is over it come first", "if (host.adhan()) { down(); return; }" in tick and "if (plays && schoolUp()) school.hush();" in body(main, "private void showDuaAfter(") and "!ADHAN_LIVE && !(IFTAR && IFTAR.up()) && SCM" in part and "MORNING && MORNING.up()" in read(ROOT / "src/eid.js"))
 check("a view of the home, never a window over an app or a film", "WindowManager" not in home + screen and "TYPE_APPLICATION" not in home + screen and "startActivity" not in screen)
-check("the guests never see it, in both copies of the rule", "Guests.on(a)" in tick and "if (GuestsMask.on(app)) return" in body(bridge, "public String school(").replace('!asked.matches("[a-z0-9=&.-]{1,120}") || ', "").replace("asked == null || ", "")
+check("the guests never see it, in both copies of the rule", "Guests.on(a)" in tick and 'if (GuestsMask.on(app)) return "{\\"wait\\":10}";' in bridge
       and all('{"school", HIDDEN,' in read(p) and '{"page:SchoolActivity", HIDDEN,' in read(p) for p in (H / "GuestsRule.java", S / "GuestsRule.java")))
 check("the light start has none", re.search(r"if \(!LightStart\.on\(\)\) \{[^}]*new SchoolHome\(", main, flags=re.S) is not None)
 

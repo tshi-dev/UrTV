@@ -48,7 +48,7 @@ final class SchoolRule {
     static int[] times(Plan p, boolean ramadan) {
         int a = ramadan && p.ramadan != NONE ? p.ramadan : p.first;
         if (p.second == NONE || p.second == p.first) return new int[] {a};
-        int b = Math.max(0, Math.min(23 * 60 + 54, a + p.second - p.first));   // the same calendar day, its «يلا نطلع» too
+        int b = Math.max(EARLIEST, Math.min(23 * 60 + 54, a + p.second - p.first));   // the same calendar day, its «يلا نطلع» too, and never in the night
         return new int[] {Math.min(a, b), Math.max(a, b)};
     }
 

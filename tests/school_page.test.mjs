@@ -158,6 +158,28 @@ await seen('another build\'s code is never run', '06:18', ON, (r, o) => r === nu
   check('put away on the home: gone here at the next minute', await o.read() === null);
   await o.ctx.close();
 }
+{   // the clock went back while the home was silent: no page with hours on it
+  const o = await open(before('06:18'), ON);
+  await o.set({ dumb: true });
+  await o.p.clock.setSystemTime(new Date(T('04:18')));
+  await o.tick(61000);
+  const r = await o.read();
+  check('a clock that was put back while the home is silent: no page', r === null, JSON.stringify(r));
+  await o.ctx.close();
+}
+{   // the second time of the house, five minutes after the first
+  const o = await open(before('06:30'), ON);
+  await o.tick(1000);
+  await o.key('ok');
+  await o.set({ shut: false });   // the home has not written it yet
+  await o.tick(60000);
+  check('gone: the same time does not come back while the home still writes', await o.read() === null);
+  await o.set({ leave: 395 });
+  await o.tick(60000);
+  const r = await o.read();
+  check('and the second time has its page at the next minute', r && r.n === '٣', JSON.stringify(r));
+  await o.ctx.close();
+}
 {   // the prayer first
   const o = await open(before('06:18'), ON);
   await o.said();

@@ -148,7 +148,7 @@ public class ConfigProvider extends ContentProvider {
             Context c = getContext();
             if (c == null || c.checkCallingPermission("sa.urtv.screensaver.READ_CONFIG") != android.content.pm.PackageManager.PERMISSION_GRANTED)
                 throw new SecurityException("the home only");
-            SchoolMask.keep(c, extras != null && extras.getInt("on") == 1);
+            SchoolMask.told(c, extras != null && extras.getInt("on") == 1);
             return new Bundle();
         }
         if ("counts_on".equals(method)) {   // 4.4 «إحصائية الاستخدام»: where the QR code of Zadhm's page in the home leads (docs/COUNTS.md)

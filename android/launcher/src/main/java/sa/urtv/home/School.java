@@ -19,6 +19,7 @@ final class School {
     static final String PREFS = "school";
     private static final String NAME = "sa-school.json", PATH = "calendar/sa-school.json";
     private static final long OLD_MS = 7 * 24 * 3600_000L, TRY_MS = 6 * 3600_000L;
+    private static final Object TELL = new Object();
     private static final ContentFile.Kept FILE = new ContentFile.Kept(NAME);
     private static Object readOf;
     private static long[][] read;
@@ -111,7 +112,7 @@ final class School {
     private static void tell(Context c) {
         final Context app = c.getApplicationContext();
         new Thread(() -> {
-            synchronized (School.class) {
+            synchronized (TELL) {   // a lock of its own: the page reads the breaks under the class's, on the UI thread, and this waits for another app
                 Bundle b = new Bundle();
                 b.putInt("on", on(app) ? 1 : 0);
                 try { app.getContentResolver().call(Uri.parse("content://sa.urtv.screensaver.config"), "school_mask", null, b); } catch (RuntimeException ignored) { }   // not installed, or older: it asks by itself

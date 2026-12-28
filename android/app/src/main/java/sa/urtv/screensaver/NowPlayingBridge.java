@@ -52,7 +52,8 @@ final class NowPlayingBridge {
     /** 4.5 «صباح المدرسة»: what the home says of this minute (its SchoolNow), "" when it does not answer; {@code asked} is "day=..&min=..", numbers only. Asked by the page once a minute in its minutes */
     @JavascriptInterface
     public String school(String asked) {
-        if (asked == null || !asked.matches("[a-z0-9=&.-]{1,120}") || GuestsMask.on(app)) return "";
+        if (GuestsMask.on(app)) return "{\"wait\":10}";   // an answer, not silence: over silence the page counts on
+        if (asked == null || !asked.matches("[a-z0-9=&.-]{1,120}")) return "";
         String s = SCHOOL.ask(() -> {
             try (Cursor q = app.getContentResolver().query(Uri.parse("content://sa.urtv.home.nowplaying/school?" + asked), null, null, null, null)) {
                 return q != null && q.getColumnIndex("now") == 0 && q.moveToFirst() ? q.getString(0) : "";   // an older home answers with another row

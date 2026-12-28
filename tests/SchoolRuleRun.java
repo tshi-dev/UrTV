@@ -53,6 +53,8 @@ public final class SchoolRuleRun {
         say("a time that cannot be is the usual one", SchoolRule.time(-7) == m(6, 30) && SchoolRule.time(2000) == m(6, 30) && SchoolRule.time(m(5, 0)) == m(5, 0) && SchoolRule.time(m(13, 0)) == m(13, 0));
 
         // put away
+        p = plan(); p.first = m(13, 0); p.second = m(5, 0); p.ramadan = m(7, 0);
+        say("no time of Ramadan is in the night, however far the two are apart", SchoolRule.times(p, true)[0] == m(5, 0) && SchoolRule.times(p, true)[1] == m(7, 0));
         p = plan();
         p.second = m(7, 15);
         p.shutDay = day; p.shutTo = m(6, 30);
