@@ -61,6 +61,7 @@ public final class SetupHook {
                 noJournal(app, store);   // 4.4 (R7): a TV switched the old way from the PC
                 return;
             }
+            tellVoice(app, store);
             // with Google's home the Home key and the TV's start go to it as soon as that is on, whatever the role says: it stays as 4.3.8 left it until the add-on that
             // brings Home back to ours is running (the next starts look again). R-1036: Android TV's home (tvlauncher) too, not Google TV's alone
             if (googleHome(app) && !extrasBound(app)) return;
@@ -86,6 +87,16 @@ public final class SetupHook {
         for (String p : new String[] {SetupEngine.LAUNCHERX, SetupEngine.TVLAUNCHER})
             try { c.getPackageManager().getPackageInfo(p, 0); return true; } catch (android.content.pm.PackageManager.NameNotFoundException ignored) { }
         return false;
+    }
+
+    /** Google TV's home stays off for want of the add-on: Google's voice opens nothing meanwhile (StockMigration.VOICE_OFF), said once */
+    private static void tellVoice(final Context app, FileStore store) {
+        boolean off;
+        try { off = !app.getPackageManager().getApplicationInfo(SetupEngine.LAUNCHERX, 0).enabled; }
+        catch (android.content.pm.PackageManager.NameNotFoundException e) { return; }
+        if (!StockMigration.voiceDue(off, extrasBound(app), store.get(SetupEngine.FACTORY), store.get(StockMigration.VOICE_MARK))) return;
+        try { store.put(StockMigration.VOICE_MARK, "told\n"); } catch (java.io.IOException e) { return; }
+        new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() { @Override public void run() { Toast.makeText(app, S.tv(StockMigration.VOICE_OFF), Toast.LENGTH_LONG).show(); } });
     }
 
     /** «إضافات تلفزيونك» is running now: Android's list of running accessibility services has it (read only) */
@@ -119,6 +130,7 @@ public final class SetupHook {
             new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() { @Override public void run() { Toast.makeText(app, words, Toast.LENGTH_LONG).show(); } });
             return;
         }
+        tellVoice(app, store);
         if (googleHome(app) && !extrasBound(app)) return;   // the same rule as in migrate
         new Thread(new Runnable() {
             @Override public void run() {
