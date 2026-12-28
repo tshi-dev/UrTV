@@ -12,7 +12,7 @@ def lips(P,m,soft=.006):
     return sig((top-P[:,1])/soft)*sig((P[:,1]-bot)/soft)*sig((w-ax)/soft)*(P[:,2]>m.mc[2]-.12)
 def browline(P,m,q):
     """0..1 along the brow, its middle height and half width"""
-    ax=np.abs(P[:,0]); x0,x1=q.get("in",.085),q.get("out",.74); t=(ax-x0)/(x1-x0); u=np.clip(t,0,1); c=m.c[1]+m.r*q.get("up",1.12)-q.get("inner",.04)*(1-u)**2+q.get("arch",.035)*np.sin(u*math.pi*.78)-q.get("tail",.09)*np.clip(u-.6,0,1)*2; h=q.get("thick",.062)*(1-.52*u**2.2); return t,c,h
+    ax=np.abs(P[:,0]); x0,x1=q.get("in",.085),q.get("out",.74); t=(ax-x0)/(x1-x0); u=np.clip(t,0,1); c=m.c[1]+m.r*q.get("up",1.12)-q.get("inner",.015)*(1-u)**2+q.get("arch",.035)*np.sin(u*math.pi*.78)-q.get("tail",.09)*np.clip(u-.6,0,1)*2; h=q.get("thick",.062)*(1-.52*u**2.2); return t,c,h
 def browmask(P,m,q):
     t,c,h=browline(P,m,q); return sm(-.06,.36,t)*(1-sm(.9,1.04,t))*np.clip(1.25-((P[:,1]-c)/h)**2,0,1)*(P[:,2]>m.c[2]-.1)
 def beardmask(P,N,m,q):
@@ -64,7 +64,7 @@ def lash(X,Q,e,p,rng):
             d=mathutils.Vector((math.sin(az)*math.cos(el),-math.cos(az)*math.cos(el),math.sin(el))); h=T.ray_cast(o,d,r*1.6)
             if h[0] is not None and h[3]>r*.95: A.append(az);E.append(el);DD.append(h[3]);break
     if len(A)<9: return print("lashes: no edge found")
-    k=np.polyfit(A,E,5); kd=np.polyfit(A,DD,4); q=p.get("lash",dict(n=70,len=.035,r=.0022)); n=q["n"]; a=np.sort(rng.uniform(min(A),max(A),n)); el=np.polyval(k,a); dr=lambda a,e_:np.stack([np.sin(a)*np.cos(e_),-np.cos(a)*np.cos(e_),np.sin(e_)],1); P=c+dr(a,el-.01)*(np.polyval(kd,a)+.012)[:,None]; L=q["len"]*(.6+.6*np.clip(a+.35,0,1))[:,None]; S=[]
+    k=np.polyfit(A,E,5); kd=np.polyfit(A,DD,4); q=p.get("lash",dict(n=90,len=.018,r=.0020)); n=q["n"]; a=np.sort(rng.uniform(min(A),max(A),n)); el=np.polyval(k,a); dr=lambda a,e_:np.stack([np.sin(a)*np.cos(e_),-np.cos(a)*np.cos(e_),np.sin(e_)],1); P=c+dr(a,el-.01)*(np.polyval(kd,a)+.012)[:,None]; L=q["len"]*(.6+.6*np.clip(a+.35,0,1))[:,None]; S=[]
     for t in np.linspace(0,1,5): S.append(P+L*(dr(a+.28*(a+.1),el*0+.05)*t+np.array([0,0,1.])*(1.0*t*t-.05*t)))
     S=np.stack(S,1); M=S.copy(); M[:,:,0]*=-1; strands("lashes",np.concatenate([S,M]),hairmat("lash","#120C09"),q["r"],.0006)
 def face(p,x="calm",sub=2):

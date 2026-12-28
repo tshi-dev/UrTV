@@ -44,10 +44,10 @@ def shape(p):
                 if abs(g)>1e-3: add(V,n,float(np.clip((goal[key]-m)/g,-.5,.5))); V=sym(V)
     e=(V[EYE].min(0)+V[EYE].max(0))/2; k=p.get("grow",1.); V=(V-e*[0,1,1])*k+e*[0,1,1]; V[:,1]+=EY0-e[1]; V[:,2]+=EZ0-e[2]; return V # everybody's eyes at one height
 EXPR=dict(calm={"expr/mouth-corner-puller":.10},
- smile={"expr/mouth-corner-puller":.9,"expr/mouth-parling":.62,"expr/mouth-open":.05,"expr/eye-@-slit":.22,"expr/eyebrows-@-up":.12},
- laugh={"expr/mouth-corner-puller":.95,"expr/mouth-open":.31,"expr/mouth-parling":.42,"expr/eye-@-slit":.3,"expr/eyebrows-@-up":.3},
- win={"expr/mouth-corner-puller":.75,"expr/mouth-open":.25,"expr/mouth-parling":.3,"expr/eyebrows-@-up":.75,"expr/eye-@-opened-up":.5},
- lose={"expr/mouth-depression":.55,"expr/eyebrows-@-inner-up":.85,"expr/eye-@-closure":.22,"expr/mouth-compression":.2})
+ smile={"expr/mouth-corner-puller":.9,"expr/mouth-parling":.62,"expr/mouth-open":.05,"expr/eye-@-slit":.18,"expr/eyebrows-@-up":.10,"expr/eyebrows-@-inner-up":.25},
+ laugh={"expr/mouth-corner-puller":.95,"expr/mouth-open":.31,"expr/mouth-parling":.42,"expr/eye-@-slit":.3,"expr/eyebrows-@-up":.2,"expr/eyebrows-@-inner-up":.35},
+ win={"expr/mouth-corner-puller":.75,"expr/mouth-open":.25,"expr/mouth-parling":.3,"expr/eyebrows-@-up":.45,"expr/eyebrows-@-inner-up":.55,"expr/eye-@-opened-up":.5},
+ lose={"expr/mouth-depression":.55,"expr/eyebrows-@-inner-up":1.25,"expr/eye-@-closure":.22,"expr/mouth-compression":.2})
 C0=(V0[EYE].min(0)+V0[EYE].max(0))/2; _d=np.linalg.norm(V0[BODY]-C0,axis=1); LID=BODY[(_d>.149)&(_d<.163)&(V0[BODY][:,2]>C0[2]+.05)]; LIDS=np.concatenate([LID,MIR[LID]])
 def ballfit(V):
     """the round eye that the lids lie on: centre and radius by least squares"""
