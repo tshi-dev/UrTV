@@ -49,6 +49,9 @@ def thobe(P,Q,N,m,p):
         if y_>ys[-1]: ball("button",np.array([0,y_,np.interp(y_,ys[::-1],zf[::-1])+.030]),.036,bm,20)
     return V,F
 def torso_solid(V,F): return B(V),F
+def under(p,m):
+    """takes away the skin that the robe covers, so it can never show through"""
+    import bmesh; o=bpy.data.objects["head"]; t=bmesh.new(); t.from_mesh(o.data); y=m.gn[1]-p.get("collar_drop",.60)-.25; bmesh.ops.delete(t,geom=[v for v in t.verts if v.co.z+.32*(-v.co.y-.4)<y],context="VERTS"); t.to_mesh(o.data); t.free()
 def rounded(a,b,r):
     """distance to two borders that meet in a round corner"""
     k=r-np.hypot(np.maximum(r-a,0),np.maximum(r-b,0)); return np.where((a<r)&(b<r),k,np.minimum(a,b))

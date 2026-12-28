@@ -46,9 +46,9 @@ def teeth(V,m,V1,mt,low=True,p_show=.095):
     for up in ((1,0) if low else (1,)):
         d=np.zeros(3) if up else (V1[2392]-V[2392])*[0,1,1]; a=np.linspace(-1.25,1.25,97); w=m.mc[0]*(.98 if up else .9); z0=min(m.st[2],m.mc[2]+.2)-.035-(0 if up else .03); dep=.34; x=w*np.sin(a); zz=z0-dep*(1-np.cos(a)); scal=.012*np.abs(np.sin(a*5.2+ (0 if up else .3)))**.5
         y0=(V1[474][1]-p_show) if up else m.st[1]-.055; y1=y0+(.17 if up else -.14); R=[]; J=np.linspace(0,1,7)
-        for j in J: b=.022*math.sin(j*math.pi*.9+.15); R.append(np.stack([x*(1+b*.2),np.full_like(x,y0+(y1-y0)*j)+(0 if j>.2 else (scal if not up else -scal)*(-1))*0,zz+b-(1-scal/.012)*.010],1)+d)
+        for j in J: b=.022*math.sin(j*math.pi*.9+.15); R.append(np.stack([x*(1+b*.2),np.full_like(x,y0+(y1-y0)*j)+((.075 if up else .05)*(x/w)**2+(scal-.012)*(-1 if up else 1)*.5*(j<.2)),zz+b-(1-scal/.012)*.010],1)+d)
         P=np.concatenate(R); n=len(a); O.append(mesh("teeth",B(P),[(i*n+j,i*n+j+1,(i+1)*n+j+1,(i+1)*n+j) for i in range(6) for j in range(n-1)],mt))
-    return O
+    d=(V1[2392]-V[2392])[1]; t=ball('tongue',np.array([0,m.st[1]-.20+d*.75,m.st[2]-.30]),.15,mat('tongue','#A5524A',.4,sss=.2,scale=.05)); t.scale=(1.35,1.3,.75); return O
 def skin(P,N,m,p):
     b,r,l=[lin(h) for h in SKIN[p.get("skin","tan")]]; C=np.tile(b,(len(P),1)); mix=lambda C,c,w:C+(np.array(c)-C)*w[:,None]; ax=np.abs(P[:,0]); G=lambda x,y,sx,sy:np.exp(-((ax-x)/sx)**2-((P[:,1]-y)/sy)**2)*(P[:,2]>.6)
     C=mix(C,r,.34*G(.46,m.sn[1]+.12,.22,.20)); C=mix(C,r,.42*G(0,m.tip[1],.15,.13)); C=mix(C,r,.35*np.clip((ax-.78)/.1,0,1)*(P[:,1]>m.sn[1]-.2)); C=mix(C,b*.66,p.get('lidshade',.26)*np.exp(-(np.abs(np.linalg.norm((P-m.c*np.stack([np.sign(P[:,0]),P[:,0]*0+1,P[:,0]*0+1],1))[:,:2]*[1,1.2],axis=1)-m.r*1.02)/.07)**2)*(P[:,2]>m.c[2]))
@@ -58,13 +58,13 @@ def inside(P,m): return (P[:,2]<m.mc[2]+.05)*(np.abs(P[:,0])<m.mc[0]*1.35)*1.
 def lash(X,Q,e,p,rng):
     """short lashes along the edge of the upper lid, found by looking out from the middle of the eye"""
     from mathutils.bvhtree import BVHTree
-    c=B(e["c"][None])[0]; near=(np.abs(X[:,0]-c[0])<.5)&(np.abs(X[:,2]-c[2])<.5)&(X[:,1]<c[1]+.05); q=Q[near[Q].all(1)]; T=BVHTree.FromPolygons(X.tolist(),q.tolist()); o=mathutils.Vector(c); r=e["r"]; A=[];E=[]
+    c=B(e["c"][None])[0]; near=(np.abs(X[:,0]-c[0])<.5)&(np.abs(X[:,2]-c[2])<.5)&(X[:,1]<c[1]+.05); q=Q[near[Q].all(1)]; T=BVHTree.FromPolygons(X.tolist(),q.tolist()); o=mathutils.Vector(c); r=e["r"]; A=[];E=[];DD=[]
     for az in np.radians(np.linspace(-58,62,60)):
         for el in np.radians(np.arange(-6,70,1.5)):
             d=mathutils.Vector((math.sin(az)*math.cos(el),-math.cos(az)*math.cos(el),math.sin(el))); h=T.ray_cast(o,d,r*1.6)
-            if h[0] is not None and h[3]>r*.95: A.append(az);E.append(el);break
+            if h[0] is not None and h[3]>r*.95: A.append(az);E.append(el);DD.append(h[3]);break
     if len(A)<9: return print("lashes: no edge found")
-    k=np.polyfit(A,E,5); q=p.get("lash",dict(n=70,len=.035,r=.0022)); n=q["n"]; a=np.sort(rng.uniform(min(A),max(A),n)); el=np.polyval(k,a); dr=lambda a,e_:np.stack([np.sin(a)*np.cos(e_),-np.cos(a)*np.cos(e_),np.sin(e_)],1); P=c+dr(a,el-.02)*r*1.03; L=q["len"]*(.6+.6*np.clip(a+.35,0,1))[:,None]; S=[]
+    k=np.polyfit(A,E,5); kd=np.polyfit(A,DD,4); q=p.get("lash",dict(n=70,len=.035,r=.0022)); n=q["n"]; a=np.sort(rng.uniform(min(A),max(A),n)); el=np.polyval(k,a); dr=lambda a,e_:np.stack([np.sin(a)*np.cos(e_),-np.cos(a)*np.cos(e_),np.sin(e_)],1); P=c+dr(a,el-.01)*(np.polyval(kd,a)+.012)[:,None]; L=q["len"]*(.6+.6*np.clip(a+.35,0,1))[:,None]; S=[]
     for t in np.linspace(0,1,5): S.append(P+L*(dr(a+.28*(a+.1),el*0+.05)*t+np.array([0,0,1.])*(1.0*t*t-.05*t)))
     S=np.stack(S,1); M=S.copy(); M[:,:,0]*=-1; strands("lashes",np.concatenate([S,M]),hairmat("lash","#120C09"),q["r"],.0006)
 def face(p,x="calm",sub=2):
@@ -74,7 +74,7 @@ def face(p,x="calm",sub=2):
     em=eyemat(p); gx,gy=p.get("look",(0,0))
     for s in(1,-1):
         o=ball("eye",e["c"]*[s,1,1],e["r"],em); o.rotation_euler=(gy,0,gx)
-    if x!="calm" or 1: teeth(O["calm"],m,O[x],mat("teeth","#EFE8DC",.22,sss=.1,scale=.03))
+    if x!="calm" or 1: teeth(O["calm"],m,O[x],mat("teeth","#E6DCCD",.3,sss=.1,scale=.03))
     lash(X,Q,e,p,rng)
     hm=hairmat("hair",p["hair"]); q=p.get("brow",{}); w=browmask(Pc,m,q); I,W=field(C,Q,Nc,w,q.get("n",2600),rng); R=at(Pc,Q,I,W); t,c,h=browline(R,m,q); s=np.sign(R[:,:1]); u=np.clip(1-t*2.6,0,1)[:,None]; v=((R[:,1]-c)/h)[:,None]; D=np.concatenate([s*(1-.5*u),.55*u+.10-.30*v-.35*np.clip(t[:,None]-.55,0,1),0*s-.15],1); r=at(X,Q,I,W); n=at(Nx,Q,I,W); n/=np.linalg.norm(n,axis=1)[:,None]; strands("brows",grow(r,n,B(D),q.get("len",.085),rng,lift=.18,jit=.07),hm,.0036,.0008)
     if p.get("beard"):
@@ -86,7 +86,7 @@ VIEWS=dict(front=(0,1),tq=(38,3),side=(90,2),back=(180,4),below=(0,-32),tq2=(-38
 def dressed(p,x="calm",f=None):
     """everything on: head, cap, thobe, head cloth, agal"""
     import cloth as cl,dress as dr
-    f=f or face(p,x); C=subdiv(B(f["O"]["calm"]),hd.F[hd.G=="body"],2)[0]; P=H(C); Q=f["Q"]; N=H(normals(C,Q)); m=f["m"]; tv,tf=dr.thobe(P,Q,N,m,p)
+    f=f or face(p,x); C=subdiv(B(f["O"]["calm"]),hd.F[hd.G=="body"],2)[0]; P=H(C); Q=f["Q"]; N=H(normals(C,Q)); m=f["m"]; tv,tf=dr.thobe(P,Q,N,m,p); dr.under(p,m)
     if p.get('bisht') is not None: tv,tf=dr.bisht(P,Q,N,m,p,**p['bisht'])
     if not p.get("cloth"): return f
     q=dict(p["cloth"]); kind=q.pop("kind","shemagh"); colr=q.pop("col","#F3F1EC"); r=dr.Ring(P,f["e"],q); [q.pop(k,0) for k in("agal_y","agal_tilt")]; cv,cf=dr.taqiyah(P,Q,N,r); mesh("cap",B(cv),cf,mat("cap",q.pop("cap",colr) if kind=="plain" else "#F5F3EE",.8,sss=.05,scale=.05)).modifiers.new("t","SOLIDIFY").thickness=.02
@@ -99,5 +99,5 @@ def run(who,exprs=("calm",),views=("front",),res=560,samples=48,over={},dress=Tr
     from cast import WHO
     for x in exprs:
         clear(); scene(res,1.12,samples); p={**WHO[who],**over}; dressed(p,x) if dress else face(p,x)
-        for v in views: cam(*VIEWS[v],span=span); shot(f"{who}_{x}_{v}")
+        for v in views: cam(*VIEWS[v],span=span,**({"at":(0,-.4,8.35)} if v=="below" else {})); shot(f"{who}_{x}_{v}")
         if blend: bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT,f"{who}_{x}.blend"),compress=True)
