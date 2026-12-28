@@ -98,7 +98,13 @@ abstract class RowScreen extends Activity {
     }
 
     /** a new page on top (Back closes it) */
-    void open(Page p) { left.add(Math.max(0, list == null ? 0 : list.getSelectedItemPosition())); pages.add(p); show(0); }
+    void open(Page p) { left.add(Math.max(0, list == null ? 0 : list.getSelectedItemPosition())); pages.add(p); show(0); int at = chosen(); if (at > 0) show(at); }
+
+    /** a page of choices opens on the one that is set now, so «a little more» is one press and not a walk from the top; 0 = nothing is set here */
+    private int chosen() {
+        for (int i = 0; i < rows.size(); i++) if (rows.get(i).detail != null && rows.get(i).detail.startsWith(sa.urtv.home.S.t("الحالي"))) return i;
+        return 0;
+    }
 
     /** the row each page was left on: Back lands there, not on the first row again */
     private final List<Integer> left = new ArrayList<>();
