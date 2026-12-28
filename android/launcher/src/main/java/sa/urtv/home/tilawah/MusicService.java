@@ -644,7 +644,8 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         source = Prefs.SOURCE_ADHAN;
         adhanVoice = voice;
         adhanFromCache = false;
-        adhanName = name != null ? name : Adhan.name(voice);
+        adhanStreamed = adhanStood = false;
+        adhanName = name != null ? name : Adhan.name(this, voice);
         adhanLive = previewSeconds == 0;
         adhanPrayer = previewSeconds == 0 ? prayer : -1;
         duaNow = duaUrl != null ? (name != null ? name : "") : null;
@@ -721,7 +722,41 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         return v > 0 && Adhan.isCached(this, v) ? v : -1;
     }
 
+    /** this adhan was asked for from the network after its kept copy failed; another voice stands in already (AdhanKeep.afterFail) */
+    private boolean adhanStreamed, adhanStood;
+
+    /** The recording on the TV would not play (the person's own, or a damaged copy): what AdhanKeep.afterFail says plays now. False: nothing more here, the miss is said as before. */
+    private boolean adhanAgain() {
+        boolean own = OwnAdhan.isOwn(adhanVoice);
+        if (!adhanFromCache || retries < (own ? 1 : 2)) return false;
+        int next = AdhanKeep.afterFail(own, true, adhanStreamed, adhanStood, online());
+        if (next == AdhanKeep.MUEZZIN) {
+            handler.removeCallbacks(previewStop);
+            int prayer = adhanVoice == Prefs.OWN_FAJR ? PrayerTimes.FAJR : adhanPrayer();
+            adhanVoice = AdhanKeep.insteadOfOwn(prayer, prefs.voice(), prefs.fajrVoice());
+            adhanName = Adhan.name(adhanVoice);
+            Log.w("UrTVAdhan", "adhan: the own recording would not play: voice " + adhanVoice + " instead");
+            retries = 0;
+            startAdhan(adhanVoice, adhanPreview ? 12 : 0);
+            return true;
+        }
+        if (next == AdhanKeep.STREAM) {
+            Log.w("UrTVAdhan", "adhan: the kept copy of voice " + adhanVoice + " would not play: from the network");
+            adhanStreamed = true;
+            adhanFromCache = false;
+            retries = 0;
+            startUrl(Adhan.url(adhanVoice));
+            return true;
+        }
+        int stand = next == AdhanKeep.STAND ? standIn(adhanVoice) : -1;
+        if (stand < 0) return false;
+        retries = 0;
+        playStandIn(stand);
+        return true;
+    }
+
     private void playStandIn(int stand) {
+        adhanStood = true;
         adhanFromCache = true;
         adhanName = Adhan.name(stand);
         startUrl(Adhan.cached(this, stand).getAbsolutePath());
@@ -1132,10 +1167,11 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
             }, RadioPolicy.waitMs(radioState));
             return;
         }
+        if (source == Prefs.SOURCE_ADHAN && duaNow == null && adhanAgain()) return;
         if (source == Prefs.SOURCE_ADHAN && retries >= 2) {
             // the stream failed but the background download may have finished: play the saved copy
             File cached = Adhan.cached(this, adhanVoice);
-            if (!adhanFromCache && Adhan.isCached(this, adhanVoice)) {
+            if (!adhanFromCache && !adhanStreamed && Adhan.isCached(this, adhanVoice)) {   // (a copy that failed already is not tried again)
                 adhanFromCache = true;
                 retries = 0;
                 startUrl(cached.getAbsolutePath());

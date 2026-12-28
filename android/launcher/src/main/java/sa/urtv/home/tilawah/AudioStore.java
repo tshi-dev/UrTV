@@ -94,6 +94,20 @@ final class AudioStore {
         return null;
     }
 
+    /** the name of a file by its number, from the list alone (no file looked at); "" when it is not there */
+    static String nameOf(Context c, int id) { JSONObject o = record(c, id); return o == null ? "" : o.optString("name", ""); }
+
+    /** its file by its number; one that is not in the list is a name that does not exist */
+    static File fileOf(Context c, int id) { JSONObject o = record(c, id); return new File(new File(c.getFilesDir(), "audio"), "a" + id + "." + (o == null ? "none" : o.optString("ext", "mp3"))); }
+
+    private static JSONObject record(Context c, int id) {
+        try {
+            JSONArray a = new JSONArray(sp(c).getString("items", "[]"));
+            for (int i = 0; i < a.length(); i++) if (a.getJSONObject(i).getInt("id") == id) return a.getJSONObject(i);
+        } catch (Exception ignored) { }
+        return null;
+    }
+
     static long used(Context c) {
         long n = 0;
         for (Item it : list(c)) n += it.bytes;
@@ -179,6 +193,7 @@ final class AudioStore {
         DuaStore.soundGone(c, id);   // 4.4: the duas that played it are turned off (they stay; the person picks another sound)
         DuaScheduler.schedule(c);
         Prefs prefs = new Prefs(c);
+        prefs.fileGone(id);   // a prayer that had it: the general adhan again
         if (("a" + id).equals(prefs.iqamaSound())) {   // 4.4: the iqama had it: no sound now (its notice stays as chosen)
             prefs.setIqamaSound("");
             AdhanScheduler.schedule(c);

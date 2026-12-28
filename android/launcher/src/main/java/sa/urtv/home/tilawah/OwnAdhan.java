@@ -24,9 +24,9 @@ final class OwnAdhan {
     static File fajrFile(Context c) { return new File(c.getFilesDir(), "adhan-own-fajr.m4a"); }
     static boolean fajrExists(Context c) { return fajrFile(c).length() > 0; }
     /** the file a voice number plays: the first recording (Prefs.OWN), the Fajr one (Prefs.OWN_FAJR) */
-    static File fileOf(Context c, int voice) { return voice == Prefs.OWN_FAJR ? fajrFile(c) : file(c); }
-    static boolean isOwn(int voice) { return voice == Prefs.OWN || voice == Prefs.OWN_FAJR; }
-    static boolean existsOf(Context c, int voice) { return voice == Prefs.OWN_FAJR ? fajrExists(c) : exists(c); }
+    static File fileOf(Context c, int voice) { return voice >= Prefs.FILE ? AudioStore.fileOf(c, voice - Prefs.FILE) : voice == Prefs.OWN_FAJR ? fajrFile(c) : file(c); }
+    static boolean isOwn(int voice) { return voice == Prefs.OWN || voice == Prefs.OWN_FAJR || voice >= Prefs.FILE; }
+    static boolean existsOf(Context c, int voice) { return voice >= Prefs.FILE ? fileOf(c, voice).length() > 0 : voice == Prefs.OWN_FAJR ? fajrExists(c) : exists(c); }
 
     /** where OwnAdhanProvider lets the shell write the next one before MusicReceiver keeps it */
     static File incoming(Context c) { return new File(c.getFilesDir(), "adhan-own-in.tmp"); }

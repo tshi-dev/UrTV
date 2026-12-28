@@ -76,6 +76,7 @@ final class Prefs {
     static final int OWN = 0;
     /** 4.3 C16: the person's second recording, for Fajr only (OwnAdhan.fajrFile); never a numbered voice (those are 1..21) */
     static final int OWN_FAJR = 100;
+    static final int FILE = PrayerSound.FILE;
     boolean fajrOwnSecond() { return sp.getBoolean("adhan_fajr_own_second", false); }
     void setFajrOwnSecond(boolean on) { sp.edit().putBoolean("adhan_fajr_own_second", on).apply(); }
     boolean ownChosen() { return sp.getBoolean("adhan_own", false); }
@@ -107,6 +108,15 @@ final class Prefs {
     /** 4.4 «أذان كل صلاة»: this prayer's choice (PrayerSound), "" when the general adhan plays as before */
     String prayerSound(int prayer) { String c = sp.getString("pp_" + prayer, ""); return PrayerSound.valid(c) ? c : ""; }
     void setPrayerSound(int prayer, String choice) { sp.edit().putString("pp_" + prayer, PrayerSound.valid(choice) ? choice : "").apply(); }
+
+    /** the muezzins kept on the TV: the general one, the Fajr one, and each prayer's own (AdhanKeep) */
+    int[] keptVoices(int count) {
+        String[] each = new String[PrayerTimes.PRAYERS.length];
+        for (int i = 0; i < each.length; i++) each[i] = prayerSound(PrayerTimes.PRAYERS[i]);
+        return AdhanKeep.withEach(AdhanKeep.wanted(voice(), fajrVoice(), count), each, count);
+    }
+    /** a file of «صوتياتي» was deleted: the prayers that had it go back to the general adhan */
+    void fileGone(int id) { for (int p : PrayerTimes.PRAYERS) if (PrayerSound.fileId(prayerSound(p)) == id) setPrayerSound(p, ""); }
 
     /** 4.4 beta 4: does this prayer show on the screen (the bar, «تنبيه عند الأذان»)? On unless its flag is off; a prayer of no number (an older alarm) shows. */
     boolean screenOn(int prayer) { return prayer < 0 || prayer > 5 || sp.getBoolean("ps_" + prayer, true); }
@@ -148,7 +158,9 @@ final class Prefs {
     int playFor(Context c, int prayer) {
         boolean friday = fridayDhuhr()
                 && java.util.Calendar.getInstance(sa.urtv.home.ZoneFix.zone(Place.get(c).tz), java.util.Locale.US).get(java.util.Calendar.DAY_OF_WEEK) == java.util.Calendar.FRIDAY;
-        return PrayerSound.voice(prayerSound(prayer), prayer, playVoiceFor(c, prayer == PrayerTimes.FAJR), OwnAdhan.exists(c), OwnAdhan.fajrExists(c), friday);
+        String choice = prayerSound(prayer);
+        int file = PrayerSound.fileId(choice);
+        return PrayerSound.voice(choice, prayer, playVoiceFor(c, prayer == PrayerTimes.FAJR), OwnAdhan.exists(c), OwnAdhan.fajrExists(c), file > 0 && OwnAdhan.existsOf(c, FILE + file), friday);
     }
 
     /** 4.4 touch «أذان الجمعة»: off until the person says yes (R-934): a prayer made silent stays silent. On, a Dhuhr set silent is still heard on Fridays */

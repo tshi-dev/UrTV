@@ -24,6 +24,35 @@ final class AdhanKeep {
         return new int[0];
     }
 
+    /** the same and the muezzin chosen for one prayer alone («v7», PrayerSound): before, only the general two were kept, and that prayer waited for the network */
+    static int[] withEach(int[] wanted, String[] choices, int count) {
+        int[] out = wanted;
+        for (String c : choices) {
+            if (c == null || !c.matches("v[0-9]{1,3}")) continue;
+            int v = Integer.parseInt(c.substring(1));
+            if (v < 1 || v > count || isWanted(v, out)) continue;
+            out = java.util.Arrays.copyOf(out, out.length + 1);
+            out[out.length - 1] = v;
+        }
+        return out;
+    }
+
+    /** what plays when the recording that was playing failed */
+    static final int MUEZZIN = 1, STREAM = 2, STAND = 3, MISSED = 4;
+
+    /**
+     * The adhan is never lost to a bad file. The person's own recording that cannot play gives way to the chosen muezzin; a damaged kept copy is asked for
+     * from the network once, else another saved voice plays; when that one fails too the miss is said (no loop).
+     */
+    static int afterFail(boolean own, boolean fromCache, boolean streamed, boolean stood, boolean online) {
+        if (own) return MUEZZIN;
+        if (stood) return MISSED;
+        return fromCache && !streamed && online ? STREAM : STAND;
+    }
+
+    /** the numbered muezzin for an own recording that cannot play: Fajr's at Fajr (prayer 0), the usual one at the others */
+    static int insteadOfOwn(int prayer, int voice, int fajrVoice) { return prayer == 0 ? fajrVoice : voice; }
+
     static boolean isWanted(int voice, int[] wanted) {
         for (int w : wanted) if (w == voice) return true;
         return false;

@@ -76,6 +76,7 @@ public class PrayerSoundActivity extends RowScreen {
 
     private void set(int prayer, String choice) {
         prefs.setPrayerSound(prayer, choice);
+        Adhan.prefetchChosen(this);   // its muezzin on the TV now, not at the prayer (off the screen's thread)
         back();
     }
 

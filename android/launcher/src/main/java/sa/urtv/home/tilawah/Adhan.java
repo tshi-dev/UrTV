@@ -136,7 +136,10 @@ final class Adhan {
     static String url(int voice) { return URLS[clamp(voice) - 1]; }
 
     /** The muezzin, e.g. «فاروق حضراوي». */
-    static String name(int voice) { return voice == Prefs.OWN_FAJR ? sa.urtv.home.S.tv(OwnAdhanText.NAME_FAJR) : voice == Prefs.OWN ? sa.urtv.home.S.tv(OwnAdhanText.NAME) : (sa.urtv.home.S.en() ? NAMES_EN : NAMES)[clamp(voice) - 1]; }
+    static String name(int voice) { return voice >= Prefs.FILE ? sa.urtv.home.S.t("أذان من ملفاتي") : voice == Prefs.OWN_FAJR ? sa.urtv.home.S.tv(OwnAdhanText.NAME_FAJR) : voice == Prefs.OWN ? sa.urtv.home.S.tv(OwnAdhanText.NAME) : (sa.urtv.home.S.en() ? NAMES_EN : NAMES)[clamp(voice) - 1]; }
+
+    /** the same, and a file of «صوتياتي» by the name the person gave it (a preference: nothing on disk is looked at) */
+    static String name(Context c, int voice) { String n = voice >= Prefs.FILE ? AudioStore.nameOf(c, voice - Prefs.FILE) : ""; return n.isEmpty() ? name(voice) : n; }
 
     /** Where it was recorded, e.g. «الحرم المكي». */
     static String place(int voice) { return OwnAdhan.isOwn(voice) ? sa.urtv.home.S.tv(OwnAdhanText.PLACE) : (sa.urtv.home.S.en() ? PLACES_EN : PLACES)[clamp(voice) - 1]; }
@@ -173,7 +176,7 @@ final class Adhan {
     static String keepNote(Prefs prefs, boolean own) {
         if (AdhanKeep.missedShown(prefs.adhanMissed(), System.currentTimeMillis())) return sa.urtv.home.S.sep() + sa.urtv.home.S.tv(MISSED);
         if (own || !prefs.adhanOn()) return "";
-        boolean all = AdhanKeep.allSaved(AdhanKeep.wanted(prefs.voice(), prefs.fajrVoice(), VOICES), AdhanKeep.parseSaved(prefs.adhanSaved(), VOICES));
+        boolean all = AdhanKeep.allSaved(prefs.keptVoices(VOICES), AdhanKeep.parseSaved(prefs.adhanSaved(), VOICES));
         return sa.urtv.home.S.sep() + sa.urtv.home.S.tv(all ? KEPT : NOT_KEPT);
     }
 
@@ -228,7 +231,7 @@ final class Adhan {
 
     private static void keepNow(Context c, int who) {
         Prefs prefs = new Prefs(c);
-        int[] wanted = AdhanKeep.wanted(prefs.voice(), prefs.fajrVoice(), VOICES);
+        int[] wanted = prefs.keptVoices(VOICES);
         for (int w : wanted) if (kept(c, w).length() <= MIN_BYTES && inCache(c, w).length() > MIN_BYTES) moveIn(c, w);
         tidy(c, wanted);
         boolean[] saved = saved(c);
