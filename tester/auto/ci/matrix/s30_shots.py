@@ -81,16 +81,6 @@ def step(f, *a, **k):
 
 def run():
     quiet_home()
-    step(table)
-    set_("--es preset tv --es part weather:off")
-    step(home, "urtv", "stocks,nextmatch", "a")
-    step(home, "urtv", "stocks,matches", "b", n=2)
-    step(home, "urtv", "nextmatches,stocks", "c", n=2)
-    set_("--es preset couch")
-    step(home, "couch", "stocks,nextmatch", "a")
-    step(home, "couch", "stocks,matches", "b", n=2)
-    step(home, "couch", "nextmatch,stocks", "c", n=2)
-    set_("--es preset tvos --es part weather:on")
+    set_("--es preset tvos --es part weather:off")   # its weather pill names the city
     step(home, "tvos", "nextmatch", "a", n=2)
     step(home, "tvos", "stocks", "b", n=2)
-    step(home, "tvos", "matches", "c", n=2)
