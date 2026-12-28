@@ -1,6 +1,6 @@
 # The supporter card
 
-Off: `Support.SITE` and `Support.KEY` are empty, so there is no row, no page and no request. They are filled only when the site is online, with the owner's yes.
+On since 28 Dec 2026 (the owner's yes): `Support.SITE` is urtv.tv and `Support.KEY` is its public key. Emptying both takes the row, the page and every request away.
 
 One quiet row in the settings opens `SupportActivity`: one kind question, and a QR code to pay on the phone. After it the flame of the photo lights the place, and the code stands there. While the page is on the screen the TV asks the site every 3 seconds, 15 minutes at
 most, whether the payment came. The yes is signed for this TV's random name (`Support.paid`). The TV never hears a name, a phone number or a card. A code works on 3 TVs. The price is on the phone's page only.
