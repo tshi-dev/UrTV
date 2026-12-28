@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UrTV · أرسل الملخص</title>
 <!-- Opened from the QR code optimize/share.sh shows: the summary travels in the address after #, so it never
-     reaches a server until the owner presses «أرسل»: then it goes to the author's Google Form (anonymous, no
-     account), a row in the author's sheet. -->
+     reaches a server until the owner presses «أرسل»: then it goes to our own small service, c.urtv.tv
+     (anonymous, no account). What did not go stays on this phone, and goes at the next try or the next opening of this page. -->
 <style>
   :root { --bg: #f6f4ef; --card: #fff; --ink: #1c1b19; --muted: #6b665d; --line: #e4dfd5; --accent: #0f6b4f; --on-accent: #fff; }
   @media (prefers-color-scheme: dark) {
@@ -48,9 +48,21 @@
   <div class="empty" id="none" hidden>ما وصل ملخص مع الرابط. امسح الكود اللي على شاشة الكمبيوتر مرة ثانية.</div>
 </main>
 <script>
-  // the author's Google Form: its id, and its one question's (the same in optimize/share.py)
-  var FORM_ID = "1FAIpQLSfDJFfy1NgiB-ZMXoBI29n_KTdYnGadn1-iOqXJOxaQJEr-ZQ", FORM_FIELD = "1457112794";
+  // our own service (the same address in optimize/share.py) and the longest text it takes
+  var SERVICE = "https://c.urtv.tv/s", MOST = 12000, WAITING = "urtv-report";
   var text = "";
+  // what the person sent and did not arrive waits on this phone, whole, with its number: the service keeps one of the same number
+  function waiting() { try { var w = JSON.parse(localStorage.getItem(WAITING)); return w && /^[0-9]{8}$/.test(w.id) && typeof w.t === "string" ? w : null; } catch (e) { return null; } }
+  function keep(w) { try { if (w) localStorage.setItem(WAITING, JSON.stringify(w)); else localStorage.removeItem(WAITING); } catch (e) { } }   // a private window: nothing is kept, the words stay in the box
+  function number() { var a = new Uint32Array(1); crypto.getRandomValues(a); return String(10000000 + a[0] % 90000000); }
+  // 204: it has it. 400 and 413: it never will. Anything else, or no answer: later
+  function post(w) {
+    return fetch(SERVICE, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "omit", referrerPolicy: "no-referrer", body: JSON.stringify({ v: 1, id: w.id, t: w.t }) })
+      .then(function (r) { return r.status; }, function () { return 0; })
+      .then(function (code) { var now = waiting(); if ((code === 204 || code === 400 || code === 413) && now && now.id === w.id) keep(null); return code; });
+  }
+  // the report and the words, never longer than the service takes: the end of the report's own part goes first
+  function whole(w) { var end = w ? "\n\nFrom the owner:\n" + w.slice(0, 500) + "\n" : ""; return end ? text.replace(/\n*$/, "").slice(0, MOST - end.length) + end : text.slice(0, MOST); }
   // the # holds the text packed («z.» + raw deflate in base64url: the app's SetupReport.pack, share.py's pack) or, from older apps, quoted
   function unpack(hash) {
     if (hash.indexOf("z.") !== 0) return Promise.resolve(decodeURIComponent(hash));
@@ -89,15 +101,19 @@
     var button = this, done = document.getElementById("done");
     if (!hasOwner(text) && words().length < MIN_WORDS) { done.textContent = isRequest(text) ? "اكتب طلبك أولاً" : "اكتب وش صار أولاً"; return; }
     button.disabled = true;
-    var w = words();
     done.textContent = "يرسل…";
-    var body = new URLSearchParams();
-    body.append("entry." + FORM_FIELD, w ? text.replace(/\n*$/, "") + "\n\nFrom the owner:\n" + w.slice(0, 500) + "\n" : text);
-    // Google answers without CORS headers: the reply can't be read, but a network failure still shows up
-    fetch("https://docs.google.com/forms/d/e/" + FORM_ID + "/formResponse", { method: "POST", mode: "no-cors", body: body })
-      .then(function () { done.textContent = "تم الإرسال ✓ شكراً لك"; button.hidden = true; })
-      .catch(function () { done.textContent = "ما انرسل: تأكد من الإنترنت وجرّب مرة ثانية"; button.disabled = false; });
+    var t = whole(words()), old = waiting(), w = old && old.t === t ? old : { id: number(), t: t };   // the same words again: the same number
+    keep(w);
+    post(w).then(function (code) {
+      if (code === 204) { done.textContent = "تم الإرسال ✓ شكراً لك. رقم بلاغك " + w.id; button.hidden = true; return; }
+      button.disabled = false;
+      done.textContent = code === 400 || code === 413 ? "ما قدرنا نقرأ هذا الملخص. امسح الكود من التلفزيون مرة ثانية" : "ما انرسل للحين، وكلامك محفوظ. تأكد من الإنترنت وجرّب مرة ثانية";
+    });
   });
+  // at the opening, and when the internet is back: what waits goes by itself (the person has pressed «أرسل» for it already)
+  function late() { var w = waiting(); if (w) post(w).then(function (code) { if (code === 204) { var b = document.getElementById("send"), same = whole(words()) === w.t; document.getElementById("done").textContent = "وصل بلاغك ✓ رقمه " + w.id; if (same) b.hidden = true; } }); }
+  window.addEventListener("online", late);
+  late();
 </script>
 </body>
 </html>
