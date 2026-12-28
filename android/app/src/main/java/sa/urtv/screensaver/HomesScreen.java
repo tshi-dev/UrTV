@@ -124,7 +124,7 @@ final class HomesScreen {
             button(S.t("معي رابط من صديقي"), 1, 565);
             button(S.t("دوروا على بيت يلعب الحين"), 2, 722);
             line(S.t("نلعب عبر urtv.tv بدون أسماء أو محادثة"), 880, 40, GameLook.LAMP);
-            a.hints("▲ ▼", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"), S.t("رجوع"), S.t("الإعدادات"));
+            a.hints("▲ ▼", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"), S.t("رجوع"), S.tv(QuizActivity.NAME));
             return;
         }
         shown = game.view();
@@ -149,11 +149,11 @@ final class HomesScreen {
                 else if (shown.state == HomesGame.Page.OLD) line(S.t("حدّثوا UrTV في البيتين وتلعبون مع بعض"), 360, 74, GameLook.WHITE);
                 else {
                     String title = shown.state == HomesGame.Page.LEFT ? S.t("البيت الثاني طلع، يعطيكم العافية") :
-                            shown.one == shown.two ? S.t("تعادل") : S.t("الفوز لـ %s", name(shown.one > shown.two));
+                            shown.one == shown.two ? S.t("تعادل") : S.t("%s فاز", name(shown.one > shown.two));
                     line(title, 300, 82, GameLook.WHITE);
-                    line(score(), 510, 64, GameLook.LAMP);
+                    score(500, 126, 72);
                 }
-                selected = 0; button(S.t("رجوع للغرفة"), 0, 756); return;
+                selected = 0; button(S.t("رجوع"), 0, 756); return;
         }
         a.hints(S.t("رجوع"), S.t("إلغاء"));
     }
@@ -169,11 +169,20 @@ final class HomesScreen {
         a.root.addView(a.centered(wait, a.fitLine(wait, 46, 820), GameLook.LAMP, true), a.at(846, 104, 920, 680));
     }
 
+    /** ours is «your home» on our screen; a stranger's has a name of ours, never its own */
     private String name(boolean one) {
-        if (mode == HomesGame.Mode.FIND) return one ? S.t("بيت السحاب") : S.t("بيت الرمل");
-        return S.t("بيت %s", a.num(one ? 1 : 2)); }
-    private String score() {
-        return name(true) + "   " + a.num(shown.one) + "     •     " + name(false) + "   " + a.num(shown.two);
+        if (one == shown.host) return S.t("بيتكم");
+        if (mode != HomesGame.Mode.FIND) return S.t("البيت الثاني");
+        return one ? S.t("بيت السحاب") : S.t("بيت الرمل");
+    }
+    /** our points first, then theirs: a name and its number in a box, so two numbers never stand side by side */
+    private void score(int y, int h, int size) {
+        for (int i = 0; i < 2; i++) {
+            boolean ours = i == 0;
+            String n = name(ours == shown.host), points = a.num((ours == shown.host) ? shown.one : shown.two);
+            a.root.addView(a.centered(n, a.fitLine(n, size, 540), GameLook.WHITE, true), a.at(560, h, 140 + i * 864, y));
+            a.root.addView(a.tag(points, size, ours ? GameLook.GOLD : 0x9917140F, ours ? GameLook.WORD : GameLook.WHITE, h), a.at(150, h, 730 + i * 864, y));
+        }
     }
     private void updateClock() {
         if (clock == null) return;
@@ -185,22 +194,20 @@ final class HomesScreen {
         boolean reveal = shown.state == HomesGame.Page.REVEAL;
         String headline = S.t("السؤال %s من %s", a.num(shown.card + 1), a.num(HomeRound.COUNT));
         if (reveal) headline = shown.winner == HomeRound.NONE ? S.t("ما أحد جاوب صح") :
-                shown.winner == HomeRound.TIE ? S.t("نقطة لكل بيت") : S.t("الأسرع %s", name(shown.winner == HomeRound.FIRST));
-        a.root.addView(a.text(headline, a.fitLine(headline, 54, 960), GameLook.LAMP, true), a.at(970, 92, 96, 92));
+                shown.winner == HomeRound.TIE ? S.t("نقطة لكل بيت") : S.t("%s الأسرع", name(shown.winner == HomeRound.FIRST));
+        a.root.addView(a.text(headline, a.fitLine(headline, 54, 1380), GameLook.LAMP, true), a.at(1400, 92, 96, 92));
         if (!reveal) {
             clock = a.tag("", 64, GameLook.GOLD, GameLook.WORD, 92);
             a.root.addView(clock, a.at(160, 92, 1664, 82)); seconds = -1; updateClock();
         }
-        String who = S.t("أنتم %s", name(shown.host));
-        a.root.addView(a.centered(who, a.fitLine(who, 44, 490), GameLook.WHITE, true), a.at(500, 90, 1110, 92));
-        QuizRoom.Q q = a.digits(shown.question);
+        QuizRoom.Q q = a.ownDigits(shown.question);
         a.root.addView(a.card(q.text(a.en), 92, GameLook.CARD, 1728, 262, 3), a.at(1728, 262, 96, 196));
         for (int i = 0; i < 4; i++) {
             int state = reveal ? i == q.correct ? GameActivity.STAMP_RIGHT : GameActivity.STAMP_WRONG :
                     shown.picked == i ? GameActivity.MARKED : shown.picked < 0 && cursor == i ? GameActivity.STAMP_FOCUS : GameActivity.STAMP;
             a.root.addView(a.choice(a.letter(i), q.opt(i, a.en), state, 864, 172), a.at(864, 172, 96 + i % 2 * 864, 486 + i / 2 * 172));
         }
-        line(score(), 852, 46, GameLook.WHITE);
-        a.hints(S.t("اختيار"), S.t("تأكيد"), S.t("رجوع"), S.t("خروج"));
+        score(846, 78, 46);
+        if (reveal) a.hints(S.t("رجوع"), S.t("خروج")); else a.hints(S.t("اختيار"), S.t("تأكيد"), S.t("رجوع"), S.t("خروج"));
     }
 }

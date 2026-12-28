@@ -317,8 +317,10 @@ public class QuizActivity extends GameActivity {
         QuizBank.playing = true;   // a round is on: the background bank download waits
         shownPhase = null;   // onTick draws the first question
     }
+    /** the same for the page with another home */
+    QuizRoom.Q ownDigits(QuizRoom.Q q) { return digits(q); }
     /** the bank's Arabic text stores Arabic-Indic digits: with Latin digits set, the question and the four answers (on the TV and on the phones) use 0-9; a sum inside the Arabic sentence is isolated left to right */
-    QuizRoom.Q digits(QuizRoom.Q q) {
+    private QuizRoom.Q digits(QuizRoom.Q q) {
         String[] tx = {fixAr(q.texts[0]), q.texts[1]};   // the English text is left as it is
         String[][] ob = new String[2][4];
         for (int p = 0; p < 4; p++) { ob[0][p] = fixAr(q.optsBy[0][p]); ob[1][p] = q.optsBy[1][p]; }
