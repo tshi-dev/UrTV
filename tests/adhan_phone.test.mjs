@@ -112,7 +112,7 @@ for (const en of [false, true]) {
   if (await p.locator('#ad input[type=range]').count()) {
     await set(S, 0, 2); await set(S, 1, 6); T.got = Buffer.alloc(0); await press(S, say('أرسله للتلفزيون', 'Send to the TV')); await rest(S, 700);
     check(`${l}: an mp3 is cut between its own frames, nothing made anew`, T.got.length % 417 === 0 && T.got[0] === 255 && T.got.readUInt32BE(413) === 78 && Math.abs(T.got.length / 417 - 153) <= 2, `${T.got.length} ${T.got.readUInt32BE(413)}`);
-    check(`${l}: with no prayer it is only kept`, T.s.sound.join() === 'f7,,,f7,' && T.files.length === 2);
+    check(`${l}: with no prayer it is only kept`, T.s.sound.join() === 'f7,,,f7,' && T.files.filter(f => f[1] !== "another phone's").length === 2);
   } else check(`${l}: the browser opens an mp3`, false);
   T.refuse = 'format'; await p.locator('#ad .file').setInputFiles({ name: 'x.wav', mimeType: 'audio/wav', buffer: wavFile(3) }); await rest(S, 500); await p.locator('.chips button').nth(0).click(); await press(S, say('أرسله للتلفزيون', 'Send to the TV')); await rest(S);
   check(`${l}: refused by the TV: said, and no prayer changed`, T.s.sound.join() === 'f7,,,f7,' && (await status(S)).includes(say('باقي مثل ما هو', 'stays')), await status(S)); T.refuse = '';

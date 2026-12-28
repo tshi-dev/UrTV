@@ -2533,7 +2533,7 @@ function remDraw(){
   if(!card) return;
   if(!r){ if(REM_NOW){ REM_NOW = null; card.hidden = true; remNative('reminderShown', false); if(MORNING) MORNING.back(); } return; }
   duaHide();   // one card at a time: the task's
-  if(EID) EID.hide();
+  if(EID) EID.hush();
   if(!REM_NOW || REM_NOW.id !== r.id){
     REM_NOW = r; remFocus(0);
     setText(document.getElementById('rm-t'), r.text);
