@@ -87,7 +87,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
     protected String variant() { return "0"; }
     protected final Set<String> recent() { return new HashSet<>(GamePrefs.recent(this, id())); }
     /** the answer of a question the phones wrote, under the question */
-    protected void written() { TextView f = card(answer(), 150, GameLook.GOLD, 1300, 216, 1); root.addView(f, at(1300, 216, 310, 442)); scene.pop(f); }
+    protected void written() { TextView f = card(answer(), 130, GameLook.GOLD, 1300, 176, 1); root.addView(f, at(1300, 176, 310, 438)); scene.pop(f); }
     /** what player `p` wrote, over their head once the answer is shown; null: nothing */
     protected String wrote(int p) { return null; }
     /** the line over the answer: `f` was first (-1: nobody) */
