@@ -50,7 +50,7 @@ public final class PhoneRoomTest {
                 }
                 case "keys": r.card(seat, GamePhoneRoom.KEYS, "", "المحاولة ٢ من ٦", "", null, java.util.stream.IntStream.range(0, 33).toArray(), -1, txt); break;
                 case "more": r.more(seat, txt); break;
-                case "ground": r.ground(0xFF0C3E2E, 0xFF1B6B50); break;
+                case "ground": if (seat == 1) r.ground(0xFF5A3A24, 0xFF3E2616); else r.ground(0xFF0C3E2E, 0xFF1B6B50); break;
                 case "simple": r.simple(seat == 1); break;
                 case "person": System.out.println("PERSON " + GamePeople.IDS[r.person(seat)] + " " + r.color(seat)); break;
                 case "state": System.out.println("STATE " + r.stateFor(r.tokenOf(seat), false)); break;

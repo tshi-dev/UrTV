@@ -82,17 +82,20 @@ public class LinkActivity extends PartyActivity {
         if (remoteOn(chips)) { closePhones(); sides(); begin(); return; }
         if (allHere() && phones.room.count() >= least()) { withPhones(); return; }   // «العب من جديد»
         closePhones(); if (!openPhones()) { go(Screen.SETUP); return; }
+        wood();
         phoneLobby = true; go(Screen.LOBBY);
     }
     private void startWithPhones() {
         if (takeSeats(least(), LinkGame.MAX_PLAYERS, S.t("اللعبة تاخذ لين عشرة لاعبين")) != null) withPhones();
     }
     private void withPhones() { seats(); begin(); }
+    /** the phones lie on the same table */
+    private void wood() { phones.room.ground(GameLook.LINK_WOOD[0], GameLook.LINK_WOOD[3]); }
     /** who sits where with one remote */
     private void sides() { names = together() ? new String[] {S.t("كلكم سوا")} : teamNames(2); who = cast(names.length, false); }
     /** the phones take the teams in turn, and each new board has the next captain (LinkCaptains) */
     private void seats() {
-        sides(); int n = phones.room.count(), t2 = names.length; who = new int[t2][]; caps.room(phones.room);
+        wood(); sides(); int n = phones.room.count(), t2 = names.length; who = new int[t2][]; caps.room(phones.room);
         for (int t = 0; t < t2; t++) { who[t] = new int[Math.min(3, (n + t2 - 1 - t) / t2)]; for (int k = 0; k < who[t].length; k++) who[t][k] = phones.room.look(t + t2 * k); }
     }
     private void begin() { caps.round(nth, names.length); deal(first); }
@@ -293,7 +296,7 @@ public class LinkActivity extends PartyActivity {
     }
     /** the forbidden word's own moment: its card alone over the dark table, then the whole key */
     private void black() {
-        board(false); root.addView(rect(GameLook.soft(GameLook.WORD, 0xD9)), new FrameLayout.LayoutParams(-1, -1)); FrameLayout f = opened(LinkGame.END, 0, word(last), 760, 430, 110); root.addView(f, at(760, 430, 580, 250));
+        board(false); root.addView(rect(GameLook.soft(GameLook.WORD, 0xEE)), new FrameLayout.LayoutParams(-1, -1)); FrameLayout f = opened(LinkGame.END, 0, word(last), 760, 430, 110); root.addView(f, at(760, 430, 580, 250));
         TextView t = centered(S.t("الكلمة الممنوعة"), 64, GameLook.LAMP, true); root.addView(t, at(1200, 110, 360, 720));
         if (scene.moves) { ObjectAnimator a = ObjectAnimator.ofPropertyValuesHolder(f, PropertyValuesHolder.ofFloat(View.SCALE_X, 1.5f, 1), PropertyValuesHolder.ofFloat(View.SCALE_Y, 1.5f, 1), PropertyValuesHolder.ofFloat(View.ALPHA, 0, 1)); a.setDuration(520); a.setInterpolator(new DecelerateInterpolator()); scene.once(a, () -> { f.setScaleX(1); f.setScaleY(1); f.setAlpha(1); }); }
         dealt = -1;
