@@ -18,8 +18,9 @@ public class MathActivity extends AskActivity {
     @Override protected int most() { return MathGame.MAX_PLAYERS; }
     @Override protected int[] counts() { return MathGame.QUESTIONS; }
     @Override protected int[] times() { return MathGame.SECONDS; }
-    @Override protected void rows(GameChips c) { c.add("level", S.t("المستوى"), new String[] {S.t("سهل"), S.t("متوسط"), S.t("صعب")}, 1); }
-    @Override protected String variant() { return String.valueOf(chips.picked("level")); }
+    @Override protected String[] kinds() { return new String[] {S.t("مزيج"), S.t("جمع وطرح"), S.t("ضرب وقسمة")}; }
+    @Override protected int usual() { return 1; }
+    @Override protected String variant() { return level + (kind == 0 ? "" : "." + kind); }
     private String shown(long v) { return DigitsText.convert(String.valueOf(v), latin); }
     /** as each script writes a sum: from the left with 0-9, from the right with ٠-٩ (the brackets, the signs and the order go together) */
     private String sum(MathGame.Question q) { return (latin ? '\u2066' : '\u2067') + DigitsText.convert(q.expr, latin) + '\u2069'; }
@@ -28,7 +29,7 @@ public class MathActivity extends AskActivity {
     private final List<MathGame.Question> deck = new ArrayList<>();
     @Override protected void deal(int n) {
         int all = ids.size() + n; if (ids.isEmpty()) deck.clear();
-        for (MathGame.Question q : MathGame.generate(chips.picked("level") + 1, all, rnd)) { boolean had = deck.size() >= all; for (MathGame.Question d : deck) had |= d.expr.equals(q.expr); if (!had) { deck.add(q); ids.add(null); } }
+        for (MathGame.Question q : MathGame.generate(levelValue(), kind, all, rnd)) { boolean had = deck.size() >= all; for (MathGame.Question d : deck) had |= d.expr.equals(q.expr); if (!had) { deck.add(q); ids.add(null); } }
     }
     @Override protected List<QuizRoom.Q> questions(int from) {
         List<QuizRoom.Q> out = new ArrayList<>(); for (MathGame.Question q : deck.subList(from, deck.size())) { List<Long> o = MathGame.options(q.answer, rnd); String[] w = new String[4]; for (int i = 0; i < 4; i++) w[i] = shown(o.get(i)); out.add(new QuizRoom.Q(sum(q), w, o.indexOf(q.answer))); }

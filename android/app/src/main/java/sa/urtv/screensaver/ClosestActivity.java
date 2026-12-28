@@ -14,17 +14,20 @@ public class ClosestActivity extends AskActivity {
     @Override protected boolean rightOrWrong() { return false; }
     private List<ClosestGame.Item> bank; private final List<ClosestGame.Item> items = new ArrayList<>();   // items: those of this round in the order they are asked
     @Override protected String id() { return "closest"; }
-    @Override protected void onCreate(android.os.Bundle b) { super.onCreate(b); bank = ClosestGame.parse(GameBundles.load(this, "closest")); }
+    @Override protected void onCreate(android.os.Bundle b) { bank = ClosestGame.parse(GameBundles.load(this, "closest")); super.onCreate(b); }
     @Override protected boolean ready() { return bank != null; }
     @Override protected int most() { return ClosestGame.MAX_PLAYERS; }
     @Override protected int[] counts() { return ClosestGame.QUESTIONS; }
     @Override protected int[] times() { return ClosestGame.SECONDS; }
-    @Override protected void rows(GameChips c) { c.add("kids", S.t("للأطفال"), new String[] {S.tv(ON_OFF[0]), S.tv(ON_OFF[1])}, 0); }
-    @Override protected String variant() { return String.valueOf(chips.picked("kids")); }
+    @Override protected String[] kinds() { return new String[] {S.t("مزيج"), S.t("معلومات عامة"), S.t("مساحات الدول")}; }
+    @Override protected int many(int kind, int level) { return bank == null ? 0 : ClosestGame.of(bank, kind, QuizPick.LEVEL_VALUE[level]).size(); }
+    /** «للأطفال» only while it takes something away */
+    @Override protected void rows(GameChips c) { boolean all = true; if (bank != null) for (ClosestGame.Item it : bank) all &= it.kids; if (!all) c.add("kids", S.t("للأطفال"), new String[] {S.tv(ON_OFF[0]), S.tv(ON_OFF[1])}, 0); }
+    @Override protected String variant() { return chips.picked("kids") + sort(); }
 
     @Override protected void deal(int n) {
         int all = ids.size() + n; if (ids.isEmpty()) items.clear();
-        for (ClosestGame.Item it : ClosestGame.pick(bank, all, chips.picked("kids") == 1, recent(), rnd)) if (items.size() < all && !ids.contains(it.id)) { items.add(it); ids.add(it.id); }
+        for (ClosestGame.Item it : ClosestGame.pick(ClosestGame.of(bank, kind, levelValue()), all, chips.picked("kids") == 1, recent(), rnd)) if (items.size() < all && !ids.contains(it.id)) { items.add(it); ids.add(it.id); }
     }
     @Override protected List<QuizRoom.Q> questions(int from) {
         List<QuizRoom.Q> v = new ArrayList<>();

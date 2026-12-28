@@ -40,8 +40,30 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
     /** how many questions, and how many seconds each (0: no time) */
     protected abstract int[] counts();
     protected abstract int[] times();
-    /** rows of its own (the level, for kids) */
+    /** rows of its own (for kids) */
     protected void rows(GameChips c) { }
+    /** the choice every question game has in one form, «الفئة» and «المستوى»: the names of the kinds, the first is everything; */
+    protected abstract String[] kinds();
+    /** which levels there are (false: every question is of one level, and the row says so); the chip a new TV starts with */
+    protected boolean levels() { return true; }
+    protected int usual() { return ANY; }
+    /** and how many questions there are of a kind (0: every one) and a level (0 to 2, ANY: every one). A chip with fewer than a round needs is switched off. Made by code: no end of them. */
+    protected int many(int kind, int level) { return Integer.MAX_VALUE; }
+    /** «متنوع», the last chip of QuizPick.LEVELS */
+    static final int ANY = 3;
+    /** what this round is played with: they stay as they are however the round goes on */
+    protected int kind, level = ANY;
+    /** the level as the banks count it: 1 to 3, 0 for any */
+    protected final int levelValue() { return QuizPick.LEVEL_VALUE[level]; }
+    /** the same for the best result: the questions of a kind and a level are not measured against others; everything keeps the key it always had */
+    protected final String sort() { return kind == 0 && level == ANY ? "" : "." + kind + "." + level; }
+    private void offers(GameChips c) {
+        GameTurns.offers(c); int n = counts()[c.picked("count")], need = remoteOn(c) ? QuizTeams.each(n, GameTurns.sides(c)) * GameTurns.sides(c) : n; GameChips.Row k = c.get("kind"), l = c.get("level");
+        for (int i = 1; i < k.opts.length; i++) c.setOff("kind", i, many(i, ANY) < need);
+        if (!levels()) return;
+        int at = c.picked("kind"); if (l.picked != ANY && many(at, l.picked) < need) l.picked = ANY;   // to «متنوع», never to another level
+        for (int i = 0; i < ANY; i++) c.setOff("level", i, many(at, i) < need);
+    }
     /** false: the questions are not on this TV */
     protected boolean ready() { return true; }
     /** `n` more questions for this round, one `ids` each; one that is in it already never comes again. An empty `ids` begins a new round. */
@@ -83,7 +105,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
     @Override protected String[] phoneHidden() { return new String[] {"who", "sides"}; }
     @Override protected void onRows(GameChips c) { c.hide("sides", c.picked("who") == 0, S.t("لاعب واحد")); }
     @Override protected String phoneWhy(String key) { return key.equals("who") ? S.t("كل واحد بجواله") : super.phoneWhy(key); }
-    @Override protected void onChips(GameChips c) { GameTurns.offers(c); }
+    @Override protected void onChips(GameChips c) { offers(c); }
     @Override protected GameChips lobbyChips() { return chips; }
     @Override protected Runnable remoteWay() { return () -> { screen = Screen.SETUP; start(); }; }
 
@@ -92,10 +114,12 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
         String[] n = new String[counts().length], t = new String[times().length];
         for (int i = 0; i < n.length; i++) n[i] = num(counts()[i]);
         for (int i = 0; i < t.length; i++) t[i] = times()[i] == 0 ? S.t("بدون وقت") : S.t("%s ثانية", num(times()[i]));
-        chips = new GameChips(); GameTurns.rows(this, chips); rows(chips);
+        chips = new GameChips(); GameTurns.rows(this, chips); String[] l = new String[QuizPick.LEVELS.length]; for (int i = 0; i < l.length; i++) l[i] = S.tv(QuizPick.LEVELS[i]);
+        chips.add("kind", S.t("الفئة"), kinds(), 0).add("level", S.t("المستوى"), l, usual()); if (!levels()) chips.hide("level", true, S.t("مستوى واحد"));
+        rows(chips);
         chips.add("count", S.t("الأسئلة"), n, 0).add("time", S.t("الوقت"), t, 1);
         modeChip(chips, 1); if (!quiet()) soundChip(chips); else sound = false;
-        remembered(chips); GameTurns.offers(chips);
+        remembered(chips); offers(chips);
     }
     /** a game over which no sound is played */
     protected boolean quiet() { return false; }
@@ -111,6 +135,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
 
     private void start() {
         if (!ready()) { toast(S.t("قريبًا")); go(Screen.SETUP); return; }
+        kind = chips.picked("kind"); level = !levels() ? ANY : chips.picked("level");
         keep(); game = null; turns = null; more = null; ids.clear(); team = false; before = extras = 0; drawn = null; askMs = times()[chips.picked("time")] * 1000L;
         if (remoteOn(chips)) {
             closePhones(); int n = counts()[chips.picked("count")];

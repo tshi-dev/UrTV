@@ -81,6 +81,7 @@ Not checked by these: a real TV at 3 m, Android 8.0, a 1 GB TV, and real old pho
 - **How large the words are** is the game's own (`Look.size`): 62 for sentences, 96 to 108 for numbers, 70 for the verses. Where the phones write the answer the question takes the room of the four answers, and the people below stand large.
 - **One remote** (`GameTurns` over `QuizTeams`, also «الأسرع»): the teams at the sides, the one whose question it is lit. OK marks, OK again confirms.
 - **The time** is a row of the setup page; its last choice is «بدون وقت».
+- **«الفئة» and «المستوى»** (R-1263) are rows of every question game, with the words of «الأسرع» (`QuizPick.LEVELS`). A game names its `kinds()` and says how `many` questions there are of a kind and a level; a chip with fewer than the round needs (the sides count) is dashed and says why, and a level that no longer has enough goes to «متنوع». «ألغاز المنطق» and «كمّل الآية» have one level in their data, and the row says that. Kinds: maths plus and minus / times and divide; the closest number general knowledge / sizes of countries; emoji food, animals, things, places; logic riddles / numbers / taller and older; the verses by juz. The best result of a kind and a level is its own; «مزيج» with «متنوع» keeps the one it had.
 - **The switch** starts the round again, and the pause card says so: the two ways do not score alike.
 
 ## The party games (`PartyActivity`)

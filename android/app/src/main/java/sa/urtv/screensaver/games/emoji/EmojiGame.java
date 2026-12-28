@@ -47,6 +47,13 @@ public final class EmojiGame implements AskRound {
         return out.size() >= ITEMS_MIN ? out : null;
     }
 
+    /** the puzzles of a category (null: every one) and a level (1 to 3; 0: any) */
+    public static List<Puzzle> of(List<Puzzle> all, String cat, int level) {
+        List<Puzzle> v = new ArrayList<>();
+        for (Puzzle p : all) if ((level == 0 || p.diff == level) && (cat == null || p.cat.equals(cat))) v.add(p);
+        return v;
+    }
+
     public static List<Puzzle> pick(List<Puzzle> all, int n, boolean kids, Set<String> recent, Random rnd) {
         List<Puzzle> fresh = new ArrayList<>(), old = new ArrayList<>();
         for (Puzzle p : all) if (!kids || p.kids) (recent.contains(p.id) ? old : fresh).add(p);

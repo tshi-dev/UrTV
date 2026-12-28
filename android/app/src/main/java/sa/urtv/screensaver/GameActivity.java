@@ -854,7 +854,7 @@ public abstract class GameActivity extends Activity {
             return true;
         }
         if (c.settled()) { c.next(); redraw(); return false; }   // it stands already: on to «ابدأ»
-        if (!c.pick()) { toast(S.t("قريبًا")); return false; }
+        if (!c.pick()) { toast(offWhy(c.rows.get(c.row).key)); return false; }
         if (c.get("sound") != null) { sound = c.picked("sound") == 0; GamePrefs.setSound(this, sound); }
         onChips(c);
         GamePrefs.saveChips(this, id(), c.save());
@@ -866,6 +866,8 @@ public abstract class GameActivity extends Activity {
     protected boolean onColourKey(int colour) { return false; }
     /** a chip was picked: switch off what can no longer be offered (GameChips.setOff) */
     protected void onChips(GameChips c) { }
+    /** what OK says on a chip of the row `key` that is switched off now */
+    protected String offWhy(String key) { return key.equals("kind") || key.equals("cat") || key.equals("deck") || key.equals("level") ? S.t("أسئلتها ما تكفي لهالعدد، قللوا الأسئلة أو اختاروا مزيج") : S.t("قريبًا"); }
 
     /** the keys of a row of `n` buttons at `sel`: the new focus, or -1 - index when OK chose one (so `-1 - v` is the choice) */
     protected final int keyButtons(int sel, int n, boolean ok, int d) {

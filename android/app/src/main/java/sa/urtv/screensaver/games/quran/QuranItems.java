@@ -35,6 +35,12 @@ public final class QuranItems {
         }
         return out.size() >= VERSES_MIN ? out : null;
     }
+    /** the verses of the first fifteen juz (up to 18:74), or of the last fifteen */
+    public static List<EmojiGame.Puzzle> half(List<EmojiGame.Puzzle> all, boolean first) {
+        List<EmojiGame.Puzzle> v = new ArrayList<>();
+        for (EmojiGame.Puzzle p : all) { int c = p.id.indexOf(':'), s = Integer.parseInt(p.id.substring(0, c)), a = Integer.parseInt(p.id.substring(c + 1)); if ((s < 18 || s == 18 && a <= 74) == first) v.add(p); }
+        return v;
+    }
     private static final java.util.Map<String, String> refs = new java.util.concurrent.ConcurrentHashMap<>();
     /** «name ayah» of a verse id, for the reveal («الرعد ٢٨» in the person's digits is the caller's job) */
     public static String where(String id) { return refs.get(id); }

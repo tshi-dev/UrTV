@@ -49,12 +49,16 @@ public final class LogicItems {
     private static boolean pair(Object o) { return o instanceof List && ((List<?>) o).size() == 2 && ((List<?>) o).get(0) instanceof String && ((List<?>) o).get(1) instanceof String && !((String) ((List<?>) o).get(0)).trim().isEmpty() && !((String) ((List<?>) o).get(1)).trim().isEmpty(); }
     private static String s(Object o, int i) { return ((String) ((List<?>) o).get(i)).trim(); }
 
+    /** the kinds of the choice: everything, the written puzzles, numbers (a row, the odd one), who is taller, how old */
+    public static final int ALL = 0, WRITTEN = 1, NUMBERS = 2, PEOPLE = 3;
     /** `n` puzzles made by code, mixed kinds, never the same prompt twice */
-    public static List<EmojiGame.Puzzle> generate(int n, Random r) {
+    public static List<EmojiGame.Puzzle> generate(int n, Random r) { return generate(ALL, n, r); }
+    /** the same of one kind; the written ones are not made by code (`bank`) */
+    public static List<EmojiGame.Puzzle> generate(int kind, int n, Random r) {
         List<EmojiGame.Puzzle> out = new ArrayList<>(); Set<String> seen = new HashSet<>(); int guard = 0;
         while (out.size() < n && guard++ < n * 60) {
             EmojiGame.Puzzle p;
-            switch (r.nextInt(5)) { case 0: case 1: p = order(r); break; case 2: p = sequence(r); break; case 3: p = odd(r); break; default: p = ages(r); }
+            switch (kind == NUMBERS ? 2 + r.nextInt(2) : kind == PEOPLE ? r.nextInt(2) * 4 : r.nextInt(5)) { case 0: case 1: p = order(r); break; case 2: p = sequence(r); break; case 3: p = odd(r); break; default: p = ages(r); }
             if (p != null && seen.add(p.emoji)) out.add(p);
         }
         return out;

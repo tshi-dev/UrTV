@@ -26,12 +26,20 @@ public final class MathGame implements AskRound {
         Question(String expr, String ar, String en, long answer) { this.expr = expr; this.ar = ar; this.en = en; this.answer = answer; }
     }
 
+    /** the kinds of the choice: everything, only plus and minus, only times and divided by */
+    public static final int ALL = 0, SUMS = 1, TIMES = 2;
+    static boolean is(int kind, String expr) {
+        boolean times = expr.indexOf('×') >= 0 || expr.indexOf('÷') >= 0, other = expr.indexOf('²') >= 0 || expr.indexOf('%') >= 0 || expr.indexOf(',') >= 0;
+        return kind == ALL || !other && times == (kind == TIMES);
+    }
     /** n different questions of a level (1 easy, 2 medium, 3 hard); the answers are whole and never negative */
-    public static List<Question> generate(int level, int n, Random r) {
+    public static List<Question> generate(int level, int n, Random r) { return generate(level, ALL, n, r); }
+    /** the same of one kind; level 0: every level in turn */
+    public static List<Question> generate(int level, int kind, int n, Random r) {
         List<Question> out = new ArrayList<>(); Set<String> seen = new HashSet<>(); int guard = 0;
-        while (out.size() < n && guard++ < n * 50) {
-            Question q = one(Math.max(1, Math.min(3, level)), r);
-            if (q != null && q.answer >= 0 && q.answer < 1_000_000 && seen.add(q.expr)) out.add(q);
+        while (out.size() < n && guard++ < n * 90) {
+            int l = level == 0 ? 1 + r.nextInt(3) : Math.max(1, Math.min(3, level)); Question q = kind == SUMS && l == 3 ? longSum(r) : one(l, r);
+            if (q != null && is(kind, q.expr) && q.answer >= 0 && q.answer < 1_000_000 && seen.add(q.expr)) out.add(q);
         }
         return out;
     }
@@ -69,6 +77,8 @@ public final class MathGame implements AskRound {
             default: a = between(r, 12, 40); b = between(r, 3, a - 2); return new Question(a + "² − " + b + "²", CALC_AR, CALC_EN, (long) a * a - (long) b * b);
         }
     }
+    /** plus and minus for the hard level: three numbers, two of them in the hundreds */
+    private static Question longSum(Random r) { int a = between(r, 120, 680), b = between(r, 110, 390), c = between(r, 25, 99); return new Question(a + " + " + b + " − " + c, CALC_AR, CALC_EN, a + b - c); }
     private static Question div(Random r) { int a = between(r, 3, 9), b = between(r, 12, 49), e = between(r, 3, 29); return new Question(a * b + " ÷ " + a + " + " + e, CALC_AR, CALC_EN, b + e); }
 
     /** four answers to choose from on the one remote, the right one among them: the others are near it (a slip of one, of ten, two digits the wrong way round), never negative, never the same */
