@@ -28,6 +28,7 @@ public final class AdhanSync {
         Runnable set = new Runnable() {
             @Override public void run() {
                 AdhanScheduler.schedule(app, fp);   // records the identity of the place it is set from
+                IqamaScheduler.again(app, fp);   // 4.4: an iqama of the city before never rings in the new one
                 DuaScheduler.schedule(app);   // 4.4: a new city, method or minutes move the duas' prayer times too
             }
         };
@@ -41,7 +42,9 @@ public final class AdhanSync {
 
     /** The shell asks (and 4.4 «نسخة احتياطية» after a restore): whatever the settings say now, set the alarm for it. */
     public static void reschedule(Context c) {
-        AdhanScheduler.schedule(c, Place.get(c));
+        Place p = Place.get(c);
+        AdhanScheduler.schedule(c, p);
+        IqamaScheduler.again(c, p);
         DuaScheduler.schedule(c);
     }
 }

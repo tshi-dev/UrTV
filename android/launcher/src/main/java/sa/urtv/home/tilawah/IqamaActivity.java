@@ -38,12 +38,14 @@ public class IqamaActivity extends RowScreen {
                 int[] five = prefs.iqamaMinutes();
                 for (int i = 0; i < PrayerTimes.PRAYERS.length; i++) {
                     final int k = i, p = PrayerTimes.PRAYERS[i];
-                    out.add(Row.of(S.tv(PrayerTimes.NAMES[p]), after(five[i], t.at[p]), () -> chooseMinutes(k)).onStep(d -> prefs.setIqamaMinutes(IqamaMinutes.step(prefs.iqamaMinutes(), k, d))));
+                    out.add(Row.of(S.tv(PrayerTimes.NAMES[p]), after(five[i], t.at[p]), () -> chooseMinutes(k)).onStep(d -> minutes(IqamaMinutes.step(prefs.iqamaMinutes(), k, d))));
                 }
-                if (prefs.iqamaMoved()) out.add(Row.of(S.t("رجّعها مثل الأصل"), S.t("الفجر ٢٥، والمغرب ١٠، والبقية ٢٠"), () -> { prefs.setIqamaMinutes(null); refresh(); }));
+                if (prefs.iqamaMoved()) out.add(Row.of(S.t("رجّعها مثل الأصل"), S.t("الفجر ٢٥، والمغرب ١٠، والبقية ٢٠"), () -> { minutes(null); refresh(); }));
             }
         };
     }
+
+    private void minutes(int[] five) { prefs.setIqamaMinutes(five); IqamaScheduler.againSoon(this); }   // one that waits moves with them
 
     /** «بعد ٢٥ دقيقة، الساعة ٥:٣٠ ص» */
     private String after(int minutes, long adhanAt) {
@@ -62,7 +64,7 @@ public class IqamaActivity extends RowScreen {
                 int now = prefs.iqamaMinutes()[i];
                 for (int m = 5; m <= 45; m += 5) {
                     final int minutes = m;
-                    out.add(Row.of(after(m, at), m == now ? S.t("الحالي") : "", () -> { int[] v = prefs.iqamaMinutes(); v[i] = minutes; prefs.setIqamaMinutes(v); back(); }));
+                    out.add(Row.of(after(m, at), m == now ? S.t("الحالي") : "", () -> { int[] v = prefs.iqamaMinutes(); v[i] = minutes; minutes(v); back(); }));
                 }
             }
         });

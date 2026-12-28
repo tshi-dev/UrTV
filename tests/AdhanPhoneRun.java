@@ -33,6 +33,10 @@ public final class AdhanPhoneRun {
         out("a Friday's Dhuhr has none, the sunrise has none", IqamaPlan.at(2, 1_000_000, true, five) == -1 && IqamaPlan.at(1, 1_000_000, false, five) == -1);
         out("with nothing set it is as before", IqamaPlan.at(4, 1_000_000, false, usual) == IqamaPlan.at(4, 1_000_000, false) && IqamaPlan.at(4, 1_000_000, false, null) == IqamaPlan.at(4, 1_000_000, false));
 
+        long mi = 60_000L, now = 1000 * mi;
+        long[] day = {now - 600 * mi, now - 500 * mi, now - 300 * mi, now - 10 * mi, now + 60 * mi, now + 150 * mi};
+        out("another city: only an iqama still ahead by its own times is set again", IqamaPlan.waiting(day, now, false, usual) == 3 && IqamaPlan.waiting(day, now + 11 * mi, false, usual) == -1 && IqamaPlan.waiting(day, now + 65 * mi, false, usual) == 4
+                && IqamaPlan.waiting(new long[] {0, 0, now - 5 * mi, now + 90 * mi, 0, 0}, now, true, usual) == -1 && IqamaPlan.waiting(new long[] {now - 40 * mi, now, now + mi, now + mi, now + mi, now + mi}, now, false, usual) == -1);
         out("what may be put aside", LaterList.valid("r:maher:36") && LaterList.valid("a:5") && !LaterList.valid("r:maher:115") && !LaterList.valid("r:maher:0") && !LaterList.valid("a:0") && !LaterList.valid("r:a|b:3") && !LaterList.valid(null));
         String l = LaterList.add(LaterList.add(LaterList.add("", "r:maher:36"), "a:5"), "r:maher:36");
         out("in its order, none twice", l.equals("r:maher:36|a:5") && LaterList.first(l).equals("r:maher:36") && LaterList.without(l, "r:maher:36").equals("a:5"));

@@ -22,7 +22,7 @@ public final class PrayerScreen {
     public static boolean hiddenNow(int prayer) { return hidden(cached, prayer); }
     /** for the bar, which has a Context */
     public static int mask(android.content.Context c) { return maskOf(c); }
-    private static int maskOf(android.content.Context c) { if (!loaded) { Prefs p = new Prefs(c); sa.urtv.home.IqamaMinutes.cache(p.iqamaMinutes()); cache(p.hideMask()); } return cached; }
+    private static int maskOf(android.content.Context c) { if (!loaded) cache(new Prefs(c).hideMask()); return cached; }
 
     static int state(boolean sound, boolean screen) { return sound ? (screen ? BOTH : SOUND_ONLY) : (screen ? SCREEN_ONLY : NONE); }
     static boolean sound(int state) { return state == BOTH || state == SOUND_ONLY; }

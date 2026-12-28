@@ -77,7 +77,7 @@ public class SurahActivity extends Activity {
             boolean in = LaterList.parse(p.later()).contains(item);
             p.setLater(in ? LaterList.without(p.later(), item) : LaterList.add(p.later(), item));
             boolean now = LaterList.parse(p.later()).contains(item);
-            sa.urtv.home.Say.make(this, in ? sa.urtv.home.S.t("طلعت من لوقت لاحق") : now ? sa.urtv.home.S.t("انضافت للوقت اللاحق") : sa.urtv.home.S.t("القائمة ممتلئة، شيل وحدة أول"), android.widget.Toast.LENGTH_SHORT).show();
+            sa.urtv.home.Say.make(this, in ? sa.urtv.home.S.t("طلعت من لوقت لاحق") : now ? sa.urtv.home.S.t("صارت في لوقت لاحق") : sa.urtv.home.S.t("القائمة ممتلئة، شيل وحدة أول"), android.widget.Toast.LENGTH_SHORT).show();
             return true;
         });
 

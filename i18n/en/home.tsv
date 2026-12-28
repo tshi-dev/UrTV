@@ -845,8 +845,6 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 تذكير	Reminder
 اختيار يوقفه، والتلاوة تعود بعده	OK stops it; the recitation comes back after
 %s، صامت	%s, silent
-اختيار يبدّل: صامت، أو مثل العام، أو مؤذن، أو تسجيلي	OK: choose silent, like the general adhan, a muezzin or my recording
-مثل الأذان العام (%s)	Like the general adhan (%s)
 مثل الأذان العام	Like the general adhan
 ساعات الهدوء	Quiet hours
 لا أدعية ولا تذكيرات وقت النوم، والأذان كما تختار	No duas or reminders at bedtime; the adhan as you choose
@@ -886,7 +884,6 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 مثل صوت التلفزيون	Like the TV’s volume
 من أعلى صوت التلفزيون، وبعد الأذان يرجع صوت التلفزيون مثل ما كان	Of the TV’s highest volume; the TV’s volume comes back after the adhan
 %s، مع تنبيه	%s, with a notice
-الفجر بعد ٢٥ دقيقة من الأذان، والمغرب بعد ١٠، والبقية بعد ٢٠، ولا إقامة لظهر الجمعة	Fajr 25 minutes after the adhan, Maghrib 10, the others 20; no iqama for Friday’s Dhuhr
 بدون صوت	No sound
 تنبيه الإقامة	Iqama notice
 جرس هادئ من نغمتين	A soft two-note bell
@@ -1642,3 +1639,49 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 باقي دقيقة ونرجع لشاشة الأطفال	One minute left before we return to the kids home screen
 جوال %s	Phone %s
 أذان من ملفاتي	An adhan from my files
+مساحة التلفزيون ما تكفي لهذا الملف	The TV has too little free space for this file
+من صوتياتي	From my sounds
+لوقت لاحق	For later
+تشتغل وحدة بعد الثانية، واللي ينسمع يطلع من القائمة	They play one after the other; what was heard leaves the list
+القائمة فاضية	The list is empty
+اضغط مطوّل على أي سورة وتنضاف هنا	Hold OK on any surah to put it here
+شغّل القائمة	Play the list
+من أولها	From the first one
+ما لقينا هذا التسجيل	This recording is no longer here
+اختيار يشغّل، ومطوّل يضيف أو يشيل، ورجوع يرجّعك	OK plays, hold OK adds or takes out, Back returns
+تلاوات تسمعها بعدين، ومعها تسجيلاتك	Surahs to hear another time, and your recordings
+%s بالانتظار	%s waiting
+يضبط الأذان من %s؟	Set the adhan from %s?
+الأوقات والإقامة والصوت وأذان من ملف. ترجّع أي تغيير بضغطة.	The times, the iqama, the volume and an adhan from a file. One press puts any change back.
+الجوال والأذان	Phone and adhan
+صار يقدر يضبط الأذان	It can set the adhan now
+طيب، ما نسألك مرة ثانية	All right, we will not ask again
+أي جوال يقدر يضبط أوقات الأذان والإقامة وصوته	Which phone may set the adhan’s times, iqama and volume
+آخر تغيير	The last change
+رجّع الأذان مثل ما كان	Put the adhan back as it was
+غيّره %s، الساعة %s	Changed by %s at %s
+رجع الأذان مثل ما كان	The adhan is back as it was
+الجوالات	Phones
+أي جوال سمحت له من شبكة البيت	Any phone you allowed on the home network
+مرتبط بالموقع، من أي مكان تسمح به	Linked on the website, from anywhere you allow
+اختيار يسمح أو يوقف، ورجوع يرجّعك	OK allows or stops it, Back returns
+كم دقيقة بعد الأذان، مثل مسجدكم. ولا إقامة لظهر الجمعة	How many minutes after the adhan, as at your mosque. No iqama for Friday’s Dhuhr
+وقت الإقامة	Iqama time
+رجّعها مثل الأصل	Put them back to the usual
+الفجر ٢٥، والمغرب ١٠، والبقية ٢٠	Fajr 25, Maghrib 10, the others 20
+إقامة %s	%s iqama
+ترسل أذان وتضبط الأوقات من جوالك	Send an adhan and set the times from your phone
+حول الأذان	Around the adhan
+اسمع المؤذن وأنت تتنقل	Hear the muezzin as you move
+اختيار يحدد، ومطوّل على المؤذن تسمعه، ورجوع يرجّعك	OK picks, hold OK on a muezzin to hear him, Back returns
+جوال البيت	The home phone
+جوال مرتبط	A linked phone
+ملف محذوف	A deleted file
+تغيّر الأذان من %s. تقدر ترجّعه من تلاوة، الجوال والأذان	%s changed the adhan. You can put it back in Tilawah, Phone and adhan
+استخدمه لصلاة وحدة	Use it for one prayer
+والبقية على مؤذنها	The others keep their muezzin
+لأي صلاة يكون أذانها؟	Which prayer is it the adhan of?
+مفعّل: هذا أذانها	On: this is its adhan
+طلعت من لوقت لاحق	Taken out of For later
+صارت في لوقت لاحق	Kept in For later
+القائمة ممتلئة، شيل وحدة أول	The list is full, take one out first

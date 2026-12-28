@@ -36,6 +36,7 @@ hear = body(read(T / "AdhanActivity.java"), "@Override protected void onPause() 
 check("leaving the list stops what was tried, never a prayer's adhan", "!MusicService.adhanLive()" in hear)
 check("the iqama's minutes reach the alarm, the card and the screensaver", "iqamaMinutes()" in read(T / "AdhanReceiver.java") and "AdhanBarText.iqama" in read(H / "ControlText.java") and '"iqama"' in read(T / "NowPlayingProvider.java")
       and '"iqama"' in read(ROOT / "android/app/src/main/java/sa/urtv/screensaver/NowPlayingBridge.java") and "iqamaMinutes(" in read(ROOT / "src/template.html"))
+check("another city or other minutes: the iqama that waits is of the new times", read(T / "AdhanSync.java").count("IqamaScheduler.again(") == 2 and "am.cancel(pending(c, 0, -1));" in read(T / "IqamaScheduler.java"))
 rule = read(H / "BackupRule.java")
 check("a backup keeps the minutes, never a file's number", "iqama_min" in rule and 'key.startsWith("pp_")' in rule)
 man = read(ROOT / "android/launcher/src/main/AndroidManifest.xml")
@@ -59,7 +60,7 @@ if shutil.which("javac"):
             for line in out.splitlines():
                 name, res = line.rsplit("\t", 1)
                 check(name, res == "ok")
-            check("every case ran", len(out.splitlines()) == 23, len(out.splitlines()))
+            check("every case ran", len(out.splitlines()) == 24, len(out.splitlines()))
 else:
     print("SKIP the run: no javac")
 print("FAILED" if failed else "all passed")

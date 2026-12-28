@@ -48,9 +48,9 @@ public class PrayerSoundActivity extends RowScreen {
     }
 
     /** the row of a prayer: its state, and who will be heard when it has a sound */
-    private String line(int prayer) {
-        String state = PrayerScreen.word(prefs.prayerState(prayer));
-        return prefs.soundOff(prayer) ? state : state + S.sep() + who(this, prefs, prayer);
+    private String line(int p) {
+        String state = PrayerScreen.word(prefs.prayerState(p));
+        return prefs.soundOff(p) ? state : state + S.sep() + who(this, prefs, p);
     }
 
     private void choose(int prayer) {
