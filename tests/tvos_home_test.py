@@ -39,7 +39,7 @@ check("each slot's CardFit decision for the look and the background is a provide
       and 'getColumnIndex("card_fit")' in (ROOT / "android/launcher/src/main/java/sa/urtv/home/ConfigSnapshot.java").read_text(encoding="utf-8") and "fit = cfg.cardFit();" in card and "CardFit" not in card.replace("CardFit:", "").replace("CardFit decision", ""))
 check("the home: the layout tvos is the large card (#hero=1) in one fixed place, no row, no slots; and the old row's sums are gone",
       '"&hero=1&u="' in card and "tvosSlots" not in card + main + box and "tvosRow" not in card + main + box)
-check("one tray of six wide tiles, the rest of the apps in the same six columns", "TvosPlan.TILES" in main and "TvosPlan.TILE_W" in main and "TvosPlan.TILE_H" in main)
+check("one tray of six wide tiles, the rest of the apps in the same six columns", "TvosPlan.tiles()" in main and "TvosPlan.TILE_W" in main and "TvosPlan.TILE_H" in main)
 fn = lambda name: main[main.index(name):].split("\n    }\n")[0] if name in main else ""
 check("R-779: once the rows by kind stand over it, the full list has its title, one of theirs in place and halo; without them its first row looks in under the tray, with no title (the approved picture)",
       "tv != null && kindCards.isEmpty() ? View.GONE : View.VISIBLE" in fn("private void appsTitle()") and "int over = dp(tv != null ? 14 : 8), under = dp(tv != null ? 10 : 18);" in fn("private void appsTitle()")

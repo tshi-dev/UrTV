@@ -116,7 +116,7 @@ check("R-718: our process ends itself after the count (Android takes the TV's ho
 
 # ---- R-717: one bad app
 la = part(main, "private List<App> loadApps(String[] wanted, int gen) {", "\n    }\n")
-check("R-717: an app whose picture cannot be read has its letter; the others are as they were", "catch (RuntimeException | LinkageError | OutOfMemoryError e) {" in la and "app = lettered(ri, given);" in la and "if (app != null) out.add(app);" in la)
+check("R-717: an app whose picture cannot be read has its letter; the others are as they were", "catch (RuntimeException | LinkageError | OutOfMemoryError e) {" in la and "app = lettered(ri, given);" in la and "if (app != null) out.add(calm(app, ri, pm));" in la)
 ba = part(main, "private void buildApps() {", "\n    }\n")
 check("R-717: a list that failed is asked again a few times, never thrown out of the loader's thread", "if (gen == appsGen && listFails++ < LIST_TRIES) handler.postDelayed(dockRetry, LIST_AGAIN_MS);" in ba)
 aa = text(HOME / "AllAppsActivity.java")

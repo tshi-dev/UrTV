@@ -38,7 +38,7 @@ check("taken out on the row as it was found: saved even though the apps did not 
 check("OK opens the games as «مركز التحكم» does, behind the same lock", 'GamesTile.is(app.pkg)) card.setOnClickListener(v -> guarded(ParentalPolicy.HOME_GAMES, null, app.label, () -> openOurSettings(false, "games")))' in main
       and '@Override public void openGames() { if (guests != null) guestGames(); else MainActivity.this.openOurSettings(false, "games"); }' in main)
 apps = fn(main, "private List<App> loadApps(")
-check("in the row where it stands, else with «كل التطبيقات», on the home's grid and in its own page", "if (Dock.gamesHere(this))" in apps and "out.add(gamesApp())" in apps
+check("in the row where it stands, else with «كل التطبيقات», on the home's grid and in its own page", "if (Dock.gamesHere(this))" in apps and "out.add(calm(gamesApp(), null, pm))" in apps
       and "Dock.gamesHere(this)" in fn(allapps, "private List<Item> items()") and "GamesTile.PKG" in fn(allapps, "private List<Item> items()"))
 art, mark, center = fn(main, "private App gamesApp()"), src("GamesMark.java"), src("ControlCenter.java")
 check("its own art in every way of the row: the wide tile with its name, the square, the glass's squircle", 'games("games:", a.label, false)' in art and 'games(glass ? "games:g:" : "games:q:", null, glass)' in art and "GlassArt.appIcon(d" in fn(main, "private Drawable gamesArt(")
