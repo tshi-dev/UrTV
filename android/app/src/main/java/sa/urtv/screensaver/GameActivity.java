@@ -130,10 +130,10 @@ public abstract class GameActivity extends Activity {
     /** HOME or another app in front: a round is paused, and a secret on the screen goes back behind its pass screen */
     @Override protected void onPause() {
         super.onPause();
-        try { unregisterReceiver(maskChanged); } catch (IllegalArgumentException never) { /* was not registered */ }
         h.removeCallbacks(loop); if (scene != null) scene.rest(); if (sounds != null) sounds.rest(); if (phones != null) phones.room.shown(false);
         if (hand > 1) { hand = 1; handCount = null; }
         if (inPlay() && !pauseCard && hand == 0) openPause();
+        try { unregisterReceiver(maskChanged); } catch (IllegalArgumentException never) { /* was not registered */ }
     }
 
     private void step() {
