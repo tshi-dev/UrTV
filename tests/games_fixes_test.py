@@ -144,4 +144,10 @@ check("«خمّن الكلمة»: a second «إدخال» from the phones within
 voice = src("ReciterVoice.java")
 check("«من القارئ؟»: a clip that fails is tried once more after 2 s and only then given up (and deleted)", "if (gate.failed()) { h.removeCallbacks(again); h.postDelayed(again, RETRY_MS); return; } broken = true;" in voice and "RETRY_MS = 2000" in voice)
 
+qg = code(src("QuizGamesActivity.java"))
+check("R-1342: the games page is built again when the language changed behind it: its sides follow the words", "super.onResume(); if (rtl != Dir.rtl()) { recreate(); return; }" in qg and "rtl = Dir.rtl(); root.setLayoutDirection(Dir.layout());" in qg)
+nu = src("NumbersActivity.java"); big = re.search(r'"باقي %s", num\(left\)\), 170, 90,.*?110, (\d+), 1000, 340\)', nu); under = re.search(r'"أجوبة وتطلع النسبة"\), 44, .*?110, (\d+), 900, 70\)', nu)
+# in our display font at 170 the line is 213 high, its letters stand on 170 of them and the tails of «ق» and «ي» go 80 below
+check("R-1343: the numbers of the home: the big «باقي ٢٠» ends above the line below it", big and under and int(big.group(1)) + (340 - 213) / 2 + 170 + 80 < int(under.group(1)))
+
 print("failed" if failed else "ok"); sys.exit(1 if failed else 0)
