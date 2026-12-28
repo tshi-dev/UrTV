@@ -1,7 +1,7 @@
 // R-1250 to R-1252: a phone page fills the screen. Safari paints its bars (and what shows when a page is pulled) with theme-color, html's and body's background colour: every state of the
 // two games' phone pages (assets/quiz/play.html, game.html), the home's phone pages and the two small pages of QuizServer must have ONE colour there, and the page's own first and last row of
 // pixels must be it. The full and the simple look, a light and a dark phone, 320x568, 390x844, 430x932 and 844x390, the safe areas of an iPhone, and a browser without CSS variables.
-//   node tests/phone_bars.test.mjs            SHOTS=<folder> writes the pictures and bars.json (what each page tells the browser), SIZE=390x701 one other size; PAGES=<another checkout> looks at its pages (no safe areas, nothing fails: the pictures from before)
+//   node tests/phone_bars.test.mjs            SHOTS=<folder> writes the pictures and bars.json (what each page tells the browser), SIZE=390x701 one other size, PAGE_LANG=en the page in English; PAGES=<another checkout> looks at its pages (no safe areas, nothing fails: the pictures from before)
 import { chromium, webkit } from 'playwright';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -71,7 +71,7 @@ async function phone(file, w, h, { theme = 'dark', simple = false, old = false }
   it.safe = async s => { if (!wk) await (await ctx.newCDPSession(it.p)).send('Emulation.setSafeAreaInsetsOverride', { insets: s }); };
   it.show = async s => {
     it.state = s.st || null; it.home = s.home || null; it.lost = false;
-    await it.p.goto('http://bars.test/1234?l=ar', { waitUntil: 'commit' });
+    await it.p.goto('http://bars.test/1234?l=' + (process.env.PAGE_LANG || 'ar'), { waitUntil: 'commit' });
     await it.p.evaluate(on => { localStorage.clear(); if (on) for (const k of ['urtv.quiz.t.1234', 'urtv.game.t.1234']) localStorage.setItem(k, 'TOK'); }, !!s.st);
     await it.p.reload();
     if (s.st && s.st !== 'hang') await it.p.waitForFunction(() => { const a = document.getElementById('app').getAttribute('data-s'); return a && a !== 'loading' && a !== 'join'; }, null, { timeout: 8000 });
