@@ -511,7 +511,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "في أي قارة تقع الرأس الأخضر؟",
+"ar": "في أي قارة يقع الرأس الأخضر؟",
 "en": "On which continent is Cape Verde?"
 },
 "answer": {
@@ -1285,7 +1285,7 @@
 "difficulty": 1,
 "age": "kids",
 "question": {
-"ar": "في أي قارة تقع المغرب؟",
+"ar": "في أي قارة يقع المغرب؟",
 "en": "On which continent is Morocco?"
 },
 "answer": {
@@ -1554,7 +1554,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "في أي قارة تقع النيجر؟",
+"ar": "في أي قارة يقع النيجر؟",
 "en": "On which continent is Niger?"
 },
 "answer": {
@@ -2025,7 +2025,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "في أي قارة تقع السنغال؟",
+"ar": "في أي قارة يقع السنغال؟",
 "en": "On which continent is Senegal?"
 },
 "answer": {
@@ -2328,7 +2328,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "في أي قارة تقع الصومال؟",
+"ar": "في أي قارة يقع الصومال؟",
 "en": "On which continent is Somalia?"
 },
 "answer": {
@@ -2429,7 +2429,7 @@
 "difficulty": 1,
 "age": "kids",
 "question": {
-"ar": "في أي قارة تقع السودان؟",
+"ar": "في أي قارة يقع السودان؟",
 "en": "On which continent is Sudan?"
 },
 "answer": {
@@ -4158,7 +4158,7 @@
 "en": "Malta"
 },
 {
-"ar": "الكونغو الديمقراطية",
+"ar": "جمهورية الكونغو الديمقراطية",
 "en": "DR Congo"
 },
 {
@@ -5829,8 +5829,8 @@
 "difficulty": 1,
 "age": "kids",
 "question": {
-"ar": "في أي قارة تقع إندونيسيا؟",
-"en": "On which continent is Indonesia?"
+"ar": "في أي قارة يقع معظم إندونيسيا؟",
+"en": "On which continent is most of Indonesia located?"
 },
 "answer": {
 "ar": "آسيا",
@@ -5851,7 +5851,7 @@
 }
 ],
 "source": [
-"https://www.wikidata.org/wiki/Q252"
+"https://www.britannica.com/place/Indonesia"
 ],
 "verified": true
 },
@@ -14711,7 +14711,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "في أي قارة تقع جنوب السودان؟",
+"ar": "في أي قارة يقع جنوب السودان؟",
 "en": "On which continent is South Sudan?"
 },
 "answer": {
@@ -15249,8 +15249,8 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما عاصمة الكونغو؟",
-"en": "What is the capital of Republic of the Congo?"
+"ar": "ما عاصمة جمهورية الكونغو؟",
+"en": "What is the capital of the Republic of the Congo?"
 },
 "answer": {
 "ar": "برازافيل",
@@ -15283,8 +15283,8 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "في أي قارة تقع الكونغو؟",
-"en": "On which continent is Republic of the Congo?"
+"ar": "في أي قارة تقع جمهورية الكونغو؟",
+"en": "On which continent is the Republic of the Congo?"
 },
 "answer": {
 "ar": "أفريقيا",
@@ -15320,7 +15320,7 @@
 "en": "Brazzaville is the capital of which country?"
 },
 "answer": {
-"ar": "الكونغو",
+"ar": "جمهورية الكونغو",
 "en": "Republic of the Congo"
 },
 "wrong": [
@@ -15350,7 +15350,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما عاصمة الكونغو الديمقراطية؟",
+"ar": "ما عاصمة جمهورية الكونغو الديمقراطية؟",
 "en": "What is the capital of DR Congo?"
 },
 "answer": {
@@ -15384,7 +15384,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "في أي قارة تقع الكونغو الديمقراطية؟",
+"ar": "في أي قارة تقع جمهورية الكونغو الديمقراطية؟",
 "en": "On which continent is DR Congo?"
 },
 "answer": {
@@ -15421,7 +15421,7 @@
 "en": "Kinshasa is the capital of which country?"
 },
 "answer": {
-"ar": "الكونغو الديمقراطية",
+"ar": "جمهورية الكونغو الديمقراطية",
 "en": "DR Congo"
 },
 "wrong": [
@@ -21394,8 +21394,8 @@
 "en": "Faatir"
 },
 {
-"ar": "فاليتا",
-"en": "Valletta"
+"ar": "البلد",
+"en": "Al-Balad"
 }
 ],
 "source": [
@@ -21588,8 +21588,8 @@
 "en": "Aal-i-Imraan"
 },
 {
-"ar": "فاليتا",
-"en": "Valletta"
+"ar": "البلد",
+"en": "Al-Balad"
 },
 {
 "ar": "الروم",
@@ -21716,8 +21716,8 @@
 },
 "wrong": [
 {
-"ar": "فاليتا",
-"en": "Valletta"
+"ar": "البلد",
+"en": "Al-Balad"
 },
 {
 "ar": "الفاتحة",
@@ -21881,8 +21881,8 @@
 },
 "wrong": [
 {
-"ar": "فاليتا",
-"en": "Valletta"
+"ar": "البلد",
+"en": "Al-Balad"
 },
 {
 "ar": "الصافات",
@@ -21942,8 +21942,8 @@
 "en": "Which surah comes right after Surah Al-Fajr?"
 },
 "answer": {
-"ar": "فاليتا",
-"en": "Valletta"
+"ar": "البلد",
+"en": "Al-Balad"
 },
 "wrong": [
 {
@@ -23304,8 +23304,8 @@
 "en": "Al-Mutaffifin"
 },
 {
-"ar": "فاليتا",
-"en": "Valletta"
+"ar": "البلد",
+"en": "Al-Balad"
 },
 {
 "ar": "الذاريات",
@@ -23337,8 +23337,8 @@
 "en": "Ghafir"
 },
 {
-"ar": "فاليتا",
-"en": "Valletta"
+"ar": "البلد",
+"en": "Al-Balad"
 },
 {
 "ar": "النور",
@@ -26403,7 +26403,7 @@
 "difficulty": 2,
 "age": "kids",
 "question": {
-"ar": "أي حيوان مفترس إفريقي يُلقّب بـ«الضاحك» لصوته؟",
+"ar": "أي حيوان مفترس إفريقي يُلقّب بالضاحك لصوته؟",
 "en": "Which African predator is nicknamed the laughing one for its call?"
 },
 "answer": {
@@ -26550,8 +26550,8 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "من العالِم الذي اشتُقّت من اسمه كلمة «خوارزمية»؟",
-"en": "Which scholar's name gave us the word «algorithm»?"
+"ar": "من العالِم الذي اشتُقّت من اسمه كلمة خوارزمية؟",
+"en": "Which scholar's name gave us the word algorithm?"
 },
 "answer": {
 "ar": "الخوارزمي",
@@ -26720,6 +26720,842 @@
 ],
 "evidence": [
 "mammary glands of lactating mammals"
+],
+"verified": true
+},
+{
+"id": "hv-fridge",
+"type": "quiz",
+"category": "general",
+"difficulty": 1,
+"age": "kids",
+"question": {
+"ar": "أي جهاز في المطبخ يحفظ الطعام باردًا؟",
+"en": "Which kitchen appliance keeps food cold?"
+},
+"answer": {
+"ar": "الثلاجة",
+"en": "Refrigerator"
+},
+"wrong": [
+{
+"ar": "الفرن",
+"en": "Oven"
+},
+{
+"ar": "الخلاط",
+"en": "Blender"
+},
+{
+"ar": "غسالة الصحون",
+"en": "Dishwasher"
+}
+],
+"source": [
+"https://en.wikipedia.org/wiki/Refrigerator"
+],
+"evidence": [
+"maintain a cold internal temperature"
+],
+"verified": true
+},
+{
+"id": "hv-fox",
+"type": "quiz",
+"category": "animals",
+"difficulty": 1,
+"age": "kids",
+"question": {
+"ar": "أي حيوان له ذيل طويل كثيف وأذنان مثلثتان، ويُعرف بالمكر في القصص؟",
+"en": "Which animal has a long bushy tail and triangular ears, and is the sly one in tales?"
+},
+"answer": {
+"ar": "الثعلب",
+"en": "Fox"
+},
+"wrong": [
+{
+"ar": "الأرنب",
+"en": "Rabbit"
+},
+{
+"ar": "القنفذ",
+"en": "Hedgehog"
+},
+{
+"ar": "الخروف",
+"en": "Sheep"
+}
+],
+"source": [
+"https://en.wikipedia.org/wiki/Fox"
+],
+"evidence": [
+"triangular ears.*long, bushy tail"
+],
+"verified": true
+},
+{
+"id": "hv-garlic",
+"type": "quiz",
+"category": "food",
+"difficulty": 1,
+"age": "kids",
+"question": {
+"ar": "ما النبات ذو الرائحة النفاذة الذي يتكوّن رأسه من فصوص؟",
+"en": "Which strong-smelling plant has a head made of cloves?"
+},
+"answer": {
+"ar": "الثوم",
+"en": "Garlic"
+},
+"wrong": [
+{
+"ar": "البصل",
+"en": "Onion"
+},
+{
+"ar": "الجزر",
+"en": "Carrot"
+},
+{
+"ar": "البطاطس",
+"en": "Potato"
+}
+],
+"source": [
+"https://en.wikipedia.org/wiki/Garlic"
+],
+"evidence": [
+"bulbous flowering plants"
+],
+"verified": true
+},
+{
+"id": "hv-snow",
+"type": "quiz",
+"category": "science",
+"difficulty": 1,
+"age": "kids",
+"question": {
+"ar": "ما اسم بلورات الجليد البيضاء التي تتساقط من السحب في البرد الشديد؟",
+"en": "What do we call the white ice crystals that fall from clouds in very cold weather?"
+},
+"answer": {
+"ar": "الثلج",
+"en": "Snow"
+},
+"wrong": [
+{
+"ar": "المطر",
+"en": "Rain"
+},
+{
+"ar": "الندى",
+"en": "Dew"
+},
+{
+"ar": "الضباب",
+"en": "Fog"
+}
+],
+"source": [
+"https://en.wikipedia.org/wiki/Snow"
+],
+"evidence": [
+"individual ice crystals that grow while suspended in the air"
+],
+"verified": true
+},
+{
+"id": "hv-pleiades",
+"type": "quiz",
+"category": "science",
+"difficulty": 3,
+"age": "all",
+"question": {
+"ar": "ما اسم العنقود النجمي المعروف أيضًا بالأخوات السبع؟",
+"en": "Which star cluster is also known as the Seven Sisters?"
+},
+"answer": {
+"ar": "الثريا",
+"en": "Pleiades"
+},
+"wrong": [
+{
+"ar": "سهيل",
+"en": "Canopus"
+},
+{
+"ar": "الشعرى",
+"en": "Sirius"
+},
+{
+"ar": "النجم القطبي",
+"en": "Polaris"
+}
+],
+"source": [
+"https://en.wikipedia.org/wiki/Pleiades"
+],
+"evidence": [
+"also known as the Seven Sisters"
+],
+"verified": true
+},
+{
+"id": "hv-bull",
+"type": "quiz",
+"category": "animals",
+"difficulty": 1,
+"age": "kids",
+"question": {
+"ar": "ماذا نسمّي ذكر البقر؟",
+"en": "What do we call a male of cattle?"
+},
+"answer": {
+"ar": "الثور",
+"en": "Bull"
+},
+"wrong": [
+{
+"ar": "التيس",
+"en": "Billy goat"
+},
+{
+"ar": "الكبش",
+"en": "Ram"
+},
+{
+"ar": "الجمل",
+"en": "Camel"
+}
+],
+"source": [
+"https://en.wikipedia.org/wiki/Bull"
+],
+"evidence": [
+"adult male of the species Bos taurus"
+],
+"verified": true
+},
+{
+"id": "hv-snake",
+"type": "quiz",
+"category": "animals",
+"difficulty": 1,
+"age": "kids",
+"question": {
+"ar": "ما الزاحف الطويل الذي ليس له أرجل وتغطي جسمه الحراشف؟",
+"en": "Which long reptile has no legs and a body covered in scales?"
+},
+"answer": {
+"ar": "الثعبان",
+"en": "Snake"
+},
+"wrong": [
+{
+"ar": "التمساح",
+"en": "Crocodile"
+},
+{
+"ar": "السلحفاة",
+"en": "Turtle"
+},
+{
+"ar": "الحرباء",
+"en": "Chameleon"
+}
+],
+"source": [
+"https://en.wikipedia.org/wiki/Snake"
+],
+"evidence": [
+"limbless reptiles"
+],
+"verified": true
+},
+{
+"id": "hv-co2",
+"type": "quiz",
+"category": "science",
+"difficulty": 2,
+"age": "all",
+"question": {
+"ar": "ما الغاز الذي تأخذه النباتات من الهواء لتصنع غذاءها؟",
+"en": "Which gas do plants take from the air to make their food?"
+},
+"answer": {
+"ar": "ثاني أكسيد الكربون",
+"en": "Carbon dioxide"
+},
+"wrong": [
+{
+"ar": "الأكسجين",
+"en": "Oxygen"
+},
+{
+"ar": "النيتروجين",
+"en": "Nitrogen"
+},
+{
+"ar": "الهيليوم",
+"en": "Helium"
+}
+],
+"source": [
+"https://en.wikipedia.org/wiki/Photosynthesis",
+"https://en.wikipedia.org/wiki/Carbon_dioxide"
+],
+"evidence": [
+"carbon dioxide",
+"photosynthesis"
+],
+"verified": true
+},
+{
+"id": "hv-blackhole",
+"type": "quiz",
+"category": "science",
+"difficulty": 2,
+"age": "all",
+"question": {
+"ar": "ما الجرم الكوني الذي لا يفلت منه حتى الضوء لشدة جاذبيته؟",
+"en": "Which body in space has gravity so strong that not even light escapes?"
+},
+"answer": {
+"ar": "الثقب الأسود",
+"en": "Black hole"
+},
+"wrong": [
+{
+"ar": "المذنب",
+"en": "Comet"
+},
+{
+"ar": "الكويكب",
+"en": "Asteroid"
+},
+{
+"ar": "النيزك",
+"en": "Meteorite"
+}
+],
+"source": [
+"https://en.wikipedia.org/wiki/Black_hole"
+],
+"evidence": [
+"gravity prevents anything, including light, from escaping"
+],
+"verified": true
+},
+{
+"id": "hv-spider",
+"type": "quiz",
+"category": "animals",
+"difficulty": 1,
+"age": "kids",
+"question": {
+"ar": "كم رِجلًا للعنكبوت؟",
+"en": "How many legs does a spider have?"
+},
+"answer": {
+"ar": "ثماني أرجل",
+"en": "Eight legs"
+},
+"wrong": [
+{
+"ar": "أربع أرجل",
+"en": "Four legs"
+},
+{
+"ar": "ست أرجل",
+"en": "Six legs"
+},
+{
+"ar": "عشر أرجل",
+"en": "Ten legs"
+}
+],
+"source": [
+"https://en.wikipedia.org/wiki/Spider",
+"https://en.wikipedia.org/wiki/Arachnid"
+],
+"numeric": true,
+"evidence": [
+"eight limbs",
+"eight legs"
+],
+"verified": true
+},
+{
+"id": "hv-tuesday",
+"type": "quiz",
+"category": "general",
+"difficulty": 1,
+"age": "kids",
+"question": {
+"ar": "ما اليوم الذي يأتي بعد الاثنين؟",
+"en": "Which day comes after Monday?"
+},
+"answer": {
+"ar": "الثلاثاء",
+"en": "Tuesday"
+},
+"wrong": [
+{
+"ar": "الأربعاء",
+"en": "Wednesday"
+},
+{
+"ar": "الخميس",
+"en": "Thursday"
+},
+{
+"ar": "الأحد",
+"en": "Sunday"
+}
+],
+"source": [
+"https://en.wikipedia.org/wiki/Tuesday"
+],
+"evidence": [
+"between Monday and Wednesday"
+],
+"verified": true
+},
+{
+"id": "hv-tharid",
+"type": "quiz",
+"category": "food",
+"difficulty": 2,
+"age": "all",
+"question": {
+"ar": "ما الطبق العربي الذي يُفتّ فيه الخبز ويُسقى بالمرق؟",
+"en": "Which Arab dish is crumbled bread moistened with broth?"
+},
+"answer": {
+"ar": "الثريد",
+"en": "Tharid"
+},
+"wrong": [
+{
+"ar": "الكبسة",
+"en": "Kabsa"
+},
+{
+"ar": "المندي",
+"en": "Mandi"
+},
+{
+"ar": "السمبوسة",
+"en": "Samosa"
+}
+],
+"source": [
+"https://en.wikipedia.org/wiki/Tharid"
+],
+"evidence": [
+"crumbled flatbread moistened with broth"
+],
+"verified": true
+},
+{
+"id": "hv-thamud",
+"type": "quiz",
+"category": "islamic",
+"difficulty": 2,
+"age": "all",
+"question": {
+"ar": "من القوم الذين أُرسل إليهم النبي صالح عليه السلام؟",
+"en": "To which people was the prophet Salih sent?"
+},
+"answer": {
+"ar": "ثمود",
+"en": "Thamud"
+},
+"wrong": [
+{
+"ar": "عاد",
+"en": "Aad"
+},
+{
+"ar": "أهل مدين",
+"en": "The people of Midian"
+},
+{
+"ar": "قوم نوح",
+"en": "The people of Noah"
+}
+],
+"source": [
+"https://en.wikipedia.org/wiki/Salih"
+],
+"evidence": [
+"prophesied to the tribe of Thamud"
+],
+"verified": true
+},
+{
+"id": "hv-gold",
+"type": "quiz",
+"category": "science",
+"difficulty": 1,
+"age": "kids",
+"question": {
+"ar": "ما المعدن الأصفر الثمين الذي تُصنع منه الحُلي؟",
+"en": "Which precious yellow metal is made into jewellery?"
+},
+"answer": {
+"ar": "الذهب",
+"en": "Gold"
+},
+"wrong": [
+{
+"ar": "الفضة",
+"en": "Silver"
+},
+{
+"ar": "النحاس",
+"en": "Copper"
+},
+{
+"ar": "الحديد",
+"en": "Iron"
+}
+],
+"source": [
+"https://en.wikipedia.org/wiki/Gold"
+],
+"evidence": [
+"bright-metallic-yellow.*jewel"
+],
+"verified": true
+},
+{
+"id": "hv-wolf",
+"type": "quiz",
+"category": "animals",
+"difficulty": 2,
+"age": "all",
+"question": {
+"ar": "ما الحيوان البري الذي ينحدر منه الكلب؟",
+"en": "Which wild animal is the dog descended from?"
+},
+"answer": {
+"ar": "الذئب",
+"en": "Wolf"
+},
+"wrong": [
+{
+"ar": "الثعلب",
+"en": "Fox"
+},
+{
+"ar": "الضبع",
+"en": "Hyena"
+},
+{
+"ar": "الوشق",
+"en": "Lynx"
+}
+],
+"source": [
+"https://en.wikipedia.org/wiki/Dog"
+],
+"evidence": [
+"domesticated descendant of wolves"
+],
+"verified": true
+},
+{
+"id": "hv-qadah",
+"type": "quiz",
+"category": "islamic",
+"difficulty": 2,
+"age": "all",
+"question": {
+"ar": "ما الشهر الهجري الذي يأتي بعد شوال؟",
+"en": "Which Hijri month comes after Shawwal?"
+},
+"answer": {
+"ar": "ذو القعدة",
+"en": "Dhu al-Qadah"
+},
+"wrong": [
+{
+"ar": "محرم",
+"en": "Muharram"
+},
+{
+"ar": "رجب",
+"en": "Rajab"
+},
+{
+"ar": "صفر",
+"en": "Safar"
+}
+],
+"source": [
+"https://en.wikipedia.org/wiki/Shawwal",
+"https://en.wikipedia.org/wiki/Dhu_al-Qadah"
+],
+"numeric": true,
+"evidence": [
+"after Ramadan and before Dhu'l-Qa'da",
+"eleventh and penultimate month"
+],
+"verified": true
+},
+{
+"id": "hv-memory",
+"type": "quiz",
+"category": "science",
+"difficulty": 2,
+"age": "all",
+"question": {
+"ar": "ماذا نسمّي قدرة العقل على حفظ المعلومات واسترجاعها؟",
+"en": "What do we call the mind's ability to store and recall information?"
+},
+"answer": {
+"ar": "الذاكرة",
+"en": "Memory"
+},
+"wrong": [
+{
+"ar": "الخيال",
+"en": "Imagination"
+},
+{
+"ar": "الانتباه",
+"en": "Attention"
+},
+{
+"ar": "الحدس",
+"en": "Intuition"
+}
+],
+"source": [
+"https://en.wikipedia.org/wiki/Memory"
+],
+"evidence": [
+"encoded, stored, and retrieved"
+],
+"verified": true
+},
+{
+"id": "hv-chin",
+"type": "quiz",
+"category": "science",
+"difficulty": 1,
+"age": "kids",
+"question": {
+"ar": "ما الجزء البارز من الوجه تحت الشفة السفلى؟",
+"en": "Which part of the face sticks out below the lower lip?"
+},
+"answer": {
+"ar": "الذقن",
+"en": "Chin"
+},
+"wrong": [
+{
+"ar": "الجبين",
+"en": "Forehead"
+},
+{
+"ar": "الخد",
+"en": "Cheek"
+},
+{
+"ar": "الأنف",
+"en": "Nose"
+}
+],
+"source": [
+"https://en.wikipedia.org/wiki/Chin"
+],
+"evidence": [
+"below the lower lip"
+],
+"verified": true
+},
+{
+"id": "hv-molar",
+"type": "quiz",
+"category": "science",
+"difficulty": 1,
+"age": "kids",
+"question": {
+"ar": "ما السن العريضة في آخر الفم التي تطحن الطعام؟",
+"en": "Which wide tooth at the back of the mouth grinds food?"
+},
+"answer": {
+"ar": "الضرس",
+"en": "Molar"
+},
+"wrong": [
+{
+"ar": "الناب",
+"en": "Canine"
+},
+{
+"ar": "السن القاطعة",
+"en": "Incisor"
+},
+{
+"ar": "السن الأمامية",
+"en": "Front tooth"
+}
+],
+"source": [
+"https://en.wikipedia.org/wiki/Molar_(tooth)"
+],
+"evidence": [
+"at the back of the mouth.*grind food"
+],
+"verified": true
+},
+{
+"id": "hv-dhab",
+"type": "quiz",
+"category": "animals",
+"difficulty": 2,
+"age": "all",
+"question": {
+"ar": "ما الزاحف الصحراوي ذو الذيل الشوكي الذي يتغذى على النبات؟",
+"en": "Which plant-eating desert reptile has a spiny tail?"
+},
+"answer": {
+"ar": "الضب",
+"en": "Dhab lizard"
+},
+"wrong": [
+{
+"ar": "الورل",
+"en": "Monitor lizard"
+},
+{
+"ar": "الوزغ",
+"en": "Gecko"
+},
+{
+"ar": "التمساح",
+"en": "Crocodile"
+}
+],
+"source": [
+"https://en.wikipedia.org/wiki/Uromastyx"
+],
+"evidence": [
+"spiny-tailed lizards.*primarily herbivorous"
+],
+"verified": true
+},
+{
+"id": "hv-nail",
+"type": "quiz",
+"category": "science",
+"difficulty": 1,
+"age": "kids",
+"question": {
+"ar": "ما الجزء الصلب الذي يغطي طرف الإصبع من أعلى؟",
+"en": "What hard plate covers the tip of the finger?"
+},
+"answer": {
+"ar": "الظفر",
+"en": "Nail"
+},
+"wrong": [
+{
+"ar": "العظم",
+"en": "Bone"
+},
+{
+"ar": "المفصل",
+"en": "Joint"
+},
+{
+"ar": "العضلة",
+"en": "Muscle"
+}
+],
+"source": [
+"https://en.wikipedia.org/wiki/Nail_(anatomy)"
+],
+"evidence": [
+"protective plate characteristically found at the tip of the digits"
+],
+"verified": true
+},
+{
+"id": "hv-envelope",
+"type": "quiz",
+"category": "general",
+"difficulty": 1,
+"age": "kids",
+"question": {
+"ar": "ما الغلاف الورقي الذي توضع فيه الرسالة قبل إرسالها؟",
+"en": "What paper cover does a letter go into before it is sent?"
+},
+"answer": {
+"ar": "الظرف",
+"en": "Envelope"
+},
+"wrong": [
+{
+"ar": "الطابع",
+"en": "Stamp"
+},
+{
+"ar": "الدفتر",
+"en": "Notebook"
+},
+{
+"ar": "الجريدة",
+"en": "Newspaper"
+}
+],
+"source": [
+"https://en.wikipedia.org/wiki/Envelope"
+],
+"evidence": [
+"such as a letter or card"
+],
+"verified": true
+},
+{
+"id": "hv-dark",
+"type": "quiz",
+"category": "science",
+"difficulty": 1,
+"age": "kids",
+"question": {
+"ar": "ماذا نسمّي غياب الضوء؟",
+"en": "What do we call the absence of light?"
+},
+"answer": {
+"ar": "الظلام",
+"en": "Darkness"
+},
+"wrong": [
+{
+"ar": "الصدى",
+"en": "Echo"
+},
+{
+"ar": "البرق",
+"en": "Lightning"
+},
+{
+"ar": "السراب",
+"en": "Mirage"
+}
+],
+"source": [
+"https://en.wikipedia.org/wiki/Darkness"
+],
+"evidence": [
+"absence of visible light"
 ],
 "verified": true
 },
@@ -29865,8 +30701,8 @@
 "difficulty": 1,
 "age": "kids",
 "question": {
-"ar": "كم أسبوع في السنة تقريبًا؟",
-"en": "About how many weeks are in a year?"
+"ar": "كم أسبوعًا كاملًا في السنة الميلادية العادية؟",
+"en": "How many whole weeks are in a common Gregorian year?"
 },
 "answer": {
 "ar": "٥٢",
@@ -29882,12 +30718,12 @@
 "en": "22"
 },
 {
-"ar": "٥١",
-"en": "51"
+"ar": "٧٢",
+"en": "72"
 }
 ],
 "source": [
-"computed:definition"
+"computed:365//7"
 ],
 "verified": true
 },
@@ -30129,7 +30965,7 @@
 "difficulty": 1,
 "age": "kids",
 "question": {
-"ar": "إلى أي مجموعة من الحيوانات ينتمي الزرافة؟",
+"ar": "إلى أي مجموعة من الحيوانات تنتمي الزرافة؟",
 "en": "Which group does the giraffe belong to?"
 },
 "answer": {
@@ -30242,7 +31078,7 @@
 "en": "Italian"
 },
 {
-"ar": "لاو",
+"ar": "اللاوية",
 "en": "Lao"
 },
 {
@@ -30548,7 +31384,7 @@
 "en": "Estonian"
 },
 {
-"ar": "لاو",
+"ar": "اللاوية",
 "en": "Lao"
 },
 {
@@ -30918,7 +31754,7 @@
 },
 "wrong": [
 {
-"ar": "لاو",
+"ar": "اللاوية",
 "en": "Lao"
 },
 {
@@ -31224,7 +32060,7 @@
 },
 "wrong": [
 {
-"ar": "لاو",
+"ar": "اللاوية",
 "en": "Lao"
 },
 {
@@ -31666,7 +32502,7 @@
 },
 "wrong": [
 {
-"ar": "لاو",
+"ar": "اللاوية",
 "en": "Lao"
 },
 {
@@ -32235,8 +33071,8 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما اللغة الرسمية في قرغيزستان؟",
-"en": "What is the official language of Kyrgyzstan?"
+"ar": "ما لغة الدولة في قرغيزستان؟",
+"en": "What is the state language of Kyrgyzstan?"
 },
 "answer": {
 "ar": "القرغيزية",
@@ -32257,8 +33093,7 @@
 }
 ],
 "source": [
-"https://www.wikidata.org/wiki/Q813",
-"https://www.wikidata.org/wiki/Q9255"
+"https://constsot.kg/wp-content/uploads/2022/06/constitution-of-the-kyrgyz-republic.pdf#page=4"
 ],
 "verified": true
 },
@@ -32524,7 +33359,7 @@
 "en": "Estonian"
 },
 {
-"ar": "لاو",
+"ar": "اللاوية",
 "en": "Lao"
 }
 ],
@@ -32728,7 +33563,7 @@
 "en": "Uzbek"
 },
 {
-"ar": "لاو",
+"ar": "اللاوية",
 "en": "Lao"
 }
 ],
@@ -32830,7 +33665,7 @@
 "en": "Dzongkha"
 },
 {
-"ar": "لاو",
+"ar": "اللاوية",
 "en": "Lao"
 }
 ],
@@ -32847,8 +33682,8 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما اللغة الرسمية في الكونغو؟",
-"en": "What is the official language of Republic of the Congo?"
+"ar": "ما اللغة الرسمية في جمهورية الكونغو؟",
+"en": "What is the official language of the Republic of the Congo?"
 },
 "answer": {
 "ar": "الفرنسية",
@@ -32881,7 +33716,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما اللغة الرسمية في الكونغو الديمقراطية؟",
+"ar": "ما اللغة الرسمية في جمهورية الكونغو الديمقراطية؟",
 "en": "What is the official language of DR Congo?"
 },
 "answer": {
@@ -37913,8 +38748,8 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما عملة الكونغو؟",
-"en": "What is the currency of Republic of the Congo?"
+"ar": "ما عملة جمهورية الكونغو؟",
+"en": "What is the currency of the Republic of the Congo?"
 },
 "answer": {
 "ar": "فرنك وسط إفريقي",
@@ -37947,7 +38782,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما عملة الكونغو الديمقراطية؟",
+"ar": "ما عملة جمهورية الكونغو الديمقراطية؟",
 "en": "What is the currency of DR Congo?"
 },
 "answer": {

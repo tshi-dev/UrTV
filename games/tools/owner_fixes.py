@@ -3,6 +3,7 @@ applied to the built data so a rebuild cannot undo them. build_all.py calls it l
    python3 -I games/tools/owner_fixes.py [GAMES_DIR]      apply in place (idempotent)
 Every changed fact carries its source here."""
 import json, os, re, sys
+from question_fixes import congo, fix_quiz_item, fix_truefalse_item
 
 # 4. No Palestine and no Israel in any game or quiz (the owner); games/check.py BANNED holds every spelling.
 # 5. The quiz: items whose answer is not settled are removed ...
@@ -14,6 +15,7 @@ REMOVE_QUIZ = {
     "geo-lang-Q1032",                 # Niger: Hausa national, French working language since 2025 (en.wikipedia.org/wiki/Languages_of_Niger)
     "an-class-Q152",                  # «حيوان سمكة» -> «أسماك»: the answer is in the question
 }
+REMOVE_TRUEFALSE = {"geo-tf-Q983", "geo-tf-Q697", "geo-tf-Q252"}   # the same three capitals
 # ... a wrong option that is also right is replaced ...
 OPTION = {
     "hv-dhuhr": ("الجمعة", ("الوتر", "Witr")),   # Jumu'ah is also prayed between Fajr and Asr (en.wikipedia.org/wiki/Friday_prayer)
@@ -25,9 +27,9 @@ OPTION = {
 }
 # ... wrong labels, outdated names and wording, everywhere they appear (answers, options, questions, samples)
 LABEL = {
-    "البلد": ("فاليتا", "Valletta"),   # Malta's capital (ar.wikipedia.org/wiki/فاليتا)
+    "البلد": ("فاليتا", "Valletta"),   # only in the capitals (label()): elsewhere it is surah 90. Malta's capital (ar.wikipedia.org/wiki/فاليتا)
     "بوليفار السيادي": ("بوليفار فنزويلي", "Venezuelan bolívar"),   # redenominated 2021; the name stays true (en.wikipedia.org/wiki/Venezuelan_bolívar)
-    "لبلانة": ("ليوبليانا", None), "إسكوبية": ("سكوبيه", None),
+    "لاو": ("اللاوية", None), "لبلانة": ("ليوبليانا", None), "إسكوبية": ("سكوبيه", None),
     "لو ملداوي": ("ليو مولدوفي", None), "تنك قزاقستاني": ("تينغ كازاخستاني", None), "كوردبا نيكاراغوا": ("كوردوبا نيكاراغوي", None),
     "جوردة هايتية": ("غورد هايتي", None), "بوتسوانا بولا": ("بولا بوتسواني", None), "بانجا تونجي": ("بانغا تونغي", None),
     "مثقال موزنبيقي": ("مثقال موزمبيقي", None), "مونت بلانك": ("مون بلان", None),
@@ -39,8 +41,8 @@ QUESTION = {
     "geo-lang-Q819": None,   # answer «لاو» -> «اللاوية», below
 }
 ANSWER = {"geo-lang-Q819": ("اللاوية", None)}
-KHWARIZMI = {"question": {"ar": "من العالِم الذي اشتُقّت من اسمه كلمة «خوارزمية»؟",
-                          "en": "Which scholar's name gave us the word «algorithm»?"},
+KHWARIZMI = {"question": {"ar": "من العالِم الذي اشتُقّت من اسمه كلمة خوارزمية؟",
+                          "en": "Which scholar's name gave us the word algorithm?"},
              "source": ["https://en.wikipedia.org/wiki/Algorithm"], "evidence": ["al-Khwarizmi"]}
 EN = {"How many sides does a octagon have?": "How many sides does an octagon have?"}
 
@@ -53,10 +55,24 @@ ODD_ONE_ADD = {   # so each topic keeps its 20 words (games/check_words.py)
     "family": [("حفيدة", "granddaughter", 2), ("زوج", "husband", 2), ("زوجة", "wife", 2), ("ابن الخال", "cousin (maternal)", 3),
                ("بنت العم", "cousin (paternal)", 3)],
     "farm": [("جاموس", "buffalo", 3), ("تيس", "billy goat", 3)]}
-GLOSS = {"بلبل": "bulbul", "نسر": "vulture", "نقانق": "sausages", "صرصور": "cockroach", "برج المملكة": "Kingdom Centre"}
+CHARADE_GROUPS = dict.fromkeys(("حرباء", "سحلية", "ضب", "فأر", "ضفدع"), "wild")
+ODD_ONE_REPLACE = {
+    'sea': {'تمساح': ('لخمة', 'stingray'), 'ضفدع': ('إسفنج بحري', 'sea sponge')},
+    'insects': {'حرباء': ('عثة', 'moth'), 'سحلية': ('نمل أبيض', 'termite'), 'فأر': ('برغوث', 'flea'), 'ضب': ('قملة', 'louse')},
+    'weather': {'مظلة': ('مطر', 'rain'), 'معطف': ('ثلج', 'snow'), 'مكيف': ('صقيع', 'frost'), 'جمر': ('برق', 'lightning')},
+    'school': {'مدرسة': ('آلة حاسبة', 'calculator'), 'مكتبة': ('قلم تلوين', 'coloured pencil')},
+    'toys': {'مصاصة': ('يويو', 'yo-yo'), 'خيمة': ('دوامة', 'spinning top')},
+    'saudi_cities': {'نيوم': ('القطيف', 'Qatif')},
+}
+GLOSS = {"نمر": "tiger", "ظبي": "antelope", "بلبل": "bulbul", "نسر": "vulture", "نقانق": "sausages", "صرصور": "cockroach", "برج المملكة": "Kingdom Centre"}
 WORD5_DROP = {"مشرحة", "مشيمة", "طاغية", "إهانة", "أمركة", "مسكون", "تخدير"}
 WORD5_HARD = {"زغاية", "ساجور", "تناضح", "كناشة", "مشاية", "ملحون", "مرسين", "مقروض"}
 SAYING = {"اسأل مجرب ولا تسأل": ("طبيبا", "حكيما")}
+
+
+def label(i, ar):
+    """the corrected name, or None; «البلد» is Malta's capital only in a question of the capitals, in the others it is a surah"""
+    return None if ar == "البلد" and not i.startswith(("geo-", "mw-geo-")) else LABEL.get(ar)
 
 
 def elem(name):
@@ -70,16 +86,16 @@ def fix_quiz(items):
         if i in REMOVE_QUIZ:
             continue
         for fld in ("answer",):
-            v = LABEL.get(it[fld]["ar"])
+            v = label(i, it[fld]["ar"])
             if v:
                 it[fld]["ar"] = v[0]
                 it[fld]["en"] = v[1] or it[fld]["en"]
         for w in it["wrong"]:
-            v = LABEL.get(w["ar"])
+            v = label(i, w["ar"])
             if v:
                 w["ar"], w["en"] = v[0], v[1] or w["en"]
         for old, new in LABEL.items():
-            if it["question"]["ar"].startswith(old + " "):
+            if label(i, old) and it["question"]["ar"].startswith(old + " "):
                 it["question"]["ar"] = new[0] + it["question"]["ar"][len(old):]
                 if new[1]:
                     it["question"]["en"] = it["question"]["en"].replace(it["question"]["en"].split(" is the capital")[0], new[1], 1)
@@ -108,8 +124,36 @@ def fix_quiz(items):
             m = re.match("إلى أي مجموعة ينتمي حيوان (.+)؟$", it["question"]["ar"])
             if m:
                 it["question"]["ar"] = f"إلى أي مجموعة من الحيوانات ينتمي {elem(m.group(1))}؟"
-        out.append(it)
+        out.append(fix_quiz_item(it))
     return out
+
+
+def letter(answer, english):
+    """the letter an answer is asked under, as the app counts it (HiveBank.starts): «ال» is skipped, the أل of ألمانيا is not"""
+    if english:
+        return next((c.upper() for c in answer if c.isalpha()), "")
+    s = re.sub("[\u064b-\u065f\u0670\u0640\u06d6-\u06ed]", "", answer.strip())
+    if s.startswith("ال") and len(s) > 3:
+        s = s[2:]
+    return re.sub("[أإآٱ]", "ا", s[:1]).replace("ة", "ه").replace("ى", "ي")
+
+
+def refile(hive, answers):
+    """an answer that was corrected goes to its own letter, the rows of rows_hive.py are in, and the counts are true"""
+    for key, cover, english in (("index", "coverage", False), ("en_index", "en_coverage", True)):
+        ix, lang = hive[key], "en" if english else "ar"
+        names = [i for v in ix.values() for i in v]
+        names += [i for i in answers if i.startswith("hv-") and i not in set(names)]
+        for i in names:
+            right = letter(answers[i][lang], english)
+            if i in ix.get(right, []):
+                continue
+            for v in ix.values():
+                if i in v:
+                    v.remove(i)
+            ix.setdefault(right, []).append(i)
+        hive[cover] = {L: len(v) for L, v in ix.items()}
+    hive["short_letters"] = [L for L in hive["letters"] if len(hive["index"][L]) < 12]
 
 
 def load(p):
@@ -129,11 +173,14 @@ def apply(g):
     p = os.path.join(g, "data", "quiz.json")
     quiz = fix_quiz(load(p))
     save(p, quiz, 0)
+    p = os.path.join(g, "data", "truefalse.json")
+    save(p, [fix_truefalse_item(item) for item in load(p) if item["id"] not in REMOVE_TRUEFALSE])
     ids = {x["id"] for x in quiz}
     p = os.path.join(g, "letter-hive", "index.json")
     hive = load(p)
     for key in ("index", "en_index"):
         hive[key] = {L: [i for i in v if i in ids] for L, v in hive[key].items()}
+    refile(hive, {x["id"]: x["answer"] for x in quiz})
     save(p, hive, 1)
     p = os.path.join(g, "khanat", "letters.json")
     kh = load(p)
@@ -141,6 +188,11 @@ def apply(g):
         for s in kh["samples"].get(L, {}).get(box, []):
             if s["ar"] == old:
                 s["ar"], s["en"] = ar, en
+    for boxes in kh["samples"].values():
+        for samples in boxes.values():
+            for sample in samples:
+                if sample["ar"] in ("نمر", "ظبي", "صرصور", "نقانق"):
+                    sample["en"] = GLOSS[sample["ar"]]
     save(p, kh, 1)
     p = os.path.join(g, "odd-one", "topics.json")
     oo = load(p)
@@ -149,11 +201,15 @@ def apply(g):
         have = {w["ar"] for w in t["words"]}
         t["words"] += [{"ar": ar, "en": en, "difficulty": d, "source": "curated"} for ar, en, d in ODD_ONE_ADD.get(t["id"], []) if ar not in have]
         for w in t["words"]:
+            replacement = ODD_ONE_REPLACE.get(t["id"], {}).get(w["ar"])
+            if replacement:
+                w["ar"], w["en"] = replacement
             w["en"] = GLOSS.get(w["ar"], w["en"])
     save(p, oo, 1)
     p = os.path.join(g, "charades", "words.json")
     ch = load(p)
     for w in ch:
+        w["category"] = CHARADE_GROUPS.get(w["ar"], w["category"])
         w["en"] = GLOSS.get(w["ar"], w["en"])
     save(p, ch, 1)
     p = os.path.join(g, "word5", "answers.json")
@@ -169,7 +225,8 @@ def apply(g):
         for start, (old, new) in SAYING.items():
             if x["text"]["ar"].startswith(start) and x["answer"]["ar"] == old:
                 x["answer"]["ar"] = new
-        v = LABEL.get(x["answer"]["ar"])
+        congo(x["text"])
+        v = label(x["id"], x["answer"]["ar"])
         if v:
             x["answer"]["ar"] = v[0]
         m = re.match("(الرمز الكيميائي لعنصر )(.+?)( هو ___)$", x["text"]["ar"])
@@ -185,7 +242,10 @@ def missing(g):
     out = [i for i in REMOVE_QUIZ if i in quiz]
     out += [i for i, (old, _) in OPTION.items() if i in quiz and any(w["ar"] == old for w in quiz[i]["wrong"])]
     out += [f"label {k}" for x in quiz.values() for k in LABEL
-            if k in (x["answer"]["ar"], *(w["ar"] for w in x["wrong"]))]
+            if label(x["id"], k) and k in (x["answer"]["ar"], *(w["ar"] for w in x["wrong"]))]
+    out += [f"surah named as a capital {i}" for i, x in quiz.items() if i.startswith("qu-") and "Valletta" in (x["answer"]["en"], *(w["en"] for w in x["wrong"]))]
+    hive = load(os.path.join(g, "letter-hive", "index.json"))
+    out += [f"letter {L} {i}" for key, lang in (("index", "ar"), ("en_index", "en")) for L, v in hive[key].items() for i in v if i in quiz and letter(quiz[i]["answer"][lang], lang == "en") != L]
     kh = load(os.path.join(g, "khanat", "letters.json"))["samples"]
     out += [f"khanat {o}" for (L, b, o) in KHANAT if any(s["ar"] == o for s in kh.get(L, {}).get(b, []))]
     oo = {t["id"]: t for t in load(os.path.join(g, "odd-one", "topics.json"))["topics"]}
