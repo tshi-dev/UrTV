@@ -47,22 +47,22 @@ def fall(f,ring,thick,puff=.30,visor=.55,ds=.04,length=10.,na=144):
     ker=np.array([1,2,3,2,1.])/9
     for _ in range(3): R=sum(w*np.roll(R,s,0) for w,s in zip(ker,range(-2,3)))
     print("fall: crown to agal %.2f..%.2f"%(S0.min(),S0.max()),"x at cheek",R[na//4,int(3.2/ds)].round(2)); return a,ds,R
-def hang(f,ring,side=13.,n=104,front=1.78,thick=.115,pleats=17,depth=.30,steps=300,bend=.03,shear=.25,iters=22,grav=5.5,fric=.5,seed=1,ends=(None,None),puff=.30,visor=.55):
+def hang(f,ring,side=13.,n=104,front=1.78,thick=.115,pleats=17,depth=.30,steps=300,bend=.03,shear=.25,iters=22,grav=5.5,fric=.5,seed=1,ends=(None,None),soft=.25,puff=.30,visor=.55):
     """lays the folded square along those ways, gathers what is too much into pleats, then lets it fall and rest"""
     rng=np.random.default_rng(seed); q=2**-.5; hr,cz,top=ring; X0,UV,Fc,idx=sheet(side,n,front,top+.12,0,rng,cz); C=links(idx,X0,bend,shear); A_=(UV[:,0]-UV[:,1])*q; B_=side*q-(UV[:,0]+UV[:,1])*q; r=np.hypot(A_,front-B_); ph=np.arctan2(A_,front-B_)
     a,ds,R=fall(f,ring,thick,puff,visor); na=len(a); u=(ph%(2*math.pi))/(2*math.pi)*na; i=u.astype(int)%na; t=(u-u.astype(int))[:,None]; s=np.clip(r/ds,0,R.shape[1]-1.01); j=s.astype(int); w=(s-j)[:,None]; at=lambda ii:R[ii,j]*(1-w)+R[ii,j+1]*w; X=at(i)*(1-t)+at((i+1)%na)*t
     e=np.stack([np.sin(ph),0*ph,np.cos(ph)],1); rad=np.maximum(np.hypot(X[:,0],X[:,2]-cz),.2); lam=np.maximum(r/rad,1); k=pleats/rad; Am=np.minimum(np.minimum(np.sqrt(2*(lam**2-1)),lam*1.57)/k,depth)*np.clip((-hr(X)-.12)/1.1,0,1); wv=np.cos(pleats*ph+.9*np.sin(3*np.abs(ph))+.5*np.sin(np.abs(ph)*7+rng.uniform(0,6))); X=X+e*(Am*(1+wv))[:,None]
     band=(np.abs(hr(X))<.12)&(X[:,1]>top-2.4)&(f(X)<.35); w=np.where(band,0.,1.); O=X.copy(); dt=1/120; G=np.array([0,-grav*10,0]); t0=time.time(); print("agal holds",band.sum(),"gather",lam.max().round(2)); st=[]
     for sg,path in zip((1,-1),ends):
-        if path: c=int(np.argmin((A_-sg*path[0])**2+B_**2)); st.append((np.nonzero((np.abs(A_-sg*path[0])<.5)&(B_<.7))[0],c,[X[c].copy()]+[np.array(v)*[sg,1,1] for v in path[1]]))
+        if path: c=int(np.argmin((A_-sg*path[0])**2+B_**2)); st.append((np.nonzero((np.abs(A_-sg*path[0])<.5)&(B_<.7))[0],c,[X[c].copy()]+[np.array(v)*[sg,1,1] for v in path[1]],len(path)>2))
     for s in range(steps):
         vel=np.clip((X-O)*(.985 if s<steps*.6 else .93),-.16,.16); O=X.copy(); X=X+(vel+G*dt*dt*min(1,s/40+.2))*(w>0)[:,None]
-        for N_,c,K in st:
-            h=min(1,s/(steps*.55))*(len(K)-1); z=min(int(h),len(K)-2); y=h-z; y=y*y*(3-2*y); X[N_]+=(K[z]*(1-y)+K[z+1]*y-X[c])*(1. if s<steps*.62 else 0)
+        for N_,c,K,keep in st:
+            h=min(1,s/(steps*.55))*(len(K)-1); z=min(int(h),len(K)-2); y=h-z; y=y*y*(3-2*y); X[N_]+=(K[z]*(1-y)+K[z+1]*y-X[c])*(1. if s<steps*.62 or keep else 0)
         for it in range(iters):
             for a_,e_,L,k_ in (C if it%2 else C[::-1]):
                 if k_<1 and it%3==1: continue
-                d=X[e_]-X[a_]; l=np.linalg.norm(d,axis=1)+1e-9; W=w[a_]+w[e_]; g=(k_*(l-L)/l/np.maximum(W,1e-9))[:,None]*d; X[a_]+=g*w[a_][:,None]; X[e_]-=g*w[e_][:,None]
+                d=X[e_]-X[a_]; l=np.linalg.norm(d,axis=1)+1e-9; W=w[a_]+w[e_]; g=(k_*np.where(l<L,soft,1.)*(l-L)/l/np.maximum(W,1e-9))[:,None]*d; X[a_]+=g*w[a_][:,None]; X[e_]-=g*w[e_][:,None]
             if it%3==2 or it==iters-1:
                 d=f(X); m=(d<thick)&(w>0)
                 if m.any(): dd,g=f(X[m],True); Y=X[m]+g*(thick-dd)[:,None]; mv=Y-O[m]; tn=mv-(mv*g).sum(1)[:,None]*g; X[m]=Y-tn*fric
@@ -95,6 +95,6 @@ def clothmat(name,kind,period=.098,side=13.,col="#F3F1EC"):
         t=T.nodes.new("ShaderNodeTexImage"); t.image=shemagh_image(); T.links.new(mp.outputs[0],t.inputs[0]); mx=T.nodes.new("ShaderNodeMix"); mx.data_type="RGBA"; mx.inputs[7].default_value=(*lin("#F4EEE6"),1); T.links.new(t.outputs[0],mx.inputs[6])
         s=T.nodes.new("ShaderNodeSeparateXYZ"); T.links.new(uv.outputs[0],s.inputs[0]); mi=T.nodes.new("ShaderNodeMath"); mi.operation="MINIMUM"; T.links.new(s.outputs[0],mi.inputs[0]); T.links.new(s.outputs[1],mi.inputs[1]); lt=T.nodes.new("ShaderNodeMath"); lt.operation="LESS_THAN"; lt.inputs[1].default_value=.0; T.links.new(mi.outputs[0],lt.inputs[0]); T.links.new(lt.outputs[0],mx.inputs[0]); T.links.new(mx.outputs[2],b.inputs["Base Color"])
     n=T.nodes.new("ShaderNodeTexWave"); n.inputs["Scale"].default_value=9; n.inputs["Distortion"].default_value=.0; T.links.new(uv.outputs[0],n.inputs[0]); bp=T.nodes.new("ShaderNodeBump"); bp.inputs["Strength"].default_value=.03; bp.inputs["Distance"].default_value=.01; T.links.new(n.outputs[1],bp.inputs["Height"]); T.links.new(bp.outputs[0],b.inputs["Normal"]); return m
-def cloth_object(X,UV,Fc,mt,thick=.034):
+def cloth_object(X,UV,Fc,mt,thick=.034,hem="#EFE6DE"):
     o=mesh("cloth",B(X),Fc,mt); l=o.data.uv_layers.new(name="uv"); vi=np.zeros(len(o.data.loops),"i4"); o.data.loops.foreach_get("vertex_index",vi); l.data.foreach_set("uv",UV[vi].astype("f4").ravel())
-    s=o.modifiers.new("s","SUBSURF"); s.levels=s.render_levels=2; t=o.modifiers.new("t","SOLIDIFY"); t.thickness=thick; t.offset=0; m2=mat("hem",mt.get("hem","#EFE6DE"),.85,sheen=.2); o.data.materials.append(m2); t.material_offset_rim=1; return o
+    s=o.modifiers.new("s","SUBSURF"); s.levels=s.render_levels=2; t=o.modifiers.new("t","SOLIDIFY"); t.thickness=thick; t.offset=0; m2=mat("hem",hem,.85,sheen=.2); o.data.materials.append(m2); t.material_offset_rim=1; return o

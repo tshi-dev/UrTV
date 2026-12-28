@@ -12,7 +12,7 @@ def lips(P,m,soft=.006):
     return sig((top-P[:,1])/soft)*sig((P[:,1]-bot)/soft)*sig((w-ax)/soft)*(P[:,2]>m.mc[2]-.12)
 def browline(P,m,q):
     """0..1 along the brow, its middle height and half width"""
-    ax=np.abs(P[:,0]); x0,x1=q.get("in",.085),q.get("out",.80); t=(ax-x0)/(x1-x0); u=np.clip(t,0,1); c=m.c[1]+m.r*q.get("up",1.16)-q.get("inner",.075)*(1-u)**2+q.get("arch",.06)*np.sin(u*math.pi*.78)-q.get("tail",.13)*np.clip(u-.6,0,1)*2; h=q.get("thick",.062)*(1-.68*u**1.8); return t,c,h
+    ax=np.abs(P[:,0]); x0,x1=q.get("in",.085),q.get("out",.80); t=(ax-x0)/(x1-x0); u=np.clip(t,0,1); c=m.c[1]+m.r*q.get("up",1.16)-q.get("inner",.04)*(1-u)**2+q.get("arch",.035)*np.sin(u*math.pi*.78)-q.get("tail",.09)*np.clip(u-.6,0,1)*2; h=q.get("thick",.062)*(1-.52*u**2.2); return t,c,h
 def browmask(P,m,q):
     t,c,h=browline(P,m,q); return sm(-.06,.36,t)*(1-sm(.9,1.04,t))*np.clip(1.25-((P[:,1]-c)/h)**2,0,1)*(P[:,2]>m.c[2]-.1)
 def beardmask(P,N,m,q):
@@ -81,21 +81,20 @@ def face(p,x="calm",sub=2):
         q=p["beard"]; w=beardmask(Pc,Nc,m,q); w=np.where(w<.03,0,w**1.15)*np.where((np.abs(Pc[:,0])<m.mc[0]*1.35)&(Pc[:,1]>m.st[1]-.02),1.9,1.); I,W=field(C,Q,Nc,w,q.get("n",60000),rng); R=at(Pc,Q,I,W); must=(R[:,1]>m.st[1]-.02)&(np.abs(R[:,0])<m.mc[0]*1.35); s=np.sign(R[:,:1]); D=np.where(must[:,None],np.concatenate([s*.95,0*s-.6,0*s],1),np.concatenate([.15*s,0*s-1,0*s+.15],1)); r=at(X,Q,I,W); n=at(Nx,Q,I,W); n/=np.linalg.norm(n,axis=1)[:,None]; dens=at(w[:,None],Q,I,W)[:,0]; dens=np.where(must,1.35,dens); strands("beard",grow(r,n,B(D),q.get("len",.045)*(.25+.75*np.clip(dens,0,1))*np.where(must,q.get("mlen",1.),1.),rng,k=4,lift=q.get("lift",.45),jit=.3),hairmat("beard",p.get("beardcol",p["hair"])),q.get("r",.0042),.0010,by=.45+.55*np.clip(dens*1.4,0,1))
     return dict(X=X,Q=Q,m=m,O=O,e=e)
 # where an end is laid by hand: the place along the front edge that is taken, then the way it goes (left side; the right side is mirrored)
-ENDS=dict(front=None,back=(5.2,[(2.4,6.6,1.6),(2.5,7.3,-.2),(1.5,6.2,-1.7)]),over=(6.2,[(1.6,6.4,2.7),(-1.4,6.9,2.3),(-2.5,7.3,.1),(-1.6,5.2,-1.9)]))
+ENDS=dict(front=None,wrap=(3.6,[(.9,6.9,2.3),(-.35,6.95,1.75),(-1.0,6.85,1.0),(-1.5,6.6,-.2)],1),near=(3.3,[(1.0,7.0,1.5),(.55,6.6,1.35)],1),back=(5.2,[(2.4,6.6,1.6),(2.5,7.3,-.2),(1.5,6.2,-1.7)]),over=(6.2,[(1.6,6.4,2.7),(-1.4,6.9,2.3),(-2.5,7.3,.1),(-1.6,5.2,-1.9)]))
 VIEWS=dict(front=(0,1),tq=(38,3),side=(90,2),back=(180,4),below=(0,-32),tq2=(-38,3),pose=(-24,3))
 def dressed(p,x="calm",f=None):
     """everything on: head, cap, thobe, head cloth, agal"""
     import cloth as cl,dress as dr
     f=f or face(p,x); C=subdiv(B(f["O"]["calm"]),hd.F[hd.G=="body"],2)[0]; P=H(C); Q=f["Q"]; N=H(normals(C,Q)); m=f["m"]; tv,tf=dr.thobe(P,Q,N,m,p)
     if p.get('bisht') is not None: tv,tf=dr.bisht(P,Q,N,m,p,**p['bisht'])
-    if p.get('shayla') is not None: dr.shayla(C,Q,(tv,tf),m,p,**p['shayla']); return f
     if not p.get("cloth"): return f
-    q=dict(p["cloth"]); kind=q.pop("kind","shemagh"); colr=q.pop("col","#F3F1EC"); r=dr.Ring(P,f["e"],q); [q.pop(k,0) for k in("agal_y","agal_tilt")]; cv,cf=dr.taqiyah(P,Q,N,r); mesh("cap",B(cv),cf,mat("cap",colr if kind=="plain" else "#F5F3EE",.8,sss=.05,scale=.05)).modifiers.new("t","SOLIDIFY").thickness=.02
+    q=dict(p["cloth"]); kind=q.pop("kind","shemagh"); colr=q.pop("col","#F3F1EC"); r=dr.Ring(P,f["e"],q); [q.pop(k,0) for k in("agal_y","agal_tilt")]; cv,cf=dr.taqiyah(P,Q,N,r); mesh("cap",B(cv),cf,mat("cap",q.pop("cap",colr) if kind=="plain" else "#F5F3EE",.8,sss=.05,scale=.05)).modifiers.new("t","SOLIDIFY").thickness=.02
     key=json.dumps([p.get("cloth"),p.get("face"),p.get("age"),p.get("male")],sort_keys=True); fn=os.path.join(OUT,"drape_%s.npz"%hashlib.md5(key.encode()).hexdigest()[:8])
-    S=cl.Field([(C,Q),(B(cv),cf),(B(tv),tf)]); q["ends"]=[ENDS[k] for k in q.pop("ends",("front","front"))]
+    S=cl.Field([(C,Q),(B(cv),cf),(B(tv),tf)]); q["ends"]=[ENDS[k] for k in q.pop("ends",("front","front"))]; hem=q.pop("hem",None)
     if os.path.exists(fn): zc=np.load(fn); X,UV,Fc=zc["X"],zc["UV"],zc["F"]
     else: X,UV,Fc=cl.hang(S,(r.h,r.cz,r.top),**q); np.savez_compressed(fn,X=X,UV=UV,F=Fc)
-    cl.cloth_object(X,UV,Fc,cl.clothmat("cloth",kind,col=colr)); (dr.agal(S,r) if kind!="plain" else 0); return f
+    cl.cloth_object(X,UV,Fc,cl.clothmat("cloth",kind,col=colr),hem=hem or "#EFE6DE"); (dr.agal(S,r) if kind!="plain" else 0); return f
 def run(who,exprs=("calm",),views=("front",),res=560,samples=48,over={},dress=True,blend=False,span=4.4):
     from cast import WHO
     for x in exprs:
