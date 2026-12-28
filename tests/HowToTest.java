@@ -86,6 +86,18 @@ public final class HowToTest {
             if (ms > 15000) { whole15 = false; bad.add(id + " " + ms); } readable &= MiniJson.parse(HowToShow.json(show)) instanceof Map;
         }
         check("pictures: every game of HowToShow has three steps and their lines in both languages, 15 seconds at most, everything inside its box, and the phone page can read them (" + shows + ")", steps3 && whole15 && inside && readable, bad);
+        // no game of the registry and no kind of the engine without the «!», the scene and the words (packs is not a game)
+        List<String> lacks = new ArrayList<>(), all = new ArrayList<>(); int ways = 0; for (GameRegistry.Game g : GameRegistry.ALL) if (!g.id.equals("packs")) all.add(g.id);
+        byte[] bare = "<body></body>".getBytes(); for (String[] k : HowToScript.KINDS) for (String[] w : HowToScript.WINS) all.add(HowToScript.ENGINE + k[0] + ":" + w[0]);
+        for (String id : all) for (int w2 = 0; w2 < 2; w2++) {
+            boolean engine = id.startsWith(HowToScript.ENGINE), phones = w2 == 0 && (engine || GameRegistry.way(id) > 0), remote = w2 == 1 && !engine && GameRegistry.way(id) < 2; if (!phones && !remote) continue; ways++;
+            String[] l = HowToScript.lines(id, phones ? HowToScript.PHONES : HowToScript.REMOTE); if (l == null) { lacks.add(id + " lines " + w2); continue; }
+            for (String t : l) if (t.length() > 42) lacks.add(id + " long " + t);
+            if (phones && (!HowToShow.has(id) || HowToShow.of(id, false, x -> x) == null || HowToShow.of(id, true, x -> x) == null || PhoneHowTo.mark(bare, id) == bare || PhoneHowTo.file(PhoneHowTo.MARK.getBytes(), id, "0", "0") == null)) lacks.add(id + " scene");
+            if (!engine && GameHowTo.of(GameRegistry.howto(id)) == null) lacks.add(id + " rules");
+        }
+        for (String k : GameDef.BLOCKS) if (HowToScript.lines(HowToScript.ENGINE + k + ":first", HowToScript.PHONES) == null) lacks.add("kind " + k); for (String w : GameDef.SCORES) { boolean in = false; for (String[] r : HowToScript.WINS) in |= r[0].equals(w); if (!in) lacks.add("score " + w); }
+        check("every game of the registry, each way it can be played, and every kind of the engine with every scoring has the «!», the scene and its three lines, 42 letters at most (" + all.size() + " games, " + ways + " ways)", lacks.isEmpty(), lacks);
         // the phones (R-1259)
         byte[] page = "<html><body><div id=app></div></body></html>".getBytes(java.nio.charset.StandardCharsets.UTF_8); String marked = new String(PhoneHowTo.mark(page, "quiz"), java.nio.charset.StandardCharsets.UTF_8);
         check("phone: the page the TV serves gets the «!» only for a game with the phones' steps, before </body>, and names the file the server has", marked.contains("howto.js") && marked.endsWith("</script></body></html>") && PhoneHowTo.mark(page, "packs") == page && PhoneHowTo.mark(null, "quiz") == null && PhoneHowTo.mark("x".getBytes(), "quiz").length == 1);
