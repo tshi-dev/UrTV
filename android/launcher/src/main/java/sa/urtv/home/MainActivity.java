@@ -327,7 +327,7 @@ public class MainActivity extends Activity {
             keyAppRequested(getIntent());   // «أزرار الريموت» over another app, when the button's app needs the PIN
             keyTargetRequested(getIntent());   // 4.4: a taught button that opens one of our screens
         }
-        homeAsked = b == null && StartApp.person(getIntent(), false);   // 4.4 «يفتح على طول»: our tile or a page of ours opened this home, not the TV
+        homeAsked = b == null && StartApp.person(getIntent(), false, false);   // 4.4 «يفتح على طول»: our tile or a page of ours opened this home, not the TV
         wantEdit = getIntent() != null && getIntent().getBooleanExtra(EXTRA_EDIT, false);   // the settings' «تعديل المفضلة»
         if (b == null) appsRequested(getIntent());   // the settings' «ترتيب كل التطبيقات» (not again after a restore)
         firstLook();
@@ -1076,7 +1076,7 @@ public class MainActivity extends Activity {
             return;
         }
         if (sa.urtv.home.setup.HomeDoor.handled(this, intent)) return;   // 4.4: passed on to the TV's own home
-        if (StartApp.person(intent, !away)) {   // 4.4 «يفتح على طول»: somebody asked for the home; with its box up the press is the box's and nothing else
+        if (StartApp.person(intent, !away, start != null && start.box())) {   // 4.4 «يفتح على طول»: somebody asked for the home; with its box up the press is the box's and nothing else
             homeAsked = true;
             if (!away && start != null && start.home() && sa.urtv.home.setup.HomeDoor.homePress(intent)) return;
         }
@@ -1523,7 +1523,8 @@ public class MainActivity extends Activity {
         return new StartHome.Host() {
             @Override public boolean never() {
                 return LightStart.on() || CrashLoopStore.suspect() || nudgeIsRemote || Parental.state(MainActivity.this).kids || guests != null || Guests.on(MainActivity.this) || WatchTime.over(MainActivity.this)
-                        || sa.urtv.home.setup.SetupHook.setupRunning() || lastCfg != null && !lastCfg.startSeen();
+                        || sa.urtv.home.setup.SetupHook.setupRunning() || lastCfg != null && !lastCfg.startSeen()
+                        || Asleep.on(MainActivity.this);   // «البيت نايم»: nothing opens by itself, and nothing sounds
             }
             @Override public boolean page() { return overHome() != OverHome.HOME; }
             @Override public boolean busy() {
@@ -2186,20 +2187,13 @@ public class MainActivity extends Activity {
     private static final int NET_ICON = 22, NET_OFFLINE = 0xFFFF6B5E;   // dp; the offline colour
     private int netShown = -1, netInk;   // what the Wi-Fi mark shows now
     private static final NetSign netSign = new NetSign();   // of the process: a home made again knows what the last one knew (the UI thread only)
-    private static final Handler MAIN = new Handler(android.os.Looper.getMainLooper());
 
     /** C15: the Wi-Fi icon says whether the TV is online (a wired TV counts as online too), with the minute tick */
     private void updateNetIcon() {
         if (netIcon == null) return;
         if (DebugFlags.on(this, "nowifimark")) { netIcon.setVisibility(View.GONE); return; }   // a tester's switch
         final int net = NetGateAndroid.network(this);
-        long now = SystemClock.elapsedRealtime();
-        boolean online = netSign.online(net != NetGateAndroid.NONE, net == NetGateAndroid.VALIDATED, now);
-        if (netSign.due(System.currentTimeMillis() > IftarPlan.CLOCK_FLOOR, now) && NetGate.allowed(resumed, NetGateAndroid.displayOn(this))) {   // 4.5: the router is on and Android never found the internet on it: asked ourselves (NetSign)
-            netSign.ask(now);
-            final Context app = getApplicationContext();
-            new Thread(() -> { final boolean yes = NetGateAndroid.reaches(app, 6000); MAIN.post(() -> { if (netSign.answer(yes) && front.get() != null) front.get().updateNetIcon(); }); }, "net-sign").start();
-        }
+        boolean online = netSign.online(net != NetGateAndroid.NONE, net == NetGateAndroid.VALIDATED, NetGateAndroid.validates(this, net), System.currentTimeMillis() > IftarPlan.CLOCK_FLOOR, SystemClock.elapsedRealtime());   // 4.5: the router is on with its line cut (NetSign); Android's own word, nothing is asked by us
         int ink = online ? palette().soft : NET_OFFLINE;   // the look's secondary ink; red when the TV is off the network
         if (netShown == (online ? 1 : 0) && netInk == ink) return;   // unchanged: nothing is touched, nothing is redrawn (it runs with every tick)
         netShown = online ? 1 : 0; netInk = ink;

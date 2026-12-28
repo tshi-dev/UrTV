@@ -101,6 +101,8 @@ public final class NowPlaying {
                 NowPlayingText.who(radio, reciterName));
     }
 
+    /** the prayers neither shown nor heard on this TV, as PrayerScreen's mask */
+    public static int unsaid(android.content.Context c) { return new Prefs(c).unsaidMask(); }
     /** an adhan for a prayer is playing (not a preview, not a surah): the home's bar says so and how to stop it */
     public static boolean adhanLive() { return MusicService.adhanLive(); }
 

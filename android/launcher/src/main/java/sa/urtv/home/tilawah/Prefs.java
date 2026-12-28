@@ -133,6 +133,12 @@ final class Prefs {
         sp.edit().putBoolean("ps_" + prayer, on).apply();
         PrayerScreen.cache(hideMask());
     }
+    /** the prayers neither shown nor heard, as hideMask: only at their time may something open by itself (StartRule) */
+    int unsaidMask() {
+        int m = hideMask();
+        if (adhanOn()) for (int i : PrayerScreen.IDS) if (!soundOff(i) || i == PrayerSound.DHUHR && fridayDhuhr()) m &= ~(1 << i);
+        return m;
+    }
     /** the hidden prayers as PrayerScreen.hidden reads them; read together with it: the iqama's minutes of this home, for the bar and the card */
     int hideMask() { sa.urtv.home.IqamaMinutes.cache(iqamaMinutes()); int m = 0; for (int p : PrayerScreen.IDS) if (!screenOn(p)) m |= 1 << p; return m; }
     /** the prayer's sound is off (PrayerSound «silent») */

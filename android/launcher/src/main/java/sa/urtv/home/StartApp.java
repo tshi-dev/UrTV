@@ -136,16 +136,18 @@ public final class StartApp {
     }
 
     /** this ask for our home is a person's, not the TV's; {@code front}: it was in front already */
-    static boolean person(Intent i, boolean front) {
+    static boolean person(Intent i, boolean front, boolean box) {
         long now = now();
-        return StartRule.person(wake, HomeDoor.homePress(i), HomeDoor.marked(i), broughtAt >= 0 && now - broughtAt < BROUGHT, front, now);
+        boolean home = HomeDoor.homePress(i), ours = broughtAt >= 0 && now - broughtAt < BROUGHT;
+        if (home && ours) broughtAt = -1;   // it comes once: the next one is somebody's press
+        return StartRule.person(wake, home, HomeDoor.marked(i), ours, front, box, now);
     }
 
     // ---------------------------------------------------------------- how it stands now (never on the UI thread)
 
     static final class Thing {
-        int there = StartRule.UNKNOWN, network;
-        boolean source, asleep, needsNet;
+        int there = StartRule.UNKNOWN;
+        boolean source, asleep, needsNet, online;
         String name;
     }
 
@@ -154,12 +156,12 @@ public final class StartApp {
         t.source = InputFav.isInput(entry);
         if (t.source) {
             t.there = StartRule.AWAY;
-            for (TvInputInfo i : InputLabels.reported(c)) if (InputLabels.key(i).equals(InputFav.idOf(entry))) {
+            try { for (TvInputInfo i : InputLabels.reported(c)) if (InputLabels.key(i).equals(InputFav.idOf(entry))) {
                 t.there = StartRule.THERE;
                 t.name = InputLabels.label(c, i, InputLabels.given(c));
                 t.asleep = InputLabels.asleep(c, i);
                 break;
-            }
+            } } catch (RuntimeException e) { t.there = StartRule.AWAY; }   // the TV's sources do not answer now: asked again in a second, and nothing opens meanwhile
             return t;
         }
         PackageManager pm = c.getPackageManager();
@@ -167,7 +169,8 @@ public final class StartApp {
             PackageInfo i = pm.getPackageInfo(entry, PackageManager.GET_PERMISSIONS);
             t.there = pm.getLeanbackLaunchIntentForPackage(entry) != null || pm.getLaunchIntentForPackage(entry) != null ? StartRule.THERE : StartRule.AWAY;   // turned off in the TV's settings: not gone
             t.needsNet = i.requestedPermissions != null && Arrays.asList(i.requestedPermissions).contains(android.Manifest.permission.INTERNET);
-            t.network = NetGateAndroid.network(c);
+            int net = NetGateAndroid.network(c);
+            t.online = net == NetGateAndroid.VALIDATED || net == NetGateAndroid.NETWORK && !NetGateAndroid.validates(c, net);   // Android's own word; nothing is asked by us
         } catch (PackageManager.NameNotFoundException e) {
             t.there = kept(pm, entry) ? StartRule.AWAY : StartRule.LOST;
         } catch (RuntimeException e) {   // a busy package manager says nothing about the app

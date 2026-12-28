@@ -3463,10 +3463,16 @@ public class SettingsActivity extends Activity {
                 new Dlg(this).setTitle("أول ما يشتغل التلفزيون")
                     .setSingleChoiceItems(labels, java.util.Arrays.asList(entries).indexOf(got.getString("chosen")) + 1, (d, i) -> {
                         d.dismiss();
-                        homeSeen.put("start_app", i == 0 ? "-" : names[i - 1]);
-                        getSharedPreferences("hub_seen", MODE_PRIVATE).edit().putString("home_start_app", homeSeen.get("start_app")).apply();
-                        new Thread(() -> NowPlayingBridge.startApp(app, i == 0 ? "" : entries[i - 1]), "start-app").start();
-                        render();
+                        final String entry = i == 0 ? "" : entries[i - 1];
+                        new Thread(() -> {
+                            final android.os.Bundle now = NowPlayingBridge.startApp(app, entry);   // the row says what the home answered, never what was only asked for
+                            runOnUiThread(() -> {
+                                if (now == null || !entry.equals(now.getString("chosen"))) { toast("ما انحفظ"); return; }
+                                homeSeen.put("start_app", i == 0 ? "-" : names[i - 1]);
+                                getSharedPreferences("hub_seen", MODE_PRIVATE).edit().putString("home_start_app", homeSeen.get("start_app")).apply();
+                                if (!isFinishing() && !isDestroyed()) render();
+                            });
+                        }, "start-app").start();
                     })
                     .setNegativeButton("إلغاء", null)
                     .show();
