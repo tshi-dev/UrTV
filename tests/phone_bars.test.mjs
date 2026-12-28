@@ -133,7 +133,7 @@ for (const f of readdirSync(path.join(ROOT, DIR)).filter(x => x.endsWith('.html'
   await ctx.addInitScript(t => { try { localStorage.setItem('urtvTheme', t); } catch (e) {} }, theme);
   await ctx.route(/.*/, r => new URL(r.request().url()).pathname === '/p' ? r.fulfill({ contentType: 'text/html; charset=utf-8', body: read(DIR + '/' + f) }) : r.fulfill({ status: 404, contentType: 'application/json', body: '{}' }));
   const it = { p: await ctx.newPage(), old: true }; await it.p.goto('http://bars.test/p'); await it.p.waitForTimeout(60);
-  await look(`${f} ${theme} ${w}x${h}`, it, theme === 'dark' ? '#1e2126' : '#ecedef', w === 390 ? `home-${f.replace('.html', '')}-${theme}` : ''); await ctx.close();
+  await look(`${f} ${theme} ${w}x${h}`, it, /^index/.test(f) ? (theme === 'dark' ? '#070e0b' : '#f4f0e8') : theme === 'dark' ? '#1e2126' : '#ecedef', w === 390 ? `home-${f.replace('.html', '')}-${theme}` : ''); await ctx.close();
 }
 // ---- the two small pages of the games' server: a wrong code, too many tries
 for (const name of ['LOCKED_PAGE', 'WRONG_CODE']) { const src = new RegExp(name + ' = "(.*)";').exec(read('android/app/src/main/java/sa/urtv/screensaver/QuizServer.java'))[1].replace(/\\"/g, '"');
