@@ -1260,3 +1260,4 @@ Not regressions (they never worked); listed so a release review knows them. A fi
 | R-1354 | At equal answer times the lower seat always won | the first place in a tie moves on with every question | 4.4 | `tests/FirstPressTest.java` | saver-app | N |
 | R-1355 | The names for «دور مين؟», «صباح المدرسة» and the volume from the phone were asked of any app that took our screensaver's name | new places of the join did not ask whose app it is first (HomePage.providerIsOurs) | 4.4 | `tests/provider_ours_test.py` | launcher | N |
 | R-1356 | «اعرض صورك على التلفزيون» had no place in the screensaver's room of the new settings | the row came with another branch | 4.4 | `tests/screen_rooms_test.py` | saver-app | N |
+| R-1357 | «خلية الحروف»: «الهيدروجين» stood among the choices for a capital | the app had too few cities for some letters, so other answers filled the gap | 4.4 | `tests/HiveTest.java` | saver-app | N |
