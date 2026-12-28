@@ -88,7 +88,9 @@ public class ReportActivity extends Activity {
         };
         refresh[0].run();
         col.addView(text(S.tv(Report.WHAT), 16, "Medium", look.accent), lp(dp(6)));
-        col.addView(shown, lp(dp(24)));
+        col.addView(shown, lp(dp(16)));
+        col.addView(text(S.tv(Report.OURS), 16, "Regular", look.text), lp(dp(6)));
+        col.addView(text(S.tv(Report.OPEN), 16, "Regular", look.text), lp(dp(24)));
         TextView back = text(S.tv(Report.BACK), 18, "Medium", look.text);
         back.setFocusable(true);
         back.setClickable(true);

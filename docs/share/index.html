@@ -29,6 +29,8 @@
   textarea { width: 100%; min-height: 6.5rem; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 12px;
              padding: 12px; font: inherit; resize: vertical; margin: 0 0 .3rem; }
   .hint { font-size: .9rem; margin: 0 0 1rem; }
+  .ways { margin-top: 1.4rem; }
+  .hint a { color: var(--accent); font-weight: 600; text-decoration: none; }
 </style>
 </head>
 <body>
@@ -43,6 +45,9 @@
     <button class="go" id="send" type="button" disabled>أرسل</button>
     <div class="done" id="done" role="status"></div>
     <pre id="text"></pre>
+    <!-- the two ways: this page comes to us, GitHub is for what others can help with -->
+    <p class="hint ways">بلاغك يوصل لخدمتنا، وما يحتاج حساب.<br>عندك فكرة أو عطل يقدر غيرك يساعد فيه؟ <a href="https://github.com/tshi-dev/UrTV/issues">مكانه GitHub</a></p>
+    <p class="hint" lang="en" dir="ltr">Your report reaches our own service. No account needed.<br>An idea, or a fault others can help with? <a href="https://github.com/tshi-dev/UrTV/issues">Its place is GitHub</a></p>
   </div>
   <div class="empty" id="none" hidden>ما وصل ملخص مع الرابط. امسح الكود اللي على شاشة الكمبيوتر مرة ثانية.</div>
 </main>

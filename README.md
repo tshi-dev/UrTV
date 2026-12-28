@@ -102,7 +102,8 @@
 - **وش يطلع من تلفزيونك:** طلبات اللي تشوفه، مثل الطقس والمباريات والأسعار والصور والتلاوات والتحديثات، ومجموع يومي بدون اسم ولا رقم جهاز: كم لعبة انلعبت، وكم مرة طلعت البطاقتين وانفتحت. تطفي المجموع من الإعدادات ← حول والتحديث ← **إحصائية الاستخدام**. التفاصيل: [`docs/COUNTS.md`](docs/COUNTS.md) و[`docs/NETWORK.md`](docs/NETWORK.md).
 
 ## مساعدة
-- **صار شي؟** الإعدادات ← حول والتحديث ← **أرسل تقرير**: كود تمسحه بجوالك، تشوف وش فيه وترسله أنت. ومن الكمبيوتر: `optimize/share.sh --problem`.
+- **صار شي؟** الإعدادات ← حول والتحديث ← **أرسل تقرير**: كود تمسحه بجوالك، تشوف وش فيه وترسله أنت. ومن الكمبيوتر: `optimize/share.sh --problem`. يوصل لخدمتنا، وما يحتاج حساب.
+- **عندك فكرة أو عطل يقدر غيرك يساعد فيه؟** اكتبه في [صفحة المشاكل والأفكار](https://github.com/tshi-dev/UrTV/issues) هنا في GitHub.
 - **الريموت ما يشتغل أو التلفزيون على شاشة سودا؟** افصل كهرباء التلفزيون وشغّله ٤ مرات ورا بعض، وكل مرة انتظر لين تطلع الصورة، وترجع شاشته الأصلية وحدها. وإذا ما نفع: [`docs/RESCUE.md`](docs/RESCUE.md): تطبيق صغير من Downloader بالرمز **8042301** يرجّع شاشتك الأصلية.
 - **أسئلة التثبيت بدون كمبيوتر:** [`docs/PHONE-SETUP.md`](docs/PHONE-SETUP.md).
 
@@ -171,7 +172,8 @@ Every feature: [docs/FEATURES.md](docs/FEATURES.md) (Arabic). Every setting with
 - **What leaves your TV:** requests for what you see, such as the weather, matches, prices, photos, recitations and updates, and one daily total with no name or device number: how many games were played, and how often the two cards were shown and opened. Turn the total off in Settings → About and updates → **Usage counts**. Details: [docs/COUNTS.md](docs/COUNTS.md) and [docs/NETWORK.md](docs/NETWORK.md).
 
 ## Help
-- **Something went wrong?** Settings → About and updates → **Send a report**: a code you scan with your phone; you see what is in it and send it yourself. From a computer: `optimize/share.sh --problem`.
+- **Something went wrong?** Settings → About and updates → **Send a report**: a code you scan with your phone; you see what is in it and send it yourself. From a computer: `optimize/share.sh --problem`. It reaches our own service, no account needed.
+- **An idea, or a fault others can help with?** Write it in the [issues](https://github.com/tshi-dev/UrTV/issues) here on GitHub.
 - **The remote does nothing, or the TV is on a black screen?** Unplug the TV and plug it in again, four times in a row, waiting each time until the picture is there, and its own home comes back by itself. If that did not help: [docs/RESCUE.md](docs/RESCUE.md): a small app from Downloader, code **8042301**, brings your TV's own home back.
 - **No computer:** [docs/PHONE-SETUP.md](docs/PHONE-SETUP.md) · **Security:** [SECURITY.md](SECURITY.md)
 
