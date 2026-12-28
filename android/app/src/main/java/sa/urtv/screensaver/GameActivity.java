@@ -797,7 +797,7 @@ public abstract class GameActivity extends Activity {
     protected String phoneWhy(String key) { return S.t("على عدد الجوالات"); }
     /** the game's way out of the phone room: starts the same game on the one remote (null = it has no remote way, only phones) */
     protected Runnable remoteWay() { return null; }
-    private void phoneRows(GameChips c) { boolean ph = c.picked("phones") == 1; for (String k : phoneHidden()) c.hide(k, ph, phoneWhy(k)); if (!ph) onRows(c); c.names = namesKind() != null && !ph; if (peopleKind() != null && !ph) c.names = true; if (!c.names && c.btn == 1) c.btn = 0; }   // a button that went keeps no focus
+    private void phoneRows(GameChips c) { boolean ph = c.picked("phones") == 1; for (String k : phoneHidden()) c.hide(k, ph, phoneWhy(k)); if (!ph) onRows(c); c.names = namesKind() != null && !ph; if (peopleKind() != null && !ph) c.names = true; if (!c.see && c.btn == 2) c.btn = 0; if (c.btn < 2) if (!c.names) c.btn = 0; }   // a button that went keeps no focus
     /** the remote plays: rows that depend on another row (how many teams, when someone plays alone) are hidden here, with what their place says then */
     protected void onRows(GameChips c) { }
 
