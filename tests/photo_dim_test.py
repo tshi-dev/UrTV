@@ -20,6 +20,6 @@ check("--dim stays a colour on :root", re.search(r":root\{[^}]*--dim:#[0-9A-Fa-f
 bad = re.findall(r"opacity\s*:[^;}]*var\(--dim", page)
 check("no opacity reads var(--dim): a colour there makes the layer opaque", not bad, bad)
 check("the photo's darkness is --pdim, with 0 as the value before a photo is shown",
-      "opacity:calc(1 - (1 - var(--pdim,0)) * (1 - var(--walldim,0)))" in page and "ph.style.setProperty('--pdim'," in page and "getPropertyValue('--pdim')" in page
+      page.count("opacity:calc(1 - (1 - var(--pdim,0) * var(--pk,1)) * (1 - var(--walldim,0)))") == 2 and "ph.style.setProperty('--pdim'," in page and "getPropertyValue('--pdim')" in page
       and "setProperty('--dim'" not in page)
 sys.exit(1 if failed else 0)
