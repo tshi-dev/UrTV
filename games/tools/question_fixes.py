@@ -35,6 +35,7 @@ def fix_quiz_item(item):
     if key == "sg-oryx":
         q["ar"] = q["ar"].replace("ذو القرنين", "ذي القرنين")
     q["ar"] = re.sub(rf"تقع ({COUNTRIES})(؟|$)", r"يقع \1\2", q["ar"])
+    q["en"] = re.sub(r"\b(of|is) Gambia\?", r"\1 The Gambia?", q["en"])
     if key.startswith("an-class-"):
         match = re.fullmatch(r"إلى أي مجموعة ينتمي حيوان (.+)؟", q["ar"])
         if match:

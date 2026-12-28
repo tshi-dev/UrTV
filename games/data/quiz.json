@@ -108,7 +108,7 @@
 "age": "all",
 "question": {
 "ar": "ما عاصمة غامبيا؟",
-"en": "What is the capital of Gambia?"
+"en": "What is the capital of The Gambia?"
 },
 "answer": {
 "ar": "بانجول",
@@ -142,7 +142,7 @@
 "age": "all",
 "question": {
 "ar": "في أي قارة تقع غامبيا؟",
-"en": "On which continent is Gambia?"
+"en": "On which continent is The Gambia?"
 },
 "answer": {
 "ar": "أفريقيا",
@@ -26403,8 +26403,8 @@
 "difficulty": 2,
 "age": "kids",
 "question": {
-"ar": "أي حيوان مفترس إفريقي يُلقّب بالضاحك لصوته؟",
-"en": "Which African predator is nicknamed the laughing one for its call?"
+"ar": "أي حيوان إفريقي يشبه صوته الضحك؟",
+"en": "Which African animal makes a sound like laughter?"
 },
 "answer": {
 "ar": "الضبع",
@@ -26550,8 +26550,8 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "من العالِم الذي اشتُقّت من اسمه كلمة خوارزمية؟",
-"en": "Which scholar's name gave us the word algorithm?"
+"ar": "من ألّف في بغداد كتاب المختصر في حساب الجبر والمقابلة؟",
+"en": "Who wrote the book on algebra, Al-Jabr, in Baghdad around the year 820?"
 },
 "answer": {
 "ar": "الخوارزمي",
@@ -26572,10 +26572,10 @@
 }
 ],
 "source": [
-"https://en.wikipedia.org/wiki/Algorithm"
+"https://en.wikipedia.org/wiki/Al-Jabr"
 ],
 "evidence": [
-"al-Khwarizmi"
+"written in Baghdad around 820 by Persian mathematician Al-Khwarizmi"
 ],
 "verified": true
 },
@@ -26910,8 +26910,8 @@
 "difficulty": 1,
 "age": "kids",
 "question": {
-"ar": "ماذا نسمّي ذكر البقر؟",
-"en": "What do we call a male of cattle?"
+"ar": "ماذا نسمّي ذكر البقر البالغ؟",
+"en": "What do we call an adult male of the cow family?"
 },
 "answer": {
 "ar": "الثور",
@@ -27168,7 +27168,7 @@
 "age": "all",
 "question": {
 "ar": "من القوم الذين أُرسل إليهم النبي صالح عليه السلام؟",
-"en": "To which people was the prophet Salih sent?"
+"en": "To which people was Prophet Salih, peace be upon him, sent?"
 },
 "answer": {
 "ar": "ثمود",
@@ -27386,8 +27386,8 @@
 "difficulty": 1,
 "age": "kids",
 "question": {
-"ar": "ما السن العريضة في آخر الفم التي تطحن الطعام؟",
-"en": "Which wide tooth at the back of the mouth grinds food?"
+"ar": "ما السن العريضة في أقصى الفم التي تطحن الطعام؟",
+"en": "Which wide tooth at the very back of the mouth grinds food?"
 },
 "answer": {
 "ar": "الضرس",
@@ -27403,8 +27403,8 @@
 "en": "Incisor"
 },
 {
-"ar": "السن الأمامية",
-"en": "Front tooth"
+"ar": "الضاحك",
+"en": "Premolar"
 }
 ],
 "source": [
@@ -31066,7 +31066,7 @@
 "age": "all",
 "question": {
 "ar": "ما اللغة الرسمية في غامبيا؟",
-"en": "What is the official language of Gambia?"
+"en": "What is the official language of The Gambia?"
 },
 "answer": {
 "ar": "الإنجليزية",
@@ -33785,7 +33785,7 @@
 "age": "all",
 "question": {
 "ar": "ما عملة غامبيا؟",
-"en": "What is the currency of Gambia?"
+"en": "What is the currency of The Gambia?"
 },
 "answer": {
 "ar": "دالاسي غامبي",

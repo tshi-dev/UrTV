@@ -3,6 +3,7 @@ applied to the built data so a rebuild cannot undo them. build_all.py calls it l
    python3 -I games/tools/owner_fixes.py [GAMES_DIR]      apply in place (idempotent)
 Every changed fact carries its source here."""
 import json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # so python3 -I finds question_fixes
 from question_fixes import congo, fix_quiz_item, fix_truefalse_item
 
 # 4. No Palestine and no Israel in any game or quiz (the owner); games/check.py BANNED holds every spelling.
@@ -41,9 +42,9 @@ QUESTION = {
     "geo-lang-Q819": None,   # answer «لاو» -> «اللاوية», below
 }
 ANSWER = {"geo-lang-Q819": ("اللاوية", None)}
-KHWARIZMI = {"question": {"ar": "من العالِم الذي اشتُقّت من اسمه كلمة خوارزمية؟",
-                          "en": "Which scholar's name gave us the word algorithm?"},
-             "source": ["https://en.wikipedia.org/wiki/Algorithm"], "evidence": ["al-Khwarizmi"]}
+KHWARIZMI = {"question": {"ar": "من ألّف في بغداد كتاب المختصر في حساب الجبر والمقابلة؟",
+                          "en": "Who wrote the book on algebra, Al-Jabr, in Baghdad around the year 820?"},
+             "source": ["https://en.wikipedia.org/wiki/Al-Jabr"], "evidence": ["written in Baghdad around 820 by Persian mathematician Al-Khwarizmi"]}
 EN = {"How many sides does a octagon have?": "How many sides does an octagon have?"}
 
 # the family games
@@ -120,10 +121,6 @@ def fix_quiz(items):
             it["answer"]["ar"] = elem(it["answer"]["ar"])
             for w in it["wrong"]:
                 w["ar"] = elem(w["ar"])
-        if i.startswith("an-class-"):
-            m = re.match("إلى أي مجموعة ينتمي حيوان (.+)؟$", it["question"]["ar"])
-            if m:
-                it["question"]["ar"] = f"إلى أي مجموعة من الحيوانات ينتمي {elem(m.group(1))}؟"
         out.append(fix_quiz_item(it))
     return out
 
