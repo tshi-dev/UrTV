@@ -53,7 +53,7 @@ check("pictures are read off the UI thread, and a look with none yet shows the r
 check("a picture is under 80 KB, in this app's own folder, and the ones nobody shows go", "MAX = 80 * 1024" in keep and "o.size() <= MAX" in keep and 'new File(c.getFilesDir(), "looks")' in keep and "!want.contains(f.getName()" in keep and "f.delete()" in keep)
 check("no new permission and no screenshot: it is the home's own picture, only when it is of that very look", "TvosHub.homePicture(c, 0)" in keep and "!want.contains(id)) return;" in keep and '"look_id"}' in conf and "LookKeep.id(LookKeep.read(p))" in conf)
 check("the home says which look its picture is of; a preview, the simple home, the guests' and the night's are nobody's look",
-      'new String[] {"stamp", "look_id", "wiped"}' in glass and 'lastCfg == null || cleanShown || guests != null || lookPreview != null ? "" : lastCfg.lookId' in main and "made.lookId = lookId;" in cfg and "c.lookId" not in cfg)
+      'new String[] {"stamp", "look_id", "wiped"}' in glass and 'lastCfg == null || cleanShown || guests != null || lookPreview != null ? "" : lastCfg.lookId' in main and "made.lookId = lookId;" in cfg and cfg.count('lookId = "";') == 5)
 save = body(snap, "private static boolean save(")
 check("...and never the new picture under the old look's name", save.index("of.delete()") < save.index("tmp.renameTo(img)") < save.index("l.write(look"))
 check("the wallet deleted: the small pictures of before go too", 'putLong(WIPED, System.currentTimeMillis())' in body(snap, "static void clear(") and "f.lastModified() <= wiped" in keep)

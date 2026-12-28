@@ -119,6 +119,7 @@ final class ConfigSnapshot {
      */
     ConfigSnapshot withLook(String layout, String bg, String clock, String apps, String light) {
         ConfigSnapshot c = with(new ConfigSnapshot(fragment, greetingOn, adhanBarOn, listenPillOn, updateBellOn, light != null ? light : appearance, watchNextOn, look, stale, placeTicket));
+        if (layout != null || bg != null || clock != null || apps != null || light != null) c.lookId = "";   // another home than the one kept
         if (layout != null) c.homeLayout = layout;
         if (bg != null) c.homeBg = bg;
         if (clock != null) c.homeClock = clock;
@@ -139,7 +140,7 @@ final class ConfigSnapshot {
 
     /** the values that are not the constructor's, in another copy */
     private ConfigSnapshot with(ConfigSnapshot c) {
-        c.favBar = favBar; c.tweaks = tweaks; c.pagesDark = pagesDark; c.pillsHidden = pillsHidden; c.matchApp = matchApp; c.cityChosen = cityChosen; c.homeLayout = homeLayout; c.cardsPlace = cardsPlace; c.scenePacks = scenePacks; c.sceneStay = sceneStay; c.sceneByTime = sceneByTime; c.sceneByWeather = sceneByWeather; c.homeBg = homeBg; c.homeClock = homeClock; c.appsStyle = appsStyle; c.glassSize = glassSize; c.glassRows = glassRows; c.appsAlign = appsAlign; c.uiSmooth = uiSmooth; c.homePanel = homePanel; c.homePanels = homePanels; c.layoutSaid = layoutSaid; c.cardFit = cardFit; c.keyApps = keyApps; c.greetingName = greetingName;   // lookId is not taken along: every copy made here draws another home
+        c.favBar = favBar; c.tweaks = tweaks; c.pagesDark = pagesDark; c.pillsHidden = pillsHidden; c.matchApp = matchApp; c.cityChosen = cityChosen; c.homeLayout = homeLayout; c.cardsPlace = cardsPlace; c.scenePacks = scenePacks; c.sceneStay = sceneStay; c.sceneByTime = sceneByTime; c.sceneByWeather = sceneByWeather; c.homeBg = homeBg; c.homeClock = homeClock; c.appsStyle = appsStyle; c.glassSize = glassSize; c.glassRows = glassRows; c.appsAlign = appsAlign; c.uiSmooth = uiSmooth; c.homePanel = homePanel; c.homePanels = homePanels; c.layoutSaid = layoutSaid; c.cardFit = cardFit; c.keyApps = keyApps; c.greetingName = greetingName; c.lookId = lookId;
         c.simple = simple; c.still = still; c.weatherLine = weatherLine; c.whole = whole;
         return c;
     }
@@ -156,6 +157,7 @@ final class ConfigSnapshot {
     ConfigSnapshot simple(boolean weather, boolean scenes) {
         ConfigSnapshot c = with(new ConfigSnapshot(fragment, weather, adhanBarOn, listenPillOn, updateBellOn, appearance, watchNextOn, look, stale, placeTicket));
         c.homeLayout = "couch"; c.cardsPlace = CouchPlan.ROW; c.homeClock = "glass"; c.appsStyle = "icons";
+        c.lookId = "";
         c.simple = true; c.still = !scenes; c.weatherLine = weather;
         if (!scenes) c.sceneByTime = c.sceneByWeather = false;
         return c;
@@ -203,6 +205,7 @@ final class ConfigSnapshot {
         g = s.with(new ConfigSnapshot(GuestsRule.strip(s.fragment), s.greetingOn, s.adhanBarOn, s.listenPillOn, false, s.appearance, false, s.look, s.stale, s.placeTicket));
         g.homePanel = GuestsRule.panels(s.homePanel);
         g.homePanels = GuestsRule.panels(s.homePanels);
+        g.lookId = "";
         g.greetingName = "";
         StringBuilder off = new StringBuilder(s.pillsHidden == null ? "" : s.pillsHidden);   // the buttons beside the clock; the tasks' own is in the fragment
         for (String k : new String[] {"inputs", "center", "markets", "matches", "phone"}) if (GuestsRule.hides(GuestsRule.PLACES, "pill:" + k)) off.append(off.length() > 0 ? "," : "").append(k);

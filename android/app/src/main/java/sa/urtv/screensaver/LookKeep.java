@@ -330,7 +330,6 @@ final class LookKeep {
     private static final String[][] SHORT = {{"shows", "المسلسلات"}, {"prayers", "الصلوات"}, {"prayerrow", "الصلوات"}, {"nextprayer", "الصلاة الجاية"}, {"forecast", "الطقس"}, {"hourly", "الطقس"}, {"matches", "المباريات"},
         {"nextmatch", "المباريات"}, {"matchday", "المباريات"}, {"nextmatches", "المباريات"}, {"yesterday", "المباريات"}, {"weekend", "المباريات"}, {"livenow", "المباشر"}, {"adhkar", "الأذكار"},
         {"national", "المنتخب"}, {"cuppath", "الكأس"}, {"wisdom", "الحكمة"}, {"verse", "آية اليوم"}, {"hadith", "الحديث"}};
-    private static final String ONE = "%1$s، مع %2$s", TWO = "%1$s، مع %2$s و%3$s", THREE = "%1$s، مع %2$s و%3$s و%4$s", NONE = "%s، بدون بطاقات";
 
     static String name(String look) {
         String mix = LookHistory.values(look).get("presetCombo");
@@ -349,6 +348,7 @@ final class LookKeep {
             n = Words.of(n);
             if (!of.contains(n) && of.size() < 4) of.add(n);
         }
-        return S.tv(of.size() == 1 ? NONE : of.size() == 2 ? ONE : of.size() == 3 ? TWO : THREE, of.toArray());
+        Object[] w = of.toArray();
+        return w.length == 1 ? S.t("%s، بدون بطاقات", w) : w.length == 2 ? S.t("%1$s، مع %2$s", w) : w.length == 3 ? S.t("%1$s، مع %2$s و%3$s", w) : S.t("%1$s، مع %2$s و%3$s و%4$s", w);
     }
 }

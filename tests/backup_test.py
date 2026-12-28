@@ -53,7 +53,7 @@ saver_w = written(read(p) for p in APP.glob("*.java"))
 home_w = written(read(p) for p in list(HOME.glob("*.java")))
 adhan_w = written(read(p) for p in (HOME / "tilawah").glob("*.java"))
 setlist = {k for f in APP.glob("*.java") for k in re.findall(r'setList\("([A-Za-z]+)"', read(f))} | {"shows"}   # lists kept as one String (Prefs.setList; «shows» by its row's key)
-mine_key = {"presetMine_*"}   # Prefs.MINE, the same way
+mine_key = {"presetMine_*", "lookKept_*"}   # Prefs.MINE and LookKeep.KEPT, the same way
 const_keys = {"input_names"}   # InputLabels.KEY, written through a constant
 
 
@@ -73,7 +73,7 @@ def mismatches(keys, w, extra=()):
 
 
 check("every key of the screensaver's list is one the app writes, with the very type it writes (a wrong one would crash the getter after a restore)",
-      not mismatches(saver_keys, saver_w, mine_key) and 'MINE = "presetMine_";' in read(APP / "Prefs.java") and ".putString(MINE + at," in read(APP / "Prefs.java"), mismatches(saver_keys, saver_w, mine_key))
+      not mismatches(saver_keys, saver_w, mine_key) and 'MINE = "presetMine_";' in read(APP / "Prefs.java") and ".putString(MINE + at," in read(APP / "Prefs.java") and 'KEPT = "lookKept_";' in read(APP / "LookKeep.java") and "e.putString(KEPT + i," in read(APP / "LookKeep.java"), mismatches(saver_keys, saver_w, mine_key))
 check("every key of the home's and the adhan's lists is written by the home app, with that type",
       not mismatches(home_keys, home_w, const_keys) and not mismatches(adhan_keys, adhan_w), mismatches(home_keys, home_w, const_keys) + mismatches(adhan_keys, adhan_w))
 never = {"tasks", "taskSeq", "updateChannel", "latestChannel", "latestVersion", "autoUpdate", "ramtier", "ownRev", "ownMode", "homeMine", "lookPrev",

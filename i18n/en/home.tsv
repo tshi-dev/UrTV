@@ -1824,3 +1824,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 القائمة ممتلئة، شيل وحدة أول	The list is full, take one out first
 المؤذن والصوت	Muezzin and volume
 %s، الساعة %s	%s, at %s
+%1$s، مع %2$s	%1$s, with %2$s
+%1$s، مع %2$s و%3$s	%1$s, with %2$s and %3$s
+%1$s، مع %2$s و%3$s و%4$s	%1$s, with %2$s, %3$s and %4$s
+%s، بدون بطاقات	%s, no cards

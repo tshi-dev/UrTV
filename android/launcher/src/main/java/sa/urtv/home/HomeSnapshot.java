@@ -67,7 +67,7 @@ final class HomeSnapshot {
         FRESH.forget();
         File[] f = dir(c).listFiles();
         if (f != null) for (File x : f) x.delete();
-        c.getSharedPreferences(DIR, Context.MODE_PRIVATE).edit().putLong(WIPED, System.currentTimeMillis()).apply();   // the screensaver app lets its small ones of before go too (LookKeep.pictures)
+        c.getSharedPreferences("home_snapshot", Context.MODE_PRIVATE).edit().putLong(WIPED, System.currentTimeMillis()).apply();   // the screensaver app lets its small ones of before go too (LookKeep.pictures)
     }
 
     static File picture(Context c) { return new File(dir(c), FILE); }
@@ -76,7 +76,7 @@ final class HomeSnapshot {
     /** the look the picture is of; "" when nobody can say */
     static String look(Context c) { try { return new String(java.nio.file.Files.readAllBytes(new File(dir(c), LOOK).toPath()), "UTF-8"); } catch (java.io.IOException | RuntimeException e) { return ""; } }
     /** when the pictures were last let go because something private was hidden; 0: never */
-    static long wiped(Context c) { return c.getSharedPreferences(DIR, Context.MODE_PRIVATE).getLong(WIPED, 0); }
+    static long wiped(Context c) { return c.getSharedPreferences("home_snapshot", Context.MODE_PRIVATE).getLong(WIPED, 0); }
 
     /** the picture to draw, or null (none, stale, another key, unreadable) */
     static Bitmap load(Context c, int w, int h) {

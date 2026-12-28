@@ -25,7 +25,7 @@ public final class LooksKeepRun {
     return m;
   }
   /** what both apps' pages are told, without what a look draws */
-  static String told(Prefs p) { return p.fragment().replaceAll("(^|&)(panel|week|panel2|taskspill|searchpill|nightdim|clocksize|walldim|rows)=[^&]*", ""); }
+  static String told(Prefs p) { return p.fragment().replaceAll("(^|&)(panel|week|panel2|taskspill|searchpill|nightdim|clocksize|walldim|rows|islam)=[^&]*", ""); }
   static String home(Prefs p) { StringBuilder b = new StringBuilder(); for (String f : Prefs.PRESET_FIELDS) b.append(f).append('=').append(p.presetField(f)).append(' '); return b + p.settingsStyle() + " " + p.scenePacks() + " " + p.homeRows() + " " + p.fragment(); }
 
   static void look(String at, Prefs p, SaverCardsRun.SP sp, Map<String, Object> theirs, String told, String[] own, boolean photo, boolean cards) {

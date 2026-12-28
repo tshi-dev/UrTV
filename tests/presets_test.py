@@ -20,11 +20,11 @@ saver = (ROOT / "optimize/saver.sh").read_text(encoding="utf-8")
 arr = lambda name: re.findall(r'"([^"]*)"', prefs[prefs.index(f"static final String[] {name} = {{"):].split("};")[0].split("{", 1)[1])
 keys, names, fields = arr("PRESETS"), arr("PRESET_NAMES"), arr("PRESET_FIELDS")
 check("the seven looks with the owner's names, in his order", keys == ["tv", "couch", "tvos", "sport", "family", "calm", "clean"]
-      and names == ["تلفزيونك", "كنبة", "tvOS", "الملعب", "الصلوات", "ليل هادئ", "صورة وساعة"], (keys, names))
+      and names == ["تلفزيونك", "كنبة", "tvOS", "الملعب", "إسلامي", "ليل هادئ", "صورة وساعة"], (keys, names))
 about = arr("PRESET_ABOUT")
 check("each look has one short line, the owner's (two of them true to what the home shows: «والجاية منوّرة», and no large clock in «ليل هادئ», whose large clock is the screensaver's)",
       about == ["شكلك المعتاد: ساعتك وبطاقاتك والتطبيقات تحت", "ساعة كبيرة ورا الجبل، وثلاث بطاقات فوق التطبيقات", "بطاقة وحدة كبيرة تتبدل، وتطبيقات عريضة",
-                "مباراة فريقك كبيرة في الوسط، والمباشر والترتيب جنبها", "أوقات الصلوات كلها قدامك، والجاية منوّرة", "شاشة معتّمة والصلاة الجاية بس، للسهر والنوم",
+                "مباراة فريقك كبيرة في الوسط، والمباشر والترتيب جنبها", "كل الصلوات والجاية منوّرة، وآية اليوم وختمة البيت", "شاشة معتّمة والصلاة الجاية بس، للسهر والنوم",
                 "صورتك والساعة والتطبيقات بس، بدون أي بطاقة"], about)
 old = ("شكلك المعتاد\"", "صورة فقط", "مواقيت يومي", "مباريات اليوم +", "تركيبات", "أشكال بسيطة", "تصميم كامل")
 said = {f: [w for w in old if w in "\n".join(l.split(" //")[0] for l in (ROOT / f).read_text(encoding="utf-8").split("\n") if not l.lstrip().startswith(("*", "/*", "//")))]
@@ -41,8 +41,8 @@ check("«الملعب» is the football layout with the new sports cards", '"foo
       and all(f'{{"{c}", ' in prefs for c in ("livenow", "nextmatches", "minitable")), rows[keys.index("sport")])
 row = {k: [v.strip() for v in re.split(r",\s(?![^()]*\))", v)] for k, v in zip(keys, [re.sub(r'"([a-z]+(?:,[a-z]+)+)"', lambda m: '"' + m.group(1).replace(",", "+") + '"', r) for r in rows])}
 val = lambda k, f: row[k][fields.index(f)].strip('"')
-check("each look's values are still its own after the new order, and give what its line says: «الصلوات» the row of prayers, «ليل هادئ» the photo 40 % darker with the next prayer alone, «صورة وساعة» no card and no greeting",
-      val("family", "cards") == "prayerrow" and val("family", "saverPanel") == "prayers" and (val("calm", "wallDim"), val("calm", "cards"), val("calm", "nightDim"), val("calm", "clockSize")) == ("40", "nextprayer", "true", "large")
+check("each look's values are still its own after the new order, and give what its line says: «إسلامي» the prayers, the ayah and the khatma, «ليل هادئ» the photo 40 % darker with the next prayer alone, «صورة وساعة» no card and no greeting",
+      val("family", "cards") == "ISLAM_CARDS" and 'ISLAM_CARDS = "prayerrow,verse,khatma"' in prefs and val("family", "saverPanel") == "prayers" and (val("calm", "wallDim"), val("calm", "cards"), val("calm", "nightDim"), val("calm", "clockSize")) == ("40", "nextprayer", "true", "large")
       and (val("clean", "cards"), val("clean", "greeting"), val("clean", "clock")) == ("none", "false", "glass") and val("sport", "saverPanel") == "matchday", row)
 check("the two open questions are flags, both on: it replaces «شكل كنبة»; «صورة وساعة» hides the round buttons",
       "static final boolean PRESETS_REPLACE_COUCH = true;" in prefs and "static final boolean CLEAN_HIDES_BUTTONS = true;" in prefs
@@ -71,7 +71,7 @@ check("the row is in the first group of «الشكل» (one tree for every setti
       and '"رجّع الشكل السابق", "أشكال جاهزة", "رجّع بطاقاتك", "رتّب الشاشة بنفسك", "التخطيط", "ترتيب الشاشة", "تخصيص", "شكل كنبة", "المظهر على الرئيسية",' in hub and 'H + "خيارات أخرى للشكل", "شكل شاشة الإعدادات",' in hub and all(f'{{"{r}", LOOK}}' in hub for r in ("أشكال جاهزة", "شكل شاشة الإعدادات", "تخصيص", "رجّع بطاقاتك", "شكل كنبة")) and '{LOOK, H + "أشكال جاهزة والتخطيط", "رجّع الشكل السابق", "أشكال جاهزة",' in hub)
 put = st[st.index("    private void applyPreset(String key, boolean noCards) {"):].split("\n    }\n")[0]
 check("R-774: OK on the look (or the mix) that is on throws nothing of the person's away (its cases: tests/saver_cards_test.py)",
-      "prefs.chooseLook(key, noCards);" in put and "if (noCards || !key.equals(lookKey())) { setPreset(key, noCards); return; }" in prefs)
+      "prefs.chooseLook(key, noCards);" in put and "if (noCards || older || !key.equals(lookKey())) { setPreset(key, noCards); return; }" in prefs)
 PRE = ROOT / "android/app/src/main/assets/presets"
 have = sorted(p.name for p in PRE.iterdir())
 def size(p):   # a JPEG's width and height, from its own header
@@ -105,31 +105,31 @@ pick = st[st.index("\n    void pickLook(String key) {"):].split("\n    }\n")[0]
 check("R-1081: a mix that is on marks its look «الحالي» with the mix's own line, on the page, in «tvOS»'s settings and in the panel over the home, and OK there keeps it",
       "String pickKey(String key) { return !presetCombo().isEmpty() && key.equals(preset()) ? presetCombo() : key; }" in prefs
       and "mix != null && mix[3].equals(key) ? mix[2]" in prefs and "String pick = prefs.pickKey(key);" in pick and "applyPreset(pick);" in pick and "() -> pickLook(key)));" in st
-      and "conv(prefs.presetAbout(key))" in st and "prefs.presetAbout(Prefs.PRESETS[i])" in page and "final String now = prefs.preset();" in page
+      and "conv(prefs.presetAbout(key))" in st and "prefs.presetAbout(Prefs.PRESETS[i])" in page
       and "String now = prefs.preset();" in panel and "prefs.chooseLook(prefs.pickKey(key), false);" in panel)
 gone = ("MixPanel", "PresetMotion", "applyCombo", "looksHeight", "HEAD_FULL", "HEAD_SIMPLE", "combo-")
 check("the panel of the mixes is gone whole: its class, its motion, its pictures", not any(g in t for g in gone for t in (st, page, prefs)) and not (APP / "PresetMotion.java").exists())
 
 # ---- the page (R-1080; the owner's approved picture, 26 Dec 2026)
 check("the row opens the page, and the page tells what was picked: it writes nothing itself", "LooksPage.open(this, prefs, look, pics," in st[st.index("    private void pickPreset() {"):].split("\n    }\n")[0]
-      and "this::pickLook);" in st and not re.search(r"prefs\.(set|choose)", page) and "pick.on(Prefs.PRESETS[row]);" in page)
-to = page[page.index("    private void to(final int i) {"):].split("\n    }\n")[0]
+      and "this::pickLook, this::backLook);" in st and not re.search(r"prefs\.(set|choose)", page) and "pick.on(it.key);" in page)
+to = page[page.index("    private void to(final int i) {"):page.index("    /** a row at rest:")]   # and what it calls: place, move, pictures
 check("nothing jumps: every row is laid out once with room for its line (the tallest look's), a press moves rows and shows, never lays out; the title, the picture and the hints take no part in it",
       "tall = Math.max(tall, full[i].getMeasuredHeight());" in page and "translationY(y).setDuration(Motion.MS).setInterpolator(Motion.ease())" in to
       and not re.search(r"setLayoutParams|requestLayout|addView|removeView|setText\(|setTextSize|setPadding|title|hints", to))
 check("the block and the line answer in the press itself; the picture and the photo are read on the pictures' thread, and one that comes late is dropped",
       "lit[r].setAlpha(on ? 1f : 0f);" in to and to.index("lit[r].setAlpha") < to.index("io.execute(") and "if (asked != i) return;" in to and to.count("asked != i") == 2 and "inPreferredConfig = Bitmap.Config.RGB_565" in page)
-check("«الوضع الخفيف»: the rows and the pictures change at once, nothing moves", "calm = Motion.lite(a);" in page and "if (first || calm) rows[r].setTranslationY(y);" in to and "picture.put(big, !calm);" in to and "photo.put(behind, !calm);" in to)
+check("«الوضع الخفيف»: the rows and the pictures change at once, nothing moves", "calm = Motion.lite(a);" in page and "if (first || calm) { v.setTranslationY(y); v.setAlpha(alpha); }" in to and "picture.put(big, !calm);" in to and "photo.put(behind, !calm);" in to)
 check("the pictures are let go: the one before as soon as the new one stands, all of them when the page closes, and one that lands after that", "void release() { gone = true;" in page and "if (gone) { if (b != null) b.recycle(); return; }" in page
       and "photo.release(); picture.release();" in page)
 check("the page opens on the look that is on (Android's own first focus was the first row), on its photo, never a plain colour",
       "rows[first].setFocusedByDefault(true);" in page and page.index("photo.put(read(a,") < page.index("dialog.show();"))
-check("only the arrows, OK and Back: up and down walk the seven and stay at the ends, the sides do nothing, Back closes",
+check("only the arrows, OK and Back: up and down walk the rows and stay at the ends, the sides do nothing, Back closes",
       "next >= 0 && next < n" in page and "code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT" in page and "KEYCODE_BACK" not in page)
 check("focus is a solid block, no line: a look whose own block is close to its page gets its words' colour (a ring marked it)", "GlassStyle.contrast(look.focus | 0xFF000000, look.base) >= 3" in page
       and "setStroke" not in page and "GlassPaint.focused" not in page and "GlassPaint.fill(a, block, 0, 0)" in page)
-check("a screen reader hears the look, «الحالي» and its line; the title is the window's; the pictures are silent", "r.setContentDescription(says(" in page and "dialog.setTitle(asks);" in page and "NO_HIDE_DESCENDANTS" in page)
-check("large letters: the words get smaller first and the rows closer, all seven whole on the page; the start and the end of the language", "pitch = Math.min(px(PITCH), (px(1080 - FOOT - TOP) - tall) / (n - 1));" in page
+check("a screen reader hears the look, «الحالي» and its line; the title is the window's; the pictures are silent", 'r.setContentDescription(Words.of(it.name) + (it.tag.isEmpty() ? "" : S.sep() + Words.of(it.tag)) + ". " + Words.of(it.line));' in page and "dialog.setTitle(asks);" in page and "NO_HIDE_DESCENDANTS" in page)
+check("large letters: the words get smaller first; the list runs along so that the row in focus stands whole with its neighbours in sight, and what runs under the title or the foot is not drawn; the start and the end of the language", "over = Math.max(0, Math.min(Math.max(over, y0 + tall + below - room), y0 - above));" in to and "y + pitch > room + px(8) ? 0f" in to
       and "root.setLayoutDirection(Dir.layout());" in page and "Gravity.LEFT" not in page and "Gravity.RIGHT" not in page)
 words = (APP / "Words.java").read_text(encoding="utf-8")
 pats = words[words.index("static final String[] PATTERNS = {"):]

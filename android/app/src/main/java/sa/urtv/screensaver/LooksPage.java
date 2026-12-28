@@ -231,7 +231,7 @@ final class LooksPage {
             rest[r].setAlpha(on ? 0f : 1f);
             rows[r].setTranslationZ(on ? 1f : 0f);   // over the one that is still moving out of its room (no outline: no shadow)
             float y = place(r) + (r > i ? tall - pitch + px(6) : 0) - over;
-            // the last row in sight at either end is faint while there are more behind it; what is behind is not drawn over the title or the foot
+            // the last row in sight at either end is faint while there are more behind it; what is behind is not drawn
             float more = on ? 1f : y < -px(8) || y + pitch > room + px(8) ? 0f : r > 0 && y < pitch - px(8) && over > 0 || r < n - 1 && y + 2 * pitch > room + px(8) ? 0.4f : 1f;
             move(rows[r], y, more, first);
         }
