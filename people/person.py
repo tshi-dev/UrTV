@@ -87,7 +87,7 @@ def dressed(p,x="calm",f=None):
     """everything on: head, cap, thobe, head cloth, agal"""
     import cloth as cl,dress as dr
     f=f or face(p,x); C=subdiv(B(f["O"]["calm"]),hd.F[hd.G=="body"],2)[0]; P=H(C); Q=f["Q"]; N=H(normals(C,Q)); m=f["m"]; tv,tf=dr.thobe(P,Q,N,m,p); dr.under(p,m)
-    if p.get('bisht') is not None: dr.bisht(P,Q,N,m,p,**p['bisht']); tv=tv+H(normals(B(tv),tf))*.17 # the cloth lies on this closed form, not on the open cloak
+    if p.get('bisht') is not None: dr.bisht(P,Q,N,m,p,**p['bisht']); tv=tv+H(normals(B(tv),tf))*.22 # the cloth lies on this closed form, not on the open cloak
     if not p.get("cloth"): return f
     q=dict(p["cloth"]); kind=q.pop("kind","shemagh"); colr=q.pop("col","#F3F1EC"); r=dr.Ring(P,f["e"],q); [q.pop(k,0) for k in("agal_y","agal_tilt")]; cv,cf=dr.taqiyah(P,Q,N,r); mesh("cap",B(cv),cf,mat("cap",q.pop("cap",colr) if kind=="plain" else "#F5F3EE",.8,sss=.05,scale=.05)).modifiers.new("t","SOLIDIFY").thickness=.02
     key=json.dumps([p.get("cloth"),p.get("face"),p.get("age"),p.get("male")],sort_keys=True); fn=os.path.join(OUT,"drape_%s.npz"%hashlib.md5(key.encode()).hexdigest()[:8])

@@ -51,7 +51,7 @@ def thobe(P,Q,N,m,p):
 def torso_solid(V,F): return B(V),F
 def under(p,m):
     """takes away the skin that the robe covers, so it can never show through"""
-    import bmesh; o=bpy.data.objects["head"]; t=bmesh.new(); t.from_mesh(o.data); y=m.gn[1]-p.get("collar_drop",.60)-.08; bmesh.ops.delete(t,geom=[v for v in t.verts if v.co.z+.32*(-v.co.y-.4)<y+(.45 if abs(v.co.x)>.85 else 0)],context="VERTS"); t.to_mesh(o.data); t.free()
+    import bmesh; o=bpy.data.objects["head"]; t=bmesh.new(); t.from_mesh(o.data); y=m.gn[1]-p.get("collar_drop",.60)-.08; bmesh.ops.delete(t,geom=[v for v in t.verts if v.co.z+.32*(-v.co.y-.4)<y+(.45 if abs(v.co.x)>1.15 else 0)],context="VERTS"); t.to_mesh(o.data); t.free()
 def rounded(a,b,r):
     """distance to two borders that meet in a round corner"""
     k=r-np.hypot(np.maximum(r-a,0),np.maximum(r-b,0)); return np.where((a<r)&(b<r),k,np.minimum(a,b))
@@ -71,7 +71,7 @@ def clip(V,F,g):
     u=np.unique([i for f in O for i in f if i>=0]); m=-np.ones(len(W)+1,int); m[u]=np.arange(len(u)); return np.array(W)[u],m[np.array(O)],np.array(D)[u]
 def bisht(P,Q,N,m,p,col="#3A2417",gold="#B9924A"):
     """the cloak: hangs open from the shoulders over the thobe, a gold band along both edges and round the neck"""
-    ny=m.gn[1]-p.get("collar_drop",.60); tilt=-.32; yy=P[:,1]-tilt*(P[:,2]-.4); V,F,u=sub(P+N*(.24-.12*sm(ny-.3,ny+.3,yy))[:,None],Q,yy<ny+.34); V=lap(V,F,90); n=normals(V,F); x,y,z=V.T; ax=np.abs(x); V=V+n*(.05+.03*np.sin(ax*8+y*1.5)*sm(.6,1.4,ax)*(z>0))[:,None]
+    ny=m.gn[1]-p.get("collar_drop",.60); tilt=-.32; yy=P[:,1]-tilt*(P[:,2]-.4); V,F,u=sub(P+N*(.24-.12*sm(ny-.3,ny+.3,yy))[:,None],Q,yy<ny+.34); V=lap(V,F,90); n=normals(V,F); x,y,z=V.T; ax=np.abs(x); V=V+n*(.05+.09*sm(.9,1.6,ax)+.03*np.sin(ax*8+y*1.5)*sm(.6,1.4,ax)*(z>0))[:,None]
     o=mesh("b",B(V),F); W,Q2=subdiv(B(V),F,2); bpy.data.objects.remove(o); V=H(W); x,y,z=V.T; ax=np.abs(x); yy=y-tilt*(z-.4); top=ny+.20; V2,F2,dist=clip(V,Q2,rounded(ax-(.33+.10*np.clip(top-yy,0,3))+3*np.maximum(.45-z,0),top-yy,.55)); u2=np.arange(len(V2))
     M=mat("bisht",col,.72,sheen=.5,spec=.25); T=M.node_tree; b=T.nodes["Principled BSDF"]; a=T.nodes.new("ShaderNodeAttribute"); a.attribute_name="edge"; r=T.nodes.new("ShaderNodeValToRGB"); r.color_ramp.interpolation="CONSTANT"; e=r.color_ramp.elements; L=[(0,gold),(.058,"#7A5A24"),(.066,gold),(.080,col)]
     while len(e)<4: e.new(.5)
