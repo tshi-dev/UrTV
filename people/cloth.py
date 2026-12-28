@@ -64,7 +64,7 @@ def drape(f,ring,rect=None,side=13.,n=96,front=1.78,thick=.115,steps=(260,100,52
                     else: continue
                 if n_ not in st: i0=int(np.argmin((A_-aa)**2+(B_-.1)**2)); st[n_]=(i0,np.nonzero((np.abs(A_-aa)<.34)&(B_<.5))[0],X[i0].copy())
                 i0,N_,p0=st[n_]; K=[p0]+[np.array(v,float) for v in path]; t=min(1,u_/.55)*(len(K)-1); a=min(int(t),len(K)-2); r=t-a; r=r*r*(3-2*r); X[N_]+=(K[a]*(1-r)+K[a+1]*r-X[i0])*(1. if u_<.6 else .25)
-            m=(np.abs(A_)<1.0)&(B_<1.1); dd,g=f(X[m],True); lim=thick+.05+.17*np.clip(1-B_[m]/.9,0,1); X[m]-=g*(np.maximum(dd-lim,0)*.10)[:,None]
+            m=((np.abs(A_)<1.75)&(B_<1.6)) if rect else ((np.abs(A_)<1.0)&(B_<1.1)); dd,g=f(X[m],True); lim=thick+(.02 if rect else .05+.17*np.clip(1-B_[m]/.9,0,1)); X[m]-=g*(np.maximum(dd-lim,0)*(.3 if rect else .10))[:,None]
         if s%120==0: print("cloth",s,round(time.time()-t0,1),"s",X.min(0).round(1),X.max(0).round(1),flush=True)
     X=settle(X,f,C,thick,w); X=X if rect else crease(X,UV,side,f); a,e,L,k=C[0]; print("stretch %.3f"%np.abs(np.linalg.norm(X[e]-X[a],axis=1)/L-1).mean(),"deepest",f(X).min().round(3)); return X,UV,Fc
 def settle(X,f,C,thick,w):
@@ -75,7 +75,7 @@ def settle(X,f,C,thick,w):
         X=X+.35*(S/n[:,None]-X)*(n>3)[:,None]
         for _ in range(3): d,g=f(X,True); X=X+g*np.maximum(thick-d,0)[:,None]
     return X
-def crease(X,UV,side,f,front_len=1.0,amp=.06,wide=.09):
+def crease(X,UV,side,f,front_len=1.0,amp=.10,wide=.10):
     """the ironed fold that runs back from the middle of the front edge (mirzam)"""
     q=2**-.5; a=(UV[:,0]-UV[:,1])*q; b=side*q-(UV[:,0]+UV[:,1])*q; w=np.exp(-(a/wide)**2)*np.clip(1-b/front_len,0,1)**.5; d,g=f(X,True); return X+g*(amp*w)[:,None]
 def shemagh_image(px=128,red="#B01E2B",white="#F4EEE6",reps=1):

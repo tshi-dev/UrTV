@@ -32,7 +32,7 @@ def neckring(P,y,zc=None,tilt=0,seg=96):
 def thobe(P,Q,N,m,p):
     """body cloth over the shoulders with a standing collar and a buttoned strip. returns (vertices, faces) for the cloth to lie on"""
     ny=m.gn[1]-p.get("collar_drop",.60); col=p.get("robe","#F4F2EE"); mt=mat("thobe",col,.78,sss=.05,sheen=.2,scale=.05,radius=(1,.9,.8),spec=.2); tilt=-.32
-    yy=P[:,1]-tilt*(P[:,2]-.4); low=yy<ny+.16; V,F,u=sub(P+N*(.10-.055*sm(ny-.35,ny+.1,yy))[:,None],Q,low); V=lap(V,F,60); n0=normals(V,F); x,y,z=V.T; ax=np.abs(x)
+    yy=P[:,1]-tilt*(P[:,2]-.4); low=yy<ny+.30; V,F,u=sub(P+N*(.10-.055*sm(ny-.25,ny+.2,yy))[:,None],Q,low); V=lap(V,F,60); n0=normals(V,F); x,y,z=V.T; ax=np.abs(x)
     fold=.022*np.sin(ax*7+y*3.2)*sm(.5,1.3,ax)*sm(.1,.8,ny-y)*(z>0)+.018*np.sin(x*9+1.3*y)*sm(.3,1.2,ny-y); V=V+n0*fold[:,None]; o=mesh("thobe",B(V),F,mt); t=o.modifiers.new("t","SOLIDIFY"); t.thickness=.03
     if p.get('plain_robe'): return V,F
     g,r,cz=neckring(P,ny+.12,tilt=tilt); hh=p.get("collar_h",.36); K=9; gap=.045; W=[]; a=np.concatenate([np.linspace(gap,2*math.pi-gap,150)]); ri=np.interp((a+math.pi)%(2*math.pi)-math.pi,np.r_[g,math.pi],np.r_[r,r[0]]); rows=[]

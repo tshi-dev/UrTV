@@ -28,6 +28,7 @@ def macro(V,age,male,weight):
         for g,wg in (("male",male),("female",1-male)):
             for r,wr in RACE.items(): add(V,f"macro/{r}-{g}-{a}",wa*wg*wr)
             if weight: add(V,f"macro/universal-{g}-{a}-averagemuscle-{'max' if weight>0 else 'min'}weight",wa*wg*abs(weight))
+EY0,EZ0=8.216,1.305
 FIT=[("nose/nose-scale-horiz-incr",AL,0),("mouth/mouth-scale-horiz-incr",MC,0),("eyes/~eye-trans-out",IC,0),("eyes/~eye-scale-incr",OC,0)]
 def measure(V): return dict(eye_outer_width=200*V[OC,0],eye_inner_width=200*V[IC,0],nose_width=200*V[AL,0],mouth_width=200*V[MC,0],nasion_to_subnasale=100*(V[NA,1]-V[SN,1]),subnasale_to_chin=100*(V[SN,1]-V[GN,1]))
 def smooth(a,b,x): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
@@ -41,9 +42,9 @@ def shape(p):
                 if key not in goal: continue
                 m=measure(V)[key]; U=V.copy(); add(U,n,.1); g=(measure(sym(U))[key]-m)/.1
                 if abs(g)>1e-3: add(V,n,float(np.clip((goal[key]-m)/g,-.5,.5))); V=sym(V)
-    return V
+    e=(V[EYE].min(0)+V[EYE].max(0))/2; k=p.get("grow",1.); V=(V-e*[0,1,1])*k+e*[0,1,1]; V[:,1]+=EY0-e[1]; V[:,2]+=EZ0-e[2]; return V # everybody's eyes at one height
 EXPR=dict(calm={},
- smile={"expr/mouth-corner-puller":.85,"expr/mouth-parling":.6,"expr/mouth-open":.05,"expr/eye-@-slit":.22,"expr/eyebrows-@-up":.12},
+ smile={"expr/mouth-corner-puller":.9,"expr/mouth-parling":.62,"expr/mouth-open":.05,"expr/eye-@-slit":.22,"expr/eyebrows-@-up":.12},
  laugh={"expr/mouth-corner-puller":.85,"expr/mouth-open":.42,"expr/mouth-parling":.35,"expr/eye-@-slit":.3,"expr/eyebrows-@-up":.3},
  win={"expr/mouth-corner-puller":.75,"expr/mouth-open":.25,"expr/mouth-parling":.3,"expr/eyebrows-@-up":.75,"expr/eye-@-opened-up":.5},
  lose={"expr/mouth-depression":.55,"expr/eyebrows-@-inner-up":.85,"expr/eye-@-closure":.22,"expr/mouth-compression":.2})
