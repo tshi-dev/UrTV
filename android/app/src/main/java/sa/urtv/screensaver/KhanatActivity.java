@@ -210,6 +210,27 @@ public class KhanatActivity extends GameActivity {
         }
     }
 
+    // ---------------------------------------------------------------- the moving «طريقة اللعب»: these same screens over a round that is only for show
+
+    private static final int SHOW_SECS = 90; private long showLeft; private boolean byPhones() { return showing() || onPhones(); }
+    @Override protected int[][] howtoRemote() { return new int[][] {{1600, 2000}, {2400, 800, 1500}, {2000, 2000, 2400}}; }
+    @Override protected void howtoPose(HowToScript s, HowToScene v) {
+        KhanatEngine g = game; Screen on = screen; String[] n = names; int[][] w = who; int k = sel, b = s.beat, first = firstSeat; boolean e = examples, st = settled; String[][] t = typedAns; boolean ph = s.way.equals(HowToScript.PHONES);
+        try {
+            int sides = ph ? 3 : 2; names = ph ? showNames(3) : teamNames(2); who = cast(sides, false); sel = 0; firstSeat = -1; examples = false; settled = true; typedAns = new String[0][0];
+            showLeft = s.step == 0 ? SHOW_SECS * 1000L : 52_000 - s.before(false); game = new KhanatEngine(sides, 5, java.util.Arrays.copyOf(BOX_KEYS, 5), java.util.Collections.singletonList(HowToShow.khanatLetter(en)), rnd);
+            screen = s.step == 0 ? b == 0 ? Screen.LETTER : Screen.WRITING : s.step == 1 ? ph || b < 2 ? Screen.WRITING : Screen.WHO : b == s.beats[2].length - 1 ? Screen.SCORE : Screen.REVEAL;
+            if (ph && s.step == 1 && b == s.beats[1].length - 1) firstSeat = 0;   // the first one is in: the last seconds run
+            if (s.step == 2) {
+                game.write(); game.stop(false); int at = !ph && b == 1 ? 1 : 0; if (ph) typedAns = HowToShow.khanatWords(en);
+                for (int box = 0; box < 5; box++) { for (int i = 0; i < sides; i++) game.marks[box][i] = ph ? box == 0 && i > 0 ? KhanatEngine.SAME : KhanatEngine.VALID : box == 1 ? KhanatEngine.SAME : box == 4 && i == 1 ? KhanatEngine.NONE : KhanatEngine.VALID; if (screen == Screen.SCORE || box < at) game.nextBox(); }
+                if (screen == Screen.REVEAL) sel = sides;
+            }
+            if (!ph) v.remote(s.step == 1 && b >= 1 ? HowToScene.OK : HowToScene.NONE); draw();
+        } finally { game = g; screen = on; names = n; who = w; sel = k; firstSeat = first; examples = e; settled = st; typedAns = t; }
+    }
+    @Override protected void howtoTick(HowToScript s, long ms) { if (bar != null && s.step < 2) bar.set(Math.max(0, showLeft - ms)); }
+
     // ---------------------------------------------------------------- screens
 
     private String roundLine() { return game.tiebreak ? S.t("جولة فاصلة") : S.t("الجولة %s من %s", num(game.round + 1), num(game.rounds)); }
@@ -260,10 +281,10 @@ public class KhanatActivity extends GameActivity {
         t.addView(glyph(game.letter, fitSize(game.letter, 230, 300, 300, 1), GameLook.WORD), new FrameLayout.LayoutParams(-1, -1)); root.addView(t, at(320, 310, x, 196));
         String say = en ? S.t("كلمة لكل خانة تبدأ بهذا الحرف") : S.t("كلمة لكل خانة تبدأ بحرف %s", letterName(game.letter, false).trim());   // the letter's name too: ه and ٥ look alike
         root.addView(card(say, 76, GameLook.CARD, w - 344, 310, 3), at(w - 344, 310, x + 344, 196));
-        int secs = SECONDS[chips.picked("time")];
-        if (secs > 0) { bar = new TimeBar(w, 18, scene.box(w, 18, 1920 - x - w, 530), GameLook.soft(GameLook.WORD, 0x66), secs * 1000L); bar.set(clock.leftMs(System.currentTimeMillis())); }
+        int secs = posing() ? SHOW_SECS : SECONDS[chips.picked("time")];
+        if (secs > 0) { bar = new TimeBar(w, 18, scene.box(w, 18, 1920 - x - w, 530), GameLook.soft(GameLook.WORD, 0x66), secs * 1000L); bar.set(posing() ? showLeft : clock.leftMs(System.currentTimeMillis())); }
         boxTiles(x, w, 564);
-        if (onPhones()) { String line = S.t("اكتبوا في جوالاتكم"); if (firstSeat >= 0) speaks(S.t("أول جواب، وباقي ثواني"), phones.room.name(firstSeat), phones.room.look(firstSeat), GamePeople.WON, phoneColour(firstSeat), 1920 - x - w, 834, w, 132); else root.addView(centered(line, fitLine(line, 48, w), GameLook.LAMP, true), at(w, 80, x, 838)); }
+        if (byPhones()) { String line = S.t("اكتبوا في جوالاتكم"); if (firstSeat >= 0) speaks(S.t("أول جواب، وباقي ثواني"), showing() ? names[firstSeat] : phones.room.name(firstSeat), showing() ? who[firstSeat][0] : phones.room.look(firstSeat), GamePeople.WON, playerColour(firstSeat), 1920 - x - w, 834, w, 132); else root.addView(centered(line, fitLine(line, 48, w), GameLook.LAMP, true), at(w, 80, x, 838)); }
         hints(S.t("اختيار"), S.t("خلّصنا"), S.t("رجوع"), S.t("إيقاف مؤقت"));
     }
 

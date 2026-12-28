@@ -46,7 +46,7 @@ public class LinkActivity extends PartyActivity {
     @Override protected boolean inPlay() { return screen != Screen.SETUP && screen != Screen.LEARN && screen != Screen.LOBBY && screen != Screen.END; }
     @Override protected String namesKind() { return chips != null && together() ? null : "teams"; }
     @Override protected int namesCount() { return 2; }
-    private boolean together() { return chips.picked("kind") == 1; }
+    private boolean together() { return !posing() && chips.picked("kind") == 1; }
     private int least() { return together() ? LinkGame.MIN_TOGETHER : LinkGame.MIN_PLAYERS; }
 
     @Override protected void onCreate(Bundle b) {
@@ -251,9 +251,26 @@ public class LinkActivity extends PartyActivity {
     /** no clue was given yet: another 25 words cost nobody anything (only where nobody saw a key on the TV) */
     private boolean untouched() { return onPhones() && game.phase == LinkGame.Phase.CLUE && game.clues == 0; }
 
-    // ---- the screens
+    // ---------------------------------------------------------------- the moving «طريقة اللعب»: these same screens over a board that is only for show
+
+    @Override protected int[][] howtoRemote() { return new int[][] {{1400, 2600}, {1300, 800, 800, 1600}, {900, 900, 800, 1100, 2300}}; }
+    @Override protected void howtoPose(HowToScript s, HowToScene v) {
+        LinkGame g = game; Screen on = screen; int nr = number, la = last, de = dealt, k = sel, b = s.beat; long le = left, bl = blackAt; TextView ck = clock; String[] n = names; int[][] w = who; boolean ph = s.way.equals(HowToScript.PHONES);
+        try {
+            names = teamNames(2); who = cast(2, false); last = dealt = -1; blackAt = 0; left = 1000L * TURN_CLOCK[chips.picked("clock")]; number = 1; sel = 12;
+            List<String[]> words = new ArrayList<>(); for (String x : HowToShow.BOARD) words.add(new String[] {S.tv(x), S.tv(x), "", ""});
+            game = new LinkGame(words, new java.util.Random(1), LinkGame.TEAM1, false); System.arraycopy(HowToShow.KINDS, 0, game.key, 0, LinkGame.CELLS); int two = HowToShow.LINKED.length;
+            if (!ph && s.step == 0 && b == 0) { showHand(S.t("كابتن %s", names[0]), null, null); v.remote(HowToScene.NONE); return; }
+            screen = ph || s.step == 2 || s.step == 1 && b == 3 ? Screen.PLAY : Screen.KEY; if (screen == Screen.KEY && s.step == 1 && b > 0) number = two;
+            if (s.step == 2 || ph && s.step == 1 && b == 4 || !ph && s.step == 1 && b == 3) game.clue(two, ph ? S.tv(HowToShow.SEA) : "");
+            if (s.step == 2) { int open = b == 0 ? 0 : b < 3 ? 1 : 2; for (int i = 0; i < open; i++) game.guess(HowToShow.LINKED[i]); sel = HowToShow.LINKED[b < 2 ? 0 : 1]; }
+            if (s.step == 2 && b == 4) { for (int i = 0; i < LinkGame.CELLS; i++) if (game.key[i] == LinkGame.TEAM1) game.shown[i] = true; game.winner = LinkGame.TEAM1; game.phase = LinkGame.Phase.END; screen = Screen.BOARD; }
+            if (!ph) v.remote(s.step == 1 && b == 1 ? HowToScene.NEXT : s.step == 1 && b == 2 || s.step == 2 && (b == 1 || b == 3) ? HowToScene.OK : HowToScene.NONE); draw();
+        } finally { game = g; screen = on; number = nr; last = la; dealt = de; sel = k; left = le; blackAt = bl; clock = ck; names = n; who = w; }
+    }
+
+    // ---------------------------------------------------------------- the screens
     @Override protected boolean ownGround() { onGround(GameLook.LINK_WOOD[1]); root.setBackground(table.wood()); View sadu = scene.weave("sadu", 36); if (sadu != null) root.addView(sadu, at(-1, 36, 0, 0)); return true; }
-    @Override protected boolean drawHowTo() { learn(); return true; }
     @Override protected void draw() {
         clock = null;
         switch (screen) {
@@ -273,8 +290,8 @@ public class LinkActivity extends PartyActivity {
     private void play() {
         board(false); String t = names[game.turn - 1];
         if (game.phase == LinkGame.Phase.CLUE) {
-            int cap = onPhones() ? captains[game.turn - 1] : -1;
-            speaks(cap >= 0 ? S.t("الكابتن: كلمة وحدة، وكم كلمة تربط؟") : "", cap >= 0 ? phones.room.name(cap) : game.clues == 0 && !together() ? S.t("%s يبدأون، ولهم %s كلمات", t, num(9)) : S.t("دور %s", t),
+            int cap = onPhones() ? captains[game.turn - 1] : -1; boolean named = cap >= 0 || showing();
+            speaks(named ? S.t("الكابتن: كلمة وحدة، وكم كلمة تربط؟") : "", showing() ? S.t("سارة") : cap >= 0 ? phones.room.name(cap) : game.clues == 0 && !together() ? S.t("%s يبدأون، ولهم %s كلمات", t, num(9)) : S.t("دور %s", t),
                 cap >= 0 ? phones.room.look(cap) : who[game.turn - 1][0], GamePeople.THINK, GameLook.LINK_KIND[game.turn][0], BOARD_X, 36, 1320, 156);
             if (untouched()) hints(S.t("اختيار"), S.t("كلمات ثانية"), S.t("رجوع"), S.t("إيقاف مؤقت")); else hints(S.t("رجوع"), S.t("إيقاف مؤقت")); return;
         }

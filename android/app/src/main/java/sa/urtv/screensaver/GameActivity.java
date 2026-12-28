@@ -158,6 +158,7 @@ public abstract class GameActivity extends Activity {
     }
 
     /** draw again: the pause card, the hand-over, or the game's own screen */
+    private boolean taught;
     private boolean counted;   // this round is in the day's sums (Counts)
     /** the round starts again only because the people changed between the phones and the remote: it is the same one for the day's sums. The setup page drawn for anything else ends it. */
     private boolean again, switching;
@@ -169,7 +170,7 @@ public abstract class GameActivity extends Activity {
         boolean on = gameOn();
         boolean over = counted && !on && !again;
         if (on != counted) { counted = on; if (on && !again) Counts.played(this, countId(), countPhones()); if (on && !again) { homeDone = homeCut = false; homeLine = null; homeBy.clear(); } }
-        if (on) again = false;
+        if (on) { again = false; if (!taught) { taught = true; GamePrefs.setLearnt(this, id()); } }   // a round is on: how to play is not offered again
         scene.stop(); look(); onColour = false; hintsAt = 96;
         if (howtoOpen) { showHowTo(); return; }
         ready = null;
@@ -205,9 +206,7 @@ public abstract class GameActivity extends Activity {
         if (e.getAction() != KeyEvent.ACTION_DOWN) return true;   // the key is ours whole: its release never reaches another screen
         if ((ok || back) && e.getRepeatCount() > 0) return true;   // held down: one press, one step (it ran through the next player's secret, the answers, the pause card); the arrows go on
         if (howtoOpen && moving == null && howtoView == null && dy > 0) { rules = true; redraw(); return true; }   // from a game's own pictures (drawHowTo) to the words
-        if (howtoOpen && moving != null) { if (back) closeHowTo(); else if (ok) playFromHowTo(); else if (dx != 0) moving.go(dx); else if (dy > 0) { rules = true; redraw(); } return true; }   // the moving part: ◀ ▶ its steps, OK plays, ▼ all the rules
-        if (howtoOpen && rules && (back || dy < 0 && howtoView != null && !howtoView.canScroll(-1))) { rules = false; if (script != null) script.wake(); redraw(); return true; }   // from the rules back up to it, or to the game's own pictures
-        if (howtoOpen) { if (back) closeHowTo(); else if (dy != 0 && howtoView != null) howtoView.scroll(dy); return true; }   // the panel: Back closes, ▲ ▼ scroll
+        if (howtoOpen) { howToKey(HowToKeys.key(moving != null, rules, howtoView == null || !howtoView.canScroll(-1), back, ok, dx, dy, howToOk())); return true; }   // the panel: ◀ ▶ its steps, OK plays, ▼ all the rules, Back closes
         if (namesMode > 0) keyNames(back, ok, dx, dy);
         else if (joining) keyJoining(back, ok, dx != 0 ? dx : dy);
         else if (pauseCard) keyPause(back, ok, dy);
@@ -227,9 +226,17 @@ public abstract class GameActivity extends Activity {
     protected boolean drawHowTo() { return false; }
 
     // the moving part (HowToScene): the game gives the beats and, for each, puts a round that is only for show in its own fields and draws its own screen
+    /** what the moving part is found under (HowToShow.of): the game's id, or for a game of the engine what it is made of */
+    protected String howtoKey() { return id(); }
     /** the beats for the way of playing that is chosen now; null: this game has words only */
-    protected HowToScript howtoScript() { return null; }
-    protected final HowToScript script(String way, int[][] beats, int... still) { return new HowToScript(id(), way, beats, still, scene.moves && scene.on()); }
+    protected HowToScript howtoScript() {
+        HowToShow.Beat[][] show = withPhones() ? HowToShow.of(howtoKey(), en, S::tv) : null; if (show != null) return HowToScript.phones(howtoKey(), show, scene.moves && scene.on());
+        int[][] beats = withPhones() ? null : howtoRemote(); return beats == null ? null : new HowToScript(id(), HowToScript.REMOTE, beats, scene.moves && scene.on());
+    }
+    /** the beats with one remote, in milliseconds; null: this game has none */
+    protected int[][] howtoRemote() { return null; }
+    /** the way of playing that is explained: on the setup page what is chosen there now, whatever the last round was; in a round, how it is played */
+    private boolean withPhones() { return ready == null ? onPhonesNow() : ready.get("phones") != null ? ready.picked("phones") == 1 : GameRegistry.needsPhones(id()); }
     /** one beat: the game sets its screen for show, calls draw(), and puts its own state back (try, finally) */
     protected void howtoPose(HowToScript s, HowToScene v) { }
     /** `ms` into the beat that stands: a clock of the game that runs */
@@ -238,15 +245,26 @@ public abstract class GameActivity extends Activity {
     static String[] halves(String both) { return new String[] {QuizRoom.half(both, false), QuizRoom.half(both, true)}; }
     /** a screen is drawn for show: nothing of it is counted, kept or heard */
     protected final boolean posing() { return posing; }
+    /** … and it is the way with phones: there is no room then, so a screen that asks who is on the phones asks this first */
+    protected final boolean showing() { return posing && script != null && script.way.equals(HowToScript.PHONES); }
+    /** the four people of a show, `n` of them */
+    protected final String[] showNames(int n) { return java.util.Arrays.copyOf(new String[] {S.t("سارة"), S.t("فهد"), S.t("نورة"), S.t("ماجد"), S.t("ريم")}, n); }
     final void howtoDraw(HowToScript s, HowToScene v, FrameLayout into) {
         FrameLayout r = root; boolean p = pauseCard, d = homeDone, c = confetti, g = onColour; PhonePlay ph = phones; int inset = titleInset;
         root = into; scene.into(into, true); posing = homeDone = true; pauseCard = confetti = false; phones = null;
         try { howtoPose(s, v); } finally { root = r; scene.into(r, false); posing = false; homeDone = d; pauseCard = p; confetti = c; onColour = g; phones = ph; titleInset = inset; }
     }
-    /** «العب» under the moving part: from the setup page the round starts, from the pause it goes on, from anywhere else the panel closes */
-    private void playFromHowTo() {
-        GameChips c = ready; boolean p = pauseCard; closeHowTo();
-        if (c != null) { c.help = false; c.next(); onKey(false, true, 0, 0); } else if (p && !none && !joining) closePause();   // with the room open over the paused round it stays paused: the room goes on with it
+    /** what OK under the moving part does here */
+    private HowToKeys.Act howToOk() { return HowToKeys.ok(ready != null, joining, pauseCard, none); }
+    private void howToKey(HowToKeys.Act act) {
+        switch (act) {
+            case CLOSE: closeHowTo(); return;
+            case START: { GameChips c = ready; closeHowTo(); if (c != null) { c.help = false; c.next(); onKey(false, true, 0, 0); } return; }
+            case GO_ON: closeHowTo(); closePause(); return;
+            case STEP_ON: moving.go(1); return; case STEP_BACK: moving.go(-1); return;
+            case RULES: rules = true; redraw(); return; case STEPS: rules = false; if (script != null) script.wake(); redraw(); return;
+            case DOWN: case UP: if (howtoView != null) howtoView.scroll(act == HowToKeys.Act.DOWN ? 1 : -1); return;
+            default: }
     }
     private void showHowTo() {
         GameHowTo.Content c = howtoContent();
@@ -255,7 +273,7 @@ public abstract class GameActivity extends Activity {
         if (script != null && !rules) {
             TextView g = text(gameName(), fitLine(gameName(), 46, 460), GameLook.LAMP, true); g.setGravity(Gravity.END); g.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_END); g.setSingleLine(true); root.addView(g, atEnd(470, 70, 96, 112));
             moving = new HowToScene(this, script); root.addView(moving, new FrameLayout.LayoutParams(-1, -1));
-            hints("◀ ▶", S.t("الخطوات"), S.t("اختيار"), ready != null ? S.t("العب") : pauseCard && !none ? S.t("متابعة") : S.t("إغلاق"), "▼", S.t("كل القواعد"), S.t("رجوع"), S.t("إغلاق")); return;
+            hints("◀ ▶", S.t("الخطوات"), S.t("اختيار"), howToOk() == HowToKeys.Act.START ? S.t("العب") : howToOk() == HowToKeys.Act.GO_ON ? S.t("متابعة") : S.t("إغلاق"), "▼", S.t("كل القواعد"), S.t("رجوع"), S.t("إغلاق")); return;
         }
         if (!rules && drawHowTo()) { hints("▼", S.t("كل القواعد"), S.t("رجوع"), S.t("إغلاق")); return; }
         boolean men = peek(160, GameHowToView.BODY_Y); TextView g = text(gameName(), fitLine(gameName(), 46, 460), GameLook.LAMP, true); g.setGravity(Gravity.END); g.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_END); g.setSingleLine(true);
@@ -424,6 +442,11 @@ public abstract class GameActivity extends Activity {
     /** drop a hand-over without showing its secret and without running its `done` (the round ended, the game moved on); the caller redraws */
     protected final void cancelHandOver() { hand = 0; handDone = null; handCount = null; handSecret = ""; }
 
+    /** «طريقة اللعب»: the page of the remote's round, before the secret (`secret` null) or with it, over a round for show; nothing is kept */
+    protected final void showHand(String name, String secret, String note) {
+        int h = hand; String n = handName, x = handSecret, o = handNote; TextView c = handCount;
+        try { hand = secret == null ? 1 : 3; handName = name; handSecret = secret; handNote = note; drawHand(); } finally { hand = h; handName = n; handSecret = x; handNote = o; handCount = c; }
+    }
     private void drawHand() {
         boolean full = scene.on(); page(hand == 3 ? handName : gameName(), hand == 3 ? S.t("لك وحدك") : null);
         if (hand == 3) {
@@ -609,6 +632,8 @@ public abstract class GameActivity extends Activity {
      * clips what is taller than its box, which cut the dots of a big letter and the line under a short block (the time bar's ticks sit right under it). The kit's one answer, so no game clips.
      */
     protected final float fitSize(CharSequence words, float size, float w, float h, int maxLines) { return fitSize(words, size, w, h, maxLines, 40); }
+    /** the same down to `least`, and never so large that a word is cut in two */
+    protected final float wordSize(String s, float size, float w, float h, int lines, float least) { float f = size; for (String one : s.split("\\s")) while (f > least && measure(one, f) > w) f -= 1; return fitSize(s, f, w, h, lines, least); }
     private float fitSize(CharSequence words, float size, float w, float h, int maxLines, float least) {
         android.text.TextPaint paint = new android.text.TextPaint(); paint.setTypeface(display());
         for (float f = size; f > least; f -= 4) {
@@ -904,7 +929,6 @@ public abstract class GameActivity extends Activity {
         if (!ok) return false;
         if (c.help) { openHowTo(); return false; }   // OK on the «!»
         if (c.onButton() && c.btn == 2) { openHowTo(); return false; }   // «شوفوا كيف تنلعب»
-        if (c.onButton() && c.btn == 0 && (c.get("phones") == null || remoteOn(c) || QuizActivity.lanAddress() != null)) GamePrefs.setLearnt(this, id());   // no network, no room: nobody has played it yet
         if (c.onButton()) {
             if (c.btn == 1) { openNames(); return false; }
             return true;

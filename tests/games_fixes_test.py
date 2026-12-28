@@ -68,7 +68,7 @@ check("4: the old colour (the dark word on every cell) was unreadable on a night
 ch = src("CharadesActivity.java"); eng = src("games/charades/CharadesGame.java")
 check("5: a new word waits behind a cover on one remote (OK or ▲ shows it, the clock stands still while it is open, never with phones); the screen says so and shows nothing of the word",
       "public boolean coverNext = true;" in eng and "if (coverNext) { visible = false; covered = true; }" in eng and "held = Math.max(0, deadline - clock.now())" in eng and "game.coverNext = !onPhones();" in ch
-      and "game.covered() && !onPhones()" in ch and 'S.t("الممثل: اضغط اختيار لتشوفها")' in ch and "game.uncover()" in ch)
+      and "game.covered() && !byPhones()" in ch and "boolean byPhones() { return showing() || onPhones(); }" in ch and 'S.t("الممثل: اضغط اختيار لتشوفها")' in ch and "game.uncover()" in ch)
 check("5: its words have their English", all(tsv.get(w) for w in ("الكلمة الجاية جاهزة", "الممثل: اضغط اختيار لتشوفها", "الباقين: غطّوا عيونكم قبل ما يضغط")))
 
 # 6: the letter «ه» and the digit «٥», the zero: the cause is the script, not a missing glyph
@@ -122,7 +122,7 @@ check("10: «الأسرع» has nine rows, all nine on the page, and the last is
 # the review of 23 December 2026 (R-657 to R-667)
 keys = code(base).split("public boolean dispatchKeyEvent(KeyEvent e) {")[1].split("\n    }")[0]
 check("a held OK or Back is one press: its repeats are swallowed before any screen gets them (the arrows go on repeating); Menu and a colour key the same",
-      0 < keys.find("if ((ok || back) && e.getRepeatCount() > 0) return true;") < keys.find("if (howtoOpen) { if (back)") and "ACTION_DOWN && e.getRepeatCount() == 0) {\n                if (howtoOpen) closeHowTo();" in keys and "if (e.getRepeatCount() > 0 && colourUsed == colour) return true;" in keys)
+      0 < keys.find("if ((ok || back) && e.getRepeatCount() > 0) return true;") < keys.find("if (howtoOpen) { howToKey(") and "ACTION_DOWN && e.getRepeatCount() == 0) {\n                if (howtoOpen) closeHowTo();" in keys and "if (e.getRepeatCount() > 0 && colourUsed == colour) return true;" in keys)
 quiz = code(src("QuizActivity.java")); room_open = quiz.split("private void openRoom() {")[1].split("\n    }")[0]; shut = quiz.split("void closeRoom() {")[1].split("\n    }")[0]
 check("«الأسرع» with one remote: what was asked is kept also when the round is left or goes to the phones, not only at the result",
       "protected void onPause() { homes.pause(); super.onPause(); asked(); }" in quiz and "if (turns != null) keep(); turns = null;" in room_open and "private void keep() { asked(); QuizBank.playing = false; }" in quiz)

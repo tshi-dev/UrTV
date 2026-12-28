@@ -22,7 +22,7 @@ final class PhonePlay {
     static PhonePlay open(final GameActivity ctx, final String game) {
         InetAddress lan = QuizActivity.lanAddress();
         if (lan == null) return null;
-        final String id = ctx.id(); final GameHowTo.Content words = ctx.howtoContent();
+        final String id = ctx.howtoKey(); final GameHowTo.Content words = ctx.howtoContent();
         Random rnd = new java.security.SecureRandom();   // the room code and the tokens are not guessable from a seed
         GamePhoneRoom room = new GamePhoneRoom(QuizRoom.freshCode(rnd, System.currentTimeMillis()), System::currentTimeMillis, rnd);
         room.simple(GamePrefs.simple(ctx)); room.homes(HomeStore.homes(ctx));
@@ -41,7 +41,7 @@ final class PhonePlay {
     }
 
     /** the phones' moving «طريقة اللعب» with its words in both languages */
-    static byte[] howto(Context c, String id, GameHowTo.Content words) { String b = S.both(() -> PhoneHowTo.words(id, words, S::tv)); return PhoneHowTo.file(asset(c, "quiz/howto.js"), id, QuizRoom.half(b, false), QuizRoom.half(b, true)); }
+    static byte[] howto(Context c, String id, GameHowTo.Content words) { String b = S.both(() -> PhoneHowTo.words(id, words, S.forEnglish(), S::tv)); return PhoneHowTo.file(asset(c, "quiz/howto.js"), id, QuizRoom.half(b, false), QuizRoom.half(b, true)); }
 
     /** first the room, so the phones hear «أُغلقت الغرفة» at their next question, then the server. A new room has a port of its own. */
     void close() { room.close(); server.stopSoon(); }

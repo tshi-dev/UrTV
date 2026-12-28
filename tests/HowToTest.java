@@ -5,6 +5,7 @@ import java.util.*;
 /** For tests/howto_test.py: «طريقة اللعب» (GameHowTo, the registry's HOWTO table, the «!» focus in GameChips) on a plain JVM. Prints PASS/FAIL lines. */
 public final class HowToTest {
     static int failed = 0;
+    static void check(String what, boolean ok, Object why) { check(what + (ok ? "" : " " + why), ok); }
     static void check(String what, boolean ok) { System.out.println((ok ? "PASS " : "FAIL ") + what); if (!ok) failed++; }
 
     public static void main(String[] a) {
@@ -53,6 +54,10 @@ public final class HowToTest {
         boolean allKinds = EngineHowTo.STEPS.length == GameDef.BLOCKS.length && EngineHowTo.SCORES.length == GameDef.SCORES.length;
         for (String b : GameDef.BLOCKS) { boolean on = false; for (String[] r : EngineHowTo.STEPS) on |= r[0].equals(b); allKinds &= on; }
         for (String b : GameDef.SCORES) { boolean on = false; for (String[] r : EngineHowTo.SCORES) on |= r[0].equals(b); allKinds &= on; }
+        // every kind at once, in teams: nothing is lost (Codex, 28 Dec: the panel stops at eight steps)
+        GameDef.Def every = new GameDef.Def(); every.id = "x"; every.line = new GameDef.Text("سطر", "Line"); every.score = "first"; every.teams = true; for (String b : GameDef.BLOCKS) { GameDef.Item it = new GameDef.Item(); it.t = b; every.items.add(it); }
+        GameHowTo.Content whole = GameHowTo.of(EngineHowTo.row(every, false, x -> x)); boolean told = whole.steps.size() <= GameHowTo.STEPS_MAX; String inAll = String.join(" ", whole.steps); for (String[] r : EngineHowTo.STEPS) told &= inAll.contains(r[1]); told &= inAll.contains(EngineHowTo.JOIN) && inAll.contains(EngineHowTo.TEAMS);
+        check("howto: a game of the engine with every kind of question says how each is played, in eight steps at most", told);
         GameDef.Def none = new GameDef.Def(); none.id = "x"; none.line = new GameDef.Text("سطر", ""); check("howto: every kind of question and of scoring of the engine has its words; a game with no question has no panel", allKinds && EngineHowTo.row(none, false, x -> x) == null);
         // the moving part: the lines and the clock (R-1258)
         boolean lines = HowToScript.lines("nothing", HowToScript.PHONES) == null && HowToScript.lines("quiz", "x") == null; for (String[] r : HowToScript.LINES) { lines &= ids.contains(r[0]) && GameRegistry.howto(r[0]) != null && r.length == 5 && HowToScript.lines(r[0], r[1]).length == 3; for (int i = 2; i < 5; i++) lines &= r[i].length() <= 42; }
@@ -65,11 +70,39 @@ public final class HowToTest {
         m.wake(); check("moving: back from the rules the step begins again", m.beat == 0 && m.ms(at + 9999) == 0);
         HowToScript st = new HowToScript("quiz", HowToScript.REMOTE, beats, new int[] {1, 2, 0}, false); StringBuilder pics = new StringBuilder(st.step + "" + st.beat); at = 0; st.tick(0); for (int i = 0; i < 3; i++) { while (!st.tick(at)) at += 100; pics.append(' ').append(st.step).append(st.beat); }
         check("moving: with no movement three still pictures, one a step, 6 seconds each (" + pics + ")", pics.toString().equals("01 12 20 01") && at == 3 * HowToScript.STILL_MS);
+        // what a key does while the panel is open, from state to state (R-1266): the pause of a round that is being passed to the phones is never ended from here
+        HowToKeys.Act setup = HowToKeys.ok(true, false, false, false), pause = HowToKeys.ok(false, false, true, false), joining = HowToKeys.ok(false, true, true, false), alone = HowToKeys.ok(false, false, true, true), other = HowToKeys.ok(false, false, false, false);
+        check("keys: OK plays from the setup page, goes on from the pause card, and only closes the panel over the phones' room, when nobody is left, or anywhere else", setup == HowToKeys.Act.START && pause == HowToKeys.Act.GO_ON && joining == HowToKeys.Act.CLOSE && alone == HowToKeys.Act.CLOSE && other == HowToKeys.Act.CLOSE);
+        boolean opened = true, pausedStill = true, steps = true; int[][] walk = {{0, 0, 0, 1}, {0, 0, 0, 1}, {0, 0, 0, -1}, {0, 0, 0, 0}, {0, 0, 1, 0}, {0, 0, -1, 0}, {0, 1, 0, 0}};   // ▼ rules, ▼ down, ▲ from the top: the steps, then Back would close; over the room: OK
+        HowToKeys.Act[] got = new HowToKeys.Act[walk.length];
+        for (int i = 0; i < walk.length && opened; i++) { HowToKeys.Act t = HowToKeys.key(steps, !steps, true, false, walk[i][1] == 1, walk[i][2], walk[i][3], joining); got[i] = t; if (t == HowToKeys.Act.RULES) steps = false; if (t == HowToKeys.Act.STEPS) steps = true; if (t == HowToKeys.Act.CLOSE) opened = false; if (t == HowToKeys.Act.GO_ON || t == HowToKeys.Act.START) pausedStill = false; }
+        check("keys: Menu over the room of a round that waits, all the rules, back to the steps, ▶, ◀, OK: the panel closes and the round is still paused " + Arrays.toString(got), !opened && pausedStill && Arrays.equals(got, new HowToKeys.Act[] {HowToKeys.Act.RULES, HowToKeys.Act.DOWN, HowToKeys.Act.STEPS, HowToKeys.Act.NONE, HowToKeys.Act.STEP_ON, HowToKeys.Act.STEP_BACK, HowToKeys.Act.CLOSE}));
+        check("keys: Back closes from the steps, goes back to them from the rules, and closes a game that has words only", HowToKeys.key(true, false, true, true, false, 0, 0, setup) == HowToKeys.Act.CLOSE && HowToKeys.key(false, true, false, true, false, 0, 0, setup) == HowToKeys.Act.STEPS && HowToKeys.key(false, false, true, true, false, 0, 0, setup) == HowToKeys.Act.CLOSE && HowToKeys.key(false, true, false, false, false, 0, -1, setup) == HowToKeys.Act.UP);
+        // the pictures of the phones (R-1265)
+        boolean steps3 = true, whole15 = true, inside = true, readable = true; int shows = 0; List<String> bad = new ArrayList<>();
+        for (String id : HowToShow.IDS) for (int lang = 0; lang < 2; lang++) {
+            HowToShow.Beat[][] show = HowToShow.of(id, lang == 1, x -> x); shows++; steps3 &= show != null && show.length == 3 && HowToScript.lines(id, HowToScript.PHONES) != null; int ms = 0;
+            for (HowToShow.Beat[] step : show) for (HowToShow.Beat t : step) { ms += t.ms; for (int k = 0; k < 2; k++) { HowToShow.Pic pic = k == 0 ? t.tv : t.phone; int w = k == 0 ? HowToShow.TW : HowToShow.PW, h = k == 0 ? HowToShow.TH : HowToShow.PH; for (Object[] o : pic.on) { char kind = (Character) o[0]; if ("rtsw".indexOf(kind) >= 0 && ((Float) o[1] < (id.equals("letter-hive") ? -30 : 0) || (Float) o[2] < 0 || (Float) o[1] + (Float) o[3] > w || (Float) o[2] + (Float) o[4] > h)) { inside = false; bad.add(id + " " + Arrays.toString(o)); } } } }
+            if (ms > 15000) { whole15 = false; bad.add(id + " " + ms); } readable &= MiniJson.parse(HowToShow.json(show)) instanceof Map;
+        }
+        check("pictures: every game of HowToShow has three steps and their lines in both languages, 15 seconds at most, everything inside its box, and the phone page can read them (" + shows + ")", steps3 && whole15 && inside && readable, bad);
+        // no game of the registry and no kind of the engine without the «!», the scene and the words (packs is not a game)
+        List<String> lacks = new ArrayList<>(), all = new ArrayList<>(); int ways = 0; for (GameRegistry.Game g : GameRegistry.ALL) if (!g.id.equals("packs")) all.add(g.id);
+        byte[] bare = "<body></body>".getBytes(); for (String[] k : HowToScript.KINDS) for (String[] w : HowToScript.WINS) all.add(HowToScript.ENGINE + k[0] + ":" + w[0]);
+        for (String id : all) for (int w2 = 0; w2 < 2; w2++) {
+            boolean engine = id.startsWith(HowToScript.ENGINE), phones = w2 == 0 && (engine || GameRegistry.way(id) > 0), remote = w2 == 1 && !engine && GameRegistry.way(id) < 2; if (!phones && !remote) continue; ways++;
+            String[] l = HowToScript.lines(id, phones ? HowToScript.PHONES : HowToScript.REMOTE); if (l == null) { lacks.add(id + " lines " + w2); continue; }
+            for (String t : l) if (t.length() > 42) lacks.add(id + " long " + t);
+            if (phones && (!HowToShow.has(id) || HowToShow.of(id, false, x -> x) == null || HowToShow.of(id, true, x -> x) == null || PhoneHowTo.mark(bare, id) == bare || PhoneHowTo.file(PhoneHowTo.MARK.getBytes(), id, "0", "0") == null)) lacks.add(id + " scene");
+            if (!engine && GameHowTo.of(GameRegistry.howto(id)) == null) lacks.add(id + " rules");
+        }
+        for (String k : GameDef.BLOCKS) if (HowToScript.lines(HowToScript.ENGINE + k + ":first", HowToScript.PHONES) == null) lacks.add("kind " + k); for (String w : GameDef.SCORES) { boolean in = false; for (String[] r : HowToScript.WINS) in |= r[0].equals(w); if (!in) lacks.add("score " + w); }
+        check("every game of the registry, each way it can be played, and every kind of the engine with every scoring has the «!», the scene and its three lines, 42 letters at most (" + all.size() + " games, " + ways + " ways)", lacks.isEmpty(), lacks);
         // the phones (R-1259)
         byte[] page = "<html><body><div id=app></div></body></html>".getBytes(java.nio.charset.StandardCharsets.UTF_8); String marked = new String(PhoneHowTo.mark(page, "quiz"), java.nio.charset.StandardCharsets.UTF_8);
-        check("phone: the page the TV serves gets the «!» only for a game with the phones' steps, before </body>, and names the file the server has", marked.contains("howto.js") && marked.endsWith("</script></body></html>") && PhoneHowTo.mark(page, "logic") == page && PhoneHowTo.mark(null, "quiz") == null && PhoneHowTo.mark("x".getBytes(), "quiz").length == 1);
-        String said = PhoneHowTo.words("quiz", GameHowTo.of(GameRegistry.howto("quiz")), x -> x); byte[] js = ("a=" + PhoneHowTo.MARK + ";").getBytes(java.nio.charset.StandardCharsets.UTF_8); String file = new String(PhoneHowTo.file(js, "quiz", said, "{}"), java.nio.charset.StandardCharsets.UTF_8);
-        check("phone: the file gets the TV's own lines and the whole rules in both languages; no file, or a game without steps, is nothing", file.startsWith("a={\"id\":\"quiz\",\"a\":[") && file.contains("\"ar\":{\"l\":[\"" + HowToScript.LINES[0][2]) && file.contains(GameHowTo.of(GameRegistry.howto("quiz")).goal) && MiniJson.parse(said) instanceof Map && PhoneHowTo.file(null, "quiz", "", "") == null && PhoneHowTo.file(js, "logic", "", "") == null);
+        check("phone: the page the TV serves gets the «!» only for a game with the phones' steps, before </body>, and names the file the server has", marked.contains("howto.js") && marked.endsWith("</script></body></html>") && PhoneHowTo.mark(page, "packs") == page && PhoneHowTo.mark(null, "quiz") == null && PhoneHowTo.mark("x".getBytes(), "quiz").length == 1);
+        String said = PhoneHowTo.words("quiz", GameHowTo.of(GameRegistry.howto("quiz")), false, x -> x); byte[] js = ("a=" + PhoneHowTo.MARK + ";").getBytes(java.nio.charset.StandardCharsets.UTF_8); String file = new String(PhoneHowTo.file(js, "quiz", said, "{}"), java.nio.charset.StandardCharsets.UTF_8);
+        check("phone: the file gets the TV's own lines and the whole rules in both languages; no file, or a game without steps, is nothing", file.startsWith("a={\"id\":\"quiz\",\"ar\":{") && file.contains("\"ar\":{\"l\":[\"" + HowToScript.LINES[0][2]) && file.contains(GameHowTo.of(GameRegistry.howto("quiz")).goal) && MiniJson.parse(said) instanceof Map && PhoneHowTo.file(null, "quiz", "", "") == null && PhoneHowTo.file(js, "packs", "", "") == null);
         // the button that is offered once
         GameChips see = new GameChips().add("a", "A", new String[]{"1", "2"}, 0); see.names = true; see.see = true; see.row = 1;
         boolean three = see.move(1, 0) && see.btn == 1 && see.move(1, 0) && see.btn == 2 && !see.move(1, 0) && see.move(-1, 0) && see.btn == 1; see.names = false; see.btn = 0; boolean two = see.move(1, 0) && see.btn == 2 && see.move(-1, 0) && see.btn == 0; see.see = false; boolean gone = !see.move(1, 0) && see.btn == 0;

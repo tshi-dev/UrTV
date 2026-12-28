@@ -166,6 +166,25 @@ public class MissingWordActivity extends GameActivity {
 
     // ---------------------------------------------------------------- screens
 
+    // ---------------------------------------------------------------- the moving «طريقة اللعب»: these same screens over a round that is only for show
+
+    private long showLeft; private boolean byPhones() { return showing() || onPhones(); }
+    @Override protected int[][] howtoRemote() { return new int[][] {{3400}, {1700, 800, 1300, 900}, {2500, 2600}}; }
+    private static MissingWord.Item showItem(String text, String word) { String t = S.tv(text), w = S.tv(word); return new MissingWord.Item("show", "", 1, true, new String[] {t, t}, new String[] {w, w}); }
+    @Override protected void howtoPose(HowToScript s, HowToScene v) {
+        MissingWord.Engine g = game; Screen on = screen; int k = sel, b = s.beat; boolean up = timeUp, ph = s.way.equals(HowToScript.PHONES); String[] n = names; int[][] w = who; String m = more, ty = typed;
+        try {
+            sel = 0; timeUp = false; more = typed = null; names = ph ? showNames(2) : teamNames(2); who = cast(2, false); showLeft = 15_000 - (s.step == 1 ? 3300 + s.before(false) : 0);
+            List<MissingWord.Item> v2 = new ArrayList<>(); for (int i = 0; i < 6; i++) v2.add(i % 2 == 0 ? showItem("في التأني ___", "السلامة") : showItem("الصديق وقت ___", "الضيق")); game = new MissingWord.Engine(2, v2, false); game.score.points[0] = 2; game.score.points[1] = 2; screen = Screen.ASK;
+            boolean open = !ph && s.step == 1 && b >= 2; if (open) { game.reveal(); screen = Screen.SHOWN; } if (s.step == 2) { game.reveal(); game.judge(MissingWord.Engine.CORRECT); if (b == 1) { game.finish(); screen = Screen.END; } }
+            if (!ph) v.remote(s.step == 1 && (b == 1 || b == 3) ? HowToScene.OK : HowToScene.NONE); draw();
+        } finally { game = g; screen = on; sel = k; timeUp = up; names = n; who = w; more = m; typed = ty; }
+    }
+    @Override protected void howtoTick(HowToScript s, long ms) { if (bar != null && screenAsks(s)) bar.set(Math.max(0, showLeft - ms)); }
+    private boolean screenAsks(HowToScript s) { return s.step < 2 && (s.way.equals(HowToScript.PHONES) || s.step == 0 || s.beat < 2); }
+
+    // ---------------------------------------------------------------- the screens
+
     @Override protected void draw() {
         bar = null;
         switch (screen) {
@@ -186,8 +205,8 @@ public class MissingWordActivity extends GameActivity {
         TextView c = card(blanked(words, MissingWord.BLANK, word, game.hinted ? it.firstLetter(en) : null, shown), 84, GameLook.CARD, w, 344, 4); root.addView(c, at(w, 344, x, 196)); if (shown) scene.pop(c);
         if (!shown) {
             long total = MissingWord.SECONDS[chips.picked("time")] * 1000L;   // 0: no time, no bar, the statement waits for OK or the phone
-            if (total > 0) { bar = new TimeBar(w, 18, scene.box(w, 18, 1920 - x - w, 562), GameLook.soft(GameLook.WORD, 0x66), total); bar.set(timeUp ? 0 : clock.leftMs(System.currentTimeMillis())); }
-            String line = timeUp ? S.t("خلص الوقت") : onPhones() ? S.t("الكلمة تنكتب في جوال %s", team) : S.t("قولوا الكلمة بصوت عالي");
+            if (total > 0) { bar = new TimeBar(w, 18, scene.box(w, 18, 1920 - x - w, 562), GameLook.soft(GameLook.WORD, 0x66), total); bar.set(posing() ? showLeft : timeUp ? 0 : clock.leftMs(System.currentTimeMillis())); }
+            String line = timeUp ? S.t("خلص الوقت") : byPhones() ? S.t("الكلمة تنكتب في جوال %s", team) : S.t("قولوا الكلمة بصوت عالي");
             root.addView(centered(line, fitLine(line, 56, w), timeUp ? GameLook.LAMP : GameLook.WHITE, true), at(w, 90, x, 596));
             String[] l = {S.t("اكشف الكلمة"), game.hinted ? S.t("أول حرف ظاهر") : S.t("تلميح: أول حرف")};
             pills(l, sel, x, w, 712); if (game.hinted) root.getChildAt(root.getChildCount() - 1).setAlpha(.5f);

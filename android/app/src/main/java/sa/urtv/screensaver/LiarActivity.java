@@ -143,13 +143,33 @@ public class LiarActivity extends PartyActivity {
         root.addView(card(t, 76, GameLook.CARD, 1728, 210, 2), at(1728, 210, 96, 196));
         people(game.tellers(), 210, 1500, 790, 300, face, lit, null, null);
     }
+    // ---------------------------------------------------------------- the moving «طريقة اللعب»: these same screens over a round that is only for show
+
+    private int showIn; private boolean byPhones() { return showing() || onPhones(); }
+    @Override protected int[][] howtoRemote() { return new int[][] {{3600}, {1900, 900, 900, 1500}, {2600, 2600}}; }
+    @Override protected void howtoPose(HowToScript s, HowToScene v) {
+        LiarGame g = game; Screen on = screen; long ms = tellMs; boolean ph = s.way.equals(HowToScript.PHONES); int b = s.beat; Runnable back = aside(s.step == 1 ? 12_000 : 0, 4);
+        try {
+            tellMs = 60_000; List<AuthorGame.Prompt> q = new ArrayList<>(); for (int i = 0; i < 3; i++) q.add(new AuthorGame.Prompt("show", S.tv("أغرب شي أكلته"), "", true));
+            for (int seed = 0; seed < 400; seed++) { game = new LiarGame(4, q, new java.util.Random(seed)); int[] t = game.tellers(); if (t[0] == 0 && t[1] == 1 && t[2] == 2 && game.liarIs(1)) break; }   // the first three tell, the second one lies
+            showIn = s.step == 0 && b == 1 ? 1 : 0; screen = s.step == 0 ? Screen.DEAL : s.step == 1 ? b == 0 ? Screen.TELL : Screen.VOTE : b == 0 ? Screen.REVEAL : Screen.BOARD;
+            if (s.step > 0) { game.startTelling(); if (screen != Screen.TELL) game.endTelling(); }
+            if (ph) { if (s.step == 2 || s.step == 1 && b == 3) { game.vote(0, 1); game.vote(3, 1); } if (s.step == 2) game.vote(2, 0); } else { sel = s.step == 1 && b >= 2 ? 1 : 0; if (s.step == 2) { sel = 0; game.room(1); } v.remote(s.step == 1 && b == 2 ? HowToScene.NEXT : s.step == 1 && b == 3 ? HowToScene.OK : HowToScene.NONE); }
+            if (s.step == 2) { game.reveal(); for (int i = 0; i < 4; i++) score.add(i, game.gained[i]); }
+            draw();
+        } finally { game = g; screen = on; tellMs = ms; back.run(); }
+    }
+    @Override protected void howtoTick(HowToScript s, long ms) { if (s.step == 1 && s.beat == 0) showBar(60_000, ms); }
+
+    // ---------------------------------------------------------------- the screens
+
     @Override protected void draw() {
         bar = null;
         switch (screen) {
             case SETUP: setup(chips, chips.picked("phones") == 1 ? S.t("افتح الغرفة") : S.t("ابدأ")); return;
             case LOBBY: drawPhoneLobby(LiarGame.MIN_PLAYERS, LiarGame.MAX_PLAYERS); return;
             case DEAL:
-                three(onPhones() ? S.t("شوفوا سركم في جوالاتكم") : S.t("واحد من الثلاثة يكذب"), GamePeople.CALM, p -> onPhones() && phones.room.replied(p));
+                three(byPhones() ? S.t("شوفوا سركم في جوالاتكم") : S.t("واحد من الثلاثة يكذب"), GamePeople.CALM, p -> showing() ? p < showIn : onPhones() && phones.room.replied(p));
                 hints(S.t("اختيار"), S.t("ابدأوا الحكي"), S.t("رجوع"), S.t("إيقاف مؤقت")); return;
             case TELL:
                 three(S.t("احكوا قصصكم، والباقي يسألون"), GamePeople.CALM, p -> true); time(96, 1728, 424, tellMs);
@@ -157,7 +177,7 @@ public class LiarActivity extends PartyActivity {
             case VOTE: voting(); return;
             case REVEAL: {
                 gameGround(); int l = game.liar(); List<Integer> got = new ArrayList<>(); for (int p = 0; p < game.players; p++) if (p != l && game.voteOf(p) == l) got.add(p);
-                String sub = !onPhones() && got.size() > 0 ? S.t("كشفتوا الكذّاب! نقطة للباقين") : got.isEmpty() ? S.t("ما أحد كشف الكذّاب. نقطتين لـ %s", names[l]) : game.caught ? S.t("كشف الكذّاب: %s", join(got)) : S.t("كشف الكذّاب: %s. ونقطتين لـ %s", join(got), names[l]);
+                String sub = !byPhones() && got.size() > 0 ? S.t("كشفتوا الكذّاب! نقطة للباقين") : got.isEmpty() ? S.t("ما أحد كشف الكذّاب. نقطتين لـ %s", names[l]) : game.caught ? S.t("كشف الكذّاب: %s", join(got)) : S.t("كشف الكذّاب: %s. ونقطتين لـ %s", join(got), names[l]);
                 moment(S.t("الكذّاب"), names[l], sub, who[l][0], game.caught ? GamePeople.LOST : GamePeople.WINK, names[l]);
                 hints(S.t("اختيار"), S.t("الترتيب"), S.t("رجوع"), S.t("إيقاف مؤقت")); return;
             }
@@ -166,7 +186,7 @@ public class LiarActivity extends PartyActivity {
         }
     }
     private void voting() {
-        gameGround(); boolean ph = onPhones(); head(S.t("مين يكذب؟"), ph ? S.t("صوّت %s من %s", num(game.votes()), num(game.players)) : S.t("أشّروا كلكم على ثلاثة"));
+        gameGround(); boolean ph = byPhones(); head(S.t("مين يكذب؟"), ph ? S.t("صوّت %s من %s", num(game.votes()), num(game.players)) : S.t("أشّروا كلكم على ثلاثة"));
         people(game.tellers(), 210, 1500, ph ? 590 : 640, ph ? 330 : 380, GamePeople.THINK, p -> !ph && sel < 3 && game.tellers()[sel] == p, null, null);
         if (ph) { row(p -> game.voteOf(p) >= 0); hints(S.t("اختيار"), S.t("اكشف الكذّاب"), S.t("رجوع"), S.t("إيقاف مؤقت")); return; }
         String none = S.t("ما اتفقنا"); root.addView(pill(none, fitLine(none, 48, 460), sel == 3, false), scene.box(560, 116, 680, 804));

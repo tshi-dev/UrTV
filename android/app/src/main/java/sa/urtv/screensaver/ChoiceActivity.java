@@ -48,6 +48,29 @@ abstract class ChoiceActivity extends GameActivity {
     protected final boolean onPhones() { return game != null && phones != null && phones.room.phase() == GamePhoneRoom.Phase.PLAY; }
     protected final boolean everyoneIn() { int n = 0; for (int p = 0; p < game.players; p++) { if (game.answered(p)) n++; else if (phones.room.connected(p)) return false; } return n > 0; }
 
+    // ---------------------------------------------------------------- the moving «طريقة اللعب»: these same screens over a round that is only for show
+
+    /** the game puts the question for show number `nth` (HowToShow.question) and its own screen in its fields: 0 it is asked, 1 its answer, 2 the end; its `put` puts them back */
+    protected abstract void showScreen(int what, int nth, HowToScript s);
+    protected abstract Runnable keepScreen();
+    @Override protected int[][] howtoRemote() { return HowToScript.TURNS; }
+    @Override protected void howtoPose(HowToScript s, HowToScene v) {
+        TeamTurns t = turns; PhoneChoice g = game; TeamTurnView vw = view; GameScore sc = score; String[] n = names; int[][] m = men; boolean p = people; int r = right, to = total, be = before, k = sel, b = s.beat; String mo = more; Runnable put = keepScreen();
+        try {
+            sel = right = 0; more = null; int what = s.step < 2 ? 0 : b == 0 ? 1 : 2;
+            if (s.way.equals(HowToScript.PHONES)) {
+                names = new String[] {S.t("سارة"), S.t("فهد"), S.t("نورة")}; int[][] own = cast(3, false); men = new int[3][]; for (int i = 0; i < 3; i++) men[i] = new int[] {own[i][0]}; people = true; score = new GameScore(3); toPhones(new PhoneChoice(3, 0, 10, null, 0)); game.ask(4, 1, false);
+                int in = s.step == 0 ? 0 : s.step == 2 || b == 3 ? 3 : b == 2 ? 1 : 0; for (int i = 0; i < in; i++) game.answer(i, i == 2 ? 0 : 1, i); if (what > 0) { game.reveal(); for (int i = 0; i < 3; i++) score.add(i, game.gained[i]); }
+                showScreen(what, 0, s);
+            } else {
+                sides(2); score = new GameScore(2); toTurns(new TeamTurns(2, 2, new int[] {2, 1}, 0), 0); int nth = s.step == 0 && b == 1 ? 1 : 0; turns.ask(4, 1, false);
+                if (s.step == 1) { view.sel = b == 0 ? 0 : 1; if (b >= 2) turns.press(1); if (b == 3) { turns.press(1); what = 1; } } else if (s.step == 2 || nth == 1) { turns.press(1); turns.press(1); if (nth == 1) { turns.next(); turns.ask(4, 0, false); } }
+                if (what == 2) { score.add(0, 3); score.add(1, 2); } showScreen(what, nth, s); v.remote(s.step != 1 || b == 0 ? HowToScene.NONE : b == 1 ? HowToScene.NEXT : HowToScene.OK);
+            }
+            draw();
+        } finally { turns = t; game = g; view = vw; score = sc; names = n; men = m; people = p; right = r; total = to; before = be; sel = k; more = mo; put.run(); }
+    }
+
     // ---------------------------------------------------------------- drawing
 
     protected final TextView line(String s, float size, int colour, boolean heavy, float w, float h, float x, float y) { TextView v = oneLine(centered(s, fitLine(s, size, w), colour, heavy), w); root.addView(v, scene.box(w, h, x, y)); return v; }

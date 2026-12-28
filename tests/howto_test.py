@@ -15,14 +15,14 @@ def src(n): return (APP / n).read_text(encoding="utf-8")
 def code(s): return re.sub(r"/\*.*?\*/|//[^\n]*", "", s, flags=re.S)
 if not shutil.which("javac"): print("SKIP: no javac"); sys.exit(1)
 with tempfile.TemporaryDirectory() as t:
-    c = subprocess.run(["javac", "-nowarn", "-encoding", "UTF-8", "-d", t, *(str(APP / f"{n}.java") for n in ("GameHowTo", "EngineHowTo", "HowToScript", "PhoneHowTo", "QuizRoom", "FirstPress", "PhoneRoom", "DigitsText", "GamePeople", "GameDef", "GameRegistry", "GameChips", "MiniJson")), str(ROOT / "tests/HowToTest.java")], capture_output=True, text=True)
+    c = subprocess.run(["javac", "-nowarn", "-encoding", "UTF-8", "-d", t, *(str(APP / f"{n}.java") for n in ("GameHowTo", "EngineHowTo", "HowToScript", "HowToShow", "HowToKeys", "PhoneHowTo", "QuizRoom", "FirstPress", "PhoneRoom", "DigitsText", "GamePeople", "GameDef", "GameRegistry", "GameChips", "MiniJson")), str(ROOT / "tests/HowToTest.java")], capture_output=True, text=True)
     check("the how-to texts and the «!» focus compile on a plain JVM (no Android)", c.returncode == 0, c.stderr[-600:])
     if c.returncode == 0:
         r = subprocess.run(["java", "-cp", t, "sa.urtv.screensaver.HowToTest"], capture_output=True, text=True, timeout=120)
         for l in r.stdout.splitlines():
             if l.startswith(("PASS", "FAIL")): print(l); failed += l.startswith("FAIL")
         check("the JVM test ran to the end", r.returncode == 0 and "DONE" in r.stdout, r.stdout[-300:] + r.stderr[-300:])
-for n in ("GameHowTo", "EngineHowTo", "HowToScript", "PhoneHowTo"): check(f"{n}: no Android, no S, no Prefs", not re.search(r"\bimport android\.|\bS\.t\(|\bS\.n\(|\bPrefs\b|Context\b", code(src(n + ".java"))))
+for n in ("GameHowTo", "EngineHowTo", "HowToScript", "HowToShow", "HowToKeys", "PhoneHowTo"): check(f"{n}: no Android, no S, no Prefs", not re.search(r"\bimport android\.|\bS\.t\(|\bS\.n\(|\bPrefs\b|Context\b", code(src(n + ".java"))))
 # ---- the three places a text lives, and the review file
 reg, words, table = src("GameRegistry.java"), src("Words.java"), tr.load()
 rows = re.findall(r"\n        \{((?:\"[^\"]*\"(?:, )?)+)\},", reg.split("HOWTO = {")[1].split("    };")[0])
@@ -62,7 +62,7 @@ check("GameActivity: the «!» is a small 48 x 48 mark at the end corner (a whit
       "atEnd(48, 48, 96, 116)" in base and "atEnd(80, 80, 80, 100)" in base and "titleInset = c.hasHelp ? 80 : 0;" in base and "if (c.help) { openHowTo(); return false; }" in base and "if (dy < 0 && step(row, -1) == row && hasHelp) { help = true; return true; }" in chips
       and "here = !c.help && c.row == r" in base and "focus = here && c.col == i" in base and "c.onButton() && c.btn == 0 && !c.help" in base)
 check("GameActivity: Menu opens the panel (and closes it), a round is paused first (the clocks stop), a secret on the screen or the names keep it closed; Back closes it, ▲ ▼ scroll, no other key reaches the game; no tick runs while it is open",
-      "k == KeyEvent.KEYCODE_MENU" in base and "if (inPlay() && !pauseCard) openPause(); openHowTo();" in base and "namesMode == 0 && hand == 0" in base and "if (back) closeHowTo(); else if (dy != 0 && howtoView != null) howtoView.scroll(dy); return true;" in base
+      "k == KeyEvent.KEYCODE_MENU" in base and "if (inPlay() && !pauseCard) openPause(); openHowTo();" in base and "namesMode == 0 && hand == 0" in base and "if (howtoOpen) { howToKey(HowToKeys.key(" in base and "howToOk())); return true; }" in base
       and "if (pauseCard || howtoOpen) return;" in base and "if (howtoOpen) { showHowTo(); return; }" in base)
 check("GameActivity: a game can give its own content (howtoContent(), for a game whose rules are in its data file: GameHowTo.fromJson), the registry's row is the default",
       "protected GameHowTo.Content howtoContent() { return GameHowTo.of(GameRegistry.howto(id())); }" in base)
@@ -73,19 +73,27 @@ check("the panel: the title band, the goal and the steps at the start edge, the 
       and not re.search(r"0x[0-9A-Fa-f]{8}|Color\.parseColor", code(view)) and not re.search("[·•]", code(view)) and "setCornerRadius" not in view)
 # ---- the moving part (R-1258, R-1259)
 hive, scn, phone, server, js = src("LetterHiveActivity.java"), src("HowToScene.java"), src("PhonePlay.java"), src("QuizServer.java"), (ROOT / "assets/quiz/howto.js").read_text(encoding="utf-8")
-lines = re.findall(r'"([^"]*[؀-ۿ][^"]*)"', code(src("HowToScript.java"))) + re.findall(r'"([^"]*[؀-ۿ][^"]*)"', re.split("PANEL = ", code(src("PhoneHowTo.java")))[1])
-check("moving: the TV's lines, and what the phone shows, have their English and are marked in Words.java", len(lines) >= 30 and all(x in table and x in marked for x in lines), [x for x in lines if x not in table or x not in marked])
-check("moving: ◀ ▶ go through the steps, OK plays, ▼ is «كل القواعد» and up or Back from there comes back; nothing of it opens by itself (only the «!», the button and Menu)",
-      "else if (ok) playFromHowTo(); else if (dx != 0) moving.go(dx); else if (dy > 0) { rules = true; redraw(); } return true;" in base and "if (howtoOpen && rules && (back || dy < 0" in base and base.count("openHowTo()") == 5, base.count("openHowTo()"))
+lit = lambda s: re.findall(r'"([^"]*[\u0600-\u06ff][^"]*)"', re.sub(r'\bl\((?:en|false), "[^"]*", "[^"]*"\)', "", code(s)))   # a letter of the alphabet is written in both languages where it stands: l(en, "ن", "P")
+others = {l.split("\t")[0] for f in (ROOT / "i18n/en").glob("*.tsv") if f.name != "saver.tsv" for l in f.read_text(encoding="utf-8").splitlines()}   # marked where they are said
+lines = lit(src("HowToScript.java")) + lit(src("HowToShow.java")) + lit(re.split("PANEL = ", code(src("PhoneHowTo.java")))[1])
+check("moving: the TV's lines, and what the phone shows, have their English and are marked in Words.java", len(lines) >= 30 and all(x in table and (x in marked or x in others) for x in lines), [x for x in lines if x not in table or x not in marked and x not in others])
+check("moving: the keys are HowToKeys (walked through in HowToTest.java), and nothing of it opens by itself (only the «!», the button and Menu)",
+      "HowToKeys.ok(ready != null, joining, pauseCard, none)" in base and "case GO_ON: closeHowTo(); closePause(); return;" in base and base.count("openHowTo()") == 5, base.count("openHowTo()"))
+poses = {p.stem: code(p.read_text(encoding="utf-8").split("the moving «طريقة اللعب»: ")[1].split("\n    // ----")[0]) for p in APP.glob("*Activity.java") if "void howtoPose(" in p.read_text(encoding="utf-8") and p.stem != "GameActivity"}
 check("moving: what is drawn for show counts nothing and keeps nothing: the game's own fields are put back whatever happens, the home's answers and the confetti are off, no sound and no preference is touched by a pose",
       "try { howtoPose(s, v); } finally { root = r;" in base and "posing = homeDone = true; pauseCard = confetti = false; phones = null;" in base
-      and all(not re.search(r"\bplay\(|effect\(|GamePrefs|QuizBank|homeAnswer", p) and "finally {" in p for p in (quiz.split("private static final int[][] SHOW_PHONES")[1].split("private void drawIntro")[0], hive.split("private static final int[][] SHOW =")[1].split("// ---- the cells")[0])))
+      and len(poses) >= 2 and not [n for n, p in poses.items() if re.search(r"(?<!\.)\bplay\(|effect\(|GamePrefs|QuizBank|homeAnswer", p) or "finally {" not in p], [n for n, p in poses.items() if re.search(r"(?<!\.)\bplay\(|effect\(|GamePrefs|QuizBank|homeAnswer", p) or "finally {" not in p])
+check("moving: nothing changes its size or its place (R-1265): the game's screen has one scale, no camera, and no scale is animated on the TV or on the phone; the TV and what is in the hand have their names over them",
+      "SCALE = W / 1920" in scn and "look(" not in scn and not re.search(r"\.scaleX\(|near", code(scn)) and scn.count("setScaleX(") == 2 and "setScaleX(SCALE)" in scn and "setScaleX(HAND)" in scn and "HAND = (H + 32) / SIDE_H" in scn and "scale(" not in re.sub(r"transform:scale\(' \+ k", "", js.split("var css")[1]) and all(x in scn for x in ('S.t("على التلفزيون")', 'S.t("على جوالك")', 'S.t("بالريموت")')))
+remote = {r for r in re.findall(r'new Game\("([^"]+)"[^\n]*?"(\w+Activity)"', reg) if r[0] != "packs"}
+def line_of(a):   # the screen and what it stands on (ChoiceActivity, AskActivity), without the kit
+    m = re.search(r"class \w+ extends (\w+Activity)", src(a + ".java")); return src(a + ".java") + (line_of(m.group(1)) if m and m.group(1) not in ("GameActivity", "BaseActivity") else "")
+own = {g for g, a in remote if "howtoRemote()" in line_of(a)}; need = {r for r in re.findall(r'\{"([^"]+)", REMOTE,', src("HowToScript.java"))}
+check("moving: every game that has lines for the one remote draws them on its own screen (howtoRemote and a pose), and no other (%d)" % len(need), own == need and all("void howtoPose(" in line_of(a) for g, a in remote if g in need), own ^ need)
 check("moving: no video, no sound and no picture file: the scene is drawn", not re.search(r"MediaPlayer|VideoView|SoundPool|BitmapFactory|getAssets", scn) and not list((ROOT / "assets").rglob("*howto*.mp4")))
 check("the pause card has the «!» too: up from its first line, OK opens it, and Menu as before", "pauseSel = Math.max(pauseHelp() ? -1 : 0," in base and "if (pauseSel < 0) { openHowTo(); return; }" in base and "if (pauseHelp()) helpMark(pauseSel < 0);" in base)
-check("setup: «شوفوا كيف تنلعب» only for a game that has the moving part, until it was seen or a round was started", "c.see = !GamePrefs.learnt(this, id()) && howtoScript() != null;" in base and "if (c.onButton() && c.btn == 0 && (c.get(\"phones\") == null || remoteOn(c) || QuizActivity.lanAddress() != null)) GamePrefs.setLearnt(this, id());" in base and "if (script != null) GamePrefs.setLearnt(this, id());" in base)
-check("R-1339: «العب» under the moving part never takes the pause away while the phones come into the paused round", "else if (p && !none && !joining) closePause();" in base)
-check("R-1339: «الأسرع»: on the setup page the moving part shows the way that is chosen there, not the round before", "(screen == Screen.SETUP ? remoteOn(chips) : turns != null || room == null && remoteOn(chips))" in quiz)
-check("R-1339: a game of the engine with every kind of question keeps all its steps", "OWN_MAX = 14" in src("GameHowTo.java") and "steps.size() < OWN_MAX" in src("GameHowTo.java"))
+check("setup: «شوفوا كيف تنلعب» only for a game that has the moving part, until it was seen or a round is really on (a room that did not open teaches nobody)", "c.see = !GamePrefs.learnt(this, id()) && howtoScript() != null;" in base and "if (!taught) { taught = true; GamePrefs.setLearnt(this, id()); }" in base.split("if (on) { again = false; ")[1][:80] and "c.btn == 0) GamePrefs.setLearnt" not in base and "if (script != null) GamePrefs.setLearnt(this, id());" in base)
+check("a game of the engine with every kind of question keeps all its steps", "OWN_MAX = 14" in src("GameHowTo.java") and "steps.size() < OWN_MAX" in src("GameHowTo.java"))
 check("the button that was used once and went keeps no focus: «ابدأ» has it again, so OK never opens the panel from nowhere", "if (!c.see && c.btn == 2) c.btn = 0;" in base and base.index("c.see = !GamePrefs.learnt") < base.index("        phoneRows(c);"))
 check("phone: the file is asked for only when the «!» is pressed, the TV's server alone puts the mark in (the page files of urtv.tv have none)", 'path.equals("/howto.js")' in server and 'PATH = "/howto.js"' in src("PhoneHowTo.java") and "PhoneHowTo.mark(" in phone and "PhoneHowTo.mark(" in quiz
       and not any("howto" in (ROOT / "assets/quiz" / n).read_text(encoding="utf-8") for n in ("play.html", "game.html")) and len(js.encode()) < 16384 and js.count("/*UR-HOWTO*/null") == 1)

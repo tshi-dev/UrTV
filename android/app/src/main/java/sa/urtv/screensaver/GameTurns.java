@@ -54,6 +54,15 @@ final class GameTurns {
     GameTurns(GameActivity a, String[] names, int[][] who, boolean asTeams, QuizTeams g, Look look, Runnable over) {
         this.a = a; this.names = names; this.who = who; this.asTeams = asTeams; this.g = g; this.look = look; this.over = over; score = new GameScore(g.n, g.n); mixed = true;
     }
+    /** the moving «طريقة اللعب» with one remote (HowToScript.TURNS): two teams, the first question marked, sealed and right, then a point each. At its end `empty()` says so. */
+    static GameTurns show(GameActivity a, HowToScript s, HowToScene v, List<QuizRoom.Q> two, Look look) {
+        QuizTeams g = new QuizTeams(new int[] {2, 1}, new int[] {2, 2}, 4, 2, null, 0, two, 0, () -> 0); int b = s.beat, one = two.get(0).correct, other = two.get(1).correct;
+        GameTurns t = new GameTurns(a, a.teamNames(2), a.cast(2, false), true, g, look, () -> { });
+        if (s.step == 0) { if (b == 1) { g.answer(one); g.next(); } v.remote(HowToScene.NONE); }
+        else if (s.step == 1) { t.sel = b == 0 ? 0 : one; if (b >= 2) t.marked = one; if (b == 3) g.answer(one); v.remote(b == 0 ? HowToScene.NONE : b == 1 ? HowToScene.NEXT : HowToScene.OK); }
+        else { g.answer(one); if (b == 1) { g.next(); g.answer(other); g.next(); g.finish(); } v.remote(HowToScene.NONE); }
+        return t;
+    }
     /** a part of it was played on the phones: it is no best result of this way of playing */
     private boolean mixed;
     /** nothing to ask */

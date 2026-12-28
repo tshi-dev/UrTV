@@ -13,7 +13,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), A
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : '  -> ' + detail)); if (!ok) failed++; };
 const out = mkdtempSync(path.join(tmpdir(), 'howtophone-'));
-execFileSync('javac', ['-nowarn', '-encoding', 'UTF-8', '-d', out, ...['PhoneRoom', 'GamePhoneRoom', 'FirstPress', 'PhoneTurn', 'LinkCaptains', 'GamePeople', 'QuizRoom', 'QuizServer', 'DigitsText', 'PhoneHowTo', 'HowToScript', 'GameHowTo', 'GameRegistry', 'MiniJson'].map(n => path.join(APP, n + '.java')), path.join(ROOT, 'tests/HowToServe.java')]);
+execFileSync('javac', ['-nowarn', '-encoding', 'UTF-8', '-d', out, ...['PhoneRoom', 'GamePhoneRoom', 'FirstPress', 'PhoneTurn', 'LinkCaptains', 'GamePeople', 'QuizRoom', 'QuizServer', 'DigitsText', 'PhoneHowTo', 'HowToScript', 'HowToShow', 'GameHowTo', 'GameRegistry', 'MiniJson'].map(n => path.join(APP, n + '.java')), path.join(ROOT, 'tests/HowToServe.java')]);
 const serve = async game => {
   const p = spawn('java', ['-cp', out, 'sa.urtv.screensaver.HowToServe', ROOT, game, ...(FONTS ? [FONTS] : [])]); let buf = ''; const wait = [], got = [];
   p.stdout.on('data', d => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i); buf = buf.slice(i + 1); wait.length ? wait.shift()(l) : got.push(l); } });
@@ -24,6 +24,7 @@ const browser = await chromium.launch({ ...(process.env.CHROMIUM ? { executableP
 const seen = pg => pg.evaluate(() => { const b = document.getElementById('how'); return !!b && getComputedStyle(b).display !== 'none'; });
 const opened = pg => pg.evaluate(() => !!document.getElementById('uh'));
 const cut = pg => pg.evaluate(() => { const w = innerWidth, bad = [...document.querySelectorAll('#uh .in *:not(g):not(path)')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.left < -1 || r.right > w + 1); }).map(e => e.className || e.tagName); return { bad, side: document.documentElement.scrollWidth > w, fits: document.getElementById('uh').scrollHeight <= innerHeight + 1 }; });
+const place = pg => pg.evaluate(() => JSON.stringify([...document.querySelectorAll('#uh .tv,#uh .ph,#uh .hwd,#uh .nm2')].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })));
 const servers = [];
 try {
   for (const game of ['quiz', 'letter-hive']) for (const l of ['ar', 'en']) {
@@ -42,6 +43,9 @@ try {
       lines.push(await pg.textContent('#uh .say')); await pg.waitForTimeout(SHOTS ? 2250 : 60); fit.push(await cut(pg)); if (SHOTS) await pg.screenshot({ path: `${SHOTS}/${game}-${l}-${i + 1}.png` });
     }
     check(`${tag}: a press opens three steps, a line each, in the page's language, nothing cut and all on one screen`, new Set(lines).size === 3 && lines.every(x => /[؀-ۿ]/.test(x) === (l === 'ar') && !/MISSING/.test(x)) && fit.every(f => !f.bad.length && !f.side && f.fits), JSON.stringify([lines, fit]));
+    await pg.click('#uh .go2'); await pg.click('#how'); await pg.waitForSelector('#uh .say'); const places = new Set(), names = await pg.evaluate(() => [...document.querySelectorAll('#uh .nm2')].map(e => e.textContent)), many = SHOTS ? 80 : 60; for (let i = 0; i < many; i++) { places.add(await place(pg)); if (i % 12 === 11) await pg.click('#uh .bar button:last-child'); await pg.waitForTimeout(90); }
+    check(`${tag}: a TV and a phone, each with its name over it, and neither changes its size or its place from one beat or step to the next`, places.size === 1 && names.length === 2 && new Set(names).size === 2, JSON.stringify([...places].slice(0, 3)) + names);
+    while (await pg.textContent('#uh .say') !== lines[2]) await pg.click('#uh .bar button:last-child');
     await pg.click('#uh .bar button:first-child'); check(`${tag}: the other arrow goes a step back`, await pg.textContent('#uh .say') === lines[1]);
     await pg.click('#uh .more'); const rules = await pg.textContent('#uh .rl'), c1 = await cut(pg); if (SHOTS) await pg.screenshot({ path: `${SHOTS}/${game}-${l}-rules.png` });
     check(`${tag}: under it the whole rules, and a button back to the steps`, rules.length > 200 && !/MISSING/.test(rules) && !c1.bad.length && !c1.side, rules.slice(0, 80)); await pg.click('#uh .go2'); await pg.waitForSelector('#uh .say');

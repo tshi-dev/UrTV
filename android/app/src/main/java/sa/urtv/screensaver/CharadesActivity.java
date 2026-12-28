@@ -203,6 +203,28 @@ public class CharadesActivity extends GameActivity {
         if (changed) redraw(); else setTime();
     }
 
+    // ---------------------------------------------------------------- the moving «طريقة اللعب»: these same screens over a round that is only for show
+
+    private long showNow, showFrom; private CharadesGame show; private boolean byPhones() { return showing() || onPhones(); }
+    private CharadesWords.Word showWord(String ar) { String t = S.tv(ar); return new CharadesWords.Word("show", t, t, "", 1, true, 3); }
+    @Override protected int[][] howtoRemote() { return new int[][] {{2700, 900}, {2200, 700, 2100}, {2300, 2600}}; }
+    @Override protected void howtoPose(HowToScript s, HowToScene v) {
+        CharadesGame g = game; Screen on = screen; String m = more; int k = sel; GameScore sc = score; String[] n = names; int[][] w = who; boolean ph = s.way.equals(HowToScript.PHONES); int b = s.beat;
+        try {
+            more = null; sel = 0; names = teamNames(2); who = cast(2, false); score = new GameScore(2); showNow = 0; List<CharadesWords.Word> two = new ArrayList<>(); two.add(showWord("سمكة")); two.add(showWord("أسد"));
+            game = show = new CharadesGame(new CharadesWords.Deck(two, false, false, new ArrayList<String>(), rnd), false, 2, 60, 2, false, () -> showNow); game.score[1] = 2; game.ready(); game.word = two.get(0); boolean next = s.step == 1 && b == 2;
+            if (s.step > 0) { game.hide(); showNow = showFrom = 9000 + s.before(false); if (next) { game.correct(); game.hide(); if (ph) game.word = two.get(1); } }
+            if (s.step == 0 && !ph && b == 1) game.hide();
+            if (s.step == 2) { game.score[0] = game.got = 3; showNow = 90_000; game.tick(); game.word = null; }
+            screen = s.step == 0 ? ph ? Screen.ACTOR : Screen.PLAY : s.step == 1 ? Screen.PLAY : b == 0 ? Screen.TURN_END : Screen.END;
+            if (next && game.covered()) { game.uncover(); game.hide(); }
+            if (!ph) v.remote(s.step == 0 && b == 1 || s.step == 1 && b == 1 ? HowToScene.OK : HowToScene.NONE); draw();
+        } finally { game = g; screen = on; more = m; sel = k; score = sc; names = n; who = w; }
+    }
+    @Override protected void howtoTick(HowToScript s, long ms) { if (s.step != 1 || show == null || bar == null) return; CharadesGame g = game; game = show; showNow = showFrom + ms; try { setTime(); } finally { game = g; } }
+
+    // ---------------------------------------------------------------- the screens
+
     @Override protected void draw() {
         bar = null; secs = null;
         if (screen == Screen.SETUP) { setup(chips, S.t("ابدأ")); return; }
@@ -219,8 +241,8 @@ public class CharadesActivity extends GameActivity {
         } else if (screen == Screen.ACTOR) {
             float[] m = middle(turn, score, names, who, game.team, GamePeople.THINK); float x = m[0], w = m[1]; String say = S.t("الباقين: غطّوا عيونكم");
             root.addView(card(S.t("الممثل يشوف الكلمة في جواله"), 80, GameLook.CARD, w, 200, 2), at(w, 200, x, 196));
-            boolean man = scene.on(); if (man) scene.man(phones.room.look(actor), GamePeople.WINK, 1920 - x - w / 2 - 160, 416, 320, GameScene.BOB);
-            root.addView(plate(phones.room.name(actor), 72, true, 560), scene.box(560, 120, 1920 - x - w / 2 - 280, man ? 742 : 540));
+            boolean man = scene.on(); if (man) scene.man(showing() ? who[0][0] : phones.room.look(actor), GamePeople.WINK, 1920 - x - w / 2 - 160, 416, 320, GameScene.BOB);
+            root.addView(plate(showing() ? S.t("سارة") : phones.room.name(actor), 72, true, 560), scene.box(560, 120, 1920 - x - w / 2 - 280, man ? 742 : 540));
             root.addView(centered(say, fitLine(say, 48, w), GameLook.LAMP, true), at(w, 74, x, 868));
             hints(S.t("اختيار"), S.t("ابدأ الوقت"), S.t("رجوع"), S.t("إيقاف مؤقت"));
         } else if (screen == Screen.TURN_END) {
@@ -237,11 +259,11 @@ public class CharadesActivity extends GameActivity {
             word(S.t("وصّفوها بدون ما تقولونها"), game.word.text(en), GameLook.GOLD, S.t("اللي يخمّن: ولّ ظهرك للتلفزيون"));
             if (game.canSkip()) hints(S.t("اختيار"), S.t("صح والكلمة اللي بعدها"), "◀", S.t("تخطّي (باقي %s)", num(CharadesGame.SKIPS_MAX - game.skips)));
             else hints(S.t("اختيار"), S.t("صح والكلمة اللي بعدها"));
-        } else if (game.wordVisible() && !onPhones()) {
+        } else if (game.wordVisible() && !byPhones()) {
             word(S.t("الكلمة لك وحدك"), game.word.text(en), GameLook.GOLD, S.t("الباقين: غطّوا عيونكم"));
             if (game.canSkip()) hints(S.t("اختيار"), S.t("أخفِ الكلمة"), "◀", S.t("تخطّي"));
             else hints(S.t("اختيار"), S.t("أخفِ الكلمة"));
-        } else if (game.covered() && !onPhones()) {   // the next word waits: nothing of it on the TV until the actor asks
+        } else if (game.covered() && !byPhones()) {   // the next word waits: nothing of it on the TV until the actor asks
             word(S.t("الكلمة الجاية جاهزة"), S.t("الممثل: اضغط اختيار لتشوفها"), GameLook.CARD, S.t("الباقين: غطّوا عيونكم قبل ما يضغط"));
             hints(S.t("اختيار"), S.t("شوف الكلمة"), S.t("رجوع"), S.t("إيقاف مؤقت"));
         } else {
@@ -252,7 +274,7 @@ public class CharadesActivity extends GameActivity {
             List<String> h = new ArrayList<>();
             Collections.addAll(h, S.t("اختيار"), S.t("صح"));
             if (game.canSkip()) Collections.addAll(h, "◀", S.t("تخطّي (باقي %s)", num(CharadesGame.SKIPS_MAX - game.skips)));
-            if (!onPhones()) Collections.addAll(h, "▲", S.t("شوف الكلمة"));
+            if (!byPhones()) Collections.addAll(h, "▲", S.t("شوف الكلمة"));
             if (game.canFoul()) Collections.addAll(h, "▼", S.t("مخالفة"));
             Collections.addAll(h, S.t("رجوع"), S.t("إيقاف مؤقت"));
             hints(h.toArray(new String[0]));

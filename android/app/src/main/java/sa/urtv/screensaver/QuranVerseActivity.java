@@ -30,6 +30,15 @@ public class QuranVerseActivity extends PickActivity {
     @Override protected int many(int kind, int level) { return bank == null ? 0 : half(kind).size(); }
     @Override protected String variant() { return "0" + sort(); }
     private List<EmojiGame.Puzzle> half(int k) { return k == 0 ? bank : QuranItems.half(bank, k == 1); }
+    /** the moving «طريقة اللعب»: the first two short verses of the bank, as they are stored */
+    @Override protected QuizRoom.Q showQ(boolean bare) { return verse(0, 1); }
+    @Override protected QuizRoom.Q showNext() { return verse(1, 0); }
+    private QuizRoom.Q verse(int nth, int right) {
+        List<EmojiGame.Puzzle> v = new ArrayList<>(); for (EmojiGame.Puzzle p : bank) if (p.answer(false).split(" ").length <= 3 && p.emoji.length() < 90 && Character.isLetter(p.emoji.charAt(0))) { v.add(p); if (v.size() == 8) break; }
+        if (v.size() < 5) return super.showQ(false);
+        String[] o = new String[4]; int k = 0; for (int i = 0; i < 4; i++) { if (i == right) { o[i] = v.get(nth).answer(false); continue; } while (k == nth || v.get(k).answer(false).equals(v.get(nth).answer(false))) k++; o[i] = v.get(k++).answer(false); }
+        return new QuizRoom.Q(v.get(nth).emoji, o, right);
+    }
     @Override protected String words(String s) { return s; }   // the text as it is stored
     @Override public boolean lines() { return true; }
     @Override public float size() { return 70; }
