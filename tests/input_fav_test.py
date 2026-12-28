@@ -20,7 +20,7 @@ check("the home builds a tile for each favourite input, from the TV's reported i
 check("OK on it switches to that input behind the «المصادر» lock (the tuner through openLiveTv)", "openFavouriteInput(app)" in main and "guarded(ParentalPolicy.PILL_INPUTS, null, app.label" in main and "openPassthroughInput(t)" in main.split("private void openFavouriteInput")[1][:700])
 check("no app menu on an input tile (long OK and the Menu key both go through showAppMenu)", "if (InputFav.isInput(pkg)) return;" in main.split("private void showAppMenu(")[1][:300])
 check("saving the favourites keeps a favourite input (it is not a package)", "isInstalled(p) || InputFav.isInput(p)" in main)
-check("«أسماء المصادر» adds or takes it off from the name box, at most Dock.MAX, and tells the home", "InputFav.toggle(before, id, Dock.MAX)" in names and "new android.content.Intent(Dock.CHANGED)" in names)
+check("«أسماء المصادر» adds or takes it off from the name box, at most Dock.MAX, and tells the home", "InputFav.toggle(before, id, GamesTile.max(before, Dock.MAX))" in names and "new android.content.Intent(Dock.CHANGED)" in names)
 en = (ROOT / "i18n/en/home.tsv").read_text(encoding="utf-8")
 check("the new texts have their English", all(t in en for t in ("أضفه للمفضلة", "شيله من المفضلة", "انضاف للمفضلة", "انشال من المفضلة", "التلفزيون ما عاد يعرض هذا المصدر")))
 check("FEATURES.md says where", "أضفه للمفضلة" in (ROOT / "docs/FEATURES.md").read_text(encoding="utf-8"))
@@ -39,6 +39,6 @@ for k, v in want.items():
     check(f"input fav: {k}", got.get(k) == v, f"{got.get(k)!r}, wanted {v!r}")
 main_src = (HOME / "MainActivity.java").read_text(encoding="utf-8"); dock_src = (HOME / "DockActivity.java").read_text(encoding="utf-8")
 check("review F100 (second pass): «تعديل المفضلة» keeps a saved input the TV did not report (not one the person removed), and «ترتيب المفضلة» counts the inputs against the room",
-      "editStart = new ArrayList<>(row);" in main_src and "InputFav.keepInputs(InputFav.unreported(Dock.saved(this), editStart), row, Dock.MAX)" in main_src
-      and "row.size() + InputFav.count(Dock.saved(this)) >= Dock.MAX" in dock_src, "")
+      "editStart = new ArrayList<>(row);" in main_src and "InputFav.keepInputs(InputFav.unreported(Dock.saved(this), editStart), row, GamesTile.max(row, Dock.MAX))" in main_src
+      and "row.size() + InputFav.count(Dock.saved(this)) >= GamesTile.max(row, Dock.MAX)" in dock_src, "")
 sys.exit(1 if failed else 0)

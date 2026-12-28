@@ -4,7 +4,7 @@ afterwards; and the undo puts back what the script's restore puts back. The engi
 
     python3 tests/setup_prep_test.py
 """
-import os, re, shutil, subprocess, sys, tempfile
+import os, re, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -74,9 +74,10 @@ for what, env, mode in (("under 1 GB free", {"DF_AVAIL": 1048575}, "speed-profil
     check(f"compile: {what}: the same undo (--reset)", all(f"cmd package compile --reset {o}" in p.changes("java") for o in OURS) and p.same(), p.diff())
 _tw, _sh = (SETUP / "SetupTweaks.java").read_text(encoding="utf-8"), (ROOT / "optimize/tweaks.sh").read_text(encoding="utf-8")
 check("compile: the whole app may take over a minute, and a command silent for 60 s is cut off: a dot every 5 s while it runs, its own answer kept (wait), and never waited for over 90 s (the paired route ends a command at 120 s)",
-      "n=0; while kill -0 $p 2> /dev/null; do n=$((n+1)); [ $n -le 18 ] || { kill $p; echo Still; break; }; echo .; sleep 5; done; wait $p" in _tw and "n=0; while kill -0 \\$p 2> /dev/null; do n=\\$((n+1)); [ \\$n -le 18 ] || { kill \\$p; echo Still; break; }; echo .; sleep 5; done; wait \\$p" in _sh)
+      "n=0; while kill -0 $p 2> /dev/null; do n=$((n+1)); [ $n -le 18 ] || { kill $p; echo Still; p=; break; }; echo .; sleep 5; done; [ -z \\\"$p\\\" ] || wait $p" in _tw and "n=0; while kill -0 \\$p 2> /dev/null; do n=\\$((n+1)); [ \\$n -le 18 ] || { kill \\$p; echo Still; p=; break; }; echo .; sleep 5; done; [ -z \\\"\\$p\\\" ] || wait \\$p" in _sh)
 p = Pair(files=anim, COMPILE_SLOW="yes")
-rc, out = p.shell("tweaks.sh", "apply"); res, jout = p.java("tweaks-apply")
+t0 = time.monotonic(); rc, out = p.shell("tweaks.sh", "apply"); t1 = time.monotonic(); res, jout = p.java("tweaks-apply"); t2 = time.monotonic()
+check("R-1037: the TV's package service keeps the command's own output open until the compile ends (here 20 s): nobody waits for that, from the script and the app", max(t1 - t0, t2 - t1) < 15, (round(t1 - t0, 1), round(t2 - t1, 1)))
 check("compile: a TV that takes longer: the waiting ends, said as such, and journaled so that the undo resets it", rc == 0 and res == "DONE" and "the TV finishes it by itself" in out and "يخلّص تجهيز" in jout and p.same()
       and all(f"compiled_{o}=speed" in (p.file("java", "tweaks-journal.txt") or "").splitlines() for o in OURS) and p.file("sh", "tweaks-journal.txt") == p.file("java", "tweaks-journal.txt"), (res, out, jout, p.diff()))
 p.shell("tweaks.sh", "restore"); p.java("tweaks-restore")

@@ -23,8 +23,8 @@
 #                                                  any-key stop, the «يُتلى الآن» card and the Quran stay; the screen opens from the app menu (long OK on an app) or the card
 #   optimize/saver.sh watchnext off                home screen: «كمّل المشاهدة» under the favourites: on (default) or off. It shows once the home app may
 #                                                  read the TV's Watch Next list (the owner allows it once from the settings row)
-#   optimize/saver.sh homerows off                 home screen: «صفوف تحت المفضلة», the apps by kind (video, sports, kids…) that ▼ past the favourites
-#                                                  shows: on (default) or off. Built only when ▼ is pressed there; ▲ goes back to the favourites
+#   optimize/saver.sh homerows on                  home screen: «صفوف تحت المفضلة», the apps by kind (video, sports, kids…) that ▼ past the favourites
+#                                                  shows: on or off; until chosen, on in «كنبة» and «tvOS», off in the first look. Built only when ▼ is pressed there; ▲ goes back to the favourites
 #   optimize/saver.sh updatebell off               home screen: the «جرس التحديثات» bell: on (default) or off. It shows only while the Play Store has app updates waiting;
 #                                                  off removes only the bell
 #   optimize/saver.sh pillshidden markets,matches   home screen: hide quick buttons at the top (markets, matches, center, phone, inputs; a comma list), or none (default)
@@ -39,7 +39,8 @@
 #   optimize/saver.sh surface tray 100 graphite    home, with looksync off: one surface (quick, cards or tray) on its own: its strength 30 to 100, its fill look, glass or graphite
 #   optimize/saver.sh albummode ten                «ألبوم صوري» (card album): a photo every 4 s (seconds, default), every 10 s (ten) or one a minute (minute)
 #   optimize/saver.sh glow off|light|on            «توهّج لون التطبيق»: the coloured wash behind the focused app on the home: off (default) | light (a third of the strength) | on
-#   optimize/saver.sh photoplace off               «مكان الصورة»: where the screensaver's photo was taken, one small line when its list has it: on (default) or off
+#   optimize/saver.sh photoplace on                «مكان الصورة»: where the screensaver's photo was taken, one small line when its list has it: on or off (default)
+#   optimize/saver.sh kahf on                      «تذكير سورة الكهف»: on a Friday, one quiet line in the adhkar card: on or off (default)
 #   optimize/saver.sh cleartext on                 «نص أوضح»: the grey words and numbers on the home and the screensaver in the look's full text colour (white, or the dark ink on a light look): on | off (default off)
 #   optimize/saver.sh albumtitle off               «ألبوم صوري»: the title above the photo: on (default) or off
 #   optimize/saver.sh albumfit fill                «ألبوم صوري»: fit (the whole photo, default) or fill (the card is filled, the top third kept so faces stay in)
@@ -49,10 +50,10 @@
 #   optimize/saver.sh homemine only                home screen: «صوري» with ours (mix), only them (only), none (off), or as the screensaver's (same, the default)
 #   optimize/saver.sh appearance auto              home screen: «المظهر ← الإضاءة», dark (default: the soft dark), light, or auto (light from sunrise until Maghrib in the city)
 #   optimize/saver.sh look navy                    all our screens: «المظهر ← الشكل», glass (default), graphite, navy, clean, or sand
-#   optimize/saver.sh preset family               4.4 «المظهر ← أشكال جاهزة»: tv (شكلك المعتاد: the person's own values back, the default), couch (كنبة),
-#                                                 clean (صورة فقط), family (مواقيت يومي), sport (مباريات اليوم) or calm (ليل هادئ); show says "preset: family" or
+#   optimize/saver.sh preset family               4.4 «المظهر ← أشكال جاهزة»: tv (تلفزيونك: the person's own values back, the default), couch (كنبة),
+#                                                 tvos, sport (الملعب), family (الصلوات), calm (ليل هادئ) or clean (صورة وساعة); show says "preset: family" or
 #                                                 "family (custom)" once a row was changed after. The city, the adhan, the teams and the locks are never touched.
-#                                                 The four «تركيبات مقترحة» too: couch-prayers, clean-icons, sport-night, tv-glass (a look and a row or two)
+#                                                 The four mixes too: couch-prayers, clean-icons, sport-night, tv-glass (a look and a row or two)
 #   optimize/saver.sh couch on                    4.4 the same as "preset couch" (on) or "preset tv" (off)
 #   optimize/saver.sh homelayout football         the home's layout («التخطيط»): classic (our layout, the default), couch (the cards in a row above the apps, the big clock centred) or football (weather, prayers, today's games)
 #   optimize/saver.sh background scenes           the home's background («الخلفية»): photos (the photos and photo packs, the default) or scenes
@@ -81,13 +82,14 @@
 #   optimize/saver.sh months levant                the Gregorian month's names on both screens: default (يناير…) or levant (كانون الثاني…)
 #   optimize/saver.sh occasion off                 «المناسبة القادمة» at the bottom middle of the screensaver (the countdown to Ramadan and the feasts, the iftar and
 #                                                  suhoor in Ramadan): on (default) or off (the place stays empty)
+#   optimize/saver.sh ayah off                     «إظهار الآية والحديث», the ayah or the hadith in the screensaver's designs: on (default) or off
 #   optimize/saver.sh nightdim off                 «تعتيم الليل», the screensaver darker at night (from 21:00, most 23:00-05:00, normal at 07:00): on (default) or off
 #   optimize/saver.sh nightpics on                 «صور ليلية», only dark pictures and soft words on the home and the screensaver from Isha to Fajr: on or off (default)
 #   optimize/saver.sh searchpill on               home screen: a «بحث» button for the TV's own search inside the apps (off = the default; only where the TV has that search)
 #   optimize/saver.sh hijri off                   the Gregorian date alone, with no Hijri line, on the screensaver, the home's cards and the home (on = the default)
 #   optimize/saver.sh datenum on                  the dates as day/month/year, Hijri and Gregorian, on the screensaver and the home (off = the default: in words); the digits stay `digits`
 #   optimize/saver.sh fbhide on                   the football home: hide the games that ended (off = the default: they show with their score)
-#   optimize/saver.sh kickoff off                 4.4 the kick-off alert of the followed clubs (on = the default; silent = no whistle, whistle = with it)
+#   optimize/saver.sh kickoff on                  4.4 the kick-off alert of the followed clubs (off = the default; on = with the whistle, silent = without)
 #   optimize/saver.sh kickoffgoal on              …a goal's score in the corner too (off = the default); kickoffend on: the final score
 #   optimize/saver.sh kickoffover on              …over another app too (off = the default; needs the add-on «إضافات تلفزيونك» (optimize/install.sh addon) with its «الظهور فوق التطبيقات»: optimize/dock.sh overlay on)
 #   optimize/saver.sh taskspill off                home screen: the «المهام» button: on (default) or off. Off removes only the button: the tasks stay, in the «المهام» card and on the phone
@@ -107,8 +109,8 @@
 #   optimize/saver.sh cardstyle glass1             look of the card beside the clock: current dark1 glass1 dark3 glass3 boxes classic
 #   optimize/saver.sh matchbig on                 «تكبير مباراة فريقك»: the live game big and the card's other games under it (off, the default: alone)
 #   optimize/saver.sh nightline mid               «أوقات الليل» under today's prayers: mid («منتصف الليل»), third («الثلث الأخير»), off (default)
-#   optimize/saver.sh iftar 15                    «رمضان في البيت»: the countdown over the screen in the last minutes before Maghrib in Ramadan (off, 5, 10, 15 = the default, 20, 30)
-#   optimize/saver.sh cannon off                  its one soft boom just before that Maghrib adhan (on by default; never without the adhan)
+#   optimize/saver.sh iftar 15                    «رمضان في البيت»: the countdown over the screen in the last minutes before Maghrib in Ramadan (off = the default, 5, 10, 15, 20, 30)
+#   optimize/saver.sh cannon on                   its one soft boom just before that Maghrib adhan (off by default; never without the adhan)
 #   optimize/saver.sh suhoor 30                   the same screen before the imsak, only while the TV is on (off by default; 15, 30, 45, 60)
 #   optimize/saver.sh taraweeh 20:15              the taraweeh's time at their mosque, on that screen (isha = «بعد العشاء», the default)
 #   optimize/saver.sh duaadhan on                 «دعاء الوسيلة»: its card for a few minutes after the adhan (off by default)
@@ -148,6 +150,7 @@
 #   optimize/saver.sh markets off                  hide the markets line at the top (only the weather stays; the list is kept and nothing is fetched for it); `markets on` brings it back
 #   optimize/saver.sh clocksize medium             the screensaver's clock: large (default) medium small
 #   optimize/saver.sh mkstyle prices               markets: arrows (▲▼ only, default) or prices (price and day's change)
+#   optimize/saver.sh stocks-page line             the home's stocks page: line,companies (the default), line (the moving line on top), companies (the 30 at the bottom) or none
 #   optimize/saver.sh stocks 2222 1120 AAPL        watchlist of the stocks card (card stocks): up to 8 Tadawul codes (4 digits) or US tickers
 #   optimize/saver.sh stkchg amount                every stock's change as an amount (pct = a percentage, the default)
 #   optimize/saver.sh tasks list                   «المهام» kept on the TV; N = the number list shows
@@ -163,6 +166,9 @@
 #                                                  every game of every club in them joins the teams' games ("" = none)
 #   optimize/saver.sh events f1,ufc               other sports beside the teams' games: f1 ufc boxing  ("" = none)
 #   optimize/saver.sh prayermethod jafari|gulf|auto  «طريقة الحساب»: auto (the default) = the city's country's own, gulf = the Gulf method (Fajr 19.5°, Isha 90 min) for any place, jafari = Shia Ithna-Ashari (Leva, Qum)
+#   optimize/saver.sh prayermethod 5               any other authority's calculation for any city, by its number: 4 Umm al-Qura, 3 Muslim World League, 5 Egypt, 9 Kuwait, 10 Qatar, 16 UAE,
+#                                                  100 Oman, 23 Jordan, 21 Morocco, 19 Algeria, 18 Tunisia, 101 Libya, 13 Turkey, 1 Karachi, 20 Indonesia, 17 Malaysia, 11 Singapore, 2 North America, 12 France, 14 Russia, 15 Moonsighting
+#   optimize/saver.sh asr standard|hanafi          «وقت العصر»: standard (the majority, the default), hanafi = when a thing's shadow is twice as long as the thing
 #   optimize/saver.sh prayeradj on|off             «تعديل وقت الصلاة» (off by default): each prayer moved by its own whole minutes, -20..20
 #   optimize/saver.sh prayeradj fajr +2 maghrib -1   the minutes of fajr dhuhr asr maghrib isha (the others stay); sunrise is never moved
 #   optimize/saver.sh export > settings.json       the settings to move to a second TV (city, prayer method, cards, markets, teams, adhan…;
@@ -321,6 +327,7 @@ case "${1:-}" in
   surface) set1 surface "${2:?usage: optimize/saver.sh surface quick|cards|tray 30..100 look|glass|graphite}:${3:?usage: optimize/saver.sh surface quick|cards|tray 30..100 look|glass|graphite}:${4:?usage: optimize/saver.sh surface quick|cards|tray 30..100 look|glass|graphite}" ;;
   albummode) case "${2:-}" in seconds|ten|minute) set1 albummode "$2" ;; *) echo "usage: optimize/saver.sh albummode seconds|ten|minute"; exit 1 ;; esac ;;
   glow) case "${2:-}" in off|light|on) set1 glow "$2" ;; *) echo "usage: optimize/saver.sh glow off|light|on"; exit 1 ;; esac ;;
+  kahf) case "${2:-}" in on|off) set1 kahf "$2" ;; *) echo "usage: optimize/saver.sh kahf on|off"; exit 1 ;; esac ;;
   photoplace) case "${2:-}" in on|off) set1 photoplace "$2" ;; *) echo "usage: optimize/saver.sh photoplace on|off"; exit 1 ;; esac ;;
   cleartext) case "${2:-}" in on|off) set1 cleartext "$2" ;; *) echo "usage: optimize/saver.sh cleartext on|off"; exit 1 ;; esac ;;
   albumtitle) case "${2:-}" in on|off) set1 albumtitle "$2" ;; *) echo "usage: optimize/saver.sh albumtitle on|off"; exit 1 ;; esac ;;
@@ -340,7 +347,7 @@ case "${1:-}" in
   settingsstyle) set1 settingsstyle "${2:?usage: optimize/saver.sh settingsstyle buttons|couch|tvos}" ;;   # 4.4 beta 2 «شكل شاشة الإعدادات» (buttons by default)
   lookpanelrow) set1 lookpanelrow "${2:?usage: optimize/saver.sh lookpanelrow on|off}" ;;   # «لوحة المظهر على الرئيسية» (off by default)
   lookundo)   set1 lookundo "${2:?usage: optimize/saver.sh lookundo on|off}" ;;   # «زر رجّع الشكل السابق» (off by default)
-  smoothlook) set1 smoothlook "${2:?usage: optimize/saver.sh smoothlook on|off}" ;;   # «تبديل الشكل بلا وميض» (off by default)   # 4.5 «المظهر على الرئيسية»: the panel over the home (the looks and parts shown before they are kept)   # 4.5 «رجّع الشكل السابق»: the look before the last change, put back whole (again: the other way)
+  smoothlook) set1 smoothlook "${2:?usage: optimize/saver.sh smoothlook on|off}" ;;   # «تبديل الشكل بدون وميض» (off by default)   # 4.5 «المظهر على الرئيسية»: the panel over the home (the looks and parts shown before they are kept)   # 4.5 «رجّع الشكل السابق»: the look before the last change, put back whole (again: the other way)
   background) set1 background "${2:?usage: optimize/saver.sh background photos|scenes}" ;;
   clock)      set1 clock "${2:?usage: optimize/saver.sh clock plain|glass}" ;;
   appsstyle)  set1 appsstyle "${2:?usage: optimize/saver.sh appsstyle tiles|banners|icons|glass}" ;;
@@ -351,7 +358,7 @@ case "${1:-}" in
   scenetime)  set1 scenetime "${2:?usage: optimize/saver.sh scenetime on|off}" ;;
   sceneweather) set1 sceneweather "${2:?usage: optimize/saver.sh sceneweather on|off}" ;;
   adhanbar) set1 adhanbar "${2:?usage: optimize/saver.sh adhanbar on|off}" ;;
-  iftar)    set1 iftar "${2:?usage: optimize/saver.sh iftar off|5|10|15|20|30}" ;;   # 4.5 «رمضان في البيت» (15 by default)
+  iftar)    set1 iftar "${2:?usage: optimize/saver.sh iftar off|5|10|15|20|30}" ;;   # 4.5 «رمضان في البيت» (off by default)
   cannon)   set1 cannon "${2:?usage: optimize/saver.sh cannon on|off}" ;;
   suhoor)   set1 suhoor "${2:?usage: optimize/saver.sh suhoor off|15|30|45|60}" ;;
   taraweeh) set1 taraweeh "${2:?usage: optimize/saver.sh taraweeh isha|HH:MM}" ;;
@@ -383,6 +390,7 @@ case "${1:-}" in
   wxmore)   set1 wxmore "${2:?usage: optimize/saver.sh wxmore on|off}" ;;
   months)   set1 months "${2:?usage: optimize/saver.sh months default|levant}" ;;
   occasion) set1 occasion "${2:?usage: optimize/saver.sh occasion on|off}" ;;
+  ayah)     set1 ayah "${2:?usage: optimize/saver.sh ayah on|off}" ;;
   nightpics) set1 nightpics "${2:?usage: optimize/saver.sh nightpics on|off}" ;;
   nightdim) set1 nightdim "${2:?usage: optimize/saver.sh nightdim on|off}" ;;
   taskspill) set1 taskspill "${2:?usage: optimize/saver.sh taskspill on|off}" ;;
@@ -450,6 +458,7 @@ case "${1:-}" in
   clocksize)set1 clocksize "${2:?usage: optimize/saver.sh clocksize large|medium|small}" ;;
   stkchg)   set1 stkchg "${2:?usage: optimize/saver.sh stkchg pct|amount}" ;;
   mkstyle)  set1 mkstyle "${2:?usage: optimize/saver.sh mkstyle prices}" ;;
+  stocks-page) set1 stocks_page "${2:?usage: optimize/saver.sh stocks-page line,companies|line|companies|none}" ;;
   stocks)
     shift
     [ $# -gt 0 ] || { echo "usage: optimize/saver.sh stocks 2222 1120 AAPL"; exit 1; }
@@ -530,12 +539,17 @@ case "${1:-}" in
   prayermethod)
     shift
     case "${1:-}" in
-      jafari|gulf|auto) [ $# -eq 1 ] || { echo "usage: optimize/saver.sh prayermethod jafari|gulf|auto"; exit 1; } ;;
-      *) echo "usage: optimize/saver.sh prayermethod jafari|gulf|auto   (auto = the city's country's own method)"; exit 1 ;;
+      jafari|gulf|auto|4|3|5|9|10|16|100|23|21|19|18|101|13|1|20|17|11|2|12|14|15) [ $# -eq 1 ] || { echo "usage: optimize/saver.sh prayermethod jafari|gulf|auto|NUMBER"; exit 1; } ;;
+      *) echo "usage: optimize/saver.sh prayermethod jafari|gulf|auto|NUMBER   (auto = the city's country's own method; the numbers are at the top of this file)"; exit 1 ;;
     esac
     rc=0; send SET "--es prayermethod $1" || rc=$?
     # the home app's adhan alarm was set for the old times: set it again now (no launcher, no harm)
     [ "$rc" != 0 ] || "$PY" -I optimize/tv.py "am broadcast -n sa.urtv.home/.tilawah.MusicReceiver -a sa.urtv.home.ADHAN_RESCHEDULE" > /dev/null 2>&1 || true
+    exit "$rc" ;;
+  asr)
+    case "${2:-}" in standard|hanafi) ;; *) echo "usage: optimize/saver.sh asr standard|hanafi"; exit 1 ;; esac
+    rc=0; send SET "--es asr $2" || rc=$?
+    [ "$rc" != 0 ] || "$PY" -I optimize/tv.py "am broadcast -n sa.urtv.home/.tilawah.MusicReceiver -a sa.urtv.home.ADHAN_RESCHEDULE" > /dev/null 2>&1 || true   # as after prayermethod
     exit "$rc" ;;
   prayeradj)
     shift

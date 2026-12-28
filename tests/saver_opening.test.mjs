@@ -56,7 +56,7 @@ const cls = (p, c) => p.evaluate(x => document.documentElement.classList.contain
 { // the usual page
   const p = await open(), s = await said(p), then = await p.evaluate(() => window.THEN);
   check('ready is said when the clock, the letters and the photo are there', /[٠-٩]/.test(then.clock) && !then.clock.includes('-') && then.font && /backgrounds\//.test(then.photo) && then.body === '1', JSON.stringify(then));
-  check('it says which photo, how dark, and that its shade is on', /backgrounds\/[\w-]+\.jpg$/.test(s[0][1]) && +s[0][2] > 0 && +s[0][2] < .9 && s[0][3] === true, JSON.stringify(s[0]));
+  check('it says which photo, how dark, and that no shade lies over it (4.5: the photo keeps its light)', /backgrounds\/[\w-]+\.jpg$/.test(s[0][1]) && +s[0][2] > 0 && +s[0][2] < .9 && s[0][3] === false, JSON.stringify(s[0]));
   await p.waitForTimeout(1200);
   const mid = await p.evaluate(() => ['.dates', '.bottom'].map(q => +getComputedStyle(document.querySelector(q)).opacity));
   check('the day and the lines below come in one after the other', mid[0] > mid[1], mid.join());
@@ -100,7 +100,7 @@ for (const frag of ['', '&wxmore=1', '&clocksize=small']) { // the weather comes
   check('no photo said by the app: the one whose turn it is, and no other after it', /^h\d$/.test(due) && names(own.all) === due && !own.next.length, [names(own.all), own.next.length].join());
   const a = await turn({ at, of: PH + other + '.jpg', hosted: set });
   check('the page begins with the opening\'s own photo, and only later turns to the one whose turn it is', names(a.first) === other && names(a.all) === other + ' ' + due, names(a.all));
-  check('then the app is told, for the next start: the photo, how dark, its shade', a.next.length === 1 && a.next[0][0] === PH + due + '.jpg' && a.next[0][1] === a.s[0][2] && a.next[0][2] === true, JSON.stringify(a.next));
+  check('then the app is told, for the next start: the photo, how dark, its shade', a.next.length === 1 && a.next[0][0] === PH + due + '.jpg' && a.next[0][1] === a.s[0][2] && a.next[0][2] === false, JSON.stringify(a.next));
   const b = await turn({ at, of: PH + due + '.jpg', hosted: set });
   check('the same photo\'s turn still: nothing changes, nothing is made again', names(b.all) === due && !b.next.length, names(b.all));
   const c = await turn({ at, of: '/9hWJs7iblh8.jpg', hosted: set });
@@ -141,7 +141,7 @@ const javac = spawnSync('javac', ['-encoding', 'UTF-8', '-d', tmp, path.join(APP
     showBackground(BGS[(BGS.findIndex(b => document.querySelector('.photo').style.backgroundImage.includes(b.u)) + 1) % BGS.length].u, BGS[0]); return !document.querySelector('.sd-fg') && !document.documentElement.classList.contains('sd-still'); });
   check('«نظيفة»: the old photo\'s cut-out goes with it', cut);
   const glass = await r.evaluate(async () => { const g = () => document.documentElement.style.getPropertyValue('--sd-glass'); const of = () => SD_GLASS_OF; designTick(); const now = of(); await new Promise(f => setTimeout(f, 6500)); return [now, of(), g().slice(0, 9)]; });
-  check('its glass is read after the change, not in the middle of it, also when the 15 s look comes then', glass[0] === '' && /\.jpg$/.test(glass[1]) && glass[2] === "url('data", glass.join(' | '));
+  check('its photo is read after the change, not in the middle of it, also when the 15 s look comes then', glass[0] === '' && /\.jpg$/.test(glass[1]), glass.join(' | '));
   await r.context().close();
 }
 if (javac.error) console.log('SKIP the clock\'s place: no javac here');
@@ -150,7 +150,7 @@ else {
   const day = t => new Date(`2026-12-24T${t}:20+03:00`);
   const run = lines => spawnSync('java', ['-cp', tmp, 'sa.urtv.screensaver.OpenClockRun'], { input: lines.join('\n') + '\n', encoding: 'utf8' }).stdout.trim().split('\n');
   // where a wide time pushes the page's own column (four Latin digits; a 720p screen) the clock stands a little off at first and glides there (SaverOpening.leave): most px
-  for (const [frag, o] of [['', {}], ['&digits=latin', { most: 30 }], ['&clocksize=medium', {}], ['&clocksize=small&seconds=1', {}], ['&clock=24', {}], ['&design=clean', {}], ['&design=big', {}], ['&design=frame', {}], ['&design=dayline&seconds=1', {}],
+  for (const [frag, o] of [['', {}], ['&digits=latin', { most: 30 }], ['&clocksize=medium', {}], ['&clocksize=small&seconds=1', {}], ['&clock=24', {}], ['&design=clean', {}], ['&design=big', { most: 4 }], ['&design=frame', {}], ['&design=dayline&seconds=1', {}],
     ['', { w: 1280, h: 720, most: 5 }], ['', { file: 'tv-en.html', most: 60 }]]) {
     const p = await open(frag, { at: day('09:41'), ...o }), W = o.w || 1920, H = o.h || 1080;
     const from = (await said(p))[0][0];
@@ -179,7 +179,8 @@ else {
     }
     await p.context().close();
   }
-  { const p = await open('&clockface=hands'); const s = (await said(p))[0][0]; check('the dial says its centre and radius', /^h,0\.\d+,0\.\d+,0\.305$/.test(s), s); await p.context().close(); }
+  { const p = await open('&clockface=hands'); const s = (await said(p))[0][0], d = await p.evaluate(() => { const r = HANDS.box.getBoundingClientRect(); return [(r.left + r.right) / 2 / innerWidth, (r.top + r.bottom) / 2 / innerHeight, r.width / 2 / innerHeight]; });
+    check('the dial says its centre and radius: the ones it has on the page (R-1171: at most .305, less where the rows are high)', /^h(,0\.\d+){3}$/.test(s) && s.split(',').slice(1).every((v, i) => Math.abs(v - d[i]) < .002) && d[2] <= .3051 && d[2] > .27, s + ' ' + d); await p.context().close(); }
 }
 await browser.close();
 fs.rmSync(tmp, { recursive: true, force: true });

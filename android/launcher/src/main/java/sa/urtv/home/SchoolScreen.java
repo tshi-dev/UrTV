@@ -100,7 +100,7 @@ final class SchoolScreen {
         TextView back = text(S.t("زر الرجوع يخفيها اليوم"), 30, regular, SOFT);
         view.addView(back, at(-2, -2, Dir.start() | Gravity.TOP, EDGE, 66));
         never = text(S.t("ما نبيها"), 30, medium, SOFT);
-        never.setFocusable(true);
+        never.setFocusable(false);   // R-870: the first focus is the button's: Android gives it to the first view that takes one when the home rests, and OK here turns this off for good
         never.setClickable(true);
         never.setId(View.generateViewId());
         never.setPadding(px(26), px(8), px(26), px(12));
@@ -136,6 +136,7 @@ final class SchoolScreen {
         if (w.boxes().equals(boxes)) return;
         boxes = w.boxes();
         boolean had = gone != null && gone.hasFocus();
+        if (had) never.setFocusable(false);   // nor while the boxes are made anew
         foot.removeAllViews();
         int n = 1 + (w.temp.isEmpty() ? 0 : 1) + (w.what.isEmpty() ? 0 : 1), room = (screenW - px(2 * EDGE) - (n - 1) * px(GAP)) / n - px(56);
         if (!w.temp.isEmpty()) add(new Box(w.temp, w.take, room, false));
@@ -256,15 +257,16 @@ final class SchoolScreen {
 
         @Override protected void onFocusChanged(boolean has, int dir, Rect from) {
             super.onFocusChanged(has, dir, from);
-            if (press) dress(has);
+            if (!press) return;
+            dress(has);
+            if (has && never.getVisibility() == VISIBLE) never.setFocusable(true);   // the button had it: ▲ reaches «ما نبيها» from now on
         }
     }
 
     private GradientDrawable round(int color, int line) {
         GradientDrawable d = new GradientDrawable();
-        d.setColor(color);
+        d.setColor(GlassStyle.lit(color, line));   // no line round it: its light goes into the fill
         d.setCornerRadius(px(28));
-        if (line != 0) d.setStroke(Math.max(1, px(1)), line);
         return d;
     }
 

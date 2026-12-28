@@ -44,6 +44,8 @@ async function open(at, hash, { en = false, width = 1920, height = 1080, home = 
   if (temp !== null) await p.evaluate(([t, c]) => { Object.assign(WX, { at: Date.now(), temp: t, code: c, where: CONFIG.latitude + ',' + CONFIG.longitude }); }, [temp, code]);
   await p.clock.pauseAt(new Date(Date.parse(at) + 20000));   // the page has its own time to load; from here the clock moves only when the test says
   await p.clock.runFor(1000);
+  if (/school=1/.test(hash) && part === null && (+at.slice(11, 13) + 3) % 24 > 3) for (let i = 0; i < 150 && !await p.evaluate(() => !!MORNING); i++) await new Promise(r => setTimeout(r, 100));   // its file comes in real time, which a busy PC has little of
+  await p.clock.runFor(100);
   return { p, ctx, errors, asked, tick: ms => p.clock.runFor(ms), key: k => p.evaluate(k => reminderKey(k), k), said: () => p.evaluate(() => __c.splice(0).join(',')), asks: () => p.evaluate(() => __q.splice(0)),
     set: o => p.evaluate(o => Object.assign(H, o), o), read: () => p.evaluate(() => {
       const e = document.querySelector('.scm'), q = c => e.querySelector(c), seen = x => getComputedStyle(x).display !== 'none';
@@ -67,7 +69,7 @@ const whole = o => o.p.evaluate(() => {
 {   // a school morning, minute by minute
   const o = await open(before('06:18'), ON);
   let r = await o.read();
-  check('twelve minutes before they leave: the page', r && r.n === '١٢' && r.l === 'باقي ونطلع' && r.u === 'دقيقة' && r.no === 'ما نبيها', JSON.stringify(r));
+  check('R-874: twelve minutes before they leave, with the Eid\'s greeting off: the page', r && r.n === '١٢' && r.l === 'باقي ونطلع' && r.u === 'دقيقة' && r.no === 'ما نبيها', JSON.stringify(r));
   check('the weather with its one word, the word of the day, the button', r && r.b.join('|') === '١٤°=خذوا الجاكيت|اليوم رياضة=سارة|طلعنا=وينطفي التلفزيون' && r.on === 'on', JSON.stringify(r));
   const q = await o.asks();
   check('the home is told the city\'s day and minute, the house\'s Hijri day and this page\'s own weather, and numbers only', q.length && q[q.length - 1] === `day=${Date.UTC(2026, 9, 11) / 86400000}&min=378&hy=1448&hm=4&hd=29&temp=14.4&code=0` || /^day=\d+&min=378&hy=1448&hm=\d+&hd=\d+&temp=14\.4&code=0$/.test(q[q.length - 1]), q.join(' '));

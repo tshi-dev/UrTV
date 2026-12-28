@@ -3868,8 +3868,12 @@ for (const [w, h] of [[1920, 1080], [1280, 720], [960, 540]]) {
 {
   const o = await open('tv.html', 'yearstrip=1', { width: 960, height: 330, now: '2026-10-23T09:00:00Z' });
   const a = await STRIP_BOX(o.p);
-  check('yearstrip: hidden, not overlapping, when the room under the clock is too small (960x330)', a.hidden && !o.errors.length, JSON.stringify([a.hidden, a.clock, a.bottom]));
+  check('yearstrip: hidden or in the room under the clock, never over the row below (960x330)', (a.hidden || a.strip.b <= a.bottom.t) && !o.errors.length, JSON.stringify([a.hidden, a.strip, a.bottom]));
   await o.ctx.close();
+  const l = await open('tv.html', 'yearstrip=1', { width: 960, height: 300, now: '2026-10-23T09:00:00Z' });
+  const c = await STRIP_BOX(l.p);
+  check('yearstrip: hidden when the room under the clock is too small (960x300)', c.hidden && !l.errors.length, JSON.stringify([c.hidden, c.strip, c.bottom]));
+  await l.ctx.close();
 }
 {
   const o = await open('tv.html', 'yearstrip=1&widget=1&home_panel=year', { width: 1200, height: 500 });

@@ -152,7 +152,7 @@ public class SchoolActivity extends MiniPage implements TextTarget {
         r.setOnClickListener(v -> {
             int w = why(day + ahead);
             if (w == SchoolRule.SCHOOL || w == SchoolRule.PRESSED) School.free(this, day, day + ahead, w == SchoolRule.SCHOOL);
-            else Toast.makeText(this, S.t("إجازة من قبل"), Toast.LENGTH_SHORT).show();
+            else Say.make(this, S.t("إجازة من قبل"), Toast.LENGTH_SHORT).show();
         });
         col.addView(r, row(h, GAP));
         return r;

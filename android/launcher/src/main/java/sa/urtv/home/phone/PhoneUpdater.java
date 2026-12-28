@@ -62,6 +62,7 @@ public final class PhoneUpdater {
     private static String installing = "";                              // the package whose session is open now
     private static Intent confirm;                                        // the installer's confirm screen, until its answer
     private static boolean confirmShown, visible;
+    private static String behind = "";   // R-947: the home is current and these of our apps are not (packages, with commas); «» when the home itself is behind
     private static Runnable listener;
 
     private PhoneUpdater() { }
@@ -73,9 +74,13 @@ public final class PhoneUpdater {
         if (!shown[1].isEmpty()) m.put("reason", shown[1]);
         if (!detail.isEmpty()) m.put("detail", detail);
         if (!why.isEmpty()) m.put("why", why);
-        if (build > 0) { m.put("build", (long) build); m.put("version", UpdateText.versionOf(BuildConfig.MARKETING, build)); }
+        if (build > 0) m.put("build", (long) build);
+        if (!behind.isEmpty()) m.put("behind", behind);
         return m;
     }
+
+    /** nobody has asked yet, or the last answer was «nothing newer» (this process may be days old): the page asks by itself when it opens; an error or a found update stays as it is */
+    public static synchronized boolean unasked() { return state.equals("idle") || state.equals("uptodate"); }
 
     /** The screen showing the update wants to hear about changes (any thread); null to stop. */
     public static synchronized void setListener(Runnable r) { listener = r; }
@@ -162,11 +167,14 @@ public final class PhoneUpdater {
         releaseBase = base;
         int newest = UpdateRules.buildOf(ver.text);
         synchronized (PhoneUpdater.class) { if (newest > 0) build = newest; }
-        UpdateFlow.Verdict v = UpdateFlow.versionRead(ver.reached, ver.code, newest, UpdateRules.BETA_BASE.equals(base));   // no apk-beta release yet: nothing newer, not «cannot»
+        UpdateFlow.Verdict v = UpdateFlow.versionRead(ver.reached || validated(c), ver.code, newest, UpdateRules.BETA_BASE.equals(base));   // no apk-beta release yet: nothing newer, not «cannot»
         if (v.result == UpdateFlow.Result.UP_TO_DATE) { set("uptodate", "", ""); return; }
         if (v.result == UpdateFlow.Result.OFFLINE) { set("error", "offline", ""); return; }
         if (v.result == UpdateFlow.Result.CANNOT) { cannot(v.reason); return; }
-        v = UpdateFlow.first(newest, lowestInstalled(c, missingOptional(c, base)), canInstall(c));   // R-288: an add-on whose file this release lacks cannot keep «a newer build» on
+        Set<String> gone = missingOptional(c, base);
+        String late = installedCode(c, UpdateOrder.LAUNCHER) < newest ? "" : late(c, newest, gone);
+        synchronized (PhoneUpdater.class) { behind = late; }
+        v = UpdateFlow.first(newest, lowestInstalled(c, gone), canInstall(c));   // R-288: an add-on whose file this release lacks cannot keep «a newer build» on
         switch (v.result) {
             case OFFLINE: set("error", "offline", ""); return;
             case UP_TO_DATE: set("uptodate", "", ""); return;
@@ -465,6 +473,15 @@ public final class PhoneUpdater {
     public static void permissionScreenFailed() { cannot("permission_screen"); }
 
     /** Wi-Fi or Ethernet with internet, not mobile data and not nothing. */
+    /** R-991: Android itself reached the internet on the network in use: a release that does not answer then is not «no internet» */
+    private static boolean validated(Context c) {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE);
+            NetworkCapabilities nc = cm.getNetworkCapabilities(cm.getActiveNetwork());
+            return nc != null && nc.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+        } catch (RuntimeException e) { return false; }
+    }
+
     private static boolean wifiOrEthernet(Context c) {
         try {
             ConnectivityManager cm = (ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE);
@@ -540,6 +557,13 @@ public final class PhoneUpdater {
     public static String installedName(Context c) { return UpdateText.versionOf(BuildConfig.MARKETING, BuildConfig.VERSION_CODE); }
 
     /** The lowest build among our apps that are installed and count: the TV is up to date only when all of them are (an optional one whose file the release lacks does not count, R-288). */
+    /** our installed apps older than the release (UpdateOrder.pending), without those it has no file for */
+    private static String late(Context c, long newest, Set<String> missing) {
+        Map<String, Long> have = new LinkedHashMap<>();
+        for (String[] apk : UpdateRules.APKS) if (installedCode(c, apk[0]) >= 0 && !missing.contains(apk[0])) have.put(apk[0], installedCode(c, apk[0]));
+        return android.text.TextUtils.join(",", UpdateOrder.pending(have, newest));
+    }
+
     private static long lowestInstalled(Context c, Set<String> missing) {
         Map<String, Long> have = new LinkedHashMap<>();
         for (String[] apk : UpdateRules.APKS) have.put(apk[0], installedCode(c, apk[0]));

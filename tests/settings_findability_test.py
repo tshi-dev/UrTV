@@ -31,7 +31,7 @@ check("the styles this test walks are every style the settings have (Prefs.SETTI
 # the audit's rows (section A), as the TV labelled them; the renames of the review, and «زر … في الريموت» as one of its rows
 audit = (ROOT / "docs/research/SETTINGS-AUDIT.md").read_text(encoding="utf-8")
 part = audit[audit.index("## A."):audit.index("## B.")]
-RENAMED = {"وضع الألوان": "الألوان والإضاءة", "UrTV النظيف": "الوضع البسيط", "أكمل المشاهدة": "كمّل المشاهدة", "اجعل UrTV الشاشة الرئيسية": "خلّ UrTV هي الشاشة الرئيسية"}   # + the Saudi wording (4.4 beta 4)   # the code isolates the Latin name
+RENAMED = {"ترتيب التطبيقات المفضلة": "ترتيب المفضلة", "وضع الألوان": "الألوان والإضاءة", "UrTV النظيف": "الوضع البسيط", "أكمل المشاهدة": "كمّل المشاهدة", "اجعل UrTV الشاشة الرئيسية": "إعداد تلفزيوني", "خلّ UrTV هي الشاشة الرئيسية": "إعداد تلفزيوني", "قبل ما تحذف التطبيق…": "قبل ما تحذف التطبيق"}   # + the Saudi wording (4.4 beta 4)   # the code isolates the Latin name
 labels = []
 for n, lab in re.findall(r"^\|\s*(\d+)\s*\|[^|]*\|\s*([^|]+?)\s*\|", part, re.M):
     lab = re.sub(r"\s*…?\s*\(.*\)$", "", lab).strip()   # «صوري (n/max)», «زر يوتيوب في الريموت … (one row per key)»
@@ -66,13 +66,16 @@ for l in out:
     elif f[0] == "row": rows.setdefault(f[1], {})[f[2]] = (f[3], f[4], int(f[5]))
     elif f[0] == "search": found.setdefault(f[1], {})[f[2]] = [x.split("=")[0] for x in f[3:]]
 
+ROOMS = (APP / "ScreenRooms.java").read_text(encoding="utf-8")
 for st in STYLES:
     check(f"«{st}»: every section is a button of the first screen (none is a screen of buttons, none deeper)",
           cats.get(st) and all(p == "null" for p in cats[st].values()), cats.get(st))
     lost = [k for k, (c, p, r) in rows[st].items() if c == "MISSING"]
     check(f"«{st}»: every row the audit found is still a row of the settings (139, none lost by the new tree)", not lost, lost)
-    deep = [k for k, (c, p, r) in rows[st].items() if c != "MISSING" and (p != "null" or c not in cats[st])]
-    check(f"«{st}»: each sits in a section of the first screen: section ← row ← its picker, three steps at most", not deep, deep)
+    # 4.4: «شاشة التوقف» and «صوري والخلفيات» have no button: they are inside «شاشتك», and each of their rows must be named in that room's table (screen_rooms_test.py walks to every one)
+    door = lambda k, c: c in ("saver", "photos") and "look" in cats[st] and re.search(r'["|]' + re.escape(k) + r'["|]', ROOMS)
+    deep = [k for k, (c, p, r) in rows[st].items() if c != "MISSING" and (p != "null" or c not in cats[st] and not door(k, c))]
+    check(f"«{st}»: each sits in a section of the first screen (section ← row ← its picker, three steps at most) or in a room of «شاشتك»", not deep, deep)
     unplaced = [k for k, (c, p, r) in rows[st].items() if c not in ("MISSING", "search") and r < 0]
     check(f"«{st}»: each has its place in its section's order (never dropped at the end)", not unplaced, unplaced)
     miss = {w: found[st][w][:3] for w, want in WORDS.items() if want not in found[st].get(w, [])}
@@ -91,7 +94,7 @@ check("deleting a photo: «صوري والخلفيات» ← «احذف صورة
       base.get("احذف صورة", ("",))[0] == "photos" and 'row("احذف صورة"' in st_src and "else pickOwnToDelete(); } });" in st_src)
 check("adding a photo is said where the photos are: «أضف صوري من الجوال» first in «صوري»; an empty «صوري» says the phone, not only the assistant",
       base.get("أضف صوري من الجوال", ("",))[0] == "photos" and base["أضف صوري من الجوال"][2] < base["صوري"][2]
-      and '"لا توجد صور، أضفها من الجوال"' in st_src and "يضيفها مساعدك الذكي" not in st_src)
+      and '"ما فيه صور، أضفها من الجوال"' in st_src and "يضيفها مساعدك الذكي" not in st_src)
 check("the hidden apps: a row by the name the hide message gives («التطبيقات المخفية»), opening the list at once",
       base.get("التطبيقات المخفية", ("",))[0] == "apps" and "openAppsOrder(false, true); } });" in st_src
       and "«التطبيقات المخفية»" in (ROOT / "android/launcher/src/main/java/sa/urtv/home/MainActivity.java").read_text(encoding="utf-8"))
@@ -100,15 +103,15 @@ center = (ROOT / "android/launcher/src/main/java/sa/urtv/home/ControlCenter.java
 check("«الإعدادات» means ours: the control centre's tile that opens the TV's own settings is «إعدادات الجهاز»",
       'tile("tv", S.t("إعدادات الجهاز")' in center and 'tile("tv", S.t("الإعدادات")' not in center)
 check("the way from the home is said where the settings are documented: «مركز التحكم» ← «الإعدادات», and the apps row's end in «كنبة»",
-      "the header's «مركز التحكم», then its first row «الإعدادات»" in (ROOT / "docs/SETTINGS.md").read_text(encoding="utf-8")
+      "the header's «مركز التحكم», then its big block «الإعدادات»" in (ROOT / "docs/SETTINGS.md").read_text(encoding="utf-8")
       and 'tile("settings", S.t("الإعدادات")' in center)
 phone = [(ROOT / f"android/launcher/src/main/assets/phone/{p}.html").read_text(encoding="utf-8") for p in ("adb", "audio", "draw", "photos")]
 check("the phone link has one name: the help says the home's «الجوال» button, not «أسهل من الجوال» (a button of the markets page only)",
       all("أسهل من الجوال" not in p and "Easier from the phone" not in p for p in phone)
       and "أسهل من الجوال" not in (ROOT / "android/launcher/src/main/java/sa/urtv/home/tilawah/AudioActivity.java").read_text(encoding="utf-8"))
 check("«كنبة» opens on «الصلاة والأذان» with the focus on its item, and keeps it there when the home's answer about the adhan redraws the rows (the emulator's shot: it jumped to the first row)",
-      "if (!classic && !entering && (had == null || !keyed) && page == null && !SettingsHub.SEARCH.equals(screen)) sideFocus = true;" in st_src and "KeyEvent.ACTION_DOWN) keyed = true;" in st_src
-      and st_src.index("if (!classic && !entering && (had == null || !keyed) && page == null && !SettingsHub.SEARCH.equals(screen)) sideFocus = true;") < st_src.index("if (sideFocus) {   // the focus stays on"))
+      "else if (!classic && !entering && (had == null || !keyed) && page == null && !SettingsHub.SEARCH.equals(screen)) sideFocus = true;" in st_src and "KeyEvent.ACTION_DOWN) { keyed = true; aimed = null; }" in st_src
+      and st_src.index("else if (!classic && !entering && (had == null || !keyed) && page == null && !SettingsHub.SEARCH.equals(screen)) sideFocus = true;") < st_src.index("if (sideFocus) {   // the focus stays on"))
 city_note = (APP / "Location.java").read_text(encoding="utf-8")
 check("the city's note names the section it is in now («اللغة والموقع»), on the TV and on the page", "لتغييرها: الإعدادات ثم اللغة والموقع" in city_note
       and "لتغييرها: الإعدادات ثم اللغة والموقع" in (ROOT / "src/template.html").read_text(encoding="utf-8") and "ثم الموقع\"" not in city_note)

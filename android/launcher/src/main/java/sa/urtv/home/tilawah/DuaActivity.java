@@ -20,7 +20,7 @@ public class DuaActivity extends RowScreen {
     @Override Page first() {
         return new Page() {
             @Override public String title() { return S.t("الأدعية والتذكيرات"); }
-            @Override public String tagline() { return S.t("تُشغَّل فوق الرئيسية وشاشة التوقف، وتوقف التلاوة ثم تعيدها"); }
+            @Override public String tagline() { return S.t("تشتغل فوق الرئيسية وشاشة التوقف، وتوقف التلاوة وترجّعها بعدها"); }
             @Override public void rows(List<Row> out) {
                 out.add(Row.of(S.t("إضافة دعاء أو تذكير"), S.t("صوت من صوتياتي"), DuaActivity.this::add));
                 // touch: a ready one that needs no file: «سورة الكهف» by a reciter of «تلاوة», every Friday an hour after Fajr
@@ -144,7 +144,7 @@ public class DuaActivity extends RowScreen {
                         .onStep(s -> { edit.volume = Math.max(10, Math.min(100, edit.volume + 10 * s)); keep(); }));
                 out.add(Row.of(S.t("يبدأ بهدوء"), edit.fade ? S.t("مفعّل: يرتفع الصوت في ثلاث ثوانٍ") : S.t("متوقف"),
                         () -> { edit.fade = !edit.fade; keep(); refresh(); }));
-                out.add(Row.of(S.t("فوق تطبيق آخر يشغّل صوتًا"), edit.overOthers ? S.t("نعم: يوقفه ويشتغل") : S.t("لا: إذا كان تطبيق آخر يشغّل صوتًا يُترك"),
+                out.add(Row.of(S.t("فوق تطبيق آخر يشغّل صوتًا"), edit.overOthers ? S.t("نعم: يوقفه ويشتغل") : S.t("لا: إذا فيه تطبيق ثاني يشغّل صوت، نخليه"),
                         () -> { edit.overOthers = !edit.overOthers; keep(); refresh(); }));
                 out.add(Row.of(S.t("التشغيل"), edit.on ? S.t("مفعّل") : S.t("متوقف"), () -> { edit.on = !edit.on; keep(); refresh(); }));
                 out.add(Row.of(S.t("استمع الآن"), "", () -> listen(edit)));
@@ -259,7 +259,7 @@ public class DuaActivity extends RowScreen {
     // ---- the time: three steps, the sentence above
 
     private void chooseTime() {
-        ask(S.t("متى يُشغَّل؟"), DuaWords.time(edit.rule), false,
+        ask(S.t("متى يشتغل؟"), DuaWords.time(edit.rule), false,
                 new String[]{S.t("في ساعة محددة"), S.t("قبل صلاة"), S.t("بعد صلاة")},
                 new Runnable[]{this::chooseClock, () -> choosePrayer(DuaRule.BEFORE), () -> choosePrayer(DuaRule.AFTER)});
     }

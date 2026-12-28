@@ -40,9 +40,9 @@ public final class Wide {
         soft(words);
         words.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {   // words cut at the bottom: the D-pad reaches them and scrolls
             boolean more = v.canScrollVertically(1) || v.canScrollVertically(-1);
-            if (v.isFocusable() != more) v.post(() -> { v.setFocusable(more); v.setVerticalScrollBarEnabled(more); });
+            if (v.isFocusable() != more) v.post(() -> v.setFocusable(more));
         });
-        words.setOnFocusChangeListener((v, has) -> v.setBackground(has ? GlassPaint.fill(a, 0, Theme.RADIUS_BUTTON_DP, look.focus) : null));   // the D-pad is on the words: seen
+        words.setOnFocusChangeListener((v, has) -> v.setBackground(has ? GlassPaint.fill(a, look.panel, Theme.RADIUS_BUTTON_DP, look.focus) : null));   // the D-pad is on the words: seen
         words.addView(head, new FrameLayout.LayoutParams(-1, -2));
         panel.addView(words, new LinearLayout.LayoutParams(dp(a, headDp), -2));
         scroll = new ScrollView(a);
@@ -79,7 +79,7 @@ public final class Wide {
         GlassStyle.Look look = GlassSource.look(a);
         Box b = Box.make(a, face(a, look), look.text, look.sub, null, Dir.layout());
         big(b);
-        GlassSource.page(a, b.page);
+        GlassSource.behindBox(a, b.page);
         return b;
     }
 
@@ -183,7 +183,14 @@ public final class Wide {
         return p;
     }
 
-    static Typeface font(Context c, String f) { try { return Typeface.createFromAsset(c.getAssets(), "fonts/" + f + ".otf"); } catch (RuntimeException e) { return null; } }
+    private static final java.util.Map<String, Typeface> FONTS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** R-1060: each font once: from Android 10 on createFromAsset unpacks the whole file (240 kB) at every call before it looks in its own cache, so a page of 150 words read it 150 times */
+    static Typeface font(Context c, String f) {
+        Typeface t = FONTS.get(f);
+        if (t == null) try { FONTS.put(f, t = Typeface.createFromAsset(c.getAssets(), "fonts/" + f + ".otf")); } catch (RuntimeException e) { return null; }
+        return t;
+    }
 
     private static int dp(Context c, float v) { return GlassPaint.dp(c, v); }
 }

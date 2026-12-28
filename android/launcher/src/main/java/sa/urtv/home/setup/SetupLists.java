@@ -216,7 +216,6 @@ final class SetupLists {
 
     /** TVs that keep their own home, device@sdk@start of the build id, or key=value rules (optimize/lists/home-keep.txt, HomeKeep) */
     static final String[] HOME_KEEP = {
-        "tcl_eu@26@OTT1",
         "cvte=1",
         "maker=huawei",
         "maker=honor",

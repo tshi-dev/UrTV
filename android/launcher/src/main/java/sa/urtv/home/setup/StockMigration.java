@@ -33,6 +33,8 @@ final class StockMigration {
     /** 4.4 (R7): said once where no stock home answers Home and this app cannot fix it over adb (no key of ours on this TV): the way by hand */
     static final String TOLD_MARK = "stock-off-told.txt";
     static final String TOLD = "الشاشة الأصلية لتلفزيونك موقوفة من إعداد قديم. لو حذفت UrTV تصير الشاشة سوداء. شغّلها: الإعدادات ← التطبيقات ← كل التطبيقات ← الشاشة الأصلية ← تفعيل (UrTV تبقى الشاشة الرئيسية).";
+    /** the same on a TV with Google's or Android TV's home and no add-on running (R-1036) */
+    static final String TOLD_FIRST = "الشاشة الأصلية لتلفزيونك موقوفة من إعداد قديم. لو حذفت UrTV تصير الشاشة سوداء. شغّلها: الإعدادات ← التطبيقات ← كل التطبيقات ← الشاشة الأصلية ← تفعيل (قبلها شغّل إضافات تلفزيونك من الإعدادات، عشان تبقى UrTV الشاشة الرئيسية).";
 
     /** The packages to turn on: each one the journal says was on before and the TV says is off now (a package the TV had off itself is never touched). */
     static java.util.List<String> toEnable(String stockBefore, String stockPkg, String wizardBefore, String wizardPkg, java.util.Set<String> off, java.util.List<String> helpers, java.util.Set<String> installed) {

@@ -66,7 +66,7 @@ public class TeachKeyActivity extends Activity {
         adhan = Parental.adhanFirst(this);
         look = GlassSource.look(this);
         box = Box.make(this, GlassPaint.fill(this, GlassStyle.over(look.dialog, look.base), Theme.RADIUS_BOX_DP, look.line), look.text, look.sub, font("Thmanyah-Medium"), Dir.layout());
-        box.page.setBackgroundColor((look.base & 0x00FFFFFF) | 0xF0000000);
+        GlassSource.behindBox(this, box.page);
         Wide.big(box);
         setContentView(box.page);
         TaughtKeys.Key k = asked(getIntent());
@@ -190,10 +190,10 @@ public class TeachKeyActivity extends Activity {
         state = SHOWN;
         android.util.Log.i(TAG, l ? "teach nothing came, the add-on listened" : "teach nothing came");
         page(S.t("ما وصلنا الزر"));
-        words(l ? S.t("تلفزيونك ما يوصّل هذا الزر للتطبيقات، فما نقدر نغيّره. وما تغيّر أي شيء.")
-                : later ? S.t("إضافات تلفزيونك ما تقدر تسمع أزرار الريموت الحين، فما عرفنا الزر. إذا فيه ماوس أو يد ألعاب موصّلة بالتلفزيون افصلها وجرّب مرة ثانية. وما تغيّر أي شيء.")
-                : KeyButton.taughtAllowed() ? S.t("هذا الزر ما وصل شاشة UrTV. ممكن يوصل مع إضافات تلفزيونك إذا كانت شغّالة. وما تغيّر أي شيء.")
-                : S.t("تلفزيونك ما يوصّل هذا الزر لشاشة UrTV، فما نقدر نغيّره. وما تغيّر أي شيء."), look.text);
+        words(l ? S.t("تلفزيونك ما يوصّل هذا الزر للتطبيقات، فما نقدر نغيّره. وما تغيّر أي شي.")
+                : later ? S.t("إضافات تلفزيونك ما تقدر تسمع أزرار الريموت الحين، فما عرفنا الزر. إذا فيه ماوس أو يد ألعاب موصّلة بالتلفزيون افصلها وجرّب مرة ثانية. وما تغيّر أي شي.")
+                : KeyButton.taughtAllowed() ? S.t("هذا الزر ما وصل شاشة UrTV. ممكن يوصل مع إضافات تلفزيونك إذا كانت شغّالة. وما تغيّر أي شي.")
+                : S.t("تلفزيونك ما يوصّل هذا الزر لشاشة UrTV، فما نقدر نغيّره. وما تغيّر أي شي."), look.text);
         View first = button(S.t("جرّب مرة ثانية"), () -> { state = LOOKING; without = false; look(); });
         button(S.t("تم"), this::finish);
         box.focusFirst(first);
@@ -265,7 +265,7 @@ public class TeachKeyActivity extends Activity {
         final String name = Dock.taughtName(this, k);
         page(name);
         boolean none = k.target.equals(TaughtKeys.NONE);
-        words(none ? S.t("ما يفتح شيء.") : S.t("يفتح: %s", Dock.taughtWhat(this, k.target)), look.text);
+        words(none ? S.t("ما يفتح شي.") : S.t("يفتح: %s", Dock.taughtWhat(this, k.target)), look.text);
         words(where(), look.sub);
         View first = null;
         if (!none) first = button(S.t("جرّبه الآن"), () -> tryIt(k.target));

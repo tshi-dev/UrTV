@@ -30,4 +30,8 @@ check("the hub is the screensaver task's root (the launcher entry), so CLEAR_TAS
       re.search(r'android:name="\.YourTvHubActivity"[^<]*?>\s*<intent-filter>\s*<action android:name="android.intent.action.MAIN"',
                 (ROOT / "android/app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")) is not None)
 print("FAILED" if failed else "all passed")
+hub = (ROOT / "android/app/src/main/java/sa/urtv/screensaver/YourTvHubActivity.java").read_text(encoding="utf-8")
+opened = hub.split("private boolean open(String key) {")[1].split("\n    }\n")[0]
+check("R-948: a window asked for from the home leaves no hub behind it (Back from the games is the home); one that did not open keeps the hub", "if (open(w)) finish();" in hub
+      and opened.count("return false;") == 2 and opened.index("return true;") < opened.index("catch (RuntimeException e)"))
 sys.exit(1 if failed else 0)

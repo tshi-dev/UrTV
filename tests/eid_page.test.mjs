@@ -27,7 +27,7 @@ async function open(at, hash = '', { en = false, width = 1920, height = 1080, sh
   p.on('pageerror', e => errors.push(e.message));
   await p.clock.setFixedTime(new Date(at + ':00+03:00'));
   if (name !== null) await p.addInitScript(n => { window.UrtvNative = { eidName: () => n, nowPlaying: () => '' }; }, name);
-  await p.goto('file://' + path.join(DIST, en ? 'tv-en.html' : 'tv.html') + '#' + PLACE + hash);
+  await p.goto('file://' + path.join(DIST, en ? 'tv-en.html' : 'tv.html') + '#' + PLACE + (/&eid=/.test(hash) ? '' : '&eid=1') + hash);
   await p.waitForFunction(() => document.documentElement.classList.contains('ready'), null, { timeout: 8000 }).catch(() => errors.push('never revealed'));
   await p.waitForFunction(() => EID_READY, null, { timeout: 9000 }).catch(() => errors.push('never ready'));
   if (await p.evaluate(() => { const h = houseHijri(dayNo(riyadhParts().y, riyadhParts().mo, riyadhParts().d)); return h.m === 9 && h.d > 28 || h.m === 10 && h.d < 4 || h.m === 12 && h.d > 8 && h.d < 14; })) await p.waitForFunction(() => EID, null, { timeout: 9000 }).catch(() => errors.push('eid.js never came'));
@@ -73,7 +73,7 @@ r = await open('2027-03-09T10:05', '', { shot: 'page-fitr-day', name: 'أبو ف
 check('the first day: «عيدكم مبارك», which day it is, their name, the next prayer', r.up && r.title === 'عيدكم مبارك' && r.over === 'أول أيام عيد الفطر' && r.under === 'كل عام وأنتم بخير، أبو فهد' && /^الظهر/.test(r.next) && !r.bad.length, J(r));
 r = await open('2027-03-09T10:25');
 check('a third of every half hour is the usual page (its cards; and no picture stands on the panel all day)', !r.up && r.stage === 'visible', J(r));
-for (const [at, h] of [['2027-03-09T10:05', '&eid=0'], ['2027-03-09T10:05', '&eidoff=1448-10'], ['2027-03-09T10:05', '&occasion=0'], ['2027-03-09T10:05', '&clean=1'], ['2027-03-12T10:05', ''], ['2027-03-09T10:05', '&widget=1&home_panel=prayers']]) {
+for (const [at, h] of [['2027-03-09T10:05', '&eid=0'], ['2027-03-09T10:05', '&eid='], ['2027-03-09T10:05', '&eidoff=1448-10'], ['2027-03-09T10:05', '&occasion=0'], ['2027-03-09T10:05', '&clean=1'], ['2027-03-12T10:05', ''], ['2027-03-09T10:05', '&widget=1&home_panel=prayers']]) {
   r = await open(at, h).catch(e => ({ up: 'error ' + e.message }));
   check(`not there: ${h || 'the fourth of Shawwal'}`, !r.up, J(r));
 }
@@ -100,6 +100,22 @@ check('the bar of an adhan stands over the greeting', r.up && r.more[0] === 'vis
 for (const [w, h] of [[1920, 1080], [1280, 720]]) for (const [at, hash, n] of [['2027-03-08T21:40', '&eidsaid=2027-03-09', 'fitr-eve'], ['2027-03-09T10:05', '&own=4', 'fitr-day'], ['2027-05-17T10:05', '&clock=24', 'adha-day'], ['2027-05-15T21:05', '', 'adha-eve']]) {
   r = await open(at, hash, { en: true, width: w, height: h, shot: `page-en-${n}-${h}`, name: 'Abu Fahd' });
   check(`English ${h}, ${n}: said whole, in English, nothing cut`, r.up && !/[\u0600-\u06FF]/.test(r.over + r.title + r.under + r.date + r.next + r.clock) && !r.bad.length && !r.errors.length, J(r));
+}
+// the parapet's gold dots stand inside its points, as on the home (EidScreen.dots) and in the drawing he approved, never in the gaps between them (R-843)
+const dots = p => p.evaluate(() => { const s = document.querySelector('.eid svg'), all = [...s.querySelectorAll('path')], gold = all.filter(x => /^#(C98A2B|EBC77F)$/i.test(x.getAttribute('fill'))), wall = all.filter(x => !gold.includes(x));
+  const at = (x, y) => Object.assign(s.createSVGPoint(), { x, y }); let out = 0;
+  for (const g of gold) { const b = g.getBBox(), cx = b.x + b.width / 2, cy = b.y + b.height / 2; for (const [x, y] of [[cx, b.y], [b.x, cy], [b.x + b.width, cy], [cx, b.y + b.height]]) if (!wall.some(w => w.isPointInFill(at(x, y)))) out++; }
+  return { gold: gold.length, points: wall.length, out }; });
+for (const at of ['2027-03-09T10:05', '2027-03-09T19:05']) {
+  r = await open(at, '', { then: dots });
+  check('a gold dot inside every point of the parapet, none in the gaps', r.up && r.more.points === 21 && r.more.gold === 21 && r.more.out === 0, J(r.more));
+}
+// with the 24-hour clock nothing follows the figures: the clock ends where the date over it ends (R-850)
+const ends = p => p.evaluate(() => { const q = s => document.querySelector(s), t = document.createRange(); t.selectNodeContents(q('.eid-clock span')); const d = document.createRange(); d.selectNodeContents(q('.eid-date'));
+  const a = t.getBoundingClientRect(), b = d.getBoundingClientRect(); return document.documentElement.lang === 'en' ? a.right - b.right : a.left - b.left; });
+for (const en of [false, true]) {
+  r = await open('2027-05-17T10:05', '&clock=24', { en, then: ends });
+  check(`the 24-hour clock stands at the page's own edge${en ? ', English' : ''}`, r.up && Math.abs(r.more) <= 2, J(r.more));
 }
 r = await open('2027-03-08T21:40', '&eidsaid=2027-03-09', { width: 1280, height: 720, shot: 'page-fitr-eve-720' });
 check('Arabic at 1280 x 720 too', r.up && !r.bad.length, J(r.bad));

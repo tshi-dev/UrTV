@@ -56,6 +56,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        if (getIntent().getBooleanExtra("guests", false)) GuestsMask.keep(getApplicationContext(), 1);   // the home says it with the start too; it can only hide, and the home's next answer is the one that stays
         // brought up by the sleep timer (sleeping): no wake lock, so the TV's own idle timer carries on to sleep from here
         if (!getIntent().getBooleanExtra("sleeping", false)) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         alive = true;

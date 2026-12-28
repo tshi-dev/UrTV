@@ -16,6 +16,7 @@ public final class DigitsText {
         for (int i = 0; i < s.length(); i++) {
             char c = s.charAt(i);
             if (latin) b.append(c >= HINDI_ZERO && c <= HINDI_ZERO + 9 ? (char) ('0' + (c - HINDI_ZERO)) : c == '٫' ? '.' : c == '٪' ? '%' : c);
+            else if (c == '0' && s.startsWith("CC0", i - 2)) b.append(c);   // R-985: the name of a licence, not a number («CC٠» was read as «CC.»)
             else b.append(c >= '0' && c <= '9' ? (char) (HINDI_ZERO + (c - '0')) : c == '%' ? '٪' : c);
         }
         return b.toString();

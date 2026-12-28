@@ -18,4 +18,6 @@ public interface AskRound {
     void finish();
     int score(int p);
     int gained(int p);
+    /** after the answer: is side `side` right, when the phones play together (`team`: the side of each)? By default when one of them is. */
+    default boolean right(int[] team, int side) { for (int p = 0; p < team.length; p++) if (team[p] == side && gained(p) > 0) return true; return false; }
 }

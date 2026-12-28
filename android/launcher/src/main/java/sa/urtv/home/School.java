@@ -59,8 +59,7 @@ final class School {
     /** «ما نبيها» on the page, here or on the screensaver: off for good, and where it is turned on again. Its times and words stay for that day */
     static void never(Context c) {
         set(c, false);
-        final Context app = c.getApplicationContext();
-        new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> android.widget.Toast.makeText(app, S.t("انطفى صباح المدرسة. ترجّعه من الإعدادات، العائلة والجوال"), android.widget.Toast.LENGTH_LONG).show());
+        new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> Say.make(c, S.t("انطفى صباح المدرسة. ترجّعه من الإعدادات، العائلة والجوال"), android.widget.Toast.LENGTH_LONG).show());
     }
 
     static void keep(Context c, String key, int v) { prefs(c).edit().putInt(key, v).apply(); }

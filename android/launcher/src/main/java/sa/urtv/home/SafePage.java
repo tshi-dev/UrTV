@@ -398,8 +398,7 @@ final class SafePage extends ViewGroup {
             float a = 360 * SafePlan.ring(left, from);
             g.drawArc(s / 2 + k, s / 2 + k, w - s / 2 - k, h - s / 2 - k, -90, a, false, p);
             t.setTextSize(SafePlan.RING_TEXT * k);
-            Paint.FontMetrics m = t.getFontMetrics();
-            g.drawText(Digits.of(String.valueOf(left)), w / 2, h / 2 - (m.ascent + m.descent) / 2, t);
+            InkText.draw(g, Digits.of(String.valueOf(left)), w / 2, h / 2, t);   // R-1186
         }
     }
 
@@ -503,10 +502,8 @@ final class SafePage extends ViewGroup {
                 g.drawRoundRect(at, r, r, p);
                 p.setColor(Monogram.ink(false));
                 p.setTypeface(medium);
-                p.setTextAlign(Paint.Align.CENTER);
                 p.setTextSize(s * Monogram.LETTER);
-                Paint.FontMetrics m = p.getFontMetrics();
-                g.drawText(Monogram.letter(app.name), at.centerX(), at.centerY() - (m.ascent + m.descent) / 2, p);
+                InkText.draw(g, Monogram.letter(app.name), at.centerX(), at.centerY(), p);   // R-1186
             }
             if (!isFocused()) return;
             float w = CouchPlan.RING * k / CouchPlan.FOCUS;
@@ -527,6 +524,8 @@ final class SafePage extends ViewGroup {
         private String time = "", date = "", prayer = "";
         private float big = 1f;
         private Path digits;
+        private Bitmap drawn;   // R-1124: the digits as a finished picture, made once a minute by the CPU: a path this large with a shader is cut in triangles by the GPU of Android 8 and 9, and lines cross it
+        private final RectF ends = new RectF();   // the digits' own box, from the first one's foot
         private int asks;
 
         Face(Context c) {
@@ -609,6 +608,18 @@ final class SafePage extends ViewGroup {
                 x += p.measureText(time, i, i + 1);
             }
             digits = all;
+            all.computeBounds(ends, true);
+            float high = SafePlan.DIGITS_H * big * k;
+            ink.setShader(new LinearGradient(0, -1.28f * high, 0, 0.24f * high, 0xFFD9B9CF, 0xFFFFFAF2, Shader.TileMode.CLAMP));
+            try {
+                Bitmap b = ends.isEmpty() ? null : Bitmap.createBitmap((int) Math.ceil(ends.width()) + 4, (int) Math.ceil(ends.height()) + 4, Bitmap.Config.ARGB_8888);
+                if (b != null) {
+                    Canvas c = new Canvas(b);
+                    c.translate(2 - (float) Math.floor(ends.left), 2 - (float) Math.floor(ends.top));
+                    c.drawPath(all, ink);
+                }
+                drawn = b;
+            } catch (RuntimeException | OutOfMemoryError e) { drawn = null; }   // no memory for it: the outlines themselves, as before
             say();
         }
 
@@ -621,12 +632,10 @@ final class SafePage extends ViewGroup {
             Paint.FontMetrics m = words.getFontMetrics();
             g.drawText(s, mid, (CouchPlan.DATE_TOP + CouchPlan.DATE / 2f) * k - (m.ascent + m.descent) / 2, words);
             if (digits == null) return;
-            RectF b = new RectF();
-            digits.computeBounds(b, true);
-            float foot = (SafePlan.DIGITS_TOP + SafePlan.DIGITS_H * big) * k, high = SafePlan.DIGITS_H * big * k;
+            float x = mid - ends.centerX(), foot = (SafePlan.DIGITS_TOP + SafePlan.DIGITS_H * big) * k;
+            if (drawn != null) { g.drawBitmap(drawn, Math.round(x + (float) Math.floor(ends.left) - 2), Math.round(foot + (float) Math.floor(ends.top) - 2), null); return; }
             g.save();
-            g.translate(mid - b.centerX(), foot);
-            ink.setShader(new LinearGradient(0, -1.28f * high, 0, 0.24f * high, 0xFFD9B9CF, 0xFFFFFAF2, Shader.TileMode.CLAMP));
+            g.translate(x, foot);
             g.drawPath(digits, ink);
             g.restore();
         }

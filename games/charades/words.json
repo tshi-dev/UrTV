@@ -338,7 +338,7 @@
 {
 "id": "chc-616b14dd",
 "ar": "نمر",
-"en": "leopard",
+"en": "tiger",
 "category": "wild",
 "difficulty": 1,
 "age": "kids",
@@ -562,7 +562,7 @@
 {
 "id": "chc-f6a0163e",
 "ar": "ظبي",
-"en": "deer",
+"en": "antelope",
 "category": "wild",
 "difficulty": 3,
 "age": "all",
@@ -1053,7 +1053,7 @@
 "id": "chc-4e08c17f",
 "ar": "ضفدع",
 "en": "frog",
-"category": "sea",
+"category": "wild",
 "difficulty": 2,
 "age": "all",
 "modes": [
@@ -1375,7 +1375,7 @@
 "id": "chc-9bf0ac43",
 "ar": "حرباء",
 "en": "chameleon",
-"category": "insects",
+"category": "wild",
 "difficulty": 3,
 "age": "all",
 "modes": [
@@ -1389,7 +1389,7 @@
 "id": "chc-104a9bd4",
 "ar": "سحلية",
 "en": "lizard",
-"category": "insects",
+"category": "wild",
 "difficulty": 3,
 "age": "all",
 "modes": [
@@ -1403,7 +1403,7 @@
 "id": "chc-20bdbf09",
 "ar": "فأر",
 "en": "mouse",
-"category": "insects",
+"category": "wild",
 "difficulty": 3,
 "age": "all",
 "modes": [
@@ -1431,7 +1431,7 @@
 "id": "chc-873c2a10",
 "ar": "ضب",
 "en": "dhab lizard",
-"category": "insects",
+"category": "wild",
 "difficulty": 3,
 "age": "all",
 "modes": [

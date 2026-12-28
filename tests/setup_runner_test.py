@@ -47,7 +47,7 @@ check("R-673: the plan's page itself says what is special about this TV (the Wi-
       and plan.index("boolean clears = p.tested || p.trial;") < plan.index("!clears ? ") and 'detailsButton(S.t("التفاصيل كاملة")' in plan)
 done = act[act.index("private void buildDone("):act.index("// ---- the buttons")]
 check("R-674: the end says how the home, the screensaver and the apps really are; a good ending only when every step is done; the help lines and the report stay behind the details button",
-      "SetupRunner.DONE_TEXT.equals(e.text)" in done and "homeLines(roleLine, watchLine," in done and 'stateOf(steps, "screensaver")' in done and "SetupEngine.ledgerNames(files.get(SetupCommunity.LEDGER)).size()" in done
+      "SetupRunner.DONE_TEXT.equals(e.text)" in done and "endLook = new EndLook(" in done and '"screensaver".equals(s.id)) saver = s;' in done and "apps.setText(f.off == 0 ?" in act
       and done.index('detailsButton(S.t("التفاصيل والتقرير")') < done.index('S.t("إذا احتجت شي:")') and 'button(whole ? S.t("رجّعه زي ما كان") : S.t("تراجع"))' in done)
 check("the counts follow the person's digits setting (the screens' DigitsText)", "DigitsText.convert(s, Digits.latin())" in act)
 check("the 20 s notice is the owner's wording", 'PROMPT_LATE = "ما ظهرت الرسالة؟ أعد تشغيل التلفزيون وافتح إعداد تلفزيوني واضغط ابدأ وخلك عند التلفزيون"' in runner)
@@ -96,7 +96,7 @@ check("4.4 F20: the runner tells the host to delete the ADB key once the undo is
       got.get("RKD") == "RKD 0 1 1", got.get("RKD"))
 check("step 27: a full run asks the home to open the setup screen again (once), and the screen being shown takes the ask back", got.get("R1reopen") == "R1reopen true false false", got.get("R1reopen"))
 hm = (ROOT / "android/launcher/src/main/java/sa/urtv/home/MainActivity.java").read_text(encoding="utf-8")
-check("step 27: our home, when it comes in front, opens the setup screen once if it was left behind (a window in front may start an activity)", "SetupReopen.take(this)" in hm.split("protected void onResume()")[1][:900] and "FLAG_ACTIVITY_REORDER_TO_FRONT" in hm.split("SetupReopen.take(this)")[1][:400])
+check("step 27: our home, when it comes in front, opens the setup screen once if it was left behind (a window in front may start an activity)", "SetupReopen.take(this)" in hm.split("protected void onResume()")[1].split("\n    }\n")[0] and "FLAG_ACTIVITY_REORDER_TO_FRONT" in hm.split("SetupReopen.take(this)")[1][:400])
 check("the home switch step raises the ask after it ran", "c.runner.wantScreen();" in (ROOT / "android/launcher/src/main/java/sa/urtv/home/setup/SetupRunner.java").read_text(encoding="utf-8"))
 check("the setup screen is the first to cancel the ask (onResume and show)", "SetupRunner.get().screenShown();" in (ROOT / "android/launcher/src/main/java/sa/urtv/home/setup/SetupActivity.java").read_text(encoding="utf-8"))
 check("the setup screen\'s end is its own sentence"[:0] or "R1: the end is the setup screen's own sentence", (got.get("R1end") or "").startswith("R1end انتهى الإعداد. اضغط زر الرئيسية في الريموت."), got.get("R1end"))
@@ -116,11 +116,11 @@ check("R5e (4.4, step 88): no dialog came (nothing covered the setup screen for 
 check("R5g (4.4): the end sentence names the steps that did not finish, with their reason (no «التفاصيل فوق»)",
       got.get("R5g") == "R5g : الشاشة الرئيسية (ما قدرنا)؛ TV Bro و SmartTube.", got.get("R5g"))
 check("R5h (R-746): the end that is not whole: everyday words, no counts of steps; the page names the ones left, each reason in the person's language sentence by sentence",
-      got.get("R5h") == "R5h خلصنا، وفيه أشياء ما تمّت: الشاشة الرئيسية (ما قدرنا)؛ TV Bro و SmartTube. زر التراجع يرجّع كل شيء. | 2 | We could not. جرّب.", got.get("R5h"))
+      got.get("R5h") == "R5h خلصنا، وفيه أشياء ما تمّت: الشاشة الرئيسية (ما قدرنا)؛ TV Bro و SmartTube. زر التراجع يرجّع كل شي. | 2 | We could not. جرّب.", got.get("R5h"))
 page = (ROOT / "android/launcher/src/main/java/sa/urtv/home/setup/SetupActivity.java").read_text(encoding="utf-8")
 check("R-746: the result page counts from the steps and in «اللغة», never repeats the home's own words, and says the add-on is off only where our home is the home; read again while the page shows",
-      "if (count) line = undone ?" in page and 'if (!home.isEmpty() && "home".equals(s.id)) continue;' in page and "bound || ours && (extras || failed) ? View.VISIBLE" in page
-      and "left > 0 ? 1000 : 5000" in page and "isAttachedToWindow()" in page)
+      "if (count) line = undone ?" in page and 'if (!home.isEmpty() && "home".equals(s.id)) continue;' in page and "stopped && (ours || f.wanted) ? S.t(" in page and "watch.setVisibility(w.isEmpty() ? View.GONE : View.VISIBLE);" in page
+      and "left > 0 ? 1000 : 5000" in page and "endLook != this || !resumedNow" in page)
 check("R5d (4.4): the prompt counts as «إلغاء» only once the screen saw it close AND no answer came for 6 s; nothing while it was never seen closing or no prompt waits",
       got.get("R5d") == "R5d false false false true false", got.get("R5d"))
 check("R6: the undo is one step through the same runner, with its old sentence", got.get("R6") == "R6 undo:DONE com.google.android.apps.tv.launcherx true", got.get("R6"))
@@ -193,6 +193,8 @@ check("R18: a fresh install is refused unless the APK is signed with this app's 
 check("R19: the undo after the full run removes exactly what the setup installed (the screensaver, TV Bro, SmartTube), never this app",
       got.get("R19") == "R19 undo:DONE saver=false tvbro=false smarttube=false home=true record=[]", got.get("R19"))
 check("R20: «no extras» (the person unticked them): skipped, nothing downloaded for them", got.get("R20") == "R20 extras:SKIPPED downloads=1", got.get("R20"))
+check("R-1037: a ticked app whose install was silent for a minute (the TV still compiled our apps) and is there two minutes later counts as installed; one that never comes is said, and the setup goes on to its end",
+      got.get("R20late12", "").startswith("R20late12 extras:DONE tvbro=true end=report:DONE") and got.get("R20late1000", "").startswith("R20late1000 extras:FAILED tvbro=false end=report:DONE"), str(got.get("R20late12")) + str(got.get("R20late1000")))
 check("R20b (4.3): only TV Bro ticked (and a Play Store app's id): TV Bro alone is fetched and installed, the store app never",
       got.get("R20b") == "R20b extras:DONE github=[https://github.com/truefedex/tv-bro/releases/download/v2.0.1/tvbro-2.0.1-generic-geckoExcluded.apk] tvbro=true smarttube=false vlc=false", got.get("R20b"))
 check("4.3: the ticks are saved with the run and read back at a resume (a run saved before 4.3 has none: the first ticks)",

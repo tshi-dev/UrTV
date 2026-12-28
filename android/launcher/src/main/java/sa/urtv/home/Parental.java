@@ -49,7 +49,9 @@ final class Parental {
             store = new PinStore(new PinStore.Backing() {
                 @Override public String get(String key) { return p.getString(key, null); }
                 @Override public void put(String key, String value) {
-                    p.edit().putString(key, value).commit();
+                    SharedPreferences.Editor edit = p.edit().putString(key, value);
+                    if ("pin".equals(key)) edit.putString("linkGrant", java.util.UUID.randomUUID().toString());
+                    edit.commit();
                     settleLater(store);
                 }
                 @Override public void remove(String key) { p.edit().remove(key).commit(); }
@@ -69,6 +71,9 @@ final class Parental {
         if (wait == 0 && s.fails() < PinStore.TRIES || HomeApp.rescue()) return;   // the rescue's process only reads the family's file (reread)
         new Handler(Looper.getMainLooper()).postDelayed(() -> WORK.execute(() -> s.settle(SystemClock.elapsedRealtime())), wait);
     }
+
+    /** Replacing the PIN invalidates earlier parent grants, including after a restart. */
+    static String linkGrant(Context c) { return prefs(c).getString("linkGrant", "initial"); }
 
     static ParentalPolicy.State state(Context c) {
         SharedPreferences p = prefs(c);
@@ -280,5 +285,5 @@ final class Parental {
         return S.t("محاولات كثيرة، انتظر %s", t);
     }
 
-    static void toast(Context c, String s) { Toast.makeText(c, s, Toast.LENGTH_LONG).show(); }
+    static void toast(Context c, String s) { Say.make(c, s, Toast.LENGTH_LONG).show(); }
 }

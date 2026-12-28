@@ -36,8 +36,8 @@ check("no Arabic in the English places, no quote marks in any", not re.search(r"
 check("the person's own photos have no place: theirs are {url, b: {}} still", "({url: OWN_BASE + (k + 1) + '.jpg', b: {}})" in page)
 
 prefs, st, hub, rcv = (text(f"android/app/src/main/java/sa/urtv/screensaver/{n}.java") for n in ("Prefs", "SettingsActivity", "SettingsHub", "SaverReceiver"))
-check("the switch: on by default, a row of «صوري والخلفيات», said to the page only while it is on (a page beside an older app stays as it was)",
-      'boolean photoPlace() { return sp.getBoolean("photoPlace", true); }' in prefs and '(photoPlace() ? "&place=1" : "")' in prefs and 'row("مكان الصورة", prefs.photoPlace()' in st
+check("the switch: off by default (the owner, 28 Dec 2026), a row of «صوري والخلفيات», said to the page only while it is on (a page beside an older app stays as it was)",
+      'boolean photoPlace() { return sp.getBoolean("photoPlace", false); }' in prefs and '(photoPlace() ? "&place=1" : "")' in prefs and 'row("مكان الصورة", prefs.photoPlace()' in st
       and '{"مكان الصورة", PHOTOS}' in hub and '{"مكان الصورة", "saver"}' in hub and "place: _Q.get('place') === '1'" in page)
 sh, mv = text("optimize/saver.sh"), text("optimize/settings_move.py")
 check("saver.sh photoplace on|off, validated, shown by `show`, moved by settings_move and kept in a backup", "  photoplace) " in sh and '"\\nphotoplace: "' in rcv and "error: photoplace is one of on off" in rcv
@@ -46,6 +46,9 @@ check("saver.sh photoplace on|off, validated, shown by `show`, moved by settings
 line = re.search(r"now < mins\('Maghrib'\) \? '([^']+)'", page).group(1)
 check("Friday: the reminder is the repo's own words («سورة الكهف يوم الجمعة», «الأدعية والتذكيرات» has the same), with no verse, hadith or promise in it",
       line == "سورة الكهف يوم الجمعة" and f'S.t("{line}")' in text("android/launcher/src/main/java/sa/urtv/home/tilawah/DuaActivity.java"), line)
+check("Friday: off until the person turns it on, its own row, command and backup key, and the page asks for its word",
+      'sp.getBoolean("fridayKahf", false)' in prefs and '(fridayKahf() ? "&kahf=1" : "")' in prefs and 'row("تذكير سورة الكهف", prefs.fridayKahf()' in st and '{"تذكير سورة الكهف", PRAY}' in hub and '{"تذكير سورة الكهف", "both"}' in hub
+      and "  kahf) " in sh and "error: kahf is one of on off" in rcv and 'es("kahf", flag(v))' in mv and " fridayKahf " in text("android/launcher/src/main/java/sa/urtv/home/BackupRule.java") and "if(!CONFIG.kahf ||" in page and "kahf: _Q.get('kahf') === '1'" in page)
 check("Friday: only in the adhkar card (both of its forms), so it is on where they are on", page.count("...kahfRow()]") == 2 and all("...kahfRow()]" in page.split(f"function {f}(")[1].split("\n}\n")[0] for f in ("adhkarWait", "adhkarCard")))
 print(f"{failed} FAILED" if failed else "ALL PASS")
 sys.exit(1 if failed else 0)

@@ -32,9 +32,9 @@ check("one OK on the settings' row lands on a first page, not on the check: a pl
 check("it lists exactly what it will turn off, by readable name (the TV's label, else the package), says «تعطيل لا حذف», what stays protected and how to undo",
       "names(offer.packages)" in act and "getApplicationLabel" in act and "تعطيل لا حذف" in act and "يبقى محميًّا ولا نلمسه" in act and "للتراجع: اضغط رجّع واجهة المصنع" in act)
 saver = (ROOT / "android/app/src/main/java/sa/urtv/screensaver/SettingsActivity.java").read_text(encoding="utf-8")
-check("its own row in the settings next to «خلّ UrTV هي الشاشة الرئيسية», on or off clean mode: not on CleanActivity any more; the row turns into «رجّع واجهة المصنع» while it is on; the activity is exported only behind the signature permission",
+check("its own row in the settings next to «إعداد تلفزيوني», on or off clean mode: not on CleanActivity any more; the row turns into «رجّع واجهة المصنع» while it is on; the activity is exported only behind the signature permission",
       "FactoryActivity" not in clean and "setup.FactoryActivity" not in mainsrc and 'row("رجّع واجهة المصنع", "مفعّل' in saver
-      and saver.index('"تخلّص من واجهة المصنع"') > saver.index('"خلّ UrTV هي الشاشة الرئيسية"')
+      and saver.index('"تخلّص من واجهة المصنع"') > saver.index('row("إعداد تلفزيوني"')
       and '"sa.urtv.home.setup.FactoryActivity"' in saver
       and re.search(r'android:name="\.setup\.FactoryActivity"\s+android:exported="true"\s+android:permission="sa\.urtv\.home\.OPEN_CLEAN"', man) is not None)
 adb = (SETUP / "AdbClient.java").read_text(encoding="utf-8"); ses = (SETUP / "SetupSession.java").read_text(encoding="utf-8")
@@ -42,7 +42,7 @@ check("the check tries the TV's own loopback first, as the first-run setup does 
       'final String host = path == 0 ? "127.0.0.1" : LanAddress.find();' in act and "SaverHold.begin(" in act and "PROMPT_MS = 45_000" in act and 'AdbClient.connect(host, 5555,' in ses
       and "isSiteLocalAddress()" in (SETUP / "LanAddress.java").read_text(encoding="utf-8") and "getHostAddress" not in act and "the TV's address on the network" in adb)
 check("every step of the connection is logged under UrTVFactory (the key, the path, the connect, the key offered, the answer, the time it took, the offer), and the failure says plainly what this TV needs (the computer's setup, or none) and that nothing changed",
-      "static volatile Trace trace;" in adb and adb.count("note(") >= 8 and '"UrTVFactory"' in ses and act.count("UrTVFactory") >= 5 and "optimize/install.sh" not in act and "ما غيّرنا شيئًا، وUrTV يشتغل ممتاز بدونها" in act and "adb disconnect" not in act and "إلغاء تصريحات تصحيح USB" in act)
+      "static volatile Trace trace;" in adb and adb.count("note(") >= 8 and '"UrTVFactory"' in ses and act.count("UrTVFactory") >= 5 and "optimize/install.sh" not in act and "ما غيّرنا شي، وUrTV يشتغل ممتاز بدونها" in act and "adb disconnect" not in act and "إلغاء تصريحات تصحيح USB" in act)
 check("step 62: the page keeps the screen on while it waits (a sleeping screen shows no question), the log says what adbd replied after CNXN (AUTH type, a second TOKEN after our key), and the final text only says nothing changed and UrTV works fine without the step",
       "FLAG_KEEP_SCREEN_ON" in act and 'note("adbd said "' in adb and "a second one after our key" in adb and "UrTV يشتغل ممتاز بدونها" in act and "optimize/install.sh" not in act)
 check("it refuses with the reason where debugging is off (the connect says so), and the engine refuses where the wizard owns the Wi-Fi or the safety switch cannot be set",

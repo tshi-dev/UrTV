@@ -53,7 +53,7 @@ counts, rule = code(A / "Counts.java"), code(A / "CountRule.java")
 both = counts + rule
 check("nothing that names a TV or a person can get in", not re.search(r"ANDROID_ID|Settings\.Secure|Build\.|UUID|getSerial|AdvertisingId|GamePrefs|\bnames?\(\)|cityTz|VERSION|Random|setRequestProperty\(\"(?!Content-Type|User-Agent)", both), re.findall(r"ANDROID_ID|Build\.|UUID|VERSION|Random", both))
 check("the request names no model of the TV", '"User-Agent", "urtv/2 (Android TV)"' in counts)
-check("one address, one place that sends", re.findall(r'"(https?://[^"]+)"', both) == ["https://c.zadhm.com"] and counts.count("openConnection()") == 1 and 'HOST + "/c"' in counts)
+check("one address, one place that sends", re.findall(r'"(https?://[^"]+)"', both) == ["https://c.urtv.tv"] and counts.count("openConnection()") == 1 and 'HOST + "/c"' in counts)
 check("the switch: nothing is added, sent or led through us with it off", all(x in counts for x in ("if (!sp.getBoolean(ON, true)) return;", "if (!on(app)) return;", 'return on(c) ? HOST + "/a/" + ad : site;')) and "edit().clear().putBoolean(ON, on)" in counts[counts.index("static void setOn"):][:300])
 check("off: the home app's two sums go too, and it adds nothing while it is off", '"counts_off"' in counts and "else homeOff(app, mine);" in counts and "synchronized (HOME) { if (still(mine)) try {" in counts and "READ_NOW_PLAYING" in code(H / "tilawah/NowPlayingProvider.java").split('"counts_off"')[1][:200] and "Ads.forget(getContext());" in code(H / "tilawah/NowPlayingProvider.java")
       and 'if (link(app, "").isEmpty()) sums(app).edit().clear().apply();' in code(H / "Ads.java"))
@@ -75,7 +75,7 @@ check("a game is counted in one place, for every game", plays == ["GameActivity"
 game = code(A / "GameActivity.java")
 check("once a round: when it begins, not at each drawing", "if (on != counted) { counted = on; if (on && !again) Counts.played(this, countId()," in game)
 check("changing between the phones and the remote is the same round, whether it goes on or starts again, also when the other way is another screen: not counted twice; the setup page ends that",
-      "if (on) again = false;" in game and "restart(way); return;" in game and "if (!switching) again = false;" in game and all('putExtra("again", switching())' in code(A / n) for n in ("ForeheadActivity.java", "CharadesActivity.java")) and 'getBooleanExtra("again", false) ? this::startAgain' in code(A / "CharadesActivity.java"))
+      "if (on) again = false;" in game and "restart(way); return;" in game and "if (!switching) again = false;" in game and 'putExtra("again", switching())' in code(A / "CharadesActivity.java") and "toRemote(switching() || carried != null)" in code(A / "ForeheadActivity.java") and 'putExtra("again", again)' in code(A / "ForeheadActivity.java") and 'getBooleanExtra("again", false) ? this::startAgain' in code(A / "CharadesActivity.java"))
 for n in ("SETUP", "LOBBY", "END"): check(f"«على جبيني»: the pause between two players is the same game ({n})", f"screen != Screen.{n}" in re.search(r"boolean inPlay\(\) \{(.*?)\}", code(A / "ForeheadActivity.java")).group(1) and "boolean gameOn() { return inPlay(); }" in game and "gameOn" not in code(A / "ForeheadActivity.java"))
 check("«الأسرع»: counted by the same rule, with its own room's phones", "int countPhones() { return room == null ? 0 : room.players().size(); }" in code(A / "QuizActivity.java") and "Counts.played(" not in code(A / "QuizActivity.java"))
 check("the remote ways are counted under their game", "return lastId();" in game and 'behind ? "forehead" : id()' in code(A / "CharadesActivity.java"))
@@ -91,6 +91,6 @@ conf = code(A / "ConfigProvider.java"); part = conf[conf.index('"counts_on"'):][
 check("only our home app may ask for the link", "READ_CONFIG" in part and "SecurityException" in part)
 
 doc = (ROOT / "docs/COUNTS.md").read_text(encoding="utf-8")
-check("the docs say it", "إحصائية الاستخدام" in doc and "c.zadhm.com" in (ROOT / "docs/NETWORK.md").read_text(encoding="utf-8") and "COUNTS.md" in (ROOT / "docs/ADS.md").read_text(encoding="utf-8") and "COUNTS.md" in (ROOT / "docs/README.md").read_text(encoding="utf-8"))
+check("the docs say it", "إحصائية الاستخدام" in doc and "c.urtv.tv" in doc and "| c.urtv.tv |" in (ROOT / "docs/NETWORK.md").read_text(encoding="utf-8") and "COUNTS.md" in (ROOT / "docs/ADS.md").read_text(encoding="utf-8") and "COUNTS.md" in (ROOT / "docs/README.md").read_text(encoding="utf-8"))
 print("All good." if not failed else f"{failed} failed")
 raise SystemExit(1 if failed else 0)

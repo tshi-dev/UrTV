@@ -24,6 +24,9 @@ check("the settings never call fullScroll (it moves the focus as it scrolls)", "
 check("the note is brought into view without a focus change", "t.requestRectangleOnScreen(" in note)
 check("…only when its row takes the focus, after the row's own listener", "if (was != null) was.onFocusChange(v, has);" in note
       and "requestRectangleOnScreen" in note and note.index("if (!has) return;") < note.index("requestRectangleOnScreen"))
+check("R-1218: the note is brought into view only from the row that is really the last one: with rows under it the scroll took the focused row out of the picture",
+      "for (int i = list.indexOfChild(v) + 1; i < list.indexOfChild(t); i++) if (list.getChildAt(i).isFocusable()) return;" in note
+      and note.index("isFocusable()") < note.index("requestRectangleOnScreen"))
 check("the note itself never takes the focus", "setFocusable(true)" not in note)
 print("FAILED" if failed else "all passed")
 sys.exit(1 if failed else 0)

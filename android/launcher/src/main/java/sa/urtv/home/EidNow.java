@@ -6,12 +6,11 @@ import android.content.Context;
 public final class EidNow {
     private EidNow() { }
 
-    /** "" (as the calendar has it), or eid=0 | eidoff=1448-10 and eidsaid=2027-03-10; nothing about the person */
+    /** "" (off, as it is until the person turns it on), or eid=1 and with it eidoff=1448-10 and eidsaid=2027-03-10; nothing about the person */
     public static String words(Context c) {
-        if (!Eid.on(c)) return "eid=0";
+        if (!Eid.on(c)) return "";
         String off = Eid.off(c);
         long said = Eid.said(c);
-        String s = (off.isEmpty() ? "" : "&eidoff=" + off) + (said == 0 ? "" : "&eidsaid=" + java.time.LocalDate.ofEpochDay(said));
-        return s.isEmpty() ? "" : s.substring(1);
+        return "eid=1" + (off.isEmpty() ? "" : "&eidoff=" + off) + (said == 0 ? "" : "&eidsaid=" + java.time.LocalDate.ofEpochDay(said));
     }
 }

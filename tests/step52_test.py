@@ -66,7 +66,7 @@ resm = sett.split("protected void onResume()")[1].split("\n    }\n")[0]
 check("settings: the row that opened another screen gets the focus back on return: remembered at the press (launchedRow), handed to the SAME render that rebuilds the list (forceWant, read before the focus search), not restored before it (4.3.3: no screen of buttons any more)",
       "launchedRow = (String) card.getTag(); onClick.run();" in sett
       and resm.index("forceWant = back;") < resm.index("render();") and "final String want = forceWant != null ? forceWant :" in sett and "forceWant = null;" in sett)
-dbg2 = src(HOME / "DebugFlags.java"); mm = src(HOME / "MainActivity.java")
+dbg2 = src(HOME / "DebugFlags.java"); bl = src(HOME / "BackLayer.java"); mm = src(HOME / "MainActivity.java")
 check("focus-animation switches (dock.sh debug nolift|noglow|noshine|noscale|notitle|plainfocus): read once at build (focusMask), each turns exactly its part off in the tile's focus listener; plainfocus = all of them and the label, the lift and the glide",
       all(f'"{n}"' in dbg2 for n in ("nolift", "noglow", "noshine", "noscale", "notitle", "plainfocus")) and "dbgFocus = DebugFlags.focusMask(this);" in mm
       and all(k in mm.split("final int dbg = dbgFocus;")[1][:2600] for k in ("DebugFlags.SCALE", "DebugFlags.LIFT", "DebugFlags.SHINE", "DebugFlags.TITLE", "DebugFlags.GLOW", "DebugFlags.PLAIN"))
@@ -74,6 +74,6 @@ check("focus-animation switches (dock.sh debug nolift|noglow|noshine|noscale|not
 check("keytrace: FrameMetrics of the six frames after a key (total, unknown delay, input, animation, measure, draw, sync, command issue, swap, gpu and deadline on 31+), the vsync gap, and what the main thread ran in the 80 ms before the dispatch",
       all(k in kt for k in ("FrameMetrics.", "UNKNOWN_DELAY_DURATION", "SWAP_BUFFERS_DURATION", "GPU_DURATION", "DEADLINE", "vsyncGap=", "setMessageLogging", "main=[")) and "KeyTrace.install();" in mm)
 check("step 58: the photo, its dimming and the scrims are ONE hardware layer (a static backdrop is one texture blit per frame), off on a low-RAM TV or with `dock.sh debug nobackdrop`; the photo swap still happens inside it",
-      '"nobackdrop"' in dbg2 and 'DebugFlags.on(this, "nobackdrop")' in mm and "backdrop.setLayerType(View.LAYER_TYPE_HARDWARE, null)" in mm and "isLowRamDevice()" in mm and "backdrop.addView(scrim," in mm and "nobackdrop" in src(ROOT / "optimize/dock.sh") and "nobackdrop" in src(HOME / "DockReceiver.java"))
+      '"nobackdrop"' in dbg2 and 'DebugFlags.on(c, "nobackdrop")' in bl and "back.setLayerType(t, null)" in bl and "isLowRamDevice()" in bl and "new BackLayer(this, backdrop, handler)" in mm and "backdrop.addView(scrim," in mm and "nobackdrop" in src(ROOT / "optimize/dock.sh") and "nobackdrop" in src(HOME / "DockReceiver.java"))
 
 sys.exit(1 if failed else 0)

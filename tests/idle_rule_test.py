@@ -30,7 +30,7 @@ check("the never words", 'IDLE_NEVER = "أبداً (التلفزيون أوقف 
 check("the hub lines never say «تبدأ بعد أبداً»", "تبدأ بعد \" + idleLabel()" not in act.replace(act.split("private String idleSummary() {")[1].split("\n    }\n")[0], "")
       and 'if (k == IdleRule.NEVER) return "ما تشتغل: التلفزيون موقّف شاشة التوقف";' in act)
 pick = act.split("private void pickIdle() {")[1].split("\n    }\n")[0]
-st = act.split("private void setIdle(final String minutes) {")[1].split("\n    static final String IDLE_NO_LINK")[0]
+st = act.split("    void setIdle(final String minutes) {")[1].split("\n    static final String IDLE_NO_LINK")[0]
 check("«تغيير» no longer opens the maker's settings (they have no screensaver timer)", "openDreamSettings" not in pick and "openDreamSettings" not in st)
 check("the list always opens; the choice goes to setIdle", "setIdle(offered[i]);" in pick and "final String[] offered = Prefs.idleMinutes(this);" in pick and "canWriteSettings" not in pick)
 check("our own write first where it may, then the home's adb link off the UI thread, then the one line",
@@ -45,6 +45,16 @@ check("it runs only IdleSetRule's commands, after its probe", "s.run(IdleSetRule
 check("the screensaver's minutes and the home's are the same list", 'IDLE_MINUTES = {"1", "2", "5", "10", "15", "30"}' in read(SAVER / "Prefs.java") and 'MINUTES = {"1", "2", "5", "10", "15", "30"}' in setrule)
 for w in ("أبداً (التلفزيون أوقف شاشة التوقف)", "ما تشتغل: التلفزيون موقّف شاشة التوقف", "جاري الضبط…", "إعداد التلفزيون شغّال الحين، جرّب بعده"):
     check("English and the marker for «" + w + "»", ("\n" + w + "\t") in en and 'S.n("' + w + '")' in words)
+# R-937 (reports 862, 927): the delay said «تبدأ بعد ١٠ دقائق» while the TV's own screensaver switch was off, or another screensaver was chosen in the TV
+summ = act.split("private String idleSummary() {")[1].split("\n    }\n")[0]
+check("R-937: both lines ask first which screensaver the TV starts, before any minutes",
+      all("Prefs.saverWho(this)" in x and x.index("IdleRule.OFF") < x.index("IdleRule.OTHER") < x.rindex("idleLabel()" if x is summ else "minutesLabel(") for x in (summ, lab)))
+check("R-937: the switch and the chosen screensaver are read, each with its own guard",
+      all(k in read(SAVER / "Prefs.java") for k in ('secure(c, "screensaver_enabled")', 'secure(c, "screensaver_components")', 'secure(c, "screensaver_default_component")')))
+check("R-937: with the switch off our own write is not the end: the home turns the switch on", "if (IdleRule.OFF != Prefs.saverWho(this)) {" in st and st.index("IdleRule.OFF != Prefs.saverWho(this)") < st.index("return;") < st.index("new Thread("))
+check("R-937: a time chosen while the TV starts another screensaver says so and how", st.count("saidIdle();") == 2 and "IdleRule.OTHER == Prefs.saverWho(this)" in act.split("private void saidIdle() {")[1].split("\n    }\n")[0])
+for w in ("التلفزيون يشغّل شاشة توقف ثانية", "الوقت انضبط، بس التلفزيون مختار شاشة توقف ثانية. عشان تشتغل شاشتنا: شغّل إعداد تلفزيوني من إعدادات الرئيسية."):
+    check("English and the marker for «" + w[:40] + "»", ("\n" + w + "\t") in en and 'S.n("' + w + '")' in words)
 nl = act.split('IDLE_NO_LINK = "')[1].split('";')[0]
 check("the no-link line has its English and marker", ("\n" + nl + "\t") in en and 'S.n("' + nl + '")' in words)
 

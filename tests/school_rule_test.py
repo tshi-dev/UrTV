@@ -52,6 +52,11 @@ check("while it is off nothing is read, asked or drawn: the switch is the first 
 check("and the screensaver's page has no word of it, and asks nothing", 'return on(c) ? "&school=1" : "";' in mask and "SchoolMask.fragment(ctx)" in prefs and "if(!_Q.get('school')" in tpl[tpl.find("function morningTick("):][:120])
 check("nothing runs between two minutes: no timer, no handler, no worker in any of it", not re.search(r"setInterval|setTimeout|requestAnimationFrame|postDelayed|Timer\(|AlarmManager|JobScheduler", part + home + screen + now + rule) and not re.search(r"transition|animation", part))
 
+press = body(screen[screen.find("class Box extends"):], "@Override protected void onFocusChanged(")
+check("R-870: the first focus is the button's, never «ما نبيها», and not while the boxes are made anew: OK in a hurry does not turn it off for good", screen.count("never.setFocusable(true)") == 1 and "if (has && never.getVisibility() == VISIBLE) never.setFocusable(true);" in press
+      and 0 < screen.find("never.setFocusable(false);") < screen.find("view.addView(never") and 0 < screen.find("if (had) never.setFocusable(false);") < screen.find("foot.removeAllViews();"))
+check("no thin line round a box, on either screen", "setStroke" not in screen and "GlassStyle.lit(color, line)" in screen and "border:" not in part)
+
 # ---- R-871: never on a wrong day
 check("R-871: a clock that is known to be wrong has no page, on both", "IftarPlan.clockOff(cfg.fragment)" in tick and "IftarPlan.CLOCK_FLOOR" in tick and "< IftarPlan.CLOCK_FLOOR) return o.put(" in now and "clockOff() ? {wait: 10}" in part)
 check("the breaks are read before the first page of a day, on a thread", tick.find("if (read != day) { breaks(came); return; }") < tick.find("SchoolRule.now(") and "host.io().execute" in body(home, "private void breaks(") and "read = of;" in body(home, "private void breaks("))

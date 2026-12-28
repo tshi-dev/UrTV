@@ -38,8 +38,8 @@ async function run(hash, rec, fg = 'anozjF6uqI0-fg.webp') {
 const REC = JSON.parse(readFileSync(path.join(ROOT, 'tests/fixtures/masks/anozjF6uqI0.json'), 'utf8'));
 {
   const { r, errors } = await run('&design=clean', REC);
-  check('«نظيفة»: the photo\'s own cut-out over the clock at its box (0,466,1920,312 of 1080p), the photo held still, the glass digits; no script errors',
-    r.fg && r.still && r.glass && r.box[0] === '0vw' && r.box[1].startsWith('43.14') && r.box[2] === '100vw' && r.box[3].startsWith('28.88') && !errors.length, JSON.stringify(r) + errors.join('; '));
+  check('«نظيفة»: the photo\'s own cut-out over the clock at its box (0,466,1920,312 of 1080p), the photo held still, the digits solid (the design drawn again in 4.4); no script errors',
+    r.fg && r.still && !r.glass && r.box[0] === '0vw' && r.box[1].startsWith('43.14') && r.box[2] === '100vw' && r.box[3].startsWith('28.88') && !errors.length, JSON.stringify(r) + errors.join('; '));
 }
 {
   const { r } = await run('&design=clean', REC, 'shifted-fg.webp');

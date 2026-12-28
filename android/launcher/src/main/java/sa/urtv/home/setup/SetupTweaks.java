@@ -51,6 +51,10 @@ final class SetupTweaks {
 
     /** Our two apps, compiled ahead of time by apply (journaled as compiled_<package>), back to «as installed» by restore. */
     static final String[] OURS = {"sa.urtv.home", "sa.urtv.screensaver"};
+    /** R-1041: on the page of every setup, so in a person's words, no megabytes */
+    static final String ENOUGH_SPACE = "المساحة في تلفزيونك تكفي.", LOW_SPACE = "المساحة قليلة، فنظّفنا الملفات المؤقتة.";
+    /** one of OURS in the person's words (R-1005: the page showed the package's name) */
+    private static String named(String p) { return p.equals(OURS[1]) ? "شاشة التوقف" : "تلفزيونك"; }
 
     /**
      * tweaks.sh's compile step (Android 7 / SDK 24 and newer): a sideloaded app runs on the JIT until Android's idle job compiles it. Only an app on
@@ -58,9 +62,11 @@ final class SetupTweaks {
      * 4.4 speed 10: right after an install there is no profile yet, so «speed-profile» compiles next to nothing: with 1 GB free or more (the compiled code
      * takes room) the whole app is compiled (-m speed). That can take minutes; a command silent for 60 s is cut off, and one longer than 120 s ends the paired
      * route (PairHost.RUN_MS): a dot is printed every 5 s, and after 90 s only the waiting ends («Still»): the TV's package service goes on by itself.
+     * R-1037: its answer goes through «cat», never straight to us: the TV's package service holds the command's own output open until the compile ends, so after «Still» the
+     * line to the TV stayed silent for 60 s more, was taken for lost, and the whole step began again, three times, on every TV that needs more than 150 s for it.
      */
     static String compileCmd(String p, boolean room) {
-        return room ? "cmd package compile -m speed -f " + p + " 2>&1 & p=$!; n=0; while kill -0 $p 2> /dev/null; do n=$((n+1)); [ $n -le 18 ] || { kill $p; echo Still; break; }; echo .; sleep 5; done; wait $p"
+        return room ? "cmd package compile -m speed -f " + p + " 2>&1 < /dev/null | cat & p=$!; n=0; while kill -0 $p 2> /dev/null; do n=$((n+1)); [ $n -le 18 ] || { kill $p; echo Still; p=; break; }; echo .; sleep 5; done; [ -z \"$p\" ] || wait $p"
                     : "cmd package compile -m speed-profile -f " + p + " 2>&1";
     }
 
@@ -79,9 +85,9 @@ final class SetupTweaks {
             boolean ok = false, still = false;
             for (String l : r.split("\n")) { if (l.equals("Success")) ok = true; if (l.equals("Still")) still = true; }
             if (ok || still) jset("compiled_" + p, whole ? "speed" : "speed-profile");   // «Still» too: it ends later, and the undo must know
-            if (!ok && still) out.line("التلفزيون يخلّص تجهيز " + p + " بنفسه.");
-            else if (ok) out.line("جهّزنا " + p + " مسبقاً ليفتح أسرع.");
-            else out.line("ما جهّزنا " + p + " مسبقاً (التلفزيون لم يقبل)؛ أندرويد يجهّزه لاحقاً بنفسه.");
+            if (!ok && still) out.line("التلفزيون يخلّص تجهيز " + named(p) + " بنفسه.");
+            else if (ok) out.line("جهّزنا " + named(p) + " عشان الفتح يصير أسرع.");
+            else out.line("ما قدرنا نجهّز " + named(p) + " الحين، والتلفزيون يكمّل التجهيز بنفسه بعدين.");
         }
     }
 
@@ -90,7 +96,7 @@ final class SetupTweaks {
         for (String p : OURS) {
             if (jget("compiled_" + p).isEmpty()) continue;
             tv.text("cmd package compile --reset " + p + " 2>&1");
-            out.line("أرجعنا " + p + " كما ثُبّت.");
+            out.line("رجّعنا تجهيز " + named(p) + " زي ما كان.");
         }
     }
 
@@ -228,9 +234,9 @@ final class SetupTweaks {
             room = a >= 1048576;
             if (a < 1048576 || a * 10 < t) {
                 cmds.add("pm trim-caches 999G");
-                out.line("مساحة التخزين قليلة (" + (a / 1024) + " ميغابايت فاضية من " + (t / 1024) + "): نظّفنا الملفات المؤقتة للتطبيقات.");
+                out.line(LOW_SPACE);
             } else {
-                out.line("مساحة التخزين تكفي (" + (a / 1024) + " ميغابايت فاضية من " + (t / 1024) + "): تركنا الملفات المؤقتة للتطبيقات.");
+                out.line(ENOUGH_SPACE);
             }
         } else {
             out.line("لم يقل التلفزيون مساحة التخزين، فتركنا الملفات المؤقتة للتطبيقات.");

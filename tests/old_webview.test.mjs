@@ -30,8 +30,6 @@ const SAFE = {
   'text-wrap': 'the quote breaks its lines the usual way',
   'text-wrap: pretty': 'the same',
   'mask-image': '-webkit-mask-image stands before it (the next check)',
-  'scrollbar-width': '::-webkit-scrollbar{display:none} stands beside it (the next check)',
-  'scrollbar-width: none': 'the same',
   'backdrop-filter': 'only «none»: there is nothing to take off',
   'backdrop-filter: none': 'the same',
   '.fromEntries()': 'the page brings its own when it is missing (the next check)',

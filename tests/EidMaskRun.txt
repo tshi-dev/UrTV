@@ -49,7 +49,7 @@ public class Cursor {
     private final String v;
     public Cursor(String v) { this.v = v; }
     public boolean moveToFirst() { return true; }
-    public int getColumnIndex(String c) { return v == null ? -1 : 0; }
+    public int getColumnIndex(String c) { return v == null || "school".equals(c) ? -1 : 0; }
     public String getString(int i) { return v; }
     public int getInt(int i) { return Integer.parseInt(v); }
     public void close() { }
@@ -60,6 +60,9 @@ public class Uri { public static Uri parse(String s) { return new Uri(); } }
 === android/os/SystemClock.java
 package android.os;
 public class SystemClock { public static volatile long now = 1_000_000; public static long elapsedRealtime() { return now; } }
+=== sa/urtv/screensaver/SchoolMask.java
+package sa.urtv.screensaver;
+final class SchoolMask { static void keep(android.content.Context c, boolean on) { } }
 === sa/urtv/screensaver/Prefs.java
 package sa.urtv.screensaver;
 class Prefs { static final String CHANGED = "c"; }
@@ -88,13 +91,15 @@ public class EidMaskRun {
         return String.valueOf(GuestsMask.on(c));
     }
     public static void main(String[] a) throws Exception {
-        String said = "eidoff=1448-10&eidsaid=2027-03-10";
+        String said = "eid=1&eidoff=1448-10&eidsaid=2027-03-10";
         System.out.println("said\t" + later(0, said));
         System.out.println("away\t" + later(1, ""));
         System.out.println("fails\t" + later(4, ""));
-        System.out.println("changed\t" + later(0, "eid=0"));
+        System.out.println("changed\t" + later(0, "eid=1"));
         System.out.println("away2\t" + later(1, ""));
         System.out.println("older\t" + later(3, ""));
+        later(0, said);
+        System.out.println("off\t" + later(0, ""));
         later(0, said);
         System.out.println("gone\t" + later(2, ""));
         System.out.println("guests\t" + guests(0, "1") + guests(1, "0") + guests(2, "0"));

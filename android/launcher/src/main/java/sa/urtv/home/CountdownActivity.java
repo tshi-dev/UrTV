@@ -244,7 +244,7 @@ public class CountdownActivity extends MiniPage {
             case 1: return S.t("غداً");
             case 2: return S.t("بعد يومين");
             case 3: return S.t("بعد %s أيام", s);
-            default: return S.t("بعد %s يوماً", s);
+            default: return S.t("بعد %s يوم", s);
         }
     }
 
@@ -257,7 +257,7 @@ public class CountdownActivity extends MiniPage {
         card.invalidate();
         String words = paid || citizen ? S.t("لو جا يوم جمعة ينزل الخميس قبله، ولو جا سبت ينزل الأحد بعده") : "";
         if (own) words += (words.isEmpty() ? "" : "\n") + S.t("أقرب مرة يجي فيها تاريخك: %s", date(CountdownPlan.next(today, day, month)) + " " + Digits.of(String.valueOf(CountdownPlan.next(today, day, month).getYear())));
-        if (words.isEmpty()) words = S.t("بدون شي منها، البطاقة تعدّ لأقرب مناسبة");
+        if (words.isEmpty()) words = S.t("إذا ما شغّلت شي، البطاقة تعدّ لأقرب مناسبة");
         note.setText(words);
     }
 
@@ -274,7 +274,7 @@ public class CountdownActivity extends MiniPage {
         final EditText in = q.field(java.util.Arrays.asList(names()).indexOf(name) == 0 && !S.tv(NAMES[0]).equals(name) ? name : "", null);
         q.answer(S.t("حفظ"), () -> {
             String s = InputNames.clean(in.getText().toString());
-            if (s == null) { Toast.makeText(this, S.t("الاسم حتى %s حرفاً في سطر واحد", Digits.of(String.valueOf(InputNames.MAX_LEN))), Toast.LENGTH_SHORT).show(); return false; }
+            if (s == null) { Say.make(this, S.t("الاسم حتى %s حرفاً في سطر واحد", Digits.of(String.valueOf(InputNames.MAX_LEN))), Toast.LENGTH_SHORT).show(); return false; }
             if (s.isEmpty()) return true;
             name = s;
             what.paint.run();
@@ -303,7 +303,7 @@ public class CountdownActivity extends MiniPage {
             runOnUiThread(() -> {
                 busy = false;
                 if (isDestroyed()) return;
-                if (!ok) { Toast.makeText(this, S.t("ما انحفظ. حدّث تطبيق شاشة التوقف وجرّب مرة ثانية"), Toast.LENGTH_LONG).show(); return; }
+                if (!ok) { Say.make(this, S.t("ما انحفظ. حدّث تطبيق شاشة التوقف وجرّب مرة ثانية"), Toast.LENGTH_LONG).show(); return; }
                 setResult(RESULT_OK);
                 finish();
             });

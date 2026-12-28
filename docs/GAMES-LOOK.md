@@ -4,6 +4,7 @@ The owner approved one drawing for the games page, the room, «دومينو» an
 
 ## Where the drawings come from
 - `games/art/people.js` is the ONE source of the characters: id, Arabic and English name, colour, five faces (calm `n`, won `h`, thinking `t`, lost `s`, a wink `w`). `things.js` and `scenes.js` hold the places, the cards and the signs.
+- The characters live inside the games only (the owner, R-1079): the home's tile, the control centre and every other page have our joystick with the red ball (`GamesMark.java`; on the wide Arabic tile it is the first alef of «الألعاب»).
 - `node games/art/make_art.mjs` writes `assets/art/people.json` and `assets/art/scenes.json`: plain drawing steps (a path, a colour, a line's width). `--check` fails when they are not what the source gives. About 95 KB in the APK, no picture files.
 - The TV draws them with Canvas (`GameArt`) into bitmaps at the size they are shown and keeps a few; the phone page draws the same steps as SVG, with an id of its own for every pattern and gradient. The TV puts `people.json` into the page it serves (`GamePeople.page`), so the phone asks for nothing else.
 - **Adding a character**: in `people.js` before the falcon (the three animals and the computer stay last), its id at the same place in `GamePeople.IDS`, then run `make_art.mjs`. An id is never renamed: phones remember theirs.
@@ -20,12 +21,14 @@ A switch beside the page's title: ▲ from the games reaches it, it is never the
 
 ## The games page (`QuizGamesActivity`)
 - The big scene of the game in focus (its people, name, one line, «ابدأ», how many play and with what), then one row of cards. Five are whole; the row moves with the focus. It takes any number of games. Which games show is `GameRegistry` and the release file, as before.
+- From one game to the next (`GameShelf`, pure Java; R-1054): the choice is made at the press; the row glides, the card grows by a tenth, and the scene's people and words cross over with a short slide, 260 ms on the curve of `Motion`. The box, the wall and the band stand still. A press in the middle starts from where everything is; a held key changes the coming scene in its place. Nothing moves where `GameScene.moves` is false.
 - How many play comes from `GameRegistry.players`; the test compares it with each game's own room.
 - **The banner's place** is beside the title, `SLOT_W` x `SLOT_H` = 800 x 128 on the 1920 x 1080 design. `banner(view, open)` fills it; `banner(null, null)` empties it, and then it takes no room and no focus. Takka's small banner stands there (docs/ADS.md).
 
 ## The kit's own pages (`GameActivity`)
 - The setup, the names and their keyboard, the pause card and the hand-over have one ground: the game's colours from the games list (`page`), stars, the sadu band, and two of the game's people (`company`). The simple look is one flat colour with the same words in the same places.
-- Setup rows are 96 down to 66 px high; eight fit above «ابدأ», more scroll. A row wider than the page slides with the focus and shows an arrow where more waits. The focus is a white ring with a dark gap; what is picked is saffron.
+- **The character beside the name** (`GameFaces`, R-927): on the names' page each team's or player's character stands in its own colour beside the name. ◀ ▶ go to it and OK opens «اختر شخصيتك»: the 32 in four rows of eight, the one in focus large beside them, and under them its own skin and the six tones a phone offers (none for an animal or the computer). OK takes a character and goes down to the tones, OK on a tone closes; Back closes at any time. One that another side chose is dim. Nobody has to: a side that chose nothing keeps the one of the list (`GamePeople.cast`). It is the first character of its team in every game on the remote, and it is kept and forgotten with the name (`GamePrefs.faces`). Not in the two games about the Quran (`facesOn`), nor in the simple look, which draws no people.
+- Setup rows are 96 down to 66 px high; nine fit above «ابدأ», more scroll. A row wider than the page slides with the focus and shows an arrow where more waits. The focus is a white ring with a dark gap; what is picked is saffron.
 
 ## «الأسرع» (`QuizActivity`, `assets/quiz/play.html`)
 - One blue ground (its colour in the games list) for the question, the answer, the points and the end; the room is the tent. The question is the biggest thing on the screen, on a white card; the answers are dark tiles with a letter, the right one turns saffron with a check.
@@ -46,8 +49,13 @@ A switch beside the page's title: ▲ from the games reaches it, it is never the
 - After each round the whole list with what everyone won, the leader large beside it.
 
 ## «خلية الحروف» (`LetterHiveActivity`)
-- Cells of paper with a dark letter, the two teams' colours on their sides of the board; the focus is saffron with a white ring, the winning chain has the ring too. A team in turn is in its own colour beside the board; the other is dark with its colour as a line.
-- The question stands between the teams as in every question game; the team chosen on «من جاوب؟» is lit.
+- The whole screen is the hive (the owner's drawing, R-1175 to R-1181): blue cells right and left are team 1's sides, red ones above and below team 2's, the 25 letters in the middle. Every cell has a soft edge of its own colour and the dark between it and the next. English is the mirror.
+- **Drawn cheaply**: the outer cells and the band go once into one picture (`outer`, 16 bits a pixel, about 4 MB at 1080p; its colours are ones such a picture holds); the letters are one view (`HexBoard`) that is painted only when a key moves the focus. People stand still: nothing is painted at rest.
+- A team's card stands on its side: name, number, a few words, two people (three with phones). Whose turn it is is taller, under a saffron tag: «دوركم» or the seconds, red in the last five.
+- **The question**: the letter's cell on top of the card, under it the choices or the answer, a line on a dark plate, the buttons. These places never change from step to step; the hive is dark behind them.
+- **The end**: every cell goes dark in its own colour, the chain is bright, each cell in a white edge of its own, over a light that is blurred once into a small picture. The winner's card is large at its side with the one button under it; nothing stands over the board. OK is another round, Back the games.
+- A cell that is won turns to its team's colour in 600 ms, once; at once on a weak TV, in the light mode or with animations off.
+- The setup and the pause stand on the same hive, dark (`ownGround`). The simple look: the same places without the band and the people.
 
 ## «بدون كلام» (`CharadesActivity`)
 - Between the teams: what the actor does on a card, how many are right on saffron and the seconds beside it, large enough for whoever acts. A word stands on saffron only while the rules show it (`CharadesGame.wordVisible`); the cover is paper and says who must not look.

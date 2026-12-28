@@ -42,7 +42,7 @@ public class UpdateActivity extends Activity {
         S.n("تحديث تلفزيوني"),
         S.n("تحقق من التحديث"),
         S.n("ما فيه اتصال بالإنترنت"),
-        S.n("التحديث من التلفزيون ما يشتغل على هذا الجهاز.\nاطلب من مساعد الذكاء الاصطناعي على جهازك:\nحدّث تلفزيوني"),
+        S.n("التحديث من هنا ما مشى على هذا التلفزيون.\nافتح تطبيق Downloader، اكتب 9378345 وثبّت.\nإعداداتك تبقى مثل ما هي."),
         S.n("لازم تسمح لتطبيق تلفزيونك بتثبيت التحديثات."),
         S.n("فتح شاشة السماح"),
         S.n("جاري التحقق…"),
@@ -52,7 +52,9 @@ public class UpdateActivity extends Activity {
         S.n("ما تم التحديث"),
         S.n("ألغيت التثبيت."),
         S.n("الإصدار المثبّت %s"),
-        S.n("تلفزيونك محدّث: %s"), S.n("الإصدار المتاح: %s"),
+        S.n("تلفزيونك محدّث: %s"), S.n("فيه نسخة أحدث من اللي عندك"), S.n("أندرويد بيسألك عن كل تطبيق. وافق كل مرة وانتظر لين ترجع الشاشة."), S.n("باقي ما تحدّث: %s"),
+        S.n("تلفزيونك على آخر نسخة، وهذا بس يلحقها. إعداداتك تبقى مثل ما هي."),
+        S.n("شاشة التوقف"), S.n("إضافات تلفزيونك"), S.n("تطبيق الإنقاذ"), S.n("الشاشة الرئيسية"),
         S.n("فيه تحديث جديد"),
         S.n("تم التحديث ✓ %s"),
         S.n("الخطوة: %s"),
@@ -62,9 +64,9 @@ public class UpdateActivity extends Activity {
         S.n("وصّله بالإنترنت وجرّب مرة ثانية."), S.n("جرّب مرة ثانية بعد شوي."), S.n("احذف تطبيق ما تستخدمه وجرّب مرة ثانية."), S.n("جرّب مرة ثانية. وإذا تكرر، طفّ التلفزيون من الفيش وشغّله وجرّب."),
         S.n("المساحة ما تكفي على التلفزيون"),
         S.n("الملف لا يطابق توقيع التطبيق"),
-        S.n("الملف ليس للتطبيق المطلوب"),
+        S.n("الملف مو للتطبيق المطلوب"),
         S.n("تعذّرت قراءة الملف"),
-        S.n("الملف ليس أحدث من المثبّت"),
+        S.n("الملف مو أحدث من المثبّت"),
         S.n("تعذّر فتح شاشة السماح بالتثبيت"),
         S.n("صار خطأ وقت التحديث"),
         S.n("ما وصلت ملفات للتحديث"),
@@ -98,10 +100,9 @@ public class UpdateActivity extends Activity {
         Digits.init(this);
         if (BuildConfig.DEBUG) preview = getIntent().getStringExtra("preview");
         // 4.4 (the owner: «ONE BOX for everything»): the same box as the setup and install screens (Box): one size, the title fixed, the rest scrolls inside
-        FrameLayout probe = new FrameLayout(this);
-        glass(probe);   // the glass look: the home's photo, small and blurred once, under its veil
+        glass(null);   // the glass look's colours, before the box is made with them
         box = Box.make(this, GlassPaint.fill(this, GlassStyle.over(look.dialog, look.base), 22, look.line), TEXT, DIM, face("Medium"), Dir.layout());
-        box.page.setBackground(probe.getBackground());
+        glass(box.page);   // the home's photo behind it
         box.title.setText(S.tv(UpdateText.TITLE));
         Wide.big(box);   // what is going on, in one big line; the buttons beside it (24 Dec 2026)
         col = box.content;
@@ -109,6 +110,7 @@ public class UpdateActivity extends Activity {
         // the record of an update that replaced the launcher: shown here once, then removed
         UpdateRecords.Outcome o = UpdateRecords.take(new UpdateStore(this), PhoneUpdater.installedCode(this, getPackageName()));
         if (o.kind != UpdateRecords.Kind.NONE) result = o;
+        else asks = b == null && preview == null;   // R-1019: whoever opens this page wants the answer, not a button to ask for it
     }
 
     @Override
@@ -125,8 +127,12 @@ public class UpdateActivity extends Activity {
             result = null;
             PhoneUpdater.check(this);
         }
+        if (asks && PhoneUpdater.unasked()) PhoneUpdater.check(this);
+        asks = false;
         render();
     }
+
+    private boolean asks;   // opened just now, with no result of an update to show
 
     @Override
     protected void onPause() {
@@ -134,7 +140,10 @@ public class UpdateActivity extends Activity {
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         PhoneUpdater.setVisible(false);
         PhoneUpdater.setListener(null);
+        col.removeCallbacks(home);
     }
+
+    private final Runnable home = this::toHome;
 
     // ---------------------------------------------------------------- screen
 
@@ -143,7 +152,7 @@ public class UpdateActivity extends Activity {
         box.noSide();
         title(S.tv(UpdateText.TITLE), TEXT);
         box.scroll.scrollTo(0, 0);
-        col.addView(text(UpdateText.installed(PhoneUpdater.installedName(this), S::tv), 17, "Regular", DIM, Dir.start()), right(dp(16)));
+        col.addView(text(UpdateText.installed(Digits.of(PhoneUpdater.installedName(this)), S::tv), 17, "Regular", DIM, Dir.start()), right(dp(16)));
         if (!PhoneUpdater.isBusy() && UpdateOrder.buildsDiffer(UpdateRules.baseFor(UpdateChannel.cached()), BuildConfig.VERSION_CODE,
                 PhoneUpdater.installedCode(this, UpdateOrder.SAVER), PhoneUpdater.installedCode(this, UpdateOrder.RESCUE), PhoneUpdater.installedCode(this, UpdateOrder.EXTRAS))) {
             col.addView(text(S.t("تطبيقات تلفزيونك على إصدارات مختلفة"), 14, "Regular", GOLD, Dir.start()), right(dp(16)));
@@ -201,7 +210,9 @@ public class UpdateActivity extends Activity {
     private View renderRecord() {
         if (result.kind == UpdateRecords.Kind.SUCCESS) {
             steps(4);
-            title(UpdateText.done(UpdateText.versionOf(BuildConfig.MARKETING, result.target), S::tv), GOLD);
+            title(UpdateText.done(Digits.of(UpdateText.versionOf(BuildConfig.MARKETING, result.target)), S::tv), GOLD);
+            col.removeCallbacks(home);
+            col.postDelayed(home, 6000);   // R-1020: nothing to answer here, so nobody has to press: the home comes by itself
             return doneButton();
         } else {
             title(S.tv(UpdateText.NOT_DONE), RED);
@@ -217,7 +228,7 @@ public class UpdateActivity extends Activity {
         String why = st.containsKey("reason") ? (String) st.get("reason") : "";
         String detail = st.containsKey("detail") ? (String) st.get("detail") : "";
         Object b = st.get("build");
-        String newest = UpdateText.versionOf(BuildConfig.MARKETING, b == null ? 0 : ((Long) b).intValue());
+        String newest = Digits.of(UpdateText.versionOf(BuildConfig.MARKETING, b == null ? 0 : ((Long) b).intValue()));
         switch (s) {
             case "checking":
                 title(S.tv(UpdateText.WORKING), GOLD);
@@ -230,7 +241,7 @@ public class UpdateActivity extends Activity {
                 return null;
             }
             case "uptodate":
-                title(UpdateText.upToDate(PhoneUpdater.installedName(this), S::tv), GOLD);
+                title(UpdateText.upToDate(Digits.of(PhoneUpdater.installedName(this)), S::tv), GOLD);
                 return checkButton();
             case "found":       // the phone page only read version.txt: pressing downloads, checks, then installs
             case "available": {
@@ -239,8 +250,11 @@ public class UpdateActivity extends Activity {
                     getIntent().removeExtra("ask_beta");
                     if (PhoneUpdater.betaQuestion()) col.post(new Runnable() { @Override public void run() { askBeta(); } });
                 }
-                title(UpdateText.available(S::tv), TEXT);
-                if (b != null) col.addView(text(UpdateText.offered(newest, S::tv), 17, "Regular", DIM, Dir.start()), right(dp(16)));
+                String apps = null;
+                if (st.containsKey("behind")) for (String pkg : ((String) st.get("behind")).split(",")) apps = (apps == null ? "" : apps + S.t("، ")) + S.tv(UpdateOrder.name(pkg));
+                title(UpdateText.found(apps, S::tv), TEXT);
+                col.addView(text(UpdateText.foundWhy(apps, S::tv), 17, "Regular", DIM, Dir.start()), right(dp(8)));
+                col.addView(text(S.tv(UpdateText.ASKS), 17, "Medium", TEXT, Dir.start()), right(dp(16)));   // R-1020: half an update is someone who left after the first question
                 View go = button(S.t("حدّث الحين"), GOLD, new View.OnClickListener() {
                     @Override public void onClick(View v) {
                         if (PhoneUpdater.betaQuestion()) { askBeta(); return; }   // 4.3.4: a beta build asks first (BETA_TITLE)
@@ -368,7 +382,7 @@ public class UpdateActivity extends Activity {
 
     private long[] progress() { return preview == null ? PhoneUpdater.progress() : new long[] {12_600_000L, 28_000_000L, 0}; }
 
-    /** «تنزيل · تحقق · تثبيت · تم»: where the update is. at: the step in progress (0 to 3), 4: all done, -1: none begun. A line and four dots, no pills. */
+    /** «تنزيل · تحقق · تثبيت · تم»: where the update is. at: the step in progress (0 to 3), 4: all done, -1: none begun. Four dots, no line between them (R-986). */
     private void steps(int at) {
         String[] names = {S.t("تنزيل"), S.t("تحقق"), S.t("تثبيت"), S.t("تم")};
         col.addView(new Stepper(names, at), right(dp(24)));
@@ -388,7 +402,7 @@ public class UpdateActivity extends Activity {
         col.addView(t, right(0));
     }
 
-    /** the four steps: dots on one line, the labels under them, laid out the way the language reads */
+    /** the four steps: a full light for what is done and for the step now (larger), a dim one for what is left; the labels under them, laid out the way the language reads */
     private final class Stepper extends View {
         private final String[] names;
         private final int at;
@@ -412,29 +426,12 @@ public class UpdateActivity extends Activity {
             int n = names.length;
             float col = getWidth() / (float) n, y = dp(8), dot = dp(5);
             boolean rtl = Dir.rtl();
-            float first = col / 2, last = getWidth() - col / 2;
-            paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeWidth(dp(2));
-            paint.setColor(look.line);
-            c.drawLine(first, y, last, y, paint);   // the rail
-            if (at > 0) {   // and the part of it that has been travelled, from the first dot to the one in progress
-                float reach = Math.min(at, n - 1) * col;
-                paint.setColor(GOLD);
-                if (rtl) c.drawLine(last, y, last - reach, y, paint);
-                else c.drawLine(first, y, first + reach, y, paint);
-            }
             for (int i = 0; i < n; i++) {
                 float x = rtl ? getWidth() - (i + 0.5f) * col : (i + 0.5f) * col;
                 boolean done = i < at, now = i == at;
                 paint.setStyle(Paint.Style.FILL);
-                paint.setColor(GlassStyle.over(look.dialog, look.base));
-                c.drawCircle(x, y, dot + dp(3), paint);   // the rail does not run through a dot
-                paint.setColor(done || now ? GOLD : look.line);
-                c.drawCircle(x, y, now ? dot + dp(1) : dot, paint);
-                if (!done && !now) {
-                    paint.setColor(GlassStyle.over(look.dialog, look.base));
-                    c.drawCircle(x, y, dot - dp(2), paint);
-                }
+                paint.setColor(done || now ? GOLD : (DIM & 0x00FFFFFF) | 0x4D000000);
+                c.drawCircle(x, y, now ? dot + dp(3) : dot, paint);
                 paint.setStyle(Paint.Style.FILL);
                 paint.setTextAlign(Paint.Align.CENTER);
                 paint.setTextSize(android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, 14, getResources().getDisplayMetrics()));
@@ -486,7 +483,7 @@ public class UpdateActivity extends Activity {
 
     /** The glass look on this page (GlassSource: the home's photo under its veil, or the look's solid colour), and this screen's colours from it. */
     private void glass(View page) {
-        look = GlassSource.page(this, page);
+        look = page == null ? GlassSource.look(this) : GlassSource.behindBox(this, page);
         GOLD = look.accent; INK = look.onFocus; TEXT = look.text; DIM = look.sub; RED = look.warn;
     }
 }
