@@ -1034,9 +1034,6 @@
 الكلمة تنكتب في جوال %s	The word is being typed on %s’s phone
 جواب %s: %s	%s’s answer: %s
 اختاروا حرفًا من الخلية	Pick a letter on the board
-أنت أول واحد! جاوب بصوت عالي	You were first! Answer out loud
-أول ضغطة من %s	%s buzzed first
-أول ضغطة من %s: %s	%s buzzed first: %s
 حرف %s	Letter %s
 خمسة حروف	Five letters
 %s: الكلمة خمسة حروف	%s: the word has five letters
@@ -1540,7 +1537,7 @@
 اللي يمثّل ياخذ الريموت ويشوف الكلمة وحده، ويخفيها بزر اختيار ويبدأ الوقت.	Whoever acts takes the remote and sees the word alone, then hides it with OK and the clock starts.
 زر اختيار = صح والكلمة الجاية. ◀ = تخطّي (3 مرات في الدور). ▲ تورّيك الكلمة 3 ثواني. ▼ = مخالفة (في وصّف إذا كانت مفعّلة).	OK = right and the next word. ◀ = skip (3 times a turn). ▲ shows the word for 3 seconds. ▼ = foul (in Describe It, when it is on).
 وصّلوا بين جهتي فريقكم على لوحة الخلية قبل الفريق الثاني.	Connect your team’s two sides of the board before the other team.
-في كل سؤال، أول واحد يضغط الجرس في جواله يجاوب. والجوالات تتوزع على الفريقين بالدور.	On each question, whoever presses the buzzer on their phone first answers. The phones are shared between the two teams in turn.
+في كل سؤال، أول واحد يضغط الجرس في جواله يجاوب، ولو غلط يضغط غيره. والجوالات تتوزع على الفريقين بالدور.	On each question, whoever presses the buzzer on their phone first answers. If it is wrong, someone else presses. The phones are shared between the two teams in turn.
 بدون نقاط، واللوحة تحسم.	No points: the board decides.
 أول فريق يوصّل سلسلة بين جهتيه يفوز، وتضوي السلسلة.	The first team to join its two sides with a chain wins, and the chain lights up.
 الفريق الأول يوصّل اليمين باليسار، والثاني يوصّل فوق بتحت.	The first team joins right to left, the second top to bottom.
@@ -1948,7 +1945,6 @@ tvOS	tvOS
 الحروف: %s	Letters: %s
 اللي يعرف يضغط من جواله أول	Know it? Press first on your phone
 اكتبوا الجواب في جوالاتكم	Type the answer on your phones
-الأول: %s	First: %s
 صح! +%s	Right! +%s
 شوف الجواب	See the answer
 اللعبة تاخذ لين %s لاعبين	The game takes up to %s players
@@ -2033,7 +2029,7 @@ tvOS	tvOS
 تلميح بكلمة وحدة من كابتنكم يوصلكم لكلمات فريقكم قبل الفريق الثاني.	One word from your captain leads you to your team’s words before the other team finds theirs.
 ما فيه نقاط.	No points.
 كلمتكم: كمّلوا. كلمة ما هي لأحد أو للفريق الثاني: يخلص دوركم.	Your word: go on. A word of nobody or of the other team: your turn ends.
-الرسم عند %s	%s is drawing
+الرسم عند	Drawing now
 %s للرسم: %s	%s, for the drawing: %s
 ارسموا الكلمة بالإصبع، والباقي يخمّنها.	Draw the word with a finger, and the others guess it.
 من 3 إلى 10 جوالات. الجوال هو القلم، والكلمة على جوال من يرسم وحده.	3 to 10 phones. The phone is the pen, and the word is only on the phone of whoever draws.
@@ -2620,3 +2616,13 @@ tvOS	tvOS
 # 4.4 «اعرض صورك على التلفزيون»
 اعرض صورك على التلفزيون	Show your photos on the TV
 من جوالك، وتطلع على الشاشة بدون ما تنحفظ	From your phone. They come up on the screen and are not saved
+# ---- whose turn it is, large, in every game (28 Dec 2026)
+الجواب عند	Answering now
+الدور على	Now playing
+ما أحد جابها	Nobody got it
+الجواب صح؟	Is the answer right?
+إيه، صح	Yes, right
+لا، غلط	No, wrong
+غلط، مين يعرف؟	Wrong, who knows?
+دورك	Your turn
+صح عليك	Well done

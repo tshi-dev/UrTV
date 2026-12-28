@@ -39,6 +39,8 @@ button{cursor:pointer;border:0;background:none;text-align:inherit;touch-action:m
 .rw i.c1,.kb .c1 span{background:rgba(23,20,15,.62);color:rgba(255,255,255,.8)}.rw i.c2,.kb .c2 span{background:#F2A93B;color:#16140F}.rw i.c3,.kb .c3 span{background:#7BD88F;color:#16140F}
 /* the games' own look (docs/GAMES-LOOK.md): the joining, the hand of dominoes, the word under the finger, who asks whom, the vote with faces. `sm` on <html> is the TV's simple look: colours and words only. */
 body.nx{color:#fff;background:#101A3A}
+/* your turn: the whole page is lit */
+body.b-mine,body.b-mine .lnk,body.b-mine .dim{color:#16140F}.b-mine .big1+.big{font-size:52px}.b-mine .msg,.b-mine .go2.g{background:#16140F;color:#fff}
 /* one edge colour (look(): page, bars, theme-color); the soft light stays inside it */
 html:not(.sm) body:before{content:"";position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;background:linear-gradient(var(--g))}
 .nx .scr{padding-bottom:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
@@ -220,7 +222,7 @@ function half(n) { return sv('svg', { viewBox: '0 0 100 100', role: 'img', 'aria
 /* the page's ground: night (joining), felt (domino), brick (the odd one); '' = the older games' own */
 var ground = 'night';
 /* [the edge, the light in the middle, the simple look's one colour] */
-var LOOK = { night: ['#101A3A', '#5A3A66', '#14735A'], felt: ['#0C4C3A', '#1B8265', '#14735A'], brick: ['#8E2A22', '#B8432E', '#B8432E'] };
+var LOOK = { night: ['#101A3A', '#5A3A66', '#14735A'], felt: ['#0C4C3A', '#1B8265', '#14735A'], brick: ['#8E2A22', '#B8432E', '#B8432E'], mine: ['#F2A93B', '#FFD15C', '#F2A93B'] };
 function look(g) {   // 'game': the ground the TV has in this game (state.gd, its two colours)
   var c = g === 'game' && /^#[0-9a-f]{6},#[0-9a-f]{6}$/.test(st && st.gd) ? st.gd.split(',') : LOOK[g] || ['#101A3A', '#101A3A'], b = document.body, e = simple && c[2] || c[0];
   ground = g; H.className = simple ? 'sm' : ''; b.className = 'nx b-' + g;
@@ -588,7 +590,7 @@ function cardScreen() {
   if (c.kind === 'vote' && c.x && c.x.who) return facesCard(c, got);
   if (c.x && c.x.lk) return c.kind === 'keys' ? linkPoint(c) : linkKey(c, got);
   if (c.kind === 'keys') return keysCard(c);
-  look('game'); var low = [], face = 'n';
+  look(c.x && c.x.on ? 'mine' : 'game'); var low = [], face = 'n';
   function put(e) { low.push(e); }
   if (c.kind === 'secret') {
     kids = [c.title && c.title !== me.n ? h('div', 'big', c.title) : null, h('div', 'secret', c.text), c.note ? h('div', 'dim', c.note) : null];
@@ -660,6 +662,7 @@ function cardScreen() {
       inputs[inputs.length - 1].addEventListener('keydown', function (ev) { if (ev.key === 'Enter') sendText(inputs.map(function (x) { return x.value; })); });
       put(go);
     } else put(h('div', 'msg', h('div', 'big', S.sent)));
+  } else if (c.x && c.x.by) { var by = c.x.by; kids = [h('div', 'big', c.title), nameTag(by.n, by.k), h('div', 'big1', [man(by.p, 't', 200)]), c.text ? h('div', 'msg', [h('div', 'dim', c.text)]) : null];   // somebody else's turn: who, and nothing to tap
   } else { kids = [nameTag(me.n, me.k), h('div', 'big1', [man(me.p, face, 200)]), c.title && c.title !== me.n ? h('div', 'big', c.title) : null, h('div', 'msg', [h('div', 'big', c.text || S.waitStart)])]; }
   var four = c.kind === 'pick' && c.opts.length === 4 && c.opts.every(function (o) { return o.length < 26; });   // four short answers: two by two, as big as the thumb likes
   scr('card-' + c.kind, [sadu(), h('div', 'nb1', [c.kind === 'wait' ? null : h('div', 'who', [man(me.p, 'n'), h('span', null, me.n)])].concat(kids, [h('div', 'low' + (four ? ' q' : ''), low), leaveBtn()]))]);

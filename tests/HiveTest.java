@@ -268,6 +268,17 @@ check("board: 25 cells, every neighbour link goes both ways, 56 links in all (5 
         check("steal: when the stealing team's time is up too it waits for OK, it does not bounce back", g.phase() == HiveGame.Phase.STEAL && g.timeUp() && g.answering() == HiveBoard.TEAM_SIDES && g.reveal() && g.judge(false)
             && g.board.owner[c] == 0 && g.turn() == HiveBoard.TEAM_SIDES);
 
+        // with phones: the first to press has a time of their own; wrong opens the question again for the others (R-1330)
+        s = new HiveGame.Settings(); s.steal = true;
+        g = game(small, s, 7, "ج"); c = cellOf(g, 'ج'); boolean early = g.press(); g.pick(c); now[0] += 14000; g.tick();
+        check("first press: not before the question; one second before the end it stops the question's time and has ten seconds of its own", !early && g.press() && !g.press() && g.leftMs() == HiveGame.SAY_MS);
+        now[0] += HiveGame.SAY_MS; g.tick();
+        check("first press: that time over, nothing goes to the other team by itself", g.timeUp() && g.phase() == HiveGame.Phase.ASK && g.answering() == HiveBoard.TEAM_SIDES);
+        check("first press: wrong, and the others have what was left, five seconds at the least; the answer was not shown", g.again() && !g.again() && !g.timeUp() && g.leftMs() == HiveGame.REST_MS && g.phase() == HiveGame.Phase.ASK && g.question() != null);
+        check("first press: the next one presses, the answer is shown, no press after it", g.press() && g.reveal() && !g.press() && !g.again() && g.judge(HiveBoard.TEAM_TOP) && g.board.owner[c] == HiveBoard.TEAM_TOP);
+        s = new HiveGame.Settings(); s.seconds = 0; g = game(small, s, 7, "ج"); c = cellOf(g, 'ج'); g.pick(c); boolean one = g.press(); now[0] += 3600_000; g.tick();
+        check("first press: in a game without time nobody is hurried", one && !g.timeUp() && g.leftMs() == 0 && g.again() && g.press());
+
         // who answered (the host picks a team or nobody after the answer is shown)
         s = new HiveGame.Settings();
         g = game(small, s, 7, "جد"); c = cellOf(g, 'ج'); g.pick(c); now[0] += 15000; g.tick(); g.reveal();

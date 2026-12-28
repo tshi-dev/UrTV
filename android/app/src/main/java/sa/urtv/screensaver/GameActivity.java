@@ -1352,6 +1352,28 @@ public abstract class GameActivity extends Activity {
     protected final TextView plate(String name, float size, boolean turn, float w) {
         TextView v = nameIn(name, size, w - 28, GameLook.WORD); v.setBackground(raised(turn ? GameLook.GOLD : GameLook.CARD, 20, 6)); v.setPadding(px(8), 0, px(8), px(6 + size * .18f)); return v;
     }
+    /**
+     * Whose turn it is, the same in every game (the owner, 28 Dec 2026): one solid saffron block with a few words, the name as large as it goes, and the person's picture on their own colour (in the
+     * simple look the colour alone). `x` from the left, `h` 150 to 240.
+     */
+    protected final FrameLayout speaks(String label, String name, int look, char mood, int colour, float x, float y, float w, float h) {
+        FrameLayout f = new FrameLayout(this), face = new FrameLayout(this); f.setLayoutDirection(Dir.layout()); f.setBackground(raised(GameLook.GOLD, 34, 10)); f.setContentDescription((label + " " + name).trim());
+        float s = h - 34, in = s + 30, words = w - in - 24; face.setBackground(round(colour, 24)); face.setClipToOutline(true); scene.manIn(face, look, mood, s / 2, s, s * .9f);
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px(s), px(s), Gravity.START | Gravity.TOP); p.setMarginStart(px(12)); p.topMargin = px(12); f.addView(face, p);
+        if (label.isEmpty()) {   // one line that has the name in it
+            TextView t = centered(name, fitLine(name, h * .56f, words), GameLook.WORD, true); t.setSingleLine(true); p = new FrameLayout.LayoutParams(px(words), px(h - 14), Gravity.START | Gravity.TOP); p.setMarginStart(px(in)); f.addView(t, p);
+            root.addView(f, scene.box(w, h, x, y)); return f;
+        }
+        TextView a = centered(label, fitLine(label, h * .2f, words), GameLook.WORD, false), b = nameIn(name, h * .56f, words, GameLook.WORD); a.setSingleLine(true);
+        p = new FrameLayout.LayoutParams(px(words), px(h * .3f), Gravity.START | Gravity.TOP); p.setMarginStart(px(in)); p.topMargin = px(h * .03f); f.addView(a, p);
+        p = new FrameLayout.LayoutParams(px(words), px(h * .74f), Gravity.START | Gravity.TOP); p.setMarginStart(px(in)); p.topMargin = px(h * .2f); f.addView(b, p);
+        root.addView(f, scene.box(w, h, x, y)); return f;
+    }
+    /** who was right first, by name and with the time, on the same block */
+    protected final void fastest(String name, long ms, int look, int colour, float x, float y, float w, float h) {
+        String sec = DigitsText.convert(String.format(java.util.Locale.US, "%.1f", Math.max(0, ms) / 1000.0), latin); if (!latin) sec = sec.replace('.', '٫');
+        speaks("", S.t("الأسرع: %s، %s ثانية", name, sec), look, GamePeople.WON, colour, x, y, w, h);
+    }
     /** a button of the new look: saffron when it leads on, else paper; a white ring with a dark gap says it has the focus */
     protected final TextView pill(String label, float size, boolean focused, boolean lead) {
         TextView v = centered(label, size, GameLook.WORD, true); v.setSingleLine(true); v.setPadding(px(16), 0, px(16), 0);
@@ -1489,22 +1511,22 @@ public abstract class GameActivity extends Activity {
         boolean full = scene.on(); int n = names.length, rows = n <= 2 ? 1 : (n + 1) / 2; float top = full ? 92 : 60, gap = 18, h = (950 - top - (rows - 1) * gap) / rows;
         for (int i = 0; i < n; i++) {
             int col = i % 2, row = i / 2; boolean lit = i == turn; float x = col == 0 ? 1920 - 96 - SIDE_W : 96, y = top + row * (h + gap); int ink = lit ? GameLook.WORD : GameLook.WHITE;
-            FrameLayout f = new FrameLayout(this); f.setBackground(lit ? ringed(GameLook.GOLD, 32) : new android.graphics.drawable.InsetDrawable(round(GameLook.soft(GameLook.WORD, turn < 0 ? 0x80 : 0x5C), 32), px(11))); f.setContentDescription(names[i] + ": " + sub[i]);
+            FrameLayout f = new FrameLayout(this); f.setBackground(lit ? round(GameLook.GOLD, 40) : new android.graphics.drawable.InsetDrawable(round(GameLook.soft(GameLook.WORD, turn < 0 ? 0x80 : 0x5C), 32), px(11))); f.setContentDescription(names[i] + ": " + sub[i]);
             float words = Math.min(150, h * .42f); FrameLayout.LayoutParams wp;
             if (rows > 3) {   // seven to ten sides: low cards, the character beside the words
-                float in = full ? 112 : 80, ww = SIDE_W - in - 24, mid = h / 2; TextView a = nameIn(names[i], 40, ww, ink), b = centered(sub[i], fitLine(sub[i], 34, ww), ink, false); b.setSingleLine(true); if (!lit && turn >= 0) { a.setAlpha(.8f); b.setAlpha(.8f); }
+                float in = full ? 112 : 80, ww = SIDE_W - in - 24, mid = h / 2; TextView a = nameIn(names[i], 40, ww, ink), b = centered(sub[i], fitLine(sub[i], 34, ww), ink, false); b.setSingleLine(true); if (!lit && turn >= 0) { a.setAlpha(.5f); b.setAlpha(.5f); }
                 wp = new FrameLayout.LayoutParams(px(ww), px(58), Gravity.START | Gravity.TOP); wp.setMarginStart(px(in)); wp.topMargin = px(mid - 56); f.setLayoutDirection(Dir.layout()); f.addView(a, wp); wp = new FrameLayout.LayoutParams(px(ww), px(50), Gravity.START | Gravity.TOP); wp.setMarginStart(px(in)); wp.topMargin = px(mid + 2); f.addView(b, wp);
                 face(f, who[i][0], lit ? face : GamePeople.CALM, playerColour(i), full ? 14 : 22, 92); root.addView(f, scene.box(SIDE_W, h, x, y)); continue;
             }
-            TextView nm = nameIn(names[i], Math.min(50, words * .36f), SIDE_W - 50, ink), sb = centered(sub[i], Math.min(40, words * .3f), ink, false); sb.setSingleLine(true);
+            TextView nm = nameIn(names[i], Math.min(lit ? 66 : 50, words * (lit ? .48f : .36f)), SIDE_W - 30, ink), sb = centered(sub[i], Math.min(40, words * .3f), ink, false); sb.setSingleLine(true);
             wp = new FrameLayout.LayoutParams(-1, px(words * .56f), Gravity.BOTTOM); wp.bottomMargin = px(words * .44f + 8); f.addView(nm, wp); wp = new FrameLayout.LayoutParams(-1, px(words * .42f), Gravity.BOTTOM); wp.bottomMargin = px(16); f.addView(sb, wp);
-            if (!lit && turn >= 0) { nm.setAlpha(.8f); sb.setAlpha(.8f); }
+            if (!lit && turn >= 0) { nm.setAlpha(.5f); sb.setAlpha(.5f); }
             root.addView(f, scene.box(SIDE_W, h, x, y));
             if (!full) { View c = new View(this); c.setBackground(round(playerColour(i), 16)); root.addView(c, scene.box(rows > 2 ? 60 : 120, rows > 2 ? 60 : 120, x + SIDE_W / 2 - (rows > 2 ? 30 : 60), y + (h - words) / 2 - (rows > 2 ? 24 : 50))); continue; }
             int m = Math.min(who[i].length, n <= 2 ? 3 : n <= 4 ? 2 : 1); float room = h - words - 34, w = m == 3 ? Math.min(190, room / 3 / 1.12f) : m == 2 ? Math.min(150, room / 1.12f) : Math.min(rows <= 2 ? 250 : 180, room / 1.12f);
             for (int k = 0; k < m; k++) {
                 float mx = m == 2 ? x + 20 + (1 - k) * (SIDE_W - 40 - w) * .86f + (SIDE_W - 40 - w) * .07f : x + (SIDE_W - w) / 2, my = m == 3 ? y + 24 + k * room / 3 : y + 24 + Math.max(0, (room - w * 1.1f) / 2);
-                View v = scene.man(who[i][k], lit ? face : GamePeople.CALM, mx, my, w, lit ? GameScene.BOB : GameScene.STILL); if (v != null && !lit && turn >= 0) v.setAlpha(.45f);
+                View v = scene.man(who[i][k], lit ? face : GamePeople.CALM, mx, my, w, lit ? GameScene.BOB : GameScene.STILL); if (v != null && !lit && turn >= 0) v.setAlpha(.35f);
             }
         }
     }
@@ -1541,6 +1563,8 @@ public abstract class GameActivity extends Activity {
         int[][] v = new int[n][1]; for (int i = 0; i < n; i++) v[i][0] = phones.room.look(i); return v;
     }
     protected final String[] pointLines(GameScore s) { String[] v = new String[s.n]; for (int i = 0; i < v.length; i++) v[i] = pointsWord(s.points[i]); return v; }
+    /** the phone of the person whose turn it is inside their team (who acts, who guesses), -1: the team as a whole */
+    protected int speaker() { return -1; }
     /** the frame of a round's screens: the sides (one side alone: its character at the end side with the points) and the line over the middle; returns {x, width} of the middle, from the start edge */
     protected final float[] middle(String line, GameScore s, String[] names, int[][] who, int turn, char face) {
         gameGround(); boolean one = s.n == 1; float x = one ? 96 : MID_X, w = one ? 1296 : MID_W;
@@ -1550,7 +1574,9 @@ public abstract class GameActivity extends Activity {
             root.addView(plate(pointsWord(s.points[0]), 54, true, 380), scene.box(380, 96, 120, 726));
         } else if (scene.on()) { scene.man(who[0][0], face, 110, 300, 400, face == GamePeople.WON ? GameScene.ACT : GameScene.BOB); root.addView(plate(pointsWord(s.points[0]), 54, true, 380), scene.box(380, 96, 120, 726)); }
         else root.addView(tag(pointsWord(s.points[0]), 60, GameLook.GOLD, GameLook.WORD, 180), scene.box(380, 180, 110, 400));
-        root.addView(centered(line, fitLine(line, 66, w), GameLook.LAMP, true), at(w, 110, x, 78));
+        int seat = speaker(); String turnOf = seat < 0 ? line : line + ": " + phones.room.name(seat);
+        if (seat >= 0 || !one && turn >= 0) speaks("", turnOf, seat >= 0 ? phones.room.look(seat) : who[turn][0], face, seat >= 0 ? phoneColour(seat) : playerColour(turn), 1920 - x - w, 58, w, 126);
+        else root.addView(centered(line, fitLine(line, 66, w), GameLook.LAMP, true), at(w, 110, x, 78));
         return new float[] {x, w};
     }
     /** the answers of a question in one row (which team, right or wrong): saffron and the ring are both on `sel`, so only one looks chosen */

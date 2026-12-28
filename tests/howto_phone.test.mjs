@@ -13,7 +13,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), A
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : '  -> ' + detail)); if (!ok) failed++; };
 const out = mkdtempSync(path.join(tmpdir(), 'howtophone-'));
-execFileSync('javac', ['-nowarn', '-encoding', 'UTF-8', '-d', out, ...['PhoneRoom', 'GamePhoneRoom', 'PhoneTurn', 'LinkCaptains', 'GamePeople', 'QuizRoom', 'QuizServer', 'DigitsText', 'PhoneHowTo', 'HowToScript', 'GameHowTo', 'GameRegistry', 'MiniJson'].map(n => path.join(APP, n + '.java')), path.join(ROOT, 'tests/HowToServe.java')]);
+execFileSync('javac', ['-nowarn', '-encoding', 'UTF-8', '-d', out, ...['PhoneRoom', 'GamePhoneRoom', 'FirstPress', 'PhoneTurn', 'LinkCaptains', 'GamePeople', 'QuizRoom', 'QuizServer', 'DigitsText', 'PhoneHowTo', 'HowToScript', 'GameHowTo', 'GameRegistry', 'MiniJson'].map(n => path.join(APP, n + '.java')), path.join(ROOT, 'tests/HowToServe.java')]);
 const serve = async game => {
   const p = spawn('java', ['-cp', out, 'sa.urtv.screensaver.HowToServe', ROOT, game, ...(FONTS ? [FONTS] : [])]); let buf = ''; const wait = [], got = [];
   p.stdout.on('data', d => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i); buf = buf.slice(i + 1); wait.length ? wait.shift()(l) : got.push(l); } });

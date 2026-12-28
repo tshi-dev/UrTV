@@ -135,11 +135,12 @@ public class CharadesActivity extends GameActivity {
         for (int s = 0; s < n; s++) { all.add(s); if (s % step == nth % step) mine.add(s); }
         int s = turns.next(mine, nth / step); if (s < 0) s = turns.next(all, nth); return s < 0 ? host() : s;
     }
+    @Override protected int speaker() { return onPhones() && !game.behind && actor >= 0 && actor < phones.room.count() ? actor : -1; }
     /** with phones: the word goes to the actor's phone alone (the turns go round the phones); the clock starts when the actor says they have it */
     private void toActor(int seat) {
         actor = seat;
-        phones.room.waitAll(S.p("شوفوا التلفزيون"));
-        phones.room.card(actor, GamePhoneRoom.SECRET, S.p("الكلمة لك وحدك"), game.word.text(en), S.p("الوقت يبدأ لما تضغط شفتها"), null, null, -1);
+        phones.room.others(actor, S.p("الدور على"), S.p("شوفوا التلفزيون"));
+        phones.room.card(actor, GamePhoneRoom.SECRET, S.p("الكلمة لك وحدك"), game.word.text(en), S.p("الوقت يبدأ لما تضغط شفتها"), null, null, -1); phones.room.lit(actor);
         pushed = null; screen = Screen.ACTOR; redraw();
     }
     private void actorReady() {
@@ -152,7 +153,7 @@ public class CharadesActivity extends GameActivity {
         pushed = game.word; pushedSkip = game.canSkip(); pushedFoul = game.canFoul();
         List<Integer> a = new ArrayList<>(); a.add(GamePhoneRoom.ACT_OK); if (pushedSkip) a.add(GamePhoneRoom.ACT_SKIP); if (pushedFoul) a.add(GamePhoneRoom.ACT_FOUL);
         int[] acts = new int[a.size()]; for (int i = 0; i < acts.length; i++) acts[i] = a.get(i);
-        phones.room.card(actor, GamePhoneRoom.ACT, game.describe ? S.p("وصّفها بدون ما تقولها") : S.p("مثّلها بدون كلام"), game.word.text(en), "", null, acts, -1);
+        phones.room.card(actor, GamePhoneRoom.ACT, game.describe ? S.p("وصّفها بدون ما تقولها") : S.p("مثّلها بدون كلام"), game.word.text(en), "", null, acts, -1); phones.room.lit(actor);
     }
     /** what the actor pressed on the phone, in order; the word that comes next is hidden on the TV at once */
     private void phoneActions() {

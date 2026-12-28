@@ -464,17 +464,16 @@ public class QuizActivity extends GameActivity {
         gameGround(); boolean full = scene.on(); QuizRoom.Player fast = reveal ? room.fastest() : null; boolean beside = fast != null && full; float cw = beside ? 1290 : 1728;
         String mt = room.draw() ? S.t("سؤال كسر التعادل") : S.t("السؤال %s من %s", num(room.index + 1), num(room.total()));
         if (fast != null) {
-            String sec = DigitsText.convert(String.format(java.util.Locale.US, "%.1f", fast.answerMs / 1000.0), latin); if (!latin) sec = sec.replace('.', '٫');
-            mt = S.t("الأسرع: %s، %s ثانية", fast.name, sec);
+            fastest(fast.name, fast.answerMs, look(fast), colour(fast), 1920 - 96 - cw, 58, cw, 126); mt = null;
         } else if (reveal) mt = room.endedEarly ? S.t("الكل جاوب") : S.t("خلص الوقت");   // all answered early: not «time's up»
-        root.addView(text(mt, fitLine(mt, 58, reveal ? cw : 1400), GameLook.LAMP, true), at(reveal ? cw : 1400, 92, 96, 92));
+        if (mt != null) root.addView(text(mt, fitLine(mt, 58, reveal ? cw : 1400), GameLook.LAMP, true), at(reveal ? cw : 1400, 92, 96, 92));
         String qText = q.text(en);   // the TV's own language: English UrTV, English question
         root.addView(card(qText, 92, GameLook.CARD, cw, 262, 3), at(cw, 262, 96, 196));
         if (!reveal) {
             secs = boxed("", 72, GameLook.WORD); secs.setBackground(round(GameLook.GOLD, 28)); root.addView(secs, atEnd(170, 96, 96, 82));
             bar = new TimeBar(1728, 20, scene.box(1728, 20, 96, 476), GameLook.soft(GameLook.WORD, 0x66), QuizRoom.QUESTION_MS);
         } else if (beside) {
-            scene.man(look(fast), GamePeople.WON, 150, 84, 300, GameScene.ACT); root.addView(plate(fast.name, 48, true, 390), scene.box(390, 84, 105, 402));
+            scene.man(look(fast), GamePeople.WON, 150, 84, 300, GameScene.ACT); root.addView(plate(fast.name, 60, true, 390), scene.box(390, 84, 105, 402));
         }
         List<QuizRoom.Player> ps = room.players(); float tw = 864, th = 172;
         for (int i = 0; i < 4; i++) {

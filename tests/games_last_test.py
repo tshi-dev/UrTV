@@ -166,7 +166,7 @@ check("R-1177: a team stands on its own side with its number, its words and its 
 check("R-1177: the seconds are said right in Arabic: one, two, three to ten, more", all(w in hive for w in ('S.t("ثانية وحدة")', 'S.t("ثانيتين")', 's > 2 && s < 11 ? S.t("%s ثواني"', 'S.t("%s ثانية"')))
 ask = body(hive, "private void drawAsk(")
 check("R-1178: every step of the question is there: the choices, the answer, examples, who answered with the team that was asked first, the steal, no time left, no time at all, the first phone",
-      all(w in ask for w in ("game.optionsShown()", "q.rightPlace()", "HiveGame.Kind.CATEGORY", "أمثلة: %s", "من جاوب؟", "names[0], names[1]", "ما أحد", "الفرصة لـ %s", "خلص الوقت", "game.canShowOptions()", "أول ضغطة من %s: %s", "اللي يعرف يضغط من جواله أول")) and "game.settings.seconds > 0) { tag = new Clock(on);" in ask)
+      all(w in ask for w in ("game.optionsShown()", "q.rightPlace()", "HiveGame.Kind.CATEGORY", "أمثلة: %s", "من جاوب؟", "names[0], names[1]", "ما أحد", "الفرصة لـ %s", "خلص الوقت", "game.canShowOptions()", "الجواب عند", "phones.room.name(buzzed)", "اللي يعرف يضغط من جواله أول")) and "game.settings.seconds > 0) { tag = new Clock(on);" in ask)
 ys = [(num(a), num(h)) for h, a in re.findall(r"scene\.box\(ASK_W, (\d+), ASK_X, (\d+)\)", ask)]
 check("R-1178: the question, the answer and the buttons stand one under the other, clear of each other and of the screen's edge", ys == [(236, 306), (562, 226)] and 236 + 306 < 562 and '562 + (i / 2) * 126)' in ask and 562 + 126 + 112 <= 803 and 803 + 62 <= 868 + 11 and 868 + 112 <= 1000 and "at(w, 112, x + i * (w + 20), 868)" in ask, ys)
 end = body(hive, "private void end("); wide = num(re.search(r"side\(t, (\d+), 720, 40", end).group(1))

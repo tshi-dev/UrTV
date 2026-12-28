@@ -61,6 +61,7 @@ public class DrawActivity extends PartyActivity {
             if (i == d) phones.room.card(i, GamePhoneRoom.DRAW, S.p("ارسم"), w.text(en), S.p("لا تكتب حروفًا ولا أرقامًا"), null, null, -1);
             else guessCard(i, "");
         }
+        phones.room.lit(d);
         turned(); go(Screen.DRAW);
     }
     private String word() { return en && !game.alt.isEmpty() ? game.alt : game.word; }
@@ -109,9 +110,7 @@ public class DrawActivity extends PartyActivity {
             case SETUP: setup(chips, S.t("افتح الغرفة")); return;
             case LOBBY: drawPhoneLobby(DrawGame.MIN_PLAYERS, DrawGame.MAX_PLAYERS); return;
             case DRAW: {
-                paper(ink); int d = game.drawer(); boolean full = scene.on();
-                line(S.t("الرسم عند %s", names[d]), 62, GameLook.LAMP, 78, 92); line(S.t("خمّنوا من جوالاتكم"), 42, GameLook.WHITE, 158, 64);
-                people(new int[] {d}, LEFT, ROOM, full ? 470 : 330, 250, GamePeople.CALM, null, null, null); guessers(d, game::isRight, null);
+                paper(ink); int d = game.drawer(); drawer(d); guessers(d, game::isRight, null);
                 time(1004, ROOM, 922, roundMs);
                 hints(S.t("اختيار"), S.t("اكشف الكلمة"), S.t("رجوع"), S.t("إيقاف مؤقت")); return;
             }

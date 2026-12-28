@@ -17,7 +17,7 @@ def code(s): return re.sub(r"/\*.*?\*/|//[^\n]*", "", s, flags=re.S)
 if not shutil.which("javac"):
     print("SKIP the numbers of the home: no javac"); sys.exit(1)
 with tempfile.TemporaryDirectory() as tmp:
-    files = [str(APP / f"{n}.java") for n in ("HomePeople", "PhoneRoom", "GamePhoneRoom", "GamePeople", "GameNames", "QuizRoom", "DigitsText")] + [str(ROOT / "tests/HomePeopleTest.java")]
+    files = [str(APP / f"{n}.java") for n in ("HomePeople", "PhoneRoom", "GamePhoneRoom", "FirstPress", "GamePeople", "GameNames", "QuizRoom", "DigitsText")] + [str(ROOT / "tests/HomePeopleTest.java")]
     c = subprocess.run(["javac", "-nowarn", "-encoding", "UTF-8", "-d", tmp, *files], capture_output=True, text=True)
     check("the people of the home need no Android", c.returncode == 0, c.stderr[-600:])
     if c.returncode == 0:

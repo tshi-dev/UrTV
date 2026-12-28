@@ -216,6 +216,21 @@ public final class PhoneRoomTest {
         for (int i = 0; i < 3; i++) r.card(i, GamePhoneRoom.ACT, "", "buzz", "", null, new int[]{GamePhoneRoom.ACT_BUZZ}, -1);
         check("buzzer: nobody is first until a phone presses; the earliest press is first, a later one does not take it over",
             r.firstReplied() == -1 && r.answer(p2.token, r.stateId(2), 3, null) == null && r.firstReplied() == 2 && advance(5) && r.answer(p0.token, r.stateId(0), 3, null) == null && r.firstReplied() == 2);
+        // R-1330: the first press is decided once
+        now[0] += 1500;
+        for (int i = 0; i < 3; i++) r.card(i, GamePhoneRoom.ACT, "", "buzz", "", null, new int[]{GamePhoneRoom.ACT_BUZZ}, -1);
+        r.leave(p2.token); check("buzzer: who pressed first stays first when their phone leaves and comes back, and gets no second press", advance() && r.join(r.code, "x", 0, p2.token).ok && r.answer(p2.token, r.stateId(2), 3, null) == null && r.firstReplied() == 2);
+        r.leave(p2.token); check("buzzer: ... also while it is away", advance(5) && r.answer(p0.token, r.stateId(0), 3, null) == null && r.firstReplied() == 2); r.join(r.code, "x", 0, p2.token);
+        now[0] += 1500; int was = r.stateId(0); int[] won = new int[3];
+        for (int t = 0; t < 6; t++) {
+            now[0] += 1500; for (int i = 0; i < 3; i++) r.card(i, GamePhoneRoom.ACT, "", "buzz", "", null, new int[]{GamePhoneRoom.ACT_BUZZ}, -1);
+            r.answer(p0.token, r.stateId(0), 3, null); r.answer(p1.token, r.stateId(1), 3, null); r.answer(p2.token, r.stateId(2), 3, null); int f = r.firstReplied(); won[f]++; if (f != r.firstReplied()) won[f] = 99;
+        }
+        check("buzzer: on the same millisecond the places take turns, each as often as the others", won[0] == 2 && won[1] == 2 && won[2] == 2);
+        check("buzzer: a press for the question before counts for nothing", advance() && "stale".equals(r.answer(p0.token, was, 3, null)));
+        r.turn(1, "mine", "todo", "answer with", "rest"); String on = r.stateFor(p1.token, false), off = r.stateFor(p0.token, false);
+        check("turn: the phone whose turn it is is lit, every other one names them and has no button; a press changes nothing", on.contains("\"x\":{\"on\":1}") && on.contains("\"title\":\"mine\"") && off.contains("\"by\":{\"n\":" + GamePhoneRoom.esc(r.name(1))) && off.contains("\"acts\":[]")
+            && !off.contains("\"on\"") && "card".equals(r.answer(p0.token, r.stateId(0), 3, null)) && "card".equals(r.answer(p1.token, r.stateId(1), 3, null)) && r.firstReplied() == -1);
         now[0] += 1500; r.far(true);
         for (int i = 0; i < 3; i++) r.card(i, GamePhoneRoom.ACT, "", "buzz", "", null, new int[]{GamePhoneRoom.ACT_BUZZ}, -1);
         now[0] += 2000;
