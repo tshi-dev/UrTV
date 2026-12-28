@@ -9,7 +9,7 @@ import java.util.Random;
 import java.util.Set;
 
 /**
- * «اربط الكلمات»: the board and the rules (no Android, tests/NewGamesTest.java, tests/LinkRulesTest.java). 25 words and a secret key. Two teams: 9 words for the team that starts, 8 for the
+ * «الكلمة المخفية»: the board and the rules (no Android, tests/NewGamesTest.java, tests/LinkRulesTest.java). 25 words and a secret key. Two teams: 9 words for the team that starts, 8 for the
  * other, 7 passers-by and the one forbidden word. Together (`together`, everybody against the clock): 9 words, 15 passers-by, the forbidden one.
  * The captain sees the key and gives one word and a number. The team opens words: its own goes on, up to the number plus one; after 0 or UNLIMITED as many as they like. A passer-by ends the
  * turn, the other team's word counts for that team and ends the turn, the forbidden word loses the game at once. A team opens at least one word before it may stop.

@@ -54,7 +54,7 @@ extra = {"maths": "the easy sums", "domino": "no words at all"}   # a level row,
 apart = {"author": "everyone types", "liar": "a secret read alone, and lying well", "draw": "phones only, and words read alone"}   # they have the row, for older children
 small = {i for i, f in facts.items() if f[1]}
 check("small ones are offered a game only where it has something for them", small <= for_kids | set(extra) and (lambda ask: "extends AskActivity" in sources["maths"] and 'add("level", S.t("المستوى"), l, usual())' in ask and "levels()" not in sources["maths"] and 'LEVELS = {"سهل",' in src("QuizPick.java"))(src("AskActivity.java")), small - for_kids - set(extra))
-check("«اربط الكلمات» is offered to two or three because they play it together against the clock, and it opens so", "MIN_PLAYERS = 4, MIN_TOGETHER = 2" in (APP / "games/link/LinkGame.java").read_text(encoding="utf-8") and 'if (people > 0 && people < LinkGame.MIN_PLAYERS) chips.get("kind").picked = 1;' in sources["link"])
+check("«الكلمة المخفية» is offered to two or three because they play it together against the clock, and it opens so", "MIN_PLAYERS = 4, MIN_TOGETHER = 2" in (APP / "games/link/LinkGame.java").read_text(encoding="utf-8") and 'if (people > 0 && people < LinkGame.MIN_PLAYERS) chips.get("kind").picked = 1;' in sources["link"])
 check("a game with a row for small ones that is not offered to them has its reason", for_kids - small == set(apart) - (set(apart) - for_kids), for_kids - small)
 
 

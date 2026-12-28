@@ -24,7 +24,7 @@ In the table, «نعم» means yes and «لا» means no. The columns are: ال�
 | `closest` | أقرب رقم | نعم | نعم | لا | teams in turns (2 to 4), people (2 to 6) or one alone: the question belongs to one side, which picks the nearest of four numbers | 1 to 10 phones, each types its number; one phone alone plays for its own best | — |
 | `liar` | واحد يكذب | نعم | نعم | نعم | 3 to 10 people: the remote goes round to the three tellers (hand-over), everyone points on three and the host marks it | 3 to 10 phones: the secret on each teller's own phone, a vote on every phone; the switch keeps the points and the round | — |
 | `emoji` | اقرأ الإيموجي | نعم | نعم | لا | teams in turns (2 to 4), people (2 to 6) or one alone: the puzzle belongs to one side | 1 to 10 phones, four answers on each; one phone alone plays for its own best | — |
-| `link` | اربط الكلمات | نعم | نعم | نعم | the captain takes the remote while the others cover their eyes, sees the colour key alone, picks the number and hides it | the colour key is on the two captains' phones only | 4 to 10 people: two captains and at least one who guesses for each, so 4 is its real least. The switch keeps the board. |
+| `link` | الكلمة المخفية | نعم | نعم | نعم | the captain takes the remote while the others cover their eyes, sees the colour key alone, picks the number and hides it | the colour key is on the two captains' phones only | 4 to 10 people: two captains and at least one who guesses for each, so 4 is its real least. The switch keeps the board. |
 | `night` | الذيب بيننا | لا | نعم | نعم | — | the roles, the night's choice and the morning's news, all under the finger on each phone | No remote: the whole game is a secret on every phone, and every night step would need the room's eyes closed. Least number: 3 (the first night takes nobody with 3 or 4). |
 | `draw` | ارسم وخمّن | لا | نعم | نعم | — | the word is on the drawer's phone only; you draw with a finger | No remote: the phone is the pen, and a remote cannot draw. 3 people are enough. |
 | `quran-verse` | كمّل الآية | نعم | نعم | لا | teams in turns (2 to 4), people (2 to 6) or one alone: the verse belongs to one side | 1 to 10 phones, four endings on each; one phone alone plays for its own best | — |
@@ -59,7 +59,7 @@ OK on the button closes the room. Then the game goes its remote way:
 
 - **The older games** (khanat, missing-word, odd-one, charades, letter-hive, word5, domino) start at once on the remote, with the setup page's choices.
 - **«الأسرع»** starts at once too, with the teams of its setup page.
-- **«واحد يكذب» and «اربط الكلمات»** start at once too, with the hand-over (the tellers' secrets, the captain's key).
+- **«واحد يكذب» and «الكلمة المخفية»** start at once too, with the hand-over (the tellers' secrets, the captain's key).
 - **«على جبيني»** opens «بدون كلام» behind the cover.
 - **The question games** («أقرب رقم», «اقرأ الإيموجي», «كمّل الآية», «سباق الحساب», «ألغاز المنطق») start at once with who plays on their setup page: alone, teams or individuals, one question for one side in turn.
 

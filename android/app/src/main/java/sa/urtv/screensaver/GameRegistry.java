@@ -29,7 +29,7 @@ final class GameRegistry {
         new Game("closest", "أقرب رقم", "خمّنوا الرقم، والأقرب يكسب", "ClosestActivity", true, true),
         new Game("liar", "واحد يكذب", "ثلاثة يحكون وواحد منهم يكذب، مين هو؟", "LiarActivity", true, true),
         new Game("emoji", "اقرأ الإيموجي", "إيموجي يدل على كلمة، والأسرع يعرفها", "EmojiActivity", true, true),
-        new Game("link", "اربط الكلمات", "تلميح بكلمة واحدة يربط كلمات فريقك على اللوحة", "LinkActivity", true, true),
+        new Game("link", "الكلمة المخفية", "تلميح بكلمة واحدة يربط كلمات فريقك على اللوحة", "LinkActivity", true, true),
         new Game("night", "الذيب بيننا", "واحد منكم ذيب، من يكشفه؟", "NightActivity", true, true),
         new Game("draw", "ارسم وخمّن", "ارسم بإصبعك والباقي يخمّن", "DrawActivity", true, true),
         new Game("quran-verse", "كمّل الآية", "اختاروا تكملة الآية من أربعة", "QuranVerseActivity", true, true),

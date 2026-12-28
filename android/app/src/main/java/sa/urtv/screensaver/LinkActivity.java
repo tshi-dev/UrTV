@@ -22,7 +22,7 @@ import sa.urtv.screensaver.games.link.LinkGame;
 import sa.urtv.screensaver.games.link.LinkPicks;
 
 /**
- * «اربط الكلمات» (docs/GAMES-NEW.md): 25 word cards on a table seen from above. Each team's captain alone sees which words are their team's and gives one word and a number; the team opens the
+ * «الكلمة المخفية» (docs/GAMES-NEW.md): 25 word cards on a table seen from above. Each team's captain alone sees which words are their team's and gives one word and a number; the team opens the
  * words, and an agent's card is laid over each. Two teams of 4 to 10 people, or everybody together against the clock (2 or more).
  * With phones the key is on the captains' phones only, where the clue is typed or its number chosen, and the team points at words on theirs before one is opened (LinkPicks). With one remote the
  * captain takes it while the others cover their eyes, sees the key on the TV, picks the number, and OK hides it. The switch between the two keeps the board. The rules and the words are LinkGame
@@ -117,7 +117,7 @@ public class LinkActivity extends PartyActivity {
         if (game.phase == LinkGame.Phase.CLUE) turn(); else { if (onPhones()) captains(); screen = game.phase == LinkGame.Phase.END ? Screen.BOARD : Screen.PLAY; mark(); sel = 12; sendCards(); }
     }
     /** a key page that was up when the round was paused is behind the cover again */
-    @Override protected void onPauseChanged(boolean paused, long now) { super.onPauseChanged(paused, now); if (!paused && screen == Screen.KEY) turn(); }
+    @Override protected void onPauseChanged(boolean paused, long now) { super.onPauseChanged(paused, now); seen = 0; if (!paused && screen == Screen.KEY && (!onPhones() || caps.in(phones.room))) turn(); }   // a switch to the phones comes through here first: their captains are chosen in onSwitched, and the clock never counts the pause
 
     // ---- a turn
     /** the team's captain gives the clue: on their phone, or with the remote in their hand while the others cover their eyes. A team with no phone left passes the remote. */
@@ -322,18 +322,21 @@ public class LinkActivity extends PartyActivity {
     /** the 25 cards with what lies beside them; `key`: every word in the colour of its kind (the captain alone, or the end) */
     private void board(boolean key) {
         gameGround(); beside(0, key); if (names.length == 2) beside(1, key); else race();
-        boolean hide = screen == Screen.KEY, choosing = screen == Screen.PLAY && game.phase == LinkGame.Phase.GUESS; int[] n = new int[4]; View up = null; FrameLayout.LayoutParams at = null;
+        boolean hide = screen == Screen.KEY, choosing = screen == Screen.PLAY && game.phase == LinkGame.Phase.GUESS; int[] n = new int[4]; View up = null, chosen = null; FrameLayout.LayoutParams at = null, on = null; List<Integer> theirs = choosing && onPhones() ? guessers() : new ArrayList<>();
         for (int i = 0; i < LinkGame.CELLS; i++) {
             int k = game.key[i], person = n[k]++; boolean open = key || game.shown[i], here = choosing && sel == i, now = i == last && screen == Screen.TURN; String s = word(i);
-            FrameLayout f = !open ? wordCard(s, here, choosing && onPhones() ? picks.on(i) : new ArrayList<>()) : game.shown[i] ? opened(k, person, s, CARD_W, CARD_H, 48) : told(k, s);
+            FrameLayout f = !open ? wordCard(s, here, pointing(i, theirs)) : game.shown[i] ? opened(k, person, s, CARD_W, CARD_H, 48) : told(k, s);
             if (hide && game.shown[i]) f.setAlpha(.32f);
             FrameLayout.LayoutParams p = at(CARD_W, CARD_H, BOARD_X + (i % 5) * CARD_W, BOARD_Y + (i / 5) * CARD_H);
             if (here || now) { f.setScaleX(1.1f); f.setScaleY(1.1f); }
-            if (here || now || i == dealt) { up = f; at = p; } else root.addView(f, p);
+            if (now || i == dealt) { up = f; at = p; } else if (here) { chosen = f; on = p; } else root.addView(f, p);   // two cards can lie over the others at once: the one just opened from a phone and the one the remote stands on
         }
+        if (chosen != null) root.addView(chosen, on);
         if (up != null) root.addView(up, at);
         if (dealt >= 0 && up != null) lay(up, dealt); dealt = -1;
     }
+    /** whose finger is on word `i`, of the phones that are awake: one that fell asleep does not count, so it is not shown either */
+    private List<Integer> pointing(int i, List<Integer> awake) { List<Integer> r = new ArrayList<>(); if (!awake.isEmpty()) for (int s : picks.on(i)) if (awake.contains(s)) r.add(s); return r; }
     /** the card comes from its side of the table and is laid over the word */
     private void lay(View v, int cell) {
         if (!scene.moves) return;

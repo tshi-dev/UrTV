@@ -128,8 +128,13 @@ check("the lobby counts its ten minutes only while the TV does not show it", "ph
 end = code(ch).split("protected void onEndRound() {")[1].split("\n")[0]
 check("«بدون كلام»: «إنهاء الجولة» works on every screen of a round: before the clock and in it the turn ends, on the turn's result the game does",
       "if (game == null || !inPlay()) return; if (screen == Screen.TURN_END) { end(); return; } game.dropTurn(); turnEnded();" in end)
-check("«اربط الكلمات»: «إنهاء الجولة» on the board at the end goes to the result, not to the same board again",
+check("«الكلمة المخفية»: «إنهاء الجولة» on the board at the end goes to the result, not to the same board again",
       "protected void onEndRound() { if (screen == Screen.BOARD) { go(Screen.END); return; } if (game != null)" in code(src("LinkActivity.java")))
+lk = code(src("LinkActivity.java"))
+check("R-1327: «الكلمة المخفية»: from the remote to the phones while the key was on the TV: the captains are asked for only after they know the room, and a pause costs the clock nothing",
+      "seen = 0; if (!paused && screen == Screen.KEY && (!onPhones() || caps.in(phones.room))) turn();" in lk)
+check("R-1329: «الكلمة المخفية»: a word opened from a phone and the one the remote stands on both keep their card, and only fingers of phones that are awake are shown",
+      "else if (here) { chosen = f; on = p; } else root.addView(f, p);" in lk and "if (chosen != null) root.addView(chosen, on);" in lk and "if (awake.contains(s)) r.add(s);" in lk)
 check("«خمّن الكلمة»: a second «إدخال» from the phones within 1.5 s of the warning takes no try; the remote's still does",
       "if (k == Word5Keys.ENTER) { if (remote || !justWarned()) enterGuess(); return; }" in w5c and "maybe = game.typing(); maybeAt = System.currentTimeMillis();" in w5c and "WARN_MS = 1500" in w5c and "game.typing().equals(maybe) && System.currentTimeMillis() - maybeAt < WARN_MS" in w5c)
 voice = src("ReciterVoice.java")
