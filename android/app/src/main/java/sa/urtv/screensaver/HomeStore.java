@@ -18,7 +18,10 @@ final class HomeStore {
 
     private static SharedPreferences sp(Context c) { return c.getApplicationContext().getSharedPreferences("homepeople", Context.MODE_PRIVATE); }
 
-    static boolean on(Context c) { return sp(c).getBoolean("on", false); }
+    /** the numbers as the home chose them; only the settings and this store ask that */
+    static boolean chosen(Context c) { return sp(c).getBoolean("on", false); }
+    /** the same, and off while guests are here («وضع الضيوف»): no names of the home, on the TV or on a phone, and nothing counted (R-1226) */
+    static boolean on(Context c) { return chosen(c) && !GuestsMask.on(c); }
     /** the first yes takes over the players' names this TV has kept already, with their characters */
     static synchronized void setOn(Context c, boolean on) {
         SharedPreferences.Editor e = sp(c).edit().putBoolean("on", on).putBoolean("asked", true);
@@ -31,7 +34,7 @@ final class HomeStore {
     static void setAsked(Context c) { sp(c).edit().putBoolean("asked", true).apply(); }
     /** two rounds were played to their end: only then is the offer made (NumbersActivity.askNow). Counted while the numbers are off and nobody was asked. */
     static boolean played(Context c) { return sp(c).getInt("rounds", 0) >= 2; }
-    static void ended(Context c) { if (!on(c) && !asked(c)) sp(c).edit().putInt("rounds", sp(c).getInt("rounds", 0) + 1).apply(); }
+    static void ended(Context c) { if (!chosen(c) && !asked(c) && !GuestsMask.on(c)) sp(c).edit().putInt("rounds", sp(c).getInt("rounds", 0) + 1).apply(); }
     /** «keep the same name»: said once on the TV */
     static boolean told(Context c) { return sp(c).getBoolean("told", false); }
     static void setTold(Context c) { sp(c).edit().putBoolean("told", true).apply(); }
@@ -58,8 +61,8 @@ final class HomeStore {
     static PhoneRoom.Homes homes(Context context) {
         final Context c = context.getApplicationContext();
         return !on(c) ? null : new PhoneRoom.Homes() {
-            @Override public String[] of(String id) { return read(c, h -> { HomePeople.Person p = h.byId(id); return p == null ? null : new String[] {p.name, p.look}; }); }
-            @Override public String add(String name, String look) { HomePeople.Person p = HomeStore.add(c, name, look); return p == null ? "" : p.id; }
+            @Override public String[] of(String id) { return !on(c) ? null : read(c, h -> { HomePeople.Person p = h.byId(id); return p == null ? null : new String[] {p.name, p.look}; }); }
+            @Override public String add(String name, String look) { HomePeople.Person p = !on(c) ? null : HomeStore.add(c, name, look); return p == null ? "" : p.id; }
         };
     }
     static long evening() { long now = System.currentTimeMillis(); return HomePeople.evening(now, ZoneFix.tvZone().getOffset(now)); }

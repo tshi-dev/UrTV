@@ -1169,7 +1169,7 @@ public class SettingsActivity extends Activity {
         row("تصفية المواقع", "تفعيل أو إيقاف، ويرجع الإعداد القديم تلقائياً", R.drawable.ic_eye,
             new Runnable() { public void run() { openFamilyDns(); } });
         // the numbers of the home in the games (docs/GAMES-NUMBERS.md): off until somebody says yes; seen, begun again from zero and switched off here
-        row("أرقام البيت", HomeStore.on(this) ? "مفعّل، كم جاوب كل واحد في الألعاب ومين فاز" : "متوقف، تحسب إجابات كل واحد في الألعاب ومين فاز", R.drawable.ic_trophy,
+        row("أرقام البيت", HomeStore.chosen(this) ? "مفعّل، كم جاوب كل واحد في الألعاب ومين فاز" : "متوقف، تحسب إجابات كل واحد في الألعاب ومين فاز", R.drawable.ic_trophy,
             new Runnable() { public void run() { homeNumbers(); } });
         // «اللغة» (docs/ENGLISH.md): العربية, the default, or English; a button of «المزيد» that opens its two choices at once
         row("اللغة", langLabel(), R.drawable.ic_language, new Runnable() { public void run() { pickLang(); } });
@@ -3322,9 +3322,10 @@ public class SettingsActivity extends Activity {
 
     /** «أرقام البيت»: with kids mode or the family lock on they can be seen, not changed */
     private void homeNumbers() {
+        if (GuestsMask.on(this)) { toast("مخفية لين يروح الضيوف"); return; }
         AdGate.ask(this, a -> {
-            if (!a.free) { if (HomeStore.on(this)) NumbersActivity.open(this); else toast("مقفول من الرقابة الأبوية"); return; }
-            if (!HomeStore.on(this)) { HomeStore.setOn(this, true); render(); toast("مفعّل، واختاروا أسماءكم قبل اللعبة"); return; }
+            if (!a.free) { if (HomeStore.chosen(this)) NumbersActivity.open(this); else toast("مقفول من الرقابة الأبوية"); return; }
+            if (!HomeStore.chosen(this)) { HomeStore.setOn(this, true); render(); toast("مفعّل، واختاروا أسماءكم قبل اللعبة"); return; }
             new Dlg(this).setTitle("أرقام البيت").setItems(new CharSequence[] {"شوف الأرقام", "ابدأ من الصفر", "إيقاف"}, (d, i) -> {
                 if (i == 0) NumbersActivity.open(this);
                 else if (i == 2) { HomeStore.setOn(this, false); render(); }
