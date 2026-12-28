@@ -93,10 +93,12 @@ public final class PlayerLogicRun {
         check("short adhan: the fade only goes down", falling);
 
         // ---- the TV's volume after an adhan
-        check("volume: back to what it was when nobody touched it", AdhanVolume.restore(12, 6, 6) == 12);
-        check("volume: left alone when the person changed it during the adhan", AdhanVolume.restore(12, 6, 9) == -1);
-        check("volume: nothing saved, nothing to restore", AdhanVolume.restore(-1, 6, 6) == -1);
-        check("volume: the adhan's level unknown (the player restarted): put back", AdhanVolume.restore(12, -1, 6) == 12);
+        check("volume: back to what it was when nobody touched it", AdhanVolume.restore(12, 6, 6, false) == 12);
+        check("volume: left alone when the person changed it during the adhan", AdhanVolume.restore(12, 6, 9, false) == -1);
+        check("volume: nothing saved, nothing to restore", AdhanVolume.restore(-1, 6, 6, false) == -1 && AdhanVolume.restore(-1, 6, 0, true) == -1);
+        check("volume: the adhan's level unknown (the player restarted): put back", AdhanVolume.restore(12, -1, 6, false) == 12);
+        check("#80 volume: muted during the adhan (Android says 0): the old level goes back, under the mute", AdhanVolume.restore(12, 30, 0, true) == 12 && AdhanVolume.muteAgain(true, 12));
+        check("#80 volume: turned down to 0 by the person, not muted: theirs", AdhanVolume.restore(12, 30, 0, false) == -1);
         check("volume: a TV muted before the adhan is muted again when its volume goes back", AdhanVolume.muteAgain(true, 12) && !AdhanVolume.muteAgain(false, 12));
         check("volume: not muted again when the person turned the volume during the adhan", !AdhanVolume.muteAgain(true, -1));
 

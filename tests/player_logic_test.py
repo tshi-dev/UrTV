@@ -33,6 +33,11 @@ check("a retry after a stop or another pick does nothing", "wish.retry(gen, play
 check("completion and error callbacks of a replaced player do nothing", service.count("wish.current(gen)") >= 4)
 
 # F22: one way back for the volume; a refused focus and a failed adhan give it back
+started, paused = (service.split(h)[1].split("\n    }\n")[0] for h in ("private void playbackStarted() {", "private void playbackPaused() {"))
+check("#80 the adhan's level is for its sound only: back with every pause of it (another app's sound, the pause key), up again when it goes on",
+      "if (source == Prefs.SOURCE_ADHAN) adhanVolumeBack();" in paused and "if (source == Prefs.SOURCE_ADHAN && savedVolume < 0) adhanVolumeUp();" in started)
+vback = service.split("private void adhanVolumeBack() {")[1].split("\n    }\n")[0]
+check("#80 the mute is read before a level is set (a level set can end it)", vback.index("boolean mutedNow = audio.isStreamMute(") < vback.index("audio.setStreamVolume("))
 check("the volume goes back through one function that leaves a changed volume alone", "AdhanVolume.restore(" in service and service.count("private void adhanVolumeBack()") == 1)
 check("a refused audio focus for the adhan ends it (volume back, what was paused goes on)", "} else if (source == Prefs.SOURCE_ADHAN) {\n                finishAdhan();" in service)
 check("the level the adhan set is kept on disk with the saved volume", "setAdhanLevel(adhanLevel)" in service and "adhanLevel()" in prefs)
