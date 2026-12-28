@@ -758,7 +758,7 @@ public abstract class GameActivity extends Activity {
     protected String phoneWhy(String key) { return S.t("على عدد الجوالات"); }
     /** the game's way out of the phone room: starts the same game on the one remote (null = it has no remote way, only phones) */
     protected Runnable remoteWay() { return null; }
-    private void phoneRows(GameChips c) { boolean ph = c.picked("phones") == 1; for (String k : phoneHidden()) c.hide(k, ph, phoneWhy(k)); if (!ph) onRows(c); c.names = namesKind() != null && !ph; if (peopleKind() != null && !ph) c.names = true; }
+    private void phoneRows(GameChips c) { boolean ph = c.picked("phones") == 1; for (String k : phoneHidden()) c.hide(k, ph, phoneWhy(k)); if (!ph) onRows(c); c.names = namesKind() != null && !ph; if (peopleKind() != null && !ph) c.names = true; if (!c.names) c.btn = 0; }   // a button that went keeps no focus
     /** the remote plays: rows that depend on another row (how many teams, when someone plays alone) are hidden here, with what their place says then */
     protected void onRows(GameChips c) { }
 
@@ -878,11 +878,14 @@ public abstract class GameActivity extends Activity {
     /** 0 closed, 1 the list of names, 2 the keyboard for one name */
     private int namesMode, nameSel, padLang; private String nameKind = "teams"; private String[] nameCur = new String[0]; private String nameText = ""; private GameNames.Pad pad;
     private int nameN;
+    /** whether «وضع الضيوف» was on when the names opened: a list never outlives that switch */
+    private boolean namesMask;
     /** the characters beside the names: this kind's choices, whether the focus is on the character and not on the name, and the page that chooses (namesMode 3) */
     private String[] nameFaces = new String[0]; private boolean onFace; private GameFaces picker;
 
     private void openNames() {
-        nameKind = peopleKind(); GamePrefs.setNamesAsked(this, nameKind); nameN = Math.max(1, Math.min(GameNames.SLOTS, namesKind() == null ? 1 : namesCount()));
+        String kind = peopleKind(); if (kind == null) { redraw(); return; }   // «وضع الضيوف» came on a moment ago: the button is going
+        nameKind = kind; namesMask = GuestsMask.on(this); GamePrefs.setNamesAsked(this, nameKind); nameN = Math.max(1, Math.min(GameNames.SLOTS, namesKind() == null ? 1 : namesCount()));
         if (homePlays()) { homeSeats = new HomeSeats(this, nameN); namesMode = 1; redraw(); return; }
         String[] saved = GamePrefs.names(this, nameKind);
         nameCur = new String[nameN];
@@ -924,8 +927,8 @@ public abstract class GameActivity extends Activity {
     }
     /** «وضع الضيوف» came on while the people of the home stood on the screen: they go, and so does the line about one of them (R-1227) */
     private boolean guestsHere() {
-        if (homeSeats == null && homeLine == null || HomeStore.on(this)) return false;
-        homeLine = null; if (homeSeats == null) return false;
+        if (!HomeStore.on(this)) homeLine = null;
+        if (namesMode == 0 || namesMask == GuestsMask.on(this) && (homeSeats == null || HomeStore.on(this))) return false;
         closeFaces(); closeSeats(); namesMode = 0; return true;
     }
     /** the switch was pressed on a phone, with the list on the screen */

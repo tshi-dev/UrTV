@@ -59,12 +59,13 @@ final class GamePrefs {
     }
     /** the characters chosen beside those names («saad.3», GamePeople.id), kept and forgotten with them; "" in a slot = the one the list gives */
     static String[] faces(Context c, String kind) {
-        String[] v = new String[GameNames.SLOTS], s = sp(c).getString("faces." + kind, "").split(",", -1);
+        String[] v = new String[GameNames.SLOTS], s = (GuestsMask.on(c) ? guestNames.containsKey("faces." + kind) ? guestNames.get("faces." + kind) : "" : sp(c).getString("faces." + kind, "")).split(",", -1);
         for (int i = 0; i < v.length; i++) v[i] = i < s.length && GamePeople.index(s[i]) >= 0 ? s[i] : "";
         return v;
     }
     static void setFaces(Context c, String kind, String[] v) {
         String j = String.join(",", v);
+        if (GuestsMask.on(c)) { guestNames.put("faces." + kind, j); return; }
         if (j.replace(",", "").isEmpty()) sp(c).edit().remove("faces." + kind).apply(); else sp(c).edit().putString("faces." + kind, j).apply();
     }
     /** were the names of this kind ever asked for on this TV (the first start asks; after that they are kept and changed with «الأسماء») */
