@@ -50,7 +50,7 @@ public final class UpdateCarry {
         try {
             AudioManager audio = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
             boolean muted = audio != null && audio.isStreamMute(AudioManager.STREAM_MUSIC);
-            int vol = audio == null ? -1 : audio.getStreamVolume(AudioManager.STREAM_MUSIC);
+            int vol = audio == null ? -1 : MuteKeep.realLevel(c, muted);   // a muted stream reads as 0 (#79)
             String list = Settings.Secure.getString(c.getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
             long gen = System.currentTimeMillis();
             boolean ours = A11yList.has(list, A11yHeal.TYPE) || A11yList.has(list, A11yHeal.SLEEP);

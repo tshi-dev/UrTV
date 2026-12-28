@@ -49,7 +49,7 @@ public final class A11yListRun {
         int mutes, pauses, toasts;
         final java.util.List<String> logs = new java.util.ArrayList<>(), alarms = new java.util.ArrayList<>();
         public int versionCode() { return version; }
-        public int volume() { return vol; }
+        public int volume() { return muted ? 0 : vol; }   // as Android: a muted stream reads as 0 (#79)
         public boolean muted() { return muted; }
         public boolean adhanActive() { return adhan; }
         public boolean ourPlaying() { return ours; }
