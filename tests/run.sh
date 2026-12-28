@@ -757,6 +757,7 @@ python3 tests/focus_loop_test.py   # 4.4 Android 8.0: a focus chain that goes ro
 python3 tests/idle_keep_test.py   # R-400: the idle delay the person chose goes back at boot when the firmware reset it to «never» (Skyworth A11)
 python3 tests/ads_test.py   # 4.4 the two ads (docs/ADS.md): who sees them, one switch each, the remote, no movement while the Quran plays, no network
 python3 tests/outside_room_test.py   # «جوالات من برا البيت بعد»: off for every room, a guest from outside, never with kids mode or the lock
+python3 tests/home_round_test.py
 node tests/play_page.test.mjs   # urtv.tv/play in real browsers against a real party room through the relay (60 ms); SKIP without the website's folder
 node tests/relay_link.test.mjs   # 4.5 the games by phone from any network (docs/LINK.md): the encrypted link against a pretend relay
 node tests/linked.test.mjs   # a phone joined by the site: the real LinkedPhones on a JVM, the relay and the phone's script
