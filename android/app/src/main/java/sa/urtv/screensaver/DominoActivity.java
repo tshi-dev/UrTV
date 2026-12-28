@@ -208,6 +208,26 @@ public class DominoActivity extends GameActivity {
         redraw();
     }
 
+    // ---------------------------------------------------------------- the moving «طريقة اللعب»: these same screens over a round that is only for show
+
+    private boolean byPhones() { return showing() || onPhones(); }
+    @Override protected int[][] howtoRemote() { return new int[][] {{1500, 2200}, {1500, 800, 2000}, {1200, 1500, 2600}}; }
+    @Override protected void howtoPose(HowToScript s, HowToScene v) {
+        DominoTable t = tb; GameScore sc = score; Screen on = screen; String[] n = names; int[] w = who; ChainView ch = chain; TileView mv = mover; boolean go = goneShown, ph = s.way.equals(HowToScript.PHONES); int b = s.beat;
+        List<List<View>> kept = new ArrayList<>(); for (List<View> l : java.util.Arrays.asList(barViews, handViews, rowViews)) kept.add(new ArrayList<>(l)); List<TileView> tiles = new ArrayList<>(handTiles);
+        try {
+            names = ph ? showNames(2) : teamNames(2); who = GamePeople.table(null, 2, 0); score = new GameScore(2); screen = Screen.PLAY; goneShown = false;
+            int done = s.step == 0 ? 8 : s.step == 1 ? b == 2 ? 9 : 8 : b == 0 ? 12 : 13; DominoGame g = new DominoGame(DominoGame.TARGETS[0], HowToShow.STONES, HowToShow.YARD);
+            for (int i = 0; i < done; i++) { int[] m = HowToShow.MOVES[i]; g.play(i % 2, new Tile(m[0], m[1]), m[2] == 0 ? DominoGame.LEFT : DominoGame.RIGHT); }
+            tb = new DominoTable(g); if (!ph && !(s.step == 0 && b == 0) && done != 9 && done != 13) tb.ok();
+            if (s.step == 2 && b == 2) { score.newRound(); score.add(0, g.lastRound().points); screen = Screen.ROUND; }
+            if (!ph) v.remote(s.step == 0 && b == 1 || s.step == 1 && b == 1 || s.step == 2 && b == 0 ? HowToScene.OK : HowToScene.NONE); draw();
+        } finally {
+            tb = t; score = sc; screen = on; names = n; who = w; chain = ch; mover = mv; goneShown = go; handTiles.clear(); handTiles.addAll(tiles);
+            int i = 0; for (List<View> l : java.util.Arrays.asList(barViews, handViews, rowViews)) { l.clear(); l.addAll(kept.get(i++)); }
+        }
+    }
+
     // ---------------------------------------------------------------- the screens
 
     @Override protected void draw() {
@@ -243,12 +263,13 @@ public class DominoActivity extends GameActivity {
     /** the table, built once for a turn of play; after this only the groups below are replaced */
     private void drawTable() {
         barViews.clear(); handViews.clear(); rowViews.clear(); handTiles.clear();
-        wood(); int h = onPhones() ? PHONE_H : TABLE_H;
-        chain = new ChainView(this, h, onPhones() ? PHONE_UNIT : UNIT); root.addView(chain, at(1728, h + 14, 96, TABLE_Y));   // 14 more for the side and the shadow of the lowest stone
+        wood(); int h = byPhones() ? PHONE_H : TABLE_H;
+        chain = new ChainView(this, h, byPhones() ? PHONE_UNIT : UNIT); root.addView(chain, at(1728, h + 14, 96, TABLE_Y));   // 14 more for the side and the shadow of the lowest stone
         mover = new TileView(this); mover.setVisibility(View.INVISIBLE);
         root.addView(mover, new FrameLayout.LayoutParams(px(2 * UNIT), px(2 * UNIT), Gravity.LEFT | Gravity.TOP));
         chain.sync();
         bar(); hand(); row();
+        if (posing()) return;   // nobody plays on over a round for show
         if (tb.state() == DominoTable.State.BOT) later(botMove, BOT_MS);
         else if (tb.state() == DominoTable.State.ROUND_END || tb.state() == DominoTable.State.GAME_END) later(settle, SETTLE_MS);
     }
@@ -306,7 +327,7 @@ public class DominoActivity extends GameActivity {
             handTiles.clear();
             DominoTable.State st = tb.state();
             int turn = tb.game.turn(), shown = tb.shown();
-            if (onPhones()) return;   // the hands are on the phones, never on the TV
+            if (byPhones()) return;   // the hands are on the phones, never on the TV
             if (st == DominoTable.State.HANDOVER) {   // no hand on the screen until its owner says so
                 tray(1920 - 2 * EDGE, 812);
                 TextView a = text(S.t("دور %s", names[turn]), 80, GameLook.WHITE, true); root.addView(oneLine(a, 1060), at(1080, 116, 110, 838));
@@ -331,7 +352,7 @@ public class DominoActivity extends GameActivity {
     /** the words beside the tray: what to do at the start side (with the one button when no tile fits), what just happened and the target at the end side. With many stones the tray takes the width and they stand in a line above it; with phones under the table. */
     private void row() {
         group(rowViews, new Runnable() { @Override public void run() {
-            DominoTable.State st = tb.state(); DominoGame g = tb.game; boolean ph = onPhones(), over = st == DominoTable.State.ROUND_END || st == DominoTable.State.GAME_END;
+            DominoTable.State st = tb.state(); DominoGame g = tb.game; boolean ph = byPhones(), over = st == DominoTable.State.ROUND_END || st == DominoTable.State.GAME_END;
             if (st == DominoTable.State.HANDOVER && !ph) return;
             int b = ph ? -1 : tb.button(); String said = null;
             if (!g.events().isEmpty()) {
@@ -538,12 +559,12 @@ public class DominoActivity extends GameActivity {
     /** the table: the chain as its snake with the two places where the next tile goes; while an end is being chosen, the tile lies in the place it would take */
     final class ChainView extends View {
         Snake snake, was; private float part = 1; private android.animation.ValueAnimator shrinking; int hidden = -1;   // `was`: how the table lay before, while it goes over to a smaller tile
-        private final int high, most;
+        private final int high, most; private final DominoTable of = tb; private final boolean away = byPhones();   // the table it was made for: a round for show is drawn after the game's own is back in its place
         /** a table `high` design pixels high whose tiles are at most `most` for a half */
         ChainView(Context c, int high, int most) { super(c); this.high = high; this.most = most; }
         /** lay the chain again from the game: large tiles while they are few, smaller ones as it grows. Every laid tile stays where it was unless a row is added or the unit shrinks; then the whole table glides there */
         void sync() {
-            DominoGame g = tb.game;
+            DominoGame g = of.game;
             Snake old = snake; snake = Snake.open(g.chain(), g.anchor(), px(1728), px(high), px(most));
             hidden = -1; if (shrinking != null) shrinking.cancel();
             if (animate && old != null && old.slots.length > 0 && snake.slots.length > 0 && old.moved(snake)) {
@@ -559,15 +580,15 @@ public class DominoActivity extends GameActivity {
             Snake now = was == null ? snake : snake.from(was, part); Snake.Slot[] s = now.slots; float u = now.unit;
             for (int i = 0; i < s.length; i++) if (i != hidden) side(c, s[i].x1, s[i].y1, s[i].x2, s[i].y2, u, PLAIN);
             for (int i = 0; i < s.length; i++) if (i != hidden) face(c, s[i].x1, s[i].y1, s[i].v1, s[i].x2, s[i].y2, s[i].v2, u, PLAIN);
-            DominoTable.State st = tb.state();
+            DominoTable.State st = of.state();
             if (s.length == 0 || hidden >= 0 || was != null || st == DominoTable.State.ROUND_END || st == DominoTable.State.GAME_END) return;
-            boolean asks = st == DominoTable.State.CHOOSE_END && !onPhones();   // a tile still in a phone's hand is never shown here
-            free(c, now.left, tb.game.left(), u, asks && tb.end() == DominoGame.LEFT); free(c, now.right, tb.game.right(), u, asks && tb.end() == DominoGame.RIGHT);
+            boolean asks = st == DominoTable.State.CHOOSE_END && !away;   // a tile still in a phone's hand is never shown here
+            free(c, now.left, of.game.left(), u, asks && of.end() == DominoGame.LEFT); free(c, now.right, of.game.right(), u, asks && of.end() == DominoGame.RIGHT);
         }
         /** the place at an open end: a soft light on the wood, or the tile in hand as it would lie there, its `near` half at the chain */
         private void free(Canvas c, Snake.Slot s, int near, float u, boolean chosen) {
             if (s == null) return;
-            if (chosen) { int far = tb.game.hand(tb.game.turn()).get(tb.focus()).other(near); side(c, s.x1, s.y1, s.x2, s.y2, u, FOCUSED); face(c, s.x1, s.y1, near, s.x2, s.y2, far, u, FOCUSED); return; }
+            if (chosen) { int far = of.game.hand(of.game.turn()).get(of.focus()).other(near); side(c, s.x1, s.y1, s.x2, s.y2, u, FOCUSED); face(c, s.x1, s.y1, near, s.x2, s.y2, far, u, FOCUSED); return; }
             float k = u / 2 - u * .035f; paint.setStyle(Paint.Style.FILL); paint.setColor(GameLook.soft(GameLook.GOLD, 0x5C));
             c.drawRoundRect(Math.min(s.x1, s.x2) - k, Math.min(s.y1, s.y2) - k, Math.max(s.x1, s.x2) + k, Math.max(s.y1, s.y2) + k, u * .17f, u * .17f, paint);
         }

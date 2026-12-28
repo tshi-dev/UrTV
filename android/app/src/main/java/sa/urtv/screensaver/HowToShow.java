@@ -102,7 +102,7 @@ final class HowToShow {
     private static String[] w(Words w, String... v) { String[] o = new String[v.length]; for (int i = 0; i < v.length; i++) o[i] = w.in(v[i]); return o; }
 
     /** the games that have it (the engine's games: `engine`) */
-    static final String[] IDS = {"quiz", "letter-hive", "emoji", "logic", "maths", "closest", "quran-verse", "who-said", "reciter", "author", "draw", "forehead", "charades", "liar", "night", "missing-word", "khanat", "word5", "odd-one"};
+    static final String[] IDS = {"quiz", "letter-hive", "emoji", "logic", "maths", "closest", "quran-verse", "who-said", "reciter", "author", "draw", "forehead", "charades", "liar", "night", "missing-word", "khanat", "word5", "odd-one", "domino", "link"};
     static boolean has(String id) { return id.startsWith(HowToScript.ENGINE) || Arrays.asList(IDS).contains(id); }
 
     /** three steps of beats, or null for a game that has none */
@@ -122,6 +122,8 @@ final class HowToShow {
             case "khanat": return khanat(en, w);
             case "word5": return word5(en, w);
             case "odd-one": return odd(w);
+            case "domino": return domino(en, w);
+            case "link": return link(en, w);
             default: return null;
         }
     }
@@ -278,6 +280,75 @@ final class HowToShow {
             {b(2300, talk, says(g, ask, w.in("اسأل %s").replace("%s", o[0]))), b(1000, vote, list(g, who, o, -1, -1)), b(700, vote, list(g, who, o, -1, 1)), b(1300, vote, list(g, who, o, 1, -1))},
             {b(2600, tell(w.in("كشفتوا السر"), w.in("اللي مو معنا: %s").replace("%s", none)), says(GREEN, w.in("كشفتوا السر"), null)), b(2500, rank(w.in("سارة"), "1", o[0], "1", o[2], "1"), says(NIGHT, "1", w.in("نقطة وحدة")))}};
     }
+
+    // ---- the dominoes: one round for show from its first stone to its last (DominoActivity.howtoPose plays the same one)
+
+    static final int[][][] STONES = {{{6, 6}, {1, 4}, {3, 6}, {2, 5}, {0, 2}, {5, 5}, {0, 4}}, {{4, 6}, {1, 1}, {3, 5}, {2, 2}, {1, 5}, {0, 0}, {2, 6}}};
+    static final int[][] YARD = {{0, 1}, {0, 3}, {0, 5}, {0, 6}, {1, 2}, {1, 3}, {1, 6}, {2, 3}, {2, 4}, {3, 3}, {3, 4}, {4, 4}, {4, 5}, {5, 6}};
+    /** the moves: `{a, b, end}`, 0 the left end and 1 the right one */
+    static final int[][] MOVES = {{6, 6, 1}, {4, 6, 1}, {1, 4, 1}, {1, 1, 1}, {3, 6, 0}, {3, 5, 0}, {2, 5, 0}, {2, 2, 0}, {0, 2, 0}, {1, 5, 1}, {5, 5, 1}, {0, 0, 0}, {0, 4, 0}};
+    static final int[] WOOD = {0xFF5A371E, 0xFF5A371E}; private static final int DULL = 0xFFB9AC97;
+    private static final float[][][] PIPS = {{}, {{0, 0}}, {{-1, -1}, {1, 1}}, {{-1, -1}, {0, 0}, {1, 1}}, {{-1, -1}, {1, -1}, {-1, 1}, {1, 1}}, {{-1, -1}, {1, -1}, {0, 0}, {-1, 1}, {1, 1}}, {{-1, -1}, {1, -1}, {-1, 0}, {1, 0}, {-1, 1}, {1, 1}}};
+    /** one stone, `u` a half of it; `a` is the upper half, or the left one of a stone that lies; the same to the eye in both languages, so its place counts from the left and is turned over for Arabic */
+    private static Pic stone(Pic p, boolean en, float wide, float x, float y, float u, int a, int b, boolean upright, int face) {
+        float w = upright ? u : 2 * u, h = upright ? 2 * u : u, g = u * .05f; p.r((en ? x : wide - x - w) + g, y + g, w - 2 * g, h - 2 * g, u * .18f, face);
+        float lx = upright ? x + u * .18f : x + u - 1, ly = upright ? y + u - 1 : y + u * .18f, lw = upright ? u * .64f : 2, lh = upright ? 2 : u * .64f; p.r(en ? lx : wide - lx - lw, ly, lw, lh, 1, 0xFF8E8268);
+        for (int k = 0; k < 2; k++) for (float[] d : PIPS[k == 0 ? a : b]) { float cx = x + u / 2 + (k == 1 && !upright ? u : 0) + (upright ? d[0] : -d[1]) * u * .26f, cy = y + u / 2 + (k == 1 && upright ? u : 0) + (upright ? d[1] : d[0]) * u * .26f; p.c(en ? cx : wide - cx, cy, Math.max(1.4f, u * .095f), WORD); }
+        return p;
+    }
+    /** the table after `n` moves, whose turn it is lit; the first stone keeps its place */
+    private static Pic stones(boolean en, Words w, int n, int on) {
+        Pic p = new Pic(WOOD); float u = 21; String[] who = w(w, "سارة", "فهد"); int[] count = {7, 7}; for (int i = 0; i < n; i++) count[i % 2]--;
+        for (int i = 0; i < 2; i++) { boolean lit = i == on; float x = 22 + i * 222; p.r(x, 18, 214, 60, 14, lit ? GOLD : 0xFF8C3227).s(x + 16, 18, 130, 54, 30, lit ? WORD : WHITE, who[i]).t(x + 150, 18, 54, 54, 32, lit ? WORD : WHITE, "" + count[i]); }
+        float left = 272, right = 272 + u, y = 160; int l = 6, r = 6;
+        for (int i = 0; i < n; i++) {
+            int a = MOVES[i][0], b = MOVES[i][1]; boolean two = a == b; float d = two ? u : 2 * u, top = two ? y - u / 2 : y; if (i == 0) { stone(p, en, TW, left, top, u, a, b, true, CARD); continue; }
+            if (MOVES[i][2] == 0) { int far = a == l ? b : a; left -= d; stone(p, en, TW, left, top, u, far, l, two, CARD); l = far; } else { int far = a == r ? b : a; stone(p, en, TW, right, top, u, r, far, two, CARD); right += d; r = far; }
+        }
+        return p;
+    }
+    /** the hand of the first player on the phone: the stones left after `n` moves, the one that fits now bright */
+    private static Pic hand(boolean en, String title, String note, int n, boolean mine, boolean finger) {
+        Pic p = new Pic(GREEN).w(14, 24, 284, 100, 46, WHITE, title).w(14, 400, 284, 110, 34, LAMP, note); List<int[]> h = new ArrayList<>(); for (int[] t : STONES[0]) { boolean gone = false; for (int i = 0; i < n; i++) gone |= MOVES[i][0] == t[0] && MOVES[i][1] == t[1]; if (!gone) h.add(t); }
+        float u = 78, step = 94, x = 156 - (h.size() * step - 16) / 2; int[] next = n < MOVES.length ? MOVES[n] : null;
+        for (int i = 0; i < h.size(); i++) { int[] t = h.get(i); boolean fits = mine && next != null && next[0] == t[0] && next[1] == t[1]; float at = x + i * step; stone(p, en, PW, at, 180, u, t[0], t[1], true, fits ? CARD : DULL); if (fits) p.f(finger, en ? at + u / 2 : PW - at - u / 2, 300); }
+        return p;
+    }
+    private static Beat[][] domino(boolean en, Words w) {
+        String sara = w.in("سارة"), mine = w.in("دورك يا %s").replace("%s", sara), his = w.in("دور %s").replace("%s", w.in("فهد")), press = w.in("اضغط حجر مضوّي"), yours = w.in("أحجارك قدامك");
+        return new Beat[][] {{b(3200, stones(en, w, 8, 0), hand(en, mine, press, 8, true, false))}, {b(1300, stones(en, w, 8, 0), hand(en, mine, press, 8, true, false)), b(800, stones(en, w, 8, 0), hand(en, mine, press, 8, true, true)), b(2400, stones(en, w, 9, 1), hand(en, his, yours, 9, false, false))},
+            {b(1200, stones(en, w, 12, 0), hand(en, mine, press, 12, true, true)), b(1500, stones(en, w, 13, -1), says(GREEN, w.in("كسبت الجولة"), null)), b(2600, rank(sara, "8", w.in("فهد"), "0"), says(GREEN, w.in("كسبت الجولة"), w.in("نقاطك: %s").replace("%s", "8")))}};
+    }
+
+    // ---- the hidden word: one board for show (LinkActivity.howtoPose lays the same one)
+
+    static final String[] BOARD = {"جمل", "كرسي", "تفاح", "أسد", "شاي", "قهوة", "بيت", "سمكة", "خيمة", "عسل", "قطة", "رمل", "مفتاح", "موج", "كتاب", "موز", "كرة", "شمس", "باب", "حليب", "قمر", "عنب", "مظلة", "نملة", "تمر"};
+    /** whose each word is: 1 and 2 the teams, 3 the forbidden one, 0 nobody's; the clue `SEA` links `LINKED` */
+    static final int[] KINDS = {1, 2, 0, 1, 2, 2, 1, 1, 0, 0, 1, 3, 2, 1, 2, 0, 2, 1, 2, 0, 1, 0, 2, 1, 0}, LINKED = {7, 13};
+    static final String SEA = "بحر"; private static final int[] INK = {0xFFC9AE7C, 0xFF2B6CB0, 0xFFC0432F, 0xFF17151A}, TABLE = {0xFF543521, 0xFF543521}; private static final int PAPER = 0xFFE6DAC0;
+    /** the 25 cards; `key`: all of them in their colours, else those of `LINKED` that are open; `all`: every word of the first team is open */
+    private static Pic cards(Pic p, String[] words, boolean key, int open, boolean all, float x, float y, float w, float h, float size, int finger) {
+        for (int i = 0; i < 25; i++) {
+            int k = KINDS[i]; boolean on = key || all && k == 1; for (int j = 0; j < open; j++) on |= LINKED[j] == i; float cx = x + i % 5 * w, cy = y + i / 5 * h; p.r(cx + 1.5f, cy + 1.5f, w - 3, h - 3, 7, on ? INK[k] : PAPER);
+            if (words != null) p.t(cx + 2, cy + 1, w - 4, h - 6, size, on && k > 0 ? WHITE : WORD, words[i]); if (i == finger) p.f(true, cx + w / 2, cy + h * .7f);
+        }
+        return p;
+    }
+    /** the table on the TV, with the captain's word and number over it once they are said */
+    private static Pic board(String[] words, String over, String clue, int open, boolean all) { Pic p = new Pic(TABLE); if (clue == null) p.t(20, 6, 440, 44, 28, LAMP, over); else p.r(130, 8, 170, 42, 10, CARD).t(134, 8, 162, 38, 28, WORD, clue).r(306, 8, 44, 42, 10, INK[1]).t(306, 8, 44, 38, 28, WHITE, "" + LINKED.length); return cards(p, words, false, open, all, 20, 56, 88, 41, 21, -1); }
+    private static Beat[][] link(boolean en, Words w) {
+        String[] words = w(w, BOARD); String team = w.in("الصقور"), sea = w.in(SEA), begin = w.in("دور %s").replace("%s", team), blue = w.in("كلمات فريقك بالأزرق"), ask = w.in("كلمة وحدة، وكم كلمة؟"), send = w.in("أرسل"), won = w.in("الفوز لـ %s").replace("%s", team); Pic start = board(words, begin, null, 0, false), said = board(words, null, sea, 0, false), one = board(words, null, sea, 1, false), two = board(words, null, sea, 2, false);
+        Pic key = cards(new Pic(TABLE).w(14, 14, 284, 100, 40, WHITE, blue), null, true, 0, false, 14, 130, 56.8f, 72, 20, -1), open = clue(ask, "", false, send, false);
+        return new Beat[][] {{b(3300, start, key)}, {b(900, start, open), b(900, start, clue(ask, sea, false, send, false)), b(900, start, clue(ask, sea, true, send, false)), b(700, start, clue(ask, sea, true, send, true)), b(1500, said, says(TABLE, sea, "" + LINKED.length))},
+            {b(900, said, team(words, sea, 0, LINKED[0])), b(900, one, team(words, sea, 1, -1)), b(800, one, team(words, sea, 1, LINKED[1])), b(1100, two, team(words, sea, 2, -1)), b(2300, board(words, won, null, 2, true), says(GREEN, w.in("فزتوا!"), null))}};
+    }
+    /** the captain's part: the word, how many it links, «أرسل» */
+    private static Pic clue(String ask, String word, boolean number, String send, boolean finger) {
+        Pic p = new Pic(TABLE).w(14, 24, 284, 110, 40, WHITE, ask).r(14, 150, 284, 96, 22, CARD).t(24, 150, 264, 88, 52, WORD, word); for (int i = 0; i < 4; i++) { boolean on = number && i + 1 == LINKED.length; p.r(14 + i * 72, 270, 66, 80, 18, on ? INK[1] : 0x59171410).t(14 + i * 72, 270, 66, 74, 40, WHITE, "" + (i + 1)); }
+        return p.r(14, 376, 284, 96, 24, GOLD).t(24, 376, 264, 88, 44, WORD, send).f(finger, 156, 436);
+    }
+    /** the phone of the others of the team: the clue and the words to touch */
+    private static Pic team(String[] words, String sea, int open, int finger) { return cards(new Pic(TABLE).r(14, 24, 200, 84, 18, CARD).t(20, 24, 188, 76, 44, WORD, sea).r(222, 24, 76, 84, 18, INK[1]).t(222, 24, 76, 76, 48, WHITE, "" + LINKED.length), words, false, open, false, 6, 130, 60, 78, 21, finger); }
 
     // ---- the engine's games: one round for show of each kind of question (EngineGameActivity.howtoPose draws the same one)
 

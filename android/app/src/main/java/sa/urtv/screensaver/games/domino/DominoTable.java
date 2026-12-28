@@ -38,6 +38,9 @@ public final class DominoTable {
         enter();
     }
 
+    /** People only, round a game for show. */
+    public DominoTable(DominoGame show) { levels = new int[show.players]; botRnd = new Random(1); people = show.players; game = show; enter(); }
+
     public State state() { return state; }
     public int people() { return people; }
     public boolean person(int p) { return levels[p] == 0; }
