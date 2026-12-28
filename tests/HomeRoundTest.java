@@ -19,9 +19,9 @@ public final class HomeRoundTest {
         r.press(1, 0, 2, 0, 1201);
         check(r.judge(1201) && r.first == 1);
         r.begin(0, 2);
-        r.press(1, 0, 2, 0, 1900);
-        r.press(0, 0, 2, 1200, 1901);
-        check(r.judge(1901) && r.first == 2);
+        r.press(0, 0, 2, 900, 900);
+        r.press(1, 0, 2, 0, 1600);
+        check(r.judge(1600) && r.first == 2);
         r.begin(0, 2);
         r.press(0, 0, 0, 10, 10);
         r.press(0, 0, 2, 11, 11);
