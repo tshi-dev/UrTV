@@ -404,38 +404,26 @@ public class QuizActivity extends GameActivity {
 
     // ---------------------------------------------------------------- the moving «طريقة اللعب»: these same screens over a round that is only for show
 
-    private static final int[][] SHOW_PHONES = {{2200, 2200}, {900, 600, 1500, 1500}, {2100, 1800, 2400}}, SHOW_REMOTE = {{2000, 2000}, {800, 800, 1300, 1700}, {2300, 2700}};
-    private QuizRoom show; private long showAt;
-    @Override protected HowToScript howtoScript() {
-        return turns != null || room == null && remoteOn(chips) ? script(HowToScript.REMOTE, SHOW_REMOTE, 0, 2, 1) : script(HowToScript.PHONES, SHOW_PHONES, 0, 2, 2);
-    }
+    private QuizRoom show; private long showAt, showFrom;
+    @Override protected int[][] howtoRemote() { return new int[][] {{2000, 2000}, {800, 800, 1300, 1700}, {2300, 2700}}; }
     private static QuizRoom.Q showQ(String q, int right, String... o) {
         String[][] by = new String[2][4]; for (int i = 0; i < 4; i++) { String[] h = halves(o[i]); by[0][i] = h[0]; by[1][i] = h[1]; } return new QuizRoom.Q(halves(q), by, right);
     }
     private static QuizRoom.Q capital() { return showQ(S.p("وش عاصمة السعودية؟"), 1, S.p("جدة"), S.p("الرياض"), S.p("الدمام"), S.p("أبها")); }
-    /** a room of three with the question open and the first `n` answers given, 1.4, 3 and 5 seconds after it came */
-    private QuizRoom showRoom(int n) {
+    /** a room of three with the question open, `now` milliseconds after it came: they answer after 5, 7 and 7.6 seconds */
+    private QuizRoom showRoom(long now) {
         showAt = 1000; QuizRoom r = new QuizRoom("0000", () -> showAt, new Random(4)); r.simple(true); String[] who = {S.t("سارة"), S.t("فهد"), S.t("نورة")}, t = new String[3];
         for (int i = 0; i < 3; i++) t[i] = r.join("0000", who[i], i, null).player.token;
-        List<QuizRoom.Q> qs = new ArrayList<>(); for (int i = 0; i < 5; i++) qs.add(capital()); r.start(qs); long from = showAt; int[] at = {1400, 3000, 5000}, says = {1, 1, 0};
-        for (int i = 0; i < n; i++) { showAt = from + at[i]; r.answer(t[i], 0, says[i]); } r.tick(); return r;
+        List<QuizRoom.Q> qs = new ArrayList<>(); for (int i = 0; i < 5; i++) qs.add(capital()); r.start(qs); long from = showAt; int[] at = {5000, 7000, 7600}, says = {1, 1, 0};
+        for (int i = 0; i < 3 && at[i] <= now; i++) { showAt = from + at[i]; r.answer(t[i], 0, says[i]); } showAt = from + now; if (now < at[2]) r.tick(); return r;
     }
     @Override protected void howtoPose(HowToScript s, HowToScene v) {
         QuizRoom r = room; GameTurns t = turns; Screen on = screen; int k = sel; String m = more;
         try { sel = 0; more = null; if (s.way.equals(HowToScript.PHONES)) showPhones(s, v); else showRemote(s, v); } finally { room = r; turns = t; screen = on; sel = k; more = m; }
     }
     private void showPhones(HowToScript s, HowToScene v) {
-        String[] words = new String[4]; for (int i = 0; i < 4; i++) words[i] = capital().opt(i, en);
-        turns = null; int b = s.beat; room = show = showRoom(s.step == 0 ? 0 : s.step == 1 ? Math.max(0, b - 1) : 3); screen = Screen.QUESTION;
-        if (s.step == 0) { if (b == 0) showAt = 1000; else { showAt = 3200; v.look(960, 557, 1.1f); } v.answers(HowToScene.BLUE, words, -1, -1); }
-        else if (s.step == 1) { if (b < 2) showAt = 1700 + b * 500; v.look(960, 557, 1.1f); v.answers(HowToScene.BLUE, words, b < 2 ? -1 : 1, b == 1 ? 1 : -1); }
-        else {
-            QuizRoom.Player p = room.ranked().get(0); screen = b == 0 ? Screen.REVEAL : b == 1 ? Screen.BOARD : Screen.END; if (b == 2) room.finish();
-            if (b < 2) v.says(HowToScene.GREEN, S.t("صح"), pointsWord(p.lastPoints)); else v.says(HowToScene.NIGHT, S.t("الأول"), pointsWord(p.score));
-        }
-        showFrom = showAt; draw();
+        turns = null; room = show = showRoom(s.step == 2 ? 7600 : s.before(true)); showFrom = showAt; screen = s.step < 2 ? Screen.QUESTION : s.beat == 0 ? Screen.REVEAL : Screen.BOARD; draw();
     }
-    private long showFrom;
     @Override protected void howtoTick(HowToScript s, long ms) {
         if (s.step == 2 || show == null || !s.way.equals(HowToScript.PHONES)) return;
         QuizRoom r = room; room = show; showAt = showFrom + ms; try { live(); } finally { room = r; }
@@ -449,6 +437,8 @@ public class QuizActivity extends GameActivity {
         else { g.answer(1); if (b == 1) { g.next(); g.answer(1); g.next(); g.finish(); screen = Screen.RESULT; } v.remote(HowToScene.NONE); }
         draw();
     }
+
+    // ---------------------------------------------------------------- the screens
 
     private void drawIntro() {
         gameGround(); List<QuizRoom.Player> ps = inRoom(); int n = ps.size();

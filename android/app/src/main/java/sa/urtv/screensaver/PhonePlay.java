@@ -41,7 +41,7 @@ final class PhonePlay {
     }
 
     /** the phones' moving «طريقة اللعب» with its words in both languages */
-    static byte[] howto(Context c, String id, GameHowTo.Content words) { String b = S.both(() -> PhoneHowTo.words(id, words, S::tv)); return PhoneHowTo.file(asset(c, "quiz/howto.js"), id, QuizRoom.half(b, false), QuizRoom.half(b, true)); }
+    static byte[] howto(Context c, String id, GameHowTo.Content words) { String b = S.both(() -> PhoneHowTo.words(id, words, S.forEnglish(), S::tv)); return PhoneHowTo.file(asset(c, "quiz/howto.js"), id, QuizRoom.half(b, false), QuizRoom.half(b, true)); }
 
     /** first the room, so the phones hear «أُغلقت الغرفة» at their next question, then the server. A new room has a port of its own. */
     void close() { room.close(); server.stopSoon(); }

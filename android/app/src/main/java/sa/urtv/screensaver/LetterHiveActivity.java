@@ -374,8 +374,7 @@ public class LetterHiveActivity extends GameActivity {
 
     // ---------------------------------------------------------------- the moving «طريقة اللعب»: these same screens over a board that is only for show
 
-    private static final int[][] SHOW = {{1900, 2300}, {900, 700, 1700, 1500, 1500}, {1700, 2800}}, SHOW_PHONES = {{1900, 2300}, {1500, 600, 1900, 1700}, {1900, 3000}};
-    @Override protected HowToScript howtoScript() { return chips.picked("phones") == 1 ? script(HowToScript.PHONES, SHOW_PHONES, 1, 2, 1) : script(HowToScript.REMOTE, SHOW, 1, 3, 1); }
+    @Override protected int[][] howtoRemote() { return new int[][] {{1900, 2300}, {900, 700, 1700, 1500, 1500}, {1700, 2800}}; }
     /** the blue team is two letters from the other side; the one in the middle is asked for, then the last */
     private HiveGame showGame(int blue) {
         HiveGame.Settings s = new HiveGame.Settings(); s.english = en; HiveBank b = new HiveBank(); String q = S.p("شجرة يطلع منها التمر"), a = S.p("نخلة");
@@ -393,19 +392,19 @@ public class LetterHiveActivity extends GameActivity {
     /** two phones, one in each team */
     private void showSeats() { GamePhoneRoom r = new GamePhoneRoom("0000", () -> 0, new Random(4)); r.join("0000", S.t("سارة"), 0, null); r.join("0000", S.t("فهد"), 1, null); r.start(); phones = PhonePlay.still(r); }
     private void show(HowToScript s, HowToScene v) {
-        boolean ph = s.way.equals(HowToScript.PHONES); int b = s.beat, mid = HiveBoard.cell(2, 2); screen = Screen.BOARD; focus = HiveBoard.cell(1, 2); String letter = S.t("حرف %s", en ? "P" : "ن"); int[] blue = {GameLook.HIVE_TILE, GameLook.HIVE_BLUE};
+        boolean ph = s.way.equals(HowToScript.PHONES); int b = s.beat, mid = HiveBoard.cell(2, 2); screen = Screen.BOARD; focus = HiveBoard.cell(1, 2); 
         who = cast(2, false);
         if (s.step == 0) {
             game = showGame(b == 0 ? 1 : 3); if (b == 1) taken = HiveBoard.cell(2, 3); focus = b == 0 ? HiveBoard.cell(2, 1) : mid;
-            if (ph) v.says(blue, names[0], null); else v.remote(HowToScene.NONE);
+            if (!ph) v.remote(HowToScene.NONE);
         } else if (s.step == 1) {
             game = showGame(3); int at = ph ? b + 2 : b;   // with phones it begins at the open question
             if (at >= 1) focus = mid; if (at >= 2) { game.pick(mid); screen = Screen.ASK; }
-            if (ph) { if (b >= 2) buzzed = 0; if (b == 3) { game.reveal(); sel = 0; } if (b < 2) v.button(blue, letter, S.t("أنا!"), b == 1); else v.says(blue, S.t("أنت الأول"), S.t("جاوب بصوت عالي")); }
+            if (ph) { if (b >= 2) buzzed = 0; }
             else { if (b >= 3) game.reveal(); v.remote(b == 0 ? HowToScene.NONE : b == 1 ? HowToScene.DOWN : HowToScene.OK); if (b == 4) { game.judge(HiveBoard.TEAM_SIDES); screen = Screen.BOARD; taken = mid; focus = HiveBoard.cell(2, 4); } }
         } else {
             game = showGame(4); focus = HiveBoard.cell(2, 4); if (b == 1) { game.pick(focus); game.reveal(); game.judge(HiveBoard.TEAM_SIDES); screen = Screen.WON; }
-            if (ph) v.says(blue, b == 0 ? names[0] : S.t("فزتوا!"), null); else v.remote(HowToScene.NONE);
+            if (!ph) v.remote(HowToScene.NONE);
         }
         draw();
     }

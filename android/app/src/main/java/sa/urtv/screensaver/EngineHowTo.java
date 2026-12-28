@@ -28,6 +28,13 @@ final class EngineHowTo {
 
     private static String of(String[][] table, String key) { for (String[] r : table) if (r[0].equals(key)) return r[1]; return null; }
 
+    /** no more steps than the panel shows (GameHowTo.STEPS_MAX): a game with many kinds of question has two of them in one step, from the end up, so none is lost */
+    static List<String> few(List<String> steps) {
+        List<String> v = new ArrayList<>(steps);
+        for (int at = v.size() - 2; v.size() > GameHowTo.STEPS_MAX; at = at - 1 < 1 ? v.size() - 2 : at - 1) { String two = v.get(at) + " " + v.get(at + 1); if (two.length() > GameHowTo.TEXT_MAX) continue; v.set(at, two); v.remove(at + 1); }
+        return v;
+    }
+
     /** the registry's kind of row (GameHowTo.of), or null for a game with no question */
     static String[] row(GameDef.Def d, boolean english, Words w) {
         List<String> steps = new ArrayList<>(), score = new ArrayList<>(); steps.add(w.in(JOIN)); if (d.teams) steps.add(w.in(TEAMS));
@@ -39,7 +46,7 @@ final class EngineHowTo {
         if (d.usesBlock("buzz")) score.add(w.in(BUZZ));
         if (d.usesBlock("draw")) score.add(w.in(DRAW));
         if (d.usesBlock("vote")) score.add(w.in(VOTE));
-        List<String> row = new ArrayList<>(); row.add(d.id); row.add(d.line.get(english)); row.add(""); row.add(String.join(" ", score)); row.add(w.in(d.score.equals("bank") ? END_BANK : END)); row.addAll(steps);
+        List<String> row = new ArrayList<>(); row.add(d.id); row.add(d.line.get(english)); row.add(""); row.add(String.join(" ", score)); row.add(w.in(d.score.equals("bank") ? END_BANK : END)); row.addAll(few(steps));
         return row.toArray(new String[0]);
     }
 }

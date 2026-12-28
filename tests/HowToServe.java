@@ -20,7 +20,7 @@ public final class HowToServe {
         QuizServer s = new QuizServer(quiz != null ? quiz : room, new QuizServer.Assets() {
             public byte[] page() { return PhoneHowTo.mark(GamePeople.page(html, people, simple[0], quiz != null ? "" : QuizRoom.both("خلية الحروف", "Letter hive")), id); }
             public byte[] font(String n) { try { return fonts == null ? null : Files.readAllBytes(Paths.get(fonts, n + ".woff2")); } catch (IOException e) { return null; } }
-            public byte[] howto() { asked[0]++; return gone[0] ? null : PhoneHowTo.file(js, id, PhoneHowTo.words(id, c, x -> x), PhoneHowTo.words(id, c, x -> table.getOrDefault(x, "MISSING " + x))); }
+            public byte[] howto() { asked[0]++; return gone[0] ? null : PhoneHowTo.file(js, id, PhoneHowTo.words(id, c, false, x -> x), PhoneHowTo.words(id, c, true, x -> table.getOrDefault(x, "MISSING " + x))); }
         }, true);
         System.setOut(new PrintStream(new FileOutputStream(FileDescriptor.out), true, "UTF-8")); System.out.println("PORT " + s.start(InetAddress.getLoopbackAddress()));
         BufferedReader in = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));

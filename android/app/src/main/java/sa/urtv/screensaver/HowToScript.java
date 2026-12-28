@@ -4,7 +4,7 @@ package sa.urtv.screensaver;
  * The moving «طريقة اللعب» (docs/GAMES-KIT.md; no Android, tests/HowToTest.java): three steps, what you see, what you do, how you win, each one line of words over a few beats of the
  * game's own screen. Here are the lines (`LINES`, one source for the TV and for the phone page) and the clock that goes through the beats; what stands on a beat is the game's own
  * (GameActivity.howtoPose). It goes round by itself; a step that somebody chose plays twice before it goes on. Where nothing moves (the simple look, a weak TV) each step is one still
- * picture, `still` of its beats.
+ * picture, `still` of its beats. With phones the beats are those of HowToShow, which also has what is on the phone.
  */
 final class HowToScript {
     static final int STEPS = 3; static final String PHONES = "phones", REMOTE = "remote"; static final long STILL_MS = 6000;
@@ -18,13 +18,26 @@ final class HowToScript {
     /** the three lines of a game for one way of playing it, or null */
     static String[] lines(String id, String way) { for (String[] r : LINES) if (r[0].equals(id) && r[1].equals(way)) return new String[] {r[2], r[3], r[4]}; return null; }
 
-    final String way; final String[] lines; final int[][] beats; final int[] still; final boolean moves;
+    final String way; final String[] lines; HowToShow.Beat[][] show; final int[][] beats; final int[] still; final boolean moves;
     int step, beat; private long since = -1; private int again;
 
+    /** each step's still picture is its last beat */
+    HowToScript(String id, String way, int[][] beats, boolean moves) { this(id, way, beats, last(beats), moves); }
+    private static int[] last(int[][] beats) { int[] v = new int[STEPS]; for (int i = 0; i < STEPS; i++) v[i] = beats[i].length - 1; return v; }
     /** `beats`: how long each beat of each step stands, in milliseconds */
     HowToScript(String id, String way, int[][] beats, int[] still, boolean moves) {
         this.way = way; lines = lines(id, way); this.beats = beats; this.still = still; this.moves = moves; beat = moves ? 0 : still[0];
     }
+
+    /** with phones: the beats of HowToShow, the last one of a step is its still picture */
+    static HowToScript phones(String id, HowToShow.Beat[][] show, boolean moves) {
+        int[][] beats = new int[STEPS][]; for (int i = 0; i < STEPS; i++) { beats[i] = new int[show[i].length]; for (int k = 0; k < beats[i].length; k++) beats[i][k] = show[i][k].ms; }
+        HowToScript s = new HowToScript(id, PHONES, beats, moves); s.show = show; return s;
+    }
+    /** what is on the phone just now, null with a remote */
+    HowToShow.Pic phone() { return show == null ? null : show[step][beat].phone; }
+    /** how long this beat's step has been going when the beat begins, or, with `whole`, the steps before it too: a clock that runs on from step to step */
+    long before(boolean whole) { long ms = 0; if (whole) for (int i = 0; i < step; i++) for (int b : beats[i]) ms += b; for (int i = 0; i < beat; i++) ms += beats[step][i]; return ms; }
 
     /** the time now: true when another beat stands from here on */
     boolean tick(long now) {

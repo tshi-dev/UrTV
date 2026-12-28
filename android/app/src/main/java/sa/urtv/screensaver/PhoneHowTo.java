@@ -5,7 +5,7 @@ import java.nio.charset.StandardCharsets;
 /**
  * The moving «طريقة اللعب» on the phones (docs/GAMES-KIT.md; no Android and no S, tests/HowToTest.java): the TV's own server puts a small «!» on the phone page it serves, and the
  * three steps are in a file of their own, `assets/quiz/howto.js`, fetched when the «!» is pressed. The words come from the same rows as the TV's (HowToScript.LINES, the panel's
- * rules). A page that comes from anywhere else (urtv.tv/play, an older version) has no such line in it, so it shows no «!».
+ * rules) and the pictures from the same place (HowToShow). A page that comes from anywhere else (urtv.tv/play, an older version) has no such line in it, so it shows no «!».
  */
 final class PhoneHowTo {
     private PhoneHowTo() {}
@@ -24,15 +24,16 @@ final class PhoneHowTo {
 
     /** the phone page with the «!» in it; `page` as it is when this game has no moving steps for the phones */
     static byte[] mark(byte[] page, String id) {
-        if (page == null || HowToScript.lines(id, HowToScript.PHONES) == null) return page;
+        if (page == null || !HowToShow.has(id)) return page;
         String p = new String(page, StandardCharsets.UTF_8); int at = p.lastIndexOf("</body>"); if (at < 0) return page;
         return (p.substring(0, at) + BOOT + p.substring(at)).getBytes(StandardCharsets.UTF_8);
     }
     interface Words { String in(String ar); }
-    /** what `howto.js` shows, in one language: the lines, the words of its pictures, the whole rules */
-    static String words(String id, GameHowTo.Content c, Words w) {
-        String[] l = HowToScript.lines(id, HowToScript.PHONES); if (l == null) return "null";
-        StringBuilder b = new StringBuilder("{\"l\":"); list(b, w, l); b.append(",\"w\":"); list(b, w, "quiz".equals(id) ? QUIZ : HIVE); b.append(",\"n\":"); list(b, w, PANEL); b.append(",\"r\":[");
+    /** what `howto.js` shows, in one language: the lines, the panel's own words, the pictures, the whole rules */
+    static String words(String id, GameHowTo.Content c, boolean en, Words w) { return words(HowToScript.lines(id, HowToScript.PHONES), HowToShow.of(id, en, w::in), c, w); }
+    static String words(String[] l, HowToShow.Beat[][] show, GameHowTo.Content c, Words w) {
+        if (l == null || show == null) return "null";
+        StringBuilder b = new StringBuilder("{\"l\":"); list(b, w, l); b.append(",\"n\":"); list(b, w, PANEL); b.append(",\"s\":").append(HowToShow.json(show)).append(",\"r\":[");
         if (c != null) {
             String[] text = {c.goal, null, c.phones, c.scoring, c.end}; boolean first = true;
             for (int i = 0; i < text.length; i++) {
@@ -43,16 +44,13 @@ final class PhoneHowTo {
         return b.append("]}").toString();
     }
     private static void list(StringBuilder b, Words w, String... v) { b.append('['); for (int i = 0; i < v.length; i++) b.append(i > 0 ? "," : "").append(QuizRoom.esc(w.in(v[i]))); b.append(']'); }
-    /** the letters of the little hive, the one that is asked for in the middle */
-    private static final String AR = "سبعمدكفحرخطلنقهوجشزيغصتضذ", EN = "SBAMDKFHRCTLPQGWJIZYEONUV";
     /** the panel's own words, marked in Words.java like the others */
-    static final String[] PANEL = {"طريقة اللعب", "كل القواعد", "إغلاق", "الخطوة السابقة", "الخطوة التالية", "رجوع"}, BLOCKS = {"هدف اللعبة", "كيف تلعب", "بالجوالات", "النقاط", "النهاية"};
-    static final String[] QUIZ = {"وش عاصمة السعودية؟", "جدة", "الرياض", "الدمام", "أبها", "صح", "سارة", "فهد", "نورة"}, HIVE = {"شجرة يطلع منها التمر", "نخلة", "أنا!", "أنت الأول", "جاوب بصوت عالي", "فزتوا!"};
+    static final String[] PANEL = {"طريقة اللعب", "كل القواعد", "إغلاق", "الخطوة السابقة", "الخطوة التالية", "رجوع", "على التلفزيون", "على جوالك"}, BLOCKS = {"هدف اللعبة", "كيف تلعب", "بالجوالات", "النقاط", "النهاية"};
 
     /** the file with its words in it, or null */
     static byte[] file(byte[] js, String id, String ar, String en) {
-        if (js == null || HowToScript.lines(id, HowToScript.PHONES) == null) return null;
+        if (js == null || !HowToShow.has(id)) return null;
         String p = new String(js, StandardCharsets.UTF_8); int at = p.indexOf(MARK); if (at < 0) return null;
-        return (p.substring(0, at) + "{\"id\":" + QuizRoom.esc(id) + ",\"a\":[\"" + AR + "\",\"" + EN + "\"],\"ar\":" + ar + ",\"en\":" + en + "}" + p.substring(at + MARK.length())).getBytes(StandardCharsets.UTF_8);
+        return (p.substring(0, at) + "{\"id\":" + QuizRoom.esc(id) + ",\"ar\":" + ar + ",\"en\":" + en + "}" + p.substring(at + MARK.length())).getBytes(StandardCharsets.UTF_8);
     }
 }
