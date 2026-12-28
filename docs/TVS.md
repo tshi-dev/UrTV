@@ -149,7 +149,10 @@ only with a report that names it.
 Honest notes:
 - We do **not** register a receiver for the global-button action: the system sends it as an explicit broadcast to the component named
   in the framework's `global_keys` list, so a third-party receiver for the action is never called.
-- Unverified, and possibly against us: AOSP's `PhoneWindowManager.interceptKeyBeforeDispatching` calls `GlobalKeyManager.handleGlobalKey`
+- Seen on a real TV (TCL 65Q6C, Smart TV Pro G08, Android 14, remote BT_RC813A, UrTV 4.3.8, `launcherx` off, 28 Dec 2026): `dumpsys window policy` lists
+  `KEYCODE_BUTTON_3` for `launcherx`'s `GlobalKeyListener_Receiver`, and two presses of YouTube on our home went to no window (no `UrTVKeys` line, nothing opened). Prime
+  Video (4099) on the same screen left `UrTVKeys: key=4099` and opened. So there a `KEYCODE_BUTTON_3` YouTube button works only through «إضافات تلفزيونك», on our home too.
+- On other TVs still unverified, and possibly against us: AOSP's `PhoneWindowManager.interceptKeyBeforeDispatching` calls `GlobalKeyManager.handleGlobalKey`
   **before** the key is dispatched, and consumes the keys listed in `global_keys` even when the receiver it names is disabled. So on a TV that
   lists these keys in `global_keys` the key is probably taken **before our home sees it**, and the handling in our home does nothing there.
   The code stays (it costs nothing and acts only on these keys); **verify on the TV** whether the key reaches `dispatchKeyEvent` at all:

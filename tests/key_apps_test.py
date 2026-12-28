@@ -84,12 +84,22 @@ want = {
     "global TCL youtube ours": "com.google.android.youtube.tv", "global TCL youtube not ours": "null", "global TCL netflix": "com.netflix.ninja", "global TCL prime": "com.amazon.amazonvideo.livingroom", "global TCL channel": "null", "global Sony youtube": "null",
     "global wanted TCL": "true", "global wanted TCL 11": "false", "global wanted not ours": "false",
     "global over our home opens": "2:com.google.android.youtube.tv",
+    "global key TCL 190": "true", "global key TCL 190 not ours": "false", "global key TCL 4065": "false", "global key TCL 4099": "false", "global key Sony 190": "false",
+    "chosen over our home opens": "2:org.smarttube.stable", "chosen over our home release eaten": "1", "chosen 4099 left to our home": "0",
 }
 svc = (ROOT / "android/extras/src/main/java/sa/urtv/home/ExtrasA11yService.java").read_text(encoding="utf-8")
 ak = svc.split("private boolean appKey(KeyEvent e) {")[1].split("\n    }\n")[0]
 check("beta 3: on its default, a TCL's YouTube button opens its own app from the add-on while our home is the home, our screen in front or not; the owner's choice wins; a missing app is said",
       "KeyApps.globalOwn(KeyButton.TV, id, wanted(this) || oursChosen())" in ak and "if (!KeyApps.chosen(choice)) {" in ak and "global ? false : homeKeys" in ak
       and 'log("key app=noyoutube")' in ak)
+check("#86: a TCL's YouTube button given another app opens it over our home too (no window gets that key), and a chosen app that was removed gives the button its own app back",
+      "boolean global = KeyApps.globalKey(KeyButton.TV, e.getKeyCode(), wanted(this) || oursChosen());" in ak
+      and "if (press && KeyApps.chosen(choice) && launchIntent(this, choice) == null) choice = \"\";" in ak
+      and ak.index('launchIntent(this, choice) == null) choice = "";') < ak.index("KeyApps.globalOwn("))
+label = sa[sa.index("private String keyAppLabel"):sa.index("private static boolean keysNeedExtras")]
+check("#86: with Google TV's home off and no add-on, the row of a TCL's YouTube button says it opens nothing, not «on the home screen only»",
+      label.index("if (dead) return name") < label.index("if (!extrasOn()) return name") and 'return dead ? "الافتراضي، ما يشتغل بدون إضافات تلفزيونك" : "الافتراضي"' in label
+      and '!"youtube".equals(key) || Prefs.remoteTv() != RemoteButtons.TCL' in label and 'getApplicationInfo("com.google.android.apps.tv.launcherx", 0).enabled' in label)
 check("beta 3: the add-on asks for key events for it (a TCL, our home the person's, the filter safe)",
       "KeyApps.globalWanted(KeyButton.TV, wanted(this) || oursChosen(), KeyButton.filterSafe())" in svc.split("private void filterKeys() {")[1].split("\n    }\n")[0])
 for k, v in want.items():

@@ -1038,14 +1038,16 @@ public class ExtrasA11yService extends AccessibilityService {
         String id = KeyButton.of(e);
         if (id == null) return false;   // every other key: untouched, nothing read or kept
         String choice = keyChoices.get(id);
-        boolean global = false;
+        boolean press = e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0;
+        if (press && KeyApps.chosen(choice) && launchIntent(this, choice) == null) choice = "";   // #86: its app was removed: the button's own again, looked up below (asked once a press)
+        boolean global = KeyApps.globalKey(KeyButton.TV, e.getKeyCode(), wanted(this) || oursChosen());   // #86: a chosen app too: our home never sees this key
         if (!KeyApps.chosen(choice)) {   // beta 3: a TCL's YouTube button is a global key no window gets while our home is the home: its own app from here (R-406: Netflix, Prime too)
             String own = KeyApps.globalOwn(KeyButton.TV, id, wanted(this) || oursChosen());
             if (own != null) { choice = own; global = true; }
         }
-        if (KeyApps.chosen(choice) && e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0 && launchIntent(this, choice) == null) {
-            if (global) log("key app=noyoutube");   // the word kept (R-306): any button's own app missing   // said, never a silent nothing: the key goes on to the TV as before
-            choice = "";   // its app was removed: the button's own again (asked once a press)
+        if (press && KeyApps.chosen(choice) && launchIntent(this, choice) == null) {
+            log("key app=noyoutube");   // the word kept (R-306): any button's own app missing   // said, never a silent nothing: the key goes on to the TV as before
+            choice = "";
         }
         int k = keyApps.decide(id, e.getKeyCode(), e.getAction(), e.getRepeatCount(), e.getEventTime(), global ? false : homeKeys, choice, KeyButton.burstMs());   // global: our screen never sees it either
         if (k == KeyApps.OPEN) {

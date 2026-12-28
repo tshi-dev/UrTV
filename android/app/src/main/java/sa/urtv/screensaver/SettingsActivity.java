@@ -4523,13 +4523,25 @@ public class SettingsActivity extends Activity {
 
     private String keyAppLabel(String key) {
         String v = prefs.keyApp(key);
-        if (v.isEmpty()) return "الافتراضي";
+        boolean dead = keyDead(key);
+        if (v.isEmpty()) return dead ? "الافتراضي، ما يشتغل بدون إضافات تلفزيونك" : "الافتراضي";
         String name;
         try { name = String.valueOf(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(v, 0))); }
         catch (Exception e) { name = v; }
         if (!RemoteButtons.filterSafe(Prefs.remoteTv(), android.os.Build.VERSION.SDK_INT)) return name + "، على الشاشة الرئيسية فقط في هذا التلفزيون";
+        if (dead) return name + "، ما يشتغل بدون إضافات تلفزيونك";
         if (!extrasOn()) return name + "، على الشاشة الرئيسية فقط (وفوق التطبيقات مع إضافات تلفزيونك)";
         return name;
+    }
+
+    /**
+     * #86: a TCL's YouTube button goes to Google TV's home alone, never to a window (the home's KeyApps.globalKey). With that home off and no add-on it opens nothing
+     * anywhere, our home screen included: the row says so.
+     */
+    private boolean keyDead(String key) {
+        if (!"youtube".equals(key) || Prefs.remoteTv() != RemoteButtons.TCL || !RemoteButtons.filterSafe(RemoteButtons.TCL, android.os.Build.VERSION.SDK_INT) || extrasOn()) return false;
+        try { return !getPackageManager().getApplicationInfo("com.google.android.apps.tv.launcherx", 0).enabled; }
+        catch (Exception e) { return false; }
     }
 
     /** the add-on can answer the remote's buttons here at all (the home's KeyFilterRule: a TV on the list, Android 9+, no Xiaomi of Android 11); only for the row's words */
