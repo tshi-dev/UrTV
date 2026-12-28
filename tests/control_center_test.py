@@ -77,10 +77,6 @@ check("the page opens on the block used last while the home is in front (the mat
 check("«حرّر الذاكرة» is gone: no tile, no kill call, no permission (Android 14 gives a normal app nothing useful to do there)",
       "killBackgroundProcesses" not in center and "freeMemory" not in center and "ic_memory" not in center and "killable" not in text
       and "KILL_BACKGROUND_PROCESSES" not in manifest and not (ROOT / "android/launcher/src/main/res/drawable/ic_memory.xml").exists())
-sb = center.split("static boolean soundBroken(long away, int quickBefore) {")[1].split("\n    }\n")[0]
-check("4.3.3 TCL G07: a slower crash (its «keeps stopping» window) counts too: a second return within 10 s in a row marks the sound screen bad; a clock that moved back never does",
-      "SOUND_SLOW_FAIL_MS = 10_000" in center and "if (away < 0) return false;" in sb and "away < SOUND_FAIL_MS || (away < SOUND_SLOW_FAIL_MS && quickBefore >= 1)" in sb
-      and 'e.putInt("sound_quick", away >= 0 && away < SOUND_SLOW_FAIL_MS ? quick + 1 : 0);' in center)
 check("the sound tile never fails silently: an error opening it (or an old class) opens the TV's settings instead, itself guarded",
       "catch (RuntimeException | LinkageError e) {   // A6" in center and "catch (RuntimeException | LinkageError ignored) { }" in center)
 check("the sound tile reads the real devices with their product names", "d[i].getProductName()" in center and "ControlText.outputs(types, products)" in center)
@@ -97,9 +93,10 @@ check("RTL: the page is laid from the start edge (right in Arabic, left in Engli
       and "c.setNextFocusRightId(Dir.rtl() ? before : after);" in center and "c.setNextFocusLeftId(Dir.rtl() ? after : before);" in center)
 check("focus goes back to the pill when it closes, and a tile has it when it opens", "anchor.requestFocus()" in center and "focusFirst.requestFocus()" in center)
 
-check("TCL G07: a return within 3.5 s of the sound screen opening is read as its crash; the row then opens the TV's general settings for good (no crash loop)",
-      "SOUND_FAIL_MS = 3500" in center and 'putLong("sound_t"' in center and 'putBoolean("sound_bad", true)' in center and 'if (prefs().getBoolean("sound_bad", false)) return new Intent(Settings.ACTION_SETTINGS);' in center
-      and "soundReturned();" in center.split("void forgetLast()")[1][:80])
+check("a sound screen that crashes (SoundRule, tests/sound_rule_test.py) makes the row open the TV's general settings: no crash loop, and only while the mark stands (#81)",
+      'putLong("sound_t"' in center and 'e.putBoolean("sound_bad", true).putString("sound_bad_by", soundStamp());' in center
+      and 'if (SoundRule.stands(prefs().getBoolean("sound_bad", false), prefs().getString("sound_bad_by", null), soundStamp())) return new Intent(Settings.ACTION_SETTINGS);' in center
+      and "SoundRule.stamp(BuildConfig.VERSION_CODE, Build.FINGERPRINT)" in center and "soundReturned();" in center.split("void forgetLast()")[1][:80])
 # ---- «انعكاس الشاشة»: the TV's own mirroring app, only when one is installed
 mirror_block = text[text.index("static final String[] MIRROR_APPS = {"):text.index("};", text.index("static final String[] MIRROR_APPS = {"))]
 mirror_apps = re.findall(r'"([A-Za-z0-9_.]+)"', mirror_block)

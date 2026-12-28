@@ -16,7 +16,8 @@ final class DeviceDefaults {
                 android.os.Build.DEVICE, android.os.Build.VERSION.SDK_INT);
             if (Boolean.TRUE.equals(d.get("sound_opens_general_settings"))) {
                 SharedPreferences sp = c.getSharedPreferences("control", Context.MODE_PRIVATE);   // ControlCenter's own file
-                if (!sp.contains("sound_bad")) sp.edit().putBoolean("sound_bad", true).apply();
+                String now = ControlCenter.soundStamp();
+                if (!SoundRule.stands(sp.getBoolean("sound_bad", false), sp.getString("sound_bad_by", null), now)) sp.edit().putBoolean("sound_bad", true).putString("sound_bad_by", now).apply();
             }
         } catch (RuntimeException ignored) {
             // a default is a help, never a reason for the home not to start

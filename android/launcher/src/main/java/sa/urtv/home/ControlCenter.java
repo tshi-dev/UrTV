@@ -20,6 +20,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
 import android.net.wifi.WifiManager;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
@@ -159,29 +160,21 @@ final class ControlCenter {
 
     /**
      * TCL Smart TV G07 (Android 11): the TV's settings crash opening the sound screen (its SoundActivity class is missing in that build) and the home
-     * comes straight back. A return within SOUND_FAIL_MS of «مخرج الصوت» opening it is read as that: from then on the row opens the TV's general
-     * settings, which every TV has, and never the sound screen again (no crash loop). The mark is kept on this TV.
+     * comes straight back. A return as quick as that (SoundRule says which, on which TV) makes the row open the TV's general settings, which every TV has, instead of
+     * the sound screen (no crash loop), until the app or the TV is updated.
      */
-    static final long SOUND_FAIL_MS = 3500;
-    /** 4.3.3: where the crash leaves its «keeps stopping» window up for a moment the return is later: two returns in a row within this are the crash too */
-    static final long SOUND_SLOW_FAIL_MS = 10_000;
-
     private void soundReturned() {
         long t = prefs().getLong("sound_t", 0);
         if (t == 0) return;
-        long away = System.currentTimeMillis() - t;
-        int quick = prefs().getInt("sound_quick", 0);
-        SharedPreferences.Editor e = prefs().edit().remove("sound_t");
-        if (soundBroken(away, quick)) e.putBoolean("sound_bad", true);
-        e.putInt("sound_quick", away >= 0 && away < SOUND_SLOW_FAIL_MS ? quick + 1 : 0);
+        long now = System.currentTimeMillis(), away = now - t, since = now - prefs().getLong("sound_quick_t", 0);
+        boolean crashes = SoundRule.crashes(Build.MANUFACTURER, Build.VERSION.SDK_INT);
+        int quick = SoundRule.quick(crashes, away, prefs().getInt("sound_quick", 0), since);
+        SharedPreferences.Editor e = prefs().edit().remove("sound_t").putInt("sound_quick", quick).putLong("sound_quick_t", now);
+        if (SoundRule.broken(crashes, away, quick)) e.putBoolean("sound_bad", true).putString("sound_bad_by", soundStamp());
         e.apply();
     }
 
-    /** the sound screen crashed: back within SOUND_FAIL_MS, or within SOUND_SLOW_FAIL_MS for the second time in a row (quickBefore: such returns just before) */
-    static boolean soundBroken(long away, int quickBefore) {
-        if (away < 0) return false;   // the clock moved back
-        return away < SOUND_FAIL_MS || (away < SOUND_SLOW_FAIL_MS && quickBefore >= 1);
-    }
+    static String soundStamp() { return SoundRule.stamp(BuildConfig.VERSION_CODE, Build.FINGERPRINT); }
 
     /** one thing the page can show */
     private static final class Item {
@@ -1539,7 +1532,7 @@ final class ControlCenter {
     /** the sound settings if this TV has them (the public action), else the TV's settings: never an intent that does not resolve */
     private Intent soundIntent() {
         Intent sound = new Intent(Settings.ACTION_SOUND_SETTINGS);
-        if (prefs().getBoolean("sound_bad", false)) return new Intent(Settings.ACTION_SETTINGS);   // this TV's sound screen crashed: never again
+        if (SoundRule.stands(prefs().getBoolean("sound_bad", false), prefs().getString("sound_bad_by", null), soundStamp())) return new Intent(Settings.ACTION_SETTINGS);   // this TV's sound screen crashed (SoundRule)
         try {
             return act.getPackageManager().resolveActivity(sound, 0) != null ? sound : new Intent(Settings.ACTION_SETTINGS);
         } catch (RuntimeException e) {
