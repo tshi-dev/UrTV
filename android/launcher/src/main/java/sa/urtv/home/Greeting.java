@@ -104,11 +104,17 @@ final class Greeting {
 
     /** the same for a page that has no greeting (CleanActivity's preview): the last answer that is kept, nothing asked */
     static String[] now(Context c, ConfigSnapshot snap) {
+        double[] a = air(c, snap);
+        return a == null ? null : new String[] {GreetingText.digits(Math.round(a[0]) + "°", Digits.latin()), GreetingText.brief((int) a[1], a[2]), S.tv(Config.of(snap).city)};
+    }
+
+    /** its numbers: {the temperature, the sky's code, the dust that is seen}; null as above */
+    static double[] air(Context c, ConfigSnapshot snap) {
         Config s = Config.of(snap);
         SharedPreferences sp = c.getSharedPreferences("greeting", Context.MODE_PRIVATE);
         boolean here = s.lat.equals(sp.getString("lat", "")) && s.lon.equals(sp.getString("lon", ""));
         if (!s.on || snap.partOff("weather") || !here || !sp.contains("code") || System.currentTimeMillis() - sp.getLong("at", 0) >= STALE_MS) return null;
-        return new String[] {GreetingText.digits(Math.round(sp.getFloat("temp", 0)) + "°", Digits.latin()), GreetingText.brief(sp.getInt("code", -1), GreetingText.seenDust(sp.getFloat("dust", 0), sp.getFloat("vis", -1))), S.tv(s.city)};
+        return new double[] {sp.getFloat("temp", 0), sp.getInt("code", -1), GreetingText.seenDust(sp.getFloat("dust", 0), sp.getFloat("vis", -1))};
     }
 
     private void fetch(final Config s) {

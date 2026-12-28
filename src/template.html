@@ -2440,7 +2440,7 @@ function adhanLiveText(){
   return (n ? 'أذان ' + n : 'الأذان') + SEP + (ADHAN_LIVE.any ? 'أي زر يوقف الأذان' : 'اختيار: إيقاف الأذان');
 }
 function adhanLiveTick(){
-  if(CONFIG.widget || !(CONFIG.adhanBar || CONFIG.duaAdhan || CONFIG.iftar || CONFIG.suhoor || HANDS) || !(window.UrtvNative && window.UrtvNative.adhan)) return;
+  if(CONFIG.widget || !(CONFIG.adhanBar || CONFIG.duaAdhan || CONFIG.iftar || CONFIG.suhoor || HANDS || MORNING && MORNING.asks()) || !(window.UrtvNative && window.UrtvNative.adhan)) return;
   // asked every 3 s whenever the app answers (a call to the app's provider, about a millisecond)
   let s = null;
   try{ const raw = window.UrtvNative.adhan(); s = raw ? JSON.parse(raw) : null; }catch(e){}
@@ -2452,6 +2452,7 @@ function adhanLiveTick(){
   if(was && !ADHAN_LIVE && !was.name) DUA_END = {k: was.prayer, at: Date.now()};   // the TV's adhan is over: its dua now
   tickAdhanBar();
   if(HANDS) handsMark(riyadhParts());   // the bead is not for a prayer that does not show
+  if(MORNING) MORNING.heard();
   if(CONFIG.duaAdhan) duaDraw();
 }
 function adhanBarText(){
@@ -2548,6 +2549,7 @@ function remAct(k){   // k: 0 «تم», 1 snooze
 function reminderKey(k){
   if(DUA_NOW){ duaKey(k); return true; }
   if(!REM_NOW && IFTAR && IFTAR.up()) return IFTAR.key(k);
+  if(!REM_NOW && MORNING && MORNING.up()) return MORNING.key(k);
   if(!REM_NOW){ remNative('reminderShown', false); return false; }   // no card: the app's mark was a leftover, and the key is its own
   if(k === 'ok') remAct(REM_FOCUS);
   else if(k === 'move') remFocus(1 - REM_FOCUS);
@@ -2572,6 +2574,14 @@ function iftarTick(){
   if(Math.abs(Date.now() - IFTAR_ASKED) < 300000 || hijriToday().m !== 9) return;
   IFTAR_ASKED = Date.now();
   loadPart('iftar', () => { if(IFTAR) IFTAR.tick(); });
+}
+
+// ---- 4.5 «صباح المدرسة» (#school=1): the minutes before they leave on a school day. src/school.js (dist/school.js), read only while the family has it on; eidTick calls it each minute
+let MORNING = null, MORNING_HOUR = -1;
+function morningTick(p){
+  if(!_Q.get('school') || CONFIG.widget || !(window.UrtvNative && window.UrtvNative.school)) return;
+  if(MORNING) MORNING.tick(p);
+  else if(p.h > 3 && p.h !== MORNING_HOUR){ MORNING_HOUR = p.h; loadPart('school', () => MORNING && eidTick()); }   // not there: once more the next hour
 }
 
 // ---- 4.4 «دعاء الوسيلة» (#duaadhan=1, an idea from 7APTX4869 #68): when the adhan is over, its dua on the reminder's card for a few minutes. The words are
@@ -2770,8 +2780,11 @@ const hijriToday = (add = 0) => { const p = riyadhParts(); return houseHijri(day
 // what is drawn, and when, is dist/eid.js (src/eid.js), read only in the days an Eid can be in
 let EID = null, EID_READY = false, EID_HOUR = -1;
 function eidTick(){
-  if(!EID_READY || !PAGE_FULL || _Q.get('eid') !== '1') return;   // off until the person turns it on
-  const p = riyadhParts(), n = dayNo(p.y, p.mo, p.d), h = houseHijri(n);
+  if(!EID_READY || !PAGE_FULL) return;
+  const p = riyadhParts();
+  morningTick(p);   // «صباح المدرسة» has its own yes
+  if(_Q.get('eid') !== '1') return;   // off until the person turns it on
+  const n = dayNo(p.y, p.mo, p.d), h = houseHijri(n);
   if(EID) EID.tick(p, n);
   else if((h.m === 9 && h.d > 28 || h.m === 10 && h.d < 4 || h.m === 12 && h.d > 8 && h.d < 14) && EID_HOUR !== p.h){ EID_HOUR = p.h; loadPart('eid', () => EID && eidTick()); }   // not there: once more the next hour
 }
@@ -5809,7 +5822,7 @@ const loadWeather = keepAsking(async function(){
                          + (hours ? '&hourly=temperature_2m,weather_code' : ''), 12000);
     if(!r.ok) throw 0;
     const j = await r.json();
-    WX.at = Date.now(); WX.vis = typeof j.current.visibility === 'number' ? j.current.visibility : null;
+    WX.at = Date.now(); WX.temp = j.current.temperature_2m; WX.code = j.current.weather_code; WX.where = CONFIG.latitude + ',' + CONFIG.longitude; WX.vis = typeof j.current.visibility === 'number' ? j.current.visibility : null;
     // off, the values are not asked: none kept, so turning it on offline shows nothing old as if it were now
     WX.hum = CONFIG.wxMore && typeof j.current.relative_humidity_2m === 'number' ? j.current.relative_humidity_2m : null;
     WX.wind = CONFIG.wxMore && typeof j.current.wind_speed_10m === 'number' ? j.current.wind_speed_10m : null;
@@ -7725,7 +7738,7 @@ function loadSportsJs(){
     if(SPORTS){ renderPanel(false, ...SPORT_KINDS); if(MATCHES_LOADED) SPORTS.load(); }
   });
 }
-function loadPart(part, then){   // a part of this page's code in a file of its own beside it: sports.js, 4.5 eid.js and iftar.js
+function loadPart(part, then){   // a part of this page's code in a file of its own beside it: sports.js, 4.5 eid.js, iftar.js and school.js
   const sports = part === 'sports', mark = part.toUpperCase() + '_BUILD:' + document.querySelector('meta[name="urtv-build"]').content + ':', f = part + (document.documentElement.lang === 'en' ? '-en.js' : '.js');
   const urls = [f, 'file:///android_asset/' + f, 'file:///android_asset/web/' + f, 'https://raw.githubusercontent.com/tshi-dev/UrTV/master/dist/' + f];
   const run = text => { const sc = document.createElement('script'); sc.textContent = text; document.head.appendChild(sc); return SPORTS; };

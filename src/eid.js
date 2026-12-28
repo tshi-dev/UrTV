@@ -121,7 +121,7 @@ function eidDate(n, h){
 // greeting comes the moment they have gone (iftarHide)
 function eidDraw(p, n){
   const min = p.h * 60 + p.mi, set = sdMins('Maghrib'), rise = sdMins('Sunrise');
-  const e = !(IFTAR && IFTAR.up()) && CONFIG.occasion && !_Q.get('clean') && !clockOff() && min % EID_ROUND < EID_SHOW ? eidAt(n, min, set == null ? -1 : set) : null;
+  const e = !(IFTAR && IFTAR.up()) && !(MORNING && MORNING.up()) && CONFIG.occasion && !_Q.get('clean') && !clockOff() && min % EID_ROUND < EID_SHOW ? eidAt(n, min, set == null ? -1 : set) : null;
   let el = document.querySelector('body > .eid');
   if(!e){
     if(!EID_UP) return;

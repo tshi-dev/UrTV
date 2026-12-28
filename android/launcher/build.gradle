@@ -73,6 +73,7 @@ android {
 def copyWallpapers = tasks.register('copyWallpapers', Copy) {
     from('../../assets/backgrounds') { include '*.jpg'; into 'wallpapers' }
     from('../../assets/night') { include '*.jpg'; into 'night' }   // 4.4 «صور ليلية» (NightPics)
+    from('../../assets/school') { include '*.jpg'; into 'school' }   // 4.5 «صباح المدرسة»
     into "$buildDir/generated/wallpapers"
 }
 preBuild.dependsOn copyWallpapers

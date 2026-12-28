@@ -50,6 +50,7 @@ import java.util.List;
  *   guests_mask (READ_CONFIG)  extras mask 0|1 -> «وضع الضيوف» as the home has it now (GuestsMask)
  *   eid_mask (READ_CONFIG)  extras eid = the page's words -> «تهنئة العيد» as the home has it now (EidMask)
  *   turn_people (READ_CONFIG) -> names («دور مين؟», TurnPeople)
+ *   school_mask (READ_CONFIG)  extras on 0|1 -> «صباح المدرسة» as the home has it now (SchoolMask)
  *   games_copy (READ_CONFIG) -> copy: the games' settings; phone_games_restore  extras copy -> written (GamesCopy, 4.4 «نسخة احتياطية»)
  *   phone_backup_restore  extras copy (SettingsCopyRule's text) -> written: how many values were written, -1 for none (4.4 «نسخة احتياطية»)
  * Nothing else can be set this way.
@@ -149,6 +150,13 @@ public class ConfigProvider extends ContentProvider {
             if (c == null || c.checkCallingPermission("sa.urtv.screensaver.READ_CONFIG") != android.content.pm.PackageManager.PERMISSION_GRANTED)
                 throw new SecurityException("the home only");
             return TurnPeople.names(c);
+        }
+        if ("school_mask".equals(method)) {   // 4.5 «صباح المدرسة»: its switch in the home: our copy of it now (SchoolMask)
+            Context c = getContext();
+            if (c == null || c.checkCallingPermission("sa.urtv.screensaver.READ_CONFIG") != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                throw new SecurityException("the home only");
+            SchoolMask.told(c, extras != null && extras.getInt("on") == 1);
+            return new Bundle();
         }
         if ("counts_on".equals(method)) {   // 4.4 «إحصائية الاستخدام»: where the QR code of Zadhm's page in the home leads (docs/COUNTS.md)
             Context c = getContext();

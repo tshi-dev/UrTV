@@ -140,7 +140,7 @@ final class PhoneActions implements Actions {
             @Override public String call() {
                 Activity a = Foreground.current();
                 if (a != null && !(a instanceof PrivateScreen)) {
-                    if (a instanceof TextTarget && ((TextTarget) a).acceptText(text)) return "task";
+                    if (a instanceof TextTarget && ((TextTarget) a).acceptText(text)) return ((TextTarget) a).took();
                     View f = a.getCurrentFocus();
                     if (f instanceof EditText) {
                         EditText e = (EditText) f;

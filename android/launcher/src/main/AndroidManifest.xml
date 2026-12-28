@@ -489,6 +489,16 @@
             android:screenOrientation="landscape"
             android:theme="@android:style/Theme.Material.NoActionBar" />
 
+        <!-- 4.5 «صباح المدرسة»: its switch, the times and the days' words; exported only for the screensaver's settings, behind the same signature permission -->
+        <activity
+            android:name=".SchoolActivity"
+            android:exported="true"
+            android:permission="sa.urtv.home.OPEN_CLEAN"
+            android:excludeFromRecents="true"
+            android:label="صباح المدرسة"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
         <!-- 4.5 «العيدية»: the hidden cards of an Eid's day, for the children; opened by the greeting only. Off (EidGifts.OFFERED): it waits for the owner -->
         <activity
             android:name=".EidGiftsActivity"

@@ -1645,7 +1645,7 @@ tvOS	tvOS
 الأذان والمؤذن وأذان كل صلاة، والتنبيهات والأدعية، وطريقة حساب المواقيت.	The adhan, the muezzin and each prayer’s adhan, the alerts and duas, and how prayer times are worked out.
 إضافة صورك وحذفها، وألبوم صوري، وخلفية الشاشة الرئيسية وصور شاشة التوقف.	Adding and deleting your photos, the My photos album, the home background and the screensaver’s photos.
 متى تبدأ، وتصميمها، وما بجانب الساعة، وفتحها بزر الرجوع.	When it starts, its design, what is beside the clock, and opening it with Back.
-ختمة البيت، ورمضان في البيت، والعيد، ووضع الضيوف، ووقت الأطفال والرقابة الأبوية، والجوالات.	Family Khatma, Ramadan at home, the Eid, guests mode, the children’s time and parental controls, and the phones.
+ختمة البيت، ورمضان في البيت، والعيد، ووضع الضيوف، وصباح المدرسة، ووقت الأطفال والرقابة الأبوية، والجوالات.	Family Khatma, Ramadan at home, the Eid, guests mode, the school morning, the children’s time and parental controls, and the phones.
 لغة التلفزيون والأرقام والتقويم، والمدينة ومنها الطقس ومواقيت الصلاة.	The TV’s language, digits and calendar, and the city, which sets the weather and prayer times.
 الأذان والمؤذن والتنبيهات والأدعية	The adhan, muezzin, alerts and duas
 أضف صورك أو احذفها، والخلفيات	Add or delete your photos, and backgrounds
@@ -2606,3 +2606,7 @@ tvOS	tvOS
 ما يفتح شي	Nothing opens
 ما يفتح شي. إذا كان تلفزيونك يبدأ من شاشتنا، اختر وش يفتح	Nothing opens. If your TV starts on our home, choose what opens
 يفتح %s، إذا بدأ التلفزيون من شاشتنا	Opens %s, if the TV starts on our home
+# صباح المدرسة
+صباح المدرسة	School morning
+كم باقي وتطلعون للمدرسة، كبير على شاشتك	Minutes until school, large on your screen
+مفعّل، كم باقي وتطلعون للمدرسة	On, the minutes until school
