@@ -287,7 +287,8 @@ public class DominoActivity extends GameActivity {
         if (man > 0) scene.manIn(f, who[i], tb.game.count(i) == 0 ? GamePeople.WON : GamePeople.CALM, rtl ? w - 24 - man / 2 : 24 + man / 2, SEAT_H + 6, man);
         String p = num(score.points[i]); float pw = Math.max(points * .8f, measure(p, points) + 12), from = man > 0 ? man + 44 : 36, room = w - from - pw - 40;
         TextView n = text(names[i], fitLine(names[i], big, room), words, true); oneLine(n, room); put(f, n, room, 104, from, 22);
-        String sub = seatLine(i, on); TextView l = text(sub, fitLine(sub, 34, room), words, false); oneLine(l, room); put(f, l, room, 56, from, 112);
+        String sub = seatLine(i, on); if (measure(sub, 28) > room) sub = countWord(tb.game.count(i));   // four cards in English: the saffron card says whose turn it is
+        TextView l = text(sub, fitLine(sub, 34, room), words, false); oneLine(l, room); put(f, l, room, 56, from, 112);
         TextView v = centered(p, points, words, true); v.setSingleLine(true); put(f, v, pw, SEAT_H - 20, w - pw - 24, 10);
         f.setContentDescription(names[i] + ": " + sub + S.sep() + S.t("%s نقطة", p));
         return f;
