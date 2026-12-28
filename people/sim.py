@@ -18,7 +18,7 @@ class Cloth:
         s.X=X.astype(float); s.F=F; s.flat=flat; s.kind=kind; s.col=[]; s.log=[]
     def collider(s,V,F,thick=.028,fric=12.,keys=None):
         s.col.append(dict(V=V,F=F,thick=thick,fric=fric,keys=keys))
-    def stage(s,name,frames,hands=(),quality=10,gravity=1.,selfc=True,damp=1.,moves=None):
+    def stage(s,name,frames,hands=(),quality=10,gravity=1.,selfc=True,damp=1.,moves=None,bend=None):
         """hands: list of (point numbers, function t(0..1) -> places). keys of colliders move during this stage only if named in moves"""
         t0=time.time(); sc=bpy.context.scene; L=bpy.data.collections.new("sim_"+name); sc.collection.children.link(L); sc.render.fps=24; sc.use_gravity=True; sc.gravity=(0,0,-9.81*gravity); sc.frame_start=1; sc.frame_end=frames
         for c in s.col:
@@ -45,10 +45,10 @@ class Cloth:
                 for c in cur:
                     for p in c.keyframe_points: p.interpolation="LINEAR"
         md=o.modifiers.new("Cloth","CLOTH"); q=md.settings; q.quality=quality; q.bending_model="ANGULAR"
-        P=dict(cotton=(.20,18,18,8,.06),crepe=(.12,12,12,4,.012))[s.kind]; q.mass,q.tension_stiffness,q.compression_stiffness,q.shear_stiffness,q.bending_stiffness=P; q.tension_damping=q.compression_damping=6; q.shear_damping=4; q.bending_damping=.5; q.air_damping=damp
+        P=dict(cotton=(.20,20,20,8,bend or .15),crepe=(.12,14,14,4,bend or .03))[s.kind]; q.mass,q.tension_stiffness,q.compression_stiffness,q.shear_stiffness,q.bending_stiffness=P; q.tension_damping=q.compression_damping=6; q.shear_damping=4; q.bending_damping=.5; q.air_damping=damp
         q.rest_shape_key=o.data.shape_keys.key_blocks["flat"]
         if hands: q.vertex_group_mass="pin"; q.pin_stiffness=1.
-        c=md.collision_settings; c.use_collision=True; c.collision_quality=4; c.distance_min=.0015; c.use_self_collision=selfc; c.self_distance_min=.0028; c.self_friction=6; c.self_impulse_clamp=0; md.point_cache.frame_start=1; md.point_cache.frame_end=frames
+        c=md.collision_settings; c.use_collision=True; c.collision_quality=4; c.distance_min=.0015; c.use_self_collision=selfc; c.self_distance_min=.0028; c.self_friction=6; c.self_impulse_clamp=.4; c.impulse_clamp=.6; md.point_cache.frame_start=1; md.point_cache.frame_end=frames
         dg=bpy.context.evaluated_depsgraph_get()
         for f in range(1,frames+1):
             sc.frame_set(f)
