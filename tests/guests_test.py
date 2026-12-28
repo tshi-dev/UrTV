@@ -163,5 +163,7 @@ check("the photo behind it is ours to show, and says whose it is", (ROOT / "andr
 print("guests: " + ("OK" if not failed else f"{failed} FAILED"))
 _h = ROOT / "android/launcher/src/main/java/sa/urtv/home"
 _g, _m = (_h / "Guests.java").read_text(encoding="utf-8"), (_h / "MainActivity.java").read_text(encoding="utf-8")
+_k = (ROOT / "android/app/src/main/java/sa/urtv/screensaver/GuestsMask.java").read_text(encoding="utf-8")
+check("R-1240 …and it is said with the start too, it can only hide; an answer older than the switch changes nothing", 'if (Guests.on(this)) i.putExtra("guests", true);' in _m and 'GuestsMask.keep(getApplicationContext(), 1);' in (ROOT / "android/app/src/main/java/sa/urtv/screensaver/MainActivity.java").read_text(encoding="utf-8") and "if (before == said) put(app, now);" in _k and "{ said++; put(app, now); }" in _k)
 check("R-1240 the screensaver starts only after its app knows of the switch, two seconds at most", "Guests.whenTold(() -> { if (getPackageManager().resolveActivity(i, 0)" in _m and "if (said < asked) return;" in _g and "}, 2000);" in _g)
 sys.exit(1 if failed else 0)

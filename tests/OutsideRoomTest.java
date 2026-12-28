@@ -27,7 +27,7 @@ public final class OutsideRoomTest {
             final long[] at = {1000}; QuizRoom r = new QuizRoom("77", () -> at[0], new Random(1));
             r.homes(new PhoneRoom.Homes() { public String[] of(String id) { return new String[] {"نورة", "noura"}; } public String add(String name, String look) { return ""; } });
             QuizServer s = new QuizServer(r, new QuizServer.Assets() { public byte[] page() { return new byte[0]; } public byte[] font(String n) { return null; } }, true);
-            String home = r.join("77", "x", 1, null, null, "p1").player.token; s.api(false, "/api/join", OutsideRoom.guest("c=77&k=2&n=Ali&o=0") + "&o=1", () -> { });
+            String home = r.join("77", "x", 1, null, null, "p1").player.token; s.api(false, "/api/join", "o=1&" + OutsideRoom.guest("c=77&k=2&n=Ali&o=0&%6F=0"), () -> { });
             QuizRoom.Player far = null; for (QuizRoom.Player p : r.players()) if (p.outside) far = p;
             check("the one who came through urtv.tv is known as such, nobody else", far != null && far.name.equals("Ali") && !r.byToken(home).outside, r.players().size());
             r.start(java.util.Arrays.asList(new QuizRoom.Q("?", new String[] {"a", "b", "c", "d"}, 2))); at[0] += 500; r.answer(home, 0, 2); at[0] += 500; r.answer(far.token, 0, 2); r.reveal();

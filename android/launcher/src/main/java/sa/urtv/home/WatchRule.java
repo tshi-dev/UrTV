@@ -247,7 +247,7 @@ final class WatchRule {
         return moved;
     }
 
-    private static TimeZone zone(State s, Now n) { return s.zone == -1 ? n.zone : !s.zoneId.isEmpty() ? TimeZone.getTimeZone(s.zoneId) : new java.util.SimpleTimeZone((int) s.zone, "TV"); }
+    private static TimeZone zone(State s, Now n) { return s.zone == -1 ? n.zone : !s.zoneId.isEmpty() ? ZoneFix.zone(s.zoneId) : new java.util.SimpleTimeZone((int) s.zone, "TV"); }
 
     static Do look(State s, Now n) {
         settle(s, n);

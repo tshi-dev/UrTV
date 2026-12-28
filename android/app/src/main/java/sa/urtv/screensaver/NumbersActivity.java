@@ -67,8 +67,11 @@ public class NumbersActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         if (GuestsMask.on(this)) { finish(); return; }   // the family's names (GuestsRule)
+        InternalReceivers.register(this, maskChanged, new android.content.IntentFilter(Prefs.CHANGED));
         AdGate.ask(this, a -> { if (offer && !a.free) { finish(); return; } if (locked == !a.free) return; locked = !a.free; if (tabs != null) show(tab); else if (locked && !offer) pages(ME); });
     }
+    private final android.content.BroadcastReceiver maskChanged = new android.content.BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) { if (GuestsMask.on(c)) finish(); } };
+    @Override protected void onPause() { super.onPause(); try { unregisterReceiver(maskChanged); } catch (IllegalArgumentException never) { /* it closed before it was registered */ } }
     @Override protected void onDestroy() { drawn = -1; painter.shutdownNow(); super.onDestroy(); }
     @Override public boolean onKeyDown(int k, KeyEvent e) {
         if (k == KeyEvent.KEYCODE_BACK && back != null) { Runnable r = back; back = null; r.run(); return true; }

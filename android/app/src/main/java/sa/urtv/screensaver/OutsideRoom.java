@@ -25,10 +25,10 @@ final class OutsideRoom {
         String ar = QuizRoom.half(game, false), name = QuizRoom.half(game, true);
         return "{\"ok\":true,\"c\":" + QuizRoom.esc(code) + ",\"k\":\"" + (quiz ? "quiz" : "game") + "\",\"sm\":" + (simple ? 1 : 0) + ",\"tv\":\"" + (en ? "en" : "ar") + "\",\"g\":" + QuizRoom.esc(ar) + ",\"e\":" + QuizRoom.esc(name) + "}";
     }
-    /** a join without its word about who of the home it is */
+    /** a join without its word about who of the home it is, and without the mark that is ours to set (the last of two would count) */
     static String guest(String form) {
         StringBuilder b = new StringBuilder();
-        for (String kv : (form == null ? "" : form).split("&")) if (!QuizServer.form(kv).containsKey("h")) b.append(b.length() > 0 ? "&" : "").append(kv);
+        for (String kv : (form == null ? "" : form).split("&")) { java.util.Map<String, String> one = QuizServer.form(kv); if (!one.containsKey("h") && !one.containsKey("o")) b.append(b.length() > 0 ? "&" : "").append(kv); }
         return b.toString();
     }
 

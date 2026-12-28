@@ -21,10 +21,11 @@ final class GuestsMask {
         final boolean kept = kept(app);
         if (!busy) {
             busy = true;
+            final int before = said;
             Thread t = new Thread(() -> {
                 try {
                     int now = ask(app);
-                    if (now >= 0) keep(app, now);
+                    if (now >= 0) answer(app, now, before);
                 } catch (RuntimeException ignored) { /* the last answer stays */ }
                 finally { busy = false; }
             }, "guests-mask");
@@ -36,7 +37,11 @@ final class GuestsMask {
     private static boolean kept(Context app) { return app.getSharedPreferences("hub_seen", Context.MODE_PRIVATE).getInt(KEPT, 0) == 1; }
 
     /** the home's word (its answer, or its own call when the switch is pressed: ConfigProvider «guests_mask»), 1 or 0 */
-    static synchronized void keep(Context app, int now) {
+    static synchronized void keep(Context app, int now) { said++; put(app, now); }
+    private static volatile int said;
+    /** an answer that was asked for before the home's own call is older than it: it changes nothing */
+    private static synchronized void answer(Context app, int now, int before) { if (before == said) put(app, now); }
+    private static void put(Context app, int now) {
         if (now < 0 || now > 1 || (now == 1) == kept(app)) return;
         app.getSharedPreferences("hub_seen", Context.MODE_PRIVATE).edit().putInt(KEPT, now).apply();   // before the broadcast: the next on() is this one
         app.sendBroadcast(new android.content.Intent(Prefs.CHANGED).setPackage(app.getPackageName()));
