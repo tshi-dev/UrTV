@@ -21,8 +21,8 @@ def beardmask(P,N,m,q):
     cy=(m.st[1]+m.lb[1])/2+.01; ry=cy-m.lb[1]+.105; bare=np.hypot(ax/(mx*1.17),(y-cy)/ry); out=sig((bare-1)*.22/.022) # the free skin round the mouth is an oval, not a box
     soul=np.exp(-(ax/(.032+.22*np.clip(m.lb[1]-.02-y,0,.2)))**2)*sig((m.lb[1]-.022-y)/.010)*sig((y-m.lb[1]+.17)/.02)*.9*q.get("chin",1.)
     side=sig((top-y)/f)*out*sig((ax-mx*.98)/.03); chin=sig((cy-.05-y)/.03)*out*sig((mx*1.25-ax)/.05)*q.get("chin",1.)
-    if q.get("goatee"): g=sig((1-np.hypot(ax/(mx*1.80),(y-(m.st[1]-.17))/np.where(y>m.st[1]-.17,.36,.60)))*.3/.035); side=side*g; chin=chin*g
-    ut=m.sn[1]-.012-.11*np.clip(ax/(mx*1.25),0,1)**1.6; must=sig((ut-y)/.016)*sig((y-m.lt[1]+.05*np.clip(ax/mx,0,1.2)**2-.006)/.01)*sig((mx*1.24-ax)/.045)*(1-.25*np.exp(-(ax/.022)**2))*q.get("must",1.); drop=0*ax
+    if q.get("goatee"): g=sig((1-np.hypot(ax/(mx*(1.78-.95*np.clip(m.lb[1]-y,0,.45))),(y-(m.st[1]-.17))/np.where(y>m.st[1]-.17,.36,.60)))*.3/.035); side=side*g; chin=chin*g
+    ut=m.sn[1]-.012-.11*np.clip(ax/(mx*1.25),0,1)**1.6; must=sig((ut-y)/.016)*sig((y-m.lt[1]+.05*np.clip(ax/mx,0,1.2)**2-.006)/.01)*sig((mx*1.24-ax)/.045)*(1-.14*np.exp(-(ax/.020)**2))*q.get("must",1.); drop=0*ax
     B=1-(1-side)*(1-chin)*(1-np.clip(must,0,1))*(1-np.clip(soul,0,1))*(1-drop); B*=(1-lips(P,m,.01))*sm(.66,.98,P[:,2]+.42*np.clip(m.mc[1]-y,0,.5))*(1-sm(.93,.97,ax)*(y>m.sn[1]-.25)); under=sm(-.02+q.get("under",0),.20+q.get("under",0),m.gn[1]-y+.55*np.clip(m.gn[2]-.25-P[:,2],0,9)*.35); return B*(1-under)*sm(-.90,-.35,N[:,1])
 def field(V,Q,N,w,n,rng):
     a,b,c,d=[V[Q[:,i]] for i in range(4)]; A=np.linalg.norm(np.cross(c-a,d-b),axis=1)*w[Q].mean(1); I=rng.choice(len(Q),n,p=A/A.sum()); u,v=rng.random((2,n,1)); W=np.concatenate([(1-u)*(1-v),u*(1-v),u*v,(1-u)*v],1); return I,W

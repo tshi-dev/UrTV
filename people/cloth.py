@@ -75,7 +75,7 @@ def hang(f,ring,side=13.,n=104,front=1.66,thick=.115,pleats=17,depth=.24,steps=3
                 d=f(X); m=(d<TH)&(w>0)
                 if m.any(): dd,g=f(X[m],True); Y=X[m]+g*(TH[m]-dd)[:,None]; mv=Y-O[m]; tn=mv-(mv*g).sum(1)[:,None]*g; X[m]=Y-tn*fric
         if s%100==0: print("cloth",s,round(time.time()-t0,1),"s",X.min(0).round(1),X.max(0).round(1),flush=True)
-    X=settle(X,f,C,TH,w); X=edge(X,idx,A_,B_,f,TH); X=crease(X,UV,side,f)
+    X=settle(X,f,C,TH,w); X=edge(X,idx,A_,B_,f,TH); X=X+(crease(X,UV,side,f)-X)*step(.13,.42,-hr(X))[:,None]
     d,g=f(X,True); ap=np.abs(ph); z_=11*ap+.8*np.sin(5*ap+.7)+.5*np.sin(9*ap+2); X=X+g*(folds*(np.abs(np.sin(z_))**.8-.15)*step(.15,1.3,-hr(X))*step(.98,1.35,ap)*(.7+.3*np.sin(3*ap+ph)))[:,None]; a_,e_,L,_=C[0]; print("stretch %.3f"%np.abs(np.linalg.norm(X[e_]-X[a_],axis=1)/L-1).mean(),"deepest",f(X).min().round(3)); return X,UV,Fc
 def settle(X,f,C,thick,w):
     """last: smooth away the small shakes, keep off the body"""
