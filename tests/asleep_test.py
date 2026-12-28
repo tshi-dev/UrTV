@@ -69,6 +69,18 @@ veil = read(HOME / "AsleepVeil.java")
 check("R-887 the two apps have the same veil and the same moon", veil.replace("package sa.urtv.home;", "") == read(APP / "AsleepVeil.java").replace("package sa.urtv.screensaver;", "")
       and read(HOME / "MoonArt.java").replace("package sa.urtv.home;", "") == read(APP / "MoonArt.java").replace("package sa.urtv.screensaver;", ""))
 check("R-887 it takes no focus, no press and is silent to a screen reader", "setFocusable(false)" in veil and "setClickable(false)" in veil and "IMPORTANT_FOR_ACCESSIBILITY_NO" in veil)
+check("R-887 the soft morning: looked at again by the veil's own two lines", "v.setAlpha(share(left));" in veil and "MAIN.postDelayed(END, next(left));" in veil)
+if shutil.which("javac"):
+    lines = [l for l in veil.splitlines() if re.search(r"long FADE_MS|static float share\(|static long next\(", l)]
+    main = """public class Dawn { %s
+      public static void main(String[] a) { long left = 7200000; float was = share(left); int steps = 0; boolean ok = was == 1f && share(600001) == 1f;
+        while (left > 0) { long n = next(left); ok &= n > 50 && (left <= 600000 ? n <= 60051 : true); left -= n; if (left <= 0) break; float s = share(left); ok &= s <= was && s >= 0.2f; was = s; steps++; }
+        System.out.print(ok && left > -100 && steps == 10 && was < 0.3f ? "ok" : left + " " + steps + " " + was); } }""" % "\n".join(lines)
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "Dawn.java").write_text(main, encoding="utf-8")
+        r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(Path(tmp) / "Dawn.java")], capture_output=True, text=True)
+        out = r.stderr or subprocess.run(["java", "-cp", tmp, "Dawn"], capture_output=True, text=True).stdout
+    check("R-887 ten steps in the last ten minutes, only ever lighter, and the last look is at the end", out == "ok", out)
 check("R-887 a page that stopped is let go", "onActivityStopped(Activity a) { PAGES.remove(a);" in veil and "onActivityDestroyed(Activity a) { PAGES.remove(a); }" in veil)
 dream = read(APP / "ScreenDream.java")
 check("R-887 the screensaver has it from its first frame to its end", dream.count("AsleepVeil.window(") == 2 and "setContentView(v); AsleepVeil.changed();" in dream)
