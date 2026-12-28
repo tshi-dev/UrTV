@@ -40,6 +40,13 @@ key	83	0	0	other	off	TV_SETTINGS	pressed in another app
 key	83	1	0	home	off	EAT	released after our home came up: still eaten (the press acted)
 key	83	0	0	home	off	HOME_EAT	then on our home: the press waits	0
 key	83	1	0	home	off	OUR_SETTINGS	released after 700 ms: our settings	700
+screen	ours	sa.urtv.home.MainActivity	other	no		yes	#87: the home's own screen comes to the front
+screen	ours	sa.urtv.home.AllAppsActivity	ours	yes		no	#87: another page of ours over it: the buttons are ours to answer, as over any app
+screen	ours	android.app.Dialog	ours	yes		yes	#87: a dialog over the home's screen: still the home's
+screen	ours	android.app.Dialog	ours	no		no	#87: a dialog over another page of ours: as that page
+screen	ours		other	no		yes	#87: our home with no class told: the home's, as before
+screen	ours	sa.urtv.home.MainActivity	ours	no		yes	#87: back from the page to the home's screen
+screen	other	com.x.PlayerActivity	ours	yes		no	#87: another app: never the home's
 filter	other	off				on	another app, no stock home: the service asks for keys
 filter	home	off				off	our home in front: no key goes through the service
 filter	other	on				off	a stock home is enabled: no key goes through the service
