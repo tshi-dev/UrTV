@@ -405,7 +405,7 @@ public class QuizActivity extends GameActivity {
     // ---------------------------------------------------------------- the moving «طريقة اللعب»: these same screens over a round that is only for show
 
     private QuizRoom show; private long showAt, showFrom;
-    @Override protected int[][] howtoRemote() { return new int[][] {{2000, 2000}, {800, 800, 1300, 1700}, {2300, 2700}}; }
+    @Override protected int[][] howtoRemote() { return HowToScript.TURNS; }
     private static QuizRoom.Q showQ(String q, int right, String... o) {
         String[][] by = new String[2][4]; for (int i = 0; i < 4; i++) { String[] h = halves(o[i]); by[0][i] = h[0]; by[1][i] = h[1]; } return new QuizRoom.Q(halves(q), by, right);
     }
@@ -430,11 +430,7 @@ public class QuizActivity extends GameActivity {
     }
     private void showRemote(HowToScript s, HowToScene v) {
         List<QuizRoom.Q> qs = new ArrayList<>(); qs.add(capital()); qs.add(showQ(S.p("كم يوم في الأسبوع؟"), 0, num(7), num(5), num(6), num(8)));
-        QuizTeams g = new QuizTeams(new int[] {2, 2}, new int[] {2, 2}, 4, 2, null, 0, qs, 0, () -> 0); int b = s.beat;
-        room = null; screen = Screen.TASK; turns = new GameTurns(this, teamNames(2), cast(2, false), true, g, new GameTurns.Look() { }, () -> { });
-        if (s.step == 0) { if (b == 1) { g.answer(1); g.next(); } v.remote(HowToScene.NONE); }
-        else if (s.step == 1) { turns.sel = b == 0 ? 0 : 1; if (b >= 2) turns.marked = 1; if (b == 3) g.answer(1); v.remote(b == 0 ? HowToScene.NONE : b == 1 ? HowToScene.NEXT : HowToScene.OK); }
-        else { g.answer(1); if (b == 1) { g.next(); g.answer(1); g.next(); g.finish(); screen = Screen.RESULT; } v.remote(HowToScene.NONE); }
+        room = null; turns = GameTurns.show(this, s, v, qs, new GameTurns.Look() { }); screen = turns.empty() ? Screen.RESULT : Screen.TASK;
         draw();
     }
 

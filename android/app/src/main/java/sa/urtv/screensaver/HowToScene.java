@@ -13,14 +13,14 @@ import android.widget.FrameLayout;
 import android.widget.TextView;
 
 /**
- * The body of the moving «طريقة اللعب» (docs/GAMES-KIT.md): a TV in which the game draws its OWN screen, at half its size, from a round that is only for show (GameActivity.howtoPose), beside it what is
+ * The body of the moving «طريقة اللعب» (docs/GAMES-KIT.md): a TV in which the game draws its OWN screen, small, from a round that is only for show (GameActivity.howtoPose), beside it what is
  * in the hand, a phone (HowToShow) or the remote with the key that is pressed, each with its name over it, and under both the step's line in large words. HowToScript is the clock. Nothing is kept or
  * counted, no sound, no bitmap of its own. The TV, the phone, the remote and what they show never change their size or their place (R-1265): from beat to beat only what the step is about lights up.
  */
 final class HowToScene extends FrameLayout {
-    /** on the 1920 x 1080 design: the TV's screen, half of the design each way, the middle of what is in the hand, its height, the line */
-    static final float X = 112, Y = 282, W = 960, H = 540, SIDE_X = 1216, SIDE_W = 608, SIDE_H = 588, LINE_Y = 868;
-    private static final float EDGE = 16, NAME_Y = 196, SCALE = W / 1920;
+    /** on the 1920 x 1080 design: the TV's screen, what is in the hand (drawn `SIDE_W` x `SIDE_H` and shown at `HAND` of it), the line. Air between all of them (the name, its frame, the foot, the line, the keys at 978): nothing touches */
+    static final float X = 112, Y = 306, W = 832, H = 468, SIDE_X = 1088, SIDE_W = 608, SIDE_H = 588, HAND = (H + 32) / SIDE_H, LINE_Y = 846;
+    private static final float EDGE = 16, NAME_Y = 212, SCALE = W / 1920;
 
     private final GameActivity a; final HowToScript s;
     private final Screen screen; private final FrameLayout side; private final TextView line; private final TextView[] marks = new TextView[HowToScript.STEPS];
@@ -29,7 +29,7 @@ final class HowToScene extends FrameLayout {
     HowToScene(GameActivity c, HowToScript script) {
         super(c); a = c; s = script; setLayoutDirection(Dir.layout()); setClipChildren(false);
         addView(new Tv(), a.scene.box(W + 2 * EDGE, H + 2 * EDGE + 30, 1920 - X - W - EDGE, Y - EDGE)); screen = new Screen(); addView(screen, a.scene.box(W, H, 1920 - X - W, Y));
-        side = new FrameLayout(c); side.setLayoutDirection(Dir.layout()); side.setClipChildren(false); addView(side, a.at(SIDE_W, SIDE_H, SIDE_X, Y - EDGE));
+        side = new FrameLayout(c); side.setLayoutDirection(Dir.layout()); side.setClipChildren(false); addView(side, a.at(SIDE_W, SIDE_H, SIDE_X, Y - EDGE)); side.setPivotX(a.px(SIDE_W / 2)); side.setPivotY(0); side.setScaleX(HAND); side.setScaleY(HAND);
         side.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS); screen.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         name(S.t("على التلفزيون"), X, W); name(s.show != null ? S.t("على جوالك") : S.t("بالريموت"), SIDE_X, SIDE_W);
         for (int i = 0; i < marks.length; i++) { marks[i] = a.boxed(a.num(i + 1), 42, GameLook.WORD); addView(marks[i], a.at(72, 72, 96 + i * 86, LINE_Y + 12)); }
@@ -37,7 +37,7 @@ final class HowToScene extends FrameLayout {
         pose();
     }
     /** what this is, over it: always there */
-    private void name(String t, float x, float w) { TextView v = a.centered(t, a.fitLine(t, 50, w), GameLook.LAMP, true); v.setSingleLine(true); addView(v, a.at(w, 68, x, NAME_Y)); }
+    private void name(String t, float x, float w) { TextView v = a.centered(t, a.fitLine(t, 46, w), GameLook.LAMP, true); v.setSingleLine(true); addView(v, a.at(w, 60, x, NAME_Y)); }
 
     /** ten times a second while the panel is open */
     void tick() { long now = SystemClock.uptimeMillis(); if (s.tick(now)) pose(); else if (s.moves) a.howtoTick(s, s.ms(now)); }

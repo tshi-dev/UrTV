@@ -24,7 +24,7 @@ const browser = await chromium.launch({ ...(process.env.CHROMIUM ? { executableP
 const seen = pg => pg.evaluate(() => { const b = document.getElementById('how'); return !!b && getComputedStyle(b).display !== 'none'; });
 const opened = pg => pg.evaluate(() => !!document.getElementById('uh'));
 const cut = pg => pg.evaluate(() => { const w = innerWidth, bad = [...document.querySelectorAll('#uh .in *:not(g):not(path)')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.left < -1 || r.right > w + 1); }).map(e => e.className || e.tagName); return { bad, side: document.documentElement.scrollWidth > w, fits: document.getElementById('uh').scrollHeight <= innerHeight + 1 }; });
-const place = pg => pg.evaluate(() => JSON.stringify([...document.querySelectorAll('#uh .tv,#uh .ph,#uh .wd,#uh .nm2')].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })));
+const place = pg => pg.evaluate(() => JSON.stringify([...document.querySelectorAll('#uh .tv,#uh .ph,#uh .hwd,#uh .nm2')].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })));
 const servers = [];
 try {
   for (const game of ['quiz', 'letter-hive']) for (const l of ['ar', 'en']) {

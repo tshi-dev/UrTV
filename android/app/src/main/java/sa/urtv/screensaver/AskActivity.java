@@ -87,12 +87,13 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
     protected String variant() { return "0"; }
     protected final Set<String> recent() { return new HashSet<>(GamePrefs.recent(this, id())); }
     /** the answer of a question the phones wrote, under the question */
-    protected void written() { TextView f = card(answer(), 130, GameLook.GOLD, 1300, 176, 1); root.addView(f, at(1300, 176, 310, 438)); scene.pop(f); }
+    protected void written() { right(answer()); }
+    private void right(String t) { TextView f = card(t, 130, GameLook.GOLD, 1300, 176, 1); root.addView(f, at(1300, 176, 310, 438)); scene.pop(f); }
     /** what player `p` wrote, over their head once the answer is shown; null: nothing */
     protected String wrote(int p) { return null; }
     /** the line over the answer: `f` was first (-1: nobody) */
     protected String told(int f, boolean alone) { return f < 0 ? alone ? S.t("غلط، شوفوا الجواب الصح") : S.t("ما أحد عرفها") : alone ? S.t("صح، نقطة لك") : S.t("الأول: %s", names[f]); }
-    private boolean typed() { return now().optsBy[0].length == 0; }
+    private boolean typed() { return asked().optsBy[0].length == 0; }
 
     // ---------------------------------------------------------------- the frame
 
@@ -254,6 +255,43 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
         }
     }
 
+    // ---------------------------------------------------------------- the moving «طريقة اللعب»: these same screens over a round that is only for show
+
+    /** three people and one question (HowToShow.question): who has answered, what, and what it was worth */
+    private final class Shown implements AskRound {
+        final HowToShow.Ask a = HowToShow.question(id(), false, S::tv); final boolean typed = AskActivity.this instanceof MathActivity || AskActivity.this instanceof ClosestActivity; final int[] pick = {1, 1, 0}, won = {3, 2, typed && !rightOrWrong() ? 1 : 0}; int in;
+        QuizRoom.Q q() { return showQ(typed); }
+        String answer() { return DigitsText.convert(a.opts()[a.right], latin); }
+        String wrote(int p) { return typed ? DigitsText.convert(HowToShow.written(id())[p], latin) : null; }
+        @Override public int players() { return 3; } @Override public int total() { return counts()[0]; } @Override public int index() { return 0; } @Override public boolean over() { return false; }
+        @Override public boolean give(int p, int act, String text, long atMs) { return false; } @Override public boolean gave(int p) { return p < in; }
+        @Override public void reveal() { } @Override public void next() { } @Override public void finish() { } @Override public int score(int p) { return won[p]; } @Override public int gained(int p) { return won[p]; }
+    }
+    private Shown show; private long showFrom;
+    /** the question for show as this game's cards write one; `bare`: without its four answers. A game with a text of its own bank gives that */
+    protected QuizRoom.Q showQ(boolean bare) { return plain(HowToShow.question(id(), false, S::tv), bare); }
+    protected QuizRoom.Q showNext() { return plain(HowToShow.question(id(), true, S::tv), false); }
+    private QuizRoom.Q plain(HowToShow.Ask a, boolean bare) { String[] o = bare ? new String[0] : a.opts(); for (int i = 0; i < o.length; i++) o[i] = DigitsText.convert(o[i], latin); return new QuizRoom.Q(DigitsText.convert(a.text[0], latin), o, a.right); }
+    private QuizRoom.Q asked() { return show != null ? show.q() : now(); }
+    @Override protected int[][] howtoRemote() { return HowToScript.TURNS; }
+    @Override protected void howtoPose(HowToScript s, HowToScene v) {
+        AskRound r = game; GameTurns t = turns; Screen on = screen; int k = sel, b = before, pl = planned; String m = more; String[] n = names; int[][] w = who; GameScore sc = score; boolean te = team; boolean[] d = drawn; long at = phaseAt, ms = askMs, pa = pausedAt;
+        try {
+            sel = before = 0; more = null; drawn = null; team = false; pausedAt = 0;
+            if (s.way.equals(HowToScript.PHONES)) {
+                game = show = new Shown(); names = new String[] {S.t("سارة"), S.t("فهد"), S.t("نورة")}; who = cast(3, false); score = new GameScore(3); planned = counts()[0]; askMs = 30_000; turns = null; phaseAt = System.currentTimeMillis() - s.before(true); showFrom = s.before(true);
+                show.in = s.step == 0 ? 0 : s.step == 2 || s.beat == s.beats[1].length - 1 ? 3 : s.beat == s.beats[1].length - 2 && !show.typed ? 1 : 0; screen = s.step < 2 ? Screen.ASK : s.beat == 0 ? Screen.REVEAL : Screen.BOARD;
+                if (s.step == 2) for (int i = 0; i < 3; i++) score.add(i, show.won[i]);
+            } else { List<QuizRoom.Q> two = new ArrayList<>(); two.add(showQ(false)); two.add(showNext()); turns = GameTurns.show(this, s, v, two, this); screen = turns.empty() ? Screen.RESULT : Screen.TURNS; }
+            draw();
+        } finally { game = r; turns = t; screen = on; sel = k; before = b; planned = pl; more = m; names = n; who = w; score = sc; team = te; drawn = d; phaseAt = at; askMs = ms; pausedAt = pa; showing = show; show = null; }
+    }
+    private Shown showing;
+    @Override protected void howtoTick(HowToScript s, long ms) {
+        if (s.step == 2 || showing == null || !s.way.equals(HowToScript.PHONES)) return;
+        AskRound r = game; game = showing; try { live(Math.max(0, 30_000 - showFrom - ms)); } finally { game = r; }
+    }
+
     // ---------------------------------------------------------------- the screens
 
     @Override protected void draw() {
@@ -277,7 +315,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
     private int first() { int f = -1; for (int p = 0; p < game.players(); p++) if (won(p) && game.gained(p) > 0 && (f < 0 || game.gained(p) > game.gained(f))) f = p; return f; }
 
     private void drawAsk(boolean reveal) {
-        QuizRoom.Q q = now(); boolean typed = typed(), timed = askMs > 0; int f = reveal ? first() : -1; float h = lines() ? 172 : !typed ? 262 : reveal ? 224 : 344, y = 196 + h; String note = reveal ? note(q) : null;   // where the phones write the answer the page has room: the question takes it
+        QuizRoom.Q q = asked(); boolean typed = typed(), timed = askMs > 0; int f = reveal ? first() : -1; float h = lines() ? 172 : !typed ? 262 : reveal ? 224 : 344, y = 196 + h; String note = reveal ? note(q) : null;   // where the phones write the answer the page has room: the question takes it
         String head = !reveal ? drawn != null ? S.t("سؤال كسر التعادل") : S.t("السؤال %s من %s", num(before + game.index() + 1), num(planned)) : told(f < 0 ? f : side(f), alone());
         root.addView(text(head, fitLine(head, 58, 1400), GameLook.LAMP, true), at(1400, 92, 96, 92));
         root.addView(question(this, q, 1728, h), at(1728, h, 96, 196));
@@ -286,7 +324,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
             bar = new TimeBar(1728, 20, scene.box(1728, 20, 96, y + 18), GameLook.soft(GameLook.WORD, 0x66), askMs);
         }
         if (note != null) root.addView(white(note, fitLine(note, 44, 1728), false), at(1728, 56, 96, y + 2));
-        if (typed) { if (reveal) written(); else { String s = howToAnswer(); root.addView(white(s, fitLine(s, 84, 1700), true), at(1728, 130, 96, 584)); } }
+        if (typed) { if (reveal) { if (show != null) right(show.answer()); else written(); } else { String s = howToAnswer(); root.addView(white(s, fitLine(s, 84, 1700), true), at(1728, 130, 96, 584)); } }
         else options(q, reveal);
         if (!reveal || typed) strip(reveal);
         if (!reveal) live(timed ? Math.max(0, askMs - ((pausedAt != 0 ? pausedAt : System.currentTimeMillis()) - phaseAt)) : 0);
@@ -295,7 +333,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
     private void options(QuizRoom.Q q, boolean reveal) {
         boolean lines = lines(); float tw = lines ? 1728 : 864, th = lines ? reveal ? 130 : 108 : reveal ? 172 : 152;
         for (int i = 0; i < 4; i++) {
-            boolean right = reveal && i == q.correct; List<Integer> chose = new ArrayList<>(); if (reveal) for (int p = 0; p < game.players(); p++) if (choiceOf(p) == i) chose.add(p);
+            boolean right = reveal && i == q.correct; List<Integer> chose = new ArrayList<>(); if (reveal) for (int p = 0; p < game.players(); p++) if ((show != null ? show.pick[p] : choiceOf(p)) == i) chose.add(p);
             float w = lines && !reveal ? 76 : 84, x = lines ? 96 : 96 + (i % 2) * tw, y = lines ? (reveal ? 434 : 412) + i * (th - 3) : 506 + (i / 2) * th, step = chose.size() > 5 ? 340f / chose.size() : 74, room = chose.isEmpty() ? 0 : step * chose.size() + 20;
             root.addView(choice(letter(i), q.opt(i, en), right ? STAMP_RIGHT : reveal ? STAMP_WRONG : STAMP, tw, th, room, size()), at(tw, th, x, y));
             for (int k = 0; k < chose.size(); k++) {   // who chose it, at the end side of the answer
@@ -312,7 +350,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
             String name = won ? name(p) + " \u2066+" + num(score.last[side(p)]) + "\u2069" : name(p);
             TextView t = full ? plate(name, size, won, each - 8) : tag(clip(name, big ? 44 : 36, each - 40), big ? 44 : 36, playerColour(p), GameLook.WORD, 84);
             root.addView(t, full ? scene.box(each - 8, ph, x + 4, 962 - ph) : scene.box(each - 14, 84, x + 7, 862));
-            String wrote = reveal ? wrote(p) : null; if (wrote != null) root.addView(white(wrote, fitLine(wrote, 60, each - 16), true), scene.box(each - 8, 80, x + 4, full ? 962 - ph - w * .86f - 72 : 768));
+            String wrote = !reveal ? null : show != null ? show.wrote(p) : wrote(p); if (wrote != null) root.addView(white(wrote, fitLine(wrote, 60, each - 16), true), scene.box(each - 8, 80, x + 4, full ? 962 - ph - w * .86f - 72 : 768));
             if (reveal) { if (!won) { t.setAlpha(.6f); if (m != null) m.setAlpha(.6f); } } else strip.add(new View[] {m, t});
         }
     }
