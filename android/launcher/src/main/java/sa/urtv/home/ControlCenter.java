@@ -330,6 +330,10 @@ final class ControlCenter {
         // 4.5 «وضع الضيوف»: one press; a long OK: its page (the guests' Wi-Fi, its tile in the favourites)
         Item guests = tile("guests", S.t("وضع الضيوف"), host.guestsOn() ? S.t("شغّال") : S.t("رحّب بضيوفك"), R.drawable.ic_guests, () -> { dismiss(); host.guests(); });
         guests.hold = () -> { dismiss(); host.openGuests(); };
+        // 4.4 «البيت نايم»: its page; a child may turn it on, and off as well (nothing of the settings changes)
+        final boolean asleep = Asleep.on(act);
+        tile("asleep", S.tv(AsleepWords.NAME), asleep ? S.t("إلى الساعة %s", WatchWords.clock(Asleep.until(act))) : S.t("هدوء لين تصحّونه"), R.drawable.ic_asleep,
+                () -> { dismiss(); act.startActivity(new Intent(act, AsleepActivity.class)); }).on = asleep;
         String upd = host.updateLine();
         if (upd != null) tile("update", upd, "", R.drawable.ic_update, () -> { dismiss(); host.openUpdate(); });
         tile("tv", S.t("إعدادات الجهاز"), S.t("إعدادات التلفزيون"), R.drawable.ic_center,
@@ -361,6 +365,7 @@ final class ControlCenter {
         page.setClipChildren(false);
         if (android.os.Build.VERSION.SDK_INT >= 28) page.setAccessibilityPaneTitle(S.tv(ControlText.NAME));   // a screen reader says that the page opened
         root.addView(page, new FrameLayout.LayoutParams(-1, -1));
+        if (asleep) root.addView(new AsleepVeil(act), new FrameLayout.LayoutParams(-1, -1));   // its own window: as dark as the home under it
 
         // The popup's own decor view takes Back before any view of ours does (it starts tracking on the press and dismisses on the release), so a key listener on a cell
         // never sees it: dismiss() is overridden, and Back ends what is open here first (a menu, a move, the second page); every other close is a real one (closeNow)

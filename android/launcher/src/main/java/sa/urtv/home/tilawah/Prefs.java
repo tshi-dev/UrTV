@@ -137,8 +137,11 @@ final class Prefs {
         sp.edit().putBoolean("quiet_on", on).putInt("quiet_from", Math.floorMod(from, 1440)).putInt("quiet_to", Math.floorMod(to, 1440)).putInt("quiet_adhan", adhan).apply();
     }
 
+    /** nothing of ours sounds by itself now: the quiet hours hold, or «البيت نايم» is on (Asleep). The one gate every reminder asks; the adhan has its own question (quietHoursNow, AsleepNow.adhan) */
+    boolean quietNow(Context c) { return sa.urtv.home.AsleepNow.on(c) || quietHoursNow(c); }
+
     /** the quiet hours hold now, in the city's own time */
-    boolean quietNow(Context c) {
+    boolean quietHoursNow(Context c) {
         if (!quietOn()) return false;
         java.util.Calendar now = java.util.Calendar.getInstance(sa.urtv.home.ZoneFix.zone(Place.get(c).tz), java.util.Locale.US);
         return QuietHours.inside(now.get(java.util.Calendar.HOUR_OF_DAY) * 60 + now.get(java.util.Calendar.MINUTE), quietFrom(), quietTo());

@@ -19,7 +19,7 @@ import sa.urtv.screensaver.games.reciter.VerseGate;
 final class ReciterVoice {
     private static final int AGAIN_MS = 1500, RETRY_MS = 2000;
     private final Context app; private final AudioManager am; private final Handler h = new Handler(Looper.getMainLooper()); private final VerseGate gate = new VerseGate();
-    private final AudioFocusRequest focus; private MediaPlayer mp; private File file; private boolean held, adhan, broken, closed; private int asked;
+    private final AudioFocusRequest focus; private MediaPlayer mp; private File file; private boolean held, adhan, asleep, broken, closed; private int asked;
     private static final AudioAttributes HOW = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build();
 
     ReciterVoice(Context c) {
@@ -33,6 +33,8 @@ final class ReciterVoice {
     boolean needsOk() { return gate.needsOk(); }
     /** it waits because of an adhan (or a dua) */
     boolean adhan() { return adhan && gate.state() == VerseGate.State.WAIT; }
+    /** …or because the house is asleep («البيت نايم»): the verse comes when it is over */
+    boolean asleep() { return asleep && gate.state() == VerseGate.State.WAIT; }
     /** the file does not play on this TV: it failed twice in a row */
     boolean broken() { return broken; }
     /** OK while another app keeps the sound */
@@ -52,8 +54,9 @@ final class ReciterVoice {
     private final Runnable again = this::ask;
     private void answer(boolean live) {
         adhan = live;
+        asleep = Asleep.on(app);
         if (!gate.mayAsk()) return;
-        if (!live && (held || am == null || am.requestAudioFocus(focus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED)) { held = true; if (gate.granted()) start(); return; }
+        if (!live && !asleep && (held || am == null || am.requestAudioFocus(focus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED)) { held = true; if (gate.granted()) start(); return; }
         h.postDelayed(again, AGAIN_MS);
     }
     private void start() {

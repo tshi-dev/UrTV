@@ -18,7 +18,7 @@ final class ControlShape {
 
     /** the blocks that stand large and the round ones, in the order of the approved picture; what comes after the eighth round one is on the second page */
     static final String[] BIG = {"games", "matches", "saver", "settings"};
-    static final String[] SMALL = {"net", "sound", "bluetooth", "sleep", "speed", "city", "tv", "off", "adhan", "guests", "mirror", "restart", "apps"};
+    static final String[] SMALL = {"net", "sound", "bluetooth", "sleep", "speed", "city", "tv", "off", "adhan", "guests", "mirror", "restart", "apps", "asleep"};
     /** the large places, the round ones on the first page, and to a line */
     static final int LARGE = 4, PLACES = 8, ROUNDS = 8;
 

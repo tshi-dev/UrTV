@@ -70,6 +70,7 @@ final class GuestsRule {
         {"page:MessageActivity", HIDDEN, "messages and drawings from the phone"}, {"page:PhotoAddActivity", HIDDEN, "their own photos"}, {"page:WatchNextActivity", HIDDEN, "continue watching"},
         {"page:KhatmaActivity", HIDDEN, "the family's names and their parts; from the phone too (KhatmaPhone)"},
         {"page:RamadanActivity", STAYS, "settings"},
+        {"page:AsleepActivity", STAYS, "the quiet of the house, nothing of the family"},
         {"page:GuestsActivity", STAYS, "the mode's own page (the family PIN when one is set)"},
         {"page:AllAppsActivity", STAYS, "the apps"}, {"page:MatchesActivity", STAYS, "matches"}, {"page:ZadhmActivity", STAYS, "an app's page"},
         {"page:tilawah.MainActivity", STAYS, "Quran and adhan"}, {"page:tilawah.SurahActivity", STAYS, "Quran"}, {"page:tilawah.PlayerActivity", STAYS, "Quran"},
@@ -107,7 +108,7 @@ final class GuestsRule {
         {"control:net", STAYS, "settings"}, {"control:bluetooth", STAYS, "settings"}, {"control:sound", STAYS, "sound"}, {"control:adhan", STAYS, "adhan"}, {"control:speed", STAYS, "speed"},
         {"control:sleep", STAYS, "sleep"}, {"control:off", STAYS, "power"}, {"control:black", STAYS, "Quran"}, {"control:mirror", STAYS, "mirroring"}, {"control:saver", STAYS, "the screensaver"},
         {"control:city", STAYS, "settings"}, {"control:games", STAYS, "games"}, {"control:matches", STAYS, "matches"}, {"control:settings", STAYS, "settings"}, {"control:update", STAYS, "updates"}, {"control:tv", STAYS, "settings"},
-        {"control:restart", STAYS, "power"}, {"control:apps", STAYS, "settings"}, {"control:guests", STAYS, "the mode itself"},
+        {"control:restart", STAYS, "power"}, {"control:apps", STAYS, "settings"}, {"control:guests", STAYS, "the mode itself"}, {"control:asleep", STAYS, "a guest's house sleeps too"},
         // ---- the phone page, whose phone the owner allowed
         {"phone:@tasks", HIDDEN, "tasks on the TV"}, {"phone:@saver", STAYS, "the screensaver"}, {"phone:@inputs", STAYS, "the inputs"}, {"phone:@settings", STAYS, "settings"},
         {"phone:@listen", STAYS, "Quran and adhan"}, {"phone:@parental", STAYS, "the family lock"}, {"phone:@guests", STAYS, "the mode itself"},

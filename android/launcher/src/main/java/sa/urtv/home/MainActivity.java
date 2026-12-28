@@ -686,6 +686,7 @@ public class MainActivity extends Activity {
         if (eidUp()) return false;   // the home's last picture is of the home, not of a greeting over it
         if (iftarUp()) return false;   // 4.5: the next cold start does not open on yesterday's iftar
         if (watchUp()) return false;   // nor on the children's moon
+        if (Asleep.on(this)) return false;   // 4.4 «البيت نايم»: nor on a darker one
         boolean back = stage() != null && (scenesOn || !ownSettled()) ? ownSettled() : scenesOn && sceneHome != null ? sceneHome.settled() : wallFront.getDrawable() != null && wallFront.getAlpha() >= 1f;   // the fade is over
         return WallFirstFrame.snapshotSettled(homeLook != null && homeLook.busy() || snapGoing != null && snapGoing.getParent() != null, back, homeCard.settled(), sideCards == null || sideCards.settled(),
                 appsSettled() && simpleDrawn == simpleAsked && prayerDrawn == prayerAsked, ownSettings().equals(drawnWith));

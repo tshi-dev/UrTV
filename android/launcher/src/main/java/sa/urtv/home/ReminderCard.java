@@ -275,7 +275,7 @@ final class ReminderCard {
             later.setText(ReminderText.snooze(Digits.latin()));
             paint();
             card.setVisibility(View.VISIBLE);
-            if (row.sound && chimed.add(ReminderPlan.key(row))) chime();   // once for a card, not again when the home comes back
+            if (row.sound && chimed.add(ReminderPlan.key(row)) && !Asleep.on(c)) chime();   // once for a card, not again when the home comes back
         }
         sub.setText(ReminderText.when(row, now, zone, Digits.clock24(), Digits.latin()));
         place();
