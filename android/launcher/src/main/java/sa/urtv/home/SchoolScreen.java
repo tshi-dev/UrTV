@@ -45,7 +45,7 @@ final class SchoolScreen {
     }
 
     private static final String PHOTO = "school/dunes.jpg";
-    private static final int EDGE = 110, GAP = 22, TALL = 140, WHITE = 0xFFFFFDF6, SOFT = 0xB8FFFDF6, GLASS = 0xA8181A1F, GLASS_LINE = 0x1FFFFFFF, INK = 0xFF17150F, INK_SOFT = 0xFF5B5545;
+    private static final int EDGE = 110, GAP = 22, TALL = 140, FOOT = 10, WHITE = 0xFFFFFDF6, SOFT = 0xB8FFFDF6, GLASS = 0xA8181A1F, GLASS_LINE = 0x1FFFFFFF, INK = 0xFF17150F, INK_SOFT = 0xFF5B5545;
     /** the minutes' height, and the words' that take their place at the end */
     private static final float SIZE = 340, WORDS = 200;
 
@@ -234,13 +234,17 @@ final class SchoolScreen {
             line = text(words, 28, regular, SOFT);
             for (TextView t : new TextView[] {title, line}) {
                 t.setGravity(Gravity.CENTER);
-                t.setSingleLine(true);   // with the font's own room: without it the dots under the last ي of وينطفي are cut
+                t.setSingleLine(true);
+                t.setIncludeFontPadding(false);
+                t.setPadding(0, 0, 0, px(FOOT));   // the dots under a last ي reach out of the line's own height: they are not cut
                 t.setEllipsize(TextUtils.TruncateAt.END);
                 float now = t.getPaint().measureText(t.getText(), 0, t.length());
                 if (now > room) t.setTextSize(TypedValue.COMPLEX_UNIT_PX, t.getTextSize() * Math.max(0.55f, room / now * 0.985f));   // whole words, smaller, before a cut
             }
             addView(title, new LayoutParams(-1, -2));
-            if (!words.isEmpty()) addView(line, new LayoutParams(-1, -2));
+            LayoutParams under = new LayoutParams(-1, -2);
+            under.topMargin = -px(FOOT);
+            if (!words.isEmpty()) addView(line, under);
             setContentDescription(words.isEmpty() ? name : name + S.sep() + words);
             setFocusable(press);
             setClickable(press);
