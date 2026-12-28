@@ -20,8 +20,8 @@ import java.util.Map;
 import sa.urtv.screensaver.games.link.LinkGame;
 
 /**
- * What lies on the table of «اربط الكلمات» (docs/GAMES-LOOK.md): the wood, the agents' cards, the little key card in its stand. Our own drawing: the agents are the people of our games with
- * dark glasses, in one colour of their team. Every kind has a mark of its own too (`mark`), so nobody needs the colour. The simple look has the same cards without people. The bitmaps are kept
+ * What lies on the table of «اربط الكلمات» (docs/GAMES-LOOK.md): the wood, the agents' cards, the little key card in its stand. Our own drawing: the agents are the people of our games
+ * in one colour of their team, with their own eyes (no dark glasses). Every kind has a mark of its own too (`mark`), so nobody needs the colour. The simple look has the same cards without people. The bitmaps are kept
  * while the screen is open.
  */
 final class LinkTable {
@@ -29,8 +29,6 @@ final class LinkTable {
     private static final String[][] WHO = {{"jad", "lulwa", "mandoob", "jaddah", "sayyad", "fannan"}, {"majed", "noura", "sultan", "lama", "khalid", "haya", "turki", "raida", "doctor"}, {"saad", "reem", "fahd", "shouq", "captain", "muallima", "muhandis", "hakam", "aboudi"}, {"sultan"}};
     private final GameScene scene; private final float scale; private final Map<String, Bitmap> kept = new HashMap<>();
     LinkTable(GameScene scene, float scale) { this.scene = scene; this.scale = scale; }
-    /** dark glasses on the agents; without them they are told by their colour and mark alone */
-    boolean glasses = true;
     private int px(float v) { return Math.round(v * scale); }
 
     static int[] ink(int kind) { return GameLook.LINK_KIND[kind]; }
@@ -50,14 +48,14 @@ final class LinkTable {
         if (strip > 0) { p.setColor(GameLook.soft(k[1], 0xF0)); c.drawRect(0, h - strip, w, h, p); }
         kept.put(key, b); return b;
     }
-    /** a bust whose shoulders reach `foot`, `size` wide, in the one colour of its card, with dark glasses (a passer-by has none, and holds a cup of coffee) */
+    /** a bust whose shoulders reach `foot`, `size` wide, in the one colour of its card (a passer-by holds a cup of coffee) */
     private void person(Canvas c, int kind, String who, float mid, float foot, float size, int[] k, Paint p) {
         Bitmap b = scene.art().person(GamePeople.index(who), kind == LinkGame.NONE ? GamePeople.CALM : GamePeople.THINK, px(size)); if (b == null) return;
         float s = size / 200, x = mid - GameArt.BOX_W * s / 2, y = foot - 172 * s;
         c.save(); c.clipRect(0, 0, mid * 2, foot);
         p.setColor(0xFFFFFFFF); p.setColorFilter(toned(k, kind == LinkGame.END ? 1f : kind == LinkGame.NONE ? .55f : .78f)); c.drawBitmap(b, null, new RectF(x, y, x + GameArt.BOX_W * s, y + GameArt.BOX_H * s), p); p.setColorFilter(null);
         c.translate(x - GameArt.BOX_X * s, y); c.scale(s, s);
-        if (kind == LinkGame.NONE) cup(c, 150, 150, p); else if (glasses) glasses(c, kind, k, p);
+        if (kind == LinkGame.NONE) cup(c, 150, 150, p);
         c.restore();
     }
     /** the colours of a picture drawn together to the ramp from the card's deep colour to its light one; `f` 0 leaves it as it is */
@@ -65,12 +63,6 @@ final class LinkTable {
         float[] m = new float[20]; float[] lum = {.30f, .59f, .11f};
         for (int r = 0; r < 3; r++) { int sh = 16 - 8 * r; float lo = (k[1] >> sh & 255) * .55f, hi = k[2] >> sh & 255; for (int g = 0; g < 3; g++) m[r * 5 + g] = f * lum[g] * (hi - lo) / 255 + (g == r ? 1 - f : 0); m[r * 5 + 4] = f * lo; }
         m[18] = 1; return new ColorMatrixColorFilter(new ColorMatrix(m));
-    }
-    /** over the eyes of any of our people: their eyes stand at 84 and 116 of 200, 100 down */
-    private static void glasses(Canvas c, int kind, int[] k, Paint p) {
-        p.setStyle(Paint.Style.FILL); p.setColor(0xFF0B0A0D);
-        Path g = new Path(); g.moveTo(64, 90); g.lineTo(136, 90); g.lineTo(136, 97); g.cubicTo(134, 116, 124, 120, 116, 119); g.cubicTo(108, 118, 104, 110, 102, 101); g.lineTo(98, 101); g.cubicTo(96, 110, 92, 118, 84, 119); g.cubicTo(76, 120, 66, 116, 64, 97); g.close(); c.drawPath(g, p);
-        p.setColor(GameLook.soft(0xFFFFFFFF, kind == LinkGame.END ? 0xE0 : 0x8C)); p.setStrokeWidth(3.4f); p.setStrokeCap(Paint.Cap.ROUND); c.drawLine(74, 107, 82, 97, p); c.drawLine(110, 107, 118, 97, p);
     }
     private static void cup(Canvas c, float x, float y, Paint p) {
         p.setStyle(Paint.Style.FILL); p.setColor(0xFFFBF8F1); Path b = new Path(); b.moveTo(x - 17, y - 14); b.lineTo(x + 17, y - 14); b.cubicTo(x + 16, y + 8, x + 9, y + 18, x, y + 18); b.cubicTo(x - 9, y + 18, x - 16, y + 8, x - 17, y - 14); b.close(); c.drawPath(b, p);
