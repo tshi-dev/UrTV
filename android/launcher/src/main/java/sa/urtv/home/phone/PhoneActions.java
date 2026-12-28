@@ -336,7 +336,7 @@ final class PhoneActions implements Actions {
 
     @Override public Result audioPiece(long offset, long total, String name, byte[] data) {
         String r = sa.urtv.home.tilawah.AudioBridge.piece(app, offset, total, name, data);
-        return "more".equals(r) || "done".equals(r) ? Result.ok(r) : Result.fail("audio_" + r);
+        return "more".equals(r) || r.startsWith("done:") ? Result.ok(r) : Result.fail("audio_" + r);
     }
 
     @Override public Result audioOp(String op, Long id, String as) {

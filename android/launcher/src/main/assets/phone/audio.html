@@ -146,7 +146,7 @@ a{color:var(--acc)}
         .then(function (j) {
           if (!j || !j.ok) { end(); say(word(j && j.error)); return; }
           at = Math.min(size, at + step);
-          if (j.result === 'done') { end(); say(W.done); load(); return; }
+          if (/^done/.test(j.result)) { end(); say(W.done); load(); return; }
           next();
         });
     }

@@ -43,7 +43,7 @@ public final class AudioBridge {
             if (!why.isEmpty()) return why;
         }
         String r = AudioStore.uploadPiece(c, offset, data);
-        return r.startsWith("done:") ? "done" : r;
+        return r;   // "done:<its number>" at the end
     }
 
     /** op "use" (as: "own", "own_fajr", "none"), "delete"; null when done, else a code */

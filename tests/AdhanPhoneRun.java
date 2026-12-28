@@ -23,6 +23,8 @@ public final class AdhanPhoneRun {
         out("a piece fits its envelope", AdhanPhoneRule.PIECE % 3 == 0 && AdhanPhoneRule.PIECE / 3 * 4 + 300 < 4096);
         out("a question goes away by itself", AdhanPhoneRule.fresh(1000, 2000) && !AdhanPhoneRule.fresh(1000, 1000 + AdhanPhoneRule.ASK_MS) && !AdhanPhoneRule.fresh(0, 5) && !AdhanPhoneRule.fresh(2000, 1000));
 
+        out("R-1320: one press back takes only what the phone changed", "0,0,0,0,0".equals(AdhanPhoneRule.back("5,0,0,0,0", "5,0,0,0,0", "0,0,0,0,0")) && ",tv,,,".equals(AdhanPhoneRule.back("30,tv,,,", "30,40,,,", ",,,,")));
+        out("and what was set on the TV since stays; nothing left to take back is nothing", AdhanPhoneRule.back("7,0,0,0,0", "5,0,0,0,0", "0,0,0,0,0") == null && AdhanPhoneRule.back("5,0,0,0,0", "", "") == null);
         int[] usual = IqamaMinutes.usual();
         out("the iqama's usual minutes", IqamaMinutes.text(usual).equals("25,20,20,10,20"));
         out("only five whole minutes, 1 to 60", Arrays.equals(IqamaMinutes.parse("30,15,15,5,60"), new int[] {30, 15, 15, 5, 60}) && IqamaMinutes.parse("0,15,15,5,20") == null && IqamaMinutes.parse("61,1,1,1,1") == null

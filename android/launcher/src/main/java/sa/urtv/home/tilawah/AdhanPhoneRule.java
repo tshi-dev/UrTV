@@ -49,6 +49,18 @@ final class AdhanPhoneRule {
     /** five parts of a change, each checked by its own rule; null when anything in it is wrong (then nothing is changed) */
     static String[] five(String csv) { String[] p = csv == null ? new String[0] : csv.split(",", -1); return p.length == 5 ? p : null; }
 
+    /**
+     * One press back: of the five in {@code now}, each that is still what the phone made it ({@code set}) becomes what it was ({@code before}); one that somebody changed since stays as they
+     * left it. null: nothing of it goes back
+     */
+    static String back(String now, String set, String before) {
+        String[] n = five(now), s = five(set), b = five(before);
+        if (n == null || s == null || b == null) return null;
+        boolean any = false;
+        for (int i = 0; i < 5; i++) if (n[i].equals(s[i]) && !n[i].equals(b[i])) { n[i] = b[i]; any = true; }
+        return any ? n[0] + "," + n[1] + "," + n[2] + "," + n[3] + "," + n[4] : null;
+    }
+
     static boolean minutes(String csv) {
         String[] p = five(csv);
         if (p == null) return false;
