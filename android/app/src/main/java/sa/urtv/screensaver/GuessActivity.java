@@ -25,6 +25,9 @@ public class GuessActivity extends PartyActivity {
     private List<GuessGame.Topic> bank; private GuessGame game; private String[] typed = new String[0]; private long bidMs, answerMs; private int seen;
 
     @Override protected String id() { return "guess"; }
+    /** its «طريقة اللعب»: here and not in the registry while the game is held back (docs/GAMES-NEW.md) */
+    private static final String[] HOW = {"guess", S.n("من يقدر يسمّي أكثر أشياء من الموضوع؟"), "", S.n("نقاط بعدد الأسماء لمن كمّلها. وإذا نقصت، نقطة لكل واحد من الباقين."), S.n("بعد آخر جولة (6 أو 8 أو 10) يفوز الأعلى نقاط."), S.n("من 2 إلى 10 لاعبين، كل واحد بجواله."), S.n("يطلع موضوع، وكل واحد يكتب في جواله كم شي يقدر يسمّي منه."), S.n("صاحب أعلى رقم يكتب الأسماء في جواله. وإذا تساوى اثنين، يختار التلفزيون واحد."), S.n("كل اسم ينحسب مرة وحدة، ولازم يكون من قائمة الموضوع.")};
+    @Override protected GameHowTo.Content howtoContent() { return GameHowTo.of(HOW); }
     @Override protected boolean inPlay() { return screen != Screen.SETUP && screen != Screen.LOBBY && screen != Screen.END; }
 
     @Override protected void onCreate(Bundle b) {
