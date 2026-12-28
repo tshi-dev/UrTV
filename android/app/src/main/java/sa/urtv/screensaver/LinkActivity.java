@@ -89,8 +89,8 @@ public class LinkActivity extends PartyActivity {
         if (takeSeats(least(), LinkGame.MAX_PLAYERS, S.t("اللعبة تاخذ لين عشرة لاعبين")) != null) withPhones();
     }
     private void withPhones() { seats(); begin(); }
-    /** the phones lie on the same table */
-    private void wood() { phones.room.ground(GameLook.LINK_WOOD[0], GameLook.LINK_WOOD[3]); }
+    /** the phones lie on the same table: one brown to the very edges of the screen */
+    private void wood() { phones.room.ground(GameLook.LINK_WOOD[1], GameLook.LINK_WOOD[1]); }
     /** who sits where with one remote */
     private void sides() { names = together() ? new String[] {S.t("كلكم سوا")} : teamNames(2); who = cast(names.length, false); }
     /** the phones take the teams in turn, and each new board has the next captain (LinkCaptains) */
@@ -290,7 +290,7 @@ public class LinkActivity extends PartyActivity {
     private void finished() {
         if (blackAt != 0) { black(); return; }
         board(true); int w = game.winner; boolean won = w > 0;
-        say(together() ? won ? S.t("طلعت كل كلماتكم!") : S.t("هالمرة ما ضبطت") : won ? S.t("الفوز لـ %s", names[w - 1]) : S.t("خلصت اللعبة"), 58, GameLook.LAMP, 46, 80);
+        say(together() ? won ? S.t("طلعت كل كلماتكم!") : S.t("هالمرة ما ضبطت") : won ? TeamTurnView.to(S.n("الفوز لـ %s"), names[w - 1]) : S.t("خلصت اللعبة"), 58, GameLook.LAMP, 46, 80);
         say(game.lostByEnd ? S.t("الكلمة الممنوعة: %s!", word(last)) : game.lostByTime ? S.t("خلص الوقت") : S.t("هذا المفتاح كله"), 42, GameLook.WHITE, 126, 64);
         hints(S.t("اختيار"), S.t("النتيجة النهائية"));
     }
@@ -305,7 +305,7 @@ public class LinkActivity extends PartyActivity {
         gameGround(); int w = game.winner;
         if (together()) { stage(w > 0 ? S.t("طلعت كل كلماتكم!") : S.t("خلصت اللعبة"), w > 0 ? null : wordsLeft(game.remaining(1)), null, names, new String[] {cluesWord(game.clues)}, new int[] {who[0][0]}, new int[] {1}, new int[] {0}, w > 0, sel); hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد")); return; }
         int a = w != 0 ? w - 1 : game.remaining(1) <= game.remaining(2) ? 0 : 1; boolean tie = w == 0 && game.remaining(1) == game.remaining(2); int[] rank = new int[2]; rank[a] = 1; rank[1 - a] = tie ? 1 : 2;
-        stage(S.t("خلصت اللعبة"), w == 0 ? S.t("ما فاز أحد هالمرة") : S.t("الفوز لـ %s", names[a]), wins[0] + wins[1] > 1 ? S.t("%s %s، %s %s", names[0], num(wins[0]), names[1], num(wins[1])) : null, names, new String[] {wordsLeft(game.remaining(1)), wordsLeft(game.remaining(2))}, new int[] {who[0][0], who[1][0]}, rank, new int[] {a, 1 - a}, w != 0, sel);
+        stage(S.t("خلصت اللعبة"), w == 0 ? S.t("ما فاز أحد هالمرة") : TeamTurnView.to(S.n("الفوز لـ %s"), names[a]), wins[0] + wins[1] > 1 ? S.t("%s %s، %s %s", names[0], num(wins[0]), names[1], num(wins[1])) : null, names, new String[] {wordsLeft(game.remaining(1)), wordsLeft(game.remaining(2))}, new int[] {who[0][0], who[1][0]}, rank, new int[] {a, 1 - a}, w != 0, sel);
         hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"));
     }
     private String cluesWord(int n) { return n == 0 ? S.t("بدون تلميحات") : n == 1 ? S.t("تلميح واحد") : n == 2 ? S.t("تلميحين") : n <= 10 ? S.t("%s تلميحات", num(n)) : S.t("%s تلميح", num(n)); }
@@ -337,11 +337,11 @@ public class LinkActivity extends PartyActivity {
         ObjectAnimator a = ObjectAnimator.ofPropertyValuesHolder(v, PropertyValuesHolder.ofFloat(View.TRANSLATION_X, px(from * 420), 0), PropertyValuesHolder.ofFloat(View.TRANSLATION_Y, px(from == 0 ? -260 : -70), 0), PropertyValuesHolder.ofFloat(View.ROTATION, from == 0 ? 8 : from * 16, 0), PropertyValuesHolder.ofFloat(View.SCALE_X, 1.35f, to), PropertyValuesHolder.ofFloat(View.SCALE_Y, 1.35f, to));
         a.setDuration(480); a.setInterpolator(new DecelerateInterpolator(1.6f)); scene.once(a, () -> { v.setTranslationX(0); v.setTranslationY(0); v.setRotation(0); v.setScaleX(to); v.setScaleY(to); });
     }
-    /** a word nobody opened: cream paper, the word large, and once more small and turned for who sits across the table; in focus it is white and lifted. `on`: the phones that point at it. */
+    /** a word nobody opened: cream paper, the word large, and (from 1080 up, where it can be read) once more small and turned for who sits across the table; in focus it is white and lifted. `on`: the phones that point at it. */
     private FrameLayout wordCard(String s, boolean here, List<Integer> on) {
-        FrameLayout f = new FrameLayout(this); f.setLayoutDirection(Dir.layout()); f.setBackground(table.paper(here ? GameLook.WHITE : GameLook.LINK_CARD, GameLook.LINK_EDGE, here)); f.setContentDescription(s); boolean marks = !on.isEmpty();
-        TextView v = centered(s, fitLine(s, 58, CARD_W - 34), GameLook.WORD, true); v.setSingleLine(true); FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-1, px(96), Gravity.BOTTOM); p.bottomMargin = px(12); f.addView(v, p);
-        if (!marks) { TextView t = centered(s, fitLine(s, 24, CARD_W - 60), GameLook.LINK_SMALL, true); t.setSingleLine(true); t.setRotation(180); p = new FrameLayout.LayoutParams(-1, px(36), Gravity.TOP); p.topMargin = px(10); f.addView(t, p); return f; }
+        FrameLayout f = new FrameLayout(this); f.setLayoutDirection(Dir.layout()); f.setBackground(table.paper(here ? GameLook.WHITE : GameLook.LINK_CARD, GameLook.LINK_EDGE, here)); f.setContentDescription(s); boolean marks = !on.isEmpty(), twice = scale > .99f;
+        TextView v = centered(s, fitLine(s, 58, CARD_W - 34), GameLook.WORD, true); v.setSingleLine(true); FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-1, px(96), Gravity.BOTTOM); p.bottomMargin = px(twice ? 12 : 22); f.addView(v, p);
+        if (!marks) { if (!twice) return f; TextView t = centered(s, fitLine(s, 24, CARD_W - 60), GameLook.LINK_SMALL, true); t.setSingleLine(true); t.setRotation(180); t.setAlpha(.6f); p = new FrameLayout.LayoutParams(-1, px(36), Gravity.TOP); p.topMargin = px(10); f.addView(t, p); return f; }
         for (int i = 0; i < Math.min(4, on.size()); i++) {
             int seat = on.get(i); FrameLayout c = new FrameLayout(this); c.setBackground(round(phoneColour(seat), 14));
             if (scene.on()) face(c, phones.room.look(seat), GamePeople.CALM, phoneColour(seat), 3, 46); else c.addView(boxed(phones.room.name(seat).substring(0, 1), 32, GameLook.WORD), new FrameLayout.LayoutParams(-1, -1));

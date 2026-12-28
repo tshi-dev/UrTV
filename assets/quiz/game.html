@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" id="tc" content="#101A3A">
 <title>Game</title>
 <style>
 @font-face{font-family:Th;font-weight:400;font-display:swap;src:url(/f/Thmanyah-Regular.woff2) format("woff2")}
@@ -221,7 +222,8 @@ function half(n) { return sv('svg', { viewBox: '0 0 100 100', role: 'img', 'aria
 var ground = 'night';
 function look(g) {   // 'game': the ground the TV has in this game (state.gd, its two colours)
   ground = g; H.className = simple ? 'sm' : ''; document.body.className = 'nx b-' + g; var c = g === 'game' && /^#[0-9a-f]{6},#[0-9a-f]{6}$/.test(st && st.gd) ? st.gd.split(',') : null;
-  document.body.style.background = c ? simple ? c[0] : 'linear-gradient(' + c[0] + ',' + c[1] + ') fixed' : '';
+  document.body.style.background = c ? simple ? c[0] : 'linear-gradient(' + c[0] + ',' + c[1] + ') fixed ' + c[1] : '';
+  H.style.background = c ? c[0] : ''; document.getElementById('tc').content = c ? c[0] : '#101A3A';   // one colour to the very edges of the phone
 }
 var ways = [];   // the last round trips, ms
 function api(path, body) {

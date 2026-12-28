@@ -29,6 +29,8 @@ final class LinkTable {
     private static final String[][] WHO = {{"jad", "lulwa", "mandoob", "jaddah", "sayyad", "fannan"}, {"majed", "noura", "sultan", "lama", "khalid", "haya", "turki", "raida", "doctor"}, {"saad", "reem", "fahd", "shouq", "captain", "muallima", "muhandis", "hakam", "aboudi"}, {"sultan"}};
     private final GameScene scene; private final float scale; private final Map<String, Bitmap> kept = new HashMap<>();
     LinkTable(GameScene scene, float scale) { this.scene = scene; this.scale = scale; }
+    /** dark glasses on the agents; without them they are told by their colour and mark alone */
+    boolean glasses = true;
     private int px(float v) { return Math.round(v * scale); }
 
     static int[] ink(int kind) { return GameLook.LINK_KIND[kind]; }
@@ -55,7 +57,7 @@ final class LinkTable {
         c.save(); c.clipRect(0, 0, mid * 2, foot);
         p.setColor(0xFFFFFFFF); p.setColorFilter(toned(k, kind == LinkGame.END ? 1f : kind == LinkGame.NONE ? .55f : .78f)); c.drawBitmap(b, null, new RectF(x, y, x + GameArt.BOX_W * s, y + GameArt.BOX_H * s), p); p.setColorFilter(null);
         c.translate(x - GameArt.BOX_X * s, y); c.scale(s, s);
-        if (kind == LinkGame.NONE) cup(c, 150, 150, p); else glasses(c, kind, k, p);
+        if (kind == LinkGame.NONE) cup(c, 150, 150, p); else if (glasses) glasses(c, kind, k, p);
         c.restore();
     }
     /** the colours of a picture drawn together to the ramp from the card's deep colour to its light one; `f` 0 leaves it as it is */

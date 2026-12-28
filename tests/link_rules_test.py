@@ -42,4 +42,11 @@ check("one remote: the key hides by itself after a minute, behind a pause, and w
 check("the captains change with every board, and the team that starts too", "caps.round(nth, names.length); deal(first);" in lk and "first = game.other(game.starter)" in lk and "nth++;" in lk)
 check("colours are never alone: every kind has a mark on the TV's cards and on the phone", all(s in tb for s in ("kind == LinkGame.TEAM1", "kind == LinkGame.TEAM2", "kind == LinkGame.END")) and "mk(k)" in page and "mk(String(x.lk))" in page)
 check("nothing of anybody else's game: no name of it in the code, the words' notes or the page", not re.search(r"code\s*names?\b|كود\s*نيم", "\n".join(p.read_text(encoding="utf-8") for p in [*G.glob("*.java"), *APP.glob("Link*.java"), ROOT / "assets/quiz/game.html"]), re.I))
+turn = (APP / "TeamTurnView.java").read_text(encoding="utf-8")
+steps = re.findall(r'\.replace\("([^"]+)", "([^"]+)"\)', turn[turn.index("static String to("):].split("\n")[0])
+def to(name):
+    s = "الفوز لـ " + name
+    for x, y in steps: s = s.replace(x, y)
+    return s
+check("the winner is written as people say it (R-1297)", [to(n) for n in ("الصقور", "النجوم", "الليث", "فريق النخيل", "خالد")] == ["الفوز للصقور", "الفوز للنجوم", "الفوز لليث", "الفوز لفريق النخيل", "الفوز لـ خالد"] and lk.count('TeamTurnView.to(S.n("الفوز لـ %s")') == 2, steps)
 print("OK" if not failed else f"{failed} failed"); sys.exit(1 if failed else 0)
