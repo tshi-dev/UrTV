@@ -170,7 +170,7 @@ public abstract class GameActivity extends Activity {
         boolean on = gameOn();
         boolean over = counted && !on && !again;
         if (on != counted) { counted = on; if (on && !again) Counts.played(this, countId(), countPhones()); if (on && !again) { homeDone = homeCut = false; homeLine = null; homeBy.clear(); } }
-        if (on) { again = false; if (!taught) { taught = true; GamePrefs.setLearnt(this, id()); } }   // a round is on: how to play is not offered again
+        if (on) again = false; if (on && !taught) { taught = true; GamePrefs.setLearnt(this, id()); }   // a round is on: how to play is not offered again
         scene.stop(); look(); onColour = false; hintsAt = 96;
         if (howtoOpen) { showHowTo(); return; }
         ready = null;
@@ -1382,7 +1382,7 @@ public abstract class GameActivity extends Activity {
      */
     protected final FrameLayout speaks(String label, String name, int look, char mood, int colour, float x, float y, float w, float h) {
         FrameLayout f = new FrameLayout(this), face = new FrameLayout(this); f.setLayoutDirection(Dir.layout()); f.setBackground(raised(GameLook.GOLD, 34, 10)); f.setContentDescription((label + " " + name).trim());
-        float s = h - 34, in = s + 30, words = w - in - 24; face.setBackground(round(colour, 24)); face.setClipToOutline(true); scene.manIn(face, look, mood, s / 2, s, s * .9f);
+        float s = h - 34, in = s + 30, words = w - in - 24; face.setBackground(round(colour, 24)); face.setClipToOutline(true); scene.manIn(face, look, calm ? GamePeople.CALM : mood, s / 2, s, s * .9f);
         FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px(s), px(s), Gravity.START | Gravity.TOP); p.setMarginStart(px(12)); p.topMargin = px(12); f.addView(face, p);
         if (label.isEmpty()) {   // one line that has the name in it
             TextView t = centered(name, fitLine(name, h * .56f, words), GameLook.WORD, true); t.setSingleLine(true); p = new FrameLayout.LayoutParams(px(words), px(h - 14), Gravity.START | Gravity.TOP); p.setMarginStart(px(in)); f.addView(t, p);

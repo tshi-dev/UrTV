@@ -35,8 +35,8 @@ heal = src(HOME / "A11yHeal.java")
 check("QA-6: «stuck» and «bound» need a real answer (unknown is neither)",
       "Boolean.FALSE.equals(Extras.enabledKnown())" in heal and "Boolean.TRUE.equals(Extras.enabledKnown())" in heal and "Extras.enabled()" not in heal)
 phone = src(HOME / "PhoneApps.java")
-check("QA-6: the phone page's server threads ask now (enabledNow), the only callers that may wait",
-      "return Extras.enabledNow();" in phone and [f.name for f in HOME.rglob("*.java") if "Extras.enabledNow()" in src(f)] == ["PhoneApps.java"])
+check("QA-6: the phone page's server threads and the provider's own thread (SchoolNow) ask now (enabledNow), the only callers that may wait",
+      "return Extras.enabledNow();" in phone and sorted(f.name for f in HOME.rglob("*.java") if "Extras.enabledNow()" in src(f)) == ["PhoneApps.java", "SchoolNow.java"])
 sleep = src(HOME / "SleepTimer.java")
 off = body(sleep, "static String turnOff(Context c, final Runnable end) {")
 check("QA-6: «أطفئ الآن» and the timer's end ask the add-on on a thread; the screensaver comes up from the main thread without it",
