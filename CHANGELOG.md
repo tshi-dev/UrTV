@@ -349,6 +349,7 @@ Newest first. `next` is where changes land first; a release is what was tested t
 - **أرقام البيت:** اختاروا مين يلعب، وتشوفون من يجاوب أكثر وفي أي نوع. مطفأ لين تشغّلونه، والأرقام تبقى في تلفزيونكم. (Your home's numbers: who answers best and in what. Off until you turn it on; the numbers stay on your TV.)
 - **جوالات من برا البيت:** قريبكم البعيد يدخل اللعبة برابط من جواله. (Phones outside the house join a game by a link.)
 - **ادعم UrTV:** صفحة في الإعدادات لمن يحب يدعم، وكل شي في UrTV مجاني مثل ما هو. (Support UrTV: a page in Settings for whoever wishes; everything stays free.)
+- **الأذان على كيفكم:** وقت الإقامة لكل صلاة مثل مسجدكم، وتسجيل من عندكم لصلاة وحدة، وصفحة الأذان تقول من يأذن في كل صلاة. ومن جوالكم بعد ما توافقون مرة على التلفزيون: تقصّون أذان وترسلونه، وتضبطون الدقائق، وترجّعون كل شي بضغطة. وفي التلاوة قائمة لوقت لاحق. ولو تعطّل ملف الأذان يأذن المؤذن بداله. (The adhan your way: the iqama's minutes for each prayer, a recording of yours for one prayer, and a page that says who calls each one. From your phone, after one yes on the TV: trim an adhan and send it, set the minutes, and put it all back with one press. A list of recitations for later. When an adhan file is damaged the muezzin calls instead.)
 
 ## 4.3.8
 
