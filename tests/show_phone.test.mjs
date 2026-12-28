@@ -216,6 +216,7 @@ for (const [w, h, scheme, en] of [[320, 568, 'dark', false], [360, 640, 'light',
 // ---- «صوري»: the same day goes to the album with the photo (R-863), and the one wide way to this page
 for (const en of [false, true]) {
   const T = tv(), S = await boot(T, { page: '/u', en });
+  await shot(S, `phone-0-photos-${en ? 'en' : 'ar'}`);
   await S.p.setInputFiles('#pick', pics(4));
   await until(() => T.sent.length === 4, 20000);
   check(`R-863 ${en ? 'en' : 'ar'}: «صوري» sends the day each photo was taken, and none where the phone did not know it`, real || T.sent.map(x => x.day || '-').join() === '2024-02-29,2019-11-05,-,-' && !Buffer.concat(T.sent.map(x => x.b)).includes('SecretCam'), T.sent.map(x => x.day).join());
