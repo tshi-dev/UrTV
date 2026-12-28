@@ -7,6 +7,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.Layout;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -38,6 +39,7 @@ public class ReportActivity extends Activity {
         GlassStyle.Look look = GlassSource.behindBox(this, page.root);
         page.say("أرسل ملاحظة عن النسخة التجريبية".equals(getIntent().getStringExtra("row")) ? S.t("أرسل ملاحظة عن النسخة التجريبية") : S.tv(Report.TITLE), S.tv(Report.HOW));
         if (getResources().getConfiguration().fontScale > 1.15f) ((TextView) page.head.getChildAt(1)).setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);   // large letters: still larger than the usual ones, and the code keeps its size
+        ((TextView) page.head.getChildAt(1)).setBreakStrategy(Layout.BREAK_STRATEGY_BALANCED);   // lines of about one length: no word alone in the last one
         ScrollView scroll = page.scroll;
         scroll.setLayoutDirection(Dir.layout());
         LinearLayout col = page.list;
@@ -46,27 +48,45 @@ public class ReportActivity extends Activity {
         final List<String> errors = new ArrayList<>();
         String crashed = getIntent().getStringExtra("error");   // BetaNotes: the class name of the crash that restarted the home (Report.name cleans it again)
         if (crashed != null && !crashed.isEmpty()) errors.add(crashed);
-        // what it is about: one pick from a short list, so a report is never empty (a short row each; OK picks)
-        col.addView(text(S.tv(Report.ABOUT), 16, "Medium", look.accent), lp(dp(6)));
+        // two sides of one place, never both and never half of one: the short list of what it is about, and the report's own lines. Everything of the page is seen without scrolling
+        final float size = Math.min(1f, 1.15f / getResources().getConfiguration().fontScale);   // very large letters: larger than the usual ones, and the page still whole
+        final LinearLayout choices = Wide.column(this), said = Wide.column(this);
+        choices.addView(text(S.tv(Report.ABOUT), 16 * size, "Medium", look.accent), lp(dp(8)));
         final TextView[] rowsOf = new TextView[Report.TOPICS.length];
-        final TextView shown = text("", 15, "Regular", look.sub);
+        final TextView shown = text("", 15, "Regular", look.text);
         shown.setTextDirection(View.TEXT_DIRECTION_LTR);   // the report's own lines are English, as share.py writes them
         shown.setGravity(Gravity.START);
         final LinearLayout qrBox = new LinearLayout(this);
         final Runnable[] refresh = new Runnable[1];
+        LinearLayout pair = null;
         for (int i = 0; i < Report.TOPICS.length; i++) {
             final int at = i;
-            TextView r = text(S.tv(Report.TOPICS[i][1]), 17, "Medium", look.text);
+            if (i % 2 == 0) {
+                pair = new LinearLayout(this);
+                pair.setLayoutDirection(Dir.layout());
+                choices.addView(pair, lp(i < Report.TOPICS.length - 2 ? dp(8) : 0));
+            }
+            TextView r = text(S.tv(Report.TOPICS[i][1]), 17 * size, "Medium", look.text);
+            r.setId(View.generateViewId());
             r.setFocusable(true);
             r.setClickable(true);
-            r.setPadding(dp(16), dp(10), dp(16), dp(10));
-            GlassPaint.card(r, look, 12);
+            r.setGravity(Gravity.CENTER);
+            r.setMinHeight(dp(46));
+            r.setPadding(dp(12), dp(6), dp(12), dp(6));
+            r.setOnFocusChangeListener((v, has) -> paint((TextView) v, look));
             r.setOnClickListener(v -> { topic = Report.TOPICS[at][0]; refresh[0].run(); });
             rowsOf[i] = r;
-            col.addView(r, lp(dp(8)));
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -1, 1f);
+            if (i % 2 == 1) p.setMarginStart(dp(8));
+            pair.addView(r, p);
         }
         refresh[0] = () -> {
-            for (int i = 0; i < rowsOf.length; i++) rowsOf[i].setText((Report.TOPICS[i][0].equals(topic) ? "✓ " : "") + S.tv(Report.TOPICS[i][1]));
+            for (int i = 0; i < rowsOf.length; i++) {
+                boolean on = Report.TOPICS[i][0].equals(topic);
+                rowsOf[i].setSelected(on);
+                rowsOf[i].setContentDescription(S.tv(Report.TOPICS[i][1]) + (on ? S.sep() + S.t("مختار") : ""));
+                paint(rowsOf[i], look);
+            }
             if (loading) {
                 shown.setText(S.t("جاري التحميل…"));
                 return;
@@ -85,22 +105,56 @@ public class ReportActivity extends Activity {
                 int side = Report.side(code.size, roomForCode(page));   // R-982: as large as the page allows, its words under it whole
                 qrBox.addView(qr, new LinearLayout.LayoutParams(side, side));
             }
+            page.head.measure(View.MeasureSpec.makeMeasureSpec(dp(HEAD), View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+            col.setMinimumHeight(page.head.getMeasuredHeight());   // both sides end together
         };
-        refresh[0].run();
-        col.addView(text(S.tv(Report.WHAT), 16, "Medium", look.accent), lp(dp(6)));
-        col.addView(shown, lp(dp(16)));
-        col.addView(text(S.tv(Report.OURS), 16, "Regular", look.text), lp(dp(6)));
-        col.addView(text(S.tv(Report.OPEN), 16, "Regular", look.text), lp(dp(24)));
-        TextView back = text(S.tv(Report.BACK), 18, "Medium", look.text);
-        back.setFocusable(true);
-        back.setClickable(true);
-        back.setPadding(dp(22), dp(12), dp(22), dp(12));
-        GlassPaint.card(back, look, 14);   // the focus fill and the focus ink, as every button of the glass look
-        back.setOnClickListener(v -> finish());
-        col.addView(back, new LinearLayout.LayoutParams(-2, -2));
         LinearLayout.LayoutParams qp = new LinearLayout.LayoutParams(-2, -2);   // the code right under the title, whole with large letters too; what to do with it under it, the choices beside them (24 Dec 2026)
         qp.topMargin = dp(8);
         page.head.addView(qrBox, 1, qp);
+        refresh[0].run();
+        said.addView(text(S.tv(Report.WHAT), 16 * size, "Medium", look.accent), lp(dp(8)));
+        shown.setAutoSizeTextTypeUniformWithConfiguration(10, 15, 1, TypedValue.COMPLEX_UNIT_SP);   // a long report gets smaller letters: all of it is seen
+        said.addView(shown, new LinearLayout.LayoutParams(-1, 0, 1f));
+        said.setVisibility(View.INVISIBLE);
+        android.view.ViewGroup stage = new android.widget.FrameLayout(this) {   // as tall as the choices, whichever side shows: nothing on the page moves
+            @Override protected void onMeasure(int w, int h) {
+                choices.measure(w, h);
+                said.measure(View.MeasureSpec.makeMeasureSpec(choices.getMeasuredWidth(), View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(choices.getMeasuredHeight(), View.MeasureSpec.EXACTLY));
+                setMeasuredDimension(choices.getMeasuredWidth(), choices.getMeasuredHeight());
+            }
+        };
+        stage.addView(choices);
+        stage.addView(said);
+        col.addView(stage, lp(dp(16)));
+        for (String way : new String[] {Report.OURS, Report.OPEN}) {
+            TextView t = text(S.tv(way), size < 1f ? 14 * size : 15, "Regular", look.sub);
+            t.setBreakStrategy(Layout.BREAK_STRATEGY_BALANCED);
+            col.addView(t, lp(dp(6)));
+        }
+        col.addView(new View(this), new LinearLayout.LayoutParams(-1, 0, 1f));   // the buttons stand at the foot of the page
+        LinearLayout keys = new LinearLayout(this);
+        keys.setLayoutDirection(Dir.layout());
+        final TextView[] turn = new TextView[1];
+        flip = () -> {
+            boolean lines = said.getVisibility() != View.VISIBLE;
+            said.setVisibility(lines ? View.VISIBLE : View.INVISIBLE);
+            choices.setVisibility(lines ? View.INVISIBLE : View.VISIBLE);
+            turn[0].setText(S.tv(lines ? Report.CHOICES : Report.WHAT));
+            linesShown = lines;
+        };
+        turn[0] = Wide.button(this, look, S.tv(Report.WHAT), v -> flip.run());
+        TextView back = Wide.button(this, look, S.tv(Report.BACK), v -> finish());
+        for (TextView t : new TextView[] {turn[0], back}) {
+            t.setTextSize(TypedValue.COMPLEX_UNIT_SP, Compact.BODY_SP * size);
+            t.setPadding(dp(8), dp(8), dp(8), dp(8));
+        }
+        keys.addView(turn[0], new LinearLayout.LayoutParams(0, -1, 1f));
+        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(0, -1, 1f);
+        bp.setMarginStart(dp(8));
+        keys.addView(back, bp);
+        LinearLayout.LayoutParams kp = lp(0);
+        kp.topMargin = dp(10);
+        col.addView(keys, kp);
         setContentView(page.root);
         rowsOf[0].post(rowsOf[0]::requestFocus);
         // 4.4 QA-13, 4.3.9: logcat of this process is read on a thread (a child process: never on the UI thread), 1.5 s at most; the lines and the code come after it
@@ -120,6 +174,21 @@ public class ReportActivity extends Activity {
             final String line = sa.urtv.home.setup.HomeState.reportLine(app);
             runOnUiThread(() -> { trial = line; if (!loading && !isDestroyed()) refresh[0].run(); });
         }, "report-trial").start();
+    }
+
+    /** a choice at rest, chosen and focused: the focus a solid block, the chosen one a warmer block with brighter words. Its size never changes */
+    private void paint(TextView t, GlassStyle.Look look) {
+        boolean has = t.isFocused(), on = t.isSelected();
+        t.setBackground(has ? GlassPaint.focused(this, look, Theme.RADIUS_BUTTON_DP) : on ? GlassPaint.fill(this, (look.accent & 0x00FFFFFF) | 0x66000000, Theme.RADIUS_BUTTON_DP, 0) : GlassPaint.panel(this, look, Theme.RADIUS_BUTTON_DP));
+        t.setTextColor(has ? look.onFocus : on ? look.text : look.sub);
+    }
+
+    private Runnable flip;
+    private boolean linesShown;
+
+    /** Back from the report's lines: the choices again; from the choices: the page before */
+    @Override public void onBackPressed() {
+        if (linesShown) flip.run(); else super.onBackPressed();
     }
 
     /** the code's column (dp), and the most the code itself takes of it */
