@@ -24,7 +24,7 @@ import sa.urtv.home.tilawah.AsleepAdhan;
  */
 public class AsleepActivity extends MiniPage {
     /** px of 1920 x 1080 */
-    private static final int EDGE = 110, FOOT = 78, GAP = 22, TALL = 140, FILL = 0xA8181A1F;
+    private static final int EDGE = 110, FOOT = 78, GAP = 22, TALL = 140, FILL = 0xD0282C34;
     private static final String PHOTO = "asleep/kafd-night.webp";
     /** the boxes wait for Fajr's time this long, then stand without it: they never move after that */
     private static final long WAIT_MS = 1500;
@@ -106,7 +106,7 @@ public class AsleepActivity extends MiniPage {
         LinearLayout foot = new LinearLayout(this);
         foot.setLayoutDirection(Dir.layout());
         for (int k = 0; k < n; k++) {
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(w, px(TALL + 60 * (ui.big - 1)));
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(w, px(TALL + 110 * (ui.big - 1)));
             if (k > 0) p.setMarginStart(px(GAP));
             foot.addView(row[k], p);
         }
