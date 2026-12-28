@@ -5171,6 +5171,7 @@ public class SettingsActivity extends Activity {
         tp.setMarginStart(dp(14));
         card.addView(new RowText(this, name, full == null ? null : val, dp(16), 0), tp);
         final TextView chevron = new TextView(this);
+        chevron.setTypeface(font("Thmanyah-Regular"));
         chevron.setText("›");   // shown mirrored (‹) in the RTL row
         chevron.setTextColor(look.sub);
         chevron.setTextSize(TypedValue.COMPLEX_UNIT_SP, ROW_SP);

@@ -5,6 +5,7 @@
 import { chromium } from 'playwright';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { hear, heard } from './our_letters.mjs';
 import { existsSync } from 'node:fs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), DIST = process.env.URTV_DIST || path.join(ROOT, 'dist');
@@ -76,6 +77,7 @@ async function open(file, kinds, { data = true, state = 'before', width = 1548, 
   await p.waitForTimeout(data ? 1100 : 600);
   await p.evaluate(() => { renderPanel(false); });
   await p.waitForTimeout(120);
+  await hear(p);
   const cards = await p.evaluate(() => {
     const out = [];
     for (const w of document.querySelectorAll('.mid .week')) {
@@ -298,6 +300,7 @@ for (const file of ['tv.html', 'tv-en.html']) {
   check(`${file} without #gallery=1 there are three cards, as always`, q.cards.length === 3, String(q.cards.length));
   await q.ctx.close();
 }
+check('every word of every page opened here is in our letters (R-1368)', !heard.size, [...heard].slice(0, 8).join(' | '));
 await browser.close();
 console.log(failed ? failed + ' failed' : 'all passed');
 process.exit(failed ? 1 : 0);

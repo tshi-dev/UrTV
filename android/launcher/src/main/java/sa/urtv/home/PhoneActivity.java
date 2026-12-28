@@ -301,7 +301,7 @@ public class PhoneActivity extends Activity implements PrivateScreen {
         } else if (link != null && selected != null) {
             for (LinkedPhones.Phone p : link.phones.list()) if (p.id.equals(selected)) {
                 android.widget.EditText name = new android.widget.EditText(this);
-                name.setText(p.name); name.setTextColor(TEXT); name.setSingleLine(true);
+                name.setTypeface(OurFace.of(this, OurFace.REGULAR)); name.setText(p.name); name.setTextColor(TEXT); name.setSingleLine(true);
                 name.setGravity(Dir.start()); name.setBackground(GlassPaint.panel(this, look, 14));
                 name.setPadding(dp(12), dp(8), dp(12), dp(8));
                 name.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);

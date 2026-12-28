@@ -5,6 +5,7 @@
 import { chromium } from 'playwright';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { hear, heard } from './our_letters.mjs';
 import { readFileSync } from 'node:fs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -26,6 +27,7 @@ async function open(hash, w = 1920, h = 1080, page = 'tv.html') {
   await p.waitForFunction(() => typeof DAY_TIMES !== 'undefined' && DAY_TIMES && document.getElementById('prayer-time').textContent, null, { timeout: 8000 }).catch(() => errors.push('no prayer times'));
   await p.evaluate(() => { tickPrayer(); designTick();
     window.shown = sel => { const e = document.querySelector(sel); return !!e && !e.hidden && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0; }; });
+  await hear(p);
   return { p, ctx, errors };
 }
 // two boxes do not overlap, and the gap between them (px) on the line
@@ -123,5 +125,6 @@ for (const [w, h] of [[1920, 1080], [960, 540]]) for (const d of ['info', 'clean
   check('the launcher\'s card (#widget=1) never takes a design or a bar', await p.evaluate(() => !document.querySelector('body > .sd-bar, body > .sd-line') && ![...document.documentElement.classList].some(c => c.startsWith('sd-'))), errors.join('; '));
   await ctx.close();
 }
+check('every word of every page opened here is in our letters (R-1368)', !heard.size, [...heard].slice(0, 8).join(' | '));
 await browser.close();
 process.exit(failed ? 1 : 0);

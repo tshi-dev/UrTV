@@ -188,7 +188,7 @@ final class WideBox {
 
     private static final java.util.Map<String, Typeface> FONTS = new java.util.HashMap<>();   // the UI thread's only
 
-    private static Typeface font(Context c, String name) {
+    static Typeface font(Context c, String name) {
         Typeface f = FONTS.get(name);
         if (f == null) {
             try { f = Typeface.createFromAsset(c.getAssets(), "fonts/" + name + ".otf"); } catch (RuntimeException e) { f = Typeface.DEFAULT; }

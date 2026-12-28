@@ -4,6 +4,7 @@
 import { chromium } from 'playwright';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { hear, heard } from './our_letters.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 let failed = 0;
@@ -71,6 +72,7 @@ async function open(hash, { state = 'before', size = [461, 250], sportsJs = null
   await p.clock.setFixedTime(NOW);
   await p.goto('file://' + path.join(ROOT, 'dist', file) + '#city=الرياض&lat=24.7136&lon=46.6753&tz=Asia/Riyadh&' + hash + '&gap=0');
   await p.waitForTimeout(1500);
+  await hear(p);
   return { p, ctx, errors, asked };
 }
 const card = p => p.evaluate(() => { const c = CARDS[0]; return { hd: c.hd.textContent, full: [...c.ul.querySelectorAll('li.spf')].map(l => l.textContent).join(' / '),
@@ -294,6 +296,7 @@ check(`polish: ${polished} cards at 1080p, nothing cut, nothing on top of anothe
     await shot(p, `urtv-${file.slice(0, -5)}-${mode.slice(0, 3)}-${kinds.split(',')[0]}`); await ctx.close();
   }
 }
+check('every word of every page opened here is in our letters (R-1368)', !heard.size, [...heard].slice(0, 8).join(' | '));
 await browser.close();
 if (failed) { console.log(failed + ' failed'); process.exit(1); }
 console.log('all sports card tests passed');

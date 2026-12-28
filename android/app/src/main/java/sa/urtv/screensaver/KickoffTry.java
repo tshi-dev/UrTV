@@ -1,7 +1,6 @@
 package sa.urtv.screensaver;
 
 import android.app.Activity;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
@@ -78,7 +77,7 @@ final class KickoffTry {
         t.setText(s);
         t.setTextColor(color);
         t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px);
-        t.setTypeface(bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+        t.setTypeface(WideBox.font(a, bold ? "Thmanyah-Medium" : "Thmanyah-Regular"));   // R-1368
         t.setTextDirection(Dir.text());
         t.setFocusable(false);
         return t;

@@ -37,7 +37,7 @@ public final class SchoolNow {
             String[] w = SchoolHome.word(p, day);
             String temp = asked.getQueryParameter("temp"), code = asked.getQueryParameter("code");
             if (temp != null && code != null) o.put("take", SchoolRule.take(Double.parseDouble(temp), Integer.parseInt(code)));
-            Extras.enabledNow();   // a process that was just started for this question has not asked the add-on yet
+            Extras.first(1500);   // a process that was just started for this question has not asked the add-on yet
             return o.put("left", n.left).put("leave", n.leave).put("what", w[0]).put("whose", w[1])
                     .put("off", WatchTime.turnsOff()).put("kids", KidsNow.on(c)).toString();
         } catch (JSONException | RuntimeException e) {

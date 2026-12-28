@@ -5,6 +5,7 @@
 import { chromium } from 'playwright';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { hear, heard } from './our_letters.mjs';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), DIST = process.env.URTV_DIST || path.join(ROOT, 'dist');
@@ -45,6 +46,7 @@ async function open(at, hash, { en = false, width = 1920, height = 1080, native 
   await p.goto('file://' + path.join(DIST, en ? 'tv-en.html' : 'tv.html') + `#city=${en ? 'Riyadh' : 'الرياض'}&lat=24.7136&lon=46.6753&tz=Asia/Riyadh&gap=0&formstyle=letters&design=clean&adhanbar=1&` + hash);
   await p.clock.pauseAt(new Date(Date.parse(at) + 20000));   // the page has its own time to load; from here the clock moves only when the test says
   await p.clock.runFor(1000);
+  await hear(p);
   return { p, ctx, errors, asked, tick: ms => p.clock.runFor(ms), read: () => p.evaluate(() => {
     const e = document.querySelector('.ift'), q = c => e.querySelector(c).textContent;
     return e && { ph: e.className.split(' ')[1], n: q('.ift-n'), l: q('.ift-l'), a: q('.ift-a'), w: q('.ift-w'), d: q('.ift-d'), c: q('.ift-c'), b: [...e.querySelectorAll('.ift-bx div')].map(x => x.children[0].textContent + '=' + x.children[1].textContent) };
@@ -235,5 +237,6 @@ await seen('a weak TV', '2027-02-19', 300, ON + '&lowram=1', up('iftar'));
   check('Back closes the line and the greeting comes', await o.p.evaluate(() => reminderKey('back')) === true && await o.read() === null && await eid(o) === 'بكرة العيد', await eid(o));
   await o.ctx.close();
 }
+check('every word of every page opened here is in our letters (R-1368)', !heard.size, [...heard].slice(0, 8).join(' | '));
 await browser.close();
 process.exit(failed ? 1 : 0);

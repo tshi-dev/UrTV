@@ -288,7 +288,7 @@ public final class LookPanelActivity extends Activity {
         t.setText(Words.of(s));
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, cs.px(size));
         if (color != 0) t.setTextColor(color);
-        if (bold) t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        t.setTypeface(WideBox.font(this, bold ? "Thmanyah-Medium" : "Thmanyah-Regular"));   // R-1368
         t.setTextDirection(Dir.text());
         return t;
     }

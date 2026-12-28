@@ -4,6 +4,7 @@ import { chromium } from 'playwright';
 import { fileURLToPath } from 'node:url';
 import { existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
+import { hear, heard } from './our_letters.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), DIST = process.env.URTV_DIST || path.join(ROOT, 'dist');
 let failed = 0;
@@ -34,6 +35,7 @@ async function open(at, hash = '', { en = false, width = 1920, height = 1080, sh
   await p.waitForTimeout(1300);
   const more = then ? await then(p) : null;
   if (shot && process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, shot + '.png') });
+  await hear(p);
   const got = await p.evaluate(() => {
     const e = document.querySelector('body > .eid'), q = c => { const x = e && e.querySelector('.eid-' + c); return x ? x.textContent.replace(/[\u2068\u2069]/g, '') : ''; }, W = innerWidth, H = innerHeight;
     const bad = [], boxes = e ? [...e.querySelectorAll('.eid-over,.eid-title,.eid-under,.eid-date,.eid-clock,.eid-next')].filter(x => x.textContent).map(x => ({ c: x.className, r: x.getBoundingClientRect(), cut: x.scrollWidth > x.clientWidth + 1 })) : [];
@@ -121,6 +123,7 @@ r = await open('2027-03-08T21:40', '&eidsaid=2027-03-09', { width: 1280, height:
 check('Arabic at 1280 x 720 too', r.up && !r.bad.length, J(r.bad));
 r = await open('2027-03-09T10:05', '&lowram=1&own=4&ownmode=only', { name: 'عائلة عبدالرحمن بن عبدالله' });
 check('a weak TV, a long name: whole, three photos of theirs at the most', r.up && !r.bad.length && r.photos.length <= 4, J(r));
+check('every word of every page opened here is in our letters (R-1368)', !heard.size, [...heard].slice(0, 8).join(' | '));
 await browser.close();
 console.log(failed ? `${failed} FAILED` : 'ALL PASS');
 process.exit(failed ? 1 : 0);

@@ -1,7 +1,6 @@
 package sa.urtv.home;
 
 import android.content.Context;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
@@ -81,7 +80,7 @@ final class KickoffOverlay {
         t.setTextColor(color);
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, px);
         t.setSingleLine(true);
-        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setTypeface(OurFace.of(c, bold ? OurFace.MEDIUM : OurFace.REGULAR));   // R-1368
         return t;
     }
 }

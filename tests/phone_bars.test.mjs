@@ -6,6 +6,7 @@ import { chromium, webkit } from 'playwright';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { foreign } from './our_letters.mjs';
 const HERE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), ROOT = process.env.PAGES || HERE, SHOTS = process.env.SHOTS || '';
 const read = f => readFileSync(path.join(ROOT, f), 'utf8'), PEOPLE = readFileSync(path.join(HERE, 'assets/art/people.json'), 'utf8').trim();
 let failed = 0, passed = 0; const bad = {};
@@ -82,11 +83,14 @@ async function phone(file, w, h, { theme = 'dark', simple = false, old = false }
   };
   return it;
 }
+/** our letters, as the TV serves them (/f/ from the games' server, /fonts/ from the home's) */
+const letters = r => { const f = /^\/(?:f|fonts)\/([\w-]+\.woff2)$/.exec(new URL(r.request().url()).pathname), at = f && [path.join(HERE, 'assets/fonts', f[1]), path.join(HERE, '../urtv-fonts/web', f[1])].find(existsSync); return at ? readFileSync(at) : null; };
 async function look(tag, it, edge, shot) {
   if (/ join /.test(tag)) check(tag + ': it opens at its top', await it.p.evaluate(() => scrollY === 0 && getComputedStyle(document.documentElement).overflowAnchor !== 'auto'));   // R-1358
   const e = rgb(edge), png = await it.p.screenshot(), f = await facts(it.p), [t, b] = await rows(png);
   if (shot && SHOTS) { writeFileSync(path.join(SHOTS, shot + '.png'), png); seen[shot] = f; writeFileSync(path.join(SHOTS, 'bars.json'), JSON.stringify(seen)); }
   if (process.env.PAGES) return f;
+  const other = await foreign(it.p); check(tag + ': every word in our letters (R-1368)', !other.length, other.slice(0, 5));
   check(tag + ': html, body and theme-color are the state\'s one colour', same(rgb(f.html), e) && same(rgb(f.body), e) && same(rgb(f.theme), e), [edge, f.html, f.body, f.theme]);
   check(tag + ': the first row of pixels is that colour', row(t, e), t); if (f.tall <= 0) check(tag + ': the last row of pixels is that colour', row(b, e), b);   // a longer page goes on under the lower bar: its end is looked at below
   check(tag + ': nothing wider than the phone', f.wide <= 0, f.wide); check(tag + ': pulling the page shows nothing else', f.over === 'none' || f.over === undefined || !!it.old, f.over);
@@ -136,9 +140,18 @@ if (all) for (const [file, name, STATES] of [['assets/quiz/play.html', 'quiz', Q
     it.lost = false; await it.show(o); if (!await it.p.$('#leave')) continue;
     it.lost = true; await it.p.waitForFunction(() => { const n = document.getElementById('net'); return n.style.display === 'block' && n.textContent; }, null, { timeout: 15000 });
     const hit = await it.p.evaluate(() => { const b = document.getElementById('leave'), n = document.getElementById('net'); b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(), q = n.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { taps: at === b || b.contains(at), seen: q.bottom <= r.top || q.top >= r.bottom }; });
+    const over = await it.p.evaluate(() => { scrollTo(0, 0); return document.getElementById('app').getBoundingClientRect().top >= document.getElementById('net').getBoundingClientRect().bottom - .5; });
+    check(`${name} ${k}: the line of a lost connection lies over nothing (R-1369)`, over);
     check(`${name} ${k}: with the TV gone «خروج» is seen and takes the finger`, hit.taps && hit.seen, hit);
   }
   await it.ctx.close();
+}
+
+// ---- R-1369: a message alone on the page stands in its middle, and a wrong code says what to do
+if (all) for (const [file, name, STATES] of [['assets/quiz/play.html', 'quiz', QUIZ], ['assets/quiz/game.html', 'party', PARTY]]) for (const k of ['bad', 'closed']) {
+  const it = await phone(file, 390, 844); await it.show(STATES[k]);
+  const r = await it.p.evaluate(() => { const a = [...document.querySelector('.mid').children].filter(e => e.offsetHeight).map(e => e.getBoundingClientRect()); return { at: (a[0].top + a[a.length - 1].bottom) / 2 / innerHeight, t: document.querySelector('.mid').textContent }; });
+  check(`${name} ${k}: the words are in the middle of the page`, r.at > .4 && r.at < .6 && (k !== 'bad' || /صوّر رمز التلفزيون/.test(r.t)), r); await it.ctx.close();
 }
 
 // ---- the home's own phone pages (PhoneApi), in the soft dark and in the light the person chose
@@ -146,13 +159,14 @@ const DIR = 'android/launcher/src/main/assets/phone';
 for (const f of readdirSync(path.join(ROOT, DIR)).filter(x => x.endsWith('.html'))) for (const theme of ['dark', 'light']) for (const [w, h] of SIZES) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: !wk, colorScheme: theme === 'dark' ? 'light' : 'dark' });
   await ctx.addInitScript(t => { try { localStorage.setItem('urtvTheme', t); } catch (e) {} }, theme);
-  await ctx.route(/.*/, r => new URL(r.request().url()).pathname === '/p' ? r.fulfill({ contentType: 'text/html; charset=utf-8', body: read(DIR + '/' + f) }) : r.fulfill({ status: 404, contentType: 'application/json', body: '{}' }));
+  await ctx.route(/.*/, r => new URL(r.request().url()).pathname === '/p' ? r.fulfill({ contentType: 'text/html; charset=utf-8', body: read(DIR + '/' + f) }) : letters(r) ? r.fulfill({ contentType: 'font/woff2', body: letters(r) }) : r.fulfill({ status: 404, contentType: 'application/json', body: '{}' }));
   const it = { p: await ctx.newPage(), old: true }; await it.p.goto('http://bars.test/p'); await it.p.waitForTimeout(60);
   await look(`${f} ${theme} ${w}x${h}`, it, /^index/.test(f) ? (theme === 'dark' ? '#070e0b' : '#f4f0e8') : theme === 'dark' ? '#1e2126' : '#ecedef', w === 390 ? `home-${f.replace('.html', '')}-${theme}` : ''); await ctx.close();
 }
 // ---- the two small pages of the games' server: a wrong code, too many tries
 for (const name of ['LOCKED_PAGE', 'WRONG_CODE']) { const src = new RegExp(name + ' = "(.*)";').exec(read('android/app/src/main/java/sa/urtv/screensaver/QuizServer.java'))[1].replace(/\\"/g, '"');
-  for (const [w, h] of SIZES) { const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: !wk, colorScheme: 'dark' }), it = { p: await ctx.newPage(), old: true }; await it.p.setContent(src); await look(`${name} ${w}x${h}`, it, '#101A3A', w === 390 ? 'small-' + name : ''); await ctx.close(); } }
+  for (const [w, h] of SIZES) { const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: !wk, colorScheme: 'dark' }), it = { p: await ctx.newPage(), old: true }; await ctx.route(/.*/, r => new URL(r.request().url()).pathname === '/1234' ? r.fulfill({ contentType: 'text/html; charset=utf-8', body: src }) : letters(r) ? r.fulfill({ contentType: 'font/woff2', body: letters(r) }) : r.fulfill({ status: 404, body: '' }));
+    await it.p.goto('http://bars.test/1234'); await it.p.evaluate(() => document.fonts.ready); await look(`${name} ${w}x${h}`, it, '#101A3A', w === 390 ? 'small-' + name : ''); await ctx.close(); } }
 
 console.log(`longer than the phone, so they scroll (${scrolls.length}): ` + scrolls.join(', '));
 if (process.env.PAGES) { console.log('pictures only'); process.exit(0); }
