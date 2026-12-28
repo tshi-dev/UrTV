@@ -97,6 +97,10 @@ check("a sound screen that crashes (SoundRule, tests/sound_rule_test.py) makes t
       'putLong("sound_t"' in center and 'e.putBoolean("sound_bad", true).putString("sound_bad_by", soundStamp());' in center
       and 'if (SoundRule.stands(prefs().getBoolean("sound_bad", false), prefs().getString("sound_bad_by", null), soundStamp())) return new Intent(Settings.ACTION_SETTINGS);' in center
       and "SoundRule.stamp(BuildConfig.VERSION_CODE, Build.FINGERPRINT)" in center and "soundReturned();" in center.split("void forgetLast()")[1][:80])
+si = center.split("private Intent soundIntent() {")[1].split("\n    }\n")[0]
+check("on a TCL that has it «الصوت» opens TCL's own side panel (#81), asked for in the manifest's <queries>; anywhere else the public page, as before",
+      si.index("SoundRule.tclPanel(Build.MANUFACTURER, Build.VERSION.SDK_INT)") < si.index("resolveActivity(panel, 0) != null) return panel;") < si.index("SoundRule.stands(")
+      and '<action android:name="com.android.tv.action.VIEW_SOUND_SETTINGS" />' in manifest.split("<queries>")[1].split("</queries>")[0])
 # ---- «انعكاس الشاشة»: the TV's own mirroring app, only when one is installed
 mirror_block = text[text.index("static final String[] MIRROR_APPS = {"):text.index("};", text.index("static final String[] MIRROR_APPS = {"))]
 mirror_apps = re.findall(r'"([A-Za-z0-9_.]+)"', mirror_block)

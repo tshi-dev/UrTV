@@ -24,6 +24,7 @@ public final class SoundRuleRun {
         check("any other TV: two short looks (under 10 s) are not a crash", !after(false, v(6000, never), v(6000, 8000)));
         check("any other TV: a longer look between two quick returns starts again", !after(false, v(800, never), v(20_000, 25_000), v(800, 5000)));
         check("any other TV: two quick returns one right after the other are the crash", after(false, v(800, never), v(900, 5000)));
+        check("TCL's own sound panel: a TCL from Android 14 on, never the one that crashes, nor another maker", SoundRule.tclPanel("TCL", 34) && SoundRule.tclPanel("tcl", 35) && !SoundRule.tclPanel("TCL", 30) && !SoundRule.tclPanel("Sony", 34) && !SoundRule.tclPanel(null, 34));
         check("a clock that moved back is never a crash", !after(true, v(-1, never)) && !after(false, v(800, never), v(900, -5)));
         String now = SoundRule.stamp(763, "TCL/x:14/A/1"), app = SoundRule.stamp(764, "TCL/x:14/A/1"), tv = SoundRule.stamp(763, "TCL/x:14/A/2");
         check("the mark stands on the build it was made on", SoundRule.stands(true, now, SoundRule.stamp(763, "TCL/x:14/A/1")) && !SoundRule.stands(false, now, now));

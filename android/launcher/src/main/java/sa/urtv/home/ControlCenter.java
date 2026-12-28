@@ -1531,6 +1531,10 @@ final class ControlCenter {
 
     /** the sound settings if this TV has them (the public action), else the TV's settings: never an intent that does not resolve */
     private Intent soundIntent() {
+        if (SoundRule.tclPanel(Build.MANUFACTURER, Build.VERSION.SDK_INT)) {
+            Intent panel = new Intent(SoundRule.TCL_PANEL);
+            try { if (act.getPackageManager().resolveActivity(panel, 0) != null) return panel; } catch (RuntimeException ignored) { }
+        }
         Intent sound = new Intent(Settings.ACTION_SOUND_SETTINGS);
         if (SoundRule.stands(prefs().getBoolean("sound_bad", false), prefs().getString("sound_bad_by", null), soundStamp())) return new Intent(Settings.ACTION_SETTINGS);   // this TV's sound screen crashed (SoundRule)
         try {
