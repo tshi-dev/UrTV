@@ -265,14 +265,14 @@ public abstract class GameActivity extends Activity {
     }
     /** whose colours and people the screens have */
     protected String lookId() { return id(); }
-    /** the game's own ground: its two colours from the games list, the stars and the sadu band (58 px); one flat colour in the simple look */
+    /** the game's own ground: its two colours from the games list, the stars and the sadu band (58 px), in the simple look too: it loses the people and not the place */
     protected final void gameGround() {
         if (ownGround()) return;
         GameArt.Game a = scene.art().game(lookId()); int top = a == null ? GameLook.FELT_DARK : a.top, low = a == null ? GameLook.FELT : a.low;
-        onGround(top); if (!scene.on()) return;
+        onGround(top);
         root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[] {top, low}));
-        View stars = scene.weave("stars", 150); if (stars != null) { stars.setAlpha(.12f); root.addView(stars, new FrameLayout.LayoutParams(-1, -1)); }
-        View sadu = scene.weave("sadu", 58); if (sadu != null) root.addView(sadu, at(-1, 58, 0, 0));
+        View stars = scene.ground("stars", 150); if (stars != null) { stars.setAlpha(.12f); root.addView(stars, new FrameLayout.LayoutParams(-1, -1)); }
+        View sadu = scene.ground("sadu", 58); if (sadu != null) root.addView(sadu, at(-1, 58, 0, 0));
     }
     /** a game with a ground of its own for the kit's pages puts it on the root and says so («خلية الحروف»: its hive, dark) */
     protected boolean ownGround() { return false; }

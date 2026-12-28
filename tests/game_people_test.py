@@ -87,8 +87,8 @@ check("the choice covers the page, every game (one base reads it at every drawin
       "!GamePrefs.simple(this)" in hub and "private void look() { boolean simple = GamePrefs.simple(this); scene.on(!simple); if (phones != null) phones.room.simple(simple); }" in base and "scene.stop(); look();" in base
       and "room.simple(GamePrefs.simple(ctx));" in play and 'GamePrefs.simple(ctx), game)' in play)
 body = code(scene)
-check("everything that is only decoration goes through GameScene, and each of its calls gives nothing in the simple look (but a table a game is played on, R-1261)",
-      all(re.search(p, body) for p in (r"boolean place\(String\.\.\. names\) \{\s*return on && table\(names\);", r"View man\([^)]*\) \{\s*if \(!on\) return null;", r"View manBehind\([^)]*\) \{\s*if \(!on\) return null;", r"View piece\([^)]*\) \{\s*if \(!on\) return null;", r"Bitmap b = on \? art\.weave"))
+check("everything that is only decoration goes through GameScene, and each of its calls gives nothing in the simple look (but the ground and the table a game is played on, R-1261, R-1262)",
+      all(re.search(p, body) for p in (r"boolean place\(String\.\.\. names\) \{\s*return on && table\(names\);", r"View man\([^)]*\) \{\s*if \(!on\) return null;", r"View manBehind\([^)]*\) \{\s*if \(!on\) return null;", r"View piece\([^)]*\) \{\s*if \(!on\) return null;", r"View weave\([^)]*\) \{ return on \? ground\(name, cell\) : null;"))
       and all(not re.search(r"\bart\(\)|new GameArt|art\.person|art\.place", code(src(a + ".java"))) for _, a in games if a not in ("QuizGamesActivity",) and (APP / f"{a}.java").exists()))
 check("the phone in the simple look draws no character", "var p = simple ? null : person(id); if (!p) return null;" in page.split("function man(id, face, w) {")[1][:120])
 

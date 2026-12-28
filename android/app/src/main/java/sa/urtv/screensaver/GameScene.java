@@ -55,8 +55,10 @@ final class GameScene {
         return true;
     }
     /** a woven pattern over a whole box, cells of `cell` design pixels: the page's quiet stars, the band under it */
-    View weave(String name, float cell) {
-        Bitmap b = on ? art.weave(name, px(cell)) : null; if (b == null) return null;
+    View weave(String name, float cell) { return on ? ground(name, cell) : null; }
+    /** the same as the ground a game is played on: the simple look keeps it (R-1262) */
+    View ground(String name, float cell) {
+        Bitmap b = art.weave(name, px(cell)); if (b == null) return null;
         android.graphics.drawable.BitmapDrawable d = new android.graphics.drawable.BitmapDrawable(ctx.getResources(), b);
         d.setTargetDensity(ctx.getResources().getDisplayMetrics()); b.setDensity(ctx.getResources().getDisplayMetrics().densityDpi); d.setTileModeXY(android.graphics.Shader.TileMode.REPEAT, android.graphics.Shader.TileMode.REPEAT);
         View v = new View(ctx); v.setBackground(d); v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); return v;
