@@ -73,7 +73,7 @@ public class PlayPickActivity extends Activity {
         setContentView(root);
         evening = PlayRule.Evening.of(GamePrefs.play(this), System.currentTimeMillis());
         if (evening != null) { people = evening.people; step = GAME; }
-        if (getIntent().getBooleanExtra("offer", false) && b == null) step = OFFER;
+        if (getIntent().getBooleanExtra("offer", false) && !GamePrefs.playBox(this)) step = OFFER;   // Android made the page anew before the answer: it is still a question
         draw();
         painter.execute(() -> {   // away from the keys: files are read
             List<String> ready = here(); boolean net = QuizActivity.lanAddress() != null;

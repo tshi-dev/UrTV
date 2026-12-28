@@ -31,11 +31,10 @@ else:
 H = "android/launcher/src/main/java/sa/urtv/home/"
 main, gate = read(H + "MainActivity.java"), read(H + "NetGateAndroid.java")
 icon = main.split("private void updateNetIcon() {", 1)[1].split("\n    }\n", 1)[0]
-check("the sign asks Android's own check too, not only for a network", "NetSign" in main and "netSign.online(net != NetGateAndroid.NONE, net == NetGateAndroid.VALIDATED, now)" in icon and "NET_CAPABILITY_VALIDATED" in gate and "NET_CAPABILITY_INTERNET" in gate)
-check("our own question: only with the home in front and the display on, on a thread, with a clock that is right",
-      "netSign.due(System.currentTimeMillis() > IftarPlan.CLOCK_FLOOR, now) && NetGate.allowed(resumed, NetGateAndroid.displayOn(this))" in icon and "new Thread(" in icon and icon.index("new Thread(") < icon.index("NetGateAndroid.reaches("))
-reach = gate.split("static boolean reaches(", 1)[1].split("\n    }\n", 1)[0]
-check("two different hosts we already ask, any answer is a yes", "internetWorks(ms)) return true;" in reach and "Net.get(DataHost.NEW" in reach and "status > 0" in reach)
+start = "".join(read(H + n) for n in ("StartHome.java", "StartApp.java", "StartRule.java"))
+check("the sign goes by Android's own check, not only by a network, and only on a TV whose Android has ever made it", "netSign.online(net != NetGateAndroid.NONE, net == NetGateAndroid.VALIDATED, NetGateAndroid.validates(this, net), System.currentTimeMillis() > IftarPlan.CLOCK_FLOOR," in icon and "NET_CAPABILITY_VALIDATED" in gate and "NET_CAPABILITY_INTERNET" in gate)
+check("R-1311: we ask nobody whether there is internet: no request in the sign, in the gate or in what opens by itself", not any(w in t for t in (icon, gate, start, read(H + "NetSign.java")) for w in ("Net.get", "internetWorks", "HttpURLConnection", "generate_204", "DataHost", "http")))
+check("what opens by itself takes the same word", "t.online = net == NetGateAndroid.VALIDATED || net == NetGateAndroid.NETWORK && !NetGateAndroid.validates(c, net);" in start and "n.online = thing.online;" in start)
 check("docs/NETWORK.md says it", "NetSign" in read("docs/NETWORK.md"))
 check("tests/run.sh runs this test", "tests/net_sign_test.py" in read("tests/run.sh"))
 sys.exit(1 if failed else 0)

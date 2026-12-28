@@ -42,10 +42,10 @@ for (const [page, h] of [['tv.html', 1080], ['tv.html', 720], ['tv-en.html', 108
       const names = [...document.querySelectorAll('.sd-dl .p')];
       for (const x of names) { const r = x.getBoundingClientRect(); if (r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight) out.add('out: ' + x.textContent); for (const y of names) if (x !== y && hit(r, y.getBoundingClientRect())) out.add(x.textContent + ' on ' + y.textContent); }
       for (const o of others) { const r = box(o); if (r.width && (r.left < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1)) out.add('out: ' + o.className); }
-      for (const kind of ['verse', 'hadith']) { CONFIG.verseKind = kind;
-        for (let n = 0; n < 60; n++) { sdAyah(n); const q = document.querySelector('.sd-ay'); if (!q || q.hidden || !q.textContent) continue; const r = box(q);
+      for (const kind of ['verse', 'hadith']) { CONFIG.verseKind = kind; let seen = 0;
+        for (let n = 0; n < 60; n++) { sdAyah(n); const q = document.querySelector('.sd-ay'); if (!q || q.hidden || !q.textContent) continue; const r = box(q); if (r.width > 0) seen++;
           if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) out.add(kind + ' ' + n + ' out ' + [r.left, r.top, r.right, r.bottom].map(Math.round));
-          for (const o of others) if (hit(r, o.classList.contains('clockwrap') ? o.querySelector('.clock').getBoundingClientRect() : box(o))) out.add(kind + ' ' + n + ' on ' + o.className + ' ' + [r.left, r.right, r.bottom, box(o).left, box(o).right, box(o).top].map(Math.round)); } }
+          for (const o of others) if (hit(r, o.classList.contains('clockwrap') ? o.querySelector('.clock').getBoundingClientRect() : box(o))) out.add(kind + ' ' + n + ' on ' + o.className + ' ' + [r.left, r.right, r.bottom, box(o).left, box(o).right, box(o).top].map(Math.round)); } if (document.querySelector('.sd-ay') && !seen) out.add(kind + ': none was ever seen'); }
       return [...out];
     }, f);
     check(`${at} ${sit}: the words are ${f} of their size, nothing cut, out or on another`, Math.abs(b[1] / a[1] - f) < .02 && !bad.length && !errors.length, b[1] / a[1] + ' ' + bad.slice(0, 9).join('; ') + errors.join('; '));

@@ -100,11 +100,12 @@ public final class AdhanPhone {
                 return map("ok", true);
             }
             case "player": {
+                if (MusicService.adhanLive()) return fail("busy");   // an adhan has its own stop, and it is not this one
                 switch (String.valueOf(v.get("do"))) {
-                    case "pause": MusicService.pause(c); break;
-                    case "resume": MusicService.resume(c); break;
-                    case "next": MusicService.nextAction(c); break;
-                    default: MusicService.stopAction(c); break;
+                    case "pause": MusicService.fromPhone(c, MusicService.ACTION_PAUSE); break;
+                    case "resume": MusicService.fromPhone(c, MusicService.ACTION_RESUME); break;
+                    case "next": MusicService.fromPhone(c, MusicService.ACTION_NEXT); break;
+                    default: MusicService.fromPhone(c, MusicService.ACTION_STOP); break;
                 }
                 return map("ok", true);
             }
@@ -205,10 +206,16 @@ public final class AdhanPhone {
             if (it == null) return fail("not_found");
             if (it.ms > OwnAdhanText.MAX_MS) return fail("too_long");
         }
-        String before = snapshot(c, prefs, who);
+        JSONObject before = snapshot(c, prefs);
         if (adj != null && !adjust(c, adj)) return fail("old");
         apply(c, prefs, iqama == null ? null : IqamaMinutes.parse(iqama), AdhanPhoneRule.five(vol), AdhanPhoneRule.five(sound));
-        sp(c).edit().putString("undo", before).commit();
+        JSONObject after = snapshot(c, prefs), kept = new JSONObject();
+        try {
+            kept.put("at", System.currentTimeMillis()).put("who", who);
+            for (String[] x : new String[][] {{"adj", adj}, {"iqama", iqama}, {"vol", vol}, {"sound", sound}})   // only what this phone changed goes back with one press
+                if (x[1] != null) kept.put(x[0], before.optString(x[0])).put("set_" + x[0], after.optString(x[0]));
+        } catch (JSONException ignored) { }
+        sp(c).edit().putString("undo", kept.toString()).commit();
         changed(c, who, front);
         return state(c, prefs, linked);
     }
@@ -223,16 +230,18 @@ public final class AdhanPhone {
         if (sound != null) Adhan.prefetchChosen(c);
     }
 
-    private static String snapshot(Context c, Prefs prefs, String who) {
+    /** the four of them as they stand now, five values each */
+    private static JSONObject snapshot(Context c, Prefs prefs) {
         StringBuilder vol = new StringBuilder(), sound = new StringBuilder();
         for (int p : PrayerTimes.PRAYERS) {
-            vol.append(vol.length() == 0 && p == PrayerTimes.FAJR ? "" : ",").append(prefs.prayerVolume(p));
-            sound.append(sound.length() == 0 && p == PrayerTimes.FAJR ? "" : ",").append(prefs.prayerSound(p));
+            String between = p == PrayerTimes.FAJR ? "" : ",";
+            vol.append(between).append(prefs.prayerVolume(p));
+            sound.append(between).append(prefs.prayerSound(p));
         }
-        try {
-            return new JSONObject().put("at", System.currentTimeMillis()).put("who", who).put("adj", PrayerAdjust.text(Place.get(c).adj)).put("iqama", IqamaMinutes.text(prefs.iqamaMinutes()))
-                    .put("vol", vol.toString()).put("sound", sound.toString()).toString();
-        } catch (JSONException e) { return ""; }
+        JSONObject o = new JSONObject();
+        try { o.put("adj", PrayerAdjust.text(Place.get(c).adj)).put("iqama", IqamaMinutes.text(prefs.iqamaMinutes())).put("vol", vol.toString()).put("sound", sound.toString()); }
+        catch (JSONException ignored) { }
+        return o;
     }
 
     /** what was there before the last change of a phone; null when there is nothing to go back to */
@@ -246,10 +255,11 @@ public final class AdhanPhone {
         JSONObject was = undoOf(c);
         if (was == null) return false;
         Prefs prefs = new Prefs(c);
-        String adj = was.optString("adj");
-        if (AdhanPhoneRule.minutes(adj) && !adj.equals(PrayerAdjust.text(Place.get(c).adj)) && !adjust(c, adj)) return false;
-        String vol = was.optString("vol"), sound = was.optString("sound");
-        apply(c, prefs, IqamaMinutes.parse(was.optString("iqama")), AdhanPhoneRule.volumes(vol) ? AdhanPhoneRule.five(vol) : null, AdhanPhoneRule.sounds(sound) ? AdhanPhoneRule.five(sound) : null);
+        JSONObject now = snapshot(c, prefs);
+        String[] to = new String[4], keys = {"adj", "iqama", "vol", "sound"};
+        for (int i = 0; i < 4; i++) to[i] = AdhanPhoneRule.back(now.optString(keys[i]), was.optString("set_" + keys[i]), was.optString(keys[i]));   // what somebody set on the TV since stays theirs
+        if (to[0] != null && AdhanPhoneRule.minutes(to[0]) && !adjust(c, to[0])) return false;
+        apply(c, prefs, IqamaMinutes.parse(to[1]), to[2] != null && AdhanPhoneRule.volumes(to[2]) ? AdhanPhoneRule.five(to[2]) : null, to[3] != null && AdhanPhoneRule.sounds(to[3]) ? AdhanPhoneRule.five(to[3]) : null);
         sp(c).edit().remove("undo").remove("news").commit();
         return true;
     }

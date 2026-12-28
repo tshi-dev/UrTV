@@ -2531,7 +2531,7 @@ function remFocus(k){
 function remDraw(){
   const now = Date.now(), r = remCurrent(now), card = document.getElementById('rm');
   if(!card) return;
-  if(!r){ if(REM_NOW){ REM_NOW = null; card.hidden = true; remNative('reminderShown', false); } return; }
+  if(!r){ if(REM_NOW){ REM_NOW = null; card.hidden = true; remNative('reminderShown', false); if(MORNING) MORNING.back(); } return; }
   duaHide();   // one card at a time: the task's
   if(EID) EID.hide();
   if(!REM_NOW || REM_NOW.id !== r.id){
@@ -2633,6 +2633,7 @@ function duaHide(){
   DUA_NOW = ''; duaSound(false);
   document.getElementById('du').hidden = true;
   remNative('reminderShown', false);
+  if(MORNING) MORNING.back();
 }
 function duaFocus(k){
   DUA_FOCUS = SOUNDS.waseela ? k : 0;

@@ -35,7 +35,7 @@ public final class PhoneRoomTest {
                 case "act": r.card(seat, GamePhoneRoom.ACT, "act", txt, "", null, new int[]{0, 1, 2}, -1); break;
                 case "order": r.card(seat, GamePhoneRoom.ORDER, "", "order these", "note", new String[]{"first", "second", "third"}, null, -1); break;
                 case "wait": r.hold(seat, txt); break;
-                case "key": { String[] o = txt.split("~"); r.card(seat, GamePhoneRoom.KEY, o[0], o[1], o[2], o[3].split(","), ints(o[4]), -1, o[5]); break; }   // «اربط الكلمات»: `<title>~<key>~<note>~<25 words,>~<numbers,>~<x json>`
+                case "key": { String[] o = txt.split("~"); r.card(seat, GamePhoneRoom.KEY, o[0], o[1], o[2], o[3].split(","), ints(o[4]), -1, o[5]); break; }   // «الكلمة المخفية»: `<title>~<key>~<note>~<25 words,>~<numbers,>~<x json>`
                 case "point": { String[] o = txt.split("~"); r.card(seat, GamePhoneRoom.KEYS, o[0], o[1], o[2], o[3].split(","), java.util.stream.IntStream.range(0, 27).toArray(), -1, o[4]); break; }
                 case "turn": r.turn(seat, "دورك", "جاوب بصوت عالي", "الجواب عند", "اسمعوا"); break;
                 case "buzz": for (int i = 0; i < r.count(); i++) r.card(i, GamePhoneRoom.ACT, "سؤال", "مين يعرف؟", "", null, new int[]{3}, -1); break;
@@ -135,9 +135,9 @@ public final class PhoneRoomTest {
             check("turn: silent too long, it is passed over from then on", t.gone(3, now[0] + PhoneTurn.WAIT_MS) && t.next(odd, 0) == -1 && t.next(four, 3) == 2);
             g.stateFor(p[3].token, false); check("turn: it answered again: its turns are back, and the wait starts from nothing the next time", !t.gone(3, now[0]) && t.next(odd, 0) == 3 && !t.gone(3, now[0]));
         }
-        {   // «اربط الكلمات»: the captains' phones
+        {   // «الكلمة المخفية»: the captains' phones
             GamePhoneRoom g = room(); QuizRoom.Player[] p = new QuizRoom.Player[7]; for (int i = 0; i < 7; i++) p[i] = join(g, "P" + i); g.start();   // team 0: seats 0 2 4 6, team 1: 1 3 5
-            LinkCaptains c = new LinkCaptains(); c.round(); c.room(g); c.settle(0, now[0]); check("captains: the first phone of each team", c.seat[0] == 0 && c.seat[1] == 1); c.tell(0); c.tell(1);
+            LinkCaptains c = new LinkCaptains(); c.round(); check("R-1327: the captains know which room is theirs: before that nothing is asked of them", !c.in(g)); c.room(g); check("R-1327: and after it", c.in(g)); c.settle(0, now[0]); check("captains: the first phone of each team", c.seat[0] == 0 && c.seat[1] == 1); c.tell(0); c.tell(1);
             now[0] += GamePhoneRoom.CONNECTED_MS + 1; for (int i : new int[] {2, 3, 4, 5, 6}) g.stateFor(p[i].token, false);
             check("captains: a phone that is locked for a moment stays the captain", !c.settle(0, now[0]) && !c.settle(0, now[0] + PhoneTurn.WAIT_MS - 1) && c.seat[0] == 0);
             check("captains: nobody else sees the key while no clue is waited for", !c.settle(-1, now[0] + 10 * PhoneTurn.WAIT_MS) && c.seat[1] == 1);
@@ -219,7 +219,7 @@ public final class PhoneRoomTest {
         for (int i = 0; i < 3; i++) r.card(i, GamePhoneRoom.ACT, "", "buzz", "", null, new int[]{GamePhoneRoom.ACT_BUZZ}, -1);
         check("buzzer: nobody is first until a phone presses; the earliest press is first, a later one does not take it over",
             r.firstReplied() == -1 && r.answer(p2.token, r.stateId(2), 3, null) == null && r.firstReplied() == 2 && advance(5) && r.answer(p0.token, r.stateId(0), 3, null) == null && r.firstReplied() == 2);
-        // R-1330: the first press is decided once
+        // R-1350: the first press is decided once
         now[0] += 1500;
         for (int i = 0; i < 3; i++) r.card(i, GamePhoneRoom.ACT, "", "buzz", "", null, new int[]{GamePhoneRoom.ACT_BUZZ}, -1);
         r.leave(p2.token); check("buzzer: who pressed first stays first when their phone leaves and comes back, and gets no second press", advance() && r.join(r.code, "x", 0, p2.token).ok && r.answer(p2.token, r.stateId(2), 3, null) == null && r.firstReplied() == 2);

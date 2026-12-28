@@ -27,7 +27,7 @@ final class StartRule {
     /** what goes first (the adhan, a page, a question) may take this long; after it nobody expects anything to open */
     static final long HOLD = 10 * 60_000L;
 
-    /** what look() says: nothing more to do; wait, no box; the box waits for the internet; the line runs; the device is off; open it now; the app is no longer on the TV */
+    /** what look() says: nothing more to do; wait, no box; the box waits for the internet; the time runs; the device is off; open it now; the app is no longer on the TV */
     static final int NO = 0, WAIT = 1, NET_WAIT = 2, RUNS = 3, SLEEPS = 4, OPEN = 5, GONE = 6;
     /** the chosen one: here, not there for now (a source the TV has not listed yet, an app on a stick), gone for good; not looked at yet */
     static final int THERE = 0, AWAY = 1, LOST = 2, UNKNOWN = 3;
@@ -75,13 +75,13 @@ final class StartRule {
 
     /**
      * A person brought our home, not the TV. {@code home}: it was asked for as the home (our own tile and our pages ask another way); {@code marked}: Android says the Home button did;
-     * {@code ours}: we brought it ourselves after the start (BootHome); {@code front}: it was in front already
+     * {@code ours}: we brought it ourselves after the start (BootHome); {@code front}: it was in front already; {@code box}: with the box up, and a press is for the box, however early
      */
-    static boolean person(Wake w, boolean home, boolean marked, boolean ours, boolean front, long now) {
+    static boolean person(Wake w, boolean home, boolean marked, boolean ours, boolean front, boolean box, long now) {
         if (!home) return true;
         if (ours) return false;
         if (marked) return true;
-        return front && !(w != null && w.boot && now - w.at < TWICE);
+        return front && (box || !(w != null && w.boot && now - w.at < TWICE));
     }
 
     /** our home came to the front */

@@ -268,7 +268,7 @@ check("board: 25 cells, every neighbour link goes both ways, 56 links in all (5 
         check("steal: when the stealing team's time is up too it waits for OK, it does not bounce back", g.phase() == HiveGame.Phase.STEAL && g.timeUp() && g.answering() == HiveBoard.TEAM_SIDES && g.reveal() && g.judge(false)
             && g.board.owner[c] == 0 && g.turn() == HiveBoard.TEAM_SIDES);
 
-        // with phones: the first to press has a time of their own; wrong opens the question again for the others (R-1330)
+        // with phones: the first to press has a time of their own; wrong opens the question again for the others (R-1350)
         s = new HiveGame.Settings(); s.steal = true;
         g = game(small, s, 7, "ج"); c = cellOf(g, 'ج'); boolean early = g.press(); g.pick(c); now[0] += 14000; g.tick();
         check("first press: not before the question; one second before the end it stops the question's time and has ten seconds of its own", !early && g.press() && !g.press() && g.leftMs() == HiveGame.SAY_MS);

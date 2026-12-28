@@ -122,7 +122,7 @@ public interface Actions {
     /** its presses (Schema "show"): next, prev, go to {@code n}, play and pause (they go on by themselves), end, or keep {@code n} in the album */
     default Result showOp(String phone, boolean guest, String op, int n) { return Result.fail("failed"); }
     /** one of the photos this phone sent, for its own page after a reload; null for every other phone */
-    default byte[] showBack(String phone, int n) { return null; }
+    default byte[] showBack(String phone, boolean guest, int n) { return null; }
     /** a phone's session was ended by somebody: its photos leave the TV; null: every phone's */
     default void showGone(String phone) { }
     /** may a guest's phone show its photos now: guests are here, and the family allowed it */

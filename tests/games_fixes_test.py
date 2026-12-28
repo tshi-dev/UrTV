@@ -48,7 +48,7 @@ sets = re.findall(r"new GameLook\((?:false|true), (0x[0-9A-Fa-f]{8}), (0x[0-9A-F
 sets = [[int(x, 16) for x in s] for s in sets]   # paper, ink, tile, deep, tickOff, saff, onSaff
 side_sets = [[int(x, 16) for x in re.findall(r"0x[0-9A-Fa-f]{8}", m)] for m in re.findall(r"SIDES(?:_NIGHT)? = \{([^}]*)\}", look)]
 hive = src("LetterHiveActivity.java")
-check("R-1225: the hive takes the button off the phones when the time is up or the answer is shown, and when nobody pressed there is only «ما أحد» (R-1330)",
+check("R-1225: the hive takes the button off the phones when the time is up or the answer is shown, and when nobody pressed there is only «ما أحد» (R-1350)",
       "play(QuizSound.LOW); tooLate(); }" in hive and "effect(GameSounds.FLIP, .5f, 0); tooLate(); }" in hive and "buzzed < 0) phones.room.waitAll(" in hive and "!onPhones() ? 3 : says ? 2 : 1" in hive and 'judge && onPhones() ? new String[] {S.t("كمّلوا")}' in hive)
 # 4.4: the free cell is paper day and night now (it was the tile's colour, dark at night). R-1176: the owner's drawing has white letters on a team's own cell: deeper colours, so the large letter reads at 3:1 or more
 cells = [[int(x, 16) for x in re.findall(r"0x[0-9A-Fa-f]{8}", r)] for r in re.findall(r"\{(0x[^{}]*)\}", re.search(r"HIVE_CELL = \{(.*?)\}\},", look, re.S).group(0))]
@@ -91,6 +91,10 @@ check("7: the words have their English", all(tsv.get(w) for w in ("مو في ق�
 hv = src("GameHowToView.java")
 check("8: a step's text keeps its last line whole (font padding on, 12 px under it, no clip), so the next number box never covers it", "s.setIncludeFontPadding(true); s.setPadding(0, 0, 0, px(12));" in hv and "step.setClipChildren(false)" in hv)
 
+check("R-1330: the panel takes its listeners out of the window when it goes", hv.count("getViewTreeObserver().add") == 2 and hv.count("getViewTreeObserver().remove") == 2 and "body.getViewTreeObserver()" not in hv)
+check("R-1331: a round that goes from the phones' room to the remote counts its questions anew", "if (remoteOn(chips)) offers(chips);" in src("AskActivity.java").split("private void start() {")[1].split("kind = ")[0])
+check("R-1332: the pairs shown at the end keep the letters people answered with", "was[sh[k]] = k;" in src("EngineGameActivity.java") and "choice(tab(reveal ? was[k] : k), digits(b)" in src("EngineGameActivity.java"))
+
 # 9: the room page
 lob = base[base.index("protected final void drawPhoneLobby"):]
 check("9: the lobby says it in two short lines on the code's own card («صوّروا الكود», «أو اكتب العنوان في المتصفح»: the approved drawing) with the ADDRESS under them, never wider than the card (shrunk to fit), Latin digits, the code inside it: no separate code box",
@@ -119,20 +123,31 @@ check("10: «الأسرع» has nine rows, all nine on the page, and the last is
 keys = code(base).split("public boolean dispatchKeyEvent(KeyEvent e) {")[1].split("\n    }")[0]
 check("a held OK or Back is one press: its repeats are swallowed before any screen gets them (the arrows go on repeating); Menu and a colour key the same",
       0 < keys.find("if ((ok || back) && e.getRepeatCount() > 0) return true;") < keys.find("if (howtoOpen) { if (back)") and "ACTION_DOWN && e.getRepeatCount() == 0) {\n                if (howtoOpen) closeHowTo();" in keys and "if (e.getRepeatCount() > 0 && colourUsed == colour) return true;" in keys)
-quiz = code(src("QuizActivity.java")); room_open = quiz.split("private void openRoom() {")[1].split("\n    }")[0]; shut = quiz.split("private void closeRoom() {")[1].split("\n    }")[0]
+quiz = code(src("QuizActivity.java")); room_open = quiz.split("private void openRoom() {")[1].split("\n    }")[0]; shut = quiz.split("void closeRoom() {")[1].split("\n    }")[0]
 check("«الأسرع» with one remote: what was asked is kept also when the round is left or goes to the phones, not only at the result",
-      "protected void onPause() { super.onPause(); asked(); }" in quiz and "if (turns != null) keep(); turns = null;" in room_open and "private void keep() { asked(); QuizBank.playing = false; }" in quiz)
+      "protected void onPause() { homes.pause(); super.onPause(); asked(); }" in quiz and "if (turns != null) keep(); turns = null;" in room_open and "private void keep() { asked(); QuizBank.playing = false; }" in quiz)
 check("a room is closed before its server, which goes by itself a moment later: the phones say «closed», not «your Wi-Fi»",
       "void close() { room.close(); server.stopSoon(); }" in src("PhonePlay.java") and 0 < shut.find("room.close();") < shut.find("server.stopSoon();"))
 check("the lobby counts its ten minutes only while the TV does not show it", "phones.room.shown(true)" in base.split("protected void onResume()")[1].split("\n    }")[0] and "phones.room.shown(false)" in base.split("protected void onPause()")[1].split("\n    }")[0])
 end = code(ch).split("protected void onEndRound() {")[1].split("\n")[0]
 check("«بدون كلام»: «إنهاء الجولة» works on every screen of a round: before the clock and in it the turn ends, on the turn's result the game does",
       "if (game == null || !inPlay()) return; if (screen == Screen.TURN_END) { end(); return; } game.dropTurn(); turnEnded();" in end)
-check("«اربط الكلمات»: «إنهاء الجولة» on the board at the end goes to the result, not to the same board again",
+check("«الكلمة المخفية»: «إنهاء الجولة» on the board at the end goes to the result, not to the same board again",
       "protected void onEndRound() { if (screen == Screen.BOARD) { go(Screen.END); return; } if (game != null)" in code(src("LinkActivity.java")))
+lk = code(src("LinkActivity.java"))
+check("R-1327: «الكلمة المخفية»: from the remote to the phones while the key was on the TV: the captains are asked for only after they know the room, and a pause costs the clock nothing",
+      "seen = 0; if (!paused && screen == Screen.KEY && (!onPhones() || caps.in(phones.room))) turn();" in lk)
+check("R-1329: «الكلمة المخفية»: a word opened from a phone and the one the remote stands on both keep their card, and only fingers of phones that are awake are shown",
+      "else if (here) { chosen = f; on = p; } else root.addView(f, p);" in lk and "if (chosen != null) root.addView(chosen, on);" in lk and "if (awake.contains(s)) r.add(s);" in lk)
 check("«خمّن الكلمة»: a second «إدخال» from the phones within 1.5 s of the warning takes no try; the remote's still does",
       "if (k == Word5Keys.ENTER) { if (remote || !justWarned()) enterGuess(); return; }" in w5c and "maybe = game.typing(); maybeAt = System.currentTimeMillis();" in w5c and "WARN_MS = 1500" in w5c and "game.typing().equals(maybe) && System.currentTimeMillis() - maybeAt < WARN_MS" in w5c)
 voice = src("ReciterVoice.java")
 check("«من القارئ؟»: a clip that fails is tried once more after 2 s and only then given up (and deleted)", "if (gate.failed()) { h.removeCallbacks(again); h.postDelayed(again, RETRY_MS); return; } broken = true;" in voice and "RETRY_MS = 2000" in voice)
+
+qg = code(src("QuizGamesActivity.java"))
+check("R-1342: the games page is built again when the language changed behind it: its sides follow the words", "super.onResume(); if (rtl != Dir.rtl()) { recreate(); return; }" in qg and "rtl = Dir.rtl(); root.setLayoutDirection(Dir.layout());" in qg)
+nu = src("NumbersActivity.java"); big = re.search(r'"باقي %s", num\(left\)\), 170, 90,.*?110, (\d+), 1000, 340\)', nu); under = re.search(r'"أجوبة وتطلع النسبة"\), 44, .*?110, (\d+), 900, 70\)', nu)
+# in our display font at 170 the line is 213 high, its letters stand on 170 of them and the tails of «ق» and «ي» go 80 below
+check("R-1343: the numbers of the home: the big «باقي ٢٠» ends above the line below it", big and under and int(big.group(1)) + (340 - 213) / 2 + 170 + 80 < int(under.group(1)))
 
 print("failed" if failed else "ok"); sys.exit(1 if failed else 0)

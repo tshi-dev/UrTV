@@ -13,7 +13,7 @@ import java.util.Map;
 final class GameHowTo {
     private GameHowTo() {}
 
-    static final int TEXT_MAX = 400, STEPS_MAX = 8;
+    static final int TEXT_MAX = 400, STEPS_MAX = 8, OWN_MAX = 14;   // our own rows: a game of the engine has a step for each kind of question in it, and the page scrolls
 
     static final class Content {
         final String goal, phones, scoring, end; final List<String> steps;
@@ -25,7 +25,7 @@ final class GameHowTo {
     static Content of(String[] row) {
         if (row == null || row.length < 6) return null;
         List<String> steps = new ArrayList<>();
-        for (int i = 5; i < row.length && steps.size() < STEPS_MAX; i++) { String s = clean(row[i]); if (s != null) steps.add(s); }
+        for (int i = 5; i < row.length && steps.size() < OWN_MAX; i++) { String s = clean(row[i]); if (s != null) steps.add(s); }
         String goal = clean(row[1]);
         if (goal == null || steps.isEmpty()) return null;
         return new Content(goal, steps, orEmpty(clean(row[2])), orEmpty(clean(row[3])), orEmpty(clean(row[4])));

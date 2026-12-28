@@ -29,5 +29,5 @@ with tempfile.TemporaryDirectory() as tmp:
         for x in lines:
             name, res = x.split("\t", 1)
             check(name, res == "ok", res)
-        check("every case ran", len(lines) == 42 and run.returncode == 0, f"{len(lines)} {run.stderr[-400:]}")
+        check("every case ran", len(lines) == 46 and run.returncode == 0, f"{len(lines)} {run.stderr[-400:]}")
 sys.exit(1 if failed else 0)

@@ -21,13 +21,13 @@ public final class NetGateAndroid {
         }
     }
 
-    /**
-     * 4.5: is there really internet, asked ourselves (never on the UI thread): Android's own small page, as the family's DNS check asks it, and when it does not answer the host our data
-     * comes from, so a network that only blocks the first is not called cut. Any answer of either is a yes.
-     */
-    static boolean reaches(Context c, int ms) {
-        if (new FamilyDnsAndroid(c).internetWorks(ms)) return true;
-        try { return Net.get(DataHost.NEW, null, ms, ms, 1 << 16).status > 0; } catch (java.io.IOException | RuntimeException e) { return false; }
+    /** has this TV's Android ever found the internet on a network? Some makers' never says so, and then a network it has not tried counts as one that works. Kept once and for good */
+    static boolean validates(Context c, int network) {
+        android.content.SharedPreferences p = c.getSharedPreferences("home_nudge", Context.MODE_PRIVATE);
+        if (p.getBoolean("net_validates", false)) return true;
+        if (network != VALIDATED) return false;
+        p.edit().putBoolean("net_validates", true).apply();
+        return true;
     }
 
     /** PowerManager.isInteractive(): false in standby (the display is off). When it cannot be read, true: a fetch is not lost for that. */

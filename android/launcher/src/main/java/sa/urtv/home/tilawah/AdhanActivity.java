@@ -115,7 +115,7 @@ public class AdhanActivity extends Activity {
     @Override protected void onPause() {
         super.onPause();
         soon.removeCallbacksAndMessages(null);
-        if (heard && !MusicService.adhanLive()) MusicService.stopAdhan(this);   // never the adhan of a prayer
+        if (heard) MusicService.stopPreview(this);   // never the adhan of a prayer
         heard = false;
     }
 

@@ -43,8 +43,11 @@ check("R-877: a family that takes no turns has no look, no alarm and no minute o
 places = [p.name for p in sorted(HOME.rglob("*.java")) if re.search(r"\bTurn(Rule|Activity|Art)\b", src(p.name, p.parent))]
 check("R-877: nothing on the home, in the control centre or on the screensaver knows of it", places == ["GuestsRule.java", "TurnActivity.java", "TurnArt.java", "TurnRule.java", "WatchPhone.java", "WatchTime.java", "WatchTimeActivity.java"], places)
 
+sheet = src("WatchTimeActivity.java")
+check("R-1336: the watching time's page says the new name when a turn begins; a name is never said to guests who came in that very moment",
+      "whose.setText(turnWords(" in sheet and "if (Guests.on(app)) return;" in body(src("WatchNotice.java"), "static void turn(Context app, String was, String now)"))
 # ---- the children and the family PIN (R-878)
-check("R-878: one question decides who is asked, and it is the watching time's", "if (WatchTime.theirs(this)) Parental.confirm(this, adhan, NAME, go, not); else go.run();" in body(page, "private void parent(Runnable go, Runnable not)"))
+check("R-878: one question decides who is asked, and it is the watching time's", "if (WatchTime.kids(this) || WatchTime.theirs(this)) Parental.confirm(this, adhan, NAME, go, not); else go.run();" in body(page, "private void parent(Runnable go, Runnable not)"))
 check("R-878: the names and the length are behind it, also the first time", "if (t.on) main(); else parent(() -> house(null), this::finish);" in page and "next.setOnClickListener(v -> parent(() -> house(null), () -> { }));" in page
       and len(re.findall(r"house\(", body(page, "private void main()"))) == 1)
 press = body(page, "private void press()")

@@ -246,7 +246,7 @@ public abstract class GameActivity extends Activity {
     /** «العب» under the moving part: from the setup page the round starts, from the pause it goes on, from anywhere else the panel closes */
     private void playFromHowTo() {
         GameChips c = ready; boolean p = pauseCard; closeHowTo();
-        if (c != null) { c.help = false; c.next(); onKey(false, true, 0, 0); } else if (p && !none) closePause();
+        if (c != null) { c.help = false; c.next(); onKey(false, true, 0, 0); } else if (p && !none && !joining) closePause();   // with the room open over the paused round it stays paused: the room goes on with it
     }
     private void showHowTo() {
         GameHowTo.Content c = howtoContent();
@@ -414,7 +414,7 @@ public abstract class GameActivity extends Activity {
     /**
      * One person must see `secret` and the others must not (games/COMMON.md). The pass screen names who takes the remote; OK, a two-second count, the
      * secret alone and large; OK hides it and runs `done`. Back on the secret hides it first; a secret left up hides by itself; never two secrets at once.
-     * `note` is a short line under the secret (may be empty). A null `secret`: after the count `done` runs, and the game draws its own secret page (the colour key of «اربط الكلمات»).
+     * `note` is a short line under the secret (may be empty). A null `secret`: after the count `done` runs, and the game draws its own secret page (the colour key of «الكلمة المخفية»).
      */
     protected final void handOver(String name, String secret, String note, Runnable done) {
         handName = name; handSecret = secret; handNote = note == null ? "" : note; handDone = done; hand = 1;
@@ -904,7 +904,7 @@ public abstract class GameActivity extends Activity {
         if (!ok) return false;
         if (c.help) { openHowTo(); return false; }   // OK on the «!»
         if (c.onButton() && c.btn == 2) { openHowTo(); return false; }   // «شوفوا كيف تنلعب»
-        if (c.onButton() && c.btn == 0) GamePrefs.setLearnt(this, id());
+        if (c.onButton() && c.btn == 0 && (c.get("phones") == null || remoteOn(c) || QuizActivity.lanAddress() != null)) GamePrefs.setLearnt(this, id());   // no network, no room: nobody has played it yet
         if (c.onButton()) {
             if (c.btn == 1) { openNames(); return false; }
             return true;

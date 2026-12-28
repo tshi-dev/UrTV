@@ -97,7 +97,7 @@ public final class ShowRuleRun {
         check("a file that is no photo is refused, and what is on stays", tv.put(cache, "p", false, 2, 3, "", "", png, t).equals("show_refused") && tv.got() == 2 && tv.put(cache, "p", false, 2, 3, "", "", p[2], t).equals("more") && Arrays.equals(tv.read(2), p[2]), "");
         check("another phone is refused while it is on", tv.put(cache, "q", false, 0, 1, "", "", p[0], t).equals("show_busy") && tv.mine("p"), "");
         check("the day each was taken is its own, for the album", tv.day(0).equals("2026-12-24") && tv.day(1).isEmpty() && tv.day(9).isEmpty(), "");
-        check("«خلّها عندنا» once for each photo", tv.keeps(0) && !tv.keeps(7), ""); tv.kept(0);
+        check("«خلّها عندنا» once for each photo", tv.keeps(0) && !tv.keeps(7), ""); tv.kept(tv.version(), 0);
         check("and the second press has nothing left to do", !tv.keeps(0) && tv.keeps(1) && tv.anyKept(), "");
         tv.go("next", -1, t + 9 * MIN);
         check("a press on the remote or the phone goes on, and the ten minutes begin again", tv.at() == 1 && !tv.idle(t + 18 * MIN) && tv.idle(t + 19 * MIN), tv.at());
@@ -125,6 +125,21 @@ public final class ShowRuleRun {
         boolean same = true;
         for (int i = 0; i < ShowRule.MAX; i++) same &= Arrays.equals(tv.read(i), jpeg(640, 480, 2_000 + i, i));
         check("fifty of them, each its own", many && same && tv.got() == ShowRule.MAX && tv.put(cache, "p", false, ShowRule.MAX, ShowRule.MAX, "", "", p[1], t).equals("show_refused"), "");
+        // R-1323: the photo, its day and its show in one
+        tv.put(cache, "p", false, 0, 2, "", "2026-12-24", p[0], t); tv.put(cache, "p", false, 1, 2, "", "", p[1], t + 9 * MIN);
+        check("R-1322: a photo that arrives is no press: ten minutes after the last one it is over, however slow the phone sends", !tv.idle(t + 10 * MIN - 1) && tv.idle(t + 10 * MIN), "");
+        PhotoShow.Photo same0 = tv.take("p", 0);
+        check("R-1323: only the phone that sent it gets a photo back, whole and with its day", tv.take("q", 0) == null && tv.take("guest p", 0) == null && Arrays.equals(same0.jpeg, p[0]) && same0.day.equals("2026-12-24") && !same0.kept, "");
+        tv.put(cache, "p", false, 0, 1, "", "", p[2], t); tv.kept(same0.show, 0);
+        check("R-1323: another show began while it was kept: the new one's photo is not said to be in the album", tv.keeps(0) && !tv.anyKept(), "");
+        // R-1324: the storage is slow (somebody holds it): the remote, the page's questions and the end do not wait for it
+        final PhotoShow slow = tv; final boolean[] free = {false};
+        tv.disk.lock();
+        Thread hand = new Thread(() -> { slow.go("next", -1, t); slow.at(); slow.idle(t); slow.turn(t); slow.end(); free[0] = !slow.on(); });
+        hand.start(); hand.join(5_000);
+        tv.disk.unlock();
+        check("R-1324: a slow storage never stops the remote, the page or the end", free[0], "");
+        tv.put(cache, "p", false, 0, 1, "", "", p[1], t); tv.end();
         // a remote, a phone and the page at once
         final boolean[] fine = {true};
         Thread[] all = new Thread[4];

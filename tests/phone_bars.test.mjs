@@ -29,7 +29,7 @@ const QUIZ = {
   lost: { st: game('question', { q }), lost: true, edge: '#1F4A80' }, closed: { st: { ok: false, e: 'closed' }, edge: '#101A3A' }, bad: { st: { ok: false, e: 'code' }, edge: '#101A3A' }
 };
 const NAMES = ['سارة', 'فهد', 'نورة', 'خالد', 'ريم'], WHO = ['reem', 'fahd', 'saad', 'reem', 'fahd'], card = (kind, o, gd = '#1b2f6b,#4a3f8f') => ({ ok: true, ph: 'card', me, pl: 5, gd, card: { id: 7, kind, title: '', text: '', note: '', opts: [], acts: [], self: -1, ...o } });
-const G = '#1B2F6B', W = '#543521', WOOD = '#543521,#543521', LK = '1n2n12x12n11n21n22112n1n2', NONE = '.'.repeat(25), LINK = { title: 'كلمات فريقك بالأزرق', opts: 'بحر,سيارة,قمر,تفاح,مفتاح,جسر,مدرسة,ساعة,نخلة,قهوة,مكيّف,باب,طيّارة,قلم,صحراء,ملعب,خيمة,مروحة,جمل,عطر,سمكة,جريدة,مطبخ,نجمة,بطارية'.split(',') };   // «اربط الكلمات»: the wood's one brown
+const G = '#1B2F6B', W = '#543521', WOOD = '#543521,#543521', LK = '1n2n12x12n11n21n22112n1n2', NONE = '.'.repeat(25), LINK = { title: 'كلمات فريقك بالأزرق', opts: 'بحر,سيارة,قمر,تفاح,مفتاح,جسر,مدرسة,ساعة,نخلة,قهوة,مكيّف,باب,طيّارة,قلم,صحراء,ملعب,خيمة,مروحة,جمل,عطر,سمكة,جريدة,مطبخ,نجمة,بطارية'.split(',') };   // «الكلمة المخفية»: the wood's one brown
 const PARTY = {
   join: { edge: '#101A3A' }, who: { home: HOME, edge: '#101A3A' }, lobby: { st: { ok: true, ph: 'lobby', me, pl: 5 }, edge: '#101A3A' }, wait: { st: card('wait', { text: 'اختاروا حرفًا' }), edge: G }, secret: { st: card('secret', { text: 'وردة', title: 'كلمتك' }), edge: G },
   vote: { st: card('vote', { text: 'مين قالها؟', opts: NAMES }), edge: G }, act: { st: card('act', { title: 'مثّل', text: 'فراشة', acts: [0, 1, 2] }), edge: G }, buzz: { st: card('act', { title: 'السرعة', text: 'جاهزين؟', acts: [3] }), edge: G }, linkkey: { st: card('key', { ...LINK, note: 'كلمة وحدة تربط كلماتكم، وكم كلمة؟', text: LK, acts: [1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 10], x: { lk: 1, st: 1, o: NONE } }, WOOD), edge: W }, linkwait: { st: card('key', { ...LINK, note: 'فريقك يختار، لا تلمّح', text: LK, x: { lk: 2, st: 2, o: '1.n' + NONE.slice(3) } }, WOOD), edge: W },
@@ -124,6 +124,18 @@ if (all && !wk) for (const [file, name, STATES] of [['assets/quiz/play.html', 'q
       for (const e of all) { const r = e.getBoundingClientRect(); if (r.left < s.left - 6 || r.right > innerWidth - s.right + 6) add(e, 'beside'); }
       const y0 = scrollY; scrollTo(0, 1e6); for (const e of all) if (e.getBoundingClientRect().bottom > innerHeight - s.bottom + .5) add(e, 'under the home bar'); scrollTo(0, 0); for (const e of all) if (e.getBoundingClientRect().top < s.top - .5) add(e, 'under the clock'); const go = document.querySelector('.stick .go2'); if (go && go.getBoundingClientRect().bottom > innerHeight - s.bottom + .5) add(go, 'under the home bar, the page not scrolled'); return out; }, s);
     check(`${name} ${k} ${w}x${h}: nothing to tap under the home bar, the clock or the notch`, !under.length, under.slice(0, 4));
+  }
+  await it.ctx.close();
+}
+
+// ---- R-1340: the TV is gone: the line that says so is over nothing one can tap; «خروج» still takes the finger
+if (all) for (const [file, name, STATES] of [['assets/quiz/play.html', 'quiz', QUIZ], ['assets/quiz/game.html', 'party', PARTY]]) {
+  const it = await phone(file, 390, 844);
+  for (const [k, o] of Object.entries(STATES).filter(([, o]) => o.st && o.st.ok)) {
+    it.lost = false; await it.show(o); if (!await it.p.$('#leave')) continue;
+    it.lost = true; await it.p.waitForFunction(() => { const n = document.getElementById('net'); return n.style.display === 'block' && n.textContent; }, null, { timeout: 15000 });
+    const hit = await it.p.evaluate(() => { const b = document.getElementById('leave'), n = document.getElementById('net'); b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(), q = n.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { taps: at === b || b.contains(at), seen: q.bottom <= r.top || q.top >= r.bottom }; });
+    check(`${name} ${k}: with the TV gone «خروج» is seen and takes the finger`, hit.taps && hit.seen, hit);
   }
   await it.ctx.close();
 }

@@ -712,6 +712,17 @@ def find_file(name):
     return (Path(caller) if caller else ROOT) / p
 
 
+def too_deep(text, most=50):
+    """More than `most` brackets inside each other (outside the strings). Counted here: Python up to 3.13 gives up on such a file by itself, 3.14 reads it."""
+    depth = 0
+    for m in re.finditer(r'"(?:[^"\\]|\\.)*"|[\[{]|[\]}]', text, re.S):
+        c = m[0][0]
+        depth += (c in "[{") - (c in "]}")
+        if depth > most:
+            return True
+    return False
+
+
 def load(path):
     """The file's validated settings (a dict), plus the keys that are ignored; Refused with the reason otherwise."""
     p = Path(path)
@@ -723,6 +734,8 @@ def load(path):
         text = p.read_bytes().decode("utf-8-sig")
     except UnicodeDecodeError:
         raise Refused(f"{path} is not UTF-8 text (was it written by a shell that saves UTF-16?)")
+    if too_deep(text):
+        raise Refused(f"{path} is nested too deeply to be a settings file")
     try:
         d = json.loads(text, parse_constant=no_constants, object_pairs_hook=no_duplicates)
     except json.JSONDecodeError as e:

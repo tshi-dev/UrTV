@@ -20,7 +20,7 @@ order, piece, save = body(core, "public static Map<String, Object> order("), bod
 check("nothing at all before a yes on the TV", 0 < order.find('if (!"yes".equals(may)) return map("ok", true, "can"') < order.find("switch (op)"))
 check("guests: the page sees nothing and changes nothing", 0 < order.find("GuestsNow.on(c)") < order.find('v.get("op")'))
 check("a change is looked at whole before the first value is written", 0 < save.find('return fail("bad")') < save.find("snapshot(") < save.find("apply(c, prefs"))
-check("what was there is kept, and one press brings it back", 'putString("undo", before)' in save and "case \"undo\"" in order)
+check("what was there is kept, and one press brings it back", 'putString("undo", kept.toString())' in save and 'kept.put(x[0], before.optString(x[0])).put("set_" + x[0], after.optString(x[0]))' in save and "AdhanPhoneRule.back(" in body(core, "static synchronized boolean back(Context c) {") and "case \"undo\"" in order)
 check("the TV says that a phone changed something", "changed(c, who, front);" in save)
 check("nobody's name, time or place goes to the log", "Log." not in core and "Reports." not in core)
 check("a big file from outside is refused before its first byte is kept", 0 < piece.find("AdhanPhoneRule.size(size, linked") < piece.find("AudioStore.uploadStart("))
@@ -34,7 +34,12 @@ for f in ("launcher/src/main/java/sa/urtv/home", "app/src/main/java/sa/urtv/scre
 prefs = read(T / "Prefs.java")
 check("off as it comes: no sound while moving in the list", 'getBoolean("adhan_hear", false)' in prefs)
 hear = body(read(T / "AdhanActivity.java"), "@Override protected void onPause() {")
-check("leaving the list stops what was tried, never a prayer's adhan", "!MusicService.adhanLive()" in hear)
+check("leaving the list stops what was tried, never a prayer's adhan", "MusicService.stopPreview(this)" in hear and "stopAdhan" not in hear and "case ACTION_STOP_PREVIEW: if (source == Prefs.SOURCE_ADHAN && !adhanLive) finishAdhan(); break;" in read(T / "MusicService.java"))
+player = order.split('case "player": {')[1].split("default: return")[0]
+check("R-1319: a phone's pause, next and stop never touch the adhan of a prayer, also one that begins while they are on their way", player.index('if (MusicService.adhanLive()) return fail("busy")') < player.index("switch (") and player.count("MusicService.fromPhone(") == 4
+      and 'if (intent.getBooleanExtra("phone", false) && source == Prefs.SOURCE_ADHAN && adhanLive) return START_NOT_STICKY;' in read(T / "MusicService.java"))
+check("R-1321: the recordings of the family are not shown, named nor played while guests are there", "if (!sa.urtv.home.GuestsNow.on(PrayerSoundActivity.this)) for (AudioStore.Item" in read(T / "PrayerSoundActivity.java") and "f.length() == 0 || sa.urtv.home.GuestsNow.on(this)" in read(T / "MusicService.java")
+      and "!sa.urtv.home.GuestsNow.on(MainActivity.this)) {" in read(T / "MainActivity.java") and "!sa.urtv.home.GuestsNow.on(c) ? AudioStore.nameOf" in read(T / "Adhan.java") and "GuestsNow.on(c) ?" in read(T / "MusicService.java").split("static String ownTitle(Context c)")[1][:160])
 check("the iqama's minutes reach the alarm, the card and the screensaver", "iqamaMinutes()" in read(T / "AdhanReceiver.java") and "AdhanBarText.iqama" in read(H / "ControlText.java") and '"iqama"' in read(T / "NowPlayingProvider.java")
       and '"iqama"' in read(ROOT / "android/app/src/main/java/sa/urtv/screensaver/NowPlayingBridge.java") and "iqamaMinutes(" in read(ROOT / "src/template.html"))
 check("another city or other minutes: the iqama that waits is of the new times", read(T / "AdhanSync.java").count("IqamaScheduler.again(") == 2 and "am.cancel(pending(c, 0, -1));" in read(T / "IqamaScheduler.java"))
@@ -65,7 +70,7 @@ if shutil.which("javac"):
             for line in out.splitlines():
                 name, res = line.rsplit("\t", 1)
                 check(name, res == "ok")
-            check("every case ran", len(out.splitlines()) == 24, len(out.splitlines()))
+            check("every case ran", len(out.splitlines()) == 26, len(out.splitlines()))
 else:
     print("SKIP the run: no javac")
 print("FAILED" if failed else "all passed")

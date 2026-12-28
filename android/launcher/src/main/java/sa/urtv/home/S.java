@@ -69,7 +69,9 @@ public final class S {
     public static void reread(Context c) {
         Context a = c.getApplicationContext() != null ? c.getApplicationContext() : c;
         app = a;
-        lang = Tr.norm(a.getSharedPreferences(PREFS, Context.MODE_MULTI_PROCESS).getString("lang", Tr.AR));
+        SharedPreferences sp = a.getSharedPreferences(PREFS, Context.MODE_MULTI_PROCESS);
+        lang = Tr.norm(sp.getString("lang", Tr.AR));
+        sit = SitSize.of(sp.getString("sit", null));
         loaded = true;
     }
 

@@ -68,7 +68,7 @@ public class PrayerSoundActivity extends RowScreen {
                 out.add(Row.of(S.t("مثل الأذان العام"), mark(has.isEmpty(), Adhan.name(general)), () -> set(prayer, "")).onLong(() -> hear(general)));
                 if (OwnAdhan.exists(PrayerSoundActivity.this)) out.add(Row.of(S.tv(OwnAdhanText.NAME), mark(has.equals("own"), ""), () -> set(prayer, "own")).onLong(() -> hear(Prefs.OWN)));
                 if (OwnAdhan.fajrExists(PrayerSoundActivity.this)) out.add(Row.of(S.tv(OwnAdhanText.NAME_FAJR), mark(has.equals("own_fajr"), ""), () -> set(prayer, "own_fajr")).onLong(() -> hear(Prefs.OWN_FAJR)));
-                for (AudioStore.Item it : AudioStore.list(PrayerSoundActivity.this)) {   // a file of theirs for this prayer alone, short enough for an adhan
+                if (!sa.urtv.home.GuestsNow.on(PrayerSoundActivity.this)) for (AudioStore.Item it : AudioStore.list(PrayerSoundActivity.this)) {   // a file of theirs for this prayer alone, short enough for an adhan
                     if (it.ms > OwnAdhanText.MAX_MS) continue;
                     final String c = "f" + it.id;
                     out.add(Row.of(it.name, mark(has.equals(c), S.t("من صوتياتي")), () -> set(prayer, c)).onLong(() -> hear(Prefs.FILE + it.id)));

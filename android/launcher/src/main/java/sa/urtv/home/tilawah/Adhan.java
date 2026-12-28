@@ -139,7 +139,7 @@ final class Adhan {
     static String name(int voice) { return voice >= Prefs.FILE ? sa.urtv.home.S.t("أذان من ملفاتي") : voice == Prefs.OWN_FAJR ? sa.urtv.home.S.tv(OwnAdhanText.NAME_FAJR) : voice == Prefs.OWN ? sa.urtv.home.S.tv(OwnAdhanText.NAME) : (sa.urtv.home.S.en() ? NAMES_EN : NAMES)[clamp(voice) - 1]; }
 
     /** the same, and a file of «صوتياتي» by the name the person gave it (a preference: nothing on disk is looked at) */
-    static String name(Context c, int voice) { String n = voice >= Prefs.FILE ? AudioStore.nameOf(c, voice - Prefs.FILE) : ""; return n.isEmpty() ? name(voice) : n; }
+    static String name(Context c, int voice) { String n = voice >= Prefs.FILE && !sa.urtv.home.GuestsNow.on(c) ? AudioStore.nameOf(c, voice - Prefs.FILE) : ""; return n.isEmpty() ? name(voice) : n; }
 
     /** Where it was recorded, e.g. «الحرم المكي». */
     static String place(int voice) { return OwnAdhan.isOwn(voice) ? sa.urtv.home.S.tv(OwnAdhanText.PLACE) : (sa.urtv.home.S.en() ? PLACES_EN : PLACES)[clamp(voice) - 1]; }

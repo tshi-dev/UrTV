@@ -36,9 +36,10 @@ public class IqamaActivity extends RowScreen {
                 out.add(Row.head(S.t("وقت الإقامة")));
                 PrayerTimes t = PrayerTimes.today(IqamaActivity.this);
                 int[] five = prefs.iqamaMinutes();
+                String tz = Place.get(IqamaActivity.this).tz;   // asked once for the page, not once for each row
                 for (int i = 0; i < PrayerTimes.PRAYERS.length; i++) {
                     final int k = i, p = PrayerTimes.PRAYERS[i];
-                    out.add(Row.of(S.tv(PrayerTimes.NAMES[p]), after(five[i], t.at[p]), () -> chooseMinutes(k)).onStep(d -> minutes(IqamaMinutes.step(prefs.iqamaMinutes(), k, d))));
+                    out.add(Row.of(S.tv(PrayerTimes.NAMES[p]), after(five[i], t.at[p], tz), () -> chooseMinutes(k)).onStep(d -> minutes(IqamaMinutes.step(prefs.iqamaMinutes(), k, d))));
                 }
                 if (prefs.iqamaMoved()) out.add(Row.of(S.t("رجّعها مثل الأصل"), S.t("الفجر ٢٥، والمغرب ١٠، والبقية ٢٠"), () -> { minutes(null); refresh(); }));
             }
@@ -48,9 +49,9 @@ public class IqamaActivity extends RowScreen {
     private void minutes(int[] five) { prefs.setIqamaMinutes(five); IqamaScheduler.againSoon(this); }   // one that waits moves with them
 
     /** «بعد ٢٥ دقيقة، الساعة ٥:٣٠ ص» */
-    private String after(int minutes, long adhanAt) {
+    private String after(int minutes, long adhanAt, String tz) {
         java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("HH:mm", java.util.Locale.US);
-        f.setTimeZone(sa.urtv.home.ZoneFix.zone(Place.get(this).tz));
+        f.setTimeZone(sa.urtv.home.ZoneFix.zone(tz));
         return S.t("%s، الساعة %s", PrayerTimes.remaining(minutes * 60_000L), PrayerTimes.clockText(f.format(new java.util.Date(adhanAt + minutes * 60_000L))));
     }
 
@@ -62,9 +63,10 @@ public class IqamaActivity extends RowScreen {
             @Override public void rows(List<Row> out) {
                 long at = PrayerTimes.today(IqamaActivity.this).at[p];
                 int now = prefs.iqamaMinutes()[i];
+                String tz = Place.get(IqamaActivity.this).tz;
                 for (int m = 5; m <= 45; m += 5) {
                     final int minutes = m;
-                    out.add(Row.of(after(m, at), m == now ? S.t("الحالي") : "", () -> { int[] v = prefs.iqamaMinutes(); v[i] = minutes; minutes(v); back(); }));
+                    out.add(Row.of(after(m, at, tz), m == now ? S.t("الحالي") : "", () -> { int[] v = prefs.iqamaMinutes(); v[i] = minutes; minutes(v); back(); }));
                 }
             }
         });

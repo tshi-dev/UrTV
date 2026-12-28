@@ -56,7 +56,7 @@ check("missing-word: every phone is a team (1 to 4) with its own name; the state
 hv = src("LetterHiveActivity.java")
 check("letter-hive: the switch is off unless the phones' view opened the game and is never kept; off, the room is closed and the game is the remote's",
       'getBooleanExtra("phones"' not in hv and "modeChip(chips);" in hv and "} else closePhones();   // the switch is off" in hv and hv.index("modeChip(chips)") < hv.index("remembered(soundChip(chips))"))
-check("letter-hive: every phone has the buzzer while a question is open, the first press is who answers, and the host says right or wrong of that person alone (R-1330)",
+check("letter-hive: every phone has the buzzer while a question is open, the first press is who answers, and the host says right or wrong of that person alone (R-1350)",
       "GamePhoneRoom.ACT_BUZZ" in hv and "phones.room.firstReplied()" in hv and "race.press(b)" in hv and "teamOf(buzzed)" in hv and "says && chosen == 0 ? teamOf(buzzed) + 1 : 0" in hv and "game.judge(who)" in hv)
 w5 = src("Word5Activity.java")
 check("word5: the switch is off unless the phones' view opened the game and is never kept; off, the room is closed and the game is the remote's",

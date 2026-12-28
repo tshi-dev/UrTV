@@ -168,8 +168,7 @@ function ADHAN(root, way) {
       var files = S.files.filter(function (f) { return f[2] <= 305; });
       if (files.length) { sounds.push([W.mine]); files.forEach(function (f) { sounds.push(['f' + f[0], f[1]]); }); }
       sounds.push([W.them]); S.voices.forEach(function (x) { if (!x[2] || !i) sounds.push(['v' + x[0], x[1]]); });
-      for (var n = 10; n <= 100; n += 10) { vols.push([String(n), level(n)]); if (/^\d+$/.test(D.vol[i]) && +D.vol[i] > n && +D.vol[i] < n + 10) vols.push([D.vol[i], level(D.vol[i])]); }
-      if (/^[1-9]$/.test(D.vol[i])) vols.splice(3, 0, [D.vol[i], level(D.vol[i])]);
+      for (var n = 5; n <= 100; n += 5) { if (/^\d+$/.test(D.vol[i]) && +D.vol[i] > n - 5 && +D.vol[i] < n) vols.push([D.vol[i], level(D.vol[i])]); vols.push([String(n), level(n)]); }
       body = el('div', 'pb', undefined,
         step(W.adhan, a ? put(a > 0 ? W.more : W.less, num(Math.abs(a))) : W.same, W.earlier, W.later, function (d) { D.adj[i] = Math.max(-20, Math.min(20, a + d)); }),
         step(W.iqama, put(W.after, num(q)), W.earlier, W.later, function (d) { D.iqama[i] = Math.max(1, Math.min(60, q + d)); }),
@@ -250,7 +249,7 @@ function ADHAN(root, way) {
         if (!a.ok) return end(why(a), true);
         return send({ op: 'get' }).then(function (s) {
           if (s.can !== 'yes') return end(why(s), true);
-          var id = a.id || Math.max.apply(null, s.files.map(function (x) { return x[0]; }));
+          var id = a.id;   // the TV's own number of this file: another phone may have sent one meanwhile
           take(s);
           if (!picks.length) return end(W.there);
           var c = clean(S).sound; picks.forEach(function (i) { c[i] = 'f' + id; });
@@ -369,7 +368,7 @@ ADHAN.wav = function (d, rate) {
     function next() {
       return call('/api/audio_piece', { headers: { 'Content-Type': 'application/octet-stream', 'X-UrTV-Offset': String(at), 'X-UrTV-Total': String(blob.size), 'X-UrTV-Name': encodeURIComponent(name) }, body: blob.slice(at, Math.min(blob.size, at + step)) }).then(function (j) {
         if (!j || !j.ok) return j || { ok: false, e: 'off' };
-        at = Math.min(blob.size, at + step); if (j.result === 'done') return { ok: true };
+        at = Math.min(blob.size, at + step); if (/^done:\d+$/.test(j.result)) return { ok: true, id: +j.result.slice(5) };
         tell(at / blob.size); return next(); });
     }
     return next();

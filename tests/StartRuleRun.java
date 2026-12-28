@@ -100,13 +100,16 @@ public final class StartRuleRun {
         StartRule.front(w, false, 40 * S + 2 * M);
         check("the maker's home, and ours two minutes later: a person", w.spent, true);
         StartRule.Wake b = StartRule.started(false, false, 40 * S);
-        check("our tile, a page of ours: a person", StartRule.person(b, false, false, false, false, 45 * S), true);
-        check("the Home button, as Android marks it: a person", StartRule.person(b, true, true, false, false, 45 * S), true);
-        check("the TV itself: not", StartRule.person(b, true, false, false, false, 45 * S), false);
-        check("Android asks for the home twice at a start: not", StartRule.person(b, true, false, false, true, 44 * S), false);
-        check("asked while it is in front, later: somebody pressed Home", StartRule.person(b, true, false, false, true, 70 * S), true);
-        check("we brought it ourselves after the start: not, even through the Home button", StartRule.person(b, true, true, true, true, 60 * S), false);
-        check("Home on a home that is in front, after a sleep: a person", StartRule.person(StartRule.woke(H, true, 9 * H), true, false, false, true, 9 * H + 4 * S), true);
+        check("our tile, a page of ours: a person", StartRule.person(b, false, false, false, false, false, 45 * S), true);
+        check("the Home button, as Android marks it: a person", StartRule.person(b, true, true, false, false, false, 45 * S), true);
+        check("the TV itself: not", StartRule.person(b, true, false, false, false, false, 45 * S), false);
+        check("Android asks for the home twice at a start: not", StartRule.person(b, true, false, false, true, false, 44 * S), false);
+        check("asked while it is in front, later: somebody pressed Home", StartRule.person(b, true, false, false, true, false, 70 * S), true);
+        check("we brought it ourselves after the start: not, even through the Home button", StartRule.person(b, true, true, true, true, false, 60 * S), false);
+        check("Home on a home that is in front, after a sleep: a person", StartRule.person(StartRule.woke(H, true, 9 * H), true, false, false, true, false, 9 * H + 4 * S), true);
+
+        check("Android asks twice at a start, but with the box up the press is the box's (R-1310)", StartRule.person(b, true, false, false, true, true, 44 * S), true);
+        check("and what we brought ourselves takes no box away", StartRule.person(b, true, true, true, true, true, 60 * S), false);
 
         // ---- it was left before it opened
         tv = receiver();

@@ -1,4 +1,4 @@
-// «اربط الكلمات» on the phones (assets/quiz/game.html) in a real browser against the REAL room and server (tests/PhoneRoomTest.java `serve`, on the loopback): the captain's key in its stand,
+// «الكلمة المخفية» on the phones (assets/quiz/game.html) in a real browser against the REAL room and server (tests/PhoneRoomTest.java `serve`, on the loopback): the captain's key in its stand,
 // the clue typed or only its number, a clue the TV gives back, the team that points and sees the others, opening and ending with two taps, small phones, a phone reloaded into the same place.
 // SHOTS=<folder> keeps the pictures (FONTS=<folder with the woff2 files> in the real letters).
 import { chromium } from 'playwright';
@@ -60,6 +60,8 @@ try {
   check('key: while the team chooses there is nothing to send, opened words step back', (await cap.pg.$$('.wc.off')).length === 2); await shot(cap, 'key-wait');
   key(0, NUM, { ltr: 1 }); await cap.pg.waitForSelector('#lkw', { timeout: 5000 });
   check('key: a new clue starts empty; beside an English TV the first word stands on the left', await cap.pg.inputValue('#lkw') === '' && await cap.pg.$eval('#lkgo', b => b.disabled) && await cap.pg.$$eval('.kst .wc', v => v[0].getBoundingClientRect().x < v[4].getBoundingClientRect().x));
+  await cap.pg.fill('#lkw', '!!'); await cap.pg.click('.nr [data-v="3"]'); await cap.pg.click('#lkgo'); await cap.pg.waitForTimeout(500);
+  check('R-1328: signs alone do not pass for a clue that was said aloud: the TV hears that something was typed, and asks for a word', await until('reply 0', 'REPLY 3') && await until('typed 0', 'TYPED ?'));
   // ---- the team points
   point(1, X({})); point(2, X({})); await one.pg.waitForSelector('.wd.p', { timeout: 5000 }); await two.pg.waitForSelector('.wd.p', { timeout: 5000 });
   check('point: the clue and its number are on top, an opened word is off, nothing can be opened yet', (await one.pg.textContent('.big')).includes('سفر') && await one.pg.textContent('.nmr') === '2' && await one.pg.$eval('[data-a="0"]', b => b.disabled) && await one.pg.$eval('#lkgo', b => b.disabled) && await one.pg.$eval('#lkstop', b => b.disabled));

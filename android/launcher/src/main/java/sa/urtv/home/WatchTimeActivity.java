@@ -38,7 +38,7 @@ public class WatchTimeActivity extends Activity {
     private PinPrompt.Before adhan;
     private FrameLayout root;
     private LinearLayout panel;
-    private TextView title, side;
+    private TextView title, side, whose;
     private boolean kids, over, who, pin, picking, running, done;   // who: the question is up; pin: a grown-up is typing the PIN for it
     private int at;
 
@@ -69,6 +69,7 @@ public class WatchTimeActivity extends Activity {
             if (who || WatchTime.asking(WatchTimeActivity.this)) { if (WatchTime.asking(WatchTimeActivity.this) != who) { if (who) finish(); else draw(); } return; }   // half a minute without an answer: the children
             if (WatchTime.over(WatchTimeActivity.this) != over || running != WatchTime.left(WatchTimeActivity.this) > 0) finish();
             else if (running) tell();
+            if (whose != null && WatchTime.turn(WatchTimeActivity.this).on) whose.setText(turnWords(WatchTime.turn(WatchTimeActivity.this)));   // somebody else's turn began
         }
     };
 
@@ -132,6 +133,7 @@ public class WatchTimeActivity extends Activity {
 
     private void sheet(boolean moon, String words) {
         root.removeAllViews();
+        whose = null;
         panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setLayoutDirection(Dir.layout());
@@ -281,7 +283,7 @@ public class WatchTimeActivity extends Activity {
     private View turns(View up) {
         TurnRule.State t = WatchTime.turn(this);
         if (over || Guests.on(this) || !t.on && WatchTime.theirs(this)) return null;
-        final TextView w = soft(t.on && (t.runs || t.minutes == 0) ? S.t("الحين دور %s", TurnRule.on(t).name) : S.t("دور مين؟"));
+        final TextView w = whose = soft(turnWords(t));
         w.setBackground(round(WatchChip.FILL, 24));
         LinearLayout.LayoutParams p = (LinearLayout.LayoutParams) w.getLayoutParams();
         p.setMarginStart(0);   // a box, so it stands in line with those above it
@@ -297,6 +299,8 @@ public class WatchTimeActivity extends Activity {
         w.setOnClickListener(v -> { startActivity(new Intent(this, TurnActivity.class)); finish(); });
         return w;
     }
+
+    private static String turnWords(TurnRule.State t) { return t.on && (t.runs || t.minutes == 0) ? S.t("الحين دور %s", TurnRule.on(t).name) : S.t("دور مين؟"); }
 
     /** one soft line under the rest */
     private TextView soft(String words) {

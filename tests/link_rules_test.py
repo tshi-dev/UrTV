@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""«اربط الكلمات» (R-1290 to R-1299): its rules, the clue's check, the fingers and the captains on a plain JVM with the bundled words (tests/LinkRulesTest.java), what no word may be, and what the
+"""«الكلمة المخفية» (R-1290 to R-1299): its rules, the clue's check, the fingers and the captains on a plain JVM with the bundled words (tests/LinkRulesTest.java), what no word may be, and what the
 screen and the phones may show. The phones' page is tests/link_phone_page.test.mjs. Run: python3 tests/link_rules_test.py"""
 import json, pathlib, re, shutil, subprocess, sys, tempfile, unicodedata
 ROOT = pathlib.Path(__file__).resolve().parent.parent; APP = ROOT / "android/app/src/main/java/sa/urtv/screensaver"; G = APP / "games/link"
@@ -39,7 +39,7 @@ send = lk[lk.index("private void sendCards() {"):lk.index("private String table(
 check("the key string goes to the captain's phone and nowhere else; the others get what is open", lk.count("game.keyString()") == 1 and "if (s == captains[team - 1])" in send and "GamePhoneRoom.KEY, S.both(() -> colour(team)), game.keyString()" in send and "game.openString()" in lk[lk.index("private String table("):lk.index("private String marks(")] and "game.key" not in lk[lk.index("private String table("):lk.index("private boolean agree()")])
 check("whoever saw the key never points, on their phone or in the count", "!caps.knows(s)" in lk[lk.index("private List<Integer> guessers()"):].split("\n")[0] and send.index("caps.knows(s)) phones.room.hold(") < send.index("GamePhoneRoom.KEYS"))
 check("its three pictures still come once by themselves: «ابدأ» marks the game's own id (keySetup), so they are kept under another name", 'TAUGHT = "link.pictures"' in lk and "GamePrefs.learnt(this, TAUGHT)" in lk and "GamePrefs.setLearnt(this, TAUGHT)" in lk and "learnt(this, id())" not in lk)
-check("one remote: the key hides by itself after a minute, behind a pause, and with «رجوع»", "if (screen == Screen.KEY) { if (age() >= KEY_MS) turn(); return; }" in lk and "if (!paused && screen == Screen.KEY) turn();" in lk and "case KEY:\n                if (back) turn();" in lk)
+check("one remote: the key hides by itself after a minute, behind a pause, and with «رجوع»", "if (screen == Screen.KEY) { if (age() >= KEY_MS) turn(); return; }" in lk and "if (!paused && screen == Screen.KEY && (!onPhones() || caps.in(phones.room))) turn();" in lk and "case KEY:\n                if (back) turn();" in lk)
 check("the captains change with every board, and the team that starts too", "caps.round(nth, names.length); deal(first);" in lk and "first = game.other(game.starter)" in lk and "nth++;" in lk)
 check("colours are never alone: every kind has a mark on the TV's cards and on the phone", all(s in tb for s in ("kind == LinkGame.TEAM1", "kind == LinkGame.TEAM2", "kind == LinkGame.END")) and "mk(k)" in page and "mk(String(x.lk))" in page)
 check("nothing of anybody else's game: no name of it in the code, the words' notes or the page", not re.search(r"code\s*names?\b|كود\s*نيم", "\n".join(p.read_text(encoding="utf-8") for p in [*G.glob("*.java"), *APP.glob("Link*.java"), ROOT / "assets/quiz/game.html"]), re.I))

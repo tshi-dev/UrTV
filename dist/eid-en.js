@@ -1,4 +1,4 @@
-const EID_STAMP='EID_BUILD:20261228164349:';
+const EID_STAMP='EID_BUILD:20261228173654:';
 const EID_ON=_Q.get('eid')==='1',EID_OFF=_Q.get('eidoff')||'';
 (()=>{
 const st=document.createElement('style');
@@ -189,6 +189,7 @@ if(!TK_NOW)return;
 TK_NOW='';
 document.querySelector('.tk-card').hidden=true;
 remNative('reminderShown',false);
+if(MORNING)MORNING.back();
 }
 function tkAway(){
 try{localStorage.setItem('tkShut',TK_NOW);}catch(e){}

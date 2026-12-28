@@ -1294,7 +1294,7 @@
 اقرأ الإيموجي	Read the emoji
 ما أحد عرفها	Nobody knew it
 اختاروا كلمة	Pick a word
-اربط الكلمات	Link the Words
+الكلمة المخفية	Hidden Word
 تلميح بكلمة واحدة يربط كلمات فريقك على اللوحة	A one-word clue links your team’s words on the board
 باقي %s	%s left
 دور %s: الكابتن يعطي التلميح	%s to play: the captain gives the clue
@@ -2428,7 +2428,7 @@ tvOS	tvOS
 الأجزاء %s إلى %s	Juz %s to %s
 أسئلتها ما تكفي لهالعدد، قللوا الأسئلة أو اختاروا مزيج	Not enough questions for this many. Ask for fewer, or choose Mixed
 أعداد	Numbers
-# ---- «اربط الكلمات»: the table with its cards
+# ---- «الكلمة المخفية»: the table with its cards
 %s تلميح	%s clues
 %s تلميحات	%s clues
 %s يبدأون، ولهم %s كلمات	%s start, with %s words
@@ -2625,3 +2625,25 @@ tvOS	tvOS
 غلط، مين يعرف؟	Wrong, who knows?
 دورك	Your turn
 صح عليك	Well done
+مع بيت ثاني	Another home
+خمس أسئلة، وكل بيت يلعب بريموت واحد	Five questions, one remote per home
+أرسل رابط لصديقي	Invite a friend
+معي رابط من صديقي	Join with a friend’s link
+نلعب عبر urtv.tv بدون أسماء أو محادثة	Play through urtv.tv without names or chat
+لحظة، نفتح الغرفة	Opening the room
+ما فتح الرابط، جرّبوا مرة ثانية	Couldn’t open the link. Try again
+البيت الثاني طلع، يعطيكم العافية	The other home left. Thanks for playing
+صوّر الكود بجوالك وشارك الرابط مع صديقك	Scan with your phone and share the link with your friend
+صوّر الكود بجوالك والصق رابط صديقك	Scan with your phone and paste your friend’s link
+ننتظر البيت الثاني دقيقتين	We’ll wait two minutes for the other home
+نقطة لكل بيت	One point each
+دوروا على بيت يلعب الحين	Find a home to play now
+ندور على بيت يلعب الحين	Looking for a home to play now
+ما لقينا بيت يلعب الحين	No other home is playing right now
+بيت السحاب	Cloud House
+بيت الرمل	Sand House
+حدّثوا UrTV في البيتين وتلعبون مع بعض	Update UrTV in both homes to play together
+بيتكم	Your home
+البيت الثاني	The other home
+%s فاز	%s won
+%s الأسرع	%s was fastest

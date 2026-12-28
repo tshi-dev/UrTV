@@ -64,7 +64,7 @@ async function boot(T, { w = 390, h = 844, scheme = 'dark', session = true } = {
     if (u.pathname === '/api/audio_piece') {
       const at = +q.headers()['x-urtv-offset'], all = +q.headers()['x-urtv-total'], d = q.postDataBuffer(); if (!at) T.got = Buffer.alloc(0); T.got = Buffer.concat([T.got, d]);
       if (T.refuse) return json({ ok: false, error: 'audio_' + T.refuse });
-      if (T.got.length < all) return json({ ok: true, result: 'more' }); T.keep(decodeURIComponent(q.headers()['x-urtv-name'])); return json({ ok: true, result: 'done' });
+      if (T.got.length < all) return json({ ok: true, result: 'more' }); const id = T.keep(decodeURIComponent(q.headers()['x-urtv-name'])); T.files.push([id + 90, 'another phone\'s', 9, 9]); return json({ ok: true, result: 'done:' + id });
     }
     const b = JSON.parse(q.postData()); if (T.pin && !['get', 'ask', 'reciters'].includes(b.op) && b.pin !== T.pin) return json({ ok: false, error: b.pin ? 'pin_wrong' : 'pin_required' });
     const said = T.do(b); return said ? json(said) : r.abort();

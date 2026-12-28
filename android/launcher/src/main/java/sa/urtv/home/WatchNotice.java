@@ -39,6 +39,7 @@ final class WatchNotice {
 
     /** a turn has ended, and whose it is now (TurnRule). Off the UI thread */
     static void turn(Context app, String was, String now) {
+        if (Guests.on(app)) return;   // they came in this very moment: no name of the home is said (TurnRule was asked before)
         S.init(app);
         if (!Whistle.quietNow(app) && !NowPlaying.playing()) ReminderCard.chime();   // «ساعات الهدوء», the adhan, a recitation: the line alone
         say(app, S.t("دور مين؟"), S.t("خلص دور %1$s، الحين %2$s", was, now), true);

@@ -104,7 +104,8 @@ function scmKey(k){
 MORNING = {
   stamp: SCM_STAMP,
   tick: scmTick,
-  heard: scmDraw,   // an adhan began or ended, or a card over it was closed
+  heard: scmDraw,   // an adhan began or ended
+  back: () => { if(SCM_EL){ SCM_MINE = false; scmDraw(); } },   // a card over it was closed and has just given the keys back to the app: they are this page's again, at once
   asks: () => !!SCM,
   up: () => !!SCM_EL,
   key: scmKey,

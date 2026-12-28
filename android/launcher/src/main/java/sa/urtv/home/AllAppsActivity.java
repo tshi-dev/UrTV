@@ -284,9 +284,10 @@ public final class AllAppsActivity extends Activity {
         cell.setGravity(Gravity.CENTER_HORIZONTAL);
         cell.setPadding(dp(SIDE), dp(10), dp(SIDE), dp(6));
         cell.setBackground(frame());
+        final int icon = dp(56 * SitSize.things(S.sit()));   // «مكان جلوسك»: as the home's own row
         ImageView img = new ImageView(this);
         img.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        cell.addView(img, new LinearLayout.LayoutParams(dp(56), dp(56)));
+        cell.addView(img, new LinearLayout.LayoutParams(icon, icon));
         TextView name = label(13, look.text);
         name.setTextColor(ink(look.text));
         name.setLines(nameLines);

@@ -621,7 +621,7 @@ public class MainActivity extends Activity {
                                         cat.surahName(prefs.surah()), cat.reciters.get(index).name), index));
                     }
                 }
-                if (prefs.reciter().startsWith("own:") && prefs.source() == Prefs.SOURCE_SURAH) {   // a recording of their own was the last one: carried on the same way
+                if (prefs.reciter().startsWith("own:") && prefs.source() == Prefs.SOURCE_SURAH && !sa.urtv.home.GuestsNow.on(MainActivity.this)) {   // a recording of their own was the last one: carried on the same way
                     String mine = AudioStore.nameOf(MainActivity.this, Integer.parseInt(prefs.reciter().substring(4)));
                     if (!mine.isEmpty()) rows.add(new Row(false, KIND_RESUME, getString(R.string.continue_listening), mine, -1));
                 }

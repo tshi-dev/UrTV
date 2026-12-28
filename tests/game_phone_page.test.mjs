@@ -244,7 +244,7 @@ try {
   check('language: at the same table the phone in English reads English only and the one in Arabic Arabic only', words.includes('Your tiles are in front of you') && words.includes('Go on') && !/[\u0600-\u06FF\uE000-\uE002]/.test(words) && arWords.includes('اضغط حجر مضوّي') && !/Tap|Go on|[\uE000-\uE002]/.test(arWords), words + ' / ' + arWords);
   await b.pg.goto(url); await b.pg.waitForFunction(() => document.querySelector('.app').textContent.includes('أحجارك قدامك'), null, { timeout: 5000 });
   check('language: the same phone in Arabic again gets the Arabic words of the same card', true);
-  // ---- R-1333: the first press, and whose turn it is
+  // ---- R-1353: the first press, and whose turn it is
   send('buzz 0'); await both(p => p.waitForSelector('[data-a="3"]', { timeout: 5000 })); await b.pg.click('[data-a="3"]'); await b.pg.waitForTimeout(300); await a.pg.click('[data-a="3"]'); await a.pg.waitForTimeout(300);
   check('first press: the later one changes nothing', (await ask('first')) === 'FIRST 1');
   send('turn 1'); const turnPage = p => p.evaluate(() => ({ lit: document.body.className.includes('b-mine') || !!document.querySelector('.b-mine'), t: document.querySelector('.app').textContent, n: [...document.querySelectorAll('.app button')].filter(x => x.getBoundingClientRect().height > 0 && !x.disabled && x.dataset.a !== undefined).length }));

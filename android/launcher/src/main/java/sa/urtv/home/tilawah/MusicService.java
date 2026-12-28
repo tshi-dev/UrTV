@@ -53,6 +53,8 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
     static final String ACTION_NEXT = "sa.urtv.home.NEXT";
     static final String ACTION_PREV = "sa.urtv.home.PREV";
     static final String ACTION_STOP = "sa.urtv.home.STOP";
+    /** a muezzin heard in a list ends with its page: decided inside the service, so the adhan of a prayer that began meanwhile is never the one that stops */
+    static final String ACTION_STOP_PREVIEW = "sa.urtv.home.STOP_PREVIEW";
     static final String ACTION_SLEEP = "sa.urtv.home.SLEEP";
     static final String ACTION_SEEK_BY = "sa.urtv.home.SEEK_BY";
     /** the person stopped the adhan that is playing (OK on its bar, or any key): only that adhan ends, never the alarm for the next one */
@@ -156,7 +158,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
     private static volatile boolean staysQuiet;
     /** «البيت نايم» was turned on: decided inside the service, after what is already on its way there, so an adhan that begins now is never the one that stops */
     static final String ACTION_HUSH = "sa.urtv.home.HUSH";
-    static void hush(Context c) { if (playing || buffering || waitingFocus) start(c, intent(c, ACTION_HUSH)); }
+    static void hush(Context c) { if (playing || buffering || waitingFocus || error != null && source != Prefs.SOURCE_NONE /* it waits to try the network again */) start(c, intent(c, ACTION_HUSH)); }
     private int adhanVoice = 1;
     private boolean adhanFromCache;
     /** the adhan on is a preview (a few seconds of a muezzin or of the volume), not the one for a prayer */
@@ -385,6 +387,9 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
     static void nextAction(Context c) { start(c, intent(c, ACTION_NEXT)); }
     static void prevAction(Context c) { start(c, intent(c, ACTION_PREV)); }
     static void stopAction(Context c) { start(c, intent(c, ACTION_STOP)); }
+    static void stopPreview(Context c) { start(c, intent(c, ACTION_STOP_PREVIEW)); }
+    /** pause, resume, next or stop from a phone: for what is recited only. An adhan of a prayer that plays, or begins meanwhile, is not touched */
+    static void fromPhone(Context c, String action) { start(c, intent(c, action).putExtra("phone", true)); }
     static void stopAdhan(Context c) { start(c, intent(c, ACTION_STOP_ADHAN)); }
     /** From a screen of ours in front (its onResume): a surah or a station that plays without the foreground notice gets it now (FocusRule.promote). */
     public static void keepForeground(Context c) {
@@ -432,6 +437,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
 
         cannonFirst = intent.getBooleanExtra("cannon", false);   // 4.5: only an adhan's own start says it (AdhanReceiver)
         softFirst = intent.getBooleanExtra("soft", false);
+        if (intent.getBooleanExtra("phone", false) && source == Prefs.SOURCE_ADHAN && adhanLive) return START_NOT_STICKY;
         switch (action) {
             case ACTION_PLAY_SURAH: {   // 4.4: a surah heard half way goes on from its place (SurahPlaces); the next surah after an end starts at 0
                 String rid = intent.getStringExtra(EXTRA_RECITER);
@@ -461,6 +467,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
             case ACTION_STOP: stopPlayback(); break;
             case ACTION_HUSH: if (source == Prefs.SOURCE_ADHAN && adhanLive && duaNow == null) staysQuiet = true; else stopPlayback(); break;
             case ACTION_STOP_ADHAN: if (source == Prefs.SOURCE_ADHAN) finishAdhan(); break;   // what it paused comes back, as when it ends by itself
+            case ACTION_STOP_PREVIEW: if (source == Prefs.SOURCE_ADHAN && !adhanLive) finishAdhan(); break;
             case ACTION_KEEP: break;   // foreground() above did it
             default: break;
         }
@@ -510,7 +517,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
     private boolean fromLater;
 
     /** the recording's name while one of the person's own plays, else "" */
-    static String ownTitle() { return ownTrack > 0 ? ownTitle : ""; }
+    static String ownTitle(Context c) { return ownTrack <= 0 ? "" : sa.urtv.home.GuestsNow.on(c) ? sa.urtv.home.S.t("تلاوة") : ownTitle; }   // with guests there, no name of the family's
 
     private void playItem(String item) {
         boolean list = "later".equals(item);
@@ -536,7 +543,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
     /** a recording of the person's own, from the app's folder, as a recitation: paused, moved in and carried on like a surah */
     private void playOwn(int id, int startAt) {
         java.io.File f = AudioStore.fileOf(this, id);
-        if (f.length() == 0) { if (source != Prefs.SOURCE_ADHAN) stopPlayback(); return; }
+        if (f.length() == 0 || sa.urtv.home.GuestsNow.on(this)) { if (source != Prefs.SOURCE_ADHAN) stopPlayback(); return; }
         leaveAdhan();
         source = Prefs.SOURCE_SURAH;
         reciter = -1;
@@ -980,7 +987,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
             if (!wish.current(gen)) return;   // an older player's: this one has been replaced or stopped
             prepared = true;
             buffering = false;
-            retries = 0;
+            if (source != Prefs.SOURCE_ADHAN) retries = 0;   // an adhan's file may open well and fail at its first sound, each time: its tries are counted to the end, so another voice comes (R-1318)
             error = null;
             if (pendingSeek > 0) {
                 try { mp.seekTo(pendingSeek); } catch (IllegalStateException ignored) {}
@@ -1696,7 +1703,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         announce();
         if (session == null) return;
         String title = sa.urtv.home.S.t("تلاوة"), artist = "";
-        if (source == Prefs.SOURCE_SURAH && ownTrack > 0) title = ownTitle;
+        if (source == Prefs.SOURCE_SURAH && ownTrack > 0) title = ownTitle(this);
         else if (source == Prefs.SOURCE_SURAH && reciter >= 0 && reciter < cat.reciters.size()) {
             title = sa.urtv.home.S.t("سورة %s", cat.surahName(surah));
             artist = cat.reciters.get(reciter).name;
@@ -1764,7 +1771,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
 
     private Notification buildNotification() {
         String title = sa.urtv.home.S.t("تلاوة"), text = "";
-        if (source == Prefs.SOURCE_SURAH && ownTrack > 0) title = ownTitle;
+        if (source == Prefs.SOURCE_SURAH && ownTrack > 0) title = ownTitle(this);
         else if (source == Prefs.SOURCE_SURAH && reciter >= 0 && reciter < cat.reciters.size()) {
             title = sa.urtv.home.S.t("سورة %s", cat.surahName(surah));
             text = cat.reciters.get(reciter).name;

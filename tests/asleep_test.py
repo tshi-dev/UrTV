@@ -27,7 +27,7 @@ if shutil.which("javac"):
             for line in lines:
                 name, res = line.rsplit("\t", 1)
                 check(name, res == "ok")
-            check("every case ran", len(lines) == 14, len(lines))
+            check("every case ran", len(lines) == 18, len(lines))
 else:
     print("SKIP the run: no javac")
 
@@ -46,7 +46,7 @@ found = {p.name for d in (HOME, APP) for p in d.rglob("*.java") if re.search(r"n
 check("R-884 no new sound that nobody asked about (a new one: ask Asleep, then add it here)", found <= SOUNDS, found - SOUNDS)
 
 # R-885: the adhan is the family's
-check("R-885 the quiet hours' word about the adhan is theirs alone, the house asleep has its own question", "QuietHours.silencesAdhan(prefs.quietOn(), prefs.quietHoursNow(context), prefs.quietAdhan(), prayer)" in adhan and "AsleepNow.adhan(context, due)" in adhan and "prefs.quietNow(" not in adhan)
+check("R-885 the quiet hours' word about the adhan is theirs alone, the house asleep has its own question", "QuietHours.silencesAdhan(prefs.quietOn(), prefs.quietHoursNow(context), prefs.quietAdhan(), prayer)" in adhan and "AsleepNow.adhan(context, due, prayer == PrayerTimes.FAJR, prefs.screenOn(prayer))" in adhan and "prefs.quietNow(" not in adhan)
 check("R-885 a card only where the adhan would have been heard, and never on a prayer with no screen", "asleep == sa.urtv.home.AsleepNow.CARD && heard) && prefs.screenOn(prayer)" in adhan)
 check("R-885 no cannon while the house sleeps, unless the adhan is as always", "play && asleep == sa.urtv.home.AsleepNow.ASIS" in adhan)
 page = read(HOME / "AsleepActivity.java")
@@ -55,7 +55,8 @@ check("R-885 seen is answered: kept as it is before the box is drawn, and the fo
 check("R-885 asked once, never of guests, children or behind the PIN", "heard && !Asleep.asked(this) && mayAsk()" in page and "AsleepNow.family(this) && !Parental.needsPin(this, ParentalPolicy.LISTEN)" in page)
 check("R-885 soft: the opening alone, never above their own level", "int length = soft ? AdhanVoices.TAKBIR" in music and "if (soft) want = sa.urtv.home.AsleepNow.softStep(want, savedVolume, max);" in music)
 check("R-885 turning it on never stops an adhan", "case ACTION_HUSH: if (source == Prefs.SOURCE_ADHAN && adhanLive && duaNow == null) staysQuiet = true; else stopPlayback(); break;" in music and "MusicService.hush(c);" in read(T / "AsleepAdhan.java"))
-check("R-884 a station that waits for another sound to end does not come back into the quiet", "if (playing || buffering || waitingFocus) start(c, intent(c, ACTION_HUSH));" in music)
+check("R-884 R-1317 a station that waits for another sound to end, or to try the network again, does not come back into the quiet", "if (playing || buffering || waitingFocus || error != null && source != Prefs.SOURCE_NONE" in music
+      and music.count("if (!wish.retry(gen, playing)") == 3 and "wish.stop" in music.split("void stopPlayback() {")[1].split("\n    }\n")[0], music.split("void stopPlayback() {")[1].split("\n    }\n")[0][:400])
 check("R-885 the row is the family's: not for guests, not for children", "if (sa.urtv.home.AsleepNow.family(MainActivity.this)) rows.add(new Row(false, KIND_ASLEEP" in read(T / "MainActivity.java") and "return !Guests.on(c) && !Parental.state(c).kids;" in read(HOME / "AsleepNow.java"))
 check("R-885 a TV with a fixed volume is promised short, not quiet", "isVolumeFixed()" in read(HOME / "AsleepWords.java") and 'fixed(c) ? S.t("قصير")' in read(HOME / "AsleepWords.java"))
 check("R-885 the choice is a row of the adhan's settings", "KIND_ASLEEP" in read(T / "MainActivity.java") and "AsleepNow.nextAdhan(this)" in read(T / "MainActivity.java"))
@@ -102,5 +103,7 @@ check("R-889 after a power cut the copy is not believed until the home says it",
 check("R-889 before the first sound the home is asked and waited for, on a thread", "Asleep.sure(app); h.post(" in read(APP / "ReciterVoice.java") and "asked = heard;" in mask)
 check("R-889 a first word of the home after a start is compared with what is kept", re.search(r"heard = true;\s+read\(c\);\s+if \(to < 0", mask) is not None)
 check("R-889 it is over by itself and never longer than a night", "l <= 0 || l > MOST + AGAIN ? 0 : l" in mask)
+page = read(HOME / "AsleepActivity.java")
+check("R-1341 a long name (English) stands over the moon of the photo, not on it", "title.getPaint().measureText(title.getText().toString()) > px(MOON) ? 110 : 300" in page and "MOON = 760" in page)
 check("the control centre has it last, so no block moved", re.search(r'"apps", "asleep"\};', read(HOME / "ControlShape.java")) is not None and 'tile("asleep"' in read(HOME / "ControlCenter.java"))
 sys.exit(1 if failed else 0)

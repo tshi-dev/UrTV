@@ -22,29 +22,30 @@ final class AsleepRule {
     /** «هادي وقصير»: at most this share of the TV's loudest, and never louder than the family's own level */
     static final int SOFT_LEVEL = 12;
 
-    /** one start of it: when (on the wall, since the TV's start, and which start), and for how long */
+    /** one start of it: when (on the wall, since the TV's start, and which start), for how long, and whether it was asked for until Fajr */
     static final class State {
         long at, up, length;
         int boot;
+        boolean fajr;
     }
 
-    static State start(long wall, long up, int boot, long length) {
+    static State start(long wall, long up, int boot, long length, boolean fajr) {
         State s = new State();
-        s.at = wall; s.up = up; s.boot = boot;
+        s.at = wall; s.up = up; s.boot = boot; s.fajr = fajr;
         s.length = Math.max(0, Math.min(MOST, length));
         return s;
     }
 
-    static String line(State s) { return s == null || s.length <= 0 ? "" : s.at + ";" + s.up + ";" + s.boot + ";" + s.length; }
+    static String line(State s) { return s == null || s.length <= 0 ? "" : s.at + ";" + s.up + ";" + s.boot + ";" + s.length + (s.fajr ? ";f" : ""); }
 
     /** null: it is off (nothing kept, or a line that is not ours) */
     static State parse(String line) {
         if (line == null || line.isEmpty()) return null;
         String[] v = line.split(";");
-        if (v.length != 4) return null;
+        if (v.length != 4 && !(v.length == 5 && v[4].equals("f"))) return null;
         try {
             State s = new State();
-            s.at = Long.parseLong(v[0]); s.up = Long.parseLong(v[1]); s.boot = Integer.parseInt(v[2]); s.length = Long.parseLong(v[3]);
+            s.at = Long.parseLong(v[0]); s.up = Long.parseLong(v[1]); s.boot = Integer.parseInt(v[2]); s.length = Long.parseLong(v[3]); s.fajr = v.length == 5;
             return s.length <= 0 || s.length > MOST || s.up < 0 ? null : s;
         } catch (NumberFormatException e) { return null; }
     }
@@ -70,11 +71,15 @@ final class AsleepRule {
         return ASIS;
     }
 
-    /** what the adhan of a prayer due at {@code due} does ({@code due} 0: not known, so now) */
-    static int adhan(int mode, long left, long wall, long due) {
+    /**
+     * What the adhan of a prayer due at {@code due} does ({@code due} 0: not known, so now). A sleep until Fajr ({@code toFajr}) never touches that Fajr ({@code dawn}: this prayer is one), also when
+     * the times were corrected since and it comes earlier than the end; an hour or two are quiet to their last minute. {@code shows}: this prayer has a card on this TV: with none, «its card alone»
+     * would be nothing at all, so the quiet opening is heard
+     */
+    static int adhan(int mode, long left, long wall, long due, boolean toFajr, boolean dawn, boolean shows) {
         if (left <= 0) return ASIS;
-        if (due > 0 && due >= wall + left - EDGE) return ASIS;
-        return mode;
+        if (toFajr && (dawn || due > 0 && due >= wall + left - EDGE)) return ASIS;
+        return mode == CARD && !shows ? SOFT : mode;
     }
 
     /** the level of the quiet opening: never above the family's own; {@code own} -1: they left it as the TV's, whose step is {@code tv} of {@code max}. A step of the TV */

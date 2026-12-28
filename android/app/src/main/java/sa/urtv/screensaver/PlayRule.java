@@ -87,9 +87,11 @@ final class PlayRule {
     /** a game's rows as they answered; `n`: `people` in the digits of the rows. A row the game does not have is nothing to do. */
     static void suit(GameChips c, int people, String n, boolean small) {
         GameChips.Row kids = c.get("kids") != null ? c.get("kids") : c.get("age"), level = c.get("level"), who = c.get("who") != null ? c.get("who") : c.get("sides");
-        if (kids != null) kids.picked = small ? 1 : 0; else if (small && level != null) level.picked = 0;   // «للأطفال», or the easy level where that is what there is
-        for (String key : new String[] {"people", "players"}) { GameChips.Row r = c.get(key); if (r != null) for (int i = 0; i < r.opts.length; i++) if (r.opts[i].equals(n)) r.picked = i; }
-        if (who != null) if (people == 1) who.picked = 0; else if (who.picked == 0) who.picked = 1;   // «لحالي» is the first, two teams the second
+        if (kids != null) GameChips.lend(kids, small ? 1 : 0); else if (small && level != null) GameChips.lend(level, 0);   // «للأطفال», or the easy level where that is what there is
+        for (String key : new String[] {"people", "players"}) { GameChips.Row r = c.get(key); if (r != null) for (int i = 0; i < r.opts.length; i++) if (r.opts[i].equals(n)) GameChips.lend(r, i); }
+        if (who != null) if (people == 1) GameChips.lend(who, 0); else if (who.picked == 0) GameChips.lend(who, 1);   // «لحالي» is the first, two teams the second
+        GameChips.Row sides = c.get("sides"); int most = people - (c.get("who") != null ? 2 : 1);   // never more sides than people: beside «who» the row begins with two, alone it begins with «لحالي»
+        if (sides != null && people > 1 && sides.picked > most) GameChips.lend(sides, Math.max(0, most));
     }
 
     // ---------------------------------------------------------------- the evening

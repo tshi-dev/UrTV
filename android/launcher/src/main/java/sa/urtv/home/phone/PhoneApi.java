@@ -154,7 +154,7 @@ final class PhoneApi implements PhoneServer.Handler {
             }
             if (r.path.startsWith("/api/icon/")) return icon(r.path.substring("/api/icon/".length()));
             if (r.path.startsWith(THUMB_PATH)) return photoThumb(r.path.substring(THUMB_PATH.length()));
-            if (r.path.startsWith(SHOWN_PATH)) return jpeg(control.actions().showBack(r.client, (int) Math.min(number(r.path.substring(SHOWN_PATH.length())), ShowRule.MAX)));
+            if (r.path.startsWith(SHOWN_PATH)) return jpeg(control.actions().showBack(r.client, control.guest(secret), (int) Math.min(number(r.path.substring(SHOWN_PATH.length())), ShowRule.MAX)));
             return json(404, err("not_found"));
         }
 

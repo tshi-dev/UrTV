@@ -18,6 +18,7 @@ def body(src, head): return src.split(head)[1].split("\n    }\n")[0] if head in 
 ms, ad, prefs, own, store = (read(n) for n in ("MusicService.java", "Adhan.java", "Prefs.java", "OwnAdhan.java", "AudioStore.java"))
 err = body(ms, "private void onPlaybackError(int what, int extra) {")
 check("a failed adhan asks the rule before anything is said as missed", "AdhanKeep.afterFail(" in body(ms, "private boolean adhanAgain() {") and "adhanAgain()" in err and err.index("adhanAgain()") < err.index("setAdhanMissed"))
+check("R-1318: a file that opens well and fails at its first sound is counted to the end: no silence that begins again and again", "if (source != Prefs.SOURCE_ADHAN) retries = 0;" in ms and ms.split("setOnPreparedListener")[1].split("setOnInfoListener")[0].count("retries = 0") == 1)
 check("a dua is never given a muezzin's voice", "duaNow == null && adhanAgain()" in err)
 check("the voices kept are the general, the Fajr one and each prayer's own", "AdhanKeep.withEach(" in body(prefs, "int[] keptVoices(int count) {"))
 check("keeping, tidying and the row's words read the same list", "int[] wanted = prefs.keptVoices(VOICES);" in ad and "AdhanKeep.allSaved(prefs.keptVoices(VOICES)" in ad)
