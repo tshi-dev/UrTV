@@ -29,6 +29,7 @@ public class EngineGameActivity extends PartyActivity {
     @Override protected String gameName() { return def == null ? "" : def.name.get(S.en()); }   // asked twice for the phones, once in each language
     /** put together from the game's own definition */
     @Override protected GameHowTo.Content howtoContent() { return def == null ? null : GameHowTo.of(EngineHowTo.row(def, S.en(), S::tv)); }
+    @Override protected String howtoKey() { String k = def == null ? null : EngineHowTo.key(def); return k == null ? id() : k; }
     @Override protected boolean inPlay() { return screen == Screen.ASK || screen == Screen.REVEAL || screen == Screen.BOARD; }
 
     @Override protected void onCreate(Bundle b) {
@@ -175,6 +176,44 @@ public class EngineGameActivity extends PartyActivity {
             default: if (back) openPause(); else if (ok) onward();
         }
     }
+
+    // ---------------------------------------------------------------- the moving «طريقة اللعب»: these same screens over a round that is only for show
+
+    private GameDef.Text say(String v) { return new GameDef.Text(v, en ? v : ""); }
+    /** the question for show of the kind this game has most, five times over */
+    private GameDef.Def showDef(String kind) {
+        GameDef.Item it = new GameDef.Item(); String[] a = HowToShow.sample(kind, S::tv); it.t = kind; it.q = say(a[0]);
+        switch (kind) {
+            case "choose": case "odd": for (int i = 1; i < a.length; i++) it.o.add(say(a[i])); it.a = HowToShow.right(kind); break;
+            case "order": for (int i = 1; i < a.length; i++) it.o.add(say(a[i])); break;
+            case "pairs": for (int i = 1; i < a.length; i += 2) it.pairs.add(new GameDef.Text[] {say(a[i]), say(a[i + 1])}); break;
+            case "tf": it.tf = true; break; case "closest": it.num = Double.parseDouble(a[1]); break; case "draw": it.word = say(a[1]); it.answers.add(a[1]); break;
+            case "vote": break; default: it.answers.add(a[1]);
+        }
+        GameDef.Def d = def.copy(); d.teams = false; d.minPlayers = 1; d.maxPlayers = 10; d.rounds = 5; d.points = 3; d.items = new ArrayList<>(); for (int i = 0; i < 5; i++) d.items.add(it); return d;
+    }
+    @Override protected void howtoPose(HowToScript s, HowToScene v) {
+        GameDef.Def d = def; GameEngine g = eng; Screen on = screen; String[] sn = sideNames; int[] sw = sideWho; List<int[]> st = strokes; int b = s.beat; String kind = howtoKey().split(":")[1]; boolean end = s.step == 2 && b == 1, sent = s.step == 2 || s.step == 1 && b == s.beats[1].length - 1;
+        Runnable back = aside(s.step == 0 ? 0 : s.step == 1 ? 5000 + s.before(false) : 0);
+        try {
+            String name = def.name.get(en); def = showDef(kind); def.name = say(name); for (int seed = 0; seed < 200; seed++) { eng = new GameEngine(def, def.items, 3, 0, new java.util.Random(seed), null); if (eng.shown().length == 0 || java.util.Arrays.equals(eng.shown(), HowToShow.SHUFFLED)) break; }
+            boolean bank = def.score.equals("bank"); sideNames = bank ? new String[] {S.t("الفريق كله")} : names; sideWho = GamePeople.table(null, eng.sides, 0); score = new GameScore(eng.sides); screen = end ? Screen.BOARD : s.step == 2 ? Screen.REVEAL : Screen.ASK;
+            if (kind.equals("draw")) { boolean second = s.step > 0; if (second) { eng.reveal(); eng.next(); def.items.get(0).word = say(S.tv("بيت")); def.items.get(0).answers.set(0, S.tv("بيت")); } int[] n = {0, 1, 4, 7, 9}; strokes = HowToShow.ink(second ? HowToShow.HOUSE : HowToShow.SUN, second ? s.step == 1 && b == 0 ? 2 : 4 : n[Math.min(b, 4)]); }
+            if (kind.equals("buzz")) { if (sent) eng.buzz(0, 0); if (s.step == 2) eng.judgeBuzz(true); }
+            else { if (sent || s.step == 1 && b > 0) showAnswer(kind, 1, true); if (sent) showAnswer(kind, 0, true); if (s.step == 2) { showAnswer(kind, 2, false); eng.reveal(); } }
+            if (s.step == 2) sync(); draw();
+        } finally { def = d; eng = g; screen = on; sideNames = sn; sideWho = sw; strokes = st; back.run(); }
+    }
+    /** what one of the three sends: the first one is the fastest and right, the second is right too, the third is not (or the farthest from the number) */
+    private void showAnswer(String kind, int p, boolean ok) {
+        GameDef.Item it = eng.item(); Object a;
+        switch (kind) {
+            case "choose": case "odd": a = ok ? it.a : 0; break; case "tf": a = ok; break; case "vote": a = p == 1 ? 2 : 1; break; case "order": case "pairs": a = ok ? new int[] {2, 0, 1} : new int[] {0, 1, 2}; break;
+            case "closest": a = Double.parseDouble(HowToShow.written("closest")[p]); break; default: a = ok ? it.answers.get(0) : "؟!";
+        }
+        eng.answer(p, a, p == 0 ? 0 : 6000);
+    }
+    @Override protected void howtoTick(HowToScript s, long ms) { if (s.step < 2 && eng == null) showBar(def.seconds * 1000L, ms); }
 
     // ---------------------------------------------------------------- the screens
 

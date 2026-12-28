@@ -103,11 +103,11 @@ final class HowToShow {
 
     /** the games that have it (the engine's games: `engine`) */
     static final String[] IDS = {"quiz", "letter-hive", "emoji", "logic", "maths", "closest", "quran-verse", "who-said", "reciter", "author", "draw", "forehead", "charades", "liar", "night", "missing-word", "khanat", "word5", "odd-one"};
-    static boolean has(String id) { return Arrays.asList(IDS).contains(id); }
+    static boolean has(String id) { return id.startsWith(HowToScript.ENGINE) || Arrays.asList(IDS).contains(id); }
 
     /** three steps of beats, or null for a game that has none */
     static Beat[][] of(String id, boolean en, Words w) {
-        if (id == null) return null;
+        if (id == null) return null; if (id.startsWith(HowToScript.ENGINE)) return engine(id.split(":")[1], id.endsWith(":bank"), en, w);
         switch (id) {
             case "quiz": return quiz(w);
             case "letter-hive": return hive(en, w);
@@ -257,7 +257,7 @@ final class HowToShow {
     static Pic spell(boolean en, Words w, String typed, int[] seen, int finger) {
         Pic p = row(new Pic(SCREEN), en, typed, null, 16, 24, 57); float fx = -1, fy = 0; char now = finger >= 0 && finger < typed.length() ? typed.charAt(finger) : 0;
         for (int k = 0; k < 31; k++) {
-            int c = k % 7, r = k / 7; float x = 12 + (en ? 6 - c : c) * 41.5f, y = 116 + r * 72; char ch = KEYS.charAt(k); int col = 0; /* one letter in two spellings */ if (seen != null) for (int i = 0; i < 5; i++) if (TRY.charAt(i) == ch || TRY.charAt(i) == 'ة' && ch == 'ه') col = Math.max(col, seen[i]);
+            int c = k % 7, r = k / 7; float x = 12 + (en ? 6 - c : c) * 41.5f, y = 116 + r * 72; char ch = KEYS.charAt(k); int col = 0; if (seen != null) for (int i = 0; i < 5; i++) if (TRY.charAt(i) == ch || TRY.charAt(i) == '\u0629' && ch == '\u0647') col = Math.max(col, seen[i]);
             p.r(x, y, 38, 64, 9, tile(col)).t(x, y, 38, 58, 27, col == 1 ? WHITE : WORD, "" + ch); if (ch == now) { fx = x + 19; fy = y + 44; }
         }
         float ex = en ? 95 : 136.5f, dx = en ? 12 : 219.5f; p.r(ex, 404, 79.5f, 64, 9, GOLD).t(ex, 404, 79.5f, 58, 24, WORD, w.in("إدخال")).r(dx, 404, 79.5f, 64, 9, WORD).t(dx, 404, 79.5f, 58, 24, WHITE, w.in("حذف"));
@@ -277,6 +277,74 @@ final class HowToShow {
         return new Beat[][] {{b(1300, seen, secret(g, w.in("اضغط مطوّلًا وشوف كلمتك"), null, null, false, true)), b(2400, seen, secret(g, null, w.in("قهوة"), topic, true, true))},
             {b(2300, talk, says(g, ask, w.in("اسأل %s").replace("%s", o[0]))), b(1000, vote, list(g, who, o, -1, -1)), b(700, vote, list(g, who, o, -1, 1)), b(1300, vote, list(g, who, o, 1, -1))},
             {b(2600, tell(w.in("كشفتوا السر"), w.in("اللي مو معنا: %s").replace("%s", none)), says(GREEN, w.in("كشفتوا السر"), null)), b(2500, rank(w.in("سارة"), "1", o[0], "1", o[2], "1"), says(NIGHT, "1", w.in("نقطة وحدة")))}};
+    }
+
+    // ---- the engine's games: one round for show of each kind of question (EngineGameActivity.howtoPose draws the same one)
+
+    /** `{the question, its parts…}` of a kind: the answers to choose from (the right one is `RIGHT`), the things in their order, or the pairs one after the other */
+    static String[] sample(String kind, Words w) {
+        switch (kind) {
+            case "tf": return w(w, "الشمس تطلع من الشرق", "صح", "غلط");
+            case "odd": return w(w, "أي واحد ما يشبه الباقين؟", "تفاح", "كرسي", "موز", "عنب");
+            case "order": return w(w, "رتّبها من الأصغر للأكبر", "نملة", "قطة", "جمل");
+            case "pairs": return w(w, "وين يعيش كل واحد؟", "سمكة", "البحر", "جمل", "الصحراء", "أسد", "الغابة");
+            case "word": return w(w, "وش عاصمة السعودية؟", "الرياض");
+            case "blank": return w(w, "في التأني ___", "السلامة");
+            case "closest": return w(w, "كم متر طول برج المملكة؟", "302");
+            case "draw": return w(w, "شمس", "شمس");
+            case "buzz": return w(w, "شجرة يطلع منها التمر", "النخلة");
+            case "vote": return w(w, "مين أكثر واحد يضحك؟");
+            default: return w(w, "وش عاصمة السعودية؟", "جدة", "الرياض", "الدمام", "أبها");
+        }
+    }
+    /** the place of the right answer in `sample`, for the kinds that are chosen from */
+    static int right(String kind) { return kind.equals("tf") ? 0 : 1; }
+    /** how three things are shown when their order is asked: what stands first is the second one, then the third, then the first (GameEngine.shown) */
+    static final int[] SHUFFLED = {1, 2, 0};
+    /** things to press one after the other: the first `n` of `order` have their number */
+    static Pic order(int[] ground, String q, String[] o, int[] order, int n, String send, int finger) {
+        Pic p = new Pic(ground).r(14, 20, 284, 120, 24, CARD).w(26, 20, 260, 112, 36, WORD, q);
+        for (int i = 0; i < o.length; i++) { float y = 156 + i * 96; int at = -1; for (int k = 0; k < n; k++) if (order[k] == i) at = k; p.r(14, y, 284, 86, 22, at >= 0 ? GOLD : CARD).t(76, y, 210, 78, 40, WORD, o[i]); if (at >= 0) p.c(48, y + 43, 22, WORD).t(26, y + 18, 44, 46, 30, WHITE, "" + (at + 1)); if (i == finger) p.f(true, 210, y + 60); }
+        return p.r(14, 456, 284, 80, 22, GOLD).t(24, 456, 264, 72, 40, WORD, send).f(finger == o.length, 156, 508);
+    }
+    private static Beat[][] engine(String kind, boolean bank, boolean en, Words w) {
+        if (kind.equals("draw")) return draw(en, w);
+        String[] a = sample(kind, w); String q = a[0], yes = w.in("صح"), send = w.in("أرسل"), sent = w.in("وصل جوابك"), sara = w.in("سارة"); int[] g = BLUE; Pic asked, out, ok = says(GREEN, yes, null); Beat[] see, act;
+        Beat end = b(2600, bank ? rank(w.in("الفريق كله"), "3") : kind.equals("vote") ? rank(sara, "1", w.in("نورة"), "1", w.in("فهد"), "0") : kind.equals("buzz") ? rank(sara, "3", w.in("فهد"), "0", w.in("نورة"), "0") : rank(sara, "3", w.in("فهد"), "2", w.in("نورة"), kind.equals("closest") ? "1" : "0"), bank ? ok : says(NIGHT, w.in("الأول"), null));
+        switch (kind) {
+            case "choose": case "odd": {
+                String[] o = Arrays.copyOfRange(a, 1, 5); asked = asks(q, o, -1); out = asks(q, o, 1); see = new Beat[] {b(3400, asked, pick(g, q, o, -1, -1))};
+                act = new Beat[] {b(900, asked, pick(g, q, o, -1, -1)), b(700, asked, pick(g, q, o, -1, 1)), b(1700, asked, pick(g, q, o, 1, -1)), b(1200, asked, pick(g, q, o, 1, -1))}; break;
+            }
+            case "tf": case "vote": {
+                boolean vote = kind.equals("vote"); String[] o = vote ? w(w, "فهد", "نورة") : new String[] {a[1], a[2]}; asked = vote ? tell(q, null) : asks(q, o, -1); out = vote ? turn(q, o[0]) : asks(q, o, 0); if (vote) ok = says(GREEN, "+1", null); see = new Beat[] {b(3200, asked, list(g, q, o, -1, -1))};
+                act = new Beat[] {b(900, asked, list(g, q, o, -1, -1)), b(700, asked, list(g, q, o, -1, 0)), b(2400, asked, list(g, q, o, 0, -1))}; break;
+            }
+            case "order": case "pairs": {
+                boolean two = kind.equals("pairs"); String[] o = new String[3], shown = new String[3], all = new String[two ? 6 : 3];
+                for (int i = 0; i < 3; i++) { o[i] = two ? a[2 + 2 * i] : a[1 + i]; } for (int i = 0; i < 3; i++) shown[i] = o[SHUFFLED[i]];
+                String[] open = new String[all.length]; for (int i = 0; i < 3; i++) if (two) { all[2 * i] = a[1 + 2 * i]; all[2 * i + 1] = shown[i]; open[2 * i] = a[1 + 2 * i]; open[2 * i + 1] = o[i]; } else { all[i] = shown[i]; open[i] = (i + 1) + ". " + o[i]; }
+                asked = things(q, all, false); out = things(q, open, true); int[] press = {2, 0, 1}; see = new Beat[] {b(3200, asked, order(g, q, shown, press, 0, send, -1))};
+                act = new Beat[] {b(700, asked, order(g, q, shown, press, 0, send, -1)), b(800, asked, order(g, q, shown, press, 1, send, 2)), b(800, asked, order(g, q, shown, press, 2, send, 0)), b(800, asked, order(g, q, shown, press, 3, send, 1)), b(700, asked, order(g, q, shown, press, 3, send, 3)), b(1300, asked, says(g, sent, null))}; break;
+            }
+            case "buzz": {
+                String me = w.in("أنا!"); asked = tell(q, w.in("أسرعكم يجاوب")); Pic mine = turn(q, w.in("سارة تجاوب")); out = asks(q, null, a[1]); see = new Beat[] {b(3200, asked, button(g, w.in("تعرف الجواب؟"), me, false))};
+                act = new Beat[] {b(900, asked, button(g, w.in("تعرف الجواب؟"), me, false)), b(700, asked, button(g, w.in("تعرف الجواب؟"), me, true)), b(2700, mine, says(g, w.in("أنت الأول"), w.in("جاوب بصوت عالي")))}; break;
+            }
+            case "closest": {
+                String n = written("closest")[0]; asked = asks(q, w.in("اكتبوا أقرب رقم في جوالاتكم"), null); out = asks(q, null, a[1]); ok = says(GREEN, w.in("الأقرب"), null); see = new Beat[] {b(3000, asked, keys(en, g, q, "", send, -1))}; act = new Beat[6];
+                for (int i = 0; i < 3; i++) act[i] = b(700, asked, keys(en, g, q, n.substring(0, i + 1), send, n.charAt(i) - '0')); act[3] = b(600, asked, keys(en, g, q, n, send, -1)); act[4] = b(700, asked, keys(en, g, q, n, send, 10)); act[5] = b(1500, asked, says(g, sent, n)); break;
+            }
+            default: {   // word, blank
+                String open = q.replace("___", "…"), hint = w.in("إجابتك"); asked = asks(open, w.in("اكتبوا الجواب في جوالاتكم"), null); out = asks(q.replace("___", a[1]), null, a[1]); see = new Beat[] {b(3200, asked, write(g, open, "", hint, send, false))};
+                act = new Beat[] {b(900, asked, write(g, open, "", hint, send, false)), b(1300, asked, write(g, open, a[1], hint, send, false)), b(700, asked, write(g, open, a[1], hint, send, true)), b(1500, asked, says(g, sent, a[1]))};
+            }
+        }
+        return new Beat[][] {see, act, {b(2800, out, ok), end}};
+    }
+    /** a question over three things, or over three pairs in two columns; `lit` once they are right */
+    private static Pic things(String q, String[] o, boolean lit) {
+        Pic p = new Pic(SCREEN).r(22, 16, 436, 70, 16, CARD).w(34, 16, 412, 64, 32, WORD, q); boolean two = o.length == 6; for (int i = 0; i < o.length; i++) { float x = two ? 22 + i % 2 * 222 : 22, y = 98 + (two ? i / 2 : i) * 54; p.r(x, y, two ? 214 : 436, 46, 12, lit ? GOLD : DIM).t(x + 8, y, two ? 198 : 420, 42, 27, lit ? WORD : WHITE, o[i]); } return p;
     }
 
     /** the numbers three people write */

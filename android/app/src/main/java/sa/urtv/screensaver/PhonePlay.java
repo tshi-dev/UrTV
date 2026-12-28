@@ -22,7 +22,7 @@ final class PhonePlay {
     static PhonePlay open(final GameActivity ctx, final String game) {
         InetAddress lan = QuizActivity.lanAddress();
         if (lan == null) return null;
-        final String id = ctx.id(); final GameHowTo.Content words = ctx.howtoContent();
+        final String id = ctx.howtoKey(); final GameHowTo.Content words = ctx.howtoContent();
         Random rnd = new java.security.SecureRandom();   // the room code and the tokens are not guessable from a seed
         GamePhoneRoom room = new GamePhoneRoom(QuizRoom.freshCode(rnd, System.currentTimeMillis()), System::currentTimeMillis, rnd);
         room.simple(GamePrefs.simple(ctx)); room.homes(HomeStore.homes(ctx));

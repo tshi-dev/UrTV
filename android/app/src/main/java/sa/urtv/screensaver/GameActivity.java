@@ -225,9 +225,11 @@ public abstract class GameActivity extends Activity {
     protected boolean drawHowTo() { return false; }
 
     // the moving part (HowToScene): the game gives the beats and, for each, puts a round that is only for show in its own fields and draws its own screen
+    /** what the moving part is found under (HowToShow.of): the game's id, or for a game of the engine what it is made of */
+    protected String howtoKey() { return id(); }
     /** the beats for the way of playing that is chosen now; null: this game has words only */
     protected HowToScript howtoScript() {
-        HowToShow.Beat[][] show = withPhones() ? HowToShow.of(id(), en, S::tv) : null; if (show != null) return HowToScript.phones(id(), show, scene.moves && scene.on());
+        HowToShow.Beat[][] show = withPhones() ? HowToShow.of(howtoKey(), en, S::tv) : null; if (show != null) return HowToScript.phones(howtoKey(), show, scene.moves && scene.on());
         int[][] beats = withPhones() ? null : howtoRemote(); return beats == null ? null : new HowToScript(id(), HowToScript.REMOTE, beats, scene.moves && scene.on());
     }
     /** the beats with one remote, in milliseconds; null: this game has none */

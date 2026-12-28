@@ -48,8 +48,22 @@ final class HowToScript {
         {"odd-one", REMOTE, "كلكم تشوفون الكلمة، إلا واحد", "كل واحد يقول جملة، ثم أشّروا على واحد", "كشفتوه؟ نقطة لكم. ما انكشف؟ له نقطتين"},
         {"letter-hive", PHONES, "كل فريق يوصّل بين جهتيه", "تعرف الجواب؟ اضغط الزر قبل غيرك", "أول سلسلة من جهة لجهة تفوز"},
     };
+    /** a game that the engine plays (docs/GAME-ENGINE.md) is explained by the kind of question it has most and by its scoring: `engine:choose:first` in place of its id (EngineHowTo.key) */
+    static final String ENGINE = "engine:";
+    /** `{the kind of question, what you see, what you do, how you win where the scoring does not say it}` */
+    static final String[][] KINDS = {
+        {"choose", "السؤال يطلع على التلفزيون", "اضغط الجواب في جوالك", null}, {"tf", "جملة تطلع على التلفزيون", "اختر في جوالك: صح أو غلط", null}, {"odd", "واحد منها ما يشبه الباقين", "اختره في جوالك", null},
+        {"order", "أشياء تطلع بدون ترتيب", "اضغطها في جوالك من الأول للأخير", null}, {"pairs", "لكل واحد شي يناسبه", "اضغط ما يناسبها في جوالك بالترتيب", null}, {"word", "السؤال يطلع على التلفزيون", "اكتب الجواب في جوالك وأرسله", null},
+        {"blank", "جملة ناقصها كلمة", "اكتب الكلمة في جوالك وأرسلها", null}, {"closest", "سؤال جوابه رقم", "اكتب رقمك في جوالك وأرسله", null}, {"draw", "دورك؟ ارسم الكلمة على جوالك", "رسم غيرك؟ اكتب وش هي في جوالك", "كل تخمين صح بنقاط، ومن رسم له نقطة"},
+        {"buzz", "السؤال يطلع على التلفزيون", "تعرف الجواب؟ اضغط الزر قبل غيرك", "الجواب الصح بنقاط، والأعلى يفوز"}, {"vote", "السؤال يطلع على التلفزيون", "صوّت في جوالك للاعب الأنسب", "صوّت مع الأغلبية؟ نقطة لك"}};
+    /** GameDef.SCORES */
+    static final String[][] WINS = {{"first", "الأسرع ياخذ أكثر، والأعلى نقاط يفوز"}, {"all", "كل صح بنقاطه، والأعلى نقاط يفوز"}, {"speed", "الأسرع ياخذ أكثر، والأعلى نقاط يفوز"}, {"closest", "الأقرب ياخذ أكثر، والأعلى نقاط يفوز"}, {"bank", "كلكم فريق: أكثركم صح؟ تزيد نقاطكم"}};
+    private static String[] engine(String[] k) {
+        String win = null; for (String[] w : WINS) if (w[0].equals(k[2]) && !(k[2].equals("closest") && !k[1].equals("closest"))) win = w[1]; if (win == null) win = WINS[0][1];   // «closest» counts for a number only (EngineHowTo)
+        for (String[] r : KINDS) if (r[0].equals(k[1])) return new String[] {r[1], r[2], r[3] == null ? win : r[3]}; return null;
+    }
     /** the three lines of a game for one way of playing it, or null */
-    static String[] lines(String id, String way) { for (String[] r : LINES) if (r[0].equals(id) && r[1].equals(way)) return new String[] {r[2], r[3], r[4]}; return null; }
+    static String[] lines(String id, String way) { if (id.startsWith(ENGINE)) return engine(id.split(":")); for (String[] r : LINES) if (r[0].equals(id) && r[1].equals(way)) return new String[] {r[2], r[3], r[4]}; return null; }
 
     final String way; final String[] lines; HowToShow.Beat[][] show; final int[][] beats; final int[] still; final boolean moves;
     int step, beat; private long since = -1; private int again;

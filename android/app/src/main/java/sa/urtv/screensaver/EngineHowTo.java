@@ -35,6 +35,11 @@ final class EngineHowTo {
         return v;
     }
 
+    /** what its moving part is found under (HowToScript.ENGINE): the kind of question it has most, the first of them when two are even, and how it scores; null for a game with no question */
+    static String key(GameDef.Def d) {
+        String best = null; int most = 0; for (GameDef.Item i : d.items) { int n = 0; for (GameDef.Item x : d.items) if (x.t.equals(i.t)) n++; if (n > most) { most = n; best = i.t; } } return best == null ? null : HowToScript.ENGINE + best + ":" + d.score;
+    }
+
     /** the registry's kind of row (GameHowTo.of), or null for a game with no question */
     static String[] row(GameDef.Def d, boolean english, Words w) {
         List<String> steps = new ArrayList<>(), score = new ArrayList<>(); steps.add(w.in(JOIN)); if (d.teams) steps.add(w.in(TEAMS));
