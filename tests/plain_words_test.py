@@ -68,7 +68,7 @@ check("R-857: the TV's timer has its new name in the add-on's description and in
 rows = re.search(r'WATCH_NEXT_TITLE = S\.n\("([^"]+)"\)', read(HOME / "TvRowsPick.java")).group(1)
 hides = [w for w in said(guests_tv) if w.startswith("صورك وألبوماتك")]
 check("R-857: what hides from the guests is named as the home names it", len(hides) == 1 and rows in hides[0], hides)
-news = read(ROOT / "CHANGELOG.md").split("## 4.5", 1)[1].split("\n## ", 1)[0] + read(ROOT / "docs/FEATURES.md")
+news = read(ROOT / "CHANGELOG.md").split("## 4.4\n", 1)[1].split("\n## ", 1)[0] + read(ROOT / "docs/FEATURES.md")
 check("R-857: they look for the moon in the evening of the 29th; the night of the 29th is the one before that day", "ليلة ٢٩ رمضان" not in news and "مساء يوم ٢٩ رمضان" in news)
 
 print("\nALL PASS" if not failed else f"\n{failed} FAILED")

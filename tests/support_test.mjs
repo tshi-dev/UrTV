@@ -13,7 +13,7 @@ try {
   const run = (...a) => spawnSync('java', ['-cp', tmp, 'sa.urtv.screensaver.SupportRun', ...a], { encoding: 'utf8' }).stdout.trim();
   const [x, y, on] = run('random').split(' ');
   check('the numbers are 32 letters and never the same', /^[0-9a-f]{32}$/.test(x) && /^[0-9a-f]{32}$/.test(y) && x !== y);
-  check('it is off until the site is online: no row, no page, no question to the network', on === 'false' && /if \(Support\.on\(\) && !NowPlayingBridge\.kidsOn\(this\)\) row/.test(src('SettingsActivity')) && /if \(!Support\.on\(\)\) \{ finish\(\); return; \}/.test(src('SupportActivity')));
+  check('it is on with our own site and its whole public key, and every part still asks Support.on() first: no row, no page, no question to the network without them', on === 'true' && /SITE = "https:\/\/urtv\.tv", KEY = "3059301306072a8648ce3d020106082a8648ce3d030107034200[0-9a-f]{130}"/.test(src('Support')) && /return !SITE\.isEmpty\(\) && !KEY\.isEmpty\(\)/.test(src('Support')) && /if \(Support\.on\(\) && !NowPlayingBridge\.kidsOn\(this\)\) row/.test(src('SettingsActivity')) && /if \(!Support\.on\(\)\) \{ finish\(\); return; \}/.test(src('SupportActivity')));
   check('a typed code is cleaned, a broken one is nothing', run('clean', 'k7m4 p2xd') === '[K7M4P2XD]' && run('clean', 'k7m4') === '[]');
   const at = (n, step) => Array.from({ length: n }, (_, i) => String(i * step));
   check('R-1216: the heading is one line that fits in both languages, and the code\'s field has no padding that cuts its letters', (src('SupportActivity').match(/page\.put\(heading\(/g) || []).length === 2 && /v\.setSingleLine\(true\);\s*while \(size > 60/.test(src('SupportActivity')) && /in\.setPadding\(0, 0, 0, 0\)/.test(src('SupportActivity')));
