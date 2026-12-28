@@ -172,7 +172,8 @@ final class SchoolHome {
     /** the last day before Ramadan or in it, once a year: the same time, or another one. Both are kept, and the settings' row has it at any time */
     private void question(SchoolRule.Plan p) {
         int[] tomorrow = Eid.house(a, cfg.fragment, day + 1);
-        if (!SchoolRule.asks(p, tomorrow, School.asked(a)) || ask != null && ask.isShowing() || host.kids() || !a.hasWindowFocus()) return;
+        if (!SchoolRule.asks(p, tomorrow, School.asked(a)) || ask != null && ask.isShowing() || host.kids() || !OneAsk.may() || !a.hasWindowFocus()) return;
+        OneAsk.asked();
         School.keep(a, "asked", tomorrow[0]);
         ask = new Ask(a, R.drawable.ic_school, S.t("في رمضان تطلعون في وقت ثاني؟"), S.t("الحين تطلعون للمدرسة الساعة %s", ClockText.time(p.first / 60, p.first % 60, cfg.clock24(), Digits.latin())))
                 .answer(S.t("إيه، وقت ثاني"), () -> {   // a page of our settings: behind the family's lock when they locked them
