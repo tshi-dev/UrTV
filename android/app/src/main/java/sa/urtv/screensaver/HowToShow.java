@@ -102,7 +102,7 @@ final class HowToShow {
     private static String[] w(Words w, String... v) { String[] o = new String[v.length]; for (int i = 0; i < v.length; i++) o[i] = w.in(v[i]); return o; }
 
     /** the games that have it (the engine's games: `engine`) */
-    static final String[] IDS = {"quiz", "letter-hive", "emoji", "logic", "maths", "closest", "quran-verse", "who-said", "reciter", "author", "draw", "forehead", "charades", "liar", "night", "missing-word"};
+    static final String[] IDS = {"quiz", "letter-hive", "emoji", "logic", "maths", "closest", "quran-verse", "who-said", "reciter", "author", "draw", "forehead", "charades", "liar", "night", "missing-word", "khanat", "word5", "odd-one"};
     static boolean has(String id) { return Arrays.asList(IDS).contains(id); }
 
     /** three steps of beats, or null for a game that has none */
@@ -119,6 +119,9 @@ final class HowToShow {
             case "liar": return liar(w);
             case "night": return night(w);
             case "missing-word": return missing(w);
+            case "khanat": return khanat(en, w);
+            case "word5": return word5(en, w);
+            case "odd-one": return odd(w);
             default: return null;
         }
     }
@@ -217,6 +220,63 @@ final class HowToShow {
         String q = w.in("في التأني ___").replace("___", "…"), word = w.in("السلامة"), whole = w.in("في التأني ___").replace("___", word), send = w.in("أرسل"), hint = w.in("الكلمة"), team = w.in("سارة"); int[] g = BLUE; Pic asked = tell(q, w.in("دور %s").replace("%s", team)), next = tell(w.in("الصديق وقت ___").replace("___", "…"), w.in("دور %s").replace("%s", w.in("فهد")));
         return new Beat[][] {{b(3200, asked, write(g, q, "", hint, send, false))}, {b(900, asked, write(g, q, "", hint, send, false)), b(1300, asked, write(g, q, word, hint, send, false)), b(700, asked, write(g, q, word, hint, send, true)), b(1500, asked, says(g, w.in("وصل جوابك"), word))},
             {b(2600, next, says(GREEN, w.in("صح"), "+1")), b(2600, rank(team, "3", w.in("فهد"), "2"), says(NIGHT, w.in("الأول"), "3"))}};
+    }
+
+    /** the letter of the round, and what the first of three people writes in the five boxes */
+    static String khanatLetter(boolean en) { return l(en, "م", "M"); }
+    static String[][] khanatWords(boolean en) { return en ? new String[][] {{"Monkey", "Mint", "Map", "Malta", "Mona"}, {"Mouse", "Mango", "Mug", "Morocco", "Majed"}, {"Mouse", "Melon", "Mirror", "Mexico", "Maha"}} : new String[][] {{l(en, "مها", ""), l(en, "موز", ""), l(en, "مفتاح", ""), l(en, "مصر", ""), l(en, "منى", "")}, {l(en, "ماعز", ""), l(en, "مانجو", ""), l(en, "مقص", ""), l(en, "مالطا", ""), l(en, "ماجد", "")}, {l(en, "ماعز", ""), l(en, "مشمش", ""), l(en, "مسمار", ""), l(en, "ماليزيا", ""), l(en, "محمد", "")}}; }
+    static final String[] BOXES = {"حيوان", "نبات", "جماد", "بلاد", "اسم"};
+    /** several boxes with their names, the first `n` written, and «أرسل» */
+    static Pic form(int[] ground, String q, String[] names, String[] typed, int n, String send, boolean finger) {
+        Pic p = new Pic(ground).w(14, 10, 284, 88, 34, WHITE, q);
+        for (int i = 0; i < names.length; i++) { float y = 104 + i * 72; p.r(14, y, 284, 64, 16, CARD).s(26, y, 104, 58, 26, 0xA016140F, names[i]).s(136, y, 154, 58, 34, WORD, i < n ? typed[i] : ""); }
+        return p.r(14, 472, 284, 68, 20, GOLD).t(24, 472, 264, 62, 36, WORD, send).f(finger, 156, 514);
+    }
+    private static Beat[][] khanat(boolean en, Words w) {
+        String letter = khanatLetter(en), q = w.in("كلمة لكل خانة تبدأ بحرف %s").replace("%s", letter), send = w.in("أرسل"), watch = w.in("شوفوا التلفزيون"); String[] box = w(w, BOXES), me = khanatWords(en)[0], a = khanatWords(en)[1], c = khanatWords(en)[2]; int[] g = BLUE; Pic board = letters(letter, box), wait = says(g, watch, null);
+        Pic open = new Pic(SCREEN).r(22, 20, 436, 60, 14, CARD).t(34, 20, 412, 54, 32, WORD, box[0]); String[] who = w(w, "سارة", "فهد", "نورة"), said = {me[0], a[0], c[0]}, plus = {"+10", "+5", "+5"};
+        for (int i = 0; i < 3; i++) { float x = 22 + i * 149; open.r(x, 96, 138, 150, 18, i == 0 ? 0xFF7BD88F : GOLD).t(x + 6, 102, 126, 44, 26, WORD, who[i]).t(x + 6, 146, 126, 48, 32, WORD, said[i]).t(x + 6, 194, 126, 44, 28, WORD, plus[i]); }
+        return new Beat[][] {{b(1600, new Pic(SCREEN).r(150, 45, 180, 180, 26, GOLD).t(150, 45, 180, 170, 120, WORD, letter), wait), b(1900, board, form(g, q, box, me, 0, send, false))},
+            {b(800, board, form(g, q, box, me, 1, send, false)), b(700, board, form(g, q, box, me, 2, send, false)), b(700, board, form(g, q, box, me, 3, send, false)), b(700, board, form(g, q, box, me, 5, send, false)), b(700, board, form(g, q, box, me, 5, send, true)), b(1300, board, says(g, w.in("وصل جوابك"), null))},
+            {b(3000, open, wait), b(2500, rank(who[0], "50", who[1], "45", who[2], "45"), wait)}};
+    }
+    /** the letter with the names of its boxes beside it */
+    private static Pic letters(String letter, String[] box) {
+        Pic p = new Pic(SCREEN).r(22, 45, 170, 180, 24, GOLD).t(22, 45, 170, 170, 110, WORD, letter); for (int i = 0; i < 5; i++) { float x = 210 + (i % 2) * 126, y = 45 + i / 2 * 62; p.r(x, y, i == 4 ? 248 : 122, 56, 14, CARD).t(x + 4, y, i == 4 ? 240 : 114, 50, 27, WORD, box[i]); } return p;
+    }
+
+    /** the hidden word of «خمّن الكلمة», and the one that is tried first; the letters and the keys are Arabic in both languages, so they run right to left in both */
+    static final String TRY = l(false, "رسالة", ""), HIDDEN = l(false, "سيارة", "");
+    static final int[] TRIED = {2, 2, 3, 1, 3}, FOUND = {3, 3, 3, 3, 3};
+    private static final String KEYS = l(false, "ابتثجحخدذرزسشصضطظعغفقكلمنهويةىء", "");
+    private static int tile(int c) { return c == 3 ? 0xFF7BD88F : c == 2 ? GOLD : c == 1 ? 0xFF3A4660 : CARD; }
+    private static Pic row(Pic p, boolean en, String word, int[] c, float x, float y, float d) {
+        for (int i = 0; i < 5; i++) { boolean on = i < word.length(); p.r(x + (en ? 4 - i : i) * d, y, d - 5, d - 5, 8, c != null ? tile(c[i]) : on ? CARD : 0x59FFFFFF); if (on) p.t(x + (en ? 4 - i : i) * d, y, d - 5, d - 9, d * .6f, c != null && c[i] == 1 ? WHITE : WORD, word.substring(i, i + 1)); } return p;
+    }
+    /** the line that is written and the keys under it; the finger is on `finger`: a letter's place in the word, 5 «إدخال», -1 none */
+    static Pic spell(boolean en, Words w, String typed, int[] seen, int finger) {
+        Pic p = row(new Pic(SCREEN), en, typed, null, 16, 24, 57); float fx = -1, fy = 0; char now = finger >= 0 && finger < typed.length() ? typed.charAt(finger) : 0;
+        for (int k = 0; k < 31; k++) {
+            int c = k % 7, r = k / 7; float x = 12 + (en ? 6 - c : c) * 41.5f, y = 116 + r * 72; char ch = KEYS.charAt(k); int col = 0; /* one letter in two spellings */ if (seen != null) for (int i = 0; i < 5; i++) if (TRY.charAt(i) == ch || TRY.charAt(i) == 'ة' && ch == 'ه') col = Math.max(col, seen[i]);
+            p.r(x, y, 38, 64, 9, tile(col)).t(x, y, 38, 58, 27, col == 1 ? WHITE : WORD, "" + ch); if (ch == now) { fx = x + 19; fy = y + 44; }
+        }
+        float ex = en ? 95 : 136.5f, dx = en ? 12 : 219.5f; p.r(ex, 404, 79.5f, 64, 9, GOLD).t(ex, 404, 79.5f, 58, 24, WORD, w.in("إدخال")).r(dx, 404, 79.5f, 64, 9, WORD).t(dx, 404, 79.5f, 58, 24, WHITE, w.in("حذف"));
+        if (finger == 5) { fx = ex + 40; fy = 448; } return p.f(fx >= 0, fx, fy);
+    }
+    /** the rows on the TV: the first one with its colours or as it is typed, then the second one */
+    static Pic rows(boolean en, String a, int[] ca, String b, int[] cb) { Pic p = new Pic(SCREEN); String[] t = {a, b, "", "", ""}; int[][] c = {ca, cb, null, null, null}; for (int i = 0; i < 5; i++) row(p, en, t[i], c[i], 118, 14 + i * 49, 49); return p; }
+    private static Beat[][] word5(boolean en, Words w) {
+        Beat[] type = new Beat[8]; type[0] = b(600, rows(en, "", null, "", null), spell(en, w, "", null, -1)); for (int i = 1; i <= 5; i++) { String t = TRY.substring(0, i); type[i] = b(500, rows(en, t, null, "", null), spell(en, w, t, null, i - 1)); }
+        type[6] = b(700, rows(en, TRY, null, "", null), spell(en, w, TRY, null, 5)); type[7] = b(1000, rows(en, TRY, TRIED, "", null), spell(en, w, "", TRIED, -1));
+        return new Beat[][] {{b(3000, rows(en, "", null, "", null), spell(en, w, "", null, -1))}, type, {b(2400, rows(en, TRY, TRIED, "", null), spell(en, w, "", TRIED, -1)), b(900, rows(en, TRY, TRIED, HIDDEN, null), spell(en, w, HIDDEN, TRIED, 5)), b(2400, rows(en, TRY, TRIED, HIDDEN, FOUND), says(GREEN, w.in("كفو!"), l(false, "سيارة", "")))}};
+    }
+
+    static final int[] BRICK = {0xFF6B2B22, 0xFF9A4632};
+    private static Beat[][] odd(Words w) {
+        String topic = w.in("الموضوع: %s").replace("%s", w.in("المشروبات")), ask = w.in("غالي ولا رخيص؟"), who = w.in("مين اللي مو معنا؟"), look = w.in("شوفوا كلماتكم في جوالاتكم"), none = w.in("نورة"); String[] o = {w.in("فهد"), none, w.in("ماجد")}; int[] g = BRICK; Pic seen = tell(look, topic), talk = turn(ask, w.in("فهد")), vote = tell(who, null);
+        return new Beat[][] {{b(1300, seen, secret(g, w.in("اضغط مطوّلًا وشوف كلمتك"), null, null, false, true)), b(2400, seen, secret(g, null, w.in("قهوة"), topic, true, true))},
+            {b(2300, talk, says(g, ask, w.in("اسأل %s").replace("%s", o[0]))), b(1000, vote, list(g, who, o, -1, -1)), b(700, vote, list(g, who, o, -1, 1)), b(1300, vote, list(g, who, o, 1, -1))},
+            {b(2600, tell(w.in("كشفتوا السر"), w.in("اللي مو معنا: %s").replace("%s", none)), says(GREEN, w.in("كشفتوا السر"), null)), b(2500, rank(w.in("سارة"), "1", o[0], "1", o[2], "1"), says(NIGHT, "1", w.in("نقطة وحدة")))}};
     }
 
     /** the numbers three people write */

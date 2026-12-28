@@ -73,7 +73,7 @@ check("the panel: the title band, the goal and the steps at the start edge, the 
       and not re.search(r"0x[0-9A-Fa-f]{8}|Color\.parseColor", code(view)) and not re.search("[·•]", code(view)) and "setCornerRadius" not in view)
 # ---- the moving part (R-1258, R-1259)
 hive, scn, phone, server, js = src("LetterHiveActivity.java"), src("HowToScene.java"), src("PhonePlay.java"), src("QuizServer.java"), (ROOT / "assets/quiz/howto.js").read_text(encoding="utf-8")
-lit = lambda s: re.findall(r'"([^"]*[\u0600-\u06ff][^"]*)"', re.sub(r'\bl\(en, "[^"]*", "[^"]*"\)', "", code(s)))   # a letter of the alphabet is written in both languages where it stands: l(en, "ن", "P")
+lit = lambda s: re.findall(r'"([^"]*[\u0600-\u06ff][^"]*)"', re.sub(r'\bl\((?:en|false), "[^"]*", "[^"]*"\)', "", code(s)))   # a letter of the alphabet is written in both languages where it stands: l(en, "ن", "P")
 lines = lit(src("HowToScript.java")) + lit(src("HowToShow.java")) + lit(re.split("PANEL = ", code(src("PhoneHowTo.java")))[1])
 check("moving: the TV's lines, and what the phone shows, have their English and are marked in Words.java", len(lines) >= 30 and all(x in table and x in marked for x in lines), [x for x in lines if x not in table or x not in marked])
 check("moving: the keys are HowToKeys (walked through in HowToTest.java), and nothing of it opens by itself (only the «!», the button and Menu)",

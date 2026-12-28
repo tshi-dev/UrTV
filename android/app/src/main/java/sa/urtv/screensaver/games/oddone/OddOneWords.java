@@ -19,12 +19,12 @@ public final class OddOneWords {
 
     public static final class Word {
         public final String id, topic; public final String[] text; public final int diff;
-        Word(String topic, String ar, String en, int diff) { this.id = topic + "/" + ar; this.topic = topic; this.text = new String[] {ar, en}; this.diff = diff; }
+        public Word(String topic, String ar, String en, int diff) { this.id = topic + "/" + ar; this.topic = topic; this.text = new String[] {ar, en}; this.diff = diff; }
         public String text(boolean en) { return text[en ? 1 : 0]; }
     }
     public static final class Topic {
         public final String id; public final String[] name; public final List<Word> words = new ArrayList<>();
-        Topic(String id, String ar, String en) { this.id = id; this.name = new String[] {ar, en}; }
+        public Topic(String id, String ar, String en) { this.id = id; this.name = new String[] {ar, en}; }
         public String name(boolean en) { return name[en ? 1 : 0]; }
     }
 

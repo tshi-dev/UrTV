@@ -439,6 +439,11 @@ public abstract class GameActivity extends Activity {
     /** drop a hand-over without showing its secret and without running its `done` (the round ended, the game moved on); the caller redraws */
     protected final void cancelHandOver() { hand = 0; handDone = null; handCount = null; handSecret = ""; }
 
+    /** «طريقة اللعب»: the page of the remote's round, before the secret (`secret` null) or with it, over a round for show; nothing is kept */
+    protected final void showHand(String name, String secret, String note) {
+        int h = hand; String n = handName, x = handSecret, o = handNote; TextView c = handCount;
+        try { hand = secret == null ? 1 : 3; handName = name; handSecret = secret; handNote = note; drawHand(); } finally { hand = h; handName = n; handSecret = x; handNote = o; handCount = c; }
+    }
     private void drawHand() {
         boolean full = scene.on(); page(hand == 3 ? handName : gameName(), hand == 3 ? S.t("لك وحدك") : null);
         if (hand == 3) {
