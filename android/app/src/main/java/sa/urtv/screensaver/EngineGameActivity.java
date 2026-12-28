@@ -239,7 +239,7 @@ public class EngineGameActivity extends PartyActivity {
         int n = it.pairs.size(); int[] sh = eng.shown(); float h = EngineLayout.pairH(n), w = EngineLayout.PAIR_W, end = EngineLayout.RIGHT - w;
         for (int k = 0; k < n; k++) {
             float y = EngineLayout.PAIR_TOP + k * h; String a = it.pairs.get(k)[0].get(en), b = it.pairs.get(reveal ? k : sh[k])[1].get(en);
-            if (reveal) { View join = new View(this); join.setBackgroundColor(GameLook.GOLD); root.addView(join, at(end - EngineLayout.LEFT - w + 40, 20, EngineLayout.LEFT + w - 20, y + h / 2 - 10)); }
+            if (reveal) { View join = new View(this); join.setBackground(round(GameLook.GOLD, 0)); root.addView(join, at(end - EngineLayout.LEFT - w + 40, 20, EngineLayout.LEFT + w - 20, y + h / 2 - 10)); }
             root.addView(choice(num(k + 1), digits(a), reveal ? STAMP_RIGHT : STAMP, w, h, 0, 76), at(w, h, EngineLayout.LEFT, y)); root.addView(choice(tab(k), digits(b), reveal ? STAMP_RIGHT : STAMP, w, h, 0, 76), at(w, h, end, y));
         }
     }
