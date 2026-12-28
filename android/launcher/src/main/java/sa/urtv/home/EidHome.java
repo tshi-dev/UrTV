@@ -215,9 +215,10 @@ final class EidHome {
 
     /** the 29th of Ramadan after Isha, for the family only: what was announced tonight. A stray OK does not answer it: the focus is on the answer that leaves everything to the calendar */
     private void question(final long day) {
-        if (ask != null && ask.isShowing() || Guests.on(a) || host.kids() || !host.free(fresh) || !Eid.asks(a, day) || !(fresh || SystemClock.uptimeMillis() - keyAt > BUSY_MS)) { fresh = false; return; }
+        if (ask != null && ask.isShowing() || Guests.on(a) || host.kids() || !OneAsk.may() || !host.free(fresh) || !Eid.asks(a, day) || !(fresh || SystemClock.uptimeMillis() - keyAt > BUSY_MS)) { fresh = false; return; }
         fresh = false;
         Eid.asked(a, day);
+        OneAsk.asked();
         ask = new Ask(a, R.drawable.ic_eid, S.t("العيد بكرة؟"), S.t("مثل ما أعلنوا الليلة"))
                 .answer(S.t("نعم"), () -> { Eid.say(a, EidRule.said(day, true)); offer(); return true; })
                 .answer(S.t("لا، نكمل الثلاثين"), () -> { Eid.say(a, EidRule.said(day, false)); return true; })

@@ -45,7 +45,7 @@ for name, call in (("the guests' screen", body(main, "private void guestsFront(b
 check("the iftar, the school morning and the greeting come only over what is under them", "OverHome.comes(OverHome.IFTAR, overHome())" in body(main, "private IftarHome.Host iftarHost(") and "OverHome.comes(page, overHome())" in body(main, "private EidHome.Host pageHost(final int page)")
       and "eid = new EidHome(this, pageHost(OverHome.EID));" in main and "school = new SchoolHome(this, pageHost(OverHome.SCHOOL));" in main and main.count("pageHost(OverHome.") == 2)
 check("the greeting that waited comes when the last page has gone, not a minute later", "eid.again()" in settle and "screen == null) tick(cfg, at, tz)" in body(eid, "void again()"))
-check("the school morning too, before the greeting, and a step down is not «not again today»", 0 < settle.find("school.again()") < settle.find("eid.again()") and "tick(cfg, at)" in body(school, "void again()") and "shut" not in body(school, "void hush()") + body(school, "private void down()"))
+check("the school morning too, before the greeting, and a step down is not «not again today»", 0 < settle.find("school.again()") < settle.find("eid.again()") and "c.setTimeInMillis(System.currentTimeMillis());" in body(school, "void again()") and "tick(cfg, c)" in body(school, "void again()") and "shut" not in body(school, "void hush()") + body(school, "private void down()"))
 check("the countdown that stepped down is not closed for the evening, and looks again by itself", "close(false);" in body(iftar, "void hush()") and "postDelayed(look, 1000)" in body(iftar, "void hush()") and "Closed" not in body(iftar, "void hush()"))
 check("the focus is on what is seen, and never taken from what stops an adhan or a dua", all(x in focus for x in ("watch.focus()", "guests.focus()", "school.focus()", "eid.focus()")) and "f == adhanBar" in focus and focus.index("adhanBar") < focus.index("watch.focus()"))
 keys = body(main, "private boolean dispatchKey(KeyEvent e)")
@@ -65,6 +65,14 @@ check("the question about the guests stands over their own screen only", "!OverH
 new, stop, back = body(main, "protected void onNewIntent(Intent intent)"), body(main, "protected void onStop()"), body(main, "protected void onResume()")
 check("R-823: Home closes the countdown and the greeting only when the home itself was in front", "if (iftar != null && !away) iftar.home();" in new and "if (eidUp() && !away) eid.aside();" in new and "if (schoolUp() && !away) school.aside();" in new and all(new.count(x) == 1 for x in ("iftar.home()", "eid.aside()", "school.aside()")))
 check("it was not in front from its stop until it is whole again (Android starts it before it gives it the press)", "away = true;" in stop and back.rstrip("} \n").endswith("away = false;") and main.count("away = false;") == 1 and "away" not in body(main, "protected void onStart()"))
+
+# ---- R-1344: the questions that come by themselves: one at a start
+asks = {"EidHome.java": "private void question(final long day)", "SchoolHome.java": "private void question(SchoolRule.Plan p)", "MainActivity.java": "private void askGuestsGone(", "BetaNotes.java": "static void maybeAsk("}
+for f, head in asks.items():
+    b = body(code(f), head)
+    check("R-1344 one question at a start: " + f + " waits for a later visit after another one, and says when it asked", 0 <= b.find("OneAsk.may()") < b.find("OneAsk.asked();") < b.find("new Ask("), b[:300])
+games = (ROOT / "android/app/src/main/java/sa/urtv/screensaver/QuizGamesActivity.java").read_text(encoding="utf-8")
+check("R-1344 the games page: after the numbers' or the support's question «وش نلعب؟» is not offered as the person comes back from it", games.count("askNow(this)) { opened = false; return; }") == 3)
 
 if not shutil.which("javac"):
     print("SKIP the order itself: no javac here")

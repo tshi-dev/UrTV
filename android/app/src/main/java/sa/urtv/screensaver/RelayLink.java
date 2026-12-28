@@ -32,6 +32,14 @@ final class RelayLink {
     /** the answer to one question as JSON; null: there is no such question */
     interface Api { String answer(boolean get, String path, String text); }
 
+    /** A one-shot binary connection for two TVs. No phone routes, reconnect or replay of a round. */
+    interface Peer {
+        void receive(byte[] frame);
+        void disconnected();
+    }
+    private final Peer peer;
+    private final String path;
+
     static final int MAX = 9 * 1024 + 4, VISITS = 2000, A_SECOND = 20;
     private static final int PING_MS = 25_000, CONNECT_MS = 8_000;
     private static final String HEX = "0123456789abcdef", B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
@@ -46,13 +54,25 @@ final class RelayLink {
 
     /** relay: wss://host, or ws:// on this very computer (the tests) */
     RelayLink(String relay, Api api) {
-        this.relay = URI.create(relay); this.api = api;
+        this(relay, api, null, null);
+    }
+
+    RelayLink(String relay, Api api, String path, Peer peer) {
+        this.relay = URI.create(relay); this.api = api; this.peer = peer;
         boolean tls = "wss".equals(this.relay.getScheme());
         if (!tls && !"127.0.0.1".equals(this.relay.getHost())) throw new IllegalArgumentException("relay");
         byte[] k = random(16);
         key = b64(k, "-_");
         room = hex(part("urtv1 room", k)); in = new SecretKeySpec(part("urtv1 p>t", k), "AES"); out = new SecretKeySpec(part("urtv1 t>p", k), "AES");
         secret = hex(random(32));
+        this.path = peer == null ? "/r/" + room + "/tv" : path;
+    }
+
+    /** Called only by the game's writer thread. */
+    void send(byte[] data) throws IOException {
+        Socket s = socket;
+        if (peer == null || !up || s == null) throw new IOException("offline");
+        frame(s, 2, data);
     }
 
     void start() { thread = new Thread(this::loop, "urtv-link"); thread.setDaemon(true); thread.start(); }
@@ -86,6 +106,7 @@ final class RelayLink {
                 listen(s);
             } catch (IOException | RuntimeException e) { /* no network, the relay is away or full: again after a rest */ }
             up = false; shut(s);
+            if (peer != null) { if (running) peer.disconnected(); return; }
             if (!running) return;
             try { Thread.sleep(rest); } catch (InterruptedException e) { return; }
             rest = Math.min(rest * 2, 30_000);
@@ -112,8 +133,8 @@ final class RelayLink {
 
     private void hello(Socket s, String host) throws IOException {
         String k = b64(random(16), "+/") + "==";
-        s.getOutputStream().write(("GET /r/" + room + "/tv HTTP/1.1\r\nHost: " + host + "\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: " + k
-            + "\r\nX-Urtv-Tv: " + secret + "\r\nUser-Agent: urtv/2 (Android TV)\r\n\r\n").getBytes(StandardCharsets.ISO_8859_1));
+        s.getOutputStream().write(("GET " + path + " HTTP/1.1\r\nHost: " + host + "\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: " + k
+            + (peer == null ? "\r\nX-Urtv-Tv: " + secret : "") + "\r\nUser-Agent: urtv/2 (Android TV)\r\n\r\n").getBytes(StandardCharsets.ISO_8859_1));
         ByteArrayOutputStream head = new ByteArrayOutputStream(); InputStream i = s.getInputStream(); long end = System.nanoTime() + CONNECT_MS * 1_000_000L;
         for (int b; !head.toString("ISO-8859-1").endsWith("\r\n\r\n"); head.write(b))   // byte by byte: what follows is already the first frame
             if ((b = i.read()) < 0 || head.size() > 4096 || System.nanoTime() > end) throw new IOException("hello");
@@ -140,7 +161,8 @@ final class RelayLink {
             int op = first & 15;
             if (op == 8) throw new IOException("closed");
             if (op == 9) frame(s, 10, d);
-            if (op == 2) { byte[] r = open(d); if (r != null) frame(s, 2, r); }
+            if (op == 2 && peer != null) peer.receive(d);
+            else if (op == 2) { byte[] r = open(d); if (r != null) frame(s, 2, r); }
         }
     }
 
@@ -186,11 +208,11 @@ final class RelayLink {
 
     private byte[] random(int n) { byte[] b = new byte[n]; rnd.nextBytes(b); return b; }
     private static byte[] digest(String how, byte[] b) { try { return MessageDigest.getInstance(how).digest(b); } catch (GeneralSecurityException e) { throw new IllegalStateException(e); } }
-    private static byte[] part(String name, byte[] k) {
+    static byte[] part(String name, byte[] k) {
         byte[] n = name.getBytes(StandardCharsets.ISO_8859_1), a = Arrays.copyOf(n, n.length + k.length); System.arraycopy(k, 0, a, n.length, k.length);
         return Arrays.copyOf(digest("SHA-256", a), 16);
     }
-    private static String hex(byte[] b) { StringBuilder s = new StringBuilder(); for (byte x : b) s.append(HEX.charAt(x >> 4 & 15)).append(HEX.charAt(x & 15)); return s.toString(); }
+    static String hex(byte[] b) { StringBuilder s = new StringBuilder(); for (byte x : b) s.append(HEX.charAt(x >> 4 & 15)).append(HEX.charAt(x & 15)); return s.toString(); }
     /** base64 without its = signs (java.util.Base64 is not on Android 5 to 7, android.util's is not on a JVM); `two`: the last two letters of the alphabet */
     static String b64(byte[] b, String two) {
         String all = B64 + two; StringBuilder s = new StringBuilder();

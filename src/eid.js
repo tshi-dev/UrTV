@@ -207,6 +207,7 @@ function tkHide(){
   TK_NOW = '';
   document.querySelector('.tk-card').hidden = true;
   remNative('reminderShown', false);
+  if(MORNING) MORNING.back();
 }
 function tkAway(){   // «تم», or any key: until the next prayer
   try{ localStorage.setItem('tkShut', TK_NOW); }catch(e){}

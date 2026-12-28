@@ -36,12 +36,14 @@ for gid, act in GAMES.items():
           and re.search(r'android:name="\.%s"\s+android:exported="false"\s+android:screenOrientation="landscape"' % act, manifest) is not None and re.search(rf"class {act} extends (GameActivity|AskActivity|PickActivity|PartyActivity)\b", a) is not None and "extends GameActivity" in a)
     check(f"{gid}: opens the phone room itself (the phones are the game), takes no socket of its own, writes no colour of its own",
           "openPhones()" in a and not re.search(r"ServerSocket|QuizServer|QuizRoom(?!\.Q\b)|java\.net\.", a) and not re.search(r"0x[0-9A-Fa-f]{8}|Color\.parseColor", a))
-fh = src("ForeheadActivity.java")
+def real(n):   # the screen without the moving «طريقة اللعب», whose round is only for show (tests/howto_test.py)
+    a, b = src(n).split("the moving «طريقة اللعب»: ", 1); return a + b.split("\n    // ----", 1)[1]
+fh = real("ForeheadActivity.java")
 check("forehead: the word is only ever on the phone (a tilt card), never drawn on the TV; the turns go round the phones of a team; the words are the charades bank and nothing repeats on this TV",
       "GamePhoneRoom.TILT" in fh and "game.word" in fh and fh.count("game.word") == 2 and "CharadesActivity.PUBLISHED" in fh and "GamePrefs.remember(this, id(), r)" in fh and "private int playerSeat()" in fh)
 check("the phone page: a tilt card with tilt down = right, up = skip, the two buttons too, permission asked on a tap (iOS); the room answers a tilt card as an action card",
       "c.kind === 'tilt'" in page and "z <= -7" in page and "z >= 7" in page and "requestPermission" in page and "case ACT: case TILT:" in room)
-au = src("AuthorActivity.java")
+au = real("AuthorActivity.java")
 check("author: the prompts come from the bundled bank (GameBundles), nothing repeats on this TV; the answers are typed on the phones (a text card); the vote is the same pick card on every phone, the writer's too, and never offers your own name",
       'GameBundles.load(this, "author")' in au and "GamePrefs.remember(this, id(), r)" in au and "GamePhoneRoom.TEXT" in au and "GamePhoneRoom.PICK" in au and "if (j != i) acts[k++] = j;" in au and "shownWriter" not in au and 'S.p("الإجابة لك؟ اختر أي اسم، وما ينحسب")' in au)
 check("the bundled banks are bundles, not plain text: assets/games/author.gb has no readable Arabic and no JSON",
@@ -56,7 +58,7 @@ check("the kinds and levels (R-1263): one form in every question game («الف�
       and all("protected String[] kinds() { return new String[] {S.t(\"مزيج\")" in src(f + ".java") for f in ("MathActivity", "ClosestActivity", "EmojiActivity", "LogicActivity", "QuranVerseActivity")))
 check("the kinds and levels (R-1263): the bank is read before the page asks what there is enough of; a round keeps its kind and level however it goes on; everything keeps the best results it had",
       "{ bank = load(); super.onCreate(b); }" in src("PickActivity.java") and 'GameBundles.load(this, "closest")); super.onCreate(b); }' in cl and "kind = chips.picked(\"kind\"); level =" in ask and 'kind == 0 && level == ANY ? ""' in ask and "chips.picked" not in "".join(src(f + ".java").split("deal(int n) {")[1].split("\n    }")[0].split("recent()")[0].replace('chips.picked("kids")', "") for f in ("MathActivity", "ClosestActivity")))
-li = src("LiarActivity.java")
+li = real("LiarActivity.java")
 check("liar: the roles go only to the tellers' own phones (a secret card), the others hear the three names; the vote is the same pick card on every phone, never offering yourself; nothing on the TV names the liar before the reveal; nothing repeats on this TV",
       "GamePhoneRoom.SECRET, names[i], game.liarIs(i)" in li and li.count("liarIs(") == 2 and "handOver(names[p], game.liarIs(p)" in li and "if (t[j] != i) acts[k++] = j;" in li and li.count("game.liar()") == 2 and "game.reveal(); int l = game.liar();" in li and "case REVEAL: {\n                gameGround(); int l = game.liar();" in li and "GamePrefs.remember(this, id(), r)" in li and 'GameBundles.load(this, "liar")' in li)
 check("the bundled liar topics are a bundle", (ROOT / "assets/games/liar.gb").read_bytes()[:3] == b"GB1" and "موقف".encode() not in (ROOT / "assets/games/liar.gb").read_bytes())

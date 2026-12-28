@@ -77,7 +77,7 @@ public final class DominoGame {
 
     /** A round that is only for show («طريقة اللعب»): these hands (`{a, b}` a tile) and stones to draw, the highest double opens as always. */
     public DominoGame(int target, int[][][] show, int[][] yard) {
-        players = show.length; this.target = target; rnd = new Random(1); scores = new int[players]; Tile best = null;
+        players = show.length; this.target = target; rnd = null; scores = new int[players]; Tile best = null;
         for (int p = 0; p < players; p++) { List<Tile> h = new ArrayList<>(); for (int[] t : show[p]) { Tile x = new Tile(t[0], t[1]); h.add(x); if (opens(x, best)) { best = x; starter = p; } } hands.add(h); }
         for (int[] t : yard) boneyard.add(new Tile(t[0], t[1])); round = 1; opening = best; turn = starter; phase = Phase.PLAY;
     }

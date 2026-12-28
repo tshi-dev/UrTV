@@ -128,6 +128,18 @@ if (all && !wk) for (const [file, name, STATES] of [['assets/quiz/play.html', 'q
   await it.ctx.close();
 }
 
+// ---- R-1340: the TV is gone: the line that says so is over nothing one can tap; «خروج» still takes the finger
+if (all) for (const [file, name, STATES] of [['assets/quiz/play.html', 'quiz', QUIZ], ['assets/quiz/game.html', 'party', PARTY]]) {
+  const it = await phone(file, 390, 844);
+  for (const [k, o] of Object.entries(STATES).filter(([, o]) => o.st && o.st.ok)) {
+    it.lost = false; await it.show(o); if (!await it.p.$('#leave')) continue;
+    it.lost = true; await it.p.waitForFunction(() => { const n = document.getElementById('net'); return n.style.display === 'block' && n.textContent; }, null, { timeout: 15000 });
+    const hit = await it.p.evaluate(() => { const b = document.getElementById('leave'), n = document.getElementById('net'); b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(), q = n.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { taps: at === b || b.contains(at), seen: q.bottom <= r.top || q.top >= r.bottom }; });
+    check(`${name} ${k}: with the TV gone «خروج» is seen and takes the finger`, hit.taps && hit.seen, hit);
+  }
+  await it.ctx.close();
+}
+
 // ---- the home's own phone pages (PhoneApi), in the soft dark and in the light the person chose
 const DIR = 'android/launcher/src/main/assets/phone';
 for (const f of readdirSync(path.join(ROOT, DIR)).filter(x => x.endsWith('.html'))) for (const theme of ['dark', 'light']) for (const [w, h] of SIZES) {

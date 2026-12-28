@@ -81,6 +81,9 @@ public class SchoolActivity extends MiniPage implements TextTarget {
         np.topMargin = px(6);
         side.addView(note, np);
 
+        for (Row r : new Row[] {main, see}) if (r.getId() == View.NO_ID) r.setId(View.generateViewId());
+        days[0].setNextFocusUpId(main.getId());   // ◀ ▶ change a day's word, so the way back to the other column is over the first day and under the last
+        days[6].setNextFocusDownId(see.getId());
         root.getViewTreeObserver().addOnGlobalFocusChangeListener((was, is) -> tell());
         draw();
         (getIntent().getBooleanExtra(RAMADAN, false) ? ramadan : main).requestFocus();
@@ -293,6 +296,7 @@ public class SchoolActivity extends MiniPage implements TextTarget {
         whole = null;
         s.close();
         root.removeView(s.view);
+        see.requestFocus();   // where they pressed
     }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) { return whole != null && whole.key(e, null) || super.dispatchKeyEvent(e); }

@@ -1556,7 +1556,7 @@ public class MainActivity extends Activity {
         o.start = () -> {
             boolean on = !entry.equals(StartApp.chosen(this));
             StartApp.choose(this, on ? entry : null, name);
-            Toast.makeText(this, on ? S.t("إذا بدأ التلفزيون من شاشتنا نفتح لك %s", name) : S.t("ما نفتح شي أول ما يشتغل التلفزيون"), Toast.LENGTH_LONG).show();
+            Say.make(this, on ? S.t("إذا بدأ التلفزيون من شاشتنا نفتح لك %s", name) : S.t("ما نفتح شي أول ما يشتغل التلفزيون"), Toast.LENGTH_LONG).show();
         };
     }
 
@@ -1697,8 +1697,9 @@ public class MainActivity extends Activity {
 
     /** the morning after: asked once, and a stray OK leaves everything as it is */
     private void askGuestsGone(java.util.TimeZone city) {
-        if (guests == null || !resumed || !OverHome.quiet(overHome(), true) || WatchTime.over(this) || guestsAsk != null || NowPlaying.adhanLive() || KickoffOverlay.showing() || !Guests.asksNow(this, city)) return;
+        if (guests == null || !resumed || !OverHome.quiet(overHome(), true) || WatchTime.over(this) || guestsAsk != null || NowPlaying.adhanLive() || KickoffOverlay.showing() || !OneAsk.may() || !Guests.asksNow(this, city)) return;
         Guests.asked(this);
+        OneAsk.asked();
         guestsAsk = new Ask(this, R.drawable.ic_guests, S.t("الضيوف راحوا؟"), S.t("وضع الضيوف شغّال من أمس"))
                 .answer(S.t("إيه، راحوا"), () -> { guestsGone(); return true; })
                 .answer(S.t("باقي عندنا ضيوف"), null).safe().show();

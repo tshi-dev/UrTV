@@ -77,7 +77,7 @@ public class QuizGamesActivity extends Activity {
         try { display = Typeface.createFromAsset(getAssets(), "fonts/ThmanyahDisplay-Bold.otf"); medium = Typeface.createFromAsset(getAssets(), "fonts/Thmanyah-Medium.otf"); }
         catch (RuntimeException e) { display = Typeface.DEFAULT_BOLD; medium = Typeface.DEFAULT; }
         root = new FrameLayout(this);
-        root.setLayoutDirection(Dir.layout());
+        rtl = Dir.rtl(); root.setLayoutDirection(Dir.layout());
         page = new FrameLayout(this); page.setLayoutDirection(Dir.layout());
         root.addView(page, new FrameLayout.LayoutParams(-1, -1));   // drawn again on a key; a banner beside it is not
         setContentView(root);
@@ -94,9 +94,10 @@ public class QuizGamesActivity extends Activity {
         shownSig = GameReleaseStore.signature();
         GameReleaseStore.warm(this, () -> runOnUiThread(this::releaseChanged));
     }
+    private boolean rtl;   // the side this page was built for: with the language changed behind it, it is built again
     /** the page's light: the drawing's sand, or the person's own night look when they switched it on */
     private void light() { dark = GamePrefs.chose(this) && GamePrefs.nightNow(this); L = dark ? GameLook.of(this) : GameLook.PAPER; root.setBackgroundColor(dark ? L.paper : GameLook.SAND); }
-    @Override protected void onResume() { super.onResume(); Counts.sendIfDue(this); boolean back = !front; front = true; scene.wake(); releaseChanged(); if (back && drawn > 0) { scene.on(!GamePrefs.simple(this)); draw(); } adAsk(); }
+    @Override protected void onResume() { super.onResume(); if (rtl != Dir.rtl()) { recreate(); return; } Counts.sendIfDue(this); boolean back = !front; front = true; scene.wake(); releaseChanged(); if (back && drawn > 0) { scene.on(!GamePrefs.simple(this)); draw(); } adAsk(); }
     /** another screen is in front: nothing moves behind it */
     @Override protected void onPause() { front = false; if (ad != null) ad.stop(); scene.rest(); super.onPause(); }
     @Override protected void onDestroy() { drawn = -1; painter.shutdownNow(); page.removeAllViews(); scene.close(); super.onDestroy(); }
@@ -104,8 +105,8 @@ public class QuizGamesActivity extends Activity {
     /** Takka's small banner (docs/ADS.md) in the banner's place, moving only while this page is in front: the home app is asked at every return, and with kids mode or the lock on it goes */
     private void adAsk() {
         AdGate.ask(this, a -> {
-            if (a.free && front && drawn > 0 && NumbersActivity.askNow(this)) return;   // the numbers of the home, offered once (docs/GAMES-NUMBERS.md)
-            if ((a.takka || a.zadhm) && front && drawn > 0 && SupportActivity.askNow(this)) return;   // back from the fifth game: one kind question. Not with kids mode, the lock or the ads off
+            if (a.free && front && drawn > 0 && NumbersActivity.askNow(this)) { opened = false; return; }   // the numbers of the home, offered once (docs/GAMES-NUMBERS.md)
+            if ((a.takka || a.zadhm) && front && drawn > 0 && SupportActivity.askNow(this)) { opened = false; return; }   // back from the fifth game: one kind question. Not with kids mode, the lock or the ads off
             if (a.free && front && drawn > 0 && !keyed && opened && PlayPickActivity.askNow(this)) { opened = false; return; }   // they come to choose a game: the box that chooses is offered once
             opened = false;
             if (!a.takka) { if (ad != null) { ad.stop(); ad = null; banner(null, null); } return; }

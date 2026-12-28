@@ -103,5 +103,7 @@ check("R-889 after a power cut the copy is not believed until the home says it",
 check("R-889 before the first sound the home is asked and waited for, on a thread", "Asleep.sure(app); h.post(" in read(APP / "ReciterVoice.java") and "asked = heard;" in mask)
 check("R-889 a first word of the home after a start is compared with what is kept", re.search(r"heard = true;\s+read\(c\);\s+if \(to < 0", mask) is not None)
 check("R-889 it is over by itself and never longer than a night", "l <= 0 || l > MOST + AGAIN ? 0 : l" in mask)
+page = read(HOME / "AsleepActivity.java")
+check("R-1341 a long name (English) stands over the moon of the photo, not on it", "title.getPaint().measureText(title.getText().toString()) > px(MOON) ? 110 : 300" in page and "MOON = 760" in page)
 check("the control centre has it last, so no block moved", re.search(r'"apps", "asleep"\};', read(HOME / "ControlShape.java")) is not None and 'tile("asleep"' in read(HOME / "ControlCenter.java"))
 sys.exit(1 if failed else 0)
