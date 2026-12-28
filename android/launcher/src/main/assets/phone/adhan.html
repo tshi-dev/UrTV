@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark light">
+<title>الأذان والتلاوة</title>
+<style>
+/* 4.4 the adhan and the tilawah of the TV from the phone, its own page (/n), linked from the sounds page. Everything goes through /api/adhan behind the session, and only after somebody
+   said yes on the TV (tilawah.AdhanPhone). What stands between the core marks is one part for two pages: this one, and the linked phone's page of the website, which gives it
+   its own way to send. It never makes or changes a recording's words: it only cuts the beginning and the end the person picks. */
+:root { color-scheme:dark; --bg:#1e2126; --card:rgba(42,46,53,.92); --tile:rgba(255,255,255,.1); --acc:#d6af6b; --text:#eef0f2; --dim:#c4c9d0; --ink:#1e2126; --bad:#ff8a80 }
+:root[data-theme="light"] { color-scheme:light; --bg:#ecedef; --card:#fff; --tile:rgba(20,22,26,.07); --acc:#8d6220; --text:#14161a; --dim:#3a3e46; --ink:#fff; --bad:#b3261e }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+@font-face{font-family:'Thmanyah';font-weight:400;font-display:swap;src:url(/fonts/Thmanyah-Regular.woff2) format("woff2")}
+html,body{margin:0;color:var(--text);background:var(--bg);font:16px/1.45 'Thmanyah',system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+body{max-width:560px;margin:0 auto;padding:20px 14px calc(130px + env(safe-area-inset-bottom))}
+h1{font-size:24px;margin:8px 0 2px}
+a{color:var(--acc)}
+.hidden{display:none !important}
+/*core*/
+.ad [hidden]{display:none !important}
+.ad p{margin:6px 0;color:var(--dim);font-size:15px}
+.ad .box{background:var(--card);border-radius:18px;padding:16px;margin:14px 0}
+.ad h2{font-size:20px;line-height:1.4;margin:0 0 4px}
+.ad button,.ad select,.ad input{font:inherit;color:var(--text)}
+.ad button{cursor:pointer;border:0}
+.ad button:focus-visible,.ad select:focus-visible,.ad input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ad .big{display:block;width:100%;min-height:56px;background:var(--acc);color:var(--ink);font-weight:700;border-radius:16px;margin:12px 0 0;padding:8px 12px;text-align:center;line-height:40px}
+.ad .alt{display:block;width:100%;min-height:52px;background:var(--tile);border-radius:16px;margin:10px 0 0;padding:8px 12px}
+.ad .big:disabled,.ad .alt:disabled{opacity:.45}
+.ad .p{background:var(--tile);border-radius:16px;margin:10px 0 0}
+.ad .ph{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;background:none;padding:10px 14px;text-align:start}
+.ad .ph b{font-size:19px;flex:1}
+.ad .ph small{display:block;font-weight:400;font-size:14px;color:var(--dim)}
+.ad .ph span{font-size:25px;font-weight:700}
+.ad .pb{padding:0 14px 14px}
+.ad .st{display:flex;align-items:center;gap:10px;margin-top:8px}
+.ad .st div{flex:1;line-height:1.35}
+.ad .st div small{display:block;color:var(--dim);font-size:14px}
+.ad .st button{flex:0 0 52px;height:52px;border-radius:14px;background:var(--tile);font-size:24px}
+.ad label{display:block;margin-top:10px;color:var(--dim);font-size:15px}
+.ad select,.ad input[type=text]{display:block;width:100%;min-height:52px;margin-top:4px;padding:0 12px;color:var(--text);background:var(--tile);border:0;border-radius:12px;font-size:16px}
+.ad select option{color:#14161a;background:#fff}
+.ad input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0;direction:ltr}
+.ad .file{position:absolute;opacity:0;width:1px;height:1px}
+.ad canvas{display:block;width:100%;height:72px;margin-top:10px}
+.ad .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ad .chips button{min-height:46px;padding:6px 16px;background:var(--tile);border-radius:14px}
+.ad .chips button[aria-pressed="true"]{background:var(--acc);color:var(--ink);font-weight:700}
+.ad .i{display:flex;align-items:center;gap:6px;margin-top:8px;background:var(--tile);border-radius:14px;padding:6px 6px 6px 14px}
+.ad[dir=rtl] .i{padding:6px 14px 6px 6px}
+.ad .i b{flex:1;font-weight:400;overflow-wrap:anywhere;line-height:1.35}
+.ad .i button{min-width:46px;height:46px;border-radius:12px;background:var(--tile);padding:0 10px;font-size:15px}
+.ad .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ad .up{height:8px;border-radius:4px;background:var(--tile);margin-top:12px}.ad .up i{display:block;height:8px;width:0;border-radius:4px;background:var(--acc)}
+.ad .bar{position:fixed;z-index:4;inset-inline:0;bottom:0;padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:var(--bar,var(--bg))}
+.ad .bar>div{max-width:532px;margin:0 auto}
+.ad .bar p{margin:0;color:var(--text);font-weight:700}
+.ad .bar .two button{margin-top:8px}
+/*end*/
+</style>
+</head>
+<body>
+<h1 id="t1">الأذان والتلاوة</h1>
+<div id="ad" class="ad" dir="rtl"></div>
+<p id="none" class="hidden"><span id="t4">افتح صفحة الجوال وامسح الرمز من زر الجوال في الشاشة الرئيسية على التلفزيون أولًا.</span> <a href="/" id="t5">صفحة الجوال</a></p>
+<script nonce="__NONCE__">
+/*core*/
+/* way: { send(order) -> a promise of the TV's answer; upload(blob, name, tell(part)) or none: then the file goes in small pieces through send; en: English } */
+function ADHAN(root, way) {
+  var EN = way.en, W = EN ? {
+    p: ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'], ask0: 'Set the adhan from this phone', ask1: 'Prayer minutes, iqama, volume, and an adhan from your own file. The TV asks once.', askB: 'Ask the TV',
+    wait0: 'Look at the TV', wait1: 'It is asking if this phone may set the adhan. Pick Yes with the remote.', no0: 'The TV said no', no1: 'If you change your mind: on the TV open Tilawah, then Phone and adhan.',
+    times: 'The five prayers', timesL: 'Press a prayer to change it. Nothing changes on the TV until you save.', adhan: 'Adhan', iqama: 'Iqama', same: 'as worked out for your city', more: '%s min later', less: '%s min earlier', after: '%s min after the adhan',
+    vol: 'Volume', voice: 'Who calls it', gen: 'As the others (%s)', tv: 'As loud as the TV', mute: 'No sound', silent: 'Silent, only its time on the screen', usual: 'Your usual (%s)', own: 'My adhan', own_fajr: 'My Fajr adhan', mine: 'My files', them: 'Muezzins', gone: 'A file that was deleted',
+    earlier: 'earlier', later: 'later', save: 'Save on the TV', drop: 'Leave it', changed: 'Not on the TV yet', saved: 'It is on the TV', undo: 'Put it back as it was', undone: 'Back as it was', off: 'The adhan is off on the TV. Turn it on in Tilawah, Adhan.',
+    send: 'A recording of yours', sendL: 'An adhan you love or a recitation: mp3, m4a, ogg or wav, up to %s.', farL: 'Larger files: send them from the phone page while you are on the home Wi-Fi.', pick: 'Pick a file', pick2: 'Another file', from: 'Starts at', to: 'Ends at', hear: 'Listen', stop: 'Stop', name: 'Its name', what: 'Play it as the adhan of',
+    none: 'No prayer picked: it is kept with your recordings.', go: 'Send to the TV', whole: 'This phone cannot open it here, so it goes whole.', going: 'Sending… %s%', check: 'The TV is checking it…', there: 'It is on the TV', thereP: 'It is on the TV, for %s',
+    til: 'Tilawah', now: 'Now', pause: 'Pause', resume: 'Carry on', next: 'Next', reciter: 'Reciter', surah: 'Surah', play: 'Play now', add: 'Keep for later', list: 'For later', listNo: 'Pick a surah and keep it here, then start it when you like.', playL: 'Play the list', files: 'Your recordings', del: 'Delete', delQ: 'Delete %s from the TV? A prayer that used it goes back to its muezzin.', out: 'Take out', find: 'Find a reciter', started: 'The TV is playing it',
+    e: { off: 'No answer from the TV. Check that it is on, then try again.', guests: 'Guests mode is on: the adhan settings are back when they leave.', busy: 'The TV is busy, try again in a moment.', bad: 'That did not work. Open the page again and try.', not_found: 'It is no longer on the TV.', too_long: 'An adhan is at most 5 minutes: cut it a little.', too_big: 'The file is bigger than %s.', too_big_far: 'From outside a file is at most %s. Cut it, or send it from the phone page on the home Wi-Fi.',
+      room: 'The TV has too little free space for it.', full: 'The place for sounds on the TV is full: delete one first.', too_many: 'The TV holds as many sounds as it can: delete one first.', format: 'This is not a sound the TV can play. What was there stays.', copy: 'The TV could not keep it. What was there stays.', empty: 'The file is empty.', old: 'The prayer minutes need the latest UrTV screensaver on the TV.', nothing: 'There is nothing to put back.', no: 'This is not allowed for this phone yet.', gone: 'This phone is no longer linked.', kept: 'Nothing was changed.', many: 'The list holds 20.' } } : {
+    p: ['الفجر', 'الظهر', 'العصر', 'المغرب', 'العشاء'], ask0: 'اضبط الأذان من هذا الجوال', ask1: 'دقائق الصلاة والإقامة والصوت، وأذان من ملف عندك. يسألك التلفزيون مرة وحدة.', askB: 'اسأل التلفزيون',
+    wait0: 'شف التلفزيون', wait1: 'يسأل إذا كان هذا الجوال يقدر يضبط الأذان. اختر إيه بالريموت.', no0: 'التلفزيون قال لا', no1: 'إذا غيّرت رأيك: افتح تلاوة على التلفزيون، ثم الجوال والأذان.',
+    times: 'الصلوات الخمس', timesL: 'اضغط على صلاة وغيّرها. ما يتغير شيء على التلفزيون إلا إذا حفظت.', adhan: 'الأذان', iqama: 'الإقامة', same: 'مثل حساب مدينتك', more: 'متأخر %s د', less: 'مقدّم %s د', after: 'بعد الأذان بـ %s د',
+    vol: 'الصوت', voice: 'مين يأذن', gen: 'مثل البقية (%s)', tv: 'مثل صوت التلفزيون', mute: 'بدون صوت', silent: 'ساكت، يطلع وقته بس', usual: 'المعتاد (%s)', own: 'أذاني الخاص', own_fajr: 'أذاني للفجر', mine: 'ملفاتي', them: 'المؤذنين', gone: 'ملف انحذف',
+    earlier: 'قدّم', later: 'أخّر', save: 'احفظ على التلفزيون', drop: 'خلّه مثل ما هو', changed: 'ما وصل التلفزيون للحين', saved: 'وصل للتلفزيون', undo: 'رجّعه مثل ما كان', undone: 'رجع مثل ما كان', off: 'الأذان مطفي على التلفزيون. شغّله من تلاوة، الأذان.',
+    send: 'تسجيل من عندك', sendL: 'أذان تحبه أو تلاوة: mp3 أو m4a أو ogg أو wav، حتى %s.', farL: 'الملف الأكبر أرسله من صفحة الجوال وأنت على واي فاي البيت.', pick: 'اختر ملف', pick2: 'ملف ثاني', from: 'يبدأ من', to: 'ينتهي عند', hear: 'اسمعه', stop: 'وقّف', name: 'اسمه', what: 'خلّه أذان',
+    none: 'بدون صلاة: يبقى مع تسجيلاتك.', go: 'أرسله للتلفزيون', whole: 'ما نقدر نفتحه على هذا الجوال، فينرسل كامل.', going: 'يرسل… %s٪', check: 'التلفزيون يتأكد منه…', there: 'وصل للتلفزيون', thereP: 'وصل للتلفزيون، وصار أذان %s',
+    til: 'التلاوة', now: 'الحين', pause: 'وقّف مؤقتًا', resume: 'كمّل', next: 'التالي', reciter: 'القارئ', surah: 'السورة', play: 'شغّلها الحين', add: 'لوقت لاحق', list: 'لوقت لاحق', listNo: 'اختر سورة وخلّها هنا، وتشغّلها متى ما بغيت.', playL: 'شغّل القائمة', files: 'تسجيلاتك', del: 'احذف', delQ: 'تحذف %s من التلفزيون؟ الصلاة اللي تستخدمه ترجع لمؤذنها.', out: 'شيله', find: 'دوّر قارئ', started: 'اشتغلت على التلفزيون',
+    e: { off: 'ما وصلنا رد من التلفزيون. تأكد إنه شغّال وجرّب مرة ثانية.', guests: 'وضع الضيوف شغّال: ضبط الأذان يرجع إذا راحوا.', busy: 'التلفزيون مشغول، جرّب بعد شوي.', bad: 'ما ضبطت. افتح الصفحة من جديد وجرّب.', not_found: 'ما عاد موجود على التلفزيون.', too_long: 'الأذان خمس دقائق على الأكثر: قصّر منه شوي.', too_big: 'الملف أكبر من %s.', too_big_far: 'من برّا البيت الملف حتى %s. قصّه، أو أرسله من صفحة الجوال على واي فاي البيت.',
+      room: 'المساحة الفاضية في التلفزيون ما تكفيه.', full: 'مكان الصوتيات في التلفزيون امتلأ: احذف واحد أول.', too_many: 'التلفزيون فيه أكثر عدد يقدر عليه من الصوتيات: احذف واحد أول.', format: 'هذا مو صوت يشتغل على التلفزيون. الموجود باقي مثل ما هو.', copy: 'التلفزيون ما قدر يحفظه. الموجود باقي مثل ما هو.', empty: 'الملف فاضي.', old: 'دقائق الصلاة تحتاج آخر تحديث لشاشة التوقف على التلفزيون.', nothing: 'ما فيه شيء نرجّعه.', no: 'هذا مو مسموح لهذا الجوال للحين.', gone: 'الجوال ما عاد مربوط.', kept: 'ما تغيّر شيء.', many: 'القائمة تاخذ ٢٠.' } };
+  var S = null, D = null, open = -1, cat = null, busy = false, note = '', dead = false, timer = 0, F = null, ctx = null, source = null, pickR = '', pickS = 1, look = '';
+  root.classList.add('ad'); root.dir = EN ? 'ltr' : 'rtl'; root.textContent = '';
+  function num(n) { return EN ? String(n) : String(n).replace(/\d/g, function (d) { return String.fromCharCode(0x660 + +d); }); }
+  function put(t, x) { return t.replace('%s', function () { return x; }); }
+  function clock(m) { m = (m % 1440 + 1440) % 1440; var h = Math.floor(m / 60) % 12 || 12, n = m % 60; return num(h + ':' + (n < 10 ? '0' : '') + n); }
+  function sec(s) { s = Math.round(s); var n = s % 60; return num(Math.floor(s / 60) + ':' + (n < 10 ? '0' : '') + n); }
+  function mb(b) { return num(Math.floor(b / 1048576)) + (EN ? ' MB' : ' ميجا'); }
+  function el(tag, cls, text) { var x = document.createElement(tag); if (cls) x.className = cls; if (text !== undefined) x.textContent = text; for (var i = 3; i < arguments.length; i++) if (arguments[i]) x.appendChild(arguments[i]); return x; }
+  function btn(cls, text, f, label) { var b = el('button', cls, text); b.type = 'button'; b.onclick = f; if (label) b.setAttribute('aria-label', label); return b; }
+  var top = el('div'), prayers = el('div', 'box'), mine = el('div', 'box'), til = el('div', 'box'), bar = el('div', 'bar'), line = el('p');
+  line.setAttribute('role', 'status'); [top, prayers, mine, til, bar].forEach(function (x) { root.appendChild(x); });
+  function why(a) { var e = a && (a.e || a.error) || 'off'; return put(W.e[e] || W.e.bad, S ? mb(S.max) : ''); }
+  function say(t) { note = t; drawBar(); clearTimeout(say.t); if (t) say.t = setTimeout(function () { note = ''; drawBar(); }, Math.max(6000, t.length * 90)); }
+  function send(o) { return way.send(o).then(function (a) { return a || { ok: false, e: 'off' }; }, function () { return { ok: false, e: 'off' }; }); }
+  /** one press at a time; an answer with the state in it is drawn */
+  function act(o, said) {
+    if (busy) return Promise.resolve({ ok: false });
+    busy = true;
+    return send(o).then(function (a) { busy = false; if (dead) return a; if (a.can) take(a); say(a.ok ? said || '' : why(a)); return a; });
+  }
+  function clean(s) { return { adj: s.adj.split(',').map(Number), iqama: s.iqama.split(',').map(Number), vol: s.vol.slice(), sound: s.sound.slice() }; }
+  function dirty() { if (!S || !D) return null; var c = clean(S), o = {}, n = 0; ['adj', 'iqama', 'vol', 'sound'].forEach(function (k) { if (D[k].join() !== c[k].join()) { o[k] = D[k].join(); n++; } }); return n ? o : null; }
+  function take(a) {
+    if (a.can !== 'yes') { S = null; ask(a.can); return; }
+    if (!a.times) return;
+    var held = dirty(); S = a; if (!held) D = clean(a);
+    clearTimeout(timer); draw();
+  }
+  function load() { return send({ op: 'get' }).then(function (a) { if (dead) return; if (a.can) take(a); else { S = null; ask(''); top.textContent = ''; top.appendChild(el('div', 'box', undefined, el('p', '', why(a)), btn('alt', EN ? 'Try again' : 'جرّب مرة ثانية', load))); } }); }
+  function show(x, on) { x.hidden = !on; }
+  function ask(can) {
+    [prayers, mine, til].forEach(function (x) { show(x, false); }); top.textContent = ''; drawBar(); clearTimeout(timer);
+    if (!can) return;
+    var k = can === 'ask' ? 'ask' : can === 'wait' ? 'wait' : 'no', b = el('div', 'box', undefined, el('h2', '', W[k + '0']), el('p', '', W[k + '1']));
+    if (can === 'ask') b.appendChild(btn('big', W.askB, function () { act({ op: 'ask' }); }));
+    top.appendChild(b);
+    if (can === 'wait') timer = setTimeout(load, 2500);
+  }
+  function draw() { top.textContent = ''; if (!S.on) top.appendChild(el('div', 'box', undefined, el('p', '', W.off))); show(prayers, true); show(mine, true); show(til, true); drawP(); if (!mine.firstChild || !F) drawMine(); drawTil(); drawBar(); }
+
+  // ---- the five prayers
+  function level(v) { return v === 'tv' ? W.tv : v === '0' ? W.mute : num(v) + (EN ? '%' : '٪'); }
+  function voice(i) {
+    var v = D.sound[i], f;
+    if (v === '') return i ? S.usual : S.fajr;
+    if (v === 'silent') return W.silent;
+    if (v === 'own' || v === 'own_fajr') return W[v];
+    f = (v[0] === 'f' ? S.files : S.voices).filter(function (x) { return x[0] === +v.slice(1); })[0];
+    return f ? f[1] : W.gone;
+  }
+  function choose(label, list, now, f) {
+    var s = el('select'), l = el('label', '', label, s), into = s, seen = false;
+    list.forEach(function (o) { if (o.length === 1) { into = el('optgroup'); into.label = o[0]; s.appendChild(into); return; } var x = el('option', '', o[1]); x.value = o[0]; if (o[0] === now) seen = true; into.appendChild(x); });
+    if (!seen) { var g = el('option', '', W.gone); g.value = now; s.insertBefore(g, s.firstChild); }
+    s.value = now; s.onchange = function () { f(s.value); }; return l;
+  }
+  function step(name, small, less, more, f) {
+    function b(t, d, l) { return btn('', t, function () { f(d); drawP(l); drawBar(); }, name + ', ' + l); }
+    return el('div', 'st', undefined, el('div', '', name, el('small', '', small)), b('−', -1, less), b('+', 1, more));
+  }
+  function drawP(focus) {
+    var was = document.activeElement && prayers.contains(document.activeElement) ? document.activeElement.getAttribute('aria-label') : null;
+    prayers.textContent = ''; prayers.appendChild(el('h2', '', W.times)); prayers.appendChild(el('p', '', W.timesL));
+    W.p.forEach(function (name, i) {
+      var t = S.times[i] - clean(S).adj[i] + D.adj[i], a = D.adj[i], q = D.iqama[i], head = btn('ph', '', function () { open = open === i ? -1 : i; drawP(); }, name + ' ' + clock(t)), body;
+      head.appendChild(el('b', '', name, el('small', '', voice(i)), el('small', '', W.iqama + ' ' + clock(t + q)))); head.appendChild(el('span', '', clock(t))); head.setAttribute('aria-expanded', String(open === i));
+      var card = el('div', 'p', undefined, head); prayers.appendChild(card);
+      if (open !== i) return;
+      var sounds = [['', put(W.usual, i ? S.usual : S.fajr)], ['silent', W.silent]], v = D.sound[i], vols = [['', put(W.gen, level(S.volume))], ['tv', W.tv], ['0', W.mute]];
+      if (v === 'own' || v === 'own_fajr') sounds.push([v, W[v]]);
+      var files = S.files.filter(function (f) { return f[2] <= 305; });
+      if (files.length) { sounds.push([W.mine]); files.forEach(function (f) { sounds.push(['f' + f[0], f[1]]); }); }
+      sounds.push([W.them]); S.voices.forEach(function (x) { if (!x[2] || !i) sounds.push(['v' + x[0], x[1]]); });
+      for (var n = 10; n <= 100; n += 10) { vols.push([String(n), level(n)]); if (/^\d+$/.test(D.vol[i]) && +D.vol[i] > n && +D.vol[i] < n + 10) vols.push([D.vol[i], level(D.vol[i])]); }
+      if (/^[1-9]$/.test(D.vol[i])) vols.splice(3, 0, [D.vol[i], level(D.vol[i])]);
+      body = el('div', 'pb', undefined,
+        step(W.adhan, a ? put(a > 0 ? W.more : W.less, num(Math.abs(a))) : W.same, W.earlier, W.later, function (d) { D.adj[i] = Math.max(-20, Math.min(20, a + d)); }),
+        step(W.iqama, put(W.after, num(q)), W.earlier, W.later, function (d) { D.iqama[i] = Math.max(1, Math.min(60, q + d)); }),
+        choose(W.voice, sounds, v, function (x) { D.sound[i] = x; drawP(); drawBar(); }),
+        choose(W.vol, vols, D.vol[i], function (x) { D.vol[i] = x; drawP(); drawBar(); }));
+      card.appendChild(body);
+    });
+    if (was) [].forEach.call(prayers.querySelectorAll('button'), function (b) { if (b.getAttribute('aria-label') === was) b.focus({ preventScroll: true }); });
+  }
+  function drawBar() {
+    var o = dirty(); bar.textContent = ''; show(bar, !!(o || note || S && S.undo)); line.textContent = note || (o ? W.changed : ''); var d = el('div', '', undefined, line); bar.appendChild(d); show(line, !!line.textContent);
+    if (o) d.appendChild(el('div', 'two', undefined, btn('big', W.save, function () { o.op = 'save'; act(o, W.saved).then(function (a) { if (a.ok) { D = clean(S); drawP(); drawBar(); } }); }), btn('alt', W.drop, function () { D = clean(S); say(''); drawP(); drawBar(); })));
+    else if (S && S.undo) d.appendChild(btn('alt', W.undo, function () { act({ op: 'undo' }, W.undone).then(function (a) { if (a.ok) { D = clean(S); drawP(); drawBar(); } }); }));
+  }
+
+  // ---- a recording: the beginning and the end cut here, heard here, then sent
+  function halt() { if (source) { try { source.onended = null; source.stop(); } catch (e) { } source = null; } }
+  function drawMine() {
+    halt(); mine.textContent = ''; mine.appendChild(el('h2', '', W.send)); mine.appendChild(el('p', '', put(W.sendL, mb(S.max)))); if (S.linked) mine.appendChild(el('p', '', W.farL));
+    var i = el('input', 'file'), l = el('label', 'big', F ? W.pick2 : W.pick, i); i.type = 'file'; i.accept = 'audio/*,.mp3,.m4a,.ogg,.wav'; i.onchange = function () { if (i.files[0]) picked(i.files[0]); };
+    if (F && F.sending) { mine.appendChild(el('p', '', F.word)); var b = el('div', 'up', undefined, el('i')); b.firstChild.style.width = F.part + '%'; mine.appendChild(b); return; }
+    mine.appendChild(l); if (F) { l.className = 'alt'; l.style.textAlign = 'center'; l.style.lineHeight = '36px'; }
+    if (!F) return;
+    if (F.sound) {
+      var c = el('canvas'), a = el('input'), z = el('input'), at = el('label', '', '', a), zt = el('label', '', '', z), hear = btn('alt', W.hear, listen); c.setAttribute('aria-hidden', 'true');
+      [a, z].forEach(function (x, k) { x.type = 'range'; x.min = 0; x.max = F.long; x.step = .1; x.value = k ? F.to : F.from; });
+      function words() { at.firstChild.textContent = W.from + ' ' + sec(F.from); zt.firstChild.textContent = W.to + ' ' + sec(F.to); wave(c); }
+      a.oninput = function () { halt(); hear.textContent = W.hear; F.from = Math.min(+a.value, F.to - 1); if (F.from < 0) F.from = 0; words(); }; z.oninput = function () { halt(); hear.textContent = W.hear; F.to = Math.max(+z.value, Math.min(F.long, F.from + 1)); words(); };
+      a.onchange = z.onchange = function () { a.value = F.from; z.value = F.to; };
+      function listen() {
+        if (source) { halt(); hear.textContent = W.hear; return; }
+        ctx.resume(); source = ctx.createBufferSource(); source.buffer = F.sound; source.connect(ctx.destination); source.onended = function () { source = null; hear.textContent = W.hear; }; source.start(0, F.from, F.to - F.from); hear.textContent = W.stop;
+      }
+      [c, at, zt, hear].forEach(function (x) { mine.appendChild(x); }); at.insertBefore(document.createTextNode(''), a); zt.insertBefore(document.createTextNode(''), z); words();
+    } else mine.appendChild(el('p', '', W.whole));
+    var nm = el('input'); nm.type = 'text'; nm.maxLength = 40; nm.dir = 'auto'; nm.value = F.name; nm.oninput = function () { F.name = nm.value; }; mine.appendChild(el('label', '', W.name, nm));
+    var chips = el('div', 'chips'), hint = el('p', '', W.none); W.p.forEach(function (n, k) { var b = btn('', n, function () { F.p[k] = !F.p[k]; b.setAttribute('aria-pressed', String(F.p[k])); hint.style.visibility = F.p.some(Boolean) ? 'hidden' : ''; }); b.setAttribute('aria-pressed', String(F.p[k])); chips.appendChild(b); });
+    hint.style.visibility = F.p.some(Boolean) ? 'hidden' : ''; mine.appendChild(el('label', '', W.what)); mine.appendChild(chips); mine.appendChild(hint); mine.appendChild(btn('big', W.go, ship));
+  }
+  function wave(c) {
+    var w = c.width = c.clientWidth * 2 || 640, h = c.height = 144, g = c.getContext('2d'), s = getComputedStyle(root), n = F.peaks.length;
+    F.peaks.forEach(function (p, k) { var t = k / n * F.long, y = Math.max(4, p * h); g.fillStyle = s.getPropertyValue(t >= F.from && t <= F.to ? '--acc' : '--tile'); g.fillRect(k * w / n, (h - y) / 2, w / n * .62, y); });
+  }
+  function picked(file) {
+    halt(); if (!file.size) { say(W.e.empty); return; }
+    F = { file: file, name: file.name.replace(/\.[^.]*$/, '').slice(0, 40), p: [false, false, false, false, false] };
+    var A = window.AudioContext || window.webkitAudioContext;
+    if (!A || file.size > 15728640) { drawMine(); return; }   // a long recitation is not opened whole in the phone's memory
+    ctx = ctx || new A(); var mineF = F;
+    file.arrayBuffer().then(function (b) { mineF.raw = new Uint8Array(b.slice(0)); return new Promise(function (y, n) { var r = ctx.decodeAudioData(b, y, n); if (r && r.catch) r.catch(n); }); }).then(function (a) {
+      if (F !== mineF) return;
+      var d = a.getChannelData(0), n = 90, each = Math.max(1, Math.floor(d.length / n)), k, j, top = 0;
+      F.sound = a; F.long = a.duration; F.from = 0; F.to = a.duration; F.peaks = [];
+      for (k = 0; k < n; k++) { var m = 0; for (j = k * each; j < (k + 1) * each; j += 16) m = Math.max(m, Math.abs(d[j] || 0)); F.peaks.push(m); top = Math.max(top, m); }
+      F.peaks = F.peaks.map(function (x) { return top ? x / top : 0; }); drawMine();
+    }, function () { if (F === mineF) drawMine(); });
+  }
+  /** what goes: the file as it is when nothing is cut; an mp3 cut between its own frames, nothing made anew; the other kinds as a plain wav of the part */
+  function cut() {
+    if (!F.sound || F.from < .05 && F.to > F.long - .05) return Promise.resolve([F.file, ext(F.file.name)]);
+    var m = ADHAN.mp3(F.raw, F.from, F.to); if (m) return Promise.resolve([new Blob([m]), '.mp3']);
+    var long = F.to - F.from, rate = [32000, 24000, 16000].filter(function (r) { return r * 2 * long + 44 <= S.max; })[0]; if (!rate) return Promise.resolve(null);
+    var O = window.OfflineAudioContext || window.webkitOfflineAudioContext, o = new O(1, Math.ceil(long * rate), rate), s = o.createBufferSource(); s.buffer = F.sound; s.connect(o.destination); s.start(0, F.from, long);
+    return o.startRendering().then(function (b) { return [new Blob([ADHAN.wav(b.getChannelData(0), rate)]), '.wav']; });
+  }
+  function ext(n) { var m = /\.[a-z0-9]{2,4}$/i.exec(n); return m ? m[0] : ''; }
+  function ship() {
+    if (F.sending) return;
+    var f = F, picks = f.p.map(function (x, i) { return x ? i : -1; }).filter(function (i) { return i >= 0; }), far = S.linked ? 'too_big_far' : 'too_big';
+    if (picks.length && f.sound && f.to - f.from > 305) { say(W.e.too_long); return; }
+    halt(); f.sending = true; f.part = 0; f.word = put(W.going, num(0)); drawMine();
+    function end(t, keep) { if (keep) { f.sending = false; } else F = null; drawMine(); say(t); }
+    function tell(p) { f.part = Math.round(p * 100); f.word = p < 1 ? put(W.going, num(f.part)) : W.check; if (F === f) { mine.lastChild.firstChild.style.width = f.part + '%'; mine.lastChild.previousSibling.textContent = f.word; } }
+    cut().then(function (r) {
+      if (!r || r[0].size > S.max) return end(why({ e: far }), true);
+      var name = (f.name.trim() || W.send) + r[1];
+      return (way.upload ? way.upload(r[0], name, tell) : pieces(r[0], name, tell)).then(function (a) {
+        if (!a.ok) return end(why(a), true);
+        return send({ op: 'get' }).then(function (s) {
+          if (s.can !== 'yes') return end(why(s), true);
+          var id = a.id || Math.max.apply(null, s.files.map(function (x) { return x[0]; }));
+          take(s);
+          if (!picks.length) return end(W.there);
+          var c = clean(S).sound; picks.forEach(function (i) { c[i] = 'f' + id; });
+          return send({ op: 'save', sound: c.join() }).then(function (z) { if (z.ok) { picks.forEach(function (i) { D.sound[i] = c[i]; }); take(z); } end(z.ok ? put(W.thereP, picks.map(function (i) { return W.p[i]; }).join(EN ? ', ' : ' و')) : why(z)); });
+        });
+      });
+    }).catch(function () { end(W.e.bad, true); });
+  }
+  /** a linked phone: one small closed piece after the other. An answer that got lost is asked again; the TV says how much it has */
+  function pieces(blob, name, tell) {
+    return blob.arrayBuffer().then(function (b) {
+      var all = new Uint8Array(b), at = 0, lost = 0;
+      function look() { return new Promise(function (r) { setTimeout(r, 700); }).then(function () { return send({ op: 'get' }); }).then(function (s) {
+        if (!s.ok && ++lost < 6) return look(); if (!s.ok) return s; lost = 0;
+        if (s.up === 'check') return look(); return /^done:/.test(s.up) ? { ok: true, id: +s.up.slice(5) } : { ok: false, e: s.up || 'copy' }; }); }
+      function next() {
+        var part = all.subarray(at, at + S.piece), t = '', i; for (i = 0; i < part.length; i++) t += String.fromCharCode(part[i]);
+        return send({ op: 'piece', at: at, size: all.length, name: name, d: btoa(t) }).then(function (a) {
+          if (dead) return { ok: false, e: 'off' };
+          if (!a.ok && a.e === 'order' && a.have >= 0 && ++lost < 6) { if (a.have >= all.length) return look(); at = a.have; return next(); }
+          if (!a.ok && /^(off|rate|busy)$/.test(a.e || 'off') && ++lost < 6) return new Promise(function (r) { setTimeout(r, 1200); }).then(next);
+          if (!a.ok) return a;
+          lost = 0; if (a.up === 'check') { tell(1); return look(); }
+          at = a.have; tell(at / all.length); return next();
+        });
+      }
+      return next();
+    });
+  }
+
+  // ---- the tilawah
+  function plain(t) { return t.toLowerCase().replace(/[\u064b-\u0652]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي'); }
+  function drawTil() {
+    if (til.contains(document.activeElement) && document.activeElement.tagName !== 'BUTTON' && til.firstChild) return;   // somebody is choosing or typing
+    til.textContent = ''; til.appendChild(el('h2', '', W.til));
+    if (S.shown) { til.appendChild(el('p', '', W.now + ': ' + S.shown)); til.appendChild(el('div', 'two', undefined, btn('alt', S.playing ? W.pause : W.resume, function () { player(S.playing ? 'pause' : 'resume'); }), btn('alt', W.next, function () { player('next'); }))); }
+    if (cat) {
+      var find = el('input'), rs = el('select'), ss = el('select'); find.type = 'text'; find.placeholder = W.find; find.setAttribute('aria-label', W.find); find.value = look; rs.setAttribute('aria-label', W.reciter); ss.setAttribute('aria-label', W.surah);
+      function who() { return cat.r.filter(function (r) { return r[0] === pickR; })[0]; }
+      function surahs() { var miss = (',' + (who() ? who()[2] : '') + ','); ss.textContent = ''; cat.s.forEach(function (n, i) { if (miss.indexOf(',' + (i + 1) + ',') >= 0) return; var o = el('option', '', num(i + 1) + '. ' + n); o.value = i + 1; ss.appendChild(o); }); ss.value = pickS; if (!ss.value && ss.options[0]) { ss.selectedIndex = 0; pickS = +ss.value; } }
+      function people() { var q = plain(look.trim()), l = cat.r.filter(function (r) { return !q || plain(r[1]).indexOf(q) >= 0; }); rs.textContent = ''; l.forEach(function (r) { var o = el('option', '', r[1]); o.value = r[0]; rs.appendChild(o); }); if (!l.some(function (r) { return r[0] === pickR; })) pickR = l[0] ? l[0][0] : ''; rs.value = pickR; surahs(); }
+      find.oninput = function () { look = find.value; people(); }; rs.onchange = function () { pickR = rs.value; surahs(); }; ss.onchange = function () { pickS = +ss.value; }; people();
+      til.appendChild(find); til.appendChild(el('label', '', W.reciter, rs)); til.appendChild(el('label', '', W.surah, ss));
+      til.appendChild(el('div', 'two', undefined, btn('big', W.play, function () { if (pickR) play('r:' + pickR + ':' + pickS); }), btn('alt', W.add, function () { if (pickR) keep(items().concat('r:' + pickR + ':' + pickS)); })));
+    } else if (!drawTil.on) { drawTil.on = true; send({ op: 'reciters' }).then(function (a) { drawTil.on = false; if (a.ok && a.r && !dead) { cat = a; if (S) drawTil(); } }); }
+    var h = el('h2', '', W.list); h.style.marginTop = '20px'; til.appendChild(h);
+    if (!S.later.length) til.appendChild(el('p', '', W.listNo));
+    S.later.forEach(function (x, i) { til.appendChild(row(x[1], x[0], W.out, function () { keep(items().filter(function (y, k) { return k !== i; })); })); });
+    if (S.later.length) til.appendChild(btn('alt', W.playL, function () { play('later'); }));
+    if (S.files.length) { h = el('h2', '', W.files); h.style.marginTop = '20px'; til.appendChild(h); }
+    S.files.forEach(function (f) { til.appendChild(row(f[1] + (f[2] ? (EN ? ', ' : '، ') + sec(f[2]) : ''), 'a:' + f[0], W.del, function () { if (window.confirm(put(W.delQ, f[1]))) act({ op: 'delete', id: f[0] }); })); });
+  }
+  function row(text, item, away, f) { return el('div', 'i', undefined, el('b', '', text), btn('', '▶', function () { play(item); }, W.play + ', ' + text), btn('', away, f, away + ', ' + text)); }
+  function items() { return S.later.map(function (x) { return x[0]; }); }
+  function keep(l) { l = l.filter(function (x, i) { return l.indexOf(x) === i; }); if (l.length > 20) { say(W.e.many); return; } act({ op: 'later', list: l.join('|') }); }
+  function play(item) { act({ op: 'play', item: item }, W.started).then(function (a) { if (a.ok) setTimeout(load, 1500); }); }
+  function player(what) { act({ op: 'player', 'do': what }).then(function (a) { if (a.ok) setTimeout(load, 900); }); }
+  function back() { if (!document.hidden && !dead && !(F && F.sending)) load(); }
+  document.addEventListener('visibilitychange', back);
+  load();
+  return { stop: function () { dead = true; halt(); clearTimeout(timer); clearTimeout(say.t); document.removeEventListener('visibilitychange', back); root.textContent = ''; }, load: load };
+}
+/** the frames of an mp3 between two moments, as they are; null when it is not an mp3 */
+ADHAN.mp3 = function (b, from, to) {
+  var at = 0, t = 0, a = -1, z = -1, n = 0, first = true, R = [[11025, 12000, 8000], null, [22050, 24000, 16000], [44100, 48000, 32000]];
+  if (b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33) at = 10 + ((b[6] & 127) << 21 | (b[7] & 127) << 14 | (b[8] & 127) << 7 | b[9] & 127) + (b[5] & 16 ? 10 : 0);
+  while (at + 4 <= b.length) {
+    var v = b[at + 1] >> 3 & 3, k = b[at + 2] >> 4, r = b[at + 2] >> 2 & 3;
+    if (b[at] !== 255 || (b[at + 1] & 224) !== 224 || (b[at + 1] >> 1 & 3) !== 1 || v === 1 || !k || k === 15 || r === 3) { if (n) { if (b[at] === 0x54 && b[at + 1] === 0x41) break; n++; if (n > 4096) break; } else if (at > 65536 && a < 0 && !t) return null; at++; continue; }
+    var kbps = (v === 3 ? [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320] : [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160])[k], rate = R[v][r], per = v === 3 ? 1152 : 576, len = Math.floor(per / 8 * kbps * 1000 / rate) + (b[at + 2] >> 1 & 1);
+    n = 1;
+    if (first) { first = false; var s = String.fromCharCode.apply(null, b.subarray(at, at + 60)); if (/Xing|Info|VBRI/.test(s)) { at += len; continue; } }   // the note about the whole file is not of the part
+    if (t >= from && a < 0) a = at;
+    if (at + len > b.length) break;
+    at += len; t += per / rate; if (a >= 0) z = at;
+    if (t >= to) break;
+  }
+  return a >= 0 && z > a ? b.slice(a, z) : null;
+};
+ADHAN.wav = function (d, rate) {
+  var b = new ArrayBuffer(44 + d.length * 2), v = new DataView(b), i;
+  function w(at, t) { for (var k = 0; k < t.length; k++) v.setUint8(at + k, t.charCodeAt(k)); }
+  w(0, 'RIFF'); v.setUint32(4, 36 + d.length * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, d.length * 2, true);
+  for (i = 0; i < d.length; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i])) * 32767, true);
+  return b;
+};
+/*end*/
+(function () {
+  try { var th = localStorage.getItem('urtvTheme'); if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th); } catch (e) { }
+  var EN = document.documentElement.lang === 'en', $ = function (id) { return document.getElementById(id); }, sess = null, pin = '';
+  if (EN) { $('t1').textContent = document.title = 'Adhan and tilawah'; $('t4').textContent = 'Open the phone page and scan the code from the Phone button on the TV\'s home screen first.'; $('t5').textContent = 'Phone page'; }
+  try { sess = sessionStorage.getItem('urtv'); } catch (e) { }
+  function none() { $('ad').classList.add('hidden'); $('none').classList.remove('hidden'); }
+  if (!sess) { none(); return; }
+  function call(url, o) {
+    o.method = 'POST'; o.credentials = 'same-origin'; o.cache = 'no-store'; o.headers['X-UrTV-Session'] = sess;
+    return fetch(url, o).then(function (r) { return r.status === 429 ? { ok: false, e: 'busy' } : r.json(); }).then(function (j) {
+      if (j && j.error === 'no_session') none();
+      if (j && j.error && !j.e) j.e = j.error === 'guests_on' ? 'guests' : String(j.error).replace(/^audio_/, '');
+      return j; }, function () { return { ok: false, e: 'off' }; });
+  }
+  /** the family PIN, asked only when the TV wants it and kept in this page alone */
+  function askPin(wrong) {
+    var ask = EN ? 'The family PIN (4 digits):' : 'رمز الرقابة الأبوية (٤ أرقام):', bad = (EN ? 'Wrong PIN. ' : 'الرمز غلط. ') + ask, t = wrong ? bad : ask, p;
+    while ((p = window.prompt(t)) !== null) { p = p.replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).trim(); if (/^[0-9]{4}$/.test(p)) return p; t = bad; }
+    return '';
+  }
+  function send(o) {
+    var b = Object.assign({}, o); if (pin && !/^(get|ask|reciters)$/.test(o.op)) b.pin = pin;
+    return call('/api/adhan', { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(function (j) {
+      if (j && (j.e === 'pin_required' || j.e === 'pin_wrong')) { pin = askPin(j.e === 'pin_wrong'); return pin ? send(o) : { ok: false, e: 'kept' }; }
+      return j; });
+  }
+  function upload(blob, name, tell) {
+    var at = 0, step = 524288;
+    function next() {
+      return call('/api/audio_piece', { headers: { 'Content-Type': 'application/octet-stream', 'X-UrTV-Offset': String(at), 'X-UrTV-Total': String(blob.size), 'X-UrTV-Name': encodeURIComponent(name) }, body: blob.slice(at, Math.min(blob.size, at + step)) }).then(function (j) {
+        if (!j || !j.ok) return j || { ok: false, e: 'off' };
+        at = Math.min(blob.size, at + step); if (j.result === 'done') return { ok: true };
+        tell(at / blob.size); return next(); });
+    }
+    return next();
+  }
+  ADHAN($('ad'), { send: send, upload: upload, en: EN });
+})();
+</script>
+</body>
+</html>
