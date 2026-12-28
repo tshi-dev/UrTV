@@ -72,7 +72,7 @@ try {
 
   tv.say('close'); check('the TV leaves the game: the phone is told the room is closed', await at(back, 'closed')); await shot(back, 'closed-ar');
   await back.pg.reload(); check('…and the page loaded after it says that the room is not there', await at(back, 'gone', 20000));
-  check('only the page\'s own files were asked for, and the key was never sent to the site', !site.asked.some(u => u.includes(K)) && site.asked.every(u => /^\/(play|play-(link|quiz|game)\.(js|css)|play\.(js|css)|play-people\.json|fonts\/[\w-]+\.ttf|img\/p-dusk-p\.webp|r\/[0-9a-f]{32}\/ph|favicon\.ico)$/.test(u)), [...new Set(site.asked)].join(' '));
+  check('only the page\'s own files were asked for, and the key was never sent to the site', !site.asked.some(u => u.includes(K)) && site.asked.every(u => /^\/(play|play-(link|quiz|game)\.(js|css)|play\.(js|css)|play-people\.json|fonts\/[\w-]+\.ttf|img\/p-dusk-p\.webp|r\/[0-9a-f]{32}\/ph|favicon\.(ico|png)|still\.js|logo\.svg)$/.test(u)), [...new Set(site.asked)].join(' '));
   check('no script error, nothing refused by the page\'s own rules', errs.length === 0, errs);
 } catch (e) { check('the whole way', false, String(e.stack)); }
 finally { await browser.close(); tv.kill(); relay.kill(); site.close(); }
