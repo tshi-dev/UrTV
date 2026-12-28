@@ -73,6 +73,8 @@ back = ma[ma.index("public void onBackPressed()"):ma.index("// -----------------
 check("Back: the grid's Back to the dock as before; at the top it leaves when this app is not the default home",
       "dockCards.get(0).requestFocus();" in back and "else if (HomeBack.leaves(isDefaultHome(), false)) finish();" in back
       and 'new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY' in back and "HomeBack.isDefaultHome(" in back)
+check("#88 Back does not leave where ours holds the HOME role though Android names the stock home (a Google TV that keeps its own): the add-on's rule",
+      "|| HomeWatch.oursChosen(named, Extras.homeRole(this), getPackageName());" in back)
 _java = {f.name: f.read_text(encoding="utf-8") for f in (ROOT / H).rglob("*.java")}
 _all = "".join(_java.values()) + "".join(f.read_text(encoding="utf-8") for f in (ROOT / "android/extras").rglob("*.java"))   # the add-on talks about the role too
 # 4.4 beta 2 (R-287): the add-on asks whether our home HOLDS the role (Extras.homeRole: RoleManager's isRoleAvailable / isRoleHeld, read only, by name);

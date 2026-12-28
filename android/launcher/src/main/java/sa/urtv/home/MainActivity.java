@@ -1125,7 +1125,9 @@ public class MainActivity extends Activity {
     /** Is this app the home the TV goes to on Home? (Not when the stock home is kept and this was opened from its tile.) */
     private boolean isDefaultHome() {
         ResolveInfo ri = getPackageManager().resolveActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY);
-        return HomeBack.isDefaultHome(ri == null || ri.activityInfo == null ? null : ri.activityInfo.packageName, getPackageName());
+        String named = ri == null || ri.activityInfo == null ? null : ri.activityInfo.packageName;
+        // #88: on a Google TV whose own home stays on, Android names that one even while the role is ours (HomeWatch.oursChosen): Back closed ours there. Asked only when the first answer is no
+        return HomeBack.isDefaultHome(named, getPackageName()) || HomeWatch.oursChosen(named, Extras.homeRole(this), getPackageName());
     }
 
     // ---------------------------------------------------------------- layout
