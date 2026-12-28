@@ -21,7 +21,9 @@ public final class MuteKeep {
     static final String TAG = "UrTVMute", PREFS = "mute_keep";
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static boolean registered;
-    private static int wake;   // the number of this wake: a check of an older wake does nothing
+    private static volatile int wake;   // the number of this wake: a check of an older wake does nothing
+    /** a check and a «remember» one after the other, never at once: the TV going to sleep in the middle of a check must not remember the mute the check is about to put back */
+    private static final Object STATE = new Object();
 
     /** From Application.onCreate: the screen and shutdown broadcasts (they cannot be declared in the manifest), and the boot's own wake. */
     static synchronized void start(final Context app) {
@@ -72,9 +74,11 @@ public final class MuteKeep {
     /** the screen went off, or the TV shuts down: the mute and the volume as the owner left them */
     static void remember(Context c, String why) {
         try {
-            boolean m = muted(c);
-            c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("muted", m).putInt("vol", volume(c)).putBoolean("has", true).putBoolean("done", false).commit();
-            Log.i(TAG, "mute keep stage=remember why=" + why + " muted=" + m);
+            synchronized (STATE) {
+                boolean m = muted(c);
+                c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("muted", m).putInt("vol", volume(c)).putBoolean("has", true).putBoolean("done", false).commit();
+                Log.i(TAG, "mute keep stage=remember why=" + why + " muted=" + m);
+            }
         } catch (RuntimeException e) {
             Log.w(TAG, "mute keep stage=remember result=error " + e.getClass().getSimpleName());
         }
@@ -86,20 +90,32 @@ public final class MuteKeep {
         final long at = SystemClock.elapsedRealtime();
         final boolean boot = "boot".equals(why);
         final long window = MuteKeepRule.windowFor(boot, at);
-        SharedPreferences sp = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        sp.edit().putBoolean("done", false).apply();   // a new wake: at most once for it
         // uptime in the log: the boot's guard started this long after the TV did, and the checks run this long (step 39: was the unmute before the guard or after its window?)
-        Log.i(TAG, "mute keep stage=wake why=" + why + " uptime_ms=" + at + " window_ms=" + window + " muted_now=" + muted(app));
+        off(() -> {
+            synchronized (STATE) {   // after a check of the older wake that still runs: its «done» must not stand for this one
+                app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("done", false).apply();   // a new wake: at most once for it
+                Log.i(TAG, "mute keep stage=wake why=" + why + " uptime_ms=" + at + " window_ms=" + window + " muted_now=" + muted(app));
+            }
+        });
         for (final long delay : boot ? MuteKeepRule.BOOT_CHECKS_MS : MuteKeepRule.CHECKS_MS) {
             if (delay > window) continue;
-            MAIN.postDelayed(new Runnable() {
-                @Override public void run() { check(app, why, mine, at, window); }
-            }, delay);
+            MAIN.postDelayed(() -> off(() -> check(app, why, mine, at, window)), delay);
         }
     }
 
+    /**
+     * Off the UI thread: right after the wake the TV's audio service is busy and answers late, and a check on the UI thread held the home and the remote for as long
+     * (a TCL G08, Android 14: «Slow dispatch took 780ms main … MuteKeep»). The main thread only keeps the time.
+     */
+    private static void off(Runnable r) {
+        new Thread(() -> {
+            try { r.run(); }
+            catch (RuntimeException e) { Log.w(TAG, "mute keep stage=check result=error " + e.getClass().getSimpleName()); }
+        }, "mute-keep").start();
+    }
+
     private static void check(Context app, String why, int mine, long wakeAt, long window) {
-        synchronized (MuteKeep.class) {
+        synchronized (STATE) {
             if (mine != wake) return;   // a newer wake took over
             SharedPreferences sp = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
             long now = SystemClock.elapsedRealtime();
