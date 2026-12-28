@@ -68,6 +68,12 @@ check("the TV's settings go through the family lock: the home says whether the P
       "askHome(this, ExtrasWords.SETTINGS_PIN," in op and 'r == null || r.getBoolean(ExtrasWords.NEEDS_PIN, true)' in op and '"sa.urtv.home.SETTINGS_KEY"' in op
       and 'EXTRA_SETTINGS_KEY = "sa.urtv.home.SETTINGS_KEY"' in main and "Parental.needsPin(c, ParentalPolicy.targets(ParentalPolicy.REMOTE_SETTINGS, arg))" in bridge
       and op.index("NEEDS_PIN") < op.index("startActivity(i."))
+tp = ts.split("private boolean openTclPanel() {")[1].split("\n    }\n")[0]
+check("TCL's quick settings come after the family lock and before the TV's settings page, which stays the answer wherever they cannot open",
+      op.index("NEEDS_PIN") < op.index("if (openTclPanel())") < op.index("startActivity(i."))
+check("TCL's quick settings: only its settings app's service, only when any app may start it, never a throw; the add-on may see that service",
+      "setPackage(SettingsKey.TCL_PANEL_PACKAGE)" in tp and "r.serviceInfo.exported && r.serviceInfo.permission == null" in tp and "catch (RuntimeException e)" in tp
+      and 'TCL_PANEL_ACTION = "com.tcl.settings.SHOW_WINDOW"' in sk and '<action android:name="com.tcl.settings.SHOW_WINDOW" />' in xman)
 skr = main.split("private void settingsKeyRequested(Intent i) {")[1].split("\n    }\n")[0]
 check("the home answers EXTRA_SETTINGS_KEY once, through launchGuarded(REMOTE_SETTINGS)",
       "i.removeExtra(EXTRA_SETTINGS_KEY);" in skr and "launchGuarded(ParentalPolicy.REMOTE_SETTINGS, tv," in skr

@@ -50,6 +50,21 @@ final class SettingsKey {
         "android.settings.SETTINGS",
     };
 
+    /**
+     * TCL's own quick settings (energy saving and picture, sound preset, light sensor, Wi-Fi, and the way to all the settings), drawn by its settings app
+     * over whatever is in front: the film goes on playing and the app stays in front, where TV_SETTINGS_ACTIONS leaves it (HDR ends, issue #37). It is the
+     * settings app's exported service, started with TCL_PANEL_EXTRA = TCL_PANEL_TYPE. Seen on a TCL Smart TV Pro (G08), Android 14, over a playing app.
+     */
+    static final String TCL_PANEL_ACTION = "com.tcl.settings.SHOW_WINDOW", TCL_PANEL_PACKAGE = "com.android.tv.settings";
+    static final String TCL_PANEL_EXTRA = "Type", TCL_PANEL_TYPE = "quicksettings";
+    /** the oldest Android it was seen on: an older TCL may have the service and not know this type, and then the key would do nothing */
+    static final int TCL_PANEL_SDK = 34;
+
+    /** Whether the key opens TCL's quick settings and not the TV's settings page. {@code open}: the service is there and any app may start it. */
+    static boolean tclPanel(String manufacturer, int sdk, boolean open) {
+        return open && sdk >= TCL_PANEL_SDK && "tcl".equalsIgnoreCase(manufacturer == null ? "" : manufacturer.trim());
+    }
+
     /** HOME answerers that are not a stock home: the setup wizard (left on when it owns the Wi-Fi), the settings apps' fallback home */
     static final String[] NOT_A_STOCK_HOME = {
         "com.google.android.tungsten.setupwraith", "com.android.tv.settings", "com.android.settings", "com.android.provision", "com.android.sdksetup",   // the last two: Android's first-run helpers (R-764)

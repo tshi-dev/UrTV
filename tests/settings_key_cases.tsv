@@ -84,3 +84,8 @@ lostask	28	box				no	4.3.6: nor on a box without Android TV's SystemUI (its pane
 lostask	28	tv				no	4.3.6 review F7: Android 9: not asked (the panel action is Android 11's; before it the answer was always «lost»)
 lostask	29	tv				no	4.3.6 review F7: Android 10: not asked either
 lostask	30	tv				yes	an Android TV of 11 or newer: asked, as before (the Haier MatrixTV is 14)
+panel	TCL	34	open			yes	a TCL of Android 14 whose settings app has the service (seen on a G08): TCL's quick settings, over the app
+panel	tcl	35	open			yes	the maker's name in any case, a newer Android: the same
+panel	TCL	34	closed			no	the service is missing, or not for every app: the TV's settings page, as before
+panel	TCL	30	open			no	an older TCL (G05, G07): never seen there, so the TV's settings page, as before
+panel	Sony	34	open			no	another maker: the TV's settings page, as before
