@@ -43,7 +43,7 @@ def shape(p):
                 if abs(g)>1e-3: add(V,n,float(np.clip((goal[key]-m)/g,-.5,.5))); V=sym(V)
     return V
 EXPR=dict(calm={},
- smile={"expr/mouth-corner-puller":.85,"expr/mouth-parling":.32,"expr/eye-@-slit":.2,"expr/eyebrows-@-up":.12},
+ smile={"expr/mouth-corner-puller":.85,"expr/mouth-parling":.6,"expr/mouth-open":.05,"expr/eye-@-slit":.22,"expr/eyebrows-@-up":.12},
  laugh={"expr/mouth-corner-puller":.85,"expr/mouth-open":.42,"expr/mouth-parling":.35,"expr/eye-@-slit":.5,"expr/eyebrows-@-up":.3},
  win={"expr/mouth-corner-puller":.75,"expr/mouth-open":.25,"expr/mouth-parling":.3,"expr/eyebrows-@-up":.75,"expr/eye-@-opened-up":.5},
  lose={"expr/mouth-depression":.55,"expr/eyebrows-@-inner-up":.85,"expr/eye-@-closure":.22,"expr/mouth-compression":.2})

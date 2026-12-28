@@ -4,16 +4,17 @@ from bl import *; import time; from mathutils.bvhtree import BVHTree
 class Field:
     """distance to the body on a grid; closed solid made by voxel remesh so that no hole can leak"""
     def __init__(s,parts,lo=(-3.4,3.2,-2.6),hi=(3.4,11.2,3.6),h=.085,vox=.055):
-        V=[];Fc=[];n=0
-        for v,f in parts: V.append(v); Fc+=[[int(i)+n for i in q if i>=0] for q in f]; n+=len(v)
-        o=mesh("solid",np.concatenate(V),Fc); m=o.modifiers.new("r","REMESH"); m.mode="VOXEL"; m.voxel_size=vox; bpy.context.view_layer.update(); e=o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+        import bmesh; b=bmesh.new()
+        for v,f in parts: # every part is closed first: an open shell lets the cloth slip inside
+            t=bmesh.new(); vs=[t.verts.new(x) for x in v.tolist()]; [t.faces.new([vs[int(i)] for i in q if i>=0]) for q in f]; bmesh.ops.holes_fill(t,edges=[e for e in t.edges if e.is_boundary],sides=0); bmesh.ops.triangulate(t,faces=[q for q in t.faces if len(q.verts)>4]); bmesh.ops.recalc_face_normals(t,faces=t.faces[:]); me=bpy.data.meshes.new("t"); t.to_mesh(me); t.free(); b.from_mesh(me)
+        me=bpy.data.meshes.new("solid"); b.to_mesh(me); b.free(); o=bpy.data.objects.new("solid",me); bpy.context.scene.collection.objects.link(o); m=o.modifiers.new("r","REMESH"); m.mode="VOXEL"; m.voxel_size=vox; bpy.context.view_layer.update(); e=o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
         W=np.zeros(len(e.vertices)*3,"f4"); e.vertices.foreach_get("co",W); W=H(W.reshape(-1,3).astype(float)); P=[tuple(p.vertices) for p in e.polygons]; T=BVHTree.FromPolygons(W.tolist(),P); bpy.data.objects.remove(o)
         s.lo=np.array(lo); s.h=h; s.n=((np.array(hi)-s.lo)/h).astype(int)+1; D=np.zeros(s.n)
         for i in range(s.n[0]):
             for j in range(s.n[1]):
                 for k in range(s.n[2]):
                     p=mathutils.Vector((lo[0]+i*h,lo[1]+j*h,lo[2]+k*h)); q,nn,_,d=T.find_nearest(p); D[i,j,k]=d if (p-q).dot(nn)>0 else -d
-        s.D=D
+        s.D=D; print('solid: inside the head',s(np.array([[0,8.,.3],[0,6.6,.2],[.5,7.4,.9]])).round(2))
     def __call__(s,P,grad=False):
         q=np.clip((P-s.lo)/s.h,0,s.n-1.001); i=q.astype(int); f=q-i; D=s.D; c=lambda a,b,c_:D[i[:,0]+a,i[:,1]+b,i[:,2]+c_]; x,y,z=f.T
         c00=c(0,0,0)*(1-x)+c(1,0,0)*x; c01=c(0,0,1)*(1-x)+c(1,0,1)*x; c10=c(0,1,0)*(1-x)+c(1,1,0)*x; c11=c(0,1,1)*(1-x)+c(1,1,1)*x; d=(c00*(1-y)+c10*y)*(1-z)+(c01*(1-y)+c11*y)*z
@@ -28,7 +29,7 @@ def sheet(side,n,front,top,wob,rng,cz):
     for i in range(n):
         for j in range(n-i): Fc.append((idx[i,j],idx[i+1,j],idx[i+1,j+1],idx[i,j+1]) if i+j<n-1 else (idx[i,j],idx[i+1,j],idx[i,j+1],-1))
     X=np.array(X); X[:,1]+=rng.normal(0,wob,len(X)); return X,np.array(UV),np.array(Fc),idx
-def drape(f,ring,side=13.,n=96,front=1.75,thick=.115,steps=(260,100,330),bend=.14,shear=.30,iters=20,seed=1,ends=(None,None),grav=5.5,fric=.45,stand=None):
+def drape(f,ring,side=13.,n=96,front=2.0,thick=.115,steps=(260,100,330),bend=.09,shear=.30,iters=20,seed=1,ends=(None,None),grav=5.5,fric=.45,stand=None):
     """ring: function(P)->height over the agal's plane, centre z. ends: for the left (+x) and right (-x) corner a path of places, None = falls by itself"""
     rng=np.random.default_rng(seed); q=2**-.5; hr,cz,top=ring; X,UV,Fc,idx=sheet(side,n,front,top+.12,.004,rng,cz); I,J=np.nonzero(idx>=0); C=[]
     def con(di,dj,key,k):
@@ -58,7 +59,7 @@ def drape(f,ring,side=13.,n=96,front=1.75,thick=.115,steps=(260,100,330),bend=.1
                 if c not in st: st[c]=X[cor[c]].copy()
                 K=[st[c]]+[np.array(v,float) for v in e]; t=min(1,(s-T2)/(steps[2]*.6))*(len(K)-1); a=min(int(t),len(K)-2); r=t-a; r=r*r*(3-2*r); X[near[c]]+=K[a]*(1-r)+K[a+1]*r-X[cor[c]]
         if s%120==0: print("cloth",s,round(time.time()-t0,1),"s",X.min(0).round(1),X.max(0).round(1),flush=True)
-    X=settle(X,f,C,thick,w); a,e,L,k=C[0]; print("stretch %.3f"%np.abs(np.linalg.norm(X[e]-X[a],axis=1)/L-1).mean(),"deepest",f(X).min().round(3)); return X,UV,Fc
+    X=crease(settle(X,f,C,thick,w),UV,side,f); a,e,L,k=C[0]; print("stretch %.3f"%np.abs(np.linalg.norm(X[e]-X[a],axis=1)/L-1).mean(),"deepest",f(X).min().round(3)); return X,UV,Fc
 def settle(X,f,C,thick,w):
     """last: smooth away the small shakes, keep off the body"""
     for _ in range(6):
@@ -67,6 +68,9 @@ def settle(X,f,C,thick,w):
         X=X+.35*(S/n[:,None]-X)*(n>3)[:,None]
         for _ in range(3): d,g=f(X,True); X=X+g*np.maximum(thick-d,0)[:,None]
     return X
+def crease(X,UV,side,f,front_len=1.0,amp=.06,wide=.09):
+    """the ironed fold that runs back from the middle of the front edge (mirzam)"""
+    q=2**-.5; a=(UV[:,0]-UV[:,1])*q; b=side*q-(UV[:,0]+UV[:,1])*q; w=np.exp(-(a/wide)**2)*np.clip(1-b/front_len,0,1)**.5; d,g=f(X,True); return X+g*(amp*w)[:,None]
 def shemagh_image(px=128,red="#B01E2B",white="#F4EEE6",reps=1):
     """one repeat of the weave: blocks in a chequer, tied by slanting threads"""
     y,x=(np.mgrid[0:px,0:px]+.5)/px; m=np.zeros((px,px))

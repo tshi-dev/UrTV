@@ -14,7 +14,7 @@ def browline(P,m,q):
     """0..1 along the brow, its middle height and half width"""
     ax=np.abs(P[:,0]); x0,x1=q.get("in",.10),q.get("out",.67); t=(ax-x0)/(x1-x0); u=np.clip(t,0,1); c=m.c[1]+m.r*q.get("up",1.20)+q.get("arch",.06)*np.sin(u*math.pi*.78)-q.get("tail",.10)*np.clip(u-.6,0,1)*2; h=q.get("thick",.064)*(1-.68*u**1.8); return t,c,h
 def browmask(P,m,q):
-    t,c,h=browline(P,m,q); return sm(-.04,.30,t)*(1-sm(.9,1.04,t))*np.clip(1.25-((P[:,1]-c)/h)**2,0,1)*(P[:,2]>m.c[2]-.1)
+    t,c,h=browline(P,m,q); return sm(-.06,.36,t)*(1-sm(.9,1.04,t))*np.clip(1.25-((P[:,1]-c)/h)**2,0,1)*(P[:,2]>m.c[2]-.1)
 def beardmask(P,N,m,q):
     """where the beard grows on the calm face: follows the jaw, thin at its upper edge"""
     ax=np.abs(P[:,0]); y=P[:,1]; f=q.get("soft",.06); top=np.interp(ax,[0,m.mc[0]*1.15,.52,.74,.9],[m.st[1]-.05,m.mc[1]+.03,m.mc[1]+.17+q.get("cheek",0),m.c[1]-.12,m.c[1]+.05])
@@ -63,10 +63,11 @@ def face(p,x="calm",sub=2):
     for s in(1,-1):
         o=ball("eye",e["c"]*[s,1,1],e["r"],em); o.rotation_euler=(gy,0,gx)
     if x!="calm" or 1: teeth(O["calm"],m,O[x],mat("teeth","#EFE8DC",.22,sss=.1,scale=.03))
-    hm=hairmat("hair",p["hair"]); q=p.get("brow",{}); w=browmask(Pc,m,q); I,W=field(C,Q,Nc,w,q.get("n",2600),rng); R=at(Pc,Q,I,W); t,c,h=browline(R,m,q); s=np.sign(R[:,:1]); u=np.clip(1-t*2.6,0,1)[:,None]; v=((R[:,1]-c)/h)[:,None]; D=np.concatenate([s*(1-.5*u),.95*u+.12-.30*v-.35*np.clip(t[:,None]-.55,0,1),0*s-.15],1); r=at(X,Q,I,W); n=at(Nx,Q,I,W); n/=np.linalg.norm(n,axis=1)[:,None]; strands("brows",grow(r,n,B(D),q.get("len",.085),rng,lift=.18,jit=.12),hm,.0036,.0008)
+    hm=hairmat("hair",p["hair"]); q=p.get("brow",{}); w=browmask(Pc,m,q); I,W=field(C,Q,Nc,w,q.get("n",2600),rng); R=at(Pc,Q,I,W); t,c,h=browline(R,m,q); s=np.sign(R[:,:1]); u=np.clip(1-t*2.6,0,1)[:,None]; v=((R[:,1]-c)/h)[:,None]; D=np.concatenate([s*(1-.5*u),.55*u+.10-.30*v-.35*np.clip(t[:,None]-.55,0,1),0*s-.15],1); r=at(X,Q,I,W); n=at(Nx,Q,I,W); n/=np.linalg.norm(n,axis=1)[:,None]; strands("brows",grow(r,n,B(D),q.get("len",.085),rng,lift=.18,jit=.12),hm,.0036,.0008)
     if p.get("beard"):
         q=p["beard"]; w=beardmask(Pc,Nc,m,q); w=np.where(w<.06,0,w)*np.where((np.abs(Pc[:,0])<m.mc[0]*1.35)&(Pc[:,1]>m.st[1]-.02),1.9,1.); I,W=field(C,Q,Nc,w,q.get("n",26000),rng); R=at(Pc,Q,I,W); must=(R[:,1]>m.st[1]-.02)&(np.abs(R[:,0])<m.mc[0]*1.35); s=np.sign(R[:,:1]); D=np.where(must[:,None],np.concatenate([s*.95,0*s-.6,0*s],1),np.concatenate([.15*s,0*s-1,0*s+.15],1)); r=at(X,Q,I,W); n=at(Nx,Q,I,W); n/=np.linalg.norm(n,axis=1)[:,None]; dens=at(w[:,None],Q,I,W)[:,0]; dens=np.where(must,1.35,dens); strands("beard",grow(r,n,B(D),q.get("len",.045)*(.55+.45*dens),rng,k=4,lift=q.get("lift",.45),jit=.3),hairmat("beard",p.get("beardcol",p["hair"])),q.get("r",.0042),.0010)
     return dict(X=X,Q=Q,m=m,O=O,e=e)
+ENDS=dict(back=lambda x:[(x*2.9,5.2,1.6),(x*2.7,7.5,.3),(x*1.7,7.3,-1.5),(x*1.0,5.6,-1.9)],over=lambda x:[(x*2.4,5.6,2.2),(x*.4,6.4,2.1),(-x*1.6,7.4,1.0),(-x*2.0,6.9,-.9),(-x*1.9,5.2,-1.6)])
 VIEWS=dict(front=(0,1),tq=(38,3),side=(90,2),back=(180,4),below=(0,-32),tq2=(-38,3),pose=(-24,3))
 def dressed(p,x="calm",f=None):
     """everything on: head, cap, thobe, head cloth, agal"""
@@ -75,7 +76,7 @@ def dressed(p,x="calm",f=None):
     if not p.get("cloth"): return f
     q=dict(p["cloth"]); kind=q.pop("kind","shemagh"); r=dr.Ring(P,f["e"],q); [q.pop(k,0) for k in("agal_y","agal_tilt")]; cv,cf=dr.taqiyah(P,Q,N,r); mesh("cap",B(cv),cf,mat("cap","#F5F3EE",.8,sss=.05,scale=.05)).modifiers.new("t","SOLIDIFY").thickness=.02
     key=json.dumps([p.get("cloth"),p.get("face"),p.get("age"),p.get("male")],sort_keys=True); fn=os.path.join(OUT,"drape_%s.npz"%hashlib.md5(key.encode()).hexdigest()[:8])
-    S=cl.Field([(C,Q),(B(cv),cf),(B(tv),tf)]); fill=q.pop("fill",1.)
+    S=cl.Field([(C,Q),(B(cv),cf),(B(tv),tf)]); fill=q.pop("fill",1.); q["ends"]=[ENDS[k](x) if k else None for k,x in zip(q.pop("ends",(None,None)),(1,-1))]
     if os.path.exists(fn): zc=np.load(fn); X,UV,Fc=zc["X"],zc["UV"],zc["F"]
     else: X,UV,Fc=cl.drape(S,(r.h,r.cz,r.top),**q); np.savez_compressed(fn,X=X,UV=UV,F=Fc)
     cl.cloth_object(X,UV,Fc,cl.clothmat("cloth",kind)); dr.agal(S,r); return f

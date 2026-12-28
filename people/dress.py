@@ -14,9 +14,9 @@ class Ring:
     def h(s,P): return P[:,1]-(s.y0+s.t*(P[:,2]-s.cz))
 def taqiyah(P,Q,N,r,off=.03):
     low=r.h(P)+.33+.10*np.clip(-(P[:,2]-r.cz),0,2); V,F,u=sub(P+N*off,Q,low>0); return lap(V,F,3),F
-def agal(f,r,c=.092,seg=220,base=.135,col="#0E0D0D"):
+def agal(f,r,c=.092,seg=220,base=.118,col="#0E0D0D"):
     """two round cords one on the other, lying on the cloth over the cap"""
-    m=mat("agal",col,.62,sheen=.5,spec=.35); a=np.linspace(0,2*math.pi,seg,endpoint=False); O=[]
+    m=mat("agal",col,.62,sheen=.12,spec=.3); a=np.linspace(0,2*math.pi,seg,endpoint=False); O=[]
     for k,hh in enumerate((-.92*c,.95*c)):
         R=np.zeros(seg)+.9; d=np.stack([np.sin(a),0*a,np.cos(a)],1); lo,hi=np.full(seg,.3),np.full(seg,1.8)
         pt=lambda R:np.stack([d[:,0]*R,r.y0+hh+r.t*d[:,2]*R,r.cz+d[:,2]*R],1)
@@ -24,7 +24,7 @@ def agal(f,r,c=.092,seg=220,base=.135,col="#0E0D0D"):
         F=np.fft.rfft(R); F[7:]=0; R=np.fft.irfft(F,seg)+(0 if k else .012); P=pt(R); t=np.roll(P,-1,0)-np.roll(P,1,0); t/=np.linalg.norm(t,axis=1)[:,None]; n=np.cross(t,[0,1,0]); n/=np.linalg.norm(n,axis=1)[:,None]; b=np.cross(n,t); J=20; q=np.linspace(0,2*math.pi,J,endpoint=False); V=np.concatenate([P+c*(n*math.cos(x)+b*math.sin(x)) for x in q]); O.append(mesh("agal",B(V),[(i*seg+j,i*seg+(j+1)%seg,((i+1)%J)*seg+(j+1)%seg,((i+1)%J)*seg+j) for i in range(J) for j in range(seg)],m))
         T=m.node_tree
         if k==0: # fine wound thread
-            uv=T.nodes.new("ShaderNodeTexCoord"); w=T.nodes.new("ShaderNodeTexWave"); w.wave_type="BANDS"; w.bands_direction="DIAGONAL"; w.inputs["Scale"].default_value=14; T.links.new(uv.outputs["Object"],w.inputs[0]); bp=T.nodes.new("ShaderNodeBump"); bp.inputs["Strength"].default_value=.22; bp.inputs["Distance"].default_value=.012; T.links.new(w.outputs[1],bp.inputs["Height"]); T.links.new(bp.outputs[0],T.nodes["Principled BSDF"].inputs["Normal"])
+            uv=T.nodes.new("ShaderNodeTexCoord"); w=T.nodes.new("ShaderNodeTexWave"); w.wave_type="BANDS"; w.bands_direction="DIAGONAL"; w.inputs["Scale"].default_value=9; T.links.new(uv.outputs["Object"],w.inputs[0]); bp=T.nodes.new("ShaderNodeBump"); bp.inputs["Strength"].default_value=.15; bp.inputs["Distance"].default_value=.012; T.links.new(w.outputs[1],bp.inputs["Height"]); T.links.new(bp.outputs[0],T.nodes["Principled BSDF"].inputs["Normal"])
     return O
 def neckring(P,y,zc=None,tilt=0,seg=96):
     """outline of the neck at a height, smooth: radius by angle around its own middle"""
