@@ -28,6 +28,14 @@ check("the mute is remembered at SCREEN_OFF and at SHUTDOWN (and the 'done' flag
 check("a restore mutes with the media stream's mute (ADJUST_MUTE), once (done), and logs under UrTVMute with fixed words", "ADJUST_MUTE" in keep and 'putBoolean("done", true)' in keep and 'TAG = "UrTVMute"' in keep and "muted_again" in keep)
 check("the adhan is asked (MusicService.carryAdhanActive) and the volume compared before any mute", "carryAdhanActive()" in keep and "volume(app)" in keep)
 check("a newer wake cancels the checks of an older one", "if (mine != wake) return;" in keep)
+woke = keep.split("private static void woke(")[1].split("\n    }\n")[0]
+check("the audio service is never asked on the UI thread after a wake: it answers late there (a TCL G08: 780 ms, the home and the remote held); the main thread only keeps the time",
+      "MAIN.postDelayed(() -> off(() -> check(app, why, mine, at, window)), delay);" in woke and woke.count("check(") == 1
+      and woke.count("muted(") == 1 and woke.index("off(() -> {") < woke.index("synchronized (STATE)") < woke.index("muted(app)") < woke.index("});") and "volume(" not in woke
+      and 'new Thread(() -> {' in keep.split("private static void off(Runnable r) {")[1].split("\n    }\n")[0])
+check("a check and a remember never cross (one lock, not the wake's own: the UI thread takes that one)",
+      "synchronized (STATE) {" in keep.split("static void remember(")[1].split("\n    }\n")[0]
+      and "synchronized (STATE) {" in keep.split("private static void check(")[1].split("\n    }\n")[0] and "volatile int wake" in keep)
 check("started with the process (Application), declared in the manifest", "MuteKeep.start(app);" in app and 'android:name=".HomeApp"' in man)
 check("no key is read for this (the accessibility service stays blind to everything but the Settings key)", "onKeyEvent" not in keep and "KeyEvent" not in keep)
 check("the boot wake logs its uptime, the window and every check and the system's mute changes with their uptime (step 39: when did the guard start, when did the TV unmute)",
