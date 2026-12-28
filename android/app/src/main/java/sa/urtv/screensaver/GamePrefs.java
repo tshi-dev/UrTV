@@ -36,6 +36,10 @@ final class GamePrefs {
     static boolean simple(Context c) { return sp(c).getBoolean("simple", false); }
     static void setSimple(Context c, boolean on) { sp(c).edit().putBoolean("simple", on).apply(); }
 
+    /** somebody saw how this game is played, or started a round of it: it is not offered again */
+    static boolean learnt(Context c, String id) { return sp(c).getBoolean("learnt." + id, false); }
+    static void setLearnt(Context c, String id) { sp(c).edit().putBoolean("learnt." + id, true).apply(); }
+
     /** the night look: 0 off (the default), 1 on. There is no automatic state: dark or light, the person chooses (an old «automatic» value reads as off). */
     static final int NIGHT_OFF = 0, NIGHT_ON = 1, PALETTES = 3;
     /** did the person ever switch «ليلي» (on or off) here: if not, the games follow «الإضاءة» (GameLook.of) */

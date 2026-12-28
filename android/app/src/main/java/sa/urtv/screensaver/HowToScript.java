@@ -1,0 +1,47 @@
+package sa.urtv.screensaver;
+
+/**
+ * The moving «طريقة اللعب» (docs/GAMES-KIT.md; no Android, tests/HowToTest.java): three steps, what you see, what you do, how you win, each one line of words over a few beats of the
+ * game's own screen. Here are the lines (`LINES`, one source for the TV and for the phone page) and the clock that goes through the beats; what stands on a beat is the game's own
+ * (GameActivity.howtoPose). It goes round by itself; a step that somebody chose plays twice before it goes on. Where nothing moves (the simple look, a weak TV) each step is one still
+ * picture, `still` of its beats.
+ */
+final class HowToScript {
+    static final int STEPS = 3; static final String PHONES = "phones", REMOTE = "remote"; static final long STILL_MS = 6000;
+    /** `{id, way, what you see, what you do, how you win}` in Arabic, marked in Words.java */
+    static final String[][] LINES = {
+        {"quiz", PHONES, "السؤال يطلع على التلفزيون", "اضغط الجواب في جوالك", "الأسرع ياخذ أكثر، والأعلى نقاط يفوز"},
+        {"quiz", REMOTE, "كل سؤال لفريق، بالدور", "اختيار يحدد الجواب، ومرة ثانية يثبته", "الصح بنقطة، والأعلى نقاط يفوز"},
+        {"letter-hive", REMOTE, "كل فريق يوصّل بين جهتيه", "اختاروا حرف، وجاوبوا بكلمة تبدأ فيه", "أول سلسلة من جهة لجهة تفوز"},
+        {"letter-hive", PHONES, "كل فريق يوصّل بين جهتيه", "تعرف الجواب؟ اضغط الزر قبل غيرك", "أول سلسلة من جهة لجهة تفوز"},
+    };
+    /** the three lines of a game for one way of playing it, or null */
+    static String[] lines(String id, String way) { for (String[] r : LINES) if (r[0].equals(id) && r[1].equals(way)) return new String[] {r[2], r[3], r[4]}; return null; }
+
+    final String way; final String[] lines; final int[][] beats; final int[] still; final boolean moves;
+    int step, beat; private long since = -1; private int again;
+
+    /** `beats`: how long each beat of each step stands, in milliseconds */
+    HowToScript(String id, String way, int[][] beats, int[] still, boolean moves) {
+        this.way = way; lines = lines(id, way); this.beats = beats; this.still = still; this.moves = moves; beat = moves ? 0 : still[0];
+    }
+
+    /** the time now: true when another beat stands from here on */
+    boolean tick(long now) {
+        if (since < 0) since = now;
+        if (now - since < (moves ? beats[step][beat] : STILL_MS)) return false;
+        since = now;
+        if (moves && beat + 1 < beats[step].length) beat++;
+        else if (moves && again > 0) { again--; beat = 0; }
+        else to(step + 1);
+        return true;
+    }
+    /** how long this beat has been standing */
+    long ms(long now) { return since < 0 ? 0 : Math.max(0, now - since); }
+    /** ◀ ▶: the step before or after this one, round and round */
+    void go(int d) { to(step + d); again = 1; since = -1; }
+    /** the screen comes back (from the rules, from HOME): this step from its beginning */
+    void wake() { to(step); since = -1; }
+    private void to(int s) { step = (s % STEPS + STEPS) % STEPS; beat = moves ? 0 : still[step]; }
+    int whole() { int ms = 0; for (int[] s : beats) for (int b : s) ms += b; return ms; }
+}

@@ -372,6 +372,44 @@ public class LetterHiveActivity extends GameActivity {
         if (state < 0) f.setAlpha(.5f); f.setContentDescription(s); return f;
     }
 
+    // ---------------------------------------------------------------- the moving «طريقة اللعب»: these same screens over a board that is only for show
+
+    private static final int[][] SHOW = {{1900, 2300}, {900, 700, 1700, 1500, 1500}, {1900, 3000}}, SHOW_PHONES = {{1900, 2300}, {1500, 600, 1900, 1700}, {1900, 3000}};
+    @Override protected HowToScript howtoScript() { return chips.picked("phones") == 1 ? script(HowToScript.PHONES, SHOW_PHONES, 1, 2, 1) : script(HowToScript.REMOTE, SHOW, 1, 3, 1); }
+    /** the blue team is two letters from the other side; the one in the middle is asked for, then the last */
+    private HiveGame showGame(int blue) {
+        HiveGame.Settings s = new HiveGame.Settings(); s.english = en; HiveBank b = new HiveBank(); String q = S.p("شجرة يطلع منها التمر"), a = S.p("نخلة");
+        b.add("show", 'ن', 'P', 1, true, halves(q), halves(a), new String[][] {{"", ""}, {"", ""}, {"", ""}});
+        HiveGame g = new HiveGame(b, s, HiveBoard.TEAM_SIDES, () -> 0, new Random(7)); char[] l = g.board.letter; char want = en ? 'P' : 'ن'; int mid = HiveBoard.cell(2, 2);
+        for (int i = 0; i < l.length; i++) if (l[i] == want) { l[i] = l[mid]; l[mid] = want; break; }
+        int[] row = {HiveBoard.cell(2, 0), HiveBoard.cell(2, 1), HiveBoard.cell(2, 3), mid}; for (int i = 0; i < blue; i++) g.board.owner[row[i]] = HiveBoard.TEAM_SIDES;
+        int[] red = {HiveBoard.cell(0, 3), HiveBoard.cell(1, 3), HiveBoard.cell(3, 1)}; for (int i = 0; i < Math.min(blue, 3); i++) g.board.owner[red[i]] = HiveBoard.TEAM_TOP;
+        return g;
+    }
+    @Override protected void howtoPose(HowToScript s, HowToScene v) {
+        HiveGame g = game; Screen on = screen; int f = focus, k = sel, t = taken, z = buzzed; String[] n = names; int[][] w = who;
+        try { names = teamNames(2); sel = 0; taken = buzzed = -1; if (s.way.equals(HowToScript.PHONES)) showSeats(); show(s, v); } finally { game = g; screen = on; focus = f; sel = k; taken = t; buzzed = z; names = n; who = w; }
+    }
+    /** two phones, one in each team */
+    private void showSeats() { GamePhoneRoom r = new GamePhoneRoom("0000", () -> 0, new Random(4)); r.join("0000", S.t("سارة"), 0, null); r.join("0000", S.t("فهد"), 1, null); r.start(); phones = PhonePlay.still(r); }
+    private void show(HowToScript s, HowToScene v) {
+        boolean ph = s.way.equals(HowToScript.PHONES); int b = s.beat, mid = HiveBoard.cell(2, 2); screen = Screen.BOARD; focus = HiveBoard.cell(1, 2); String letter = S.t("حرف %s", en ? "P" : "ن"); int[] blue = {GameLook.HIVE_TILE, GameLook.HIVE_BLUE};
+        who = cast(2, false);
+        if (s.step == 0) {
+            game = showGame(b == 0 ? 1 : 3); if (b == 1) taken = HiveBoard.cell(2, 3); focus = b == 0 ? HiveBoard.cell(2, 1) : mid;
+            if (ph) v.says(blue, names[0], null); else v.remote(HowToScene.NONE);
+        } else if (s.step == 1) {
+            game = showGame(3); int at = ph ? b + 2 : b;   // with phones it begins at the open question
+            if (at >= 1) focus = mid; if (at >= 2) { game.pick(mid); screen = Screen.ASK; }
+            if (ph) { if (b >= 2) buzzed = 0; if (b == 3) { game.reveal(); sel = 0; } if (b < 2) v.button(blue, letter, S.t("أنا!"), b == 1); else v.says(blue, S.t("أنت الأول"), S.t("جاوب بصوت عالي")); }
+            else { if (b >= 3) game.reveal(); v.remote(b == 0 ? HowToScene.NONE : b == 1 ? HowToScene.DOWN : HowToScene.OK); if (b == 4) { game.judge(HiveBoard.TEAM_SIDES); screen = Screen.BOARD; taken = mid; focus = HiveBoard.cell(2, 4); } }
+        } else {
+            game = showGame(4); focus = HiveBoard.cell(2, 4); if (b == 1) { game.pick(focus); game.reveal(); game.judge(HiveBoard.TEAM_SIDES); screen = Screen.WON; }
+            if (ph) v.says(blue, b == 0 ? names[0] : S.t("فزتوا!"), null); else v.remote(HowToScene.NONE);
+        }
+        draw();
+    }
+
     // ---- the cells
 
     /** the board's place on the screen: the 25 letters with room for the one in focus and for the chain's light */
@@ -404,9 +442,11 @@ public class LetterHiveActivity extends GameActivity {
     /** the 25 letters: 5 rows of 5, the odd rows half a cell toward the end of the line; a row starts at the right in Arabic. Painted only when a key moves the focus, and for the moment in which a cell changes its colour. */
     private final class HexBoard extends View {
         private final Pen pen = new Pen(); private int turning = -1; private float turned;
+        /** the board it was made for: a drawing for show (howtoPose) is painted after the game has its own fields back */
+        private final HiveGame game = LetterHiveActivity.this.game; private final Screen screen = LetterHiveActivity.this.screen; private final int held = posing() ? LetterHiveActivity.this.focus : -1;
         HexBoard(Context c) { super(c); says(); }
         /** the screen reader hears the letter in focus and whose it is */
-        void says() { int o = game.board.owner[focus]; setContentDescription(S.t("حرف %s", String.valueOf(game.board.letter[focus])) + (o == HiveBoard.FREE ? "" : ", " + names[o - 1])); }
+        void says() { int focus = held >= 0 ? held : LetterHiveActivity.this.focus, o = game.board.owner[focus]; setContentDescription(S.t("حرف %s", String.valueOf(game.board.letter[focus])) + (o == HiveBoard.FREE ? "" : ", " + names[o - 1])); }
         /** the cell that was just won goes from paper to its team's colour, once */
         void turn(int cell) {
             turning = cell; android.animation.ValueAnimator a = android.animation.ValueAnimator.ofFloat(0, 1); a.setDuration(600); a.setInterpolator(Motion.ease());
@@ -415,6 +455,7 @@ public class LetterHiveActivity extends GameActivity {
         @Override protected void onDraw(Canvas cv) {
             cv.scale(scale, scale); cv.translate(-BOARD_X, -BOARD_Y);
             if (screen == Screen.WON) { ended(cv); return; }
+            int focus = held >= 0 ? held : LetterHiveActivity.this.focus;
             for (int pass = 0; pass < 2; pass++) for (int i = 0; i < HiveBoard.CELLS; i++) {   // the one in focus last, over its neighbours
                 boolean focused = screen == Screen.BOARD && i == focus; if ((pass > 0) != focused) continue;
                 int owner = game.board.owner[i]; boolean free = owner == HiveBoard.FREE;

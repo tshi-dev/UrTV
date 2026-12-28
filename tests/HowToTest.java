@@ -39,6 +39,41 @@ public final class HowToTest {
             GameHowTo.fromJson(MiniJson.parse(many.toString()), true).steps.size() == 8 && GameHowTo.fromJson(MiniJson.parse("{\"goal\":\"" + longText + "\",\"steps\":[\"a\"]}"), true) == null
             && GameHowTo.fromJson(MiniJson.parse("{\"goal\":\"g\\u0001h\",\"steps\":[\"a\"]}"), true) == null && GameHowTo.fromJson(MiniJson.parse("{\"steps\":[\"a\"]}"), true) == null && GameHowTo.fromJson(MiniJson.parse("{\"goal\":\"g\",\"steps\":[]}"), true) == null
             && GameHowTo.fromJson(MiniJson.parse("{\"goal\":\"g\",\"steps\":\"a\"}"), true) == null && GameHowTo.fromJson(MiniJson.parse("{\"goal\":\"g\",\"steps\":[1,2]}"), true) == null && GameHowTo.fromJson(MiniJson.parse("[1]"), true) == null && GameHowTo.fromJson(null, true) == null);
+        // a game of the engine: its words come from its own definition
+        String[] kinds = {"choose", "tf", "buzz", "vote", "closest"};
+        int games = 0; boolean each = true;
+        for (int k = 0; k < kinds.length; k++) for (String[] sc : EngineHowTo.SCORES) {
+            GameDef.Def d = new GameDef.Def(); d.id = "x"; d.line = new GameDef.Text("سطر اللعبة", "The line"); d.score = sc[0]; GameDef.Item it = new GameDef.Item(); it.t = kinds[k]; d.items.add(it); d.teams = k == 0;
+            GameHowTo.Content k0 = GameHowTo.of(EngineHowTo.row(d, false, x -> x)), e = GameHowTo.of(EngineHowTo.row(d, true, x -> "en")); games++;
+            each &= k0 != null && k0.goal.equals("سطر اللعبة") && e.goal.equals("The line") && e.end.equals("en") && !k0.scoring.isEmpty() && k0.steps.size() == (d.teams ? 3 : 2) && k0.end.equals(sc[0].equals("bank") ? EngineHowTo.END_BANK : EngineHowTo.END);
+            if (kinds[k].equals("vote")) each &= k0.scoring.equals(EngineHowTo.VOTE);
+            if (kinds[k].equals("choose") && sc[0].equals("closest")) each &= k0.scoring.equals(EngineHowTo.SCORES[0][1]);   // GameEngine.scoreByTime: not a number, scored as «first»
+        }
+        check("howto: every game of the engine explains itself from its own definition: its line, a step for its kind of question, its points and its end (" + games + ")", each);
+        boolean allKinds = EngineHowTo.STEPS.length == GameDef.BLOCKS.length && EngineHowTo.SCORES.length == GameDef.SCORES.length;
+        for (String b : GameDef.BLOCKS) { boolean on = false; for (String[] r : EngineHowTo.STEPS) on |= r[0].equals(b); allKinds &= on; }
+        for (String b : GameDef.SCORES) { boolean on = false; for (String[] r : EngineHowTo.SCORES) on |= r[0].equals(b); allKinds &= on; }
+        GameDef.Def none = new GameDef.Def(); none.id = "x"; none.line = new GameDef.Text("سطر", ""); check("howto: every kind of question and of scoring of the engine has its words; a game with no question has no panel", allKinds && EngineHowTo.row(none, false, x -> x) == null);
+        // the moving part: the lines and the clock (R-1254)
+        boolean lines = HowToScript.lines("nothing", HowToScript.PHONES) == null && HowToScript.lines("quiz", "x") == null; for (String[] r : HowToScript.LINES) { lines &= ids.contains(r[0]) && GameRegistry.howto(r[0]) != null && r.length == 5 && HowToScript.lines(r[0], r[1]).length == 3; for (int i = 2; i < 5; i++) lines &= r[i].length() <= 42; }
+        check("moving: a game of the list has three lines for a way of playing it, none over 42 letters; an unknown game or way has none", lines);
+        int[][] beats = {{100, 200}, {50, 60, 70}, {80, 90}}; HowToScript m = new HowToScript("quiz", HowToScript.PHONES, beats, new int[] {1, 2, 0}, true);
+        StringBuilder way = new StringBuilder(); long at = 5000; m.tick(at); long from = at; for (int i = 0; i < 8; i++) { while (!m.tick(at)) at += 10; way.append(m.step).append(m.beat).append(' '); }
+        check("moving: beat after beat, step after step, and from the last step to the first again, each beat as long as it says (" + way + ")", way.toString().equals("01 10 11 12 20 21 00 01 ") && at - from == 750 && m.whole() == 650);
+        m.go(1); boolean next = m.step == 1 && m.beat == 0; int plays = 0; at += 10; m.tick(at); while (m.step == 1) { if (m.tick(at) && m.beat == 0 && m.step == 1) plays++; at += 10; }
+        m.go(-3); int back = m.step; m.go(-1); check("moving: ▶ and ◀ go a step on and back, round and round; a step that was chosen plays twice, then it goes on", next && plays == 1 && m.step == (back + 2) % 3 && back == 2);
+        m.wake(); check("moving: back from the rules the step begins again", m.beat == 0 && m.ms(at + 9999) == 0);
+        HowToScript st = new HowToScript("quiz", HowToScript.REMOTE, beats, new int[] {1, 2, 0}, false); StringBuilder pics = new StringBuilder(st.step + "" + st.beat); at = 0; st.tick(0); for (int i = 0; i < 3; i++) { while (!st.tick(at)) at += 100; pics.append(' ').append(st.step).append(st.beat); }
+        check("moving: with no movement three still pictures, one a step, 6 seconds each (" + pics + ")", pics.toString().equals("01 12 20 01") && at == 3 * HowToScript.STILL_MS);
+        // the phones (R-1255)
+        byte[] page = "<html><body><div id=app></div></body></html>".getBytes(java.nio.charset.StandardCharsets.UTF_8); String marked = new String(PhoneHowTo.mark(page, "quiz"), java.nio.charset.StandardCharsets.UTF_8);
+        check("phone: the page the TV serves gets the «!» only for a game with the phones' steps, before </body>, and names the file the server has", marked.contains("howto.js") && marked.endsWith("</script></body></html>") && PhoneHowTo.mark(page, "logic") == page && PhoneHowTo.mark(null, "quiz") == null && PhoneHowTo.mark("x".getBytes(), "quiz").length == 1);
+        String said = PhoneHowTo.words("quiz", GameHowTo.of(GameRegistry.howto("quiz")), x -> x); byte[] js = ("a=" + PhoneHowTo.MARK + ";").getBytes(java.nio.charset.StandardCharsets.UTF_8); String file = new String(PhoneHowTo.file(js, "quiz", said, "{}"), java.nio.charset.StandardCharsets.UTF_8);
+        check("phone: the file gets the TV's own lines and the whole rules in both languages; no file, or a game without steps, is nothing", file.startsWith("a={\"id\":\"quiz\",\"ar\":{\"l\":[\"" + HowToScript.LINES[0][2]) && file.contains(GameHowTo.of(GameRegistry.howto("quiz")).goal) && MiniJson.parse(said) instanceof Map && PhoneHowTo.file(null, "quiz", "", "") == null && PhoneHowTo.file(js, "logic", "", "") == null);
+        // the button that is offered once
+        GameChips see = new GameChips().add("a", "A", new String[]{"1", "2"}, 0); see.names = true; see.see = true; see.row = 1;
+        boolean three = see.move(1, 0) && see.btn == 1 && see.move(1, 0) && see.btn == 2 && !see.move(1, 0) && see.move(-1, 0) && see.btn == 1; see.names = false; see.btn = 0; boolean two = see.move(1, 0) && see.btn == 2 && see.move(-1, 0) && see.btn == 0; see.see = false; boolean gone = !see.move(1, 0) && see.btn == 0;
+        check("setup: «شوفوا كيف تنلعب» stands after «ابدأ» and «الأسماء», is reached with ▶, and is not there once the game is known", three && two && gone);
         // the «!» in the chips
         GameChips plain = new GameChips().add("a", "A", new String[]{"1", "2"}, 0).add("b", "B", new String[]{"1", "2"}, 0);
         plain.row = 0; boolean upNothing = !plain.move(0, -1) && !plain.help;

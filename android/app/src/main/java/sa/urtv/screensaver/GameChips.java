@@ -25,6 +25,8 @@ final class GameChips {
     int scroll;
     /** the buttons of the last line: 0 the start button, 1 the names button (only when the game has names to write: `names`) */
     int btn; boolean names;
+    /** the third button, 2: «شوفوا كيف تنلعب», only until this game was seen or played once */
+    boolean see;
     /** the small «!» above the first row (the how-to panel): `hasHelp` when the game has one, `help` when it has the focus (up from the first row reaches it, down leaves it) */
     boolean hasHelp, help;
 
@@ -68,7 +70,7 @@ final class GameChips {
             return true;
         }
         if (help) return false;
-        if (onButton()) { int b = names ? Math.max(0, Math.min(1, btn + dx)) : 0; if (b == btn) return false; btn = b; return true; }
+        if (onButton()) { int b = dx > 0 ? btn < 1 && names ? 1 : see ? 2 : btn : dx < 0 ? btn == 2 && names ? 1 : 0 : btn; if (b == btn) return false; btn = b; return true; }
         if (dx == 0) return false;
         int to = Math.max(0, Math.min(rows.get(row).end - 1, col + dx));
         if (to == col) return false;

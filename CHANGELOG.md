@@ -349,6 +349,7 @@ Newest first. `next` is where changes land first; a release is what was tested t
 - **أرقام البيت:** اختاروا مين يلعب، وتشوفون من يجاوب أكثر وفي أي نوع. مطفأ لين تشغّلونه، والأرقام تبقى في تلفزيونكم. (Your home's numbers: who answers best and in what. Off until you turn it on; the numbers stay on your TV.)
 - **جوالات من برا البيت:** قريبكم البعيد يدخل اللعبة برابط من جواله. (Phones outside the house join a game by a link.)
 - **ادعم UrTV:** صفحة في الإعدادات لمن يحب يدعم، وكل شي في UrTV مجاني مثل ما هو. (Support UrTV: a page in Settings for whoever wishes; everything stays free.)
+- **طريقة اللعب صارت تتحرّك:** «!» في «الأسرع» و«خلية الحروف» تعرض لك اللعبة نفسها في ثلاث خطوات: وش تشوف، وش تضغط، وكيف تفوز، على التلفزيون وعلى الجوال، والقواعد كاملة تحتها. وأول مرة تفتح اللعبة تلقى زر «شوفوا كيف تنلعب»، وما ينفتح شي من نفسه. (How to play moves now: the «!» of «الأسرع» and Letter Hive shows the game itself in three steps, what you see, what you press and how you win, on the TV and on the phone, with all the rules under it. The first time there is a button for it; nothing opens by itself.)
 
 ## 4.3.8
 

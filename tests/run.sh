@@ -682,6 +682,7 @@ node tests/phone_pin_pages.test.mjs   # R-788: «صوري» and «صوتياتي
 node tests/reminder_page.test.mjs   # the screensaver's reminder card: its time, «الآن», «تم», the snooze, the keys, the adhan, English
 node tests/new_day_page.test.mjs   # R-767: the TV's date put right while the screensaver is on gives that day's prayer times at once; one retry waits, not a pile
 node tests/tvports_page.test.mjs   # the packaged page with simulated webOS and Tizen keys
+node tests/howto_phone.test.mjs   # «طريقة اللعب» on the phones: the small «!», its three moving steps, the whole rules, gone when the question comes or the TV has no such file
 node tests/game_phone_page.test.mjs   # The party games' phone page (assets/quiz/game.html) in a real browser against the REAL room and server (tests/
 python3 tests/game_bundle_test.py   # the games' bundled data and its checks
 python3 tests/game_packs_test.py   # the games' packs

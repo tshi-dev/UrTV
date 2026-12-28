@@ -19,12 +19,12 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * «الأسرع»: the game-only server (no Android: tested on a plain JVM). It is not the remote-control pairing and has no route that does anything outside the game:
- * GET /&lt;code&gt; the phone page, GET /f/&lt;font&gt;.woff2, GET /api/state, POST /api/join, /api/answer, /api/leave. It answers only addresses of the local network
+ * GET /&lt;code&gt; the phone page, GET /howto.js, GET /f/&lt;font&gt;.woff2, GET /api/state, POST /api/join, /api/answer, /api/leave. It answers only addresses of the local network
  * (private, link-local or loopback), takes bodies of 1 KB at most, closes every connection after one answer and keeps nothing on disk.
  */
 final class QuizServer {
     /** where the page and the fonts come from (the app's assets; a test fakes it) */
-    interface Assets { byte[] page(); byte[] font(String name); }
+    interface Assets { byte[] page(); byte[] font(String name); /** the moving «طريقة اللعب» of the phones (PhoneHowTo), or null */ default byte[] howto() { return null; } }
 
     private final PhoneRoom room; private final Assets assets; private final boolean lanOnly;
     private ServerSocket socket; private ThreadPoolExecutor pool; private volatile boolean running;
@@ -173,6 +173,7 @@ final class QuizServer {
         boolean get = method.equals("GET"), post = method.equals("POST");
         if (!get && !post) { reply(c, 405, "text/plain", "x".getBytes()); return; }
         if (get && path.equals("/" + room.code())) { reply(c, 200, "text/html; charset=utf-8", assets.page()); return; }
+        if (get && path.equals("/howto.js")) { byte[] h = assets.howto(); if (h == null) reply(c, 404, "text/plain", "x".getBytes()); else reply(c, 200, "text/javascript; charset=utf-8", h); return; }
         if (get && path.startsWith("/f/") && path.endsWith(".woff2")) {
             String n = path.substring(3, path.length() - 6);
             byte[] f = n.matches("[A-Za-z0-9\\-]{1,40}") ? assets.font(n) : null;
