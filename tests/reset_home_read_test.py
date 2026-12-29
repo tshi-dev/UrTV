@@ -29,12 +29,12 @@ case "$1" in
 esac
 exit 0
 '''
-def run(homepkg, journal=None):
+def run(homepkg, journal=None, restore="echo Restored.\nexit 0"):
     d = Path(tempfile.mkdtemp()); tr = d / "tree"; (tr / "optimize" / "lists").mkdir(parents=True); (tr / "optimize" / "run").mkdir()
     for f in ("reset.sh", "home-journal.sh"):
         shutil.copy(ROOT / "optimize" / f, tr / "optimize")
     for f in ("tcl-safe.txt", "tcl-optional.txt"): (tr / "optimize/lists" / f).write_text("# none\n")
-    (tr / "optimize/restore.sh").write_text("#!/usr/bin/env bash\necho Restored.\nexit 0\n")
+    (tr / "optimize/restore.sh").write_text("#!/usr/bin/env bash\n" + restore + "\n")
     for f in ("keep.sh", "tweaks.sh", "settle.sh", "familydns.sh"):
         (tr / "optimize" / f).write_text("#!/usr/bin/env bash\nexit 0\n")
     for f in tr.glob("optimize/*.sh"): f.chmod(0o755)
@@ -56,6 +56,11 @@ rc, out = run("com.google.android.tungsten.setupwraith")
 check("the setup wizard is never the stock home", rc == 1 and "not on screen" in out, out[-300:])
 rc, out = run("com.google.android.apps.tv.launcherx")
 check("Google TV's home still works as before", rc == 0 and "Done." in out, out[-300:])
+NONE = 'echo "!! restore: could not tell which app is this TV\'s own home, so no home was set: press Home."\n'
+rc, out = run("com.vendor.tvhome", restore=NONE + "exit 1")
+check("R-1583: restore.sh knew no home (exit 1), the reset read it from the TV and saw it on the screen: no problem is left, exit 0", rc == 0 and "Done." in out and "reported a problem" not in out, out[-400:])
+rc, out = run("com.vendor.tvhome", restore=NONE + 'echo "!! restore: these files could not be read"\nexit 1')
+check("... with another problem beside it, that one still counts", rc == 1 and "reported a problem" in out, out[-400:])
 src = (ROOT / "optimize/reset.sh").read_text(encoding="utf-8")
 check("only when the journal names no home (the journal's home stays the rule there)", 'if [ -z "$stockpkg" ]; then' in src and src.index('if [ -z "$stockpkg" ]') < src.index("stock=no"))
 sys.exit(1 if failed else 0)

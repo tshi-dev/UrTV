@@ -17,7 +17,7 @@ def text(p): return Path(p).read_text(encoding="utf-8")
 
 if shutil.which("javac") and shutil.which("java"):
     with tempfile.TemporaryDirectory() as tmp:
-        src = [SETUP / "RescuePlan.java", SETUP / "RescueHome.java", SETUP / "WatchList.java", SETUP / "SetupLists.java", SETUP.parent / "ExtrasWords.java", ROOT / "tests/RescuePlanRun.java"]
+        src = [SETUP / "RescuePlan.java", SETUP / "RescueHome.java", SETUP / "WatchList.java", SETUP / "SetupLists.java", SETUP.parent / "ExtrasWords.java", SETUP.parent / "StockHome.java", ROOT / "tests/RescuePlanRun.java"]
         r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, *map(str, src)], capture_output=True, text=True)
         check("RescuePlan compiles on a plain JVM", r.returncode == 0, r.stderr)
         if r.returncode == 0:
@@ -45,6 +45,9 @@ check("one big button «رجّع التلفزيون كما كان», over the TV
 check("R-1526, R-1527: the plan is made with the homes of the TV's own that answer, asked after what our setup turned off came back; and «تم» is said only when that home was seen to open",
       0 < act.find("for (String c : RescuePlan.first(off, ledger)) adb.run(c);") < act.find("RescuePlan.own(adb.run(RescueHome.HOMES).output, image)") < act.find("RescuePlan.plan(installed, off, ledger, a11y, homes)")
       and 'new StringBuilder(opened ? "تم.\\n" : "")' in act and act.count('"تم') == 1)
+check("R-1581: the makers' homes are one list, which the rescue app is built with", "'StockHome.java'" in gradle.split("def sharedHome")[1].split("\n")[0] and "StockHome.known()" in plan and "com.tcl." not in plan)
+check("R-1582: the rescue says that its screen is kept on only when it was read back as on; where nothing of the TV's own answers Home it is turned on first",
+      0 < act.find("boolean net = opened || p.home.isEmpty() || net(adb, image);") < act.find("RescuePlan.notSeen(net)") and "RescuePlan.NOT_SEEN" not in act)
 check("the home answers its ledger (what our setup turned off) to our key only", 'case ExtrasWords.LEDGER:' in text(SETUP.parent / "ExtrasBridge.java") and "public static String ledger(Context c)" in text(SETUP / "SetupHook.java"))
 wf = text(ROOT / ".github/workflows/android.yml")
 check("CI builds it and publishes urtv-rescue.apk with the others", "cp android/rescue/build/outputs/apk/release/rescue-release.apk urtv-rescue.apk" in wf and wf.count("            urtv-rescue.apk") == 4)   # the artifact, apk-latest, the numbered release, apk-next

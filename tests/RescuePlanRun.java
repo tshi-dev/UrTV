@@ -66,6 +66,17 @@ public final class RescuePlanRun {
             && RescuePlan.first(set(desk), null).isEmpty() && RescuePlan.first(null, none).isEmpty());
         RescuePlan.Plan v = RescuePlan.plan(set(lx, desk), set(lx, desk), RescuePlan.ledger(desk + "\n"), "null", deskHome + "\n");
         check("... then Home goes to it and not to the Google home its maker had off", v.home.equals(desk) && v.enabled.equals(Arrays.asList(desk)));
+        // R-1581
+        RescuePlan.Plan s = RescuePlan.plan(set(lx, desk, "sa.urtv.home"), set(), none, "null", ours + deskHome + "\n");
+        check("R-1581: a Google home that is on and answers nothing beside a maker's home that answers: Home goes to the one that answers", s.home.equals(desk) && s.commands.stream().noneMatch(c -> c.contains(lx)));
+        check("... one that our setup turned off stays first; where nothing answers, or the TV does not say, the Google home as before", RescuePlan.plan(set(lx, desk), set(), RescuePlan.ledger(lx + "\n"), "null", deskHome + "\n").home.equals(lx)
+            && RescuePlan.plan(set(lx, desk), set(), none, "null", ours).home.equals(lx) && RescuePlan.plan(set(lx, desk), set(), none, "null", null).home.equals(lx));
+        check("R-1582: the rescue's own screen is said to be kept on only where it is", RescuePlan.notSeen(true).equals(RescuePlan.NOT_SEEN) && !RescuePlan.notSeen(false).contains("خلّينا") && RescuePlan.notSeen(false).contains("\nلا تحذف شي.\n"));
+        String tcl = "com.tcl.cyberui", mi = "com.mitv.tvhome", oursOnly = "sa.urtv.home/.MainActivity\n";
+        check("R-1581: the maker's own home was removed for the user: it comes back out of the system image", tcl.equals(RescuePlan.missing(set("sa.urtv.home"), set(tcl), oursOnly)) && mi.equals(RescuePlan.missing(set("sa.urtv.home"), set(mi), oursOnly)));
+        check("... Google's three first; never one that is not in the system image or not known; not while another answers or one of them is here",
+            lx.equals(RescuePlan.missing(set("sa.urtv.home"), set(tcl, lx), oursOnly)) && RescuePlan.missing(set(), set("com.persons.home"), oursOnly) == null && RescuePlan.missing(set(), set(tcl), deskHome + "\n") == null
+            && RescuePlan.missing(set(tcl), set(tcl, mi), oursOnly) == null && RescuePlan.missing(set(tvl), set(tcl, tvl), oursOnly) == null && lx.equals(RescuePlan.missing(set(tcl), set(tcl, lx), oursOnly)) && RescuePlan.missing(null, set(tcl), oursOnly) == null);
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
         System.exit(bad == 0 ? 0 : 1);
     }

@@ -35,7 +35,7 @@ eng = text(SETUP / "SetupEngine.java")
 fo = eng[eng.index("Result factoryOff()"):eng.index("Result restoreFactory()")]
 check("«عطّل واجهة المصنع»: the alias is armed and read back before anything is remembered, before the switch and before the stock home goes; not armed: disarmed and refused",
       fo.index("sh.run(RescueHome.ARM);") < fo.index("RescueHome.armed(text(RescueHome.HOMES))") < fo.index("remember(") < fo.index("Result h = home();") < fo.index('homes.stockOff(seen(holds), stockPkg)')
-      and "{ sh.run(RescueHome.DISARM); return failed(RescueHome.NOT_ARMED); }" in fo)
+      and "{ if (!net) sh.run(RescueHome.DISARM); return failed(RescueHome.NOT_ARMED); }" in fo)
 of = eng[eng.index("FactoryOffer factoryOffer()"):eng.index("boolean factoryIsOff()")]
 check("the offer: only where the switch failed (HomeFails) and only with the rescue app installed, both before anything is asked of the person",
       "HomeFails.count(store.get(HomeFails.FILE)) < 1) return new FactoryOffer(RescueHome.NOT_NEEDED" in of and "!pk.contains(RescueHome.PKG)) return new FactoryOffer(RescueHome.NEED" in of
@@ -126,6 +126,13 @@ for how, end in (("fresh", f"{SHUT} armed=false role={STOCK}"), ("ours", f"{SHUT
                  ("loops", "deadline=true switching=true alarm=true armed=true role=sa.urtv.rescue")):
     check(f"R-1528 {how}: the step ends before the TV's own home went: plain Arabic words, nothing left waiting, its name out of our list, Home and the rescue's screen as they were (loops: that home does not work, so the rescue's screen stays and holds Home)",
           got.get("E-" + how) == f"E-{how} FAILED plain=true done=false pending=false {end} stockOn=true listed=com.some.app isOff=false", got.get("E-" + how))
+check("R-1579: a power cut right after the TV's own home was given Home: its name alone pays nothing, the mark was written before the command; a later look that sees it stand ends it",
+      got.get("P-home") == "P-home cut home=true paid=no mark=true | later=true mark= paid=asks", (got.get("P-home"), out.stderr[-600:]))
+check("... a TV that did not take the command: ours holds Home still and no mark is left behind", got.get("P-refused") == "P-refused false mark=", got.get("P-refused"))
+check("R-1580: a power cut in the factory step's long list: the button that gives the interface back and the count of failed starts are there", got.get("P-factory") == "P-factory cut stockOff=true isOff=true", got.get("P-factory"))
+check("R-1580: the TV does not list its homes after the rescue's screen was asked for: one that was on before stays on, one we turned on goes; nothing was turned off",
+      got.get("P-net-true") == "P-net-true FAILED armed=true disables=0" and got.get("P-net-false") == "P-net-false FAILED armed=false disables=0", (got.get("P-net-true"), got.get("P-net-false")))
+check("R-1580: the TV does not say what is off after the switch: the step stops, nothing is turned off or called done, the records stay", got.get("P-silent") == "P-silent FAILED lost=true disables=0 isOff=false listed=true armed=true", got.get("P-silent"))
 check("R-1529: a press of Home on our screen is told apart from a home that threw it back", "aside.front(stock() != null, now(), pressed)" in fb and "pressed = false;" in fb and "@Override protected void onNewIntent(Intent i) {" in fb and "pressed = i != null && i.hasCategory(Intent.CATEGORY_HOME);" in fb)
 check("R3 no rescue app: offered with the reason, the step refuses, nothing changed", got.get("R3") == "R3 offer=true FAILED changes=0", got.get("R3"))
 check("R4 the TV does not turn the alias on: nothing turned off, the alias put back off", got.get("R4") == "R4 FAILED said=true disables=0 armed=false disarmSent=true", got.get("R4"))

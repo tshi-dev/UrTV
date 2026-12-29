@@ -57,11 +57,14 @@ esac
     got = {}
     for w in ("gone", "there", "maker"):
         (Path(tmp) / "batch").write_text("")
-        subprocess.run(["bash", str(ROOT / "optimize/restore.sh")], env=dict(__import__("os").environ, T=tmp, W=w, PY=str(fake), URTV_RUN_DIR=tmp + "/run", PACKAGE_SETTLE_S="0"), capture_output=True, text=True, timeout=120)
+        r = subprocess.run(["bash", str(ROOT / "optimize/restore.sh")], env=dict(__import__("os").environ, T=tmp, W=w, PY=str(fake), URTV_RUN_DIR=tmp + "/run", PACKAGE_SETTLE_S="0"), capture_output=True, text=True, timeout=120)
+        if w == "maker": unknown = (r.returncode, r.stdout)
         got[w] = (Path(tmp) / "batch").read_text()
     lx = "com.google.android.apps.tv.launcherx"
     check("... run: brought back first and then given Home; a TV that has it, or a maker's own home, gets no such command", 0 <= got["gone"].find("install-existing --user 0 " + lx) < got["gone"].find("add-role-holder --user 0 android.app.role.HOME " + lx)
           and "install-existing" not in got["there"] + got["maker"] and "add-role-holder" in got["there"] and lx not in got["maker"], got)
+
+    check("R-1583: ... run: no home of the TV's own is known: said, exit 1, and never called restored", unknown[0] == 1 and "could not tell which app" in unknown[1] and "Restored." not in unknown[1], unknown)
 
 # 1b (R-1384): the net under the TV (the rescue's own screen, the safety switch of the last home switch) goes only after the TV's own home is on, holds Home and is on the screen
 with tempfile.TemporaryDirectory() as tmp:
@@ -105,6 +108,8 @@ if [ "$1" = --batch ]; then while IFS= read -r l; do one "$l"; done; else one "$
     at = [next((i for i, x in enumerate(log) if w in x), -1) for w in ("HOME_ON", "android.app.role.HOME sa.urtv.rescue", "am force-stop com.google.android.apps.tv.launcherx", "home_ok.n1")]
     check("R-1499: ... with the rescue app there: its screen is turned on, Home goes to it, that home is ended (never turned off), and the safety switch, which would open it again, goes last; not restored",
           code == 1 and "Restored." not in out and "crashes at its start" in out and -1 not in at and at == sorted(at) and not any("disable" in x or "HOME_OFF" in x for x in log), (code, out, log))
+    check("R-1583: ... and after that nothing says that the safety switch stays armed; where the rescue did not take Home it does", "stays so" not in out and "(if any) stay" not in out and "safety switch" in out
+          and all("stays so" in ran[w][1] and "(if any) stay" in ran[w][1] for w in ("black", "loops")), out)
     code, out, log = ran["once"]
     check("R-1578: ... its process was another one once and lives since: that is no loop: looked at twice, never stopped, Home stays with it",
           code == 1 and "crashes at its start" not in out and sum(x.startswith("echo PIDS") for x in log) == 2 and not any("force-stop" in x or "HOME_ON" in x or "HOME sa.urtv.rescue" in x for x in log), (code, out, log))
@@ -116,8 +121,8 @@ check("... on the TV: the give-back takes the rescue's screen away only where Ho
       "RescueHome.DISARM" not in mv and mv.count("return aside()") == 1 and "if (f == Front.THERE) return aside() || pending(back);" in mv and mv.count("f = has ? stands(back) : Front.OTHER") == 2
       and "return n == Now.THEIRS && aside(pkg(e.resolveHome()), stockPkg);" in mv and mv.count("aside(") == 3 and "if (at == Front.LOOPS || at != Front.THERE && ends(pkg(h))) return loops(s, pkg(h));\n            if (pkg(h).equals(unseen(store)) && !(at == Front.THERE && aside())) return false;" in mv and "boolean there = stands(theirs) == Front.THERE;\n        if (there && aside() || !there && !theirs.equals(stockPkg)) return true;" in sw
       and "private boolean aside() throws IOException { e.run(RescueHome.DISARM); return gone(); }" in sw and sw.count("RescueHome.DISARM") == 1)
-check("... the two repairs of an old switch never take it away (R-1472): the engine itself does so only where the alias did not arm", eng.count("RescueHome.DISARM") == 1 and "if (!RescueHome.armed(text(RescueHome.HOMES))) { sh.run(RescueHome.DISARM);" in eng)
-check("... the rescue app: its own screen goes only after the TV's home was seen on the screen, and it says so when it was not", 0 < ra.find("RescuePlan.opened(p.home,") < ra.find("if (opened) {") < ra.find("COMPONENT_ENABLED_STATE_DISABLED") and "RescuePlan.NOT_SEEN" in ra)
+check("... the two repairs of an old switch never take it away (R-1472): the engine itself does so only where the alias did not arm", eng.count("RescueHome.DISARM") == 1 and "if (!RescueHome.armed(text(RescueHome.HOMES))) { if (!net) sh.run(RescueHome.DISARM);" in eng)   # R-1580: and only one that this step turned on
+check("... the rescue app: its own screen goes only after the TV's home was seen on the screen, and it says so when it was not", 0 < ra.find("RescuePlan.opened(p.home,") < ra.find("if (opened) {") < ra.find("COMPONENT_ENABLED_STATE_DISABLED") and "RescuePlan.notSeen(net)" in ra)
 
 # 2: the TV that takes Home back at its start
 back = part(hook, "public static int homeBack(Context c) {")
