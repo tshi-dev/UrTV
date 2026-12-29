@@ -52,7 +52,7 @@ public class SetupEngineRun {
         boolean wifiConnected = true, wifiGoesWithWizard, homeNotInFront, wifiSilent;
         int savedNetworks = 1;
         int wizardNets = 1, otherNets = 0;   // 4.3 A3: how many saved networks the wizard owns (when wizardOwnsWifi), and others'
-        boolean rescueArmed, rescueRefuses;  // 4.4 (R7): the rescue app's fallback home (RescueHome), turned on by `pm enable <alias>`; a TV may refuse it
+        boolean rescueArmed, rescueRefuses;  // 4.4 (R7): the rescue app's fallback home (RescueHome), turned on by the rescue itself when adb asks (R-1477); a TV may refuse it
         String otherHomes = "";              // 4.3 A3: more lines of query-activities (another maker's home, a FallbackHome)
         /** R-1461: the TV's own home is named by Android and does not work: "crashes" (never seen), "flashes" (seen for a moment after each press), "unsaid" (the TV says nothing about its screen); "" it works */
         String stockHow = "";
@@ -213,8 +213,11 @@ public class SetupEngineRun {
                 if (p.equals("com.google.android.tungsten.setupwraith") && wifiGoesWithWizard) { savedNetworks = 0; wifiConnected = false; }   // Android removes the wizard's networks
                 return "Package " + p + " new state: disabled-user\n";
             }
-            if (c.equals(RescueHome.ARM)) { if (installed.contains(RescueHome.PKG) && !rescueRefuses) rescueArmed = true; return ""; }
-            if (c.startsWith("pm disable " + RescueHome.ALIAS)) { rescueArmed = false; return ""; }
+            if (c.startsWith("am broadcast ") && c.contains(" -n sa.urtv.rescue/sa.urtv.home.setup.RescueHomeReceiver ")) {   // the rescue turns its own alias on and off
+                if (installed.contains(RescueHome.PKG) && c.contains(" --include-stopped-packages ") && !(rescueRefuses && c.contains(".HOME_ON"))) rescueArmed = c.contains(" -a sa.urtv.rescue.HOME_ON");
+                return "Broadcasting: Intent\nBroadcast completed: result=0\n";
+            }
+            if (c.matches("pm (enable|disable|disable-user|default-state) .*[A-Za-z0-9_]/[A-Za-z0-9_.].*")) return "java.lang.SecurityException: Shell cannot change component state for " + RescueHome.ALIAS + " to 1\n";   // R-1477: Android 7.1 and later, every app that is not a test build
             if (c.startsWith("pm enable ")) { String p = c.substring(c.lastIndexOf(' ') + 1); if (forgetsHome && off.contains(p) && p.equals(stockPkg)) roleHolder = "android"; if (!stuck.contains(p)) off.remove(p); return "Package " + p + " new state: enabled\n"; }
             if (c.startsWith("pm grant ")) return "";
             if (c.startsWith("appops get sa.urtv.home SCHEDULE_EXACT_ALARM")) return "SCHEDULE_EXACT_ALARM: " + exactAlarm + "; time=+1d\n";

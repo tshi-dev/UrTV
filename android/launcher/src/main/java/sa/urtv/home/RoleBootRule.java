@@ -71,6 +71,15 @@ public final class RoleBootRule {
         return DOUBT;
     }
 
+    /** R-1473: Home is given back to ours by one thread at a time, whoever asked: the start of the TV, its late looks, or our home coming up */
+    public static final class Claim {
+        private final java.util.concurrent.atomic.AtomicBoolean held = new java.util.concurrent.atomic.AtomicBoolean();
+        /** true for one of them only, until {@link #free} */
+        public boolean take() { return held.compareAndSet(false, true); }
+        public void free() { held.set(false); }
+        public boolean held() { return held.get(); }
+    }
+
     /**
      * Rule D of HomeBook: the proof that nobody could have been in the TV's settings: a look found ours as Home while our home was in front, and it was not left since. It ends in the
      * moment our home is left, by that event itself (one number, on the UI thread), however late the looks and the disk are.

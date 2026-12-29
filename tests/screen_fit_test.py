@@ -68,7 +68,7 @@ check("the home keeps the TV's own size and density, before the fit", at.index("
 if not shutil.which("javac"):
     print("SKIP screen fit: no javac here"); sys.exit(1 if failed else 0)
 STUBS = {"android/content/Context.java": "package android.content; public class Context { public static final String WINDOW_SERVICE = \"\"; public android.content.res.Resources getResources() { return null; } public Object getSystemService(String s) { return null; } public Context createConfigurationContext(android.content.res.Configuration c) { return null; } public Context getApplicationContext() { return null; } }",
-    "android/content/res/Configuration.java": "package android.content.res; public class Configuration { public int densityDpi, screenWidthDp, screenHeightDp, smallestScreenWidthDp, screenLayout; public static final int SCREENLAYOUT_SIZE_MASK = 15, SCREENLAYOUT_SIZE_LARGE = 3; public Configuration(Configuration c) { } }",
+    "android/content/res/Configuration.java": "package android.content.res; public class Configuration { public int densityDpi, screenWidthDp, screenHeightDp, smallestScreenWidthDp, screenLayout; public float fontScale; public static final int SCREENLAYOUT_SIZE_MASK = 15, SCREENLAYOUT_SIZE_LARGE = 3; public Configuration(Configuration c) { } }",
     "android/content/res/Resources.java": "package android.content.res; public class Resources { public Configuration getConfiguration() { return null; } public android.util.DisplayMetrics getDisplayMetrics() { return null; } }",
     "android/util/DisplayMetrics.java": "package android.util; public class DisplayMetrics { public int widthPixels, heightPixels; public float density; }",
     "android/graphics/Point.java": "package android.graphics; public class Point { public int x, y; public void set(int a, int b) { } }",
@@ -98,4 +98,9 @@ with tempfile.TemporaryDirectory() as tmp:
         rest = [k for k in BOXES if k not in c and k[2]]
         out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.ScreenFitRun"] + [",".join(map(str, k)) for k in rest], capture_output=True, text=True).stdout.strip().split("\n")
         for k, got in zip(rest, out): check(f"a box page, {k[0]}x{k[1]} at {k[2]}: {BOXES[k]}", got.split()[-1] == str(BOXES[k]), got)
+        # R-1476: letters at 2.0 (adb, a new Android) drew the home's words over each other; 1.5, the largest a TV offers itself, stands
+        out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.ScreenFitRun", "letters", "0.85", "1.0", "1.3", "1.5", "1.51", "2.0", "3.0"], capture_output=True, text=True).stdout.split()
+        check("our letters follow the TV's up to 1.5, and no further", out == ["0.85", "1.0", "1.3", "1.5", "1.5", "1.5", "1.5"], out)
+at = home.split("private static Context at(")[1].split("\n    }\n")[0]
+check("…on every page of ours, at a usual density too; nothing is made when both are the TV's own", "if (d == now.densityDpi && letters == now.fontScale) return base;" in at and at.index("cfg.fontScale = letters;") < at.index("if (d == now.densityDpi) return base.createConfigurationContext(cfg);"))
 sys.exit(1 if failed else 0)

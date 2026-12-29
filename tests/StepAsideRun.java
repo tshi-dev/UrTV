@@ -1,47 +1,53 @@
 package sa.urtv.home.setup;
 
-/** For tests/rescue_home_test.py (R-1462): the fallback home and the TV's own home, step by step; one "PASS|FAIL name" line per check. Times in ms since the TV's start. */
+/** For tests/rescue_home_test.py (R-1462, R-1470): the fallback home and the TV's own home, step by step; one "PASS|FAIL name" line per check. Times in ms since the TV's start. */
 public final class StepAsideRun {
     private static void ok(String name, boolean b) { System.out.println((b ? "PASS " : "FAIL ") + name); }
-    private static final StepAside.Do STAY = StepAside.Do.STAY, OPEN = StepAside.Do.OPEN, GONE = StepAside.Do.GONE;
+    private static final StepAside.Do STAY = StepAside.Do.STAY, OPEN = StepAside.Do.OPEN;
+
+    /** the TV's home is opened by itself each time our screen comes back, {@code lives} after it covered ours, for {@code n} times: how often it was opened */
+    private static int opened(StepAside c, long t, long lives, int n) {
+        int opened = 0;
+        for (int i = 0; i < n; i++) {
+            if (c.front(true, t) == OPEN) { opened++; c.opened(false); c.covered(true, t + 300); }
+            t += 300 + lives;
+            c = new StepAside(c.text(t), 7, t);   // ended and started again each time
+        }
+        return opened;
+    }
 
     public static void main(String[] x) {
         StepAside a = new StepAside("", 7, 1000);
         ok("no home of the TV's own is on: it stays, nothing is opened", a.front(false, 1000) == STAY && !a.shut(false));
-        ok("one is on: it is opened, and nothing is put away yet", a.front(true, 2000) == OPEN && !a.stands(2000));
-        a.opened(false); a.covered(true, 3000);
-        ok("covered by it: only after it stood for a while", !a.stands(3000 + StepAside.STAYS_MS - 1) && a.stands(3000 + StepAside.STAYS_MS));
-        ok("... also when this app slept meanwhile, or was ended and started again: the next look says so", new StepAside(a.text(4000), 7, 60_000).front(true, 60_000) == GONE);
+        ok("one is on: it is opened", a.front(true, 2000) == OPEN);
+        boolean only = StepAside.Do.values().length == 2;
+        for (StepAside.Do d : StepAside.Do.values()) only &= d == STAY || d == OPEN;
+        ok("covered, however long, is no proof that this home works: there is no answer that turns the fallback off", only);
+        ok("a home that works: every Home press that comes to our screen goes on to it, all day, and the page never says it is shut", opened(new StepAside("", 7, 0), 1000, 5 * 60_000, 300) == 300);
 
-        // one that crashes, for ever
-        StepAside c = new StepAside(null, 7, 0);
-        long t = 1000; int opened = 0, gone = 0;
-        for (int i = 0; i < 200; i++, t += 900) {
-            StepAside.Do d = c.front(true, t);
-            if (d == GONE) gone++;
-            if (d == OPEN) { opened++; c.opened(false); if (i % 2 == 0) c.covered(true, t + 300); }
-            c = new StepAside(c.text(t + 400), 7, t + 400);   // ended and started again each time
-        }
-        ok("a home that crashes: tried twice, never more, and the fallback never goes", opened == StepAside.TRIES && gone == 0 && c.shut(true));
+        ok("a home that crashes at once: tried twice in one start of the TV, never more", opened(new StepAside(null, 7, 0), 1000, 600, 300) == StepAside.TRIES);
+        int some = opened(new StepAside(null, 7, 0), 1000, 20_000, 300);
+        ok("one that dies after twenty seconds each time (or that something else covers meanwhile): a few more times, then no loop", some > StepAside.TRIES && some <= StepAside.TRIES + StepAside.SHORT + 1);
+
+        StepAside c = new StepAside("", 7, 0); long t = 1000;
+        for (int i = 0; i < 3; i++, t += 900) if (c.front(true, t) == OPEN) { c.opened(false); c.covered(true, t + 300); }
+        ok("... then the page says so", c.shut(true) && !c.shut(false));
         c.opened(true); c.covered(true, t);
-        ok("... a person can press for it, and when it works then it is believed", !c.stands(t + 5000) && c.front(true, t + StepAside.STAYS_MS + 1) == GONE);
-        c = new StepAside(c.text(t), 7, t); c.opened(true);
+        ok("... a person can press for it, and when it stays then it is opened by itself again", c.front(true, t + StepAside.STAYS_MS + 1) == OPEN && !c.shut(true));
+        for (int i = 0; i < 3; i++, t += 900) if (c.front(true, t) == OPEN) c.opened(false);
+        c.opened(true);
         ok("... a press that fails too opens nothing by itself", c.front(true, t + 2000) == STAY && c.front(true, t + 4000) == STAY);
-        ok("the next start of the TV tries again", new StepAside(c.text(t), 8, 500).front(true, 500) == OPEN && new StepAside(new StepAside("-1 2 0 0 900000", -1, 900_000).text(900_000), -1, 500).front(true, 500) == OPEN);
+        ok("the next start of the TV tries again", new StepAside(c.text(t), 8, 500).front(true, 500) == OPEN && new StepAside(new StepAside("-1 2 0 0 0 900000", -1, 900_000).text(900_000), -1, 500).front(true, 500) == OPEN);
         ok("it was turned off and on again: tried anew", c.front(false, t) == STAY && c.front(true, t) == OPEN);
 
-        StepAside s = new StepAside("", 7, 0);
-        s.front(true, 10); s.opened(false); s.covered(false, 100);
-        ok("the TV went to sleep over our screen: that proves nothing", !s.stands(9_000_000) && s.front(true, 9_000_000) != GONE);
-        StepAside o = new StepAside("", 7, 0);
-        o.front(true, 10); o.opened(false); o.other(); o.covered(true, 100);
-        ok("the person opened an app or the settings from here: what covers us is not the TV's home", !o.stands(9_000_000) && o.front(true, 9_000_000) != GONE);
-        StepAside w = new StepAside("", 7, 0);
-        w.front(true, 10); w.opened(false); w.covered(true, 100);
-        ok("a home that works and Home pressed too soon: it is opened again, not kept from the person; it stands and the fallback goes", w.front(true, 6000) == OPEN && go(w));
+        StepAside s = new StepAside("7 2 0 0 0 5", 7, 10);
+        s.opened(true); s.covered(false, 100);
+        ok("the TV went to sleep over our screen: that says nothing", s.front(true, 9_000_000) == STAY);
+        StepAside o = new StepAside("7 2 0 0 0 5", 7, 10);
+        o.opened(true); o.other(); o.covered(true, 100);
+        ok("the person opened an app or the settings from here: what covers us is not the TV's home", o.front(true, 9_000_000) == STAY);
         boolean whole = true;
-        for (String k : new String[] {"", "x", "7 9", "7 a 1 5 6", "7 1 1 5", "7 1 1 5 99999999999999999999", null}) whole &= new StepAside(k, 7, 1000).front(true, 1000) == OPEN;
-        ok("a broken record is the beginning, never a yes", whole);
+        for (String k : new String[] {"", "x", "7 9", "7 a 1 0 5 6", "7 1 1 5", "7 2 0 0 5", "7 1 0 1 5 99999999999999999999", null}) whole &= new StepAside(k, 7, 1000).front(true, 1000) == OPEN;
+        ok("a broken record, or one of an older build, is the beginning", whole);
     }
-    private static boolean go(StepAside w) { w.opened(false); w.covered(true, 6100); return w.stands(6100 + StepAside.STAYS_MS); }
 }

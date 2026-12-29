@@ -34,7 +34,7 @@ check("A11yHeal arms the looks at a boot only, and answers them", 'if ("boot".eq
 hook = (HOME / "setup/SetupHook.java").read_text(encoding="utf-8")
 rb = hook[hook.index("public static void roleAtBoot"):hook.index("public static void roleNoticeTold")]
 check("the role is never given back twice at once (the boot's try may still run at a late look)",
-      "if (roleGiving) return;" in rb and "roleGiving = true;" in rb and "roleGiving = false;" in rb
-      and rb.index("if (roleGiving) return;") < rb.index("new Thread("))
+      "if (!ROLE.take()) return;" in rb and "} finally {\n                        ROLE.free();" in rb
+      and rb.index("if (!ROLE.take()) return;") < rb.index("new Thread("))
 print("ALL PASS" if not failed else f"{failed} FAILED")
 raise SystemExit(1 if failed else 0)

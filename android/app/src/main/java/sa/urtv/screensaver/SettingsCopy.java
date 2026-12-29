@@ -53,7 +53,7 @@ final class SettingsCopy {
         if (!pending) seen.edit().putBoolean(PENDING, true).putBoolean(TRIED, true).apply();   // once per install: a person who resets the settings later is not overruled
         final Set<String> first = new java.util.HashSet<>(ownKeys);   // R-1464: what is saved while the home is asked is the person's own choice
         Thread t = new Thread(() -> {
-            boolean noAnswer = false;
+            boolean noAnswer = false, notWritten = false;
             try {
                 Bundle b = null;
                 int tries = 0;
@@ -79,15 +79,15 @@ final class SettingsCopy {
                     else if (x instanceof String) e.putString(v.getKey(), (String) x);
                     else if (x instanceof Set) { @SuppressWarnings("unchecked") Set<String> s = (Set<String>) x; e.putStringSet(v.getKey(), s); }
                 }
-                if (!e.commit()) { noAnswer = true; return; }   // R-1464: a full disk: nothing came back, so the home's good copy stays and the next start asks again
+                if (!e.commit()) { notWritten = true; return; }   // R-1464: a full disk: nothing came back, so the home's good copy stays and the next start asks again
                 LookKeep.forget();
                 CityKeep.again(app, sp);
                 android.util.Log.i("UrTVSaver", "settings restored from the home's copy: " + vals.size() + " values");
                 app.sendBroadcast(new android.content.Intent(Prefs.CHANGED).setPackage(app.getPackageName()));   // a dream or a page already up starts over with them
             } catch (RuntimeException | InterruptedException ignored) {   // refused: the defaults stay
             } finally {
-                int starts = noAnswer ? seen.getInt(STARTS, 0) + 1 : MAX_STARTS;
-                later = noAnswer;
+                int starts = SettingsCopyRule.startsAfter(seen.getInt(STARTS, 0), MAX_STARTS, !noAnswer, notWritten);
+                later = noAnswer || notWritten;
                 // answered (or no home of ours): from now on the home may keep a copy of what is here. No answer: its good copy is not written over, the next starts ask again
                 seen.edit().putBoolean(PENDING, starts < MAX_STARTS).putInt(STARTS, starts < MAX_STARTS ? starts : 0).commit();
                 BUSY.set(false);

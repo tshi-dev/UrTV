@@ -183,6 +183,11 @@ public final class QuizTest {
         now[0] += QuizRoom.CODE_LIFE_AFTER_END_MS + 1;
         check("code: valid for 10 minutes after the podium, then closed", "closed".equals(r.join("1234", "z", 0, p1.token).error));
 
+        r = room(); p1 = join(r, "A"); p2 = join(r, "B"); r.start(qs(2));
+        for (int i = 0; i < 2; i++) { r.answer(p1.token, i, 0); now[0] += QuizRoom.QUESTION_MS; r.tick(); r.skipReveal(); }
+        r.finish(); r.playAgain(); r.start(qs(2)); r.answer(p1.token, 0, 0); now[0] += QuizRoom.QUESTION_MS; r.tick();
+        check("R-1484: play again: questions missed in the game before do not put a player out", !p2.left && !p2.out);
+
         // rate limit on answers
         r = room(); p1 = join(r, "A"); p2 = join(r, "B"); r.start(qs(1));
         String e = null; for (int i = 0; i < 8; i++) e = r.answer(p1.token, 0, i % 4);

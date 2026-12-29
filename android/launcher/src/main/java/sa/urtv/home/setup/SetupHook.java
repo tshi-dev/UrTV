@@ -318,10 +318,11 @@ public final class SetupHook {
     }
 
     private static volatile long reapplyTried;
-    /** R-1440: the TV took Home and it is being given back now */
-    private static volatile boolean reapplying;
-    /** R-502: the boot's «give the role back» runs now (roleAtBoot is called again 25 s and 60 s after the boot: BootRecheck) */
-    private static volatile boolean roleGiving;
+    /** R-502, R-1440, R-1473: the TV took Home and it is being given back now, by the boot's look (roleAtBoot, called again 25 s and 60 s after the boot: BootRecheck) or by the home's own (reapplyIfLost): one claim for both */
+    private static final sa.urtv.home.RoleBootRule.Claim ROLE = new sa.urtv.home.RoleBootRule.Claim();
+    private static void claimed(Thread t) {
+        try { t.start(); } catch (RuntimeException | OutOfMemoryError e) { ROLE.free(); throw e; }   // no thread to be had: the next look may try
+    }
 
     /**
      * The person's chosen home is ours (HOME_WANTED) and the switch is done, but Android's default home is not ours any more: the TV took the role back
@@ -344,10 +345,10 @@ public final class SetupHook {
                 return;
             }
             long now = System.currentTimeMillis();
-            if (now - reapplyTried < 10 * 60_000L) return;
+            if (now - reapplyTried < 10 * 60_000L || !ROLE.take()) return;
+            if (now - reapplyTried < 10 * 60_000L || !once.equals(trim(store.get(SetupEngine.HOME_REAPPLIED)))) { ROLE.free(); return; }   // the other one had it, and was done, since we looked
             reapplyTried = now;
-            reapplying = true;
-            new Thread(new Runnable() {
+            claimed(new Thread(new Runnable() {
                 @Override public void run() {
                     try (SetupSession s = SetupSession.openAny(app, 0, null, new SetupEngine.Out() { @Override public void line(String text) { } })) {
                         boolean ok = s.engine.reapplyHomeRole(() -> !leftToThem(app));
@@ -362,10 +363,10 @@ public final class SetupHook {
                         android.util.Log.i(TAG, "home role: the TV took it back; re-apply waits (adb did not answer)");
                         if (crash) homeLost(app);
                     } finally {
-                        reapplying = false;
+                        ROLE.free();
                     }
                 }
-            }, "home-reapply").start();
+            }, "home-reapply"));
         } catch (RuntimeException ignored) {
             // the home screen comes first
         }
@@ -512,7 +513,7 @@ public final class SetupHook {
         try {
             final Context app = c.getApplicationContext();
             android.os.SystemClock.sleep(LOST_WAIT_MS);   // the home's own look comes first: it may give Home back
-            for (int i = 0; i < 40 && (roleGiving || reapplying); i++) android.os.SystemClock.sleep(500);   // the TV took it and it is being given back right now: nothing to say, perhaps
+            for (int i = 0; i < 40 && ROLE.held(); i++) android.os.SystemClock.sleep(500);   // the TV took it and it is being given back right now: nothing to say, perhaps
             if (SetupRunner.get().running() || SetupRecovery.pending(app)) return NOT_LOST;
             FileStore f = new FileStore(app);
             lookStock(app);
@@ -676,17 +677,18 @@ public final class SetupHook {
             boolean busy = stockBackOffered(app) || SetupRecovery.pending(app) || SetupRunner.get().running();
             if (wanted && neverOurs(app)) return;
             if (wanted && !busy && leftToThem(app)) return;
-            int d = sa.urtv.home.RoleBootRule.decide(wanted, false, pkg, !trim(store.get(SetupEngine.HOME_REAPPLIED)).isEmpty(), notice, busy);
+            String before = trim(store.get(SetupEngine.HOME_REAPPLIED));
+            int d = sa.urtv.home.RoleBootRule.decide(wanted, false, pkg, !before.isEmpty(), notice, busy);
             if (d == sa.urtv.home.RoleBootRule.NOTICE) {
                 store.put(ROLE_NOTICE, sa.urtv.home.RoleBootRule.PENDING);
                 android.util.Log.i(TAG, "home role at boot: not ours; the home says so once");
                 return;
             }
             if (d != sa.urtv.home.RoleBootRule.REASSERT) return;
-            if (roleGiving) return;   // R-502: a late boot look while the boot's own try still runs: never two at once
-            roleGiving = true;
+            if (!ROLE.take()) return;   // R-502, R-1473: a late boot look while the boot's own try still runs, or the home's own look: never two at once
+            if (!before.equals(trim(store.get(SetupEngine.HOME_REAPPLIED)))) { ROLE.free(); return; }   // the other one had it, and was done, since we looked
             reapplyTried = System.currentTimeMillis();   // the home's start does not try it again at once
-            new Thread(new Runnable() {
+            claimed(new Thread(new Runnable() {
                 @Override public void run() {
                     try (SetupSession s = SetupSession.openAny(app, 0, null, new SetupEngine.Out() { @Override public void line(String text) { } })) {
                         boolean ok = s.engine.reapplyHomeRole(() -> !leftToThem(app));
@@ -696,10 +698,10 @@ public final class SetupHook {
                         reapplyTried = 0;   // adb not up yet: the home's start tries again (reapplyIfLost)
                         android.util.Log.i(TAG, "home role at boot: not ours; adb did not answer yet");
                     } finally {
-                        roleGiving = false;
+                        ROLE.free();
                     }
                 }
-            }, "home-role-boot").start();
+            }, "home-role-boot"));
         } catch (Exception ignored) {
             // the boot must not be broken by this
         }

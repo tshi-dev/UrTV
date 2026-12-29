@@ -52,7 +52,7 @@ final class Greeting {
 
     /** the greeting of the day's part ({@code d} null: by the hour alone), with the person's name */
     private static String words(DayParts d, int hour, ConfigSnapshot snap) {
-        return GreetingText.withName(d == null ? (hour < 4 || hour >= 22 ? S.t("تصبح على خير") : hour < 12 ? S.t("صباح الخير") : S.t("مساء الخير"))
+        return GreetingText.withName(d == null ? (hour < 4 || hour >= 22 ? S.t("تصبح على خير") : hour < 12 ? S.t("صباح الخير") : hour < 15 ? S.t("طاب يومك") : S.t("مساء الخير"))
                 : GreetingText.greeting(GreetingText.part(System.currentTimeMillis(), d.fajr, d.dhuhr, d.asr, d.isha)), snap.greetingName);
     }
 

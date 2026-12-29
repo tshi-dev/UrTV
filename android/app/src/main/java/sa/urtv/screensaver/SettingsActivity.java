@@ -2298,6 +2298,7 @@ public class SettingsActivity extends Activity {
             searchIn.setTextSize(TypedValue.COMPLEX_UNIT_PX, cs.px(CouchStyle.TYPE_TEXT));
             searchIn.setTypeface(font("Thmanyah-Medium"));
             searchIn.setTextDirection(Dir.text());
+            GlassPaint.cursor(searchIn, look);
             searchIn.addTextChangedListener(new android.text.TextWatcher() {
                 @Override public void beforeTextChanged(CharSequence c, int a, int b, int e) { }
                 @Override public void onTextChanged(CharSequence c, int a, int b, int e) { }
@@ -2305,15 +2306,11 @@ public class SettingsActivity extends Activity {
             });
         }
         if (searchIn.getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup) searchIn.getParent()).removeView(searchIn);
-        LinearLayout box = new LinearLayout(this);   // couch-tv's typing box: a light ground, a white edge
+        LinearLayout box = new LinearLayout(this);   // couch-tv's typing box; R-1480: the focus is a whole light block with dark words, as on every row, no white edge
         box.setOrientation(LinearLayout.VERTICAL);
-        android.graphics.drawable.GradientDrawable g = cs.round(CouchStyle.TYPE_BG, CouchStyle.ROW_RADIUS);
-        g.setStroke(cs.px(0.1875f), CouchStyle.WHITE);
-        box.setBackground(g);
         box.setPaddingRelative(cs.px(CouchStyle.PAD), cs.px(0.875f), cs.px(CouchStyle.PAD), cs.px(1f));
         TextView label = new TextView(this);
         label.setText(conv("اكتب كلمة، مثل: صوت، لون، مدينة"));
-        label.setTextColor(0xB3FFFFFF);
         label.setTextSize(TypedValue.COMPLEX_UNIT_PX, cs.px(CouchStyle.TYPE_LABEL));
         label.setTypeface(font("Thmanyah-Medium"));
         label.setTextDirection(Dir.text());
@@ -2326,6 +2323,14 @@ public class SettingsActivity extends Activity {
         searchFound.setOrientation(LinearLayout.VERTICAL);
         list.addView(searchFound, new LinearLayout.LayoutParams(-1, -2));
         searchList();
+        final Runnable lit = () -> {
+            boolean on = searchIn != null && searchIn.isFocused();
+            box.setBackground(cs.round(on ? CouchStyle.WHITE : CouchStyle.TYPE_BG, CouchStyle.ROW_RADIUS));
+            label.setTextColor(on ? CouchStyle.INK_SUB : CouchStyle.VALUE);
+            if (searchIn != null) searchIn.setTextColor(on ? CouchStyle.INK : CouchStyle.TEXT);
+        };
+        searchIn.setOnFocusChangeListener((v, has) -> lit.run());
+        lit.run();
         if (fresh) searchIn.post(searchIn::requestFocus);
     }
 

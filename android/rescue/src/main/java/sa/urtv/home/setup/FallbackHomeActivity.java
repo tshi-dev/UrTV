@@ -1,7 +1,6 @@
 package sa.urtv.home.setup;
 
 import android.app.Activity;
-import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
@@ -23,7 +22,7 @@ import java.util.TreeSet;
  * 4.4 (R7): the fallback home of «إنقاذ تلفزيونك» (RescueHome, the alias that opens this screen). The TV shows it when UrTV is gone and the stock home is off: three ways
  * out, and nothing else. «رجّع واجهة المصنع» opens the rescue's own screen (it turns the stock home back on over the TV's adb); «افتح الإعدادات» opens the TV's settings,
  * where the stock home is turned on by hand (the way is written here); and the TV's apps, so the TV can be used meanwhile. When a stock home answers Home again, it
- * is opened, and only once it was seen to stand (R-1462, StepAside) the alias turns itself off. R-735: UrTV opens it too while it is there but not working and the TV's own home is off (HomeDoor.fallback): then it says so, calmly.
+ * is opened each time this screen comes in front (R-1462, R-1470, StepAside); the alias stays on: from here nobody can see whether that home works. R-735: UrTV opens it too while it is there but not working and the TV's own home is off (HomeDoor.fallback): then it says so, calmly.
  */
 public class FallbackHomeActivity extends Activity {
     @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(sa.urtv.home.ScreenFit.box(b)); }   // a TV that says twice its density
@@ -31,8 +30,6 @@ public class FallbackHomeActivity extends Activity {
     private LinearLayout col;
     private boolean withUrtv, shut;   // shut: the TV's own home is on and did not open
     private StepAside aside;
-    private final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
-    private final Runnable stood = () -> { if (aside.stands(now()) && stock() != null) gone(); };
 
     private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
 
@@ -105,11 +102,9 @@ public class FallbackHomeActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         if (withUrtv != (ours() != null)) { recreate(); return; }   // UrTV was removed, or came back, while this page stayed: other words
-        main.removeCallbacks(stood);
-        // a stock home answers Home again (turned on by hand, or by «رجّع واجهة المصنع»): opened, and this screen steps aside for good only when it stood (R-1462)
+        // a stock home answers Home again (turned on by hand, or by «رجّع واجهة المصنع»): it is what the person gets, and this screen stays behind it (R-1470)
         StepAside.Do what = aside.front(stock() != null, now());
         keep();
-        if (what == StepAside.Do.GONE) { if (gone()) openHome(); return; }
         if (what == StepAside.Do.OPEN && openStock(false)) return;
         if (shut != aside.shut(stock() != null)) recreate();   // other words
     }
@@ -119,11 +114,7 @@ public class FallbackHomeActivity extends Activity {
         android.os.PowerManager p = (android.os.PowerManager) getSystemService(POWER_SERVICE);
         aside.covered(p != null && p.isInteractive(), now());
         keep();
-        main.removeCallbacks(stood);
-        main.postDelayed(stood, StepAside.STAYS_MS + 500);   // a process that Android puts to sleep meanwhile asks the same when this screen comes back
     }
-
-    @Override protected void onDestroy() { main.removeCallbacks(stood); super.onDestroy(); }
 
     private static long now() { return android.os.SystemClock.elapsedRealtime(); }
     private void keep() { getSharedPreferences("step-aside", MODE_PRIVATE).edit().putString("s", aside.text(now())).apply(); }
@@ -141,19 +132,6 @@ public class FallbackHomeActivity extends Activity {
             startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             return true;
         } catch (RuntimeException e) { aside.other(); keep(); return false; }
-    }
-
-    private void openHome() {
-        try { startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (RuntimeException ignored) { }
-    }
-
-    /** the TV's own home stood: this fallback is off, until a setup turns it on again; false: Android did not take it, it stays until the next time */
-    private boolean gone() {
-        try {
-            getPackageManager().setComponentEnabledSetting(new ComponentName(this, RescueHome.ALIAS_CLASS), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
-        } catch (RuntimeException e) { return false; }
-        finish();
-        return true;
     }
 
     @Override public void onBackPressed() { }   // a home: Back goes nowhere

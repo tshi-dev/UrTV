@@ -199,7 +199,7 @@ final class GameEngine {
         for (int p = 0; p < players; p++) if (has[p]) dist[p] = (int) Math.min(Integer.MAX_VALUE, Math.round(Math.abs(((Double) answer[p]) - it.num)));
         for (int p = 0; p < players; p++) {
             if (!has[p]) continue;
-            int rank = 1; for (int q = 0; q < players; q++) if (has[q] && dist[q] < dist[p]) rank++;
+            int rank = 1; for (int q = 0; q < players; q++) if (has[q] && Math.abs((Double) answer[q] - it.num) < Math.abs((Double) answer[p] - it.num)) rank++;   // R-1485: by the numbers themselves; `dist` is rounded, for the screen
             place[p] = rank;
             int pts = Math.max(1, def.points - (rank - 1));
             if (rank > def.points) pts = 0;

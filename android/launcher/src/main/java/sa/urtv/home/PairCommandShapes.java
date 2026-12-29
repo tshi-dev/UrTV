@@ -8,6 +8,7 @@ public final class PairCommandShapes {
     private PairCommandShapes() { }
 
     public static final String[] SHAPES = {
+        "am broadcast --user N --include-stopped-packages -n P -a P N> /dev/null",
         "am force-stop P",
         "am get-standby-bucket P",
         "am set-standby-bucket P active",
@@ -85,7 +86,6 @@ public final class PairCommandShapes {
         "getprop P; getprop P; pm list packages P.",
         "getprop P; grep -h -s -E '^(persist|service)\\.adb\\.tcp\\.port=N$' /system/P /vendor/P /product/P /odm/P N> /dev/null",
         "input keyevent KEYCODE_HOME",
-        "pm disable P N> /dev/null",
         "pm disable-user --user N P",
         "pm enable --user N P",
         "pm enable P",

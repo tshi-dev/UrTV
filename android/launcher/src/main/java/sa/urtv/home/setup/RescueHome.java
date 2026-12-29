@@ -4,7 +4,7 @@ package sa.urtv.home.setup;
  * 4.4 (R7, a user: «I deleted the app and the screen went black»): a TV whose stock home our setup turned off has no home at all once UrTV is removed (from the
  * TV's Settings, past our own warning). The rescue app («إنقاذ تلفزيونك», sa.urtv.rescue) carries a HOME activity-alias that is OFF in its manifest, so it never
  * competes with any home. It is armed (turned on) in the same adb batch that turns the stock home off, and read back before the stock home goes; it is disarmed
- * the moment the stock home is back (here, and by the rescue app itself when it sees one). With it armed and UrTV gone, the TV opens the rescue's small screen
+ * once the stock home was seen in front, and seen again a moment later, over adb (HomeSwitch here, RescueActivity in the rescue app). With it armed and UrTV gone, the TV opens the rescue's small screen
  * by itself: «رجّع واجهة المصنع», the TV's settings with the way to turn the stock home on by hand, and the TV's apps. No broadcast or running process is needed.
  * Shared with the rescue app (android/rescue/build.gradle copies it). No Android in here (tests/RescueHomeRun.java).
  */
@@ -15,8 +15,11 @@ final class RescueHome {
     /** the alias's class: sa.urtv.home.setup.RescueHome inside the rescue app (android/rescue/src/main/AndroidManifest.xml) */
     static final String ALIAS_CLASS = "sa.urtv.home.setup.RescueHome";
     static final String ALIAS = PKG + "/" + ALIAS_CLASS;
-    static final String ARM = "pm enable " + ALIAS;
-    static final String DISARM = "pm disable " + ALIAS + " 2> /dev/null";
+    /** R-1477: Android refuses its shell «pm enable» of one part of an app, so the rescue turns its own alias on and off: RescueHomeReceiver, which only the shell may call */
+    static final String ON = PKG + ".HOME_ON", OFF = PKG + ".HOME_OFF";
+    private static final String TELL = "am broadcast --user 0 --include-stopped-packages -n " + PKG + "/sa.urtv.home.setup.RescueHomeReceiver -a ";
+    static final String ARM = TELL + ON + " 2> /dev/null";
+    static final String DISARM = TELL + OFF + " 2> /dev/null";
     /** the TV's enabled homes, one component a line (disabled packages and components are left out by Android) */
     static final String HOMES = "cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME 2> /dev/null";
 

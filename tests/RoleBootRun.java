@@ -56,6 +56,16 @@ public final class RoleBootRun {
         p.found(late); p.shown();
         check("rule D: a look that began before it brings nothing back, and what is written then says left; a new look in front does", !p.holds() && !p.holds(late) && !p.holds(-1) && RoleBootRule.seen(7, p.holds(late)).equals(left) && proofAgain(p));
         check("R-592: the same start in a new process: what the disk says is no proof", RoleBootRule.took(g, "x.Main", me, true, false, front, 7, min) == RoleBootRule.DOUBT);
+        boolean one = true;
+        for (int i = 0; i < 300; i++) {   // the start of the TV and our home's coming up, at the same moment
+            RoleBootRule.Claim c = new RoleBootRule.Claim(); java.util.concurrent.atomic.AtomicInteger got = new java.util.concurrent.atomic.AtomicInteger(); java.util.concurrent.CountDownLatch go = new java.util.concurrent.CountDownLatch(1);
+            Thread[] t = new Thread[4];
+            for (int k = 0; k < t.length; k++) { t[k] = new Thread(() -> { try { go.await(); } catch (InterruptedException e) { } if (c.take()) got.incrementAndGet(); }); t[k].start(); }
+            go.countDown();
+            for (Thread k : t) try { k.join(); } catch (InterruptedException e) { }
+            one &= got.get() == 1 && c.held(); c.free(); one &= !c.held() && c.take();
+        }
+        check("R-1473: Home is given back to ours by one of them only, and by the next once it is done", one);
         System.out.println(failed == 0 ? "ALL PASS" : "FAILED " + failed);
         if (failed != 0) System.exit(1);
     }

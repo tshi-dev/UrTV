@@ -18,7 +18,7 @@ def check(name, ok, extra=""):
 
 
 sc = read(APP / "SettingsCopy.java")
-check("R-1464: settings that could not be written keep the wait, so the home's good copy is not written over", "if (!e.commit()) { noAnswer = true; return; }" in sc)
+check("R-1464: settings that could not be written keep the wait, so the home's good copy is not written over", "if (!e.commit()) { notWritten = true; return; }" in sc and "putBoolean(PENDING, starts < MAX_STARTS)" in sc)
 check("R-1464: a key saved while the home is asked is the person's own and stays", "(keepOwn || !first.contains(v.getKey())) && SettingsCopyRule.staysOwn(" in sc and "first = new java.util.HashSet<>(ownKeys)" in sc)
 fs = read(HOME / "setup/FileStore.java")
 get = fs.split("public synchronized String get(")[1].split("@Override public void put(")[0]

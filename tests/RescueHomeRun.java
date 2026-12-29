@@ -37,7 +37,7 @@ public final class RescueHomeRun {
         // R4: the TV refuses to turn the alias on: nothing turned off, the alias left off
         SetupEngineRun.FakeTv t4 = SetupEngineRun.factoryTv(); t4.rescueRefuses = true;
         SetupEngine.Result r4 = SetupEngineRun.engine(t4, SetupEngineRun.factoryMem(), new SetupEngineRun.Dead(), new ArrayList<>()).factoryOff();
-        System.out.println("R4 " + r4.status + " said=" + RescueHome.NOT_ARMED.equals(r4.message) + " disables=" + t4.count("pm disable-user") + " armed=" + t4.rescueArmed + " disarmSent=" + (t4.count("pm disable " + RescueHome.ALIAS) > 0));
+        System.out.println("R4 " + r4.status + " said=" + RescueHome.NOT_ARMED.equals(r4.message) + " disables=" + t4.count("pm disable-user") + " armed=" + t4.rescueArmed + " disarmSent=" + (t4.log.contains(RescueHome.DISARM)));
         // R5: the switch never failed here (Home opens ours with the role and the add-on): not offered
         SetupEngineRun.FakeTv t5 = SetupEngineRun.factoryTv();
         SetupEngine.FactoryOffer o5 = SetupEngineRun.engine(t5, new SetupEngineRun.Mem(), new SetupEngineRun.Dead(), new ArrayList<>()).factoryOffer();
@@ -48,6 +48,7 @@ public final class RescueHomeRun {
         SetupEngine.Result r6 = e6.migrateStockNoJournal();
         SetupEngine.Result r6b = e6.migrateStockNoJournal();
         System.out.println("R6 " + (r6 == null ? "null" : r6.status) + " stockOn=" + !t6.off.contains(STOCK) + " role=" + t6.roleHolder + " mark=" + String.valueOf(m6.get(StockMigration.MARK)).startsWith("done") + " again=" + (r6b == null));
+        migrations();
         // R7: a stock home already answers Home: nothing is done, the mark says none
         SetupEngineRun.FakeTv t7 = SetupEngineRun.tv(); SetupEngineRun.Mem m7 = new SetupEngineRun.Mem();
         SetupEngine.Result r7 = SetupEngineRun.engine(t7, m7, new SetupEngineRun.Dead(), new ArrayList<>()).migrateStockNoJournal();
@@ -62,7 +63,49 @@ public final class RescueHomeRun {
             SetupEngine.Result r = SetupEngineRun.engine(t, new SetupEngineRun.Mem(), new SetupEngineRun.Dead(), new ArrayList<>()).restoreFactory();
             SetupEngineRun.FakeTv u = SetupEngineRun.factoryTv(); u.roleHolder = STOCK; u.rescueArmed = true; u.stockHow = how;
             SetupEngine.Result q = SetupEngineRun.engine(u, new SetupEngineRun.Mem(), new SetupEngineRun.Dead(), new ArrayList<>()).undo();
+            if (how.equals("unsaid")) unsaid();
             System.out.println("C-" + (how.isEmpty() ? "works" : how) + " " + r.status + " armed=" + t.rescueArmed + " presses=" + t.count("input keyevent KEYCODE_HOME") + " home=" + t.roleHolder.equals(STOCK) + " undo " + q.status + " armed=" + u.rescueArmed + " ours=" + u.installed.contains("sa.urtv.home"));
         }
+    }
+
+    /** R-1471: Home is with the TV's own home and the TV does not say what is in front: the switch stays open until a later look sees that home stand, and the looks press nothing */
+    private static void unsaid() throws Exception {
+        String stock = STOCK + "/.home.HomeActivity", on = "{\n  \"state\": \"switching\",\n  \"stock\": \"" + stock + "\",\n  \"role_holder_before\": \"\",\n  \"wizard_before\": \"\",\n  \"step\": \"armed\"\n}\n";
+        for (String how : new String[] {"unsaid", "crashes"}) {
+            SetupEngineRun.FakeTv t = SetupEngineRun.factoryTv(); t.roleHolder = STOCK; t.rescueArmed = true; t.stockHow = how;
+            SetupEngineRun.Mem m = new SetupEngineRun.Mem(); SetupEngineRun.Dead d = new SetupEngineRun.Dead();
+            m.put("home-switch.json", on); m.put("home-deadline.txt", "99\n"); m.put(SetupEngine.HOME_WANTED, "1");
+            SetupEngine e = SetupEngineRun.engine(t, m, d, new ArrayList<>());
+            SetupEngine.Result r = e.restoreFactory();
+            String one = r.status + " " + open(m, d, t) + " wanted=" + m.get(SetupEngine.HOME_WANTED).trim();
+            int presses = t.count("input keyevent KEYCODE_HOME");
+            SetupEngine.Result again = e.recoverIfCutOff();
+            SetupEngineRun.Mem owes = new SetupEngineRun.Mem(HomeTrust.State.FAILED); owes.put(HomeTrust.FILE, HomeTrust.of(HomeTrust.State.FAILED).with("owed", 1).text());
+            String name = pays(owes, t);   // with no mark the name of a home is enough, as before (the book is asked)
+            owes.put(HomeSwitch.UNSEEN, m.get(HomeSwitch.UNSEEN));
+            String paid = name + "/" + pays(owes, t);
+            String two = again.status + " " + open(m, d, t) + " paid=" + paid + " pressed=" + (t.count("input keyevent KEYCODE_HOME") - presses);
+            t.stockHow = "";
+            SetupEngine.Result now = e.recoverIfCutOff();
+            System.out.println("U-" + how + " " + one + " | " + two + " | " + now.status + " " + open(m, d, t) + " pressed=" + (t.count("input keyevent KEYCODE_HOME") - presses) + " mark=" + m.get("home-unseen.txt").trim());
+        }
+    }
+    /** HomeSwitch.pay as far as the book: "asks" when it got there, "no" when it refused */
+    private static String pays(SetupEngineRun.Mem m, SetupEngineRun.FakeTv t) {
+        try { return HomeSwitch.pay(m, null, new HomeSwitch.Tv() { public String home() { return t.home(); } public boolean on(String p) { return true; } }) ? "yes" : "no"; } catch (NullPointerException e) { return "asks"; }
+    }
+    private static String open(SetupEngineRun.Mem m, SetupEngineRun.Dead d, SetupEngineRun.FakeTv t) {
+        return "deadline=" + !m.get("home-deadline.txt").trim().isEmpty() + " switching=" + m.get("home-switch.json").contains("\"switching\"") + " alarm=" + (d.disarmed == 0) + " armed=" + t.rescueArmed;
+    }
+
+    /** R-1472: the two repairs of an old switch turn the TV's own home on behind ours: nobody saw it work, so the rescue's screen stays on */
+    private static void migrations() throws Exception {
+        SetupEngineRun.FakeTv a = SetupEngineRun.tv(); a.off.add(STOCK); a.roleHolder = "sa.urtv.home"; a.stockPkg = "sa.urtv.home"; a.installed.add(RescueHome.PKG); a.rescueArmed = true;
+        SetupEngine.Result x = SetupEngineRun.engine(a, new SetupEngineRun.Mem(), new SetupEngineRun.Dead(), new ArrayList<>()).migrateStockNoJournal();
+        SetupEngineRun.FakeTv b = SetupEngineRun.tv(); b.off.add(STOCK); b.roleHolder = "sa.urtv.home"; b.installed.add(RescueHome.PKG); b.rescueArmed = true;
+        SetupEngineRun.Mem m = new SetupEngineRun.Mem();
+        m.put("home-switch.json", "{\n  \"state\": \"done\",\n  \"stock\": \"" + STOCK + "/.home.HomeActivity\",\n  \"role_holder_before\": \"\",\n  \"wizard_before\": \"\",\n  \"stock_before\": \"enabled\"\n}\n");
+        SetupEngine.Result y = SetupEngineRun.engine(b, m, new SetupEngineRun.Dead(), new ArrayList<>()).migrateStockHome();
+        System.out.println("MIG " + (x == null ? "null" : x.status) + " stockOn=" + !a.off.contains(STOCK) + " armed=" + a.rescueArmed + " / " + (y == null ? "null" : y.status) + " stockOn=" + !b.off.contains(STOCK) + " armed=" + b.rescueArmed);
     }
 }
