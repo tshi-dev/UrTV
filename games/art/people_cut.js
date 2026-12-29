@@ -23,6 +23,9 @@ function cutGround(d, N, fix, warn) {
   while (st.length) { const j = st.pop(), x = j % N; if (x) go(j - 1); if (x < N - 1) go(j + 1); if (j >= N) go(j - N); if (j < N * N - N) go(j + N); }
   // hair with the ground showing between its curls: white anywhere outside the face's own box (eyes, teeth) and above the clothes is ground
   if (fix.curls) { const [l, t, r, b, foot] = fix.curls; for (let i = 0; i < foot * N * N; i++) { const x = (i % N) / N, y = i / N / N; if (!(x > l && x < r && y > t && y < b)) go(i); } while (st.length) { const j = st.pop(), x = j % N; if (x) go(j - 1); if (x < N - 1) go(j + 1); if (j >= N) go(j - N); if (j < N * N - N) go(j + N); } }
+  // a small light smudge that lies against the ground (the picture's own noise beside a line) is ground too: on a dark page it is a white speck. Cloth is larger, and has its line.
+  const pale = new Uint8Array(N * N); for (let i = 0; i < N * N; i++) { const r = d[4 * i], g = d[4 * i + 1], b = d[4 * i + 2]; if (!out[i] && Math.min(r, g, b) >= 222 && Math.max(r, g, b) - Math.min(r, g, b) < 32) pale[i] = 1; }
+  for (const p of pieces(pale, N).all) if (p.px.length < N * N * .0002 && p.px.some(j => { const x = j % N; return (x && out[j - 1]) || (x < N - 1 && out[j + 1]) || (j >= N && out[j - N]) || (j < N * N - N && out[j + N]); })) for (const j of p.px) out[j] = 1;
   // loose specks of the ground are no part of anybody
   const fig = new Uint8Array(N * N); for (let i = 0; i < N * N; i++) fig[i] = out[i] ? 0 : 1;
   const parts = pieces(fig, N).all.sort((a, b) => b.px.length - a.px.length);

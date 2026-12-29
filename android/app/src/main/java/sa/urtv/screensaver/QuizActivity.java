@@ -468,7 +468,7 @@ public class QuizActivity extends GameActivity {
             secs = boxed("", 72, GameLook.WORD); secs.setBackground(round(GameLook.GOLD, 28)); root.addView(secs, atEnd(170, 96, 96, 82));
             bar = new TimeBar(1728, 20, scene.box(1728, 20, 96, 476), GameLook.soft(GameLook.WORD, 0x66), QuizRoom.QUESTION_MS);
         } else if (beside) {
-            scene.man(look(fast), GamePeople.WON, 150, 84, 300, GameScene.ACT); root.addView(plate(fast.name, 60, true, 390), scene.box(390, 84, 105, 402));
+            scene.man(look(fast), GamePeople.WON, 150, 110, 300, GameScene.ACT); root.addView(plate(fast.name, 60, true, 390), scene.box(390, 84, 105, 402));
         }
         List<QuizRoom.Player> ps = room.players(); float tw = 864, th = 172;
         for (int i = 0; i < 4; i++) {
@@ -525,7 +525,7 @@ public class QuizActivity extends GameActivity {
         gameGround(); List<QuizRoom.Player> r = standing(); int n = r.size(); boolean won = n > 0 && r.get(0).score > 0;
         String[] nm = new String[n], pt = new String[n]; int[] w = new int[n], rank = new int[n], order = new int[n];
         for (int i = 0; i < n; i++) { QuizRoom.Player p = r.get(i); nm[i] = p.name; pt[i] = pointsWord(p.score); w[i] = look(p); rank[i] = p.rank; order[i] = i; }
-        String sub = n == 0 ? null : !won ? n > 1 ? S.t("ما فاز أحد هالمرة") : null : n > 1 && r.get(1).score == r.get(0).score ? S.t("تعادل في المركز الأول") : n > 1 ? TeamTurnView.to(S.n("الفوز لـ %s"), r.get(0).name) : null;
+        String sub = n == 0 ? null : !won ? n > 1 ? S.t("ما فاز أحد هالمرة") : null : n > 1 && r.get(1).score == r.get(0).score ? S.t("تعادل في المركز الأول") : n > 1 ? TeamTurnView.to(S.n("الفوز من نصيب %s"), r.get(0).name) : null;
         stage(S.t("خلصت اللعبة"), sub, more, nm, pt, w, rank, order, won, sel);
         if (n > 3) hints("◀ ▶", S.t("الاختيار"), "▼", S.t("الترتيب الكامل")); else hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"));
     }

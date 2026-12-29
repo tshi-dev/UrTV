@@ -142,6 +142,10 @@ for (const lang of ['ar', 'en']) for (const theme of ['dark', 'light']) {
     await at(p, 'loading', 3000).catch(() => {});
     server.set('lobby');
     await at(p, 'lobby');
+    const shot = (await p.screenshot({ clip: await p.evaluate(() => { const r = document.querySelector('.nmtag').getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; }) })).toString('base64');   // the letters as they are drawn, not their line box
+    const low = await p.evaluate(async src => { const i = new Image(); i.src = 'data:image/png;base64,' + src; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data, z = c.width / document.querySelector('.nmtag').offsetWidth; let u = c.height, v = 0;
+      for (let y = 3; y < c.height - 3; y++) for (let x = Math.round(24 * z); x < c.width - 24 * z; x++) if (d[4 * (y * c.width + x)] < 100) { u = Math.min(u, y); v = Math.max(v, y); } return ((u + v + 1) / 2 - c.height / 2) / z; }, shot);
+    check(tag + 'R-1390: the name stands in the middle of its box by its own shape', Math.abs(low) <= 1.5, String(low));
     const j = server.of('/api/join')[0];
     check(tag + 'join posts c,n,k,t,l form-encoded', j && j.method === 'POST' && /x-www-form-urlencoded/.test(j.type) && j.form.c === '1234' && j.form.n === 'Reem' && j.form.k === '3' && j.form.t === '' && j.form.l === lang, JSON.stringify(j));
     check(tag + 'waiting screen says you are in', (await txt(p)).includes(X.inn));
@@ -177,6 +181,8 @@ for (const lang of ['ar', 'en']) for (const theme of ['dark', 'light']) {
     check(tag + 'reveal right: word, points, rank', t.includes(X.right) && t.includes(X.pts) && t.includes(lang === 'ar' ? AD(2) : '2'), t.slice(0, 80));
     check(tag + 'reveal: right stamp green, 4 vote counts', await p.evaluate(c => document.querySelectorAll('.stamp.ok').length === 1 && [...document.querySelectorAll('.cnt')].map(e => e.textContent).join() === c.join(), X.cnt));
     a = await audit(p); check(tag + 'reveal (right) audit', !a.length, a.join('; '));
+    const off = await p.evaluate(() => { const c = document.querySelector('.rank'), k = [...c.children].map(e => e.getBoundingClientRect()), r = c.getBoundingClientRect(); return (Math.min(...k.map(b => b.left)) + Math.max(...k.map(b => b.right)) - r.left - r.right) / 2; });
+    check(tag + 'R-1390: the rank stands in the middle of its card', Math.abs(off) <= 1, String(off));
 
     // reveal, wrong (picked 0, right answer 2)
     server.set('reveal', { q: { ...X.q, ms: undefined, pick: 0 }, rv: { c: 2, ok: false, p: 0, st: 0, r: 4, d: -1, cnt: [2, 1, 2, 1] }, me: { n: 'Reem', k: 3, s: 820, r: 4, of: 6, left: false } });

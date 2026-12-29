@@ -46,8 +46,9 @@ check("nothing of anybody else's game: no name of it in the code, the words' not
 turn = (APP / "TeamTurnView.java").read_text(encoding="utf-8")
 steps = re.findall(r'\.replace\("([^"]+)", "([^"]+)"\)', turn[turn.index("static String to("):].split("\n")[0])
 def to(name):
-    s = "الفوز لـ " + name
+    s = "السؤال لـ " + name
     for x, y in steps: s = s.replace(x, y)
     return s
-check("the winner is written as people say it (R-1297)", [to(n) for n in ("الصقور", "النجوم", "الليث", "فريق النخيل", "خالد")] == ["الفوز للصقور", "الفوز للنجوم", "الفوز لليث", "الفوز لفريق النخيل", "الفوز لـ خالد"] and lk.count('TeamTurnView.to(S.n("الفوز لـ %s")') == 2, steps)
+check("«لـ» is joined to a name as people write it (R-1297), and the winner's line has none: it reads right with a man, a woman and a team (R-1387)", [to(n) for n in ("الصقور", "النجوم", "الليث", "فريق النخيل", "خالد")] == ["السؤال للصقور", "السؤال للنجوم", "السؤال لليث", "السؤال لفريق النخيل", "السؤال لـ خالد"]
+      and lk.count('TeamTurnView.to(S.n("الفوز من نصيب %s")') == 2 and not [f.name for f in APP.glob("*.java") if "الفوز لـ" in f.read_text(encoding="utf-8")], steps)
 print("OK" if not failed else f"{failed} failed"); sys.exit(1 if failed else 0)

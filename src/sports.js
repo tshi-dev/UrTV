@@ -1303,10 +1303,10 @@ function ink(e) {
   var s = getComputedStyle(e), z = parseFloat(s.fontSize), t = e.textContent, k = [t, z, s.fontWeight, s.lineHeight] + '', o = INKS[k];
   if (!t) return;
   if (!o) {
-    var p = e.cloneNode(true), m = document.createElement('i'), c = document.createElement('canvas'), g = c.getContext('2d'), S = Math.ceil(z * 3), W = S * 3, l = W, r = 0, u = W, v = 0, i, d, x, y;
-    p.style.cssText = 'position:fixed;visibility:hidden;font:' + s.fontWeight + ' ' + z + 'px/' + s.lineHeight + ' ' + s.fontFamily; m.style.display = 'inline-block';
+    var p = e.cloneNode(true), m = document.createElement('i'), c = document.createElement('canvas'), g = c.getContext('2d'), S = Math.ceil(z * 3), W = S * (2 + t.length), l = W, r = 0, u = W, v = 0, i, d, x, y;
+    p.style.cssText = 'position:fixed;visibility:hidden;white-space:nowrap;font:' + s.fontWeight + ' ' + z + 'px/' + s.lineHeight + ' ' + s.fontFamily; m.style.display = 'inline-block';
     p.appendChild(m); document.body.appendChild(p); d = p.getBoundingClientRect(); y = m.getBoundingClientRect().bottom - d.top - d.height / 2; document.body.removeChild(p);
-    c.width = c.height = W; g.font = s.fontWeight + ' ' + z * 3 + 'px ' + s.fontFamily; g.textAlign = 'left'; g.fillText(t, S, S * 2); x = g.measureText(t).width / 2; d = g.getImageData(0, 0, W, W).data;
+    c.width = W; c.height = S * 3; g.font = s.fontWeight + ' ' + z * 3 + 'px ' + s.fontFamily; g.textAlign = 'left'; g.fillText(t, S, S * 2); x = g.measureText(t).width / 2; d = g.getImageData(0, 0, W, S * 3).data;
     for (i = 3; i < d.length; i += 4) if (d[i] > 99) { m = (i >> 2) % W; p = i / 4 / W | 0; l = Math.min(l, m); r = Math.max(r, m); u = Math.min(u, p); v = Math.max(v, p); }
     o = INKS[k] = [(x + S - (l + r + 1) / 2) / 3 / z, ((S * 2 - (u + v + 1) / 2) / 3 - y) / z];
   }

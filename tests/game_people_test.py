@@ -96,6 +96,16 @@ check("R-1385: a picture that cannot be read is a plain figure (a broken face is
       "mood == GamePeople.CALM ? nobody(who, w) : person(GamePeople.look(who, tone), GamePeople.CALM, w, true);" in art and "into.setImageBitmap(b != null && !b.isRecycled() ? b : null);" in faces_java and "v.setImageBitmap(made != null && !made.isRecycled() ? made : null);" in scene)
 check("R-1386: the hidden words' cards read a person's picture on the painter, never while the keys wait; a card that was drawn is there at once",
       "else scene.later(v, () -> card(kind, who, key, w, h, strip));" in table_java and "private Bitmap card(" in table_java and "ConcurrentHashMap" in table_java and "table.card(v, kind, person," in link_java and "new HashMap" not in table_java)
+ga, hive = src("GameActivity.java"), src("LetterHiveActivity.java")
+def before(text, start, first, then): b = text[text.index(start):][:9000]; return "ConfettiView" in b and b.index("ConfettiView") < b.index(then) and (not first or b.index(first) < b.index("ConfettiView"))
+check("R-1388: what falls at the end is behind the points, the names and the people, in every game", before(ga, "protected final void podium(", "", "title(") and before(ga, "protected final void scores(", "", "root.addView(text(head") and before(ga, "protected final void stage(", "", "root.addView(text(head")
+      and before(src("Word5Activity.java"), "private void drawEnd(", "", "root.addView(text(head") and before(src("NightActivity.java"), 'S.t("وهذي أدواركم")', "", "village(wolf, role)") and sum(src(f.name).count("new QuizActivity.ConfettiView(") for f in APP.glob("*.java")) == 5)
+big = re.search(r"float mw = (\d+);.*\n\s+scene\.manBehind\(who\[show\].*, 370 - mw / 2, (\d+), mw, (\d+),", ga); plate = re.search(r"plate\(names\[show\], 60, best >= 0, (\d+)\), scene\.box\(\1, 100, (\d+), (\d+)\)", ga); mw, my, edge = map(float, big.groups()); pw, px, py = map(float, plate.groups())
+check("R-1389: the large winner is no wider than the name's plate, stands over its middle, and its soft end is behind the plate, also while it jumps",
+      mw * 1.1 <= pw and px + pw / 2 == 370 and py <= edge <= py + 20 and my + mw * 1.15 * .88 - 20 >= py, (mw, my, edge, pw, px, py))
+m3, s3, s2 = map(float, re.search(r"card \* \.(\d+)f : one, step = m == 3 \? card \* \.(\d+)f : w \* \.(\d+)f", hive).groups())
+check("R-1389: nor does the soft end of somebody on a block of the end show over it", "base - h - mw * .94f, mw, base - h," in ga)
+check("R-1389: the letters' game keeps its people inside their card, two or three of them", all((m3 / 100 * .55 + s3 / 100) * c <= c / 2 and w * (.55 + s2 / 200) <= c / 2 for c, w in ((300, float(re.search(r"300, h, (\d+)\)", hive).group(1))), (336, float(re.search(r"336, 720, (\d+)\)", hive).group(1))))))
 play_page = play; page = (ROOT / "assets/quiz/game.html").read_text(encoding="utf-8")
 check("the phone page takes the drawings from the TV (one place, once) and gives every pattern and gradient an id of its own", page.count('"@people@"') == 1 and page.count('"@room@"') == 1 and "uid++" in page.replace("++uid", "uid++") and "typeof CAST === 'string'" in page)
 

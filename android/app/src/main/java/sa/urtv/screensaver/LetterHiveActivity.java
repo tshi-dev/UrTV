@@ -297,7 +297,7 @@ public class LetterHiveActivity extends GameActivity {
         float h = 470, n = 132; boolean lost = screen == Screen.WON;
         FrameLayout f = side(t, 300, h, 48, 326, lost ? GameLook.HIVE_LOST[t] : t == 0 ? GameLook.HIVE_BLUE : GameLook.HIVE_RED, words);
         put(f, nameIn(names[t], 46, 268, GameLook.WHITE), 70, 14); count(f, t, n, 143); put(f, oneLine(centered(words, 30, GameLook.WHITE, false), 272), 62, 60 + n * 1.1f);
-        men(f, t, mood, 300, h, 182);
+        men(f, t, mood, 300, h, 158);
     }
     /** a card on the team's side, `x` from the screen's edge, over its shadow */
     private FrameLayout side(int t, float w, float h, float x, float y, int fill, String words) {
@@ -307,7 +307,7 @@ public class LetterHiveActivity extends GameActivity {
     private void count(FrameLayout f, int t, float size, float middle) { put(f, centered(num(cells(t)), size, GameLook.WHITE, true), size * 1.3f, middle - size * .65f); }
     /** two of the team's people side by side, with phones up to three, cut by the card's lower edge */
     private void men(FrameLayout f, int t, char mood, float card, float h, float one) {
-        int m = Math.min(who[t].length, onPhones() ? 3 : 2); float w = m == 3 ? card * .41f : one, step = m == 3 ? card * .29f : card > 300 ? 146 : w * .8f, first = card / 2 - (m - 1) * step / 2;
+        int m = Math.min(who[t].length, onPhones() ? 3 : 2); float w = m == 3 ? card * .39f : one, step = m == 3 ? card * .28f : w * .72f, first = card / 2 - (m - 1) * step / 2;
         for (int k = 0; k < m; k++) scene.manIn(f, who[t][k], mood, first + (rtl ? m - 1 - k : k) * step, h, w);
     }
     /** the end: nothing stands over the board, where the chain is bright. The winner's card is large at its side with the one button under it; the other team's is as always, darker. */
@@ -315,7 +315,7 @@ public class LetterHiveActivity extends GameActivity {
         team(1 - t, S.t("قريبين"), GamePeople.LOST);
         String how = t == 0 ? S.t("وصلتوا من اليمين لليسار") : S.t("وصلتوا من فوق لتحت"), won = S.t("فزتوا!"), again = S.t("جولة ثانية"); FrameLayout f = side(t, 336, 720, 40, 110, GameLook.HIVE_CELL[t + 1][0], won + " " + how);
         put(f, nameIn(names[t], 50, 300, GameLook.WHITE), 76, 18); put(f, centered(won, fitLine(won, 84, 300), GameLook.WHITE, true), 126, 74); put(f, oneLine(centered(how, 30, GameLook.WHITE, true), 304), 62, 191); count(f, t, 150, 318);
-        men(f, t, GamePeople.WON, 336, 720, 231);
+        men(f, t, GamePeople.WON, 336, 720, 178);
         TextView b = centered(again, fitLine(again, 46, 290), GameLook.WORD, true); b.setSingleLine(true); b.setPadding(0, 0, 0, px(20)); b.setBackground(block(GameLook.HIVE_CELL[3][0], GameLook.HIVE_GOLD_FOOT, 30, 12)); root.addView(b, scene.box(336, 116, t == 0 ? 1544 : 40, 866));
     }
     /** the saffron tag over the team whose turn it is */

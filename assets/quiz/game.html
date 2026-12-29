@@ -71,7 +71,7 @@ html:not(.sm) .big1 .man{-webkit-mask-image:linear-gradient(#000 86%,transparent
 .oops{color:#16140F;background:#FFD15C;border-radius:16px;font-weight:700;font-size:20px;padding:8px 16px 10px;text-align:center;width:100%}.oops:empty{display:none}
 .stick{position:-webkit-sticky;position:sticky;bottom:0;width:100%;padding:12px 0 14px;padding-bottom:calc(14px + env(safe-area-inset-bottom));z-index:2}html:not(.sm) .stick:before{content:"";position:absolute;left:calc(-22px - env(safe-area-inset-left,0px));right:calc(-22px - env(safe-area-inset-right,0px));top:-10px;bottom:-30px;background:linear-gradient(transparent,#101A3A 34%);z-index:-1}
 .dot{width:96px;height:96px;border-radius:28px;margin-top:28px!important}
-.nmtag{border-radius:24px;padding:8px 26px 14px;font-size:44px;font-weight:700;color:#16140F;background:#FBF8F1;text-align:center;overflow-wrap:anywhere;max-width:100%;line-height:1.3}
+.nmtag{border-radius:24px;padding:11px 26px;font-size:44px;font-weight:700;color:#16140F;background:#FBF8F1;text-align:center;overflow-wrap:anywhere;max-width:100%;line-height:1.3}
 .top{position:relative;overflow:hidden;flex:none;min-height:132px;background:#6B3322;display:flex;align-items:center;justify-content:space-between;margin:10px 12px 0;border-radius:28px}
 .sm .top{background:#0F5B47}.top.on,.sm .top.on{background:#F2A93B;color:#16140F}
 .top .tx{padding:14px 22px;flex:1;min-width:0}.top .tx b{display:block;font-size:32px;font-weight:700;line-height:1.35;overflow-wrap:anywhere;padding-bottom:2px}.top .tx span{display:block;font-size:19px;line-height:1.4}
@@ -242,17 +242,17 @@ function api(path, body) {
     o.method = 'POST'; o.headers = { 'Content-Type': 'application/x-www-form-urlencoded' }; o.body = new URLSearchParams(body).toString(); }
   return fetch(path, o).then(function (r) { clearTimeout(tm); ways.push(Date.now() - t0); if (ways.length > 8) ways.shift(); return r.json(); }, function (e) { clearTimeout(tm); throw e; });
 }
-/* R-1187: one letter (or a number) alone in a box stands by its INK, its dots too, in the middle of the box, both ways: not by the font's line box. Measured once for each letter,
-   font and size on a small canvas, and kept; the same text in assets/quiz/play.html, assets/quiz/game.html and src/sports.js (tests/letters.test.mjs) */
+/* R-1187: one letter (or a number) alone in a box stands by its INK, its dots too, in the middle of the box, both ways: not by the font's line box. Measured once and kept;
+   the same text in assets/quiz/play.html, assets/quiz/game.html and src/sports.js (tests/letters.test.mjs) */
 var INKS = {};
 function ink(e) {
   var s = getComputedStyle(e), z = parseFloat(s.fontSize), t = e.textContent, k = [t, z, s.fontWeight, s.lineHeight] + '', o = INKS[k];
   if (!t) return;
   if (!o) {
-    var p = e.cloneNode(true), m = document.createElement('i'), c = document.createElement('canvas'), g = c.getContext('2d'), S = Math.ceil(z * 3), W = S * 3, l = W, r = 0, u = W, v = 0, i, d, x, y;
-    p.style.cssText = 'position:fixed;visibility:hidden;font:' + s.fontWeight + ' ' + z + 'px/' + s.lineHeight + ' ' + s.fontFamily; m.style.display = 'inline-block';
+    var p = e.cloneNode(true), m = document.createElement('i'), c = document.createElement('canvas'), g = c.getContext('2d'), S = Math.ceil(z * 3), W = S * (2 + t.length), l = W, r = 0, u = W, v = 0, i, d, x, y;
+    p.style.cssText = 'position:fixed;visibility:hidden;white-space:nowrap;font:' + s.fontWeight + ' ' + z + 'px/' + s.lineHeight + ' ' + s.fontFamily; m.style.display = 'inline-block';
     p.appendChild(m); document.body.appendChild(p); d = p.getBoundingClientRect(); y = m.getBoundingClientRect().bottom - d.top - d.height / 2; document.body.removeChild(p);
-    c.width = c.height = W; g.font = s.fontWeight + ' ' + z * 3 + 'px ' + s.fontFamily; g.textAlign = 'left'; g.fillText(t, S, S * 2); x = g.measureText(t).width / 2; d = g.getImageData(0, 0, W, W).data;
+    c.width = W; c.height = S * 3; g.font = s.fontWeight + ' ' + z * 3 + 'px ' + s.fontFamily; g.textAlign = 'left'; g.fillText(t, S, S * 2); x = g.measureText(t).width / 2; d = g.getImageData(0, 0, W, S * 3).data;
     for (i = 3; i < d.length; i += 4) if (d[i] > 99) { m = (i >> 2) % W; p = i / 4 / W | 0; l = Math.min(l, m); r = Math.max(r, m); u = Math.min(u, p); v = Math.max(v, p); }
     o = INKS[k] = [(x + S - (l + r + 1) / 2) / 3 / z, ((S * 2 - (u + v + 1) / 2) / 3 - y) / z];
   }
@@ -334,7 +334,7 @@ function doJoin() {
 }
 function homeOf(id) { return (HOME || []).filter(function (p) { return p.i === id; })[0]; }
 
-function nameTag(n, k) { var t = h('div', 'nmtag', n); if (simple) t.style.background = COLORS[k] || COLORS[0]; return t; }
+function nameTag(n, k) { var t = h('div', 'nmtag', [h('span', 'ink', n)]); if (simple) t.style.background = COLORS[k] || COLORS[0]; return t; }
 function lobbyScreen() {
   var me = st.me || {}; look('night');
   scr('lobby', [sadu(), h('div', 'nb1', [h('div', 'ttl', S.inn), h('div', 'big1', [man(me.p, 'h', 220)]), nameTag(me.n || prof.n, me.k), h('div', 'sml', S.waitStart), h('div', 'sml', fmt(S.inRoom, st.pl || 0)), h('div', 'push', [leaveBtn()])])]);

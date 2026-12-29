@@ -309,7 +309,7 @@ public class LinkActivity extends PartyActivity {
     private void finished() {
         if (blackAt != 0) { black(); return; }
         board(true); int w = game.winner; boolean won = w > 0;
-        say(together() ? won ? S.t("طلعت كل كلماتكم!") : S.t("هالمرة ما ضبطت") : won ? TeamTurnView.to(S.n("الفوز لـ %s"), names[w - 1]) : S.t("خلصت اللعبة"), 58, GameLook.LAMP, 46, 80);
+        say(together() ? won ? S.t("طلعت كل كلماتكم!") : S.t("هالمرة ما ضبطت") : won ? TeamTurnView.to(S.n("الفوز من نصيب %s"), names[w - 1]) : S.t("خلصت اللعبة"), 58, GameLook.LAMP, 46, 80);
         say(game.lostByEnd ? S.t("الكلمة الممنوعة: %s!", word(last)) : game.lostByTime ? S.t("خلص الوقت") : S.t("هذا المفتاح كله"), 42, GameLook.WHITE, 126, 64);
         hints(S.t("اختيار"), S.t("النتيجة النهائية"));
     }
@@ -324,7 +324,7 @@ public class LinkActivity extends PartyActivity {
         gameGround(); int w = game.winner;
         if (together()) { stage(w > 0 ? S.t("طلعت كل كلماتكم!") : S.t("خلصت اللعبة"), w > 0 ? null : wordsLeft(game.remaining(1)), null, names, new String[] {cluesWord(game.clues)}, new int[] {who[0][0]}, new int[] {1}, new int[] {0}, w > 0, sel); hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد")); return; }
         int a = w != 0 ? w - 1 : game.remaining(1) <= game.remaining(2) ? 0 : 1; boolean tie = w == 0 && game.remaining(1) == game.remaining(2); int[] rank = new int[2]; rank[a] = 1; rank[1 - a] = tie ? 1 : 2;
-        stage(S.t("خلصت اللعبة"), w == 0 ? S.t("ما فاز أحد هالمرة") : TeamTurnView.to(S.n("الفوز لـ %s"), names[a]), wins[0] + wins[1] > 1 ? names[0] + " " + num(wins[0]) + S.sep() + names[1] + " " + num(wins[1]) : null, names, new String[] {wordsLeft(game.remaining(1)), wordsLeft(game.remaining(2))}, new int[] {who[0][0], who[1][0]}, rank, new int[] {a, 1 - a}, w != 0, sel);
+        stage(S.t("خلصت اللعبة"), w == 0 ? S.t("ما فاز أحد هالمرة") : TeamTurnView.to(S.n("الفوز من نصيب %s"), names[a]), wins[0] + wins[1] > 1 ? names[0] + " " + num(wins[0]) + S.sep() + names[1] + " " + num(wins[1]) : null, names, new String[] {wordsLeft(game.remaining(1)), wordsLeft(game.remaining(2))}, new int[] {who[0][0], who[1][0]}, rank, new int[] {a, 1 - a}, w != 0, sel);
         hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"));
     }
     private String cluesWord(int n) { return n == 0 ? S.t("بدون تلميحات") : n == 1 ? S.t("تلميح واحد") : n == 2 ? S.t("تلميحين") : n <= 10 ? S.t("%s تلميحات", num(n)) : S.t("%s تلميح", num(n)); }
