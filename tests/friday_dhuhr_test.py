@@ -12,8 +12,10 @@ def check(name, ok, detail=""):
     print(("PASS " if ok else "FAIL ") + name + ("" if ok else "  -> " + str(detail)))
     failed += not ok
 prefs = (T / "Prefs.java").read_text(encoding="utf-8")
+place = (T / "Place.java").read_text(encoding="utf-8")
 check("R-934: off until the person says yes: a silent Dhuhr stays silent on Fridays too", 'sp.getBoolean("friday_dhuhr", false)' in prefs)
-check("Friday is the city's own day", "sa.urtv.home.ZoneFix.zone(Place.get(c).tz)" in prefs[prefs.index("int playFor("):] and "java.util.Calendar.FRIDAY" in prefs)
+check("Friday is the city's own day", "fridayDhuhr() && Place.get(c).friday()" in prefs[prefs.index("int playFor("):]
+      and "getInstance(sa.urtv.home.ZoneFix.zone(tz), java.util.Locale.US).get(java.util.Calendar.DAY_OF_WEEK) == java.util.Calendar.FRIDAY" in place[place.index("boolean friday()"):])
 check("music.sh adhan friday, its status, docs/SETTINGS.md", '"sa.urtv.home.FRIDAY_DHUHR"' in (T / "MusicReceiver.java").read_text(encoding="utf-8")
       and "adhan friday on | off" in (ROOT / "optimize/music.sh").read_text(encoding="utf-8") and "| the Friday adhan (4.4) | أذان الجمعة |" in (ROOT / "docs/SETTINGS.md").read_text(encoding="utf-8"))
 check("its row in «أذان كل صلاة»", 'S.t("أذان الجمعة")' in (T / "PrayerSoundActivity.java").read_text(encoding="utf-8"))

@@ -30,7 +30,7 @@ final class UpdateNotice {
         Card(String line, long target) { this.line = line; this.target = target; }
     }
 
-    private static long code(Context c, String pkg) {   // 4.4 speed 7: asked once, not 3 times each minute and up to 6 more at each look for the card (AskOnce says when it is forgotten)
+    static long code(Context c, String pkg) {   // 4.4 speed 7: asked once, not 3 times each minute and up to 6 more at each look for the card (AskOnce says when it is forgotten)
         long k = AskOnce.PACKAGES.get(pkg, android.os.SystemClock.elapsedRealtime(), () -> PhoneUpdater.installedCode(c, pkg));
         return k < 0 ? 0 : k;
     }
@@ -42,6 +42,7 @@ final class UpdateNotice {
     private static int newest(Context c) {
         android.content.SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         int n = sp.getInt("newest_" + channel(c), 0);
+        if (n != 0 && "beta".equals(channel(c))) return UpdateRules.kept(n, sp.getInt("official_beta", 0), PhoneUpdater.betaDeclined(c));   // R-1588
         if (n != 0 || sp.contains("newest_" + channel(c))) return n;
         // R-411: 4.3 kept one read as "newest" + "channel"; after the update that read counts, on its own channel only, until 4.4's first read (up to 12 h later)
         return channel(c).equals(sp.getString("channel", "")) ? sp.getInt("newest", 0) : 0;
@@ -49,6 +50,17 @@ final class UpdateNotice {
 
     /** R-288: the last read found no add-on file in this channel's release (a 404): the add-on is then never «behind» */
     private static boolean extrasAbsent(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("extras_absent_" + channel(c), false); }
+
+    /** this notice's own small file; UpdateFinish keeps its few numbers there too */
+    static SharedPreferences kept(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
+
+    /** the newest build of the person's channel, as last read (0: not known) */
+    static int release(Context c) { return newest(c); }
+
+    /** an optional app («extras», «rescue») that this channel's release cannot bring: no file there, or on a test channel nobody has looked yet */
+    static boolean absent(Context c, String app) {
+        return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(app + "_absent_" + channel(c), !UpdateRules.BASE.equals(UpdateRules.baseFor(channel(c))));
+    }
 
     private static int behindNow(Context c) {
         return UpdateNoticeRule.behind(code(c, c.getPackageName()), code(c, SAVER), code(c, ExtrasWords.PACKAGE), newest(c), extrasAbsent(c));
@@ -62,6 +74,7 @@ final class UpdateNotice {
         if ((behind & UpdateNoticeRule.HOME) != 0) n.add(S.t("الشاشة الرئيسية"));
         if ((behind & UpdateNoticeRule.SAVER) != 0) n.add(S.t("شاشة التوقف"));
         if ((behind & UpdateNoticeRule.EXTRAS) != 0) n.add(S.t("إضافات تلفزيونك"));
+        if ((behind & UpdateNoticeRule.RESCUE) != 0) n.add(S.t("تطبيق الإنقاذ"));
         String out = n.isEmpty() ? "" : n.get(0);
         for (int i = 1; i < n.size(); i++) out = i == n.size() - 1 ? S.t("%s و%s", out, n.get(i)) : S.t("%s، %s", out, n.get(i));
         return out;
@@ -91,10 +104,10 @@ final class UpdateNotice {
         }
     }
 
-    /** 404 on the add-on's file at a release: true (absent), false (there: 200 or 206), null (no answer or anything else: what was known stays) */
-    private static Boolean extrasAbsentAt(String base) {
+    /** 404 on an optional app's file at a release: true (absent), false (there: 200 or 206), null (no answer or anything else: what was known stays) */
+    private static Boolean absentAt(String base, String file) {
         try {
-            Net.Reply r = Net.get(base + "urtv-extras.apk", java.util.Collections.singletonMap("Range", "bytes=0-0"), 10000, 12000, 1);   // the first byte only
+            Net.Reply r = Net.get(base + file, java.util.Collections.singletonMap("Range", "bytes=0-0"), 10000, 12000, 1);   // the first byte only
             if (UpdateRules.assetMissing(r.status)) return Boolean.TRUE;
             return r.status == 200 || r.status == 206 || (r.status >= 300 && r.status < 400) ? Boolean.FALSE : null;   // Net follows no redirect: a 302 to the file's host means the file is there
         } catch (java.io.IOException | RuntimeException e) {
@@ -106,8 +119,8 @@ final class UpdateNotice {
     static void checkIfDue(final Context app, final Runnable done) {
         final SharedPreferences sp = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         final String ch = channel(app);
-        if (!UpdateNoticeRule.due(sp.getLong("at_" + ch, 0), System.currentTimeMillis())) return;   // per channel: switching to the beta asks at once, not in 6 hours
-        if (sa.urtv.home.tilawah.MusicService.carryOurPlaying() || sa.urtv.home.tilawah.NowPlaying.adhanLive()) return;   // never during playback or the adhan: the next start asks
+        if (sa.urtv.home.tilawah.MusicService.carryOurPlaying() || sa.urtv.home.tilawah.NowPlaying.adhanLive()) return;   // never during playback or the adhan: the next start asks. Before readNow(), which answers yes only once (R-1588)
+        if (!UpdateNoticeRule.due(sp.getLong("at_" + ch, 0), System.currentTimeMillis()) && !UpdateFinish.readNow(app)) return;   // per channel: switching to the beta asks at once, not in 6 hours
         sp.edit().putLong("at_" + ch, System.currentTimeMillis()).apply();   // asked: the next try is in 6 hours, a failure included
         new Thread(new Runnable() {
             @Override public void run() {
@@ -115,11 +128,16 @@ final class UpdateNotice {
                     int build = newestAt(UpdateRules.baseFor(ch));
                     String base = UpdateRules.baseFor(ch);
                     // 4.3.4: on «النسخ التجريبية» the newer of apk-beta and apk-latest (a beta user is never left behind an official release)
-                    if ("beta".equals(ch)) { int latest = newestAt(UpdateRules.BASE); if (!UpdateRules.betaWins(build, latest)) { build = latest; base = UpdateRules.BASE; } }
+                    if ("beta".equals(ch)) { int latest = newestAt(UpdateRules.BASE);
+                        if (latest > 0) sp.edit().putInt("official_beta", latest).apply();
+                        if (!UpdateRules.betaOffered(build, latest, PhoneUpdater.betaDeclined(app))) { build = latest; base = UpdateRules.BASE; }
+                    }
                     if (build > 0) {
-                        Boolean absent = PhoneUpdater.installedCode(app, ExtrasWords.PACKAGE) >= 0 ? extrasAbsentAt(base) : Boolean.FALSE;   // R-288: only where the add-on is installed
+                        Boolean absent = PhoneUpdater.installedCode(app, ExtrasWords.PACKAGE) >= 0 ? absentAt(base, "urtv-extras.apk") : Boolean.FALSE;   // R-288: only where the add-on is installed
+                        Boolean noRescue = UpdateFinish.hasRescue(app) ? absentAt(base, "urtv-rescue.apk") : Boolean.FALSE;   // R-1554: the same for the rescue
                         SharedPreferences.Editor e = sp.edit().putInt("newest_" + ch, build);
                         if (absent != null) e.putBoolean("extras_absent_" + ch, absent);
+                        if (noRescue != null) e.putBoolean("rescue_absent_" + ch, noRescue);
                         e.apply();
                         AskOnce.PACKAGES.forget();
                         if (done != null) done.run();

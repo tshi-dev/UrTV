@@ -2,7 +2,7 @@
 # Read by round.sh: data, so the settings tree can change without touching the script. Tab separated; # lines are notes.
 # layout: the home layouts and the cards: key = what `saver.sh homelayout` takes. name = Arabic name. marker: a word that is on the home in that layout.
 layout	classic	كلاسيكي		
-layout	couch	كنبة		
+layout	couch	رَحب		
 layout	football	كرة القدم		
 # card: `saver.sh home-card <key>` (none = no card)
 card	none	بلا بطاقة		
@@ -21,8 +21,8 @@ section	update	حول والتحديث	--es screen update --es hubAt update	تح
 section	search	بحث في الإعدادات	--es screen search --es hubAt search	بحث في الإعدادات
 # style: the settings styles, each opened to every section above. value = the word of `--es settingsstyle` in am broadcast -n sa.urtv.screensaver/.SaverReceiver -a sa.urtv.screensaver.SET
 style	buttons	أزرار	buttons	
-style	couch	كنبة	couch	
-style	tvos	tvOS	tvos	
+style	couch	رَحب	couch	
+style	tvos	قائمة وصورة	tvos	
 # adhan: the per-prayer states set by command and read back (music.sh adhan state <prayer> <state>)
 adhan	fajr	الفجر		
 adhan	dhuhr	الظهر		

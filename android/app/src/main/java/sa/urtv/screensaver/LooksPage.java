@@ -316,7 +316,7 @@ final class LooksPage {
     }
 
     private TextView text(String s, float size, int color, Typeface face) {
-        TextView t = new TextView(a);
+        TextView t = new WordsText(a);
         t.setText(Words.of(s));
         t.setTextColor(color);
         t.setTypeface(face);

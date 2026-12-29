@@ -39,7 +39,7 @@ final class QuizTeams {
      */
     QuizTeams(int[] points, int[] asked, int before, int left, boolean[] drawn, int extras, List<QuizRoom.Q> questions, long timeMs, QuizRoom.Clock clock) {
         n = points.length; each = 0; qs = new ArrayList<>(questions); this.points = points.clone(); this.asked = asked.clone(); this.timeMs = timeMs; this.clock = clock; this.before = before;
-        if (drawn != null) { extra = extras; for (int s = 0; s < n; s++) if (drawn[s] && turn.size() < qs.size()) turn.add(s); plain = 0; }
+        if (drawn != null) { extra = extras; for (int s = 0; s < Math.min(n, drawn.length); s++) if (drawn[s] && turn.size() < qs.size()) turn.add(s); plain = 0; }
         else { int[] k = asked.clone(); while (left > 0 && turn.size() < qs.size() && (turn.size() < left || !same(k))) { int s = 0; for (int i = 1; i < n; i++) if (k[i] < k[s]) s = i; k[s]++; turn.add(s); } plain = turn.size(); }
         if (turn.isEmpty()) phase = Phase.END; else open();
     }

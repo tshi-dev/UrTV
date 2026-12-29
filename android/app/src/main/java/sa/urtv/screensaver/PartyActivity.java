@@ -19,7 +19,7 @@ import java.util.Random;
  */
 abstract class PartyActivity extends GameActivity {
     protected GameChips chips; protected GameScore score; protected String[] names = new String[0]; protected int[][] who = new int[0][]; protected int sel; protected TimeBar bar;
-    protected final Random rnd = new Random(); private long phaseAt, pausedAt;
+    protected final Random rnd = new Random(); private long phaseAt, pausedAt; private final AnswerClock answers = new AnswerClock();
 
     @Override protected GameChips lobbyChips() { return chips; }
     @Override protected String[] effects() { return new String[] {GameSounds.FLIP, GameSounds.TAP}; }
@@ -33,10 +33,12 @@ abstract class PartyActivity extends GameActivity {
     protected final String[] seconds(int[] v) { String[] s = new String[v.length]; for (int i = 0; i < s.length; i++) s[i] = v[i] == 0 ? S.t("بدون وقت") : S.t("%s ثانية", num(v[i])); return s; }
 
     /** a new screen: its time starts now */
-    protected final void mark() { phaseAt = System.currentTimeMillis(); sel = 0; }
+    protected final void mark() { phaseAt = System.currentTimeMillis(); answers.start(phaseAt); sel = 0; }
     /** how long this screen has been up; it stands still while the pause card is open */
     protected final long age() { return (pausedAt != 0 ? pausedAt : System.currentTimeMillis()) - phaseAt; }
-    @Override protected void onPauseChanged(boolean paused, long now) { if (paused) pausedAt = now; else if (pausedAt != 0) { phaseAt += now - pausedAt; pausedAt = 0; } }
+    /** how long player `p` took for what their phone sent: by the press, not by when the TV read it */
+    protected final long tookOf(int p) { return answers.elapsed(phones.room.repliedAt(p)); }
+    @Override protected void onPauseChanged(boolean paused, long now) { if (paused) answers.pause(now); else answers.resume(now); if (paused) pausedAt = now; else if (pausedAt != 0) { phaseAt += now - pausedAt; pausedAt = 0; } }
     /** the time of this screen stood still for `ms` (somebody was answering aloud) */
     protected final void stood(long ms) { phaseAt += Math.max(0, ms); }
     /** nobody waits for player `p`: their phone has left the room */

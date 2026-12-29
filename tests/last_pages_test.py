@@ -46,7 +46,7 @@ fac = text(HOME / "setup/FactoryActivity.java")
 check("R-987: the factory step has the other pages' title font, and its buttons' words stand in the middle",
       "Wide.big(box);" in fac and "t.setGravity(Gravity.CENTER);" in part(fac, "private TextView button(", "\n    }\n"))
 main, mini = text(HOME / "MainActivity.java"), text(HOME / "HomeMini.java")
-check("R-988: «الوضع البسيط» in the light: the gear stands on a light tile, on the home and in its preview", "CouchPlan.tile(couch.light(), simpleApps > 0)" in main and "CouchPlan.tile(pale, bare)" in mini)
+check("R-988: «الوضع البسيط» in the light: the gear stands on a light tile, on the home and in its preview", "CouchPlan.tile(couch.barLight(), simpleApps > 0)" in main and "boolean barLight() {" in text(HOME / "CouchHome.java") and "CouchPlan.tile(pale, bare)" in mini)
 head = part(main, "private void footballHeader() {", "\n    }\n")
 check("R-989: «صورة فقط» has no greeting: the big glass clock with «التحية والطقس» off; the plain clock keeps its short one",
       '!lastCfg.greetingOn && "glass".equals(lastCfg.homeClock)' in head and "if (alone) greeting.setVisibility(View.GONE);" in head)

@@ -45,7 +45,7 @@ check("R-1052: the two games where rows take turns still do (sides, questions), 
 hidden = {f.name: re.search(r"phoneHidden\(\) \{ return new String\[\] \{([^}]*)\}", f.read_text(encoding="utf-8")) for f in APP.glob("*Activity.java")}
 check("R-1052: every row the phones decide has words: how many (the shared ones), who plays, the computer players and the time (their own)",
       'protected String phoneWhy(String key) { return S.t("على عدد الجوالات"); }' in base and all("phoneWhy(" in src(n) for n, m in hidden.items() if m and re.search('"(who|bots|time)"', m.group(1))), {n: m.group(1) for n, m in hidden.items() if m})
-check("R-1052: the names' button gives its place to who writes the names then", 'S.t("كل واحد يكتب اسمه في جواله")' in setup and "at(480, 122, 790, 846)" in setup)
+check("R-1052: the names' button gives its place to who writes the names then", 'S.t("كل واحد يكتب اسمه في جواله")' in setup and "atEdge(t, 480, 122, 790, 846)" in setup)
 
 # ---- R-1053: the numbers
 check("R-1053: «العدد» has only the numbers of this way of playing (two to four teams), and the letters' size does not change with them",

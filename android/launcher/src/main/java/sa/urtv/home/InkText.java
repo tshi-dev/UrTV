@@ -16,7 +16,7 @@ import java.util.WeakHashMap;
  * R-1186: one letter (or a short number) alone in a box stands by its INK in the middle, its dots too, both ways: not by the font's line box, which puts ع ح م low and ط high.
  * The screensaver app has the same (its own InkText: the two apps share no source, tests/letters_test.py holds the measuring to the same words).
  */
-public final class InkText extends TextView {
+public final class InkText extends WordsText {
     public InkText(Context c) { super(c); }
     @Override protected void onDraw(Canvas c) { if (alone(getText())) sign(c, this); else super.onDraw(c); }
 

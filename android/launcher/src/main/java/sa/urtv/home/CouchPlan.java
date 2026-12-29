@@ -212,13 +212,27 @@ final class CouchPlan {
     static final int WORDS_TOP = 54, WORDS_END = 98;
     static int[][] words(boolean rtl) { return words(rtl, 0); }
     static int[][] words(boolean rtl, int aside) { return new int[][] {{660 + aside, 1260 + aside}, rtl ? new int[] {1220, 1920 - SIDE} : new int[] {SIDE, 700}}; }
+    /**
+     * R-1561, the clock in its letters' own shape (RoomPlan.natural): the digit ٨ (or 8) as high as this, half the width of all of them, and its top there (the highest and the lowest of all the
+     * signs are then the picture's 184 and 440); with a scenery under it as much higher as it takes, never into the words
+     */
+    static final int NATURAL = 242, NATURAL_HALF = 440, NATURAL_TOP = 192, NATURAL_TOP_MIN = 158, FOOT_AIR = 10;
+    /** {@code scenery}: the highest point of what is cut out in front of the tall digits (CouchDepth), 1080 when there is none */
+    static int naturalTop(int scenery) { return Math.max(NATURAL_TOP_MIN, Math.min(NATURAL_TOP, scenery - FOOT_AIR - NATURAL)); }
+    /** where the words are: with that clock all of them in the middle over it; {left, right} each, {top, end} last */
+    static int[][] words(boolean rtl, int aside, boolean natural) {
+        int[][] was = words(rtl, aside);
+        return natural ? new int[][] {{580 + aside, 1340 + aside}, {54, 142}} : new int[][] {was[0], was[1], {WORDS_TOP, WORDS_END}};
+    }
 
     /** the least contrast the words have over the photo ({@code px}, w x h, the whole screen) under a top shade of {@code top}: white ones, or dark ones; one pixel in twenty may be worse */
-    static float reads(int[] px, int w, int h, int tint, boolean rtl, boolean dark, float top) { return reads(px, w, h, tint, rtl, dark, top, 0); }
-    static float reads(int[] px, int w, int h, int tint, boolean rtl, boolean dark, float top, int aside) {
+    static float reads(int[] px, int w, int h, int tint, boolean rtl, boolean dark, float top) { return reads(px, w, h, tint, rtl, dark, top, 0, false); }
+    static float reads(int[] px, int w, int h, int tint, boolean rtl, boolean dark, float top, int aside, boolean natural) {
         float least = 21f, ink = dark ? lum(INK) : 1f;
-        for (int[] box : words(rtl, aside)) {
-            int x0 = box[0] * w / 1920, x1 = Math.max(x0 + 1, box[1] * w / 1920), y0 = WORDS_TOP * h / 1080, y1 = Math.max(y0 + 1, (WORDS_END * h + 1079) / 1080), n = 0;
+        int[][] at = words(rtl, aside, natural);
+        for (int b = 0; b < at.length - 1; b++) {
+            int[] box = at[b], down = at[at.length - 1];
+            int x0 = box[0] * w / 1920, x1 = Math.max(x0 + 1, box[1] * w / 1920), y0 = down[0] * h / 1080, y1 = Math.max(y0 + 1, (down[1] * h + 1079) / 1080), n = 0;
             float[] l = new float[(x1 - x0) * (y1 - y0)];
             for (int y = y0; y < y1; y++) {
                 float a = top * Math.max(0f, 1f - (y + 0.5f) / h / SHADE_AT[1]);
@@ -236,14 +250,14 @@ final class CouchPlan {
     private static int mix(int under, int over, float a) { return Math.round((under & 255) * (1 - a) + (over & 255) * a); }
 
     /** the ink of the words at the top and how strong the shade behind them is, for this photo: {1 dark or 0 white, the shade's strength at the very top} */
-    static float[] top(int[] px, int w, int h, int tint, boolean rtl) { return top(px, w, h, tint, rtl, true, 1f, 0); }
+    static float[] top(int[] px, int w, int h, int tint, boolean rtl) { return top(px, w, h, tint, rtl, true, 1f, 0, false); }
 
     /** {@code dark}: dark words may be taken; over a sky that is made darker for the digits (sky()) they are white like the digits */
-    private static float[] top(int[] px, int w, int h, int tint, boolean rtl, boolean dark, float ask, int aside) {
-        if (px == null || px.length < w * h || reads(px, w, h, tint, rtl, false, SHADE_TOP, aside) >= CONTRAST_WHITE * ask) return new float[] {0, SHADE_TOP};   // as the approved pictures
-        if (dark && reads(px, w, h, tint, rtl, true, 0f, aside) >= CONTRAST) return new float[] {1, 0f};   // a pale sky: dark words on the sky itself
+    private static float[] top(int[] px, int w, int h, int tint, boolean rtl, boolean dark, float ask, int aside, boolean natural) {
+        if (px == null || px.length < w * h || reads(px, w, h, tint, rtl, false, SHADE_TOP, aside, natural) >= CONTRAST_WHITE * ask) return new float[] {0, SHADE_TOP};   // as the approved pictures
+        if (dark && reads(px, w, h, tint, rtl, true, 0f, aside, natural) >= CONTRAST) return new float[] {1, 0f};   // a pale sky: dark words on the sky itself
         float a = SHADE_TOP;
-        while (a < 0.95f && reads(px, w, h, tint, rtl, false, a, aside) < CONTRAST_WHITE * ask) a += 0.03f;   // half sky, half rock: white, on as much more shade as it takes
+        while (a < 0.95f && reads(px, w, h, tint, rtl, false, a, aside, natural) < CONTRAST_WHITE * ask) a += 0.03f;   // half sky, half rock: white, on as much more shade as it takes
         return new float[] {0, Math.min(0.95f, a)};
     }
 
@@ -295,12 +309,14 @@ final class CouchPlan {
      * The least contrast any part of any digit has: the clock's whole width is looked at (every minute is somewhere in it), a small piece
      * (PART_W x PART_H) at a time. {@code glass}: the blurred copy the digits are filled with; {@code shade}: the top shade's strength, which lies over both.
      */
-    static float digitsRead(int[] px, int[] glass, int w, int h, int tint, int top, boolean pale, float lift, float shade) { return digitsRead(px, glass, w, h, tint, top, pale, lift, shade, false, 0); }
-    static float digitsRead(int[] px, int[] glass, int w, int h, int tint, int top, boolean pale, float lift, float shade, boolean night, int aside) {
-        int x0 = (580 + aside) * w / 1920, x1 = (1340 + aside) * w / 1920, y0 = top * h / 1080, y1 = Math.min(h, (top + DIGIT) * h / 1080), cols = x1 - x0, rows = y1 - y0;
+    static float digitsRead(int[] px, int[] glass, int w, int h, int tint, int top, boolean pale, float lift, float shade) { return digitsRead(px, glass, w, h, tint, top, pale, lift, shade, false, 0, false); }
+    static float digitsRead(int[] px, int[] glass, int w, int h, int tint, int top, boolean pale, float lift, float shade, boolean night, int aside) { return digitsRead(px, glass, w, h, tint, top, pale, lift, shade, night, aside, false); }
+    static float digitsRead(int[] px, int[] glass, int w, int h, int tint, int top, boolean pale, float lift, float shade, boolean night, int aside, boolean natural) {
+        int half = natural ? NATURAL_HALF : 380, high = natural ? NATURAL : DIGIT;
+        int x0 = (960 - half + aside) * w / 1920, x1 = (960 + half + aside) * w / 1920, y0 = top * h / 1080, y1 = Math.min(h, (top + high) * h / 1080), cols = x1 - x0, rows = y1 - y0;
         float[] ink = new float[cols * rows], sky = new float[cols * rows];
         for (int y = 0; y < rows; y++) {
-            float at = (y + y0 + 0.5f) * 1080 / h, u = Math.max(0f, Math.min(1f, (at - top) / DIGIT)), dim = dimAt(at, lift), s = shade * Math.max(0f, 1f - at / 1080 / SHADE_AT[1]);
+            float at = (y + y0 + 0.5f) * 1080 / h, u = Math.max(0f, Math.min(1f, (at - top) / high)), dim = dimAt(at, lift), s = shade * Math.max(0f, 1f - at / 1080 / SHADE_AT[1]);
             for (int x = 0; x < cols; x++) {
                 int i = (y + y0) * w + x + x0, back = over(over(px[i], tint, dim), pale ? 0xFFFFFF : tint, (pale ? 0.16f : shadow(lift)) * SHADOW_EDGE);
                 ink[y * cols + x] = lum(over(night ? NightPics.INK : digit(glass[i], u, pale, lift), tint, s));
@@ -318,13 +334,14 @@ final class CouchPlan {
     }
 
     /** a scene's three numbers at the top, for this photo: {how much the digits need (lift), the words' ink, the shade behind them} (top()) */
-    static float[] sky(int[] px, int[] glass, int w, int h, int tint, int digitsTop, boolean pale, boolean rtl) { return sky(px, glass, w, h, tint, digitsTop, pale, rtl, false, 0); }
+    static float[] sky(int[] px, int[] glass, int w, int h, int tint, int digitsTop, boolean pale, boolean rtl) { return sky(px, glass, w, h, tint, digitsTop, pale, rtl, false, 0, false); }
     /** {@code night}: 4.4 «صور ليلية», the digits and the words in the soft warm white, never dark */
-    static float[] sky(int[] px, int[] glass, int w, int h, int tint, int digitsTop, boolean pale, boolean rtl, boolean night, int aside) {
+    static float[] sky(int[] px, int[] glass, int w, int h, int tint, int digitsTop, boolean pale, boolean rtl, boolean night, int aside) { return sky(px, glass, w, h, tint, digitsTop, pale, rtl, night, aside, false); }
+    static float[] sky(int[] px, int[] glass, int w, int h, int tint, int digitsTop, boolean pale, boolean rtl, boolean night, int aside, boolean natural) {
         for (int step = 0; ; step++) {
             float lift = step / 20f;
-            float[] t = top(dimmed(px, w, h, tint, lift), w, h, tint, rtl, lift <= 0f && !night, night ? NIGHT_ASK : 1f, aside);
-            if (pale || step == 20 || glass == null || digitsRead(px, glass, w, h, tint, digitsTop, false, lift, t[1], night, aside) >= DIGITS_ASK) return new float[] {lift, t[0], t[1]};
+            float[] t = top(dimmed(px, w, h, tint, lift), w, h, tint, rtl, lift <= 0f && !night, night ? NIGHT_ASK : 1f, aside, natural);
+            if (pale || step == 20 || glass == null || digitsRead(px, glass, w, h, tint, digitsTop, false, lift, t[1], night, aside, natural) >= DIGITS_ASK) return new float[] {lift, t[0], t[1]};
         }
     }
 
@@ -343,6 +360,19 @@ final class CouchPlan {
     /** the space the open row of buttons keeps over the digits, and how far up it moves for it: {@code foot} the row's lowest line, {@code top} the digits' own, {@code beside} how much of the width they share (px of 1080) */
     static final int ROW_AIR = 12;
     static float rowLift(float foot, float top, float beside) { return beside <= 0 ? 0f : Math.max(0f, foot + ROW_AIR - top) * Math.min(1f, beside / 60f); }
+
+    /**
+     * R-1515: where the row stands and how large it is drawn, {size, top}: {@code strip} the foot of the adhan's strip over the top edge (0: none), {@code top} the digits' own, {@code beside}
+     * how much of the width the row shares with them. With no strip as rowLift says; with it the row never reaches into it: it stands between the strip and the digits, smaller when it must.
+     */
+    static final int ROW_MIN = 48;
+    static float[] row(float size, float up, float strip, float top, float beside) {
+        if (strip <= 0) return new float[] {size, up - rowLift(up + size, top, beside)};
+        float rest = Math.max(up, strip + 2);
+        if (beside <= 0) return new float[] {size, rest};
+        float room = top - strip, tight = Math.max(ROW_MIN, Math.min(size, room - 8)), u = Math.min(1f, beside / 60f);
+        return new float[] {size + (tight - size) * u, rest + (Math.min(rest, strip + (room - tight) / 2) - rest) * u};
+    }
 
     // ---- more cards than places (the page's couchPlaces and couchRow are the same two lines; tests/couch_plan_test.py compares them)
 

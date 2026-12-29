@@ -9,16 +9,16 @@ import java.util.List;
  * in it (tests/card_fit_test.py runs it).
  *
  * 22 December 2026 (docs/design/LAYOUT.md §10): «كنبة» takes every card. Its row draws each one in one low form (a label, a strong line, two short
- * lines beside it; src/template.html couchForm), so nothing is cut there and nothing is swapped. «tvOS» (§11) too: one card at a time, large (heroForm).
+ * lines beside it; src/template.html couchForm), so nothing is cut there and nothing is swapped.
  */
 final class CardFit {
     private CardFit() { }
 
     // ---- 4.4 beta 2 (the owner approved docs/mockups/full-look, §٧): one table, every card with every look and every background
 
-    /** the looks a card is decided for: the home's layouts, and «tvOS» (one card at a time, large, on the photo) */
-    static final String[] LOOKS = {"classic", "football", "couch", "tvos"};
-    static final String[] LOOK_NAMES = {"تلفزيونك", "كرة القدم", "كنبة", "tvOS"};
+    /** the looks a card is decided for: the home's layouts */
+    static final String[] LOOKS = {"classic", "football", "couch"};
+    static final String[] LOOK_NAMES = {"تلفزيونك", "كرة القدم", OneLook.NAME};
     /** the home's backgrounds (Prefs.HOME_BGS) */
     static final String[] BGS = {"photos", "scenes"};
     /** a decision: "" fits as it is; WIDE fits two cards wide; ROW4 fits drawn as a row of four; PICKS fits by picking only cards that fit; NO does not */
@@ -30,41 +30,41 @@ final class CardFit {
 
     /**
      * The table: each card (Prefs.PANELS' keys, «none» aside), then one decision per look × background, in LOOKS × BGS order
-     * (classic/photos, classic/scenes, football/photos, football/scenes, couch/photos, couch/scenes, tvos/photos, tvos/scenes).
+     * (classic/photos, classic/scenes, football/photos, football/scenes, couch/photos, couch/scenes).
      * The background decides nothing today (each card sits on its own glass, a flat fill on a weak TV, readable on both), but it is a column of
      * its own so a future background that cannot host a card says so here. tests/card_fit_test.py: every pair decided, and every card of PANELS in it.
      */
     static final String[][] TABLE = {
-        {"nextprayer", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
-        {"prayerrow", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
-        {"prayers", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
-        {"hourly", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
-        {"forecast", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
-        {"nextmatch", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
-        {"matchday", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
-        {"livenow", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
-        {"matches", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
-        {"nextmatches", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
-        {"minitable", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
-        {"yesterday", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
-        {"weekend", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
-        {"cuppath", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
-        {"formula", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
-        {"national", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
-        {"verse", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
-        {"hadith", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
-        {"wisdom", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
-        {"adhkar", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
-        {"shows", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
-        {"stocks", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
-        {"tasks", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
-        {"year", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
-        {"smart", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
-        {"countdown", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
-        {"khatma", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
-        {"fasting", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
-        {"today", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
-        {"album", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
+        {"nextprayer", FITS, FITS, FITS, FITS, FITS, FITS},
+        {"prayerrow", FITS, FITS, FITS, FITS, FITS, FITS},
+        {"prayers", FITS, FITS, FITS, FITS, FITS, FITS},
+        {"hourly", FITS, FITS, FITS, FITS, FITS, FITS},
+        {"forecast", FITS, FITS, FITS, FITS, FITS, FITS},
+        {"nextmatch", FITS, FITS, FITS, FITS, FITS, FITS},
+        {"matchday", FITS, FITS, FITS, FITS, FITS, FITS},
+        {"livenow", FITS, FITS, FITS, FITS, FITS, FITS},
+        {"matches", FITS, FITS, FITS, FITS, FITS, FITS},
+        {"nextmatches", FITS, FITS, FITS, FITS, FITS, FITS},
+        {"minitable", FITS, FITS, FITS, FITS, FITS, FITS},
+        {"yesterday", FITS, FITS, FITS, FITS, FITS, FITS},
+        {"weekend", FITS, FITS, FITS, FITS, FITS, FITS},
+        {"cuppath", FITS, FITS, FITS, FITS, FITS, FITS},
+        {"formula", FITS, FITS, FITS, FITS, FITS, FITS},
+        {"national", FITS, FITS, FITS, FITS, FITS, FITS},
+        {"verse", FITS, FITS, FITS, FITS, FITS, FITS},
+        {"hadith", FITS, FITS, FITS, FITS, FITS, FITS},
+        {"wisdom", FITS, FITS, FITS, FITS, FITS, FITS},
+        {"adhkar", FITS, FITS, FITS, FITS, FITS, FITS},
+        {"shows", FITS, FITS, FITS, FITS, FITS, FITS},
+        {"stocks", FITS, FITS, FITS, FITS, FITS, FITS},
+        {"tasks", FITS, FITS, FITS, FITS, FITS, FITS},
+        {"year", FITS, FITS, FITS, FITS, FITS, FITS},
+        {"smart", FITS, FITS, FITS, FITS, FITS, FITS},
+        {"countdown", FITS, FITS, FITS, FITS, FITS, FITS},
+        {"khatma", FITS, FITS, FITS, FITS, FITS, FITS},
+        {"fasting", FITS, FITS, FITS, FITS, FITS, FITS},
+        {"today", FITS, FITS, FITS, FITS, FITS, FITS},
+        {"album", FITS, FITS, FITS, FITS, FITS, FITS},
     };
 
     /** the decision for a card on a look and a background; a card, look or background not in the table: FITS (as before 4.4 beta 2), «none» fits */

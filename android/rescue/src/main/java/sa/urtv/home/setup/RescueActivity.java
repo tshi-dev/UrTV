@@ -150,9 +150,9 @@ public class RescueActivity extends Activity {
     }
 
     /** nobody presses anything, and it runs in another process again and again */
-    private static boolean ends(AdbClient adb, String pkg) throws IOException {
-        java.util.List<String> pids = new java.util.ArrayList<>();
-        for (int i = 0; i < RescueHome.LOOKS && !RescueHome.ends(pids); i++) { android.os.SystemClock.sleep(RescueHome.LOOK_MS); pids.add(adb.run(RescueHome.pid(pkg)).output); }
+    private static boolean ends(AdbClient adb, String pkg, String... seen) throws IOException {
+        java.util.List<String> pids = new java.util.ArrayList<>(java.util.Arrays.asList(seen));
+        while (RescueHome.more(pids)) { android.os.SystemClock.sleep(RescueHome.LOOK_MS); pids.add(adb.run(RescueHome.pid(pkg)).output); }
         return RescueHome.ends(pids);
     }
 
@@ -164,7 +164,8 @@ public class RescueActivity extends Activity {
             Set<String> installed = RescuePlan.packages(adb.run("pm list packages; echo END_OF_LIST").output);
             Set<String> off = RescuePlan.packages(adb.run("pm list packages -d; echo END_OF_LIST").output);
             // R-1444: the TV's own home was removed with a computer: Android puts it back out of its system image, before anything else
-            String gone = RescuePlan.missing(installed, RescuePlan.packages(adb.run("pm list packages -s -u; echo END_OF_LIST").output), adb.run(RescueHome.HOMES).output);
+            Set<String> image = RescuePlan.packages(adb.run("pm list packages -s -u; echo END_OF_LIST").output);
+            String gone = RescuePlan.missing(installed, image, adb.run(RescueHome.HOMES).output);
             if (gone != null) {
                 adb.run(RescuePlan.BACK + gone);
                 installed = RescuePlan.packages(adb.run("pm list packages; echo END_OF_LIST").output);
@@ -175,7 +176,10 @@ public class RescueActivity extends Activity {
             boolean fromCopy = LedgerKeep.useCopy(fromHome, LedgerReceiver.read(this));   // the home is gone, did not answer, or answered an empty ledger (a reinstall wiped its data): the copy it sent earlier
             List<String> ledger = RescuePlan.ledger(fromCopy ? LedgerReceiver.read(this) : fromHome);
             String a11y = lastLine(adb.run("settings get secure enabled_accessibility_services").output);
-            RescuePlan.Plan p = RescuePlan.plan(installed, off, ledger, a11y);
+            // R-1526, R-1527: Home goes to the home that was the TV's own and answers; what our setup turned off comes back first, for it may be that one
+            for (String c : RescuePlan.first(off, ledger)) adb.run(c);
+            String homes = RescuePlan.own(adb.run(RescueHome.HOMES).output, image);
+            RescuePlan.Plan p = RescuePlan.plan(installed, off, ledger, a11y, homes);
             for (String c : p.commands) adb.run(c);
             Set<String> after = RescuePlan.packages(adb.run("pm list packages -d; echo END_OF_LIST").output);
             // R-1384: seen on the screen, or nothing that keeps this TV safe is put away
@@ -187,9 +191,10 @@ public class RescueActivity extends Activity {
                 String pid = adb.run(RescueHome.pid(p.home)).output.trim();
                 android.os.SystemClock.sleep(4000);   // R-1461: a home that crashes shows itself for a moment: seen again, or it does not count
                 opened = RescuePlan.opened(p.home, after, adb.run(RescuePlan.LOOK).output);
-                loops = opened && !pid.equals(adb.run(RescueHome.pid(p.home)).output.trim());   // R-1495: in front at both looks, and it ended in between
-                if (opened && pid.isEmpty()) loops |= ends(adb, p.home);
+                String then = adb.run(RescueHome.pid(p.home)).output.trim();   // R-1495: in front at both looks, and it ended in between
+                loops = opened && (pid.isEmpty() || !pid.equals(then)) && ends(adb, p.home, pid, then);
                 if (loops) opened = false;
+                if (!pid.equals(then)) opened = false;   // R-1578: once is no loop, and no proof either: the next round looks twice again
             }
             if (!opened && !p.home.isEmpty()) loops |= ends(adb, p.home);   // R-1499: it may be missed on the screen each time
             if (loops) {   // Android starts it again without end, and no other screen comes up: Home goes to this app's own screen, and that home is ended
@@ -199,11 +204,12 @@ public class RescueActivity extends Activity {
                     loops = ends(adb, p.home);
                 }
             }
-            StringBuilder said = new StringBuilder(p.home.isEmpty() || opened ? "تم.\n" : "");
+            boolean net = opened || p.home.isEmpty() || net(adb, image);
+            StringBuilder said = new StringBuilder(opened ? "تم.\n" : "");
             int back = 0;
             for (String e : p.enabled) if (after == null || !after.contains(e)) back++;
             said.append(p.enabled.isEmpty() ? "ما كان شيء من تطبيقات التلفزيون موقوفاً.\n" : "شغّلنا " + back + " من " + p.enabled.size() + " تطبيقاً كان موقوفاً.\n");
-            said.append(p.home.isEmpty() ? "ما عرفنا الشاشة الأصلية: اختر الشاشة الرئيسية من إعدادات التلفزيون ← التطبيقات.\n" : opened ? "زر الرئيسية يفتح الشاشة الأصلية الآن.\n" : RescuePlan.NOT_SEEN + "\n");
+            said.append(p.home.isEmpty() ? "ما عرفنا الشاشة الأصلية: اختر الشاشة الرئيسية من إعدادات التلفزيون ← التطبيقات.\n" : opened ? "زر الرئيسية يفتح الشاشة الأصلية الآن.\n" : RescuePlan.notSeen(net) + "\n");
             if (p.a11yChanged) said.append("أطفأنا إضافات تلفزيونك.\n");
             if (RescuePlan.keepsOurSaver(lastLine(adb.run("settings get secure screensaver_components").output))) said.append(RescuePlan.SAVER_KEPT).append('\n');   // 4.4 (R-471): kept, said
             if (opened) {   // 4.4 (R7): the stock home has Home again, and was seen on the screen: the fallback home steps aside (two homes would ask the person which one)
@@ -225,6 +231,15 @@ public class RescueActivity extends Activity {
             if (adb != null) adb.close();
             working = false;
         }
+    }
+
+    /** R-1582: this app's own screen answers Home; it is turned on here where nothing of the TV's own does, and read back */
+    private boolean net(AdbClient adb, Set<String> image) throws IOException {
+        String homes = adb.run(RescueHome.HOMES).output;
+        if (RescueHome.armed(homes)) return true;
+        if (RescueHome.stockHomeOn(RescueHome.packages(RescuePlan.own(homes, image)))) return false;
+        RescueHomeReceiver.set(this, android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED);
+        return RescueHome.armed(adb.run(RescueHome.HOMES).output);
     }
 
     /** what our setup turned off, asked of the home (our key only); null when the home is gone or did not answer */

@@ -110,7 +110,7 @@ final class TakbeerCard {
     }
 
     private TextView text(String s, float size, Typeface face, int color) {
-        TextView t = new TextView(c);
+        TextView t = new WordsText(c);
         t.setText(s);
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(size) * Math.max(1f, Math.min(1.3f, c.getResources().getConfiguration().fontScale)));
         t.setTextColor(color);

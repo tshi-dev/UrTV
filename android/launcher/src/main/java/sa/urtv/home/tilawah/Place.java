@@ -73,6 +73,17 @@ final class Place {
         return f == null ? null : new Place(f.lat, f.lng, f.tz, f.adj, f.pm, f.hanafi, false);
     }
 
+    /** for what a screen draws and for a press on it: the place of the last good read, and nobody is asked (Fresh asks on a thread, and the screen is made again when it moved) */
+    static Place seen(Context c) {
+        Place p = kept(c);
+        return p == null ? bundled(c) : p;
+    }
+
+    /** it is Friday there now */
+    boolean friday() {
+        return java.util.Calendar.getInstance(sa.urtv.home.ZoneFix.zone(tz), java.util.Locale.US).get(java.util.Calendar.DAY_OF_WEEK) == java.util.Calendar.FRIDAY;
+    }
+
     private static Place bundled(Context c) {
         return new Place(number(c.getString(R.string.latitude), 24.6877),
                 number(c.getString(R.string.longitude), 46.7219),

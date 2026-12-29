@@ -157,7 +157,7 @@ public class QuizGamesActivity extends Activity {
     }
 
     private TextView text(String s, float size, int color, boolean bold) {
-        TextView v = new TextView(this);
+        TextView v = new WordsText(this);
         v.setText(s); v.setTextColor(color); v.setTextSize(TypedValue.COMPLEX_UNIT_PX, size * scale); v.setTypeface(bold ? display : medium);
         v.setIncludeFontPadding(false); v.setTextDirection(Dir.text()); v.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         return v;

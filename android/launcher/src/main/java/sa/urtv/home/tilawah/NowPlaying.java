@@ -19,8 +19,15 @@ public final class NowPlaying {
         public final String title, sub, hint;
         /** who recites it («ماهر المعيقلي»), or «بث مباشر» for a station: the screensaver's card says it after the title */
         public final String who;
+        /** what failed, or that it loads; "" with neither. And the minutes of the sleep timer («نوم ٢٣ د»), "" with none */
+        public final String note, timer;
 
-        State(boolean show, boolean playing, boolean radio, String title, String sub, String hint, String who) {
+        /** the home card's one line: the note for as long as there is one, else the title */
+        public String line() { return NowPlayingText.line(title, note); }
+
+        State(boolean show, boolean playing, boolean radio, String title, String sub, String hint, String who, String note, String timer) {
+            this.note = note;
+            this.timer = timer;
             this.show = show;
             this.playing = playing;
             this.radio = radio;
@@ -85,20 +92,21 @@ public final class NowPlaying {
     public static State read(Context c) {
         int source = MusicService.currentSource();
         boolean radio = source == Prefs.SOURCE_RADIO;
-        if (source != Prefs.SOURCE_SURAH && !radio) return new State(false, false, false, "", "", "", "");
+        if (source != Prefs.SOURCE_SURAH && !radio) return new State(false, false, false, "", "", "", "", "", "");
         Catalog cat = Catalog.get(c);
         int reciter = MusicService.reciterIndex(), station = MusicService.currentStation();
         String stationName = station >= 0 && station < cat.stations.size() ? cat.stations.get(station).name : "";
         String reciterName = reciter >= 0 && reciter < cat.reciters.size() ? cat.reciters.get(reciter).name : "";
         String own = MusicService.ownTitle(c);   // a recording of the person's own: its name, and nobody else's beside it
-        if (!radio && !own.isEmpty()) return new State(true, MusicService.isPlaying(), false, own, ownLine(), MusicService.isPlaying() ? NowPlayingText.hint(false) : NowPlayingText.hintPaused(), "");
         long until = MusicService.sleepAt();
         int minutes = until > 0 ? (int) Math.max(1, (until - System.currentTimeMillis() + 59_999) / 60_000) : 0;
+        String note = NowPlayingText.note(MusicService.currentError(), MusicService.isBuffering()), timer = NowPlayingText.timer(minutes);
+        if (!radio && !own.isEmpty()) return new State(true, MusicService.isPlaying(), false, own, NowPlayingText.sub(false, ownLine(), minutes, note), MusicService.isPlaying() ? NowPlayingText.hint(false) : NowPlayingText.hintPaused(), "", note, timer);
         return new State(true, MusicService.isPlaying(), radio,
                 NowPlayingText.title(radio, cat.surahName(MusicService.currentSurah()), stationName),
-                NowPlayingText.sub(radio, reciterName, minutes, NowPlayingText.note(MusicService.currentError(), MusicService.isBuffering())),
+                NowPlayingText.sub(radio, reciterName, minutes, note),
                 MusicService.isPlaying() || MusicService.isBuffering() ? NowPlayingText.hint(radio) : NowPlayingText.hintPaused(),   // 4.4 beta 4: paused, Back closes it
-                NowPlayingText.who(radio, reciterName));
+                NowPlayingText.who(radio, reciterName), note, timer);
     }
 
     /** the prayers neither shown nor heard on this TV, as PrayerScreen's mask */

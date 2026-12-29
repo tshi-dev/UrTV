@@ -29,6 +29,7 @@ public class FallbackHomeActivity extends Activity {
 
     private LinearLayout col;
     private boolean withUrtv, shut;   // shut: the TV's own home is on and did not open
+    private boolean pressed;          // Home was pressed: it came to this screen, which was there already (R-1529)
     private StepAside aside;
 
     private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
@@ -99,11 +100,17 @@ public class FallbackHomeActivity extends Activity {
         page.focusFirst(first);
     }
 
+    @Override protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        pressed = i != null && i.hasCategory(Intent.CATEGORY_HOME);
+    }
+
     @Override protected void onResume() {
         super.onResume();
         if (withUrtv != (ours() != null)) { recreate(); return; }   // UrTV was removed, or came back, while this page stayed: other words
         // a stock home answers Home again (turned on by hand, or by «رجّع واجهة المصنع»): it is what the person gets, and this screen stays behind it (R-1470)
-        StepAside.Do what = aside.front(stock() != null, now());
+        StepAside.Do what = aside.front(stock() != null, now(), pressed);
+        pressed = false;
         keep();
         if (what == StepAside.Do.OPEN && openStock(false)) return;
         if (shut != aside.shut(stock() != null)) recreate();   // other words

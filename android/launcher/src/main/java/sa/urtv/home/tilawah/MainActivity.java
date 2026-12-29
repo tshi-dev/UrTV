@@ -76,6 +76,7 @@ public class MainActivity extends Activity {
         Ui.text((TextView) findViewById(R.id.hint), "Thmanyah-Regular.otf", 14, R.color.dim);
 
         list = findViewById(R.id.list);
+        Ui.fade(list);
         adapter = new RowsAdapter();
         list.setAdapter(adapter);
         list.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
@@ -236,6 +237,7 @@ public class MainActivity extends Activity {
         if (target >= adapter.getCount()) target = 0;
         focusList(target);
         front = true;
+        Fresh.look(this, () -> { adapter.rebuild(); if (list.hasFocus()) focusList(list.getSelectedItemPosition()); });
         if (ad != null) list.post(adReady);   // after the list has the focus
     }
     private boolean front;
@@ -625,7 +627,7 @@ public class MainActivity extends Activity {
                     String mine = AudioStore.nameOf(MainActivity.this, Integer.parseInt(prefs.reciter().substring(4)));
                     if (!mine.isEmpty()) rows.add(new Row(false, KIND_RESUME, getString(R.string.continue_listening), mine, -1));
                 }
-                rows.add(new Row(false, KIND_LATER, sa.urtv.home.S.t("لوقت لاحق"), LaterActivity.summary(prefs), -1));
+                if (!sa.urtv.home.GuestsNow.closes(MainActivity.this, LaterActivity.class)) rows.add(new Row(false, KIND_LATER, sa.urtv.home.S.t("لوقت لاحق"), LaterActivity.summary(prefs), -1));
                 reciterOffset = rows.size();
                 reciterItems = ReciterOrder.order(reciterIds(), new java.util.HashSet<>(ReciterOrder.parse(prefs.reciterFavs())));
                 for (ReciterOrder.Item it : reciterItems) {
@@ -655,8 +657,9 @@ public class MainActivity extends Activity {
             } else {
                 // the adhan section: the switch first (the settings' «الأذان» button lands on it: OK, OK turns it on), then today's times
                 // with the next one marked, then the muezzin and the rest
-                PrayerTimes times = PrayerTimes.today(MainActivity.this);
-                PrayerTimes.Next next = PrayerTimes.next(MainActivity.this);
+                Place place = Place.seen(MainActivity.this);   // R-1625: known already, one place for the whole page; Fresh asks the screensaver on a thread
+                PrayerTimes times = PrayerTimes.today(MainActivity.this, place);
+                PrayerTimes.Next next = PrayerTimes.next(MainActivity.this, place);
                 // the audit («ما تخلي شيء مكرر»): the switch says on or off; the time left is said once, on the next prayer's own row below it
                 String toggle = prefs.adhanOn() ? getString(R.string.adhan_on) : getString(R.string.adhan_off);
                 rows.add(new Row(false, KIND_ADHAN_TOGGLE, getString(R.string.adhan_auto), toggle, -1));
@@ -680,8 +683,8 @@ public class MainActivity extends Activity {
                 // 4.4 «أذان كل صلاة»: which prayers are heard, and with what
                 rows.add(new Row(false, KIND_PRAYER_SOUND, sa.urtv.home.S.t("الأذان لكل صلاة"), PrayerSoundActivity.summary(prefs), -1));
                 // 4.4: the person's own sound files (USB or the phone), and from them «أذاني الخاص» and the Fajr one
-                rows.add(new Row(false, KIND_AUDIO, sa.urtv.home.S.t("صوتياتي وأذاني الخاص"), sa.urtv.home.S.t("من فلاشة USB أو من الجوال"), -1));
-                rows.add(new Row(false, KIND_PHONE, sa.urtv.home.S.t("الجوال والأذان"), sa.urtv.home.S.t("ترسل أذان وتضبط الأوقات من جوالك"), -1));
+                if (!sa.urtv.home.GuestsNow.closes(MainActivity.this, AudioActivity.class)) rows.add(new Row(false, KIND_AUDIO, sa.urtv.home.S.t("صوتياتي وأذاني الخاص"), sa.urtv.home.S.t("من فلاشة USB أو من الجوال"), -1));
+                if (!sa.urtv.home.GuestsNow.closes(MainActivity.this, AdhanPhoneActivity.class)) rows.add(new Row(false, KIND_PHONE, sa.urtv.home.S.t("الجوال والأذان"), sa.urtv.home.S.t("ترسل أذان وتضبط الأوقات من جوالك"), -1));
                 rows.add(Row.header(sa.urtv.home.S.t("حول الأذان")));
                 // 4.4 «الأدعية والتذكيرات»: sounds the person picks, played at their times like the adhan
                 int duasOn = 0;

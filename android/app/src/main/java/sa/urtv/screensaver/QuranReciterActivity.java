@@ -178,7 +178,9 @@ public class QuranReciterActivity extends ChoiceActivity {
         if (turns != null) { turns.release(); if (turns.phase == TeamTurns.Phase.ANSWER) { answered(); return; } } else { game.heard(true); if (everyoneIn()) { reveal(); return; } }
         redraw();
     }
-    private void reveal() { if (game.reveal()) answered(); }
+    /** what the phones have sent so far: also read once more before an answer is shown, or what came in the last moment would be lost (R-1607) */
+    private void read() { if (onPhones()) for (int p = 0; p < game.players; p++) if (!game.answered(p)) { int r = phones.room.reply(p); if (r >= 0) game.answer(p, r, phones.room.repliedAt(p)); } }
+    private void reveal() { read(); if (game.reveal()) answered(); }
     /** the answer comes: only now does the clip count as played */
     private void answered() {
         store.pack.played(q.clip, System.currentTimeMillis()); screen = Screen.ANSWER; sel = 0; sent = ""; score.newRound(); homeCount(q.right);
@@ -223,7 +225,7 @@ public class QuranReciterActivity extends ChoiceActivity {
     }
     private void fromPhones(long now) {
         if (screen == Screen.LISTEN) {
-            for (int p = 0; p < game.players; p++) if (!game.answered(p)) { int r = phones.room.reply(p); if (r >= 0) game.answer(p, r, phones.room.repliedAt(p)); }
+            read();
             if (heard && everyoneIn()) { reveal(); return; }
             if (game.answers() != answers) { answers = game.answers(); redraw(); }
         } else if (screen == Screen.ANSWER || screen == Screen.END) {

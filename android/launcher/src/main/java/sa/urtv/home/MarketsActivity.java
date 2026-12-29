@@ -2094,7 +2094,7 @@ public class MarketsActivity extends Activity {
     private TextView note(String s) { return text(s, 16, "Regular", DIM); }
 
     private TextView text(String s, float sp, String weight, int color) {
-        TextView t = new TextView(this);
+        TextView t = new WordsText(this);
         t.setText(s);   // already said in «اللغة» by the caller (S.t, S.tv)
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);

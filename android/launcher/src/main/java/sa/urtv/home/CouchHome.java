@@ -30,6 +30,8 @@ final class CouchHome {
     /** where the cards are (CouchPlan.PLACES) and how far the clock stands from the middle for it: this home was built for them (MainActivity builds it again for others) */
     final String place;
     final int aside;
+    /** R-1561: what the person chose for this look (RoomPlan); the bar's own choices may change while this home stands */
+    RoomPlan room;
     final CouchGlass glass;
     final CouchShade shade = new CouchShade();   // over the photo, under the words: the scrim's background
     private final Activity a;
@@ -37,7 +39,7 @@ final class CouchHome {
     private final Host host;
     private final int sw, sh;
     final TextView date;
-    private final TextView hello;
+    final TextView hello;
     private final Cards cards;
     private boolean light;
     // the notice (the city's question and the others) while it is a card of the row: what it was before
@@ -46,8 +48,9 @@ final class CouchHome {
     private int[] noticePad;
     private ViewGroup.LayoutParams noticeWas;
 
-    CouchHome(Activity a, FrameLayout hero, FrameLayout backdrop, int over, Typeface digits, Typeface regular, Typeface medium, String place, int aside, Host host) {
+    CouchHome(Activity a, FrameLayout hero, FrameLayout backdrop, int over, Typeface digits, Typeface regular, Typeface medium, String place, int aside, RoomPlan room, Host host) {
         this.place = place;
+        this.room = room;
         this.aside = aside;
         this.a = a;
         this.hero = hero;
@@ -61,18 +64,19 @@ final class CouchHome {
             @Override public void glass(CouchGlass.Baked b, long ms) { glass.scene(b, ms); shade.set(b.tint, b.top, ms); ink(b.dark, b.night, ms); }
             @Override public void photos(boolean wanted) { host.photos(wanted); }
             @Override public void moved() { host.digitsMoved(); }
-        }, aside);
+        }, aside, room.natural);
+        glass.bar = room.glass;
         backdrop.addView(stage, over, new FrameLayout.LayoutParams(-1, -1));
         cards = new Cards(a);
         glass.made = cards::tell;
         hero.addView(cards, 0, new FrameLayout.LayoutParams(-1, -1));
-        date = line(regular, 0xFFFFFFFF);
+        date = line(room.natural ? medium : regular, 0xFFFFFFFF);
         date.setGravity(Gravity.CENTER);
         hero.addView(date, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL));
         date.setTranslationX(px(aside));
-        hello = line(medium, 0xEBFFFFFF);
-        FrameLayout.LayoutParams hp = new FrameLayout.LayoutParams(-2, -2, Dir.start() | Gravity.TOP);
-        hp.leftMargin = hp.rightMargin = px(CouchPlan.SIDE);
+        hello = line(room.natural ? regular : medium, 0xEBFFFFFF);
+        FrameLayout.LayoutParams hp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | (room.natural ? Gravity.CENTER_HORIZONTAL : Dir.start()));
+        if (room.natural) hello.setTranslationX(px(aside)); else hp.leftMargin = hp.rightMargin = px(CouchPlan.SIDE);
         hero.addView(hello, hp);
         words();
     }
@@ -111,6 +115,15 @@ final class CouchHome {
     /** the date in the middle and the greeting beside it, each on its line: both whole, whatever their length (the greeting may carry a name) */
     private void words() {
         float k = big(a.getResources().getConfiguration().fontScale);
+        if (room.natural) {   // R-1561: the two in the middle, the greeting over the date, both clear of the one button
+            boolean both = hello.getVisibility() == View.VISIBLE && hello.length() > 0;
+            for (TextView v : new TextView[] {hello, date}) {
+                v.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(RoomPlan.WORDS) * k);
+                fit(v, sw - 2 * px(RoomPlan.SIDE + RoomPlan.BUTTON + 40 + Math.abs(aside)));
+                middle(v, Math.round(RoomPlan.WORDS_MID + (!both ? 0 : (v == date ? 0.5f : -0.5f) * RoomPlan.WORDS_PITCH * k)));
+            }
+            return;
+        }
         date.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(CouchPlan.DATE) * k);
         hello.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(CouchPlan.HELLO) * k);
         fit(date, sw - 2 * px(CouchPlan.SIDE + CouchPlan.BUTTON + 40 + Math.abs(aside)));
@@ -138,12 +151,12 @@ final class CouchHome {
 
     // ---- «الوضع البسيط»: the lines the person kept (MainActivity.updateSimpleLines)
 
-    private String day = "", after = "";
+    private String day = "", shortDay = "", after = "";
     private TextView match;
 
     /** the next prayer and the weather go on after the day in its own line, the team's match is one small glass line over the apps; null: not there */
     void lines(String prayer, String weather, String game) {
-        String more = SimpleLines.after(prayer, weather);
+        String more = room.line ? SimpleLines.after(weather, prayer) : SimpleLines.after(prayer, weather);   // R-1561: the weather first, as approved
         if (!more.equals(after)) { after = more; say(); }
         if (game == null || game.isEmpty()) { if (match != null) match.setVisibility(View.GONE); return; }
         if (match == null) {
@@ -188,18 +201,22 @@ final class CouchHome {
 
     boolean matchShown() { return match != null && match.getVisibility() == View.VISIBLE; }
 
-    private void say() { date.setText(day + after); words(); }
+    private void say() { date.setText(line()); words(); }
+    /** the day with what goes on after it; R-1561: beside the weather and the prayer it is the short one, with no Hijri date */
+    private String line() { return (room.line && !after.isEmpty() ? shortDay : day) + after; }
 
     /** the minute: the clock ({@code face}: AdhanBar.clock, its digits or its hands; {@code time}: as it is read aloud), the date over them, the greeting */
-    void tick(CharSequence time, CharSequence face, CharSequence day, CharSequence greeting, boolean greetingShown) {
+    void tick(CharSequence time, CharSequence face, CharSequence day, CharSequence shortDay, CharSequence greeting, boolean greetingShown) {
         stage.setTime(face);
         CharSequence g = greeting == null ? "" : greeting;
         this.day = day.toString();
-        boolean same = (this.day + after).contentEquals(date.getText()) && g.toString().contentEquals(hello.getText());
-        date.setText(this.day + after);
+        this.shortDay = shortDay.toString();
+        int seen = greetingShown && g.length() > 0 ? View.VISIBLE : View.GONE;
+        boolean same = line().contentEquals(date.getText()) && g.toString().contentEquals(hello.getText()) && seen == hello.getVisibility();
+        date.setText(line());
         hello.setText(g);
-        date.setContentDescription(time + "، " + day + after);   // the big clock is a picture: a screen reader hears the time with the date
-        hello.setVisibility(greetingShown && g.length() > 0 ? View.VISIBLE : View.GONE);
+        date.setContentDescription(time + "، " + line());   // the big clock is a picture: a screen reader hears the time with the date
+        hello.setVisibility(seen);
         if (!same) words();
     }
 
@@ -232,7 +249,7 @@ final class CouchHome {
     int[][] over() {
         int[][] o = new int[cards.at.length + 1][];
         for (int i = 0; i < cards.at.length; i++) o[i] = new int[] {px(cards.at[i][1]), px(cards.at[i][1] + cards.at[i][3])};
-        o[cards.at.length] = new int[] {sh - px(CouchPlan.TRAY_BOTTOM + CouchPlan.TRAY_H), sh - px(CouchPlan.TRAY_BOTTOM)};
+        o[cards.at.length] = new int[] {sh - px(room.trayBottom() + room.trayH()), sh - px(room.trayBottom())};
         return o;
     }
 
@@ -274,6 +291,11 @@ final class CouchHome {
         placeNotice();
         if (changed) host.rowChanged();
     }
+
+    /** R-1561: another width, glass or pictures of the bar: this home stays as it is, the tray follows (MainActivity.applyAppsLook) */
+    void bar(RoomPlan now) { room = now; glass.bar(now.glass); }
+    /** the tray is a light one: its signs are dark (white on the glass the person chose, as on the cards: R-1420) */
+    boolean barLight() { return room.glass ? GlassStyle.cardsLight(light) : light; }
 
     private CouchGlass.Pane trayPane;
 

@@ -66,7 +66,7 @@ public final class Box {
         words.setOrientation(LinearLayout.VERTICAL);
         words.setLayoutDirection(direction);
         row.addView(words, new LinearLayout.LayoutParams(0, -2, 1.2f));
-        title = new TextView(c);
+        title = new WordsText(c);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, Compact.TITLE_SP);
         title.setTextColor(titleColor);
         if (titleFace != null) title.setTypeface(titleFace);
@@ -75,6 +75,7 @@ public final class Box {
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-1, -2);
         tp.bottomMargin = dp(d, 12);
         words.addView(title, tp);
+        words.setClipChildren(false); row.setClipChildren(false); box.setClipChildren(false);   // R-1520: the title's first letter is whole; the words that scroll keep their own cut (ReadScroll)
         scroll = new ReadScroll(c);
         scroll.setVerticalScrollBarEnabled(false);   // R-986: no thin line in the middle of a page (the owner's rule): the words fade where they go on, and the arrow under them says so
         scroll.setVerticalFadingEdgeEnabled(true);
@@ -197,6 +198,9 @@ public final class Box {
             setFocusableInTouchMode(false);
             setDescendantFocusability(FOCUS_AFTER_DESCENDANTS);
         }
+
+        /** R-1520: the box no longer cuts at the edge of its columns, so the words that scroll are cut here */
+        @Override protected void onSizeChanged(int w, int h, int ow, int oh) { super.onSizeChanged(w, h, ow, oh); setClipBounds(new android.graphics.Rect(0, 0, w, h)); }
 
         /**
          * 4.4 (build 413, T5): the reading area itself takes the focus. A plain requestFocus() on it gave the focus to its first focusable child

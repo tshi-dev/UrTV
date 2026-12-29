@@ -49,7 +49,7 @@ public final class BackupRule {
         "s", "accent appearance appsAlign appsStyle asr albumFit albumMode albumSize bar barAt cardCorner cardSize cardStyle cd cdMore cdName cityCountry cityLat cityLon cityName cityTz"
             + " cardsPlace clockFace clockSize design digits favBar focusStyle formStyle goldCard glassRows glassSize glowMode greeting_name homeBg homeClock homeExit homeLayout homePacksOn homePanel"
             + " homePanelHidden homePanelMine khatma khatmaPast lang lite look matchApp minRating mkStyle months national nightLine packShares packsOn pageZone panel panel2 partsOff photoMinutes"
-            + " pillsHidden prayerAdj prayerMethod preset presetCombo presetBefore presetApplied presetMine_* settingsStyleBefore lookKept_* quoteEvery sceneStay settingsStyle sideCards sit iconLook cardGlass slot stkChg stkPage taraweehAt verseKind wxAt"
+            + " pillsHidden prayerAdj prayerMethod preset presetCombo presetBefore presetApplied presetMine_* settingsStyleBefore lookKept_* quoteEvery sceneStay settingsStyle sideCards sit iconLook cardGlass barGlass roomClock roomBar roomIcons cardsLine cardsWere slot stkChg stkPage taraweehAt verseKind wxAt"
             + " events genres langs leagues markets scenePacks shows stocks teams tournamentsOff keyApp_* surfaceFill*",
         "b", "adhanBar albumDate albumTitle backSaver backTwice clearText clock24 couchOn dateNum duaAdhan fbHideDone fridayKahf greeting hijriShown iftarCannon homeOursOn homePanelNever homeRows homeSame"
             + " kickoff kickoffEnd kickoffGoal kickoffOver kickoffWhistle listenPill lookSync marketsOn matchBig matchesToday nightDim nightPics occasion oursOn pagesDark photoPlace prayerAdjOn prayerBar"
@@ -74,7 +74,9 @@ public final class BackupRule {
     private static final Map<String, Character> ICON_KEYS = keys("s", "*");
     private static final String APP = "[A-Za-z0-9._]{1,200}", PICTURE = "[A-Za-z0-9_-]{40,}";
     /** R-1115: what a ready look keeps beside it (the person's own home under it, what they changed on it): it belongs to the home of the file */
-    private static final String[] LOOK_NOTES = {"presetBefore", "presetApplied", "presetMine_*", "settingsStyleBefore", "homePanelNever"}, LOOK_ON = {"preset", "presetCombo"};
+    private static final String[] LOOK_NOTES = {"presetBefore", "presetApplied", "presetMine_*", "settingsStyleBefore", "homePanelNever"}, LOOK_ON = {"preset", "presetCombo"},
+            /** R-1561: the choices of «رَحب»; a file older than them says nothing of them, and its home had none */
+            ROOM = {"barGlass", "roomClock", "roomBar", "roomIcons", "cardsLine", "cardsWere"};
     /** what may follow a prefix key: a short id (a remote button, a surface, a prayer's number) */
     private static final String TAIL = "[A-Za-z0-9-]{1,24}";
 
@@ -386,6 +388,10 @@ public final class BackupRule {
                 unset = unset == null ? new LinkedHashSet<String>() : new LinkedHashSet<>(unset);
                 unset.addAll(java.util.Arrays.asList(LOOK_NOTES));
                 if (!says(file, "preset")) unset.addAll(java.util.Arrays.asList(LOOK_ON));
+            }
+            if (SAVER.equals(sec.getKey()) && says(file, "homeLayout") && !says(file, "roomClock")) {
+                unset = unset == null ? new LinkedHashSet<String>() : new LinkedHashSet<>(unset);
+                unset.addAll(java.util.Arrays.asList(ROOM));
             }
             if (unset == null) continue;
             for (Map.Entry<String, ?> e : new TreeMap<String, Object>(have).entrySet()) {

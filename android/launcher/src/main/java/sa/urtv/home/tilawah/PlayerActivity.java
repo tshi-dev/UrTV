@@ -85,6 +85,7 @@ public class PlayerActivity extends Activity {
         Ui.text(hint, "Thmanyah-Regular.otf", 14, R.color.dim);
 
         play.setOnClickListener(v -> MusicService.toggle(this));
+        ((View) hint.getParent()).addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> { if (r - l != or - ol || b - t != ob - ot) v.post(this::whole); });   // its first size
         prev.setOnClickListener(v -> { if (!adhanPlaying()) MusicService.prevAction(this); });
         next.setOnClickListener(v -> { if (!adhanPlaying()) MusicService.nextAction(this); });
         sleepInfo.setOnClickListener(v -> showSleep());
@@ -128,6 +129,23 @@ public class PlayerActivity extends Activity {
         handler.removeCallbacks(refresh);
         dragging = false;
     }
+
+    /** R-1574: with very large letters, or a name of two lines, the keys' line at the foot was cut: the name gives way (never under 24 sp), and all of it stands on the screen */
+    private void whole() {
+        View column = (View) hint.getParent();
+        int w = column.getWidth(), h = column.getHeight();
+        String now = w + "x" + h + "/" + title.getText() + "/" + artist.getText() + "/" + sleepInfo.getVisibility() + kind.getVisibility() + progressBlock.getVisibility();
+        if (w == 0 || now.equals(fitted)) return;
+        fitted = now;
+        for (float size = 46; ; size -= 2) {
+            title.setTextSize(size);
+            column.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), 0);
+            if (size <= 24 || column.getMeasuredHeight() <= h) break;
+        }
+        column.requestLayout();
+    }
+
+    private String fitted;
 
     private void render() {
         int source = MusicService.currentSource();
@@ -187,6 +205,7 @@ public class PlayerActivity extends Activity {
         } else {
             sleepInfo.setVisibility(View.GONE);
         }
+        whole();
     }
 
     @Override public boolean onKeyDown(int keyCode, KeyEvent event) {

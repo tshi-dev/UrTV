@@ -50,8 +50,8 @@ final class GlassArt {
             Bitmap b = ((BitmapDrawable) d).getBitmap();
             if (b.getWidth() <= max && b.getHeight() <= max) return b;
         }
-        int w = d.getIntrinsicWidth() > 0 ? Math.min(max, d.getIntrinsicWidth()) : max, h = d.getIntrinsicHeight() > 0 ? Math.min(max, d.getIntrinsicHeight()) : max;
-        Bitmap b = Bitmap.createBitmap(Math.max(1, w), Math.max(1, h), Bitmap.Config.ARGB_8888);
+        int[] at = TileArt.within(d.getIntrinsicWidth(), d.getIntrinsicHeight(), max);
+        Bitmap b = Bitmap.createBitmap(at[0], at[1], Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(b);
         android.graphics.Rect was = d.copyBounds();
         d.setBounds(0, 0, b.getWidth(), b.getHeight());

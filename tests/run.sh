@@ -81,6 +81,7 @@ python3 tests/our_letters_test.py   # R-1368: no word of the apps, the TV's page
 python3 tests/design_everywhere_test.py   # R-951: no message, page or card outside the games in the TV's own font and bubble or in the old greens
 python3 tests/separators_test.py   # 4.4 no «·» or «•» on a screen, in either language (S.sep)
 python3 tests/settings_couch_test.py   # 4.4 «كنبة»: the settings in couch-tv's style (its numbers, row kinds, pages, search, thumbnails), every registry row, Arabic mirrored
+python3 tests/whole_words_test.py   # R-1520 the first «ك» and the last «ر ج ي» are drawn whole: WordsText run against a stand-in that cuts as Android's TextView does; every page uses it
 python3 tests/settings_rows_whole_test.py   # R-836 no row of a settings page ends in dots: each row's words measured with the app's font, both languages, large letters
 python3 tests/settings_one_name_test.py   # R-839 a page has the name of the row that opens it, in both apps; the search still finds the other word
 python3 tests/settings_one_form_test.py   # 4.5 one settings form for every look (Prefs.ONE_FORM): every row and tile of the 4.3.2 hub listed with its new place
@@ -146,6 +147,8 @@ python3 tests/appearance_test.py   # the look and backgrounds page
 python3 tests/sync_look_test.py   # 4.3 «توحيد المظهر»: one material for the home's upper buttons, cards and apps bar in every look; off, each on its own
 python3 tests/home_packs_test.py   # photo packs on the home, shuffled
 python3 tests/update_notice_test.py   # the home offers the update screen when the screensaver is older or a newer build is out
+python3 tests/apk_fetch_test.py   # R-1670, R-1671: the update over a weak line: it goes on from where it stopped, and ten slow minutes are not «stuck»
+python3 tests/update_half_test.py   # R-1550..R-1555: one update for all of UrTV: Android asked not to ask, which app is next, a lost question, «كمّل» on the home
 python3 tests/update_optional_test.py   # 4.4 R-288: an optional package whose file is absent at the release (the add-on on apk-beta) is skipped, never counted as behind and never a failed download
 python3 tests/shuffle_test.py   # the photo rotation is shuffled across «صورنا» and the packs
 python3 tests/reboot_test.py
@@ -295,6 +298,8 @@ python3 tests/own_adhan_test.py
 python3 tests/own_adhan_keep_test.py
 python3 tests/adhan_keep_test.py   # 4.4 beta 3: the chosen adhan recordings kept in the app files, a saved voice stands in, a missed adhan said
 python3 tests/adhan_more_test.py   # an own recording that will not play gives way to the muezzin, a muezzin of one prayer is kept too, a file for one prayer
+python3 tests/music_service_run_test.py   # R-1620 to R-1623, R-1631: the service's own methods run: a try never touches a real adhan, «لوقت لاحق» loses nothing unheard
+python3 tests/adhan_screens_test.py   # R-1624 to R-1631: the adhan's screens wait for nobody, guests, a held arrow, the voices gone over with the arrows
 python3 tests/adhan_phone_test.py   # the adhan from an accepted phone, the iqama's own minutes, the list for later: rules and wiring
 python3 tests/player_logic_test.py
 python3 tests/stall_watch_test.py   # 4.3 A2: the live station's stall watchdog and ExoPlayer for HLS
@@ -370,6 +375,7 @@ python3 tests/tile_art_test.py   # 4.4 beta 2 (the owner's test of 525): an app'
 python3 tests/couch_faces_test.py   # 4.4 beta 4: couch-tv's app faces for «أيقونات» (one table, MIT notice, the marks listed)
 python3 tests/couch_plan_test.py   # 4.4 «كنبة»: where everything stands (one to three cards, 5 to 14 apps, nothing cut or overlapping, 1080 and 720)
 python3 tests/couch_rows_test.py   # 4.4 «كنبة»: the rows ▼ brings are whole with their title and the app's name (R-776), the clock leaves for them, one pair of edges (R-777)
+python3 tests/one_look_test.py   # R-1560 to R-1562: «رَحب», one look with its choices: nobody's screen changes by itself, «tvOS» moves once, each choice is one setting
 python3 tests/cards_place_test.py   # 4.4 «ترتيب الشاشة»: a row, one big card, a column or none; clear of the clock and the tray, the row as it was
 python3 tests/cards_pick_test.py   # 4.4 «بطاقاتك»: a place and its card by picture, a card moved on the home by hand
 python3 tests/countdown_page_test.py   # 4.4 «العدّ التنازلي» set on the TV: the next time a day comes, how it is said, one checked write
@@ -388,6 +394,7 @@ python3 tests/adhan_options_test.py
 python3 tests/fav_edit_test.py
 python3 tests/apps_edit_test.py
 python3 tests/app_actions_test.py
+python3 tests/all_apps_hold_test.py   # R-1510: OK held on an app in «كل التطبيقات» is its menu (the real keys with URTV_ROBO)
 python3 tests/menu_dots_test.py
 python3 tests/remote_keys_test.py
 python3 tests/key_apps_test.py
@@ -618,6 +625,7 @@ python3 tests/counts_test.py   # «إحصائية الاستخدام»: sums onl
 python3 tests/touch_test.py   # a finger or a mouse where only the remote's keys worked; nothing new takes the focus
 python3 tests/game_sounds_test.py   # the games' sounds: small files, each one's source written down, the switch, and never over the Quran, the radio or the adhan
 python3 tests/game_people_test.py   # the games' new look: one list of 20 characters for the TV and the phone, the drawings, the simple look's switch, how many play each game, what keeps a weak TV safe
+python3 tests/games_fair_test.py   # three reviews of the games before beta 3 (R-1600 to R-1612): pictures let go, typed numbers, first press, times of the fastest, answers on the way at the reveal, the way to play
 python3 tests/games_flow_test.py   # the phone / no-phone flow: one mode row on the game's page, no phones filter, the room as one block, the way out to the remote
 python3 tests/glyph_centre_shots.py   # every letter in the middle of its tile: GlyphCentre on a JVM, the ink measuring on drawn images, the glyph views in the word game and «خمس خانات» (CI also measures real shots)
 python3 tests/letters_test.py   # a letter alone in a box stands in the middle by its ink (R-1185, R-1186): the apps' own InkText draws every letter, at two letter sizes and two screens
@@ -813,3 +821,5 @@ node tests/sit_size.test.mjs   # 4.4 «مكان جلوسك» on the page: every 
 python3 tests/calm_icon_test.py   # 4.4 «ألوان الأيقونات»: each app's own mark in one calm colour, off until chosen, a person's own picture never touched
 python3 tests/liquid_glass_test.py   # R-1420..R-1423 «زجاج البطاقات»: the three levels of the cards' glass, read over any photo, made once, one setting for every look
 python3 tests/card_glass_test.py   # R-1387 R-1388: the glass reads its photo once, on its own worker, and trimming lets the picture go
+python3 tests/slow_net_test.py   # R-1650 R-1653..R-1656: ten minutes of a station and a surah over 26 kinds of line, by the app's own rules: wait and fill first, then steady
+python3 tests/radio_join_test.py   # R-1651 R-1652: a station's cut connection made again under the player, against a real slow server on this machine, no frame lost or doubled

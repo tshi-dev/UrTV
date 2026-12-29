@@ -69,7 +69,8 @@ else:
     for pkg, src, key, kinds in (("sa.urtv.screensaver", APP, "InkText", 1), ("sa.urtv.home", HOME, "InkText.Key", 2)):
         with tempfile.TemporaryDirectory() as tmp:
             t = Path(tmp)
-            for n, s in {**STUBS, pkg.replace(".", "/") + "/Run.java": RUN.replace("PKG", pkg).replace("KINDS", str(kinds)).replace("KEY", key)}.items():
+            for n, s in {**STUBS, pkg.replace(".", "/") + "/WordsText.java": f"package {pkg}; public class WordsText extends android.widget.TextView {{ public WordsText(android.content.Context c) {{ super(c); }} }}",   # R-1520: InkText's own parent; its drawing is tests/whole_words_test.py
+                         pkg.replace(".", "/") + "/Run.java": RUN.replace("PKG", pkg).replace("KINDS", str(kinds)).replace("KEY", key)}.items():
                 (t / "s" / n).parent.mkdir(parents=True, exist_ok=True); (t / "s" / n).write_text(s, encoding="utf-8")
             c = subprocess.run(["javac", "-nowarn", "-encoding", "UTF-8", "-d", str(t / "o")] + [str(p) for p in (t / "s").rglob("*.java")] + [str(src / "InkText.java")] + ([str(src / "GlyphCentre.java")] if (src / "GlyphCentre.java").exists() else []), capture_output=True, text=True)
             if c.returncode: check(pkg + ": InkText compiles against the stand-in", False, c.stderr); continue

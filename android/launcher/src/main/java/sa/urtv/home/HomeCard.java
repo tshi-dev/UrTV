@@ -83,8 +83,8 @@ final class HomeCard {
     /** What the home screen does with the «المهام» card (and the stocks card): it gained or lost the focus, OK was pressed on it. */
     /** changed(): the focus targets are other views now (or none): the home wires its ways to them again. turned(): «كنبة», another card has its turn. lost(): «tvOS», the card in focus is no longer one to stand on. */
     interface Live { void focus(View target, boolean has); void open(); default void markets() { } default void changed() { } /** the settings were read and what they ask for is on the screen (or there is no card) */ default void landed() { } default void turned() { } default void lost() { }
-        /** «كنبة» and «tvOS» (4.4): OK on a card that opens nothing of its own (its place in «بطاقاتك»); OK held on any card (it is taken in the hand) */
-        default void place(int at) { } default void hold(View target) { }
+        /** R-1493, in every look: OK on any other card (the games' page for a game's, else a word how to change it); OK held on any card: its menu. {@code kind}: the person's card */
+        default void card(String kind) { } default void hold(View target, String kind) { }
         /** 4.5 OK on «ختمة البيت»: its page */ default void khatma() { } }
 
     private final Activity activity;
@@ -241,8 +241,8 @@ final class HomeCard {
         return all;
     }
 
-    // ---- «كنبة» (4.4 «بطاقاتك») and, since R-1062, «كلاسيكي» (there OK held opens the card's place in «بطاقاتك»; nothing is taken in the hand): every card of the row takes the focus, like «المهام» and the stocks card always did: OK opens its place in «بطاقاتك», OK held takes it in the
-    // hand, the arrows then move it and OK puts it down. The page moves the words at once (couchSwap); the settings app is told when it is put down.
+    // ---- «كنبة» (4.4 «بطاقاتك») and, since R-1062, «كلاسيكي»: every card takes the focus, like «المهام» and the stocks card always did. R-1493 (the owner: a press must not change the card): OK opens what the card is about, OK held its menu;
+    // «كنبة» has «move it» there: the card is in the hand, the arrows move it and OK puts it down. The page moves the words at once (couchSwap); the settings app is told when it is put down.
 
     /** the cards the page shows, in order (a kind each) */
     private volatile java.util.List<String> kinds = java.util.Collections.emptyList();
@@ -277,7 +277,6 @@ final class HomeCard {
         for (final String k : kinds) {
             if ("tasks".equals(k) || "stocks".equals(k)) continue;
             final boolean khatma = "khatma".equals(k);
-            if (!couch && !khatma) continue;   // the usual home: only the cards with a page of their own take the focus
             final Spot s = new Spot();
             s.kind = k;
             s.view = new View(activity);
@@ -289,13 +288,13 @@ final class HomeCard {
                 if (has) placeSpots();
                 live.focus(v, has);
             });
-            s.view.setOnClickListener(v -> { if (khatma) live.khatma(); else live.place(kinds.indexOf(k)); });
-            if (couch) s.view.setOnLongClickListener(v -> { live.hold(v); return true; });
+            s.view.setOnClickListener(v -> { if (khatma) live.khatma(); else live.card(k); });
+            s.view.setOnLongClickListener(v -> { live.hold(v, k); return true; });
             s.at = new FrameLayout.LayoutParams(params);
             parent.addView(s.view, s.at);
             spots.add(s);
         }
-        if (couch) for (View v : new View[] {target, market}) if (v != null) v.setOnLongClickListener(x -> { live.hold(x); return true; });
+        for (View v : new View[] {target, market}) if (v != null) v.setOnLongClickListener(x -> { live.hold(x, kindOf(x)); return true; });
     }
 
     /**
@@ -359,16 +358,17 @@ final class HomeCard {
 
     /** the card under that focus target is in the hand; false: it is no card, or there is nothing to change places with */
     boolean take(View v) {
-        String k = kindOf(v);
-        if (k == null || !couch || web == null || loading || targets().size() < 2) return false;
-        held = k;
+        if (!movable(v)) return false;
+        String k = held = kindOf(v);
         web.evaluateJavascript("typeof couchHold==='function'&&couchHold('" + k + "')", null);
         lay();
         return true;
     }
+    /** R-1493: that card can be moved on the home itself: «كنبة»'s row, with another card to change places with */
+    boolean movable(View v) { return couch && web != null && !loading && kindOf(v) != null && targets().size() > 1; }
     boolean holding() { return held != null; }
     java.util.List<String> order() { return kinds; }
-    int placeOf(View v) { return Math.max(0, kinds.indexOf(kindOf(v))); }
+    int placeOf(String kind) { return Math.max(0, kinds.indexOf(kind)); }
 
     /** the card in the hand one place on ({@code step} 1) or back among those that show; false at an end */
     boolean moveStep(int step) {
@@ -733,6 +733,7 @@ final class HomeCard {
             // Unreadable settings (the screensaver is missing, too old, or signed with another key, e.g. reinstalled
             // before this app): keep the last cards chosen, «بدون» included. Only with nothing remembered, the prayers.
             if (previewLayout != null) layout = previewLayout;   // 4.5 «المظهر»'s preview: what is under the focus, never saved
+            if (RoomPlan.OLD.equals(layout)) layout = RoomPlan.KEY;   // R-1561: the look that was «tvOS» is the one look (ConfigSnapshot.oneLook)
             if (previewCards != null) panel = previewCards;
             // 4.4 «أجزاء UrTV»: the cards of a part that is off are left out (their choice is kept in the settings for when it is on), and the football
             // home is the usual one while «المباريات والأندية» is off
@@ -965,10 +966,10 @@ final class HomeCard {
         if (tvos && around != null) {
             hero = new TvosCards(activity, parent, web, params.leftMargin, params.topMargin, around, new TvosCards.Home() {
                 @Override public void focus(View t, boolean has) { live.focus(t, has); }
-                @Override public void open(String kind) { if ("stocks".equals(kind)) live.markets(); else if ("khatma".equals(kind)) live.khatma(); else live.open(); }
+                @Override public void open(String kind) { if ("stocks".equals(kind)) live.markets(); else if ("khatma".equals(kind)) live.khatma(); else if ("tasks".equals(kind)) live.open(); else live.card(kind); }
                 @Override public void changed() { live.changed(); }
                 @Override public void lost() { live.lost(); }
-                @Override public void hold(String card) { live.place(Math.max(0, kinds.indexOf(card))); }
+                @Override public void hold(View t, String card) { live.hold(t, card); }
             });
             hero.front(resumed);
         }

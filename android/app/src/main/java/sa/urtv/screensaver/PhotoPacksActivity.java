@@ -61,6 +61,7 @@ public class PhotoPacksActivity extends Activity {
         look = GlassSource.page(this, root);
         ScrollView scroll = new ScrollView(this);
         scroll.setVerticalScrollBarEnabled(false);
+        WideBox.fade(scroll);
         grid = new LinearLayout(this);
         grid.setOrientation(LinearLayout.VERTICAL);
         grid.setLayoutDirection(Dir.layout());
@@ -102,7 +103,7 @@ public class PhotoPacksActivity extends Activity {
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setLayoutDirection(Dir.layout());
             for (int j = 0; j < COLUMNS; j++) {
-                LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, -2, 1f);
+                LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, -1, 1f);   // R-1524: the cards of a row are of one height
                 cp.setMargins(dp(8), dp(8), dp(8), dp(8));
                 row.addView(j + i < cards.size() ? cards.get(i + j) : new View(this), cp);
             }
@@ -181,11 +182,11 @@ public class PhotoPacksActivity extends Activity {
         ImageView mark = new ImageView(this);
         mark.setImageDrawable(getDrawable(R.drawable.ic_on).mutate());
         mark.getDrawable().setTint(OnOff.green(look.light ? 0xFFFFFFFF : 0xFF000000));
-        mark.setVisibility(active ? View.VISIBLE : View.INVISIBLE);
+        mark.setVisibility(active ? View.VISIBLE : View.GONE);   // R-1570: a name without the mark starts where the words under it do
         head.addView(mark, new LinearLayout.LayoutParams(dp(9), dp(28)));
         TextView n = text(name, 20, "Medium", look.text);
         LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(0, -2, 1f);
-        np.setMarginStart(dp(8));
+        np.setMarginStart(active ? dp(8) : 0);
         head.addView(n, np);
         body.addView(head, new LinearLayout.LayoutParams(-1, -2));
         String word = state == null ? (active ? "مفعّل" : "متوقف") : "downloading".equals(state) ? "جاري التنزيل…" : "failed".equals(state) ? "ما نزل، جرّب مرة ثانية" : "on".equals(state) ? "مفعّل" : "off".equals(state) ? "متوقف" : "نزّل";
@@ -355,7 +356,7 @@ public class PhotoPacksActivity extends Activity {
     private String conv(String s) { return DigitsText.convert(s, "latin".equals(prefs.digits())); }
 
     private TextView text(String s, int sp, String font, int color) {
-        TextView t = new TextView(this);
+        TextView t = new WordsText(this);
         t.setText(conv(s));
         t.setTextColor(color);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);

@@ -16,7 +16,7 @@ final class IqamaScheduler {
     private static final int REQUEST = 53;
 
     /** the times or the minutes changed between an adhan and its iqama: the old alarm goes, and a new one comes only when an iqama is still ahead. Off the UI thread. */
-    static void again(Context c, Place place) {
+    static synchronized void again(Context c, Place place) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
         am.cancel(pending(c, 0, -1));
@@ -29,10 +29,22 @@ final class IqamaScheduler {
         if (p >= 0) set(c, p, IqamaPlan.at(p, at[p], friday, prefs.iqamaMinutes()));
     }
 
-    /** the same from a screen: on a thread of its own */
+    /** how long a held arrow is waited for */
+    private static final long SETTLE_MS = 300;
+    /** one is on its way that has not read the minutes yet */
+    private static final java.util.concurrent.atomic.AtomicBoolean COMING = new java.util.concurrent.atomic.AtomicBoolean();
+
+    /** the same from a screen: on one thread, once for a held arrow (R-1630); it reads the minutes as they are then, and a change after that reading has its own turn after it */
     static void againSoon(Context c) {
+        if (!COMING.compareAndSet(false, true)) return;
         final Context app = c.getApplicationContext();
-        new Thread(() -> { try { again(app, Place.get(app)); } catch (RuntimeException ignored) { } }, "iqama-again").start();
+        new Thread(() -> {
+            android.os.SystemClock.sleep(SETTLE_MS);
+            synchronized (COMING) {   // one at a time, the later one last
+                COMING.set(false);
+                try { again(app, Place.get(app)); } catch (RuntimeException ignored) { }
+            }
+        }, "iqama-again").start();
     }
 
     private static PendingIntent pending(Context c, long at, int prayer) {

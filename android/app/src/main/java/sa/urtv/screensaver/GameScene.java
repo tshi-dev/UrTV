@@ -38,14 +38,23 @@ final class GameScene {
     static java.util.concurrent.Executor painter; private java.util.concurrent.ExecutorService own; private boolean closed;
     void fill(ImageView v, int who, char look, int w) {
         Bitmap b = art.personKept(who, look, w); if (b != null) { v.setTag(null); v.setImageBitmap(b); return; }
-        later(v, () -> art.person(who, look, w));
+        Object turn = new Object(); v.setTag(turn); java.util.concurrent.Executor with = with(); if (with != null) with.execute(() -> put(v, turn, art.person(who, look, w)));
     }
     interface Making { Bitmap make(); }
     /** a picture that has to be made: on the painter, then into its view; none at all leaves the view empty, never with the picture it had before */
     void later(ImageView v, Making m) {
-        Object turn = new Object(); v.setTag(turn); java.util.concurrent.Executor with = painter;
-        if (with == null) { if (closed) return; if (own == null) own = java.util.concurrent.Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "game-people"); t.setPriority(Thread.NORM_PRIORITY - 1); t.setDaemon(true); return t; }); with = own; }
-        with.execute(() -> { Bitmap made = m.make(); Runnable show = () -> { if (!closed && v.getTag() == turn) v.setImageBitmap(made != null && !made.isRecycled() ? made : null); }; if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) show.run(); else main.post(show); });
+        Object turn = new Object(); v.setTag(turn); java.util.concurrent.Executor with = with(); if (with != null) with.execute(() -> put(v, turn, m.make()));
+    }
+    /** the painter; null when the screen is closed */
+    private java.util.concurrent.Executor with() {
+        if (painter != null) return painter;
+        if (closed) return null;
+        if (own == null) own = java.util.concurrent.Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "game-people"); t.setPriority(Thread.NORM_PRIORITY - 1); t.setDaemon(true); return t; });
+        return own;
+    }
+    /** on the painter: shows what was made, if the view still waits for it */
+    private void put(ImageView v, Object turn, Bitmap made) {
+        Runnable show = () -> { if (!closed && v.getTag() == turn) v.setImageBitmap(made != null && !made.isRecycled() ? made : null); }; if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) show.run(); else main.post(show);
     }
     private final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
     /** a view for a character, filled when its picture is there */

@@ -64,7 +64,7 @@ public class ExtrasActivity extends Activity {
     };
 
     private TextView text(String s, int sp, int color, String font, int gravity) {
-        TextView t = new TextView(this);
+        TextView t = new WordsText(this);
         t.setText(s);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);

@@ -44,6 +44,8 @@ check("nobody is told the add-on helps there with the buttons: no hint, no «on�
       "OverlayOfferRule.KEY_MIN_SDK && KeyButton.mayFilter() ? Extras.askNow()" in main and "ExtrasA11yService.homeKey(getContext()) && KeyButton.homeCatchSafe()" in prov
       and "KeyButton.homeCatchSafe() ? \"\" : NOT_LISTED" in recv and "KeyButton.mayFilter() ? \"\" : NOT_LISTED" in recv
       and 'if (!KeyButton.taughtAllowed()) words(S.t("في هذا التلفزيون يشتغل على الشاشة الرئيسية فقط."), look.sub);' in read(HOME / "TeachKeyActivity.java"))
+check("R-1525: whether a pointer is a part of the TV is the rule's answer, with the device's name; Android 9 is never asked what it does not know",
+      "KeyFilterRule.builtIn(TV, Build.VERSION.SDK_INT, Build.VERSION.SDK_INT < 29 || d.isExternal(), d.getName())" in kb and kb.count("isExternal()") == 1)
 check("documented", "KeyFilterRule" in read(ROOT / "docs/TVS.md"))
 
 if not shutil.which("javac"):

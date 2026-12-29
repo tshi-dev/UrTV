@@ -187,7 +187,7 @@
 "en": "The capital of Madagascar is ___"
 },
 "answer": {
-"ar": "أنتانانريفو",
+"ar": "أنتاناناريفو",
 "en": "Antananarivo"
 },
 "accept": [],
@@ -403,7 +403,7 @@
 "id": "mw-geo-cap-Q1039",
 "deck": "fact",
 "text": {
-"ar": "عاصمة ساو تومي وبرينسيب هي ___",
+"ar": "عاصمة ساو تومي وبرينسيبي هي ___",
 "en": "The capital of São Tomé and Príncipe is ___"
 },
 "answer": {
@@ -447,7 +447,7 @@
 "en": "The capital of Seychelles is ___"
 },
 "answer": {
-"ar": "فكتوريا",
+"ar": "فيكتوريا",
 "en": "Victoria"
 },
 "accept": [],
@@ -1543,7 +1543,7 @@
 "id": "mw-geo-cap-Q37",
 "deck": "fact",
 "text": {
-"ar": "عاصمة لتوانيا هي ___",
+"ar": "عاصمة ليتوانيا هي ___",
 "en": "The capital of Lithuania is ___"
 },
 "answer": {
@@ -1847,7 +1847,7 @@
 "en": "The capital of Chad is ___"
 },
 "answer": {
-"ar": "انجمينا",
+"ar": "إنجمينا",
 "en": "N'Djamena"
 },
 "accept": [],
@@ -2363,7 +2363,7 @@
 "id": "mw-geo-cap-Q769",
 "deck": "fact",
 "text": {
-"ar": "عاصمة غرنادة هي ___",
+"ar": "عاصمة غرينادا هي ___",
 "en": "The capital of Grenada is ___"
 },
 "answer": {
@@ -2387,7 +2387,7 @@
 "en": "The capital of Uruguay is ___"
 },
 "answer": {
-"ar": "مونتفيدو",
+"ar": "مونتيفيديو",
 "en": "Montevideo"
 },
 "accept": [],
@@ -2683,7 +2683,7 @@
 "id": "mw-geo-cap-Q813",
 "deck": "fact",
 "text": {
-"ar": "عاصمة قرغيزستان هي ___",
+"ar": "عاصمة قيرغيزستان هي ___",
 "en": "The capital of Kyrgyzstan is ___"
 },
 "answer": {
@@ -3183,7 +3183,7 @@
 "id": "mw-geo-cap-Q929",
 "deck": "fact",
 "text": {
-"ar": "عاصمة جمهورية إفريقيا الوسطى هي ___",
+"ar": "عاصمة جمهورية أفريقيا الوسطى هي ___",
 "en": "The capital of Central African Republic is ___"
 },
 "answer": {
@@ -3463,7 +3463,7 @@
 "id": "mw-geo-cap-Q986",
 "deck": "fact",
 "text": {
-"ar": "عاصمة إرتريا هي ___",
+"ar": "عاصمة إريتريا هي ___",
 "en": "The capital of Eritrea is ___"
 },
 "answer": {
@@ -3643,7 +3643,7 @@
 "id": "mw-el-sym-12",
 "deck": "fact",
 "text": {
-"ar": "الرمز الكيميائي لعنصر المغنسيوم هو ___",
+"ar": "الرمز الكيميائي لعنصر المغنيسيوم هو ___",
 "en": "The chemical symbol of magnesium is ___"
 },
 "answer": {

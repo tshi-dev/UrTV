@@ -129,7 +129,8 @@ if [ -n "$problems" ]; then
 fi
 case "$stands" in no|unknown) exit 1 ;; esac
 if [ "$back" != 0 ]; then
-  echo "!! restore: the commands were sent, but $([ "$back" = 16 ] && echo "the TV's own home did not come to the front: turn the screen on and press Home on the remote" || echo "the TV stopped answering: check it is on and on Wi-Fi"), then run optimize/restore.sh again. Until then the rescue app's own screen and the safety switch (if any) stay."
+  echo "!! restore: the commands were sent, but $([ "$back" = 16 ] && echo "the TV's own home did not come to the front: turn the screen on and press Home on the remote" || echo "the TV stopped answering: check it is on and on Wi-Fi"), then run optimize/restore.sh again. Until then the rescue app's own screen $([ "${jheld:-0}" = 3 ] && echo "stays" || echo "and the safety switch (if any) stay")."
   exit 1
 fi
+[ -n "$STOCK_LAUNCHER" ] || exit 1   # R-1583: said above; nothing was given Home, so it is not «restored»
 echo "Restored. Press Home on the remote."

@@ -97,6 +97,8 @@ d, L = load("letter-hive/index.json"), load("letter-hive/letters.json")
 if d and L:
     if len(L) != 28: err("letter-hive", f"{len(L)} letters, the board uses all 28")
     if sum(1 for l in L if len(d["index"].get(l, [])) >= 12) < 18: err("letter-hive", "fewer than 18 letters have 12 or more questions")
+    for key, own in (("index", set(L)), ("en_index", set("ABCDEFGHIJKLMNOPQRSTUVWXYZ"))):   # the app refuses the whole file for one letter it does not know («Đ», 30 Dec 2026)
+        if set(d[key]) - own: err("letter-hive", f"{key} has letters the app does not know: {sorted(set(d[key]) - own)}")
     if set(d.get("short_letters", [])) != {l for l in L if len(d["index"].get(l, [])) < 12}: err("letter-hive", "short_letters does not match the index")
     ids = set()
     for f in ("quiz", "truefalse"):

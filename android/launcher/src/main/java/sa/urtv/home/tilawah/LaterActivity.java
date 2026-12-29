@@ -13,6 +13,8 @@ public class LaterActivity extends RowScreen {
 
     @Override protected void onCreate(android.os.Bundle state) { prefs = new Prefs(this); super.onCreate(state); }
 
+    @Override protected void onResume() { super.onResume(); Fresh.look(this, this::refresh); }
+
     @Override Page first() {
         return new Page() {
             @Override public String title() { return S.t("لوقت لاحق"); }
@@ -23,9 +25,13 @@ public class LaterActivity extends RowScreen {
                 else out.add(Row.of(S.t("شغّل القائمة"), S.t("من أولها"), () -> play("later")));
                 for (String i : all) out.add(Row.of(AdhanPhone.title(LaterActivity.this, i), "", () -> play(i)).onLong(() -> { prefs.setLater(LaterList.without(prefs.later(), i)); refresh(); }));
                 List<AudioStore.Item> mine = new ArrayList<>();
-                for (AudioStore.Item it : AudioStore.list(LaterActivity.this)) if (!all.contains("a:" + it.id)) mine.add(it);
+                for (AudioStore.Item it : AudioStore.seen(LaterActivity.this)) if (!all.contains("a:" + it.id)) mine.add(it);
                 if (!mine.isEmpty()) out.add(Row.head(S.t("من صوتياتي")));
-                for (AudioStore.Item it : mine) out.add(Row.of(it.name, AudioText.length(it.ms), () -> play("a:" + it.id)).onLong(() -> { prefs.setLater(LaterList.add(prefs.later(), "a:" + it.id)); refresh(); }));
+                for (AudioStore.Item it : mine) out.add(Row.of(it.name, AudioText.length(it.ms), () -> play("a:" + it.id)).onLong(() -> {
+                    prefs.setLater(LaterList.add(prefs.later(), "a:" + it.id));
+                    if (!LaterList.parse(prefs.later()).contains("a:" + it.id)) toast(S.t("القائمة ممتلئة، شيل وحدة أول"));   // as from a surah (SurahActivity)
+                    refresh();
+                }));
             }
         };
     }

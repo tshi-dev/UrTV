@@ -29,6 +29,11 @@ public final class HomeNudgeRun {
         check("R-1366: still stopped at the second look: said, but only from a new answer", HomeNudgeRule.stuckSince(first, true, t0 + 2 * m) == first && HomeNudgeRule.stuckSays(first, true, t0 + 2 * m) && !HomeNudgeRule.stuckSays(first, false, t0 + 2 * m)
             && HomeNudgeRule.stuckLookIn(first, false, false, t0 + 2 * m) < s);
         check("R-1366: while the line stands it is looked at every few seconds, and goes when the service runs", HomeNudgeRule.stuckLookIn(first, true, true, t0 + 3 * m) == 5 * s && !HomeNudgeRule.stuckSays(HomeNudgeRule.stuckSince(first, false, t0 + 3 * m), true, t0 + 3 * m));
+        HomeNudgeRule.Read r = new HomeNudgeRule.Read();
+        r.look(true, 1000); r.look(false, 2000); r.look(false, 9000); r.look(true, 60_000); r.look(true, 60_500);
+        check("R-1591 the time a line was on the screen: the pieces together, without what lay between them; the end begins anew", r.end(62_000) == 3000 && r.end(99_000) == 0);
+        r.look(false, 100_000);
+        check("R-1591 scrolled away at once: ten seconds later still not read", r.end(110_000) == 0);
         System.out.println(failed == 0 ? "ALL PASS" : "FAILED " + failed);
         if (failed != 0) System.exit(1);
     }

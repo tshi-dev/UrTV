@@ -62,7 +62,7 @@ public class AuthorActivity extends PartyActivity {
         turned(); go(Screen.VOTE);
     }
     private void reveal() {
-        game.reveal(); int w = game.writer(); boolean any = false;
+        read(); game.reveal(); int w = game.writer(); boolean any = false;
         for (int i = 0; i < game.players; i++) { score.points[i] = game.score[i]; score.last[i] += game.gained[i]; any |= i != w && game.gained[i] > 0; }
         if (any) play(QuizSound.CHIME);
         for (int i = 0; i < game.players; i++) { int got = game.gained[i]; phoneSay(i, S.p("كتبها: %s", names[w]), S.both(() -> pointsWord(got)), "", null, null, w, GamePeople.WINK); }
@@ -72,14 +72,20 @@ public class AuthorActivity extends PartyActivity {
     private void over() { keep(); play(QuizSound.FANFARE); if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون")); go(Screen.END); }
     @Override protected void onEndRound() { if (game != null) { game.finish(); over(); } }
 
+    /** what the phones have sent so far: also read once more before an answer is shown, or what came in the last moment would be lost (R-1607) */
+    private void read() {
+        if (!onPhones()) return;
+        for (int p = 0; p < game.players; p++) if (screen == Screen.WRITE) { String[] t = phones.room.typed(p); if (t != null) game.submit(p, t[0]); } else if (screen == Screen.VOTE) { int a = phones.room.reply(p); if (a >= 0) game.vote(p, a); }
+    }
+
     @Override protected void onTick(long now) {
         if (game == null || !onPhones()) return; long age = age(); boolean all = true;
         if (screen == Screen.WRITE) {
-            for (int p = 0; p < game.players; p++) { String[] t = phones.room.typed(p); if (t != null) game.submit(p, t[0]); all &= game.gave(p) || away(p); }
+            read(); for (int p = 0; p < game.players; p++) all &= game.gave(p) || away(p);
             if (all || writeMs > 0 && age >= writeMs) { game.endWrite(); next(); return; }
             if (bar != null) bar.set(Math.max(0, writeMs - age)); if (seen != game.submitted()) { came(); seen = game.submitted(); redraw(); }
         } else if (screen == Screen.VOTE) {
-            for (int p = 0; p < game.players; p++) { int a = phones.room.reply(p); if (a >= 0) game.vote(p, a); all &= game.voteOf(p) >= 0 || away(p); }
+            read(); for (int p = 0; p < game.players; p++) all &= game.voteOf(p) >= 0 || away(p);
             if (all || age >= VOTE_MS) reveal(); else if (seen != game.votes()) { came(); seen = game.votes(); redraw(); }
         } else if (screen == Screen.REVEAL && age >= REVEAL_MS || screen == Screen.BOARD && age >= BOARD_MS) onward();
     }
@@ -90,7 +96,7 @@ public class AuthorActivity extends PartyActivity {
         if (screen == Screen.END) { keyEnd(back, ok, dx, this::start, () -> { game = null; go(Screen.SETUP); }); return; }
         if (back) { openPause(); return; }
         if (!ok) return;
-        if (screen == Screen.WRITE) { game.endWrite(); next(); } else if (screen == Screen.VOTE) reveal(); else onward();
+        if (screen == Screen.WRITE) { read(); game.endWrite(); next(); } else if (screen == Screen.VOTE) reveal(); else onward();
     }
 
     // ---------------------------------------------------------------- the moving «طريقة اللعب»: these same screens over a round that is only for show

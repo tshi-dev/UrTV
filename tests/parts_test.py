@@ -32,7 +32,9 @@ with tempfile.TemporaryDirectory() as tmp:
     out = Path(tmp, "out")
     srcs = [str(APP / "Parts.java"), str(HOME / "HomeCardChoice.java"), str(HOME / "PartsHome.java"), str(stub / "Context.java"),
             str(stub / "SharedPreferences.java"), str(ROOT / "tests/PartsRun.java")]
-    r = subprocess.run(["javac", "-d", str(out)] + srcs, capture_output=True, text=True)
+    (Path(out).parent / "S.java").write_text("package sa.urtv.screensaver; final class S { static String n(String s) { return s; } static String t(String s) { return s; } }", encoding="utf-8")
+    srcs += [str(APP / "OneLook.java"), str(Path(out).parent / "S.java")]   # the one look's name
+    r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", str(out)] + srcs, capture_output=True, text=True)
     check("Parts, the home's card filter and the run compile", r.returncode == 0, r.stderr[-800:])
     run = subprocess.run(["java", "-cp", str(out), "PartsRun"], capture_output=True, text=True) if r.returncode == 0 else None
     lines = run.stdout.splitlines() if run else []
@@ -86,10 +88,10 @@ check("the starts: «نظيف», «كامل», «كنبة» first, then «الم
       'static final String[] FIRST = {"clean", "full", "couch"};' in parts and '{"same", "خلّه مثل ما هو", "ما يتغيّر شي", "", null},' in parts
       and 'new String[] {"clean", "full", "couch", "more"}' in start and "if (st[4] == null) return;   // «خلّه مثل ما هو»" in prefs)
 # 4.4 one simple mode: «نظيف» and «بسيط» were two starts that turned parts off (the adhan too); both are now «الوضع البسيط», the home's own mask, whose page opens
-check("the owner: «الوضع البسيط» turns no part off and sets no look, its page opens (the old key «simple» is the same); «كنبة» no cards and no clubs",
+check("the owner: «الوضع البسيط» turns no part off and sets no look, its page opens (the old key «simple» is the same); «رَحب» no cards and no clubs",
       '{"clean", "الوضع البسيط", "ساعة وتطبيقاتك، وبس", "", null}' in parts and '{"simple", "الوضع البسيط", "ساعة وتطبيقاتك، وبس", "", null}' in parts
       and "if (SIMPLE.equals(key) || simpleOn(key)) simplePage();" in start and 'setClassName("sa.urtv.home", "sa.urtv.home.CleanActivity")' in start
-      and '{"couch", "كنبة", "ساعة كبيرة في الوسط", "couch", "cards,matches"}' in parts and 'static final String[] FAV_BARS = {"5",' in prefs)
+      and '{"couch", OneLook.NAME, "ساعة كبيرة في الوسط", "couch", "cards,matches"}' in parts and 'static final String[] FAV_BARS = {"5",' in prefs)
 check("R-1126: «ابدأ بـ» once in a run of the app, not once in a page of it (Android builds the home again behind it)",
       "private static boolean startAsked;" in main and main.count("startAsked = true;") == 1
       and main.count("startAsked = false") == 1 and "else { kept.edit().remove(\"askedAt\").apply(); startAsked = false; }" in main)   # the one time: it was not opened after all

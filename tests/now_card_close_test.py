@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """4.4 beta 4: the «يُتلى الآن» card stayed on the home while a surah or a station was paused, and nothing closed it. Now Back on the focused card closes
-it (NowPlaying.close: what it holds stops, the focus goes to the pills), its hint while paused says so, and a card paused for 10 minutes hides by
+it (NowPlaying.close: what it holds stops, the focus goes to the pills), a screen reader's hint while paused says so (R-1515: no help text on the card), and a card paused for 10 minutes hides by
 itself (NowCardRule, looked at on every change and on the clock's minute; the playback stays paused for the player until the service's own stop).
 NowCardRule and the hint (no Android) on cases, then the wiring.
 Run: python3 tests/now_card_close_test.py"""

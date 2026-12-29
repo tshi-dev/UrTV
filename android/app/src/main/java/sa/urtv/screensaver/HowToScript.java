@@ -66,8 +66,12 @@ final class HowToScript {
         String win = null; for (String[] w : WINS) if (w[0].equals(k[2]) && !(k[2].equals("closest") && !k[1].equals("closest"))) win = w[1]; if (win == null) win = WINS[0][1];   // «closest» counts for a number only (EngineHowTo)
         for (String[] r : KINDS) if (r[0].equals(k[1])) return new String[] {r[1], r[2], r[3] == null ? win : r[3]}; return null;
     }
+    /** «بدون كلام» in its other way, «وصّف»: the same steps, but the word is described in words */
+    static final String DESCRIBE = "charades:describe", DESCRIBED = "وصّفها بدون ما تقولها";
     /** the three lines of a game for one way of playing it, or null */
-    static String[] lines(String id, String way) { if (id.startsWith(ENGINE)) return engine(id.split(":")); for (String[] r : LINES) if (r[0].equals(id) && r[1].equals(way)) return new String[] {r[2], r[3], r[4]}; return null; }
+    static String[] lines(String id, String way) {
+        if (id.equals(DESCRIBE)) { String[] l = lines("charades", way); return l == null ? null : new String[] {l[0], DESCRIBED, l[2]}; }
+        if (id.startsWith(ENGINE)) return engine(id.split(":")); for (String[] r : LINES) if (r[0].equals(id) && r[1].equals(way)) return new String[] {r[2], r[3], r[4]}; return null; }
 
     final String way; final String[] lines; HowToShow.Beat[][] show; final int[][] beats; final int[] still; final boolean moves;
     int step, beat; private long since = -1; private int again;

@@ -217,7 +217,6 @@
 "geo-cont-Q917",
 "geo-cont-Q921",
 "geo-cont-Q928",
-"geo-rev-Q929",
 "geo-cont-Q945",
 "geo-cont-Q948",
 "geo-cont-Q953",
@@ -286,7 +285,6 @@
 "geo-cur-Q1011",
 "geo-cur-Q1019",
 "geo-cur-Q1025",
-"geo-cur-Q889",
 "geo-rev-Q222",
 "geo-rev-Q183",
 "el-bysym-13",
@@ -444,7 +442,6 @@
 "hv-thamud"
 ],
 "ج": [
-"geo-cap-Q262",
 "geo-rev-Q685",
 "geo-rev-Q709",
 "geo-cap-Q710",
@@ -464,7 +461,9 @@
 "geo-cur-Q79",
 "geo-cur-Q958",
 "geo-rev-Q971",
-"geo-rev-Q974"
+"geo-rev-Q974",
+"geo-rev-Q929",
+"geo-rev-Q786"
 ],
 "ح": [
 "qu-next-14",
@@ -495,7 +494,6 @@
 "geo-cap-Q27",
 "geo-cap-Q574",
 "geo-rev-Q784",
-"geo-rev-Q786",
 "geo-cap-Q846",
 "geo-cap-Q858",
 "geo-cap-Q863",
@@ -543,7 +541,8 @@
 "geo-cur-Q878",
 "geo-cur-Q881",
 "geo-cur-Q921",
-"geo-cur-Q948"
+"geo-cur-Q948",
+"geo-lang-Q917"
 ],
 "ذ": [
 "qu-next-50",
@@ -582,7 +581,6 @@
 "geo-lang-Q218",
 "geo-cur-Q1027",
 "geo-cur-Q1042",
-"geo-cur-Q148",
 "geo-cur-Q155",
 "geo-cur-Q159",
 "geo-cur-Q184",
@@ -614,7 +612,6 @@
 "geo-cur-Q36"
 ],
 "س": [
-"geo-rev-Q1039",
 "geo-rev-Q1041",
 "geo-rev-Q1042",
 "geo-rev-Q1044",
@@ -680,7 +677,8 @@
 "qu-num-38",
 "qu-num-61",
 "gk-sahara",
-"geo-lang-Q403"
+"geo-lang-Q403",
+"sg-falcon"
 ],
 "ض": [
 "qu-next-92",
@@ -706,7 +704,6 @@
 "qu-num-52",
 "qu-num-65",
 "qu-num-86",
-"sg-falcon",
 "geo-lang-Q863"
 ],
 "ظ": [
@@ -739,7 +736,6 @@
 "geo-rev-Q1000",
 "geo-rev-Q1005",
 "geo-rev-Q1006",
-"geo-rev-Q1007",
 "geo-rev-Q117",
 "geo-rev-Q734",
 "geo-rev-Q769",
@@ -907,7 +903,6 @@
 "geo-lang-Q211",
 "geo-lang-Q37",
 "geo-lang-Q819",
-"geo-lang-Q917",
 "geo-cur-Q1044",
 "geo-cur-Q217",
 "geo-cur-Q218",
@@ -935,7 +930,6 @@
 "geo-rev-Q28",
 "geo-cap-Q29",
 "geo-cap-Q398",
-"geo-rev-Q702",
 "geo-cap-Q709",
 "geo-rev-Q711",
 "geo-cap-Q77",
@@ -1053,7 +1047,8 @@
 "geo-cap-Q965",
 "qu-next-55",
 "qu-num-56",
-"geo-cur-Q423"
+"geo-cur-Q423",
+"geo-rev-Q702"
 ],
 "ي": [
 "geo-cap-Q1009",
@@ -1072,38 +1067,39 @@
 "geo-cur-Q215",
 "geo-cur-Q219",
 "geo-cur-Q224",
-"geo-cur-Q228"
+"geo-cur-Q228",
+"geo-cur-Q148"
 ]
 },
 "coverage": {
-"ا": 253,
+"ا": 251,
 "ب": 91,
 "ت": 31,
 "ث": 23,
-"ج": 21,
+"ج": 22,
 "ح": 13,
 "خ": 7,
 "د": 53,
 "ذ": 10,
-"ر": 38,
+"ر": 37,
 "ز": 14,
-"س": 39,
+"س": 38,
 "ش": 12,
-"ص": 12,
+"ص": 13,
 "ض": 8,
-"ط": 15,
+"ط": 14,
 "ظ": 7,
 "ع": 15,
-"غ": 15,
+"غ": 14,
 "ف": 57,
 "ق": 12,
 "ك": 57,
-"ل": 31,
-"م": 69,
+"ل": 30,
+"م": 68,
 "ن": 37,
 "ه": 16,
-"و": 8,
-"ي": 17
+"و": 9,
+"ي": 18
 },
 "en_index": {
 "A": [
@@ -1147,7 +1143,6 @@
 "geo-cap-Q228",
 "geo-cap-Q232",
 "geo-cont-Q252",
-"geo-cap-Q262",
 "geo-cont-Q262",
 "geo-cont-Q265",
 "geo-cont-Q334",
@@ -1334,7 +1329,6 @@
 "qu-num-94",
 "is-adhan",
 "sg-oryx",
-"sg-falcon",
 "sg-asir",
 "hv-khwarizmi",
 "hv-autumn",
@@ -1350,14 +1344,7 @@
 "geo-lang-Q842",
 "geo-lang-Q846",
 "geo-cur-Q1019",
-"geo-cur-Q222",
-"geo-cur-Q227",
-"geo-cur-Q262",
-"geo-cur-Q399",
-"geo-cur-Q408",
-"geo-cur-Q414",
-"geo-cur-Q697",
-"geo-cur-Q889"
+"geo-cur-Q697"
 ],
 "B": [
 "geo-cap-Q1005",
@@ -1409,19 +1396,10 @@
 "geo-lang-Q836",
 "geo-lang-Q902",
 "geo-cur-Q115",
-"geo-cur-Q155",
-"geo-cur-Q184",
-"geo-cur-Q242",
-"geo-cur-Q244",
-"geo-cur-Q398",
-"geo-cur-Q778",
 "geo-cur-Q869",
-"geo-cur-Q902",
-"geo-cur-Q921",
-"geo-cur-Q963",
-"geo-cur-Q967",
 "hv-bull",
-"hv-blackhole"
+"hv-blackhole",
+"geo-cur-Q717"
 ],
 "C": [
 "geo-cap-Q1006",
@@ -1460,23 +1438,11 @@
 "geo-lang-Q213",
 "geo-lang-Q224",
 "geo-lang-Q228",
-"geo-cur-Q1000",
-"geo-cur-Q1009",
-"geo-cur-Q1011",
-"geo-cur-Q16",
-"geo-cur-Q213",
-"geo-cur-Q241",
-"geo-cur-Q298",
-"geo-cur-Q657",
-"geo-cur-Q739",
 "geo-cur-Q800",
-"geo-cur-Q929",
-"geo-cur-Q970",
-"geo-cur-Q971",
-"geo-cur-Q974",
-"geo-cur-Q983",
 "hv-co2",
-"hv-chin"
+"hv-chin",
+"geo-cur-Q117",
+"geo-cur-Q811"
 ],
 "D": [
 "geo-cap-Q1041",
@@ -1499,11 +1465,43 @@
 "geo-lang-Q730",
 "geo-lang-Q917",
 "geo-cur-Q1005",
-"geo-cur-Q786",
-"geo-cur-Q977",
 "hv-qadah",
 "hv-dhab",
-"hv-dark"
+"hv-dark",
+"geo-cur-Q262",
+"geo-cur-Q399",
+"geo-cur-Q408",
+"geo-cur-Q242",
+"geo-cur-Q244",
+"geo-cur-Q398",
+"geo-cur-Q778",
+"geo-cur-Q921",
+"geo-cur-Q16",
+"geo-cur-Q757",
+"geo-cur-Q760",
+"geo-cur-Q763",
+"geo-cur-Q769",
+"geo-cur-Q784",
+"geo-cur-Q712",
+"geo-cur-Q734",
+"geo-cur-Q796",
+"geo-cur-Q766",
+"geo-cur-Q810",
+"geo-cur-Q817",
+"geo-cur-Q1014",
+"geo-cur-Q1016",
+"geo-cur-Q1028",
+"geo-cur-Q221",
+"geo-cur-Q664",
+"geo-cur-Q1039",
+"geo-cur-Q334",
+"geo-cur-Q403",
+"geo-cur-Q685",
+"geo-cur-Q730",
+"geo-cur-Q754",
+"geo-cur-Q948",
+"geo-cur-Q878",
+"geo-cur-Q881"
 ],
 "E": [
 "geo-rev-Q115",
@@ -1568,14 +1566,9 @@
 "geo-cur-Q219",
 "geo-cur-Q224",
 "geo-cur-Q228",
-"geo-cur-Q757",
-"geo-cur-Q760",
-"geo-cur-Q763",
-"geo-cur-Q769",
-"geo-cur-Q784",
-"geo-cur-Q79",
 "hv-spider",
-"hv-envelope"
+"hv-envelope",
+"geo-cur-Q1011"
 ],
 "F": [
 "geo-cap-Q1044",
@@ -1598,14 +1591,31 @@
 "geo-lang-Q971",
 "geo-lang-Q974",
 "geo-cur-Q28",
-"geo-cur-Q712",
-"hv-fox"
+"hv-fox",
+"sg-falcon",
+"geo-cur-Q967",
+"geo-cur-Q1000",
+"geo-cur-Q1009",
+"geo-cur-Q657",
+"geo-cur-Q929",
+"geo-cur-Q970",
+"geo-cur-Q971",
+"geo-cur-Q974",
+"geo-cur-Q983",
+"geo-cur-Q977",
+"geo-cur-Q1006",
+"geo-cur-Q1037",
+"geo-cur-Q1007",
+"geo-cur-Q1032",
+"geo-cur-Q1041",
+"geo-cur-Q912",
+"geo-cur-Q945",
+"geo-cur-Q965"
 ],
 "G": [
 "geo-rev-Q1000",
 "geo-rev-Q1005",
 "geo-rev-Q1006",
-"geo-rev-Q1007",
 "geo-rev-Q117",
 "geo-rev-Q183",
 "geo-cap-Q734",
@@ -1620,12 +1630,10 @@
 "geo-lang-Q183",
 "geo-lang-Q347",
 "geo-lang-Q41",
-"geo-cur-Q1006",
-"geo-cur-Q117",
-"geo-cur-Q734",
 "geo-cur-Q790",
 "hv-garlic",
-"hv-gold"
+"hv-gold",
+"geo-cur-Q733"
 ],
 "H": [
 "geo-cap-Q241",
@@ -1644,8 +1652,7 @@
 "sg-halala",
 "hv-hyena",
 "geo-lang-Q28",
-"geo-cur-Q212",
-"geo-cur-Q783"
+"geo-cur-Q212"
 ],
 "I": [
 "geo-rev-Q189",
@@ -1657,20 +1664,14 @@
 "geo-lang-Q189",
 "geo-lang-Q238",
 "geo-lang-Q252",
-"geo-lang-Q38",
-"geo-cur-Q189",
-"geo-cur-Q668",
-"geo-cur-Q794",
-"geo-cur-Q796"
+"geo-lang-Q38"
 ],
 "J": [
 "geo-rev-Q17",
 "geo-rev-Q766",
 "geo-cap-Q958",
 "sg-jeddah",
-"sc-jupiter",
-"geo-cur-Q766",
-"geo-cur-Q810"
+"sc-jupiter"
 ],
 "K": [
 "geo-cap-Q1036",
@@ -1691,13 +1692,16 @@
 "geo-lang-Q424",
 "geo-lang-Q813",
 "geo-lang-Q884",
-"geo-cur-Q114",
-"geo-cur-Q232",
 "geo-cur-Q691",
-"geo-cur-Q813",
-"geo-cur-Q817",
 "geo-cur-Q836",
-"geo-cur-Q916"
+"geo-cur-Q916",
+"geo-cur-Q213",
+"geo-cur-Q189",
+"geo-cur-Q819",
+"geo-cur-Q1020",
+"geo-cur-Q20",
+"geo-cur-Q34",
+"geo-cur-Q953"
 ],
 "L": [
 "geo-cap-Q1000",
@@ -1722,11 +1726,12 @@
 "geo-lang-Q211",
 "geo-lang-Q37",
 "geo-lang-Q819",
-"geo-cur-Q1014",
-"geo-cur-Q1016",
 "geo-cur-Q1044",
-"geo-cur-Q819",
-"geo-cur-Q822"
+"geo-cur-Q222",
+"geo-cur-Q783",
+"geo-cur-Q217",
+"geo-cur-Q218",
+"geo-cur-Q43"
 ],
 "M": [
 "geo-cap-Q1013",
@@ -1785,18 +1790,11 @@
 "an-class-Q6120",
 "geo-lang-Q711",
 "geo-lang-Q826",
-"geo-cur-Q1020",
-"geo-cur-Q1025",
-"geo-cur-Q1027",
-"geo-cur-Q1028",
 "geo-cur-Q1029",
-"geo-cur-Q217",
-"geo-cur-Q221",
-"geo-cur-Q711",
-"geo-cur-Q826",
-"geo-cur-Q96",
 "hv-memory",
-"hv-molar"
+"hv-molar",
+"geo-cur-Q227",
+"geo-cur-Q874"
 ],
 "N": [
 "geo-cap-Q1025",
@@ -1847,11 +1845,6 @@
 "is-ramadan-9",
 "geo-lang-Q837",
 "geo-cur-Q1033",
-"geo-cur-Q20",
-"geo-cur-Q423",
-"geo-cur-Q664",
-"geo-cur-Q811",
-"geo-cur-Q837",
 "geo-cur-Q917",
 "geo-cur-Q986",
 "hv-nail"
@@ -1871,7 +1864,7 @@
 "sg-camel-hump",
 "an-ostrich",
 "hi-haytham",
-"geo-cur-Q842"
+"geo-cur-Q1025"
 ],
 "P": [
 "geo-cap-Q1011",
@@ -1908,19 +1901,29 @@
 "geo-lang-Q794",
 "geo-lang-Q916",
 "geo-cur-Q145",
-"geo-cur-Q733",
-"geo-cur-Q843",
 "geo-cur-Q928",
-"geo-cur-Q419",
-"hv-pleiades"
+"hv-pleiades",
+"geo-cur-Q414",
+"geo-cur-Q963",
+"geo-cur-Q241",
+"geo-cur-Q298",
+"geo-cur-Q739",
+"geo-cur-Q786",
+"geo-cur-Q79",
+"geo-cur-Q822",
+"geo-cur-Q96",
+"geo-cur-Q1049",
+"geo-cur-Q858",
+"geo-cur-Q958",
+"geo-cur-Q678",
+"geo-cur-Q77"
 ],
 "Q": [
 "geo-cap-Q736",
 "qu-next-49",
 "qu-next-105",
 "is-before-nabawi",
-"geo-cur-Q774",
-"geo-cur-Q846"
+"geo-cur-Q774"
 ],
 "R": [
 "geo-cap-Q1028",
@@ -1942,16 +1945,24 @@
 "sg-redsea",
 "geo-lang-Q159",
 "geo-lang-Q218",
-"geo-cur-Q1037",
-"geo-cur-Q148",
 "geo-cur-Q159",
-"geo-cur-Q218",
 "geo-cur-Q252",
 "geo-cur-Q424",
-"hv-fridge"
+"hv-fridge",
+"geo-cur-Q155",
+"geo-cur-Q184",
+"geo-cur-Q668",
+"geo-cur-Q794",
+"geo-cur-Q1027",
+"geo-cur-Q826",
+"geo-cur-Q837",
+"geo-cur-Q842",
+"geo-cur-Q843",
+"geo-cur-Q846",
+"geo-cur-Q1042",
+"geo-cur-Q851"
 ],
 "S": [
-"geo-rev-Q1039",
 "geo-rev-Q1041",
 "geo-rev-Q1042",
 "geo-rev-Q1044",
@@ -2017,22 +2028,16 @@
 "geo-lang-Q774",
 "geo-lang-Q783",
 "geo-lang-Q786",
-"geo-cur-Q1039",
-"geo-cur-Q1042",
 "geo-cur-Q1045",
-"geo-cur-Q1049",
-"geo-cur-Q334",
-"geo-cur-Q34",
 "geo-cur-Q347",
-"geo-cur-Q403",
-"geo-cur-Q683",
-"geo-cur-Q685",
-"geo-cur-Q730",
-"geo-cur-Q851",
-"geo-cur-Q858",
-"geo-cur-Q958",
 "hv-snow",
-"hv-snake"
+"hv-snake",
+"geo-cur-Q114",
+"geo-cur-Q813",
+"geo-cur-Q419",
+"geo-cur-Q863",
+"geo-cur-Q1036",
+"geo-cur-Q265"
 ],
 "T": [
 "geo-cap-Q1016",
@@ -2059,16 +2064,14 @@
 "geo-lang-Q863",
 "geo-lang-Q869",
 "geo-lang-Q874",
-"geo-cur-Q43",
-"geo-cur-Q678",
-"geo-cur-Q754",
-"geo-cur-Q863",
-"geo-cur-Q874",
-"geo-cur-Q948",
 "is-badr-year",
 "hv-tuesday",
 "hv-tharid",
-"hv-thamud"
+"hv-thamud",
+"geo-cur-Q902",
+"geo-cur-Q232",
+"geo-cur-Q711",
+"geo-cur-Q683"
 ],
 "U": [
 "geo-rev-Q1036",
@@ -2078,15 +2081,11 @@
 "geo-rev-Q77",
 "geo-lang-Q212",
 "geo-lang-Q265",
-"geo-cur-Q1036",
-"geo-cur-Q265",
 "geo-cur-Q30",
 "geo-cur-Q695",
 "geo-cur-Q702",
 "geo-cur-Q709",
-"geo-cur-Q736",
-"geo-cur-Q77",
-"geo-cur-Q878"
+"geo-cur-Q736"
 ],
 "V": [
 "geo-cap-Q1042",
@@ -2100,9 +2099,7 @@
 "geo-rev-Q881",
 "el-bysym-23",
 "geo-lang-Q881",
-"geo-cur-Q686",
-"geo-cur-Q881",
-"geo-cur-Q717"
+"geo-cur-Q686"
 ],
 "W": [
 "geo-cap-Q1030",
@@ -2110,13 +2107,8 @@
 "geo-cap-Q36",
 "geo-cap-Q664",
 "hi-wright",
-"geo-cur-Q1007",
-"geo-cur-Q1032",
-"geo-cur-Q1041",
-"geo-cur-Q912",
-"geo-cur-Q945",
-"geo-cur-Q965",
-"hv-wolf"
+"hv-wolf",
+"geo-cur-Q423"
 ],
 "X": [
 "el-bysym-54"
@@ -2128,7 +2120,8 @@
 "qu-next-9",
 "qu-next-11",
 "qu-next-35",
-"geo-cur-Q17"
+"geo-cur-Q17",
+"geo-cur-Q148"
 ],
 "Z": [
 "geo-cap-Q224",
@@ -2137,36 +2130,35 @@
 "el-bysym-30",
 "el-bysym-40",
 "is-zakat-def",
-"geo-cur-Q36",
-"geo-cur-Q953"
+"geo-cur-Q36"
 ]
 },
 "en_coverage": {
-"A": 251,
-"B": 62,
-"C": 53,
-"D": 25,
-"E": 70,
-"F": 22,
-"G": 24,
-"H": 18,
-"I": 14,
-"J": 7,
-"K": 25,
-"L": 27,
-"M": 68,
-"N": 56,
+"A": 242,
+"B": 53,
+"C": 41,
+"D": 57,
+"E": 65,
+"F": 40,
+"G": 21,
+"H": 17,
+"I": 10,
+"J": 5,
+"K": 28,
+"L": 28,
+"M": 61,
+"N": 51,
 "O": 15,
-"P": 39,
-"Q": 6,
-"R": 26,
-"S": 82,
-"T": 34,
-"U": 16,
-"V": 14,
-"W": 12,
+"P": 50,
+"Q": 5,
+"R": 35,
+"S": 75,
+"T": 32,
+"U": 12,
+"V": 12,
+"W": 7,
 "X": 1,
-"Y": 7,
-"Z": 8
+"Y": 8,
+"Z": 7
 }
 }

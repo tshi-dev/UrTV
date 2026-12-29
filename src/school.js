@@ -2,11 +2,11 @@
 // what it counts is the home app's to say (SchoolRule.java, through UrtvNative.school): this page tells it the city's day and minute, the house's Hijri day and its own weather once a minute, and
 // only draws the answer. Built into dist/school.js (and school-en.js) by src/build.py, read by the page (morningTick, loadPart) from four in the morning on. Nothing here has a timer.
 const SCM_STAMP = 'SCHOOL_BUILD:__BUILD__:', SCM_EN = document.documentElement.lang === 'en';
-let SCM = null, SCM_EL = null, SCM_AT = -1, SCM_NEXT = 0, SCM_SINCE = 0, SCM_FOCUS = 0, SCM_MINE = false, SCM_GONE = 0;
+let SCM = null, SCM_EL = null, SCM_AT = -1, SCM_NEXT = 0, SCM_SINCE = 0, SCM_OPEN = 0, SCM_FOCUS = 0, SCM_MINE = false, SCM_GONE = 0;
 function scmAsk(day, min){
   const h = hijriToday();
   let q = 'day=' + day + '&min=' + min + '&hy=' + h.y + '&hm=' + h.m + '&hd=' + h.d;
-  if(WX.where === CONFIG.latitude + ',' + CONFIG.longitude && Date.now() - WX.at < WX_STALE_MS && typeof WX.temp === 'number') q += '&temp=' + WX.temp.toFixed(1) + '&code=' + WX.code;
+  if(WX.where === CONFIG.latitude + ',' + CONFIG.longitude && Date.now() - WX.at < WX_STALE_MS && [WX.temp, WX.code].every(Number.isFinite)) q += '&temp=' + WX.temp.toFixed(1) + '&code=' + WX.code;
   try{ return JSON.parse(window.UrtvNative.school(q)); }catch(e){ return null; }
 }
 function scmTick(p){
@@ -32,9 +32,9 @@ function scmDraw(){
   setText(q('.scm-u'), SCM_EN ? n === 1 ? 'minute' : 'minutes' : n === 2 ? 'دقيقتين' : n >= 3 && n <= 10 ? 'دقائق' : 'دقيقة');
   const boxes = [];
   if(typeof s.take === 'number') boxes.push([ar(Math.round(WX.temp)) + '°', take[s.take] || WX_CODES[WX.code] || '']);
-  if(s.what) boxes.push([(SCM_EN ? 'Today: ' : 'اليوم ') + s.what, s.whose]);
+  if(s.what) boxes.push([s.what, s.whose, SCM_EN ? 'Today: ' : 'اليوم ']);   // the person's own words, each in its own direction (bdi)
   boxes.push(['طلعنا', s.off ? 'وينطفي التلفزيون' : 'الله يحفظكم']);
-  if(setHTML(q('.scm-bx'), boxes.map(b => '<div><b>' + esc(b[0]) + '</b><p>' + esc(b[1]) + '</p></div>').join(''))) q('.scm-bx').querySelectorAll('b,p').forEach(b => {   // one line each, smaller when they need it
+  if(setHTML(q('.scm-bx'), boxes.map(b => '<div><b>' + (b[2] || '') + '<bdi>' + esc(b[0]) + '</bdi></b><p><bdi>' + esc(b[1]) + '</bdi></p></div>').join(''))) q('.scm-bx').querySelectorAll('b,p').forEach(b => {   // one line each, smaller when they need it
     const r = b.clientWidth / (b.scrollWidth || 1);
     if(r > 0 && r < 1) b.style.fontSize = parseFloat(getComputedStyle(b).fontSize) * Math.max(.55, r * .98) + 'px';
   });
@@ -92,6 +92,7 @@ function scmKey(k){
   if(k === 'away') return false;
   if(Date.now() - SCM_SINCE < 1000) return true;   // pressed for what was there before it: its button turns the TV off
   if(k === 'move' || k === 'up' || k === 'down'){ if(!SCM.kids) scmFocus(k === 'up' ? 1 : k === 'down' ? 0 : 1 - SCM_FOCUS); return true; }
+  if(k !== 'back' && Date.now() - SCM_OPEN < 1000) return true;   // a second OK meant for the card that has just gone
   remNative('schoolPress', k === 'back' ? 'today' : SCM_FOCUS ? 'never' : 'gone', SCM.day, SCM.leave);
   SCM_GONE = SCM.day * 1440 + (k === 'back' || SCM_FOCUS ? 1440 : SCM.leave);   // not again, also while the home is still writing it; the second time of the day may still come
   SCM = null;
@@ -105,7 +106,7 @@ MORNING = {
   stamp: SCM_STAMP,
   tick: scmTick,
   heard: scmDraw,   // an adhan began or ended
-  back: () => { if(SCM_EL){ SCM_MINE = false; scmDraw(); } },   // a card over it was closed and has just given the keys back to the app: they are this page's again, at once
+  back: () => { if(SCM_EL){ SCM_MINE = false; SCM_OPEN = Date.now(); scmDraw(); } },   // a card over it was closed and has just given the keys back to the app: they are this page's again, at once (its buttons a second later: scmKey)
   asks: () => !!SCM,
   up: () => !!SCM_EL,
   key: scmKey,

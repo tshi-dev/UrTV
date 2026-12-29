@@ -84,9 +84,9 @@ public final class SaverCardsRun {
     say("couch after another look: the approved row again", String.join(",", p.homePanels()), three);
     // R-1014: the walk through a new TV's pages (fake TVs, round 37): the tvOS home had its photo and no card, and its settings said «البطاقات: بدون»
     sp.m.clear();
-    say("tvos: its preview shows the cards it comes with", p.lookOf("tvos")[5], three);
+    say("the key of «tvOS» (R-1561: «رَحب» with its cards hidden): its preview shows none", p.lookOf("tvos")[5], "none");
     p.setPreset("tvos");
-    say("tvos on a new TV: the same three, one at a time", String.join(",", p.homePanels()), three);
+    say("...on a new TV: the three are kept, hidden", String.join(",", p.homePanels()), three);
     p.setPreset("tv");
     say("...and none on the usual look again", p.homePanels(), new ArrayList<String>());
     p.setPreset("couch"); p.setPreset("tv"); p.setPreset("tvos");
@@ -120,8 +120,8 @@ public final class SaverCardsRun {
     say("kept: the person's changes on it", look(p), mine);
     p.setPreset("tv");
     say("kept: the usual look has none of them (the settings screen is the person's own choice, as before)", look(p), usual.replace("buttons", "tvos"));
-    p.setPreset("tvos");
-    say("kept: nor has another look", look(p), "tvos tvos plain glass nextprayer,nextmatch,hourly tvos");
+    p.setPreset("sport");   // R-1561: it was «tvOS» here, which is this look itself now
+    say("kept: nor has another look", p.preset() + " " + p.homeLayout() + " " + p.appsStyle().equals("zoom") + " " + p.homePanel().equals("verse"), "sport football false false");
     String[] seen = p.lookOf("couch");
     p.setPreset("couch");
     say("kept: chosen again, the changes are back", look(p), mine);
@@ -152,16 +152,17 @@ public final class SaverCardsRun {
     say("kept: «خلّ بطاقاتي» after a design without cards: the cards are there", p.homePanel(), "hourly");
 
     sp.m.clear();
-    p.setPreset("tvos");
+    p.setPreset("couch");
     p.setHomeLayout("classic");
-    p.setHomeClock("glass");
+    p.setHomeClock("plain");
     p.setPreset("calm");
-    p.setPreset("tvos");
-    say("kept: the layout is the look itself: tvOS chosen again is tvOS, with the other change", p.lookKey() + " " + p.homeLayout() + " " + p.homeClock(), "tvos tvos glass");
+    p.setPreset("couch");
+    say("kept: the layout is the look itself: «رَحب» chosen again is «رَحب», with the other change", p.lookKey() + " " + p.homeLayout() + " " + p.homeClock(), "couch couch plain");
     p.setHomeLayout("classic");
     say("kept: ...and so does its picture", p.lookOf("couch")[0], "couch");
-    p.chooseLook("tvos", false);
-    say("kept: OK on the look that is on gives its layout back and nothing else goes", p.homeLayout() + " " + p.homeClock(), "tvos glass");
+    p.chooseLook("couch", false);
+    say("kept: OK on the look that is on gives its layout back and nothing else goes", p.homeLayout() + " " + p.homeClock(), "couch plain");
+    p.setPreset("tv");
     sp.m.put("presetMine_couch", "layout=classic\nclock=plain");
     say("kept: what build 739 kept of a layout is not shown", p.lookOf("couch")[0] + " " + p.lookOf("couch")[2], "couch plain");
     p.setPreset("couch");

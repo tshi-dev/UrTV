@@ -33,7 +33,7 @@ def outside_quotes(line):   # the text of a line outside '…' and "…" (a TV c
             out.append(c)
     return "".join(out)
 
-EARLY = re.compile(r"\|\s*(grep\s+-[A-Za-z]*q|head\b)")
+EARLY = re.compile(r"(?<!\|)\|(?!\|)\s*(grep\s+-[A-Za-z]*q|head\b)")
 hits = []
 for f in sorted(glob.glob(os.path.join(ROOT, "optimize", "*.sh"))):
     for n, line in enumerate(open(f, encoding="utf-8"), 1):

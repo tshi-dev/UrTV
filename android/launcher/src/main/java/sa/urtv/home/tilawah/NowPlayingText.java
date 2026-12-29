@@ -1,9 +1,8 @@
 package sa.urtv.home.tilawah;
 
 /**
- * What the home screen's «يُتلى الآن» card says, with no Android in it (tests/NowPlayingTextRun.java runs it): two lines, the
- * surah or station and then who recites it (and the sleep timer when one is set); a hint instead of the second line while the card
- * has the focus.
+ * What the home screen's «يُتلى الآن» card says, with no Android in it (tests/NowPlayingTextRun.java runs it): one line, the
+ * surah or station (or what failed) and the minutes of a sleep timer; a screen reader hears who recites it too, and what the keys do.
  */
 final class NowPlayingText {
     private NowPlayingText() {}
@@ -40,7 +39,13 @@ final class NowPlayingText {
         return sleepMinutes > 0 ? sa.urtv.home.S.t("%s، نوم %s د", s, digits(String.valueOf(sleepMinutes))) : s;
     }
 
-    /** What the keys do while the card has the focus: OK pauses or plays, a long OK opens the player, ◀ ▶ the previous and next surah (not for a station) */
+    /** the minutes left of a sleep timer, on the card's one line after the title: «نوم ٢٣ د»; "" with none */
+    static String timer(int sleepMinutes) { return sleepMinutes > 0 ? sa.urtv.home.S.t("نوم %s د", digits(String.valueOf(sleepMinutes))) : ""; }
+
+    /** the card's one line (R-1515): what failed or that it loads for as long as that lasts, else the surah or the station */
+    static String line(String title, String note) { return note == null || note.isEmpty() ? title : note; }
+
+    /** What the keys do, a screen reader's hint on the card (no help text on the screen, R-1515): OK pauses or plays, a long OK opens the player, ◀ ▶ the previous and next surah (not for a station) */
     static String hint(boolean radio) {
         return radio ? sa.urtv.home.S.t("اختيار: إيقاف/تشغيل، مطولًا: فتح")
                 : sa.urtv.home.S.t("اختيار: إيقاف/تشغيل، يمين/يسار: السورة، مطولًا: فتح");

@@ -40,12 +40,19 @@ saver_keys, home_keys, adhan_keys = lists("SAVER_KEYS"), lists("HOME_KEYS"), lis
 PUT = {"Boolean": "b", "Int": "i", "Long": "l", "Float": "f", "String": "s"}
 
 
+ONE_LOOK = dict(re.findall(r'\b([A-Z]+) = "(\w+)"', next(l for l in read(APP / "OneLook.java").splitlines() if "String WERE = " in l)))
+
+
 def written(sources):
     """key -> the set of types it is written with (put<Type>("key"... and put<Type>("prefix" + ...))"""
     out = {}
     for src in sources:
         for t, k, plus in re.findall(r'put(Boolean|Int|Long|Float|String)\("([A-Za-z0-9_]+)"\s*(\+)?', src):
             out.setdefault(k + ("*" if plus else ""), set()).add(PUT[t])
+        for line in src.splitlines():   # R-1561: the one look's own keys, written by their names in OneLook
+            if "putString(" in line:
+                for n in re.findall(r"OneLook\.([A-Z]+)\b", line):
+                    if n in ONE_LOOK: out.setdefault(ONE_LOOK[n], set()).add(PUT["String"])
     return out
 
 

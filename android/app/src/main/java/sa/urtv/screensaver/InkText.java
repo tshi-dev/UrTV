@@ -6,16 +6,15 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.Typeface;
-import android.widget.TextView;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
  * R-1185: a TextView in a box of its own. One letter, or a number of up to three digits, is drawn by its INK (its dots too) in the middle of the box (GlyphCentre), not by the font's
- * line box, which puts ع ح م ر up to 14 px low and ط high; the padding that seats a word is left out. Any other text is drawn as every TextView draws it.
+ * line box, which puts ع ح م ر up to 14 px low and ط high; the padding that seats a word is left out. Any other text is drawn as every WordsText draws it.
  */
-final class InkText extends TextView {
+final class InkText extends WordsText {
     InkText(Context c) { super(c); }
 
     /** stands alone: one letter or sign, or a short number */

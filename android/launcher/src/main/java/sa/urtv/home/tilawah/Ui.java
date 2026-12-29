@@ -144,12 +144,20 @@ final class Ui {
         return sa.urtv.home.DigitsText.convert(s, sa.urtv.home.Digits.latin());   // the screensaver's «الأرقام» setting
     }
 
+    /** R-1576: a list goes out softly where there is more, as the settings do; a weak TV keeps the plain edge (the fade is a layer more in every frame) */
+    static void fade(android.widget.ListView list) {
+        list.setVerticalFadingEdgeEnabled(!sa.urtv.home.Ram.low(list.getContext()));
+        list.setFadingEdgeLength(Math.round(28 * list.getResources().getDisplayMetrics().density));
+    }
+
     /** the row the remote stands on is seen whole: after a heading the list stepped too little, and the row was cut at the edge */
     static void whole(android.widget.ListView list, android.view.View row) {
         if (row == null) return;
         list.post(() -> {
             if (row.getParent() != list) return;
-            int under = row.getBottom() - (list.getHeight() - list.getPaddingBottom()), over = list.getPaddingTop() - row.getTop();
+            int soft = list.getVerticalFadingEdgeLength(), at = list.getPositionForView(row);   // R-1576: clear of the fade, but at the list's own two ends there is none
+            int under = row.getBottom() + (at < list.getCount() - 1 ? soft : 0) - (list.getHeight() - list.getPaddingBottom()), over = list.getPaddingTop() + (at > 0 ? soft : 0) - row.getTop();
+            if (at == 1 && (list.getFirstVisiblePosition() > 0 || list.getChildAt(0).getTop() < list.getPaddingTop())) { list.setSelectionFromTop(1, list.getHeight() / 2); return; }   // the first heading comes with its first row: the list closes the gap over it
             if (under > 0) list.scrollListBy(under); else if (over > 0) list.scrollListBy(-over);
         });
     }

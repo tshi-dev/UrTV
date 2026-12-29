@@ -190,8 +190,8 @@ function tkCounts(m, d, eve, i){
   if(m === 12) return i === 5 ? d >= 10 && d <= 13 : d >= 9 && (d <= 12 || d === 13 && i <= 2);
   return m === 10 ? d === 1 && (i === 0 || i === 5) : m === 9 && eve && (i === 3 || i === 4);
 }
-// when its card comes, in minutes of today: after the iqama and the prayer
-const tkAt = (i, times, friday) => i === 5 ? times[4] - 1440 + CONFIG.iqama.Isha + 10 : times[i] + (i === 1 && friday ? 40 : CONFIG.iqama[TK_PRAYERS[i]] + 10);
+// when its card comes, in minutes of today: after the iqama and the prayer. times: the five of today, then yesterday's own Isha (tkLast)
+const tkAt = (i, times, friday) => i === 5 ? times[times.length > 5 ? 5 : 4] - 1440 + CONFIG.iqama.Isha + 10 : times[i] + (i === 1 && friday ? 40 : CONFIG.iqama[TK_PRAYERS[i]] + 10);
 const tkDue = (h, eve, min, times, friday, from = 0, stay = TK_STAY) => [0, 1, 2, 3, 4, 5].findIndex(i => tkCounts(h.m, h.d, eve, i) && min >= tkAt(i, times, friday) + from && min < tkAt(i, times, friday) + from + stay);
 // the page's turn: minutes 20 to 25 of the half hour, after the greeting's; the Fitr from Maghrib of its eve to 20 minutes after the sunrise, the Adha once after each prayer. Its small line, or ''
 function tkTurn(h, eve, min, times, rise, friday){
@@ -214,8 +214,18 @@ function tkAway(){   // «تم», or any key: until the next prayer
   tkHide();
   return true;
 }
+let TK_LAST = {};
+function tkLast(n){   // day n - 1's own Isha in minutes of that day (past 1440: after its midnight), worked out once
+  const y = new Date((n - 1) * 86400000), key = n + '|' + CONFIG.prayerAdj;
+  if(TK_LAST.key !== key){
+    const [h, mi] = adjustedTimes(computePrayers({y: y.getUTCFullYear(), mo: y.getUTCMonth() + 1, d: y.getUTCDate()})).Isha.split(':').map(Number);
+    TK_LAST = {key, at: h * 60 + mi};
+  }
+  return TK_LAST.at;
+}
 function tkDraw(p, n){
   const h = houseHijri(n), min = p.h * 60 + p.mi, times = TK_PRAYERS.map(k => { const x = PRAYERS.find(q => q.key === k); return x ? x.h * 60 + x.mi : NaN; }), rise = sdMins('Sunrise');
+  if(CONFIG.takbeer) times.push(tkLast(n));
   const may = CONFIG.takbeer && !CONFIG.widget && !ADHAN_LIVE && !(IFTAR && IFTAR.up()) && !clockOff(), e = may ? eidAt(n, 1439, 0, true, '') : null, eve = !!e && e.eid === 10 && !e.n;
   const line = may && !_Q.get('clean') ? tkTurn(h, eve, min, times, rise == null ? 360 : rise, isFriday()) : '';
   tkPage(line, h.m === 12, p);

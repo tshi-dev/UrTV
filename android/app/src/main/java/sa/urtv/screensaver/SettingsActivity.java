@@ -258,7 +258,7 @@ public class SettingsActivity extends Activity {
         panesLp.bottomMargin = Math.round(getResources().getDisplayMetrics().heightPixels * 0.03f);   // the list down to the 3 % safe area (the hint is on top now)
         if (cs != null) panesLp.bottomMargin = cs.px(CouchStyle.HINT_BOTTOM + 3.25f);   // «كنبة»: the line of help has the band under the rows
         column.addView(panes, panesLp);
-        hint = new TextView(this);
+        hint = new WordsText(this);
         hint.setTextColor(look.sub);
         hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         hint.setTypeface(font("Thmanyah-Regular"));
@@ -685,7 +685,7 @@ public class SettingsActivity extends Activity {
         sidePane();
         if (cs != null) couchHead(); else {
         // the pane's head: the section's name, its line, and what is set in it now (the mockup)
-        TextView title = new TextView(this);
+        TextView title = new WordsText(this);
         title.setText(conv(SettingsHub.name(screen)));
         if (group != null) title.setText(conv(group));
         title.setTextColor(look.text);
@@ -955,7 +955,7 @@ public class SettingsActivity extends Activity {
         // «المظهر»: one page for everything about the look of both apps (AppearanceActivity), each choice with its picture
         // 4.3.3 «الواجهة»: the home as it was (the default), the football home, or «الآفاق» (a scene with the glass clock behind its scenery); and the scene packs
         // 4.4 the owner: one switch; on applies the Couch preset and keeps the person's own values, off puts them back (Prefs.setCouch)
-        // 4.4 the owner: «أشكال جاهزة», seven looks at once (Prefs.setPreset); with PRESETS_REPLACE_COUCH it takes the place of «شكل كنبة»
+        // 4.4 the owner: «أشكال جاهزة», six looks at once (Prefs.setPreset); with PRESETS_REPLACE_COUCH it takes the place of «شكل كنبة»
         // 4.5 «المظهر» over the live home (LookPanelActivity): the looks and the parts, each shown on the home under the focus, kept with OK
         if (prefs.uiPanel()) row("المظهر على الرئيسية", "الأشكال الجاهزة والتخطيط والخلفية والساعة وشكل التطبيقات، تراها على الرئيسية قبل ما تختار", R.drawable.ic_eye,
             new Runnable() { public void run() {
@@ -985,17 +985,21 @@ public class SettingsActivity extends Activity {
         // 4.4 beta 2 (the owner, docs/mockups/full-look 06): after «… بدون بطاقات», the hidden cards come back from here, fitted to the look
         if (!prefs.hiddenCards().isEmpty()) row("رجّع بطاقاتك", "بطاقاتك قبل التصميم، بنفس ترتيبها", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.restoreHiddenCards(); String n = prefs.takeFitNote(); render(); if (n != null) notice(n); } });
-        if (!Prefs.PRESETS_REPLACE_COUCH) row("شكل كنبة", prefs.couchLabel(), R.drawable.ic_eye, new Runnable() { public void run() { flipCouch(); } });
+        if (!Prefs.PRESETS_REPLACE_COUCH) row("شكل رَحب", prefs.couchLabel(), R.drawable.ic_eye, new Runnable() { public void run() { flipCouch(); } });
         row("التخطيط", Prefs.homeLayoutLabel(prefs.homeLayout()), R.drawable.ic_eye, new Runnable() { public void run() { pickHomeLayout(); } });
         // 4.4 «ترتيب الشاشة»: where the cards are, by picture (the home's page: LayoutsActivity)
         row("ترتيب الشاشة", "couch".equals(prefs.homeLayout()) ? Prefs.cardsPlaceLabel(prefs.cardsPlace()) : "صف بطاقات أو بطاقة كبيرة أو على الجنب", R.drawable.ic_eye, new Runnable() { public void run() {
             if (Boolean.TRUE.equals(homeCleanSeen())) { toast("طفّ الوضع البسيط أول، عشان تشوف الأشكال على شاشتك"); openClean(); return; }
             openHomePage("LayoutsActivity"); } });
+        // R-1561: the five choices of «رَحب», the same as in the control centre's «شكل الشاشة»; only while it is the look
+        if (roomy()) row("شكل الشاشة", S.t("البطاقات %s، والساعة %s", conv(prefs.roomSaid("cards")), conv(prefs.roomSaid("clock"))), R.drawable.ic_eye, new Runnable() { public void run() { pickRoom(0); } });
         row("الخلفية", Prefs.homeBgLabel(prefs.homeBg()), R.drawable.ic_eye, new Runnable() { public void run() {
             pickOne("الخلفية", Prefs.HOME_BG_NAMES, java.util.Arrays.asList(Prefs.HOME_BGS).indexOf(prefs.homeBg()), i -> prefs.setLookPart("bg", Prefs.HOME_BGS[i])); } });
-        row("الساعة", Prefs.homeClockLabel(prefs.homeClock()) + couchFixed(), R.drawable.ic_eye, new Runnable() { public void run() {
+        row("الساعة", roomy() ? prefs.roomSaid("clock") : Prefs.homeClockLabel(prefs.homeClock()), R.drawable.ic_eye, new Runnable() { public void run() {
+            if (roomy()) { pickRoomRow("clock"); return; }
             pickOne("الساعة", Prefs.HOME_CLOCK_NAMES, java.util.Arrays.asList(Prefs.HOME_CLOCKS).indexOf(prefs.homeClock()), i -> prefs.setLookPart("clock", Prefs.HOME_CLOCKS[i])); } });
-        row("شكل التطبيقات", Prefs.appsStyleLabel(prefs.appsStyle()) + couchFixed(), R.drawable.ic_eye, new Runnable() { public void run() {
+        row("شكل التطبيقات", roomy() ? ("wide".equals(prefs.room("icons")) ? "أيقونات عريضة" : "أيقونات مربعة") : Prefs.appsStyleLabel(prefs.appsStyle()), R.drawable.ic_eye, new Runnable() { public void run() {
+            if (roomy()) { pickRoomRow("icons"); return; }
             pickOne("شكل التطبيقات", Prefs.HOME_APPS_NAMES, java.util.Arrays.asList(Prefs.HOME_APPS).indexOf(Prefs.appsWay(prefs.appsStyle())), i -> prefs.setLookPart("apps", Prefs.HOME_APPS[i])); } });
         row("مكان جلوسك", Prefs.sitName(prefs.sit()), R.drawable.ic_eye, new Runnable() { public void run() {
             pickOne("مكان جلوسك", Prefs.SIT_NAMES, java.util.Arrays.asList(Prefs.SITS).indexOf(prefs.sit()), i -> { prefs.setSit(Prefs.SITS[i]); root.post(() -> sitSeen()); }); } });
@@ -1005,14 +1009,14 @@ public class SettingsActivity extends Activity {
         row("زجاج البطاقات", prefs.cardGlassLabel(), R.drawable.ic_eye, new Runnable() { public void run() {
             pickOne("زجاج البطاقات", Prefs.CARD_GLASS_NAMES, GlassStyle.cardGlass(prefs.cardGlass()), i -> prefs.setCardGlass(Prefs.CARD_GLASS[i])); } });
         // 4.4 beta 2 (the owner): «محاذاة التطبيقات», the apps row in the middle (the default), right or left, in every look; the clock never moves
-        row("محاذاة التطبيقات", Prefs.appsAlignLabel(prefs.appsAlign()) + (tvosFixed().isEmpty() ? couchFixed() : ""), R.drawable.ic_eye, new Runnable() { public void run() {
+        row("محاذاة التطبيقات", Prefs.appsAlignLabel(prefs.appsAlign()) + couchFixed(), R.drawable.ic_eye, new Runnable() { public void run() {
             pickOne("محاذاة التطبيقات", Prefs.APPS_ALIGN_NAMES, java.util.Arrays.asList(Prefs.APPS_ALIGNS).indexOf(prefs.appsAlign()), i -> { prefs.setAppsAlign(Prefs.APPS_ALIGNS[i]); prefs.lookChanged(); }); } });
         // 4.5 «زجاجي»: its size and rows (the two rows always here, so the way can be set up before it is chosen)
-        row("حجم الشريط الزجاجي", Prefs.glassSizeLabel(prefs.glassSize()) + tvosFixed(), R.drawable.ic_eye, new Runnable() { public void run() {
+        row("حجم الشريط الزجاجي", Prefs.glassSizeLabel(prefs.glassSize()), R.drawable.ic_eye, new Runnable() { public void run() {
             String[] names = new String[Prefs.GLASS_SIZES.length];
             for (int k = 0; k < names.length; k++) names[k] = conv(Prefs.glassSizeLabel(Prefs.GLASS_SIZES[k]));   // the digits of «الأرقام»
             pickOne("حجم الشريط الزجاجي", names, java.util.Arrays.asList(Prefs.GLASS_SIZES).indexOf(prefs.glassSize()), i -> prefs.setGlassSize(Prefs.GLASS_SIZES[i])); } });
-        row("صفوف الشريط الزجاجي", Prefs.glassRowsLabel(prefs.glassRows()) + tvosFixed(), R.drawable.ic_eye, new Runnable() { public void run() {
+        row("صفوف الشريط الزجاجي", Prefs.glassRowsLabel(prefs.glassRows()), R.drawable.ic_eye, new Runnable() { public void run() {
             pickOne("صفوف الشريط الزجاجي", Prefs.GLASS_ROWS_NAMES, java.util.Arrays.asList(Prefs.GLASS_ROWS).indexOf(prefs.glassRows()), i -> prefs.setGlassRows(Prefs.GLASS_ROWS[i])); } });
         row("حزم الآفاق", labels(Prefs.SCENE_PACKS, prefs.scenePacks(), "آفاق السعودية"), R.drawable.ic_eye,
             new Runnable() { public void run() { pickMany("scenePacks", "حزم الآفاق", Prefs.SCENE_PACKS, "لو ما اخترت: آفاق السعودية"); } });
@@ -1406,7 +1410,7 @@ public class SettingsActivity extends Activity {
         head.setOrientation(LinearLayout.HORIZONTAL);
         head.setGravity(Gravity.CENTER_VERTICAL);
         head.setPadding(0, 0, 0, dp(16));
-        TextView title = new TextView(this);
+        TextView title = new WordsText(this);
         title.setText(Words.of(screen == null ? "الإعدادات" : SettingsHub.name(screen)));   // the audit: one title (it was «تلفزيونك» over «الإعدادات»)
         title.setTextColor(look.text);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 44);
@@ -1419,7 +1423,7 @@ public class SettingsActivity extends Activity {
      * «شكل كنبة» flipped here: the home's look changes with it (Prefs.setCouch), and so does this screen: the settings open again in the other layout,
      * on its look section with the focus on the switch.
      */
-    /** «أشكال جاهزة»: the page of the seven looks (LooksPage, over the whole screen); OK on one sets it, Back changes nothing */
+    /** «أشكال جاهزة»: the page of the six looks (LooksPage, over the whole screen); OK on one sets it, Back changes nothing */
     private void pickPreset() {
         LooksPage.open(this, prefs, look, pics, font("ThmanyahDisplay-Bold"), font("Thmanyah-Regular"), font("Thmanyah-Medium"), this::pickLook, this::backLook);
     }
@@ -1494,7 +1498,7 @@ public class SettingsActivity extends Activity {
         List<String[]> swaps = new ArrayList<>();
         String layout = Prefs.PRESET_VALUES[java.util.Arrays.asList(Prefs.PRESETS).indexOf(key)][0];
         List<String> own = prefs.keptCards(key);   // R-774: the cards the person had on this look come back with it
-        List<String> kept = own != null ? own : CardFit.fitted(mine, "tvos".equals(key) ? "tvos" : layout == null ? prefs.homeLayout() : layout, swaps);
+        List<String> kept = own != null ? own : CardFit.fitted(mine, layout == null ? prefs.homeLayout() : layout, swaps);
         StringBuilder keptNames = new StringBuilder();
         for (String c : kept) { if (keptNames.length() > 0) keptNames.append("، "); keptNames.append(Prefs.panelName(c)); }
         String intro = mine.size() == 1 ? "عندك على الرئيسية بطاقة واحدة." : mine.size() == 2 ? "عندك على الرئيسية بطاقتان."
@@ -1506,23 +1510,49 @@ public class SettingsActivity extends Activity {
         pickOneWithLines(String.format(java.util.Locale.ROOT, "%s: وش تبي مع بطاقاتك؟", name), intro, labels, subs, i -> applyPreset(key, i == 1));
     }
 
+    /** «رَحب» is the look: its own choices stand in the place of the other looks' */
+    private boolean roomy() { return OneLook.KEY.equals(prefs.homeLayout()); }
+    /** what a row of «شكل الشاشة» does now, one line */
+    String roomLine(int row) {
+        String line = OneLook.line(row, java.util.Arrays.asList(OneLook.VALUES[row]).indexOf(prefs.roomSeen(OneLook.ROWS[row])), Prefs.lowRam(this));
+        return row == 3 && !prefs.room("glass").isEmpty() && "shown".equals(prefs.room("cards")) ? S.t("%s، والبطاقات مثله", conv(line)) : line;
+    }
+    /** R-1561 «شكل الشاشة»: the five rows, each with its value; OK turns a row to its next value and the list stays, Back closes it */
+    private void pickRoom(int at) {
+        final int n = OneLook.ROWS.length;
+        final String[] labels = new String[n + 1], subs = new String[n + 1];
+        for (int i = 0; i < n; i++) { labels[i] = conv(OneLook.NAMES[i]) + ": " + conv(prefs.roomSaid(OneLook.ROWS[i])); subs[i] = roomLine(i); }
+        labels[n] = "رجّع الأصل";
+        subs[n] = "كل الخيارات مثل ما جا الشكل";
+        pickOneWithLines("شكل الشاشة", "", labels, subs, at, i -> {
+            if (i == n) prefs.setRoom(OneLook.RESET, ""); else prefs.setRoom(OneLook.ROWS[i], OneLook.after(i, prefs.roomSeen(OneLook.ROWS[i])));
+            render();
+            pickRoom(i);
+        });
+    }
+    private void pickRoomRow(String row) {
+        final int r = OneLook.number(row);
+        pickOne(OneLook.NAMES[r], OneLook.SAID[r], java.util.Arrays.asList(OneLook.VALUES[r]).indexOf(prefs.roomSeen(row)), i -> prefs.setRoom(row, OneLook.VALUES[r][i]));
+    }
+
     private interface OnChoice { void on(int i); }
 
     /** a short question: its line, then the choices each with its plain line under it; OK picks, Back cancels (nothing changes) */
-    private void pickOneWithLines(String title, String line, final String[] labels, final String[] subs, final OnChoice then) {
+    private void pickOneWithLines(String title, String line, final String[] labels, final String[] subs, final OnChoice then) { pickOneWithLines(title, line, labels, subs, 0, then); }
+    private void pickOneWithLines(String title, String line, final String[] labels, final String[] subs, final int at, final OnChoice then) {
         final LinearLayout box = new LinearLayout(this);
         box.setTag(WideBox.OWN);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setLayoutDirection(Dir.layout());
         box.setPadding(dp(16), dp(4), dp(16), dp(8));
-        TextView intro = new TextView(this);
+        TextView intro = new WordsText(this);
         intro.setText(conv(line));
         intro.setTextColor(look.sub);
         intro.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         intro.setTypeface(font("Thmanyah-Regular"));
         intro.setTextDirection(Dir.text());
         intro.setPadding(dp(4), 0, dp(4), dp(12));
-        box.addView(intro);
+        if (!line.isEmpty()) box.addView(intro);
         final android.widget.ListView lv = new android.widget.ListView(this);
         lv.setDividerHeight(dp(8));
         lv.setDivider(new android.graphics.drawable.ColorDrawable(0));
@@ -1535,13 +1565,13 @@ public class SettingsActivity extends Activity {
                 LinearLayout r = new LinearLayout(SettingsActivity.this);
                 r.setOrientation(LinearLayout.VERTICAL);
                 r.setPadding(dp(16), dp(10), dp(16), dp(10));
-                TextView t = new TextView(SettingsActivity.this);
+                TextView t = new WordsText(SettingsActivity.this);
                 t.setText(conv(labels[i]));
                 t.setTextColor(focusColors(look.text, look.onFocus));
                 t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19);
                 t.setTypeface(font("Thmanyah-Medium"));
                 r.addView(t);
-                TextView a = new TextView(SettingsActivity.this);
+                TextView a = new WordsText(SettingsActivity.this);
                 a.setText(conv(subs[i]));
                 a.setTextColor(focusColors(look.sub, look.onFocusSub));
                 a.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
@@ -1553,7 +1583,7 @@ public class SettingsActivity extends Activity {
         box.addView(lv, new LinearLayout.LayoutParams(-1, -2));
         final AlertDialog dialog = new Dlg(this).setTitle(title).setView(box).create();
         lv.setOnItemClickListener((p, v, pos, id) -> { dialog.dismiss(); then.on(pos); });
-        dialog.setOnShowListener(d -> { dress(dialog); lv.requestFocus(); lv.setSelection(0); });
+        dialog.setOnShowListener(d -> { dress(dialog); lv.requestFocus(); WideBox.at(lv, at); });
         dialog.show();
     }
 
@@ -1628,7 +1658,7 @@ public class SettingsActivity extends Activity {
         d.setTint(look.accent);
         ic.setImageDrawable(d);
         side.addView(ic, new LinearLayout.LayoutParams(dp(52), dp(52)));
-        TextView t = new TextView(this);
+        TextView t = new WordsText(this);
         t.setText(conv(SettingsHub.name(screen)));
         if (group != null) t.setText(conv(group));
         t.setTextColor(look.text);
@@ -1636,7 +1666,7 @@ public class SettingsActivity extends Activity {
         t.setTypeface(font("ThmanyahDisplay-Bold"));
         t.setPadding(0, dp(16), 0, dp(10));
         side.addView(t);
-        TextView a = new TextView(this);
+        TextView a = new WordsText(this);
         a.setText(conv(SettingsHub.about(screen)));
         if (group != null) a.setText(conv(SettingsHub.groupLine(group)));
         a.setTextColor(look.sub);
@@ -1645,7 +1675,7 @@ public class SettingsActivity extends Activity {
         a.setLineSpacing(dp(4), 1f);
         a.setTextDirection(Dir.text());
         side.addView(a);
-        TextView up = new TextView(this);
+        TextView up = new WordsText(this);
         up.setText(Words.of(SettingsHub.parent(screen) == null ? "رجوع إلى الأقسام" : "رجوع إلى " + SettingsHub.name(SettingsHub.parent(screen))));   // words, not «‹›» (mirrored or not by the renderer)
         up.setTextColor(look.sub);
         up.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
@@ -1717,14 +1747,14 @@ public class SettingsActivity extends Activity {
         card.addView(ic, ip);
         LinearLayout texts = new LinearLayout(this);
         texts.setOrientation(LinearLayout.VERTICAL);
-        TextView n = new TextView(this);
+        TextView n = new WordsText(this);
         n.setText(conv(name));
         n.setTextColor(look.text);
         n.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24);
         n.setTypeface(font("Thmanyah-Medium"));
         n.setSingleLine(true);
         texts.addView(n);
-        final TextView v = new TextView(this);
+        final TextView v = new WordsText(this);
         if (!summary.isEmpty()) {
             v.setTextColor(look.sub);
             v.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
@@ -1805,7 +1835,7 @@ public class SettingsActivity extends Activity {
         if (sideItems.isEmpty() && cs != null) { couchSide(); } else
         if (sideItems.isEmpty()) {
             side.removeAllViews();
-            TextView t = new TextView(this);
+            TextView t = new WordsText(this);
             t.setText(conv("الإعدادات"));
             t.setTextColor(look.text);
             t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
@@ -1863,7 +1893,7 @@ public class SettingsActivity extends Activity {
         LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(dp(22), dp(22));
         ip.setMarginStart(dp(8));
         card.addView(ic, ip);
-        TextView n = new TextView(this);
+        TextView n = new WordsText(this);
         n.setText(conv(SettingsHub.name(cat)));
         n.setTextColor(look.text);
         n.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
@@ -1906,8 +1936,7 @@ public class SettingsActivity extends Activity {
     // ---- 4.4 «كنبة»: the settings in couch-tv's style (CouchStyle; docs/mockups/settings-couchtv/, approved by the owner) ----
 
     /** 4.4 «كنبة» draws its clock, tray and cards one way (docs/design/LAYOUT.md §10): these rows keep the person's choice for the other looks and say so */
-    String couchFixed() { return "couch".equals(prefs.homeLayout()) ? "، ثابت في شكل كنبة" : tvosFixed(); }
-    private String tvosFixed() { return Prefs.TVOS_LAYOUT.equals(prefs.homeLayout()) ? "، ثابت في شكل tvOS" : ""; }   // the same in «tvOS» (§11): its clock, its one large card and its wide tiles
+    String couchFixed() { return "couch".equals(prefs.homeLayout()) ? "، ثابت في شكل رَحب" : ""; }
 
     /** «كنبة»: the veil over the home's scene, blurred, under the settings (0: another style); one flat colour on a weak TV («الوضع الخفيف») */
     private int couchVeil() {
@@ -2045,7 +2074,7 @@ public class SettingsActivity extends Activity {
         top.setLayoutDirection(Dir.layout());
         top.setGravity(Gravity.CENTER_VERTICAL);
         top.setPaddingRelative(cs.px(CouchStyle.TITLE_SIDE), 0, 0, cs.px(1f));
-        TextView t = new TextView(this);
+        TextView t = new WordsText(this);
         t.setText(conv("الإعدادات"));
         t.setTextColor(CouchStyle.WHITE);
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, cs.px(CouchStyle.TITLE));
@@ -2104,7 +2133,7 @@ public class SettingsActivity extends Activity {
         box.setLayoutDirection(Dir.layout());
         box.setGravity(Gravity.CENTER_VERTICAL);
         box.setPaddingRelative(cs.px(CouchStyle.PAD), 0, cs.px(CouchStyle.PAD), cs.px(1f));
-        TextView crumb = new TextView(this);
+        TextView crumb = new WordsText(this);
         crumb.setText(page != null ? conv(SettingsHub.name(screen)) : "");
         crumb.setVisibility(page != null ? View.VISIBLE : View.GONE);
         if (group != null) { crumb.setText(conv(SettingsHub.name(screen))); crumb.setVisibility(View.VISIBLE); }
@@ -2113,7 +2142,7 @@ public class SettingsActivity extends Activity {
         crumb.setTypeface(font("Thmanyah-Regular"));
         crumb.setTextDirection(Dir.text());
         box.addView(crumb, new LinearLayout.LayoutParams(-1, -2));
-        TextView head = new TextView(this);
+        TextView head = new WordsText(this);
         head.setText(page != null ? page.title : conv(search ? "بحث في الإعدادات" : group != null ? group : SettingsHub.name(screen)));
         head.setTextColor(CouchStyle.WHITE);
         head.setTextSize(TypedValue.COMPLEX_UNIT_PX, cs.px(CouchStyle.HEAD));
@@ -2166,7 +2195,7 @@ public class SettingsActivity extends Activity {
             tl.setMarginEnd(gap);
             card.addView(th, tl);
         }
-        TextView name = new TextView(this);
+        TextView name = new WordsText(this);
         name.setTag("name");   // adjRow changes it in place
         name.setText(label);
         name.setDuplicateParentStateEnabled(true);
@@ -2176,7 +2205,7 @@ public class SettingsActivity extends Activity {
         name.setTextDirection(Dir.text());
         TextView v = null;
         if (value != null && value.length() > 0) {
-            v = new TextView(this);
+            v = new WordsText(this);
             v.setText(value);
             v.setDuplicateParentStateEnabled(true);
             v.setTextColor(CouchStyle.ink(CouchStyle.VALUE, CouchStyle.VALUE, CouchStyle.INK_SUB));
@@ -2309,7 +2338,7 @@ public class SettingsActivity extends Activity {
         LinearLayout box = new LinearLayout(this);   // couch-tv's typing box; R-1480: the focus is a whole light block with dark words, as on every row, no white edge
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPaddingRelative(cs.px(CouchStyle.PAD), cs.px(0.875f), cs.px(CouchStyle.PAD), cs.px(1f));
-        TextView label = new TextView(this);
+        TextView label = new WordsText(this);
         label.setText(conv("اكتب كلمة، مثل: صوت، لون، مدينة"));
         label.setTextSize(TypedValue.COMPLEX_UNIT_PX, cs.px(CouchStyle.TYPE_LABEL));
         label.setTypeface(font("Thmanyah-Medium"));
@@ -3766,13 +3795,13 @@ public class SettingsActivity extends Activity {
                 LinearLayout r = new LinearLayout(SettingsActivity.this);
                 r.setOrientation(LinearLayout.VERTICAL);
                 r.setPadding(dp(16), dp(10), dp(16), dp(10));
-                TextView n = new TextView(SettingsActivity.this);
+                TextView n = new WordsText(SettingsActivity.this);
                 n.setText(conv(labels[i]));
                 n.setTextColor(focusColors(look.text, look.onFocus));   // the selected row is the solid focus fill
                 n.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19);
                 n.setTypeface(font("Thmanyah-Medium"));
                 r.addView(n);
-                TextView a = new TextView(SettingsActivity.this);
+                TextView a = new WordsText(SettingsActivity.this);
                 a.setText(conv(about[i]));
                 a.setTextColor(focusColors(look.sub, look.onFocusSub));
                 a.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
@@ -4606,10 +4635,8 @@ public class SettingsActivity extends Activity {
 
     /** «الواجهة»: the home's layout, «العادية» (the default), «كرة القدم» (the weather, the prayers and today's games over the same favourites bar) or «الآفاق» (4.3.3). */
     private void pickHomeLayout() {
-        // 4.4 beta 2 (the owner): «tvOS» comes with the full look «tvOS» only; listed here only while it is the layout, so the row never reads empty
         final List<String> keys = new ArrayList<>(), names = new ArrayList<>();
         for (int i = 0; i < Prefs.HOME_LAYOUTS.length; i++) {
-            if (Prefs.TVOS_LAYOUT.equals(Prefs.HOME_LAYOUTS[i]) && !Prefs.TVOS_LAYOUT.equals(prefs.homeLayout())) continue;
             keys.add(Prefs.HOME_LAYOUTS[i]);
             names.add(Prefs.HOME_LAYOUT_NAMES[i]);
         }
@@ -4717,7 +4744,7 @@ public class SettingsActivity extends Activity {
         col.setOrientation(LinearLayout.VERTICAL);
         col.setLayoutDirection(Dir.layout());
         col.setPadding(dp(14), dp(12), dp(14), dp(12));
-        TextView title = new TextView(this);
+        TextView title = new WordsText(this);
         title.setText(Words.of(half ? (l.light ? "فاتح" : "داكن") : "الإعدادات"));
         title.setTextColor(l.text);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
@@ -4726,7 +4753,7 @@ public class SettingsActivity extends Activity {
         LinearLayout tiles = new LinearLayout(this);
         tiles.setLayoutDirection(Dir.layout());
         for (int k = 0; k < (half ? 1 : 2); k++) {
-            TextView t = new TextView(this);
+            TextView t = new WordsText(this);
             t.setText(Words.of(k == 0 ? "الموقع" : "الأذان"));
             t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
             t.setTypeface(font("Thmanyah-Medium"));
@@ -4738,7 +4765,7 @@ public class SettingsActivity extends Activity {
             tiles.addView(t, tp);
         }
         col.addView(tiles, llp(-1, -2, dp(8)));
-        TextView row = new TextView(this);
+        TextView row = new WordsText(this);
         row.setText(Words.of("المدينة، الرياض"));
         row.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         row.setTypeface(font("Thmanyah-Regular"));
@@ -4931,7 +4958,7 @@ public class SettingsActivity extends Activity {
 
     private View headerView(String text) {
         if (cs != null) {   // couch-tv's group heading: small, dim, above its rows
-            TextView t = new TextView(this);
+            TextView t = new WordsText(this);
             t.setText(conv(text));
             t.setTextColor(CouchStyle.DIM);
             t.setTextSize(TypedValue.COMPLEX_UNIT_PX, cs.px(CouchStyle.SHEAD));
@@ -4942,7 +4969,7 @@ public class SettingsActivity extends Activity {
             t.setLayoutParams(new LinearLayout.LayoutParams(-1, -2));
             return t;
         }
-        TextView t = new TextView(this);
+        TextView t = new WordsText(this);
         t.setText(conv(text));
         t.setTextColor(look.accent);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
@@ -5003,7 +5030,7 @@ public class SettingsActivity extends Activity {
 
     /** One plain line in the list, in no button (nothing to focus): the first-run note at the top, the help under «الموقع». */
     private void line(String text, int color, int bottom) {
-        TextView t = new TextView(this);
+        TextView t = new WordsText(this);
         t.setText(conv(text));
         t.setTextColor(cs != null ? 0xADFFFFFF : color);   // couch-tv's info line: 68 %
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
@@ -5017,7 +5044,7 @@ public class SettingsActivity extends Activity {
 
     /** Plain lines at the end, in no button: nothing to focus, so the last row scrolls them into view. */
     private TextView note(View last, String... lines) {
-        TextView t = new TextView(this);
+        TextView t = new WordsText(this);
         t.setText(conv(android.text.TextUtils.join("\n", lines)));
         t.setTextColor(look.sub);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
@@ -5169,7 +5196,7 @@ public class SettingsActivity extends Activity {
 
         // one line, one size (the owner, build 413): the name at the start, the value at the far end (a long one wraps there, tester S7), then
         // where the row shows (4.4 the owner) after it in the same line; more than two lines go under the name (RowText)
-        final TextView name = new TextView(this);
+        final TextView name = new WordsText(this);
         name.setTag("name");   // adjRow changes it in place
         name.setText(rowTitle != null ? rowTitle : noConv ? Words.of(label) : conv(label));
         name.setTextColor(look.text);
@@ -5177,7 +5204,7 @@ public class SettingsActivity extends Activity {
         name.setTypeface(font("Thmanyah-Medium"));
         String where = SettingsHub.scopeWords(FocusKey.key(label));   // 4.4 the owner: where the row shows (the home, the screensaver, both, the whole TV)
         String full = CouchText.rowValue(value, false, where, s -> noConv ? Words.of(s) : conv(s), S.sep());   // each part into the language, then joined
-        final TextView val = new TextView(this);
+        final TextView val = new WordsText(this);
         final String shown = full == null ? "" : full;
         if (full != null) {
             val.setText(shown);
@@ -5189,7 +5216,7 @@ public class SettingsActivity extends Activity {
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, -2, 1f);
         tp.setMarginStart(dp(14));
         card.addView(new RowText(this, name, full == null ? null : val, dp(16), 0), tp);
-        final TextView chevron = new TextView(this);
+        final TextView chevron = new WordsText(this);
         chevron.setTypeface(font("Thmanyah-Regular"));
         chevron.setText("›");   // shown mirrored (‹) in the RTL row
         chevron.setTextColor(look.sub);
@@ -5235,7 +5262,7 @@ public class SettingsActivity extends Activity {
     /** «ابدأ من جديد»'s line: the start chosen, or what it does */
     private String startLabel() {
         String[] st = Parts.start(prefs.start());
-        return st == null || st[4] == null ? "بسيط، كامل، كنبة، والمزيد" : st[1];
+        return st == null || st[4] == null ? "بسيط، كامل، رَحب، والمزيد" : st[1];
     }
 
     /** «أجزاء UrTV»'s line: all on, or which are off (with the adhan said when the prayers are off: the owner) */
@@ -5272,7 +5299,7 @@ public class SettingsActivity extends Activity {
     private View offscreen() {
         if (offscreenRow == null) {
             LinearLayout v = new LinearLayout(this);
-            TextView n = new TextView(this);
+            TextView n = new WordsText(this);
             n.setTag("name");
             v.addView(n);
             offscreenRow = v;
@@ -5367,7 +5394,7 @@ public class SettingsActivity extends Activity {
     private void notice(String s) {
         if (root == null) return;
         if (noticeView == null) {
-            noticeView = new TextView(this);
+            noticeView = new WordsText(this);
             noticeView.setSingleLine(true);
             noticeView.setEllipsize(android.text.TextUtils.TruncateAt.END);
             noticeView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);

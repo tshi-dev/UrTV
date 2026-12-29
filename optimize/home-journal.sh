@@ -32,11 +32,21 @@ jsafety() {   # armed | unavailable: whether a safety switch could be kept runni
 # The ONE check for «restored» (install.sh, restore.sh, restore-home.sh and below), after PKG was asked back: it is on, it holds Home, and Home really brings it to the front.
 # Only then the safety switch goes off and the journal says so. 16: the TV answered, and it is not so; 1: the TV did not answer, or the time is up. Then the journal stays as it is and the
 # switch stays armed. The limit is real time for everything: connecting, the commands, their retries (tv.py ends itself at URTV_UNTIL); a caller that set one shares it.
-# R-1499: PKG ends and Android starts it again without end (another process at each look, nobody pressing anything): Home goes to the rescue app's own screen (turned on first where it is not)
+# R-1499: PKG ends and Android starts it again without end (a third process, or none again, nobody pressing anything): Home goes to the rescue app's own screen (turned on first where it is not)
 # and PKG is ended, as the app does (RescueHome.hold). It stays on. The safety switch of this home switch goes off then: it would open PKG again. No rescue app, or another trouble: nothing
+# 3: Home is with the rescue and the safety switch was told to stop; 0: anything else
 jhold() {
   local pkg=$1 nonce=$2 homes="cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME" on="" i
-  [ "$({ "$PY" -I optimize/tv.py "echo PIDS; for i in 1 2 3 4 5 6 7 8 9 10 11 12; do pidof $pkg; sleep 0.4 2> /dev/null || sleep 1; done" 2> /dev/null || true; } | tr -d '\r' | { grep -E '^[0-9 ]+$' || true; } | sort -u | wc -l)" -gt 1 ] || return 0
+  # R-1578: two processes are a suspicion only (Android may end a home that works once): then it is looked at as long again, and a third, or none again («-»), is the loop
+  for i in 1 2; do
+    on+=$("$PY" -I optimize/tv.py "echo PIDS; for i in 1 2 3 4 5 6 7 8 9 10 11 12; do pidof $pkg || echo -; sleep 0.4 2> /dev/null || sleep 1; done" 2> /dev/null | tr -d '\r')$'\n' || true
+    case $(awk '/^[0-9 ]+$|^-$/ { if (b != "") { if ($0 != b) loop = 1 } else if ($0 != "-") { if (a == "") a = $0; else if ($0 != a) b = $0 } } END { print b == "" ? "one" : loop ? "loop" : "two" }' <<< "$on") in
+      loop) break ;;
+      two) [ "$i" = 1 ] || return 0 ;;
+      *) return 0 ;;
+    esac
+  done
+  on=""
   for i in 1 2; do
     on=$("$PY" -I optimize/tv.py "$homes" 2> /dev/null | tr -d '\r') || return 0
     if grep -qF "sa.urtv.rescue/" <<< "$on"; then break; fi
@@ -48,6 +58,7 @@ jhold() {
   "$PY" -I optimize/tv.py "cmd package resolve-activity --brief -c android.intent.category.HOME -a android.intent.action.MAIN" 2> /dev/null | grep -F "sa.urtv.rescue/" > /dev/null || return 0
   [ -z "$nonce" ] || "$PY" -I optimize/tv.py "touch $TV_TMP/home_ok.$nonce" > /dev/null || return 0
   echo "!! $pkg crashes at its start and Android started it again without end. It was stopped, and the rescue app's own screen is the TV's home for now."
+  [ -z "$nonce" ] || return 3
 }
 
 jback() {
@@ -71,8 +82,10 @@ jback() {
     was=""; n=$((n + 1))
     "$PY" -I optimize/tv.py "input keyevent KEYCODE_HOME" > /dev/null || return 1
   done
-  jhold "$pkg" "$nonce"
-  echo "!! The TV answers, but $pkg is not its home on the screen: nothing is written as restored, and a safety switch that is armed on the TV stays so."
+  jheld=0
+  jhold "$pkg" "$nonce" || jheld=$?
+  if [ "$jheld" = 3 ]; then echo "!! Nothing is written as restored. The safety switch of the last home switch was told to stop: it would open $pkg again."
+  else echo "!! The TV answers, but $pkg is not its home on the screen: nothing is written as restored, and a safety switch that is armed on the TV stays so."; fi
   return 16
 }
 

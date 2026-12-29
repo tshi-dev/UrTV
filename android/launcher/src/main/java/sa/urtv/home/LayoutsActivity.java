@@ -57,7 +57,7 @@ public class LayoutsActivity extends MiniPage {
 
     private void mark(ConfigSnapshot k) {
         now = "couch".equals(k.homeLayout) ? k.cardsPlace : null;
-        under.setText(now == null ? S.t("هذي الترتيبات لشكل كنبة، وإذا اخترت واحد يصير شكل شاشتك") : S.t("اضغط اختيار على الشكل اللي يعجبك"));
+        under.setText(now == null ? S.t("هذي الترتيبات لشكل رَحب، وإذا اخترت واحد يصير شكل شاشتك") : S.t("اضغط اختيار على الشكل اللي يعجبك"));
         for (Cell c : cells) c.mark(c.place.equals(now));
     }
 

@@ -42,6 +42,8 @@ check("never: the light start, a start that failed, kids mode, guests, the watch
 busy = body(main, "@Override public boolean busy()").split("}", 1)[0]
 check("it waits for a page over the home, an iftar whose time is there, a question, an arranging, a card, a goal and the home's own first picture",
       all(w in busy for w in ("!appsShown", "page()", "iftar.due()", "!hasWindowFocus()", "edit != null", "appsEdit != null", "snapOverlay != null", "reminder.showing()", "KickoffOverlay.showing()")), busy)
+check("R-1590 and for the Eid's takbeer card: one of the two at a time, whichever came first", "takbeer != null && takbeer.up()" in busy
+      and "(up || (start == null || !start.box()) && eid.still()" in body(main, "private void showTakbeer("), busy)
 check("the prayer is the bar's own rule, from a minute before the adhan to the iqama", "AdhanBarText.text(" in body(read(H + "AdhanBar.java"), "static boolean prayer(") and "false, 1, " in body(read(H + "AdhanBar.java"), "static boolean prayer("))
 opens = main.split("private StartHome.Host startHost(", 1)[1].split("\n    }\n", 1)[0].split("public boolean open(", 1)[1].split("@Override", 1)[0]
 check("it opens as OK on its box does: the family's lock asks", "guarded(ParentalPolicy.TILE, entry, name, () -> openPackage(entry))" in opens and "openFavouriteInput(in)" in opens and "startActivity" not in box + app, opens)

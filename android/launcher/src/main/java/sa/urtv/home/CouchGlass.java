@@ -69,8 +69,8 @@ final class CouchGlass {
     Baked now() { return now; }
 
     /** off the UI thread: the photo as the screen shows it, small, under the look's shade, blurred once; {@code own}: the scene's own dark (-1: from its colours);
-     *  {@code fill}: the blurred copy the digits are filled with, {@code pale}, {@code digitsTop} and {@code aside}: how and where they are drawn */
-    static Baked bake(Bitmap photo, Bitmap fill, boolean pale, int digitsTop, boolean weak, int own, boolean night, int aside) {
+     *  {@code fill}: the blurred copy the digits are filled with, {@code pale}, {@code digitsTop}, {@code aside} and {@code natural}: how and where they are drawn */
+    static Baked bake(Bitmap photo, Bitmap fill, boolean pale, int digitsTop, boolean weak, int own, boolean night, int aside, boolean natural) {
         if (photo == null) return new Baked(null, CouchPlan.tint(null));
         try {
             int w = GlassStyle.W, h = GlassStyle.H;
@@ -86,7 +86,7 @@ final class CouchGlass {
                 f.getPixels(in = new int[w * h], 0, w, 0, 0, w, h);
                 if (f != fill) f.recycle();
             }
-            float[] sky = CouchPlan.sky(px, in, w, h, tint, digitsTop, pale, Dir.rtl(), night, aside);
+            float[] sky = CouchPlan.sky(px, in, w, h, tint, digitsTop, pale, Dir.rtl(), night, aside, natural);
             if (weak) return new Baked(null, tint, sky);
             px = shaded(px, w, h, tint, sky[0], sky[2]);
             return new Baked(Bitmap.createBitmap(GlassStyle.blur(px, w, h, 2), w, h, Bitmap.Config.ARGB_8888), tint, sky).of(photo);
@@ -129,6 +129,10 @@ final class CouchGlass {
 
     /** the cards' glass is there, or another one: what the page's crests stand on may be said again */
     Runnable made;
+
+    /** R-1561 «زجاج الشريط»: the tray wears the cards' own glass too (RoomPlan.glass) */
+    boolean bar;
+    void bar(boolean on) { if (bar != on) { bar = on; redraw(); } }
 
     int tint() { return now.tint; }
 
@@ -177,6 +181,9 @@ final class CouchGlass {
         return p;
     }
 
+    /** a pane of another window over the home (RoomBox): drawn when that window draws, never redrawn from here */
+    Pane loose(View host) { return new Pane(host, CouchPlan.ROUND, 0); }
+
     final class Pane extends Drawable {
         private final View host;
         private final int kind;
@@ -204,7 +211,7 @@ final class CouchGlass {
 
         /** the glass in {@code r} (the host's own px); {@code i}: which of the host's cards */
         void draw(Canvas c, int i, RectF r, float radius) {
-            int level = kind == CouchPlan.CARD ? GlassStyle.cardGlass() : -1;
+            int level = kind == CouchPlan.CARD || bar && kind == CouchPlan.TRAY ? GlassStyle.cardGlass() : -1;
             if (level >= 0) {
                 if (liquid == null) liquid = new CardGlass(host, ground, () -> { if (made != null) made.run(); });
                 liquid.draw(c, i, r, radius, level);
@@ -227,6 +234,14 @@ final class CouchGlass {
             edge.setColor(skin.line(light));
             float in = stroke / 2f;
             c.drawRoundRect(r.left + in, r.top + in, r.right - in, r.bottom - in, radius - in, radius - in, edge);
+        }
+
+        /** the blurred picture alone, for a ground of the caller's own; false: there is none */
+        boolean behind(Canvas c, RectF r, float radius) {
+            if (nowShader == null) return false;
+            host.getLocationInWindow(at);
+            picture(c, r, radius, nowShader, now.blur, 255);
+            return true;
         }
 
         private int dim;

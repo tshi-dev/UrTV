@@ -291,7 +291,7 @@ public final class LookPanelActivity extends Activity {
     // ---- small views
 
     private TextView text(String s, float size, int color, boolean bold) {
-        TextView t = new TextView(this);
+        TextView t = new WordsText(this);
         t.setText(Words.of(s));
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, cs.px(size));
         if (color != 0) t.setTextColor(color);

@@ -96,7 +96,7 @@ public class LiarActivity extends PartyActivity {
         for (int i = 0; i < game.players; i++) { int k = 0; int[] acts = new int[game.isTeller(i) ? 2 : 3]; for (int j = 0; j < 3; j++) if (t[j] != i) acts[k++] = j; phones.room.card(i, GamePhoneRoom.PICK, "", S.p("مين يكذب؟"), "", opts, acts, -1); }
     }
     private void reveal() {
-        game.reveal(); int l = game.liar(); for (int i = 0; i < game.players; i++) { score.points[i] = game.score[i]; score.last[i] = game.gained[i]; }
+        read(); game.reveal(); int l = game.liar(); for (int i = 0; i < game.players; i++) { score.points[i] = game.score[i]; score.last[i] = game.gained[i]; }
         turned(); if (game.caught) play(QuizSound.CHIME);
         if (onPhones()) for (int i = 0; i < game.players; i++) { int got = game.gained[i]; phoneSay(i, S.p("الكذّاب: %s", names[l]), S.both(() -> pointsWord(got)), "", null, null, l, game.caught ? GamePeople.LOST : GamePeople.WINK); }
         go(Screen.REVEAL);
@@ -104,6 +104,9 @@ public class LiarActivity extends PartyActivity {
     private void onward() { if (screen == Screen.REVEAL) { go(Screen.BOARD); return; } game.next(); deal(); }
     private void over() { keep(); play(QuizSound.FANFARE); if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون")); go(Screen.END); }
     @Override protected void onEndRound() { if (game != null) { game.finish(); over(); } }
+
+    /** what the phones have sent so far: also read once more before an answer is shown, or what came in the last moment would be lost (R-1607) */
+    private void read() { if (onPhones()) for (int p = 0; p < game.players; p++) { int a = phones.room.reply(p); if (a >= 0 && a < 3) game.vote(p, game.tellers()[a]); } }
 
     @Override protected void onTick(long now) {
         if (game == null) return; long age = age();
@@ -115,8 +118,7 @@ public class LiarActivity extends PartyActivity {
         if (!onPhones()) return;
         if (screen == Screen.DEAL) { boolean all = true; int n = 0; for (int t : game.tellers()) { all &= phones.room.replied(t) || away(t); if (phones.room.replied(t)) n++; } if (all || age >= DEAL_MS) tell(); else if (n != seen) { came(); seen = n; redraw(); } }
         else if (screen == Screen.VOTE) {
-            int[] t = game.tellers(); boolean all = true;
-            for (int p = 0; p < game.players; p++) { int a = phones.room.reply(p); if (a >= 0 && a < 3) game.vote(p, t[a]); all &= game.voteOf(p) >= 0 || away(p); }
+            boolean all = true; read(); for (int p = 0; p < game.players; p++) all &= game.voteOf(p) >= 0 || away(p);
             if (all || age >= VOTE_MS) reveal(); else if (game.votes() != seen) { came(); seen = game.votes(); redraw(); }
         } else if (screen == Screen.REVEAL && age >= REVEAL_MS || screen == Screen.BOARD && age >= BOARD_MS) onward();
     }

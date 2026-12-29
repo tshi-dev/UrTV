@@ -239,6 +239,7 @@ final class ScreenPage {
 
     /** into a room, on the row the settings' row {@code want} is in */
     private void enter(String to, String want) {
+        if ("زجاج البطاقات".equals(want) && room()) want = "شكل الشاشة";   // one place for the look's choices, the glass among them
         ScreenRooms.Spot s = want == null ? null : ScreenRooms.find(want, to);
         roomKey = s != null && (doorCount > 1 || ScreenRooms.HOME.equals(s.row.room)) ? s.row.room : to;
         rows = new ArrayList<>();
@@ -259,7 +260,11 @@ final class ScreenPage {
         go(ScreenRooms.LIST, row);
     }
 
+    /** «رَحب» is on: its own choices stand where the cards' glass alone does in the other looks */
+    private boolean room() { return OneLook.KEY.equals(prefs.homeLayout()); }
+
     private boolean here(ScreenRooms.Row r) {
+        if (room() && "glass".equals(r.id)) return false;
         if (host.has(r.main)) return true;
         for (String t : r.tiles) if (host.has(t)) return true;
         for (String m : r.more) if (host.has(m)) return true;
@@ -312,6 +317,7 @@ final class ScreenPage {
             case "around": return host.value("المحتوى");
             case "ayah": return Words.of(prefs.saverAyah() ? "تظهر" : "مخفية");
             case "colors": return SettingsActivity.conv(Prefs.appearanceLabel(prefs.appearance()));
+            case "room": return SettingsActivity.conv(prefs.roomSaid("cards").equals(OneLook.SAID[0][0]) ? "بطاقات ظاهرة" : "بطاقات مخفية");
             case "look": return SettingsActivity.conv(Prefs.presetName(prefs.preset()));
             default: return host.value(r.main);
         }
@@ -395,8 +401,8 @@ final class ScreenPage {
 
     private static String key(RoomChoices.Choice c) { return c.pic + "|" + (c.sketch == null ? "" : c.sketch.key()) + "|" + c.word + "|" + c.icon; }
 
-    /** the approved pictures: 222 wide in the home's room, 202 in the screensaver's */
-    private int tileW() { return ScreenRooms.HOME.equals(roomKey) ? 222 : 202; }
+    /** the approved pictures: 222 wide in the home's room, 202 in the screensaver's; the five choices of «شكل الشاشة» side by side under the picture, none past the screen's edge */
+    private int tileW() { return ScreenRooms.HOME.equals(roomKey) && !(row < rows.size() && "room".equals(rows.get(row).id)) ? 222 : 202; }
 
     private View tile(final int i, int w) {
         RoomChoices.Choice c = choices.get(i);
@@ -721,7 +727,7 @@ final class ScreenPage {
     private static String says(String name, String more) { return SettingsActivity.conv(name) + (more == null || more.isEmpty() ? "" : ". " + SettingsActivity.conv(more)); }
 
     private TextView text(String s, float size, int color, Typeface face) {
-        TextView t = new TextView(a);
+        TextView t = new WordsText(a);
         t.setText(SettingsActivity.conv(s));
         t.setTextColor(color);
         t.setTypeface(face);

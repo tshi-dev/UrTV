@@ -49,19 +49,18 @@ settings_src = (ROOT / "android/app/src/main/java/sa/urtv/screensaver/SettingsAc
 check("nothing is long-press-only: the settings' «التطبيقات والمفضلة» move, hide, change the favourites, lock (the family lock's page) and show the details",
       all(f'row("{r}"' in settings_src for r in ("تعديل المفضلة", "ترتيب كل التطبيقات", "ترتيب المفضلة", "قفل التطبيقات", "تفاصيل التطبيقات"))
       and "ACTION_MANAGE_APPLICATIONS_SETTINGS" in settings_src)
+menubox = (HOME / "MenuBox.java").read_text(encoding="utf-8")   # R-1560: one builder for both menus; its measures: tests/options_fit_test.py
+walk = menubox.split("private static void walk(")[1].split("\n    }\n")[0]
 check("D-pad: ▲ ▼ walk the rows to the icon row, ◀ ▶ only between ★ and ⓘ (★ at the start: the right in Arabic), no wrap",
-      "int side = s.info != null ? info.getId() : star.getId();" in opts and "star.setNextFocusLeftId(Dir.rtl() ? side : star.getId());" in opts and "info.setNextFocusRightId(Dir.rtl() ? star.getId() : info.getId());" in opts
-      and "v.setNextFocusLeftId(v.getId()); v.setNextFocusRightId(v.getId());" in opts)
-check("OK on a row or an icon closes the box, then acts", "v.setOnClickListener(x -> { if (pw[0] != null) pw[0].dismiss(); if (action != null) action.run(); });" in opts)
-check("the box is at least the app's width as it shows focused (wider when its words need it, 4.3.4: OptionsFit), above it (under it when there is no room), the look's colours and focus",
-      "OptionsFit.width(Math.round(card.getWidth() * scale)," in opts and "GlassPaint.focused(a, l, GlassStyle.over(l.focus, dialog), RADIUS)" in opts
-      and "GlassStyle.over(l.dialog, l.base)" in opts)
+      "v.setNextFocusRightId(Dir.rtl() ? before : after);" in walk and "v.setNextFocusLeftId(Dir.rtl() ? after : before);" in walk and "v.setNextFocusLeftId(v.getId());" in walk and "v.setNextFocusRightId(v.getId());" in walk
+      and "Math.max(0, i - 1)" in walk and "Math.min(column.size() - 1, i + 1)" in walk and opts.index("REMOVE_FAV : ADD_FAV, s.favourite") < opts.index("INFO, s.info"))
+check("OK on a row or an icon closes the box, then acts", "v.setOnClickListener(x -> { if (pw[0] != null) pw[0].dismiss(); if (one.action != null) one.action.run(); });" in menubox)
+check("the look's colours and focus, on an opaque box", "GlassPaint.focused(a, l, GlassStyle.over(l.focus, dialog), RADIUS)" in menubox and "GlassStyle.over(l.dialog, l.base)" in menubox)
 import re as _re
-g = {k: int(v) for k, v in _re.findall(r"(PAD|GAP|BUTTON_H|RADIUS|BOX_RADIUS|ICON|ABOVE) = (\d+)", opts.split("static final int", 1)[1].split(";", 1)[0].replace("static final int", ""))}
-check("spacing (the owner's rule): the box's padding is at least 16 px at 1080p (8 dp), its gaps on the 8 px scale (4 dp steps), each row 12 dp in from its edge, the box's corner its buttons' plus its padding",
-      g.get("PAD", 0) >= 8 and g.get("GAP", 0) % 4 == 0 and g.get("ABOVE", 0) % 4 == 0 and g.get("BOX_RADIUS") == g.get("RADIUS", 0) + g.get("PAD", 0)
-      and "r.setPadding(px(12, d), 0, px(12, d), 0);" in opts, g)
-check("the other menus (the «المخفية» list) have no row", "showMenu(hiddenCard, labels, actions);" in main and "Collections.<View>emptyList()" in main)
+g = {k: int(v) for k, v in _re.findall(r"\b([A-Z_]+) = (\d+)", "PAD" + menubox.split("static final int PAD", 1)[1].split(";", 1)[0])}
+check("spacing (the owner's rule): the box's padding is at least 16 px at 1080p (8 dp), its gaps on the 8 px scale (4 dp steps), the box's corner its buttons' plus its padding",
+      g.get("PAD", 0) >= 8 and g.get("GAP", 1) % 4 == 0 and g.get("OFF", 1) % 4 == 0 and g.get("BOX_RADIUS") == g.get("RADIUS", 0) + g.get("PAD", 0), g)
+check("the other menus (the «المخفية» list) have no row", "MenuBox.show(this, hiddenCard, 1f, homeGlass(), font(\"sans-serif-medium\"), rows, Collections.<MenuBox.Line>emptyList(), 0, fal" in main)
 check("the icons are there (Material, Apache 2.0)", all((ROOT / f"android/launcher/src/main/res/drawable/{n}.xml").exists()
       for n in ("ic_info", "ic_move", "ic_hide", "ic_lock", "ic_star", "ic_star_filled")))
 if not shutil.which("javac"):

@@ -8,8 +8,8 @@ import java.util.Set;
 /**
  * 4.4 «إنقاذ تلفزيونك» (UrTV Rescue, android/rescue): what «رجّع التلفزيون كما كان» sends over the TV's own adb, decided here with no Android in it (tests/RescuePlanRun.java).
  * Every package that is off now AND is ours to turn on: what our setup's ledger says it turned off (the home answers it, when the home is still there), and in any
- * case the TV's own homes, the setup wizard and the stock home's helpers (never the TV's own choices otherwise); Home given to the stock home (launcherx, else
- * tvlauncher, else nothing named); our accessibility entries out of the TV's list; the Home key. Never a removal, never a disable.
+ * case the stock home's helpers; Home given to the TV's own home that answers: Google's, else its maker's (R-1526). Where none of the TV's own answers, Google's homes and the setup wizard
+ * are turned on whoever turned them off; where one does, a home its maker had off stays off (R-1527). Also our accessibility entries out of the TV's list; the Home key. Never a removal, never a disable.
  */
 final class RescuePlan {
     private RescuePlan() { }
@@ -19,7 +19,7 @@ final class RescuePlan {
     static final String TVLAUNCHER = "com.google.android.tvlauncher", TVLAUNCHER_HOME = TVLAUNCHER + "/.MainActivity";
     static final String WRAITH = "com.google.android.tungsten.setupwraith";
 
-    /** the TV's own homes and the setup wizard: always turned on when they are off (a TV with them off may not start) */
+    /** the TV's own homes and the setup wizard: turned on when they are off (a TV with them off may not start), unless another home of the TV's own answers: then the maker had them off */
     static final String[] ALWAYS = {
         LAUNCHERX, TVLAUNCHER, WRAITH, "com.google.android.leanbacklauncher",
     };
@@ -39,8 +39,8 @@ final class RescuePlan {
     static String missing(Set<String> installed, Set<String> image, String homes) {
         if (installed == null || image == null || RescueHome.stockHomeOn(RescueHome.packages(homes))) return null;
         String first = null;
-        for (String k : new String[] {LAUNCHERX, TVLAUNCHER, "com.google.android.leanbacklauncher"}) {
-            if (installed.contains(k)) return null;   // it is here, perhaps off: the plan turns it on
+        for (String k : sa.urtv.home.StockHome.known()) {   // Google's three, then the makers' (R-1581)
+            if (installed.contains(k)) return k.startsWith("com.google.") ? null : first;   // it is here, perhaps off: the plan turns it on
             if (first == null && image.contains(k)) first = k;
         }
         return first;
@@ -59,17 +59,22 @@ final class RescuePlan {
 
     static final String NOT_SEEN = "أرسلنا الأوامر، بس ما شفنا الشاشة الأصلية تفتح.\nخلّينا شاشة إنقاذ تلفزيونك شغّالة احتياطاً، ولا تحذف شي.\nاضغط الزر مرة ثانية.";
 
+    /** R-1582: the line about our own screen only where it is on ({@code net}: read back) */
+    static String notSeen(boolean net) { return net ? NOT_SEEN : NOT_SEEN.replace("خلّينا شاشة إنقاذ تلفزيونك شغّالة احتياطاً، ولا تحذف شي.", "لا تحذف شي."); }
+
     static final String BACK = "cmd package install-existing --user 0 ";
 
     /**
      * {@code installed}, {@code off}: the TV's package lists (null: the TV did not say: nothing is planned); {@code ledger}: what our setup turned off (null when the home
-     * did not answer); {@code a11y}: enabled_accessibility_services as the TV says it ("" or "null": none).
+     * did not answer); {@code a11y}: enabled_accessibility_services as the TV says it ("" or "null": none). {@code homes}: the TV's own homes that answer ({@link #own}), asked after
+     * {@link #first} was sent; null or "": none, or the TV did not say.
      */
-    static Plan plan(Set<String> installed, Set<String> off, List<String> ledger, String a11y) {
+    static Plan plan(Set<String> installed, Set<String> off, List<String> ledger, String a11y, String homes) {
         Plan p = new Plan();
         if (installed == null || off == null) return p;
         Set<String> want = new LinkedHashSet<>();
-        for (String s : ALWAYS) want.add(s);
+        String home = home(installed, ledger, homes);
+        for (String s : ALWAYS) if (!left(s, home, installed, homes)) want.add(s);
         for (String s : SetupLists.HOME_HELPERS) want.add(s);
         if (ledger != null) want.addAll(ledger);
         for (String pkg : want) {
@@ -77,9 +82,9 @@ final class RescuePlan {
             p.commands.add("pm enable " + pkg);
             p.enabled.add(pkg);
         }
-        String stock = installed.contains(LAUNCHERX) ? LAUNCHERX_HOME : installed.contains(TVLAUNCHER) ? TVLAUNCHER_HOME : "";
-        if (!stock.isEmpty()) {
-            String pkg = stock.substring(0, stock.indexOf('/'));
+        if (!home.isEmpty()) {
+            String pkg = home, stock = home.equals(LAUNCHERX) ? LAUNCHERX_HOME : home.equals(TVLAUNCHER) ? TVLAUNCHER_HOME : RescueHome.component(homes, home);
+            if (stock.contains("$")) stock = "'" + stock + "'";
             p.commands.add("cmd role add-role-holder --user 0 android.app.role.HOME " + pkg);
             p.commands.add("cmd package set-home-activity --user 0 " + stock);
             p.home = pkg;
@@ -92,6 +97,40 @@ final class RescuePlan {
         }
         p.commands.add("input keyevent KEYCODE_HOME");
         return p;
+    }
+
+    static Plan plan(Set<String> installed, Set<String> off, List<String> ledger, String a11y) { return plan(installed, off, ledger, a11y, null); }
+
+    /** what our setup turned off comes back before the TV is asked which homes answer: one of them may be the maker's own home */
+    static List<String> first(Set<String> off, List<String> ledger) {
+        List<String> out = new ArrayList<>();
+        if (off != null && ledger != null) for (String p : ledger) if (p.matches("[A-Za-z0-9_.]+") && off.contains(p)) out.add("pm enable " + p);
+        return out;
+    }
+
+    /** the homes of the HOMES answer that are the TV's own: in its system image ({@code image}; null: the TV did not say, so none is known), and not Android's bare stand-in */
+    static String own(String homes, Set<String> image) {
+        StringBuilder b = new StringBuilder();
+        if (homes != null && image != null) for (String l : homes.replace("\r", "").split("\n")) {
+            int i = l.indexOf('/');
+            if (i > 0 && image.contains(l.substring(0, i).trim()) && !l.trim().matches(".*/([A-Za-z0-9_.]*\\.)?FallbackHome")) b.append(l.trim()).append('\n');
+        }
+        return b.toString();
+    }
+
+    /** the TV's own home that gets Home, "" when it is not known: Google's where it answers or we turned it off, else the one that answers (R-1581: a Google home that is on and answers nothing is not taken before it); none answers: Google's, as it is */
+    private static String home(Set<String> installed, List<String> ledger, String homes) {
+        List<String> on = RescueHome.packages(homes);
+        String answers = RescueHome.stockHome(on);
+        for (String g : new String[] {LAUNCHERX, TVLAUNCHER})
+            if (installed.contains(g) && (answers == null || on.contains(g) || ledger != null && ledger.contains(g))) return g;
+        return answers == null ? "" : answers;
+    }
+
+    /** one of ALWAYS that its maker had off: another home of the TV's own answers. The wizard belongs to Google's first home: it comes back with it, for a computer may have turned it off (HomeSwitch does the same) */
+    private static boolean left(String pkg, String home, Set<String> installed, String homes) {
+        if (RescueHome.stockHome(RescueHome.packages(homes)) == null || pkg.equals(home)) return false;
+        return !pkg.equals(WRAITH) || !home.equals(installed.contains(LAUNCHERX) ? LAUNCHERX : TVLAUNCHER);
     }
 
     /**

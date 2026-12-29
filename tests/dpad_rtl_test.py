@@ -40,7 +40,7 @@ check("…and the walk turns round with the direction the row is drawn in (Dir.l
       "boolean rtl = row.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;" in main and "FavBar.sideStep(index, row.getChildCount(), right, rtl)" in main)
 # every hand-written ◀▶ pair keeps its Arabic ids and swaps them in English
 pairs = {
-    "MainActivity.java": ["b.setNextFocusRightId(Dir.rtl() ? before : after);", "b.setNextFocusLeftId(Dir.rtl() ? after : before);"],
+    "MenuBox.java": ["v.setNextFocusRightId(Dir.rtl() ? before : after);", "v.setNextFocusLeftId(Dir.rtl() ? after : before);"],   # R-1560: the menu that was in MainActivity
     "ControlCenter.java": ["c.setNextFocusRightId(Dir.rtl() ? before : after);", "c.setNextFocusLeftId(Dir.rtl() ? after : before);"],
     "ParentalActivity.java": ["cs[j].setNextFocusLeftId(Dir.rtl() ? before : after);", "cs[j].setNextFocusRightId(Dir.rtl() ? after : before);"],
     "DockActivity.java": ["if (Dir.rtl()) c.setNextFocusLeftId(remove.getId()); else c.setNextFocusRightId(remove.getId());",

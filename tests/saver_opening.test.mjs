@@ -56,7 +56,9 @@ const cls = (p, c) => p.evaluate(x => document.documentElement.classList.contain
 { // the usual page
   const p = await open(), s = await said(p), then = await p.evaluate(() => window.THEN);
   check('ready is said when the clock, the letters and the photo are there', /[٠-٩]/.test(then.clock) && !then.clock.includes('-') && then.font && /backgrounds\//.test(then.photo) && then.body === '1', JSON.stringify(then));
-  check('it says which photo, how dark, and that no shade lies over it (4.5: the photo keeps its light)', /backgrounds\/[\w-]+\.jpg$/.test(s[0][1]) && +s[0][2] > 0 && +s[0][2] < .9 && s[0][3] === false, JSON.stringify(s[0]));
+  // a bright-enough photo is kept as it is (0.99 of its light under a design that keeps a third of that: «0.00»), so the number is compared with the photo's own, not with more than 0
+  const shade = await p.evaluate(() => { const r = getComputedStyle(document.documentElement), ph = document.querySelector('.photo'); return ((+ph.style.getPropertyValue('--pdim') || 0) * (parseFloat(r.getPropertyValue('--pk')) || 1)).toFixed(2); });
+  check('it says which photo, how dark, and that no shade lies over it (4.5: the photo keeps its light)', /backgrounds\/[\w-]+\.jpg$/.test(s[0][1]) && /^0\.\d\d$/.test(s[0][2]) && s[0][2] === shade && +s[0][2] < .9 && s[0][3] === false, JSON.stringify([s[0], shade]));
   await p.waitForTimeout(1200);
   const mid = await p.evaluate(() => ['.dates', '.bottom'].map(q => +getComputedStyle(document.querySelector(q)).opacity));
   check('the day and the lines below come in one after the other', mid[0] > mid[1], mid.join());

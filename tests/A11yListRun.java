@@ -139,20 +139,25 @@ public final class A11yListRun {
         A11yList.carryStep(reborn, tv, "alarm", 1000, t0 + 10_000, fresh);
         check("carry: after the process died the alarm's step works from the saved record", tv.mutes == 2 && tv.muted);
         // 10. the last app resumed by the OEM plays over a TV that was muted: one pause key, inside the window only, never over the adhan or our playback
-        tv = new FakeTv(); c = rec(true, "", false); tv.music = true;
+        tv = new FakeTv(); c = rec(true, "", false); c.ui = true; tv.music = true;
         A11yList.carryStep(c, tv, "replaced", 0, t0, fresh);
         check("carry: another app playing in the window over a TV that was muted gets one pause key", tv.pauses == 1);
-        tv = new FakeTv(); c = rec(true, "", false); tv.music = true; tv.adhan = true;
+        tv = new FakeTv(); c = rec(true, "", false); c.ui = true; tv.music = true; tv.adhan = true;
         A11yList.carryStep(c, tv, "replaced", 0, t0, fresh);
-        FakeTv tv2 = new FakeTv(); A11yList.Carry c2 = rec(true, "", false); tv2.music = true; tv2.ours = true;
+        FakeTv tv2 = new FakeTv(); A11yList.Carry c2 = rec(true, "", false); c2.ui = true; tv2.music = true; tv2.ours = true;
         A11yList.carryStep(c2, tv2, "replaced", 0, t0, fresh);
-        FakeTv tv3 = new FakeTv(); A11yList.Carry c3 = rec(false, "", false); tv3.music = true;
+        FakeTv tv3 = new FakeTv(); A11yList.Carry c3 = rec(false, "", false); c3.ui = true; tv3.music = true;
         A11yList.carryStep(c3, tv3, "replaced", 0, t0, fresh);
-        FakeTv tv4 = new FakeTv(); A11yList.Carry c4 = rec(true, "", false); tv4.music = true;
+        FakeTv tv4 = new FakeTv(); A11yList.Carry c4 = rec(true, "", false); c4.ui = true; tv4.music = true;
         A11yList.carryStep(c4, tv4, "replaced", 0, t0, fresh);   // arms
         c4.paused = false; tv4.music = true;
         A11yList.carryStep(c4, tv4, "alarm", 1000, t0 + 90_000, fresh);
         check("carry: no pause key over the adhan, over our own playback, when the TV was not muted before, or after the OEM window", tv.pauses == 0 && tv2.pauses == 0 && tv3.pauses == 0 && tv4.pauses == 1);   // tv4: the first (inside the window) paused once, the one at +90 s did not
+        // R-1584: the update went on behind another app: what plays there is what the person watches
+        tv = new FakeTv(); c = rec(true, "", false); tv.music = true;
+        A11yList.carryStep(c, tv, "replaced", 0, t0, fresh);
+        A11yList.carryStep(c, tv, "alarm", 1000, t0 + 10_000, fresh);
+        check("carry: R-1584 the update was not in front: the video a person watches with the sound off is not paused, and nothing comes to the front", tv.pauses == 0 && tv.fronts.isEmpty());
         // 11. accessibility: a failed write keeps the entries and is tried again; done only when listed, switched on and bound
         String saved = km + ":" + type;
         tv = new FakeTv(); c = rec(false, saved, true); tv.list = km; tv.writeWorks = false;
