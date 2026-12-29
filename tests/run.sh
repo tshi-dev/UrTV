@@ -771,6 +771,7 @@ python3 tests/voice_keys_test.py   # R-404: SEARCH, ASSIST and VOICE_ASSIST go t
 python3 tests/problem_report_test.py   # a setup's trouble, sent after a yes (docs/PROBLEM-REPORTS.md)
 python3 tests/role_boot_test.py   # R-401: the HOME role read again at boot and logged; given back once, else the home says so once
 python3 tests/home_stays_test.py   # R-1440 to R-1443: Home was ours and is not: said once with one button; 4.3.8 TVs; evenings without a key; the reports
+python3 tests/door_saves_test.py   # R-1402, R-1403: the last door never puts an older file over a newer one, and nobody waits longer for it
 python3 tests/city_keep_test.py   # R-403: the city is committed and kept; a settings file without a city gets it back (a TCL A11 power cycle)
 python3 tests/perf_snapshot_test.py   # 4.4 speed 1: one cold-start picture per state and 10 minutes, not one per app opened
 python3 tests/perf_first_build_test.py   # 4.4 speed 2: a cold start builds the apps row once

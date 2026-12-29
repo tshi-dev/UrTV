@@ -64,7 +64,7 @@ final class CardGlass {
     private final Runnable made;
 
     /** over the home's own photo, or the scene that stands there */
-    static CardGlass home(View host, Runnable made) { return new CardGlass(host, home(host.getContext()), made); }
+    static CardGlass home(View host, Runnable made) { return new CardGlass(host, new Home(host.getContext()), made); }
 
     /** what stands behind the cards now, as one word */
     String key() { return String.valueOf(weak ? null : ground.key()); }
@@ -252,33 +252,32 @@ final class CardGlass {
     }
 
     /** the home's own photo (GlassSource keeps a small copy), or the scene that stands there now */
-    private static Ground home(Context c) {
-        final Context app = c.getApplicationContext();
-        final android.util.DisplayMetrics dm = c.getResources().getDisplayMetrics();
-        return new Ground() {
-            private Bitmap shown;   // the scene of the last key; only for as long as it is the one that shows
-            private int[] frame;
-            @Override public String key() {
-                SportGlass.Scene scene = behind.get();
-                Bitmap s = scene == null ? null : scene.picture();
-                int[] f = s == null ? null : scene.frame();
-                synchronized (this) { shown = s; frame = f; }
-                String dim = "/" + GlassStyle.dimPercent();
-                if (s != null) return "scene" + System.identityHashCode(s) + "." + s.getGenerationId() + java.util.Arrays.toString(f) + dim;
-                String k = GlassSource.stamp(app);
-                return k == null ? null : k + dim;
-            }
-            @Override public int[] small() {
-                Bitmap s; int[] f;
-                synchronized (this) { s = shown; f = frame; shown = null; }
-                int dim = GlassStyle.dimPercent();
-                if (s != null) return CardGlass.small(s, ScenePlan.under(s.getWidth(), s.getHeight(), f, dm.widthPixels, dm.heightPixels), dm.widthPixels, dm.heightPixels, dim);
-                BitmapFactory.Options o = new BitmapFactory.Options();
-                o.inPreferredConfig = Bitmap.Config.RGB_565;
-                Bitmap p = BitmapFactory.decodeFile(GlassSource.photo(app).getPath(), o);
-                if (p == null) p = GlassSource.backdrop(app);   // from before the photo's own copy: the blurred one
-                return CardGlass.small(p, null, 0, 0, dim);
-            }
-        };
+    private static final class Home implements Ground {
+        private final Context app;
+        private final android.util.DisplayMetrics dm;
+        Home(Context c) { app = c.getApplicationContext(); dm = c.getResources().getDisplayMetrics(); }
+        private Bitmap shown;   // the scene of the last key; only for as long as it is the one that shows
+        private int[] frame;
+        @Override public String key() {
+            SportGlass.Scene scene = behind.get();
+            Bitmap s = scene == null ? null : scene.picture();
+            int[] f = s == null ? null : scene.frame();
+            synchronized (this) { shown = s; frame = f; }
+            String dim = "/" + GlassStyle.dimPercent();
+            if (s != null) return "scene" + System.identityHashCode(s) + "." + s.getGenerationId() + java.util.Arrays.toString(f) + dim;
+            String k = GlassSource.stamp(app);
+            return k == null ? null : k + dim;
+        }
+        @Override public int[] small() {
+            Bitmap s; int[] f;
+            synchronized (this) { s = shown; f = frame; shown = null; }
+            int dim = GlassStyle.dimPercent();
+            if (s != null) return CardGlass.small(s, ScenePlan.under(s.getWidth(), s.getHeight(), f, dm.widthPixels, dm.heightPixels), dm.widthPixels, dm.heightPixels, dim);
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inPreferredConfig = Bitmap.Config.RGB_565;
+            Bitmap p = BitmapFactory.decodeFile(GlassSource.photo(app).getPath(), o);
+            if (p == null) p = GlassSource.backdrop(app);   // from before the photo's own copy: the blurred one
+            return CardGlass.small(p, null, 0, 0, dim);
+        }
     }
 }
