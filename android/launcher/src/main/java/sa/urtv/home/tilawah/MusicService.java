@@ -101,7 +101,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
     };
     /** for `optimize/music.sh status`: what happened since this app started, so a report of «يقطّع» says what the player saw */
     private static volatile int rebuffers, errors;
-    private static volatile long rebufferMs, lastErrorAt;
+    private static volatile long rebufferMs, lastErrorAt, bufferedMs = -1;
     private static volatile String lastError = "";
     private static volatile String radioFault = "";   // 4.3.1 the last station fault for the report: RadioFault.record (no address)
     /** which player plays now ("exo" for a live HLS station, else "mediaplayer") and how many quiet restarts the stall watchdog made */
@@ -218,6 +218,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
             if (player != null && prepared) {
                 try {
                     position = player.getCurrentPosition();
+                    bufferedMs = player.bufferedMs();
                     int d = player.getDuration();
                     if (d > 0) duration = d;
                     updateSession();
@@ -311,6 +312,8 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
     static int stallRestartCount() { return stallRestarts; }
     /** 4.4: joins made because the network came back, since the app started */
     static int reconnectCount() { return reconnects; }
+    /** 4.5: sound that is in and not heard yet, at the last second's look (-1: not known) */
+    static long buffered() { return bufferedMs; }
     static int errorCount() { return errors; }
     static long rebufferMillis() { return rebufferMs; }
     static String lastErrorCode() { return lastError; }
@@ -759,17 +762,31 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         if (OwnAdhan.isOwn(voice) || Adhan.isCached(this, voice)) {
             adhanFromCache = true;
             startUrl(cached.getAbsolutePath());
+        } else if (previewSeconds == 0 && (stand = standIn(voice)) > 0) {   // 4.5: at a prayer never from the network while any saved voice can say it; the chosen one is fetched for the next
+            Log.i("UrTVAdhan", "adhan: voice " + voice + " not saved yet: voice " + stand + " now");
+            playStandIn(stand);
+            new Thread(() -> Adhan.download(this, voice), "adhan-fetch").start();
         } else if (!online() && (stand = standIn(voice)) > 0) {
             // beta 3: not on the TV and no network: another voice that is saved plays now, not a stream that cannot come
             Log.i("UrTVAdhan", "adhan: voice " + voice + " not saved and offline: voice " + stand + " instead");
             playStandIn(stand);
         } else {
             startUrl(Adhan.url(voice));
+            if (previewSeconds == 0) {   // 4.5: nothing is saved on this TV: the network has a minute, then the copy fetched meanwhile, else the miss is said and what was paused goes on
+                final int gen = wish.currentGeneration();
+                handler.postDelayed(() -> {
+                    if (!wish.current(gen) || prepared || source != Prefs.SOURCE_ADHAN) return;
+                    retries = 2;
+                    onPlaybackError(MediaPlayer.MEDIA_ERROR_UNKNOWN, PlayerFault.TIMED_OUT);
+                }, ADHAN_NET_MS);
+            }
             // keep a copy for next time; it also rescues this one if the stream drops
             new Thread(() -> Adhan.download(this, voice), "adhan-fetch").start();
         }
         if (previewSeconds > 0) handler.postDelayed(previewStop, previewSeconds * 1000L);
     }
+
+    private static final long ADHAN_NET_MS = 60_000;
 
     // ---- 4.5 «مدفع الإفطار»: one soft boom before the Maghrib adhan in Ramadan, at the adhan's own level
 
@@ -1051,10 +1068,11 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         });
         try {
             player.setDataSource(url);
+            if (source == Prefs.SOURCE_RADIO) player.setStation(radioAddress); else player.startAt(pendingSeek);
             player.prepareAsync();
+            if (source != Prefs.SOURCE_ADHAN && !url.startsWith("/")) acquireWifi();   // 4.5: awake while it fills, not only while it is heard
             if (source == Prefs.SOURCE_RADIO) {   // a station that gives no sound and no error (step 28: station 0 stayed «جاري التحميل…» for minutes): said after 20 s
-                handler.postDelayed(() -> {
-                    if (!wish.current(gen) || prepared || source != Prefs.SOURCE_RADIO || !url.equals(currentUrl)) return;
+                radioWait(gen, url, 0, () -> {
                     if (!radioDirectTried && radioAddress != null && !url.equals(radioAddress)) {   // the address we resolved gave nothing: once, the station's own address straight to the player (its redirect handled by the platform)
                         radioDirectTried = true;
                         Log.i(TAG, "station gave nothing from the resolved address in " + RADIO_WAIT_MS / 1000 + " s: " + hostOf(url) + "; trying " + hostOf(radioAddress) + " as given");
@@ -1065,7 +1083,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
                     releasePlayer();
                     onPlaybackError(MediaPlayer.MEDIA_ERROR_UNKNOWN, PlayerFault.TIMED_OUT);   // RadioPolicy: tried again, then the second source, then said
                     lastError = "radio no_answer (" + RADIO_WAIT_MS / 1000 + " s, host " + hostOf(url) + ")";   // the host only: the address carries a token
-                }, RADIO_WAIT_MS);
+                });
             }
         } catch (Exception e) {
             Log.w(TAG, "cannot play " + url, e);
@@ -1129,9 +1147,25 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         }
     }
 
+    /** 4.5: after RADIO_WAIT_MS without a start `then`, but a station that is filling (a slow line) is left to fill: looked at again */
+    private void radioWait(int gen, String url, long had, Runnable then) {
+        handler.postDelayed(() -> {
+            if (!wish.current(gen) || prepared || source != Prefs.SOURCE_RADIO || !url.equals(currentUrl)) return;
+            long in = player == null ? -1 : player.bufferedMs();
+            if (in > had) radioWait(gen, url, in, then); else then.run();
+        }, RADIO_WAIT_MS);
+    }
+
+    /** 4.5: this pick was moved to its other source once because the line is too slow for this one */
+    private boolean lighterTried;
+
     private boolean watchStall() {
         boolean live = source == Prefs.SOURCE_RADIO && radioAddress != null && wish.wants();
-        StallWatch.Verdict v = stall.check(SystemClock.elapsedRealtime(), live, prepared, playing, rebufferStart, position);
+        StallWatch.Verdict v = stall.check(SystemClock.elapsedRealtime(), live, prepared, playing, stall.drySince(SystemClock.elapsedRealtime(), rebufferStart, player == null ? -1 : player.bufferedMs()), position);
+        if (v == StallWatch.Verdict.OK && live && prepared && rebufferStart > 0 && !lighterTried && radioSources.size() > 1 && player != null && player.slowLine()) {
+            lighterTried = true;   // 4.5: it fills slower than it is heard and there is another source: that one, once (Saudi: 131 kbps, the other 91)
+            v = StallWatch.Verdict.RESTART;
+        }
         if (v == StallWatch.Verdict.OK && stall.idleTooLong(SystemClock.elapsedRealtime(), live, prepared, playing, buffering, waitingFocus || resumeOnFocus)) {
             Log.w(TAG, "station ready but not playing for " + StallWatch.IDLE_MS / 1000 + " s (" + playerKind + ", host " + hostOf(currentUrl) + ", error " + error + "): started again");
             v = StallWatch.Verdict.RESTART;   // 4.4 beta 4: ready, wanted, silent and not loading: the same quiet restart as a stall
@@ -1177,6 +1211,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
     }
 
     private void resetRadioState() {
+        lighterTried = false;
         radioState.played = false;
         radioState.tries = 0;
         radioState.onAlt = false;
@@ -1245,7 +1280,8 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
                 radioAddress = radioSources.get(radioSource);
                 radioAlt = radioSources.get(StationSources.next(radioSource, radioSources.size()));
             }
-            error = RadioFault.retryMessage(RadioFault.reason(online(), faultCode, httpCode, radioState.played, radioState.formatEveryTime, radioState.failures));
+            RadioFault.Reason why = RadioFault.reason(online(), faultCode, httpCode, radioState.played, radioState.formatEveryTime, radioState.failures);
+            error = why == RadioFault.Reason.RETRIES ? RECONNECTING : RadioFault.retryMessage(why);   // 4.5: one calm line, not that it breaks up
             updateSession();
             updateNotification();
             final int gen = wish.currentGeneration();
@@ -1298,6 +1334,16 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
                 }, wait);
                 return;
             }
+            if (PlayerFault.code(what, extra).equals("io") || PlayerFault.code(what, extra).equals("timeout")) {
+                if (player == null || !(player.httpCode >= 400 && player.httpCode < 500)) {   // 4.5: the line, not the file: it never ends the recitation, a quiet try every half minute
+                    error = online() ? RECONNECTING : RadioFault.message(RadioFault.Reason.NO_INTERNET, 0);
+                    updateSession();
+                    updateNotification();
+                    save();
+                    againSurah(failed, 30_000);
+                    return;
+                }
+            }
             Log.w(TAG, "surah failed " + SurahRecover.MAX_FAILS + " times in " + SurahRecover.WINDOW_MS / 60_000 + " min: said");
             error = PlayerFault.message(false, what, extra);
             updateSession();
@@ -1323,6 +1369,14 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
             updateNotification();
             save();
         }
+    }
+
+    /** 4.5: the same surah from its place in `wait` ms, unless something else is wanted by then */
+    private void againSurah(String url, long wait) {
+        final int gen = wish.currentGeneration();
+        handler.postDelayed(() -> {
+            if (wish.retry(gen, playing) && source == Prefs.SOURCE_SURAH && url.equals(currentUrl)) startUrl(url);
+        }, wait);
     }
 
     private void playSurahAgain(int index, int n) { playSurah(index, n, 0); }
