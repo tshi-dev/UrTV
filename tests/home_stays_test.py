@@ -38,7 +38,11 @@ check("the bar: not for children, over a recitation or an adhan, or while a setu
 check("a stock-home offer keeps its own words and press", nudge.find("else if (nudgeIsRemote) nudgeAsk") < nudge.find("else if (nudgeIsLost) nudgeAsk") < nudge.find("else if (askStock) nudgeAsk"))
 check("the family PIN comes first", "if (nudgeIsLost) { SetupGate.guard(this, this::homeBack, () -> { }); return; }" in main)
 check("«لاحقاً» (or Back) is written, and one that was seen and left is said too: once per loss", "if (nudgeIsLost) { if (!lostWorks) { lostSaid(true); updateHomeNudge(false); } return; }" in part(main, "private void snoozeNudge() {") and "lostLeft();" in part(main, "protected void onPause() {")
-      and "elapsedRealtime() - lostShownAt >= 4000) lostSaid(false);" in main)
+      and "lostRead.end(SystemClock.elapsedRealtime()) >= 4000" in part(main, "private void lostLeft() {") and "lostSaid(false);" in part(main, "private void lostLeft() {"))
+check("R-1591 only the time it is on the screen counts, not under a scroll or behind a page: the count stops before the bar is worked out anew, and goes on only where it is seen",
+      -1 < nudge.find("lostRead.look(false, SystemClock.elapsedRealtime());") < nudge.find("nudge.setVisibility(") and -1 < nudge.rfind("nudge.setVisibility(") < nudge.find("lostSeen();")
+      and -1 < part(main, "private void nudgeAway(int y) {").find("nudge.setVisibility(want);") < part(main, "private void nudgeAway(int y) {").find("lostSeen();")
+      and "lostRead.look(nudgeIsLost && nudge.getVisibility() == View.VISIBLE, SystemClock.elapsedRealtime());" in part(main, "private void lostSeen() {"))
 check("one press at a time; where the TV's list did not help, or the step was half way, the setup", "if (lostWorks) return;" in press and "HALF_WAY || lostChose) { lostChose = false; setup.run(); return; }" in press)
 check("the six second line waits for the look, and is not said beside the bar", "if (!lostLooked) return;" in part(main, "private void roleNotice() {") and "if (nudgeIsLost) RoleNotice.shown(); else roleNotice();" in main)
 check("the way back takes Home only where it may (the remote proved itself): the check is first, and every other state goes to the setup and its own trial",

@@ -51,6 +51,18 @@ final class HomeNudgeRule {
         return left > 0 ? left : !fresh ? 200 : shown ? STUCK_SHOWN_MS : STUCK_REST_MS;
     }
 
+    /** R-1591: how long a line of the bar was on the screen, in all its pieces since the home came to the front */
+    static final class Read {
+        private long sum, since = -1;
+
+        void look(boolean seen, long now) {
+            if (since >= 0) sum += now - since;
+            since = seen ? now : -1;
+        }
+
+        long end(long now) { look(false, now); long all = sum; sum = 0; return all; }
+    }
+
     /** the first press */
     static long laterUntil(long now) { return laterUntil(now, 0); }
 }

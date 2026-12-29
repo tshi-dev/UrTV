@@ -29,6 +29,7 @@ check("the composed tile: the icon's own ground before its edge's colour", "int 
 edge = glass[glass.index("static int edgeColor(Bitmap b)"):]
 edge = edge[:edge.index("\n    }\n")]
 check("the glass bar and the icon editor: the same ground, and such an icon is whole, not cropped to fill", "int own = ground(b);" in edge and "if (own != 0) return own;" in edge and "> 200 && ground(b) == 0;" in glass)
+check("R-1592 a picture larger than asked is made smaller by one factor", "TileArt.within(d.getIntrinsicWidth(), d.getIntrinsicHeight(), max)" in glass[glass.index("static Bitmap bitmapOf("):][:700])
 check("a rule by the picture, not by an app's name", "smarttube" not in (main[main.index("private App appOf("):main.index("private void showApps(")] + fit + glass + art.replace("SmartTube's", "")).lower())
 
 if not shutil.which("javac"):
@@ -37,6 +38,7 @@ if not shutil.which("javac"):
 LIGHT, DARK = "ffece9e3", "ff2b2e36"
 WANT = {"a TV and its bar": LIGHT, "the same all white": DARK, "a full square, round corners": "0", "a circle": "0", "a bare glyph": "0", "nothing": "0",
         "a small emblem on one colour": "11,11,78", "a wordmark": "as it is", "a large emblem": "as it is", "art to the edge": "as it is", "a ground that fades": "as it is",
+        "860 x 483 in 480": "480,270", "483 x 860 in 480": "270,480", "300 x 200 in 480": "300,200", "no size of its own": "480,480", "a line": "480,1",
         "one colour alone": "as it is", "a transparent corner": "as it is"}
 with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(H / "TileArt.java"), str(ROOT / "tests/IconGroundRun.java")], check=True, capture_output=True)

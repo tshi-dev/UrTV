@@ -175,6 +175,14 @@ final class TileArt {
     /** a channel this close to the ground's is the ground; one this far is the picture (between them: soft edges) */
     private static final int SAME = 10, OTHER = 24;
 
+    /** R-1592: the size of a picture of {@code w} x {@code h} (0 or less: it has none of its own) inside {@code max} x {@code max}: one factor for both sides, never larger than it is */
+    static int[] within(int w, int h, int max) {
+        if (w <= 0) w = max;
+        if (h <= 0) h = max;
+        float f = Math.min(1f, max / (float) Math.max(w, h));
+        return new int[] {Math.max(1, Math.round(w * f)), Math.max(1, Math.round(h * f))};
+    }
+
     /**
      * R-1061 (the owner, on his TV: SmartTube's tile): a banner that is one flat colour with a small emblem in its middle looks like a small icon in a box
      * beside the others. The part of such a banner that fills the tile, {x, y, width} of it as parts of its width and height (x and y may be under 0: the
