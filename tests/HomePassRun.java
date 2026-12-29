@@ -9,6 +9,7 @@ public final class HomePassRun {
             String[] f = line.split("\t", -1);
             if (f[0].equals("address")) out.println(HomePass.address(f[1].equals("null") ? null : f[1], f[2]));
             else if (f[0].equals("likely")) out.println(HomePass.likely(f[1].equals("null") ? null : f[1]));
+            else if (f[0].equals("revision")) out.println(HomePass.revision(f[1]));
             else if (f[0].equals("shade")) { float[] s = HomePass.shade(f[1].equals("null") ? null : f[1]); out.println(s == null ? "null" : s[0] + " " + s[1]); }
         }
     }

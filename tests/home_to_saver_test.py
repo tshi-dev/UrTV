@@ -39,7 +39,7 @@ check("the last picture of the home and the first of the screensaver lay the pho
       "OpenShade.frame(photo.getWidth(), photo.getHeight(), w, h, k)" in pas and "OpenShade.frame(seen.sharp.getWidth(), seen.sharp.getHeight(), w, h, 1)" in opening and "OpenShade.of(s.dark, s.veil)" in pas and "OpenClock.dim(n.url, n.minutes)" in pas)
 
 # ---- the press
-go, now, ready, begin = body(main, "private boolean passToSaver()"), body(main, "private SaverPass.Now passNow()"), body(pas, "boolean ready("), body(pas, "void begin(")
+go, now, ready, begin = body(main, "private boolean passToSaver()"), body(main, "private SaverPass.Now passNow()"), body(pas, "boolean ready("), body(pas, "boolean begin(")
 check("the screensaver is started in the press itself, nothing waits for the move", "if (launch(i," in go and go.index("saverPass.begin(") < go.index("launch(i,") and not re.search(r"postDelayed|withEndAction|Thread|\.query\(", go))
 check("nothing is asked of the other app at the press", ".query(" not in now + ready + begin and pas.count(".query(") == 1 and ".query(" in body(pas, "void ask(") and body(pas, "void ask(").index("new Thread(") < body(pas, "void ask(").index(".query("))
 check("Android moves nothing between the two", "makeCustomAnimation(this, 0, 0)" in go)
@@ -71,8 +71,20 @@ check("a page built again in the same window opens as always", 'passed ? "" : ho
 load = body(opening, "static Seen load(Context c, String url, int w, int h, String homePhoto)")
 check("no longer than before: the photo is read beside the rest, half as large, and the last picture is not read for nothing", load and "begun(home)" in load and "new Thread(f, \"saver-photo\")" in opening and "SaverOpening.early(this, homePhoto()," in body(act, "void onCreate(").split("super.onCreate(b);")[0] and "w / 2" in body(opening, "private static Bitmap sharp(") and "ready ? null : SaverSnapshot.load(" in start)
 check("…and the one begun with is let go in any case", "begun = null;" in body(opening, "FutureTask<Bitmap> begun(String home)") and "homePhoto.isEmpty() ? null : begun(home)" in load)
-check("a photo that cannot be read: the opening of R-757", 'if (s.sharp == null) return load(c, url, w, h, "");' in load)
-check("never from the network", "if (!PhotoCache.here(c, at)) return null;" in body(opening, "private static Bitmap sharp("))
+check("a photo that cannot be read: the opening of R-757", 'if (sharp == null) return load(c, url, w, h, "");' in load)
+check("never from the network", body(opening, "private static Bitmap sharp(").count("PhotoCache.disk(c, at)") == 2 and not re.search(r"\bopen\(|serve\(", body(opening, "private static Bitmap sharp("))
+      and 'startsWith(HomePass.REPO + "photos/")) return new FileInputStream(' in body(src(APP / "PhotoCache.java"), "static InputStream disk("))
+early, begun, reads = body(opening, "static void early("), body(opening, "FutureTask<Bitmap> begun(String home)"), body(opening, "FutureTask<Bitmap> read(Context c, String home, String name, int w)")
+check("no memory for the shades, or a wait too long: never a photo without them, but the opening of R-757, whole",
+      0 < load.find("s.shade = OpenShade.of(") < load.find("s.sharp = sharp;") and "photo.get(PHOTO_MS," in load and "photo.get()" not in load and int((re.search(r"PHOTO_MS = (\d+)", opening) or [0, "9999"])[1]) <= 500
+      and 'if (!homePhoto.isEmpty()) return load(c, url, w, h, "");' in load.split("catch (Exception | OutOfMemoryError e)")[-1])
+check("the main thread never waits for the old picture that is being written", "synchronized (BEGUN)" in early and "synchronized (BEGUN)" in begun and "synchronized void early" not in opening and "static synchronized java.util.concurrent" not in opening)
+check("a photo of theirs deleted meanwhile (the others move up): asked before the answer, and again after the photo was read",
+      "new Prefs(c).ownRev()" in body(opening, "static String[] forHome("))
+check("…after it was read, not before", 0 < reads.find("sharp(c, home, w)") < reads.find("!Own.still(c, rev)") and "static synchronized boolean still(" in src(APP / "Own.java"))
+check("no thread can be made (a TV out of memory): the start of before, on both sides", "catch (OutOfMemoryError e) { return null; }" in reads and pas.count("catch (OutOfMemoryError e)") == 2 and "end(); return false;" in begin and "if (!saverPass.begin(this, n)) return false;" in go)
+check("a second OK while the first start is on its way starts nothing over it", save.split("\n")[1].strip().startswith("if (saverPass.running()) return;"), save[:200])
+check("the home says whether it is night there, in the question and in the start", main.count("SaverPass.name(wallShownKey, nightOn)") == 2)
 check("the page goes on with the same photo (R-792)", "shown = home;" in load)
 asked = body(opening, "static String[] forHome(")
 check("the home's question: the photo checked, the clock one of digits and of these settings, one small file read", asked and "HomePass.address(key, url)" in asked and "clock.dial" in asked and "OpenClock.look(url, w, h)" in asked and "Bitmap" not in asked)
@@ -85,32 +97,46 @@ if not shutil.which("javac") or not rule:
 R = "https://raw.githubusercontent.com/tshi-dev/UrTV/master/"
 OWN, PACK = (re.search(rf'String {n} = "([^"]+)"', src(APP / "PhotoCache.java"))[1] for n in ("OWN", "PACKS"))
 CASES = [
-    ("one of the app's own photos", "address\tbundled:wallpapers/9hWJs7iblh8.jpg\t#city=x", "/9hWJs7iblh8.jpg"),
-    ("one of ours from the list", "address\tphoto:h12.jpg\t#city=x", R + "photos/h12.jpg"),
-    ("our photos are off", "address\tphoto:h12.jpg\t#ours=0", ""),
-    ("…the app's own too", "address\tbundled:wallpapers/a.jpg\t#ours=0", ""),
-    ("a night photo, chosen", "address\tbundled:night/0rvKw0fDiHk.jpg\t#nightpics=1", R + "assets/night/0rvKw0fDiHk.jpg"),
-    ("a night photo, not chosen there", "address\tbundled:night/0rvKw0fDiHk.jpg\t#city=x", ""),
-    ("the person's own", "address\town:3:1735000000\t#own=5", OWN + "3.jpg"),
-    ("one more than there are", "address\town:6:1735000000\t#own=5", ""),
-    ("only the person's own: not ours", "address\tphoto:h12.jpg\t#own=5&ownmode=only", ""),
-    ("only the person's own: theirs", "address\town:3:1\t#own=5&ownmode=only", OWN + "3.jpg"),
-    ("the album has its own page", "address\town:3:1\t#own=5&ownmode=album", ""),
-    ("a pack's photo", "address\tpack:desert:4\t#packs=sea:9,desert:6", PACK + "desert/4.jpg"),
-    ("a pack not chosen there", "address\tpack:desert:4\t#packs=sea:9", ""),
-    ("a pack's photo there is no more", "address\tpack:desert:7\t#packs=desert:6", ""),
-    ("the frame: its photo hangs on a wall", "address\tphoto:h12.jpg\t#design=frame", ""),
+    ("one of the app's own photos", "address\td:bundled:wallpapers/9hWJs7iblh8.jpg\t#city=x", "/9hWJs7iblh8.jpg"),
+    ("one of ours from the list", "address\td:photo:h12.jpg\t#city=x", R + "photos/h12.jpg"),
+    ("our photos are off", "address\td:photo:h12.jpg\t#ours=0", ""),
+    ("…the app's own too", "address\td:bundled:wallpapers/a.jpg\t#ours=0", ""),
+    ("a night photo, chosen", "address\tn:bundled:night/0rvKw0fDiHk.jpg\t#nightpics=1", R + "assets/night/0rvKw0fDiHk.jpg"),
+    ("a night photo, not chosen there", "address\tn:bundled:night/0rvKw0fDiHk.jpg\t#city=x", ""),
+    ("the person's own", "address\td:own:3:1735000000\t#own=5", OWN + "3.jpg"),
+    ("one more than there are", "address\td:own:6:1735000000\t#own=5", ""),
+    ("only the person's own: not ours", "address\td:photo:h12.jpg\t#own=5&ownmode=only", ""),
+    ("only the person's own: theirs", "address\td:own:3:1\t#own=5&ownmode=only", OWN + "3.jpg"),
+    ("the album has its own page", "address\td:own:3:1\t#own=5&ownmode=album", ""),
+    ("a pack's photo", "address\td:pack:desert:4\t#packs=sea:9,desert:6", PACK + "desert/4.jpg"),
+    ("a pack not chosen there", "address\td:pack:desert:4\t#packs=sea:9", ""),
+    ("a pack's photo there is no more", "address\td:pack:desert:7\t#packs=desert:6", ""),
+    ("the frame: its photo hangs on a wall", "address\td:photo:h12.jpg\t#design=frame", ""),
     ("no name", "address\tnull\t#city=x", ""),
     ("an empty one", "address\t\t#city=x", ""),
-    ("a way out of the folder", "address\tphoto:../../databases/x.jpg\t#city=x", ""),
-    ("…of a pack", "address\tpack:../x:1\t#packs=../x:2", ""),
-    ("an address of another place", "address\thttps://example.com/a.jpg\t#city=x", ""),
-    ("a second line inside the name", "address\tphoto:h12.jpg#x\t#city=x", ""),
-    ("a name without an end", "address\tphoto:" + "a" * 4000 + ".jpg\t#city=x", ""),
-    ("before the settings are read: ours", "likely\tphoto:h12.jpg", R + "photos/h12.jpg"),
-    ("…a pack's", "likely\tpack:desert:4", PACK + "desert/4.jpg"),
-    ("…the person's own", "likely\town:3:1735000000", OWN + "3.jpg"),
-    ("…a pack's that is an address", "likely\tpack:../x:1", ""),
+    ("a way out of the folder", "address\td:photo:../../databases/x.jpg\t#city=x", ""),
+    ("…of a pack", "address\td:pack:../x:1\t#packs=../x:2", ""),
+    ("an address of another place", "address\td:https://example.com/a.jpg\t#city=x", ""),
+    ("a second line inside the name", "address\td:photo:h12.jpg#x\t#city=x", ""),
+    ("a name without an end", "address\td:photo:" + "a" * 4000 + ".jpg\t#city=x", ""),
+    # night by «صور ليلية»: the page shows our dark photos and their dark ones, nothing else (template.html applyBackground)
+    ("a name that does not say night or day", "address\tphoto:h12.jpg\t#city=x", ""),
+    ("night: a night photo by day there", "address\td:bundled:night/0rvKw0fDiHk.jpg\t#nightpics=1", ""),
+    ("night: our day photo", "address\tn:photo:h12.jpg\t#nightpics=1", ""),
+    ("night: the app's own day photo", "address\tn:bundled:wallpapers/a.jpg\t#nightpics=2", ""),
+    ("night: a pack rests", "address\tn:pack:desert:4\t#packs=desert:6&nightpics=1", ""),
+    ("night: their bright photo", "address\tn:own:3:1\t#own=5&nightpics=1&owndark=1,4", ""),
+    ("night: their dark one", "address\tn:own:4:1\t#own=5&nightpics=1&owndark=1,4", OWN + "4.jpg"),
+    ("night: theirs only, and enough are dark: not ours", "address\tn:bundled:night/0rvKw0fDiHk.jpg\t#own=5&ownmode=only&nightpics=1&owndark=1,2,4", ""),
+    ("night: theirs only, too few are dark: ours too", "address\tn:bundled:night/0rvKw0fDiHk.jpg\t#own=5&ownmode=only&nightpics=1&owndark=1,2", R + "assets/night/0rvKw0fDiHk.jpg"),
+    ("night: the setting is off there", "address\tn:own:4:1\t#own=5&owndark=1,4", ""),
+    ("night, before the settings are read: theirs", "likely\tn:own:4:1", OWN + "4.jpg"),
+    ("the revision their photo was given under", "revision\td:own:3:17", "17"),
+    ("…none for ours", "revision\td:photo:h12.jpg", "null"),
+    ("before the settings are read: ours", "likely\td:photo:h12.jpg", R + "photos/h12.jpg"),
+    ("…a pack's", "likely\td:pack:desert:4", PACK + "desert/4.jpg"),
+    ("…the person's own", "likely\td:own:3:1735000000", OWN + "3.jpg"),
+    ("…a pack's that is an address", "likely\td:pack:../x:1", ""),
     ("…none", "likely\tnull", ""),
     ("how black, and the shade", "shade\t" + R + "photos/h1.jpg 0.35 true", "0.35 1.0"),
     ("no shade", "shade\t/a.jpg 0 false", "0.0 0.0"),
@@ -123,7 +149,7 @@ CASES = [
 with tempfile.TemporaryDirectory() as tmp:
     stub = Path(tmp) / "PhotoCache.java"
     stub.write_text(f'package sa.urtv.screensaver;\nfinal class PhotoCache {{ static final String OWN = "{OWN}", PACKS = "{PACK}"; }}\n', encoding="utf-8")
-    r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(stub), str(APP / "OpenClock.java"), str(APP / "HomePass.java"), str(ROOT / "tests/HomePassRun.java")], capture_output=True, text=True)
+    r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(stub), str(APP / "OpenClock.java"), str(APP / "NightPics.java"), str(APP / "HomePass.java"), str(ROOT / "tests/HomePassRun.java")], capture_output=True, text=True)
     check("HomePass compiles without Android", r.returncode == 0, r.stderr[-500:])
     if r.returncode == 0:
         out = subprocess.run(["java", "-cp", tmp, "sa.urtv.screensaver.HomePassRun"], input="\n".join(c[1] for c in CASES) + "\n", capture_output=True, text=True).stdout.split("\n")

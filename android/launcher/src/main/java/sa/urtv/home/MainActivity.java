@@ -8428,6 +8428,7 @@ public class MainActivity extends Activity {
 
     /** The screensaver now: its full-screen preview (the same page; Home or Back leaves it). An older app without it opens its settings. */
     private void startSaver() {
+        if (saverPass.running()) return;   // a second OK while the first start is on its way (R-1450; 2.5 s at the most)
         Intent i = new Intent().setComponent(new ComponentName(SAVER_PKG, SAVER_PKG + ".MainActivity"))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);   // fresh each time, with today's settings
         if (Guests.on(this)) i.putExtra("guests", true);   // its first page knows, whatever became of the telling
@@ -8440,7 +8441,7 @@ public class MainActivity extends Activity {
 
     /** asked on a thread at every return and for every new photo: nothing is asked at the press */
     private void askPass() {
-        saverPass.ask(this, animationsOn && Motion.move(this) > 0 && guests == null && !cleanShown && !scenesOn && homeRoot != null ? wallShownKey : null, homeRoot == null ? 0 : homeRoot.getWidth(), homeRoot == null ? 0 : homeRoot.getHeight());
+        saverPass.ask(this, animationsOn && Motion.move(this) > 0 && guests == null && !cleanShown && !scenesOn && homeRoot != null ? SaverPass.name(wallShownKey, nightOn) : null, homeRoot == null ? 0 : homeRoot.getWidth(), homeRoot == null ? 0 : homeRoot.getHeight());
     }
 
     /** the home as it stands, when the screensaver can go on from it; null: any doubt */
@@ -8452,8 +8453,8 @@ public class MainActivity extends Activity {
         if (homeRoot.getWidth() != dm.widthPixels || homeRoot.getHeight() != dm.heightPixels || !(wallFront.getDrawable() instanceof BitmapDrawable) || clockNow == null) return null;
         SaverPass.Now n = new SaverPass.Now();
         n.photo = ((BitmapDrawable) wallFront.getDrawable()).getBitmap();
-        n.key = wallShownKey;
-        if (n.photo == null || n.photo.isRecycled() || !saverPass.ready(n.key, dm.widthPixels, dm.heightPixels)) return null;
+        n.key = SaverPass.name(wallShownKey, nightOn);
+        if (n.key == null || n.photo == null || n.photo.isRecycled() || !saverPass.ready(n.key, dm.widthPixels, dm.heightPixels)) return null;
         int h = clockNow.get(Calendar.HOUR_OF_DAY), at = String.valueOf(clock.getText()).indexOf(':');
         if (at < 1) return null;   // hands
         n.hour = clock.getText().toString().substring(0, at);
@@ -8475,7 +8476,7 @@ public class MainActivity extends Activity {
         if (n == null) return false;
         Intent i = new Intent().setComponent(new ComponentName(SAVER_PKG, SAVER_PKG + "." + SaverPass.ACTIVITY)).putExtra(SaverPass.PHOTO, n.key)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        saverPass.begin(this, n);
+        if (!saverPass.begin(this, n)) return false;
         if (launch(i, android.app.ActivityOptions.makeCustomAnimation(this, 0, 0).toBundle())) return true;   // no movement of Android's own between the two
         saverPass.end();   // an older screensaver without it
         return false;

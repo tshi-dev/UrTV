@@ -155,6 +155,15 @@ final class PhotoCache {
     /** R-1450: this photo can be read now without the network */
     static boolean here(Context c, String url) { return !url.startsWith(HomePass.REPO + "photos/") || new File(new File(c.getFilesDir(), "photos"), url.substring(url.lastIndexOf('/') + 1)).length() > 0; }
 
+    /** R-1450: the photo from this TV alone, null when it is not (or no longer) here: never the network, whatever was removed since here() was asked */
+    static InputStream disk(Context c, String url) {
+        try {
+            if (url.startsWith(HomePass.REPO + "photos/")) return new FileInputStream(new File(new File(c.getFilesDir(), "photos"), url.substring(url.lastIndexOf('/') + 1)));
+            WebResourceResponse r = serve(c, url);
+            return r == null ? null : r.getData();
+        } catch (java.io.IOException e) { return null; }
+    }
+
     private static boolean kept(File f) {
         if (!f.isFile() || f.length() <= 0) return false;
         long now = System.currentTimeMillis();

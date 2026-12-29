@@ -49,12 +49,16 @@ final class SaverPass {
     private Moment on;
     private Runnable undo;
 
+    /** what the screensaver is told: whether it is night here (it shows only dark photos then, as the home does), and the photo; the same in HomePass */
+    static String name(String key, boolean night) { return key == null ? null : (night ? "n:" : "d:") + key; }
+
     /** off the UI thread: whether the screensaver would open on this photo, and where its clock stands */
     void ask(Context c, String key, int w, int h) {
         final Context app = c.getApplicationContext();
         final int mine = ++asks;
         if (key == null) { said = null; return; }
-        new Thread(() -> {
+        said = null;   // the answer before it is not of this question
+        Thread t = new Thread(() -> {
             Said s = null;
             Uri at = Uri.parse("content://sa.urtv.screensaver.config/opening").buildUpon().appendQueryParameter("photo", key).appendQueryParameter("w", "" + w).appendQueryParameter("h", "" + h).build();
             try (Cursor q = !HomePage.providerIsOurs(app) ? null : app.getContentResolver().query(at, null, null, null, null)) {
@@ -68,7 +72,8 @@ final class SaverPass {
                 }
             } catch (RuntimeException e) { s = null; }
             if (mine == asks) said = s;
-        }, "saver-pass").start();
+        }, "saver-pass");
+        try { t.start(); } catch (OutOfMemoryError e) { }   // no thread: no answer, so the start of before
     }
 
     /** it can go from here: the screensaver knows this very photo, on this size of screen, and said so not long ago */
@@ -79,8 +84,8 @@ final class SaverPass {
 
     boolean running() { return undo != null; }
 
-    /** the press: the move begins as soon as its letters are made (a thread); the screensaver is started by the caller, without waiting */
-    void begin(final Activity a, final Now n) {
+    /** the press: the move begins as soon as its letters are made (a thread); the screensaver is started by the caller, without waiting. false: no thread could be made, nothing is changed */
+    boolean begin(final Activity a, final Now n) {
         final Said s = said;
         final int w = n.root.getWidth(), h = n.root.getHeight();
         final List<OpenClock.Letter> from = letters(n);
@@ -96,7 +101,7 @@ final class SaverPass {
             if (n.small != null && n.small.getVisibility() == View.INVISIBLE) n.small.setVisibility(wasSmall);
         };
         n.root.postDelayed(late, LEFT_MS);   // the screensaver did not come: the home as it was
-        new Thread(() -> {
+        Thread t = new Thread(() -> {
             final Moment m;
             try { m = new Moment(a, n, s, from, w, h); }
             catch (RuntimeException | OutOfMemoryError e) { return; }   // no letters or no memory: the screensaver comes as always
@@ -108,7 +113,9 @@ final class SaverPass {
                 n.page.animate().translationY(h * 0.045f).setDuration(Math.round(MS * PAGE_OUT)).setInterpolator(new PathInterpolator(0.4f, 0f, 1f, 1f)).start();
                 m.start();
             });
-        }, "saver-pass-letters").start();
+        }, "saver-pass-letters");
+        try { t.start(); } catch (OutOfMemoryError e) { end(); return false; }
+        return true;
     }
 
     private final Runnable late = this::end;

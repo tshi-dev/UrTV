@@ -283,7 +283,7 @@ final class SaverOpening extends View {
             final float[] shade = HomePass.shade(n[2]);
             java.util.concurrent.FutureTask<Bitmap> photo = homePhoto.isEmpty() ? null : begun(home);   // R-1450: beside the rest, not after it
             if (home.isEmpty() || shade == null) photo = null;
-            else if (photo == null) photo = read(c, home, w);
+            else if (photo == null) photo = read(c, home, homePhoto, w);
             File f = new File(dir(c), PHOTO);
             if (photo == null && f.isFile() && !(n[2].startsWith(PhotoCache.OWN) && OpenClock.value(url, "own").isEmpty())) s.soft = BitmapFactory.decodeFile(f.getPath());
             String of = s.soft == null ? FIRST : photoOf(n[2]);
@@ -304,12 +304,17 @@ final class SaverOpening extends View {
                 for (OpenClock.Letter l : letters(s, s.clock, now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE), w, h, t -> p200.measureText(t) / 200)) if (l.size > Stamp.FROM) stamp(s, l);
             }
             if (photo != null) {
-                s.sharp = photo.get();
-                if (s.sharp == null) return load(c, url, w, h, "");   // the photo cannot be read: the opening of R-757
+                Bitmap sharp = photo.get(PHOTO_MS, java.util.concurrent.TimeUnit.MILLISECONDS);
+                if (sharp == null) return load(c, url, w, h, "");   // the photo cannot be read: the opening of R-757
                 s.shade = OpenShade.of(shade[0], shade[1] > 0);
+                s.sharp = sharp;   // both or none: the drawing needs the two
                 shown = home;
             }
-        } catch (Exception | OutOfMemoryError e) { android.util.Log.w("UrTVSaver", "opening: " + e.getClass().getSimpleName()); if (s.face == null) s.clock = null; }   // no letters: the picture alone
+        } catch (Exception | OutOfMemoryError e) {
+            android.util.Log.w("UrTVSaver", "opening: " + e.getClass().getSimpleName());
+            if (!homePhoto.isEmpty()) return load(c, url, w, h, "");   // no memory, or it took too long: the opening of R-757, whole
+            if (s.face == null) s.clock = null;   // no letters: the picture alone
+        }
         return s;
     }
 
@@ -360,26 +365,38 @@ final class SaverOpening extends View {
         return b;
     }
 
+    /** no longer than this for the home's photo */
+    private static final long PHOTO_MS = 500;
+    /** its own lock: this class's is held while a picture is made and written (keep), and early() is called on the main thread */
+    private static final Object BEGUN = new Object();
     private static String begunOf;
     private static java.util.concurrent.FutureTask<Bitmap> begun;
 
     /** R-1450: the photo of the home is begun with while the window is still being made (HomeSaverActivity), so the first frame waits no longer than it did */
-    static synchronized void early(Context c, String key, int w) {
-        begunOf = HomePass.likely(key);
-        begun = begunOf.isEmpty() ? null : read(c.getApplicationContext(), begunOf, w);
+    static void early(Context c, String name, int w) {
+        String of = HomePass.likely(name);
+        java.util.concurrent.FutureTask<Bitmap> f = of.isEmpty() ? null : read(c.getApplicationContext(), of, name, w);
+        synchronized (BEGUN) { begunOf = of; begun = f; }
     }
 
     /** the one that was begun, once, when it is this one; nothing of it is kept here */
-    private static synchronized java.util.concurrent.FutureTask<Bitmap> begun(String home) {
-        java.util.concurrent.FutureTask<Bitmap> f = home.equals(begunOf) ? begun : null;
-        begunOf = null;
-        begun = null;
-        return f;
+    private static java.util.concurrent.FutureTask<Bitmap> begun(String home) {
+        synchronized (BEGUN) {
+            java.util.concurrent.FutureTask<Bitmap> f = home.equals(begunOf) ? begun : null;
+            begunOf = null;
+            begun = null;
+            return f;
+        }
     }
 
-    private static java.util.concurrent.FutureTask<Bitmap> read(Context c, String home, int w) {
-        java.util.concurrent.FutureTask<Bitmap> f = new java.util.concurrent.FutureTask<>(() -> sharp(c, home, w));
-        new Thread(f, "saver-photo").start();
+    /** null: no thread could be made (a TV out of memory) */
+    private static java.util.concurrent.FutureTask<Bitmap> read(Context c, String home, String name, int w) {
+        final String rev = HomePass.revision(name);
+        java.util.concurrent.FutureTask<Bitmap> f = new java.util.concurrent.FutureTask<>(() -> {
+            Bitmap b = sharp(c, home, w);
+            return b == null || rev != null && !Own.still(c, rev) ? null : b;   // asked after it was read: a delete in between moved another photo to this number
+        });
+        try { new Thread(f, "saver-photo").start(); } catch (OutOfMemoryError e) { return null; }
         return f;
     }
 
@@ -387,13 +404,13 @@ final class SaverOpening extends View {
     private static Bitmap sharp(Context c, String home, int w) {
         try {
             String at = home.startsWith("/") ? HomePass.REPO + "assets/backgrounds" + home : home;
-            if (!PhotoCache.here(c, at)) return null;
             BitmapFactory.Options o = new BitmapFactory.Options();
             o.inJustDecodeBounds = true;
-            if (!read(c, at, o) || o.outWidth <= 0 || o.outHeight <= 0) return null;
+            try (InputStream in = PhotoCache.disk(c, at)) { if (in == null) return null; BitmapFactory.decodeStream(in, null, o); }
+            if (o.outWidth <= 0 || o.outHeight <= 0) return null;
             o.inJustDecodeBounds = false;
             for (o.inSampleSize = 1; o.outWidth / (o.inSampleSize * 2) >= w / 2; ) o.inSampleSize *= 2;
-            try (InputStream in = open(c, at)) { return in == null ? null : BitmapFactory.decodeStream(in, null, o); }
+            try (InputStream in = PhotoCache.disk(c, at)) { return in == null ? null : BitmapFactory.decodeStream(in, null, o); }
         } catch (Exception | OutOfMemoryError e) { return null; }
     }
 
@@ -402,7 +419,8 @@ final class SaverOpening extends View {
      * this photo of the home with a clock of digits; null otherwise. Reads one small file.
      */
     static String[] forHome(Context c, String key, int w, int h) {
-        String url = new Prefs(c).screenUrl(c, false);
+        String url = new Prefs(c).screenUrl(c, false), rev = HomePass.revision(key);
+        if (rev != null && !rev.equals(String.valueOf(new Prefs(c).ownRev()))) return null;
         String[] n = notes(c);
         String home = HomePass.address(key, url);
         float[] shade = HomePass.shade(n[2]);
