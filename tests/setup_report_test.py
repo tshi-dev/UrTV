@@ -18,6 +18,7 @@ def check(name, ok, detail=""):
     failed += not ok
 
 spec = importlib.util.spec_from_file_location("share", ROOT / "optimize/share.py"); share = importlib.util.module_from_spec(spec); spec.loader.exec_module(share)
+share.own_names = lambda: {"exampleuser"}   # as in share_test: this computer's own user name may be a word of the report («config»)
 src = (ROOT / "android/launcher/src/main/java/sa/urtv/home/setup/SetupReport.java").read_text(encoding="utf-8")
 java_allowed = re.search(r'ALLOWED_LINE = Pattern.compile\(\s*(.*?)\);', src, re.S).group(1)
 java_allowed = "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', java_allowed)).encode().decode("unicode_escape")

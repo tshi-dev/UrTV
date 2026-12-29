@@ -87,7 +87,7 @@ final class ProblemReport {
             b.append("TV: ").append(clean(tv)).append("\n\nSteps, minutes:seconds:\n");
             for (String l : SetupReport.steps(s.get(SetupReport.STEPS))) b.append(l).append('\n');
             HomeTrust t = HomeTrust.read(s.get(HomeTrust.DEBT), s.get(HomeTrust.FILE), HomeTrust.of(HomeTrust.State.NONE));
-            b.append(HomeTrust.reportLine(t, s.get(ShortStarts.FILE))).append('\n');
+            b.append(HomeTrust.reportLine(t, s.get(ShortStarts.FILE))).append('\n').append(HomeLost.parse(s.get(HomeLost.FILE)).reportLine()).append('\n');
         }
         String text = SetupReport.restrict(b.append('\n').append(wrong).toString());
         int head = text.indexOf('\n') + 1;   // the service takes nothing without it

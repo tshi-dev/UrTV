@@ -10,6 +10,7 @@ import share
 
 ours = next(l.split()[0] for l in open(os.path.join(here, "..", "optimize", "lists", "tcl-safe.txt"))
             if l.strip() and not l.startswith("#"))
+share.own_names = lambda: {"exampleuser"}   # from the first report on: a computer whose user or home folder is called «config» took that word out of «config.xml», and the test was red there alone
 share.live_versions = lambda: None   # no TV here: the report's own line
 share.RUN = Path(tempfile.mkdtemp())
 (share.RUN / "run.log").write_text("\n".join([
