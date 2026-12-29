@@ -56,7 +56,7 @@ public class KhanatActivity extends GameActivity {
     @Override protected int namesCount() { return COUNTS[chips.picked("count")]; }
 
     @Override protected boolean inPlay() { return screen != Screen.SETUP && screen != Screen.LOBBY && screen != Screen.END; }
-    @Override protected void onPauseChanged(boolean paused, long now) { if (paused) clock.pause(now); else clock.resume(now); }
+    @Override protected void onPauseChanged(boolean paused, long now) { if (paused) { clock.pause(now); pausedAt = now; } else { clock.resume(now); if (graceAt != 0 && pausedAt != 0) graceAt += now - pausedAt; pausedAt = 0; } }
     @Override protected void onEndRound() { if (game != null) { game.finish(); clock.stop(); go(Screen.END); play(QuizSound.FANFARE); if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون")); } }
 
     // the switch keeps the points and the round in hand: every side's place is one phone
@@ -77,15 +77,15 @@ public class KhanatActivity extends GameActivity {
 
     private String[][] typedAns = new String[0][0];   // [side][box]: what each phone typed
     private boolean typedHere() { return typedAns.length == game.score.n && typedAns[0].length == game.boxes.length; }   // also after the remote took over
-    private int firstSeat = -1, sent; private long graceAt;
+    private int firstSeat = -1, sent; private long graceAt, lateAt, pausedAt;
     private boolean onPhones() { return phones != null && phones.room.phase() == GamePhoneRoom.Phase.PLAY; }
     /** the boxes' forms go to every phone: the round's letter and one field per box */
     private void sendForms() {
+        firstSeat = -1; sent = 0; graceAt = lateAt = 0;
         if (!onPhones()) return;
         String[] labels = new String[game.boxes.length];
         for (int i = 0; i < labels.length; i++) { String box = game.boxes[i]; labels[i] = S.both(() -> boxName(box)); }
         for (int i = 0; i < phones.room.count(); i++) phones.room.card(i, GamePhoneRoom.TEXT, "", S.p("كلمة لكل خانة تبدأ بحرف %s", game.letter), "", labels, null, -1);
-        firstSeat = -1; sent = 0; graceAt = 0;
     }
     /** what the phones typed, into [side][box] (empty where nothing was typed) */
     private void collect() {
@@ -155,15 +155,26 @@ public class KhanatActivity extends GameActivity {
         } else if (screen == Screen.WRITING && (clock.running() || clock.total() == 0)) {   // «بدون وقت»: no clock, but the phones' answers end the round all the same
             if (bar != null) bar.set(clock.leftMs(now));
             if (onPhones()) {   // the first phone to send ends the writing for everyone after a short grace; when every phone has sent, at once
-                if (firstSeat < 0) { int f = phones.room.firstReplied(); if (f >= 0) { firstSeat = f; graceAt = now + 8000; play(QuizSound.CHIME); redraw(); } }
+                hear(now);
                 int n = phones.room.repliedCount(); if (n > Math.max(1, sent)) effect(GameSounds.TAP, .4f, 0); sent = n;   // the first phone rings (its eight seconds start), the ones after it knock
                 if (firstSeat >= 0 && (now >= graceAt || n >= phones.room.active())) {
-                    clock.stop(); game.stop(true); game.finishedFirst(firstSeat); effect(GameSounds.FLIP, .5f, 0); go(Screen.REVEAL); return;
+                    written(); return;
                 }
             }
-            if (clock.over(now)) { clock.stop(); game.stop(false); play(QuizSound.LOW); go(Screen.REVEAL); }
+            if (clock.over(now)) {
+                if (lateAt == 0) lateAt = now;
+                if (onPhones() && firstSeat < 0 && phones.room.pressed() && now - lateAt < 500) return;   // somebody sent in the last moment, and who was first is not known yet
+                clock.stop(); game.stopWith(onPhones() ? firstSeat : -1); play(QuizSound.LOW); go(Screen.REVEAL);
+            }
         }
     }
+
+    /** the first phone that sent all its boxes: it is the finisher, however the writing ends */
+    private void hear(long now) {
+        if (firstSeat >= 0) return;
+        int f = phones.room.firstReplied(); if (f >= 0) { firstSeat = f; graceAt = now + 8000; play(QuizSound.CHIME); redraw(); }
+    }
+    private void written() { clock.stop(); game.stopWith(firstSeat); effect(GameSounds.FLIP, .5f, 0); go(Screen.REVEAL); }
 
     // ---------------------------------------------------------------- keys
 
@@ -172,7 +183,10 @@ public class KhanatActivity extends GameActivity {
             case SETUP: if (keySetup(chips, back, ok, dx, dy)) start(); return;
             case LOBBY: if (back) { closePhones(); go(Screen.SETUP); } else if (ok) startWithPhones(); return;
             case LETTER: if (back) openPause(); else if (ok) { settled = true; beginWriting(); } return;
-            case WRITING: if (back) openPause(); else if (ok) { clock.stop(); game.stop(true); go(Screen.WHO); } return;
+            case WRITING: if (back) openPause(); else if (ok) {
+                if (onPhones()) { hear(System.currentTimeMillis()); if (firstSeat >= 0) { written(); return; } if (phones.room.pressed()) return; }   // the phones know who was first: nobody is asked
+                clock.stop(); game.stop(true); go(Screen.WHO);
+            } return;
             case WHO: {
                 if (back) { openPause(); return; }
                 if (ok) { game.finishedFirst(sel < game.score.n ? sel : -1); effect(GameSounds.FLIP, .5f, 0); go(Screen.REVEAL); return; }

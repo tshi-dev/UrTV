@@ -22,6 +22,10 @@ public class GamesFairTest {
         check("R-1601: a card for words drops them as before", "15".equals(typed("1.5", -1)) && "كلمة".equals(typed("كلمة!", -1)));
         check("R-1601: from the phone to the game: 1.5 is 1.5, 1,000 is a thousand, 12,500.5, 2,5 and 0,125 are what they say", GameEngine.parseNumber(typed("1.5", 1)) == 1.5 && GameEngine.parseNumber(typed("1,000", 1)) == 1000 && GameEngine.parseNumber(typed("١٢،٥٠٠", 1)) == 12500 && GameEngine.parseNumber("12,500.5") == 12500.5 && GameEngine.parseNumber(typed("2,5", 1)) == 2.5 && GameEngine.parseNumber("0,125") == .125 && GameEngine.parseNumber(typed("−4", 1)) == -4);
         check("R-1601: «الأقرب», «أسرع حساب» and «خمّن كم» take whole numbers: 1.5 and 2,5 are asked again, never read as 15 or 25; 86,400 stays", ClosestGame.number(typed("1.5", 1)) == null && ClosestGame.number(typed("2,5", 1)) == null && ClosestGame.number(typed("-5", 1)) == null && ClosestGame.number(typed("86,400", 1)) == 86400 && ClosestGame.number(typed("1,234,567", 1)) == 1234567 && ClosestGame.number(typed("٨٦٬٤٠٠", 1)) == 86400);
+        // R-1604: a press that is not named yet
+        GamePhoneRoom r4 = room(3); for (int i = 0; i < 3; i++) r4.card(i, GamePhoneRoom.ACT, "", "?", "", null, new int[] {GamePhoneRoom.ACT_BUZZ}, -1);
+        boolean none = r4.pressed(); now += 100; r4.answer(r4.tokenOf(2), r4.stateIdOf(2), GamePhoneRoom.ACT_BUZZ, null);
+        check("R-1604: a press of the home's own phone, in the moment between two looks of the TV, is a press too", !none && r4.pressed() && r4.firstReplied() == 2);
         // R-1603: the same millisecond is not always the same chair's
         StringBuilder who = new StringBuilder(); boolean same = true;
         for (int q = 0; q < 3; q++) {

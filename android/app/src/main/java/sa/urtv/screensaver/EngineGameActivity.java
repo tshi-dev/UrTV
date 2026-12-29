@@ -121,9 +121,8 @@ public class EngineGameActivity extends PartyActivity {
         if (screen == Screen.ASK) {
             GameDef.Item it = eng.item(); boolean changed = false;
             if (it.t.equals("buzz")) {
-                if (eng.buzzer < 0) { int p = phones.room.firstReplied(); if (p >= 0 && eng.buzz(p, age)) { speaker(p); changed = true; } }   // the first press, not the first seat
-                if (age >= total && eng.buzzer < 0 && !(age < total + 500 && phones.room.pressed())) { toReveal(); return; }
-                if (changed) redraw();
+                boolean waits = heard() && eng.buzzer < 0;
+                if (age >= total && eng.buzzer < 0 && !(age < total + 500 && waits)) { toReveal(); return; }
             } else {
                 for (int p = 0; p < eng.players; p++) {
                     if (eng.hasAnswered(p)) continue;
@@ -152,6 +151,13 @@ public class EngineGameActivity extends PartyActivity {
         } else if (screen == Screen.REVEAL && age >= REVEAL_MS || screen == Screen.BOARD && age >= BOARD_MS) onward();
     }
 
+    /** the buzzer: true when somebody has just been named, or pressed and who was first is not known yet */
+    private boolean heard() {
+        if (eng.buzzer >= 0) return false;
+        int p = phones.room.firstReplied(); if (p < 0) return phones.room.pressed();   // the first press, not the first seat
+        if (!eng.buzz(p, tookOf(p))) return false;
+        speaker(p); redraw(); return true;
+    }
     /** the phone that pressed first speaks; the others wait, the host calls it right or wrong */
     private void speaker(int p) {
         phones.room.turn(p, S.p("دورك"), S.p("جاوب بصوت عالي"), S.p("الجواب عند"), S.p("شوفوا التلفزيون"));
@@ -172,7 +178,7 @@ public class EngineGameActivity extends PartyActivity {
             case ASK:
                 if (back) { openPause(); return; }
                 if (eng.item().t.equals("buzz") && eng.buzzer >= 0) { if (ok) judge(true); else if (dy > 0) judge(false); return; }
-                if (ok) toReveal();
+                if (ok && !(eng.item().t.equals("buzz") && heard())) toReveal();   // who pressed before this key answers first
                 return;
             case END: keyEnd(back, ok, dx, this::start, () -> { eng = null; go(Screen.SETUP); }); return;
             default: if (back) openPause(); else if (ok) onward();

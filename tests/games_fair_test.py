@@ -38,4 +38,15 @@ check("R-1602: the seconds beside the fastest come from the press and the pauses
       and all(f"if (paused) {n}.pause(now); else {n}.resume(now);" in s and f"{n}.start(" in s for n, s in (("answers", ask), ("times", said), ("answers", party))))
 check("R-1603: a game made of blocks counts by when the phone was pressed, not by when the TV read it (two in one reading were level, and the first seat won)", "eng.answer(p, a, tookOf(p))" in engine and "answers.elapsed(phones.room.repliedAt(p))" in party)
 
+# R-1604 to R-1606
+hive, khanat = src("LetterHiveActivity.java"), src("KhanatActivity.java")
+def before(s, a, b): return a in s and b in s and s.index(a) < s.index(b)
+tick, keys, switch = part(hive, "protected void onTick(long now) {"), part(hive, "protected void onKey("), part(hive, "protected void onSwitched(")
+check("R-1604: the hive: a press on its way holds the time, and wins over the remote's «اكشف الجواب» that came after it", "waits && game.grace()" in tick and before(tick, "heard()", "game.tick();") and before(keys, "if (ok && heard()) return;", "game.reveal()"))
+check("R-1604: the same in a game made of blocks", "age < total + 500 && waits" in part(engine, "protected void onTick(") and 'if (ok && !(eng.item().t.equals("buzz") && heard())) toReveal();' in engine)
+check("R-1605: the switch in the hive: who was answering is let go through again(), and a question whose time is up or whose answer is out is still judged by hand", "if (buzzed >= 0) game.again();" in switch and before(switch, "game.again();", "buzzed = -1;") and "byHand = game.phase() == HiveGame.Phase.JUDGE || game.timeUp()" in switch
+      and "ph = onPhones() && !byHand" in keys and "byHand || !onPhones() ? 3" in hive and "judge && hand ? three" in hive and "byHand = false;" in part(hive, "private void toBoardPhones() {") and "byHand = false;" in part(hive, "private void toAskPhones() {", "\n"))
+check("R-1606: «خمس خانات»: the first phone is the finisher when the clock ends the writing and when the host presses «خلّصنا»; its eight seconds stand still in a pause and never reach the next letter",
+      "game.stopWith(onPhones() ? firstSeat : -1)" in khanat and "hear(System.currentTimeMillis()); if (firstSeat >= 0) { written(); return; }" in khanat and "graceAt += now - pausedAt" in khanat and before(part(khanat, "private void sendForms() {"), "firstSeat = -1;", "if (!onPhones()) return;"))
+
 sys.exit(1 if failed else 0)
