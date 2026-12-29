@@ -146,8 +146,8 @@ final class RoomChoices {
         }
     }
 
-    private static final String[] PHOTO_PICS = {"backgrounds/9hWJs7iblh8.jpg", "backgrounds/XDtzu1D2P8c.jpg", "backgrounds/t3dlLOhdEzs.jpg", "backgrounds/LAj90eAXOZA.jpg", "backgrounds/9hWJs7iblh8.jpg"};
-    private static final int[] PHOTO_ICONS = {R.drawable.ic_eye, R.drawable.ic_star, R.drawable.ic_phone, R.drawable.ic_sync, R.drawable.ic_trash};
+    private static final String[] PHOTO_PICS = {"backgrounds/9hWJs7iblh8.jpg", "backgrounds/XDtzu1D2P8c.jpg", "backgrounds/t3dlLOhdEzs.jpg", "backgrounds/XDtzu1D2P8c.jpg", "backgrounds/LAj90eAXOZA.jpg", "backgrounds/9hWJs7iblh8.jpg"};
+    private static final int[] PHOTO_ICONS = {R.drawable.ic_eye, R.drawable.ic_star, R.drawable.ic_phone, R.drawable.ic_play, R.drawable.ic_sync, R.drawable.ic_trash};
     private static final int[] AROUND_ICONS = {R.drawable.ic_category, R.drawable.ic_info, R.drawable.ic_clock, R.drawable.ic_place};
 
     /** a part of the look (Prefs.setLookPart); {@code fixed}: «، ثابت في شكل كنبة», said in place of what a choice would do there */
