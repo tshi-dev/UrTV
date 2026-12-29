@@ -43,6 +43,7 @@ final class Pill extends LinearLayout {
         setOrientation(HORIZONTAL);
         setGravity(Gravity.CENTER_VERTICAL);
         setFocusable(true);
+        if (android.os.Build.VERSION.SDK_INT >= 26) setDefaultFocusHighlightEnabled(false);   // R-1562: Android's own faint square stays out from behind the round lit button; the fill is the focus
         bg.setCornerRadius(dp(6));   // a rounded square of 60 px at 1080p, no longer a circle; the bar behind the row is PillBar's; 4.4 a labelled one too is a square-cornered word, not a capsule
         setBackground(bg);
 
