@@ -15,7 +15,7 @@ os.makedirs(os.environ.get("OUT", "matrix-out"), exist_ok=True)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tvlib import *   # noqa: E402
 
-STEPS = [("1", "s1_fresh"), ("2", "s2_cards"), ("10", "s10_games"), ("6", "s6_mouse"), ("7", "s7_kills"), ("8", "s8_memory"), ("5", "s5_net_clock"), ("4", "s4_restart"), ("3", "s3_update"), ("16", "s16_button"), ("17", "s17_dead"), ("15", "s15_doors"), ("18", "s18_beside"), ("11", "s11_saver14"), ("12", "s12_download"), ("13", "s13_pages"), ("14", "s14_broken"), ("19", "s19_city"), ("20", "s20_one"), ("21", "s21_dead438"), ("22", "s22_lists"), ("23", "s23_evening"), ("24", "s24_site"), ("25", "s25_homes"), ("26", "s26_new"), ("27", "s27_screen"), ("28", "s28_easy"), ("29", "s29_lite")]
+STEPS = [("1", "s1_fresh"), ("2", "s2_cards"), ("10", "s10_games"), ("6", "s6_mouse"), ("7", "s7_kills"), ("8", "s8_memory"), ("5", "s5_net_clock"), ("4", "s4_restart"), ("3", "s3_update"), ("16", "s16_button"), ("17", "s17_dead"), ("15", "s15_doors"), ("18", "s18_beside"), ("11", "s11_saver14"), ("12", "s12_download"), ("13", "s13_pages"), ("14", "s14_broken"), ("19", "s19_city"), ("20", "s20_one"), ("21", "s21_dead438"), ("22", "s22_lists"), ("23", "s23_evening"), ("24", "s24_site"), ("25", "s25_homes"), ("26", "s26_new"), ("27", "s27_screen"), ("28", "s28_easy"), ("29", "s29_lite"), ("30", "s30_worst")]
 stop = threading.Event()
 
 
