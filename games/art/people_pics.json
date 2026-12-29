@@ -141,10 +141,9 @@
  },
  "fannana": {
   "m": "n",
-  "s": "#E9B48A",
-  "standin": 1,
+  "s": "#EAAB82",
   "from": {
-   "n": "caebf2404bf5"
+   "n": "0a0c51668c54"
   }
  },
  "chef": {
@@ -184,10 +183,9 @@
  },
  "captaina": {
   "m": "n",
-  "s": "#DCA47D",
-  "standin": 1,
+  "s": "#EAAB83",
   "from": {
-   "n": "a39f182bf579"
+   "n": "b305f5efe554"
   }
  },
  "itfai": {
@@ -199,10 +197,9 @@
  },
  "itfaiya": {
   "m": "n",
-  "s": "#B17352",
-  "standin": 1,
+  "s": "#EAAB82",
   "from": {
-   "n": "21dc3b7a1d05"
+   "n": "48838e7f4827"
   }
  },
  "sayyad": {
@@ -214,11 +211,11 @@
  },
  "sayyada": {
   "m": "n",
-  "s": "#D59A74",
-  "standin": 1,
+  "s": "#EAAB82",
   "from": {
-   "n": "706d6bd43fc9"
-  }
+   "n": "758b28720109"
+  },
+  "u": "n"
  },
  "mikaniki": {
   "m": "n",
@@ -245,10 +242,9 @@
  },
  "hakama": {
   "m": "n",
-  "s": "#DEA37A",
-  "standin": 1,
+  "s": "#EAA97E",
   "from": {
-   "n": "1ed066093fe6"
+   "n": "57b1e1f37698"
   },
   "u": "n"
  },
@@ -261,10 +257,9 @@
  },
  "mandooba": {
   "m": "n",
-  "s": "#BE815C",
-  "standin": 1,
+  "s": "#EAAB83",
   "from": {
-   "n": "2c8f2f10cfb6"
+   "n": "cfe12659e84c"
   }
  },
  "muallim": {
@@ -276,9 +271,9 @@
  },
  "muallima": {
   "m": "n",
-  "s": "#E9B38C",
+  "s": "#EAAC84",
   "from": {
-   "n": "b950fa141e17"
+   "n": "fbaf3ebade67"
   }
  },
  "raid": {
@@ -290,9 +285,9 @@
  },
  "raida": {
   "m": "n",
-  "s": "#B47A56",
+  "s": "#EAAB83",
   "from": {
-   "n": "838757fd4d1a"
+   "n": "144e7ba826d3"
   }
  },
  "nasser": {
