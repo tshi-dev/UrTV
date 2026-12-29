@@ -405,7 +405,7 @@ final class QuizRoom implements PhoneRoom {
     synchronized void playAgain() {
         if (phase != Phase.END) return;
         plain(); for (java.util.Iterator<Player> it = players.iterator(); it.hasNext(); ) if (it.next().absent) it.remove();
-        for (Player p : players) { p.score = 0; p.streak = 0; p.waiting = false; p.lastOk = null; p.answer = -1; p.rank = 0; p.prevRank = 0; }
+        for (Player p : players) { p.score = 0; p.streak = 0; p.missed = 0; p.waiting = false; p.lastOk = null; p.answer = -1; p.rank = 0; p.prevRank = 0; }
         rerank(); index = -1; phase = Phase.LOBBY; bump();
     }
     synchronized void close() { phase = Phase.CLOSED; players.clear(); questions.clear(); bump(); }

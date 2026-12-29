@@ -448,7 +448,7 @@ function answer(i) {
   locked[q.x] = i; render(true);
   api('/api/answer', { c: code, t: token, q: q.i, a: i, x: q.x || '' }).then(function (r) {
     if (r && r.ok) return;
-    if (r && r.e === 'rate') { delete locked[q.x]; render(true); }
+    delete locked[q.x]; render(true);
   }, function () { delete locked[q.x]; render(true); });
 }
 function doLeave() {

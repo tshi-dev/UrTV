@@ -784,6 +784,8 @@ python3 tests/perf_ask_once_test.py   # 4.4 speed 7: the minute tick does not as
 python3 tests/perf_frost_test.py   # 4.4 speed 8: an idle home does not draw the frost behind its cards every 20 seconds
 python3 tests/perf_settings_test.py   # 4.4 speed 9: the settings build their list once for the late answers, and tell the home only what changed
 python3 tests/measure_speed_test.py   # 4.4: measure.sh gives the home's start, return and frames, so every TV has a before and an after
+node tests/quiz_answer_refused.test.mjs   # R-1483: an answer the TV did not take is not said to be saved, and can be pressed again
+python3 tests/stray_keys_test.py   # R-1482: a call key nobody used ended the app on Android 12 and later; the rule and its place in every window of both apps
 python3 tests/focus_loop_test.py   # 4.4 Android 8.0: a focus chain that goes round froze the home (its own FocusFinder run here); the guard in both apps
 python3 tests/idle_keep_test.py   # R-400: the idle delay the person chose goes back at boot when the firmware reset it to «never» (Skyworth A11)
 python3 tests/ads_test.py   # 4.4 the two ads (docs/ADS.md): who sees them, one switch each, the remote, no movement while the Quran plays, no network

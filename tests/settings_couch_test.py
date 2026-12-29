@@ -93,7 +93,7 @@ check("a plain picker (one choice, ticks with «حفظ», or a list) is a page i
 check("…Back leaves the page (ticks saved by Back, as the dialog saves them), the focus back on the row that opened it",
       "if (page != null) { closePage(true); return; }" in st and "if (back && p.save != null) p.save.run();" in st and "forceWant = p.back;" in st)
 check("the search: a round button beside «الإعدادات» (couch-tv has none), couch-tv's typing box, the rows found as the words are typed",
-      "find.setOnClickListener(v -> openSearch());" in st and "g.setStroke(cs.px(0.1875f), CouchStyle.WHITE);" in st and "searchH.postDelayed(searchNow, SEARCH_MS);" in st
+      "find.setOnClickListener(v -> openSearch());" in st and "box.setBackground(cs.round(on ? CouchStyle.WHITE : CouchStyle.TYPE_BG, CouchStyle.ROW_RADIUS));" in st and "searchIn.setTextColor(on ? CouchStyle.INK : CouchStyle.TEXT);" in st and "setStroke" not in st.split("private void searchRows()")[1].split("private void searchList()")[0] and "searchH.postDelayed(searchNow, SEARCH_MS);" in st
       and "if (cs != null) { openSearch(); return; }" in st)
 check("the scene packs' rows have their thumbnails (couch-tv's scene rows)", 'p.thumbs = new String[] {"scene-thumbs/saudi.jpg", "scene-thumbs/couch.jpg"};' in st
       and all((ROOT / f"android/app/src/main/assets/scene-thumbs/{k}.jpg").is_file() for k in ("saudi", "couch")))

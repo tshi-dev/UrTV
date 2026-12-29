@@ -87,6 +87,9 @@ check("4.5 light and dark once: the page of the colours opened from «شاشتك
 pics = set(re.findall(r'"savers/([a-z]+)\.jpg"', page + WHATS)) | {"clean", "info", "big", "frame", "dayline", "noayah"}
 have = {p.stem: p.stat().st_size for p in (ROOT / "android/app/src/main/assets/savers").glob("*.jpg")}
 check("every picture of the screensaver's room is in the app, each under 120 KB", pics <= set(have) and all(v < 120_000 for v in have.values()), (pics - set(have), have))
+english = {p.stem: p.stat().st_size for p in (ROOT / "android/app/src/main/assets/savers/en").glob("*.jpg")}
+check("R-1479: the same pictures from the English page for an English TV, asked for in the one place that reads them", set(english) == set(have) and all(v < 120_000 for v in english.values())
+      and 'if (path.startsWith("savers/") && !path.startsWith("savers/en/") && S.en()) {' in (APP / "ScreenSketch.java").read_text(encoding="utf-8"), (set(have) ^ set(english), english))
 check("each design has its picture", set(re.findall(r'\{"(\w+)"', prefs[prefs.index("SAVER_DESIGNS ="):prefs.index("SAVER_DESIGNS =") + 900].split("};")[0])) <= set(have))
 check("the pictures are read off the main thread", all("io.execute" in page[page.index(h):page.index(h) + 900] for h in ("private void doorPictures()", "private void small(")))
 # the owner, 27 Dec: the look, the parts, the cards, the bar's kind and size, the colours, the clock and the background: a door, then one press

@@ -7,6 +7,7 @@ public final class SaverApp extends Application {
     @Override public void onCreate() {
         super.onCreate();
         try { FocusGuard.start(this); } catch (RuntimeException e) { android.util.Log.w("UrTVFocus", "no guard: " + e.getClass().getName()); }
+        try { StrayNet.start(this); } catch (RuntimeException e) { android.util.Log.w("UrTVKeys", "no net: " + e.getClass().getName()); }   // R-1482
         try { registerActivityLifecycleCallbacks(new AsleepVeil(this)); } catch (RuntimeException e) { android.util.Log.w("UrTVAsleep", "no veil: " + e.getClass().getName()); }
         try { LookKeep.start(this); } catch (RuntimeException e) { android.util.Log.w("UrTVLooks", "no list of looks: " + e.getClass().getName()); }
     }

@@ -56,6 +56,10 @@ final class ScreenSketch {
 
     /** a picture of ours at about {@code w} px wide, RGB_565; null when it cannot be read */
     static Bitmap read(Context c, String path, int w) {
+        if (path.startsWith("savers/") && !path.startsWith("savers/en/") && S.en()) {   // R-1479: an English page showed the Arabic screensaver
+            Bitmap en = read(c, "savers/en/" + path.substring(7), w);
+            if (en != null) return en;
+        }
         try {
             BitmapFactory.Options o = new BitmapFactory.Options();
             o.inJustDecodeBounds = true;

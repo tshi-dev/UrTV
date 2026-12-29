@@ -18,6 +18,7 @@ public final class HomeApp extends Application {
         try { registerActivityLifecycleCallbacks(new AsleepVeil(this)); } catch (Throwable e) { startStep("asleep", e); }   // 4.4 «البيت نايم»: our pages a step darker while it is on
         try { StuckWatch.start(this); } catch (Throwable e) { startStep("stuckwatch", e); }   // R-714: a page in front that stopped is started again
         try { FocusGuard.start(this); } catch (Throwable e) { startStep("focus", e); }   // 4.4: Android 8.0's focus search can go round for ever
+        try { StrayNet.start(this); } catch (Throwable e) { startStep("straykeys", e); }   // R-1482: Android 12 ended the app on a remote's call key
         try { Extras.init(this); } catch (Throwable e) { startStep("extras", e); }   // 4.3.3 «إضافات تلفزيونك»: the add-on is asked with this process's context
         if (CrashLoopStore.bare(this)) { CrashLoopStore.bareStart = true; android.util.Log.w("UrTVCrash", "a bare start: the home without its extras"); return; }   // R-713: something below ended the process three times before any screen came. R-755: or this is a light start
         parts(this);
