@@ -291,6 +291,7 @@ final class SetupInstall {
         putVerifierBack();
         List<String> left = new ArrayList<>(), ours = SetupEngine.ledgerNames(store.get(INSTALLED));
         ours.remove(SetupEngine.SELF);   // never this app itself
+        ours.removeAll(java.util.Arrays.asList(sa.urtv.home.StockHome.known()));   // R-1444: never the TV's own home, whatever the list says
         // our screensaver that the record missed (tester step 18: «تراجع» left it after a from-scratch run): the backup saved before the first
         // change says the TV did not have it then, so this setup put it there. Only our own screensaver, never another app, never this app.
         if (!ours.contains(SetupEngine.SAVER) && notBefore(store.get(SetupPrep.BACKUP), SetupEngine.SAVER) && tv.installed(SetupEngine.SAVER)) {

@@ -263,6 +263,7 @@ final class SetupReport {
         String debt = store.get(HomeTrust.DEBT), trust = store.get(HomeTrust.FILE);
         if (trust != null || HomeTrust.open(debt)) out.add(HomeTrust.reportLine(HomeTrust.read(debt, trust, null), store.get(ShortStarts.FILE)));   // 4.4 (R-595)
         if (store.get(HomeLost.FILE) != null) out.add(HomeLost.parse(store.get(HomeLost.FILE)).reportLine());   // R-1442
+        if (installed != null && disabled != null) out.add(StockState.reportLine(StockState.of(StockState.was(StockState.last(store.get(StockState.FILE), store.get("home-switch.json"))), installed, disabled, sa.urtv.home.StockHome.known())));   // R-1446
         String wizard = WizardHome.reportLine(opens, Boolean.TRUE.equals(homeCatch()));   // R-409: the wizard keeps Home: how it works here, in plain words
         if (wizard != null) out.add(wizard);
         String saver = tv.tail1("settings get secure screensaver_components").trim();

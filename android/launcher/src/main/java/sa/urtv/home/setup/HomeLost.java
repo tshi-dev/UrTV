@@ -39,6 +39,8 @@ final class HomeLost {
         boolean ours, neverOurs;
         /** the add-on stands in the TV's list of such services (one that is there and does not run has a line of its own) */
         boolean addon;
+        /** R-1445: the TV opened its own home at this start though the role is ours (RoleBootRule.tookStart) */
+        boolean atStart;
         /** RoleBootRule.took: who holds Home */
         int who;
     }
@@ -49,7 +51,7 @@ final class HomeLost {
     static final String UNKNOWN = "?";
     /** the person's own doing: written for the reports, never asked about */
     static final String CHOSEN = "chosen", PERSON = "person";
-    static final String TV = "tv", NOT_KNOWN = "not_known", NOBODY = "nobody", ADDON = "addon_off", UPDATE = "update", CUT = "cut", UNFINISHED = "unfinished", UNREADABLE = "unreadable";
+    static final String TV = "tv", NOT_KNOWN = "not_known", NOBODY = "nobody", ADDON = "addon_off", START = "start", UPDATE = "update", CUT = "cut", UNFINISHED = "unfinished", UNREADABLE = "unreadable";
     /** ours is still the TV's home, but the TV's own was opened in its place for a while (only for the reports): after short starts with no key, or because ours kept failing */
     static final String SHORT_STARTS = "short_starts", RESTS = "home_failed";
 
@@ -71,8 +73,9 @@ final class HomeLost {
             case NONE: return "1".equals(t.get("wait")) ? UNKNOWN : "1".equals(t.get("lost")) ? UPDATE : UNKNOWN;
             case SAFE: return UNREADABLE;
             case EXISTING: case PASSED:
-                if (l.ours) return FINE;
+                if (l.ours && !l.atStart) return FINE;
                 if (l.wanted != null && l.wanted.trim().isEmpty()) return UNKNOWN;   // our wish for Home was ended on purpose
+                if (l.atStart) return START;
                 if (l.neverOurs) return l.addon ? FINE : ADDON;
                 return l.who == sa.urtv.home.RoleBootRule.PERSON ? CHOSEN : l.who == sa.urtv.home.RoleBootRule.TV ? TV : l.who == sa.urtv.home.RoleBootRule.NOBODY ? NOBODY : NOT_KNOWN;
             default: return UNKNOWN;

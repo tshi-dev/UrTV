@@ -61,7 +61,7 @@ public final class HomeState {
 
     /** the line of the problem report (HomeTrust.reportLine), also after a rescue with no adb */
     public static String reportLine(Context c) {
-        try { FileStore f = new FileStore(c); return HomeTrust.reportLine(read(c), f.get(ShortStarts.FILE)) + "\n" + SetupHook.lostLine(c); } catch (RuntimeException e) { return "- Home trial: not readable"; }
+        try { FileStore f = new FileStore(c); return HomeTrust.reportLine(read(c), f.get(ShortStarts.FILE)) + "\n" + SetupHook.lostLine(c) + "\n" + SetupHook.stockReport(c); } catch (RuntimeException e) { return "- Home trial: not readable"; }
     }
 
     /** the first look is written down, once, and a debt that somebody settled is paid; blocks (never on the UI thread) */

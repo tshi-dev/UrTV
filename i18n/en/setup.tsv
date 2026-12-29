@@ -364,3 +364,9 @@ TCL: الإعدادات ← النظام ← حول ← إصدار نظام Andr
 المساحة قليلة، فنظّفنا الملفات المؤقتة.	Space was low, so we cleared temporary files.
 نجرّب زر الرئيسية: تطلع إعدادات التلفزيون لحظة وترجع وحدها. لا تضغط شي.	Trying the Home button: the TV’s settings show for a moment and close by themselves. Don’t press anything.
 Play Protect ما قبل التثبيت، فوقّفنا فحصه لهذا التثبيت بس ونرجّعه بعده على طول. إذا طلعت لك رسالة منه اضغط تثبيت على أي حال.	Play Protect refused the install, so we turned its check off for this install only and turn it back on right after. If it shows you a message, choose Install anyway.
+باقي خطوة وحدة	One step left
+هذا التلفزيون ممكن يرجّع شاشته الأصلية لما يشتغل. شغّل إضافات تلفزيونك، وترجّعك لتلفزيونك وحدها.	This TV may bring its own home back when it starts. Turn on UrTV Extras and it returns you to UrTV by itself.
+باقي تشغيل إضافات تلفزيونك	UrTV Extras still to turn on
+تبي تحذف تلفزيونك؟ اضغط %s أول، عشان ترجع الشاشة الأصلية قبل.	Removing UrTV? Press %s first, so the TV’s own home is back before it goes.
+نرجّع الشاشة الأصلية، وتاخذ دقيقة تقريباً. لو سألك التلفزيون عن تصحيح USB، اضغط السماح.	Bringing the TV’s own home back, about a minute. If the TV asks about USB debugging, press Allow.
+ما فيه شاشة أصلية على هذا التلفزيون نرجع لها، فخلّينا تلفزيونك مكانها. لا تحذفه من الإعدادات قبل ما ترجع الأصلية، عشان ما يبقى التلفزيون بدون شاشة رئيسية.	This TV has no home of its own to go back to, so UrTV stays as its home. Don’t remove it in the settings before the TV’s own home is back, or the TV is left without a home screen.

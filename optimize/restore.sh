@@ -15,8 +15,21 @@ if [ -z "$STOCK_LAUNCHER" ]; then
   if ! grep -qx "package:android" <<< "$pkglist"; then   # the answer must hold the android package itself, else it is «the TV did not say»
     echo "!! restore: could not read the TV's package list, so its own home could not be found: the home was not touched and the safety switch (if any) was left armed. Run the same command again."
   elif grep -qx "package:com.google.android.apps.tv.launcherx" <<< "$pkglist"; then STOCK_LAUNCHER=com.google.android.apps.tv.launcherx/.home.HomeActivity
-  elif grep -qx "package:com.google.android.tvlauncher" <<< "$pkglist"; then STOCK_LAUNCHER=com.google.android.tvlauncher/.MainActivity; fi
+  elif grep -qx "package:com.google.android.tvlauncher" <<< "$pkglist"; then STOCK_LAUNCHER=com.google.android.tvlauncher/.MainActivity
+  else   # R-1444: removed for the user with a computer, and still in the system image; only where no home of the TV's own answers
+    image=$("$PY" -I optimize/tv.py "pm list packages -s -u" 2> /dev/null | tr -d '\r') || image=""
+    others=$("$PY" -I optimize/tv.py "cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME" 2> /dev/null | tr -d '\r' \
+      | { grep -oE '[A-Za-z0-9_.]+/[A-Za-z0-9_.$]+' || true; } | { grep -vE '^(sa\.urtv\.|sa\.yourtv\.|com\.abdullah\.|com\.google\.android\.tungsten\.setupwraith/|com\.android\.settings/|com\.android\.tv\.settings/)' || true; }) || others="?"
+    if [ -z "$others" ] && grep -qx "package:com.google.android.apps.tv.launcherx" <<< "$image"; then STOCK_LAUNCHER=com.google.android.apps.tv.launcherx/.home.HomeActivity
+    elif [ -z "$others" ] && grep -qx "package:com.google.android.tvlauncher" <<< "$image"; then STOCK_LAUNCHER=com.google.android.tvlauncher/.MainActivity; fi
+  fi
 fi
+# R-1444: Google's home, removed for the user (not only turned off): is it away? A TV that did not say its packages: no
+away=no
+case "${STOCK_LAUNCHER%%/*}" in com.google.android.apps.tv.launcherx|com.google.android.tvlauncher)
+  [ -n "${pkglist:-}" ] || pkglist=$("$PY" -I optimize/tv.py "pm list packages" 2> /dev/null | tr -d '\r') || pkglist=""
+  if grep -qx "package:android" <<< "$pkglist" && ! grep -qxF "package:${STOCK_LAUNCHER%%/*}" <<< "$pkglist"; then away=yes; fi ;;
+esac
 nonce=$(jget nonce)
 RUN="${URTV_RUN_DIR:-optimize/run}"
 LEDGER="$RUN/disabled-by-us.txt"
@@ -68,6 +81,7 @@ fi
   if [ -n "$STOCK_LAUNCHER" ]; then   # the safety switch is stopped only when the home really is put back by hand
     echo "touch /data/local/tmp/home_ok"
     [ -z "$nonce" ] || echo "touch /data/local/tmp/home_ok.$nonce"   # (the one of the last home switch)
+    [ "$away" = no ] || echo "cmd package install-existing --user 0 ${STOCK_LAUNCHER%%/*}"   # Android puts it back from its system image
     echo "pm enable ${STOCK_LAUNCHER%%/*}"
     echo "pm disable sa.urtv.rescue/sa.urtv.home.setup.RescueHome 2> /dev/null"   # 4.4 (R7): the stock home is back, the rescue's fallback home steps aside (RescueHome.DISARM)
     # Google TV's home can come back without its notification access (seen on other TVs); give it back

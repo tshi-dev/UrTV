@@ -152,7 +152,8 @@ final class HomeSwitch {
             return !off.contains(stockPkg);
         }
         // before Home is moved the TV's own home must be on and seen in front; else ours stays where it is (never a TV with no home that works)
-        if (off.contains(back) || !pkg(h).equals(back) && !e.opens(back, stock)) { stockShut = true; return false; }
+        if (off.contains(back) || !pkg(h).equals(back) && !e.opens(back, stock) && !(e.returned(back) && e.opens(back, stock))) {   // R-1444: removed for the user: brought back, then looked for again
+            stockShut = true; return false; }
         e.run(RescueHome.DISARM);   // 4.4 (R7): the stock home is back, the fallback home is not needed
         String[] cmds = {"cmd role add-role-holder --user 0 android.app.role.HOME " + back, back.equals(stockPkg) ? "cmd package set-home-activity --user 0 " + SetupEngine.q(stock) : null};
         for (String c : cmds) {

@@ -4402,6 +4402,9 @@ public class MainActivity extends Activity {
                 if (way == sa.urtv.home.setup.SetupHook.HERE || way == sa.urtv.home.setup.SetupHook.AT_PRESS) {
                     lostSaid(false);
                     Say.make(this, way == sa.urtv.home.setup.SetupHook.HERE ? S.t("رجع تلفزيونك، وإعداداتك مثل ما هي") : S.t("اضغط زر الرئيسية، ويفتح لك تلفزيونك"), android.widget.Toast.LENGTH_LONG).show();
+                } else if (way == sa.urtv.home.setup.SetupHook.WATCH && resumed) {   // R-1445: this TV takes Home back at every start: the add-on's page says why, and turns the watch on when they want it
+                    lostSaid(false);
+                    launchGuarded(ParentalPolicy.PILL_TV_SETTINGS, Extras.intent(this, "home"), "إضافات تلفزيونك");
                 } else if (!resumed) { }   // they went on: it is asked at the next return
                 else if (way == sa.urtv.home.setup.SetupHook.CHOOSE && getPackageManager().resolveActivity(homes, 0) != null) {
                     lostChose = true;   // still another home when they are back: the button opens the setup

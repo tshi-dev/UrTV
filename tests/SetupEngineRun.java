@@ -24,6 +24,9 @@ public class SetupEngineRun {
     static final String GOOGLE_TV = "com.google.android.apps.tv.launcherx";
     static final class FakeTv implements SetupEngine.Shell {
         final Set<String> installed = new LinkedHashSet<>(), off = new LinkedHashSet<>();
+        /** R-1444: in the system image and removed for the user (pm uninstall --user 0); {@code keepsGone}: the TV will not bring it back */
+        final Set<String> gone = new LinkedHashSet<>();
+        boolean keepsGone;
         final Map<String, String> settings = new HashMap<>(), appops = new HashMap<>();
         String roleHolder = "com.google.android.apps.tv.launcherx";
         String stockPkg = "com.google.android.apps.tv.launcherx";
@@ -187,6 +190,19 @@ public class SetupEngineRun {
                 for (String p : off) b.append("package:").append(p).append('\n');
                 return dashFailsMarker ? b.toString() : b.append("END_OF_LIST\n").toString();
             }
+            if (c.equals("pm list packages -s -u; echo END_OF_LIST")) {
+                StringBuilder b = new StringBuilder("package:android\n");
+                for (String p : gone) b.append("package:").append(p).append('\n');
+                for (String p : installed) if (!p.startsWith("sa.urtv.")) b.append("package:").append(p).append('\n');
+                return b.append("END_OF_LIST\n").toString();
+            }
+            if (c.startsWith("cmd package install-existing --user 0 ")) {
+                String p = c.substring(c.lastIndexOf(' ') + 1);
+                if (keepsGone || !gone.remove(p)) return "Package " + p + " doesn't exist\n";
+                installed.add(p);
+                if (forgetsHome && p.equals(stockPkg)) roleHolder = "android";
+                return "Package " + p + " installed for user: 0\n";
+            }
             if (c.startsWith("pm disable-user --user 0 ")) {
                 String p = c.substring(c.lastIndexOf(' ') + 1);
                 if (nokia && p.equals(stockPkg)) return "java.lang.SecurityException: This command is illegal\n";
@@ -225,7 +241,7 @@ public class SetupEngineRun {
                 return "";
             }
             if (c.startsWith("cmd package resolve-activity")) return home() + "\n";
-            if (c.startsWith("cmd package query-activities")) return "2 activities found:\n  Activity #0:\n    priority=0\n" + (off.contains(stockPkg) ? "" : "    " + stockPkg + "/.home.HomeActivity\n")   // Android leaves out what is off
+            if (c.startsWith("cmd package query-activities")) return "2 activities found:\n  Activity #0:\n    priority=0\n" + (off.contains(stockPkg) || gone.contains(stockPkg) ? "" : "    " + stockPkg + "/.home.HomeActivity\n")   // Android leaves out what is off
                 + (wizardAnswersHome ? "  Activity #1:\n    com.google.android.tungsten.setupwraith/.RecoveryActivity\n" : "") + otherHomes
                 + (rescueArmed ? "    " + RescueHome.ALIAS + "\n" : "");
             if (c.equals("cmd wifi status")) return wifiSilent ? "" : wifiConnected ? "Wifi is enabled\nWifi is connected to \"net\"\n" : "Wifi is enabled\nWifi is not connected\n";
