@@ -28,10 +28,10 @@ def crashes():
     return [" ".join(re.sub(r"^\S+\( *\d+\): ", "", x) for x in t[a:a + 900].split("\n")[:6])[:420] for a in new]
 
 
-def told(name, bad, good):
+def told(name, bad, good):   # a name that begins with its own number keeps it
     c = crashes()
     bad = [b for b in bad if b] + (["CRASH " + c[0]] if c else [])
-    result(f"30 {name}", "FAIL" if bad else "PASS", "; ".join(bad) or good)
+    result(name if name.startswith("32 ") else f"30 {name}", "FAIL" if bad else "PASS", "; ".join(bad) or good)
     return not bad
 
 
