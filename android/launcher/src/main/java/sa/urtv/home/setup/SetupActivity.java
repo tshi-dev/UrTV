@@ -958,7 +958,8 @@ public class SetupActivity extends Activity {
             } });
         }
         detailsButton(S.t("التفاصيل والتقرير"), new Runnable() { public void run() { doneDetails(full || whole, steps, elapsedText(SetupRunner.get(), true)); } });
-        page.focusFirst(hold != null ? hold : again != null ? again : ok);
+        if (hold != null && again == null) page.focusFirst(hold);   // a setup that stopped says «ابدأ» first (R-692); the add-on is the next step after a whole one
+        else page.focusFirst(again != null ? again : ok);
         say("", GOLD);
     }
 

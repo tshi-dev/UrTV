@@ -71,7 +71,7 @@ check("... it opens the add-on's own page, which says why in one line and asks",
 check("a start of the TV without a press of Home that reached us is known", "SetupHook.homePressed(a);" in part(door, "public static boolean handled(Activity a, Intent i) {") and "l.atStart = l.ours && tookStart(app);" in hook)
 done = part(act, "private void buildDone(SetupRunner r) {")
 check("the setup's end: on Android 12 and later with Google TV's home on and no add-on, it is not called done: one line and the button first",
-      done.find("watchLeft = (full || whole) && ours && SetupHook.watchOpen(this);") < done.find("if (whole && watchLeft) {") < done.find("} else if (whole) {") and "page.focusFirst(hold != null ? hold :" in done and '"home")), () -> { });' in done and "SetupGate.guard(" in done)
+      done.find("watchLeft = (full || whole) && ours && SetupHook.watchOpen(this);") < done.find("if (whole && watchLeft) {") < done.find("} else if (whole) {") and "if (hold != null && again == null) page.focusFirst(hold);" in done and '"home")), () -> { });' in done and "SetupGate.guard(" in done)
 check("... and the page follows when it was turned on", 'if (f.left(missed) != watchLeft) { mode = ""; SetupActivity.this.show(); return; }' in act)
 check("the add-on is never turned on by itself here", "enableWatch" not in act + main + hook)
 
