@@ -320,7 +320,7 @@ public class LetterHiveActivity extends GameActivity {
     }
     /** the saffron tag over the team whose turn it is */
     private TextView tagOver(int t, String words) {
-        TextView v = centered(words, fitLine(words, 38, 270), GameLook.WORD, true); v.setSingleLine(true); v.setBackground(round(GameLook.GOLD, 22)); v.setPadding(0, 0, 0, px(6)); root.addView(v, scene.box(300, 60, t == 0 ? 1572 : 48, 262)); return v;
+        TextView v = centered(words, fitLine(words, 38, 270), GameLook.WORD, true); v.setSingleLine(true); v.setBackground(round(GameLook.GOLD, 22)); v.setPadding(0, -px(6), 0, 0); root.addView(v, scene.box(300, 60, t == 0 ? 1572 : 48, 262)); return v;
     }
     /** the seconds left on the tag, red in the last five with the tick sound */
     private final class Clock {
