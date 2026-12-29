@@ -49,6 +49,24 @@ final class RescueHome {
     /** which process a home runs in; another one a moment later: it ended and was started again, though it stands in front at every look */
     static String pid(String pkg) { return "pidof " + pkg; }
 
+    /** R-1499: how often and how far apart pid() is asked when nothing is pressed: a home that dies at once lives some 50 ms, so more than half of the looks find no process at all */
+    static final int LOOKS = 12, LOOK_MS = 400;
+
+    /** the answers to pid(), nobody pressing anything between them: two processes or more: it ends, and Android starts it again without end */
+    static boolean ends(java.util.List<String> pids) {
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (String p : pids) if (p != null && !p.trim().isEmpty()) seen.add(p.trim());
+        return seen.size() > 1;
+    }
+
+    /**
+     * R-1499: such a home is ended for good and Home goes to the rescue's screen. The first two alone end nothing: Android keeps the screen of a home that dies in its onCreate and starts its
+     * process again, whoever holds Home by then. «force-stop» takes that screen away (the same way «disable» does), turns nothing off and clears nothing; the Home key: Android asks anew.
+     */
+    static String[] hold(String pkg) {
+        return new String[] {"cmd role add-role-holder --user 0 android.app.role.HOME " + PKG, "cmd package set-home-activity --user 0 '" + ALIAS + "'", "am force-stop " + pkg, "input keyevent KEYCODE_HOME"};
+    }
+
     /** the home of this package as the HOMES answer names it, "" when it is not there */
     static String component(String homesText, String pkg) {
         if (homesText != null) for (String l : homesText.replace("\r", "").split("\n")) if (l.trim().startsWith(pkg + "/") && l.trim().matches("[A-Za-z0-9_.]+/[A-Za-z0-9_.$]+")) return l.trim();

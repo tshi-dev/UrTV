@@ -1297,10 +1297,11 @@ final class SetupEngine {
     /** a home that is on is opened (by its component when that is known) and seen in front; opened again when a page of ours is there instead (R-1033), never while it is only slow to start */
     boolean opens(String pkg, String component) throws IOException {
         boolean start = true;
-        // R-1489: by its component wherever the TV names it. Opened by its package alone, Android takes it for the home, and one that ends is started again without end
+        // R-1489, R-1498: by its component wherever the TV names it, and without the HOME category: from Android 11 on a start with that category is taken for the home whoever asks, by name
+        // too, and one that dies at its start is then started again without end
         if (!component.startsWith(pkg + "/")) component = RescueHome.component(text(RescueHome.HOMES), pkg);
         for (int i = 0; i < 4; i++) {
-            if (start) sh.run("am start -a android.intent.action.MAIN -c android.intent.category.HOME " + (component.startsWith(pkg + "/") ? "-n " + q(component) : "-p " + pkg));
+            if (start) sh.run("am start -a android.intent.action.MAIN " + (component.startsWith(pkg + "/") ? "-n " + q(component) : "-c android.intent.category.HOME -p " + pkg));
             sleeper.sleep(2500);
             String top = onScreen();
             if (top.contains(" " + pkg + "/")) return true;

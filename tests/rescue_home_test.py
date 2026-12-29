@@ -110,7 +110,7 @@ with tempfile.TemporaryDirectory() as tmp:
     got = {l.split(" ", 1)[0]: l for l in out.stdout.splitlines()}
     steps = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-cp", tmp, "sa.urtv.home.setup.StepAsideRun"], capture_output=True, text=True, encoding="utf-8")
 STOCK = "com.google.android.apps.tv.launcherx"
-check("R-1462: the steps' own checks ran", steps.returncode == 0 and len(steps.stdout.splitlines()) == 14, steps.stderr[-600:])
+check("R-1462: the steps' own checks ran", steps.returncode == 0 and len(steps.stdout.splitlines()) == 16, steps.stderr[-600:])
 for l in steps.stdout.splitlines():
     check("... " + l[5:], l.startswith("PASS "))
 check("armed(): the alias's line, whatever the spacing; nothing or another home: not armed", got.get("ARMED") == "ARMED true false false", got.get("ARMED"))
@@ -140,17 +140,28 @@ for how in ("stays", "silent"):
           got.get("A-" + how, "").startswith(f"A-{how} FAILED deadline=true switching=true alarm=true armed=") and " mark=true | FAILED pressed=0 | DONE deadline=false switching=false alarm=false armed=false pressed=0" in got["A-" + how], got.get("A-" + how))
 check("... the same for a home somebody chose in the middle of it", got.get("A-theirs0") == "A-theirs0 false asked=true home=true armed=true mark=true" and got.get("A-theirs1") == "A-theirs1 true asked=true home=true armed=false mark=false", (got.get("A-theirs0"), got.get("A-theirs1")))
 check("... no rescue app on the TV: nothing to put aside, the give-back is done", got.get("A-none") == "A-none true", got.get("A-none"))
-for who in ("press", "itself"):
-    check(f"R-1495 {who}: the TV's own home ends and is started again without end, in front at every look: not done, Home goes to the rescue's screen; a try of our own opens nothing; a press, once it works, ends it",
-          got.get("L-" + who) == f"L-{who} FAILED deadline=true switching=true alarm=true armed=true home=sa.urtv.rescue | FAILED did=0 | DONE deadline=false switching=false alarm=false armed=false home={STOCK}", got.get("L-" + who))
-check("... with the rescue's screen off nothing is given to it, and it is not called done either", got.get("L-unarmed", "").startswith(f"L-unarmed FAILED deadline=true switching=true alarm=true armed=false home={STOCK} | FAILED did=0 |"), got.get("L-unarmed"))
+# (R-1499: on real Android 11 and 14 the role alone ended nothing, so the home is ended too; and «unarmed» gets the rescue's screen turned on now, for a person was left in the loop there)
+for how, seen in (("loops", "in front at every look"), ("blinks", "and every look misses it")):
+    for who in ("press", "itself", "unarmed"):
+        w = f"L-{how}-{who}"
+        check(f"R-1495, R-1499 {who}: the TV's own home ends and is started again without end, {seen}: not done, Home goes to the rescue's screen and that home is ended, still on; a try of our own opens nothing; a press, once it works, ends it",
+              got.get(w) == f"{w} FAILED deadline=true switching=true alarm=true armed=true home=sa.urtv.rescue ended=true on=true | FAILED did=0 | DONE deadline=false switching=false alarm=false armed=false home={STOCK}", got.get(w))
+    w = f"L-{how}-absent"
+    check("... no rescue app on the TV: there is no other screen, and it is not called done either", got.get(w, "").startswith(f"{w} FAILED deadline=true switching=true alarm=true armed=false home={STOCK} ended=false on=true | FAILED"), got.get(w))
+check("... two processes, nobody pressing anything, are the sign; one, or none at some looks, is not", got.get("L-ends") == "L-ends falsefalsetrue", got.get("L-ends"))
 check("R-1489: a home known by its package alone is opened by its component, where the TV names it", got.get("N-named") == "N-named true name=1 package=0" and got.get("N-unnamed") == "N-unnamed true name=0 package=1", (got.get("N-named"), got.get("N-unnamed")))
 fbo = fb[fb.index("private boolean openStock("):].split("\n    }\n")[0]
 check("R-1489: the rescue opens the TV's own home by its component too, never by its package alone (Android would take it for the home, and start one that crashes again without end)", ".setClassName(pkg, r.activityInfo.name)" in fbo and "setPackage(" not in fb)
+# R-1498: Android 11 and later forget that a start named its component (ActivityStarter never sets componentSpecified), so MAIN + HOME makes it the home whoever asks: seen on the fake TVs of 11 and 14
+starts = [text(p) for p in (RESCUE / "java/sa/urtv/home/setup/FallbackHomeActivity.java", SETUP / "HomeDoor.java", SETUP.parent / "SafeActivity.java")]
+check("R-1498: the TV's own home is opened without the HOME category, from every place that opens it by name",
+      "new Intent(Intent.ACTION_MAIN).setClassName(pkg, r.activityInfo.name)" in fbo and "new Intent(Intent.ACTION_MAIN).setComponent(stock)" in starts[1] and "new Intent(Intent.ACTION_MAIN).setComponent(c)" in starts[2]
+      and not any(re.search(r"CATEGORY_HOME\)\s*\.set(?:ClassName|Component)\(", s) for s in starts) and not re.search(r'category\.HOME[^;]*-n " \+ q\(component', text(SETUP / "SetupEngine.java")))
+check("R-1500: every screen of the fallback home counts in the one record of the app", "aside = StepAside.of(" in fb and "new StepAside(" not in fb)
 rac, plan = text(RESCUE / "java/sa/urtv/home/setup/RescueActivity.java"), text(SETUP / "RescuePlan.java")
 check("R-1495: the rescue's own restore: another process a moment later is no home that works, and Home goes to its own screen, turned on first",
-      0 < rac.index("adb.run(RescueHome.pid(p.home))") < rac.index("sleep(4000)") < rac.index("if (loops) opened = false;") < rac.index("COMPONENT_ENABLED_STATE_ENABLED") < rac.index("for (String c : RescuePlan.HOLD) adb.run(c);")
-      and "add-role-holder --user 0 android.app.role.HOME \" + RescueHome.PKG" in plan and "RescueHome.ALIAS" in plan)
+      0 < rac.index("adb.run(RescueHome.pid(p.home))") < rac.index("sleep(4000)") < rac.index("if (loops) opened = false;") < rac.index("COMPONENT_ENABLED_STATE_ENABLED") < rac.index("for (String c : RescueHome.hold(p.home)) adb.run(c);") < rac.index("loops = ends(adb, p.home);")
+      and "if (!opened && !p.home.isEmpty()) loops |= ends(adb, p.home);" in rac)
 check("R-1488: Home was asked for ours and refused: the mark of the unseen home stays; it goes when ours is read back", got.get("G") == f"G REFUSED mark={STOCK} OURS mark=", got.get("G"))
 check("... it works: one press, seen twice, and the rescue goes", got.get("C-works", "").startswith("C-works DONE armed=false presses=1 home=true") and "armed=false" in got["C-works"].split(" undo ")[1], got.get("C-works"))
 print("FAILED" if failed else "all passed")
