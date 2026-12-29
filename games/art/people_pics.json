@@ -63,11 +63,18 @@
   }
  },
  "haya": {
-  "m": "n",
+  "m": "nhs",
   "s": "#E3AC86",
   "from": {
-   "n": "009a456bc67c"
-  }
+   "n": "009a456bc67c",
+   "h": "a79e583fc01b",
+   "s": "c1f84d98f87f"
+  },
+  "t": {
+   "h": "#E4AB85",
+   "s": "#E4AB85"
+  },
+  "u": "h"
  },
  "sultan": {
   "m": "n",
@@ -189,17 +196,11 @@
   }
  },
  "itfai": {
-  "m": "nhtsw",
-  "s": "#BA754A",
-  "standin": 1,
+  "m": "n",
+  "s": "#E6A47A",
   "from": {
-   "n": "ad15c6dfcd38",
-   "h": "18068ec87d97",
-   "t": "ecc04bf789dd",
-   "s": "2e6e6eb0d9b0",
-   "w": "975d86e3dac4"
-  },
-  "u": "nhtsw"
+   "n": "8f0ba0a271e4"
+  }
  },
  "itfaiya": {
   "m": "n",
@@ -209,17 +210,11 @@
   }
  },
  "sayyad": {
-  "m": "nhtsw",
-  "s": "#9A6240",
-  "standin": 1,
+  "m": "n",
+  "s": "#E9A57A",
   "from": {
-   "n": "470a0a48396f",
-   "h": "304eaacd8ea7",
-   "t": "c1cf1f4c0305",
-   "s": "3946c39b28c8",
-   "w": "5b3709b0c4f9"
-  },
-  "u": "nhtsw"
+   "n": "7d46e16d5db8"
+  }
  },
  "sayyada": {
   "m": "n",
@@ -238,10 +233,9 @@
  },
  "mikanikiya": {
   "m": "n",
-  "s": "#CB8D66",
-  "standin": 1,
+  "s": "#EAAB82",
   "from": {
-   "n": "a40c1643490c"
+   "n": "130bfd872cf4"
   }
  },
  "hakam": {
