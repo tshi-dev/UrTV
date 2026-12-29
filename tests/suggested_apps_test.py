@@ -53,6 +53,9 @@ rows = re.findall(r'\{"([^"]+)", (TVBRO|SMARTTUBE), "([^"]+)"\}', inst)
 check("SmartTube and TV Bro: the same repositories and file patterns as the setup's (install.sh's)",
       all(f'"{repo}", "{pat}"' in cat.replace("\n            ", " ").replace(",\n", ",") or (repo in cat and pat.replace("\\\\", "\\") in cat.replace("\\\\", "\\")) for repo, _, pat in rows) and len(rows) == 2, rows)
 
+check("R-1521: the last tile of an odd list stands in its column (the empty place has the tiles' margins), and a name in Latin letters begins beside its icon",
+      "none.setMargins(dp(8), 0, dp(8), 0); row.addView(new View(this), none);" in act and "name.setTextDirection(Dir.text());" in act)
+
 if not shutil.which("javac"):
     print("SKIP the catalog's run: no javac")
 else:
