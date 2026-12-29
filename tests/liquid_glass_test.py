@@ -74,7 +74,7 @@ check("R-1420 the backup carries it", re.search(r"\biconLook cardGlass\b", read(
 check("R-1420 a command sets it, shows it and refuses another word", 'getStringExtra("cardglass")' in recv and "error: cardglass is one of dark clear liquid look" in recv and '"\\ncardglass: "' in recv and "cardglass) case" in read(ROOT / "optimize/saver.sh"))
 schema, acts, page = read(HOME / "phone/Schema.java"), read(HOME / "phone/PhoneActions.java"), read(H / "phone/index.html")
 check("R-1420 the phone sets it: only the three words, and no row for an older screensaver", 'case "card_glass": if (!"dark".equals(v) && !"clear".equals(v) && !"liquid".equals(v)) return no(' in schema and 'extras.putString("cardglass"' in acts and '"cardglass"})' in prov
-      and "toggle('hidden', s.card_glass == null)" in page and all(f'<option value="{k}">' in page for k in LEVELS))
+      and "$('gl').classList.toggle('hidden', s.card_glass == null)" in page and all(f'<option value="{k}">' in page for k in LEVELS))
 
 # ---- one setting, at its place, with its change behind it
 hub, rooms, choices, sketch, panel, main = (read(APP / f"{n}.java") for n in ("SettingsHub", "ScreenRooms", "RoomChoices", "ScreenSketch", "LookPanelActivity", "SettingsActivity"))

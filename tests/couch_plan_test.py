@@ -106,7 +106,7 @@ check("the mountain is cut out of the clock's own bitmap (DST_OUT), no view of i
 check("the weak TV has the mountain too: the tier decides the photo's size alone", make.count("tier") - 2 == 2 * make.count("decodeWidth(tier, w), tier != ScenePlan.NORMAL") == 4   # and it is handed on once (4.4: the small picture of «الوضع البسيط» makes a scene the same way)
       , make.count("tier"))
 draw = clock[clock.index("protected void onDraw"):]
-check("the darker sky under the digits is drawn by the clock's own view, before them: the two come and go together", draw.index("c.drawRect(") < draw.index("c.drawBitmap(art.bm") and "CouchPlan.dimmed(px, w, h, tint, sky[0])" in glass)
+check("the darker sky under the digits is drawn by the clock's own view, before them: the two come and go together", draw.index("c.drawRect(") < draw.index("c.drawBitmap(art.bm") and "CouchPlan.dimmed(px, w, h, tint, lift)" in glass and "shaded(px, w, h, tint, sky[0], sky[2])" in glass)
 check("the finished bitmap is copied to the screen pixel for pixel: no scale, no text on the GPU", "c.drawBitmap(art.bm, art.left, art.top, copy)" in draw and "drawText" not in clock and "scale(" not in draw)
 check("the digits are drawn off the UI thread only", main.count("CouchClock.draw(") == 0 and page.count("CouchClock.draw(") == 0 and stage.count("CouchClock.draw(") == 1 and "io.execute" in stage)
 check("the blur is made once a scene (bake), never in a draw", glass.count("GlassStyle.blur(") == 1 and "blur(" not in glass[glass.index("final class Pane"):])
