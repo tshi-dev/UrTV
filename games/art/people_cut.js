@@ -21,6 +21,8 @@ function cutGround(d, N, fix, warn) {
   for (let k = 0; k < N; k++) { go(k); if (k < N * .97) { go(k * N); go(k * N + N - 1); } }   // from the top and the sides; never from the foot, where the clothes end at the picture's edge
   for (const [x, y] of fix.hole || []) go((y * N | 0) * N + (x * N | 0));
   while (st.length) { const j = st.pop(), x = j % N; if (x) go(j - 1); if (x < N - 1) go(j + 1); if (j >= N) go(j - N); if (j < N * N - N) go(j + N); }
+  // hair with the ground showing between its curls: white anywhere outside the face's own box (eyes, teeth) and above the clothes is ground
+  if (fix.curls) { const [l, t, r, b, foot] = fix.curls; for (let i = 0; i < foot * N * N; i++) { const x = (i % N) / N, y = i / N / N; if (!(x > l && x < r && y > t && y < b)) go(i); } while (st.length) { const j = st.pop(), x = j % N; if (x) go(j - 1); if (x < N - 1) go(j + 1); if (j >= N) go(j - N); if (j < N * N - N) go(j + N); } }
   // loose specks of the ground are no part of anybody
   const fig = new Uint8Array(N * N); for (let i = 0; i < N * N; i++) fig[i] = out[i] ? 0 : 1;
   const parts = pieces(fig, N).all.sort((a, b) => b.px.length - a.px.length);
