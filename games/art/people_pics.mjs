@@ -16,7 +16,7 @@ const [dir, ...only] = process.argv.slice(2); if (!dir) { console.log('node game
 const out = fileURLToPath(new URL('../../assets/art/people/', import.meta.url)), list = fileURLToPath(new URL('./people_pics.json', import.meta.url));
 const json = f => existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : {}, hands = json(join(dir, 'hands.json')), fix = json(join(dir, 'fix.json')), pics = json(list);
 const MOODS = { n: [], h: ['win', 'happy'], t: ['think', 'thinking'], s: ['sad', 'lose'], w: ['wink', 'laugh'] };   // the first name that is there
-const source = (id, mood) => { const real = existsSync(join(dir, `set/${id}.png`)), names = mood === 'n' ? [`${real ? 'set' : 'standin'}/${id}`] : MOODS[mood].map(m => `${real ? 'moods' : 'standin'}/${id}-${m}`); return names.map(f => f + '.png').find(f => existsSync(join(dir, f))); };
+const source = (id, mood) => { const real = existsSync(join(dir, `set/${id}.png`)), yes = existsSync(join(dir, 'moods/yes.txt')) ? readFileSync(join(dir, 'moods/yes.txt'), 'utf8').split(/\s+/) : null, names = mood === 'n' ? [`${real ? 'set' : 'standin'}/${id}`] : MOODS[mood].map(m => `${real ? 'moods' : 'standin'}/${id}-${m}`); return names.filter(f => mood === 'n' || !real || !yes || yes.includes(f.slice(6))).map(f => f + '.png').find(f => existsSync(join(dir, f))); };   // moods/yes.txt: the moods that may go out; a face that is not in it stays calm
 
 const browser = await chromium.launch({ args: ['--no-sandbox'] }), page = await browser.newPage();
 await page.addScriptTag({ path: fileURLToPath(new URL('./people_cut.js', import.meta.url)) });
