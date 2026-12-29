@@ -234,6 +234,7 @@ if(/[#&](widget|pageglass)=1(&|$)/.test(location.hash)) document.documentElement
   html.hcard:not(.hsync)[class*="cs-"] .week::before{background:linear-gradient(var(--hpanel),var(--hpanel)),rgba(10,12,16,.52)!important}
   html.hsync .week::after,html.hsync .week .frm,html.hsync .week .dia{display:none!important}   /* «توحيد المظهر» on: the one material, no sheen and no bright rim of the card styles */
   /* «توحيد المظهر» on (#hink=, #hsub=, #hacc= beside the two above): the cards' words are the look's too, its text, second text and accent; on a light look (html.hlt) the muted and the up/down colours written for dark glass become ones that read on white */
+  html.lg .week .sps,html.lg .week .srcl,html.lg .week li.stk.old{opacity:1}
   html.hsync .week{--sand:var(--hink);--dim:var(--hsub);--gold:var(--hacc);--gold-2:var(--hacc);--gold-3:var(--hacc);--gold-hi:var(--hacc);--gold-rgb:var(--haccrgb);color:var(--hink)}
   html.hlt .week .ep,html.hlt .week .mwhen,html.hlt .week .dt,html.hlt .week .hc b,html.hlt .week .pc i,html.hlt .week .lvm,html.hlt .week .k,html.hlt .week .v,html.hlt .week .nar,html.hlt .week .until,html.hlt .week .cl,html.hlt .week .c,html.hlt .week .ac,html.hlt .week .yt,html.hlt .week .empty,html.hlt .week .past,html.hlt .week .adw,html.hlt .week .none{color:var(--hsub)!important}
   html.hlt .week li{color:var(--hink)}html.hlt .week .past{opacity:.72}
@@ -1785,7 +1786,7 @@ document.documentElement.style.setProperty('--walldim', (CONFIG.wallDim / 100).t
     if (ok(ink) && ok(sub) && ok(acc)) {
       const n = c => c.slice(5).split(',').slice(0, 3);
       r.style.setProperty('--hink', ink); r.style.setProperty('--hsub', sub); r.style.setProperty('--hacc', acc); r.style.setProperty('--haccrgb', n(acc).join());
-      r.classList.add('hsync'); if (n(ink)[0] * 299 + n(ink)[1] * 587 + n(ink)[2] * 114 < 128000) r.classList.add('hlt');
+      r.classList.add('hsync'); if (_Q.get('lg') === '1') r.classList.add('lg'); if (n(ink)[0] * 299 + n(ink)[1] * 587 + n(ink)[2] * 114 < 128000) r.classList.add('hlt');
     }
   }
 })();   // 0 by default: the photo's own dimming alone
@@ -1848,6 +1849,12 @@ if(CONFIG.clear){
   if(st) st.textContent = st.textContent
     .replace(/(--fs:)(?:#4B514D|#5E635F)/g, '$1' + ink).replace(/(--fs:)(?:rgba\(255,255,255,\.74\)|#DADCE0)/g, '$1' + dark)
     .replace(/(--dim:)#C3B8A2/g, '$1' + dark).replace(/(^|[^-\w])(color:)#(?:B9AE96|A79C85|9C9279|8F8670|CFC5AD|D8CDB6|E6DCC4|9FB8A8)\b/gi, '$1$2' + dark);
+}
+// R-1422 «زجاج البطاقات» (#lg=1): the greys, the green, the red and the night's two inks were made for dark cards; on the person's own glass, which may be as light as a mid grey, they are the light ones that read there
+if(_Q.get('lg') === '1'){
+  const st = document.querySelector('style');
+  if(st) st.textContent = st.textContent.replace(/(^|[^-\w])color:#(?:B9AE96|9C9279|B9B09C|CFC6B2|C9BFA8)\b/gi, '$1color:var(--hsub)').replace(/color:#E9E1CE/g, 'color:var(--hink)')
+    .replace(/#79D6A0/g, '#B4F0CC').replace(/#EE8B70/g, '#FFD9CC').replace(/#C9C1B4/g, '#EEE8DD').replace(/201,193,180/g, '238,232,221').replace(/#B8B0A3/g, '#E3DDD2');
 }
 const SNAP_LOOK = ['citynote', 'cardstyle', 'panel', 'panel2', 'week', 'clocksize', 'clockface', 'adhanbar', 'adhanlead', 'iftar', 'suhoor', 'taraweeh', 'yearstrip', 'national', 'photos', 'adj', 'own', 'ownmode', 'packs', 'ours', 'gap'];
 function snapLink(){
@@ -5313,7 +5320,7 @@ function crestLight(){
     const r = i.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, k = GLASS_AT.find(k => x >= k[0] && x < k[0] + k[2] && y >= k[1] && y < k[1] + k[3]), id = i.dataset.t || i.dataset.c;
     if(!k) return i.classList.remove('lit');
     const at = (Math.floor((y - k[1]) / k[3] * 4) * 8 + Math.floor((x - k[0]) / k[2] * 8)) * 6, u = glab(...[0, 2, 4].map(n => parseInt(k[4].substr(at + n, 2), 16))), d = CREST_DOTS[id] || (CREST_DOTS[id] = crestDots(id));
-    i.classList.toggle('lit', d.length > 0 && d.filter(c => Math.max(c[3], u[3]) / Math.min(c[3], u[3]) >= 1.7 || Math.hypot(c[0] - u[0], c[1] - u[1], c[2] - u[2]) >= 62).length / d.length < .4);
+    i.classList.toggle('lit', d.length > 0 && d.filter(c => Math.max(c[3], u[3]) / Math.min(c[3], u[3]) >= 1.7 || Math.hypot(c[0] - u[0], c[1] - u[1], c[2] - u[2]) >= 62).length / d.length < .3);
   });
 }
 function glassGround(s){ GLASS_AT = String(s).split(';').map(x => x.split(',').map((v, i) => i < 4 ? +v : v)); crestLight(); }

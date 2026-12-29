@@ -750,7 +750,7 @@ final class HomeCard {
     }
 
     private String material(String u, int surface) {
-        return u + glassQuery(GlassStyle.material(lookNow, lightNow, surface));
+        return u + glassQuery(GlassStyle.material(lookNow, lightNow, surface)) + (surface == GlassStyle.CARDS && GlassStyle.cardGlass() >= 0 ? "&lg=1" : "");
     }
 
     /**
