@@ -41,6 +41,17 @@ public final class TvCleaner {
     /** when the temporary files of every app were last cleared here; 0: never */
     public static long last(Context c) { return prefs(c).getLong("last", 0); }
 
+    /** the apps the person picked the last time, without the ones removed since; only on this TV (R-1548, R-1550) */
+    public static List<String> picks(Context c) {
+        List<String> kept = TvCleanLast.read(prefs(c).getString("picks", "")), here = new ArrayList<>();
+        for (String p : kept) try { c.getPackageManager().getApplicationInfo(p, PackageManager.MATCH_DISABLED_COMPONENTS); here.add(p); } catch (PackageManager.NameNotFoundException gone) { }   // removed since: dropped
+        if (here.size() != kept.size()) prefs(c).edit().putString("picks", TvCleanLast.write(here)).apply();
+        return here;
+    }
+
+    /** what the home's button closes: null every open one, else the picks of the last time (R-1549) */
+    public static List<String> buttonPicks(Context c) { return TvCleanLast.button(prefs(c).getString("how", ""), picks(c)); }
+
     // ---------------------------------------------------------------- the apps
 
     /** the apps with an icon, on the TV's home or a phone's: the only ones that may be closed */
@@ -134,6 +145,8 @@ public final class TvCleaner {
         /** bytes; -1: the TV did not say */
         public long before = -1, after = -1;
         public int closed = -1;
+        /** how many of the wanted apps were open; -1: the TV did not say */
+        public int wanted = -1;
         /** "" or what the person should know: the line broke, the add-on is old */
         public String sorry = "";
         public boolean freed() { return before >= 0 && after - before >= 1024 * 1024; }
@@ -149,11 +162,26 @@ public final class TvCleaner {
             d.before = r.before < 0 ? -1 : r.before * 1024;
             d.after = r.after < 0 ? -1 : r.after * 1024;
             d.closed = r.closed;
+            d.wanted = r.wanted;
             if (r.end == TvClean.End.OLD_ADDON) d.sorry = S.t("حدّث إضافات تلفزيونك، وجرّب مرة ثانية");
             if (r.end == TvClean.End.CUT) d.sorry = S.t("انقطع الاتصال بالتلفزيون في النص. جرّب مرة ثانية.");
         });
         if (!no.isEmpty()) d.sorry = no;
         if (d.trimmed) prefs(c).edit().putLong("last", System.currentTimeMillis()).apply();
+        return d;
+    }
+
+    /** the list's «سكّرها كلها»: {@code open} as it stood there; kept as «all», never as picks */
+    public static Done closeAll(Context c, List<String> open) {
+        Done d = clean(c, false, open);
+        if (d.sorry.isEmpty() && d.closed >= 0) prefs(c).edit().putString("how", TvCleanLast.ALL).apply();
+        return d;
+    }
+
+    /** the ones the person picked; they are kept as the last picks */
+    public static Done closePicked(Context c, List<String> picks) {
+        Done d = clean(c, false, picks);
+        if (d.sorry.isEmpty() && d.closed >= 0) prefs(c).edit().putString("how", TvCleanLast.PICKS).putString("picks", TvCleanLast.write(picks)).apply();
         return d;
     }
 

@@ -295,7 +295,7 @@ public class TvCleanActivity extends MiniPage {
         go.setOnClickListener(v -> {
             if (picked.isEmpty() && open.isEmpty()) { toast(S.t("اختر تطبيق أول")); return; }
             work(go, app -> {
-                final TvCleaner.Done d = TvCleaner.clean(app, false, picked.isEmpty() ? new ArrayList<>(open) : new ArrayList<>(picked));
+                final TvCleaner.Done d = picked.isEmpty() ? TvCleaner.closeAll(app, new ArrayList<>(open)) : TvCleaner.closePicked(app, new ArrayList<>(picked));   // R-1548: the last way is kept
                 return () -> { said(d); page(true); };
             });
         });

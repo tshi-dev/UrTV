@@ -1915,3 +1915,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 يشتغل الحين	Playing now
 اللي مفتوح يشتغل الحين، ما نسكّره	What is open is playing now, so it stays
 اختر تطبيق أول	Pick an app first
+ما فيه شي مفتوح من اللي اخترته آخر مرة	Nothing you picked last time is open now
+نمسح الملفات المؤقتة ونسكّر اللي اخترته آخر مرة. تسجيل دخولك يبقى، واللي يشتغل الحين ما نلمسه.	Clears temporary files and closes what you picked last time. You stay signed in, and whatever is playing now is left alone.
+تنظيف الكل	Clean all
+تنظيف مثل آخر مرة	Clean like last time

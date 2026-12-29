@@ -30,6 +30,8 @@ final class TvClean {
         long before = -1, after = -1;
         /** how many of the closed apps are really closed now; -1: nobody read it */
         int closed = -1;
+        /** how many were open and to be closed; -1: nobody read it */
+        int wanted = -1;
         End end = End.DONE;
         /** both spaces were read and the second is larger (a rounded «0.0» is no news) */
         boolean freed() { return before >= 0 && after - before >= 1024; }
@@ -62,11 +64,14 @@ final class TvClean {
         "com.apps.usbmediaplayer", "com.rtk.mediabrowser", "com.tianci.localmedia", "com.jamdeo.tv.mediacenter", "com.vt.tv.mediacenter", "com.heytap.tv.filebrowser", "com.xgimi.filemanager",
     };
 
+    /** a package's name and nothing else */
+    static boolean name(String p) { return p != null && NAME.matcher(p).matches(); }
+
     private static boolean picked(String p) { return java.util.Arrays.asList(PICKED).contains(p); }
 
     /** never closed (R-1541), but for {@link #PICKED} when the person picked it: ours, everything of the setup's keep, core and input lists, the TV's homes, and what a name says is the remote, Bluetooth or the sound */
     static boolean never(String p) {
-        if (p == null || !NAME.matcher(p).matches() || p.startsWith("sa.urtv.")) return true;
+        if (!name(p) || p.startsWith("sa.urtv.")) return true;
         for (String s : SetupLists.KEEP) if (s.equals(p)) return true;
         for (String s : SetupLists.HOME_HELPERS) if (s.equals(p)) return true;
         for (String s : SetupLists.CORE) if (p.matches(s)) return true;
@@ -154,7 +159,7 @@ final class TvClean {
         Result r = new Result();
         try {
             if (trim) { r.before = free(); tv.run(TRIM); r.trimmed = true; }
-            if (close) try { r.closed = close(chosen, apps, also); } catch (IOException e) { if (!"not_allowed".equals(e.getMessage())) throw e; r.end = End.OLD_ADDON; }
+            if (close) try { close(r, chosen, apps, also); } catch (IOException e) { if (!"not_allowed".equals(e.getMessage())) throw e; r.end = End.OLD_ADDON; }
             if (trim) r.after = free();
         } catch (IOException e) {
             r.end = End.CUT;
@@ -162,19 +167,19 @@ final class TvClean {
         return r;
     }
 
-    private int close(List<String> chosen, Collection<String> apps, Collection<String> also) throws IOException {
-        if (chosen != null && chosen.isEmpty()) return 0;
+    private void close(Result r, List<String> chosen, Collection<String> apps, Collection<String> also) throws IOException {
+        if (chosen != null && chosen.isEmpty()) { r.closed = r.wanted = 0; return; }
         Open now = shown(apps, also);
-        if (now == null) return -1;
+        if (now == null) return;
         List<String> open = now.open;
         if (chosen != null) { open.addAll(now.asked); open.retainAll(chosen); }
-        if (open.isEmpty()) return 0;
+        r.wanted = open.size();
+        if (open.isEmpty()) { r.closed = 0; return; }
         for (String p : open) tv.run(TvCleanCmds.kill(p));
         Set<String> still = running();
-        if (still == null) return -1;
-        int n = 0;
-        for (String p : open) if (!still.contains(p)) n++;
-        return n;
+        if (still == null) return;
+        r.closed = 0;
+        for (String p : open) if (!still.contains(p)) r.closed++;
     }
 
     // ---------------------------------------------------------------- the extra apps

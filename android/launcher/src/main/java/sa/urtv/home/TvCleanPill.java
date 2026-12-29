@@ -33,7 +33,8 @@ final class TvCleanPill {
     void press() {
         if (busy) return;
         if (TvCleaner.asked(home)) { go(); return; }
-        new Ask(home, R.drawable.ic_clean, S.t("تنظيف بضغطة وحدة"), S.t("نمسح الملفات المؤقتة ونسكّر التطبيقات المفتوحة. تسجيل دخولك يبقى، واللي يشتغل الحين ما نلمسه."))
+        new Ask(home, R.drawable.ic_clean, S.t("تنظيف بضغطة وحدة"), TvCleaner.buttonPicks(home) == null ? S.t("نمسح الملفات المؤقتة ونسكّر التطبيقات المفتوحة. تسجيل دخولك يبقى، واللي يشتغل الحين ما نلمسه.")
+                        : S.t("نمسح الملفات المؤقتة ونسكّر اللي اخترته آخر مرة. تسجيل دخولك يبقى، واللي يشتغل الحين ما نلمسه."))
                 .answer(S.t("نظّف"), () -> { TvCleaner.setAsked(home); go(); return true; }).answer(S.t("إلغاء"), null).show();
     }
 
@@ -45,13 +46,15 @@ final class TvCleanPill {
         show(look, S.t("لحظات، ننظّف الحين"), "", null, false);
         new Thread(() -> {
             final boolean may = TvCleaner.line(app);
-            final TvCleaner.Done d = may ? TvCleaner.clean(app, true, null) : null;
+            final java.util.List<String> picks = TvCleaner.buttonPicks(app);   // R-1549: null every open one
+            final TvCleaner.Done d = may ? TvCleaner.clean(app, true, picks) : null;
+            final boolean none = d != null && d.trimmed && d.sorry.isEmpty() && picks != null && (picks.isEmpty() || d.wanted == 0);
             handler.post(() -> {
                 busy = false;
                 if (home.isDestroyed() || home.isFinishing()) return;
                 hide();
                 if (d == null) { if (home.hasWindowFocus()) home.startActivity(new android.content.Intent(home, TvCleanActivity.class)); return; }
-                String did = TvCleanWords.did(d);
+                String did = TvCleanWords.did(d) + (none ? " " + S.t("ما فيه شي مفتوح من اللي اخترته آخر مرة") + "." : "");
                 if (d.trimmed && d.sorry.isEmpty()) show(look, S.t("خلّصنا التنظيف"), did + (d.before >= 0 && d.after >= 0 && !d.freed() ? " " + S.t("المساحة ما تغيّرت") + "." : ""), d.freed() ? d : null, true);
                 else show(look, did.isEmpty() ? S.t("ما قدرنا ننظّف") : did, d.sorry, null, true);
             });

@@ -118,6 +118,23 @@ public final class TvCleanRun {
         for (String n : TvClean.PICKED) if (!Arrays.asList(SetupLists.KEEP).contains(n)) bad.append(n).append(' ');
         p("kept_list", TvClean.PICKED.length > 4 && bad.length() == 0 ? "all on the keep list" : bad);
 
+        // R-1548, R-1549: the last time
+        List<String> mine = TvCleanLast.read(TvCleanLast.write(Arrays.asList(nf, yt, A, yt, "x; reboot", "")));
+        p("last_kept", mine + " " + TvCleanLast.read(null) + TvCleanLast.read(""));
+        t = tv(); t.open.addAll(Arrays.asList(yt, nf, MUSIC, C));
+        t.media = "      package=" + nf + "\n      state=PlaybackState {state=3, position=0}\n";
+        o = new TvClean(line(t)).shown(with, new ArrayList<>());
+        p("last_now", TvCleanLast.now(mine, o.open, o.asked));
+        r = new TvClean(line(t)).clean(false, mine, with, new ArrayList<>());
+        p("last_closes", say(r) + " wanted=" + r.wanted + " kills=" + kills(t));
+        t = tv();
+        r = new TvClean(line(t)).clean(false, Arrays.asList(yt, C), with, new ArrayList<>());
+        p("last_none_open", say(r) + " wanted=" + r.wanted + " kills=" + kills(t) + " " + TvCleanLast.now(Arrays.asList(yt, C), Arrays.asList(A, B), new ArrayList<>()));
+        t = tv();
+        r = new TvClean(line(t)).clean(false, Arrays.asList(remote, "com.tcl.tv", "sa.urtv.home"), with, new ArrayList<>());
+        p("last_never", "wanted=" + r.wanted + " kills=" + kills(t));
+        p("button", TvCleanLast.button("", new ArrayList<>()) + " " + TvCleanLast.button("all", mine) + " " + TvCleanLast.button("picks", Arrays.asList(A)) + " " + TvCleanLast.button("picks", new ArrayList<>()));
+
         StringBuilder cuts = new StringBuilder();
         for (int i = 0; i < 9; i++) { t = tv(); t.cutAt = i; r = new TvClean(line(t)).clean(true, null, APPS, new ArrayList<>()); cuts.append(r.trimmed ? 1 : 0).append(r.closed).append(r.end == TvClean.End.DONE ? 'd' : r.end == TvClean.End.CUT ? 'c' : '?').append(r.after < 0 ? "" : "s").append(' '); }
         p("cuts", cuts.toString().trim());
