@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""R-1550..R-1556: one update for all of UrTV. A TV must not be left with a new screensaver and an old home (or the other way): the rules run in Java
+(tests/UpdateHalfRun.java) and the wiring is read from the source.
+
+    python3 tests/update_half_test.py
+"""
+import re, shutil, subprocess, sys, tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+HOME = ROOT / "android/launcher/src/main/java/sa/urtv/home"
+failed = 0
+
+
+def check(name, ok, detail=""):
+    global failed
+    print(("PASS " if ok else "FAIL ") + name + ("" if ok else f"  -> {detail}"))
+    failed += not ok
+
+
+def text(p):
+    return p.read_text(encoding="utf-8") if p.exists() else ""
+
+
+if shutil.which("javac") and shutil.which("java"):
+    with tempfile.TemporaryDirectory() as tmp:
+        src = [HOME / "UpdateNoticeRule.java", HOME / "phone/UpdateAsk.java", HOME / "phone/UpdateOrder.java", HOME / "phone/UpdateRules.java", ROOT / "tests/UpdateHalfRun.java"]
+        r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, *map(str, src)], capture_output=True, text=True)
+        check("the rules compile", r.returncode == 0, r.stderr[-600:])
+        if r.returncode == 0:
+            out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.UpdateHalfRun"], capture_output=True, text=True).stdout
+            for line in out.splitlines():
+                if line.startswith(("PASS ", "FAIL ")):
+                    print(line)
+                    failed += line.startswith("FAIL ")
+            check("every rule ran", "ALL PASS" in out, out[-200:])
+
+pu, ua = text(HOME / "phone/PhoneUpdater.java"), text(HOME / "UpdateActivity.java")
+main, un, uf = text(HOME / "MainActivity.java"), text(HOME / "UpdateNotice.java"), text(HOME / "UpdateFinish.java")
+manifest = text(ROOT / "android/launcher/src/main/AndroidManifest.xml")
+body = lambda src, start, end: src.split(start, 1)[1].split(end, 1)[0] if start in src else ""
+nxt = body(pu, "private static void installNext", "private static void fail(")
+res = body(pu, "static void onResult(", "public static synchronized boolean showConfirm")
+prep = body(pu, "private static void prepare(", "private static boolean downloadAndVerify")
+
+check("R-1550 Android 12 and later is asked not to ask, with the permission it wants; an older one never sees the call",
+      'android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION"' in manifest
+      and "if (UpdateAsk.mayBeSilent(Build.VERSION.SDK_INT)) params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);" in nxt)
+check("R-1550 Android may ask all the same: its question is still answered to (STATUS_PENDING_USER_ACTION), and every check of the file stays",
+      "status == PackageInstaller.STATUS_PENDING_USER_ACTION" in res and "verify(c, pkg, file)" in nxt and "UpdateRules.verify(" in pu)
+check("R-1550 nothing is installed that nobody pressed for: the queue starts only from install() and from goOn(), both from a button",
+      len(re.findall(r"\bstartQueue\(\)", pu)) == 3 and "PhoneUpdater.goOn(" not in main + un + uf + text(HOME / "phone/PhoneActions.java") and ua.count("PhoneUpdater.goOn(") == 2)
+check("R-1551 the box says which app and how many: «١ من ٢: شاشة التوقف»", 'm.put("at",' in pu and 'm.put("of",' in pu and "UpdateText.stepOf(" in ua)
+check("R-1553 the lost question is opened by UpdateAsk's rule, only while the page is in front, and stops when it leaves",
+      "UpdateAsk.openIn(" in pu and "PhoneUpdater.confirmIn()" in ua and "col.removeCallbacks(opener);" in body(ua, "protected void onPause", "private final Runnable home"))
+check("R-1553 the page opened again in the middle of an update goes on with it: the record of the home's step is not read as a failure",
+      "PhoneUpdater.midway()" in body(ua, "protected void onCreate", "protected void onResume"))
+check("R-1553 a «no»: what is left is named, one button goes on with it, and the home does not ask again that day",
+      "goOnButton()" in body(ua, 'case "declined":', 'case "failed":') and "UpdateFinish.quiet(c)" in body(res, "isDeclined(why)", "} else {"))
+check("R-1552 the bar on the home: «كمّل» goes straight to what is left; never for kids, guests, in the setup, over a recitation, the adhan or another page",
+      "card = finishCard(card, kids || quiet || askStock, nowMs);" in main and "no || KickoffOverlay.showing() || sa.urtv.home.setup.SetupHold.on() ? null : UpdateFinish.line(this, nowMs)" in main
+      and '.putExtra("finish", nudgeIsFinish)' in main and 'FINISH = "finish"' in ua and 'nudgeIsFinish ? S.t("كمّل")' in main
+      and main.index("if (overHome() != OverHome.HOME) { nudge.setVisibility(View.GONE)") < main.index("if (cleanShown || guests != null) { nudge.setVisibility") < main.index("card = finishCard("))
+check("R-1552 «لاحقاً» on it is quiet for the day; the focus goes to «كمّل» when nobody is moving",
+      "if (nudgeIsFinish) { UpdateFinish.quiet(this);" in main and "updateHomeNudge(!keyedSinceHome)" in body(main, "UpdateNotice.checkIfDue(", "\n"))
+check("R-1552 nothing is downloaded or installed from the bar itself", uf != "" and "PackageInstaller" not in uf and "Net." not in uf)
+check("R-1554 a failure that will not get better stops the offer for this build, wherever it is found (the files' checks, the installer, a release with nothing for it)",
+      "UpdateFinish.failed(c, build, v.reason)" in pu and "UpdateFinish.failed(c, build, why)" in body(pu, "private static void fail(", "static void onResult(") and 'UpdateFinish.failed(c, newest, "nothing")' in prep)
+check("R-1552 the release is read at once after the home came alone (once in a process), and the rescue's file is looked for like the add-on's",
+      "UpdateFinish.readNow(app)" in un and '"rescue_absent_" + ch' in un)
+check("R-1555 our own replace without a question: the cover first when our page is in front, never over another app, and not in the middle of the adhan",
+      "UpdateAsk.selfSilent(" in nxt and "waitsForAdhan(" in nxt and nxt.index("openCover(c)") < nxt.index("session.commit(") and "PhoneUpdater.inFront()" in text(HOME / "UpdateCarry.java"))
+check("R-1555 Android asks after all: the cover goes and the question is opened from the page, not lost behind it", "uncover(c)" in res and res.index("uncover(c)") < res.index("showConfirm(c)"))
+check("R-1553 the last question answered is not waiting any more: «كمّل» works again after it", "confirm = null;" in body(nxt, "if (queue.isEmpty()) {", 'set("done"'))
+check("the order stays: the screensaver first, the home last",
+      re.search(r"contains\(SAVER\).*contains\(EXTRAS\).*contains\(RESCUE\).*contains\(LAUNCHER\)", text(HOME / "phone/UpdateOrder.java"), re.S) is not None)
+sys.exit(1 if failed else 0)

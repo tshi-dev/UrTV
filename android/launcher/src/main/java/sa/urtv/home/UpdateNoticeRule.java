@@ -13,7 +13,7 @@ final class UpdateNoticeRule {
     /** the card comes back only for a newer build, or after 3 days */
     static final long AGAIN_MS = 3 * 24 * 3600_000L;
     /** behind(): which apps are behind, as bits */
-    static final int HOME = 1, SAVER = 2, EXTRAS = 4;
+    static final int HOME = 1, SAVER = 2, EXTRAS = 4, RESCUE = 8;
 
     /** the screensaver is installed and its build is lower than this home's (one release carries both: a TV that updated only one is half old) */
     static boolean older(long saverCode, long homeCode) { return saverCode >= 0 && homeCode > 0 && saverCode < homeCode; }
@@ -44,6 +44,50 @@ final class UpdateNoticeRule {
         if (saver > 0 && saver < t) b |= SAVER;
         if (extras > 0 && !extrasAbsent && extras < t) b |= EXTRAS;
         return b;
+    }
+
+    /**
+     * R-1552: half an update: our installed apps are not of one build (Downloader brought the home alone, or somebody left between two questions). The answer is what the release
+     * brings forward (as bits), 0 when they are of one build (that is a new release) or the release has nothing for them. The two optional apps only when the release holds their file.
+     */
+    static int half(long home, long saver, long extras, long rescue, int newest, boolean extrasOut, boolean rescueOut) {
+        if (extrasOut) extras = 0;
+        if (rescueOut) rescue = 0;
+        long low = Long.MAX_VALUE, high = 0;
+        for (long k : new long[] {home, saver, extras, rescue}) if (k > 0) { low = Math.min(low, k); high = Math.max(high, k); }
+        if (home <= 0 || low >= high) return 0;
+        int b = 0;
+        if (home < newest) b |= HOME;
+        if (saver > 0 && saver < newest) b |= SAVER;
+        if (extras > 0 && extras < newest) b |= EXTRAS;
+        if (rescue > 0 && rescue < newest) b |= RESCUE;
+        return b;
+    }
+
+    /**
+     * Is «كمّل» offered now? The card's 3 days are for a new release, not for this. stoppedFor: the build the finish failed for; quietDay: the day of «لاحقاً» or of a «no»;
+     * seenDay: the day this home's start showed it; today: day()
+     */
+    static boolean finishDue(int half, int newest, int stoppedFor, long quietDay, long seenDay, long today) {
+        return half != 0 && newest != stoppedFor && today != quietDay && today != seenDay;
+    }
+
+    /** the finish failed for this build: the ordinary card does not go on about the same apps; about the home itself it does (its page says what to do) */
+    static boolean hushed(int half, int newest, int stoppedFor) { return half != 0 && (half & HOME) == 0 && newest == stoppedFor; }
+
+    /** a failure that is the same tomorrow (another key, a TV that refuses, a release with nothing for it); no network, no room and a «no» are not */
+    static boolean lasting(String why) {
+        return why != null && java.util.Arrays.asList("other_key", "other_app", "unsigned", "not_newer", "blocked", "conflict", "incompatible", "invalid", "installer", "failed", "nothing").contains(why);
+    }
+
+    /** the TV's own day, as a number */
+    static long day(long now, long zoneOffset) { return Math.floorDiv(now + zoneOffset, 24 * 3600_000L); }
+
+    /** our apps differ and the kept answer of the release is older than the newest of them: it says nothing about them, so it is asked again now */
+    static boolean mustRead(long home, long saver, long extras, long rescue, int newest) {
+        long high = Math.max(Math.max(home, saver), Math.max(extras, rescue));
+        boolean differ = saver > 0 && saver != home || extras > 0 && extras < high || rescue > 0 && rescue < high;
+        return home > 0 && differ && newest < high;
     }
 
     /**

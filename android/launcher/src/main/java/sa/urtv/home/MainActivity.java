@@ -638,6 +638,7 @@ public class MainActivity extends Activity {
         if (sceneHome != null) sceneHome.stop();   // no timer and no fade while another screen is in front
         if (sceneHome != null) sceneHome.keepForSettings();   // R-1127
         updateCardOnScreen = -1;   // 4.4: the same for the card «فيه تحديث لـ …»
+        UpdateFinish.left();
         UpdateCarry.homeShown = false;   // a slow photo check that answers now must not start the 10-minute rotation again
         sa.urtv.home.tilawah.AdhanFront.home(false);
         remoteKeys.reset();   // a shortcut key opened an app: its release went there, not here
@@ -4204,7 +4205,7 @@ public class MainActivity extends Activity {
             if (nudgeIsLite) { liteAnswer(true); return; }   // 4.4: «الوضع الخفيف»
             if (nudgeIsDoctor) { doctorCodeShown = true; updateHomeNudge(false); return; }   // 4.3.7: «ثبّته» says Downloader's code on the same bar (nothing is installed by us)
             if (nudgeIsResume) { guarded(ParentalPolicy.PILL_LISTEN, null, "تلاوة وأذان", () -> { sa.urtv.home.tilawah.MusicService.resumeCutOff(this); updateHomeNudge(false); }); return; }   // goes on only when the person pressed it
-            if (nudgeIsUpdate) { launchGuarded(ParentalPolicy.PILL_UPDATES, new Intent(this, UpdateActivity.class), "تحديث تلفزيوني"); return; }   // 4.3.1: the builds differ
+            if (nudgeIsUpdate) { launchGuarded(ParentalPolicy.PILL_UPDATES, new Intent(this, UpdateActivity.class).putExtra("finish", nudgeIsFinish), "تحديث تلفزيوني"); return; }
             if (nudgeIsCity) { openCity(); return; }   // 4.3.1: the same bar asks for the city while it is due
             if (nudgeIsRemote) { SetupGate.guard(this, () -> sa.urtv.home.setup.RescueActivity.open(this), () -> { }); return; }   // 4.4 (R-594): its page asks first
             if (nudgeIsStock) {   // 4.4: the TV's own «Home app» choice (no adb needed); where the TV has none, «إعداد تلفزيوني» and its «تراجع»
@@ -4350,6 +4351,7 @@ public class MainActivity extends Activity {
         if (nudgeIsOverlay) { overlayAfterOffer(); return; }   // 4.4: «لاحقاً» counts as shown: the offer is made once
         if (nudgeIsRemote) { sp.edit().putBoolean("remote_no", true).apply(); remoteAsk = false; updateHomeNudge(false); return; }
         if (nudgeIsStock) { sa.urtv.home.setup.SetupHook.clearStockBackOffer(this); updateHomeNudge(false); return; }   // 4.4: «لاحقاً»: not asked again until two more bad boots
+        if (nudgeIsFinish) { UpdateFinish.quiet(this); updateCardOnScreen = -1; updateHomeNudge(false); return; }   // R-1552: tomorrow again
         if (nudgeIsUpdate) { updateCardOnScreen = -1; updateHomeNudge(false); return; }   // 4.4: the card was shown once; «لاحقاً» hides it (it comes back for a newer build or after 3 days)
         String k = nudgeIsCity ? "city_" : nudgeIsExtras ? "extras_" : "";   // the city question and the add-on's fix wait on their own counts
         int presses = sp.getInt(k + "later_count", 0);
@@ -4610,6 +4612,7 @@ public class MainActivity extends Activity {
     private boolean nudgeIsResume;    // the bar offers «كمّل الإذاعة» / «كمّل التلاوة»: the sound was cut off with the home's process (ResumeOffer)
     private boolean nudgeIsCity;      // the bar is asking for the city (CityAskRule), not for «إعداد تلفزيوني»
     private boolean nudgeIsUpdate;    // 4.4: the bar is the card «فيه تحديث لـ …» (UpdateNotice.card); OK opens «تحديث تلفزيوني»
+    private boolean nudgeIsFinish;    // R-1552: … and it finishes half an update (UpdateFinish)
     private boolean nudgeIsRemote;    // 4.4 (R-594): the bar offers the TV's own home to a person who has only a mouse
     private static boolean remoteKeyed;    // a key came to our home in this process
     private static long mouseAt;           // the first mouse move on it (elapsedRealtime)
@@ -4827,6 +4830,14 @@ public class MainActivity extends Activity {
         wireNudge();   // hidden: the top row's UP leads nowhere; back: to the strip
     }
 
+    /** R-1552: half an update, not a new release: the bar offers to finish it («كمّل», UpdateFinish) in the card's place; {@code no}: kids mode, our recitation, the adhan, or something is wrong with the home */
+    private UpdateNotice.Card finishCard(UpdateNotice.Card card, boolean no, long nowMs) {
+        String left = no || KickoffOverlay.showing() || sa.urtv.home.setup.SetupHold.on() ? null : UpdateFinish.line(this, nowMs);
+        nudgeIsFinish = left != null;
+        if (nudgeIsFinish) return new UpdateNotice.Card(left, updateCardOnScreen);
+        return card != null && UpdateFinish.hushed(this) ? null : card;
+    }
+
     /** as the home comes to the front: show or hide the bar; {@code takeFocus} puts the focus on it the first time it appears (after the home has laid out and put its own focus), so OK is all it takes */
     private void updateHomeNudge(boolean takeFocus) {
         if (nudge == null) return;
@@ -4852,6 +4863,7 @@ public class MainActivity extends Activity {
         if (nudgeIsLost && lostShownAt == 0) lostShownAt = upMs;
         askStock |= nudgeIsLost;   // the same place in the order
         UpdateNotice.Card card = kids || quiet || askStock ? null : UpdateNotice.card(this, updateCardOnScreen, nowMs);
+        card = finishCard(card, kids || quiet || askStock, nowMs);
         boolean askUpdate = card != null;
         if (card != null && updateCardOnScreen != card.target) { updateCardOnScreen = card.target; UpdateNotice.shown(this, card.target, nowMs); }
         // 4.4: «إضافات تلفزيونك» turned on but Android does not run it (a TCL refused the bind; a force-stop): the one-line fix, once the TV has been up a while
@@ -4875,8 +4887,8 @@ public class MainActivity extends Activity {
         show |= askLite;
         NoticeRule.Notice notice = show || kids ? null : dueNotice();   // 4.3.3: a notice only when the bar has nothing else to say
         show |= notice != null;
-        boolean was = nudge.getVisibility() == View.VISIBLE;
         nudgeIsCity = askCity;
+        boolean was = nudge.getVisibility() == View.VISIBLE;
         nudgeIsUpdate = askUpdate;
         nudgeIsExtras = askExtras;
         nudgeIsOverlay = askOverlay;
@@ -4890,7 +4902,7 @@ public class MainActivity extends Activity {
         if (!askDoctor) doctorCodeShown = false;
         nudgeIsNotice = notice != null;
         noticeFixed = notice != null && !notice.dismissible || cutWords;
-        nudgeCard.setText(notice != null ? S.t("تم") : askHome ? S.t("إيه، خلّه") : nudgeIsLost ? lostWorks ? S.t("لحظة…") : lost == sa.urtv.home.setup.SetupHook.HALF_WAY ? S.t("كمّل") : S.t("رجّع تلفزيونك") : askStock ? S.t("رجّع الواجهة الأصلية") : askResume ? (sa.urtv.home.tilawah.MusicService.cutOffWasRadio(this) ? S.t("كمّل الإذاعة") : S.t("كمّل التلاوة")) : askUpdate ? S.t("حدّث الآن") : askExtras ? S.t("أصلحها") : askOverlay ? S.t("شغّلها") : askDoctor ? S.t("ثبّته") : askWhatsNew ? S.t("شوف") : askLite ? S.tv(LiteOfferStore.YES) : askCity ? S.t("اختر المدينة") : S.t("خلّ تلفزيونك يفتح على UrTV"));
+        nudgeCard.setText(notice != null ? S.t("تم") : askHome ? S.t("إيه، خلّه") : nudgeIsLost ? lostWorks ? S.t("لحظة…") : lost == sa.urtv.home.setup.SetupHook.HALF_WAY ? S.t("كمّل") : S.t("رجّع تلفزيونك") : askStock ? S.t("رجّع الواجهة الأصلية") : askResume ? (sa.urtv.home.tilawah.MusicService.cutOffWasRadio(this) ? S.t("كمّل الإذاعة") : S.t("كمّل التلاوة")) : askUpdate ? nudgeIsFinish ? S.t("كمّل") : S.t("حدّث الآن") : askExtras ? S.t("أصلحها") : askOverlay ? S.t("شغّلها") : askDoctor ? S.t("ثبّته") : askWhatsNew ? S.t("شوف") : askLite ? S.tv(LiteOfferStore.YES) : askCity ? S.t("اختر المدينة") : S.t("خلّ تلفزيونك يفتح على UrTV"));
         if (notice != null) nudgeAsk.setText(notice.text(S.en()));
         else if (cutWords) nudgeAsk.setText(remoteCuts > 1 ? S.t("ريموتك ما يشتغل؟ افصل كهرباء التلفزيون وشغّله مرتين، وترجع شاشته الأصلية وحدها") : S.t("ريموتك ما يشتغل؟ افصل كهرباء التلفزيون وشغّله مرة ثانية، وترجع شاشته الأصلية وحدها"));
         else if (nudgeIsRemote) nudgeAsk.setText(S.t("ريموتك ما يشتغل؟"));
@@ -7343,7 +7355,7 @@ public class MainActivity extends Activity {
         applyQuickPill(phonePill, !hiddenQuick.contains("phone"), updatePill, tilawahPill);
         applyQuickPill(searchPill, GlobalSearch.wanted(cfg.fragment, Parental.state(this).kids, cleanShown) && GlobalSearch.intent(getPackageManager()) != null, phonePill, updatePill, tilawahPill);   // 4.3.3 «زر البحث»: before «الجوال»
         applyQuickPill(updatePill, !Parental.state(this).kids && guests == null && UpdateNotice.wanted(this), tilawahPill);
-        UpdateNotice.checkIfDue(getApplicationContext(), () -> runOnUiThread(() -> { applyQuickPill(updatePill, !Parental.state(this).kids && guests == null && UpdateNotice.wanted(this), tilawahPill); if (resumed) updateHomeNudge(false); }));   // 4.4: the card too, as soon as a newer build is known
+        UpdateNotice.checkIfDue(getApplicationContext(), () -> runOnUiThread(() -> { applyQuickPill(updatePill, !Parental.state(this).kids && guests == null && UpdateNotice.wanted(this), tilawahPill); if (resumed) updateHomeNudge(false); if (resumed && nudgeIsFinish) updateHomeNudge(!keyedSinceHome); }));   // 4.4: the card too, as soon as a newer build is known
         updateNetIcon();
         applyCenterPill();   // kids mode may have been turned on or off, or the button hidden
         sa.urtv.home.tilawah.AdhanSync.onConfig(this, cfg.placeFragment(), cfg.placeTicket());   // «تعديل وقت الصلاة» changed on the TV: the alarm follows

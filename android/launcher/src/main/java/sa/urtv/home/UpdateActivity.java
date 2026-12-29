@@ -54,6 +54,7 @@ public class UpdateActivity extends Activity {
         S.n("الإصدار المثبّت %s"),
         S.n("تلفزيونك محدّث: %s"), S.n("فيه نسخة أحدث من اللي عندك"), S.n("أندرويد بيسألك عن كل تطبيق. وافق كل مرة وانتظر لين ترجع الشاشة."), S.n("باقي ما تحدّث: %s"),
         S.n("تلفزيونك على آخر نسخة، وهذا بس يلحقها. إعداداتك تبقى مثل ما هي."),
+        S.n("%s من %s: %s"), S.n("إذا سألك أندرويد، وافق وانتظر."), S.n("كمّل"),
         S.n("شاشة التوقف"), S.n("إضافات تلفزيونك"), S.n("تطبيق الإنقاذ"), S.n("الشاشة الرئيسية"),
         S.n("فيه تحديث جديد"),
         S.n("تم التحديث ✓ %s"),
@@ -93,6 +94,9 @@ public class UpdateActivity extends Activity {
     private String preview;                // debug builds only: draw a state without the network (CI's pictures of this screen)
     private UpdateRecords.Outcome result;   // what the record of an earlier update says, until the owner checks again
     private boolean askedPermission;
+    /** the home's «كمّل» (UpdateFinish): straight to what is left of the update */
+    static final String FINISH = "finish";
+    private boolean goesOn, wentOn;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -108,8 +112,10 @@ public class UpdateActivity extends Activity {
         col = box.content;
         setContentView(box.page);
         // the record of an update that replaced the launcher: shown here once, then removed
-        UpdateRecords.Outcome o = UpdateRecords.take(new UpdateStore(this), PhoneUpdater.installedCode(this, getPackageName()));
-        if (o.kind != UpdateRecords.Kind.NONE) result = o;
+        // R-1553: the page was closed on Android's question about the home and opened again: that record is of an update still on its way
+        UpdateRecords.Outcome o = PhoneUpdater.midway() ? null : UpdateRecords.take(new UpdateStore(this), PhoneUpdater.installedCode(this, getPackageName()));
+        goesOn = b == null && getIntent().getBooleanExtra(FINISH, false);
+        if (o != null && o.kind != UpdateRecords.Kind.NONE) result = o;
         else asks = b == null && preview == null;   // R-1019: whoever opens this page wants the answer, not a button to ask for it
     }
 
@@ -125,8 +131,9 @@ public class UpdateActivity extends Activity {
         if (askedPermission && PhoneUpdater.canInstall(this)) {
             askedPermission = false;
             result = null;
-            PhoneUpdater.check(this);
+            if (wentOn) PhoneUpdater.goOn(this); else PhoneUpdater.check(this);
         }
+        if (goesOn) { goesOn = asks = false; goOnGuarded(); }
         if (asks && PhoneUpdater.unasked()) PhoneUpdater.check(this);
         asks = false;
         render();
@@ -141,6 +148,7 @@ public class UpdateActivity extends Activity {
         PhoneUpdater.setVisible(false);
         PhoneUpdater.setListener(null);
         col.removeCallbacks(home);
+        col.removeCallbacks(opener);
     }
 
     private final Runnable home = this::toHome;
@@ -201,9 +209,40 @@ public class UpdateActivity extends Activity {
                 }, new Runnable() { @Override public void run() { } });
     }
 
+    /** R-1553: Android's question, opened by itself when it is time and this page is in front */
+    private final Runnable opener = this::openQuestion;
+
+    private void openQuestion() {
+        col.removeCallbacks(opener);
+        long in = PhoneUpdater.confirmIn();
+        if (in == 0) PhoneUpdater.showConfirm(this);
+        else if (in > 0) col.postDelayed(opener, in);
+    }
+
+    /** «كمّل»: what is left, straight from the download on; behind the same lock as «حدّث الحين» */
+    private void goOnGuarded() {
+        UpdateFinish.seen();
+        Parental.guard(this, Parental.adhanFirst(this), "تحديث تلفزيوني", ParentalPolicy.targets(ParentalPolicy.UPDATE_SCREEN, null), () -> {
+            result = null;
+            wentOn = true;
+            PhoneUpdater.goOn(this);
+            render();
+        }, () -> { });
+    }
+
+    private View goOnButton() { return button(S.tv(UpdateText.GO_ON), GOLD, v -> goOnGuarded()); }
+
+    /** the apps' names («شاشة التوقف، الشاشة الرئيسية») of a list of packages with commas */
+    private static String names(String packages) {
+        String out = null;
+        for (String pkg : packages.split(",")) out = (out == null ? "" : out + S.t("، ")) + S.tv(UpdateOrder.name(pkg));
+        return out;
+    }
+
     @Override protected void onNewIntent(android.content.Intent i) {   // singleTop: the phone page's «ثبّت» while this screen is up
         super.onNewIntent(i);
         setIntent(i);
+        goesOn = i.getBooleanExtra(FINISH, false);   // onResume follows
         render();
     }
 
@@ -250,8 +289,7 @@ public class UpdateActivity extends Activity {
                     getIntent().removeExtra("ask_beta");
                     if (PhoneUpdater.betaQuestion()) col.post(new Runnable() { @Override public void run() { askBeta(); } });
                 }
-                String apps = null;
-                if (st.containsKey("behind")) for (String pkg : ((String) st.get("behind")).split(",")) apps = (apps == null ? "" : apps + S.t("، ")) + S.tv(UpdateOrder.name(pkg));
+                String apps = st.containsKey("behind") ? names((String) st.get("behind")) : null;
                 title(UpdateText.found(apps, S::tv), TEXT);
                 col.addView(text(UpdateText.foundWhy(apps, S::tv), 17, "Regular", DIM, Dir.start()), right(dp(8)));
                 col.addView(text(S.tv(UpdateText.ASKS), 17, "Medium", TEXT, Dir.start()), right(dp(16)));   // R-1020: half an update is someone who left after the first question
@@ -266,11 +304,14 @@ public class UpdateActivity extends Activity {
             }
             case "waiting_owner":
                 steps(2);
-                title(S.tv(UpdateText.CONFIRM), GOLD);
-                if (!detail.isEmpty()) col.addView(text(S.tv(UpdateOrder.label(detail)), 14, "Regular", DIM, Dir.start()), right(dp(14)));
-                if (PhoneUpdater.confirmWaiting()) {
-                    getWindow().getDecorView().post(new Runnable() { @Override public void run() { if (PhoneUpdater.confirmWaiting()) PhoneUpdater.showConfirm(UpdateActivity.this); } });
+                // R-1551: which app, and how many, before Android's question covers this page
+                if (detail.isEmpty()) title(S.tv(UpdateText.CONFIRM), GOLD);
+                else {
+                    title(st.containsKey("of") ? UpdateText.stepOf(Digits.of(String.valueOf(st.get("at"))), Digits.of(String.valueOf(st.get("of"))), S.tv(UpdateOrder.name(detail)), S::tv)
+                        : S.tv(UpdateOrder.label(detail)), GOLD);
+                    col.addView(text(S.tv(UpdateText.AGREE), 17, "Medium", TEXT, Dir.start()), right(dp(14)));
                 }
+                if (preview == null) openQuestion();
                 if (preview != null || PhoneUpdater.confirmKnown()) {
                     return button(S.tv(UpdateText.SHOW_CONFIRM), GOLD, new View.OnClickListener() {
                         @Override public void onClick(View v) { PhoneUpdater.showConfirm(UpdateActivity.this); }
@@ -303,8 +344,9 @@ public class UpdateActivity extends Activity {
                 });
             case "declined":
                 title(S.tv(UpdateText.NOT_DONE), RED);
-                col.addView(text(S.tv(UpdateText.DECLINED), 14, "Regular", DIM, Dir.start()), right(dp(16)));
-                return checkButton();
+                col.addView(text(S.tv(UpdateText.DECLINED), 14, "Regular", DIM, Dir.start()), right(dp(8)));
+                if (status().containsKey("behind")) col.addView(text(S.tv(UpdateText.BEHIND, names((String) status().get("behind"))), 17, "Medium", TEXT, Dir.start()), right(dp(16)));
+                return goOnButton();   // R-1553: a «no» is for now; one button goes on with what is left
             case "failed":
                 title(S.tv(UpdateText.NOT_DONE), RED);
                 col.addView(text(UpdateText.failedStep(S.tv(UpdateOrder.label(detail)), S::tv), 14, "Regular", DIM, Dir.start()), right(dp(14)));
@@ -375,6 +417,8 @@ public class UpdateActivity extends Activity {
         if (preview == null) return PhoneUpdater.status();
         Map<String, Object> m = new HashMap<>();
         m.put("status", preview.equals("failed") ? "error" : preview);
+        if (preview.equals("waiting_owner")) { m.put("detail", UpdateOrder.SAVER); m.put("at", 1L); m.put("of", 2L); }
+        if (preview.equals("declined")) { m.put("status", "error"); m.put("reason", "declined"); m.put("behind", UpdateOrder.LAUNCHER); }
         if (preview.equals("failed")) { m.put("reason", "failed"); m.put("detail", sa.urtv.home.phone.UpdateOrder.LAUNCHER); m.put("why", "network"); }
         m.put("build", 1L);
         return m;
