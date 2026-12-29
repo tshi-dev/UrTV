@@ -370,3 +370,5 @@ Play Protect ما قبل التثبيت، فوقّفنا فحصه لهذا ال�
 تبي تحذف تلفزيونك؟ اضغط %s أول، عشان ترجع الشاشة الأصلية قبل.	Removing UrTV? Press %s first, so the TV’s own home is back before it goes.
 نرجّع الشاشة الأصلية، وتاخذ دقيقة تقريباً. لو سألك التلفزيون عن تصحيح USB، اضغط السماح.	Bringing the TV’s own home back, about a minute. If the TV asks about USB debugging, press Allow.
 ما فيه شاشة أصلية على هذا التلفزيون نرجع لها، فخلّينا تلفزيونك مكانها. لا تحذفه من الإعدادات قبل ما ترجع الأصلية، عشان ما يبقى التلفزيون بدون شاشة رئيسية.	This TV has no home of its own to go back to, so UrTV stays as its home. Don’t remove it in the settings before the TV’s own home is back, or the TV is left without a home screen.
+زر الرئيسية ما زال يفتح الشاشة الأصلية، فما عطّلناها.	The Home key still opens the TV’s own home, so we did not turn it off.
+شغّل إضافات تلفزيونك من إعداد تلفزيوني أول، وبعدها ارجع هنا.	Turn on UrTV Extras from Your TV setup first, then come back here.

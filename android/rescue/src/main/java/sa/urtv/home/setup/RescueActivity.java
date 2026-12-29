@@ -164,7 +164,8 @@ public class RescueActivity extends Activity {
             Set<String> installed = RescuePlan.packages(adb.run("pm list packages; echo END_OF_LIST").output);
             Set<String> off = RescuePlan.packages(adb.run("pm list packages -d; echo END_OF_LIST").output);
             // R-1444: the TV's own home was removed with a computer: Android puts it back out of its system image, before anything else
-            String gone = RescuePlan.missing(installed, RescuePlan.packages(adb.run("pm list packages -s -u; echo END_OF_LIST").output), adb.run(RescueHome.HOMES).output);
+            Set<String> image = RescuePlan.packages(adb.run("pm list packages -s -u; echo END_OF_LIST").output);
+            String gone = RescuePlan.missing(installed, image, adb.run(RescueHome.HOMES).output);
             if (gone != null) {
                 adb.run(RescuePlan.BACK + gone);
                 installed = RescuePlan.packages(adb.run("pm list packages; echo END_OF_LIST").output);
@@ -175,7 +176,10 @@ public class RescueActivity extends Activity {
             boolean fromCopy = LedgerKeep.useCopy(fromHome, LedgerReceiver.read(this));   // the home is gone, did not answer, or answered an empty ledger (a reinstall wiped its data): the copy it sent earlier
             List<String> ledger = RescuePlan.ledger(fromCopy ? LedgerReceiver.read(this) : fromHome);
             String a11y = lastLine(adb.run("settings get secure enabled_accessibility_services").output);
-            RescuePlan.Plan p = RescuePlan.plan(installed, off, ledger, a11y);
+            // R-1526, R-1527: Home goes to the home that was the TV's own and answers; what our setup turned off comes back first, for it may be that one
+            for (String c : RescuePlan.first(off, ledger)) adb.run(c);
+            String homes = RescuePlan.own(adb.run(RescueHome.HOMES).output, image);
+            RescuePlan.Plan p = RescuePlan.plan(installed, off, ledger, a11y, homes);
             for (String c : p.commands) adb.run(c);
             Set<String> after = RescuePlan.packages(adb.run("pm list packages -d; echo END_OF_LIST").output);
             // R-1384: seen on the screen, or nothing that keeps this TV safe is put away
@@ -199,7 +203,7 @@ public class RescueActivity extends Activity {
                     loops = ends(adb, p.home);
                 }
             }
-            StringBuilder said = new StringBuilder(p.home.isEmpty() || opened ? "تم.\n" : "");
+            StringBuilder said = new StringBuilder(opened ? "تم.\n" : "");
             int back = 0;
             for (String e : p.enabled) if (after == null || !after.contains(e)) back++;
             said.append(p.enabled.isEmpty() ? "ما كان شيء من تطبيقات التلفزيون موقوفاً.\n" : "شغّلنا " + back + " من " + p.enabled.size() + " تطبيقاً كان موقوفاً.\n");

@@ -42,6 +42,9 @@ check("in the TV's apps list (LAUNCHER and LEANBACK_LAUNCHER), no other screen t
 check("one big button «رجّع التلفزيون كما كان», over the TV's own adb (127.0.0.1:5555), the plan's commands only, and it says what it did",
       'button = button("رجّع التلفزيون كما كان", 17);' in act and "side.addView(button, bp);" in act and 'AdbClient.connect("127.0.0.1", 5555' in act and "for (String c : p.commands) adb.run(c);" in act
       and "شغّلنا " in act and "زر الرئيسية يفتح الشاشة الأصلية الآن" in act and "أطفأنا إضافات تلفزيونك" in act)
+check("R-1526, R-1527: the plan is made with the homes of the TV's own that answer, asked after what our setup turned off came back; and «تم» is said only when that home was seen to open",
+      0 < act.find("for (String c : RescuePlan.first(off, ledger)) adb.run(c);") < act.find("RescuePlan.own(adb.run(RescueHome.HOMES).output, image)") < act.find("RescuePlan.plan(installed, off, ledger, a11y, homes)")
+      and 'new StringBuilder(opened ? "تم.\\n" : "")' in act and act.count('"تم') == 1)
 check("the home answers its ledger (what our setup turned off) to our key only", 'case ExtrasWords.LEDGER:' in text(SETUP.parent / "ExtrasBridge.java") and "public static String ledger(Context c)" in text(SETUP / "SetupHook.java"))
 wf = text(ROOT / ".github/workflows/android.yml")
 check("CI builds it and publishes urtv-rescue.apk with the others", "cp android/rescue/build/outputs/apk/release/rescue-release.apk urtv-rescue.apk" in wf and wf.count("            urtv-rescue.apk") == 4)   # the artifact, apk-latest, the numbered release, apk-next

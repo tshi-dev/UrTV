@@ -201,6 +201,14 @@ final class HomeSwitch {
     /** 4.4 (R7), R-1384, R-1461: a home that is not ours holds Home, was seen in front and stayed there: only now the rescue's own screen is not needed */
     private boolean aside() throws IOException { e.run(RescueHome.DISARM); return gone(); }
 
+    /** R-1528: the factory step turned the rescue's screen on and then turned nothing off: it goes again. Only where the switch is over and no home of the TV waits to be seen: else it stays */
+    void unarm() throws IOException {
+        try (java.io.Closeable l = store.lock("home", LOCK_MS)) {
+            if (l == null || !unseen(store).isEmpty() || "switching".equals(e.journal("state")) || String.valueOf(store.get(GIVING)).startsWith("1") || !pkg(e.resolveHome()).equals(SetupEngine.SELF) && !SetupEngine.realHome(e.resolveHome())) return;
+            aside();
+        }
+    }
+
     /** R-1487: read back: the rescue's screen no longer answers Home. A TV that does not say: only where the rescue app is not there at all */
     private boolean gone() throws IOException {
         String homes = e.run(RescueHome.HOMES).output;

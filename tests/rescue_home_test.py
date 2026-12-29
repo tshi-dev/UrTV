@@ -68,7 +68,7 @@ check("the fallback screen: «رجّع واجهة المصنع» (the rescue's a
 res = fb[fb.index("protected void onResume()"):]
 stop = fb[fb.index("protected void onStop()"):].split("\n    }\n")[0]
 check("R-1462, R-1470: a stock home answers Home again: opened by its name each time this screen comes in front; this screen never turns its alias off, for being covered proves nothing",
-      0 < res.index("aside.front(stock() != null, now())") < res.index("if (what == StepAside.Do.OPEN && openStock(false)) return;")
+      0 < res.index("aside.front(stock() != null, now(), pressed)") < res.index("if (what == StepAside.Do.OPEN && openStock(false)) return;")
       and "setComponentEnabledSetting" not in fb and "COMPONENT_ENABLED_STATE" not in fb and "GONE" not in fb and "postDelayed" not in fb)
 check("... covered counts only with the TV on; what the person opens from here does not count; nothing here brings this screen in front",
       "aside.covered(p != null && p.isInteractive(), now());" in stop and "aside.other();" in fb[fb.index("private void open(Intent i)"):][:120] and "FallbackHomeActivity.class" not in fb and "moveTaskToFront" not in fb)
@@ -110,7 +110,7 @@ with tempfile.TemporaryDirectory() as tmp:
     got = {l.split(" ", 1)[0]: l for l in out.stdout.splitlines()}
     steps = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-cp", tmp, "sa.urtv.home.setup.StepAsideRun"], capture_output=True, text=True, encoding="utf-8")
 STOCK = "com.google.android.apps.tv.launcherx"
-check("R-1462: the steps' own checks ran", steps.returncode == 0 and len(steps.stdout.splitlines()) == 16, steps.stderr[-600:])
+check("R-1462: the steps' own checks ran", steps.returncode == 0 and len(steps.stdout.splitlines()) == 19, steps.stderr[-600:])
 for l in steps.stdout.splitlines():
     check("... " + l[5:], l.startswith("PASS "))
 check("armed(): the alias's line, whatever the spacing; nothing or another home: not armed", got.get("ARMED") == "ARMED true false false", got.get("ARMED"))
@@ -119,6 +119,14 @@ check("packages(): the components' packages of the answer", got.get("PKGS") == f
 check("googleStockOff(): launcherx first, else tvlauncher; another maker's home is never guessed", got.get("GOOGLE") == f"GOOGLE {STOCK} com.google.android.tvlauncher null null", got.get("GOOGLE"))
 check("R1 the step arms the alias before the stock home goes; Home stays ours", got.get("R1") == "R1 DONE armed=true armBeforeStockOff=true stockOff=true homeOurs=true", (got.get("R1"), out.stderr[-500:]))
 check("R2 the one-press restore: the stock home back, the alias off", got.get("R2") == "R2 DONE armed=false stockOn=true", got.get("R2"))
+for st in ("NONE", "FAILED", "SAFE"):
+    check(f"R-1528 {st}: a TV whose remote was not tried: the factory step is refused at the offer, with the reason, and nothing is sent or written", got.get("E-" + st) == f"E-{st} FAILED said=true/true sent=0 ledger=[]", (got.get("E-" + st), out.stderr[-600:]))
+SHUT = "deadline=false switching=false alarm=false"
+for how, end in (("fresh", f"{SHUT} armed=false role={STOCK}"), ("ours", f"{SHUT} armed=false role=sa.urtv.home"), ("armed", f"{SHUT} armed=true role=sa.urtv.home"), ("refuses", f"{SHUT} armed=false role=sa.urtv.home"),
+                 ("loops", "deadline=true switching=true alarm=true armed=true role=sa.urtv.rescue")):
+    check(f"R-1528 {how}: the step ends before the TV's own home went: plain Arabic words, nothing left waiting, its name out of our list, Home and the rescue's screen as they were (loops: that home does not work, so the rescue's screen stays and holds Home)",
+          got.get("E-" + how) == f"E-{how} FAILED plain=true done=false pending=false {end} stockOn=true listed=com.some.app isOff=false", got.get("E-" + how))
+check("R-1529: a press of Home on our screen is told apart from a home that threw it back", "aside.front(stock() != null, now(), pressed)" in fb and "pressed = false;" in fb and "@Override protected void onNewIntent(Intent i) {" in fb and "pressed = i != null && i.hasCategory(Intent.CATEGORY_HOME);" in fb)
 check("R3 no rescue app: offered with the reason, the step refuses, nothing changed", got.get("R3") == "R3 offer=true FAILED changes=0", got.get("R3"))
 check("R4 the TV does not turn the alias on: nothing turned off, the alias put back off", got.get("R4") == "R4 FAILED said=true disables=0 armed=false disarmSent=true", got.get("R4"))
 check("R5 the switch never failed here: not offered (Home opens ours without it), nothing changed", got.get("R5") == "R5 notNeeded=true changes=0", got.get("R5"))
