@@ -59,7 +59,7 @@ WRONG = {
 # ---- currencies: the bare name of the money in all four options, and the wrong ones from the same part of the world
 EN_BASE = {"فرنك": "franc", "شلن": "shilling", "نيرة": "naira", "سيدي": "cedi", "كواشا": "kwacha", "كوانزا": "kwanza", "أرياري": "ariary", "بولا": "pula", "دالاسي": "dalasi",
            "بير": "birr", "إسكودو": "escudo", "دينار": "dinar", "درهم": "dirham", "ريال": "riyal", "جنيه": "pound", "ليرة": "lira", "أوقية": "ouguiya", "روبية": "rupee",
-           "تاكا": "taka", "بات": "baht", "دونغ": "đồng", "كيات": "kyat", "وون": "won", "ين": "yen", "يوان": "yuan", "تينغ": "tenge", "سوم": "som", "مانات": "manat",
+           "تاكا": "taka", "بات": "baht", "دونغ": "dong", "كيات": "kyat", "وون": "won", "ين": "yen", "يوان": "yuan", "تينغ": "tenge", "سوم": "som", "مانات": "manat",
            "توغروغ": "tögrög", "درام": "dram", "يورو": "euro", "كرونة": "krone", "زلوتي": "złoty", "فورنت": "forint", "ليو": "leu", "هريفنا": "hryvnia", "روبل": "ruble",
            "ليك": "lek", "بيزو": "peso", "كولون": "colón", "كوردوبا": "córdoba", "غواراني": "guaraní", "سول": "sol", "لمبيرة": "lempira", "كتزال": "quetzal",
            "غورد": "gourde", "بوليفار": "bolívar", "بانغا": "paʻanga", "تالا": "tālā", "فاتو": "vatu", "كينا": "kina", "دولار": "dollar"}
