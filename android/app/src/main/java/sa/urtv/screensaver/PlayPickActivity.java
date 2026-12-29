@@ -208,13 +208,14 @@ public class PlayPickActivity extends Activity {
             boolean child = small && i % 2 == 1; String id = child ? LITTLE[i / 2] : BIG[i]; int who = GamePeople.look(GamePeople.index(id), GamePeople.tone(id));
             ImageView v = picture(); float h = w * GameArt.BOX_H / GameArt.BOX_W;
             FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px(w), px(h), Gravity.END | Gravity.BOTTOM); p.setMarginEnd(px((n - 1 - i) * w * .85f)); p.bottomMargin = -px(w * .1f);
-            crowd.addView(v, p); paint(v, () -> art.person(who, GamePeople.WON, px(227)), now);   // one size for all: the view makes it smaller
+            crowd.addView(v, p); painter.execute(() -> { if (now != drawn) return; Bitmap b = art.person(who, GamePeople.WON, px(227)); runOnUiThread(() -> put(v, b, now)); });   // one size for all: the view makes it smaller
         }
     }
     private interface Paints { Bitmap run(); }
     private void paint(ImageView into, Paints make, int now) {
-        painter.execute(() -> { if (now != drawn) return; Bitmap b = make.run(); runOnUiThread(() -> { if (b != null && now == drawn && !b.isRecycled()) into.setImageBitmap(b); }); });
+        painter.execute(() -> { if (now != drawn) return; Bitmap b = make.run(); runOnUiThread(() -> put(into, b, now)); });
     }
+    private void put(ImageView into, Bitmap b, int now) { if (b != null && now == drawn && !b.isRecycled()) into.setImageBitmap(b); }
     private interface On { void at(int i); }
     /** the big boxes along the bottom, the focus on `first`; `seen` runs when one has the focus */
     private void row(String[] words, int first, On ok, On seen) {

@@ -59,26 +59,30 @@ final class GameArt {
     // ---------------------------------------------------------------- the bitmaps
 
     /** the character `who` (GamePeople.look: with its skin tone) with a face, `w` pixels for 200 units of its box; a face with no picture is the calm one, a picture that cannot be read a plain figure (R-1430); null only when the screen is closed or there is no memory at all */
-    Bitmap person(int who, char look, int w) { return person(who, look, w, true); }
-    /** the same when it is there already, else null: nothing is read or drawn, so the screen's own thread may ask */
-    Bitmap personKept(int who, char look, int w) { return person(who, look, w, false); }
-    private Bitmap person(int who, char look, int w, boolean make) {
+    Bitmap person(int who, char look, int w) {
         if (closed || w < 8) return null;
-        Data d = make ? data() : data != null ? data : inHand(oldData); int tone = GamePeople.tone(who); who = GamePeople.who(who);
-        if (d == null || who >= d.people.size()) return make && who >= 0 ? nobody(who, w) : null;
+        Data d = data(); int tone = GamePeople.tone(who); who = GamePeople.who(who);
+        if (d == null || who >= d.people.size()) return who >= 0 ? nobody(who, w) : null;
         if (who < 0) return null;
-        Person p = d.people.get(who); char mood = p.moods.indexOf(look) >= 0 ? look : GamePeople.CALM;
-        if (tone > d.tones.length || !p.base.containsKey(mood)) tone = 0;
-        String key = "p" + who + mood + tone + "." + w; Bitmap b = kept(key);
-        if (b != null || !make) return b;
+        Person p = d.people.get(who); char mood = mood(p, look); tone = tone(d, p, mood, tone);
+        String key = key(who, mood, tone, w); Bitmap b = kept(key); if (b != null) return b;
         char cut = w < SMALL * unit ? p.wide.indexOf(mood) >= 0 ? 'b' : 's' : w < LARGE * unit ? 'b' : 'h'; float[] part = d.cuts.get(cut);
         int bw = Math.round(BOX_W * w / 200), bh = Math.round(BOX_H * w / 200); String file = p.id + (mood == GamePeople.CALM ? "" : "-" + mood);
         if (cut == 's' && mood == GamePeople.CALM) { file = "small/" + file; part = WHOLE; }
-        b = cutOut(file + ".webp", part, bw, bh); if (b == null) return closed ? null : mood == GamePeople.CALM ? nobody(who, w) : person(GamePeople.look(who, tone), GamePeople.CALM, w, true);   // not kept: the next drawing tries the picture again
+        b = cutOut(file + ".webp", part, bw, bh); if (b == null) return closed ? null : mood == GamePeople.CALM ? nobody(who, w) : person(GamePeople.look(who, tone), GamePeople.CALM, w);   // not kept: the next drawing tries the picture again
         if (tone > 0) { Bitmap skin = cutOut(file + ".m.webp", part, bw, bh); if (skin != null) { toned(b, skin, p.base.get(mood), d.tones[tone - 1]); skin.recycle(); } }
         if (cut == 'h') fade(b);
         return keep(key, b);
     }
+    /** the same when it is there already, else null: nothing is read or drawn, so the screen's own thread may ask */
+    Bitmap personKept(int who, char look, int w) {
+        Data d = data != null ? data : inHand(oldData); int id = GamePeople.who(who);
+        if (closed || w < 8 || d == null || id < 0 || id >= d.people.size()) return null;
+        Person p = d.people.get(id); char mood = mood(p, look); return kept(key(id, mood, tone(d, p, mood, GamePeople.tone(who)), w));
+    }
+    private static char mood(Person p, char look) { return p.moods.indexOf(look) >= 0 ? look : GamePeople.CALM; }
+    private static int tone(Data d, Person p, char mood, int tone) { return tone > d.tones.length || !p.base.containsKey(mood) ? 0 : tone; }
+    private static String key(int who, char mood, int tone, int w) { return "p" + who + mood + tone + "." + w; }
     /** head and shoulders in one soft colour, for a character whose picture cannot be read: the seat is never empty, and the character's own box and name still say who it is */
     private Bitmap nobody(int who, int w) {
         Bitmap b = blank(Math.round(BOX_W * w / 200), Math.round(BOX_H * w / 200), true); if (b == null) return null;
